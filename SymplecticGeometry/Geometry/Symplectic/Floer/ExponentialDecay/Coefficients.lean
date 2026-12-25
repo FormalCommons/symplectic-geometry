@@ -6,22 +6,18 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Geometry.Symplectic.AlmostComplex
-import Mathlib.Algebra.Field.Periodic
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.OperatorNorm
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Operator.Prod
-import Mathlib.Analysis.SpecialFunctions.Exponential
+import TauCeti.Topology.Instances.Real.Periodic
 
 /-!
 # Pointwise bounds on the coefficients of Floer's equation of a half-cylinder
@@ -37,10 +33,10 @@ large `z.re`, once `v (s, t)` decays exponentially in `s`.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.exists_forall_norm_le_of_continuousOn_of_periodic`: a map on
+* `SymplecticGeometry.exists_forall_norm_le_of_continuousOn_of_periodic`: a map on
   `univ ×ˢ ball 0 r` that is continuous and `1`-periodic in `t` is bounded on
   `univ ×ˢ closedBall 0 r'` for `r' < r`.
-* `SymplecticGeometry.Floer.norm_fderiv_comp_im_prod_le`: the derivative of
+* `SymplecticGeometry.norm_fderiv_comp_im_prod_le`: the derivative of
   `z ↦ g (z.im, w z)` is at most `‖Dg‖ (1 + ‖Dw‖)`.
 * `SymplecticGeometry.Floer.exists_norm_coefficients_le_of_norm_le_exp`: for `z.re` large,
   `‖A z w' - i w'‖ ≤ C ‖w z‖ ‖w'‖`, `‖DA z‖ ≤ C (1 + ‖Dw z‖)`, `‖f z‖ ≤ C ‖w z‖` and
@@ -48,7 +44,7 @@ large `z.re`, once `v (s, t)` decays exponentially in `s`.
   `SymplecticGeometry.Analysis.Complex.Wirtinger.PointwiseEstimate` need, applied to the
   equation and to its derivative in `s`. The last bound uses `X' (t, 0) = 0`, which
   `SymplecticGeometry.Floer.eq_zero_of_floer_of_norm_add_norm_fderiv_le_exp` derives from the
-  equation, through `∂ₜ X' (t, 0) = 0`.
+  equation: then `f` vanishes for `w = 0`, and so does its derivative in `t`.
 
 ## References
 
@@ -61,27 +57,26 @@ public section
 
 open Complex Filter Metric Set Topology TauCeti
 
-namespace SymplecticGeometry.Floer
+namespace SymplecticGeometry
 
 section Generic
 
 variable {V E : Type*} [NormedAddCommGroup V] [NormedAddCommGroup E]
 
 /-- A map on `univ ×ˢ ball 0 r ⊆ ℝ × V` that is continuous there and `1`-periodic in its first
-variable is bounded on `univ ×ˢ closedBall 0 r'` for every `r' < r`. -/
+variable is bounded on `univ ×ˢ closedBall 0 r'` for every `r' < r`. This is Tau Ceti's
+`Function.Periodic.exists_bound_of_continuous_uncurry` applied on the compact `closedBall 0 r'`. -/
 theorem exists_forall_norm_le_of_continuousOn_of_periodic [ProperSpace V] {g : ℝ × V → E}
-    {r r' : ℝ}
-    (hr' : r' < r) (hg : ContinuousOn g (univ ×ˢ ball 0 r))
+    {r r' : ℝ} (hr' : r' < r) (hg : ContinuousOn g (univ ×ˢ ball 0 r))
     (hper : ∀ t x, g (t + 1, x) = g (t, x)) :
     ∃ M, 0 ≤ M ∧ ∀ t, ∀ x ∈ closedBall (0 : V) r', ‖g (t, x)‖ ≤ M := by
-  obtain ⟨M, hM⟩ :=
-    (isCompact_Icc.prod (isCompact_closedBall (0 : V) r')).exists_bound_of_continuousOn
-    (hg.mono (prod_mono (subset_univ _) (closedBall_subset_ball hr')))
-  refine ⟨max M 0, le_max_right _ _, fun t x hx ↦ ?_⟩
-  obtain ⟨y, hy, hty⟩ := Function.Periodic.exists_mem_Ico₀ (f := fun t ↦ g (t, x))
-    (fun t ↦ hper t x) one_pos t
-  rw [show g (t, x) = g (y, x) from hty]
-  exact (hM (y, x) ⟨Ico_subset_Icc_self hy, hx⟩).trans (le_max_left _ _)
+  have : CompactSpace (closedBall (0 : V) r') :=
+    isCompact_iff_compactSpace.1 (isCompact_closedBall 0 r')
+  obtain ⟨B, hB⟩ := Function.Periodic.exists_bound_of_continuous_uncurry
+    (f := fun t (x : closedBall (0 : V) r') ↦ g (t, x)) (fun t ↦ funext fun x ↦ hper t x)
+    one_ne_zero (hg.comp_continuous (by fun_prop)
+      fun p ↦ ⟨mem_univ _, closedBall_subset_ball hr' p.2.property⟩)
+  exact ⟨max B 0, le_max_right _ _, fun t x hx ↦ (hB t ⟨x, hx⟩).trans (le_max_left _ _)⟩
 
 variable [NormedSpace ℝ V] [NormedSpace ℝ E]
 
@@ -99,7 +94,7 @@ theorem fderiv_add_one_fst_eq {g : ℝ × V → E} (hper : ∀ t x, g (t + 1, x)
 
 /-- If `g` is differentiable with `‖Dg‖ ≤ M` at the points `(t, y)`, `y ∈ closedBall 0 r'`,
 then `‖g (t, x) - g (t, 0)‖ ≤ M ‖x‖` for `x ∈ closedBall 0 r'`. -/
-theorem norm_sub_le_of_norm_fderiv_le {g : ℝ × V → E} {t r' M : ℝ}
+theorem norm_sub_apply_zero_le_of_norm_fderiv_le {g : ℝ × V → E} {t r' M : ℝ}
     (hg : ∀ y ∈ closedBall (0 : V) r', DifferentiableAt ℝ g (t, y))
     (hM : ∀ y ∈ closedBall (0 : V) r', ‖fderiv ℝ g (t, y)‖ ≤ M) {x : V}
     (hx : x ∈ closedBall (0 : V) r') : ‖g (t, x) - g (t, 0)‖ ≤ M * ‖x‖ := by
@@ -134,8 +129,10 @@ theorem norm_fderiv_comp_im_prod_le {g : ℝ × V → E} {w : ℂ → V} {z : �
   rw [ContinuousLinearMap.opNorm_prod, Prod.norm_def, imCLM_norm]
   exact max_le (le_add_of_nonneg_right (norm_nonneg _)) (le_add_of_nonneg_left zero_le_one)
 
-/-- If `g` vanishes along `t ↦ (t, 0)`, the derivative of `z ↦ g (z.im, w z)` is at most
-`B + ‖Dg‖ ‖Dw‖`, where `B` bounds the derivative `∂ₜ g = Dg (1, 0)` at `(z.im, w z)`. -/
+/-- The derivative of `z ↦ g (z.im, w z)` is at most `B + ‖Dg‖ ‖Dw‖`, where `B` bounds the
+derivative `∂ₜ g = Dg (1, 0)` of `g` in its first variable at `(z.im, w z)`. This is sharper
+than `norm_fderiv_comp_im_prod_le` where `∂ₜ g` is small, as near `ℝ × {0}` for a `g` that
+vanishes there. -/
 theorem norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le {g : ℝ × V → E} {w : ℂ → V}
     {z : ℂ} {B : ℝ} (hg : DifferentiableAt ℝ g (z.im, w z)) (hw : DifferentiableAt ℝ w z)
     (hB : ‖fderiv ℝ g (z.im, w z) (1, 0)‖ ≤ B) :
@@ -155,6 +152,8 @@ theorem norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le {g : ℝ × V → E}
     exact mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
 
 end Generic
+
+namespace Floer
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
   {J' : ℝ → F → AlmostComplexStructure F} {X' : ℝ × F → F} {v : ℝ × ℝ → F} {a : ℝ}
@@ -242,9 +241,9 @@ theorem exists_norm_coefficients_le_of_norm_le_exp {r κ C : ℝ} (hr : 0 < r) (
     rw [hwdef]
     exact hvz.comp z equivRealProdCLM.differentiableAt
   set x := v (z.re, z.im)
-  have hlip₁ := norm_sub_le_of_norm_fderiv_le (hdiff hJ two_ne_zero z.im) (hM₁ z.im) hx
-  have hlip₂ := norm_sub_le_of_norm_fderiv_le (hdiff' hG two_ne_zero z.im) (hM₂ z.im) hx
-  have hlip₃ := norm_sub_le_of_norm_fderiv_le (hdiff' hG₁ one_ne_zero z.im) (hM₃ z.im) hx
+  have hlip₁ := norm_sub_apply_zero_le_of_norm_fderiv_le (hdiff hJ two_ne_zero z.im) (hM₁ z.im) hx
+  have hlip₂ := norm_sub_apply_zero_le_of_norm_fderiv_le (hdiff' hG two_ne_zero z.im) (hM₂ z.im) hx
+  have hlip₃ := norm_sub_apply_zero_le_of_norm_fderiv_le (hdiff' hG₁ one_ne_zero z.im) (hM₃ z.im) hx
   rw [hG0, sub_zero] at hlip₂
   rw [hG₁0, sub_zero] at hlip₃
   have hx0 : 0 ≤ ‖x‖ := norm_nonneg _
@@ -269,6 +268,8 @@ theorem exists_norm_coefficients_le_of_norm_le_exp {r κ C : ℝ} (hr : 0 < r) (
     have := hM₂ z.im x hx
     nlinarith [mul_le_mul_of_nonneg_right this hdw0]
 
-end SymplecticGeometry.Floer
+end Floer
+
+end SymplecticGeometry
 
 end
