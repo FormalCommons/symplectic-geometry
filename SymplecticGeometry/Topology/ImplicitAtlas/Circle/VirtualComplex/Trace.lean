@@ -133,16 +133,14 @@ theorem forget_map_obstructionCirclePair_map (B : Finset A) (g : (α : B) → Γ
       (obstructionPair ρ B).map (X := SingleObj.star _) (Y := SingleObj.star _) g :=
   CirclePair.forget_map_trivial_map _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The element `g` of `Γ_B` acts on the obstruction circle pair by the external direct sum of
 the obstruction representations. -/
+@[simp]
 theorem forget_map_obstructionCirclePair_map_fst_apply (B : Finset A) (g : (α : B) → Γ α)
     (x : (α : B) → E α) :
-    TopPair.Hom.fst (CirclePair.forget.map ((obstructionCirclePair ρ B).map
-      (X := SingleObj.star _) (Y := SingleObj.star _) g)) x =
-      Representation.externalPi (fun α : B ↦ ρ α) g x := by
+    Eq (α := (i : B) → E i) (TopPair.Hom.fst (CirclePair.forget.map ((obstructionCirclePair ρ B).map
+      (X := SingleObj.star _) (Y := SingleObj.star _) g)) x)
+      (Representation.externalPi (fun α : B ↦ ρ α) g x) := by
   rw [forget_map_obstructionCirclePair_map]
   exact Representation.complZeroPairAction_map_fst_apply _ g x
 
@@ -161,18 +159,16 @@ def obstructionCirclePairForgetIso (B : Finset A) :
   -- sends a pair and a map of pairs to themselves.
   Iso.refl _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+@[simp]
 lemma obstructionCirclePairForgetIso_hom_app (B : Finset A) (Y : SingleObj ((α : B) → Γ α)) :
-    (obstructionCirclePairForgetIso ρ B).hom.app Y = 𝟙 _ :=
+    Eq (α := (obstructionPair ρ B).obj Y ⟶ (obstructionPair ρ B).obj Y)
+      ((obstructionCirclePairForgetIso ρ B).hom.app Y) (𝟙 _) :=
   (rfl)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+@[simp]
 lemma obstructionCirclePairForgetIso_inv_app (B : Finset A) (Y : SingleObj ((α : B) → Γ α)) :
-    (obstructionCirclePairForgetIso ρ B).inv.app Y = 𝟙 _ :=
+    Eq (α := (obstructionPair ρ B).obj Y ⟶ (obstructionPair ρ B).obj Y)
+      ((obstructionCirclePairForgetIso ρ B).inv.app Y) (𝟙 _) :=
   (rfl)
 
 end ObstructionCirclePair

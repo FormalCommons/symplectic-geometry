@@ -194,20 +194,18 @@ def deformationCirclePairForgetIso (I : Finset A) {J B : Finset A} (hJB : J ⊆ 
     exact (Category.comp_id _).trans
       ((𝒮.forget_map_deformationCirclePairFunctor_map hK I hJB g).trans (Category.id_comp _).symm)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+@[simp]
 theorem deformationCirclePairForgetIso_hom_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (Y : SingleObj ((α : B) → Γ α)) :
-    (𝒮.deformationCirclePairForgetIso hK I hJB).hom.app Y = 𝟙 _ :=
+    Eq (α := (𝒜.deformationPairFunctor I hJB K).obj Y ⟶ (𝒜.deformationPairFunctor I hJB K).obj Y)
+      ((𝒮.deformationCirclePairForgetIso hK I hJB).hom.app Y) (𝟙 _) :=
   (rfl)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+@[simp]
 theorem deformationCirclePairForgetIso_inv_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (Y : SingleObj ((α : B) → Γ α)) :
-    (𝒮.deformationCirclePairForgetIso hK I hJB).inv.app Y = 𝟙 _ :=
+    Eq (α := (𝒜.deformationPairFunctor I hJB K).obj Y ⟶ (𝒜.deformationPairFunctor I hJB K).obj Y)
+      ((𝒮.deformationCirclePairForgetIso hK I hJB).inv.app Y) (𝟙 _) :=
   (rfl)
 
 include hL in
@@ -283,8 +281,10 @@ def deformationCirclePairPresheafForgetIso :
     (𝒜.deformationSupportHom_properPreimage_orbitRelQuotientMk I hJB)
 
 -- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- after unfolding definitions, so `simp only` leaves a goal `a = a` open. Stating it in the type
+-- of the right-hand side, by `Eq (α := …)`, does not typecheck either: the target of the left
+-- side, the pushforward of Tau Ceti's deformation pairs at `K`, is the deformation pair of
+-- `π⁻¹(K)` only after unfolding `Core.deformationSupport`, which Tau Ceti does not expose.
 theorem deformationCirclePairPresheafForgetIso_hom_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (𝒮.deformationCirclePairPresheafForgetIso I hJB).hom.app K =
@@ -303,8 +303,10 @@ theorem deformationCirclePairPresheafForgetIso_hom_app
   exact TopPair.ofSubsetMap_id _
 
 -- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+-- after unfolding definitions, so `simp only` leaves a goal `a = a` open. Stating it in the type
+-- of the right-hand side, by `Eq (α := …)`, does not typecheck either: the target of the left
+-- side, the pushforward of Tau Ceti's deformation pairs at `K`, is the deformation pair of
+-- `π⁻¹(K)` only after unfolding `Core.deformationSupport`, which Tau Ceti does not expose.
 theorem deformationCirclePairPresheafForgetIso_inv_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (𝒮.deformationCirclePairPresheafForgetIso I hJB).inv.app K =
@@ -480,12 +482,14 @@ def partialComparisonDiagram :
   app x := 𝒮.partialComparison x.unop.fst.val x.unop.snd.property k
   naturality _ _ _ := 𝒮.partialVirtualComplexArrow_comp_partialComparison _ k hΓ _ _ _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+@[simp]
 theorem partialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
-    (𝒮.partialComparisonDiagram B k hΓ).app x =
-      𝒮.partialComparison x.unop.fst.val x.unop.snd.property k :=
+    Eq (α := 𝒮.partialVirtualComplex x.unop.fst.val x.unop.snd.property k ⟶
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
+          (𝒜.partialVirtualComplex k d x.unop.fst.val x.unop.snd.property))
+      ((𝒮.partialComparisonDiagram B k hΓ).app x)
+      (𝒮.partialComparison x.unop.fst.val x.unop.snd.property k) :=
   (rfl)
 
 /-- The values of the pushforward along `π : X → X/S¹` of Tau Ceti's diagram of partial virtual
@@ -664,16 +668,15 @@ theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app
     (CirclePair.supportPairPresheafForgetIso_inv_app _ _ _ _ _ _ _ _ K)).trans
     (CirclePair.supportPairPresheafObjForgetIso_inv_app _ _ _ _ _ _ _ _ Y)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- On ambient spaces, the components of `deformationBoundaryCirclePairPresheafForgetIso` are the
 identity of `∂ₓD`. -/
+@[simp]
 theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
     (Y : SingleObj ((α : B) → Γ α)) :
-    TopPair.Hom.fst (((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app K).app Y) =
-      𝟙 _ :=
+    Eq (α := TopCat.of (𝒜.deformationBoundary I hJB) ⟶ TopCat.of (𝒜.deformationBoundary I hJB))
+      (TopPair.Hom.fst (((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app K).app Y))
+      (𝟙 _) :=
   letI := 𝒮.deformationBoundaryMulAction I hJB
   haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
   haveI := 𝒮.deformationBoundarySMulCommClass I hJB
@@ -681,16 +684,15 @@ theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst
     (CirclePair.supportPairPresheafForgetIso_hom_app _ _ _ _ _ _ _ _ K)).trans
       (CirclePair.supportPairPresheafObjForgetIso_hom_app_fst _ _ _ _ _ _ _ _ Y)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- On ambient spaces, the inverses of the components of
 `deformationBoundaryCirclePairPresheafForgetIso` are the identity of `∂ₓD`. -/
+@[simp]
 theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app_fst
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
     (Y : SingleObj ((α : B) → Γ α)) :
-    TopPair.Hom.fst (((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).inv.app K).app Y) =
-      𝟙 _ :=
+    Eq (α := TopCat.of (𝒜.deformationBoundary I hJB) ⟶ TopCat.of (𝒜.deformationBoundary I hJB))
+      (TopPair.Hom.fst (((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).inv.app K).app Y))
+      (𝟙 _) :=
   letI := 𝒮.deformationBoundaryMulAction I hJB
   haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
   haveI := 𝒮.deformationBoundarySMulCommClass I hJB
@@ -1025,12 +1027,14 @@ def absolutePartialComparisonDiagram :
     rw [absolutePartialVirtualDiagram_map]
     exact 𝒮.absolutePartialVirtualComplexArrow_comp_absolutePartialComparison _ k hΓ _ _ _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+@[simp]
 theorem absolutePartialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
-    (𝒮.absolutePartialComparisonDiagram B k hΓ).app x =
-      𝒮.absolutePartialComparison x.unop.fst.val x.unop.snd.property k :=
+    Eq (α := 𝒮.absolutePartialVirtualComplex x.unop.fst.val x.unop.snd.property k ⟶
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
+          (𝒜.absolutePartialVirtualComplex k x.unop.fst.val x.unop.snd.property))
+      ((𝒮.absolutePartialComparisonDiagram B k hΓ).app x)
+      (𝒮.absolutePartialComparison x.unop.fst.val x.unop.snd.property k) :=
   (rfl)
 
 /-- **The comparison maps commute with the restrictions, as maps of interval diagrams**: the

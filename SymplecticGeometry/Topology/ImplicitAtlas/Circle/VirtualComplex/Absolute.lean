@@ -169,16 +169,16 @@ def partialVirtualComplexToAbsolute :
     𝒮.partialVirtualComplex I hJB k ⟶ 𝒮.absolutePartialVirtualComplex I hJB k :=
   NatTrans.mappingConeInr (𝒮.boundaryPartialComplexInclusion I hJB k)
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- On a compact set `K` of `X/S¹`, the restriction from the relative to the absolute equivariant
 partial complex is the inclusion `CochainComplex.mappingCone.inr` of `R_IJ(K)` in the mapping
 cone. -/
+@[simp]
 theorem partialVirtualComplexToAbsolute_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
-    (𝒮.partialVirtualComplexToAbsolute I hJB k).app K =
-      CochainComplex.mappingCone.inr ((𝒮.boundaryPartialComplexInclusion I hJB k).app K) :=
+    Eq (α := (𝒮.partialVirtualComplex I hJB k).obj K ⟶
+        CochainComplex.mappingCone ((𝒮.boundaryPartialComplexInclusion I hJB k).app K))
+      ((𝒮.partialVirtualComplexToAbsolute I hJB k).app K)
+      (CochainComplex.mappingCone.inr ((𝒮.boundaryPartialComplexInclusion I hJB k).app K)) :=
   (rfl)
 
 /-- The restriction `R_IJ ⟶ cone (i_*)` is an isomorphism on a compact set `K` of `X/S¹` where
@@ -399,12 +399,12 @@ def boundaryPartialComplexDiagramInclusion :
   naturality _ _ _ :=
     (𝒮.boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow _ k hΓ _ _ _).symm
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
+@[simp]
 theorem boundaryPartialComplexDiagramInclusion_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
-    (𝒮.boundaryPartialComplexDiagramInclusion B k hΓ).app x =
-      𝒮.boundaryPartialComplexInclusion x.unop.fst.val x.unop.snd.property k :=
+    Eq (α := 𝒮.boundaryPartialComplex x.unop.fst.val x.unop.snd.property k ⟶
+        𝒮.partialVirtualComplex x.unop.fst.val x.unop.snd.property k)
+      ((𝒮.boundaryPartialComplexDiagramInclusion B k hΓ).app x)
+      (𝒮.boundaryPartialComplexInclusion x.unop.fst.val x.unop.snd.property k) :=
   (rfl)
 
 /-- **The interval diagram of absolute equivariant partial virtual complexes** of a finite set `B`
@@ -444,14 +444,14 @@ def partialVirtualDiagramToAbsolute :
     𝒮.partialVirtualDiagram B k hΓ ⟶ 𝒮.absolutePartialVirtualDiagram B k hΓ :=
   TopCat.KPresheaf.intervalDiagramMappingConeInr _
 
--- Not `@[simp]`: the type of its right-hand side agrees with the type of the equation only
--- after unfolding definitions, not reducibly, so rewriting with it leaves a goal `a = a`
--- that simp does not close.
 /-- The component of the restriction from the relative to the absolute equivariant partial
 complexes at an interval `I ⊆ J` of subsets of `B` is the inclusion `R_IJ ⟶ cone (i_*)_IJ`. -/
+@[simp]
 theorem partialVirtualDiagramToAbsolute_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
-    (𝒮.partialVirtualDiagramToAbsolute B k hΓ).app x =
-      𝒮.partialVirtualComplexToAbsolute x.unop.fst.val x.unop.snd.property k := by
+    Eq (α := 𝒮.partialVirtualComplex x.unop.fst.val x.unop.snd.property k ⟶
+        𝒮.absolutePartialVirtualComplex x.unop.fst.val x.unop.snd.property k)
+      ((𝒮.partialVirtualDiagramToAbsolute B k hΓ).app x)
+      (𝒮.partialVirtualComplexToAbsolute x.unop.fst.val x.unop.snd.property k) := by
   ext K : 2
   rw [partialVirtualComplexToAbsolute_app]
   -- The component at `x` of the inclusion of the boundary chains is
