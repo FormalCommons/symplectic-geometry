@@ -43,9 +43,10 @@ Tau Ceti's `TauCeti.ImplicitAtlas.Core.baseHomeomorph_footprintMap_mem_footprint
 * `footprintInter I J`: `V_I ∩ V_J` as an open set `U_I` of `V_I`, and `footprintInterIso I J`,
   the homeomorphism `U_J ≅ U_I` that keeps each point of `X`, for `U_J = footprintInter J I`.
 * `regZeroSetOverlapInclusion h`: the inclusion `j` of `(Opens.map φ_J).obj U_J` into `W_IJ`, as a
-  morphism of `TopCat`. It is an open map (`isOpenMap_regZeroSetOverlapInclusion`) and is
-  `Γ_J`-equivariant (`regZeroSetOverlapInclusion_restrictAction`), and `j ≫ w` is the inclusion
-  of `(Opens.map φ_J).obj U_J` into `Z_J`, for `w : W_IJ → Z_J` the inclusion
+  morphism of `TopCat`. It is onto (`surjective_regZeroSetOverlapInclusion`), an open map
+  (`isOpenMap_regZeroSetOverlapInclusion`) and `Γ_J`-equivariant
+  (`regZeroSetOverlapInclusion_restrictAction`), and `j ≫ w` is the inclusion of
+  `(Opens.map φ_J).obj U_J` into `Z_J`, for `w : W_IJ → Z_J` the inclusion
   (`regZeroSetOverlapInclusion_comp_ofHom_subtypeVal`).
 * `regZeroSetOverlapHom h`: `ψ_IJ` as a morphism `(Opens.map φ_J).obj U_J ⟶ (Opens.map φ_I).obj U_I`
   of `TopCat`, the corestriction (`TopCat.codRestrict`) of `j ≫ ψ_IJ`, so that
@@ -60,6 +61,8 @@ Tau Ceti's `TauCeti.ImplicitAtlas.Core.baseHomeomorph_footprintMap_mem_footprint
   `surjective_regZeroSetOverlapHom` and `exists_restrictAction_eq_of_regZeroSetOverlapHom_eq`.
   The surjectivity of the restriction `Finset.restrict₂MonoidHom Γ h : Γ_J →* Γ_I` is
   `Finset.surjective_restrict₂MonoidHom`, in `SymplecticGeometry.Algebra.Group.Pi.Finset`.
+* `ofHom_regZeroSetSliceFootprint_apply_mem`: for an open `V` of `U_I`, `ψ_IJ` sends a point of
+  `W_IJ` whose footprint lies in `V` to a point of `Z_I` whose footprint lies in `V`.
 
 ## References
 
@@ -403,6 +406,30 @@ theorem surjective_regZeroSetOverlapHom {I J : Finset A} (h : I ⊆ J) :
     Subtype.ext ?_⟩
   rw [coe_regZeroSetOverlapHom_apply, regZeroSetOverlapInclusion_mk]
   exact hx
+
+/-- For `I ⊆ J`, the inclusion `regZeroSetOverlapInclusion h` of the preimage of `U_J` in `Z_J`
+into `W_IJ` is onto: the two sets have the same points. -/
+theorem surjective_regZeroSetOverlapInclusion {I J : Finset A} (h : I ⊆ J) :
+    Function.Surjective (𝒜.regZeroSetOverlapInclusion h) := fun y ↦
+  ⟨⟨y, (𝒜.coe_map_footprintInter_eq_regZeroSetSlice h).symm.subset y.property⟩,
+    Subtype.ext (𝒜.coe_regZeroSetOverlapInclusion_apply h _)⟩
+
+/-- A point `z` of `W_IJ = regZeroSetSlice h` whose footprint lies in the open `V` of
+`U_I = footprintInter I J` (read in `U_J` through `footprintInterIso I J`) is sent by the footprint
+map `ψ_IJ` to a point of `Z_I` whose footprint lies in `V`: both footprints are the same point of
+`X`. -/
+theorem ofHom_regZeroSetSliceFootprint_apply_mem {I J : Finset A} (h : I ⊆ J)
+    {V : Opens (𝒜.footprintInter I J)} {z : TopCat.of (𝒜.regZeroSetSlice h)}
+    (hz : ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z ∈
+      (Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
+        ((𝒜.footprintInter J I).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
+          ((Opens.map (𝒜.footprintInterIso I J).hom).obj V))) :
+    ofHom (𝒜.regZeroSetSliceFootprint h) z ∈ (Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
+      ((𝒜.footprintInter I J).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V) := by
+  obtain ⟨a, ha, hae⟩ := hz
+  refine ⟨(𝒜.footprintInterIso I J).hom a, ha, Subtype.ext ?_⟩
+  exact (𝒜.coe_footprintInterIso_hom_apply I J a).trans ((congrArg Subtype.val hae).trans
+    (𝒜.coe_regZeroSetFootprint_regZeroSetSliceFootprint h z).symm)
 
 /-- For `I ⊆ J`, two points of the preimage of `U_J` in `Z_J` with the same image under the
 footprint map `ψ_IJ` differ by an element of `Γ_J` whose restriction to `I` is trivial, acting

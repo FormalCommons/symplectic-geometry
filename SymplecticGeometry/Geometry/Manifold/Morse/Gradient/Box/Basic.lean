@@ -554,20 +554,39 @@ theorem injOn_read {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.
   rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
   exact B.q.symm.injOn.comp B.addL_injective.injOn (B.q.symm_source ▸ hs)
 
+/-- A pair that `B.addL` maps into the target of the chart `B.q` is recovered from the chart value
+of the point that it reads. -/
+theorem addLEquiv_symm_q_read {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
+    B.addLEquiv.symm (B.q (B.read y)) = y := by
+  rw [B.apply_read hy, addLEquiv_symm_addL]
+
+/-- Recovering a pair from the point that it reads is continuous: for `B.addL y` in the target of
+the chart `B.q`, the map `x ↦ B.addLEquiv.symm (B.q x)` tends to `y` at `B.read y`. -/
+theorem tendsto_addLEquiv_symm_q_read {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
+    Tendsto (fun x ↦ B.addLEquiv.symm (B.q x)) (𝓝 (B.read y)) (𝓝 y) := by
+  simpa only [Function.comp_def, B.addLEquiv_symm_q_read hy] using
+    (B.addLEquiv.symm.continuous.continuousAt.comp
+      (B.q.continuousAt (B.read_mem_source hy))).tendsto
+
+/-- **Pairs read ever closer to the reading of a pair tend to it.** Let `B.addL y` and, eventually
+along a filter, the sums `B.addL (w a)` lie in the target of the chart of the box chart `B`. If the
+points `B.read (w a)` tend to `B.read y`, then `w a` tends to `y`. -/
+theorem tendsto_of_tendsto_read {α : Type*} {l : Filter α} {y : B.stable × B.unstable}
+    (hy : B.addL y ∈ B.q.target) {w : α → B.stable × B.unstable}
+    (hw : ∀ᶠ a in l, B.addL (w a) ∈ B.q.target)
+    (h : Tendsto (fun a ↦ B.read (w a)) l (𝓝 (B.read y))) : Tendsto w l (𝓝 y) := by
+  refine ((B.tendsto_addLEquiv_symm_q_read hy).comp h).congr' ?_
+  filter_upwards [hw] with a ha
+  rw [Function.comp_apply, B.addLEquiv_symm_q_read ha]
+
 /-- **Pairs read ever closer to the critical point tend to `0`.** Let `w a` be pairs whose sum
 `B.addL (w a)` eventually lies in the target of the chart of the box chart `B`. If the points
 `B.read (w a)` tend to the critical point `c` along a filter, then `w a` tends to `0`. -/
 theorem tendsto_nhds_zero_of_tendsto_read {α : Type*} {l : Filter α}
     {w : α → B.stable × B.unstable} (hw : ∀ᶠ a in l, B.addL (w a) ∈ B.q.target)
-    (h : Tendsto (fun a ↦ B.read (w a)) l (𝓝 c)) : Tendsto w l (𝓝 0) := by
-  -- The pair is recovered from the chart value of the point that it reads.
-  have hc : Tendsto (fun x ↦ B.addLEquiv.symm (B.q x)) (𝓝 c) (𝓝 0) := by
-    have := (B.addLEquiv.symm.continuous.continuousAt.comp
-      (B.q.continuousAt B.mem_source)).tendsto
-    rwa [Function.comp_apply, B.apply_self, map_zero] at this
-  refine (hc.comp h).congr' ?_
-  filter_upwards [hw] with a ha
-  rw [Function.comp_apply, B.apply_read ha, addLEquiv_symm_addL]
+    (h : Tendsto (fun a ↦ B.read (w a)) l (𝓝 c)) : Tendsto w l (𝓝 0) :=
+  B.tendsto_of_tendsto_read (by rw [map_zero, ← B.apply_self]; exact B.q.map_source B.mem_source)
+    hw (by rwa [read_zero])
 
 /-- Let the chart of a box chart read its closed box of radius `r`. If a point `(y, w)` of that
 box reads as a point `(z, 0)` of the stable axis in the box, then `w = 0`. -/
@@ -693,8 +712,6 @@ theorem eventually_forall_norm_sub_lt_of_read_eq_negGradientFlow
   refine hK.eventually_forall_of_forall_eventually fun w₀ hw₀ ↦ ?_
   -- The coordinates of the image of `B.read w₁` under the flow for the time `t`, as a function
   -- of `(t, w₁)`, are continuous at `(0, w₀)`, where they are `w₀`.
-  have hF₀ : B.addLEquiv.symm (B.q (negGradientFlow g hf 0 (B.read w₀))) = w₀ := by
-    rw [Flow.map_zero_apply, B.apply_read (hKt hw₀), addLEquiv_symm_addL]
   have hφ : ContinuousAt (fun p : ℝ × (B.stable × B.unstable) ↦
       negGradientFlow g hf p.1 (B.read p.2)) (0, w₀) := by
     have hread : ContinuousAt B.read w₀ :=
@@ -702,15 +719,16 @@ theorem eventually_forall_norm_sub_lt_of_read_eq_negGradientFlow
         ((B.q.open_target.preimage B.addL.continuous).mem_nhds (hKt hw₀))
     exact (negGradientFlow g hf).cont'.continuousAt.comp
       (continuousAt_fst.prodMk (ContinuousAt.comp (x := ((0 : ℝ), w₀)) hread continuousAt_snd))
-  have hFc : ContinuousAt (fun p : ℝ × (B.stable × B.unstable) ↦
-      B.addLEquiv.symm (B.q (negGradientFlow g hf p.1 (B.read p.2)))) (0, w₀) := by
-    refine B.addLEquiv.symm.continuous.continuousAt.comp (ContinuousAt.comp ?_ hφ)
-    rw [Flow.map_zero_apply]
-    exact B.q.continuousAt (B.read_mem_source (hKt hw₀))
+  have hφ₀ : Tendsto (fun p : ℝ × (B.stable × B.unstable) ↦
+      negGradientFlow g hf p.1 (B.read p.2)) (𝓝 (0, w₀)) (𝓝 (B.read w₀)) := by
+    simpa only [Flow.map_zero_apply] using hφ.tendsto
+  have hFc : Tendsto (fun p : ℝ × (B.stable × B.unstable) ↦
+      B.addLEquiv.symm (B.q (negGradientFlow g hf p.1 (B.read p.2)))) (𝓝 (0, w₀)) (𝓝 w₀) :=
+    (B.tendsto_addLEquiv_symm_q_read (hKt hw₀)).comp hφ₀
   have hε2 : 0 < ε / 2 := half_pos hε
   filter_upwards [hFc.eventually (ball_mem_nhds _ hε2),
     continuous_snd.continuousAt.eventually (ball_mem_nhds w₀ hε2)] with p hp hp₂ w hw hread
-  rw [hF₀, ← hread, B.apply_read hw, addLEquiv_symm_addL] at hp
+  rw [← hread, B.addLEquiv_symm_q_read hw] at hp
   rw [← dist_eq_norm]
   linarith [dist_triangle_right w p.2 w₀, mem_ball.1 hp₂]
 
@@ -994,9 +1012,7 @@ unstable coordinate `y.2`, for every `y` whose sum `B.addL y` lies in the target
 `B.q`. -/
 theorem readUnstable_read {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
     B.readUnstable (B.read y) = y.2 := by
-  have h := congrArg Prod.snd (B.addLEquiv_symm_q (B.read y))
-  rw [B.apply_read hy, addLEquiv_symm_addL] at h
-  exact h.symm
+  simpa [addLEquiv_symm_q] using congrArg Prod.snd (B.addLEquiv_symm_q_read hy)
 
 /-- The critical point has unstable coordinate `0` in a box chart. -/
 @[simp]
