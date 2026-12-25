@@ -1191,6 +1191,33 @@ theorem sphereSobolevSuccL_add_sphereSobolevK_of_variation (v : x.Variation)
   rw [coe_sphereSobolevSuccL_ofContMDiffSection hf 𝒜 p 0 hD,
     coe_sphereSobolevK, ← hκ, ← map_add, hsum]
 
+variable {𝒜 p} in
+/-- For a variation `v` and a `C¹` section `ξ` of `J_a.pullbackComplexStructure f` whose reading
+through `fiberEquiv` is the variation of `v.u` on the sphere `a`, the Sobolev section of `ξ`, read
+in `E` through `pullbackFiberEquivModel`, is at each point `y` the variation of the map of `v` at
+the point of the sphere `a` over `y`: the hypothesis on the spheres of
+`Variation.mem_sobolevDomain`. -/
+theorem Variation.pullbackFiberEquivModel_toSection_ofContMDiffSection_eq_mapVariation
+    (v : x.Variation)
+    {ξ : Cₛ^((0 + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); G,
+      ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+          f).Fiber⟯}
+    (hξ : ∀ y, ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
+        f).fiberEquiv y (ξ y) =
+      StableMap.variation I (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
+        (fun τ z' ↦ v.u τ (x.domain.spherePoint z'.1.prop z'.2)) ⟨⟨a, ha⟩, y⟩)
+    (y : OnePoint ℂ) :
+    (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackFiberEquivModel
+        f y (SobolevSection.toSection
+          (SobolevSection.ofContMDiffSection 𝒜 volume p (0 + 1) ξ) y) =
+      v.mapVariation (x.domain.spherePoint ha y) := by
+  rw [SobolevSection.toSection_ofContMDiffSection,
+    SmoothAlmostComplexStructure.pullbackFiberEquivModel_apply, hξ, StableMap.variation_apply,
+    Variation.mapVariation_apply]
+
 end SphereComponent
 
 /-! ### The weighted realization -/
@@ -1306,34 +1333,6 @@ theorem sobolevL_apply (u : sobolevDomain Φ 𝒜 κ p) :
         sphereSobolevK (hf a) (𝒜 a) p w (sobolevPointEvalL Φ 𝒜 κ p u)) :=
   (rfl)
 
-omit [Fact (2 < p)] in
-variable {Φ 𝒜 p} in
-/-- For a variation `v` and a `C¹` section `ξ` of `J_a.pullbackComplexStructure (f a)` whose
-reading through `fiberEquiv` is the variation of `v.u` on the sphere `a`, the Sobolev section of
-`ξ`, read in `E` through `pullbackFiberEquivModel`, is at each point `y` the variation of the map
-of `v` at the point of the sphere `a` over `y`: the hypothesis on the spheres of
-`Variation.mem_sobolevDomain`. -/
-theorem Variation.pullbackFiberEquivModel_toSection_ofContMDiffSection (v : x.Variation)
-    {a : {a : x.domain.V // a ∉ range x.domain.cylinders}}
-    {ξ : Cₛ^((0 + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); G,
-      ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
-        (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
-          (f a)).Fiber⟯}
-    (hξ : ∀ y, ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
-      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
-        (f a)).fiberEquiv y (ξ y) =
-      StableMap.variation I (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
-        (fun τ z' ↦ v.u τ (x.domain.spherePoint z'.1.prop z'.2)) ⟨a, y⟩)
-    (y : OnePoint ℂ) :
-    (σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
-      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackFiberEquivModel
-        (f a) y (SobolevSection.toSection
-          (SobolevSection.ofContMDiffSection (𝒜 a) volume p (0 + 1) ξ) y) =
-      v.mapVariation (x.domain.spherePoint a.property y) := by
-  rw [SobolevSection.toSection_ofContMDiffSection,
-    SmoothAlmostComplexStructure.pullbackFiberEquivModel_apply, hξ, StableMap.variation_apply,
-    Variation.mapVariation_apply]
-
 /-- **The weighted realization on a variation.** Let `κ` be an admissible weight of rate `δ`,
 `2 < p < ∞`, and `v` a variation of `x` whose cylinder linearizations vanish for `|z.1|` large
 (`hv`). Take on each sphere `a` a `C¹` section `ξ a` that reads the variation of `v.u` there and a
@@ -1345,7 +1344,7 @@ and `deriv v.e 0` (`Variation.mem_sobolevDomain`) is sent by `sobolevL`
 * on the cylinder `i`, to the class in `Lᵖ` of the weighted reading
   `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization;
 * on the sphere `a`, to the Sobolev section of order `0` of `η a`. -/
-theorem sobolevL_of_variation [FiniteDimensional ℝ F] {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
+theorem sobolevL_of_variation {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
     (hp : p ≠ ⊤) (v : x.Variation)
     (hv : ∀ i, ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderLinearization w v i z = 0)
     {ξ : ∀ a : {a : x.domain.V // a ∉ range x.domain.cylinders},
@@ -1374,14 +1373,16 @@ theorem sobolevL_of_variation [FiniteDimensional ℝ F] {δ : ℝ} (h : IsAdmiss
         v.mem_sobolevDomain
           (fun i ↦ congrFun (v.coe_continuousValue_weightedCylinderVariation w h Fact.out hp i
             (hv i)))
-          (fun a ↦ v.pullbackFiberEquivModel_toSection_ofContMDiffSection (hξ a)) _⟩
+          (fun a ↦ v.pullbackFiberEquivModel_toSection_ofContMDiffSection_eq_mapVariation
+            (hξ a)) _⟩
     (∀ i, ⇑((sobolevL w Φ hf 𝒜 κ p u).1 i) =ᵐ[stripMeasure]
         fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderLinearization w v i z)) ∧
       ∀ a, ((sobolevL w Φ hf 𝒜 κ p u).2 a : SobolevSection (𝒜 a).tangentHom volume p 0) =
         SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume p 0 (η a) := by
+  have := (Φ 0).finiteDimensional
   have hQ := sobolevPointEvalL_eq_mapVariation (𝒜 := 𝒜) v
     (fun i ↦ congrFun (v.coe_continuousValue_weightedCylinderVariation w h Fact.out hp i (hv i)))
-    (fun a ↦ v.pullbackFiberEquivModel_toSection_ofContMDiffSection (hξ a))
+    (fun a ↦ v.pullbackFiberEquivModel_toSection_ofContMDiffSection_eq_mapVariation (hξ a))
     (deriv v.χ 0) (deriv v.e 0)
   refine ⟨fun i ↦ ?_, fun a ↦ ?_⟩
   · rw [sobolevL_apply]
