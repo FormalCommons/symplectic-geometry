@@ -252,16 +252,39 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     -- reading of box `k` at `w k = (D.B k).q.symm ((D.B k).unstableEquivKer z)`, choose `ε₁ > 0`
     -- and `V₁ ∈ 𝓝 (w k)` with `φ (T (k + 1)) (φ t y) ∈ N ∩ Ne` and the unstable reading of
     -- `φ t y` in `closedBall z ε'` for `|t| < ε₁`, `y ∈ V₁`.
-    -- TODO: apply `exists_eq_negGradientFlow_of_mem_paramChains hΦ hprev` with
-    -- `ε = min ε₁ 1`, and take `δ' = min δ₀ (min a₀ a' * exp (-2))`, `U (j + 1) = N₀ (j + 1)`,
-    -- `V' j = V₀ j` for `j < k`, `V' k = V₁`. The fields of `hprev` agree with those of `ht`
-    -- at the boxes `j ≤ k` (`hfield₁`, `paramChains_congr`) and `a₀ ≤ a' ≤ a₁`.
-    -- TODO: for `u` near `u₀` (the piece lemma and
-    -- `IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_succ_mem_orbit`) and a chain
-    -- `c`: move `c` onto `P₁ (τ', y, v)`, read its entrance into box `k + 1` with
-    -- `hs.exists_succDisc_eq`, append the piece with `mem_pieceChains_snoc` (`hΓe` gives the
-    -- disc, `boxPieces_congr` the data), and conclude with
-    -- `RunsAlongBrokenTrajectory.of_init` and `RunsAlongBrokenTrajectory.flowMove`.
+    have hw₁ : ∀ j < k, w₁ j = w j := fun j hj ↦ by
+      simpa only [Function.update_of_ne (Nat.ne_of_lt hj)] using hw j (by omega)
+    -- The chains of the stage before the step near its broken chain are moved onto its values.
+    obtain ⟨δ₀, hδ₀, N₀, hN₀, V₀, hV₀, hmove⟩ :=
+      exists_eq_negGradientFlow_of_mem_paramChains hΦ hprev (lt_min hε₁ one_pos)
+    have ha₁ : 0 < a₂ := ha'
+    refine ⟨min δ₀ (min a₀ a₂ * Real.exp (-2)), by positivity,
+      fun j ↦ if j = 0 then univ else N₀ j, fun j ↦ if j = k then V₁ else V₀ j, fun j ↦ ?_,
+      fun j ↦ ?_, ?_⟩
+    · -- The neighbourhoods of the entrance points.
+      dsimp only
+      split_ifs with hj
+      · exact univ_mem
+      obtain ⟨_ | i, hji⟩ := j
+      · exact absurd rfl hj
+      have hi : i < k := by omega
+      have h := hN₀ i hi
+      rw [(hfield₁ (i + 1) (by omega)).2.2.1, hw₁ i hi] at h
+      convert h using 2
+      have he := hb.followsFlow.entrance_succ ⟨i, by omega⟩
+      rw [hb.exit_eq ⟨i, by omega⟩] at he
+      exact he
+    · -- The neighbourhoods of the exit points.
+      dsimp only
+      split_ifs with hj
+      · rw [show (Fin.castLE (by omega) j : Fin (n + 1)) = ⟨k, by omega⟩ from
+          Fin.ext (by simpa using hj), hok]
+        exact hV₁
+      · have hi : (j : ℕ) < k := by omega
+        have h := hV₀ j hi
+        rw [hw₁ j hi] at h
+        convert h using 2
+        exact hb.exit_eq ⟨j, by omega⟩
     sorry
 
 end BoxChainData
