@@ -207,7 +207,7 @@ broken trajectory `u₀` from `p` to `q` (`BoxChainData.IsGluingTower.IsBrokenCh
 the flow in the boxes (`BoxChainData.ReadsFlow`), let `D.c (k + 2)` be a nondegenerate critical
 point, and let the points of the box `k + 1` of radius `r (k + 1)` whose reading lies in the
 stable, resp. unstable, set of `D.c (k + 2)` lie on the stable, resp. unstable, factor. Write `b`
-for the first point and the first `l` pieces of `P (0, s, v₀)`.
+for `P (0, s, v₀)` restricted to its first `l` boxes (`BoxChainData.Chains.take`).
 
 Then for every `δ > 0`, every `ε > 0`, every neighbourhood `N` of the entrance point and `V` of
 the exit point of `P (0, s, v₀)` for box `k + 1`, there are `δ' > 0`, neighbourhoods `U j` of
@@ -243,8 +243,7 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
           (∀ j, c.2.1 j < δ') → (∀ j : Fin (k + 1), 0 < (j : ℕ) → (c.2.2 j).1 ∈ U j) →
           (∀ j : Fin (k + 1), (c.2.2 j).2 ∈ V' j) → (D.B 0).readStable (c.2.2 0).1 ∈ S₀ →
           D.RunsAlongBrokenTrajectory
-            (((P (0, s, v₀)).1, fun j ↦ (P (0, s, v₀)).2.1 (Fin.castLE (by omega) j),
-              fun j ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) j)) : Chains M (k + 1))
+            ((P (0, s, v₀)).take (k + 1) (by omega))
             lv p q u c →
           ∃ (t : ℕ → ℝ) (c' : Chains M (k + 2)),
             t 0 = 0 ∧ (∀ j, k < j → t j = 0) ∧ (∀ j, |t j| < ε) ∧
@@ -254,8 +253,7 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
             c'.2.1 (Fin.last (k + 1)) < δ ∧ (c'.2.2 (Fin.last (k + 1))).1 ∈ N ∧
             (c'.2.2 (Fin.last (k + 1))).2 ∈ V ∧
             D.RunsAlongBrokenTrajectory
-              (((P (0, s, v₀)).1, fun j ↦ (P (0, s, v₀)).2.1 (Fin.castLE (by omega) j),
-                fun j ↦ (P (0, s, v₀)).2.2 (Fin.castLE (by omega) j)) : Chains M (k + 2))
+              ((P (0, s, v₀)).take (k + 2) (by omega))
               lv p q u c' := by
   obtain ⟨w₂, ρ₀₂, r₂, T₂, Γ₂, a₂, Y₂, _, S₂, G₂, P₂, X₂, _, A₂, m₂, μ₂, γ₂, h₂, T₀₂, ht₂, hfield,
     hw, ha, hbroken⟩ := ht.exists_stage hk
@@ -375,8 +373,9 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     have hoI : f ((P (0, s, v₀)).2.2 ⟨k, by omega⟩).2 ∈ Icc (f q) (f p) :=
       ⟨hb.le_exit_castSucc ⟨k, by omega⟩,
         (hb.exit_castSucc_mem_Ioo ⟨k, by omega⟩).2.le.trans (hb.c_le ⟨k, by omega⟩)⟩
-    have hco := hcu.exit_mem_orbit (Fin.last k) (by simpa only [hlast] using hoI)
-    simp only [hlast] at hco
+    have hco := hcu.exit_mem_orbit (Fin.last k)
+      (by simpa only [Chains.take_snd_snd, Fin.take_apply, hlast] using hoI)
+    simp only [Chains.take_snd_snd, Fin.take_apply, hlast] at hco
     have hzo : (D.B (k + 1)).read (Γ' ((Chains.flowMove (negGradientFlow g hf) t c).2.1
           (Fin.last k)) (m₁ ((Chains.flowMove (negGradientFlow g hf) t c).2.1, y)) s' u', u') ∈
         (negGradientFlow g hf).orbit ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
@@ -421,11 +420,12 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     · have hlast' : (Fin.castLE (by omega) (Fin.last (k + 1)) : Fin (n + 1)) = ⟨k + 1, by omega⟩ :=
         rfl
       refine RunsAlongBrokenTrajectory.of_init ?_ (fun _ ↦ ?_) (fun hI ↦ ?_) (fun he ho hT ↦ ?_)
-      · rw [Chains.init_snoc, Chains.init_mk]
+      · rw [Chains.init_snoc, Chains.init_take]
         exact hcu.flowMove t
-      · simpa only [Fin.snoc_last, hlast'] using hzo
-      · simpa only [Fin.snoc_last, hlast'] using hybo (by simpa only [hlast'] using hI)
-      · simp only [Fin.snoc_last, hlast'] at he ho hT ⊢
+      · simpa only [Fin.snoc_last, Chains.take_snd_snd, Fin.take_apply, hlast'] using hzo
+      · simpa only [Fin.snoc_last, Chains.take_snd_snd, Fin.take_apply, hlast'] using
+          hybo (by simpa only [Chains.take_snd_snd, Fin.take_apply, hlast'] using hI)
+      · simp only [Fin.snoc_last, Chains.take_snd_snd, Fin.take_apply, hlast'] at he ho hT ⊢
         exact hbtop he ho hT
 
 end BoxChainData
