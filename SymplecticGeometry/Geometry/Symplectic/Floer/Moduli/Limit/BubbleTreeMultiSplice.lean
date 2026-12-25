@@ -41,13 +41,17 @@ components into the necks above the levels of a tree of spheres.
   those of `T` and of the trees `R j`, each once.
 * The lemmas `spliceNecks_parent_*` and `spliceNecks_w_*` (all in
   `SymplecticGeometry.Floer.BubbleLevelTree`): the parents and bubbling points of these levels.
+* `SymplecticGeometry.Floer.BubbleLevelTree.natCard_parent_eq_some_le_natCard_spliceNecks_inl`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.natCard_parent_eq_some_le_natCard_spliceNecks_inr`:
+  no level loses children.
 
 ## Implementation notes
 
 The construction follows that of `splice` (`insertAt` and `wellFounded_insertParent`), with the
 levels `l j` left out of the type of levels from the start instead of being erased afterwards,
 and with a dependent lexicographic order (`WellFounded.psigma_lex`) to show that the relation
-"is a child of" is well founded.
+"is a child of" is well founded. The children counts follow
+`natCard_parent_eq_some_le_natCard_splice_inl` and `natCard_parent_eq_some_le_natCard_splice_inr`.
 
 ## References
 
@@ -545,6 +549,49 @@ theorem spliceNecks_w_spliceNecksInl_of_notMem {i : T.ι} (h : i ∉ N) :
 theorem spliceNecks_w_spliceNecksInr (j : N) (r : {r : (R j).ι // r ≠ l j}) :
     (T.spliceNecks N l hleaf hl).w (T.spliceNecksInr N l hleaf hl j r) = (R j).w r := by
   rw [← spliceNecksEquiv_inr (j := j) (r := r), spliceNecks_w, spliceNecksW_inr]
+
+/-- **A level of `T` keeps its children in `spliceNecks`**: it has there at least as many
+children as in `T`, the root of `R j` standing for each child `j ∈ N`. -/
+theorem natCard_parent_eq_some_le_natCard_spliceNecks_inl (i : T.ι) :
+    Nat.card {b // T.parent b = some i} ≤
+      Nat.card {x // (T.spliceNecks N l hleaf hl).parent x =
+        some (T.spliceNecksInl N l hleaf hl i)} := by
+  classical
+  refine Nat.card_le_card_of_injective (fun b ↦ if h : b.val ∈ N then
+      ⟨T.spliceNecksInr N l hleaf hl ⟨b.val, h⟩ ⟨(R b.val).root, (hl b.val).symm⟩,
+        (spliceNecks_parent_spliceNecksInr_root (j := ⟨b.val, h⟩)).trans
+          (congrArg (Option.map _) b.property)⟩
+    else ⟨T.spliceNecksInl N l hleaf hl b.val, by
+      rw [spliceNecks_parent_spliceNecksInl_of_notMem h, b.property, Option.map_some]⟩)
+    fun b b' e ↦ ?_
+  have e := congrArg Subtype.val e
+  by_cases hb : b.val ∈ N <;> by_cases hb' : b'.val ∈ N <;>
+    simp only [hb, hb', dite_true, dite_false] at e
+  · exact Subtype.ext (Subtype.mk.inj ((spliceNecksInr_inj ..).1 e).1)
+  · exact absurd e (spliceNecksInr_ne_spliceNecksInl _ _ _ _ _ _ _ _)
+  · exact absurd e (spliceNecksInl_ne_spliceNecksInr _ _ _ _ _ _ _ _)
+  · exact Subtype.ext (spliceNecksInl_injective _ _ _ _ _ e)
+
+/-- **A level of `R j` other than `l j` keeps its children in `spliceNecks`**: it has there at
+least as many children as in `R j`, the level `j` standing for `l j` under the parent of `l j`. -/
+theorem natCard_parent_eq_some_le_natCard_spliceNecks_inr (j : N) (r : {r : (R j).ι // r ≠ l j}) :
+    Nat.card {b // (R j).parent b = some r.val} ≤
+      Nat.card {x // (T.spliceNecks N l hleaf hl).parent x =
+        some (T.spliceNecksInr N l hleaf hl j r)} := by
+  classical
+  refine Nat.card_le_card_of_injective (fun b ↦ if h : b.val = l j then
+      ⟨T.spliceNecksInl N l hleaf hl j,
+        spliceNecks_parent_spliceNecksInl_of_mem j.property (h ▸ b.property :)⟩
+    else ⟨T.spliceNecksInr N l hleaf hl j ⟨b.val, h⟩,
+      spliceNecks_parent_spliceNecksInr_of_parent_eq_some (r := ⟨b.val, h⟩) b.property⟩)
+    fun b b' e ↦ ?_
+  have e := congrArg Subtype.val e
+  by_cases hb : b.val = l j <;> by_cases hb' : b'.val = l j <;>
+    simp only [hb, hb', dite_true, dite_false] at e
+  · exact Subtype.ext (hb.trans hb'.symm)
+  · exact absurd e (spliceNecksInl_ne_spliceNecksInr _ _ _ _ _ _ _ _)
+  · exact absurd e (spliceNecksInr_ne_spliceNecksInl _ _ _ _ _ _ _ _)
+  · exact Subtype.ext (Subtype.mk.inj (spliceNecksInr_injective _ _ _ _ _ _ e))
 
 end spliceNecks
 
