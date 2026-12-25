@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Data.Fintype.Order
 import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.Topology.Compactness.Periodic
 
@@ -29,6 +30,8 @@ charts at the points of the cylinder.
 * `Floer.ThickenedTrajectory.CylinderFrame.exists_norm_inverse_comp_cylinderFiniteTerm_le_exp`:
   for every rate `μ` there is `C` with
   `‖(Φ z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-μ * |z.1|)` for all `z`.
+* `Floer.ThickenedTrajectory.exists_norm_inverse_comp_cylinderFiniteTerm_le_exp`: the same bound
+  for a frame on each cylinder, with one constant for the finitely many cylinders.
 
 The perturbation forms of the data, the derivatives of the structure and the Hamiltonian of the
 flow lines in their starting points, and the mark terms all vanish near the ends of the cylinder,
@@ -110,6 +113,19 @@ theorem exists_norm_inverse_comp_cylinderFiniteTerm_le_exp (μ : ℝ) :
     (Real.one_le_exp_mul_exp_of_abs_le (by rwa [abs_abs])))
 
 end CylinderFrame
+
+variable (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
+
+/-- **The finite term decays in the frames at every rate**, uniformly over the finitely many
+cylinders: for frames `Φ i` on all cylinders and every rate `ν` there is one `C` with
+`‖(Φ i z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-ν * |z.1|)` for all `i`, `z`. -/
+theorem exists_norm_inverse_comp_cylinderFiniteTerm_le_exp (Φ : ∀ i, x.CylinderFrame i F)
+    (ν : ℝ) : ∃ C : ℝ, ∀ i, ∀ z : ℝ × ℝ,
+      ‖(Φ i z).inverse ∘L x.cylinderFiniteTerm w i z‖ ≤ C * Real.exp (-ν * |z.1|) := by
+  choose C hC using fun i ↦ (Φ i).exists_norm_inverse_comp_cylinderFiniteTerm_le_exp w ν
+  obtain ⟨C', hC'⟩ := Finite.exists_le C
+  exact ⟨C', fun i z ↦ (hC i z).trans
+    (mul_le_mul_of_nonneg_right (hC' i) (Real.exp_pos _).le)⟩
 
 end ThickenedTrajectory
 
