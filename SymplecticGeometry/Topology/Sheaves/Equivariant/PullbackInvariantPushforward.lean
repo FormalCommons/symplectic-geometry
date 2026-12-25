@@ -66,7 +66,10 @@ is an isomorphism, and `F` is the pullback of its sheaf of invariant sections.
   is determined by its pullback followed by `fromPullbackInvariantPushforward`.
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardIsoOfPullbackIso`: for an open map
   `p` onto `Y'` whose fibres are the orbits, an equivariant isomorphism `p^* F' ≅ F` descends to
-  an isomorphism `F' ≅ (p_* F)^K`. Its pullback followed by `fromPullbackInvariantPushforward`
+  an isomorphism `F' ≅ (p_* F)^K`. On sections it is the pullback followed by the
+  isomorphism
+  (`coe_invariantPushforwardObjEquiv_invariantPushforwardIsoOfPullbackIso_hom_app_apply`). Its
+  pullback followed by `fromPullbackInvariantPushforward`
   gives back the isomorphism
   (`pullback_map_invariantPushforwardIsoOfPullbackIso_hom_comp_fromPullbackInvariantPushforward`),
   and it is the only isomorphism that does (`invariantPushforwardIsoOfPullbackIso_eq_iff`).
@@ -351,6 +354,23 @@ theorem invariantPushforwardIsoOfPullbackIso_hom (φ : (Sheaf.pullback _ p).obj 
       toInvariantPushforwardPullback F' p hp ≫ invariantPushforwardMap p hp φ.hom hφ := by
   rw [invariantPushforwardIsoOfPullbackIso_def, Iso.trans_hom,
     invariantPushforwardPullbackIso_hom, invariantPushforwardMapIso_hom]
+
+/-- On sections, read through `invariantPushforwardObjEquiv`, the isomorphism
+`invariantPushforwardIsoOfPullbackIso` sends a section `s` of `F'` over `V` to the image under
+`φ` of the pullback of `s` over `p⁻¹ V`. -/
+theorem coe_invariantPushforwardObjEquiv_invariantPushforwardIsoOfPullbackIso_hom_app_apply
+    (φ : (Sheaf.pullback _ p).obj F' ≅ F) (hφ : IsHom (pullbackTrivial F' p hp) e φ.hom)
+    (V : Opens Y') (s : F'.obj.obj (op V)) :
+    (e.invariantPushforwardObjEquiv p hp V
+        ((e.invariantPushforwardIsoOfPullbackIso p hp hopen hsurj horb φ hφ).hom.hom.app
+          (op V) s) : F.obj.obj (op ((Opens.map p).obj V))) =
+      φ.hom.hom.app (op ((Opens.map p).obj V))
+        ((Sheaf.pullbackPushforwardUnit p F').app (op V) s) := by
+  rw [invariantPushforwardIsoOfPullbackIso_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, ConcreteCategory.comp_apply,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
+    ← invariantPushforwardPullbackIso_hom F' p hp hopen hsurj horb,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackIso_hom_app_apply]
 
 /-- **A descended isomorphism gives back the isomorphism.** The pullback along `p` of
 `invariantPushforwardIsoOfPullbackIso`, followed by `fromPullbackInvariantPushforward`, is `φ`.

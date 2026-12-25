@@ -559,11 +559,7 @@ theorem stalkFunctor_map_footprintPullbackIsoOfChartIso_hom_stalkPullbackIso_hom
   rw [eqToHom_refl, ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app,
     ConcreteCategory.id_apply] at ht
   rw [ht, Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.comp_id,
-    invariantPushforwardIsoOfPullbackIso_def, Iso.trans_hom,
-    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, ConcreteCategory.comp_apply,
-    EquivariantStructure.invariantPushforwardMapIso_hom,
-    EquivariantStructure.coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
-    coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackIso_hom_app_apply,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardIsoOfPullbackIso_hom_app_apply,
     Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
     ConcreteCategory.comp_apply,
     ← Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply]
