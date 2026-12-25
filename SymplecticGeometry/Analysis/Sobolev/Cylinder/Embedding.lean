@@ -18,6 +18,7 @@ import TauCeti.Analysis.Sobolev.Leibniz
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
 import TauCeti.MeasureTheory.Measure.Haar.Prod.Basic
+import TauCeti.Topology.Instances.Real.Periodic
 
 /-!
 # The Sobolev embedding on unit windows of the cylinder
@@ -366,19 +367,16 @@ theorem exists_norm_le_mul_exp_of_eLpNorm_jet_le [CompleteSpace V] {p : ℝ≥0}
         ENNReal.ofReal (|A| * Real.exp (l * r)) := fun r hr hr' ↦
     (hjet r hr hr').trans (ENNReal.ofReal_le_ofReal (by gcongr; exact le_abs_self A))
   -- On the band `[s₁, s₂] × ℝ`, `ξ` is bounded, by periodicity and compactness.
-  obtain ⟨B, hB⟩ := (isCompact_Icc.prod isCompact_Icc).exists_bound_of_continuousOn
-    (hξ.continuous.continuousOn (s := Icc s₁ s₂ ×ˢ Icc (0 : ℝ) 1))
+  obtain ⟨B, hB⟩ := Function.Periodic.exists_bound_of_continuous_uncurry
+    (f := fun t (x : Icc s₁ s₂) ↦ ξ (x, t)) (fun t ↦ funext fun x ↦ hper x t) one_ne_zero
+    (by fun_prop)
   set L := |l| * (|s₁| + |s₂|)
   refine ⟨K * |A| * (Real.exp (-l) + 1) + |B| * Real.exp L, fun z hz ↦ ?_⟩
   have hE := (Real.exp_pos (l * z.1)).le
   have hKA : 0 ≤ K * |A| * (Real.exp (-l) + 1) := by positivity
   have hBL : 0 ≤ |B| * Real.exp L := by positivity
   by_cases hband : z.1 ∈ Icc s₁ s₂
-  · obtain ⟨t, ht, hzt⟩ := Function.Periodic.exists_mem_Ico₀
-      (f := fun t ↦ ξ (z.1, t)) (fun t ↦ hper z.1 t) one_pos z.2
-    have hz' : ‖ξ z‖ ≤ B := by
-      rw [show ξ z = ξ (z.1, t) from hzt]
-      exact hB _ ⟨hband, Ico_subset_Icc_self ht⟩
+  · have hz' : ‖ξ z‖ ≤ B := hB z.2 ⟨z.1, hband⟩
     -- On the band, `e^{l z.1} ≥ e^{-L}`.
     have h1 : 1 ≤ Real.exp L * Real.exp (l * z.1) := by
       rw [← Real.exp_add]
