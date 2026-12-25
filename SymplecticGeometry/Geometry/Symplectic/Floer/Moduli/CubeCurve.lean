@@ -12,7 +12,7 @@ import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Topology.Order.DenselyOrdered
 import Mathlib.Topology.Order.IntermediateValue
-import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic
 import SymplecticGeometry.Topology.Sets.VietorisTopology
 import TauCeti.Topology.ContinuousOn.ClosedGraph
 

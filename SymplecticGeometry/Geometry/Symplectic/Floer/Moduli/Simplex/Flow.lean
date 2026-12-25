@@ -9,7 +9,7 @@ public import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 public import TauCeti.Geometry.Manifold.Flow.Basic
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.Trigonometric.Arctan
 import TauCeti.Analysis.SpecialFunctions.Trigonometric.Arctan
 

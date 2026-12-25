@@ -15,6 +15,7 @@ public import TauCeti.Analysis.Sobolev.JetOperator
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Analysis.Convex.OrderPolytope.Deriv
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
@@ -704,26 +705,15 @@ difference of two coordinates equal at `τ = 0`, have a local extremum at `τ = 
 derivative vanishes. -/
 theorem Variation.deriv_χ_zero_mem_flowLineDirections (v : x.Variation) :
     deriv v.χ 0 ∈ x.flowLineDirections := by
-  have hχ (i j) : HasDerivAt (fun τ ↦ v.χ τ i j) (deriv v.χ 0 i j) 0 :=
-    hasDerivAt_pi.1 (hasDerivAt_pi.1 (v.contDiff_χ.differentiable (by simp) 0).hasDerivAt i) j
-  have hmem (τ i) := TauCeti.mem_orderPolytope.1 (v.mem_orderPolytope τ i)
-  have h₀ (i j) : v.χ 0 i j = x.flowLine i 0 j := by simp
+  have hχ (i) : HasDerivAt (fun τ ↦ v.χ τ i) (deriv v.χ 0 i) 0 :=
+    hasDerivAt_pi.1 (v.contDiff_χ.differentiable (by simp) 0).hasDerivAt i
+  have h₀ (i) : v.χ 0 i = x.flowLine i 0 := by simp
   refine fun i ↦ ⟨fun j hj ↦ ?_, fun j k hjk ↦ ?_⟩
-  · rcases hj with hj | hj
-    · refine IsLocalMin.hasDerivAt_eq_zero (Eventually.of_forall fun τ ↦ ?_) (hχ i j)
-      rw [h₀, hj]
-      exact ((hmem τ i).1 j).1
-    · refine IsLocalMax.hasDerivAt_eq_zero (Eventually.of_forall fun τ ↦ ?_) (hχ i j)
-      rw [h₀, hj]
-      exact ((hmem τ i).1 j).2
-  -- The difference of the two coordinates keeps one sign, by monotonicity.
-  wlog hle : j ≤ k generalizing j k
-  · exact (this k j hjk.symm (le_of_not_ge hle)).symm
-  have hmin : IsLocalMin (fun τ ↦ v.χ τ i k - v.χ τ i j) 0 :=
-    Eventually.of_forall fun τ ↦ by
-      simp only [h₀, hjk, sub_self, sub_nonneg]
-      exact (hmem τ i).2 hle
-  exact (sub_eq_zero.1 (hmin.hasDerivAt_eq_zero ((hχ i k).sub (hχ i j)))).symm
+  · exact (hχ i).apply_eq_zero_of_mem_orderPolytope (v.mem_orderPolytope · i) (h₀ i ▸ hj)
+  rcases le_total j k with hle | hle
+  · exact (hχ i).apply_eq_apply_of_mem_orderPolytope (v.mem_orderPolytope · i) hle (h₀ i ▸ hjk)
+  · exact ((hχ i).apply_eq_apply_of_mem_orderPolytope (v.mem_orderPolytope · i) hle
+      (h₀ i ▸ hjk.symm)).symm
 
 section SobolevDomain
 

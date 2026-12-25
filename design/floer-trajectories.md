@@ -605,7 +605,7 @@ data near the vertices, in `Simplex/Vertex.lean`).
   `n - i` coordinates `0` and the others `1`, as in `D7YBY`. API:
   `TauCeti.convex_orderPolytope`, `TauCeti.isCompact_orderPolytope`,
   `TauCeti.interior_orderPolytope_nonempty` (in
-  `Analysis/Convex/OrderPolytope.lean`), `simplexVertex_mem`, and the affine
+  `Analysis/Convex/OrderPolytope/Basic.lean`), `simplexVertex_mem`, and the affine
   map `simplexCoordsMap f` of a map of vertices
   `f : Fin (m + 1) → Fin (n + 1)`, sending vertices to vertices
   (`simplexCoordsMap_vertex`, `simplexCoordsMap_comp`, `simplexCoordsMap_id`).
