@@ -26,7 +26,8 @@ trajectory `u` (`SymplecticGeometry.BoxChainData.RunsAlongBrokenTrajectory`): a 
 first `k + 1` boxes, close to the broken chain and along the orbits of `u`, is moved along its
 orbits by times as small as wanted and continued through box `k + 1`, with a small box parameter,
 to a chain through `k + 2` boxes that still runs along the orbits of `u`. The base case is
-`IsGluingTower.eventually_exists_chain_boxZero_runsAlongBrokenTrajectory`.
+`IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory`, and the
+induction is `IsGluingTower.eventually_exists_mem_paramChains_runsAlongBrokenTrajectory_of_le`.
 
 The proof takes the stage through `k + 2` boxes of the tower
 (`BoxChainData.IsGluingTower.exists_stage`), moves the chain onto a value of the chart before
@@ -210,13 +211,14 @@ stable, resp. unstable, set of `D.c (k + 2)` lie on the stable, resp. unstable, 
 for the first point and the first `l` pieces of `P (0, s, v₀)`.
 
 Then for every `δ > 0`, every `ε > 0`, every neighbourhood `N` of the entrance point and `V` of
-the exit point of `P (0, s, v₀)` for box `k + 1`, there are `δ' > 0` and neighbourhoods `U j` of
-the entrance points and `V' j` of the exit points of `P (0, s, v₀)` for its boxes `j ≤ k` such
-that the following holds for every broken trajectory `u` from `p` to `q` near `u₀`. Let `c` be a
-chain of `D'.paramChains Γ (Icc 0 a₀) (k + 1)` with box parameters `< δ'`, whose entrance and
-exit points for each box `j` lie in `U j` and `V' j`, whose entrance point into box `0` is read in
-`S₀`, and which runs along the orbits of `u` against `b` for `l = k + 1`. Then there are times
-`t`, with `t 0 = 0`, `t j = 0` for `j > k` and `|t j| < ε` for all `j`, and a chain `c'` of
+the exit point of `P (0, s, v₀)` for box `k + 1`, there are `δ' > 0`, neighbourhoods `U j` of
+the entrance points of `P (0, s, v₀)` for its boxes `0 < j ≤ k`, and neighbourhoods `V' j` of
+its exit points for its boxes `j ≤ k`, such that the following holds for every broken trajectory
+`u` from `p` to `q` near `u₀`. Let `c` be a chain of `D'.paramChains Γ (Icc 0 a₀) (k + 1)` with
+box parameters `< δ'`, whose exit point for each box `j` lies in `V' j`, whose entrance point for
+each box `0 < j` lies in `U j`, whose entrance point into box `0` is read in `S₀`, and which runs
+along the orbits of `u` against `b` for `l = k + 1`. Then there are times `t`, with `t 0 = 0`,
+`t j = 0` for `j > k` and `|t j| < ε` for all `j`, and a chain `c'` of
 `D'.paramChains Γ (Icc 0 a₀) (k + 2)` whose first `k + 1` pieces are those of `c.flowMove φ t`
 (`BoxChainData.Chains.flowMove`, `φ` the negative gradient flow), whose box parameter for box
 `k + 1` is `< δ`, whose entrance and exit points for box `k + 1` lie in `N` and `V`, and which runs
@@ -232,13 +234,14 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     (hN : N ∈ 𝓝 ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1) {V : Set M}
     (hV : V ∈ 𝓝 ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).2) :
     ∃ δ' > (0 : ℝ), ∃ U V' : ℕ → Set M,
-      (∀ j : Fin (k + 1), U j ∈ 𝓝 ((P (0, s, v₀)).2.2 (Fin.castLE (by omega) j)).1) ∧
+      (∀ j : Fin (k + 1), 0 < (j : ℕ) →
+        U j ∈ 𝓝 ((P (0, s, v₀)).2.2 (Fin.castLE (by omega) j)).1) ∧
       (∀ j : Fin (k + 1), V' j ∈ 𝓝 ((P (0, s, v₀)).2.2 (Fin.castLE (by omega) j)).2) ∧
       ∀ᶠ u in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
           D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p),
         ∀ c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ
             (Icc 0 a₀) (k + 1),
-          (∀ j, c.2.1 j < δ') → (∀ j : Fin (k + 1), (c.2.2 j).1 ∈ U j) →
+          (∀ j, c.2.1 j < δ') → (∀ j : Fin (k + 1), 0 < (j : ℕ) → (c.2.2 j).1 ∈ U j) →
           (∀ j : Fin (k + 1), (c.2.2 j).2 ∈ V' j) → (D.B 0).readStable (c.2.2 0).1 ∈ S₀ →
           D.RunsAlongBrokenTrajectory
             (((P (0, s, v₀)).1, fun j ↦ (P (0, s, v₀)).2.1 (Fin.castLE (by omega) j),
@@ -301,14 +304,10 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
       exists_eq_negGradientFlow_of_mem_paramChains hΦ hprev (lt_min (lt_min hε₁ one_pos) hε)
     have : 0 < a₂ := ha'
     refine ⟨min δ₀ (min (min a₀ a₂) (Real.exp (-T₀₁)) / Real.exp 2), by positivity,
-      fun j ↦ if j = 0 then univ else N₀ j, fun j ↦ if j = k then V₁ else V₀ j, fun j ↦ ?_,
-      fun j ↦ ?_, ?_⟩
+      N₀, fun j ↦ if j = k then V₁ else V₀ j, fun j hj ↦ ?_, fun j ↦ ?_, ?_⟩
     · -- The neighbourhoods of the entrance points.
-      dsimp only
-      split_ifs with hj
-      · exact univ_mem
       obtain ⟨_ | i, hji⟩ := j
-      · exact absurd rfl hj
+      · exact absurd hj (lt_irrefl 0)
       have hi : i < k := by omega
       have h := hN₀ i hi
       rw [(hfield₁ (i + 1) (by omega)).2.2.1, hw₁ i hi] at h
@@ -339,7 +338,7 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
       exact pieceChains_mono _ (Icc_subset_Icc le_rfl (ha.trans ha'a)) _ hc
     obtain ⟨t, ht0, htk, htε, hτ', y, hy, v, hv, hPv⟩ := hmove c hc₁
       (fun j ↦ (hcδ j).trans_le (min_le_left _ _))
-      (fun j hj ↦ by simpa only [Nat.pos_iff_ne_zero.1 hj, ite_false] using hcU j)
+      hcU
       (fun j hj ↦ by simpa only [Nat.ne_of_lt hj, ite_false] using hcV j) hc0
     have ht1 : ∀ j, |t j| < 1 := fun j ↦
       (htε j).trans_le ((min_le_left _ _).trans (min_le_right _ _))
