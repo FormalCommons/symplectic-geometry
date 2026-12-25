@@ -31,7 +31,8 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   spheres, with composed centres `cₙ` and scales `κₙ`, if `κₙ⁻¹ (yₙ - cₙ) → q` and `q` is not a
   bubbling point of the level, then `uₙ (yₙ)` tends to the sphere of the level at `q`.
 
-All of them come from Mathlib's `TendstoLocallyUniformlyOn.tendsto_comp`.
+All of them come from Mathlib's `TendstoLocallyUniformlyOn.tendsto_comp`, the one in a chart
+through `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`.
 
 ## References
 
@@ -45,11 +46,12 @@ open Filter Metric Set Topology TauCeti
 open Complex (equivRealProdCLM)
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {F : Type*} [NormedAddCommGroup F]
-  {e : M → F} {u : ℕ → ℝ × ℝ → M}
+  {I : ModelWithCorners ℝ E H} {F : Type*} [NormedAddCommGroup F]
 
 namespace TauCeti.SmoothTwoForm
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
+  {ω : SmoothTwoForm I M} {e : M → F} {u : ℕ → ℝ × ℝ → M}
 
 /-- **A level of a bubble tree along moving points.** For a level of the maps `uₙ`, with an
 inducing `e`, and points `wₙ → w` of the rescaled plane with `w` not a bubbling point of the
@@ -61,12 +63,10 @@ theorem IsBubbleLevel.tendsto_apply_add_smul {Ks Kt : ℕ → ℝ × ℝ → M �
     (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) (he : IsInducing e)
     {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w')) (hw' : w' ∉ Z) :
     Tendsto (fun n ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w n)) atTop (𝓝 (v w')) := by
-  have hZ : IsOpen ((Z : Set (ℝ × ℝ))ᶜ) := Z.finite_toSet.isClosed.isOpen_compl
   rw [he.tendsto_nhds_iff]
   exact h.tendstoLocallyUniformlyOn.tendsto_comp
     (he.continuous.comp h.contMDiff.continuous).continuousWithinAt hw'
-    (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within w hw
-      (hw.eventually_mem (hZ.mem_nhds hw')))
+    (by rwa [Z.finite_toSet.isClosed.isOpen_compl.nhdsWithin_eq hw'])
 
 /-- **A level of a tree of spheres along moving points.** Let `T` be a tree of spheres of the
 maps `uₙ`, with an inducing `e`, and `i` a level of `T` whose scales `T.ε i n` are eventually
@@ -97,19 +97,16 @@ namespace SymplecticGeometry.Floer
 /-- **The limit in one chart along moving points.** For a `ChartBubbleTreeLimit` `L` of maps
 `u k`, with an inducing `e`, and points `y k → y` with `y` in the disc of radius `2` and not a
 bubbling point, the values `u k (y k)` tend to the limit `L.v₀ y`. -/
-theorem ChartBubbleTreeLimit.tendsto_apply {J : SmoothAlmostComplexStructure I M} {δ η : ℝ}
-    {w : ℂ → M} {ρ : ℝ} (L : ChartBubbleTreeLimit ω J e δ η u w ρ) (he : IsInducing e)
+theorem ChartBubbleTreeLimit.tendsto_apply {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+    [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {e : M → F} {u : ℕ → ℝ × ℝ → M}
+    {J : SmoothAlmostComplexStructure I M} {δ η : ℝ} {w : ℂ → M} {ρ : ℝ}
+    (L : ChartBubbleTreeLimit ω J e δ η u w ρ) (he : IsInducing e)
     {y : ℕ → ℝ × ℝ} {y' : ℝ × ℝ} (hy : Tendsto y atTop (𝓝 y'))
     (hy' : equivRealProdCLM.symm y' ∈ ball (0 : ℂ) 2) (hZ : y' ∉ L.Z) :
-    Tendsto (fun k ↦ u k (y k)) atTop (𝓝 (L.v₀ y')) := by
-  have hU : IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ (L.Z : Set (ℝ × ℝ))) :=
-    (isOpen_ball.preimage equivRealProdCLM.symm.continuous).sdiff L.Z.finite_toSet.isClosed
-  have hy'U : y' ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ (L.Z : Set (ℝ × ℝ)) := ⟨hy', hZ⟩
-  rw [he.tendsto_nhds_iff]
-  exact L.tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp.tendsto_comp
-    (he.continuous.comp_continuousOn L.contMDiffOn.continuousOn _ hy'U) hy'U
-    (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within y hy
-      (hy.eventually_mem (hU.mem_nhds hy'U)))
+    Tendsto (fun k ↦ u k (y k)) atTop (𝓝 (L.v₀ y')) :=
+  L.tendstoLocallyC1On.tendsto_comp he
+    ((isOpen_ball.preimage equivRealProdCLM.symm.continuous).sdiff L.Z.finite_toSet.isClosed)
+    ⟨hy', hZ⟩ (L.contMDiffOn.continuousOn _ ⟨hy', hZ⟩) hy
 
 end SymplecticGeometry.Floer
 
