@@ -26,6 +26,10 @@ this file bundles that structure with the box estimates.
 
 ## Main results
 
+* `SymplecticGeometry.IsBoxLocalFlow.mapsTo_closure`: a time-`t` map, `t ∈ [-1, 1]`, that maps a
+  subset of the box into a closed set maps its closure there too.
+* `SymplecticGeometry.IsBoxLocalFlow.forall_apply_neg_mem_of_forall_mem_ball`: a backward orbit
+  over `[0, v]`, `v ≤ 1`, that is in the open box at each time it is in the box stays in the box.
 * `SymplecticGeometry.IsBoxFlow.snd_apply_eq_zero`,
   `SymplecticGeometry.IsBoxFlow.fst_apply_eq_zero`,
   `SymplecticGeometry.IsBoxFlow.norm_snd_le_norm_snd_apply`,
@@ -56,8 +60,53 @@ open scoped NNReal
 
 namespace SymplecticGeometry
 
-variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ] [NormedSpace ℝ Eᵤ]
+variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ]
   {Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ}
+
+namespace IsBoxLocalFlow
+
+/-- **The image of a closure under a time-`t` map of a flow on the box.** Let `Φ` be a flow on the
+box of radius `r` over the times `[-1, 1]` and `t ∈ [-1, 1]`. If `Φ t` maps a subset `A` of the
+box into a closed set `C`, it maps the closure of `A` into `C`, since `Φ t` is continuous on the
+box. -/
+theorem mapsTo_closure (hΦ : IsBoxLocalFlow Φ r) {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1)
+    {A C : Set (Eₛ × Eᵤ)} (hA : A ⊆ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hC : IsClosed C) (h : MapsTo (Φ t) A C) : MapsTo (Φ t) (closure A) C := by
+  have hsub : closure A ⊆ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    (isClosed_closedBall.prod isClosed_closedBall).closure_subset_iff.2 hA
+  have hcont : ContinuousOn (Φ t) (closure A) :=
+    hΦ.continuousOn.comp (by fun_prop) fun x hx ↦ mk_mem_prod ht (hsub hx)
+  simpa only [hC.closure_eq] using h.closure_of_continuousOn hcont
+
+/-- **A backward orbit that is in the open box whenever it is in the box stays in the box.** Let
+`Φ` be a flow on the box of radius `r` over the times `[-1, 1]`, `z` a point of the box and
+`v ≤ 1`. If, for every `s ∈ [0, v]`, `Φ (-s) z` lies in the open box `‖x‖ < r`, `‖y‖ < r` as soon
+as it lies in the closed box, then `Φ (-s) z` lies in the closed box for every `s ∈ [0, v]`. -/
+theorem forall_apply_neg_mem_of_forall_mem_ball (hΦ : IsBoxLocalFlow Φ r) {z : Eₛ × Eᵤ}
+    (hz : z ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) {v : ℝ} (hv : v ≤ 1)
+    (hopen : ∀ s ∈ Icc 0 v, Φ (-s) z ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r →
+      Φ (-s) z ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) :
+    ∀ s ∈ Icc 0 v, Φ (-s) z ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  set K := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
+  have hv1 : Icc 0 v ⊆ Icc (0 : ℝ) 1 := Icc_subset_Icc le_rfl hv
+  have hcl : IsClosed ((fun s ↦ Φ (-s) z) ⁻¹' K ∩ Icc 0 v) := by
+    rw [inter_comm]
+    exact ((hΦ.continuousOn_apply_neg hz).mono hv1).preimage_isClosed_of_isClosed
+      isClosed_Icc (isClosed_closedBall.prod isClosed_closedBall)
+  intro s hs
+  refine mem_preimage.1 (hcl.Icc_subset_of_forall_mem_nhdsWithin
+    (by simpa [hΦ.map_zero z hz] using hz) (fun u ⟨huK, hu0, huv⟩ ↦ ?_) hs)
+  -- Near a time at which the orbit is in the box, it stays in the open box.
+  have hev := (hΦ.continuousOn_apply_neg hz u ⟨hu0, huv.le.trans hv⟩).preimage_mem_nhdsWithin
+    ((isOpen_ball.prod isOpen_ball).mem_nhds (hopen u ⟨hu0, huv.le⟩ huK))
+  rw [← nhdsWithin_Ioo_eq_nhdsGT huv]
+  filter_upwards [nhdsWithin_mono _ (Ioo_subset_Icc_self.trans (Icc_subset_Icc hu0 hv)) hev]
+    with w hw
+  exact ⟨ball_subset_closedBall hw.1, ball_subset_closedBall hw.2⟩
+
+end IsBoxLocalFlow
+
+variable [NormedSpace ℝ Eᵤ]
 
 /-- **A flow on the box, forward and backward in time.** `Φ` is a flow on the box `‖x‖ ≤ r`,
 `‖y‖ ≤ r` over the times `[-1, 1]` (`SymplecticGeometry.IsBoxLocalFlow`), and its time-`s` maps,
@@ -165,44 +214,20 @@ theorem eventually_forall_apply_neg_mem [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ
       ∀ s ∈ Icc 0 v, Φ (-s) z ∈ K := by
     rintro z ⟨hzN, hz1, hz2⟩
     have hzK : z ∈ K := ⟨hz1, ball_subset_closedBall hz2⟩
-    have hopen : ∀ s ∈ Icc 0 v, Φ (-s) z ∈ K →
-        Φ (-s) z ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r := by
-      intro s hs hsK
-      refine ⟨mem_ball_zero_iff.2 (hN z hzN s hs (hv1 hs) hzK), mem_ball_zero_iff.2 ?_⟩
-      refine lt_of_le_of_lt ?_ (mem_ball_zero_iff.1 hz2)
-      rcases hs.1.eq_or_lt with h | h
-      · simp [← h, hΦ.map_zero z hzK]
-      · simpa [hΦ.apply_apply_neg s hzK hsK] using
-          hΦ.norm_snd_le_norm_snd_apply s ⟨h, (hv1 hs).2⟩ _ hsK
-    have hcl : IsClosed ((fun s ↦ Φ (-s) z) ⁻¹' K ∩ Icc 0 v) := by
-      rw [inter_comm]
-      exact ((hΦ.continuousOn_apply_neg hzK).mono hv1).preimage_isClosed_of_isClosed
-        isClosed_Icc hKc
-    intro s hs
-    refine mem_preimage.1 (hcl.Icc_subset_of_forall_mem_nhdsWithin
-      (by simpa [hΦ.map_zero z hzK] using hzK)
-      (fun u ⟨huK, hu0, huv⟩ ↦ ?_) hs)
-    have hev := (hΦ.continuousOn_apply_neg hzK u
-      ⟨hu0, huv.le.trans hv.2⟩).preimage_mem_nhdsWithin
-        ((isOpen_ball.prod isOpen_ball).mem_nhds (hopen u ⟨hu0, huv.le⟩ huK))
-    rw [← nhdsWithin_Ioo_eq_nhdsGT huv]
-    filter_upwards [nhdsWithin_mono _ (Ioo_subset_Icc_self.trans
-      (Icc_subset_Icc hu0 hv.2)) hev] with w hw
-    exact ⟨ball_subset_closedBall hw.1, ball_subset_closedBall hw.2⟩
-  -- Then the boundary `‖z.2‖ = r`, by continuity of `Φ (-s)` on the box: `z` lies in the
-  -- closure of the points of `N` treated above.
+    refine hΦ.forall_apply_neg_mem_of_forall_mem_ball hzK hv.2 fun s hs hsK ↦
+      ⟨mem_ball_zero_iff.2 (hN z hzN s hs (hv1 hs) hzK), mem_ball_zero_iff.2 ?_⟩
+    refine lt_of_le_of_lt ?_ (mem_ball_zero_iff.1 hz2)
+    rcases hs.1.eq_or_lt with h | h
+    · simp [← h, hΦ.map_zero z hzK]
+    · simpa [hΦ.apply_apply_neg s hzK hsK] using
+        hΦ.norm_snd_le_norm_snd_apply s ⟨h, (hv1 hs).2⟩ _ hsK
+  -- Then the boundary `‖z.2‖ = r`: `z` lies in the closure of the points of `N` treated above.
   intro s hs
   have hclos : closure (closedBall (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) = K := by
     rw [closure_prod_eq, closure_closedBall, closure_ball 0 hr.ne']
-  have hz' : z ∈ closure (N ∩ closedBall (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) :=
-    hNo.inter_closure ⟨hz, hclos ▸ hzK⟩
-  have hsub : closure (N ∩ closedBall (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) ⊆ K :=
-    hKc.closure_subset_iff.2 (inter_subset_right.trans (hclos ▸ subset_closure))
-  have hcont : ContinuousOn (Φ (-s))
-      (closure (N ∩ closedBall (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r)) :=
-    hΦ.continuousOn_neg.comp (by fun_prop) fun x hx ↦ mk_mem_prod (hv1 hs) (hsub hx)
-  exact hKc.closure_subset_iff.2 (image_subset_iff.2 fun x hx ↦ hint x hx s hs)
-    (hcont.image_closure ⟨z, hz', rfl⟩)
+  exact hΦ.mapsTo_closure ⟨by linarith [hs.2, hv.2], by linarith [hs.1]⟩
+    (inter_subset_right.trans (prod_mono subset_rfl ball_subset_closedBall)) hKc
+    (fun x hx ↦ hint x hx s hs) (hNo.inter_closure ⟨hz, hclos ▸ hzK⟩)
 
 /-- **Backward orbits from near a point of the unstable axis follow its backward orbit.** Let `Φ`
 be a flow on the box of radius `r` (`SymplecticGeometry.IsBoxFlow`), let `‖v₁‖ ≤ r`, so that
@@ -228,39 +253,34 @@ theorem forall_apply_neg_mem_and_eventually_apply_neg_mem [CompleteSpace Eᵤ]
   have haxis := forall_flow_neg_mem_of_fst_eq_zero hΦ.toIsBoxLocalFlow
     (fun s hs x hx _ ↦ hΦ.norm_snd_le_norm_snd_apply s hs x hx) (x := (0, v₁)) rfl hv₁
   refine ⟨fun u hu ↦ ⟨(haxis u hu.1).1, (haxis u hu.1).2.1⟩, ?_⟩
-  -- By steps of length at most one: for every `u ∈ [0, T]` and every neighbourhood `W` of
-  -- `Φ (-u) (0, v₁)`, the points of the box near `(0, v₁)` have their backward orbit over
-  -- `[0, u]` in the box, and `Φ (-u)` of them in `W`.
-  have key : ∀ u ∈ Icc 0 T, ∀ W ∈ 𝓝 (Φ (-u) (0, v₁)), ∀ᶠ z in 𝓝 ((0 : Eₛ), v₁), z ∈ K →
-      (∀ u' ∈ Icc 0 u, Φ (-u') z ∈ K) ∧ Φ (-u) z ∈ W := by
-    refine SymplecticGeometry.forall_mem_Icc_of_step one_pos (fun W hW ↦ ?_)
-      fun u hu v hv _ hP W hW ↦ ?_
-    · rw [neg_zero, hΦ.map_zero _ hx] at hW
-      filter_upwards [hW] with z hzW hzK
-      refine ⟨fun u' hu' ↦ ?_, by rwa [neg_zero, hΦ.map_zero z hzK]⟩
+  have : (𝓝[K] ((0 : Eₛ), v₁)).NeBot := mem_closure_iff_nhdsWithin_neBot.1 (subset_closure hx)
+  -- Once the backward segments over `[0, u]` from near `(0, v₁)` lie in the box, `Φ (-u)` is
+  -- continuous within the box at `(0, v₁)`.
+  have htend : ∀ u, 0 ≤ u → (∀ᶠ z in 𝓝[K] ((0 : Eₛ), v₁), ∀ u' ∈ Icc 0 u, Φ (-u') z ∈ K) →
+      Tendsto (Φ (-u)) (𝓝[K] ((0 : Eₛ), v₁)) (𝓝 (Φ (-u) (0, v₁))) := fun u hu hP ↦
+    (hΦ.toIsBoxLocalFlow.isBoxSemiflow_neg.tendsto_flow_of_forall_flow_mem hΦ.continuousOn_neg
+      (U := 𝓝[K] ((0 : Eₛ), v₁)) (τ := fun _ ↦ u) (x := id) tendsto_const_nhds
+      (tendsto_id.mono_left nhdsWithin_le_nhds)
+      self_mem_nhdsWithin (hP.mono fun _ hz ↦ ⟨hu, hz⟩)).2
+  -- By steps of length at most one: for every `u ∈ [0, T]`, the points of the box near
+  -- `(0, v₁)` have their backward orbit over `[0, u]` in the box.
+  have key : ∀ u ∈ Icc 0 T, ∀ᶠ z in 𝓝[K] ((0 : Eₛ), v₁), ∀ u' ∈ Icc 0 u, Φ (-u') z ∈ K := by
+    refine SymplecticGeometry.forall_mem_Icc_of_step one_pos ?_ fun u hu v hv _ hP ↦ ?_
+    · filter_upwards [self_mem_nhdsWithin] with z hzK u' hu'
       rw [le_antisymm hu'.2 hu'.1, neg_zero, hΦ.map_zero z hzK]
       exact hzK
     -- One more step of length `v ≤ 1` backward from `Φ (-u) (0, v₁)`.
-    have hpK : Φ (-u) (0, v₁) ∈ K := (haxis u hu).1
-    rw [neg_add, hΦ.map_add (-v) (-u) _ hx hpK] at hW
-    have hcont : ContinuousOn (Φ (-v)) K :=
-      hΦ.continuousOn_neg.comp (by fun_prop) fun x hx ↦ mk_mem_prod ⟨hv.1.le, hv.2⟩ hx
-    obtain ⟨W', hW', hW'W⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1 (hcont _ hpK hW)
-    filter_upwards [hP (W' ∩ {z | z ∈ K → ∀ s ∈ Icc 0 v, Φ (-s) z ∈ K})
-      (inter_mem hW' (hΦ.eventually_forall_apply_neg_mem hpK (haxis u hu).2.1
-        ⟨hv.1.le, hv.2⟩))] with z hz hzK
-    obtain ⟨hzu, hzW', hzs⟩ := hz hzK
+    filter_upwards [self_mem_nhdsWithin, hP, (htend u hu hP).eventually
+      (hΦ.eventually_forall_apply_neg_mem (haxis u hu).1 (haxis u hu).2.1 ⟨hv.1.le, hv.2⟩)]
+      with z hzK hzu hzs u' hu'
     have huK := hzu u ⟨hu, le_rfl⟩
-    have hshift : ∀ s, Φ (-(s + u)) z = Φ (-s) (Φ (-u) z) := fun s ↦ by
-      rw [neg_add, hΦ.map_add (-s) (-u) z hzK huK]
-    refine ⟨fun u' hu' ↦ ?_, ?_⟩
-    · rcases le_total u' u with h | h
-      · exact hzu u' ⟨hu'.1, h⟩
-      · rw [show u' = (u' - u) + u by ring, hshift]
-        exact hzs huK _ ⟨by linarith, by linarith [hu'.2]⟩
-    · rw [hshift]
-      exact hW'W ⟨hzW', huK⟩
-  filter_upwards [key T ⟨hT, le_rfl⟩ U hU] with z hz hzK
+    rcases le_total u' u with h | h
+    · exact hzu u' ⟨hu'.1, h⟩
+    · rw [show u' = (u' - u) + u by ring, neg_add, hΦ.map_add _ (-u) z hzK huK]
+      exact hzs huK _ ⟨by linarith, by linarith [hu'.2]⟩
+  have hTT := key T ⟨hT, le_rfl⟩
+  filter_upwards [eventually_nhdsWithin_iff.1 (hTT.and ((htend T hT hTT).eventually hU))]
+    with z hz hzK
   obtain ⟨hback, hzU⟩ := hz hzK
   obtain ⟨hseg, hret, -⟩ := forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem
     (hΦ.map_zero z hzK) (fun a b ↦ hΦ.map_add a b z hzK) (neg_nonpos.2 hT)
