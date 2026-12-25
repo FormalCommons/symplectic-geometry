@@ -7,7 +7,9 @@ module
 
 public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.Basic
+public import TauCeti.Geometry.Manifold.Morse.Basic
 import Mathlib.Analysis.Normed.Module.Ball.Pointwise
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Confinement
 import SymplecticGeometry.Algebra.Order.Archimedean.Basic
 
 /-!
@@ -30,6 +32,11 @@ orbits of `D.Φ j` from the box of radius `r` stay in it
 there `ReadsFlow` and the injectivity of the reading identify the orbit of `D.Φ j` with the box
 points that the flow reads.
 
+At a nondegenerate critical point, a passage of the flow on `M` between two points of a small
+enough box stays in the box of radius `r`
+(`NegGradientBoxChart.exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq_of_pos`), so
+it is read from an orbit of `D.Φ j` that goes from the first point to the second.
+
 The box must be strictly smaller than the box of `ReadsFlow`. On the box of radius `D.r j` itself
 an orbit of `D.Φ j` may leave through the boundary while the flow on `M` stays in the box, since
 neither `ReadsFlow` nor `IsBoxLocalFlow` says anything about `D.Φ j` outside its box.
@@ -40,6 +47,9 @@ neither `ReadsFlow` nor `IsBoxLocalFlow` says anything about `D.Φ j` outside it
   stays in the box of radius `r` over `[0, t]`, and
   `SymplecticGeometry.BoxChainData.ReadsFlow.read_Φ_eq_negGradientFlow`: box `j` reads it as the
   orbit of the flow on `M`.
+* `BoxChainData.ReadsFlow.exists_pos_forall_Φ_mem_box_and_Φ_eq_of_negGradientFlow_read_eq`:
+  a passage of the flow on `M` between two points of a small box is read from an orbit of `D.Φ j`
+  that stays in the box of radius `r` and ends at the second point.
 
 ## References
 
@@ -51,7 +61,7 @@ neither `ReadsFlow` nor `IsBoxLocalFlow` says anything about `D.Φ j` outside it
 
 public section
 
-open Bundle Metric Set
+open Bundle Metric Set TauCeti
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -164,6 +174,46 @@ theorem ReadsFlow.read_Φ_eq_negGradientFlow (hΦ : D.ReadsFlow) {j : ℕ} {r : 
   refine (D.readsFlow_def.1 hΦ j t z ht fun u hu ↦ ?_).symm
   exact prod_mono (closedBall_subset_closedBall hr.le) (closedBall_subset_closedBall hr.le)
     (hmem u hu)
+
+/-- **A passage of the flow on `M` between two points of a small box is an orbit of the box
+flow.** Let each `Φ i` read the negative gradient flow forward in box `i`
+(`BoxChainData.ReadsFlow`), let `D.Φ j` be a flow on the box of radius `r`, `0 < r < D.r j`, over
+the times `[-1, 1]` (`IsBoxLocalFlow`), on which the chart of box `j` is defined, and let
+`D.c (j + 1)` be a nondegenerate critical point. Then there is `ε ∈ (0, r]` such that for `w`
+and `w'` in the box of radius `ε` and `m ≥ 0`, if the flow on `M` for the time `m` carries
+the point that box `j` reads as `w` to the point that it reads as `w'`, then the orbit of `w`
+under `D.Φ j` stays in the box of radius `r` over `[0, m]` and `D.Φ j m w = w'`. The norms of
+the box are those of the ambient Riemannian structure. -/
+theorem ReadsFlow.exists_pos_forall_Φ_mem_box_and_Φ_eq_of_negGradientFlow_read_eq
+    (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr₀ : 0 < r) (hr : r < D.r j)
+    (hbox : IsBoxLocalFlow (D.Φ j) r)
+    (hread : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r)
+      (D.B j).q.target)
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1))) :
+    ∃ ε ∈ Ioc 0 r, ∀ w ∈ closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε,
+      ∀ w' ∈ closedBall (0 : (D.B j).stable) ε ×ˢ closedBall (0 : (D.B j).unstable) ε,
+      ∀ m, 0 ≤ m → negGradientFlow g hf m ((D.B j).read w) = (D.B j).read w' →
+        (∀ u ∈ Icc 0 m, D.Φ j u w ∈ closedBall 0 r ×ˢ closedBall 0 r) ∧ D.Φ j m w = w' := by
+  obtain ⟨ε, hε, hconf⟩ :=
+    (D.B j).exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq_of_pos hc hr₀
+  -- Shrinking `ε` to at most `r` puts the two end points in the box of radius `r`.
+  refine ⟨min ε r, ⟨lt_min hε hr₀, min_le_right _ _⟩, fun w hw w' hw' m hm hφ ↦ ?_⟩
+  have h₁ := min_le_left ε r
+  have h₂ := min_le_right ε r
+  have hε' : closedBall (0 : (D.B j).stable) (min ε r) ×ˢ
+      closedBall (0 : (D.B j).unstable) (min ε r) ⊆ closedBall 0 ε ×ˢ closedBall 0 ε := by gcongr
+  have hr' : closedBall (0 : (D.B j).stable) (min ε r) ×ˢ
+      closedBall (0 : (D.B j).unstable) (min ε r) ⊆ closedBall 0 r ×ˢ closedBall 0 r := by gcongr
+  -- By confinement, the flow on `M` from the point read as `w` stays among the points read in
+  -- the box of radius `r`.
+  have hflow : ∀ s ∈ Icc 0 m, ∃ y ∈ closedBall (0 : (D.B j).stable) r ×ˢ
+      closedBall (0 : (D.B j).unstable) r,
+        negGradientFlow g hf s ((D.B j).read w) = (D.B j).read y := fun s hs ↦
+    (hconf w (hε' hw) w' (hε' hw') m hφ s hs).imp fun _ hy ↦ ⟨hy.1, hy.2.2⟩
+  have hmem := hΦ.forall_Φ_mem_box hr hbox hread (hr' hw) hflow
+  refine ⟨hmem, (D.B j).injOn_read hread (hmem m ⟨hm, le_rfl⟩) (hr' hw') ?_⟩
+  rw [hΦ.read_Φ_eq_negGradientFlow hr hbox hread (hr' hw) hm hflow, hφ]
 
 end BoxChainData
 

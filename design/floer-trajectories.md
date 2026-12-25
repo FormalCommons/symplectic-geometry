@@ -1583,19 +1583,58 @@ solutions of the linear equation.
   and their versions at `-∞`), while the frozen-field and mark parts
   decay, or vanish, with the perturbation forms near the punctures; the
   docstring says which.
-- `Decay.lean`: linear exponential decay in a frame. If `ζ` is smooth,
-  tends to zero at `+∞` uniformly in `t`, and the operator of
-  `frameCoeff Φ` on `ζ` is at most `C exp (-λ s)`, then for every
-  `μ < λ` below the spectral gap of the limit model, `ζ` and its first
-  derivatives are at most `C' exp (-μ s)`; the same at `-∞`. The proof is
-  the usual one for $\partial_s+A(s)$ with $A(s)$ tending to an operator
-  with a spectral gap: a second-order differential inequality for
-  $\int_0^1|\zeta(s,t)|^2\,dt$, from the estimates of the asymptotic
-  operator in `AsymptoticOperator/Estimate.lean`, then interior
-  estimates for the derivatives. Tau Ceti's
-  `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves decay for
-  the nonlinear equation by an action argument, which does not apply
-  here.
+- `Decay.lean`: linear exponential decay in a frame, the reading for
+  `frameCoeff Φ` of a general statement that sits in a general Floer
+  file, `Floer/ExponentialDecay/Linear.lean` (a folder of that name if it
+  is long). The general statement: let `a` be a continuous field
+  `ℝ × ℝ → F × F × F →L[ℝ] F` of period one in `t`, with principal part
+  `a z (0, b, c) = b + Complex.I • c`, tending uniformly in `t` as
+  `s → ∞` to Tau Ceti's `Floer.stationaryJetCoeff` of an infinitesimally
+  symplectic loop `T`; let `0 ≤ μ < λ`, with
+  `LinearMap.det (1 - dysonSeriesLeft (T - δ' • Complex.I) 1) ≠ 0` for
+  every `δ' ∈ Icc 0 μ`, that is, no eigenvalue of the asymptotic operator
+  in `[0, μ]`. If `ζ` is smooth, of period one in `t`, tends to zero as
+  `s → ∞` uniformly in `t`, and `‖a z (jet ζ z)‖ ≤ C exp (-λ s)` for
+  `s ≥ s₀`, then `‖ζ z‖ ≤ C' exp (-μ s)` for `s ≥ s₀`, and for every
+  `1 ≤ p < ∞` the `L^p` norm of `jet ζ` on the window
+  `[s, s + 1] × [0, 1]` is at most `C_p exp (-μ s)`. The same holds at
+  `-∞` with `T + δ' • Complex.I` and `exp (μ s)`, by the reflection
+  `s ↦ -s`. For `frameCoeff Φ` the loops are `Φ.limitLoopAtTop` and
+  `Φ.limitLoopAtBot`, as in `Weighted.lean`, and the convergence is
+  `CylinderFrame.tendsto_frameCoeff_atTop` and `_atBot`, uniform in `t`
+  by compactness and period one. The conclusion bounds no derivative
+  pointwise: a sup bound on `a (jet ζ)` does not give one, even for
+  $\partial_s+i\partial_t$, since `L^∞` elliptic estimates fail (#26240
+  gives a counterexample); a pointwise bound would need bounds on the
+  derivatives of `a` and of `a (jet ζ)`, which the users do not have.
+  The proof is first order and uses only `L^∞` bounds. First the `L²`
+  norms of the slices decay like `exp (-μ s)` (#26241): write
+  $\partial_s\zeta=-A\zeta+g$ with $A=i(\partial_t-T)$, so that
+  $\|g(s)\|_{L^2}\le\varepsilon(s)\|\zeta(s)\|_{L^2}+Ce^{-\lambda s}$ with
+  $\varepsilon(s)\to0$; expand the slices in the eigenbasis of Tau Ceti's
+  `TauCeti.CircleSobolev.exists_hilbertBasis_I_smul_loopOperator_eq_smul`;
+  solve by variation of constants, forward from `s₀` for the eigenvalues
+  above `μ` and backward from `+∞` for the negative ones, which `ζ → 0`
+  allows; and absorb the term in $\varepsilon$. A convexity argument for
+  $\int_0^1|\zeta(s,t)|^2\,dt$ is not used: it needs $\partial_sA(s)$ and
+  $\partial_s g$, and gives only the two-sided gap around `0`. Then the
+  window bounds: Tau Ceti's local estimate on windows
+  (`TauCeti.CylinderSobolev.exists_setLIntegral_jet_le`, `private` in
+  `Analysis/Sobolev/Cylinder/LpEstimate.lean`, so copied as *Files* in
+  `AGENTS.md` says) bounds `jet ζ` in `L^p` on a window by
+  $\partial_s\zeta+i\partial_t\zeta$, which is `a (jet ζ)` minus a bounded
+  term of order zero, and `ζ`, in `L^p` on a wider one; for `p < 2` that
+  is at most `C_p exp (-μ s)` by Hölder, Mathlib's
+  `MeasureTheory.eLpNorm_le_eLpNorm_fderiv_of_le` on a cut-off translate
+  then puts `ζ` in every `L^q` on windows with the same rate, and the
+  local estimate again gives every `p < ∞`; Morrey's estimate on windows
+  (`TauCeti.CylinderSobolev.exists_enorm_rpow_le_setLIntegral_jet`, also
+  `private` there) gives the pointwise bound. The module docstring
+  credits only the method: the proof follows the linear argument of
+  Salamon's lectures (`Salamon1999`).
+  Tau Ceti's `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves
+  decay for the nonlinear equation by an action argument, which does not
+  apply here.
 - `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight w Φ κ δ`:
   `0 < δ`, `κ` as above; for every `δ' ∈ Icc 0 δ` the loops
   `S = Φ.limitLoopAtBot + δ' • Complex.I` and
@@ -1622,7 +1661,11 @@ solutions of the linear equation.
   weighted readings of the two linearizations. From `Decay.lean`:
   `Variation.memW1p_weighted`, the cylinder variation of a variation
   whose linearizations are of compact support is in the weighted space,
-  for an admissible weight.
+  for an admissible weight: near the ends the operator of `frameCoeff Φ`
+  on it is minus the finite term, at most `C exp (-λ |s|)` with `λ > δ`,
+  and the condition on the shifted loops holds on `[0, μ]` for some
+  `μ ∈ (δ, λ)`, since nondegeneracy is open in `δ'`, so the window `L^p` bounds of
+  `Decay.lean` at the rate `μ` sum against the weight.
 - `Fredholm.lean`: `x.isFredholm_sobolevL` for an admissible weight and
   `2 < p < ∞`: on each cylinder from
   `isFredholm_jetOperator_comp_subtypeL_of_isInvertible`, the models
