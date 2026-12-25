@@ -214,7 +214,8 @@ trajectory `u₀` from `p` to `q` (`BoxChainData.IsGluingTower.IsBrokenChainReco
 * `p ≠ D.c 1`, and the entrance point `e` of `P (0, s, v₀)` into box `0` is
   `(D.B 0).read (y₀, 0)`, as `BoxChainData.exists_isParamChart_of_brokenChain` gives it;
 * the chain passes through more than one box, or `q ≠ D.c 1`; the case `n = 0`, `q = D.c 1`,
-  where the exit point of `P (0, s, v₀)` lies below `f q`, is left to issue #26399;
+  where the exit point of `P (0, s, v₀)` lies on or below the level of `q`, is
+  `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_eq`;
 * the entrance disc of box `0` is `BoxChainData.baseDisc`;
 * the velocity of the stable coordinate along the orbit of `e` is nonzero at `e`, `H₀` is a
   complement of its line, and the base set `S₀` of the tower is a neighbourhood of `y₀` in the
@@ -267,7 +268,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   have hy₀r : ‖y₀‖ ≤ D.r 0 :=
     mem_closedBall_zero_iff.1 (hS₀r (mem_of_mem_nhdsWithin (by simp) hS₀))
   -- The broken chain leaves box `0` at a point read on the unstable factor.
-  obtain ⟨v₁, hv₁, hP0⟩ := hb.exists_exit_zero_eq_read
+  obtain ⟨v₁, hv₁, hP0⟩ := hb.exists_exit_eq_read 0
   have hfe := hb.entrance_zero_mem_Ioo hp
   have hoq := hb.exit_zero_mem_Ioo hnq
   have hc : f (D.c 1) ∈ Ioo (f ((P (0, s, v₀)).2.2 0).2) (f ((P (0, s, v₀)).2.2 0).1) :=
@@ -338,8 +339,10 @@ theorem IsGluingTower.eventually_exists_read_zero_mem_orbit_exit_zero
   have hcrit : D.c 1 ∈ criticalPoints 𝓘(ℝ, E) f := hb.c_mem_criticalPoints 0 (Nat.zero_le n)
   -- The broken chain leaves box `0` at a point `(D.B 0).read (0, v₁)` of the unstable factor, so
   -- the points of the unstable set of `D.c 1` near it have a point on their orbit read on the
-  -- unstable factor in `V`.
-  obtain ⟨v₁, hv₁, ho⟩ := hb.exists_exit_zero_eq_read
+  -- unstable factor in `V`. The type states the box index as `0 : ℕ` rather than the
+  -- `↑(0 : Fin (n + 1))` of `exists_exit_eq_read`, so that `rw [← ho]` below finds it.
+  obtain ⟨v₁, hv₁, ho⟩ : ∃ v₁ ∈ closedBall (0 : (D.B 0).unstable) (r 0),
+      ((P (0, s, v₀)).2.2 0).2 = (D.B 0).read (0, v₁) := hb.exists_exit_eq_read 0
   have hexit := D.eventually_exists_read_zero_eq_negGradientFlow_mem hΦ hr le_rfl
     (ht.r_zero ▸ ht.isBoxFlow (Nat.zero_le n)) hread hUn
     ((mem_closedBall_zero_iff.1 hv₁).trans (ht.r_le 0)) (ho ▸ hV)

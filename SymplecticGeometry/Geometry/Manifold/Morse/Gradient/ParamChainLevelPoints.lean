@@ -63,8 +63,6 @@ takes from one to the other (`Flow.exitTime_preimage_Ici_apply_flow`).
   `BoxChainData.IsGluingTower.IsBrokenChain.exit_le_c`: the broken chain enters each box on the
   stable set of its critical point and leaves it on the unstable set, so the level of that
   critical point lies between those of the exit and entrance points.
-* `BoxChainData.IsGluingTower.IsBrokenChain.exists_exit_zero_eq_read`: the broken chain leaves
-  box `0` at a point read on its unstable factor.
 * `BoxChainData.IsGluingTower.IsBrokenChain.c_le_read`: the level of `(D.B 0).read (y₀, 0)` is
   at least that of the critical point `D.c 1` into which it runs.
 * `BoxChainData.IsGluingTower.IsBrokenChainRecord.le_read`,
@@ -196,12 +194,17 @@ variable {D} {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ 
   {s : Y} {v₀ : (D.B n).unstable} (hb : ht.IsBrokenChain y₀ s v₀)
 include hb
 
+/-- The parameter `(0, s, v₀)` of the broken chain lies in the domain of the chart `P`. -/
+theorem zero_mem_domain : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ
+    (S ×ˢ closedBall (0 : (D.B n).unstable)
+      (({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).r n)) :=
+  ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hb.s_mem, hb.v₀_mem_closedBall⟩
+
 /-- The broken chain follows the flow, for the data with the fields of the tower. -/
 theorem followsFlow :
     ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).FollowsFlow (P (0, s, v₀)) :=
   BoxChainData.followsFlow_of_mem_pieceChains _
-    (ht.isGluingChart.isParamChart.mem_paramChains _
-      ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hb.s_mem, hb.v₀_mem_closedBall⟩)
+    (ht.isGluingChart.isParamChart.mem_paramChains _ hb.zero_mem_domain)
 
 /-- The point `x j`, `j < n`, comes from `D.c (j + 1)` in backward time and tends to
 `D.c (j + 2)` in forward time. -/
@@ -257,19 +260,15 @@ theorem exit_mem_unstableSet (j : Fin (n + 1)) :
     (fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩) s hb.s_mem v₀
       hb.v₀_mem_closedBall j).1 rfl).2
 
-/-- The broken chain leaves box `0` at the point read from `(0, v₁)`, for some `v₁` with
-`‖v₁‖ ≤ r 0`. -/
-theorem exists_exit_zero_eq_read :
-    ∃ v₁ ∈ closedBall (0 : (D.B 0).unstable) (r 0),
-      ((P (0, s, v₀)).2.2 0).2 = (D.B 0).read (0, v₁) := by
-  have hmem0 : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ
-      (S ×ˢ closedBall (0 : (D.B n).unstable)
-        (({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).r n)) :=
-    ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hb.s_mem, hb.v₀_mem_closedBall⟩
-  have hτP : (P (0, s, v₀)).2.1 = 0 := ht.isGluingChart.isParamChart.snd_fst _ hmem0
-  obtain ⟨v₁, hv₁, hP0⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
-    (ht.isGluingChart.isParamChart.mem_paramChains _ hmem0) (j := 0) (by rw [hτP, Pi.zero_apply])
-  exact ⟨v₁, hv₁, congrArg Prod.snd hP0⟩
+/-- The broken chain leaves each box `j ≤ n` at the point that the chart of the box reads as
+`(0, v₁)`, for some `v₁` in the closed ball of radius `r j` of the unstable factor. -/
+theorem exists_exit_eq_read (j : Fin (n + 1)) :
+    ∃ v₁ ∈ closedBall (0 : (D.B j).unstable) (r j),
+      ((P (0, s, v₀)).2.2 j).2 = (D.B j).read (0, v₁) := by
+  obtain ⟨v₁, hv₁, hP⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
+    (ht.isGluingChart.isParamChart.mem_paramChains _ hb.zero_mem_domain) (j := j)
+    (by rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]; exact le_rfl)
+  exact ⟨v₁, hv₁, congrArg Prod.snd hP⟩
 
 /-- The level of the critical point `D.c (j + 1)` of box `j ≤ n` is at most that of the entrance
 point of the broken chain into that box. -/
