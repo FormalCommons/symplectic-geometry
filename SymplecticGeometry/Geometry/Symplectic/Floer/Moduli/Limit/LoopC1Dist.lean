@@ -55,7 +55,9 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
   `x t₀` as the derivative of the curve read in that chart (Tau Ceti's
   `TauCeti.tendsto_tangentBundle_mfderiv_of_tendsto_fderiv_extChartAt_comp`).
   `tendsto_deriv_slice_right_of_tendstoUniformlyOn_loopC1Dist` gives that limit in the chart:
-  for a differentiable cylinder, the derivative of `t ↦ φ (u (s, t))` tends to `(φ ∘ x)'(t₀)`.
+  for a differentiable cylinder, the derivative of `t ↦ φ (u (s, t))` tends to `(φ ∘ x)'(t₀)`,
+  and `tendsto_deriv_slice_left_of_tendstoUniformlyOn_loopC1Dist` makes the derivative of
+  `s ↦ φ (u (s, t))` tend to `0`.
 * `TendstoLoopC1.of_tangentBundle`: if a differentiable cylinder in the tangent bundle converges
   in `C¹` to a differentiable loop there, its base cylinder converges to the base loop, since the
   chart of the tangent bundle reads the base point through the chart of `M` in its first
@@ -326,6 +328,35 @@ theorem tendsto_deriv_slice_right_of_tendstoUniformlyOn_loopC1Dist {I : ModelWit
       (by simpa using hp)).comp _ (hu _))
   exact (hasDerivAt_slice_right hdiff).deriv.symm
 
+/-- **`C¹` convergence of loops in a chart makes the derivatives along `s` tend to `0`.** Let `u`
+be a differentiable cylinder and `x` a `C¹` loop, and suppose that, as `s` runs along a filter `l`,
+the points `u (s, t)` eventually lie in the source of the extended chart `φ` at `x t₀` for
+`t ∈ [t₀ - ρ, t₀ + ρ]`, and the `C¹` distance `loopC1Dist φ u x` tends to `0` uniformly there.
+Then the derivative at `s` of `s ↦ φ (u (s, t))` tends to `0` as `s` runs along `l` and
+`t → t₀`. -/
+theorem tendsto_deriv_slice_left_of_tendstoUniformlyOn_loopC1Dist {I : ModelWithCorners ℝ E H}
+    [IsManifold I 1 M] {l : Filter ℝ} {t₀ ρ : ℝ} (hρ : 0 < ρ)
+    (hu : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I u) (hx : ContMDiff 𝓘(ℝ) I 1 x)
+    (hsrc : ∀ᶠ s in l, ∀ t ∈ Set.Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x t₀)).source)
+    (hconv : TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l
+      (Set.Icc (t₀ - ρ) (t₀ + ρ))) :
+    Tendsto (fun p : ℝ × ℝ ↦ deriv (extChartAt I (x t₀) ∘ fun s ↦ u (s, p.2)) p.1) (l ×ˢ 𝓝 t₀)
+      (𝓝 0) := by
+  have hIcc : Set.Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
+  -- The derivatives along `s` tend to that of the stationary cylinder, which is `0`.
+  have hder := tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist hIcc hconv
+    (((hx t₀).contDiffAt_extChartAt_comp (mem_extChartAt_source _)).continuousAt_deriv
+      one_ne_zero) (1, 0)
+  rw [zero_smul] at hder
+  refine hder.congr' ?_
+  have hsrc' : ∀ᶠ p in l ×ˢ 𝓝 t₀, u p ∈ (extChartAt I (x t₀)).source :=
+    mem_prod_iff_right.2 ⟨_, hIcc, hsrc⟩
+  filter_upwards [hsrc'] with ⟨s, t⟩ hp
+  have hdiff : DifferentiableAt ℝ (extChartAt I (x t₀) ∘ u) (s, t) :=
+    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt
+      (by simpa using hp)).comp _ (hu _))
+  exact (hasDerivAt_slice_left hdiff).deriv.symm
+
 /-- **`C¹` convergence of loops in a chart gives convergence of their velocities in the tangent
 bundle.** Let `u` be a `C¹` cylinder and `x` a `C¹` loop, and suppose that, as `s` runs along a
 filter `l`, the points `u (s, t)` eventually lie in the source of the extended chart `e` at
@@ -413,13 +444,8 @@ theorem TendstoLoopC1.tendsto_deriv_extChartAt_comp_slice_left {I : ModelWithCor
     (hu : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I u) (hx : ContMDiff 𝓘(ℝ) I 1 x) (t₀ : ℝ) :
     Tendsto (fun p : ℝ × ℝ ↦ deriv (extChartAt I (x t₀) ∘ fun s ↦ u (s, p.2)) p.1) (l ×ˢ 𝓝 t₀)
       (𝓝 0) := by
-  refine (zero_smul ℝ (deriv (extChartAt I (x t₀) ∘ x) t₀) ▸
-    h.tendsto_fderiv_extChartAt_comp hx t₀ (1, 0)).congr' ?_
-  filter_upwards [h.eventually_mem_extChartAt_source hx.continuous.continuousAt] with ⟨s, t⟩ hp
-  have hdiff : DifferentiableAt ℝ (extChartAt I (x t₀) ∘ u) (s, t) :=
-    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt
-      (by simpa using hp)).comp _ (hu _))
-  exact (hasDerivAt_slice_left hdiff).deriv.symm
+  obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 h t₀
+  exact tendsto_deriv_slice_left_of_tendstoUniformlyOn_loopC1Dist hρ hu hx hsrc hconv
 
 /-- **`C¹` convergence of loops in the tangent bundle gives that of the base loops.** If the loops
 of a cylinder `z ↦ (u z, ξ z)` in the tangent bundle converge in `C¹` to a loop
