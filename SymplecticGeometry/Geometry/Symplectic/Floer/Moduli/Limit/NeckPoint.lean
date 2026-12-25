@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Attachment
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Middle
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import TauCeti.Analysis.Complex.EquivRealProd
+import TauCeti.Topology.Algebra.Order.Field
 
 /-!
 # Points in the neck between a level of a bubble tree and a bubble inside it
@@ -50,8 +51,12 @@ For every `ε > 0`, for all large `R` and then all small `r > 0`, the middles
 ends meet the rescaled level near infinity, so they are mapped close to `q''`
 (`SymplecticGeometry.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_rescale`), and
 the points `yₙ` eventually lie in them
-(`SymplecticGeometry.tendsto_of_forall_eventually_dist_lt_annulus`, from Tau Ceti's
-`TauCeti.tendsto_comp_of_neck`). This is the proof of the
+(`SymplecticGeometry.tendsto_of_forall_eventually_dist_lt_annulus`, which adapts the argument of
+Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_tendsto_of_tendsto_cobounded`
+and of its `private` lemma
+`TauCeti.SmoothTwoForm.forall_exists_eventually_dist_lt_of_forall_eventually_dist_lt_annulus`
+to points in a neck inside a rescaling by `κₙ`, and applies `TauCeti.tendsto_comp_of_neck`).
+This is the proof of the
 library's
 `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_tendsto_rescale_of_floer_nested_parametric`
 and `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric`, for moving
@@ -136,10 +141,8 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_of_isBubbleLevel_parametric
     hu hfl hAΩ hE hin hout hy hy' ↦ ?_⟩
   -- The ratio of the bubble scale `k κₙ ε''ₙ` to the outer scale `κₙ` tends to `0⁺`.
   have hk' : Tendsto (fun n ↦ k * (κ n * ε'' n) / κ n) atTop (𝓝[>] 0) := by
-    have h : Tendsto (fun n ↦ k * ε'' n) atTop (𝓝[>] 0) := by
-      refine tendsto_nhdsWithin_iff.2 ⟨?_, (hch.tendsto_scale.eventually
-        self_mem_nhdsWithin).mono fun n hn ↦ mul_pos hk hn⟩
-      simpa using (tendsto_nhds_of_tendsto_nhdsWithin hch.tendsto_scale).const_mul k
+    have h := TauCeti.tendsto_mul_nhdsGT_zero (.of_forall fun _ ↦ hk) tendsto_const_nhds
+      hch.tendsto_scale
     refine h.congr' (hκ0.mono fun n hn ↦ ?_)
     rw [eq_div_iff hn.ne']
     ring

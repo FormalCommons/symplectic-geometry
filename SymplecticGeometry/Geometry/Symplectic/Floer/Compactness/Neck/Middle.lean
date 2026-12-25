@@ -38,8 +38,15 @@ the points `sₙ + εₙ · 2R` at the inner ends of the middles, as Tau Ceti's
 uses points at their outer ends. The second adapts the step of
 `TauCeti.SmoothTwoForm.forall_eventually_dist_lt_annulus_of_forall_eventually_dist_lt_nested` that
 places the points `c'ₙ + κₙ z` in the middles, for every `z` near `z₀` rather than for
-`z = z₀ + r / 2`. The third is Tau Ceti's `TauCeti.tendsto_comp_of_neck` (in
-`TauCeti/Analysis/MarkCollision.lean`), applied to the maps rescaled at `sₙ` by `κₙ`.
+`z = z₀ + r / 2`. The third adapts the argument of Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_tendsto_of_tendsto_cobounded`, which
+turns a bound on the middles into the neck hypothesis of `TauCeti.tendsto_comp_of_neck` (in
+`TauCeti/Analysis/MarkCollision.lean`) and applies it to the marks, together with its first step,
+Tau Ceti's `private` lemma
+`TauCeti.SmoothTwoForm.forall_exists_eventually_dist_lt_of_forall_eventually_dist_lt_annulus`
+(both in `TauCeti/Geometry/Symplectic/Floer/Compactness/Attachment.lean`). Here the marks are
+points in a neck inside a rescaling by `κₙ`, and `TauCeti.tendsto_comp_of_neck` is applied to the
+maps rescaled at `sₙ` by `κₙ`.
 
 ## References
 
