@@ -267,13 +267,13 @@ noncomputable def invariantPushforwardPushforwardIsoOfComm (hj : ∀ g y, j (σ 
     (hp₁ : ∀ g y, p₁ (σ g y) = p₁ y) (hp : ∀ g y, p (ρ g y) = p y) (h : p₁ ≫ i = j ≫ p) :
     (Sheaf.pushforward _ i).obj (e.invariantPushforward p₁ hp₁) ≅
       (e.pushforward j hj).invariantPushforward p hp :=
-  e.invariantPushforwardPushforwardIso p₁ hp₁ (fun g y ↦ by simp [hj, hp]) h ≪≫
+  e.invariantPushforwardPushforwardIso p₁ hp₁ h ≪≫
     e.invariantPushforwardCompIso j p hj hp
 
 theorem invariantPushforwardPushforwardIsoOfComm_def (hj : ∀ g y, j (σ g y) = ρ g (j y))
     (hp₁ : ∀ g y, p₁ (σ g y) = p₁ y) (hp : ∀ g y, p (ρ g y) = p y) (h : p₁ ≫ i = j ≫ p) :
     e.invariantPushforwardPushforwardIsoOfComm j p p₁ i hj hp₁ hp h =
-      e.invariantPushforwardPushforwardIso p₁ hp₁ (fun g y ↦ by simp [hj, hp]) h ≪≫
+      e.invariantPushforwardPushforwardIso p₁ hp₁ h ≪≫
         e.invariantPushforwardCompIso j p hj hp :=
   (rfl)
 

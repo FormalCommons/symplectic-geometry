@@ -20,7 +20,8 @@ composing with `G` and then with `G'`, by an isomorphism that is the identity on
 
 For a closed monoidal category `A` and a sheaf `F` with values in `A`, composing `F` with the
 internal hom functor `ihom (𝟙_ A)` gives `F` back, by Mathlib's natural isomorphism
-`MonoidalClosed.unitNatIso : 𝟭 A ≅ ihom (𝟙_ A)`. For sheaves of modules over a commutative ring
+`MonoidalClosed.unitNatIso : 𝟭 A ≅ ihom (𝟙_ A)`; so does composing it with `ihom L` for an object
+`L` isomorphic to the unit. For sheaves of modules over a commutative ring
 `R`, this identifies the sheaf `Hom(R, F)` with `F`, a section `φ : R ⟶ F(U)` going to `φ 1`.
 Composing with the internal hom out of a tensor product `x ⊗ y` is composing with `ihom x` and
 then with `ihom y`, by internal currying (`MonoidalClosed.ihomCurryNatIso`). For three objects,
@@ -39,6 +40,8 @@ the two ways of currying agree up to the associator of `A`.
 * `CategoryTheory.Sheaf.sheafComposeIhomUnitIso`: the isomorphism
   `(sheafCompose J (ihom (𝟙_ A))).obj F ≅ F`, with its action on sections of a sheaf of modules
   (`CategoryTheory.Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply`).
+* `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit`: for `e : L ≅ 𝟙_ A`, the isomorphism
+  `(sheafCompose J (ihom L)).obj F ≅ F`.
 * `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`: the isomorphism of functors
   `sheafCompose J (ihom (x ⊗ y)) ≅ sheafCompose J (ihom x) ⋙ sheafCompose J (ihom y)`, whose
   component at a sheaf `F` and an object `U` is `MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`,
@@ -144,6 +147,30 @@ theorem sheafComposeIhomUnitIso_hom_hom_app (F : Sheaf J A) (U : Cᵒᵖ) :
   (rfl)
 
 end General
+
+section IsoUnit
+
+variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] {L : A}
+
+/-- For an object `L` with an isomorphism `e : L ≅ 𝟙_ A` to the unit, composing a sheaf `F` with
+the internal hom functor `ihom L` gives `F` back: on presheaves, the inverse of
+`MonoidalClosed.internalHom.mapIso e.op : ihom (𝟙_ A) ≅ ihom L` followed by the inverse of
+`MonoidalClosed.unitNatIso`. Unlike `sheafComposeIhomUnitIso`, this needs no
+`HasSheafCompose` instance for `ihom (𝟙_ A)`. -/
+def sheafComposeIhomIsoOfIsoUnit (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)] (F : Sheaf J A) :
+    (sheafCompose J (ihom L)).obj F ≅ F :=
+  ObjectProperty.isoMk _ (Functor.isoWhiskerLeft F.obj
+    ((MonoidalClosed.internalHom.mapIso e.op).symm ≪≫ MonoidalClosed.unitNatIso.symm))
+
+@[simp]
+theorem sheafComposeIhomIsoOfIsoUnit_hom_hom_app (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)]
+    (F : Sheaf J A) (U : Cᵒᵖ) :
+    (sheafComposeIhomIsoOfIsoUnit e F).hom.hom.app U =
+      (MonoidalClosed.pre e.inv).app (F.obj.obj U) ≫
+        MonoidalClosed.unitNatIso.inv.app (F.obj.obj U) :=
+  (rfl)
+
+end IsoUnit
 
 section Tensor
 
