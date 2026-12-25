@@ -13,6 +13,8 @@ public import Mathlib.Algebra.Category.ModuleCat.Limits
 public import TauCeti.Topology.Sheaves.Over
 import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
+import TauCeti.CategoryTheory.Sites.Continuous
+import SymplecticGeometry.Topology.Sheaves.Restrict.Pushforward
 
 /-!
 # The virtual orientation sheaf
@@ -45,6 +47,14 @@ sheaves into the virtual orientation sheaf of `X`, the sheaf of families of sect
 * `virtualOrientationSheafLift`: a compatible family of maps from a sheaf `F` to the `ι_I_* 𝓛_I`
   is a map `F ⟶ 𝔬_X` (`virtualOrientationSheafLift_π`), unique by
   `virtualOrientationSheaf_hom_ext`.
+* `virtualOrientationSheafRestrictLift`: over an open `U` of `X`, a family of maps from a sheaf
+  `F` on `U` to the restrictions to `U` of the `ι_I_* 𝓛_I`, compatible on every open `W ≤ U`, is a
+  map from `F` to the restriction of `𝔬_X` to `U` (`virtualOrientationSheafRestrictLift_π`),
+  unique by `virtualOrientationSheafRestrict_hom_ext`. The restriction to `U` preserves the limit
+  that defines `𝔬_X` (`isLimitSheafRestrictVirtualOrientationSheaf`, by Tau Ceti's
+  `CategoryTheory.Functor.preservesLimitsOfShape_sheafPushforwardContinuous`); the conditions of the
+  restricted diagram are checked on `W ⊓ U`, where they are determined
+  (`TopologicalSpace.Opens.restrictAlongInclusion_map_injective_sheafRestrict_pushforward`).
 
 The cocycle identity is proved on germs, on the regular zero set `Z_K`. Two sections of `𝓛_K`
 agree when the `Γ_K`-invariant sections of `𝓕_K = o_(X_K^reg) ⊗ o_(E_K)^∨` that they are have
@@ -383,6 +393,176 @@ theorem virtualOrientationSheaf_hom_ext {F : TopCat.Sheaf (ModuleCat.{w} k) (Top
   have hI := h I
   rw [virtualOrientationSheafπ_def] at hI
   exact (Category.assoc _ _ _).trans <| hI.trans (Category.assoc _ _ _).symm
+
+/-! ### Maps into the restriction of the virtual orientation sheaf to an open -/
+
+/-- The condition of `virtualOrientationMulticospanIndex` at `(I ⊆ J, W)`, restricted to an open
+`U` of `X`: for maps `g I` from a sheaf `F` on `U` to the restrictions to `U` of the `ι_I_* 𝓛_I`
+that are compatible on every open `W' ≤ U` inside `V_I ∩ V_J`, the composites of `g I` and `g J`
+with the restrictions to `U` of the two maps of the multicospan agree. It is checked on
+`W ⊓ U`, where it is the compatibility on `W' = W ⊓ U`, after
+`restrictAlongInclusion_map_chartOrientationSheafRestrictIso_hom` has written the restriction of
+the comparison on `W` as the comparison on `W ⊓ U`. -/
+private theorem sheafRestrict_map_virtualOrientationMulticospanIndex_condition
+    {U : Opens (TopCat.of X)} {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of U)}
+    (g : ∀ I : Finset A, F ⟶ U.sheafRestrict.obj
+      ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+        (𝒜.chartOrientationSheaf k I)))
+    (hg : ∀ {I J : Finset A} (h : I ⊆ J) {W : Opens (TopCat.of X)} (hWU : W ≤ U)
+      (hWI : (W : Set X) ⊆ 𝒜.footprint I) (hWJ : (W : Set X) ⊆ 𝒜.footprint J),
+      (Opens.restrictAlongInclusion hWU).map (g I) ≫
+          (Opens.sheafRestrictionCompositionIso hWU).hom.app _ ≫
+          (𝒜.chartOrientationSheafRestrictIso k h W hWI hWJ).hom =
+        (Opens.restrictAlongInclusion hWU).map (g J) ≫
+          (Opens.sheafRestrictionCompositionIso hWU).hom.app _)
+    (b : 𝒜.ChartOverlap) :
+    g b.fst ≫ U.sheafRestrict.map ((𝒜.virtualOrientationMulticospanIndex k).fst b) =
+      g b.snd ≫ U.sheafRestrict.map ((𝒜.virtualOrientationMulticospanIndex k).snd b) := by
+  obtain ⟨I, J, h, W, hWI, hWJ⟩ := b
+  -- the two maps of the multicospan at `(I ⊆ J, W)`, as `virtualOrientationMulticospanIndex`
+  -- defines them
+  change g I ≫ U.sheafRestrict.map ((W.sheafRestrictPushforwardAdjunction _).homEquiv _ _
+      (𝒜.chartOrientationSheafRestrictIso k h W hWI hWJ).hom) =
+    g J ≫ U.sheafRestrict.map ((W.sheafRestrictPushforwardAdjunction _).unit.app
+      ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
+        (𝒜.chartOrientationSheaf k J)))
+  have hVU : W ⊓ U ≤ U := inf_le_right
+  have hVW : W ⊓ U ≤ W := inf_le_left
+  have hVI : ((W ⊓ U : Opens (TopCat.of X)) : Set X) ⊆ 𝒜.footprint I := fun _ hx ↦ hWI hx.1
+  have hVJ : ((W ⊓ U : Opens (TopCat.of X)) : Set X) ⊆ 𝒜.footprint J := fun _ hx ↦ hWJ hx.1
+  refine Opens.restrictAlongInclusion_map_injective_sheafRestrict_pushforward ?_
+  -- an isomorphism out of the restriction of the target to `W ⊓ U`
+  refine (cancel_mono ((Opens.sheafRestrictionCompositionIso hVU).app _ ≪≫
+    ((Opens.sheafRestrictionCompositionIso hVW).app _).symm ≪≫
+    (Opens.restrictAlongInclusion hVW).mapIso (W.sheafRestrictPushforwardIso _)).hom).1 ?_
+  have n₁ : ∀ {Y Z : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X)} (x : Y ⟶ Z),
+      (Opens.restrictAlongInclusion hVU).map (U.sheafRestrict.map x) ≫
+          (Opens.sheafRestrictionCompositionIso hVU).hom.app Z =
+        (Opens.sheafRestrictionCompositionIso hVU).hom.app Y ≫ (W ⊓ U).sheafRestrict.map x :=
+    fun x ↦ (Opens.sheafRestrictionCompositionIso hVU).hom.naturality x
+  have n₂ : ∀ {Y Z : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X)} (x : Y ⟶ Z),
+      (W ⊓ U).sheafRestrict.map x ≫ (Opens.sheafRestrictionCompositionIso hVW).inv.app Z =
+        (Opens.sheafRestrictionCompositionIso hVW).inv.app Y ≫
+          (Opens.restrictAlongInclusion hVW).map (W.sheafRestrict.map x) :=
+    fun x ↦ (Opens.sheafRestrictionCompositionIso hVW).inv.naturality x
+  have hfst := (W.sheafRestrictPushforwardAdjunction (ModuleCat.{w} k)).homEquiv_counit
+    (g := (W.sheafRestrictPushforwardAdjunction _).homEquiv _ _
+      (𝒜.chartOrientationSheafRestrictIso k h W hWI hWJ).hom)
+  have htri := (W.sheafRestrictPushforwardAdjunction (ModuleCat.{w} k)).left_triangle_components
+    ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
+      (𝒜.chartOrientationSheaf k J))
+  rw [Equiv.symm_apply_apply, Opens.sheafRestrictPushforwardAdjunction_counit_app] at hfst
+  rw [Opens.sheafRestrictPushforwardAdjunction_counit_app] at htri
+  rw [Iso.trans_hom, Iso.trans_hom, Iso.app_hom, Iso.symm_hom, Iso.app_inv, Functor.mapIso_hom,
+    Functor.map_comp, Functor.map_comp]
+  simp only [Category.assoc]
+  -- the target of the unit, written as the target of the multicospan's map
+  have n₁' := n₁ (Z := (Sheaf.pushforward _ W.ofHomVal).obj (W.sheafRestrict.obj
+    ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
+      (𝒜.chartOrientationSheaf k J)))) ((W.sheafRestrictPushforwardAdjunction _).unit.app _)
+  rw [reassoc_of% n₁, reassoc_of% n₁', reassoc_of% n₂, reassoc_of% n₂, ← Functor.map_comp,
+    ← Functor.map_comp, ← hfst, htri, CategoryTheory.Functor.map_id,
+    Category.comp_id]
+  have hs := 𝒜.restrictAlongInclusion_map_chartOrientationSheafRestrictIso_hom k h hVW hWI hWJ
+  rw [← cancel_mono ((Opens.sheafRestrictionCompositionIso hVW).hom.app _), Category.assoc,
+    Category.assoc, Category.assoc, Category.assoc, Category.assoc, hs, Iso.inv_hom_id_app,
+    Category.comp_id]
+  exact hg h hVU hVI hVJ
+
+/-- The restriction to an open `U` of the limit cone of `virtualOrientationMulticospanIndex` is a
+limit cone. -/
+noncomputable def isLimitSheafRestrictVirtualOrientationSheaf (U : Opens (TopCat.of X)) :
+    IsLimit (U.sheafRestrict.mapCone
+      (limit.cone (𝒜.virtualOrientationMulticospanIndex k).multicospan)) :=
+  -- Tau Ceti's `Functor.preservesLimitsOfShape_sheafPushforwardContinuous`, which instance search
+  -- finds only once `Opens.sheafRestrict` is unfolded to the pushforward that it is
+  haveI : PreservesLimitsOfShape
+      (WalkingMulticospan ⟨Finset A, 𝒜.ChartOverlap, ChartOverlap.fst, ChartOverlap.snd⟩)
+      (U.sheafRestrict (C := ModuleCat.{w} k)) := by
+    delta Opens.sheafRestrict
+    infer_instance
+  isLimitOfPreserves U.sheafRestrict (limit.isLimit _)
+
+/-- The projection `virtualOrientationSheafπ` is the projection of the limit cone. (It is private
+since its statement needs the body of `virtualOrientationSheaf`, which is not exposed.) -/
+private theorem virtualOrientationSheafπ_eq_limit_π (I : Finset A) :
+    𝒜.virtualOrientationSheafπ k I =
+      limit.π (𝒜.virtualOrientationMulticospanIndex k).multicospan (WalkingMulticospan.left I) :=
+  (𝒜.virtualOrientationSheafπ_def k I).trans ((eqToHom_refl _ _ =≫ _).trans (Category.id_comp _))
+
+/-- **A map into the restriction of the virtual orientation sheaf to an open.** Let `U` be an
+open of `X`, and `F` a sheaf on `U` with maps `g I` from `F` to the restrictions to `U` of the
+`ι_I_* 𝓛_I` such that, for `I ⊆ J` and every open `W ≤ U` inside `V_I ∩ V_J`, the restriction of
+`g I` to `W` followed by `chartOrientationSheafRestrictIso` is the restriction of `g J` to `W`,
+the restrictions from `U` to `W` being identified with the restrictions from `X` to `W` by
+Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`. Then the `g I` are the
+components of a map from `F` to the restriction of `𝔬_X` to `U`
+(`virtualOrientationSheafRestrictLift_π`), which is unique by
+`virtualOrientationSheafRestrict_hom_ext`. -/
+noncomputable def virtualOrientationSheafRestrictLift {U : Opens (TopCat.of X)}
+    {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of U)}
+    (g : ∀ I : Finset A, F ⟶ U.sheafRestrict.obj
+      ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+        (𝒜.chartOrientationSheaf k I)))
+    (hg : ∀ {I J : Finset A} (h : I ⊆ J) {W : Opens (TopCat.of X)} (hWU : W ≤ U)
+      (hWI : (W : Set X) ⊆ 𝒜.footprint I) (hWJ : (W : Set X) ⊆ 𝒜.footprint J),
+      (Opens.restrictAlongInclusion hWU).map (g I) ≫
+          (Opens.sheafRestrictionCompositionIso hWU).hom.app _ ≫
+          (𝒜.chartOrientationSheafRestrictIso k h W hWI hWJ).hom =
+        (Opens.restrictAlongInclusion hWU).map (g J) ≫
+          (Opens.sheafRestrictionCompositionIso hWU).hom.app _) :
+    F ⟶ U.sheafRestrict.obj (𝒜.virtualOrientationSheaf k) :=
+  (𝒜.isLimitSheafRestrictVirtualOrientationSheaf k U).lift
+    { pt := F
+      π :=
+        { app := fun x ↦ match x with
+            | WalkingMulticospan.left I => g I
+            | WalkingMulticospan.right b =>
+                g b.fst ≫ U.sheafRestrict.map ((𝒜.virtualOrientationMulticospanIndex k).fst b)
+          naturality := by
+            rintro (_ | _) (_ | _) (_ | _ | _)
+            · exact (Category.id_comp _).trans (Category.comp_id _).symm
+            · exact Category.id_comp _
+            · exact (Category.id_comp _).trans
+                (𝒜.sheafRestrict_map_virtualOrientationMulticospanIndex_condition k g hg _)
+            · exact (Category.id_comp _).trans ((Category.comp_id _).symm.trans
+                (congrArg _ (CategoryTheory.Functor.map_id _ _).symm)) } }
+
+/-- The components of `virtualOrientationSheafRestrictLift k g hg` are the maps `g I`. -/
+@[reassoc (attr := simp)]
+theorem virtualOrientationSheafRestrictLift_π {U : Opens (TopCat.of X)}
+    {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of U)}
+    (g : ∀ I : Finset A, F ⟶ U.sheafRestrict.obj
+      ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+        (𝒜.chartOrientationSheaf k I)))
+    (hg : ∀ {I J : Finset A} (h : I ⊆ J) {W : Opens (TopCat.of X)} (hWU : W ≤ U)
+      (hWI : (W : Set X) ⊆ 𝒜.footprint I) (hWJ : (W : Set X) ⊆ 𝒜.footprint J),
+      (Opens.restrictAlongInclusion hWU).map (g I) ≫
+          (Opens.sheafRestrictionCompositionIso hWU).hom.app _ ≫
+          (𝒜.chartOrientationSheafRestrictIso k h W hWI hWJ).hom =
+        (Opens.restrictAlongInclusion hWU).map (g J) ≫
+          (Opens.sheafRestrictionCompositionIso hWU).hom.app _) (I : Finset A) :
+    𝒜.virtualOrientationSheafRestrictLift k g hg ≫
+        U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k I) = g I := by
+  rw [virtualOrientationSheafRestrictLift, virtualOrientationSheafπ_eq_limit_π]
+  exact (𝒜.isLimitSheafRestrictVirtualOrientationSheaf k U).fac _ (WalkingMulticospan.left I)
+
+/-- Two maps into the restriction of the virtual orientation sheaf to an open `U` are equal when
+their composites with the restrictions to `U` of all the projections `virtualOrientationSheafπ`
+are. -/
+theorem virtualOrientationSheafRestrict_hom_ext {U : Opens (TopCat.of X)}
+    {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of U)}
+    {f f' : F ⟶ U.sheafRestrict.obj (𝒜.virtualOrientationSheaf k)}
+    (h : ∀ I, f ≫ U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k I) =
+      f' ≫ U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k I)) :
+    f = f' := by
+  simp only [virtualOrientationSheafπ_eq_limit_π] at h
+  refine (𝒜.isLimitSheafRestrictVirtualOrientationSheaf k U).hom_ext ?_
+  rintro (I | b)
+  · exact h I
+  · rw [Functor.mapCone_π_app, limit.cone_π, ← limit.w _ (WalkingMulticospan.Hom.fst b),
+      Functor.map_comp]
+    exact (Category.assoc _ _ _).symm.trans ((h b.fst =≫ _).trans (Category.assoc _ _ _))
 
 end TauCeti.ImplicitAtlasWithBoundary
 
