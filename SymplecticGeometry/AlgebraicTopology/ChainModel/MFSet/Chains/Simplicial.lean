@@ -153,6 +153,17 @@ theorem simplicial_faceOrientationEquiv_stdSimplexOrientation :
 
 end FaceOrientation
 
+/-- `SymplecticGeometry.MFSet.faceCoeff_apply` for the standard simplicial MF-set, with the cell
+at `⟨n⟩` written as the standard simplex `PLCell.simplex n` and the face identification at `V` as
+`PLCell.simplexFaceIso n V`. -/
+theorem simplicial_faceCoeff_apply {n : ℕ} (V : (PLCell.simplex.{u} n).Idx)
+    (hV : (PLCell.simplex.{u} n).dim ⊤ = (PLCell.simplex.{u} n).dim V + 1) (hVlt : V < ⊤)
+    (z : (PLCell.simplex.{u} n).orientation ⊤) :
+    simplicial.faceCoeff ⟨n⟩ V hV z = (PLCell.simplexFaceIso n V).orientationEquiv
+      (OrderIso.map_top _) (((PLCell.simplex.{u} n).faceOrientationEquiv V ⊤).symm
+        ((PLCell.simplex.{u} n).incidence hVlt hV z)) :=
+  faceCoeff_apply (Y := simplicial.{u}) ⟨n⟩ V hV hVlt z
+
 /-- **The face coefficients of the standard simplicial MF-set are the signs of the singular
 differential.** At the face `V` of the standard `n`-simplex opposite to the vertex `v`, the face
 coefficient `MFSet.faceCoeff` of `simplicial` sends the standard generator of the top stratum to

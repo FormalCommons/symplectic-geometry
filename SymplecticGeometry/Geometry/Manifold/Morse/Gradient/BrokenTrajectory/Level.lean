@@ -556,7 +556,7 @@ theorem finite_setOf_forall_negGradientFlow_eq_self
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q) :
     {p | ∀ t, negGradientFlow g hf t p = p}.Finite :=
   (finite_criticalPoints_of_forall_eventually_eq (hf.of_le one_le_two) hisol).subset
-    fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1
+    (setOf_forall_negGradientFlow_eq_self g hf).subset
 
 /-! ### Broken trajectories near a broken trajectory -/
 

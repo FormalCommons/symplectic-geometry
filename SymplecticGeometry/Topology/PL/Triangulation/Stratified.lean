@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
 
 /-!
 # Triangulations whose subcomplexes triangulate the closed strata of a map
@@ -52,18 +53,20 @@ PL triangulations.
 ## Main results
 
 * `SymplecticGeometry.OrderedTriangulation.preimage_Iic_of_stratum_le_iff`,
+  `SymplecticGeometry.OrderedTriangulation.isClosed_preimage_Iic_of_stratum_le_iff`,
   `SymplecticGeometry.OrderedTriangulation.mem_iff_of_stratum_le_iff`,
   `SymplecticGeometry.OrderedTriangulation.le_of_stratum_le_iff`,
   `SymplecticGeometry.OrderedTriangulation.apply_top_of_stratum_le_iff`: a family of subcomplexes
   that triangulates the closed strata of a map gives each closed stratum as the image of a
-  polyhedron, has as faces the faces whose points lie in the closed stratum, is monotone, and is
-  the whole complex at a greatest index.
+  polyhedron, so that the closed strata are closed, has as faces the faces whose points lie in
+  the closed stratum, is monotone, and is the whole complex at a greatest index.
 * `SymplecticGeometry.OrderedTriangulation.eq_of_stratum_le_iff`: two such families for the same
   map in the same triangulation are equal.
 * `SymplecticGeometry.OrderedTriangulation.map_eq_of_stratum_le_iff`: two such families for the
   same map, in two triangulations, correspond under a bijection of vertices that induces the
   identity.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.preimage_Iic`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isClosed_preimage_Iic`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.subcomplex_mono`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.subcomplex_top`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mem_subcomplex_iff`: these
@@ -110,6 +113,15 @@ theorem preimage_Iic_of_stratum_le_iff
     stratum ⁻¹' Iic s = t.e '' AbstractSimplicialComplex.realizationPolyhedron t.K (L s) := by
   rw [t.e.image_eq_preimage_symm]
   exact Set.ext fun x => h x s
+
+/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then the closed
+strata of `stratum` are closed. -/
+theorem isClosed_preimage_Iic_of_stratum_le_iff
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (s : I) : IsClosed (stratum ⁻¹' Iic s) := by
+  rw [t.preimage_Iic_of_stratum_le_iff h, AbstractSimplicialComplex.realizationPolyhedron_def]
+  exact t.e.isClosedMap _ (AbstractSimplicialComplex.isClosed_setOf_support_mem _)
 
 /-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then
 `stratum x ≤ s` exactly when the support of the barycentric coordinates of `t.e.symm x` is a face
@@ -266,6 +278,11 @@ theorem preimage_Iic (s : I) :
       T.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron T.triangulation.K
         (T.subcomplex s) :=
   T.triangulation.preimage_Iic_of_stratum_le_iff T.stratum_le_iff s
+
+include T in
+/-- The closed strata of a map with a stratified PL triangulation are closed. -/
+theorem isClosed_preimage_Iic (s : I) : IsClosed (stratum ⁻¹' Iic s) :=
+  T.triangulation.isClosed_preimage_Iic_of_stratum_le_iff T.stratum_le_iff s
 
 /-- A point lies in the closed stratum of `s` exactly when the support of its barycentric
 coordinates in a stratified PL triangulation is a face of the subcomplex of `s`. -/

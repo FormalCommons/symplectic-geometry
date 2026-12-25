@@ -13,7 +13,6 @@ public import Mathlib.CategoryTheory.ConcreteCategory.Basic
 public import Mathlib.CategoryTheory.Groupoid
 import SymplecticGeometry.Topology.PL.Triangulation.Stratified
 import TauCeti.Data.Set.Restrict
-import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
 
 /-!
 # Cells
@@ -187,10 +186,8 @@ theorem preimage_Iic (s : X.Idx) :
   X.triangulation.preimage_Iic_of_stratum_le_iff X.stratum_le_iff s
 
 /-- The closed strata of a cell are closed. -/
-theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) := by
-  rw [preimage_Iic, AbstractSimplicialComplex.realizationPolyhedron_def]
-  exact X.triangulation.e.isClosedMap _
-    (AbstractSimplicialComplex.isClosed_setOf_support_mem _)
+theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) :=
+  X.triangulation.isClosed_preimage_Iic_of_stratum_le_iff X.stratum_le_iff s
 
 /-- The strata of a cell form a stratification. -/
 theorem isStratification : TauCeti.IsStratification X.stratum :=
