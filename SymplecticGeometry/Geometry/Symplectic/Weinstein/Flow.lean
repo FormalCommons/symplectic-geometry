@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import TauCeti.Dynamics.Flow.Stable
 public import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Geometry.Symplectic.Liouville.TimeChange
 
 /-!
@@ -49,6 +50,8 @@ rest points and `f` increases along every orbit.
   has derivative `dg(X)` wherever it is differentiable.
 * `SymplecticGeometry.IsWeinsteinStructure.monotone_comp_flow`: `f` is monotone along each orbit,
   since `df(X)` is nonnegative.
+* `SymplecticGeometry.IsWeinsteinStructure.strictMono_comp_flow`: `f` is strictly increasing along
+  each orbit that is not a rest point, since such an orbit meets no critical point.
 
 ## Implementation notes
 
@@ -191,6 +194,16 @@ theorem hasDerivAt_comp_flow {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ
 theorem monotone_comp_flow (y : M) : Monotone fun t ↦ f (hW.flow t y) :=
   hW.isGradientLike.monotone_comp (hW.isMIntegralCurve_flow y)
     fun _ ↦ hW.isGeneralizedMorse.contMDiff.mdifferentiable (by simp) _
+
+/-- The function of a Weinstein structure is strictly increasing along every orbit of its flow
+that is not a rest point. -/
+theorem strictMono_comp_flow {y : M} (hy : ∃ t, hW.flow t y ≠ y) :
+    StrictMono fun t ↦ f (hW.flow t y) := by
+  obtain ⟨s, hs⟩ := hy
+  -- A critical point on the orbit would be a rest point, and then the whole orbit would be it.
+  refine hW.isGradientLike.strictMono_comp (hW.isMIntegralCurve_flow y) fun t ht ↦ hs ?_
+  have hfix := hW.flow_apply_of_mem_criticalPoints ht
+  rw [Flow.eq_of_fixed_of_mem_orbit hfix ((Flow.mem_orbit_iff _).2 ⟨t, rfl⟩), hfix]
 
 
 end IsWeinsteinStructure
