@@ -196,11 +196,7 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_mem_stableS
         (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
             ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j).1) ∈
           (negGradientFlow g hf).stableSet (D.c (j + 1)) := by
-  obtain ⟨-, hos⟩ := (ht.isGluingChart.isParamChart.eq_zero_iff 0
-    (fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩) s hb.s_mem v₀
-      hb.v₀_mem_closedBall j).1 rfl
-  have hoc := Flow.le_of_mem_unstableSet_of_antitone hos hf.continuous.continuousAt
-    (antitone_negGradientFlow g hf _)
+  have hoc := hb.exit_le_c j
   refine eventually_brokenTrajectoryLevelPoint_negGradientFlow_mem_stableSet g hf hfin hb.dense
     hb.mem_brokenTrajectorySpace
     (hb.c_mem_criticalPoints j (by omega)) ⟨ho.trans (hoc.trans hce.le), he⟩ hce
@@ -229,11 +225,7 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_exit_mem_unstableSet
         (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
             ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j).2) ∈
           (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
-  obtain ⟨hes, -⟩ := (ht.isGluingChart.isParamChart.eq_zero_iff 0
-    (fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩) s hb.s_mem v₀
-      hb.v₀_mem_closedBall j).1 rfl
-  have hce := Flow.le_of_mem_stableSet_of_antitone hes hf.continuous.continuousAt
-    (antitone_negGradientFlow g hf _)
+  have hce := hb.c_le_entrance j
   refine eventually_brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet g hf hfin hb.dense
     hb.mem_brokenTrajectorySpace
     (hb.c_mem_criticalPoints j (by omega)) ⟨ho, (hoc.le.trans hce).trans he⟩ hoc
