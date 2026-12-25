@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Chart
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 
 /-!
@@ -79,10 +80,9 @@ theorem alongCurve_eq_symmL_extChartAt {c : 𝕜 → TangentBundle I M} {X₀ : 
             (deriv (extChartAt I.tangent X₀ ∘ c) τ).1) := by
   set eB := trivializationAt E (TangentSpace I) X₀.proj
   set φ := extChartAt I.tangent X₀
-  have hsrc : c τ ∈ (chartAt (ModelProd H E) X₀).source := by
-    simpa [eB] using hX
-  have hφc : DifferentiableAt 𝕜 (φ ∘ c) τ :=
-    mdifferentiableAt_iff_differentiableAt.1 ((mdifferentiableAt_extChartAt hsrc).comp _ hc)
+  have hsrc : c τ ∈ φ.source := by
+    simpa [φ, eB, extChartAt_source] using hX
+  have hφc : DifferentiableAt 𝕜 (φ ∘ c) τ := hc.differentiableAt_extChartAt_comp hsrc
   have hγ : MDifferentiableAt 𝓘(𝕜) I (fun t ↦ (c t).proj) τ :=
     (mdifferentiableAt_proj (TangentSpace I)).comp _ hc
   have hV : DifferentiableWithinAt 𝕜
