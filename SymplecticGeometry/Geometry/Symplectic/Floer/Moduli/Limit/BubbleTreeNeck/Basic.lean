@@ -17,6 +17,7 @@ import TauCeti.MeasureTheory.Integral.ShrinkingAffineImage
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.Gap
 import SymplecticGeometry.MeasureTheory.Integral.Bochner.UniformLimit
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationAnnulus
@@ -613,9 +614,9 @@ scales `ε''ₙ`, centres `s''ₙ` and unit-disc energy `a''`, have `m' z ≤ a'
 lie in each neighbourhood of `c₀` and eventually carry energy less than `δ`, and such that for
 every `η' > 0` and all large `R` the collars `R (8 κₙ ε''ₙ) / 2 ≤ |w - σₙ| ≤ 3 R (8 κₙ ε''ₙ) / 2`
 eventually carry energy less than `η'`. The two energy bounds are the bounds `annulus` and
-`inner` written for the child scale `8 κₙ ε''ₙ`, and only the first of them constrains `ρ`: the
-annuli of every radius lie in each neighbourhood of `c₀`
-(`IsBubbleLevel.eventually_forall_mem_of_isConvergentRoot`). -/
+`inner` written for the child scale `8 κₙ ε''ₙ` (`SymplecticGeometry.exists_pos_neck_of_annulus`),
+and only the first of them constrains `ρ`: the annuli of every radius lie in each neighbourhood
+of `c₀` (`IsBubbleLevel.eventually_forall_mem_of_isConvergentRoot`). -/
 theorem IsSmallNeck.exists_pos_neck_of_isConvergentRoot {η δ : ℝ} {c₀ z : ℝ × ℝ}
     {ε'' : ℕ → ℝ} {s'' : ℕ → ℝ × ℝ} {Z'' : Finset (ℝ × ℝ)} {v'' : ℝ × ℝ → M} {q'' : M}
     {m'' : ℝ × ℝ → ℝ} {a'' : ℝ}
@@ -641,16 +642,11 @@ theorem IsSmallNeck.exists_pos_neck_of_isConvergentRoot {η δ : ℝ} {c₀ z : 
           ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
             3 * (R * (8 * (ε n * ε' n * ε'' n))) / 2},
           ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η') := by
-  have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
-  have h84 : ∀ x : ℝ, 8 * x / 4 = 2 * x := fun _ ↦ by ring
-  obtain ⟨ρ, hρE, hρ⟩ := ((hneck.annulus hc hmη).and self_mem_nhdsWithin).exists
-  refine ⟨ρ, hρ, fun U hU ↦ ?_, ?_, fun η' hη' ↦ ?_⟩
-  · exact (hlevel.eventually_forall_mem_of_isConvergentRoot hP hc hU ρ).mono
-      fun _ hn w hw ↦ hn w hw.2
-  · simpa only [h84] using hρE
-  · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
-      (hneck.inner hc η' hη')] with R hR
-    simpa only [h8, id] using hR
+  obtain ⟨ρ, hρ, -, hE, hin⟩ := SymplecticGeometry.exists_pos_neck_of_annulus (Ω := fun _ ↦ univ)
+    le_rfl (.of_forall fun _ ↦ .of_forall fun _ _ _ ↦ mem_univ _) (hneck.annulus hc hmη)
+    (hneck.inner hc)
+  exact ⟨ρ, hρ, fun U hU ↦ (hlevel.eventually_forall_mem_of_isConvergentRoot hP hc hU ρ).mono
+    fun _ hn w hw ↦ hn w hw.2, hE, hin⟩
 
 /-- **A bubble tree with neck energy below `δ`.** A bubble tree with mass gap `η`
 (`TauCeti.SmoothTwoForm.IsBubbleTree`) with the neck bounds of `IsSmallNeck`, with threshold `δ`

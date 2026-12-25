@@ -129,7 +129,9 @@ vanishing of the neck energy between a level and a child level is
 three bounds of `TauCeti.SmoothTwoForm.IsSmallNeck` from
 `TauCeti.SmoothTwoForm.IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn`. The annuli of the
 bound `annulus` eventually lie in the domain `Ω` of the maps since the composed centres tend to
-`c₀ ∈ Ω` and the composed scales tend to `0` (`Complex.eventually_forall_norm_sub_le_mem`).
+`c₀ ∈ Ω` and the composed scales tend to `0`
+(`TauCeti.SmoothTwoForm.IsBubbleLevel.eventually_forall_mem_of_isConvergentRoot`, in
+`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`).
 
 ## References
 
@@ -859,7 +861,6 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
         ⟨fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_⟩ }
   -- The neck between a level and a child level whose unit disc keeps the mass up to `η`.
   have hκ := (hl.tendsto_mul_scale_and_tendsto_add_smul hP).1
-  have hPc := hl.isConvergentRoot hP
   -- The bounds `outer`, `annulus` and `inner` on the necks below the level at `z`.
   have hsn := hB.isSmallNeck hη hlocR hl hP hz
   -- The composed centres `σₙ = cₙ + κₙ s''ₙ` of the child tend to `c₀`, so the annuli about them
@@ -869,10 +870,8 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
         ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
       ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
         2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ Ω :=
-    .of_forall fun ρ ↦ (Complex.eventually_forall_norm_sub_le_mem
-      (hc.tendsto_mul_scale_and_tendsto_add_smul (hPc z)).2
-      (by simpa using ((tendsto_nhds_of_tendsto_nhdsWithin hκ).const_mul ρ).const_mul 2)
-      hU).mono fun _ hn w hw ↦ hn w hw.2
+    .of_forall fun ρ ↦ (hl.eventually_forall_mem_of_isConvergentRoot hP hc hU ρ).mono
+      fun _ hn w hw ↦ hn w hw.2
   exact hneckF (Ω := fun _ ↦ Ω) hc (hκ.eventually self_mem_nhdsWithin) le_rfl hpC
     (.of_forall fun _ ↦ hΩ) (.of_forall fun _ ↦ hΩD) hu hfl (hsn.outer hc) hAΩ
     (hsn.annulus hc hmη) (hsn.inner hc)
