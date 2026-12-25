@@ -12,6 +12,7 @@ public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.OrderComplex
 import Mathlib.CategoryTheory.Monoidal.Preadditive
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import TauCeti.Data.Finset.Sort
 
 /-!
@@ -186,6 +187,49 @@ def constFlagComplexXIso (p : ℕ) :
         constFlagComplexXInv_tmul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
         flagComplexι_constFlagComplexXHom]
       simp [TensorProduct.smul_tmul']
+
+/-- The face of the cell of a flag `s` that deletes its `j`-th vertex in increasing order is the
+cell of `s` with that vertex removed. -/
+lemma face_flagCell {p : ℕ} {s : Finset (LinearExtension S)} (hs : IsFlag s)
+    (hp : #s = p + 1 + 1) (j : Fin (p + 2)) :
+    (flagCell hs hp).face j =
+      flagCell (hs.erase (by omega) (s.orderEmbOfFin hp j))
+        (by rw [card_erase_of_mem (orderEmbOfFin_mem s hp j), hp, Nat.add_sub_cancel]) := by
+  refine Subtype.ext (Subtype.ext ?_)
+  rw [_root_.AbstractSimplicialComplex.RealizationCell.face_val,
+    _root_.AbstractSimplicialComplex.RealizationCell.coe_vertexEmbedding]
+  rfl
+
+/-- Under `constFlagComplexXHom`, the differential of the flag complex of the constant interval
+diagram with value `G` is the ordered simplicial boundary tensored with `G`. -/
+lemma flagComplex_d_constFlagComplexXHom (p : ℕ) :
+    (flagComplex ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G)).d (p + 1) p ≫
+        constFlagComplexXHom p =
+      constFlagComplexXHom (G := G) (p + 1) ≫
+        ModuleCat.ofHom ((OrderedSimplicialChain.boundary R p).rTensor G) := by
+  refine flagComplex_hom_ext _ fun s hs hp ↦ ?_
+  rw [flagComplexι_d_assoc, flagComplexι_constFlagComplexXHom_assoc, Preadditive.sum_comp]
+  refine ModuleCat.hom_ext (LinearMap.ext fun (g : G) ↦ ?_)
+  simp only [Preadditive.zsmul_comp, Category.assoc, flagComplexι_constFlagComplexXHom]
+  dsimp only [Functor.const_obj_obj, Functor.const_obj_map]
+  simp only [
+    Functor.const_obj_map, Category.id_comp, ModuleCat.hom_sum, ModuleCat.hom_zsmul,
+    ModuleCat.hom_id, LinearMap.comp_id, LinearMap.sum_apply,
+    LinearMap.smul_apply, ModuleCat.hom_comp,
+    ModuleCat.hom_ofHom, LinearMap.comp_apply, TensorProduct.mk_apply, LinearMap.rTensor_tmul,
+    OrderedSimplicialChain.boundary_single, TensorProduct.sum_tmul, TensorProduct.smul_tmul']
+  symm
+  refine Fintype.sum_equiv (s.orderIsoOfFin (by omega)).toEquiv _ _ fun j ↦ ?_
+  have hj : #{x ∈ s | x < ((s.orderIsoOfFin hp).toEquiv j : LinearExtension S)} = j := by
+    convert card_filter_lt_orderEmbOfFin s hp j using 4
+    exact coe_orderIsoOfFin_apply s hp j
+  rw [hj]
+  simp only [OrderIso.coe_toEquiv, coe_orderIsoOfFin_apply,
+    face_flagCell]
+  rw [
+    ← Int.cast_smul_eq_zsmul R]
+  push_cast
+  rfl
 
 end IntervalDiagram
 
