@@ -292,7 +292,7 @@ theorem IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory
     have hOj := hb.exit_castSucc_mem_Ioo ⟨j, hj⟩
     refine hO _ ⟨hlow.trans_lt hOj.1, hOj.2.trans_le hup⟩ ⟨?_, ?_⟩
     · exact hb.le_exit_castSucc ⟨j, hj⟩
-    · exact hOj.2.le.trans ((hCle (Nat.zero_le j) hj.le).trans hb.c_one_le)
+    · exact hOj.2.le.trans (hb.c_le ⟨j, by omega⟩)
   have h₂ := hcls q₂ hq₂ hL₂
   rcases hcls q₁ hq₁ hL₁ with rfl | rfl | ⟨j₁, hj₁, rfl⟩
   · -- The entrance level of box `0`, if `u` does not come from its critical point.
@@ -317,7 +317,7 @@ theorem IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory
         exact hE0 hne le_rfl
       · -- `u` breaks first at the critical point of box `j + 1`.
         have hEj := hb.entrance_succ_mem_Ioo ⟨j, hj₂⟩
-        have hup : f (D.c (j + 1)) ≤ f q₁ := (hCle (Nat.zero_le j) (by omega)).trans hb.c_one_le
+        have hup : f (D.c (j + 1)) ≤ f q₁ := hb.c_le ⟨j, by omega⟩
         exact hE _ ⟨hEj.1, hEj.2.trans_le hup⟩ ⟨hb.le_entrance _, (hEj.2.trans_le hup).le⟩
   · exact absurd hyI.2 ha.1.not_gt
   · rcases h₂ with rfl | rfl | ⟨j₂, hj₂, rfl⟩
