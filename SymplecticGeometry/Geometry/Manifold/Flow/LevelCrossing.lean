@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Manifold.Flow.Parametric
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.TimeChange
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
@@ -218,14 +219,10 @@ theorem ker_mfderiv_flow_levelCrossingTime
     rw [flowTransition_apply, hy, hΦ]
   have hT := hcomplete.mem_flowDomain T x
   rw [← hΦ] at hg hgv
-  -- `flowTransition v g T x x` and `Φ T x` are equal but not by definition, so the tangent spaces
-  -- at them are identified by `rfl` below, as in `HasMFDerivAt.congr_of_eventuallyEq_abuse`.
   have hD (w : TangentSpace I x) :
       mfderiv I I (fun y ↦ Φ (Flow.levelCrossingTime Φ g c y) y) x w =
-        mfderiv I I (flowTransition v g T x) x w := by
-    rw [(HasMFDerivAt.congr_of_eventuallyEq_abuse
-      (mdifferentiableAt_flowTransition hv hT).hasMFDerivAt hF).mfderiv]
-    rfl
+        mfderiv I I (flowTransition v g T x) x w :=
+    hF.mfderiv_apply_eq w
   refine le_antisymm (fun w hw ↦ ker_mfderiv_flowTransition_le_span (g := g) hv hT ?_) ?_
   · rwa [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, ← hD]
   · rw [Submodule.span_singleton_le_iff_mem, LinearMap.mem_ker, ContinuousLinearMap.coe_coe, hD,
