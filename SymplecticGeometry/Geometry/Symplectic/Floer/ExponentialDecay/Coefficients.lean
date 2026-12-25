@@ -196,11 +196,9 @@ theorem exists_norm_coefficients_le_of_norm_le_exp {r κ C : ℝ} (hr : 0 < r) (
   have hr' : r / 2 < r := half_lt_self hr
   have hsub : ∀ t, ∀ x ∈ closedBall (0 : F) (r / 2), (t, x) ∈ U :=
     fun t x hx ↦ ⟨mem_univ _, closedBall_subset_ball hr' hx⟩
-  have hdiff {n : WithTop ℕ∞} {g : ℝ × F → (F →L[ℝ] F)} (hg : ContDiffOn ℝ n g U) (hn : n ≠ 0)
-      (t : ℝ) (x : F) (hx : x ∈ closedBall (0 : F) (r / 2)) : DifferentiableAt ℝ g (t, x) :=
-    (hg.differentiableOn hn).differentiableAt (hU.mem_nhds (hsub t x hx))
-  have hdiff' {n : WithTop ℕ∞} {g : ℝ × F → F} (hg : ContDiffOn ℝ n g U) (hn : n ≠ 0)
-      (t : ℝ) (x : F) (hx : x ∈ closedBall (0 : F) (r / 2)) : DifferentiableAt ℝ g (t, x) :=
+  have hdiff {E' : Type _} [NormedAddCommGroup E'] [NormedSpace ℝ E'] {n : WithTop ℕ∞}
+      {g : ℝ × F → E'} (hg : ContDiffOn ℝ n g U) (hn : n ≠ 0) (t : ℝ) (x : F)
+      (hx : x ∈ closedBall (0 : F) (r / 2)) : DifferentiableAt ℝ g (t, x) :=
     (hg.differentiableOn hn).differentiableAt (hU.mem_nhds (hsub t x hx))
   -- Periodicity in `t`.
   have hĴper : ∀ t x, Ĵ (t + 1, x) = Ĵ (t, x) := fun t x ↦ by simp [hĴ, hJper]
@@ -212,7 +210,7 @@ theorem exists_norm_coefficients_le_of_norm_le_exp {r κ C : ℝ} (hr : 0 < r) (
   have hG₁0 : ∀ t, G₁ (t, 0) = 0 := fun t ↦ by
     have h0 : (0 : F) ∈ closedBall (0 : F) (r / 2) := mem_closedBall_self (by positivity)
     have hG' : HasFDerivAt G (fderiv ℝ G (t, 0)) ((fun s : ℝ ↦ (s, (0 : F))) t) :=
-      (hdiff' hG two_ne_zero t 0 h0).hasFDerivAt
+      (hdiff hG two_ne_zero t 0 h0).hasFDerivAt
     have hd := hG'.comp_hasDerivAt t ((hasDerivAt_id' t).prodMk (hasDerivAt_const t (0 : F)))
     have hfun : (G ∘ fun s : ℝ ↦ (s, (0 : F))) = fun _ ↦ 0 := funext hG0
     rw [hfun] at hd
@@ -242,8 +240,8 @@ theorem exists_norm_coefficients_le_of_norm_le_exp {r κ C : ℝ} (hr : 0 < r) (
     exact hvz.comp z equivRealProdCLM.differentiableAt
   set x := v (z.re, z.im)
   have hlip₁ := norm_sub_apply_zero_le_of_norm_fderiv_le (hdiff hJ two_ne_zero z.im) (hM₁ z.im) hx
-  have hlip₂ := norm_sub_apply_zero_le_of_norm_fderiv_le (hdiff' hG two_ne_zero z.im) (hM₂ z.im) hx
-  have hlip₃ := norm_sub_apply_zero_le_of_norm_fderiv_le (hdiff' hG₁ one_ne_zero z.im) (hM₃ z.im) hx
+  have hlip₂ := norm_sub_apply_zero_le_of_norm_fderiv_le (hdiff hG two_ne_zero z.im) (hM₂ z.im) hx
+  have hlip₃ := norm_sub_apply_zero_le_of_norm_fderiv_le (hdiff hG₁ one_ne_zero z.im) (hM₃ z.im) hx
   rw [hG0, sub_zero] at hlip₂
   rw [hG₁0, sub_zero] at hlip₃
   have hx0 : 0 ≤ ‖x‖ := norm_nonneg _
@@ -262,7 +260,7 @@ theorem exists_norm_coefficients_le_of_norm_le_exp {r κ C : ℝ} (hr : 0 < r) (
   · calc ‖G (z.im, x)‖ ≤ M₂ * ‖x‖ := hlip₂
       _ ≤ (M₁ + M₂ + M₃) * ‖x‖ := by gcongr; linarith
   · have h := norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le (g := G)
-      (hdiff' hG two_ne_zero z.im x hx) hw hlip₃
+      (hdiff hG two_ne_zero z.im x hx) hw hlip₃
     rw [hwdef] at h
     refine h.trans ?_
     have := hM₂ z.im x hx
