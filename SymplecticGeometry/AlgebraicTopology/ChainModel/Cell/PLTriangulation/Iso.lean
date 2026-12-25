@@ -351,6 +351,10 @@ theorem restrictBoundary_map (f : X ⟶ Y) :
     exact congrArg (· '' _) (funext fun x => by simp)
   refine ((T.map f).restrictBoundary_eq T.boundarySubcomplex_le hY).symm.trans <|
     StratifiedPLTriangulation.ext ?_
+  -- The two triangulations are a restriction and a push-forward by the exposed definitions of
+  -- `restrictBoundary` and `BoundaryPLTriangulation.map`. Rewriting with
+  -- `restrictBoundary_triangulation` fails, since the vertex type of `T.map f` is that of `T`
+  -- only after `map` is unfolded.
   exact (T.triangulation.map_restrict T.boundarySubcomplex_le T.boundary_eq_image _ hY _
     fun x => Iso.coe_boundaryPLHomeomorph_apply f x).symm
 
