@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Basic
 import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
 import SymplecticGeometry.Geometry.Symplectic.Moser.Field
+import SymplecticGeometry.Geometry.Symplectic.Moser.Parameter
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
@@ -116,10 +117,12 @@ mapped onto itself rather than fixed. The proof of
 `TauCeti.SmoothTwoForm.exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`
 runs it for time one along the segments `ω₀ + s (σ_p - ω₀)`, with one neighbourhood of `K` for
 all values of the parameter in a compact set. Its parametric setup (the slices of the forms
-over the parameter manifold, the families they make over parameter and time, and the joint
-smoothness of the time-one maps in the parameter and the point) follows that of
+over the parameter manifold and the families they make over parameter and time) follows that of
 `TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub`
-(`Moser/Parameter.lean`). Finally,
+(`Moser/Parameter.lean`), and it takes the time-one maps, jointly smooth in the parameter and
+the point, from
+`SymplecticGeometry.exists_contMDiff_diffeomorph_eq_timeDependentFlowOf_moserField` in the same
+file. Finally,
 `TauCeti.SmoothTwoForm.exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub` is
 its case of a parameter in `[0, 1]`.
 
@@ -445,8 +448,7 @@ theorem exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq
   set Y : P → ℝ → (x : N) → TangentSpace I x := fun p s ↦ moserField Ω B ρ (p, s)
   have hY : ContMDiff (IP.prod (𝓘(ℝ, ℝ).prod I)) I.tangent ∞
       (fun q : P × ℝ × N ↦ (⟨q.2.2, Y q.1 q.2.1 q.2.2⟩ : TangentBundle I N)) :=
-    (contMDiff_moserField Ω B hρ fun q hq ↦ hρO hq).comp
-      ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)
+    contMDiff_moserField_param hρ fun q hq ↦ hρO hq
   have hYp (p : P) : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ∞
       (fun q : ℝ × N ↦ (⟨q.2, Y p q.1 q.2⟩ : TangentBundle I N)) :=
     hY.comp (contMDiff_const.prodMk contMDiff_id)
@@ -457,16 +459,15 @@ theorem exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq
   have hc (p : P) := isCompleteVectorField_timeDependentSuspensionField
     ((hYp p).of_le (m := 1) (by simp)) hC (hYC p)
   have hflow := contMDiff_timeDependentFlowOf_param_of_complete le_top hY hc
-  -- `χ_p` is the time-one map of the flow of `Y p`.
-  set χ : P → N ≃ₘ⟮I, I⟯ N := fun p ↦ timeDependentFlowDiffeomorph (hc p) le_top (hYp p) 0 1
-  have hχ (p : P) (x : N) : χ p x = timeDependentFlowOf (Y p) 0 1 x :=
-    timeDependentFlowDiffeomorph_apply _ _ _ _ _ _
+  -- `χ_p` is the time-one map of the flow of `Y p`, jointly smooth in `(p, x)`.
+  obtain ⟨χ, hχC, hχ⟩ :
+      ∃ χ : P → N ≃ₘ⟮I, I⟯ N, _ ∧ ∀ p x, χ p x = timeDependentFlowOf (Y p) 0 1 x :=
+    exists_contMDiff_diffeomorph_eq_timeDependentFlowOf_moserField hρ (fun q hq ↦ hρO hq) hc
   have hχ0 (p : P) (x : N) (h : ∀ s, Y p s x = 0) : χ p x = x := by
     rw [hχ]
     exact timeDependentFlowOf_eq_self_of_forall_eq_zero ((hYp p).of_le (by simp)) h 0 1
-  refine ⟨χ, (contMDiff_timeDependentFlowDiffeomorph_param le_top hY hc 0).comp
-      (contMDiff_fst.prodMk (contMDiff_const.prodMk contMDiff_snd)),
-    ⟨C, hC, fun p x hx ↦ hχ0 p x fun s ↦ hYC p s x hx⟩, fun p x hx ↦ hχ0 p x (hY0 hx), ?_⟩
+  refine ⟨χ, hχC, ⟨C, hC, fun p x hx ↦ hχ0 p x fun s ↦ hYC p s x hx⟩,
+    fun p x hx ↦ hχ0 p x (hY0 hx), ?_⟩
   -- `S`: the points near which `ρ = 1` and the forms of `Ω` are nondegenerate, where Moser's
   -- equation holds.
   set S := {q : (P × ℝ) × N | ∀ᶠ q' in 𝓝 q, ρ q' = 1 ∧ q' ∈ O}
