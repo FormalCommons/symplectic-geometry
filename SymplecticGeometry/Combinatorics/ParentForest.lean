@@ -7,6 +7,7 @@ module
 
 import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.SetTheory.Cardinal.NatCard
 public import TauCeti.Combinatorics.DepthFirstForest.Basic
 import TauCeti.Order.WellFounded.Basic
 
@@ -29,21 +30,35 @@ Under the same hypotheses, following the parent map from a vertex, as the iterat
 `fun o ↦ o.bind parent` on `some v`, reaches `none` within `Nat.card V` steps: the vertices met on
 the way are pairwise distinct, since a repetition would be a cycle of parents.
 
+The file also compares numbers of children, `Nat.card {b // parent b = some j}`. Along one
+injective map from the children of `i` to those of `i'`, this is Mathlib's
+`Nat.card_le_card_of_injective` applied to `Subtype.coind`; the case of a map given by cases on a
+predicate is stated here.
+
 ## Main results
 
-* `TauCeti.exists_isAncestor_parent_eq_none`: on a finite type, under a well-founded child
-  relation, every vertex has an ancestor without a parent.
-* `TauCeti.exists_isAncestor_forall_parent_ne`: under a well-founded child relation, every vertex
-  has a descendant that is no vertex's parent.
-* `TauCeti.transGen_of_iterate_bind_eq_some`: a vertex reached from `w` by following the parent map
-  for at least one step is related to `w` by the transitive closure of the child relation.
-* `TauCeti.iterate_bind_parent_eq_none`: on a finite type, under a well-founded child relation,
-  following the parent map from any vertex reaches `none` within `Nat.card V` steps.
+* `SymplecticGeometry.exists_isAncestor_parent_eq_none`: on a finite type, under a well-founded
+  child relation, every vertex has an ancestor without a parent.
+* `SymplecticGeometry.exists_isAncestor_forall_parent_ne`: under a well-founded child relation,
+  every vertex has a descendant that is no vertex's parent.
+* `SymplecticGeometry.transGen_of_iterate_bind_eq_some`: a vertex reached from `w` by following
+  the parent map for at least one step is related to `w` by the transitive closure of the child
+  relation.
+* `SymplecticGeometry.iterate_bind_parent_eq_none`: on a finite type, under a well-founded child
+  relation, following the parent map from any vertex reaches `none` within `Nat.card V` steps.
+* `SymplecticGeometry.two_le_natCard_of_parent_eq_some`: on a finite type, a vertex with two
+  distinct children has at least two children.
+* `SymplecticGeometry.natCard_parent_eq_some_le_of_injective_of_ne`: a vertex `i'` of a forest on
+  a finite type has at least as many children as a vertex `i` of another forest when two
+  injective maps with disjoint ranges, defined on complementary sets of vertices, send the
+  children of `i` to children of `i'`.
 -/
 
 public section
 
-namespace TauCeti
+namespace SymplecticGeometry
+
+open TauCeti
 
 variable {V : Type*}
 
@@ -112,6 +127,32 @@ theorem iterate_bind_parent_eq_none [Finite V] {parent : V → Option V}
   have := Nat.card_le_card_of_injective _ hinj
   simp at this
 
-end TauCeti
+/-- On a finite type, a vertex with two distinct children `i₁` and `i₂` has at least two
+children. -/
+theorem two_le_natCard_of_parent_eq_some [Finite V] {parent : V → Option V} {i₁ i₂ j : V}
+    (hne : i₁ ≠ i₂) (h₁ : parent i₁ = some j) (h₂ : parent i₂ = some j) :
+    2 ≤ Nat.card {b // parent b = some j} :=
+  Finite.one_lt_card_iff_nontrivial.2 <|
+    nontrivial_of_ne ⟨i₁, h₁⟩ ⟨i₂, h₂⟩ (Subtype.coe_ne_coe.1 hne)
+
+/-- **Children counted along a map given by cases.** Let `parent` and `parent'` describe forests
+on `V` and on a finite type `V'`, and let `f` and `g` be injective maps with disjoint ranges to
+`V'`, from the vertices of `V` that satisfy `p` and from those that do not, each sending the
+children of `i` to children of `i'`. Then `i'` has at least as many children as `i`. -/
+theorem natCard_parent_eq_some_le_of_injective_of_ne {V' : Type*} [Finite V']
+    {parent : V → Option V} {parent' : V' → Option V'} {i : V} {i' : V'} (p : V → Prop)
+    (f : {b // p b} → V') (g : {b // ¬p b} → V') (hf : Function.Injective f)
+    (hg : Function.Injective g) (hfg : ∀ b b', f b ≠ g b')
+    (hpf : ∀ b, parent b.val = some i → parent' (f b) = some i')
+    (hpg : ∀ b, parent b.val = some i → parent' (g b) = some i') :
+    Nat.card {b // parent b = some i} ≤ Nat.card {x // parent' x = some i'} := by
+  classical
+  refine Nat.card_le_card_of_injective
+    (fun b ↦ ⟨if h : p b.val then f ⟨b.val, h⟩ else g ⟨b.val, h⟩, ?_⟩) fun _ _ e ↦
+      Subtype.ext (hf.dite p hg (hfg _ _) (congrArg Subtype.val e))
+  split_ifs
+  exacts [hpf _ b.property, hpg _ b.property]
+
+end SymplecticGeometry
 
 end

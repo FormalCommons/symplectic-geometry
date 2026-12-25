@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
 import Mathlib.Topology.MetricSpace.Bounded
+import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Order.NestedOrDisjoint
 import TauCeti.Order.NestedOrDisjoint
 import TauCeti.Analysis.GhostTree
@@ -557,7 +558,7 @@ theorem exists_strictMono_bubbleLevelTree_of_tendsto {s : Type} [Finite s] [Nont
     obtain ⟨k, hk, l, hl, hkl⟩ := hζone P.val P.property
     obtain ⟨i₁, hi₁, hk₁⟩ := exists_levelParent_eq_some_mem hlam htwo P hk
     obtain ⟨i₂, hi₂, hl₂⟩ := exists_levelParent_eq_some_mem hlam htwo P hl
-    refine T.two_le_natCard_of_parent_eq_some ?_ ((clusterTree_parent i₁).trans hi₁)
+    refine two_le_natCard_of_parent_eq_some ?_ ((clusterTree_parent i₁).trans hi₁)
       ((clusterTree_parent i₂).trans hi₂)
     rintro rfl
     have hζ : ∀ P ∈ 𝒞, ∀ k ∈ P, ∀ l ∈ P, (∃ U ∈ 𝒞, U ⊂ P ∧ k ∈ U ∧ l ∈ U) → ζ P k = ζ P l :=
