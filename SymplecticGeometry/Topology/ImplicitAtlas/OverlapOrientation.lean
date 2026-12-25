@@ -321,7 +321,7 @@ noncomputable def chartOrientationSheafOverlapIso {I J : Finset A} (h : I ⊆ J)
       (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapHom_eq h) ≪≫
     (EquivariantStructure.invariantPushforwardMapIso _ _ (𝒜.regZeroSetOverlapOrientationIso k h)
       (𝒜.isHom_regZeroSetOverlapOrientationIso_hom k h)).symm ≪≫
-    (EquivariantStructure.invariantPushforwardPushforwardIso _ _ _ _
+    (EquivariantStructure.invariantPushforwardPushforwardIso _ _ _
       (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage h).symm).symm
 
 theorem chartOrientationSheafOverlapIso_def {I J : Finset A} (h : I ⊆ J) :
@@ -335,7 +335,7 @@ theorem chartOrientationSheafOverlapIso_def {I J : Finset A} (h : I ⊆ J) :
         (EquivariantStructure.invariantPushforwardMapIso _ _
           (𝒜.regZeroSetOverlapOrientationIso k h)
           (𝒜.isHom_regZeroSetOverlapOrientationIso_hom k h)).symm ≪≫
-        (EquivariantStructure.invariantPushforwardPushforwardIso _ _ _ _
+        (EquivariantStructure.invariantPushforwardPushforwardIso _ _ _
           (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage h).symm).symm :=
   (rfl)
 
