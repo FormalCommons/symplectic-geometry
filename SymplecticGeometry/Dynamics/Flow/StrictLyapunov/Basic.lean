@@ -46,6 +46,9 @@ compactness of orbits are in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Br
   `a` and `b`, takes there only values strictly between `g b` and `g a`
   (`Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet`), by Mathlib's `StrictAnti.lt_of_tendsto`
   and `StrictAnti.gt_of_tendsto`.
+* On a `T₁` space, under `hstrict`, if `g` is continuous at `a`, the only point of `Wᵘ(a)` at a
+  level at least `g a`, and the only point of `Wˢ(a)` at a level at most `g a`, is `a`
+  (`Flow.eq_of_mem_unstableSet_of_le`, `Flow.eq_of_mem_stableSet_of_le`).
 * If `g` is continuous and strictly decreasing along the orbit of each point that `φ` moves, and
   `c` is a level strictly between `g b` and `g a`, the orbit of a point `y` of `Wᵘ(a) ∩ Wˢ(b)`
   meets `c`, and the points where orbits passing near `y` meet `c` converge to such a point
@@ -260,6 +263,38 @@ theorem mem_Ioo_of_mem_unstableSet_inter_stableSet {a b x : α}
       hanti.lt_of_tendsto (hgb.tendsto.comp (mem_stableSet.1 hx.2)) 0,
     by simpa only [map_zero_apply] using
       hanti.gt_of_tendsto (hga.tendsto.comp (mem_unstableSet.1 hx.1)) 0⟩
+
+/-- **A point of `Wᵘ(a)` at a level at least `g a` is `a`.** Let `g` strictly decrease along the
+orbit of every point that `φ` moves, and be continuous at `a`. A point `z` of the unstable set of
+`a` with `g a ≤ g z` is `a`. -/
+theorem eq_of_mem_unstableSet_of_le {a z : α}
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) (hga : ContinuousAt g a)
+    (hz : z ∈ φ.unstableSet a) (hle : g a ≤ g z) : z = a := by
+  by_contra hne
+  have hmove : ∃ t, φ t z ≠ z := by
+    by_contra! h
+    exact hne (eq_of_mem_unstableSet h hz)
+  have h1 := hstrict z hmove (neg_lt_zero.2 zero_lt_one)
+  have h2 := le_of_mem_unstableSet_of_antitone ((apply_mem_unstableSet_iff _ (-1)).2 hz) hga
+    (antitone_apply_of_strictAnti (hstrict _))
+  simp only [map_zero_apply] at h1
+  linarith
+
+/-- **A point of `Wˢ(a)` at a level at most `g a` is `a`.** Let `g` strictly decrease along the
+orbit of every point that `φ` moves, and be continuous at `a`. A point `z` of the stable set of
+`a` with `g z ≤ g a` is `a`. -/
+theorem eq_of_mem_stableSet_of_le {a z : α}
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ g (φ t y)) (hga : ContinuousAt g a)
+    (hz : z ∈ φ.stableSet a) (hle : g z ≤ g a) : z = a := by
+  by_contra hne
+  have hmove : ∃ t, φ t z ≠ z := by
+    by_contra! h
+    exact hne (eq_of_mem_stableSet h hz)
+  have h1 := hstrict z hmove zero_lt_one
+  have h2 := le_of_mem_stableSet_of_antitone ((apply_mem_stableSet_iff _ 1).2 hz) hga
+    (antitone_apply_of_strictAnti (hstrict _))
+  simp only [map_zero_apply] at h1
+  linarith
 
 end Order
 
