@@ -38,6 +38,10 @@ and appends the piece of box `k + 1` along `u`
 * `IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory`: near `u₀`, a chain through
   `k + 1` boxes along the orbits of `u` continues through box `k + 1`.
 
+The case where box `k + 1` is the last box and `q` is its critical point `D.c (k + 2)` is left
+out: there the broken chain may leave the box at `q` itself, and the piece of
+`IsGluingTower.exists_nhds_eventually_exists_mem_boxPieces` does not apply.
+
 ## References
 
 * [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Chapter 3.
@@ -120,8 +124,9 @@ theorem IsGluingTower.eventually_brokenTrajectoryLevelPoint_entrance_succ_mem_or
 Let the critical points of `f` be isolated, let `P (0, s, v₀)` be the chain broken along the
 trajectory of a gluing tower `ht` through `n + 1` boxes, whose points on the levels `lv` record a
 broken trajectory `u₀` from `p` to `q` (`BoxChainData.IsGluingTower.IsBrokenChainRecord`), and let
-`D'` be the data `D` with the fields `ρ₀`, `r`, `T` of the tower. Let `k + 1 ≤ n`, let `D.Φ` read
-the flow in the boxes (`BoxChainData.ReadsFlow`), let `D.c (k + 2)` be a nondegenerate critical
+`D'` be the data `D` with the fields `ρ₀`, `r`, `T` of the tower. Let `k + 1 ≤ n`, and let
+`k + 1 < n` or `q ≠ D.c (n + 1)`, so that the broken chain does not end at the critical point of
+its last box `k + 1`. Let `D.Φ` read the flow in the boxes (`BoxChainData.ReadsFlow`), let `D.c (k + 2)` be a nondegenerate critical
 point, and let the points of the box `k + 1` of radius `r (k + 1)` whose reading lies in the
 stable, resp. unstable, set of `D.c (k + 2)` lie on the stable, resp. unstable, factor. Write
 `b` for the first point and the first `l` pieces of `P (0, s, v₀)`.
@@ -140,7 +145,7 @@ parameter for box `k + 1` is `< δ`, whose entrance and exit points for box `k +
 theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q)
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
-    (hΦ : D.ReadsFlow) {k : ℕ} (hk : k + 1 ≤ n)
+    (hΦ : D.ReadsFlow) {k : ℕ} (hk : k + 1 ≤ n) (hnq : k + 1 < n ∨ q ≠ D.c (n + 1))
     (hnd : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (k + 1 + 1)))
     (hSB : ∀ y ∈ closedBall (0 : (D.B (k + 1)).stable) (r (k + 1)) ×ˢ
         closedBall (0 : (D.B (k + 1)).unstable) (r (k + 1)),
@@ -202,12 +207,6 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
     have ha₀ : 0 < a₀ := ht.isGluingChart.isParamChart.pos
     have hr : 0 < r (k + 1) := hr'e ▸ hρ₂.trans hρ₂r
     have hfe := hb.entrance_succ_mem_Ioo ⟨k, by omega⟩
-    -- TODO: the case `k + 1 = n` and `q = D.c (n + 1)`, where the broken chain may leave the
-    -- last box at its critical point; it needs the analogue for box `k + 1` of
-    -- `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_eq`.
-    by_cases hnq : k + 1 < n ∨ q ≠ D.c (n + 1)
-    swap
-    · sorry
     have hoq : f q ≤ f ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).2 ∧
         f ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).2 < f (D.c (k + 1 + 1)) := by
       rcases hk.lt_or_eq with hkn | rfl
@@ -434,7 +433,7 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
         exact hcu.flowMove t
       · simpa only [Fin.snoc_last, hlast'] using hzo
       · simpa only [Fin.snoc_last, hlast'] using hybo
-      · simp only [Fin.snoc_last, hlast', Fin.val_last] at hT ⊢
+      · simp only [Fin.snoc_last, hlast'] at hT ⊢
         exact ⟨(hb0S (hbT.2 hT)).1, (hb0S (hbT.2 hT)).2, hiff.1 hT⟩
 
 end BoxChainData
