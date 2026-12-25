@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.Basic
 import Mathlib.Analysis.Normed.Module.Ball.Pointwise
-import SymplecticGeometry.Topology.MetricSpace.Thickening
+import SymplecticGeometry.Algebra.Order.Floor.Semiring
 
 /-!
 # Orbits in a box that the negative gradient flow keeps in the box
@@ -22,10 +22,13 @@ point of that box. If, over `[0, t]`, the flow on `M` from the point that box `j
 stays among the points that box `j` reads in the box of radius `r`, then so does the orbit of
 `z` under `D.Φ j`, and the two orbits agree.
 
-The proof moves along `[0, t]` in steps of a fixed length: by compactness of the box of radius
-`r`, short orbits of `D.Φ j` from it stay in a box of radius `r' ∈ (r, D.r j]` on which the
-reading of box `j` is still injective; there `ReadsFlow` and the injectivity identify the orbit of
-`D.Φ j` with the box points that the flow reads.
+The proof moves along `[0, t]` in steps of a fixed length, by
+`SymplecticGeometry.forall_mem_Icc_of_step` after rescaling time: by compactness of the box of
+radius `r`, the chart of box `j` is still defined on a box of radius `r' ∈ (r, D.r j]`, and short
+orbits of `D.Φ j` from the box of radius `r` stay in it
+(`SymplecticGeometry.IsBoxLocalFlow.eventually_forall_mem_forall_flow_mem_closedBall_of_lt`);
+there `ReadsFlow` and the injectivity of the reading identify the orbit of `D.Φ j` with the box
+points that the flow reads.
 
 The box must be strictly smaller than the box of `ReadsFlow`. On the box of radius `D.r j` itself
 an orbit of `D.Φ j` may leave through the boundary while the flow on `M` stays in the box, since
@@ -74,33 +77,23 @@ private theorem exists_pos_forall_Φ_mem {j : ℕ} {r : ℝ} (hr₀ : 0 ≤ r) (
     ∃ δ > 0, ∀ p ∈ closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r,
       ∀ u ∈ Icc 0 δ, D.Φ j u p ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) ∧
         (D.B j).addL (D.Φ j u p) ∈ (D.B j).q.target := by
-  let P := closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r
-  have hPc : IsCompact P := (isCompact_closedBall _ _).prod (isCompact_closedBall _ _)
-  -- A thickening of the box is still read by the chart.
-  obtain ⟨ε, hε, hεU⟩ := hPc.exists_thickening_subset_open
+  -- A thickening of the box, hence a box of radius `r' ∈ (r, D.r j]`, is still read by the chart.
+  obtain ⟨ε, hε, hεU⟩ := ((isCompact_closedBall _ _).prod
+    (isCompact_closedBall _ _)).exists_thickening_subset_open
     ((D.B j).q.open_target.preimage (D.B j).addL.continuous) hread
+  rw [closedBall_prod_same, Prod.mk_zero_zero, thickening_closedBall hε hr₀] at hεU
   set r' := min (ε / 2 + r) (D.r j)
-  have hrr' : r < r' := lt_min (by linarith) hr
-  have hP' : P ⊆ ball 0 r' ×ˢ ball 0 r' :=
-    prod_mono (closedBall_subset_ball hrr') (closedBall_subset_ball hrr')
+  have hr'D : r' ≤ D.r j := min_le_right _ _
   have hU : closedBall (0 : (D.B j).stable) r' ×ˢ closedBall (0 : (D.B j).unstable) r' ⊆
       (D.B j).addL ⁻¹' (D.B j).q.target := by
-    have hball : closedBall (0 : (D.B j).stable) r' ×ˢ closedBall (0 : (D.B j).unstable) r' ⊆
-        ball 0 (ε + r) ×ˢ ball 0 (ε + r) := by
-      have : r' < ε + r := (min_le_left _ _).trans_lt (by linarith)
-      exact prod_mono (closedBall_subset_ball this) (closedBall_subset_ball this)
-    refine hball.trans (subset_trans ?_ hεU)
-    rw [← thickening_closedBall hε hr₀, ← thickening_closedBall hε hr₀]
-    exact (thickening_prod ε _ _).symm.subset
+    rw [closedBall_prod_same, Prod.mk_zero_zero]
+    exact (closedBall_subset_ball ((min_le_left _ _).trans_lt (by linarith))).trans hεU
   obtain ⟨δ, hδ, hδP⟩ := Metric.eventually_nhds_iff.1
-    (SymplecticGeometry.eventually_forall_mem_forall_flow_mem_of_isCompact hPc hP'
-      (fun q hq ↦ hbox.map_zero q hq) fun q hq ↦
-        hbox.continuousOn_Icc_zero_one.mono subset_rfl _
-          ⟨⟨le_rfl, zero_le_one⟩, hq⟩)
+    (hbox.eventually_forall_mem_forall_flow_mem_closedBall_of_lt (r' := r')
+      (lt_min (by linarith) hr))
   refine ⟨δ / 2, half_pos hδ, fun p hp u hu ↦ ?_⟩
   have hmem := hδP (y := δ / 2) (by rw [Real.dist_eq, sub_zero, abs_of_pos (half_pos hδ)]; linarith)
     p hp u hu
-  have hr'D : r' ≤ D.r j := min_le_right _ _
   exact ⟨prod_mono (closedBall_subset_closedBall hr'D) (closedBall_subset_closedBall hr'D) hmem,
     hU hmem⟩
 
@@ -126,56 +119,37 @@ theorem ReadsFlow.forall_Φ_mem_box (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr 
   have hsub : closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r ⊆
       closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) :=
     prod_mono (closedBall_subset_closedBall hr.le) (closedBall_subset_closedBall hr.le)
-  -- By induction on `n`, the orbit stays in the box up to the time `n * δ`.
-  have key : ∀ n : ℕ, ∀ u ∈ Icc 0 t, u ≤ n * δ →
-      D.Φ j u z ∈ closedBall 0 r ×ˢ closedBall 0 r := by
-    intro n
-    induction n with
-    | zero =>
-      intro u hu hun
-      rw [Nat.cast_zero, zero_mul] at hun
-      rw [le_antisymm hun hu.1, hbox.map_zero z hz]
-      exact hz
-    | succ n ih =>
-      intro u hu hun
-      rcases le_or_gt u (n * δ) with h | h
-      · exact ih u hu h
-      have hn₀ : 0 ≤ (n : ℝ) * δ := by positivity
-      set s := (n : ℝ) * δ
-      have hs : s ∈ Icc 0 t := ⟨hn₀, h.le.trans hu.2⟩
-      have hp := ih s hs le_rfl
-      -- From the time `s` on, the orbit is a short orbit from the box point `D.Φ j s z`.
-      have hshift : ∀ v ∈ Icc 0 (u - s), D.Φ j (s + v) z = D.Φ j v (D.Φ j s z) := fun v _ ↦ by
-        rw [add_comm s v, hbox.map_add v s z hz hp]
-      have hshort : ∀ v ∈ Icc 0 (u - s),
-          D.Φ j v (D.Φ j s z) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) ∧
-            (D.B j).addL (D.Φ j v (D.Φ j s z)) ∈ (D.B j).q.target := fun v hv ↦
-        hstep _ hp v ⟨hv.1, hv.2.trans (by push_cast at hun; linarith)⟩
-      -- So the orbit stays in the box of `ReadsFlow` over `[0, u]`.
-      have horbit : ∀ v ∈ Icc 0 u, D.Φ j v z ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) := by
-        intro v hv
-        rcases le_or_gt v s with hvs | hvs
-        · exact hsub (ih v ⟨hv.1, hvs.trans hs.2⟩ hvs)
-        · have := hshift (v - s) ⟨by linarith, by linarith [hv.2]⟩
-          rw [add_sub_cancel] at this
-          rw [this]
-          exact (hshort (v - s) ⟨by linarith, by linarith [hv.2]⟩).1
-      obtain ⟨w, hw, hflw⟩ := hflow u hu
-      have hreads := D.readsFlow_def.1 hΦ j u z hu.1 horbit
-      have hu' : u - s ∈ Icc 0 (u - s) := ⟨by linarith, le_rfl⟩
-      have hU : (D.B j).addL (D.Φ j u z) ∈ (D.B j).q.target := by
-        have := hshift (u - s) hu'
-        rw [add_sub_cancel] at this
-        rw [this]
-        exact (hshort _ hu').2
-      have heq : D.Φ j u z = w :=
-        (D.B j).injOn_read (s := (D.B j).addL ⁻¹' (D.B j).q.target) (fun _ h ↦ h) hU
-          (hread hw) (hreads.symm.trans hflw)
-      rw [heq]
-      exact hw
-  intro u hu
-  obtain ⟨n, hn⟩ := exists_nat_ge (u / δ)
-  exact key n u hu (by rwa [div_le_iff₀ hδ] at hn)
+  -- Induction on `[0, t / δ]` in steps of length at most one, that is, on `[0, t]` in steps of
+  -- length at most `δ`: at the rescaled time `σ`, the orbit stays in the box up to the time
+  -- `σ * δ`.
+  suffices h : ∀ σ ∈ Icc 0 (t / δ), ∀ u ∈ Icc 0 t, u ≤ σ * δ →
+      D.Φ j u z ∈ closedBall 0 r ×ˢ closedBall 0 r from fun u hu ↦
+    h (u / δ) ⟨div_nonneg hu.1 hδ.le, div_le_div_of_nonneg_right hu.2 hδ.le⟩ u hu
+      (div_mul_cancel₀ u hδ.ne').ge
+  refine forall_mem_Icc_of_step (fun u hu hu0 ↦ ?_) fun σ hσ v hv _ ih u hu hun ↦ ?_
+  · rw [zero_mul] at hu0
+    rw [le_antisymm hu0 hu.1, hbox.map_zero z hz]
+    exact hz
+  rcases le_or_gt u (σ * δ) with h | h
+  · exact ih u hu h
+  set s := σ * δ
+  have hs : s ∈ Icc 0 t := ⟨by positivity, h.le.trans hu.2⟩
+  have hp := ih s hs le_rfl
+  -- From the time `s` on, the orbit is a short orbit from the box point `D.Φ j s z`.
+  have hshort : ∀ w ∈ Icc s u, D.Φ j w z ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) ∧
+      (D.B j).addL (D.Φ j w z) ∈ (D.B j).q.target := fun w hw ↦ by
+    rw [← sub_add_cancel w s, hbox.map_add (w - s) s z hz hp]
+    have : v * δ ≤ δ := mul_le_of_le_one_left hδ.le hv.2
+    exact hstep _ hp _ ⟨sub_nonneg.2 hw.1, by linarith [hw.2]⟩
+  -- So the orbit stays in the box of `ReadsFlow` over `[0, u]`.
+  have horbit : ∀ w ∈ Icc 0 u, D.Φ j w z ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) :=
+    fun w hw ↦ (le_or_gt w s).elim (fun hws ↦ hsub (ih w ⟨hw.1, hws.trans hs.2⟩ hws))
+      fun hws ↦ (hshort w ⟨hws.le, hw.2⟩).1
+  obtain ⟨w, hw, hflw⟩ := hflow u hu
+  rw [(D.B j).injOn_read (s := (D.B j).addL ⁻¹' (D.B j).q.target) (fun _ h ↦ h)
+    (hshort u ⟨h.le, le_rfl⟩).2 (hread hw)
+    ((D.readsFlow_def.1 hΦ j u z hu.1 horbit).symm.trans hflw)]
+  exact hw
 
 /-- **Box `j` reads the orbit of a point as the flow on `M`, wherever that flow stays in the
 box.** Under the hypotheses of `BoxChainData.ReadsFlow.forall_Φ_mem_box`, and for `t ≥ 0`, the
