@@ -98,6 +98,12 @@ theorem inl_ne_sum_inr (u : ι) (w : {v : κ // v ∉ Q.vertices}) :
     (inl u : GlueVertex ι Q) ≠ Sum.inr w :=
   Sum.inl_ne_inr
 
+/-- An element of `κ` outside the vertices of `Q` is not a vertex of `ι`. -/
+@[simp]
+theorem sum_inr_ne_inl (u : ι) (w : {v : κ // v ∉ Q.vertices}) :
+    (Sum.inr w : GlueVertex ι Q) ≠ inl u :=
+  Sum.inr_ne_inl
+
 /-- `inr φ` sends a vertex `v` of `Q` to the vertex `φ.symm v` of `ι`. -/
 @[simp]
 theorem inr_of_mem {v : κ} (h : v ∈ Q.vertices) : inr φ v = inl (φ.symm ⟨v, h⟩ : ι) := by
