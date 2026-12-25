@@ -232,8 +232,12 @@ lemma relativeConeInclusion_def :
         (subtypeVal_preimage_subset_relativeConeSupportOf N Z) p :=
   (rfl)
 
+-- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
+-- objects of the left side, which agree with those of the right side only after unfolding, so
+-- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
+-- would then fail on `x ≫ 𝟙 _ = x` and on `𝟙 _ ≫ x = x`, for the left side `x`, which it proves
+-- while this lemma is untagged.
 -- Stated in the type of the right side, as `localChainKPresheafMap_app`.
-@[simp]
 lemma relativeConeInclusion_app (K : (Compacts Y)ᵒᵖ) :
     Eq (α := (localChainComplex R (relativeConeSupportOf N Z K.unop)).extend
         (ComplexShape.embeddingUpIntLE p) ⟶
