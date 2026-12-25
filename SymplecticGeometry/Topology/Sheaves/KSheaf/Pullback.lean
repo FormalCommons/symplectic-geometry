@@ -126,10 +126,10 @@ noncomputable def toPresheafPushforwardPullback :
 
 /-- `toPresheafPushforwardPullback f F` sends a section over `U` to the section over `f⁻¹(U)`
 whose component on a compact `L ⊆ f⁻¹(U)` is the component of the given section on `f(L)`. -/
--- Not `@[simp]`: the two sides have the same type only by unfolding `pullback`. `simp` rewrites
--- with this lemma but then cannot close the goal it leaves, and stating it in the type of the right
--- side would change the `_assoc` form. That form closes its own statement under `simp` and keeps
--- the tag.
+-- Not `@[simp]`: the two sides have the same type only up to unfolding definitions such as
+-- `pullback`. `simp` rewrites with this lemma but then cannot close the goal it leaves, and stating
+-- it in the type of the right side would change the `_assoc` form. That form closes its own
+-- statement under `simp` and keeps the tag.
 @[reassoc]
 theorem toPresheafPushforwardPullback_app_kRestrict (U : Opens Y) (L : Compacts X)
     (hL : (L : Set X) ⊆ (Opens.map f).obj U) :

@@ -110,10 +110,10 @@ noncomputable def toPresheafPullbackIso :
 
 /-- `toPresheafPullbackIso` sends a section over `f(V)` to the section of the pullback whose
 component on a compact `L ⊆ V` is its component on `f(L)`. -/
--- Not `@[simp]`: the two sides have the same type only by unfolding `pullback`. `simp` rewrites
--- with this lemma but then cannot close the goal it leaves, and stating it in the type of the right
--- side would change the `_assoc` form. That form closes its own statement under `simp` and keeps
--- the tag.
+-- Not `@[simp]`: the two sides have the same type only up to unfolding definitions such as
+-- `pullback`. `simp` rewrites with this lemma but then cannot close the goal it leaves, and stating
+-- it in the type of the right side would change the `_assoc` form. That form closes its own
+-- statement under `simp` and keeps the tag.
 @[reassoc]
 theorem toPresheafPullbackIso_hom_app_kRestrict (V : Opens Y) (L : Compacts Y)
     (hL : (L : Set Y) ⊆ V) :

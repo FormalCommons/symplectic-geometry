@@ -524,10 +524,10 @@ lemma cechSingularBicomplexRowIso_hom_f_pi_π_f_apply (q p : ℕ) (a : Fin (p + 
 /-- The inverse of the component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the
 factor at each tuple `a`: followed by `(cechSingularBicomplexπ L U p a).f q`, it is the
 projection of the product to the factor at `a`. -/
--- Not `@[simp]`: the two sides have the same type only by unfolding `cechSingularBicomplex`.
--- `simp` rewrites with this lemma but then cannot close the goal it leaves, and stating it in the
--- type of the right side would change the `_assoc` form. That form closes its own statement under
--- `simp` and keeps the tag.
+-- Not `@[simp]`: the two sides have the same type only up to unfolding definitions such as
+-- `cechSingularBicomplex`. `simp` rewrites with this lemma but then cannot close the goal it
+-- leaves, and stating it in the type of the right side would change the `_assoc` form. That form
+-- closes its own statement under `simp` and keeps the tag.
 @[reassoc]
 lemma cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f (q p : ℕ)
     (a : Fin (p + 1) → ι) :
