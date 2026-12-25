@@ -618,8 +618,9 @@ For a locally orientable atlas with boundary `𝒜` on a Hausdorff `X`, with
   Ceti's: `isOpen_footprint`, `iUnion_footprint`,
   `footprint_inter_footprint_subset_footprint` and
   `footprint_inter_footprint_subset_footprint_union`), and
-  `chartOrientationSheafIso 𝒜 k h` for `h : I ⊆ J` on $V_I\cap V_J$, with
-  the cocycle identity `chartOrientationSheafIso_trans`;
+  `chartOrientationSheafIso 𝒜 k h` for `h : I ⊆ J` on $V_I\cap V_J$ (in
+  `ImplicitAtlas/OverlapOrientation.lean`, for every atlas and every `k`),
+  with the cocycle identity `chartOrientationSheafIso_trans`;
 - `virtualOrientationSheaf 𝒜 k`, the sheaf $\mathfrak o_X$ of compatible
   families, with `virtualOrientationSheaf_def`;
 - `virtualOrientationSheafChartIso 𝒜 k I`: the isomorphism of the pullback
@@ -1010,7 +1011,8 @@ In an order in which they can be done, each with what it waits for:
    `orientationSheaf` on $X_I^{\rm reg}$, with the charts that 3a gives.
 - **3. The virtual orientation sheaf.** The rest of
    `ImplicitAtlas/OrientationSheaf.lean`, from `chartOrientationSheafIso`
-   and its cocycle identity on. Waits for 2 and 3a.
+   (in `ImplicitAtlas/OverlapOrientation.lean`) and its cocycle identity on.
+   Waits for 2 and 3a.
 - **4. Singular and Čech cohomology.** `Cech/Singular/`. Waits for
    nothing.
 - **5. Purity of the partial complexes.** `PartialComplex/Purity.lean`. Waits
