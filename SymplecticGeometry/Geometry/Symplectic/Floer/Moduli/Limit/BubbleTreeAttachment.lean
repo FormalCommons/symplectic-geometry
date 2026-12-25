@@ -680,7 +680,8 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedChild_parametric
     hω.exists_pos_forall_isAttachedChild_of_isSmallNeck_parametric (J₀ := J₀) he he_inj hC hD hF
   exact ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun p p₀ u Ω η c₀ hη hp hpC hΩ hΩD hc₀ hu hfl hint
     s ε w₀ ε' s' Z v q m' a hl hr z hz ↦
-    hatt hl hr (hsn (J₀ := J₀) hη (min_le_left _ _) hp hpC hΩ hΩD hc₀ hu hfl hint hl hr z hz)
+    hatt hl hr
+      (hsn (J₀ := J₀) (hη.trans_le (min_le_left _ _)) hη hp hpC hΩ hΩD hc₀ hu hfl hint hl hr z hz)
       (min_le_right _ _) hpC hΩ hΩD hc₀ hu hfl⟩
 
 /-- **The spheres of a balanced family of levels with a convergent root are attached to their

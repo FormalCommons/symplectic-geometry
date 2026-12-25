@@ -180,7 +180,7 @@ theorem IsNondegenerate.exists_pos_forall_tendsto_sphere_of_parent_eq_some_param
     hint T hT i j hij y hy hy' ↦ ?_⟩
   -- The bounds of `IsSmallNeck` on the necks below the level `i` at `T.w j`, with threshold
   -- `min δ₁ δ₂`.
-  have hsn := hsn (J₀ := J₀) hη (min_le_left _ _) hp hpC hΩ hΩD hc₀ hu hfl hint
+  have hsn := hsn (J₀ := J₀) (hη.trans_le (min_le_left _ _)) hη hp hpC hΩ hΩD hc₀ hu hfl hint
     (T.isBubbleLevel i) (T.prop i) _ (T.mapsTo_w i hij)
   -- The level `j` is a child level of `i` at `T.w j`, whose unit disc keeps the mass of `T.w j`
   -- up to `η`.

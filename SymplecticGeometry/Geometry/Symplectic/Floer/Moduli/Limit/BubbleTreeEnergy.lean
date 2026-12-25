@@ -84,7 +84,7 @@ In the namespace `TauCeti.SmoothTwoForm`:
   `IsConvergentRoot c₀`: eventually positive converging scales and centres tending to `c₀`; the
   previous theorem is proved from it.
 * `IsNondegenerate.exists_pos_forall_isSmallNeck_parametric`: for such data, a mass gap `η` and
-  a threshold `δ` with `η < δ` at most the threshold of the previous theorem, the bounds of
+  a threshold `δ`, with `η` below both `δ` and the threshold of the previous theorem, the bounds of
   `IsSmallNeck` with threshold `δ` at each bubbling point of a level whose root is an
   `IsConvergentRoot` for `c₀`.
 
@@ -883,7 +883,7 @@ compact window.** With the Floer data of
 only on the data, with the following property. Let `uₙ` be maps that, for all large `n`, are `C³`
 on an open set `Ω ⊆ D` and solve the Floer equation there for the data at parameters `pₙ → p₀`,
 eventually in `C`, with energy densities eventually integrable on `Ω`, and let `c₀ ∈ Ω` and
-`η < δ ≤ δ₀`. Then every level `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` whose root is an
+`η < δ₀` and `η < δ`. Then every level `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` whose root is an
 `IsConvergentRoot` for `c₀` has, at each of its bubbling points `z ∈ Z`, the bounds of
 `IsSmallNeck` with threshold `δ`.
 
@@ -898,7 +898,7 @@ theorem IsNondegenerate.exists_pos_forall_isSmallNeck_parametric
     (hC : IsCompact C) (hD : IsCompact D) {c B : ℝ}
     (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
     ∃ δ₀ > 0, ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃p : ℕ → P⦄ ⦃p₀ : P⦄
-      ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃η δ : ℝ⦄ ⦃c₀ : ℝ × ℝ⦄, η < δ → δ ≤ δ₀ →
+      ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃η δ : ℝ⦄ ⦃c₀ : ℝ × ℝ⦄, η < δ₀ → η < δ →
       Tendsto p atTop (𝓝 p₀) → (∀ᶠ n in atTop, p n ∈ C) → IsOpen Ω → Ω ⊆ D → c₀ ∈ Ω →
       (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) Ω) →
       (∀ᶠ n in atTop, ∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
@@ -910,11 +910,11 @@ theorem IsNondegenerate.exists_pos_forall_isSmallNeck_parametric
         IsConvergentRoot c₀ s ε w₀ → ∀ z ∈ Z,
         IsSmallNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η δ u s ε ε' s' v m' z := by
   obtain ⟨δ₀, hδ₀, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
-  refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω η δ c₀ hη hδ hp hpC hΩ hΩD hc₀ hu hfl hint
+  refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω η δ c₀ hη₀ hη hp hpC hΩ hΩD hc₀ hu hfl hint
     s ε w₀ ε' s' Z v q m' a hl hr z hz ↦ ?_⟩
   have hJt : ∀ᶠ n in atTop, ∀ y ∈ Ω, ∀ x, (hω.symplecticFormAt x).Tames (J (p n) y x) :=
     hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x
-  exact (hP (J₀ := J₀) (hη.trans_le hδ) hp hpC hΩ hΩD hc₀ hu hfl hint).isSmallNeck hη
+  exact (hP (J₀ := J₀) hη₀ hp hpC hΩ hΩD hc₀ hu hfl hint).isSmallNeck hη
     (fun _ _ _ _ _ _ _ _ _ _ hc hPc ↦ .of_forall
       (hc.eventually_integrableOn_floerEnergyDensity_ball_of_isConvergentRoot hω (hΩ.mem_nhds hc₀)
         hJt hfl hint hPc)) hl hr hz
