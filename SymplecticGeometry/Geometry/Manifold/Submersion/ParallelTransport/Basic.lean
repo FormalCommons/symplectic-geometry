@@ -20,6 +20,7 @@ import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import TauCeti.Topology.Path.Basic
+import SymplecticGeometry.Topology.Order.LocalToGlobal
 
 /-!
 # Horizontal lifts of curves and parallel transport
@@ -65,18 +66,16 @@ the same equation on `B` on the interval, so they agree there
 (`TauCeti.timeDependentFlowOf_eq_of_hasMFDerivWithinAt`).
 
 Finally it glues these local lifts into a lift over all of `ℝ`
-(`TauCeti.IsEhresmannConnection.exists_isHorizontalMap_lift`). The times `t` for which some lift
-through `x` at `s` lies over `γ` on `Set.uIcc s t` form a set that is open and closed in `ℝ`:
-near any time, a lift over one trivialization, started at a nearby time of a lift already found,
-agrees with it on their common interval by uniqueness
-(`TauCeti.IsEhresmannConnection.eqOn_Icc_inter_Icc_of_isHorizontalMap`), and following the old
-lift up to a time inside that interval and the new one after it gives a longer lift (smooth by
-Mathlib's `ContMDiff.piecewise_Iic`, horizontal by `TauCeti.IsHorizontalMap.piecewise`). Lifts
-over the intervals `Set.Icc (s - k) (s + k)` then agree where both are defined, and near each time
-the global lift is one of them, so it is as smooth as they are and horizontal (horizontality is
-local: `TauCeti.IsHorizontalMap.of_forall_eventuallyEq`). This last step follows the proof of
-Mathlib's `isMIntegralCurve_abs_add_one_of_isMIntegralCurveOn_Ioo`, which glues integral curves
-in the same way.
+(`TauCeti.IsEhresmannConnection.exists_isHorizontalMap_lift`), by the library's
+`Real.exists_forall_of_locally_exists_of_unique`. The property glued is local in time: near `r`
+the curve agrees with a `C^n` horizontal curve, and at `r` it lies over `γ`. Lifts over one
+trivialization give it on an open interval around each time, through any point over `γ`, and two
+curves with it on an open interval that agree at one time agree on all of it: near each time
+they are `C^n` horizontal lifts, unique by
+`TauCeti.IsEhresmannConnection.eqOn_Icc_inter_Icc_of_isHorizontalMap`, so the times where they
+agree form an open and closed part of the interval. A curve with the property at every time is
+`C^n` and horizontal (horizontality is local: `TauCeti.IsHorizontalMap.of_forall_eventuallyEq`)
+and lies over `γ`.
 
 On these two theorems it builds parallel transport,
 `TauCeti.IsEhresmannConnection.parallelTransport hD γ s t : P → P`. Its value at `x` is `c t` for
@@ -358,44 +357,6 @@ theorem eqOn_Icc_inter_Icc_of_isHorizontalMap [T2Space P] (hn : 1 ≤ n)
     (hc₂.mdifferentiable hn0) hh₁ hh₂ (hγ₁.mono (Icc_subset_Icc le_sup_left inf_le_left))
     (hγ₂.mono (Icc_subset_Icc le_sup_right inf_le_right)) ht₀ h
 
-include hD in
-/-- The step of `TauCeti.IsEhresmannConnection.exists_isHorizontalMap_lift` that glues two lifts:
-a `C^n` lift `c₁` over `γ` on `Set.Icc a b` and a `C^n` lift `c₂` over `γ` on `Set.Icc α β`, where
-the intervals overlap in more than a point and the lifts agree at one time of both, are restrictions
-of one `C^n` horizontal curve. -/
-private theorem exists_isHorizontalMap_eqOn_eqOn [T2Space P] (hn : 1 ≤ n)
-    (hf : ContMDiff I J (n + 1) f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ)
-    {c₁ c₂ : ℝ → P} (hc₁ : ContMDiff 𝓘(ℝ, ℝ) I n c₁) (hc₂ : ContMDiff 𝓘(ℝ, ℝ) I n c₂)
-    (hh₁ : IsHorizontalMap 𝓘(ℝ, ℝ) D c₁) (hh₂ : IsHorizontalMap 𝓘(ℝ, ℝ) D c₂)
-    {a b α β t₀ : ℝ} (hγ₁ : EqOn (f ∘ c₁) γ (Icc a b)) (hγ₂ : EqOn (f ∘ c₂) γ (Icc α β))
-    (hαb : α < b) (haβ : a < β) (ht₀ : t₀ ∈ Icc a b ∩ Icc α β) (h : c₁ t₀ = c₂ t₀) :
-    ∃ c : ℝ → P, ContMDiff 𝓘(ℝ, ℝ) I n c ∧ IsHorizontalMap 𝓘(ℝ, ℝ) D c ∧
-      EqOn c c₁ (Icc a b) ∧ EqOn c c₂ (Icc α β) := by
-  wlog hle : a ≤ α generalizing c₁ c₂ a b α β t₀
-  · obtain ⟨c, hc, hh, h₂, h₁⟩ := this hc₂ hc₁ hh₂ hh₁ hγ₂ hγ₁ haβ hαb ⟨ht₀.2, ht₀.1⟩ h.symm
-      (not_le.1 hle).le
-    exact ⟨c, hc, hh, h₁, h₂⟩
-  have hagree := hD.eqOn_Icc_inter_Icc_of_isHorizontalMap hn hf hγ hc₁ hc₂ hh₁ hh₂ hγ₁ hγ₂
-    ht₀ h
-  rcases lt_or_ge β b with hβb | hbβ
-  · -- `Set.Icc α β` lies in `Set.Icc a b`: `c₁` is the curve.
-    exact ⟨c₁, hc₁, hh₁, fun _ _ ↦ rfl,
-      fun u hu ↦ hagree ⟨⟨hle.trans hu.1, hu.2.trans hβb.le⟩, hu⟩⟩
-  -- Follow `c₁` up to the middle `m` of the common interval `Set.Icc α b`, and `c₂` after it.
-  obtain ⟨m, hm_def⟩ : ∃ m : ℝ, m = (α + b) / 2 := ⟨_, rfl⟩
-  have hm : c₁ =ᶠ[𝓝 m] c₂ := by
-    filter_upwards [Ioo_mem_nhds (show α < m by linarith) (show m < b by linarith)] with v hv
-    exact hagree ⟨⟨by linarith [hv.1], hv.2.le⟩, ⟨hv.1.le, by linarith [hv.2]⟩⟩
-  refine ⟨(Iic m).piecewise c₁ c₂, hc₁.piecewise_Iic hc₂ hm,
-    hh₁.piecewise hh₂ (by simpa using hm), fun u hu ↦ ?_, fun u hu ↦ ?_⟩ <;>
-    by_cases hum : u ≤ m
-  · exact piecewise_eq_of_mem _ _ _ (mem_Iic.2 hum)
-  · rw [piecewise_eq_of_notMem _ _ _ (mt mem_Iic.1 hum)]
-    exact (hagree ⟨hu, ⟨by linarith [not_le.1 hum], hu.2.trans hbβ⟩⟩).symm
-  · rw [piecewise_eq_of_mem _ _ _ (mem_Iic.2 hum)]
-    exact hagree ⟨⟨hle.trans hu.1, by linarith⟩, hu⟩
-  · exact piecewise_eq_of_notMem _ _ _ (mt mem_Iic.1 hum)
-
 end Uniqueness
 
 section Existence
@@ -507,65 +468,45 @@ theorem exists_isHorizontalMap_lift_of_mapsTo_baseSet (hn : 1 ≤ n)
     (hγ.mdifferentiable (by simp)) hV hK hV0 isPreconnected_Icc hVγ hs hx
   exact ⟨_, hc, hh, hγc, timeDependentFlowOf_self _ s x⟩
 
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [FiniteDimensional ℝ F] [J.Boundaryless]
+  [T2Space B] in
 include hD in
-/-- The first step of `TauCeti.IsEhresmannConnection.exists_isHorizontalMap_lift`: for every time
-`t`, a lift through `x` at time `s` over `Set.uIcc s t`. The times `t` with such a lift form an
-open and closed set: near each time, a lift over one trivialization continues any lift that
-reaches that neighbourhood. -/
-private theorem exists_isHorizontalMap_lift_uIcc (hn : 1 ≤ n)
-    (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f) {γ : ℝ → B}
-    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) {s : ℝ} {x : P} (hx : f x = γ s) (t : ℝ) :
-    ∃ c : ℝ → P, ContMDiff 𝓘(ℝ, ℝ) I n c ∧ IsHorizontalMap 𝓘(ℝ, ℝ) D c ∧
-      EqOn (f ∘ c) γ (uIcc s t) ∧ c s = x := by
-  let S : Set ℝ := {t | ∃ c : ℝ → P, ContMDiff 𝓘(ℝ, ℝ) I n c ∧ IsHorizontalMap 𝓘(ℝ, ℝ) D c ∧
-      EqOn (f ∘ c) γ (uIcc s t) ∧ c s = x}
-  -- Near each time `t`, a lift over one trivialization continues any lift that reaches near `t`.
-  have hstep (t : ℝ) : ∃ ε > 0, ∀ t' ∈ S, dist t' t < ε → Metric.ball t ε ⊆ S := by
-    let e := trivializationAt F (TangentSpace J) (γ t)
-    obtain ⟨ε₀, hε₀, hball⟩ := Metric.mem_nhds_iff.1
-      (hγ.continuous.continuousAt.eventually_mem_baseSet_trivializationAt F (TangentSpace J))
-    obtain ⟨ε, hε, hεε⟩ : ∃ ε, 0 < ε ∧ ε < ε₀ := ⟨ε₀ / 2, by positivity, by linarith⟩
-    refine ⟨ε, hε, fun t' ⟨c₁, hc₁, hh₁, hγ₁, hs₁⟩ ht' t'' ht'' ↦ ?_⟩
-    have hmaps : MapsTo γ (Icc (t - ε) (t + ε)) e.baseSet := fun u hu ↦ hball (by
-      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-      constructor <;> linarith [hu.1, hu.2])
-    rw [Metric.mem_ball, Real.dist_eq, abs_lt] at ht''
-    rw [Real.dist_eq, abs_lt] at ht'
-    have ht'J : t' ∈ Icc (t - ε) (t + ε) := ⟨by linarith, by linarith⟩
-    obtain ⟨c₂, hc₂, hh₂, hγ₂, hs₂⟩ := hD.exists_isHorizontalMap_lift_of_mapsTo_baseSet hn hf
-      hfp hγ ht'J e hmaps (x := c₁ t') (hγ₁ right_mem_uIcc)
-    rw [uIcc] at hγ₁
-    have h₁ : t - ε < s ⊔ t' := by linarith [le_sup_right (a := s) (b := t')]
-    have h₂ : s ⊓ t' < t + ε := by linarith [inf_le_right (a := s) (b := t')]
-    have hs : s ∈ Icc (s ⊓ t') (s ⊔ t') := ⟨inf_le_left, le_sup_left⟩
-    -- Glue `c₁` and `c₂`; the result lies over `γ` on an interval that contains `s` and `t''`.
-    obtain ⟨c, hc, hh, hc₁', hc₂'⟩ := hD.exists_isHorizontalMap_eqOn_eqOn
-      (by exact_mod_cast hn) hf hγ hc₁ hc₂ hh₁ hh₂ hγ₁ hγ₂ h₁ h₂
-      ⟨⟨inf_le_right, le_sup_right⟩, ht'J⟩ hs₂.symm
-    have hsub : uIcc s t'' ⊆ Icc (s ⊓ t') (s ⊔ t') ∪ Icc (t - ε) (t + ε) := by
-      rw [Icc_union_Icc' h₁.le h₂.le]
-      exact uIcc_subset_Icc (Icc_subset_Icc (min_le_left _ _) (le_max_left _ _) hs)
-        (Icc_subset_Icc (min_le_right _ _) (le_max_right _ _) ⟨by linarith, by linarith⟩)
-    refine ⟨c, hc, hh, fun u hu ↦ ?_, (hc₁' hs).trans hs₁⟩
-    rcases hsub hu with hu | hu
-    · exact (congrArg f (hc₁' hu)).trans (hγ₁ hu)
-    · exact (congrArg f (hc₂' hu)).trans (hγ₂ hu)
-  have hsS : s ∈ S := by
-    obtain ⟨c, hc, hh, hγc, hcs⟩ := hD.exists_isHorizontalMap_lift_of_mapsTo_baseSet hn hf hfp hγ
-      (left_mem_Icc.2 le_rfl) (trivializationAt F (TangentSpace J) (γ s))
-      (fun u hu ↦ by
-        rw [Icc_self, mem_singleton_iff] at hu
-        exact hu ▸ FiberBundle.mem_baseSet_trivializationAt' _) hx
-    exact ⟨c, hc, hh, by rwa [uIcc_self, ← Icc_self], hcs⟩
-  have hopen : IsOpen S := Metric.isOpen_iff.2 fun t ht ↦ by
-    obtain ⟨ε, hε, h⟩ := hstep t
-    exact ⟨ε, hε, h t ht (by simpa using hε)⟩
-  have hclosed : IsClosed S := closure_subset_iff_isClosed.1 fun t ht ↦ by
-    obtain ⟨ε, hε, h⟩ := hstep t
-    obtain ⟨t', ht', hd⟩ := Metric.mem_closure_iff.1 ht ε hε
-    exact h t' ht' (by rwa [dist_comm]) (Metric.mem_ball_self hε)
-  have hS : S = univ := IsClopen.eq_univ ⟨hclosed, hopen⟩ ⟨s, hsS⟩
-  exact (show t ∈ S from hS ▸ mem_univ t)
+/-- The uniqueness step of `TauCeti.IsEhresmannConnection.exists_isHorizontalMap_lift`: two curves
+that near each time of an open interval agree with `C^n` horizontal curves, and at each of its
+times lie over `γ`, agree on the interval once they agree at one of its times. -/
+private theorem eq_of_forall_mem_Ioo_eventuallyEq_isHorizontalMap (hn : 1 ≤ n)
+    (hf : ContMDiff I J (n + 1) f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ)
+    {a b : ℝ} {c₁ c₂ : ℝ → P}
+    (h₁ : ∀ r ∈ Ioo a b, (∃ c' : ℝ → P, ContMDiff 𝓘(ℝ, ℝ) I n c' ∧
+      IsHorizontalMap 𝓘(ℝ, ℝ) D c' ∧ ∀ᶠ u in 𝓝 r, c' u = c₁ u) ∧ f (c₁ r) = γ r)
+    (h₂ : ∀ r ∈ Ioo a b, (∃ c' : ℝ → P, ContMDiff 𝓘(ℝ, ℝ) I n c' ∧
+      IsHorizontalMap 𝓘(ℝ, ℝ) D c' ∧ ∀ᶠ u in 𝓝 r, c' u = c₂ u) ∧ f (c₂ r) = γ r)
+    {t : ℝ} (ht : t ∈ Ioo a b) (h : c₁ t = c₂ t) {r : ℝ} (hr : r ∈ Ioo a b) : c₁ r = c₂ r := by
+  have hn' : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
+  refine (isPreconnected_Ioo.induction₂ (fun u v ↦ (c₁ u = c₂ u ↔ c₁ v = c₂ v))
+    (fun u hu ↦ ?_) (fun _ _ _ _ _ _ h h' ↦ h.trans h') (fun _ _ _ _ h ↦ h.symm) ht hr).1 h
+  -- Near `u`, both curves are `C^n` horizontal lifts on a closed interval, which are unique.
+  obtain ⟨⟨c₁', hc₁, hh₁, he₁⟩, -⟩ := h₁ u hu
+  obtain ⟨⟨c₂', hc₂, hh₂, he₂⟩, -⟩ := h₂ u hu
+  obtain ⟨δ, hδ, hδsub⟩ :=
+    Metric.mem_nhds_iff.1 (inter_mem (inter_mem he₁ he₂) (Ioo_mem_nhds hu.1 hu.2))
+  have hK (v : ℝ) (hv : v ∈ Icc (u - δ / 2) (u + δ / 2)) :
+      (c₁' v = c₁ v ∧ c₂' v = c₂ v) ∧ v ∈ Ioo a b := hδsub (by
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+    constructor <;> linarith [hv.1, hv.2])
+  have hγ₁ : EqOn (f ∘ c₁') γ (Icc (u - δ / 2) (u + δ / 2)) := fun v hv ↦
+    (congrArg f (hK v hv).1.1).trans (h₁ v (hK v hv).2).2
+  have hγ₂ : EqOn (f ∘ c₂') γ (Icc (u - δ / 2) (u + δ / 2)) := fun v hv ↦
+    (congrArg f (hK v hv).1.2).trans (h₂ v (hK v hv).2).2
+  have key (w : ℝ) (hw : w ∈ Icc (u - δ / 2) (u + δ / 2)) (w' : ℝ)
+      (hw' : w' ∈ Icc (u - δ / 2) (u + δ / 2)) (hw₀ : c₁ w = c₂ w) : c₁ w' = c₂ w' := by
+    have heq := hD.eqOn_Icc_inter_Icc_of_isHorizontalMap hn' hf hγ hc₁ hc₂ hh₁ hh₂ hγ₁ hγ₂
+      ⟨hw, hw⟩ (by rw [(hK w hw).1.1, (hK w hw).1.2]; exact hw₀) ⟨hw', hw'⟩
+    rwa [(hK w' hw').1.1, (hK w' hw').1.2] at heq
+  have huK : u ∈ Icc (u - δ / 2) (u + δ / 2) := ⟨by linarith, by linarith⟩
+  filter_upwards [nhdsWithin_le_nhds (Icc_mem_nhds (a := u - δ / 2) (b := u + δ / 2)
+    (by linarith) (by linarith))] with v hv
+  exact ⟨key u huK v hv, key v hv u huK⟩
 
 include hD in
 /-- **Horizontal lifts of curves.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a proper
@@ -577,40 +518,42 @@ theorem exists_isHorizontalMap_lift (hn : 1 ≤ n)
     (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) {s : ℝ} {x : P} (hx : f x = γ s) :
     ∃ c : ℝ → P, ContMDiff 𝓘(ℝ, ℝ) I n c ∧ IsHorizontalMap 𝓘(ℝ, ℝ) D c ∧ f ∘ c = γ ∧
       c s = x := by
-  have hn' : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
-  have hs (k : ℕ) : s ∈ Icc (s - k) (s + k) := by
-    constructor <;> linarith [k.cast_nonneg (α := ℝ)]
-  -- A lift over `Set.Icc (s - k) (s + k)` for each `k`: lift from `s` back to `s - k`, then
-  -- from `s - k` on to `s + k`; by uniqueness the second lift passes through `x` at `s`.
-  have hlift (k : ℕ) : ∃ c : ℝ → P, ContMDiff 𝓘(ℝ, ℝ) I n c ∧ IsHorizontalMap 𝓘(ℝ, ℝ) D c ∧
-      EqOn (f ∘ c) γ (Icc (s - k) (s + k)) ∧ c s = x := by
-    obtain ⟨c₁, hc₁, hh₁, hγ₁, hs₁⟩ := hD.exists_isHorizontalMap_lift_uIcc hn hf hfp hγ hx (s - k)
-    obtain ⟨c₂, hc₂, hh₂, hγ₂, hs₂⟩ := hD.exists_isHorizontalMap_lift_uIcc hn hf hfp hγ
-      (hγ₁ right_mem_uIcc) (s + k)
-    rw [uIcc_of_ge (hs k).1] at hγ₁
-    rw [uIcc_of_le ((hs k).1.trans (hs k).2)] at hγ₂
-    refine ⟨c₂, hc₂, hh₂, hγ₂, ?_⟩
-    rw [← hs₁]
-    exact hD.eqOn_Icc_inter_Icc_of_isHorizontalMap hn' hf hγ hc₂ hc₁ hh₂ hh₁ hγ₂ hγ₁
-      ⟨left_mem_Icc.2 ((hs k).1.trans (hs k).2), left_mem_Icc.2 (hs k).1⟩ hs₂
-      ⟨hs k, right_mem_Icc.2 (hs k).1⟩
-  choose c hc hh hγc hcs using hlift
-  -- The lifts agree where both lie over `γ`.
-  have hagree (k l : ℕ) : EqOn (c k) (c l) (Icc (s - k) (s + k) ∩ Icc (s - l) (s + l)) :=
-    hD.eqOn_Icc_inter_Icc_of_isHorizontalMap hn' hf hγ (hc k) (hc l) (hh k) (hh l) (hγc k)
-      (hγc l) ⟨hs k, hs l⟩ ((hcs k).trans (hcs l).symm)
-  -- At `u`, follow the lift over an interval that contains `u` in its interior.
-  let N : ℝ → ℕ := fun u ↦ ⌈|u - s|⌉₊ + 1
-  have hN (u : ℝ) : u ∈ Ioo (s - N u) (s + N u) := by
-    have := Nat.le_ceil |u - s|
-    simp only [N, Nat.cast_add, Nat.cast_one]
-    constructor <;> linarith [le_abs_self (u - s), neg_abs_le (u - s)]
-  have hloc (u : ℝ) : (fun v ↦ c (N v) v) =ᶠ[𝓝 u] c (N u) := by
-    filter_upwards [Ioo_mem_nhds (hN u).1 (hN u).2] with v hv
-    exact hagree (N v) (N u) ⟨Ioo_subset_Icc_self (hN v), Ioo_subset_Icc_self hv⟩
-  exact ⟨fun v ↦ c (N v) v, fun u ↦ (hc (N u) u).congr_of_eventuallyEq (hloc u),
-    IsHorizontalMap.of_forall_eventuallyEq fun u ↦ ⟨_, hh (N u), hloc u⟩,
-    funext fun u ↦ hγc (N u) (Ioo_subset_Icc_self (hN u)), hcs (N s)⟩
+  -- The property to glue: near `r`, the curve is a `C^n` horizontal curve, and at `r` it lies
+  -- over `γ`.
+  let p : ℝ → (ℝ → P) → Prop := fun r c ↦ (∃ c' : ℝ → P, ContMDiff 𝓘(ℝ, ℝ) I n c' ∧
+    IsHorizontalMap 𝓘(ℝ, ℝ) D c' ∧ ∀ᶠ u in 𝓝 r, c' u = c u) ∧ f (c r) = γ r
+  -- Near each time, lifts over one trivialization through any point over `γ`.
+  have hlift (t : ℝ) : ∃ U ∈ 𝓝 t, ∀ t' ∈ U, ∀ y : P, f y = γ t' →
+      ∃ c : ℝ → P, c t' = y ∧ ∀ r ∈ U, p r c := by
+    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1
+      (hγ.continuous.continuousAt.eventually_mem_baseSet_trivializationAt F (TangentSpace J))
+    refine ⟨Ioo (t - ε / 2) (t + ε / 2), Ioo_mem_nhds (by linarith) (by linarith),
+      fun t' ht' y hy ↦ ?_⟩
+    have hmaps : MapsTo γ (Icc (t - ε / 2) (t + ε / 2))
+        (trivializationAt F (TangentSpace J) (γ t)).baseSet := fun u hu ↦ hball (by
+      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+      constructor <;> linarith [hu.1, hu.2])
+    obtain ⟨c, hc, hh, hγc, hct⟩ := hD.exists_isHorizontalMap_lift_of_mapsTo_baseSet hn hf hfp
+      hγ (Ioo_subset_Icc_self ht') _ hmaps hy
+    exact ⟨c, hct, fun r hr ↦ ⟨⟨c, hc, hh, .of_forall fun _ ↦ rfl⟩,
+      hγc (Ioo_subset_Icc_self hr)⟩⟩
+  obtain ⟨U, hU, h⟩ := hlift s
+  obtain ⟨c₀, hc₀s, hc₀⟩ := h s (mem_of_mem_nhds hU) x hx
+  obtain ⟨c, hcs, hc⟩ := Real.exists_forall_of_locally_exists_of_unique (β := fun _ ↦ P) (p := p)
+    (fun r c₁ c₂ h₁₂ ⟨⟨c', hc', hh', he⟩, hγr⟩ ↦
+      ⟨⟨c', hc', hh', (he.and h₁₂).mono fun _ h ↦ h.1.trans h.2⟩, h₁₂.self_of_nhds ▸ hγr⟩)
+    (fun t ↦ by
+      obtain ⟨U, hU, h⟩ := hlift t
+      exact ⟨U, hU, fun t' ht' g hg ↦ h t' ht' (g t') hg.2⟩)
+    (fun _ _ _ _ h₁ h₂ _ ht h _ hr ↦
+      hD.eq_of_forall_mem_Ioo_eventuallyEq_isHorizontalMap hn hf hγ h₁ h₂ ht h hr)
+    (hc₀ s (mem_of_mem_nhds hU))
+  refine ⟨c, fun u ↦ ?_, IsHorizontalMap.of_forall_eventuallyEq fun u ↦ ?_,
+    funext fun u ↦ (hc u).2, hcs.trans hc₀s⟩
+  · obtain ⟨⟨c', hc', -, he⟩, -⟩ := hc u
+    exact (hc' u).congr_of_eventuallyEq (he.mono fun _ h ↦ h.symm)
+  · obtain ⟨⟨c', -, hh', he⟩, -⟩ := hc u
+    exact ⟨c', hh', he.mono fun _ h ↦ h.symm⟩
 
 end Existence
 
