@@ -18,7 +18,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FiniteTermDecay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Basic
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.Basic
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.NodeSubspace
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedAbs
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Analysis.Normed.Group.Basic
