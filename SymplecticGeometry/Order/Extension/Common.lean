@@ -16,7 +16,9 @@ Let `f : α → γ` and `g : β → γ` be injective maps from two partial order
 that the two orders agree where the images of `f` and `g` meet: if `f a = g b` and `f a' = g b'`,
 then `a ≤ a' ↔ b ≤ b'`. Then `γ` carries a linear order for which both `f` and `g` are strictly
 monotone (`exists_linearOrder_strictMono_of_le_iff_le`). Gluing two ordered simplicial complexes
-along a common subcomplex needs such an order on the vertices of the result.
+along a common subcomplex needs such an order on the vertices of the result. With `g = f`, this
+gives a linear order on `γ` for which a single injective `f` is strictly monotone
+(`exists_linearOrder_strictMono_of_injective`).
 
 The proof writes down a partial order on `γ`: `c ≤ d` when one can go from `c` to `d` by a step
 up in `α`, then a step up in `β`, then a step up in `α`, each step possibly trivial. A longer
@@ -179,3 +181,11 @@ theorem exists_linearOrder_strictMono_of_le_iff_le {f : α → γ} {g : β → �
     exact hf.ne h.ne
   · refine lt_of_le_of_ne ⟨g b, g b', .refl f _, .inr ⟨b, b', rfl, rfl, h.le⟩, .refl f _⟩ ?_
     exact hg.ne h.ne
+
+/-- **A linear order along an injective map.** For an injective map `f : α → γ` from a partial
+order, `γ` has a linear order for which `f` is strictly monotone. -/
+theorem exists_linearOrder_strictMono_of_injective {f : α → γ} (hf : Injective f) :
+    ∃ _ : LinearOrder γ, StrictMono f := by
+  obtain ⟨o, hmono, -⟩ := exists_linearOrder_strictMono_of_le_iff_le hf hf
+    fun _ _ _ _ hab hab' ↦ by rw [hf hab, hf hab']
+  exact ⟨o, hmono⟩
