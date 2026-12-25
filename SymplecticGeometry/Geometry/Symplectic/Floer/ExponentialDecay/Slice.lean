@@ -34,6 +34,9 @@ For a continuous `ζ` with `ζ (s, t + 1) = ζ (s, t)`, the path of its slices i
 * `SymplecticGeometry.Floer.norm_inclusion_circleSobolevSlice_sq`: Parseval's identity for that
   image, `∫ t in 0..1, ‖ζ (s, t)‖ ^ 2`, from
   `TauCeti.CircleSobolev.norm_ofContinuousMap_liftCurry_sq`.
+* `SymplecticGeometry.Floer.norm_inclusion_circleSobolevSlice_le` and
+  `SymplecticGeometry.Floer.intervalIntegral_norm_sq_le_of_norm_inclusion_circleSobolevSlice_le`:
+  passing bounds between the slice `ζ (s, ·)` and the norm of that image.
 
 The element of `CircleSobolev 1 F` comes from Tau Ceti's
 `TauCeti.CircleSobolev.exists_toContinuousMap_eq_and_derivative_eq`, and is unique since a
@@ -120,6 +123,23 @@ theorem inclusion_circleSobolevSlice :
 theorem norm_inclusion_circleSobolevSlice_sq :
     ‖inclusion zero_le_one (circleSobolevSlice hζ hper s)‖ ^ 2 = ∫ t in 0..1, ‖ζ (s, t)‖ ^ 2 := by
   rw [inclusion_circleSobolevSlice, norm_ofContinuousMap_liftCurry_sq, inv_one, one_mul]
+
+/-- A bound `‖ζ (s, t)‖ ≤ M` for every `t` bounds the norm in `H⁰` of the image of
+`circleSobolevSlice hζ hper s` by `M`. -/
+theorem norm_inclusion_circleSobolevSlice_le {M : ℝ} (h : ∀ t, ‖ζ (s, t)‖ ≤ M) :
+    ‖inclusion zero_le_one (circleSobolevSlice hζ hper s)‖ ≤ M := by
+  rw [inclusion_circleSobolevSlice]
+  refine norm_ofContinuousMap_le_of_forall_norm_le_const fun x ↦ ?_
+  induction x using QuotientAddGroup.induction_on with
+  | H t => simpa only [AddCircle.liftCurry_apply_coe] using h t
+
+/-- If the image of `circleSobolevSlice hζ hper s` in `H⁰` has norm at most `r`, then
+`∫ t in 0..1, ‖ζ (s, t)‖ ^ 2 ≤ r ^ 2`. -/
+theorem intervalIntegral_norm_sq_le_of_norm_inclusion_circleSobolevSlice_le {r : ℝ}
+    (h : ‖inclusion zero_le_one (circleSobolevSlice hζ hper s)‖ ≤ r) :
+    ∫ t in 0..1, ‖ζ (s, t)‖ ^ 2 ≤ r ^ 2 := by
+  rw [← norm_inclusion_circleSobolevSlice_sq hζ hper s]
+  exact pow_le_pow_left₀ (norm_nonneg _) h 2
 
 end SymplecticGeometry.Floer
 
