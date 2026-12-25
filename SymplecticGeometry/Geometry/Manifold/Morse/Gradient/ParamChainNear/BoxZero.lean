@@ -232,7 +232,8 @@ trajectory `u₀` from `p` to `q` (`BoxChainData.IsGluingTower.IsBrokenChainReco
 * `p ≠ D.c 1`, and the entrance point `e` of `P (0, s, v₀)` into box `0` is
   `(D.B 0).read (y₀, 0)`, as `BoxChainData.exists_isParamChart_of_brokenChain` gives it;
 * the chain passes through more than one box, or `q ≠ D.c 1`; the case `n = 0`, `q = D.c 1`,
-  where the exit point of `P (0, s, v₀)` lies below `f q`, is left to issue #26399;
+  where the exit point of `P (0, s, v₀)` lies on or below the level of `q`, is
+  `IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTrajectory_of_eq`;
 * the entrance disc of box `0` is `BoxChainData.baseDisc`;
 * the velocity of the stable coordinate along the orbit of `e` is nonzero at `e`, `H₀` is a
   complement of its line, and the base set `S₀` of the tower is a neighbourhood of `y₀` in the
