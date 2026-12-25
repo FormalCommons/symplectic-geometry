@@ -209,13 +209,12 @@ theorem IsGluingTower.eventually_exists_chainLevelPoints_eq_of_isBrokenEndChains
         (Chains.flowMove_snd_fst_lt φ htε (hc0' j) ((hcδ j).trans_le (min_le_right _ _))).le⟩,
       fun hb' ↦ ?_, fun hb' ↦ ?_, hlast ▸ hcK⟩
     · -- A value of `P` on its cube lies in the closure of `G`.
-      obtain ⟨e₀, he₀⟩ := ht.isGluingChart.isParamChart.exists_homeomorph
       have hq : ((c.flowMove φ t).2.1, y, v) ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ
           (S ×ˢ closedBall (0 : (D.B n).unstable)
             (({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).r n)) :=
         ⟨hτ', hy, hv⟩
-      rw [← hPv, ← he₀ ⟨_, hq⟩]
-      exact (e₀ ⟨_, hq⟩).property
+      rw [← hPv]
+      exact ht.isGluingChart.isParamChart.apply_mem_closure hq
     · simp only [Chains.flowMove_snd_fst, hbs0 hb', zero_mul]
     · simp only [Chains.flowMove_snd_fst, hbe0 hb', zero_mul]
   -- Its preimage under `e` records `u`.
@@ -232,8 +231,7 @@ theorem IsGluingTower.eventually_exists_chainLevelPoints_eq_of_isBrokenEndChains
   -- The orbits of a chain depend on the data only through the critical points `D.c`.
   have hi := IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory hb hu (hcu.flowMove t)
     hrest i
-  rw [chainOrbits_def] at hi ⊢
-  rwa [hq₀c]
+  rwa [D.chainOrbits_eq_of_c_eq (D' := { D with ρ₀ := ρ₀, r := r, T := T }) rfl, hq₀c]
 
 end BoxChainData
 

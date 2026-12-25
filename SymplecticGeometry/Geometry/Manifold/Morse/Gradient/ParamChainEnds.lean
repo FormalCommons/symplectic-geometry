@@ -200,8 +200,7 @@ theorem IsGluingChart.brokenEndChains_eq_image {X Y : Type*} [TopologicalSpace X
       ⟨fun i _ ↦ hI (hτ i (mem_univ i)), hy, hK hv⟩
     have hτc := hg.isParamChart.snd_fst_apply τ hq.1 y hy v (hK hv)
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · rw [← he ⟨_, hq⟩]
-      exact (e ⟨_, hq⟩).property
+    · exact hg.isParamChart.apply_mem_closure hq
     · rwa [hτc]
     · rwa [hτc]
     · rwa [hτc]
