@@ -217,6 +217,18 @@ end Generator
 
 open Generator
 
+/-- `SymplecticGeometry.MFSet.faceCoeff_apply` for `simplicialCylinder` at the index `cyl k`, with
+its cell written as the cylinder `(PLCell.simplex k).cylinder`, in which the incidences and
+transports of orientations of the cylinder are stated. -/
+theorem simplicialCylinder_faceCoeff_cyl_apply (k : ℕ) (s : (simplex.{u} k).CylinderIdx)
+    (hs : (simplex.{u} k).cylinder.dim ⊤ = (simplex.{u} k).cylinder.dim s + 1) (hsl : s < ⊤)
+    (z : (simplex.{u} k).cylinder.orientation ⊤) :
+    simplicialCylinder.faceCoeff (cyl k) s hs z =
+      Iso.orientationEquiv (simplicialCylinder.faceIso (cyl k) s) (Iso.idxIso _).map_top
+        (((simplex.{u} k).cylinder.faceOrientationEquiv s ⊤).symm
+          ((simplex.{u} k).cylinder.incidence hsl hs z)) :=
+  faceCoeff_apply (Y := simplicialCylinder.{u}) (cyl k) s hs hsl z
+
 /-- The coefficient of the face of the cylinder `cyl k` at the end `0`, on the orientation
 `z × [0, 1]` of the cylinder given by `PLCell.orientationCylinderInterval ⊤`, is `(-1) ^ (k + 1)`
 times the transport of `z` to the face at the greatest stratum of the simplex `zero k`. -/
@@ -231,8 +243,9 @@ theorem faceCoeff_cyl_atZero_top (k : ℕ)
     atZero_lt_interval_iff.mpr le_rfl
   -- The goal is not type-correct at the transparency of `rw`, since the greatest stratum of the
   -- cylinder is `interval ⊤` only up to unfolding `PLCell.cylinder`; so the steps are terms.
-  refine (faceCoeff_apply _ _ hs hsl _).trans ?_
-  refine (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (cylinderFaceAtZeroSimplexIso_def ⊤)
+  refine (simplicialCylinder_faceCoeff_cyl_apply k _ hs hsl _).trans ?_
+  refine (LinearEquiv.congr_fun (Iso.orientationEquiv_congr
+    ((simplicialCylinder_faceIso_cyl_atZero k ⊤).trans (cylinderFaceAtZeroSimplexIso_def ⊤))
     _ (Iso.idxIso _).map_top) _).trans ?_
   refine (LinearEquiv.congr_fun (Iso.orientationEquiv_comp _ _ (Iso.idxIso _).map_top
     (Iso.idxIso _).map_top _) _).trans ?_
@@ -256,15 +269,14 @@ theorem faceCoeff_cyl_atOne_univ (k : ℕ)
   have hsl : (atOne ⟨_, hV⟩ : (simplex.{u} k).CylinderIdx) < interval ⊤ :=
     atOne_lt_interval_iff.mpr (PreAbstractSimplicialComplex.self_mem_simplex.mpr
       (Finset.univ_nonempty (α := ULift.{u} (Fin (k + 1)))))
-  refine (faceCoeff_apply _ _ hs hsl _).trans ?_
-  refine (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (cylinderFaceAtOneSimplexIso_def _)
+  refine (simplicialCylinder_faceCoeff_cyl_apply k _ hs hsl _).trans ?_
+  refine (LinearEquiv.congr_fun (Iso.orientationEquiv_congr
+    ((simplicialCylinder_faceIso_cyl_atOne k _).trans (cylinderFaceAtOneSimplexIso_def _))
     _ (Iso.idxIso _).map_top) _).trans ?_
   refine (LinearEquiv.congr_fun (Iso.orientationEquiv_comp _ _ (Iso.idxIso _).map_top
     (Iso.idxIso _).map_top _) _).trans ?_
-  rw [LinearEquiv.trans_apply]
-  -- The incidence lemma is stated on `(simplex k).cylinder`, which is the cell of `cyl k` only by
-  -- definition; hence `erw`.
-  erw [orientationEquiv_cylinderFaceAtOneIso_incidence_atOne (X := simplex.{u} k) hsl hs z]
+  rw [LinearEquiv.trans_apply,
+    orientationEquiv_cylinderFaceAtOneIso_incidence_atOne (X := simplex.{u} k) hsl hs z]
   -- The cell of `one k` and its face identifications are those of `simplicial` by definition.
   have h1 : simplicialCylinder.faceOrientationEquiv (one k) ⊤ (stdSimplexOrientation ⊤) =
       stdSimplexOrientation ⊤ :=
@@ -405,11 +417,6 @@ theorem faceCoeff_cyl_interval (k : ℕ) (V : (simplex.{u} k).Idx)
       (simplex.{u} (V.val.card - 1)).orientationCylinderInterval ⊤
         (simplicial.faceCoeff ⟨k⟩ V hV z) := by
   have hVlt : V < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; omega)
-  -- `faceCoeff_apply` for `simplicial`, with its cells written as standard simplices.
-  have hsimp : simplicial.faceCoeff ⟨k⟩ V hV z = (simplexFaceIso k V).orientationEquiv
-      (OrderIso.map_top _) (((simplex.{u} k).faceOrientationEquiv V ⊤).symm
-        ((simplex.{u} k).incidence hVlt hV z)) :=
-    faceCoeff_apply (Y := simplicial.{u}) ⟨k⟩ V hV hVlt z
   have hsl : (interval V : (simplex.{u} k).CylinderIdx) < interval ⊤ :=
     interval_lt_interval_iff.mpr hVlt
   have hS : (cylinderSimplexFaceIso k V).idxIso (interval ⊤) =
@@ -418,27 +425,19 @@ theorem faceCoeff_cyl_interval (k : ℕ) (V : (simplex.{u} k).Idx)
   have hR : Iso.idxIso (cylinderFaceIntervalIso (simplex.{u} k) V ≫ cylinderSimplexFaceIso k V) ⊤ =
       (interval ⊤ : (simplex.{u} (V.val.card - 1)).CylinderIdx) := by
     rw [comp_idxIso, OrderIso.trans_apply, cylinderFaceIntervalIso_idxIso_top, hS]
-  have hR' : (cylinderFaceIntervalSimplexIso V).idxIso ⊤ =
-      (interval ⊤ : (simplex.{u} (V.val.card - 1)).CylinderIdx) := by
-    rw [cylinderFaceIntervalSimplexIso_def, hR]
-  -- `faceCoeff_apply`, with the cell of `cyl k` and its strata written as those of the cylinder on
-  -- the simplex, in which the lemmas below are stated, so that `rw` finds them.
-  have hfc : simplicialCylinder.faceCoeff (cyl k) (interval V)
-      (cylinder_dim_interval_eq_add_one hV) ((simplex.{u} k).orientationCylinderInterval ⊤ z) =
-      Iso.orientationEquiv (cylinderFaceIntervalSimplexIso V)
-        hR' (((simplex.{u} k).cylinder.faceOrientationEquiv
-          (interval V : (simplex.{u} k).CylinderIdx) ⊤).symm
-            ((simplex.{u} k).cylinder.incidence hsl (cylinder_dim_interval_eq_add_one hV)
-              ((simplex.{u} k).orientationCylinderInterval ⊤ z))) :=
-    faceCoeff_apply (Y := simplicialCylinder.{u}) (cyl k) (interval V) _ hsl _
-  rw [hfc, Iso.orientationEquiv_congr (cylinderFaceIntervalSimplexIso_def V) hR' hR,
-    Iso.orientationEquiv_comp _ _ cylinderFaceIntervalIso_idxIso_top hS,
+  -- The goal is not type-correct at the transparency of `rw` while it involves the cell of
+  -- `cyl k` and its face identification, which are those of the cylinder on the simplex only by
+  -- definition; so the first steps are terms.
+  refine (simplicialCylinder_faceCoeff_cyl_apply k (interval V) _ hsl _).trans ?_
+  refine (LinearEquiv.congr_fun (Iso.orientationEquiv_congr
+    ((simplicialCylinder_faceIso_cyl_interval k V).trans (cylinderFaceIntervalSimplexIso_def V))
+    _ hR) _).trans ?_
+  rw [Iso.orientationEquiv_comp _ _ cylinderFaceIntervalIso_idxIso_top hS,
     LinearEquiv.trans_apply, orientationEquiv_cylinderFaceIntervalIso_incidence_cylinder,
     Iso.orientationEquiv_congr (cylinderSimplexFaceIso_def k V) hS
       (by rw [Iso.cylinder_idxIso_interval, OrderIso.map_top]),
-    Iso.orientationEquiv_cylinder_orientationCylinderInterval _ _ _ (OrderIso.map_top _)]
-  -- The two sides differ in how the cell of `simplicial` at `⟨k⟩` is written, as in `hsimp`.
-  exact congrArg _ hsimp.symm
+    Iso.orientationEquiv_cylinder_orientationCylinderInterval _ _ _ (OrderIso.map_top _),
+    simplicial_faceCoeff_apply V hV hVlt]
 
 /-- **The face of the prism along the interval.** For a generator `g` of degree `n + 1` of the
 standard simplicial MF-set and a stratum `V` of codimension one of its simplex, the face of the
