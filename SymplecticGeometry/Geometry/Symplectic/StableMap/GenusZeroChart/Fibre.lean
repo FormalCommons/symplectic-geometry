@@ -140,7 +140,7 @@ theorem preimage_proj_toModuli_genusZeroTree (b : GenusZeroBase r) :
 point, followed by the equality of that fibre with the fibre of `genusZeroNodalCurveFamily r`
 over `b`. -/
 def genusZeroFibreHomeomorph (b : GenusZeroBase r) :
-    GluedCurve (genusZeroTree b).toAuxiliaryMarkedCurve.data ≃ₜ
+    GluedCurve (genusZeroTree b).data ≃ₜ
       (genusZeroNodalCurveFamily r).fibre b :=
   (TreeCurve.fiberHomeomorph (isStable_genusZeroTree b)).trans
     (Homeomorph.setCongr (preimage_proj_toModuli_genusZeroTree b))
@@ -149,7 +149,7 @@ def genusZeroFibreHomeomorph (b : GenusZeroBase r) :
 `fiberHomeomorph`, as a point of `Moduli (Option (Fin 2 ⊕ Fin r))`. -/
 @[simp]
 theorem coe_genusZeroFibreHomeomorph (b : GenusZeroBase r)
-    (z : GluedCurve (genusZeroTree b).toAuxiliaryMarkedCurve.data) :
+    (z : GluedCurve (genusZeroTree b).data) :
     (genusZeroFibreHomeomorph b z : Moduli (Option (Fin 2 ⊕ Fin r))) =
       TreeCurve.fiberHomeomorph (isStable_genusZeroTree b) z :=
   (rfl)
