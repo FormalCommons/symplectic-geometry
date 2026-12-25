@@ -213,13 +213,15 @@ noncomputable def sheafEquivKSheafInverseSheafRestrictIso :
       ((KPresheaf.pullbackToPresheafFunctorIso C U.isOpenEmbedding_ofHomVal).hom.naturality
         φ.hom)
 
-@[simp]
+-- Not `@[simp]`: the statement uses `Subtype.val_injective` as the injectivity of
+-- `ofHom U.subtypeVal`, which holds only by unfolding. `simp` rewrites with this lemma but then
+-- cannot close the goal it leaves.
 theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_hom (F : KSheaf C X) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F).hom =
       (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHomVal F.obj).hom :=
   (rfl)
 
-@[simp]
+-- Not `@[simp]`, for the reason given at `sheafEquivKSheafInverseSheafRestrictIso_hom_app_hom`.
 theorem sheafEquivKSheafInverseSheafRestrictIso_inv_app_hom (F : KSheaf C X) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).inv.app F).hom =
       (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHomVal F.obj).inv :=
