@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
+import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 
 /-!
 # Symplectic maps on a set, and on open subsets
@@ -29,6 +30,9 @@ the same finite dimension, is a local diffeomorphism at each interior point
 (`TauCeti.SmoothTwoForm.IsSymplecticMap.isLocalDiffeomorphAt`): its differential is injective by
 Tau Ceti's `TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_injective`, hence bijective, and Tau
 Ceti's inverse function theorem `TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv` applies.
+For the same reason, a map that is symplectic on a set `s` out of a nondegenerate form, between
+such manifolds, has invertible differential at each point of `s`
+(`TauCeti.SmoothTwoForm.IsSymplecticMapOn.isInvertible_mfderiv`), with no regularity of the map.
 
 If `φ` is symplectic on `s` from `σ` to `σ'`, `x` lies in `s`, the pull-back of a one-form `η`
 along `φ` equals `ι_Y σ` at `x`, and the differential of `φ` at `x` is surjective, then
@@ -111,6 +115,15 @@ theorem IsSymplecticMap.isLocalDiffeomorphAt [FiniteDimensional ℝ E] [FiniteDi
     IsLocalDiffeomorphAt I I' ∞ φ x :=
   isLocalDiffeomorphAt_of_injective_mfderiv hφ.contMDiffOn isOpen_univ (Set.mem_univ x) hx
     (by simp) (h.mfderiv_injective hσ x) hdim
+
+/-- **Symplectic maps on a set have invertible differentials there.** Out of a nondegenerate form,
+the differential of a symplectic map on `s`, between manifolds whose models have the same finite
+dimension, is invertible at every point of `s`. -/
+theorem IsSymplecticMapOn.isInvertible_mfderiv [FiniteDimensional ℝ E']
+    (h : σ.IsSymplecticMapOn σ' φ s) (hσ : σ.IsNondegenerate)
+    (hdim : Module.finrank ℝ E = Module.finrank ℝ E') {x : M} (hx : x ∈ s) :
+    (mfderiv I I' φ x).IsInvertible :=
+  (isInvertible_mfderiv_iff_injective hdim).2 (h.mfderiv_injective hσ hx)
 
 /-- Let `φ` be symplectic on `s` from `σ` to `σ'`, let `x ∈ s`, let the pull-back along `φ` of a
 one-form `η` on `M'` equal `ι_Y σ` at `x`, and let the differential of `φ` at `x` be surjective.

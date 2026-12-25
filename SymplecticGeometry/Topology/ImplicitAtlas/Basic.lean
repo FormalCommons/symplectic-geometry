@@ -8,15 +8,18 @@ module
 public import TauCeti.Topology.ImplicitAtlas.Basic
 
 /-!
-# Zero sets of Kuranishi maps
+# Zero sets of Kuranishi maps and restricted actions
 
 Facts about Tau Ceti's zero sets `TauCeti.kuranishiZeroSet` of a family of Kuranishi maps,
-the domains of the footprint maps of an implicit atlas.
+the domains of the footprint maps of an implicit atlas, and about the restriction
+`TauCeti.ImplicitAtlas.restrictAct` of the action of `Γ_I` on `X_I` to an invariant subset.
 
 ## Main results
 
 * `TauCeti.isClosed_kuranishiZeroSet`: the zero set of continuous Kuranishi maps with values in
   T1 spaces is closed.
+* `TauCeti.ImplicitAtlas.restrictAct_apply_eq_self_iff`: a point of an invariant subset is fixed
+  by the restricted action of `g` if and only if it is fixed by the action of `g` on `X_I`.
 
 ## References
 
@@ -39,6 +42,22 @@ theorem isClosed_kuranishiZeroSet {A : Type*} {T : Finset A → Type*} {E : A �
     ext; simp
   rw [this]
   exact isClosed_iInter fun α ↦ isClosed_iInter fun _ ↦ isClosed_singleton.preimage (hs α)
+
+namespace ImplicitAtlas
+
+/-- A point `x` of an invariant subset `C_I ⊆ X_I` is fixed by `g ∈ Γ_I` acting on `C_I`
+through `TauCeti.ImplicitAtlas.restrictAct` if and only if it is fixed by `g` acting on
+`X_I`. -/
+@[simp]
+theorem restrictAct_apply_eq_self_iff {A : Type*} {Γ : A → Type*} [∀ α, Group (Γ α)]
+    {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)]
+    {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)} {C : ∀ I : Finset A, Set (T I)}
+    {hC : ∀ (I : Finset A) (g : (α : I) → Γ α) (x : T I), x ∈ C I → act I g x ∈ C I}
+    {I : Finset A} {g : (α : I) → Γ α} {x : C I} :
+    restrictAct act C hC I g x = x ↔ act I g x = x := by
+  rw [Subtype.ext_iff, coe_restrictAct_apply]
+
+end ImplicitAtlas
 
 end TauCeti
 
