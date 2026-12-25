@@ -74,7 +74,10 @@ continuous as a map `X × G → TM` is continuous in tangent coordinates
 `Bundle.Trivialization.continuousOn_continuousLinearMapAt_comp`). Conversely, a family that is
 continuous in tangent coordinates is continuous as a map `X × G → TM`
 (`continuous_of_continuousAt_inTangentCoordinates`, from Mathlib's
-`ContinuousAt.clm_apply_of_inCoordinates`), and a fixed map read in one
+`ContinuousAt.clm_apply_of_inCoordinates`). In the same way, a family that is `Cⁿ` in tangent
+coordinates along a `Cⁿ` map is `Cⁿ` as a map `X × G → TM`
+(`contMDiff_of_contMDiffAt_inTangentCoordinates`, from Mathlib's
+`ContMDiffAt.clm_apply_of_inCoordinates`). A fixed map read in one
 chart and carried to the tangent spaces along a `Cⁿ` map by the tangent coordinate changes is
 `Cⁿ` in tangent coordinates (`contMDiffAt_inTangentCoordinates_tangentCoordChange_comp`).
 
@@ -371,6 +374,28 @@ theorem continuous_of_continuousAt_inTangentCoordinates {G X : Type*} [NormedAdd
       ((FiberBundle.continuousAt_totalSpace G _).2
         ⟨continuousAt_const, by simpa using continuousAt_snd⟩)
       (hg.comp continuous_fst).continuousAt
+
+/-- The smooth analogue of `continuous_of_continuousAt_inTangentCoordinates`: a family of maps
+`ϕ x` from a normed space `G` into the tangent spaces `T_(g x) M`, along a `Cⁿ` map `g`, that is
+`Cⁿ` at each `x₀` when read in the tangent coordinates at `x₀`, is `Cⁿ` as a map `X × G → TM`. -/
+theorem contMDiff_of_contMDiffAt_inTangentCoordinates {n : WithTop ℕ∞} [IsManifold I (n + 1) M]
+    {G X EX HX : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G] [NormedAddCommGroup EX]
+    [NormedSpace 𝕜 EX] [TopologicalSpace HX] {IX : ModelWithCorners 𝕜 EX HX}
+    [TopologicalSpace X] [ChartedSpace HX X] {f : X → G} {g : X → M}
+    {ϕ : ∀ x, G →L[𝕜] TangentSpace I (g x)} (hg : ContMDiff IX I n g)
+    (hϕ : ∀ x₀, ContMDiffAt IX 𝓘(𝕜, G →L[𝕜] E) n
+      (inTangentCoordinates 𝓘(𝕜, G) I f g ϕ x₀) x₀) :
+    ContMDiff (IX.prod 𝓘(𝕜, G)) I.tangent n
+      fun q : X × G ↦ (⟨g q.1, ϕ q.1 q.2⟩ : TangentBundle I M) := by
+  intro q₀
+  have hv : ContMDiffAt (IX.prod 𝓘(𝕜, G)) 𝓘(𝕜, G).tangent n
+      (fun q : X × G ↦ (⟨(0 : G), q.2⟩ : TangentBundle 𝓘(𝕜, G) G)) q₀ :=
+    Bundle.contMDiffAt_totalSpace_iff.2 ⟨contMDiffAt_const, by simpa using contMDiffAt_snd⟩
+  exact ContMDiffAt.clm_apply_of_inCoordinates (F₁ := G) (F₂ := E)
+    (E₁ := TangentSpace 𝓘(𝕜, G)) (E₂ := TangentSpace I) (b₁ := fun _ : X × G ↦ (0 : G))
+    (b₂ := fun q : X × G ↦ g q.1) (v := fun q : X × G ↦ q.2)
+    ((inTangentCoordinates_model_space_source I f 0 g ϕ q₀.1 ▸ hϕ q₀.1).comp q₀ contMDiffAt_fst)
+    hv (hg.comp contMDiff_fst).contMDiffAt
 
 /-- Carry a fixed map `C : G → E`, read in the chart at `ι x₀`, to the tangent spaces along `ι`:
 `y ↦ tangentCoordChange I (ι x₀) (ι y) (ι y) ∘ C`. If `ι` is `Cⁿ` at `y₁` and `ι y₁` lies in the
