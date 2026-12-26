@@ -53,7 +53,9 @@ the limit:
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`: reparametrized sphere components
   of a sequence of trajectories converge to a limit sphere, in both charts, with the convergence
   of the energy; it passes to subsequences
-  (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.compStrictMono`).
+  (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.compStrictMono`). Its bubbling
+  points inside the radius, which carry the trees, are the Finsets
+  `SphereBubbleTreeLimit.affineBubblingZ` and `SphereBubbleTreeLimit.atInftyBubblingZ`.
 * `Floer.Trajectory.exists_pos_forall_exists_forall_le_exists_strictMono_sphereBubbleTreeLimit`:
   for the sphere components of a sequence of trajectories of bounded energy, reparametrized by
   pseudoholomorphic diffeomorphisms of the Riemann sphere, the smooth limit sphere `w₀` of
@@ -548,6 +550,89 @@ theorem compStrictMono_affine : (L.compStrictMono hχ).affine = L.affine.compStr
 @[simp]
 theorem compStrictMono_atInfty : (L.compStrictMono hχ).atInfty = L.atInfty.compStrictMono hχ :=
   rfl
+
+/-! ### The bubbling points inside the radius -/
+
+/-- The bubbling points `z` of the affine chart of `L` with `|z| < L.r`: those that carry a tree
+of spheres of `L.affine`. -/
+noncomputable def affineBubblingZ : Finset (ℝ × ℝ) :=
+  L.affine.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r
+
+/-- The bubbling points `z` of the chart at `∞` of `L` with `|z| < L.r⁻¹`: those that carry a
+tree of spheres of `L.atInfty`. -/
+noncomputable def atInftyBubblingZ : Finset (ℝ × ℝ) :=
+  L.atInfty.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r⁻¹
+
+theorem affineBubblingZ_def :
+    L.affineBubblingZ = L.affine.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r :=
+  (rfl)
+
+theorem atInftyBubblingZ_def :
+    L.atInftyBubblingZ = L.atInfty.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r⁻¹ :=
+  (rfl)
+
+@[simp]
+theorem compStrictMono_affineBubblingZ :
+    (L.compStrictMono hχ).affineBubblingZ = L.affineBubblingZ := by
+  rw [affineBubblingZ_def, affineBubblingZ_def, compStrictMono_affine,
+    ChartBubbleTreeLimit.compStrictMono_Z, compStrictMono_r]
+
+@[simp]
+theorem compStrictMono_atInftyBubblingZ :
+    (L.compStrictMono hχ).atInftyBubblingZ = L.atInftyBubblingZ := by
+  rw [atInftyBubblingZ_def, atInftyBubblingZ_def, compStrictMono_atInfty,
+    ChartBubbleTreeLimit.compStrictMono_Z, compStrictMono_r]
+
+variable {L} {z : ℝ × ℝ}
+
+@[simp]
+theorem mem_affineBubblingZ_iff :
+    z ∈ L.affineBubblingZ ↔ z ∈ L.affine.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r := by
+  rw [affineBubblingZ_def, Finset.mem_filter]
+
+@[simp]
+theorem mem_atInftyBubblingZ_iff :
+    z ∈ L.atInftyBubblingZ ↔ z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹ := by
+  rw [atInftyBubblingZ_def, Finset.mem_filter]
+
+theorem mem_affine_Z_of_mem_affineBubblingZ (hz : z ∈ L.affineBubblingZ) : z ∈ L.affine.Z :=
+  (mem_affineBubblingZ_iff.1 hz).1
+
+theorem norm_lt_of_mem_affineBubblingZ (hz : z ∈ L.affineBubblingZ) :
+    ‖equivRealProdCLM.symm z‖ < L.r :=
+  (mem_affineBubblingZ_iff.1 hz).2
+
+theorem mem_atInfty_Z_of_mem_atInftyBubblingZ (hz : z ∈ L.atInftyBubblingZ) :
+    z ∈ L.atInfty.Z :=
+  (mem_atInftyBubblingZ_iff.1 hz).1
+
+theorem norm_lt_of_mem_atInftyBubblingZ (hz : z ∈ L.atInftyBubblingZ) :
+    ‖equivRealProdCLM.symm z‖ < L.r⁻¹ :=
+  (mem_atInftyBubblingZ_iff.1 hz).2
+
+/-- If `L` does not bubble at `∞`, no bubbling point of its chart at `∞` inside the radius is
+`0`. -/
+theorem equivRealProdCLM_symm_ne_zero_of_mem_atInftyBubblingZ
+    (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) (hz : z ∈ L.atInftyBubblingZ) :
+    equivRealProdCLM.symm z ≠ 0 :=
+  equivRealProdCLM.symm.map_ne_zero_iff.2
+    (ne_of_mem_of_not_mem (mem_atInfty_Z_of_mem_atInftyBubblingZ hz) hL)
+
+variable (L)
+
+/-- The masses of the bubbling points of the affine chart sum to the same over
+`L.affineBubblingZ` as over all of `L.affine.Z`, since they vanish off the disc of radius
+`L.r`. -/
+theorem sum_affineBubblingZ_m :
+    ∑ z ∈ L.affineBubblingZ, L.affine.m z = ∑ z ∈ L.affine.Z, L.affine.m z := by
+  rw [affineBubblingZ_def, L.affine.sum_filter_norm_lt_eq_sum]
+
+/-- The masses of the bubbling points of the chart at `∞` sum to the same over
+`L.atInftyBubblingZ` as over all of `L.atInfty.Z`, since they vanish off the disc of radius
+`L.r⁻¹`. -/
+theorem sum_atInftyBubblingZ_m :
+    ∑ z ∈ L.atInftyBubblingZ, L.atInfty.m z = ∑ z ∈ L.atInfty.Z, L.atInfty.m z := by
+  rw [atInftyBubblingZ_def, L.atInfty.sum_filter_norm_lt_eq_sum]
 
 end SphereBubbleTreeLimit
 
