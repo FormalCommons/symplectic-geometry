@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Collar.Glue
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.GlueStep
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
+import SymplecticGeometry.Topology.PL.Triangulation.Realizes
 
 /-!
 # Extending a PL triangulation of the boundary over a collared cell
@@ -40,23 +41,21 @@ glued to a triangulation of the rest of the cell.
 When the triangulation `B` of the boundary is chain-stratified and restricts to PL triangulations
 `T t` of the faces of `X` (`SymplecticGeometry.PLCell.LowerSetPLTriangulation.RestrictsTo`), the
 extension is chain-stratified, since its boundary subcomplex is full and its restriction to the
-boundary is chain-stratified like `B` (`IsChainStratified.of_vertexEquiv`, in the namespace
-`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation`),
-and its face at each stratum `s < ⊤` is identified with `T s` by an equivalence of vertices that
-realizes the identity of points
-(`SymplecticGeometry.PLCell.IsCollared.exists_isChainStratified_realizes_face`). That
-equivalence sends a vertex of the face to the vertex of `T s` whose image under the equivalence
-of the restriction property is its image under the order isomorphism of the extension; that it
-is onto follows from `SymplecticGeometry.PLCell.Iso.vertexMap_surjective`.
+boundary is chain-stratified like `B` (`StratifiedPLTriangulation.IsChainStratified.of_vertexEquiv`,
+in the namespace `SymplecticGeometry.OrderedTriangulation` and in
+`Topology/PL/Triangulation/Stratified.lean`), and its face at each stratum `s < ⊤` is
+identified with `T s` by an equivalence of vertices that realizes the identity of points
+(`SymplecticGeometry.PLCell.IsCollared.exists_isChainStratified_realizes_face`). The coordinates
+of a point of the face in `T s` and in the face of `Q`, pushed into `B` along the equivalence of
+the restriction property and along the order isomorphism of the extension, agree, so
+`SymplecticGeometry.OrderedTriangulation.exists_realizes_of_mapDomain_eq` (in
+`Topology/PL/Triangulation/Realizes.lean`) gives an injective map of vertices that realizes the
+identity; that it is onto follows from `SymplecticGeometry.PLCell.Iso.vertexMap_surjective`.
 
 ## Main results
 
 * `SymplecticGeometry.PLCell.IsCollared.exists_triangulation_extending`: a PL triangulation of the
   boundary of a collared cell extends over the cell, with a full boundary subcomplex.
-* `IsChainStratified.of_vertexEquiv`, in the namespace
-  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation`: chain-stratification passes
-  back along an equivalence of vertices that matches the complexes and the subcomplexes of the
-  strata.
 * `SymplecticGeometry.PLCell.IsCollared.exists_isChainStratified_realizes_face`: a collared cell
   has a chain-stratified PL triangulation whose faces at the proper strata are identified, by
   equivalences of vertices, with given triangulations of the faces to which a chain-stratified
@@ -78,40 +77,6 @@ noncomputable section
 namespace SymplecticGeometry
 
 open CategoryTheory Set AbstractSimplicialComplex OrderedTriangulation
-
-namespace OrderedTriangulation.StratifiedPLTriangulation
-
-/-- **Chain-stratification passes back along an equivalence of vertices.** Let `T` and `T'` be
-stratified PL triangulations whose strata are indexed by the same preorder, and `g` an
-equivalence of their vertices that carries the faces of the triangulating complex of `T` onto
-those of `T'` and the subcomplex of each stratum in `T` onto that in `T'`. If `T'` is
-chain-stratified, so is `T`. -/
-theorem IsChainStratified.of_vertexEquiv
-    {M N I : Type*} [TopologicalSpace M] [TopologicalSpace N] [Preorder I]
-    {t : OrderedTriangulation M} {t' : OrderedTriangulation N} {stratum : M → I}
-    {stratum' : N → I} {T : t.StratifiedPLTriangulation stratum}
-    {T' : t'.StratifiedPLTriangulation stratum'} (hT' : T'.IsChainStratified)
-    (g : T.triangulation.ι ≃ T'.triangulation.ι)
-    (hK : T.triangulation.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
-      T'.triangulation.K.toPreAbstractSimplicialComplex)
-    (hS : ∀ s, (T.subcomplex s).map g.toEmbedding = T'.subcomplex s) :
-    T.IsChainStratified := by
-  classical
-  rw [isChainStratified_iff_exists_mem_subcomplex] at hT' ⊢
-  have hmap : ∀ (P : PreAbstractSimplicialComplex T.triangulation.ι) (σ : Finset _),
-      σ.map g.toEmbedding ∈ P.map g.toEmbedding ↔ σ ∈ P := fun P σ => by
-    rw [Equiv.coe_toEmbedding, PreAbstractSimplicialComplex.mem_map_equiv_iff, Finset.map_map]
-    simp
-  intro σ hσ
-  obtain ⟨w, hw, hmem⟩ := hT' (σ.map g.toEmbedding) (hK ▸ (hmap _ σ).mpr hσ)
-  obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp hw
-  refine ⟨v, hv, ?_⟩
-  have hvs : T'.vertexStratum (g.toEmbedding v) ≤ T.vertexStratum v := by
-    rw [T'.vertexStratum_le_iff, ← hS, ← Finset.map_singleton, hmap]
-    exact T.vertexStratum_le_iff.mp le_rfl
-  exact T.subcomplex_mono hvs ((hmap _ σ).mp (hS _ ▸ hmem))
-
-end OrderedTriangulation.StratifiedPLTriangulation
 
 namespace PLCell
 
@@ -178,6 +143,27 @@ theorem IsCollared.exists_triangulation_extending {X : PLCell.{u}} (hX : X.IsCol
     T'.eq_lowerSetSubcomplex _ hP (X.boundary_eq_preimage_lowerSet_Iio.symm.trans hA)
   exact ⟨T', F, hK, hF, hS, hfull⟩
 
+/-- The coordinates in `B` of a point `x` of the face of `Q` at `s` that lies on the boundary are
+its coordinates in that face, pushed forward along the inclusion `j` of the vertices of the face
+into those of the boundary subcomplex and then along `F`, where `F` realizes the identity from
+the restriction of `Q` to the boundary to `B`. -/
+private theorem e_symm_val_eq_mapDomain_face {X : PLCell.{u}} {Q : X.PLTriangulation}
+    {B : X.BoundaryPLTriangulation}
+    {F : (Q.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices → B.triangulation.ι}
+    (hF : (Q.restrictBoundary (Q.lowerSetSubcomplex_le _)
+      Q.boundary_eq_image_lowerSetSubcomplex).triangulation.Realizes B.triangulation F id)
+    {s : X.Idx}
+    {j : (Q.toPLCell.face s).triangulation.ι → (Q.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices}
+    (hj : Subtype.val ∘ j = Q.toPLCell.faceVertexEmb s) (x : Q.toPLCell.face s)
+    (hx : x.val ∈ X.boundary) :
+    (B.triangulation.e.symm ⟨x.val, hx⟩).val =
+      Finsupp.mapDomain (F ∘ j) ((Q.toPLCell.face s).triangulation.e.symm x).val := by
+  rw [Finsupp.mapDomain_comp]
+  refine (realizes_iff.mp hF ⟨x.val, hx⟩).trans (congrArg (Finsupp.mapDomain F) ?_)
+  refine Finsupp.mapDomain_injective Subtype.val_injective ?_
+  rw [← Finsupp.mapDomain_comp, hj, PLCell.face_e_symm_val]
+  exact Q.triangulation.restrict_e_symm_val _ Q.boundary_eq_image_lowerSetSubcomplex _
+
 /-- **A collared cell has a chain-stratified triangulation that restricts to given triangulations
 of its proper faces.** Let `X` be a collared cell, `T t` a PL triangulation of the face of `X`
 at each stratum `t`, and `B` a chain-stratified PL triangulation of the boundary of `X` that
@@ -217,7 +203,6 @@ theorem IsCollared.exists_isChainStratified_realizes_face {X : PLCell.{u}} (hX :
   rw [BoundaryPLTriangulation.equivLowerSetIio_apply] at hBT
   obtain ⟨ρ, -, hρ⟩ :=
     hBT.exists_e_symm_val_eq_mapDomain (t := s) (LowerSet.mem_Iio_iff.mpr hs)
-  set R := Q.restrictBoundary (Q.lowerSetSubcomplex_le _) Q.boundary_eq_image_lowerSetSubcomplex
   -- The vertices of the face of `Q` at `s` are vertices of the boundary subcomplex.
   have hsub : ∀ v : (Q.toPLCell.face s).triangulation.ι,
       Q.toPLCell.faceVertexEmb s v ∈ (Q.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices :=
@@ -228,67 +213,26 @@ theorem IsCollared.exists_isChainStratified_realizes_face {X : PLCell.{u}} (hX :
   let j :
       (Q.toPLCell.face s).triangulation.ι → (Q.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices :=
     fun v => ⟨Q.toPLCell.faceVertexEmb s v, hsub v⟩
-  have hj : Function.Injective j := fun v w h =>
-    (Q.toPLCell.faceVertexEmb s).injective (by
-      have h' := congrArg Subtype.val h
-      exact h')
+  have hj : Subtype.val ∘ j = Q.toPLCell.faceVertexEmb s := rfl
   have hbd : ∀ x : Q.toPLCell.face s, x.val ∈ X.boundary := fun x => by
     rw [X.boundary_eq_preimage_lowerSet_Iio]
     exact lt_of_le_of_lt x.property hs
-  let ρ' : (T s).triangulation.ι → B.triangulation.ι := fun v => (ρ v).val
   -- The coordinates of a point of the face in `T s`, pushed into `B` along `ρ`, are its
-  -- coordinates in the face of `Q`, pushed into `B` along the inclusion and `F`.
-  have key : ∀ x : Q.toPLCell.face s,
-      Finsupp.mapDomain ρ' ((T s).triangulation.e.symm (φ x)).val =
-        Finsupp.mapDomain (F ∘ j) ((Q.toPLCell.face s).triangulation.e.symm x).val := by
-    intro x
-    set b : X.boundary := ⟨x.val, hbd x⟩
-    have h1 := hρ (φ x) (X.boundaryPLHomeomorphLowerSetIio b) (by
-      rw [coe_boundaryPLHomeomorphLowerSetIio_apply, hφ])
-    have h2 := congrArg (fun z => (B.triangulation.e.symm z).val)
-      (X.boundaryPLHomeomorphLowerSetIio.toHomeomorph.symm_apply_apply b)
-    have h3 : (B.triangulation.e.symm b).val =
-        Finsupp.mapDomain F (R.triangulation.e.symm b).val := by
-      have := OrderedTriangulation.PLHomeomorph.e_symm_ofVertexEquiv_apply_val
-        (s := R.triangulation) (t := B.triangulation) F.toEquiv hK b
-      rwa [hF, id] at this
-    have h4 : Finsupp.mapDomain j ((Q.toPLCell.face s).triangulation.e.symm x).val =
-        (R.triangulation.e.symm b).val := by
-      refine Finsupp.mapDomain_injective Subtype.val_injective ?_
-      refine (Finsupp.mapDomain_comp (f := j) (g := Subtype.val)).symm.trans ?_
-      exact (PLCell.face_e_symm_val x).trans
-        (Q.triangulation.restrict_e_symm_val _ Q.boundary_eq_image_lowerSetSubcomplex b).symm
-    -- The left side of `h1` is that of `h2` by the definitions of the transports
-    -- `StratifiedPLTriangulation.map` and `OrderedTriangulation.map`, which state no lemma for
-    -- the inverse of the transported homeomorphism.
-    refine h1.symm.trans (h2.trans (h3.trans ?_))
-    rw [← h4]
-    exact (Finsupp.mapDomain_comp (f := j) (g := F)).symm
-  -- Each vertex of the face of `Q` goes, along the inclusion and `F`, to a vertex in the image
-  -- of `ρ`: compare the supports of the two sides of `key` at the point of the vertex.
-  have hmem : ∀ v, ∃ u, ρ' u = F (j v) := fun v => by
-    obtain ⟨x, hx, -⟩ := (Q.toPLCell.face s).exists_support_eq
-      ((Q.toPLCell.face s).triangulation.K.singleton_mem v)
-    have h := congrArg Finsupp.support (key x)
-    rw [Finsupp.mapDomain_support_of_injective (F.injective.comp hj), hx,
-      Finset.image_singleton] at h
-    obtain ⟨u, -, hu⟩ :=
-      Finset.mem_image.mp (Finsupp.mapDomain_support (h ▸ Finset.mem_singleton_self _))
-    exact ⟨u, hu⟩
-  let g : (Q.toPLCell.face s).triangulation.ι → (T s).triangulation.ι :=
-    fun v => (hmem v).choose
-  have hg : ∀ v, ρ' (g v) = F (j v) := fun v => (hmem v).choose_spec
-  have hρ' : Function.Injective ρ' := Subtype.val_injective.comp ρ.injective
-  have hgr : (Q.toPLCell.face s).triangulation.Realizes (T s).toPLCell.triangulation g φ :=
-    OrderedTriangulation.realizes_iff.mpr fun x => by
-      refine Finsupp.mapDomain_injective hρ' ?_
-      refine (key x).trans ((congrArg (Finsupp.mapDomain · _) (funext hg).symm).trans ?_)
-      exact Finsupp.mapDomain_comp (f := g) (g := ρ')
-  have hginj : Function.Injective g := fun v w h => hj (F.injective (by
-    have h' := congrArg ρ' h
-    rwa [hg, hg] at h'))
-  exact ⟨Equiv.ofBijective g ⟨hginj, Iso.vertexMap_surjective φ (φ := ⟨g, hginj⟩) hgr⟩,
-    hgr⟩
+  -- coordinates in the face of `Q`, pushed into `B` along `j` and `F`.
+  obtain ⟨g, hginj, -, hgr⟩ := exists_realizes_of_mapDomain_eq (f := φ)
+    (t := (T s).toPLCell.triangulation) (a := F.toEquiv ∘ j)
+    (b := fun v => (ρ v).val)
+    (F.injective.comp fun v w h => (Q.toPLCell.faceVertexEmb s).injective (congrArg Subtype.val h))
+    (Subtype.val_injective.comp ρ.injective) fun x => by
+      refine (hρ (φ x) (X.boundaryPLHomeomorphLowerSetIio ⟨x.val, hbd x⟩)
+        (by rw [coe_boundaryPLHomeomorphLowerSetIio_apply, hφ])).symm.trans ?_
+      rw [StratifiedPLTriangulation.map_triangulation_e_symm_apply,
+        PLHomeomorph.symm_apply_apply]
+      exact e_symm_val_eq_mapDomain_face (PLHomeomorph.realizes_id_of_coe_ofVertexEquiv_eq_id
+        (s := (Q.restrictBoundary (Q.lowerSetSubcomplex_le _)
+          Q.boundary_eq_image_lowerSetSubcomplex).triangulation)
+        (t := B.triangulation) F.toEquiv hK hF) hj x (hbd x)
+  exact ⟨Equiv.ofBijective g ⟨hginj, Iso.vertexMap_surjective φ (φ := ⟨g, hginj⟩) hgr⟩, hgr⟩
 
 end PLCell
 
