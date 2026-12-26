@@ -120,7 +120,7 @@ theorem map_mem_triangulation_K_iff {σ : Finset X.triangulation.ι} :
   · intro hσ
     rw [Finset.map_eq_image]
     exact (SimplicialMap.map_le_iff _).mp
-      (hφ.map_le φ.injective) hσ
+      hφ.map_le hσ
 
 /-- If a map of vertices `φ` realizes `e`, a finite set of vertices `σ` of `X` is a face of the
 triangulating complex of `X` when its image `σ.map φ` is a face of that of `Y`. -/
@@ -182,7 +182,7 @@ theorem map_mem_pseudomanifoldBoundary_iff {σ : Finset X.triangulation.ι} {s :
 def vertexSimplicialMap :
     SimplicialMap X.triangulation.K.toPreAbstractSimplicialComplex
       Y.triangulation.K.toPreAbstractSimplicialComplex :=
-  SimplicialMap.ofMapLE φ (hφ.map_le φ.injective)
+  SimplicialMap.ofMapLE φ hφ.map_le
 
 /-- The simplicial map `vertexSimplicialMap e hφ` acts on vertices as `φ`. -/
 @[simp]
@@ -336,8 +336,9 @@ theorem ofVertexEquiv_idxIso : Iso.idxIso (ofVertexEquiv g h hg) = h :=
 `ofVertexEquiv g h hg`, for every order isomorphism of strata `h` with the compatibility `hg`. -/
 theorem eq_ofVertexEquiv (f : X ⟶ Y) (hf : X.triangulation.Realizes Y.triangulation g f) :
     f = ofVertexEquiv g h hg :=
-  ConcreteCategory.hom_ext _ _ fun x => Y.triangulation.e.symm.injective <| Subtype.ext <| by
-    rw [OrderedTriangulation.realizes_iff.mp hf, e_symm_ofVertexEquiv_apply_val]
+  ConcreteCategory.hom_ext _ _ <| congrFun <| hf.eq <| by
+    rw [← coe_toPLHomeomorph, ofVertexEquiv_toPLHomeomorph]
+    exact OrderedTriangulation.PLHomeomorph.realizes_ofVertexEquiv _ _
 
 end OfVertexEquiv
 

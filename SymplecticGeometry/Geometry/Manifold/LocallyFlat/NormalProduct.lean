@@ -35,7 +35,12 @@ charts `SymplecticGeometry.IsNormalCoordinate.chartedSpace` of the slice, it map
 second component lies in the manifold boundary of `C` onto the boundary points of its target
 (`SymplecticGeometry.IsNormalSliceChart.isImage_boundary_slice`); so the preimage of the
 boundary of `T` under the chart restricted to its source is the set of those pairs
-(`SymplecticGeometry.IsNormalSliceChart.sourceRestrict_preimage_boundary_productChartWithBoundary`).
+(`SymplecticGeometry.IsNormalSliceChart.sourceRestrict_preimage_boundary_productChartWithBoundary`),
+and each point off `∂T` of the image of a product `D ×ˢ K` inside the source is the image of a
+pair `(u, d)` of `D ×ˢ K` with `d ∉ ∂C`
+(`SymplecticGeometry.IsNormalSliceChart.exists_eq_productChartWithBoundary_of_mem_image`); each
+such `Ψ (u, d)` lies in that image and off `∂T`
+(`IsNormalSliceChart.productChartWithBoundary_apply_notMem_compl_image_union_boundary`).
 The chart maps a product `D ×ˢ K` of compact sets inside its source onto a compact set
 (`SymplecticGeometry.IsNormalSliceChart.isCompact_image_productChartWithBoundary`), which is a
 neighbourhood of a point `z` of the slice in the source of `e` when `D` is a neighbourhood of `0`
@@ -693,6 +698,34 @@ theorem sourceRestrict_preimage_boundary_productChartWithBoundary :
   ext p
   rw [mem_preimage, OpenPartialHomeomorph.sourceRestrict_apply,
     isImage_boundary_slice h he p.property, univ_prod, mem_preimage, mem_preimage, mem_preimage]
+
+include h in
+/-- Each point of the image `Ψ '' (D ×ˢ K)` under the product chart up to the boundary `Ψ` that
+does not lie on the manifold boundary of `T` is `Ψ (u, d)` for some `u ∈ D` and some `d ∈ K`
+off the manifold boundary of the slice, for the charts `IsNormalCoordinate.chartedSpace`. -/
+theorem exists_eq_productChartWithBoundary_of_mem_image {D : Set F} {K : Set C}
+    (hDK : D ×ˢ K ⊆ he.productChartWithBoundary.source) {t : T}
+    (ht : t ∈ he.productChartWithBoundary '' (D ×ˢ K)) (htB : t ∉ I.boundary T) :
+    letI := h.chartedSpace
+    ∃ u ∈ D, ∃ d ∈ K, d ∉ I'.boundary C ∧ he.productChartWithBoundary (u, d) = t := by
+  obtain ⟨⟨u, d⟩, hud, rfl⟩ := ht
+  exact ⟨u, hud.1, d, hud.2,
+    fun hd ↦ htB ((isImage_boundary_slice h he (hDK hud)).2 ⟨mem_univ u, hd⟩), rfl⟩
+
+include h in
+/-- Conversely, for `u ∈ D` and `d ∈ K` off the manifold boundary of the slice, with `D ×ˢ K`
+inside the source of the product chart up to the boundary `Ψ`, the point `Ψ (u, d)` lies in the
+image `Ψ '' (D ×ˢ K)` and off the manifold boundary of `T`, for the charts
+`IsNormalCoordinate.chartedSpace`. -/
+theorem productChartWithBoundary_apply_notMem_compl_image_union_boundary {D : Set F}
+    {K : Set C} (hDK : D ×ˢ K ⊆ he.productChartWithBoundary.source) {u : F} (hu : u ∈ D)
+    {d : C} (hd : d ∈ K) (hdB : letI := h.chartedSpace; d ∉ I'.boundary C) :
+    letI := h.chartedSpace
+    he.productChartWithBoundary (u, d) ∉
+      (he.productChartWithBoundary '' (D ×ˢ K))ᶜ ∪ I.boundary T := by
+  rintro (ht | ht)
+  · exact ht (mem_image_of_mem _ (mk_mem_prod hu hd))
+  · exact hdB ((isImage_boundary_slice h he (hDK (mk_mem_prod hu hd))).1 ht).2
 
 end IsNormalSliceChart
 
