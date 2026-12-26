@@ -62,6 +62,9 @@ combined with the facts that the structure of the flow line is that of a vertex,
 with `ω`, for `|s|` large (`JHSimplex.eventually_J_eq`, `JHSimplex.compatible`). Since the
 conditions at the ends are propositions, a frame is determined by its values (`CylinderFrame.ext`).
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of

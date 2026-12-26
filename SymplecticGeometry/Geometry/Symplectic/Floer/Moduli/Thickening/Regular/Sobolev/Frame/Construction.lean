@@ -44,6 +44,9 @@ product of the tame structure, and, far enough along both ends, a symplectic fra
   Hermitian product of the tame structure.
 * `exists_isSymplecticFrame_cylinderUnitaryFrame`: the field `exists_isSymplecticFrame'`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*][McDuffSalamon2012],

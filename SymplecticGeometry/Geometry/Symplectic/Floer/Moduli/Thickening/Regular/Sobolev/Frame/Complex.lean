@@ -41,6 +41,9 @@ linear part of a connection. The structures form a smooth family of endomorphism
   solves the linear equation of the complex-linear part of a smooth torsion-free connection, so
   that it is the transport of its value at `s = 0`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*][McDuffSalamon2012],

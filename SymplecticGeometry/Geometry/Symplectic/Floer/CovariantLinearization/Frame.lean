@@ -24,6 +24,9 @@ linearity shown here is what makes such a zeroth-order term a linear map.
 The proof applies Tau Ceti's `TauCeti.SmoothTwoForm.floerLinearization_add` and
 `TauCeti.SmoothTwoForm.floerLinearization_smul` to the fields `w ↦ Φ w a`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (the linearized operator
