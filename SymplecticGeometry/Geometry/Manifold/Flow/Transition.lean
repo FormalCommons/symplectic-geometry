@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.Flow.Transition
 public import TauCeti.Geometry.Manifold.RegularValue
 
 /-!
-# Regular points of a map composed with a flow transition
+# Maps composed with a flow transition: regularity and smoothness
 
 Let `v` be a `C¹` vector field on a boundaryless manifold, and let `Ψ = flowTransition v g T p`
 be Tau Ceti's transition, which flows each point near `p` to the level of `g` through
@@ -22,10 +22,15 @@ The derivative of `Ψ` at `p` is that of the flow for time `T`, a linear isomorp
 derivative of `R` kills the second term, so the derivative of `R ∘ Ψ` has the image of that
 of `R`.
 
+The transition is `C¹` at `p` (`TauCeti.contMDiffAt_one_flowTransition`), so a map `C¹` at `q`,
+composed with it and read in the extended chart at `p`, is `C¹` at the point of `p`.
+
 ## Main results
 
 * `TauCeti.IsRegularPoint.comp_flowTransition`: a map regular at `flowOf v T p` whose derivative
   kills the field there stays regular at `p` after a transition.
+* `TauCeti.ContMDiffAt.comp_flowTransition_extChartAt_symm`: a map `C¹` at `flowOf v T p` stays
+  `C¹` at `p` after a transition, read in the extended chart at `p`.
 -/
 
 public section
@@ -69,6 +74,21 @@ theorem IsRegularPoint.comp_flowTransition
       exact ha.symm.trans hb⟩
     exact isRegularPoint_iff.2
       (surjective_to_subsingleton (β := TangentSpace J (R (flowOf v T p))) _)
+
+/-- **A `C¹` map stays `C¹` after a flow transition, read in a chart.** Let `v` be a `C¹` vector
+field, `(T, p)` in its flow domain, and `q = flowOf v T p`. If `R` is `C¹` at `q`, then for every
+`g : M → ℝ` the map `R ∘ flowTransition v g T p`, read in the extended chart at `p`, is `C¹` at
+the point of `p`. -/
+theorem ContMDiffAt.comp_flowTransition_extChartAt_symm
+    (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hT : (T, p) ∈ flowDomain v)
+    (hq : flowOf v T p = q) {R : M → N} (hR : ContMDiffAt I J 1 R q) (g : M → ℝ) :
+    ContMDiffAt 𝓘(ℝ, E) J 1 (fun x ↦ R (flowTransition v g T p ((extChartAt I p).symm x)))
+      (extChartAt I p p) := by
+  have hσ : ContMDiffAt 𝓘(ℝ, E) I 1 (extChartAt I p).symm (extChartAt I p p) :=
+    (contMDiffOn_extChartAt_symm p).contMDiffAt (extChartAt_target_mem_nhds_of_mem_interior
+      (mem_extChartAt_target p) BoundarylessManifold.isInteriorPoint)
+  exact (hR.comp_of_eq (contMDiffAt_one_flowTransition hv hT)
+    ((flowTransition_self v g T p).trans hq)).comp_of_eq hσ (extChartAt_to_inv p)
 
 end TauCeti
 

@@ -442,21 +442,11 @@ theorem mfderiv_readStable_neg_mgradient_eq_zero {r₁ : ℝ}
   have hy₀t : B.addL (0, y₀) ∈ B.q.target :=
     hread ⟨mem_closedBall_self ((norm_nonneg _).trans hy₀.le), mem_closedBall_zero_iff.2 hy₀.le⟩
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, B.stable) B.readStable (B.read (0, y₀)) :=
-    (B.contMDiffAt_readStable (B.read_mem_source hy₀t)).mdifferentiableAt one_ne_zero
   -- The orbit stays in the unstable set, where the stable coordinate vanishes near the point.
-  have hcont : Tendsto (fun s ↦ negGradientFlow g hf s (B.read (0, y₀))) (𝓝 0)
-      (𝓝 (B.read (0, y₀))) := by
-    simpa using ((negGradientFlow g hf).continuous continuous_id continuous_const).tendsto
-      (0 : ℝ)
-  have hev : (fun s ↦ B.readStable (negGradientFlow g hf s (B.read (0, y₀)))) =ᶠ[𝓝 0]
-      fun _ ↦ 0 := by
-    filter_upwards [hcont.eventually hnear] with s hs
-    exact hs.2 ((Flow.apply_mem_unstableSet_iff _ s).2 hpU)
-  have h := mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf hR
-  rw [hev.deriv_eq, deriv_const, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-    NormedSpace.fromTangentSpace_apply] at h
-  exact h
+  exact mfderiv_neg_mgradient_eq_zero_of_isInvariant g hf
+    ((B.contMDiffAt_readStable (B.read_mem_source hy₀t)).mdifferentiableAt one_ne_zero)
+    (Flow.isInvariant_unstableSet _ c) hpU
+    (hnear.mono fun _ hw hs ↦ hw.2 hs)
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **The orbits near an entrance point cross a slice of stable vectors.** Let `y₀` be a stable
@@ -520,21 +510,10 @@ theorem mfderiv_readUnstable_neg_mgradient_eq_zero {r₁ : ℝ}
   have hx₀t : B.addL (x₀, 0) ∈ B.q.target :=
     hread ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self hr.le⟩
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, B.unstable) B.readUnstable (B.read (x₀, 0)) :=
-    (B.contMDiffAt_readUnstable (B.read_mem_source hx₀t)).mdifferentiableAt one_ne_zero
   -- The orbit stays in the stable set, where the unstable coordinate vanishes near the point.
-  have hcont : Tendsto (fun s ↦ negGradientFlow g hf s (B.read (x₀, 0))) (𝓝 0)
-      (𝓝 (B.read (x₀, 0))) := by
-    simpa using ((negGradientFlow g hf).continuous continuous_id continuous_const).tendsto
-      (0 : ℝ)
-  have hev : (fun s ↦ B.readUnstable (negGradientFlow g hf s (B.read (x₀, 0)))) =ᶠ[𝓝 0]
-      fun _ ↦ 0 := by
-    filter_upwards [hcont.eventually hnear] with s hs
-    exact hs ((Flow.apply_mem_stableSet_iff _ s).2 hpS)
-  have h := mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf hR
-  rw [hev.deriv_eq, deriv_const, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-    NormedSpace.fromTangentSpace_apply] at h
-  exact h
+  exact mfderiv_neg_mgradient_eq_zero_of_isInvariant g hf
+    ((B.contMDiffAt_readUnstable (B.read_mem_source hx₀t)).mdifferentiableAt one_ne_zero)
+    (Flow.isInvariant_stableSet _ c) hpS hnear
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **Orbits near an entrance point reach the slice near it.** Let `y₀` be a stable vector with

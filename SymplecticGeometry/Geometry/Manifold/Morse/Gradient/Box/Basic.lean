@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
+public import TauCeti.Geometry.Manifold.RegularValue
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
@@ -111,7 +112,7 @@ The construction has two steps.
   the chart (`NegGradientBoxChart.continuousOn_readUnstable`), and `C²` there
   (`NegGradientBoxChart.contMDiffOn_unstableEquivKer_readUnstable`), read in the kernel of `P`,
   and in the unstable space itself (`NegGradientBoxChart.contMDiffOn_readUnstable`), where it is
-  a submersion (`NegGradientBoxChart.surjective_mfderiv_readUnstable`);
+  a submersion (`NegGradientBoxChart.isRegularPoint_readUnstable`);
   with the stable coordinate it reads every point of the source back
   (`NegGradientBoxChart.read_readStable_readUnstable`); near a point that the chart reads, both
   coordinates are near those of the point
@@ -1152,34 +1153,27 @@ theorem contMDiffAt_readUnstable [RiemannianBundle (fun x : M ↦ TangentSpace �
   (B.contMDiffOn_readUnstable.of_le one_le_two).contMDiffAt (B.q.open_source.mem_nhds hx)
 
 /-- **The unstable coordinate is a submersion.** At a point `B.read y` of the source of the
-chart, the derivative of the unstable coordinate is onto the unstable space: the unstable
-coordinate of `B.read (y.1, x)` is `x` for `x` near `y.2`. The norm on the unstable space is any
-that a `RiemannianBundle` instance gives. -/
-theorem surjective_mfderiv_readUnstable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+chart, the unstable coordinate is regular: its derivative is onto the unstable space, since the
+unstable coordinate of `B.read (y.1, x)` is `x` for `x` near `y.2`. The norm on the unstable space
+is any that a `RiemannianBundle` instance gives. -/
+theorem isRegularPoint_readUnstable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
-    Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, B.unstable) B.readUnstable (B.read y)) := by
-  set ρ : B.unstable → M := fun x ↦ B.read (y.1, x)
+    IsRegularPoint 𝓘(ℝ, E) 𝓘(ℝ, B.unstable) B.readUnstable (B.read y) := by
   have hev : ∀ᶠ x in 𝓝 y.2, B.addL (y.1, x) ∈ B.q.target :=
     ((B.addL.continuous.comp (continuous_const.prodMk continuous_id)).continuousAt.preimage_mem_nhds
       (B.q.open_target.mem_nhds hy))
-  have hρ : MDifferentiableAt 𝓘(ℝ, B.unstable) 𝓘(ℝ, E) ρ y.2 := by
+  have hρ : MDifferentiableAt 𝓘(ℝ, B.unstable) 𝓘(ℝ, E) (fun x ↦ B.read (y.1, x)) y.2 := by
     have hsymm := (contMDiffOn_symm_of_mem_maximalAtlas B.mem_maximalAtlas_one).contMDiffAt
       (B.q.open_target.mem_nhds hy)
     have hlin : ContMDiffAt 𝓘(ℝ, B.unstable) 𝓘(ℝ, E) 1 (fun x : B.unstable ↦ B.addL (y.1, x))
         y.2 :=
       ((B.addL.contDiff.comp (contDiff_const.prodMk contDiff_id)).contMDiff).contMDiffAt
-    rw [show ρ = B.q.symm ∘ fun x ↦ B.addL (y.1, x) from funext fun x ↦ B.read_def _]
+    rw [show (fun x ↦ B.read (y.1, x)) = B.q.symm ∘ fun x ↦ B.addL (y.1, x) from
+      funext fun x ↦ B.read_def _]
     exact (hsymm.comp y.2 hlin).mdifferentiableAt one_ne_zero
-  have hR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, B.unstable) B.readUnstable (ρ y.2) :=
-    (B.contMDiffAt_readUnstable (B.read_mem_source hy)).mdifferentiableAt one_ne_zero
-  have hid : B.readUnstable ∘ ρ =ᶠ[𝓝 y.2] id := by
-    filter_upwards [hev] with x hx
-    exact B.readUnstable_read hx
-  intro u
-  refine ⟨mfderiv 𝓘(ℝ, B.unstable) 𝓘(ℝ, E) ρ y.2 u, ?_⟩
-  have h := mfderiv_comp_apply_of_eq y.2 hR hρ rfl u
-  rw [hid.mfderiv_eq, mfderiv_id] at h
-  exact h.symm
+  exact isRegularPoint_of_comp_eventuallyEq_id
+    ((B.contMDiffAt_readUnstable (B.read_mem_source hy)).mdifferentiableAt one_ne_zero) hρ
+    (by filter_upwards [hev] with x hx; exact B.readUnstable_read hx)
 
 /-- **An orbit converging to the critical point eventually reads in every open box.** Let the
 forward orbit of `x` under the negative gradient flow `φ` converge to the critical point `c` of
