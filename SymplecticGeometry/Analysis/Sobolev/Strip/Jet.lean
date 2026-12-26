@@ -29,6 +29,8 @@ the membership in `Lᵖ` of the reflected value of an `Lᵖ` jet.
   `ρ (s, t) = (-s, t)`, is the jet of `ξ` at the reflected point with the sign of `∂ₛ` reversed.
 * `TauCeti.StripSobolev.measurePreserving_neg_fst_strip`: the reflection `(s, t) ↦ (-s, t)`
   preserves `TauCeti.StripSobolev.stripMeasure`.
+* `TauCeti.StripSobolev.ae_comp_neg_fst_iff`: a property holds almost everywhere on the strip at
+  the reflected points `(-s, t)` if and only if it holds almost everywhere on the strip.
 * `TauCeti.StripSobolev.memLp_fst_apply_neg_fst`: the value component of an `Lᵖ` jet on the
   strip, reflected in `s`, is in `Lᵖ`.
 
@@ -91,6 +93,14 @@ theorem measurePreserving_neg_fst_strip :
     ext z
     simp
   rwa [hpre] at h
+
+open MeasureTheory in
+/-- A property holds almost everywhere on the strip at the reflected points `(-s, t)` if and only
+if it holds almost everywhere on the strip. -/
+theorem ae_comp_neg_fst_iff {p : ℝ × ℝ → Prop} :
+    (∀ᵐ z ∂stripMeasure, p (-z.1, z.2)) ↔ ∀ᵐ z ∂stripMeasure, p z := by
+  refine ⟨fun h ↦ ?_, measurePreserving_neg_fst_strip.quasiMeasurePreserving.ae⟩
+  simpa using measurePreserving_neg_fst_strip.quasiMeasurePreserving.ae h
 
 open MeasureTheory in
 /-- The value component of an `Lᵖ` jet on the strip, reflected in `s`, is in `Lᵖ`. -/

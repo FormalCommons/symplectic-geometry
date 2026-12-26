@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Basic
 public import TauCeti.Analysis.Sobolev.Cylinder
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Bounded
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
@@ -93,7 +94,7 @@ theorem exists_contDiff_bounded_reflectedAdjointCoeff_eq_zero_ae_eq
       (integral_congr_ae (hηη₀.mono fun z hz ↦ by rw [hz])).symm.trans (h ξ hξ)
   -- The reflection `ζ = η₀ ∘ ρ` is a square-integrable solution of the reflected equation.
   set ζ : ℝ × ℝ → F := fun w ↦ η₀ (-w.1, w.2) with hζ_def
-  have hζ : ContDiff ℝ 1 ζ := hη₀.comp (contDiff_fst.neg.prodMk contDiff_snd)
+  have hζ : ContDiff ℝ 1 ζ := hη₀.comp_neg_fst
   have hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t) := fun s t ↦ hper₀ (-s) t
   have hζ₂ : MemLp ζ 2 stripMeasure :=
     (hη.ae_eq hηη₀).comp_measurePreserving StripSobolev.measurePreserving_neg_fst_strip

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Basic
 public import TauCeti.Analysis.Sobolev.Circle.LinearODE.DeterminantLine
 public import TauCeti.Analysis.Sobolev.Cylinder
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Regularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.PointwiseBound
 
@@ -94,7 +95,7 @@ theorem exists_norm_le_mul_exp_atTop_of_reflectedAdjointCoeff_jet_eq_zero
   obtain ⟨C, hC⟩ := exists_norm_le_mul_exp_atBot (S := S) hS hμ le_rfl hdet
     (reflectedAdjointCoeff_add_one hper) (reflectedAdjointCoeff_apply_zero a)
     (tendstoUniformlyOn_reflectedAdjointCoeff_atBot (fun t ↦ hS t) hlim)
-    (hη₀.comp (contDiff_fst.neg.prodMk contDiff_snd)) (fun s t ↦ hper₀ (-s) t)
+    hη₀.comp_neg_fst (fun s t ↦ hper₀ (-s) t)
     (ζ := fun w ↦ η₀ (-w.1, w.2)) (s₀ := -s₀) (M := M) (C := 0)
     (fun z hz ↦ hM _ (by simp; linarith))
     (fun z hz ↦ by rw [heq z hz, norm_zero, zero_mul])
@@ -125,7 +126,7 @@ theorem exists_norm_le_mul_exp_atBot_of_reflectedAdjointCoeff_jet_eq_zero
   obtain ⟨C, hC⟩ := exists_norm_le_mul_exp_atTop (S := S) hS hμ le_rfl hdet
     (reflectedAdjointCoeff_add_one hper) (reflectedAdjointCoeff_apply_zero a)
     (tendstoUniformlyOn_reflectedAdjointCoeff_atTop (fun t ↦ hS t) hlim)
-    (hη₀.comp (contDiff_fst.neg.prodMk contDiff_snd)) (fun s t ↦ hper₀ (-s) t)
+    hη₀.comp_neg_fst (fun s t ↦ hper₀ (-s) t)
     (ζ := fun w ↦ η₀ (-w.1, w.2)) (s₀ := -s₀) (M := M) (C := 0)
     (fun z hz ↦ hM _ (by simp; linarith))
     (fun z hz ↦ by rw [heq z hz, norm_zero, zero_mul])
