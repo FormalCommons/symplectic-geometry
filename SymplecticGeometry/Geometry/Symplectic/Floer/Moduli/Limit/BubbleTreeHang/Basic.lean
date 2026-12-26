@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeReplaceLeaves
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.LevelData
 import SymplecticGeometry.Algebra.BigOperators.Fiber
 public import SymplecticGeometry.SetTheory.Cardinal.NatCard
 
@@ -545,7 +546,8 @@ theorem IsConstLevelsEmbedding.exists_map_equiv {R₁ R : BubbleLevelTree w₀}
 carry attached spheres `u`, `i` be a level of `T`, and `y b ν`, for `b` in a finite type `s`,
 points of the plane of `i`, pairwise distinct for each `ν`, with `y b ν → q b`, where no `q b` is
 the bubbling point of a child of `i`. Let each `b` come with a tree `S b` with attached spheres
-`V b` whose root sphere takes at `∞` the value of `u i` at `q b`.
+`V b` whose root sphere takes at `∞` the value of `u i` at `q b` (`IsLevelData` on the constant
+level `i`).
 
 Then along a subsequence `φ` there are a tree `R` with spheres `U`, and embeddings `ιT` of the
 levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such that
@@ -570,10 +572,9 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
   the spheres of `T` plus the sums over those of the `S b`. -/
 theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : BubbleLevelTree w₀)
     {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u) (i : T.ι) {y : s → ℕ → ℝ × ℝ}
-    (hy : ∀ ν, Injective (y · ν)) {q : s → ℝ × ℝ} (hq : ∀ b, Tendsto (y b) atTop (𝓝 (q b)))
-    (hqw : ∀ b j, T.parent j = some i → T.w j ≠ q b) {S : s → BubbleLevelTree 0}
-    {V : ∀ b, (S b).ι → OnePoint ℂ → M} (hV : ∀ b, (S b).IsAttached (V b))
-    (hVq : ∀ b, V b (S b).root ∞ = u i (equivRealProdCLM.symm (q b) : ℂ)) :
+    {q : s → ℝ × ℝ} {S : s → BubbleLevelTree 0} {V : ∀ b, (S b).ι → OnePoint ℂ → M}
+    (hV : ∀ b, (S b).IsAttached (V b))
+    (hl : T.IsLevelData u (fun _ ↦ i) y q fun b ↦ V b (S b).root ∞) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
       (ιT : T.ι ↪ R.ι) (ιS : ∀ b, (S b).ι ↪ R.ι),
       R.root = ιT T.root ∧ (∀ a, R.parent (ιT a) = (T.parent a).map ιT) ∧
@@ -595,40 +596,44 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
           (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
       ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
         ∑ x ∈ @Finset.univ _ R.fintype, f (U x) = ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
+  have hqw : ∀ b j, T.parent j = some i → T.w j ≠ q b := hl.w_ne
+  have hVq : ∀ b, V b (S b).root ∞ = u i (equivRealProdCLM.symm (q b) : ℂ) := hl.value
   have : ∀ p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}, Nontrivial {b // q b = p.val} :=
     fun p ↦ Finite.one_lt_card_iff_nontrivial.1 p.property
   obtain ⟨φ, hφ, hP⟩ := exists_strictMono_forall_bubbleLevelTree_of_tendsto
     (κ := {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) (α := fun p ↦ {b // q b = p.val})
-    (z := fun _ b ν ↦ y b ν) (q := Subtype.val) (fun _ ν _ _ h ↦ Subtype.ext (hy ν h))
-    fun _ b ↦ by simpa only [b.property] using hq b.val
+    (z := fun _ b ν ↦ y b ν) (q := Subtype.val)
+    (fun _ ν _ _ h ↦ Subtype.ext (hl.injective_of_const ν h))
+    fun _ b ↦ by simpa only [b.property] using hl.tendsto b.val
   choose P e c ε hR using hP
-  have hl (p) (b : {b // q b = p.val}) : e p b ≠ (P p).root :=
+  have hroot (p) (b : {b // q b = p.val}) : e p b ≠ (P p).root :=
     fun h ↦ (hR p).root_notMem_range ⟨b, h⟩
   have hleaf (p) := (hR p).parent_ne_some_apply
-  refine ⟨φ, hφ, T.hang i q hqw S P e hl hleaf, T.hangSphere i q hqw S P e hl hleaf u V,
-    T.hangInl i q hqw S P e hl hleaf, T.hangInr i q hqw S P e hl hleaf,
-    hang_root T i q hqw S P e hl hleaf, hang_parent_hangInl T i q hqw S P e hl hleaf,
-    hang_w_hangInl T i q hqw S P e hl hleaf, hangSphere_hangInl T i q hqw S P e hl hleaf u V,
-    fun _ _ ↦ exists_eq_hangInl_of_hang_parent_eq_some T i q hqw S P e hl hleaf,
-    fun _ _ _ ↦ hang_parent_hangInr_of_parent_eq_some T i q hqw S P e hl hleaf,
-    fun _ _ ↦ hang_w_hangInr T i q hqw S P e hl hleaf,
-    hangSphere_hangInr T i q hqw S P e hl hleaf u V, isAttached_hangSphere hu hV hVq,
-    fun _ hb ↦ ⟨hang_parent_hangInr_root_of_forall T i q hqw S P e hl hleaf hb,
-      hang_w_hangInr_root_of_forall T i q hqw S P e hl hleaf hb⟩,
+  refine ⟨φ, hφ, T.hang i q hqw S P e hroot hleaf, T.hangSphere i q hqw S P e hroot hleaf u V,
+    T.hangInl i q hqw S P e hroot hleaf, T.hangInr i q hqw S P e hroot hleaf,
+    hang_root T i q hqw S P e hroot hleaf, hang_parent_hangInl T i q hqw S P e hroot hleaf,
+    hang_w_hangInl T i q hqw S P e hroot hleaf,
+    hangSphere_hangInl T i q hqw S P e hroot hleaf u V,
+    fun _ _ ↦ exists_eq_hangInl_of_hang_parent_eq_some T i q hqw S P e hroot hleaf,
+    fun _ _ _ ↦ hang_parent_hangInr_of_parent_eq_some T i q hqw S P e hroot hleaf,
+    fun _ _ ↦ hang_w_hangInr T i q hqw S P e hroot hleaf,
+    hangSphere_hangInr T i q hqw S P e hroot hleaf u V, isAttached_hangSphere hu hV hVq,
+    fun _ hb ↦ ⟨hang_parent_hangInr_root_of_forall T i q hqw S P e hroot hleaf hb,
+      hang_w_hangInr_root_of_forall T i q hqw S P e hroot hleaf hb⟩,
     fun p hp ↦ ?_, fun hS x hT ↦ two_le_natCard_hang_of_hangSphere_eq
       (fun p _ hx ↦ (hR p).two_le_natCard hx) x hT hS, fun f hf ↦ sum_hangSphere f hf u V⟩
   let p' : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}} := ⟨p, hp⟩
-  exact ⟨P p', e p', c p', ε p', hR p', T.hangConst i q hqw S P e hl hleaf p',
-    ⟨(T.hangConst i q hqw S P e hl hleaf p').injective,
-    hang_parent_hangConst_of_parent_eq_none T i q hqw S P e hl hleaf p',
-    fun _ _ ↦ hang_parent_hangConst_of_parent_eq_some T i q hqw S P e hl hleaf p',
-    hang_w_hangConst T i q hqw S P e hl hleaf p',
-    hangSphere_hangConst T i q hqw S P e hl hleaf u V p',
+  exact ⟨P p', e p', c p', ε p', hR p', T.hangConst i q hqw S P e hroot hleaf p',
+    ⟨(T.hangConst i q hqw S P e hroot hleaf p').injective,
+    hang_parent_hangConst_of_parent_eq_none T i q hqw S P e hroot hleaf p',
+    fun _ _ ↦ hang_parent_hangConst_of_parent_eq_some T i q hqw S P e hroot hleaf p',
+    hang_w_hangConst T i q hqw S P e hroot hleaf p',
+    hangSphere_hangConst T i q hqw S P e hroot hleaf u V p',
     fun x ↦ ((hR p').two_le_natCard x.property).trans
-      (natCard_parent_eq_some_le_natCard_hang_parent_eq_some_hangConst T i q hqw S P e hl hleaf
+      (natCard_parent_eq_some_le_natCard_hang_parent_eq_some_hangConst T i q hqw S P e hroot hleaf
         p' x),
-    fun b x h ↦ ⟨hang_parent_hangInr_root_of_parent_eq_some T i q hqw S P e hl hleaf p' b x h,
-      hang_w_hangInr_root_of_eq T i q hqw S P e hl hleaf p' b⟩⟩⟩
+    fun b x h ↦ ⟨hang_parent_hangInr_root_of_parent_eq_some T i q hqw S P e hroot hleaf p' b x h,
+      hang_w_hangInr_root_of_eq T i q hqw S P e hroot hleaf p' b⟩⟩⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 

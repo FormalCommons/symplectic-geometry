@@ -33,12 +33,10 @@ induction to the composed subsequence by
 `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_equiv`. The embeddings of their
 constant levels are moved to the final tree by
 `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.exists_map_equiv`.
-
-## Main definitions
-
-* `SymplecticGeometry.Floer.BubbleLevelTree.IsLevelData`: these data of the points `y b` on the
-  levels `l b`, with the values `v b` of the spheres there at `q b`; it is kept along a
-  reindexing that tends to `∞` (`IsLevelData.comp`).
+The level data (`SymplecticGeometry.Floer.BubbleLevelTree.IsLevelData`) of the trees on the first
+level are those of `T` restricted to it (`IsLevelData.subtype_level_eq`), and those of the
+others are restricted to them (`IsLevelData.comp_injective`), moved to the tree of the first step
+(`IsLevelData.map`) and passed to its subsequence (`IsLevelData.comp`).
 
 ## Main results
 
@@ -60,32 +58,6 @@ open Complex (equivRealProdCLM)
 namespace SymplecticGeometry.Floer.BubbleLevelTree
 
 variable {w₀ : ℝ × ℝ} {M : Type*}
-
-section Data
-
-variable {X : Type*} {T : BubbleLevelTree w₀} {U : T.ι → OnePoint ℂ → X}
-
-/-- **Points on levels of a tree.** Each `b` of `s` lies on the level `l b` of `T`: for each `ν`,
-two distinct `b` on one level have distinct points `y b ν`; the points `y b ν` tend to `q b`, which
-is the bubbling point of no child of `l b`; and `v b` is the value of the sphere `U (l b)` at
-`q b`. -/
-structure IsLevelData (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ → X) {s : Type*}
-    (l : s → T.ι) (y : s → ℕ → ℝ × ℝ) (q : s → ℝ × ℝ) (v : s → X) : Prop where
-  injective : ∀ ν b b', l b = l b' → y b ν = y b' ν → b = b'
-  tendsto : ∀ b, Tendsto (y b) atTop (𝓝 (q b))
-  w_ne : ∀ b j, T.parent j = some (l b) → T.w j ≠ q b
-  value : ∀ b, v b = U (l b) (equivRealProdCLM.symm (q b) : ℂ)
-
-/-- Level data stay level data along a reindexing `ψ` that tends to `∞`. -/
-theorem IsLevelData.comp {s : Type*} {l : s → T.ι} {y : s → ℕ → ℝ × ℝ} {q : s → ℝ × ℝ}
-    {v : s → X} (h : T.IsLevelData U l y q v) {ψ : ℕ → ℕ} (hψ : Tendsto ψ atTop atTop) :
-    T.IsLevelData U l (fun b ν ↦ y b (ψ ν)) q v where
-  injective ν := h.injective (ψ ν)
-  tendsto b := (h.tendsto b).comp hψ
-  w_ne := h.w_ne
-  value := h.value
-
-end Data
 
 /-- **Trees of spheres hung on several levels of a tree, along one subsequence.** Let `T` carry
 attached spheres `u`, and let each `b` of a finite type `s` come with a level `l b` of `T`, points
@@ -145,7 +117,6 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
   induction hn : Fintype.card s using Nat.strong_induction_on
     generalizing s T u l y q S V with
   | _ n ih =>
-  obtain ⟨hy, hq, hqw, hVq⟩ := hl
   obtain hs | hs := isEmpty_or_nonempty s
   · refine ⟨id, strictMono_id, T, u, Embedding.refl _, fun b ↦ isEmptyElim b,
       by simp, fun a ↦ by simp [Embedding.coe_refl], fun _ ↦ by simp, fun _ ↦ by simp,
@@ -158,24 +129,14 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
   -- Hang the trees on the level `a₀`.
   obtain ⟨φ₁, hφ₁, R₁, U₁, ιT₁, ιS₁, h1, h2, h3, h4, hcov, h5, h6, h7, h8, h9, h10, h11, h12⟩ :=
     exists_strictMono_isRescalingTree_graft (s := {b // l b = a₀}) T hu a₀
-      (y := fun b ↦ y b)
-      (fun ν b b' h ↦ Subtype.ext (hy ν b b' (b.property.trans b'.property.symm) h))
-      (fun b ↦ hq b) (fun b j hj ↦ hqw b j (hj.trans (congrArg some b.property.symm)))
-      (S := fun b ↦ S b) (fun b ↦ hV b)
-      (fun b ↦ (hVq b).trans (congrArg (fun a ↦ u a _) b.property))
+      (S := fun b ↦ S b) (fun b ↦ hV b) (hl.subtype_level_eq a₀)
   -- Hang the others, on the tree `R₁`.
   have hlt : Fintype.card {b // l b ≠ a₀} < n :=
     hn ▸ Fintype.card_subtype_lt (p := fun b ↦ l b ≠ a₀) (x := b₀) (by simp [ha₀])
   obtain ⟨φ₂, hφ₂, R, U, ιT₂, ιS₂, g1, g2, g3, g4, gcov, g5, g6, g7, g8, g9, g10, g11, g12⟩ :=
-    ih _ hlt R₁ h8 (fun b : {b // l b ≠ a₀} ↦ ιT₁ (l b)) (y := fun b ν ↦ y b (φ₁ ν))
-      (q := fun b ↦ q b) (S := fun b ↦ S b) (fun b ↦ hV b)
-      { injective := fun ν b b' h h' ↦ Subtype.ext (hy _ b b' (ιT₁.injective h) h')
-        tendsto := fun b ↦ (hq b).comp hφ₁.tendsto_atTop
-        w_ne := fun b r hr ↦ by
-          obtain ⟨j, rfl, hj⟩ := hcov r (l b) hr b.property
-          rw [h3]
-          exact hqw b j hj
-        value := fun b ↦ by rw [h4]; exact hVq b } rfl
+    ih _ hlt R₁ h8 (fun b : {b // l b ≠ a₀} ↦ ιT₁ (l b)) (S := fun b ↦ S b) (fun b ↦ hV b)
+      (((hl.comp_injective Subtype.val_injective).map ιT₁.injective h3 h4
+        fun b r hr ↦ hcov r (l b) hr b.property).comp hφ₁.tendsto_atTop) rfl
   obtain ⟨ιS, hS₁, hS₂⟩ : ∃ ιS : ∀ b, (S b).ι ↪ R.ι,
       (∀ b (h : l b = a₀) j, ιS b j = ιT₂ (ιS₁ ⟨b, h⟩ j)) ∧
         ∀ b (h : l b ≠ a₀) j, ιS b j = ιS₂ ⟨b, h⟩ j :=
