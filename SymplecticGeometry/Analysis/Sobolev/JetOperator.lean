@@ -16,7 +16,9 @@ Tau Ceti's `TauCeti.firstOrderJetCoeff A C` is the map `(v, b, c) ↦ b + A c + 
 that every linear map on jets whose principal part `(0, b, c) ↦ b + A c` is that of
 `∂ₛ + A ∂ₜ` is of this form, with `C` its restriction to the slot of the value
 (`TauCeti.eq_firstOrderJetCoeff_comp_inl`). Consequently a family of such maps is continuous
-as soon as its zero-order part is (`TauCeti.continuous_of_continuous_comp_inl`). It also shows
+as soon as its zero-order part is (`TauCeti.continuous_of_continuous_comp_inl`, and
+`TauCeti.continuous_of_continuous_comp_inl_I_smul` for the principal part `b + i c` of
+`∂ₛ + i ∂ₜ` on a complex space). It also shows
 that the field is `C^n` in a parameter when `A`
 and `C` are (`TauCeti.contDiff_firstOrderJetCoeff`). The proof of the latter is that of Tau
 Ceti's `TauCeti.continuousAt_firstOrderJetCoeff`, one degree up: the field is a constant plus
@@ -33,6 +35,7 @@ source.
   `∂ₛ + A ∂ₜ` is `firstOrderJetCoeff A C` for its zero-order part `C`.
 * `TauCeti.continuous_of_continuous_comp_inl`: a family of such maps is continuous when its
   zero-order part is.
+* `TauCeti.continuous_of_continuous_comp_inl_I_smul`: the same for the principal part `b + i c`.
 * `TauCeti.contDiff_firstOrderJetCoeff`: if `A` and `C` are `C^n`, so is
   `x ↦ firstOrderJetCoeff (A x) (C x)`.
 * `TauCeti.jetOperator_toLp_eq_zero`: `jetOperator p μ M` vanishes on the class of a jet `f`
@@ -67,6 +70,16 @@ theorem continuous_of_continuous_comp_inl {X : Type*} [TopologicalSpace X] {A : 
   rw [funext fun z ↦ eq_firstOrderJetCoeff_comp_inl (ha z)]
   exact continuous_iff_continuousAt.2 fun z ↦
     continuousAt_firstOrderJetCoeff continuousAt_const hB.continuousAt
+
+/-- A family `a` of real-linear maps on jets `(v, b, c)` of a complex normed space, with principal
+part `a z (0, b, c) = b + i c` (that of `∂ₛ + i ∂ₜ`), is continuous if its zero-order part
+`z ↦ a z ∘ inl` is. -/
+theorem continuous_of_continuous_comp_inl_I_smul {X : Type*} [TopologicalSpace X] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℂ F] {a : X → F × F × F →L[ℝ] F}
+    (ha : ∀ z b c, a z (0, b, c) = b + Complex.I • c)
+    (hB : Continuous fun z ↦ (a z).comp (inl ℝ F (F × F))) : Continuous a :=
+  continuous_of_continuous_comp_inl (A := Complex.I • ContinuousLinearMap.id ℝ F)
+    (fun z b c ↦ by simpa using ha z b c) hB
 
 /-- The coefficient field of `∂s + A ∂t + C` on jets depends `C^n` on `A` and `C`. -/
 theorem contDiff_firstOrderJetCoeff {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
