@@ -102,6 +102,10 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
   the isomorphism `G ∘ f_* F ≅ f_* (G ∘ F)` on sections, with its form for the inverse.
 * `TopCat.Sheaf.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_comp`:
   the same isomorphism on stalks, read through `TopCat.Presheaf.stalkPushforward`.
+* `TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom`:
+  after the composite with `G` of a morphism `α : P ⟶ f_* F`, that isomorphism on stalks is `G`
+  applied to the stalk map of `α` and to the comparison map; for the twist by a module, on germs,
+  `TopCat.Sheaf.stalkCompIso_ihom_stalkPushforward_sheafCompose_map_apply`.
 * `Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom`:
   the isomorphism `G ∘ F|_U ≅ (G ∘ F)|_U` on stalks, and its form for the twist by a module,
   `Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_ihom_germ_apply`.
@@ -469,6 +473,67 @@ theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_h
   rw [G.map_comp]
   exact (TopCat.Presheaf.germ_stalkCompIso_hom_assoc G (f x) ((pushforward A f).obj F).presheaf U hx
     _).symm
+
+/-- `stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_comp` after the
+composite with `G` of a morphism `α : P ⟶ f_* F` of sheaves on `Y`: on the stalks at `f x`, read
+through `TopCat.Presheaf.stalkCompIso` and the comparison map `TopCat.Presheaf.stalkPushforward`
+of `f` at `x`, the morphism `G ∘ α` followed by the isomorphism `G ∘ f_* F ≅ f_* (G ∘ F)` is `G`
+applied to the stalk map of `α` and to the comparison map of `F`. -/
+@[reassoc]
+theorem stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom
+    {P : Y.Sheaf A} {F : X.Sheaf A} (α : P ⟶ (pushforward A f).obj F) (x : X)
+    [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G] [PreservesColimitsOfShape (OpenNhds (f x))ᵒᵖ G] :
+    (TopCat.Presheaf.stalkFunctor B (f x)).map ((sheafCompose _ G).map α).hom ≫
+        (TopCat.Presheaf.stalkFunctor B (f x)).map
+          (((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G
+            (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).hom.app F).hom ≫
+        TopCat.Presheaf.stalkPushforward B f
+          ((sheafCompose (Opens.grothendieckTopology X) G).obj F).obj x ≫
+          (TopCat.Presheaf.stalkCompIso G x F.presheaf).hom =
+      (TopCat.Presheaf.stalkCompIso G (f x) P.presheaf).hom ≫
+        G.map ((TopCat.Presheaf.stalkFunctor A (f x)).map α.hom) ≫
+          G.map (TopCat.Presheaf.stalkPushforward A f F.presheaf x) := by
+  -- a term, not `rw`: the composite on the left is of morphisms whose types agree only up to
+  -- unfolding `Functor.comp_obj`
+  exact (whisker_eq _
+    (stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_comp G f F x)).trans
+    (TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc G (f x) α _)
+
+/-- The form of
+`stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom` on
+germs for the twist `Hom(L, -)` of sheaves of modules by a module `L`, with germs of `Hom(L, -)`
+read as linear maps through `TopCat.Presheaf.stalkCompIso`: for a morphism `α : P ⟶ f_* F` and a
+germ `t` of `Hom(L, P)` at `f x`, the twist of `α`, the identification
+`Hom(L, f_* F) ≅ f_* Hom(L, F)` and the comparison map of `f` at `x` send `t` to the linear map of
+`t` followed by the stalk map of `α` and the comparison map of `F`. -/
+theorem stalkCompIso_ihom_stalkPushforward_sheafCompose_map_apply
+    {k : Type u} [CommRing k] (L : ModuleCat.{u} k) {X Y : TopCat.{u}} (f : X ⟶ Y)
+    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)]
+    [(Opens.grothendieckTopology Y).HasSheafCompose (ihom L)]
+    {P : Y.Sheaf (ModuleCat.{u} k)} {F : X.Sheaf (ModuleCat.{u} k)}
+    (α : P ⟶ (pushforward _ f).obj F) (x : X)
+    [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L)]
+    [PreservesColimitsOfShape (OpenNhds (f x))ᵒᵖ (ihom L)]
+    (t : TopCat.Presheaf.stalk (C := ModuleCat.{u} k) ((sheafCompose _ (ihom L)).obj P).obj
+      (f x)) :
+    (TopCat.Presheaf.stalkCompIso (ihom L) x F.presheaf).hom
+        (TopCat.Presheaf.stalkPushforward _ f ((sheafCompose _ (ihom L)).obj F).obj x
+          ((TopCat.Presheaf.stalkFunctor _ (f x)).map
+            (((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso (ihom L)
+              (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).hom.app F).hom
+            ((TopCat.Presheaf.stalkFunctor _ (f x)).map ((sheafCompose _ (ihom L)).map α).hom
+              t))) =
+      (TopCat.Presheaf.stalkCompIso (ihom L) (f x) P.presheaf).hom t ≫
+        (TopCat.Presheaf.stalkFunctor _ (f x)).map α.hom ≫
+          TopCat.Presheaf.stalkPushforward _ f F.presheaf x := by
+  refine (ConcreteCategory.congr_hom
+    (stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom
+      (ihom L) f α x) t).trans ?_
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
+  -- terms, not `rw`: the target of the stalk map of `α` and the source of the comparison map
+  -- of `F` agree only up to unfolding `TopCat.Sheaf.pushforward`
+  exact (ModuleCat.ihom_map_apply _ _).trans
+    ((congrArg (· ≫ _) (ModuleCat.ihom_map_apply _ _)).trans (Category.assoc _ _ _))
 
 end PushforwardStalk
 

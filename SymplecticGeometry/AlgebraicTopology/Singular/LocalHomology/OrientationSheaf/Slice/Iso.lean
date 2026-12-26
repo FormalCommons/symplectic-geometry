@@ -49,8 +49,8 @@ linear map `L → (orientationSheaf k T I)_y`, goes to the element of
 cancelled, attaches to it. Its proof puts together the stalk lemmas of the steps:
 `SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_pullbackOrientationSheafIso_hom`, read in
 local homology, for the first step;
-`TopCat.Sheaf.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_comp`
-for the second; and for the last two
+`TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom`
+for the first two, with the twist; and for the last two
 `SymplecticGeometry.stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom`
 and
 `SymplecticGeometry.IsNormalCoordinate.orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk`.
@@ -238,17 +238,11 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
               ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
                 ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
                   (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf y) := by
-    have e1 :=
-      TopCat.Sheaf.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_comp
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-      (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
-      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
-        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
-          (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))) y
-    erw [e1]
-    erw [TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc]
-    -- the two sides differ only in how the point `y` is written
-    rfl
+    exact
+      TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom
+        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
+        (h.pullbackOrientationSheafIso k).hom y
   -- the stalk map, followed by the stalk isomorphism of `C` at `y`: the last two steps on stalks
   -- (`stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom`)
   have hm : (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
