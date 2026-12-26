@@ -486,9 +486,8 @@ theorem eventually_exists_negGradientFlow_readStable_mem {y₀ : B.stable}
   have hR : Tendsto (fun x ↦ B.readStable (negGradientFlow g hf (t₀ x) x)) (𝓝 e)
       (𝓝[{y | y - y₀ ∈ H₀}] y₀) := by
     refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-    · have h := ((B.continuousOn_readStable.continuousAt
-        (B.q.open_source.mem_nhds (B.read_mem_source hy₀t))).tendsto).comp hF
-      rwa [B.readStable_read hy₀t] at h
+    · exact ((continuous_fst.tendsto _).comp (B.tendsto_readStable_readUnstable_read hy₀t)).comp
+        hF
     · filter_upwards [hU₁e] with x hx
       exact ((ht₀ x hx).2.2 _ (ht₀ x hx).1).2 rfl
   -- The time `t₀` is small near `e`.
