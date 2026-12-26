@@ -29,6 +29,8 @@ sequence of maps `f : ℕ → α → β` in which each `f (j + 1)` agrees with `
   that it takes nowhere else, is injective.
 * `Function.Injective.mapsTo_compl_singleton`: an injective map sends the complement of `{a}`
   into the complement of `{f a}`.
+* `Set.mapsTo_compl_of_preimage_subset`: if `S` contains the preimage of `T`, then `f` maps `Sᶜ`
+  into `Tᶜ`.
 * `Set.mapsTo_compl_union_of_preimage_eq`: if `S` and `B` are the preimages of `T` and `B'`, then
   `f` maps `Sᶜ ∪ B` into `Tᶜ ∪ B'`.
 * `Set.apply_notMem_compl_union_of_preimage_eq`: in the same setting, a point of `S` outside `B`
@@ -94,6 +96,11 @@ theorem InjOn.injective_of_compl_singleton {ι α : Type*} {f : ι → α} {k : 
 theorem _root_.Function.Injective.mapsTo_compl_singleton {α β : Type*} {f : α → β}
     (hf : Function.Injective f) (a : α) : MapsTo f {a}ᶜ {f a}ᶜ :=
   fun _ hx h ↦ hx (mem_singleton_iff.2 (hf (mem_singleton_iff.1 h)))
+
+/-- If `S` contains the preimage under `f` of `T`, then `f` maps `Sᶜ` into `Tᶜ`. -/
+theorem mapsTo_compl_of_preimage_subset {α β : Type*} {f : α → β} {S : Set α} {T : Set β}
+    (hS : f ⁻¹' T ⊆ S) : MapsTo f Sᶜ Tᶜ :=
+  fun _ hx hxT ↦ hx (hS hxT)
 
 /-- If `S` and `B` are the preimages under `f` of `T` and `B'`, then `f` maps `Sᶜ ∪ B` into
 `Tᶜ ∪ B'`. -/

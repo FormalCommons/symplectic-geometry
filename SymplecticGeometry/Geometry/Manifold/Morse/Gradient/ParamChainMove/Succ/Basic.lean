@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Icc
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPassage
@@ -441,7 +442,7 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
       obtain ⟨_, -, -, hq⟩ := hq
       rw [hq] at he
       rw [(D.B (k + 1)).injOn_read hread'
-        ⟨hz₁, mem_closedBall_self (x := (0 : (D.B (k + 1)).unstable)) hr'.le⟩ hy₀ he]
+        (Prod.mk_zero_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hz₁)) hy₀ he]
       exact ht
     · exact Eventually.of_forall fun _ h ↦ absurd h hb0
   filter_upwards [hs.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg hP hE hdet hind hρ₂
