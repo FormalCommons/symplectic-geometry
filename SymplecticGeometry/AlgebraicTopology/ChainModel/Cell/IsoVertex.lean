@@ -244,6 +244,10 @@ isomorphism `AbstractSimplicialComplex.faceOrderIsoOfMapEq` of `map_triangulatio
 def faceOrderIso : Face X.triangulation.K ≃o Face Y.triangulation.K :=
   faceOrderIsoOfMapEq (map_triangulation_K_eq f e he)
 
+theorem faceOrderIso_def :
+    faceOrderIso f e he = faceOrderIsoOfMapEq (map_triangulation_K_eq f e he) :=
+  (rfl)
+
 @[simp]
 theorem faceOrderIso_apply_val (σ : Face X.triangulation.K) :
     (faceOrderIso f e he σ).val = σ.val.map e.toEmbedding :=
