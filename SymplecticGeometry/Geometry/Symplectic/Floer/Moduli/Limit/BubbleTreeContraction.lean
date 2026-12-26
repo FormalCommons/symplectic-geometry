@@ -326,9 +326,8 @@ theorem exists_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ
     have haa' : a' ≠ a := fun e ↦ ha' (e ▸ hc)
     have hroot : a = T.root → ∃ b, T.parent b = some a := by
       rintro rfl
-      rcases (TauCeti.isAncestor_def.1 (T.isAncestor_root a')).cases_head with e | ⟨b, hb, -⟩
-      · exact absurd e.symm haa'
-      · exact ⟨b, hb⟩
+      by_contra! hb
+      exact haa' (T.eq_root_of_forall_parent_ne_some_root hb a')
     obtain ⟨T', f, hf, hrange, hatt, hrt, hstab⟩ :=
       ih _ (hn ▸ natCard_erase_lt (hsub := hsub) (hroot := hroot)) (T.erase a hsub hroot)
         (hu.erase hc) ⟨⟨a', haa'⟩, ha'⟩ rfl
