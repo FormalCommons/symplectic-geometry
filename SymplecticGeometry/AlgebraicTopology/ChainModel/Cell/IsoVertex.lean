@@ -120,7 +120,7 @@ theorem map_mem_triangulation_K_iff {σ : Finset X.triangulation.ι} :
   · intro hσ
     rw [Finset.map_eq_image]
     exact (SimplicialMap.map_le_iff _).mp
-      (OrderedTriangulation.map_le_of_e_symm_apply_val φ.injective hφ) hσ
+      ((OrderedTriangulation.realizes_iff.mpr hφ).map_le φ.injective) hσ
 
 /-- If a map of vertices `φ` realizes `e`, a finite set of vertices `σ` of `X` is a face of the
 triangulating complex of `X` when its image `σ.map φ` is a face of that of `Y`. -/
@@ -183,7 +183,7 @@ theorem map_mem_pseudomanifoldBoundary_iff {σ : Finset X.triangulation.ι} {s :
 def vertexSimplicialMap :
     SimplicialMap X.triangulation.K.toPreAbstractSimplicialComplex
       Y.triangulation.K.toPreAbstractSimplicialComplex :=
-  SimplicialMap.ofMapLE φ (OrderedTriangulation.map_le_of_e_symm_apply_val φ.injective hφ)
+  SimplicialMap.ofMapLE φ ((OrderedTriangulation.realizes_iff.mpr hφ).map_le φ.injective)
 
 /-- The simplicial map `vertexSimplicialMap e hφ` acts on vertices as `φ`. -/
 @[simp]

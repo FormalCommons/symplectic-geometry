@@ -209,8 +209,7 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
         P (0, y, v) = (negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, 0)), 0,
           fun _ ↦ ((D.B 0).read (y, 0), (D.B 0).read (0, v)))) ∧
       ∀ c ∈ D.paramChains Γ (Icc 0 (Real.exp (-T))) 1, (D.B 0).readStable (c.2.2 0).1 ∈ S →
-        ∃ q ∈ (univ.pi fun _ ↦ Icc 0 (Real.exp (-T))) ×ˢ (S ×ˢ closedBall 0 (D.r 0)),
-          P q = c := by
+        ∃ q ∈ paramCube (Icc 0 (Real.exp (-T))) S (D.r 0), P q = c := by
   obtain ⟨T, hT, F, h, w, hFc, -, hF, hw0, hh0, hsurj, hh⟩ :=
     D.exists_continuousOn_mem_boxPieces_univ hread hΦb hΦc hΦs hΦ₁ hk hm hmσ hσ hρ₀ hρ₀r
       (A := S) (γ' := fun y _ ↦ y) (fun _ _ ↦ (LipschitzWith.const' _).lipschitzOnWith)
@@ -246,11 +245,11 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     rw [hPτ]
     exact D.mem_paramChains_one_of_eq_baseDisc hΓ (hrd y hy _ hw) hI (by rwa [← h1])
   -- The positive part of the cube goes onto `baseChains`.
-  have himg : P '' ((univ.pi fun _ ↦ Ioc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r 0))) =
-      D.baseChains Γ a S := by
+  have himg : P '' paramCube (Ioc 0 a) S (D.r 0) = D.baseChains Γ a S := by
     ext x
     constructor
-    · rintro ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, rfl⟩
+    · rintro ⟨⟨τ, y, v⟩, hq, rfl⟩
+      obtain ⟨hτ, hy, hv⟩ := mk_mem_paramCube.1 hq
       have hτc : τ 0 ∈ Icc 0 a := Ioc_subset_Icc_self (hτ 0 (mem_univ _))
       exact ⟨hmem _ τ (hτ 0 (mem_univ _)) hτc y hy v hv, (hst _ hτc y hy v hv).symm ▸ hy⟩
     · rintro ⟨hx, hxS⟩
@@ -265,7 +264,7 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       have hτ : τ ∈ univ.pi fun _ : Fin 1 ↦ Ioc 0 a := fun i _ ↦ by
         rw [Fin.eq_zero i]
         exact hτI
-      refine ⟨(τ, (D.B 0).readStable (p 0).1, v), ⟨hτ, hxS, hv⟩, ?_⟩
+      refine ⟨(τ, (D.B 0).readStable (p 0).1, v), mk_mem_paramCube.2 ⟨hτ, hxS, hv⟩, ?_⟩
       have hp : (fun _ : Fin 1 ↦ F (τ 0, (D.B 0).readStable (p 0).1, v)) = p := by
         funext i
         rw [Fin.eq_zero i]
@@ -285,23 +284,23 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     have hF0 : F (0, y, v) = ((D.B 0).read (y, 0), (D.B 0).read (0, v)) := Prod.ext h1 h2
     simp only [hP, Pi.zero_apply, hF0]
   refine ⟨T, hT, P, h,
-    ⟨hSc, Real.exp_pos _, ?_, ?_, ?_, fun _ _ ↦ rfl, by rw [paramCube_def]; exact himg, ?_⟩,
+    ⟨hSc, Real.exp_pos _, ?_, ?_, ?_, fun _ _ ↦ rfl, himg, ?_⟩,
     ⟨hSc, hT, hh, continuousOn_snd, fun q hq ↦ hq.2,
       fun τ hτ y hy v hv ↦ (hF _ (hτ0 τ hτ) y hy v hv).2.2.2,
       fun τ hτ y hy v hv ↦ hst _ (hτ0 τ hτ) y hy v hv⟩, hbr, ?_⟩
   · -- Continuity.
-    rw [paramCube_def]
     have hFg : ContinuousOn (fun q : (Fin 1 → ℝ) × (D.B 0).stable × (D.B 0).unstable ↦
-        F (q.1 0, q.2)) ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r 0))) :=
+        F (q.1 0, q.2)) (paramCube (Icc 0 a) S (D.r 0)) :=
       hFc.comp (((continuous_apply 0).comp continuous_fst).prodMk continuous_snd).continuousOn
-        fun q hq ↦ ⟨hτ0 _ hq.1, hq.2⟩
+        fun q hq ↦ ⟨hτ0 _ (mem_paramCube.1 hq).1, (mem_paramCube.1 hq).2⟩
     exact (((negGradientFlow g hf).continuous_toFun _).comp_continuousOn
       (continuous_fst.comp_continuousOn hFg)).prodMk
       (continuousOn_fst.prodMk (continuousOn_pi.2 fun _ ↦ hFg))
   · -- Injectivity: `τ` is read off the chain, then `v` from the exit point and `y` from the
     -- entrance point.
-    rw [paramCube_def]
-    rintro ⟨τ, y, v⟩ ⟨hτ, hy, hv⟩ ⟨τ', y', v'⟩ ⟨-, hy', hv'⟩ he
+    rintro ⟨τ, y, v⟩ hq ⟨τ', y', v'⟩ hq' he
+    obtain ⟨hτ, hy, hv⟩ := mk_mem_paramCube.1 hq
+    obtain ⟨-, hy', hv'⟩ := mk_mem_paramCube.1 hq'
     obtain rfl : τ = τ' := congrArg (fun x : Chains M 1 ↦ x.2.1) he
     have hFF : F (τ 0, y, v) = F (τ 0, y', v') :=
       congrFun (congrArg (fun x : Chains M 1 ↦ x.2.2) he) 0
@@ -316,8 +315,8 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       (mk_mem_prod (hSr hy') (closedBall_subset_closedBall hρ₀r hw'))
       (h1.symm.trans ((congrArg Prod.fst hFF).trans h1')))).1
     rfl
-  · rw [paramCube_def]
-    rintro ⟨τ, y, v⟩ ⟨hτ, hy, hv⟩
+  · rintro ⟨τ, y, v⟩ hq
+    obtain ⟨hτ, hy, hv⟩ := mk_mem_paramCube.1 hq
     exact hmem _ τ (hτ0 τ hτ) (hτ0 τ hτ) y hy v hv
   · -- The faces.
     intro τ hτ y hy v hv j
@@ -337,7 +336,7 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       simp only [Fin.val_zero, hΓ,
         D.baseDisc_eq_readStable_of_followsFlow (D.followsFlow_of_mem_pieceChains hx)] at hpv0
       refine ⟨(0, (D.B 0).readStable (p 0).1, v),
-        ⟨fun _ _ ↦ ⟨le_rfl, (Real.exp_pos _).le⟩, hxS, hv⟩, ?_⟩
+        mk_mem_paramCube.2 ⟨fun _ _ ↦ ⟨le_rfl, (Real.exp_pos _).le⟩, hxS, hv⟩, ?_⟩
       rw [hbr _ hxS v hv]
       have he : (D.B 0).read ((D.B 0).readStable (p 0).1, 0) = (p 0).1 :=
         (D.snd_snd_zero_fst_eq_read_of_mem_paramChains hΓ hx h0.ge).symm
@@ -351,7 +350,7 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
         ⟨D.mem_pieceChains_of_forall_mem hx fun j ↦ Fin.eq_zero j ▸ ⟨hpos, hτI.2⟩, hxS⟩
       rw [← himg] at hx'
       obtain ⟨q, hq, hPq⟩ := hx'
-      exact ⟨q, ⟨fun i _ ↦ Ioc_subset_Icc_self (hq.1 i (mem_univ _)), hq.2⟩, hPq⟩
+      exact ⟨q, paramCube_mono Ioc_subset_Icc_self subset_rfl le_rfl hq, hPq⟩
 
 end BoxChainData
 
