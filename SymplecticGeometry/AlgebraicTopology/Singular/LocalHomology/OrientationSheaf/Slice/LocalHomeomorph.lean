@@ -16,7 +16,7 @@ public import TauCeti.Topology.IsLocalHomeomorph.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorEq
-import SymplecticGeometry.Topology.Sheaves.PullbackComp
+import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 
 /-!
 # The slice isomorphism under a local homeomorphism

@@ -50,7 +50,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory TopCat SymplecticGeometry Set Module MonoidalClosed
+open CategoryTheory TopCat SymplecticGeometry Set MonoidalClosed
 open scoped TensorProduct
 
 universe w
@@ -156,11 +156,6 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelO
   have hC' := (𝒜.relabel f hf).isNormalCoordinate_regLocusSlice h
   let := hC.chartedSpace
   let := hC'.chartedSpace
-  have hdim : ∀ K : Finset A',
-      finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin ((𝒜.relabel f hf).regLocusDim K)))) =
-        finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim (K.map f))))) := fun K ↦ by
-    rw [finrank_ulift, finrank_ulift, finrank_euclideanSpace_fin, finrank_euclideanSpace_fin,
-      regLocusDim_relabel]
   -- the comparisons along the footprint maps of the slices and along `φ_C`
   have hfp :=
     orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph
@@ -168,14 +163,16 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelO
     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (I.map f)))
     (modelWithCornersHalfSpaceOrSelf ((𝒜.relabel f hf).regLocusDim I))
     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (I.map f)))
-    (hdim I) (𝒜.regLocusSliceRelabelHomeomorph f hf h)
+    (𝒜.finrank_ulift_euclideanSpace_regLocusDim_relabel f hf I)
+    (𝒜.regLocusSliceRelabelHomeomorph f hf h)
     (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)) (𝒜.regLocusSliceFootprint h')
     ((𝒜.relabel f hf).regLocusSliceFootprint h) (𝒜.isLocalHomeomorph_regLocusSliceFootprint h')
     ((𝒜.relabel f hf).isLocalHomeomorph_regLocusSliceFootprint h)
     (𝒜.regLocusSliceFootprint_regLocusSliceRelabelHomeomorph f hf h)
   -- the slice isomorphisms
   have hsl := hC.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq
-    k hC' (hdim J) (hdim I)
+    k hC' (𝒜.finrank_ulift_euclideanSpace_regLocusDim_relabel f hf J)
+    (𝒜.finrank_ulift_euclideanSpace_regLocusDim_relabel f hf I)
     (Homeomorph.setCongr (𝒜.regLocus_relabel f hf J)) (𝒜.regLocusSliceRelabelHomeomorph f hf h)
     (𝒜.coe_regLocusSliceRelabelHomeomorph_apply_eq_setCongr f hf h)
     (LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ

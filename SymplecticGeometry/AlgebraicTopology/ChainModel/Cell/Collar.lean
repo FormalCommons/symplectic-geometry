@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Order.UpperLower.Principal
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.ToPLCell
 public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
@@ -22,7 +23,9 @@ closed strata, the points whose stratum is not the greatest one. It is the set o
 barycentric coordinates are supported on the pseudomanifold boundary of the subcomplex of the
 greatest stratum (`SymplecticGeometry.PLCell.preimage_Iio` at the greatest stratum), so it is
 triangulated by the restriction of the triangulation of `X` to that subcomplex
-(`SymplecticGeometry.PLCell.boundaryTriangulation`).
+(`SymplecticGeometry.PLCell.boundaryTriangulation`). It is also the preimage of the lower
+set of the strata below the greatest one
+(`SymplecticGeometry.PLCell.boundary_eq_preimage_lowerSet_Iio`).
 
 A **collar of the boundary** (`SymplecticGeometry.PLCell.BoundaryCollar`) is a map
 `c : ∂X × Δ¹ → X`, with `Δ¹` the standard `1`-simplex, which is
@@ -178,6 +181,12 @@ def boundary : Set X :=
 /-- The boundary of a cell is the union of its closed strata below the greatest one. -/
 theorem boundary_def : X.boundary = X.stratum ⁻¹' Iio ⊤ :=
   (rfl)
+
+/-- The boundary of a cell is the union of its closed strata over the lower set of the strata
+below the greatest one. -/
+theorem boundary_eq_preimage_lowerSet_Iio :
+    X.boundary = X.stratum ⁻¹' (LowerSet.Iio ⊤ : LowerSet X.Idx) := by
+  rw [boundary_def, LowerSet.coe_Iio]
 
 variable {X} in
 /-- A point lies in the boundary of a cell exactly when its stratum is not the greatest one. -/
