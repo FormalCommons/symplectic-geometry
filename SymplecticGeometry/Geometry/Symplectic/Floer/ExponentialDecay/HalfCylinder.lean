@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndEnergy
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.StationaryCutoff
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
-import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.SpecialFunctions.Exp.Limits
 import TauCeti.Geometry.Symplectic.Floer.ExponentialDecay
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
@@ -60,10 +59,9 @@ theorem wants a Hamiltonian smooth on all of `ℝ × F`, so `H_t ∘ κ t - K_t`
 `TauCeti.SymplecticForm.exists_contDiff_eqOn_ball_forall_periodic_eq_zero`, which also leaves `0`
 as its only periodic orbit in `K`, isolated and nondegenerate. The nondegeneracy of `0` that this
 asks for is that of `γ`, carried to the charts by
-`SymplecticGeometry.Floer.isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart` for a first
-cutoff of `H_t ∘ κ t - K_t`, smooth on all of `ℝ × F`, by Tau Ceti's
-`ContDiffOn.exists_contDiff_eventually_eq_prod_univ`. The orbit that Tau Ceti's theorem gives is
-`0`, since `v` tends to `0`.
+`SymplecticGeometry.Floer.isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart`, which asks
+the Hamiltonian field of `H_t ∘ κ t - K_t` to be `C¹` only on `ℝ × ball 0 ρ`. The orbit that
+Tau Ceti's theorem gives is `0`, since `v` tends to `0`.
 
 ## References
 
@@ -241,50 +239,32 @@ theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTo
     have h : (fun s ↦ κ (s, 0)) = γ.val := funext hκγ
     rw [h, hκγ]
     exact hγd t
-  -- a first cutoff of `H'`, smooth everywhere, to read the nondegeneracy of `γ` in the charts
-  have hH₁per (x : F) : Periodic (fun t ↦ H₁ t x) 1 := fun t ↦ by
-    simp only [H₁, hHper t, hκper, periodic_loopChartHamiltonian σ hκper t]
-  obtain ⟨g, hg, hgeq, hgper⟩ := ContDiffOn.exists_contDiff_eventually_eq_prod_univ
-    (f := fun p : F × ℝ ↦ H₁ p.2 p.1) (G := ℝ)
-    (hH₁.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn
-      fun p (hp : p ∈ ball (0 : F) ρ ×ˢ univ) ↦ ⟨mem_univ _, hp.1⟩)
-    (isCompact_closedBall 0 (ρ / 2)) isOpen_ball (closedBall_subset_ball (half_lt_self hρ))
-  set Hχ : ℝ → F → ℝ := fun t x ↦ g (x, t)
-  have hHχ : ContDiff ℝ (⊤ : ℕ∞) (uncurry Hχ) := hg.comp (contDiff_snd.prodMk contDiff_fst)
-  have hHχeq (t : ℝ) (x : F) (hx : x ∈ ball (0 : F) (ρ / 2)) : Hχ t =ᶠ[𝓝 x] H₁ t := by
-    filter_upwards [hgeq x (ball_subset_closedBall hx)] with y hy using hy t
-  have hXχ (t : ℝ) (x : F) (hx : x ∈ ball (0 : F) (ρ / 2)) :
-      ω₀.hamiltonianVectorField (Hχ t) x = ω₀.hamiltonianVectorField (H₁ t) x :=
-    ω₀.hamiltonianVectorField_congr_of_eventuallyEq (hHχeq t x hx)
-  have hρ2 : (0 : F) ∈ ball (0 : F) (ρ / 2) := mem_ball_self (by positivity)
-  have hhalf : ball (0 : F) (ρ / 2) ⊆ ball 0 ρ := ball_subset_ball (by linarith)
-  have hndχ : ∀ w : F, dysonSeriesLeft
-      (fun t ↦ fderiv ℝ (ω₀.hamiltonianVectorField (Hχ t)) 0) 1 w = w → w = 0 := by
-    refine (isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart hω.isClosed isOpen_ball
-      ((convex_ball 0 (ρ / 2)).starConvex hρ2) (hκ.mono (prod_mono subset_rfl hhalf))
-      (fun t y hy ↦ hinv t y (hhalf hy)) (fun t ↦ (hκω t).mono hhalf) hσ
-      (fun z ↦ by simpa using hκper 0 z) ?_ ?_ hHd
-      (fun t x hx ↦ hHχeq t x hx) hρ2 (γ := γ.val) hγd hκγ).1 hnd
+  -- the nondegeneracy of `γ`, read in the charts
+  have hnd₁ : ∀ w : F, dysonSeriesLeft
+      (fun t ↦ fderiv ℝ (ω₀.hamiltonianVectorField (H₁ t)) 0) 1 w = w → w = 0 := by
+    refine (isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart hω.isClosed isOpen_ball hU₀
+      hκ hinv hκω hσ (fun z ↦ by simpa using hκper 0 z) ?_ ?_ hHd
+      (fun _ _ _ ↦ EventuallyEq.rfl) (mem_ball_self hρ) (γ := γ.val) hγd hκγ).1 hnd
     · exact hω.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry (n := 1) (by simp)
         (hH.of_le (by simp))
-    · exact contMDiff_tangentBundle_mk_modelSpace contMDiff_snd
-        (contMDiff_prod_modelWithCornersSelf_iff.2 (contMDiff_iff_contDiff.2
-          (ω₀.contDiff_hamiltonianVectorField_uncurry (n := 1)
-          (hHχ.of_le (by simp)))))
+    · rintro ⟨t, x⟩ hp
+      refine (contMDiffAt_tangentBundle_mk_modelSpace contMDiffAt_snd
+        (contMDiffAt_prod_modelWithCornersSelf_iff.2 (contMDiffAt_iff_contDiffAt.2
+          (ω₀.contDiffAt_hamiltonianVectorField_uncurry (K := H₁) (n := 1) ?_)))).contMDiffWithinAt
+      exact (hH₁.contDiffAt ((isOpen_univ.prod isOpen_ball).mem_nhds hp)).of_le (by simp)
   -- the cut-off Hamiltonian `H''` of Tau Ceti's theorem, whose only orbit near `0` is `0`
-  have hX0χ (t : ℝ) : ω₀.hamiltonianVectorField (Hχ t) 0 = 0 := (hXχ t 0 hρ2).trans (hX₁0 t)
-  have hHχper : Periodic Hχ 1 := fun t ↦ funext fun x ↦ hgper 1 hH₁per x t
-  obtain ⟨r₂, hr₂, hr₂ρ, H₂, hH₂, hH₂per, ⟨r', hr', hH₂eq⟩, hiso₂, hnd₂, -⟩ :=
+  have hH₁per : Periodic H₁ 1 := fun t ↦ funext fun x ↦ by
+    simp only [H₁, hHper t, hκper, periodic_loopChartHamiltonian σ hκper t]
+  obtain ⟨r₂, hr₂, -, H₂, hH₂, hH₂per, ⟨r', hr', hH₂eq⟩, hiso₂, hnd₂, -⟩ :=
     SymplecticForm.exists_contDiff_eqOn_ball_forall_periodic_eq_zero ω₀ (n := (⊤ : ℕ∞))
-      (by simp) (half_pos hρ) hHχ.contDiffOn hHχper hX0χ hndχ
+      (by simp) hρ hH₁ hH₁per hX₁0 hnd₁
   -- near `closedBall 0 r₂`, the Hamiltonian fields of `H''` and `H'` agree
-  have hX₂ (t : ℝ) (x : F) (hx : ‖x‖ < min r' (ρ / 2)) :
+  have hX₂ (t : ℝ) (x : F) (hx : ‖x‖ < r') :
       ω₀.hamiltonianVectorField (H₂ t) x = ω₀.hamiltonianVectorField (H₁ t) x := by
-    have hx' : x ∈ ball (0 : F) (min r' (ρ / 2)) := mem_ball_zero_iff.2 hx
-    refine (ω₀.hamiltonianVectorField_congr_of_eventuallyEq ?_).trans
-      (hXχ t x (ball_subset_ball (min_le_right _ _) hx'))
+    have hx' : x ∈ ball (0 : F) r' := mem_ball_zero_iff.2 hx
+    refine ω₀.hamiltonianVectorField_congr_of_eventuallyEq ?_
     filter_upwards [isOpen_ball.mem_nhds hx'] with y hy
-    exact hH₂eq (x := (t, y)) ⟨mem_univ t, ball_subset_ball (min_le_left _ _) hy⟩
+    exact hH₂eq (x := (t, y)) ⟨mem_univ t, hy⟩
   -- the structure `J₀` pulled back along the charts, tamed near `0`
   have hJ'0 (t : ℝ) :
       loopChartAlmostComplexStructure I J₀ κ t 0 = AlmostComplexStructure.ofComplexModule F := by
@@ -305,8 +285,7 @@ theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTo
   have hρ'r : ρ' ≤ r := min_le_left _ _
   have hρ'r₁ : ρ' ≤ r₁ := (min_le_right _ _).trans (min_le_left _ _)
   have hρ'r₂ : ρ' ≤ r₂ := (min_le_right _ _).trans (min_le_right _ _)
-  have hsmall (x : F) (hx : ‖x‖ ≤ ρ') : ‖x‖ < min r' (ρ / 2) :=
-    hx.trans_lt (lt_min (hρ'r₂.trans_lt hr') (hρ'r₂.trans_lt hr₂ρ))
+  have hsmall (x : F) (hx : ‖x‖ ≤ ρ') : ‖x‖ < r' := hx.trans_lt (hρ'r₂.trans_lt hr')
   obtain ⟨a, v, hvs, hvp, hvκ, hvfl, hvE, hv0, -⟩ :=
     exists_loopChart_floer_of_tendsto_orbit_atTop hω hH hHper hJ₀ hu hu1 hfl γ hlim hψ hκ hκper
       hκγ hκψ hκinj hκω hσ hρ' (hρ'r.trans hrρ)
