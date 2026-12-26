@@ -1218,6 +1218,22 @@ section RiemannianBundle
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
+/-- If `B.addL` maps the box of radius `r` into the target of the chart `B.q`, it maps there each
+point `(0, y)` of the unstable factor with `‖y‖ ≤ r`. -/
+theorem addL_zero_left_mem_target {r : ℝ}
+    (hread : MapsTo B.addL (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
+      B.q.target)
+    {y : B.unstable} (hy : ‖y‖ ≤ r) : B.addL (0, y) ∈ B.q.target :=
+  hread ⟨mem_closedBall_self ((norm_nonneg y).trans hy), mem_closedBall_zero_iff.2 hy⟩
+
+/-- If `B.addL` maps the box of radius `r` into the target of the chart `B.q`, it maps there each
+point `(x, 0)` of the stable factor with `‖x‖ ≤ r`. -/
+theorem addL_zero_right_mem_target {r : ℝ}
+    (hread : MapsTo B.addL (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
+      B.q.target)
+    {x : B.stable} (hx : ‖x‖ ≤ r) : B.addL (x, 0) ∈ B.q.target :=
+  hread ⟨mem_closedBall_zero_iff.2 hx, mem_closedBall_self ((norm_nonneg x).trans hx)⟩
+
 /-- The box chart `B` **reads the stable set of `c` on its stable factor** in its box of radius
 `r`: every point `y` of the closed box of radius `r` whose reading `B.read y` lies in the stable
 set of `c` has unstable coordinate `y.2 = 0`. -/
@@ -1308,7 +1324,7 @@ theorem eventually_exists_read_zero_eq_of_mem_unstableSet {r₁ : ℝ}
       ∃ y ∈ closedBall (0 : B.unstable) r₁, B.read (0, y) = x := by
   have hr : 0 < r₁ := (norm_nonneg _).trans_lt hy₀
   filter_upwards [B.eventually_mem_source_and_mem
-    (hread ⟨mem_closedBall_self hr.le, mem_closedBall_zero_iff.2 hy₀.le⟩)
+    (B.addL_zero_left_mem_target hread hy₀.le)
     ((isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_self hr, mem_ball_zero_iff.2 hy₀⟩)]
     with x ⟨hx, hxb⟩ hxU
   have hxread := B.read_readStable_readUnstable hx
@@ -1336,14 +1352,14 @@ theorem eventually_readStable_eq_zero_iff_mem_unstableSet {r₁ : ℝ}
   have hr : 0 < r₁ := (norm_nonneg _).trans_lt hy₀
   filter_upwards [B.eventually_exists_read_zero_eq_of_mem_unstableSet hread hU hy₀,
     B.eventually_mem_source_and_mem
-      (hread ⟨mem_closedBall_self hr.le, mem_closedBall_zero_iff.2 hy₀.le⟩)
+      (B.addL_zero_left_mem_target hread hy₀.le)
       ((isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_self hr, mem_ball_zero_iff.2 hy₀⟩)]
     with w hw ⟨hsrc, hwb⟩
   refine ⟨fun h1 ↦ ?_, fun hu ↦ ?_⟩
   · rw [← B.read_readStable_readUnstable hsrc, h1]
     exact hU' _ (ball_subset_closedBall hwb.2)
   · obtain ⟨y, hy, rfl⟩ := hw hu
-    exact B.readStable_read (hread ⟨mem_closedBall_self hr.le, hy⟩)
+    exact B.readStable_read (B.addL_zero_left_mem_target hread (mem_closedBall_zero_iff.1 hy))
 
 /-- **Near the open stable factor, the stable set is read on it.** Let the box chart `B` read its
 box of radius `r₁` inside its chart, and let the points of that box whose reading lies in the
@@ -1359,7 +1375,7 @@ theorem eventually_exists_read_zero_eq_of_mem_stableSet {r₁ : ℝ}
       ∃ x ∈ closedBall (0 : B.stable) r₁, B.read (x, 0) = p := by
   have hr : 0 < r₁ := (norm_nonneg _).trans_lt hx₀
   filter_upwards [B.eventually_mem_source_and_mem
-    (hread ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self hr.le⟩)
+    (B.addL_zero_right_mem_target hread hx₀.le)
     ((isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_zero_iff.2 hx₀, mem_ball_self hr⟩)]
     with p ⟨hp, hpb⟩ hpS
   have hpread := B.read_readStable_readUnstable hp
@@ -1387,14 +1403,15 @@ theorem eventually_readUnstable_eq_zero_iff_mem_stableSet {r₁ : ℝ}
   have hr : 0 < r₁ := (norm_nonneg _).trans_lt hx₀
   filter_upwards [B.eventually_exists_read_zero_eq_of_mem_stableSet hread hS hx₀,
     B.eventually_mem_source_and_mem
-      (hread ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self hr.le⟩)
+      (B.addL_zero_right_mem_target hread hx₀.le)
       ((isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_zero_iff.2 hx₀, mem_ball_self hr⟩)]
     with w hw ⟨hsrc, hwb⟩
   refine ⟨fun h2 ↦ ?_, fun hs ↦ ?_⟩
   · rw [← B.read_readStable_readUnstable hsrc, h2]
     exact hS' _ (ball_subset_closedBall hwb.1)
   · obtain ⟨x, hx, rfl⟩ := hw hs
-    exact B.readUnstable_read (hread ⟨hx, mem_closedBall_self hr.le⟩)
+    exact B.readUnstable_read
+      (B.addL_zero_right_mem_target hread (mem_closedBall_zero_iff.1 hx))
 
 end RiemannianBundle
 
