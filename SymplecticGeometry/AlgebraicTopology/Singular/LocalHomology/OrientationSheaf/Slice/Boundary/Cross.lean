@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CrossA
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CrossOpenEmbedding
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalProduct
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChartComparison
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Coefficients
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Basic
 
 /-!
@@ -249,24 +249,11 @@ theorem productChartWithBoundaryCross_comp_ofSubsetMap_id {r : ℝ} (hr : 0 ≤ 
   rw [reassoc_of% key, whiskerRight_comp_tensorHom_assoc,
     localHomologyMulCrossAt_eq_comp_singularHomologyMap_prodComplSingletonIso]
   simp only [Category.assoc]
-  -- The change of coefficients `λ` commutes with the maps of local homology at `w`.
-  have hcoeff {M N : Type w} [TopologicalSpace M] [TopologicalSpace N] [T1Space N] {ι : M → N}
-      (hι : IsOpenEmbedding ι) (x : M) :
-      (localHomologyIsoOfIsOpenEmbedding (𝟙_ (ModuleCat.{w} k) ⊗ 𝟙_ (ModuleCat.{w} k)) hι x
-          n).hom ≫
-          TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom _ n =
-        TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom _ n ≫
-          (localHomologyIsoOfIsOpenEmbedding (𝟙_ (ModuleCat.{w} k)) hι x n).hom := by
-    rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyIsoOfIsOpenEmbedding_hom]
-    exact localHomologyMap_coefficient_naturality _ _ _ n
-  have hcoeff' := hcoeff he.productChartWithBoundary.open_source.isOpenEmbedding_subtypeVal
-    ⟨(u, d), hw⟩
-  rw [← Iso.eq_inv_comp, ← Category.assoc, ← Iso.comp_inv_eq] at hcoeff'
   -- The two sides agree up to the cross product at `(u, d)` and `TopPair.prodComplSingletonIso`.
   refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_))
-  rw [reassoc_of%
-      (hcoeff he.productChartWithBoundary.isOpenEmbedding_sourceRestrict ⟨(u, d), hw⟩),
-    reassoc_of% hcoeff']
+  -- The change of coefficients `λ` commutes with the maps of local homology at `w`.
+  rw [localHomologyIsoOfIsOpenEmbedding_hom_coefficient_naturality_assoc,
+    localHomologyIsoOfIsOpenEmbedding_inv_coefficient_naturality_assoc]
 
 end Cross
 
