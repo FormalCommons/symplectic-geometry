@@ -333,9 +333,7 @@ morphism of the triple `(X × Y, A × Y ∪ X × P, A × Y ∪ X × Q)` sends th
 the pairs to `(-1) ^ p` times the image of the cross product `a × δ b ∈ Hₙ'(X × P, A × P ∪ X × Q)`
 of the pairs `(X, A)` and `(P, Q)` under the inclusion of pairs
 `(X × P, A × P ∪ X × Q) ⟶ (A × Y ∪ X × P, A × Y ∪ X × Q)` (`TopCat.prodUnionInnerPairMap`), where
-`δ b ∈ H_q'(P, Q; S)` is the connecting morphism of the triple `(Y, P, Q)`. For `Q = ∅` this is
-`TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`, read in
-`Hₙ'(A × Y ∪ X × P)`. -/
+`δ b ∈ H_q'(P, Q; S)` is the connecting morphism of the triple `(Y, P, Q)`. -/
 theorem singularHomologyCrossRelPair_comp_singularHomologyδOfSubset {q' n' : ℕ}
     (hq : q' + 1 = q) (h' : p + q' = n')
     [PreservesColimitsOfShape WalkingParallelPair
