@@ -84,9 +84,10 @@ complex, homeomorphism and subcomplexes. This keeps the strata of the vertices, 
 chain-stratified exactly when the original one is. Gluing two triangulations needs this when the
 bijection of the common vertices is not monotone.
 
-When `M` is empty, the triangulating complex of a stratified PL triangulation has no faces, so
-every subcomplex is empty and the triangulation is chain-stratified. The reference triangulation
-with empty subcomplexes is then one
+When `M` is empty, the triangulating complex has no vertices and no faces
+(`SymplecticGeometry.OrderedTriangulation.notMem_K_of_isEmpty`), so every subcomplex of a
+stratified PL triangulation is empty and the triangulation is chain-stratified. The reference
+triangulation with empty subcomplexes is then one
 (`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.ofIsEmpty`); the union of
 the closed strata over the empty lower set is such a space.
 
@@ -693,20 +694,14 @@ section IsEmpty
 
 variable [IsEmpty M]
 
-/-- The triangulating complex of a stratified PL triangulation of an empty space has no faces: a
-face would carry a point of the space. -/
-theorem notMem_triangulation_K_of_isEmpty (σ : Finset T.triangulation.ι) :
-    σ ∉ T.triangulation.K.toPreAbstractSimplicialComplex := fun hσ =>
-  isEmptyElim (T.triangulation.e (AbstractSimplicialComplex.exists_support_eq hσ).choose)
-
 /-- Every subcomplex of a stratified PL triangulation of an empty space is empty. -/
 theorem subcomplex_eq_bot_of_isEmpty (s : I) : T.subcomplex s = ⊥ :=
-  le_bot_iff.mp fun σ hσ => (T.notMem_triangulation_K_of_isEmpty σ (T.subcomplex_le s hσ)).elim
+  le_bot_iff.mp fun σ hσ => (T.triangulation.notMem_K_of_isEmpty σ (T.subcomplex_le s hσ)).elim
 
 /-- Every stratified PL triangulation of an empty space is chain-stratified, since its
 triangulating complex has no faces. -/
 theorem isChainStratified_of_isEmpty : T.IsChainStratified := fun σ hσ =>
-  (T.notMem_triangulation_K_of_isEmpty σ hσ).elim
+  (T.triangulation.notMem_K_of_isEmpty σ hσ).elim
 
 variable (t₀ stratum)
 
