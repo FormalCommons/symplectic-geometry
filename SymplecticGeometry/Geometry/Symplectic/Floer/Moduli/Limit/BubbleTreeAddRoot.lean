@@ -153,17 +153,6 @@ theorem exists_eq_addRootEmb_of_parent_eq_some {a : T.ι} {r : (T.addRoot w₁).
   rw [addRootEmb_apply] at h
   exact graft_parent_eq_some_graftInr_iff.1 h
 
-/-- **A level of `T` keeps its number of children** in `addRoot T w₁`. -/
-theorem natCard_addRoot_parent_eq_some_addRootEmb (a : T.ι) :
-    Nat.card {r // (T.addRoot w₁).parent r = some (T.addRootEmb w₁ a)} =
-      Nat.card {j // T.parent j = some a} := by
-  refine (Nat.card_congr (Equiv.ofBijective (fun j : {j // T.parent j = some a} ↦
-    ⟨T.addRootEmb w₁ j.val, T.addRoot_parent_addRootEmb_of_parent_eq_some w₁ j.property⟩)
-    ⟨fun j j' h ↦ Subtype.ext ((T.addRootEmb w₁).injective (congrArg Subtype.val h)),
-      fun r ↦ ?_⟩)).symm
-  obtain ⟨j, hj, hja⟩ := T.exists_eq_addRootEmb_of_parent_eq_some w₁ r.property
-  exact ⟨⟨j, hja⟩, Subtype.ext hj.symm⟩
-
 section Sphere
 
 /-- **The spheres of `addRoot T w₁`** given spheres `u` on the levels of `T`: the constant map

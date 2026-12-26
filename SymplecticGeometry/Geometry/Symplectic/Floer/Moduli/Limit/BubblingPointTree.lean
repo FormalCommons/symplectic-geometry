@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointRootComponents
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.SimplexPoint
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeContraction
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Contract
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
 
 /-!
@@ -36,16 +36,14 @@ sphere `T.sphere T.root ∞` above the root of `T`: on it, they lie in the neck 
 on that tree. The components without a tree, whose total energy is `0`, are left out of these
 data (`BubbleLevelTree.IsLevelData.comp_injective`, `BubbleLevelTree.IsNeckData.comp_injective`).
 
-`BubbleLevelTree.exists_isAttached_sum_eq_of_isLevelData_isNeckData` then hangs the trees of the
-components on the levels and in the necks of `T.addRoot z`, with
-`BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
-(`BubbleTreeHang/Necks.lean`), as
+`BubbleLevelTree.exists_isAttached_sum_eq_of_isLevelData_isNeckData`
+(`BubbleTreeHang/Contract.lean`) then hangs the trees of the components on the levels and in the
+necks of `T.addRoot z`, as
 `Trajectory.exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees`
 (`SphereBubbleTree/ChildTrees.lean`) does for the children of a sphere component. Every level of
 the result but its root is stable, since `T` is stable; the new root, whose sphere is constant, is
-stable when it has at least two children, and is otherwise erased by
-`BubbleLevelTree.exists_root_contraction` (`BubbleTreeContraction.lean`), as in the proof of
-`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children`
+stable when it has at least two children, and is otherwise erased by a contraction, as in the
+proof of `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children`
 (`SphereBubbleTree/Merge.lean`).
 
 ## The almost complex structures and the energies
@@ -59,9 +57,6 @@ The trees of the components are for the structure `σ.J (L l).b₀`, and `T` for
 
 ## Main results
 
-* `SymplecticGeometry.Floer.BubbleLevelTree.exists_isAttached_sum_eq_of_isLevelData_isNeckData`:
-  trees hung on the levels and in the necks of a tree that is stable away from its root, with the
-  root contracted when it is not stable.
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`:
   the tree of a bubbling point of the limit cylinder with the trees of the root components that
   fall at it, in one stable tree of attached, smooth, pseudoholomorphic spheres whose energies add
@@ -83,76 +78,6 @@ open SymplecticGeometry (complexCurveOrientation IsConvergentRoot)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
 
 namespace SymplecticGeometry.Floer
-
-namespace BubbleLevelTree
-
-variable {w₀ : ℝ × ℝ} {M : Type*}
-
-/-- **Trees hung on the levels and in the necks of a tree, with an unstable root contracted.**
-Let `T` carry attached spheres `u`, with at least two children at every level other than its root
-whose sphere is constant, and with a level other than its root. Let the `b` of a finite type `s`
-carry level data on `T` (`IsLevelData`) and trees `S b` of attached spheres `V b` whose root
-sphere takes at `∞` the value of `u (l b)` at the limit of their points, and let the `a` of a
-finite type `t` carry neck data on `T` (`IsNeckData`) above levels `n a` other than the root, and
-trees `N a` of attached spheres `W a` whose root sphere takes at `∞` the value of `u (n a)` at
-`∞`. Let every level of the trees `S b` and `N a` with a constant sphere have at least two
-children.
-
-Then there is a tree `R` of attached spheres `U` whose root sphere takes at `∞` the value of
-`u T.root` at `∞`, with at least two children at every level whose sphere is constant, each of
-whose spheres is constant, a sphere of `T`, of some `S b` or of some `N a`, and over whose spheres
-a function `f` that vanishes on constant maps adds up to its sum over the spheres of `T`, of the
-`S b` and of the `N a`. -/
-theorem exists_isAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [Fintype s] [Fintype t]
-    (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u)
-    (hstab : ∀ a, a ≠ T.root → (∀ z z', u a z = u a z') →
-      2 ≤ Nat.card {c // T.parent c = Option.some a})
-    (hne : ∃ a, a ≠ T.root) (l : s → T.ι) {y : s → ℕ → ℝ × ℝ} {q : s → ℝ × ℝ}
-    {S : s → BubbleLevelTree 0} {V : ∀ b, (S b).ι → OnePoint ℂ → M}
-    (hV : ∀ b, (S b).IsAttached (V b)) (hl : T.IsLevelData u l y q fun b ↦ V b (S b).root ∞)
-    (hVS : ∀ b j, (∀ z z', V b j z = V b j z') → 2 ≤ Nat.card {r // (S b).parent r = Option.some j})
-    (n : t → T.ι) {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ} (hn : T.IsNeckData n p z)
-    (hnr : ∀ a, n a ≠ T.root) {w₁ : ℝ × ℝ} {N : t → BubbleLevelTree w₁}
-    {W : ∀ a, (N a).ι → OnePoint ℂ → M} (hW : ∀ a, (N a).IsAttached (W a))
-    (hWr : ∀ a, W a (N a).root ∞ = u (n a) ∞)
-    (hWS : ∀ a k, (∀ z z', W a k z = W a k z') →
-      2 ≤ Nat.card {x // (N a).parent x = Option.some k}) :
-    ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M), R.IsAttached U ∧
-      U R.root ∞ = u T.root ∞ ∧
-      (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-      (∀ X, (∃ m, U X = fun _ ↦ m) ∨ (∃ a, U X = u a) ∨ (∃ b j, U X = V b j) ∨
-        ∃ a k, U X = W a k) ∧
-      ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
-        ∑ X, f (U X) = ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) + ∑ a, ∑ k, f (W a k) := by
-  classical
-  obtain ⟨-, -, R, U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hneck⟩ :=
-    exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T hu l hV hl n hn
-  obtain ⟨k1, -, k3, kU, k4⟩ := hneck N hW hWr
-  -- No level of a neck is the root of `T`, so the root of the new tree is that of `R`.
-  have hroot : (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).root =
-      R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιT T.root) := by
-    refine (spliceAllNeckTrees_root_of_notMem fun ⟨a, ha⟩ ↦ hnr a ?_).trans (by rw [hH.root_eq])
-    rw [hH.root_eq, comp_apply] at ha
-    exact ιT.injective ha
-  have hU (a : T.ι) : replaceLeavesSphere
-      (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W
-      (R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιT a)) = u a := by
-    rw [replaceLeavesSphere_spliceAllNeckTreesInl, hH.inl.sphere_eq]
-  -- Every level of the new tree but its root is stable.
-  have hstab' : ∀ X, X ≠ (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).root →
-      (∀ z z', replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W
-          X z =
-        replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W X z') →
-      2 ≤ Nat.card {k // (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).parent k = Option.some X} :=
-    fun X hX ↦ k3 hVS hWS X fun c hc ↦ hstab c fun h ↦ hX (by rw [hroot, ← hc, h])
-  obtain ⟨a₀, ha₀⟩ := hne
-  obtain ⟨R', g, -, -, -, -, -, -, hA, hr, hS, hsum⟩ := exists_root_contraction _ k1 hstab'
-    (.inl ⟨_, fun h ↦ ha₀ (ιT.injective
-      (spliceAllNeckTreesInl_injective _ _ _ _ (h.trans hroot)))⟩)
-  exact ⟨R', _, hA, by rw [hr, hroot, hU], hS, fun X ↦ kU (g X),
-    fun f hf ↦ by rw [hsum f hf, k4 f hf]⟩
-
-end BubbleLevelTree
 
 namespace Trajectory
 
@@ -311,13 +236,12 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   -- Every level of `T.addRoot z` but its root is stable, since `T` is.
   have hstabT : ∀ a, a ≠ (T.addRoot z).root →
       (∀ w w', T.addRootSphere z T.sphere a w = T.addRootSphere z T.sphere a w') →
-      2 ≤ Nat.card {c // (T.addRoot z).parent c = Option.some a} := by
-    intro a ha hc
-    obtain rfl | ⟨b, rfl⟩ := BubbleLevelTree.eq_root_or_exists_addRootEmb_eq _ z a
-    · exact absurd rfl ha
-    rw [BubbleLevelTree.addRootSphere_addRootEmb] at hc
-    rw [BubbleLevelTree.natCard_addRoot_parent_eq_some_addRootEmb]
-    exact T.two_le_natCard_of_sphere_eq b (SmoothTwoForm.BubbleTreeLevels.isStable_iff.1 hTs b) hc
+      2 ≤ Nat.card {c // (T.addRoot z).parent c = Option.some a} :=
+    fun a ha hc ↦ BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq a
+      (fun _ hi _ ↦ absurd (hi ▸ BubbleLevelTree.graft_root ..).symm ha)
+      (fun _ b hb ↦ T.two_le_natCard_of_sphere_eq b
+        (SmoothTwoForm.BubbleTreeLevels.isStable_iff.1 hTs b) hb)
+      (BubbleLevelTree.addRootSphere_def (T := T.toBubbleLevelTree) z T.sphere ▸ hc)
   obtain ⟨R, U, hUA, hUr, hUS, hUV, hUsum⟩ :=
     BubbleLevelTree.exists_isAttached_sum_eq_of_isLevelData_isNeckData (T.addRoot z)
       (BubbleLevelTree.isAttached_addRootSphere _ z hTa) hstabT
