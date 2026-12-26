@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPoint
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.End
 import SymplecticGeometry.Analysis.Normed.Group.Pi
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelTransition
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transition
 
 /-!
 # The gluing through several boxes: the normal coordinates after the last box at a minimum end
