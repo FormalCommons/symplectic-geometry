@@ -111,14 +111,8 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
         ∃ (P : BubbleLevelTree p) (e : {b // l b = a ∧ q b = p} ↪ P.ι)
           (c : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ),
           P.IsRescalingTree (fun (b : {b // l b = a ∧ q b = p}) ν ↦ y b ν) p φ e c ε ∧
-          ∃ ιP : {x // x ∉ range e} → R.ι, Injective ιP ∧
-            (∀ x, P.parent x.val = none → R.parent (ιP x) = some (ιT a)) ∧
-            (∀ x x', P.parent x.val = some x'.val → R.parent (ιP x) = some (ιP x')) ∧
-            (∀ x, R.w (ιP x) = P.w x.val) ∧
-            (∀ x, U (ιP x) = fun _ ↦ u a (equivRealProdCLM.symm p : ℂ)) ∧
-            (∀ x, 2 ≤ Nat.card {r // R.parent r = some (ιP x)}) ∧
-            ∀ b x, P.parent (e b) = some x.val →
-              R.parent (ιS b (S b).root) = some (ιP x) ∧ R.w (ιS b (S b).root) = P.w (e b)) ∧
+          ∃ ιP, R.IsConstLevelsEmbedding U P e (ιT a) (u a (equivRealProdCLM.symm p : ℂ))
+            (fun b ↦ ιS b (S b).root) ιP) ∧
       ∃ (Rn : (r : range (ιT ∘ n)) → BubbleLevelTree (R.w r))
         (e : (r : range (ιT ∘ n)) → Option {a // (ιT ∘ n) a = r} ↪ (Rn r).ι)
         (c : (r : range (ιT ∘ n)) → (Rn r).ι → ℕ → ℝ × ℝ)
