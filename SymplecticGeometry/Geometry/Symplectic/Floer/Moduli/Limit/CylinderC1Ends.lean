@@ -32,6 +32,9 @@ vertex `v` of the end (`Limit/TrajectoryEnds.lean`). Both theorems apply
 which is therefore nondegenerate (`SymplecticGeometry.Floer.JHSimplex.isNondegenerate`), and so
 symplectic once it is closed.
 
+The citation of Lecture 1 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 1 (finite-energy Floer

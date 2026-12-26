@@ -48,6 +48,9 @@ limits at the ends ask for.
   for `Im ⟪·, ·⟫` on `R ≤ |s|`, in the form of the field `exists_isSymplecticFrame'` of
   `Floer.ThickenedTrajectory.CylinderFrame`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],

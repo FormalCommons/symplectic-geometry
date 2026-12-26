@@ -44,6 +44,9 @@ with the time and the point of `TM` as parameter), composed with the convergence
 * `SymplecticGeometry.Floer.TendstoLoopC1.tendsto_floerLinearization`: the covariant
   linearization converges to that of the stationary cylinder over the limit loop.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],

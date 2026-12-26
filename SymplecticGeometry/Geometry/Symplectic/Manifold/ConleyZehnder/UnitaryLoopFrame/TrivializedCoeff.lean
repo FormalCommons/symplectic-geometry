@@ -53,6 +53,9 @@ linearization at the stationary cylinder over `γ`, applied to `(s, t) ↦ ψ t 
   linearization at the stationary cylinder over the orbit, applied to the frame on a fixed vector
   `a`, is the frame applied to `-(i • T_t a)`, the term of order zero of `∂ₛ + i (∂ₜ - T_t)`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (the linearized operator at a

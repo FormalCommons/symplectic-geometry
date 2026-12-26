@@ -39,6 +39,9 @@ changes when `γ₀` and its frame are replaced by `γ₁` and `φ₁`, through 
 * `TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans_of_isCylinderFrame`: the index through the
   concatenation is the index through the first cylinder, read in the frame carried over the second.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (the Conley–Zehnder index of

@@ -73,6 +73,9 @@ each vector gives convergence in the operator norm, since `F` is finite-dimensio
 (`ContinuousLinearMap.tendsto_pointwise_iff_tendsto_of_finiteDimensional`). The coefficient field
 is then read with `TauCeti.Floer.stationaryJetCoeff_ofComplexModule`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of

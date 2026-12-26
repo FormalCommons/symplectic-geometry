@@ -64,6 +64,9 @@ The assembly follows `StableMap.LinearizationSplitting.isFredholm_sobolevL` and 
 library's `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add`, with two families of
 elliptic parts, on the cylinders and on the spheres, in place of one.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of

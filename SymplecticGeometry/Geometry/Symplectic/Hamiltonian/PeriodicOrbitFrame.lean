@@ -33,6 +33,9 @@ The derivative `P` of the time-one map at `γ 0` preserves `ω` at `γ 0`, since
   family `Ψ` of invertible maps such that `Φ t ∘ Ψ t` is a one-periodic symplectic frame along
   `γ`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (trivializations along
