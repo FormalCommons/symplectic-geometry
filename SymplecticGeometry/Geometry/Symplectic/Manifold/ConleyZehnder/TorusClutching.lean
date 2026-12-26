@@ -194,4 +194,177 @@ private theorem torusClutchingNumber_mul_two_pi_eq_of_square_frames [FiniteDimen
         (hmk' (z := (P _, 0)) (z' := p _) (Prod.ext rfl hP₀.symm) _)
       exact TotalSpace.ext (hu' _) (heq_of_eq (hper' _ _))
 
+omit [TopologicalSpace H] [ChartedSpace H M] [IsManifold I ∞ M] [TopologicalSpace M] in
+/-- The square glued from two maps that close up in `t` on the unit square closes up in `t`. -/
+private theorem rectangleTrans_apply_one_eq_zero {u u' : ℝ × ℝ → M}
+    (hs : ∀ t, u (0, t) = u' (0, t)) (hu : ∀ s : unitInterval, u (s, 1) = u (s, 0))
+    (hu' : ∀ s : unitInterval, u' (s, 1) = u' (s, 0)) (s : unitInterval) :
+    rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' ((s : ℝ), 1) =
+      rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' ((s : ℝ), 0) := by
+  have hβ₀ (r : ℝ) := Real.smoothTransition.nonneg r
+  have hβ₁ (r : ℝ) := Real.smoothTransition.le_one r
+  have h₁ : ∀ t, (u ∘ Prod.map (fun s ↦ 1 - s) id) (1, t) = u' (0, t) := fun t ↦ by
+    simpa using hs t
+  by_cases hy : (s : ℝ) ≤ 1 / 2
+  · rw [rectangleTrans_eq_left h₁ (by simp only; linarith),
+      rectangleTrans_eq_left h₁ (by simp only; linarith)]
+    exact hu ⟨1 - Real.smoothTransition (3 * s), by linarith [hβ₁ (3 * (s : ℝ))],
+      by linarith [hβ₀ (3 * (s : ℝ))]⟩
+  · rw [rectangleTrans_eq_right h₁ (by simp only; linarith),
+      rectangleTrans_eq_right h₁ (by simp only; linarith)]
+    exact hu' ⟨Real.smoothTransition (3 * s - 2), hβ₀ _, hβ₁ _⟩
+
+namespace SmoothTwoForm
+
+variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+  {ω₀ : SymplecticForm W}
+
+/-- **The change of two symplectic frames at the free end of two cylinders is a torus clutching
+number.** Let `u` and `u'` be maps of the plane that close up in `t` on the unit square, agree
+along the line `s = 0` and along the edge `s = 1`, so that the square
+`T = rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u'` glued from them is a map of the torus.
+Let `χ` and `χ'` be symplectic frames with model `(W, ω₀)` along `u` and `u'` on the unit square,
+periodic in `t` and equal along the edge `s = 0`. Then the Maslov index of the change of frame
+`t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge `s = 1` is the clutching number of the tangent bundle
+on `T`, for any almost complex structure `J` tamed by `σ` and any complex model `G`.
+
+The hypotheses `hγ`, `hγ'` and `hl`, that the restrictions of the frames to the edge `s = 1` are
+symplectic frames along `t ↦ u (1, t)` whose change of frame is a loop, follow from the others;
+they make the change of frame `TauCeti.SmoothTwoForm.transitionLoop` a loop. -/
+theorem IsSymplecticFrame.maslovIndex_transitionLoop_eq_torusClutchingNumber
+    [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M] (h : σ.IsNondegenerate)
+    (hJ : σ.Tames J) (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+    [Fact (finrank ℝ E = 2 * finrank ℂ G)] {u u' : ℝ × ℝ → M} {T : C(Fin 2 → unitInterval, M)}
+    (hT : ∀ y, T y = rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' ((y 0 : ℝ), (y 1 : ℝ)))
+    (hu : ∀ s : unitInterval, u (s, 1) = u (s, 0)) (hu' : ∀ s : unitInterval, u' (s, 1) = u' (s, 0))
+    (hseam : ∀ t : ℝ, u (0, t) = u' (0, t))
+    (hend : ∀ t : unitInterval, u (1, t) = u' (1, t))
+    {χ : ∀ z : unitInterval × unitInterval, W ≃L[ℝ] TangentSpace I (u (z.1, z.2))}
+    {χ' : ∀ z : unitInterval × unitInterval, W ≃L[ℝ] TangentSpace I (u' (z.1, z.2))}
+    (hχ : IsSymplecticFrame σ ω₀ (fun z : unitInterval × unitInterval ↦ u (z.1, z.2)) χ)
+    (hχ' : IsSymplecticFrame σ ω₀ (fun z : unitInterval × unitInterval ↦ u' (z.1, z.2)) χ')
+    (hper : ∀ s v, χ (s, 1) v = χ (s, 0) v) (hper' : ∀ s v, χ' (s, 1) v = χ' (s, 0) v)
+    (hseamχ : ∀ t v, χ (0, t) v = χ' (0, t) v)
+    (hγ : IsSymplecticFrame σ ω₀ (fun t : unitInterval ↦ u (1, t)) fun t ↦ χ (1, t))
+    (hγ' : IsSymplecticFrame σ ω₀ (fun t : unitInterval ↦ u (1, t)) fun t ↦ χ' (1, t))
+    (hl : (χ' (1, 0)).trans (χ (1, 0)).symm = (χ' (1, 1)).trans (χ (1, 1)).symm) :
+    ω₀.maslovIndex (transitionLoop hγ.continuous hγ'.continuous hl)
+        (apply_transitionLoop_apply hγ hγ' hl) =
+      torusClutchingNumber G (J.toContMDiff 0).toContinuousComplexStructure.Fiber T := by
+  let G₀ := EuclideanSpace ℂ (Fin (finrank ℝ E / 2))
+  have : Fact (finrank ℝ E = 2 * finrank ℂ G₀) := ⟨h.two_mul_finrank_euclideanSpace (u (0, 0))⟩
+  obtain ⟨J₀, hJ₀⟩ := h.exists_compatible
+  have hdim : finrank ℝ G₀ = finrank ℝ W := by
+    rw [finrank_real_of_complex, ← (this.out : finrank ℝ E = _)]
+    exact (χ (0, 0)).toLinearEquiv.finrank_eq.symm
+  obtain ⟨e, he⟩ := SymplecticForm.exists_isSymplectomorphism (imInnerSymplecticForm G₀) ω₀ hdim
+  set eC := e.toContinuousLinearEquiv
+  have heC : SymplecticForm.IsSymplectomorphism (imInnerSymplecticForm G₀) ω₀ eC.toLinearEquiv := he
+  have he' : ∀ v w, ω₀ (eC v) (eC w) = imInnerSymplecticForm G₀ v w := he.apply
+  have he'' : ∀ v w, imInnerSymplecticForm G₀ (eC.symm v) (eC.symm w) = ω₀ v w := fun v w ↦ by
+    simpa using (he' (eC.symm v) (eC.symm w)).symm
+  -- Unitary frames for `J₀`, determined pointwise by `χ` and `χ'`.
+  obtain ⟨φ, hφs, hφJ, -, hφf, hφpt⟩ :=
+    hJ₀.exists_unitary_isSymplecticFrame_of_isSymplecticFrame (hχ.trans eC he')
+  obtain ⟨φ', hφs', hφJ', -, hφf', hφpt'⟩ :=
+    hJ₀.exists_unitary_isSymplecticFrame_of_isSymplecticFrame (hχ'.trans eC he')
+  have hφper (s : unitInterval) (v : G₀) : φ (s, 1) v = φ (s, 0) v :=
+    hφpt (s, 1) (s, 0) (hu s) (fun v ↦ hper s (eC v)) v
+  have hφper' (s : unitInterval) (v : G₀) : φ' (s, 1) v = φ' (s, 0) v :=
+    hφpt' (s, 1) (s, 0) (hu' s) (fun v ↦ hper' s (eC v)) v
+  -- The unitarization of the `J₀`-linear part only depends on the point and on the frame there.
+  have hcongr {a b : M} (hab : a = b) (L : G₀ ≃L[ℝ] TangentSpace I a)
+      (L' : G₀ ≃L[ℝ] TangentSpace I b) (hL : ∀ v, L v = L' v) (v : G₀) :
+      (hJ₀.isNondegenerate.symplecticFormAt a).unitarization (J₀.almostComplexStructureAt a)
+          (complexLinearPart (Complex.smulIEquiv G₀).toLinearEquiv.toLinearMap
+            (J₀.almostComplexStructureAt a).toLinearMap L.toLinearMap) v =
+        (hJ₀.isNondegenerate.symplecticFormAt b).unitarization (J₀.almostComplexStructureAt b)
+          (complexLinearPart (Complex.smulIEquiv G₀).toLinearEquiv.toLinearMap
+            (J₀.almostComplexStructureAt b).toLinearMap L'.toLinearMap) v := by
+    subst hab
+    obtain rfl : L = L' := ContinuousLinearEquiv.ext (funext hL)
+    rfl
+  have hφseam (t : unitInterval) (v : G₀) : φ (0, t) v = φ' (0, t) v :=
+    (hφf (0, t) v).trans ((hcongr (a := u ((0 : unitInterval), t)) (b := u' ((0 : unitInterval), t))
+      (hseam t) (eC.trans (χ (0, t))) (eC.trans (χ' (0, t))) (fun v ↦ hseamχ t (eC v)) v).trans
+      (hφf' (0, t) v).symm)
+  -- Along the edge `s = 1` the unitary frames differ by complex-linear maps `k t`.
+  have hγφ : IsSymplecticFrame σ (imInnerSymplecticForm G₀) (fun t : unitInterval ↦ u (1, t))
+      fun t ↦ φ (1, t) :=
+    (hφs.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl
+  have hγφ' : IsSymplecticFrame σ (imInnerSymplecticForm G₀) (fun t : unitInterval ↦ u (1, t))
+      fun t ↦ φ' (1, t) :=
+    (hφs'.comp (Continuous.prodMk_right 1)).congr hend
+  obtain ⟨k, hkc, hk⟩ := J₀.exists_continuous_complex_frame_change
+    (f := fun t : unitInterval ↦ u (1, t)) hγφ'.continuous
+    hγφ.continuous (fun t v ↦ (hφJ' (1, t) v).trans (J₀.apply_congr (hend t).symm _))
+    (fun t v ↦ hφJ (1, t) v)
+  obtain ⟨θ, hθ⟩ := Circle.exists_lift
+    (⟨⟨fun t ↦ (k t).normalizedDet, hkc.normalizedDet⟩, rfl, rfl⟩ : Path _ _)
+  have hθk (t : unitInterval) : Circle.exp (θ t) = (k t).normalizedDet := hθ t
+  -- The clutching number is minus the winding of `det k`.
+  have hc := torusClutchingNumber_mul_two_pi_eq_of_square_frames (J := J₀) hT hu hu' hseam hend
+    hφs.continuous hφs'.continuous hφJ hφJ' hφper hφper' hφseam hk θ.continuous hθk
+  have hR (t : unitInterval) : T ![1, t] = T ![0, t] := by
+    rw [hT, hT]
+    simpa using (hend t).symm
+  have hTT (s : unitInterval) : T ![s, 1] = T ![s, 0] := by
+    rw [hT, hT]
+    simpa using rectangleTrans_apply_one_eq_zero hseam hu hu' s
+  rw [Tames.torusClutchingNumber_eq G G₀ hJ hJ₀.tames 0 0 T hR hTT] at hc
+  -- So is the Maslov index of the change of the unitary frames along the edge `s = 1`.
+  have hlφ := trans_symm_zero_eq_trans_symm_one (I := I) (γ := fun t : unitInterval ↦ u (1, t))
+    (χ := fun t ↦ φ (1, t)) (χ' := fun t ↦ φ' (1, t)) (fun v ↦ (hφper 1 v).symm)
+    (fun v ↦ (hφper' 1 v).symm)
+  let κ₀ := transitionLoop (γ := fun t : unitInterval ↦ u (1, t)) (χ := fun t ↦ φ (1, t))
+    (χ' := fun t ↦ φ' (1, t)) hγφ.continuous hγφ'.continuous hlφ
+  have hκ₀ := apply_transitionLoop_apply hγφ hγφ' hlφ
+  have hm := SymplecticForm.maslovIndex_imInnerSymplecticForm_mul_two_pi_eq κ₀ hκ₀ (k := k)
+    (fun t v ↦ (transitionLoop_apply _ _ hlφ t v).trans
+      (by rw [hk, ContinuousLinearEquiv.symm_apply_apply]))
+    θ.continuous hθk
+  rw [← (imInnerSymplecticForm G₀).maslovIndex_map_conj eC heC κ₀ hκ₀] at hm
+  -- The two changes of frame have the same Maslov index.
+  have hgt (t : unitInterval) (v : W) : transitionLoop (γ := fun t : unitInterval ↦ u (1, t))
+      (χ := fun t ↦ χ (1, t)) (χ' := fun t ↦ χ' (1, t)) hγ.continuous hγ'.continuous hl t v =
+      (χ (1, t)).symm (χ' (1, t) v) := transitionLoop_apply _ _ _ t v
+  have hκt (t : unitInterval) (v : G₀) : κ₀ t v = (φ (1, t)).symm (φ' (1, t) v) :=
+    transitionLoop_apply _ _ hlφ t v
+  have hφW := hφs.trans eC.symm he''
+  have hφW' := hφs'.trans eC.symm he''
+  let a : C(unitInterval × unitInterval, W →L[ℝ] W) :=
+    ⟨fun p ↦ (((eC.symm.trans (φ p)).trans (χ p).symm : W ≃L[ℝ] W) : W →L[ℝ] W),
+      continuous_trans_symm_of_continuous_frame hφW.continuous hχ.continuous⟩
+  let a' : C(unitInterval × unitInterval, W →L[ℝ] W) :=
+    ⟨fun p ↦ (((eC.symm.trans (φ' p)).trans (χ' p).symm : W ≃L[ℝ] W) : W →L[ℝ] W),
+      continuous_trans_symm_of_continuous_frame hφW'.continuous hχ'.continuous⟩
+  have hμ := SymplecticForm.maslovIndex_eq_of_mul_eq_mul a a' (hφW.apply_trans_symm_apply hχ)
+    (hφW'.apply_trans_symm_apply hχ') (fun s ↦ ?_) (fun s ↦ ?_) (fun t ↦ ?_) _ _
+    (apply_transitionLoop_apply hγ hγ' hl) (SymplecticForm.apply_path_map_conj_apply _ eC heC hκ₀)
+    (fun t ↦ ?_)
+  · rw [hμ]
+    refine Int.cast_injective (α := ℝ) (mul_right_cancel₀ Real.two_pi_pos.ne' ?_)
+    rw [hm, hc]
+  · ext w
+    change (χ (s, 0)).symm (φ (s, 0) (eC.symm w)) = (χ (s, 1)).symm (φ (s, 1) (eC.symm w))
+    rw [ContinuousLinearEquiv.symm_apply_eq, ← hper s, ContinuousLinearEquiv.apply_symm_apply,
+      hφper]
+  · ext w
+    change (χ' (s, 0)).symm (φ' (s, 0) (eC.symm w)) = (χ' (s, 1)).symm (φ' (s, 1) (eC.symm w))
+    rw [ContinuousLinearEquiv.symm_apply_eq, ← hper' s, ContinuousLinearEquiv.apply_symm_apply,
+      hφper']
+  · ext w
+    change (χ (0, t)).symm (φ (0, t) (eC.symm w)) = (χ' (0, t)).symm (φ' (0, t) (eC.symm w))
+    rw [ContinuousLinearEquiv.symm_apply_eq, hseamχ, ContinuousLinearEquiv.apply_symm_apply,
+      hφseam]
+  · ext w
+    simp only [a, a', κ₀, ContinuousMap.coe_mk, Path.map_coe, Function.comp_apply,
+      ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      hgt, hκt,
+      ContinuousLinearEquiv.trans_apply,
+      ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.symm_apply_apply]
+    exact congrArg (χ (1, t)).symm ((φ (1, t)).apply_symm_apply _).symm
+
+end SmoothTwoForm
+
 end TauCeti
