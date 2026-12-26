@@ -262,11 +262,11 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
     (fun _ _ _ h ↦ hpt h) (fun _ _ h ↦ by simp at h)
   let u := BubbleLevelTree.graftSphere (T := BubbleLevelTree.single 0) (site := fun _ ↦ ())
     (hpt := fun _ _ _ h ↦ hpt h) (hw := fun _ _ h ↦ by simp at h) (fun _ ↦ L.w₀) w
-  -- Each tree at a bubbling point is a subtree of `T`, hanging from its root.
-  have hsub (k : A ⊕ B) := BubbleLevelTree.graftInr_subtree (T := BubbleLevelTree.single 0)
-    (pt := pt) (S := S) (site := fun _ ↦ ()) (hpt := fun _ _ _ h ↦ hpt h)
-    (hw := fun _ _ h ↦ by simp at h)
-    (fun _ ↦ L.w₀) w k
+  -- Each tree at a bubbling point is a full subtree of `T`; its root hangs from the root of `T`
+  -- (`graft_parent_graftInr_root`).
+  have hsub (k : A ⊕ B) := BubbleLevelTree.isFullSubtreeEmbedding_graftInr
+    (T := BubbleLevelTree.single 0) (pt := pt) (S := S) (site := fun _ ↦ ())
+    (hpt := fun _ _ _ h ↦ hpt h) (hw := fun _ _ h ↦ by simp at h) (fun _ ↦ L.w₀) w k
   refine ⟨T, u, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [u, T]
   · refine BubbleLevelTree.forall_graftSphere_of_forall (fun _ ↦ L.contMDiff) fun k j ↦ ?_
