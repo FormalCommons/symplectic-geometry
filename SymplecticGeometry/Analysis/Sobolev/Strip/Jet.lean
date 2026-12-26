@@ -6,11 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.Strip.Jet
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
 # Norm bounds for jets on the strip
 
-Bounds on the norm of the jet `TauCeti.StripSobolev.jet` of a map `ℝ × ℝ → V`.
+Bounds on the norm of the jet `TauCeti.StripSobolev.jet` of a map `ℝ × ℝ → V`, and the invariance
+of the strip measure under the reflection `(s, t) ↦ (-s, t)`.
 
 ## Main results
 
@@ -20,6 +22,8 @@ Bounds on the norm of the jet `TauCeti.StripSobolev.jet` of a map `ℝ × ℝ �
 * `TauCeti.StripSobolev.norm_jet_smul_fst_le`: if `β` has derivative `β'` at `z.1` and `ξ` is
   differentiable at `z`, then the jet of `w ↦ β w.1 • ξ w` at `z` has norm at most
   `(|β z.1| + |β'|) ‖jet ξ z‖`.
+* `TauCeti.StripSobolev.measurePreserving_neg_fst_strip`: the reflection `(s, t) ↦ (-s, t)`
+  preserves `TauCeti.StripSobolev.stripMeasure`.
 
 ## Proof
 
@@ -28,7 +32,9 @@ The identity restates Tau Ceti's `TauCeti.StripSobolev.jet_smul_fst` through the
 `TauCeti.StripSobolev.norm_cutoffCoeff_le`. Tau Ceti's private lemma `norm_apply_jet_smul_fst_le`
 of `TauCeti/Analysis/Sobolev/Cylinder/Regularity.lean` proves a related bound, for an operator
 applied to the jet and under the hypothesis `0 ≤ β ≤ 1`, by splitting `jet_smul_fst` with the
-triangle inequality.
+triangle inequality. The proof of `TauCeti.StripSobolev.measurePreserving_neg_fst_strip` follows
+that of Tau Ceti's `TauCeti.StripSobolev.measurePreserving_add_strip`, with the reflection in
+place of the translation.
 
 The argument is standard and follows no particular published source.
 -/
@@ -56,6 +62,20 @@ theorem norm_jet_smul_fst_le {β : ℝ → ℝ} {β' : ℝ} {ξ : ℝ × ℝ →
     ‖jet (fun w ↦ β w.1 • ξ w) z‖ ≤ (|β z.1| + |β'|) * ‖jet ξ z‖ := by
   rw [jet_smul_fst_eq_cutoffCoeff hβ.differentiableAt hξ, ← hβ.deriv]
   exact (cutoffCoeff V β z).le_of_opNorm_le (norm_cutoffCoeff_le β z) _
+
+open MeasureTheory Set in
+/-- The reflection `(s, t) ↦ (-s, t)` preserves the measure of the strip `ℝ × [0, 1]`. -/
+theorem measurePreserving_neg_fst_strip :
+    MeasurePreserving (fun z : ℝ × ℝ ↦ (-z.1, z.2)) stripMeasure stripMeasure := by
+  have h : MeasurePreserving (fun z : ℝ × ℝ ↦ (-z.1, z.2)) volume volume :=
+    (Measure.measurePreserving_neg (volume : Measure ℝ)).prod (MeasurePreserving.id volume)
+  replace h := h.restrict_preimage
+    (MeasurableSet.univ.prod (measurableSet_Icc (a := (0 : ℝ)) (b := 1)))
+  have hpre : (fun z : ℝ × ℝ ↦ (-z.1, z.2)) ⁻¹' (univ ×ˢ Icc (0 : ℝ) 1) =
+      univ ×ˢ Icc (0 : ℝ) 1 := by
+    ext z
+    simp
+  rwa [hpre] at h
 
 end TauCeti.StripSobolev
 

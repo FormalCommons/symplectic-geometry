@@ -132,14 +132,13 @@ of `T t` to faces of the subcomplex of `t` in `S`, then `ψ.trans ρ` carries fa
 subcomplex of `t` in `T s` to faces of the subcomplex of `t` in `S`. This is the hypothesis `hρs` of
 `map_glueVertexEquiv_le`. -/
 theorem map_trans_le
-    (hψ : (T s).RealizesFaceFaceIso t (T t.val) ψ)
+    (hψ : ((T s).face t).triangulation.Realizes (T t.val).triangulation ψ (X.faceFaceIso s t))
     (hρ : (T t.val).triangulation.K.toPreAbstractSimplicialComplex.map
         (fun v => (ρ v : S.triangulation.ι)) ≤ S.subcomplex t.val) :
     ((T s).subcomplex t).toComplexOnVertices.toPreAbstractSimplicialComplex.map
         (ψ.trans ρ) ≤
       (S.subcomplex t.val).toComplexOnVertices.toPreAbstractSimplicialComplex := by
-  have hψK := (OrderedTriangulation.realizes_iff.mpr
-    (PLTriangulation.realizesFaceFaceIso_iff.mp hψ)).map_le
+  have hψK := hψ.map_le
   rintro _ ⟨σ, hσ, rfl⟩
   beta_reduce
   rw [PreAbstractSimplicialComplex.mem_faces, mem_toPreAbstractSimplicialComplex,
@@ -162,7 +161,7 @@ coordinates and `ρ` keeps points, then barycentric coordinates `w` on the verti
 subcomplex of `t` in `T s`, pushed forward into `T s` by the inclusion and into `S` along
 `ψ.trans ρ`, give the same point of `X`. This is the hypothesis `hρ` of `glueVertexEquiv`. -/
 theorem e_eq_e_trans (hTs : (T s).IsChainStratified)
-    (hψ : (T s).RealizesFaceFaceIso t (T t.val) ψ)
+    (hψ : ((T s).face t).triangulation.Realizes (T t.val).triangulation ψ (X.faceFaceIso s t))
     (hρ : ∀ (x : Realization (T t.val).triangulation.K) (y : Realization S.triangulation.K),
       y.val = Finsupp.mapDomain (fun v => (ρ v : S.triangulation.ι)) x.val →
         ((T t.val).triangulation.e x).val = (S.triangulation.e y).val)
@@ -196,7 +195,7 @@ theorem e_eq_e_trans (hTs : (T s).IsChainStratified)
   -- So `X.faceFaceIso s t` sends it to the point of `T t` with coordinates `w` pushed along `ψ`,
   -- which `ρ` identifies with the point of `S` that `y` gives.
   have h := hρ ((T t.val).triangulation.e.symm (X.faceFaceIso s t q)) y (by
-    rw [hy, PLTriangulation.realizesFaceFaceIso_iff.mp hψ q, hw]
+    rw [hy, OrderedTriangulation.realizes_iff.mp hψ q, hw]
     -- `⇑(ψ.trans ρ)` is `ρ ∘ ψ`.
     rw [Equiv.coe_trans]
     exact Finsupp.mapDomain_comp (v := w) (f := ⇑ψ)

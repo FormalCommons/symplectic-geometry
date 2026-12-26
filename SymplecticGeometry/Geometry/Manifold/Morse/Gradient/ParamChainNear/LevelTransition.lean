@@ -56,9 +56,12 @@ on a compact manifold, so the flow is defined at every time.
 * `SymplecticGeometry.eventually_flowTransition_neg_mgradient`: the transition of the negative
   gradient flow between two transverse sections on one orbit, and its reverse, are `C¹` near the
   base points, land in the sections, and are inverse to each other on them.
-* `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level`: the same for the two legs
-  from a transverse section through a level to a second transverse section, at a point that is
-  not critical.
+* `SymplecticGeometry.eventually_flowTransition_neg_mgradient_mem_level`: near `x`, the transition
+  to a level through `φ t₁ x` that is not critical lands on that level and on the orbit of the
+  point it moves.
+* `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level`: the same as the first, for
+  the two legs from a transverse section through a level to a second transverse section, at a
+  point that is not critical.
 * `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level_of_apply_eq`: for a section
   `h` through `φ T x` and its pullback `h ∘ φ T` through `x`, the points `y` near `x` that `φ T`
   carries into the level of `h` pass through the level `{f = f (φ t₁ x)}`, and the two
@@ -141,6 +144,28 @@ theorem eventually_flowTransition_neg_mgradient (hf : ContMDiff 𝓘(ℝ, E) �
       eventually_flowHittingTime hv hT' (hq' ▸ hh₁) (hq' ▸ h₁v)] with y hy hy'
     rw [flowTransition_apply, ← hq']
     exact ⟨hy, hy'.2⟩
+
+/-- **The transition to a regular level.** Let `z = φ t₁ x` not be a critical point of `f`. Then
+for every `y` near `x`, the transition `flowTransition (-∇f) f t₁ x y` lies on the level
+`{f = f z}` and on the orbit of `y`. -/
+theorem eventually_flowTransition_neg_mgradient_mem_level (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (t₁ : ℝ) {x : M} (hz : negGradientFlow g hf t₁ x ∉ criticalPoints 𝓘(ℝ, E) f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ᶠ y in 𝓝 x, f (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ x y) =
+        f (negGradientFlow g hf t₁ x) ∧
+      flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ x y ∈ (negGradientFlow g hf).orbit y := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- `x` is not critical either, since the flow fixes the critical points.
+  have hx : x ∉ criticalPoints 𝓘(ℝ, E) f := fun hx ↦ hz (by rwa [negGradientFlow_eq_self g hf hx])
+  have hfC : ∀ y, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 f y := fun _ ↦ (hf.of_le one_le_two).contMDiffAt
+  have hΦ : flowOf (-mgradient 𝓘(ℝ, E) f) = ⇑(negGradientFlow g hf) :=
+    flowOf_neg_mgradient_eq_negGradientFlow g hf
+  filter_upwards [(eventually_flowTransition_neg_mgradient g hf rfl (hfC x)
+    (deriv_self_comp_negGradientFlow_ne_zero g hf hx) (hfC _)
+    (deriv_self_comp_negGradientFlow_ne_zero g hf hz)).1] with y hy
+  refine ⟨hy.2, ?_⟩
+  rw [flowTransition_apply, hΦ]
+  exact ⟨_, rfl⟩
 
 /-- **From a transverse section through a level to a second transverse section.** Let `z` be a
 point on the level of a function `h₁`, `C¹` at `z`, along which the orbit of `z` moves with

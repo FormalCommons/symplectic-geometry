@@ -93,8 +93,7 @@ section VertexMap
 open PreAbstractSimplicialComplex AbstractSimplicialComplex
 
 variable (e : X ⟶ Y) {φ : X.triangulation.ι ↪ Y.triangulation.ι}
-  (hφ : ∀ x, (Y.triangulation.e.symm (e x)).val =
-    Finsupp.mapDomain φ (X.triangulation.e.symm x).val)
+  (hφ : X.triangulation.Realizes Y.triangulation φ e)
 
 include hφ
 
@@ -103,7 +102,8 @@ include hφ
 theorem support_e_symm_apply_eq_map (x : X) :
     (Y.triangulation.e.symm (e x)).val.support =
       (X.triangulation.e.symm x).val.support.map φ := by
-  rw [hφ, Finsupp.mapDomain_support_of_injective φ.injective, Finset.map_eq_image]
+  rw [OrderedTriangulation.realizes_iff.mp hφ, Finsupp.mapDomain_support_of_injective φ.injective,
+    Finset.map_eq_image]
 
 /-- If a map of vertices `φ` realizes `e`, it maps a finite set of vertices `σ` of `X` to a face
 of the triangulating complex of `Y` exactly when `σ` is a face of that of `X`. -/
@@ -120,7 +120,7 @@ theorem map_mem_triangulation_K_iff {σ : Finset X.triangulation.ι} :
   · intro hσ
     rw [Finset.map_eq_image]
     exact (SimplicialMap.map_le_iff _).mp
-      ((OrderedTriangulation.realizes_iff.mpr hφ).map_le) hσ
+      hφ.map_le hσ
 
 /-- If a map of vertices `φ` realizes `e`, a finite set of vertices `σ` of `X` is a face of the
 triangulating complex of `X` when its image `σ.map φ` is a face of that of `Y`. -/
@@ -141,8 +141,7 @@ theorem vertexMap_surjective : Function.Surjective φ := by
 /-- A map of vertices that realizes `e` is unique: it sends a vertex `v` to the vertex at which
 `e` puts the point at `v`. -/
 theorem vertexMap_unique {ψ : X.triangulation.ι ↪ Y.triangulation.ι}
-    (hψ : ∀ x, (Y.triangulation.e.symm (e x)).val =
-      Finsupp.mapDomain ψ (X.triangulation.e.symm x).val) : φ = ψ :=
+    (hψ : X.triangulation.Realizes Y.triangulation ψ e) : φ = ψ :=
   Function.Embedding.ext fun v => by
     obtain ⟨x, hx, -⟩ := X.exists_support_eq (X.triangulation.K.singleton_mem v)
     have h := (support_e_symm_apply_eq_map e hφ x).symm.trans (support_e_symm_apply_eq_map e hψ x)
@@ -183,7 +182,7 @@ theorem map_mem_pseudomanifoldBoundary_iff {σ : Finset X.triangulation.ι} {s :
 def vertexSimplicialMap :
     SimplicialMap X.triangulation.K.toPreAbstractSimplicialComplex
       Y.triangulation.K.toPreAbstractSimplicialComplex :=
-  SimplicialMap.ofMapLE φ ((OrderedTriangulation.realizes_iff.mpr hφ).map_le)
+  SimplicialMap.ofMapLE φ hφ.map_le
 
 /-- The simplicial map `vertexSimplicialMap e hφ` acts on vertices as `φ`. -/
 @[simp]
@@ -220,27 +219,24 @@ open AbstractSimplicialComplex
 section FaceOrderIso
 
 variable (f : X ⟶ Y) (e : X.triangulation.ι ≃ Y.triangulation.ι)
-  (he : ∀ x, (Y.triangulation.e.symm (f x)).val =
-    Finsupp.mapDomain e (X.triangulation.e.symm x).val)
+  (he : X.triangulation.Realizes Y.triangulation e f)
 
 include he
 
 /-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, its inverse realizes
 the inverse of `f`. -/
-theorem e_symm_inv_apply_val (y : Y) :
-    (X.triangulation.e.symm (inv f y)).val =
-      Finsupp.mapDomain e.symm (Y.triangulation.e.symm y).val := by
-  conv_rhs => rw [← IsIso.inv_hom_id_apply f y, he, ← Finsupp.mapDomain_comp, e.symm_comp_self,
-    Finsupp.mapDomain_id]
+theorem realizes_inv : Y.triangulation.Realizes X.triangulation e.symm (inv f) :=
+  OrderedTriangulation.realizes_iff.mpr fun y => by
+    conv_rhs => rw [← IsIso.inv_hom_id_apply f y, OrderedTriangulation.realizes_iff.mp he,
+      ← Finsupp.mapDomain_comp, e.symm_comp_self, Finsupp.mapDomain_id]
 
 /-- If equivalences of vertices `e` and `e'` realize isomorphisms of cells `f` and `g`, their
 composite realizes the composite `f ≫ g`. -/
-theorem e_symm_comp_apply_val (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.triangulation.ι)
-    (he' : ∀ y, (Z.triangulation.e.symm (g y)).val =
-      Finsupp.mapDomain e' (Y.triangulation.e.symm y).val) (x : X) :
-    (Z.triangulation.e.symm ((f ≫ g) x)).val =
-      Finsupp.mapDomain (e.trans e') (X.triangulation.e.symm x).val := by
-  rw [ConcreteCategory.comp_apply, he', he, ← Finsupp.mapDomain_comp, Equiv.coe_trans]
+theorem realizes_comp (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.triangulation.ι)
+    (he' : Y.triangulation.Realizes Z.triangulation e' g) :
+    X.triangulation.Realizes Z.triangulation (e.trans e') (f ≫ g) := by
+  rw [Equiv.coe_trans, ConcreteCategory.coe_comp]
+  exact he'.comp he
 
 /-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, it maps the faces of
 the triangulating complex of `X` onto those of `Y`. -/
@@ -340,12 +336,10 @@ theorem ofVertexEquiv_idxIso : Iso.idxIso (ofVertexEquiv g h hg) = h :=
 
 /-- An isomorphism of cells `f` that an equivalence of vertices `g` realizes is the isomorphism
 `ofVertexEquiv g h hg`, for every order isomorphism of strata `h` with the compatibility `hg`. -/
-theorem eq_ofVertexEquiv (f : X ⟶ Y)
-    (hf : ∀ x, (Y.triangulation.e.symm (f x)).val =
-      Finsupp.mapDomain g (X.triangulation.e.symm x).val) :
+theorem eq_ofVertexEquiv (f : X ⟶ Y) (hf : X.triangulation.Realizes Y.triangulation g f) :
     f = ofVertexEquiv g h hg :=
   ConcreteCategory.hom_ext _ _ fun x => Y.triangulation.e.symm.injective <| Subtype.ext <| by
-    rw [hf, e_symm_ofVertexEquiv_apply_val]
+    rw [OrderedTriangulation.realizes_iff.mp hf, e_symm_ofVertexEquiv_apply_val]
 
 end OfVertexEquiv
 
@@ -353,11 +347,11 @@ end Iso
 
 /-- The bijection of the vertices of the face at `t` of the face of `X` at `s` with those of the
 face of `X` at `t.val`: the inclusion `faceFaceVertexEmb`, which realizes `faceFaceIso`
-(`face_e_symm_faceFaceIso_val`) and is therefore onto. -/
+(`realizes_faceFaceIso`) and is therefore onto. -/
 noncomputable def faceFaceVertexEquiv (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
     ((X.face s).face t).triangulation.ι ≃ (X.face t.val).triangulation.ι :=
   Equiv.ofBijective _ ⟨(X.faceFaceVertexEmb s t).injective,
-    Iso.vertexMap_surjective _ (X.face_e_symm_faceFaceIso_val s t)⟩
+    Iso.vertexMap_surjective _ (X.realizes_faceFaceIso s t)⟩
 
 @[simp]
 theorem coe_faceFaceVertexEquiv (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
