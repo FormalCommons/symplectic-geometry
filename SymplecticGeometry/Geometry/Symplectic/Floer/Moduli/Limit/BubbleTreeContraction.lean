@@ -32,6 +32,12 @@ nonconstant levels, with the same value at `∞` of the root's sphere, on which 
 has at least two children. This is the contraction of the unstable components of a stable map in
 McDuff and Salamon's Section 5.1, done here directly on the tree of levels.
 
+When only the root can be unstable, a single erasure suffices, and
+`SymplecticGeometry.Floer.BubbleLevelTree.exists_root_contraction` keeps track of more: the
+parents and bubbling points of the remaining levels are those of the original tree, so that the
+subtrees hanging from its other levels survive unchanged, and the sums over the levels of any
+function that vanishes on constant maps stay the same.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.erase`: the tree with a level of at most one child
@@ -52,6 +58,8 @@ McDuff and Salamon's Section 5.1, done here directly on the tree of levels.
   constant, the other spheres stay attached.
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_contraction`: the contraction of all constant
   levels with fewer than two children.
+* `SymplecticGeometry.Floer.BubbleLevelTree.exists_root_contraction`: the erasure of a constant
+  root with fewer than two children from a tree that is stable at its other levels.
 
 ## References
 
@@ -338,6 +346,87 @@ theorem exists_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ
     exact ⟨b, by simp [hb]⟩
   · push Not at hs
     exact ⟨T, id, Function.injective_id, fun a _ ↦ ⟨a, rfl⟩, hu, rfl, hs⟩
+
+/-- **Erasing an unstable constant root.** Let `u` be attached spheres on a rooted tree of bubble
+levels `T` such that every level other than the root with a constant sphere has at least two
+children, and such that `T` has a level other than its root or the sphere of the root is not
+constant. Then there are a rooted tree `T'` and an injective map `f` from its levels to those of
+`T` such that:
+
+* every level of `T` other than its root is `f b` for a level `b` of `T'`, and so is the root
+  when its sphere is not constant or it has at least two children;
+* `f` reads the parents of `T'` off `T`: `b'` is the parent of `b` in `T'` exactly when `f b'` is
+  the parent of `f b` in `T`;
+* the root of `T'` goes to the root of `T` or to a child of it, and every other level `b` of `T'`
+  has the bubbling point `T.w (f b)`;
+* the spheres `u (f b)` are attached on `T'`, and the sphere of the root of `T'` takes at `∞` the
+  value of the sphere of the root of `T`;
+* every level of `T'` with a constant sphere has at least two children;
+* for every `F` that vanishes on constant maps, the sum of `F (u (f b))` over the levels of `T'`
+  is the sum of `F (u a)` over the levels of `T`.
+
+The proof takes `T'` to be `T` when the root is stable; otherwise the root has a constant sphere
+and exactly one child, and it takes `T.erase T.root`, in which that child becomes the root.
+Since `f` matches the parents, a subtree of `T` hanging from a level other than its root is the
+image under `f` of the subtree of `T'` hanging from the corresponding level, with the same
+bubbling points below its top. -/
+theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ → M}
+    (hu : T.IsAttached u)
+    (hstab : ∀ a, a ≠ T.root → (∀ z z', u a z = u a z') →
+      2 ≤ Nat.card {c // T.parent c = some a})
+    (hne : (∃ a, a ≠ T.root) ∨ ¬ ∀ z z', u T.root z = u T.root z') :
+    ∃ (T' : BubbleLevelTree w₀) (f : T'.ι → T.ι), Function.Injective f ∧
+      (∀ a, a ≠ T.root → a ∈ Set.range f) ∧
+      (((∀ z z', u T.root z = u T.root z') → 2 ≤ Nat.card {c // T.parent c = some T.root}) →
+        T.root ∈ Set.range f) ∧
+      (∀ b b', T'.parent b = some b' ↔ T.parent (f b) = some (f b')) ∧
+      (f T'.root = T.root ∨ T.parent (f T'.root) = some T.root) ∧
+      (∀ b, b ≠ T'.root → T'.w b = T.w (f b)) ∧
+      T'.IsAttached (fun b ↦ u (f b)) ∧ u (f T'.root) ∞ = u T.root ∞ ∧
+      (∀ b, (∀ z z', u (f b) z = u (f b) z') → 2 ≤ Nat.card {c // T'.parent c = some b}) ∧
+      ∀ {β : Type*} [AddCommMonoid β] (F : (OnePoint ℂ → M) → β), (∀ m, F (fun _ ↦ m) = 0) →
+        ∑ b, F (u (f b)) = ∑ a, F (u a) := by
+  by_cases hs : (∀ z z', u T.root z = u T.root z') ∧ Nat.card {c // T.parent c = some T.root} < 2
+  · obtain ⟨hc, hlt⟩ := hs
+    have hsub : ∀ ⦃b b'⦄, T.parent b = some T.root → T.parent b' = some T.root → b = b' :=
+      fun b b' hb hb' ↦ congrArg Subtype.val
+        (((Finite.card_le_one_iff_subsingleton (α := {c // T.parent c = some T.root})).1
+          (by omega)).elim ⟨b, hb⟩ ⟨b', hb'⟩)
+    have hroot : T.root = T.root → ∃ b, T.parent b = some T.root := by
+      refine fun _ ↦ by_contra fun hb ↦ ?_
+      push Not at hb
+      rcases hne with ⟨a, ha⟩ | hne
+      exacts [ha (T.eq_root_of_forall_parent_ne_some_root hb a), hne hc]
+    have hpar (b b' : (T.erase T.root hsub hroot).ι) :
+        (T.erase T.root hsub hroot).parent b = some b' ↔
+          T.parent (eraseEquiv b).val = some (eraseEquiv b').val := by
+      simp [parent_root]
+    refine ⟨T.erase T.root hsub hroot, fun b ↦ (eraseEquiv b).val,
+      Subtype.val_injective.comp eraseEquiv.injective,
+      fun a ha ↦ ⟨eraseEquiv.symm ⟨a, ha⟩, by simp⟩, fun h ↦ absurd (h hc) (by omega), hpar,
+      .inr (by simp only [erase_root]; exact T.parent_eraseRoot_val_of_eq rfl), fun b hb ↦ ?_,
+      hu.erase hc, hu.erase_root_infty hc, fun b hb ↦ ?_, fun F hF ↦ ?_⟩
+    · have hn : T.parent (eraseEquiv b).val ≠ some T.root := fun h ↦ hb <|
+        eq_erase_root_iff.2 (Subtype.ext (hsub h (T.parent_eraseRoot_val_of_eq rfl)))
+      rw [erase_w, eraseW_apply, ite_eq_right hn]
+    · refine (hstab _ (eraseEquiv b).property hb).trans
+        (Nat.card_le_card_of_surjective
+          (fun c ↦ ⟨(eraseEquiv c.val).val, (hpar _ _).1 c.property⟩) fun c ↦ ?_)
+      have hc' : c.val ≠ T.root := fun e ↦ by simpa [e, parent_root] using c.property
+      exact ⟨⟨eraseEquiv.symm ⟨c.val, hc'⟩, (hpar _ _).2 (by simpa using c.property)⟩, by simp⟩
+    · classical
+      rw [Fintype.sum_equiv eraseEquiv _ (fun a : {a // a ≠ T.root} ↦ F (u a.val)) fun _ ↦ rfl,
+        ← Fintype.sum_subtype_add_sum_subtype (· ≠ T.root) fun a ↦ F (u a),
+        Finset.sum_eq_zero (s := .univ) (f := fun a : {a // ¬a ≠ T.root} ↦ F (u a.val))
+          fun a _ ↦ ?_, add_zero]
+      rw [show a.val = T.root from not_not.1 a.property, funext fun z ↦ hc z ∞]
+      exact hF _
+  · refine ⟨T, id, Function.injective_id, fun a _ ↦ ⟨a, rfl⟩, fun _ ↦ ⟨_, rfl⟩,
+      fun _ _ ↦ Iff.rfl, .inl rfl, fun _ _ ↦ rfl, hu, rfl, fun b hb ↦ ?_, fun _ _ ↦ rfl⟩
+    by_cases hb' : b = T.root
+    · subst hb'
+      exact not_lt.1 fun h ↦ hs ⟨hb, h⟩
+    · exact hstab b hb' hb
 
 end BubbleLevelTree
 
