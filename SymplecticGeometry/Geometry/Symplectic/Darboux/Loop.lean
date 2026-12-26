@@ -42,6 +42,9 @@ with `χ_t^* σ_t = ω₀` on a common ball, and `κ t = κ⁰ t ∘ χ_t`.
 
 ## Main results
 
+* `SymplecticGeometry.IsDarbouxLoopChart`: a periodic family of Darboux charts along a loop on a
+  ball, with a given derivative at the loop; `IsDarbouxLoopChart.isInvertible_mfderiv`: its charts
+  have invertible derivatives on the ball when `F` has the dimension of `M`.
 * `TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq`: a smooth
   periodic family of Darboux charts along a loop with a prescribed derivative at the loop.
 
@@ -53,8 +56,55 @@ with `χ_t^* σ_t = ω₀` on a common ball, and `κ t = κ⁰ t ∘ χ_t`.
 
 public section
 
-open Set Function Metric SymplecticGeometry
+open Set Function Metric SymplecticGeometry TauCeti
 open scoped Manifold ContDiff Topology
+
+namespace SymplecticGeometry
+
+section IsDarbouxLoopChart
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+
+/-- **A periodic family of Darboux charts along a loop.** Let `ω₀` be a symplectic form on the
+real vector space `F`, `θ` a two-form on `M`, `γ : ℝ → M` a loop and `Φ t : F →L[ℝ] E` linear
+maps. The predicate says that `ρ > 0` and that `κ : ℝ × F → M` is smooth on
+`univ ×ˢ ball 0 ρ`, of period `1` in `t`, with `κ (t, 0) = γ t` and the derivative of `κ (t, ·)`
+at `0` equal to `Φ t`, and that each `κ (t, ·)` is injective on `ball 0 ρ`, has an open image,
+and is a symplectic map there from the constant form `ω₀` to `θ`. -/
+structure IsDarbouxLoopChart (ω₀ : SymplecticForm F) (θ : SmoothTwoForm I M) (γ : ℝ → M)
+    (Φ : ℝ → F →L[ℝ] E) (ρ : ℝ) (κ : ℝ × F → M) : Prop where
+  /-- The radius of the ball of the charts is positive. -/
+  pos : 0 < ρ
+  /-- The chart family is smooth on `univ ×ˢ ball 0 ρ`. -/
+  contMDiffOn : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ ball 0 ρ)
+  /-- The chart family has period `1` in `t`. -/
+  periodic : ∀ t y, κ (t + 1, y) = κ (t, y)
+  /-- The chart at time `t` sends `0` to `γ t`. -/
+  apply_zero : ∀ t, κ (t, 0) = γ t
+  /-- The derivative at `0` of the chart at time `t` is `Φ t`. -/
+  mfderiv_zero : ∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = Φ t
+  /-- Each chart is injective on the ball. -/
+  injOn : ∀ t, InjOn (fun y ↦ κ (t, y)) (ball 0 ρ)
+  /-- Each chart has an open image on the ball. -/
+  isOpen_image : ∀ t, IsOpen ((fun y ↦ κ (t, y)) '' ball 0 ρ)
+  /-- Each chart is symplectic on the ball, from the constant form `ω₀` to `θ`. -/
+  isSymplecticMapOn : ∀ t, ω₀.constSmooth.IsSymplecticMapOn θ (fun y ↦ κ (t, y)) (ball 0 ρ)
+
+/-- If `F` and the model space `E` of `M` have the same finite dimension, then the derivative of
+each chart of a periodic family of Darboux charts is invertible at every point of the ball. -/
+theorem IsDarbouxLoopChart.isInvertible_mfderiv [FiniteDimensional ℝ E]
+    {ω₀ : SymplecticForm F} {θ : SmoothTwoForm I M} {γ : ℝ → M} {Φ : ℝ → F →L[ℝ] E} {ρ : ℝ}
+    {κ : ℝ × F → M} (h : IsDarbouxLoopChart ω₀ θ γ Φ ρ κ)
+    (hF : Module.finrank ℝ F = Module.finrank ℝ E) (t : ℝ) (y : F) (hy : y ∈ ball 0 ρ) :
+    (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible :=
+  (h.isSymplecticMapOn t).isInvertible_mfderiv ω₀.isNondegenerate_constSmooth hF hy
+
+end IsDarbouxLoopChart
+
+end SymplecticGeometry
 
 namespace TauCeti.SmoothForm.IsClosed
 
@@ -68,11 +118,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 σ-compact Hausdorff boundaryless smooth manifold `M`, `F` a real vector space of finite
 dimension with a symplectic form `ω₀`, `γ : ℝ → M` of period `1`, and `Φ t : F →L[ℝ] E` of
 period `1` and bijective, with each `t ↦ Φ t v`, read in `T_{γ t} M`, smooth in the tangent
-bundle, and with `θ (Φ t v, Φ t w) = ω₀ (v, w)` at `γ t`. Then there are `ρ > 0` and
-`κ : ℝ × F → M`, smooth on `univ ×ˢ ball 0 ρ`, with `κ (t + 1, y) = κ (t, y)`, `κ (t, 0) = γ t`
-and the derivative of `κ (t, ·)` at `0` equal to `Φ t`, such that each `κ (t, ·)` is injective on
-`ball 0 ρ`, has an open image, and is a symplectic map there from the constant form `ω₀` to
-`θ`. -/
+bundle, and with `θ (Φ t v, Φ t w) = ω₀ (v, w)` at `γ t`. Then there are `ρ` and `κ : ℝ × F → M`
+forming a periodic family of Darboux charts along `γ` with derivative `Φ t` at `0`, in the sense
+of `SymplecticGeometry.IsDarbouxLoopChart`: `ρ > 0`, `κ` is smooth on `univ ×ˢ ball 0 ρ`, with
+`κ (t + 1, y) = κ (t, y)`, `κ (t, 0) = γ t` and the derivative of `κ (t, ·)` at `0` equal to
+`Φ t`, and each `κ (t, ·)` is injective on `ball 0 ρ`, has an open image, and is a symplectic map
+there from the constant form `ω₀` to `θ`. -/
 theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (hθ : θ.IsClosed)
     (ω₀ : SymplecticForm F) {γ : ℝ → M} {Φ : ℝ → F →L[ℝ] E}
     (hγ : Periodic γ 1) (hΦ : Periodic Φ 1)
@@ -80,13 +131,7 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
       (fun t ↦ (Bundle.TotalSpace.mk' E (γ t) (Φ t v) : TangentBundle I M)))
     (hΦb : ∀ t, Bijective (Φ t))
     (hΦθ : ∀ t v w, θ.eval₂ (γ t) (Φ t v) (Φ t w) = ω₀ v w) :
-    ∃ ρ : ℝ, 0 < ρ ∧ ∃ κ : ℝ × F → M,
-      ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ ball 0 ρ) ∧
-      (∀ t y, κ (t + 1, y) = κ (t, y)) ∧ (∀ t, κ (t, 0) = γ t) ∧
-      (∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = Φ t) ∧
-      (∀ t, InjOn (fun y ↦ κ (t, y)) (ball 0 ρ)) ∧
-      (∀ t, IsOpen ((fun y ↦ κ (t, y)) '' ball 0 ρ)) ∧
-      ∀ t, ω₀.constSmooth.IsSymplecticMapOn θ (fun y ↦ κ (t, y)) (ball 0 ρ) := by
+    ∃ ρ : ℝ, ∃ κ : ℝ × F → M, IsDarbouxLoopChart ω₀ θ γ Φ ρ κ := by
   obtain ⟨r, hr, κ₀, hκs, hκp, hκγ, hκd, hκinj, -, hκloc⟩ :=
     exists_loopChart hγ hΦ hΦs hΦb
   -- each `κ⁰ t` is smooth near every point of the ball
@@ -121,7 +166,7 @@ theorem exists_periodic_isSymplecticMapOn_mfderiv_eq {θ : SmoothTwoForm I M} (h
   obtain ⟨χ, hχs, hχp, hχ0, hχd, ρ, hρ, hχρ⟩ :=
     exists_periodic_diffeomorph_compContinuousLinearMap_fderiv_eq_of_extDeriv_eq_zero
       hr hσp hσ hdσ hσ0 hnd
-  refine ⟨ρ, hρ, fun q ↦ κ₀ (q.1, χ q.1 q.2), ?_, fun t y ↦ ?_, fun t ↦ ?_, fun t ↦ ?_,
+  refine ⟨ρ, fun q ↦ κ₀ (q.1, χ q.1 q.2), hρ, ?_, fun t y ↦ ?_, fun t ↦ ?_, fun t ↦ ?_,
     fun t y₁ hy₁ y₂ hy₂ h ↦ (χ t).injective (hκinj t ((hχρ t).1 hy₁) ((hχρ t).1 hy₂) h),
     fun t ↦ ?_, fun t ↦ SmoothTwoForm.isSymplecticMapOn_iff_mpullback_apply.2 fun y hy ↦ ?_⟩
   · have h : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, F)) (𝓘(ℝ).prod 𝓘(ℝ, F)) ∞

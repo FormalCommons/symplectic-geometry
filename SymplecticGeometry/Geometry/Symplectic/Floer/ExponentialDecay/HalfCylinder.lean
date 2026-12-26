@@ -8,10 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
+public import SymplecticGeometry.Geometry.Symplectic.Darboux.Loop
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.PeriodicFamily
-import SymplecticGeometry.Geometry.Symplectic.Darboux.Loop
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart.Structure
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.SecondOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndEnergy
@@ -50,9 +50,16 @@ exponential decay of `u` towards `γ` (see [Salamon1999], Lecture 2).
   `SymplecticGeometry.Floer`:
   if moreover `γ 0` is a nondegenerate fixed point of the time-one map, then `v`, its first and
   its second derivatives are at most `C e^{-κ' s}` for `s` large, for some `κ' > 0`.
+* `IsLoopChartAtTop` and `IsLoopChartAtBot`, in the namespace `SymplecticGeometry.Floer`: chart
+  data `ρ`, `ψ`, `κ`, `a`, `v` for a cylinder `u` at `+∞` and at `-∞`, in which `κ` is a periodic
+  family of Darboux charts along `γ` (`SymplecticGeometry.IsDarbouxLoopChart`), `ψ` a loop of
+  unitary frames, and `u (s, t) = κ (t, v (s, t))` past `a` with `v` decaying exponentially; with
+  `isInvertible_mfderiv`, the charts have invertible derivatives on the ball, and
+  `eventually_norm_lt`, `v → 0` uniformly in `t` along the end.
 * `exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`,
   in the namespace `SymplecticGeometry.Floer`: for `J₀` compatible with `ω`, the same decay
-  with `ψ` and `κ` constructed rather than given. The loop of unitary frames is
+  with `ψ` and `κ` constructed rather than given, as chart data `IsLoopChartAtTop`. The loop of
+  unitary frames is
   `SymplecticGeometry.exists_isUnitaryLoopFrame`, and the Darboux family along it is
   `TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq`.
 * `exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot`,
@@ -416,13 +423,112 @@ theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTo
   · rw [add_mul]
     exact add_le_add (ha₂ s ((le_max_right a a₂).trans (by linarith)) t) (hC' s t hs.le)
 
+/-! ### Chart data at an end of a half-cylinder -/
+
+/-- **Chart data for a cylinder at `+∞`.** Let `ω` be a two-form on `M`, `J₀` an almost complex
+structure, `γ : ℝ → M` a loop and `u : ℝ × ℝ → M`. The predicate says that `κ : ℝ × F → M` is a
+periodic family of Darboux charts along `γ` on the ball of radius `ρ`, from `Im ⟪·, ·⟫` to `ω`,
+with derivative `ψ t` at `0` (`SymplecticGeometry.IsDarbouxLoopChart`); that `ψ` is a loop of
+unitary frames along `γ` for `ω` and `J₀`; that `v` is smooth on `Ioi a ×ˢ univ` and of period one
+in `t`, with `‖v (s, t)‖ < ρ` and `u (s, t) = κ (t, v (s, t))` for `s > a`; and that
+`‖v (s, t)‖ + ‖D v (s, t)‖ + ‖D² v (s, t)‖ ≤ C e^{-κ' s}` for all `s > a` and all `t`, for some
+constants `κ' > 0` and `C`. -/
+structure IsLoopChartAtTop (ω : SmoothTwoForm I M) (J₀ : SmoothAlmostComplexStructure I M)
+    (γ : ℝ → M) (u : ℝ × ℝ → M) (ρ : ℝ) (ψ : ℝ → F →L[ℝ] E) (κ : ℝ × F → M) (a : ℝ)
+    (v : ℝ × ℝ → F) : Prop extends IsDarbouxLoopChart (imInnerSymplecticForm F) ω γ ψ ρ κ where
+  /-- `ψ` is a loop of unitary frames along `γ`. -/
+  isUnitaryLoopFrame : IsUnitaryLoopFrame ω J₀ γ ψ
+  /-- The map `v` is smooth on `Ioi a ×ˢ univ`. -/
+  contDiffOn : ContDiffOn ℝ (⊤ : ℕ∞) v (Ioi a ×ˢ univ)
+  /-- The map `v` has period one in `t`. -/
+  periodic_snd : ∀ s t, v (s, t + 1) = v (s, t)
+  /-- For `s > a`, `v (s, t)` lies in the ball of radius `ρ`. -/
+  norm_lt : ∀ s > a, ∀ t, ‖v (s, t)‖ < ρ
+  /-- For `s > a`, the cylinder at `(s, t)` is `κ (t, v (s, t))`. -/
+  apply_eq : ∀ s > a, ∀ t, u (s, t) = κ (t, v (s, t))
+  /-- The map `v` decays exponentially with its first and second derivatives. -/
+  exists_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp : ∃ κ' > 0, ∃ C, ∀ s > a, ∀ t,
+    ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
+      C * Real.exp (-(κ' * s))
+
+/-- **Chart data for a cylinder at `-∞`.** The predicate `IsLoopChartAtTop` at `-∞`: `κ` is a
+periodic family of Darboux charts along `γ` on the ball of radius `ρ`, from `Im ⟪·, ·⟫` to `ω`,
+with derivative `ψ t` at `0`; `ψ` is a loop of unitary frames along `γ` for `ω` and `J₀`; `v` is
+smooth on `Iio a ×ˢ univ` and of period one in `t`, with `‖v (s, t)‖ < ρ` and
+`u (s, t) = κ (t, v (s, t))` for `s < a`; and
+`‖v (s, t)‖ + ‖D v (s, t)‖ + ‖D² v (s, t)‖ ≤ C e^{κ' s}` for all `s < a` and all `t`, for some
+constants `κ' > 0` and `C`. -/
+structure IsLoopChartAtBot (ω : SmoothTwoForm I M) (J₀ : SmoothAlmostComplexStructure I M)
+    (γ : ℝ → M) (u : ℝ × ℝ → M) (ρ : ℝ) (ψ : ℝ → F →L[ℝ] E) (κ : ℝ × F → M) (a : ℝ)
+    (v : ℝ × ℝ → F) : Prop extends IsDarbouxLoopChart (imInnerSymplecticForm F) ω γ ψ ρ κ where
+  /-- `ψ` is a loop of unitary frames along `γ`. -/
+  isUnitaryLoopFrame : IsUnitaryLoopFrame ω J₀ γ ψ
+  /-- The map `v` is smooth on `Iio a ×ˢ univ`. -/
+  contDiffOn : ContDiffOn ℝ (⊤ : ℕ∞) v (Iio a ×ˢ univ)
+  /-- The map `v` has period one in `t`. -/
+  periodic_snd : ∀ s t, v (s, t + 1) = v (s, t)
+  /-- For `s < a`, `v (s, t)` lies in the ball of radius `ρ`. -/
+  norm_lt : ∀ s < a, ∀ t, ‖v (s, t)‖ < ρ
+  /-- For `s < a`, the cylinder at `(s, t)` is `κ (t, v (s, t))`. -/
+  apply_eq : ∀ s < a, ∀ t, u (s, t) = κ (t, v (s, t))
+  /-- The map `v` decays exponentially with its first and second derivatives. -/
+  exists_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp : ∃ κ' > 0, ∃ C, ∀ s < a, ∀ t,
+    ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
+      C * Real.exp (κ' * s)
+
+section IsLoopChart
+
+variable {J₀ : SmoothAlmostComplexStructure I M} {γ : ℝ → M} {ρ : ℝ} {ψ : ℝ → F →L[ℝ] E}
+  {κ : ℝ × F → M} {a : ℝ} {v : ℝ × ℝ → F}
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M]
+
+/-- The charts of chart data at `+∞` have invertible derivatives on their ball. -/
+theorem IsLoopChartAtTop.isInvertible_mfderiv (h : IsLoopChartAtTop ω J₀ γ u ρ ψ κ a v)
+    (t : ℝ) (y : F) (hy : y ∈ ball 0 ρ) :
+    (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible :=
+  h.toIsDarbouxLoopChart.isInvertible_mfderiv
+    (h.isUnitaryLoopFrame.isInvertible 0).toContinuousLinearEquiv.toLinearEquiv.finrank_eq t y hy
+
+/-- The charts of chart data at `-∞` have invertible derivatives on their ball. -/
+theorem IsLoopChartAtBot.isInvertible_mfderiv (h : IsLoopChartAtBot ω J₀ γ u ρ ψ κ a v)
+    (t : ℝ) (y : F) (hy : y ∈ ball 0 ρ) :
+    (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible :=
+  h.toIsDarbouxLoopChart.isInvertible_mfderiv
+    (h.isUnitaryLoopFrame.isInvertible 0).toContinuousLinearEquiv.toLinearEquiv.finrank_eq t y hy
+
+omit [FiniteDimensional ℝ E] in
+/-- For chart data at `+∞`, `v (s, t) → 0` as `s → ∞`, uniformly in `t`. -/
+theorem IsLoopChartAtTop.eventually_norm_lt (h : IsLoopChartAtTop ω J₀ γ u ρ ψ κ a v) :
+    ∀ ε > 0, ∀ᶠ s in atTop, ∀ t, ‖v (s, t)‖ < ε := fun ε hε ↦ by
+  obtain ⟨κ', hκ', C, hC⟩ := h.exists_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp
+  filter_upwards [eventually_gt_atTop a,
+    (tendsto_order.1 (Real.tendsto_const_mul_exp_neg_mul_atTop C hκ')).2 ε hε] with s hs hsε t
+  linarith [hC s hs t, norm_nonneg (fderiv ℝ v (s, t)),
+    norm_nonneg (fderiv ℝ (fderiv ℝ v) (s, t))]
+
+omit [FiniteDimensional ℝ E] in
+/-- For chart data at `-∞`, `v (s, t) → 0` as `s → -∞`, uniformly in `t`. -/
+theorem IsLoopChartAtBot.eventually_norm_lt (h : IsLoopChartAtBot ω J₀ γ u ρ ψ κ a v) :
+    ∀ ε > 0, ∀ᶠ s in atBot, ∀ t, ‖v (s, t)‖ < ε := fun ε hε ↦ by
+  obtain ⟨κ', hκ', C, hC⟩ := h.exists_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp
+  have hexp : Tendsto (fun s ↦ C * Real.exp (κ' * s)) atBot (𝓝 0) := by
+    simpa only [Function.comp_def, mul_neg, neg_neg] using
+      (Real.tendsto_const_mul_exp_neg_mul_atTop C hκ').comp tendsto_neg_atBot_atTop
+  filter_upwards [eventually_lt_atBot a, (tendsto_order.1 hexp).2 ε hε] with s hs hsε t
+  linarith [hC s hs t, norm_nonneg (fderiv ℝ v (s, t)),
+    norm_nonneg (fderiv ℝ (fderiv ℝ v) (s, t))]
+
+end IsLoopChart
+
 /-- **Exponential `C²` decay of a Floer half-cylinder in a periodic family of Darboux charts.**
 Let `ω`, `H`, `u` and `γ` be as in the theorem above,
 `exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`, with `γ 0` a
 nondegenerate fixed point of the time-one map of `X_H`, but with `J₀` compatible with `ω`
 rather than only tamed, and without `ψ`, `κ` and `r`. Let `F` be a finite-dimensional complex
-inner product space of the real dimension of `M`. Then there are `ρ > 0`, a loop of unitary
-frames `ψ` along `γ`, and `κ : ℝ × F → M`, smooth on `univ ×ˢ ball 0 ρ`, of period one in `t`,
+inner product space of the real dimension of `M`. Then there are chart data for `u` at `+∞` in
+the sense of `IsLoopChartAtTop`: `ρ > 0`, a loop of unitary frames `ψ` along `γ`, and
+`κ : ℝ × F → M`, smooth on `univ ×ˢ ball 0 ρ`, of period one in `t`,
 with `κ (t, 0) = γ t` and `d κ_t (0) = ψ t`, each `κ t` injective on the ball with open image
 there and symplectic there from `Im ⟪·, ·⟫` to `ω`; and there are `a` and `v`, smooth on
 `Ioi a ×ˢ univ` and of period one in `t`, with `‖v (s, t)‖ < ρ` and `u (s, t) = κ (t, v (s, t))`
@@ -440,20 +546,7 @@ theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_f
     (hnd : IsNondegenerateFixedPt I
       (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H t)) 0 1) (γ.val 0))
     (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
-    ∃ ρ > 0, ∃ ψ : ℝ → F →L[ℝ] E, IsUnitaryLoopFrame ω J₀ γ.val ψ ∧ ∃ κ : ℝ × F → M,
-      ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I (⊤ : ℕ∞) κ (univ ×ˢ ball 0 ρ) ∧
-      (∀ t y, κ (t + 1, y) = κ (t, y)) ∧ (∀ t, κ (t, 0) = γ.val t) ∧
-      (∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = ψ t) ∧
-      (∀ t, InjOn (fun y ↦ κ (t, y)) (ball 0 ρ)) ∧
-      (∀ t, IsOpen ((fun y ↦ κ (t, y)) '' ball 0 ρ)) ∧
-      (∀ t, (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω
-        (fun y ↦ κ (t, y)) (ball 0 ρ)) ∧
-      ∃ a : ℝ, ∃ v : ℝ × ℝ → F, ContDiffOn ℝ (⊤ : ℕ∞) v (Ioi a ×ˢ univ) ∧
-        (∀ s t, v (s, t + 1) = v (s, t)) ∧
-        (∀ s > a, ∀ t, ‖v (s, t)‖ < ρ ∧ u (s, t) = κ (t, v (s, t))) ∧
-        ∃ κ' > 0, ∃ C, ∀ s > a, ∀ t,
-          ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
-            C * Real.exp (-(κ' * s)) := by
+    ∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a v, IsLoopChartAtTop ω J₀ γ.val u ρ ψ κ a v := by
   obtain ⟨-, hγp⟩ := mem_periodicSolutions.1 γ.property
   -- a loop of unitary frames along `γ`
   obtain ⟨ψ, hψ⟩ := exists_isUnitaryLoopFrame hω.isClosed hJ₀
@@ -462,14 +555,16 @@ theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_f
     (hω.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry le_rfl (hH.of_le (by simp)))
     γ.property hF
   -- a periodic family of Darboux charts with derivative `ψ` along `γ`
-  obtain ⟨ρ, hρ, κ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω⟩ :=
+  obtain ⟨ρ, κ, hκ⟩ :=
     hω.isClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq (imInnerSymplecticForm F)
       (γ := γ.val) (Φ := ψ) hγp hψ.periodic hψ.contMDiff
       (fun t ↦ (hψ.isInvertible t).bijective) hψ.eval₂_apply_apply
   obtain ⟨a, v, hvs, hvp, hvκ, hdec⟩ :=
     exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop hω hH hHper
-      hJ₀.tames hu hu1 hfl γ hlim hnd hψ hκ hκper hκγ hκψ hκinj hκω hρ le_rfl
-  exact ⟨ρ, hρ, ψ, hψ, κ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, a, v, hvs, hvp, hvκ, hdec⟩
+      hJ₀.tames hu hu1 hfl γ hlim hnd hψ hκ.contMDiffOn hκ.periodic hκ.apply_zero hκ.mfderiv_zero
+      hκ.injOn hκ.isSymplecticMapOn hκ.pos le_rfl
+  exact ⟨ρ, ψ, κ, a, v, hκ, hψ, hvs, hvp, fun s hs t ↦ (hvκ s hs t).1,
+    fun s hs t ↦ (hvκ s hs t).2, hdec⟩
 
 /-- **A Floer half-cylinder at `-∞`, reflected.** Let `ω` be a symplectic form on a closed
 manifold `M`, `H` a smooth Hamiltonian of period one, `J₀` an almost complex structure, and `u` a
@@ -532,7 +627,8 @@ charts.** The statement of
 Floer's equation `∂ₛu + J₀ (∂ₜu - X_{H_t}(u)) = 0` for `s` near `-∞`, with `u (s, t') → γ t` as
 `s → -∞` and `t' → t`, where `γ 0` is a nondegenerate fixed point of the time-one map of `X_H`.
 Let `F` be a finite-dimensional complex inner product space of the real dimension of `M`. Then
-there are `ρ > 0`, a loop of unitary frames `ψ` along `γ`, and `κ : ℝ × F → M`, smooth on
+there are chart data for `u` at `-∞` in the sense of `IsLoopChartAtBot`: `ρ > 0`, a loop of
+unitary frames `ψ` along `γ`, and `κ : ℝ × F → M`, smooth on
 `univ ×ˢ ball 0 ρ`, of period one in `t`, with `κ (t, 0) = γ t` and `d κ_t (0) = ψ t`, each
 `κ t` injective on the ball with open image there and symplectic there from `Im ⟪·, ·⟫` to `ω`;
 and there are `a` and `v`, smooth on `Iio a ×ˢ univ` and of period one in `t`, with
@@ -551,39 +647,27 @@ theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_f
     (hnd : IsNondegenerateFixedPt I
       (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H t)) 0 1) (γ.val 0))
     (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
-    ∃ ρ > 0, ∃ ψ : ℝ → F →L[ℝ] E, IsUnitaryLoopFrame ω J₀ γ.val ψ ∧ ∃ κ : ℝ × F → M,
-      ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I (⊤ : ℕ∞) κ (univ ×ˢ ball 0 ρ) ∧
-      (∀ t y, κ (t + 1, y) = κ (t, y)) ∧ (∀ t, κ (t, 0) = γ.val t) ∧
-      (∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = ψ t) ∧
-      (∀ t, InjOn (fun y ↦ κ (t, y)) (ball 0 ρ)) ∧
-      (∀ t, IsOpen ((fun y ↦ κ (t, y)) '' ball 0 ρ)) ∧
-      (∀ t, (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω
-        (fun y ↦ κ (t, y)) (ball 0 ρ)) ∧
-      ∃ a : ℝ, ∃ v : ℝ × ℝ → F, ContDiffOn ℝ (⊤ : ℕ∞) v (Iio a ×ˢ univ) ∧
-        (∀ s t, v (s, t + 1) = v (s, t)) ∧
-        (∀ s < a, ∀ t, ‖v (s, t)‖ < ρ ∧ u (s, t) = κ (t, v (s, t))) ∧
-        ∃ κ' > 0, ∃ C, ∀ s < a, ∀ t,
-          ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
-            C * Real.exp (κ' * s) := by
+    ∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a v, IsLoopChartAtBot ω J₀ γ.val u ρ ψ κ a v := by
   -- the data at `+∞` of the reflected cylinder `w ↦ u (-w)`
   obtain ⟨hγ', hH', hHper', hu', hu1', hfl', hlim', hnd'⟩ :=
     halfCylinder_comp_neg_atTop_of_atBot hω hH hHper hu hu1 hfl γ hlim hnd
-  obtain ⟨ρ, hρ, ψ, hψ, κ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, a, v, hvs, hvp, hvκ, κ', hκ',
-      C, hdec⟩ :=
+  obtain ⟨ρ, ψ, κ, a, v, ⟨hρ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω⟩, hψ, hvs, hvp, hvρ, hvκ,
+      κ', hκ', C, hdec⟩ :=
     exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop
       hω hH' hHper' hJ₀ hu' hu1' hfl' ⟨_, hγ'⟩ hlim' hnd' hF
   -- reflected back: `κ (-t, y)`, `ψ (-t)` and `v (-s, -t)`
-  refine ⟨ρ, hρ, fun t ↦ ψ (-t), ?_, fun p ↦ κ (-p.1, p.2),
-    hκ.comp (contMDiff_fst.neg.prodMk contMDiff_snd).contMDiffOn fun p hp ↦ ⟨trivial, hp.2⟩,
-    fun t y ↦ ?_, fun t ↦ ?_, fun t ↦ hκψ (-t), fun t ↦ hκinj (-t), fun t ↦ hκopen (-t),
-    fun t ↦ hκω (-t), -a, fun w ↦ v (-w),
+  refine ⟨ρ, fun t ↦ ψ (-t), fun p ↦ κ (-p.1, p.2), -a, fun w ↦ v (-w),
+    ⟨hρ, hκ.comp (contMDiff_fst.neg.prodMk contMDiff_snd).contMDiffOn fun p hp ↦ ⟨trivial, hp.2⟩,
+      fun t y ↦ ?_, fun t ↦ ?_, fun t ↦ hκψ (-t), fun t ↦ hκinj (-t), fun t ↦ hκopen (-t),
+      fun t ↦ hκω (-t)⟩, ?_,
     hvs.comp contDiff_neg.contDiffOn fun w hw ↦
       ⟨by simpa only [Prod.fst_neg, mem_Ioi, mem_Iio, lt_neg] using hw.1, trivial⟩,
-    fun s t ↦ ?_, fun s hs t ↦ ?_, κ', hκ', C, fun s hs t ↦ ?_⟩
-  · simpa only [neg_neg] using hψ.comp_neg
+    fun s t ↦ ?_, fun s hs t ↦ ?_, fun s hs t ↦ ?_, κ', hκ', C, fun s hs t ↦ ?_⟩
   · simpa only [neg_add', sub_add_cancel] using (hκper (-t - 1) y).symm
   · simpa only [neg_neg] using hκγ (-t)
+  · simpa only [neg_neg] using hψ.comp_neg
   · simpa only [Prod.neg_mk, neg_add', sub_add_cancel] using (hvp (-s) (-t - 1)).symm
+  · simpa only [Prod.neg_mk, neg_neg] using hvρ (-s) (lt_neg.2 hs) (-t)
   · simpa only [Prod.neg_mk, neg_neg] using hvκ (-s) (lt_neg.2 hs) (-t)
   · rw [TauCeti.fderiv_comp_neg, norm_neg, fderiv_fderiv_comp_neg]
     simpa only [Prod.neg_mk, mul_neg, neg_neg] using hdec (-s) (lt_neg.2 hs) (-t)
@@ -626,7 +710,7 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop
     rw [finrank_real_of_complex, finrank_euclideanSpace_fin, hm']
     ring
   -- the decay of `u` read as `v` in a periodic family `χ` of Darboux charts
-  obtain ⟨ρ₀, hρ₀, -, -, χ, hχ, -, hχγ, -, -, -, -, a, v, hvs, -, hvχ, κ, hκ, C, hdec⟩ :=
+  obtain ⟨ρ₀, -, χ, a, v, ⟨hρ₀, hχ, -, hχγ, -, -, -, -⟩, -, hvs, -, -, hvχ, κ, hκ, C, hdec⟩ :=
     exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop
       hω hH hHper hJ₀ hu hu1 hfl γ hlim hnd hF
   set φ := extChartAt I (γ.val t₀)
@@ -675,7 +759,7 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop
   have hnhds : Ioi a ×ˢ (univ : Set ℝ) ∈ 𝓝 (s, t) := prod_mem_nhds (Ioi_mem_nhds hs) univ_mem
   have hnear : φ ∘ u =ᶠ[𝓝 (s, t)] fun z ↦ T (G₀ z + ι (v z)) := by
     filter_upwards [hnhds] with z hz
-    simp only [Function.comp_apply, hG₁, T, (hvχ z.1 hz.1 z.2).2]
+    simp only [Function.comp_apply, hG₁, T, hvχ z.1 hz.1 z.2]
   have hv2 : ContDiffAt ℝ 2 v (s, t) := (hvs.contDiffAt hnhds).of_le (by simp)
   -- `ι` is a linear isometry, so composing with it keeps the norms of `v` and its derivatives
   have hw0 : ‖ι (v (s, t))‖ = ‖v (s, t)‖ := ι.norm_map _
@@ -703,10 +787,10 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop
       (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (φ ∘ γ.val) t) := by
     rw [hTG₀]
     exact (hφγ.hasDerivAt.hasFDerivAt_comp_snd (z := (s, t))).fderiv
-  refine ⟨by rw [(hvχ s hs t).2]; exact (hKU (hmemK ht hvδ)).2, ?_⟩
+  refine ⟨by rw [hvχ s hs t]; exact (hKU (hmemK ht hvδ)).2, ?_⟩
   have hval : φ (u (s, t)) - φ (γ.val t) = T (G₀ (s, t) + ι (v (s, t))) - T (G₀ (s, t)) := by
     rw [hG₁, hG₀]
-    simp only [T, hχγ, (hvχ s hs t).2]
+    simp only [T, hχγ, hvχ s hs t]
   rw [loopC1Dist_def, hnear.fderiv_eq, hnear.fderiv.fderiv_eq, ← hTG₀, ← hdG₀, hval]
   calc _ ≤ C₁ * (‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖) := h
     _ ≤ max C₁ 0 * (‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖) :=
