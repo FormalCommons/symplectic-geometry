@@ -45,6 +45,9 @@ Tau Ceti's `TauCeti.Geometry.Symplectic.Floer.DerivativeConvergence` brings the 
 `∂ₜu - X i = J (∂ₛu - X 1)` to this form using `J² = -1`; the equation here is already linear in
 the derivative, so the coordinate form needs only the chain rule for `Complex.equivRealProdCLM`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. McDuff, D. Salamon, *J-holomorphic curves and symplectic topology*, 2nd ed.,
