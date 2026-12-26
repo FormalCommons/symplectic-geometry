@@ -34,7 +34,9 @@ of `n`, indexed by `j : range n`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsNeckData`: these data of the centres `p` and the
   points `y a` in the necks above the levels `n a`; it is kept along a reindexing that tends to
   `∞` (`IsNeckData.comp`) and along an injective map of the levels of `T` into those of a tree
-  that keeps their bubbling points (`IsNeckData.map`).
+  that keeps their bubbling points (`IsNeckData.map`). Two families above levels that never
+  meet form one family (`IsNeckData.sum`), and so do distinct points above a single level
+  (`isNeckData_const`).
 
 ## Main results
 
@@ -97,6 +99,44 @@ theorem IsNeckData.map {t : Type*} {n : t → T.ι} {p : T.ι → ℕ → ℝ ×
       exact injective_of_subsingleton _
   tendsto_centre a := by rw [hp, hw]; exact h.tendsto_centre a
   tendsto a := by rw [hw]; exact h.tendsto a
+
+/-- Two families of neck data on `T` with the same centres `p`, whose levels never meet, form
+one family of neck data indexed by `t ⊕ r`. -/
+theorem IsNeckData.sum {t r : Type*} {n : t → T.ι} {n' : r → T.ι} {p : T.ι → ℕ → ℝ × ℝ}
+    {z : t → ℕ → ℝ × ℝ} {z' : r → ℕ → ℝ × ℝ} (h : T.IsNeckData n p z)
+    (h' : T.IsNeckData n' p z') (hd : ∀ a b, n a ≠ n' b) :
+    T.IsNeckData (Sum.elim n n') p (Sum.elim z z') where
+  injective j ν := by
+    rintro (_ | ⟨a | a, ha⟩) (_ | ⟨b | b, hb⟩) hab
+    · rfl
+    · simpa using h.injective j ν (a₁ := none) (a₂ := some ⟨b, hb⟩) hab
+    · simpa using h'.injective j ν (a₁ := none) (a₂ := some ⟨b, hb⟩) hab
+    · simpa using h.injective j ν (a₁ := some ⟨a, ha⟩) (a₂ := none) hab
+    · simpa [Subtype.ext_iff] using
+        h.injective j ν (a₁ := some ⟨a, ha⟩) (a₂ := some ⟨b, hb⟩) hab
+    · exact absurd (ha.trans hb.symm) (hd a b)
+    · simpa using h'.injective j ν (a₁ := some ⟨a, ha⟩) (a₂ := none) hab
+    · exact absurd (hb.trans ha.symm) (hd b a)
+    · simpa [Subtype.ext_iff] using
+        h'.injective j ν (a₁ := some ⟨a, ha⟩) (a₂ := some ⟨b, hb⟩) hab
+  tendsto_centre := Sum.rec h.tendsto_centre h'.tendsto_centre
+  tendsto := Sum.rec h.tendsto h'.tendsto
+
+/-- Points `z a`, all in the neck above one level `j`, are neck data when, for each `ν`, they are
+pairwise distinct and distinct from the centre `p j ν`, and both they and `p j` tend to
+`T.w j`. -/
+theorem isNeckData_const {t : Type*} {j : T.ι} {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ}
+    (hinj : ∀ ν, Injective (z · ν)) (hne : ∀ a ν, z a ν ≠ p j ν)
+    (hp : Tendsto (p j) atTop (𝓝 (T.w j))) (hz : ∀ a, Tendsto (z a) atTop (𝓝 (T.w j))) :
+    T.IsNeckData (fun _ ↦ j) p z where
+  injective k ν := by
+    rintro (_ | ⟨a, ha⟩) (_ | ⟨b, hb⟩) hab
+    · rfl
+    · cases hb; exact absurd hab.symm (hne b ν)
+    · cases ha; exact absurd hab (hne a ν)
+    · simpa [Subtype.ext_iff] using hinj ν hab
+  tendsto_centre _ := hp
+  tendsto := hz
 
 end Data
 
