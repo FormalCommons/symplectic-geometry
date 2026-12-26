@@ -172,11 +172,14 @@ theorem isInvertible (z : ℝ × ℝ) : (Φ z).IsInvertible := by
   rw [← toFun_eq_coe]
   exact Φ.isInvertible' z
 
-/-- A frame is smooth as a map into the tangent bundle on each vector. -/
+/-- A frame is smooth as a map into the tangent bundle on each vector. The base points are
+written `x.u (x.domain.cylinderPoint i z)` rather than `x.cylinderMap i z`, as in the vector
+fields along the cylinder that are built from `x` and that the frame reads. -/
 theorem contMDiff (v : F) : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞)
-    fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M) := by
-  rw [← toFun_eq_coe]
-  exact Φ.contMDiff' v
+    fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M) := by
+  have h := Φ.contMDiff' v
+  rw [PreTrajectory.cylinderMap_def] at h
+  rwa [← toFun_eq_coe]
 
 /-- A frame has period one in `t`. -/
 @[simp]
@@ -242,8 +245,9 @@ theorem finiteDimensional (Φ : x.CylinderFrame i F) : FiniteDimensional ℝ F :
 /-- **A frame reads continuous vector fields continuously.** For a vector field `V` along the
 cylinder, continuous as a map into the tangent bundle, the coordinates `(Φ z)⁻¹ (V z) ∈ F` of `V`
 in the frame are continuous in `z`. -/
-theorem continuous_toEquiv_symm_apply {V : ∀ z : ℝ × ℝ, TangentSpace I (x.cylinderMap i z)}
-    (hV : Continuous fun z ↦ (⟨x.cylinderMap i z, V z⟩ : TangentBundle I M)) :
+theorem continuous_toEquiv_symm_apply
+    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
+    (hV : Continuous fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), V z⟩ : TangentBundle I M)) :
     Continuous fun z ↦ (Φ.toEquiv z).symm (V z) := by
   have := Φ.finiteDimensional
   refine continuous_iff_continuousAt.2 fun z₀ ↦ Bundle.continuousAt_continuousLinearEquiv_symm_apply
@@ -256,9 +260,9 @@ theorem continuous_toEquiv_symm_apply {V : ∀ z : ℝ × ℝ, TangentSpace I (x
 that is `C^n` as a map into the tangent bundle, for some `n ≤ ∞`, the coordinates
 `(Φ z)⁻¹ (V z) ∈ F` of `V` in the frame are `C^n` in `z`. -/
 theorem contDiff_toEquiv_symm_apply {n : WithTop ℕ∞} (hn : n ≤ (⊤ : ℕ∞))
-    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.cylinderMap i z)}
+    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
     (hV : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent n
-      fun z ↦ (⟨x.cylinderMap i z, V z⟩ : TangentBundle I M)) :
+      fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), V z⟩ : TangentBundle I M)) :
     ContDiff ℝ n fun z ↦ (Φ.toEquiv z).symm (V z) := by
   have := Φ.finiteDimensional
   refine contDiff_iff_contDiffAt.2 fun z₀ ↦
@@ -278,7 +282,6 @@ theorem differentiableAt_sectionCoord_fst (v : F) (z : ℝ × ℝ) :
     (contDiff_id.prodMk (contDiff_const (c := z.2))).contMDiff).mdifferentiableAt (x := z.1)
       (by simp)
   simp only [Function.comp_def, id_eq] at h
-  rw [PreTrajectory.cylinderMap_def] at h
   exact differentiableAt_sectionCoord _ _ h (FiberBundle.mem_baseSet_trivializationAt' _)
 
 /-- Along the line of fixed `s` through `z`, a frame applied to a fixed vector has differentiable
@@ -291,7 +294,6 @@ theorem differentiableAt_sectionCoord_snd (v : F) (z : ℝ × ℝ) :
     ((contDiff_const (c := z.1)).prodMk contDiff_id).contMDiff).mdifferentiableAt (x := z.2)
       (by simp)
   simp only [Function.comp_def, id_eq] at h
-  rw [PreTrajectory.cylinderMap_def] at h
   exact differentiableAt_sectionCoord _ _ h (FiberBundle.mem_baseSet_trivializationAt' _)
 
 /-! ### The limits at the ends -/
@@ -323,18 +325,30 @@ theorem isUnitaryLoopFrame_limitFrameAtTop :
 /-- A frame tends at `-∞` to its limit loop of frames: on each vector, in `C¹` in the charts of
 the tangent bundle, locally uniformly in `t`. -/
 theorem tendstoLoopC1_limitFrameAtBot (v : F) :
-    TendstoLoopC1 I.tangent (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+    TendstoLoopC1 I.tangent
+      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M))
       (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, Φ.limitFrameAtBot t v⟩) atBot := by
-  rw [← toFun_eq_coe]
-  exact Φ.exists_tendsto_atBot'.choose_spec.2 v
+  -- `limitFrameAtBot` is defined through the field of `Φ`, stated over `x.cylinderMap`, so the
+  -- map can be rewritten only after the limit loop is written `Φ.limitFrameAtBot`.
+  have h : TendstoLoopC1 I.tangent (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+      (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, Φ.limitFrameAtBot t v⟩) atBot := by
+    rw [← toFun_eq_coe]
+    exact Φ.exists_tendsto_atBot'.choose_spec.2 v
+  rwa [PreTrajectory.cylinderMap_def] at h
 
 /-- A frame tends at `+∞` to its limit loop of frames: on each vector, in `C¹` in the charts of
 the tangent bundle, locally uniformly in `t`. -/
 theorem tendstoLoopC1_limitFrameAtTop (v : F) :
-    TendstoLoopC1 I.tangent (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+    TendstoLoopC1 I.tangent
+      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M))
       (fun t ↦ ⟨(x.orbit i.succ).2.val t, Φ.limitFrameAtTop t v⟩) atTop := by
-  rw [← toFun_eq_coe]
-  exact Φ.exists_tendsto_atTop'.choose_spec.2 v
+  -- `limitFrameAtTop` is defined through the field of `Φ`, stated over `x.cylinderMap`, so the
+  -- map can be rewritten only after the limit loop is written `Φ.limitFrameAtTop`.
+  have h : TendstoLoopC1 I.tangent (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+      (fun t ↦ ⟨(x.orbit i.succ).2.val t, Φ.limitFrameAtTop t v⟩) atTop := by
+    rw [← toFun_eq_coe]
+    exact Φ.exists_tendsto_atTop'.choose_spec.2 v
+  rwa [PreTrajectory.cylinderMap_def] at h
 
 /-- **The limit of a frame at `-∞` is unique**: it is every family `ψ` along the orbit at that
 end, continuous into the tangent bundle on each vector, to which the frame tends. A loop of
@@ -343,7 +357,7 @@ theorem limitFrameAtBot_eq {ψ : ℝ → F →L[ℝ] E}
     (hψ : ∀ v : F, Continuous fun t ↦
       (⟨(x.orbit i.castSucc).2.val t, ψ t v⟩ : TangentBundle I M))
     (h : ∀ v : F, TendstoLoopC1 I.tangent
-      (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M))
       (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, ψ t v⟩) atBot) :
     Φ.limitFrameAtBot = ψ := by
   funext t
@@ -358,7 +372,7 @@ theorem limitFrameAtTop_eq {ψ : ℝ → F →L[ℝ] E}
     (hψ : ∀ v : F, Continuous fun t ↦
       (⟨(x.orbit i.succ).2.val t, ψ t v⟩ : TangentBundle I M))
     (h : ∀ v : F, TendstoLoopC1 I.tangent
-      (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M))
       (fun t ↦ ⟨(x.orbit i.succ).2.val t, ψ t v⟩) atTop) :
     Φ.limitFrameAtTop = ψ := by
   funext t

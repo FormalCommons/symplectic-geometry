@@ -144,13 +144,13 @@ theorem RestrictsTo.exists_e_symm_val_eq_mapDomain {S : X.LowerSetPLTriangulatio
   refine ⟨ρ, hρK, fun x y hxy => ?_⟩
   -- The simplicial map `ρ` realizes the inclusion of the face into the union of the closed strata
   -- over `D`, so it gives the coordinates of the images of the points of the face.
-  have h := OrderedTriangulation.e_symm_val_of_realizationMap
+  have h := OrderedTriangulation.realizes_iff.mp (OrderedTriangulation.realizes_of_realizationMap
     (f := fun p : X.face t => (⟨p.val, D.lower p.property ht⟩ : unionClosedStrata X.stratum D))
     (PreAbstractSimplicialComplex.SimplicialMap.ofMapLE (fun v => (ρ v : S.triangulation.ι))
       (hρK.le.trans (S.subcomplex_le t)))
     (fun z => Subtype.ext (hρe z _ (by
       rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
-        PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE]))) x
+        PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE])))) x
   rw [PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE] at h
   exact (congrArg (fun y => (S.triangulation.e.symm y).val) (Subtype.ext hxy)).trans h
 
