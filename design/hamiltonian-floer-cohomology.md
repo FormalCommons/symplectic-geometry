@@ -1333,20 +1333,35 @@ the transit time between two regular levels on either side of $c_j$
    - *All boxes at once* (a new file
      `Morse/Gradient/ParamChainNear/LevelGraph.lean`, theorem
      `BoxChainData.IsBrokenEndChainsChart.exists_dist_tangentCone_le`,
-     statement (a)). The entrance points of the chains lie on the slices
-     of *The base chart, the induction and the closing off*, point 3,
-     transversals that are fixed for each box; their exit points do not,
-     since the exit point is the entrance point carried for the box time.
-     So first carry each exit point of box `j` along its orbit to a fixed
-     transversal near the exit point of `γ`. The time this takes is a `C¹` function of the exit
-     point, and it changes the transit time by an amount whose difference
-     between two chains is bounded by the difference of the carried exit
-     points; for `θ` small the first estimate, with `t ≠ t'`, absorbs it.
-     From that transversal the flow of the segment `j` carries the chain
-     through the level $b_j$ to the slice of box `j + 1`, by maps that are
-     fixed, `C¹` near the broken orbit and independent of `τ`; so the
-     carried exit point, the point on the level and the next entrance
-     point determine each other `C¹`. Near $\gamma(b_j)$ the level has
+     statement (a)). Both ends of each box lie on hypersurfaces that are
+     fixed for that box, transverse to the flow and independent of `τ`.
+     The entrance point into box `j + 1` lies on its slice of *The base
+     chart, the induction and the closing off*, point 3: the points near
+     the entrance point of `γ` whose slice coordinate
+     `pr ∘ readStable` lies in `H`. That coordinate is `C¹` there, and its
+     derivative along the field spans a complement of `H` (the hypotheses
+     `hπ`, `hK` of the step of `IsGluingTower`). The exit point of box `j`
+     is carried to that entrance point by the fixed map
+     `negGradientFlow g hf (T (j + 1))` (the transition clause of
+     `pieceChains`). So it lies on the preimage of that slice under this
+     map, a fixed hypersurface through the exit point of `γ`, transverse
+     to the flow. At the ends, point 4 puts the entrance into box `0`
+     on `y₀ + H₀` when `x` is a maximum, and the exit from the last box on
+     `z₀ + H₁` when `y` is a minimum; the other end boxes are broken. Two
+     chains with the same `τ` cross box `j` in the same box time
+     $-\log\tau_j$, so the first estimate is needed only at `t = t'`, in
+     the form `exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le` of
+     `BoundaryData.lean`, and no term in `|t - t'|` occurs. The library
+     does not carry the exit points to a transversal along their orbits
+     in a time that depends on the point: the part of the exit difference
+     along the orbit would go into that time, and no bound by the carried
+     points holds, not even in the linear model (#27202).
+     The flow of the segment `j` carries the chain from the exit
+     hypersurface of box `j` through the level $b_j$ to the slice of box
+     `j + 1`, by maps between transverse hypersurfaces that are fixed,
+     `C¹` near the broken orbit and independent of `τ`. So the exit point,
+     the point on the level and the next entrance point determine each
+     other `C¹`. Near $\gamma(b_j)$ the level has
      coordinates in which $\Sigma_j$ is the set where the stable exit
      coordinate of box `j` and the unstable entrance coordinate of box
      `j + 1` vanish (the transversality of $W^u(c_j)$ and $W^s(c_{j+1})$

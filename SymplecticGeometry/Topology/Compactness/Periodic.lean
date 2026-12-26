@@ -33,9 +33,11 @@ is continuous on a band `[s₁, s₂] × ℝ` and periodic in its second variabl
 nonnegative multiple of `exp (l * s)`, for every rate `l`, since that exponential is bounded
 below on `[s₁, s₂]` (`ContinuousOn.exists_forall_norm_le_mul_exp_of_periodic`).
 
-A family `f t`, periodic in `t ∈ ℝ` and jointly continuous, that sends a point `x₀` into an open
-set `U` for every `t` sends one ball about `x₀` into `U` for every `t`
-(`Function.Periodic.exists_ball_mapsTo`), by the tube lemma over one period.
+A family `f t`, periodic in `t ∈ ℝ`, whose values satisfy a property near `(t, x₀)` for every
+`t` satisfies it on one ball about `x₀` for every `t`
+(`Function.Periodic.exists_ball_forall_of_eventually`), by the tube lemma over one period. So a
+jointly continuous such family that sends `x₀` into an open set `U` for every `t` sends one ball
+about `x₀` into `U` for every `t` (`Function.Periodic.exists_ball_mapsTo`).
 -/
 
 public section
@@ -59,21 +61,30 @@ theorem Periodic.isCompact_range_uncurry {X α : Type*} [TopologicalSpace X] [Co
   rw [this]
   exact (isCompact_uIcc.prod isCompact_univ).image hf
 
+/-- A family `f t x`, periodic in `t ∈ ℝ` with a nonzero period, whose values satisfy a property
+`P` near `(t, x₀)` for every `t`, satisfies it on one ball about `x₀` for every `t`. -/
+theorem Periodic.exists_ball_forall_of_eventually {X Y : Type*} [PseudoMetricSpace X]
+    {f : ℝ → X → Y} {c : ℝ} (hp : Periodic f c) (hc : c ≠ 0) {P : Y → Prop} {x₀ : X}
+    (h : ∀ t, ∀ᶠ q in nhds (t, x₀), P (f q.1 q.2)) :
+    ∃ ρ > 0, ∀ t, ∀ x ∈ Metric.ball x₀ ρ, P (f t x) := by
+  obtain ⟨ρ, hρ, hρU⟩ := (isCompact_uIcc (a := 0) (b := c)).exists_prod_ball_subset (y := x₀)
+    isOpen_interior fun ⟨t, x⟩ ⟨_, (hx : x = x₀)⟩ ↦ mem_interior_iff_mem_nhds.2 (hx ▸ h t)
+  refine ⟨ρ, hρ, fun t x hx ↦ ?_⟩
+  have himage := hp.image_uIcc hc 0
+  rw [zero_add] at himage
+  obtain ⟨t', ht', hft⟩ : f t ∈ f '' uIcc 0 c := himage.symm ▸ mem_range_self t
+  rw [← hft]
+  exact interior_subset (s := {q : ℝ × X | P (f q.1 q.2)}) (hρU (mk_mem_prod ht' hx))
+
 /-- A family `f t x`, periodic in `t ∈ ℝ` with a nonzero period and jointly continuous in
 `(t, x)`, that sends `x₀` into an open set `U` for every `t`, sends one ball about `x₀` into `U`
 for every `t`. -/
 theorem Periodic.exists_ball_mapsTo {X Y : Type*} [PseudoMetricSpace X] [TopologicalSpace Y]
     {f : ℝ → X → Y} {c : ℝ} (hp : Periodic f c) (hc : c ≠ 0) (hf : Continuous (uncurry f))
     {U : Set Y} (hU : IsOpen U) {x₀ : X} (h0 : ∀ t, f t x₀ ∈ U) :
-    ∃ ρ > 0, ∀ t, MapsTo (f t) (Metric.ball x₀ ρ) U := by
-  obtain ⟨ρ, hρ, hρU⟩ := (isCompact_uIcc (a := 0) (b := c)).exists_prod_ball_subset (y := x₀)
-    (hU.preimage hf) fun ⟨t, x⟩ ⟨_, (hx : x = x₀)⟩ ↦ hx ▸ h0 t
-  refine ⟨ρ, hρ, fun t x hx ↦ ?_⟩
-  have himage := hp.image_uIcc hc 0
-  rw [zero_add] at himage
-  obtain ⟨t', ht', hft⟩ : f t ∈ f '' uIcc 0 c := himage.symm ▸ mem_range_self t
-  rw [← hft]
-  exact hρU (mk_mem_prod ht' hx)
+    ∃ ρ > 0, ∀ t, MapsTo (f t) (Metric.ball x₀ ρ) U :=
+  hp.exists_ball_forall_of_eventually hc fun t ↦
+    hf.continuousAt.eventually (hU.mem_nhds (h0 t))
 
 end Function
 
