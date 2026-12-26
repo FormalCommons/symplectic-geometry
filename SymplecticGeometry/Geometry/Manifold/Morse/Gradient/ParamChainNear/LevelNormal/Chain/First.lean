@@ -41,8 +41,8 @@ into box `0` in place of the exit point from box `n`. By
 `exists_chainLevelPoints_eq_flowTransition_of_entrance`, `R` lies on the level and is the
 transition `flowTransition (-∇f) f (-t₀) e₀ p` once `p` is near `e₀`. As `hEnt₀ p = 0 = hEnt₀ e₀`,
 the reverse transition to the section gives back `p`
-(`SymplecticGeometry.eventually_flowTransition_neg_mgradient`). The transition to the level is
-continuous at `e₀` (`TauCeti.continuousAt_flowTransition`), with value `z₀` there, so `R` lies in
+(`SymplecticGeometry.eventually_flowTransition_neg_mgradient`). The transition to the level tends
+to `z₀` at `e₀` (`SymplecticGeometry.tendsto_flowTransition_neg_mgradient`), so `R` lies in
 the source of the extended chart at `z₀`. The second theorem passes from a neighbourhood of `q₀`
 to a product of small box parameters and a neighbourhood of the other parameters, as
 `SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_levelNormalCoord_chainLevelPoints_eq`
@@ -173,21 +173,14 @@ theorem eventually_firstLevelNormalCoord_chainLevelPoints_eq
   have hfC : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 f z₀ := (hf.of_le one_le_two).contMDiffAt
   have hback := (eventually_flowTransition_neg_mgradient g hf (h₁ := hEnt) (h₂ := f) rfl hℓ hv
     hfC (deriv_self_comp_negGradientFlow_ne_zero g hf hz₀)).2.2.1
-  -- The transition to the level is continuous at `e₀`, with value `z₀` there, so it carries a
-  -- neighbourhood of `e₀` into the source of the extended chart at `z₀`.
+  -- The transition to the level tends to `z₀` at `e₀`, so it carries a neighbourhood of `e₀`
+  -- into the source of the extended chart at `z₀`.
   have hsrc : (letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
       ⟨g.toRiemannianMetric⟩
       flowTransition (-mgradient 𝓘(ℝ, E) f) f (-t₀) e₀ ⁻¹' (extChartAt 𝓘(ℝ, E) z₀).source) ∈
-      𝓝 e₀ := by
-    let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    have hv' : CMDiff 1 (fun y ↦ (⟨y, (-mgradient 𝓘(ℝ, E) f) y⟩ : TangentBundle 𝓘(ℝ, E) M)) :=
-      contMDiff_neg_mgradient_one hf
-    have hR : ContinuousAt (flowTransition (-mgradient 𝓘(ℝ, E) f) f (-t₀) e₀) e₀ :=
-      continuousAt_flowTransition hv'
-        ((isCompleteVectorField_of_compactSpace hv').mem_flowDomain (-t₀) e₀)
-    have hRz : flowTransition (-mgradient 𝓘(ℝ, E) f) f (-t₀) e₀ e₀ = z₀ :=
-      flowTransition_neg_mgradient_self_of_negGradientFlow_eq g hf f rfl
-    exact hR.preimage_mem_nhds (hRz ▸ extChartAt_source_mem_nhds _)
+      𝓝 e₀ :=
+    (tendsto_flowTransition_neg_mgradient g hf f rfl).eventually_mem
+      (extChartAt_source_mem_nhds _)
   have hpq₀ : p q₀ = e₀ := hq₀
   filter_upwards [hp.continuousAt.preimage_mem_nhds
     (by rw [hpq₀]; exact inter_mem hU (inter_mem hsrc hback))]
