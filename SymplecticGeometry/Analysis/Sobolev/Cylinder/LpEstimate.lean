@@ -34,7 +34,7 @@ the library takes from Tau Ceti:
 
 They are stated under their Tau Ceti names and namespace, with Tau Ceti's statements, proofs and
 docstrings. The one change is that they are public, where Tau Ceti's are `private`, since
-`SymplecticGeometry/Geometry/Symplectic/Floer/ExponentialDecay/Window.lean` uses the last one.
+`SymplecticGeometry/Analysis/Sobolev/Cylinder/LocalEstimate.lean` uses the last two.
 Tau Ceti's file is cut to these declarations, its imports to those they need, and the names it
 opens from `TauCeti.StripSobolev` to `jet`, `jet_apply` and `continuous_jet`. Since Tau Ceti keeps
 these declarations `private`, a move of Tau Ceti past this commit keeps this file: it can be

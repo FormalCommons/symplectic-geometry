@@ -9,7 +9,7 @@ public import TauCeti.Analysis.Sobolev.Circle.LinearODE.DeterminantLine
 public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Embedding
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Window
-import SymplecticGeometry.Analysis.Sobolev.Cylinder.LpEstimate
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.LocalEstimate
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Linear
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.RightHandSide
 import TauCeti.Analysis.SpecialFunctions.Pow.NNReal
@@ -52,8 +52,9 @@ bounds of the same form, with constants `C_q`, and so does the `Lᵖ` norm of `j
 ## Proof
 
 The stationary operator of `S` applied to `jet ζ` is `∂ₛζ + i ∂ₜζ` plus the order-zero term
-`-i S_t ζ`, bounded by `‖S‖ ‖ζ‖`, so Tau Ceti's local estimate with a term of order zero,
-`TauCeti.CylinderSobolev.setLIntegral_window_jet_le` (copied in
+`-i S_t ζ`, bounded by `‖S‖ ‖ζ‖`, so the local estimate with a term of order zero,
+`TauCeti.CylinderSobolev.exists_setLIntegral_jet_le_of_norm_le` (built on Tau Ceti's
+`TauCeti.CylinderSobolev.setLIntegral_window_jet_le`, copied in
 `SymplecticGeometry.Analysis.Sobolev.Cylinder.LpEstimate`), bounds the `Lᵖ` norm of `jet ζ` on a
 window, `1 < p < ∞`, by those of the stationary operator on `jet ζ` and of `ζ` on a wider window;
 the `L²` bounds use it with `p = 2`. Near the end,
@@ -120,15 +121,8 @@ theorem exists_setLIntegral_enorm_jet_rpow_le_stationaryJetCoeff
     fun z _ ↦ ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x ↦ by
       rw [IsSMulApply.smul_apply, norm_smul, norm_neg, Complex.norm_I, one_mul, coe_nnNorm]
       exact ((S _).le_opNorm x).trans (by gcongr; exact S.norm_coe_le_norm _)
-  have h1 : (1 : ℝ) ≤ p := by exact_mod_cast hp.le
-  have h2 : (2 : ℝ≥0∞) ^ ((p : ℝ) - 1) ≠ ∞ :=
-    ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top
-  obtain ⟨A₀, hA₀, hA₀u⟩ := CylinderSobolev.exists_setLIntegral_jet_le (F := F) hp
-  exact ⟨A₀ * (2 ^ ((p : ℝ) - 1) + (2 ^ ((p : ℝ) - 1) * (‖S‖₊ : ℝ≥0∞) ^ (p : ℝ) + 1)),
-    ENNReal.mul_ne_top hA₀ (ENNReal.add_ne_top.2 ⟨h2, ENNReal.add_ne_top.2
-      ⟨ENNReal.mul_ne_top h2 (ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.coe_ne_top),
-        ENNReal.one_ne_top⟩⟩),
-    fun ζ hζ hper c ↦ CylinderSobolev.setLIntegral_window_jet_le hp hMc hM hBK hA₀u hζ hper c⟩
+  obtain ⟨A, hA, hAu⟩ := CylinderSobolev.exists_setLIntegral_jet_le_of_norm_le (F := F) hp ‖S‖₊
+  exact ⟨A, hA, hAu M _ hMc hM hBK⟩
 
 /-- **The local `Lᵖ` estimate near an exponentially decaying end.** For `1 < p < ∞` there is a
 constant `A` such that, if `ζ` is `C¹` and `1`-periodic in `t`, and on `(c - 2, c + 2) × [0, 1]`

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.JetOperator
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 # Coefficient fields of first-order operators on jets
@@ -15,9 +16,23 @@ Tau Ceti's `TauCeti.firstOrderJetCoeff A C` is the map `(v, b, c) ↦ b + A c + 
 that every linear map on jets whose principal part `(0, b, c) ↦ b + A c` is that of
 `∂ₛ + A ∂ₜ` is of this form, with `C` its restriction to the slot of the value
 (`TauCeti.eq_firstOrderJetCoeff_comp_inl`). Consequently a family of such maps is continuous
-as soon as its zero-order part is (`TauCeti.continuous_of_continuous_comp_inl`).
+as soon as its zero-order part is (`TauCeti.continuous_of_continuous_comp_inl`). It also shows
+that the field is `C^n` in a parameter when `A`
+and `C` are (`TauCeti.contDiff_firstOrderJetCoeff`). The proof of the latter is that of Tau
+Ceti's `TauCeti.continuousAt_firstOrderJetCoeff`, one degree up: the field is a constant plus
+`A` and `C` composed with fixed projections.
 
-The statement is elementary linear algebra and follows no particular published source.
+The statements are elementary linear algebra and calculus and follow no particular published
+source.
+
+## Main results
+
+* `TauCeti.eq_firstOrderJetCoeff_comp_inl`: a linear map on jets with the principal part of
+  `∂ₛ + A ∂ₜ` is `firstOrderJetCoeff A C` for its zero-order part `C`.
+* `TauCeti.continuous_of_continuous_comp_inl`: a family of such maps is continuous when its
+  zero-order part is.
+* `TauCeti.contDiff_firstOrderJetCoeff`: if `A` and `C` are `C^n`, so is
+  `x ↦ firstOrderJetCoeff (A x) (C x)`.
 -/
 
 public section
@@ -46,6 +61,18 @@ theorem continuous_of_continuous_comp_inl {X : Type*} [TopologicalSpace X] {A : 
   rw [funext fun z ↦ eq_firstOrderJetCoeff_comp_inl (ha z)]
   exact continuous_iff_continuousAt.2 fun z ↦
     continuousAt_firstOrderJetCoeff continuousAt_const hB.continuousAt
+
+/-- The coefficient field of `∂s + A ∂t + C` on jets depends `C^n` on `A` and `C`. -/
+theorem contDiff_firstOrderJetCoeff {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {n : WithTop ℕ∞} {A C : X → V →L[ℝ] V} (hA : ContDiff ℝ n A) (hC : ContDiff ℝ n C) :
+    ContDiff ℝ n fun x ↦ firstOrderJetCoeff (A x) (C x) := by
+  have h : (fun x ↦ firstOrderJetCoeff (A x) (C x)) = fun x ↦ firstOrderJetCoeff 0 0 +
+      (A x).comp ((ContinuousLinearMap.snd ℝ V V).comp (ContinuousLinearMap.snd ℝ V (V × V))) +
+        (C x).comp (ContinuousLinearMap.fst ℝ V (V × V)) := by
+    refine funext fun x ↦ ContinuousLinearMap.ext fun v ↦ ?_
+    simp [firstOrderJetCoeff_apply]
+  rw [h]
+  exact (contDiff_const.add (hA.clm_comp contDiff_const)).add (hC.clm_comp contDiff_const)
 
 end TauCeti
 
