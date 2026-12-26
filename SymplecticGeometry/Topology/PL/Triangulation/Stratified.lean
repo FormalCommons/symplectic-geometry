@@ -34,7 +34,10 @@ identity as a piecewise-linear homeomorphism is
 PL triangulation is determined by its triangulation
 (`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.ext`): the subcomplex of a
 stratum consists of the faces whose points all lie in the closed stratum
-(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mem_subcomplex_iff`).
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mem_subcomplex_iff`). A
+stratified PL triangulation `S` relative to the triangulation of another one `T` is one relative
+to `t₀`, with the triangulation and subcomplexes of `S`
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.trans`).
 
 A stratified PL triangulation `T` of `(M, t₀, stratum)` is carried along a piecewise-linear
 homeomorphism `φ : PLHomeomorph t₀ t₁` and an order isomorphism `e : I ≃o J` that `φ` respects,
@@ -62,6 +65,8 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.toPLHomeomorph`: the
   identity, as a piecewise-linear homeomorphism from the reference triangulation to a stratified
   PL triangulation.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.trans`: a stratified PL
+  triangulation relative to the triangulation of another, read relative to the reference one.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mapEquiv`: the transport of
   a stratified PL triangulation along a piecewise-linear homeomorphism and an order isomorphism of
@@ -350,6 +355,31 @@ triangulating complex. -/
 theorem subcomplex_top [OrderTop I] :
     T.subcomplex ⊤ = T.triangulation.K.toPreAbstractSimplicialComplex :=
   T.triangulation.apply_top_of_stratum_le_iff T.subcomplex_le T.stratum_le_iff
+
+/-- A stratified PL triangulation `S` relative to the triangulation of a stratified PL
+triangulation `T`, read as a stratified PL triangulation relative to `t₀`: the triangulation and
+subcomplexes of `S`. The identity of `M` is piecewise linear from `t₀` to it, as the composite of
+the identities from `t₀` to the triangulation of `T` and from there to that of `S`. -/
+@[expose]
+def trans (S : T.triangulation.StratifiedPLTriangulation stratum) :
+    t₀.StratifiedPLTriangulation stratum where
+  triangulation := S.triangulation
+  isPLMap_id := S.isPLMap_id.comp T.isPLMap_id
+  subcomplex := S.subcomplex
+  subcomplex_le := S.subcomplex_le
+  stratum_le_iff := S.stratum_le_iff
+
+/-- The triangulation of `T.trans S` is that of `S`. -/
+@[simp]
+theorem trans_triangulation (S : T.triangulation.StratifiedPLTriangulation stratum) :
+    (T.trans S).triangulation = S.triangulation :=
+  (rfl)
+
+/-- The subcomplex of a stratum in `T.trans S` is its subcomplex in `S`. -/
+@[simp]
+theorem trans_subcomplex (S : T.triangulation.StratifiedPLTriangulation stratum) (s : I) :
+    (T.trans S).subcomplex s = S.subcomplex s :=
+  (rfl)
 
 end StratifiedPLTriangulation
 

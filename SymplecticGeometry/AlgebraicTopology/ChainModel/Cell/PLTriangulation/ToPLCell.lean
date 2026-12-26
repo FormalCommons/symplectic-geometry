@@ -208,6 +208,25 @@ variable (X) in
 theorem toPLCell_refl : (refl X).toPLCell = X :=
   (rfl)
 
+/-! ### PL triangulations of the cell triangulated by a PL triangulation
+
+A PL triangulation `S` of the cell `T.toPLCell` is a PL triangulation `T.trans S` of `X`
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.trans`). -/
+
+/-- The cell triangulated by `T.trans S` is the cell triangulated by `S`. -/
+theorem toPLCell_trans (S : T.toPLCell.PLTriangulation) :
+    PLTriangulation.toPLCell (T.trans S) = S.toPLCell :=
+  (rfl)
+
+/-- The isomorphism from `X` to the cell triangulated by `T.trans S` is the composite of the
+isomorphisms from `X` to the cell triangulated by `T` and from that cell to the cell triangulated
+by `S`. -/
+theorem isoToPLCell_trans (S : T.toPLCell.PLTriangulation) :
+    PLTriangulation.isoToPLCell (T.trans S) = T.isoToPLCell ≫ S.isoToPLCell :=
+  ConcreteCategory.hom_ext _ _ fun x => (isoToPLCell_apply _ x).trans <|
+    ((congrArg S.isoToPLCell (isoToPLCell_apply T x)).trans (isoToPLCell_apply S _)).symm.trans
+      (ConcreteCategory.comp_apply _ _ x).symm
+
 end PLTriangulation
 
 end PLCell

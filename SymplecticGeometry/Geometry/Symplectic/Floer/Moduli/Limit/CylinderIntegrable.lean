@@ -24,12 +24,13 @@ of cylinders,
 (`Limit/CylinderClassEnergy.lean`).
 
 **The proof.** Near each end of the cylinder, the map is a Floer half-cylinder for the data of a
-vertex of the simplex, and its loops converge to the orbit of that vertex
-(`Limit/TrajectoryEnds.lean`). The data of a vertex are smooth and `M` is compact, so the end
-theorems `SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc` and
-`SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Iic_prod_Icc` (`Limit/EndEnergy.lean`)
-give integrability on the half-strips `[a, ∞) × [0, 1]` for large `a` and `(-∞, b] × [0, 1]`
-for small `b`
+vertex of the simplex, and it converges to the orbit of that vertex
+(`Limit/TrajectoryEnds.lean`). The Hamiltonian of a vertex is smooth, its almost complex
+structure is smooth and tamed by `ω`, and `M` is compact, so the end theorems for a fixed tamed
+structure, `SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames` and
+`SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Iic_prod_Icc_of_tames`
+(`Limit/EndEnergy.lean`), give integrability on the half-strips `[a, ∞) × [0, 1]` for large `a`
+and `(-∞, b] × [0, 1]` for small `b`
 (`SymplecticGeometry.Floer.Trajectory.eventually_integrableOn_floerEnergyDensity_Ici_prod_Icc`,
 `SymplecticGeometry.Floer.Trajectory.eventually_integrableOn_floerEnergyDensity_Iic_prod_Icc`).
 On the compact rectangle `[b, a] × [0, 1]`, the density is continuous, by Tau Ceti's
@@ -74,18 +75,12 @@ theorem eventually_integrableOn_floerEnergyDensity_Ici_prod_Icc (hω : ω.IsClos
   obtain ⟨a, ha⟩ := eventually_atTop.1 ((x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop
     i).and (x.eventually_floerEnergyDensity_eq_atTop i))
   filter_upwards [eventually_ge_atTop a] with s₀ hs₀
-  refine (integrableOn_floerEnergyDensity_Ici_prod_Icc hσ (H := -σ.vertexH v)
-    (fun t ↦ by rw [Pi.neg_apply, Pi.neg_apply, σ.periodic_vertexH v t])
-    (fun t ↦ (σ.contMDiff_vertexH v t).neg)
-    (σ.isCompleteVectorField_timeDependentSuspensionField_neg_vertexH v)
-    ((σ.contMDiff_hamiltonianVectorField_neg_vertexH v).of_le (by simp))
-    (J := fun _ ↦ (σ.vertexJ v).almostComplexStructureAt)
-    (fun y ↦ (Floer.contDiffOn_almostComplexInChartAt_const (σ.vertexJ v) y (n := 0)
-      ).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
-    (fun _ _ ↦ σ.tames_symplecticFormAt_vertexJ v)
-    ((x.contMDiff_cylinderMap i).of_le (by simp)) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (fun s hs t _ ↦ (ha s (hs₀.trans hs)).1 t) (x.orbit i.succ).2
-    (by rw [← PreTrajectory.loop_def]; exact x.tendsto_cylinderLoops_atTop i)).congr_fun
+  refine (integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames hσ
+    (H := -σ.vertexH v) (σ.contMDiff_uncurry_vertexH v).neg
+    (fun t ↦ by rw [Pi.neg_apply, Pi.neg_apply, σ.periodic_vertexH v t]) (σ.tames_vertexJ v)
+    (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (fun s hs t ↦ (ha s (hs₀.trans hs)).1 t) (x.orbit i.succ).2
+    (x.tendsto_cylinderMap_atTop_nhds i)).congr_fun
     (fun z hz ↦ ((ha z.1 (hs₀.trans hz.1)).2 z.2).symm)
     (measurableSet_Ici.prod measurableSet_Icc)
 
@@ -102,18 +97,12 @@ theorem eventually_integrableOn_floerEnergyDensity_Iic_prod_Icc (hω : ω.IsClos
   obtain ⟨a, ha⟩ := eventually_atBot.1 ((x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot
     i).and (x.eventually_floerEnergyDensity_eq_atBot i))
   filter_upwards [eventually_le_atBot a] with s₀ hs₀
-  refine (integrableOn_floerEnergyDensity_Iic_prod_Icc hσ (H := -σ.vertexH v)
-    (fun t ↦ by rw [Pi.neg_apply, Pi.neg_apply, σ.periodic_vertexH v t])
-    (fun t ↦ (σ.contMDiff_vertexH v t).neg)
-    (σ.isCompleteVectorField_timeDependentSuspensionField_neg_vertexH v)
-    ((σ.contMDiff_hamiltonianVectorField_neg_vertexH v).of_le (by simp))
-    (J := fun _ ↦ (σ.vertexJ v).almostComplexStructureAt)
-    (fun y ↦ (Floer.contDiffOn_almostComplexInChartAt_const (σ.vertexJ v) y (n := 0)
-      ).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
-    (fun _ _ ↦ σ.tames_symplecticFormAt_vertexJ v)
-    ((x.contMDiff_cylinderMap i).of_le (by simp)) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (fun s hs t _ ↦ (ha s (hs.trans hs₀)).1 t) (x.orbit i.castSucc).2
-    (by rw [← PreTrajectory.loop_def]; exact x.tendsto_cylinderLoops_atBot i)).congr_fun
+  refine (integrableOn_floerEnergyDensity_Iic_prod_Icc_of_tames hσ
+    (H := -σ.vertexH v) (σ.contMDiff_uncurry_vertexH v).neg
+    (fun t ↦ by rw [Pi.neg_apply, Pi.neg_apply, σ.periodic_vertexH v t]) (σ.tames_vertexJ v)
+    (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (fun s hs t ↦ (ha s (hs.trans hs₀)).1 t) (x.orbit i.castSucc).2
+    (x.tendsto_cylinderMap_atBot_nhds i)).congr_fun
     (fun z hz ↦ ((ha z.1 (hz.1.trans hs₀)).2 z.2).symm)
     (measurableSet_Iic.prod measurableSet_Icc)
 
