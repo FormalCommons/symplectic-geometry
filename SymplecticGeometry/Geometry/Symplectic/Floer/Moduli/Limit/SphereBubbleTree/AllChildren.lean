@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Merge
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeJoin
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
-import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
 
 /-!
 # One sphere component's limit, merged with the trees of all its children
@@ -26,18 +25,22 @@ node toward `a ν` are those of `a ν` at the point of the child, and these tend
 `S k` of these children all have root spheres with the value `L.w₀ ∞` at `∞`, and
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_isAttached_sum_eq_sum_sum` makes them into one
 tree, under a constant root level when there are at least two. The tree of `Merge.lean` is left
-out when it is a single constant level, which carries no energy. If nothing is then left, the
-energy of `L.w₀`, the masses of the bubbling points of `L` and the energies of the trees of the
-children add up to `0`.
+out when it is a single constant level, on which every function that vanishes on constant maps
+sums to `0`. If nothing is then left, the sum of such a function over a tree of spheres of `L`
+and over the trees of the children is `0`.
+
+The theorem states only these sums of functions that vanish on constant maps. The energy is one
+(`SmoothTwoForm.energy_const`), and its sum over the tree of spheres of `L` is `L.totalEnergy`,
+the energy of `L.w₀` plus the masses of the bubbling points of `L`
+(`SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy`).
 
 ## Main results
 
-* `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero`: along a
-  subsequence, either a stable tree of smooth, pseudoholomorphic, attached spheres whose root
-  sphere takes the value `L.w₀ ∞` at `∞`, and whose energies add up to the energy of `L.w₀`, the
-  masses of the bubbling points of `L` and the energies of the trees of all the children; or this
-  total is `0`. In both cases the sums over the spheres, of a function vanishing on constant maps,
-  are also related to its sum over a tree of spheres of `L`.
+* `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero`: along a
+  subsequence and with a tree of spheres of `L`, either a stable tree of smooth,
+  pseudoholomorphic, attached spheres whose root sphere takes the value `L.w₀ ∞` at `∞`, over
+  whose spheres a function vanishing on constant maps sums to its sum over the tree of `L` and
+  over the trees of all the children; or that last sum is `0` for every such function.
 
 ## References
 
@@ -50,6 +53,8 @@ public section
 open Filter Function OnePoint Set Topology
 open SymplecticGeometry (complexCurveOrientation)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
+
+universe u
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -82,18 +87,20 @@ holds:
 
 * there are a tree `R` with spheres `U` that are attached, smooth and `σ.J L.b₀`-holomorphic,
   whose root sphere takes the value `L.w₀ ∞` at `∞`, on which every level with a constant sphere
-  has at least two children, and whose energies add up to the energy of `L.w₀`, plus the masses
-  of the bubbling points of both charts of `L`, plus the energies of the spheres of all the trees
-  `S k`; moreover, for every function `f` on maps `OnePoint ℂ → M`, with values in an additive
-  commutative monoid, that vanishes on constant maps, the sum of `f` over the spheres `U` is its
-  sum over the spheres `u` plus its sum over the spheres of all the trees `S k`;
-* the energy of `L.w₀`, plus these masses, plus the energies of the spheres of all the trees
-  `S k`, is `0`, and so is, for every such `f`, its sum over the spheres `u` plus its sum over
-  the spheres of all the trees `S k`.
+  has at least two children, and such that, for every function `f` on maps `OnePoint ℂ → M`,
+  with values in an additive commutative monoid, that vanishes on constant maps, the sum of `f`
+  over the spheres `U` is its sum over the spheres `u` plus its sum over the spheres of all the
+  trees `S k`;
+* for every such `f`, its sum over the spheres `u` plus its sum over the spheres of all the
+  trees `S k` is `0`.
+
+For the energy, `SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy` turns the sum over the
+spheres `u` into `L.totalEnergy`, the energy of `L.w₀` plus the masses of the bubbling points
+of both charts of `L`.
 
 Unlike `exists_pos_forall_exists_strictMono_bubbleLevelTree_children`, this does not say that the
 root sphere is `L.w₀`, nor that the trees `S k` embed in `R`. -/
-theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero {e : M → F}
+theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
       ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
@@ -125,33 +132,18 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero {e
           (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
           (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
             (σ.J L.b₀) (U X)) ∧
-          ∑ X, ω.energy (σ.J L.b₀)
-              (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-              (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
-            L.totalEnergy +
-              ∑ k, ∑ j, ω.energy (σ.J L.b₀)
-                (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-                (complexCurveOrientation ℂ (OnePoint ℂ)) (V k j) ∧
-          ∀ {β : Type} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
+          ∀ {γ : Type u} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ),
             (∀ m, f (fun _ ↦ m) = 0) →
             ∑ X, f (U X) = ∑ c, f (u c) + ∑ k, ∑ j, f (V k j)) ∨
-          (L.totalEnergy +
-              ∑ k, ∑ j, ω.energy (σ.J L.b₀)
-                (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-                (complexCurveOrientation ℂ (OnePoint ℂ)) (V k j) = 0 ∧
-            ∀ {β : Type} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
-              (∀ m, f (fun _ ↦ m) = 0) → ∑ c, f (u c) + ∑ k, ∑ j, f (V k j) = 0)) := by
+          ∀ {γ : Type u} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ),
+            (∀ m, f (fun _ ↦ m) = 0) → ∑ c, f (u c) + ∑ k, ∑ j, f (V k j) = 0) := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_children σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV hVr hVS hVs hVJ ↦
     ?_⟩
-  obtain ⟨φ, hφ, s, hinf, R, U, hroot, hUs, hUJ, hUA, hstab, -, hsum, T, u, hT, hTsum⟩ :=
+  obtain ⟨φ, hφ, s, hinf, R, U, hroot, hUs, hUJ, hUA, hstab, -, T, u, hT, hTsum⟩ :=
     H hb hab hg hg' hv L hη hL0 hy hV hVr hVS hVs hVJ
-  set En : (OnePoint ℂ → M) → ℝ := ω.energy (σ.J L.b₀)
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-    (complexCurveOrientation ℂ (OnePoint ℂ))
-  have hF : ∀ m : M, En (fun _ ↦ m) = 0 := fun m ↦ SmoothTwoForm.energy_const m
   -- The root sphere of the merged tree takes the value `L.w₀ ∞` at `∞`.
   have hUinf : U R.root ∞ = L.w₀ ∞ := by
     rcases hroot with h | h
@@ -178,7 +170,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero {e
         (σ.J L.b₀) (fun _ : OnePoint ℂ ↦ m) :=
     ⟨contMDiff_const, isPseudoholomorphic_const _ _ m⟩
   -- The sum over the children outside `s`, as a sum over a subtype.
-  have hcompl {γ : Type} [AddCommMonoid γ] (G : κ → γ) :
+  have hcompl {γ : Type u} [AddCommMonoid γ] (G : κ → γ) :
       ∑ k : {k // k ∉ s}, G k = ∑ k ∈ sᶜ, G k :=
     (Finset.sum_subtype sᶜ (fun _ ↦ Finset.mem_compl) G).symm
   by_cases hex : ∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}
@@ -199,26 +191,19 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero {e
         | none => exact ⟨hUs j, hUJ j⟩
         | some k => exact ⟨hVs k j, hVJ k j⟩
     -- A sum over the spheres of the joined tree splits into the merged tree and the other trees.
-    have hsplit {γ : Type} [AddCommMonoid γ] (G : (OnePoint ℂ → M) → γ)
-        (hG : ∀ m, G (fun _ ↦ m) = 0) :
-        ∑ X, G (U' X) = ∑ X, G (U X) + ∑ k ∈ sᶜ, ∑ j, G (V k j) := by
-      rw [hsum' G hG, Fintype.sum_option]
-      -- `V'` is defined by cases, and reduces to `U` and `V k` on `none` and `some k`.
-      change ∑ X, G (U X) + ∑ k : {k // k ∉ s}, ∑ j, G (V k j) = _
-      rw [hcompl fun k ↦ ∑ j, G (V k j)]
     refine ⟨φ, hφ, T, u, hT, .inl ⟨R', U', hUA', hroot', hstab', fun X ↦ (hreg' X).1,
-      fun X ↦ (hreg' X).2, ?_, fun f hf ↦ ?_⟩⟩
-    · rw [hsplit En hF, hsum, add_assoc, Finset.sum_add_sum_compl]
-    · rw [hsplit f hf, hTsum f hf, add_assoc, Finset.sum_add_sum_compl]
+      fun X ↦ (hreg' X).2, fun f hf ↦ ?_⟩⟩
+    rw [hsum' f hf, Fintype.sum_option]
+    -- `V'` is defined by cases, and reduces to `U` and `V k` on `none` and `some k`.
+    change ∑ X, f (U X) + ∑ k : {k // k ∉ s}, ∑ j, f (V k j) = _
+    rw [hcompl fun k ↦ ∑ j, f (V k j), hTsum f hf, add_assoc, Finset.sum_add_sum_compl]
   · -- The merged tree is a single constant level, which carries no energy.
     obtain ⟨hone, hW, hconst⟩ := hstab.resolve_left hex
-    have hU0 {γ : Type} [AddCommMonoid γ] (G : (OnePoint ℂ → M) → γ)
+    have hU0 {γ : Type u} [AddCommMonoid γ] (G : (OnePoint ℂ → M) → γ)
         (hG : ∀ m, G (fun _ ↦ m) = 0) : ∑ X, G (U X) = 0 :=
       Finset.sum_eq_zero fun X _ ↦ by
         rw [hone X, hW, show L.w₀ = fun _ ↦ L.w₀ ∞ from funext fun z ↦ hconst z ∞, hG]
-    have htot : L.totalEnergy + ∑ k, ∑ j, En (V k j) = ∑ k ∈ sᶜ, ∑ j, En (V k j) := by
-      rw [← Finset.sum_add_sum_compl s, ← add_assoc, ← hsum, hU0 En hF, zero_add]
-    have htot' {γ : Type} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ)
+    have htot {γ : Type u} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ)
         (hf : ∀ m, f (fun _ ↦ m) = 0) :
         ∑ c, f (u c) + ∑ k, ∑ j, f (V k j) = ∑ k ∈ sᶜ, ∑ j, f (V k j) := by
       rw [← Finset.sum_add_sum_compl s, ← add_assoc, ← hTsum f hf, hU0 f hf, zero_add]
@@ -232,14 +217,12 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero {e
         obtain h | ⟨k, j, h⟩ := hUV' X <;> rw [h]
         exacts [hregC _, ⟨hVs k j, hVJ k j⟩]
       exact ⟨φ, hφ, T, u, hT, .inl ⟨R', U', hUA', hroot', hstab', fun X ↦ (hreg' X).1,
-        fun X ↦ (hreg' X).2, by rw [htot, hsum' En hF, hcompl fun k ↦ ∑ j, En (V k j)],
-        fun f hf ↦ by rw [htot' f hf, hsum' f hf, hcompl fun k ↦ ∑ j, f (V k j)]⟩⟩
-    · -- Every child is in `s`, so both totals are `0`.
+        fun X ↦ (hreg' X).2,
+        fun f hf ↦ by rw [htot f hf, hsum' f hf, hcompl fun k ↦ ∑ j, f (V k j)]⟩⟩
+    · -- Every child is in `s`, so the total is `0`.
       have hs : sᶜ = ∅ := Finset.eq_empty_of_forall_notMem fun k hk ↦
         hne ⟨⟨k, Finset.mem_compl.1 hk⟩⟩
-      refine ⟨φ, hφ, T, u, hT, .inr ⟨?_, fun f hf ↦ ?_⟩⟩
-      · rw [htot, hs, Finset.sum_empty]
-      · rw [htot' f hf, hs, Finset.sum_empty]
+      exact ⟨φ, hφ, T, u, hT, .inr fun f hf ↦ by rw [htot f hf, hs, Finset.sum_empty]⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

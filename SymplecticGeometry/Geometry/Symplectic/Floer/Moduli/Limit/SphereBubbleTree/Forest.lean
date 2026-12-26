@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.AllChildren
 import SymplecticGeometry.Combinatorics.ParentForest
+import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
 
 /-!
 # The merged trees of all the sphere components, down the forest
@@ -21,7 +22,7 @@ component `a`, the limit of `a` with those of all its descendants into one tree 
 The proof is a well-founded induction from the leaves of the forest, since the parent map of the
 domain of a trajectory has no cycles (`TrajectoryDomain.wellFounded_parent`). At a component `a`,
 the children that already have a tree are merged with the limit of `a` by
-`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero`
+`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero`
 (`AllChildren.lean`); a child without a tree has total energy `0` over its descendants and is
 left out. The trees of the children are pseudoholomorphic for the structure at the limit point of
 the simplex of the child, which is that of `a`, since a component and its parent are attached at
@@ -110,7 +111,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
             ∑ d with IsAncestor p a d, (L d).totalEnergy) ∨
         ∑ d with IsAncestor p a d, (L d).totalEnergy = 0 := by
-  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero σ
+  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hL ↦ ?_⟩
   have hpar {ν : ℕ} {a b : Fin k} (hab : p b = Option.some a) :
@@ -139,7 +140,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     ∑ X, ω.energy (σ.J (L b).b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) = ∑ d with IsAncestor p b d, T d
   choose S V hV hVr hVS hVs hVJ hVsum using fun b : {b // p b = Option.some a ∧ P b} ↦ b.property.2
-  obtain ⟨-, -, _, _, -, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
+  obtain ⟨-, -, _, _, hT, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
     (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (fun b ν ↦ hpar b.property.1)
     (g := fun ν ↦ g ν a) (fun ν ↦ (hg ν a).2) (g' := fun b ν ↦ g ν b.val)
     (fun b ν ↦ (hg ν b.val).1)
@@ -159,9 +160,16 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
       by_contra hPb
       exact hne ((ih b hb).resolve_left hPb)
-  rcases hres with ⟨R, U, hUA, hroot, hstab, hUs, hUJ, hUsum, -⟩ | ⟨h0, -⟩
-  · exact .inl ⟨R, U, hUA, hroot, hstab, hUs, hUJ, by rw [hUsum, hsum]⟩
-  · exact .inr (by rw [hsum]; exact h0)
+  -- The energy vanishes on constant maps, and its sum over the tree of `L a` is its total energy.
+  have hF (m : M) : ω.energy (σ.J (L a).b₀)
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      (complexCurveOrientation ℂ (OnePoint ℂ)) (fun _ ↦ m) = 0 :=
+    SmoothTwoForm.energy_const m
+  rcases hres with ⟨R, U, hUA, hroot, hstab, hUs, hUJ, hUsum⟩ | h0
+  · exact .inl ⟨R, U, hUA, hroot, hstab, hUs, hUJ, by rw [hUsum _ hF, hT.sum_energy, hsum]⟩
+  · have h0 := h0 _ hF
+    rw [hT.sum_energy] at h0
+    exact .inr (by rw [hsum]; exact h0)
 
 end SymplecticGeometry.Floer.Trajectory
 
