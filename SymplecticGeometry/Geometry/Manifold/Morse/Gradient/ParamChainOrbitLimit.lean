@@ -56,6 +56,9 @@ unstable sets (`Flow.stableSet_reverse`), as
   entrance point at time `-Real.log τ`.
 * `SymplecticGeometry.BoxChainData.mem_chainOrbits_of_tendsto`: the same for pieces of
   `BoxChainData.segmentPieces`, in boxes whose maps read the flow.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.chainLevelPoints_eq_of_mem_chainOrbits`: for a
+  chart `e` of the chains of the ends over the chart of the induction, a point of the orbits of
+  `e q` on a regular level between the ends is the point of `e q` on that level.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.continuous_chainLevelPoints`: for a continuous
   map `e` onto the chains of the ends with the properties of the homeomorphism of
   `BoxChainData.exists_homeomorph_brokenEndChains`, the points of `e q` on the regular levels
@@ -538,6 +541,39 @@ variable {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ
   {T₀ : ℝ} {bs be : Bool} {k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ}
   {K : Set (D.B n).unstable}
 
+/-- **A point of the orbits of a chain of the ends on a regular level is its point there.** Let
+`P` be the chart through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`), for the
+data `D'` of `D` with the fields `ρ₀`, `r` and `T`, where the maps `Φ j` of `D` read the flow in
+their boxes and the boxes sit at critical points, and let `e` be a chart of the chains of the ends
+`D'.brokenEndChains G bs be a K` (`BoxChainData.IsBrokenEndChainsChart`), for the size `a₀` of the
+cube. Put `xs' = D.c 1` if `bs` and `xs' = xs` otherwise, `ye' = D.c (n + 1)` if `be` and
+`ye' = ye` otherwise. If the level `lv i`, strictly between `f ye'` and `f xs'`, is not a critical
+value of `f`, then every point `m` of `BoxChainData.chainOrbits (e q)` on that level is the point
+`BoxChainData.chainLevelPoints` of `e q` at `i`. -/
+theorem IsGluingTower.chainLevelPoints_eq_of_mem_chainOrbits
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    {ι : Type*} {lv : ι → ℝ}
+    {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
+    (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
+    (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) {m : M}
+    (hm : m ∈ D.chainOrbits (e q : Chains M (n + 1))) (hfm : f m = lv i) :
+    D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+      (f (cond bs (D.c 1) xs)) i = m := by
+  set D' : BoxChainData g hf := { D with ρ₀ := ρ₀, r := r, T := T }
+  -- The orbits of a chain do not depend on the fields `ρ₀`, `r` and `T` of the data.
+  have hD : ∀ c : Chains M (n + 1), D'.chainOrbits c = D.chainOrbits c :=
+    D.chainOrbits_eq_of_c_eq rfl
+  exact D.chainLevelPoints_eq hm hfm fun m' hm' hfm' ↦
+    D'.eq_of_mem_chainOrbits_of_apply_eq_of_runsAlongBroken (hΦ.of_le ht.r_le)
+      (D'.followsFlow_of_mem_pieceChains (ht.mem_paramChains_of_isBrokenEndChainsChart he q))
+      (fun j ↦ hcrit j (by omega)) (he.runsAlongBroken ht.isGluingChart.le_one q)
+      i.property hlv (hD _ ▸ hm') (hD _ ▸ hm) hfm' hfm
+
 /-- **The points of the chains of the ends on the levels depend continuously on the cube.** Let
 `P` be the chart through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`), for the
 data `D'` of `D` with the fields `ρ₀`, `r` and `T`, where the maps `Φ j` of `D` read the flow in
@@ -605,10 +641,8 @@ theorem IsGluingTower.continuous_chainLevelPoints
     tendsto_nhds_unique ((hf.continuous.tendsto m₀).comp hUm)
       (tendsto_const_nhds.congr fun p ↦ ((hspec p i).2).symm)
   -- The orbits of `e q` meet the level `lv i` in one point only.
-  exact (D.chainLevelPoints_eq (hD _ ▸ hmem) hfm₀ fun m' hm' hfm' ↦
-    D'.eq_of_mem_chainOrbits_of_apply_eq_of_runsAlongBroken hΦ'
-      (D'.followsFlow_of_mem_pieceChains (hpc q)) hcrit' (hrun q)
-      i.property (hlv i) (hD _ ▸ hm') hmem hfm' hfm₀).symm
+  exact (IsGluingTower.chainLevelPoints_eq_of_mem_chainOrbits D ht hΦ hcrit he (hlv i) q
+    (hD _ ▸ hmem) hfm₀).symm
 
 /-- **The broken trajectories of the chains of the ends depend continuously on the cube.** Under
 the hypotheses of `BoxChainData.IsGluingTower.continuous_chainLevelPoints`, with `xs' ≠ ye'`, the

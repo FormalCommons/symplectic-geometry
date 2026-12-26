@@ -141,8 +141,10 @@ half-space, on germs at boundary points
 homeomorphism acts by the transport `orientationSheafPushforwardIsoOfIsHomeomorph`, on the side of
 `∂M` by the stalk isomorphisms `orientationSheafStalkIsoOfIsHomeomorph` of its restriction
 `∂M ≃ₜ ∂M'`. The proof takes a local collar `c` at `z` inside `e⁻¹ V` and the collar
-`TauCeti.IsCollar.homeomorphCollar e c` that `e` carries to `e z`, computes both germs with
-`orientationSheafBoundaryMap_germ`, and compares them by the naturality of the collar suspension
+`TauCeti.IsCollar.homeomorphCollar e c` that `e` carries to `e z`, computes both germs in local
+homology with
+`orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom`, and
+compares them by the naturality of the collar suspension
 (`TauCeti.IsCollar.localHomologyCollarSuspensionIso_inv_naturality`) and the reading of the
 transport by `e` at interior points in local homology
 (`orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap`).
@@ -756,8 +758,12 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     rw [IsCollar.collarSegment_homeomorphCollar]
     exact image_subset_iff.2 hσU
   -- the germ lemmas at `z` and at `e z`
-  have hG := orientationSheafBoundaryMap_germ k M hf hn hc hDB hcI z' hD _ hσU
-  have hG' := orientationSheafBoundaryMap_germ k M' hf hn hc' hDB' hcI' (e'.image D z') hD' V hσV
+  have hG :=
+    orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom
+      k M hf hn hc hDB hcI z' hD _ hσU
+  have hG' :=
+    orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom
+      k M' hf hn hc' hDB' hcI' (e'.image D z') hD' V hσV
   -- after `subst hK`, the `eqToHom` of the degree in `hG` and `hG'` is an identity
   simp only [eqToHom_refl, Category.comp_id] at hG hG'
   -- read both sides in `H_n(∂M', ∂M' ∖ e z)`
@@ -780,15 +786,8 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
   have e1 :=
     orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom
       k (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) eB.toContinuousMap heBh z
-  have e3 := germ_orientationSheafStalkLocalHomologyIso_hom k
-    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-    ((f.halfSpaceModelWithCorners hf).boundary M) z
-    ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj
-      ((Opens.map (TopCat.ofHom e)).obj V)) (Opens.mem_map.2 (Opens.mem_map.2 hz))
   refine ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ e1)))).trans ?_
-  refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e3 _).trans
-    (Category.assoc _ _ _)))).trans ?_
   refine ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm.trans
     ((eq_whisker hG _).trans ?_)
   have hKB' := hc'.inter_collarSegment_subset_of_disjoint (e'.image D z')
@@ -804,12 +803,8 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
   refine ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ hN)))))).trans ?_
   -- The right side: the germ at `e z` is computed by the collar carried by `e`.
-  have e3' := germ_orientationSheafStalkLocalHomologyIso_hom k
-    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-    ((f.halfSpaceModelWithCorners hf).boundary M') (eB z)
-    ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj V) (Opens.mem_map.2 hz)
-  refine Eq.symm (((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
-    (whisker_eq _ e3')))).trans ((whisker_eq _ hG').trans ?_))
+  refine Eq.symm (((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).trans
+    ((whisker_eq _ hG').trans ?_))
   -- It remains to compare the germs at the interior points `p = c (z, 1 / 2)` and `e p`, read in
   -- local homology in degree `n + 1 = dim E`.
   have hpU : c (z', CollarModel.half) ∈ (Opens.map (TopCat.ofHom e)).obj V :=
