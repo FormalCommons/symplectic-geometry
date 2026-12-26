@@ -37,8 +37,8 @@ By
 `SymplecticGeometry.BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition_of_exit`,
 `R` lies on the level and is the transition `flowTransition (-∇f) f t₁ o₀ p` once `p` is near
 `o₀`. As `hEx p = 0 = hEx o₀`, the reverse transition to the section gives back `p`
-(`SymplecticGeometry.eventually_flowTransition_neg_mgradient`). The transition to the level is
-continuous at `o₀` (`TauCeti.continuousAt_flowTransition`), with value `z₁` there, so `R` lies in
+(`SymplecticGeometry.eventually_flowTransition_neg_mgradient`). The transition to the level tends
+to `z₁` at `o₀` (`SymplecticGeometry.tendsto_flowTransition_neg_mgradient`), so `R` lies in
 the source of the extended chart at `z₁`. The second theorem passes from a neighbourhood of `q₀`
 to a product of small box parameters and a neighbourhood of the other parameters, as
 `SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_levelNormalCoord_chainLevelPoints_eq`
@@ -164,16 +164,9 @@ theorem eventually_lastLevelNormalCoord_chainLevelPoints_eq
   have hsrc : (letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
       ⟨g.toRiemannianMetric⟩
       flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ o₀ ⁻¹' (extChartAt 𝓘(ℝ, E) z₁).source) ∈
-      𝓝 o₀ := by
-    let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    have hv' : CMDiff 1 (fun y ↦ (⟨y, (-mgradient 𝓘(ℝ, E) f) y⟩ : TangentBundle 𝓘(ℝ, E) M)) :=
-      contMDiff_neg_mgradient_one hf
-    have hR : ContinuousAt (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ o₀) o₀ :=
-      continuousAt_flowTransition hv'
-        ((isCompleteVectorField_of_compactSpace hv').mem_flowDomain t₁ o₀)
-    have hRz : flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ o₀ o₀ = z₁ :=
-      flowTransition_neg_mgradient_self_of_negGradientFlow_eq g hf f rfl
-    exact hR.preimage_mem_nhds (hRz ▸ extChartAt_source_mem_nhds _)
+      𝓝 o₀ :=
+    (tendsto_flowTransition_neg_mgradient g hf f rfl).eventually_mem
+      (extChartAt_source_mem_nhds _)
   have hpq₀ : p q₀ = o₀ := hq₀
   filter_upwards [hp.continuousAt.preimage_mem_nhds
     (by rw [hpq₀]; exact inter_mem hU (inter_mem hsrc hback))]
