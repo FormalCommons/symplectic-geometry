@@ -100,7 +100,8 @@ The construction has two steps.
   (`NegGradientBoxChart.readStable_read`), vanishes at the critical point
   (`NegGradientBoxChart.readStable_self`), and is continuous on the source of the chart
   (`NegGradientBoxChart.continuousOn_readStable`), and `C²` there
-  (`NegGradientBoxChart.contMDiffOn_readStable`); read in the range of `P`, it is the range
+  (`NegGradientBoxChart.contMDiffOn_readStable`), where it is a submersion
+  (`NegGradientBoxChart.isRegularPoint_readStable`); read in the range of `P`, it is the range
   component of the chart value (`NegGradientBoxChart.stableEquivRange_readStable_eq_fst`); a
   point of the source whose chart value lies in the range of `P` is read as its stable
   coordinate paired with `0`
@@ -1020,33 +1021,26 @@ theorem contMDiffAt_readStable [RiemannianBundle (fun x : M ↦ TangentSpace �
   (B.contMDiffOn_readStable.of_le one_le_two).contMDiffAt (B.q.open_source.mem_nhds hx)
 
 /-- **The stable coordinate is a submersion.** At a point `B.read y` of the source of the chart,
-the derivative of the stable coordinate is onto the stable space: the stable coordinate of
-`B.read (x, y.2)` is `x` for `x` near `y.1`. The norm on the stable space is any that a
-`RiemannianBundle` instance gives. -/
-theorem surjective_mfderiv_readStable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+the stable coordinate is regular: its derivative is onto the stable space, since the stable
+coordinate of `B.read (x, y.2)` is `x` for `x` near `y.1`. The norm on the stable space is any
+that a `RiemannianBundle` instance gives. -/
+theorem isRegularPoint_readStable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
-    Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, B.stable) B.readStable (B.read y)) := by
-  set ρ : B.stable → M := fun x ↦ B.read (x, y.2)
+    IsRegularPoint 𝓘(ℝ, E) 𝓘(ℝ, B.stable) B.readStable (B.read y) := by
   have hev : ∀ᶠ x in 𝓝 y.1, B.addL (x, y.2) ∈ B.q.target :=
     ((B.addL.continuous.comp (continuous_id.prodMk continuous_const)).continuousAt.preimage_mem_nhds
       (B.q.open_target.mem_nhds hy))
-  have hρ : MDifferentiableAt 𝓘(ℝ, B.stable) 𝓘(ℝ, E) ρ y.1 := by
+  have hρ : MDifferentiableAt 𝓘(ℝ, B.stable) 𝓘(ℝ, E) (fun x ↦ B.read (x, y.2)) y.1 := by
     have hsymm := (contMDiffOn_symm_of_mem_maximalAtlas B.mem_maximalAtlas_one).contMDiffAt
       (B.q.open_target.mem_nhds hy)
     have hlin : ContMDiffAt 𝓘(ℝ, B.stable) 𝓘(ℝ, E) 1 (fun x : B.stable ↦ B.addL (x, y.2)) y.1 :=
       ((B.addL.contDiff.comp (contDiff_id.prodMk contDiff_const)).contMDiff).contMDiffAt
-    rw [show ρ = B.q.symm ∘ fun x ↦ B.addL (x, y.2) from funext fun x ↦ B.read_def _]
+    rw [show (fun x ↦ B.read (x, y.2)) = B.q.symm ∘ fun x ↦ B.addL (x, y.2) from
+      funext fun x ↦ B.read_def _]
     exact (hsymm.comp y.1 hlin).mdifferentiableAt one_ne_zero
-  have hR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, B.stable) B.readStable (ρ y.1) :=
-    (B.contMDiffAt_readStable (B.read_mem_source hy)).mdifferentiableAt one_ne_zero
-  have hid : B.readStable ∘ ρ =ᶠ[𝓝 y.1] id := by
-    filter_upwards [hev] with x hx
-    exact B.readStable_read hx
-  intro u
-  refine ⟨mfderiv 𝓘(ℝ, B.stable) 𝓘(ℝ, E) ρ y.1 u, ?_⟩
-  have h := mfderiv_comp_apply_of_eq y.1 hR hρ rfl u
-  rw [hid.mfderiv_eq, mfderiv_id] at h
-  exact h.symm
+  exact isRegularPoint_of_comp_eventuallyEq_id
+    ((B.contMDiffAt_readStable (B.read_mem_source hy)).mdifferentiableAt one_ne_zero) hρ
+    (by filter_upwards [hev] with x hx; exact B.readStable_read hx)
 
 /-- The unstable coordinate of a point `x` of `M` in a box chart: the vector of the unstable
 subspace at the critical point whose reading in the model space is the part `B.q x - P (B.q x)`

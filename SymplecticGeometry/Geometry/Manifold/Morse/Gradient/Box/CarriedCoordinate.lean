@@ -321,7 +321,7 @@ theorem surjective_fderiv_readStable_flowTransition_extChartAt_symm
     rw [flowOf_neg_mgradient_eq_negGradientFlow g hf, ← hz, Flow.map_neg_apply_map]
   exact (IsRegularPoint.comp_flowTransition hv
     ((isCompleteVectorField_of_compactSpace hv).mem_flowDomain _ _) hφz
-    (isRegularPoint_iff.2 (B.surjective_mfderiv_readStable hy₀t)) hkill
+    (B.isRegularPoint_readStable hy₀t) hkill
     h).surjective_fderiv_comp_extChartAt_symm
 
 /-- **The carried unstable coordinate is `C¹`.** Let the negative gradient flow carry `z` at time
