@@ -431,7 +431,8 @@ theorem exists_pos_forall_exists_strictMono_levels_and_necks {e : M → F}
         (fun z ↦ (fB z).injective) hfAp hfBp hrA hrB Subtype.val_injective Subtype.val_injective
         (fun z ↦ z.property.2) (fun z ↦ z.property.2) hzB hwA hfBr)
       (SphereBubbleTreeLimit.root_notMem_range_sumElim_sigma hfAp hfBp hrA hrB)
-      hrA hrB hwA (fun z ↦ (hfA z).isChildCovering) (fun z ↦ (hfB z).isChildCovering) htB₀ hzB
+      hrA hrB hwA (fun z ↦ (hfA z).toIsChildCovering) (fun z ↦ (hfB z).toIsChildCovering)
+      htB₀ hzB
       hyinj hφ hφk
   exact ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, fun ν ↦ φ (ν + N),
     hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, s, t, hD⟩

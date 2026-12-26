@@ -180,13 +180,14 @@ theorem exists_embedding_spliceAllNeckTrees (u : T.ι → OnePoint ℂ → M)
   refine ⟨fun k ↦ if h : (k : κ) ∈ s then
       (ιS ⟨k, h⟩).trans ⟨_, spliceAllNeckTreesInl_injective T n hleaf fun a : t ↦ S a⟩
     else ⟨_, spliceAllNeckTreesInr_injective T n hleaf (fun a : t ↦ S a) ⟨k, ht k h⟩⟩,
-    fun k ↦ ⟨fun j j' hj ↦ ?_, fun j x hx ↦ ?_, fun j hj ↦ ?_, fun j ↦ ?_⟩, fun k ↦ ?_⟩
+    fun k ↦ ⟨⟨fun j hj ↦ ?_, fun j x hx ↦ ?_⟩, fun j j' hj ↦ ?_, fun j ↦ ?_⟩, fun k ↦ ?_⟩
   · by_cases h : (k : κ) ∈ s
     · simp only [h, dite_true, Function.Embedding.trans_apply, Function.Embedding.coeFn_mk]
-      rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hn ⟨k, h⟩ j),
-        (hS ⟨k, h⟩).parent_eq j j' hj, Option.map_some]
+      rw [spliceAllNeckTrees_w_spliceAllNeckTreesInl_of_notMem (hn ⟨k, h⟩ j),
+        (hS ⟨k, h⟩).w_eq j hj]
     · simp only [h, dite_false, Function.Embedding.coeFn_mk]
-      exact replaceLeaves_parent_replaceLeavesInr_of_parent_eq_some hj
+      obtain ⟨j', hj'⟩ := (S k).exists_parent_eq_some hj
+      exact replaceLeaves_w_replaceLeavesInr_of_parent_eq_some hj'
   · by_cases h : (k : κ) ∈ s
     · simp only [h, dite_true, Function.Embedding.trans_apply,
         Function.Embedding.coeFn_mk] at hx ⊢
@@ -201,11 +202,10 @@ theorem exists_embedding_spliceAllNeckTrees (u : T.ι → OnePoint ℂ → M)
       exact ⟨j', hj', rfl⟩
   · by_cases h : (k : κ) ∈ s
     · simp only [h, dite_true, Function.Embedding.trans_apply, Function.Embedding.coeFn_mk]
-      rw [spliceAllNeckTrees_w_spliceAllNeckTreesInl_of_notMem (hn ⟨k, h⟩ j),
-        (hS ⟨k, h⟩).w_eq j hj]
+      rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hn ⟨k, h⟩ j),
+        (hS ⟨k, h⟩).parent_eq j j' hj, Option.map_some]
     · simp only [h, dite_false, Function.Embedding.coeFn_mk]
-      obtain ⟨j', hj'⟩ := (S k).exists_parent_eq_some hj
-      exact replaceLeaves_w_replaceLeavesInr_of_parent_eq_some hj'
+      exact replaceLeaves_parent_replaceLeavesInr_of_parent_eq_some hj
   · by_cases h : (k : κ) ∈ s
     · simp only [h, dite_true, Function.Embedding.trans_apply, Function.Embedding.coeFn_mk]
       rw [replaceLeavesSphere_spliceAllNeckTreesInl, (hS ⟨k, h⟩).sphere_eq j]
