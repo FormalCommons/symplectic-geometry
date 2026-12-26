@@ -9,6 +9,7 @@ public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrientationBoundaryMap
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
+import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import TauCeti.CategoryTheory.Linear.FullSubcategory
 
 /-!

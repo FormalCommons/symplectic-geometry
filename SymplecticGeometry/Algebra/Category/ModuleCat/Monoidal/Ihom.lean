@@ -17,8 +17,7 @@ For a commutative ring `R` and `R`-modules `M`, `N`, `P`, the internal hom funct
 `rw` finds it only where that element is given. This file states it for a term `g` of
 `(ihom M).obj N`, and states that `MonoidalClosed.pre f` is precomposition with `f`. It also
 evaluates sums, negations, differences and scalar multiples of elements of `(ihom M).obj N`, and
-the zero element, at a point, gives the instance saying that `ihom M` is an additive functor, and
-says what the currying isomorphism
+the zero element, at a point, and says what the currying isomorphism
 `MonoidalClosed.ihomCurryIso M N P : (ihom (M ⊗ N)).obj P ≅ (ihom N).obj ((ihom M).obj P)` does
 on elements. Every `@[simp]` lemma of the file is stated on elements. The equalities of linear
 maps `ModuleCat.ihom_map_hom` and `ModuleCat.pre_app_hom` are not `@[simp]`. A bare
@@ -54,7 +53,6 @@ of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
 * `ModuleCat.ihom_hom_add_apply`, `ModuleCat.ihom_hom_zero_apply`, `ModuleCat.ihom_hom_neg_apply`,
   `ModuleCat.ihom_hom_sub_apply`, `ModuleCat.ihom_hom_smul_apply`: the module operations of
   `(ihom M).obj N` are pointwise.
-* `ModuleCat.ihom_additive`: the functor `ihom M` is additive.
 * `ModuleCat.ihomCurry_hom_apply_hom_apply`, `ModuleCat.ihomCurry_hom_apply_hom_apply'`:
   `MonoidalClosed.ihomCurry M N P` sends `f : M ⊗ N ⟶ P` to `n ↦ (m ↦ f (m ⊗ₜ n))`.
 * `ModuleCat.ihomUncurry_hom_tmul`, `ModuleCat.ihomUncurry_hom_tmul'`:
@@ -161,15 +159,6 @@ theorem ihom_hom_smul_apply {M N : ModuleCat.{u} R} (c : R) (g : (ihom M).obj N)
     DFunLike.coe (F := no_index _) (α := no_index _) (Hom.hom (A := M) (c • g)) x =
       c • Hom.hom (A := M) g x :=
   (rfl)
-
-/-- The internal hom functor `ihom M` is additive: postcomposition with `f + g` is the sum of the
-postcompositions with `f` and with `g`. -/
-instance ihom_additive (M : ModuleCat.{u} R) : (ihom M).Additive where
-  map_add := by
-    intro _ _ _ _
-    ext g : 2
-    refine hom_ext (LinearMap.ext fun x ↦ ?_)
-    simp
 
 /-- Internal currying `MonoidalClosed.ihomCurry M N P`, the forward map of
 `MonoidalClosed.ihomCurryIso M N P`, sends `f : M ⊗ N ⟶ P` to the map that takes `n : N` to the
