@@ -247,8 +247,9 @@ structure IsBubbleLevelTreeOf (L : SphereBubbleTreeLimit e δ η x v g) (T : Bub
 /-- **The tree of spheres of a sphere component's limit, with its trees at the bubbling points.**
 Let `L` be a `SphereBubbleTreeLimit` that does not bubble at `∞`. There are a rooted tree of bubble
 levels `T`, pinned at `0`, and spheres `u` of its levels that form a tree of `L` with its trees at
-the bubbling points (`IsBubbleLevelTreeOf`). In particular the energies of the spheres sum to the
-limit of the energies of the components (`SphereBubbleTreeLimit.tendsto_sphereEnergy`). -/
+the bubbling points (`IsBubbleLevelTreeOf`). The total energy of these spheres, in
+`IsBubbleLevelTreeOf.sum_energy`, is the limit of the energies of the components
+(`SphereBubbleTreeLimit.tendsto_sphereEnergy`). -/
 theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
     (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) :
     ∃ (T : BubbleLevelTree 0) (u : T.ι → OnePoint ℂ → M), L.IsBubbleLevelTreeOf T u := by
