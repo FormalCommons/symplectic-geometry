@@ -35,7 +35,7 @@ read at the chart image of `R`, are the unstable coordinate of `p` in box `0` an
 
 This is the counterpart at the start of the chains of
 `SymplecticGeometry.BoxChainData.IsGluingTower.eventually_lastLevelNormalCoord_chainLevelPoints_eq`
-(`ParamChainNear/LevelNormal/ChainLast.lean`), and the proof follows it, with the entrance point
+(`ParamChainNear/LevelNormal/Chain/Last.lean`), and the proof follows it, with the entrance point
 into box `0` in place of the exit point from box `n`. By
 `SymplecticGeometry.BoxChainData.IsGluingTower.`
 `exists_chainLevelPoints_eq_flowTransition_of_entrance`, `R` lies on the level and is the
