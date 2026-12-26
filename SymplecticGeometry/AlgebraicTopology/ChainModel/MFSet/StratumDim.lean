@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoStratumDim
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Restrict
 import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
 
 /-!
@@ -19,6 +20,10 @@ the face of `Y.cell i` at `s` have the dimensions they have in `Y.cell i`
 the dimension of `s`, and each of its strata has the dimension of the stratum of `Y.cell i` it
 comes from.
 
+So the indices of `Y` in the range of a morphism `ψ : X ⟶ Y`, or of dimension below `n`, contain
+their faces (`SymplecticGeometry.MFSet.faceIdx_mem_rangeUnionDimLt`). For `n = 0, 1, 2, …` these
+are the stages of the inductions on dimension that extend a structure given on the range of `ψ`.
+
 ## Main results
 
 * `SymplecticGeometry.MFSet.dim_top_faceIdx`: the greatest stratum of `Y.cell (Y.faceIdx i s)`
@@ -29,6 +34,8 @@ comes from.
   dimension at most that of `Y.cell i`.
 * `SymplecticGeometry.MFSet.map_injective_of_simplicial`: a morphism from the standard simplicial
   MF-set is injective on indices, its cells having distinct dimensions.
+* `SymplecticGeometry.MFSet.faceIdx_mem_rangeUnionDimLt`: the indices in the range of a morphism
+  or of dimension below `n` (`SymplecticGeometry.MFSet.rangeUnionDimLt`) contain their faces.
 
 ## References
 
@@ -75,6 +82,67 @@ theorem map_injective_of_simplicial (f : simplicial.{u} ⟶ Y) : Function.Inject
     rw [← (f.iso n).idxIso.map_top, PLCell.Iso.dim_idxIso]
     exact PLCell.simplex_dim_top
   exact fun m n hmn => ULift.ext ((h m).symm.trans (hmn ▸ h n))
+
+/-! ### The indices of a morphism's range or of small dimension -/
+
+section RangeUnionDimLt
+
+variable {X : MFSet.{u}} (ψ : X ⟶ Y)
+
+/-- The indices of `Y` in the range of the map of indices of `ψ`, or whose cell has dimension
+below `n` (`MFSet.mem_rangeUnionDimLt_iff`). It is defined by adding at `n + 1` the indices of
+dimension `n`, the stages of an induction on dimension that starts from the range of `ψ`. -/
+@[expose]
+def rangeUnionDimLt : ℕ → Set Y.ι
+  | 0 => Set.range ψ.map
+  | n + 1 => rangeUnionDimLt n ∪ {k | (Y.cell k).dim ⊤ = n}
+
+theorem rangeUnionDimLt_zero : rangeUnionDimLt ψ 0 = Set.range ψ.map :=
+  (rfl)
+
+theorem rangeUnionDimLt_succ (n : ℕ) :
+    rangeUnionDimLt ψ (n + 1) = rangeUnionDimLt ψ n ∪ {k | (Y.cell k).dim ⊤ = n} :=
+  (rfl)
+
+theorem mem_rangeUnionDimLt_iff {n : ℕ} {k : Y.ι} :
+    k ∈ rangeUnionDimLt ψ n ↔ k ∈ Set.range ψ.map ∨ (Y.cell k).dim ⊤ < n := by
+  induction n with
+  | zero => simp [rangeUnionDimLt_zero]
+  | succ n ih =>
+    simp [rangeUnionDimLt_succ, ih, le_iff_lt_or_eq, or_assoc]
+
+theorem mem_rangeUnionDimLt_of_dim_lt {n : ℕ} {k : Y.ι} (h : (Y.cell k).dim ⊤ < n) :
+    k ∈ rangeUnionDimLt ψ n :=
+  (mem_rangeUnionDimLt_iff ψ).mpr (Or.inr h)
+
+/-- Every index `k` lies in `rangeUnionDimLt ψ (dim k + 1)`. -/
+theorem mem_rangeUnionDimLt_dim_add_one (k : Y.ι) :
+    k ∈ rangeUnionDimLt ψ ((Y.cell k).dim ⊤ + 1) :=
+  mem_rangeUnionDimLt_of_dim_lt ψ (Nat.lt_succ_self _)
+
+theorem range_subset_rangeUnionDimLt (n : ℕ) : Set.range ψ.map ⊆ rangeUnionDimLt ψ n :=
+  fun _ h => (mem_rangeUnionDimLt_iff ψ).mpr (Or.inl h)
+
+theorem rangeUnionDimLt_mono : Monotone (rangeUnionDimLt ψ) :=
+  monotone_nat_of_le_succ fun _ => Set.subset_union_left
+
+/-- The faces of an index of dimension `n` at the strata other than the greatest have smaller
+dimension, so they lie in `rangeUnionDimLt ψ n`. -/
+theorem faceIdx_mem_rangeUnionDimLt_of_ne_top (n : ℕ) :
+    ∀ k ∈ {k : Y.ι | (Y.cell k).dim ⊤ = n}, ∀ s, s ≠ ⊤ → Y.faceIdx k s ∈ rangeUnionDimLt ψ n := by
+  intro k (hk : _ = n) s hs
+  refine mem_rangeUnionDimLt_of_dim_lt ψ ?_
+  rw [dim_top_faceIdx, ← hk]
+  exact (Y.cell k).dim_strictMono (lt_top_iff_ne_top.mpr hs)
+
+/-- The set `rangeUnionDimLt ψ n` contains the face indices of its members. -/
+theorem faceIdx_mem_rangeUnionDimLt (n : ℕ) :
+    ∀ i ∈ rangeUnionDimLt ψ n, ∀ s, Y.faceIdx i s ∈ rangeUnionDimLt ψ n := by
+  intro i hi s
+  rw [mem_rangeUnionDimLt_iff] at hi ⊢
+  exact hi.imp (fun h => faceIdx_mem_range_map ψ i h s) (dim_top_faceIdx_le i s).trans_lt
+
+end RangeUnionDimLt
 
 end MFSet
 
