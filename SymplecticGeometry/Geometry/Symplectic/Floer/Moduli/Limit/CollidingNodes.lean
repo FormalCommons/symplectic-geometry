@@ -167,11 +167,9 @@ theorem exists_strictMono_bubbleLevelTree_of_parent_eq_none
   set y : s → ℕ → ℝ × ℝ := fun a k ↦
     ((cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k, t' a k) with hy
   -- The points `y · k` are distinct, as distinct roots are attached at distinct points.
-  have hinj (k : ℕ) : Injective (y · k) := fun a b hab ↦ by
-    simp only [hy, Prod.mk.injEq, sub_left_inj] at hab
-    exact hv k <| (x k).domain.eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none
-      (hroot a k) (hroot b k) ((hj a k).trans (hj b k).symm)
-      (Prod.ext hab.1 (by rw [← hcoe, ← hcoe, hab.2]))
+  have hinj (k : ℕ) : Injective (y · k) :=
+    (x k).domain.injective_of_cylinderCoord_attachmentPoint_eq (hv k) (hroot · k) (hj · k)
+      (c := τ k) fun a ↦ Prod.ext (by simp [hy]) (hcoe a k).symm
   obtain ⟨φ, hφ, T, ι, c, ε, hT⟩ :=
     exists_strictMono_bubbleLevelTree_of_tendsto hinj
       (fun a ↦ (hs₀ a).prodMk_nhds (ht' a)) (s₀, t₁)
