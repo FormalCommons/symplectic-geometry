@@ -590,6 +590,17 @@ theorem IsSuccChart.mapsTo_closedBall_updateBox
   rw [D.ρ₀_updateBox_self, D.r_updateBox_self]
   exact hs.mapsTo_closedBall q hq
 
+/-- For a step through box `k + 1` and every point `q` of the cube
+`[0, a']^(k + 2) × S' × closedBall 0 r'`, the last piece of the chain `P' q` enters box `k + 1`
+at a point whose stable coordinate is sent by `pr` to the slice parameter `q.2.1.2` of `q`. -/
+theorem IsSuccChart.pr_readStable_snd_last_eq
+    (hs : D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr S' G' δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν) :
+    ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r'),
+      pr ((D.B (k + 1)).readStable ((P' q).2.2 (Fin.last (k + 1))).1) = q.2.1.2 :=
+  fun q hq ↦ congrArg (fun p ↦ p.2.2)
+    (hs.hasChainExitGraphs.apply_eq q.1 hq.1 q.2.1 hq.2.1 q.2.2
+      (by rw [r_updateBox_self]; exact hq.2.2))
+
 end IsSuccChart
 
 /-- **The step of the gluing through one more box, as a parametrization of the next chains, with

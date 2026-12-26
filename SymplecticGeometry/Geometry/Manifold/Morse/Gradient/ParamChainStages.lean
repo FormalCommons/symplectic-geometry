@@ -133,10 +133,8 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
       fun _ _ ↦ ⟨le_rfl, ha'.le⟩
     -- The slice coordinate of the broken chain is that of its entrance point into box `k + 1`,
     -- which is `φ T₂ (w k)` and has slice coordinate `0`.
-    have hmem := congrArg (fun p ↦ p.2.2)
-      (hs.hasChainExitGraphs.apply_eq 0 h0 (y, t) hb.s_mem v₀ (by
-        rw [r_updateBox_self]
-        simpa only [Function.update_self] using hb.v₀_mem_closedBall))
+    have hmem := hs.pr_readStable_snd_last_eq (0, (y, t), v₀)
+      ⟨h0, hb.s_mem, by simpa only [Function.update_self] using hb.v₀_mem_closedBall⟩
     have hent := hb.entrance_succ_eq (Fin.last k)
     rw [Fin.succ_last] at hent
     simp only [Fin.val_last, Function.update_self] at hent hmem

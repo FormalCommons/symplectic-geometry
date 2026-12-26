@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.CarriedCoo
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 public import Mathlib.Analysis.Calculus.TangentCone.Defs
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
 import SymplecticGeometry.Analysis.Calculus.TangentCone.LevelSet
 
 /-!
@@ -45,10 +45,10 @@ the tangent spaces of `W^u(c)` and `W^s(c')` at `z`
 sum is everything by the Morse–Smale condition
 (`SymplecticGeometry.IsMorseSmaleGradient.span_mtangentConeAt_sup_eq_top`), so the pair of them
 is onto (`ContinuousLinearMap.range_prod_eq`). The kernel of the pair is the tangent space of
-`W^u(c) ∩ W^s(c')` (`IsMorseSmaleGradient.span_mtangentConeAt_unstableSet_inter_stableSet`),
-which the flow direction spans together with the kernel of `df_z`
-(`span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradientFlow`),
-and `df_z` is onto `ℝ` since `z` is not critical; so that lemma applies once more.
+`W^u(c) ∩ W^s(c')` (`IsMorseSmaleGradient.span_mtangentConeAt_unstableSet_inter_stableSet`), a
+set invariant under the flow, and `df_z ≠ 0` since `z` is not critical; so the pair together
+with `df_z` read in the chart is onto
+(`range_prod_fderiv_comp_extChartAt_symm_eq_top_of_isInvariant_negGradientFlow`).
 
 The map `NegGradientBoxChart.levelBoxCoord B B' h h' t t' z` reads, at the same points, both
 coordinates of `B` carried back to the level of `h` and both coordinates of `B'` carried
@@ -88,7 +88,7 @@ points read in the chart.
 
 public section
 
-open Bundle Filter Function Metric Set Topology TauCeti TauCeti.Manifold
+open Bundle Filter Metric Set Topology TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -199,11 +199,8 @@ theorem hasStrictFDerivAt_levelNormalCoord_prod {y₀ : B.unstable}
         (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) z).symm) (extChartAt 𝓘(ℝ, E) z z)))
       (extChartAt 𝓘(ℝ, E) z z) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have h₃ : HasStrictFDerivAt (fun x ↦ f ((extChartAt 𝓘(ℝ, E) z).symm x) - b)
-      (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) z).symm) (extChartAt 𝓘(ℝ, E) z z))
-      (extChartAt 𝓘(ℝ, E) z z) :=
-    (((hf.contDiffOn_comp_extChartAt_symm z).contDiffAt
-      (extChartAt_target_mem_nhds z)).hasStrictFDerivAt_fderiv (by norm_num)).sub_const b
+  have h₃ :=
+    ((hf z).contDiffAt_comp_extChartAt_symm.hasStrictFDerivAt_fderiv two_ne_zero).sub_const b
   rw [levelNormalCoord_def]
   exact ((B.hasStrictFDerivAt_readStable_flowTransition_extChartAt_symm hy₀ hz h).prodMk
     (B'.hasStrictFDerivAt_readUnstable_flowTransition_extChartAt_symm hx₀ hz' h')).prodMk h₃
@@ -266,24 +263,19 @@ theorem range_fderiv_levelNormalCoord (hms : IsMorseSmaleGradient g f)
   have hs₂ :=
     B'.surjective_fderiv_readUnstable_flowTransition_extChartAt_symm hread' hS hS' hx₀ hz' h'
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hdf : (mvfderiv 𝓘(ℝ, E) f z).range = ⊤ := range_mvfderiv_eq_top_of_mfderiv_ne_zero
-    (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hcc' ⟨hzu, hzs⟩)
   rw [(B.hasStrictFDerivAt_levelNormalCoord_prod B' hy₀t hx₀t hz hz' b h h').hasFDerivAt.fderiv]
   have h₁₂ := hms.span_mtangentConeAt_sup_eq_top hf
     (mem_criticalPoints_iff_mfderiv_eq_zero.1 hc.mem_criticalPoints)
     (mem_criticalPoints_iff_mfderiv_eq_zero.1 hc'.mem_criticalPoints) ⟨hzu, hzs⟩
   rw [← hk₁, ← hk₂] at h₁₂
-  have h₁₂₃ := span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradientFlow
-    g hf hcc' ⟨hzu, hzs⟩
-  rw [hms.span_mtangentConeAt_unstableSet_inter_stableSet hf hc hc' ⟨hzu, hzs⟩, ← hk₁, ← hk₂,
-    ← ContinuousLinearMap.ker_prod, mvfderiv_eq_fderiv_comp_extChartAt_symm] at h₁₂₃
-  have hs₃ : Surjective (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) z).symm) (extChartAt 𝓘(ℝ, E) z z)) := by
-    have := LinearMap.range_eq_top.1 hdf
-    rwa [mvfderiv_eq_fderiv_comp_extChartAt_symm] at this
-  rw [ContinuousLinearMap.range_prod_eq h₁₂₃, ContinuousLinearMap.range_prod_eq h₁₂,
-    LinearMap.range_eq_top.2 hs₁, LinearMap.range_eq_top.2 hs₂,
-    LinearMap.range_eq_top.2 hs₃, Submodule.prod_top,
-    Submodule.prod_top]
+  refine range_prod_fderiv_comp_extChartAt_symm_eq_top_of_isInvariant_negGradientFlow g hf
+    (LinearMap.range_eq_top.1 ?_) (Flow.isInvariant_unstableSet_inter_stableSet _ c c')
+    ⟨hzu, hzs⟩ ?_
+    (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hcc' ⟨hzu, hzs⟩)
+  · rw [ContinuousLinearMap.range_prod_eq h₁₂, LinearMap.range_eq_top.2 hs₁,
+      LinearMap.range_eq_top.2 hs₂, Submodule.prod_top]
+  · rw [hms.span_mtangentConeAt_unstableSet_inter_stableSet hf hc hc' ⟨hzu, hzs⟩,
+      ContinuousLinearMap.ker_prod, hk₁, hk₂]
 
 /-- **Distance to the tangent cone of the level slice.** Let the negative gradient of `f` for `g`
 be Morse–Smale, and `c ≠ c'` nondegenerate critical points of `f`. Under the hypotheses of

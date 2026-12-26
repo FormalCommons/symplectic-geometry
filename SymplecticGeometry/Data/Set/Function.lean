@@ -29,6 +29,10 @@ sequence of maps `f : ℕ → α → β` in which each `f (j + 1)` agrees with `
   that it takes nowhere else, is injective.
 * `Function.Injective.mapsTo_compl_singleton`: an injective map sends the complement of `{a}`
   into the complement of `{f a}`.
+* `Set.mapsTo_compl_union_of_preimage_eq`: if `S` and `B` are the preimages of `T` and `B'`, then
+  `f` maps `Sᶜ ∪ B` into `Tᶜ ∪ B'`.
+* `Set.apply_notMem_compl_union_of_preimage_eq`: in the same setting, a point of `S` outside `B`
+  is sent outside `Tᶜ ∪ B'`.
 
 * `Set.eqOn_of_eqOn_succ`: if the sets `S j` increase, every later map agrees with `f j` on `S j`.
 * `Set.mapsTo_Icc_compl_of_eqOn_succ`: if `f (j + 1)` agrees with `f j` on `(-∞, T j]` and maps
@@ -90,6 +94,21 @@ theorem InjOn.injective_of_compl_singleton {ι α : Type*} {f : ι → α} {k : 
 theorem _root_.Function.Injective.mapsTo_compl_singleton {α β : Type*} {f : α → β}
     (hf : Function.Injective f) (a : α) : MapsTo f {a}ᶜ {f a}ᶜ :=
   fun _ hx h ↦ hx (mem_singleton_iff.2 (hf (mem_singleton_iff.1 h)))
+
+/-- If `S` and `B` are the preimages under `f` of `T` and `B'`, then `f` maps `Sᶜ ∪ B` into
+`Tᶜ ∪ B'`. -/
+theorem mapsTo_compl_union_of_preimage_eq {α β : Type*} {f : α → β} {S B : Set α}
+    {T B' : Set β} (hS : f ⁻¹' T = S) (hB : f ⁻¹' B' = B) : MapsTo f (Sᶜ ∪ B) (Tᶜ ∪ B') := by
+  rw [← hS, ← hB, ← preimage_compl, ← preimage_union]
+  exact mapsTo_preimage _ _
+
+/-- If `S` and `B` are the preimages under `f` of `T` and `B'`, then `f` sends a point of `S`
+outside `B` to a point outside `Tᶜ ∪ B'`. -/
+theorem apply_notMem_compl_union_of_preimage_eq {α β : Type*} {f : α → β} {S B : Set α}
+    {T B' : Set β} (hS : f ⁻¹' T = S) (hB : f ⁻¹' B' = B) {x : α} (hxS : x ∈ S) (hxB : x ∉ B) :
+    f x ∉ Tᶜ ∪ B' := by
+  rw [← mem_preimage, preimage_union, preimage_compl, hS, hB]
+  exact fun hx ↦ hx.elim (· hxS) hxB
 
 variable {α β : Type*} {f : ℕ → α → β}
 
