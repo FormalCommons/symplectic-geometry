@@ -316,23 +316,31 @@ theorem subdivisionRank_symm_apply (σ : Face X.triangulation.K) :
     X.subdivisionRank (X.subdivisionVertexEquiv.symm σ) = σ.val.card - 1 := by
   rw [subdivisionRank_def, Equiv.apply_symm_apply]
 
+/-- **The faces of the vertices of a simplex of the subdivision strictly decrease.** On every
+simplex of the triangulation of the subdivision of a cell, the face whose barycenter a vertex is
+strictly decreases along the order of the vertices. -/
+theorem strictAntiOn_subdivisionVertexEquiv {σ : Finset X.subdivision.triangulation.ι}
+    (hσ : σ ∈ X.subdivision.triangulation.K) : StrictAntiOn X.subdivisionVertexEquiv σ := by
+  intro v hv w hw hvw
+  have hch := (X.mem_subdivision_triangulation_K_iff.mp hσ).2
+  have hne : X.subdivisionVertexEquiv v ≠ X.subdivisionVertexEquiv w :=
+    X.subdivisionVertexEquiv.injective.ne hvw.ne
+  rcases hch ⟨v, hv, rfl⟩ ⟨w, hw, rfl⟩ hne with hle | hle
+  · exact absurd (toLinearExtension.monotone hle) (not_le.mpr (X.subdivision_lt_iff.mp hvw))
+  · exact lt_of_le_of_ne hle hne.symm
+
 /-- **The vertices of a simplex of the subdivision are ordered by decreasing rank.** On every
 simplex of the triangulation of the subdivision of a cell, the rank of the vertices is strictly
 decreasing. -/
 theorem strictAntiOn_subdivisionRank {σ : Finset X.subdivision.triangulation.ι}
     (hσ : σ ∈ X.subdivision.triangulation.K) : StrictAntiOn X.subdivisionRank σ := by
   intro v hv w hw hvw
-  have hch := (X.mem_subdivision_triangulation_K_iff.mp hσ).2
-  have hne : X.subdivisionVertexEquiv v ≠ X.subdivisionVertexEquiv w :=
-    X.subdivisionVertexEquiv.injective.ne hvw.ne
-  have hlt := X.subdivision_lt_iff.mp hvw
-  rcases hch ⟨v, hv, rfl⟩ ⟨w, hw, rfl⟩ hne with hle | hle
-  · exact absurd (toLinearExtension.monotone hle) (not_le.mpr hlt)
-  · have hcard := Finset.card_strictMono (face_lt_iff.mp (lt_of_le_of_ne hle hne.symm))
-    have hpos := (X.triangulation.K.isRelLowerSet_faces
-      (X.subdivisionVertexEquiv w).property).1.card_pos
-    rw [subdivisionRank_def, subdivisionRank_def]
-    omega
+  have hcard := Finset.card_strictMono
+    (face_lt_iff.mp (X.strictAntiOn_subdivisionVertexEquiv hσ hv hw hvw))
+  have hpos := (X.triangulation.K.isRelLowerSet_faces
+    (X.subdivisionVertexEquiv w).property).1.card_pos
+  rw [subdivisionRank_def, subdivisionRank_def]
+  omega
 
 /-- On a simplex of the triangulation of the subdivision of a cell, a vertex comes before another
 exactly when its rank is larger. -/
