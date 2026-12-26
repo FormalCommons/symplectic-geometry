@@ -236,7 +236,11 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   choose η₁ hη₁ HB using HB
   refine ⟨η₁, hη₁, fun η hη T hT k p f hp i s₀ t₀ hlev g hg δ η' L hη' hL0 hL j z ↦ ?_⟩
   -- The merged tree of every component and its descendants, or a total energy `0`.
-  have hF := HF hp hg L hη' hL0 hL
+  obtain ⟨_, _, -, hF'⟩ := HF hp hg L hη' hL0 hL
+  -- Only the energies are used here.
+  have hF (a : Fin k) := (hF' a).imp (fun h ↦ h.imp fun _ h ↦ h.imp fun _ h ↦
+    h.imp_right fun h ↦ h.imp_right fun h ↦ h.imp_right fun h ↦ h.imp_right fun h ↦
+      h.imp_right And.left) And.left
   -- The root components at `z`.
   set A : Finset (Fin k) := {a | p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} with hA
   have hAmem {a : Fin k} (ha : a ∈ A) : p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2 := by
