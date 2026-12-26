@@ -63,6 +63,8 @@ function that vanishes on constant maps stay the same.
   levels with fewer than two children.
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_root_contraction`: the erasure of a constant
   root with fewer than two children from a tree that is stable at its other levels.
+* `SymplecticGeometry.Floer.BubbleLevelTree.exists_embedding_comp_eq`: a subtree that avoids the
+  root of a tree is a subtree of the tree in which the root is erased.
 
 ## References
 
@@ -445,6 +447,43 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
     · subst hb'
       exact not_lt.1 fun h ↦ hs ⟨hb, h⟩
     · exact hstab b hb' hb
+
+/-- **A subtree that avoids the root passes to a contraction of the root.** Let `f` map the levels
+of `T'` injectively to those of `T`, reaching every level other than the root, with
+`T'.parent b = some b'` exactly when `T.parent (f b) = some (f b')`, as `exists_root_contraction`
+gives. Let `ι` embed the levels of a tree `S` into those of `T`, sending the parent of a level to
+the parent of its image and the root of `S` to a level other than the root of `T`. Then `ι`
+factors as `f ∘ ι'`, where `ι'` sends the parent of a level to the parent of its image, the
+levels of `S` other than its root to levels other than the root of `T'`, and, when every child in
+`T` of a level `ι j` is the image of a child of `j`, every child in `T'` of a level `ι' j` to the
+image of a child of `j`. -/
+theorem exists_embedding_comp_eq {T' : BubbleLevelTree w₀} {w₁ : ℝ × ℝ} {S : BubbleLevelTree w₁}
+    {f : T'.ι → T.ι} (hf : Function.Injective f) (hrange : ∀ a, a ≠ T.root → a ∈ Set.range f)
+    (hpar : ∀ b b', T'.parent b = some b' ↔ T.parent (f b) = some (f b')) (ι : S.ι ↪ T.ι)
+    (hι : ∀ j j', S.parent j = some j' → T.parent (ι j) = some (ι j'))
+    (hιr : ι S.root ≠ T.root) :
+    ∃ ι' : S.ι ↪ T'.ι, (∀ j, f (ι' j) = ι j) ∧
+      (∀ j j', S.parent j = some j' → T'.parent (ι' j) = some (ι' j')) ∧
+      (∀ j, j ≠ S.root → ι' j ≠ T'.root) ∧
+      ((∀ j r, T.parent r = some (ι j) → ∃ j', S.parent j' = some j ∧ r = ι j') →
+        ∀ j r, T'.parent r = some (ι' j) → ∃ j', S.parent j' = some j ∧ r = ι' j') := by
+  have hne (j : S.ι) : ι j ≠ T.root := by
+    by_cases hj : j = S.root
+    · exact hj ▸ hιr
+    obtain ⟨j', hj'⟩ := S.exists_parent_eq_some hj
+    intro h
+    simpa [h, parent_root] using hι j j' hj'
+  choose g hg using fun j ↦ hrange (ι j) (hne j)
+  obtain ⟨ι', hι'⟩ : ∃ ι' : S.ι ↪ T'.ι, ∀ j, f (ι' j) = ι j :=
+    ⟨⟨g, fun j j' h ↦ ι.injective (by rw [← hg, ← hg, h])⟩, hg⟩
+  have hpar' (j j' : S.ι) (h : S.parent j = some j') : T'.parent (ι' j) = some (ι' j') :=
+    (hpar _ _).2 (by rw [hι', hι']; exact hι j j' h)
+  refine ⟨ι', hι', hpar', fun j hj h ↦ ?_, fun hc j r hr ↦ ?_⟩
+  · obtain ⟨j', hj'⟩ := S.exists_parent_eq_some hj
+    simpa [h, parent_root] using hpar' j j' hj'
+  · obtain ⟨j', hj', hr'⟩ := hc j (f r)
+      (by rw [← hι']; exact (hpar _ _).1 hr)
+    exact ⟨j', hj', hf (hr'.trans (hι' j').symm)⟩
 
 end BubbleLevelTree
 

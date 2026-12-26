@@ -286,7 +286,7 @@ theorem HasChainExitGraphs.exists_mem_nhds_norm_sub_lt_of_mapsTo {X Y : Type*}
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), ((P (τ, y, v)).2.2 (Fin.last k)).2 ∈ U →
         ‖v - z‖ < ε := by
   have hz0 : (D.B k).addL (0, z) ∈ (D.B k).q.target :=
-    hread ⟨mem_closedBall_self ((norm_nonneg z).trans (mem_closedBall_zero_iff.1 hz)), hz⟩
+    (D.B k).addL_zero_left_mem_target hread (mem_closedBall_zero_iff.1 hz)
   have hc : Filter.Tendsto (D.B k).readUnstable (nhds ((D.B k).read (0, z))) (nhds z) :=
     (continuous_snd.tendsto _).comp ((D.B k).tendsto_readStable_readUnstable_read hz0)
   refine ⟨_, hc (ball_mem_nhds z hε), fun τ hτ y hy v hv hU ↦ ?_⟩
