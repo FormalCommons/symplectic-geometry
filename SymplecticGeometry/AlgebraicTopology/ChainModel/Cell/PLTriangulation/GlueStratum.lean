@@ -39,6 +39,21 @@ gives a PL triangulation of the union over `LowerSet.Iic s ⊔ D`
 (`SymplecticGeometry.PLCell.PLTriangulation.glue`), which is chain-stratified when `S` is
 (`SymplecticGeometry.PLCell.PLTriangulation.isChainStratified_glue`).
 
+Its stratum subcomplexes are those of the two pieces, up to relabelling the vertices by the
+injections `inl` and `inr (glueOrderIso T φ)` into the glued vertices. The subcomplex of `s` is
+the image under `inl` of the whole complex of `T`
+(`SymplecticGeometry.PLCell.PLTriangulation.glue_subcomplex_self`), and the subcomplex of a
+stratum `t ∈ D` is the image under `inr (glueOrderIso T φ)` of the subcomplex of `t` in `S`
+(`SymplecticGeometry.PLCell.PLTriangulation.glue_subcomplex_of_mem`). Both follow from
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.eq_lowerSetSubcomplex`, since
+the polyhedra of these images are the closed strata. The relabellings induce the identity of
+points: barycentric coordinates of `T` or `S`, pushed forward along `inl` or `inr`, give the same
+point of `X` in the glued triangulation
+(`SymplecticGeometry.PLCell.PLTriangulation.coe_coe_glue_triangulation_e_of_val_eq_mapDomain_inl`,
+`SymplecticGeometry.PLCell.PLTriangulation.coe_coe_glue_triangulation_e_of_val_eq_mapDomain_inr`).
+On the vertices `v` of the boundary of the face they agree along `φ`, since
+`inr (glueOrderIso T φ) (φ v) = inl v` (`AbstractSimplicialComplex.GlueVertex.inr_coe_apply`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.PLTriangulation.glueOrderIso`: `φ` as an order isomorphism, for a
@@ -52,6 +67,10 @@ gives a PL triangulation of the union over `LowerSet.Iic s ⊔ D`
 
 * `SymplecticGeometry.PLCell.PLTriangulation.isChainStratified_glue`: the glued PL triangulation
   is chain-stratified when `S` is.
+* `SymplecticGeometry.PLCell.PLTriangulation.glue_subcomplex_self`,
+  `SymplecticGeometry.PLCell.PLTriangulation.glue_subcomplex_of_mem`: the subcomplex of `s` in the
+  glued triangulation is the image of the whole complex of `T`, and that of a stratum `t ∈ D` is
+  the image of the subcomplex of `t` in `S`.
 
 ## References
 
@@ -282,6 +301,67 @@ theorem vertexStratum_glue_inr (w : (glueData hs hD hT hφ he).t.ι) :
     (glue hs hD hT hφ he).vertexStratum (inr (T.glueOrderIso φ).toEquiv w) =
       X.stratum ((glueData hs hD hT hφ he).t.e (vertex _ w)) :=
   GlueData.vertexStratum_stratifiedPLTriangulation_inr _ _ _ _ _ _ _ _ _ w
+
+/-! ### The stratum subcomplexes of the glued triangulation -/
+
+/-- **The subcomplex of `s` in the glued triangulation** is the image under `inl` of the whole
+complex of the reordered `T`, the piece `GlueData.leftSubcomplex` of `glueData`: its polyhedron
+is the closed stratum of `s`. -/
+theorem glue_subcomplex_self :
+    (glue hs hD hT hφ he).subcomplex s = (glueData hs hD hT hφ he).leftSubcomplex := by
+  rw [← StratifiedPLTriangulation.lowerSetSubcomplex_Iic]
+  exact ((glue hs hD hT hφ he).eq_lowerSetSubcomplex (LowerSet.Iic s)
+    (glueData hs hD hT hφ he).leftSubcomplex_le
+    (glueData hs hD hT hφ he).eq_image_e_realizationPolyhedron_left).symm
+
+/-- **The subcomplex of a stratum `t ∈ D` in the glued triangulation** is the image of the
+subcomplex of `t` in `S` under the injection `inr (glueOrderIso T φ)` of the vertices of `S` into
+those of the glued complex: both have the closed stratum of `t` as polyhedron, and it lies in the
+union over `D`. -/
+theorem glue_subcomplex_of_mem {t : X.Idx} (ht : t ∈ D) :
+    (glue hs hD hT hφ he).subcomplex t =
+      (S.subcomplex t).map (inr (T.glueOrderIso φ).toEquiv) := by
+  have hA : (fun x : X.stratum ⁻¹' ((LowerSet.Iic s ⊔ D : LowerSet X.Idx) : Set X.Idx) =>
+      X.stratum x) ⁻¹' ((LowerSet.Iic t : LowerSet X.Idx) : Set X.Idx) =
+      (glue hs hD hT hφ he).triangulation.e '' realizationPolyhedron
+        (glue hs hD hT hφ he).triangulation.K
+        ((S.subcomplex t).map (inr (glueData hs hD hT hφ he).φ.toEquiv)) := by
+    -- The glued triangulation of `glue` is that of `glueData` by definition.
+    refine Eq.trans ?_ ((glueData hs hD hT hφ he).image_e_realizationPolyhedron_map_inr
+      (S.subcomplex_le t)).symm
+    refine Eq.trans ?_ (congrArg (Subtype.val '' ·) ((S.mapRestrict le_sup_right).preimage_Iic t))
+    ext x
+    refine ⟨fun hx => ⟨⟨x, D.lower hx ht⟩, hx, rfl⟩, ?_⟩
+    rintro ⟨y, hy, rfl⟩
+    exact hy
+  rw [← StratifiedPLTriangulation.lowerSetSubcomplex_Iic]
+  refine ((glue hs hD hT hφ he).eq_lowerSetSubcomplex (LowerSet.Iic t)
+    ((glueData hs hD hT hφ he).map_inr_le (S.subcomplex_le t)) hA).symm.trans ?_
+  congr 1
+  -- The two sides differ only in the instance of decidable equality on the glued vertices.
+  exact Subsingleton.elim _ _
+
+/-- On the piece of the reordered `T`, the glued triangulation induces the identity of points: a
+point of the glued realization whose barycentric coordinates are those of a point `x` of the
+realization of `T`, pushed forward along `inl`, is the point of `X` that `T` gives for `x`. -/
+theorem coe_coe_glue_triangulation_e_of_val_eq_mapDomain_inl {x : Realization T.triangulation.K}
+    {z : Realization (glue hs hD hT hφ he).triangulation.K}
+    (h : z.val = Finsupp.mapDomain inl x.val) :
+    (((glue hs hD hT hφ he).triangulation.e z : X.stratum ⁻¹' _) : X) =
+      (T.triangulation.e x).val :=
+  (congrArg Subtype.val ((glueData hs hD hT hφ he).triangulation_e_of_val_eq_mapDomain_inl
+    (x := x) h)).trans (coe_coe_mapFaceRestrict_triangulation_e_apply _ _ x)
+
+/-- On the piece of `S`, the glued triangulation induces the identity of points: a point of the
+glued realization whose barycentric coordinates are those of a point `y` of the realization of
+`S`, pushed forward along `inr (glueOrderIso T φ)`, is the point of `X` that `S` gives for `y`. -/
+theorem coe_coe_glue_triangulation_e_of_val_eq_mapDomain_inr {y : Realization S.triangulation.K}
+    {z : Realization (glue hs hD hT hφ he).triangulation.K}
+    (h : z.val = Finsupp.mapDomain (inr (T.glueOrderIso φ).toEquiv) y.val) :
+    (((glue hs hD hT hφ he).triangulation.e z : X.stratum ⁻¹' _) : X) =
+      (S.triangulation.e y).val :=
+  (congrArg Subtype.val ((glueData hs hD hT hφ he).triangulation_e_of_val_eq_mapDomain_inr
+    (y := y) h)).trans (LowerSetPLTriangulation.coe_coe_mapRestrict_triangulation_e_apply _ S y)
 
 /-- **The glued PL triangulation is chain-stratified** when `S` is: `T` is chain-stratified by
 hypothesis, hence so are its reordering and the transports of both pieces, and gluing keeps
