@@ -27,8 +27,7 @@ continuous map `e.source → Y`. It is an open embedding
 `⟨a, ha⟩` only (`OpenPartialHomeomorph.centeredSourceRestrict_preimage_zero`).
 
 The restriction `e.sourceRestrict` pulls the image `e '' s` of a set `s ⊆ e.source` back to
-`s` (`OpenPartialHomeomorph.sourceRestrict_preimage_image`), and that image lies in its range
-(`OpenPartialHomeomorph.image_subset_range_sourceRestrict`).
+`s` (`OpenPartialHomeomorph.sourceRestrict_preimage_image`).
 
 The file also records how a point of the source is located by its image: if `e a = y` with
 `a ∈ e.source`, and `e.symm` maps a set `S ∋ y` into `T`, then `a ∈ T`
@@ -55,13 +54,6 @@ theorem sourceRestrict_preimage_image {s : Set X} (hs : s ⊆ e.source) :
   rw [Set.mem_preimage, e.sourceRestrict_apply, Set.mem_preimage]
   exact ⟨fun hx ↦ (e.injOn.preimage_image_inter hs).subset ⟨hx, x.property⟩,
     fun hx ↦ Set.mem_image_of_mem e hx⟩
-
-/-- The image under `e` of a set inside its source lies in the range of the restriction of `e`
-to its source. -/
-theorem image_subset_range_sourceRestrict {s : Set X} (hs : s ⊆ e.source) :
-    e '' s ⊆ Set.range e.sourceRestrict := by
-  rintro _ ⟨a, ha, rfl⟩
-  exact ⟨⟨a, hs ha⟩, e.sourceRestrict_apply _⟩
 
 /-- If `e` sends a point `a` of its source to `y`, and `e.symm` maps a set `S` containing `y` into
 `T`, then `a ∈ T`. -/
