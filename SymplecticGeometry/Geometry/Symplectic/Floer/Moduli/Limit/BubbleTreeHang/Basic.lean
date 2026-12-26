@@ -158,7 +158,7 @@ theorem trans {R₁ : BubbleLevelTree w₀} {U₁ : R₁.ι → OnePoint ℂ →
     obtain ⟨j', rfl, hj'⟩ := H.exists_eq_inl_of_parent_eq_some j a hj fun h ↦ ha (hL₁ h)
     exact ⟨j', rfl, hj'⟩
   · by_cases h : p b
-    · have := (H.inr ⟨b, h⟩).trans G.inl fun j r hr ↦ by
+    · have := (H.inr ⟨b, h⟩).trans_isSubtreeEmbedding G.inl fun j r hr ↦ by
         obtain ⟨r₁, rfl, -⟩ := G.exists_eq_inl_of_parent_eq_some r _ hr (hS₁L₂ ⟨b, h⟩ j)
         exact mem_range_self r₁
       convert this using 1

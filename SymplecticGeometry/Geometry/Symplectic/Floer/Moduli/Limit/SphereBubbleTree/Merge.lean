@@ -178,7 +178,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   -- The root sphere of the tree with the children placed is `L.w₀`.
   have hW0 : replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
       (fun a : t ↦ V a) (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root = L.w₀ := by
-    rw [hroot, replaceLeavesSphere_spliceAllNeckTreesInl, hH.sphere_inl, hu]
+    rw [hroot, replaceLeavesSphere_spliceAllNeckTreesInl, hH.inl.sphere_eq, hu]
   have hsum' := hsum _ hF
   rw [hE] at hsum'
   rw [← Finset.sum_subtype s (p := (· ∈ s)) (fun _ ↦ Iff.rfl) fun k ↦ ∑ j, ω.energy (σ.J L.b₀)

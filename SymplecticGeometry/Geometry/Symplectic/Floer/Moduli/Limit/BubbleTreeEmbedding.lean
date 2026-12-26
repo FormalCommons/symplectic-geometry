@@ -27,8 +27,8 @@ these constructions:
   it; its root may be found anywhere, and the base points of the two trees may differ.
 
 Both are kept by composition with an embedding of the first kind
-(`IsSubtreeEmbedding.trans`, `IsFullSubtreeEmbedding.trans`), the second when no new child is
-given to the image of a level.
+(`IsSubtreeEmbedding.trans`, `IsFullSubtreeEmbedding.trans_isSubtreeEmbedding`), the second
+when no new child is given to the image of a level.
 
 ## Main definitions
 
@@ -124,8 +124,9 @@ structure IsFullSubtreeEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoi
 
 /-- **A full subtree stays one inside a larger tree** into which its tree sits keeping parents,
 bubbling points and spheres, when the images of its levels get no new children there. -/
-theorem IsFullSubtreeEmbedding.trans {R R₁ : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M}
-    {U₁ : R₁.ι → OnePoint ℂ → M} {S : BubbleLevelTree w₁} {V : S.ι → OnePoint ℂ → M}
+theorem IsFullSubtreeEmbedding.trans_isSubtreeEmbedding {R R₁ : BubbleLevelTree w₀}
+    {U : R.ι → OnePoint ℂ → M} {U₁ : R₁.ι → OnePoint ℂ → M} {S : BubbleLevelTree w₁}
+    {V : S.ι → OnePoint ℂ → M}
     {ι₁ : S.ι ↪ R₁.ι} {ι₂ : R₁.ι ↪ R.ι} (h₁ : R₁.IsFullSubtreeEmbedding U₁ S V ι₁)
     (h₂ : R.IsSubtreeEmbedding U R₁ U₁ ι₂)
     (hc : ∀ j r, R.parent r = some (ι₂ (ι₁ j)) → r ∈ range ι₂) :
