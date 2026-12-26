@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Topology.EMetricSpace.Lipschitz
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Analysis.Normed.Group.Bounded
@@ -24,13 +25,17 @@ the open balls of the same radii, and takes half a Lebesgue number of that cover
 A real function that is `C`-Lipschitz on the closed balls of one radius around the points of a
 compact set is bounded on the union of those balls
 (`IsCompact.exists_bound_of_forall_lipschitzOnWith_closedBall`).
+
+A function that near `q₀` agrees with `Φ ∘ r`, where `r` tends to `x₀` and `Φ` is `L`-Lipschitz
+on a neighbourhood of `x₀`, satisfies the same bound in terms of `r` on a neighbourhood of `q₀`
+(`Filter.Tendsto.exists_nhds_norm_sub_le_of_eventuallyEq`).
 -/
 
 public section
 
-open Metric Set
+open Filter Metric Set
 
-open scoped NNReal
+open scoped NNReal Topology
 
 variable {α β : Type*} [PseudoMetricSpace α] [PseudoEMetricSpace β]
 
@@ -69,5 +74,19 @@ theorem IsCompact.exists_bound_of_forall_lipschitzOnWith_closedBall {K : Set α}
   rw [Real.dist_eq] at h₁
   rw [Real.norm_eq_abs] at h₃
   linarith [abs_sub_abs_le_abs_sub (f x) (f y)]
+
+/-- **A Lipschitz bound pulled back along a convergent map.** Let `r q` tend to `x₀` as `q` tends
+to `q₀`, let `Φ` satisfy `‖Φ x - Φ y‖ ≤ L * ‖x - y‖` for all `x`, `y` in a neighbourhood `V` of
+`x₀`, and let `c` agree with `Φ ∘ r` near `q₀`. Then on a neighbourhood of `q₀`, any two values of
+`c` differ by at most `L` times the distance of the corresponding values of `r`. -/
+theorem Filter.Tendsto.exists_nhds_norm_sub_le_of_eventuallyEq {Q E F : Type*}
+    [TopologicalSpace Q] [SeminormedAddCommGroup E] [SeminormedAddCommGroup F] {r : Q → E}
+    {q₀ : Q} {x₀ : E} (hr : Tendsto r (𝓝 q₀) (𝓝 x₀)) {Φ : E → F} {L : ℝ} {V : Set E}
+    (hV : V ∈ 𝓝 x₀) (hΦ : ∀ x ∈ V, ∀ y ∈ V, ‖Φ x - Φ y‖ ≤ L * ‖x - y‖) {c : Q → F}
+    (hc : c =ᶠ[𝓝 q₀] Φ ∘ r) :
+    ∃ U ∈ 𝓝 q₀, ∀ q ∈ U, ∀ q' ∈ U, ‖c q - c q'‖ ≤ L * ‖r q - r q'‖ := by
+  refine ⟨_, (hr.eventually_mem hV).and hc, fun q ⟨hqV, hqc⟩ q' ⟨hq'V, hq'c⟩ ↦ ?_⟩
+  rw [hqc, hq'c, Function.comp_apply, Function.comp_apply]
+  exact hΦ _ hqV _ hq'V
 
 end
