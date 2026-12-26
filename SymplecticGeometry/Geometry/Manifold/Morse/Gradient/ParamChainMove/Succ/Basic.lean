@@ -434,7 +434,8 @@ theorem IsSuccChart.exists_snoc_negGradientFlow_mem_paramChains_of_nonneg_of_mem
       have hr' : 0 < r' := pos_of_mem_ball h0
       have hy₀ : ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr x₀ τ p 0 0,
           (0 : (D.B (k + 1)).unstable)) ∈ closedBall 0 r' ×ˢ closedBall 0 r' :=
-        ⟨ball_subset_closedBall h0, mem_closedBall_self hr'.le⟩
+        Prod.mk_zero_mem_closedBall_prod_iff.2
+          (mem_closedBall_zero_iff.1 (ball_subset_closedBall h0))
       filter_upwards [eventually_forall_flow_mem_of_mem_ball_of_continuousOn (Φ := D.Φ (k + 1))
         ⟨h0, mem_ball_self hr'⟩ (hΦk₁.map_zero _ hy₀) hΦk₁.continuousOn_Icc_zero_one] with t ht
       intro _ z₁ hz₁ he
