@@ -18,10 +18,11 @@ Let `F` be a finite-dimensional complex inner product space and `a : ℝ × ℝ 
 a coefficient field on jets `(v, b, c)` of maps `ℝ × ℝ → F`, of period one in `t`, with principal
 part `b + i c`, so that its operator is `D = ∂ₛ + i ∂ₜ + B`. Suppose that `a` tends, uniformly in
 `t ∈ [0, 1]`, to the stationary field of a loop `S` that is infinitesimally symplectic for
-`Im ⟪·, ·⟫`, at one end of the cylinder. A `C¹` bounded map `η₀` whose reflection
-`η₀ ∘ ρ`, `ρ (s, t) = (-s, t)`, solves the equation of the reflected adjoint field
-`SymplecticGeometry.Floer.reflectedAdjointCoeff a` decays like `e^{-μ |s|}` at that end, provided
-the loops `S + δ i` (at `+∞`), resp. `S - δ i` (at `-∞`), are nondegenerate for `δ ∈ [0, μ]`.
+`Im ⟪·, ·⟫`, at one end of the cylinder. A `C¹` map `η₀`, bounded near that end, whose
+reflection `η₀ ∘ ρ`, `ρ (s, t) = (-s, t)`, solves the equation of the reflected adjoint field
+`SymplecticGeometry.Floer.reflectedAdjointCoeff a` near the mirrored end, decays like
+`e^{-μ |s|}` at that end, provided the loops `S + δ i` (at `+∞`), resp. `S - δ i` (at `-∞`), are
+nondegenerate for `δ ∈ [0, μ]`.
 By `SymplecticGeometry.Floer.exists_contDiff_bounded_reflectedAdjointCoeff_eq_zero_ae_eq`, this
 applies to the `C¹` representative of a square-integrable section of the strip that annihilates
 the image of `D` on test sections.
@@ -72,9 +73,10 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDim
 /-- **Exponential decay at `+∞` of solutions of the adjoint equation.** Let `a` have period one in
 `t` and tend, uniformly in `t ∈ [0, 1]` as `s → ∞`, to the stationary field of a loop `S` that is
 infinitesimally symplectic for `Im ⟪·, ·⟫`, and let the loops `S + δ i`, `δ ∈ [0, μ]`, have
-return maps without eigenvalue one. If `η₀` is `C¹`, of period one in `t` and bounded, and its
-reflection `η₀ ∘ ρ`, `ρ (s, t) = (-s, t)`, solves the equation of the reflected adjoint field of
-`a`, then for every `s₀` there is `C` with `‖η₀ z‖ ≤ C e^{-μ z.1}` whenever `s₀ ≤ z.1`. -/
+return maps without eigenvalue one. If `η₀` is `C¹`, of period one in `t` and bounded on
+`s₀ ≤ s`, and its reflection `η₀ ∘ ρ`, `ρ (s, t) = (-s, t)`, solves the equation of the reflected
+adjoint field of `a` on the corresponding half-line `s ≤ -s₀`, then there is `C` with
+`‖η₀ z‖ ≤ C e^{-μ z.1}` whenever `s₀ ≤ z.1`. -/
 theorem exists_norm_le_mul_exp_atTop_of_reflectedAdjointCoeff_jet_eq_zero
     {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ : ℝ} (hμ : 0 ≤ μ)
@@ -85,24 +87,27 @@ theorem exists_norm_le_mul_exp_atTop_of_reflectedAdjointCoeff_jet_eq_zero
       (fun t ↦ stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
         (fun t : ℝ ↦ S t) (0, t)) atTop (Icc 0 1))
     {η₀ : ℝ × ℝ → F} (hη₀ : ContDiff ℝ 1 η₀) (hper₀ : ∀ s t, η₀ (s, t + 1) = η₀ (s, t))
-    {M : ℝ} (hM : ∀ z, ‖η₀ z‖ ≤ M)
-    (heq : ∀ z, reflectedAdjointCoeff a z (jet (fun w ↦ η₀ (-w.1, w.2)) z) = 0) (s₀ : ℝ) :
+    {s₀ M : ℝ} (hM : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖η₀ z‖ ≤ M)
+    (heq : ∀ z : ℝ × ℝ, z.1 ≤ -s₀ →
+      reflectedAdjointCoeff a z (jet (fun w ↦ η₀ (-w.1, w.2)) z) = 0) :
     ∃ C : ℝ, ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖η₀ z‖ ≤ C * Real.exp (-μ * z.1) := by
   obtain ⟨C, hC⟩ := exists_norm_le_mul_exp_atBot (S := S) hS hμ le_rfl hdet
     (reflectedAdjointCoeff_add_one hper) (reflectedAdjointCoeff_apply_zero a)
     (tendstoUniformlyOn_reflectedAdjointCoeff_atBot (fun t ↦ hS t) hlim)
     (hη₀.comp (contDiff_fst.neg.prodMk contDiff_snd)) (fun s t ↦ hper₀ (-s) t)
-    (ζ := fun w ↦ η₀ (-w.1, w.2)) (s₀ := -s₀) (M := M) (C := 0) (fun z _ ↦ hM _)
-    (fun z _ ↦ by rw [heq z, norm_zero, zero_mul])
+    (ζ := fun w ↦ η₀ (-w.1, w.2)) (s₀ := -s₀) (M := M) (C := 0)
+    (fun z hz ↦ hM _ (by simp; linarith))
+    (fun z hz ↦ by rw [heq z hz, norm_zero, zero_mul])
   refine ⟨C, fun z hz ↦ ?_⟩
   simpa using hC (-z.1, z.2) (by simpa using hz)
 
 /-- **Exponential decay at `-∞` of solutions of the adjoint equation.** Let `a` have period one
 in `t` and tend, uniformly in `t ∈ [0, 1]` as `s → -∞`, to the stationary field of a loop `S`
 that is infinitesimally symplectic for `Im ⟪·, ·⟫`, and let the loops `S - δ i`, `δ ∈ [0, μ]`,
-have return maps without eigenvalue one. If `η₀` is `C¹`, of period one in `t` and bounded, and
-its reflection `η₀ ∘ ρ`, `ρ (s, t) = (-s, t)`, solves the equation of the reflected adjoint field
-of `a`, then for every `s₀` there is `C` with `‖η₀ z‖ ≤ C e^{μ z.1}` whenever `z.1 ≤ s₀`. -/
+have return maps without eigenvalue one. If `η₀` is `C¹`, of period one in `t` and bounded on
+`s ≤ s₀`, and its reflection `η₀ ∘ ρ`, `ρ (s, t) = (-s, t)`, solves the equation of the reflected
+adjoint field of `a` on the corresponding half-line `-s₀ ≤ s`, then there is `C` with
+`‖η₀ z‖ ≤ C e^{μ z.1}` whenever `z.1 ≤ s₀`. -/
 theorem exists_norm_le_mul_exp_atBot_of_reflectedAdjointCoeff_jet_eq_zero
     {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ : ℝ} (hμ : 0 ≤ μ)
@@ -113,15 +118,17 @@ theorem exists_norm_le_mul_exp_atBot_of_reflectedAdjointCoeff_jet_eq_zero
       (fun t ↦ stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
         (fun t : ℝ ↦ S t) (0, t)) atBot (Icc 0 1))
     {η₀ : ℝ × ℝ → F} (hη₀ : ContDiff ℝ 1 η₀) (hper₀ : ∀ s t, η₀ (s, t + 1) = η₀ (s, t))
-    {M : ℝ} (hM : ∀ z, ‖η₀ z‖ ≤ M)
-    (heq : ∀ z, reflectedAdjointCoeff a z (jet (fun w ↦ η₀ (-w.1, w.2)) z) = 0) (s₀ : ℝ) :
+    {s₀ M : ℝ} (hM : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖η₀ z‖ ≤ M)
+    (heq : ∀ z : ℝ × ℝ, -s₀ ≤ z.1 →
+      reflectedAdjointCoeff a z (jet (fun w ↦ η₀ (-w.1, w.2)) z) = 0) :
     ∃ C : ℝ, ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖η₀ z‖ ≤ C * Real.exp (μ * z.1) := by
   obtain ⟨C, hC⟩ := exists_norm_le_mul_exp_atTop (S := S) hS hμ le_rfl hdet
     (reflectedAdjointCoeff_add_one hper) (reflectedAdjointCoeff_apply_zero a)
     (tendstoUniformlyOn_reflectedAdjointCoeff_atTop (fun t ↦ hS t) hlim)
     (hη₀.comp (contDiff_fst.neg.prodMk contDiff_snd)) (fun s t ↦ hper₀ (-s) t)
-    (ζ := fun w ↦ η₀ (-w.1, w.2)) (s₀ := -s₀) (M := M) (C := 0) (fun z _ ↦ hM _)
-    (fun z _ ↦ by rw [heq z, norm_zero, zero_mul])
+    (ζ := fun w ↦ η₀ (-w.1, w.2)) (s₀ := -s₀) (M := M) (C := 0)
+    (fun z hz ↦ hM _ (by simp; linarith))
+    (fun z hz ↦ by rw [heq z hz, norm_zero, zero_mul])
   refine ⟨C, fun z hz ↦ ?_⟩
   simpa using hC (-z.1, z.2) (by simpa using hz)
 
@@ -159,9 +166,9 @@ theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_e
   obtain ⟨η₀, hη₀, hper₀, hηη₀, ⟨M, hM⟩, heq⟩ :=
     exists_contDiff_bounded_reflectedAdjointCoeff_eq_zero_ae_eq hper ha hB hBK hη h
   obtain ⟨Cp, hCp⟩ := exists_norm_le_mul_exp_atTop_of_reflectedAdjointCoeff_jet_eq_zero hSp hμ
-    hdetp hper hlimp hη₀ hper₀ hM heq 0
+    hdetp hper hlimp hη₀ hper₀ (s₀ := 0) (fun z _ ↦ hM z) (fun z _ ↦ heq z)
   obtain ⟨Cm, hCm⟩ := exists_norm_le_mul_exp_atBot_of_reflectedAdjointCoeff_jet_eq_zero hSm hμ
-    hdetm hper hlimm hη₀ hper₀ hM heq 0
+    hdetm hper hlimm hη₀ hper₀ (s₀ := 0) (fun z _ ↦ hM z) (fun z _ ↦ heq z)
   refine ⟨η₀, hη₀, hper₀, hηη₀, max Cp Cm, fun z ↦ ?_⟩
   rcases le_total 0 z.1 with hz | hz
   · rw [abs_of_nonneg hz]
