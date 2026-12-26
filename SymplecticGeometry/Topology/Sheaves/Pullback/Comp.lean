@@ -106,6 +106,9 @@ identification (`cancel_mono`).
 * `TopCat.Sheaf.stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward`: likewise, the
   inverse of `TopCat.Sheaf.pushforwardId` at `F` on stalks, read through
   `TopCat.Presheaf.stalkPushforward` for `𝟙 Y`, is the identity.
+* `TopCat.Sheaf.stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward`: the
+  identification `(f ≫ g)_* F ≅ g_* f_* F` of `TopCat.Sheaf.pushforwardComp` on stalks, followed
+  by the comparison maps of `g` and of `f`, is the comparison map of `f ≫ g`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_comp`: associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`, as
   an isomorphism of functors, with its component `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_id_comp` and `TopCat.Sheaf.pullbackCompIsoOfEq_comp_id`: its
@@ -514,6 +517,33 @@ theorem stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward (F : Y.Shea
   refine (congrArg (_ ≫ ·) (pushforwardObjObjIso_hom_def (𝟙 Y) F U.unop).symm).trans ?_
   refine (pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom F U.unop).trans ?_
   exact (congrArg F.obj.map (eqToHom_refl _ rfl)).trans (F.obj.map_id _)
+
+omit [HasLimits A] in
+/-- The identification `pushforwardComp A f g : (f ≫ g)_* ≅ g_* ∘ f_*` on stalks: its map on the
+stalks at `g (f x)`, followed by the comparison maps `TopCat.Presheaf.stalkPushforward` of `g` at
+`f x` and of `f` at `x`, is the comparison map of `f ≫ g` at `x`. The proof reads the comparison
+map through Mathlib's `TopCat.Presheaf.stalkPushforward.comp`. -/
+@[reassoc]
+theorem stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward (f : X ⟶ Y)
+    (g : Y ⟶ Z) (F : X.Sheaf A) (x : X) :
+    (Presheaf.stalkFunctor A (g (f x))).map ((pushforwardComp A f g).hom.app F).hom ≫
+        ((pushforward A f).obj F).presheaf.stalkPushforward A g (f x) ≫
+        F.presheaf.stalkPushforward A f x =
+      F.presheaf.stalkPushforward A (f ≫ g) x := by
+  rw [Presheaf.stalkPushforward.comp]
+  refine Eq.trans (eq_whisker ?_ _) (Category.id_comp _)
+  refine ((congrArg (Presheaf.stalkFunctor A (g (f x))).map ?_).trans
+    ((Presheaf.stalkFunctor A (g (f x))).map_id _))
+  ext U
+  have e := pushforwardComp_hom_app_hom_app_comp_pushforwardObjObjIso_hom (C := A) f g F U.unop
+  rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
+    pushforwardObjObjIso_hom_def] at e
+  -- the sections of the pushforward sheaves are those of `F` only by unfolding
+  -- `TopCat.Sheaf.pushforward`, so the identities are cancelled by `refine` rather than `rw`
+  refine (((congrArg (_ ≫ ·) (Category.id_comp _)).trans (Category.comp_id _)).symm.trans
+    e).trans ?_
+  refine (Category.id_comp _).trans ((congrArg F.obj.map (eqToHom_refl _ rfl)).trans ?_)
+  exact (F.obj.map_id _).trans (NatTrans.id_app _ _).symm
 
 /-- Associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`. For continuous maps `f : W ⟶ X`,
 `g : X ⟶ Y` and `h : Y ⟶ Z` and factorizations `g ≫ h = k`, `f ≫ k = l`, `f ≫ g = m` and

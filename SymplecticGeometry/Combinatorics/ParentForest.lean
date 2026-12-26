@@ -39,6 +39,12 @@ Two children of one vertex are never both ancestors of a third vertex: of two an
 vertex one is an ancestor of the other, and a child that is an ancestor of its sibling would be
 an ancestor of its own parent, a cycle.
 
+So, on a finite type, a sum over the descendants of a vertex splits child by child: the
+descendants of `a` are `a` itself and the descendants of its children, those of two distinct
+children are disjoint, and `a` is a descendant of none of its children. This is what an induction
+from the leaves of a forest needs, to add up the quantities of a vertex and of all the vertices
+below it.
+
 ## Main results
 
 * `TauCeti.IsAncestor.map`: a map that respects the parents respects ancestors.
@@ -62,6 +68,12 @@ an ancestor of its own parent, a cycle.
   children of `i` to children of `i'`.
 * `SymplecticGeometry.eq_of_isAncestor_of_parent_eq_some`: under a well-founded child relation,
   two children of one vertex with a common descendant are equal.
+* `SymplecticGeometry.not_isAncestor_of_parent_eq_some`: under a well-founded child relation, a
+  vertex is not a descendant of any of its children.
+* `SymplecticGeometry.prod_isAncestor_eq_mul_prod_prod`,
+  `SymplecticGeometry.sum_isAncestor_eq_add_sum_sum`: on a finite type, under a well-founded child
+  relation, a product (a sum) over the descendants of a vertex is its term at the vertex times
+  (plus) the products (the sums) over the descendants of its children.
 -/
 
 public section
@@ -194,6 +206,14 @@ theorem natCard_parent_eq_some_le_of_injective_of_ne {V' : Type*} [Finite V']
   split_ifs
   exacts [hpf _ b.property, hpg _ b.property]
 
+/-- **A vertex is not a descendant of its child.** If the relation "`i` is a child of `j`" given
+by `parent` is well founded and `b` is a child of `a`, then `b` is not an ancestor of `a`: that
+would be a cycle of parents. -/
+theorem not_isAncestor_of_parent_eq_some {parent : V → Option V}
+    (h : WellFounded fun i j ↦ parent i = some j) {a b : V} (hb : parent b = some a) :
+    ¬ IsAncestor parent b a := fun hba ↦
+  h.transGen.irrefl.irrefl b (.head' hb (Relation.reflTransGen_swap.1 (isAncestor_def.1 hba)))
+
 /-- **Siblings have no common descendant.** If the relation "`i` is a child of `j`" given by
 `parent` is well founded, two children `c` and `c'` of one vertex `r` that are both ancestors of a
 vertex `a` are equal. -/
@@ -208,9 +228,42 @@ theorem eq_of_isAncestor_of_parent_eq_some {parent : V → Option V}
     rcases isAncestor_iff_eq_or_exists.1 hbb' with e | ⟨p, hp, hbp⟩
     · exact e
     · obtain rfl : p = r := Option.some_injective _ (hp.symm.trans hb')
-      exact (h.transGen.irrefl.irrefl b
-        (.head' hb (Relation.reflTransGen_swap.1 (isAncestor_def.1 hbp)))).elim
+      exact (not_isAncestor_of_parent_eq_some h hb hbp).elim
   exact (ha.total ha').elim (key hc hc') fun e ↦ (key hc' hc e).symm
+
+/-- **A product over the descendants of a vertex, child by child.** On a finite type, if the
+relation "`i` is a child of `j`" given by `parent` is well founded, the product of `F` over the
+descendants of `a` is `F a` times, over the children `b` of `a`, the products of `F` over the
+descendants of `b`. -/
+@[to_additive /-- **A sum over the descendants of a vertex, child by child.** On a finite type, if
+the relation "`i` is a child of `j`" given by `parent` is well founded, the sum of `F` over the
+descendants of `a` is `F a` plus, over the children `b` of `a`, the sums of `F` over the
+descendants of `b`. -/]
+theorem prod_isAncestor_eq_mul_prod_prod {M : Type*} [CommMonoid M] [Fintype V] [DecidableEq V]
+    {parent : V → Option V} [DecidableRel (IsAncestor parent)]
+    (h : WellFounded fun i j ↦ parent i = some j) (a : V) (F : V → M) :
+    ∏ d with IsAncestor parent a d, F d =
+      F a * ∏ b with parent b = some a, ∏ d with IsAncestor parent b d, F d := by
+  -- The descendants of `a` are `a` and the descendants of its children.
+  have hset : ({d | IsAncestor parent a d} : Finset V) =
+      insert a (({b | parent b = some a} : Finset V).biUnion
+        fun b ↦ ({d | IsAncestor parent b d} : Finset V)) := by
+    ext d
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+      Finset.mem_biUnion]
+    rw [isAncestor_def, Relation.ReflTransGen.cases_head_iff, eq_comm]
+    simp only [isAncestor_def]
+  rw [hset, Finset.prod_insert, Finset.prod_biUnion]
+  · -- The descendants of two distinct children are disjoint.
+    intro b hb b' hb' hne
+    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hb hb'
+    refine Finset.disjoint_left.2 fun d hd hd' ↦ hne ?_
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd hd'
+    exact eq_of_isAncestor_of_parent_eq_some h hb hb' hd hd'
+  · -- `a` is no descendant of its child `b`.
+    simp only [Finset.mem_biUnion, Finset.mem_filter, Finset.mem_univ, true_and, not_exists,
+      not_and]
+    exact fun b hb ↦ not_isAncestor_of_parent_eq_some h hb
 
 end SymplecticGeometry
 
