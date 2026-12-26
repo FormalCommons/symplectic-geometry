@@ -141,6 +141,86 @@ theorem two_le_natCard_spliceAllNeckTrees_of_forall_eq
 
 end spliceAllNeckTrees
 
+section subtree
+
+variable {T : BubbleLevelTree w₀} {κ : Type} {s t : Finset κ} {n : t → T.ι}
+  {R : (j : range n) → BubbleLevelTree (T.w j)}
+  {e : (j : range n) → Option {a // n a = j} ↪ (R j).ι}
+  {hleaf : ∀ j x r, (R j).parent r ≠ some (e j x)}
+  {w₁ : ℝ × ℝ} {S : κ → BubbleLevelTree w₁}
+
+/-- **Every tree `S k`, for `k` in `s` or in `t`, is a full subtree of the tree with the trees
+`S a`, for `a : t`, hung in the necks above the levels `n a`.** For `a` in `t` the tree `S a` is
+there by construction. For `b` in `s`, let `ιS b` embed `S b` in `T` as a full subtree, with the
+bubbling points of its levels other than its root, with the spheres `V b`, away from the root of
+`T` and from the range of `n`. Then each `S k` embeds in the new tree as a full subtree, with the
+bubbling points of its levels other than its root and the spheres `V k`, its root going to a
+level other than the root of the new tree. -/
+theorem exists_embedding_spliceAllNeckTrees_of_union (u : T.ι → OnePoint ℂ → M)
+    (V : ∀ k, (S k).ι → OnePoint ℂ → M) (ιS : ∀ b : s, (S b).ι ↪ T.ι)
+    (hp : ∀ (b : s) j j', (S b).parent j = some j' → T.parent (ιS b j) = some (ιS b j'))
+    (hc : ∀ (b : s) j r, T.parent r = some (ιS b j) →
+      ∃ j', (S b).parent j' = some j ∧ r = ιS b j')
+    (hw : ∀ (b : s) j, j ≠ (S b).root → T.w (ιS b j) = (S b).w j)
+    (hu : ∀ (b : s) j, u (ιS b j) = V b j) (hn : ∀ (b : s) j, ιS b j ∉ range n)
+    (hr : ∀ b : s, ιS b (S b).root ≠ T.root) :
+    ∃ ι : ∀ k : {k // k ∈ s ∨ k ∈ t}, (S k).ι ↪ (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).ι,
+      (∀ (k : {k // k ∈ s ∨ k ∈ t}) j j', (S k).parent j = some j' →
+        (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).parent (ι k j) = some (ι k j')) ∧
+      (∀ (k : {k // k ∈ s ∨ k ∈ t}) j r,
+        (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).parent r = some (ι k j) →
+          ∃ j', (S k).parent j' = some j ∧ r = ι k j') ∧
+      (∀ (k : {k // k ∈ s ∨ k ∈ t}) j, j ≠ (S k).root →
+        (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).w (ι k j) = (S k).w j) ∧
+      (∀ (k : {k // k ∈ s ∨ k ∈ t}) j,
+        replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞)
+          (fun a : t ↦ V a) (ι k j) = V k j) ∧
+      ∀ k : {k // k ∈ s ∨ k ∈ t},
+        ι k (S k).root ≠ (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).root := by
+  classical
+  have ht (k : {k // k ∈ s ∨ k ∈ t}) (h : (k : κ) ∉ s) : (k : κ) ∈ t :=
+    k.property.resolve_left h
+  refine ⟨fun k ↦ if h : (k : κ) ∈ s then
+      (ιS ⟨k, h⟩).trans ⟨_, spliceAllNeckTreesInl_injective T n hleaf fun a : t ↦ S a⟩
+    else ⟨_, spliceAllNeckTreesInr_injective T n hleaf (fun a : t ↦ S a) ⟨k, ht k h⟩⟩,
+    fun k j j' hj ↦ ?_, fun k j x hx ↦ ?_, fun k j hj ↦ ?_, fun k j ↦ ?_, fun k ↦ ?_⟩
+  · by_cases h : (k : κ) ∈ s
+    · simp only [h, dite_true, Function.Embedding.trans_apply, Function.Embedding.coeFn_mk]
+      rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hn ⟨k, h⟩ j),
+        hp ⟨k, h⟩ j j' hj, Option.map_some]
+    · simp only [h, dite_false, Function.Embedding.coeFn_mk]
+      exact replaceLeaves_parent_replaceLeavesInr_of_parent_eq_some hj
+  · by_cases h : (k : κ) ∈ s
+    · simp only [h, dite_true, Function.Embedding.trans_apply,
+        Function.Embedding.coeFn_mk] at hx ⊢
+      obtain ⟨c, hcj, ⟨-, rfl⟩ | ⟨hcn, -⟩⟩ :=
+        spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_iff.1 hx
+      · obtain ⟨j', hj', rfl⟩ := hc ⟨k, h⟩ j c hcj
+        exact ⟨j', hj', rfl⟩
+      · obtain ⟨j', -, rfl⟩ := hc ⟨k, h⟩ j c hcj
+        exact (hn _ j' hcn).elim
+    · simp only [h, dite_false, Function.Embedding.coeFn_mk] at hx ⊢
+      obtain ⟨j', rfl, hj'⟩ := replaceLeaves_parent_eq_some_replaceLeavesInr_iff.1 hx
+      exact ⟨j', hj', rfl⟩
+  · by_cases h : (k : κ) ∈ s
+    · simp only [h, dite_true, Function.Embedding.trans_apply, Function.Embedding.coeFn_mk]
+      rw [spliceAllNeckTrees_w_spliceAllNeckTreesInl_of_notMem (hn ⟨k, h⟩ j), hw ⟨k, h⟩ j hj]
+    · simp only [h, dite_false, Function.Embedding.coeFn_mk]
+      obtain ⟨j', hj'⟩ := (S k).exists_parent_eq_some hj
+      exact replaceLeaves_w_replaceLeavesInr_of_parent_eq_some hj'
+  · by_cases h : (k : κ) ∈ s
+    · simp only [h, dite_true, Function.Embedding.trans_apply, Function.Embedding.coeFn_mk]
+      rw [replaceLeavesSphere_spliceAllNeckTreesInl, hu ⟨k, h⟩ j]
+    · simp only [h, dite_false, Function.Embedding.coeFn_mk]
+      exact replaceLeavesSphere_replaceLeavesInr ..
+  · by_cases h : (k : κ) ∈ s
+    · simp only [h, dite_true, Function.Embedding.trans_apply, Function.Embedding.coeFn_mk]
+      exact spliceAllNeckTreesInl_ne_root (hr ⟨k, h⟩)
+    · simp only [h, dite_false, Function.Embedding.coeFn_mk]
+      exact spliceAllNeckTreesInr_ne_root _ _
+
+end subtree
+
 end SymplecticGeometry.Floer.BubbleLevelTree
 
 end
