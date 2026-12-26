@@ -299,31 +299,16 @@ vertex `Pi.single v 1` is that of `v`. -/
 theorem coe_default_e_symm_apply (x : M) :
     ((default : s.Retriangulation).toOrderedTriangulation.e.symm x).val =
       Finsupp.mapDomain defaultVerticesOrderIso (s.e.symm x).val := by
-  classical
-  -- `defaultVerticesOrderIso` as a bijection onto `Vertex default.complex`.
-  let e : s.ι ≃ Vertex (default : s.Retriangulation).complex := defaultVerticesOrderIso.toEquiv
-  rw [toOrderedTriangulation_e, Homeomorph.symm_trans_apply]
-  -- The complex and vertex type of `default.toOrderedTriangulation` are
-  -- `Vertex.vertexScheme default.complex` and `Vertex default.complex` by definition; `change`
-  -- states the goal on the latter, where the lemmas of `Vertex` apply.
-  change ((Vertex.realizationHomeomorph _).symm ((default : s.Retriangulation).homeomorph.symm x) :
-      Realization (Vertex.vertexScheme (default : s.Retriangulation).complex)).val =
-    Finsupp.mapDomain e (s.e.symm x).val
-  set y := (Vertex.realizationHomeomorph _).symm ((default : s.Retriangulation).homeomorph.symm x)
-  have h := coord_homeomorph_apply default (Vertex.realizationHomeomorph _ y)
-  rw [Vertex.realizationToAmbient_realizationHomeomorph, Homeomorph.apply_symm_apply,
-    Homeomorph.apply_symm_apply, coord_apply,
-    ← AbstractSimplicialComplex.linearExtension_single_apply,
+  have h := (default : s.Retriangulation).coord_eq_linearCombination x
+  rw [coord_apply, ← AbstractSimplicialComplex.linearExtension_single_apply,
     AbstractSimplicialComplex.linearExtension_apply] at h
-  have hv : (Vertex.val : Vertex (default : s.Retriangulation).complex → s.ι → ℝ) =
-      (fun v : s.ι => (Pi.single v 1 : s.ι → ℝ)) ∘ e.symm :=
+  have hv : (Vertex.val : (default : s.Retriangulation).toOrderedTriangulation.ι → s.ι → ℝ) =
+      (fun v : s.ι => (Pi.single v 1 : s.ι → ℝ)) ∘ defaultVerticesOrderIso.symm :=
     funext fun v => by
-      rw [Function.comp_apply]
-      exact (congrArg Vertex.val (e.apply_symm_apply v)).symm.trans
-        (defaultVerticesOrderIso_apply_val (e.symm v))
+      rw [Function.comp_apply, ← defaultVerticesOrderIso_apply_val, OrderIso.apply_symm_apply]
   rw [hv, ← Finsupp.linearCombination_mapDomain] at h
-  rw [Pi.linearIndependent_single_one s.ι ℝ h, ← Finsupp.mapDomain_comp, Equiv.self_comp_symm,
-    Finsupp.mapDomain_id]
+  rw [Pi.linearIndependent_single_one s.ι ℝ h, ← Finsupp.mapDomain_comp]
+  simp only [Function.comp_def, OrderIso.apply_symm_apply, Finsupp.mapDomain_fun_id]
 
 /-- The inverse of `defaultVerticesOrderIso` carries the faces of the trivial retriangulation
 onto those of `s`. -/
