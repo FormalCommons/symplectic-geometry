@@ -67,9 +67,9 @@ whose isotropy group defines stability, and the symmetries of a trivial cylinder
 
 ## Main results
 
-* `SymplecticGeometry.Floer.Trajectory.isPseudoholomorphic_sphereMap`: the holomorphic spheres,
-  through the maps `PreTrajectory.sphereMap`. The Floer equation on the cylinders is the field
-  `SymplecticGeometry.Floer.Trajectory.floerOperator_cylinder`, whose map is by definition
+* `SymplecticGeometry.Floer.Trajectory.isPseudoholomorphic_sphereMap`: the spheres are
+  pseudoholomorphic, through `PreTrajectory.sphereMap`. The Floer equation on the cylinders is the
+  field `SymplecticGeometry.Floer.Trajectory.floerOperator_cylinder`, whose map is by definition
   `PreTrajectory.cylinderMap`.
   `SymplecticGeometry.Floer.Trajectory.isComplexLinearMap_perturbedMFDeriv_cylinderMap` writes
   the equation on a cylinder as complex linearity of the perturbed derivative.
