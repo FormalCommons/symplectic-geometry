@@ -269,7 +269,7 @@ theorem sum_eq_add_sum_sum_of_isFullSubtreeEmbedding {κ : Type*} [Fintype κ] {
     ∑ a, φ (U a) = φ (U R.root) + ∑ k, ∑ j, φ (V k j) := by
   have hU (k : κ) (j : (S k).ι) : U (ι k j) = V k j := (hι k).sphere_eq j
   refine (sum_eq_add_sum_sum_of_isChildCovering (f := fun k ↦ ι k)
-    (fun k i j h ↦ (hι k).parent_eq j i h) (fun k ↦ (hι k).isChildCovering)
+    (fun k i j h ↦ (hι k).parent_eq j i h) (fun k ↦ (hι k).toIsChildCovering)
     (fun k ↦ (ι k).injective) hroot hinj hcov (φ ∘ U)).trans ?_
   simp only [comp_apply, hU]
 
