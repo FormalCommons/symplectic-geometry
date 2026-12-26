@@ -7,13 +7,15 @@ module
 
 public import TauCeti.Analysis.Sobolev.Strip.Jet
 import Mathlib.MeasureTheory.Measure.Haar.Unique
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 
 /-!
 # Norm bounds for jets on the strip
 
 Bounds on the norm of the jet `TauCeti.StripSobolev.jet` of a map `ℝ × ℝ → V`, the jet of a map
-reflected in `s`, and the invariance of the strip measure under the reflection `(s, t) ↦ (-s, t)`.
+reflected in `s`, the invariance of the strip measure under the reflection `(s, t) ↦ (-s, t)`, and
+the membership in `Lᵖ` of the reflected value of an `Lᵖ` jet.
 
 ## Main results
 
@@ -27,6 +29,8 @@ reflected in `s`, and the invariance of the strip measure under the reflection `
   `ρ (s, t) = (-s, t)`, is the jet of `ξ` at the reflected point with the sign of `∂ₛ` reversed.
 * `TauCeti.StripSobolev.measurePreserving_neg_fst_strip`: the reflection `(s, t) ↦ (-s, t)`
   preserves `TauCeti.StripSobolev.stripMeasure`.
+* `TauCeti.StripSobolev.memLp_fst_apply_neg_fst`: the value component of an `Lᵖ` jet on the
+  strip, reflected in `s`, is in `Lᵖ`.
 
 ## Proof
 
@@ -87,6 +91,13 @@ theorem measurePreserving_neg_fst_strip :
     ext z
     simp
   rwa [hpre] at h
+
+open MeasureTheory in
+/-- The value component of an `Lᵖ` jet on the strip, reflected in `s`, is in `Lᵖ`. -/
+theorem memLp_fst_apply_neg_fst {W : Type*} [NormedAddCommGroup W] {p : ENNReal}
+    (x : Lp (W × W × W) p stripMeasure) :
+    MemLp (fun z : ℝ × ℝ ↦ (x (-z.1, z.2)).1) p stripMeasure :=
+  ((Lp.memLp x).comp_measurePreserving measurePreserving_neg_fst_strip).fst
 
 end TauCeti.StripSobolev
 
