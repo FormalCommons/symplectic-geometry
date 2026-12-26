@@ -26,9 +26,9 @@ conclusions together with the other clauses for the same `ℓ`.
 Every value of `P` on its cube follows the flow, so it enters box `j + 1` at the image under
 `φ (T (j + 1))` of its exit point `p` from box `j` (`SymplecticGeometry.BoxChainData.FollowsFlow`),
 and this entrance point lies in the slice. So `hEx p = 0 = hEx (w j)`, and for every time `t₁`
-and `z = φ t₁ (w j)`, once `p` is close to `w j`, the transition `R` of `p` to the level
-`{f = f z}` is a point of the orbit of `p` on that level from which the transitions to the two
-sections give back `p` and the entrance point into box `j + 1`
+and `z = φ t₁ (w j)`, once `p` is close to `w j`, the transitions to the two sections carry the
+transition `R` of `p` to the level `{f = f z}` back to `p` and on to the entrance point into box
+`j + 1`
 (`SymplecticGeometry.eventually_flowTransition_neg_mgradient_level_of_apply_eq`). These
 transitions are built from `f`, the metric, `w j`, `t₁` and the two sections only, so they do not
 depend on the value of the chart.
@@ -38,8 +38,8 @@ depend on the value of the chart.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_flowTransition_level`: for `j < k` and
   the sections `hEnt` and `hEx` at the break between box `j` and box `j + 1`, for every `t₁`,
   near `w j`, the exit point from box `j` and the entrance point into box `j + 1` of every
-  value of `P` on its cube are the transitions to `hEx` and to `hEnt` of a point of its orbit on
-  the level through `φ t₁ (w j)`.
+  value of `P` on its cube are the transitions to `hEx` and to `hEnt` of the transition of that
+  exit point to the level through `φ t₁ (w j)`.
 
 ## References
 
@@ -78,8 +78,8 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf}
 
 namespace IsGluingTower
 
-/-- **The exit and entrance of the chart at an interior break are transitions of a point on a
-level.** Let `ht` be a chart of the induction through `k + 1` boxes
+/-- **The exit and entrance of the chart at an interior break are transitions of the transition
+of the exit point to a level.** Let `ht` be a chart of the induction through `k + 1` boxes
 (`BoxChainData.IsGluingTower`) with exit points `w`, radii `r`, transition times `T` and chart
 `P`, and `j < k`. Let `pr` map the stable factor of box `j + 1` to a finite-dimensional space,
 `H` be a subspace there and `ℓ` a continuous linear form, as given by
@@ -93,11 +93,10 @@ Assume that
 
 Then for every time `t₁` and `z = φ t₁ (w j)`, there is a neighbourhood `U` of `w j` such that
 for every `q` in the cube whose exit point `p` from box `j` lies in `U`, the transition
-`R = flowTransition (-∇f) f t₁ (w j) p` lies on the level `{f = f z}` and on the orbit of `p`,
-the transition `flowTransition (-∇f) hEx (-t₁) z` to the exit hypersurface
-`hEx = hEnt ∘ φ (T (j + 1))` carries `R` to `p`, and the transition
-`flowTransition (-∇f) hEnt (T (j + 1) - t₁) z` to the entrance slice carries `R` to the
-entrance point of `P q` into box `j + 1`. -/
+`R = flowTransition (-∇f) f t₁ (w j) p` to the level `{f = f z}` is carried to `p` by the
+transition `flowTransition (-∇f) hEx (-t₁) z` to the exit hypersurface
+`hEx = hEnt ∘ φ (T (j + 1))`, and to the entrance point of `P q` into box `j + 1` by the
+transition `flowTransition (-∇f) hEnt (T (j + 1) - t₁) z` to the entrance slice. -/
 theorem exists_flowTransition_level (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
     {j : ℕ} (hj : j < k) {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
     {pr : (D.B (j + 1)).stable → W} {H : Submodule ℝ W} {ℓ : W →L[ℝ] ℝ}
@@ -113,11 +112,7 @@ theorem exists_flowTransition_level (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ 
       ∀ q ∈ paramCube (Icc 0 a) S (r k),
         ((P q).2.2 ⟨j, by omega⟩).2 ∈ U →
         letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-        f (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ((P q).2.2 ⟨j, by omega⟩).2) =
-            f (negGradientFlow g hf t₁ (w j)) ∧
-          flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ((P q).2.2 ⟨j, by omega⟩).2 ∈
-            (negGradientFlow g hf).orbit ((P q).2.2 ⟨j, by omega⟩).2 ∧
-          ((P q).2.2 ⟨j, by omega⟩).2 = flowTransition (-mgradient 𝓘(ℝ, E) f)
+        ((P q).2.2 ⟨j, by omega⟩).2 = flowTransition (-mgradient 𝓘(ℝ, E) f)
             (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
             (-t₁) (negGradientFlow g hf t₁ (w j))
             (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ((P q).2.2 ⟨j, by omega⟩).2) ∧
