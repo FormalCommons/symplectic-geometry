@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.LinearAlgebra.Symplectic.TameHermitian
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.LinearIndependent
 import TauCeti.LinearAlgebra.Complex.Module
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
@@ -48,13 +47,15 @@ parameter, never meets these structures.
   `TauCeti.SymplecticForm.Tames.bijective_unitaryNormalization`: `Φ` intertwines `i` with `J`,
   carries the inner product of `F` to the Hermitian product, and is bijective.
 * `TauCeti.SymplecticForm.Tames.gramSchmidt_of_orthogonal`,
-  `TauCeti.SymplecticForm.Tames.gramSchmidtNormed_of_orthonormal` and
+  `TauCeti.SymplecticForm.Tames.gramSchmidtNormed_of_orthonormal`,
+  `TauCeti.SymplecticForm.Tames.unitaryNormalization_eq_self_of_orthonormal` and
   `TauCeti.SymplecticForm.Tames.unitaryNormalization_eq_self`: the process fixes a family that is
   already orthogonal, or orthonormal, for the Hermitian product, so `Φ = Φ₀` when `Φ₀` is
   already unitary. They follow from Mathlib's `InnerProductSpace.gramSchmidt_of_orthogonal`.
-* `TauCeti.SymplecticForm.Compatible.unitaryNormalization_tames_eq_self`: for a compatible pair,
+* `TauCeti.SymplecticForm.Compatible.tames_unitaryNormalization_eq_self`: for a compatible pair,
   `Φ = Φ₀` when `Φ₀` carries `Im ⟪·, ·⟫_ℂ` to `ω`, since such a `Φ₀` is unitary
-  (`TauCeti.SymplecticForm.Compatible.hermitianCore_inner_apply_apply`).
+  (`TauCeti.SymplecticForm.Compatible.hermitianCore_inner_apply_apply_eq_inner`, in
+  `TameHermitian.lean`).
 
 ## References
 
@@ -309,29 +310,17 @@ end Tames
 
 namespace Compatible
 
-/-- If `Φ₀ : F → V` intertwines multiplication by `i` with `J` and carries the symplectic form
-`Im ⟪·, ·⟫_ℂ` of `F` to `ω`, for a compatible pair `(ω, J)`, then it carries the inner product of
-`F` to the Hermitian product `ω(·, J ·) + i ω` of `(ω, J)`. -/
-theorem hermitianCore_inner_apply_apply (hc : ω.Compatible J) {Φ₀ : F →ₗ[ℝ] V}
-    (hΦ₀ : ∀ v, Φ₀ (Complex.I • v) = J (Φ₀ v))
-    (hω : ∀ u v, ω (Φ₀ u) (Φ₀ v) = imInnerSymplecticForm F u v) (u v : F) :
-    letI := J.complexModule
-    @inner ℂ V hc.hermitianCore.toInner (Φ₀ u) (Φ₀ v) = inner ℂ u v := by
-  rw [hermitianCore_inner, ← hΦ₀, hω, hω, imInnerSymplecticForm_apply,
-    imInnerSymplecticForm_apply, inner_smul_right]
-  apply Complex.ext <;> simp
-
 /-- **A unitary frame of a compatible pair is its own unitary normalization.** If `Φ₀ : F → V`
 intertwines multiplication by `i` with `J` and carries the symplectic form `Im ⟪·, ·⟫_ℂ` of `F`
 to `ω`, for a compatible pair `(ω, J)`, then its unitary normalization is `Φ₀`, for every
 orthonormal basis `e` of `F`. -/
-theorem unitaryNormalization_tames_eq_self [Fintype ι] (hc : ω.Compatible J)
+theorem tames_unitaryNormalization_eq_self [Fintype ι] (hc : ω.Compatible J)
     (e : OrthonormalBasis ι ℂ F) {Φ₀ : F →ₗ[ℝ] V} (hΦ₀ : ∀ v, Φ₀ (Complex.I • v) = J (Φ₀ v))
     (hω : ∀ u v, ω (Φ₀ u) (Φ₀ v) = imInnerSymplecticForm F u v) :
     hc.tames.unitaryNormalization e Φ₀ = Φ₀ :=
   hc.tames.unitaryNormalization_eq_self e hΦ₀ fun u v ↦ by
     rw [hc.tames_hermitianCore]
-    exact hc.hermitianCore_inner_apply_apply hΦ₀ hω u v
+    exact hc.hermitianCore_inner_apply_apply_eq_inner hΦ₀ hω u v
 
 end Compatible
 
