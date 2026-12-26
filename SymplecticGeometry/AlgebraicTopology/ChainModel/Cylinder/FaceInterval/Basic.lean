@@ -27,7 +27,7 @@ coordinates are those of the point pushed forward along that map
 (`SymplecticGeometry.PLCell.realizes_cylinderFaceIntervalIso`). As for the faces of
 products of cells (`SymplecticGeometry.PLCell.faceProdIso`,
 `SymplecticGeometry.PLCell.realizes_faceProdIso`), both facts are the case of
-`SymplecticGeometry.OrderedTriangulation.isPLMap_and_e_symm_val_of_restrictProd` for the
+`SymplecticGeometry.OrderedTriangulation.realizes_of_restrictProd` for the
 restriction of the product triangulation `X × Δ¹` to the staircase product of the subcomplex of `s`
 with the full complex on `Fin 2`, with the triangulation of `Δ¹` taken whole as the second factor.
 
@@ -213,25 +213,17 @@ section Iso
 
 variable (X) (s : X.Idx)
 
-/-- The map of points of `cylinderFaceIntervalIso`, which sends `(x, t)` to `(x, t)`, is piecewise
-linear, and in barycentric coordinates it pushes the weights forward along
-`cylinderFaceIntervalVertexEmb`: the case of
-`OrderedTriangulation.isPLMap_and_e_symm_val_of_restrictProd` for the restriction of the
-triangulation of `X` to the subcomplex of `s` and the whole triangulation of `Δ¹`, stated once for
-the definition of `cylinderFaceIntervalIso` and for `realizes_cylinderFaceIntervalIso`.
--/
-private theorem isPLMap_and_e_symm_val_cylinderFaceInterval :
-    (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.IsPLMap
-        (X.face s).cylinder.triangulation
-        (fun p ↦ ((⟨p.val.1, cylinderStratum_le_interval_iff.mp p.property⟩, p.val.2) :
-          (X.face s).cylinder)) ∧
-      ∀ x : X.cylinder.face (interval s : X.CylinderIdx),
-        ((X.face s).cylinder.triangulation.e.symm
-            ((⟨x.val.1, cylinderStratum_le_interval_iff.mp x.property⟩, x.val.2) :
-              (X.face s).cylinder)).val =
-          Finsupp.mapDomain (cylinderFaceIntervalVertexEmb X s)
-            ((X.cylinder.face (interval s : X.CylinderIdx)).triangulation.e.symm x).val :=
-  OrderedTriangulation.isPLMap_and_e_symm_val_of_restrictProd X.triangulation
+/-- The map of vertices `cylinderFaceIntervalVertexEmb` realizes the map of points of
+`cylinderFaceIntervalIso`, which sends `(x, t)` to `(x, t)`: the case of
+`OrderedTriangulation.realizes_of_restrictProd` for the restriction of the triangulation of `X` to
+the subcomplex of `s` and the whole triangulation of `Δ¹`, stated once for the definition of
+`cylinderFaceIntervalIso` and for `realizes_cylinderFaceIntervalIso`. -/
+private theorem realizes_cylinderFaceInterval :
+    (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.Realizes
+      (X.face s).cylinder.triangulation (cylinderFaceIntervalVertexEmb X s)
+      (fun p ↦ ((⟨p.val.1, cylinderStratum_le_interval_iff.mp p.property⟩, p.val.2) :
+        (X.face s).cylinder)) :=
+  OrderedTriangulation.realizes_of_restrictProd X.triangulation
     (OrderedTriangulation.stdSimplex (Fin 2)) (P := X.subcomplex s) (Q := ⊤)
     (f := X.faceVertexEmb s) (g := Function.Embedding.refl _)
     (X.cylinder.subcomplex_le (interval s : X.CylinderIdx))
@@ -259,7 +251,7 @@ noncomputable def cylinderFaceIntervalIso :
           right_inv _ := rfl
           continuous_toFun := by fun_prop
           continuous_invFun := by fun_prop }
-      isPLMap := (isPLMap_and_e_symm_val_cylinderFaceInterval X s).1 }
+      isPLMap := (realizes_cylinderFaceInterval X s).isPLMap }
   idxIso := cylinderFaceIntervalIdxIso s
   stratum_apply' := by
     rintro ⟨⟨x, t⟩, hp⟩
@@ -306,7 +298,7 @@ theorem realizes_cylinderFaceIntervalIso :
       (X.face s).cylinder.triangulation (cylinderFaceIntervalVertexEmb X s)
       (cylinderFaceIntervalIso X s) :=
   -- `cylinderFaceIntervalIso` is unfolded to its map of points by the elaborator.
-  OrderedTriangulation.realizes_iff.mpr (isPLMap_and_e_symm_val_cylinderFaceInterval X s).2
+  realizes_cylinderFaceInterval X s
 
 /-- The inverse of the isomorphism from the face of `X.cylinder` at `interval s` to
 `(X.face s).cylinder` sends `(x, t)` to `(x, t)`, with `x` read in `X`. -/
