@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.SortPoints
 
 /-!
 # The level or neck data of one child of a sphere component, in the tree of its limit
@@ -26,7 +26,7 @@ cases of `Trajectory.exists_pos_forall_exists_strictMono_level_of_bubbleLevelTre
 data of a level `l` of `T`, at which the readings tend to a point at which no child of `l` is
 found, or the data of a neck of `T` above a level `m`, in which the readings at the parent of `m`
 tend to the point `T.w m` while they eventually avoid the centres `p m`, which tend to the same
-point. These are the data that
+point (`BubbleLevelTree.IsLevelOrNeck`, `BubbleTreeHang/SortPoints.lean`). These are the data that
 `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
 (`BubbleTreeHang/Necks.lean`, in the same namespace) takes for the trees hung on a level and
 those put in a neck.
@@ -46,7 +46,7 @@ centres.
 
 In the namespace `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`:
 
-* `exists_level_or_neck`: the level or neck data of one child that is placed at a point of `ℂ`
+* `isLevelOrNeck`: the level or neck data of one child that is placed at a point of `ℂ`
   off the children of the root of `T`, or in a tree hanging from that root.
 
 ## References
@@ -87,14 +87,15 @@ of `ℂ` at which no child of the root of `T` is found, `v` being the value of t
 `T` at `q`; or tend to `zA z` and be placed in `SA z` and `T`
 (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`), read in the affine chart; or be
 placed in `SB z` and `T`, read in the chart at `∞`, with affine readings that tend to the point of
-the image of the root of `SB z`. Then one of the following holds:
+the image of the root of `SB z`. Then the points have level or neck data
+(`BubbleLevelTree.IsLevelOrNeck`):
 
 * level data: there is a level `l` of `T` at which the readings `R l` tend to a point `q` at
   which no child of `l` is found, and `v` is the value of the sphere of `l` at `q`;
 * neck data: there is a level `m` of `T` with a parent `l` (so `m` is not the root), such that
   the readings `R l` tend to `T.w m` while eventually differing from `p m`, `p m` tends to `T.w m`
   along `φ`, and `v` is the value of the sphere of `m` at `∞`. -/
-theorem exists_level_or_neck
+theorem isLevelOrNeck
     {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {PB : B → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
     {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ} {ε₀B : B → ℕ → ℝ}
     {mA : A → ℝ} {mB : B → ℝ}
@@ -131,11 +132,7 @@ theorem exists_level_or_neck
             v ∧
           Tendsto (fun n ↦ equivRealProdCLM (affineChart (y (φ n)))) atTop
             (𝓝 (T.w (fB z (SB z).root)))) :
-    (∃ l q, Tendsto (fun n ↦ R l (φ n) (y (φ n))) atTop (𝓝 q) ∧
-        (∀ c, T.parent c = Option.some l → T.w c ≠ q) ∧ v = U l (equivRealProdCLM.symm q)) ∨
-      ∃ m l, T.parent m = Option.some l ∧ Tendsto (fun n ↦ R l (φ n) (y (φ n))) atTop (𝓝 (T.w m)) ∧
-        (∀ᶠ n in atTop, R l (φ n) (y (φ n)) ≠ p m (φ n)) ∧
-        Tendsto (fun n ↦ p m (φ n)) atTop (𝓝 (T.w m)) ∧ v = U m ∞ := by
+    T.IsLevelOrNeck U R p y v φ := by
   -- Points tending to a point of `ℂ` have affine readings tending to it.
   have haff {q : ℂ} (hq : Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (q : OnePoint ℂ))) :
       Tendsto (fun n ↦ R T.root (φ n) (y (φ n))) atTop (𝓝 (equivRealProdCLM q)) := by
@@ -144,24 +141,24 @@ theorem exists_level_or_neck
     have := (affineChart.continuousAt (by simp [affineChart_source])).tendsto.comp hq
     rwa [affineChart_coe] at this
   rcases h with ⟨q, hqT, hq, hv⟩ | ⟨z, hz, hL⟩ | ⟨z, hL, hc⟩
-  · exact .inl ⟨T.root, equivRealProdCLM q, haff hq, hqT, by
-      rwa [ContinuousLinearEquiv.symm_apply_apply]⟩
+  · exact .level T.root (equivRealProdCLM q) (haff hq) hqT (by
+      rwa [ContinuousLinearEquiv.symm_apply_apply])
   · rcases hL.exists_level_or_neck hφ (hfA z) with
       ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hv⟩
-    · exact .inl ⟨fA z i, q, by simpa only [hRA] using hq, hqc, hv⟩
-    · refine .inr ⟨fA z (SA z).root, T.root, hrA z, ?_, ?_, (htA₀ z).comp hφ, hv⟩
+    · exact .level (fA z i) q (by simpa only [hRA] using hq) hqc hv
+    · refine .neck (fA z (SA z).root) T.root (hrA z) ?_ ?_ ((htA₀ z).comp hφ) hv
       · simpa [hwA] using haff hz
       · simpa only [hR, hpA₀] using hne
     · have hj₀ : j ≠ (SA z).root := fun h ↦ by simp [h] at hij
-      refine .inr ⟨fA z j, fA z i, hp, ?_, ?_, ?_, hv⟩
+      refine .neck (fA z j) (fA z i) hp ?_ ?_ ?_ hv
       · simpa only [hRA, hw] using hi
       · simpa only [hRA, hpA z j hj₀] using hne
       · simpa only [hpA z j hj₀, hw] using hj
   · rcases hL.exists_level_or_neck hφ (hfB z) with
       ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hv⟩
-    · exact .inl ⟨fB z i, q, by simpa only [hRB] using hq, hqc, hv⟩
-    · refine .inr ⟨fB z (SB z).root, T.root, hrB z, by simpa only [hR] using hc, ?_,
-        (htB₀ z).comp hφ, hv⟩
+    · exact .level (fB z i) q (by simpa only [hRB] using hq) hqc hv
+    · refine .neck (fB z (SB z).root) T.root (hrB z) (by simpa only [hR] using hc) ?_
+        ((htB₀ z).comp hφ) hv
       -- The affine reading of a point is the inverse of its reading in the chart at `∞`.
       refine hne.mono fun n hn heq ↦ hn ?_
       rw [hR, hpB₀, ← inv_invChart] at heq
@@ -169,7 +166,7 @@ theorem exists_level_or_neck
       simp only [ContinuousLinearEquiv.symm_apply_apply, inv_inv] at this
       rw [this, ContinuousLinearEquiv.apply_symm_apply]
     · have hj₀ : j ≠ (SB z).root := fun h ↦ by simp [h] at hij
-      refine .inr ⟨fB z j, fB z i, hp, ?_, ?_, ?_, hv⟩
+      refine .neck (fB z j) (fB z i) hp ?_ ?_ ?_ hv
       · simpa only [hRB, hw] using hi
       · simpa only [hRB, hpB z j hj₀] using hne
       · simpa only [hpB z j hj₀, hw] using hj

@@ -24,7 +24,8 @@ This file proves the step of Pardon's induction that adds one closed stratum
 (`SymplecticGeometry.PLCell.LowerSetPLTriangulation.exists_restrictsTo_Iic_sup`): if `s ∉ D` has
 all its strict lower bounds in `D`, `T s` is chain-stratified, and `T s` agrees on each proper
 face with the `T t` through `PLCell.faceFaceIso` by an equivalence of vertices that realizes it
-(in the form of the field `MFSet.Triangulation.e_symm_faceIso_apply_val`), then a chain-stratified
+(`SymplecticGeometry.PLCell.PLTriangulation.CompatibleOnFace`, in the form of the field
+`MFSet.Triangulation.e_symm_faceIso_apply_val`), then a chain-stratified
 `S` that restricts to `T` over `D` gives one over `LowerSet.Iic s ⊔ D`. It is
 `SymplecticGeometry.PLCell.PLTriangulation.glue` along
 `SymplecticGeometry.PLCell.PLTriangulation.glueVertexEquiv`, for the equivalences of the proper
@@ -131,14 +132,14 @@ of `T t` to faces of the subcomplex of `t` in `S`, then `ψ.trans ρ` carries fa
 subcomplex of `t` in `T s` to faces of the subcomplex of `t` in `S`. This is the hypothesis `hρs` of
 `map_glueVertexEquiv_le`. -/
 theorem map_trans_le
-    (hψ : ∀ x, ((T t.val).triangulation.e.symm (X.faceFaceIso s t x)).val =
-      Finsupp.mapDomain ψ (((T s).face t).triangulation.e.symm x).val)
+    (hψ : (T s).RealizesFaceFaceIso t (T t.val) ψ)
     (hρ : (T t.val).triangulation.K.toPreAbstractSimplicialComplex.map
         (fun v => (ρ v : S.triangulation.ι)) ≤ S.subcomplex t.val) :
     ((T s).subcomplex t).toComplexOnVertices.toPreAbstractSimplicialComplex.map
         (ψ.trans ρ) ≤
       (S.subcomplex t.val).toComplexOnVertices.toPreAbstractSimplicialComplex := by
-  have hψK := OrderedTriangulation.map_le_of_e_symm_apply_val ψ.injective hψ
+  have hψK := OrderedTriangulation.map_le_of_e_symm_apply_val ψ.injective
+    (PLTriangulation.realizesFaceFaceIso_iff.mp hψ)
   rintro _ ⟨σ, hσ, rfl⟩
   beta_reduce
   rw [PreAbstractSimplicialComplex.mem_faces, mem_toPreAbstractSimplicialComplex,
@@ -161,8 +162,7 @@ coordinates and `ρ` keeps points, then barycentric coordinates `w` on the verti
 subcomplex of `t` in `T s`, pushed forward into `T s` by the inclusion and into `S` along
 `ψ.trans ρ`, give the same point of `X`. This is the hypothesis `hρ` of `glueVertexEquiv`. -/
 theorem e_eq_e_trans (hTs : (T s).IsChainStratified)
-    (hψ : ∀ x, ((T t.val).triangulation.e.symm (X.faceFaceIso s t x)).val =
-      Finsupp.mapDomain ψ (((T s).face t).triangulation.e.symm x).val)
+    (hψ : (T s).RealizesFaceFaceIso t (T t.val) ψ)
     (hρ : ∀ (x : Realization (T t.val).triangulation.K) (y : Realization S.triangulation.K),
       y.val = Finsupp.mapDomain (fun v => (ρ v : S.triangulation.ι)) x.val →
         ((T t.val).triangulation.e x).val = (S.triangulation.e y).val)
@@ -196,7 +196,7 @@ theorem e_eq_e_trans (hTs : (T s).IsChainStratified)
   -- So `X.faceFaceIso s t` sends it to the point of `T t` with coordinates `w` pushed along `ψ`,
   -- which `ρ` identifies with the point of `S` that `y` gives.
   have h := hρ ((T t.val).triangulation.e.symm (X.faceFaceIso s t q)) y (by
-    rw [hy, hψ q, hw]
+    rw [hy, PLTriangulation.realizesFaceFaceIso_iff.mp hψ q, hw]
     -- `⇑(ψ.trans ρ)` is `ρ ∘ ψ`.
     rw [Equiv.coe_trans]
     exact Finsupp.mapDomain_comp (v := w) (f := ⇑ψ)
@@ -273,16 +273,13 @@ to `T` gives one over `LowerSet.Iic s ⊔ D`: the triangulation `PLCell.PLTriang
 equivalences `ρ` of `S`. -/
 theorem exists_restrictsTo_Iic_sup (hs : s ∉ D) (hD : ∀ t < s, t ∈ D)
     (hTs : (T s).IsChainStratified)
-    (hcompat : ∀ t : (X.face s).Idx, t < ⊤ →
-      ∃ ψ : ((T s).face t).triangulation.ι ≃ (T t.val).triangulation.ι,
-        ∀ x, ((T t.val).triangulation.e.symm (X.faceFaceIso s t x)).val =
-          Finsupp.mapDomain ψ (((T s).face t).triangulation.e.symm x).val)
+    (hcompat : ∀ t : (X.face s).Idx, t < ⊤ → (T s).CompatibleOnFace t (T t.val))
     (hS : S.IsChainStratified) (hST : S.RestrictsTo T) :
     ∃ S' : X.LowerSetPLTriangulation (LowerSet.Iic s ⊔ D), S'.IsChainStratified ∧
       S'.RestrictsTo T := by
   have hD' : ∀ t : (X.face s).Idx, t < ⊤ → t.val ∈ D := fun t ht =>
     hD _ (lt_of_le_of_ne t.property fun h => ht.ne (Subtype.ext h))
-  choose ψ hψ using hcompat
+  choose ψ hψ using fun t ht => PLTriangulation.compatibleOnFace_iff.mp (hcompat t ht)
   choose ρ hρK hρe using restrictsTo_iff.mp hST
   let ρ' : ∀ t : (X.face s).Idx, t < ⊤ →
       (((T s).subcomplex t).vertices ≃ (S.subcomplex t.val).vertices) := fun t ht =>
@@ -307,10 +304,7 @@ strata (`LowerSet.induction_on_Iic_sup`): over `⊥` it is `LowerSetPLTriangulat
 in `D`. For `D ≤ LowerSet.Iio ⊤` the hypotheses concern only the proper faces. -/
 theorem exists_isChainStratified_restrictsTo (D : LowerSet X.Idx)
     (hT : ∀ s ∈ D, (T s).IsChainStratified)
-    (hcompat : ∀ s ∈ D, ∀ t : (X.face s).Idx, t < ⊤ →
-      ∃ ψ : ((T s).face t).triangulation.ι ≃ (T t.val).triangulation.ι,
-        ∀ x, ((T t.val).triangulation.e.symm (X.faceFaceIso s t x)).val =
-          Finsupp.mapDomain ψ (((T s).face t).triangulation.e.symm x).val) :
+    (hcompat : ∀ s ∈ D, ∀ t : (X.face s).Idx, t < ⊤ → (T s).CompatibleOnFace t (T t.val)) :
     ∃ S : X.LowerSetPLTriangulation D, S.IsChainStratified ∧ S.RestrictsTo T := by
   induction D using LowerSet.induction_on_Iic_sup with
   | bot =>
@@ -341,17 +335,13 @@ carries the complex of `T s` onto that subcomplex and keeps points. It is
 along `equivLowerSetIio`. -/
 theorem exists_isChainStratified_restrictsTo {T : (t : X.Idx) → (X.face t).PLTriangulation}
     (hT : ∀ s < ⊤, (T s).IsChainStratified)
-    (hcompat : ∀ s < ⊤, ∀ t : (X.face s).Idx, t < ⊤ →
-      ∃ ψ : ((T s).face t).triangulation.ι ≃ (T t.val).triangulation.ι,
-        ∀ x, ((T t.val).triangulation.e.symm (X.faceFaceIso s t x)).val =
-          Finsupp.mapDomain ψ (((T s).face t).triangulation.e.symm x).val) :
+    (hcompat : ∀ s < ⊤, ∀ t : (X.face s).Idx, t < ⊤ → (T s).CompatibleOnFace t (T t.val)) :
     ∃ B : X.BoundaryPLTriangulation, B.IsChainStratified ∧ (equivLowerSetIio B).RestrictsTo T := by
   obtain ⟨S, hS, hST⟩ := LowerSetPLTriangulation.exists_isChainStratified_restrictsTo
     (LowerSet.Iio ⊤) (fun s hs => hT s (LowerSet.mem_Iio_iff.mp hs))
     fun s hs => hcompat s (LowerSet.mem_Iio_iff.mp hs)
-  refine ⟨equivLowerSetIio.symm S, ?_, by rwa [Equiv.apply_symm_apply]⟩
-  rwa [equivLowerSetIio_symm_apply,
-    OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_map_iff]
+  exact ⟨equivLowerSetIio.symm S, isChainStratified_equivLowerSetIio_symm_iff.mpr hS,
+    by rwa [Equiv.apply_symm_apply]⟩
 
 end BoundaryPLTriangulation
 

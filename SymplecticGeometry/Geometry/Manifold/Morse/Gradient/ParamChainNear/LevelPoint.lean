@@ -85,7 +85,7 @@ and `xs' = xs` otherwise, `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise, 
 Let `j < n`, and let `pr`, `H`, `ℓ` and `hEnt = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` be section data
 at the break between box `j` and box `j + 1` with the properties assumed by
 `BoxChainData.IsGluingTower.exists_flowTransition_level`, for the cube
-`[0, a₀] ^ (n + 1) × (S × closedBall 0 (r n))`. Let `t₁` be a time with
+`paramCube (Icc 0 a₀) S (r n)`. Let `t₁` be a time with
 `lv i = f (φ t₁ (w j))`, and put `z = φ t₁ (w j)`. Then there is a neighbourhood `U` of `w j`
 such that for every `q` whose exit point `p` from box `j` of `e q` lies in `U`, the point of
 `e q` on the level `lv i` (`BoxChainData.chainLevelPoints`) lies on that level and is
@@ -111,7 +111,7 @@ theorem exists_chainLevelPoints_eq_flowTransition
       (negGradientFlow g hf (T (j + 1)) (w j)))
     (hv : deriv (fun s ↦ ℓ (pr ((D.B (j + 1)).readStable
       (negGradientFlow g hf s (negGradientFlow g hf (T (j + 1)) (w j)))))) 0 ≠ 0)
-    (hPk : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 (r n)),
+    (hPk : ∀ q ∈ paramCube (Icc 0 a₀) S (r n),
       pr ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H)
     {t₁ : ℝ} (hi : lv i = f (negGradientFlow g hf t₁ (w j))) :
     ∃ U ∈ 𝓝 (w j),
@@ -138,9 +138,12 @@ theorem exists_chainLevelPoints_eq_flowTransition
   -- The chain `e q` is the value of `P` at a point of its cube.
   have hPe : (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) :=
     (isPadEndsChart_def.1 he.isPadEndsChart q).1
+  -- `IsPadEndsChart.mem_cube` still writes the cube out as a product of sets.
   obtain ⟨hfR, hR, hp, hent⟩ := hUP _
-    (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size
-      he.subset_closedBall he.isPadEndsChart q) (hPe ▸ hq)
+    (by
+      rw [paramCube_def]
+      exact IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size
+        he.subset_closedBall he.isPadEndsChart q) (hPe ▸ hq)
   rw [← hPe] at hfR hR hp hent
   -- The transition lies on the orbits of `e q`, on the level `lv i`, so it is the point there.
   rw [chainLevelPoints_eq_of_mem_chainOrbits D ht hΦ hcrit he hlv q

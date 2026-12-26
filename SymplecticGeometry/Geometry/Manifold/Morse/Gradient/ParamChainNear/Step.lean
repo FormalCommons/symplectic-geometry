@@ -392,7 +392,7 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
         ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ (Icc 0 a₀)
           (k + 1) := by
       have h := hprev.isGluingChart.isParamChart.mem_paramChains
-        ((c.flowMove (negGradientFlow g hf) t).2.1, y, v) ⟨hτ', hy, hv⟩
+        ((c.flowMove (negGradientFlow g hf) t).2.1, y, v) (mk_mem_paramCube.2 ⟨hτ', hy, hv⟩)
       rw [hPv, paramChains_congr D fun j hj ↦ hfield₁ j (by omega)] at h
       refine (mem_pieceChains_iff _).2 fun j ↦ ⟨⟨(hτ' j (mem_univ _)).1, ?_⟩,
         ((mem_pieceChains_iff _).1 h j).2⟩

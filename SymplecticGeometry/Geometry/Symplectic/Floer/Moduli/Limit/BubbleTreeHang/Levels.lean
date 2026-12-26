@@ -83,6 +83,8 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
 * a level `x` of `R` with a constant sphere has at least two children when this holds in every
   `S b` and, if `x` is the image of a level of `T`, at that level of `T`; so every level of `R`
   other than its root has this property when every level of `T` other than its root has it;
+* every sphere of `R` is constant, a sphere of `T` or a sphere of some `S b`, so that a property
+  of spheres that the constant maps have passes to `R`;
 * the sum over the spheres of `R` of a function that vanishes on constant maps is the sum over
   the spheres of `T` plus the sums over those of the `S b`. -/
 theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
@@ -104,6 +106,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
         ∀ x, (∀ a, ιT a = x → (∀ z z', u a z = u a z') →
           2 ≤ Nat.card {r // T.parent r = some a}) →
           (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
+      (∀ x, (∃ m, U x = fun _ ↦ m) ∨ (∃ a, U x = u a) ∨ ∃ b j, U x = V b j) ∧
       ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
         ∑ x, f (U x) = ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
   classical
@@ -118,18 +121,19 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
         inr_ne_inl := fun b ↦ isEmptyElim b
         eq_of_inr_eq := fun b ↦ isEmptyElim b
         isAttached := hu },
-      fun b ↦ isEmptyElim b, fun a p hp ↦ ?_, fun _ x hT ↦ hT x rfl, fun f _ ↦ by simp⟩
+      fun b ↦ isEmptyElim b, fun a p hp ↦ ?_, fun _ x hT ↦ hT x rfl,
+      fun x ↦ .inr (.inl ⟨x, rfl⟩), fun f _ ↦ by simp⟩
     simp at hp
   obtain ⟨b₀⟩ := hs
   obtain ⟨a₀, ha₀⟩ : ∃ a, l b₀ = a := ⟨_, rfl⟩
   -- Hang the trees on the level `a₀`.
-  obtain ⟨φ₁, hφ₁, R₁, U₁, ιT₁, ιS₁, H, h9, h10, h11, h12⟩ :=
+  obtain ⟨φ₁, hφ₁, R₁, U₁, ιT₁, ιS₁, H, h9, h10, h11, hU₁, h12⟩ :=
     exists_strictMono_isRescalingTree_graft (s := {b // l b = a₀}) T hu a₀
       (S := fun b ↦ S b) (fun b ↦ hV b) (hl.subtype_level_eq a₀)
   -- Hang the others, on the tree `R₁`.
   have hlt : Fintype.card {b // l b ≠ a₀} < n :=
     hn ▸ Fintype.card_subtype_lt (p := fun b ↦ l b ≠ a₀) (x := b₀) (by simp [ha₀])
-  obtain ⟨φ₂, hφ₂, R, U, ιT₂, ιS₂, G, g9, g10, g11, g12⟩ :=
+  obtain ⟨φ₂, hφ₂, R, U, ιT₂, ιS₂, G, g9, g10, g11, hU, g12⟩ :=
     ih _ hlt R₁ H.isAttached (fun b : {b // l b ≠ a₀} ↦ ιT₁ (l b)) (S := fun b ↦ S b)
       (fun b ↦ hV b)
       (((hl.comp_injective Subtype.val_injective).map ιT₁.injective H.inl.w_eq H.inl.sphere_eq
@@ -145,7 +149,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
       (range_subset_iff.2 fun b ↦ ⟨l b, mem_range_self _, rfl⟩) hS₁ hS₂, fun b hb ↦ ?_,
     fun a p hp ↦ ?_,
     fun hS x hT ↦ g11 (fun b ↦ hS b) x fun a₁ ha₁ ↦ h11 (fun b ↦ hS b) a₁ fun a ha ↦
-      hT a (by rw [Embedding.trans_apply, ha, ha₁]), fun f hf ↦ ?_⟩
+      hT a (by rw [Embedding.trans_apply, ha, ha₁]), fun x ↦ ?_, fun f hf ↦ ?_⟩
   · by_cases h : l b = a₀
     · obtain ⟨e1, e2⟩ := h9 ⟨b, h⟩ fun b' hb' ↦ Subtype.ext (hb b' (b'.property.trans h.symm) hb')
       rw [hS₁ b h, G.inl.parent_eq, e1, G.inl.w_eq, e2, Option.map_some, h]
@@ -170,6 +174,14 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
           (fun b ↦ by
             rw [Equiv.trans_apply, Equiv.subtypeSubtypeEquivSubtype_apply_coe,
               Equiv.subtypeEquivRight_apply_coe, hS₂ _ b.val.property, Embedding.coe_refl, id])⟩
+  · -- A sphere of `R` is constant, one of `R₁` or one of a tree off `a₀`; and a sphere of `R₁`
+    -- is constant, one of `T` or one of a tree on `a₀`.
+    obtain h | ⟨a₁, h⟩ | ⟨b, j, h⟩ := hU x
+    · exact .inl h
+    · obtain ⟨m, h'⟩ | ⟨a, h'⟩ | ⟨b, j, h'⟩ := hU₁ a₁
+      exacts [.inl ⟨m, h.trans h'⟩, .inr (.inl ⟨a, h.trans h'⟩),
+        .inr (.inr ⟨b, j, h.trans h'⟩)]
+    · exact .inr (.inr ⟨b, j, h⟩)
   · rw [g12 f hf, h12 f hf, add_assoc,
       Fintype.sum_subtype_add_sum_subtype (fun b ↦ l b = a₀) fun b ↦ ∑ j, f (V b j)]
 

@@ -49,9 +49,9 @@ subtrees that meet neither the image of `T` nor each other; a level of `T` other
 no new children; its spheres are attached; the constant levels of each tree of rescaled
 differences embed in it (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding`), each
 with at least two children; a level with a constant sphere has at least two children when this
-holds in every `S b` and at the level of `T` that it is, if any; and a sum over its spheres of a
-function that vanishes on constant maps, such as the energy, is the sum over `T` plus the sums
-over the `S b`.
+holds in every `S b` and at the level of `T` that it is, if any; each of its spheres is constant
+or a sphere of `T` or of some `S b`; and a sum over its spheres of a function that vanishes on
+constant maps, such as the energy, is the sum over `T` plus the sums over the `S b`.
 
 The tree is stated for any `BubbleLevelTree`: in the merge of the limits of the components of a
 sequence of Floer trajectories, it serves both for the root level carrying the limit sphere of a
@@ -758,6 +758,8 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
 * a level `x` of `R` with a constant sphere has at least two children when this holds in every
   `S b` and, if `x` is the image of a level of `T`, at that level of `T`; so every level of `R`
   other than its root has this property when every level of `T` other than its root has it;
+* every sphere of `R` is constant, a sphere of `T` or a sphere of some `S b`, so that a property
+  of spheres that the constant maps have passes to `R`;
 * the sum over the spheres of `R` of a function that vanishes on constant maps is the sum over
   the spheres of `T` plus the sums over those of the `S b`. -/
 theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : BubbleLevelTree w₀)
@@ -778,6 +780,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
         ∀ x, (∀ a, ιT a = x → (∀ z z', u a z = u a z') →
           2 ≤ Nat.card {r // T.parent r = some a}) →
           (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
+      (∀ x, (∃ m, U x = fun _ ↦ m) ∨ (∃ a, U x = u a) ∨ ∃ b j, U x = V b j) ∧
       ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
         ∑ x ∈ @Finset.univ _ R.fintype, f (U x) = ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
   have hqw : ∀ b j, T.parent j = some i → T.w j ≠ q b := hl.w_ne
@@ -799,7 +802,14 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
     fun _ hb ↦ ⟨hang_parent_hangInr_root_of_forall T i q hqw S P e hroot hleaf hb,
       hang_w_hangInr_root_of_forall T i q hqw S P e hroot hleaf hb⟩,
     fun p hp ↦ ?_, fun hS x hT ↦ two_le_natCard_hang_of_hangSphere_eq
-      (fun p _ hx ↦ (hR p).two_le_natCard hx) x hT hS, fun f hf ↦ sum_hangSphere f hf u V⟩
+      (fun p _ hx ↦ (hR p).two_le_natCard hx) x hT hS, fun x ↦ ?_,
+    fun f hf ↦ sum_hangSphere f hf u V⟩
+  swap
+  · -- A level of `R` is a level of `T`, a level of some `S b`, or a constant level.
+    induction x using hang_induction with
+    | inl a => exact .inr (.inl ⟨a, hangSphere_hangInl ..⟩)
+    | inr b j => exact .inr (.inr ⟨b, j, hangSphere_hangInr ..⟩)
+    | const p x => exact .inl ⟨_, hangSphere_hangConst ..⟩
   let p' : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}} := ⟨p, hp⟩
   exact ⟨P p', e p', c p', ε p', hR p', T.hangConst i q hqw S P e hroot hleaf p',
     ⟨(T.hangConst i q hqw S P e hroot hleaf p').injective,

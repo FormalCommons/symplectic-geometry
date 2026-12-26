@@ -220,10 +220,10 @@ theorem IsGluingTower.eventually_exists_chainLevelPoints_eq_of_isBrokenEndChains
         (Chains.flowMove_snd_fst_lt φ htε (hc0' j) ((hcδ j).trans_le (min_le_right _ _))).le⟩,
       fun hb' ↦ ?_, fun hb' ↦ ?_, hlast ▸ hcK⟩
     · -- A value of `P` on its cube lies in the closure of `G`.
-      have hq : ((c.flowMove φ t).2.1, y, v) ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ
-          (S ×ˢ closedBall (0 : (D.B n).unstable)
-            (({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).r n)) :=
-        ⟨hτ', hy, hv⟩
+      have hq : ((c.flowMove φ t).2.1, y, v) ∈ (paramCube (Icc 0 a₀) S
+          (({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).r n) :
+            Set ((Fin (n + 1) → ℝ) × Y × (D.B n).unstable)) :=
+        mk_mem_paramCube.2 ⟨hτ', hy, hv⟩
       rw [← hPv]
       exact ht.isGluingChart.isParamChart.apply_mem_closure hq
     · simp only [Chains.flowMove_snd_fst, hbs0 hb', zero_mul]

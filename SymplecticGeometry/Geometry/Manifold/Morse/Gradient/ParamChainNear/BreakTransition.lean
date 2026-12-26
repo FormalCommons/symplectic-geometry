@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Sections
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamCube
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelTransition
 
@@ -88,7 +89,7 @@ Assume that
   `hEnt` vanishes at `φ (T (j + 1)) (w j)`, is `C¹` there, and its derivative along the orbit
   of that point is nonzero at time `0`;
 * the entrance point into box `j + 1` of every value of `P` on its cube
-  `[0, a] ^ (k + 1) × (S × closedBall 0 (r k))` lies in the slice.
+  `paramCube (Icc 0 a) S (r k)` lies in the slice.
 
 Then for every time `t₁` and `z = φ t₁ (w j)`, there is a neighbourhood `U` of `w j` such that
 for every `q` in the cube whose exit point `p` from box `j` lies in `U`, the transition
@@ -106,10 +107,10 @@ theorem exists_flowTransition_level (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ 
       (negGradientFlow g hf (T (j + 1)) (w j)))
     (hv : deriv (fun s ↦ ℓ (pr ((D.B (j + 1)).readStable
       (negGradientFlow g hf s (negGradientFlow g hf (T (j + 1)) (w j)))))) 0 ≠ 0)
-    (hPk : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r k)),
+    (hPk : ∀ q ∈ paramCube (Icc 0 a) S (r k),
       pr ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H) (t₁ : ℝ) :
     ∃ U ∈ 𝓝 (w j),
-      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r k)),
+      ∀ q ∈ paramCube (Icc 0 a) S (r k),
         ((P q).2.2 ⟨j, by omega⟩).2 ∈ U →
         letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
         f (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ((P q).2.2 ⟨j, by omega⟩).2) =

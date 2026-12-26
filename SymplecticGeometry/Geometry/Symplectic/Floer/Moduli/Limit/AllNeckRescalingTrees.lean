@@ -20,7 +20,8 @@ coordinates of the level above `n a`, the centre `p (n a) ν` of the level `n a`
 finds one subsequence along which every neck `j` in the range of `n` has a tree `R j` of rescaled
 differences of these points, and shows that
 the tree `T.spliceAllNeckTrees n _ S` built from them (`AllNeckTrees.lean`) has attached
-spheres, stable inserted levels, and the sum of energies of `T` and of the trees `S a`.
+spheres, each constant or a sphere of `T` or of some `S a`, stable inserted levels, and the sum
+of energies of `T` and of the trees `S a`.
 
 The trees of the necks in the range of `n` come along one subsequence from
 `SymplecticGeometry.Floer.exists_strictMono_forall_bubbleLevelTree_of_tendsto`
@@ -122,6 +123,7 @@ at `u j ∞` on the other levels of `R j`):
 * every inserted constant level has at least two children;
 * a level `x` with a constant sphere has at least two children when this holds on every `S a`
   and, if `x` is the image of a level of `T`, at that level of `T`;
+* each of them is constant, a sphere of `T` or a sphere of some `S a`;
 * the sum over them of a function `f` of the spheres that vanishes on the constant map at
   `u j ∞` for each `j` in the range of `n` is the sum over the spheres of `T` plus the sums over
   the spheres of the `S a`.
@@ -154,6 +156,13 @@ theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ}
               replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z =
                 replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z') →
             2 ≤ Nat.card {b // (T.spliceAllNeckTrees n hleaf S).parent b = some x}) ∧
+          (∀ x : (T.spliceAllNeckTrees n hleaf S).ι,
+              (∃ m, replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x =
+                fun _ ↦ m) ∨
+              (∃ i, replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x =
+                u i) ∨
+              ∃ a k, replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x =
+                V a k) ∧
           ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
             (∀ j ∈ range n, f (fun _ ↦ u j ∞) = 0) →
             ∑ x : (T.spliceAllNeckTrees n hleaf S).ι,
@@ -171,12 +180,17 @@ theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ}
       | none => exact hn.tendsto_centre a
       | some b => simpa only [Option.elim_some, b.property] using hn.tendsto b.val
   choose R e c ε hR using hP
-  exact ⟨φ, hφ, R, e, c, ε, fun j ↦ (hR j).parent_ne_some_apply, hR, fun S _ u V hu hV hVroot ↦
+  refine ⟨φ, hφ, R, e, c, ε, fun j ↦ (hR j).parent_ne_some_apply, hR, fun S _ u V hu hV hVroot ↦
     ⟨isAttached_spliceAllNeckTrees hu hV hVroot,
       fun j r hr ↦ two_le_natCard_spliceAllNeckTrees_neck (fun _ ↦ (hR j).two_le_natCard) r hr,
       fun hS x hT ↦ two_le_natCard_spliceAllNeckTrees_of_forall_eq
-        (fun j _ ↦ (hR j).two_le_natCard) x hT hS,
+        (fun j _ ↦ (hR j).two_le_natCard) x hT hS, fun x ↦ ?_,
       fun f hf ↦ sum_spliceAllNeckTrees f u V hf⟩⟩
+  -- A level of the new tree is a level of `T`, of some `R j` or of some `S a`.
+  induction x using spliceAllNeckTrees_induction with
+  | inl i => exact .inr (.inl ⟨i, replaceLeavesSphere_spliceAllNeckTreesInl u V i⟩)
+  | neck j r hr => exact .inl ⟨_, replaceLeavesSphere_spliceAllNeckTreesNeck u V j r hr⟩
+  | inr a k => exact .inr (.inr ⟨a, k, replaceLeavesSphere_replaceLeavesInr ..⟩)
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
