@@ -44,7 +44,9 @@ components on the levels and in the necks of `T.addRoot z`, with
 (`SphereBubbleTree/ChildTrees.lean`) does for the children of a sphere component. Every level of
 the result but its root is stable, since `T` is stable; the new root, whose sphere is constant, is
 stable when it has at least two children, and is otherwise erased by
-`BubbleLevelTree.exists_root_contraction` (`BubbleTreeContraction.lean`).
+`BubbleLevelTree.exists_root_contraction` (`BubbleTreeContraction.lean`), as in the proof of
+`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children`
+(`SphereBubbleTree/Merge.lean`).
 
 ## The almost complex structures and the energies
 
