@@ -39,6 +39,9 @@ in that neighbourhood.
   `exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_add_det`: the gap around
   `[-μ, 0]`, when the return maps of the loops `S + δ J₀`, `δ ∈ [0, μ]`, are nondegenerate.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (the spectrum of the asymptotic

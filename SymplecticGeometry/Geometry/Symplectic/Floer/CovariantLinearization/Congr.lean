@@ -17,6 +17,9 @@ target. So it does not change when the data are replaced by data that agree with
 (`TauCeti.SmoothTwoForm.floerLinearization_congr_data`). This is the covariant counterpart of Tau
 Ceti's `TauCeti.SymplecticForm.floerLinearization_congr_data`, whose proof it adapts.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (the linearized operator

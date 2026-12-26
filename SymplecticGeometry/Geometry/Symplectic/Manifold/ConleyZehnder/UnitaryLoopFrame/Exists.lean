@@ -43,6 +43,9 @@ The construction has three steps.
   one-periodic orbit of a one-periodic family of smooth Hamiltonian vector fields, for a closed
   two-form compatible with the almost complex structure.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (unitary trivializations
