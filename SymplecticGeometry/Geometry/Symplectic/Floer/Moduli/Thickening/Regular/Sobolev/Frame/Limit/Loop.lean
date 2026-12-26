@@ -110,14 +110,13 @@ private theorem exists_loop_of_isUnitaryLoopFrame (k : Fin (x.domain.length + 2)
       LinearMap.det ((1 - dysonSeriesLeft (fun t : ℝ ↦ T t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0 := by
   have hXs := σ.contMDiff_hamiltonianVectorField_neg_vertexH (x.orbit k).1
   have hγ := (mem_periodicSolutions.1 (x.orbit k).2.property).1
-  have hnd := σ.nondegenerate (x.orbit k).1
-  simp only [← JHSimplex.vertexH_def] at hnd
   obtain ⟨T, hT, hrest⟩ := hψ.exists_loop_eq_trivializedCoeff hω
     (X := fun u ↦ ω.hamiltonianVectorField (-σ.vertexH (x.orbit k).1 u))
     (fun t ↦ σ.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField _)
     (fun t ↦ (σ.contMDiff_vertexH _ t).neg)
     (fun t ↦ by simp only [σ.periodic, JHSimplex.vertexH_def])
-    (hXs.of_le (by simp)) (hXs.of_le (by simp)) hγ (hnd _ (x.orbit k).2.property)
+    (hXs.of_le (by simp)) (hXs.of_le (by simp)) hγ
+    (σ.isNondegenerateFixedPt_vertexH _ (x.orbit k).2)
   exact ⟨T, fun _ _ ↦ hT, hrest⟩
 
 variable (Φ : x.CylinderFrame i F)

@@ -66,8 +66,10 @@ The construction has two steps.
   and kernel in the tangent space at the critical point, which are complements
   (`NegGradientBoxChart.isCompl_stable_unstable`); and `NegGradientBoxChart.read`, the point
   of `M` that the chart reads as a pair `(x, y)` of `B.stable × B.unstable`, the image of `x + y`
-  (`NegGradientBoxChart.addL`) under the inverse of the chart. Since the two subspaces are
-  complements, `B.addL` is a continuous linear equivalence `(B.stable × B.unstable) ≃L[ℝ] E`
+  (`NegGradientBoxChart.addL`) under the inverse of the chart, which is `C²` wherever `B.addL`
+  lands in the target of the chart (`NegGradientBoxChart.contMDiffAt_read`). Since the two
+  subspaces are complements, `B.addL` is a continuous linear equivalence
+  `(B.stable × B.unstable) ≃L[ℝ] E`
   (`NegGradientBoxChart.addLEquiv`, `NegGradientBoxChart.coe_addLEquiv`), so it is injective
   and surjective (`NegGradientBoxChart.addL_injective`, `NegGradientBoxChart.addL_surjective`).
 * `SymplecticGeometry.NegGradientBoxChart.tangentChart`: the chart `B.q` followed by the inverse
@@ -575,6 +577,16 @@ theorem continuousOn_read {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL
   rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
   exact B.q.continuousOn_symm.comp B.addL.continuous.continuousOn hs
 
+/-- The reading of a box chart is `C²` at every pair that `B.addL` maps into the target of the
+chart `B.q`, for the norms that a `RiemannianBundle` instance gives the stable and unstable
+spaces. -/
+theorem contMDiffAt_read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
+    ContMDiffAt 𝓘(ℝ, B.stable × B.unstable) 𝓘(ℝ, E) 2 B.read y := by
+  rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
+  exact (contMDiffAt_symm_of_mem_maximalAtlas B.mem_maximalAtlas hy).comp y
+    B.addL.contDiff.contMDiff.contMDiffAt
+
 /-- The reading of a box chart is injective on every set that `B.addL` maps into the target of
 the chart `B.q`. -/
 theorem injOn_read {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.target) :
@@ -1030,16 +1042,10 @@ theorem isRegularPoint_readStable [RiemannianBundle (fun x : M ↦ TangentSpace 
   have hev : ∀ᶠ x in 𝓝 y.1, B.addL (x, y.2) ∈ B.q.target :=
     ((B.addL.continuous.comp (continuous_id.prodMk continuous_const)).continuousAt.preimage_mem_nhds
       (B.q.open_target.mem_nhds hy))
-  have hρ : MDifferentiableAt 𝓘(ℝ, B.stable) 𝓘(ℝ, E) (fun x ↦ B.read (x, y.2)) y.1 := by
-    have hsymm := (contMDiffOn_symm_of_mem_maximalAtlas B.mem_maximalAtlas_one).contMDiffAt
-      (B.q.open_target.mem_nhds hy)
-    have hlin : ContMDiffAt 𝓘(ℝ, B.stable) 𝓘(ℝ, E) 1 (fun x : B.stable ↦ B.addL (x, y.2)) y.1 :=
-      ((B.addL.contDiff.comp (contDiff_id.prodMk contDiff_const)).contMDiff).contMDiffAt
-    rw [show (fun x ↦ B.read (x, y.2)) = B.q.symm ∘ fun x ↦ B.addL (x, y.2) from
-      funext fun x ↦ B.read_def _]
-    exact (hsymm.comp y.1 hlin).mdifferentiableAt one_ne_zero
   exact isRegularPoint_of_comp_eventuallyEq_id
-    ((B.contMDiffAt_readStable (B.read_mem_source hy)).mdifferentiableAt one_ne_zero) hρ
+    ((B.contMDiffAt_readStable (B.read_mem_source hy)).mdifferentiableAt one_ne_zero)
+    (((B.contMDiffAt_read hy).comp y.1
+      (contDiff_id.prodMk contDiff_const).contMDiff.contMDiffAt).mdifferentiableAt two_ne_zero)
     (by filter_upwards [hev] with x hx; exact B.readStable_read hx)
 
 /-- The unstable coordinate of a point `x` of `M` in a box chart: the vector of the unstable
@@ -1161,17 +1167,10 @@ theorem isRegularPoint_readUnstable [RiemannianBundle (fun x : M ↦ TangentSpac
   have hev : ∀ᶠ x in 𝓝 y.2, B.addL (y.1, x) ∈ B.q.target :=
     ((B.addL.continuous.comp (continuous_const.prodMk continuous_id)).continuousAt.preimage_mem_nhds
       (B.q.open_target.mem_nhds hy))
-  have hρ : MDifferentiableAt 𝓘(ℝ, B.unstable) 𝓘(ℝ, E) (fun x ↦ B.read (y.1, x)) y.2 := by
-    have hsymm := (contMDiffOn_symm_of_mem_maximalAtlas B.mem_maximalAtlas_one).contMDiffAt
-      (B.q.open_target.mem_nhds hy)
-    have hlin : ContMDiffAt 𝓘(ℝ, B.unstable) 𝓘(ℝ, E) 1 (fun x : B.unstable ↦ B.addL (y.1, x))
-        y.2 :=
-      ((B.addL.contDiff.comp (contDiff_const.prodMk contDiff_id)).contMDiff).contMDiffAt
-    rw [show (fun x ↦ B.read (y.1, x)) = B.q.symm ∘ fun x ↦ B.addL (y.1, x) from
-      funext fun x ↦ B.read_def _]
-    exact (hsymm.comp y.2 hlin).mdifferentiableAt one_ne_zero
   exact isRegularPoint_of_comp_eventuallyEq_id
-    ((B.contMDiffAt_readUnstable (B.read_mem_source hy)).mdifferentiableAt one_ne_zero) hρ
+    ((B.contMDiffAt_readUnstable (B.read_mem_source hy)).mdifferentiableAt one_ne_zero)
+    (((B.contMDiffAt_read hy).comp y.2
+      (contDiff_const.prodMk contDiff_id).contMDiff.contMDiffAt).mdifferentiableAt two_ne_zero)
     (by filter_upwards [hev] with x hx; exact B.readUnstable_read hx)
 
 /-- **An orbit converging to the critical point eventually reads in every open box.** Let the
