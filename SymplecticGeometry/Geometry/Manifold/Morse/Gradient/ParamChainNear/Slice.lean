@@ -184,7 +184,7 @@ theorem
     (fun j ↦ (hcV j).1) htε
   refine ⟨c.flowMove φ t, ?_, hmδ, hmN, fun j ↦ (hmV j).1, ?_, hcu.flowMove t, ?_, ?_, ?_⟩
   · rw [← hPc]
-    exact ht.isGluingChart.isParamChart.mem_paramChains _ ⟨hτa, hy, hv⟩
+    exact ht.isGluingChart.isParamChart.mem_paramChains _ (mk_mem_paramCube.2 ⟨hτa, hy, hv⟩)
   · rw [Chains.flowMove_snd_snd_zero_fst φ ht0]
     exact hc0
   · -- The time `t 0 = 0` keeps the entrance point into box `0`, and the box parameter `0`
