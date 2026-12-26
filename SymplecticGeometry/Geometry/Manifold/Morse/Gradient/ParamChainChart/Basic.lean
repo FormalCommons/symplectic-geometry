@@ -176,21 +176,6 @@ theorem succDisc_apply {X W : Type*} {k : ℕ} (μ : Chains M (k + 1) → X)
       (pr ((D.B (k + 1)).readStable (negGradientFlow g hf (D.T (k + 1)) (chainEnd x₀ p)))) :=
   (rfl)
 
-omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
-variable {D} in
-/-- The disc `BoxChainData.succDisc μ Γ' pr` of box `k + 1` depends on the data only through the
-transition time of box `k + 1`: it is the same for two choices of the fields `ρ₀`, `r`, `T` of
-`D` with the same transition time at box `k + 1`. -/
-theorem succDisc_with_eq {X W : Type*} {k : ℕ} {ρ₀ r T ρ₀' r' T' : ℕ → ℝ}
-    (μ : Chains M (k + 1) → X) (Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable)
-    (pr : (D.B (k + 1)).stable → W) (hT : T' (k + 1) = T (k + 1)) :
-    ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).succDisc μ Γ' pr =
-      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).succDisc μ Γ' pr := by
-  funext x₀ τ p t
-  rw [succDisc_apply, succDisc_apply]
-  dsimp only
-  rw [hT]
-
 /-- **The disc of the step through box `k + 1`, on the chains of the step.** Let `P (τ, y, v)`,
 for `τ ∈ [0, a] ^ (k + 1)`, `y ∈ S` and `‖v‖ ≤ r k`, be chains through the first `k + 1` boxes
 with box parameters `τ`, whose last exit point is read in box `k` from
