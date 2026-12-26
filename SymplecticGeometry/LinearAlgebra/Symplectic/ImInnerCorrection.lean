@@ -6,11 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import SymplecticGeometry.LinearAlgebra.Symplectic.ImInnerDeviation
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import Mathlib.Analysis.InnerProductSpace.StarOrder
+import TauCeti.Analysis.InnerProductSpace.ContinuousFunctionalCalculus
 
 /-!
 # A canonical correction of a form whose `i`-invariant part is `Im ⟪·, ·⟫`
@@ -35,9 +35,6 @@ reduces to scalar identities between `a`, `b` and `q`. Since `1 + K` and `B` are
 
 ## Main definitions and results
 
-* `ContinuousLinearMap.commute_restrictScalars_cfc`: a real-linear operator that commutes with a
-  complex-linear operator `T` commutes with `cfc f T` for every real function `f`. It applies to
-  anti-linear operators such as `K`, which are not in the C⋆-algebra `F →L[ℂ] F`.
 * `SymplecticGeometry.imInnerCorrection`: the operator `B` above, as a real-linear operator,
   defined for every `σ` whose `i`-invariant part is `Im ⟪·, ·⟫`.
 * `SymplecticGeometry.imInnerCorrection_mul_mul_one_add`: `B ∘ B ∘ (1 + K) = 1`.
@@ -50,8 +47,12 @@ reduces to scalar identities between `a`, `b` and `q`. Since `1 + K` and `B` are
 
 The functions of `Q` live in the C⋆-algebra `F →L[ℂ] F`, and are seen as real-linear operators
 through `ContinuousLinearMap.restrictScalars`; the identities are computed in the ring
-`F →L[ℝ] F`. The proof of `ContinuousLinearMap.commute_restrictScalars_cfc` adapts that of
-Mathlib's `Commute.cfcHom`, an induction over `ContinuousMap.induction_on_of_compact`.
+`F →L[ℝ] F`, to which Tau Ceti's star-algebra hom `ContinuousLinearMap.restrictScalarsStarAlgHom`
+carries those of `F →L[ℂ] F`. The operator `K` is anti-linear, so it is not in `F →L[ℂ] F`, and
+Mathlib's `Commute.cfc` does not apply to it. Instead, Tau Ceti's
+`ContinuousLinearMap.restrictScalars_cfc` identifies a function of `Q`, seen in `F →L[ℝ] F`, with
+the same function of `Q` computed there, and Mathlib's `Commute.cfc_real` applies in that
+C⋆-algebra.
 
 ## References
 
@@ -63,54 +64,6 @@ public section
 
 open Complex TauCeti
 open scoped InnerProductSpace ComplexConjugate
-
-namespace ContinuousLinearMap
-
-variable {E : Type*} [NormedAddCommGroup E]
-
-/-- Restricting scalars of continuous linear endomorphisms respects composition. -/
-theorem restrictScalars_mul [NormedSpace ℂ E] (S T : E →L[ℂ] E) :
-    (S * T).restrictScalars ℝ = S.restrictScalars ℝ * T.restrictScalars ℝ :=
-  (rfl)
-
-/-- Restricting scalars of continuous linear endomorphisms sends the identity to the identity. -/
-@[simp]
-theorem restrictScalars_one [NormedSpace ℂ E] : (1 : E →L[ℂ] E).restrictScalars ℝ = 1 :=
-  (rfl)
-
-variable [InnerProductSpace ℂ E] [CompleteSpace E]
-
-/-- A real-linear operator `L` that commutes with a complex-linear operator `T` commutes with
-`cfc f T` for every real function `f`. -/
-theorem commute_restrictScalars_cfc {L : E →L[ℝ] E} {T : E →L[ℂ] E}
-    (hL : Commute L (T.restrictScalars ℝ)) (f : ℝ → ℝ) :
-    Commute L ((cfc f T).restrictScalars ℝ) := by
-  refine cfc_cases (fun S ↦ Commute L (S.restrictScalars ℝ)) T f (by simp) fun _ hT ↦ ?_
-  generalize (⟨_, _⟩ : C(spectrum ℝ T, ℝ)) = g
-  induction g using ContinuousMap.induction_on_of_compact with
-  | const r =>
-    -- as in Mathlib's `Commute.cfcHom`: a constant function is `algebraMap` by definition
-    have hr : (ContinuousMap.const _ r : C(spectrum ℝ T, ℝ)) = algebraMap ℝ _ r := rfl
-    have : (algebraMap ℝ (E →L[ℂ] E) r).restrictScalars ℝ = algebraMap ℝ (E →L[ℝ] E) r := by
-      ext; simp [Algebra.algebraMap_eq_smul_one]
-    rw [hr, AlgHomClass.commutes, this]
-    exact (Algebra.commute_algebraMap_left r L).symm
-  | id => rwa [cfcHom_id hT]
-  | star_id => rwa [star_trivial, cfcHom_id hT]
-  | add f g hf hg =>
-    rw [map_add, restrictScalars_add]
-    exact hf.add_right hg
-  | mul f g hf hg =>
-    rw [map_mul, restrictScalars_mul]
-    exact hf.mul_right hg
-  | frequently f hf =>
-    have hc : Continuous fun g : C(spectrum ℝ T, ℝ) ↦ (cfcHom hT g).restrictScalars ℝ :=
-      (restrictScalarsL ℂ E E ℝ ℝ).continuous.comp (cfcHom_continuous hT)
-    rw [commute_iff_eq, ← Set.mem_ofPred (p := fun S : E →L[ℝ] E ↦ L * S = S * L),
-      ← (isClosed_eq (by fun_prop) (by fun_prop)).closure_eq]
-    exact mem_closure_of_frequently_of_tendsto hf (hc.tendsto f)
-
-end ContinuousLinearMap
 
 namespace SymplecticGeometry
 
@@ -141,9 +94,10 @@ lemma imInnerCorrection_def :
 function `f`. -/
 theorem commute_imInnerDeviation_restrictScalars_cfc (f : ℝ → ℝ) :
     Commute (imInnerDeviation σ) ((cfc f (imInnerDeviationSq σ h)).restrictScalars ℝ) := by
-  refine ContinuousLinearMap.commute_restrictScalars_cfc ?_ f
-  rw [restrictScalars_imInnerDeviationSq, ← ContinuousLinearMap.mul_def]
-  exact (Commute.refl _).mul_right (Commute.refl _) |>.neg_right
+  have e := ContinuousLinearMap.restrictScalars_cfc (𝕜 := ℂ) f (imInnerDeviationSq σ h)
+  let := InnerProductSpace.rclikeToReal ℂ F
+  rw [e, restrictScalars_imInnerDeviationSq, ← ContinuousLinearMap.mul_def]
+  exact (((Commute.refl _).mul_right (Commute.refl _)).neg_right.symm.cfc_real f).symm
 
 /-- The operator `B = imInnerCorrection σ h` commutes with `K = imInnerDeviation σ`. -/
 theorem commute_imInnerCorrection_imInnerDeviation :
@@ -207,6 +161,9 @@ theorem imInnerCorrection_eq_one (h₀ : ∀ v w, σ v w = imInnerSymplecticForm
     simp [hK]
   rw [imInnerCorrection_def, hQ, hK, mul_zero, add_zero, cfc_algebraMap]
   norm_num [Real.sqrt_one]
+  let := InnerProductSpace.rclikeToReal ℂ F
+  simpa only [ContinuousLinearMap.restrictScalarsStarAlgHom_apply] using
+    map_one (ContinuousLinearMap.restrictScalarsStarAlgHom ℂ F)
 
 variable (hσ : ∀ v, σ v v = 0)
 include hσ
@@ -247,18 +204,18 @@ private theorem mul_mul_one_add_eq_one {a b : ℝ → ℝ}
   have hKK : imInnerDeviation σ * imInnerDeviation σ = -Q.restrictScalars ℝ := by
     rw [restrictScalars_imInnerDeviationSq, neg_neg, ContinuousLinearMap.mul_def]
   have hAB : Commute ((cfc a Q).restrictScalars ℝ) ((cfc b Q).restrictScalars ℝ) := by
-    simpa [Commute, SemiconjBy, ← ContinuousLinearMap.restrictScalars_mul] using
-      congrArg (ContinuousLinearMap.restrictScalars ℝ) (cfc_commute_cfc a b Q).eq
+    let := InnerProductSpace.rclikeToReal ℂ F
+    simpa only [ContinuousLinearMap.restrictScalarsStarAlgHom_apply] using
+      (cfc_commute_cfc a b Q).map (ContinuousLinearMap.restrictScalarsStarAlgHom ℂ F)
   rw [mul_mul_one_add_eq hAB
     (commute_imInnerDeviation_restrictScalars_cfc h a)
     (commute_imInnerDeviation_restrictScalars_cfc h b), hKK]
-  have e₁' := congrArg (ContinuousLinearMap.restrictScalars ℝ) e₁
-  have e₂' := congrArg (ContinuousLinearMap.restrictScalars ℝ) e₂
-  simp only [ContinuousLinearMap.restrictScalars_sub, ContinuousLinearMap.restrictScalars_add,
-    ContinuousLinearMap.restrictScalars_mul, ContinuousLinearMap.restrictScalars_one,
-    ContinuousLinearMap.restrictScalars_zero] at e₁' e₂'
+  let := InnerProductSpace.rclikeToReal ℂ F
+  have e₁' := congrArg (ContinuousLinearMap.restrictScalarsStarAlgHom ℂ F) e₁
+  have e₂' := congrArg (ContinuousLinearMap.restrictScalarsStarAlgHom ℂ F) e₂
+  simp only [map_sub, map_add, map_mul, map_one, map_zero,
+    ContinuousLinearMap.restrictScalarsStarAlgHom_apply] at e₁' e₂'
   simp only [mul_neg, ← sub_eq_add_neg, e₁', e₂', zero_mul, add_zero]
-
 
 /-- `B ∘ B ∘ (1 + K) = 1` for `B = imInnerCorrection σ h` and `K = imInnerDeviation σ`, if `σ` is
 alternating and its part invariant under multiplication by `i` is `Im ⟪·, ·⟫`. -/
@@ -274,17 +231,6 @@ theorem imInnerCorrection_mul_mul_one_add :
   rw [imInnerCorrection_def]
   exact mul_mul_one_add_eq_one h hσ (continuousOn_coeffs.1.mono hspec)
     (continuousOn_coeffs.2.mono hspec) (fun q hq ↦ (key q hq).1) fun q hq ↦ (key q hq).2
-
-/-- If `σ` is alternating, `K = imInnerDeviation σ` is self-adjoint for `Im ⟪·, ·⟫`. -/
-theorem im_inner_imInnerDeviation_apply_eq_im_inner_apply_imInnerDeviation (v w : F) :
-    (⟪imInnerDeviation σ v, w⟫_ℂ).im = (⟪v, imInnerDeviation σ w⟫_ℂ).im := by
-  have hanti : σ w v = -σ v w := by
-    have := hσ (v + w)
-    simp [hσ] at this
-    linarith
-  rw [← inner_conj_symm v, conj_im, im_inner_imInnerDeviation_apply,
-    im_inner_imInnerDeviation_apply, hanti, ← inner_conj_symm w v, conj_im]
-  ring
 
 /-- If `σ` is alternating, `B = imInnerCorrection σ h` is self-adjoint for `Im ⟪·, ·⟫`. -/
 theorem im_inner_imInnerCorrection_apply (v w : F) :
@@ -343,6 +289,18 @@ theorem coe_imInnerCorrectionEquiv :
 @[simp]
 theorem imInnerCorrectionEquiv_apply (v : F) :
     imInnerCorrectionEquiv h hσ v = imInnerCorrection σ h v :=
+  (rfl)
+
+@[simp]
+theorem coe_imInnerCorrectionEquiv_symm :
+    ((imInnerCorrectionEquiv h hσ).symm : F →L[ℝ] F) =
+      imInnerCorrection σ h * (1 + imInnerDeviation σ) :=
+  (rfl)
+
+@[simp]
+theorem imInnerCorrectionEquiv_symm_apply (v : F) :
+    (imInnerCorrectionEquiv h hσ).symm v =
+      imInnerCorrection σ h (v + imInnerDeviation σ v) :=
   (rfl)
 
 /-- The isomorphism `imInnerCorrectionEquiv h hσ` is the identity when `σ` is `Im ⟪·, ·⟫`. -/
