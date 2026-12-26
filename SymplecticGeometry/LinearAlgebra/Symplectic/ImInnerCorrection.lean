@@ -24,11 +24,11 @@ real-linear isomorphism `B` of `F`, determined by `σ` alone, such that
 
 `σ (B v) (B w) = Im ⟪v, w⟫`,
 
-and with `B = 1` when `σ` is `Im ⟪·, ·⟫`. Namely, with `ρ = √(1 + Q)`,
+and with `B = 1` when `σ` is `Im ⟪·, ·⟫`. Namely, with `ρ = √(1 + q)`,
 
 `B = a(Q) + b(Q) ∘ K`, where `a(q) = √(ρ + 1) / (√2 ρ)` and `b(q) = -1 / (√2 ρ √(ρ + 1))`.
 
-This is the inverse square root of `1 + K` whose spectrum lies in the half-plane `Re > 0`: since
+So `B` is an inverse square root of `1 + K` that commutes with it. Since
 `K` commutes with every real function of `Q` and `K ∘ K = -Q`, the identity `B ∘ B ∘ (1 + K) = 1`
 reduces to scalar identities between `a`, `b` and `q`. Since `1 + K` and `B` are self-adjoint for
 `Im ⟪·, ·⟫`, it follows that `σ (B v) (B w) = Im ⟪B (1 + K) B v, w⟫ = Im ⟪v, w⟫`.
@@ -89,6 +89,7 @@ theorem commute_restrictScalars_cfc {L : E →L[ℝ] E} {T : E →L[ℂ] E}
   generalize (⟨_, _⟩ : C(spectrum ℝ T, ℝ)) = g
   induction g using ContinuousMap.induction_on_of_compact with
   | const r =>
+    -- as in Mathlib's `Commute.cfcHom`: a constant function is `algebraMap` by definition
     have hr : (ContinuousMap.const _ r : C(spectrum ℝ T, ℝ)) = algebraMap ℝ _ r := rfl
     have : (algebraMap ℝ (E →L[ℂ] E) r).restrictScalars ℝ = algebraMap ℝ (E →L[ℝ] E) r := by
       ext; simp [Algebra.algebraMap_eq_smul_one]
@@ -239,7 +240,8 @@ private theorem mul_mul_one_add_eq_one {a b : ℝ → ℝ}
   have e₂ : cfc a Q * cfc a Q - cfc b Q * cfc b Q * Q + cfc a Q * cfc b Q +
       cfc a Q * cfc b Q = 0 := by
     have := cfc_congr (a := Q) h₂
-    rwa [cfc_add (a := Q) _ _ (by fun_prop) (by fun_prop), cfc_add (a := Q) _ _ (by fun_prop) (by fun_prop),
+    rwa [cfc_add (a := Q) _ _ (by fun_prop) (by fun_prop),
+      cfc_add (a := Q) _ _ (by fun_prop) (by fun_prop),
       cfc_sub _ _ _ (by fun_prop) (by fun_prop), cfc_mul _ _ _ (by fun_prop) (by fun_prop),
       cfc_mul _ _ _ (by fun_prop) (by fun_prop), cfc_mul _ _ _ (by fun_prop) (by fun_prop),
       cfc_mul a b Q ha hb, cfc_id' ℝ Q, cfc_const_zero ℝ Q] at this
@@ -318,8 +320,7 @@ theorem apply_imInnerCorrection_apply (v w : F) :
     _ = (⟪v, w⟫_ℂ).im := by rw [key]
 
 omit hσ in
-/-- The commuting operators `B = imInnerCorrection σ h` and `1 + K`, for `K = imInnerDeviation σ`.
--/
+/-- The operator `B = imInnerCorrection σ h` commutes with `1 + K`, for `K = imInnerDeviation σ`. -/
 theorem commute_imInnerCorrection_one_add :
     Commute (imInnerCorrection σ h) (1 + imInnerDeviation σ) :=
   (Commute.one_right _).add_right (commute_imInnerCorrection_imInnerDeviation h)
