@@ -32,6 +32,12 @@ at a point `x` of `S ∖ B`, it is `TauCeti.localHomologyIsoOfIsOpenEmbedding` a
 commutes with the connecting morphisms of the triples `(M, (M ∖ S) ∪ B, M ∖ S)` and
 `(N, (N ∖ T) ∪ B', N ∖ T)`, the inner pairs being compared by the map of pairs that `j` induces:
 this is the naturality `TauCeti.TopTriple.singularHomologyδOfSubset_naturality` along `j`.
+That map of inner pairs `Hₖ((M ∖ S) ∪ B, M ∖ S) ⟶ Hₖ((N ∖ T) ∪ B', N ∖ T)` is an isomorphism
+too, by excision along the restriction of `j` (Tau Ceti's
+`TopPair.isIso_singularHomologyMap_of_open_cover`), so the inverses of the two isomorphisms also
+commute with the connecting morphisms. Its proof is that of Tau Ceti's
+`TopPair.isIso_singularHomologyMap_ofSubsetMap_of_isOpenEmbedding`, with the map of inner pairs in
+place of `TopPair.ofSubsetMap` and `N ∖ T` as the open member of the cover.
 
 Tau Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding` identifies the local homology of `M` at
 `x` with that of `N` at `j x`, for an open embedding `j : M → N` into a `T₁` space. This file
@@ -64,6 +70,8 @@ homology of `M` along compact subsets of the source of `c`.
   isomorphism.
 * `TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding`: excision along an open embedding for
   the pairs `(M, (M ∖ S) ∪ B)` and `(N, (N ∖ T) ∪ B')`, as an isomorphism.
+* `TauCeti.singularHomologyInnerPairComplUnionIsoOfIsOpenEmbedding`: the same excision on the
+  inner pairs `((M ∖ S) ∪ B, M ∖ S)` and `((N ∖ T) ∪ B', N ∖ T)`, as an isomorphism.
 
 ## Main results
 
@@ -79,6 +87,10 @@ homology of `M` along compact subsets of the source of `c`.
   the isomorphism `TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding` followed by the
   connecting morphism of the triple `(N, (N ∖ T) ∪ B', N ∖ T)` is the connecting morphism of the
   triple `(M, (M ∖ S) ∪ B, M ∖ S)` followed by the map of inner pairs induced by `j`.
+* `TauCeti.isIso_singularHomologyMap_innerPair_map_ofSubsetMap_of_isOpenEmbedding`: the map of
+  inner pairs induced by `j` is an isomorphism.
+* `TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding_inv_comp_singularHomologyδOfSubset`:
+  the same square for the inverses of the two isomorphisms.
 * `TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`: excision at a point along an
   embedding whose image is a neighbourhood of the point.
 * `TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds`: the same for the inclusion of a
@@ -370,6 +382,102 @@ theorem singularHomologyComplUnionIsoOfIsOpenEmbedding_hom_comp_singularHomology
           (mapsTo_compl_of_preimage_subset h.subset))) R m := by
   rw [singularHomologyComplUnionIsoOfIsOpenEmbedding_hom]
   exact (TopTriple.singularHomologyδOfSubset_naturality R _ _ (TopCat.ofHom j) _ _ n m hm).symm
+
+/-- **Excision along an open embedding, on the inner pairs.** In the setting of
+`singularHomologyComplUnionIsoOfIsOpenEmbedding`, the map
+`Hₖ((M ∖ S) ∪ B, M ∖ S) ⟶ Hₖ((N ∖ T) ∪ B', N ∖ T)` of inner pairs of the triples
+`(M, (M ∖ S) ∪ B, M ∖ S)` and `(N, (N ∖ T) ∪ B', N ∖ T)` induced by `j` is an isomorphism: in
+`(N ∖ T) ∪ B'`, the open set `N ∖ T` and the image of `(M ∖ S) ∪ B` cover, so this is excision
+along the restriction of `j`. -/
+theorem isIso_singularHomologyMap_innerPair_map_ofSubsetMap_of_isOpenEmbedding
+    (j : C(M, N)) (hj : IsOpenEmbedding j) {S : Set M} {T : Set N} (h : j ⁻¹' T = S)
+    (hT : IsClosed T) (hTj : T ⊆ range j) {B : Set M} {B' : Set N} (hB : j ⁻¹' B' = B)
+    (k : ℕ) :
+    IsIso (TopPair.singularHomologyMap (TopTriple.innerPair.map (TopTriple.ofSubsetMap
+      (subset_union_left (t := B)) (subset_union_left (t := B')) (TopCat.ofHom j)
+      (mapsTo_compl_union_of_preimage_eq h hB) (mapsTo_compl_of_preimage_subset h.subset)))
+      R k) := by
+  subst h hB
+  set φ := TopTriple.innerPair.map (TopTriple.ofSubsetMap
+    (subset_union_left (t := j ⁻¹' B')) (subset_union_left (t := B')) (TopCat.ofHom j)
+    (mapsTo_compl_union_of_preimage_eq rfl rfl) (mapsTo_compl_of_preimage_subset subset_rfl))
+  -- the map of inner pairs is the restriction of `j` to the preimage of `(N ∖ T) ∪ B'`
+  have hφ : ⇑(TopPair.Hom.fst φ) = (Tᶜ ∪ B').restrictPreimage j :=
+    funext fun x ↦ Subtype.ext (TopTriple.innerPair_map_ofSubsetMap_fst_apply _ _
+      (TopCat.ofHom j) _ _ x)
+  have hrange : range (TopPair.Hom.fst φ) = Subtype.val ⁻¹' range j :=
+    (congrArg range hφ).trans (range_restrictPreimage _ _)
+  refine TopPair.isIso_singularHomologyMap_of_open_cover R φ ?_ ?_
+    ![{y | Subtype.val (p := (· ∈ Tᶜ ∪ B')) y ∈ Tᶜ}, range (TopPair.Hom.fst φ)] ?_ ?_ ?_ k
+  · exact (congrArg (fun g ↦ IsEmbedding g) hφ).mpr (hj.restrictPreimage _).isEmbedding
+  · rw [TopTriple.range_innerPair_obj_ofSubset_map, TopTriple.range_innerPair_obj_ofSubset_map]
+    intro x hx
+    have hjx : TopCat.ofHom j (Subtype.val (p := (· ∈ (j ⁻¹' T)ᶜ ∪ j ⁻¹' B')) x) ∉ T := by
+      rw [← TopTriple.innerPair_map_ofSubsetMap_fst_apply _ _ (TopCat.ofHom j) _ _ x]
+      exact hx
+    exact hjx
+  · intro i
+    fin_cases i
+    · exact hT.isOpen_compl.preimage continuous_subtypeVal
+    · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, hrange]
+      exact hj.isOpen_range.preimage continuous_subtypeVal
+  · refine eq_univ_of_forall fun y ↦ mem_iUnion.2 ?_
+    by_cases hy : Subtype.val (p := (· ∈ Tᶜ ∪ B')) y ∈ T
+    · exact ⟨1, by rw [Matrix.cons_val_one, Matrix.cons_val_zero, hrange]; exact hTj hy⟩
+    · exact ⟨0, hy⟩
+  · intro i
+    fin_cases i
+    · exact Or.inl (TopTriple.range_innerPair_obj_ofSubset_map _).symm.subset
+    · exact Or.inr subset_rfl
+
+/-- **Excision along an open embedding on the inner pairs, as an isomorphism.** In the setting of
+`singularHomologyComplUnionIsoOfIsOpenEmbedding`, the map of inner pairs induced by `j` is an
+isomorphism `Hₖ((M ∖ S) ∪ B, M ∖ S) ≅ Hₖ((N ∖ T) ∪ B', N ∖ T)`. -/
+def singularHomologyInnerPairComplUnionIsoOfIsOpenEmbedding (j : C(M, N))
+    (hj : IsOpenEmbedding j) {S : Set M} {T : Set N} (h : j ⁻¹' T = S) (hT : IsClosed T)
+    (hTj : T ⊆ range j) {B : Set M} {B' : Set N} (hB : j ⁻¹' B' = B) (k : ℕ) :
+    (TopTriple.innerPair.obj (TopTriple.ofSubset (X := TopCat.of M)
+        (subset_union_left (s := Sᶜ) (t := B)))).singularHomology R k ≅
+      (TopTriple.innerPair.obj (TopTriple.ofSubset (X := TopCat.of N)
+        (subset_union_left (s := Tᶜ) (t := B')))).singularHomology R k :=
+  have := isIso_singularHomologyMap_innerPair_map_ofSubsetMap_of_isOpenEmbedding R j hj h hT hTj
+    hB k
+  asIso (TopPair.singularHomologyMap (TopTriple.innerPair.map (TopTriple.ofSubsetMap _ _
+    (TopCat.ofHom j) (mapsTo_compl_union_of_preimage_eq h hB)
+    (mapsTo_compl_of_preimage_subset h.subset))) R k)
+
+@[simp]
+lemma singularHomologyInnerPairComplUnionIsoOfIsOpenEmbedding_hom (j : C(M, N))
+    (hj : IsOpenEmbedding j) {S : Set M} {T : Set N} (h : j ⁻¹' T = S) (hT : IsClosed T)
+    (hTj : T ⊆ range j) {B : Set M} {B' : Set N} (hB : j ⁻¹' B' = B) (k : ℕ) :
+    (singularHomologyInnerPairComplUnionIsoOfIsOpenEmbedding R j hj h hT hTj hB k).hom =
+      TopPair.singularHomologyMap (TopTriple.innerPair.map (TopTriple.ofSubsetMap _ _
+        (TopCat.ofHom j) (mapsTo_compl_union_of_preimage_eq h hB)
+        (mapsTo_compl_of_preimage_subset h.subset))) R k :=
+  (rfl)
+
+/-- **The inverse of excision along an open embedding commutes with the connecting morphisms of
+triples.** In the setting of `singularHomologyComplUnionIsoOfIsOpenEmbedding`, the inverse
+`Hₙ(N, (N ∖ T) ∪ B') ≅ Hₙ(M, (M ∖ S) ∪ B)` of the excision isomorphism followed by the
+connecting morphism of the triple `(M, (M ∖ S) ∪ B, M ∖ S)` is the connecting morphism of the
+triple `(N, (N ∖ T) ∪ B', N ∖ T)` followed by the inverse
+`Hₘ((N ∖ T) ∪ B', N ∖ T) ≅ Hₘ((M ∖ S) ∪ B, M ∖ S)` of
+`singularHomologyInnerPairComplUnionIsoOfIsOpenEmbedding`, for `m + 1 = n`. -/
+@[reassoc]
+theorem singularHomologyComplUnionIsoOfIsOpenEmbedding_inv_comp_singularHomologyδOfSubset
+    (j : C(M, N)) (hj : IsOpenEmbedding j) {S : Set M} {T : Set N} (h : j ⁻¹' T = S)
+    (hT : IsClosed T) (hTj : T ⊆ range j) {B : Set M} {B' : Set N} (hB : j ⁻¹' B' = B)
+    (n m : ℕ) (hm : m + 1 = n) :
+    (singularHomologyComplUnionIsoOfIsOpenEmbedding R j hj h hT hTj hB n).inv ≫
+        TopTriple.singularHomologyδOfSubset R (X := TopCat.of M) (subset_union_left (t := B))
+          n m hm =
+      TopTriple.singularHomologyδOfSubset R (X := TopCat.of N) (subset_union_left (t := B'))
+          n m hm ≫
+        (singularHomologyInnerPairComplUnionIsoOfIsOpenEmbedding R j hj h hT hTj hB m).inv := by
+  rw [Iso.inv_comp_eq,
+    singularHomologyComplUnionIsoOfIsOpenEmbedding_hom_comp_singularHomologyδOfSubset_assoc,
+    ← singularHomologyInnerPairComplUnionIsoOfIsOpenEmbedding_hom R j hj h hT hTj hB m,
+    Iso.hom_inv_id, Category.comp_id]
 
 end Excision
 
