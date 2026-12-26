@@ -37,11 +37,10 @@ the levels.
 The sorting is that of the children of a sphere component in `SphereBubbleTree/Children.lean`:
 `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.exists_levels_and_necks_of_level_or_neck`
 applies to any tree of levels and any readings, here to the level coordinates of `T`, which are
-eventually injective (`TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_injective`) as in the
-proof of `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.exists_reading_injOn`. In a
-neck, the readings eventually avoid its centre
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_levelCoord_ne_s'_of_parent_eq_some`), and the
-centres tend to the bubbling point (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_center`). The
+eventually injective
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injOn_levelCoord_affineChart`). The level and
+neck data of each point are those of
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.exists_level_or_neck`, for `f = id`. The
 components of the neck at the root are left out of that sorting, since their points tend to `z`
 and not to `∞`; for the same reason, every other component is on a level or in a neck. Distinct
 root components on one cylinder are attached at distinct points
@@ -118,12 +117,8 @@ theorem exists_levelsAndNecks_of_isLevelOrNeckLimit
       R i n (equivRealProdCLM.symm y : OnePoint ℂ) = S.levelCoord i n y := by
     simp only [hRdef, affineChart_coe, ContinuousLinearEquiv.apply_symm_apply]
   -- Eventually, every reading is injective on the finite points.
-  have haff : InjOn (fun y ↦ equivRealProdCLM (affineChart y)) {y : OnePoint ℂ | y ≠ ∞} :=
-    fun y hy y' hy' h ↦
-      affineChart.injOn (by simpa using hy) (by simpa using hy') (equivRealProdCLM.injective h)
   have hRinj : ∀ᶠ n in atTop, ∀ i, InjOn (R i n) {y | y ≠ ∞} :=
-    eventually_all.2 fun i ↦ (S.eventually_ε_mul_ε'_ne_zero (hε i)).mono
-      fun _ hn _ hy _ hy' heq ↦ haff hy hy' (S.levelCoord_injective hn heq)
+    eventually_all.2 fun i ↦ S.eventually_injOn_levelCoord_affineChart (hε i)
   have hy : ∀ᶠ n in atTop,
       Injective fun l : {l // l ∉ r} ↦ (equivRealProdCLM.symm (Y l n) : OnePoint ℂ) :=
     hY.mono fun _ hn _ _ h ↦
@@ -141,13 +136,12 @@ theorem exists_levelsAndNecks_of_isLevelOrNeckLimit
           Tendsto (fun n ↦ S.s' j (φ n)) atTop (𝓝 (S.w j)) ∧ v l = U j ∞)) := by
     refine .inr ⟨.of_forall fun _ ↦ coe_ne_infty _, ?_⟩
     simp only [hR]
-    rcases isLevelOrNeckLimit_iff.1 (h l) with
-      ⟨i, q, hq, hi, hv⟩ | hroot | ⟨i, j, hij, -, -, hi, hj, -, hv⟩
-    · exact .inl ⟨i, q, hi, fun c hc hw ↦ hq (hw ▸ S.mapsTo_w i hc), hv⟩
-    · exact (l.property hroot).elim
-    · exact .inr ⟨j, i, hij, hi,
-        S.eventually_levelCoord_ne_s'_of_parent_eq_some (Y := fun n ↦ Y l (φ n)) hij hj,
-        (S.isBubbleLevel j).tendsto_center.comp hφ, hv⟩
+    -- With `f = id`, every child of a level of `S` is a child of that level.
+    rcases (h l).exists_level_or_neck hφ ⟨fun _ _ ↦ rfl, fun _ r h ↦ ⟨r, h, rfl⟩⟩ with
+      ⟨i, q, hi, hq, hv⟩ | ⟨hroot, hv, -⟩ | ⟨i, j, hij, -, -, hi, hj, hne, hv⟩
+    · exact .inl ⟨i, q, hi, hq, hv⟩
+    · exact (l.property ⟨hroot, hv⟩).elim
+    · exact .inr ⟨j, i, hij, hi, hne, hj, hv⟩
   obtain ⟨N, s, t, hD⟩ :=
     exists_levels_and_necks_of_level_or_neck
       (T := S.toBubbleLevelTree) (U := U) (p := S.s') (v := fun l : {l // l ∉ r} ↦ v l)
