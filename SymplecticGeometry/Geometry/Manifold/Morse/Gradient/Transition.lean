@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
 import SymplecticGeometry.Geometry.Manifold.Flow.Transition
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
-import TauCeti.Geometry.Manifold.Flow.Transition
 
 /-!
 # Transitions of the negative gradient flow
@@ -58,8 +57,9 @@ chains of broken trajectories from one box to the next.
 * `SymplecticGeometry.eventually_flowTransition_neg_mgradient_mem_level`: near `x`, the transition
   to a level through `φ t₁ x` that is not critical lands on that level and on the orbit of the
   point it moves.
-* `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level`: the same as the first, for
-  the two legs from a transverse section through a level to a second transverse section.
+* `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level`: the four conclusions of
+  `SymplecticGeometry.eventually_flowTransition_neg_mgradient`, for the two legs from a transverse
+  section through a level to a second transverse section.
 * `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level_of_apply_eq`: for a section
   `h` through `φ T x` and its pullback `h ∘ φ T` through `x`, for the points `y` near `x` that
   `φ T` carries into the level of `h`, the two transitions through the level `{f = f (φ t₁ x)}`
