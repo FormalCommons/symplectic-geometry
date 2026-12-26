@@ -198,8 +198,8 @@ theorem exists_levels_and_necks_of_level_or_neck {X : Type*} {U : T.ι → OnePo
   refine ⟨N, s, t, ⟨disjoint_left.2 fun k hs ht ↦ ht.2 hs.2, fun k hks hkt ↦ ?_,
     ⟨l, q, ⟨fun ν b b' hl heq ↦ ?_, fun b ↦ (hlq b).1.comp hshift, fun b ↦ (hlq b).2.1,
       fun b ↦ (hlq b).2.2⟩⟩,
-    ⟨n, m, fun a ↦ (hnm a).1, ⟨fun j ν ↦ ?_, fun a ↦ (hnm a).2.2.2.1.comp hshift,
-      fun a ↦ (hnm a).2.1.comp hshift, fun a ↦ (hnm a).2.2.2.2⟩⟩⟩⟩
+    ⟨n, m, fun a ↦ (hnm a).1, fun a ↦ (hnm a).2.2.2.2, ⟨fun j ν ↦ ?_,
+      fun a ↦ (hnm a).2.2.2.1.comp hshift, fun a ↦ (hnm a).2.1.comp hshift⟩⟩⟩⟩
   · have hk' : Inf k := by_contra fun hk' ↦
       if hL : Lev k then hks ⟨hk', hL⟩ else hkt ⟨hk', hL⟩
     exact hk'.comp hshift

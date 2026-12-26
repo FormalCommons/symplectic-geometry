@@ -82,14 +82,12 @@ structure IsLevelData (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ → 
 
 /-- **Points in necks of a tree.** Each `a` of `t` lies in the neck above the level `n a` of `T`:
 for every level `j` and every `ν`, the centre `p j ν` and the points `z a ν` with `n a = j` are
-pairwise distinct; the centres `p (n a)` and the points `z a` tend to `T.w (n a)`; and `v a` is the
-value of the sphere `U (n a)` at `∞`. -/
-structure IsNeckData (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ → X) {t : Type*}
-    (n : t → T.ι) (p : T.ι → ℕ → ℝ × ℝ) (z : t → ℕ → ℝ × ℝ) (v : t → X) : Prop where
+pairwise distinct; and the centres `p (n a)` and the points `z a` tend to `T.w (n a)`. -/
+structure IsNeckData (T : BubbleLevelTree w₀) {t : Type*}
+    (n : t → T.ι) (p : T.ι → ℕ → ℝ × ℝ) (z : t → ℕ → ℝ × ℝ) : Prop where
   injective : ∀ j ν, Injective fun x : Option {a // n a = j} ↦ x.elim (p j ν) (z · ν)
   tendsto_centre : ∀ a, Tendsto (p (n a)) atTop (𝓝 (T.w (n a)))
   tendsto : ∀ a, Tendsto (z a) atTop (𝓝 (T.w (n a)))
-  value : ∀ a, v a = U (n a) ∞
 
 /-- Level data stay level data along a reindexing `ψ` that tends to `∞`. -/
 theorem IsLevelData.comp {s : Type*} {l : s → T.ι} {y : s → ℕ → ℝ × ℝ} {q : s → ℝ × ℝ}
@@ -102,19 +100,18 @@ theorem IsLevelData.comp {s : Type*} {l : s → T.ι} {y : s → ℕ → ℝ × 
 
 /-- Neck data stay neck data along a reindexing `ψ` that tends to `∞`. -/
 theorem IsNeckData.comp {t : Type*} {n : t → T.ι} {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ}
-    {v : t → X} (h : T.IsNeckData U n p z v) {ψ : ℕ → ℕ} (hψ : Tendsto ψ atTop atTop) :
-    T.IsNeckData U n (fun j ν ↦ p j (ψ ν)) (fun a ν ↦ z a (ψ ν)) v where
+    (h : T.IsNeckData n p z) {ψ : ℕ → ℕ} (hψ : Tendsto ψ atTop atTop) :
+    T.IsNeckData n (fun j ν ↦ p j (ψ ν)) (fun a ν ↦ z a (ψ ν)) where
   injective j ν := h.injective j (ψ ν)
   tendsto_centre a := (h.tendsto_centre a).comp hψ
   tendsto a := (h.tendsto a).comp hψ
-  value := h.value
 
 /-- **Points sorted onto the levels and into the necks of a tree, along a subsequence.** Let `R l`
 read the points of the Riemann sphere at the level `l` of `T`, and `p` be the centres of the
 levels. Along `φ`, the points `y k` with values `v k` split into three disjoint parts: those
 outside `s` and `t` tend to `∞`; those of `s` have level data for their readings at some levels
 `l b` (`IsLevelData`); and those of `t` have neck data for their readings at the parents `m a` of
-some levels `n a` (`IsNeckData`). -/
+some levels `n a` (`IsNeckData`), with `v a` the value of the sphere `U (n a)` at `∞`. -/
 structure IsLevelsAndNecks (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ → X)
     (R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ) {κ : Type*}
     (y : κ → ℕ → OnePoint ℂ) (v : κ → X) (φ : ℕ → ℕ) (s t : Set κ) : Prop where
@@ -123,7 +120,8 @@ structure IsLevelsAndNecks (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ
   exists_isLevelData : ∃ (l : s → T.ι) (q : s → ℝ × ℝ),
     T.IsLevelData U l (fun b ν ↦ R (l b) (φ ν) (y b (φ ν))) q fun b ↦ v b
   exists_isNeckData : ∃ n m : t → T.ι, (∀ a, T.parent (n a) = some (m a)) ∧
-    T.IsNeckData U n (fun j ν ↦ p j (φ ν)) (fun a ν ↦ R (m a) (φ ν) (y a (φ ν))) fun a ↦ v a
+    (∀ a : t, v a = U (n a) ∞) ∧
+    T.IsNeckData n (fun j ν ↦ p j (φ ν)) (fun a ν ↦ R (m a) (φ ν) (y a (φ ν)))
 
 /-- The sorting of points onto levels and into necks along `φ` holds along `φ ∘ ψ` for every `ψ`
 that tends to `∞`. -/
@@ -137,8 +135,8 @@ theorem IsLevelsAndNecks.comp {R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ}
     obtain ⟨l, q, hl⟩ := h.exists_isLevelData
     exact ⟨l, q, hl.comp hψ⟩
   exists_isNeckData := by
-    obtain ⟨n, m, hnm, hn⟩ := h.exists_isNeckData
-    exact ⟨n, m, hnm, hn.comp hψ⟩
+    obtain ⟨n, m, hnm, hv, hn⟩ := h.exists_isNeckData
+    exact ⟨n, m, hnm, hv, hn.comp hψ⟩
 
 /-- The sorting of points onto levels and into necks along `φ` holds after dropping the first `N`
 terms of `φ`. -/
@@ -190,7 +188,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
     {S : s → BubbleLevelTree 0} {V : ∀ b, (S b).ι → OnePoint ℂ → M}
     (hV : ∀ b, (S b).IsAttached (V b)) (hl : T.IsLevelData u l y q fun b ↦ V b (S b).root ∞)
     (n : t → T.ι) {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ}
-    (hn : T.IsNeckData u n p z fun a ↦ u (n a) ∞) :
+    (hn : T.IsNeckData n p z) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
       (ιT : T.ι ↪ R.ι) (ιS : ∀ b, (S b).ι ↪ R.ι),
       R.root = ιT T.root ∧ (∀ a, R.parent (ιT a) = (T.parent a).map ιT) ∧
