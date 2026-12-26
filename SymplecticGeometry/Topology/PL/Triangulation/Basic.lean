@@ -41,9 +41,8 @@ the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a
 A map of vertices `g` realizes a map of spaces `f` (`OrderedTriangulation.Realizes`) when, in
 barycentric coordinates, `f` pushes the weights forward along `g`. Such realizations compose
 (`OrderedTriangulation.Realizes.comp`), and an injective one carries faces to faces
-(`OrderedTriangulation.map_le_of_e_symm_apply_val`). A realized map is linear in barycentric
-coordinates, hence piecewise linear (`OrderedTriangulation.Realizes.isPLMap`,
-`OrderedTriangulation.isPLMap_of_mapDomain`); so is, in
+(`OrderedTriangulation.Realizes.map_le`). A realized map is linear in barycentric
+coordinates, hence piecewise linear (`OrderedTriangulation.Realizes.isPLMap`); so is, in
 particular, a map that is read as the realization of a simplicial map
 (`OrderedTriangulation.isPLMap_of_realizationMap`); its barycentric coordinates are those of the
 point pushed forward along the map of vertices
@@ -148,7 +147,7 @@ from the second.
 
 The standard simplex `stdSimplex`, `isTriangulable`, `coord` and `PLHomeomorph` with their
 API are not taken from Tau Ceti, nor are `Realizes` with its API, `isPLMap_iff_isPLOn_extend`,
-`isPLMap_const`, `isPLMap_of_mapDomain`, `isPLMap_of_realizationMap`,
+`isPLMap_const`, `isPLMap_of_realizationMap`,
 `e_symm_val_of_realizationMap`, `PLHomeomorph.ofVertexEquiv`, `reorder` with its API, the circle
 and `isPLMap_of_locally`.
 
@@ -471,8 +470,8 @@ theorem Realizes.comp {s : OrderedTriangulation M} {t : OrderedTriangulation N}
 /-- **A map of vertices that realizes a map of spaces carries faces to faces.** If an injective
 map of vertices `g` realizes `f`, then `g` maps each face of the triangulating complex of `s` to a
 face of that of `t`. -/
-theorem map_le_of_e_symm_apply_val {s : OrderedTriangulation M} {t : OrderedTriangulation N}
-    {f : M → N} {g : s.ι → t.ι} (hg : Function.Injective g) (hf : s.Realizes t g f) :
+theorem Realizes.map_le {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) (hg : Function.Injective g) :
     s.K.toPreAbstractSimplicialComplex.map g ≤ t.K.toPreAbstractSimplicialComplex := by
   rintro _ ⟨σ, hσ, rfl⟩
   obtain ⟨y, hy⟩ := exists_support_eq hσ
@@ -869,22 +868,16 @@ end PLHomeomorph
 
 /-! ### Maps induced by maps of vertices -/
 
-/-- A map that, read through the triangulations, pushes barycentric coordinates forward along a
-map of vertices is piecewise linear: in coordinates it is a linear map. -/
-theorem isPLMap_of_mapDomain {s : OrderedTriangulation M} {t : OrderedTriangulation N}
-    {f : M → N} (φ : s.ι → t.ι)
-    (hf : ∀ y : Realization s.K, (t.e.symm (f (s.e y))).val = Finsupp.mapDomain φ y.val) :
-    s.IsPLMap t f := by
-  refine ⟨FunOnFinite.continuousLinearMap ℝ ℝ φ, ?_, fun x => ?_⟩
-  · exact TauCeti.isPLOn_continuousAffineMap
-      (FunOnFinite.continuousLinearMap ℝ ℝ φ).toContinuousAffineMap _
-  · obtain ⟨y, rfl⟩ := s.e.surjective x
-    rw [coord_e_apply, coord_apply, hf, FunOnFinite.continuousLinearMap_coe]
-
-/-- A map of spaces that is realized by a map of vertices is piecewise linear. -/
+/-- A map of spaces that is realized by a map of vertices is piecewise linear: in barycentric
+coordinates it is a linear map. -/
 theorem Realizes.isPLMap {s : OrderedTriangulation M} {t : OrderedTriangulation N}
-    {g : s.ι → t.ι} {f : M → N} (hf : s.Realizes t g f) : s.IsPLMap t f :=
-  isPLMap_of_mapDomain g (realizes_iff_forall_realization.mp hf)
+    {g : s.ι → t.ι} {f : M → N} (hf : s.Realizes t g f) : s.IsPLMap t f := by
+  refine ⟨FunOnFinite.continuousLinearMap ℝ ℝ g, ?_, fun x => ?_⟩
+  · exact TauCeti.isPLOn_continuousAffineMap
+      (FunOnFinite.continuousLinearMap ℝ ℝ g).toContinuousAffineMap _
+  · obtain ⟨y, rfl⟩ := s.e.surjective x
+    rw [coord_e_apply, coord_apply, realizes_iff_forall_realization.mp hf,
+      FunOnFinite.continuousLinearMap_coe]
 
 /-- If a map, read through the triangulations, is the realization of a simplicial map `φ`, then
 the barycentric coordinates of the image of a point are those of the point, pushed forward along
@@ -903,8 +896,8 @@ theorem isPLMap_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTrian
     {f : M → N} (φ : PreAbstractSimplicialComplex.SimplicialMap s.K.toPreAbstractSimplicialComplex
       t.K.toPreAbstractSimplicialComplex)
     (hf : ∀ y : Realization s.K, f (s.e y) = t.e (φ.realizationMap y)) : s.IsPLMap t f :=
-  isPLMap_of_mapDomain φ fun y => by
-    rw [e_symm_val_of_realizationMap φ hf, Homeomorph.symm_apply_apply]
+  (realizes_iff_forall_realization.mpr fun y => by
+    rw [e_symm_val_of_realizationMap φ hf, Homeomorph.symm_apply_apply]).isPLMap
 
 namespace PLHomeomorph
 
@@ -916,9 +909,9 @@ def ofVertexEquiv {s : OrderedTriangulation M} {t : OrderedTriangulation N} (g :
     (hK : s.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
       t.K.toPreAbstractSimplicialComplex) : PLHomeomorph s t where
   toHomeomorph := s.e.symm.trans ((realizationEquivOfMapEq hK).trans t.e)
-  isPLMap := isPLMap_of_mapDomain g fun y => by
+  isPLMap := ((realizes_iff_forall_realization (g := g)).mpr (fun y => by
     simp only [Homeomorph.trans_apply, Homeomorph.symm_apply_apply,
-      realizationEquivOfMapEq_apply_val]
+      realizationEquivOfMapEq_apply_val])).isPLMap
 
 @[simp]
 theorem ofVertexEquiv_toHomeomorph {s : OrderedTriangulation M} {t : OrderedTriangulation N}

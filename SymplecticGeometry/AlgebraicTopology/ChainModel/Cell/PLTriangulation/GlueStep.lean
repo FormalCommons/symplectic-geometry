@@ -56,7 +56,7 @@ through `SymplecticGeometry.PLCell.BoundaryPLTriangulation.equivLowerSetIio`.
   `SymplecticGeometry.PLCell.LowerSetPLTriangulation.e_eq_e_trans`: a compatibility equivalence
   `ψ` followed by an equivalence `ρ` of `S` carries faces to faces and keeps points; these are the
   hypotheses of `glueVertexEquiv` and `map_glueVertexEquiv_le`. The first uses
-  `SymplecticGeometry.OrderedTriangulation.map_le_of_e_symm_apply_val`.
+  `SymplecticGeometry.OrderedTriangulation.Realizes.map_le`.
 * `SymplecticGeometry.PLCell.LowerSetPLTriangulation.restrictsTo_glue`: gluing `T s` to `S` along
   any identification of vertices keeps the property of restricting to `T`.
 * `SymplecticGeometry.PLCell.LowerSetPLTriangulation.exists_restrictsTo_Iic_sup`: the inductive
@@ -138,8 +138,8 @@ theorem map_trans_le
     ((T s).subcomplex t).toComplexOnVertices.toPreAbstractSimplicialComplex.map
         (ψ.trans ρ) ≤
       (S.subcomplex t.val).toComplexOnVertices.toPreAbstractSimplicialComplex := by
-  have hψK := OrderedTriangulation.map_le_of_e_symm_apply_val ψ.injective
-    (OrderedTriangulation.realizes_iff.mpr (PLTriangulation.realizesFaceFaceIso_iff.mp hψ))
+  have hψK := (OrderedTriangulation.realizes_iff.mpr
+    (PLTriangulation.realizesFaceFaceIso_iff.mp hψ)).map_le ψ.injective
   rintro _ ⟨σ, hσ, rfl⟩
   beta_reduce
   rw [PreAbstractSimplicialComplex.mem_faces, mem_toPreAbstractSimplicialComplex,
