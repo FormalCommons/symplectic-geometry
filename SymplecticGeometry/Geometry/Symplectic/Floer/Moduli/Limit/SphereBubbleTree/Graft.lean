@@ -284,11 +284,11 @@ structure IsBubbleLevelTreeOf (L : SphereBubbleTreeLimit e δ η x v g) (T : Bub
   radius `L.r`, or at `1 / z` for a bubbling point `z` of the chart at `∞` in the disc of radius
   `L.r⁻¹`. -/
   w_of_parent_eq_some_root (c : T.ι) : T.parent c = some T.root →
-    (∃ z ∈ L.affineBubblingZ, T.w c = z) ∨
-      ∃ z ∈ L.atInftyBubblingZ, T.w c = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹
+    (∃ z ∈ L.affine.bubblingZ, T.w c = z) ∨
+      ∃ z ∈ L.atInfty.bubblingZ, T.w c = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹
   /-- Every bubbling point `z` of the affine chart in the disc of radius `L.r` carries a balanced,
   stable tree of attached spheres, a full subtree of `T` hanging from the root at `z`. -/
-  exists_affine (z : ℝ × ℝ) : z ∈ L.affineBubblingZ →
+  exists_affine (z : ℝ × ℝ) : z ∈ L.affine.bubblingZ →
     ∃ S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
         (fun k y ↦ (x k).sphereMap (v k).property (g k (equivRealProdCLM.symm y)))
         (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.affine.m z),
@@ -299,7 +299,7 @@ structure IsBubbleLevelTreeOf (L : SphereBubbleTreeLimit e δ η x v g) (T : Bub
   /-- Every bubbling point `z` of the chart at `∞` in the disc of radius `L.r⁻¹` carries a
   balanced, stable tree of attached spheres, a full subtree of `T` hanging from the root at the
   point `1 / z` of the affine chart. -/
-  exists_atInfty (z : ℝ × ℝ) : z ∈ L.atInftyBubblingZ →
+  exists_atInfty (z : ℝ × ℝ) : z ∈ L.atInfty.bubblingZ →
     ∃ S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
         (fun k y ↦ (x k).sphereMap (v k).property
           (g k (OnePoint.invChart.symm (equivRealProdCLM.symm y))))
@@ -321,16 +321,16 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
     ∃ (T : BubbleLevelTree 0) (u : T.ι → OnePoint ℂ → M), L.IsBubbleLevelTreeOf T u := by
   classical
   -- The bubbling points that carry a tree, in each chart.
-  set A := L.affineBubblingZ
-  set B := L.atInftyBubblingZ
-  have hAZ (z : A) : z.val ∈ L.affine.Z := mem_affine_Z_of_mem_affineBubblingZ z.property
+  set A := L.affine.bubblingZ
+  set B := L.atInfty.bubblingZ
+  have hAZ (z : A) : z.val ∈ L.affine.Z := ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ z.property
   have hAr (z : A) : equivRealProdCLM.symm z.val ∈ ball (0 : ℂ) L.r :=
-    mem_ball_zero_iff.2 (norm_lt_of_mem_affineBubblingZ z.property)
-  have hBZ (z : B) : z.val ∈ L.atInfty.Z := mem_atInfty_Z_of_mem_atInftyBubblingZ z.property
+    mem_ball_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
+  have hBZ (z : B) : z.val ∈ L.atInfty.Z := ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ z.property
   have hBr (z : B) : equivRealProdCLM.symm z.val ∈ ball (0 : ℂ) L.r⁻¹ :=
-    mem_ball_zero_iff.2 (norm_lt_of_mem_atInftyBubblingZ z.property)
+    mem_ball_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
   have hB0 (z : B) : equivRealProdCLM.symm z.val ≠ 0 :=
-    equivRealProdCLM_symm_ne_zero_of_mem_atInftyBubblingZ hL z.property
+    equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL z.property
   choose SA hSA using fun z : A ↦
     hasAttachedBubbleTree_iff.1 (L.affine.hasAttachedBubbleTree z.val (hAZ z) (hAr z))
   choose SB hSB using fun z : B ↦
@@ -339,7 +339,8 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
   let pt : A ⊕ B → ℝ × ℝ :=
     Sum.elim (fun z ↦ z.val) fun z ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹
   have hpt : pt.Injective := injective_sumElim_inv
-    (fun _ ↦ norm_lt_of_mem_affineBubblingZ) (fun _ ↦ norm_lt_of_mem_atInftyBubblingZ)
+    (fun _ ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ)
+    (fun _ ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ)
     fun z hz ↦ hB0 ⟨z, hz⟩
   let S : (k : A ⊕ B) → BubbleLevelTree (pt k) := fun k ↦
     match k with
@@ -389,7 +390,7 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
       · exact (SB z).two_le_natCard_of_sphere_eq j ((hSB z).2.1.two_le_card j)
           (by simpa [u, w] using hu)
   · rw [BubbleLevelTree.sum_graftSphere, Fintype.sum_sum_type,
-      ← L.sum_affineBubblingZ_m, ← L.sum_atInftyBubblingZ_m, ← Finset.sum_coe_sort A,
+      ← L.affine.sum_bubblingZ_m, ← L.atInfty.sum_bubblingZ_m, ← Finset.sum_coe_sort A,
       ← Finset.sum_coe_sort B]
     simp only [Finset.univ_unique, Finset.sum_singleton, w]
     congr 2
@@ -428,7 +429,7 @@ the spheres of `T` is its value at `L.w₀` plus its sums over the spheres of th
 theorem IsBubbleLevelTreeOf.sum_eq {L : SphereBubbleTreeLimit e δ η x v g}
     {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M} (hT : L.IsBubbleLevelTreeOf T u)
     (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z)
-    (SA : (z : L.affineBubblingZ) →
+    (SA : (z : L.affine.bubblingZ) →
       SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
         (fun k y ↦ (x k).sphereMap (v k).property (g k (equivRealProdCLM.symm y)))
         (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val))
@@ -436,7 +437,7 @@ theorem IsBubbleLevelTreeOf.sum_eq {L : SphereBubbleTreeLimit e δ η x v g}
     (hfA : ∀ z, T.IsFullSubtreeEmbedding u (SA z).toBubbleLevelTree (SA z).sphere (fA z))
     (hrA : ∀ z, T.parent (fA z (SA z).root) = some T.root)
     (hwA : ∀ z, T.w (fA z (SA z).root) = z.val)
-    (SB : (z : L.atInftyBubblingZ) →
+    (SB : (z : L.atInfty.bubblingZ) →
       SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
         (fun k y ↦ (x k).sphereMap (v k).property
           (g k (OnePoint.invChart.symm (equivRealProdCLM.symm y))))
@@ -449,7 +450,7 @@ theorem IsBubbleLevelTreeOf.sum_eq {L : SphereBubbleTreeLimit e δ η x v g}
     ∑ a, φ (u a) =
       φ L.w₀ + (∑ z, ∑ j, φ ((SA z).sphere j) + ∑ z, ∑ j, φ ((SB z).sphere j)) := by
   -- The trees of both charts, as one family.
-  let κ := L.affineBubblingZ ⊕ L.atInftyBubblingZ
+  let κ := L.affine.bubblingZ ⊕ L.atInfty.bubblingZ
   let S : (k : κ) → BubbleLevelTree (Sum.elim Subtype.val Subtype.val k) := fun k ↦
     match k with
     | .inl z => (SA z).toBubbleLevelTree
@@ -472,9 +473,9 @@ theorem IsBubbleLevelTreeOf.sum_eq {L : SphereBubbleTreeLimit e δ η x v g}
   have hinj : Function.Injective fun k ↦ f k (S k).root := by
     have h := injective_sumElim_sigma (fun z ↦ (fA z).injective) (fun z ↦ (fB z).injective)
       (fun z ↦ (hfA z).parent_eq) (fun z ↦ (hfB z).parent_eq) hrA hrB Subtype.val_injective
-      Subtype.val_injective (fun z ↦ norm_lt_of_mem_affineBubblingZ z.property)
-      (fun z ↦ norm_lt_of_mem_atInftyBubblingZ z.property)
-      (fun z ↦ equivRealProdCLM_symm_ne_zero_of_mem_atInftyBubblingZ hL z.property) hwA hwB
+      Subtype.val_injective (fun z ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
+      (fun z ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
+      (fun z ↦ equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL z.property) hwA hwB
     rintro (z | z) (z' | z') hzz
     · cases (h (a₁ := .inl ⟨z, _⟩) (a₂ := .inl ⟨z', _⟩) hzz); rfl
     · cases h (a₁ := .inl ⟨z, _⟩) (a₂ := .inr ⟨z', _⟩) hzz

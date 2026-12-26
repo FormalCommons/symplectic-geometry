@@ -323,11 +323,11 @@ tend to the value of the limit sphere `L.w₀` at `w`. -/
 theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
     (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) (q : OnePoint ℂ) :
     q = ∞ ∨
-      (∃ z ∈ L.affineBubblingZ, q = (equivRealProdCLM.symm z : OnePoint ℂ)) ∨
-      (∃ z ∈ L.atInftyBubblingZ, q = invChart.symm (equivRealProdCLM.symm z)) ∨
+      (∃ z ∈ L.affine.bubblingZ, q = (equivRealProdCLM.symm z : OnePoint ℂ)) ∨
+      (∃ z ∈ L.atInfty.bubblingZ, q = invChart.symm (equivRealProdCLM.symm z)) ∨
       ∃ w : ℂ, q = w ∧
-        (∀ z ∈ L.affineBubblingZ, z ≠ equivRealProdCLM w) ∧
-        (∀ z ∈ L.atInftyBubblingZ,
+        (∀ z ∈ L.affine.bubblingZ, z ≠ equivRealProdCLM w) ∧
+        (∀ z ∈ L.atInfty.bubblingZ,
           equivRealProdCLM (equivRealProdCLM.symm z)⁻¹ ≠ equivRealProdCLM w) ∧
         ∀ ⦃y : ℕ → OnePoint ℂ⦄, Tendsto y atTop (𝓝 (w : OnePoint ℂ)) →
           Tendsto (fun k ↦ (x k).sphereMap (v k).property (g k (y k))) atTop (𝓝 (L.w₀ w)) := by
@@ -338,19 +338,19 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
   have hr' : L.r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
   by_cases hwA : equivRealProdCLM w ∈ L.affine.Z ∧ ‖w‖ < L.r
   · refine .inr (.inl ⟨_, ?_, by rw [ContinuousLinearEquiv.symm_apply_apply]⟩)
-    rwa [mem_affineBubblingZ_iff, ContinuousLinearEquiv.symm_apply_apply]
+    rwa [ChartBubbleTreeLimit.mem_bubblingZ_iff, ContinuousLinearEquiv.symm_apply_apply]
   by_cases hwr : ‖w‖ ≤ L.r
   · -- Off the bubbling points of the affine chart, none of which lies on the circle `|w| = L.r`.
     have hwZ : equivRealProdCLM w ∉ L.affine.Z := fun h ↦ hwA ⟨h, hwr.lt_of_ne <| by
       simpa only [ContinuousLinearEquiv.symm_apply_apply] using L.affine.norm_ne _ h⟩
     refine .inr (.inr (.inr ⟨w, rfl,
-      fun z hz h ↦ hwZ (h ▸ mem_affine_Z_of_mem_affineBubblingZ hz), fun z hz h ↦ ?_,
+      fun z hz h ↦ hwZ (h ▸ ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz), fun z hz h ↦ ?_,
       fun y hy ↦ L.tendsto_sphereMap_of_tendsto_coe he hy (by linarith [L.r_lt_two]) hwZ⟩))
     have h' : (equivRealProdCLM.symm z)⁻¹ = w := equivRealProdCLM.injective h
     have : L.r < ‖w‖ := by
       have := mapsTo_inv_ball_diff_singleton_compl_closedBall L.r
-        ⟨mem_ball_zero_iff.2 (norm_lt_of_mem_atInftyBubblingZ hz),
-          equivRealProdCLM_symm_ne_zero_of_mem_atInftyBubblingZ hL hz⟩
+        ⟨mem_ball_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz),
+          equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL hz⟩
       simpa only [h', mem_compl_iff, mem_closedBall_zero_iff, not_le] using this
     linarith
   -- Beyond the circle `|w| = L.r`, the point `w⁻¹` of the chart at `∞` lies in its disc.
@@ -366,15 +366,16 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
       (by rwa [mem_compl_iff, mem_closedBall_zero_iff, not_le])).1
   by_cases hwB : equivRealProdCLM w⁻¹ ∈ L.atInfty.Z
   · exact .inr (.inr (.inl ⟨_,
-      mem_atInftyBubblingZ_iff.2 ⟨hwB, by rwa [ContinuousLinearEquiv.symm_apply_apply]⟩,
+      ChartBubbleTreeLimit.mem_bubblingZ_iff.2
+        ⟨hwB, by rwa [ContinuousLinearEquiv.symm_apply_apply]⟩,
       by rw [ContinuousLinearEquiv.symm_apply_apply, hwi]⟩))
   refine .inr (.inr (.inr ⟨w, rfl, fun z hz h ↦ ?_, fun z hz h ↦ hwB ?_, fun y hy ↦ ?_⟩))
-  · have hzr := norm_lt_of_mem_affineBubblingZ hz
+  · have hzr := ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz
     rw [h, ContinuousLinearEquiv.symm_apply_apply] at hzr
     linarith
   · have h' : (equivRealProdCLM.symm z)⁻¹ = w := equivRealProdCLM.injective h
     rw [← h', inv_inv, ContinuousLinearEquiv.apply_symm_apply]
-    exact mem_atInfty_Z_of_mem_atInftyBubblingZ hz
+    exact ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz
   · have h := L.tendsto_sphereMap_of_tendsto_invChart_symm he (hwi.symm ▸ hy) (by linarith) hwB
     rwa [hwi] at h
 

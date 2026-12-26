@@ -175,9 +175,9 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     ?_⟩
   obtain ⟨T, u, hTu⟩ := L.exists_bubbleLevelTree hL0
   choose SA hSAb _ hSAa _ fA hfA hrA hwA using
-    fun z : L.affineBubblingZ ↦ hTu.exists_affine z.val z.property
+    fun z : L.affine.bubblingZ ↦ hTu.exists_affine z.val z.property
   choose SB hSBb _ hSBa _ fB hfB hrB hwB using
-    fun z : L.atInftyBubblingZ ↦ hTu.exists_atInfty z.val z.property
+    fun z : L.atInfty.bubblingZ ↦ hTu.exists_atInfty z.val z.property
   obtain ⟨-, -, -, -, -, -, -, -, -, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -, -, -, ψ, hψ, R,
       U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
       hstab, ⟨ι, hι, hιr⟩, hsum, hreg⟩ :=
