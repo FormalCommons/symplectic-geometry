@@ -19,7 +19,7 @@ import SymplecticGeometry.Topology.Sheaves.Stalks
 import TauCeti.CategoryTheory.Linear.FullSubcategory
 
 /-!
-# The boundary map of the orientation sheaf of a chart
+# The boundary map and the short exact sequence of the orientation sheaf of a chart
 
 Let `𝒜` be an implicit atlas with boundary (`TauCeti.ImplicitAtlasWithBoundary`, Pardon,
 Definition 3.2.1) and `I` a finite set of indices. Write `∂V_I` for the regular footprint of the
@@ -27,7 +27,10 @@ boundary atlas (`TauCeti.ImplicitAtlasWithBoundary.boundaryAtlas`, Pardon, Defin
 `I`, which is `V_I ∩ ∂X` read in `∂X` (`TauCeti.ImplicitAtlasWithBoundary.footprint_boundaryAtlas`),
 `i_I : ∂V_I → V_I` for its inclusion, `𝓛_I` for the orientation sheaf `chartOrientationSheaf` of
 the chart at `I` and `𝓛^∂_I` for that of the boundary atlas. This file defines the boundary map
-`δ'_I : 𝓛_I ⟶ (i_I)_* 𝓛^∂_I` of the chart orientation sheaves (Pardon, Section 4.1).
+`δ'_I : 𝓛_I ⟶ (i_I)_* 𝓛^∂_I` of the chart orientation sheaves (Pardon, Section 4.1). It then
+proves that, for the inclusion `u_I` of the open subset `V_I ∖ ∂X` of `V_I`, the sequence of
+sheaves `0 ⟶ (u_I)_! u_I^* 𝓛_I ⟶ 𝓛_I ⟶ (i_I)_* 𝓛^∂_I ⟶ 0` is short exact, its first map being
+the counit of extension by zero and its second `δ'_I`.
 
 It is built from the boundary map of the orientation sheaf of the regular locus `X_I^reg`
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusOrientationSheafBoundaryMap`, from Pardon's
@@ -247,6 +250,19 @@ theorem isClosed_range_footprintBoundaryInclusion (I : Finset A) :
     IsClosed (Set.range (𝒜.footprintBoundaryInclusion I)) := by
   rw [range_footprintBoundaryInclusion]
   exact 𝒜.isClosed_baseBoundary.preimage continuous_subtypeVal
+
+/-- At a point of `V_I ∖ ∂X`, the stalk of the pushforward `(i_I)_* F` of any sheaf `F` on `∂V_I`
+vanishes, the range of `i_I` being closed. -/
+theorem isZero_stalk_pushforward_footprintBoundaryInclusion {C : Type*} [Category.{w} C]
+    [Limits.HasColimits.{w} C] [Limits.HasZeroMorphisms C] (I : Finset A)
+    (F : TopCat.Sheaf C (TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)))
+    {x : 𝒜.footprint I} (hx : x ∈ 𝒜.footprintInteriorOpens I) :
+    Limits.IsZero
+      (((Sheaf.pushforward C (ofHom (𝒜.footprintBoundaryInclusion I))).obj F).presheaf.stalk x) :=
+  TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range _ _ fun h ↦ by
+    rw [ConcreteCategory.hom_ofHom, (𝒜.isClosed_range_footprintBoundaryInclusion I).closure_eq,
+      range_footprintBoundaryInclusion] at h
+    exact hx h
 
 end Inclusions
 
@@ -848,19 +864,6 @@ theorem isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap (I : Finset A)
     infer_instance
   rwa [Functor.comp_map, ObjectProperty.ι_map] at hG
 
-/-- At a point of `V_I ∖ ∂X`, the stalk of the pushforward `(i_I)_* F` of any sheaf `F` on `∂V_I`
-vanishes, the range of `i_I` being closed. -/
-theorem isZero_stalk_pushforward_footprintBoundaryInclusion {C : Type*} [Category.{w} C]
-    [Limits.HasColimits.{w} C] [Limits.HasZeroMorphisms C] (I : Finset A)
-    (F : TopCat.Sheaf C (TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)))
-    {x : 𝒜.footprint I} (hx : x ∈ 𝒜.footprintInteriorOpens I) :
-    Limits.IsZero
-      (((Sheaf.pushforward C (ofHom (𝒜.footprintBoundaryInclusion I))).obj F).presheaf.stalk x) :=
-  TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range _ _ fun h ↦ by
-    rw [ConcreteCategory.hom_ofHom, (𝒜.isClosed_range_footprintBoundaryInclusion I).closure_eq,
-      range_footprintBoundaryInclusion] at h
-    exact hx h
-
 /-- **The composite of the two maps of the short exact sequence of chart orientation sheaves is
 zero.** The counit `(u_I)_! u_I^* 𝓛_I ⟶ 𝓛_I` of extension by zero along the inclusion `u_I` of
 `V_I ∖ ∂X` (`footprintInteriorOpens`), followed by the boundary map
@@ -894,26 +897,19 @@ theorem chartOrientationSheaf_shortExact (I : Finset A) :
     (ShortComplex.mk _ _
       (𝒜.extendByZeroAdjunction_counit_app_comp_chartOrientationSheafBoundaryMap k I)).ShortExact :=
   (TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact _).2 fun x ↦ by
-  -- the maps of the short complex of stalks are the stalk maps only after unfolding
-  -- `ShortComplex.map` and `Functor.comp_map`, so instance search does not find their
-  -- `IsIso` instances: they are passed by hand
   by_cases hx : x ∈ 𝒜.footprintInteriorOpens I
-  · have hf := (𝒜.footprintInteriorOpens I).isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app
-      (𝒜.chartOrientationSheaf k I) hx
-    have h₃ := 𝒜.isZero_stalk_pushforward_footprintBoundaryInclusion I
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) hx
-    exact .mk' ((ShortComplex.exact_iff_epi _ (h₃.eq_of_tgt _ _)).2
-        (@IsIso.epi_of_iso _ _ _ _ _ hf))
-      (@IsIso.mono_of_iso _ _ _ _ _ hf) (Limits.epi_of_target_iso_zero _ h₃.isoZero)
+  · exact (ShortComplex.Splitting.ofIsIsoOfIsZero _
+      ((𝒜.footprintInteriorOpens I).isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app
+        (𝒜.chartOrientationSheaf k I) hx)
+      (𝒜.isZero_stalk_pushforward_footprintBoundaryInclusion I
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) hx)).shortExact
   · obtain ⟨v, rfl⟩ : x ∈ Set.range (𝒜.footprintBoundaryInclusion I) := by
       rw [range_footprintBoundaryInclusion]
       exact not_not.1 hx
-    have hg := 𝒜.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap k I v
-    have h₁ := (𝒜.footprintInteriorOpens I).isZero_stalk_extendByZero_obj
-      ((𝒜.footprintInteriorOpens I).sheafRestrict.obj (𝒜.chartOrientationSheaf k I)) hx
-    exact .mk' ((ShortComplex.exact_iff_mono _ (h₁.eq_of_src _ _)).2
-        (@IsIso.mono_of_iso _ _ _ _ _ hg))
-      (Limits.mono_of_source_iso_zero _ h₁.isoZero) (@IsIso.epi_of_iso _ _ _ _ _ hg)
+    exact (ShortComplex.Splitting.ofIsZeroOfIsIso _
+      ((𝒜.footprintInteriorOpens I).isZero_stalk_extendByZero_obj
+        ((𝒜.footprintInteriorOpens I).sheafRestrict.obj (𝒜.chartOrientationSheaf k I)) hx)
+      (𝒜.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap k I v)).shortExact
 
 end TauCeti.ImplicitAtlasWithBoundary
 
