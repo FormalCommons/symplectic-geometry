@@ -633,21 +633,15 @@ theorem strictMono_faceProdVertexEmb (s : X.Idx) (t : Y.Idx) :
   OrderedTriangulation.strictMono_restrictProdVertexEmb _ _ _ _ _ _
     strictMono_faceVertexEmb strictMono_faceVertexEmb
 
-/-- The map of points of `faceProdIso` is piecewise linear, and in barycentric coordinates it
-pushes the weights forward along `faceProdVertexEmb`: the case of
-`OrderedTriangulation.isPLMap_and_e_symm_val_of_restrictProd` for the restrictions of the
+/-- The splitting of vertices `faceProdVertexEmb` realizes the map of points of `faceProdIso`:
+the case of `OrderedTriangulation.realizes_of_restrictProd` for the restrictions of the
 triangulations of `X` and of `Y` to the subcomplexes of `s` and of `t`, stated once for the
 definition of `faceProdIso` and for `realizes_faceProdIso`. -/
-private theorem isPLMap_and_e_symm_val_faceProd (s : X.Idx) (t : Y.Idx) :
-    ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.IsPLMap
-        ((X.face s).prod (Y.face t)).triangulation
-        (Homeomorph.Set.prod (X.stratum ⁻¹' Iic s) (Y.stratum ⁻¹' Iic t)) ∧
-      ∀ x : (X.prod Y).face ((s, t) : (X.prod Y).Idx),
-        (((X.face s).prod (Y.face t)).triangulation.e.symm
-            (Homeomorph.Set.prod (X.stratum ⁻¹' Iic s) (Y.stratum ⁻¹' Iic t) x)).val =
-          Finsupp.mapDomain (faceProdVertexEmb X Y s t)
-            (((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.e.symm x).val :=
-  OrderedTriangulation.isPLMap_and_e_symm_val_of_restrictProd X.triangulation Y.triangulation
+private theorem realizes_faceProd (s : X.Idx) (t : Y.Idx) :
+    ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.Realizes
+      ((X.face s).prod (Y.face t)).triangulation (faceProdVertexEmb X Y s t)
+      (Homeomorph.Set.prod (X.stratum ⁻¹' Iic s) (Y.stratum ⁻¹' Iic t)) :=
+  OrderedTriangulation.realizes_of_restrictProd X.triangulation Y.triangulation
     (P := X.subcomplex s) (Q := Y.subcomplex t)
     (f := X.faceVertexEmb s) (g := Y.faceVertexEmb t)
     ((X.prod Y).subcomplex_le ((s, t) : (X.prod Y).Idx))
@@ -665,7 +659,7 @@ def faceProdIso (s : X.Idx) (t : Y.Idx) :
     (X.prod Y).face ((s, t) : (X.prod Y).Idx) ⟶ (X.face s).prod (Y.face t) where
   toPLHomeomorph :=
     { toHomeomorph := Homeomorph.Set.prod (X.stratum ⁻¹' Iic s) (Y.stratum ⁻¹' Iic t)
-      isPLMap := (isPLMap_and_e_symm_val_faceProd X Y s t).1 }
+      isPLMap := (realizes_faceProd X Y s t).isPLMap }
   idxIso :=
     { Equiv.Set.prod (Iic s) (Iic t) with map_rel_iff' := Iff.rfl }
   stratum_apply' _ := (rfl)
@@ -678,7 +672,7 @@ theorem realizes_faceProdIso (s : X.Idx) (t : Y.Idx) :
       ((X.face s).prod (Y.face t)).triangulation (faceProdVertexEmb X Y s t)
       (faceProdIso X Y s t) :=
   -- `faceProdIso` is unfolded to its map of points by the elaborator.
-  OrderedTriangulation.realizes_iff.mpr (isPLMap_and_e_symm_val_faceProd X Y s t).2
+  realizes_faceProd X Y s t
 
 variable {X Y}
 
