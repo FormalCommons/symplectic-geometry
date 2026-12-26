@@ -171,8 +171,7 @@ theorem ContMDiffAt.exists_lipschitzOnWith_comp_symm {e : OpenPartialHomeomorph 
     (hh : ContMDiffAt 𝓘(𝕂, E') 𝓘(𝕂, F') 1 h (e.symm y)) :
     ∃ K : NNReal, ∃ t ∈ 𝓝 y, LipschitzOnWith K (h ∘ e.symm) t :=
   (contMDiffAt_iff_contDiffAt.1 <| hh.comp y <|
-    (contMDiffOn_symm_of_mem_maximalAtlas he).contMDiffAt
-      (e.open_target.mem_nhds hy)).exists_lipschitzOnWith
+    contMDiffAt_symm_of_mem_maximalAtlas he hy).exists_lipschitzOnWith
 
 end Lipschitz
 
