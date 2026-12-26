@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.InnerProductSpace.RealAdjoint
 public import TauCeti.Analysis.Sobolev.Strip.Jet
 public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
 
 /-!
@@ -146,7 +147,7 @@ theorem contDiff_reflectedAdjointCoeff_comp_inl {n : WithTop ℕ∞}
     (hB : ContDiff ℝ n fun z ↦ (a z).comp (inl ℝ F (F × F))) :
     ContDiff ℝ n fun z ↦ (reflectedAdjointCoeff a z).comp (inl ℝ F (F × F)) := by
   simp_rw [reflectedAdjointCoeff_comp_inl]
-  exact realAdjoint.contDiff.comp (hB.comp (contDiff_fst.neg.prodMk contDiff_snd))
+  exact realAdjoint.contDiff.comp hB.comp_neg_fst
 
 /-- On the slot of the value, the reflected adjoint field at `(s, t)` is the adjoint, for
 `Re ⟪·, ·⟫`, of the zero-order part of `a` at `(-s, t)`. -/
@@ -193,7 +194,7 @@ theorem contDiff_reflectedAdjointCoeff {n : WithTop ℕ∞} (ha : ContDiff ℝ n
   -- Naming `𝕜` lets the elaborator match the scalar ring instance of `adjointZeroth`'s type.
   have h : ContDiff ℝ n (adjointZeroth (F := F)) := ContinuousLinearMap.contDiff (𝕜 := ℝ) _
   simp_rw [funext (reflectedAdjointCoeff_eq_add a)]
-  exact contDiff_const.add (h.comp (ha.comp (contDiff_fst.neg.prodMk contDiff_snd)))
+  exact contDiff_const.add (h.comp ha.comp_neg_fst)
 
 /-- The reflected adjoint field is essentially bounded on the strip when `a` is. -/
 theorem memLp_top_reflectedAdjointCoeff (ha : MemLp a ⊤ stripMeasure) :
