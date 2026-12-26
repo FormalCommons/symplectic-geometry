@@ -37,7 +37,8 @@ at `x`.
 The proof composes the steps on stalks as `Slice/Transport.lean` does for
 `sheafCompose_map_pullbackPushforwardBaseChange_comp_sliceOrientationSheafIso_hom`: the base change
 morphism by `TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app`, the twist moved
-past the pushforward by `TopCat.Sheaf.stalkCompIso_ihom_stalkPushforward_sheafCompose_map_apply`,
+past the pushforward by `TopCat.Sheaf`'s
+`stalkCompIso_ihom_stalkPushforward_sheafPushforwardContinuousCompSheafComposeIso_hom_apply`,
 the slice isomorphism by `IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` (the
 boundary slice has empty boundary, so every point of it is interior), the boundary map of `T` by
 `SymplecticGeometry.stalkFunctor_map_orientationSheafBoundaryMap_comp_stalkSpecializes`, and the
@@ -169,9 +170,10 @@ private theorem stalkCompIso_hom_stalkPushforward_boundaryMap_comp_stalkPullback
       (TopCat.Sheaf.stalkFunctor_map_comp_hom_apply _ _ _ _))).trans ?_
   -- the twist and the base change morphism
   refine (congrArg (· ≫ (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) g O x).inv)
-    (TopCat.Sheaf.stalkCompIso_ihom_stalkPushforward_sheafCompose_map_apply Λ i'
-      ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-        h.subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp).app O) x _)).trans ?_
+    (open TopCat.Sheaf in
+      stalkCompIso_ihom_stalkPushforward_sheafPushforwardContinuousCompSheafComposeIso_hom_apply
+        Λ i' ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+          h.subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp).app O) x _)).trans ?_
   refine (Category.assoc _ _ _).trans ?_
   -- the base change morphism on stalks
   refine (whisker_eq _ (TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app

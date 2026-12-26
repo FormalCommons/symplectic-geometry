@@ -102,10 +102,11 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
   the isomorphism `G ∘ f_* F ≅ f_* (G ∘ F)` on sections, with its form for the inverse.
 * `TopCat.Sheaf.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_comp`:
   the same isomorphism on stalks, read through `TopCat.Presheaf.stalkPushforward`.
-* `TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom`:
+* In `TopCat.Sheaf`,
+  `stalkFunctor_map_sheafCompose_map_comp_sheafPushforwardContinuousCompSheafComposeIso_hom_app`:
   after the composite with `G` of a morphism `α : P ⟶ f_* F`, that isomorphism on stalks is `G`
   applied to the stalk map of `α` and to the comparison map; for the twist by a module, on germs,
-  `TopCat.Sheaf.stalkCompIso_ihom_stalkPushforward_sheafCompose_map_apply`.
+  `stalkCompIso_ihom_stalkPushforward_sheafPushforwardContinuousCompSheafComposeIso_hom_apply`.
 * `Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom`:
   the isomorphism `G ∘ F|_U ≅ (G ∘ F)|_U` on stalks, and its form for the twist by a module,
   `Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_ihom_germ_apply`.
@@ -480,7 +481,7 @@ through `TopCat.Presheaf.stalkCompIso` and the comparison map `TopCat.Presheaf.s
 of `f` at `x`, the morphism `G ∘ α` followed by the isomorphism `G ∘ f_* F ≅ f_* (G ∘ F)` is `G`
 applied to the stalk map of `α` and to the comparison map of `F`. -/
 @[reassoc]
-theorem stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom
+theorem stalkFunctor_map_sheafCompose_map_comp_sheafPushforwardContinuousCompSheafComposeIso_hom_app
     {P : Y.Sheaf A} {F : X.Sheaf A} (α : P ⟶ (pushforward A f).obj F) (x : X)
     [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G] [PreservesColimitsOfShape (OpenNhds (f x))ᵒᵖ G] :
     (TopCat.Presheaf.stalkFunctor B (f x)).map ((sheafCompose _ G).map α).hom ≫
@@ -499,17 +500,20 @@ theorem stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCo
     (stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_comp G f F x)).trans
     (TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc G (f x) α _)
 
+end PushforwardStalk
+
+section PushforwardIhom
+
+variable {k : Type u} [CommRing k] (L : ModuleCat.{u} k) {X Y : TopCat.{u}} (f : X ⟶ Y)
+
 /-- The form of
-`stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom` on
+`stalkFunctor_map_sheafCompose_map_comp_sheafPushforwardContinuousCompSheafComposeIso_hom_app` on
 germs for the twist `Hom(L, -)` of sheaves of modules by a module `L`, with germs of `Hom(L, -)`
 read as linear maps through `TopCat.Presheaf.stalkCompIso`: for a morphism `α : P ⟶ f_* F` and a
 germ `t` of `Hom(L, P)` at `f x`, the twist of `α`, the identification
 `Hom(L, f_* F) ≅ f_* Hom(L, F)` and the comparison map of `f` at `x` send `t` to the linear map of
 `t` followed by the stalk map of `α` and the comparison map of `F`. -/
-theorem stalkCompIso_ihom_stalkPushforward_sheafCompose_map_apply
-    {k : Type u} [CommRing k] (L : ModuleCat.{u} k) {X Y : TopCat.{u}} (f : X ⟶ Y)
-    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)]
-    [(Opens.grothendieckTopology Y).HasSheafCompose (ihom L)]
+theorem stalkCompIso_ihom_stalkPushforward_sheafPushforwardContinuousCompSheafComposeIso_hom_apply
     {P : Y.Sheaf (ModuleCat.{u} k)} {F : X.Sheaf (ModuleCat.{u} k)}
     (α : P ⟶ (pushforward _ f).obj F) (x : X)
     [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L)]
@@ -529,7 +533,7 @@ theorem stalkCompIso_ihom_stalkPushforward_sheafCompose_map_apply
   -- the left side is the composite of the lemma applied to `t`, written out as nested
   -- applications, which is `ConcreteCategory.comp_apply` read backwards
   refine (ConcreteCategory.congr_hom
-    (stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom
+    (stalkFunctor_map_sheafCompose_map_comp_sheafPushforwardContinuousCompSheafComposeIso_hom_app
       (ihom L) f α x) t).trans ?_
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
   -- terms, not `rw`: the target of the stalk map of `α` and the source of the comparison map
@@ -537,7 +541,7 @@ theorem stalkCompIso_ihom_stalkPushforward_sheafCompose_map_apply
   exact (ModuleCat.ihom_map_apply _ _).trans
     ((congrArg (· ≫ _) (ModuleCat.ihom_map_apply _ _)).trans (Category.assoc _ _ _))
 
-end PushforwardStalk
+end PushforwardIhom
 
 section Pullback
 

@@ -49,7 +49,8 @@ linear map `L → (orientationSheaf k T I)_y`, goes to the element of
 cancelled, attaches to it. Its proof puts together the stalk lemmas of the steps:
 `SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_pullbackOrientationSheafIso_hom`, read in
 local homology, for the first step;
-`TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom`
+`TopCat.Sheaf`'s
+`stalkFunctor_map_sheafCompose_map_comp_sheafPushforwardContinuousCompSheafComposeIso_hom_app`
 for the first two, with the twist; and for the last two
 `SymplecticGeometry.stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom`
 and
@@ -239,7 +240,8 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
                 ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
                   (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf y) := by
     exact
-      TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom
+      open TopCat.Sheaf in
+      stalkFunctor_map_sheafCompose_map_comp_sheafPushforwardContinuousCompSheafComposeIso_hom_app
         (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
         (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
         (h.pullbackOrientationSheafIso k).hom y
