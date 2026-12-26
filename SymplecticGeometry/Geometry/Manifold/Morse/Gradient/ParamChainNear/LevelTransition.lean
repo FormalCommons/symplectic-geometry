@@ -238,8 +238,8 @@ theorem eventually_flowTransition_neg_mgradient_level_of_apply_eq
   have hcomp := flowTransition_comp_eventuallyEq (g := f) hv (hc.mem_flowDomain t₁ x)
     (by rw [hΦ]) (hc.mem_flowDomain (T - t₁) _) (by rw [hΦ, hz₂]) hh hgv
   rw [add_sub_cancel] at hcomp
-  have hT := eventually_flowTransition_eq_flowOf hv (hc.mem_flowDomain T x) (by rwa [hΦ])
-    (by rwa [hΦ])
+  have hT := eventually_flowTransition_eq_flowOf (v := -mgradient 𝓘(ℝ, E) f) (g := h) (T := T)
+    (p := x)
   filter_upwards [hA, hC, hcomp, hT] with y hyA hyC hycomp hyT hy
   refine ⟨hyA.2, ?_, (hyC hy).symm, ?_⟩
   · rw [flowTransition_apply, hΦ]

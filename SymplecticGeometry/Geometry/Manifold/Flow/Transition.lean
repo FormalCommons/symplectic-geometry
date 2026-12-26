@@ -25,9 +25,11 @@ of `R`.
 The transition is `C¹` at `p` (`TauCeti.contMDiffAt_one_flowTransition`), so a map `C¹` at `q`,
 composed with it and read in the extended chart at `p`, is `C¹` at the point of `p`.
 
-When the level of `g` is transverse to the flow at `q`, the transition agrees near `p` with the
-flow for time `T` at each point that this flow carries into the level, since the hitting time
-there is unique (`TauCeti.eventually_eq_flowHittingTime_iff`). This is the time-`T` form of Tau
+Near `p`, the transition agrees with the flow for time `T` at each point that this flow carries
+into the level of `g` through `q`, with no hypothesis on `v` or `g`: either the transition is
+that flow outright (`TauCeti.flowTransition_eq_flowOf_or_transverse`), or the level is
+transverse at `q` and the hitting time near `p` is unique
+(`TauCeti.eventually_eq_flowHittingTime_iff`). This is the time-`T` form of Tau
 Ceti's `TauCeti.eventually_flowTransition_zero`, whose proof it follows.
 
 ## Main results
@@ -97,16 +99,15 @@ theorem ContMDiffAt.comp_flowTransition_extChartAt_symm
   exact (hR.comp_of_eq (contMDiffAt_one_flowTransition hv hT)
     ((flowTransition_self v g T p).trans hq)).comp_of_eq hσ (extChartAt_to_inv p)
 
-/-- **On the level, the transition is the time map.** Let `v` be a `C¹` vector field, `(T, p)` in
-its flow domain, and `g` `C¹` at `flowOf v T p` with derivative along `v` nonzero there. Then for
-every `z` near `p` that the flow for time `T` carries into the level of `g` through
-`flowOf v T p`, the transition `flowTransition v g T p` sends `z` to `flowOf v T z`. -/
-theorem eventually_flowTransition_eq_flowOf
-    (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hT : (T, p) ∈ flowDomain v)
-    {g : M → ℝ} (hg : ContMDiffAt I 𝓘(ℝ) 1 g (flowOf v T p))
-    (hgv : mvfderiv I g (flowOf v T p) (v (flowOf v T p)) ≠ 0) :
+/-- **On the level, the transition is the time map.** For every `z` near `p` that the flow for
+time `T` carries into the level of `g` through `flowOf v T p`, the transition
+`flowTransition v g T p` sends `z` to `flowOf v T z`. -/
+theorem eventually_flowTransition_eq_flowOf {g : M → ℝ} :
     ∀ᶠ z in 𝓝 p, g (flowOf v T z) = g (flowOf v T p) →
       flowTransition v g T p z = flowOf v T z := by
+  rcases flowTransition_eq_flowOf_or_transverse (v := v) (g := g) (T := T) (p := p) with
+    h | ⟨hv, hT, hg, hgv⟩
+  · exact Eventually.of_forall fun z _ ↦ by rw [h]
   have hpair : Tendsto (fun z : M ↦ (T, z)) (𝓝 p) (𝓝 (T, p)) :=
     (continuous_const.prodMk continuous_id).tendsto p
   filter_upwards [hpair.eventually (eventually_eq_flowHittingTime_iff hv hT hg hgv)]
