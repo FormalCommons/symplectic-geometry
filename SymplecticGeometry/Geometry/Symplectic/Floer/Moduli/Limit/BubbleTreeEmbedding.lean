@@ -36,6 +36,9 @@ when no new child is given to the image of a level.
   spheres that keeps parents, bubbling points and spheres.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsFullSubtreeEmbedding`: an embedding of a tree with
   spheres as a full subtree.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsChildCovering`: a map of levels that keeps the
+  bubbling points away from the root, the images having no children but images of children; a
+  full subtree embedding is one (`IsFullSubtreeEmbedding.isChildCovering`).
 
 ## References
 
@@ -133,6 +136,25 @@ theorem IsFullSubtreeEmbedding.parent_eq_some_iff {R : BubbleLevelTree w₀}
     exact ⟨j', hj', rfl⟩
   · rintro ⟨j', hj', rfl⟩
     exact h.parent_eq j' j hj'
+
+/-- **A map of levels that covers the children of its images.** The map `f` of the levels of `S`
+into those of `R` keeps the bubbling point of every level other than the root of `S`, and every
+child in `R` of the image of a level of `S` is the image of a child of that level. Nothing is said
+of parents, of injectivity or of spheres: these are the two clauses of `IsFullSubtreeEmbedding`
+that a placement of moving points in `R` through `f` needs. -/
+structure IsChildCovering (R : BubbleLevelTree w₀) (S : BubbleLevelTree w₁) (f : S.ι → R.ι) :
+    Prop where
+  /-- A level of `S` other than its root keeps its bubbling point in `R`. -/
+  w_eq : ∀ j, j ≠ S.root → R.w (f j) = S.w j
+  /-- The children in `R` of the image of a level of `S` are images of its children. -/
+  exists_eq_of_parent_eq_some :
+    ∀ j r, R.parent r = some (f j) → ∃ j', S.parent j' = some j ∧ r = f j'
+
+/-- A full subtree embedding covers the children of its images. -/
+theorem IsFullSubtreeEmbedding.isChildCovering {R : BubbleLevelTree w₀}
+    {U : R.ι → OnePoint ℂ → M} {S : BubbleLevelTree w₁} {V : S.ι → OnePoint ℂ → M}
+    {ι : S.ι ↪ R.ι} (h : R.IsFullSubtreeEmbedding U S V ι) : R.IsChildCovering S ι :=
+  ⟨h.w_eq, h.exists_eq_of_parent_eq_some⟩
 
 /-- **Pinning the root of a full subtree elsewhere.** The embedding `ι` makes `S.recenter w₂` a
 full subtree of `R` exactly when it makes `S` one: the two trees differ only in the bubbling point
