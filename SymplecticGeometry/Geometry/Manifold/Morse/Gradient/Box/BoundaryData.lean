@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Algebra.Order.Archimedean.Basic
 import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.BoundaryData
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
 import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
