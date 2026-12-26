@@ -18,7 +18,7 @@ Let `a` be a sphere component of Floer trajectories, read through diffeomorphism
 of the Riemann sphere and the restriction `c` of a Möbius transformation to `ℂ`, with a limit
 in that chart
 (`SymplecticGeometry.Floer.ChartBubbleTreeLimit`) and, at a bubbling point `z` of it, a balanced
-tree `T` of spheres, attached to each other and to the limit sphere. Let `b` be children of `a`
+tree `T` of spheres, attached to each other. Let `b` be children of `a`
 whose points on `a` tend to `z`, and whose values at their node toward `a` converge.
 `TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level_and_eq_sphere`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeLevel.lean`) finds, along one
@@ -27,11 +27,12 @@ in which its point falls: the neck between `z` and the root of `T`, or the neck 
 `i` and its child level `j` found at the bubbling point `T.w j` of `i`.
 
 This file gives the limit at the node of a child in a neck. In the root neck it is the value of
-the limit sphere of `a` at `z`, which is also the value of the root sphere of `T` at `∞`. In the
-neck below `j`, it is the value of the sphere of `i` at `T.w j`, which is also the value of the
-sphere of `j` at `∞`. These equalities are what a constant level at that value needs to stay
-attached when it is inserted between the level above (the limit sphere of `a`, for the root
-neck) and the level below (the root of `T`, or `j`), at `z`, or at `T.w j`, on the level above,
+the root sphere of `T` at `∞`, which is the value of the limit sphere of `a` at `z` when `T` is
+attached to that sphere, as `SymplecticGeometry.Floer.ChartBubbleTreeLimit.hasAttachedBubbleTree`
+gives. In the neck below `j`, it is the value of the sphere of `i` at `T.w j`, which is also the
+value of the sphere of `j` at `∞`. These equalities are what a constant level at that value needs
+to stay attached when it is inserted between the level above (the limit sphere of `a`, for the
+root neck) and the level below (the root of `T`, or `j`), at `z`, or at `T.w j`, on the level above,
 with the level below and the child as its children. This file proves only the equalities; it
 does not build the inserted level.
 
@@ -67,7 +68,7 @@ gaps are bounded by any positive function of the limit point of the simplex.
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_some`:
   along one subsequence, every child is seen at a finite point off the bubbling points of a level
   of `T`, with its limit at the node the value of the sphere of that level there, or falls in the
-  root neck, with that limit the value of the limit sphere of `a` at `z`, or falls in the neck
+  root neck, with that limit the value of the root sphere of `T` at `∞`, or falls in the neck
   below a level `j`, with that limit the value of the sphere of the parent level at `T.w j` and of
   the sphere of `j` at `∞`.
 
@@ -105,8 +106,7 @@ restriction `c` to `ℂ` of a Möbius transformation, in the real coordinates
 `Complex.equivRealProdCLM`. Let `L` be a `ChartBubbleTreeLimit` of these readings, for `J₀`, a
 limit `v₀`, a radius `ρ` and a gap `η < δ₀`, `z` a bubbling point of `L` in the disc of radius
 `ρ`, and `T` a tree of spheres of the readings for `J₀`, with the root at `z`, centres `0`, scales
-`1` and the mass of `z`, balanced for `η`, whose spheres are attached to each other and whose
-root sphere takes at `∞` the value `v₀ z`, as `ChartBubbleTreeLimit.hasAttachedBubbleTree` gives.
+`1` and the mass of `z`, balanced for `η`, whose spheres are attached to each other.
 Let `b k ν`, for `k` in a countable type, be children of `a ν`, read through `g' k ν` with their
 node toward `a ν` at `∞`, whose values there tend to `v k`, and let `y k ν`, tending to `z`, be
 the point of `b k ν` on `a ν` in the chart, eventually.
@@ -116,16 +116,15 @@ Then there is one subsequence `φ` along which, for every `k`, one of the follow
 
 * the readings of `y k` at a level `i` tend to a point `q` that is not a bubbling point of `i`,
   and `v k` is the value of the sphere of `i` at `q`;
-* the readings at the root of `T` tend to `∞`, and `v k` is the value `v₀ z` of the limit at `z`,
-  which is also the value of the root sphere at `∞`;
+* the readings at the root of `T` tend to `∞`, and `v k` is the value of the root sphere at `∞`;
 * the readings at a level `i` tend to a bubbling point `T.w j` of `i`, with child level `j`,
   while the readings at `j` tend to `∞`, and `v k` is the value of the sphere of `i` at `T.w j`,
   which is also the value of the sphere of `j` at `∞`.
 
 In the last two cases, these equalities are those that a constant level at `v k`, found at `z`
 on the limit (or at `T.w j` on `i`), with the root of `T` (or `j`) and the children in that
-neck as its children, needs for the spheres to stay attached; the theorem does not build that
-level. -/
+neck as its children, needs for the spheres to stay attached, in the root neck once the root
+sphere takes the value `v₀ z` at `∞`; the theorem does not build that level. -/
 theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) (J₀ : SmoothAlmostComplexStructure I M) :
     ∃ δ₀ > 0, ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
@@ -145,7 +144,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
       ∀ (T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
           (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (c (equivRealProdCLM.symm y))))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.m z)),
-      T.IsBalanced η → T.IsAttached T.sphere → T.sphere T.root ∞ = v₀ (equivRealProdCLM.symm z) →
+      T.IsBalanced η → T.IsAttached T.sphere →
       ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ k, Tendsto (y k) atTop (𝓝 z)) →
       (∀ k, ∀ᶠ ν in atTop, g ν (c (equivRealProdCLM.symm (y k ν))) =
         (x ν).domain.flagPointToward (a ν) (b k ν)) →
@@ -153,7 +152,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
         (∃ i, ∃ q ∉ T.Z i, Tendsto (fun n ↦ T.levelCoord i (φ n) (y k (φ n))) atTop (𝓝 q) ∧
           v k = T.sphere i (equivRealProdCLM.symm q)) ∨
         (Tendsto (fun n ↦ ‖T.levelCoord T.root (φ n) (y k (φ n))‖) atTop atTop ∧
-          v k = v₀ (equivRealProdCLM.symm z) ∧ v k = T.sphere T.root ∞) ∨
+          v k = T.sphere T.root ∞) ∨
         ∃ i j, T.parent j = Option.some i ∧ T.w j ∈ T.Z i ∧
           Tendsto (fun n ↦ T.levelCoord i (φ n) (y k (φ n))) atTop (𝓝 (T.w j)) ∧
           Tendsto (fun n ↦ ‖T.levelCoord j (φ n) (y k (φ n))‖) atTop atTop ∧
@@ -165,7 +164,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
   obtain ⟨δ₂, hδ₂, hpar⟩ :=
     JHSimplex.exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint σ he he_inj J₀ 2
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun x a κ _ b hab g hg g' hg' v hv c hc δ η v₀ ρ L hη z hz
-    hzρ T hTb hTa hTr y hyz hy ↦ ?_⟩
+    hzρ T hTb hTa y hyz hy ↦ ?_⟩
   -- The values of `a` at the point of a child converge to the limit of the child.
   have hva (k : κ) : Tendsto (fun ν ↦ (x ν).sphereMap (a ν).property
       (g ν (c (equivRealProdCLM.symm (y k ν))))) atTop (𝓝 (v k)) :=
@@ -186,7 +185,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
     (fun φ _ T' hT' _ _ hij _ hi hj ↦ hpar (w := fun m p ↦ (x (φ m)).sphereMap (a (φ m)).property
       (g (φ m) p)) (hw φ) (hhol φ) hc (hη.trans_le (min_le_right _ _)) (L.subset_ball hz) T' hT'
       hij hi hj)
-  exact ⟨φ, hφ, fun k ↦ (h k).imp id (Or.imp_left fun ⟨hr, hv'⟩ ↦ ⟨hr, hv'.trans hTr, hv'⟩)⟩
+  exact ⟨φ, hφ, h⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

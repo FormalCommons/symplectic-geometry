@@ -813,7 +813,7 @@ twice), so `f_*` is a homotopy equivalence.
 
 The steps, in building order:
 
-1. **Subdivided cells**, `ChainModel/Cell/Subdivision.lean`.
+1. **Subdivided cells**, `ChainModel/Cell/Subdivision/Basic.lean`.
    `PLCell.subdivision X`: the cell with the space and strata of `X`,
    triangulated by the barycentric subdivision of its triangulation with
    the vertices ordered by the order dual of a `LinearExtension` of

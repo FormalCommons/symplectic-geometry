@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Basic
 
 /-!
 # Compatible triangulations of an MF-set
