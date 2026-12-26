@@ -390,6 +390,138 @@ theorem chartOrientationSheafBoundaryMap_of_eq_zero (I : Finset A)
         Limits.comp_zero, Limits.zero_comp])]
   simp
 
+/-- **The raw boundary map on `Z_I` on sections.** Over an open `W` of `Z_I`, with the sections of
+the pushforward along `j'_I` read over `j'_I⁻¹ W` through `TopCat.Sheaf.pushforwardObjObjIso`,
+the raw map `regZeroSetOrientationSheafBoundaryMap` sends a linear map `φ` from `k ⊗ o_(E_I)` to
+the sections over `W` to `φ` followed by the map on sections of the pullback to `Z_I` of
+`regLocusOrientationSheafBoundaryMap` and of the base change morphism. -/
+theorem regZeroSetOrientationSheafBoundaryMap_hom_app_comp_pushforwardObjObjIso_hom
+    (I : Finset A) (W : Opens (𝒜.regZeroSet I)) :
+    (𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom.app (op W) ≫
+        (Sheaf.pushforwardObjObjIso (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I)) _ W).hom =
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+        (((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).map
+            (𝒜.regLocusOrientationSheafBoundaryMap k I) ≫
+          (Sheaf.pullbackPushforwardBaseChange _
+            (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)).app _).hom.app (op W) ≫
+          (Sheaf.pushforwardObjObjIso (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I) W).hom) := by
+  rw [regZeroSetOrientationSheafBoundaryMap_def]
+  have h := Sheaf.sheafPushforwardContinuousCompSheafComposeIso_hom_comp_pushforwardObjObjIso_hom
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+      (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I) W
+  refine (Category.assoc _ _ _).trans ((congrArg (CategoryStruct.comp _) h).trans ?_)
+  rw [sheafCompose_map_hom, Functor.whiskerRight_app]
+  -- the two middle objects agree only after unfolding the pushforward
+  exact (Functor.map_comp _ _ _).symm
+
+/-- **The boundary map of the chart orientation sheaves on sections.** Let `U` be open in `V_I`
+and `s` a section of `𝓛_I` over `U`. Read the image of `s` under
+`chartOrientationSheafBoundaryMap`, a section of `𝓛^∂_I` over `i_I⁻¹ U`, as a section of
+`o_(X^∂_I^reg) ⊗ o_(E_I)^∨` over the preimage of `i_I⁻¹ U` in `Z^∂_I`, through
+`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`. It is `(-1)^(e_I)` times
+the image under the raw map `regZeroSetOrientationSheafBoundaryMap` of the section of
+`o_(X_I^reg) ⊗ o_(E_I)^∨` that `s` is, read over `j'_I⁻¹` of the preimage of `U` in `Z_I` and
+restricted along the equality of that open with the first one. -/
+theorem chartOrientationSheafBoundaryMap_hom_app_apply (I : Finset A)
+    (U : Opens (TopCat.of (𝒜.footprint I))) (s : (𝒜.chartOrientationSheaf k I).obj.obj (op U)) :
+    ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
+        k I).invariantPushforwardObjEquiv
+      (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I)
+      ((Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj U)
+      ((eqToHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def
+          k I)).hom.app _
+        ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) U).hom
+          ((𝒜.chartOrientationSheafBoundaryMap k I).hom.app (op U) s))) :
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf
+            k I)).obj.obj _) =
+      ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) •
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf
+            k I)).obj.map (eqToHom (show op ((Opens.map (ofHom
+                (𝒜.regZeroSetBoundaryAtlasInclusion I))).obj
+                ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj U)) =
+              op ((Opens.map (ofHom
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))).obj
+                ((Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj U)) by
+              rw [← Opens.map_comp_obj, ← Opens.map_comp_obj,
+                𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion I]))
+          ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))
+              ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I))
+              ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj U)).hom
+            ((𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom.app _
+              ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+                (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U
+                ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ s)))) := by
+  have hsmul : ∀ {Y : TopCat.{w}} {F G : Y.Sheaf (ModuleCat.{w} k)} (c : ℤ) (f : F ⟶ G)
+      (U : (Opens Y)ᵒᵖ) (x : F.obj.obj U), (c • f).hom.app U x = c • f.hom.app U x := by
+    intro Y F G c f U x
+    rw [← ObjectProperty.ι_map, Functor.map_zsmul, NatTrans.app_zsmul]
+    simp
+  have h1 := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
+    k I).coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIsoOfComm_hom_app_apply
+    (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I)) (ofHom (𝒜.regZeroSetFootprint I))
+    (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))
+    (ofHom (𝒜.footprintBoundaryInclusion I))
+    (𝒜.regZeroSetBoundaryAtlasInclusion_restrictAction I)
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I)
+    (𝒜.regZeroSetFootprint_restrictAction I)
+    (𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion I) U
+    ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
+      ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
+        k I).invariantPushforward
+        (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I))
+      U).hom
+      (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
+        k I).invariantPushforwardPushforwardIsoOfComm
+        (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I)) (ofHom (𝒜.regZeroSetFootprint I))
+        (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))
+        (ofHom (𝒜.footprintBoundaryInclusion I))
+        (𝒜.regZeroSetBoundaryAtlasInclusion_restrictAction I)
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I)
+        (𝒜.regZeroSetFootprint_restrictAction I)
+        (𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion I)).inv.hom.app (op U)
+        (EquivariantStructure.invariantPushforwardMap (ofHom (𝒜.regZeroSetFootprint I))
+          (𝒜.regZeroSetFootprint_restrictAction I) _
+          (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap k I) |>.hom.app (op U)
+          ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ s))))
+  rw [Iso.hom_inv_id_apply, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
+    ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id,
+    ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app, ConcreteCategory.id_apply,
+    EquivariantStructure.coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply]
+    at h1
+  have hF : ∀ {V W : (Opens (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I))ᵒᵖ}
+      (p : V = W) (q : W = V) (x : _),
+      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)).obj.map
+          (eqToHom q)
+        (((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)).obj.map
+          (eqToHom p) x) = x := by
+    intro V W p q x
+    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, eqToHom_trans, eqToHom_refl,
+      CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
+  rw [chartOrientationSheafBoundaryMap_def, hsmul, map_zsmul, map_zsmul, map_zsmul,
+    Submodule.coe_smul_of_tower, h1, hF]
+  congr 3
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    ConcreteCategory.comp_apply]
+  rw [← ConcreteCategory.comp_apply (((Sheaf.pushforward _ _).map _).hom.app _),
+    Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom, ConcreteCategory.comp_apply]
+  have hE : ∀ {P Q : (TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)).Sheaf
+      (ModuleCat.{w} k)} (p : P = Q) (q : Q = P) (W) (x : P.obj.obj W),
+      (eqToHom q).hom.app W ((eqToHom p).hom.app W x) = x := by
+    rintro P Q rfl q W x
+    simp
+  -- the middle object is `chartOrientationSheaf` on one side and its definition on the other
+  exact hE _ _ _ _
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end
