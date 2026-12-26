@@ -181,7 +181,8 @@ theorem eventually_levelNormalCoord_chainLevelPoints_eq
     exact hqs
   have hinv := (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ (w j))).left_inv hsrc'
   rw [NegGradientBoxChart.levelNormalCoord_def]
-  simp only [hinv]
+  simp only [NegGradientBoxChart.carriedBoxCoord_fst, NegGradientBoxChart.carriedBoxCoord_snd,
+    hinv]
   rw [← hex, ← hent, hfR, sub_self]
 
 /-- **The exit and entrance points of the chains of the ends at every break, and the normal

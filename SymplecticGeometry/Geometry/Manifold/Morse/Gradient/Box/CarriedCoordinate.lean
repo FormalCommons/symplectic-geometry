@@ -69,9 +69,13 @@ coordinate and the stable set. No nondegeneracy of `c` is needed for this.
 
 Both coordinates of the box, carried by the transition `flowTransition (-∇f) h s z` for any
 time `s` from `z` to a point of the box and read in the extended chart at `z`, make up the
-map `B.carriedBoxCoord h s z`. It is `C¹` at the point of `z`, so Lipschitz near that point
-(`ContDiffAt.exists_lipschitzOnWith`). The gluing through several boxes uses it for the box on
-either side of a level (`ParamChainNear/LevelNormal/Basic.lean`).
+map `B.carriedBoxCoord h s z`, whose components are the two carried coordinates above
+(`NegGradientBoxChart.carriedBoxCoord_fst` and `NegGradientBoxChart.carriedBoxCoord_snd`). It
+is `C¹` at the point of `z`, so Lipschitz near that point (`ContDiffAt.exists_lipschitzOnWith`).
+The gluing through several boxes uses it for the box on either side of a level
+(`ParamChainNear/LevelNormal/Basic.lean`), and for the one box next to an end level
+(`ParamChainNear/LevelNormal/End.lean`): the normal coordinates of these levels are built from
+its components.
 
 ## Main definitions
 
@@ -290,6 +294,24 @@ theorem carriedBoxCoord_def (h : M → ℝ) (s : ℝ) (z : M) :
           ((extChartAt 𝓘(ℝ, E) z).symm x)),
         B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h s z
           ((extChartAt 𝓘(ℝ, E) z).symm x))) := (rfl)
+
+/-- The first component of the carried box coordinates is the stable coordinate of the box at
+the point that the transition takes `x` to. -/
+theorem carriedBoxCoord_fst (h : M → ℝ) (s : ℝ) (z : M) (x : E) :
+    (B.carriedBoxCoord h s z x).1 =
+      letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h s z
+        ((extChartAt 𝓘(ℝ, E) z).symm x)) := by
+  rw [carriedBoxCoord_def]
+
+/-- The second component of the carried box coordinates is the unstable coordinate of the box at
+the point that the transition takes `x` to. -/
+theorem carriedBoxCoord_snd (h : M → ℝ) (s : ℝ) (z : M) (x : E) :
+    (B.carriedBoxCoord h s z x).2 =
+      letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h s z
+        ((extChartAt 𝓘(ℝ, E) z).symm x)) := by
+  rw [carriedBoxCoord_def]
 
 /-- **The carried box coordinates of one box are `C¹`.** Let the negative gradient flow carry `z`
 at time `s` to the point `B.read y` of the box of `B`, with `B.addL y` in the target of the chart.

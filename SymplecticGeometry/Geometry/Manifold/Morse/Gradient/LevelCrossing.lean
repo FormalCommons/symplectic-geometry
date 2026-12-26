@@ -34,8 +34,6 @@ for an unbroken trajectory it is the transit time of
 * `SymplecticGeometry.contMDiffAt_levelCrossingTime_negGradientFlow`: the crossing time is `C^n`
   for a `C^(n+1)` function, `1 ≤ n`, at a point that is not critical and whose orbit meets the
   level.
-* `SymplecticGeometry.NegGradientBoxChart.eventually_addL_mem_target`: small boxes of
-  `B.stable × B.unstable` lie, through `(x, y) ↦ x + y`, in the target of the chart of `B`.
 * `SymplecticGeometry.NegGradientBoxChart.exists_lipschitzOnWith_comp_symm`: a map from `M` to a
   normed space that is `C¹` at a point of the target of a box chart is Lipschitz near it when read
   in that chart on `B.stable × B.unstable`, by `ContMDiffAt.exists_lipschitzOnWith_comp_symm`.
@@ -96,24 +94,6 @@ theorem contMDiffAt_levelCrossingTime_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
 namespace NegGradientBoxChart
 
 variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
-
-/-- **Small boxes lie in the target of a box chart**: for every small `δ > 0`, the map `B.addL`,
-`x ↦ x.1 + x.2`, maps the box `‖x.1‖, ‖x.2‖ ≤ δ` of `B.stable × B.unstable` into the target of
-the chart `B.q`. -/
-theorem eventually_addL_mem_target :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∀ᶠ δ in 𝓝[>] (0 : ℝ),
-      MapsTo B.addL (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) B.q.target := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have h0 : B.addL 0 ∈ B.q.target := by
-    rw [map_zero, ← B.apply_self]
-    exact B.q.map_source B.mem_source
-  obtain ⟨r, hr, hrt⟩ := Metric.mem_nhds_iff.1
-    (B.addL.continuous.continuousAt.preimage_mem_nhds (B.q.open_target.mem_nhds h0))
-  filter_upwards [Ioo_mem_nhdsGT hr] with δ hδ x hx
-  refine hrt (mem_ball_zero_iff.2 ?_)
-  rw [Prod.norm_def]
-  exact (max_le (mem_closedBall_zero_iff.1 hx.1) (mem_closedBall_zero_iff.1 hx.2)).trans_lt hδ.2
 
 /-- **A `C¹` map read in a box chart is locally Lipschitz.** Let `B` be a box chart at `c` and
 `x₀ ∈ B.stable × B.unstable` a point whose sum `B.addL x₀` lies in the target of the chart `B.q`.
