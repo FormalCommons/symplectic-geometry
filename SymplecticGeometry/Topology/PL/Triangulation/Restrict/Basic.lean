@@ -31,9 +31,11 @@ The set `A` is a parameter, given with a proof that it is this image, so that a 
 in another way, such as a closed stratum of a cell, can be used as it is.
 
 In barycentric coordinates the triangulation homeomorphism of the restriction pushes the weights
-forward along the inclusion of vertices (`OrderedTriangulation.restrict_e_symm_val`). So the
-inclusion `A → M` and the inclusion between the restrictions to nested subcomplexes are linear in
-coordinates, hence piecewise linear by `OrderedTriangulation.Realizes.isPLMap`; the
+forward along the inclusion of vertices (`OrderedTriangulation.restrict_e_symm_val`): the
+inclusion of vertices realizes the inclusion `A → M`
+(`OrderedTriangulation.realizes_restrict_val`). So the inclusion `A → M` and the inclusion
+between the restrictions to nested subcomplexes are linear in coordinates, hence piecewise linear
+by `OrderedTriangulation.Realizes.isPLMap`; the
 restriction to the whole complex is piecewise-linearly homeomorphic to `s`.
 
 Conversely, piecewise linearity can be checked on the restrictions to finitely many subcomplexes
@@ -56,6 +58,8 @@ glue along such pieces (`Geometry.SimplicialComplex.isPLOn_of_space_cover`).
 * `OrderedTriangulation.mem_restrict_K_iff`: the faces of the restricted complex.
 * `OrderedTriangulation.restrict_e_symm_val`: the barycentric coordinates of a point of `A` for
   the restriction are those for `s`.
+* `OrderedTriangulation.realizes_restrict_val`: the inclusion of vertices realizes the inclusion
+  `A → M`.
 * `OrderedTriangulation.isPLMap_restrict_val`: the inclusion `A → M` is piecewise linear.
 * `OrderedTriangulation.isPLMap_restrict_inclusion`: the inclusion between the restrictions to
   nested subcomplexes is piecewise linear.
@@ -145,28 +149,31 @@ theorem symm_restrict_e_val (y : Realization (s.restrict P hP A hA).K) :
   rw [coe_restrict_e_apply, Homeomorph.symm_apply_apply]
   exact PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron_val hP y
 
+/-- **The inclusion of vertices realizes the inclusion of the restricted set.** The inclusion
+`Subtype.val` of the vertices of `P` into those of `s` realizes the inclusion of `A` into `M`, for
+the restriction of `s` to `P` and `s`. -/
+theorem realizes_restrict_val : (s.restrict P hP A hA).Realizes s Subtype.val Subtype.val :=
+  realizes_iff_forall_realization.mpr (s.symm_restrict_e_val hP hA)
+
 /-- **The barycentric coordinates of the restriction.** Pushed forward along the inclusion of
 vertices, the barycentric coordinates of a point `x` of `A` for the restriction of `s` are those
 of `x` for `s`. -/
 theorem restrict_e_symm_val (x : A) :
     Finsupp.mapDomain (Subtype.val : P.vertices → s.ι)
-        ((s.restrict P hP A hA).e.symm x).val = (s.e.symm x).val := by
-  rw [← symm_restrict_e_val, Homeomorph.apply_symm_apply]
+        ((s.restrict P hP A hA).e.symm x).val = (s.e.symm x).val :=
+  (realizes_iff.mp (s.realizes_restrict_val hP hA) x).symm
 
 /-- The face that supports the barycentric coordinates of a point `x` of `A` for the restriction
 of `s`, mapped into the vertices of `s`, is the face that supports those of `x` for `s`. -/
 theorem map_support_restrict_e_symm (x : A) :
     ((s.restrict P hP A hA).e.symm x).val.support.map (Function.Embedding.subtype _) =
-      (s.e.symm x).val.support := by
-  classical
-  refine (Finset.map_eq_image _ _).trans ?_
-  rw [← s.restrict_e_symm_val hP hA x]
-  exact (Finsupp.mapDomain_support_of_injective Subtype.val_injective _).symm
+      (s.e.symm x).val.support :=
+  (Finset.map_eq_image _ _).trans ((s.realizes_restrict_val hP hA).support_e_symm_val x).symm
 
 /-- The inclusion of `A` into `M` is piecewise linear from the restriction of `s` to `P`
 to `s`. -/
 theorem isPLMap_restrict_val : (s.restrict P hP A hA).IsPLMap s Subtype.val :=
-  (realizes_iff_forall_realization.mpr (s.symm_restrict_e_val hP hA)).isPLMap
+  (s.realizes_restrict_val hP hA).isPLMap
 
 /-- For subcomplexes `P ≤ Q` of `s.K` and the sets `A ⊆ B` of points supported on them, the
 inclusion of `A` into `B` is piecewise linear from the restriction of `s` to `P` to that to
