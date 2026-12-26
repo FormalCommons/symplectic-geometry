@@ -125,6 +125,16 @@ theorem coordFaceBarycenter_injective : Injective K.coordFaceBarycenter := fun �
   rw [Subtype.ext_iff, ← support_faceBarycenter K σ, ← support_faceBarycenter K τ,
     DFunLike.coe_injective h]
 
+variable {K} in
+/-- Restricting coordinates along an embedding of vertices `f : κ ↪ ι` sends the barycenter of a
+face `σ` of `K` that is the image of a face `τ` of `L` to the barycenter of `τ`. -/
+theorem coordFaceBarycenter_comp_of_val_eq_map {κ : Type*} {L : AbstractSimplicialComplex κ}
+    (f : κ ↪ ι) {σ : Face K} {τ : Face L} (h : σ.val = τ.val.map f) :
+    K.coordFaceBarycenter σ ∘ f = L.coordFaceBarycenter τ := by
+  classical
+  ext w
+  simp [coordFaceBarycenter_apply, h]
+
 /-- The barycenter of a face lies in the simplex of the coordinate complex spanned by the face. -/
 theorem coordFaceBarycenter_mem_convexHull [DecidableEq ι] (σ : Face K) :
     K.coordFaceBarycenter σ ∈

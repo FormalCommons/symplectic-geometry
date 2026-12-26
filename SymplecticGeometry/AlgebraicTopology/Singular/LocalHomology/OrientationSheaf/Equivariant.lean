@@ -41,7 +41,9 @@ along a composite followed by the isomorphism of that composite: of `f ∘ σ g`
 
 * `SymplecticGeometry.orientationSheafEquivariantStructure`: the equivariant structure, whose
   isomorphism of `g` is the transport along `ρ g`
-  (`SymplecticGeometry.orientationSheafEquivariantStructure_iso`).
+  (`SymplecticGeometry.orientationSheafEquivariantStructure_iso`), which on germs is the stalk
+  isomorphism of `ρ g`
+  (`SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom_app_germ`).
 * `SymplecticGeometry.stalkAction_orientationSheafEquivariantStructure`: its action on the stalk
   at a fixed point is `SymplecticGeometry.orientationSheafStalkEndOfIsHomeomorph`.
 * `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`: the isomorphism
@@ -61,6 +63,7 @@ public section
 noncomputable section
 
 open CategoryTheory TopologicalSpace Manifold
+open TopCat (actionHom)
 
 universe w
 
@@ -128,6 +131,25 @@ theorem orientationSheafEquivariantStructure_iso {G : Type*} [Monoid G] (ρ : G 
       (TopCat.Sheaf.forget _ _).mapIso (orientationSheafPushforwardIsoOfIsHomeomorph k I I
         (ρ g).toContinuousMap (ρ g).isHomeomorph) :=
   (rfl)
+
+/-- On germs, the isomorphism of `g` of the equivariant structure of the orientation sheaf is the
+stalk isomorphism of `ρ g`: the isomorphism of `g` over `V` followed by the germ at `ρ g y` is
+the germ at `y` over `(ρ g)⁻¹ V` followed by `orientationSheafStalkIsoOfIsHomeomorph` of `ρ g` at
+`y`. -/
+@[reassoc]
+theorem orientationSheafEquivariantStructure_iso_hom_app_germ {G : Type*} [Monoid G]
+    (ρ : G →* (M ≃ₜ M)) (g : G) (V : Opens M) (y : M) (hy : ρ g y ∈ V) :
+    ((orientationSheafEquivariantStructure k I ρ).iso g).hom.app (Opposite.op V) ≫
+        (orientationSheaf k M I).presheaf.germ V (ρ g y) hy =
+      (orientationSheaf k M I).presheaf.germ
+          ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V) y hy ≫
+        (orientationSheafStalkIsoOfIsHomeomorph k I I (ρ g).toContinuousMap (ρ g).isHomeomorph
+          y).hom := by
+  rw [orientationSheafEquivariantStructure_iso, Functor.mapIso_hom]
+  -- `exact`: the component of `(TopCat.Sheaf.forget _ _).map` is that of the sheaf morphism only by
+  -- unfolding, and `actionHom ρ g` is `TopCat.ofHom (ρ g).toContinuousMap` by definition
+  exact (germ_orientationSheafStalkIsoOfIsHomeomorph_hom k I I (ρ g).toContinuousMap
+    (ρ g).isHomeomorph V y hy).symm
 
 /-- For `g` fixing `x`, the action of `g` on the stalk at `x` of the orientation sheaf, through
 its equivariant structure, is the stalk endomorphism `orientationSheafStalkEndOfIsHomeomorph` of
