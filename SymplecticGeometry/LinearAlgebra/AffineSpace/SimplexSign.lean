@@ -42,6 +42,7 @@ some `q i` lies outside the affine span of `p`.
 * `SymplecticGeometry.simplexSign_comp_perm_left`, `SymplecticGeometry.simplexSign_comp_perm_right`:
   reordering the vertices of either simplex by a permutation multiplies the sign by the sign of
   the permutation.
+* `SymplecticGeometry.simplexSign_map`: the sign is invariant under an injective affine map.
 * `SymplecticGeometry.simplexSign_cons_cons_eq_neg_one_iff` and
   `SymplecticGeometry.simplexSign_cons_cons_eq_one_iff`: two simplices that share a facet `t` and
   differ in the vertex `a` or `b` opposite to it have sign `-1` exactly when `a` and `b` lie
@@ -222,6 +223,34 @@ theorem simplexSign_comp_perm_right {p q : ι → P} (hp : AffineIndependent k p
   have hqσ : AffineIndependent k (q ∘ σ) := hq.comp_embedding σ.toEmbedding
   have hr : range (q ∘ σ) = range q := σ.surjective.range_comp q
   rw [← simplexSign_mul_simplexSign hp hq hqσ hpq (by rw [hr]), simplexSign_self_comp_perm hq]
+
+omit [IsStrictOrderedRing k] in
+/-- The sign is invariant under an injective affine map: the images of `p` and `q` under `f` have
+the sign of `p` against `q`. -/
+theorem simplexSign_map {V₂ P₂ : Type*} [AddCommGroup V₂] [Module k V₂] [AddTorsor V₂ P₂]
+    (f : P →ᵃ[k] P₂) (hf : Function.Injective f) (p q : ι → P) :
+    simplexSign k (f ∘ p) (f ∘ q) = simplexSign k p q := by
+  have hmem : ∀ x, f x ∈ affineSpan k (range (f ∘ p)) ↔ x ∈ affineSpan k (range p) := fun x => by
+    rw [range_comp, ← AffineSubspace.map_span, AffineSubspace.mem_map_iff_mem_of_injective hf]
+  by_cases h : Nonempty ι ∧ AffineIndependent k p ∧ ∀ i, q i ∈ affineSpan k (range p)
+  · obtain ⟨_, hp, hq⟩ := h
+    have hpS : ∀ i, p i ∈ affineSpan k (range p) :=
+      fun i => subset_affineSpan k _ (mem_range_self i)
+    have hfpS : ∀ i, (f ∘ p) i ∈ affineSpan k (range (f ∘ p)) :=
+      fun i => subset_affineSpan k _ (mem_range_self i)
+    let b := hp.affineBasisOf _ hpS rfl
+    let b' := (hp.map' f hf).affineBasisOf _ hfpS rfl
+    rw [simplexSign_eq_of_affineBasis b (fun _ => by simp [b]) hq,
+      simplexSign_eq_of_affineBasis (p := f ∘ p) (q := f ∘ q) b' (fun _ => by simp [b'])
+        fun i => (hmem _).mpr (hq i)]
+    congr 3
+    ext i j
+    rw [AffineBasis.toMatrix_apply, AffineBasis.toMatrix_apply]
+    exact b.coord_map_eq_coord b' f (fun _ => by simp [b, b']) (hq i) _ j
+  · have h' : ¬(Nonempty ι ∧ AffineIndependent k (f ∘ p) ∧
+        ∀ i, (f ∘ q) i ∈ affineSpan k (range (f ∘ p))) := fun ⟨hι, hp, hq⟩ =>
+      h ⟨hι, hp.of_comp f, fun i => (hmem _).mp (hq i)⟩
+    simp only [simplexSign, h, h', ↓reduceDIte]
 
 section Facet
 

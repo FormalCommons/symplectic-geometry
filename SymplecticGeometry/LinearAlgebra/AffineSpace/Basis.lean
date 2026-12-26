@@ -19,6 +19,8 @@ an affine subspace `S`, seen as an affine space of its own.
 * `AffineBasis.coord_comp_embedding_eq_coord`: if an affine basis `bt` of a subspace `Q` of `S`
   consists of some of the points of an affine basis `b` of `S`, then the barycentric coordinates
   of a point of `Q` with respect to `b`, at those points, are its coordinates with respect to `bt`.
+* `AffineBasis.coord_map_eq_coord`: an affine map carries the barycentric coordinates of a point
+  with respect to an affine basis to those of its image with respect to the image basis.
 * `AffineBasis.coord_apply_of_coe_eq_single`: with respect to an affine basis of a subspace of
   `ι → k` made of the standard basis vectors, the barycentric coordinates of a point are its
   entries.
@@ -70,6 +72,28 @@ theorem coord_comp_embedding_eq_coord [Finite ι'] {S Q : AffineSubspace k P} [N
     exact h₂
   rw [hy, b.coord_apply_combination_of_mem (by simp [s]) hw]
   exact congrFun hwe j
+
+/-- Let `f` be an affine map, `b` an affine basis of an affine subspace `S` and `b'` one of an
+affine subspace `S'` whose points are the images under `f` of those of `b`. A point `y` of `S`
+whose image lies in `S'` has the same barycentric coordinates with respect to `b` as its image
+with respect to `b'`. -/
+theorem coord_map_eq_coord [Finite ι] {V₂ P₂ : Type*} [AddCommGroup V₂] [Module k V₂]
+    [AddTorsor V₂ P₂] {S : AffineSubspace k P} {S' : AffineSubspace k P₂} [Nonempty S]
+    [Nonempty S'] (b : AffineBasis ι k S) (b' : AffineBasis ι k S') (f : P →ᵃ[k] P₂)
+    (hb : ∀ i, (b' i : P₂) = f (b i)) {y : P} (hy : y ∈ S) (hfy : f y ∈ S') (j : ι) :
+    b'.coord j ⟨f y, hfy⟩ = b.coord j ⟨y, hy⟩ := by
+  have := Fintype.ofFinite ι
+  set c := fun j => b.coord j ⟨y, hy⟩
+  have hc : ∑ j, c j = 1 := b.sum_coord_apply_eq_one _
+  have h : (⟨f y, hfy⟩ : S') = Finset.univ.affineCombination k b' c := by
+    apply Subtype.ext
+    have h₁ := Finset.map_affineCombination Finset.univ (⇑b') c hc S'.subtype
+    have h₂ := Finset.map_affineCombination Finset.univ (⇑b) c hc (f.comp S.subtype)
+    rw [affineCombination_coord_eq_self] at h₂
+    have e : (f.comp S.subtype) ∘ b = S'.subtype ∘ b' := funext fun i => by simp [hb]
+    rw [e, ← h₁] at h₂
+    simpa using h₂
+  rw [h, b'.coord_apply_combination_of_mem (Finset.mem_univ j) hc]
 
 /-- Let `b` be an affine basis of an affine subspace `S` of `ι → k` whose points are the standard
 basis vectors `Pi.single i 1`. Then the barycentric coordinate of a point `x` of `S` at the index
