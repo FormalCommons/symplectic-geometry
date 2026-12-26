@@ -67,6 +67,10 @@ on a compact manifold, so the flow is defined at every time.
   `h` through `φ T x` and its pullback `h ∘ φ T` through `x`, for the points `y` near `x` that
   `φ T` carries into the level of `h`, the two transitions through the level `{f = f (φ t₁ x)}`
   carry the transition of `y` to that level back to `y` and on to `φ T y`.
+* `SymplecticGeometry.eventually_eq_flowTransition_neg_mgradient_and_mem_extChartAt_source`: for
+  points `p q` on a transverse section through `o` that tend to `o` along a filter, the reverse
+  transition carries their transitions to a regular level back to them, and these transitions
+  lie in the source of the extended chart at their base point.
 
 ## References
 
@@ -163,6 +167,37 @@ theorem eventually_flowTransition_neg_mgradient_mem_level (hf : ContMDiff 𝓘(�
     (deriv_self_comp_negGradientFlow_ne_zero g hf hx) (hfC _)
     (deriv_self_comp_negGradientFlow_ne_zero g hf hz)).1] with y hy
   exact ⟨hy.2, flowTransition_neg_mgradient_mem_orbit g hf f t₁ x y⟩
+
+/-- **Back from a regular level to a transverse section, along a family of points.** Let
+`p : Q → M` tend to `o` along a filter `l`, let `σ : M → ℝ` be `C¹` at `o`, with the orbit of `o`
+moving it with nonzero speed, and let `φ t o` not be a critical point of `f`. Let `R q` be the
+transition `flowTransition (-∇f) f t o (p q)` of `p q` to the level through `φ t o`, and let `p q`
+lie on the level of `σ` through `o`, eventually along `l`. Then eventually along `l`:
+* the reverse transition `flowTransition (-∇f) σ (-t) (φ t o)` carries `R q` back to `p q`;
+* `R q` lies in the source of the extended chart at `φ t o`. -/
+theorem eventually_eq_flowTransition_neg_mgradient_and_mem_extChartAt_source
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {Q : Type*} {l : Filter Q} {p R : Q → M}
+    {σ : M → ℝ} {t : ℝ} {o : M} (hp : Tendsto p l (𝓝 o))
+    (hσ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 σ o)
+    (hσv : deriv (fun s ↦ σ (negGradientFlow g hf s o)) 0 ≠ 0)
+    (hz : negGradientFlow g hf t o ∉ criticalPoints 𝓘(ℝ, E) f)
+    (hR : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      ∀ᶠ q in l, R q = flowTransition (-mgradient 𝓘(ℝ, E) f) f t o (p q))
+    (hpσ : ∀ᶠ q in l, σ (p q) = σ o) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ᶠ q in l, p q = flowTransition (-mgradient 𝓘(ℝ, E) f) σ (-t)
+        (negGradientFlow g hf t o) (R q) ∧
+      R q ∈ (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t o)).source := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- Near `o`, the reverse transition to the section `σ` undoes the transition to the level on
+  -- the level of `σ`, and the transition to the level lands in the source of the chart.
+  have hback := (eventually_flowTransition_neg_mgradient g hf (h₁ := σ) (h₂ := f) rfl hσ hσv
+    (hf.of_le one_le_two).contMDiffAt (deriv_self_comp_negGradientFlow_ne_zero g hf hz)).2.2.1
+  have hsrc := (tendsto_flowTransition_neg_mgradient g hf f (τ := t) (z := o) rfl).eventually
+    (extChartAt_source_mem_nhds (I := 𝓘(ℝ, E)) (negGradientFlow g hf t o))
+  filter_upwards [hR, hpσ, hp.eventually hback, hp.eventually hsrc] with q hRq hσq hb hs
+  rw [hRq]
+  exact ⟨(hb hσq).symm, hs⟩
 
 /-- **From a transverse section through a level to a second transverse section.** Let `z` be a
 point on the level of a function `h₁`, `C¹` at `z`, along which the orbit of `z` moves with
