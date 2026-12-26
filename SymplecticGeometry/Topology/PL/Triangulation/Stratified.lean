@@ -39,6 +39,16 @@ stratified PL triangulation `S` relative to the triangulation of another one `T`
 to `t₀`, with the triangulation and subcomplexes of `S`
 (`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.trans`).
 
+The stratum of a vertex `v` of a stratified PL triangulation
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.vertexStratum`) is the stratum
+of the point whose barycentric coordinates have support `{v}`; it lies below `s` exactly when
+`{v}` is a face of the subcomplex of `s`. A stratified PL triangulation is **chain-stratified**
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.IsChainStratified`) when the
+strata of the vertices of every face form a chain with a greatest element, in whose subcomplex the
+face lies. The triangulation of a cell by its barycentric subdivision is an example
+(`SymplecticGeometry.PLCell.isChainStratified_subdivision`, in
+`SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Subdivision/Basic.lean`).
+
 A stratified PL triangulation `T` of `(M, t₀, stratum)` is carried along a piecewise-linear
 homeomorphism `φ : PLHomeomorph t₀ t₁` and an order isomorphism `e : I ≃o J` that `φ` respects,
 `stratum' (φ x) = e (stratum x)`, to one of `(N, t₁, stratum')`, `T.map φ e h`
@@ -49,7 +59,9 @@ identity of `N` is piecewise linear from `t₁` to it: read back in `M`, it is `
 the identity of `M` from `t₀` to the triangulation of `T`. Transport along the identity is the
 identity, transport along a composite is the composite of the transports, and `φ`, `φ.symm` give
 inverse bijections
-(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mapEquiv`).
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mapEquiv`). Transport keeps
+the stratum of a vertex up to `e`, and so keeps chain-stratified triangulations
+chain-stratified.
 
 Cells (`SymplecticGeometry.PLCell`, in
 `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Basic.lean`) have fields of this form, and
@@ -71,6 +83,11 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mapEquiv`: the transport of
   a stratified PL triangulation along a piecewise-linear homeomorphism and an order isomorphism of
   the strata, and the bijection it gives.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.vertexStratum`: the stratum
+  of a vertex.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.IsChainStratified`: the
+  strata of the vertices of every face form a chain, whose greatest element has the face in its
+  subcomplex.
 
 ## Main results
 
@@ -101,6 +118,16 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map_map_symm`: transport
   along the identity is the identity, transport along a composite is the composite of the
   transports, and transport along the inverses undoes it.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.vertexStratum_le_iff`: the
+  stratum of a vertex `v` lies below `s` exactly when `{v}` lies in the subcomplex of `s`.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_iff`: a
+  stratified PL triangulation is chain-stratified exactly when the strata of the vertices of every
+  face form a chain and the face lies in the subcomplex of the stratum of one of its vertices;
+  by `StratifiedPLTriangulation.isChainStratified_iff_exists_mem_subcomplex`, the second
+  condition alone is equivalent.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.IsChainStratified.map`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_map_iff`:
+  transport keeps chain-stratified triangulations chain-stratified.
 
 ## References
 
@@ -381,6 +408,89 @@ theorem trans_subcomplex (S : T.triangulation.StratifiedPLTriangulation stratum)
     (T.trans S).subcomplex s = S.subcomplex s :=
   (rfl)
 
+/-! ### Chain-stratified triangulations -/
+
+/-- The **stratum of a vertex** `v` of a stratified PL triangulation: the stratum of the point of
+`M` whose barycentric coordinates in the triangulation have support `{v}`, the point that the
+vertex `v` of the realization gives. -/
+def vertexStratum (v : T.triangulation.ι) : I :=
+  stratum (T.triangulation.e (AbstractSimplicialComplex.vertex T.triangulation.K v))
+
+theorem vertexStratum_def (v : T.triangulation.ι) :
+    T.vertexStratum v =
+      stratum (T.triangulation.e (AbstractSimplicialComplex.vertex T.triangulation.K v)) :=
+  (rfl)
+
+/-- The stratum of a vertex `v` is that of every point whose barycentric coordinates have support
+`{v}`. -/
+theorem vertexStratum_eq_of_support_eq {x : M} {v : T.triangulation.ι}
+    (hx : (T.triangulation.e.symm x).val.support = {v}) : T.vertexStratum v = stratum x := by
+  rw [vertexStratum_def, ← AbstractSimplicialComplex.Realization.eq_vertex_of_support_eq _ _ hx,
+    Homeomorph.apply_symm_apply]
+
+/-- The stratum of a vertex `v` lies below `s` exactly when the singleton `{v}` is a face of the
+subcomplex of `s`. -/
+theorem vertexStratum_le_iff {v : T.triangulation.ι} {s : I} :
+    T.vertexStratum v ≤ s ↔ {v} ∈ T.subcomplex s := by
+  rw [vertexStratum_def, T.stratum_le_iff_support_mem, Homeomorph.symm_apply_apply,
+    AbstractSimplicialComplex.support_vertex]
+
+/-- If a face `σ` lies in the subcomplex of `s`, the stratum of every vertex of `σ` lies below
+`s`. -/
+theorem vertexStratum_le_of_mem_subcomplex {σ : Finset T.triangulation.ι} {s : I}
+    (hσ : σ ∈ T.subcomplex s) {v : T.triangulation.ι} (hv : v ∈ σ) : T.vertexStratum v ≤ s :=
+  T.vertexStratum_le_iff.mpr <|
+    ((T.subcomplex s).isRelLowerSet_faces hσ).2 (Finset.singleton_subset_iff.mpr hv)
+      (Finset.singleton_nonempty v)
+
+/-- A stratified PL triangulation is **chain-stratified** when, for every face `σ` of its
+triangulating complex, the strata of the vertices of `σ` (`vertexStratum`) form a chain with a
+greatest element `u`, and `σ` is a face of the subcomplex of `u`. -/
+def IsChainStratified : Prop :=
+  ∀ σ ∈ T.triangulation.K.toPreAbstractSimplicialComplex,
+    IsChain (· ≤ ·) (T.vertexStratum '' (σ : Set T.triangulation.ι)) ∧
+      ∃ u, IsGreatest (T.vertexStratum '' (σ : Set T.triangulation.ι)) u ∧ σ ∈ T.subcomplex u
+
+theorem isChainStratified_def :
+    T.IsChainStratified ↔ ∀ σ ∈ T.triangulation.K.toPreAbstractSimplicialComplex,
+      IsChain (· ≤ ·) (T.vertexStratum '' (σ : Set T.triangulation.ι)) ∧
+        ∃ u, IsGreatest (T.vertexStratum '' (σ : Set T.triangulation.ι)) u ∧
+          σ ∈ T.subcomplex u :=
+  Iff.rfl
+
+/-- A stratified PL triangulation is chain-stratified exactly when, for every face `σ` of its
+triangulating complex, the strata of the vertices of `σ` form a chain and `σ` is a face of the
+subcomplex of the stratum of one of its vertices: that stratum is then the greatest one. -/
+theorem isChainStratified_iff :
+    T.IsChainStratified ↔ ∀ σ ∈ T.triangulation.K.toPreAbstractSimplicialComplex,
+      IsChain (· ≤ ·) (T.vertexStratum '' (σ : Set T.triangulation.ι)) ∧
+        ∃ w ∈ σ, σ ∈ T.subcomplex (T.vertexStratum w) := by
+  refine forall₂_congr fun σ _ => and_congr_right fun _ => ⟨?_, ?_⟩
+  · rintro ⟨u, ⟨⟨w, hw, rfl⟩, -⟩, hσ⟩
+    exact ⟨w, hw, hσ⟩
+  · rintro ⟨w, hw, hσ⟩
+    refine ⟨_, ⟨⟨w, hw, rfl⟩, ?_⟩, hσ⟩
+    rintro _ ⟨v, hv, rfl⟩
+    exact T.vertexStratum_le_of_mem_subcomplex hσ hv
+
+/-- A stratified PL triangulation is chain-stratified exactly when every face `σ` of its
+triangulating complex is a face of the subcomplex of the stratum of one of its vertices. The
+chain condition follows, by applying this to the edges of `σ`. -/
+theorem isChainStratified_iff_exists_mem_subcomplex :
+    T.IsChainStratified ↔ ∀ σ ∈ T.triangulation.K.toPreAbstractSimplicialComplex,
+      ∃ w ∈ σ, σ ∈ T.subcomplex (T.vertexStratum w) := by
+  rw [isChainStratified_iff]
+  refine ⟨fun hT σ hσ => (hT σ hσ).2, fun hT σ hσ => ⟨?_, hT σ hσ⟩⟩
+  rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩ -
+  obtain ⟨u, hu, hmem⟩ := hT {v, w} ((T.triangulation.K.isRelLowerSet_faces hσ).2
+    (Finset.insert_subset hv (Finset.singleton_subset_iff.mpr hw)) (Finset.insert_nonempty _ _))
+  have hv' := T.vertexStratum_le_of_mem_subcomplex hmem (Finset.mem_insert_self v {w})
+  have hw' := T.vertexStratum_le_of_mem_subcomplex hmem
+    (Finset.mem_insert_of_mem (Finset.mem_singleton_self w))
+  obtain rfl | rfl := (Finset.mem_insert.mp hu).imp_right Finset.mem_singleton.mp
+  · exact Or.inr hw'
+  · exact Or.inl hv'
+
 end StratifiedPLTriangulation
 
 /-! ### Transport along piecewise-linear homeomorphisms -/
@@ -500,6 +610,41 @@ theorem mapEquiv_symm_apply (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
     (h : ∀ x, stratum' (φ x) = e (stratum x)) (T : t₁.StratifiedPLTriangulation stratum') :
     (mapEquiv φ e h).symm T = T.map φ.symm e.symm (PLHomeomorph.stratum_symm_apply h) :=
   (rfl)
+
+/-! ### Transport of chain-stratified triangulations -/
+
+/-- The stratum of a vertex in the transport of `T` along `φ` and `e` is the image under `e` of
+its stratum in `T`. -/
+@[simp]
+theorem vertexStratum_map (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (v : T.triangulation.ι) :
+    (T.map φ e h).vertexStratum v = e (T.vertexStratum v) := by
+  -- The triangulation of the transport has the complex of `T` and the homeomorphism of `T`
+  -- followed by `φ`, by the definitions of `map` and `OrderedTriangulation.map`, so the left
+  -- side is the stratum of the image under `φ` of the point of `v` in `T`.
+  exact h (T.triangulation.e (AbstractSimplicialComplex.vertex T.triangulation.K v))
+
+/-- Transport along a piecewise-linear homeomorphism `φ` and an order isomorphism `e` of the
+strata keeps stratified PL triangulations chain-stratified. The transports of PL triangulations of
+a cell and of its boundary along an isomorphism of cells are such transports. -/
+theorem IsChainStratified.map {T : t₀.StratifiedPLTriangulation stratum} (hT : T.IsChainStratified)
+    (φ : PLHomeomorph t₀ t₁) (e : I ≃o J) (h : ∀ x, stratum' (φ x) = e (stratum x)) :
+    (T.map φ e h).IsChainStratified := by
+  rw [isChainStratified_iff_exists_mem_subcomplex] at hT ⊢
+  -- The vertex type and the complex of the transport are those of `T` by definition.
+  intro (σ : Finset T.triangulation.ι) hσ
+  obtain ⟨w, hw, hσw⟩ := hT σ hσ
+  refine ⟨w, hw, (T.mem_map_subcomplex_iff' φ e h _ σ).mpr ?_⟩
+  rwa [vertexStratum_map, OrderIso.symm_apply_apply]
+
+/-- The transport of `T` along a piecewise-linear homeomorphism and an order isomorphism of the
+strata is chain-stratified exactly when `T` is. -/
+@[simp]
+theorem isChainStratified_map_iff (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) :
+    (T.map φ e h).IsChainStratified ↔ T.IsChainStratified :=
+  ⟨fun hT => T.map_symm_map φ e h ▸ hT.map φ.symm e.symm (PLHomeomorph.stratum_symm_apply h),
+    fun hT => hT.map φ e h⟩
 
 end StratifiedPLTriangulation
 
