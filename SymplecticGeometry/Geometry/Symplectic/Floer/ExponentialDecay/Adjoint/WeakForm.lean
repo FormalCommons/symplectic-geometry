@@ -91,6 +91,31 @@ private theorem re_inner_neg_add_smul_add_realAdjoint (A : F →L[ℝ] F) (v b c
     add_re, neg_re, neg_im, mul_re, I_re, I_im, conj_I] at hA ⊢
   linarith
 
+/-- The integrand of the reflected weak form at `(-s, t)`, written out: for a coefficient field
+`a` with principal part `b + i c`, a differentiable `ζ` with reflection `η (s, t) = ζ (-s, t)`,
+and a jet `v = (v₀, v_s, v_t)`, the pairing `Re ⟪v₀, a† (jet ζ)⟫` at `(-s, t)` is
+`Re ⟪a v, η⟫ - (Re ⟪v_s, η⟫ + Re ⟪v₀, ∂ₛη⟫) + (Re ⟪v_t, i η⟫ + Re ⟪v₀, ∂ₜ(i η)⟫)` at `(s, t)`. -/
+private theorem re_inner_reflectedAdjointCoeff_apply_jet_neg_fst
+    {a : ℝ × ℝ → F × F × F →L[ℝ] F} (ha : ∀ z b c, a z (0, b, c) = b + I • c)
+    {ζ : ℝ × ℝ → F} (hζ : Differentiable ℝ ζ) (z : ℝ × ℝ) (v : F × F × F) :
+    (inner ℂ v.1 (reflectedAdjointCoeff a (-z.1, z.2) (jet ζ (-z.1, z.2)))).re =
+      (inner ℂ (a z v) (ζ (-z.1, z.2))).re -
+        ((inner ℂ v.2.1 (ζ (-z.1, z.2))).re +
+          (inner ℂ v.1 (fderiv ℝ (fun w ↦ ζ (-w.1, w.2)) z (1, 0))).re) +
+        ((inner ℂ v.2.2 (I • ζ (-z.1, z.2))).re +
+          (inner ℂ v.1 (fderiv ℝ (fun w ↦ I • ζ (-w.1, w.2)) z (0, 1))).re) := by
+  have hηd : DifferentiableAt ℝ (fun w : ℝ × ℝ ↦ ζ (-w.1, w.2)) z :=
+    (hζ _).comp z (differentiableAt_fst.neg.prodMk differentiableAt_snd)
+  have hj := StripSobolev.jet_comp_neg_fst ζ z
+  rw [jet_apply, Prod.mk.injEq, Prod.mk.injEq] at hj
+  obtain ⟨-, hs, ht⟩ := hj
+  have hav : a z v = (a z).comp (inl ℝ F (F × F)) v.1 + v.2.1 + I • v.2.2 := by
+    conv_lhs => rw [show v = (v.1, 0, 0) + (0, v.2.1, v.2.2) by simp [Prod.ext_iff]]
+    rw [map_add, ha, ← add_assoc, ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply,
+      Prod.mk_zero_zero]
+  rw [hav, fderiv_fun_const_smul hηd, smul_apply, ← re_inner_neg_add_smul_add_realAdjoint, hs, ht,
+    neg_neg, reflectedAdjointCoeff_apply, jet_apply, neg_neg]
+
 /-- **The reflected value of a kernel element annihilates the reflected adjoint field.** Let `a`
 be an essentially bounded coefficient field on jets `(v, b, c)` of maps `ℝ × ℝ → F`, with
 principal part `a z (0, b, c) = b + i c`, and let `x ∈ W^{1,p}` of the cylinder satisfy
@@ -104,13 +129,12 @@ theorem integral_re_inner_reflectedAdjointCoeff_eq_zero_of_jetOperator_eq_zero
     (hDx : jetOperator p stripMeasure a x = 0) {ζ : ℝ × ℝ → F} (hζ : ζ ∈ testSection F) :
     ∫ z, (inner ℂ (x (-z.1, z.2)).1 (reflectedAdjointCoeff a z (jet ζ z))).re
       ∂stripMeasure = 0 := by
-  set η : ℝ × ℝ → F := fun z ↦ ζ (-z.1, z.2)
-  have hη : η ∈ testSection F := CylinderSobolev.comp_neg_fst_mem_testSection hζ
+  -- The reflection `η = ζ ∘ ρ` of `ζ`, and `i η`, are test sections.
+  have hη := CylinderSobolev.comp_neg_fst_mem_testSection hζ
   obtain ⟨hη2, hηp, R, hR⟩ := CylinderSobolev.mem_testSection_iff.1 hη
-  have hIη : (fun z ↦ I • η z) ∈ testSection F :=
+  have hIη : (fun z ↦ I • ζ (-z.1, z.2)) ∈ testSection F :=
     CylinderSobolev.mem_testSection_iff.2 ⟨hη2.const_smul I, fun s t ↦ by simp [hηp],
       R, fun s t hs ↦ by simp [hR s t hs]⟩
-  have hηd : Differentiable ℝ η := hη2.differentiable (by norm_num)
   -- Integrability of the pairings, by Hölder's inequality in `p` and its conjugate exponent.
   set q := p.conjExponent
   have hint {g h : ℝ × ℝ → F} (hg : MemLp g p stripMeasure) (hh : MemLp h q stripMeasure) :
@@ -119,9 +143,11 @@ theorem integral_re_inner_reflectedAdjointCoeff_eq_zero_of_jetOperator_eq_zero
   have hxj := Lp.memLp x
   have hjη := CylinderSobolev.memLp_jet hη q
   have hjIη := CylinderSobolev.memLp_jet hIη q
-  have hηq : MemLp η q stripMeasure := by simpa only [jet_apply] using hjη.fst
-  have hIηq : MemLp (fun z ↦ I • η z) q stripMeasure := by simpa only [jet_apply] using hjIη.fst
-  -- The two integrations by parts.
+  have hηq : MemLp (fun z ↦ ζ (-z.1, z.2)) q stripMeasure := by
+    simpa only [jet_apply] using hjη.fst
+  have hIηq : MemLp (fun z ↦ I • ζ (-z.1, z.2)) q stripMeasure := by
+    simpa only [jet_apply] using hjIη.fst
+  -- The two integrations by parts, against `η` in the direction `s` and `i η` in the direction `t`.
   have hs := CylinderSobolev.integral_re_inner_add_eq_zero_of_mem_W1p hx hη (Or.inl rfl)
     (P := (ContinuousLinearMap.fst ℝ F F).comp (ContinuousLinearMap.snd ℝ F (F × F)))
     (fun _ _ ↦ by simp [jet_apply])
@@ -130,46 +156,30 @@ theorem integral_re_inner_reflectedAdjointCoeff_eq_zero_of_jetOperator_eq_zero
     (fun _ _ ↦ by simp [jet_apply])
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst',
     ContinuousLinearMap.coe_snd'] at hs ht
+  have h₁ : Integrable (fun z ↦ (inner ℂ (x z).2.1 (ζ (-z.1, z.2))).re +
+      (inner ℂ (x z).1 (fderiv ℝ (fun w ↦ ζ (-w.1, w.2)) z (1, 0))).re) stripMeasure :=
+    (hint hxj.snd.fst hηq).add (hint hxj.fst (hjη.fderiv_apply_of_jet _))
+  have h₂ : Integrable (fun z ↦ (inner ℂ (x z).2.2 (I • ζ (-z.1, z.2))).re +
+      (inner ℂ (x z).1 (fderiv ℝ (fun w ↦ I • ζ (-w.1, w.2)) z (0, 1))).re) stripMeasure :=
+    (hint hxj.snd.snd hIηq).add (hint hxj.fst (hjIη.fderiv_apply_of_jet _))
   rw [← integral_add (hint hxj.snd.fst hηq) (hint hxj.fst (hjη.fderiv_apply_of_jet _))] at hs
   rw [← integral_add (hint hxj.snd.snd hIηq) (hint hxj.fst (hjIη.fderiv_apply_of_jet _))] at ht
   -- `a (x) = 0` almost everywhere.
   have hax : ∀ᵐ z ∂stripMeasure, a z (x z) = 0 := by
     filter_upwards [coeFn_jetOperator haL x, Lp.coeFn_zero F p stripMeasure] with z h₁ h₂
     rw [← h₁, hDx, h₂, Pi.zero_apply]
-  -- The integrand after the change of variables `z ↦ (-z.1, z.2)`.
-  have hpt (z : ℝ × ℝ) : (inner ℂ (x (-(-z.1), z.2)).1
-      (reflectedAdjointCoeff a (-z.1, z.2) (jet ζ (-z.1, z.2)))).re =
-      (inner ℂ (a z (x z)) (η z)).re -
-        ((inner ℂ (x z).2.1 (η z)).re + (inner ℂ (x z).1 (fderiv ℝ η z (1, 0))).re) +
-        ((inner ℂ (x z).2.2 (I • η z)).re +
-          (inner ℂ (x z).1 (fderiv ℝ (fun w ↦ I • η w) z (0, 1))).re) := by
-    have hj := StripSobolev.jet_comp_neg_fst ζ z
-    rw [jet_apply, Prod.mk.injEq, Prod.mk.injEq] at hj
-    obtain ⟨-, hs', ht'⟩ := hj
-    have hax' : a z (x z) = (a z).comp (inl ℝ F (F × F)) (x z).1 + (x z).2.1 + I • (x z).2.2 := by
-      conv_lhs => rw [show x z = ((x z).1, 0, 0) + (0, (x z).2.1, (x z).2.2) by
-        simp [Prod.ext_iff]]
-      rw [map_add, ha, ← add_assoc, ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply,
-        Prod.mk_zero_zero]
-    rw [hax', fderiv_fun_const_smul (hηd z), smul_apply,
-      ← re_inner_neg_add_smul_add_realAdjoint, hs', ht', neg_neg, neg_neg, Prod.mk.eta,
-      reflectedAdjointCoeff_apply, jet_apply, neg_neg, Prod.mk.eta]
+  have hA : Integrable (fun z ↦ (inner ℂ (a z (x z)) (ζ (-z.1, z.2))).re) stripMeasure :=
+    (integrable_zero _ _ _).congr (hax.mono fun z hz ↦ by simp [hz])
+  -- Change variables by `z ↦ (-z.1, z.2)` and write out the integrand.
   have hemb : MeasurableEmbedding fun z : ℝ × ℝ ↦ (-z.1, z.2) :=
     (MeasurableEquiv.prodCongr (MeasurableEquiv.neg ℝ) (MeasurableEquiv.refl ℝ)).measurableEmbedding
   rw [← StripSobolev.measurePreserving_neg_fst_strip.integral_comp hemb]
-  simp only [hpt]
-  have hA : Integrable (fun z ↦ (inner ℂ (a z (x z)) (η z)).re) stripMeasure :=
-    (integrable_zero _ _ _).congr (hax.mono fun z hz ↦ by simp [hz])
-  have h₁ : Integrable (fun z ↦ (inner ℂ (x z).2.1 (η z)).re +
-      (inner ℂ (x z).1 (fderiv ℝ η z (1, 0))).re) stripMeasure :=
-    (hint hxj.snd.fst hηq).add (hint hxj.fst (hjη.fderiv_apply_of_jet _))
-  have h₂ : Integrable (fun z ↦ (inner ℂ (x z).2.2 (I • η z)).re +
-      (inner ℂ (x z).1 (fderiv ℝ (fun w ↦ I • η w) z (0, 1))).re) stripMeasure :=
-    (hint hxj.snd.snd hIηq).add (hint hxj.fst (hjIη.fderiv_apply_of_jet _))
+  simp only [neg_neg, Prod.mk.eta,
+    re_inner_reflectedAdjointCoeff_apply_jet_neg_fst ha
+      ((CylinderSobolev.mem_testSection_iff.1 hζ).1.differentiable (by norm_num))]
   have hsum := integral_add (hA.sub h₁) h₂
   simp only [Pi.sub_apply] at hsum
-  rw [hsum, integral_sub hA h₁, hs, ht,
-    integral_eq_zero_of_ae (hax.mono fun z hz ↦ by simp [hz])]
+  rw [hsum, integral_sub hA h₁, hs, ht, integral_eq_zero_of_ae (hax.mono fun z hz ↦ by simp [hz])]
   simp
 
 end SymplecticGeometry.Floer
