@@ -1,0 +1,154 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BreakTransition
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
+
+/-!
+# The gluing through several boxes: the point of a chain of the ends on an interior level
+
+Let `φ = SymplecticGeometry.negGradientFlow g hf` be the negative gradient flow of `f`, let `ht`
+be a tower of charts through `n + 1` boxes (`SymplecticGeometry.BoxChainData.IsGluingTower`) with
+exit points `w`, transition times `T` and chart `P`, and let `e` be a chart of the chains of the
+ends over it (`SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart`), so that
+`e q = P (Fin.padEnds _ q.1, q.2)`. At a break `j < n` of the tower,
+`SymplecticGeometry.BoxChainData.IsGluingTower.exists_flowTransition_level` gives, for every
+time `t₁`, a neighbourhood of `w j` on which the exit point `p` from box `j` of every value of `P`
+on its cube has a transition `R = flowTransition (-∇f) f t₁ (w j) p` to the level through
+`φ t₁ (w j)`, on the orbit of `p`, from which the transitions to the two sections at the break
+give back `p` and the entrance point into box `j + 1`.
+
+This file identifies `R` with the point that `SymplecticGeometry.BoxChainData.chainLevelPoints`
+picks on that level for the chain `e q`, when the level is regular and lies strictly between the
+values of `f` at the ends of the chains: `R` lies on the orbit of an exit point of `e q`, hence on
+the orbits of `e q`, and those orbits meet such a level only once
+(`SymplecticGeometry.BoxChainData.IsGluingTower.chainLevelPoints_eq_of_mem_chainOrbits`).
+
+## Main results
+
+* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition`:
+  near `w j`, the point of `e q` on the level through `φ t₁ (w j)` is the transition of its exit
+  point from box `j` to that level, and that exit point and the entrance point of `e q` into box
+  `j + 1` are the transitions of this point to the two sections at the break.
+
+## References
+
+* [J. Palis, W. de Melo, *Geometric Theory of Dynamical Systems*][PalisdeMelo1982], Chapter 3, §1
+  (transversal sections and flow boxes).
+* [K. Wehrheim, *Smooth structures on Morse trajectory spaces, featuring finite ends and
+  associative gluing*][Wehrheim2012], §2.
+-/
+
+public section
+
+universe u
+
+open Bundle Filter Metric Set TauCeti TauCeti.Manifold
+open scoped ContDiff Manifold Topology
+
+namespace SymplecticGeometry
+
+variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  [CompactSpace M] [T2Space M]
+  {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
+  {f : M → ℝ}
+
+namespace BoxChainData
+
+variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf} {n : ℕ}
+  [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
+  {x : ℕ → M} {S₀ : Set (D.B 0).stable} {w : ℕ → M} {ρ₀ r T : ℕ → ℝ} {a₀ : ℝ}
+  {Y : Type u} [TopologicalSpace Y] {S : Set Y} {G : Set (Chains M (n + 1))}
+  {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {X : Type u}
+  [TopologicalSpace X] {A : Set X} {μ' : (Fin (n + 1) → ℝ) × Y → X} {μ : Chains M (n + 1) → X}
+  {γ : X → (D.B n).unstable → (D.B n).stable} {h : X → ℝ → (D.B n).unstable → (D.B n).stable}
+  {T₀ : ℝ} {bs be : Bool} {k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ}
+  {K : Set (D.B n).unstable}
+
+namespace IsGluingTower
+
+/-- **The point of a chain of the ends on an interior level is the transition of its exit point.**
+Let `ht` be a chart of the induction through `n + 1` boxes (`BoxChainData.IsGluingTower`) with exit
+points `w`, radii `r`, transition times `T` and chart `P`, for the data `D'` of `D` with the fields
+`ρ₀`, `r` and `T`, where the maps `Φ j` of `D` read the flow in their boxes and the boxes sit at
+critical points. Let `e` be a chart of the chains of the ends `D'.brokenEndChains G bs be a K`
+(`BoxChainData.IsBrokenEndChainsChart`), for the size `a₀` of the cube, put `xs' = D.c 1` if `bs`
+and `xs' = xs` otherwise, `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise, and let the level
+`lv i`, strictly between `f ye'` and `f xs'`, not be a critical value of `f`.
+
+Let `j < n`, and let `pr`, `H`, `ℓ` and `hEnt = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` be section data
+at the break between box `j` and box `j + 1` with the properties assumed by
+`BoxChainData.IsGluingTower.exists_flowTransition_level`, for the cube
+`[0, a₀] ^ (n + 1) × (S × closedBall 0 (r n))`. Let `t₁` be a time with
+`lv i = f (φ t₁ (w j))`, and put `z = φ t₁ (w j)`. Then there is a neighbourhood `U` of `w j`
+such that for every `q` whose exit point `p` from box `j` of `e q` lies in `U`, the point of
+`e q` on the level `lv i` (`BoxChainData.chainLevelPoints`) is
+`flowTransition (-∇f) f t₁ (w j) p`; the transition `flowTransition (-∇f) hEx (-t₁) z` to the exit
+hypersurface `hEx = hEnt ∘ φ (T (j + 1))` carries it to `p`; and the transition
+`flowTransition (-∇f) hEnt (T (j + 1) - t₁) z` to the entrance slice carries it to the entrance
+point of `e q` into box `j + 1`. -/
+theorem exists_chainLevelPoints_eq_flowTransition
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    {ι : Type*} {lv : ι → ℝ}
+    {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
+    (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
+    {j : ℕ} (hj : j < n) {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    {pr : (D.B (j + 1)).stable → W} {H : Submodule ℝ W} {ℓ : W →L[ℝ] ℝ}
+    (hℓH : ∀ y, ℓ (pr ((D.B (j + 1)).readStable y)) = 0 ↔ pr ((D.B (j + 1)).readStable y) ∈ H)
+    (hℓ0 : ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) (w j)))) = 0)
+    (hℓ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y)))
+      (negGradientFlow g hf (T (j + 1)) (w j)))
+    (hv : deriv (fun s ↦ ℓ (pr ((D.B (j + 1)).readStable
+      (negGradientFlow g hf s (negGradientFlow g hf (T (j + 1)) (w j)))))) 0 ≠ 0)
+    (hPk : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 (r n)),
+      pr ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H)
+    {t₁ : ℝ} (hi : lv i = f (negGradientFlow g hf t₁ (w j))) :
+    ∃ U ∈ 𝓝 (w j),
+      ∀ q, ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 ∈ U →
+        letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+        D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+            (f (cond bs (D.c 1) xs)) i =
+          flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j)
+            ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 ∧
+        ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 = flowTransition (-mgradient 𝓘(ℝ, E) f)
+            (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
+            (-t₁) (negGradientFlow g hf t₁ (w j))
+            (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+              (f (cond bs (D.c 1) xs)) i) ∧
+        ((e q : Chains M (n + 1)).2.2 ⟨j + 1, by omega⟩).1 = flowTransition
+            (-mgradient 𝓘(ℝ, E) f) (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y))) (T (j + 1) - t₁)
+            (negGradientFlow g hf t₁ (w j))
+            (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+              (f (cond bs (D.c 1) xs)) i) := by
+  obtain ⟨U, hU, hUP⟩ := ht.exists_flowTransition_level hj hℓH hℓ0 hℓ hv hPk t₁
+  refine ⟨U, hU, fun q hq ↦ ?_⟩
+  -- The chain `e q` is the value of `P` at a point of its cube.
+  have hPe : (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) :=
+    (isPadEndsChart_def.1 he.isPadEndsChart q).1
+  obtain ⟨hfR, hR, hp, hent⟩ := hUP _
+    (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size
+      he.subset_closedBall he.isPadEndsChart q) (hPe ▸ hq)
+  rw [← hPe] at hfR hR hp hent
+  -- The transition lies on the orbits of `e q`, on the level `lv i`, so it is the point there.
+  rw [chainLevelPoints_eq_of_mem_chainOrbits D ht hΦ hcrit he hlv q
+    (D.orbit_exit_subset_chainOrbits _ _ hR) (hfR.trans hi.symm)]
+  exact ⟨rfl, hp, hent⟩
+
+end IsGluingTower
+
+end BoxChainData
+
+end SymplecticGeometry
+
+end
