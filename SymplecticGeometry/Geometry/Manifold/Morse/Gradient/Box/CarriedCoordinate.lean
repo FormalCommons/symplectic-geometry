@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Flow.HittingTime
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import TauCeti.Geometry.Manifold.Flow.Complete
 import TauCeti.Geometry.Manifold.Flow.Transition
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # A box coordinate carried along the negative gradient flow: its zero set and its derivative
@@ -252,7 +253,8 @@ theorem mfderiv_readStable_neg_mgradient_eq_zero
     filter_upwards [hcont.eventually hnear] with s hs
     exact hs.2 ((Flow.apply_mem_unstableSet_iff _ s).2 hpU)
   have h := mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf hR
-  rw [hev.deriv_eq, deriv_const] at h
+  rw [hev.deriv_eq, deriv_const, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+    NormedSpace.fromTangentSpace_apply] at h
   exact h
 
 /-- **The carried stable coordinate is `C¹`.** Let the negative gradient flow carry the point
@@ -353,12 +355,13 @@ theorem surjective_fderiv_readStable_flowTransition_extChartAt_symm
     have := (isInvertible_mfderivWithin_extChartAt_symm (I := 𝓘(ℝ, E))
       (mem_extChartAt_target z)).surjective
     rwa [modelWithCornersSelf_coe, range_id, mfderivWithin_univ] at this
-  -- Between vector spaces, `mfderiv` is `fderiv` up to the identifications
-  -- `NormedSpace.fromTangentSpace` of each tangent space with its model, which are the identity.
+  -- Between vector spaces, `mfderiv` is `fderiv`, read through the tangent identifications.
   have hfd (w : E) : fderiv ℝ (fun x ↦ B.readStable (Ψ (σ x))) (extChartAt 𝓘(ℝ, E) z z) w =
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, B.stable) (fun x ↦ B.readStable (Ψ (σ x)))
-        (extChartAt 𝓘(ℝ, E) z z) w := by
-    rw [mfderiv_eq_fderiv]; rfl
+        (extChartAt 𝓘(ℝ, E) z z) w :=
+    (mvfderiv_eq_fderiv_apply _ _ w).symm.trans
+      ((mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply _ _ w).trans
+        (NormedSpace.fromTangentSpace_apply _ _))
   intro u
   obtain ⟨a, rfl⟩ := B.surjective_mfderiv_readStable hy₀t u
   obtain ⟨b, hb⟩ := (bijective_mfderiv_flowOf hv hT).2 a
