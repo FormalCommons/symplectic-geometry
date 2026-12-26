@@ -99,9 +99,8 @@ implicit atlas with boundary on a set `S` of indices, whose regular footprints `
 cover `X`, is locally orientable. -/
 theorem IsLocallyOrientable.restrict (h : 𝒜.IsLocallyOrientable) (S : Set A)
     (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) :
-    (𝒜.restrict S hS).IsLocallyOrientable := by
-  rw [restrict_eq_relabel 𝒜 S hS (𝒜.toCore.iUnion_footprint_map_subtype_eq_univ hS)]
-  exact h.relabel _ _
+    (𝒜.restrict S hS).IsLocallyOrientable :=
+  h.relabel _ _
 
 end TauCeti.ImplicitAtlasWithBoundary
 

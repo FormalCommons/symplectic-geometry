@@ -873,12 +873,11 @@ closed. -/
 @[reassoc (attr := simp)]
 theorem extendByZeroAdjunction_counit_app_comp_chartOrientationSheafBoundaryMap (I : Finset A) :
     ((𝒜.footprintInteriorOpens I).extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
-        (𝒜.chartOrientationSheaf k I) ≫ 𝒜.chartOrientationSheafBoundaryMap k I = 0 := by
-  refine TopCat.Sheaf.hom_ext_of_stalkFunctor_map fun x ↦ ?_
-  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
-  by_cases hx : x ∈ 𝒜.footprintInteriorOpens I
-  · exact (𝒜.isZero_stalk_pushforward_footprintBoundaryInclusion I _ hx).eq_of_tgt _ _
-  · exact (Opens.isZero_stalk_extendByZero_obj _ _ hx).eq_of_src _ _
+        (𝒜.chartOrientationSheaf k I) ≫ 𝒜.chartOrientationSheafBoundaryMap k I = 0 :=
+  TopCat.Sheaf.comp_eq_zero_of_isZero_stalk _ _ fun x ↦ by
+    by_cases hx : x ∈ 𝒜.footprintInteriorOpens I
+    · exact .inr (𝒜.isZero_stalk_pushforward_footprintBoundaryInclusion I _ hx)
+    · exact .inl (Opens.isZero_stalk_extendByZero_obj _ _ hx)
 
 /-- **The short exact sequence of chart orientation sheaves.** For the orientation sheaf
 `𝓛_I = chartOrientationSheaf 𝒜 k I` of the chart at `I` on its regular footprint `V_I`, the
@@ -888,7 +887,8 @@ the regular footprint of the boundary atlas, the sequence of sheaves of `k`-modu
 of extension by zero along `u_I`, the second the boundary map `chartOrientationSheafBoundaryMap`.
 No condition on the orders of the groups `Γ_α` in `k` is needed.
 
-It is checked on stalks (`TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact`), as
+It is checked on stalks
+(`TopCat.Sheaf.shortExact_of_isZero_stalk_of_isIso_stalkFunctor_map`), as
 `SymplecticGeometry.orientationSheaf_shortExact` is for a manifold with boundary: off `∂X` the
 counit is an isomorphism on stalks and the stalk of `(i_I)_* 𝓛^∂_I` vanishes; at a point `i_I v`
 of `∂X` the stalk of `(u_I)_! u_I^* 𝓛_I` vanishes and the boundary map is an isomorphism on
@@ -896,20 +896,19 @@ stalks (`isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap`). -/
 theorem chartOrientationSheaf_shortExact (I : Finset A) :
     (ShortComplex.mk _ _
       (𝒜.extendByZeroAdjunction_counit_app_comp_chartOrientationSheafBoundaryMap k I)).ShortExact :=
-  (TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact _).2 fun x ↦ by
-  by_cases hx : x ∈ 𝒜.footprintInteriorOpens I
-  · exact (ShortComplex.Splitting.ofIsIsoOfIsZero _
-      ((𝒜.footprintInteriorOpens I).isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app
-        (𝒜.chartOrientationSheaf k I) hx)
-      (𝒜.isZero_stalk_pushforward_footprintBoundaryInclusion I
-        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) hx)).shortExact
-  · obtain ⟨v, rfl⟩ : x ∈ Set.range (𝒜.footprintBoundaryInclusion I) := by
-      rw [range_footprintBoundaryInclusion]
-      exact not_not.1 hx
-    exact (ShortComplex.Splitting.ofIsZeroOfIsIso _
-      ((𝒜.footprintInteriorOpens I).isZero_stalk_extendByZero_obj
-        ((𝒜.footprintInteriorOpens I).sheafRestrict.obj (𝒜.chartOrientationSheaf k I)) hx)
-      (𝒜.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap k I v)).shortExact
+  TopCat.Sheaf.shortExact_of_isZero_stalk_of_isIso_stalkFunctor_map _
+    (𝒜.footprintInteriorOpens I : Set (𝒜.footprint I))ᶜ
+    (fun _ hx ↦ (𝒜.footprintInteriorOpens I).isZero_stalk_extendByZero_obj _ hx)
+    (fun x hx ↦ by
+      obtain ⟨v, rfl⟩ : x ∈ Set.range (𝒜.footprintBoundaryInclusion I) := by
+        rw [range_footprintBoundaryInclusion]
+        exact not_not.1 (Set.mem_compl_iff _ _ |>.1 hx)
+      exact 𝒜.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap k I v)
+    (fun _ hx ↦ 𝒜.isZero_stalk_pushforward_footprintBoundaryInclusion I _
+      (Set.notMem_compl_iff.1 hx))
+    (fun _ hx ↦
+      (𝒜.footprintInteriorOpens I).isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app _
+        (Set.notMem_compl_iff.1 hx))
 
 end TauCeti.ImplicitAtlasWithBoundary
 
