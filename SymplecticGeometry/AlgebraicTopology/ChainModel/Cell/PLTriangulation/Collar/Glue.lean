@@ -365,7 +365,8 @@ theorem coe_ofVertexEquiv_glueDataLevelZeroOrderIso :
         (t := T.triangulation) (c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN).toEquiv
         (c.map_glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN)) = id := by
   set D := c.glueData r hGN hGc hRf hRQ hRN
-  funext z
+  -- The order isomorphism realizes the identity, so it gives the identity (`Realizes.eq`).
+  refine (PLHomeomorph.realizes_ofVertexEquiv _ _).eq (realizes_iff.mpr fun z => ?_)
   -- The point `z` of the boundary is a point of level `0` of the moved prism.
   set a : range c := ⟨z, c.boundary_subset_range z.property⟩
   have ha : a ∈ (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel 0) := by
@@ -377,9 +378,8 @@ theorem coe_ofVertexEquiv_glueDataLevelZeroOrderIso :
       ⟨a, ha⟩ :=
     Subtype.ext (c.coe_ofVertexEquiv_prismLevelZeroOrderIso_apply r rfl ⟨a, ha⟩).symm
   -- Compare barycentric coordinates in `T.triangulation`, moved to the glued vertices.
-  refine T.triangulation.e.symm.injective (Subtype.ext ?_)
-  rw [hz, PLHomeomorph.e_symm_ofVertexEquiv_apply_val,
-    PLHomeomorph.e_symm_ofVertexEquiv_apply_val]
+  rw [hz, PLHomeomorph.e_symm_ofVertexEquiv_apply_val]
+  symm
   set F := c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN
   refine Finsupp.mapDomain_injective (f := fun v => (F.symm v : D.triangulation.ι))
     (Subtype.val_injective.comp F.symm.injective) ?_
