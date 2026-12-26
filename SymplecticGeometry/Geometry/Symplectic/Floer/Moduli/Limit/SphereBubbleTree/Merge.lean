@@ -175,11 +175,11 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     ?_⟩
   obtain ⟨T, u, hTu⟩ := L.exists_bubbleLevelTree hL0
   choose SA hSAb _ hSAa _ fA hfA hrA hwA using
-    fun z : {z // z ∈ L.affine.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r} ↦
-      hTu.exists_affine z.val z.property.1 z.property.2
+    fun z : (L.affine.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r) ↦
+      hTu.exists_affine z.val (Finset.mem_filter.1 z.property).1 (Finset.mem_filter.1 z.property).2
   choose SB hSBb _ hSBa _ fB hfB hrB hwB using
-    fun z : {z // z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹} ↦
-      hTu.exists_atInfty z.val z.property.1 z.property.2
+    fun z : (L.atInfty.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r⁻¹) ↦
+      hTu.exists_atInfty z.val (Finset.mem_filter.1 z.property).1 (Finset.mem_filter.1 z.property).2
   obtain ⟨-, -, -, -, -, -, -, -, -, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -, -, -, ψ, hψ, R,
       U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
       hstab, ⟨ι, hι, hιr⟩, hsum, hreg⟩ :=

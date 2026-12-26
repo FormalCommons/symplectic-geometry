@@ -372,7 +372,7 @@ theorem exists_pos_forall_exists_strictMono_levels_and_necks {e : M → F}
       ∀ ⦃δ η : ℝ⦄ (L : SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
         (β := fun _ ↦ β) e δ η x a g), η < δ₀ L.b₀ → (0 : ℝ × ℝ) ∉ L.atInfty.Z →
       ∀ (T : BubbleLevelTree 0) ⦃u : T.ι → OnePoint ℂ → M⦄, u T.root = L.w₀ →
-      ∀ (SA : (z : {z // z ∈ L.affine.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r}) →
+      ∀ (SA : (z : L.affine.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r) →
         SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
           (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (equivRealProdCLM.symm y)))
           (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val)),
@@ -381,7 +381,7 @@ theorem exists_pos_forall_exists_strictMono_levels_and_necks {e : M → F}
       (∀ z, T.IsFullSubtreeEmbedding u (SA z).toBubbleLevelTree (SA z).sphere (fA z)) →
       (∀ z, T.parent (fA z (SA z).root) = Option.some T.root) →
       (∀ z, T.w (fA z (SA z).root) = z.val) →
-      ∀ (SB : (z : {z // z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹}) →
+      ∀ (SB : (z : L.atInfty.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r⁻¹) →
         SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
           (fun ν y ↦ (x ν).sphereMap (a ν).property
             (g ν (invChart.symm (equivRealProdCLM.symm y))))
@@ -422,15 +422,17 @@ theorem exists_pos_forall_exists_strictMono_levels_and_necks {e : M → F}
   have hyinj : ∀ᶠ ν in atTop, Injective (y · ν) :=
     (eventually_all.2 hy).mono fun ν hν ↦
       TrajectoryDomain.injective_of_apply_eq_flagPointToward (hb ν) (hab · ν) hν
-  have hzB (z : {z // z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹}) :
+  have hzB (z : L.atInfty.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r⁻¹) :
       equivRealProdCLM.symm z.val ≠ 0 :=
-    equivRealProdCLM.symm.map_ne_zero_iff.2 (ne_of_mem_of_not_mem z.property.1 hL0)
+    equivRealProdCLM.symm.map_ne_zero_iff.2
+      (ne_of_mem_of_not_mem (Finset.mem_filter.1 z.property).1 hL0)
   obtain ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, N, s, t, hD⟩ :=
     SphereBubbleTreeLimit.exists_levels_and_necks (zA := Subtype.val) (zB := Subtype.val)
       (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ (SB z).toBubbleTreeLevels) (U := u)
       (SphereBubbleTreeLimit.injective_sumElim_sigma (fun z ↦ (fA z).injective)
         (fun z ↦ (fB z).injective) hfAp hfBp hrA hrB Subtype.val_injective Subtype.val_injective
-        (fun z ↦ z.property.2) (fun z ↦ z.property.2) hzB hwA hfBr)
+        (fun z ↦ (Finset.mem_filter.1 z.property).2) (fun z ↦ (Finset.mem_filter.1 z.property).2)
+        hzB hwA hfBr)
       (SphereBubbleTreeLimit.root_notMem_range_sumElim_sigma hfAp hfBp hrA hrB)
       hrA hrB hwA (fun z ↦ (hfA z).toIsChildCovering) (fun z ↦ (hfB z).toIsChildCovering)
       htB₀ hzB
