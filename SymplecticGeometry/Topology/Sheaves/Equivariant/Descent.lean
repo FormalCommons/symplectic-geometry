@@ -83,15 +83,10 @@ theorem unit_hom_comp_pushforwardAction_pullbackTrivial (g : K) :
       (Sheaf.pullbackPushforwardUnit p F').naturality_assoc, Presheaf.pushforward_obj_map,
       ← Functor.map_comp]
     exact congrArg (_ ≫ ·) (congrArg _ (Subsingleton.elim _ _))
-  rw [NatTrans.comp_app, pushforwardAction_app, ← Sheaf.pullbackPushforwardUnit_def]
-  have key := congrArg (· ≫ ((pullbackTrivial F' p hp).iso g).hom.app (op ((Opens.map p).obj U)) ≫
-      (Sheaf.pushforwardObjObjIso p _ U).inv) hinv
-  simp only [Category.assoc, Iso.inv_hom_id_app_assoc] at key
-  -- `pushforwardObjObjIso` is an identity, removed in a term: rewriting with its `_def`
-  -- lemmas leaves goals that typecheck only by unfolding the pushforward
-  exact (congrArg (fun φ ↦ _ ≫ φ ≫ _) (Sheaf.pushforwardObjObjIso_hom_def p _ U)).trans <|
-    (congrArg (_ ≫ ·) (Category.id_comp _)).trans <| key.symm.trans <|
-      (congrArg (_ ≫ ·) (Sheaf.pushforwardObjObjIso_inv_def p _ U)).trans (Category.comp_id _)
+  rw [NatTrans.comp_app, pushforwardAction_app,
+    Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    ← reassoc_of% hinv, Iso.inv_hom_id_app_assoc, Iso.comp_inv_eq,
+    Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom]
 
 /-- The unit `F' ⟶ p_* p^* F'`, as a morphism into the sheaf of `K`-invariant sections of
 `p_* p^* F'`, for the equivariant structure on `p^* F'` pulled back from the trivial one of
@@ -129,9 +124,8 @@ theorem coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullback_hom_app_
       (Sheaf.pullbackPushforwardUnit p F').app (op V) s := by
   rw [coe_invariantPushforwardObjEquiv_apply, ← NatTrans.comp_app_apply,
     ← ObjectProperty.FullSubcategory.comp_hom,
-    toInvariantPushforwardPullback_comp_invariantPushforwardι,
-    Sheaf.pushforwardObjObjIso_hom_def, Sheaf.pullbackPushforwardUnit_def]
-  exact ConcreteCategory.id_apply _
+    toInvariantPushforwardPullback_comp_invariantPushforwardι, ← ConcreteCategory.comp_apply,
+    Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom]
 
 /-- For an open map `p` onto `Y'` whose fibres are the `K`-orbits, the invariant sections of
 `p_* p^* F'` are locally images of sections of `F'` under the unit: near a point `p y`, a section of
