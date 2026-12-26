@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Hermitian
 public import TauCeti.Geometry.Symplectic.TameMetric
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
+public import TauCeti.Geometry.Symplectic.SymplecticTransport
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 
 /-!
@@ -38,6 +39,9 @@ compatible with `J` follow that proof.
   `TauCeti.SymplecticForm.Tames.hermitianCore_inner` its formula in `ω` and `J`.
 * `TauCeti.SymplecticForm.Tames.re_hermitianCore_inner`: its real part is half of the inner
   product of `TauCeti.SymplecticForm.Tames.innerProductCore`.
+* `TauCeti.SymplecticForm.Tames.hermitianCore_inner_transport_apply`: a real-linear isomorphism
+  `T : V ≃ₗ[ℝ] W` carries the Hermitian product of `(ω, J)` to that of the transported pair
+  `(ω.transport T, J.transport T)`.
 * `TauCeti.SymplecticForm.Compatible.im_tames_hermitianCore_inner` and
   `TauCeti.SymplecticForm.Compatible.tames_hermitianCore`: for a compatible pair its imaginary
   part is `ω`, and it is Tau Ceti's `TauCeti.SymplecticForm.Compatible.hermitianCore`.
@@ -170,6 +174,17 @@ lemma hermitianCore_inner_self (h : ω.Tames J) (v : V) :
     @inner ℂ V h.hermitianCore.toInner v v = (ω v (J v) : ℂ) := by
   rw [hermitianCore_def, Compatible.hermitianCore_inner, invariantPart_apply_apply_self,
     h.invariantPart.self_eq_zero]
+  simp
+
+/-- A real-linear isomorphism `T : V ≃ₗ[ℝ] W` carries the Hermitian product of the tame pair
+`(ω, J)` to that of the transported pair `(ω.transport T, J.transport T)`. -/
+lemma hermitianCore_inner_transport_apply {W : Type*} [AddCommGroup W] [Module ℝ W]
+    (h : ω.Tames J) (T : V ≃ₗ[ℝ] W) (v w : V) :
+    letI := (J.transport T).complexModule
+    letI := J.complexModule
+    @inner ℂ W (h.transport T).hermitianCore.toInner (T v) (T w) =
+      @inner ℂ V h.hermitianCore.toInner v w := by
+  rw [hermitianCore_inner, hermitianCore_inner]
   simp
 
 end Tames
