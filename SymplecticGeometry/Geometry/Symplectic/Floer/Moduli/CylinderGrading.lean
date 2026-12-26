@@ -302,7 +302,6 @@ theorem grading_sub_grading {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ 
     round_add_intCast, sub_sub_sub_cancel_left]
   exact add_sub_add_right_eq_sub _ _ _
 
-
 /-! ### Continuous cylinders and frames -/
 
 /-- A continuous cylinder `w` from the loop of `x` to the loop of `y`, with a continuous symplectic
