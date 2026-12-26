@@ -75,6 +75,8 @@ uniform box transition takes its place.
 
 ## Main results
 
+* `SymplecticGeometry.NegGradientBoxChart.ReadsInvariantSets`: the hypotheses on the box charts
+  `B` and `B'`, that they read the unstable set of `c` and the stable set of `c'` on balls.
 * `SymplecticGeometry.exists_lipschitzOnWith_image_exits_comp_negGradientFlow`: the entrance
   discs at `c'` obtained from the exits of box `c` of a family of entrance discs.
 * `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow`: the same
@@ -106,12 +108,36 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ}
 
+namespace NegGradientBoxChart
+
+variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c c' : M}
+
+/-- **Box charts that read the invariant sets on balls.** For box charts `B` at `c` and `B'` at
+`c'` and radii `ρ`, `ρ'`: the closed ball of radius `ρ` lies in the target of `B.q`, and a point
+`w` of it is read from the unstable set of `c` exactly when `B.P w = 0`; the closed ball of
+radius `ρ'` lies in the target of `B'.q`, and a point `w` of it is read from the stable set of
+`c'` exactly when `w ∈ range B'.P`.
+
+These are the hypotheses on the charts of the transition from box `c` to box `c'` in
+`SymplecticGeometry.exists_lipschitzOnWith_image_exits_comp_negGradientFlow` and the theorems
+built on it. -/
+structure ReadsInvariantSets (B : NegGradientBoxChart g hf c) (B' : NegGradientBoxChart g hf c')
+    (ρ ρ' : ℝ) : Prop where
+  closedBall_ρ_subset : closedBall (0 : E) ρ ⊆ B.q.target
+  mem_unstableSet_iff : ∀ w ∈ closedBall (0 : E) ρ,
+    (B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c ↔ B.P w = 0)
+  closedBall_ρ'_subset : closedBall (0 : E) ρ' ⊆ B'.q.target
+  mem_stableSet_iff : ∀ w ∈ closedBall (0 : E) ρ',
+    (B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range B'.P)
+
+end NegGradientBoxChart
+
 /-- **One box followed by the transition to the next, uniformly over a family of entrance
 discs.** Let the negative gradient of `f` be Morse–Smale, `c` and `c'` critical points with box
 charts `B` and `B'`, the factors of `B` normed by a Riemannian structure on `M`. Let `ρ`, `ρ'` be
 radii such that the closed balls of these radii lie in the targets of `B.q` and `B'.q`, and, read
 in these charts, the unstable set of `c` is `ker B.P` on the first ball and the stable set of `c'`
-is `range B'.P` on the second.
+is `range B'.P` on the second (`NegGradientBoxChart.ReadsInvariantSets`).
 
 Let `δ`, `ρ₀`, `T₀` be reals, `γ p`, `p ∈ Q`, a family of maps `B.unstable → B.stable` (the
 entrance discs of box `c`), `Φ` a flow on `B.stable × B.unstable` and `h p τ` maps
@@ -160,12 +186,7 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
     (hMS : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c c' : M}
     (hc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c = 0) (hc' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c' = 0)
     (B : NegGradientBoxChart g hf c) (B' : NegGradientBoxChart g hf c') {ρ ρ' : ℝ}
-    (hρq : closedBall (0 : E) ρ ⊆ B.q.target)
-    (hU : ∀ w ∈ closedBall (0 : E) ρ,
-      (B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c ↔ B.P w = 0))
-    (hρq' : closedBall (0 : E) ρ' ⊆ B'.q.target)
-    (hS' : ∀ w ∈ closedBall (0 : E) ρ',
-      (B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range B'.P))
+    (hB : B.ReadsInvariantSets B' ρ ρ')
     {δ ρ₀ T₀ : ℝ} {X : Type*} [TopologicalSpace X] {Q : Set X} {γ : X → B.unstable → B.stable}
     {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {h : X → ℝ → B.unstable → B.stable}
     (hsmall : EventuallyFlatOn (𝓝[≥] 0) Q (fun τ p ↦ h p τ) (closedBall 0 δ))
@@ -241,9 +262,9 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
   have hPz : B.P z₁ = 0 := LinearMap.mem_ker.1 (e z).property
   -- A ball around `z₁`, in the target of `B.q`, on which the time-`T` map lands in the source
   -- of `B'.q`.
-  have hz₁t : z₁ ∈ B.q.target := hρq (mem_closedBall_zero_iff.2 hzρ.le)
+  have hz₁t : z₁ ∈ B.q.target := hB.closedBall_ρ_subset (mem_closedBall_zero_iff.2 hzρ.le)
   obtain ⟨hTs, hFc, -, -⟩ := (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm hz₁t
-    (hρq' (mem_closedBall_zero_iff.2 hz'.le)) hT
+    (hB.closedBall_ρ'_subset (mem_closedBall_zero_iff.2 hz'.le)) hT
   have hN : (φ T ∘ B.q.symm) ⁻¹' B'.q.source ∩ B.q.target ∈ 𝓝 z₁ :=
     inter_mem (hFc.preimage_mem_nhds (B'.q.open_source.mem_nhds hTs))
       (B.q.open_target.mem_nhds hz₁t)
@@ -279,7 +300,8 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
   obtain ⟨σ, hσ, H⟩ :=
     exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_uniform g hMS hf
       hc hc' B.isIdempotentElem_P B'.isIdempotentElem_P B.mem_maximalAtlas_one
-      B'.mem_maximalAtlas_one hρq hU hρq' hS' hzρ hPz hz' hPz' hT
+      B'.mem_maximalAtlas_one hB.closedBall_ρ_subset
+      hB.mem_unstableSet_iff hB.closedBall_ρ'_subset hB.mem_stableSet_iff hzρ hPz hz' hPz' hT
       (Ψ := Ψ) (fun x ↦ by rw [hΨ, B'.rangeProdKerEquiv_def, B.rangeProdKerEquiv_def])
       (by rw [hV, B.transportedTangent_def, B'.rangeProdKerEquiv_def]) hC hR
       (Real.exp_pos (-T₀)) hkc hk
@@ -534,12 +556,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     (hMS : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c c' : M}
     (hc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c = 0) (hc' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c' = 0)
     (B : NegGradientBoxChart g hf c) (B' : NegGradientBoxChart g hf c') {ρ ρ' : ℝ}
-    (hρq : closedBall (0 : E) ρ ⊆ B.q.target)
-    (hU : ∀ w ∈ closedBall (0 : E) ρ,
-      (B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c ↔ B.P w = 0))
-    (hρq' : closedBall (0 : E) ρ' ⊆ B'.q.target)
-    (hS' : ∀ w ∈ closedBall (0 : E) ρ',
-      (B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range B'.P))
+    (hB : B.ReadsInvariantSets B' ρ ρ')
     {δ ρ₀ T₀ : ℝ} {X : Type*} [TopologicalSpace X] {Q : Set X} {γ : X → B.unstable → B.stable}
     {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {h : X → ℝ → B.unstable → B.stable}
     (hsmall : EventuallyFlatOn (𝓝[≥] 0) Q (fun τ p ↦ h p τ) (closedBall 0 δ))
@@ -613,8 +630,8 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
         ∃ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) (min δ₁ δ₁''),
           ∃ u ∈ closedBall (0 : B'.unstable) (min δ₂ ρ''), ν τ p s u = v) := by
   obtain ⟨σ, hσ, H⟩ :=
-    exists_lipschitzOnWith_image_exits_comp_negGradientFlow g hMS hf hc hc' B B' hρq hU hρq' hS'
-      hsmall hjoint hexit hzδ hzρ hz' hPz' hT hΨ hV hC
+    exists_lipschitzOnWith_image_exits_comp_negGradientFlow g hMS hf hc hc' B B' hB hsmall hjoint
+      hexit hzδ hzρ hz' hPz' hT hΨ hV hC
   -- The identifications of the factors of `B'` with `range B'.P` and `ker B'.P`, as maps.
   set eS := (B'.stableEquivRange.symm : LinearMap.range (B'.P : E →ₗ[ℝ] E) →L[ℝ] B'.stable)
   set eU := (B'.unstableEquivKer : B'.unstable →L[ℝ] LinearMap.ker (B'.P : E →ₗ[ℝ] E))
@@ -711,7 +728,8 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
   · -- `Ψ (0, z) = (z', 0)`, so `z' = G s₀`, and `s₀ = 0` by the slice clause.
     obtain ⟨G, hG⟩ := hΓhomeo p hp
     obtain ⟨-, -, -, hFz⟩ := (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm
-      (hρq (mem_closedBall_zero_iff.2 hzρ.le)) (hρq' (mem_closedBall_zero_iff.2 hz'.le)) hT
+      (hB.closedBall_ρ_subset (mem_closedBall_zero_iff.2 hzρ.le))
+      (hB.closedBall_ρ'_subset (mem_closedBall_zero_iff.2 hz'.le)) hT
     obtain ⟨s₀, hs₀⟩ := G.surjective ⟨⟨z', hPz'⟩, ⟨_, ⟨_, mem_closedBall_self hρ₁.le, rfl⟩, by
       rw [hΨ, NegGradientBoxChart.rangeProdKerEquiv_apply, Submodule.coe_zero, zero_add, hFz]
       exact B'.rangeProdKerEquiv_symm_apply_range ⟨z', hPz'⟩⟩, by simp [hδ₁.le]⟩
@@ -719,7 +737,8 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
       (hΓslice 0 (left_mem_Icc.2 hτ₀.le) p hp s₀ s₀.property 0 (mem_closedBall_self hδ₁.le))
     simp only [← hG, hs₀, sub_self, map_zero] at hs₀0
     simp only [map_zero, hs₀0, ← hG, hs₀, heS']
-  · exact exists_eq_of_mem_closedBall_exits g hf B B' hρq hρq' hsmall hzδ hzρ hz' hPz' hT hΨ hC
+  · exact exists_eq_of_mem_closedBall_exits g hf B B' hB.closedBall_ρ_subset
+      hB.closedBall_ρ'_subset hsmall hzδ hzρ hz' hPz' hT hΨ hC
       hτ₀ hρ₁ hδ₁ hδ₂ hΓconv fun τ p s v v' hvt hφ ↦
         (hνeq τ p s v v' hvt (by simpa only [heU'] using hφ)).2
 /-- **The discs over a compact set of members stay in an open set near `τ = 0`.** Let
