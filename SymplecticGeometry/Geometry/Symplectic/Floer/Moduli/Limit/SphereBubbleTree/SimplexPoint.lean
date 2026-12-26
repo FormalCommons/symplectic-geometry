@@ -22,11 +22,23 @@ points of the simplex at `s_k` and `s'_k` on the flow line of `j k` are at dista
 `π |s_k - s'_k| → 0`. The limits of the sphere components then have their spheres
 pseudoholomorphic for the same almost complex structure `σ.J b₀`.
 
+When the flow lines of the cylinders `j k` at the shifts `τ k` tend to a flow line `ℓ`, in the
+sense that `(x k).flowLine (j k) (τ k) → ℓ 0`, the common point is `ℓ.curve s₀`: the point at time
+`s_k` of the flow line of `j k` is the point at time `s_k - τ k` of the flow through its point at
+time `τ k`, and the flow on the simplex is continuous jointly in the time and the point
+(`SymplecticGeometry.Floer.SimplexFlowLine.tendsto_curve_add`). So a component attached near a
+bubbling point `z` of the limit cylinder has its spheres pseudoholomorphic for the almost complex
+structure `σ.J (ℓ.curve z.1)` of the limit cylinder at `z`.
+
 ## Main results
 
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.b₀_eq_of_attachedIndex_eq`: two
   sphere components attached to one cylinder at coordinates `s` that tend to the same point after
   the same shifts have the same limit point of the simplex.
+* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.b₀_eq_curve_of_tendsto_sub`: that
+  point is the point of the limit flow line at the limit of the shifted coordinates.
+* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.b₀_eq_curve_of_cylinderCoord_eq`: the
+  form for components attached at shifted points that tend to a point `z`, along a subsequence.
 
 ## References
 
@@ -76,6 +88,43 @@ theorem b₀_eq_of_attachedIndex_eq {δ η δ' η' : ℝ}
   rw [hj, hj', Subtype.dist_eq, SimplexFlowLine.coe_curve_apply,
     SimplexFlowLine.coe_curve_apply]
   simpa using ((x k).flowLine (j k)).lipschitzWith.dist_le_mul _ _
+
+/-- **The limit point of the simplex of a component attached near a point of a limit cylinder.**
+Let `v k` be sphere components of `x k`, with limit `L`, attached to the cylinders `i k` at points
+whose coordinates `s_k` satisfy `s_k - c k → s₀`, and let the points `(x k).flowLine (i k) (c k)`
+tend to the point `ℓ 0` of a flow line `ℓ`. Then `L.b₀ = ℓ.curve s₀`. -/
+theorem b₀_eq_curve_of_tendsto_sub {δ η : ℝ} {v : ∀ k, {v // v ∉ range (x k).domain.cylinders}}
+    {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
+    (L : SphereBubbleTreeLimit e δ η x v g) {i : ∀ k, Fin ((x k).domain.length + 1)}
+    (hi : ∀ k, (x k).domain.attachedIndex (v k) = i k) {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
+    (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0))) {s₀ : ℝ}
+    (hs₀ : Tendsto (fun k ↦ (cylinderCoord ((x k).domain.attachmentPoint (v k))).1 - c k)
+      atTop (𝓝 s₀)) :
+    L.b₀ = ℓ.curve s₀ := by
+  refine tendsto_nhds_unique L.tendsto_curve
+    ((SimplexFlowLine.tendsto_curve_add hℓ hs₀).congr fun k ↦ ?_)
+  rw [hi, add_sub_cancel]
+
+/-- **The limit point of the simplex of a component at a bubbling point of a limit cylinder.**
+Let `a k` be sphere components of `x k` attached to the cylinders `i k` at points with the
+coordinates `(c k + s, t)` for some `y k = (s, t')` with `t` the class of `t'`, where `y k → z`,
+and let the points `(x k).flowLine (i k) (c k)` tend to the point `ℓ 0` of a flow line `ℓ`. Then
+every limit `L` of the components `a (χ k)` along a sequence `χ k → ∞`, such as a subsequence, has
+`L.b₀ = ℓ.curve z.1`: its spheres are pseudoholomorphic for the almost complex structure
+`σ.J (ℓ.curve z.1)` of the limit cylinder at `z`. -/
+theorem b₀_eq_curve_of_cylinderCoord_eq {δ η : ℝ} {χ : ℕ → ℕ} (hχ : Tendsto χ atTop atTop)
+    {a : ∀ k, {v // v ∉ range (x k).domain.cylinders}}
+    {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
+    (L : SphereBubbleTreeLimit e δ η (fun k ↦ x (χ k)) (fun k ↦ a (χ k)) g)
+    {i : ∀ k, Fin ((x k).domain.length + 1)} (hi : ∀ k, (x k).domain.attachedIndex (a k) = i k)
+    {c : ℕ → ℝ} {y : ℕ → ℝ × ℝ}
+    (hy : ∀ k, cylinderCoord ((x k).domain.attachmentPoint (a k)) =
+      (c k + (y k).1, ((y k).2 : AddCircle (1 : ℝ))))
+    {z : ℝ × ℝ} (hyz : Tendsto y atTop (𝓝 z)) {ℓ : SimplexFlowLine n}
+    (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0))) :
+    L.b₀ = ℓ.curve z.1 :=
+  L.b₀_eq_curve_of_tendsto_sub (fun k ↦ hi (χ k)) (hℓ.comp hχ)
+    (((hyz.comp hχ).fst_nhds).congr fun k ↦ by simp [hy])
 
 end Trajectory.SphereBubbleTreeLimit
 
