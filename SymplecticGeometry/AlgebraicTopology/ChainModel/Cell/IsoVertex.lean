@@ -118,9 +118,8 @@ theorem map_mem_triangulation_K_iff {σ : Finset X.triangulation.ι} :
     rw [hmap]
     exact support_mem _ _
   · intro hσ
-    obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
-    rw [← hx, ← support_e_symm_apply_eq_map e hφ]
-    exact support_mem _ _
+    rw [Finset.map_eq_image]
+    exact OrderedTriangulation.map_le_of_e_symm_apply_val φ.injective hφ ⟨σ, hσ, rfl⟩
 
 /-- If a map of vertices `φ` realizes `e`, a finite set of vertices `σ` of `X` is a face of the
 triangulating complex of `X` when its image `σ.map φ` is a face of that of `Y`. -/
@@ -184,9 +183,7 @@ def vertexSimplicialMap :
     SimplicialMap X.triangulation.K.toPreAbstractSimplicialComplex
       Y.triangulation.K.toPreAbstractSimplicialComplex where
   toFun := φ
-  map_face' σ hσ := by
-    rw [← Finset.map_eq_image]
-    exact (map_mem_triangulation_K_iff e hφ).mpr hσ
+  map_face' σ hσ := OrderedTriangulation.map_le_of_e_symm_apply_val φ.injective hφ ⟨σ, hσ, rfl⟩
 
 /-- The simplicial map `vertexSimplicialMap e hφ` acts on vertices as `φ`. -/
 @[simp]
