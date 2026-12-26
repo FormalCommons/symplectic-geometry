@@ -270,10 +270,11 @@ theorem preimage_val_preimage_lowerSet :
       (X.lowerSetTriangulation D').e '' AbstractSimplicialComplex.realizationPolyhedron
         (X.lowerSetTriangulation D').K
         (((PLTriangulation.refl X).lowerSetSubcomplex D).restrict
-          ((PLTriangulation.refl X).lowerSetSubcomplex D').vertices)) := by
+          ((PLTriangulation.refl X).lowerSetSubcomplex D').vertices) := by
   ext x
   refine ((PLTriangulation.refl X).stratum_mem_iff_support_mem D x).trans ?_
-  rw [← map_support_lowerSetTriangulation_e_symm]
+  refine (iff_of_eq (congrArg (· ∈ (PLTriangulation.refl X).lowerSetSubcomplex D)
+    (X.map_support_lowerSetTriangulation_e_symm D' x).symm)).trans ?_
   exact (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _).symm.trans
     ((X.lowerSetTriangulation D').mem_image_e_realizationPolyhedron).symm
 
