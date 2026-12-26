@@ -49,6 +49,12 @@ face lies. The triangulation of a cell by its barycentric subdivision is an exam
 (`SymplecticGeometry.PLCell.isChainStratified_subdivision`, in
 `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Subdivision/Basic.lean`).
 
+The vertices of a stratified PL triangulation can be given another linear order
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.reorder`), with the same
+complex, homeomorphism and subcomplexes. This keeps the strata of the vertices, so the result is
+chain-stratified exactly when the original one is. Gluing two triangulations needs this when the
+bijection of the common vertices is not monotone.
+
 A stratified PL triangulation `T` of `(M, t₀, stratum)` is carried along a piecewise-linear
 homeomorphism `φ : PLHomeomorph t₀ t₁` and an order isomorphism `e : I ≃o J` that `φ` respects,
 `stratum' (φ x) = e (stratum x)`, to one of `(N, t₁, stratum')`, `T.map φ e h`
@@ -88,6 +94,8 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.IsChainStratified`: the
   strata of the vertices of every face form a chain, whose greatest element has the face in its
   subcomplex.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.reorder`: the same
+  stratified PL triangulation with another order on the vertices.
 
 ## Main results
 
@@ -138,6 +146,9 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.IsChainStratified.map`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_map_iff`:
   transport keeps chain-stratified triangulations chain-stratified.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.vertexStratum_reorder`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_reorder_iff`:
+  a change of the vertex order keeps the strata of the vertices and chain-stratification.
 
 ## References
 
@@ -573,6 +584,53 @@ theorem IsChainStratified.isFull_subcomplex (hT : T.IsChainStratified) (s : I) :
   PreAbstractSimplicialComplex.isFull_def.mpr fun _ hτ hτs ↦
     hT.mem_subcomplex_of_vertexStratum_le hτ fun _ hv ↦
       T.vertexStratum_le_iff.mpr (PreAbstractSimplicialComplex.mem_vertices.mp (hτs hv))
+
+/-! ### Changing the order of the vertices -/
+
+variable (T) in
+/-- A stratified PL triangulation `T` with the vertices of its triangulation ordered by another
+linear order `o`: the triangulation `T.triangulation.reorder o`, with the subcomplexes of `T`.
+The body is exposed so that its triangulation and subcomplexes are these by definition, and
+`implicit_reducible` so that its vertex type unfolds to that of `T` when implicit arguments are
+unified. -/
+@[expose, implicit_reducible]
+def reorder (o : LinearOrder T.triangulation.ι) : t₀.StratifiedPLTriangulation stratum where
+  triangulation := T.triangulation.reorder o
+  isPLMap_id := (T.triangulation.isPLMap_id_reorder o).comp T.isPLMap_id
+  subcomplex := T.subcomplex
+  subcomplex_le := T.subcomplex_le
+  stratum_le_iff := T.stratum_le_iff
+
+variable (T) (o : LinearOrder T.triangulation.ι)
+
+/-- The triangulation of `T.reorder o` is that of `T` with its vertices ordered by `o`. -/
+@[simp]
+theorem reorder_triangulation : (T.reorder o).triangulation = T.triangulation.reorder o :=
+  (rfl)
+
+/-- The subcomplex of a stratum in `T.reorder o` is its subcomplex in `T`. -/
+@[simp]
+theorem reorder_subcomplex (s : I) : (T.reorder o).subcomplex s = T.subcomplex s :=
+  (rfl)
+
+/-- The stratum of a vertex in `T.reorder o` is its stratum in `T`. -/
+@[simp]
+theorem vertexStratum_reorder (v : T.triangulation.ι) :
+    (T.reorder o).vertexStratum v = T.vertexStratum v :=
+  -- Both sides are the stratum of the same point: `T.reorder o` has the complex and the
+  -- triangulation homeomorphism of `T` by definition, and `vertexStratum` depends on the vertex
+  -- type, so `reorder_K` cannot be rewritten in it.
+  (rfl)
+
+/-- `T.reorder o` is chain-stratified exactly when `T` is: the faces, the strata of the vertices
+and the subcomplexes are those of `T`. -/
+@[simp]
+theorem isChainStratified_reorder_iff : (T.reorder o).IsChainStratified ↔ T.IsChainStratified := by
+  rw [isChainStratified_iff_exists_mem_subcomplex, isChainStratified_iff_exists_mem_subcomplex]
+  -- The vertices and faces of `T.reorder o` are those of `T` (`reorder_triangulation`,
+  -- `OrderedTriangulation.reorder_K`), so the two conditions are compared face by face.
+  refine forall₂_congr fun σ _ => exists_congr fun w => and_congr_right fun _ => ?_
+  rw [vertexStratum_reorder, reorder_subcomplex]
 
 end StratifiedPLTriangulation
 

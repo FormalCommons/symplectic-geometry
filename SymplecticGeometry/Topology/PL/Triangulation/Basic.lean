@@ -80,6 +80,9 @@ and in `Prod.lean` its subtraction. Piecewise linearity is local in this sense f
   identities, inverses and composites of equivalences to those of piecewise-linear
   homeomorphisms (`PLHomeomorph.ofVertexEquiv_refl`, `PLHomeomorph.ofVertexEquiv_symm`,
   `PLHomeomorph.ofVertexEquiv_trans`).
+* `OrderedTriangulation.reorder`: the same triangulation with another order on its vertices; the
+  identity of the space is a piecewise-linear homeomorphism to it
+  (`OrderedTriangulation.PLHomeomorph.reorder`, `OrderedTriangulation.PLHomeomorph.coe_reorder`).
 * `OrderedTriangulation.addCircle`: the circle `AddCircle 1`, triangulated by the boundary of
   the standard `2`-simplex.
 
@@ -137,7 +140,7 @@ from the second.
 The standard simplex `stdSimplex`, `isTriangulable`, `coord` and `PLHomeomorph` with their
 API are not taken from Tau Ceti, nor are `isPLMap_iff_isPLOn_extend`, `isPLMap_const`,
 `isPLMap_of_mapDomain`, `isPLMap_of_realizationMap`, `e_symm_val_of_realizationMap`,
-`PLHomeomorph.ofVertexEquiv`, the circle and `isPLMap_of_locally`.
+`PLHomeomorph.ofVertexEquiv`, `reorder` with its API, the circle and `isPLMap_of_locally`.
 
 ## References
 
@@ -906,6 +909,80 @@ theorem ofVertexEquiv_trans {s : OrderedTriangulation M} {t : OrderedTriangulati
       e_symm_ofVertexEquiv_apply_val, ← Finsupp.mapDomain_comp, Equiv.coe_trans]
 
 end PLHomeomorph
+
+/-! ### Changing the order of the vertices -/
+
+/-- The ordered triangulation `t` with its vertices ordered by another linear order `o`: the
+vertex type, the triangulating complex and the triangulation homeomorphism are those of `t`. The
+body is exposed so that these are those of `t` by definition, and `implicit_reducible` so that
+its vertex type unfolds to `t.ι` when implicit arguments are unified. -/
+@[expose, implicit_reducible]
+def reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) : OrderedTriangulation M where
+  ι := t.ι
+  linearOrder := o
+  K := t.K
+  e := t.e
+
+section Reorder
+
+variable (t : OrderedTriangulation M) (o : LinearOrder t.ι)
+
+/-- The vertices of `t.reorder o` are ordered by `o`. -/
+theorem linearOrder_reorder : (t.reorder o).linearOrder = o :=
+  (rfl)
+
+/-- The triangulating complex of `t.reorder o` is that of `t`. -/
+@[simp]
+theorem reorder_K : (t.reorder o).K = t.K :=
+  (rfl)
+
+/-- The triangulation homeomorphism of `t.reorder o` is that of `t`. -/
+@[simp]
+theorem reorder_e : (t.reorder o).e = t.e :=
+  (rfl)
+
+/-- Ordering the vertices of `t` by their own order gives `t` back. -/
+@[simp]
+theorem reorder_linearOrder : t.reorder t.linearOrder = t :=
+  (rfl)
+
+/-- Changing the order of the vertices twice is changing it to the second order. -/
+@[simp]
+theorem reorder_reorder (o' : LinearOrder (t.reorder o).ι) :
+    (t.reorder o).reorder o' = t.reorder o' :=
+  (rfl)
+
+end Reorder
+
+namespace PLHomeomorph
+
+/-- The identity of `M`, as a piecewise-linear homeomorphism from `t` to `t.reorder o`: the
+homeomorphism that the identity of the vertices gives (`ofVertexEquiv`). -/
+def reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) : PLHomeomorph t (t.reorder o) :=
+  ofVertexEquiv (Equiv.refl t.ι) <| by
+    rw [reorder_K, Equiv.coe_toEmbedding, Equiv.coe_refl]
+    exact PreAbstractSimplicialComplex.map_id
+
+/-- The piecewise-linear homeomorphism from `t` to `t.reorder o` is the identity of `M`. -/
+@[simp]
+theorem coe_reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) : ⇑(reorder t o) = id :=
+  funext fun x => (t.reorder o).e.symm.injective <| Subtype.ext <| by
+    rw [reorder, e_symm_ofVertexEquiv_apply_val, Equiv.coe_refl, Finsupp.mapDomain_id,
+      reorder_e, id]
+
+/-- The inverse of the piecewise-linear homeomorphism from `t` to `t.reorder o` is the identity
+of `M`. -/
+@[simp]
+theorem coe_reorder_symm (t : OrderedTriangulation M) (o : LinearOrder t.ι) :
+    ⇑(reorder t o).symm = id :=
+  coe_symm_eq_id (coe_reorder t o)
+
+end PLHomeomorph
+
+/-- The identity of `M` is piecewise linear from `t` to `t.reorder o`. -/
+theorem isPLMap_id_reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) :
+    t.IsPLMap (t.reorder o) id := by
+  simpa using (PLHomeomorph.reorder t o).isPLMap_coe
 
 /-! ### The triangulated circle -/
 
