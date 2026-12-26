@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
 public import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 
 /-!
@@ -504,8 +505,9 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
     rintro ⟨τ, p, z⟩ ⟨hτ, hp, hz⟩
     rcases hτ.1.eq_or_lt with rfl | hτ0
     · rw [hF0 (p, z) ⟨hp, hz⟩]
-      exact ⟨⟨hγr p hp (mem_closedBall_self hρ₀.le), mem_closedBall_self hr.le⟩,
-        ⟨mem_closedBall_self hr.le, hz⟩, by simp [h]⟩
+      exact ⟨Prod.mk_zero_mem_closedBall_prod_iff.2
+          (mem_closedBall_zero_iff.1 (hγr p hp (mem_closedBall_self hρ₀.le))),
+        Prod.zero_mk_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hz), by simp [h]⟩
     · obtain ⟨w, hw, hseg, hz', hFq⟩ := hpos τ ⟨hτ0, hτ.2⟩ p hp z hz
       refine ⟨hFq ▸ ⟨hγr p hp hw, closedBall_subset_closedBall hρ₀r hw⟩,
         hFq ▸ hseg _ ⟨hlog τ ⟨hτ0, hτ.2⟩, le_rfl⟩, Prod.ext ?_ ?_⟩
