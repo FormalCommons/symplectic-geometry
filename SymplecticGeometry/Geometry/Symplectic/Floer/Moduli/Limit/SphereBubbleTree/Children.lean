@@ -412,8 +412,6 @@ theorem exists_pos_forall_exists_strictMono_levels_and_necks {e : M → F}
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 T u hu SA hSAb hSAa fA hfA
     hrA hwA SB hSBb hSBa fB hfB hrB hfBr hTr y hy ↦ ?_⟩
-  have hfAp z i j (h : (SA z).parent j = Option.some i) := (hfA z).parent_eq j i h
-  have hfBp z i j (h : (SB z).parent j = Option.some i) := (hfB z).parent_eq j i h
   obtain ⟨htB₀, H'⟩ := H hab hg hg' hv L hη hL0 T hu SA hSAb hSAa (fun z ↦ fA z)
     (fun z ↦ (hfA z).toIsLevelMap) SB hSBb hSBa (fun z ↦ fB z) hfBr (fun z ↦ (hfB z).toIsLevelMap)
     hTr
@@ -429,9 +427,11 @@ theorem exists_pos_forall_exists_strictMono_levels_and_necks {e : M → F}
     SphereBubbleTreeLimit.exists_levels_and_necks (zA := Subtype.val) (zB := Subtype.val)
       (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ (SB z).toBubbleTreeLevels) (U := u)
       (SphereBubbleTreeLimit.injective_sumElim_sigma (fun z ↦ (fA z).injective)
-        (fun z ↦ (fB z).injective) hfAp hfBp hrA hrB Subtype.val_injective Subtype.val_injective
-        (fun z ↦ z.property.2) (fun z ↦ z.property.2) hzB hwA hfBr)
-      (SphereBubbleTreeLimit.root_notMem_range_sumElim_sigma hfAp hfBp hrA hrB)
+        (fun z ↦ (fB z).injective) (fun z ↦ (hfA z).parent_eq) (fun z ↦ (hfB z).parent_eq)
+        hrA hrB Subtype.val_injective Subtype.val_injective (fun z ↦ z.property.2)
+        (fun z ↦ z.property.2) hzB hwA hfBr)
+      (SphereBubbleTreeLimit.root_notMem_range_sumElim_sigma (fun z ↦ (hfA z).parent_eq)
+        (fun z ↦ (hfB z).parent_eq) hrA hrB)
       hrA hrB hwA (fun z ↦ (hfA z).toIsChildCovering) (fun z ↦ (hfB z).toIsChildCovering)
       htB₀ hzB
       hyinj hφ hφk
