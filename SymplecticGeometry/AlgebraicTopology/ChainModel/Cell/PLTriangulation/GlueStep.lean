@@ -52,6 +52,9 @@ through `SymplecticGeometry.PLCell.BoundaryPLTriangulation.equivLowerSetIio`.
 
 ## Main results
 
+* `SymplecticGeometry.PLCell.LowerSetPLTriangulation.RestrictsTo.exists_e_symm_val_eq_mapDomain`:
+  when `S` restricts to `T`, the barycentric coordinates in `S` of a point of the face at `t ∈ D`
+  are its coordinates in `T t` pushed forward along the equivalence of vertices.
 * `SymplecticGeometry.PLCell.LowerSetPLTriangulation.map_trans_le`,
   `SymplecticGeometry.PLCell.LowerSetPLTriangulation.e_eq_e_trans`: a compatibility equivalence
   `ψ` followed by an equivalence `ρ` of `S` carries faces to faces and keeps points; these are the
@@ -118,6 +121,38 @@ theorem restrictsTo_iff {S : X.LowerSetPLTriangulation D}
           y.val = Finsupp.mapDomain (fun v => (ρ v : S.triangulation.ι)) x.val →
             ((T t).triangulation.e x).val = (S.triangulation.e y).val :=
   Iff.rfl
+
+/-- **Barycentric coordinates of a face point in a triangulation that restricts to `T`.** If `S`
+restricts to `T` and `t ∈ D`, then some equivalence `ρ` from the vertices of `T t` to those of the
+subcomplex of `t` in `S` carries the faces of `T t` onto exactly those of the subcomplex, and
+gives the coordinates in `S` of every point `x` of the face at `t`, seen as a point `y` of the
+union of the closed strata over `D`: they are the coordinates of `x` in `T t`, pushed forward along `ρ` followed by the inclusion of the vertices of the
+subcomplex. This is the point condition of `RestrictsTo` read through the inverses of the
+homeomorphisms of the two triangulations. -/
+theorem RestrictsTo.exists_e_symm_val_eq_mapDomain {S : X.LowerSetPLTriangulation D}
+    {T : (t : X.Idx) → (X.face t).PLTriangulation} (hST : S.RestrictsTo T) {t : X.Idx}
+    (ht : t ∈ D) :
+    ∃ ρ : (T t).triangulation.ι ≃ (S.subcomplex t).vertices,
+      (T t).triangulation.K.toPreAbstractSimplicialComplex.map
+          (fun v => (ρ v : S.triangulation.ι)) = S.subcomplex t ∧
+        ∀ (x : X.face t) (y : unionClosedStrata X.stratum D), y.val = x.val →
+          (S.triangulation.e.symm y).val =
+            Finsupp.mapDomain (fun v => (ρ v : S.triangulation.ι))
+              ((T t).triangulation.e.symm x).val := by
+  obtain ⟨ρ, hρK, hρe⟩ := restrictsTo_iff.mp hST t ht
+  refine ⟨ρ, hρK, fun x y hxy => ?_⟩
+  -- The pushed-forward coordinates are those of a point `z` of the realization of `S`, since `ρ`
+  -- carries faces to faces; `z` gives the point `x`, so it is the preimage of `y`.
+  let f := PreAbstractSimplicialComplex.SimplicialMap.ofMapLE
+    (fun v => (ρ v : S.triangulation.ι)) (hρK.le.trans (S.subcomplex_le t))
+  have hz : (f.realizationMap ((T t).triangulation.e.symm x)).val =
+      Finsupp.mapDomain (fun v => (ρ v : S.triangulation.ι))
+        ((T t).triangulation.e.symm x).val := by
+    rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
+      PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE]
+  have h := hρe _ _ hz
+  rw [Homeomorph.apply_symm_apply] at h
+  rw [← hz, S.triangulation.e.symm_apply_eq.mpr (Subtype.ext (hxy.trans h))]
 
 /-! ### The vertex equivalences of the proper strata of the face -/
 
