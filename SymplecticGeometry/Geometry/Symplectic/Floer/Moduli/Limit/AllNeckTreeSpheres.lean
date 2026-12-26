@@ -158,9 +158,9 @@ variable {T : BubbleLevelTree w₀} {κ : Type} {s t : Finset κ} {n : t → T.�
 `S a`, for `a : t`, hung in the necks above the levels `n a`.** For `a` in `t` the tree `S a` is
 there by construction. For `b` in `s`, let `ιS b` embed `S b` with its spheres `V b` in `T`
 with spheres `u` as a full subtree (`IsFullSubtreeEmbedding`) that misses the range of `n` and
-does not send the root of `S b` to the root of `T`. Then each `S k` embeds with its spheres `V k`
-in the new tree, with its spheres, as a full subtree, without sending its root to the root of the
-new tree. -/
+does not send the root of `S b` to the root of `T`. Then each `S k`, with its spheres `V k`,
+embeds as a full subtree in the new tree, with the spheres `replaceLeavesSphere` of its levels,
+and its root does not go to the root of the new tree. -/
 theorem exists_embedding_spliceAllNeckTrees (u : T.ι → OnePoint ℂ → M)
     (V : ∀ k, (S k).ι → OnePoint ℂ → M) (ιS : ∀ b : s, (S b).ι ↪ T.ι)
     (hS : ∀ b : s, T.IsFullSubtreeEmbedding u (S b) (V b) (ιS b))
