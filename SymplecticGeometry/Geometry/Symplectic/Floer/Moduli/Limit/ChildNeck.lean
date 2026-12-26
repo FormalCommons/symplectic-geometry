@@ -69,7 +69,7 @@ gaps are bounded by any positive function of the limit point of the simplex.
   of `T`, with its limit at the node the value of the sphere of that level there, or falls in the
   root neck, with that limit the value of the root sphere of `T` at `∞`, or falls in the neck
   below a level `j`, with that limit the value of the sphere of the parent level at `T.w j` and of
-  the sphere of `j` at `∞`, as `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit`
+  the sphere of `j` at `∞`, as `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`
   states.
 
 ## References
@@ -113,7 +113,7 @@ the point of `b k ν` on `a ν` in the chart, eventually.
 
 Then there is one subsequence `φ` along which, for every `k`, the points `y k` with the limit
 `v k` are placed in `T` with its spheres
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit`), that is, one of the
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`), that is, one of the
 following holds, where `T.levelCoord i n` reads a point at the level `i`:
 
 * the readings of `y k` at a level `i` tend to a point `q` that is not a bubbling point of `i`,
@@ -150,7 +150,8 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
       ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ k, Tendsto (y k) atTop (𝓝 z)) →
       (∀ k, ∀ᶠ ν in atTop, g ν (c (equivRealProdCLM.symm (y k ν))) =
         (x ν).domain.flagPointToward (a ν) (b k ν)) →
-      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k, T.IsLevelOrNeckSphereLimit T.sphere φ (y k) (v k) := by
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k,
+        T.IsLevelOrNeckLimit T.toBubbleLevelTree T.sphere id φ (y k) (v k) := by
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   have hind : IsInducing e := (he.continuous.isClosedEmbedding he_inj).isInducing
   obtain ⟨δ₁, hδ₁, hroot⟩ :=
