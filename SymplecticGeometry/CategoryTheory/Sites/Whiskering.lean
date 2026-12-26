@@ -307,8 +307,8 @@ variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] {y y' 
 `s : y ⊗ l ⟶ m`, `p : m ⟶ m'`, `μ : y' ⟶ y`, `s' : y' ⊗ l' ⟶ m'` and `q : l ⟶ l'` satisfy
 `(μ ▷ l) ≫ s ≫ p = (y' ◁ q) ≫ s'`. Then, for a sheaf `G`, precomposing `Hom(m', G)` with `p`
 and with `s`, currying off `l`, and precomposing with `μ` under `Hom(l, -)` agrees with
-precomposing with `s'`, currying off `l'`, and precomposing with `q`; on sections this is
-`MonoidalClosed.pre_tensorHom_app_comp_ihomCurry`, applied once to `μ` and once to `q`. -/
+precomposing with `s'`, currying off `l'`, and precomposing with `q`, as
+`MonoidalClosed.pre_app_comp_pre_app_comp_ihomCurry_comp_ihom_map_pre_app_eq` says on sections. -/
 theorem sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_comp_eq
     (s : y ⊗ l ⟶ m) (p : m ⟶ m') (μ : y' ⟶ y) (s' : y' ⊗ l' ⟶ m') (q : l ⟶ l')
     (h : μ ▷ l ≫ s ≫ p = y' ◁ q ≫ s') (G : Sheaf J A) :
@@ -318,16 +318,8 @@ theorem sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_comp_eq
       (sheafCompose_map J (pre s')).app G ≫ (sheafComposeIhomTensorIso y' l').hom.app G ≫
         (sheafCompose_map J (pre q)).app ((sheafCompose J (ihom y')).obj G) := by
   refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
-  have h₁ := pre_tensorHom_app_comp_ihomCurry (G.obj.obj U) μ (𝟙 l)
-  have h₂ := pre_tensorHom_app_comp_ihomCurry (G.obj.obj U) (𝟙 y') q
-  simp only [pre_id, NatTrans.id_app, Category.comp_id, Functor.map_id, Category.id_comp,
-    tensorHom_id, id_tensorHom] at h₁ h₂
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, sheafCompose_map_app_hom,
-    sheafComposeIhomTensorIso_hom_app_hom_app, sheafCompose_obj_obj, sheafCompose_map_hom,
-    Functor.comp_obj, Functor.whiskerLeft_app, Functor.whiskerRight_app]
-  rw [← h₁, ← h₂]
-  simp only [← NatTrans.comp_app_assoc, ← pre_map]
-  rw [Category.assoc, h]
+  simpa using
+    pre_app_comp_pre_app_comp_ihomCurry_comp_ihom_map_pre_app_eq s p μ s' q h (G.obj.obj U)
 
 end PreNaturality
 
