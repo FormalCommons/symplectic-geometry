@@ -52,6 +52,7 @@ theorem paramCube_def (I : Set ℝ) (S : Set Y) (r : ℝ) :
 
 /-- A triple lies in the cube of box parameters if and only if its three entries lie in the
 three factors. -/
+@[simp]
 theorem mem_paramCube {I : Set ℝ} {S : Set Y} {r : ℝ} {q : (ι → ℝ) × Y × V} :
     q ∈ paramCube I S r ↔ q.1 ∈ univ.pi (fun _ ↦ I) ∧ q.2.1 ∈ S ∧ q.2.2 ∈ closedBall 0 r := by
   rw [paramCube_def, mem_prod, mem_prod]
