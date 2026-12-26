@@ -42,6 +42,8 @@ it is a positive operator, with `⟪Q v, v⟫ = ‖K v‖²`.
   `SymplecticGeometry.apply_I_smul_left_eq_apply_I_smul_right_sub`;
   `SymplecticGeometry.re_inner_imInnerDeviation_apply`: if moreover `σ` is alternating, `K` is
   skew for `Re ⟪·, ·⟫`.
+* `SymplecticGeometry.im_inner_imInnerDeviation_apply_eq_im_inner_apply_imInnerDeviation`: if `σ`
+  is alternating, `K` is self-adjoint for `Im ⟪·, ·⟫`.
 * `SymplecticGeometry.imInnerDeviationSq`: the complex-linear operator `Q = -K ∘ K`, with
   `SymplecticGeometry.inner_imInnerDeviationSq_apply_self`,
   `SymplecticGeometry.isPositive_imInnerDeviationSq`,
@@ -206,6 +208,18 @@ theorem re_inner_imInnerDeviation_apply (hσ : ∀ v, σ v v = 0)
   have e₉ : (⟪w, v⟫_ℂ).re = (⟪v, w⟫_ℂ).re := by
     rw [← inner_conj_symm, conj_re]
   linarith
+
+/-- If `σ` is alternating, `K = imInnerDeviation σ` is self-adjoint for `Im ⟪·, ·⟫`. -/
+theorem im_inner_imInnerDeviation_apply_eq_im_inner_apply_imInnerDeviation
+    (hσ : ∀ v, σ v v = 0) (v w : F) :
+    (⟪imInnerDeviation σ v, w⟫_ℂ).im = (⟪v, imInnerDeviation σ w⟫_ℂ).im := by
+  have hanti : σ w v = -σ v w := by
+    have := hσ (v + w)
+    simp [hσ] at this
+    linarith
+  rw [← inner_conj_symm v, conj_im, im_inner_imInnerDeviation_apply,
+    im_inner_imInnerDeviation_apply, hanti, ← inner_conj_symm w v, conj_im]
+  ring
 
 /-- If the part of `σ` invariant under multiplication by `i` is `Im ⟪·, ·⟫`, the operator
 `Q = -K ∘ K`, for `K = imInnerDeviation σ`, as a complex-linear operator. -/
