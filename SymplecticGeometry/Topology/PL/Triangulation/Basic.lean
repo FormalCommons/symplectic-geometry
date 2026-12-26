@@ -12,6 +12,7 @@ public import Mathlib.Topology.Instances.AddCircle.Defs
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.MapEquiv
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Vertex
+public import SymplecticGeometry.Order.Basic
 import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
 import Mathlib.Topology.Instances.AddCircle.Real
@@ -922,11 +923,7 @@ glued from them, then agree without patching instances. -/
 @[expose, implicit_reducible]
 def reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) : OrderedTriangulation M where
   ι := t.ι
-  linearOrder :=
-    { o with
-      toDecidableEq := t.linearOrder.toDecidableEq
-      compare_eq_compareOfLessAndEq := fun a b ↦ by
-        convert o.compare_eq_compareOfLessAndEq a b }
+  linearOrder := o.withDecidableEq t.linearOrder.toDecidableEq
   K := t.K
   e := t.e
 
@@ -936,8 +933,7 @@ variable (t : OrderedTriangulation M) (o : LinearOrder t.ι)
 
 /-- The vertices of `t.reorder o` are ordered by `o`. -/
 theorem linearOrder_reorder : (t.reorder o).linearOrder = o :=
-  -- The two orders have the same `≤`; they differ only in their decidable equalities.
-  LinearOrder.ext fun _ _ ↦ Iff.rfl
+  o.withDecidableEq_eq _
 
 /-- The triangulating complex of `t.reorder o` is that of `t`. -/
 @[simp]

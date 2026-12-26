@@ -281,11 +281,8 @@ triangulation agree by definition. -/
 def triangulation : OrderedTriangulation M where
   ι := GlueVertex D.s.ι D.Q
   linearOrder :=
-    let o := D.exists_linearOrder.choose
-    { o with
-      toDecidableEq := inferInstanceAs (DecidableEq (GlueVertex D.s.ι D.Q))
-      compare_eq_compareOfLessAndEq := fun a b ↦ by
-        convert o.compare_eq_compareOfLessAndEq a b }
+    D.exists_linearOrder.choose.withDecidableEq
+      (inferInstanceAs (DecidableEq (GlueVertex D.s.ι D.Q)))
   K := glue D.s.K D.t.K D.φ.toEquiv
   e := D.realizationHomeomorph
 
