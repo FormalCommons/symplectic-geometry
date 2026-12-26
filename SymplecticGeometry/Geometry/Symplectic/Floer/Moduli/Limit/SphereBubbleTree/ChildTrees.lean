@@ -20,7 +20,7 @@ sphere component.
 `Trajectory.exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees` puts these trees
 into `T`, along one subsequence. It composes two theorems:
 
-* `Trajectory.exists_pos_forall_exists_strictMono_levels_and_necks` (`Children.lean`), which sorts
+* `Trajectory.exists_pos_forall_exists_strictMono_isLevelsAndNecks` (`Children.lean`), which sorts
   the children along a subsequence `φ` into those whose points tend to `∞`, those on a level of
   `T` (the set `s`) and those in a neck of `T` (the set `t`), with level and neck data
   (`BubbleLevelTree.IsLevelsAndNecks`);
@@ -71,7 +71,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
 
 /-- **The trees of a sphere component's children, on the levels and in the necks of the tree of
-its limit.** Take the setting of `exists_pos_forall_exists_strictMono_levels_and_necks`, with a
+its limit.** Take the setting of `exists_pos_forall_exists_strictMono_isLevelsAndNecks`, with a
 positive function `δ₀` on the simplex, trajectories `x ν`, a sphere component `a ν` with distinct
 children `b k ν`, a limit `L` with a tree `T` of spheres `u` and trees `SA z` and `SB z` embedded
 in it, and the points `y k ν` of the children on `a ν`. Assume moreover that the spheres `u` are
@@ -81,7 +81,7 @@ sphere takes at `∞` the limit `v k`, and on which every level with a constant 
 two children.
 
 Then there are readings `Rd` and centres `p` as in
-`exists_pos_forall_exists_strictMono_levels_and_necks`, a subsequence `φ` along which the
+`exists_pos_forall_exists_strictMono_isLevelsAndNecks`, a subsequence `φ` along which the
 children split into three disjoint finite sets: those outside `s` and `t`, whose points tend
 to `∞`, those of `s` with level data at levels `l b` and limits `q b` (`IsLevelData`), and
 those of `t` with neck data above levels `nt a` with parents `mt a` (`IsNeckData`), `v a` being
@@ -230,7 +230,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
                   (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
                   (fun a : t ↦ V a) X) := by
   classical
-  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_levels_and_necks σ
+  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_isLevelsAndNecks σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 T u hu huA huS SA hSAb hSAa
     fA hfA hrA hwA SB hSBb hSBa fB hfB hrB hfBr hTr y hy S V hV hVr hVS ↦ ?_⟩

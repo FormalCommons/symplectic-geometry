@@ -36,10 +36,16 @@ many steps are dropped. For a tree of levels, the level coordinates are eventual
 level or neck data of each point come from
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.exists_level_or_neck` with `f = id`.
 
+## Main definitions
+
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsLevelOrNeck`: the level or neck data of one point,
+  read at the levels of a tree along a subsequence: on a level at a point that does not bubble,
+  or in the neck above a level with a parent.
+
 ## Main results
 
-* `SymplecticGeometry.Floer.BubbleLevelTree.exists_isLevelsAndNecks_of_level_or_neck`: points
-  with level or neck data, sorted along one subsequence;
+* `SymplecticGeometry.Floer.BubbleLevelTree.exists_isLevelsAndNecks_of_isLevelOrNeck`: points
+  with level or neck data (`IsLevelOrNeck`), sorted along one subsequence;
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.exists_isLevelsAndNecks_of_isLevelOrNeckLimit`:
   points placed in a tree of levels, sorted into those of the neck at the root and the level and
   neck data of the others.
@@ -59,35 +65,62 @@ namespace SymplecticGeometry.Floer.BubbleLevelTree
 
 variable {w₀ : ℝ × ℝ} {T : BubbleLevelTree w₀}
 
+/-- **The level or neck data of one point of the Riemann sphere in a tree of levels.** Let `R l`
+read the points of the Riemann sphere at the level `l` of `T`, and `p` be the centres of the
+levels. Along `φ`, the points `y n` with the value `v` either lie on a level `l`, their readings
+at `l` tending to a point `q` that is the bubbling point of no child of `l`, with `v` the value of
+`U l` at `q`; or lie in the neck above a level `m` with parent `l`, their readings at `l` tending
+to `T.w m` and eventually differing from the centres `p m`, which tend to `T.w m` too, with `v`
+the value of `U m` at `∞`. -/
+inductive IsLevelOrNeck {X : Type*} (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ → X)
+    (R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ) (y : ℕ → OnePoint ℂ) (v : X)
+    (φ : ℕ → ℕ) : Prop
+  /-- The points lie on the level `l`, at the limit `q` of their readings. -/
+  | level (l : T.ι) (q : ℝ × ℝ) (tendsto : Tendsto (fun n ↦ R l (φ n) (y (φ n))) atTop (𝓝 q))
+      (w_ne : ∀ c, T.parent c = Option.some l → T.w c ≠ q) (eq : v = U l (equivRealProdCLM.symm q))
+  /-- The points lie in the neck above the level `m`, whose parent is `l`. -/
+  | neck (m l : T.ι) (parent_eq : T.parent m = Option.some l)
+      (tendsto : Tendsto (fun n ↦ R l (φ n) (y (φ n))) atTop (𝓝 (T.w m)))
+      (eventually_ne : ∀ᶠ n in atTop, R l (φ n) (y (φ n)) ≠ p m (φ n))
+      (tendsto_centre : Tendsto (fun n ↦ p m (φ n)) atTop (𝓝 (T.w m))) (eq : v = U m ∞)
+
+/-- Level or neck data, written out as a disjunction. -/
+theorem isLevelOrNeck_iff {X : Type*} {U : T.ι → OnePoint ℂ → X}
+    {R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {p : T.ι → ℕ → ℝ × ℝ} {y : ℕ → OnePoint ℂ} {v : X}
+    {φ : ℕ → ℕ} :
+    T.IsLevelOrNeck U R p y v φ ↔
+      (∃ l q, Tendsto (fun n ↦ R l (φ n) (y (φ n))) atTop (𝓝 q) ∧
+        (∀ c, T.parent c = Option.some l → T.w c ≠ q) ∧ v = U l (equivRealProdCLM.symm q)) ∨
+      ∃ m l, T.parent m = Option.some l ∧ Tendsto (fun n ↦ R l (φ n) (y (φ n))) atTop (𝓝 (T.w m)) ∧
+        (∀ᶠ n in atTop, R l (φ n) (y (φ n)) ≠ p m (φ n)) ∧
+        Tendsto (fun n ↦ p m (φ n)) atTop (𝓝 (T.w m)) ∧ v = U m ∞ := by
+  constructor
+  · rintro (⟨l, q, h₁, h₂, h₃⟩ | ⟨m, l, h₁, h₂, h₃, h₄, h₅⟩)
+    exacts [.inl ⟨l, q, h₁, h₂, h₃⟩, .inr ⟨m, l, h₁, h₂, h₃, h₄, h₅⟩]
+  · rintro (⟨l, q, h₁, h₂, h₃⟩ | ⟨m, l, h₁, h₂, h₃, h₄, h₅⟩)
+    exacts [.level l q h₁ h₂ h₃, .neck m l h₁ h₂ h₃ h₄ h₅]
+
 /-- **Sorting points by their level or neck data.** Let `R` be readings of points at the levels
 of `T`, eventually injective on the finite points, `p` centres of the levels, and `y k`, for `k`
 in a finite type, points of the Riemann sphere, eventually pairwise distinct. Assume that along
-`φ`, which tends to `∞`, each `y k` tends to `∞`, or is eventually finite and either has readings
-at a level `l` tending to a point `q` at which no child of `l` is found, with `v k` the value of
-`U l` at `q`, or has readings at the parent `l` of a level `m` that tend, as the centres `p m` do,
-to `T.w m` and eventually miss `p m`, with `v k = U m ∞`.
+`φ`, which tends to `∞`, each `y k` tends to `∞`, or is eventually finite and has level or neck
+data with the value `v k` (`IsLevelOrNeck`).
 
 Then there is a number `N` such that along `ν ↦ φ (ν + N)` the points split into three disjoint
 parts (`IsLevelsAndNecks`): those outside `s` and `t`, tending to `∞`; those of `s`, on levels,
 distinct points on one level having distinct readings at every step; and those of `t`, in necks,
 the centre of a level and the readings of the points in its neck being pairwise distinct at every
 step. -/
-theorem exists_isLevelsAndNecks_of_level_or_neck {X : Type*} {U : T.ι → OnePoint ℂ → X}
+theorem exists_isLevelsAndNecks_of_isLevelOrNeck {X : Type*} {U : T.ι → OnePoint ℂ → X}
     {R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {p : T.ι → ℕ → ℝ × ℝ}
     (hRinj : ∀ᶠ n in atTop, ∀ l, InjOn (R l n) {y | y ≠ ∞}) {κ : Type*} [Finite κ]
     {y : κ → ℕ → OnePoint ℂ} {v : κ → X} (hy : ∀ᶠ ν in atTop, Injective (y · ν)) {φ : ℕ → ℕ}
     (hφ : Tendsto φ atTop atTop)
     (hk : ∀ k, Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞) ∨
-      ((∀ᶠ n in atTop, y k (φ n) ≠ ∞) ∧
-        ((∃ l q, Tendsto (fun n ↦ R l (φ n) (y k (φ n))) atTop (𝓝 q) ∧
-          (∀ c, T.parent c = Option.some l → T.w c ≠ q) ∧ v k = U l (equivRealProdCLM.symm q)) ∨
-        ∃ m l, T.parent m = Option.some l ∧
-          Tendsto (fun n ↦ R l (φ n) (y k (φ n))) atTop (𝓝 (T.w m)) ∧
-          (∀ᶠ n in atTop, R l (φ n) (y k (φ n)) ≠ p m (φ n)) ∧
-          Tendsto (fun n ↦ p m (φ n)) atTop (𝓝 (T.w m)) ∧ v k = U m ∞))) :
+      ((∀ᶠ n in atTop, y k (φ n) ≠ ∞) ∧ T.IsLevelOrNeck U R p (y k) (v k) φ)) :
     ∃ N : ℕ, ∃ s t : Set κ, T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t := by
   classical
-  -- The partition of the children.
+  -- Sort the points: those tending to `∞`, those on a level, and those in a neck.
   let Inf (k : κ) : Prop := Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞)
   let Lev (k : κ) : Prop := ∃ l q, Tendsto (fun n ↦ R l (φ n) (y k (φ n))) atTop (𝓝 q) ∧
     (∀ c, T.parent c = Option.some l → T.w c ≠ q) ∧ v k = U l (equivRealProdCLM.symm q)
@@ -98,7 +131,8 @@ theorem exists_isLevelsAndNecks_of_level_or_neck {X : Type*} {U : T.ι → OnePo
   have hfin (k : κ) (hk' : ¬ Inf k) : ∀ᶠ n in atTop, y k (φ n) ≠ ∞ :=
     ((hk k).resolve_left hk').1
   choose l q hlq using fun b : s ↦ (hs b).2
-  choose n m hnm using fun a : t ↦ ((hk a).resolve_left (ht a).1).2.resolve_left (ht a).2
+  choose n m hnm using fun a : t ↦
+    (isLevelOrNeck_iff.1 ((hk a).resolve_left (ht a).1).2).resolve_left (ht a).2
   -- Along `φ`, from some step on, everything holds at every step.
   have hgood : ∀ᶠ ν in atTop, (∀ l, InjOn (R l (φ ν)) {y | y ≠ ∞}) ∧ Injective (y · (φ ν)) ∧
       (∀ k, ¬ Inf k → y k (φ ν) ≠ ∞) ∧ ∀ a : t, R (m a) (φ ν) (y a (φ ν)) ≠ p (n a) (φ ν) := by
@@ -194,23 +228,16 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit
   have hk (l : {l // l ∉ r}) :
       Tendsto (fun n ↦ (equivRealProdCLM.symm (Y l (φ n)) : OnePoint ℂ)) atTop (𝓝 ∞) ∨
       ((∀ᶠ n in atTop, (equivRealProdCLM.symm (Y l (φ n)) : OnePoint ℂ) ≠ ∞) ∧
-        ((∃ i q, Tendsto (fun n ↦ R i (φ n) (equivRealProdCLM.symm (Y l (φ n)))) atTop
-            (𝓝 q) ∧ (∀ c, S.parent c = Option.some i → S.w c ≠ q) ∧
-            v l = U i (equivRealProdCLM.symm q)) ∨
-        ∃ j i, S.parent j = Option.some i ∧
-          Tendsto (fun n ↦ R i (φ n) (equivRealProdCLM.symm (Y l (φ n)))) atTop (𝓝 (S.w j)) ∧
-          (∀ᶠ n in atTop, R i (φ n) (equivRealProdCLM.symm (Y l (φ n))) ≠ S.s' j (φ n)) ∧
-          Tendsto (fun n ↦ S.s' j (φ n)) atTop (𝓝 (S.w j)) ∧ v l = U j ∞)) := by
+        S.IsLevelOrNeck U R S.s' (fun n ↦ equivRealProdCLM.symm (Y l n)) (v l) φ) := by
     refine .inr ⟨.of_forall fun _ ↦ coe_ne_infty _, ?_⟩
-    simp only [hR]
     -- With `f = id`, every child of a level of `S` is a child of that level.
     rcases (h l).exists_level_or_neck hφ ⟨fun _ _ ↦ rfl, fun _ r h ↦ ⟨r, h, rfl⟩⟩ with
       ⟨i, q, hi, hq, hv⟩ | ⟨hroot, hv, -⟩ | ⟨i, j, hij, -, -, hi, hj, hne, hv⟩
-    · exact .inl ⟨i, q, hi, hq, hv⟩
+    · exact .level i q (by simpa only [hR] using hi) hq hv
     · exact (l.property ⟨hroot, hv⟩).elim
-    · exact .inr ⟨j, i, hij, hi, hne, hj, hv⟩
+    · exact .neck j i hij (by simpa only [hR] using hi) (by simpa only [hR] using hne) hj hv
   obtain ⟨N, s, t, hD⟩ :=
-    SymplecticGeometry.Floer.BubbleLevelTree.exists_isLevelsAndNecks_of_level_or_neck
+    SymplecticGeometry.Floer.BubbleLevelTree.exists_isLevelsAndNecks_of_isLevelOrNeck
       (T := S.toBubbleLevelTree) (U := U) (p := S.s') (v := fun l : {l // l ∉ r} ↦ v l)
       hRinj hy hφ hk
   have hshift := tendsto_add_atTop_nat N
