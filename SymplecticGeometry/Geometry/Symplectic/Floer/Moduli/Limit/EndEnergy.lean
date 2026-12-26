@@ -7,6 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SeamedEndEnergy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Untwist
+public import TauCeti.Geometry.Symplectic.Floer.Chart
+import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
+import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 
 /-!
 # Finite energy at the ends of a Floer half-cylinder
@@ -38,6 +41,13 @@ above, with the seam read from the top edge, `v (s, 0) = φ_{0, 1} (v (s, 1))`, 
 lemma for the positive end; that lemma reflects the strip by `(s, t) ↦ (-s, 1 - t)`. The reflection
 is done after untwisting, where the map is pseudoholomorphic, so that no Hamiltonian has to be
 reflected.
+
+**A fixed tamed structure.** On a closed manifold, for a smooth Hamiltonian, a smooth almost
+complex structure `J₀` tamed by `σ`, and a smooth `u` whose values converge to those of the orbit,
+the hypotheses on `H` and `J` of the two lemmas above hold, and
+`SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames` and
+`SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Iic_prod_Icc_of_tames` give the finite
+energy in that setting.
 
 ## References
 
@@ -174,5 +184,68 @@ theorem integrableOn_floerEnergyDensity_Iic_prod_Icc (hσ : σ.IsSymplectic) (hP
     (eventually_forall_untwist_mem hc hX₁ hu.continuous x hlim)
   refine hint.congr_fun (fun z _ ↦ ?_) (measurableSet_Iic.prod measurableSet_Icc)
   exact (floerEnergyDensity_eq_eval₂_untwist hc hX₁ hσ hH (hv.mdifferentiableAt two_ne_zero)).symm
+
+/-- **The Floer energy at the positive end of a Floer half-cylinder is finite, for a fixed tamed
+structure.** Let `σ` be a symplectic form on a closed manifold `M`, `H` a smooth Hamiltonian of
+period one, and `J₀` a smooth almost complex structure tamed by `σ`. Let `u : ℝ × ℝ → M` be
+smooth with `u (s, t + 1) = u (s, t)`, solving Floer's equation
+`∂ₛ u + J₀(u) (∂ₜ u - X_{H t}(u)) = 0` for `s ≥ s₀`, and let `x` be a `1`-periodic orbit of
+`X_H` with `u (s, t') → x t` as `s → ∞` and `t' → t`. Then the Floer energy density of `u` is
+integrable on `[s₀, ∞) × [0, 1]`.
+
+This is `integrableOn_floerEnergyDensity_Ici_prod_Icc` with its hypotheses supplied. -/
+theorem integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames [CompactSpace M]
+    (hσ : σ.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hP : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : σ.Tames J₀)
+    {u : ℝ × ℝ → M} (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u)
+    (hu1 : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z) {s₀ : ℝ}
+    (huJ : ∀ s ≥ s₀, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u (s, t)))
+      (σ.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
+    (x : periodicSolutions (fun t ↦ σ.hamiltonianVectorField (H t)) 1)
+    (hlim : ∀ t, Tendsto u (atTop ×ˢ 𝓝 t) (𝓝 (x.val t))) :
+    IntegrableOn (σ.floerEnergyDensity (fun _ _ ↦ 0) (fun w ↦ H w.2) u) (Ici s₀ ×ˢ Icc 0 1) := by
+  have hn := hσ.isNondegenerate
+  have hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 2 (fun r : ℝ × M ↦
+      (⟨r.2, σ.hamiltonianVectorField (H r.1) r.2⟩ : TangentBundle I M)) :=
+    hn.contMDiff_hamiltonianVectorField_uncurry (by simp) (hH.of_le (by simp))
+  exact integrableOn_floerEnergyDensity_Ici_prod_Icc hσ hP
+    (fun _ ↦ hH.curry_right.of_le (by simp))
+    (isCompleteVectorField_timeDependentSuspensionField_of_compactSpace (hX.of_le one_le_two))
+    hX (fun q ↦ (Floer.contDiffOn_almostComplexInChartAt_const J₀ q
+      (n := 0)).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
+    (fun _ _ y ↦ hn.tames_iff.1 hJ₀ y) (hu.of_le (by simp)) hu1 (fun s hs t _ ↦ huJ s hs t) x
+    (tendsto_cylinderLoops_of_forall_tendsto hu.continuous fun t ↦ by simpa using hlim t)
+
+/-- **The Floer energy at the negative end of a Floer half-cylinder is finite, for a fixed tamed
+structure.** The statement of `integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames` as
+`s → -∞`: for `σ` symplectic on a closed manifold, `H` smooth of period one, `J₀` smooth and
+tamed by `σ`, `u` smooth of period one in `t` and solving Floer's equation for `s ≤ s₀`, and `x` a
+`1`-periodic orbit of `X_H` with `u (s, t') → x t` as `s → -∞` and `t' → t`, the Floer energy
+density of `u` is integrable on `(-∞, s₀] × [0, 1]`.
+
+This is `integrableOn_floerEnergyDensity_Iic_prod_Icc` with its hypotheses supplied. -/
+theorem integrableOn_floerEnergyDensity_Iic_prod_Icc_of_tames [CompactSpace M]
+    (hσ : σ.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hP : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : σ.Tames J₀)
+    {u : ℝ × ℝ → M} (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u)
+    (hu1 : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z) {s₀ : ℝ}
+    (huJ : ∀ s ≤ s₀, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u (s, t)))
+      (σ.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
+    (x : periodicSolutions (fun t ↦ σ.hamiltonianVectorField (H t)) 1)
+    (hlim : ∀ t, Tendsto u (atBot ×ˢ 𝓝 t) (𝓝 (x.val t))) :
+    IntegrableOn (σ.floerEnergyDensity (fun _ _ ↦ 0) (fun w ↦ H w.2) u) (Iic s₀ ×ˢ Icc 0 1) := by
+  have hn := hσ.isNondegenerate
+  have hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 2 (fun r : ℝ × M ↦
+      (⟨r.2, σ.hamiltonianVectorField (H r.1) r.2⟩ : TangentBundle I M)) :=
+    hn.contMDiff_hamiltonianVectorField_uncurry (by simp) (hH.of_le (by simp))
+  exact integrableOn_floerEnergyDensity_Iic_prod_Icc hσ hP
+    (fun _ ↦ hH.curry_right.of_le (by simp))
+    (isCompleteVectorField_timeDependentSuspensionField_of_compactSpace (hX.of_le one_le_two))
+    hX (fun q ↦ (Floer.contDiffOn_almostComplexInChartAt_const J₀ q
+      (n := 0)).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
+    (fun _ _ y ↦ hn.tames_iff.1 hJ₀ y) (hu.of_le (by simp)) hu1 (fun s hs t _ ↦ huJ s hs t) x
+    (tendsto_cylinderLoops_of_forall_tendsto hu.continuous fun t ↦ by simpa using hlim t)
 
 end SymplecticGeometry.Floer
