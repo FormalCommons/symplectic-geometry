@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainStages
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 
 /-!
@@ -22,26 +22,36 @@ nonzero and spans a complement of `H`.
 So `H` is a hyperplane, the kernel of a continuous linear form `ℓ` with `ℓ v = 1`
 (`Submodule.exists_continuousLinearMap_apply_eq_zero_iff_of_isCompl_span_singleton`), and the
 slice is the zero level of the real function `ℓ ∘ ψ`, which is `C¹` at `x₁` with derivative `1`
-along the orbit of `x₁` (`SymplecticGeometry.exists_apply_eq_zero_iff_and_deriv_eq_one`). Since
-`ℓ ∘ ψ` has a nonzero derivative at `x₁`, its zero level is a hypersurface near `x₁`, which the
-slice coordinate `ψ` alone, valued in `W`, does not show. Its pullback `ℓ ∘ ψ ∘ φ (T (j + 1))`
-is then a section at the exit point `w j` of the broken orbit from box `j`, since the time map
-is `C¹` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`) and commutes with the flow
-(`Flow.apply_comm`). These are the hypotheses on the sections
+along the orbit of `x₁`
+(`SymplecticGeometry.exists_continuousLinearMap_contMDiffAt_deriv_comp_negGradientFlow_eq_one`).
+Since `ℓ ∘ ψ` has a nonzero derivative at `x₁`, its zero level is a hypersurface near `x₁`, which
+the slice coordinate `ψ` alone, valued in `W`, does not show. Its pullback
+`ℓ ∘ ψ ∘ φ (T (j + 1))` is then a section at the exit point `w j` of the broken orbit from box `j`,
+since the time map is `C¹` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`) and commutes
+with the flow (`Flow.apply_comm`). These are the hypotheses on the sections
 of `SymplecticGeometry.eventually_flowTransition_neg_mgradient` and
 `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level`.
 
-The hypotheses of the step through box `j + 1` are fields of `IsGluingTower.succ`, and a proof of
-a tower through `k + 1` boxes holds those of every earlier step inside it; they are recovered by
-induction on the tower (`SymplecticGeometry.BoxChainData.IsGluingTower.exists_slice`), since a
-later step changes the transition time only at its own box and the exit point only at the box
-before it.
+The hypotheses of the step through box `j + 1` are fields of `IsGluingTower.succ`. For the last
+step of a tower they are read off by cases on its proof
+(`SymplecticGeometry.BoxChainData.IsGluingTower.exists_slice_last`), together with the identity
+of the disc `Γ (j + 1)` with `BoxChainData.succDisc μ' Γ' pr`, which ties `pr` to the chains of
+the tower, and the set `N` of the step, on which the slice is crossed only once. An earlier step
+is the last step of a stage of the tower
+(`SymplecticGeometry.BoxChainData.IsGluingTower.exists_stage`), and the stage has the transition
+time, the exit point and the disc of the tower at that box
+(`SymplecticGeometry.BoxChainData.IsGluingTower.exists_slice`).
 
 ## Main results
 
+* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_slice_last`: for a tower through `k + 2`
+  boxes, the slice data `pr`, `H` of its last step, with the hypotheses on them at the entrance
+  point `φ (T (k + 1)) (w k)`, the disc `Γ (k + 1)` as `BoxChainData.succDisc` of `pr`, and the
+  set `N` of that step, in terms of the tower's chart.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_slice`: for every box `j + 1 ≤ k` of a
   tower through `k + 1` boxes, the slice data `pr`, `H` of the step through box `j + 1`, with the
-  hypotheses on them at the entrance point `φ (T (j + 1)) (w j)`.
+  hypotheses on them at the entrance point `φ (T (j + 1)) (w j)` and the disc `Γ (j + 1)` as
+  `BoxChainData.succDisc` of `pr`.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections`: for every such box, a linear
   form `ℓ` such that the entrance slice of box `j + 1` is the zero level of
   `ℓ ∘ pr ∘ (D.B (j + 1)).readStable`, which is a section at the entrance point, and its pullback
@@ -62,64 +72,13 @@ universe u
 open Bundle Metric Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold
 
-namespace Submodule
-
-/-- **A complement of a line is the kernel of a linear form.** If a subspace `K` of a
-finite-dimensional space `W` is a complement of the line spanned by a vector `v ≠ 0`, there is a
-continuous linear form `ℓ` on `W` whose zeros are the points of `K`, with `ℓ v = 1`. -/
-theorem exists_continuousLinearMap_apply_eq_zero_iff_of_isCompl_span_singleton
-    {𝕜 W : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAddCommGroup W]
-    [NormedSpace 𝕜 W] [FiniteDimensional 𝕜 W] {v : W} {K : Submodule 𝕜 W} (hv : v ≠ 0)
-    (hK : IsCompl (𝕜 ∙ v) K) :
-    ∃ ℓ : W →L[𝕜] 𝕜, (∀ y, ℓ y = 0 ↔ y ∈ K) ∧ ℓ v = 1 := by
-  have hinj : Function.Injective (LinearMap.toSpanSingleton 𝕜 W v) := smul_left_injective 𝕜 hv
-  have hK' : IsCompl (LinearMap.range (LinearMap.toSpanSingleton 𝕜 W v)) K := by
-    rwa [LinearMap.range_toSpanSingleton]
-  refine ⟨LinearMap.toContinuousLinearMap
-    (LinearMap.linearProjOfIsCompl K (LinearMap.toSpanSingleton 𝕜 W v) hinj hK'),
-    fun y ↦ ?_, ?_⟩
-  · rw [LinearMap.coe_toContinuousLinearMap', ← LinearMap.mem_ker,
-      LinearMap.ker_linearProjOfIsCompl]
-  · simpa [LinearMap.coe_toContinuousLinearMap'] using
-      LinearMap.linearProjOfIsCompl_apply_left K _ hinj hK' 1
-
-end Submodule
-
 namespace SymplecticGeometry
 
 variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   [CompactSpace M] [T2Space M]
-  (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+  {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ}
-
-/-- **A transverse slice is the zero level of a section.** Let `ψ : M → W`, into a
-finite-dimensional space, be `C¹` at `x₁`, with nonzero derivative `v` along `-∇f` at `x₁`, and
-let `H` be a complement of the line spanned by `v`. Then there is a continuous linear form `ℓ` on
-`W` such that the slice `ψ ⁻¹' H` is the zero level of `ℓ ∘ ψ`, the function `ℓ ∘ ψ` is `C¹` at
-`x₁`, and its derivative along the orbit of `x₁` under the negative gradient flow is `1` at time
-`0`. -/
-theorem exists_apply_eq_zero_iff_and_deriv_eq_one (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W] {ψ : M → W}
-    {x₁ : M} {H : Submodule ℝ W} (hψ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, W) 1 ψ x₁)
-    (hw : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      mvfderiv 𝓘(ℝ, E) ψ x₁ (-mgradient 𝓘(ℝ, E) f x₁) ≠ 0)
-    (hK : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      IsCompl (ℝ ∙ mvfderiv 𝓘(ℝ, E) ψ x₁ (-mgradient 𝓘(ℝ, E) f x₁)) H) :
-    ∃ ℓ : W →L[ℝ] ℝ, (∀ y, ℓ (ψ y) = 0 ↔ ψ y ∈ H) ∧
-      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 (fun y ↦ ℓ (ψ y)) x₁ ∧
-      deriv (fun s ↦ ℓ (ψ (negGradientFlow g hf s x₁))) 0 = 1 := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨ℓ, hℓH, hℓv⟩ :=
-    Submodule.exists_continuousLinearMap_apply_eq_zero_iff_of_isCompl_span_singleton hw hK
-  have hℓψ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 (fun y ↦ ℓ (ψ y)) x₁ :=
-    ℓ.contMDiff.contMDiffAt.comp x₁ hψ
-  refine ⟨ℓ, fun y ↦ hℓH (ψ y), hℓψ, ?_⟩
-  rw [← mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
-    (hℓψ.mdifferentiableAt one_ne_zero)]
-  rwa [← Function.comp_def, ℓ.mvfderiv_comp_apply (hψ.mdifferentiableAt one_ne_zero)]
-
-variable {g}
 
 namespace BoxChainData
 
@@ -135,13 +94,77 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf}
 
 namespace IsGluingTower
 
+/-- **The slice data of the last step of a tower.** Let `ht` be a chart of the induction through
+`k + 2` boxes (`BoxChainData.IsGluingTower`) with exit points `w`, radii `r`, transition times `T`
+and discs `Γ`; it is the step through box `k + 1` from a chart through `k + 1` boxes. That step
+has a finite-dimensional space `W`, a map `pr` from the stable factor of box `k + 1` to `W` and a
+subspace `H` of `W` such that:
+* at the entrance point `x₁ = φ (T (k + 1)) (w k)` of box `k + 1`, the slice coordinate
+  `pr ∘ (D.B (k + 1)).readStable` is `C¹`, vanishes, and has a nonzero derivative along `-∇f`
+  spanning a complement of `H` (the hypotheses `hπ`, `hπ0`, `hK`, `hw` of the step);
+* the disc `Γ (k + 1)` of box `k + 1` is `BoxChainData.succDisc μ' Γ' pr` for this `pr`, for the
+  data of `ht`, some member map `μ'` on the chains through `k + 1` boxes and some discs `Γ'`;
+* some set `N` contains the entrance point into box `k + 1` of every value of the chart `P` on its
+  cube, and two points of `N` on one orbit, both with slice coordinate in `H`, are joined only by
+  the time `0` (the hypotheses `hNP'` and `hN` of the step). -/
+theorem exists_slice_last {G₁ : Set (Chains M (k + 2))}
+    {P₁ : (Fin (k + 2) → ℝ) × Y × (D.B (k + 1)).unstable → Chains M (k + 2)}
+    {m₁ : (Fin (k + 2) → ℝ) × Y → X} {μ₁ : Chains M (k + 2) → X}
+    {γ₁ : X → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {h₁ : X → ℝ → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ (k + 1) a S G₁ P₁ A m₁ μ₁ γ₁ h₁ T₀) :
+    ∃ (W : Type u) (_ : NormedAddCommGroup W) (_ : NormedSpace ℝ W) (_ : FiniteDimensional ℝ W)
+      (pr : (D.B (k + 1)).stable → W) (H : Submodule ℝ W),
+      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, W) 1 (fun y ↦ pr ((D.B (k + 1)).readStable y))
+        (negGradientFlow g hf (T (k + 1)) (w k)) ∧
+      pr ((D.B (k + 1)).readStable (negGradientFlow g hf (T (k + 1)) (w k))) = 0 ∧
+      (letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩;
+        IsCompl (ℝ ∙ mvfderiv 𝓘(ℝ, E) (fun y ↦ pr ((D.B (k + 1)).readStable y))
+          (negGradientFlow g hf (T (k + 1)) (w k))
+          (-mgradient 𝓘(ℝ, E) f (negGradientFlow g hf (T (k + 1)) (w k)))) H) ∧
+      (letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩;
+        mvfderiv 𝓘(ℝ, E) (fun y ↦ pr ((D.B (k + 1)).readStable y))
+          (negGradientFlow g hf (T (k + 1)) (w k))
+          (-mgradient 𝓘(ℝ, E) f (negGradientFlow g hf (T (k + 1)) (w k))) ≠ 0) ∧
+      (∃ (X' : Type u) (μ' : Chains M (k + 1) → X')
+        (Γ' : ℝ → X' → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable),
+        Γ (k + 1) =
+          ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).succDisc μ' Γ' pr) ∧
+      ∃ N : Set M,
+        (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r (k + 1))),
+          ((P₁ q).2.2 (Fin.last (k + 1))).1 ∈ N) ∧
+        ∀ y ∈ N, ∀ s, negGradientFlow g hf s y ∈ N → pr ((D.B (k + 1)).readStable y) ∈ H →
+          pr ((D.B (k + 1)).readStable (negGradientFlow g hf s y)) ∈ H → s = 0 := by
+  cases ht with
+  | @succ w ρ₀ r T Γ _ _ _ _ _ _ _ X' _ _ _ μ' _ _ _ W _ _ _ z pr H ρ₂ r' T' _ _ _ _ _ _ Γ' _ _ _
+      _ _ _ _ _ _ _ _ _ _ _ _ hπ hπ0 hK hw _ _ hNP' hN =>
+    refine ⟨W, _, _, inferInstance, pr, H, ?_, ?_, ?_, ?_, ⟨X', μ', Γ', ?_⟩, _, ?_, hN⟩
+    · simpa only [Function.update_self] using hπ
+    · simpa only [Function.update_self] using hπ0
+    · rw [Function.update_self, Function.update_self]
+      exact hK
+    · rw [Function.update_self, Function.update_self]
+      exact hw
+    · -- `updateBox` is the structure update of the three fields at box `k + 1`, so after the
+      -- update both sides are the same data, and `rw` closes the goal by `rfl`.
+      rw [Function.update_self]
+    · simpa only [Function.update_self] using hNP'
+
 /-- **The slice data of every step of a tower.** Let `ht` be a chart of the induction through
-`k + 1` boxes (`BoxChainData.IsGluingTower`) with exit points `w` and transition times `T`. For
-every box `j + 1 ≤ k` there are a finite-dimensional space `W`, a map `pr` from the stable factor
-of box `j + 1` to `W` and a subspace `H` of `W` such that, at the entrance point
-`x₁ = φ (T (j + 1)) (w j)` of box `j + 1`, the slice coordinate `pr ∘ (D.B (j + 1)).readStable`
-is `C¹`, vanishes, and has a nonzero derivative along `-∇f` spanning a complement of `H`: the
-hypotheses `hπ`, `hπ0`, `hK`, `hw` of the step through box `j + 1`. -/
+`k + 1` boxes (`BoxChainData.IsGluingTower`) with exit points `w`, transition times `T` and discs
+`Γ`. For every box `j + 1 ≤ k` there are a finite-dimensional space `W`, a map `pr` from the stable
+factor of box `j + 1` to `W` and a subspace `H` of `W`, those of the step through box `j + 1`,
+such that
+* at the entrance point `x₁ = φ (T (j + 1)) (w j)` of box `j + 1`, the slice coordinate
+  `pr ∘ (D.B (j + 1)).readStable` is `C¹`, vanishes, and has a nonzero derivative along `-∇f`
+  spanning a complement of `H`: the hypotheses `hπ`, `hπ0`, `hK`, `hw` of that step;
+* the disc `Γ (j + 1)` of box `j + 1` is `BoxChainData.succDisc μ' Γ' pr` for this `pr`, for the
+  data of `ht`, some member map `μ'` and some discs `Γ'`.
+
+The proof takes the stage of `ht` through `j + 2` boxes
+(`BoxChainData.IsGluingTower.exists_stage`) and its last step
+(`BoxChainData.IsGluingTower.exists_slice_last`), which also gives that step's set `N`, in terms
+of the stage's chart. -/
 theorem exists_slice (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {j : ℕ}
     (hj : j < k) :
     ∃ (W : Type u) (_ : NormedAddCommGroup W) (_ : NormedSpace ℝ W) (_ : FiniteDimensional ℝ W)
@@ -156,21 +179,25 @@ theorem exists_slice (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m �
       (letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩;
         mvfderiv 𝓘(ℝ, E) (fun y ↦ pr ((D.B (j + 1)).readStable y))
           (negGradientFlow g hf (T (j + 1)) (w j))
-          (-mgradient 𝓘(ℝ, E) f (negGradientFlow g hf (T (j + 1)) (w j))) ≠ 0) := by
-  induction ht with
-  | zero => exact absurd hj (Nat.not_lt_zero _)
-  | succ _ _ _ _ _ _ _ _ _ _ _ hπ hπ0 hK hw _ _ _ _ ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
-    · rw [Function.update_of_ne (by omega), Function.update_of_ne hj.ne]
-      exact ih hj
-    · rw [Function.update_self, Function.update_self]
-      exact ⟨_, _, _, inferInstance, _, _, hπ, hπ0, hK, hw⟩
+          (-mgradient 𝓘(ℝ, E) f (negGradientFlow g hf (T (j + 1)) (w j))) ≠ 0) ∧
+      ∃ (X' : Type u) (μ' : Chains M (j + 1) → X')
+        (Γ' : ℝ → X' → W → (D.B (j + 1)).unstable → (D.B (j + 1)).stable),
+        Γ (j + 1) =
+          ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).succDisc μ' Γ' pr := by
+  obtain ⟨w', ρ₀', r', T', Γ'', _, _, _, _, _, _, _, _, _, _, _, _, _, _, ht', hfield, hw', -,
+    -⟩ := ht.exists_stage (l := j + 1) hj
+  obtain ⟨-, -, hT, hΓ⟩ := hfield (j + 1) le_rfl
+  obtain ⟨W, _, _, _, pr, H, hπ, hπ0, hK, hw, ⟨X', μ', Γ', hΓ'⟩, -⟩ := ht'.exists_slice_last
+  rw [hT, hw' j j.lt_succ_self] at hπ hπ0 hK hw
+  refine ⟨W, _, _, inferInstance, pr, H, hπ, hπ0, hK, hw, X', μ', Γ', ?_⟩
+  rw [← hΓ, hΓ', succDisc_with_eq μ' Γ' pr hT]
 
 /-- **The entrance slice and the exit hypersurface of every box of a tower are sections.** Let
 `ht` be a chart of the induction through `k + 1` boxes (`BoxChainData.IsGluingTower`) with exit
-points `w` and transition times `T`, and `j + 1 ≤ k`. With the slice data `pr`, `H` of the step
-through box `j + 1` (`BoxChainData.IsGluingTower.exists_slice`), there is a continuous linear
-form `ℓ` on the slice space such that, for `h = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` and the
+points `w`, transition times `T` and discs `Γ`, and `j + 1 ≤ k`. With the slice data `pr`, `H` of
+the step through box `j + 1` (`BoxChainData.IsGluingTower.exists_slice`), so that the disc
+`Γ (j + 1)` is `BoxChainData.succDisc μ' Γ' pr` for some `μ'` and `Γ'`, there is a continuous
+linear form `ℓ` on the slice space such that, for `h = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` and the
 entrance point `x₁ = φ (T (j + 1)) (w j)` of box `j + 1`:
 * the entrance slice `{y | pr ((D.B (j + 1)).readStable y) ∈ H}` is the zero level of `h`, and
   `h x₁ = 0`;
@@ -185,6 +212,10 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
     (hj : j < k) :
     ∃ (W : Type u) (_ : NormedAddCommGroup W) (_ : NormedSpace ℝ W) (_ : FiniteDimensional ℝ W)
       (pr : (D.B (j + 1)).stable → W) (H : Submodule ℝ W) (ℓ : W →L[ℝ] ℝ),
+      (∃ (X' : Type u) (μ' : Chains M (j + 1) → X')
+        (Γ' : ℝ → X' → W → (D.B (j + 1)).unstable → (D.B (j + 1)).stable),
+        Γ (j + 1) =
+          ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).succDisc μ' Γ' pr) ∧
       (∀ y, ℓ (pr ((D.B (j + 1)).readStable y)) = 0 ↔ pr ((D.B (j + 1)).readStable y) ∈ H) ∧
       ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) (w j)))) = 0 ∧
       ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y)))
@@ -195,13 +226,14 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
         (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y)))) (w j) ∧
       deriv (fun s ↦ ℓ (pr ((D.B (j + 1)).readStable
         (negGradientFlow g hf (T (j + 1)) (negGradientFlow g hf s (w j)))))) 0 ≠ 0 := by
-  obtain ⟨W, _, _, _, pr, H, hπ, hπ0, hK, hw⟩ := ht.exists_slice hj
-  obtain ⟨ℓ, hℓH, hℓ, hℓv⟩ := exists_apply_eq_zero_iff_and_deriv_eq_one g hf hπ hw hK
+  obtain ⟨W, _, _, _, pr, H, hπ, hπ0, hK, hw, hΓ⟩ := ht.exists_slice hj
+  obtain ⟨ℓ, hℓH, hℓ, hℓv⟩ :=
+    exists_continuousLinearMap_contMDiffAt_deriv_comp_negGradientFlow_eq_one g hf hπ hw hK
   have hv : deriv (fun s ↦ ℓ (pr ((D.B (j + 1)).readStable
       (negGradientFlow g hf s (negGradientFlow g hf (T (j + 1)) (w j)))))) 0 ≠ 0 := by
     rw [hℓv]
     exact one_ne_zero
-  refine ⟨W, _, _, inferInstance, pr, H, ℓ, hℓH, by rw [hπ0, map_zero], hℓ, hv,
+  refine ⟨W, _, _, inferInstance, pr, H, ℓ, hΓ, hℓH, by rw [hπ0, map_zero], hℓ, hv,
     hℓ.comp (w j) (contMDiff_negGradientFlow_apply g hf le_rfl hf _).contMDiffAt, ?_⟩
   simpa only [(negGradientFlow g hf).apply_comm (T (j + 1))] using hv
 
