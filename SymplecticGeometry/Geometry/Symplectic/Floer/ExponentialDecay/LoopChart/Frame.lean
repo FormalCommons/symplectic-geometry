@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartStructure
+public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart.Structure
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
@@ -35,7 +35,7 @@ positive end of a cylinder `W` is `Ioi a ×ˢ univ`, near the negative end `Iio 
   pulled-back structure.
 
 The smoothness is read near each point in the tangent coordinates at its image in `M`, as in
-`SymplecticGeometry.Floer.contDiffOn_loopChartAlmostComplexStructure` (`LoopChartStructure.lean`)
+`SymplecticGeometry.Floer.contDiffOn_loopChartAlmostComplexStructure` (`LoopChart/Structure.lean`)
 reads `d κ_t`: there `B` is `A⁻¹ ∘ P`, with `A` the reading of `d κ_t`, smooth by
 `ContMDiffOn.contDiffAt_continuousLinearMapAt_comp_mfderiv_prodMk_right`, and `P` that of `Φ`,
 smooth because each of its values on a vector is, by
