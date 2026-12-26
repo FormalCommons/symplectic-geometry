@@ -411,8 +411,7 @@ theorem contMDiffAt_readStable_sub_and_isCompl_span_mvfderiv {y₀ : B.stable}
   -- The shifted stable coordinate is `C¹` near `e` and vanishes at `e`.
   have hπ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, B.stable) 1 (fun p ↦ B.readStable p - y₀)
       (B.read (y₀, 0)) :=
-    ((B.contMDiffOn_readStable.of_le one_le_two).contMDiffAt
-      (B.q.open_source.mem_nhds (B.read_mem_source hy₀t))).sub contMDiffAt_const
+    (B.contMDiffAt_readStable (B.read_mem_source hy₀t)).sub contMDiffAt_const
   -- Its derivative along `-∇f` is the velocity `d` of the stable coordinate along the orbit.
   have hderiv : mvfderiv 𝓘(ℝ, E) (fun p ↦ B.readStable p - y₀) (B.read (y₀, 0))
       (-Manifold.mgradient 𝓘(ℝ, E) f (B.read (y₀, 0))) =

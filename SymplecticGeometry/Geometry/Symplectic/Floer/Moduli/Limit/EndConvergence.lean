@@ -89,6 +89,9 @@ At the two ends, the periodicity of `x` follows from that of `u` by
 `Function.Periodic.of_tendsto_prod`, and the reflection `s ↦ -s` at the negative end is
 `loopC1Dist_comp_neg_fst`.
 
+The citation of Lecture 1 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 1 (finite-energy Floer

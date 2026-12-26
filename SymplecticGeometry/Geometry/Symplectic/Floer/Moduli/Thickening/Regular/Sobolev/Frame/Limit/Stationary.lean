@@ -35,6 +35,9 @@ of the limit frames relative to the linearized flows of the orbits.
   the stationary cylinder over the orbit, applied to the limit frame on a fixed vector `a`, is the
   limit frame applied to `-(i • T_t a)`, for the limit loop `T` of that end.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (the linearized operator at a

@@ -32,8 +32,8 @@ the diagonal system `⟪b i, u⟫' = -λ_i ⟪b i, u⟫ + ⟪b i, g⟫` whose ei
 `+ ∫_{s}^{∞} e^{-c (σ - s)} ‖g σ‖ dσ`,
 for bounded `u` and bounded measurable `g`: the forward formula is used for the eigenvalues at
 least `μ + c`, the backward one for those at most `-c`. This is the spectral step of the
-exponential decay argument for solutions of linear Floer equations at a nondegenerate end, which
-the library takes from [RobbinSalamon2001] and [Salamon1999]. Here the norm is bounded through
+exponential decay argument for solutions of linear Floer equations at a nondegenerate end, for
+which the library cites [RobbinSalamon2001] and [Salamon1999]. Here the norm is bounded through
 the finite partial sums of the squares of the coefficients, by the Cauchy–Schwarz and Bessel
 inequalities (`Orthonormal.abs_sum_mul_mul_inner_le`) and Parseval's identity
 (`HilbertBasis.norm_le_of_sum_norm_inner_sq_le`), rather than through an integral with values in
@@ -48,6 +48,9 @@ inequalities (`Orthonormal.abs_sum_mul_mul_inner_le`) and Parseval's identity
   `μ` of a bounded solution whose right-hand side satisfies `‖g s‖ ≤ ε s ‖u s‖ + C e^{-ν s}` for
   `s` large, with `ε → 0` and `μ ≤ ν`, from the norm bound and
   `SymplecticGeometry.exists_le_mul_exp_neg_of_le_integral_exp_kernel`.
+
+No copy of Salamon's lectures [Salamon1999] that is legally free to read was found, so nothing
+in this file was compared with them.
 
 ## References
 
