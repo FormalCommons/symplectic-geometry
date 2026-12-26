@@ -44,11 +44,10 @@ realizing map of vertices carries faces to faces (`OrderedTriangulation.Realizes
 realized map is linear in barycentric coordinates, hence piecewise linear
 (`OrderedTriangulation.Realizes.isPLMap`). A map that is read as the realization of a simplicial
 map is realized by the map of vertices of the simplicial map
-(`OrderedTriangulation.realizes_of_realizationMap`), so it is piecewise linear
-(`OrderedTriangulation.isPLMap_of_realizationMap`). An equivalence of vertices that maps one
-triangulating complex onto the other gives such a piecewise-linear homeomorphism
-(`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`). Products of ordered triangulations, whose
-projections, symmetry and associator are maps of this kind, are in
+(`OrderedTriangulation.realizes_of_realizationMap`), so it is piecewise linear. An equivalence of
+vertices that maps one triangulating complex onto the other gives such a piecewise-linear
+homeomorphism (`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`). Products of ordered
+triangulations, whose projections, symmetry and associator are maps of this kind, are in
 `SymplecticGeometry/Topology/PL/Triangulation/Prod.lean`.
 
 Piecewise linearity is a local condition in barycentric coordinates
@@ -135,8 +134,7 @@ from the second.
 
 The standard simplex `stdSimplex`, `isTriangulable`, `coord` and `PLHomeomorph` with their
 API are not taken from Tau Ceti, nor are `Realizes` with its API, `isPLMap_iff_isPLOn_extend`,
-`isPLMap_const`, `isPLMap_of_realizationMap`,
-`e_symm_val_of_realizationMap`, `PLHomeomorph.ofVertexEquiv`, `reorder` with its API and
+`isPLMap_const`, `PLHomeomorph.ofVertexEquiv`, `reorder` with its API and
 `isPLMap_of_locally`.
 
 ## References
@@ -906,24 +904,6 @@ theorem realizes_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTria
   realizes_iff_forall_realization.mpr fun y => by
     rw [hf, Homeomorph.symm_apply_apply,
       PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
-
-/-- If a map, read through the triangulations, is the realization of a simplicial map `φ`, then
-the barycentric coordinates of the image of a point are those of the point, pushed forward along
-the map of vertices of `φ`. -/
-theorem e_symm_val_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTriangulation N}
-    {f : M → N} (φ : PreAbstractSimplicialComplex.SimplicialMap s.K.toPreAbstractSimplicialComplex
-      t.K.toPreAbstractSimplicialComplex)
-    (hf : ∀ y : Realization s.K, f (s.e y) = t.e (φ.realizationMap y)) (x : M) :
-    (t.e.symm (f x)).val = Finsupp.mapDomain φ (s.e.symm x).val :=
-  realizes_iff.mp (realizes_of_realizationMap φ hf) x
-
-/-- A map that, read through the triangulations, is the realization of a simplicial map is
-piecewise linear. -/
-theorem isPLMap_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTriangulation N}
-    {f : M → N} (φ : PreAbstractSimplicialComplex.SimplicialMap s.K.toPreAbstractSimplicialComplex
-      t.K.toPreAbstractSimplicialComplex)
-    (hf : ∀ y : Realization s.K, f (s.e y) = t.e (φ.realizationMap y)) : s.IsPLMap t f :=
-  (realizes_of_realizationMap φ hf).isPLMap
 
 namespace PLHomeomorph
 
