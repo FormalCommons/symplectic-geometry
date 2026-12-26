@@ -232,6 +232,9 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.vertexStratum_reorder`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_reorder_iff`:
   a change of the vertex order keeps the strata of the vertices and chain-stratification.
+* `StratifiedPLTriangulation.IsChainStratified.of_vertexEquiv`: chain-stratification passes
+  back along an equivalence of vertices that matches the complexes and the subcomplexes of the
+  strata.
 * `StratifiedPLTriangulation.subcomplex_eq_bot_of_isEmpty`,
   `StratifiedPLTriangulation.isChainStratified_of_isEmpty`: a stratified PL triangulation of an
   empty space has empty subcomplexes and is chain-stratified.
@@ -1098,6 +1101,35 @@ theorem isChainStratified_reorder_iff : (T.reorder o).IsChainStratified ↔ T.Is
   refine imp_congr_right fun _ => exists_congr fun w => and_congr_right fun _ => ?_
   rw [vertexStratum_reorder, reorder_subcomplex]
 
+/-! ### Chain-stratification along an equivalence of vertices -/
+
+/-- **Chain-stratification passes back along an equivalence of vertices.** Let `T` and `T'` be
+stratified PL triangulations whose strata are indexed by the same preorder, and `g` an
+equivalence of their vertices that carries the faces of the triangulating complex of `T` onto
+those of `T'` and the subcomplex of each stratum in `T` onto that in `T'`. If `T'` is
+chain-stratified, so is `T`. -/
+theorem IsChainStratified.of_vertexEquiv {N : Type*} [TopologicalSpace N]
+    {t₁ : OrderedTriangulation N} {stratum' : N → I} {T : t₀.StratifiedPLTriangulation stratum}
+    {T' : t₁.StratifiedPLTriangulation stratum'} (hT' : T'.IsChainStratified)
+    (g : T.triangulation.ι ≃ T'.triangulation.ι)
+    (hK : T.triangulation.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
+      T'.triangulation.K.toPreAbstractSimplicialComplex)
+    (hS : ∀ s, (T.subcomplex s).map g.toEmbedding = T'.subcomplex s) :
+    T.IsChainStratified := by
+  classical
+  rw [isChainStratified_iff_exists_mem_subcomplex] at hT' ⊢
+  intro σ hσ
+  obtain ⟨w, hw, hmem⟩ :=
+    hT' (σ.map g.toEmbedding) ((PreAbstractSimplicialComplex.map_mem_iff_of_map_eq hK).mpr hσ)
+  obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp hw
+  refine ⟨v, hv, ?_⟩
+  have hvs : T'.vertexStratum (g.toEmbedding v) ≤ T.vertexStratum v := by
+    rw [T'.vertexStratum_le_iff, ← Finset.map_singleton,
+      PreAbstractSimplicialComplex.map_mem_iff_of_map_eq (hS _)]
+    exact T.vertexStratum_le_iff.mp le_rfl
+  exact T.subcomplex_mono hvs
+    ((PreAbstractSimplicialComplex.map_mem_iff_of_map_eq (hS _)).mp hmem)
+
 end StratifiedPLTriangulation
 
 /-! ### Transport along piecewise-linear homeomorphisms -/
@@ -1138,6 +1170,16 @@ theorem map_triangulation (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
     (h : ∀ x, stratum' (φ x) = e (stratum x)) :
     (T.map φ e h).triangulation = T.triangulation.map φ.toHomeomorph :=
   (rfl)
+
+/-- The inverse of the triangulation homeomorphism of the transport of `T` along `φ` and `e` sends
+a point `y` to the coordinates in `T` of `φ.symm y`. -/
+theorem map_triangulation_e_symm_apply (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (y : N) :
+    (T.map φ e h).triangulation.e.symm y = T.triangulation.e.symm (φ.symm y) := by
+  rw [← PLHomeomorph.coe_toHomeomorph_symm]
+  -- The triangulation of `T.map φ e h` is `T.triangulation.map φ.toHomeomorph` by definition,
+  -- and the inverse of its homeomorphism is `φ.toHomeomorph.symm` followed by that of `T`.
+  exact (rfl)
 
 /-- The subcomplex of `t` in the transport of `T` along `φ` and `e` is the subcomplex of
 `e.symm t` in `T`. -/

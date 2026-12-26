@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 public import SymplecticGeometry.Order.Prod.Lex.Basic
-public import SymplecticGeometry.Topology.PL.Triangulation.Basic
+public import SymplecticGeometry.Topology.PL.Triangulation.Circle
 public import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Coordinates
 import TauCeti.Topology.PL.Product
@@ -101,7 +101,7 @@ the staircase product, which is the polyhedron of a finite geometric complex. So
 piecewise affine on the image, which is the product of the coordinate images of the factors.
 The pair of the two coordinate maps is piecewise linear by Tau Ceti's `TauCeti.IsPLOn.prodMk`.
 
-Subtraction on the triangulated circle `OrderedTriangulation.addCircle` of `Basic.lean` is
+Subtraction on the triangulated circle `OrderedTriangulation.addCircle` of `Circle.lean` is
 piecewise linear from the product triangulation: near a point, each factor is read through an
 affine lift of barycentric coordinates to `ℝ`, so the difference lifts to a difference of affine
 maps (`OrderedTriangulation.isPLMap_addCircle_sub`).
