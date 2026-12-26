@@ -39,7 +39,7 @@ energy.
 The points of distinct children of one component on it are distinct, and so are the coordinates
 of the attachment points of distinct roots on one cylinder
 (`SymplecticGeometry.Floer.TrajectoryDomain.injective_of_apply_eq_flagPointToward` and
-`TrajectoryDomain.eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none`), which the tree of
+`TrajectoryDomain.injective_of_cylinderCoord_attachmentPoint_eq`), which the tree of
 rescaled differences needs.
 
 ## Main results
