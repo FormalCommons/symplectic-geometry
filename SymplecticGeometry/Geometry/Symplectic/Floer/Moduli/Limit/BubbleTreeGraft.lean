@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Data.Fintype.BigOperators
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
 
 /-!
 # Grafting rooted trees of bubble levels onto the levels of another
@@ -54,7 +54,7 @@ the stability of the constant levels pass to the grafted tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.sum_graftSphere`: a sum over the spheres of the
   grafted tree is the sum over those of `T` plus the sums over those of the `S k`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.graftInr_subtree`: each grafted tree `S k` is a
-  subtree of the grafted tree hanging under `site k`, with its bubbling points and spheres.
+  full subtree of the grafted tree (`IsFullSubtreeEmbedding`), hanging under `site k`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.forall_graftSphere_of_forall`: a property of the
   spheres of `T` and of every `S k` holds for the spheres of the grafted tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq`: a level `x` of
@@ -506,24 +506,21 @@ theorem forall_graftSphere_of_forall {P : (OnePoint ℂ → M) → Prop} {u : T.
   | inl a => simpa using hu a
   | inr k j => simpa using hv k j
 
-/-- **A grafted tree `S k` is a subtree of the grafted tree, hanging under `site k`**: the map
-`graftInr k` on its levels is injective and sends its root to a child of `site k`, every level
-keeps its bubbling point, the children in the grafted tree of the image of a level `j` are the
-images of the children of `j` in `S k`, and the sphere `graftSphere u v` of the image of `j` is
-`v k j`. -/
+/-- **A grafted tree `S k` is a full subtree of the grafted tree**: through `graftInr k`, the
+levels of `S k` keep their parents and their spheres `v k`, those other than the root keep
+their bubbling points, and the children in the grafted tree of the image of a level of `S k`
+are the images of its children there. The image of the root of `S k` hangs under `site k`
+(`graft_parent_graftInr_root`) at the point `pt k` (`graft_w_graftInr`). -/
 theorem graftInr_subtree (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (S k).ι → OnePoint ℂ → M)
     (k : κ) :
-    Function.Injective (T.graftInr site pt S hpt hw k) ∧
-      (T.graft site pt S hpt hw).parent (T.graftInr site pt S hpt hw k (S k).root) =
-        some (T.graftInl site pt S hpt hw (site k)) ∧
-      (∀ j, (T.graft site pt S hpt hw).w (T.graftInr site pt S hpt hw k j) = (S k).w j) ∧
-      (∀ y j, (T.graft site pt S hpt hw).parent y = some (T.graftInr site pt S hpt hw k j) ↔
-        ∃ j', (S k).parent j' = some j ∧ T.graftInr site pt S hpt hw k j' = y) ∧
-      ∀ j, graftSphere u v (T.graftInr site pt S hpt hw k j) = v k j :=
-  ⟨T.graftInr_injective site pt S hpt hw k, graft_parent_graftInr_root T site pt S hpt hw k,
-    graft_w_graftInr T site pt S hpt hw k, fun _ _ ↦ graft_parent_eq_some_graftInr_iff.trans
-      ⟨fun ⟨j', h, h'⟩ ↦ ⟨j', h', h.symm⟩, fun ⟨j', h', h⟩ ↦ ⟨j', h.symm, h'⟩⟩,
-    graftSphere_graftInr u v k⟩
+    (T.graft site pt S hpt hw).IsFullSubtreeEmbedding (graftSphere u v) (S k) (v k)
+      ⟨T.graftInr site pt S hpt hw k, T.graftInr_injective site pt S hpt hw k⟩ where
+  parent_eq _ _ h := graft_parent_graftInr_of_parent_eq_some h
+  exists_eq_of_parent_eq_some _ _ h := by
+    obtain ⟨j', rfl, hj'⟩ := graft_parent_eq_some_graftInr_iff.1 h
+    exact ⟨j', hj', rfl⟩
+  w_eq j _ := graft_w_graftInr T site pt S hpt hw k j
+  sphere_eq := graftSphere_graftInr u v k
 
 end Sphere
 
