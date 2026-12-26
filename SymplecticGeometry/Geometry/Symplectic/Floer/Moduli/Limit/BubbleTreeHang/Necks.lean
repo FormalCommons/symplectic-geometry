@@ -203,7 +203,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
   -- Put the trees of `t` into the necks of `R` above the levels `ιT (n a)`.
   obtain ⟨φ₂, hφ₂, Rn, e, c, ε, hleaf, hRn, hneck⟩ :=
     exists_strictMono_isRescalingTree_spliceAllNeckTrees R (ιT ∘ n) (p := p')
-      (y := fun a ν ↦ z a (φ₁ ν)) ((hn.comp hφ₁.tendsto_atTop).map ιT.injective H.w_inl hp'T)
+      (y := fun a ν ↦ z a (φ₁ ν)) ((hn.comp hφ₁.tendsto_atTop).map ιT.injective H.inl.w_eq hp'T)
   refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT, ιS, H, h9, fun a p hp ↦ ?_, Rn, e,
     fun r k m ↦ c r k (invFun φ₁ m), fun r k m ↦ ε r k (invFun φ₁ m), hleaf, fun a ↦ ?_,
     fun N W hW hWroot ↦ ?_⟩
@@ -211,12 +211,12 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
     exact ⟨P, e, c, ε, hP.comp_strictMono hφ₂, hιP⟩
   · have := hRn ⟨ιT (n a), a, rfl⟩
     rw [hp'T] at this
-    rw [← H.w_inl]
+    rw [← H.inl.w_eq]
     exact IsRescalingTree.of_comp
       (z := fun (x : Option {b // (ιT ∘ n) b = ιT (n a)}) ν ↦ x.elim (p (n a) ν) (z ·.val ν))
       hφ₁.injective this
   · have hWroot' (a : t) : W a (N a).root ∞ = U ((ιT ∘ n) a) ∞ := by
-      rw [comp_apply, H.sphere_inl]
+      rw [comp_apply, H.inl.sphere_eq]
       exact hWroot a
     obtain ⟨k1, k2, k3, k4⟩ := hneck N H.isAttached hW hWroot'
     refine ⟨k1, k2, fun hS hN x hT ↦

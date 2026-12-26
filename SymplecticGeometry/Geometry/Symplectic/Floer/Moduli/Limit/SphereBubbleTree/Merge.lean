@@ -56,9 +56,11 @@ Two kinds of children need a word.
   sphere is `L.w₀` or has the value of `L.w₀` at `∞`, every constant level has at least two
   children, the tree of every child whose point does not tend to `∞` is a full subtree, and the
   energies of its spheres add up to the energy of `L.w₀`, the masses of its bubbling points and
-  the energies of the trees of these children. More generally, the sum over its spheres of any
-  function on maps that vanishes on constant maps is its sum over the spheres of the tree of `L`
-  plus its sums over the spheres of the trees of these children.
+  the energies of the trees of these children. It also returns the tree of `L` with its trees at
+  the bubbling points, with all that `SphereBubbleTreeLimit.exists_bubbleLevelTree` says of it,
+  and the sum over the spheres of the new tree of any function on maps that vanishes on constant
+  maps is its sum over the spheres of the tree of `L` plus its sums over the spheres of the trees
+  of these children.
 
 ## References
 
@@ -110,12 +112,17 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
 * the energies of the spheres add up to the energy of `L.w₀`, plus the masses of the bubbling
   points of both charts of `L`, plus the energies of the spheres of the trees `S k` for `k` in
   `s`;
-* there is a tree `T` with smooth, `σ.J L.b₀`-holomorphic spheres `u`, the tree of `L` with its
-  trees at the bubbling points, whose root sphere is `L.w₀` and whose energies add up to the
-  energy of `L.w₀` plus the masses of the bubbling points of both charts of `L`, such that for
-  every function `f` from maps to an additive commutative monoid that vanishes on constant maps,
-  such as the energy, the sum of `f` over the spheres of `R` is its sum over the spheres of `T`
-  plus its sums over the spheres of the trees `S k` for `k` in `s`. -/
+* the tree `T` of `L` and its spheres `u`, as
+  `SphereBubbleTreeLimit.exists_bubbleLevelTree` gives them, are returned: the root sphere is
+  `L.w₀`; the spheres are smooth, `σ.J L.b₀`-holomorphic and attached; every level other than the
+  root with a constant sphere has at least two children; their energies add up to the energy of
+  `L.w₀` plus the masses of the bubbling points of both charts of `L`; every child of the root is
+  at a bubbling point; and every bubbling point `z` of `L.affine` with `|z| < L.r`, or of
+  `L.atInfty` with `|z| < L.r⁻¹`, carries a balanced, stable tree of attached spheres that embeds
+  in `T` below the root, at `z` or at `1 / z` in the affine chart, with its spheres. For every
+  function `f` from maps to an additive commutative monoid that vanishes on constant maps, such
+  as the energy, the sum of `f` over the spheres of `R` is its sum over the spheres of `T` plus
+  its sums over the spheres of the trees `S k` for `k` in `s`. -/
 theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
@@ -170,12 +177,43 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
             (∀ c, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (u c)) ∧
             (∀ c, IsPseudoholomorphic
               (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J L.b₀) (u c)) ∧
+            T.IsAttached u ∧
+            (∀ c ≠ T.root, (∀ z z', u c z = u c z') →
+              2 ≤ Nat.card {d // T.parent d = Option.some c}) ∧
             ∑ c, ω.energy (σ.J L.b₀)
                 (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
                 (complexCurveOrientation ℂ (OnePoint ℂ)) (u c) =
               ω.energy (σ.J L.b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
                   (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
                 ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) ∧
+            (∀ c, T.parent c = Option.some T.root →
+              (∃ z ∈ L.affine.Z, ‖equivRealProdCLM.symm z‖ < L.r ∧ T.w c = z) ∨
+              ∃ z ∈ L.atInfty.Z, ‖equivRealProdCLM.symm z‖ < L.r⁻¹ ∧
+                T.w c = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹) ∧
+            (∀ z ∈ L.affine.Z, ‖equivRealProdCLM.symm z‖ < L.r →
+              ∃ Q : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+                  (fun ν w ↦ (x ν).sphereMap (a ν).property (g ν (equivRealProdCLM.symm w)))
+                  (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.affine.m z),
+                Q.IsBalanced η ∧ Q.IsStable ∧ Q.IsAttached Q.sphere ∧
+                Q.sphere Q.root ∞ = L.w₀ (equivRealProdCLM.symm z) ∧
+                ∃ fQ : Q.ι → T.ι, Injective fQ ∧ T.parent (fQ Q.root) = Option.some T.root ∧
+                  T.w (fQ Q.root) = z ∧ (∀ j ≠ Q.root, T.w (fQ j) = Q.w j) ∧
+                  (∀ c j, T.parent c = Option.some (fQ j) ↔
+                    ∃ j', Q.parent j' = Option.some j ∧ fQ j' = c) ∧
+                  ∀ j, u (fQ j) = Q.sphere j) ∧
+            (∀ z ∈ L.atInfty.Z, ‖equivRealProdCLM.symm z‖ < L.r⁻¹ →
+              ∃ Q : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+                  (fun ν w ↦ (x ν).sphereMap (a ν).property
+                    (g ν (OnePoint.invChart.symm (equivRealProdCLM.symm w))))
+                  (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.atInfty.m z),
+                Q.IsBalanced η ∧ Q.IsStable ∧ Q.IsAttached Q.sphere ∧
+                Q.sphere Q.root ∞ = L.w₀ (OnePoint.invChart.symm (equivRealProdCLM.symm z)) ∧
+                ∃ fQ : Q.ι → T.ι, Injective fQ ∧ T.parent (fQ Q.root) = Option.some T.root ∧
+                  T.w (fQ Q.root) = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹ ∧
+                  (∀ j ≠ Q.root, T.w (fQ j) = Q.w j) ∧
+                  (∀ c j, T.parent c = Option.some (fQ j) ↔
+                    ∃ j', Q.parent j' = Option.some j ∧ fQ j' = c) ∧
+                  ∀ j, u (fQ j) = Q.sphere j) ∧
             ∀ {β : Type} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
               (∀ m, f (fun _ ↦ m) = 0) →
               ∑ X, f (U X) = ∑ c, f (u c) + ∑ k ∈ s, ∑ j, f (V k j) := by
@@ -207,7 +245,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   -- The root sphere of the tree with the children placed is `L.w₀`.
   have hW0 : replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
       (fun a : t ↦ V a) (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root = L.w₀ := by
-    rw [hroot, replaceLeavesSphere_spliceAllNeckTreesInl, hH.sphere_inl, hu]
+    rw [hroot, replaceLeavesSphere_spliceAllNeckTreesInl, hH.inl.sphere_eq, hu]
   -- The sums of a function that vanishes on constant maps, with the children of `s ∪ t`.
   have hsumF {β : Type} [AddCommMonoid β] (G : (OnePoint ℂ → M) → β)
       (hG : ∀ m, G (fun _ ↦ m) = 0) :
@@ -232,7 +270,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   by_cases hne : (∃ X, X ≠ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root) ∨
       ¬ ∀ z z', L.w₀ z = L.w₀ z'
   · -- Erase the root if it is constant with fewer than two children.
-    obtain ⟨T', f, hf, hrange, hcov, hpar, hroot', hw', hatt', hinfty, hstab', hsum''⟩ :=
+    obtain ⟨T', f, hf, hrange, -, hpar, hroot', hw', hatt', hinfty, hstab', hsum''⟩ :=
       exists_root_contraction _ hatt hstab (by rwa [hW0])
     have hsub (k : {k // k ∈ s ∨ k ∈ t}) := exists_embedding_comp_eq hf hrange hpar (ι k)
       (hι1 k) (hι5 k)
@@ -240,21 +278,13 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', T', _, ?_, fun X ↦ (hP (f X)).1,
       fun X ↦ (hP (f X)).2, hatt', .inl hstab',
       ⟨fun k ↦ ι' (mem k), fun k ↦ hι'p (mem k), fun k ↦ hι'c (mem k) (hι2 (mem k)),
-        fun k j hj ↦ ?_, fun k j ↦ ?_⟩, by rw [hsum'' _ hF, hsum'], T, u, hu, hus, huJ, hE,
+        fun k j hj ↦ ?_, fun k j ↦ ?_⟩, by rw [hsum'' _ hF, hsum'],
+      T, u, hu, hus, huJ, huA, huS, hE, hTr, hA, hB,
       fun G hG ↦ by rw [hsum'' _ hG, hsumF _ hG]⟩
     · rcases hroot' with h | h
       · exact .inl (by rw [h, hW0])
       · -- The root was erased, so its sphere `L.w₀` is constant.
-        refine .inr ⟨by_contra fun hc ↦ ?_, by rw [hinfty, hW0]⟩
-        obtain ⟨c, hc'⟩ := hcov fun h' ↦ absurd (hW0 ▸ h') hc
-        by_cases hcr : c = T'.root
-        · rw [hcr] at hc'
-          rw [hc', parent_root] at h
-          exact Option.some_ne_none _ h.symm
-        · obtain ⟨c', hc''⟩ := T'.exists_parent_eq_some hcr
-          have := (hpar c c').1 hc''
-          rw [hc', parent_root] at this
-          exact Option.some_ne_none _ this.symm
+        exact .inr ⟨hW0 ▸ h.2, by rw [hinfty, hW0]⟩
     · rw [hw' _ (hι'r (mem k) j hj), hι'f, hι3 (mem k) j hj]
     · rw [hι'f, hι4]
   · -- The tree has a single level, with a constant sphere.
@@ -263,7 +293,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', _, _, .inl hW0, fun X ↦ (hP X).1,
       fun X ↦ (hP X).2, hatt, .inr ⟨hone, hW0, hconst⟩,
       ⟨fun k ↦ ι (mem k), fun k ↦ hι1 (mem k), fun k ↦ hι2 (mem k), fun k ↦ hι3 (mem k),
-        fun k ↦ hι4 (mem k)⟩, by rw [hsum'], T, u, hu, hus, huJ, hE, hsumF⟩
+        fun k ↦ hι4 (mem k)⟩, by rw [hsum'],
+      T, u, hu, hus, huJ, huA, huS, hE, hTr, hA, hB, hsumF⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

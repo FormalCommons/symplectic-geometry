@@ -1,0 +1,147 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
+
+/-!
+# Trees of bubble levels with spheres inside larger ones
+
+When the limit of a sequence of pseudoholomorphic curves is assembled, trees of bubble levels
+with spheres on their levels are put inside larger ones: by grafting, by replacing leaves, by
+splicing trees into necks, and by hanging trees on levels. Two ways in which a tree `T`, with
+spheres `u`, sits in a tree `R`, with spheres `U`, through an embedding `ι` of its levels recur in
+these constructions:
+
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsSubtreeEmbedding`: `ι` keeps the parent, the
+  bubbling point and the sphere of every level of `T`, both trees having the same base point. It
+  sends the root of `T` to that of `R` (`IsSubtreeEmbedding.apply_root`). This is how a tree sits
+  in the trees built from it.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsFullSubtreeEmbedding`: `ι` keeps the parents of the
+  levels that have one, and the bubbling points of the levels other than the root, carries the
+  spheres, and every child in `R` of the image of a level is the image of one of its children.
+  This is how a tree that is hung somewhere sits in the result, together with all that lies below
+  it; its root may be found anywhere, and the base points of the two trees may differ.
+
+Both are kept by composition with an embedding of the first kind
+(`IsSubtreeEmbedding.trans`, `IsFullSubtreeEmbedding.trans_isSubtreeEmbedding`), the second
+when no new child is given to the image of a level.
+
+## Main definitions
+
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsSubtreeEmbedding`: an embedding of a tree with
+  spheres that keeps parents, bubbling points and spheres.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsFullSubtreeEmbedding`: an embedding of a tree with
+  spheres as a full subtree.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  the proof of Theorem 5.3.1.
+-/
+
+public section
+
+open Function Set
+open scoped OnePoint
+
+namespace SymplecticGeometry.Floer.BubbleLevelTree
+
+variable {w₀ w₁ : ℝ × ℝ} {M : Type*}
+
+/-- **A tree with spheres inside another, with its parents, bubbling points and spheres.** The
+embedding `ι` of the levels of `T` into those of `R` sends the parent of each level of `T` to the
+parent of its image, the root of `T` having no parent and its image none either, and keeps the
+bubbling point `w` and the sphere of every level. -/
+structure IsSubtreeEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
+    (T : BubbleLevelTree w₀) (u : T.ι → OnePoint ℂ → M) (ι : T.ι ↪ R.ι) : Prop where
+  /-- A level of `T` keeps its parent in `R`. -/
+  parent_eq : ∀ a, R.parent (ι a) = (T.parent a).map ι
+  /-- A level of `T` keeps its bubbling point in `R`. -/
+  w_eq : ∀ a, R.w (ι a) = T.w a
+  /-- A level of `T` keeps its sphere in `R`. -/
+  sphere_eq : ∀ a, U (ι a) = u a
+
+namespace IsSubtreeEmbedding
+
+variable {R R₁ T : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {U₁ : R₁.ι → OnePoint ℂ → M}
+  {u : T.ι → OnePoint ℂ → M} {ι : T.ι ↪ R.ι}
+
+/-- A tree with spheres sits in itself through the identity. -/
+theorem refl (T : BubbleLevelTree w₀) (u : T.ι → OnePoint ℂ → M) :
+    T.IsSubtreeEmbedding u T u (Embedding.refl _) where
+  parent_eq a := by simp [Embedding.coe_refl]
+  w_eq _ := rfl
+  sphere_eq _ := rfl
+
+/-- The composition of two embeddings that keep parents, bubbling points and spheres keeps
+them. -/
+theorem trans {ι₁ : T.ι ↪ R₁.ι} {ι₂ : R₁.ι ↪ R.ι} (h₁ : R₁.IsSubtreeEmbedding U₁ T u ι₁)
+    (h₂ : R.IsSubtreeEmbedding U R₁ U₁ ι₂) : R.IsSubtreeEmbedding U T u (ι₁.trans ι₂) where
+  parent_eq a := by
+    rw [Embedding.trans_apply, h₂.parent_eq, h₁.parent_eq, Option.map_map, Embedding.coe_trans]
+  w_eq a := by rw [Embedding.trans_apply, h₂.w_eq, h₁.w_eq]
+  sphere_eq a := by rw [Embedding.trans_apply, h₂.sphere_eq, h₁.sphere_eq]
+
+/-- The root of `T` goes to the root of `R`. -/
+theorem apply_root (h : R.IsSubtreeEmbedding U T u ι) : ι T.root = R.root := by
+  rw [← R.parent_eq_none_iff, h.parent_eq, parent_root, Option.map_none]
+
+/-- A child of a level `a` of `T` goes to a child of the image of `a`. -/
+theorem parent_apply_of_parent_eq_some (h : R.IsSubtreeEmbedding U T u ι) {a b : T.ι}
+    (hab : T.parent a = some b) : R.parent (ι a) = some (ι b) := by
+  rw [h.parent_eq, hab, Option.map_some]
+
+/-- The image of a level of `T` has at least as many children in `R` as the level has in `T`. -/
+theorem natCard_parent_eq_some_le (h : R.IsSubtreeEmbedding U T u ι) (a : T.ι) :
+    Nat.card {r // T.parent r = some a} ≤ Nat.card {r // R.parent r = some (ι a)} :=
+  Nat.card_le_card_of_injective
+    (fun r ↦ ⟨ι r.val, h.parent_apply_of_parent_eq_some r.property⟩)
+    fun _ _ hr ↦ Subtype.ext (ι.injective (congrArg Subtype.val hr))
+
+end IsSubtreeEmbedding
+
+/-- **A tree with spheres inside another as a full subtree.** The embedding `ι` of the levels of
+`S` into those of `R` sends the parent of each level of `S` that has one to the parent of its
+image; every child in `R` of the image of a level of `S` is the image of a child of that level;
+`ι` keeps the bubbling point of every level other than the root of `S`, and the sphere of every
+level. Nothing is said of the parent in `R` of the image of the root of `S`, nor of its bubbling
+point. -/
+structure IsFullSubtreeEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
+    (S : BubbleLevelTree w₁) (V : S.ι → OnePoint ℂ → M) (ι : S.ι ↪ R.ι) : Prop where
+  /-- A level of `S` with a parent is a child in `R` of the image of that parent. -/
+  parent_eq : ∀ j j', S.parent j = some j' → R.parent (ι j) = some (ι j')
+  /-- The children in `R` of the image of a level of `S` are the images of its children. -/
+  exists_eq_of_parent_eq_some :
+    ∀ j r, R.parent r = some (ι j) → ∃ j', S.parent j' = some j ∧ r = ι j'
+  /-- A level of `S` other than its root keeps its bubbling point in `R`. -/
+  w_eq : ∀ j, j ≠ S.root → R.w (ι j) = S.w j
+  /-- A level of `S` keeps its sphere in `R`. -/
+  sphere_eq : ∀ j, U (ι j) = V j
+
+/-- **A full subtree stays one inside a larger tree** into which its tree sits keeping parents,
+bubbling points and spheres, when the images of its levels get no new children there. -/
+theorem IsFullSubtreeEmbedding.trans_isSubtreeEmbedding {R R₁ : BubbleLevelTree w₀}
+    {U : R.ι → OnePoint ℂ → M} {U₁ : R₁.ι → OnePoint ℂ → M} {S : BubbleLevelTree w₁}
+    {V : S.ι → OnePoint ℂ → M}
+    {ι₁ : S.ι ↪ R₁.ι} {ι₂ : R₁.ι ↪ R.ι} (h₁ : R₁.IsFullSubtreeEmbedding U₁ S V ι₁)
+    (h₂ : R.IsSubtreeEmbedding U R₁ U₁ ι₂)
+    (hc : ∀ j r, R.parent r = some (ι₂ (ι₁ j)) → r ∈ range ι₂) :
+    R.IsFullSubtreeEmbedding U S V (ι₁.trans ι₂) where
+  parent_eq j j' hj := h₂.parent_apply_of_parent_eq_some (h₁.parent_eq j j' hj)
+  exists_eq_of_parent_eq_some j r hr := by
+    obtain ⟨r₁, rfl⟩ := hc j r hr
+    rw [h₂.parent_eq, Option.map_eq_some_iff] at hr
+    obtain ⟨x, hx, hxj⟩ := hr
+    obtain ⟨j', hj', rfl⟩ := h₁.exists_eq_of_parent_eq_some j r₁ (hx.trans (congrArg some
+      (ι₂.injective hxj)))
+    exact ⟨j', hj', rfl⟩
+  w_eq j hj := by rw [Embedding.trans_apply, h₂.w_eq, h₁.w_eq j hj]
+  sphere_eq j := by rw [Embedding.trans_apply, h₂.sphere_eq, h₁.sphere_eq]
+
+end SymplecticGeometry.Floer.BubbleLevelTree
+
+end
