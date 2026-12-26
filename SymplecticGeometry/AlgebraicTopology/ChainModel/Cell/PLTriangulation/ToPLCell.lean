@@ -93,7 +93,8 @@ theorem exists_retriangulation_map_stratumSubcomplex_eq :
   obtain ⟨r, r', g, hg, hgT⟩ :=
     PLHomeomorph.exists_retriangulation_ofVertexEquiv_eq T.toPLHomeomorph
   refine ⟨r, r', g, OrderedTriangulation.map_eq_of_stratum_le_iff (stratum := X.stratum) g hg
-    (fun x => ?_) (stratumSubcomplex_le r) (ofRetriangulation r).stratum_le_iff
+    (OrderedTriangulation.realizes_iff.mpr fun x => ?_) (stratumSubcomplex_le r)
+    (ofRetriangulation r).stratum_le_iff
     (fun s => r'.subcomplexOver_le _) (T.stratum_le_iff_mem_subcomplexOver r')⟩
   exact PLHomeomorph.e_symm_val_eq_mapDomain_of_coe_ofVertexEquiv_eq_id g hg
     (by rw [hgT, T.coe_toPLHomeomorph]) x

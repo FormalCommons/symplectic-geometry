@@ -40,7 +40,13 @@ boundary as the image of its polyhedron). The restriction of `T` to such a subco
 `SymplecticGeometry.OrderedTriangulation.restrict`, is a PL triangulation of the boundary
 (`SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary`); for the triangulation of `X`
 itself it is the boundary triangulation
-(`SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary_refl`).
+(`SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary_refl`). A vertex keeps its stratum in
+the restriction (`SymplecticGeometry.PLCell.PLTriangulation.vertexStratum_restrictBoundary`). If
+the subcomplex is full and the restriction is chain-stratified, then so is `T`
+(`SymplecticGeometry.PLCell.PLTriangulation.isChainStratified_of_restrictBoundary`):
+a face with all its vertices on the boundary is a face of the subcomplex, and so of the
+restriction, while a face with a vertex off the boundary has that vertex in the greatest stratum,
+whose subcomplex is the whole triangulating complex.
 
 Conversely, an ordered triangulation `t` of a cell `X` (for which the identity is piecewise
 linear from the triangulation of `X`) is a PL triangulation of `X` as soon as a subcomplex `P`
@@ -90,6 +96,9 @@ subcomplexes, that Pardon's proof of [Pardon2016, Lemma 8.7.7] extends over the 
   the greatest one.
 * `SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary_refl`: the restriction of the
   triangulation of the cell to the boundary is the boundary triangulation.
+* `SymplecticGeometry.PLCell.PLTriangulation.isChainStratified_of_restrictBoundary`:
+  a PL triangulation is chain-stratified if its subcomplex over the boundary is full and its
+  restriction to the boundary is chain-stratified.
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map_id`,
   `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map_comp`: transport along the identity is
   the identity, and transport along a composite is the composite of the transports.
@@ -202,6 +211,51 @@ theorem restrictBoundary_eq :
       T.boundary_eq_image_lowerSetSubcomplex := by
   obtain rfl := T.eq_lowerSetSubcomplex _ hP (X.boundary_eq_preimage_lowerSet_Iio.symm.trans hA)
   rfl
+
+/-- The stratum of a vertex of `P` in the restriction of a PL triangulation `T` to the boundary
+is its stratum in `T`. -/
+@[simp]
+theorem vertexStratum_restrictBoundary (v : P.vertices) :
+    (T.restrictBoundary hP hA).vertexStratum v = T.vertexStratum v.val := by
+  refine eq_of_forall_ge_iff fun s => (T.restrictBoundary hP hA).vertexStratum_le_iff.trans <|
+    (T.mem_restrictBoundary_subcomplex_iff hP hA s ({v} : Finset P.vertices)).trans ?_
+  rw [Finset.map_singleton, Function.Embedding.subtype_apply, T.vertexStratum_le_iff]
+  exact and_iff_left (PreAbstractSimplicialComplex.mem_vertices.mp v.property)
+
+/-- **A PL triangulation is chain-stratified if its boundary subcomplex is full and its
+restriction to the boundary is chain-stratified.** Let `T` be a PL triangulation of a cell and `P`
+the subcomplex of its triangulating complex whose polyhedron is the boundary. If `P` is full in
+that complex and the restriction of `T` to the boundary is chain-stratified, then `T` is
+chain-stratified. By `eq_lowerSetSubcomplex`, `P` can only be the subcomplex
+`T.lowerSetSubcomplex (LowerSet.Iio ⊤)`. -/
+theorem isChainStratified_of_restrictBoundary
+    (hfull : P.IsFull T.triangulation.K.toPreAbstractSimplicialComplex)
+    (hT : (T.restrictBoundary hP hA).IsChainStratified) : T.IsChainStratified := by
+  classical
+  rw [OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_iff_exists_mem_subcomplex]
+    at hT ⊢
+  intro σ hσ
+  by_cases hσP : (σ : Set T.triangulation.ι) ⊆ P.vertices
+  · -- `σ` is a face of `P`, so it comes from a face `σ'` of the restriction.
+    set σ' : Finset P.vertices := σ.subtype (· ∈ P.vertices)
+    have hσ' : σ'.map (Function.Embedding.subtype _) = σ :=
+      Finset.subtype_map_of_mem fun v hv => hσP hv
+    obtain ⟨w, hw, hmem⟩ := hT σ' ((T.triangulation.mem_restrict_K_iff hP hA σ').mpr
+      (hσ' ▸ hfull.mem hσ hσP))
+    have h := ((T.mem_restrictBoundary_subcomplex_iff hP hA _ σ').mp hmem).1
+    rw [hσ', vertexStratum_restrictBoundary T hP hA w] at h
+    exact ⟨_, hσ' ▸ Finset.mem_map_of_mem _ hw, h⟩
+  · -- `σ` has a vertex `w` off the boundary, whose stratum is the greatest one.
+    obtain ⟨w, hw, hwP⟩ := Set.not_subset.mp hσP
+    refine ⟨w, hw, ?_⟩
+    have hw_top : T.vertexStratum w = ⊤ := by
+      by_contra hne
+      obtain rfl := T.eq_lowerSetSubcomplex _ hP
+        (X.boundary_eq_preimage_lowerSet_Iio.symm.trans hA)
+      exact hwP (PreAbstractSimplicialComplex.mem_vertices.mpr <| T.mem_lowerSetSubcomplex_iff.mpr
+        ⟨_, lt_top_iff_ne_top.mpr hne, T.vertexStratum_le_iff.mp le_rfl⟩)
+    rw [hw_top, T.subcomplex_top]
+    exact hσ
 
 end PLTriangulation
 
@@ -417,8 +471,9 @@ theorem map_restrictBoundary_ofBoundaryEquiv_subcomplex (s : X.Idx) :
       T.subcomplex s := by
   set T' := (ofBoundaryEquiv ht hP hA F hK hF).restrictBoundary hP hA
   exact T'.triangulation.map_eq_of_stratum_le_iff F hK
-    (PLHomeomorph.e_symm_val_eq_mapDomain_of_coe_ofVertexEquiv_eq_id
-      (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF)
+    (OrderedTriangulation.realizes_iff.mpr <|
+      PLHomeomorph.e_symm_val_eq_mapDomain_of_coe_ofVertexEquiv_eq_id
+        (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF)
     T'.subcomplex_le T'.stratum_le_iff T.subcomplex_le T.stratum_le_iff s
 
 end OfBoundaryEquiv

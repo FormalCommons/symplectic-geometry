@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Hermitian
 public import TauCeti.Geometry.Symplectic.TameMetric
+public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 
 /-!
@@ -40,6 +41,10 @@ compatible with `J` follow that proof.
 * `TauCeti.SymplecticForm.Compatible.im_tames_hermitianCore_inner` and
   `TauCeti.SymplecticForm.Compatible.tames_hermitianCore`: for a compatible pair its imaginary
   part is `ω`, and it is Tau Ceti's `TauCeti.SymplecticForm.Compatible.hermitianCore`.
+* `TauCeti.SymplecticForm.Compatible.hermitianCore_inner_apply_apply_eq_inner`: for a compatible
+  pair, a real-linear map from a complex inner product space `F` that intertwines `i` with `J`
+  and carries `Im ⟪·, ·⟫_ℂ` to `ω` carries the inner product of `F` to Tau Ceti's Hermitian
+  product.
 
 ## References
 
@@ -181,6 +186,19 @@ lemma im_tames_hermitianCore_inner (h : ω.Compatible J) (v w : V) :
     letI := J.complexModule
     (@inner ℂ V h.tames.hermitianCore.toInner v w).im = ω v w := by
   rw [Tames.im_hermitianCore_inner, h.tames.invariantPart_eq_self h.invariant]
+
+/-- If `Φ₀ : F → V` intertwines multiplication by `i` with `J` and carries the symplectic form
+`Im ⟪·, ·⟫_ℂ` of `F` to `ω`, for a compatible pair `(ω, J)`, then it carries the inner product of
+`F` to the Hermitian product `ω(·, J ·) + i ω` of `(ω, J)`. -/
+theorem hermitianCore_inner_apply_apply_eq_inner {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] (hc : ω.Compatible J) {Φ₀ : F →ₗ[ℝ] V}
+    (hΦ₀ : ∀ v, Φ₀ (Complex.I • v) = J (Φ₀ v))
+    (hω : ∀ u v, ω (Φ₀ u) (Φ₀ v) = imInnerSymplecticForm F u v) (u v : F) :
+    letI := J.complexModule
+    @inner ℂ V hc.hermitianCore.toInner (Φ₀ u) (Φ₀ v) = inner ℂ u v := by
+  rw [hermitianCore_inner, ← hΦ₀, hω, hω, imInnerSymplecticForm_apply,
+    imInnerSymplecticForm_apply, inner_smul_right]
+  apply Complex.ext <;> simp
 
 end Compatible
 

@@ -36,6 +36,14 @@ second component lies in the manifold boundary of `C` onto the boundary points o
 (`SymplecticGeometry.IsNormalSliceChart.isImage_boundary_slice`); so the preimage of the
 boundary of `T` under the chart restricted to its source is the set of those pairs
 (`SymplecticGeometry.IsNormalSliceChart.sourceRestrict_preimage_boundary_productChartWithBoundary`).
+The chart maps a product `D ×ˢ K` of compact sets inside its source onto a compact set
+(`SymplecticGeometry.IsNormalSliceChart.isCompact_image_productChartWithBoundary`), which is a
+neighbourhood of a point `z` of the slice in the source of `e` when `D` is a neighbourhood of `0`
+and `K` one of `z`
+(`SymplecticGeometry.IsNormalSliceChart.image_mem_nhds_productChartWithBoundary`). For `F` a
+pseudometric space and `T` an `R1Space`, each compact neighbourhood of such a `z` in `C` contains
+one, `K₁`, with `closedBall 0 r ×ˢ K₁` inside the source for some `r > 0`
+(`IsNormalSliceChart.exists_closedBall_prod_subset_productChartWithBoundary_source`).
 
 `SymplecticGeometry.IsNormalSliceChart.productChart` is its restriction to the pairs `(u, d)`
 with `d` an interior point of `T` (`SymplecticGeometry.IsNormalSliceChart.productChart_def`).
@@ -226,6 +234,23 @@ theorem productChartWithBoundary_mem_boundary_iff {p : F × C}
     (hp : p ∈ he.productChartWithBoundary.source) :
     he.productChartWithBoundary p ∈ I.boundary T ↔ (p.2 : T) ∈ I.boundary T := by
   rw [he.isImage_boundary hp, mem_preimage, mem_preimage]
+
+/-- The image under the product chart up to the boundary of a product `D ×ˢ K` of compact sets
+inside its source is compact. -/
+theorem isCompact_image_productChartWithBoundary {D : Set F} {K : Set C} (hD : IsCompact D)
+    (hK : IsCompact K) (hDK : D ×ˢ K ⊆ he.productChartWithBoundary.source) :
+    IsCompact (he.productChartWithBoundary '' (D ×ˢ K)) :=
+  (hD.prod hK).image_of_continuousOn (he.productChartWithBoundary.continuousOn.mono hDK)
+
+/-- For a point `z` of the slice in the source of `e`, a neighbourhood `D` of `0` in `F` and a
+neighbourhood `K` of `z` in `C`, the image of `D ×ˢ K` under the product chart up to the boundary
+is a neighbourhood of `z` in `T`. -/
+theorem image_mem_nhds_productChartWithBoundary {z : C} (hz : (z : T) ∈ e.source) {D : Set F}
+    {K : Set C} (hD : D ∈ 𝓝 0) (hK : K ∈ 𝓝 z) :
+    he.productChartWithBoundary '' (D ×ˢ K) ∈ 𝓝 (z : T) := by
+  have h := he.productChartWithBoundary.image_mem_nhds
+    (he.mk_zero_mem_productChartWithBoundary_source_iff.2 hz) (prod_mem_nhds hD hK)
+  rwa [he.productChartWithBoundary_apply_zero hz] at h
 
 /-- **The product chart of a normal slice chart**: the open partial homeomorphism
 `(u, d) ↦ e.symm (u, (e d).2)` from `F × C` to `T`, defined where `d` is an interior point of `T`
@@ -459,6 +484,43 @@ theorem preimage_singleton_subset_of_coe_eq_productChart {x : C} (hx : (x : T) �
   exact mem_singleton_iff.2 (Subtype.ext (Prod.ext h1 (hj h2)))
 
 end IsNormalSliceChart
+
+section Metric
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E H : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
+  {I : ModelWithCorners 𝕜 E H} {T : Type*} [TopologicalSpace T] [ChartedSpace H T]
+  {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H']
+  {I' : ModelWithCorners 𝕜 E' H'} {F : Type*} [PseudoMetricSpace F] [Zero F]
+  {ν : T → F} {C : Set T} {e : OpenPartialHomeomorph T (F × H')}
+  (he : IsNormalSliceChart I I' ν C e) [Nonempty C]
+
+namespace IsNormalSliceChart
+
+open Metric
+
+include he in
+/-- **A closed ball times a compact neighbourhood inside the product chart.** Let `z` be a point
+of the slice in the source of `e`, and `K` a compact neighbourhood of `z` in `C`, with `T` an
+`R1Space`. Then `K` contains a compact neighbourhood `K₁` of `z` in `C` such that, for some
+`r > 0`, the product `closedBall 0 r ×ˢ K₁`, with the ball taken in `F`, lies in the
+source of the product chart up to the boundary. -/
+theorem exists_closedBall_prod_subset_productChartWithBoundary_source [R1Space T] {z : C}
+    (hz : (z : T) ∈ e.source) {K : Set C} (hK : IsCompact K) (hKz : K ∈ 𝓝 z) :
+    ∃ K₁ ⊆ K, IsCompact K₁ ∧ K₁ ∈ 𝓝 z ∧ ∃ r : ℝ, 0 < r ∧
+      closedBall (0 : F) r ×ˢ K₁ ⊆ he.productChartWithBoundary.source := by
+  obtain ⟨U, hU, V, hV, hUV⟩ := mem_nhds_prod_iff.1
+    (he.productChartWithBoundary.open_source.mem_nhds
+      (he.mk_zero_mem_productChartWithBoundary_source_iff.2 hz))
+  obtain ⟨r, hr, hrU⟩ := nhds_basis_closedBall.mem_iff.1 hU
+  obtain ⟨K₁, hK₁z, hK₁, hK₁KV⟩ := exists_mem_nhds_isCompact_mapsTo_of_isCompact_mem_nhds
+    continuous_id (Filter.inter_mem hKz hV) hK hKz
+  exact ⟨K₁, fun y hy ↦ (hK₁KV hy).1, hK₁, hK₁z, r, hr,
+    fun p hp ↦ hUV ⟨hrU hp.1, (hK₁KV hp.2).2⟩⟩
+
+end IsNormalSliceChart
+
+end Metric
 
 section Interior
 

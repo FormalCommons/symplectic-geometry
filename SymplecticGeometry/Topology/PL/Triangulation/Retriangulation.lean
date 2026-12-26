@@ -55,6 +55,8 @@ refinement.
 * `OrderedTriangulation.Retriangulation.coe_default_e_symm_apply`: the barycentric coordinates
   of a point in the trivial retriangulation are its coordinates in `s`, moved along
   `v ↦ Pi.single v 1`.
+* `OrderedTriangulation.Retriangulation.realizes_defaultVerticesOrderIso`: the same, said with
+  `OrderedTriangulation.Realizes`: `defaultVerticesOrderIso` realizes the identity of `M`.
 * `OrderedTriangulation.Retriangulation.map_defaultVerticesOrderIso`,
   `OrderedTriangulation.Retriangulation.map_defaultVerticesOrderIso_symm`:
   `defaultVerticesOrderIso` carries the faces of `s` onto those of the trivial retriangulation,
@@ -309,6 +311,12 @@ theorem coe_default_e_symm_apply (x : M) :
   rw [hv, ← Finsupp.linearCombination_mapDomain] at h
   rw [Pi.linearIndependent_single_one s.ι ℝ h, ← Finsupp.mapDomain_comp]
   simp only [Function.comp_def, OrderIso.apply_symm_apply, Finsupp.mapDomain_fun_id]
+
+/-- The map `defaultVerticesOrderIso` of vertices realizes the identity of `M`, from `s` to the
+trivial retriangulation. -/
+theorem realizes_defaultVerticesOrderIso :
+    s.Realizes (default : s.Retriangulation).toOrderedTriangulation defaultVerticesOrderIso id :=
+  realizes_iff.mpr coe_default_e_symm_apply
 
 /-- The inverse of `defaultVerticesOrderIso` carries the faces of the trivial retriangulation
 onto those of `s`. -/
