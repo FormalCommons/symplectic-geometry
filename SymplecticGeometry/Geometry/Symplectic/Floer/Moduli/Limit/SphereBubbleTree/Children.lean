@@ -414,8 +414,8 @@ theorem exists_pos_forall_exists_strictMono_levels_and_necks {e : M → F}
   have hfAp z i j (h : (SA z).parent j = Option.some i) := (hfA z).parent_eq j i h
   have hfBp z i j (h : (SB z).parent j = Option.some i) := (hfB z).parent_eq j i h
   obtain ⟨htB₀, H'⟩ := H hab hg hg' hv L hη hL0 T hu SA hSAb hSAa (fun z ↦ fA z)
-    (fun z ↦ (hfA z).w_eq) hfAp (fun z ↦ (hfA z).sphere_eq) SB hSBb hSBa (fun z ↦ fB z) hfBr
-    (fun z ↦ (hfB z).w_eq) hfBp (fun z ↦ (hfB z).sphere_eq) hTr
+    (fun z ↦ (hfA z).toIsLevelMap) SB hSBb hSBa (fun z ↦ fB z) hfBr (fun z ↦ (hfB z).toIsLevelMap)
+    hTr
   obtain ⟨φ, hφ, hφk⟩ := H' hy
   -- The points of distinct children are eventually distinct.
   have hyinj : ∀ᶠ ν in atTop, Injective (y · ν) :=

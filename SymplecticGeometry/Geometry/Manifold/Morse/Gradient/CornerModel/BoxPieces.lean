@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.Basic
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 
 /-!
 # The pieces of a box with a box parameter
@@ -353,8 +354,10 @@ theorem exists_continuousOn_mem_boxPieces {j : ℕ}
     rintro ⟨τ, p⟩ ⟨hτ, hp⟩
     rcases hτ.1.eq_or_lt with rfl | hτ0
     · rw [hF0 p hp]
-      exact ⟨⟨hγr p hp (mem_closedBall_self hρ₀.le), mem_closedBall_self (hρ₀.le.trans hρ₀r)⟩,
-        ⟨mem_closedBall_self (hρ₀.le.trans hρ₀r), hηr (mem_closedBall_self hρ₀'.le)⟩⟩
+      exact ⟨Prod.mk_zero_mem_closedBall_prod_iff.2
+          (mem_closedBall_zero_iff.1 (hγr p hp (mem_closedBall_self hρ₀.le))),
+        Prod.zero_mk_mem_closedBall_prod_iff.2
+          (mem_closedBall_zero_iff.1 (hηr (mem_closedBall_self hρ₀'.le)))⟩
     · obtain ⟨w, hw, hseg, z, -, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2⟩ p hp
       have hlog : 0 ≤ -Real.log τ := neg_nonneg.2 (Real.log_nonpos hτ0.le (hτ.2.trans hT1))
       rw [hF]
