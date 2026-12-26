@@ -53,6 +53,8 @@ when `x` is not a critical point, since `-∇f x ≠ 0` and the derivative of `q
   map along `-∇f` is its velocity along the orbit.
 * `SymplecticGeometry.deriv_comp_negGradientFlow_ne_zero`: a chart reads the orbit through a point
   that is not critical with nonzero velocity.
+* `SymplecticGeometry.deriv_self_comp_negGradientFlow_ne_zero`: so does `f` itself, so its
+  levels are transverse to the flow away from the critical points.
 -/
 
 public section
@@ -185,6 +187,18 @@ theorem deriv_comp_negGradientFlow_ne_zero (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ
     (neg_eq_zero.1 (hinv.injective ?_)))))
   rw [← mvfderiv_eq_mfderiv_apply, map_zero]
   exact h0
+
+/-- **A level is transverse to the negative gradient flow away from the critical points**: at a
+point `x` that is not a critical point of `f`, the orbit of `x` moves `f` with nonzero speed at
+time `0`. -/
+theorem deriv_self_comp_negGradientFlow_ne_zero (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x : M}
+    (hx : x ∉ criticalPoints 𝓘(ℝ, E) f) :
+    deriv (fun s ↦ f (negGradientFlow g hf s x)) 0 ≠ 0 := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  rw [← mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
+    ((hf.contMDiffAt (x := x)).mdifferentiableAt two_ne_zero)]
+  exact (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 fun h ↦
+    hx (mem_criticalPoints.2 (mvfderiv_eq_zero_iff.1 h))).ne
 
 end SymplecticGeometry
 
