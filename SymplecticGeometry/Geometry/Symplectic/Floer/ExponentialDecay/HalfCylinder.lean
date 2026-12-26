@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.PeriodicFamily
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartStructure
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.SecondOrder
@@ -16,6 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.StationaryCutoff
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
+import TauCeti.Analysis.SpecialFunctions.Exp.Limits
 import TauCeti.Geometry.Symplectic.Floer.ExponentialDecay
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Hamiltonian.Variation
@@ -39,10 +39,10 @@ exponential decay of `u` towards `γ` (see [Salamon1999], Lecture 2).
 ## Main results
 
 * `SymplecticGeometry.Floer.exists_loopChart_floer_of_tendsto_orbit_atTop`: the statement above.
-* `Floer.exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`,
-  in that namespace:
+* `exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`, in the namespace
+  `SymplecticGeometry.Floer`:
   if moreover `γ 0` is a nondegenerate fixed point of the time-one map, then `v`, its first and
-  its second derivatives are at most `C e^{-κ s}` for `s` large, for some `κ > 0`.
+  its second derivatives are at most `C e^{-κ' s}` for `s` large, for some `κ' > 0`.
 
 The proof assembles results of the library: the inversion of the chart family along the end,
 `SymplecticGeometry.exists_contDiffOn_eq_apply_of_tendsto_atTop`; Floer's equation and the energy
@@ -61,8 +61,9 @@ theorem wants a Hamiltonian smooth on all of `ℝ × F`, so `H_t ∘ κ t - K_t`
 as its only periodic orbit in `K`, isolated and nondegenerate. The nondegeneracy of `0` that this
 asks for is that of `γ`, carried to the charts by
 `SymplecticGeometry.Floer.isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart` for a first
-cutoff of `H_t ∘ κ t - K_t` by a bump function. The orbit that Tau Ceti's theorem gives is `0`,
-since `v` tends to `0`.
+cutoff of `H_t ∘ κ t - K_t`, smooth on all of `ℝ × F`, by Tau Ceti's
+`ContDiffOn.exists_contDiff_eventually_eq_prod_univ`. The orbit that Tau Ceti's theorem gives is
+`0`, since `v` tends to `0`.
 
 ## References
 
@@ -241,17 +242,17 @@ theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTo
     rw [h, hκγ]
     exact hγd t
   -- a first cutoff of `H'`, smooth everywhere, to read the nondegeneracy of `γ` in the charts
-  let χ : ContDiffBump (0 : F) := ⟨ρ / 2, 3 * ρ / 4, by positivity, by linarith⟩
-  set Hχ : ℝ → F → ℝ := fun t x ↦ χ x * H₁ t x
-  have hHχ : ContDiff ℝ (⊤ : ℕ∞) (uncurry Hχ) :=
-    hH₁.contDiff_smul_of_tsupport_subset (isOpen_univ.prod isOpen_ball)
-      (χ.contDiff.comp contDiff_snd).contDiffOn
-      ((tsupport_comp_subset_preimage χ continuous_snd).trans fun p hp ↦
-        ⟨mem_univ _, closedBall_subset_ball (show 3 * ρ / 4 < ρ by linarith)
-          (χ.tsupport_eq ▸ hp)⟩)
+  have hH₁per (x : F) : Periodic (fun t ↦ H₁ t x) 1 := fun t ↦ by
+    simp only [H₁, hHper t, hκper, periodic_loopChartHamiltonian σ hκper t]
+  obtain ⟨g, hg, hgeq, hgper⟩ := ContDiffOn.exists_contDiff_eventually_eq_prod_univ
+    (f := fun p : F × ℝ ↦ H₁ p.2 p.1) (G := ℝ)
+    (hH₁.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn
+      fun p (hp : p ∈ ball (0 : F) ρ ×ˢ univ) ↦ ⟨mem_univ _, hp.1⟩)
+    (isCompact_closedBall 0 (ρ / 2)) isOpen_ball (closedBall_subset_ball (half_lt_self hρ))
+  set Hχ : ℝ → F → ℝ := fun t x ↦ g (x, t)
+  have hHχ : ContDiff ℝ (⊤ : ℕ∞) (uncurry Hχ) := hg.comp (contDiff_snd.prodMk contDiff_fst)
   have hHχeq (t : ℝ) (x : F) (hx : x ∈ ball (0 : F) (ρ / 2)) : Hχ t =ᶠ[𝓝 x] H₁ t := by
-    filter_upwards [isOpen_ball.mem_nhds hx] with y hy
-    simp only [Hχ, χ.one_of_mem_closedBall (ball_subset_closedBall hy), one_mul]
+    filter_upwards [hgeq x (ball_subset_closedBall hx)] with y hy using hy t
   have hXχ (t : ℝ) (x : F) (hx : x ∈ ball (0 : F) (ρ / 2)) :
       ω₀.hamiltonianVectorField (Hχ t) x = ω₀.hamiltonianVectorField (H₁ t) x :=
     ω₀.hamiltonianVectorField_congr_of_eventuallyEq (hHχeq t x hx)
@@ -272,9 +273,7 @@ theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTo
           (hHχ.of_le (by simp)))))
   -- the cut-off Hamiltonian `H''` of Tau Ceti's theorem, whose only orbit near `0` is `0`
   have hX0χ (t : ℝ) : ω₀.hamiltonianVectorField (Hχ t) 0 = 0 := (hXχ t 0 hρ2).trans (hX₁0 t)
-  have hHχper : Periodic Hχ 1 := fun t ↦ by
-    funext x
-    simp only [Hχ, H₁, hHper t, hκper, periodic_loopChartHamiltonian σ hκper t]
+  have hHχper : Periodic Hχ 1 := fun t ↦ funext fun x ↦ hgper 1 hH₁per x t
   obtain ⟨r₂, hr₂, hr₂ρ, H₂, hH₂, hH₂per, ⟨r', hr', hH₂eq⟩, hiso₂, hnd₂, -⟩ :=
     SymplecticForm.exists_contDiff_eqOn_ball_forall_periodic_eq_zero ω₀ (n := (⊤ : ℕ∞))
       (by simp) (half_pos hρ) hHχ.contDiffOn hHχper hX0χ hndχ
@@ -347,9 +346,7 @@ theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTo
       (fun z hz ↦ hfloer z hz.1) hE
       (fun y hyper hy hyK ↦ hiso₂ y hyper hy fun t ↦ closedBall_subset_closedBall hρ'r₂ (hyK t))
       (fun y hyper hy hyK ↦ hnd₂ y hyper hy fun t ↦ closedBall_subset_closedBall hρ'r₂ (hyK t))
-  have hexp : Tendsto (fun s ↦ C * Real.exp (-(κ' * s))) atTop (𝓝 0) := by
-    simpa using ((Real.tendsto_exp_atBot.comp
-      (tendsto_neg_atTop_atBot.comp (tendsto_id.const_mul_atTop hκ'))).const_mul C)
+  have hexp := Real.tendsto_const_mul_exp_neg_mul_atTop C hκ'
   obtain rfl : x = 0 := by
     funext t
     have h1 : Tendsto (fun s ↦ v (s, t)) atTop (𝓝 (x t)) :=
