@@ -547,8 +547,8 @@ theorem HasMFDerivAt.hasDerivAt_comp_mpullback_symm_of_mem_maximalAtlas
     (ht : γ t ∈ q.source) :
     HasDerivAt (q ∘ γ) (mpullback 𝓘(𝕜, E) 𝓘(𝕜, E) q.symm X (q (γ t))) t := by
   rw [mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas X hq (q.map_source ht), q.left_inv ht]
-  exact TauCeti.Manifold.hasDerivAt_comp_curve (((contMDiffOn_of_mem_maximalAtlas hq).contMDiffAt
-    (q.open_source.mem_nhds ht)).mdifferentiableAt one_ne_zero) hγ
+  exact TauCeti.Manifold.hasDerivAt_comp_curve
+    ((contMDiffAt_of_mem_maximalAtlas hq ht).mdifferentiableAt one_ne_zero) hγ
 
 /-- Let `e` be a chart of the `C¹` maximal atlas of a manifold modelled on `E`, `U ⊆ e.source`
 open, and `Z` a vector field on `E`. If the vector field `V` agrees on `U` with the pullback of
