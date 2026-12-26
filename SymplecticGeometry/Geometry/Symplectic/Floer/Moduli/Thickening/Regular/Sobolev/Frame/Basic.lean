@@ -325,18 +325,30 @@ theorem isUnitaryLoopFrame_limitFrameAtTop :
 /-- A frame tends at `-∞` to its limit loop of frames: on each vector, in `C¹` in the charts of
 the tangent bundle, locally uniformly in `t`. -/
 theorem tendstoLoopC1_limitFrameAtBot (v : F) :
-    TendstoLoopC1 I.tangent (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+    TendstoLoopC1 I.tangent
+      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M))
       (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, Φ.limitFrameAtBot t v⟩) atBot := by
-  rw [← toFun_eq_coe]
-  exact Φ.exists_tendsto_atBot'.choose_spec.2 v
+  -- `limitFrameAtBot` is defined through the field of `Φ`, stated over `x.cylinderMap`, so the
+  -- map can be rewritten only after the limit loop is written `Φ.limitFrameAtBot`.
+  have h : TendstoLoopC1 I.tangent (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+      (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, Φ.limitFrameAtBot t v⟩) atBot := by
+    rw [← toFun_eq_coe]
+    exact Φ.exists_tendsto_atBot'.choose_spec.2 v
+  rwa [PreTrajectory.cylinderMap_def] at h
 
 /-- A frame tends at `+∞` to its limit loop of frames: on each vector, in `C¹` in the charts of
 the tangent bundle, locally uniformly in `t`. -/
 theorem tendstoLoopC1_limitFrameAtTop (v : F) :
-    TendstoLoopC1 I.tangent (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+    TendstoLoopC1 I.tangent
+      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M))
       (fun t ↦ ⟨(x.orbit i.succ).2.val t, Φ.limitFrameAtTop t v⟩) atTop := by
-  rw [← toFun_eq_coe]
-  exact Φ.exists_tendsto_atTop'.choose_spec.2 v
+  -- `limitFrameAtTop` is defined through the field of `Φ`, stated over `x.cylinderMap`, so the
+  -- map can be rewritten only after the limit loop is written `Φ.limitFrameAtTop`.
+  have h : TendstoLoopC1 I.tangent (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+      (fun t ↦ ⟨(x.orbit i.succ).2.val t, Φ.limitFrameAtTop t v⟩) atTop := by
+    rw [← toFun_eq_coe]
+    exact Φ.exists_tendsto_atTop'.choose_spec.2 v
+  rwa [PreTrajectory.cylinderMap_def] at h
 
 /-- **The limit of a frame at `-∞` is unique**: it is every family `ψ` along the orbit at that
 end, continuous into the tangent bundle on each vector, to which the frame tends. A loop of
@@ -345,7 +357,7 @@ theorem limitFrameAtBot_eq {ψ : ℝ → F →L[ℝ] E}
     (hψ : ∀ v : F, Continuous fun t ↦
       (⟨(x.orbit i.castSucc).2.val t, ψ t v⟩ : TangentBundle I M))
     (h : ∀ v : F, TendstoLoopC1 I.tangent
-      (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M))
       (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, ψ t v⟩) atBot) :
     Φ.limitFrameAtBot = ψ := by
   funext t
@@ -360,7 +372,7 @@ theorem limitFrameAtTop_eq {ψ : ℝ → F →L[ℝ] E}
     (hψ : ∀ v : F, Continuous fun t ↦
       (⟨(x.orbit i.succ).2.val t, ψ t v⟩ : TangentBundle I M))
     (h : ∀ v : F, TendstoLoopC1 I.tangent
-      (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
+      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M))
       (fun t ↦ ⟨(x.orbit i.succ).2.val t, ψ t v⟩) atTop) :
     Φ.limitFrameAtTop = ψ := by
   funext t
