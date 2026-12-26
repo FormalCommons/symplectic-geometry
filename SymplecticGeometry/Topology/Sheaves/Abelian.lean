@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Topology.Sheaves.Stalks
 import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
+import SymplecticGeometry.Topology.Sheaves.Stalks
 
 /-!
 # Short exact sequences of sheaves on stalks
@@ -20,10 +21,20 @@ sheaves is short exact if and only if its stalks are short exact at every point
 second an epimorphism are the exactness of `F₁ ⟶ F₁ ⟶ F₂` and `F₂ ⟶ F₃ ⟶ F₃` with a zero map
 on the outside, which the same result reads on stalks.
 
+Two further results cover the common case of a short complex that splits trivially at every point,
+in one way on a set `Z` and in the other way off it, such as a sequence
+`0 ⟶ j_! j^* F ⟶ F ⟶ i_* G ⟶ 0` for a closed set `Z` with inclusion `i` and open complement with
+inclusion `j`: on `Z` the first stalk vanishes and the second map is an isomorphism on stalks,
+off `Z` the third stalk vanishes and the first map is an isomorphism on stalks.
+
 ## Main results
 
 * `TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact`: short exactness of sheaves is short
   exactness on stalks.
+* `TopCat.Sheaf.shortExact_of_isZero_stalk_of_isIso_stalkFunctor_map`: a short complex of sheaves
+  that splits trivially on the stalks at every point, as above, is short exact.
+* `TopCat.Sheaf.comp_eq_zero_of_isZero_stalk`: a composite `f ≫ g` of morphisms of sheaves is
+  zero when at every point the stalk of the source of `f` or of the target of `g` is zero.
 
 ## References
 
@@ -59,6 +70,35 @@ theorem shortExact_iff_stalkFunctor_map_shortExact [Abelian C] (S : ShortComplex
     refine (exact_iff_stalkFunctor_map_exact _).2 fun x ↦ ?_
     exact (ShortComplex.exact_iff_epi _ (by simp)).2 (h x).epi_g
   exact ⟨(exact_iff_stalkFunctor_map_exact S).2 fun x ↦ (h x).exact⟩
+
+include instCC in
+/-- A short complex `S` of sheaves with values in a concrete abelian category, whose forgetful
+functor preserves limits and filtered colimits, is short exact if, for a set `Z`, at each point of
+`Z` the stalk of `S.X₁` is zero and `S.g` is an isomorphism on stalks, and at each point off `Z`
+the stalk of `S.X₃` is zero and `S.f` is an isomorphism on stalks. -/
+theorem shortExact_of_isZero_stalk_of_isIso_stalkFunctor_map [Abelian C]
+    (S : ShortComplex (Sheaf C X)) (Z : Set X)
+    (h₁ : ∀ x ∈ Z, IsZero (S.X₁.presheaf.stalk x))
+    (hg : ∀ x ∈ Z, IsIso ((Presheaf.stalkFunctor C x).map S.g.hom))
+    (h₃ : ∀ x ∉ Z, IsZero (S.X₃.presheaf.stalk x))
+    (hf : ∀ x ∉ Z, IsIso ((Presheaf.stalkFunctor C x).map S.f.hom)) : S.ShortExact :=
+  (shortExact_iff_stalkFunctor_map_shortExact S).2 fun x ↦ by
+    by_cases hx : x ∈ Z
+    · exact (ShortComplex.Splitting.ofIsZeroOfIsIso _ (h₁ x hx) (hg x hx)).shortExact
+    · exact (ShortComplex.Splitting.ofIsIsoOfIsZero _ (hf x hx) (h₃ x hx)).shortExact
+
+include instCC in
+/-- For sheaves with values in a concrete preadditive category, whose forgetful functor preserves
+limits and filtered colimits and reflects isomorphisms, a composite `f ≫ g` of morphisms of
+sheaves is zero if at every point the stalk of the source of `f` or the stalk of the target of
+`g` is zero. -/
+theorem comp_eq_zero_of_isZero_stalk [Preadditive C]
+    [(CategoryTheory.forget C).ReflectsIsomorphisms] {F G H : Sheaf C X} (f : F ⟶ G) (g : G ⟶ H)
+    (h : ∀ x : X, IsZero (F.presheaf.stalk x) ∨ IsZero (H.presheaf.stalk x)) : f ≫ g = 0 := by
+  refine hom_ext_of_stalkFunctor_map fun x ↦ ?_
+  rcases h x with h | h
+  · exact h.eq_of_src _ _
+  · exact h.eq_of_tgt _ _
 
 end TopCat.Sheaf
 
