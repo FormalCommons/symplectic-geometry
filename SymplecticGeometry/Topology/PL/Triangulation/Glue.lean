@@ -101,7 +101,9 @@ no equality of triangulations has to be transported.
   same for a subcomplex of `t.K`.
 * `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation_e_vertex_inl`,
   `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation_e_vertex_inr`: the vertices of
-  the glued triangulation give the points that they give in `s` and in `t`.
+  the glued triangulation give the points that they give in `s` and in `t`;
+  `triangulation_e_vertex_glue_inl` and `triangulation_e_vertex_glue_inr` say the same with the
+  vertex taken in the glued complex.
 * `SymplecticGeometry.OrderedTriangulation.GlueData.stratum_le_iff_map_inl_sup_map_inr`: the
   images of families of subcomplexes that triangulate the closed strata in `A` and in `B`
   triangulate the closed strata in `M`.
@@ -346,6 +348,37 @@ theorem triangulation_e_vertex_inr (w : D.t.ι) :
   -- `D.triangulation.K` is `glue D.s.K D.t.K D.φ.toEquiv` by definition (`triangulation_K`).
   (congrArg D.triangulation.e (realizationGlueInr_vertex _ _ _ w)).symm.trans
     (D.triangulation_e_realizationGlueInr _)
+
+/-- `triangulation_e_vertex_inl` with the vertex taken in the glued complex `glue s.K t.K φ`:
+the form that `simp` reaches from `realizationGlueInl s.K t.K φ (vertex s.K v)` by
+`realizationGlueInl_vertex`. -/
+@[simp]
+theorem triangulation_e_vertex_glue_inl (v : D.s.ι) :
+    D.triangulation.e (vertex (glue D.s.K D.t.K D.φ.toEquiv) (inl v)) =
+      (D.s.e (vertex D.s.K v) : M) :=
+  D.triangulation_e_vertex_inl v
+
+/-- `triangulation_e_vertex_inr` with the vertex taken in the glued complex `glue s.K t.K φ`:
+the form that `simp` reaches from `realizationGlueInr s.K t.K φ (vertex t.K w)` by
+`realizationGlueInr_vertex`. -/
+@[simp]
+theorem triangulation_e_vertex_glue_inr (w : D.t.ι) :
+    D.triangulation.e (vertex (glue D.s.K D.t.K D.φ.toEquiv) (inr D.φ.toEquiv w)) =
+      (D.t.e (vertex D.t.K w) : M) :=
+  D.triangulation_e_vertex_inr w
+
+/- `simp` sends the image of a vertex of `s` or `t` under the glued homeomorphism to the point
+that the vertex gives in `s` or `t`, by `realizationGlueInl_vertex` or
+`realizationGlueInr_vertex` and the two lemmas above. -/
+example (v : D.s.ι) :
+    D.triangulation.e (realizationGlueInl D.s.K D.t.K D.φ.toEquiv (vertex D.s.K v) :
+      Realization (glue D.s.K D.t.K D.φ.toEquiv)) = (D.s.e (vertex D.s.K v) : M) := by
+  simp
+
+example (w : D.t.ι) :
+    D.triangulation.e (realizationGlueInr D.s.K D.t.K D.φ.toEquiv (vertex D.t.K w) :
+      Realization (glue D.s.K D.t.K D.φ.toEquiv)) = (D.t.e (vertex D.t.K w) : M) := by
+  simp
 
 /-- The barycentric coordinates of a point of `A` in the glued triangulation are those in `s`,
 pushed forward along `inl`. -/
