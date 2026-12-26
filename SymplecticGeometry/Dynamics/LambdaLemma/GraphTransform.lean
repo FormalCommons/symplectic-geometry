@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.Nonlinear
 import Mathlib.Analysis.SpecificLimits.Basic
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
@@ -128,10 +129,10 @@ theorem BoxEstimates.congr {F G : Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ} {k ε
     (h : EqOn F G (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)) :
     BoxEstimates G r k ε B where
   fst_apply_zero_left y hy := by
-    rw [← h ⟨mem_closedBall_self ((norm_nonneg y).trans (mem_closedBall_zero_iff.1 hy)), hy⟩]
+    rw [← h (Prod.zero_mk_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hy))]
     exact hF.fst_apply_zero_left y hy
   snd_apply_zero_right x hx := by
-    rw [← h ⟨hx, mem_closedBall_self ((norm_nonneg x).trans (mem_closedBall_zero_iff.1 hx))⟩]
+    rw [← h (Prod.mk_zero_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hx))]
     exact hF.snd_apply_zero_right x hx
   norm_fst_sub_le p hp q hq := by
     rw [← h hp, ← h hq]
@@ -187,8 +188,8 @@ theorem norm_fst_apply_le_mul_norm_fst
         ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖)
     {x : Eₛ × Eᵤ} (hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
     ‖(F x).1‖ ≤ k * ‖x.1‖ := by
-  have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hx.2)
-  simpa [hF₁₀ x.2 hx.2] using hF₁ x hx (0, x.2) ⟨mem_closedBall_self hr, hx.2⟩
+  simpa [hF₁₀ x.2 hx.2] using
+    hF₁ x hx (0, x.2) (Prod.zero_mk_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hx.2))
 
 /-- A map of `Eₛ × Eᵤ` that keeps the stable axis `y = 0` of the box and whose unstable component
 is `B` on unstable coordinates, up to an error bounded by `ε`, with `m + ε ≤ ‖B⁻¹‖⁻¹`, multiplies
