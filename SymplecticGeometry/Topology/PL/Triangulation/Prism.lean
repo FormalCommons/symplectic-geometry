@@ -516,23 +516,17 @@ theorem coe_ofVertexEquiv_prismLevelVerticesEquiv
     ⇑(PLHomeomorph.ofVertexEquiv (s := r.prism.restrict (r.prismLevel c) (r.prismLevel_le c) A hA)
         (t := L.toOrderedTriangulation) (prismLevelVerticesEquiv h)
         (map_prismLevelVerticesEquiv h)) = fun x : A => (x : M × StdSimplex ℝ (Fin 2)).1 := by
-  funext x
-  refine s.coord_injective ?_
-  set F := PLHomeomorph.ofVertexEquiv (s := r.prism.restrict (r.prismLevel c) (r.prismLevel_le c)
-    A hA) (t := L.toOrderedTriangulation) (prismLevelVerticesEquiv h)
-    (map_prismLevelVerticesEquiv h)
-  have hL := L.coord_eq_linearCombination (F x)
-  rw [PLHomeomorph.e_symm_ofVertexEquiv_apply_val, Finsupp.linearCombination_mapDomain] at hL
+  refine (PLHomeomorph.coe_ofVertexEquiv_eq_iff _ _).mpr <|
+    (realizes_iff_coord_eq L _ (map_prismLevelVerticesEquiv h)).mpr fun x => ?_
   have hP := r.coord_prismHomeomorph_fst
     (Vertex.realizationHomeomorph _ (r.prism.e.symm (x : M × StdSimplex ℝ (Fin 2))))
   rw [← Homeomorph.trans_apply, ← prism_e, Homeomorph.apply_symm_apply,
     Vertex.realizationToAmbient_realizationHomeomorph,
     ← restrict_e_symm_val _ (r.prismLevel_le c) hA x, Finsupp.linearCombination_mapDomain] at hP
-  rw [hL, hP, ← LinearMap.fst_apply (R := ℝ),
-    Finsupp.apply_linearCombination]
+  rw [hP, ← LinearMap.fst_apply (R := ℝ), Finsupp.apply_linearCombination]
   exact congrArg (Finsupp.linearCombination ℝ · _) (funext fun p => by
     rw [Function.comp_apply, Function.comp_apply, LinearMap.fst_apply]
-    exact prismLevelVerticesEquiv_apply_val h p)
+    exact (prismLevelVerticesEquiv_apply_val h p).symm)
 
 /-! ### The two ends of the prism with their vertex orders -/
 
