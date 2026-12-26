@@ -20,6 +20,8 @@ import TauCeti.Analysis.Calculus.ContDiff.Prod
   `ContDiffAt.uncurry_left`.
 * `ContDiff.fderiv_slice_left` and `ContDiff.fderiv_slice`: the global forms, for a map that is
   `Cⁿ` everywhere, of the partial derivatives in the first and in the second variable.
+* `ContDiff.comp_neg_fst`: a `Cⁿ` map on a product stays `Cⁿ` after the reflection
+  `(x, y) ↦ (-x, y)` of the first factor.
 * `ContDiffOn.uncurry_left` and `ContDiffOn.uncurry_right`: if `uncurry f` is `Cⁿ` on `s ×ˢ t`,
   then for `a ∈ s` the slice `f a` is `Cⁿ` on `t`, and for `b ∈ t` the slice `a ↦ f a b` is `Cⁿ`
   on `s`. These are the smooth counterparts of Mathlib's `ContinuousOn.uncurry_left` and
@@ -75,6 +77,12 @@ theorem fderiv_slice {n m : WithTop ℕ∞} {f : P × E → X} (hf : ContDiff �
     (hmn : m + 1 ≤ n) :
     ContDiff 𝕜 m (fun q : P × E ↦ fderiv 𝕜 (fun y ↦ f (q.1, y)) q.2) :=
   contDiff_iff_contDiffAt.2 fun _ ↦ hf.contDiffAt.fderiv_slice hmn
+
+/-- A `Cⁿ` map on a product composed with the reflection `(x, y) ↦ (-x, y)` of the first factor
+is `Cⁿ`. -/
+theorem comp_neg_fst {n : WithTop ℕ∞} {f : P × E → X} (hf : ContDiff 𝕜 n f) :
+    ContDiff 𝕜 n fun z : P × E ↦ f (-z.1, z.2) :=
+  hf.comp (contDiff_fst.neg.prodMk contDiff_snd)
 
 end ContDiff
 
