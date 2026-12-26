@@ -94,23 +94,19 @@ children tend to `v k` at these nodes, and `L` a limit of the reparametrized com
 `V k` whose root sphere takes the value `v k` at `∞`, and on which every level with a constant
 sphere has at least two children.
 
-Then there are a subsequence `φ` and disjoint finite sets `s` and `t` of children, such that the
-point of every child outside `s` and `t` tends to `∞` along `φ`, and a tree `R` with spheres `U`
-such that:
+Then there are a subsequence `φ` and a finite set `s` of children, such that the point of every
+child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` such that:
 
 * the root sphere is `L.w₀`, or `L.w₀` is constant and the root sphere takes its value at `∞`;
 * the spheres are attached;
 * every level with a constant sphere has at least two children, unless `R` has a single level,
   whose sphere is `L.w₀`, constant;
-* the tree `S k` of every child `k` of `s` or of `t` is a full subtree of `R`, by an embedding
+* the tree `S k` of every child `k` of `s` is a full subtree of `R`, by an embedding
   `ι k` that keeps parents, children, the bubbling points of the levels other than the root of
   `S k`, and the spheres;
 * the energies of the spheres add up to the energy of `L.w₀`, plus the masses of the bubbling
   points of both charts of `L`, plus the energies of the spheres of the trees `S k` for `k` in
-  `s` or in `t`.
-
-The children of `s` are those placed on a level of the tree of `L`, those of `t` those placed in
-one of its necks, as in `exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees`. -/
+  `s`. -/
 theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
@@ -132,20 +128,20 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       ∀ ⦃S : κ → BubbleLevelTree 0⦄ ⦃V : ∀ k, (S k).ι → OnePoint ℂ → M⦄,
       (∀ k, (S k).IsAttached (V k)) → (∀ k, V k (S k).root ∞ = v k) →
       (∀ k j, (∀ z z', V k j z = V k j z') → 2 ≤ Nat.card {r // (S k).parent r = Option.some j}) →
-      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ s t : Finset κ, Disjoint s t ∧
-        (∀ k ∉ s, k ∉ t → Tendsto (fun ν ↦ y k (φ ν)) atTop (𝓝 ∞)) ∧
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ s : Finset κ,
+        (∀ k ∉ s, Tendsto (fun ν ↦ y k (φ ν)) atTop (𝓝 ∞)) ∧
         ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
           (U R.root = L.w₀ ∨ (∀ z z', L.w₀ z = L.w₀ z') ∧ U R.root ∞ = L.w₀ ∞) ∧
           R.IsAttached U ∧
           ((∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∨
             (∀ c, c = R.root) ∧ U R.root = L.w₀ ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧
-          (∃ ι : ∀ k : {k // k ∈ s ∨ k ∈ t}, (S k).ι ↪ R.ι,
-            (∀ (k : {k // k ∈ s ∨ k ∈ t}) j j', (S k).parent j = Option.some j' →
+          (∃ ι : ∀ k : {k // k ∈ s}, (S k).ι ↪ R.ι,
+            (∀ (k : {k // k ∈ s}) j j', (S k).parent j = Option.some j' →
               R.parent (ι k j) = Option.some (ι k j')) ∧
-            (∀ (k : {k // k ∈ s ∨ k ∈ t}) j r, R.parent r = Option.some (ι k j) →
+            (∀ (k : {k // k ∈ s}) j r, R.parent r = Option.some (ι k j) →
               ∃ j', (S k).parent j' = Option.some j ∧ r = ι k j') ∧
-            (∀ (k : {k // k ∈ s ∨ k ∈ t}) j, j ≠ (S k).root → R.w (ι k j) = (S k).w j) ∧
-            ∀ (k : {k // k ∈ s ∨ k ∈ t}) j, U (ι k j) = V k j) ∧
+            (∀ (k : {k // k ∈ s}) j, j ≠ (S k).root → R.w (ι k j) = (S k).w j) ∧
+            ∀ (k : {k // k ∈ s}) j, U (ι k j) = V k j) ∧
           ∑ X, ω.energy (σ.J L.b₀)
               (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
@@ -153,9 +149,6 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
                 (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
               ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) +
               ∑ k ∈ s, ∑ j, ω.energy (σ.J L.b₀)
-                (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-                (complexCurveOrientation ℂ (OnePoint ℂ)) (V k j) +
-              ∑ k ∈ t, ∑ j, ω.energy (σ.J L.b₀)
                 (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
                 (complexCurveOrientation ℂ (OnePoint ℂ)) (V k j) := by
   classical
@@ -170,7 +163,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     fun z : {z // z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹} ↦
       hB z.val z.property.1 z.property.2
   obtain ⟨-, -, -, -, -, -, -, -, -, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -, -, -, ψ, hψ, R,
-      U, ιT, ιS, -, -, -, h4, -, -, -, -, -, -, -, -, -, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
+      U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
       hstab, ⟨ι, hι1, hι2, hι3, hι4, hι5⟩, hsum⟩ :=
     H hb hab hg hg' hv L hη hL0 T hu huA huS SA hSAb hSAa fA hfA hrA hwA hfAw
       (fun z i j h ↦ (hcA z (fA z j) i).2 ⟨j, h, rfl⟩)
@@ -185,7 +178,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   -- The root sphere of the tree with the children placed is `L.w₀`.
   have hW0 : replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
       (fun a : t ↦ V a) (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root = L.w₀ := by
-    rw [hroot, replaceLeavesSphere_spliceAllNeckTreesInl, h4, hu]
+    rw [hroot, replaceLeavesSphere_spliceAllNeckTreesInl, hH.sphere_inl, hu]
   have hsum' := hsum _ hF
   rw [hE] at hsum'
   rw [← Finset.sum_subtype s (p := (· ∈ s)) (fun _ ↦ Iff.rfl) fun k ↦ ∑ j, ω.energy (σ.J L.b₀)
@@ -193,10 +186,12 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       (complexCurveOrientation ℂ (OnePoint ℂ)) (V k j),
     ← Finset.sum_subtype t (p := (· ∈ t)) (fun _ ↦ Iff.rfl) fun k ↦ ∑ j, ω.energy (σ.J L.b₀)
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (complexCurveOrientation ℂ (OnePoint ℂ)) (V k j)] at hsum'
-  have hinf' (k : κ) (hs : k ∉ s) (ht : k ∉ t) :
-      Tendsto (fun ν ↦ y k ((φ ∘ ψ) ν)) atTop (𝓝 ∞) :=
-    (hinf k hs ht).comp hψ.tendsto_atTop
+      (complexCurveOrientation ℂ (OnePoint ℂ)) (V k j), add_assoc,
+    ← Finset.sum_union hst] at hsum'
+  have hinf' (k : κ) (hk : k ∉ s ∪ t) : Tendsto (fun ν ↦ y k ((φ ∘ ψ) ν)) atTop (𝓝 ∞) :=
+    (hinf k (Finset.notMem_union.1 hk).1 (Finset.notMem_union.1 hk).2).comp hψ.tendsto_atTop
+  -- The children of `s ∪ t`, as they index the embeddings above.
+  let mem (k : {k // k ∈ s ∪ t}) : {k // k ∈ s ∨ k ∈ t} := ⟨k, Finset.mem_union.1 k.property⟩
   by_cases hne : (∃ X, X ≠ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root) ∨
       ¬ ∀ z z', L.w₀ z = L.w₀ z'
   · -- Erase the root if it is constant with fewer than two children.
@@ -205,8 +200,9 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     have hsub (k : {k // k ∈ s ∨ k ∈ t}) := exists_embedding_comp_eq hf hrange hpar (ι k)
       (hι1 k) (hι5 k)
     choose ι' hι'f hι'p hι'r hι'c using hsub
-    refine ⟨φ ∘ ψ, hφ.comp hψ, s, t, hst, hinf', T', _, ?_, hatt', .inl hstab',
-      ⟨ι', hι'p, fun k ↦ hι'c k (hι2 k), fun k j hj ↦ ?_, fun k j ↦ ?_⟩, ?_⟩
+    refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', T', _, ?_, hatt', .inl hstab',
+      ⟨fun k ↦ ι' (mem k), fun k ↦ hι'p (mem k), fun k ↦ hι'c (mem k) (hι2 (mem k)),
+        fun k j hj ↦ ?_, fun k j ↦ ?_⟩, ?_⟩
     · rcases hroot' with h | h
       · exact .inl (by rw [h, hW0])
       · -- The root was erased, so its sphere `L.w₀` is constant.
@@ -220,14 +216,15 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
           have := (hpar c c').1 hc''
           rw [hc', parent_root] at this
           exact Option.some_ne_none _ this.symm
-    · rw [hw' _ (hι'r k j hj), hι'f, hι3 k j hj]
+    · rw [hw' _ (hι'r (mem k) j hj), hι'f, hι3 (mem k) j hj]
     · rw [hι'f, hι4]
     · rw [hsum'' _ hF, hsum']
   · -- The tree has a single level, with a constant sphere.
     push Not at hne
     obtain ⟨hone, hconst⟩ := hne
-    refine ⟨φ ∘ ψ, hφ.comp hψ, s, t, hst, hinf', _, _, .inl hW0, hatt, .inr ⟨hone, hW0, hconst⟩,
-      ⟨ι, hι1, hι2, hι3, hι4⟩, by rw [hsum']⟩
+    refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', _, _, .inl hW0, hatt, .inr ⟨hone, hW0, hconst⟩,
+      ⟨fun k ↦ ι (mem k), fun k ↦ hι1 (mem k), fun k ↦ hι2 (mem k), fun k ↦ hι3 (mem k),
+        fun k ↦ hι4 (mem k)⟩, by rw [hsum']⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
