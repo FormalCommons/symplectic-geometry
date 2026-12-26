@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BreakTransition
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelTransition
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
 
 /-!
@@ -34,6 +35,10 @@ the orbits of `e q`, and those orbits meet such a level only once
   near `w j`, the point of `e q` on the level through `φ t₁ (w j)` lies on that level and is the
   transition of its exit point from box `j` to it, and that exit point and the entrance point of
   `e q` into box `j + 1` are the transitions of this point to the two sections at the break.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.`
+  `exists_chainLevelPoints_eq_flowTransition_entrance`: near a point `z`, the point of `e q` on
+  a regular level through `φ t₁ z` is the transition of its entrance point into a box to that
+  level; at a start that is a maximum, this covers the levels before box `0`.
 
 ## References
 
@@ -146,6 +151,45 @@ theorem exists_chainLevelPoints_eq_flowTransition
   rw [chainLevelPoints_eq_of_mem_chainOrbits D ht hΦ hcrit he hlv q
     (D.orbit_exit_subset_chainOrbits _ _ hR) (hfR.trans hi.symm)]
   exact ⟨hfR.trans hi.symm, rfl, hp, hent⟩
+
+/-- **The point of a chain of the ends on a level is the transition of an entrance point to it.**
+In the setting of `BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition`, let
+`j` be a box of the tower, `z` a point of `M` and `t₁` a time with `lv i = f (φ t₁ z)`. Then
+there is a neighbourhood `U` of `z` such that for every `q` whose entrance point `p` into box `j`
+of `e q` lies in `U`, the point of `e q` on the level `lv i` (`BoxChainData.chainLevelPoints`)
+lies on that level and is `flowTransition (-∇f) f t₁ z p`.
+
+At a start that is a maximum (`bs = false`), with `j = 0`, `z` the entrance point
+`e₀ = (D.B 0).read (y₀, 0)` of the broken chain into box `0` and `t₁ = -t₀` for a time `t₀ > 0`,
+this identifies the point of `e q` on a level before box `0` with the transition of its entrance
+point into box `0`. -/
+theorem exists_chainLevelPoints_eq_flowTransition_entrance
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    {ι : Type*} {lv : ι → ℝ}
+    {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
+    (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) (j : Fin (n + 1)) {z : M} {t₁ : ℝ}
+    (hi : lv i = f (negGradientFlow g hf t₁ z)) :
+    ∃ U ∈ 𝓝 z,
+      ∀ q, ((e q : Chains M (n + 1)).2.2 j).1 ∈ U →
+        letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+        f (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+            (f (cond bs (D.c 1) xs)) i) = lv i ∧
+        D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+            (f (cond bs (D.c 1) xs)) i =
+          flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ z ((e q : Chains M (n + 1)).2.2 j).1 := by
+  -- The level through `φ t₁ z` is regular, so the transition to it lands on it, along the orbit.
+  have hz : negGradientFlow g hf t₁ z ∉ criticalPoints 𝓘(ℝ, E) f := fun hz ↦ hlv _ hz hi.symm
+  refine ⟨_, eventually_flowTransition_neg_mgradient_level_mem_orbit g hf t₁ hz,
+    fun q ⟨hfR, hR⟩ ↦ ?_⟩
+  -- The transition lies on the orbits of `e q`, on the level `lv i`, so it is the point there.
+  rw [chainLevelPoints_eq_of_mem_chainOrbits D ht hΦ hcrit he hlv q
+    (D.orbit_entrance_subset_chainOrbits _ _ hR) (hfR.trans hi.symm)]
+  exact ⟨hfR.trans hi.symm, rfl⟩
 
 end IsGluingTower
 

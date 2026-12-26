@@ -59,6 +59,9 @@ on a compact manifold, so the flow is defined at every time.
 * `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level`: the same for the two legs
   from a transverse section through a level to a second transverse section, at a point that is
   not critical.
+* `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level_mem_orbit`: near `x`, the
+  transition to a regular level through `φ t x` lands on that level and on the orbit of its
+  argument.
 * `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level_of_apply_eq`: for a section
   `h` through `φ T x` and its pullback `h ∘ φ T` through `x`, the points `y` near `x` that `φ T`
   carries into the level of `h` pass through the level `{f = f (φ t₁ x)}`, and the two
@@ -190,6 +193,38 @@ theorem eventually_flowTransition_neg_mgradient_level (hf : ContMDiff 𝓘(ℝ, 
   have hfv := deriv_self_comp_negGradientFlow_ne_zero g hf hz₁c
   exact ⟨eventually_flowTransition_neg_mgradient g hf hz₁ hh₁ hh₁v hfz₁ hfv,
     eventually_flowTransition_neg_mgradient g hf hz₂ hfz₁ hfv hh₂ hh₂v⟩
+
+/-- **The transition to a regular level lands on it, along the orbit.** If `φ t x` is not a
+critical point of `f`, then for every `y` near `x` the transition
+`flowTransition (-∇f) f t x y` to the level through `φ t x` lies on that level and on the orbit
+of `y`. -/
+theorem eventually_flowTransition_neg_mgradient_level_mem_orbit
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (t : ℝ) {x : M}
+    (hx : negGradientFlow g hf t x ∉ criticalPoints 𝓘(ℝ, E) f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ᶠ y in 𝓝 x,
+      f (flowTransition (-mgradient 𝓘(ℝ, E) f) f t x y) = f (negGradientFlow g hf t x) ∧
+      flowTransition (-mgradient 𝓘(ℝ, E) f) f t x y ∈ (negGradientFlow g hf).orbit y := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- The level is a section at `φ t x`, along which the orbit moves with nonzero speed.
+  have hfz : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 f (negGradientFlow g hf t x) :=
+    (hf.of_le one_le_two).contMDiffAt
+  have hfv : mvfderiv 𝓘(ℝ, E) f (negGradientFlow g hf t x)
+      (-mgradient 𝓘(ℝ, E) f (negGradientFlow g hf t x)) ≠ 0 := by
+    rw [mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
+      (hfz.mdifferentiableAt one_ne_zero)]
+    exact deriv_self_comp_negGradientFlow_ne_zero g hf hx
+  have hv := contMDiff_neg_mgradient_one hf
+  have hc := isCompleteVectorField_of_compactSpace hv
+  have hΦ : flowOf (-mgradient 𝓘(ℝ, E) f) = ⇑(negGradientFlow g hf) :=
+    flowOf_neg_mgradient_eq_negGradientFlow g hf
+  have hq : flowOf (-mgradient 𝓘(ℝ, E) f) t x = negGradientFlow g hf t x := by rw [hΦ]
+  filter_upwards [eventually_flowHittingTime hv (hc.mem_flowDomain t x) (hq ▸ hfz) (hq ▸ hfv)]
+    with y hy
+  rw [flowTransition_apply, ← hq]
+  refine ⟨hy.2, ?_⟩
+  rw [hΦ]
+  exact ⟨_, rfl⟩
 
 /-- **From an exit hypersurface through a level to an entrance section, at a point that the time
 map carries into the section.** Let `h` be `C¹` at `φ T x`, with the orbit of `φ T x` moving it
