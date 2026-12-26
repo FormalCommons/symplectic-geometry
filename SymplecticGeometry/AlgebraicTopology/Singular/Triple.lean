@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.Category.TopPair
 public import SymplecticGeometry.Topology.Category.TopTriple
 public import TauCeti.AlgebraicTopology.Singular.Triple
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
 # The singular chain sequence of a triple of nested subsets
@@ -40,7 +41,8 @@ along inclusions with the maps of pairs given by `TopPair.ofInclusionInclusion`.
   `TauCeti.TopTriple.singularHomologyδOfSubset_comp_singularHomologyMap_ofSubsetPreimageValIso_inv`
   reads it in the pair of `A` and the preimage of `B` (`TopPair.ofSubsetPreimageValIso`), where
   it is the connecting morphism of `(X, A)` followed by the map to the relative homology of that
-  pair.
+  pair, by `TopPair.singularHomologyπ_comp_singularHomologyMap_ofSubsetPreimageValIso_inv` for the
+  inner pair.
 * `TauCeti.TopTriple.singularHomologyδ_coefficient_naturality`: the connecting morphism of any
   triple is natural in the coefficients;
   `TauCeti.TopTriple.singularHomologyδOfSubset_coefficient_naturality` is its form for nested
@@ -138,22 +140,6 @@ lemma singularHomologyδOfSubset_eq_comp_singularHomologyπ (n m : ℕ) (hm : m 
   -- `TopPair.ofSubset A` up to unfolding
   (ofSubset h).singularHomologyδ_eq_comp_singularHomologyπ R n m hm
 
-/-- The map `Hₘ(A) ⟶ Hₘ(A, B)` to the homology of the inner pair of the triple of nested subsets
-`B ⊆ A ⊆ X`, followed by the identification of that pair with the pair of `A` and the preimage of
-`B` (`TopPair.ofSubsetPreimageValIso`), is the map `Hₘ(A) ⟶ Hₘ(A, B)` of the latter pair. -/
-@[reassoc]
-lemma singularHomologyπ_comp_singularHomologyMap_ofSubsetPreimageValIso_inv (m : ℕ) :
-    (innerPair.obj (ofSubset h)).singularHomologyπ R m ≫
-        TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso h).inv R m =
-      (TopPair.ofSubset (X := TopCat.of A) (Subtype.val ⁻¹' B)).singularHomologyπ R m := by
-  have hid : SSet.homologyMap (TopCat.toSSet.map
-      (TopPair.Hom.fst (TopPair.ofSubsetPreimageValIso h).inv)) R m = 𝟙 _ := by
-    rw [TopPair.ofSubsetPreimageValIso_inv_fst]
-    exact (congrArg (SSet.homologyMap · R m) (TopCat.toSSet.map_id _)).trans
-      (SSet.homologyMap_id _ R m)
-  rw [← TopPair.singularHomologyπ_naturality, hid]
-  exact Category.id_comp _
-
 /-- The connecting morphism `Hₙ(X, A) ⟶ Hₘ(A, B)` of the triple of nested subsets `B ⊆ A ⊆ X`,
 read in the pair of `A` and the preimage of `B` (`TopPair.ofSubsetPreimageValIso`), is the
 connecting morphism `Hₙ(X, A) ⟶ Hₘ(A)` of the pair `(X, A)` followed by the map to the relative
@@ -170,7 +156,8 @@ lemma singularHomologyδOfSubset_comp_singularHomologyMap_ofSubsetPreimageValIso
   -- of `A`, is written as that of the subspace of `TopPair.ofSubset A` in the connecting morphism,
   -- and the two forms agree only up to unfolding.
   exact (Category.assoc _ _ _).trans
-    (congrArg (_ ≫ ·) (singularHomologyπ_comp_singularHomologyMap_ofSubsetPreimageValIso_inv R h m))
+    (congrArg (_ ≫ ·)
+      (TopPair.singularHomologyπ_comp_singularHomologyMap_ofSubsetPreimageValIso_inv R h m))
 
 section Coefficient
 

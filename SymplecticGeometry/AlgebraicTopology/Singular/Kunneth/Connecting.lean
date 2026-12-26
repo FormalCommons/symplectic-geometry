@@ -22,9 +22,9 @@ inclusion of pairs `(X × B, A × B) ⟶ (A × Y ∪ X × B, A × Y)` (`TopPair.
 the formula `∂(a × b) = ∂a × b + (-1) ^ p a × ∂b` on chains, whose first term vanishes modulo
 `A × Y`.
 
-For `Q ⊆ B`, the same holds for the connecting morphism of the triple
-`(X × Y, A × Y ∪ X × B, A × Y ∪ X × Q)`, with `δ b` the connecting morphism of the triple
-`(Y, B, Q)` and the cross product of `(X, A)` and `(B, Q)`. It follows from the case of the pair by
+For `Q ⊆ P ⊆ Y`, the same holds for the connecting morphism of the triple
+`(X × Y, A × Y ∪ X × P, A × Y ∪ X × Q)`, with `δ b` the connecting morphism of the triple
+`(Y, P, Q)` and the cross product of `(X, A)` and `(P, Q)`. It follows from the case of the pair by
 naturality of the connecting morphism of triples along the identity of `X × Y`, and from the
 comparison of the two cross products (Tau Ceti's
 `TopCat.singularHomologyCrossRel_comp_singularHomologyMap`).
@@ -42,8 +42,8 @@ the pair followed by the map to relative homology
 * `TopCat.shufflePairShortComplexMap`: the shuffle maps, as a morphism from
   `C(X, A; R) ⊗ (C(B; S) ⟶ C(Y; S) ⟶ C(Y, B; S))` to the singular chain sequence of the triple
   `(X × Y, A × Y ∪ X × B, A × Y)`.
-* `TopCat.prodUnionInnerPairMap`: for `Q ⊆ B`, the inclusion of pairs
-  `(X × B, A × B ∪ X × Q) ⟶ (A × Y ∪ X × B, A × Y ∪ X × Q)`.
+* `TopPair.prodUnionInnerPairMap`: for `Q ⊆ P ⊆ Y`, the inclusion of pairs
+  `(X × P, A × P ∪ X × Q) ⟶ (A × Y ∪ X × P, A × Y ∪ X × Q)`.
 
 ## Main results
 
@@ -52,7 +52,7 @@ the pair followed by the map to relative homology
 * `TopCat.singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ`: the
   connecting morphism on the cross product of two pairs, in the second factor.
 * `TopCat.singularHomologyCrossRelPair_comp_singularHomologyδOfSubset`: the same for the connecting
-  morphism of the triple `(X × Y, A × Y ∪ X × B, A × Y ∪ X × Q)`, for `Q ⊆ B`.
+  morphism of the triple `(X × Y, A × Y ∪ X × P, A × Y ∪ X × Q)`, for `Q ⊆ P ⊆ Y`.
 * `TopCat.singularHomologyδOfSubset_singularHomologyCrossRelPair_pathPairHom`: over a commutative
   ring, the case where the second class is the class of a path `γ` in `H₁(Y, B)`, which gives
   `(-1) ^ p` times the difference of the cross products with the classes of `γ 1` and `γ 0`.
@@ -88,6 +88,71 @@ open CategoryTheory MonoidalCategory CartesianMonoidalCategory HomologicalComple
   AlgebraicTopology
 
 universe w v u
+
+namespace TopPair
+
+variable {X Y : TopCat.{w}} (A : Set X) {P Q : Set Y} (hQP : Q ⊆ P)
+
+/-- The inclusion of pairs `(X × P, A × P ∪ X × Q) ⟶ (A × Y ∪ X × P, A × Y ∪ X × Q)`, for
+`Q ⊆ P ⊆ Y`, into the inner pair of the triple `(X × Y, A × Y ∪ X × P, A × Y ∪ X × Q)`; here
+`(P, Q)` is the pair of the space `P` and the preimage of `Q`. -/
+def prodUnionInnerPairMap :
+    ofSubset (CartesianMonoidalCategory.fst X (TopCat.of P) ⁻¹' A ∪
+        CartesianMonoidalCategory.snd X (TopCat.of P) ⁻¹' (Subtype.val ⁻¹' Q)) ⟶
+      TauCeti.TopTriple.innerPair.obj (TauCeti.TopTriple.ofSubset
+        (Set.union_subset_union_right (CartesianMonoidalCategory.fst X Y ⁻¹' A)
+          (Set.preimage_mono (f := CartesianMonoidalCategory.snd X Y) hQP))) :=
+  TauCeti.TopTriple.ofSubsetInnerPairMap _ (𝟙 X ⊗ₘ ιOfSubset P)
+    (fun z ↦ Or.inr (CartesianMonoidalCategory.snd X (TopCat.of P) z).property) (fun _ hz ↦ hz)
+
+lemma prodUnionInnerPairMap_def :
+    prodUnionInnerPairMap A hQP =
+      TauCeti.TopTriple.ofSubsetInnerPairMap _ (𝟙 X ⊗ₘ ιOfSubset P)
+        (fun z ↦ Or.inr (CartesianMonoidalCategory.snd X (TopCat.of P) z).property)
+        (fun _ hz ↦ hz) :=
+  (rfl)
+
+/-- On ambient spaces, `TopPair.prodUnionInnerPairMap` sends `z ∈ X × P` to its image in
+`X × Y`. -/
+theorem prodUnionInnerPairMap_fst_apply (z : X ⊗ TopCat.of P) :
+    (Hom.fst (prodUnionInnerPairMap A hQP) z).val = (𝟙 X ⊗ₘ ιOfSubset P) z :=
+  by
+  rw [prodUnionInnerPairMap_def]
+  exact TauCeti.TopTriple.ofSubsetInnerPairMap_fst_apply (Y := X ⊗ TopCat.of P) _ _ _ _ z
+
+/-- On subspaces, `TopPair.prodUnionInnerPairMap` sends `z ∈ A × P ∪ X × Q` to its image in
+`X × Y`. -/
+theorem prodUnionInnerPairMap_snd_apply
+    (z : ↥(CartesianMonoidalCategory.fst X (TopCat.of P) ⁻¹' A ∪
+      CartesianMonoidalCategory.snd X (TopCat.of P) ⁻¹' (Subtype.val ⁻¹' Q))) :
+    ((Hom.snd (prodUnionInnerPairMap A hQP) z).val : X ⊗ Y) = (𝟙 X ⊗ₘ ιOfSubset P) z.val :=
+  by
+  rw [prodUnionInnerPairMap_def]
+  exact TauCeti.TopTriple.ofSubsetInnerPairMap_snd_apply _ _ _ _ z
+
+/-- The inclusion of pairs `(X × P, A × P) ⟶ (A × Y ∪ X × P, A × Y)` (`TopPair.prodExcisionFst`),
+followed by the identity of `A × Y ∪ X × P` as a map to `(A × Y ∪ X × P, A × Y ∪ X × Q)`, is the
+inclusion `(X × P, A × P) ⟶ (X × P, A × P ∪ X × Q)` followed by
+`TopPair.prodUnionInnerPairMap`. -/
+@[reassoc]
+theorem prodExcisionFst_comp_innerPair_map_ofSubsetMap :
+    prodExcisionFst A P ≫ TauCeti.TopTriple.innerPair.map
+        (TauCeti.TopTriple.ofSubsetMap Set.subset_union_left
+          (Set.union_subset_union_right (CartesianMonoidalCategory.fst X Y ⁻¹' A)
+            (Set.preimage_mono (f := CartesianMonoidalCategory.snd X Y) hQP))
+          (𝟙 _) (fun _ hz ↦ hz) (fun _ hz ↦ Or.inl hz)) =
+      ofSubsetMap (𝟙 _) (fun _ hz ↦ Or.inl hz) ≫ prodUnionInnerPairMap A hQP :=
+  ofInclusion_hom_ext fun z ↦ by
+    rw [Hom.fst_comp, Hom.fst_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
+    -- both sides are `(z.1, z.2.val)`: the left one through `TopPair.prodExcisionFst_fst_apply`,
+    -- the right one through the tensor product of maps
+    exact (TauCeti.TopTriple.innerPair_map_ofSubsetMap_fst_apply _ _ _ _ _ _).trans
+      ((congrArg Subtype.val (prodExcisionFst_fst_apply A P z)).trans
+        ((congrArg (𝟙 X ⊗ₘ ιOfSubset P)
+          (ofSubsetMap_fst_apply (𝟙 _) (fun _ hz ↦ Or.inl hz) z)).symm.trans
+          (prodUnionInnerPairMap_fst_apply A hQP _).symm))
+
+end TopPair
 
 namespace TopCat
 
@@ -282,44 +347,6 @@ section Triple
 
 variable {X Y A} {P Q : Set Y} (hQP : Q ⊆ P)
 
-/-- The inclusion of pairs `(X × P, A × P ∪ X × Q) ⟶ (A × Y ∪ X × P, A × Y ∪ X × Q)`, for
-`Q ⊆ P ⊆ Y`, into the inner pair of the triple `(X × Y, A × Y ∪ X × P, A × Y ∪ X × Q)`; here
-`(P, Q)` is the pair of the space `P` and the preimage of `Q`. -/
-def prodUnionInnerPairMap :
-    TopPair.ofSubset (fst X (TopCat.of P) ⁻¹' A ∪ snd X (TopCat.of P) ⁻¹' (Subtype.val ⁻¹' Q)) ⟶
-      TauCeti.TopTriple.innerPair.obj (TauCeti.TopTriple.ofSubset
-        (Set.union_subset_union_right (fst X Y ⁻¹' A) (Set.preimage_mono (f := snd X Y) hQP))) :=
-  TauCeti.TopTriple.ofSubsetInnerPairMap _ (𝟙 X ⊗ₘ TopPair.ιOfSubset P)
-    (fun z ↦ Or.inr (snd X (TopCat.of P) z).property) (fun _ hz ↦ hz)
-
-/-- On ambient spaces, `TopCat.prodUnionInnerPairMap` sends `z ∈ X × P` to its image in
-`X × Y`. -/
-theorem prodUnionInnerPairMap_fst_apply (z : X ⊗ TopCat.of P) :
-    (TopPair.Hom.fst (prodUnionInnerPairMap (A := A) hQP) z).val =
-      (𝟙 X ⊗ₘ TopPair.ιOfSubset P) z := by
-  unfold prodUnionInnerPairMap
-  exact TauCeti.TopTriple.ofSubsetInnerPairMap_fst_apply (Y := X ⊗ TopCat.of P) _ _ _ _ z
-
-/-- The inclusion of pairs `(X × P, A × P) ⟶ (A × Y ∪ X × P, A × Y)` (`TopPair.prodExcisionFst`),
-followed by the identity of `A × Y ∪ X × P` as a map to `(A × Y ∪ X × P, A × Y ∪ X × Q)`, is the
-inclusion `(X × P, A × P) ⟶ (X × P, A × P ∪ X × Q)` followed by
-`TopCat.prodUnionInnerPairMap`. -/
-theorem prodExcisionFst_comp_innerPair_map_ofSubsetMap :
-    TopPair.prodExcisionFst A P ≫ TauCeti.TopTriple.innerPair.map
-        (TauCeti.TopTriple.ofSubsetMap Set.subset_union_left
-          (Set.union_subset_union_right (fst X Y ⁻¹' A) (Set.preimage_mono (f := snd X Y) hQP))
-          (𝟙 _) (fun _ hz ↦ hz) (fun _ hz ↦ Or.inl hz)) =
-      TopPair.ofSubsetMap (𝟙 _) (fun _ hz ↦ Or.inl hz) ≫ prodUnionInnerPairMap hQP :=
-  TopPair.ofInclusion_hom_ext fun z ↦ by
-    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
-      ConcreteCategory.comp_apply]
-    -- `erw`: the ambient maps of the inner pairs are applied through `TopCat.Hom.hom'` in the goal
-    -- and through `ConcreteCategory.hom` in these lemmas
-    erw [TauCeti.TopTriple.innerPair_map_ofSubsetMap_fst_apply, prodUnionInnerPairMap_fst_apply,
-      TopPair.ofSubsetMap_fst_apply, TopPair.prodExcisionFst_fst_apply]
-    -- both sides are `(z.1, z.2.val)`, the second through the tensor product of maps
-    rfl
-
 variable
   [PreservesColimitsOfShape WalkingParallelPair
     (tensorRight (((TopPair.ofSubset P).singularChainComplex S).cycles q))]
@@ -332,8 +359,9 @@ preimage of `Q`. For `a ∈ Hₚ(X, A; R)` and `b ∈ H_q(Y, P; S)` with `q' + 1
 morphism of the triple `(X × Y, A × Y ∪ X × P, A × Y ∪ X × Q)` sends the cross product `a × b` of
 the pairs to `(-1) ^ p` times the image of the cross product `a × δ b ∈ Hₙ'(X × P, A × P ∪ X × Q)`
 of the pairs `(X, A)` and `(P, Q)` under the inclusion of pairs
-`(X × P, A × P ∪ X × Q) ⟶ (A × Y ∪ X × P, A × Y ∪ X × Q)` (`TopCat.prodUnionInnerPairMap`), where
+`(X × P, A × P ∪ X × Q) ⟶ (A × Y ∪ X × P, A × Y ∪ X × Q)` (`TopPair.prodUnionInnerPairMap`), where
 `δ b ∈ H_q'(P, Q; S)` is the connecting morphism of the triple `(Y, P, Q)`. -/
+@[reassoc]
 theorem singularHomologyCrossRelPair_comp_singularHomologyδOfSubset {q' n' : ℕ}
     (hq : q' + 1 = q) (h' : p + q' = n')
     [PreservesColimitsOfShape WalkingParallelPair
@@ -356,7 +384,7 @@ theorem singularHomologyCrossRelPair_comp_singularHomologyδOfSubset {q' n' : �
           (TauCeti.TopTriple.singularHomologyδOfSubset S hQP q q' hq ≫
             TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso hQP).inv S q')) ≫
         singularHomologyCrossRelPair X (TopCat.of P) A (Subtype.val ⁻¹' Q) R S p q' n' h' ≫
-          TopPair.singularHomologyMap (prodUnionInnerPairMap hQP) (R ⊗ S) n') := by
+          TopPair.singularHomologyMap (TopPair.prodUnionInnerPairMap A hQP) (R ⊗ S) n') := by
   have hUV : fst X Y ⁻¹' A ∪ snd X Y ⁻¹' Q ⊆ fst X Y ⁻¹' A ∪ snd X Y ⁻¹' P :=
     Set.union_subset_union_right (fst X Y ⁻¹' A) (Set.preimage_mono (f := snd X Y) hQP)
   -- the connecting morphism of the triple `(X × Y, A × Y ∪ X × P, A × Y ∪ X × Q)` is that of
@@ -391,14 +419,14 @@ theorem singularHomologyCrossRelPair_comp_singularHomologyδOfSubset {q' n' : �
   have hcross : (((TopPair.ofSubset A).singularHomology R p ◁
       (TopPair.ofSubset (X := TopCat.of P) (Subtype.val ⁻¹' Q)).singularHomologyπ S q') ≫
         singularHomologyCrossRelPair X (TopCat.of P) A (Subtype.val ⁻¹' Q) R S p q' n' h') ≫
-          TopPair.singularHomologyMap (prodUnionInnerPairMap hQP) (R ⊗ S) n' =
+          TopPair.singularHomologyMap (TopPair.prodUnionInnerPairMap A hQP) (R ⊗ S) n' =
       singularHomologyCrossRel X (TopCat.of P) A R S p q' n' h' ≫
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hz ↦ Or.inl hz) (R ⊗ S) n' ≫
-          TopPair.singularHomologyMap (prodUnionInnerPairMap hQP) (R ⊗ S) n' := by
+          TopPair.singularHomologyMap (TopPair.prodUnionInnerPairMap A hQP) (R ⊗ S) n' := by
     rw [← id_tensorHom, singularHomologyCrossRelPair_def,
       ← singularHomologyCrossRel_comp_singularHomologyMap]
     exact Category.assoc _ _ _
-  rw [← TopPair.singularHomologyMap_comp, ← prodExcisionFst_comp_innerPair_map_ofSubsetMap,
+  rw [← TopPair.singularHomologyMap_comp, ← TopPair.prodExcisionFst_comp_innerPair_map_ofSubsetMap,
     TopPair.singularHomologyMap_comp] at hcross
   -- Term mode, not `rw`: the space `P` is written as `TopCat.of P` in `hcross` and as the subspace
   -- of the pair `TopPair.ofSubset P` in the goal, which agree only up to unfolding.
