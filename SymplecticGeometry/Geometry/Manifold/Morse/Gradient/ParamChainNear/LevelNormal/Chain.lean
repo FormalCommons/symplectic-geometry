@@ -182,7 +182,8 @@ theorem eventually_levelNormalCoord_chainLevelPoints_eq
     (by rw [hpq₀]; exact inter_mem (inter_mem hU hU') hsrc)]
     with q ⟨⟨hqU, hqU'⟩, hqs⟩
   obtain ⟨hRq, hex, hent⟩ := hUR q hqU
-  -- The chain `e q` is the value of `P` at a point of its cube, so its exit point is on the level.
+  -- The chain `e q` is the value of `P` at a point of its cube, so the transition of its exit
+  -- point lies on the level `lv i`.
   have hPe : (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) :=
     (isPadEndsChart_def.1 he.isPadEndsChart q).1
   have hfR := (hU'P _ (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T })
