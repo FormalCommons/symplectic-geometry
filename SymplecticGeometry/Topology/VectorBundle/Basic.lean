@@ -109,17 +109,6 @@ theorem isInvertible_continuousLinearMapAt_comp (e : Trivialization F (π F E)) 
     (e.continuousLinearMapAt R b ∘L (A : G →L[R] E b)).IsInvertible :=
   e.continuousLinearMapAt_comp_coe hb A ▸ ContinuousLinearMap.isInvertible_equiv
 
-/-- For a linear trivialization `e`, a point `b` of its base set and an isomorphism
-`A : G ≃ E b`, the inverse of `e_b ∘ A : G → F` sends the reading `e_b y` of a point `y` of the
-fibre to `A⁻¹ y`. -/
-theorem inverse_continuousLinearMapAt_comp_apply (e : Trivialization F (π F E)) [e.IsLinear R]
-    {b : B} (hb : b ∈ e.baseSet) (A : G ≃L[R] E b) (y : E b) :
-    (e.continuousLinearMapAt R b ∘L (A : G →L[R] E b)).inverse (e.continuousLinearMapAt R b y) =
-      A.symm y := by
-  rw [e.continuousLinearMapAt_comp_coe hb A, ContinuousLinearMap.inverse_equiv,
-    ← e.coe_continuousLinearEquivAt_eq' hb]
-  simp [e.symm_apply_apply_mk hb]
-
 /-- For a linear trivialization `e`, a point `b` of its base set and any continuous linear map
 `A : G → E b`, the inverse of `e_b ∘ A : G → F` sends the reading `e_b y` of a point `y` of the
 fibre to `A.inverse y`. Unlike `Bundle.Trivialization.inverse_continuousLinearMapAt_comp_apply`,
@@ -129,6 +118,17 @@ theorem inverse_continuousLinearMapAt_comp_apply' (e : Trivialization F (π F E)
     (e.continuousLinearMapAt R b ∘L A).inverse (e.continuousLinearMapAt R b y) = A.inverse y :=
   (e.isInvertible_continuousLinearMapAt hb).inverse_comp_apply_of_left.trans
     (congrArg A.inverse ((e.isInvertible_continuousLinearMapAt hb).inverse_apply_self y))
+
+/-- For a linear trivialization `e`, a point `b` of its base set and an isomorphism
+`A : G ≃ E b`, the inverse of `e_b ∘ A : G → F` sends the reading `e_b y` of a point `y` of the
+fibre to `A⁻¹ y`. This is `Bundle.Trivialization.inverse_continuousLinearMapAt_comp_apply'` for
+an isomorphism. -/
+theorem inverse_continuousLinearMapAt_comp_apply (e : Trivialization F (π F E)) [e.IsLinear R]
+    {b : B} (hb : b ∈ e.baseSet) (A : G ≃L[R] E b) (y : E b) :
+    (e.continuousLinearMapAt R b ∘L (A : G →L[R] E b)).inverse (e.continuousLinearMapAt R b y) =
+      A.symm y := by
+  rw [e.inverse_continuousLinearMapAt_comp_apply' hb, ContinuousLinearMap.inverse_equiv,
+    ContinuousLinearEquiv.coe_coe]
 
 end Normed
 
