@@ -62,7 +62,8 @@ rows.
 * `TauCeti.IntervalDiagram.hocolim`: the homotopy colimit, with the inclusions of its summands
   `TauCeti.IntervalDiagram.hocolimι` and the morphisms out of a term,
   `TauCeti.IntervalDiagram.hocolimDesc`.
-* `TauCeti.IntervalDiagram.hocolimMap`, `TauCeti.IntervalDiagram.hocolimFunctor`: functoriality.
+* `TauCeti.IntervalDiagram.hocolimMap`, `TauCeti.IntervalDiagram.hocolimFunctor`: functoriality,
+  and `TauCeti.IntervalDiagram.hocolimMapIso`, its form for isomorphisms of diagrams.
 * `TauCeti.IntervalDiagram.vertexHocolimι`: the inclusion of `A[m, m]` in the homotopy colimit.
 * `TauCeti.IntervalDiagram.homotopyMapVertexHocolimι`: along an edge `s ≤ t`, the restrictions
   of `A[s, t]` to its two vertices, followed by the vertex inclusions, are homotopic. For `s < t`
@@ -340,6 +341,19 @@ def hocolimMap (α : A ⟶ B) : hocolim A ⟶ hocolim B :=
 
 @[simp]
 lemma hocolimFunctor_map (α : A ⟶ B) : (hocolimFunctor S D).map α = hocolimMap α :=
+  (rfl)
+
+/-- The isomorphism of homotopy colimits induced by an isomorphism of interval diagrams. Unlike
+`(hocolimFunctor S D).mapIso e`, its source and target are `hocolim A` and `hocolim B`. -/
+def hocolimMapIso (e : A ≅ B) : hocolim A ≅ hocolim B :=
+  (hocolimFunctor S D).mapIso e
+
+@[simp]
+lemma hocolimMapIso_hom (e : A ≅ B) : (hocolimMapIso e).hom = hocolimMap e.hom :=
+  (rfl)
+
+@[simp]
+lemma hocolimMapIso_inv (e : A ≅ B) : (hocolimMapIso e).inv = hocolimMap e.inv :=
   (rfl)
 
 /-- The map of homotopy colimits induced by `α` is the map of total complexes induced by the map
