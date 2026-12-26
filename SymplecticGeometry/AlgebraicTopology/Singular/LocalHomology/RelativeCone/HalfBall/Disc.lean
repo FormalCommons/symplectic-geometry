@@ -137,7 +137,9 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_halfBall (hN : IsTameBoundarySu
   have hG := hres ((relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))).monotone
     hσB) hσN hBN
   rw [relativeConeHomologyZeroKSheaf_obj]
-  refine @IsIso.of_isIso_fac_right _ _ _ _ _ _ _ _ hδσ ?_
+  -- instance search finds the right factor from `hδσ`; the left side is an isomorphism by `hδB`
+  -- and `hG`, which instance search does not match, so it is left as a goal
+  refine IsIso.of_isIso_fac_right (hh := ?_)
     ((relativeConeHomologyZeroδ S N (Compacts.coeOrderHom (TopCat.of M)) n).naturality
       (homOfLE hσB).op)
   exact IsIso.comp_isIso' hδB hG

@@ -382,12 +382,14 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app (h : f' ≫ i =
   have e := stalkFunctor_map_pullbackPushforwardBaseChange_app A h G x'
   rw [← Presheaf.stalkPushforwardIso_hom hi', ← Presheaf.stalkPushforwardIso_hom hi,
     ← Presheaf.stalkCongr_hom _ (Inseparable.of_eq hxy)] at e
-  -- the isomorphisms of stalks are composed through `IsIso.comp_isIso'`: instance search does not
-  -- see their composites as isomorphisms
-  exact @IsIso.of_isIso_fac_right _ _ _ _ _ _ _ _
-    (IsIso.comp_isIso' (Iso.isIso_hom _) (Iso.isIso_inv _))
-    (IsIso.comp_isIso' (Iso.isIso_inv _) (IsIso.comp_isIso'
-      (Iso.isIso_hom _) (Iso.isIso_hom _))) e
+  -- instance search does not see the composites of isomorphisms of stalks in `e` as
+  -- isomorphisms, since their objects agree only after unfolding: the right factor is named as
+  -- the `hom` of a composite isomorphism, which `e` matches by unfolding `Iso.trans`, and the
+  -- right side is composed through `IsIso.comp_isIso'`
+  exact IsIso.of_isIso_fac_right
+    (f := (Presheaf.stalkPushforwardIso hi' _ x' ≪≫ (stalkPullbackIso A f' G x').symm).hom)
+    (hh := IsIso.comp_isIso' (Iso.isIso_inv _)
+      (IsIso.comp_isIso' (Iso.isIso_hom _) (Iso.isIso_hom _))) e
 
 /-- For a commutative square `f' ≫ i = i' ≫ f` in which `i` is inducing and `i'` is a surjective
 inducing map, such as a square whose horizontal maps `i` and `i'` are homeomorphisms, the base
