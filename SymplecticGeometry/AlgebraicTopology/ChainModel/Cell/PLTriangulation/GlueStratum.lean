@@ -158,7 +158,9 @@ def glueData (hs : s ∉ D) (hD : ∀ t < s, t ∈ D) (hT : T.IsChainStratified)
   image_e_realizationPolyhedron := by
     -- The triangulation homeomorphism of the left piece is that of `T` followed by the inclusion
     -- `facePLHomeomorphRestrict`, so it carries the polyhedron of the subcomplex below the top
-    -- of the face onto the image of the boundary of the face.
+    -- of the face onto the image of the boundary of the face. The reordered `T` has the
+    -- triangulation homeomorphism of `T` by definition (`reorder_triangulation_e`), which cannot
+    -- be rewritten here, since the type of the points of the realization depends on it.
     calc _ = X.facePLHomeomorphRestrict (LowerSet.Iic_le.mp le_sup_left) ''
           (T.triangulation.e '' realizationPolyhedron T.triangulation.K
             (T.lowerSetSubcomplex (LowerSet.Iio ⊤))) :=
@@ -174,6 +176,7 @@ def glueData (hs : s ∉ D) (hD : ∀ t < s, t ∈ D) (hT : T.IsChainStratified)
     refine Subtype.coe_lt_coe.symm.trans ?_
     rw [face_stratum, OrderedTriangulation.PLHomeomorph.coe_toHomeomorph_symm,
       coe_facePLHomeomorphRestrict_symm_apply]
+    -- The top of the strata `Iic s` of the face is `s`.
     exact ⟨hD _, fun h => lt_of_le_of_ne z.property fun h' => hs <| by
       have h'' : X.stratum z.val.val ∈ D := h
       rwa [h'] at h''⟩
@@ -191,6 +194,7 @@ def glueData (hs : s ∉ D) (hD : ∀ t < s, t ∈ D) (hT : T.IsChainStratified)
           Subtype.val ⁻¹' (X.stratum ⁻¹' (LowerSet.Iic s : Set X.Idx))) :
           X.stratum ⁻¹' ((LowerSet.Iic s ⊔ D : LowerSet X.Idx) : Set X.Idx)) : X) =
         (T.triangulation.e x).val :=
+      -- As above, the reordered `T` has the triangulation homeomorphism of `T` by definition.
       (congrArg Subtype.val (congrArg Subtype.val
         (mapFaceRestrict_triangulation_e_apply _ _ x))).trans
         (coe_coe_facePLHomeomorphRestrict_apply (LowerSet.Iic_le.mp le_sup_left) _)
