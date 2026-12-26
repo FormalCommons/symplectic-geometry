@@ -95,9 +95,8 @@ private theorem cylinderTarget_comp_add (f : x ⟶ y) (i : Fin (x.domain.length 
   refine ⟨?_, fun z ↦ hp (z.1 + c, z.2), ?_⟩
   · refine (hs.comp (((contDiff_fst.add (contDiff_const (c := c))).prodMk
       contDiff_snd).contMDiff)).congr fun z ↦ ?_
-    have h := PreTrajectory.Iso.cylinderMap_add_cylinderShift f.val.hom i z.1 z.2
-    rw [PreTrajectory.cylinderMap_apply, PreTrajectory.cylinderMap_apply] at h
-    exact congrArg (fun p ↦ (⟨p, _⟩ : TangentBundle I M)) h.symm
+    exact congrArg (fun p ↦ (⟨p, _⟩ : TangentBundle I M))
+      (PreTrajectory.Iso.cylinderMap_add_cylinderShift f.val.hom i z.1 z.2).symm
   · obtain ⟨R, hR⟩ := hc
     refine ⟨R + |c|, fun z hz ↦ hR _ ?_⟩
     exact (le_sub_iff_add_le.2 hz).trans (abs_sub_abs_le_abs_add _ _)

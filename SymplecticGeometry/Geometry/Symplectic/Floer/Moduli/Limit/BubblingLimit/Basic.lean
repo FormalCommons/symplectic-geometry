@@ -583,8 +583,9 @@ whose spheres are pseudoholomorphic for the structure `J_{ℓ i s}` at their poi
 @[expose] def toTrajectory : Trajectory σ γx γy β where
   toPreTrajectory := L.toPreTrajectory
   floerOperator_cylinder i z := by
-    rw [← PreTrajectory.cylinderMap_def, cylinderMap_toPreTrajectory, flowLine_toPreTrajectory]
-    exact L.floerOperator_cylinderMap _ z
+    have h := L.floerOperator_cylinderMap (Fin.cast (by simp) i) z
+    rw [← cylinderMap_toPreTrajectory, ← flowLine_toPreTrajectory] at h
+    exact h
   isPseudoholomorphic_sphere v hv := by
     obtain ⟨⟨x, a⟩, rfl⟩ := L.exists_componentEquiv_inr_eq hv
     rw [curve_flowLine_attachedIndex_componentEquiv_inr]
