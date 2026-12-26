@@ -1053,6 +1053,28 @@ theorem cylinderConleyZehnderIndex_eq_sub_of_mk (G : Type*) [NormedAddCommGroup 
   rw [cylinderConleyZehnderIndex_eq_sub hX hω hH G x hu hu' hw hw',
     ← CylinderClass.coe_symm_vsub_symm, ← hβ, ← hβ', CylinderClass.coe_mk_vsub_mk]
 
+/-- **The index through a cylinder depends only on its class.** Two smooth cylinders `u`, `u'`
+from the loop of a periodic solution `x` to the reference loop `R.point c` whose restrictions to
+the unit square represent the same class give the same Conley–Zehnder index of `x`. -/
+theorem cylinderConleyZehnderIndex_eq_of_mk_eq
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1) {u u' : ℝ × ℝ → M}
+    (hu : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
+      (fun t : ℝ ↦ R.point c t) u)
+    (hu' : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
+      (fun t : ℝ ↦ R.point c t) u')
+    {w w' : ContinuousMap.Homotopy (periodicSolutionLoop x) (R.point c)}
+    (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
+    (hw' : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t))
+    (hww' : CylinderClass.mk w = CylinderClass.mk w') :
+    cylinderConleyZehnderIndex R hX hω hH x hu' = cylinderConleyZehnderIndex R hX hω hH x hu := by
+  have : Fact (finrank ℝ E = 2 * finrank ℂ (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) :=
+    ⟨hω.isNondegenerate.two_mul_finrank_euclideanSpace (x.val 0)⟩
+  rw [cylinderConleyZehnderIndex_eq_sub_of_mk hX hω hH
+    (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))) x hu hu' hw hw'
+    (CylinderClass.symm_symm (CylinderClass.mk w)).symm
+    (hww'.symm.trans (CylinderClass.symm_symm (CylinderClass.mk w)).symm)]
+  simp
+
 /-- The **grading** of a capped solution `(x, x̄)`: `n - round (CZ)`, where `2 n` is the dimension
 of `M` and `CZ` is the Conley–Zehnder index of `x` through a smooth cylinder `u` from the loop of
 `x` to the reference loop `R.point c` that represents the reversed capping `x̄.symm`
@@ -1084,14 +1106,11 @@ theorem grading_mk
     (hβ : CylinderClass.mk w = β.symm) :
     grading hX hω hH (⟨x, β⟩ : LoopCappedOrbit R H c) =
       ((finrank ℝ E / 2 : ℕ) : ℤ) - round (cylinderConleyZehnderIndex R hX hω hH x.val hu) := by
-  have : Fact (finrank ℝ E = 2 * finrank ℂ (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) :=
-    ⟨hω.isNondegenerate.two_mul_finrank_euclideanSpace (x.val.val 0)⟩
   obtain ⟨hu₀, hw₀, hβ₀⟩ := (CylinderClass.exists_isSmoothCylinder
     (contMDiff_periodicSolutionLoop_coe hX x.val) (R.contMDiff_point_coe c)
       β.symm).choose_spec.choose_spec
-  rw [grading, cylinderConleyZehnderIndex_eq_sub_of_mk hX hω hH
-    (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))) x.val hu₀ hu (fun s t _ ↦ hw₀ s t) hw hβ₀ hβ,
-    vsub_self, ZeroMemClass.coe_zero, map_zero, Int.cast_zero, mul_zero, sub_zero]
+  rw [grading, cylinderConleyZehnderIndex_eq_of_mk_eq hX hω hH x.val hu hu₀ hw
+    (fun s t _ ↦ hw₀ s t) (hβ.trans hβ₀.symm)]
 
 /-- **The recapping law of the grading.** Translating a capped solution `p` by a torus class `h` of
 `c` adds `2 c₁(h)` to its grading, for the Chern homomorphism `c₁ = chernHomologyHom` of `ω` with

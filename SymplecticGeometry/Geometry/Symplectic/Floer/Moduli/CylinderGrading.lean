@@ -47,8 +47,6 @@ of frame along the loop of `x` turns the index of `x` through `u_x`, read in `χ
 
 In the namespace `SymplecticGeometry.Floer.LoopCappedOrbit`:
 
-* `cylinderConleyZehnderIndex_eq_of_mk_eq`: the index of a solution through a cylinder depends
-  only on the class of the cylinder.
 * `exists_cylinderConleyZehnderIndex_eq_add`: the two indices are `CZ_x` and `CZ_y` shifted by
   the same even integer.
 * `cylinderConleyZehnderIndex_sub_cylinderConleyZehnderIndex`: the difference of the two indices
@@ -103,28 +101,6 @@ variable {H : ℝ → M → ℝ} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
   (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
     (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H p.1) p.2⟩ : TangentBundle I M)))
   (hω : ω.IsSymplectic) (hH : ∀ t, ContMDiff I 𝓘(ℝ) 2 (H t))
-
-/-- **The index through a cylinder depends only on its class.** Two smooth cylinders `u`, `u'`
-from the loop of a periodic solution `x` to the reference loop `R.point c` whose restrictions to
-the unit square represent the same class give the same Conley–Zehnder index of `x`. -/
-theorem cylinderConleyZehnderIndex_eq_of_mk_eq
-    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1) {u u' : ℝ × ℝ → M}
-    (hu : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
-      (fun t : ℝ ↦ R.point c t) u)
-    (hu' : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
-      (fun t : ℝ ↦ R.point c t) u')
-    {w w' : ContinuousMap.Homotopy (periodicSolutionLoop x) (R.point c)}
-    (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
-    (hw' : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t))
-    (hww' : CylinderClass.mk w = CylinderClass.mk w') :
-    cylinderConleyZehnderIndex R hX hω hH x hu' = cylinderConleyZehnderIndex R hX hω hH x hu := by
-  have : Fact (finrank ℝ E = 2 * finrank ℂ (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) :=
-    ⟨hω.isNondegenerate.two_mul_finrank_euclideanSpace (x.val 0)⟩
-  rw [cylinderConleyZehnderIndex_eq_sub_of_mk hX hω hH
-    (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))) x hu hu' hw hw'
-    (CylinderClass.symm_symm (CylinderClass.mk w)).symm
-    (hww'.symm.trans (CylinderClass.symm_symm (CylinderClass.mk w)).symm)]
-  simp
 
 /-- The two indices of `exists_cylinderConleyZehnderIndex_eq_add`, for the cylinder of `y` glued
 from the reversed `v` and the cylinder `ux` of `x`, and a frame `χ` with the model of the
