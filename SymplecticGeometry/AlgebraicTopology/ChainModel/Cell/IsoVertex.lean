@@ -64,6 +64,8 @@ These facts concern only the cells and their triangulations, not orientations or
 * `SymplecticGeometry.PLCell.Iso.map_mem_subcomplex_iff`,
   `SymplecticGeometry.PLCell.Iso.map_mem_pseudomanifoldBoundary_iff`: `φ` matches the
   subcomplexes of the strata, and their boundary subcomplexes.
+* `SymplecticGeometry.PLCell.Iso.realizes_ofVertexEquiv`: the equivalence of vertices realizes
+  `ofVertexEquiv`.
 * `SymplecticGeometry.PLCell.Iso.eq_ofVertexEquiv`: an isomorphism of cells that an equivalence
   of vertices realizes is `ofVertexEquiv`.
 
@@ -308,6 +310,11 @@ theorem e_symm_ofVertexEquiv_apply_val (x : X) :
   rw [← coe_toPLHomeomorph, ofVertexEquiv_toPLHomeomorph,
     OrderedTriangulation.PLHomeomorph.e_symm_ofVertexEquiv_apply_val]
 
+/-- The equivalence of vertices `g` realizes the isomorphism of cells `ofVertexEquiv g h hg`. -/
+theorem realizes_ofVertexEquiv :
+    X.triangulation.Realizes Y.triangulation g (ofVertexEquiv g h hg) :=
+  OrderedTriangulation.realizes_iff.mpr (e_symm_ofVertexEquiv_apply_val g h hg)
+
 /-- The order isomorphism of strata of `ofVertexEquiv g h hg` is `h`. -/
 @[simp]
 theorem ofVertexEquiv_idxIso : Iso.idxIso (ofVertexEquiv g h hg) = h :=
@@ -317,9 +324,7 @@ theorem ofVertexEquiv_idxIso : Iso.idxIso (ofVertexEquiv g h hg) = h :=
 `ofVertexEquiv g h hg`, for every order isomorphism of strata `h` with the compatibility `hg`. -/
 theorem eq_ofVertexEquiv (f : X ⟶ Y) (hf : X.triangulation.Realizes Y.triangulation g f) :
     f = ofVertexEquiv g h hg :=
-  ConcreteCategory.hom_ext _ _ <| congrFun <| hf.eq <| by
-    rw [← coe_toPLHomeomorph, ofVertexEquiv_toPLHomeomorph]
-    exact OrderedTriangulation.PLHomeomorph.realizes_ofVertexEquiv _ _
+  ConcreteCategory.hom_ext _ _ <| congrFun <| hf.eq (realizes_ofVertexEquiv g h hg)
 
 end OfVertexEquiv
 
