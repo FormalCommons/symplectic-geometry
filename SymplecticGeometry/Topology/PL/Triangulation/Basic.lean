@@ -40,13 +40,13 @@ the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a
 
 A map of vertices `g` realizes a map of spaces `f` (`OrderedTriangulation.Realizes`) when, in
 barycentric coordinates, `f` pushes the weights forward along `g`. Such realizations compose
-(`OrderedTriangulation.Realizes.comp`), and an injective one carries faces to faces
+(`OrderedTriangulation.Realizes.comp`), a map of vertices realizes at most one map of spaces
+(`OrderedTriangulation.Realizes.eq`), and an injective one carries faces to faces
 (`OrderedTriangulation.Realizes.map_le`). A realized map is linear in barycentric
-coordinates, hence piecewise linear (`OrderedTriangulation.Realizes.isPLMap`); so is, in
-particular, a map that is read as the realization of a simplicial map
-(`OrderedTriangulation.isPLMap_of_realizationMap`); its barycentric coordinates are those of the
-point pushed forward along the map of vertices
-(`OrderedTriangulation.e_symm_val_of_realizationMap`). An equivalence of vertices that maps one
+coordinates, hence piecewise linear (`OrderedTriangulation.Realizes.isPLMap`). A map that is
+read as the realization of a simplicial map is realized by the map of vertices of the simplicial
+map (`OrderedTriangulation.realizes_of_realizationMap`), so it is piecewise linear
+(`OrderedTriangulation.isPLMap_of_realizationMap`). An equivalence of vertices that maps one
 triangulating complex onto the other gives such a piecewise-linear homeomorphism
 (`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`). Products of ordered triangulations, whose
 projections, symmetry and associator are maps of this kind, are in
@@ -467,6 +467,12 @@ theorem Realizes.comp {s : OrderedTriangulation M} {t : OrderedTriangulation N}
   realizes_iff.mpr fun x => by
     rw [Function.comp_apply, realizes_iff.mp hg', realizes_iff.mp hg, Finsupp.mapDomain_comp]
 
+/-- A map of vertices realizes at most one map of spaces. -/
+theorem Realizes.eq {s : OrderedTriangulation M} {t : OrderedTriangulation N} {g : s.ι → t.ι}
+    {f f' : M → N} (hf : s.Realizes t g f) (hf' : s.Realizes t g f') : f = f' :=
+  funext fun x => t.e.symm.injective <| Subtype.ext <|
+    (realizes_iff.mp hf x).trans (realizes_iff.mp hf' x).symm
+
 /-- **A map of vertices that realizes a map of spaces carries faces to faces.** If an injective
 map of vertices `g` realizes `f`, then `g` maps each face of the triangulating complex of `s` to a
 face of that of `t`. -/
@@ -880,15 +886,24 @@ theorem Realizes.isPLMap {s : OrderedTriangulation M} {t : OrderedTriangulation 
       FunOnFinite.continuousLinearMap_coe]
 
 /-- If a map, read through the triangulations, is the realization of a simplicial map `φ`, then
+the map of vertices of `φ` realizes it. -/
+theorem realizes_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} (φ : PreAbstractSimplicialComplex.SimplicialMap s.K.toPreAbstractSimplicialComplex
+      t.K.toPreAbstractSimplicialComplex)
+    (hf : ∀ y : Realization s.K, f (s.e y) = t.e (φ.realizationMap y)) : s.Realizes t φ f :=
+  realizes_iff_forall_realization.mpr fun y => by
+    rw [hf, Homeomorph.symm_apply_apply,
+      PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
+
+/-- If a map, read through the triangulations, is the realization of a simplicial map `φ`, then
 the barycentric coordinates of the image of a point are those of the point, pushed forward along
 the map of vertices of `φ`. -/
 theorem e_symm_val_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTriangulation N}
     {f : M → N} (φ : PreAbstractSimplicialComplex.SimplicialMap s.K.toPreAbstractSimplicialComplex
       t.K.toPreAbstractSimplicialComplex)
     (hf : ∀ y : Realization s.K, f (s.e y) = t.e (φ.realizationMap y)) (x : M) :
-    (t.e.symm (f x)).val = Finsupp.mapDomain φ (s.e.symm x).val := by
-  rw [← s.e.apply_symm_apply x, hf, Homeomorph.symm_apply_apply, Homeomorph.symm_apply_apply,
-    PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
+    (t.e.symm (f x)).val = Finsupp.mapDomain φ (s.e.symm x).val :=
+  realizes_iff.mp (realizes_of_realizationMap φ hf) x
 
 /-- A map that, read through the triangulations, is the realization of a simplicial map is
 piecewise linear. -/
@@ -896,8 +911,7 @@ theorem isPLMap_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTrian
     {f : M → N} (φ : PreAbstractSimplicialComplex.SimplicialMap s.K.toPreAbstractSimplicialComplex
       t.K.toPreAbstractSimplicialComplex)
     (hf : ∀ y : Realization s.K, f (s.e y) = t.e (φ.realizationMap y)) : s.IsPLMap t f :=
-  (realizes_iff_forall_realization.mpr fun y => by
-    rw [e_symm_val_of_realizationMap φ hf, Homeomorph.symm_apply_apply]).isPLMap
+  (realizes_of_realizationMap φ hf).isPLMap
 
 namespace PLHomeomorph
 
@@ -938,6 +952,14 @@ theorem realizes_ofVertexEquiv {s : OrderedTriangulation M} {t : OrderedTriangul
   realizes_iff.mpr (e_symm_ofVertexEquiv_apply_val g hK)
 
 /-- If the piecewise-linear homeomorphism given by an equivalence `g` of vertices is the identity,
+then `g` realizes the identity map. -/
+theorem realizes_id_of_coe_ofVertexEquiv_eq_id {s t : OrderedTriangulation M}
+    (g : s.ι ≃ t.ι) (hK : s.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
+      t.K.toPreAbstractSimplicialComplex) (hg : ⇑(ofVertexEquiv g hK) = id) :
+    s.Realizes t g id :=
+  hg ▸ realizes_ofVertexEquiv g hK
+
+/-- If the piecewise-linear homeomorphism given by an equivalence `g` of vertices is the identity,
 then the barycentric coordinates of each point for `t` are its coordinates for `s`, pushed forward
 along `g`. -/
 theorem e_symm_val_eq_mapDomain_of_coe_ofVertexEquiv_eq_id {s t : OrderedTriangulation M}
@@ -952,8 +974,9 @@ theorem ofVertexEquiv_refl {s : OrderedTriangulation M}
     (hK : s.K.toPreAbstractSimplicialComplex.map (Equiv.refl s.ι).toEmbedding =
       s.K.toPreAbstractSimplicialComplex) :
     ofVertexEquiv (Equiv.refl s.ι) hK = PLHomeomorph.refl s :=
-  ext fun x => s.e.symm.injective <| Subtype.ext <| by
-    rw [e_symm_ofVertexEquiv_apply_val, Equiv.coe_refl, Finsupp.mapDomain_id, coe_refl, id]
+  DFunLike.coe_injective <| (realizes_ofVertexEquiv _ hK).eq <| by
+    rw [Equiv.coe_refl, coe_refl]
+    exact realizes_id s
 
 /-- The piecewise-linear homeomorphism given by the inverse of an equivalence of vertices is the
 inverse of the one given by the equivalence. -/
@@ -962,12 +985,12 @@ theorem ofVertexEquiv_symm {s : OrderedTriangulation M} {t : OrderedTriangulatio
       t.K.toPreAbstractSimplicialComplex)
     (hK' : t.K.toPreAbstractSimplicialComplex.map g.symm.toEmbedding =
       s.K.toPreAbstractSimplicialComplex) :
-    ofVertexEquiv g.symm hK' = (ofVertexEquiv g hK).symm :=
-  ext fun y => by
-    rw [eq_comm, ← coe_toHomeomorph_symm, Homeomorph.symm_apply_eq, coe_toHomeomorph]
-    refine t.e.symm.injective (Subtype.ext ?_)
-    rw [e_symm_ofVertexEquiv_apply_val, e_symm_ofVertexEquiv_apply_val, ← Finsupp.mapDomain_comp,
-      Equiv.self_comp_symm, Finsupp.mapDomain_id]
+    ofVertexEquiv g.symm hK' = (ofVertexEquiv g hK).symm := by
+  have h := ((realizes_ofVertexEquiv g.symm hK').comp (realizes_ofVertexEquiv g hK)).eq <| by
+    rw [Equiv.symm_comp_self]
+    exact realizes_id s
+  exact DFunLike.coe_injective <|
+    Function.LeftInverse.eq_rightInverse (congrFun h) (ofVertexEquiv g hK).apply_symm_apply
 
 /-- The piecewise-linear homeomorphism given by a composite of equivalences of vertices is the
 composite of those given by the two equivalences. -/
@@ -980,9 +1003,9 @@ theorem ofVertexEquiv_trans {s : OrderedTriangulation M} {t : OrderedTriangulati
     (hgh : s.K.toPreAbstractSimplicialComplex.map (g.trans h).toEmbedding =
       u.K.toPreAbstractSimplicialComplex) :
     ofVertexEquiv (g.trans h) hgh = (ofVertexEquiv g hg).trans (ofVertexEquiv h hh) :=
-  ext fun x => u.e.symm.injective <| Subtype.ext <| by
-    rw [e_symm_ofVertexEquiv_apply_val, trans_apply, e_symm_ofVertexEquiv_apply_val,
-      e_symm_ofVertexEquiv_apply_val, ← Finsupp.mapDomain_comp, Equiv.coe_trans]
+  DFunLike.coe_injective <| (realizes_ofVertexEquiv _ hgh).eq <| by
+    rw [Equiv.coe_trans, coe_trans]
+    exact (realizes_ofVertexEquiv h hh).comp (realizes_ofVertexEquiv g hg)
 
 end PLHomeomorph
 
