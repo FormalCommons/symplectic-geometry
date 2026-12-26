@@ -224,7 +224,7 @@ theorem snd_snd_zero_fst_mem (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G
   exact BoxChainData.snd_snd_zero_fst_mem_of_mem_paramChains { D with ρ₀ := ρ₀, r := r, T := T }
     hρ (ht.ρ₀_zero.trans_le hρ₀) hSZ hΓ'
     (ht.isGluingChart.isParamChart.mem_paramChains q (by rw [paramCube_def]; exact hq))
-    (ht.readStable_mem_of_mem q hq)
+    (ht.readStable_mem_of_mem q (by rw [paramCube_def]; exact hq))
 
 variable {D} in
 /-- **The chains of the induction start from the maximum.** Let `P` be a chart of the induction

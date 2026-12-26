@@ -648,6 +648,9 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
     rw [hv q', hv q] at hPq
     obtain ⟨hq, hqδ, hqK⟩ := hcube q
     obtain ⟨hq', hq'δ, hq'K⟩ := hcube q'
+    have hqc := hq
+    have hqc' := hq'
+    rw [← paramCube_def] at hqc hqc'
     -- At a maximum, the entrance points into box `0` lie in `W₀`, on one orbit and on the slice,
     -- so `t 0 = 0`.
     have ht0' : t 0 = 0 := by
@@ -660,10 +663,10 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
           negGradientFlow g hf (t 0) ((P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1,
             q.val.2)).2.2 0).1 := by
         simp only [hPq, Chains.flowMove_snd_snd, Fin.val_zero]
-      refine hW₀eq hbs _ (hW _ hq) _ (h0 ▸ hW _ hq') ((hS₀f hbs).1 (ht.readStable_mem_of_mem _ hq))
+      refine hW₀eq hbs _ (hW _ hq) _ (h0 ▸ hW _ hq') ((hS₀f hbs).1 (ht.readStable_mem_of_mem _ hqc))
         ?_
       rw [← h0]
-      exact (hS₀f hbs).1 (ht.readStable_mem_of_mem _ hq')
+      exact (hS₀f hbs).1 (ht.readStable_mem_of_mem _ hqc')
     -- At a minimum, the last exit points lie on one orbit, so `t (n + 1) = 0`.
     have htn' : t (n + 1) = 0 := by
       by_cases hbe : be = true
@@ -672,7 +675,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       refine hKeq hbe _ hq _ hq' hqδ hq'δ hqK hq'K _ ?_
       simp only [hPq, Chains.flowMove_snd_snd, Fin.val_last]
     rw [Chains.mk_flowMove_snd_of_apply_zero _ ht0'] at hPq
-    have h := ht.eq_of_apply_eq_flowMove hq hq' ht0' htn' hPq
+    have h := ht.eq_of_apply_eq_flowMove hqc hqc' ht0' htn' hPq
     exact Subtype.ext (Prod.ext (Fin.padEnds_injective _ (Prod.ext_iff.1 h).1)
       (Prod.ext_iff.1 h).2)
 
