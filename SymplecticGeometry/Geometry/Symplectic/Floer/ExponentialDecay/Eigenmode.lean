@@ -41,8 +41,10 @@ slice onto the eigenvector uses the symmetry of `A`,
 `TauCeti.CircleSobolev.compLpL_innerSL_cylinderOperator_ae_of_I_smul_loopOperator_eq_smul` does
 for `W^{1,2}` trajectories, almost everywhere; here the equation holds at every `s` for a `C¹` map.
 
-The expansion of the slices in eigenvectors of the asymptotic operator, and the scalar equations
-of their coefficients, are the starting point of the decay estimates of Robbin–Salamon and Salamon.
+The scalar equations of the coefficients are a step of the proof of
+`SymplecticGeometry.Floer.exists_intervalIntegral_norm_sq_le_mul_exp_atTop` and of its
+counterpart at `-∞`, which are linear versions of the exponential decay results of
+Robbin–Salamon [RobbinSalamon2001] and of Salamon's lectures [Salamon1999].
 
 No copy of Salamon's lectures [Salamon1999] that is legally free to read was found, so nothing
 in this file was compared with them.
