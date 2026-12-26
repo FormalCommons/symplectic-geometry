@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StratumVertexMap
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.SubdivisionPair
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Pair
 
 /-!
 # The orientation class of a relative top cycle of a subdivided stratum
