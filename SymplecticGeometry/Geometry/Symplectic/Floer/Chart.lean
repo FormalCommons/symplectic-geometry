@@ -178,7 +178,6 @@ theorem contMDiffAt_inCoordinates_of_contDiffWithinAt_almostComplexInChartAt
     ContMDiffAt (𝓘(ℝ, P).prod I) 𝓘(ℝ, E →L[ℝ] E) n
       (fun x : P × M ↦ ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) α
         x.2 α x.2 (J x.1 x.2).toLinearMap.toContinuousLinearMap) (p₀, y₀) := by
-  have : IsManifold I n M := .of_le (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) (by exact_mod_cast le_top)
   have hext : ContMDiffAt I 𝓘(ℝ, E) n (extChartAt I α) y₀ :=
     contMDiffAt_extChartAt' (by rwa [← extChartAt_source I])
   have hsrc : univ ×ˢ (extChartAt I α).source ∈ 𝓝 (p₀, y₀) :=

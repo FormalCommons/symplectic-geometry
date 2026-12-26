@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCu
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.LocalSolution
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Uniqueness
 import SymplecticGeometry.Topology.Order.LocalToGlobal
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 
@@ -93,8 +94,6 @@ theorem exists_contMDiff_alongCurve_add_eq_zero [ContMDiffCovariantDerivative co
     ∃ V : ∀ s, TangentSpace I (γ s), V s₀ = v ∧
       ContMDiff 𝓘(ℝ) I.tangent ∞ (fun s ↦ TotalSpace.mk' E (γ s) (V s)) ∧
       ∀ s, cov.alongCurve γ V s + A s (V s) = 0 := by
-  have : ContMDiffVectorBundle (∞ + 1) E (TangentSpace I : M → Type _) I :=
-    .of_le (n := ∞) (by simp)
   have : ContMDiffCovariantDerivative cov 0 :=
     ContMDiffCovariantDerivative.of_le (n := ∞) inferInstance (by simp)
   -- Around each parameter, solutions with any value at any parameter of an open set, smooth at
