@@ -795,10 +795,11 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeo
       ((TopCat.Sheaf.pullback A f).obj F).presheaf.map i.op) ≫ α.app (op O)) ≫
         (TopCat.Sheaf.pushforwardObjObjIso U.inclusion' P O).hom) := by
     rw [key]
-    exact @IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance hR
-  -- `@`: the factors are known only from `hL` and `hLα`, so the instances are given by name
-  exact @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ hL (@IsIso.of_isIso_comp_right _ _ _ _ _ _ _
-    (Iso.isIso_hom (TopCat.Sheaf.pushforwardObjObjIso U.inclusion' P O)) hLα)
+    exact IsIso.comp_isIso' inferInstance hR
+  -- the left factor is found from `hLα`, and is an isomorphism by `hL`; instance search misses
+  -- `Iso.isIso_hom` on the right factor as it appears in `hLα`, so that factor is given
+  exact (isIso_comp_left_iff _ _).1 ((isIso_comp_right_iff _
+    (TopCat.Sheaf.pushforwardObjObjIso U.inclusion' P O).hom).1 hLα)
 
 /-- For a local homeomorphism `f : X ⟶ Y`, an open `V` of `Y` with preimage `U = f⁻¹ V` and a
 sheaf `G` on `V`, the base change morphism `f^* (j_V)_* G ⟶ (j_U)_* (f|_U)^* G` is an isomorphism

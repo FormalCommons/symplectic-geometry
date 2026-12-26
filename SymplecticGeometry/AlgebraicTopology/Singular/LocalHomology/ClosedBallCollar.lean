@@ -275,10 +275,10 @@ theorem localHomologyRestriction_fundamentalClassRel_closedBall_eq_collarCrossDe
       Function.Injective (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
         (ContinuousMap.subtypeVal (closedBall (0 : E) 1))
         (ContinuousMap.preimage_subtypeVal_singleton _ q).subset (n + 1 + 1)) := fun q hq ↦
-    (ModuleCat.mono_iff_injective _).1 (@IsIso.mono_of_iso _ _ _ _ _
-      (isIso_localHomologyMap_subtypeVal_of_mem_nhds (ModuleCat.of ℤ (ULift.{0} ℤ))
-        (closedBall_mem_nhds_of_mem hq)
-        (ContinuousMap.preimage_subtypeVal_singleton _ q).subset (n + 1 + 1)))
+    have := isIso_localHomologyMap_subtypeVal_of_mem_nhds (ModuleCat.of ℤ (ULift.{0} ℤ))
+      (closedBall_mem_nhds_of_mem hq)
+      (ContinuousMap.preimage_subtypeVal_singleton _ q).subset (n + 1 + 1)
+    (ModuleCat.mono_iff_injective _).1 inferInstance
   obtain ⟨x, hx⟩ := hq rfl
   refine hinj _ (hx ▸ x.property)
     ((localHomologyMap_subtypeVal_localHomologyRestriction_fundamentalClassRel_closedBall
