@@ -1550,7 +1550,7 @@ solutions of the linear equation.
   infinitesimally symplectic, whose return maps are conjugate to the
   derivatives of the return maps of the orbits, as in
   `CovariantLinearization/UnitaryFrame.lean`.
-- `FrameExists.lean`: `x.exists_cylinderFrame`. A complex-linear frame
+- `Frame/Exists.lean`: `x.exists_cylinderFrame`. A complex-linear frame
   along the loop `t ↦ x.u (x.domain.cylinderPoint i (0, t))`, which
   closes up because `GL(n, ℂ)` is connected; carried along the lines of
   fixed `t` by parallel transport, the linear equation `alongCurve`
@@ -1790,7 +1790,7 @@ Issues of the comparison, in build order:
 1. `Sobolev/Comparison.lean`. Needs nothing new.
 2. `Sobolev/SphereComparison.lean`. Needs nothing new.
 3. `Sobolev/Frame/Basic.lean`. Waits for 1.
-4. `Sobolev/FrameExists.lean`. Waits for 3 and for issue 5 of the decay at
+4. `Sobolev/Frame/Exists.lean`. Waits for 3 and for issue 5 of the decay at
    the ends (`Sobolev/EndDecay.lean`, which its route extends); split
    along the files of its route, in their order.
 5. `Sobolev/Decay.lean`. Waits for 3.
@@ -1801,7 +1801,7 @@ Issues of the comparison, in build order:
 
 #### Decay of the cylinder maps at the ends (`Sobolev/EndDecay.lean`)
 
-The convergence of the cylinder frames at the ends (`FrameExists.lean`,
+The convergence of the cylinder frames at the ends (`Frame/Exists.lean`,
 above) reads each end in the periodic charts of `HalfCylinder.lean`,
 below, and uses only the `C¹` convergence of `u` in them. This
 subsection plans the exponential decay of `∂ₛu` and its first
