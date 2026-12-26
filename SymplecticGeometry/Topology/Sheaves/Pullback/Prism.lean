@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Compose
-public import SymplecticGeometry.Topology.Sheaves.PullbackComp
+public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 
 /-!
 # Pullbacks of sheaves along commutative prisms of continuous maps
