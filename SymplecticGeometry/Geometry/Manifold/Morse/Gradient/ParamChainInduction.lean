@@ -421,8 +421,8 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
         (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
         (D.B (k + 1)).q.target ∧
       D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr (S ×ˢ (closedBall 0 δ₁' ∩ H))
-        (P' '' ((univ.pi fun _ ↦ Ioc 0 a') ×ˢ ((S ×ˢ (closedBall 0 δ₁' ∩ H)) ×ˢ
-          closedBall 0 ((D.updateBox (k + 1) ρ₂ r' T).r (k + 1))))) δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν ∧
+        (P' '' paramCube (Ioc 0 a') (S ×ˢ (closedBall 0 δ₁' ∩ H))
+          ((D.updateBox (k + 1) ρ₂ r' T).r (k + 1))) δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν ∧
       (∀ p ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁',
         MapsTo (Γ' p.1 p.2.1 p.2.2) (closedBall 0 ρ₂) (closedBall 0 r')) ∧
       (∀ τ ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ s ∈ Icc 0 a',
@@ -432,7 +432,7 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
         (Function.update τ (Fin.last (k + 1)) s (Fin.last k).castSucc,
             m (Fin.init (Function.update τ (Fin.last (k + 1)) s), y.1), y.2) =
           (τ (Fin.last k).castSucc, m (Fin.init τ, y.1), y.2)) ∧
-      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ ((S ×ˢ (closedBall 0 δ₁' ∩ H)) ×ˢ closedBall 0 r'),
+      ∀ q ∈ paramCube (Icc 0 a') (S ×ˢ (closedBall 0 δ₁' ∩ H)) r',
         ((P' q).2.2 (Fin.last (k + 1))).1 ∈ O := by
   have hρ' := hs.ρ'_pos
   have hU := hs.mem_unstableSet_iff
@@ -490,8 +490,7 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
   refine ⟨ρ₂, δ₁', hδ₁', τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, hρ₂, hr'.1, hr'.2, hbox,
     hread'',
     { hs with
-      isParamChart := by
-        simpa only [paramCube_def] using hs.isParamChart.mono (hP.isCompact.prod
+      isParamChart := hs.isParamChart.mono (hP.isCompact.prod
           ((isCompact_closedBall _ _).inter_right H.isClosed_of_finiteDimensional))
           (prod_mono subset_rfl inter_subset_left)
       hasChainExitGraphs := hs.hasChainExitGraphs.mono (prod_mono subset_rfl inter_subset_left)
@@ -505,7 +504,7 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
     fun τ _ s _ y _ ↦ by
       rw [Function.update_of_ne (Fin.castSucc_ne_last _), Fin.init_update_last],
     fun q hq ↦ hO' q (paramCube_mono subset_rfl (prod_mono subset_rfl inter_subset_left) le_rfl
-      (by rw [paramCube_def]; exact hq))⟩
+      hq)⟩
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- The fields of the data after a step of the induction: replacing the entrance radius, the
@@ -637,7 +636,7 @@ inductive IsGluingTower (x : ℕ → M) (S₀ : Set (D.B 0).stable) : ∀ (_ : �
       (hgc : D.IsGluingChart Γ 0 a S₀ G P S₀ (fun q ↦ q.2)
         (fun c ↦ (D.B 0).readStable (c.2.2 0).1) γ h T₀)
       (hcov : ∀ c ∈ D.paramChains Γ (Icc 0 a) 1, (D.B 0).readStable (c.2.2 0).1 ∈ S₀ →
-        ∃ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S₀ ×ˢ closedBall 0 (D.r 0)), P q = c) :
+        ∃ q ∈ paramCube (Icc 0 a) S₀ (D.r 0), P q = c) :
       IsGluingTower x S₀ w D.ρ₀ D.r D.T Γ 0 a S₀ G P S₀ (fun q ↦ q.2)
         (fun c ↦ (D.B 0).readStable (c.2.2 0).1) γ h T₀
   /-- The step through box `k + 1` from a chart through the first `k + 1` boxes. -/
@@ -679,8 +678,8 @@ inductive IsGluingTower (x : ℕ → M) (S₀ : Set (D.B 0).stable) : ∀ (_ : �
       (hbox : IsBoxFlow (D.Φ (k + 1)) r')
       (hread : MapsTo (D.B (k + 1)).addL (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
         closedBall (0 : (D.B (k + 1)).unstable) r') (D.B (k + 1)).q.target)
-      (hNP' : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ ((S ×ˢ (closedBall 0 δ₁' ∩ H)) ×ˢ
-        closedBall 0 r'), ((P' q).2.2 (Fin.last (k + 1))).1 ∈ N)
+      (hNP' : ∀ q ∈ paramCube (Icc 0 a') (S ×ˢ (closedBall 0 δ₁' ∩ H)) r',
+        ((P' q).2.2 (Fin.last (k + 1))).1 ∈ N)
       (hN : ∀ y ∈ N, ∀ s, negGradientFlow g hf s y ∈ N → pr ((D.B (k + 1)).readStable y) ∈ H →
         pr ((D.B (k + 1)).readStable (negGradientFlow g hf s y)) ∈ H → s = 0) :
       IsGluingTower x S₀ (Function.update w k ((D.B k).q.symm ((D.B k).unstableEquivKer z)))
@@ -850,10 +849,11 @@ entrance point into box `0` of `P q` has its stable reading in `S₀` for every 
 cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)`. -/
 theorem readStable_mem_of_mem
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
-    ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
+    ∀ q ∈ (paramCube (Icc 0 a) S (r k) : Set (_ × _ × (D.B k).unstable)),
       (D.B 0).readStable ((P q).2.2 0).1 ∈ S₀ := by
   obtain ⟨ψ, hμ, hm⟩ := ht.exists_readStable_eq_and_mem
-  rintro ⟨τ, y, v⟩ ⟨hτ, hy, hv⟩
+  rintro ⟨τ, y, v⟩ hq
+  obtain ⟨hτ, hy, hv⟩ := mk_mem_paramCube.1 hq
   rw [← hμ, ht.isGluingChart.hasChainExitGraphs.apply_eq τ hτ y hy v hv]
   exact hm τ hτ y hy
 
@@ -928,7 +928,7 @@ theorem exists_eq_of_mem_paramChains_zero {G : Set (Chains M (0 + 1))}
     (hc : c ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ
       (Icc 0 a) 1)
     (h0 : (D.B 0).readStable (c.2.2 0).1 ∈ S₀) :
-    ∃ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r 0)), P q = c := by
+    ∃ q ∈ paramCube (Icc 0 a) S (r 0), P q = c := by
   cases ht with
   | zero _ hcov => exact hcov c hc h0
 
@@ -967,8 +967,9 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
   | zero hgc hcov =>
     refine ⟨1, one_pos, fun _ ↦ univ, fun j hj ↦ absurd hj (Nat.not_lt_zero _), fun _ ↦ univ,
       fun j hj ↦ absurd hj (Nat.not_lt_zero _), fun c hc _ _ _ h0 ↦ ?_⟩
-    obtain ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, rfl⟩ := hcov c hc h0
-    have h1 := hgc.isParamChart.snd_fst _ (mk_mem_paramCube.2 ⟨hτ, hy, hv⟩)
+    obtain ⟨⟨τ, y, v⟩, hq, rfl⟩ := hcov c hc h0
+    obtain ⟨hτ, hy, hv⟩ := mk_mem_paramCube.1 hq
+    have h1 := hgc.isParamChart.snd_fst _ hq
     refine ⟨0, rfl, fun _ _ ↦ rfl, fun _ ↦ by simpa using hε, ?_, y, hy, v, hv, ?_⟩ <;>
       rw [Chains.flowMove_zero, h1]
     exact hτ
@@ -1108,8 +1109,8 @@ a value of the chart before the step (`BoxChainData.IsSuccChart.exists_init_eq`)
 the induction. -/
 theorem forall_eq_zero_of_apply_eq_flowMove
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) :
-    ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
-    ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)),
+    ∀ q ∈ (paramCube (Icc 0 a) S (r k) : Set (_ × _ × (D.B k).unstable)),
+    ∀ q' ∈ (paramCube (Icc 0 a) S (r k) : Set (_ × _ × (D.B k).unstable)),
     ∀ t : ℕ → ℝ, P q' = (P q).flowMove (negGradientFlow g hf) t →
       ∀ j, 0 < j → j ≤ k → t j = 0 := by
   induction ht with
@@ -1120,10 +1121,10 @@ theorem forall_eq_zero_of_apply_eq_flowMove
     intro q hq q' hq' t hPq
     -- The slice coordinate of the entrance point into box `k + 1` of a value of `P'` is recorded
     -- by its member, and lies in `H`.
-    have hslice : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ ((S ×ˢ (closedBall 0 δ₁' ∩ H)) ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) r'),
+    have hslice : ∀ q ∈ (paramCube (Icc 0 a') (S ×ˢ (closedBall 0 δ₁' ∩ H)) r' :
+        Set (_ × _ × (D.B (k + 1)).unstable)),
         pr ((D.B (k + 1)).readStable ((P' q).2.2 (Fin.last (k + 1))).1) ∈ H := fun q hq ↦
-      hs.pr_readStable_snd_last_eq q (by rw [paramCube_def]; exact hq) ▸ hq.2.1.2.2
+      hs.pr_readStable_snd_last_eq q hq ▸ (mem_paramCube.1 hq).2.1.2.2
     -- The entrance point of `P' q'` is that of `P' q` moved by `t (k + 1)`; so that time is `0`.
     have he : ((P' q').2.2 (Fin.last (k + 1))).1 =
         negGradientFlow g hf (t (k + 1)) ((P' q).2.2 (Fin.last (k + 1))).1 := by
@@ -1131,23 +1132,19 @@ theorem forall_eq_zero_of_apply_eq_flowMove
     have htk1 : t (k + 1) = 0 :=
       hN _ (hNP' q hq) _ (he ▸ hNP' q' hq') (hslice q hq) (he ▸ hslice q' hq')
     -- The first `k + 1` pieces are values of `P` on its cube, one moved from the other by `t`.
-    obtain ⟨v, hv, hf₁, hp₁⟩ := hs.exists_init_eq q (by rw [paramCube_def]; exact hq)
-    obtain ⟨v', hv', hf₁', hp₁'⟩ := hs.exists_init_eq q' (by rw [paramCube_def]; exact hq')
+    obtain ⟨v, hq₁, hf₁, hp₁⟩ :=
+      hs.exists_mem_paramCube_init_eq ha'a (prod_subset_preimage_fst _ _) q hq
+    obtain ⟨v', hq₁', hf₁', hp₁'⟩ :=
+      hs.exists_mem_paramCube_init_eq ha'a (prod_subset_preimage_fst _ _) q' hq'
     have hgc := hprev.isGluingChart
-    have hq₁ : (Fin.init q.1, q.2.1.1, v) ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ
-        (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)) :=
-      ⟨fun j _ ↦ Icc_subset_Icc_right ha'a (hq.1 j.castSucc trivial), hq.2.1.1, hv⟩
-    have hq₁' : (Fin.init q'.1, q'.2.1.1, v') ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ
-        (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)) :=
-      ⟨fun j _ ↦ Icc_subset_Icc_right ha'a (hq'.1 j.castSucc trivial), hq'.2.1.1, hv'⟩
     refine fun j hj hjk ↦ (Nat.lt_or_eq_of_le hjk).elim
       (fun hjk ↦ ih _ hq₁ _ hq₁' t ?_ j hj (Nat.le_of_lt_succ hjk)) fun hjk ↦ hjk ▸ htk1
-    have hτ := hs.isParamChart.snd_fst q (by rwa [r_updateBox_self, paramCube_def])
-    have hτ' := hs.isParamChart.snd_fst q' (by rwa [r_updateBox_self, paramCube_def])
+    have hτ := hs.isParamChart.snd_fst q (by rwa [r_updateBox_self])
+    have hτ' := hs.isParamChart.snd_fst q' (by rwa [r_updateBox_self])
     refine Prod.ext ?_ (Prod.ext ?_ ?_)
     · rw [Chains.flowMove_fst, ← hf₁', ← hf₁, hPq, Chains.flowMove_fst]
-    · rw [hgc.isParamChart.snd_fst _ (by rw [paramCube_def]; exact hq₁'), Chains.flowMove_snd_fst,
-        hgc.isParamChart.snd_fst _ (by rw [paramCube_def]; exact hq₁), ← hτ', hPq,
+    · rw [hgc.isParamChart.snd_fst _ hq₁', Chains.flowMove_snd_fst, hgc.isParamChart.snd_fst _ hq₁,
+        ← hτ', hPq,
         Chains.flowMove_snd_fst, hτ]
       funext j
       simp only [Fin.init, Fin.val_castSucc]
@@ -1167,8 +1164,7 @@ the partner that `BoxChainData.IsGluingTower.exists_eq_negGradientFlow_of_mem_pa
 to a chain near the broken chain is one point of the cube. -/
 theorem eq_of_apply_eq_flowMove (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
     {q q' : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable}
-    (hq : q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)))
-    (hq' : q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)))
+    (hq : q ∈ paramCube (Icc 0 a) S (r k)) (hq' : q' ∈ paramCube (Icc 0 a) S (r k))
     {t : ℕ → ℝ} (ht0 : t 0 = 0) (htk : t (k + 1) = 0)
     (hPq : P q' = (P q).flowMove (negGradientFlow g hf) t) : q' = q := by
   have h0 : ∀ j ≤ k + 1, t j = (0 : ℕ → ℝ) j := fun j hj ↦ by
@@ -1178,7 +1174,6 @@ theorem eq_of_apply_eq_flowMove (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a 
     · exact ht.forall_eq_zero_of_apply_eq_flowMove q hq q' hq' t hPq j hj0 (Nat.le_of_lt_succ hj)
     · exact htk
   rw [Chains.flowMove_congr _ h0, Chains.flowMove_zero] at hPq
-  rw [← paramCube_def] at hq hq'
   exact ht.isGluingChart.isParamChart.injOn hq' hq hPq
 
 end IsGluingTower
