@@ -189,10 +189,8 @@ theorem imInnerDeviation_apply_smul
 theorem re_inner_imInnerDeviation_apply (hσ : ∀ v, σ v v = 0)
     (h : ∀ v w, σ v w + σ (I • v) (I • w) = 2 * (⟪v, w⟫_ℂ).im) (v w : F) :
     (⟪imInnerDeviation σ v, w⟫_ℂ).re = -(⟪v, imInnerDeviation σ w⟫_ℂ).re := by
-  have hanti : σ w (I • v) = -σ (I • v) w := by
-    have := hσ (w + I • v)
-    simp [hσ] at this
-    linarith
+  have hanti : σ w (I • v) = -σ (I • v) w :=
+    (LinearMap.IsAlt.neg (B := σ.toLinearMap₁₂) hσ (I • v) w).symm
   have key (x y : F) : (⟪x, y⟫_ℂ).re = (⟪x, I • y⟫_ℂ).im := by
     simpa [real_inner_eq_re_inner] using
       (imInnerSymplecticForm_apply_ofComplexModule_eq_inner x y).symm
@@ -213,10 +211,7 @@ theorem re_inner_imInnerDeviation_apply (hσ : ∀ v, σ v v = 0)
 theorem im_inner_imInnerDeviation_apply_eq_im_inner_apply_imInnerDeviation
     (hσ : ∀ v, σ v v = 0) (v w : F) :
     (⟪imInnerDeviation σ v, w⟫_ℂ).im = (⟪v, imInnerDeviation σ w⟫_ℂ).im := by
-  have hanti : σ w v = -σ v w := by
-    have := hσ (v + w)
-    simp [hσ] at this
-    linarith
+  have hanti : σ w v = -σ v w := (LinearMap.IsAlt.neg (B := σ.toLinearMap₁₂) hσ v w).symm
   rw [← inner_conj_symm v, conj_im, im_inner_imInnerDeviation_apply,
     im_inner_imInnerDeviation_apply, hanti, ← inner_conj_symm w v, conj_im]
   ring

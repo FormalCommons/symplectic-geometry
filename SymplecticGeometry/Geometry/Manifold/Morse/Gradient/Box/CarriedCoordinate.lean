@@ -155,6 +155,23 @@ theorem flowTransition_neg_mgradient_self_of_negGradientFlow_eq {E : Type*}
     flowTransition (-mgradient 𝓘(ℝ, E) f) h τ z z = p := by
   rw [flowTransition_self, flowOf_neg_mgradient_eq_negGradientFlow g hf, hz]
 
+/-- **A transition of the negative gradient flow is continuous at its base point.** If the
+negative gradient flow carries `z` to `p` at time `τ`, then for every `h : M → ℝ` the transition
+`flowTransition (-∇f) h τ z` tends to `p` at `z`. -/
+theorem tendsto_flowTransition_neg_mgradient {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {M : Type*}
+    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
+    (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+    {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (h : M → ℝ) {τ : ℝ} {z p : M}
+    (hz : negGradientFlow g hf τ z = p) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    Tendsto (flowTransition (-mgradient 𝓘(ℝ, E) f) h τ z) (𝓝 z) (𝓝 p) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hv := contMDiff_neg_mgradient_one hf
+  rw [← flowTransition_neg_mgradient_self_of_negGradientFlow_eq g hf h hz]
+  exact (continuousAt_flowTransition hv
+    ((isCompleteVectorField_of_compactSpace hv).mem_flowDomain _ _)).tendsto
+
 /-- **A transition of the negative gradient flow carries a local description of an invariant set
 back along the flow.** Let the negative gradient flow carry `z` at time `τ` to `p`, and let a
 predicate `P` hold near `p` exactly at the points of a set `s` that the flow leaves invariant.
@@ -173,17 +190,12 @@ theorem setOf_flowTransition_neg_mgradient_extChartAt_symm_eventuallyEq {E : Typ
       =ᶠ[𝓝 (extChartAt 𝓘(ℝ, E) z z)] (extChartAt 𝓘(ℝ, E) z).symm ⁻¹' s := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The transition carries the points near `z` to points near `p`, along orbits.
-  have hΨz : flowTransition (-mgradient 𝓘(ℝ, E) f) h τ z z = p :=
-    flowTransition_neg_mgradient_self_of_negGradientFlow_eq g hf h hz
-  have hv := contMDiff_neg_mgradient_one hf
-  have hΨ : ContinuousAt (flowTransition (-mgradient 𝓘(ℝ, E) f) h τ z) z :=
-    continuousAt_flowTransition hv ((isCompleteVectorField_of_compactSpace hv).mem_flowDomain _ _)
   have hlim : Tendsto
       (fun x ↦ flowTransition (-mgradient 𝓘(ℝ, E) f) h τ z ((extChartAt 𝓘(ℝ, E) z).symm x))
       (𝓝 (extChartAt 𝓘(ℝ, E) z z)) (𝓝 p) := by
-    have := (hΨ.comp_of_eq (continuousAt_extChartAt_symm (I := 𝓘(ℝ, E)) z)
-      (extChartAt_to_inv (I := 𝓘(ℝ, E)) z)).tendsto
-    rwa [comp_apply, extChartAt_to_inv, hΨz] at this
+    have := (continuousAt_extChartAt_symm (I := 𝓘(ℝ, E)) z).tendsto
+    rw [extChartAt_to_inv] at this
+    exact (tendsto_flowTransition_neg_mgradient g hf h hz).comp this
   refine Eventually.set_eq ?_
   filter_upwards [hlim.eventually hP] with x hx
   rw [mem_preimage, ← flowTransition_neg_mgradient_mem_iff g hf hs h τ z]
