@@ -42,7 +42,8 @@ the tree of rescaled differences of the points tending to `p`
 (`SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto`). These trees, at the
 finitely many points of collision, come along one subsequence from
 `SymplecticGeometry.Floer.exists_strictMono_forall_bubbleLevelTree_of_tendsto`. The resulting tree
-contains `T` and every `S b` as subtrees with their spheres; a level of `T` other than `i` gets
+contains `T` and every `S b` as subtrees with their spheres, the images of the `S b` being full
+subtrees that meet neither the image of `T` nor each other; a level of `T` other than `i` gets
 no new children; its spheres are attached; the constant levels of each tree of rescaled
 differences embed in it (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding`), each
 with at least two children; a level with a constant sphere has at least two children when this
@@ -319,6 +320,68 @@ theorem hang_parent_hangInr_of_parent_eq_some {b : s} {j j' : (S b).ι}
       (replaceLeaves_parent_replaceLeavesInr_of_parent_eq_some
         (a := (⟨b, rfl⟩ : {b' // q b' = q b})) hj)
 
+/-- No level of a tree `S b` is a level of `T` in `hang`. -/
+@[simp]
+theorem hangInr_ne_hangInl (b : s) (j : (S b).ι) (a : T.ι) :
+    T.hangInr i q hqw S P e hl hleaf b j ≠ T.hangInl i q hqw S P e hl hleaf a := by
+  by_cases hb : ∀ b', q b' = q b → b' = b
+  · rw [hangInr_apply_of_forall _ _ _ _ _ _ _ _ _ hb, hangInl_apply]
+    exact fun h ↦ graftInr_ne_graftInl _ _ _ _ _ _ _ _ _ (graftInl_injective _ _ _ _ _ _ h)
+  · rw [hangInr_apply_of_eq _ _ _ _ _ _ _ _ _ ⟨q b, (Nat.one_lt_card_fiber_iff q b).2 hb⟩ ⟨b, rfl⟩,
+      hangInl_apply]
+    exact graftInr_ne_graftInl _ _ _ _ _ _ _ _ _
+
+/-- Two levels of the trees `S b` are equal in `hang` exactly when they are levels of the same tree
+`S b` and equal there. -/
+@[simp]
+theorem hangInr_inj {b b' : s} {j : (S b).ι} {j' : (S b').ι} :
+    T.hangInr i q hqw S P e hl hleaf b j = T.hangInr i q hqw S P e hl hleaf b' j' ↔
+      b = b' ∧ j ≍ j' := by
+  refine ⟨fun h ↦ ?_, fun ⟨hb, hj⟩ ↦ by subst hb; rw [eq_of_heq hj]⟩
+  obtain rfl : b = b' := by
+    by_cases hb : ∀ c, q c = q b → c = b <;> by_cases hb' : ∀ c, q c = q b' → c = b'
+    · rw [hangInr_apply_of_forall _ _ _ _ _ _ _ _ _ hb,
+        hangInr_apply_of_forall _ _ _ _ _ _ _ _ _ hb'] at h
+      exact congrArg Subtype.val
+        ((graftInr_inj _ _ _ _ _ _).1 (graftInl_injective _ _ _ _ _ _ h)).1
+    · rw [hangInr_apply_of_forall _ _ _ _ _ _ _ _ _ hb, hangInr_apply_of_eq _ _ _ _ _ _ _ _ _
+        ⟨q b', (Nat.one_lt_card_fiber_iff q b').2 hb'⟩ ⟨b', rfl⟩] at h
+      exact (graftInl_ne_graftInr _ _ _ _ _ _ _ _ _ h).elim
+    · rw [hangInr_apply_of_eq _ _ _ _ _ _ _ _ _ ⟨q b, (Nat.one_lt_card_fiber_iff q b).2 hb⟩
+        ⟨b, rfl⟩, hangInr_apply_of_forall _ _ _ _ _ _ _ _ _ hb'] at h
+      exact (graftInr_ne_graftInl _ _ _ _ _ _ _ _ _ h).elim
+    · have hp := (Nat.one_lt_card_fiber_iff q b).2 hb
+      have hq : q b' = q b := by
+        rw [hangInr_apply_of_eq _ _ _ _ _ _ _ _ _ ⟨q b, hp⟩ ⟨b, rfl⟩, hangInr_apply_of_eq _ _ _ _ _
+          _ _ _ _ ⟨q b', (Nat.one_lt_card_fiber_iff q b').2 hb'⟩ ⟨b', rfl⟩] at h
+        exact (congrArg Subtype.val ((graftInr_inj _ _ _ _ _ _).1 h).1).symm
+      rw [hangInr_apply_of_eq _ _ _ _ _ _ _ _ _ ⟨q b, hp⟩ ⟨b, rfl⟩,
+        hangInr_apply_of_eq _ _ _ _ _ _ _ _ _ ⟨q b, hp⟩ ⟨b', hq⟩] at h
+      exact congrArg Subtype.val
+        ((replaceLeavesInr_inj _ _ _ _ _).1 (graftInr_injective _ _ _ _ _ _ _ h)).1
+  exact ⟨rfl, heq_of_eq ((T.hangInr i q hqw S P e hl hleaf b).injective h)⟩
+
+/-- **The children of a level of a tree `S b`** in `hang` are its children in `S b`. -/
+theorem hang_parent_eq_some_hangInr_iff {r : (T.hang i q hqw S P e hl hleaf).ι} {b : s}
+    {j : (S b).ι} :
+    (T.hang i q hqw S P e hl hleaf).parent r = some (T.hangInr i q hqw S P e hl hleaf b j) ↔
+      ∃ j', r = T.hangInr i q hqw S P e hl hleaf b j' ∧ (S b).parent j' = some j := by
+  refine ⟨fun h ↦ ?_, fun ⟨j', hr, hj'⟩ ↦ hr ▸ hang_parent_hangInr_of_parent_eq_some _ _ _ _ _ _ _ _
+    _ hj'⟩
+  by_cases hb : ∀ b', q b' = q b → b' = b
+  · rw [hangInr_apply_of_forall _ _ _ _ _ _ _ _ _ hb, hang_parent_eq] at h
+    rcases graft_parent_eq_some_graftInl_iff.1 h with ⟨y, rfl, hy⟩ | ⟨p, hp, -⟩
+    · obtain ⟨j', rfl, hj'⟩ := graft_parent_eq_some_graftInr_iff.1 hy
+      exact ⟨j', (hangInr_apply_of_forall _ _ _ _ _ _ _ _ _ hb j').symm,
+        by rwa [recenter_parent] at hj'⟩
+    · exact (graftInl_ne_graftInr _ _ _ _ _ _ _ _ _ hp).elim
+  · let p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}} :=
+      ⟨q b, (Nat.one_lt_card_fiber_iff q b).2 hb⟩
+    rw [hangInr_apply_of_eq _ _ _ _ _ _ _ _ _ p ⟨b, rfl⟩, hang_parent_eq] at h
+    obtain ⟨z, rfl, hz⟩ := graft_parent_eq_some_graftInr_iff.1 h
+    obtain ⟨j', rfl, hj'⟩ := replaceLeaves_parent_eq_some_replaceLeavesInr_iff.1 hz
+    exact ⟨j', (hangInr_apply_of_eq _ _ _ _ _ _ _ _ _ p ⟨b, rfl⟩ j').symm, hj'⟩
+
 /-- A level of `S b` other than its root keeps its bubbling point in `hang`. -/
 theorem hang_w_hangInr {b : s} {j : (S b).ι} (hj : j ≠ (S b).root) :
     (T.hang i q hqw S P e hl hleaf).w (T.hangInr i q hqw S P e hl hleaf b j) = (S b).w j := by
@@ -554,6 +617,8 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
 * a level of `T` other than `i` has no other children in `R` than its children in `T`;
 * each `S b` is a subtree of `R`, with the parents and spheres of its levels and the bubbling
   points of those other than its root;
+* the images of the trees `S b` meet neither the image of `T` nor each other, and each is a full
+  subtree of `R`: the children in `R` of a level of `S b` are the images of its children in `S b`;
 * the spheres `U` are attached;
 * when `y b` is the only point tending to `q b`, the root of `S b` is a child of `i` found at
   `q b`;
@@ -581,6 +646,8 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
       (∀ r a, R.parent r = some (ιT a) → a ≠ i → ∃ j, r = ιT j ∧ T.parent j = some a) ∧
       (∀ b j j', (S b).parent j = some j' → R.parent (ιS b j) = some (ιS b j')) ∧
       (∀ b j, j ≠ (S b).root → R.w (ιS b j) = (S b).w j) ∧ (∀ b j, U (ιS b j) = V b j) ∧
+      (∀ b j c, ιS b j ≠ ιT c) ∧ (∀ b b' j j', ιS b j = ιS b' j' → b = b') ∧
+      (∀ b j r, R.parent r = some (ιS b j) → ∃ j', (S b).parent j' = some j ∧ r = ιS b j') ∧
       R.IsAttached U ∧
       (∀ b, (∀ b', q b' = q b → b' = b) →
         R.parent (ιS b (S b).root) = some (ιT i) ∧ R.w (ιS b (S b).root) = q b) ∧
@@ -612,7 +679,12 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
     fun _ _ ↦ exists_eq_hangInl_of_hang_parent_eq_some T i q hqw S P e hl hleaf,
     fun _ _ _ ↦ hang_parent_hangInr_of_parent_eq_some T i q hqw S P e hl hleaf,
     fun _ _ ↦ hang_w_hangInr T i q hqw S P e hl hleaf,
-    hangSphere_hangInr T i q hqw S P e hl hleaf u V, isAttached_hangSphere hu hV hVq,
+    hangSphere_hangInr T i q hqw S P e hl hleaf u V, hangInr_ne_hangInl T i q hqw S P e hl hleaf,
+    fun _ _ _ _ h ↦ ((hangInr_inj T i q hqw S P e hl hleaf).1 h).1,
+    fun _ _ _ h ↦ by
+      obtain ⟨j', hr, hj'⟩ := (hang_parent_eq_some_hangInr_iff T i q hqw S P e hl hleaf).1 h
+      exact ⟨j', hj', hr⟩,
+    isAttached_hangSphere hu hV hVq,
     fun _ hb ↦ ⟨hang_parent_hangInr_root_of_forall T i q hqw S P e hl hleaf hb,
       hang_w_hangInr_root_of_forall T i q hqw S P e hl hleaf hb⟩,
     fun p hp ↦ ?_, fun hS x hT ↦ two_le_natCard_hang_of_hangSphere_eq
