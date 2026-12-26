@@ -172,33 +172,15 @@ theorem isHom_regZeroSetRelabelOrientationIso_hom (I : Finset A') :
     (EquivariantStructure.IsHom.inv (𝒜.isHom_regLocusRelabelOrientationIso_hom f hf k I)).restrict
     ((𝒜.relabel f hf).regZeroSet I) ((𝒜.relabel f hf).mapsTo_regLocusAct_regZeroSet I)
   let := 𝒜.regLocusChartedSpace (I.map f)
-  have h2 : EquivariantStructure.IsHom
-      ((((𝒜.regLocusOrientationSheafEquivariantStructure k (I.map f)).comap
-          (MulEquiv.piFinsetMap Γ f I).toMonoidHom).pullback
-        (ofHom (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)).toContinuousMap)
-        (𝒜.setCongr_regLocus_relabel_regLocusAct f hf I)).comap (MonoidHom.id _) |>.pullback
-          (ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSet I)))
-          (fun g x ↦ by
-            exact ofHom_subtypeVal_restrictAction (Y := TopCat.of ((𝒜.relabel f hf).regLocus I))
-              ((𝒜.relabel f hf).regLocusAct I) _
-              ((𝒜.relabel f hf).mapsTo_regLocusAct_regZeroSet I) g x))
-      ((((𝒜.regLocusOrientationSheafEquivariantStructure k (I.map f)).comap
-          (MonoidHom.id _)).pullback (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet (I.map f))))
-          (fun g x ↦ by
-            exact ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus (I.map f)))
-              (𝒜.regLocusAct (I.map f)) _ (𝒜.mapsTo_regLocusAct_regZeroSet (I.map f)) g x)).comap
-          (MulEquiv.piFinsetMap Γ f I).toMonoidHom |>.pullback
-        (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)
-        (𝒜.regZeroSetRelabelHomeomorph_restrictAction f hf I))
-      ((Sheaf.pullbackCompIsoOfComm _
-        (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I)).hom.app
-          (orientationSheaf k (𝒜.regLocus (I.map f))
-            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (I.map f))))) :=
-    EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app _ _ _ _ _ rfl
-  rw [EquivariantStructure.comap_id, EquivariantStructure.comap_id] at h2
+  have h2 := EquivariantStructure.IsHom.restrict_pullbackCompIsoOfComm_hom_app_of_comm
+    (π := (MulEquiv.piFinsetMap Γ f I).toMonoidHom)
+    (𝒜.setCongr_regLocus_relabel_regLocusAct f hf I)
+    (𝒜.regLocusOrientationSheafEquivariantStructure k (I.map f))
+    ((𝒜.relabel f hf).mapsTo_regLocusAct_regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet (I.map f))
+    (𝒜.regZeroSetRelabelHomeomorph_restrictAction f hf I)
+    (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I)
   rw [regZeroSetRelabelOrientationIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
     Iso.app_hom]
-  simp only [EquivariantStructure.restrict_def] at h1 ⊢
   exact h1.comp h2
 
 end CommRing
