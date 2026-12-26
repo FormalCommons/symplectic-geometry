@@ -55,6 +55,9 @@ and the composed centres of a level whose root converges to `z` tend to `z`
 
 ## Main results
 
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit.isLevelOrNeckLimit`: points
+  placed in the levels of `S` with maps that `f` carries to the spheres of `T` are placed in `T`
+  through `f`;
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_mem_Z`:
   the three cases for a bubbling point of a chart limit read through any Möbius chart;
 * `exists_pos_forall_exists_strictMono_comp_level_of_mem_Z`: the same along a further
@@ -162,6 +165,27 @@ theorem isLevelOrNeckLimit_compStrictMono_iff {χ : ℕ → ℕ} (hχ : StrictMo
   simp only [levelCoord_compStrictMono, compStrictMono_Z, compStrictMono_s',
     compStrictMono_toBubbleLevelTree, Function.comp_apply]
 
+/-- **A placement in the levels of `S` is a placement in a tree that carries them.** Let `f` send
+the levels of `S` to those of `T`, keeping the points of the levels other than the root and the
+parent relation, and carrying the maps `V` given for the levels of `S` to the spheres `U` of `T`.
+Points placed in `S` with `V` along a subsequence `φ`
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit`) are placed in `T` through
+`f`. -/
+theorem IsLevelOrNeckSphereLimit.isLevelOrNeckLimit {V : S.ι → OnePoint ℂ → M}
+    (h : S.IsLevelOrNeckSphereLimit V φ Y v) (hφ : Tendsto φ atTop atTop)
+    (hfw : ∀ j ≠ S.root, T.w (f j) = S.w j)
+    (hfp : ∀ i j, S.parent j = Option.some i → T.parent (f j) = Option.some (f i))
+    (hfU : ∀ j, U (f j) = V j) : S.IsLevelOrNeckLimit T U f φ Y v := by
+  rw [isLevelOrNeckSphereLimit_iff] at h
+  rw [isLevelOrNeckLimit_iff]
+  rcases h with ⟨i, q, hq, hi, hv⟩ | ⟨hr, hv⟩ | ⟨i, j, hij, hi, hj, hvi, hvj⟩
+  · exact .inl ⟨i, q, hq, hi, (hfU i).symm ▸ hv⟩
+  · exact .inr (.inl ⟨hr, (hfU _).symm ▸ hv⟩)
+  · have hj₀ : j ≠ S.root := fun h ↦ by simp [h] at hij
+    -- The centres of a level converge to its point.
+    exact .inr (.inr ⟨i, j, hij, hfp i j hij, hfw j hj₀, hi,
+      (S.isBubbleLevel j).tendsto_center.comp hφ, hj, (hfU i).symm ▸ hvi, (hfU j).symm ▸ hvj⟩)
+
 end TauCeti.SmoothTwoForm.BubbleTreeLevels
 
 namespace SymplecticGeometry.Floer.Trajectory
@@ -235,14 +259,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_mem_Z {e : M → F}
   refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv c hc b₀ δ η v₀ ρ L hη z hz hzρ p T u S hSb
     hSa f hfw hfp hfu y hyz hy ↦ ?_⟩
   obtain ⟨φ, hφ, H⟩ := h b₀ hab hg hg' hv hc L hη hz hzρ S hSb hSa hyz hy
-  refine ⟨φ, hφ, fun k ↦ SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_iff.2 ?_⟩
-  rcases H k with ⟨i, q, hq, hi, hvk⟩ | ⟨hr, hvr⟩ | ⟨i, j, hij, -, hi, hj, hvi, hvj⟩
-  · exact .inl ⟨i, q, hq, hi, (hfu i).symm ▸ hvk⟩
-  · exact .inr (.inl ⟨hr, (hfu _).symm ▸ hvr⟩)
-  · have hj₀ : j ≠ S.root := fun h ↦ by simp [h] at hij
-    exact .inr (.inr ⟨i, j, hij, hfp i j hij, hfw j hj₀, hi,
-      (S.isBubbleLevel j).tendsto_center.comp hφ.tendsto_atTop, hj, (hfu i).symm ▸ hvi,
-      (hfu j).symm ▸ hvj⟩)
+  exact ⟨φ, hφ, fun k ↦ (H k).isLevelOrNeckLimit hφ.tendsto_atTop hfw hfp hfu⟩
 
 /-- **The children at a bubbling point of a chart, in the levels and necks of a tree that carries
 the tree of spheres at that point, along any subsequence.** Let `σ` be a family of Floer data over
