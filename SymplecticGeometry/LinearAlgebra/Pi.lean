@@ -26,7 +26,9 @@ For an embedding `f : ι' ↪ ι` and a finite `s ⊆ ι'`, `LinearEquiv.piFinse
 `s` with values in `M (f i)` as a family on `s.map f`: it is `LinearEquiv.piCongrLeft` along
 `Finset.equivMap`, the linear version of Tau Ceti's `MulEquiv.piFinsetMap`, and
 `LinearEquiv.piFinsetMap_apply_mk` evaluates it at `f i` through Tau Ceti's
-`LinearEquiv.piCongrLeft_apply_apply`.
+`LinearEquiv.piCongrLeft_apply_apply`. `LinearEquiv.piFinsetMap_trans_piFinsetSdiff` says that
+relabelling commutes with splitting along `I ⊆ J`, as Tau Ceti's `MulEquiv.restrict₂_piFinsetMap`
+does for groups.
 
 For finite sets `I ⊆ J ⊆ K`, `LinearEquiv.piFinsetSdiffSdiff` splits a family over `K ∖ I`
 into its restrictions to `K ∖ J` and to `J ∖ I`: it is `LinearEquiv.piFinsetSdiff` for
@@ -165,6 +167,24 @@ theorem piFinsetSdiff_symm_apply_of_notMem (h : I ⊆ J)
     (p : (∀ i : I, M i) × ∀ i : (J \ I : Finset ι), M i) {j : J} (hj : (j : ι) ∉ I) :
     (piFinsetSdiff R M h).symm p j = p.2 ⟨j, Finset.mem_sdiff.2 ⟨j.property, hj⟩⟩ := by
   simp [hj]
+
+/-- **Relabelling commutes with splitting**: for an embedding `f : ι' ↪ ι` and `I ⊆ J`,
+relabelling a family on `J` along `f` and then splitting it along `f I ⊆ f J` agrees with
+splitting it along `I ⊆ J` and then relabelling the two parts, with `(J ∖ I).map f` read as
+`J.map f ∖ I.map f` (`Finset.map_sdiff`). It is the linear version of Tau Ceti's
+`MulEquiv.restrict₂_piFinsetMap`. -/
+theorem piFinsetMap_trans_piFinsetSdiff {ι' : Type*} [DecidableEq ι'] (f : ι' ↪ ι)
+    {I J : Finset ι'} (h : I ⊆ J) :
+    piFinsetMap R M f J ≪≫ₗ piFinsetSdiff R M (Finset.map_subset_map.2 h) =
+      piFinsetSdiff R (fun i ↦ M (f i)) h ≪≫ₗ
+        LinearEquiv.prodCongr (piFinsetMap R M f I)
+          (piFinsetMap R M f (J \ I) ≪≫ₗ piFinsetCongr R M (Finset.map_sdiff J I)) := by
+  refine LinearEquiv.ext fun x ↦ Prod.ext (funext fun ⟨i, hi⟩ ↦ ?_) (funext fun ⟨i, hi⟩ ↦ ?_)
+  · obtain ⟨a, ha, rfl⟩ := Finset.mem_map.1 hi
+    simp [piFinsetMap_apply_mk R M f _ _ ha, piFinsetMap_apply_mk R M f _ _ (h ha)]
+  · obtain ⟨a, ha, rfl⟩ := Finset.mem_map.1 (show i ∈ (J \ I).map f by rwa [Finset.map_sdiff])
+    simp [piFinsetMap_apply_mk R M f _ _ ha,
+      piFinsetMap_apply_mk R M f _ _ (Finset.mem_sdiff.1 ha).1]
 
 /-- **The splitting of a family over `K ∖ I` along `I ⊆ J ⊆ K`**: the linear equivalence
 `(∀ i : K ∖ I, M i) ≃ (∀ i : K ∖ J, M i) × (∀ i : J ∖ I, M i)` that takes the restrictions to

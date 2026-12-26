@@ -129,13 +129,7 @@ theorem orientationSplitting_trans_congr_orientationPiFinsetMap (h : I ⊆ J) :
     ← LinearEquiv.baseChange_trans, ← LinearEquiv.orientationModuleEquiv_trans,
     ← LinearEquiv.orientationModuleEquiv_trans]
   congr 3
-  refine LinearEquiv.ext fun x ↦ Prod.ext (funext fun ⟨i, hi⟩ ↦ ?_) (funext fun ⟨i, hi⟩ ↦ ?_)
-  · obtain ⟨a, ha, rfl⟩ := Finset.mem_map.1 hi
-    simp [LinearEquiv.piFinsetMap_apply_mk ℝ E f _ _ ha,
-      LinearEquiv.piFinsetMap_apply_mk ℝ E f _ _ (h ha)]
-  · obtain ⟨a, ha, rfl⟩ := Finset.mem_map.1 (show i ∈ (J \ I).map f by rwa [Finset.map_sdiff])
-    simp [LinearEquiv.piFinsetMap_apply_mk ℝ E f _ _ ha,
-      LinearEquiv.piFinsetMap_apply_mk ℝ E f _ _ (Finset.mem_sdiff.1 ha).1]
+  exact (LinearEquiv.piFinsetMap_trans_piFinsetSdiff ℝ E f h).symm
 
 /-- **The relabelling of orientation lines commutes with their Koszul-signed splittings**, for
 `I ⊆ J`. Splitting `k ⊗ o(∏_(α ∈ J) E_(f α))` by `orientationSplittingKoszul` along `I ⊆ J` and
@@ -162,10 +156,6 @@ theorem orientationSplittingKoszul_trans_congr_orientationPiFinsetMap (h : I ⊆
     LinearEquiv.smulOfUnit_apply, map_smul]
   rw [← key, hI, hJI]
   congr 1
-  -- The exchange of the two factors is natural.
-  induction (orientationSplitting (fun α ↦ ρ (f α)) k h).toLinearEquiv y using
-    TensorProduct.inductionOn with
-  | tmul a b => simp only [TensorProduct.comm_tmul, TensorProduct.congr_tmul]
-  | add a b ha hb => simp only [map_add, ha, hb]
+  exact TensorProduct.map_comm _ _ _
 
 end Representation
