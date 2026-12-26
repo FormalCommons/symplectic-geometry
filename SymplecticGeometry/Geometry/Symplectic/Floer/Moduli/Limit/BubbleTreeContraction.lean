@@ -449,13 +449,14 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
     · exact hstab b hb' hb
 
 /-- **A subtree that avoids the root passes to a contraction of the root.** Let `f` map the levels
-of `T'` injectively onto every level of `T` other than its root, with `T'.parent b = some b'`
-exactly when `T.parent (f b) = some (f b')`, as `exists_root_contraction` gives. Let `ι` embed the
-levels of a tree `S` into those of `T`, sending the parent of a level to the parent of its image
-and the root of `S` to a level other than the root of `T`. Then `ι` factors as `f ∘ ι'`, where `ι'`
-sends the parent of a level to the parent of its image, the levels of `S` other than its root to
-levels other than the root of `T'`, and, when every child in `T` of a level `ι j` is the image of a
-child of `j`, every child in `T'` of a level `ι' j` to the image of a child of `j`. -/
+of `T'` injectively to those of `T`, reaching every level other than the root, with
+`T'.parent b = some b'` exactly when `T.parent (f b) = some (f b')`, as `exists_root_contraction`
+gives. Let `ι` embed the levels of a tree `S` into those of `T`, sending the parent of a level to
+the parent of its image and the root of `S` to a level other than the root of `T`. Then `ι`
+factors as `f ∘ ι'`, where `ι'` sends the parent of a level to the parent of its image, the
+levels of `S` other than its root to levels other than the root of `T'`, and, when every child in
+`T` of a level `ι j` is the image of a child of `j`, every child in `T'` of a level `ι' j` to the
+image of a child of `j`. -/
 theorem exists_embedding_comp_eq {T' : BubbleLevelTree w₀} {w₁ : ℝ × ℝ} {S : BubbleLevelTree w₁}
     {f : T'.ι → T.ι} (hf : Function.Injective f) (hrange : ∀ a, a ≠ T.root → a ∈ Set.range f)
     (hpar : ∀ b b', T'.parent b = some b' ↔ T.parent (f b) = some (f b')) (ι : S.ι ↪ T.ι)
