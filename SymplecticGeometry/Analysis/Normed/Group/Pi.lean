@@ -62,7 +62,7 @@ theorem Fin.norm_append {α : Type*} [SeminormedAddGroup α] {m n : ℕ} (x : Fi
   simpa using Fin.dist_append x 0 y 0
 
 open scoped Topology in
-/-- **Small box parameters and nearby other parameters.** Let `T` be a set of pairs `(τ, w)`,
+/-- **Small nonnegative coordinates and a neighbourhood.** Let `T` be a set of pairs `(τ, w)`,
 with `τ` in `ι → ℝ` for a finite type `ι`, and every `τ l ≥ 0` on `T`. If a property holds for
 the points of `T` near a point `q₀` of `T` with `τ = 0`, then there are `a₁ > 0` and a
 neighbourhood `N` of the second entry of `q₀` such that it holds for every point `(τ, w)` of `T`
