@@ -88,7 +88,7 @@ points read in the chart.
 
 public section
 
-open Bundle Filter Function Metric Set Topology TauCeti TauCeti.Manifold
+open Bundle Filter Metric Set Topology TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
