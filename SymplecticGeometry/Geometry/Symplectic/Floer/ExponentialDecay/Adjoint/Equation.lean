@@ -9,14 +9,13 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjo
 public import TauCeti.Analysis.Sobolev.Cylinder.Periodization
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
 
 /-!
 # `C¹` weak annihilators solve the reflected adjoint equation
 
 Let `F` be a finite-dimensional complex inner product space and `a : ℝ × ℝ → F × F × F →L[ℝ] F`
-a continuous coefficield field on jets with principal part `b + i c`, so that its operator is
+a continuous coefficient field on jets with principal part `b + i c`, so that its operator is
 `D = ∂ₛ + i ∂ₜ + B` with `B z = a z ∘ inl`. If a `C¹` map `η : ℝ × ℝ → F` annihilates `D ξ` for
 the pairing `∫ Re ⟪·, ·⟫` over the plane, for every compactly supported smooth `ξ`, then `η` is
 a classical solution of the formal adjoint equation `-∂ₛ η + i ∂ₜ η + Bᵀ η = 0`, with `ᵀ` the
@@ -92,7 +91,7 @@ private theorem integral_fderiv_mul_add_mul_fderiv_eq_zero {f g : ℝ × ℝ →
   rw [h, neg_add_cancel]
 
 omit [FiniteDimensional ℂ F] in
-/-- The pairing of a coefficield field with principal part `b + i c`, applied to the jet of
+/-- The pairing of a coefficient field with principal part `b + i c`, applied to the jet of
 `g • w`, written out: the jet is `(g w, ∂ₛ g w, ∂ₜ g w)`. -/
 private theorem re_inner_apply_jet_smul_const (hab : ∀ z b c, a z (0, b, c) = b + I • c)
     {g : ℝ × ℝ → ℝ} (hg : Differentiable ℝ g) (w x : F) (z : ℝ × ℝ) :
@@ -108,6 +107,16 @@ private theorem re_inner_apply_jet_smul_const (hab : ∀ z b c, a z (0, b, c) = 
   simp only [add_re, mul_re, ofReal_re, ofReal_im, conj_re, conj_im, I_re, I_im, mul_im]
   ring
 
+/-- The left side `-∂ₛ η + i ∂ₜ η + Bᵀ η` of the formal adjoint equation is continuous. -/
+private theorem continuous_neg_fderiv_add_I_smul_fderiv_add_realAdjoint (ha : Continuous a)
+    (hη : ContDiff ℝ 1 η) :
+    Continuous fun z ↦ -fderiv ℝ η z (1, 0) + I • fderiv ℝ η z (0, 1) +
+      realAdjoint ((a z).comp (inl ℝ F (F × F))) (η z) := by
+  have hη' := hη.continuous_fderiv one_ne_zero
+  exact ((hη'.clm_apply continuous_const).neg.add
+    ((hη'.clm_apply continuous_const).const_smul I)).add
+    ((ContinuousLinearMap.realAdjoint (E := F) (G := F)).continuous.comp
+      (ha.clm_comp continuous_const) |>.clm_apply hη.continuous)
 
 /-- Integrated against `g`, the pairing of `w` with `-∂ₛ η + i ∂ₜ η + Bᵀ η` is the pairing of
 `η` with `a` applied to the jet of `g • w`. -/
@@ -148,13 +157,9 @@ private theorem integral_mul_re_inner_eq_integral_re_inner_apply_jet
       (hg.continuous.mul (hcont v u))).integrable_of_hasCompactSupport
       ((hgc.fderiv_apply (𝕜 := ℝ) u).mul_right.add hgc.mul_right)
   have hD : Continuous fun z ↦ (inner ℂ w (-fderiv ℝ η z (1, 0) + I • fderiv ℝ η z (0, 1) +
-      realAdjoint ((a z).comp (inl ℝ F (F × F))) (η z))).re := by
-    have hη' := hη.continuous_fderiv one_ne_zero
-    refine continuous_re.comp (continuous_const.inner ?_)
-    exact ((hη'.clm_apply continuous_const).neg.add
-      ((hη'.clm_apply continuous_const).const_smul I)).add
-      ((ContinuousLinearMap.realAdjoint (E := F) (G := F)).continuous.comp
-        (ha.clm_comp continuous_const) |>.clm_apply hη.continuous)
+      realAdjoint ((a z).comp (inl ℝ F (F × F))) (η z))).re :=
+    continuous_re.comp (continuous_const.inner
+      (continuous_neg_fderiv_add_I_smul_fderiv_add_realAdjoint ha hη))
   have h3 : Integrable fun z ↦ g z * (inner ℂ w (-fderiv ℝ η z (1, 0) +
       I • fderiv ℝ η z (0, 1) + realAdjoint ((a z).comp (inl ℝ F (F × F))) (η z))).re :=
     (hg.continuous.mul hD).integrable_of_hasCompactSupport hgc.mul_right
@@ -181,12 +186,7 @@ theorem neg_fderiv_add_I_smul_fderiv_add_realAdjoint_eq_zero
       realAdjoint ((a z).comp (inl ℝ F (F × F))) (η z) = 0 := by
   set D : ℝ × ℝ → F := fun z ↦ -fderiv ℝ η z (1, 0) + I • fderiv ℝ η z (0, 1) +
     realAdjoint ((a z).comp (inl ℝ F (F × F))) (η z) with hD
-  have hη' := hη.continuous_fderiv one_ne_zero
-  have hDc : Continuous D :=
-    ((hη'.clm_apply continuous_const).neg.add
-      ((hη'.clm_apply continuous_const).const_smul I)).add
-      ((ContinuousLinearMap.realAdjoint (E := F) (G := F)).continuous.comp
-        (ha.clm_comp continuous_const) |>.clm_apply hη.continuous)
+  have hDc : Continuous D := continuous_neg_fderiv_add_I_smul_fderiv_add_realAdjoint ha hη
   have hw (w : F) : (fun z ↦ (inner ℂ w (D z)).re) = 0 := by
     have hc : Continuous fun z ↦ (inner ℂ w (D z)).re :=
       continuous_re.comp (continuous_const.inner hDc)
@@ -198,9 +198,43 @@ theorem neg_fderiv_add_I_smul_fderiv_add_realAdjoint_eq_zero
   have h0 := congrFun (hw (D z)) z
   simp only [Pi.zero_apply] at h0
   have h1 : ‖D z‖ ^ 2 = 0 := by
-    rw [← inner_self_eq_norm_sq (𝕜 := ℂ)]
+    rw [← inner_self_eq_norm_sq (𝕜 := ℂ), RCLike.re_to_complex]
     exact h0
   exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h1)
+
+/-- **`C¹` weak annihilators solve the reflected adjoint equation.** Let `a` be a continuous
+coefficient field on jets with principal part `b + i c`, and let `η` be a `C¹` map with
+`∫ Re ⟪η, a (jet ξ)⟫ = 0` over the plane for every smooth compactly supported `ξ`. Then `η ∘ ρ`,
+for `ρ (s, t) = (-s, t)`, solves the equation of the reflected adjoint field `a†` of `a`:
+`a† z (jet (η ∘ ρ) z) = 0` for every `z`. -/
+theorem reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero
+    (hab : ∀ z b c, a z (0, b, c) = b + I • c) (ha : Continuous a) (hη : ContDiff ℝ 1 η)
+    (h : ∀ ξ : ℝ × ℝ → F, ContDiff ℝ ∞ ξ → HasCompactSupport ξ →
+      ∫ z, (inner ℂ (η z) (a z (jet ξ z))).re = 0) (z : ℝ × ℝ) :
+    reflectedAdjointCoeff a z (jet (fun w ↦ η (-w.1, w.2)) z) = 0 := by
+  rw [reflectedAdjointCoeff_apply, jet_comp_neg_fst]
+  exact neg_fderiv_add_I_smul_fderiv_add_realAdjoint_eq_zero hab ha hη h (-z.1, z.2)
+
+/-- **`C¹` weak annihilators on the cylinder solve the reflected adjoint equation.** Let `a` be a
+continuous coefficient field on jets with principal part `b + i c` and of period one in `t`, and
+let `η` be a `C¹` map of period one in `t` with `∫ Re ⟪η, a (jet ξ)⟫ = 0` over the strip
+`ℝ × [0, 1]` for every test section `ξ` of the cylinder. Then `η ∘ ρ`, for `ρ (s, t) = (-s, t)`,
+solves the equation of the reflected adjoint field `a†` of `a`: `a† z (jet (η ∘ ρ) z) = 0` for
+every `z`. -/
+theorem reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero_of_forall_testSection
+    (hab : ∀ z b c, a z (0, b, c) = b + I • c) (ha : Continuous a)
+    (hper : ∀ s t, a (s, t + 1) = a (s, t)) (hη : ContDiff ℝ 1 η)
+    (hηper : ∀ s t, η (s, t + 1) = η (s, t))
+    (h : ∀ ξ ∈ CylinderSobolev.testSection F,
+      ∫ z, (inner ℂ (η z) (a z (jet ξ z))).re ∂stripMeasure = 0) (z : ℝ × ℝ) :
+    reflectedAdjointCoeff a z (jet (fun w ↦ η (-w.1, w.2)) z) = 0 := by
+  let : InnerProductSpace ℝ F := InnerProductSpace.rclikeToReal ℂ F
+  refine reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero hab ha hη (fun ξ hξ hξc ↦ ?_) z
+  have h' := CylinderSobolev.integral_inner_jet_eq_zero_of_forall_testSection ha hper
+    hη.continuous.locallyIntegrable hηper
+    (fun ξ hξ' ↦ by simpa only [real_inner_eq_re_inner, RCLike.re_to_complex] using h ξ hξ')
+    (hξ.of_le (by simp)) hξc
+  simpa only [real_inner_eq_re_inner, RCLike.re_to_complex] using h'
 
 end SymplecticGeometry.Floer
 

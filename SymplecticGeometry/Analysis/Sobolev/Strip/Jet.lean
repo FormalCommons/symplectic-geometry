@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Sobolev.Strip.Jet
 import Mathlib.MeasureTheory.Measure.Haar.Unique
+import TauCeti.Analysis.Calculus.FDeriv.Prod
 
 /-!
 # Norm bounds for jets on the strip
@@ -36,7 +37,8 @@ of `TauCeti/Analysis/Sobolev/Cylinder/Regularity.lean` proves a related bound, f
 applied to the jet and under the hypothesis `0 ≤ β ≤ 1`, by splitting `jet_smul_fst` with the
 triangle inequality. The proof of `TauCeti.StripSobolev.measurePreserving_neg_fst_strip` follows
 that of Tau Ceti's `TauCeti.StripSobolev.measurePreserving_add_strip`, with the reflection in
-place of the translation.
+place of the translation. `TauCeti.StripSobolev.jet_comp_neg_fst` reads the jet off Tau Ceti's
+`fderiv_comp_neg_fst_apply_mk_zero` and `fderiv_comp_neg_fst_apply_zero_mk`.
 
 The argument is standard and follows no particular published source.
 -/
@@ -70,14 +72,7 @@ is the jet of `ξ` at `ρ z` with the sign of its `∂ₛ` component reversed. -
 theorem jet_comp_neg_fst (ξ : ℝ × ℝ → V) (z : ℝ × ℝ) :
     jet (fun w ↦ ξ (-w.1, w.2)) z =
       (ξ (-z.1, z.2), -fderiv ℝ ξ (-z.1, z.2) (1, 0), fderiv ℝ ξ (-z.1, z.2) (0, 1)) := by
-  let ρ : (ℝ × ℝ) ≃L[ℝ] ℝ × ℝ :=
-    (ContinuousLinearEquiv.neg ℝ).prodCongr (ContinuousLinearEquiv.refl ℝ ℝ)
-  have h : fderiv ℝ (fun w ↦ ξ (-w.1, w.2)) z =
-      (fderiv ℝ ξ (-z.1, z.2)).comp (ρ : ℝ × ℝ →L[ℝ] ℝ × ℝ) :=
-    ρ.comp_right_fderiv (f := ξ) (x := z)
-  have h10 : fderiv ℝ ξ (-z.1, z.2) (-1, 0) = -fderiv ℝ ξ (-z.1, z.2) (1, 0) := by
-    rw [← map_neg, Prod.neg_mk, neg_zero]
-  simp [jet_apply, h, ρ, h10]
+  simp [jet_apply]
 
 open MeasureTheory Set in
 /-- The reflection `(s, t) ↦ (-s, t)` preserves the measure of the strip `ℝ × [0, 1]`. -/
