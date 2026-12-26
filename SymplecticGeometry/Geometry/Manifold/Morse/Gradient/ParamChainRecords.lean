@@ -985,9 +985,8 @@ theorem IsGluingTower.mem_paramChains_of_isPadEndsChart
       ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ (Icc 0 a₀)
         (n + 1) := by
   rw [(isPadEndsChart_def.1 he q).1]
-  exact ht.isGluingChart.isParamChart.mem_paramChains _ (by
-    rw [paramCube_def]
-    exact IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) ha hK he q)
+  exact ht.isGluingChart.isParamChart.mem_paramChains _
+    (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) ha hK he q)
 
 omit [TopologicalSpace Y] in
 variable {D} in
@@ -1062,8 +1061,9 @@ theorem IsGluingTower.fst_eq_and_snd_snd_zero_fst_eq_of_isBrokenEndChainsChart {
   -- The stable reading of the entrance point into box `0` lies in the base set `{y₀}`.
   have hS : (D.B 0).readStable ((e q : Chains M (n + 1)).2.2 0).1 = y₀ := by
     rw [← mem_singleton_iff, (isPadEndsChart_def.1 he.isPadEndsChart q).1]
-    exact ht.readStable_mem_of_mem _
-      (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size
+    exact ht.readStable_mem_of_mem _ (by
+      simpa only [paramCube_def] using
+        IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size
         he.subset_closedBall he.isPadEndsChart q)
   -- The piece of box `0` is broken, so it enters at the point read from `(y₀, 0)`.
   have hentr := BoxChainData.snd_snd_zero_fst_eq_read_of_mem_paramChains

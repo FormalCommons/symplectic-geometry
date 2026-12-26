@@ -136,11 +136,8 @@ theorem exists_chainLevelPoints_eq_flowTransition
   -- The chain `e q` is the value of `P` at a point of its cube.
   have hPe : (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) :=
     (isPadEndsChart_def.1 he.isPadEndsChart q).1
-  -- `IsPadEndsChart.mem_cube` still writes the cube out as a product of sets.
   obtain ⟨hfR, hR, hp, hent⟩ := hUP _
-    (by
-      rw [paramCube_def]
-      exact IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size
+    (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size
         he.subset_closedBall he.isPadEndsChart q) (hPe ▸ hq)
   rw [← hPe] at hfR hR hp hent
   -- The transition lies on the orbits of `e q`, on the level `lv i`, so it is the point there.
