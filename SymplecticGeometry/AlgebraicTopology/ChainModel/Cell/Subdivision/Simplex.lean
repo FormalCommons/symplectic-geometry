@@ -44,6 +44,9 @@ of the images of the final segments `{k, …, n}` under an equivalence.
 * `SymplecticGeometry.PLCell.simplexFlagVertex π k`: the vertex of the subdivision at its
   barycenter.
 * `SymplecticGeometry.PLCell.simplexFlag π`: the set of these vertices for `k = 0, …, n`.
+* `SymplecticGeometry.PLCell.simplexFlagCell π`: the `n`-cell of the triangulating complex of the
+  subdivision with vertex set `simplexFlag π`; its `k`-th vertex in increasing order is
+  `simplexFlagVertex π k` (`SymplecticGeometry.PLCell.vertexEmbedding_simplexFlagCell`).
 
 ## Main results
 
@@ -261,6 +264,26 @@ theorem exists_simplexFlag_eq {σ : Finset (simplex.{u} n).subdivision.triangula
   simp_rw [hv]
   rw [← Finset.mem_coe, ← σ.range_orderEmbOfFin hσc]
   rfl
+
+/-- The **cell of a flag**: the `n`-cell of the triangulating complex of the subdivided standard
+`n`-simplex whose vertices are the barycenters `simplexFlagVertex π k` of the faces
+`π '' {k, …, n}`, `k = 0, …, n`. -/
+def simplexFlagCell (π : Equiv.Perm (Fin (n + 1))) :
+    RealizationCell (simplex.{u} n).subdivision.triangulation.K n :=
+  ⟨⟨simplexFlag π, simplexFlag_mem_triangulation_K π⟩, card_simplexFlag π⟩
+
+/-- The vertex set of the cell of a flag is `simplexFlag π`. -/
+@[simp]
+theorem simplexFlagCell_val (π : Equiv.Perm (Fin (n + 1))) :
+    (simplexFlagCell.{u} π).val.val = simplexFlag π :=
+  (rfl)
+
+/-- The `k`-th vertex of the cell of a flag, in increasing order, is `simplexFlagVertex π k`, the
+barycenter of `π '' {k, …, n}`. -/
+@[simp]
+theorem vertexEmbedding_simplexFlagCell (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
+    (simplexFlagCell.{u} π).vertexEmbedding k = simplexFlagVertex π k :=
+  (congrFun (RealizationCell.coe_vertexEmbedding _) k).trans (orderEmbOfFin_simplexFlag π k)
 
 end PLCell
 

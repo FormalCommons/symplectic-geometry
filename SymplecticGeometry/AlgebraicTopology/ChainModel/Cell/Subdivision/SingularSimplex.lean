@@ -36,11 +36,6 @@ coordinates in the subdivision
 (`OrderedTriangulation.Retriangulation.coord_eq_linearCombination`); and
 `simplexHomeomorphToTop` keeps barycentric coordinates.
 
-## Main definitions
-
-* `SymplecticGeometry.PLCell.simplexFlagCell π`: the `n`-cell of the subdivided standard simplex
-  spanned by the flag of `π`.
-
 ## Main results
 
 * `SymplecticGeometry.PLCell.down_simplexHomeomorphToTop_affineSimplexMap_simplexFlagCell`: the
@@ -82,28 +77,6 @@ namespace SymplecticGeometry
 namespace PLCell
 
 variable {n : ℕ}
-
-/-- The **cell of a flag**: the `n`-cell of the triangulating complex of the subdivided standard
-`n`-simplex whose vertices are the barycenters `simplexFlagVertex π k` of the faces
-`π '' {k, …, n}`, `k = 0, …, n`. -/
-def simplexFlagCell (π : Equiv.Perm (Fin (n + 1))) :
-    RealizationCell (simplex.{u} n).subdivision.triangulation.K n :=
-  ⟨⟨simplexFlag π, simplexFlag_mem_triangulation_K π⟩, card_simplexFlag π⟩
-
-/-- The vertex set of the cell of a flag is `simplexFlag π`. -/
-@[simp]
-theorem simplexFlagCell_val (π : Equiv.Perm (Fin (n + 1))) :
-    (simplexFlagCell.{u} π).val.val = simplexFlag π :=
-  (rfl)
-
-/-- The `k`-th vertex of the cell of a flag, in increasing order, is `simplexFlagVertex π k`, the
-barycenter of `π '' {k, …, n}`. -/
-@[simp]
-theorem vertexEmbedding_simplexFlagCell (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
-    (simplexFlagCell.{u} π).vertexEmbedding k = simplexFlagVertex π k :=
-  (congrFun (Finset.orderEmbOfFin_unique (card_simplexFlag π)
-    (simplexFlagCell π).vertexEmbedding_mem (simplexFlagCell π).strictMono_vertexEmbedding) k).trans
-    (orderEmbOfFin_simplexFlag π k)
 
 /-- **The affine map of the cell of a flag is Tau Ceti's subdivision simplex.** The affine map of
 the standard simplex onto the cell `simplexFlagCell π`, followed by the triangulation
