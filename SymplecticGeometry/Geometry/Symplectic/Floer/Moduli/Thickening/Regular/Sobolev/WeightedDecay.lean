@@ -163,7 +163,8 @@ theorem det_shiftedLimitLoopAtBot_add_smul_ne_zero {δ μ : ℝ}
 
 /-- If the shifted limit loops at `+∞` of the shifts in `[0, δ]` are nondegenerate, then so are
 the loops `Φ.shiftedLimitLoopAtTop δ + δ' i` for `δ' ∈ [0, δ]`: they are the shifted loops of
-`δ - δ'`. This is the hypothesis at `+∞` of the decay of annihilators,
+`δ - δ'`. Through `isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero` this gives the
+hypothesis at `+∞` of the decay of annihilators,
 `Floer.exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero`. -/
 theorem det_shiftedLimitLoopAtTop_add_smul_ne_zero {δ : ℝ}
     (hdet : ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
@@ -177,7 +178,8 @@ theorem det_shiftedLimitLoopAtTop_add_smul_ne_zero {δ : ℝ}
 
 /-- If the shifted limit loops at `-∞` of the shifts in `[0, δ]` are nondegenerate, then so are
 the loops `Φ.shiftedLimitLoopAtBot δ - δ' i` for `δ' ∈ [0, δ]`: they are the shifted loops of
-`δ - δ'`. This is the hypothesis at `-∞` of the decay of annihilators,
+`δ - δ'`. Through `isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero` this gives the
+hypothesis at `-∞` of the decay of annihilators,
 `Floer.exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero`. -/
 theorem det_shiftedLimitLoopAtBot_sub_smul_ne_zero {δ : ℝ}
     (hdet : ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
