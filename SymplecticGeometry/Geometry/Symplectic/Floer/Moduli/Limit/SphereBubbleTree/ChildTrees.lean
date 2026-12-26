@@ -276,7 +276,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
     Finset.disjoint_coe.1 hD.disjoint,
     fun k hs ht ↦ hD.tendsto_infty k (Finset.mem_coe.not.2 hs) (Finset.mem_coe.not.2 ht),
     l, q, hVr' ▸ hl, nt, mt, hnm, hvn, hn, ψ, hψ, R, U, ιT, ιS, hH, h9,
-    h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, ?_, fun f hf ↦ k4 f hf,
+    h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, ?_, fun f hf ↦ ?_,
     fun P hPc hPu hPV X ↦ ?_⟩
   · refine k3 (fun b ↦ hVS b) (fun a ↦ hVS a) X fun c hc ↦ huS c ?_
     rintro rfl
@@ -286,9 +286,10 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
       (fun b j ⟨a, ha⟩ ↦ hH.inr_ne_inl b j (nt a) ha.symm) fun b ↦ ?_
     rw [hH.root_eq]
     exact hH.inr_ne_inl b _ _
+  · exact k4 f hf
   · -- Count the spheres without `P`: `T` and the trees `S k` have none, so neither has the sum.
     -- The sum lives in the universe `u`, so count in `ULift ℕ` and come down to `ℕ`; the map
-    -- `AddEquiv.ulift` is `ULift.down`, which Mathlib states by no lemma.
+    -- `AddEquiv.ulift` is `ULift.down`, and Mathlib has no lemma for the sum of `ULift.down`.
     have hdown {ι : Type} (s : Finset ι) (g : ι → ULift.{u} ℕ) :
         (∑ i ∈ s, g i).down = ∑ i ∈ s, (g i).down :=
       map_sum AddEquiv.ulift g s

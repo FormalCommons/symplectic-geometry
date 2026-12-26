@@ -52,10 +52,13 @@ Two kinds of children need a word.
 
 * `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children`:
   the tree of one sphere component's limit with the trees of its children: its spheres are
-  attached, its root sphere is `L.w₀` or has the value of `L.w₀` at `∞`, every constant level has
-  at least two children, the tree of every child whose point does not tend to `∞` is a full
-  subtree, and the energies of its spheres add up to the energy of `L.w₀`, the masses of its
-  bubbling points and the energies of the trees of these children.
+  attached, and smooth and pseudoholomorphic when those of the children's trees are; its root
+  sphere is `L.w₀` or has the value of `L.w₀` at `∞`, every constant level has at least two
+  children, the tree of every child whose point does not tend to `∞` is a full subtree, and the
+  energies of its spheres add up to the energy of `L.w₀`, the masses of its bubbling points and
+  the energies of the trees of these children. More generally, the sum over its spheres of any
+  function on maps that vanishes on constant maps is its sum over the spheres of the tree of `L`
+  plus its sums over the spheres of the trees of these children.
 
 ## References
 
