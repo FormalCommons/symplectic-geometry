@@ -30,7 +30,9 @@ identifications of pushforwards along equal maps, along the identity, and along 
   its naturality in `U` (`TopCat.Sheaf.pushforwardObjObjIso_hom_naturality`) and in the sheaf
   (`TopCat.Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom`), with its form for a
   morphism of sheaves made by `ObjectProperty.homMk` from a morphism of presheaves into the
-  presheaf pushforward (`TopCat.Sheaf.homMk_hom_app_comp_pushforwardObjObjIso_hom`).
+  presheaf pushforward (`TopCat.Sheaf.homMk_hom_app_comp_pushforwardObjObjIso_hom`), and for one
+  made from such a morphism composed with the inverse of `TopCat.Sheaf.pushforwardObjIso`
+  (`TopCat.Sheaf.homMk_comp_pushforwardObjIso_inv_hom_app_comp_pushforwardObjObjIso_hom`).
 * `TopCat.Sheaf.pushforwardObjIso`: the identification of the underlying presheaf of `f_* F` with
   the pushforward of the underlying presheaf of `F`.
 * `TopCat.Sheaf.preservesLimitsOfShape_pushforward`: the pushforward functor preserves the
@@ -194,6 +196,22 @@ theorem homMk_hom_app_comp_pushforwardObjObjIso_hom (f : X ⟶ Y) {P : Y.Sheaf C
         (pushforwardObjObjIso f F U).hom = α.app (op U) :=
   -- the identification is an identity, and the component of `homMk α` is that of `α`
   Category.comp_id _
+
+/-- A morphism of presheaves `α : P ⟶ f_* F` into the presheaf pushforward of a sheaf `F`,
+composed with the inverse of `TopCat.Sheaf.pushforwardObjIso`, is a morphism of sheaves
+`P ⟶ f_* F` by `ObjectProperty.homMk`; on sections over `U`, read through
+`TopCat.Sheaf.pushforwardObjObjIso`, its component is that of `α`. Unlike
+`TopCat.Sheaf.homMk_hom_app_comp_pushforwardObjObjIso_hom`, its statement typechecks without
+unfolding `TopCat.Sheaf.pushforward`. -/
+@[reassoc]
+theorem homMk_comp_pushforwardObjIso_inv_hom_app_comp_pushforwardObjObjIso_hom (f : X ⟶ Y)
+    {P : Y.Sheaf C} {F : X.Sheaf C} (α : P.obj ⟶ (Presheaf.pushforward C f).obj F.obj)
+    (U : Opens Y) :
+    (ObjectProperty.homMk (α ≫ (pushforwardObjIso f F).inv) :
+        P ⟶ (pushforward C f).obj F).hom.app (op U) ≫ (pushforwardObjObjIso f F U).hom =
+      α.app (op U) := by
+  rw [ObjectProperty.homMk_hom, NatTrans.comp_app, Category.assoc, ← pushforwardObjIso_hom_app,
+    Iso.inv_hom_id_app, Category.comp_id]
 
 /-- The pushforward of sheaves along a continuous map preserves the limits of every shape that
 `C` has, since limits of sheaves are computed on the underlying presheaves. It is Tau Ceti's
