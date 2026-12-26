@@ -5,14 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart
+public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.PeriodicFamily
 import SymplecticGeometry.Geometry.Symplectic.Darboux.Loop
-import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartStructure
+import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart.Structure
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.SecondOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndEnergy
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.StationaryCutoff
