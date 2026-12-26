@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.ToPLCell
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.BarycentricSubdivision
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
@@ -35,6 +36,9 @@ chosen, so it compares two faces that do not contain one another in either order
 ranks. Along every simplex of the subdivision, whose faces form a chain, the rank is strictly
 decreasing (`SymplecticGeometry.PLCell.strictAntiOn_subdivisionRank`): the barycenter of the
 largest face of the chain comes first, as in Tau Ceti's `TauCeti.BarycentricSubdivision.vertex`.
+So a map into a simplex of the subdivision that carries a strictly decreasing function to the
+rank is strictly monotone (`SymplecticGeometry.PLCell.strictMonoOn_of_subdivisionRank_eq`); both
+equivalences of vertices below are strictly monotone on simplices for this reason.
 Tau Ceti's `AbstractSimplicialComplex.orderedBarycentricSubdivision` orders the vertices by the
 linear extension itself, so that there the rank increases along every simplex.
 
@@ -61,6 +65,17 @@ of the triangulation of the face of `X` at `s`: this is the equivalence of verti
 subdivision of the face. It keeps the rank, matches the subcomplexes of the strata on both sides,
 and so is strictly monotone on every face.
 
+This equivalence, with the identity of the strata, gives the isomorphism of cells
+`SymplecticGeometry.PLCell.subdivisionFaceIso` from the face at `s` of the subdivision to the
+subdivision of the face (`SymplecticGeometry.PLCell.Iso.ofVertexEquiv`). It is the identity on
+points (`SymplecticGeometry.PLCell.subdivisionFaceIso_apply_coe`): restricting coordinates to the
+vertices of the face of `X` is linear, and sends the barycenter of a face of the subcomplex of `s`
+to the barycenter of the corresponding face of the face of `X`
+(`AbstractSimplicialComplex.coordFaceBarycenter_comp_of_val_eq_map`), so a point and its image
+have the same barycentric coordinates in the face of `X`. Hence the face at `s` of
+`SymplecticGeometry.PLCell.subdivisionIso X`, followed by this isomorphism, is the subdivision
+isomorphism of the face (`SymplecticGeometry.PLCell.face_subdivisionIso_comp_subdivisionFaceIso`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.subdivision`: the barycentric subdivision of a cell, with its
@@ -76,6 +91,8 @@ and so is strictly monotone on every face.
   subdivisions given by an equivalence of vertices that realizes an isomorphism of cells.
 * `SymplecticGeometry.PLCell.subdivisionFaceVertexEquiv`: the vertices of the face of the
   subdivision of a cell are those of the subdivision of the face.
+* `SymplecticGeometry.PLCell.subdivisionFaceIso`: the isomorphism of cells from the face of the
+  subdivision of a cell to the subdivision of the face, realized by that equivalence of vertices.
 
 ## Main results
 
@@ -95,6 +112,10 @@ and so is strictly monotone on every face.
   of vertices of a face of the subdivision matches the subcomplexes of the strata, and
   `SymplecticGeometry.PLCell.strictMonoOn_subdivisionFaceVertexEquiv`: it is strictly monotone on
   every face.
+* `SymplecticGeometry.PLCell.subdivisionFaceIso_apply_coe`: the isomorphism from the face of the
+  subdivision to the subdivision of the face is the identity on points, and
+  `SymplecticGeometry.PLCell.face_subdivisionIso_comp_subdivisionFaceIso`: the face of
+  `subdivisionIso X`, followed by it, is `subdivisionIso` of the face.
 
 ## References
 
@@ -150,8 +171,11 @@ dimensions of `X`, triangulated by the barycentric subdivision of the coordinate
 triangulation of `X`, with its vertices ordered by the order dual of a linear extension of
 inclusion of their faces. Its subcomplexes are the stratum subcomplexes of this retriangulation.
 The body is exposed so that the vertex type of its triangulation is that of the retriangulation
-by definition. -/
-@[expose]
+by definition. It is `implicit_reducible`, so that `X.subdivision.Idx` is `X.Idx` at the
+transparency at which `rw` checks that a term is well typed, and a term such as
+`X.subdivision.face s` with `s : X.Idx` can be rewritten; it is not reducible, so `simp` does not
+unfold it and its lemmas about the fields of `X.subdivision` still apply. -/
+@[expose, implicit_reducible]
 def subdivision : PLCell.{u} :=
   (PLTriangulation.ofRetriangulation X.subdivisionRetriangulation).toPLCell
 
@@ -209,6 +233,13 @@ theorem inv_subdivisionIso_apply (x : X) :
 @[simp]
 theorem subdivisionIso_idxIso : X.subdivisionIso.idxIso = OrderIso.refl X.Idx :=
   subdivisionIso_def X ▸ PLTriangulation.isoToPLCell_idxIso _
+
+/-- The isomorphism from `X` to its subdivision maps the stratum of index `s` to that of index
+`s`. -/
+theorem subdivisionIso_idxIso_apply (s : X.Idx) : X.subdivisionIso.idxIso s = s := by
+  rw [subdivisionIso_idxIso]
+  -- `OrderIso.refl_apply` does not apply: `X.subdivision.Idx` is `X.Idx` only up to unfolding.
+  rfl
 
 /-! ### Vertices and their rank -/
 
@@ -309,6 +340,18 @@ theorem subdivision_lt_iff_subdivisionRank_lt {σ : Finset X.subdivision.triangu
     (hσ : σ ∈ X.subdivision.triangulation.K) {v w : X.subdivision.triangulation.ι} (hv : v ∈ σ)
     (hw : w ∈ σ) : v < w ↔ X.subdivisionRank w < X.subdivisionRank v :=
   ((X.strictAntiOn_subdivisionRank hσ).lt_iff_gt hw hv).symm
+
+/-- **A map into the subdivision that keeps a rank is strictly monotone.** Let `φ` map a set `s`
+of a preorder into a simplex `τ` of the subdivision of a cell `X`, and let `r` be strictly
+decreasing on `s` with `X.subdivisionRank (φ v) = r v` on `s`. Then `φ` is strictly monotone on
+`s`, since on `τ` the vertices are ordered by decreasing rank. -/
+theorem strictMonoOn_of_subdivisionRank_eq {α : Type*} [Preorder α] {s : Set α} {r : α → ℕ}
+    (hr : StrictAntiOn r s) {φ : α → X.subdivision.triangulation.ι}
+    (hφ : ∀ v ∈ s, X.subdivisionRank (φ v) = r v) {τ : Finset X.subdivision.triangulation.ι}
+    (hτ : τ ∈ X.subdivision.triangulation.K) (hsτ : Set.MapsTo φ s τ) : StrictMonoOn φ s :=
+  fun v hv w hw hvw => by
+    rw [X.subdivision_lt_iff_subdivisionRank_lt hτ (hsτ hv) (hsτ hw), hφ v hv, hφ w hw]
+    exact hr hv hw hvw
 
 /-! ### Isomorphisms of the subdivisions -/
 
@@ -460,13 +503,11 @@ every simplex of the subdivision of `X`, the equivalence `subdivisionVertexEquiv
 strictly monotone: it keeps the rank, and on a simplex the order is that of decreasing rank. -/
 theorem strictMonoOn_subdivisionVertexEquiv {σ : Finset X.subdivision.triangulation.ι}
     (hσ : σ ∈ X.subdivision.triangulation.K) :
-    StrictMonoOn (subdivisionVertexEquiv f e he) σ := by
-  intro v hv w hw hvw
-  have hτ := (map_subdivisionVertexEquiv_mem_subdivision_triangulation_K_iff f e he).mpr hσ
-  have key := (subdivision_lt_iff_subdivisionRank_lt Y hτ (Finset.mem_map_of_mem _ hv)
-    (Finset.mem_map_of_mem _ hw)).mpr
-  simp only [Equiv.coe_toEmbedding, subdivisionRank_subdivisionVertexEquiv] at key
-  exact key <| (subdivision_lt_iff_subdivisionRank_lt X hσ hv hw).mp hvw
+    StrictMonoOn (subdivisionVertexEquiv f e he) σ :=
+  Y.strictMonoOn_of_subdivisionRank_eq (X.strictAntiOn_subdivisionRank hσ)
+    (fun v _ => subdivisionRank_subdivisionVertexEquiv f e he v)
+    ((map_subdivisionVertexEquiv_mem_subdivision_triangulation_K_iff f e he).mpr hσ)
+    fun _ hv => Finset.mem_map_of_mem (subdivisionVertexEquiv f e he).toEmbedding hv
 
 end VertexEquiv
 
@@ -533,6 +574,18 @@ def subdivisionFaceVertexEquiv :
 
 variable {X s}
 
+/-- The image of a vertex `v` under `subdivisionFaceVertexEquiv` is the vertex of the subdivision
+of the face of `X` at `s` whose face, read on the vertices of `X` along `faceSubcomplexOrderIso`,
+is the face of `v` as a vertex of the subdivision of `X`. -/
+theorem subdivisionFaceVertexEquiv_apply (v : (X.subdivision.face s).triangulation.ι) :
+    X.subdivisionFaceVertexEquiv s v = (X.face s).subdivisionVertexEquiv.symm
+      ((X.faceSubcomplexOrderIso s).symm
+        ⟨X.subdivisionVertexEquiv v.val,
+          X.mem_vertices_subdivision_subcomplex_iff.mp v.property⟩) :=
+  -- The vertex type of the face of `X.subdivision` is a subtype by definition, and `v.val` is
+  -- `X.subdivision.faceVertexEmb s v` (`faceVertexEmb_apply`), whose body is not exposed.
+  (rfl)
+
 /-- The face of the image of a vertex under `subdivisionFaceVertexEquiv`, read on the vertices of
 `X` along `faceSubcomplexOrderIso`, is the face of the vertex. -/
 theorem faceSubcomplexOrderIso_subdivisionVertexEquiv_subdivisionFaceVertexEquiv
@@ -540,11 +593,8 @@ theorem faceSubcomplexOrderIso_subdivisionVertexEquiv_subdivisionFaceVertexEquiv
     (X.faceSubcomplexOrderIso s
         ((X.face s).subdivisionVertexEquiv (X.subdivisionFaceVertexEquiv s v))).val =
       X.subdivisionVertexEquiv (X.subdivision.faceVertexEmb s v) := by
-  -- `rw` finds no motive here: the face of `X.subdivision` is taken at `s : X.Idx`, which is
-  -- `X.subdivision.Idx` only up to unfolding.
-  erw [subdivisionFaceVertexEquiv, Equiv.trans_apply, Equiv.apply_symm_apply, Equiv.trans_apply,
-    RelIso.coe_fn_toEquiv, OrderIso.apply_symm_apply]
-  exact congrArg X.subdivisionVertexEquiv (faceVertexEmb_apply v).symm
+  rw [subdivisionFaceVertexEquiv_apply, Equiv.apply_symm_apply, OrderIso.apply_symm_apply,
+    faceVertexEmb_apply]
 
 /-- The face of the image of a vertex under `subdivisionFaceVertexEquiv`, read on the vertices of
 `X`, is the face of the vertex. -/
@@ -556,6 +606,17 @@ theorem map_subdivisionVertexEquiv_subdivisionFaceVertexEquiv
       (X.subdivisionVertexEquiv (X.subdivision.faceVertexEmb s v)).val := by
   rw [← coe_coe_faceSubcomplexOrderIso_apply,
     faceSubcomplexOrderIso_subdivisionVertexEquiv_subdivisionFaceVertexEquiv]
+
+/-- The vertex `subdivisionFaceVertexEquiv s v`, as a point of the coordinate space of the face of
+`X` at `s`, is the vertex `v` of the subdivision of `X`, with its coordinates restricted to the
+vertices of the face. -/
+theorem subdivisionFaceVertexEquiv_apply_val (v : (X.subdivision.face s).triangulation.ι) :
+    Vertex.val (X.subdivisionFaceVertexEquiv s v) =
+      Vertex.val (X.subdivision.faceVertexEmb s v) ∘ X.faceVertexEmb s := by
+  rw [← coordFaceBarycenter_subdivisionVertexEquiv,
+    ← coordFaceBarycenter_subdivisionVertexEquiv]
+  exact (coordFaceBarycenter_comp_of_val_eq_map _
+    (map_subdivisionVertexEquiv_subdivisionFaceVertexEquiv v).symm).symm
 
 /-- The equivalence `subdivisionFaceVertexEquiv` keeps the rank of a vertex. -/
 @[simp]
@@ -607,14 +668,104 @@ theorem strictMonoOn_subdivisionFaceVertexEquiv
       (X.face s).subdivision.triangulation.K :=
     (X.face s).subdivision.subcomplex_le _ ((map_subdivisionFaceVertexEquiv_mem_subcomplex_iff ⊤
       σ).mpr ((X.subdivision.face s).subcomplex_top.ge hσ))
-  intro v hv w hw hvw
-  refine ((X.face s).subdivision_lt_iff_subdivisionRank_lt hτ
-    (Finset.mem_map_of_mem (X.subdivisionFaceVertexEquiv s).toEmbedding hv)
-    (Finset.mem_map_of_mem (X.subdivisionFaceVertexEquiv s).toEmbedding hw)).mpr ?_
-  exact (subdivisionRank_subdivisionFaceVertexEquiv w).trans_lt
-    (((X.subdivision_lt_iff_subdivisionRank_lt hσ' (Finset.mem_map_of_mem _ hv)
-      (Finset.mem_map_of_mem _ hw)).mp (X.subdivision.strictMono_faceVertexEmb hvw)).trans_eq
-      (subdivisionRank_subdivisionFaceVertexEquiv v).symm)
+  exact (X.face s).strictMonoOn_of_subdivisionRank_eq
+    ((X.strictAntiOn_subdivisionRank hσ').comp_strictMonoOn
+      (X.subdivision.strictMono_faceVertexEmb.strictMonoOn _)
+      fun _ hv => Finset.mem_map_of_mem (X.subdivision.faceVertexEmb s) hv)
+    (fun v _ => subdivisionRank_subdivisionFaceVertexEquiv v) hτ
+    fun _ hv => Finset.mem_map_of_mem (X.subdivisionFaceVertexEquiv s).toEmbedding hv
+
+/-! ### The face of the subdivision is the subdivision of the face -/
+
+variable (X s)
+
+/-- The **isomorphism of cells from the face at `s` of the subdivision of `X` to the subdivision
+of the face of `X` at `s`**, given by the equivalence of vertices `subdivisionFaceVertexEquiv s`
+and the identity of the strata: in barycentric coordinates it pushes the weights forward along
+that equivalence (`SymplecticGeometry.PLCell.e_symm_subdivisionFaceIso_apply_val`). Its map of
+points is the identity of the closed stratum of `s`
+(`SymplecticGeometry.PLCell.subdivisionFaceIso_apply_coe`). -/
+def subdivisionFaceIso : X.subdivision.face s ⟶ (X.face s).subdivision :=
+  Iso.ofVertexEquiv (X.subdivisionFaceVertexEquiv s) (OrderIso.refl (X.face s).Idx)
+    -- The strata of both cells are `Iic s`; `X` and `s` are given, since `s : X.Idx` also has
+    -- the type `X.subdivision.Idx`, and unification would otherwise take `X.subdivision` for `X`.
+    (fun t σ => map_subdivisionFaceVertexEquiv_mem_subcomplex_iff (X := X) (s := s) t σ)
+
+theorem subdivisionFaceIso_def :
+    X.subdivisionFaceIso s =
+      Iso.ofVertexEquiv (X.subdivisionFaceVertexEquiv s) (OrderIso.refl (X.face s).Idx)
+        (fun t σ => map_subdivisionFaceVertexEquiv_mem_subcomplex_iff (X := X) (s := s) t σ) :=
+  (rfl)
+
+/-- The isomorphism `subdivisionFaceIso X s` maps the stratum of index `t` to that of index
+`t`. -/
+@[simp]
+theorem subdivisionFaceIso_idxIso :
+    (X.subdivisionFaceIso s).idxIso = OrderIso.refl (X.face s).Idx :=
+  Iso.ofVertexEquiv_idxIso _ _ _
+
+variable {X s}
+
+/-- The isomorphism `subdivisionFaceIso X s` is realized by the equivalence of vertices
+`subdivisionFaceVertexEquiv s`: it pushes barycentric coordinates forward along it. -/
+theorem e_symm_subdivisionFaceIso_apply_val (x : X.subdivision.face s) :
+    ((X.face s).subdivision.triangulation.e.symm (X.subdivisionFaceIso s x)).val =
+      Finsupp.mapDomain (X.subdivisionFaceVertexEquiv s)
+        ((X.subdivision.face s).triangulation.e.symm x).val :=
+  Iso.e_symm_ofVertexEquiv_apply_val (X := X.subdivision.face s) (Y := (X.face s).subdivision)
+    _ _ _ x
+
+/-- **The isomorphism from the face of the subdivision to the subdivision of the face is the
+identity on points.** Its coordinates in the subdivision of the face are those of the point in the
+subdivision of `X`, restricted to the vertices of the face, so the two points have the same
+barycentric coordinates in the face of `X`. -/
+@[simp]
+theorem subdivisionFaceIso_apply_coe (x : X.subdivision.face s) :
+    (X.subdivisionFaceIso s x : X.face s).val = x.val := by
+  let x' : X.face s := ⟨x.val, x.property⟩
+  suffices h : (X.subdivisionFaceIso s x : X.face s) = x' from congrArg Subtype.val h
+  apply (X.face s).triangulation.coord_injective
+  -- Restriction of coordinates to the vertices of the face of `X` at `s`.
+  let R := LinearMap.funLeft ℝ ℝ (X.faceVertexEmb s)
+  let c := ((X.subdivision.face s).triangulation.e.symm x).val
+  have hv : Vertex.val ∘ X.subdivisionFaceVertexEquiv s =
+      R ∘ Vertex.val ∘ X.subdivision.faceVertexEmb s :=
+    funext subdivisionFaceVertexEquiv_apply_val
+  -- The steps are equalities of terms, not `rw`: the face of `X.subdivision` is taken at
+  -- `s : X.Idx`, which `rw` does not see as `X.subdivision.Idx`.
+  calc (X.face s).triangulation.coord (X.subdivisionFaceIso s x)
+      = Finsupp.linearCombination ℝ Vertex.val
+          (Finsupp.mapDomain (X.subdivisionFaceVertexEquiv s) c) :=
+        ((X.face s).subdivisionRetriangulation.coord_eq_linearCombination _).trans
+          (congrArg _ (e_symm_subdivisionFaceIso_apply_val x))
+    _ = Finsupp.linearCombination ℝ (R ∘ Vertex.val ∘ X.subdivision.faceVertexEmb s) c :=
+        (Finsupp.linearCombination_mapDomain _ _ _).trans
+          (congrArg (Finsupp.linearCombination ℝ · c) hv)
+    _ = R (Finsupp.linearCombination ℝ Vertex.val
+          (Finsupp.mapDomain (X.subdivision.faceVertexEmb s) c)) :=
+        (Finsupp.apply_linearCombination _ _ _ _).symm.trans
+          (congrArg R (Finsupp.linearCombination_mapDomain _ _ _).symm)
+    _ = R (X.triangulation.coord x.val) :=
+        congrArg R ((congrArg _ (face_e_symm_val (X := X.subdivision) x)).trans
+          (X.subdivisionRetriangulation.coord_eq_linearCombination x.val).symm)
+    _ = (X.face s).triangulation.coord x' := (face_coord x').symm
+
+variable (X s)
+
+/-- **The face of the subdivision isomorphism, followed by `subdivisionFaceIso`, is the
+subdivision isomorphism of the face.** The isomorphism `eqToHom` between them identifies the face
+of `X.subdivision` at `X.subdivisionIso.idxIso s` with the face at `s`. -/
+theorem face_subdivisionIso_comp_subdivisionFaceIso :
+    Iso.face X.subdivisionIso s ≫
+        eqToHom (congrArg X.subdivision.face (subdivisionIso_idxIso_apply X s)) ≫
+          X.subdivisionFaceIso s =
+      (X.face s).subdivisionIso :=
+  ConcreteCategory.hom_ext _ _ fun x => by
+    rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
+    exact Subtype.ext <| (subdivisionFaceIso_apply_coe _).trans <|
+      (eqToHom_face_apply_coe (subdivisionIso_idxIso_apply X s) _).trans <|
+        (Iso.face_apply_coe _ _ x).trans <| (subdivisionIso_apply X x.val).trans
+          (congrArg Subtype.val (subdivisionIso_apply (X.face s) x)).symm
 
 end Face
 

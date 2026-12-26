@@ -249,6 +249,23 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_id
   erw [orientationSheafPushforwardIso_hom_id, CategoryTheory.Functor.map_id, Category.id_comp,
     eqToHom_trans, eqToHom_refl]
 
+/-- **The transport commutes with a change of models.** For equal models `I₁ = I₂` of `M` and
+`I₁' = I₂'` of `N`, the transport along `f` for the models `I₁`, `I₁'`, followed over `V` by the
+identification of the orientation sheaves of `N` for `I₁'` and `I₂'`, is the identification of
+those of `M` for `I₁` and `I₂` over `f⁻¹ V`, followed by the transport for `I₂`, `I₂'`. -/
+@[reassoc]
+theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_comp_eqToHom_hom_app
+    {I₁ I₂ : ModelWithCorners ℝ E H} (hI : I₁ = I₂) {I₁' I₂' : ModelWithCorners ℝ E H'}
+    (hI' : I₁' = I₂') (f : C(M, N)) (hf : IsHomeomorph f) (V : Opens N) :
+    (orientationSheafPushforwardIsoOfIsHomeomorph k I₁ I₁' f hf).hom.hom.app (Opposite.op V) ≫
+        (eqToHom (congrArg (fun I₀ ↦ orientationSheaf k N I₀) hI')).hom.app (Opposite.op V) =
+      (eqToHom (congrArg (fun I₀ ↦ orientationSheaf k M I₀) hI)).hom.app
+          (Opposite.op ((Opens.map (TopCat.ofHom f)).obj V)) ≫
+        (orientationSheafPushforwardIsoOfIsHomeomorph k I₂ I₂' f hf).hom.hom.app
+          (Opposite.op V) := by
+  subst hI hI'
+  simp
+
 /-- For a homeomorphism `f : M → N` and a point `x` of `M`, the stalk at `x` of the orientation
 sheaf of `M` is isomorphic to the stalk at `f x` of the orientation sheaf of `N`: this is
 `TopCat.Presheaf.stalkIsoOfPushforwardIso` for `orientationSheafPushforwardIsoOfIsHomeomorph`. -/

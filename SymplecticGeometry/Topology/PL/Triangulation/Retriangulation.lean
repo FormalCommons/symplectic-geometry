@@ -218,6 +218,15 @@ theorem coord_toOrderedTriangulation_e_apply (r : s.Retriangulation)
       r.complex.realizationToAmbient (Vertex.realizationHomeomorph r.complex y) := by
   rw [toOrderedTriangulation_e_apply, coord_homeomorph_apply]
 
+/-- The barycentric coordinates in `s` of a point `x` are the combination of the vertices of a
+retriangulation `r`, as points of the coordinate space of `s`, with the barycentric coordinates of
+`x` in `r`. -/
+theorem coord_eq_linearCombination (r : s.Retriangulation) (x : M) :
+    s.coord x = Finsupp.linearCombination ℝ Vertex.val (r.toOrderedTriangulation.e.symm x).val := by
+  conv_lhs => rw [← r.toOrderedTriangulation.e.apply_symm_apply x]
+  exact (r.coord_toOrderedTriangulation_e_apply _).trans
+    (Vertex.realizationToAmbient_realizationHomeomorph _ _)
+
 /-- The vertices of the trivial retriangulation are ordered as the vertices of `s`: the order
 isomorphism from `s.ι` sending `v` to the standard basis vector `Pi.single v 1`. -/
 def defaultVerticesOrderIso : s.ι ≃o (default : s.Retriangulation).toOrderedTriangulation.ι :=
