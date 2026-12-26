@@ -107,7 +107,7 @@ theorem realizationPolyhedron_map_inl_inter_map_inr (hP : P ≤ K.toPreAbstractS
     (hQ : Q ≤ L.toPreAbstractSimplicialComplex)
     (hφ : P.toComplexOnVertices.toPreAbstractSimplicialComplex.map φ ≤
       Q.toComplexOnVertices.toPreAbstractSimplicialComplex)
-    (hfull : ∀ τ ∈ K, (τ : Set ι) ⊆ P.vertices → τ ∈ P) :
+    (hfull : P.IsFull K.toPreAbstractSimplicialComplex) :
     realizationPolyhedron (glue K L φ) (K.toPreAbstractSimplicialComplex.map inl) ∩
         realizationPolyhedron (glue K L φ) (L.toPreAbstractSimplicialComplex.map (inr φ)) =
       realizationPolyhedron (glue K L φ) (P.map inl) := by
@@ -266,7 +266,7 @@ variable {X : Type*} [TopologicalSpace X] (hP : P ≤ K.toPreAbstractSimplicialC
   (hQ : Q ≤ L.toPreAbstractSimplicialComplex)
   (hφ : P.toComplexOnVertices.toPreAbstractSimplicialComplex.map φ ≤
     Q.toComplexOnVertices.toPreAbstractSimplicialComplex)
-  (hfull : ∀ τ ∈ K, (τ : Set ι) ⊆ P.vertices → τ ∈ P)
+  (hfull : P.IsFull K.toPreAbstractSimplicialComplex)
   (f : C(Realization K, X)) (g : C(Realization L, X))
   (hfg : ∀ (w : P.vertices →₀ ℝ) (x : Realization K) (y : Realization L),
     x.val = Finsupp.mapDomain Subtype.val w →
