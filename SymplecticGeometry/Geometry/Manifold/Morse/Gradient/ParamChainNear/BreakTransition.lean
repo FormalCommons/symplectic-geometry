@@ -18,7 +18,9 @@ with exit points `w`, transition times `T` and chart `P`. Between box `j` and bo
 its step through box `j + 1` cuts the chains by an entrance slice, which is the zero level of a
 section `hEnt = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` through `φ (T (j + 1)) (w j)`; its pullback
 `hEx = hEnt ∘ φ (T (j + 1))` is a section through `w j`
-(`SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections`).
+(`SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections`). The theorem here takes these
+section data as hypotheses, so that a caller who unpacks `exists_sections` once can use its
+conclusions together with the other clauses for the same `ℓ`.
 
 Every value of `P` on its cube follows the flow, so it enters box `j + 1` at the image under
 `φ (T (j + 1))` of its exit point `p` from box `j` (`SymplecticGeometry.BoxChainData.FollowsFlow`),
@@ -32,9 +34,9 @@ depend on the value of the chart.
 
 ## Main results
 
-* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_flowTransition_level`: for `j < k`, the
-  sections `hEnt` and `hEx` at the break between box `j` and box `j + 1`, such that for every
-  `t₁`, near `w j`, the exit point from box `j` and the entrance point into box `j + 1` of every
+* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_flowTransition_level`: for `j < k` and
+  the sections `hEnt` and `hEx` at the break between box `j` and box `j + 1`, for every `t₁`,
+  near `w j`, the exit point from box `j` and the entrance point into box `j + 1` of every
   value of `P` on its cube are the transitions to `hEx` and to `hEnt` of a point of its orbit on
   the level through `φ t₁ (w j)`.
 
@@ -78,49 +80,52 @@ namespace IsGluingTower
 /-- **The exit and entrance of the chart at an interior break are transitions of a point on a
 level.** Let `ht` be a chart of the induction through `k + 1` boxes
 (`BoxChainData.IsGluingTower`) with exit points `w`, radii `r`, transition times `T` and chart
-`P`, and `j < k`. There are a map `pr` from the stable factor of box `j + 1` to a
-finite-dimensional space, a subspace `H` and a continuous linear form `ℓ` such that, for
-`hEnt = ℓ ∘ pr ∘ (D.B (j + 1)).readStable`:
-* the entrance slice `{y | pr ((D.B (j + 1)).readStable y) ∈ H}` of the step through box `j + 1`
-  is the zero level of `hEnt`, and `hEnt` vanishes at `φ (T (j + 1)) (w j)`, is `C¹` there, and
-  its derivative along the orbit of that point is nonzero at time `0`;
-* for every time `t₁` and `z = φ t₁ (w j)`, there is a neighbourhood `U` of `w j` such that for
-  every `q` in the cube `[0, a] ^ (k + 1) × (S × closedBall 0 (r k))` whose exit point `p` from
-  box `j` lies in `U`, the transition `R = flowTransition (-∇f) f t₁ (w j) p` lies on the level
-  `{f = f z}` and on the orbit of `p`, the transition `flowTransition (-∇f) hEx (-t₁) z` to the
-  exit hypersurface `hEx = hEnt ∘ φ (T (j + 1))` carries `R` to `p`, and the transition
-  `flowTransition (-∇f) hEnt (T (j + 1) - t₁) z` to the entrance slice carries `R` to the
-  entrance point of `P q` into box `j + 1`. -/
+`P`, and `j < k`. Let `pr` map the stable factor of box `j + 1` to a finite-dimensional space,
+`H` be a subspace there and `ℓ` a continuous linear form, as given by
+`BoxChainData.IsGluingTower.exists_sections`, and `hEnt = ℓ ∘ pr ∘ (D.B (j + 1)).readStable`.
+Assume that
+* the slice `{y | pr ((D.B (j + 1)).readStable y) ∈ H}` is the zero level of `hEnt`, and
+  `hEnt` vanishes at `φ (T (j + 1)) (w j)`, is `C¹` there, and its derivative along the orbit
+  of that point is nonzero at time `0`;
+* the entrance point into box `j + 1` of every value of `P` on its cube
+  `[0, a] ^ (k + 1) × (S × closedBall 0 (r k))` lies in the slice.
+
+Then for every time `t₁` and `z = φ t₁ (w j)`, there is a neighbourhood `U` of `w j` such that
+for every `q` in the cube whose exit point `p` from box `j` lies in `U`, the transition
+`R = flowTransition (-∇f) f t₁ (w j) p` lies on the level `{f = f z}` and on the orbit of `p`,
+the transition `flowTransition (-∇f) hEx (-t₁) z` to the exit hypersurface
+`hEx = hEnt ∘ φ (T (j + 1))` carries `R` to `p`, and the transition
+`flowTransition (-∇f) hEnt (T (j + 1) - t₁) z` to the entrance slice carries `R` to the
+entrance point of `P q` into box `j + 1`. -/
 theorem exists_flowTransition_level (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
-    {j : ℕ} (hj : j < k) :
-    ∃ (W : Type u) (_ : NormedAddCommGroup W) (_ : NormedSpace ℝ W) (_ : FiniteDimensional ℝ W)
-      (pr : (D.B (j + 1)).stable → W) (H : Submodule ℝ W) (ℓ : W →L[ℝ] ℝ),
-      (∀ y, ℓ (pr ((D.B (j + 1)).readStable y)) = 0 ↔ pr ((D.B (j + 1)).readStable y) ∈ H) ∧
-      ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) (w j)))) = 0 ∧
-      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y)))
-        (negGradientFlow g hf (T (j + 1)) (w j)) ∧
-      deriv (fun s ↦ ℓ (pr ((D.B (j + 1)).readStable
-        (negGradientFlow g hf s (negGradientFlow g hf (T (j + 1)) (w j)))))) 0 ≠ 0 ∧
-      ∀ t₁ : ℝ, ∃ U ∈ 𝓝 (w j),
-        ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r k)),
-          ((P q).2.2 ⟨j, by omega⟩).2 ∈ U →
-          letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-          f (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ((P q).2.2 ⟨j, by omega⟩).2) =
-              f (negGradientFlow g hf t₁ (w j)) ∧
-            flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ((P q).2.2 ⟨j, by omega⟩).2 ∈
-              (negGradientFlow g hf).orbit ((P q).2.2 ⟨j, by omega⟩).2 ∧
-            ((P q).2.2 ⟨j, by omega⟩).2 = flowTransition (-mgradient 𝓘(ℝ, E) f)
-              (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
-              (-t₁) (negGradientFlow g hf t₁ (w j))
-              (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ((P q).2.2 ⟨j, by omega⟩).2) ∧
-            ((P q).2.2 ⟨j + 1, by omega⟩).1 = flowTransition (-mgradient 𝓘(ℝ, E) f)
-              (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y))) (T (j + 1) - t₁)
-              (negGradientFlow g hf t₁ (w j))
-              (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ((P q).2.2 ⟨j, by omega⟩).2) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, W, _, _, _,
-    pr, H, ℓ, hℓH, hℓ0, hℓ, hv, -, -, -, hPk, -⟩ := ht.exists_sections hj
-  refine ⟨W, _, _, inferInstance, pr, H, ℓ, hℓH, hℓ0, hℓ, hv, fun t₁ ↦ ⟨_,
-    eventually_flowTransition_neg_mgradient_level_of_apply_eq g hf t₁ hℓ hv, fun q hq hU ↦ ?_⟩⟩
+    {j : ℕ} (hj : j < k) {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    {pr : (D.B (j + 1)).stable → W} {H : Submodule ℝ W} {ℓ : W →L[ℝ] ℝ}
+    (hℓH : ∀ y, ℓ (pr ((D.B (j + 1)).readStable y)) = 0 ↔ pr ((D.B (j + 1)).readStable y) ∈ H)
+    (hℓ0 : ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) (w j)))) = 0)
+    (hℓ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y)))
+      (negGradientFlow g hf (T (j + 1)) (w j)))
+    (hv : deriv (fun s ↦ ℓ (pr ((D.B (j + 1)).readStable
+      (negGradientFlow g hf s (negGradientFlow g hf (T (j + 1)) (w j)))))) 0 ≠ 0)
+    (hPk : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r k)),
+      pr ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H) (t₁ : ℝ) :
+    ∃ U ∈ 𝓝 (w j),
+      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r k)),
+        ((P q).2.2 ⟨j, by omega⟩).2 ∈ U →
+        letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+        f (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ((P q).2.2 ⟨j, by omega⟩).2) =
+            f (negGradientFlow g hf t₁ (w j)) ∧
+          flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ((P q).2.2 ⟨j, by omega⟩).2 ∈
+            (negGradientFlow g hf).orbit ((P q).2.2 ⟨j, by omega⟩).2 ∧
+          ((P q).2.2 ⟨j, by omega⟩).2 = flowTransition (-mgradient 𝓘(ℝ, E) f)
+            (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
+            (-t₁) (negGradientFlow g hf t₁ (w j))
+            (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ((P q).2.2 ⟨j, by omega⟩).2) ∧
+          ((P q).2.2 ⟨j + 1, by omega⟩).1 = flowTransition (-mgradient 𝓘(ℝ, E) f)
+            (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y))) (T (j + 1) - t₁)
+            (negGradientFlow g hf t₁ (w j))
+            (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ((P q).2.2 ⟨j, by omega⟩).2) := by
+  refine ⟨_, eventually_flowTransition_neg_mgradient_level_of_apply_eq g hf t₁ hℓ hv,
+    fun q hq hU ↦ ?_⟩
   -- The entrance point into box `j + 1` of `P q` is the image of its exit point from box `j`.
   have hent : ((P q).2.2 ⟨j + 1, by omega⟩).1 =
       negGradientFlow g hf (T (j + 1)) ((P q).2.2 ⟨j, by omega⟩).2 :=

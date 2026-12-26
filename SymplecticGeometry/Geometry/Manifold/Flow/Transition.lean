@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.Flow.Transition
 public import TauCeti.Geometry.Manifold.RegularValue
 
 /-!
-# Maps composed with a flow transition: regularity and smoothness
+# Flow transitions: the time map on the level, regularity and smoothness
 
 Let `v` be a `C¹` vector field on a boundaryless manifold, and let `Ψ = flowTransition v g T p`
 be Tau Ceti's transition, which flows each point near `p` to the level of `g` through
@@ -25,18 +25,25 @@ of `R`.
 The transition is `C¹` at `p` (`TauCeti.contMDiffAt_one_flowTransition`), so a map `C¹` at `q`,
 composed with it and read in the extended chart at `p`, is `C¹` at the point of `p`.
 
+When the level of `g` is transverse to the flow at `q`, the transition agrees near `p` with the
+flow for time `T` at each point that this flow carries into the level, since the hitting time
+there is unique (`TauCeti.eventually_eq_flowHittingTime_iff`). This is the time-`T` form of Tau
+Ceti's `TauCeti.eventually_flowTransition_zero`, whose proof it follows.
+
 ## Main results
 
 * `TauCeti.IsRegularPoint.comp_flowTransition`: a map regular at `flowOf v T p` whose derivative
   kills the field there stays regular at `p` after a transition.
 * `TauCeti.ContMDiffAt.comp_flowTransition_extChartAt_symm`: a map `C¹` at `flowOf v T p` stays
   `C¹` at `p` after a transition, read in the extended chart at `p`.
+* `TauCeti.eventually_flowTransition_eq_flowOf`: near `p`, the transition is the flow for time
+  `T` at the points that this flow carries into the level of `g` through `flowOf v T p`.
 -/
 
 public section
 
-open Function
-open scoped Manifold
+open Filter Function
+open scoped Manifold Topology
 
 namespace TauCeti
 
@@ -89,6 +96,22 @@ theorem ContMDiffAt.comp_flowTransition_extChartAt_symm
       (mem_extChartAt_target p) BoundarylessManifold.isInteriorPoint)
   exact (hR.comp_of_eq (contMDiffAt_one_flowTransition hv hT)
     ((flowTransition_self v g T p).trans hq)).comp_of_eq hσ (extChartAt_to_inv p)
+
+/-- **On the level, the transition is the time map.** Let `v` be a `C¹` vector field, `(T, p)` in
+its flow domain, and `g` `C¹` at `flowOf v T p` with derivative along `v` nonzero there. Then for
+every `z` near `p` that the flow for time `T` carries into the level of `g` through
+`flowOf v T p`, the transition `flowTransition v g T p` sends `z` to `flowOf v T z`. -/
+theorem eventually_flowTransition_eq_flowOf
+    (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hT : (T, p) ∈ flowDomain v)
+    {g : M → ℝ} (hg : ContMDiffAt I 𝓘(ℝ) 1 g (flowOf v T p))
+    (hgv : mvfderiv I g (flowOf v T p) (v (flowOf v T p)) ≠ 0) :
+    ∀ᶠ z in 𝓝 p, g (flowOf v T z) = g (flowOf v T p) →
+      flowTransition v g T p z = flowOf v T z := by
+  have hpair : Tendsto (fun z : M ↦ (T, z)) (𝓝 p) (𝓝 (T, p)) :=
+    (continuous_const.prodMk continuous_id).tendsto p
+  filter_upwards [hpair.eventually (eventually_eq_flowHittingTime_iff hv hT hg hgv)]
+    with z hz hzg
+  rw [flowTransition_apply, ← hz.1 hzg]
 
 end TauCeti
 

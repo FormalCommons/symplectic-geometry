@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
+import SymplecticGeometry.Geometry.Manifold.Flow.Transition
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import TauCeti.Geometry.Manifold.Flow.Transition
 
@@ -189,6 +190,7 @@ theorem eventually_flowTransition_neg_mgradient_level (hf : ContMDiff 𝓘(ℝ, 
   have hfv := deriv_self_comp_negGradientFlow_ne_zero g hf hz₁c
   exact ⟨eventually_flowTransition_neg_mgradient g hf hz₁ hh₁ hh₁v hfz₁ hfv,
     eventually_flowTransition_neg_mgradient g hf hz₂ hfz₁ hfv hh₂ hh₂v⟩
+
 /-- **From an exit hypersurface through a level to an entrance section, at a point that the time
 map carries into the section.** Let `h` be `C¹` at `φ T x`, with the orbit of `φ T x` moving it
 with nonzero speed, and `z = φ t₁ x`. The pullback `h ∘ φ T` is then a section through `x`. For
@@ -198,11 +200,8 @@ every `y` near `x` with `h (φ T y) = h (φ T x)`, the transition
 * is carried back to `y` by the reverse transition `flowTransition (-∇f) (h ∘ φ T) (-t₁) z`;
 * is carried to `φ T y` by the transition `flowTransition (-∇f) h (T - t₁) z` to the level of `h`.
 
-The first three are the first leg of
-`SymplecticGeometry.eventually_flowTransition_neg_mgradient_level` for the sections `h ∘ φ T` and
-`h`; the last holds since the two legs compose to the transition at time `T`
-(`TauCeti.flowTransition_comp_eventuallyEq`), and the hitting time of the level of `h` near
-`(T, x)` is unique (`TauCeti.eventually_eq_flowHittingTime_iff`). -/
+See `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level`,
+`TauCeti.flowTransition_comp_eventuallyEq` and `TauCeti.eventually_flowTransition_eq_flowOf`. -/
 theorem eventually_flowTransition_neg_mgradient_level_of_apply_eq
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {h : M → ℝ} (t₁ : ℝ) {T : ℝ} {x : M}
     (hh : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 h (negGradientFlow g hf T x))
@@ -239,17 +238,14 @@ theorem eventually_flowTransition_neg_mgradient_level_of_apply_eq
   have hcomp := flowTransition_comp_eventuallyEq (g := f) hv (hc.mem_flowDomain t₁ x)
     (by rw [hΦ]) (hc.mem_flowDomain (T - t₁) _) (by rw [hΦ, hz₂]) hh hgv
   rw [add_sub_cancel] at hcomp
-  have huniq := eventually_eq_flowHittingTime_iff hv (hc.mem_flowDomain T x) (by rwa [hΦ])
+  have hT := eventually_flowTransition_eq_flowOf hv (hc.mem_flowDomain T x) (by rwa [hΦ])
     (by rwa [hΦ])
-  have hpair : Tendsto (fun y : M ↦ (T, y)) (𝓝 x) (𝓝 (T, x)) :=
-    (continuous_const.prodMk continuous_id).tendsto x
-  filter_upwards [hA, hC, hcomp, hpair.eventually huniq] with y hyA hyC hycomp hyT hy
+  filter_upwards [hA, hC, hcomp, hT] with y hyA hyC hycomp hyT hy
   refine ⟨hyA.2, ?_, (hyC hy).symm, ?_⟩
   · rw [flowTransition_apply, hΦ]
     exact ⟨_, rfl⟩
-  · rw [← Function.comp_apply (f := flowTransition _ h _ _), hycomp, flowTransition_apply,
-      ← hyT.1 (by rw [hΦ]; exact hy), hΦ]
-
+  · rw [← Function.comp_apply (f := flowTransition _ h _ _), hycomp,
+      hyT (by rw [hΦ]; exact hy), hΦ]
 
 end SymplecticGeometry
 
