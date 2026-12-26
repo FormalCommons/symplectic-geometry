@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChartC
 public import TauCeti.Topology.Homeomorph.SetCongr
 public import SymplecticGeometry.Topology.Category.TopPair
 public import SymplecticGeometry.Topology.ContinuousMap.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Coefficients
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!

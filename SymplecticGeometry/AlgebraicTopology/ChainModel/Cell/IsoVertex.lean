@@ -15,9 +15,10 @@ An isomorphism of cells `e : X ⟶ Y` (`SymplecticGeometry.PLCell.Iso`) is a pie
 homeomorphism that keeps the strata; it need not be simplicial for the triangulations. This file
 treats the case where a map of vertices `φ : X.triangulation.ι ↪ Y.triangulation.ι` realizes `e`
 through the triangulations: the barycentric coordinates of `e x` are those of `x` pushed forward
-along `φ`. Then the barycentric support of `e x` is the image under `φ` of that of `x`, so `φ`
-is onto, a finite set of vertices of `X` is a face of the triangulating complex of `X` exactly
-when its image is a face of that of `Y`, and a finite set of vertices lies in the subcomplex of a
+along `φ`. Then the barycentric support of `e x` is the image under `φ` of that of `x`
+(`SymplecticGeometry.OrderedTriangulation.Realizes.support_e_symm_val`), so `φ` is onto, a finite
+set of vertices of `X` is a face of the triangulating complex of `X` exactly when its image is a
+face of that of `Y`, and a finite set of vertices lies in the subcomplex of a
 stratum `s`, or in its boundary subcomplex, exactly when its image lies in that of `e.idxIso s`.
 So `φ` is a simplicial map (`SymplecticGeometry.PLCell.Iso.vertexSimplicialMap`) that maps these
 subcomplexes into each other. It is the only map of vertices that realizes `e`
@@ -55,8 +56,6 @@ These facts concern only the cells and their triangulations, not orientations or
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.Iso.support_e_symm_apply_eq_map`: the barycentric support of `e x`
-  is the image under `φ` of that of `x`.
 * `SymplecticGeometry.PLCell.Iso.vertexMap_surjective`,
   `SymplecticGeometry.PLCell.Iso.vertexMap_unique`: `φ` is onto, and it is the only map of
   vertices that realizes `e`.
@@ -97,30 +96,13 @@ variable (e : X ⟶ Y) {φ : X.triangulation.ι ↪ Y.triangulation.ι}
 
 include hφ
 
-/-- If a map of vertices `φ` realizes `e`, the barycentric support of `e x` is the image under
-`φ` of the barycentric support of `x`. -/
-theorem support_e_symm_apply_eq_map (x : X) :
-    (Y.triangulation.e.symm (e x)).val.support =
-      (X.triangulation.e.symm x).val.support.map φ := by
-  rw [OrderedTriangulation.realizes_iff.mp hφ, Finsupp.mapDomain_support_of_injective φ.injective,
-    Finset.map_eq_image]
-
 /-- If a map of vertices `φ` realizes `e`, it maps a finite set of vertices `σ` of `X` to a face
 of the triangulating complex of `Y` exactly when `σ` is a face of that of `X`. -/
 theorem map_mem_triangulation_K_iff {σ : Finset X.triangulation.ι} :
     σ.map φ ∈ Y.triangulation.K.toPreAbstractSimplicialComplex ↔
       σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex := by
-  constructor
-  · intro hσ
-    obtain ⟨y, hy, -⟩ := Y.exists_support_eq hσ
-    have hmap := support_e_symm_apply_eq_map e hφ (inv e y)
-    rw [IsIso.inv_hom_id_apply, hy, Finset.map_inj] at hmap
-    rw [hmap]
-    exact support_mem _ _
-  · intro hσ
-    rw [Finset.map_eq_image]
-    exact (SimplicialMap.map_le_iff _).mp
-      hφ.map_le hσ
+  rw [Finset.map_eq_image, ← hφ.map_eq fun y => ⟨inv e y, IsIso.inv_hom_id_apply e y⟩]
+  exact image_mem_map_iff φ.injective
 
 /-- If a map of vertices `φ` realizes `e`, a finite set of vertices `σ` of `X` is a face of the
 triangulating complex of `X` when its image `σ.map φ` is a face of that of `Y`. -/
@@ -133,9 +115,9 @@ theorem mem_of_map_mem {σ : Finset X.triangulation.ι}
 theorem vertexMap_surjective : Function.Surjective φ := by
   intro y
   obtain ⟨p, hp, -⟩ := Y.exists_support_eq (Y.triangulation.K.singleton_mem y)
-  have hmap := support_e_symm_apply_eq_map e hφ (inv e p)
+  have hmap := hφ.support_e_symm_val (inv e p)
   rw [IsIso.inv_hom_id_apply, hp] at hmap
-  obtain ⟨v, -, hv⟩ := Finset.mem_map.mp (hmap ▸ Finset.mem_singleton_self y)
+  obtain ⟨v, -, hv⟩ := Finset.mem_image.mp (hmap ▸ Finset.mem_singleton_self y)
   exact ⟨v, hv⟩
 
 /-- A map of vertices that realizes `e` is unique: it sends a vertex `v` to the vertex at which
@@ -144,8 +126,8 @@ theorem vertexMap_unique {ψ : X.triangulation.ι ↪ Y.triangulation.ι}
     (hψ : X.triangulation.Realizes Y.triangulation ψ e) : φ = ψ :=
   Function.Embedding.ext fun v => by
     obtain ⟨x, hx, -⟩ := X.exists_support_eq (X.triangulation.K.singleton_mem v)
-    have h := (support_e_symm_apply_eq_map e hφ x).symm.trans (support_e_symm_apply_eq_map e hψ x)
-    rw [hx, Finset.map_singleton, Finset.map_singleton] at h
+    have h := (hφ.support_e_symm_val x).symm.trans (hψ.support_e_symm_val x)
+    rw [hx, Finset.image_singleton, Finset.image_singleton] at h
     exact Finset.singleton_injective h
 
 /-- If a map of vertices `φ` realizes `e`, it maps a finite set of vertices `σ` of `X` into the
@@ -156,7 +138,7 @@ theorem map_mem_subcomplex_iff {σ : Finset X.triangulation.ι} {s : X.Idx} {t :
   have key (hσ : σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex) :
       σ.map φ ∈ Y.subcomplex t ↔ σ ∈ X.subcomplex s := by
     obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
-    rw [← hx, ← support_e_symm_apply_eq_map e hφ,
+    rw [← hx, Finset.map_eq_image, ← hφ.support_e_symm_val,
       ← Y.stratum_le_iff_support_mem, ← X.stratum_le_iff_support_mem,
       stratum_apply, ← h, OrderIso.le_iff_le]
   exact ⟨fun hm ↦ (key (mem_of_map_mem e hφ (Y.subcomplex_le t hm))).mp hm,
@@ -226,9 +208,7 @@ include he
 /-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, its inverse realizes
 the inverse of `f`. -/
 theorem realizes_inv : Y.triangulation.Realizes X.triangulation e.symm (inv f) :=
-  OrderedTriangulation.realizes_iff.mpr fun y => by
-    conv_rhs => rw [← IsIso.inv_hom_id_apply f y, OrderedTriangulation.realizes_iff.mp he,
-      ← Finsupp.mapDomain_comp, e.symm_comp_self, Finsupp.mapDomain_id]
+  he.symm fun y => IsIso.inv_hom_id_apply f y
 
 /-- If equivalences of vertices `e` and `e'` realize isomorphisms of cells `f` and `g`, their
 composite realizes the composite `f ≫ g`. -/
@@ -278,8 +258,8 @@ of a point `x` to the carrier of those of `f x`. -/
 theorem faceOrderIso_carrier (x : X) :
     faceOrderIso f e he (AbstractSimplicialComplex.carrier _ (X.triangulation.e.symm x)) =
       AbstractSimplicialComplex.carrier _ (Y.triangulation.e.symm (f x)) := by
-  rw [Subtype.ext_iff, faceOrderIso_apply_val, carrier_val, carrier_val]
-  exact (support_e_symm_apply_eq_map (φ := e.toEmbedding) f he x).symm
+  rw [Subtype.ext_iff, faceOrderIso_apply_val, carrier_val, carrier_val, Finset.map_eq_image,
+    Equiv.coe_toEmbedding, he.support_e_symm_val]
 
 end FaceOrderIso
 
@@ -310,9 +290,8 @@ noncomputable def ofVertexEquiv : X ⟶ Y where
     refine eq_of_forall_ge_iff fun t => ?_
     obtain ⟨s, rfl⟩ := h.surjective t
     rw [h.le_iff_le, Y.stratum_le_iff_support_mem, X.stratum_le_iff_support_mem, ← hg s,
-      OrderedTriangulation.PLHomeomorph.e_symm_ofVertexEquiv_apply_val,
-      Finsupp.mapDomain_support_of_injective g.injective, Finset.map_eq_image,
-      Equiv.coe_toEmbedding]
+      (OrderedTriangulation.PLHomeomorph.realizes_ofVertexEquiv g _).support_e_symm_val,
+      Finset.map_eq_image, Equiv.coe_toEmbedding]
 
 /-- The piecewise-linear homeomorphism of `ofVertexEquiv g h hg` is the one given by `g`. -/
 @[simp]
