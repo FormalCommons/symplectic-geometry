@@ -54,6 +54,8 @@ the two atlases are built from:
   `s_(f J ∖ f I)` of `𝒜` read through `LinearEquiv.piFinsetMap` and the identification
   `(J ∖ I).map f = f J ∖ f I`, the linear equivalence along which
   `SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineRelabel` relabels orientation lines.
+  It specializes `TauCeti.ImplicitAtlas.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabelKuranishi`
+  (`SymplecticGeometry.Topology.ImplicitAtlas.Subatlas`) to the Kuranishi maps of `𝒜`.
 
 The subatlas `𝒜.restrict S hS` is the relabelling along `S ↪ A`
 (`TauCeti.ImplicitAtlasWithBoundary.restrict_eq_relabel`), so all of this applies to it.
@@ -321,20 +323,17 @@ theorem ofHom_regZeroSetSliceInclusion_comp_regLocusSliceRelabelHomeomorph {I J 
 /-- For finite `I, J ⊆ A'`, the extra obstruction `s_(J ∖ I)` of the relabelled atlas, with
 values in `∏_(α ∈ J ∖ I) E_(f α)`, is the extra obstruction `s_(f J ∖ f I)` of `𝒜`, read
 through the relabelling of coordinates `LinearEquiv.piFinsetMap` followed by the identification
-`(J ∖ I).map f = f J ∖ f I` (`Finset.map_sdiff`). -/
+`(J ∖ I).map f = f J ∖ f I` (`Finset.map_sdiff`). This is
+`TauCeti.ImplicitAtlas.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabelKuranishi` for the
+Kuranishi maps of `𝒜`. -/
 theorem piFinsetCongr_piFinsetMap_kuranishiSdiff_relabel (I J : Finset A') (y : T (J.map f)) :
     LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)
         (LinearEquiv.piFinsetMap ℝ E f (J \ I)
           (kuranishiSdiff (T := fun J ↦ T (J.map f)) (E := fun α ↦ E (f α))
             (𝒜.relabel f hf).kuranishi I J y)) =
       kuranishiSdiff 𝒜.kuranishi (I.map f) (J.map f) y := by
-  funext ⟨β, hβ⟩
-  have hβ' : β ∈ (J \ I).map f := by rwa [Finset.map_sdiff]
-  obtain ⟨α, hα, rfl⟩ := Finset.mem_map.1 hβ'
-  rw [LinearEquiv.piFinsetCongr_apply]
-  refine (LinearEquiv.piFinsetMap_apply_mk ℝ E f (J \ I) _ hα hβ').trans ?_
-  rw [kuranishiSdiff_apply, kuranishiSdiff_apply, kuranishi_relabel,
-    ImplicitAtlas.relabelKuranishi_apply]
+  rw [kuranishi_relabel]
+  exact ImplicitAtlas.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabelKuranishi f ℝ _ I J y
 
 end
 
