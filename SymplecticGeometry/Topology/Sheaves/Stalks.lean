@@ -99,7 +99,9 @@ sheaves of abelian groups, and the proof follows it.
   is bijective, and an isomorphism; `TopCat.Sheaf.exists_germ_eq_stalkPullbackIso_inv` is its
   local step.
 * `TopCat.Sheaf.stalkPullbackIso_inv_naturality`: the inverse of the isomorphism is natural in
-  `F`, and `TopCat.Sheaf.stalkPullbackIso_hom_naturality`: the same for the isomorphism.
+  `F`, and `TopCat.Sheaf.stalkPullbackIso_hom_naturality`: the same for the isomorphism. So the
+  pullback of a morphism that is an isomorphism on the stalk at `f x` is one on the stalk at `x`
+  (`TopCat.Sheaf.isIso_stalkFunctor_map_pullback_map`).
 * `TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm` and its form on
   elements `TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm_apply`: for any
   `f`, through `stalkPullbackIso`, the transpose `f^* F ⟶ G` of `g : F ⟶ f_* G` sends the germ at
@@ -701,6 +703,14 @@ theorem stalkPullbackIso_inv_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F 
       (stalkPullbackIso _ f F x).inv ≫ (Presheaf.stalkFunctor A (f x)).map α.hom := by
   rw [← cancel_epi (stalkPullbackIso _ f F x).hom, Iso.hom_inv_id_assoc,
     ← stalkPullbackIso_hom_naturality_assoc, Iso.hom_inv_id, Category.comp_id]
+
+/-- The pullback `f^* α` of a morphism `α : F ⟶ G` of sheaves on `Y` is an isomorphism on the
+stalk at `x` when `α` is one on the stalk at `f x`, since `stalkPullbackIso` identifies the two
+stalk maps (`stalkPullbackIso_hom_naturality`). -/
+theorem isIso_stalkFunctor_map_pullback_map (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F ⟶ G) (x : X)
+    [IsIso ((Presheaf.stalkFunctor A (f x)).map α.hom)] :
+    IsIso ((Presheaf.stalkFunctor A x).map ((pullback A f).map α).hom) :=
+  IsIso.of_isIso_fac_left (stalkPullbackIso_hom_naturality f α x).symm
 
 /-- For a continuous map `f : X ⟶ Y`, through `stalkPullbackIso`, the morphism `f^* F ⟶ G` that
 the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to `g : F ⟶ f_* G` sends

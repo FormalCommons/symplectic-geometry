@@ -1150,6 +1150,15 @@ theorem subcomplex_le_mapOrderHom_subcomplex (φ : PLHomeomorph t₀ t₁) (e : 
     T.subcomplex i ≤ (T.mapOrderHom φ e h).subcomplex (e i) :=
   fun σ hσ => (T.mem_mapOrderHom_subcomplex_iff' φ e h (e i) σ).mpr ⟨i, le_rfl, hσ⟩
 
+/-- At a `u` above the image `e ⊤` of the greatest stratum, the subcomplex of `u` in the
+transport of `T` along `φ` and a monotone map `e` is the whole triangulating complex. -/
+theorem mapOrderHom_subcomplex_of_le [OrderTop I] (φ : PLHomeomorph t₀ t₁) (e : I →o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) {u : J} (hu : e ⊤ ≤ u) :
+    (T.mapOrderHom φ e h).subcomplex u =
+      (T.mapOrderHom φ e h).triangulation.K.toPreAbstractSimplicialComplex :=
+  le_antisymm (subcomplex_le _ u) (T.subcomplex_top.symm.le.trans
+    ((T.subcomplex_le_mapOrderHom_subcomplex φ e h ⊤).trans (subcomplex_mono _ hu)))
+
 /-- Transport along `φ` and an order isomorphism `e`, read as a monotone map, is the transport
 `map` along `φ` and `e`. -/
 @[simp]
