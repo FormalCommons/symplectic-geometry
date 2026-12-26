@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
 import SymplecticGeometry.Geometry.Manifold.Flow.Transition
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.CarriedCoordinate
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import TauCeti.Geometry.Manifold.Flow.Transition
 
@@ -158,14 +159,10 @@ theorem eventually_flowTransition_neg_mgradient_mem_level (hf : ContMDiff 𝓘(�
   -- `x` is not critical either, since the flow fixes the critical points.
   have hx : x ∉ criticalPoints 𝓘(ℝ, E) f := fun hx ↦ hz (by rwa [negGradientFlow_eq_self g hf hx])
   have hfC : ∀ y, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 f y := fun _ ↦ (hf.of_le one_le_two).contMDiffAt
-  have hΦ : flowOf (-mgradient 𝓘(ℝ, E) f) = ⇑(negGradientFlow g hf) :=
-    flowOf_neg_mgradient_eq_negGradientFlow g hf
   filter_upwards [(eventually_flowTransition_neg_mgradient g hf rfl (hfC x)
     (deriv_self_comp_negGradientFlow_ne_zero g hf hx) (hfC _)
     (deriv_self_comp_negGradientFlow_ne_zero g hf hz)).1] with y hy
-  refine ⟨hy.2, ?_⟩
-  rw [flowTransition_apply, hΦ]
-  exact ⟨_, rfl⟩
+  exact ⟨hy.2, flowTransition_neg_mgradient_mem_orbit g hf f t₁ x y⟩
 
 /-- **From a transverse section through a level to a second transverse section.** Let `z` be a
 point on the level of a function `h₁`, `C¹` at `z`, along which the orbit of `z` moves with
@@ -266,11 +263,9 @@ theorem eventually_flowTransition_neg_mgradient_level_of_apply_eq
   have hT := eventually_flowTransition_eq_flowOf (v := -mgradient 𝓘(ℝ, E) f) (g := h) (T := T)
     (p := x)
   filter_upwards [hA, hC, hcomp, hT] with y hyA hyC hycomp hyT hy
-  refine ⟨hyA.2, ?_, (hyC hy).symm, ?_⟩
-  · rw [flowTransition_apply, hΦ]
-    exact ⟨_, rfl⟩
-  · rw [← Function.comp_apply (f := flowTransition _ h _ _), hycomp,
-      hyT (by rw [hΦ]; exact hy), hΦ]
+  refine ⟨hyA.2, flowTransition_neg_mgradient_mem_orbit g hf f t₁ x y, (hyC hy).symm, ?_⟩
+  rw [← Function.comp_apply (f := flowTransition _ h _ _), hycomp,
+    hyT (by rw [hΦ]; exact hy), hΦ]
 
 end SymplecticGeometry
 
