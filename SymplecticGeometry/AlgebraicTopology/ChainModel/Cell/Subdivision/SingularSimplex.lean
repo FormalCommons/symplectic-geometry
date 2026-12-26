@@ -44,8 +44,8 @@ coordinates in the subdivision
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.down_simplexHomeomorphToTop_affineSimplexMap_simplexFlagCell`: the
-  affine map of the cell, read in the topological simplex, is the affine map of the standard
+* `PLCell.down_subdivisionSimplexHomeomorphToTop_affineSimplexMap_simplexFlagCell`:
+  the affine map of the cell, read in the topological simplex, is the affine map of the standard
   simplex with vertices `TauCeti.BarycentricSubdivision.vertex π`.
 * `SymplecticGeometry.PLCell.toSSet_map_affineSingularSimplex_simplexFlagCell`: the same for
   singular simplices: the image of the affine singular simplex of the cell is the singular simplex
@@ -95,20 +95,20 @@ def subdivisionSimplexHomeomorphToTop (n : ℕ) :
   (Iso.toPLHomeomorph (inv (simplex.{u} n).subdivisionIso)).toHomeomorph.trans
     (simplexHomeomorphToTop n)
 
-/-- The homeomorphism of the subdivided standard simplex with Mathlib's topological simplex is the
-inverse of `subdivisionIso` followed by `simplexHomeomorphToTop`. -/
+/-- The homeomorphism of the subdivided standard simplex with Mathlib's topological simplex agrees
+with `simplexHomeomorphToTop` on points, since `subdivisionIso` is the identity on points. -/
+@[simp]
 theorem subdivisionSimplexHomeomorphToTop_apply (x : (simplex.{u} n).subdivision) :
-    subdivisionSimplexHomeomorphToTop n x =
-      simplexHomeomorphToTop n (inv (simplex.{u} n).subdivisionIso x) :=
-  congrArg (simplexHomeomorphToTop n) (congrFun (Iso.coe_toPLHomeomorph _) x)
+    subdivisionSimplexHomeomorphToTop n x = simplexHomeomorphToTop n x :=
+  (congrArg (simplexHomeomorphToTop n) (congrFun (Iso.coe_toPLHomeomorph _) x)).trans
+    (congrArg (simplexHomeomorphToTop n) (inv_subdivisionIso_apply (simplex.{u} n) x))
 
 /-- The inverse of the homeomorphism of the subdivided standard simplex with Mathlib's
-topological simplex is the inverse of `simplexHomeomorphToTop` followed by `subdivisionIso`. -/
+topological simplex agrees with the inverse of `simplexHomeomorphToTop` on points. -/
+@[simp]
 theorem subdivisionSimplexHomeomorphToTop_symm_apply (y : SimplexCategory.toTop.{u}.obj ⦋n⦌) :
-    (subdivisionSimplexHomeomorphToTop n).symm y =
-      (simplex.{u} n).subdivisionIso ((simplexHomeomorphToTop n).symm y) := by
+    (subdivisionSimplexHomeomorphToTop n).symm y = (simplexHomeomorphToTop n).symm y := by
   rw [Homeomorph.symm_apply_eq, subdivisionSimplexHomeomorphToTop_apply,
-    ← ConcreteCategory.comp_apply, IsIso.hom_inv_id, ConcreteCategory.id_apply,
     Homeomorph.apply_symm_apply]
 
 /-- **The affine map of the cell of a flag is Tau Ceti's subdivision simplex.** The affine map of
@@ -116,16 +116,16 @@ the standard simplex onto the cell `simplexFlagCell π`, followed by the triangu
 homeomorphism of the subdivided standard simplex, the inverse of `subdivisionIso`, and the
 homeomorphism `simplexHomeomorphToTop` with Mathlib's topological simplex, sends `w` to the point
 with weight `w k` at the vertex `TauCeti.BarycentricSubdivision.vertex π k`. -/
-theorem down_simplexHomeomorphToTop_affineSimplexMap_simplexFlagCell (π : Equiv.Perm (Fin (n + 1)))
-    (w : Convexity.StdSimplex ℝ (Fin (n + 1))) :
+theorem down_subdivisionSimplexHomeomorphToTop_affineSimplexMap_simplexFlagCell
+    (π : Equiv.Perm (Fin (n + 1))) (w : Convexity.StdSimplex ℝ (Fin (n + 1))) :
     (subdivisionSimplexHomeomorphToTop.{u} n ((simplex.{u} n).subdivision.triangulation.e
       ((simplexFlagCell π).affineSimplexMap w))).down =
       Convexity.StdSimplex.continuousAffineMapMk (TauCeti.BarycentricSubdivision.vertex π) w := by
   refine Convexity.StdSimplex.ext (Finsupp.ext fun i => ?_)
   rw [subdivisionSimplexHomeomorphToTop_apply, weights_down_simplexHomeomorphToTop_apply,
     Convexity.StdSimplex.continuousAffineMapMk_apply,
-    Convexity.StdSimplex.weights_affineMapMk_apply, inv_subdivisionIso_apply,
-    ← coe_simplex_triangulation_e_symm_apply, ← OrderedTriangulation.coord_apply,
+    Convexity.StdSimplex.weights_affineMapMk_apply, ← coe_simplex_triangulation_e_symm_apply,
+    ← OrderedTriangulation.coord_apply,
     (simplex.{u} n).subdivisionRetriangulation.coord_eq_linearCombination]
   -- The triangulation of the subdivision is that of its retriangulation by definition
   -- (`subdivision_triangulation`), which `rw` does not see through.
@@ -156,7 +156,7 @@ theorem toSSet_map_affineSingularSimplex_simplexFlagCell (π : Equiv.Perm (Fin (
     TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app,
     RealizationCell.toSSetObjEquiv_affineSingularSimplex]
   refine ContinuousMap.ext fun w => ULift.ext ?_
-  exact down_simplexHomeomorphToTop_affineSimplexMap_simplexFlagCell π w
+  exact down_subdivisionSimplexHomeomorphToTop_affineSimplexMap_simplexFlagCell π w
 
 end PLCell
 
