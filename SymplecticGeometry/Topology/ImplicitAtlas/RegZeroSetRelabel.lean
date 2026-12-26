@@ -292,6 +292,14 @@ theorem coe_regLocusSliceRelabelHomeomorph_symm_apply {I J : Finset A'} (h : I �
       ((y : 𝒜.regLocus (J.map f)) : T (J.map f)) :=
   (rfl)
 
+/-- The homeomorphism of the slices of the regular loci of the relabelled atlas and of `𝒜` is the
+restriction of the identity `X_J^reg → X_(f J)^reg`. -/
+theorem coe_regLocusSliceRelabelHomeomorph_apply_eq_setCongr {I J : Finset A'} (h : I ⊆ J)
+    (y : (𝒜.relabel f hf).regLocusSlice h) :
+    (𝒜.regLocusSliceRelabelHomeomorph f hf h y : 𝒜.regLocus (J.map f)) =
+      Homeomorph.setCongr (𝒜.regLocus_relabel f hf J) y :=
+  Subtype.ext (by rw [coe_regLocusSliceRelabelHomeomorph_apply, Homeomorph.setCongr_apply])
+
 /-- For `I ⊆ J`, the homeomorphism of the slices of the regular loci and the identity
 `X_I^reg → X_(f I)^reg` commute with the footprint maps of the slices, of the relabelled atlas to
 `X_I^reg` and of `𝒜` to `X_(f I)^reg`. -/

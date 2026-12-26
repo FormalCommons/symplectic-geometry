@@ -60,7 +60,7 @@ necks, the values tend to the sphere above, by
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_none`:
   the level or the neck of `T` in which each root component falls, with the limit of its values
   at its node toward the cylinder, as
-  `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit` states, and the limit of `v`
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` states, and the limit of `v`
   at `z`.
 
 ## References
@@ -103,7 +103,7 @@ toward the cylinder tend to `q l`.
 
 Then `v` tends at `z` to the value of the root sphere at `∞`, and there is one subsequence `φ`
 along which, for every `l`, the points `y l ∘ χ` with the limit `q l` are placed in `T` with its
-spheres (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit`), that is, one of the
+spheres (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`), that is, one of the
 following holds, where `T.levelCoord j k` reads a point at the level `j` and `y'` stands for
 `y l ∘ χ ∘ φ`:
 
@@ -150,7 +150,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_none
       ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x k).sphereMap (a l k).property
         (flagPoint (x k).domain.data ((x k).domain.parentDart (a l k))).2) atTop (𝓝 (q l))) →
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ l,
-        T.IsLevelOrNeckSphereLimit T.sphere φ (fun k ↦ y l (χ k)) (q l) := by
+        T.IsLevelOrNeckLimit T.toBubbleLevelTree T.sphere id φ (fun k ↦ y l (χ k)) (q l) := by
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   have hind : IsInducing e := (he.continuous.isClosedEmbedding he_inj).isInducing
   obtain ⟨η₁, hη₁, hneck⟩ :=
