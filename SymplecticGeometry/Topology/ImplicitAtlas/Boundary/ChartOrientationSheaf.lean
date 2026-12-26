@@ -9,7 +9,7 @@ public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrientationBoundaryMap
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
-import SymplecticGeometry.CategoryTheory.Sites.Preadditive
+import TauCeti.CategoryTheory.Linear.FullSubcategory
 
 /-!
 # The boundary map of the orientation sheaf of a chart
@@ -81,8 +81,10 @@ namespace TauCeti.ImplicitAtlasWithBoundary
 
 open SymplecticGeometry
 
-variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+section Inclusions
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
   [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
   {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
@@ -94,10 +96,8 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 theorem coe_mem_footprint_of_mem_footprint_boundaryAtlas (I : Finset A)
     (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I) :
     ((y : bd) : X) ∈ 𝒜.footprint I := by
-  have e : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I =
-      𝒜.boundaryAtlas.footprint I := by
-    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary]
-  exact (Set.ext_iff.1 (𝒜.footprint_boundaryAtlas I) _).1 (e ▸ y.property)
+  exact (Set.ext_iff.1 (𝒜.footprint_boundaryAtlas I) _).1 (by
+    simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using y.property)
 
 /-- **The inclusion `i_I : ∂V_I → V_I`** of the regular footprint of the boundary atlas at `I`,
 a subset of `∂X`, into the regular footprint of `𝒜`, sending a point to itself in `X`. -/
@@ -191,6 +191,16 @@ theorem regZeroSetFootprint_comp_footprintBoundaryInclusion (I : Finset A) :
     coe_regZeroSetBoundaryAtlasInclusion_apply, coe_regLocusBoundaryAtlasInclusion_apply]
   exact key _ (ImplicitAtlas.toCore_toImplicitAtlasWithBoundary _) _ _
 
+end Inclusions
+
+variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+
 variable (k : Type w) [CommRing k]
 
 /-- **The restriction to `Z_I` of the boundary map on stalks.** At a point `z` of the regular zero
@@ -203,7 +213,7 @@ regular locus of the boundary atlas through `TopCat.Presheaf.stalkSpecializes` a
 `TopCat.Presheaf.stalkPushforward`. -/
 @[reassoc]
 theorem stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp_baseChange
-    (k : Type w) [CommRing k] (I : Finset A)
+    (I : Finset A)
     (z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I) :
     letI := 𝒜.regLocusChartedSpace I
     letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
@@ -535,7 +545,8 @@ theorem chartOrientationSheafBoundaryMap_hom_app_apply (I : Finset A)
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, eqToHom_trans, eqToHom_refl,
       CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
   rw [chartOrientationSheafBoundaryMap_def]
-  simp only [Sheaf.Hom.zsmul_app, ModuleCat.hom_smul, LinearMap.smul_apply]
+  simp only [ObjectProperty.zsmul_hom, NatTrans.app_zsmul, ModuleCat.hom_smul,
+    LinearMap.smul_apply]
   rw [map_zsmul, map_zsmul, map_zsmul,
     Submodule.coe_smul_of_tower, h1, hF]
   congr 3
