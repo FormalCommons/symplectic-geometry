@@ -331,7 +331,7 @@ trivial retriangulation, is the identity of `M`. -/
 theorem coe_ofVertexEquiv_defaultVerticesOrderIso :
     ⇑(PLHomeomorph.ofVertexEquiv (t := (default : s.Retriangulation).toOrderedTriangulation)
       defaultVerticesOrderIso.toEquiv map_defaultVerticesOrderIso) = id :=
-  (PLHomeomorph.realizes_ofVertexEquiv _ _).eq realizes_defaultVerticesOrderIso
+  (PLHomeomorph.coe_ofVertexEquiv_eq_iff _ _).mpr realizes_defaultVerticesOrderIso
 
 /-- The piecewise-linear homeomorphism given by the inverse of `defaultVerticesOrderIso`, from
 the trivial retriangulation to `s`, is the identity of `M`. -/
