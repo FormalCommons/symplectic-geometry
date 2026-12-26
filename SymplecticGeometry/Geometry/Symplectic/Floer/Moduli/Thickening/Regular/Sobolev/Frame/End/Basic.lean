@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.EndDecay
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Complex
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Coefficients
-import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartFrameChange
+import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart.FrameChange
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 
 /-!
@@ -26,7 +26,7 @@ of the end, on `univ ×ˢ ball 0 ρ'`.
 
 The frame is obtained from `x.cylinderComplexFrame i hdim` by
 `SymplecticGeometry.Floer.exists_frame_eventually_eq_apply_loopChart_atTop`
-(`Floer/ExponentialDecay/LoopChartFrameChange.lean`) at the positive end, and by the same theorem
+(`Floer/ExponentialDecay/LoopChart/FrameChange.lean`) at the positive end, and by the same theorem
 at the negative end, applied to the frame reflected by `(s, t) ↦ (-s, t)`.
 
 ## Main results

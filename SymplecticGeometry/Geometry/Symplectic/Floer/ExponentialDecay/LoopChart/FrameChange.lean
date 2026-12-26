@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartStructure
+public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart.Structure
 import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
-import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartComplexLinearPart
-import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartFrame
+import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart.ComplexLinearPart
+import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart.Frame
 
 /-!
 # Changing a complex frame near an end into a function of the chart point
