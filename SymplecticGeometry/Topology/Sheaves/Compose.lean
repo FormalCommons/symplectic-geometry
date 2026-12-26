@@ -82,7 +82,8 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
 * `TopCat.Presheaf.stalkCompIso`: the isomorphism `(F ⋙ G)_x ≅ G(F_x)`, with its germ lemma
   `TopCat.Presheaf.germ_stalkCompIso_hom` and its naturality in the presheaf and in the functor
   (`TopCat.Presheaf.stalkFunctor_map_whiskerLeft_comp_stalkCompIso_hom`, with its form for
-  `CategoryTheory.sheafCompose_map`).
+  `CategoryTheory.sheafCompose_map`). So composing with `G` keeps a morphism of sheaves an
+  isomorphism on a stalk (`TopCat.Presheaf.isIso_stalkFunctor_map_sheafCompose_map`).
 * `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply`: its form
   for precomposition `MonoidalClosed.pre u` with a morphism of modules.
 * `TopCat.Presheaf.stalkCompIso_comp`: `stalkCompIso` for a composite functor `G ⋙ G'` is
@@ -221,6 +222,16 @@ theorem stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom
   rw [sheafCompose_map_hom]
   -- the presheaf of `(sheafCompose _ G).obj F` is `F.presheaf ⋙ G` (`sheafCompose_obj_obj`)
   exact stalkCompIso_hom_naturality G x α.hom
+
+/-- The composite `(sheafCompose _ G).map α` of a morphism `α` of sheaves with `G` is an
+isomorphism on the stalk at `x` when `α` is one, since `stalkCompIso` identifies its stalk map
+with `G` applied to that of `α`
+(`stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom`). -/
+theorem isIso_stalkFunctor_map_sheafCompose_map
+    [(Opens.grothendieckTopology X).HasSheafCompose G] {F F' : X.Sheaf A} (α : F ⟶ F')
+    [IsIso ((stalkFunctor A x).map α.hom)] :
+    IsIso ((stalkFunctor B x).map ((sheafCompose _ G).map α).hom) :=
+  IsIso.of_isIso_fac_right (stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom G x α)
 
 variable {G} in
 /-- The isomorphism `stalkCompIso` is natural in the functor: for a natural transformation
