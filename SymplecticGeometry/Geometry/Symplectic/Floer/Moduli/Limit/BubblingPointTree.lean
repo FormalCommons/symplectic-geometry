@@ -22,8 +22,9 @@ component come with a limit `L l` and, as
 `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`
 (`SphereBubbleTree/Forest.lean`) gives it, either a stable tree of attached, smooth,
 `σ.J (L l).b₀`-holomorphic spheres whose root sphere takes at `∞` the limit `q l` of the
-component at its node, with total energy `E l`, or `E l = 0`. This file puts `T` and these trees
-into one tree of spheres, rooted at `z`.
+component at its node, with total energy `E l` and sums `Φ l f` of the functions `f` that vanish
+on constant maps, or `E l = 0` and `Φ l f = 0`. This file puts `T` and these trees into one tree
+of spheres, rooted at `z`.
 
 ## The components in the neck at the root
 
@@ -55,12 +56,19 @@ The trees of the components are for the structure `σ.J (L l).b₀`, and `T` for
 `m z` by the field `eq_sum_energy` of `TauCeti.SmoothTwoForm.BubbleTreeSpheres`
 (`BubbleTreeEnergy.lean`).
 
+The hanging and the contraction keep every sphere of `T` and of the trees of the components, and
+add or erase only constant ones, so the sum over the new tree of a function that vanishes on
+constant maps is its sum over `T` plus `∑ l, Φ l f`. The energy is such a function
+(`SmoothTwoForm.energy_const`), and `Φ l` takes the value `E l` at it, which gives the energy sum.
+
 ## Main results
 
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`:
   the tree of a bubbling point of the limit cylinder with the trees of the root components that
   fall at it, in one stable tree of attached, smooth, pseudoholomorphic spheres whose energies add
-  up to the mass of the bubbling point plus the energies of the trees of the components.
+  up to the mass of the bubbling point plus the energies of the trees of the components, and
+  over whose spheres a function that vanishes on constant maps sums to its sum over the spheres
+  of the tree of the bubbling point plus its sums over the trees of the components.
 
 ## References
 
@@ -139,12 +147,15 @@ attached to the cylinder `i k` at points with the coordinates `(c_k + s, t)` for
 toward the cylinder tend to `q l`. Let `L l` be a limit of the components `a l (χ k)`, and let each
 component either have a tree of attached, smooth, `σ.J (L l).b₀`-holomorphic spheres whose root
 sphere takes the value `q l` at `∞`, on which every level with a constant sphere has at least two
-children, and whose energies add up to `E l`; or have `E l = 0`.
+children, whose energies add up to `E l`, and over whose spheres every function `f` that vanishes
+on constant maps sums to `Φ l f`; or have `E l = 0` and `Φ l f = 0` for every such `f`.
 
 Then there is a tree rooted at `z` of attached, smooth, `σ.J (ℓ.curve z.1)`-holomorphic spheres,
 whose root sphere takes at `∞` the value of the root sphere of `T`, that is, the limit of `v` at
 `z`, on which every level with a constant sphere has at least two children, and whose energies add
-up to `m z + ∑ l, E l`. -/
+up to `m z + ∑ l, E l`. Moreover, for every function `f` on maps `OnePoint ℂ → M`, with values in
+an additive commutative monoid, that vanishes on constant maps, the sum of `f` over its spheres is
+the sum of `f` over the spheres of `T` plus `∑ l, Φ l f`. -/
 theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
@@ -184,7 +195,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       ∀ ⦃δ : ℝ⦄ ⦃η' : κ → ℝ⦄ ⦃g : κ → ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄
         (L : ∀ l, SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun k ↦ γy (χ k))
           (β := fun k ↦ β (χ k)) e δ (η' l) (fun k ↦ x (χ k)) (fun k ↦ a l (χ k)) (g l))
-        ⦃E : κ → ℝ⦄,
+        ⦃E : κ → ℝ⦄ ⦃Φ : κ → ∀ {γ : Type} [AddCommMonoid γ], ((OnePoint ℂ → M) → γ) → γ⦄,
       (∀ l, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
           R.IsAttached U ∧ U R.root ∞ = q l ∧
           (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
@@ -193,7 +204,11 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
             (σ.J (L l).b₀) (U X)) ∧
           ∑ X, ω.energy (σ.J (L l).b₀)
               (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-              (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) = E l) ∨ E l = 0) →
+              (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) = E l ∧
+          ∀ {γ : Type} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ),
+            (∀ m, f (fun _ ↦ m) = 0) → ∑ X, f (U X) = Φ l f) ∨
+        (E l = 0 ∧ ∀ {γ : Type} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ),
+            (∀ m, f (fun _ ↦ m) = 0) → Φ l f = 0)) →
       ∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
         R.IsAttached U ∧ U R.root ∞ = T.sphere T.root ∞ ∧
         (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
@@ -202,13 +217,15 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
           (σ.J (ℓ.curve z.1)) (U X)) ∧
         ∑ X, ω.energy (σ.J (ℓ.curve z.1))
             (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) = m z + ∑ l, E l := by
+            (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) = m z + ∑ l, E l ∧
+        ∀ {γ : Type} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ), (∀ m, f (fun _ ↦ m) = 0) →
+          ∑ X, f (U X) = ∑ X, f (T.sphere X) + ∑ l, Φ l f := by
   classical
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot he he_inj hZ hvper hvint
       hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hTb hTs hTa κ _ a ha hpar hidx y hy hyz q hq δ η' g L E
-    hS ↦ ?_⟩
+    Φ hS ↦ ?_⟩
   obtain ⟨φ, -, r, -, s, t, hdisj, hst, ⟨j, q', hj⟩, n', m', p', -, hpar', hval, hneck⟩ :=
     (H hη hχ hz T hTb hTa).2 ha hpar hidx hy hyz hq
   -- The trees of the components are for the structure of the limit cylinder at `z`.
@@ -222,9 +239,10 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       (σ.J (L l).b₀) (U X)) ∧
     ∑ X, ω.energy (σ.J (L l).b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) = E l
-  have h0 (l : κ) (hl : ¬ P l) : E l = 0 := (hS l).resolve_left hl
-  choose S V hV hVr hVS hVs hVJ hVsum using fun l : {l // P l} ↦ l.property
+      (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) = E l ∧
+    ∀ {γ : Type} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ),
+      (∀ m, f (fun _ ↦ m) = 0) → ∑ X, f (U X) = Φ l f
+  choose S V hV hVr hVS hVs hVJ _ hVΦ using fun l : {l // P l} ↦ l.property
   let ιn : ↑t ⊕ ↑r → κ := Sum.elim (fun a ↦ a.val.val) fun a ↦ a.val
   -- The level data and the neck data of the components that have a tree.
   have hl := hj.comp_injective (f := fun b : {b : ↑s // P b.val.val} ↦ b.val)
@@ -267,17 +285,25 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
         exact ⟨T.contMDiff_sphere b, T.isPseudoholomorphic_sphere b⟩
     · exact ⟨hVs _ k, hb₀ _ ▸ hVJ _ k⟩
     · exact ⟨hVs _ k, hb₀ _ ▸ hVJ _ k⟩
-  refine ⟨R, U, hUA, by rw [hUr, BubbleLevelTree.addRootSphere_root], hUS, fun X ↦ (hreg X).1,
-    fun X ↦ (hreg X).2, ?_⟩
+  -- A sum over the new tree of a function that vanishes on constant maps splits over the pieces.
+  have hsum {γ : Type} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ)
+      (hf : ∀ m, f (fun _ ↦ m) = 0) : ∑ X, f (U X) = ∑ X, f (T.sphere X) + ∑ l, Φ l f := by
+    rw [hUsum f hf, BubbleLevelTree.sum_addRootSphere _ _ hf, add_assoc]
+    simp only [fun l ↦ hVΦ l f hf]
+    exact congrArg (_ + ·) (sum_subtype_add_sum_subtype_eq_sum hdisj hst
+      fun l hl ↦ ((hS l).resolve_left hl).2 f hf)
   set En : (OnePoint ℂ → M) → ℝ := ω.energy (σ.J (ℓ.curve z.1))
     (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
     (complexCurveOrientation ℂ (OnePoint ℂ))
-  have hE (l : {l // P l}) : ∑ k, En (V l k) = E l := by rw [← hVsum l, hb₀]
-  rw [hUsum En fun w ↦ SmoothTwoForm.energy_const w,
-    BubbleLevelTree.sum_addRootSphere _ _ fun w ↦ SmoothTwoForm.energy_const w,
-    ← T.eq_sum_energy, add_assoc]
+  -- The value of `Φ l` at the energy is `E l`.
+  have hE (l : κ) : Φ l En = E l := by
+    rcases hS l with ⟨R, U, -, -, -, -, -, hU, hUΦ⟩ | ⟨h0, hΦ0⟩
+    · rw [← hUΦ En SmoothTwoForm.energy_const, ← hU, hb₀]
+    · rw [hΦ0 En SmoothTwoForm.energy_const, h0]
+  refine ⟨R, U, hUA, by rw [hUr, BubbleLevelTree.addRootSphere_root], hUS, fun X ↦ (hreg X).1,
+    fun X ↦ (hreg X).2, ?_, hsum⟩
+  rw [hsum En SmoothTwoForm.energy_const, ← T.eq_sum_energy]
   simp only [hE]
-  exact congrArg (m z + ·) (sum_subtype_add_sum_subtype_eq_sum hdisj hst h0)
 
 end Trajectory
 
