@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Neck
 
 /-!
@@ -60,7 +59,9 @@ necks, the values tend to the sphere above, by
 
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_none`:
   the level or the neck of `T` in which each root component falls, with the limit of its values
-  at its node toward the cylinder.
+  at its node toward the cylinder, as
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit` states, and the limit of `v`
+  at `z`.
 
 ## References
 
@@ -100,13 +101,16 @@ the cylinder `i k`, whose attachment points have the coordinates `(c_k + s, t)` 
 `y l k = (s, t')` with `t` the class of `t'`, where `y l k → z`, and whose values at their node
 toward the cylinder tend to `q l`.
 
-Then there is one subsequence `φ` along which, for every `l`, one of the following holds, where
-`T.levelCoord j k` reads a point at the level `j` and `y'` stands for `y l ∘ χ ∘ φ`:
+Then `v` tends at `z` to the value of the root sphere at `∞`, and there is one subsequence `φ`
+along which, for every `l`, the points `y l ∘ χ` with the limit `q l` are placed in `T` with its
+spheres (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit`), that is, one of the
+following holds, where `T.levelCoord j k` reads a point at the level `j` and `y'` stands for
+`y l ∘ χ ∘ φ`:
 
 * the readings of `y'` at a level `j` tend to a point `p` that is not a bubbling point of `j`,
   and `q l` is the value of the sphere of `j` at `p`;
-* the readings of `y'` at the root of `T` tend to `∞`, `v` tends to `q l` at `z`, and `q l` is
-  the value of the root sphere at `∞`;
+* the readings of `y'` at the root of `T` tend to `∞`, and `q l` is the value of the root sphere
+  at `∞`, so that `v` tends to `q l` at `z`;
 * the readings of `y'` at a level `j` tend to a bubbling point `T.w j'` of `j`, with child level
   `j'`, while the readings at `j'` tend to `∞`, and `q l` is the value of the sphere of `j` at
   `T.w j'`, which is also the value of the sphere of `j'` at `∞`. -/
@@ -135,6 +139,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_none
           (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
       T.IsBalanced η → T.IsAttached T.sphere →
+      Tendsto v (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) ∧
       ∀ ⦃κ : Type*⦄ [Countable κ] ⦃a : κ → ∀ k, {v // v ∉ range (x k).domain.cylinders}⦄,
       (∀ l k, (x k).domain.parent (a l k) = none) →
       (∀ l k, (x k).domain.attachedIndex (a l k) = i k) →
@@ -145,19 +150,14 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_none
       ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x k).sphereMap (a l k).property
         (flagPoint (x k).domain.data ((x k).domain.parentDart (a l k))).2) atTop (𝓝 (q l))) →
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ l,
-        (∃ j, ∃ p ∉ T.Z j, Tendsto (fun k ↦ T.levelCoord j (φ k) (y l (χ (φ k)))) atTop (𝓝 p) ∧
-          q l = T.sphere j (equivRealProdCLM.symm p)) ∨
-        (Tendsto (fun k ↦ ‖T.levelCoord T.root (φ k) (y l (χ (φ k)))‖) atTop atTop ∧
-          Tendsto v (𝓝[≠] z) (𝓝 (q l)) ∧ q l = T.sphere T.root ∞) ∨
-        ∃ j j', T.parent j' = Option.some j ∧ T.w j' ∈ T.Z j ∧
-          Tendsto (fun k ↦ T.levelCoord j (φ k) (y l (χ (φ k)))) atTop (𝓝 (T.w j')) ∧
-          Tendsto (fun k ↦ ‖T.levelCoord j' (φ k) (y l (χ (φ k)))‖) atTop atTop ∧
-          q l = T.sphere j (equivRealProdCLM.symm (T.w j')) ∧ q l = T.sphere j' ∞ := by
+        T.IsLevelOrNeckSphereLimit T.sphere φ (fun k ↦ y l (χ k)) (q l) := by
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   have hind : IsInducing e := (he.continuous.isClosedEmbedding he_inj).isInducing
   obtain ⟨η₁, hη₁, hneck⟩ :=
     exists_pos_forall_tendsto_nhdsNE_and_tendsto_sphere_cylinderMap he he_inj hZ hvper hvint hm hv
-  refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hTb hTa κ _ a hpar hidx y hy hyz q hq ↦ ?_⟩
+  -- The limit of `v` at `z` is the value of the root sphere at `∞`.
+  refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hTb hTa ↦ ⟨(hneck hη hχ hz T hTb).1,
+    fun κ _ a hpar hidx y hy hyz q hq ↦ ?_⟩⟩
   -- The values of the root components at their node toward the cylinder are the values of the
   -- shifted cylinders at the shifted attachment coordinates.
   have hq' (l : κ) : Tendsto (fun k ↦ (x (χ k)).cylinderMap (i (χ k))
@@ -165,13 +165,10 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_none
     ((hq l).comp hχ.tendsto_atTop).congr fun k ↦
       (PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_none _ (hpar l (χ k))
         (p := (c (χ k) + (y l (χ k)).1, (y l (χ k)).2)) (hy l (χ k))).trans (by rw [hidx l (χ k)])
-  obtain ⟨φ, hφ, h⟩ := T.exists_strictMono_level_and_eq_sphere hind hTb hTa
+  exact T.exists_strictMono_level_and_eq_sphere hind hTb hTa
     (fun l ↦ (hyz l).comp hχ.tendsto_atTop) hq'
     (fun φ hφ T' hT' _ hy' hr ↦ (hneck hη (hχ.comp hφ) hz T' hT').2.1 hy' hr)
     (fun φ hφ T' hT' _ _ hij _ hi hj ↦ (hneck hη (hχ.comp hφ) hz T' hT').2.2 hij hi hj)
-  -- The limit of `v` at `z` is the value of the root sphere at `∞`.
-  have hvz := (hneck hη hχ hz T hTb).1
-  exact ⟨φ, hφ, fun l ↦ (h l).imp id (Or.imp_left fun ⟨hr, hq''⟩ ↦ ⟨hr, hq'' ▸ hvz, hq''⟩)⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
