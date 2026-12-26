@@ -588,7 +588,7 @@ private theorem stalkFunctor_map_pullbackSheafComposeIso_comp_sliceOrientationSh
               (f := TopCat.ofHom (f.restrictPreimage C))
               (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
               (h := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f)
-              rfl).hom.app (orientationSheaf k T I) ≫
+              (by ext; rfl)).hom.app (orientationSheaf k T I) ≫
             (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
               (f := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)))
               (g := TopCat.ofHom f) rfl).inv.app (orientationSheaf k T I) ≫
@@ -772,7 +772,6 @@ theorem
   rw [TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality]
   simp only [← Category.assoc]
   congr 1
-  simp only [Category.assoc]
   -- both sides end in `φ^* i'^* f^*` of the orientation sheaf: followed by the identification
   -- `pullbackCompCompIsoOfEq` with its pullback along `φ ≫ i' ≫ f`, they fold by its `simp` lemmas
   rw [← cancel_mono ((TopCat.Sheaf.pullbackCompCompIsoOfEq _ (f := TopCat.ofHom φ)
