@@ -296,22 +296,14 @@ theorem pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_a
   have e := congrArg (fun φ ↦ φ.hom.app (op W)) (homEquiv_pullbackPushforwardBaseChange_app A h G)
   rw [Adjunction.homEquiv_unit] at e
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app] at e
-  have r := pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom h
-    ((pullback A f').obj G) W
-  have q := pushforward_map_hom_app_comp_pushforwardObjObjIso_hom i
-    ((pullbackPushforwardAdjunction A f').unit.app G) W
-  rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
-    pushforwardObjObjIso_hom_def] at r
-  rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def] at q
-  -- the identities are those of objects that agree only after unfolding the pushforward
-  erw [Category.id_comp, Category.id_comp, Category.comp_id, Category.id_comp] at r
-  erw [Category.id_comp, Category.comp_id] at q
-  rw [pullbackPushforwardUnit_def, pullbackPushforwardUnit_def, pushforwardObjObjIso_hom_def,
-    pushforwardObjObjIso_hom_def]
-  -- `e` and `q`, `r` state the two sides with their objects written as unfolded pushforwards, and
-  -- the two identities of the goal are those of sections that agree only after unfolding
-  exact (Category.assoc _ _ _).symm.trans ((Category.comp_id _).trans
-    ((e.trans (congrArg₂ (· ≫ ·) q r)).trans (Category.id_comp _).symm))
+  rw [← pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom,
+    Category.assoc, ← pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc, reassoc_of% e]
+  -- the sheaf in the middle is now written `(pullback A f' ⋙ pushforward A i').obj G`, which
+  -- `rw` cannot turn into the form of the lemma, since the identifications depend on it
+  refine (whisker_eq _
+    (pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom h _ W)).trans ?_
+  rw [pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom_assoc]
 
 /-- At a point `x` of `X`, not necessarily in the range of `i'`, the base change morphism
 `f^* i_* G ⟶ i'_* f'^* G` of a commutative square `f' ≫ i = i' ≫ f`, preceded by

@@ -177,9 +177,8 @@ theorem pushforwardObjObjIso_hom_invariantPushforwardι_comp_map_unit_hom_app_ap
     ← ConcreteCategory.comp_apply _ (Sheaf.pushforwardObjObjIso (p ≫ q) _ V).hom,
     coe_invariantPushforwardObjEquiv_apply, ← ConcreteCategory.comp_apply]
   refine (ConcreteCategory.congr_hom h _).trans ?_
-  rw [Sheaf.pushforwardObjObjIso_hom_def p, Sheaf.pullbackPushforwardUnit_def]
-  exact ((ConcreteCategory.comp_apply _ _ _).trans (ConcreteCategory.comp_apply _ _ _)).trans
-    (ConcreteCategory.id_apply _)
+  rw [Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom]
+  exact ConcreteCategory.comp_apply _ _ _
 
 /-- The pushforward along `q` of the unit `F' ⟶ p_* p^* F'`, on the `G'`-invariant sections of
 `q_* F'`, is fixed by the action of every `g` on `(p ≫ q)_* p^* F'`, for the equivariant
