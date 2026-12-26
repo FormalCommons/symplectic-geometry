@@ -7,8 +7,9 @@ module
 
 public import TauCeti.Analysis.Sobolev.Strip.Jet
 public import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Embedding
-import SymplecticGeometry.Analysis.Sobolev.Cylinder.LpEstimate
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.LocalEstimate
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Window
 import TauCeti.Analysis.SpecialFunctions.Pow.NNReal
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
@@ -40,8 +41,7 @@ a constant `C` that depends only on `M`. In particular, a square-integrable such
 ## Proof
 
 Since `M (jet ζ) = 0`, the local estimate with a term of order zero,
-`TauCeti.CylinderSobolev.setLIntegral_window_jet_le` (with
-`TauCeti.CylinderSobolev.exists_setLIntegral_jet_le` for its constant), bounds the `L²` norm of
+`TauCeti.CylinderSobolev.exists_setLIntegral_jet_le_of_norm_le`, bounds the `L²` norm of
 `jet ζ` on each `W_r` by a fixed multiple of `‖ζ‖_{L²}`. The Sobolev embedding on unit
 windows, `TauCeti.CylinderSobolev.exists_eLpNorm_le_mul_add_eLpNorm_jet`, turns this into a bound
 on the `L³` norm of `ζ` on each `W_r`. Four unit windows cover the window
@@ -81,21 +81,15 @@ theorem exists_setLIntegral_jet_le_of_jetCoeff_eq_zero {p : ℝ≥0} (hp : 1 < p
       (∀ z ∈ (univ : Set ℝ) ×ˢ Icc 0 1, M z (jet ζ z) = 0) → ∀ c : ℝ,
       ∫⁻ z in Ioo (c - 1) (c + 1) ×ˢ Icc 0 1, ‖jet ζ z‖ₑ ^ (p : ℝ) ≤
         A * ∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, ‖ζ z‖ₑ ^ (p : ℝ) := by
-  obtain ⟨A, hA, hAu⟩ := exists_setLIntegral_jet_le (F := F) hp
+  obtain ⟨A, hA, hAu⟩ := exists_setLIntegral_jet_le_of_norm_le (F := F) hp K
   have hp1 : (1 : ℝ) < p := by exact_mod_cast hp
-  have h2 : (2 : ℝ≥0∞) ^ ((p : ℝ) - 1) ≠ ∞ :=
-    ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top
-  set a : ℝ≥0∞ := A * (2 ^ ((p : ℝ) - 1) + (2 ^ ((p : ℝ) - 1) * (K : ℝ≥0∞) ^ (p : ℝ) + 1))
-  have ha : a ≠ ∞ := ENNReal.mul_ne_top hA <| ENNReal.add_ne_top.2 ⟨h2, ENNReal.add_ne_top.2
-    ⟨ENNReal.mul_ne_top h2 (ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.coe_ne_top),
-      ENNReal.one_ne_top⟩⟩
-  refine ⟨a.toNNReal, fun ζ hζ hper h0 c ↦ ?_⟩
-  rw [ENNReal.coe_toNNReal ha]
+  refine ⟨A.toNNReal, fun ζ hζ hper h0 c ↦ ?_⟩
+  rw [ENNReal.coe_toNNReal hA]
   have hzero : ∫⁻ z in Ioo (c - 2) (c + 2) ×ˢ Icc 0 1, ‖M z (jet ζ z)‖ₑ ^ (p : ℝ) = 0 := by
     rw [setLIntegral_congr_fun (measurableSet_Ioo.prod measurableSet_Icc)
       (g := fun _ ↦ 0) fun z hz ↦ ?_, lintegral_zero]
     simp [h0 z ⟨mem_univ _, hz.2⟩, ENNReal.zero_rpow_of_pos (zero_lt_one.trans hp1)]
-  have h := setLIntegral_window_jet_le hp hMc hM hBK hAu hζ hper c
+  have h := hAu M B hMc hM hBK ζ hζ hper c
   rwa [hzero, zero_add] at h
 
 /-- **`L²` bounds on the jet of a solution of `∂ₛ + i ∂ₜ + B`.** Let
