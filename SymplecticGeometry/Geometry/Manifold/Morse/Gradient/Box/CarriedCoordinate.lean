@@ -85,7 +85,11 @@ and let the points of the unstable factor of that box lie in the unstable set. L
 gradient flow carry `B.read (0, y₀)`, with `‖y₀‖ < r₁`, to `z` at time `t`. For every
 `h : M → ℝ`, the points near the point of `z` in the extended chart at `z` where the stable
 coordinate of the transition `flowTransition (-∇f) h (-t) z` vanishes are those that the chart
-reads in the unstable set of `c`. -/
+reads in the unstable set of `c`.
+
+The balls of the box are those of the norm that the given `RiemannianBundle` instance puts on
+the tangent space at `c`, as in `NegGradientBoxChart.UnstableSetOnFactor`; the transition is that
+of `-∇f`, with `∇` taken in `g`. -/
 theorem readStable_flowTransition_extChartAt_symm_eventuallyEq
     [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {r₁ : ℝ}
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
