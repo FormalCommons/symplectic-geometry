@@ -18,7 +18,9 @@ then `a ≤ a' ↔ b ≤ b'`. Then `γ` carries a linear order for which both `f
 monotone (`exists_linearOrder_strictMono_of_le_iff_le`). Gluing two ordered simplicial complexes
 along a common subcomplex needs such an order on the vertices of the result. With `g = f`, this
 gives a linear order on `γ` for which a single injective `f` is strictly monotone
-(`exists_linearOrder_strictMono_of_injective`).
+(`exists_linearOrder_strictMono_of_injective`). `Function.Injective.extendLinearOrder` chooses
+such an order, and `Function.Injective.strictMono_extendLinearOrder` says that `f` is strictly
+monotone for it.
 
 The proof writes down a partial order on `γ`: `c ≤ d` when one can go from `c` to `d` by a step
 up in `α`, then a step up in `β`, then a step up in `α`, each step possibly trivial. A longer
@@ -26,6 +28,11 @@ alternation of steps can be shortened, since a step up in one order between two 
 overlap is a step up in the other; this gives transitivity, and the same argument shows that a
 cycle of steps is constant, which gives antisymmetry. Szpilrajn's extension theorem, as Mathlib's
 `LinearExtension`, then extends this partial order to a linear order.
+
+## Main definitions
+
+* `Function.Injective.extendLinearOrder`: for an injective map `f : α → γ` from a partial order, a
+  chosen linear order on `γ` for which `f` is strictly monotone.
 
 ## References
 
@@ -189,3 +196,21 @@ theorem exists_linearOrder_strictMono_of_injective {f : α → γ} (hf : Injecti
   obtain ⟨o, hmono, -⟩ := exists_linearOrder_strictMono_of_le_iff_le hf hf
     fun _ _ _ _ hab hab' ↦ by rw [hf hab, hf hab']
   exact ⟨o, hmono⟩
+
+namespace Function.Injective
+
+/-- For an injective map `f : α → γ` from a partial order, a linear order on `γ` for which `f` is
+strictly monotone (`Function.Injective.strictMono_extendLinearOrder`). It is chosen, and is not an
+instance. -/
+@[implicit_reducible]
+noncomputable def extendLinearOrder {f : α → γ} (hf : Injective f) : LinearOrder γ :=
+  (exists_linearOrder_strictMono_of_injective hf).choose
+
+/-- An injective map `f : α → γ` from a partial order is strictly monotone for the linear order
+`hf.extendLinearOrder` on `γ`. -/
+theorem strictMono_extendLinearOrder {f : α → γ} (hf : Injective f) :
+    letI := hf.extendLinearOrder
+    StrictMono f :=
+  (exists_linearOrder_strictMono_of_injective hf).choose_spec
+
+end Function.Injective
