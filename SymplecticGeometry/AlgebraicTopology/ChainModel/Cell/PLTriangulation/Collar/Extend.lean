@@ -25,7 +25,9 @@ triangulation of the boundary of a collared cell extends to a PL triangulation o
 (`SymplecticGeometry.PLCell.IsCollared.exists_triangulation_extending`). The two have different
 vertex types, so "extends" says that an order isomorphism of the vertices of the boundary
 subcomplex with those of `T` carries the faces and the stratum subcomplexes of the restriction to
-the boundary onto those of `T`, and induces the identity of the boundary. The proof needs
+the boundary onto those of `T`, and induces the identity of the boundary. The boundary subcomplex
+of the extension is moreover full in its complex, since level `0` of the glued triangulation is
+(`SymplecticGeometry.PLCell.BoundaryCollar.isFull_glueDataLevelZero`). The proof needs
 no separate case for an empty boundary: then level `0` of the glued triangulation is empty.
 
 This is the extension of triangulations in Pardon's proof of [Pardon2016, Lemma 8.7.7]: the
@@ -35,7 +37,7 @@ glued to a triangulation of the rest of the cell.
 ## Main results
 
 * `SymplecticGeometry.PLCell.IsCollared.exists_triangulation_extending`: a PL triangulation of the
-  boundary of a collared cell extends over the cell.
+  boundary of a collared cell extends over the cell, with a full boundary subcomplex.
 
 ## References
 
@@ -64,7 +66,8 @@ restricts to `T` on the boundary: an order isomorphism `F` from the vertices of 
 of `T'` over the strata below the greatest one to those of `T` carries the faces of the
 restriction of `T'` to the boundary onto those of `T`, the piecewise-linear homeomorphism it
 induces is the identity of the boundary, and it carries the subcomplex of each stratum in the
-restriction onto that in `T`. -/
+restriction onto that in `T`. Moreover that boundary subcomplex is full in the complex of `T'`:
+a simplex of `T'` all of whose vertices lie on the boundary is a simplex of it. -/
 theorem IsCollared.exists_triangulation_extending {X : PLCell.{u}} (hX : X.IsCollared)
     (T : X.BoundaryPLTriangulation) :
     ∃ (T' : X.PLTriangulation)
@@ -76,14 +79,18 @@ theorem IsCollared.exists_triangulation_extending {X : PLCell.{u}} (hX : X.IsCol
       ⇑(PLHomeomorph.ofVertexEquiv (s := (T'.restrictBoundary (T'.lowerSetSubcomplex_le _)
         T'.boundary_eq_image_lowerSetSubcomplex).triangulation)
         (t := T.triangulation) F.toEquiv hK) = id ∧
-      ∀ s, ((T'.restrictBoundary (T'.lowerSetSubcomplex_le _)
+      (∀ s, ((T'.restrictBoundary (T'.lowerSetSubcomplex_le _)
         T'.boundary_eq_image_lowerSetSubcomplex).subcomplex s).map
-          F.toEquiv.toEmbedding = T.subcomplex s := by  classical
+          F.toEquiv.toEmbedding = T.subcomplex s) ∧
+      (T'.lowerSetSubcomplex (LowerSet.Iio ⊤)).IsFull
+        T'.triangulation.K.toPreAbstractSimplicialComplex := by
+  classical
   obtain ⟨c⟩ := hX.nonempty_boundaryCollar
   obtain ⟨r, G, hG, haffG, N, R, hGN, hGc, hRf, hRQ, hRN, -⟩ :=
     c.exists_isPLMap_id_glueData_triangulation T
-  -- The glued triangulation, with level `0` as a subcomplex whose polyhedron is the boundary.
-  obtain ⟨T', P, hP, hA, F, hK, hF, hS⟩ : ∃ (T' : X.PLTriangulation)
+  -- The glued triangulation, with level `0` as a full subcomplex whose polyhedron is the
+  -- boundary.
+  obtain ⟨T', P, hP, hA, F, hK, hF, hS, hfull⟩ : ∃ (T' : X.PLTriangulation)
       (P : PreAbstractSimplicialComplex T'.triangulation.ι)
       (hP : P ≤ T'.triangulation.K.toPreAbstractSimplicialComplex)
       (hA : X.boundary = T'.triangulation.e '' realizationPolyhedron T'.triangulation.K P)
@@ -92,8 +99,9 @@ theorem IsCollared.exists_triangulation_extending {X : PLCell.{u}} (hX : X.IsCol
           F.toEquiv.toEmbedding = T.triangulation.K.toPreAbstractSimplicialComplex),
       ⇑(PLHomeomorph.ofVertexEquiv (s := (T'.restrictBoundary hP hA).triangulation)
         (t := T.triangulation) F.toEquiv hK) = id ∧
-      ∀ s, ((T'.restrictBoundary hP hA).subcomplex s).map F.toEquiv.toEmbedding =
-        T.subcomplex s :=
+      (∀ s, ((T'.restrictBoundary hP hA).subcomplex s).map F.toEquiv.toEmbedding =
+        T.subcomplex s) ∧
+      P.IsFull T'.triangulation.K.toPreAbstractSimplicialComplex :=
     ⟨PLTriangulation.ofBoundaryEquiv
       (c.isPLMap_id_glueData_triangulation_symm r hGN hGc hRf hRQ hRN)
       (c.glueDataLevelZero_le r hGN hGc hRf hRQ hRN)
@@ -107,10 +115,11 @@ theorem IsCollared.exists_triangulation_extending {X : PLCell.{u}} (hX : X.IsCol
       c.map_glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN,
       c.coe_ofVertexEquiv_glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN, fun s => by
         rw [Equiv.coe_toEmbedding]
-        exact PLTriangulation.map_restrictBoundary_ofBoundaryEquiv_subcomplex _ _ _ _ _ _ s⟩
+        exact PLTriangulation.map_restrictBoundary_ofBoundaryEquiv_subcomplex _ _ _ _ _ _ s,
+      c.isFull_glueDataLevelZero r hGN hGc hRf hRQ hRN⟩
   obtain rfl :=
     T'.eq_lowerSetSubcomplex _ hP (X.boundary_eq_preimage_lowerSet_Iio.symm.trans hA)
-  exact ⟨T', F, hK, hF, hS⟩
+  exact ⟨T', F, hK, hF, hS, hfull⟩
 
 end PLCell
 
