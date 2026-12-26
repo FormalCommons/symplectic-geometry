@@ -25,11 +25,11 @@ along that cylinder, as in `Sobolev/Frame/Coeff/Basic.lean`. This file shows tha
 coefficient fields of the operator read in `Φ` are smooth: for a connection `cov` on `TM` of
 class `C^k`, with `k ≤ ∞`, the coefficient of order zero and the coefficient field
 `frameCoeffOf Φ cov` are `C^k` maps `ℝ × ℝ → F →L[ℝ] F` and `ℝ × ℝ → F × F × F →L[ℝ] F`, and
-`frameCoeff Φ`, built on a smooth connection, is `C^∞`.
+`frameCoeff Φ`, built on a smooth connection, is `C^∞`. The continuity results of
+`Sobolev/Frame/Coeff/Continuous.lean` are the case of order `0`.
 
-The proof is that of `Sobolev/Frame/Coeff/Continuous.lean` at a higher order. The frame applied
-to a vector is smooth into the tangent bundle (`CylinderFrame.contMDiff`), and so are the
-structure along the flow line, the Hamiltonian vector fields in `s` and in `t`, so
+The frame applied to a vector is smooth into the tangent bundle (`CylinderFrame.contMDiff`), and
+so are the structure along the flow line and the Hamiltonian vector fields in `s` and in `t`, so
 `contMDiff_floerLinearization_tangentBundle`, the `C^k` form of Tau Ceti's
 `TauCeti.SmoothTwoForm.continuous_floerLinearization_tangentBundle`, makes the covariant
 linearization of each frame vector `C^k`; `contMDiff_cylinderFrozenDeriv_apply` does the same
@@ -125,8 +125,8 @@ theorem contDiff_zeroOrderCoeff {k : WithTop ℕ∞} [ENat.LEInfty k] (Φ : x.Cy
   refine contDiff_clm_apply_iff.2 fun a ↦ ?_
   have hξ := (Φ.contMDiff a).of_le hk
   rw [PreTrajectory.cylinderMap_def] at hξ
-  -- As in `continuous_zeroOrderCoeff`: the fields are over
-  -- `fun z ↦ x.u (x.domain.cylinderPoint i z)`, while `contDiff_toEquiv_symm_apply` asks for
+  -- `contMDiff_floerLinearization` and `contMDiff_cylinderFrozenDeriv_apply` give their fields
+  -- over `fun z ↦ x.u (x.domain.cylinderPoint i z)`, while `contDiff_toEquiv_symm_apply` asks for
   -- fields over `x.cylinderMap i`, whose body this file does not see; generalizing the map
   -- moves them from one to the other.
   have hread : ∀ f : ℝ × ℝ → M, x.cylinderMap i = f → ∀ V : ∀ z, TangentSpace I (f z),

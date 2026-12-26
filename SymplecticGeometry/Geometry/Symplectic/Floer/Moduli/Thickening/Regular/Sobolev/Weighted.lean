@@ -491,10 +491,11 @@ theorem weightedCoeff_apply_apply (κ : ℝ → ℝ) (z : ℝ × ℝ) (v : F × 
     Φ.weightedCoeff κ z v = Φ.frameCoeff z v - deriv κ z.1 • v.1 :=
   (rfl)
 
-/-- **The weighted coefficient field is `C^k`** for a weight of class `C^(k+1)`, `k ≤ ∞`: the
-coefficient field of the frame is smooth (`contDiff_frameCoeff`), and `κ'` is `C^k`. -/
+/-- **The weighted coefficient field is `C^k`** for a weight whose derivative is `C^k`, `k ≤ ∞`:
+the coefficient field of the frame is smooth (`contDiff_frameCoeff`), and the weight enters the
+field only through `κ'`. -/
 theorem contDiff_weightedCoeff {k : WithTop ℕ∞} [ENat.LEInfty k] {κ : ℝ → ℝ}
-    (hκ : ContDiff ℝ (k + 1) κ) : ContDiff ℝ k (Φ.weightedCoeff κ) := by
+    (hκ : ContDiff ℝ k (deriv κ)) : ContDiff ℝ k (Φ.weightedCoeff κ) := by
   have hk : k ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := ENat.LEInfty.out
   have := Φ.finiteDimensional
   -- Pointwise on jets: the scalar action of `ℝ` on the operators, which comes through `ℂ`, is not
@@ -502,7 +503,7 @@ theorem contDiff_weightedCoeff {k : WithTop ℕ∞} [ENat.LEInfty k] {κ : ℝ �
   refine contDiff_clm_apply_iff.2 fun v ↦ ?_
   simp only [weightedCoeff_apply_apply]
   exact (contDiff_clm_apply_iff.1 (Φ.contDiff_frameCoeff.of_le hk) v).sub
-    (((contDiff_succ_iff_deriv.1 hκ).2.2.comp contDiff_fst).smul contDiff_const)
+    ((hκ.comp contDiff_fst).smul contDiff_const)
 
 /-- **The weighted coefficient field is essentially bounded** on the strip when the weight has
 bounded derivative: `frameCoeff Φ` is (`memLp_frameCoeff`), and so is `κ'(s) • fst`. -/
@@ -626,6 +627,13 @@ theorem coeFn_weightedFiniteTermL {κ : ℝ → ℝ} (hκ : Continuous κ) (p : 
   simp
 
 end CylinderFrame
+
+/-- **For an admissible weight, the weighted coefficient field is smooth**, on each cylinder:
+the weight is smooth, hence so is its derivative. -/
+theorem IsAdmissibleWeight.contDiff_weightedCoeff {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
+    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) (i : Fin (x.domain.length + 1)) :
+    ContDiff ℝ (⊤ : ℕ∞) ((Φ i).weightedCoeff κ) :=
+  (Φ i).contDiff_weightedCoeff (contDiff_infty_iff_deriv.1 h.contDiff).2
 
 open StripSobolev (jet stripMeasure) in
 /-- **Cylinder variations lie in the weighted space.** Let `κ` be an admissible weight of rate
