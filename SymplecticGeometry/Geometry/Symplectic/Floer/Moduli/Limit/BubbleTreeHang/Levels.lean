@@ -34,6 +34,12 @@ induction to the composed subsequence by
 constant levels are moved to the final tree by
 `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.exists_map_equiv`.
 
+## Main definitions
+
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsLevelData`: these data of the points `y b` on the
+  levels `l b`, with the values `v b` of the spheres there at `q b`; it is kept along a
+  reindexing that tends to `∞` (`IsLevelData.comp`).
+
 ## Main results
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels`: the
@@ -55,11 +61,37 @@ namespace SymplecticGeometry.Floer.BubbleLevelTree
 
 variable {w₀ : ℝ × ℝ} {M : Type*}
 
+section Data
+
+variable {X : Type*} {T : BubbleLevelTree w₀} {U : T.ι → OnePoint ℂ → X}
+
+/-- **Points on levels of a tree.** Each `b` of `s` lies on the level `l b` of `T`: for each `ν`,
+two distinct `b` on one level have distinct points `y b ν`; the points `y b ν` tend to `q b`, which
+is the bubbling point of no child of `l b`; and `v b` is the value of the sphere `U (l b)` at
+`q b`. -/
+structure IsLevelData (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ → X) {s : Type*}
+    (l : s → T.ι) (y : s → ℕ → ℝ × ℝ) (q : s → ℝ × ℝ) (v : s → X) : Prop where
+  injective : ∀ ν b b', l b = l b' → y b ν = y b' ν → b = b'
+  tendsto : ∀ b, Tendsto (y b) atTop (𝓝 (q b))
+  w_ne : ∀ b j, T.parent j = some (l b) → T.w j ≠ q b
+  value : ∀ b, v b = U (l b) (equivRealProdCLM.symm (q b) : ℂ)
+
+/-- Level data stay level data along a reindexing `ψ` that tends to `∞`. -/
+theorem IsLevelData.comp {s : Type*} {l : s → T.ι} {y : s → ℕ → ℝ × ℝ} {q : s → ℝ × ℝ}
+    {v : s → X} (h : T.IsLevelData U l y q v) {ψ : ℕ → ℕ} (hψ : Tendsto ψ atTop atTop) :
+    T.IsLevelData U l (fun b ν ↦ y b (ψ ν)) q v where
+  injective ν := h.injective (ψ ν)
+  tendsto b := (h.tendsto b).comp hψ
+  w_ne := h.w_ne
+  value := h.value
+
+end Data
+
 /-- **Trees of spheres hung on several levels of a tree, along one subsequence.** Let `T` carry
 attached spheres `u`, and let each `b` of a finite type `s` come with a level `l b` of `T`, points
 `y b ν → q b` such that for each `ν` two distinct `b` on one level have distinct points, where
 `q b` is the bubbling point of no child of `l b`, and a tree `S b` with attached spheres `V b`
-whose root sphere takes at `∞` the value of `u (l b)` at `q b`.
+whose root sphere takes at `∞` the value of `u (l b)` at `q b` (`IsLevelData`).
 
 Then along a subsequence `φ` there are a tree `R` with spheres `U`, and embeddings `ιT` of the
 levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such that
@@ -84,11 +116,9 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
   the spheres of `T` plus the sums over those of the `S b`. -/
 theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
     (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u) (l : s → T.ι)
-    {y : s → ℕ → ℝ × ℝ} (hy : ∀ ν b b', l b = l b' → y b ν = y b' ν → b = b')
-    {q : s → ℝ × ℝ} (hq : ∀ b, Tendsto (y b) atTop (𝓝 (q b)))
-    (hqw : ∀ b j, T.parent j = some (l b) → T.w j ≠ q b) {S : s → BubbleLevelTree 0}
+    {y : s → ℕ → ℝ × ℝ} {q : s → ℝ × ℝ} {S : s → BubbleLevelTree 0}
     {V : ∀ b, (S b).ι → OnePoint ℂ → M} (hV : ∀ b, (S b).IsAttached (V b))
-    (hVq : ∀ b, V b (S b).root ∞ = u (l b) (equivRealProdCLM.symm (q b) : ℂ)) :
+    (hl : T.IsLevelData u l y q fun b ↦ V b (S b).root ∞) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
       (ιT : T.ι ↪ R.ι) (ιS : ∀ b, (S b).ι ↪ R.ι),
       R.root = ιT T.root ∧ (∀ a, R.parent (ιT a) = (T.parent a).map ιT) ∧
@@ -115,6 +145,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
   induction hn : Fintype.card s using Nat.strong_induction_on
     generalizing s T u l y q S V with
   | _ n ih =>
+  obtain ⟨hy, hq, hqw, hVq⟩ := hl
   obtain hs | hs := isEmpty_or_nonempty s
   · refine ⟨id, strictMono_id, T, u, Embedding.refl _, fun b ↦ isEmptyElim b,
       by simp, fun a ↦ by simp [Embedding.coe_refl], fun _ ↦ by simp, fun _ ↦ by simp,
@@ -137,13 +168,14 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
     hn ▸ Fintype.card_subtype_lt (p := fun b ↦ l b ≠ a₀) (x := b₀) (by simp [ha₀])
   obtain ⟨φ₂, hφ₂, R, U, ιT₂, ιS₂, g1, g2, g3, g4, gcov, g5, g6, g7, g8, g9, g10, g11, g12⟩ :=
     ih _ hlt R₁ h8 (fun b : {b // l b ≠ a₀} ↦ ιT₁ (l b)) (y := fun b ν ↦ y b (φ₁ ν))
-      (fun ν b b' h h' ↦ Subtype.ext (hy _ b b' (ιT₁.injective h) h'))
-      (fun b ↦ (hq b).comp hφ₁.tendsto_atTop)
-      (fun b r hr ↦ by
-        obtain ⟨j, rfl, hj⟩ := hcov r (l b) hr b.property
-        rw [h3]
-        exact hqw b j hj)
-      (S := fun b ↦ S b) (fun b ↦ hV b) (fun b ↦ by rw [h4]; exact hVq b) rfl
+      (q := fun b ↦ q b) (S := fun b ↦ S b) (fun b ↦ hV b)
+      { injective := fun ν b b' h h' ↦ Subtype.ext (hy _ b b' (ιT₁.injective h) h')
+        tendsto := fun b ↦ (hq b).comp hφ₁.tendsto_atTop
+        w_ne := fun b r hr ↦ by
+          obtain ⟨j, rfl, hj⟩ := hcov r (l b) hr b.property
+          rw [h3]
+          exact hqw b j hj
+        value := fun b ↦ by rw [h4]; exact hVq b } rfl
   obtain ⟨ιS, hS₁, hS₂⟩ : ∃ ιS : ∀ b, (S b).ι ↪ R.ι,
       (∀ b (h : l b = a₀) j, ιS b j = ιT₂ (ιS₁ ⟨b, h⟩ j)) ∧
         ∀ b (h : l b ≠ a₀) j, ιS b j = ιS₂ ⟨b, h⟩ j :=
