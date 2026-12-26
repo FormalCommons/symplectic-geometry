@@ -34,6 +34,8 @@ changes when `γ₀` and its frame are replaced by `γ₁` and `φ₁`, through 
 
 ## Main results
 
+* `TauCeti.IsSmoothSeamedCylinder.isSymplecticFrame_apply_one`: a frame along a seamed cylinder
+  restricts to a frame along its final path.
 * `TauCeti.SmoothTwoForm.IsCylinderFrame.exists_isCylinderFrame_rectangleTrans`: frames of two
   concatenated cylinders glue to a frame of the concatenation.
 * `TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans_of_isCylinderFrame`: the index through the
@@ -172,6 +174,18 @@ theorem SmoothTwoForm.IsCylinderFrame.exists_isCylinderFrame_rectangleTrans
     have ha₀ : a (0, t) = (0, t) :=
       Prod.ext (unitInterval.smoothTransition_of_nonpos (by norm_num)) rfl
     exact hmk' ha₀ w
+
+/-- A symplectic frame along a seamed cylinder to `γ₀` on the unit square restricts, along the
+edge `s = 1` where the cylinder runs along `γ₀`, to a symplectic frame along `γ₀`. This is the
+counterpart, for the other edge, of Tau Ceti's
+`TauCeti.IsSmoothSeamedCylinder.isSymplecticFrame_apply_zero`. -/
+theorem IsSmoothSeamedCylinder.isSymplecticFrame_apply_one {f : M → M}
+    (hu : IsSmoothSeamedCylinder I f γ γ₀ u)
+    {χ : ∀ z : unitInterval × unitInterval, W ≃L[ℝ] TangentSpace I (u (z.1, z.2))}
+    (hχ : IsSymplecticFrame σ ω₀ (fun z : unitInterval × unitInterval ↦ u (z.1, z.2)) χ) :
+    IsSymplecticFrame σ ω₀ (fun t : unitInterval ↦ γ₀ t) fun t ↦ χ (1, t) :=
+  (hχ.comp ((continuous_const (y := (1 : unitInterval))).prodMk continuous_id)).congr fun t ↦ by
+    simpa using (hu.apply_one t t.property).symm
 
 variable [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M] [FiniteDimensional ℝ W]
 
