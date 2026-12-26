@@ -24,7 +24,8 @@ does both along one subsequence. It first hangs the trees of `s` by
 `ιT` with their parents and bubbling points, so that the neck above `n a` in `T` is the neck
 above `ιT (n a)` in `R`. It then puts the trees of `t` into the necks of `R` by
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_spliceAllNeckTrees`
-(`AllNeckRescalingTrees.lean`), applied to `ιT ∘ n` along the first subsequence. The trees of
+(`AllNeckRescalingTrees.lean`), applied to `ιT ∘ n` along the first subsequence, with the neck
+data moved to `R` by `SymplecticGeometry.Floer.BubbleLevelTree.IsNeckData.map`. The trees of
 rescaled differences of the first step are passed to the composed subsequence by
 `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_strictMono`, and those of the
 second by `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`.
@@ -208,26 +209,10 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
   -- The centres of the necks of `T`, read on the levels of `R` along `φ₁`.
   set p' : R.ι → ℕ → ℝ × ℝ := extend ιT (fun j ν ↦ p j (φ₁ ν)) fun _ _ ↦ 0
   have hp'T (j : T.ι) : p' (ιT j) = fun ν ↦ p j (φ₁ ν) := ιT.injective.extend_apply _ _ j
-  have hinj' (r : R.ι) (ν : ℕ) : Injective fun x : Option {a // (ιT ∘ n) a = r} ↦
-      x.elim (p' r ν) (z · (φ₁ ν)) := by
-    by_cases hr : r ∈ range ιT
-    · obtain ⟨j, rfl⟩ := hr
-      let σ : {a // (ιT ∘ n) a = ιT j} → {a // n a = j} :=
-        fun a ↦ ⟨a.val, ιT.injective a.property⟩
-      have hσ : Injective σ := fun a a' h ↦ Subtype.ext (Subtype.ext_iff.1 h :)
-      convert (hn.injective j (φ₁ ν)).comp (Option.map_injective hσ) using 1
-      funext x
-      cases x <;> simp [hp'T, σ]
-    · have : IsEmpty {a // (ιT ∘ n) a = r} := ⟨fun a ↦ hr ⟨n a.val, a.property⟩⟩
-      exact injective_of_subsingleton _
   -- Put the trees of `t` into the necks of `R` above the levels `ιT (n a)`.
   obtain ⟨φ₂, hφ₂, Rn, e, c, ε, hleaf, hRn, hneck⟩ :=
     exists_strictMono_isRescalingTree_spliceAllNeckTrees R (ιT ∘ n) (p := p')
-      (y := fun a ν ↦ z a (φ₁ ν))
-      { injective := hinj'
-        tendsto_centre := fun a ↦ by
-          rw [comp_apply, hp'T, h3]; exact (hn.tendsto_centre a).comp hφ₁.tendsto_atTop
-        tendsto := fun a ↦ by rw [comp_apply, h3]; exact (hn.tendsto a).comp hφ₁.tendsto_atTop }
+      (y := fun a ν ↦ z a (φ₁ ν)) ((hn.comp hφ₁.tendsto_atTop).map ιT.injective h3 hp'T)
   refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT, ιS, h1, h2, h3, h4, hcov, h5, h6, h7, hd, hi, hf, hU,
     h9, fun a p hp ↦ ?_, Rn, e,
     fun r k m ↦ c r k (invFun φ₁ m), fun r k m ↦ ε r k (invFun φ₁ m), hleaf, fun a ↦ ?_,

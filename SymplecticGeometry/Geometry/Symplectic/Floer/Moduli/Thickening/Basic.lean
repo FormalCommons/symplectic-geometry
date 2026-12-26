@@ -65,6 +65,8 @@ vanish off the segment of `α`.
 * `Floer.ThickenedTrajectory.markedSegment x α`: the segment of `α` with the marks of
   `marking α`, a tree curve with marks `Fin 2 ⊕ Fin r`; forgetting the extra marks gives the
   segment back (`Floer.ThickenedTrajectory.reindex_inl_markedSegment`).
+* `Floer.ThickenedTrajectory.eventually_forall_cylinderPerturbation_eq_zero_atTop` and `_atBot`:
+  near each end of a cylinder, the perturbation terms of all data vanish.
 * `Floer.ThickenedTrajectory.equivTrajectoryOfEqEmpty`: for no data, the thickened trajectories
   are the Floer trajectories (`Floer.Trajectory`) broken at least as `𝔰`.
 * `Floer.ThickenedTrajectory.Iso x y`: the isomorphisms of thickened trajectories, the arrows of
@@ -466,6 +468,28 @@ theorem reindex_inl_markedSegment (α : A) :
     (x.markedSegment α).reindex .inl =
       (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).toTreeCurve :=
   StableCurve.TreeCurve.reindex_withMarking_of_point_eq _ (x.marking_point_inl α)
+
+/-! #### The perturbation terms near the ends of a cylinder -/
+
+/-- **The perturbation terms of all data vanish near the end `s → +∞` of a cylinder**: for `s`
+large, the term of every datum `α` on the cylinder `i` is zero at `(s, t)`, for every `t`, every
+vector and every map (`ThickeningDatum.eventually_cylinderPerturbation_eq_zero_atTop`), since
+there are finitely many data. -/
+theorem eventually_forall_cylinderPerturbation_eq_zero_atTop (i : Fin (x.domain.length + 1)) :
+    ∀ᶠ s in Filter.atTop, ∀ (α : A) t (e : α.val.2.E) (u : x.domain.punctured → M),
+      α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u i (s, t) = 0 :=
+  Filter.eventually_all.2 fun α ↦ α.val.2.eventually_cylinderPerturbation_eq_zero_atTop
+    (x.start_lt_stop α) (x.marking_point_inl α) (x.φ α) i
+
+/-- **The perturbation terms of all data vanish near the end `s → -∞` of a cylinder**: for `s`
+small enough, the term of every datum `α` on the cylinder `i` is zero at `(s, t)`, for every `t`,
+every vector and every map (`ThickeningDatum.eventually_cylinderPerturbation_eq_zero_atBot`),
+since there are finitely many data. -/
+theorem eventually_forall_cylinderPerturbation_eq_zero_atBot (i : Fin (x.domain.length + 1)) :
+    ∀ᶠ s in Filter.atBot, ∀ (α : A) t (e : α.val.2.E) (u : x.domain.punctured → M),
+      α.val.2.cylinderPerturbation (x.start_lt_stop α) (x.marking α) e (x.φ α) u i (s, t) = 0 :=
+  Filter.eventually_all.2 fun α ↦ α.val.2.eventually_cylinderPerturbation_eq_zero_atBot
+    (x.start_lt_stop α) (x.marking_point_inl α) (x.φ α) i
 
 /-! #### No data -/
 

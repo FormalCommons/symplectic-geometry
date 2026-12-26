@@ -161,8 +161,7 @@ theorem exists_radial_extension_levelCrossingTime [IsManifold 𝓘(ℝ, E) ∞ M
         (hneg _ (Flow.apply_flow_levelCrossingTime (hreach c hc)).ge
           ((Flow.apply_flow_levelCrossingTime (hreach c hc)).le.trans hab)).ne
     have hsymm : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ φ.toChart.symm (φ.negativeExtend c.ofLp) :=
-      (contMDiffOn_symm_of_mem_maximalAtlas φ.mem_maximalAtlas).contMDiffAt
-        (φ.toChart.open_target.mem_nhds (hρ c hc.le))
+      contMDiffAt_symm_of_mem_maximalAtlas φ.mem_maximalAtlas (hρ c hc.le)
     exact contMDiffAt_iff_contDiffAt.1
       (hlev.comp c (hsymm.comp c hιs.contMDiff.contMDiffAt))
   -- Extend radially the crossing time from the sphere of radius `ρ`.
