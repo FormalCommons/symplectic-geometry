@@ -60,6 +60,9 @@ Tau Ceti moves a given `v` by the flow, while here `v` is defined from `u`. Thes
 hypotheses on a seamed pseudoholomorphic half-cylinder that the energy estimate at the end of a
 Floer trajectory starts from.
 
+The citation of Lecture 1 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * A. Floer, *Symplectic fixed points and holomorphic spheres*, Comm. Math. Phys. 120 (1989),

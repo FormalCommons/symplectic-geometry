@@ -60,6 +60,9 @@ one, which is what `floerLinearization_apply_apply` uses.
 The frame of `floerLinearization_apply_apply` is read in the model space `E` of `M`; a cylinder
 frame is read in `F`, so it is used through the identification `Φ 0 : F ≃ E`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of

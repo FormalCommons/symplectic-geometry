@@ -17,6 +17,9 @@ endomorphism field and the two Hamiltonians have period `T` in `t`
 (`TauCeti.SmoothTwoForm.floerLinearization_mk_add_period`). This is how the linearized operator of
 a Floer cylinder, written on `ℝ × ℝ`, descends to the cylinder `ℝ × ℝ/ℤ`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (the linearized operator
