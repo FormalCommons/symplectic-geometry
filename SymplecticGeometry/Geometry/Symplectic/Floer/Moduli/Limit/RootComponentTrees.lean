@@ -236,11 +236,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   choose η₁ hη₁ HB using HB
   refine ⟨η₁, hη₁, fun η hη T hT k p f hp i s₀ t₀ hlev g hg δ η' L hη' hL0 hL j z ↦ ?_⟩
   -- The merged tree of every component and its descendants, or a total energy `0`.
-  obtain ⟨_, u, -, hF'⟩ := HF hp hg L hη' hL0 hL
-  -- At a bubbling point, only the energies are used.
-  have hF (a : Fin k) := (hF' a).imp (fun h ↦ h.imp fun _ h ↦ h.imp fun _ h ↦
-    h.imp_right fun h ↦ h.imp_right fun h ↦ h.imp_right fun h ↦ h.imp_right fun h ↦
-      h.imp_right And.left) And.left
+  obtain ⟨_, u, -, hF⟩ := HF hp hg L hη' hL0 hL
   -- The root components at `z`.
   set A : Finset (Fin k) := {a | p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} with hA
   have hAmem {a : Fin k} (ha : a ∈ A) : p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2 := by
@@ -267,14 +263,15 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   · -- At a bubbling point: hang the trees on the tree of the limit cylinder at `z`.
     choose y hy hyz using fun a : A ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht a)
     obtain ⟨hTb, hTs, hTa⟩ := hT j z hz
-    obtain ⟨R, U, hUA, hUr, hUS, hUs, hUJ, hUsum⟩ := HB j (hη j) strictMono_id hz (T j z hz)
+    obtain ⟨R, U, hUA, hUr, hUS, hUs, hUJ, hUsum, -⟩ := HB j (hη j) strictMono_id hz (T j z hz)
       hTb hTs hTa (κ := A) (a := fun a ν ↦ f ν a)
       (fun ν ↦ (f ν).injective.comp Subtype.val_injective) hroot hidx
       (y := fun a ν ↦ ((OnePoint.cylinderCoord ((x ν).domain.attachmentPoint (f ν a))).1 - τ ν j,
         y a ν))
       (fun a ν ↦ Prod.ext (by simp) (hy a ν).symm) (fun a ↦ (hs a).prodMk_nhds (hyz a))
       (q := fun a ↦ (L a).w₀ ∞) (fun a ↦ ((hL a).congr fun ν ↦ by rw [(hg ν a).1]))
-      (g := fun a ν ↦ g ν a) (L := fun a ↦ L a) (fun a ↦ hF a)
+      (g := fun a ν ↦ g ν a) (L := fun a ↦ L a)
+      (Φ := fun a _ _ φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) (fun a ↦ hF a)
     refine ⟨R, U, hUA, hUr, hUS, hUs, hUJ, ?_⟩
     rw [hUsum, Finset.sum_coe_sort A D]
   · -- At a point that does not bubble: join the trees under one root.
@@ -284,7 +281,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (σ.J ((ℓ j).curve z.1)) u
     have hQ (w : M) : Q fun _ ↦ w := ⟨contMDiff_const, isPseudoholomorphic_const _ _ w⟩
     have hS (a : A) := by
-      have h := hF' a
+      have h := hF a
       rw [hb₀ a] at h
       exact h
     have hE (w : M) : ω.energy (σ.J ((ℓ j).curve z.1))

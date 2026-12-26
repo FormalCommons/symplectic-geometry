@@ -27,6 +27,9 @@ of `ζ` (`TauCeti.CylinderSobolev.continuousValue`) is a classical solution:
 * `TauCeti.CylinderSobolev.apply_jet_continuousValue_eq_zero_of_jetOperator_eq_zero`: the
   equation `a z (jet ξ z) = 0` holds at every point `z` of the plane.
 
+Its last step holds for any map of class `C¹` and of period one in `t` whose jet represents a
+kernel element: `TauCeti.CylinderSobolev.apply_jet_eq_zero_of_ae_eq_jet_of_jetOperator_eq_zero`.
+
 ## Proof
 
 The equation reads `ζ_s + i ζ_t + B(z) ξ = 0` almost everywhere on the strip, which is the
@@ -53,6 +56,31 @@ open TauCeti.StripSobolev (jet continuous_jet stripMeasure)
 open scoped ENNReal NNReal
 
 namespace TauCeti.CylinderSobolev
+
+section ClassicalSolution
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {a : ℝ × ℝ → F × F × F →L[ℝ] F} {p : ℝ≥0∞} [Fact (1 ≤ p)]
+
+/-- **A `C¹` periodic representative of a kernel element is a classical solution.** Let `a` be a
+continuous, essentially bounded coefficient field of period one in `t`, and let `x` lie in the
+kernel of the first-order operator of `a`. If `x` agrees almost everywhere on the strip with the
+jet of a map `ζ` of class `C¹` and of period one in `t`, then `a z (jet ζ z) = 0` at every point
+`z` of the plane. -/
+theorem apply_jet_eq_zero_of_ae_eq_jet_of_jetOperator_eq_zero (hac : Continuous a)
+    (haper : ∀ s t, a (s, t + 1) = a (s, t)) (haL : MemLp a ∞ stripMeasure)
+    {x : Lp (F × F × F) p stripMeasure} (hx : jetOperator p stripMeasure a x = 0)
+    {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
+    (hjet : (x : ℝ × ℝ → F × F × F) =ᵐ[stripMeasure] jet ζ) (z : ℝ × ℝ) :
+    a z (jet ζ z) = 0 := by
+  refine congrFun (eq_zero_of_ae_eq_zero (ξ := fun z ↦ a z (jet ζ z))
+    (hac.clm_apply (continuous_jet hζ)) (fun s t ↦ ?_) ?_) z
+  · rw [haper, jet_add_one_of_periodic hζper]
+  · filter_upwards [hjet, coeFn_jetOperator haL x, Lp.coeFn_zero F p stripMeasure]
+      with z hz h h0
+    rw [Pi.zero_apply, ← hz, ← h, hx, h0, Pi.zero_apply]
+
+end ClassicalSolution
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
   {a : ℝ × ℝ → F × F × F →L[ℝ] F} {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -111,17 +139,10 @@ theorem apply_jet_continuousValue_eq_zero_of_jetOperator_eq_zero (hp : 2 < p) (h
   have hξ : ContDiff ℝ 1 (continuousValue p ζ) :=
     (contDiff_continuousValue_of_jetOperator_eq_zero hp hpt hℓ hac haper ha haL ζ hζ).of_le
       (by exact_mod_cast hℓ)
-  have hper (s t : ℝ) : continuousValue p ζ (s, t + 1) = continuousValue p ζ (s, t) :=
-    continuousValue_add_one hp hpt ζ s t
-  refine congrFun (eq_zero_of_ae_eq_zero (ξ := fun z ↦ a z (jet (continuousValue p ζ) z))
-    ((hac.continuous.clm_apply (continuous_jet hξ))) (fun s t ↦ ?_) ?_) z
-  · rw [haper, jet_add_one_of_periodic hper]
-  · have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
-    filter_upwards
-      [ae_eq_jet_of_fst_ae_eq ζ.property hξ.contDiffOn (fst_ae_eq_continuousValue hp hpt ζ),
-      coeFn_jetOperator haL (ζ : Lp (F × F × F) p stripMeasure), Lp.coeFn_zero F p stripMeasure]
-      with z hz h h0
-    rw [Pi.zero_apply, ← hz, ← h, hζ, h0, Pi.zero_apply]
+  have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
+  exact apply_jet_eq_zero_of_ae_eq_jet_of_jetOperator_eq_zero hac.continuous haper haL hζ hξ
+    (continuousValue_add_one hp hpt ζ)
+    (ae_eq_jet_of_fst_ae_eq ζ.property hξ.contDiffOn (fst_ae_eq_continuousValue hp hpt ζ)) z
 
 end TauCeti.CylinderSobolev
 

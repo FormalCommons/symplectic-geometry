@@ -383,7 +383,12 @@ theorem eventually_J_curve_eq_atBot (i : Fin (x.domain.length + 1)) :
 /-! #### The maps of the cylinders -/
 
 /-- **The map of the cylinder `i`** in its coordinates `(s, t)`: the value of `u` at the point
-`TrajectoryDomain.cylinderPoint` of the cylinder with these coordinates. -/
+`TrajectoryDomain.cylinderPoint` of the cylinder with these coordinates.
+
+It is exposed so that `x.cylinderMap i z` and `x.u (x.domain.cylinderPoint i z)` are
+definitionally equal in every file: the frames along a cylinder are stated over the former, and
+the vector fields along it that the frames read are stated over the latter. -/
+@[expose]
 def cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) : M :=
   x.u (x.domain.cylinderPoint i z)
 
