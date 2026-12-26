@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelTransition
+import TauCeti.Geometry.Manifold.Flow.Complete
 
 /-!
 # A box coordinate carried along the negative gradient flow, and its zero set
@@ -24,9 +24,10 @@ and that near that point its zero set is the unstable set of `c` read in the cha
 Near `p`, the points of the unstable set are those that the box reads on its unstable factor
 (`SymplecticGeometry.NegGradientBoxChart.eventually_exists_read_zero_eq_of_mem_unstableSet`), so
 they are the zeros of `B.readStable`. Since `Ψ` sends `z` to `p`, is continuous at `z`, and moves
-each point along its orbit, and the unstable set is invariant under the flow
-(`SymplecticGeometry.flowTransition_neg_mgradient_mem_unstableSet_iff`), the statement moves from
-`p` to `z`. No transversality of the level of `h` is needed for these two facts.
+each point along its orbit, so that it keeps each point in, and out of, every set that the
+flow leaves invariant (`SymplecticGeometry.flowTransition_neg_mgradient_mem_iff`), such as the
+unstable set, the statement moves from `p` to `z`. No transversality of the level of `h` is
+needed for these two facts.
 
 The inclusion of the zero set in the unstable set needs the points of the unstable factor of the
 box to lie in the unstable set of `c`: the hypothesis `UnstableSetOnFactor` gives only the other
@@ -35,6 +36,8 @@ the unstable set.
 
 ## Main results
 
+* `SymplecticGeometry.flowTransition_neg_mgradient_mem_iff`: a transition of the negative gradient
+  flow keeps each point in, and out of, every set that the flow leaves invariant.
 * `SymplecticGeometry.NegGradientBoxChart.readStable_flowTransition_extChartAt_symm_self`: the
   carried stable coordinate vanishes at the point of `z`.
 * `SymplecticGeometry.NegGradientBoxChart.readStable_flowTransition_extChartAt_symm_eventuallyEq`:
@@ -55,6 +58,20 @@ open Bundle Filter Function Metric Set Topology TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
+
+/-- **A transition of the negative gradient flow keeps invariant sets.** The transition
+`flowTransition (-∇f) h t z` moves each point `y` along its own orbit, so for every set `s` that
+the negative gradient flow leaves invariant, its value at `y` lies in `s` exactly when `y` does. -/
+theorem flowTransition_neg_mgradient_mem_iff {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+    [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
+    (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+    {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {s : Set M}
+    (hs : IsInvariant (negGradientFlow g hf) s) (h : M → ℝ) (t : ℝ) (z : M) {y : M} :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    flowTransition (-mgradient 𝓘(ℝ, E) f) h t z y ∈ s ↔ y ∈ s := by
+  rw [flowTransition_apply, flowOf_neg_mgradient_eq_negGradientFlow g hf]
+  exact hs.flow_apply_mem_iff _
 
 namespace NegGradientBoxChart
 
@@ -138,7 +155,8 @@ theorem readStable_flowTransition_extChartAt_symm_eventuallyEq
     rwa [comp_apply, extChartAt_to_inv, hΨz] at this
   refine Eventually.set_eq ?_
   filter_upwards [hlim.eventually hnear] with x hx
-  rw [mem_preimage, ← flowTransition_neg_mgradient_mem_unstableSet_iff g hf h (-t) z]
+  rw [mem_preimage,
+    ← flowTransition_neg_mgradient_mem_iff g hf (Flow.isInvariant_unstableSet _ c) h (-t) z]
   exact hx
 
 end NegGradientBoxChart
