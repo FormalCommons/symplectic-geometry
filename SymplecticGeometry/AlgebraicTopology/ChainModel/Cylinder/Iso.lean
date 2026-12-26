@@ -257,7 +257,8 @@ theorem inv_cylinder :
 identity of its cylinder. -/
 @[simp]
 theorem cylinder_id (X : PLCell.{u}) :
-    cylinder (𝟙 X) (Equiv.refl _) (OrderedTriangulation.realizes_iff.mpr fun x => by simp) =
+    cylinder (𝟙 X) (Equiv.refl _)
+        (by rw [Equiv.coe_refl, ConcreteCategory.coe_id]; exact X.triangulation.realizes_id) =
       𝟙 X.cylinder :=
   ConcreteCategory.hom_ext _ _ fun p => by rw [cylinder_apply]; simp
 

@@ -119,7 +119,7 @@ theorem orientationEquiv_prodComm_orientationProd_tmul (s : X.Idx) (t : Y.Idx)
       (-1 : ℤ) ^ (X.dim s * Y.dim t) • Y.orientationProd X t s (w ⊗ₜ z) := by
   refine Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
   rw [Iso.toFinsetFinsupp_orientationEquiv_apply (φ := (Prod.Lex.swapEquiv _ _).toEmbedding) _
-      realizes_prodComm
+      (realizes_prodComm X Y)
       (fun σ hσ ↦ strictMonoOn_swapEquiv ((X.prod Y).subcomplex_le _ hσ)),
     toFinsetFinsupp_orientationProd_tmul, Submodule.coe_smul, map_zsmul,
     toFinsetFinsupp_orientationProd_tmul]
@@ -152,7 +152,7 @@ theorem orientationEquiv_prodAssoc_orientationProd_tmul (s : X.Idx) (t : Y.Idx) 
   refine Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
   rw [Iso.toFinsetFinsupp_orientationEquiv_apply _
       (φ := (Prod.Lex.prodLexAssoc _ _ _).toEquiv.toEmbedding)
-      (realizes_prodAssoc (X := X) (Y := Y) (Z := Z))
+      (realizes_prodAssoc X Y Z)
       (fun _ _ ↦ (Prod.Lex.prodLexAssoc X.triangulation.ι Y.triangulation.ι
         Z.triangulation.ι).strictMono.strictMonoOn _),
     toFinsetFinsupp_orientationProd_tmul, toFinsetFinsupp_orientationProd_tmul,

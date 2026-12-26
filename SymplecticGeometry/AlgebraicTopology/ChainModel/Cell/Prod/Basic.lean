@@ -477,6 +477,7 @@ theorem prodComm_idxIso_apply_mk (s : X.Idx) (t : Y.Idx) :
     (prodComm X Y).idxIso ((s, t) : (X.prod Y).Idx) = ((t, s) : (Y.prod X).Idx) :=
   Prod.ext (fst_prodComm_idxIso_apply (X := X) Y _) (snd_prodComm_idxIso_apply (X := X) Y _)
 
+variable (X Y) in
 /-- The exchange of the coordinates of the vertices `Prod.Lex.swapEquiv` realizes the symmetry
 `prodComm X Y`: the barycentric coordinates of the image of a point are those of the point,
 pushed forward along it. -/
@@ -669,17 +670,17 @@ def faceProdIso (s : X.Idx) (t : Y.Idx) :
     { Equiv.Set.prod (Iic s) (Iic t) with map_rel_iff' := Iff.rfl }
   stratum_apply' _ := (rfl)
 
-variable {X Y}
-
 /-- The splitting of vertices `PLCell.faceProdVertexEmb` realizes `faceProdIso X Y s t`: the
 barycentric coordinates of the image of a point are those of the point, pushed forward along
 it. -/
-theorem realizes_faceProdIso {s : X.Idx} {t : Y.Idx} :
+theorem realizes_faceProdIso (s : X.Idx) (t : Y.Idx) :
     ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.Realizes
       ((X.face s).prod (Y.face t)).triangulation (faceProdVertexEmb X Y s t)
       (faceProdIso X Y s t) :=
   -- `faceProdIso` is unfolded to its map of points by the elaborator.
   OrderedTriangulation.realizes_iff.mpr (isPLMap_and_e_symm_val_faceProd X Y s t).2
+
+variable {X Y}
 
 /-- The isomorphism from the face of `X.prod Y` at `(s, t)` to the product of the faces maps a
 point to a pair whose first coordinate is the first coordinate of the point. -/

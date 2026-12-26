@@ -553,7 +553,7 @@ theorem faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_t
   have hw := toFinsetFinsupp_faceOrientationEquiv (X := Y) (s := t) (t := b) w
   refine Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective
     ((Iso.toFinsetFinsupp_faceOrientationEquiv_orientationEquiv_symm_apply (faceProdIso X Y s t)
-      realizes_faceProdIso (strictMono_faceProdVertexEmb X Y s t)
+      (realizes_faceProdIso X Y s t) (strictMono_faceProdVertexEmb X Y s t)
       (faceProdVertexEmb_trans_faceVertexEmb X Y s t) _ _).trans (Eq.trans ?_
         (toFinsetFinsupp_orientationProd_tmul _ _).symm)))
   rw [toFinsetFinsupp_orientationProd_tmul, hz, hw]

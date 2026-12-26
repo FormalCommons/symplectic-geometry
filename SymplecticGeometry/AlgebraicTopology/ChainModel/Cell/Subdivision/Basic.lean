@@ -109,8 +109,9 @@ isomorphism of the face (`SymplecticGeometry.PLCell.face_subdivisionIso_comp_sub
 * `SymplecticGeometry.PLCell.strictAntiOn_subdivisionRank`: on each simplex of the subdivision,
   the order of the vertices is that of strictly decreasing rank
   (`SymplecticGeometry.PLCell.subdivision_lt_iff_subdivisionRank_lt`).
-* `SymplecticGeometry.PLCell.Iso.e_symm_subdivision_apply_val`: `Iso.subdivisionVertexEquiv`
-  realizes `Iso.subdivision`.
+* `SymplecticGeometry.PLCell.Iso.realizes_subdivision`: `Iso.subdivisionVertexEquiv` realizes
+  `Iso.subdivision`, and `SymplecticGeometry.PLCell.Iso.e_symm_subdivision_apply_val` states this
+  pointwise.
 * `SymplecticGeometry.PLCell.Iso.strictMonoOn_subdivisionVertexEquiv`:
   `Iso.subdivisionVertexEquiv` is strictly monotone on every simplex of the subdivision.
 * `SymplecticGeometry.PLCell.mem_subdivision_subcomplex_iff`: the subcomplex of a stratum of the
@@ -469,11 +470,10 @@ theorem subdivisionVertexEquiv_apply_val (v : X.subdivision.triangulation.ι) :
     faceOrderIso_def, ← funCongrLeft_coordFaceBarycenter,
     coordFaceBarycenter_subdivisionVertexEquiv]
 
-/-- **The isomorphism of the subdivisions is realized by the equivalence of their vertices.** If
-an equivalence of vertices `e` realizes an isomorphism of cells `f`, the equivalence
-`subdivisionVertexEquiv f e he` realizes `subdivision f`: the barycentric coordinates of the image
-of a point in the subdivision of `Y` are those of the point in the subdivision of `X`, pushed
-forward along it. -/
+/-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, the barycentric
+coordinates of the image under `subdivision f` of a point of the subdivision of `X` are those of the
+point, pushed forward along `subdivisionVertexEquiv f e he`. This is the pointwise form of
+`realizes_subdivision`. -/
 theorem e_symm_subdivision_apply_val (x : X.subdivision) :
     (Y.subdivision.triangulation.e.symm (subdivision f x)).val =
       Finsupp.mapDomain (subdivisionVertexEquiv f e he)
@@ -506,6 +506,14 @@ theorem e_symm_subdivision_apply_val (x : X.subdivision) :
   rw [subdivision_apply_of_subdivision, hg]
   exact hv
 
+/-- **The isomorphism of the subdivisions is realized by the equivalence of their vertices.** If
+an equivalence of vertices `e` realizes an isomorphism of cells `f`, the equivalence
+`subdivisionVertexEquiv f e he` realizes `subdivision f`. -/
+theorem realizes_subdivision :
+    X.subdivision.triangulation.Realizes Y.subdivision.triangulation
+      (subdivisionVertexEquiv f e he) (subdivision f) :=
+  OrderedTriangulation.realizes_iff.mpr (e_symm_subdivision_apply_val f e he)
+
 /-- The equivalence `subdivisionVertexEquiv f e he` maps a set of vertices of the subdivision of
 `X` to a simplex of the subdivision of `Y` exactly when the set is a simplex. -/
 theorem map_subdivisionVertexEquiv_mem_subdivision_triangulation_K_iff
@@ -513,8 +521,7 @@ theorem map_subdivisionVertexEquiv_mem_subdivision_triangulation_K_iff
     σ.map (subdivisionVertexEquiv f e he).toEmbedding ∈
         Y.subdivision.triangulation.K.toPreAbstractSimplicialComplex ↔
       σ ∈ X.subdivision.triangulation.K.toPreAbstractSimplicialComplex :=
-  map_mem_triangulation_K_iff (subdivision f)
-    (OrderedTriangulation.realizes_iff.mpr (e_symm_subdivision_apply_val f e he))
+  map_mem_triangulation_K_iff (subdivision f) (realizes_subdivision f e he)
 
 /-- **The equivalence of the vertices of the subdivisions is strictly monotone on faces.** On
 every simplex of the subdivision of `X`, the equivalence `subdivisionVertexEquiv f e he` is
