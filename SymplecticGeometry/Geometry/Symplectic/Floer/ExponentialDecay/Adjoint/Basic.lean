@@ -55,6 +55,9 @@ point; the fields here live on `ℝ × ℝ` and act on jets, in the form of the 
   stationary field uniformly in `t ∈ [0, 1]` at one end of the cylinder, then `a†` tends to it at
   the other end.
 
+The formal adjoint is computed as in Appendix C.1 of McDuff–Salamon, which Tau Ceti's file
+cites; this file was not compared with the book.
+
 ## References
 
 * [D. McDuff, D. Salamon, *J-holomorphic curves and symplectic topology*, 2nd ed.,
