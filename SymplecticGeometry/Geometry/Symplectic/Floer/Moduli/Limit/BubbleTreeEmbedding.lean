@@ -47,7 +47,7 @@ of the subtrees (`sum_eq_add_sum_sum_of_isFullSubtreeEmbedding`).
   spheres as a full subtree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsChildCovering`: a map of levels that keeps the
   bubbling points away from the root, the images having no children but images of children; a
-  full subtree embedding is one (`IsFullSubtreeEmbedding.isChildCovering`).
+  full subtree embedding is one (`IsFullSubtreeEmbedding.toIsChildCovering`).
 
 ## References
 
@@ -116,21 +116,30 @@ theorem natCard_parent_eq_some_le (h : R.IsSubtreeEmbedding U T u ι) (a : T.ι)
 
 end IsSubtreeEmbedding
 
+/-- **A map of levels that covers the children of its images.** The map `f` of the levels of `S`
+into those of `R` keeps the bubbling point of every level other than the root of `S`, and every
+child in `R` of the image of a level of `S` is the image of a child of that level. Nothing is said
+of parents, of injectivity or of spheres: these are the two clauses of `IsFullSubtreeEmbedding`
+that a placement of moving points in `R` through `f` needs. -/
+structure IsChildCovering (R : BubbleLevelTree w₀) (S : BubbleLevelTree w₁) (f : S.ι → R.ι) :
+    Prop where
+  /-- A level of `S` other than its root keeps its bubbling point in `R`. -/
+  w_eq : ∀ j, j ≠ S.root → R.w (f j) = S.w j
+  /-- The children in `R` of the image of a level of `S` are images of its children. -/
+  exists_eq_of_parent_eq_some :
+    ∀ j r, R.parent r = some (f j) → ∃ j', S.parent j' = some j ∧ r = f j'
+
 /-- **A tree with spheres inside another as a full subtree.** The embedding `ι` of the levels of
-`S` into those of `R` sends the parent of each level of `S` that has one to the parent of its
-image; every child in `R` of the image of a level of `S` is the image of a child of that level;
-`ι` keeps the bubbling point of every level other than the root of `S`, and the sphere of every
-level. Nothing is said of the parent in `R` of the image of the root of `S`, nor of its bubbling
-point. -/
+`S` into those of `R` covers the children of its images (`IsChildCovering`): it keeps the bubbling
+point of every level other than the root of `S`, and every child in `R` of the image of a level of
+`S` is the image of a child of that level. Moreover `ι` sends the parent of each level of `S` that
+has one to the parent of its image, and keeps the sphere of every level. Nothing is said of the
+parent in `R` of the image of the root of `S`, nor of its bubbling point. -/
 structure IsFullSubtreeEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
-    (S : BubbleLevelTree w₁) (V : S.ι → OnePoint ℂ → M) (ι : S.ι ↪ R.ι) : Prop where
+    (S : BubbleLevelTree w₁) (V : S.ι → OnePoint ℂ → M) (ι : S.ι ↪ R.ι) : Prop
+    extends R.IsChildCovering S ι where
   /-- A level of `S` with a parent is a child in `R` of the image of that parent. -/
   parent_eq : ∀ j j', S.parent j = some j' → R.parent (ι j) = some (ι j')
-  /-- The children in `R` of the image of a level of `S` are the images of its children. -/
-  exists_eq_of_parent_eq_some :
-    ∀ j r, R.parent r = some (ι j) → ∃ j', S.parent j' = some j ∧ r = ι j'
-  /-- A level of `S` other than its root keeps its bubbling point in `R`. -/
-  w_eq : ∀ j, j ≠ S.root → R.w (ι j) = S.w j
   /-- A level of `S` keeps its sphere in `R`. -/
   sphere_eq : ∀ j, U (ι j) = V j
 
@@ -146,25 +155,6 @@ theorem IsFullSubtreeEmbedding.parent_eq_some_iff {R : BubbleLevelTree w₀}
   · rintro ⟨j', hj', rfl⟩
     exact h.parent_eq j' j hj'
 
-/-- **A map of levels that covers the children of its images.** The map `f` of the levels of `S`
-into those of `R` keeps the bubbling point of every level other than the root of `S`, and every
-child in `R` of the image of a level of `S` is the image of a child of that level. Nothing is said
-of parents, of injectivity or of spheres: these are the two clauses of `IsFullSubtreeEmbedding`
-that a placement of moving points in `R` through `f` needs. -/
-structure IsChildCovering (R : BubbleLevelTree w₀) (S : BubbleLevelTree w₁) (f : S.ι → R.ι) :
-    Prop where
-  /-- A level of `S` other than its root keeps its bubbling point in `R`. -/
-  w_eq : ∀ j, j ≠ S.root → R.w (f j) = S.w j
-  /-- The children in `R` of the image of a level of `S` are images of its children. -/
-  exists_eq_of_parent_eq_some :
-    ∀ j r, R.parent r = some (f j) → ∃ j', S.parent j' = some j ∧ r = f j'
-
-/-- A full subtree embedding covers the children of its images. -/
-theorem IsFullSubtreeEmbedding.isChildCovering {R : BubbleLevelTree w₀}
-    {U : R.ι → OnePoint ℂ → M} {S : BubbleLevelTree w₁} {V : S.ι → OnePoint ℂ → M}
-    {ι : S.ι ↪ R.ι} (h : R.IsFullSubtreeEmbedding U S V ι) : R.IsChildCovering S ι :=
-  ⟨h.w_eq, h.exists_eq_of_parent_eq_some⟩
-
 /-- **Pinning the root of a full subtree elsewhere.** The embedding `ι` makes `S.recenter w₂` a
 full subtree of `R` exactly when it makes `S` one: the two trees differ only in the bubbling point
 of the root, of which a full subtree embedding says nothing. -/
@@ -173,8 +163,8 @@ theorem isFullSubtreeEmbedding_recenter_iff {R : BubbleLevelTree w₀}
     {U : R.ι → OnePoint ℂ → M} {S : BubbleLevelTree w₁} {V : S.ι → OnePoint ℂ → M}
     {ι : S.ι ↪ R.ι} (w₂ : ℝ × ℝ) :
     R.IsFullSubtreeEmbedding U (S.recenter w₂) V ι ↔ R.IsFullSubtreeEmbedding U S V ι := by
-  refine ⟨fun h ↦ ⟨h.parent_eq, h.exists_eq_of_parent_eq_some, fun j hj ↦ ?_, h.sphere_eq⟩,
-    fun h ↦ ⟨h.parent_eq, h.exists_eq_of_parent_eq_some, fun j hj ↦ ?_, h.sphere_eq⟩⟩
+  refine ⟨fun h ↦ ⟨⟨fun j hj ↦ ?_, h.exists_eq_of_parent_eq_some⟩, h.parent_eq, h.sphere_eq⟩,
+    fun h ↦ ⟨⟨fun j hj ↦ ?_, h.exists_eq_of_parent_eq_some⟩, h.parent_eq, h.sphere_eq⟩⟩
   all_goals rw [h.w_eq j hj, S.recenter_w_of_ne w₂ hj]
 
 /-- **A full subtree stays one inside a larger tree** into which its tree sits keeping parents,
