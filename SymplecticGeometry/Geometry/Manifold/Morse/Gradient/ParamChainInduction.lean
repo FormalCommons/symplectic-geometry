@@ -490,20 +490,22 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
   refine ⟨ρ₂, δ₁', hδ₁', τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, hρ₂, hr'.1, hr'.2, hbox,
     hread'',
     { hs with
-      isParamChart := hs.isParamChart.mono (hP.isCompact.prod
-        ((isCompact_closedBall _ _).inter_right H.isClosed_of_finiteDimensional))
-        (prod_mono subset_rfl inter_subset_left)
+      isParamChart := by
+        simpa only [paramCube_def] using hs.isParamChart.mono (hP.isCompact.prod
+          ((isCompact_closedBall _ _).inter_right H.isClosed_of_finiteDimensional))
+          (prod_mono subset_rfl inter_subset_left)
       hasChainExitGraphs := hs.hasChainExitGraphs.mono (prod_mono subset_rfl inter_subset_left)
       isDeterminedByLastEntrance :=
         hs.isDeterminedByLastEntrance.mono (prod_mono subset_rfl inter_subset_left)
       isIndependentOfExitAtBrokenLast :=
         hs.isIndependentOfExitAtBrokenLast.mono (prod_mono subset_rfl inter_subset_left)
       exists_init_eq := fun q hq ↦ hs.exists_init_eq q
-        ⟨hq.1, ⟨hq.2.1.1, hq.2.1.2.1⟩, hq.2.2⟩ },
+        (paramCube_mono subset_rfl (prod_mono subset_rfl inter_subset_left) le_rfl hq) },
     hs.mapsTo_closedBall,
     fun τ _ s _ y _ ↦ by
       rw [Function.update_of_ne (Fin.castSucc_ne_last _), Fin.init_update_last],
-    fun q hq ↦ hO' q ⟨hq.1, ⟨hq.2.1.1, hq.2.1.2.1⟩, hq.2.2⟩⟩
+    fun q hq ↦ hO' q (paramCube_mono subset_rfl (prod_mono subset_rfl inter_subset_left) le_rfl
+      (by rw [paramCube_def]; exact hq))⟩
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- The fields of the data after a step of the induction: replacing the entrance radius, the
@@ -966,7 +968,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains (hΦ : D.ReadsFlow)
     refine ⟨1, one_pos, fun _ ↦ univ, fun j hj ↦ absurd hj (Nat.not_lt_zero _), fun _ ↦ univ,
       fun j hj ↦ absurd hj (Nat.not_lt_zero _), fun c hc _ _ _ h0 ↦ ?_⟩
     obtain ⟨⟨τ, y, v⟩, ⟨hτ, hy, hv⟩, rfl⟩ := hcov c hc h0
-    have h1 := hgc.isParamChart.snd_fst _ ⟨hτ, hy, hv⟩
+    have h1 := hgc.isParamChart.snd_fst _ (mk_mem_paramCube.2 ⟨hτ, hy, hv⟩)
     refine ⟨0, rfl, fun _ _ ↦ rfl, fun _ ↦ by simpa using hε, ?_, y, hy, v, hv, ?_⟩ <;>
       rw [Chains.flowMove_zero, h1]
     exact hτ
@@ -1121,7 +1123,7 @@ theorem forall_eq_zero_of_apply_eq_flowMove
     have hslice : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ ((S ×ˢ (closedBall 0 δ₁' ∩ H)) ×ˢ
         closedBall (0 : (D.B (k + 1)).unstable) r'),
         pr ((D.B (k + 1)).readStable ((P' q).2.2 (Fin.last (k + 1))).1) ∈ H := fun q hq ↦
-      hs.pr_readStable_snd_last_eq q hq ▸ hq.2.1.2.2
+      hs.pr_readStable_snd_last_eq q (by rw [paramCube_def]; exact hq) ▸ hq.2.1.2.2
     -- The entrance point of `P' q'` is that of `P' q` moved by `t (k + 1)`; so that time is `0`.
     have he : ((P' q').2.2 (Fin.last (k + 1))).1 =
         negGradientFlow g hf (t (k + 1)) ((P' q).2.2 (Fin.last (k + 1))).1 := by
@@ -1129,8 +1131,8 @@ theorem forall_eq_zero_of_apply_eq_flowMove
     have htk1 : t (k + 1) = 0 :=
       hN _ (hNP' q hq) _ (he ▸ hNP' q' hq') (hslice q hq) (he ▸ hslice q' hq')
     -- The first `k + 1` pieces are values of `P` on its cube, one moved from the other by `t`.
-    obtain ⟨v, hv, hf₁, hp₁⟩ := hs.exists_init_eq q hq
-    obtain ⟨v', hv', hf₁', hp₁'⟩ := hs.exists_init_eq q' hq'
+    obtain ⟨v, hv, hf₁, hp₁⟩ := hs.exists_init_eq q (by rw [paramCube_def]; exact hq)
+    obtain ⟨v', hv', hf₁', hp₁'⟩ := hs.exists_init_eq q' (by rw [paramCube_def]; exact hq')
     have hgc := hprev.isGluingChart
     have hq₁ : (Fin.init q.1, q.2.1.1, v) ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ
         (S ×ˢ closedBall (0 : (D.B k).unstable) (r k)) :=
@@ -1140,12 +1142,13 @@ theorem forall_eq_zero_of_apply_eq_flowMove
       ⟨fun j _ ↦ Icc_subset_Icc_right ha'a (hq'.1 j.castSucc trivial), hq'.2.1.1, hv'⟩
     refine fun j hj hjk ↦ (Nat.lt_or_eq_of_le hjk).elim
       (fun hjk ↦ ih _ hq₁ _ hq₁' t ?_ j hj (Nat.le_of_lt_succ hjk)) fun hjk ↦ hjk ▸ htk1
-    have hτ := hs.isParamChart.snd_fst q (by rwa [r_updateBox_self])
-    have hτ' := hs.isParamChart.snd_fst q' (by rwa [r_updateBox_self])
+    have hτ := hs.isParamChart.snd_fst q (by rwa [r_updateBox_self, paramCube_def])
+    have hτ' := hs.isParamChart.snd_fst q' (by rwa [r_updateBox_self, paramCube_def])
     refine Prod.ext ?_ (Prod.ext ?_ ?_)
     · rw [Chains.flowMove_fst, ← hf₁', ← hf₁, hPq, Chains.flowMove_fst]
-    · rw [hgc.isParamChart.snd_fst _ hq₁', Chains.flowMove_snd_fst,
-        hgc.isParamChart.snd_fst _ hq₁, ← hτ', hPq, Chains.flowMove_snd_fst, hτ]
+    · rw [hgc.isParamChart.snd_fst _ (by rw [paramCube_def]; exact hq₁'), Chains.flowMove_snd_fst,
+        hgc.isParamChart.snd_fst _ (by rw [paramCube_def]; exact hq₁), ← hτ', hPq,
+        Chains.flowMove_snd_fst, hτ]
       funext j
       simp only [Fin.init, Fin.val_castSucc]
     · rw [← hp₁', hPq, Chains.flowMove_snd_snd, Chains.flowMove_snd_snd, ← hp₁]
@@ -1175,6 +1178,7 @@ theorem eq_of_apply_eq_flowMove (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a 
     · exact ht.forall_eq_zero_of_apply_eq_flowMove q hq q' hq' t hPq j hj0 (Nat.le_of_lt_succ hj)
     · exact htk
   rw [Chains.flowMove_congr _ h0, Chains.flowMove_zero] at hPq
+  rw [← paramCube_def] at hq hq'
   exact ht.isGluingChart.isParamChart.injOn hq' hq hPq
 
 end IsGluingTower

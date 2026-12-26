@@ -34,8 +34,6 @@ pairwise distinct points, so that no tree of constant levels is needed where sev
   a new root level with the constant sphere `m`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_isAttached_sum_eq_sum_sum`: one tree made of
   any nonempty such family; a family of one tree gives that tree.
-* `SymplecticGeometry.Floer.BubbleLevelTree.forall_of_forall_sum_eq_sum_sum`: a property that
-  holds on constant maps and on the spheres of the family holds on the spheres of that tree.
 
 ## References
 
@@ -113,24 +111,6 @@ theorem exists_join_const_root (w₀ : ℝ × ℝ) {κ : Type} [Fintype κ] (hκ
     | const p => exact (hP p).elim
   · rw [sum_hangSphere F hF]
     simp [hF]
-
-/-- **A property passed on through an identity of sums.** Let `U x`, for `x` in a finite type,
-and `V k j`, for `k` and `j` in finite types, be such that, for every `ℕ`-valued function `G`
-that vanishes on a set `C`, the sum of `G` over the `U x` is the sum over `k` of the sums of `G`
-over the `V k j`. Then a property `P` that holds on `C` and on every `V k j` holds on every `U x`:
-apply the identity to the function that is `0` where `P` holds and `1` elsewhere.
-
-With `C` the constant maps, this passes a property of spheres, such as smoothness, to a tree
-whose sums over its spheres are those of a family of trees. -/
-theorem forall_of_forall_sum_eq_sum_sum {α ι κ : Type*} [Fintype ι] [Fintype κ]
-    {τ : κ → Type*} [∀ k, Fintype (τ k)] {C : Set α} {U : ι → α} {V : ∀ k, τ k → α}
-    (h : ∀ G : α → ℕ, (∀ c ∈ C, G c = 0) → ∑ x, G (U x) = ∑ k, ∑ j, G (V k j))
-    {P : α → Prop} (hC : ∀ c ∈ C, P c) (hV : ∀ k j, P (V k j)) (x : ι) : P (U x) := by
-  classical
-  have h' := h (fun w ↦ if P w then 0 else 1) fun c hc ↦ by simp [hC c hc]
-  simp only [hV, ite_true, Finset.sum_const_zero] at h'
-  by_contra hx
-  simpa [hx] using Finset.sum_eq_zero_iff.1 h' x (Finset.mem_univ x)
 
 /-- **A nonempty family of trees of spheres made into one tree.** Let `S k`, for `k` in a
 nonempty finite type `κ`, be trees with attached spheres `V k`, every level of which with a

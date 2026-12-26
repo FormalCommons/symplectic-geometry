@@ -196,17 +196,17 @@ theorem IsGluingChart.brokenEndChains_eq_image {X Y : Type*} [TopologicalSpace X
   constructor
   · rintro ⟨hc, hτ, hbs, hbe, hcK⟩
     rw [← hg.isParamChart.image_eq_closure] at hc
-    obtain ⟨⟨τ, y, v⟩, ⟨hτa, hy, hv⟩, rfl⟩ := hc
+    obtain ⟨⟨τ, y, v⟩, hq, rfl⟩ := hc
+    obtain ⟨hτa, hy, hv⟩ := mk_mem_paramCube.1 hq
     have hτc := hg.isParamChart.snd_fst_apply τ hτa y hy v hv
     rw [hτc] at hτ hbs hbe
     rw [hread τ hτ y hy v hv] at hcK
     exact ⟨(τ, y, v), ⟨hτ, hbs, hbe, hy, hcK⟩, rfl⟩
   · rintro ⟨⟨τ, y, v⟩, ⟨hτ, hbs, hbe, hy, hv⟩, rfl⟩
-    have hq : (τ, y, v) ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r n)) :=
-      ⟨fun i _ ↦ hI (hτ i (mem_univ i)), hy, hK hv⟩
-    have hτc := hg.isParamChart.snd_fst_apply τ hq.1 y hy v (hK hv)
+    have hτa : τ ∈ univ.pi fun _ ↦ Icc 0 a := fun i _ ↦ hI (hτ i (mem_univ i))
+    have hτc := hg.isParamChart.snd_fst_apply τ hτa y hy v (hK hv)
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · exact hg.isParamChart.apply_mem_closure hq
+    · exact hg.isParamChart.apply_mem_closure (mk_mem_paramCube.2 ⟨hτa, hy, hK hv⟩)
     · rwa [hτc]
     · rwa [hτc]
     · rwa [hτc]
