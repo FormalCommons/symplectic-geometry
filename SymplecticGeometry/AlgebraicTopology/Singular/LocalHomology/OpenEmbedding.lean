@@ -35,7 +35,9 @@ this is the naturality `TauCeti.TopTriple.singularHomologyδOfSubset_naturality`
 That map of inner pairs `Hₖ((M ∖ S) ∪ B, M ∖ S) ⟶ Hₖ((N ∖ T) ∪ B', N ∖ T)` is an isomorphism
 too, by excision along the restriction of `j` (Tau Ceti's
 `TopPair.isIso_singularHomologyMap_of_open_cover`), so the inverses of the two isomorphisms also
-commute with the connecting morphisms.
+commute with the connecting morphisms. Its proof is that of Tau Ceti's
+`TopPair.isIso_singularHomologyMap_ofSubsetMap_of_isOpenEmbedding`, with the map of inner pairs in
+place of `TopPair.ofSubsetMap` and `N ∖ T` as the open member of the cover.
 
 Tau Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding` identifies the local homology of `M` at
 `x` with that of `N` at `j x`, for an open embedding `j : M → N` into a `T₁` space. This file
@@ -362,46 +364,38 @@ theorem isIso_singularHomologyMap_innerPair_map_ofSubsetMap_of_isOpenEmbedding
       (subset_union_left (t := B)) (subset_union_left (t := B')) (TopCat.ofHom j)
       (mapsTo_compl_union_of_preimage_eq h hB) (mapsTo_compl_of_preimage_subset h.subset)))
       R k) := by
+  subst h hB
   set φ := TopTriple.innerPair.map (TopTriple.ofSubsetMap
-    (subset_union_left (t := B)) (subset_union_left (t := B')) (TopCat.ofHom j)
-    (mapsTo_compl_union_of_preimage_eq h hB) (mapsTo_compl_of_preimage_subset h.subset))
-  have hφ (x : (Sᶜ ∪ B : Set M)) : (TopPair.Hom.fst φ x).val = j x :=
-    TopTriple.innerPair_map_ofSubsetMap_fst_apply (subset_union_left (t := B))
-      (subset_union_left (t := B')) (TopCat.ofHom j) _ _ x
-  have hrange : range (TopPair.Hom.fst φ) = Subtype.val ⁻¹' range j := by
-    ext y
-    refine ⟨?_, ?_⟩
-    · rintro ⟨x, rfl⟩
-      exact ⟨Subtype.val (p := (· ∈ Sᶜ ∪ B)) x, (hφ x).symm⟩
-    · rintro ⟨x, hx⟩
-      have hxA : x ∈ Sᶜ ∪ B := by
-        rw [← h, ← hB, ← preimage_compl, ← preimage_union, mem_preimage, hx]
-        exact y.property
-      exact ⟨⟨x, hxA⟩, Subtype.ext ((hφ _).trans hx)⟩
+    (subset_union_left (t := j ⁻¹' B')) (subset_union_left (t := B')) (TopCat.ofHom j)
+    (mapsTo_compl_union_of_preimage_eq rfl rfl) (mapsTo_compl_of_preimage_subset subset_rfl))
+  -- the map of inner pairs is the restriction of `j` to the preimage of `(N ∖ T) ∪ B'`
+  have hφ : ⇑(TopPair.Hom.fst φ) = (Tᶜ ∪ B').restrictPreimage j :=
+    funext fun x ↦ Subtype.ext (TopTriple.innerPair_map_ofSubsetMap_fst_apply _ _
+      (TopCat.ofHom j) _ _ x)
+  have hrange : range (TopPair.Hom.fst φ) = Subtype.val ⁻¹' range j :=
+    (congrArg range hφ).trans (range_restrictPreimage _ _)
   refine TopPair.isIso_singularHomologyMap_of_open_cover R φ ?_ ?_
-    ![Subtype.val ⁻¹' Tᶜ, range (TopPair.Hom.fst φ)] ?_ ?_ ?_ k
-  · -- `Subtype.val ∘ φ = j ∘ Subtype.val` is an embedding
-    refine (IsEmbedding.subtypeVal.of_comp_iff).1 ?_
-    rw [show Subtype.val ∘ TopPair.Hom.fst φ = j ∘ Subtype.val (p := (· ∈ Sᶜ ∪ B)) from
-      funext hφ]
-    exact hj.isEmbedding.comp IsEmbedding.subtypeVal
-  · rintro x ⟨y, hy⟩
-    refine ⟨⟨Subtype.val (p := (· ∈ Sᶜ ∪ B)) x, fun hxS ↦ y.property ?_⟩, rfl⟩
-    have hyx := (congrArg Subtype.val hy).trans (hφ x)
-    have hjx : j _ ∈ T := (Set.ext_iff.1 h _).2 hxS
-    rw [← hyx] at hjx
-    -- `TopPair.map y` is `y` seen in `Tᶜ ∪ B'`
+    ![{y | Subtype.val (p := (· ∈ Tᶜ ∪ B')) y ∈ Tᶜ}, range (TopPair.Hom.fst φ)] ?_ ?_ ?_ k
+  · exact (congrArg (fun g ↦ IsEmbedding g) hφ).mpr (hj.restrictPreimage _).isEmbedding
+  · rw [TopTriple.range_innerPair_obj_ofSubset_map, TopTriple.range_innerPair_obj_ofSubset_map]
+    intro x hx
+    have hjx : TopCat.ofHom j (Subtype.val (p := (· ∈ (j ⁻¹' T)ᶜ ∪ j ⁻¹' B')) x) ∉ T := by
+      rw [← TopTriple.innerPair_map_ofSubsetMap_fst_apply _ _ (TopCat.ofHom j) _ _ x]
+      exact hx
     exact hjx
-  · refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
+  · intro i
+    fin_cases i
     · exact hT.isOpen_compl.preimage continuous_subtypeVal
-    · rw [Matrix.cons_val_one, Matrix.cons_val_zero, hrange]
+    · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, hrange]
       exact hj.isOpen_range.preimage continuous_subtypeVal
   · refine eq_univ_of_forall fun y ↦ mem_iUnion.2 ?_
     by_cases hy : Subtype.val (p := (· ∈ Tᶜ ∪ B')) y ∈ T
     · exact ⟨1, by rw [Matrix.cons_val_one, Matrix.cons_val_zero, hrange]; exact hTj hy⟩
     · exact ⟨0, hy⟩
-  · refine Fin.forall_fin_two.2 ⟨Or.inl fun y hy ↦ ⟨⟨y.val, hy⟩, rfl⟩, Or.inr ?_⟩
-    rw [Matrix.cons_val_one, Matrix.cons_val_zero]
+  · intro i
+    fin_cases i
+    · exact Or.inl (TopTriple.range_innerPair_obj_ofSubset_map _).symm.subset
+    · exact Or.inr subset_rfl
 
 /-- **Excision along an open embedding on the inner pairs, as an isomorphism.** In the setting of
 `singularHomologyComplUnionIsoOfIsOpenEmbedding`, the map of inner pairs induced by `j` is an
