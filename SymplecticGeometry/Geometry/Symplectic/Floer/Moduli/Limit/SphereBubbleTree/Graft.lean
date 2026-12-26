@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeGraft
+import TauCeti.Analysis.Normed.Field.Inversion
 
 /-!
 # The tree of spheres of one sphere component's limit, with its trees at the bubbling points
@@ -42,6 +43,20 @@ be stable.
   the limit sphere at that point, as
   `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_some`
   (`ChildNeck.lean`) asks of a tree at a bubbling point.
+* The trees that `exists_bubbleLevelTree` hangs at distinct bubbling points occupy disjoint sets
+  of levels, none of them the root. Each of them avoids the root by
+  `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_root`; that two of them share no level is
+  `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_apply_of_w_ne` in each pair of charts:
+  - `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.eq_of_apply_eq_of_w_eq`: two
+    trees hanging from one level at points `z` and `z'` share a level only if `z = z'`;
+  - `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.eq_of_apply_eq_of_w_eq_inv`: two
+    trees hanging from one level at the points `1 / z` and `1 / z'` share a level only if
+    `z = z'`;
+  - `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.apply_ne_apply_of_w_eq_inv`: two
+    trees hanging from one level, at a point `z` with `|z| < r` and at the point `1 / z'` for a
+    point `z' ≠ 0` with `|z'| < r⁻¹`, share no level, since inversion maps the
+    punctured disc of radius `r⁻¹` outside the closed disc of radius `r`
+    (`TauCeti.mapsTo_inv_ball_diff_singleton_compl_closedBall`).
 
 ## References
 
@@ -69,20 +84,80 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
 
 /-- The points of the grafts are distinct: a point `z` with `|z| < r` of the affine chart differs
-from the coordinate `1 / z'` of a point `z' ≠ 0` with `|z'| < r⁻¹` of the chart at `∞`, and both
-coordinate maps are injective. -/
-private theorem injective_sumElim_inv {s t : Finset (ℝ × ℝ)} {r : ℝ} (hr : 0 < r)
+from the coordinate `1 / z'` of a point `z' ≠ 0` with `|z'| < r⁻¹` of the chart at `∞`
+(`TauCeti.mapsTo_inv_ball_diff_singleton_compl_closedBall`), and both coordinate maps are
+injective. -/
+private theorem injective_sumElim_inv {s t : Finset (ℝ × ℝ)} {r : ℝ}
     (hs : ∀ z ∈ s, ‖equivRealProdCLM.symm z‖ < r) (ht : ∀ z ∈ t, ‖equivRealProdCLM.symm z‖ < r⁻¹)
     (ht0 : ∀ z ∈ t, equivRealProdCLM.symm z ≠ 0) :
     (Sum.elim (fun z : s ↦ z.val)
       fun z : t ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹).Injective := by
   refine Function.Injective.sumElim Subtype.val_injective
-    (fun z z' h ↦ Subtype.ext (equivRealProdCLM.symm.injective ?_)) fun z z' h ↦ ?_
+    (fun z z' h ↦ Subtype.ext (equivRealProdCLM.symm.injective ?_)) fun z z' h ↦
+      mapsTo_inv_ball_diff_singleton_compl_closedBall r
+        ⟨mem_ball_zero_iff.2 (ht z' z'.property), ht0 z' z'.property⟩ ?_
   · simpa only [ContinuousLinearEquiv.symm_apply_apply, inv_inj] using
       congrArg equivRealProdCLM.symm h
-  · have h₁ := hs z z.property
-    rw [h, ContinuousLinearEquiv.symm_apply_apply, norm_inv] at h₁
-    exact h₁.not_gt ((lt_inv_comm₀ (norm_pos_iff.2 (ht0 z' z'.property)) hr).1 (ht z' z'.property))
+  · have h' : equivRealProdCLM.symm z.val = (equivRealProdCLM.symm z'.val)⁻¹ := by
+      simpa only [ContinuousLinearEquiv.symm_apply_apply] using congrArg equivRealProdCLM.symm h
+    simpa only [mem_closedBall_zero_iff, ← h'] using (hs z z.property).le
+
+variable {w₀ w₁ w₂ : ℝ × ℝ} {T : BubbleLevelTree w₀} {S : BubbleLevelTree w₁}
+  {S' : BubbleLevelTree w₂} {f : S.ι → T.ι} {f' : S'.ι → T.ι} {a : T.ι}
+
+/-- **The trees at bubbling points of the affine chart are disjoint.** Let `f` and `f'` be maps
+from the levels of trees `S` and `S'` to those of `T`, each sending the parent of a level to the
+parent of its image, and the roots of `S` and `S'` to children of one level of `T`, found at the
+points `z` and `z'`. If a level of `S` and a level of `S'` have the same image, then `z = z'`.
+This is the case of the trees that `exists_bubbleLevelTree` hangs at two bubbling points of
+`L.affine`. -/
+theorem eq_of_apply_eq_of_w_eq (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i))
+    (hf' : ∀ i j, S'.parent j = some i → T.parent (f' j) = some (f' i))
+    (hroot : T.parent (f S.root) = some a) (hroot' : T.parent (f' S'.root) = some a)
+    {z z' : ℝ × ℝ} (hw : T.w (f S.root) = z) (hw' : T.w (f' S'.root) = z') {i : S.ι}
+    {i' : S'.ι} (h : f i = f' i') : z = z' := by
+  by_contra hzz'
+  exact T.apply_ne_apply_of_w_ne hf hf' hroot hroot' (by rwa [hw, hw']) i i' h
+
+/-- **The trees at bubbling points of the chart at `∞` are disjoint.** Let `f` and `f'` be maps
+from the levels of trees `S` and `S'` to those of `T`, each sending the parent of a level to the
+parent of its image, and the roots of `S` and `S'` to children of one level of `T`, found at the
+coordinates `1 / z` and `1 / z'` of points `z` and `z'` of the chart at `∞`. If a level of `S` and
+a level of `S'` have the same image, then `z = z'`. This is the case of the trees that
+`exists_bubbleLevelTree` hangs at two bubbling points of `L.atInfty`. -/
+theorem eq_of_apply_eq_of_w_eq_inv
+    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i))
+    (hf' : ∀ i j, S'.parent j = some i → T.parent (f' j) = some (f' i))
+    (hroot : T.parent (f S.root) = some a) (hroot' : T.parent (f' S'.root) = some a)
+    {z z' : ℝ × ℝ} (hw : T.w (f S.root) = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹)
+    (hw' : T.w (f' S'.root) = equivRealProdCLM (equivRealProdCLM.symm z')⁻¹) {i : S.ι}
+    {i' : S'.ι} (h : f i = f' i') : z = z' := by
+  by_contra hzz'
+  refine T.apply_ne_apply_of_w_ne hf hf' hroot hroot' ?_ i i' h
+  rwa [hw, hw', Ne, equivRealProdCLM.injective.eq_iff, inv_inj,
+    equivRealProdCLM.symm.injective.eq_iff]
+
+/-- **The trees at bubbling points of the two charts are disjoint.** Let `f` and `f'` be maps
+from the levels of trees `S` and `S'` to those of `T`, each sending the parent of a level to the
+parent of its image, and the roots of `S` and `S'` to children of one level of `T`, found at a
+point `z` with `|z| < r` and at the coordinate `1 / z'` of a point `z' ≠ 0` with `|z'| < r⁻¹`.
+Then no level of `S` has the same image as a level of `S'`. This is the case of the trees that
+`exists_bubbleLevelTree` hangs at a bubbling point of `L.affine` and at one of `L.atInfty`. -/
+theorem apply_ne_apply_of_w_eq_inv
+    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i))
+    (hf' : ∀ i j, S'.parent j = some i → T.parent (f' j) = some (f' i))
+    (hroot : T.parent (f S.root) = some a) (hroot' : T.parent (f' S'.root) = some a)
+    {z z' : ℝ × ℝ} {r : ℝ} (hz : ‖equivRealProdCLM.symm z‖ < r)
+    (hz' : ‖equivRealProdCLM.symm z'‖ < r⁻¹) (hz0 : equivRealProdCLM.symm z' ≠ 0)
+    (hw : T.w (f S.root) = z)
+    (hw' : T.w (f' S'.root) = equivRealProdCLM (equivRealProdCLM.symm z')⁻¹)
+    (i : S.ι) (i' : S'.ι) : f i ≠ f' i' := by
+  refine T.apply_ne_apply_of_w_ne hf hf' hroot hroot' (fun h ↦
+    mapsTo_inv_ball_diff_singleton_compl_closedBall r ⟨mem_ball_zero_iff.2 hz', hz0⟩ ?_) i i'
+  have h' : equivRealProdCLM.symm z = (equivRealProdCLM.symm z')⁻¹ := by
+    simpa only [hw, hw', ContinuousLinearEquiv.symm_apply_apply] using
+      congrArg equivRealProdCLM.symm h
+  simpa only [mem_closedBall_zero_iff, ← h'] using hz.le
 
 /-- **The tree of spheres of a sphere component's limit, with its trees at the bubbling points.**
 Let `L` be a `SphereBubbleTreeLimit` that does not bubble at `∞`. There are a rooted tree of bubble
@@ -169,7 +244,7 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
   -- The points of the grafts, in the affine chart, and the trees grafted there.
   let pt : A ⊕ B → ℝ × ℝ :=
     Sum.elim (fun z ↦ z.val) fun z ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹
-  have hpt : pt.Injective := injective_sumElim_inv (zero_lt_one.trans L.one_lt_r)
+  have hpt : pt.Injective := injective_sumElim_inv
     (fun z hz ↦ (Finset.mem_filter.1 hz).2) (fun z hz ↦ (Finset.mem_filter.1 hz).2)
     fun z hz ↦ hB0 ⟨z, hz⟩
   let S : (k : A ⊕ B) → BubbleLevelTree (pt k) := fun k ↦
