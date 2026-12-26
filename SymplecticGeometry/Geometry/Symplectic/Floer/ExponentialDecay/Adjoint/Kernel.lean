@@ -7,15 +7,15 @@ module
 
 public import TauCeti.Analysis.Sobolev.Cylinder
 public import TauCeti.Analysis.Sobolev.JetOperator
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetKernel
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Representative
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.WeakForm
-import TauCeti.Analysis.Sobolev.Cylinder.Regularity
 
 /-!
-# Kernel elements of `∂ₛ + i ∂ₜ + B` in `W^{1,p}` are smooth and periodic
+# Kernel elements of `∂ₛ + i ∂ₜ + B` in `W^{1,p}` are of class `Cˡ` and periodic
 
 Let `F` be a finite-dimensional complex inner product space and `a : ℝ × ℝ → F × F × F →L[ℝ] F`
 an essentially bounded coefficient field on jets `(v, b, c)` (value, `∂ₛ`, `∂ₜ`) of maps
@@ -43,7 +43,8 @@ whose principal part is again `b + i c` and whose zero-order part is of class `C
 and `ζ₀ = η₀ ∘ ρ` represents `ξ`, since `ρ` preserves the measure of the strip. Then `x` agrees
 almost everywhere with the jet of `ζ₀` (`TauCeti.CylinderSobolev.ae_eq_jet_of_fst_ae_eq`), so
 `a z (jet ζ₀ z) = 0` almost everywhere on the strip, and everywhere since that map is continuous
-and of period one in `t` (`TauCeti.CylinderSobolev.eq_zero_of_ae_eq_zero`).
+and of period one in `t`
+(`TauCeti.CylinderSobolev.apply_jet_eq_zero_of_ae_eq_jet_of_jetOperator_eq_zero`).
 
 This is interior elliptic regularity for the Cauchy–Riemann operator with a term of order zero,
 as in Appendix B.4 of McDuff–Salamon; this file was not compared with the book.
@@ -65,10 +66,10 @@ namespace SymplecticGeometry.Floer
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
-/-- **Kernel elements of `∂ₛ + i ∂ₜ + B` in `W^{1,p}` are smooth and periodic.** Let `a` be an
-essentially bounded coefficient field on jets `(v, b, c)` of maps `ℝ × ℝ → F`, of period one in
-`t`, with principal part `a z (0, b, c) = b + i c` and zero-order part `z ↦ a z ∘ inl` of class
-`Cˡ` on the plane, `1 ≤ ℓ`. If `x ∈ W^{1,p}` of the cylinder, `1 < p < ∞`, satisfies
+/-- **Kernel elements of `∂ₛ + i ∂ₜ + B` in `W^{1,p}` are of class `Cˡ` and periodic.** Let `a`
+be an essentially bounded coefficient field on jets `(v, b, c)` of maps `ℝ × ℝ → F`, of period
+one in `t`, with principal part `a z (0, b, c) = b + i c` and zero-order part `z ↦ a z ∘ inl` of
+class `Cˡ` on the plane, `1 ≤ ℓ`. If `x ∈ W^{1,p}` of the cylinder, `1 < p < ∞`, satisfies
 `TauCeti.jetOperator p stripMeasure a x = 0`, then there is a map `ζ₀` of class `Cˡ` and of period
 one in `t` whose jet agrees with `x` almost everywhere on the strip and satisfies
 `a z (jet ζ₀ z) = 0` at every point `z` of the plane. For `p = 2` this is the statement for the
@@ -107,12 +108,8 @@ theorem exists_contDiff_periodic_ae_eq_jet_of_jetOperator_eq_zero
   -- The equation holds almost everywhere on the strip, hence everywhere.
   have hac : Continuous a := continuous_of_continuous_comp_inl
     (A := I • ContinuousLinearMap.id ℝ F) (fun z b c ↦ by simpa using ha z b c) hB.continuous
-  refine congrFun (CylinderSobolev.eq_zero_of_ae_eq_zero (ξ := fun z ↦ a z (jet ζ₀ z))
-    (hac.clm_apply (StripSobolev.continuous_jet hζ₀1)) (fun s t ↦ ?_) ?_) z
-  · rw [hper, CylinderSobolev.jet_add_one_of_periodic hζ₀per]
-  · filter_upwards [hjet, coeFn_jetOperator haL x, Lp.coeFn_zero F p stripMeasure]
-      with z hz h h0
-    rw [Pi.zero_apply, ← hz, ← h, hDx, h0, Pi.zero_apply]
+  exact CylinderSobolev.apply_jet_eq_zero_of_ae_eq_jet_of_jetOperator_eq_zero hac hper haL hDx hζ₀1
+    hζ₀per hjet z
 
 end SymplecticGeometry.Floer
 
