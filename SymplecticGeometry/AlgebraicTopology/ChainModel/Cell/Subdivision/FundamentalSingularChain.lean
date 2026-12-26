@@ -100,13 +100,10 @@ private theorem XIsoOfEq_chainComplexMap_affineSingularChainLinearMap {k : ℕ} 
   have hmap : Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom
       (map_zero _) x = ∑ π : Equiv.Perm (Fin (k + 1)),
         Finsupp.single (simplexFlagCell.{u} π) (ULift.up (Equiv.Perm.sign π : ℤ)) := by
-    rw [hx']
-    have := map_sum (Finsupp.mapRange.addMonoidHom
-      (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom.toAddMonoidHom)
-      (fun π : Equiv.Perm (Fin (k + 1)) =>
-        Finsupp.single (simplexFlagCell.{u} π) (Equiv.Perm.sign π : ℤ)) Finset.univ
-    simp only [Finsupp.mapRange.addMonoidHom_apply, Finsupp.mapRange_single] at this
-    exact this
+    rw [hx', Finsupp.mapRange_finsetSum]
+    simp only [Finsupp.mapRange_single]
+    -- `ULift.ringEquiv.symm` is `ULift.up` by definition; Mathlib states no lemma for it.
+    rfl
   rw [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ModuleCat.hom_id, LinearMap.id_apply, hmap,
     ← LinearMap.comp_apply (ModuleCat.Hom.hom _) (ModuleCat.Hom.hom _), ← ModuleCat.hom_comp,
     ← HomologicalComplex.comp_f, ← Functor.map_comp, ← Functor.map_comp,
