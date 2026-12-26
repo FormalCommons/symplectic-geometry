@@ -155,7 +155,8 @@ theorem regZeroSetBoundaryAtlasInclusion_restrictAction (I : Finset A) (g : (α 
   refine Subtype.ext ?_
   simp only [ConcreteCategory.hom_ofHom, coe_regZeroSetBoundaryAtlasInclusion_apply]
   exact (congrArg (𝒜.regLocusBoundaryAtlasInclusion I)
-    (restrictAction_apply_coe (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I))
+    (restrictAction_apply_coe
+      (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I))
       _ _ _ g z)).trans
     ((𝒜.regLocusBoundaryAtlasInclusion_act I g z).trans
       (restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus I)) _ _
@@ -259,7 +260,8 @@ def chartOrientationSheafBoundaryMap (I : Finset A) :
       (Sheaf.pushforward _ (ofHom (𝒜.footprintBoundaryInclusion I))).obj
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) :=
   ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) •
-    (eqToHom (𝒜.chartOrientationSheaf_def k I) ≫ EquivariantStructure.invariantPushforwardMap (ofHom (𝒜.regZeroSetFootprint I))
+    (eqToHom (𝒜.chartOrientationSheaf_def k I) ≫
+      EquivariantStructure.invariantPushforwardMap (ofHom (𝒜.regZeroSetFootprint I))
         (𝒜.regZeroSetFootprint_restrictAction I) _
         (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap k I) ≫
       ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
@@ -272,12 +274,14 @@ def chartOrientationSheafBoundaryMap (I : Finset A) :
         (𝒜.regZeroSetFootprint_restrictAction I)
         (𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion I)).inv ≫
       (Sheaf.pushforward _ (ofHom (𝒜.footprintBoundaryInclusion I))).map
-        (eqToHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def k I).symm))
+        (eqToHom
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def k I).symm))
 
 theorem chartOrientationSheafBoundaryMap_def (I : Finset A) :
     𝒜.chartOrientationSheafBoundaryMap k I =
       ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) •
-        (eqToHom (𝒜.chartOrientationSheaf_def k I) ≫ EquivariantStructure.invariantPushforwardMap (ofHom (𝒜.regZeroSetFootprint I))
+        (eqToHom (𝒜.chartOrientationSheaf_def k I) ≫
+          EquivariantStructure.invariantPushforwardMap (ofHom (𝒜.regZeroSetFootprint I))
             (𝒜.regZeroSetFootprint_restrictAction I) _
             (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap k I) ≫
           ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
@@ -290,7 +294,8 @@ theorem chartOrientationSheafBoundaryMap_def (I : Finset A) :
             (𝒜.regZeroSetFootprint_restrictAction I)
             (𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion I)).inv ≫
           (Sheaf.pushforward _ (ofHom (𝒜.footprintBoundaryInclusion I))).map
-            (eqToHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def k I).symm)) :=
+            (eqToHom
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def k I).symm)) :=
   (rfl)
 
 /-- Where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`, that is where `regLocusDim I = 0`, the
