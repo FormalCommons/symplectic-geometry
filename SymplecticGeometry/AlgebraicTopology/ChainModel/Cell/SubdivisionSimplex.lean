@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.Basic
+import SymplecticGeometry.Data.Finset.Flag
 
 /-!
 # The top simplices of the subdivided standard simplex
@@ -31,10 +32,10 @@ Ceti's `TauCeti.BarycentricSubdivision.vertex π k`, read along `ULift.down`
 `simplexFlag π`, with its vertices in increasing order, is the simplex of the barycentric
 subdivision that Tau Ceti's `TauCeti.singularSubdivisionX` attaches to `π`.
 
-That every top simplex is a flag rests on a statement about finite sets
-(`Finset.exists_equiv_map_Ici_eq_of_strictAnti`): a strictly decreasing sequence of `n + 1`
-nonempty subsets of a type with `n + 1` elements is the sequence of the images of the final
-segments `{k, …, n}` under an equivalence.
+That every top simplex is a flag rests on a statement about finite sets, proved in
+`SymplecticGeometry.Data.Finset.Flag` (`Finset.exists_equiv_map_Ici_eq_of_strictAnti`): a strictly
+decreasing sequence of `n + 1` nonempty subsets of a type with `n + 1` elements is the sequence
+of the images of the final segments `{k, …, n}` under an equivalence.
 
 ## Main definitions
 
@@ -71,56 +72,6 @@ public section
 noncomputable section
 
 open AbstractSimplicialComplex TauCeti.SetLike
-
-namespace Finset
-
-/-- **A strictly decreasing sequence of subsets is a flag of final segments.** On a finite type
-`α` with `n + 1` elements, a strictly decreasing sequence `F 0 ⊃ F 1 ⊃ ⋯ ⊃ F n` of finite sets
-whose last term is nonempty is the sequence of the images of the final segments `{k, …, n}` of
-`Fin (n + 1)` under an equivalence `e : Fin (n + 1) ≃ α`. -/
-theorem exists_equiv_map_Ici_eq_of_strictAnti {α : Type*} [Fintype α] {n : ℕ}
-    (hα : Fintype.card α = n + 1) {F : Fin (n + 1) → Finset α} (hF : StrictAnti F)
-    (hne : (F (Fin.last n)).Nonempty) :
-    ∃ e : Fin (n + 1) ≃ α, ∀ k, F k = (Ici k).map e.toEmbedding := by
-  classical
-  -- The cardinalities are strictly decreasing, so the first set has all `n + 1` elements.
-  have hc : StrictAnti fun k => (F k).card := card_strictMono.comp_strictAnti hF
-  have hlast := card_pos.mpr hne
-  have hle : n + 1 ≤ (F 0).card + 1 - (F (Fin.last n)).card := by
-    have := card_le_card_of_injOn (fun k => (F k).card) (s := univ)
-      (t := Icc (F (Fin.last n)).card (F 0).card)
-      (fun k _ => mem_Icc.mpr ⟨hc.antitone (Fin.le_last k), hc.antitone (Fin.zero_le k)⟩)
-      hc.injective.injOn
-    rwa [card_univ, Fintype.card_fin, Nat.card_Icc] at this
-  have h0 : F 0 = univ := eq_univ_of_card _ (le_antisymm (card_le_univ _) (by omega))
-  -- Each element lies in the sets of an initial segment of indices, ending at `g a`.
-  have hne' : ∀ a, (univ.filter fun k : Fin (n + 1) => a ∈ F k).Nonempty := fun a =>
-    ⟨0, mem_filter.mpr ⟨mem_univ _, h0 ▸ mem_univ a⟩⟩
-  let g : α → Fin (n + 1) := fun a => (univ.filter fun k : Fin (n + 1) => a ∈ F k).max' (hne' a)
-  have hg : ∀ a k, a ∈ F k ↔ k ≤ g a := fun a k =>
-    ⟨fun h => le_max' (univ.filter fun k : Fin (n + 1) => a ∈ F k) k
-      (mem_filter.mpr ⟨mem_univ _, h⟩), fun h =>
-      hF.antitone h (mem_filter.mp (max'_mem _ (hne' a))).2⟩
-  have hsurj : Function.Surjective g := by
-    intro m
-    rcases eq_or_ne m (Fin.last n) with rfl | hm
-    · obtain ⟨a, ha⟩ := hne
-      exact ⟨a, le_antisymm (Fin.le_last _) ((hg a _).mp ha)⟩
-    · have hm' : m.val + 1 < n + 1 := by
-        have := Fin.val_lt_last hm
-        omega
-      obtain ⟨a, ha, ha'⟩ := exists_of_ssubset (hF (show m < ⟨m.val + 1, hm'⟩ from
-        Fin.lt_def.mpr (Nat.lt_succ_self _)))
-      refine ⟨a, le_antisymm ?_ ((hg a m).mp ha)⟩
-      by_contra h
-      have := Fin.lt_def.mp (not_le.mp h)
-      exact ha' ((hg a _).mpr (Fin.le_def.mpr (show m.val + 1 ≤ (g a).val by omega)))
-  have hbij : Function.Bijective g :=
-    (Fintype.bijective_iff_surjective_and_card g).mpr ⟨hsurj, by simp [hα]⟩
-  refine ⟨(Equiv.ofBijective g hbij).symm, fun k => ext fun a => ?_⟩
-  rw [mem_map_equiv, Equiv.symm_symm, Equiv.ofBijective_apply, mem_Ici, hg]
-
-end Finset
 
 namespace SymplecticGeometry
 
@@ -292,19 +243,12 @@ theorem exists_simplexFlag_eq {σ : Finset (simplex.{u} n).subdivision.triangula
     (hσ : σ ∈ (simplex.{u} n).subdivision.subcomplex ⊤) (hσc : σ.card = n + 1) :
     ∃ π, simplexFlag π = σ := by
   have hK := ((simplex.{u} n).mem_subdivision_subcomplex_iff.mp hσ).1
-  have hch := ((simplex.{u} n).mem_subdivision_triangulation_K_iff.mp hK).2
   let φ := (simplex.{u} n).subdivisionVertexEquiv
   let v := σ.orderEmbOfFin hσc
   -- The faces of the vertices of `σ`, in increasing order of the vertices, strictly decrease.
-  have hF : StrictAnti fun k => ((φ (v k)).val : Finset (ULift.{u} (Fin (n + 1)))) := by
-    intro k l hkl
-    have hvl : v k < v l := v.strictMono hkl
-    have hne : φ (v k) ≠ φ (v l) := φ.injective.ne hvl.ne
-    rcases hch ⟨v k, σ.orderEmbOfFin_mem hσc k, rfl⟩ ⟨v l, σ.orderEmbOfFin_mem hσc l, rfl⟩ hne
-      with hle | hle
-    · exact absurd (toLinearExtension.monotone hle)
-        (not_le.mpr ((simplex.{u} n).subdivision_lt_iff.mp hvl))
-    · exact face_lt_iff.mp (lt_of_le_of_ne hle hne.symm)
+  have hF : StrictAnti fun k => ((φ (v k)).val : Finset (ULift.{u} (Fin (n + 1)))) :=
+    fun k l hkl => face_lt_iff.mp ((simplex.{u} n).strictAntiOn_subdivisionVertexEquiv hK
+      (σ.orderEmbOfFin_mem hσc k) (σ.orderEmbOfFin_mem hσc l) (v.strictMono hkl))
   obtain ⟨e, he⟩ := Finset.exists_equiv_map_Ici_eq_of_strictAnti (α := ULift.{u} (Fin (n + 1)))
     (by simp) hF
     (TauCeti.AbstractSimplicialComplex.mem_top_iff.mp (φ (v (Fin.last n))).property)
