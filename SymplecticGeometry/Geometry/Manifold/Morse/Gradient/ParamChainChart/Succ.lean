@@ -620,8 +620,8 @@ theorem IsSuccChart.exists_mem_paramCube_init_eq
         Fin.init (P' q).2.2 = (P (Fin.init q.1, q.2.1.1, v)).2.2 := fun q hq ↦ by
   obtain ⟨v, hv, hfst, hinit⟩ := hs.exists_init_eq q hq
   obtain ⟨hτ, hy, -⟩ := mem_paramCube.1 hq
-  exact ⟨v, mk_mem_paramCube.2 ⟨fun j _ ↦ Icc_subset_Icc_right ha'a (hτ j.castSucc trivial),
-    hS' hy, hv⟩, hfst, hinit⟩
+  exact ⟨v, mk_mem_paramCube.2 ⟨mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a')
+    (fun _ ↦ Icc_subset_Icc_right ha'a) hτ, hS' hy, hv⟩, hfst, hinit⟩
 
 end IsSuccChart
 
