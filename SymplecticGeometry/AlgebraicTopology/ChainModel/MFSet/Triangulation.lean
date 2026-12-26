@@ -90,20 +90,26 @@ def triangulatedFaceIso (T : (i : Y.ι) → (Y.cell i).PLTriangulation) (i : Y.�
       (by rw [PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.refl_apply])) ≫
     inv (PLCell.Iso.face (T i).isoToPLCell s) ≫ Y.faceIso i s ≫ (T (Y.faceIdx i s)).isoToPLCell
 
+theorem triangulatedFaceIso_def (T : (i : Y.ι) → (Y.cell i).PLTriangulation) (i : Y.ι)
+    (s : (Y.cell i).Idx) :
+    triangulatedFaceIso T i s =
+      eqToHom (congrArg (T i).toPLCell.face
+          (by rw [PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.refl_apply])) ≫
+        inv (PLCell.Iso.face (T i).isoToPLCell s) ≫ Y.faceIso i s ≫
+          (T (Y.faceIdx i s)).isoToPLCell :=
+  (rfl)
+
 /-- The face identifications between the triangulated cells map a point of a face as the face
 identification of `Y` does. -/
 theorem triangulatedFaceIso_apply (T : (i : Y.ι) → (Y.cell i).PLTriangulation) (i : Y.ι)
     (s : (Y.cell i).Idx) (x : (T i).toPLCell.face s) :
-    -- The image is taken in the carrier of `Y.cell (Y.faceIdx i s)`, which is that of the
-    -- triangulated cell by definition.
-    @DFunLike.coe _ (Y.cell (Y.faceIdx i s)) _ _
-        (ConcreteCategory.hom (triangulatedFaceIso T i s)) x =
+    (triangulatedFaceIso T i s x : Y.cell (Y.faceIdx i s)) =
       Y.faceIso i s ⟨x.val, x.property⟩ := by
-  rw [triangulatedFaceIso, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+  rw [triangulatedFaceIso_def, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
     ConcreteCategory.comp_apply, PLCell.PLTriangulation.isoToPLCell_apply]
-  congr 1
-  refine Subtype.ext ?_
-  rw [PLCell.Iso.inv_face_apply_coe, PLCell.Iso.eqToHom_face_apply_coe,
+  refine congrArg (ConcreteCategory.hom (Y.faceIso i s)) (Subtype.ext ?_)
+  rw [PLCell.Iso.inv_face_apply_coe,
+    PLCell.eqToHom_face_apply_coe (by rw [PLCell.PLTriangulation.isoToPLCell_idxIso]; rfl),
     PLCell.PLTriangulation.inv_isoToPLCell_apply]
 
 /-- A **triangulation of an MF-set** `Y`: for each index `i`, a PL triangulation of the cell
@@ -139,27 +145,17 @@ the identity. -/
 abbrev cellIso (i : Y.ι) : Y.cell i ⟶ τ.cell i :=
   (τ.plTriangulation i).isoToPLCell
 
-/-- The face identification `Y.faceIso i s`, read between the triangulated cells of `τ`. -/
-def faceIso (i : Y.ι) (s : (Y.cell i).Idx) : (τ.cell i).face s ⟶ τ.cell (Y.faceIdx i s) :=
+/-- The face identification `Y.faceIso i s`, read between the triangulated cells of `τ`. The
+field `e_symm_faceIso_apply_val` of `τ` says that `τ.vertexEquiv i s` realizes it, in the form
+that `PLCell.Iso.cylinder` and `PLCell.Iso.subdivision` take. -/
+abbrev faceIso (i : Y.ι) (s : (Y.cell i).Idx) : (τ.cell i).face s ⟶ τ.cell (Y.faceIdx i s) :=
   triangulatedFaceIso τ.plTriangulation i s
-
-theorem faceIso_def (i : Y.ι) (s : (Y.cell i).Idx) :
-    τ.faceIso i s = triangulatedFaceIso τ.plTriangulation i s :=
-  (rfl)
 
 /-- The face identifications between the triangulated cells of `τ` map points as those of `Y`
 do. -/
 theorem faceIso_apply_coe (i : Y.ι) (s : (Y.cell i).Idx) (x : (τ.cell i).face s) :
-    @DFunLike.coe _ (Y.cell (Y.faceIdx i s)) _ _ (ConcreteCategory.hom (τ.faceIso i s)) x =
-      Y.faceIso i s ⟨x.val, x.property⟩ :=
+    (τ.faceIso i s x : Y.cell (Y.faceIdx i s)) = Y.faceIso i s ⟨x.val, x.property⟩ :=
   triangulatedFaceIso_apply _ i s x
-
-/-- The face identification `τ.faceIso i s` is realized by the equivalence of vertices
-`τ.vertexEquiv i s`, in the form that `PLCell.Iso.cylinder` and `PLCell.Iso.subdivision` take. -/
-theorem e_symm_faceIso_apply_val' (i : Y.ι) (s : (Y.cell i).Idx) (x : (τ.cell i).face s) :
-    ((τ.cell (Y.faceIdx i s)).triangulation.e.symm (τ.faceIso i s x)).val =
-      Finsupp.mapDomain (τ.vertexEquiv i s) (((τ.cell i).face s).triangulation.e.symm x).val :=
-  τ.e_symm_faceIso_apply_val i s x
 
 /-- A triangulation of an MF-set is **ordered** when each equivalence of vertices that realizes a
 face identification is strictly monotone on every simplex of the triangulation of the face. -/
@@ -177,6 +173,7 @@ theorem isOrdered_def :
 /-- The PL triangulation of `Y.cell i` by the barycentric subdivision of the triangulation that
 `τ` chooses: the cell it triangulates is `(τ.cell i).subdivision`
 (`SymplecticGeometry.MFSet.Triangulation.subdivisionPLTriangulation_toPLCell`). -/
+@[expose]
 def subdivisionPLTriangulation (i : Y.ι) : (Y.cell i).PLTriangulation :=
   (τ.plTriangulation i).trans
     (PLCell.PLTriangulation.ofRetriangulation (τ.cell i).subdivisionRetriangulation)
@@ -186,18 +183,29 @@ theorem subdivisionPLTriangulation_toPLCell (i : Y.ι) :
     (τ.subdivisionPLTriangulation i).toPLCell = (τ.cell i).subdivision :=
   (rfl)
 
+/-- The face identifications of the subdivision of `τ`, read between the subdivided cells, map a
+point of the face of a subdivided cell as `subdivisionFaceIso`, followed by the subdivision of the
+face identification of `τ`. -/
+theorem triangulatedFaceIso_subdivisionPLTriangulation_apply (i : Y.ι) (s : (Y.cell i).Idx)
+    (x : (τ.cell i).subdivision.face s) :
+    (triangulatedFaceIso τ.subdivisionPLTriangulation i s x :
+        (τ.cell (Y.faceIdx i s)).subdivision) =
+      PLCell.Iso.subdivision (τ.faceIso i s) ((τ.cell i).subdivisionFaceIso s x) :=
+  (triangulatedFaceIso_apply _ i s x).trans <|
+    (congrArg (ConcreteCategory.hom (Y.faceIso i s))
+      (Subtype.ext (PLCell.subdivisionFaceIso_apply_coe x).symm)).trans <|
+        (faceIso_apply_coe τ i s _).symm.trans
+          (PLCell.Iso.subdivision_apply_of_subdivision _ _).symm
+
 /-- The face identifications of the subdivision of `τ`, read between the subdivided cells, are
 the isomorphisms from the face of a subdivided cell to the subdivision of the face, followed by
 the subdivisions of the face identifications of `τ`. -/
 theorem triangulatedFaceIso_subdivisionPLTriangulation (i : Y.ι) (s : (Y.cell i).Idx) :
     triangulatedFaceIso τ.subdivisionPLTriangulation i s =
       (τ.cell i).subdivisionFaceIso s ≫ PLCell.Iso.subdivision (τ.faceIso i s) :=
-  ConcreteCategory.hom_ext _ _ fun x => by
-    rw [ConcreteCategory.comp_apply]
-    refine (triangulatedFaceIso_apply _ i s x).trans ?_
-    rw [PLCell.Iso.subdivision_apply_of_subdivision, faceIso_apply_coe]
-    congr 1
-    exact Subtype.ext (PLCell.subdivisionFaceIso_apply_coe x).symm
+  ConcreteCategory.hom_ext _ _ fun x =>
+    (τ.triangulatedFaceIso_subdivisionPLTriangulation_apply i s x).trans
+      (ConcreteCategory.comp_apply _ _ x).symm
 
 /-- The **subdivision of a triangulation** `τ` of an MF-set: each cell is triangulated by the
 barycentric subdivision of the triangulation that `τ` chooses (`PLCell.subdivision`). The face
@@ -205,16 +213,25 @@ identification at `s` is realized by the equivalence of the vertices of the face
 cell with those of the subdivision of the face (`PLCell.subdivisionFaceVertexEquiv`), followed by
 the equivalence of the vertices of the subdivisions that `τ.vertexEquiv i s` gives
 (`PLCell.Iso.subdivisionVertexEquiv`). -/
+@[expose]
 def subdivision : Y.Triangulation where
   plTriangulation := τ.subdivisionPLTriangulation
   vertexEquiv i s := ((τ.cell i).subdivisionFaceVertexEquiv s).trans
     (PLCell.Iso.subdivisionVertexEquiv (τ.faceIso i s) (τ.vertexEquiv i s)
-      (τ.e_symm_faceIso_apply_val' i s))
-  e_symm_faceIso_apply_val i s x := by
-    rw [triangulatedFaceIso_subdivisionPLTriangulation, ConcreteCategory.comp_apply,
+      (τ.e_symm_faceIso_apply_val i s))
+  e_symm_faceIso_apply_val i s (x : (τ.cell i).subdivision.face s) := by
+    -- The goal, stated on the cells triangulated by `subdivisionPLTriangulation`, restated on
+    -- the subdivided cells `PLCell.subdivision`, which they are by definition, so that the lemmas
+    -- about subdivisions rewrite it.
+    change ((τ.cell (Y.faceIdx i s)).subdivision.triangulation.e.symm
+        (triangulatedFaceIso τ.subdivisionPLTriangulation i s x)).val =
+      Finsupp.mapDomain (((τ.cell i).subdivisionFaceVertexEquiv s).trans
+          (PLCell.Iso.subdivisionVertexEquiv (τ.faceIso i s) (τ.vertexEquiv i s)
+            (τ.e_symm_faceIso_apply_val i s)))
+        (((τ.cell i).subdivision.face s).triangulation.e.symm x).val
+    rw [triangulatedFaceIso_subdivisionPLTriangulation_apply,
       PLCell.Iso.e_symm_subdivision_apply_val, PLCell.e_symm_subdivisionFaceIso_apply_val,
-      ← Finsupp.mapDomain_comp]
-    rfl
+      ← Finsupp.mapDomain_comp, Equiv.coe_trans]
 
 @[simp]
 theorem subdivision_plTriangulation (i : Y.ι) :
@@ -230,7 +247,7 @@ theorem subdivision_cell (i : Y.ι) : τ.subdivision.cell i = (τ.cell i).subdiv
 theorem subdivision_vertexEquiv (i : Y.ι) (s : (Y.cell i).Idx) :
     τ.subdivision.vertexEquiv i s = ((τ.cell i).subdivisionFaceVertexEquiv s).trans
       (PLCell.Iso.subdivisionVertexEquiv (τ.faceIso i s) (τ.vertexEquiv i s)
-        (τ.e_symm_faceIso_apply_val' i s)) :=
+        (τ.e_symm_faceIso_apply_val i s)) :=
   (rfl)
 
 /-- The face identifications of the subdivision of `τ` are the isomorphisms from the face of a
