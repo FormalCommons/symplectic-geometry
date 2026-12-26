@@ -26,8 +26,10 @@ of twisted sheaves on two spaces passes to subspaces:
   of `F`, `G` and with a map `Λ' → Λ`. Restricted along maps `W → C`, `W' → C'` that fit into
   commutative squares, they are compatible in the same way along a map `W' → W`.
 
-The proofs only rewrite with the associativity `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`,
-the naturality of the identifications, and the coherence lemmas of
+The first two are instances of the coherence of the identifications of triple pullbacks, and
+follow by `simp` from the lemmas about `TopCat.Sheaf.pullbackCompCompIsoOfEq` in
+`SymplecticGeometry.Topology.Sheaves.Pullback.Comp`. The third rewrites with them, with the
+naturality of the identifications, and with the coherence lemmas of
 `TopCat.Sheaf.pullbackSheafComposeIso` in `SymplecticGeometry.Topology.Sheaves.Compose`.
 -/
 
@@ -69,30 +71,8 @@ theorem pullbackCompIsoOfEq_prism_of_comm (hWC : w ≫ z = r ≫ i) (hWC' : w' �
       (pullback _ w').map ((pullbackCompIsoOfComm _ sqZ).inv.app F) ≫
       (pullbackCompIsoOfEq _ hWC').hom.app ((pullback _ φ).obj F) ≫
       (pullbackCompIsoOfEq _ (f := r') (g := i') rfl).inv.app ((pullback _ φ).obj F) := by
-  have hT : eW ≫ r ≫ i = r' ≫ i' ≫ φ := by
-    rw [← Category.assoc, sqr, Category.assoc, sqC]
-  have hT' : w' ≫ eZ ≫ z = r' ≫ i' ≫ φ := by
-    rw [← sqZ, ← Category.assoc, hWC', Category.assoc]
-  rw [← cancel_mono ((pullback _ r').map
-      ((pullbackCompIsoOfEq _ (f := i') (g := φ) rfl).hom.app F) ≫
-    (pullbackCompIsoOfEq _ (f := r') (g := i' ≫ φ) rfl).hom.app F)]
-  simp only [Functor.map_comp, Category.assoc, pullbackCompIsoOfComm_hom_app,
-    pullbackCompIsoOfComm_inv_app]
-  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Category.comp_id]
-  rw [pullbackCompIsoOfEq_hom_app_comp (w := sqC) (w' := rfl) (e := rfl)
-      (e' := (Category.assoc _ _ _).trans (congrArg _ sqC)), Iso.inv_hom_id_app_assoc]
-  rw [← pullbackCompIsoOfEq_hom_app_comp (w := rfl) (w' := hT) (e := sqr)
-      (e' := (Category.assoc _ _ _).trans (congrArg _ sqC)), ← Functor.map_comp_assoc,
-    Category.assoc, Iso.inv_hom_id_app, Category.comp_id,
-    pullbackCompIsoOfEq_hom_app_comp (w := rfl) (w' := rfl) (e := rfl)
-      (e' := Category.assoc _ _ _), Iso.inv_hom_id_app_assoc,
-    ← pullbackCompIsoOfEq_hom_app_comp (w := sqZ) (w' := hT') (e := hWC')
-      (e' := Category.assoc _ _ _), ← Functor.map_comp_assoc, Category.assoc,
-    Iso.inv_hom_id_app, Category.comp_id,
-    pullbackCompIsoOfEq_hom_app_comp (w := rfl) (w' := hT') (e := rfl)
-      (e' := (Category.assoc _ _ _).trans hT'), Iso.inv_hom_id_app_assoc,
-    pullbackCompIsoOfEq_hom_app_comp (w := hWC) (w' := hT) (e := sqW)
-      (e' := (Category.assoc _ _ _).trans hT')]
+  rw [← cancel_mono ((pullbackCompCompIsoOfEq _ (f := r') (g := i') (h := φ) rfl).hom.app F)]
+  simp
 
 /-- `pullbackCompIsoOfEq_prism_of_comm` rearranged, for the same six commutative squares: for a
 sheaf `F` on `Y`, the two identifications `r'^* i'^* φ^* F ≅ w'^* z'^* φ^* F` built from
@@ -111,14 +91,8 @@ theorem pullbackCompIsoOfEq_prism_of_comm' (hWC : w ≫ z = r ≫ i) (hWC' : w' 
       (pullback _ w').map ((pullbackCompIsoOfComm _ sqZ).inv.app F) =
     (pullbackCompIsoOfEq _ (f := r') (g := i') rfl).hom.app ((pullback _ φ).obj F) ≫
       (pullbackCompIsoOfEq _ hWC').inv.app ((pullback _ φ).obj F) := by
-  have h := pullbackCompIsoOfEq_prism_of_comm hWC hWC' sqZ sqW sqr sqC F
-  simp only [pullbackCompIsoOfComm_hom_app, pullbackCompIsoOfComm_inv_app, Functor.map_comp,
-    Category.assoc] at h ⊢
-  rw [← cancel_mono ((pullbackCompIsoOfEq _ hWC').hom.app ((pullback _ φ).obj F) ≫
-    (pullbackCompIsoOfEq _ (f := r') (g := i') rfl).inv.app ((pullback _ φ).obj F))]
-  simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
-  rw [← h]
-  simp [← Functor.map_comp_assoc, ← Functor.map_comp]
+  rw [← cancel_mono ((pullbackCompCompIsoOfEq _ (f := w') (g := z') (h := φ) rfl).hom.app F)]
+  simp
 
 end Prism
 
