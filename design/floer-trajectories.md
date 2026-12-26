@@ -1613,10 +1613,10 @@ solutions of the linear equation.
   local estimate again gives every `p < ∞`; Morrey's estimate on unit balls
   (`TauCeti.CylinderSobolev.exists_enorm_le_mul_eLpNorm_jet_restrict_ball`,
   public in `Analysis/Sobolev/Cylinder/Morrey.lean`) gives the pointwise
-  bound. The module docstring
-  cites Salamon's lectures (`Salamon1999`) for the method only, and
-  says that no copy of them that is legally free to read was found, so
-  that the file was not compared with them.
+  bound. The module docstring calls these results a linear version of the
+  decay results of Salamon's lectures (`Salamon1999`), and says that no
+  copy of them that is legally free to read was found, so that neither
+  the statements nor the proofs were compared with them.
   Tau Ceti's `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves
   decay for the nonlinear equation by an action argument, which does not
   apply here.
