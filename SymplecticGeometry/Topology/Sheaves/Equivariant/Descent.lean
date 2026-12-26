@@ -129,9 +129,8 @@ theorem coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullback_hom_app_
       (Sheaf.pullbackPushforwardUnit p F').app (op V) s := by
   rw [coe_invariantPushforwardObjEquiv_apply, ← NatTrans.comp_app_apply,
     ← ObjectProperty.FullSubcategory.comp_hom,
-    toInvariantPushforwardPullback_comp_invariantPushforwardι,
-    Sheaf.pushforwardObjObjIso_hom_def, Sheaf.pullbackPushforwardUnit_def]
-  exact ConcreteCategory.id_apply _
+    toInvariantPushforwardPullback_comp_invariantPushforwardι, ← ConcreteCategory.comp_apply,
+    Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom]
 
 /-- For an open map `p` onto `Y'` whose fibres are the `K`-orbits, the invariant sections of
 `p_* p^* F'` are locally images of sections of `F'` under the unit: near a point `p y`, a section of
