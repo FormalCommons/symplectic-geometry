@@ -131,6 +131,16 @@ theorem negGradientFlow_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p :
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   rw [negGradientFlow_apply, maximalIntegralCurve_neg_mgradient_eq_self hf hp]
 
+/-- The orbit of a point that is not a critical point of `f` meets no critical point. -/
+theorem negGradientFlow_notMem_criticalPoints (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x : M}
+    (hx : x ∉ criticalPoints 𝓘(ℝ, E) f) (t : ℝ) :
+    negGradientFlow g hf t x ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦ hx <| by
+  -- Flowing back from the fixed point `negGradientFlow g hf t x` gives `x` itself.
+  have hback : negGradientFlow g hf (-t) (negGradientFlow g hf t x) = x := by
+    rw [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+  rw [negGradientFlow_eq_self g hf h] at hback
+  exact hback ▸ h
+
 /-- **A critical point on a stable set of the negative gradient flow is its limit.** If a critical
 point `p` of `f` lies in the stable set of `c` under the negative gradient flow, then `p = c`. -/
 theorem eq_of_mem_criticalPoints_of_mem_stableSet_negGradientFlow
