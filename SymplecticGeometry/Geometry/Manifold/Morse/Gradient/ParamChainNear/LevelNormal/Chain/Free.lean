@@ -234,7 +234,8 @@ theorem exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le
         (norm_snd_le _).trans ((norm_fst_le _).trans (hLV p hp p' hp')))
     (hpU.mono fun q hq hs ↦ by
       obtain ⟨-, -, hex, -⟩ := hUR q hq
-      simp only [NegGradientBoxChart.levelBoxCoord_def, (extChartAt 𝓘(ℝ, E) z).left_inv hs]
+      simp only [NegGradientBoxChart.levelBoxCoord_def, NegGradientBoxChart.carriedBoxCoord_def,
+        (extChartAt 𝓘(ℝ, E) z).left_inv hs]
       rw [← hex])
   obtain ⟨U₂, hU₂, h₂⟩ := exists_nhds_norm_sub_le_of_eventually_eq_extChartAt hR hV
     (Φ := fun p ↦ ((D.B j).levelBoxCoord (D.B (j + 1))
@@ -245,7 +246,8 @@ theorem exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le
         (norm_fst_le _).trans ((norm_snd_le _).trans (hLV p hp p' hp')))
     (hpU.mono fun q hq hs ↦ by
       obtain ⟨-, -, -, hent⟩ := hUR q hq
-      simp only [NegGradientBoxChart.levelBoxCoord_def, (extChartAt 𝓘(ℝ, E) z).left_inv hs]
+      simp only [NegGradientBoxChart.levelBoxCoord_def, NegGradientBoxChart.carriedBoxCoord_def,
+        (extChartAt 𝓘(ℝ, E) z).left_inv hs]
       rw [← hent])
   exact ⟨L, hL, U₁ ∩ U₂, inter_mem hU₁ hU₂, fun q hq q' hq' ↦
     ⟨h₁ q hq.1 q' hq'.1, h₂ q hq.2 q' hq'.2⟩⟩
