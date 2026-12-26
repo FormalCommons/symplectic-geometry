@@ -77,7 +77,8 @@ slice of the regular locus of an implicit atlas. Its proof pulls the equation ba
 splits the comparison along `f_C ∘ φ` by
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp`; the twists moved past
 the two pullbacks merge by `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq`, and the
-identifications of pullbacks by `TopCat.Sheaf.pullbackCompIsoOfEq_comp`.
+coherence of the identifications of pullbacks is decided by the `simp` lemmas of
+`TopCat.Sheaf.pullbackCompCompIsoOfEq`.
 
 `pullback_map_sliceOrientationSheafIso_comp_of_eq_preimage` is the unprimed statement for a slice
 `S` of `T'` given with an equation `S = f⁻¹(C)` and a map `g : S → C` over `f`; after `subst`,
@@ -476,7 +477,8 @@ private theorem stalkFunctor_map_pullbackCompIsoOfEq_comp_orientationSheafPullba
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := TopCat.ofHom (f.restrictPreimage C))
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
-            (h := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f) rfl).hom.app
+            (h := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f)
+            (by ext; rfl)).hom.app
             (orientationSheaf k T I) ≫
           (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)))
@@ -655,7 +657,8 @@ theorem pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOf
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := TopCat.ofHom (f.restrictPreimage C))
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
-            (h := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f) rfl).hom.app
+            (h := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f)
+            (by ext; rfl)).hom.app
             (orientationSheaf k T I) ≫
           (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)))
@@ -774,13 +777,7 @@ theorem
   -- `pullbackCompCompIsoOfEq` with its pullback along `φ ≫ i' ≫ f`, they fold by its `simp` lemmas
   rw [← cancel_mono ((TopCat.Sheaf.pullbackCompCompIsoOfEq _ (f := TopCat.ofHom φ)
     (g := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C))) (h := TopCat.ofHom f) rfl).hom.app _)]
-  simp only [TopCat.ofHom_comp, Functor.comp_obj, Category.assoc, Iso.inv_hom_id_app,
-    TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
-    TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app, Category.comp_id]
-  -- the left side passes from the pullback along `f_C ≫ i` to that along `i' ≫ f`, two maps that
-  -- are equal only by unfolding, so the `simp` lemma for this step is applied by `erw`
-  erw [TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app]
-  simp only [TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app]
+  simp
 
 /-- **The slice isomorphism of sheaves under a local homeomorphism, on a slice equal to the
 preimage.** The statement of
