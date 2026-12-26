@@ -1120,13 +1120,8 @@ theorem forall_eq_zero_of_apply_eq_flowMove
     -- by its member, and lies in `H`.
     have hslice : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ ((S ×ˢ (closedBall 0 δ₁' ∩ H)) ×ˢ
         closedBall (0 : (D.B (k + 1)).unstable) r'),
-        pr ((D.B (k + 1)).readStable ((P' q).2.2 (Fin.last (k + 1))).1) ∈ H := fun q hq ↦ by
-      have := congrArg (fun p ↦ p.2.2)
-        (hs.hasChainExitGraphs.apply_eq q.1 hq.1 q.2.1 hq.2.1 q.2.2
-          (by rw [r_updateBox_self]; exact hq.2.2))
-      simp only at this
-      rw [this]
-      exact hq.2.1.2.2
+        pr ((D.B (k + 1)).readStable ((P' q).2.2 (Fin.last (k + 1))).1) ∈ H := fun q hq ↦
+      hs.pr_readStable_snd_last_eq q hq ▸ hq.2.1.2.2
     -- The entrance point of `P' q'` is that of `P' q` moved by `t (k + 1)`; so that time is `0`.
     have he : ((P' q').2.2 (Fin.last (k + 1))).1 =
         negGradientFlow g hf (t (k + 1)) ((P' q).2.2 (Fin.last (k + 1))).1 := by

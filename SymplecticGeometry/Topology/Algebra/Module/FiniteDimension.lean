@@ -32,8 +32,9 @@ injective by `LinearMap.injective_coprod_of_sup_range_eq_top`, the dimensions ar
 Tau Ceti's `ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq` applies.
 
 In a finite-dimensional Hausdorff space, every pair of complementary subspaces is a pair of
-topological complements. In any Hausdorff space, a translate of a finite-dimensional subspace is
-closed.
+topological complements, and a complement of the line spanned by `v ≠ 0` is the zero set of a
+continuous linear form that is `1` at `v`. In any Hausdorff space, a translate of a
+finite-dimensional subspace is closed.
 
 A closed subspace of finite codimension, together with some finitely many points of any dense set,
 spans the whole space. This combines Tau Ceti's `Submodule.sup_eq_top_of_dense` and
@@ -45,6 +46,9 @@ spans the whole space. This combines Tau Ceti's `Submodule.sup_eq_top_of_dense` 
   map `F →L[𝕜] E` whose range is a complement of `S`, when `dim F + dim S = dim E`.
 * `Submodule.IsCompl.isTopCompl_of_finiteDimensional`: in a finite-dimensional Hausdorff space,
   complements are topological complements.
+* `Submodule.exists_continuousLinearMap_apply_eq_zero_iff_of_isCompl_span_singleton`: there, a
+  complement of the line through `v ≠ 0` is the zero set of a continuous linear form `ℓ` with
+  `ℓ v = 1`.
 * `Submodule.exists_finset_subset_codisjoint_span_of_dense`: a closed subspace of finite
   codimension and the span of some finitely many points of a dense set are codisjoint.
 * `Submodule.isClosed_setOf_sub_mem`: a translate `{v | v - z ∈ S}` of a finite-dimensional
@@ -87,6 +91,23 @@ the projection onto `p` along `q`, being linear, is continuous. -/
 theorem IsCompl.isTopCompl_of_finiteDimensional [T2Space E] {p q : Submodule 𝕜 E}
     (h : IsCompl p q) : IsTopCompl p q :=
   ⟨h, LinearMap.continuous_of_finiteDimensional _⟩
+
+/-- **A complement of a line is the kernel of a linear form.** If a subspace `K` of a
+finite-dimensional Hausdorff space `E` is a complement of the line spanned by a vector `v ≠ 0`,
+there is a continuous linear form `ℓ` on `E` whose zeros are the points of `K`, with `ℓ v = 1`. -/
+theorem exists_continuousLinearMap_apply_eq_zero_iff_of_isCompl_span_singleton [T2Space E]
+    {v : E} {K : Submodule 𝕜 E} (hv : v ≠ 0) (hK : IsCompl (𝕜 ∙ v) K) :
+    ∃ ℓ : E →L[𝕜] 𝕜, (∀ y, ℓ y = 0 ↔ y ∈ K) ∧ ℓ v = 1 := by
+  have hinj : Function.Injective (LinearMap.toSpanSingleton 𝕜 E v) := smul_left_injective 𝕜 hv
+  have hK' : IsCompl (LinearMap.range (LinearMap.toSpanSingleton 𝕜 E v)) K := by
+    rwa [LinearMap.range_toSpanSingleton]
+  refine ⟨LinearMap.toContinuousLinearMap
+    (LinearMap.linearProjOfIsCompl K (LinearMap.toSpanSingleton 𝕜 E v) hinj hK'),
+    fun y ↦ ?_, ?_⟩
+  · rw [LinearMap.coe_toContinuousLinearMap', ← LinearMap.mem_ker,
+      LinearMap.ker_linearProjOfIsCompl]
+  · simpa [LinearMap.coe_toContinuousLinearMap'] using
+      LinearMap.linearProjOfIsCompl_apply_left K _ hinj hK' 1
 
 end Submodule
 
