@@ -50,8 +50,9 @@ triangulating complex and the subcomplexes of the strata, and keeps chain-strati
 triangulations chain-stratified, by the lemmas on `mapEquiv`.
 
 For lower sets `D ≤ D'`, the points of `X.stratum ⁻¹' D'` whose stratum lies in `D` form a
-closed subset of it (`SymplecticGeometry.PLCell.isClosed_preimage_val_preimage_lowerSet`). Its
-reference triangulation, and the piecewise-linear inclusion of `X.stratum ⁻¹' D` onto it, are
+closed subset of it (`StratifiedPLTriangulation.isClosed_preimage_val_preimage_lowerSet` for
+`PLTriangulation.refl X`). Its reference triangulation, and the piecewise-linear inclusion of
+`X.stratum ⁻¹' D` onto it, are
 `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.restrictLowerSetTriangulation`
 and `StratifiedPLTriangulation.lowerSetPLHomeomorphRestrict` for `PLTriangulation.refl X`. For a
 stratum `s ∈ D'`, the face `X.face s` is the union of the closed strata over `LowerSet.Iic s`,
@@ -95,8 +96,6 @@ boundary of the face, in the step of Pardon's induction that adds the closed str
 
 * `SymplecticGeometry.PLCell.lowerSetSubcomplex_Iio`: over the strata below `s`, the subcomplex
   of the triangulation of a cell is the pseudomanifold boundary of the subcomplex of `s`.
-* `SymplecticGeometry.PLCell.isClosed_preimage_val_preimage_lowerSet`: the piece over `D` of the
-  union over `D'` is closed.
 * `SymplecticGeometry.PLCell.stratum_facePLHomeomorphRestrict_apply`: the inclusion of the face
   at `s` onto its piece keeps the stratum of each point.
 * `SymplecticGeometry.PLCell.PLTriangulation.mapFaceRestrict_subcomplex`,
@@ -197,13 +196,6 @@ section Pieces
 variable {X}
 
 open OrderedTriangulation (PLHomeomorph)
-
-/-- In the union of the closed strata of a cell over a lower set `D'`, the points whose stratum
-lies in a lower set `D` form a closed set. -/
-theorem isClosed_preimage_val_preimage_lowerSet (D' : LowerSet X.Idx) :
-    IsClosed (Subtype.val ⁻¹' (X.stratum ⁻¹' (D : Set X.Idx)) :
-      Set (X.stratum ⁻¹' (D' : Set X.Idx))) :=
-  (X.isStratification.isClosed_preimage D.lower).preimage continuous_subtypeVal
 
 variable {D' : LowerSet X.Idx}
 

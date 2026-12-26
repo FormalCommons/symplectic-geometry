@@ -174,6 +174,10 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.eq_lowerSetSubcomplex`: the
   union of the closed strata over a lower set is the image of the polyhedron of the subcomplex
   over it, and of no other subcomplex.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isClosed_preimage_lowerSet`,
+  `StratifiedPLTriangulation.isClosed_preimage_val_preimage_lowerSet`: the union of the closed
+  strata over a lower set is closed, and so are the points of it whose stratum lies in another
+  lower set.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex_Iic`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex_top`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex_bot`,
@@ -682,6 +686,14 @@ theorem preimage_lowerSet (D : LowerSet I) :
       AbstractSimplicialComplex.realizationPolyhedron T.triangulation.K (T.lowerSetSubcomplex D) :=
   T.triangulation.preimage_lowerSet_of_stratum_le_iff T.stratum_le_iff D
 
+include T in
+/-- The union of the closed strata over a lower set of a map with a stratified PL triangulation
+is closed. -/
+theorem isClosed_preimage_lowerSet (D : LowerSet I) : IsClosed (stratum ⁻¹' (D : Set I)) := by
+  rw [T.preimage_lowerSet D]
+  exact T.triangulation.e.isClosedMap _
+    (AbstractSimplicialComplex.isClosed_realizationPolyhedron _ _)
+
 /-- The subcomplex over a lower set `D` is the only subcomplex of the triangulating complex whose
 polyhedron is the union of the closed strata over `D`. -/
 theorem eq_lowerSetSubcomplex (D : LowerSet I) {P : PreAbstractSimplicialComplex T.triangulation.ι}
@@ -754,6 +766,14 @@ theorem restrict_lowerSetSubcomplex_le (h : D ≤ D') :
       (T.lowerSetTriangulation D').K.toPreAbstractSimplicialComplex := fun σ hσ =>
   (T.mem_lowerSetTriangulation_K_iff D' σ).mpr <|
     T.lowerSetSubcomplex_mono h <| (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).mp hσ
+
+variable (D D') in
+include T in
+/-- In the union of the closed strata over a lower set `D'`, the points whose stratum lies in a
+lower set `D` form a closed set. -/
+theorem isClosed_preimage_val_preimage_lowerSet :
+    IsClosed (Subtype.val ⁻¹' (stratum ⁻¹' (D : Set I)) : Set (stratum ⁻¹' (D' : Set I))) :=
+  (T.isClosed_preimage_lowerSet D).preimage continuous_subtypeVal
 
 variable (D D') in
 /-- The points of the union of the closed strata over a lower set `D'` whose stratum lies in a

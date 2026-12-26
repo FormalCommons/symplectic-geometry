@@ -185,9 +185,10 @@ theorem localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundament
   -- The inclusion `B → ℝᵐ⁺¹` is injective on local homology at the centre, since `B` is a
   -- neighbourhood of it.
   have hinj : Function.Injective (localHomologyMap R j hpre (m + 1)) :=
-    (ModuleCat.mono_iff_injective _).1 (@IsIso.mono_of_iso _ _ _ _ _
-      (isIso_localHomologyMap_subtypeVal_of_mem_nhds R
-        (closedBall_mem_nhds_of_mem (mem_ball_self one_pos)) hpre (m + 1)))
+    have : IsIso (localHomologyMap R j hpre (m + 1)) :=
+      isIso_localHomologyMap_subtypeVal_of_mem_nhds R
+        (closedBall_mem_nhds_of_mem (mem_ball_self one_pos)) hpre (m + 1)
+    (ModuleCat.mono_iff_injective _).1 inferInstance
   refine hinj (h2.trans ?_)
   -- The rewrite closes the goal by `rfl`: the centre `c` of `U` is `⟨0, _⟩`, so its value in
   -- `ℝᵐ⁺¹` is `0` by definition; the local orientations at `c` and at `0` cannot be rewritten into

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Glue
 public import SymplecticGeometry.Topology.PL.Triangulation.Restrict.Basic
 public import SymplecticGeometry.Order.Extension.Common
+public import SymplecticGeometry.Topology.PL.Triangulation.Stratified
 import SymplecticGeometry.Topology.Homeomorph.Subtype.Basic
 import TauCeti.Topology.ContinuousMap.Glue.ClosedEmbeddings
 
@@ -55,6 +56,21 @@ Fullness of `P` cannot be dropped: if `A` and `B` are two arcs meeting in their 
 triangulated by one edge, and `P`, `Q` are the two endpoints, then both edges have the same two
 glued vertices and the glued complex is a single edge, not a circle.
 
+Stratifications glue too. Let `stratum : M → I` map to a preorder, and let families `L` and `R`
+of subcomplexes of `s.K` and `t.K` triangulate the closed strata of `stratum` restricted to `A`
+and to `B`, as the subcomplexes of a stratified PL triangulation do. Then the subcomplexes
+`(L u).map inl ⊔ (R u).map (inr φ)` triangulate the closed strata of `stratum` in the glued
+triangulation (`GlueData.stratum_le_iff_map_inl_sup_map_inr`), since the polyhedron of a
+supremum is the union of the polyhedra, and the polyhedra of the two images are those of `L u`
+in `A` and of `R u` in `B`. This makes the glued triangulation a stratified PL triangulation
+(`GlueData.stratifiedPLTriangulation`) relative to any triangulation of `M` in which both pieces
+sit piecewise linearly. Its vertices `inl v` and `inr φ w` are the points that `v` and `w` give
+in `A` and `B`, so they keep their strata; and since each face of the glued complex comes from a
+face of `s.K` or of `t.K`, the glued stratified triangulation is chain-stratified when both
+families are (`GlueData.isChainStratified_stratifiedPLTriangulation`). The families are taken
+as data, rather than stratified PL triangulations whose triangulations are `s` and `t`, so that
+no equality of triangulations has to be transported.
+
 ## Main definitions
 
 * `SymplecticGeometry.OrderedTriangulation.GlueData`: two ordered triangulations of closed pieces
@@ -68,6 +84,9 @@ glued vertices and the glued complex is a single edge, not a circle.
   `SymplecticGeometry.OrderedTriangulation.GlueData.restrictRightPLHomeomorph`: the
   piecewise-linear homeomorphisms from `s` and `t` to these restrictions given by relabelling the
   vertices.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.stratifiedPLTriangulation`: the glued
+  triangulation as a stratified PL triangulation, from families of subcomplexes of the two pieces
+  that triangulate the closed strata.
 
 ## Main results
 
@@ -78,6 +97,21 @@ glued vertices and the glued complex is a single edge, not a circle.
   glued homeomorphism is `s.e` and `t.e` on the two pieces.
 * `SymplecticGeometry.OrderedTriangulation.GlueData.image_e_realizationPolyhedron_map_inl`: a
   subcomplex of `s.K`, carried into the glued complex, has the polyhedron that it has in `s`.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.image_e_realizationPolyhedron_map_inr`: the
+  same for a subcomplex of `t.K`.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation_e_vertex_inl`,
+  `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation_e_vertex_inr`: the vertices of
+  the glued triangulation give the points that they give in `s` and in `t`;
+  `triangulation_e_vertex_glue_inl` and `triangulation_e_vertex_glue_inr` say the same with the
+  vertex taken in the glued complex.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.stratum_le_iff_map_inl_sup_map_inr`: the
+  images of families of subcomplexes that triangulate the closed strata in `A` and in `B`
+  triangulate the closed strata in `M`.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.vertexStratum_stratifiedPLTriangulation_inl`,
+  `SymplecticGeometry.OrderedTriangulation.GlueData.vertexStratum_stratifiedPLTriangulation_inr`,
+  `SymplecticGeometry.OrderedTriangulation.GlueData.isChainStratified_stratifiedPLTriangulation`:
+  the strata of the vertices of the glued stratified triangulation, and it is chain-stratified
+  when the families on the two pieces are.
 * `SymplecticGeometry.OrderedTriangulation.GlueData.coe_restrictLeftPLHomeomorph`,
   `SymplecticGeometry.OrderedTriangulation.GlueData.coe_restrictRightPLHomeomorph`: the
   restrictions to the two pieces are `s` and `t` up to the relabelling of vertices.
@@ -296,6 +330,56 @@ theorem triangulation_e_realizationGlueInr (y : Realization D.t.K) :
       Realization (glue D.s.K D.t.K D.φ.toEquiv)) = (D.t.e y : M) :=
   D.realizationHomeomorph_realizationGlueInr _
 
+/-- The vertex `inl v` of the glued triangulation is the point of `A` that the vertex `v` of `s`
+gives. -/
+@[simp]
+theorem triangulation_e_vertex_inl (v : D.s.ι) :
+    D.triangulation.e (vertex D.triangulation.K (inl v)) = (D.s.e (vertex D.s.K v) : M) :=
+  -- `D.triangulation.K` is `glue D.s.K D.t.K D.φ.toEquiv` by definition (`triangulation_K`).
+  (congrArg D.triangulation.e (realizationGlueInl_vertex _ _ _ v)).symm.trans
+    (D.triangulation_e_realizationGlueInl _)
+
+/-- The vertex `inr φ w` of the glued triangulation is the point of `B` that the vertex `w` of
+`t` gives. -/
+@[simp]
+theorem triangulation_e_vertex_inr (w : D.t.ι) :
+    D.triangulation.e (vertex D.triangulation.K (inr D.φ.toEquiv w)) =
+      (D.t.e (vertex D.t.K w) : M) :=
+  -- `D.triangulation.K` is `glue D.s.K D.t.K D.φ.toEquiv` by definition (`triangulation_K`).
+  (congrArg D.triangulation.e (realizationGlueInr_vertex _ _ _ w)).symm.trans
+    (D.triangulation_e_realizationGlueInr _)
+
+/-- `triangulation_e_vertex_inl` with the vertex taken in the glued complex `glue s.K t.K φ`:
+the form that `simp` reaches from `realizationGlueInl s.K t.K φ (vertex s.K v)` by
+`realizationGlueInl_vertex`. -/
+@[simp]
+theorem triangulation_e_vertex_glue_inl (v : D.s.ι) :
+    D.triangulation.e (vertex (glue D.s.K D.t.K D.φ.toEquiv) (inl v)) =
+      (D.s.e (vertex D.s.K v) : M) :=
+  D.triangulation_e_vertex_inl v
+
+/-- `triangulation_e_vertex_inr` with the vertex taken in the glued complex `glue s.K t.K φ`:
+the form that `simp` reaches from `realizationGlueInr s.K t.K φ (vertex t.K w)` by
+`realizationGlueInr_vertex`. -/
+@[simp]
+theorem triangulation_e_vertex_glue_inr (w : D.t.ι) :
+    D.triangulation.e (vertex (glue D.s.K D.t.K D.φ.toEquiv) (inr D.φ.toEquiv w)) =
+      (D.t.e (vertex D.t.K w) : M) :=
+  D.triangulation_e_vertex_inr w
+
+/- `simp` sends the image of a vertex of `s` or `t` under the glued homeomorphism to the point
+that the vertex gives in `s` or `t`, by `realizationGlueInl_vertex` or
+`realizationGlueInr_vertex` and the two lemmas above. -/
+example (v : D.s.ι) :
+    D.triangulation.e (realizationGlueInl D.s.K D.t.K D.φ.toEquiv (vertex D.s.K v) :
+      Realization (glue D.s.K D.t.K D.φ.toEquiv)) = (D.s.e (vertex D.s.K v) : M) := by
+  simp
+
+example (w : D.t.ι) :
+    D.triangulation.e (realizationGlueInr D.s.K D.t.K D.φ.toEquiv (vertex D.t.K w) :
+      Realization (glue D.s.K D.t.K D.φ.toEquiv)) = (D.t.e (vertex D.t.K w) : M) := by
+  simp
+
 /-- The barycentric coordinates of a point of `A` in the glued triangulation are those in `s`,
 pushed forward along `inl`. -/
 theorem triangulation_e_symm_coe_left_val (x : A) :
@@ -427,6 +511,44 @@ theorem image_e_realizationPolyhedron_map_inl {P' : PreAbstractSimplicialComplex
       D.support_triangulation_e_symm_coe_left_mem_map_inl_iff]
     exact D.s.mem_image_e_realizationPolyhedron.mp ha
 
+/-- The barycentric coordinates of a point `y` of `B` in the glued triangulation are supported
+on the image under `inr φ` of a face of a precomplex `Q'` on the vertices of `t` exactly when its
+barycentric coordinates in `t` are supported on a face of `Q'`. -/
+theorem support_triangulation_e_symm_coe_right_mem_map_inr_iff
+    {Q' : PreAbstractSimplicialComplex D.t.ι} (y : B) :
+    (D.triangulation.e.symm y).val.support ∈ Q'.map (inr D.φ.toEquiv) ↔
+      (D.t.e.symm y).val.support ∈ Q' := by
+  rw [D.triangulation_e_symm_coe_right_val,
+    Finsupp.mapDomain_support_of_injective (inr_injective _), image_mem_map_iff (inr_injective _)]
+
+/-- The image under `inr φ` of a subcomplex of `t.K` is a subcomplex of the glued complex. -/
+theorem map_inr_le {Q' : PreAbstractSimplicialComplex D.t.ι}
+    (hQ' : Q' ≤ D.t.K.toPreAbstractSimplicialComplex) :
+    Q'.map (inr D.φ.toEquiv) ≤ D.triangulation.K.toPreAbstractSimplicialComplex :=
+  (map_mono _ hQ').trans D.rightSubcomplex_le
+
+/-- **Subcomplexes of `t` in the glued triangulation.** For a subcomplex `Q'` of `t.K`, the
+homeomorphism of the glued triangulation carries the polyhedron of the image of `Q'` under
+`inr φ` onto the set of points of `B` that `t.e` carries the polyhedron of `Q'` onto. -/
+theorem image_e_realizationPolyhedron_map_inr {Q' : PreAbstractSimplicialComplex D.t.ι}
+    (hQ' : Q' ≤ D.t.K.toPreAbstractSimplicialComplex) :
+    D.triangulation.e '' realizationPolyhedron D.triangulation.K (Q'.map (inr D.φ.toEquiv)) =
+      Subtype.val '' (D.t.e '' realizationPolyhedron D.t.K Q') := by
+  ext x
+  constructor
+  · intro hx
+    have hxB : x ∈ B := by
+      rw [D.eq_image_e_realizationPolyhedron_right]
+      exact image_mono (realizationPolyhedron_mono (map_mono _ hQ')) hx
+    refine ⟨⟨x, hxB⟩, ?_, rfl⟩
+    rw [D.t.mem_image_e_realizationPolyhedron,
+      ← D.support_triangulation_e_symm_coe_right_mem_map_inr_iff]
+    exact D.triangulation.mem_image_e_realizationPolyhedron.mp hx
+  · rintro ⟨b, hb, rfl⟩
+    rw [D.triangulation.mem_image_e_realizationPolyhedron,
+      D.support_triangulation_e_symm_coe_right_mem_map_inr_iff]
+    exact D.t.mem_image_e_realizationPolyhedron.mp hb
+
 /-- The vertices of `s` as the vertices of the piece of `s.K`, in their order. -/
 def leftVertexIso : D.s.ι ≃o D.leftSubcomplex.vertices :=
   D.s.K.orderIsoVerticesMap D.strictMono_inl
@@ -533,6 +655,132 @@ theorem isPLMap_id_of_isPLMap_val {r : OrderedTriangulation M}
     (hA : D.s.IsPLMap r Subtype.val) (hB : D.t.IsPLMap r Subtype.val) :
     D.triangulation.IsPLMap r id :=
   D.isPLMap_of_isPLMap_comp_val hA hB
+
+/-! ### Gluing stratified triangulations -/
+
+section Stratified
+
+variable {I : Type*} [Preorder I] {stratum : M → I}
+
+/-- **The closed strata in the glued triangulation.** If the subcomplexes `L u` of `s.K` and
+`R u` of `t.K` triangulate the closed strata of `stratum` restricted to `A` and to `B`, then
+their images `(L u).map inl ⊔ (R u).map (inr φ)` triangulate the closed strata of `stratum` in
+the glued triangulation. -/
+theorem stratum_le_iff_map_inl_sup_map_inr
+    {L : I → PreAbstractSimplicialComplex D.s.ι} {R : I → PreAbstractSimplicialComplex D.t.ι}
+    (hL : ∀ u, L u ≤ D.s.K.toPreAbstractSimplicialComplex)
+    (hR : ∀ u, R u ≤ D.t.K.toPreAbstractSimplicialComplex)
+    (hLs : ∀ x u, (stratum ∘ Subtype.val) x ≤ u ↔
+      D.s.e.symm x ∈ realizationPolyhedron D.s.K (L u))
+    (hRs : ∀ y u, (stratum ∘ Subtype.val) y ≤ u ↔
+      D.t.e.symm y ∈ realizationPolyhedron D.t.K (R u))
+    (x : M) (u : I) :
+    stratum x ≤ u ↔ D.triangulation.e.symm x ∈ realizationPolyhedron D.triangulation.K
+      ((L u).map inl ⊔ (R u).map (inr D.φ.toEquiv)) := by
+  rw [← mem_preimage, ← D.triangulation.e.image_eq_preimage_symm, realizationPolyhedron_sup,
+    image_union, D.image_e_realizationPolyhedron_map_inl (hL u),
+    D.image_e_realizationPolyhedron_map_inr (hR u), ← D.s.preimage_Iic_of_stratum_le_iff hLs u,
+    ← D.t.preimage_Iic_of_stratum_le_iff hRs u]
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · obtain hA | hB : x ∈ A ∪ B := D.union_eq_univ ▸ mem_univ x
+    · exact Or.inl ⟨⟨x, hA⟩, h, rfl⟩
+    · exact Or.inr ⟨⟨x, hB⟩, h, rfl⟩
+  · rintro (⟨a, ha, rfl⟩ | ⟨b, hb, rfl⟩)
+    exacts [ha, hb]
+
+/-- **The glued stratified PL triangulation.** Let `t₀` be an ordered triangulation of `M` such
+that the inclusions of `A` and of `B` are piecewise linear from `s` and from `t` to `t₀`, and let
+the subcomplexes `L u` of `s.K` and `R u` of `t.K` triangulate the closed strata of `stratum`
+restricted to `A` and to `B`. Then the glued triangulation, with the subcomplexes
+`(L u).map inl ⊔ (R u).map (inr φ)`, is a stratified PL triangulation of `(M, t₀, stratum)`.
+
+When `s` and `t` are the triangulations of stratified PL triangulations `S` and `T` of `A` and
+`B` for `stratum ∘ Subtype.val`, the families are `S.subcomplex` and `T.subcomplex`, with
+`S.subcomplex_le`, `T.subcomplex_le`, `S.stratum_le_iff` and `T.stratum_le_iff`. -/
+@[expose, implicit_reducible]
+def stratifiedPLTriangulation {t₀ : OrderedTriangulation M} (hA : D.s.IsPLMap t₀ Subtype.val)
+    (hB : D.t.IsPLMap t₀ Subtype.val) (L : I → PreAbstractSimplicialComplex D.s.ι)
+    (R : I → PreAbstractSimplicialComplex D.t.ι)
+    (hL : ∀ u, L u ≤ D.s.K.toPreAbstractSimplicialComplex)
+    (hR : ∀ u, R u ≤ D.t.K.toPreAbstractSimplicialComplex)
+    (hLs : ∀ x u, (stratum ∘ Subtype.val) x ≤ u ↔
+      D.s.e.symm x ∈ realizationPolyhedron D.s.K (L u))
+    (hRs : ∀ y u, (stratum ∘ Subtype.val) y ≤ u ↔
+      D.t.e.symm y ∈ realizationPolyhedron D.t.K (R u)) :
+    t₀.StratifiedPLTriangulation stratum where
+  triangulation := D.triangulation
+  isPLMap_id := by
+    simpa using IsPLMap.symm (f := Homeomorph.refl M) (D.isPLMap_id_of_isPLMap_val hA hB)
+  subcomplex u := (L u).map inl ⊔ (R u).map (inr D.φ.toEquiv)
+  subcomplex_le u := sup_le (D.map_inl_le (hL u)) (D.map_inr_le (hR u))
+  stratum_le_iff := D.stratum_le_iff_map_inl_sup_map_inr hL hR hLs hRs
+
+variable {t₀ : OrderedTriangulation M} (hA : D.s.IsPLMap t₀ Subtype.val)
+  (hB : D.t.IsPLMap t₀ Subtype.val) (L : I → PreAbstractSimplicialComplex D.s.ι)
+  (R : I → PreAbstractSimplicialComplex D.t.ι)
+  (hL : ∀ u, L u ≤ D.s.K.toPreAbstractSimplicialComplex)
+  (hR : ∀ u, R u ≤ D.t.K.toPreAbstractSimplicialComplex)
+  (hLs : ∀ x u, (stratum ∘ Subtype.val) x ≤ u ↔
+    D.s.e.symm x ∈ realizationPolyhedron D.s.K (L u))
+  (hRs : ∀ y u, (stratum ∘ Subtype.val) y ≤ u ↔
+    D.t.e.symm y ∈ realizationPolyhedron D.t.K (R u))
+
+/-- The triangulation of the glued stratified PL triangulation is the glued triangulation. -/
+@[simp]
+theorem stratifiedPLTriangulation_triangulation :
+    (D.stratifiedPLTriangulation hA hB L R hL hR hLs hRs).triangulation = D.triangulation :=
+  (rfl)
+
+/-- The subcomplex of a stratum in the glued stratified PL triangulation is the union of the
+images of the subcomplexes of the two pieces. -/
+@[simp]
+theorem stratifiedPLTriangulation_subcomplex (u : I) :
+    (D.stratifiedPLTriangulation hA hB L R hL hR hLs hRs).subcomplex u =
+      (L u).map inl ⊔ (R u).map (inr D.φ.toEquiv) :=
+  (rfl)
+
+/-- The stratum of the vertex `inl v` of the glued stratified PL triangulation is the stratum of
+the point of `A` that the vertex `v` of `s` gives. -/
+@[simp]
+theorem vertexStratum_stratifiedPLTriangulation_inl (v : D.s.ι) :
+    (D.stratifiedPLTriangulation hA hB L R hL hR hLs hRs).vertexStratum (inl v) =
+      stratum (D.s.e (vertex D.s.K v)) := by
+  rw [StratifiedPLTriangulation.vertexStratum_def]
+  exact congrArg stratum (D.triangulation_e_vertex_inl v)
+
+/-- The stratum of the vertex `inr φ w` of the glued stratified PL triangulation is the stratum
+of the point of `B` that the vertex `w` of `t` gives. -/
+@[simp]
+theorem vertexStratum_stratifiedPLTriangulation_inr (w : D.t.ι) :
+    (D.stratifiedPLTriangulation hA hB L R hL hR hLs hRs).vertexStratum (inr D.φ.toEquiv w) =
+      stratum (D.t.e (vertex D.t.K w)) := by
+  rw [StratifiedPLTriangulation.vertexStratum_def]
+  exact congrArg stratum (D.triangulation_e_vertex_inr w)
+
+/-- **Gluing keeps chain-stratification.** If every face of `s.K` lies in the subcomplex `L u`
+for `u` the stratum of one of its vertices, and likewise for `t.K` and `R`, then the glued
+stratified PL triangulation is chain-stratified. For stratified PL triangulations `S` and `T`,
+these hypotheses say that `S` and `T` are chain-stratified
+(`StratifiedPLTriangulation.isChainStratified_iff_exists_mem_subcomplex`). -/
+theorem isChainStratified_stratifiedPLTriangulation
+    (hLc : ∀ σ ∈ D.s.K.toPreAbstractSimplicialComplex,
+      ∃ v ∈ σ, σ ∈ L (stratum (D.s.e (vertex D.s.K v))))
+    (hRc : ∀ σ ∈ D.t.K.toPreAbstractSimplicialComplex,
+      ∃ w ∈ σ, σ ∈ R (stratum (D.t.e (vertex D.t.K w)))) :
+    (D.stratifiedPLTriangulation hA hB L R hL hR hLs hRs).IsChainStratified := by
+  rw [StratifiedPLTriangulation.isChainStratified_iff_exists_mem_subcomplex]
+  intro σ hσ
+  rcases D.mem_triangulation_K_iff.mp hσ with ⟨τ, hτ, rfl⟩ | ⟨τ, hτ, rfl⟩
+  · obtain ⟨v, hv, hτv⟩ := hLc τ hτ
+    refine ⟨inl v, Finset.mem_image_of_mem _ hv, ?_⟩
+    rw [vertexStratum_stratifiedPLTriangulation_inl, stratifiedPLTriangulation_subcomplex]
+    exact mem_sup.mpr (Or.inl ((image_mem_map_iff inl_injective).mpr hτv))
+  · obtain ⟨w, hw, hτw⟩ := hRc τ hτ
+    refine ⟨inr D.φ.toEquiv w, Finset.mem_image_of_mem _ hw, ?_⟩
+    rw [vertexStratum_stratifiedPLTriangulation_inr, stratifiedPLTriangulation_subcomplex]
+    exact mem_sup.mpr (Or.inr ((image_mem_map_iff (inr_injective _)).mpr hτw))
+
+end Stratified
 
 end GlueData
 
