@@ -166,9 +166,9 @@ for every `q` whose exit point `p` from box `j` of `e q` lies in `U`, the point 
 level `lv i` (`BoxChainData.chainLevelPoints`) lies on that level and is
 `flowTransition (-∇f) f t₁ o p`.
 
-No section at a break is needed, so this applies after the last box: for `j = n`, `be = false`
-and `o = (D.B n).read (0, z₀)` the point where the broken trajectory leaves box `n`, it covers
-the regular levels between `f ye` and `f o`. -/
+No section at a break is needed, so this applies after the last box: take `j = Fin.last n`,
+`be = false`, `o = (D.B n).read (0, z₀)` the point where the broken trajectory leaves box `n`,
+and `t₁ > 0`. -/
 theorem exists_chainLevelPoints_eq_flowTransition_of_exit
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
