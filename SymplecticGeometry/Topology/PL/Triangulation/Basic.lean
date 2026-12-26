@@ -353,6 +353,11 @@ theorem coord_injective (s : OrderedTriangulation M) : Function.Injective s.coor
   rw [coord_def]
   exact (injective_realization_coe s.K).comp s.e.symm.injective
 
+/-- Distinct vertices give distinct points: a vertex is determined by its point. -/
+theorem e_vertex_injective (s : OrderedTriangulation M) :
+    Function.Injective fun v => s.e (vertex s.K v) :=
+  fun _ _ h => vertex_injective _ (s.e.injective h)
+
 /-- Two points have the same barycentric coordinates exactly when they are equal. -/
 @[simp]
 theorem coord_inj (s : OrderedTriangulation M) {x y : M} : s.coord x = s.coord y ↔ x = y :=
