@@ -429,8 +429,8 @@ theorem map_val_restrict_le [DecidableEq ι] (K : PreAbstractSimplicialComplex �
 /-- The vertices of the relabeled restriction `(K.restrict S).map Subtype.val` are the vertices
 of `K` that lie in `S`. -/
 theorem vertices_map_restrict [DecidableEq ι] (K : PreAbstractSimplicialComplex ι) (S : Set ι) :
-    ((K.restrict S).map (Subtype.val : S → ι)).vertices = K.vertices ∩ S :=
-  by rw [vertices_map, vertices_restrict, Subtype.image_preimage_coe, Set.inter_comm]
+    ((K.restrict S).map (Subtype.val : S → ι)).vertices = K.vertices ∩ S := by
+  rw [vertices_map, vertices_restrict, Subtype.image_preimage_coe, Set.inter_comm]
 
 /-- The relabeled restriction `(K.restrict S).map Subtype.val` is full in `K`: it is the full
 subcomplex of `K` spanned by the vertices of `K` in `S`. -/
