@@ -150,7 +150,7 @@ a stratified PL triangulation for the reference triangulation and the strata of 
 to `X.stratum ⁻¹' D`. -/
 abbrev LowerSetPLTriangulation :=
   ((PLTriangulation.refl X).lowerSetTriangulation D).StratifiedPLTriangulation
-    fun x : X.stratum ⁻¹' (D : Set X.Idx) => X.stratum x
+    fun x : unionClosedStrata X.stratum D => X.stratum x
 
 /-! ### Comparison with PL triangulations of the boundary -/
 
@@ -178,7 +178,7 @@ theorem coe_boundaryPLHomeomorphLowerSetIio_apply (x : X.boundary) :
 /-- The inverse of the identity of points from the boundary to the union of the closed strata
 below the greatest one does not move points. -/
 theorem coe_boundaryPLHomeomorphLowerSetIio_symm_apply
-    (x : X.stratum ⁻¹' (LowerSet.Iio ⊤ : LowerSet X.Idx)) :
+    (x : unionClosedStrata X.stratum (LowerSet.Iio ⊤)) :
     (X.boundaryPLHomeomorphLowerSetIio.symm x : X) = x :=
   (OrderedTriangulation.PLHomeomorph.coe_restrict_symm_apply _ _ _ _ _ _ x).trans
     (congrFun (OrderedTriangulation.StratifiedPLTriangulation.coe_toPLHomeomorph_symm _) _)
@@ -223,7 +223,7 @@ theorem coe_facePLHomeomorphLowerSetIic_apply {s : X.Idx} (x : X.face s) :
 /-- The inverse of the identity of points from the face at `s` to the union of the closed strata
 below or at `s` does not move points. -/
 theorem coe_facePLHomeomorphLowerSetIic_symm_apply {s : X.Idx}
-    (x : X.stratum ⁻¹' (LowerSet.Iic s : Set X.Idx)) :
+    (x : unionClosedStrata X.stratum (LowerSet.Iic s)) :
     ((X.facePLHomeomorphLowerSetIic s).symm x).val = x :=
   (PLHomeomorph.coe_restrict_symm_apply _ _ _ _ _ _ x).trans
     (congrFun (OrderedTriangulation.StratifiedPLTriangulation.coe_toPLHomeomorph_symm _) _)
@@ -241,7 +241,7 @@ def facePLHomeomorphRestrict {s : X.Idx} (hs : s ∈ D') :
 /-- The inclusion of the face at `s` onto a closed piece of the union over `D'` does not move
 points of the cell. -/
 theorem coe_coe_facePLHomeomorphRestrict_apply {s : X.Idx} (hs : s ∈ D') (x : X.face s) :
-    ((X.facePLHomeomorphRestrict hs x : X.stratum ⁻¹' (D' : Set X.Idx)) : X) = x.val := by
+    ((X.facePLHomeomorphRestrict hs x : unionClosedStrata X.stratum D') : X) = x.val := by
   rw [facePLHomeomorphRestrict, PLHomeomorph.trans_apply,
     OrderedTriangulation.StratifiedPLTriangulation.coe_coe_lowerSetPLHomeomorphRestrict_apply,
     coe_facePLHomeomorphLowerSetIic_apply]
@@ -249,8 +249,8 @@ theorem coe_coe_facePLHomeomorphRestrict_apply {s : X.Idx} (hs : s ∈ D') (x : 
 /-- The inverse of the inclusion of the face at `s` onto a closed piece of the union over `D'`
 does not move points of the cell. -/
 theorem coe_facePLHomeomorphRestrict_symm_apply {s : X.Idx} (hs : s ∈ D')
-    (y : (Subtype.val ⁻¹' (X.stratum ⁻¹' (LowerSet.Iic s : Set X.Idx)) :
-      Set (X.stratum ⁻¹' (D' : Set X.Idx)))) :
+    (y : (Subtype.val ⁻¹' unionClosedStrata X.stratum (LowerSet.Iic s) :
+      Set (unionClosedStrata X.stratum D'))) :
     ((X.facePLHomeomorphRestrict hs).symm y).val = y := by
   rw [facePLHomeomorphRestrict, PLHomeomorph.symm_trans_apply,
     coe_facePLHomeomorphLowerSetIic_symm_apply,
@@ -259,7 +259,7 @@ theorem coe_facePLHomeomorphRestrict_symm_apply {s : X.Idx} (hs : s ∈ D')
 /-- The stratum in the cell of the image of a point of the face at `s` under the inclusion onto
 a closed piece of the union over `D'` is the stratum of the point in the face. -/
 theorem stratum_facePLHomeomorphRestrict_apply {s : X.Idx} (hs : s ∈ D') (x : X.face s) :
-    X.stratum (X.facePLHomeomorphRestrict hs x : X.stratum ⁻¹' (D' : Set X.Idx)) =
+    X.stratum (X.facePLHomeomorphRestrict hs x : unionClosedStrata X.stratum D') =
       ((X.face s).stratum x).val := by
   rw [coe_coe_facePLHomeomorphRestrict_apply, face_stratum]
 
@@ -317,7 +317,7 @@ theorem mapRestrict_triangulation_e_apply (h : D ≤ D') (T : X.LowerSetPLTriang
 `D'` sends a point of the realization to the point of the cell that `T` gives. -/
 theorem coe_coe_mapRestrict_triangulation_e_apply (h : D ≤ D') (T : X.LowerSetPLTriangulation D)
     (x : AbstractSimplicialComplex.Realization T.triangulation.K) :
-    (((T.mapRestrict h).triangulation.e x : X.stratum ⁻¹' (D' : Set X.Idx)) : X) =
+    (((T.mapRestrict h).triangulation.e x : unionClosedStrata X.stratum D') : X) =
       T.triangulation.e x := by
   rw [mapRestrict_triangulation_e_apply,
     StratifiedPLTriangulation.coe_coe_lowerSetPLHomeomorphRestrict_apply]
@@ -397,7 +397,7 @@ cell that `T` gives. -/
 theorem coe_coe_mapFaceRestrict_triangulation_e_apply (hs : s ∈ D')
     (T : (X.face s).PLTriangulation)
     (x : AbstractSimplicialComplex.Realization T.triangulation.K) :
-    (((T.mapFaceRestrict hs).triangulation.e x : X.stratum ⁻¹' (D' : Set X.Idx)) : X) =
+    (((T.mapFaceRestrict hs).triangulation.e x : unionClosedStrata X.stratum D') : X) =
       (T.triangulation.e x).val := by
   rw [mapFaceRestrict_triangulation_e_apply, coe_coe_facePLHomeomorphRestrict_apply]
 
