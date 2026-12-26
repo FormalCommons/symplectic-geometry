@@ -82,8 +82,7 @@ them. -/
 theorem trans {ι₁ : T.ι ↪ R₁.ι} {ι₂ : R₁.ι ↪ R.ι} (h₁ : R₁.IsSubtreeEmbedding U₁ T u ι₁)
     (h₂ : R.IsSubtreeEmbedding U R₁ U₁ ι₂) : R.IsSubtreeEmbedding U T u (ι₁.trans ι₂) where
   parent_eq a := by
-    rw [Embedding.trans_apply, h₂.parent_eq, h₁.parent_eq, Option.map_map]
-    rfl
+    rw [Embedding.trans_apply, h₂.parent_eq, h₁.parent_eq, Option.map_map, Embedding.coe_trans]
   w_eq a := by rw [Embedding.trans_apply, h₂.w_eq, h₁.w_eq]
   sphere_eq a := by rw [Embedding.trans_apply, h₂.sphere_eq, h₁.sphere_eq]
 
