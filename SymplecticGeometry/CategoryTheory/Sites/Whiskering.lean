@@ -55,6 +55,8 @@ the two ways of currying agree up to the associator of `A`.
   two ways of writing an object as a triple tensor product, by morphisms that agree up to the
   associator, precomposition followed by currying twice gives the same morphism of sheaves, as
   `MonoidalClosed.pre_app_comp_ihomCurry_comp_ihom_map_eq` says on sections.
+* `CategoryTheory.Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_comp_eq`:
+  precomposition followed by currying is natural in both factors of the tensor product.
 * `CategoryTheory.Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom`: the twist along
   `MonoidalClosed.internalHom.mapIso e.op`, for an isomorphism `e`, is precomposition with `e`.
 -/
@@ -291,6 +293,43 @@ theorem sheafComposeMapIso_internalHom_mapIso_op_hom (e : x₁ ≅ y) :
   (rfl)
 
 end Pre
+
+section PreNaturality
+
+open MonoidalClosed
+
+variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] {y y' l l' m m' : A}
+  [J.HasSheafCompose (ihom y)] [J.HasSheafCompose (ihom y')] [J.HasSheafCompose (ihom l)]
+  [J.HasSheafCompose (ihom l')] [J.HasSheafCompose (ihom m)] [J.HasSheafCompose (ihom m')]
+  [J.HasSheafCompose (ihom (y ⊗ l))] [J.HasSheafCompose (ihom (y' ⊗ l'))]
+
+/-- Precomposition and currying of sheaves of internal homs are natural in both factors. Let
+`s : y ⊗ l ⟶ m`, `p : m ⟶ m'`, `μ : y' ⟶ y`, `s' : y' ⊗ l' ⟶ m'` and `q : l ⟶ l'` satisfy
+`(μ ▷ l) ≫ s ≫ p = (y' ◁ q) ≫ s'`. Then, for a sheaf `G`, precomposing `Hom(m', G)` with `p`
+and with `s`, currying off `l`, and precomposing with `μ` under `Hom(l, -)` agrees with
+precomposing with `s'`, currying off `l'`, and precomposing with `q`; on sections this is
+`MonoidalClosed.pre_tensorHom_app_comp_ihomCurry`, applied once to `μ` and once to `q`. -/
+theorem sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_comp_eq
+    (s : y ⊗ l ⟶ m) (p : m ⟶ m') (μ : y' ⟶ y) (s' : y' ⊗ l' ⟶ m') (q : l ⟶ l')
+    (h : μ ▷ l ≫ s ≫ p = y' ◁ q ≫ s') (G : Sheaf J A) :
+    (sheafCompose_map J (pre p)).app G ≫ (sheafCompose_map J (pre s)).app G ≫
+        (sheafComposeIhomTensorIso y l).hom.app G ≫
+        (sheafCompose J (ihom l)).map ((sheafCompose_map J (pre μ)).app G) =
+      (sheafCompose_map J (pre s')).app G ≫ (sheafComposeIhomTensorIso y' l').hom.app G ≫
+        (sheafCompose_map J (pre q)).app ((sheafCompose J (ihom y')).obj G) := by
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  have h₁ := pre_tensorHom_app_comp_ihomCurry (G.obj.obj U) μ (𝟙 l)
+  have h₂ := pre_tensorHom_app_comp_ihomCurry (G.obj.obj U) (𝟙 y') q
+  simp only [pre_id, NatTrans.id_app, Category.comp_id, Functor.map_id, Category.id_comp,
+    tensorHom_id, id_tensorHom] at h₁ h₂
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, sheafCompose_map_app_hom,
+    sheafComposeIhomTensorIso_hom_app_hom_app, sheafCompose_obj_obj, sheafCompose_map_hom,
+    Functor.comp_obj, Functor.whiskerLeft_app, Functor.whiskerRight_app]
+  rw [← h₁, ← h₂]
+  simp only [← NatTrans.comp_app_assoc, ← pre_map]
+  rw [Category.assoc, h]
+
+end PreNaturality
 
 section ModuleCat
 
