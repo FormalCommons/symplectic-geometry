@@ -90,6 +90,14 @@ theorem germ_pushforwardObjObjIso_hom_apply {k : Type w} [CommRing k] {X Y : Top
   rw [pushforwardObjObjIso_hom_def]
   exact (Presheaf.stalkPushforward_germ_apply _ f F.presheaf W x hx y).symm
 
+/-- On sections, an integer multiple `c • f` of a morphism of sheaves of modules is `c` times
+`f`. -/
+theorem zsmul_hom_app_apply {k : Type w} [CommRing k] {X : TopCat.{w}}
+    {F G : X.Sheaf (ModuleCat.{w} k)} (c : ℤ) (f : F ⟶ G) (U : (Opens X)ᵒᵖ) (x : F.obj.obj U) :
+    (c • f).hom.app U x = c • f.hom.app U x := by
+  rw [← ObjectProperty.ι_map, Functor.map_zsmul, NatTrans.app_zsmul]
+  simp
+
 end TopCat.Sheaf
 
 namespace TauCeti.ImplicitAtlasWithBoundary
@@ -505,11 +513,6 @@ theorem chartOrientationSheafBoundaryMap_hom_app_apply (I : Finset A)
               ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
                 (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U
                 ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ s)))) := by
-  have hsmul : ∀ {Y : TopCat.{w}} {F G : Y.Sheaf (ModuleCat.{w} k)} (c : ℤ) (f : F ⟶ G)
-      (U : (Opens Y)ᵒᵖ) (x : F.obj.obj U), (c • f).hom.app U x = c • f.hom.app U x := by
-    intro Y F G c f U x
-    rw [← ObjectProperty.ι_map, Functor.map_zsmul, NatTrans.app_zsmul]
-    simp
   have h1 := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
     k I).coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIsoOfComm_hom_app_apply
     (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I)) (ofHom (𝒜.regZeroSetFootprint I))
@@ -554,7 +557,8 @@ theorem chartOrientationSheafBoundaryMap_hom_app_apply (I : Finset A)
     intro V W p q x
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, eqToHom_trans, eqToHom_refl,
       CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
-  rw [chartOrientationSheafBoundaryMap_def, hsmul, map_zsmul, map_zsmul, map_zsmul,
+  rw [chartOrientationSheafBoundaryMap_def, Sheaf.zsmul_hom_app_apply, map_zsmul, map_zsmul,
+    map_zsmul,
     Submodule.coe_smul_of_tower, h1, hF]
   congr 3
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
