@@ -66,8 +66,11 @@ These rest on statements, in the namespace `SymplecticGeometry`, that need no tr
   is tangent to `W^u(a) ∩ W^s(b)`;
 * `mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`: for `a ≠ b`, the points
   of `W^u(a) ∩ W^s(b)` are not critical;
+* `span_mtangentConeAt_sup_ker_eq_top_of_isInvariant_negGradientFlow`: at a point of a set `S`
+  invariant under the flow where `df ≠ 0`, the levels of `f` are transverse to `S`;
 * `span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradientFlow`:
-  for `a ≠ b`, the levels of `f` are transverse to `W^u(a) ∩ W^s(b)`.
+  for `a ≠ b`, the levels of `f` are transverse to `W^u(a) ∩ W^s(b)`, the case
+  `S = W^u(a) ∩ W^s(b)` of the previous one.
 
 The first and the third are the negative gradient cases of `Flow.mem_mtangentConeAt_of_isInvariant`
 and `Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant`
@@ -77,8 +80,9 @@ and `Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant`
 The file also gives `range_prod_fderiv_comp_extChartAt_symm_eq_top_of_isInvariant_negGradientFlow`:
 at a point `z` of an invariant set `S` with `df_z ≠ 0`, a surjection whose kernel contains the
 tangent space of `S`, paired with `df_z` read in the extended chart at `z`, is onto. Like the
-third, it rests on `Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant`, and
-`ParamChainNear/LevelNormal/End.lean` uses it for the normal coordinates of an end level.
+fourth, it rests on the third, and `ParamChainNear/LevelNormal/Basic.lean` and
+`ParamChainNear/LevelNormal/End.lean` use it for the normal coordinates of an inner level and of
+an end level.
 
 ## Implementation notes
 
@@ -149,6 +153,19 @@ theorem mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
     negGradientFlow_eq_self g hf (mem_criticalPoints_iff_mfderiv_eq_zero.2 h0)
   exact hab (Flow.eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix hz)
 
+/-- **Levels are transverse to invariant sets away from the critical points.** Let `S` be
+invariant under the flow of `-∇f` and `z ∈ S` with `df_z ≠ 0`. Then the tangent space of `S` at
+`z` and the kernel of `df_z`, the tangent space of the level of `f` through `z`, span the tangent
+space of `M`: the velocity `-∇f z` is tangent to `S`, and `df_z (-∇f z) < 0`. -/
+theorem span_mtangentConeAt_sup_ker_eq_top_of_isInvariant_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {S : Set M} (hS : IsInvariant (negGradientFlow g hf) S)
+    (hzS : z ∈ S) (hdf : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f z ≠ 0) :
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S z) ⊔ (mvfderiv 𝓘(ℝ, E) f z).ker = ⊤ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  exact Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant
+    (isMIntegralCurve_negGradientFlow g hf) hS hzS
+    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2 hdf)).ne
+
 /-- **Levels are transverse to connecting trajectories.** At a point `z` of `W^u(a) ∩ W^s(b)`
 with `a ≠ b`, the tangent space of `W^u(a) ∩ W^s(b)` and the kernel of `df_z`, the tangent space of
 the level of `f` through `z`, span the tangent space of `M`: the velocity `-∇f z` is tangent to
@@ -158,12 +175,10 @@ theorem span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradie
     (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) :
     Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
         ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z) ⊔
-      (mvfderiv 𝓘(ℝ, E) f z).ker = ⊤ := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  exact Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant
-    (isMIntegralCurve_negGradientFlow g hf) (Flow.isInvariant_unstableSet_inter_stableSet _ a b) hz
-    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
-      (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz))).ne
+      (mvfderiv 𝓘(ℝ, E) f z).ker = ⊤ :=
+  span_mtangentConeAt_sup_ker_eq_top_of_isInvariant_negGradientFlow g hf
+    (Flow.isInvariant_unstableSet_inter_stableSet _ a b) hz
+    (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz)
 
 /-- **A level is transverse to an invariant set, in a chart.** Let `S` be invariant under the
 flow of `-∇f`, let `z ∈ S` with `df_z ≠ 0`, and let `A` be a linear map onto a space `F` whose
@@ -178,10 +193,7 @@ theorem range_prod_fderiv_comp_extChartAt_symm_eq_top_of_isInvariant_negGradient
     (hdf : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f z ≠ 0) :
     (A.prod (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) z).symm) (extChartAt 𝓘(ℝ, E) z z))).range =
       ⊤ := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have htop := Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant
-    (isMIntegralCurve_negGradientFlow g hf) hS hzS (f := f)
-    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2 hdf)).ne
+  have htop := span_mtangentConeAt_sup_ker_eq_top_of_isInvariant_negGradientFlow g hf hS hzS hdf
   rw [mvfderiv_eq_fderiv_comp_extChartAt_symm] at htop
   have hs : Function.Surjective
       (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) z).symm) (extChartAt 𝓘(ℝ, E) z z)) := by

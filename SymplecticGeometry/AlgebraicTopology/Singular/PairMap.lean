@@ -95,6 +95,11 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   maps, one of which has range in its subset, vanishes on the chains relative to `A × Y ∪ X × B`.
 * `TopPair.singularHomologyMap_ofSubsetMap_eq_zero_of_range_subset`: maps into the subspace vanish
   on relative homology.
+* `TopPair.isIso_singularHomologyMap_ofSubsetMap_of_isOpenEmbedding_of_subset`: excision along an
+  open embedding `f : U ⟶ X` for the pair `(X, T)`, when `T` contains an open set whose complement
+  lies in the image of `f`. Its proof is that of Tau Ceti's
+  `TopPair.isIso_singularHomologyMap_ofSubsetMap_of_isOpenEmbedding`, the case of an open `T`, with
+  the open set in place of `T` in the cover.
 * `TopPair.singularHomologyExcisionIso_inv_comp_ofSubsetMap_id`: the inverse of the excision
   isomorphism, followed by the inclusions `(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity.
 * `TopPair.singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap`: the excision
@@ -537,6 +542,37 @@ lemma singularHomologyExcisionIso_hom {X : TopCat.{w}} {A B : Set X}
     (h : interior A ∪ interior B = Set.univ) (n : ℕ) :
     (singularHomologyExcisionIso R h n).hom = TopPair.singularHomologyMap (excisionMap A B) R n :=
   (rfl)
+
+/-- **Excision along an open embedding, with an open part of the subspace.** Let `f : U ⟶ X` be an
+open embedding, `T ⊆ X` a set that contains an open set `V` whose complement lies in the image of
+`f`, and `S ⊆ U` the preimage of `T`. Then the map of pairs `(U, S) ⟶ (X, T)` induced by `f` is
+an isomorphism on relative singular homology. Tau Ceti's
+`TopPair.isIso_singularHomologyMap_ofSubsetMap_of_isOpenEmbedding` is the case `V = T`. -/
+theorem isIso_singularHomologyMap_ofSubsetMap_of_isOpenEmbedding_of_subset {U X : TopCat.{w}}
+    {f : U ⟶ X} (hf : Topology.IsOpenEmbedding f) {S : Set U} {T V : Set X}
+    (hST : Set.MapsTo f S T) (hTS : f ⁻¹' T ⊆ S) (hV : IsOpen V) (hVT : V ⊆ T)
+    (hVf : Vᶜ ⊆ Set.range f) (n : ℕ) :
+    IsIso (TopPair.singularHomologyMap (ofSubsetMap f hST) R n) := by
+  refine isIso_singularHomologyMap_of_open_cover R _
+    (by rw [ofSubsetMap_fst]; exact hf.isEmbedding) ?_ ![V, Set.range f] ?_ ?_ ?_ n
+  · intro x hx
+    simp only [ofSubsetMap_fst_apply, range_ofSubset_map] at hx ⊢
+    exact hTS hx
+  · intro i
+    fin_cases i
+    exacts [hV, hf.isOpen_range]
+  · refine Set.eq_univ_of_forall fun x ↦ ?_
+    by_cases hx : x ∈ V
+    · exact Set.mem_iUnion.2 ⟨0, hx⟩
+    · exact Set.mem_iUnion.2 ⟨1, hVf hx⟩
+  -- as in Tau Ceti's proof, the ambient space of `(X, T)` is `X` only after unfolding, so the two
+  -- members of the cover are compared with the subspace and the image by `exact`
+  · intro i
+    fin_cases i
+    · exact Or.inl fun x hx ↦ ⟨⟨x, hVT hx⟩, rfl⟩
+    · refine Or.inr fun x hx ↦ ?_
+      rw [ofSubsetMap_fst]
+      exact hx
 
 /-- For a subset `S` of `X` with `A ∩ B ⊆ S ⊆ B`, the inverse of the excision isomorphism
 `Hₙ(A, A ∩ B) ≅ Hₙ(X, B)`, followed by the maps induced by the inclusions of pairs

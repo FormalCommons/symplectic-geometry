@@ -12,9 +12,9 @@ public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.Geometry.Symplectic.Transport
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Topology.Compactness.Periodic
+import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
 import TauCeti.Geometry.Symplectic.Floer.Chart
@@ -65,8 +65,8 @@ The smoothness is read near each point `p₀` in the chart at `α = κ p₀`: th
 `A⁻¹ ∘ J_α ∘ A`, where `J_α` is `J₀` in the chart, smooth by Tau Ceti's
 `TauCeti.Floer.contDiffOn_almostComplexInChartAt_const`, and `A` is `d κ_t (y)` in the tangent
 coordinates at `α`, smooth by the library's
-`ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv` and invertible, so that its inverse is
-smooth by Mathlib's `ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`.
+`ContMDiffOn.contDiffAt_continuousLinearMapAt_comp_mfderiv_prodMk_right` and invertible, so that
+its inverse is smooth by Mathlib's `ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`.
 
 Taming then holds near each `(t, 0)`, since it is an open condition along a continuous family
 (Tau Ceti's `TauCeti.SymplecticForm.Tames.eventually_of_continuousAt`), and the library's
@@ -178,14 +178,6 @@ theorem contDiffOn_loopChartAlmostComplexStructure (J₀ : SmoothAlmostComplexSt
   set S := univ ×ˢ U
   have hS : IsOpen S := isOpen_univ.prod hU
   have hκ' := contMDiffOn_prod_modelWithCornersSelf_iff.1 hκ
-  -- the derivative of `κ t` is that of `κ` along the second factor
-  have hpart : ∀ p ∈ S, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (p.1, y)) p.2 =
-      mfderiv 𝓘(ℝ, ℝ × F) I κ p ∘L ContinuousLinearMap.inr ℝ ℝ F := by
-    rintro ⟨t, y⟩ hp
-    have hd : MDifferentiableAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I κ (t, y) :=
-      (hκ.contMDiffAt (hS.mem_nhds hp)).mdifferentiableAt (by simp)
-    rw [← mfderiv_prod_modelWithCornersSelf_source]
-    exact hd.mfderiv_comp_prodMk_right
   intro p₀ hp₀
   refine ContDiffAt.contDiffWithinAt ?_
   set α := κ p₀
@@ -196,17 +188,12 @@ theorem contDiffOn_loopChartAlmostComplexStructure (J₀ : SmoothAlmostComplexSt
   -- the derivative of `κ t`, read in the trivialization at `α`, is smooth
   set A : ℝ × F → F →L[ℝ] E := fun p ↦
     e.continuousLinearMapAt ℝ (κ p) ∘L mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (p.1, y)) p.2
-  have hA : ContDiffAt ℝ (⊤ : ℕ∞) A p₀ := by
-    have h := hκ'.contDiffOn_continuousLinearMapAt_comp_mfderiv (m := (⊤ : ℕ∞)) (by simp) hS e
-    refine ((h.contDiffAt (inter_mem (hS.mem_nhds hp₀) hbase)).clm_comp
-      (contDiffAt_const (c := ContinuousLinearMap.inr ℝ ℝ F))).congr_of_eventuallyEq ?_
-    filter_upwards [hS.mem_nhds hp₀] with p hp
-    simp only [A, hpart p hp]
-    exact (ContinuousLinearMap.comp_assoc _ _ _).symm
+  have hA : ContDiffAt ℝ (⊤ : ℕ∞) A p₀ :=
+    hκ.contDiffAt_continuousLinearMapAt_comp_mfderiv_prodMk_right (m := (⊤ : ℕ∞)) (by simp) hS e
+      hp₀ (mem_baseSet_trivializationAt E _ α)
   have hD₀ := hinv p₀.1 p₀.2 hp₀.2
-  have hΦ (b : M) (hb : b ∈ e.baseSet) : (e.continuousLinearMapAt ℝ b).IsInvertible :=
-    ⟨e.continuousLinearEquivAt ℝ b hb, e.coe_continuousLinearEquivAt_eq' hb⟩
-  have hAinv : (A p₀).IsInvertible := (hΦ α (mem_baseSet_trivializationAt E _ α)).comp hD₀
+  have hAinv : (A p₀).IsInvertible :=
+    (e.isInvertible_continuousLinearMapAt (mem_baseSet_trivializationAt E _ α)).comp hD₀
   -- the structure `J₀` read in the chart at `α` along `κ` is smooth
   have hsrc : ∀ᶠ p in 𝓝 p₀, κ p ∈ (extChartAt I α).source :=
     hκc.eventually ((isOpen_extChartAt_source α).mem_nhds (mem_extChartAt_source α))
@@ -239,8 +226,7 @@ theorem contDiffOn_loopChartAlmostComplexStructure (J₀ : SmoothAlmostComplexSt
   have h1 (u : E) : e.symmL ℝ (κ p) (e.continuousLinearMapAt ℝ (κ p) u) = u :=
     e.symmL_continuousLinearMapAt hpb u
   have h2 (u : E) : (A p).inverse (e.continuousLinearMapAt ℝ (κ p) u) = D.inverse u :=
-    (hΦ _ hpb).inverse_comp_apply_of_left.trans
-      (congrArg D.inverse ((hΦ _ hpb).inverse_apply_self u))
+    e.inverse_continuousLinearMapAt_comp_apply' hpb D u
   simp only [ContinuousLinearMap.comp_apply, comp_apply, hJc]
   exact ((h2 _).trans (congrArg (D.inverse ∘ J₀.toEndomorphism (κ p)) (h1 (D v)))).symm
 

@@ -8,7 +8,9 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
+public import SymplecticGeometry.Data.Set.Function
 import Mathlib.Topology.LocallyConstant.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
@@ -19,6 +21,13 @@ import SymplecticGeometry.Topology.ContinuousMap.Basic
 of `j` with `S = j ⁻¹' T`; Tau Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding` is the case
 of a point, and the two agree when `S` is a point
 (`TauCeti.localHomologyIsoOfIsOpenEmbeddingOfPreimage_singleton`).
+
+The same excision holds with a further piece added to the relative sets: for `B' ⊆ N` with
+`B = j ⁻¹' B'`, the map induced by `j` is an isomorphism
+`Hₖ(M, (M ∖ S) ∪ B) ≅ Hₖ(N, (N ∖ T) ∪ B')`
+(`TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding`): `N ∖ T` is an open part of the relative
+set of `N`, which itself need not be open, and this is enough for excision. Read in local homology
+at a point `x` of `S ∖ B`, it is `TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x`.
 
 Tau Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding` identifies the local homology of `M` at
 `x` with that of `N` at `j x`, for an open embedding `j : M → N` into a `T₁` space. This file
@@ -49,9 +58,19 @@ homology of `M` along compact subsets of the source of `c`.
 
 * `TauCeti.localHomologyIsoOfIsOpenEmbeddingOfPreimage`: excision along an open embedding, as an
   isomorphism.
+* `TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding`: excision along an open embedding for
+  the pairs `(M, (M ∖ S) ∪ B)` and `(N, (N ∖ T) ∪ B')`, as an isomorphism.
 
 ## Main results
 
+* `TauCeti.singularHomologyMap_ofSubsetMap_comp_singularHomologyMap_ofSubsetMap_id`: a map of
+  pairs `(M, P) ⟶ (N, P')` along an open embedding, followed by the restriction to the local
+  homology at `j x`, is the restriction at `x` followed by
+  `TauCeti.localHomologyIsoOfIsOpenEmbedding`.
+* `TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding_hom_comp_ofSubsetMap_id`: at a point
+  `x ∈ S ∖ B`, the isomorphism `TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding` followed by
+  the restriction to the local homology of `N` at `j x` is the restriction to the local homology
+  of `M` at `x` followed by `TauCeti.localHomologyIsoOfIsOpenEmbedding`.
 * `TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`: excision at a point along an
   embedding whose image is a neighbourhood of the point.
 * `TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds`: the same for the inclusion of a
@@ -84,6 +103,7 @@ homology of `M` along compact subsets of the source of `c`.
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3: local homology,
   computed by excision in a neighbourhood.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Theorem 2.20: excision.
 -/
 
 public section
@@ -213,6 +233,78 @@ lemma localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap [T1Space M] [T1Space
       localHomologyMap R f (S := {x}) (T := {f x}) (fun _ hy ↦ hf.injective hy) k := by
   rw [localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding R _ hf,
     localHomologyIsoOfIsOpenEmbedding_hom_continuousMap]
+
+/-- **Excision along an open embedding, relative to a closed set together with another piece.**
+Let `j : M → N` be an open embedding, `T` a closed set of `N` in the image of `j` with
+`S = j ⁻¹' T`, and `B' ⊆ N` with `B = j ⁻¹' B'`. Then the map of pairs induced by `j` is an
+isomorphism `Hₖ(M, (M ∖ S) ∪ B) ≅ Hₖ(N, (N ∖ T) ∪ B')`. For a compact set `L ⊆ M` and a
+Hausdorff space `N`, the set `T = j '' L` satisfies these hypotheses, with `S = L`. For `B' = ∅`
+the map is, up to `Sᶜ ∪ ∅ = Sᶜ`, that of `TauCeti.localHomologyIsoOfIsOpenEmbeddingOfPreimage`. -/
+def singularHomologyComplUnionIsoOfIsOpenEmbedding (j : C(M, N)) (hj : IsOpenEmbedding j)
+    {S : Set M} {T : Set N} (h : j ⁻¹' T = S) (hT : IsClosed T) (hTj : T ⊆ range j) {B : Set M}
+    {B' : Set N} (hB : j ⁻¹' B' = B) (k : ℕ) :
+    (TopPair.ofSubset (X := TopCat.of M) (Sᶜ ∪ B)).singularHomology R k ≅
+      (TopPair.ofSubset (X := TopCat.of N) (Tᶜ ∪ B')).singularHomology R k :=
+  have hmaps := mapsTo_compl_union_of_preimage_eq h hB
+  have := TopPair.isIso_singularHomologyMap_ofSubsetMap_of_isOpenEmbedding_of_subset R
+    (f := TopCat.ofHom j) hj hmaps (by rw [← h, ← hB]; exact subset_rfl) hT.isOpen_compl
+    subset_union_left (by rwa [compl_compl]) k
+  asIso (TopPair.singularHomologyMap (TopPair.ofSubsetMap (TopCat.ofHom j) hmaps) R k)
+
+@[simp]
+lemma singularHomologyComplUnionIsoOfIsOpenEmbedding_hom (j : C(M, N)) (hj : IsOpenEmbedding j)
+    {S : Set M} {T : Set N} (h : j ⁻¹' T = S) (hT : IsClosed T) (hTj : T ⊆ range j) {B : Set M}
+    {B' : Set N} (hB : j ⁻¹' B' = B) (k : ℕ) :
+    (singularHomologyComplUnionIsoOfIsOpenEmbedding R j hj h hT hTj hB k).hom =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap (TopCat.ofHom j)
+        (mapsTo_compl_union_of_preimage_eq h hB)) R k :=
+  (rfl)
+
+/-- **A map of pairs along an open embedding, read in local homology.** Let `j : M → N` be an
+open embedding into a `T₁` space, `P ⊆ M` and `P' ⊆ N` with `j(P) ⊆ P'`, and `x` a point of `M`
+with `j x ∉ P'`. Then the map `Hₖ(M, P) ⟶ Hₖ(N, P')` induced by `j`, followed by the restriction
+to the local homology of `N` at `j x`, is the restriction `Hₖ(M, P) ⟶ Hₖ(M, M ∖ {x})` followed by
+`TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x`. -/
+@[reassoc]
+lemma singularHomologyMap_ofSubsetMap_comp_singularHomologyMap_ofSubsetMap_id [T1Space N]
+    (j : C(M, N)) (hj : IsOpenEmbedding j) {P : Set M} {P' : Set N}
+    (hP : MapsTo (TopCat.ofHom j) P P') {x : M} (hx : j x ∉ P') (k : ℕ) :
+    TopPair.singularHomologyMap (TopPair.ofSubsetMap (TopCat.ofHom j) hP) R k ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of N))
+          (subset_compl_singleton_iff.2 hx)) R k =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
+          (subset_compl_singleton_iff.2 fun hxP ↦ hx (hP hxP))) R k ≫
+        (localHomologyIsoOfIsOpenEmbedding R hj x k).hom := by
+  -- the restrictions take their `MapsTo` proofs as inclusions of sets, so the composites are
+  -- rewritten by `Eq.trans` rather than by `rw`, whose motive would not typecheck
+  rw [localHomologyIsoOfIsOpenEmbedding_hom_continuousMap]
+  refine (TopPair.singularHomologyMap_comp ..).symm.trans (Eq.trans ?_
+    ((congrArg (_ ≫ ·) (localHomologyMap_def R j _ k)).trans
+      (TopPair.singularHomologyMap_comp ..).symm).symm)
+  exact congrArg (TopPair.singularHomologyMap · R k)
+    (TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ rfl)
+
+/-- **The excision of `singularHomologyComplUnionIsoOfIsOpenEmbedding`, read in local homology.**
+In its setting, with `N` a `T₁` space, let `x` be a point of `S` outside `B`. Then the isomorphism
+`Hₖ(M, (M ∖ S) ∪ B) ≅ Hₖ(N, (N ∖ T) ∪ B')`, followed by the restriction to the local homology of
+`N` at `j x`, is the restriction to the local homology of `M` at `x` followed by
+`TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x`. -/
+@[reassoc]
+lemma singularHomologyComplUnionIsoOfIsOpenEmbedding_hom_comp_ofSubsetMap_id
+    [T1Space N] (j : C(M, N)) (hj : IsOpenEmbedding j) {S : Set M} {T : Set N} (h : j ⁻¹' T = S)
+    (hT : IsClosed T) (hTj : T ⊆ range j) {B : Set M} {B' : Set N} (hB : j ⁻¹' B' = B) {x : M}
+    (hxS : x ∈ S) (hxB : x ∉ B) (k : ℕ) :
+    (singularHomologyComplUnionIsoOfIsOpenEmbedding R j hj h hT hTj hB k).hom ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of N))
+          (subset_compl_singleton_iff.2 (apply_notMem_compl_union_of_preimage_eq h hB hxS hxB)))
+          R k =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
+          (subset_compl_singleton_iff.2 (show x ∉ Sᶜ ∪ B from
+            fun hx ↦ hx.elim (· hxS) hxB))) R k ≫
+        (localHomologyIsoOfIsOpenEmbedding R hj x k).hom := by
+  rw [singularHomologyComplUnionIsoOfIsOpenEmbedding_hom]
+  exact singularHomologyMap_ofSubsetMap_comp_singularHomologyMap_ofSubsetMap_id R j hj _
+    (apply_notMem_compl_union_of_preimage_eq h hB hxS hxB) k
 
 end Excision
 
