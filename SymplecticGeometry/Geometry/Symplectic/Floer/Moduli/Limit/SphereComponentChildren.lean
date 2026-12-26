@@ -119,10 +119,10 @@ of `T` at which `fB z` puts that root, and there is one subsequence `φ` along w
   point of `T` at which `fB z` puts the root of `SB z`.
 
 In the neck above the root of `SA z`, the composed centres of that root tend to `z`
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_s_add_ε_smul_s'_root`). In the neck above the
-root of `SA z` or `SB z`, `v k` is the value at `∞` of the sphere of the image of that root, which
-is the value of `L.w₀` at `z` (or at the point `z` of the chart at `∞`) when the root sphere of
-that tree takes this value at `∞`, as `SphereBubbleTreeLimit.exists_bubbleLevelTree` gives. -/
+(`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`). In the neck above
+the root of `SA z` or `SB z`, `v k` is the value at `∞` of the sphere of the image of that root,
+which is the value of `L.w₀` at `z` (or at the point `z` of the chart at `∞`) when the root sphere
+of that tree takes this value at `∞`, as `SphereBubbleTreeLimit.exists_bubbleLevelTree` gives. -/
 theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧

@@ -22,13 +22,17 @@ For children `b k ν` of `a ν` whose points on `a ν` tend to `z` along a given
 whose values at their node toward `a ν` converge, this file finds one further subsequence along
 which each child is seen at a finite point of a level of `S`, or falls in the neck between the
 limit sphere and the root of `S`, or in the neck below a level of `S`, and it states these three
-cases in the levels, the points and the spheres of `T`, through `f`. In the two neck cases it also
-gives the convergence of the centre of the lower level, read in the coordinates of the upper one,
-to the point of the neck: these centres and the points of the children are the points that
+cases in the levels, the points and the spheres of `T`, through `f`. In the neck below a level
+`j` other than the root, the case also gives the convergence of the centres `S.s' j`, read in the
+coordinates of the parent of `j`, to the point of the neck: these centres and the points of the
+children are the points that
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_spliceAllNeckTrees`
-(`AllNeckRescalingTrees.lean`) asks for in a neck. For a point of the chart at `∞`, the level
-above the root neck is the root of `T`, whose coordinates are those of the affine chart, so there
-the centre and the points are read through `w ↦ 1 / w`.
+(`AllNeckRescalingTrees.lean`) asks for in a neck. In the neck above the root of `S`, the case
+carries no centres: the composed centres of the root tend to `z` for every such tree
+(`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`). For a point of
+the chart at `∞`, the level above the root neck is the root of `T`, whose coordinates are those
+of the affine chart, so there these centres and the points are read through `w ↦ 1 / w`, and
+`exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z` states both readings.
 
 ## Proof
 
@@ -38,11 +42,10 @@ The three cases are those of
 the Riemann sphere (the action of the identity of `GL (Fin 2) ℂ`) as chart and
 `OnePoint.affineChart` as its inverse, and to `L.atInfty` with `OnePoint.invChart.symm`, a Möbius
 transformation by `OnePoint.invChart_symm_eq_smul`, and its inverse `OnePoint.invChart`. The
-centres of a level converge to its point (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_center`);
-at the root of `S`, whose centres are `0` and whose scales are `1`, the composed centre is the
-centre of the level itself
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_s_add_ε_smul_s'_root`). In the chart at `∞`,
-`z ≠ 0`, so `w ↦ 1 / w` is continuous at `z` (`TauCeti.Complex.contDiffAt_realChart_inv`).
+centres of a level converge to its point (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_center`),
+and the composed centres of a level whose root converges to `z` tend to `z`
+(`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`). In the chart at
+`∞`, `z ≠ 0`, so `w ↦ 1 / w` is continuous at `z` (`TauCeti.Complex.contDiffAt_realChart_inv`).
 
 ## Main definitions
 
@@ -52,8 +55,6 @@ centre of the level itself
 
 ## Main results
 
-* `TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_s_add_ε_smul_s'_root`: for levels whose root
-  has centres `0` and scales `1`, the composed centres of the root tend to the point of the tree;
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_mem_Z`:
   the three cases for a bubbling point of a chart limit read through any Möbius chart;
 * `exists_pos_forall_exists_strictMono_comp_level_of_mem_Z`: the same along a further
@@ -63,8 +64,8 @@ centre of the level itself
   for children whose points, given in the Riemann sphere, tend to a bubbling point `z` of the
   affine chart along a subsequence, along one further subsequence every such child is seen at a
   level `f i` of `T`, or falls in the neck above `f S.root`, or in the neck above `f j` for a
-  level `j` of `S` other than its root, with the limits of the children at their nodes, the
-  points and the centres in that neck;
+  level `j` of `S` other than its root, with the limits of the children at their nodes and their
+  points in that neck, and, in the neck above `f j`, the centres of `j`;
 * `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z`:
   the same at a bubbling point of the chart at `∞`, with the root neck read in the affine chart.
 
@@ -161,15 +162,6 @@ theorem isLevelOrNeckLimit_compStrictMono_iff {χ : ℕ → ℕ} (hχ : StrictMo
   simp only [levelCoord_compStrictMono, compStrictMono_Z, compStrictMono_s',
     compStrictMono_toBubbleLevelTree, Function.comp_apply]
 
-/-- **The composed centres of the root of a tree found at `w₀`.** For levels whose root has
-centres `0` and scales `1`, the composed centres `S.s S.root n + S.ε S.root n • S.s' S.root n` of
-the root tend to the point `w₀` at which the tree is found. -/
-theorem tendsto_s_add_ε_smul_s'_root
-    (S : BubbleTreeLevels ω Ks Kt J₀ e u P (fun _ ↦ 0) (fun _ ↦ 1) w₀ m) :
-    Tendsto (fun n ↦ S.s S.root n + S.ε S.root n • S.s' S.root n) atTop (𝓝 w₀) := by
-  simpa only [S.s_root, S.ε_root, S.w_root, zero_add, one_smul] using
-    (S.isBubbleLevel S.root).tendsto_center
-
 end TauCeti.SmoothTwoForm.BubbleTreeLevels
 
 namespace SymplecticGeometry.Floer.Trajectory
@@ -207,7 +199,7 @@ level of `S`, in the neck above a level of `S` other than its root, or in the ne
 of `S`. In the last case, `v k` is the value of the sphere of `f S.root` at `∞`, which is `v₀ z`
 when the root sphere of `S` takes that value there; the composed centres of the root of `S` tend
 to `z` along every subsequence
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_s_add_ε_smul_s'_root`). -/
+(`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`). -/
 theorem exists_pos_forall_exists_strictMono_level_of_mem_Z {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
@@ -349,9 +341,9 @@ Then there is a further subsequence `ψ'` along which, for every `k` whose point
 along `ψ`, these points read in the affine chart, with the limit `v k`, are placed in `T` as
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` says. In the neck above the root of
 `S`, the composed centres of that root tend to `z`, as the points `y k` do
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_s_add_ε_smul_s'_root`). In the neck above a level
-`j` other than the root, the centres `S.s' j` are the readings of the composed centres of `j` at
-its parent (`BubbleTreeLevels.levelCoord_of_parent_eq_some`).
+(`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`). In the neck above
+a level `j` other than the root, the centres `S.s' j` are the readings of the composed centres of
+`j` at its parent (`BubbleTreeLevels.levelCoord_of_parent_eq_some`).
 
 Taking `ψ = id` places, along one subsequence, every child whose points tend to `z`. The limits of
 `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
@@ -473,8 +465,8 @@ theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z {e : M �
         (𝓝 (T.w (f S.root))) := by
     simpa only [Function.comp_def, TauCeti.Complex.realChart_apply, hfr] using
       (TauCeti.Complex.contDiffAt_realChart_inv hz₀ (n := 0)).continuousAt.tendsto.comp hw
-  refine ⟨hinv (SmoothTwoForm.BubbleTreeLevels.tendsto_s_add_ε_smul_s'_root
-    S.toBubbleTreeLevels), fun y hy ψ hψ ↦ ?_⟩
+  refine ⟨hinv ((S.isBubbleLevel S.root).tendsto_mul_scale_and_tendsto_add_smul
+    (S.prop S.root)).2, fun y hy ψ hψ ↦ ?_⟩
   -- The chart `OnePoint.invChart.symm` is a Möbius transformation, with inverse `invChart`.
   obtain ⟨ψ', hψ', H⟩ := h hab hg hg' hv ⟨_, invChart_symm_eq_smul⟩ L.atInfty hη hz
     (mem_ball_zero_iff.2 hzr) (invChart.continuousAt hsrc) (invChart.right_inv hzt)
