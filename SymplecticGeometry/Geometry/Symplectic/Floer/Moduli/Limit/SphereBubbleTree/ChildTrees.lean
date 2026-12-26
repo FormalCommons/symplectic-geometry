@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Children
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeJoin
 
 /-!
 # The trees of a sphere component's children, hung in the tree of its limit
@@ -271,17 +272,24 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
         rw [hH.root_eq]
         exact hH.inr_ne_inl b _ _
   · exact k4 f hf
-  · -- Count the spheres without `P`: `T` and the trees `S k` have none, so neither has the sum.
-    -- The sum lives in the universe `u`, so count in `ULift ℕ` and come down to `ℕ`; the map
+  · -- `forall_of_forall_sum_eq_sum_sum`, with the trees of `s` and `t` as one family over
+    -- `s ⊕ t`, and with `C` the maps with `P`: a function that vanishes there vanishes on the
+    -- constant maps and on the spheres of `T`, so `k4` gives the identity of sums it needs.
+    -- The sums live in the universe `u`, so count in `ULift ℕ` and come down to `ℕ`; the map
     -- `AddEquiv.ulift` is `ULift.down`, and Mathlib has no lemma for the sum of `ULift.down`.
     have hdown {ι : Type} (s : Finset ι) (g : ι → ULift.{u} ℕ) :
         (∑ i ∈ s, g i).down = ∑ i ∈ s, (g i).down :=
       map_sum AddEquiv.ulift g s
-    have h := congrArg ULift.down (k4 (β := ULift.{u} ℕ)
-      (fun w ↦ ULift.up (if P w then 0 else 1)) fun m ↦ ULift.ext (by simp [hPc m]))
-    simp only [ULift.add_down, hdown, hPu, hPV, ite_true, Finset.sum_const_zero, add_zero] at h
-    by_contra hX
-    simpa [hX] using Finset.sum_eq_zero_iff.1 h X (Finset.mem_univ X)
+    refine forall_of_forall_sum_eq_sum_sum (C := {w | P w})
+      (V := fun k : s ⊕ t ↦ V (Sum.elim (↑) (↑) k)) (fun G hG ↦ ?_) (fun _ h ↦ h)
+      (fun _ _ ↦ hPV _ _) X
+    have h := congrArg ULift.down (k4 (β := ULift.{u} ℕ) (fun w ↦ ULift.up (G w))
+      fun m ↦ ULift.ext (by simp [hG _ (hPc m)]))
+    simp only [hdown, ULift.add_down, hG _ (hPu _), Finset.sum_const_zero, zero_add] at h
+    simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
+    -- The `Fintype` instances of `(S _).ι` that the two sides use agree only after `Sum.elim`
+    -- reduces, so `convert` leaves the equality of their `Finset.univ`.
+    convert h <;> exact Finset.eq_univ_of_forall Finset.mem_univ
 
 end SymplecticGeometry.Floer.Trajectory
 
