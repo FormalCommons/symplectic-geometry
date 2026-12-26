@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Collar.Glue
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.GlueStep
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
@@ -171,10 +170,8 @@ restricts to the `T t` (`LowerSetPLTriangulation.RestrictsTo`, read through
 `BoundaryPLTriangulation.equivLowerSetIio`). Then some chain-stratified PL triangulation `Q` of
 `X` agrees with `T s` on the face at every stratum `s < ⊤`: an equivalence of the vertices of the
 face of `Q` at `s` with those of `T s` realizes (`OrderedTriangulation.Realizes`) the
-isomorphism from that face to `(T s).toPLCell` whose map of points is the identity. That
-isomorphism is the inverse of the face of `Q.isoToPLCell` at `s`, after the identification of
-the faces at `s` and at its image under the identity of the strata, followed by
-`(T s).isoToPLCell`, as in `MFSet.triangulatedFaceIso`. -/
+isomorphism from that face to `(T s).toPLCell` whose map of points is the identity, namely
+`Q.toPLCellFaceIso s` followed by `(T s).isoToPLCell`. -/
 theorem IsCollared.exists_isChainStratified_realizes_face {X : PLCell.{u}} (hX : X.IsCollared)
     (T : (t : X.Idx) → (X.face t).PLTriangulation) (B : X.BoundaryPLTriangulation)
     (hB : B.IsChainStratified)
@@ -182,22 +179,17 @@ theorem IsCollared.exists_isChainStratified_realizes_face {X : PLCell.{u}} (hX :
     ∃ Q : X.PLTriangulation, Q.IsChainStratified ∧ ∀ s < ⊤,
       ∃ e : (Q.toPLCell.face s).triangulation.ι ≃ (T s).toPLCell.triangulation.ι,
         (Q.toPLCell.face s).triangulation.Realizes (T s).toPLCell.triangulation e
-          (eqToHom (congrArg Q.toPLCell.face
-              (by rw [PLTriangulation.isoToPLCell_idxIso, OrderIso.refl_apply])) ≫
-            inv (Iso.face Q.isoToPLCell s) ≫ (T s).isoToPLCell) := by
+          (Q.toPLCellFaceIso s ≫ (T s).isoToPLCell) := by
   classical
   obtain ⟨Q, F, hK, hF, hS, hfull⟩ := hX.exists_triangulation_extending B
   -- `hS` is stated with `F.toEmbedding`, which is `F.toEquiv.toEmbedding` by definition.
   have hR := hB.of_vertexEquiv F.toEquiv hK fun s => by exact hS s
   refine ⟨Q, Q.isChainStratified_of_restrictBoundary _ _ hfull hR, fun s hs => ?_⟩
-  set φ : Q.toPLCell.face s ⟶ (T s).toPLCell := eqToHom (congrArg Q.toPLCell.face
-      (by rw [PLTriangulation.isoToPLCell_idxIso, OrderIso.refl_apply])) ≫
-    inv (Iso.face Q.isoToPLCell s) ≫ (T s).isoToPLCell with hφdef
+  set φ : Q.toPLCell.face s ⟶ (T s).toPLCell := Q.toPLCellFaceIso s ≫ (T s).isoToPLCell
+    with hφdef
   have hφ : ∀ x, (φ x).val = x.val := fun x => by
-    rw [hφdef, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-      PLTriangulation.isoToPLCell_apply, Iso.inv_face_apply_coe,
-      eqToHom_face_apply_coe (by rw [PLTriangulation.isoToPLCell_idxIso]; rfl),
-      PLTriangulation.inv_isoToPLCell_apply]
+    rw [hφdef, ConcreteCategory.comp_apply, PLTriangulation.isoToPLCell_apply,
+      PLTriangulation.toPLCellFaceIso_apply_coe]
   -- Read the restriction property in `B` itself: the transport `equivLowerSetIio` keeps the
   -- vertices and carries the triangulation along the identity of points.
   rw [BoundaryPLTriangulation.equivLowerSetIio_apply] at hBT
