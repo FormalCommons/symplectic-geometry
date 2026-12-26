@@ -51,6 +51,8 @@ sign implicit. Where `regLocusDim I = 0` the raw map on `X_I^reg` is zero, and s
   `TauCeti.ImplicitAtlasWithBoundary.isHom_regZeroSetOrientationSheafBoundaryMap`.
 * `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafBoundaryMap k I`: the boundary map
   `δ'_I`, with `chartOrientationSheafBoundaryMap_def`.
+* `stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp_baseChange`:
+  the first of the four steps on stalks at the points of `Z^∂_I`.
 
 ## References
 
