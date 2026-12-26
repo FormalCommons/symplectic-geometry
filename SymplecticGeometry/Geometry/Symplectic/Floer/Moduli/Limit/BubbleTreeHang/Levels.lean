@@ -77,8 +77,9 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
   at `p`, with its parents and bubbling points, each with the constant sphere at the value of
   `u a` at `p` and with at least two children; and the root of each such `S b` takes the place
   of the leaf of `b` in `P`;
-* a level of `R` with a constant sphere has at least two children when this holds in `T` and in
-  every `S b`;
+* a level `x` of `R` with a constant sphere has at least two children when this holds in every
+  `S b` and, if `x` is the image of a level of `T`, at that level of `T`; so every level of `R`
+  other than its root has this property when every level of `T` other than its root has it;
 * the sum over the spheres of `R` of a function that vanishes on constant maps is the sum over
   the spheres of `T` plus the sums over those of the `S b`. -/
 theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
@@ -104,9 +105,10 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
           P.IsRescalingTree (fun (b : {b // l b = a ∧ q b = p}) ν ↦ y b ν) p φ e c ε ∧
           ∃ ιP, R.IsConstLevelsEmbedding U P e (ιT a) (u a (equivRealProdCLM.symm p : ℂ))
             (fun b ↦ ιS b (S b).root) ιP) ∧
-      ((∀ a, (∀ z z', u a z = u a z') → 2 ≤ Nat.card {r // T.parent r = some a}) →
-        (∀ b j, (∀ z z', V b j z = V b j z') → 2 ≤ Nat.card {r // (S b).parent r = some j}) →
-        ∀ x, (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
+      ((∀ b j, (∀ z z', V b j z = V b j z') → 2 ≤ Nat.card {r // (S b).parent r = some j}) →
+        ∀ x, (∀ a, ιT a = x → (∀ z z', u a z = u a z') →
+          2 ≤ Nat.card {r // T.parent r = some a}) →
+          (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
       ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
         ∑ x, f (U x) = ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
   classical
@@ -118,7 +120,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
       by simp, fun a ↦ by simp [Embedding.coe_refl], fun _ ↦ by simp, fun _ ↦ by simp,
       fun r a hr _ ↦ ⟨r, by simp, by simpa using hr⟩,
       fun b ↦ isEmptyElim b, fun b ↦ isEmptyElim b, fun b ↦ isEmptyElim b, hu,
-      fun b ↦ isEmptyElim b, fun a p hp ↦ ?_, fun hT _ ↦ hT, fun f _ ↦ by simp⟩
+      fun b ↦ isEmptyElim b, fun a p hp ↦ ?_, fun _ x hT ↦ hT x rfl, fun f _ ↦ by simp⟩
     simp at hp
   obtain ⟨b₀⟩ := hs
   obtain ⟨a₀, ha₀⟩ : ∃ a, l b₀ = a := ⟨_, rfl⟩
@@ -151,7 +153,8 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
     fun a ↦ by simp [g2, h2, Option.map_map], fun a ↦ by simp [g3, h3],
     fun a ↦ by simp [g4, h4], fun r a hr hl ↦ ?_, fun b j j' hj ↦ ?_, fun b j hj ↦ ?_,
     fun b j ↦ ?_, g8, fun b hb ↦ ?_, fun a p hp ↦ ?_,
-    fun hT hS ↦ g11 (h11 hT fun b ↦ hS b) fun b ↦ hS b, fun f hf ↦ ?_⟩
+    fun hS x hT ↦ g11 (fun b ↦ hS b) x fun a₁ ha₁ ↦ h11 (fun b ↦ hS b) a₁ fun a ha ↦
+      hT a (by rw [Embedding.trans_apply, ha, ha₁]), fun f hf ↦ ?_⟩
   · obtain ⟨j, rfl, hj⟩ := gcov r (ιT₁ a) hr fun b h ↦ hl b (ιT₁.injective h)
     obtain ⟨j', rfl, hj'⟩ := hcov j a hj fun h ↦ hl b₀ (ha₀.trans h.symm)
     exact ⟨j', rfl, hj'⟩
