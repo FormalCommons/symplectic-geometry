@@ -39,6 +39,9 @@ when no new child is given to the image of a level.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsChildCovering`: a map of levels that keeps the
   bubbling points away from the root, the images having no children but images of children; a
   full subtree embedding is one (`IsFullSubtreeEmbedding.toIsChildCovering`).
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsLevelMap`: a map of levels that keeps the bubbling
+  points away from the root, the parents and the spheres; a full subtree embedding is one
+  (`IsFullSubtreeEmbedding.toIsLevelMap`).
 
 ## References
 
@@ -120,19 +123,31 @@ structure IsChildCovering (R : BubbleLevelTree w₀) (S : BubbleLevelTree w₁) 
   exists_eq_of_parent_eq_some :
     ∀ j r, R.parent r = some (f j) → ∃ j', S.parent j' = some j ∧ r = f j'
 
+/-- **A map of levels that keeps bubbling points, parents and spheres.** The map `f` of the levels
+of `S`, with spheres `V`, into those of `R`, with spheres `U`, keeps the bubbling point of every
+level other than the root of `S`, sends the parent of each level of `S` that has one to the parent
+of its image, and carries the sphere of every level. Nothing is said of injectivity, of the parent
+in `R` of the image of the root of `S`, of its bubbling point, nor of the other children in `R` of
+the images. -/
+structure IsLevelMap (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M) (S : BubbleLevelTree w₁)
+    (V : S.ι → OnePoint ℂ → M) (f : S.ι → R.ι) : Prop where
+  /-- A level of `S` other than its root keeps its bubbling point in `R`. -/
+  w_eq : ∀ j, j ≠ S.root → R.w (f j) = S.w j
+  /-- A level of `S` with a parent is a child in `R` of the image of that parent. -/
+  parent_eq : ∀ j j', S.parent j = some j' → R.parent (f j) = some (f j')
+  /-- A level of `S` keeps its sphere in `R`. -/
+  sphere_eq : ∀ j, U (f j) = V j
+
 /-- **A tree with spheres inside another as a full subtree.** The embedding `ι` of the levels of
-`S` into those of `R` covers the children of its images (`IsChildCovering`): it keeps the bubbling
-point of every level other than the root of `S`, and every child in `R` of the image of a level of
-`S` is the image of a child of that level. Moreover `ι` sends the parent of each level of `S` that
-has one to the parent of its image, and keeps the sphere of every level. Nothing is said of the
-parent in `R` of the image of the root of `S`, nor of its bubbling point. -/
+`S` into those of `R` covers the children of its images (`IsChildCovering`) and keeps bubbling
+points, parents and spheres (`IsLevelMap`): it keeps the bubbling point of every level other than
+the root of `S`, every child in `R` of the image of a level of `S` is the image of a child of that
+level, `ι` sends the parent of each level of `S` that has one to the parent of its image, and it
+keeps the sphere of every level. Nothing is said of the parent in `R` of the image of the root of
+`S`, nor of its bubbling point. -/
 structure IsFullSubtreeEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
     (S : BubbleLevelTree w₁) (V : S.ι → OnePoint ℂ → M) (ι : S.ι ↪ R.ι) : Prop
-    extends R.IsChildCovering S ι where
-  /-- A level of `S` with a parent is a child in `R` of the image of that parent. -/
-  parent_eq : ∀ j j', S.parent j = some j' → R.parent (ι j) = some (ι j')
-  /-- A level of `S` keeps its sphere in `R`. -/
-  sphere_eq : ∀ j, U (ι j) = V j
+    extends R.IsChildCovering S ι, R.IsLevelMap U S V ι
 
 /-- The children in `R` of the image of a level `j` of `S` are exactly the images of the
 children of `j` in `S`. -/

@@ -110,8 +110,8 @@ private def glueVertexEquivFun (v : (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).ve
   have h := T.mem_vertices_lowerSetSubcomplex_iff.mp v.property
   have ht := LowerSet.mem_Iio_iff.mp h.choose_spec.1
   let u := ρ h.choose ht ⟨v, h.choose_spec.2⟩
-  ⟨u, S.mem_vertices_lowerSetSubcomplex_iff.mpr
-    ⟨_, LowerSet.mem_Iio_iff.mpr (Subtype.coe_lt_coe.mpr ht), u.property⟩⟩
+  ⟨u, vertices_mono (S.subcomplex_le_lowerSetSubcomplex
+    (LowerSet.mem_Iio_iff.mpr (Subtype.coe_lt_coe.mpr ht))) u.property⟩
 
 /-- The vertex of `T` that the inverses of `ρ` assign to a vertex of `S` over the strata below
 `s`, through the subcomplex of a stratum below `s` chosen to contain it. -/
@@ -121,7 +121,8 @@ private def glueVertexEquivInvFun (v : (S.lowerSetSubcomplex (LowerSet.Iio s)).v
   have ht : (⟨h.choose, (LowerSet.mem_Iio_iff.mp h.choose_spec.1).le⟩ : (X.face s).Idx) < ⊤ :=
     Subtype.coe_lt_coe.mp (LowerSet.mem_Iio_iff.mp h.choose_spec.1)
   let u := (ρ _ ht).symm ⟨v, h.choose_spec.2⟩
-  ⟨u, T.mem_vertices_lowerSetSubcomplex_iff.mpr ⟨_, LowerSet.mem_Iio_iff.mpr ht, u.property⟩⟩
+  ⟨u, vertices_mono (T.subcomplex_le_lowerSetSubcomplex (LowerSet.mem_Iio_iff.mpr ht))
+    u.property⟩
 
 include hρ in
 /-- `glueVertexEquivFun` keeps points. -/
@@ -214,8 +215,7 @@ theorem map_glueVertexEquiv_le
   obtain ⟨t, ht, hτt⟩ := hτ
   have ht' : t < ⊤ := LowerSet.mem_Iio_iff.mp ht
   obtain ⟨τ', hτ', hτ'τ⟩ := exists_mem_toComplexOnVertices_map_eq hτt
-  have hincl : (T.subcomplex t).vertices ⊆ (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices :=
-    fun v hv => T.mem_vertices_lowerSetSubcomplex_iff.mpr ⟨t, ht, hv⟩
+  have hincl := vertices_mono (T.subcomplex_le_lowerSetSubcomplex ht)
   -- `τ` is the image of `τ'`, as a set of vertices of the subcomplex over the strata below `⊤`.
   have hτ'' : τ'.image (Set.inclusion hincl) = τ := Finset.image_injective Subtype.val_injective <|
     by rw [Finset.image_image, Set.val_comp_inclusion, ← hτ'τ, Finset.map_eq_image,
@@ -249,8 +249,7 @@ theorem e_eq_e_glueVertexEquiv (hT : T.IsChainStratified)
       rintro _ ⟨v, -, rfl⟩
       exact v.property
   have ht' : t < ⊤ := LowerSet.mem_Iio_iff.mp ht
-  have hincl : (T.subcomplex t).vertices ⊆ (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices :=
-    fun v hv => T.mem_vertices_lowerSetSubcomplex_iff.mpr ⟨t, ht, hv⟩
+  have hincl := vertices_mono (T.subcomplex_le_lowerSetSubcomplex ht)
   -- The coordinates `w` are supported on the vertices of the subcomplex of `t`, so they come from
   -- coordinates there, where `glueVertexEquiv` is `ρ t ht`, and `hρ` applies.
   have hw := Finsupp.mapDomain_comapDomain _ (Set.inclusion_injective hincl) w fun v hv =>
