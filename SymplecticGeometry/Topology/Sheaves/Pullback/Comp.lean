@@ -62,6 +62,16 @@ is `f^*` of `TopCat.Sheaf.pullbackIdIso`. These are Tau Ceti's
 `CategoryTheory.Functor.sheafPullbackComp'_eq_isoWhiskerRight_sheafPullbackId'` for the preimage
 functors, whose hypotheses hold for the same reason.
 
+From associativity follows coherence for triple pullbacks. For `f ≫ g ≫ h = l`, the file names
+one identification `h^* ⋙ g^* ⋙ f^* ≅ l^*`, `TopCat.Sheaf.pullbackCompCompIsoOfEq`. Four `simp`
+lemmas fold a step of a chain of identifications, a component of
+`TopCat.Sheaf.pullbackCompIsoOfEq` or of its inverse, possibly under a pullback, into the
+identification with `l^* F` that follows it: `pullbackCompCompIsoOfEq` from a triple pullback
+and `pullbackCompIsoOfEq` from a double one. So `simp` reduces such a chain, followed by one of
+these identifications, to the identification from the chain's source, and two chains between
+the same pullbacks of `F`, of depth at most three, agree once both are composed with the same
+identification (`cancel_mono`).
+
 ## Main declarations
 
 * `TopCat.Sheaf.pullbackPushforwardAdjunction_comp_unit_app`: the unit of the adjunction for
@@ -107,6 +117,13 @@ functors, whose hypotheses hold for the same reason.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality` and
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality`: its naturality in the sheaf, with the
   composite functors unfolded.
+* `TopCat.Sheaf.pullbackCompCompIsoOfEq`: the identification of a triple pullback with the
+  pullback along the composite, with the `simp` lemmas
+  `TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app`,
+  `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app`,
+  `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app` and
+  `TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app`
+  that fold chains of identifications into it.
 * `TopCat.Sheaf.pullbackCompIsoOfComm`: for a commutative square `f ≫ g = f' ≫ g'`, the
   identification `g^* ⋙ f^* ≅ g'^* ⋙ f'^*` through the pullback along the composite. On
   sections, it sends the image of a section under the units for `g` and `f` to its image under
@@ -550,6 +567,89 @@ theorem pullbackCompIsoOfEq_inv_naturality {f : X ⟶ Y} {g : Y ⟶ Z} {h : X �
     (pullback A h).map φ ≫ (pullbackCompIsoOfEq A e).inv.app F' =
       (pullbackCompIsoOfEq A e).inv.app F ≫ (pullback A f).map ((pullback A g).map φ) :=
   (pullbackCompIsoOfEq A e).inv.naturality φ
+
+section Triple
+
+/-! ### Coherence of the identifications of triple pullbacks -/
+
+variable {W : TopCat.{v}} {f : W ⟶ X} {g : X ⟶ Y} {h : Y ⟶ Z} {l : W ⟶ Z}
+
+variable (A) in
+/-- For continuous maps with `f ≫ g ≫ h = l`, the identification `h^* ⋙ g^* ⋙ f^* ≅ l^*` of the
+triple pullback with the pullback along the composite: Tau Ceti's
+`TopCat.Sheaf.pullbackCompIsoOfEq` for `f ≫ g`, whiskered by `h^*`, followed by the same for
+`(f ≫ g) ≫ h = l`. By `TopCat.Sheaf.pullbackCompIsoOfEq_comp` it is also the one through
+`(g ≫ h)^*`. -/
+noncomputable def pullbackCompCompIsoOfEq (e : f ≫ g ≫ h = l) :
+    pullback A h ⋙ pullback A g ⋙ pullback A f ≅ pullback A l :=
+  Functor.isoWhiskerLeft (pullback A h) (pullbackCompIsoOfEq A (f := f) (g := g) rfl) ≪≫
+    pullbackCompIsoOfEq A ((Category.assoc _ _ _).trans e)
+
+theorem pullbackCompCompIsoOfEq_def (e : f ≫ g ≫ h = l) :
+    pullbackCompCompIsoOfEq A e =
+      Functor.isoWhiskerLeft (pullback A h) (pullbackCompIsoOfEq A (f := f) (g := g) rfl) ≪≫
+        pullbackCompIsoOfEq A ((Category.assoc _ _ _).trans e) :=
+  (rfl)
+
+/-- The component at a sheaf `F` of `pullbackCompCompIsoOfEq`. -/
+theorem pullbackCompCompIsoOfEq_hom_app (e : f ≫ g ≫ h = l) (F : Z.Sheaf A) :
+    (pullbackCompCompIsoOfEq A e).hom.app F =
+      (pullbackCompIsoOfEq A (f := f) (g := g) rfl).hom.app ((pullback A h).obj F) ≫
+        (pullbackCompIsoOfEq A ((Category.assoc _ _ _).trans e)).hom.app F :=
+  (rfl)
+
+/-- The inverse form of `pullbackCompCompIsoOfEq_hom_app`. -/
+theorem pullbackCompCompIsoOfEq_inv_app (e : f ≫ g ≫ h = l) (F : Z.Sheaf A) :
+    (pullbackCompCompIsoOfEq A e).inv.app F =
+      (pullbackCompIsoOfEq A ((Category.assoc _ _ _).trans e)).inv.app F ≫
+        (pullbackCompIsoOfEq A (f := f) (g := g) rfl).inv.app ((pullback A h).obj F) :=
+  (rfl)
+
+/-- For `g ≫ h = k` and `f ≫ k = l`, the identification `f^* g^* h^* F ≅ l^* F` through
+`f^* k^* F` is `pullbackCompCompIsoOfEq`. -/
+@[reassoc (attr := simp)]
+theorem pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app {k : X ⟶ Z} (w : g ≫ h = k)
+    (w' : f ≫ k = l) (F : Z.Sheaf A) :
+    (pullback A f).map ((pullbackCompIsoOfEq A w).hom.app F) ≫
+        (pullbackCompIsoOfEq A w').hom.app F =
+      (pullbackCompCompIsoOfEq A (w ▸ w')).hom.app F :=
+  (pullbackCompIsoOfEq_hom_app_comp w w' rfl _ F).trans (pullbackCompCompIsoOfEq_hom_app _ F).symm
+
+/-- For `f ≫ g = m` and `m ≫ h = l`, the identification `f^* g^* h^* F ≅ l^* F` through
+`m^* h^* F` is `pullbackCompCompIsoOfEq`. -/
+@[reassoc (attr := simp)]
+theorem pullbackCompIsoOfEq_hom_app_comp_hom_app {m : W ⟶ Y} (e : f ≫ g = m) (e' : m ≫ h = l)
+    (F : Z.Sheaf A) :
+    (pullbackCompIsoOfEq A e).hom.app ((pullback A h).obj F) ≫
+        (pullbackCompIsoOfEq A e').hom.app F =
+      (pullbackCompCompIsoOfEq A ((Category.assoc _ _ _).symm.trans (e ▸ e'))).hom.app F := by
+  subst e
+  exact (pullbackCompCompIsoOfEq_hom_app _ F).symm
+
+/-- For `f ≫ g = m`, the inverse of the identification `f^* g^* h^* F ≅ m^* h^* F`, followed by
+`pullbackCompCompIsoOfEq`, is the identification `m^* h^* F ≅ l^* F`. -/
+@[reassoc (attr := simp)]
+theorem pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app {m : W ⟶ Y}
+    (e : f ≫ g = m) (e' : f ≫ g ≫ h = l) (F : Z.Sheaf A) :
+    (pullbackCompIsoOfEq A e).inv.app ((pullback A h).obj F) ≫
+        (pullbackCompCompIsoOfEq A e').hom.app F =
+      (pullbackCompIsoOfEq A (e ▸ (Category.assoc _ _ _).trans e')).hom.app F := by
+  subst e
+  rw [pullbackCompCompIsoOfEq_hom_app, Iso.inv_hom_id_app_assoc]
+
+/-- For `g ≫ h = k`, `f^*` of the inverse of the identification `g^* h^* F ≅ k^* F`, followed by
+`pullbackCompCompIsoOfEq`, is the identification `f^* k^* F ≅ l^* F`. -/
+@[reassoc (attr := simp)]
+theorem pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app
+    {k : X ⟶ Z} (w : g ≫ h = k) (e' : f ≫ g ≫ h = l) (F : Z.Sheaf A) :
+    (pullback A f).map ((pullbackCompIsoOfEq A w).inv.app F) ≫
+        (pullbackCompCompIsoOfEq A e').hom.app F =
+      (pullbackCompIsoOfEq A (w ▸ e')).hom.app F := by
+  rw [← pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app w (w ▸ e'),
+    ← Functor.map_comp_assoc, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id,
+    Category.id_comp]
+
+end Triple
 
 section Square
 
