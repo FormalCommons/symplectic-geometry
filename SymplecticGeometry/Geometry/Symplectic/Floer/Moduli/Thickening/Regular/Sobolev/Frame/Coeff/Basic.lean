@@ -230,13 +230,12 @@ theorem apply_frameCoeffOf {ζ : ℝ × ℝ → F} {z : ℝ × ℝ}
           (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
           (σ.flowLineHamiltonian (x.flowLine i)) (fun z' ↦ x.u (x.domain.cylinderPoint i z'))
           (fun w ↦ Φ w (ζ z)) z) (Φ z (deriv (fun s ↦ ζ (s, z.2)) z.1)))
-        ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.u (x.domain.cylinderPoint i z))
+        ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.cylinderMap i z)
           (Φ z (deriv (fun t ↦ ζ (z.1, t)) z.2))) :=
     key
   rw [key', frameCoeffOf_apply]
   dsimp only
-  rw [map_add (Φ z), map_add (Φ z), apply_toEquiv_symm_apply, apply_I_smul,
-    PreTrajectory.cylinderMap_apply]
+  rw [map_add (Φ z), map_add (Φ z), apply_toEquiv_symm_apply, apply_I_smul]
   abel
 
 /-- **The defining property of the coefficient field, on Tau Ceti's jets.** For `ζ`
