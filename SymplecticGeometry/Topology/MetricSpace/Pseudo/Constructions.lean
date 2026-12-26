@@ -8,23 +8,34 @@ module
 public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
-# Balls in a product with the real line
+# Balls in products
 
-The product `α × ℝ` of a pseudometric space with the real line carries the sup distance, so a
-ball in it is the product of a ball of `α` and an open interval of `ℝ`. This file records the
-consequence that a ball lies in a horizontal strip.
+A product of pseudometric spaces carries the sup distance, so a ball in it is the product of
+balls of the same radius in the factors (`ball_prod_same`, `closedBall_prod_same`).
+This file records that such a product of closed balls grows with the radius, and that a ball of
+`α × ℝ` lies in a horizontal strip.
 
 ## Main results
 
+* `Metric.closedBall_prod_closedBall_subset_of_le`: for `r ≤ r'`, the product
+  `closedBall x r ×ˢ closedBall y r` lies in `closedBall x r' ×ˢ closedBall y r'`.
 * `Metric.ball_subset_univ_prod_Ioo_sub_add`: a ball of radius `r` about `z` in `α × ℝ` lies in
   the strip `α × (z.2 - r, z.2 + r)`.
 
-The lemma is the open-interval form, about any point, of the private lemma
+The latter is the open-interval form, about any point, of the private lemma
 `TauCeti.ball_subset_univ_prod_Ico_sub_add` of Tau Ceti's
 `TauCeti/MeasureTheory/Integral/Bochner/PeriodicStrip.lean`, and is proved in the same way.
 -/
 
 public section
+
+/-- The product `closedBall x r ×ˢ closedBall y r` of closed balls of the same radius grows with
+the radius. -/
+theorem Metric.closedBall_prod_closedBall_subset_of_le {α β : Type*} [PseudoMetricSpace α]
+    [PseudoMetricSpace β] {x : α} {y : β} {r r' : ℝ} (h : r ≤ r') :
+    Metric.closedBall x r ×ˢ Metric.closedBall y r ⊆
+      Metric.closedBall x r' ×ˢ Metric.closedBall y r' :=
+  Set.prod_mono (Metric.closedBall_subset_closedBall h) (Metric.closedBall_subset_closedBall h)
 
 /-- A ball of radius `r` about a point `z` of `α × ℝ` lies in the strip `α × (z.2 - r, z.2 + r)`,
 for the sup distance of the product. -/

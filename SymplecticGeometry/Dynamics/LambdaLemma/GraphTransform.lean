@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Dynamics.LambdaLemma.Nonlinear
 import Mathlib.Analysis.SpecificLimits.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
+import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # A uniform λ-lemma at integer times, with orbits kept in the box
@@ -156,7 +157,7 @@ theorem BoxEstimates.mono {r' : ℝ} (hF : BoxEstimates F r k ε B) (hr : r' ≤
     BoxEstimates F r' k ε B :=
   have hsub : closedBall (0 : Eₛ) r' ×ˢ closedBall (0 : Eᵤ) r' ⊆
       closedBall 0 r ×ˢ closedBall 0 r :=
-    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr)
+    closedBall_prod_closedBall_subset_of_le hr
   { fst_apply_zero_left := fun y hy ↦
       hF.fst_apply_zero_left y (closedBall_subset_closedBall hr hy)
     snd_apply_zero_right := fun x hx ↦
@@ -170,7 +171,7 @@ theorem SlabBoxEstimates.mono {r' : ℝ} (hF : SlabBoxEstimates F r k ε B) (hr 
     SlabBoxEstimates F r' k ε B :=
   have hsub : closedBall (0 : Eₛ) r' ×ˢ closedBall (0 : Eᵤ) r' ⊆
       closedBall 0 r ×ˢ closedBall 0 r :=
-    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr)
+    closedBall_prod_closedBall_subset_of_le hr
   { toBoxEstimates := hF.toBoxEstimates.mono hr
     exists_norm_fst_sub_le := fun η hη ↦ (hF.exists_norm_fst_sub_le η hη).imp
       fun _ ⟨hδ, h⟩ ↦ ⟨hδ, fun p hp q hq ↦ h p (hsub hp) q (hsub hq)⟩ }
