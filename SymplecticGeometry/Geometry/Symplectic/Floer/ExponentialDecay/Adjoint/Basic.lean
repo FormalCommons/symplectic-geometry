@@ -5,10 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import SymplecticGeometry.Analysis.InnerProductSpace.RealAdjoint
 public import TauCeti.Analysis.Sobolev.Strip.Jet
 public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
-import Mathlib.MeasureTheory.Measure.Haar.Unique
+import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
 
 /-!
 # The reflected adjoint of a coefficient field on the cylinder
@@ -20,7 +20,8 @@ multiplication by `i` and `∂ₜ` are both skew, so `i ∂ₜ` is symmetric and
 `∂ₛ + i ∂ₜ + B` is `-∂ₛ + i ∂ₜ + Bᵀ`. After the reflection `(s, t) ↦ (-s, t)` it becomes again an
 operator with principal part `∂ₛ + i ∂ₜ`, whose field is
 `SymplecticGeometry.Floer.reflectedAdjointCoeff a`:
-`(v, b, c) ↦ b + i c + (B (-s, t))ᵀ v` at `(s, t)`.
+`(v, b, c) ↦ b + i c + (B (-s, t))ᵀ v` at `(s, t)`, where `ᵀ` is the adjoint
+`ContinuousLinearMap.realAdjoint` for `Re ⟪·, ·⟫`.
 
 This is the cylinder version, for jet coefficient fields and the constant complex structure `i`,
 of Tau Ceti's `TauCeti.crReflectedAdjointCoeff` and `TauCeti.crReflectedAdjointZeroth`, which treat
@@ -31,7 +32,6 @@ point; the fields here live on `ℝ × ℝ` and act on jets, in the form of the 
 
 ## Main definitions
 
-* `ContinuousLinearMap.realAdjoint`: the adjoint of a real-linear map of `F` for `Re ⟪·, ·⟫`.
 * `SymplecticGeometry.Floer.reflectedAdjointCoeff`: the reflected adjoint field `a†`.
 
 ## Main results
@@ -72,62 +72,17 @@ open TauCeti.StripSobolev (stripMeasure)
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
-namespace ContinuousLinearMap
-
-/-- The adjoint of a real-linear map of a finite-dimensional complex inner product space `F` for
-the real inner product `Re ⟪·, ·⟫` of `F`, as a real-linear isometric equivalence. -/
-def realAdjoint : (F →L[ℝ] F) ≃ₗᵢ[ℝ] F →L[ℝ] F :=
-  letI : InnerProductSpace ℝ F := InnerProductSpace.complexToReal
-  ContinuousLinearMap.adjoint (𝕜 := ℝ) (E := F) (F := F)
-
-/-- The defining property of `ContinuousLinearMap.realAdjoint`:
-`Re ⟪Aᵀ v, w⟫ = Re ⟪v, A w⟫`. -/
-theorem re_inner_realAdjoint_apply (A : F →L[ℝ] F) (v w : F) :
-    (inner ℂ (realAdjoint A v) w).re = (inner ℂ v (A w)).re := by
-  let : InnerProductSpace ℝ F := InnerProductSpace.complexToReal
-  exact ContinuousLinearMap.adjoint_inner_left A w v
-
-/-- `B` is the adjoint of `A` for `Re ⟪·, ·⟫` exactly when `Re ⟪B v, w⟫ = Re ⟪v, A w⟫` for all
-`v` and `w`. -/
-theorem realAdjoint_eq_iff (A B : F →L[ℝ] F) :
-    realAdjoint A = B ↔ ∀ v w, (inner ℂ (B v) w).re = (inner ℂ v (A w)).re := by
-  let : InnerProductSpace ℝ F := InnerProductSpace.complexToReal
-  exact eq_comm.trans (ContinuousLinearMap.eq_adjoint_iff B A)
-
-@[simp]
-theorem realAdjoint_id : realAdjoint (ContinuousLinearMap.id ℝ F) = ContinuousLinearMap.id ℝ F :=
-  (realAdjoint_eq_iff _ _).2 fun _ _ ↦ rfl
-
-end ContinuousLinearMap
-
-namespace TauCeti.StripSobolev
-
-/-- The reflection `(s, t) ↦ (-s, t)` preserves the measure of the strip `ℝ × [0, 1]`. -/
-theorem measurePreserving_neg_fst_strip :
-    MeasurePreserving (fun z : ℝ × ℝ ↦ (-z.1, z.2)) stripMeasure stripMeasure := by
-  have h : MeasurePreserving (fun z : ℝ × ℝ ↦ (-z.1, z.2)) volume volume :=
-    (Measure.measurePreserving_neg (volume : Measure ℝ)).prod (MeasurePreserving.id volume)
-  replace h := h.restrict_preimage
-    (MeasurableSet.univ.prod (measurableSet_Icc (a := (0 : ℝ)) (b := 1)))
-  have hpre : (fun z : ℝ × ℝ ↦ (-z.1, z.2)) ⁻¹' (univ ×ˢ Icc (0 : ℝ) 1) =
-      univ ×ˢ Icc (0 : ℝ) 1 := by
-    ext z
-    simp
-  rwa [hpre] at h
-
-end TauCeti.StripSobolev
-
 namespace SymplecticGeometry.Floer
 
-open ContinuousLinearMap (realAdjoint re_inner_realAdjoint_apply realAdjoint_eq_iff)
+open ContinuousLinearMap (compL realAdjoint re_inner_realAdjoint_apply realAdjoint_eq_iff)
 
 /-- The map `x ↦ (x ∘ inl)ᵀ ∘ fst` on coefficient fields on jets `(v, b, c)`, where `ᵀ` is the
 adjoint for `Re ⟪·, ·⟫`: it replaces the zero-order part `x ∘ inl` of `x` by its adjoint and
 drops the first-order part. -/
-def adjointZeroth : (F × F × F →L[ℝ] F) →ₗ[ℝ] F × F × F →L[ℝ] F where
-  toFun x := (realAdjoint (x.comp (inl ℝ F (F × F)))).comp (fst ℝ F (F × F))
-  map_add' x y := by simp [ContinuousLinearMap.add_comp]
-  map_smul' c x := by simp [ContinuousLinearMap.smul_comp]
+def adjointZeroth : (F × F × F →L[ℝ] F) →L[ℝ] F × F × F →L[ℝ] F :=
+  ((compL ℝ (F × F × F) F F).flip (fst ℝ F (F × F))).comp
+    ((realAdjoint (E := F) (G := F) : (F →L[ℝ] F) →L[ℝ] F →L[ℝ] F).comp
+      ((compL ℝ F (F × F × F) F).flip (inl ℝ F (F × F))))
 
 theorem adjointZeroth_apply (x : F × F × F →L[ℝ] F) :
     adjointZeroth x = (realAdjoint (x.comp (inl ℝ F (F × F)))).comp (fst ℝ F (F × F)) :=
@@ -135,18 +90,12 @@ theorem adjointZeroth_apply (x : F × F × F →L[ℝ] F) :
 
 /-- `SymplecticGeometry.Floer.adjointZeroth` does not increase the operator norm. -/
 theorem norm_adjointZeroth_le (x : F × F × F →L[ℝ] F) : ‖adjointZeroth x‖ ≤ ‖x‖ := by
-  have hinl : ‖x.comp (inl ℝ F (F × F))‖ ≤ ‖x‖ :=
-    ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg x) fun w ↦ by
-      simpa using x.le_opNorm (w, 0)
-  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg x) fun v ↦ ?_
-  rw [adjointZeroth_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst']
-  refine ((realAdjoint _).le_opNorm v.1).trans ?_
+  rw [adjointZeroth_apply]
+  refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
   rw [LinearIsometryEquiv.norm_map]
-  exact mul_le_mul hinl (norm_fst_le v) (norm_nonneg v.1) (norm_nonneg x)
-
-theorem continuous_adjointZeroth : Continuous (adjointZeroth (F := F)) :=
-  AddMonoidHomClass.continuous_of_bound (adjointZeroth (F := F)) 1 fun x ↦ by
-    simpa using norm_adjointZeroth_le x
+  refine mul_le_of_le_one_right (norm_nonneg _) (ContinuousLinearMap.norm_fst_le _ _ _) |>.trans ?_
+  exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
+    (mul_le_of_le_one_right (norm_nonneg _) (ContinuousLinearMap.norm_inl_le_one _ _ _))
 
 /-- **The reflected adjoint of a coefficient field.** For a coefficient field `a` on jets
 `(v, b, c)` of maps `ℝ × ℝ → F`, with zero-order part `B z = a z ∘ inl`, the field
@@ -198,17 +147,13 @@ theorem reflectedAdjointCoeff_add_one (hper : ∀ s t, a (s, t + 1) = a (s, t)) 
     reflectedAdjointCoeff a (s, t + 1) = reflectedAdjointCoeff a (s, t) := by
   simp only [reflectedAdjointCoeff_def, hper]
 
-/-- The difference of the reflected adjoint fields of `a` and `b` at `(s, t)` comes from the
+/-- The reflected adjoint fields of `a` and `b` at `(s, t)` differ at most by the norm of the
 difference of `a` and `b` at `(-s, t)`. -/
-theorem reflectedAdjointCoeff_sub (a b : ℝ × ℝ → F × F × F →L[ℝ] F) (z : ℝ × ℝ) :
-    reflectedAdjointCoeff a z - reflectedAdjointCoeff b z =
-      adjointZeroth (a (-z.1, z.2) - b (-z.1, z.2)) := by
-  simp [reflectedAdjointCoeff_eq_add]
-
 theorem norm_reflectedAdjointCoeff_sub_le (a b : ℝ × ℝ → F × F × F →L[ℝ] F) (z : ℝ × ℝ) :
     ‖reflectedAdjointCoeff a z - reflectedAdjointCoeff b z‖ ≤
       ‖a (-z.1, z.2) - b (-z.1, z.2)‖ := by
-  rw [reflectedAdjointCoeff_sub]
+  rw [reflectedAdjointCoeff_eq_add, reflectedAdjointCoeff_eq_add, add_sub_add_left_eq_sub,
+    ← map_sub]
   exact norm_adjointZeroth_le _
 
 /-- Subtracting a scalar term `λ(s) v` from `a` subtracts `λ(-s) v` from its reflected adjoint
@@ -226,14 +171,14 @@ theorem continuous_reflectedAdjointCoeff (ha : Continuous a) :
     Continuous (reflectedAdjointCoeff a) := by
   simp_rw [funext (reflectedAdjointCoeff_eq_add a)]
   exact continuous_const.add
-    (continuous_adjointZeroth.comp (ha.comp (continuous_fst.neg.prodMk continuous_snd)))
+    (adjointZeroth.continuous.comp (ha.comp (continuous_fst.neg.prodMk continuous_snd)))
 
 theorem contDiff_reflectedAdjointCoeff {n : WithTop ℕ∞} (ha : ContDiff ℝ n a) :
     ContDiff ℝ n (reflectedAdjointCoeff a) := by
-  simp_rw [funext (reflectedAdjointCoeff_eq_add a), adjointZeroth_apply]
-  exact contDiff_const.add (((realAdjoint (F := F)).contDiff.comp
-    ((ha.comp (contDiff_fst.neg.prodMk contDiff_snd)).clm_comp contDiff_const)).clm_comp
-      contDiff_const)
+  -- Naming `𝕜` lets the elaborator match the scalar ring instance of `adjointZeroth`'s type.
+  have h : ContDiff ℝ n (adjointZeroth (F := F)) := ContinuousLinearMap.contDiff (𝕜 := ℝ) _
+  simp_rw [funext (reflectedAdjointCoeff_eq_add a)]
+  exact contDiff_const.add (h.comp (ha.comp (contDiff_fst.neg.prodMk contDiff_snd)))
 
 /-- The reflected adjoint field is essentially bounded on the strip when `a` is. -/
 theorem memLp_top_reflectedAdjointCoeff (ha : MemLp a ⊤ stripMeasure) :
@@ -241,10 +186,11 @@ theorem memLp_top_reflectedAdjointCoeff (ha : MemLp a ⊤ stripMeasure) :
   have ha' := ha.comp_measurePreserving StripSobolev.measurePreserving_neg_fst_strip
   simp_rw [funext (reflectedAdjointCoeff_eq_add a)]
   have hm : AEStronglyMeasurable (fun z : ℝ × ℝ ↦ adjointZeroth (a (-z.1, z.2))) stripMeasure :=
-    continuous_adjointZeroth.comp_aestronglyMeasurable ha'.aestronglyMeasurable
+    adjointZeroth.continuous.comp_aestronglyMeasurable ha'.aestronglyMeasurable
   refine (memLp_top_const (firstOrderJetCoeff (I • ContinuousLinearMap.id ℝ F) 0)).add
     (MemLp.of_le (g := a ∘ fun z ↦ (-z.1, z.2)) ha' hm (ae_of_all _ fun z ↦ ?_))
   exact (norm_adjointZeroth_le (a (-z.1, z.2))).trans_eq (by simp)
+
 /-! ### The stationary model and the limits at the ends -/
 
 section Limit
