@@ -24,8 +24,8 @@ The root sphere of each of these trees takes at `∞` the value `w (s₀, t₁)`
 roots agree at `∞`, which
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_isAttached_sum_eq_sum_sum`
 (`BubbleTreeJoin.lean`) makes into one tree; that tree is then pinned at `(s₀, t₁)`
-(`SymplecticGeometry.Floer.BubbleLevelTree.recenter`). A property of spheres that constant maps
-have passes to it by `SymplecticGeometry.Floer.BubbleLevelTree.forall_of_forall_sum_eq_sum_sum`.
+(`SymplecticGeometry.Floer.BubbleLevelTree.recenter`). Each sphere of that tree is constant or a
+sphere of one of the trees, so a property of spheres that constant maps have passes to it.
 The components whose total energy is `0` are left out; if every component is, there is no tree.
 `SphereBubbleTree/AllChildren.lean` joins the trees of the children of a sphere component in
 the same way.
@@ -46,8 +46,6 @@ public section
 
 open Filter Function OnePoint Set Topology TauCeti NodalGluing
 open scoped Manifold
-
-universe u
 
 namespace SymplecticGeometry.Floer
 
@@ -100,7 +98,7 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
       (fun k ↦ e ∘ fun y : ℝ × ℝ ↦ (x k).cylinderMap (j k) (τ k + y.1, y.2)) (e ∘ w) atTop
       {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z})
     {t₁ : ℝ} (ht₁ : (t₁ : AddCircle (1 : ℝ)) = t₀) (hZ : (s₀, Int.fract t₁) ∉ Z)
-    {Q : (OnePoint ℂ → M) → Prop} (hQ : ∀ m, Q fun _ ↦ m) {B : Type u} [AddCommMonoid B]
+    {Q : (OnePoint ℂ → M) → Prop} (hQ : ∀ m, Q fun _ ↦ m) {B : Type*} [AddCommMonoid B]
     {f : (OnePoint ℂ → M) → B} (hf : ∀ m, f (fun _ ↦ m) = 0) {E : s → B}
     (hS : ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
         R.IsAttached U ∧ U R.root ∞ = (L a).w₀ ∞ ∧
@@ -129,19 +127,13 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
   · -- No component has a tree.
     exact .inr fun a ↦ (hS a).resolve_left fun h ↦ h0.false ⟨a, h⟩
   -- The trees of the components join into one tree, pinned at `(s₀, t₁)`.
-  obtain ⟨R, U, hUr, hUA, hUS, hUf⟩ := BubbleLevelTree.exists_isAttached_sum_eq_sum_sum S
+  obtain ⟨R, U, hUr, hUA, hUS, hUV, hUf⟩ := BubbleLevelTree.exists_isAttached_sum_eq_sum_sum S
     (w (s₀, t₁)) hV (fun a ↦ (hVr a).trans (hw₀ a.val)) hVS
   refine .inl ⟨R.recenter (s₀, t₁), U, (BubbleLevelTree.isAttached_recenter_iff ..).2 hUA, hUr,
     hUS, fun X ↦ ?_, ?_⟩
-  · -- `Q` passes to the joined tree. The sums of `hUf` live in the universe of `B`, so count in
-    -- `ULift ℕ` and come down to `ℕ` through `AddEquiv.ulift`, which is `ULift.down`.
-    have hdown {ι : Type} (t : Finset ι) (g : ι → ULift.{u} ℕ) :
-        (∑ i ∈ t, g i).down = ∑ i ∈ t, (g i).down :=
-      map_sum AddEquiv.ulift g t
-    refine BubbleLevelTree.forall_of_forall_sum_eq_sum_sum (C := range fun m _ ↦ m)
-      (fun G hG ↦ ?_) (by rintro _ ⟨m, rfl⟩; exact hQ m) hVQ X
-    simpa only [hdown] using congrArg ULift.down (hUf (β := ULift.{u} ℕ) (fun w ↦ ULift.up (G w))
-      fun m ↦ ULift.ext (hG _ (mem_range_self m)))
+  · -- `Q` passes to the joined tree: each of its spheres is constant or a sphere of a component.
+    obtain h | ⟨a, j, h⟩ := hUV X <;> rw [h]
+    exacts [hQ _, hVQ a j]
   · rw [hUf f hf, hsum]
     exact Finset.sum_congr rfl fun a _ ↦ hVsum a
 
