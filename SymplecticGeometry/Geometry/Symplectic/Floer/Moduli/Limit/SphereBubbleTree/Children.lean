@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.LevelOrNeck
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.ConvergentRoot
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentChildren
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Centre
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 
@@ -149,7 +150,7 @@ theorem exists_levels_and_necks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
           ∀ b : s, v b = U (l b) (equivRealProdCLM.symm (q b))) ∧
         ∃ n m : t → T.ι, (∀ a : t, T.parent (n a) = Option.some (m a)) ∧
           (∀ j ν, Injective fun x : Option {a // n a = j} ↦
-            x.elim (p j (φ (ν + N))) fun a ↦ R (m a.1) (φ (ν + N)) (y a.1 (φ (ν + N)))) ∧
+            x.elim (p j (φ (ν + N))) fun a ↦ R (m a.val) (φ (ν + N)) (y a.val (φ (ν + N)))) ∧
           (∀ a : t, Tendsto (fun ν ↦ p (n a) (φ (ν + N))) atTop (𝓝 (T.w (n a)))) ∧
           (∀ a : t, Tendsto (fun ν ↦ R (m a) (φ (ν + N)) (y a (φ (ν + N)))) atTop
             (𝓝 (T.w (n a)))) ∧
@@ -223,8 +224,8 @@ theorem exists_levels_and_necks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
     (∀ c, T.parent c = Option.some l → T.w c ≠ q) ∧ v k = U l (equivRealProdCLM.symm q)
   let s : Set κ := {k | ¬ Inf k ∧ Lev k}
   let t : Set κ := {k | ¬ Inf k ∧ ¬ Lev k}
-  have hs (b : s) : ¬ Inf b ∧ Lev b := b.2
-  have ht (a : t) : ¬ Inf a ∧ ¬ Lev a := a.2
+  have hs (b : s) : ¬ Inf b ∧ Lev b := b.property
+  have ht (a : t) : ¬ Inf a ∧ ¬ Lev a := a.property
   have hfin (k : κ) (hk' : ¬ Inf k) : ∀ᶠ n in atTop, y k (φ n) ≠ ∞ :=
     ((hk k).resolve_left hk').1
   choose l q hlq using fun b : s ↦ (hs b).2
@@ -264,6 +265,148 @@ theorem exists_levels_and_necks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
       exact congrArg Option.some (Subtype.ext (Subtype.ext
         (hyI (hI (m a') (hF a (ht a).1) (hF a' (ht a').1) heq'))))
 
+
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
+
+namespace SymplecticGeometry.Floer.Trajectory
+
+open Metric TauCeti NodalGluing
+open scoped Manifold TauCeti.ComplexManifold
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
+  {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  (σ : JHSimplex ω n)
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+
+/-- **The children of a sphere component, on the levels and in the necks of the tree of its
+limit.** Take the setting of `exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`, with
+a positive function `δ₀` on the simplex, trajectories `x ν`, a sphere component `a ν` of each read
+through `g ν`, and a limit `L` of these readings with a tree `T` of spheres `u` and trees `SA z`
+and `SB z` embedded in it by `fA z` and `fB z`. Assume moreover that the children `b k ν` of
+`a ν`, for `k` in a finite type, are distinct for each `ν`, that `fA z` and `fB z` are injective,
+send the roots to children of the root of `T`, the root of `SA z` to a level at `z`, and that
+every child in `T` of an image level is the image of a child of that level, as
+`SphereBubbleTreeLimit.exists_bubbleLevelTree` gives.
+
+Then for the points `y k ν` of the children on `a ν`, there are readings `R` of the points of the
+Riemann sphere at the levels of `T` and centres `p` of its levels, both as in
+`SphereBubbleTreeLimit.exists_level_or_neck`, and one subsequence `φ` along which the children
+split into three disjoint parts:
+
+* those outside `s` and `t`, whose points tend to `∞`;
+* those `b` of `s`, on a level `l b` of `T`, whose readings at `l b` tend to a point `q b` at which
+  no child of `l b` is found, distinct children on one level having distinct readings at every
+  step, and the limit `v b` of `b` being the value of `u (l b)` at `q b`;
+* those `a` of `t`, in the neck above a level `n a` with parent `m a`, whose readings at `m a`
+  and the centres `p (n a)` along `φ` tend to `T.w (n a)`, the centre of a level and the readings
+  of the children in its neck being pairwise distinct at every step, and `v a` being the value of
+  `u (n a)` at `∞`.
+
+These are the data that
+`BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees` takes. -/
+theorem exists_pos_forall_exists_strictMono_levels_and_necks {e : M → F}
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
+    ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
+      ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
+      ⦃κ : Type⦄ [Finite κ] ⦃b : κ → ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄,
+      (∀ ν, Injective (b · ν)) →
+      (∀ k ν, (x ν).domain.parent (b k ν) = Option.some (a ν)) →
+      ∀ ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
+      (∀ ν, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g ν)) →
+      ∀ ⦃g' : κ → ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
+      (∀ k ν, g' k ν ∞ = (flagPoint (x ν).domain.data ((x ν).domain.parentDart (b k ν))).2) →
+      ∀ ⦃v : κ → M⦄, (∀ k, Tendsto (fun ν ↦ (x ν).sphereMap (b k ν).property (g' k ν ∞)) atTop
+        (𝓝 (v k))) →
+      ∀ ⦃δ η : ℝ⦄ (L : SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
+        (β := fun _ ↦ β) e δ η x a g), η < δ₀ L.b₀ → (0 : ℝ × ℝ) ∉ L.atInfty.Z →
+      ∀ (T : BubbleLevelTree 0) ⦃u : T.ι → OnePoint ℂ → M⦄, u T.root = L.w₀ →
+      ∀ (SA : (z : {z // z ∈ L.affine.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r}) →
+        SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+          (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (equivRealProdCLM.symm y)))
+          (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val)),
+      (∀ z, (SA z).IsBalanced η) → (∀ z, (SA z).IsAttached (SA z).sphere) →
+      ∀ (fA : ∀ z, (SA z).ι → T.ι), (∀ z, Injective (fA z)) →
+      (∀ z, T.parent (fA z (SA z).root) = Option.some T.root) →
+      (∀ z, T.w (fA z (SA z).root) = z.val) →
+      (∀ z, ∀ j ≠ (SA z).root, T.w (fA z j) = (SA z).w j) →
+      (∀ z i j, (SA z).parent j = Option.some i → T.parent (fA z j) = Option.some (fA z i)) →
+      (∀ z i c, T.parent c = Option.some (fA z i) →
+        ∃ j, (SA z).parent j = Option.some i ∧ c = fA z j) →
+      (∀ z j, u (fA z j) = (SA z).sphere j) →
+      ∀ (SB : (z : {z // z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹}) →
+        SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+          (fun ν y ↦ (x ν).sphereMap (a ν).property
+            (g ν (invChart.symm (equivRealProdCLM.symm y))))
+          (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.atInfty.m z.val)),
+      (∀ z, (SB z).IsBalanced η) → (∀ z, (SB z).IsAttached (SB z).sphere) →
+      ∀ (fB : ∀ z, (SB z).ι → T.ι), (∀ z, Injective (fB z)) →
+      (∀ z, T.parent (fB z (SB z).root) = Option.some T.root) →
+      (∀ z, T.w (fB z (SB z).root) = equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) →
+      (∀ z, ∀ j ≠ (SB z).root, T.w (fB z j) = (SB z).w j) →
+      (∀ z i j, (SB z).parent j = Option.some i → T.parent (fB z j) = Option.some (fB z i)) →
+      (∀ z i c, T.parent c = Option.some (fB z i) →
+        ∃ j, (SB z).parent j = Option.some i ∧ c = fB z j) →
+      (∀ z j, u (fB z j) = (SB z).sphere j) →
+      (∀ c, T.parent c = Option.some T.root →
+        (∃ z ∈ L.affine.Z, ‖equivRealProdCLM.symm z‖ < L.r ∧ T.w c = z) ∨
+        ∃ z ∈ L.atInfty.Z, ‖equivRealProdCLM.symm z‖ < L.r⁻¹ ∧
+          T.w c = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹) →
+      ∀ ⦃y : κ → ℕ → OnePoint ℂ⦄,
+      (∀ k, ∀ᶠ ν in atTop, g ν (y k ν) = (x ν).domain.flagPointToward (a ν) (b k ν)) →
+      ∃ (R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ),
+        (∀ n y, R T.root n y = equivRealProdCLM (affineChart y)) ∧
+        (∀ z i n y, R (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y))) ∧
+        (∀ z i n y, R (fB z i) n y = (SB z).levelCoord i n (equivRealProdCLM (invChart y))) ∧
+        (∀ z, ∀ j ≠ (SA z).root, p (fA z j) = (SA z).s' j) ∧
+        (∀ z ν, p (fA z (SA z).root) ν =
+          (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν) ∧
+        (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
+        (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
+          ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) ∧
+        ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ s t : Set κ, Disjoint s t ∧
+          (∀ k ∉ s, k ∉ t → Tendsto (fun ν ↦ y k (φ ν)) atTop (𝓝 ∞)) ∧
+          (∃ (l : s → T.ι) (q : s → ℝ × ℝ),
+            (∀ ν (b b' : s), l b = l b' →
+              R (l b) (φ ν) (y b (φ ν)) = R (l b') (φ ν) (y b' (φ ν)) → b = b') ∧
+            (∀ b : s, Tendsto (fun ν ↦ R (l b) (φ ν) (y b (φ ν))) atTop (𝓝 (q b))) ∧
+            (∀ (b : s) j, T.parent j = Option.some (l b) → T.w j ≠ q b) ∧
+            ∀ b : s, v b = u (l b) (equivRealProdCLM.symm (q b))) ∧
+          ∃ n m : t → T.ι, (∀ a : t, T.parent (n a) = Option.some (m a)) ∧
+            (∀ j ν, Injective fun x : Option {a // n a = j} ↦
+              x.elim (p j (φ ν)) fun a ↦ R (m a.val) (φ ν) (y a.val (φ ν))) ∧
+            (∀ a : t, Tendsto (fun ν ↦ p (n a) (φ ν)) atTop (𝓝 (T.w (n a)))) ∧
+            (∀ a : t, Tendsto (fun ν ↦ R (m a) (φ ν) (y a (φ ν))) atTop (𝓝 (T.w (n a)))) ∧
+            ∀ a : t, v a = u (n a) ∞ := by
+  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree σ
+    (γx := γx) (γy := γy) (β := β) he he_inj
+  refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 T u hu SA hSAb hSAa fA hfA
+    hrA hwA hfAw hfAp hcA hfAu SB hSBb hSBa fB hfB hrB hfBr hfBw hfBp hcB hfBu hTr y hy ↦ ?_⟩
+  obtain ⟨htB₀, H'⟩ := H hab hg hg' hv L hη hL0 T hu SA hSAb hSAa fA hfAw hfAp hfAu SB hSBb hSBa
+    fB hfBr hfBw hfBp hfBu hTr
+  obtain ⟨φ, hφ, hφk⟩ := H' hy
+  -- The points of distinct children are eventually distinct.
+  have hyinj : ∀ᶠ ν in atTop, Injective (y · ν) :=
+    (eventually_all.2 hy).mono fun ν hν ↦
+      TrajectoryDomain.injective_of_apply_eq_flagPointToward (hb ν) (hab · ν) hν
+  have hzB (z : {z // z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹}) :
+      equivRealProdCLM.symm z.val ≠ 0 :=
+    equivRealProdCLM.symm.map_ne_zero_iff.2 (ne_of_mem_of_not_mem z.property.1 hL0)
+  obtain ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, N, s, t, hst, hinf, hlev, hneck⟩ :=
+    SphereBubbleTreeLimit.exists_levels_and_necks (zA := Subtype.val) (zB := Subtype.val)
+      (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ (SB z).toBubbleTreeLevels) (U := u)
+      (SphereBubbleTreeLimit.injective_sumElim_sigma hfA hfB hfAp hfBp hrA hrB
+        Subtype.val_injective Subtype.val_injective (fun z ↦ z.property.2)
+        (fun z ↦ z.property.2) hzB hwA hfBr)
+      (SphereBubbleTreeLimit.root_notMem_range_sumElim_sigma hfAp hfBp hrA hrB)
+      hrA hrB hwA hfAw hfBw hcA hcB htB₀ hzB hyinj hφ hφk
+  exact ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, fun ν ↦ φ (ν + N),
+    hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, s, t, hst, hinf, hlev, hneck⟩
+
+end SymplecticGeometry.Floer.Trajectory
 
 end
