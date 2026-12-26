@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
