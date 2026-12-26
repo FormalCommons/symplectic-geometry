@@ -11,13 +11,14 @@ import Mathlib.Topology.Instances.AddCircle.Real
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Coordinates
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
+import TauCeti.Topology.Circle.AddCircle
 
 /-!
 # The triangulated circle
 
 The circle `AddCircle 1` is triangulated by the boundary of the standard `2`-simplex
-(`OrderedTriangulation.addCircle`), through the homeomorphism `addCircleHomeomorph` that maps
-the arc `[k/3, (k+1)/3]` affinely onto the edge from the vertex `k mod 3` to the next one. Near
+(`OrderedTriangulation.addCircle`), through the homeomorphism `addCircleHomeomorph`, which maps
+the edge from the vertex `k mod 3` to the next one affinely onto the arc `[k/3, (k+1)/3]`. Near
 a vertex `j`, the point of the circle is then an affine function `addCircleLift j` of the
 barycentric coordinates, and the coordinates of the point `θ` are a piecewise-linear function
 `addCircleCoord` of `θ ∈ ℝ`. So a map into the circle that lifts, locally in barycentric
@@ -236,11 +237,6 @@ theorem addCircleLift_apply (j : Fin 3) (z : Fin 3 → ℝ) :
   simp [addCircleLift]
   ring
 
-private theorem coe_eq_coe_of_sub_eq_intCast {x y : ℝ} {m : ℤ} (h : x - y = m) :
-    (x : AddCircle (1 : ℝ)) = y := by
-  rw [QuotientAddGroup.eq_iff_sub_mem]
-  exact ⟨m, by simp [h]⟩
-
 /-- On the open star of the vertex `j`, the affine lift `addCircleLift j` is a right inverse of
 `addCircleCoord`. -/
 theorem addCircleCoord_addCircleLift {z : Fin 3 → ℝ}
@@ -287,7 +283,7 @@ private theorem coe_addCircleLift_addCircleEdgePoint (k : ℤ) {u : ℝ} {j : Fi
   have hja : j = a ∨ j = a + 1 ∨ j = a + 2 := by
     fin_cases a <;> fin_cases j <;> simp
   rcases hja with rfl | rfl | rfl
-  · refine coe_eq_coe_of_sub_eq_intCast (m := -(k / 3)) ?_
+  · refine UnitAddCircle.coe_eq_coe_iff.2 ⟨-(k / 3), ?_⟩
     rw [addCircleLift_apply, addCircleEdgePoint_apply_add_one, addCircleEdgePoint_apply_add_two]
     have hdiv : ((k % 3 : ℤ) : ℝ) + 3 * ((k / 3 : ℤ) : ℝ) = k := by
       exact_mod_cast (by omega : k % 3 + 3 * (k / 3) = k)
@@ -296,7 +292,7 @@ private theorem coe_addCircleLift_addCircleEdgePoint (k : ℤ) {u : ℝ} {j : Fi
     linarith
   · have hdiv : (((k + 1) % 3 : ℤ) : ℝ) + 3 * (((k + 1) / 3 : ℤ) : ℝ) = k + 1 := by
       exact_mod_cast (by omega : (k + 1) % 3 + 3 * ((k + 1) / 3) = k + 1)
-    refine coe_eq_coe_of_sub_eq_intCast (m := -((k + 1) / 3)) ?_
+    refine UnitAddCircle.coe_eq_coe_iff.2 ⟨-((k + 1) / 3), ?_⟩
     have h2 : a + 1 + 1 = a + 2 := by rw [add_assoc]; rfl
     have h3 : a + 1 + 2 = a := by rw [add_assoc]; exact add_zero _
     have : ((a + 1).val : ℝ) = (((k + 1) % 3 : ℤ) : ℝ) := by rw [← hb]; rfl

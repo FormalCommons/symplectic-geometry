@@ -357,6 +357,10 @@ theorem orderedProdLexComm_apply (p : α ×ₗ β) :
     orderedProdLexComm K L p = Prod.Lex.swapEquiv α β p :=
   (rfl)
 
+@[simp]
+theorem coe_orderedProdLexComm : ⇑(orderedProdLexComm K L) = Prod.Lex.swapEquiv α β :=
+  (rfl)
+
 variable {K L}
 
 /-- The symmetry of ordered products is its own inverse. -/

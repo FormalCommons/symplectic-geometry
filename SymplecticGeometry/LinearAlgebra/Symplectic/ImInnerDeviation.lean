@@ -48,7 +48,8 @@ it is a positive operator, with `⟪Q v, v⟫ = ‖K v‖²`.
   `SymplecticGeometry.inner_imInnerDeviationSq_apply_self`,
   `SymplecticGeometry.isPositive_imInnerDeviationSq`,
   `SymplecticGeometry.isSelfAdjoint_imInnerDeviationSq` and
-  `SymplecticGeometry.imInnerDeviationSq_nonneg`.
+  `SymplecticGeometry.imInnerDeviationSq_nonneg`; it depends continuously on `σ`
+  (`SymplecticGeometry.continuousWithinAt_imInnerDeviationSq`).
 
 ## Implementation notes
 
@@ -237,6 +238,20 @@ theorem restrictScalars_imInnerDeviationSq :
     (imInnerDeviationSq σ h).restrictScalars ℝ = -(imInnerDeviation σ ∘L imInnerDeviation σ) := by
   ext v
   simp
+
+/-- The operator `Q = imInnerDeviationSq (σ x) (h x)` depends continuously on `x` within `s` at
+`x₀` if `σ` does. -/
+theorem continuousWithinAt_imInnerDeviationSq {X : Type*} [TopologicalSpace X]
+    {σ : X → F →L[ℝ] F →L[ℝ] ℝ}
+    (h : ∀ x v w, σ x v w + σ x (I • v) (I • w) = 2 * (⟪v, w⟫_ℂ).im) {s : Set X} {x₀ : X}
+    (hσc : ContinuousWithinAt σ s x₀) :
+    ContinuousWithinAt (fun x ↦ imInnerDeviationSq (σ x) (h x)) s x₀ := by
+  have hK := continuous_imInnerDeviation.continuousAt.comp_continuousWithinAt hσc
+  refine (ContinuousLinearMap.restrictScalarsIsometry ℂ F F ℝ ℝ).isometry.isEmbedding.isInducing
+    |>.continuousWithinAt_iff.2 ?_
+  simp only [Function.comp_def, ContinuousLinearMap.coe_restrictScalarsIsometry,
+    restrictScalars_imInnerDeviationSq]
+  exact (hK.clm_comp hK).neg
 
 /-- The operators `K = imInnerDeviation σ` and `Q = -K ∘ K` commute. -/
 theorem imInnerDeviation_imInnerDeviationSq_apply (v : F) :

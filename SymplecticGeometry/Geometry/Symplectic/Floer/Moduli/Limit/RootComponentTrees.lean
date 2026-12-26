@@ -35,8 +35,9 @@ theorems it applies do not record that either.
 
 The theorem works along the sequence it is given: the trees of the limit cylinders and the limits
 of the components are inputs, so the subsequences that produce them, one for all the levels, are
-taken before it is applied. The limit of the energies of the components comes from the field
-`tendsto_sphereEnergy` of `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`.
+taken before it is applied. The limit of the energies of the components, their total energies
+`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.totalEnergy`, comes from
+`SphereBubbleTreeLimit.tendsto_sphereEnergy_totalEnergy`.
 
 ## How the limit holds the components
 
@@ -192,11 +193,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       Tendsto (fun ν ↦ ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
           ∑ d with IsAncestor p a d, (x ν).sphereEnergy (f ν d).property) atTop
         (𝓝 (∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
-          ∑ d with IsAncestor p a d, (ω.energy (σ.J (L d).b₀)
-            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (complexCurveOrientation ℂ (OnePoint ℂ)) (L d).w₀ +
-          ((∑ z ∈ (L d).affine.Z, (L d).affine.m z) +
-            ∑ z ∈ (L d).atInfty.Z, (L d).atInfty.m z)))) ∧
+          ∑ d with IsAncestor p a d, (L d).totalEnergy)) ∧
       (∀ hz : z ∈ Z j, ∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
         R.IsAttached U ∧ U R.root ∞ = (T j z hz).sphere (T j z hz).root ∞ ∧
         (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
@@ -207,11 +204,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
             (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
             (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
           m j z + ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
-            ∑ d with IsAncestor p a d, (ω.energy (σ.J (L d).b₀)
-              (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-              (complexCurveOrientation ℂ (OnePoint ℂ)) (L d).w₀ +
-            ((∑ z ∈ (L d).affine.Z, (L d).affine.m z) +
-              ∑ z ∈ (L d).atInfty.Z, (L d).atInfty.m z))) ∧
+            ∑ d with IsAncestor p a d, (L d).totalEnergy) ∧
       ((z.1, Int.fract z.2) ∉ Z j →
         (∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
           R.IsAttached U ∧ U R.root ∞ = v j z ∧
@@ -223,17 +216,9 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
               (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
             ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
-              ∑ d with IsAncestor p a d, (ω.energy (σ.J (L d).b₀)
-                (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-                (complexCurveOrientation ℂ (OnePoint ℂ)) (L d).w₀ +
-              ((∑ z ∈ (L d).affine.Z, (L d).affine.m z) +
-                ∑ z ∈ (L d).atInfty.Z, (L d).atInfty.m z))) ∨
+              ∑ d with IsAncestor p a d, (L d).totalEnergy) ∨
         ∀ a, p a = none → i a = j → s₀ a = z.1 → t₀ a = z.2 →
-          ∑ d with IsAncestor p a d, (ω.energy (σ.J (L d).b₀)
-              (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-              (complexCurveOrientation ℂ (OnePoint ℂ)) (L d).w₀ +
-            ((∑ z ∈ (L d).affine.Z, (L d).affine.m z) +
-              ∑ z ∈ (L d).atInfty.Z, (L d).atInfty.m z)) = 0) := by
+          ∑ d with IsAncestor p a d, (L d).totalEnergy = 0) := by
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   obtain ⟨δ₀, hδ₀, HF⟩ :=
     exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero σ (γx := γx) (γy := γy) (β := β)
@@ -271,12 +256,9 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   -- The limit points of the simplex of the components at `z` are that of the level at `z`.
   have hb₀ (a : A) : (L a).b₀ = (ℓ j).curve z.1 :=
     (L a).b₀_eq_curve_of_tendsto_sub (hidx a) (hℓ j) (hs a)
-  set D : Fin k → ℝ := fun a ↦ ∑ d with IsAncestor p a d, (ω.energy (σ.J (L d).b₀)
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-    (complexCurveOrientation ℂ (OnePoint ℂ)) (L d).w₀ +
-      ((∑ z ∈ (L d).affine.Z, (L d).affine.m z) + ∑ z ∈ (L d).atInfty.Z, (L d).atInfty.m z))
+  set D : Fin k → ℝ := fun a ↦ ∑ d with IsAncestor p a d, (L d).totalEnergy
   refine ⟨tendsto_finsetSum _ fun a _ ↦ tendsto_finsetSum _ fun d _ ↦
-      (L d).tendsto_sphereEnergy,
+      (L d).tendsto_sphereEnergy_totalEnergy,
     fun hz ↦ ?_, fun hz ↦ ?_⟩
   · -- At a bubbling point: hang the trees on the tree of the limit cylinder at `z`.
     choose y hy hyz using fun a : A ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht a)

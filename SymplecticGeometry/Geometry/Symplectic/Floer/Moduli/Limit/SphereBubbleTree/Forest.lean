@@ -108,16 +108,8 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
           ∑ X, ω.energy (σ.J (L a).b₀)
               (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
-            ∑ d with IsAncestor p a d, (ω.energy (σ.J (L d).b₀)
-                (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-                (complexCurveOrientation ℂ (OnePoint ℂ)) (L d).w₀ +
-              ((∑ z ∈ (L d).affine.Z, (L d).affine.m z) +
-                ∑ z ∈ (L d).atInfty.Z, (L d).atInfty.m z))) ∨
-        ∑ d with IsAncestor p a d, (ω.energy (σ.J (L d).b₀)
-            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (complexCurveOrientation ℂ (OnePoint ℂ)) (L d).w₀ +
-          ((∑ z ∈ (L d).affine.Z, (L d).affine.m z) + ∑ z ∈ (L d).atInfty.Z, (L d).atInfty.m z)) =
-          0 := by
+            ∑ d with IsAncestor p a d, (L d).totalEnergy) ∨
+        ∑ d with IsAncestor p a d, (L d).totalEnergy = 0 := by
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hL ↦ ?_⟩
@@ -133,10 +125,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     refine tendsto_nhds_unique (L b).tendsto_curve ((L a).tendsto_curve.congr fun ν ↦ ?_)
     rw [(x ν).domain.attachedIndex_of_parent_eq_some (hpar hab),
       (x ν).domain.attachmentPoint_of_parent_eq_some (hpar hab)]
-  set T : Fin k → ℝ := fun d ↦ ω.energy (σ.J (L d).b₀)
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (complexCurveOrientation ℂ (OnePoint ℂ)) (L d).w₀ +
-    ((∑ z ∈ (L d).affine.Z, (L d).affine.m z) + ∑ z ∈ (L d).atInfty.Z, (L d).atInfty.m z)
+  set T : Fin k → ℝ := fun d ↦ (L d).totalEnergy
   intro a
   induction a using hwf.induction with
   | _ a ih =>

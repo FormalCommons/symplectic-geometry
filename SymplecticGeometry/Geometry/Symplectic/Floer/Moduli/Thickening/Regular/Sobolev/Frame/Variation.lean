@@ -88,7 +88,7 @@ variable {i : Fin (x.domain.length + 1)} {F : Type*} [NormedAddCommGroup F]
 of the variation of the map on the cylinder in a frame are smooth in `z`. -/
 theorem contDiff_toEquiv_symm_cylinderVariation :
     ContDiff ℝ (⊤ : ℕ∞) fun z ↦ (Φ.toEquiv z).symm (v.cylinderVariation i z) :=
-  Φ.contDiff_toEquiv_symm_apply le_rfl (x.cylinderMap_def i ▸ v.contMDiff_cylinderVariation i)
+  Φ.contDiff_toEquiv_symm_apply le_rfl (v.contMDiff_cylinderVariation i)
 
 /-- **The reading of a variation in a frame has period one in `t`.** -/
 theorem toEquiv_symm_cylinderVariation_add_one (s t : ℝ) :
@@ -103,7 +103,7 @@ to `0` as `|s| → ∞`, uniformly in `t`. -/
 theorem tendsto_toEquiv_symm_cylinderVariation :
     Tendsto (fun z ↦ (Φ.toEquiv z).symm (v.cylinderVariation i z))
       (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (nhds 0) :=
-  Φ.tendsto_toEquiv_symm_apply_zero (x.cylinderMap_def i ▸ v.tendsto_cylinderVariation i)
+  Φ.tendsto_toEquiv_symm_apply_zero (v.tendsto_cylinderVariation i)
     fun z ↦ Φ.toEquiv_symm_cylinderVariation_add_one v z.1 z.2
 
 /-- **The coefficient field of a frame on the reading of a variation.** With
