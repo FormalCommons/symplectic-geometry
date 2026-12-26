@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.EndDecay
+public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.HalfCylinder
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Unitary
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Comp
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.UnitaryNormalization
