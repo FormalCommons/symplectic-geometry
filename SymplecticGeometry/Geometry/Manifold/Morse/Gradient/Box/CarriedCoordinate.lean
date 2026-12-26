@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Flow.HittingTime
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 import TauCeti.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.Flow.Transition
+import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
 
 /-!
 # Box coordinates carried along the negative gradient flow: their zero sets, and a derivative
@@ -59,6 +60,12 @@ reading in the extended chart (`TauCeti.IsRegularPoint.surjective_fderiv_comp_ex
 Dually, the unstable coordinate reads back the second component of `B.read`, and its derivative
 at a point of the stable factor kills the field.
 
+The kernel of that derivative is the tangent space of the unstable set of `c` at `z`: near the
+point of `z` the carried coordinate is a submersion whose zero set is the unstable set read in the
+chart, so Tau Ceti's description of the tangent cone of a regular level set applies
+(`TauCeti.span_mtangentConeAt_eq_ker_of_eventuallyEq`). Dually for the carried unstable
+coordinate and the stable set. No nondegeneracy of `c` is needed for this.
+
 ## Main results
 
 * `SymplecticGeometry.flowTransition_neg_mgradient_mem_iff`: a transition of the negative gradient
@@ -83,6 +90,10 @@ at a point of the stable factor kills the field.
   the carried unstable coordinate has a strict derivative at the point of `z`.
 * `NegGradientBoxChart.surjective_fderiv_readUnstable_flowTransition_extChartAt_symm`:
   that derivative is onto the unstable space.
+* `NegGradientBoxChart.ker_fderiv_readStable_flowTransition_extChartAt_symm`: the kernel of the
+  derivative of the carried stable coordinate is the tangent space of the unstable set at `z`.
+* `NegGradientBoxChart.ker_fderiv_readUnstable_flowTransition_extChartAt_symm`: the kernel of the
+  derivative of the carried unstable coordinate is the tangent space of the stable set at `z`.
 
 ## References
 
@@ -393,6 +404,69 @@ theorem surjective_fderiv_readUnstable_flowTransition_extChartAt_symm
     ((isCompleteVectorField_of_compactSpace hv).mem_flowDomain _ _) hφz
     (B.isRegularPoint_readUnstable hx₀t) hkill
     h).surjective_fderiv_comp_extChartAt_symm
+
+/-- **The kernel of the derivative of the carried stable coordinate is the tangent space of the
+unstable set.** Let the box chart `B` read its box of radius `r₁` inside its chart, let the points
+of that box whose reading lies in the unstable set of `c` be those on the unstable factor
+(`NegGradientBoxChart.UnstableSetOnFactor`), and let the points of the unstable factor of that box
+lie in the unstable set. Let the negative gradient flow carry `B.read (0, y₀)`, with `‖y₀‖ < r₁`,
+to `z` at time `t`. For every `h : M → ℝ`, the kernel of the derivative at the point of `z` of the
+stable coordinate of the transition `flowTransition (-∇f) h (-t) z`, read in the extended chart at
+`z`, is the span of the tangent cone of the unstable set of `c` at `z`. -/
+theorem ker_fderiv_readStable_flowTransition_extChartAt_symm
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {r₁ : ℝ}
+    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
+      B.q.target)
+    (hU : B.UnstableSetOnFactor r₁)
+    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
+      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) {t : ℝ} {z : M}
+    (hz : negGradientFlow g hf t (B.read (0, y₀)) = z) (h : M → ℝ) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    (fderiv ℝ (fun x ↦ B.readStable
+      (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z ((extChartAt 𝓘(ℝ, E) z).symm x)))
+      (extChartAt 𝓘(ℝ, E) z z)).ker =
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet c) z) := by
+  have hsurj := B.surjective_fderiv_readStable_flowTransition_extChartAt_symm hread hU hU' hy₀ hz h
+  have hzero := B.readStable_flowTransition_extChartAt_symm_eventuallyEq hread hU hU' hy₀ hz h
+  have hy₀t : B.addL (0, y₀) ∈ B.q.target :=
+    hread ⟨mem_closedBall_self ((norm_nonneg _).trans hy₀.le), mem_closedBall_zero_iff.2 hy₀.le⟩
+  refine (span_mtangentConeAt_eq_ker_of_eventuallyEq
+    (B.hasStrictFDerivAt_readStable_flowTransition_extChartAt_symm hy₀t hz h) hsurj
+    (ContinuousLinearMap.ker_closedComplemented_of_finiteDimensional_range _) ?_).symm
+  rwa [preimage_singleton, B.readStable_flowTransition_extChartAt_symm_self hy₀t hz h]
+
+/-- **The kernel of the derivative of the carried unstable coordinate is the tangent space of the
+stable set.** Let the box chart `B` read its box of radius `r₁` inside its chart, let the points
+of that box whose reading lies in the stable set of `c` be those on the stable factor
+(`NegGradientBoxChart.StableSetOnFactor`), and let the points of the stable factor of that box lie
+in the stable set. Let the negative gradient flow carry `z` at time `t` to `B.read (x₀, 0)`, with
+`‖x₀‖ < r₁`. For every `h : M → ℝ`, the kernel of the derivative at the point of `z` of the
+unstable coordinate of the transition `flowTransition (-∇f) h t z`, read in the extended chart at
+`z`, is the span of the tangent cone of the stable set of `c` at `z`. -/
+theorem ker_fderiv_readUnstable_flowTransition_extChartAt_symm
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {r₁ : ℝ}
+    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
+      B.q.target)
+    (hS : B.StableSetOnFactor r₁)
+    (hS' : ∀ x ∈ closedBall (0 : B.stable) r₁,
+      B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c)
+    {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) {t : ℝ} {z : M}
+    (hz : negGradientFlow g hf (-t) (B.read (x₀, 0)) = z) (h : M → ℝ) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    (fderiv ℝ (fun x ↦ B.readUnstable
+      (flowTransition (-mgradient 𝓘(ℝ, E) f) h t z ((extChartAt 𝓘(ℝ, E) z).symm x)))
+      (extChartAt 𝓘(ℝ, E) z z)).ker =
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet c) z) := by
+  have hsurj :=
+    B.surjective_fderiv_readUnstable_flowTransition_extChartAt_symm hread hS hS' hx₀ hz h
+  have hzero := B.readUnstable_flowTransition_extChartAt_symm_eventuallyEq hread hS hS' hx₀ hz h
+  have hx₀t : B.addL (x₀, 0) ∈ B.q.target :=
+    hread ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self ((norm_nonneg _).trans hx₀.le)⟩
+  refine (span_mtangentConeAt_eq_ker_of_eventuallyEq
+    (B.hasStrictFDerivAt_readUnstable_flowTransition_extChartAt_symm hx₀t hz h) hsurj
+    (ContinuousLinearMap.ker_closedComplemented_of_finiteDimensional_range _) ?_).symm
+  rwa [preimage_singleton, B.readUnstable_flowTransition_extChartAt_symm_self hx₀t hz h]
 
 end NegGradientBoxChart
 
