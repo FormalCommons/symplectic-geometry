@@ -131,6 +131,9 @@ sheaves of abelian groups, and the proof follows it.
   faithful and jointly reflect isomorphisms.
 * `TopCat.Sheaf.stalkFunctor_map_comp_hom_apply`: for sheaves in a concrete category, the stalk
   map of a composite `a ≫ b` is that of `a` followed by that of `b`, on elements.
+* `TopCat.Sheaf.germ_pushforwardObjObjIso_hom_apply`: for sheaves in a concrete category, the
+  germ of a section of `F` over `f⁻¹ W` that comes from a section of `f_* F` over `W` is the
+  image under `TopCat.Presheaf.stalkPushforward` of the germ of the latter.
 * `TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range`: the stalk of `f_* F` at a
   point outside the closure of the range of `f` is zero.
 -/
@@ -336,6 +339,26 @@ theorem stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom {f : X ⟶ Y} (hf : Is
   simp
 
 end StalkIsoOfPushforwardIso
+
+section GermPushforward
+
+variable {C : Type u} [Category.{v} C] [Limits.HasColimits.{v} C] {FC : C → C → Type*}
+  {CC : C → Type v} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{v} C FC]
+  {X Y : TopCat.{v}}
+
+/-- The germ at `x` of a section of `F` over `f⁻¹ W`, read from a section of `f_* F` over `W`
+through `pushforwardObjObjIso`, is the image under `TopCat.Presheaf.stalkPushforward` of the germ
+at `f x` of that section of `f_* F`. -/
+theorem germ_pushforwardObjObjIso_hom_apply (f : X ⟶ Y) (F : X.Sheaf C) (W : Opens Y) (x : X)
+    (hx : f x ∈ W) (y : ToType (((pushforward C f).obj F).obj.obj (Opposite.op W))) :
+    Presheaf.germ F.presheaf ((Opens.map f).obj W) x hx ((pushforwardObjObjIso f F W).hom y) =
+      Presheaf.stalkPushforward C f F.presheaf x
+        (Presheaf.germ ((pushforward C f).obj F).presheaf W (f x) hx y) := by
+  rw [pushforwardObjObjIso_hom_def]
+  exact (congrArg _ (ConcreteCategory.id_apply y)).trans
+    (Presheaf.stalkPushforward_germ_apply C f F.presheaf W x hx y).symm
+
+end GermPushforward
 
 open Limits Opposite
 

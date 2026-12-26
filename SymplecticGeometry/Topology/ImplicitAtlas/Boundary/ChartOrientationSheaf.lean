@@ -9,6 +9,7 @@ public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrientationBoundaryMap
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
+import SymplecticGeometry.CategoryTheory.Sites.Preadditive
 
 /-!
 # The boundary map of the orientation sheaf of a chart
@@ -75,30 +76,6 @@ open Set Topology CategoryTheory TopologicalSpace Opposite TopCat
 open scoped Manifold TensorProduct
 
 universe w
-
-namespace TopCat.Sheaf
-
-/-- The germ at `x` of a section of `F` over `f⁻¹ W`, read from a section of `f_* F` over `W`
-through `pushforwardObjObjIso`, is the image under `TopCat.Presheaf.stalkPushforward` of the germ
-at `f x` of that section of `f_* F`. -/
-theorem germ_pushforwardObjObjIso_hom_apply {k : Type w} [CommRing k] {X Y : TopCat.{w}}
-    (f : X ⟶ Y) (F : X.Sheaf (ModuleCat.{w} k)) (W : Opens Y) (x : X) (hx : f x ∈ W)
-    (y : ((Sheaf.pushforward _ f).obj F).obj.obj (op W)) :
-    Presheaf.germ F.presheaf ((Opens.map f).obj W) x hx ((pushforwardObjObjIso f F W).hom y) =
-      Presheaf.stalkPushforward _ f F.presheaf x
-        (Presheaf.germ ((Sheaf.pushforward _ f).obj F).presheaf W (f x) hx y) := by
-  rw [pushforwardObjObjIso_hom_def]
-  exact (Presheaf.stalkPushforward_germ_apply _ f F.presheaf W x hx y).symm
-
-/-- On sections, an integer multiple `c • f` of a morphism of sheaves of modules is `c` times
-`f`. -/
-theorem zsmul_hom_app_apply {k : Type w} [CommRing k] {X : TopCat.{w}}
-    {F G : X.Sheaf (ModuleCat.{w} k)} (c : ℤ) (f : F ⟶ G) (U : (Opens X)ᵒᵖ) (x : F.obj.obj U) :
-    (c • f).hom.app U x = c • f.hom.app U x := by
-  rw [← ObjectProperty.ι_map, Functor.map_zsmul, NatTrans.app_zsmul]
-  simp
-
-end TopCat.Sheaf
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
@@ -557,8 +534,9 @@ theorem chartOrientationSheafBoundaryMap_hom_app_apply (I : Finset A)
     intro V W p q x
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, eqToHom_trans, eqToHom_refl,
       CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
-  rw [chartOrientationSheafBoundaryMap_def, Sheaf.zsmul_hom_app_apply, map_zsmul, map_zsmul,
-    map_zsmul,
+  rw [chartOrientationSheafBoundaryMap_def]
+  simp only [Sheaf.Hom.zsmul_app, ModuleCat.hom_smul, LinearMap.smul_apply]
+  rw [map_zsmul, map_zsmul, map_zsmul,
     Submodule.coe_smul_of_tower, h1, hF]
   congr 3
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
