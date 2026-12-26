@@ -178,9 +178,8 @@ theorem floerOperator_cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × �
       (fun z y ↦ (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y)
       (fun _ _ ↦ 0)
       (σ.flowLineHamiltonian (x.flowLine i))
-      (x.cylinderMap i) z = 0 := by
-  rw [PreTrajectory.cylinderMap_def]
-  exact x.floerOperator_cylinder i z
+      (x.cylinderMap i) z = 0 :=
+  x.floerOperator_cylinder i z
 
 /-- **The Floer equation on a cylinder, in complex-linear form.** At every point `z = (s, t)` the
 perturbed derivative of the map `u` of the cylinder `i`, for the perturbation

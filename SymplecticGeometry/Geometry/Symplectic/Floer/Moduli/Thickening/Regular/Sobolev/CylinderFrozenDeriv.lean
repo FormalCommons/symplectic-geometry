@@ -291,7 +291,7 @@ theorem cylinderFrozenFieldL_add_one (s t : ℝ) :
   -- The field is read at two expressions of the same point; it is compared as a map into `E`,
   -- since the tangent spaces at these expressions are `E` only by definition.
   exact congrArg (fun y : M ↦ (x.cylinderFrozenField i (s, t) e y : E))
-    (congrArg x.u (x.domain.cylinderPoint_add_one i s t))
+    (x.cylinderMap_add_one i s t)
 
 /-- The covariant derivative of the frozen perturbation field on a cylinder has period one
 in `t`. -/

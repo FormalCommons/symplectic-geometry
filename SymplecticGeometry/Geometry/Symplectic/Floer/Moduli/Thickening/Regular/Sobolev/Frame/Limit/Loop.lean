@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.ODE.ReturnMap
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
 public import TauCeti.Analysis.ODE.FrameTrivialization
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Linearized
@@ -42,11 +43,13 @@ vertex of each end.
 * `CylinderFrame.coe_limitLoopAtBot`, `CylinderFrame.contDiff_limitLoopAtBot`,
   `CylinderFrame.im_inner_limitLoopAtBot_add_eq_zero`,
   `CylinderFrame.limitFrameAtBot_zero_dysonSeriesLeft_limitLoopAtBot` and
-  `CylinderFrame.det_one_sub_dysonSeriesLeft_limitLoopAtBot_ne_zero`, and their versions at
+  `CylinderFrame.isNondegenerateDysonSeriesLeft_limitLoopAtBot`, and their versions at
   `+∞`: the limit loop is the trivialized coefficient, it is `C¹` and infinitesimally symplectic,
   its return map is conjugate to the derivative of the return map of the orbit, and so has no
-  eigenvalue `1`. These are the hypotheses of Tau Ceti's
-  `TauCeti.Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL`.
+  eigenvalue `1` (`IsNondegenerateDysonSeriesLeft`). These are the hypotheses of Tau Ceti's
+  `TauCeti.Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL`, whose condition on
+  the return map is the determinant form of `IsNondegenerateDysonSeriesLeft`
+  (`isNondegenerateDysonSeriesLeft_iff_det_ne_zero`).
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -107,7 +110,7 @@ private theorem exists_loop_of_isUnitaryLoopFrame (k : Fin (x.domain.length + 2)
         mfderiv I I (timeDependentFlowOf
           (fun u ↦ ω.hamiltonianVectorField (-σ.vertexH (x.orbit k).1 u)) 0 1)
           ((x.orbit k).2.val 0) (ψ 0 v)) ∧
-      LinearMap.det ((1 - dysonSeriesLeft (fun t : ℝ ↦ T t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0 := by
+      IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ T t) 1 := by
   have hXs := σ.contMDiff_hamiltonianVectorField_neg_vertexH (x.orbit k).1
   have hγ := (mem_periodicSolutions.1 (x.orbit k).2.property).1
   obtain ⟨T, hT, hrest⟩ := hψ.exists_loop_eq_trivializedCoeff hω
@@ -211,16 +214,14 @@ theorem limitFrameAtTop_zero_dysonSeriesLeft_limitLoopAtTop (v : F) :
 
 /-- **The return map of the limit loop at `-∞` has no eigenvalue `1`**, since the orbit of that
 end is nondegenerate. -/
-theorem det_one_sub_dysonSeriesLeft_limitLoopAtBot_ne_zero :
-    LinearMap.det ((1 - dysonSeriesLeft (fun t : ℝ ↦ Φ.limitLoopAtBot t) 1 : F →L[ℝ] F) :
-      F →ₗ[ℝ] F) ≠ 0 :=
+theorem isNondegenerateDysonSeriesLeft_limitLoopAtBot :
+    IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ Φ.limitLoopAtBot t) 1 :=
   (exists_loop_of_isUnitaryLoopFrame _ Φ.isUnitaryLoopFrame_limitFrameAtBot).choose_spec.2.2.2.2
 
 /-- **The return map of the limit loop at `+∞` has no eigenvalue `1`**, since the orbit of that
 end is nondegenerate. -/
-theorem det_one_sub_dysonSeriesLeft_limitLoopAtTop_ne_zero :
-    LinearMap.det ((1 - dysonSeriesLeft (fun t : ℝ ↦ Φ.limitLoopAtTop t) 1 : F →L[ℝ] F) :
-      F →ₗ[ℝ] F) ≠ 0 :=
+theorem isNondegenerateDysonSeriesLeft_limitLoopAtTop :
+    IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ Φ.limitLoopAtTop t) 1 :=
   (exists_loop_of_isUnitaryLoopFrame _ Φ.isUnitaryLoopFrame_limitFrameAtTop).choose_spec.2.2.2.2
 
 end CylinderFrame
