@@ -141,6 +141,15 @@ theorem coe_realizationGlueInl_apply_val (x : Realization K) :
   rw [realizationGlueInl, coe_realizationHomeomorphPolyhedronMap_apply_val,
     Function.Embedding.coeFn_mk]
 
+/-- `realizationGlueInl` sends the vertex `v` of `K` to the vertex `inl v` of the glued
+complex. -/
+@[simp]
+theorem realizationGlueInl_vertex (v : ι) :
+    (realizationGlueInl K L φ (vertex K v) : Realization (glue K L φ)) =
+      vertex (glue K L φ) (inl v) :=
+  Subtype.ext <| by
+    rw [coe_realizationGlueInl_apply_val, vertex_val, vertex_val, Finsupp.mapDomain_single]
+
 /-- The inverse of `realizationGlueInl` pulls barycentric coordinates back along `inl`. -/
 @[simp]
 theorem realizationGlueInl_symm_apply_val
@@ -157,6 +166,15 @@ theorem coe_realizationGlueInr_apply_val (y : Realization L) :
       Finsupp.mapDomain (inr φ) y.val := by
   rw [realizationGlueInr, coe_realizationHomeomorphPolyhedronMap_apply_val,
     Function.Embedding.coeFn_mk]
+
+/-- `realizationGlueInr` sends the vertex `w` of `L` to the vertex `inr φ w` of the glued
+complex. -/
+@[simp]
+theorem realizationGlueInr_vertex (w : κ) :
+    (realizationGlueInr K L φ (vertex L w) : Realization (glue K L φ)) =
+      vertex (glue K L φ) (inr φ w) :=
+  Subtype.ext <| by
+    rw [coe_realizationGlueInr_apply_val, vertex_val, vertex_val, Finsupp.mapDomain_single]
 
 /-- The inverse of `realizationGlueInr` pulls barycentric coordinates back along `inr φ`. -/
 @[simp]

@@ -1081,21 +1081,23 @@ theorem orientationSheaf_shortExact (hn : Module.finrank ℝ E = n + 1) :
   refine (TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact _).2 fun x ↦ ?_
   -- the maps of the short complex of stalks are the stalk maps only after unfolding
   -- `ShortComplex.map` and `Functor.comp_map`, so instance search does not find their
-  -- `IsIso` instances: they are passed by hand
+  -- `IsIso` instances: the stalk maps are given explicitly, and found from `hg` and `hf'`
   by_cases hx : x ∈ (f.halfSpaceModelWithCorners hf).boundary M
   · have hg := isIso_stalkFunctor_map_orientationSheafBoundaryMap k M hf hn hx
     have h₁ := isZero_stalk_orientationRelBoundarySheaf k hf hx
-    exact .mk' ((ShortComplex.exact_iff_mono _ (h₁.eq_of_src _ _)).2
-        (@IsIso.mono_of_iso _ _ _ _ _ hg))
-      (Limits.mono_of_source_iso_zero _ h₁.isoZero) (@IsIso.epi_of_iso _ _ _ _ _ hg)
+    let g := (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+      (orientationSheafBoundaryMap k M hf hn).hom
+    exact .mk' ((ShortComplex.exact_iff_mono _ (h₁.eq_of_src _ _)).2 (IsIso.mono_of_iso g))
+      (Limits.mono_of_source_iso_zero _ h₁.isoZero) (IsIso.epi_of_iso g)
   · have hf' := isIso_stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf k M hf
       (x := x) (by rw [← ModelWithCorners.compl_boundary]; exact hx)
     have h₃ := isZero_stalk_pushforward_orientationSheaf_of_notMem k
       (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
       (ModelWithCorners.isClosed_boundary_of_finiteDimensional _ M) hx
-    exact .mk' ((ShortComplex.exact_iff_epi _ (h₃.eq_of_tgt _ _)).2
-        (@IsIso.epi_of_iso _ _ _ _ _ hf'))
-      (@IsIso.mono_of_iso _ _ _ _ _ hf') (Limits.epi_of_target_iso_zero _ h₃.isoZero)
+    let g := (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+      (orientationRelBoundarySheafToOrientationSheaf k M hf).hom
+    exact .mk' ((ShortComplex.exact_iff_epi _ (h₃.eq_of_tgt _ _)).2 (IsIso.epi_of_iso g))
+      (IsIso.mono_of_iso g) (Limits.epi_of_target_iso_zero _ h₃.isoZero)
 
 end HalfSpace
 
