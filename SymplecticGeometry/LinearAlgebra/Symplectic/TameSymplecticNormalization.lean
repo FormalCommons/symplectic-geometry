@@ -45,6 +45,13 @@ proofs that it takes as arguments are propositions.
   `Im ⟪·, ·⟫_ℂ` to `ω`.
 * `TauCeti.SymplecticForm.Tames.symplecticNormalization_eq_self`: `Ψ = Φ` when `Φ` already
   carries `Im ⟪·, ·⟫_ℂ` to `ω`.
+* `TauCeti.SymplecticForm.Tames.unitaryNormalizationForm_transport` and
+  `TauCeti.SymplecticForm.Tames.symplecticNormalization_transport`: the construction commutes
+  with a real-linear isomorphism `T`, which carries `(ω, J)` to the transported pair
+  `(ω.transport T, J.transport T)`; the first lemma takes `T : V ≃ₗ[ℝ] W`, the second a
+  continuous `T : V ≃L[ℝ] W`. The form `σ` of `T ∘ Φ` is that of `Φ`, so the correction `B`
+  is the same map, and the unitary normalization commutes with `T`
+  (`TauCeti.SymplecticForm.Tames.unitaryNormalization_transport`).
 * `TauCeti.SymplecticForm.continuousWithinAt_symplecticNormalization`, with its `ContinuousOn`
   and `Continuous` forms: on a finite-dimensional real normed space, `Ψ` depends continuously on
   `(ω, J, Φ)`. It combines the continuity of the unitary normalization
@@ -105,6 +112,17 @@ theorem unitaryNormalizationForm_add_I_smul (h : ω.Tames J) (e : OrthonormalBas
   simp only [unitaryNormalizationForm_apply, unitaryNormalization_I_smul, hinv]
   ring
 
+/-- The form `unitaryNormalizationForm` does not change under a real-linear isomorphism
+`T : V ≃ₗ[ℝ] W`: the form of `T ∘ Φ₀` for the transported pair `(ω.transport T, J.transport T)`
+is the form of `Φ₀` for `(ω, J)`. -/
+theorem unitaryNormalizationForm_transport {W : Type*} [AddCommGroup W] [Module ℝ W]
+    (h : ω.Tames J) (T : V ≃ₗ[ℝ] W) (e : OrthonormalBasis ι ℂ F) (Φ₀ : F →ₗ[ℝ] V) :
+    (h.transport T).unitaryNormalizationForm e ((T : V →ₗ[ℝ] W) ∘ₗ Φ₀) =
+      h.unitaryNormalizationForm e Φ₀ := by
+  ext v w
+  rw [unitaryNormalizationForm_apply, unitaryNormalizationForm_apply,
+    h.unitaryNormalization_transport]
+  simp
 
 variable [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V]
 
@@ -176,6 +194,29 @@ theorem symplecticNormalization_eq_self (h : ω.Tames J) (e : OrthonormalBasis �
     rw [unitaryNormalizationForm_apply, hΦ']; exact hω u v]
   ext v
   simp [hΦ']
+
+/-- **The symplectic normalization commutes with linear isomorphisms.** For a real-linear
+isomorphism `T : V ≃L[ℝ] W`, the symplectic normalization of `Φ` followed by `T`, for the
+transported pair `(ω.transport T, J.transport T)`, is the symplectic normalization of `Φ` for
+`(ω, J)` followed by `T`. -/
+theorem symplecticNormalization_transport {W : Type*} [AddCommGroup W] [Module ℝ W]
+    [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousSMul ℝ W] [T2Space W]
+    (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F) (T : V ≃L[ℝ] W) (Φ : F ≃L[ℝ] V)
+    (hΦ : ∀ v, Φ (I • v) = J (Φ v))
+    (hΦT : ∀ v, (Φ.trans T) (I • v) = J.transport T.toLinearEquiv ((Φ.trans T) v)) :
+    (h.transport T.toLinearEquiv).symplecticNormalization e (Φ.trans T) hΦT =
+      (h.symplecticNormalization e Φ hΦ).trans T := by
+  have hc : (Φ.trans T).toLinearMap = (T.toLinearEquiv : V →ₗ[ℝ] W) ∘ₗ Φ.toLinearMap := by
+    ext v
+    simp
+  have hσ := h.unitaryNormalizationForm_transport T.toLinearEquiv e Φ.toLinearMap
+  have hU := h.unitaryNormalization_transport T.toLinearEquiv e Φ.toLinearMap
+  rw [← hc] at hσ hU
+  ext v
+  rw [ContinuousLinearEquiv.trans_apply, symplecticNormalization_apply,
+    symplecticNormalization_apply]
+  simp only [hσ, hU, LinearMap.comp_apply, ContinuousLinearEquiv.coe_toLinearEquiv,
+    LinearEquiv.coe_toLinearMap]
 
 end Tames
 
