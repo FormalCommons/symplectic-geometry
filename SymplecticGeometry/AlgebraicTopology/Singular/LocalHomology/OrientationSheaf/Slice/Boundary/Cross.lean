@@ -92,7 +92,7 @@ include he
 /-- **A closed ball times a compact neighbourhood inside the product chart.** Let `z` be a point
 of the slice in the source of `e`, and `K` a compact neighbourhood of `z` in `C`, with `T`
 Hausdorff. Then `K` contains a compact neighbourhood `K₁` of `z` in `C` such that, for some
-`r > 0`, the product of the closed ball of radius `r` about `0` in `F` with `K₁` lies in the
+`r > 0`, the product `closedBall 0 r ×ˢ K₁`, with the ball taken in `F`, lies in the
 source of the product chart up to the boundary. -/
 theorem exists_closedBall_prod_subset_productChartWithBoundary_source [T2Space T] {z : C}
     (hz : (z : T) ∈ e.source) {K : Set C} (hK : IsCompact K) (hKz : K ∈ 𝓝 z) :
@@ -145,7 +145,7 @@ variable (k : Type w) [CommRing k]
   (h : IsNormalCoordinate I I' ν C) (he : IsNormalSliceChart I I' ν C e) [Nonempty C]
 
 /-- **The cross product carried into `T` by the product chart up to the boundary.** Let `D` be
-the closed ball of radius `r ≥ 0` about `0` in `F` and `K` a compact subset of the slice with
+`closedBall 0 r` in `F`, for some `r ≥ 0`, and `K` a compact subset of the slice with
 `D ×ˢ K` inside the source of the product chart `Ψ` up to the boundary, and let
 `K' = Ψ '' (D ×ˢ K)`. With the charts `IsNormalCoordinate.chartedSpace` of the slice, this is the
 map `H_p(F, F ∖ {0}; k) ⊗ H_q(C, (C ∖ K) ∪ ∂C; k) ⟶ H_n(T, (T ∖ K') ∪ ∂T; k)`, for
