@@ -145,9 +145,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
           (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val)),
       (∀ z, (SA z).IsBalanced η) → (∀ z, (SA z).IsAttached (SA z).sphere) →
       ∀ (fA : ∀ z, (SA z).ι → T.ι),
-      (∀ z, ∀ j ≠ (SA z).root, T.w (fA z j) = (SA z).w j) →
-      (∀ z i j, (SA z).parent j = Option.some i → T.parent (fA z j) = Option.some (fA z i)) →
-      (∀ z j, u (fA z j) = (SA z).sphere j) →
+      (∀ z, T.IsLevelMap u (SA z).toBubbleLevelTree (SA z).sphere (fA z)) →
       ∀ (SB : (z : {z // z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹}) →
         SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
           (fun ν y ↦ (x ν).sphereMap (a ν).property
@@ -156,9 +154,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
       (∀ z, (SB z).IsBalanced η) → (∀ z, (SB z).IsAttached (SB z).sphere) →
       ∀ (fB : ∀ z, (SB z).ι → T.ι),
       (∀ z, T.w (fB z (SB z).root) = equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) →
-      (∀ z, ∀ j ≠ (SB z).root, T.w (fB z j) = (SB z).w j) →
-      (∀ z i j, (SB z).parent j = Option.some i → T.parent (fB z j) = Option.some (fB z i)) →
-      (∀ z j, u (fB z j) = (SB z).sphere j) →
+      (∀ z, T.IsLevelMap u (SB z).toBubbleLevelTree (SB z).sphere (fB z)) →
       (∀ c, T.parent c = Option.some T.root →
         (∃ z ∈ L.affine.Z, ‖equivRealProdCLM.symm z‖ < L.r ∧ T.w c = z) ∨
         ∃ z ∈ L.atInfty.Z, ‖equivRealProdCLM.symm z‖ < L.r⁻¹ ∧
@@ -185,14 +181,14 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
   obtain ⟨δB, hδB, hB⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨fun b ↦ min (δA b) (δB b), fun b ↦ lt_min (hδA b) (hδB b), fun x a κ _ b hab g hg g'
-    hg' v hv δ η L hη hL0 T u hu SA hSAb hSAa fA hfAw hfAp hfAu SB hSBb hSBa fB hfBr hfBw hfBp
-    hfBu hTr ↦ ?_⟩
+    hg' v hv δ η L hη hL0 T u hu SA hSAb hSAa fA hfA SB hSBb hSBa fB hfBr hfB
+    hTr ↦ ?_⟩
   -- The trees at the bubbling points of the chart at `∞`, as
   -- `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z` takes them.
   have hSB (z : {z // z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹}) :=
     hB hab hg hg' hv L (hη.trans_le (min_le_right _ _)) z.property.1
       (equivRealProdCLM.symm.map_ne_zero_iff.2 (ne_of_mem_of_not_mem z.property.1 hL0))
-      z.property.2 T (SB z) (hSBb _) (hSBa _) (hfBr _) (hfBw _) (hfBp _) (hfBu _)
+      z.property.2 T (SB z) (hSBb _) (hSBa _) (hfBr _) (hfB _)
   refine ⟨fun z ↦ (hSB z).1, fun y hy ↦ ?_⟩
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   have hind : IsInducing e := (he.continuous.isClosedEmbedding he_inj).isInducing
@@ -217,7 +213,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
     rfl | ⟨z, hz, rfl⟩ | ⟨z, hz, rfl⟩ | ⟨w, rfl, hwA, hwB, hw⟩
   · exact ⟨id, strictMono_id, fun k hk ↦ .inl hk⟩
   · obtain ⟨ψ', hψ', H⟩ := hA hab hg hg' hv L (hη.trans_le (min_le_left _ _)) hz.1 hz.2 T
-      (SA ⟨z, hz⟩) (hSAb _) (hSAa _) (hfAw _) (hfAp _) (hfAu _) hy hψ
+      (SA ⟨z, hz⟩) (hSAb _) (hSAa _) (hfA _) hy hψ
     exact ⟨ψ', hψ', fun k hk ↦ .inr (.inr (.inl ⟨⟨z, hz⟩, hk.comp hψ'.tendsto_atTop, H k hk⟩))⟩
   · obtain ⟨ψ', hψ', H⟩ := (hSB ⟨z, hz⟩).2 hy hψ
     exact ⟨ψ', hψ', fun k hk ↦ .inr (.inr (.inr ⟨⟨z, hz⟩, hk.comp hψ'.tendsto_atTop, H k hk⟩))⟩

@@ -425,6 +425,18 @@ theorem coe_coordComplexHomeomorph_symm_apply (s : OrderedTriangulation M) (x : 
   conv_rhs => rw [← s.coordComplexHomeomorph.apply_symm_apply x]
   rw [coord_coordComplexHomeomorph_apply]
 
+/-- **A map of vertices that realizes a map of spaces carries faces to faces.** If the barycentric
+coordinates of `f x` are those of `x` pushed forward along an injective map of vertices `g`, then
+`g` maps each face of the triangulating complex of `s` to a face of that of `t`. -/
+theorem map_le_of_e_symm_apply_val {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} {g : s.ι → t.ι} (hg : Function.Injective g)
+    (hf : ∀ x, (t.e.symm (f x)).val = Finsupp.mapDomain g (s.e.symm x).val) :
+    s.K.toPreAbstractSimplicialComplex.map g ≤ t.K.toPreAbstractSimplicialComplex := by
+  rintro _ ⟨σ, hσ, rfl⟩
+  obtain ⟨y, hy⟩ := exists_support_eq hσ
+  have h := support_mem _ (t.e.symm (f (s.e y)))
+  rwa [hf, Homeomorph.symm_apply_apply, Finsupp.mapDomain_support_of_injective hg, hy] at h
+
 /-! ### Piecewise-linear maps -/
 
 /-- A map `f : M → N` is **piecewise linear** for the ordered triangulations `s` of `M` and `t`

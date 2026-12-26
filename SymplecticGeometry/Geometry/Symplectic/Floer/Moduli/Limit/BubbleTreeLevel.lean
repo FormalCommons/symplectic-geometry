@@ -252,21 +252,22 @@ theorem isLevelOrNeckLimit_compStrictMono_iff {χ : ℕ → ℕ} (hχ : StrictMo
 
 /-- **A placement through one map of levels is a placement through another.** Let `f'` send the
 levels of `S` to those of a tree `T'` with spheres `U'`, keeping the points of the levels other
-than the root and the parent relation, and carrying the sphere of each `f' j` to that of `f j`.
-Points placed in `T` through `f` are placed in `T'` through `f'`. With `T = S.toBubbleLevelTree`
-and `f = id`, a placement in the levels of `S` is a placement in a tree that carries them. -/
+than the root and the parent relation, the sphere of each `f' j` being that of `f j`
+(`Floer.BubbleLevelTree.IsLevelMap`, for the spheres `U ∘ f` of the levels of `S`). Points
+placed in `T` through `f` are placed in `T'` through `f'`. With `T = S.toBubbleLevelTree` and
+`f = id`, a placement in the levels of `S` is a placement in a tree that carries them. -/
 theorem IsLevelOrNeckLimit.map (h : S.IsLevelOrNeckLimit T U f φ Y v) {p' : ℝ × ℝ}
     {T' : SymplecticGeometry.Floer.BubbleLevelTree p'} {U' : T'.ι → OnePoint ℂ → M}
-    {f' : S.ι → T'.ι} (hfw : ∀ j ≠ S.root, T'.w (f' j) = S.w j)
-    (hfp : ∀ i j, S.parent j = Option.some i → T'.parent (f' j) = Option.some (f' i))
-    (hfU : ∀ j, U' (f' j) = U (f j)) : S.IsLevelOrNeckLimit T' U' f' φ Y v := by
+    {f' : S.ι → T'.ι} (hf : T'.IsLevelMap U' S.toBubbleLevelTree (U ∘ f) f') :
+    S.IsLevelOrNeckLimit T' U' f' φ Y v := by
+  have hfU (j : S.ι) : U' (f' j) = U (f j) := by rw [hf.sphere_eq, Function.comp_apply]
   rw [isLevelOrNeckLimit_iff] at h ⊢
   rcases h with ⟨i, q, hq, hi, hv⟩ | ⟨hr, hv⟩ | ⟨i, j, hij, -, -, hi, hj, hvi, hvj⟩
   · exact .inl ⟨i, q, hq, hi, (hfU i).symm ▸ hv⟩
   · exact .inr (.inl ⟨hr, (hfU _).symm ▸ hv⟩)
   · have hj₀ : j ≠ S.root := fun h ↦ by simp [h] at hij
-    exact .inr (.inr ⟨i, j, hij, hfp i j hij, hfw j hj₀, hi, hj, (hfU i).symm ▸ hvi,
-      (hfU j).symm ▸ hvj⟩)
+    exact .inr (.inr ⟨i, j, hij, hf.parent_eq j i hij, hf.w_eq j hj₀, hi, hj,
+      (hfU i).symm ▸ hvi, (hfU j).symm ▸ hvj⟩)
 
 /-- **The level or neck data of a placement.** Let `f` send the levels of `S` to those of `T`,
 keeping the points of the levels other than the root, and let every child of a level `f i` in
