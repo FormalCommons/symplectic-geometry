@@ -216,6 +216,15 @@ theorem periodic_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) :
     Function.Periodic (σ.vertexH i) 1 :=
   σ.periodic _
 
+/-- Every `1`-periodic orbit of the field of `-σ.vertexH i`, the Hamiltonian of the vertex `i` with
+the sign of the family, is nondegenerate: its starting point is a nondegenerate fixed point of the
+time-one map. -/
+theorem isNondegenerateFixedPt_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1))
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH i t)) 1) :
+    IsNondegenerateFixedPt I
+      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH i t)) 0 1) (γ.val 0) :=
+  σ.nondegenerate i _ γ.property
+
 /-- A two-form that carries a family of Floer data is nondegenerate, since it tames the almost
 complex structures of the family. -/
 theorem isNondegenerate (σ : JHSimplex ω n) : ω.IsNondegenerate :=

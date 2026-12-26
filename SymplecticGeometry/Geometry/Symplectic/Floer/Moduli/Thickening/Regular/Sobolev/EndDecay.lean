@@ -138,18 +138,6 @@ theorem eventually_isComplexLinearMap_perturbedMFDeriv_atBot :
 
 /-! ### Exponential decay at the ends -/
 
-omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
-/-- Every `1`-periodic orbit of the field of `-σ.vertexH v`, the Hamiltonian of a vertex `v`,
-is nondegenerate: its starting point is a nondegenerate fixed point of the time-one map. -/
-private theorem isNondegenerateFixedPt_vertex (v : Fin (n + 1))
-    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH v t)) 1) :
-    IsNondegenerateFixedPt I
-      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH v t)) 0 1)
-      (γ.val 0) := by
-  have h := σ.nondegenerate v
-  simp only [← JHSimplex.vertexH_def] at h
-  exact h _ γ.property
-
 /-- **Exponential `C²` convergence at the positive end of a cylinder of a thickened
 trajectory.** Let `γ = (x.orbit i.succ).2` be the orbit at the positive end of the cylinder `i`.
 For every `t₀` there are `ρ > 0`, `κ > 0` and `C` such that, with `φ` the extended chart at
@@ -172,7 +160,7 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop
     (σ.compatible_vertexJ _)
     (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2
-    (x.tendsto_cylinderMap_atTop_nhds i) (isNondegenerateFixedPt_vertex _ _) t₀
+    (x.tendsto_cylinderMap_atTop_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) t₀
 
 /-- **Exponential `C²` convergence at the negative end of a cylinder of a thickened
 trajectory.** Let `γ = (x.orbit i.castSucc).2` be the orbit at the negative end of the cylinder
@@ -198,7 +186,7 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atBot
     (σ.compatible_vertexJ _)
     (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2
-    (x.tendsto_cylinderMap_atBot_nhds i) (isNondegenerateFixedPt_vertex _ _) t₀
+    (x.tendsto_cylinderMap_atBot_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) t₀
 
 end SymplecticGeometry.Floer.ThickenedTrajectory
 
