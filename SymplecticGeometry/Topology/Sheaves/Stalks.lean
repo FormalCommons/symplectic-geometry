@@ -10,6 +10,7 @@ public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Stalks.Pullback
+public import SymplecticGeometry.Topology.Sheaves.Pushforward
 import Mathlib.CategoryTheory.Filtered.Final
 import SymplecticGeometry.CategoryTheory.Limits.Final
 
@@ -82,7 +83,9 @@ sheaves of abelian groups, and the proof follows it.
 * `TopCat.Sheaf.pullbackPushforwardUnit`: the unit `F ⟶ f_* f^* F` of the adjunction between
   Mathlib's sheaf pullback and sheaf pushforward, on underlying presheaves, with its naturality
   `TopCat.Sheaf.pullbackPushforwardUnit_naturality` and its description
-  `TopCat.Sheaf.pullbackPushforwardUnit_eq` through the presheaf adjunction and sheafification;
+  `TopCat.Sheaf.pullbackPushforwardUnit_eq` through the presheaf adjunction and sheafification,
+  and its components as those of the unit read through `TopCat.Sheaf.pushforwardObjObjIso`
+  (`TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom`);
   morphisms out of `f^* F` are determined by their composites with it
   (`TopCat.Sheaf.pullback_hom_ext`).
 * `TopCat.Sheaf.germ_stalkPullbackIso_hom`, `TopCat.Sheaf.germ_stalkPullbackIso_inv`: Tau Ceti's
@@ -354,6 +357,21 @@ noncomputable def pullbackPushforwardUnit (f : X ⟶ Y) (F : Y.Sheaf A) :
 theorem pullbackPushforwardUnit_def (f : X ⟶ Y) (F : Y.Sheaf A) :
     pullbackPushforwardUnit f F = ((pullbackPushforwardAdjunction A f).unit.app F).hom :=
   (rfl)
+
+/-- The component over `U` of the unit `F ⟶ f_* f^* F` of the adjunction
+`TopCat.Sheaf.pullbackPushforwardAdjunction`, followed by the identification
+`TopCat.Sheaf.pushforwardObjObjIso` of the sections of `f_* f^* F` over `U` with those of `f^* F`
+over `f⁻¹ U`, is the component of `pullbackPushforwardUnit` over `U`. -/
+@[reassoc]
+theorem pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom
+    (f : X ⟶ Y) (F : Y.Sheaf A) (U : Opens Y) :
+    ((pullbackPushforwardAdjunction A f).unit.app F).hom.app (op U) ≫
+        (pushforwardObjObjIso f ((pullback A f).obj F) U).hom =
+      (pullbackPushforwardUnit f F).app (op U) := by
+  rw [pushforwardObjObjIso_hom_def, pullbackPushforwardUnit_def]
+  -- the identity is that of the sections of `f^* F` over `f⁻¹ U`, which are those of
+  -- `f_* f^* F` over `U` only after unfolding the pushforward, so `simp` does not cancel it
+  exact Category.comp_id _
 
 /-- `pullbackPushforwardUnit` is natural in the sheaf: for a morphism `α : F ⟶ G` of sheaves on
 `Y`, the morphism `α` followed by the unit of `G` is the unit of `F` followed by the pushforward
