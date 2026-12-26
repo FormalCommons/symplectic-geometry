@@ -480,15 +480,13 @@ def mapRestrict (h : D ≤ D') (T : X.LowerSetPLTriangulation D) :
     (X.restrictLowerSetTriangulation h).StratifiedPLTriangulation
       fun x => X.stratum x.val.val :=
   StratifiedPLTriangulation.map T (X.lowerSetPLHomeomorphRestrict h) (OrderIso.refl X.Idx)
-    fun x =>
-      (X.stratum_lowerSetPLHomeomorphRestrict_apply h x).trans (OrderIso.refl_apply _).symm
+    (X.stratum_lowerSetPLHomeomorphRestrict_apply h)
 
 /-- The transport of `T` onto a closed piece of the union over `D'` is its transport along
 `lowerSetPLHomeomorphRestrict` and the identity of the strata. -/
 theorem mapRestrict_def (h : D ≤ D') (T : X.LowerSetPLTriangulation D) :
     T.mapRestrict h = StratifiedPLTriangulation.map T (X.lowerSetPLHomeomorphRestrict h)
-      (OrderIso.refl X.Idx) fun x =>
-      (X.stratum_lowerSetPLHomeomorphRestrict_apply h x).trans (OrderIso.refl_apply _).symm :=
+      (OrderIso.refl X.Idx) (X.stratum_lowerSetPLHomeomorphRestrict_apply h) :=
   (rfl)
 
 /-- The triangulation of the transport of `T` onto a closed piece of the union over `D'` is that
@@ -502,13 +500,17 @@ theorem mapRestrict_triangulation (h : D ≤ D') (T : X.LowerSetPLTriangulation 
 /-- The subcomplex of a stratum `u` in the transport of `T` onto a closed piece of the union over
 `D'` is the subcomplex of `u` in `T`. -/
 theorem mapRestrict_subcomplex (h : D ≤ D') (T : X.LowerSetPLTriangulation D) (u : X.Idx) :
-    (T.mapRestrict h).subcomplex u = T.subcomplex u := by
-  have hφ (x : X.stratum ⁻¹' (D : Set X.Idx)) :
-      X.stratum (X.lowerSetPLHomeomorphRestrict h x).val.val = OrderIso.refl X.Idx (X.stratum x) :=
-    (X.stratum_lowerSetPLHomeomorphRestrict_apply h x).trans (OrderIso.refl_apply _).symm
-  exact (T.map_subcomplex (t₁ := X.restrictLowerSetTriangulation h)
-    (stratum' := fun x => X.stratum x.val.val) _ _ hφ u).trans
-    (by rw [OrderIso.symm_refl, OrderIso.refl_apply])
+    (T.mapRestrict h).subcomplex u = T.subcomplex u :=
+  (rfl)
+
+/-- A simplex over the vertices of `T` lies in the subcomplex of a stratum `u` in the transport of
+`T` onto a closed piece of the union over `D'` exactly when it lies in the subcomplex of `u` in
+`T`. -/
+@[simp]
+theorem mem_mapRestrict_subcomplex_iff (h : D ≤ D') (T : X.LowerSetPLTriangulation D) (u : X.Idx)
+    (σ : Finset T.triangulation.ι) :
+    σ ∈ (T.mapRestrict h).subcomplex u ↔ σ ∈ T.subcomplex u :=
+  Iff.rfl
 
 /-- The transport of `T` onto a closed piece of the union over `D'` is chain-stratified exactly
 when `T` is. -/
@@ -578,13 +580,8 @@ theorem mem_mapFaceRestrict_subcomplex_iff (hs : s ∈ D') (T : (X.face s).PLTri
 theorem mapFaceRestrict_subcomplex_of_le (hs : s ∈ D') (T : (X.face s).PLTriangulation)
     {u : X.Idx} (hu : s ≤ u) :
     (T.mapFaceRestrict hs).subcomplex u =
-      (T.mapFaceRestrict hs).triangulation.K.toPreAbstractSimplicialComplex := by
-  refine le_antisymm ((T.mapFaceRestrict hs).subcomplex_le u) fun σ hσ => ?_
-  -- The complex of the transport is that of `T`, by the definitions of `mapOrderHom` and
-  -- `OrderedTriangulation.map`, which state it in no lemma.
-  change σ ∈ T.triangulation.K.toPreAbstractSimplicialComplex at hσ
-  rw [← T.subcomplex_top] at hσ
-  exact (T.mem_mapFaceRestrict_subcomplex_iff hs u σ).mpr ⟨⊤, hu, hσ⟩
+      (T.mapFaceRestrict hs).triangulation.K.toPreAbstractSimplicialComplex :=
+  T.mapOrderHom_subcomplex_of_le _ _ _ hu
 
 /-- The transport of a PL triangulation `T` of the face at `s` onto a closed piece of the union
 over `D'` is chain-stratified exactly when `T` is. -/
