@@ -125,7 +125,7 @@ theorem eventually_levelNormalCoord_chainLevelPoints_eq
       (negGradientFlow g hf (T (j + 1)) (w j)))
     (hv : deriv (fun s ↦ ℓ (pr ((D.B (j + 1)).readStable
       (negGradientFlow g hf s (negGradientFlow g hf (T (j + 1)) (w j)))))) 0 ≠ 0)
-    (hPk : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 (r n)),
+    (hPk : ∀ q ∈ paramCube (Icc 0 a₀) S (r n),
       pr ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H)
     {t₁ : ℝ} (hi : lv i = f (negGradientFlow g hf t₁ (w j)))
     {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
@@ -229,7 +229,7 @@ theorem exists_forall_levelNormalCoord_chainLevelPoints_eq
       (negGradientFlow g hf (T (j + 1)) (w j)))
     (hv : ∀ j < n, deriv (fun s ↦ ℓ j (pr j ((D.B (j + 1)).readStable
       (negGradientFlow g hf s (negGradientFlow g hf (T (j + 1)) (w j)))))) 0 ≠ 0)
-    (hPk : ∀ j (hj : j < n), ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 (r n)),
+    (hPk : ∀ j (hj : j < n), ∀ q ∈ paramCube (Icc 0 a₀) S (r n),
       pr j ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H j)
     {t : ℕ → ℝ} (hi : ∀ j < n, lv (i j) = f (negGradientFlow g hf (t j) (w j)))
     {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
