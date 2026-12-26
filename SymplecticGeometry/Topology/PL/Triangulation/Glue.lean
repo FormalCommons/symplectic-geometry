@@ -104,6 +104,9 @@ no equality of triangulations has to be transported.
   the glued triangulation give the points that they give in `s` and in `t`;
   `triangulation_e_vertex_glue_inl` and `triangulation_e_vertex_glue_inr` say the same with the
   vertex taken in the glued complex.
+* `SymplecticGeometry.OrderedTriangulation.GlueData.realizes_inl`,
+  `SymplecticGeometry.OrderedTriangulation.GlueData.realizes_inr`: the maps `inl` and `inr φ` of
+  vertices realize the inclusions of `A` and of `B` into `M` in barycentric coordinates.
 * `SymplecticGeometry.OrderedTriangulation.GlueData.stratum_le_iff_map_inl_sup_map_inr`: the
   images of families of subcomplexes that triangulate the closed strata in `A` and in `B`
   triangulate the closed strata in `M`.
@@ -398,6 +401,16 @@ theorem triangulation_e_symm_coe_right_val (y : B) :
     D.triangulation.e.symm_apply_eq.mpr <| by
       rw [triangulation_e_realizationGlueInr, Homeomorph.apply_symm_apply]
   rw [this, coe_realizationGlueInr_apply_val]
+
+/-- The map `inl` of vertices realizes the inclusion of `A` into `M`, from `s` to the glued
+triangulation. -/
+theorem realizes_inl : D.s.Realizes D.triangulation inl ((↑) : A → M) :=
+  realizes_iff.mpr D.triangulation_e_symm_coe_left_val
+
+/-- The map `inr φ` of vertices realizes the inclusion of `B` into `M`, from `t` to the glued
+triangulation. -/
+theorem realizes_inr : D.t.Realizes D.triangulation (inr D.φ.toEquiv) ((↑) : B → M) :=
+  realizes_iff.mpr D.triangulation_e_symm_coe_right_val
 
 /-! ### The two pieces -/
 
