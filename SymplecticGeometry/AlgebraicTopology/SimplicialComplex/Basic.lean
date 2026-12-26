@@ -63,6 +63,9 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 * `PreAbstractSimplicialComplex.restrict_map_val`: relabeling a precomplex on a set `S` into the
   ambient type and restricting back to `S` gives it back; Tau Ceti's
   `PreAbstractSimplicialComplex.map_val_restrict` is the other composite.
+* `PreAbstractSimplicialComplex.vertices_map_restrict`,
+  `PreAbstractSimplicialComplex.isFull_map_restrict`: relabeling the restriction of `K` to a set
+  `S` into the ambient type gives the full subcomplex of `K` on the vertices of `K` in `S`.
 * `AbstractSimplicialComplex.RealizationCell.val_val_map`,
   `AbstractSimplicialComplex.RealizationCell.map_injective`: the vertices of the image of a cell
   under a simplicial map are the images of its vertices, and an injective simplicial map is
@@ -413,6 +416,19 @@ theorem restrict_map_val [DecidableEq ι] {S : Set ι} (L : PreAbstractSimplicia
 theorem map_val_restrict_le [DecidableEq ι] (K : PreAbstractSimplicialComplex ι) (S : Set ι) :
     (K.restrict S).map (Subtype.val : S → ι) ≤ K :=
   fun σ hσ ↦ ((mem_map_restrict_iff K S σ).mp hσ).1
+
+/-- The vertices of the relabeled restriction `(K.restrict S).map Subtype.val` are the vertices
+of `K` that lie in `S`. -/
+theorem vertices_map_restrict [DecidableEq ι] (K : PreAbstractSimplicialComplex ι) (S : Set ι) :
+    ((K.restrict S).map (Subtype.val : S → ι)).vertices = K.vertices ∩ S :=
+  Set.ext fun _ ↦ by simp [mem_vertices]
+
+/-- The relabeled restriction `(K.restrict S).map Subtype.val` is full in `K`: it is the full
+subcomplex of `K` spanned by the vertices of `K` in `S`. -/
+theorem isFull_map_restrict [DecidableEq ι] (K : PreAbstractSimplicialComplex ι) (S : Set ι) :
+    ((K.restrict S).map (Subtype.val : S → ι)).IsFull K :=
+  isFull_def.mpr fun _ hτ hτS ↦ (mem_map_restrict_iff K S _).mpr
+    ⟨hτ, hτS.trans ((vertices_map_restrict K S).trans_subset Set.inter_subset_right)⟩
 
 section AddSingletonsMap
 
