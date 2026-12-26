@@ -87,27 +87,22 @@ def hocolimConstIso :
       (((tensorRight G).mapHomologicalComplex _).obj
         (orderedSimplicialChainComplex (flagOrderComplex S) R)).extend
           (ComplexShape.embeddingUpIntLE 0) :=
-  (hocolimFunctor S _).mapIso (Functor.constComp _ G _).symm ≪≫ hocolimSingleIso _ ≪≫
+  hocolimMapIso (Functor.constComp _ G _).symm ≪≫ hocolimSingleIso _ ≪≫
     ((ComplexShape.embeddingUpIntLE 0).extendFunctor _).mapIso (constFlagComplexIso S R G)
 
--- `simp` does not rewrite the composite with `Iso.trans_hom`, since the source of
--- `hocolimSingleIso` is `hocolim` and not `(hocolimFunctor S _).obj`; so `rfl` unfolds `Iso.trans`
--- and `Functor.mapIso`, once `hocolimMap` is written as `(hocolimFunctor S _).map`.
 lemma hocolimConstIso_hom :
     (hocolimConstIso S R G).hom =
       hocolimMap (Functor.constComp _ G _).inv ≫ (hocolimSingleIso _).hom ≫
         HomologicalComplex.extendMap (constFlagComplexIso S R G).hom
           (ComplexShape.embeddingUpIntLE 0) := by
-  rw [← hocolimFunctor_map]
-  rfl
+  simp [hocolimConstIso]
 
 lemma hocolimConstIso_inv :
     (hocolimConstIso S R G).inv =
       HomologicalComplex.extendMap (constFlagComplexIso S R G).inv
           (ComplexShape.embeddingUpIntLE 0) ≫ (hocolimSingleIso _).inv ≫
         hocolimMap (Functor.constComp _ G _).hom := by
-  rw [← hocolimFunctor_map]
-  rfl
+  simp [hocolimConstIso]
 
 variable {S R G}
 
