@@ -726,9 +726,8 @@ theorem coord_eq_linearCombination_prismLevelOneMapOrderIso
   -- The coordinate vector of the first coordinate in `T` is the point with these coordinates.
   have hT : T.triangulation.coord (h.symm z).1 =
       Finsupp.linearCombination ℝ Geometry.SimplicialComplex.Vertex.val y.val := by
-    rw [← hΦ, ← r.toOrderedTriangulation.e.apply_symm_apply (Φ z),
-      r.coord_toOrderedTriangulation_e_apply,
-      Geometry.SimplicialComplex.Vertex.realizationToAmbient_realizationHomeomorph]
+    rw [← hΦ]
+    exact r.coord_eq_linearCombination (Φ z)
   -- `G` carries it to the coordinate vector of `z`, and keeps barycentric coordinates.
   have hz : ((z : range c) : X) = c ((h.symm z).1, Convexity.StdSimplex.single 1) := by
     conv_lhs => rw [← h.apply_symm_apply (z : range c)]
