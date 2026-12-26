@@ -14,7 +14,7 @@ public import TauCeti.Geometry.Symplectic.Transport
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
-import SymplecticGeometry.Topology.MetricSpace.Tube
+import SymplecticGeometry.Topology.Compactness.Periodic
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
 import TauCeti.Geometry.Symplectic.Floer.Chart
@@ -69,9 +69,9 @@ coordinates at `α`, smooth by the library's
 smooth by Mathlib's `ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`.
 
 Taming then holds near each `(t, 0)`, since it is an open condition along a continuous family
-(Tau Ceti's `TauCeti.SymplecticForm.Tames.eventually_of_continuousAt`). The library's tube lemma
-`IsCompact.exists_prod_ball_subset`, over the compact interval of one period, gives one radius for
-all `t` in that interval, and periodicity in `t` gives it for every `t`.
+(Tau Ceti's `TauCeti.SymplecticForm.Tames.eventually_of_continuousAt`), and the library's
+`Function.Periodic.exists_ball_forall_of_eventually`, the tube lemma over one period, gives one
+radius for every `t`.
 
 ## References
 
@@ -254,26 +254,16 @@ theorem exists_forall_tames_loopChartAlmostComplexStructure (J₀ : SmoothAlmost
     (h0 : ∀ t, σ.Tames (loopChartAlmostComplexStructure I J₀ κ t 0)) :
     ∃ r, 0 < r ∧ r < ρ ∧
       ∀ t, ∀ y ∈ closedBall (0 : F) r, σ.Tames (loopChartAlmostComplexStructure I J₀ κ t y) := by
-  set J := loopChartAlmostComplexStructure I J₀ κ
   have hcont := (contDiffOn_loopChartAlmostComplexStructure J₀ isOpen_ball hκ hinv).continuousOn
-  -- taming holds on a neighbourhood of `[0, c] × {0}`
-  have hO : uIcc 0 c ×ˢ {(0 : F)} ⊆ interior {p : ℝ × F | σ.Tames (J p.1 p.2)} := by
-    rintro ⟨t, y⟩ ⟨-, hy : y = 0⟩
-    subst hy
-    refine mem_interior_iff_mem_nhds.2 (SymplecticForm.Tames.eventually_of_continuousAt
-      (J := fun p : ℝ × F ↦ J p.1 p.2) (hcont.continuousAt ?_) (h0 t))
-    exact (isOpen_univ.prod isOpen_ball).mem_nhds ⟨mem_univ t, mem_ball_self hρ⟩
-  obtain ⟨ε, hε, hεO⟩ := isCompact_uIcc.exists_prod_ball_subset isOpen_interior hO
+  obtain ⟨ε, hε, hεJ⟩ := (periodic_loopChartAlmostComplexStructure J₀ hκper)
+    |>.exists_ball_forall_of_eventually hc fun t ↦
+      SymplecticForm.Tames.eventually_of_continuousAt
+        (J := fun p : ℝ × F ↦ loopChartAlmostComplexStructure I J₀ κ p.1 p.2)
+        (hcont.continuousAt ((isOpen_univ.prod isOpen_ball).mem_nhds
+          ⟨mem_univ t, mem_ball_self hρ⟩)) (h0 t)
   refine ⟨min (ε / 2) (ρ / 2), by positivity, (min_le_right _ _).trans_lt (half_lt_self hρ),
-    fun t y hy ↦ ?_⟩
-  -- by periodicity, `J t` is `J s` for some `s ∈ [0, c]`
-  obtain ⟨s, hs, hst⟩ : J t ∈ J '' uIcc 0 c := by
-    rw [← zero_add c, (periodic_loopChartAlmostComplexStructure J₀ hκper).image_uIcc hc 0]
-    exact mem_range_self t
-  have hyε : y ∈ ball (0 : F) ε :=
-    mem_ball.2 ((mem_closedBall.1 hy).trans_lt ((min_le_left _ _).trans_lt (half_lt_self hε)))
-  rw [← hst]
-  exact interior_subset (hεO (mk_mem_prod hs hyε))
+    fun t y hy ↦ hεJ t y ?_⟩
+  exact mem_ball.2 ((mem_closedBall.1 hy).trans_lt ((min_le_left _ _).trans_lt (half_lt_self hε)))
 
 end SymplecticGeometry.Floer
 
