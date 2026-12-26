@@ -302,8 +302,8 @@ setting of `productChartWithBoundaryCross`, in the degrees `b = dim F`, `a = dim
 interior `T°` of `T`. Then `productChartWithBoundaryCross` followed by the restriction to the local
 homology of `T` at `x` is the identity on the first factor tensored with the restriction to the
 local homology of the slice at `x` on the second, followed by the cross product at the point
-`(0, x)` with the coefficients multiplied by the left unitor (`localHomologyMulCrossAt`), the
-change of degree, the isomorphism `localHomologyProductChartIso` into the local homology of `T°`
+`(0, x)` with the coefficients multiplied by the left unitor (`localHomologyMulCrossAt`) in
+degree `b + a`, the isomorphism `localHomologyProductChartIso` into the local homology of `T°`
 at `x`, and the excision isomorphism of the inclusion `T° ⊆ T`. -/
 @[reassoc]
 theorem productChartWithBoundaryCross_comp_ofSubsetMap_id_eq_localHomologyProductChartIso
@@ -324,13 +324,21 @@ theorem productChartWithBoundaryCross_comp_ofSubsetMap_id_eq_localHomologyProduc
               (disjoint_left.1 I'.disjoint_interior_boundary ((h.mem_interior_iff x).2 hxT)))))
           (ModuleCat.of k k) (finrank ℝ E')) ≫
         localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom (0 : F) x (finrank ℝ F)
-          (finrank ℝ E') (finrank ℝ E) (he.finrank_eq_add hx).symm ≫
-        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C)))
-          (he.finrank_eq_add hx)) ≫
+          (finrank ℝ E') _ rfl ≫
         (he.localHomologyProductChartIso k x hx hxT).hom ≫
         (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
           (I.isOpenEmbedding_subtypeVal_interior T) ⟨x, hxT⟩ (finrank ℝ E)).hom := by
   let := h.chartedSpace
+  -- Pass to the cross product in degree `dim E`, the degree that the left side ends in.
+  have hcross : localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom (0 : F) x
+      (finrank ℝ F) (finrank ℝ E') _ rfl =
+      localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom (0 : F) x (finrank ℝ F)
+          (finrank ℝ E') (finrank ℝ E) (he.finrank_eq_add hx).symm ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C)))
+          (he.finrank_eq_add hx)) := by
+    rw [localHomologyMulCrossAt_eq_comp_eqToHom _ _ _ _ _ _ (he.finrank_eq_add hx).symm,
+      Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+  rw [hcross, Category.assoc]
   have hdB : x ∉ I'.boundary C :=
     disjoint_left.1 I'.disjoint_interior_boundary ((h.mem_interior_iff x).2 hxT)
   have h0 := mem_closedBall_self (x := (0 : F)) hr
