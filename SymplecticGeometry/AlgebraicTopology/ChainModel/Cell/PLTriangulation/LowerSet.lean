@@ -50,6 +50,20 @@ triangulations of the boundary with PL triangulations of `X.stratum ⁻¹' Iio �
 triangulating complex and the subcomplexes of the strata, and keeps chain-stratified
 triangulations chain-stratified, by the lemmas on `mapEquiv`.
 
+For lower sets `D ≤ D'`, the points of `X.stratum ⁻¹' D'` whose stratum lies in `D` form a
+closed subset of it (`SymplecticGeometry.PLCell.isClosed_preimage_val_preimage_lowerSet`). Its
+reference triangulation is the restriction of the reference triangulation over `D'` to the
+subcomplex over `D`, on the vertices of the subcomplex over `D'`
+(`SymplecticGeometry.PLCell.restrictLowerSetTriangulation`). The inclusion of `X.stratum ⁻¹' D`
+onto this piece is a piecewise-linear homeomorphism from the reference triangulation over `D`
+(`SymplecticGeometry.PLCell.lowerSetPLHomeomorphRestrict`), since composed with the inclusions
+into `X` both triangulations are piecewise linear into the triangulation of `X`. For a stratum
+`s ∈ D'`, the face `X.face s` is the union of the closed strata over `LowerSet.Iic s`, and its
+triangulation and the reference triangulation of that union both restrict the triangulation of
+`X` to the subcomplex of `s` (`SymplecticGeometry.PLCell.facePLHomeomorphLowerSetIic`); followed
+by the inclusion above, this carries the face onto the piece over `LowerSet.Iic s`
+(`SymplecticGeometry.PLCell.facePLHomeomorphRestrict`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.lowerSetSubcomplex`: the subcomplex of the triangulation of a cell
@@ -60,6 +74,13 @@ triangulations chain-stratified, by the lemmas on `mapEquiv`.
   boundary triangulation to the reference triangulation of `X.stratum ⁻¹' Iio ⊤`.
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.equivLowerSetIio`: PL triangulations of the
   boundary are PL triangulations of `X.stratum ⁻¹' Iio ⊤`, and conversely.
+* `SymplecticGeometry.PLCell.restrictLowerSetTriangulation`: the reference triangulation of the
+  points of the union over a lower set `D'` whose stratum lies in a smaller lower set `D`.
+* `SymplecticGeometry.PLCell.lowerSetPLHomeomorphRestrict`: the inclusion of the union over `D`
+  onto that piece, as a piecewise-linear homeomorphism.
+* `SymplecticGeometry.PLCell.facePLHomeomorphLowerSetIic`,
+  `SymplecticGeometry.PLCell.facePLHomeomorphRestrict`: the face at `s` as the union over
+  `LowerSet.Iic s`, and as the piece over `LowerSet.Iic s` of the union over `D'` for `s ∈ D'`.
 
 ## Main results
 
@@ -70,6 +91,11 @@ triangulations chain-stratified, by the lemmas on `mapEquiv`.
   `SymplecticGeometry.PLCell.lowerSetSubcomplex_bot`,
   `SymplecticGeometry.PLCell.lowerSetSubcomplex_sup`: `lowerSetSubcomplex` and the lattice
   operations on lower sets.
+* `SymplecticGeometry.PLCell.isClosed_preimage_val_preimage_lowerSet`,
+  `SymplecticGeometry.PLCell.mem_restrictLowerSetTriangulation_K_iff`: the piece over `D` of the
+  union over `D'` is closed, and the faces of its reference triangulation.
+* `SymplecticGeometry.PLCell.stratum_facePLHomeomorphRestrict_apply`: the inclusion of the face
+  at `s` onto its piece keeps the stratum of each point.
 
 ## References
 
@@ -279,6 +305,181 @@ one keeps the stratum of each point. -/
 theorem stratum_boundaryPLHomeomorphLowerSetIio_apply (x : X.boundary) :
     X.stratum (X.boundaryPLHomeomorphLowerSetIio x) = OrderIso.refl X.Idx (X.stratum x) :=
   congrArg X.stratum (X.coe_boundaryPLHomeomorphLowerSetIio_apply x)
+
+/-! ### The closed pieces of a union over a larger lower set -/
+
+section Pieces
+
+variable {X}
+
+open OrderedTriangulation (PLHomeomorph)
+
+/-- In the union of the closed strata of a cell over a lower set `D'`, the points whose stratum
+lies in a lower set `D` form a closed set. -/
+theorem isClosed_preimage_val_preimage_lowerSet (D' : LowerSet X.Idx) :
+    IsClosed (Subtype.val ⁻¹' (X.stratum ⁻¹' (D : Set X.Idx)) :
+      Set (X.stratum ⁻¹' (D' : Set X.Idx))) :=
+  (X.isStratification.isClosed_preimage D.lower).preimage continuous_subtypeVal
+
+variable {D} {D' : LowerSet X.Idx}
+
+/-- For lower sets `D ≤ D'`, the subcomplex over `D`, on the vertices of the subcomplex over
+`D'`, is a subcomplex of the triangulating complex of the reference triangulation over `D'`. -/
+theorem restrict_lowerSetSubcomplex_le (h : D ≤ D') :
+    (X.lowerSetSubcomplex D).restrict (X.lowerSetSubcomplex D').vertices ≤
+      (X.lowerSetTriangulation D').K.toPreAbstractSimplicialComplex := fun σ hσ =>
+  (X.mem_lowerSetTriangulation_K_iff D' σ).mpr <| X.lowerSetSubcomplex_mono h <|
+    (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).mp hσ
+
+variable (D D') in
+/-- The points of the union of the closed strata over a lower set `D'` whose stratum lies in a
+lower set `D` are the image, under the reference triangulation over `D'`, of the polyhedron of
+the subcomplex over `D` on the vertices of the subcomplex over `D'`. -/
+theorem preimage_val_preimage_lowerSet :
+    (Subtype.val ⁻¹' (X.stratum ⁻¹' (D : Set X.Idx)) : Set (X.stratum ⁻¹' (D' : Set X.Idx))) =
+      (X.lowerSetTriangulation D').e '' AbstractSimplicialComplex.realizationPolyhedron
+        (X.lowerSetTriangulation D').K
+        ((X.lowerSetSubcomplex D).restrict (X.lowerSetSubcomplex D').vertices) := by
+  ext x
+  refine (X.stratum_mem_iff_support_mem D x).trans ?_
+  rw [← map_support_lowerSetTriangulation_e_symm]
+  exact (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _).symm.trans
+    ((X.lowerSetTriangulation D').mem_image_e_realizationPolyhedron).symm
+
+/-- The **reference triangulation of a closed piece** of a union of closed strata: for lower sets
+`D ≤ D'` of the strata of a cell, the restriction of the reference triangulation over `D'` to
+the subcomplex over `D`, on the vertices of the subcomplex over `D'`. It triangulates the points
+of `X.stratum ⁻¹' D'` whose stratum lies in `D`. The body is exposed so that its vertices are,
+by definition, the vertices of that subcomplex, as for `lowerSetTriangulation`. -/
+@[expose]
+def restrictLowerSetTriangulation (h : D ≤ D') :
+    OrderedTriangulation (Subtype.val ⁻¹' (X.stratum ⁻¹' (D : Set X.Idx)) :
+      Set (X.stratum ⁻¹' (D' : Set X.Idx))) :=
+  (X.lowerSetTriangulation D').restrict _ (X.restrict_lowerSetSubcomplex_le h) _
+    (X.preimage_val_preimage_lowerSet D D')
+
+/-- The reference triangulation of a closed piece is the restriction of the reference
+triangulation over the larger lower set. -/
+theorem restrictLowerSetTriangulation_def (h : D ≤ D') :
+    X.restrictLowerSetTriangulation h =
+      (X.lowerSetTriangulation D').restrict _ (X.restrict_lowerSetSubcomplex_le h) _
+        (X.preimage_val_preimage_lowerSet D D') :=
+  (rfl)
+
+/-- A face of the reference triangulation of the closed piece over `D` of the union over `D'` is
+a set of its vertices that, as a set of vertices of the triangulation of the cell, is a face of
+the subcomplex over `D`. -/
+theorem mem_restrictLowerSetTriangulation_K_iff (h : D ≤ D')
+    (σ : Finset (X.restrictLowerSetTriangulation h).ι) :
+    σ ∈ (X.restrictLowerSetTriangulation h).K ↔
+      (σ.map (Function.Embedding.subtype _)).map (Function.Embedding.subtype _) ∈
+        X.lowerSetSubcomplex D :=
+  ((X.lowerSetTriangulation D').mem_restrict_K_iff _
+    (X.preimage_val_preimage_lowerSet D D') σ).trans
+    (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _)
+
+/-- The inclusion of the union of the closed strata over a lower set `D` into the union over a
+larger lower set `D'`, onto the points whose stratum lies in `D`, as a piecewise-linear
+homeomorphism from the reference triangulation over `D` to that of the closed piece. -/
+def lowerSetPLHomeomorphRestrict (h : D ≤ D') :
+    PLHomeomorph (X.lowerSetTriangulation D) (X.restrictLowerSetTriangulation h) where
+  toHomeomorph :=
+    { toFun x := ⟨⟨x.val, h x.property⟩, x.property⟩
+      invFun y := ⟨y.val.val, y.property⟩
+      left_inv _ := rfl
+      right_inv _ := rfl
+      continuous_toFun := by fun_prop
+      continuous_invFun := by fun_prop }
+  isPLMap := ((X.lowerSetTriangulation D').isPLMap_restrict_right_iff _
+    (X.preimage_val_preimage_lowerSet D D')).mpr
+    (isPLMap_lowerSetTriangulation_iff.mpr (X.isPLMap_lowerSetTriangulation_val D))
+
+/-- The inclusion of the union over `D` onto a closed piece of the union over `D'` does not move
+points of the cell. -/
+@[simp]
+theorem coe_coe_lowerSetPLHomeomorphRestrict_apply (h : D ≤ D')
+    (x : X.stratum ⁻¹' (D : Set X.Idx)) :
+    ((X.lowerSetPLHomeomorphRestrict h x : X.stratum ⁻¹' (D' : Set X.Idx)) : X) = x :=
+  (rfl)
+
+/-- The inverse of the inclusion of the union over `D` onto a closed piece of the union over `D'`
+does not move points of the cell. -/
+@[simp]
+theorem coe_lowerSetPLHomeomorphRestrict_symm_apply (h : D ≤ D')
+    (y : (Subtype.val ⁻¹' (X.stratum ⁻¹' (D : Set X.Idx)) :
+      Set (X.stratum ⁻¹' (D' : Set X.Idx)))) :
+    ((X.lowerSetPLHomeomorphRestrict h).symm y : X) = y := by
+  rw [← PLHomeomorph.coe_toHomeomorph_symm]
+  rfl
+
+/-- The inclusion of the union over `D` onto a closed piece of the union over `D'` keeps the
+stratum of each point. -/
+theorem stratum_lowerSetPLHomeomorphRestrict_apply (h : D ≤ D')
+    (x : X.stratum ⁻¹' (D : Set X.Idx)) :
+    X.stratum (X.lowerSetPLHomeomorphRestrict h x : X.stratum ⁻¹' (D' : Set X.Idx)) =
+      X.stratum x :=
+  congrArg X.stratum (X.coe_coe_lowerSetPLHomeomorphRestrict_apply h x)
+
+variable (X) in
+/-- The identity of points, from the face of a cell at `s`, with its triangulation, to the union
+of the closed strata below or at `s`, with its reference triangulation, as a piecewise-linear
+homeomorphism: the restriction of the identity of the cell, since both triangulations restrict
+the triangulation of the cell to the subcomplex of `s` (`lowerSetSubcomplex_Iic`). -/
+def facePLHomeomorphLowerSetIic (s : X.Idx) :
+    PLHomeomorph (X.face s).triangulation (X.lowerSetTriangulation (LowerSet.Iic s)) :=
+  (PLHomeomorph.refl X.triangulation).restrict (X.subcomplex_le s) (X.preimage_Iic s)
+    (X.lowerSetSubcomplex_le _) (X.preimage_lowerSet _) fun x => by
+      rw [PLHomeomorph.coe_refl, id, LowerSet.coe_Iic]
+
+/-- The identity of points from the face at `s` to the union of the closed strata below or at `s`
+does not move points. -/
+theorem coe_facePLHomeomorphLowerSetIic_apply {s : X.Idx} (x : X.face s) :
+    (X.facePLHomeomorphLowerSetIic s x : X) = x.val :=
+  (PLHomeomorph.coe_restrict_apply _ _ _ _ _ _ x).trans
+    (congrFun (PLHomeomorph.coe_refl _) _)
+
+/-- The inverse of the identity of points from the face at `s` to the union of the closed strata
+below or at `s` does not move points. -/
+theorem coe_facePLHomeomorphLowerSetIic_symm_apply {s : X.Idx}
+    (x : X.stratum ⁻¹' (LowerSet.Iic s : Set X.Idx)) :
+    ((X.facePLHomeomorphLowerSetIic s).symm x).val = x :=
+  (PLHomeomorph.coe_restrict_symm_apply _ _ _ _ _ _ x).trans
+    (by rw [PLHomeomorph.refl_symm, PLHomeomorph.coe_refl, id])
+
+/-- The inclusion of the face of a cell at a stratum `s` of a lower set `D'` onto the closed
+piece of the union over `D'` of the points whose stratum lies below or at `s`, as a
+piecewise-linear homeomorphism from the triangulation of the face to the reference triangulation
+of that piece: the identity of points `facePLHomeomorphLowerSetIic` followed by
+`lowerSetPLHomeomorphRestrict`. -/
+def facePLHomeomorphRestrict {s : X.Idx} (hs : s ∈ D') :
+    PLHomeomorph (X.face s).triangulation
+      (X.restrictLowerSetTriangulation (LowerSet.Iic_le.mpr hs)) :=
+  (X.facePLHomeomorphLowerSetIic s).trans (X.lowerSetPLHomeomorphRestrict _)
+
+/-- The inclusion of the face at `s` onto a closed piece of the union over `D'` does not move
+points of the cell. -/
+theorem coe_coe_facePLHomeomorphRestrict_apply {s : X.Idx} (hs : s ∈ D') (x : X.face s) :
+    ((X.facePLHomeomorphRestrict hs x : X.stratum ⁻¹' (D' : Set X.Idx)) : X) = x.val := by
+  rw [facePLHomeomorphRestrict, PLHomeomorph.trans_apply,
+    coe_coe_lowerSetPLHomeomorphRestrict_apply, coe_facePLHomeomorphLowerSetIic_apply]
+
+/-- The inverse of the inclusion of the face at `s` onto a closed piece of the union over `D'`
+does not move points of the cell. -/
+theorem coe_facePLHomeomorphRestrict_symm_apply {s : X.Idx} (hs : s ∈ D')
+    (y : (Subtype.val ⁻¹' (X.stratum ⁻¹' (LowerSet.Iic s : Set X.Idx)) :
+      Set (X.stratum ⁻¹' (D' : Set X.Idx)))) :
+    ((X.facePLHomeomorphRestrict hs).symm y).val = y := by
+  rw [facePLHomeomorphRestrict, PLHomeomorph.symm_trans_apply,
+    coe_facePLHomeomorphLowerSetIic_symm_apply, coe_lowerSetPLHomeomorphRestrict_symm_apply]
+
+/-- The stratum in the cell of the image of a point of the face at `s` under the inclusion onto
+a closed piece of the union over `D'` is the stratum of the point in the face. -/
+theorem stratum_facePLHomeomorphRestrict_apply {s : X.Idx} (hs : s ∈ D') (x : X.face s) :
+    X.stratum (X.facePLHomeomorphRestrict hs x : X.stratum ⁻¹' (D' : Set X.Idx)) =
+      ((X.face s).stratum x).val := by
+  rw [coe_coe_facePLHomeomorphRestrict_apply, face_stratum]
+
+end Pieces
 
 namespace BoundaryPLTriangulation
 
