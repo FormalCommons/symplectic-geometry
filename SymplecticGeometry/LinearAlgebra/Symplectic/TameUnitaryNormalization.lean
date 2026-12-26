@@ -386,8 +386,7 @@ theorem continuousWithinAt_complexModule_smul {J : X → AlmostComplexStructure 
   have hJv := hJ.clm_apply hv
   simp only [LinearMap.coe_toContinuousLinearMap'] at hJv
   simp only [complexModule_smul_def]
-  exact ((Complex.continuous_re.continuousAt.comp_continuousWithinAt hc).smul hv).add
-    ((Complex.continuous_im.continuousAt.comp_continuousWithinAt hc).smul hJv)
+  exact (hc.re.smul hv).add (hc.im.smul hJv)
 
 end TauCeti.AlmostComplexStructure
 
@@ -412,13 +411,10 @@ theorem continuousWithinAt_hermitianCore_inner (hτ : ∀ x, (ω x).Tames (J x))
   have hev {a b : X → V} (ha : ContinuousWithinAt a s x₀) (hb : ContinuousWithinAt b s x₀) :
       ContinuousWithinAt (fun x ↦ ω x (a x) (b x)) s x₀ := by
     simpa only [LinearMap.toContinuousBilinearMap_apply] using (hω.clm_apply ha).clm_apply hb
-  have hofReal {f : X → ℝ} (hf : ContinuousWithinAt f s x₀) :
-      ContinuousWithinAt (fun x ↦ (f x : ℂ)) s x₀ :=
-    Complex.continuous_ofReal.continuousAt.comp_continuousWithinAt hf
   simp only [Tames.hermitianCore_inner]
-  exact (hofReal (((hev hv (happ hw)).add (hev hw (happ hv))).div_const 2)).add
+  exact (((hev hv (happ hw)).add (hev hw (happ hv))).div_const 2).ofReal.add
     (continuousWithinAt_const.mul
-      (hofReal (((hev hv hw).add (hev (happ hv) (happ hw))).div_const 2)))
+      (((hev hv hw).add (hev (happ hv) (happ hw))).div_const 2).ofReal)
 
 variable (hτ : ∀ x, (ω x).Tames (J x))
   (hω : ContinuousWithinAt (fun x ↦ (ω x).toBilinForm.toContinuousBilinearMap) s x₀)
@@ -442,10 +438,8 @@ theorem continuousWithinAt_gramSchmidt {f : ι → X → V}
         @inner ℂ V (hτ x).hermitianCore.toInner ((hτ x).gramSchmidt (fun i ↦ f i x) i) (f j x) /
           ((@inner ℂ V (hτ x).hermitianCore.toInner ((hτ x).gramSchmidt (fun i ↦ f i x) i)
             ((hτ x).gramSchmidt (fun i ↦ f i x) i)).re : ℂ)) s x₀ := by
-      have hd := Complex.continuous_ofReal.continuousAt.comp_continuousWithinAt
-        (Complex.continuous_re.continuousAt.comp_continuousWithinAt
-          (continuousWithinAt_hermitianCore_inner hτ hω hJ (ih i hi) (ih i hi)))
-      exact (continuousWithinAt_hermitianCore_inner hτ hω hJ (ih i hi) (hf j)).div hd
+      exact (continuousWithinAt_hermitianCore_inner hτ hω hJ (ih i hi) (hf j)).div
+        (continuousWithinAt_hermitianCore_inner hτ hω hJ (ih i hi) (ih i hi)).re.ofReal
         (Complex.ofReal_ne_zero.2 ((hτ x₀).re_inner_gramSchmidt_self_pos hli i).ne')
     refine ((hf j).sub (tendsto_finsetSum (Iio j) fun i hi ↦
       AlmostComplexStructure.continuousWithinAt_complexModule_smul hJ (hc i (mem_Iio.1 hi))
@@ -462,8 +456,7 @@ theorem continuousWithinAt_gramSchmidtNormed {f : ι → X → V}
     ContinuousWithinAt (fun x ↦ (hτ x).gramSchmidtNormed (fun i ↦ f i x) j) s x₀ := by
   have hg := continuousWithinAt_gramSchmidt hτ hω hJ hf hli j
   have hpos := (hτ x₀).re_inner_gramSchmidt_self_pos hli j
-  have hre := Complex.continuous_re.continuousAt.comp_continuousWithinAt
-    (continuousWithinAt_hermitianCore_inner hτ hω hJ hg hg)
+  have hre := (continuousWithinAt_hermitianCore_inner hτ hω hJ hg hg).re
   refine ((hre.sqrt.inv₀ (Real.sqrt_pos.2 hpos).ne').smul hg).congr (fun x _ ↦ ?_) ?_ <;>
   exact Tames.gramSchmidtNormed_eq_smul _ _ j
 
