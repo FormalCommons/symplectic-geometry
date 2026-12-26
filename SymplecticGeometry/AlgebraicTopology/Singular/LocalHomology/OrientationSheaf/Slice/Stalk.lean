@@ -360,17 +360,8 @@ theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_
           (fun _ hp ↦ hUs hp) _ (fun _ ↦ he.coe_productChartInterior_apply _))
         (finrank ℝ E) := by
   have : Nonempty C := ⟨x⟩
-  -- excision onto `U` is the inclusion `U ⊆ W` followed by excision onto `W`
-  have h : (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hU.isOpenEmbedding_subtypeVal
-      ⟨((0 : F), x), hxU⟩ (finrank ℝ E)).hom =
-      localHomologyMap (ModuleCat.of k k) _
-          (ContinuousMap.preimage_inclusion_singleton hUs ⟨((0 : F), x), hxU⟩).le _ ≫
-        (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-          he.productChart.open_source.isOpenEmbedding_subtypeVal
-          ⟨((0 : F), x), he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩⟩ _).hom := by
-    simp only [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyMap_comp]
-    exact localHomologyMap_congr _ (ContinuousMap.ext fun _ ↦ rfl) _ _
-  rw [h, Category.assoc,
+  rw [localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal_of_subset _ _
+      he.productChart.open_source.isOpenEmbedding_subtypeVal hUs, Category.assoc,
     he.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom,
     localHomologyMap_comp]
 

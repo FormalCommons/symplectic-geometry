@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transition
 import TauCeti.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.Flow.Transition
 import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
@@ -68,10 +69,6 @@ coordinate and the stable set. No nondegeneracy of `c` is needed for this.
 
 ## Main results
 
-* `SymplecticGeometry.flowTransition_neg_mgradient_mem_iff`: a transition of the negative gradient
-  flow keeps each point in, and out of, every set that the flow leaves invariant.
-* `SymplecticGeometry.flowTransition_neg_mgradient_mem_orbit`: a transition of the negative
-  gradient flow sends each point to a point of its orbit.
 * `SymplecticGeometry.setOf_flowTransition_neg_mgradient_extChartAt_symm_eventuallyEq`: near `z`,
   a transition of the negative gradient flow carries back a description of an invariant set near
   the point that the flow takes `z` to.
@@ -114,63 +111,6 @@ open Bundle Filter Function Metric Set Topology TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
-
-/-- **A transition of the negative gradient flow keeps invariant sets.** The transition
-`flowTransition (-∇f) h t z` moves each point `y` along its own orbit, so for every set `s` that
-the negative gradient flow leaves invariant, its value at `y` lies in `s` exactly when `y` does. -/
-theorem flowTransition_neg_mgradient_mem_iff {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
-    [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
-    (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
-    {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {s : Set M}
-    (hs : IsInvariant (negGradientFlow g hf) s) (h : M → ℝ) (t : ℝ) (z : M) {y : M} :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    flowTransition (-mgradient 𝓘(ℝ, E) f) h t z y ∈ s ↔ y ∈ s := by
-  rw [flowTransition_apply, flowOf_neg_mgradient_eq_negGradientFlow g hf]
-  exact hs.flow_apply_mem_iff _
-
-/-- **A transition of the negative gradient flow moves each point along its orbit.** For every
-`h : M → ℝ`, time `t` and base point `z`, the transition `flowTransition (-∇f) h t z` sends each
-point `y` to a point of the orbit of `y` under the negative gradient flow. -/
-theorem flowTransition_neg_mgradient_mem_orbit {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
-    [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
-    (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
-    {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (h : M → ℝ) (t : ℝ) (z y : M) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    flowTransition (-mgradient 𝓘(ℝ, E) f) h t z y ∈ (negGradientFlow g hf).orbit y := by
-  rw [flowTransition_apply, flowOf_neg_mgradient_eq_negGradientFlow g hf]
-  exact ⟨_, rfl⟩
-
-/-- **A transition of the negative gradient flow sends its base point along the flow.** If the
-negative gradient flow carries `z` to `p` at time `τ`, then for every `h : M → ℝ` the transition
-`flowTransition (-∇f) h τ z` sends `z` to `p`. -/
-theorem flowTransition_neg_mgradient_self_of_negGradientFlow_eq {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {M : Type*}
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
-    (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
-    {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (h : M → ℝ) {τ : ℝ} {z p : M}
-    (hz : negGradientFlow g hf τ z = p) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    flowTransition (-mgradient 𝓘(ℝ, E) f) h τ z z = p := by
-  rw [flowTransition_self, flowOf_neg_mgradient_eq_negGradientFlow g hf, hz]
-
-/-- **A transition of the negative gradient flow is continuous at its base point.** If the
-negative gradient flow carries `z` to `p` at time `τ`, then for every `h : M → ℝ` the transition
-`flowTransition (-∇f) h τ z` tends to `p` at `z`. -/
-theorem tendsto_flowTransition_neg_mgradient {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {M : Type*}
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
-    (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
-    {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (h : M → ℝ) {τ : ℝ} {z p : M}
-    (hz : negGradientFlow g hf τ z = p) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    Tendsto (flowTransition (-mgradient 𝓘(ℝ, E) f) h τ z) (𝓝 z) (𝓝 p) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hv := contMDiff_neg_mgradient_one hf
-  rw [← flowTransition_neg_mgradient_self_of_negGradientFlow_eq g hf h hz]
-  exact (continuousAt_flowTransition hv
-    ((isCompleteVectorField_of_compactSpace hv).mem_flowDomain _ _)).tendsto
 
 /-- **A transition of the negative gradient flow carries a local description of an invariant set
 back along the flow.** Let the negative gradient flow carry `z` at time `τ` to `p`, and let a

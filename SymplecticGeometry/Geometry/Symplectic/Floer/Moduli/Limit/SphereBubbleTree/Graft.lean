@@ -276,10 +276,7 @@ structure IsBubbleLevelTreeOf (L : SphereBubbleTreeLimit e δ η x v g) (T : Bub
   bubbling points of both charts. -/
   sum_energy : ∑ a, ω.energy (σ.J L.b₀)
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (complexCurveOrientation ℂ (OnePoint ℂ)) (u a) =
-    ω.energy (σ.J L.b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
-      ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z)
+      (complexCurveOrientation ℂ (OnePoint ℂ)) (u a) = L.totalEnergy
   /-- Every child of the root is found at a bubbling point of the affine chart in the disc of
   radius `L.r`, or at `1 / z` for a bubbling point `z` of the chart at `∞` in the disc of radius
   `L.r⁻¹`. -/
@@ -315,7 +312,7 @@ Let `L` be a `SphereBubbleTreeLimit` that does not bubble at `∞`. There are a 
 levels `T`, pinned at `0`, and spheres `u` of its levels that form a tree of `L` with its trees at
 the bubbling points (`IsBubbleLevelTreeOf`). The total energy of these spheres, in
 `IsBubbleLevelTreeOf.sum_energy`, is the limit of the energies of the components
-(`SphereBubbleTreeLimit.tendsto_sphereEnergy`). -/
+(`SphereBubbleTreeLimit.tendsto_sphereEnergy_totalEnergy`). -/
 theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
     (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) :
     ∃ (T : BubbleLevelTree 0) (u : T.ι → OnePoint ℂ → M), L.IsBubbleLevelTreeOf T u := by
@@ -385,7 +382,7 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
           (by simpa [u, w] using hu)
       · exact (SB z).two_le_natCard_of_sphere_eq j ((hSB z).2.1.two_le_card j)
           (by simpa [u, w] using hu)
-  · rw [BubbleLevelTree.sum_graftSphere, Fintype.sum_sum_type,
+  · rw [totalEnergy_def, BubbleLevelTree.sum_graftSphere, Fintype.sum_sum_type,
       ← L.affine.sum_bubblingZ_m, ← L.atInfty.sum_bubblingZ_m, ← Finset.sum_coe_sort A,
       ← Finset.sum_coe_sort B]
     simp only [Finset.univ_unique, Finset.sum_singleton, w]
