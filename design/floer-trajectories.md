@@ -1614,8 +1614,9 @@ solutions of the linear equation.
   (`TauCeti.CylinderSobolev.exists_enorm_le_mul_eLpNorm_jet_restrict_ball`,
   public in `Analysis/Sobolev/Cylinder/Morrey.lean`) gives the pointwise
   bound. The module docstring
-  credits only the method: the proof follows the linear argument of
-  Salamon's lectures (`Salamon1999`).
+  cites Salamon's lectures (`Salamon1999`) for the method only, and
+  says that no copy of them that is legally free to read was found, so
+  that the file was not compared with them.
   Tau Ceti's `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves
   decay for the nonlinear equation by an action argument, which does not
   apply here.
@@ -1899,8 +1900,10 @@ charts of `Floer.TendstoLoopC1` (`Limit/LoopC1Dist.lean`).
   the chain rule bounds each difference by `C (‖v‖ + ‖dv‖ + ‖D²v‖)`. At
   `-∞`, the reflection `(s, t) ↦ (-s, -t)` carries Floer cylinders for
   `(J₀, H_t)` to Floer cylinders for `(J₀, -H_{-t})` and `γ` to
-  `t ↦ γ (-t)`, again a nondegenerate orbit. Credit [Salamon1999],
-  Lecture 2, for the exponential decay.
+  `t ↦ γ (-t)`, again a nondegenerate orbit. Cite [Salamon1999],
+  Lecture 2, for the exponential decay, and say that the citation was not
+  checked, since no copy of the lectures that is legally free to read was
+  found.
 - `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Thickening/Regular/Sobolev/EndDecay.lean`:
   `ThickenedTrajectory.eventually_isComplexLinearMap_perturbedMFDeriv_atTop`
   and `_atBot`, Floer's equation for the data of the vertex of each end

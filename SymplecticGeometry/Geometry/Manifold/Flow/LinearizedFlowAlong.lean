@@ -49,6 +49,9 @@ bundle, with the isomorphisms `Φ(t)`.
   the return map. It is Tau Ceti's
   `TauCeti.mfderiv_timeDependentFlowOf_add_period_apply_of_isFixedPt` read along the solution.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (frames along a periodic
