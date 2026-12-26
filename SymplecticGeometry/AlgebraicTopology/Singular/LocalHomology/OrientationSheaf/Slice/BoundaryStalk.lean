@@ -146,6 +146,32 @@ variable {n : ℕ} (k : Type w) [CommRing k]
   {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   {ν : T → F} {C : Set T}
 
+/-- The boundary map of `T` on stalks, after the identification of the stalks of
+`orientationSheaf k T I` at two equal points: its stalk map at `y`, then the identification with
+the stalk at the equal point `z` of the pushforward along `∂T → T` and the comparison map
+`TopCat.Presheaf.stalkPushforward` at `z`, is the identification of the stalks of the
+orientation sheaf of `T` at `y` and at `z`, then `orientationSheafStalkIso` at `z`. -/
+private theorem stalkFunctor_map_orientationSheafBoundaryMap_comp_stalkSpecializes
+    (hn : Module.finrank ℝ E = n + 1) (z : (f.halfSpaceModelWithCorners hf).boundary T) (y : T)
+    (hzy : (z : T) ⤳ y) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+        (orientationSheafBoundaryMap k T hf hn).hom ≫
+      ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary T)))).obj
+          (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
+            𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))).presheaf.stalkSpecializes hzy ≫
+      (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.stalkPushforward (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary T))) z =
+      (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.stalkSpecializes hzy ≫
+        (orientationSheafStalkIso k T hf hn z).hom := by
+  rw [orientationSheafStalkIso_hom]
+  refine Eq.trans ?_
+    (whisker_eq _ (whisker_eq _ (TopCat.Presheaf.stalkPushforwardIso_hom _ _ _))).symm
+  exact (Category.assoc _ _ _).symm.trans ((eq_whisker
+    (TopCat.Presheaf.stalkSpecializes_stalkFunctor_map _ hzy).symm _).trans
+      (Category.assoc _ _ _))
+
 /-- **The boundary map of `T` carried to the boundary of a slice, on stalks.** With `φ`, `S` and
 `Λ = k ⊗ o_F` as in `boundarySliceOrientationSheafMap`, let `x` be a point of `S` and `s` a germ
 at `φ x` of `Hom(Λ, i^* (orientationSheaf k T I))`. The stalk map at `φ x` of
@@ -202,6 +228,58 @@ theorem stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMa
             (specializes_of_eq (h.coe_coe_boundarySliceHomeomorph_apply x).symm) ≫
           (orientationSheafStalkIso k T hf hn
             (x : (f.halfSpaceModelWithCorners hf).boundary T)).hom).hom) := by
+  let := h.chartedSpace
+  let := hb.chartedSpace
+  let Λ := ModuleCat.of k (k ⊗[ℤ] orientationModule F)
+  let φ := h.boundarySliceHomeomorph
+  let jC := TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C))
+  let G := (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
+    {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}))).obj
+      (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
+        𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
+  -- the first three steps, into the pushforward along `φ` and `∂C → C` of `Hom(Λ, g^* -)`
+  let Φ₁ := (sheafCompose _ (ihom Λ)).map
+      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).map
+        (orientationSheafBoundaryMap k T hf hn)) ≫
+    (sheafCompose _ (ihom Λ)).map
+      ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+        h.subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp).app
+          (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
+            𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))) ≫
+    (Functor.sheafPushforwardContinuousCompSheafComposeIso
+        (Opens.map (TopCat.ofHom φ.toContinuousMap ≫ jC)) (ihom Λ) _ _).hom.app G
+  have hΦ : boundarySliceOrientationSheafMap k hf hn h hb = Φ₁ ≫
+      (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom φ.toContinuousMap ≫ jC)).map
+        (hb.sliceOrientationSheafIso k).hom ≫
+      (TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k) (TopCat.ofHom φ.toContinuousMap) jC).hom.app
+        (orientationSheaf k {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}
+          𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) ≫
+      (TopCat.Sheaf.pushforward (ModuleCat.{w} k) jC).map
+        (orientationSheafPushforwardIsoOfIsHomeomorph k 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+          𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) φ.toContinuousMap φ.isHomeomorph).hom := by
+    rw [boundarySliceOrientationSheafMap_def]
+    simp only [Φ₁, Category.assoc]
+    rfl
+  have hT := ConcreteCategory.congr_hom
+    (stalkFunctor_map_pushforward_map_comp_pushforwardComp_comp_stalkPushforward k
+      𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+      φ.toContinuousMap φ.isHomeomorph jC (hb.sliceOrientationSheafIso k).hom x)
+    ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (φ x : C)).map Φ₁.hom s)
+  have h1 := (congrArg (fun m ↦ (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C)
+      (φ x : C)).map m.hom s) hΦ).trans
+    (TopCat.Sheaf.stalkFunctor_map_comp_hom_apply Φ₁ _ (φ x : C) s)
+  rw [h1]
+  refine (ConcreteCategory.congr_hom
+    (TopCat.Presheaf.stalkPushforwardIso_hom _ _ _) _).trans ?_
+  refine (ConcreteCategory.comp_apply _ _ _).symm.trans (hT.trans ?_)
+  refine (ConcreteCategory.comp_apply _ _ _).trans ((ConcreteCategory.comp_apply _ _ _).trans ?_)
+  refine congrArg (ConcreteCategory.hom (orientationSheafStalkIsoOfIsHomeomorph k
+    𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+    φ.toContinuousMap φ.isHomeomorph x).hom) ?_
+  refine (stalkFunctor_map_sliceOrientationSheafIso_hom hb k
+    ⟨x, by rw [ModelWithCorners.interior_eq_univ]; trivial⟩ _).trans ?_
+  refine congrArg (Module.Invertible.linearMapEquivOfEquivTensor
+    (hb.orientationSheafStalkEquiv k x _ _)) (congrArg ModuleCat.Hom.hom ?_)
   sorry
 
 end IsNormalCoordinate
