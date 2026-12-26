@@ -31,9 +31,12 @@ Along the identity, for a vector field on `M`, the `C^m` statement is Mathlib's
 * `MDifferentiableAt.mvfderiv_apply`: if `f` is `C^n` at `g p` with `2 ≤ n` and
   `q ↦ ⟨g q, V q⟩` is differentiable at `p`, then so is `q ↦ df_{g q} (V q)`. This extends
   `TauCeti.mdifferentiableAt_mvfderiv_apply` from vector fields to fields along a map;
+* `ContMDiffAt.contMDiffAt_mvfderiv_uncurry_apply`: for a family `G : N → M → F` jointly
+  `C^(n+1)` at `(p, g p)` and a field `V` along `g` which is `C^n` at `p`, the map
+  `q ↦ d(G q)_{g q} (V q)` is `C^n` at `p`;
 * `ContMDiffAt.continuousAt_mvfderiv_uncurry_apply`: for a family `G : N → M → F` jointly `C¹`
   at `(p, g p)` and a field `V` along `g` continuous at `p`, `q ↦ d(G q)_{g q} (V q)` is
-  continuous at `p`. It applies Tau Ceti's `ContMDiffAt.contMDiffAt_totalSpaceMk_mvfderiv_uncurry`
+  continuous at `p`. Both apply Tau Ceti's `ContMDiffAt.contMDiffAt_totalSpaceMk_mvfderiv_uncurry`
   along the graph of `g`.
 -/
 
@@ -86,6 +89,22 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'}
   {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J 1 N]
   {G : N → M → F} {g : N → M} {V : ∀ q : N, TangentSpace I (g q)} {p : N}
+
+/-- If the family `G : N → M → F` is jointly `C^(n+1)` at `(p, g p)`, and the field `V` along `g`
+is `C^n` at `p`, as a map into the tangent bundle, then `q ↦ d(G q)_{g q} (V q)` is `C^n` at
+`p`. -/
+theorem ContMDiffAt.contMDiffAt_mvfderiv_uncurry_apply
+    (hG : ContMDiffAt (J.prod I) 𝓘(ℝ, F) (n + 1) (Function.uncurry G) (p, g p))
+    (hV : ContMDiffAt J I.tangent n (fun q ↦ (⟨g q, V q⟩ : TangentBundle I M)) p) :
+    ContMDiffAt J 𝓘(ℝ, F) n (fun q ↦ mvfderiv I (G q) (g q) (V q)) p := by
+  have hg : ContMDiffAt J I n g p := (Bundle.contMDiffAt_proj (TangentSpace I)).comp p hV
+  have hd : ContMDiffAt J (I.prod 𝓘(ℝ, E →L[ℝ] F)) n (fun q ↦ Bundle.TotalSpace.mk' (E →L[ℝ] F)
+      (E := fun y : M ↦ TangentSpace I y →L[ℝ] F) (g q) (mvfderiv I (G q) (g q))) p :=
+    ContMDiffAt.comp (f := fun q ↦ (q, g q)) p hG.contMDiffAt_totalSpaceMk_mvfderiv_uncurry
+      (contMDiffAt_id.prodMk hg)
+  exact (Bundle.contMDiffAt_totalSpace_iff.1
+    (ContMDiffAt.clm_bundle_apply (F₂ := F) (E₂ := Bundle.Trivial M F) (b := g) (v := V) hd
+      hV)).2
 
 /-- If the family `G : N → M → F` is jointly `C¹` at `(p, g p)`, and the field `V` along `g` is
 continuous at `p`, as a map into the tangent bundle, then `q ↦ d(G q)_{g q} (V q)` is continuous

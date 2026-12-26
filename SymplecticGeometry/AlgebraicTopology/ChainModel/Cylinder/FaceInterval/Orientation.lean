@@ -89,7 +89,8 @@ theorem faceOrientationEquiv_cylinderFaceIntervalIso_symm_orientationCylinderInt
   have hz := toFinsetFinsupp_faceOrientationEquiv (X := X) (s := s) (t := t) z
   refine Subtype.ext (toFinsetFinsupp_injective
     ((Iso.toFinsetFinsupp_faceOrientationEquiv_orientationEquiv_symm_apply _
-      cylinder_e_symm_cylinderFaceIntervalIso_val (strictMono_cylinderFaceIntervalVertexEmb X s)
+      (OrderedTriangulation.realizes_iff.mp (realizes_cylinderFaceIntervalIso X s))
+      (strictMono_cylinderFaceIntervalVertexEmb X s)
       (cylinderFaceIntervalVertexEmb_trans_faceVertexEmb X s) _ _).trans ?_))
   rw [toFinsetFinsupp_orientationCylinderInterval, toFinsetFinsupp_orientationCylinderInterval, hz,
     ← Finset.map_refl (s := Finset.univ (α := Fin 2)), ← Finsupp.mapDomain_single,
