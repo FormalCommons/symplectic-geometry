@@ -177,9 +177,9 @@ written `x.u (x.domain.cylinderPoint i z)` rather than `x.cylinderMap i z`, as i
 fields along the cylinder that are built from `x` and that the frame reads. -/
 theorem contMDiff (v : F) : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞)
     fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M) := by
-  have h := Φ.contMDiff' v
-  rw [PreTrajectory.cylinderMap_def] at h
-  rwa [← toFun_eq_coe]
+  rw [← toFun_eq_coe]
+  -- The field is stated over `x.cylinderMap i z`, which is exposed and unfolds to this form.
+  exact Φ.contMDiff' v
 
 /-- A frame has period one in `t`. -/
 @[simp]
@@ -328,13 +328,9 @@ theorem tendstoLoopC1_limitFrameAtBot (v : F) :
     TendstoLoopC1 I.tangent
       (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M))
       (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, Φ.limitFrameAtBot t v⟩) atBot := by
-  -- `limitFrameAtBot` is defined through the field of `Φ`, stated over `x.cylinderMap`, so the
-  -- map can be rewritten only after the limit loop is written `Φ.limitFrameAtBot`.
-  have h : TendstoLoopC1 I.tangent (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
-      (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, Φ.limitFrameAtBot t v⟩) atBot := by
-    rw [← toFun_eq_coe]
-    exact Φ.exists_tendsto_atBot'.choose_spec.2 v
-  rwa [PreTrajectory.cylinderMap_def] at h
+  rw [← toFun_eq_coe]
+  -- The field is stated over `x.cylinderMap i z`, which is exposed and unfolds to this form.
+  exact Φ.exists_tendsto_atBot'.choose_spec.2 v
 
 /-- A frame tends at `+∞` to its limit loop of frames: on each vector, in `C¹` in the charts of
 the tangent bundle, locally uniformly in `t`. -/
@@ -342,13 +338,9 @@ theorem tendstoLoopC1_limitFrameAtTop (v : F) :
     TendstoLoopC1 I.tangent
       (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M))
       (fun t ↦ ⟨(x.orbit i.succ).2.val t, Φ.limitFrameAtTop t v⟩) atTop := by
-  -- `limitFrameAtTop` is defined through the field of `Φ`, stated over `x.cylinderMap`, so the
-  -- map can be rewritten only after the limit loop is written `Φ.limitFrameAtTop`.
-  have h : TendstoLoopC1 I.tangent (fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M))
-      (fun t ↦ ⟨(x.orbit i.succ).2.val t, Φ.limitFrameAtTop t v⟩) atTop := by
-    rw [← toFun_eq_coe]
-    exact Φ.exists_tendsto_atTop'.choose_spec.2 v
-  rwa [PreTrajectory.cylinderMap_def] at h
+  rw [← toFun_eq_coe]
+  -- The field is stated over `x.cylinderMap i z`, which is exposed and unfolds to this form.
+  exact Φ.exists_tendsto_atTop'.choose_spec.2 v
 
 /-- **The limit of a frame at `-∞` is unique**: it is every family `ψ` along the orbit at that
 end, continuous into the tangent bundle on each vector, to which the frame tends. A loop of
