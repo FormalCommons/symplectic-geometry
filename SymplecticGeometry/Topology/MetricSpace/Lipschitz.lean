@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Topology.EMetricSpace.Lipschitz
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Analysis.Normed.Group.Bounded
@@ -15,7 +14,7 @@ import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Topology.Compactness.Compact
 
 /-!
-# Uniform Lipschitz balls around a compact set
+# Lipschitz maps on pseudometric spaces
 
 If a map is Lipschitz on a closed ball of positive radius around each point of a compact set `K`,
 then one constant and one radius serve for every point of `K`
@@ -28,7 +27,7 @@ compact set is bounded on the union of those balls
 
 A function that near `q₀` agrees with `Φ ∘ r`, where `r` tends to `x₀` and `Φ` is `L`-Lipschitz
 on a neighbourhood of `x₀`, satisfies the same bound in terms of `r` on a neighbourhood of `q₀`
-(`Filter.Tendsto.exists_nhds_norm_sub_le_of_eventuallyEq`).
+(`Filter.Tendsto.exists_nhds_dist_le_of_eventuallyEq`).
 -/
 
 public section
@@ -76,15 +75,16 @@ theorem IsCompact.exists_bound_of_forall_lipschitzOnWith_closedBall {K : Set α}
   linarith [abs_sub_abs_le_abs_sub (f x) (f y)]
 
 /-- **A Lipschitz bound pulled back along a convergent map.** Let `r q` tend to `x₀` as `q` tends
-to `q₀`, let `Φ` satisfy `‖Φ x - Φ y‖ ≤ L * ‖x - y‖` for all `x`, `y` in a neighbourhood `V` of
-`x₀`, and let `c` agree with `Φ ∘ r` near `q₀`. Then on a neighbourhood of `q₀`, any two values of
-`c` differ by at most `L` times the distance of the corresponding values of `r`. -/
-theorem Filter.Tendsto.exists_nhds_norm_sub_le_of_eventuallyEq {Q E F : Type*}
-    [TopologicalSpace Q] [SeminormedAddCommGroup E] [SeminormedAddCommGroup F] {r : Q → E}
-    {q₀ : Q} {x₀ : E} (hr : Tendsto r (𝓝 q₀) (𝓝 x₀)) {Φ : E → F} {L : ℝ} {V : Set E}
-    (hV : V ∈ 𝓝 x₀) (hΦ : ∀ x ∈ V, ∀ y ∈ V, ‖Φ x - Φ y‖ ≤ L * ‖x - y‖) {c : Q → F}
+to `q₀`, let `Φ` satisfy `dist (Φ x) (Φ y) ≤ L * dist x y` for all `x`, `y` in a neighbourhood `V`
+of `x₀`, and let `c` agree with `Φ ∘ r` near `q₀`. Then on a neighbourhood of `q₀`, the distance
+between any two values of `c` is at most `L` times the distance between the corresponding values
+of `r`. -/
+theorem Filter.Tendsto.exists_nhds_dist_le_of_eventuallyEq {Q X Y : Type*}
+    [TopologicalSpace Q] [PseudoMetricSpace X] [PseudoMetricSpace Y] {r : Q → X}
+    {q₀ : Q} {x₀ : X} (hr : Tendsto r (𝓝 q₀) (𝓝 x₀)) {Φ : X → Y} {L : ℝ} {V : Set X}
+    (hV : V ∈ 𝓝 x₀) (hΦ : ∀ x ∈ V, ∀ y ∈ V, dist (Φ x) (Φ y) ≤ L * dist x y) {c : Q → Y}
     (hc : c =ᶠ[𝓝 q₀] Φ ∘ r) :
-    ∃ U ∈ 𝓝 q₀, ∀ q ∈ U, ∀ q' ∈ U, ‖c q - c q'‖ ≤ L * ‖r q - r q'‖ := by
+    ∃ U ∈ 𝓝 q₀, ∀ q ∈ U, ∀ q' ∈ U, dist (c q) (c q') ≤ L * dist (r q) (r q') := by
   refine ⟨_, (hr.eventually_mem hV).and hc, fun q ⟨hqV, hqc⟩ q' ⟨hq'V, hq'c⟩ ↦ ?_⟩
   rw [hqc, hq'c, Function.comp_apply, Function.comp_apply]
   exact hΦ _ hqV _ hq'V

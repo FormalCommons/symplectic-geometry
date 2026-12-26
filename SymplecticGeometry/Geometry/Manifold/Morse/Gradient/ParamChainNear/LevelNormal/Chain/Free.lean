@@ -59,7 +59,7 @@ take the place of `levelBoxCoord`, and the base points `(D.B 0).read (y₀, 0)` 
 three bounds come with their own constants and neighbourhoods; a user takes the largest constant,
 the smallest bound on the box parameters and the intersection of the neighbourhoods.
 
-The three cases share one step, `Filter.Tendsto.exists_nhds_norm_sub_le_of_eventuallyEq`, applied
+The three cases share one step, `Filter.Tendsto.exists_nhds_dist_le_of_eventuallyEq`, applied
 to the chart image of `R q`, which tends to the point of `z` in the extended chart at `z`: a
 function of `q` that near `q₀` is a map `Φ` of that chart image, with `Φ` Lipschitz near the
 point of `z`, has the same Lipschitz bound in that chart image near `q₀`.
@@ -203,12 +203,12 @@ theorem exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le
       (hpU.mono fun q hq ↦ (hUR q hq).2.1.symm)
   -- Both coordinates are components of the carried box coordinates at the point on the level.
   obtain ⟨U₁, hU₁, h₁⟩ :=
-    ((continuousAt_extChartAt z).tendsto.comp hR).exists_nhds_norm_sub_le_of_eventuallyEq hV
+    ((continuousAt_extChartAt z).tendsto.comp hR).exists_nhds_dist_le_of_eventuallyEq hV
     (Φ := fun p ↦ ((D.B j).levelBoxCoord (D.B (j + 1))
       (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
       (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y))) t₁ (T (j + 1) - t₁) z p).1.2)
     (fun p hp p' hp' ↦ by
-      simpa only [Prod.fst_sub, Prod.snd_sub] using
+      simpa only [dist_eq_norm, Prod.fst_sub, Prod.snd_sub] using
         (norm_snd_le _).trans ((norm_fst_le _).trans (hLV p hp p' hp')))
     ((hpU.and (hR.eventually_mem (extChartAt_source_mem_nhds (I := 𝓘(ℝ, E)) z))).mono
       fun q ⟨hq, hs⟩ ↦ by
@@ -217,12 +217,12 @@ theorem exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le
           NegGradientBoxChart.carriedBoxCoord_def, (extChartAt 𝓘(ℝ, E) z).left_inv hs]
         rw [← hex])
   obtain ⟨U₂, hU₂, h₂⟩ :=
-    ((continuousAt_extChartAt z).tendsto.comp hR).exists_nhds_norm_sub_le_of_eventuallyEq hV
+    ((continuousAt_extChartAt z).tendsto.comp hR).exists_nhds_dist_le_of_eventuallyEq hV
     (Φ := fun p ↦ ((D.B j).levelBoxCoord (D.B (j + 1))
       (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
       (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y))) t₁ (T (j + 1) - t₁) z p).2.1)
     (fun p hp p' hp' ↦ by
-      simpa only [Prod.fst_sub, Prod.snd_sub] using
+      simpa only [dist_eq_norm, Prod.fst_sub, Prod.snd_sub] using
         (norm_fst_le _).trans ((norm_snd_le _).trans (hLV p hp p' hp')))
     ((hpU.and (hR.eventually_mem (extChartAt_source_mem_nhds (I := 𝓘(ℝ, E)) z))).mono
       fun q ⟨hq, hs⟩ ↦ by
@@ -230,6 +230,7 @@ theorem exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le
         simp only [Function.comp_apply, NegGradientBoxChart.levelBoxCoord_def,
           NegGradientBoxChart.carriedBoxCoord_def, (extChartAt 𝓘(ℝ, E) z).left_inv hs]
         rw [← hent])
+  simp only [dist_eq_norm] at h₁ h₂
   exact ⟨L, hL, U₁ ∩ U₂, inter_mem hU₁ hU₂, fun q hq q' hq' ↦
     ⟨h₁ q hq.1 q' hq'.1, h₂ q hq.2 q' hq'.2⟩⟩
 
@@ -395,15 +396,16 @@ theorem exists_forall_norm_readStable_entrance_zero_sub_le
   -- The stable coordinate is a component of the carried box coordinates at the point on the
   -- level.
   obtain ⟨U₁, hU₁, h₁⟩ :=
-    ((continuousAt_extChartAt z₀).tendsto.comp hR).exists_nhds_norm_sub_le_of_eventuallyEq hV
+    ((continuousAt_extChartAt z₀).tendsto.comp hR).exists_nhds_dist_le_of_eventuallyEq hV
     (Φ := fun p ↦ ((D.B 0).carriedBoxCoord σ t₀ z₀ p).1)
     (fun p hp p' hp' ↦ by
-      simpa only [Prod.fst_sub] using (norm_fst_le _).trans (hLV p hp p' hp'))
+      simpa only [dist_eq_norm, Prod.fst_sub] using (norm_fst_le _).trans (hLV p hp p' hp'))
     ((hev.and (hR.eventually_mem (extChartAt_source_mem_nhds (I := 𝓘(ℝ, E)) z₀))).mono
       fun q ⟨⟨hent, _⟩, hs⟩ ↦ by
         simp only [Function.comp_apply, NegGradientBoxChart.carriedBoxCoord_def,
           (extChartAt 𝓘(ℝ, E) z₀).left_inv hs]
         rw [← hent])
+  simp only [dist_eq_norm] at h₁
   obtain ⟨a₁, ha₁, N, hN, hqN⟩ := (eventually_mem_set.2 hU₁).exists_forall_le_of_nhds_subtype
     (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
   exact ⟨L, hL, a₁, ha₁, N, hN, fun q q' hqτ hqN' hq'τ hq'N ↦
@@ -486,15 +488,16 @@ theorem exists_forall_norm_readUnstable_exit_last_sub_le
   -- The unstable coordinate is a component of the carried box coordinates at the point on the
   -- level.
   obtain ⟨U₁, hU₁, h₁⟩ :=
-    ((continuousAt_extChartAt z₁).tendsto.comp hR).exists_nhds_norm_sub_le_of_eventuallyEq hV
+    ((continuousAt_extChartAt z₁).tendsto.comp hR).exists_nhds_dist_le_of_eventuallyEq hV
     (Φ := fun p ↦ ((D.B n).carriedBoxCoord σ (-t₁) z₁ p).2)
     (fun p hp p' hp' ↦ by
-      simpa only [Prod.snd_sub] using (norm_snd_le _).trans (hLV p hp p' hp'))
+      simpa only [dist_eq_norm, Prod.snd_sub] using (norm_snd_le _).trans (hLV p hp p' hp'))
     ((hev.and (hR.eventually_mem (extChartAt_source_mem_nhds (I := 𝓘(ℝ, E)) z₁))).mono
       fun q ⟨⟨hex, _⟩, hs⟩ ↦ by
         simp only [Function.comp_apply, NegGradientBoxChart.carriedBoxCoord_def,
           (extChartAt 𝓘(ℝ, E) z₁).left_inv hs]
         rw [← hex])
+  simp only [dist_eq_norm] at h₁
   obtain ⟨a₁, ha₁, N, hN, hqN⟩ := (eventually_mem_set.2 hU₁).exists_forall_le_of_nhds_subtype
     (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
   exact ⟨L, hL, a₁, ha₁, N, hN, fun q q' hqτ hqN' hq'τ hq'N ↦
