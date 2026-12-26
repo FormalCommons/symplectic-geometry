@@ -264,6 +264,7 @@ def glue : X.LowerSetPLTriangulation (LowerSet.Iic s ⊔ D) :=
     (S.mapRestrict le_sup_right).stratum_le_iff
 
 /-- The triangulation of `glue` is the triangulation glued from `glueData`. -/
+@[simp]
 theorem glue_triangulation :
     (glue hs hD hT hφ he).triangulation = (glueData hs hD hT hφ he).triangulation :=
   (rfl)
@@ -271,12 +272,29 @@ theorem glue_triangulation :
 /-- The subcomplex of a stratum `u` in `glue` joins the image of the subcomplex of `u` in the
 transport of the reordered `T` onto the closed stratum of `s` and the image, under the
 identification of vertices `glueOrderIso T φ`, of the subcomplex of `u` in `S`. -/
+@[simp]
 theorem glue_subcomplex (u : X.Idx) :
     (glue hs hD hT hφ he).subcomplex u =
       ((mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
           (T.reorder (T.glueLinearOrder φ))).subcomplex u).map inl ⊔
         (S.subcomplex u).map (inr (T.glueOrderIso φ).toEquiv) :=
   (rfl)
+
+/-- The stratum of the vertex `inl v` of `glue` is the stratum of the point that the vertex `v`
+of the left piece of `glueData` gives. -/
+@[simp]
+theorem vertexStratum_glue_inl (v : (glueData hs hD hT hφ he).s.ι) :
+    (glue hs hD hT hφ he).vertexStratum (inl v) =
+      X.stratum ((glueData hs hD hT hφ he).s.e (vertex _ v)) :=
+  GlueData.vertexStratum_stratifiedPLTriangulation_inl _ _ _ _ _ _ _ _ _ v
+
+/-- The stratum of the vertex `inr (glueOrderIso T φ) w` of `glue` is the stratum of the point
+that the vertex `w` of the right piece of `glueData` gives. -/
+@[simp]
+theorem vertexStratum_glue_inr (w : (glueData hs hD hT hφ he).t.ι) :
+    (glue hs hD hT hφ he).vertexStratum (inr (T.glueOrderIso φ).toEquiv w) =
+      X.stratum ((glueData hs hD hT hφ he).t.e (vertex _ w)) :=
+  GlueData.vertexStratum_stratifiedPLTriangulation_inr _ _ _ _ _ _ _ _ _ w
 
 /-- **The glued PL triangulation is chain-stratified** when `S` is: `T` is chain-stratified by
 hypothesis, hence so are its reordering and the transports of both pieces, and gluing keeps
