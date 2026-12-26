@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrienta
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
+import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import TauCeti.CategoryTheory.Linear.FullSubcategory
 
 /-!
@@ -372,16 +373,11 @@ is (`regLocusOrientationSheafBoundaryMap_of_eq_zero`). -/
 theorem regZeroSetOrientationSheafBoundaryMap_of_eq_zero (I : Finset A)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0) :
     𝒜.regZeroSetOrientationSheafBoundaryMap k I = 0 := by
-  -- instance search does not see that the pullback functor preserves zero morphisms at the spaces
-  -- of this statement, so this fact is stated for arbitrary spaces
-  have h₁ : ∀ (Y Z : TopCat.{w}) (f : Y ⟶ Z) (F G : Z.Sheaf (ModuleCat.{w} k)),
-      (Sheaf.pullback _ f).map (0 : F ⟶ G) = 0 :=
-    fun _ _ _ _ _ ↦ Functor.map_zero _ _ _
   have h : (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).map
         (𝒜.regLocusOrientationSheafBoundaryMap k I) ≫
       (Sheaf.pullbackPushforwardBaseChange _
         (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)).app _ = 0 := by
-    rw [𝒜.regLocusOrientationSheafBoundaryMap_of_eq_zero k I hf, h₁,
+    rw [𝒜.regLocusOrientationSheafBoundaryMap_of_eq_zero k I hf, Functor.map_zero,
       Limits.zero_comp]
   rw [regZeroSetOrientationSheafBoundaryMap_def, h, Functor.map_zero]
   exact Limits.zero_comp
@@ -391,14 +387,10 @@ boundary map of the orientation sheaf of the chart at `I` is zero. -/
 theorem chartOrientationSheafBoundaryMap_of_eq_zero (I : Finset A)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0) :
     𝒜.chartOrientationSheafBoundaryMap k I = 0 := by
-  -- see `regZeroSetOrientationSheafBoundaryMap_of_eq_zero`
-  have h : ∀ (Y Z : TopCat.{w}) (f : Y ⟶ Z) (F G : Y.Sheaf (ModuleCat.{w} k)),
-      (Sheaf.pushforward _ f).map (0 : F ⟶ G) = 0 :=
-    fun _ _ _ _ _ ↦ Functor.map_zero _ _ _
   rw [chartOrientationSheafBoundaryMap_def,
     ← EquivariantStructure.invariantPushforwardMap_unique _ _
       (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap k I) 0
-      (by rw [𝒜.regZeroSetOrientationSheafBoundaryMap_of_eq_zero k I hf, h,
+      (by rw [𝒜.regZeroSetOrientationSheafBoundaryMap_of_eq_zero k I hf, Functor.map_zero,
         Limits.comp_zero, Limits.zero_comp])]
   simp
 

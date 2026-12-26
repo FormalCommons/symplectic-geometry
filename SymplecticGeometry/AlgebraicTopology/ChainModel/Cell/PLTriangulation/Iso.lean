@@ -246,23 +246,28 @@ theorem isoToPLCell_comp_toPLCellMapIso (f : X ⟶ Y) :
 `Y` of the transport of `T` along `f` is the transport, along the restriction of `f` to the
 boundaries, of the restriction of `T` to the boundary of `X`. -/
 theorem restrictBoundary_map (f : X ⟶ Y) :
-    (T.map f).restrictBoundary (T.map f).boundarySubcomplex_le (T.map f).boundary_eq_image =
-      (T.restrictBoundary T.boundarySubcomplex_le T.boundary_eq_image).map f := by
-  -- The boundary subcomplex of `T` is a subcomplex of the transport of `T` with the boundary of
-  -- `Y` as polyhedron, since the transport has the complex of `T` and the triangulation of `T`
-  -- followed by `f`, by the exposed definition of `map`, which unfolds when `hY` is passed to
-  -- `restrictBoundary_eq` below.
+    (T.map f).restrictBoundary ((T.map f).lowerSetSubcomplex_le (LowerSet.Iio ⊤))
+        (T.map f).boundary_eq_image_lowerSetSubcomplex =
+      (T.restrictBoundary (T.lowerSetSubcomplex_le (LowerSet.Iio ⊤))
+        T.boundary_eq_image_lowerSetSubcomplex).map f := by
+  -- The subcomplex of `T` over the strata below the greatest one is a subcomplex of the
+  -- transport of `T` with the boundary of `Y` as polyhedron, since the transport has the complex
+  -- of `T` and the triangulation of `T` followed by `f`, by the exposed definition of `map`, which
+  -- unfolds when `hY` is passed to `restrictBoundary_eq` below.
   have hY : Y.boundary = (T.triangulation.e.trans f.toPLHomeomorph.toHomeomorph) ''
-      AbstractSimplicialComplex.realizationPolyhedron T.triangulation.K T.boundarySubcomplex := by
-    rw [← Iso.image_boundary f, T.boundary_eq_image, Set.image_image]
+      AbstractSimplicialComplex.realizationPolyhedron T.triangulation.K
+        (T.lowerSetSubcomplex (LowerSet.Iio ⊤)) := by
+    rw [← Iso.image_boundary f,
+      T.boundary_eq_image_lowerSetSubcomplex, Set.image_image]
     exact congrArg (· '' _) (funext fun x => by simp)
-  refine ((T.map f).restrictBoundary_eq T.boundarySubcomplex_le hY).symm.trans <|
+  refine ((T.map f).restrictBoundary_eq (T.lowerSetSubcomplex_le _) hY).symm.trans <|
     StratifiedPLTriangulation.ext ?_
   -- The two triangulations are a restriction and a push-forward by the exposed definitions of
   -- `restrictBoundary` and `BoundaryPLTriangulation.map`. Rewriting with
   -- `restrictBoundary_triangulation` fails, since the vertex type of `T.map f` is that of `T`
   -- only after `map` is unfolded.
-  exact (T.triangulation.map_restrict T.boundarySubcomplex_le T.boundary_eq_image _ hY _
+  exact (T.triangulation.map_restrict (T.lowerSetSubcomplex_le _)
+    T.boundary_eq_image_lowerSetSubcomplex _ hY _
     fun x => Iso.coe_boundaryPLHomeomorph_apply f x).symm
 
 end PLTriangulation
