@@ -83,9 +83,7 @@ theorem eventually_floerOperator_cylinderMap_eq_zero_atTop :
     ∀ᶠ s in atTop, ∀ t, ω.floerOperator
       (fun z y ↦ (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
       (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (s, t) = 0 := by
-  filter_upwards [eventually_all.2 fun α : A ↦
-    α.val.2.eventually_cylinderPerturbation_eq_zero_atTop (x.start_lt_stop α)
-      (x.marking_point_inl α) (x.φ α) i] with s hs t
+  filter_upwards [x.eventually_forall_cylinderPerturbation_eq_zero_atTop i] with s hs t
   have h0 := x.cylinderOperatorOfTerms_eq_zero i (s, t)
   rwa [TrajectoryDomain.cylinderOperatorOfTerms_of_forall_eq_zero _ _ _ _ _ _
     fun α ↦ hs α t _ _, ← PreTrajectory.cylinderMap_def] at h0
@@ -97,9 +95,7 @@ theorem eventually_floerOperator_cylinderMap_eq_zero_atBot :
     ∀ᶠ s in atBot, ∀ t, ω.floerOperator
       (fun z y ↦ (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
       (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (s, t) = 0 := by
-  filter_upwards [eventually_all.2 fun α : A ↦
-    α.val.2.eventually_cylinderPerturbation_eq_zero_atBot (x.start_lt_stop α)
-      (x.marking_point_inl α) (x.φ α) i] with s hs t
+  filter_upwards [x.eventually_forall_cylinderPerturbation_eq_zero_atBot i] with s hs t
   have h0 := x.cylinderOperatorOfTerms_eq_zero i (s, t)
   rwa [TrajectoryDomain.cylinderOperatorOfTerms_of_forall_eq_zero _ _ _ _ _ _
     fun α ↦ hs α t _ _, ← PreTrajectory.cylinderMap_def] at h0
