@@ -30,14 +30,13 @@ identification and its inverse are equivariant, for the restricted structures on
 pullback structure along the equivariant isomorphism
 (`TopologicalSpace.Opens.preimageRelativeOpenIso_hom_restrictAction`) on the other.
 
-The square is the one of a restriction of a pullback, for the inclusion `p : W → Y` and
-`Z = W'`: `W''` is `p⁻¹ W'`, and `preimageRelativeOpenIso` keeps each point, as the
-restriction `p⁻¹ W' → W'` of `p` does. So the two results say what
-`EquivariantStructure.IsHom.restrict_pullbackCompIsoOfComm_hom_app` and `_inv_app` say for
-that inclusion, read through `preimageRelativeOpenIso`. They are proved the way those lemmas are,
-from `EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app` with identity group homs. The
-body of `preimageRelativeOpenIso` is not exposed, so here its `hom` is not definitionally the
-restriction of `p`, and the restriction lemmas do not apply to it directly.
+The square is one of a restriction of a pullback, for the inclusion `p : W → Y`, the subsets
+`W''` of `W` and `W'` of `Y`, and `q = preimageRelativeOpenIso`, so the first result is the
+case of `EquivariantStructure.IsHom.restrict_pullbackCompIsoOfComm_hom_app_of_comm`
+for that square. The body of `preimageRelativeOpenIso` is not exposed, so its `hom` is not
+definitionally the restriction `p⁻¹ W' → W'` of `p`, and the case
+`EquivariantStructure.IsHom.restrict_pullbackCompIsoOfComm_hom_app` for `Z = W'` does not
+apply to it directly.
 
 For sheaves of modules and `q ∘ ρ g = q`, the file then compares two sheaves of invariant sections
 on the relative open: that of the pushforward of the restriction to `W''` of the restriction of
@@ -95,16 +94,13 @@ theorem IsHom.restrict_relativeOpen_pullbackCompIsoOfComm_hom_app :
         (Opens.preimageRelativeOpenIso_hom_restrictAction q h ρ hW hW'))
       ((Sheaf.pullbackCompIsoOfComm A
         (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm).hom.app F) := by
-  have key := IsHom.pullbackCompIsoOfComm_hom_app (e'' := e) (πf := MonoidHom.id G)
-    (πg := MonoidHom.id G) (πf' := MonoidHom.id G) (πg' := MonoidHom.id G)
-    (ofHom_subtypeVal_restrictAction _ _
-      (Opens.mapsTo_relativeOpen_restrictAction ((Opens.map q).monotone h) ρ hW hW'))
-    (ofHom_subtypeVal_restrictAction ρ _ hW)
+  have key := IsHom.restrict_pullbackCompIsoOfComm_hom_app_of_comm (π := MonoidHom.id G)
+    (ofHom_subtypeVal_restrictAction ρ _ hW) e
+    (Opens.mapsTo_relativeOpen_restrictAction ((Opens.map q).monotone h) ρ hW hW') hW'
     (Opens.preimageRelativeOpenIso_hom_restrictAction q h ρ hW hW')
-    (ofHom_subtypeVal_restrictAction ρ _ hW')
-    (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm rfl
-  simp only [comap_id] at key
-  rw [restrict_def, restrict_def, restrict_def]
+    (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm
+  rw [comap_id, comap_id] at key
+  rw [restrict_def e _ hW]
   exact key
 
 /-- The inverse of the identification of
