@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.Basic
+import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # Orbits on the axes of a box tend to the critical point
@@ -82,7 +83,7 @@ theorem ReadsFlow.tendsto_Φ_mk_zero (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr
   refine (Flow.mem_stableSet.1 hS).congr' ?_
   filter_upwards [eventually_ge_atTop 0] with t ht
   exact D.readsFlow_def.1 hΦ j t _ ht fun u hu ↦
-    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr) (hmem u hu.1)
+    closedBall_prod_closedBall_subset_of_le hr (hmem u hu.1)
 
 /-- **Backward on the unstable axis, an orbit in a box tends to the critical point.** Let each
 `Φ i` read the negative gradient flow forward in box `i` (`BoxChainData.ReadsFlow`), let `D.Φ j`
@@ -110,7 +111,7 @@ theorem ReadsFlow.tendsto_Φ_neg_zero_mk (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ}
   obtain ⟨hseg, hret⟩ := hbox.forall_apply_apply_neg_mem_and_apply_apply_neg hv' ht
     fun u hu ↦ (hbox.apply_neg_mem_and_fst_eq_zero hv' rfl hu.1).1
   have hflow := D.readsFlow_def.1 hΦ j t _ ht fun u hu ↦
-    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr) (hseg u hu)
+    closedBall_prod_closedBall_subset_of_le hr (hseg u hu)
   rw [hret] at hflow
   rw [Function.comp_apply, ← hflow, Flow.map_neg_apply_map]
 
