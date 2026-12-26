@@ -316,20 +316,24 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
         (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
   · intro z hz hzr
     have hzA : z ∈ A := Finset.mem_filter.2 ⟨hz, hzr⟩
-    obtain ⟨hinj, hroot, hw, hpar, hu⟩ := hsub (.inl ⟨z, hzA⟩)
+    have h := hsub (.inl ⟨z, hzA⟩)
     exact ⟨SA ⟨z, hzA⟩, (hSA _).1, (hSA _).2.1, (hSA _).2.2.1, (hSA _).2.2.2, f (.inl ⟨z, hzA⟩),
-      hinj,
-      hroot.trans (congrArg some (BubbleLevelTree.graft_root ..).symm),
-      (hw _).trans (S _).w_root,
-      fun j hj ↦ (hw j).trans (BubbleLevelTree.recenter_w_of_ne _ _ hj), hpar, hu⟩
+      BubbleLevelTree.graftInr_injective ..,
+      (BubbleLevelTree.graft_parent_graftInr_root ..).trans
+        (congrArg some (BubbleLevelTree.graft_root ..).symm),
+      (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root,
+      fun j hj ↦ (h.w_eq j hj).trans (BubbleLevelTree.recenter_w_of_ne _ _ hj),
+      fun _ _ ↦ h.parent_eq_some_iff, h.sphere_eq⟩
   · intro z hz hzr
     have hzB : z ∈ B := Finset.mem_filter.2 ⟨hz, hzr⟩
-    obtain ⟨hinj, hroot, hw, hpar, hu⟩ := hsub (.inr ⟨z, hzB⟩)
+    have h := hsub (.inr ⟨z, hzB⟩)
     exact ⟨SB ⟨z, hzB⟩, (hSB _).1, (hSB _).2.1, (hSB _).2.2.1, (hSB _).2.2.2, f (.inr ⟨z, hzB⟩),
-      hinj,
-      hroot.trans (congrArg some (BubbleLevelTree.graft_root ..).symm),
-      (hw _).trans (S _).w_root,
-      fun j hj ↦ (hw j).trans (BubbleLevelTree.recenter_w_of_ne _ _ hj), hpar, hu⟩
+      BubbleLevelTree.graftInr_injective ..,
+      (BubbleLevelTree.graft_parent_graftInr_root ..).trans
+        (congrArg some (BubbleLevelTree.graft_root ..).symm),
+      (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root,
+      fun j hj ↦ (h.w_eq j hj).trans (BubbleLevelTree.recenter_w_of_ne _ _ hj),
+      fun _ _ ↦ h.parent_eq_some_iff, h.sphere_eq⟩
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
