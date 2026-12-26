@@ -230,8 +230,8 @@ theorem exists_pos_forall_exists_bubbleTreeSpheres_tendsto_of_chartBubbleTreeLim
     exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint σ he he_inj J₀ 2
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun b w hw hhol c hc δ η v ρ L hη z hz ↦ ?_⟩
   have hzZ := ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz
-  obtain ⟨T, hTb, hTs, hTa, hTr⟩ := hasAttachedBubbleTree_iff.1 (L.hasAttachedBubbleTree z hzZ
-    (mem_ball_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz)))
+  obtain ⟨T, hTb, hTs, hTa, hTr⟩ :=
+    hasAttachedBubbleTree_iff.1 (ChartBubbleTreeLimit.hasAttachedBubbleTree_of_mem_bubblingZ hz)
   refine ⟨T, hTb, hTs, hTa, hTr, fun y hy hy' ↦ ?_, fun i j hij y hy hy' ↦ ?_⟩
   · rw [← hTr]
     exact hroot hw hhol hc L (hη.trans_le (min_le_left _ _)) hz T hTb hy hy'

@@ -155,7 +155,7 @@ theorem exists_slice_last {G₁ : Set (Chains M (k + 2))}
       intro q hq
       simp only [Function.update_self] at hq
       exact hs.pr_readStable_snd_last_eq q hq ▸ (mem_paramCube.1 hq).2.1.2.2
-    · simpa only [Function.update_self, paramCube_def] using hNP'
+    · simpa only [Function.update_self] using hNP'
 
 /-- **The entrance slice and the exit hypersurface of the last box of a tower are sections.** Let
 `ht` be a chart of the induction through `k + 2` boxes (`BoxChainData.IsGluingTower`) with exit
@@ -292,10 +292,9 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
   have hPk : ∀ q ∈ paramCube (Icc 0 a) S (r k),
       pr ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H := fun q hq ↦ by
     obtain ⟨q', hq', -, hpieces⟩ := hcube q hq
-    have h := hP q' (by simpa only [paramCube_def] using hq')
+    have h := hP q' hq'
     rwa [hpieces, Chains.take_snd_snd, Fin.take_apply] at h
   rw [hr] at hP hNP' hcube
-  simp only [paramCube_def] at hcube hP hNP' hPk ⊢
   exact ⟨w', ρ₀', r', T', Γ', a', Y', _, S', G', P', X', _, A', m', μ', γ', h', T₀', ht', hfield,
     hw', ha', hbroken, hcube, W, _, _, inferInstance, pr, H, ℓ, hℓH, hℓ0, hℓ, hv, hℓ', hv', hP, hPk,
     N, hNP', hN⟩

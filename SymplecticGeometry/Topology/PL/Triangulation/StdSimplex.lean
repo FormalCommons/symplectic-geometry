@@ -16,7 +16,7 @@ homeomorphism `SymplecticGeometry.OrderedTriangulation.PLHomeomorph.stdSimplexCo
 triangulated standard simplices `OrderedTriangulation.stdSimplex ι` and
 `OrderedTriangulation.stdSimplex κ`. On points it pushes the weights forward along `e` (Tau Ceti's
 `Equiv.stdSimplexHomeomorph`); in barycentric coordinates this is the map of vertices `e`, so it
-is piecewise linear by `OrderedTriangulation.isPLMap_of_mapDomain`. The equivalence need not keep
+is piecewise linear by `OrderedTriangulation.Realizes.isPLMap`. The equivalence need not keep
 the orders, and `ι` and `κ` may lie in different universes.
 
 ## Main definitions
@@ -56,10 +56,10 @@ def stdSimplexCongr (e : ι ≃ κ) :
     PLHomeomorph (OrderedTriangulation.stdSimplex ι) (OrderedTriangulation.stdSimplex κ) where
   toHomeomorph := e.stdSimplexHomeomorph
   -- In barycentric coordinates, the map pushes the weights forward along `e`.
-  isPLMap := isPLMap_of_mapDomain e fun y => by
+  isPLMap := (realizes_iff_forall_realization (g := e)).mpr (fun y => by
     refine (OrderedTriangulation.coe_stdSimplex_e_symm_apply _).trans ?_
     rw [Equiv.coe_stdSimplexHomeomorph, Convexity.StdSimplex.weights_map]
-    exact congrArg _ (OrderedTriangulation.weights_stdSimplex_e_apply y)
+    exact congrArg _ (OrderedTriangulation.weights_stdSimplex_e_apply y)) |>.isPLMap
 
 /-- The piecewise-linear homeomorphism `stdSimplexCongr e` pushes the weights of a point forward
 along `e`. -/
