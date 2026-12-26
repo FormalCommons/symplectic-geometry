@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Basic
 import SymplecticGeometry.Topology.PL.Triangulation.Simplicial
 
@@ -48,9 +47,6 @@ gives and its subcomplexes are the stratum subcomplexes of `r`, by definition.
   triangulation.
 * `SymplecticGeometry.PLCell.PLTriangulation.isoToPLCell`: the isomorphism of cells, whose map is
   the identity, from a cell to the cell triangulated by a PL triangulation of it.
-* `SymplecticGeometry.PLCell.PLTriangulation.toPLCellFaceIso`: the isomorphism, whose map is the
-  identity, from a face of the cell triangulated by a PL triangulation of `X` to the face of `X`
-  at the same stratum.
 
 ## Main results
 
@@ -203,28 +199,6 @@ index `s` to that of index `s`. -/
 @[simp]
 theorem isoToPLCell_idxIso : T.isoToPLCell.idxIso = OrderIso.refl X.Idx :=
   (rfl)
-
-/-- The isomorphism from the face at `s` of the cell triangulated by a PL triangulation `T` of `X`
-to the face of `X` at `s`: the identification of the faces of `T.toPLCell` at `s` and at its image
-under the identity of the strata, followed by the inverse of the face of `T.isoToPLCell` at `s`.
-Its map of points is the identity (`toPLCellFaceIso_apply_coe`). -/
-def toPLCellFaceIso (s : X.Idx) : T.toPLCell.face s ⟶ X.face s :=
-  eqToHom (congrArg T.toPLCell.face (by rw [isoToPLCell_idxIso, OrderIso.refl_apply])) ≫
-    inv (Iso.face T.isoToPLCell s)
-
-theorem toPLCellFaceIso_def (s : X.Idx) :
-    T.toPLCellFaceIso s =
-      eqToHom (congrArg T.toPLCell.face (by rw [isoToPLCell_idxIso, OrderIso.refl_apply])) ≫
-        inv (Iso.face T.isoToPLCell s) :=
-  (rfl)
-
-/-- The isomorphism from the face of the cell triangulated by a PL triangulation of `X` to the
-face of `X` at the same stratum maps a point to itself. -/
-@[simp]
-theorem toPLCellFaceIso_apply_coe (s : X.Idx) (x : T.toPLCell.face s) :
-    (T.toPLCellFaceIso s x).val = x.val := by
-  rw [toPLCellFaceIso_def, ConcreteCategory.comp_apply, Iso.inv_face_apply_coe,
-    eqToHom_face_apply_coe (by rw [isoToPLCell_idxIso]; rfl), inv_isoToPLCell_apply]
 
 /-! ### The triangulation of the cell -/
 
