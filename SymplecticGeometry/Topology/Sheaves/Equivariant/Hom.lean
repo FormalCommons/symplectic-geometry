@@ -262,13 +262,13 @@ theorem IsHom.of_pullbackAction_comp {Y₁ : TopCat.{u}} {ρ₁ : G →* (Y₁ �
   .of_comm_inv fun g ↦ NatTrans.ext (funext fun ⟨V⟩ ↦ by
     have := NatTrans.congr_app (congrArg (fun α ↦ α.hom) (h g)) (op V)
     rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-      NatTrans.comp_app, NatTrans.comp_app, ObjectProperty.homMk_hom, NatTrans.comp_app] at this
+      NatTrans.comp_app, NatTrans.comp_app] at this
     rw [NatTrans.comp_app, NatTrans.comp_app, pullback_iso_inv, NatTrans.comp_app,
       Presheaf.pushforward_map_app, Sheaf.pushforwardObjIso_hom_app, Category.assoc]
     have h := congrArg (· ≫ (Sheaf.pushforwardObjObjIso (actionHom σ g) _ V).hom) this
     simp only [Category.assoc] at h
     rw [Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
-      ← Sheaf.pushforwardObjIso_hom_app, Iso.inv_hom_id_app, Category.comp_id] at h
+      Sheaf.homMk_comp_pushforwardObjIso_inv_hom_app_comp_pushforwardObjObjIso_hom] at h
     -- `h` names the open `σ(g)⁻¹ V` as `unop (op _)`
     exact h)
 
@@ -326,12 +326,11 @@ theorem IsHom.of_pullbackPushforwardUnit_app {F : Y.Sheaf A} {e : EquivariantStr
       rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
         Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
         ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, NatTrans.comp_app,
-        ObjectProperty.homMk_hom, NatTrans.comp_app,
         ← cancel_mono (Sheaf.pushforwardObjObjIso (actionHom σ g) _ ((Opens.map f).obj U)).hom]
       simp only [Category.assoc]
       rw [Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
         pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
-        ← Sheaf.pushforwardObjIso_hom_app, Iso.inv_hom_id_app, Category.comp_id, h g U]
+        Sheaf.homMk_comp_pushforwardObjIso_inv_hom_app_comp_pushforwardObjObjIso_hom, h g U]
       simp only [← ψ.hom.naturality]))
 
 /-- For trivial actions on `X` and `Y`, the equivariant structure on `f^* F` pulled back from the
