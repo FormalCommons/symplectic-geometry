@@ -212,7 +212,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
   -- Put the trees of `t` into the necks of `R` above the levels `ιT (n a)`.
   obtain ⟨φ₂, hφ₂, Rn, e, c, ε, hleaf, hRn, hneck⟩ :=
     exists_strictMono_isRescalingTree_spliceAllNeckTrees R (ιT ∘ n) (p := p')
-      (y := fun a ν ↦ z a (φ₁ ν)) ((hn.comp hφ₁.tendsto_atTop).map ιT.injective h3 _)
+      (y := fun a ν ↦ z a (φ₁ ν)) ((hn.comp hφ₁.tendsto_atTop).map ιT.injective h3 hp'T)
   refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT, ιS, h1, h2, h3, h4, hcov, h5, h6, h7, hd, hi, hf, hU,
     h9, fun a p hp ↦ ?_, Rn, e,
     fun r k m ↦ c r k (invFun φ₁ m), fun r k m ↦ ε r k (invFun φ₁ m), hleaf, fun a ↦ ?_,

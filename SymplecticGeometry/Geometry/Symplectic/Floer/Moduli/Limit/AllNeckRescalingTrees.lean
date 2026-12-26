@@ -78,12 +78,12 @@ theorem IsNeckData.comp {t : Type*} {n : t → T.ι} {p : T.ι → ℕ → ℝ �
 
 /-- Neck data stay neck data along an injective map `ι` of the levels of `T` into those of a
 tree `R` that keeps the bubbling points of the levels of `T`: the components lie in the necks
-above the levels `ι (n a)`, and the centres of the levels of `R` extend those of `T` along `ι`,
-with arbitrary centres `p₀` on the levels outside the image of `ι`. -/
+above the levels `ι (n a)`, for any centres `p'` of the levels of `R` that agree with the
+centres `p` of `T` along `ι`. -/
 theorem IsNeckData.map {t : Type*} {n : t → T.ι} {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ}
     (h : T.IsNeckData n p z) {w₁ : ℝ × ℝ} {R : BubbleLevelTree w₁} {ι : T.ι → R.ι}
-    (hι : Injective ι) (hw : ∀ a, R.w (ι a) = T.w a) (p₀ : R.ι → ℕ → ℝ × ℝ) :
-    R.IsNeckData (fun a ↦ ι (n a)) (extend ι p p₀) z where
+    (hι : Injective ι) (hw : ∀ a, R.w (ι a) = T.w a) {p' : R.ι → ℕ → ℝ × ℝ}
+    (hp : ∀ a, p' (ι a) = p a) : R.IsNeckData (fun a ↦ ι (n a)) p' z where
   injective r ν := by
     by_cases hr : r ∈ range ι
     · obtain ⟨j, rfl⟩ := hr
@@ -91,10 +91,10 @@ theorem IsNeckData.map {t : Type*} {n : t → T.ι} {p : T.ι → ℕ → ℝ ×
       have hσ : Injective σ := fun a a' h ↦ Subtype.ext (Subtype.ext_iff.1 h :)
       convert (h.injective j ν).comp (Option.map_injective hσ) using 1
       funext x
-      cases x <;> simp [hι.extend_apply, σ]
+      cases x <;> simp [hp, σ]
     · have : IsEmpty {a // ι (n a) = r} := ⟨fun a ↦ hr ⟨n a.val, a.property⟩⟩
       exact injective_of_subsingleton _
-  tendsto_centre a := by rw [hι.extend_apply, hw]; exact h.tendsto_centre a
+  tendsto_centre a := by rw [hp, hw]; exact h.tendsto_centre a
   tendsto a := by rw [hw]; exact h.tendsto a
 
 end Data
