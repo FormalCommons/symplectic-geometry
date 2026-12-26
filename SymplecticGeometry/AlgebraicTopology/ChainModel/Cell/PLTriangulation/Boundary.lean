@@ -86,6 +86,8 @@ subcomplexes, that Pardon's proof of [Pardon2016, Lemma 8.7.7] extends over the 
 * `SymplecticGeometry.PLCell.PLTriangulation.boundary_eq_image`,
   `SymplecticGeometry.PLCell.PLTriangulation.eq_boundarySubcomplex`: the boundary is the
   polyhedron of the boundary subcomplex, and of no other subcomplex.
+* `SymplecticGeometry.PLCell.PLTriangulation.mem_boundarySubcomplex_of_subset_vertices`: the
+  boundary subcomplex of a chain-stratified PL triangulation is full in its triangulating complex.
 * `SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary_refl`: the restriction of the
   triangulation of the cell to the boundary is the boundary triangulation.
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map_id`,
@@ -152,6 +154,22 @@ theorem boundarySubcomplex_le :
     T.boundarySubcomplex ≤ T.triangulation.K.toPreAbstractSimplicialComplex := fun σ hσ => by
   obtain ⟨s, -, hσ⟩ := T.mem_boundarySubcomplex_iff.mp hσ
   exact T.subcomplex_le s hσ
+
+/-- The boundary subcomplex of a PL triangulation is the supremum of the subcomplexes of the
+strata in `Set.Iio ⊤`. -/
+theorem boundarySubcomplex_eq_iSup_Iio :
+    T.boundarySubcomplex = ⨆ s ∈ Iio (⊤ : X.Idx), T.subcomplex s :=
+  (rfl)
+
+/-- The boundary subcomplex of a chain-stratified PL triangulation is full in the triangulating
+complex: a face of the complex whose vertices are all vertices of the boundary subcomplex is a
+face of it. -/
+theorem mem_boundarySubcomplex_of_subset_vertices {T : X.PLTriangulation}
+    (hT : T.IsChainStratified) :
+    ∀ τ ∈ T.triangulation.K, (τ : Set T.triangulation.ι) ⊆ T.boundarySubcomplex.vertices →
+      τ ∈ T.boundarySubcomplex := by
+  rw [boundarySubcomplex_eq_iSup_Iio]
+  exact hT.mem_iSup_subcomplex_of_subset_vertices _
 
 /-- The boundary of a cell is the image, under the triangulation homeomorphism of a PL
 triangulation, of the polyhedron of the boundary subcomplex. -/
