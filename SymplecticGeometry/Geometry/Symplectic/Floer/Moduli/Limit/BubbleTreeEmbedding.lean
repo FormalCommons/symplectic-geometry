@@ -226,7 +226,7 @@ of the `S k` to pairwise distinct children of the root of `R`, every child of th
 being one of these. Then every level of `R` is either its root, or the image of exactly one level
 of exactly one `S k`, and not both. -/
 theorem bijective_optionElim_sigma
-    (hp : ∀ k i j, (S k).parent j = some i → R.parent (f k j) = some (f k i))
+    (hp : ∀ k j i, (S k).parent j = some i → R.parent (f k j) = some (f k i))
     (hf : ∀ k, R.IsChildCovering (S k) (f k)) (hfi : ∀ k, Injective (f k))
     (hroot : ∀ k, R.parent (f k (S k).root) = some R.root)
     (hinj : Injective fun k ↦ f k (S k).root)
@@ -253,7 +253,7 @@ hypotheses of `bijective_optionElim_sigma`, for finitely many trees `S k`, the s
 `ψ` on the levels of `R` into an additive commutative monoid is its value at the root of `R`
 plus its sums over the images of the levels of the `S k`. -/
 theorem sum_eq_add_sum_sum_of_isChildCovering [Fintype κ]
-    (hp : ∀ k i j, (S k).parent j = some i → R.parent (f k j) = some (f k i))
+    (hp : ∀ k j i, (S k).parent j = some i → R.parent (f k j) = some (f k i))
     (hf : ∀ k, R.IsChildCovering (S k) (f k)) (hfi : ∀ k, Injective (f k))
     (hroot : ∀ k, R.parent (f k (S k).root) = some R.root)
     (hinj : Injective fun k ↦ f k (S k).root)
@@ -284,7 +284,7 @@ theorem sum_eq_add_sum_sum_of_isFullSubtreeEmbedding {κ : Type*} [Fintype κ] {
     ∑ a, φ (U a) = φ (U R.root) + ∑ k, ∑ j, φ (V k j) := by
   have hU (k : κ) (j : (S k).ι) : U (ι k j) = V k j := (hι k).sphere_eq j
   refine (sum_eq_add_sum_sum_of_isChildCovering (f := fun k ↦ ι k)
-    (fun k i j h ↦ (hι k).parent_eq j i h) (fun k ↦ (hι k).toIsChildCovering)
+    (fun k ↦ (hι k).parent_eq) (fun k ↦ (hι k).toIsChildCovering)
     (fun k ↦ (ι k).injective) hroot hinj hcov (φ ∘ U)).trans ?_
   simp only [comp_apply, hU]
 
