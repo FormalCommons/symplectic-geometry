@@ -92,6 +92,8 @@ and in `Prod.lean` its subtraction. Piecewise linearity is local in this sense f
 * `OrderedTriangulation.compactSpace`, `OrderedTriangulation.t2Space`,
   `OrderedTriangulation.isTriangulable`: a space with an ordered triangulation is compact,
   Hausdorff and triangulable.
+* `OrderedTriangulation.isEmpty_ι`, `OrderedTriangulation.notMem_K_of_isEmpty`: a triangulation
+  of an empty space has no vertices and no faces.
 * `OrderedTriangulation.isPLMap_id`, `OrderedTriangulation.isPLMap_const`,
   `OrderedTriangulation.IsPLMap.comp`, `OrderedTriangulation.IsPLMap.continuous`,
   `OrderedTriangulation.IsPLMap.symm`.
@@ -358,6 +360,15 @@ theorem e_vertex_injective (s : OrderedTriangulation M) :
     Function.Injective fun v => s.e (vertex s.K v) :=
   fun _ _ h => vertex_injective _ (s.e.injective h)
 
+/-- A triangulation of an empty space has no vertices, since each vertex gives a point. -/
+instance isEmpty_ι [IsEmpty M] (s : OrderedTriangulation M) : IsEmpty s.ι :=
+  ⟨fun i => isEmptyElim (s.e (vertex s.K i))⟩
+
+/-- The triangulating complex of an empty space has no faces. -/
+theorem notMem_K_of_isEmpty [IsEmpty M] (s : OrderedTriangulation M) (σ : Finset s.ι) :
+    σ ∉ s.K.toPreAbstractSimplicialComplex := fun hσ =>
+  (s.K.isRelLowerSet_faces hσ).1.ne_empty σ.eq_empty_of_isEmpty
+
 /-- Two points have the same barycentric coordinates exactly when they are equal. -/
 @[simp]
 theorem coord_inj (s : OrderedTriangulation M) {x y : M} : s.coord x = s.coord y ↔ x = y :=
@@ -413,6 +424,18 @@ theorem coe_coordComplexHomeomorph_symm_apply (s : OrderedTriangulation M) (x : 
     (s.coordComplexHomeomorph.symm x : s.ι → ℝ) = s.coord x := by
   conv_rhs => rw [← s.coordComplexHomeomorph.apply_symm_apply x]
   rw [coord_coordComplexHomeomorph_apply]
+
+/-- **A map of vertices that realizes a map of spaces carries faces to faces.** If the barycentric
+coordinates of `f x` are those of `x` pushed forward along an injective map of vertices `g`, then
+`g` maps each face of the triangulating complex of `s` to a face of that of `t`. -/
+theorem map_le_of_e_symm_apply_val {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} {g : s.ι → t.ι} (hg : Function.Injective g)
+    (hf : ∀ x, (t.e.symm (f x)).val = Finsupp.mapDomain g (s.e.symm x).val) :
+    s.K.toPreAbstractSimplicialComplex.map g ≤ t.K.toPreAbstractSimplicialComplex := by
+  rintro _ ⟨σ, hσ, rfl⟩
+  obtain ⟨y, hy⟩ := exists_support_eq hσ
+  have h := support_mem _ (t.e.symm (f (s.e y)))
+  rwa [hf, Homeomorph.symm_apply_apply, Finsupp.mapDomain_support_of_injective hg, hy] at h
 
 /-! ### Piecewise-linear maps -/
 

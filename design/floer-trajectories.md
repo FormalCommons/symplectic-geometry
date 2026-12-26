@@ -1644,14 +1644,15 @@ solutions of the linear equation.
     the vertex of each end, from the file's
     `eventually_isComplexLinearMap_perturbedMFDeriv_atTop` and `_atBot`,
     as its `C²` statements are derived.
-  - `Frame/EndForm.lean`: `ThickenedTrajectory.exists_complexFrame_eq_endForm`.
+  - `Frame/End/Basic.lean`:
+    `ThickenedTrajectory.exists_complexFrame_eventually_eq_apply_loopChart`.
     There is `Φ'` with the four properties of `x.cylinderComplexFrame`
     that `Construction.lean` uses (invertible, smooth into the tangent
     bundle on each vector, periodic, complex linear for the structure of
     the flow line) and, at each end, chart data as above, `S`, `ρ'` and a
-    `G`, invertible, smooth into the tangent bundle on each vector on
-    `univ ×ˢ ball 0 ρ'` and periodic in `t`, with `G (t, 0)` complex
-    linear for the structure of the vertex at `γ t`, such that
+    `G`, invertible, smooth into the tangent bundle on each vector,
+    and complex linear for the structure of the vertex at `κ (t, y)`, on
+    `univ ×ˢ ball 0 ρ'`, and periodic in `t`, such that
     `‖v (s, t)‖ < ρ'` and `Φ' (s, t) = G (t, v (s, t))` for `s ≥ S` (for
     `s ≤ -S` at `-∞`).
   - `Frame/EndLimit.lean`: for such a `Φ'`, its unitary normalization

@@ -30,6 +30,15 @@ Both are kept by composition with an embedding of the first kind
 (`IsSubtreeEmbedding.trans`, `IsFullSubtreeEmbedding.trans_isSubtreeEmbedding`), the second
 when no new child is given to the image of a level.
 
+The image of a map that covers children contains every descendant of each of its points
+(`IsChildCovering.mem_range_of_isAncestor`). So when subtrees hang from pairwise distinct
+children of the root of a tree, one from each child, by injective maps that keep parents and cover
+children, every level other than the root is the image of exactly one level of one of them
+(`bijective_optionElim_sigma`). A sum over the levels of the tree is then the term of the root
+plus the sums over the subtrees (`sum_eq_add_sum_sum_of_isChildCovering`), and for full subtrees,
+a sum over the spheres of the tree is the term of the root sphere plus the sums over the spheres
+of the subtrees (`sum_eq_add_sum_sum_of_isFullSubtreeEmbedding`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsSubtreeEmbedding`: an embedding of a tree with
@@ -39,6 +48,9 @@ when no new child is given to the image of a level.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsChildCovering`: a map of levels that keeps the
   bubbling points away from the root, the images having no children but images of children; a
   full subtree embedding is one (`IsFullSubtreeEmbedding.toIsChildCovering`).
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsLevelMap`: a map of levels that keeps the bubbling
+  points away from the root, the parents and the spheres; a full subtree embedding is one
+  (`IsFullSubtreeEmbedding.toIsLevelMap`).
 
 ## References
 
@@ -120,19 +132,31 @@ structure IsChildCovering (R : BubbleLevelTree w₀) (S : BubbleLevelTree w₁) 
   exists_eq_of_parent_eq_some :
     ∀ j r, R.parent r = some (f j) → ∃ j', S.parent j' = some j ∧ r = f j'
 
+/-- **A map of levels that keeps bubbling points, parents and spheres.** The map `f` of the levels
+of `S`, with spheres `V`, into those of `R`, with spheres `U`, keeps the bubbling point of every
+level other than the root of `S`, sends the parent of each level of `S` that has one to the parent
+of its image, and carries the sphere of every level. Nothing is said of injectivity, of the parent
+in `R` of the image of the root of `S`, of its bubbling point, nor of the other children in `R` of
+the images. -/
+structure IsLevelMap (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M) (S : BubbleLevelTree w₁)
+    (V : S.ι → OnePoint ℂ → M) (f : S.ι → R.ι) : Prop where
+  /-- A level of `S` other than its root keeps its bubbling point in `R`. -/
+  w_eq : ∀ j, j ≠ S.root → R.w (f j) = S.w j
+  /-- A level of `S` with a parent is a child in `R` of the image of that parent. -/
+  parent_eq : ∀ j j', S.parent j = some j' → R.parent (f j) = some (f j')
+  /-- A level of `S` keeps its sphere in `R`. -/
+  sphere_eq : ∀ j, U (f j) = V j
+
 /-- **A tree with spheres inside another as a full subtree.** The embedding `ι` of the levels of
-`S` into those of `R` covers the children of its images (`IsChildCovering`): it keeps the bubbling
-point of every level other than the root of `S`, and every child in `R` of the image of a level of
-`S` is the image of a child of that level. Moreover `ι` sends the parent of each level of `S` that
-has one to the parent of its image, and keeps the sphere of every level. Nothing is said of the
-parent in `R` of the image of the root of `S`, nor of its bubbling point. -/
+`S` into those of `R` covers the children of its images (`IsChildCovering`) and keeps bubbling
+points, parents and spheres (`IsLevelMap`): it keeps the bubbling point of every level other than
+the root of `S`, every child in `R` of the image of a level of `S` is the image of a child of that
+level, `ι` sends the parent of each level of `S` that has one to the parent of its image, and it
+keeps the sphere of every level. Nothing is said of the parent in `R` of the image of the root of
+`S`, nor of its bubbling point. -/
 structure IsFullSubtreeEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
     (S : BubbleLevelTree w₁) (V : S.ι → OnePoint ℂ → M) (ι : S.ι ↪ R.ι) : Prop
-    extends R.IsChildCovering S ι where
-  /-- A level of `S` with a parent is a child in `R` of the image of that parent. -/
-  parent_eq : ∀ j j', S.parent j = some j' → R.parent (ι j) = some (ι j')
-  /-- A level of `S` keeps its sphere in `R`. -/
-  sphere_eq : ∀ j, U (ι j) = V j
+    extends R.IsChildCovering S ι, R.IsLevelMap U S V ι
 
 /-- The children in `R` of the image of a level `j` of `S` are exactly the images of the
 children of `j` in `S`. -/
@@ -177,6 +201,92 @@ theorem IsFullSubtreeEmbedding.trans_isSubtreeEmbedding {R R₁ : BubbleLevelTre
     exact ⟨j', hj', rfl⟩
   w_eq j hj := by rw [Embedding.trans_apply, h₂.w_eq, h₁.w_eq j hj]
   sphere_eq j := by rw [Embedding.trans_apply, h₂.sphere_eq, h₁.sphere_eq]
+
+/-- **The image of a map that covers children is closed under descendants**: every descendant in
+`R` of the image of a level of `S` is the image of a level of `S`. -/
+theorem IsChildCovering.mem_range_of_isAncestor {R : BubbleLevelTree w₀} {S : BubbleLevelTree w₁}
+    {f : S.ι → R.ι} (h : R.IsChildCovering S f) {j : S.ι} {r : R.ι}
+    (hr : TauCeti.IsAncestor R.parent (f j) r) : r ∈ range f := by
+  induction hr using TauCeti.IsAncestor.tail_induction_on with
+  | refl => exact mem_range_self j
+  | tail _ hc ih =>
+    obtain ⟨i, rfl⟩ := ih
+    obtain ⟨i', -, rfl⟩ := h.exists_eq_of_parent_eq_some i _ hc
+    exact mem_range_self i'
+
+section Decomposition
+
+variable {κ : Type*} {w : κ → ℝ × ℝ} {R : BubbleLevelTree w₀}
+  {S : (k : κ) → BubbleLevelTree (w k)} {f : (k : κ) → (S k).ι → R.ι}
+
+/-- **A tree is its root and the subtrees hanging from its root.** Let `f k` be injective maps
+from the levels of trees `S k` to those of `R`, each sending the parent of a level to the parent
+of its image and covering the children of its images (`IsChildCovering`), and sending the roots
+of the `S k` to pairwise distinct children of the root of `R`, every child of the root of `R`
+being one of these. Then every level of `R` is either its root, or the image of exactly one level
+of exactly one `S k`, and not both. -/
+theorem bijective_optionElim_sigma
+    (hp : ∀ k i j, (S k).parent j = some i → R.parent (f k j) = some (f k i))
+    (hf : ∀ k, R.IsChildCovering (S k) (f k)) (hfi : ∀ k, Injective (f k))
+    (hroot : ∀ k, R.parent (f k (S k).root) = some R.root)
+    (hinj : Injective fun k ↦ f k (S k).root)
+    (hcov : ∀ c, R.parent c = some R.root → ∃ k, f k (S k).root = c) :
+    Bijective fun o : Option (Σ k, (S k).ι) ↦ o.elim R.root fun x ↦ f x.1 x.2 := by
+  refine ⟨?_, fun a ↦ ?_⟩
+  · rintro (_ | ⟨k, j⟩) (_ | ⟨k', j'⟩) h
+    · rfl
+    · exact absurd h.symm (R.apply_ne_root (S k') (hp k') (hroot k') j')
+    · exact absurd h (R.apply_ne_root (S k) (hp k) (hroot k) j)
+    · obtain rfl : k = k' :=
+        hinj (R.apply_root_eq_of_apply_eq (hp k) (hp k') (hroot k) (hroot k') h)
+      obtain rfl : j = j' := hfi k h
+      rfl
+  · by_cases ha : a = R.root
+    · exact ⟨none, ha.symm⟩
+    obtain ⟨c, hc, hca⟩ := R.exists_parent_eq_some_root_isAncestor ha
+    obtain ⟨k, rfl⟩ := hcov c hc
+    obtain ⟨j, rfl⟩ := (hf k).mem_range_of_isAncestor hca
+    exact ⟨some ⟨k, j⟩, rfl⟩
+
+/-- **A sum over the levels of a tree, split at the subtrees hanging from its root.** Under the
+hypotheses of `bijective_optionElim_sigma`, for finitely many trees `S k`, the sum of a function
+`ψ` on the levels of `R` into an additive commutative monoid is its value at the root of `R`
+plus its sums over the images of the levels of the `S k`. -/
+theorem sum_eq_add_sum_sum_of_isChildCovering [Fintype κ]
+    (hp : ∀ k i j, (S k).parent j = some i → R.parent (f k j) = some (f k i))
+    (hf : ∀ k, R.IsChildCovering (S k) (f k)) (hfi : ∀ k, Injective (f k))
+    (hroot : ∀ k, R.parent (f k (S k).root) = some R.root)
+    (hinj : Injective fun k ↦ f k (S k).root)
+    (hcov : ∀ c, R.parent c = some R.root → ∃ k, f k (S k).root = c)
+    {β : Type*} [AddCommMonoid β] (ψ : R.ι → β) :
+    ∑ a, ψ a = ψ R.root + ∑ k, ∑ j, ψ (f k j) := by
+  rw [← Fintype.sum_sigma (fun x : Σ k, (S k).ι ↦ ψ (f x.1 x.2))]
+  refine (Fintype.sum_bijective _ (bijective_optionElim_sigma hp hf hfi hroot hinj hcov)
+    (fun o ↦ o.elim (ψ R.root) fun x ↦ ψ (f x.1 x.2)) ψ ?_).symm.trans (Fintype.sum_option _)
+  rintro (_ | _) <;> rfl
+
+end Decomposition
+
+/-- **A sum over the spheres of a tree, split at the full subtrees hanging from its root.** Let
+`ι k` make trees `S k` with spheres `V k` full subtrees of `R` with spheres `U`, for `k` in a
+finite type, sending the roots of the `S k` to pairwise distinct children of the root of `R`,
+every child of the root of `R` being one of these. Then, for every function `φ` of spheres into
+an additive commutative monoid, the sum of `φ` over the spheres of `R` is its value at the root
+sphere plus its sums over the spheres of the `S k`. -/
+theorem sum_eq_add_sum_sum_of_isFullSubtreeEmbedding {κ : Type*} [Fintype κ] {w : κ → ℝ × ℝ}
+    {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {S : (k : κ) → BubbleLevelTree (w k)}
+    {V : (k : κ) → (S k).ι → OnePoint ℂ → M} {ι : (k : κ) → (S k).ι ↪ R.ι}
+    (hι : ∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k))
+    (hroot : ∀ k, R.parent (ι k (S k).root) = some R.root)
+    (hinj : Injective fun k ↦ ι k (S k).root)
+    (hcov : ∀ c, R.parent c = some R.root → ∃ k, ι k (S k).root = c)
+    {β : Type*} [AddCommMonoid β] (φ : (OnePoint ℂ → M) → β) :
+    ∑ a, φ (U a) = φ (U R.root) + ∑ k, ∑ j, φ (V k j) := by
+  have hU (k : κ) (j : (S k).ι) : U (ι k j) = V k j := (hι k).sphere_eq j
+  refine (sum_eq_add_sum_sum_of_isChildCovering (f := fun k ↦ ι k)
+    (fun k i j h ↦ (hι k).parent_eq j i h) (fun k ↦ (hι k).toIsChildCovering)
+    (fun k ↦ (ι k).injective) hroot hinj hcov (φ ∘ U)).trans ?_
+  simp only [comp_apply, hU]
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
