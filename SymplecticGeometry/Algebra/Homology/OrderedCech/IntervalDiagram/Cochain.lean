@@ -398,6 +398,10 @@ instance (α : A ⟶ B) [IsIso α] : IsIso (hocolimMap α) :=
   (hocolimFunctor S D).map_isIso α
 
 @[simp]
+lemma hocolimMap_inv (α : A ⟶ B) [IsIso α] : hocolimMap (inv α) = inv (hocolimMap α) :=
+  (hocolimFunctor S D).map_inv α
+
+@[simp]
 lemma hocolimMap_zero : hocolimMap (0 : A ⟶ B) = 0 := by
   ext n : 1
   exact hocolim_hom_ext fun s hs p hp q hq ↦ by simp
