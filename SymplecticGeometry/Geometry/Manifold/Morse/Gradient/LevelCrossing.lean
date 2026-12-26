@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Dynamics.Flow.LevelCrossing
-import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Topology.MetricSpace.Lipschitz
@@ -86,11 +85,8 @@ theorem contMDiffAt_levelCrossingTime_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
     ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) n (Flow.levelCrossingTime (negGradientFlow g hf) f a) x := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
-  -- The crossing point is on the orbit of `x`, so it is not critical either: a critical point
-  -- is a rest point, and flowing back from it would give `x` itself.
   set T := Flow.levelCrossingTime (negGradientFlow g hf) f a x
-  have hyc : negGradientFlow g hf T x ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦ hxc <| by
-    rwa [Flow.eq_of_fixed_of_mem_orbit (negGradientFlow_eq_self g hf h) (Flow.mem_orbit _ x T)]
+  have hyc := negGradientFlow_notMem_criticalPoints g hf hxc T
   exact contMDiffAt_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     (eventually_subsingleton_negGradientFlow_eq g hf hxc a) hx ((hfn.of_le le_self_add) _)
