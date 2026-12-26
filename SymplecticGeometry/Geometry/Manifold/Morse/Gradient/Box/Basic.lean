@@ -1359,7 +1359,7 @@ theorem eventually_readStable_eq_zero_iff_mem_unstableSet {r₁ : ℝ}
   · rw [← B.read_readStable_readUnstable hsrc, h1]
     exact hU' _ (ball_subset_closedBall hwb.2)
   · obtain ⟨y, hy, rfl⟩ := hw hu
-    exact B.readStable_read (hread ⟨mem_closedBall_self hr.le, hy⟩)
+    exact B.readStable_read (B.addL_zero_left_mem_target hread (mem_closedBall_zero_iff.1 hy))
 
 /-- **Near the open stable factor, the stable set is read on it.** Let the box chart `B` read its
 box of radius `r₁` inside its chart, and let the points of that box whose reading lies in the
@@ -1410,7 +1410,8 @@ theorem eventually_readUnstable_eq_zero_iff_mem_stableSet {r₁ : ℝ}
   · rw [← B.read_readStable_readUnstable hsrc, h2]
     exact hS' _ (ball_subset_closedBall hwb.1)
   · obtain ⟨x, hx, rfl⟩ := hw hs
-    exact B.readUnstable_read (hread ⟨hx, mem_closedBall_self hr.le⟩)
+    exact B.readUnstable_read
+      (B.addL_zero_right_mem_target hread (mem_closedBall_zero_iff.1 hx))
 
 end RiemannianBundle
 

@@ -170,7 +170,7 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
       x ∈ interior V := by
     rw [← hw]
     exact ((D.B j).eventually_mem_source_and_mem
-      (hread ⟨mem_closedBall_self hr.le, mem_closedBall_zero_iff.2 hv₂.le⟩)
+      ((D.B j).addL_zero_left_mem_target hread hv₂.le)
       (inter_mem hV' ((isOpen_ball.prod isOpen_ball).mem_nhds
         ⟨mem_ball_self hr, mem_ball_zero_iff.2 hv₂⟩))).and (isOpen_interior.mem_nhds hs'V)
   -- The point of `u` on the level of `o`, flowed back for the time `s'`, tends to `φ (-s') o`.

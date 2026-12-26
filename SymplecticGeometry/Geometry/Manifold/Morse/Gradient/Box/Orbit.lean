@@ -498,14 +498,14 @@ theorem mfderiv_readUnstable_neg_mgradient_eq_zero {r₁ : ℝ}
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ, B.unstable) B.readUnstable (B.read (x₀, 0))
       (-Manifold.mgradient 𝓘(ℝ, E) f (B.read (x₀, 0))) = 0 := by
-  have hr : 0 < r₁ := (norm_nonneg _).trans_lt hx₀
   -- Near the point, the box reads the stable set on its stable factor, where the unstable
   -- coordinate vanishes.
   have hnear : ∀ᶠ w in 𝓝 (B.read (x₀, 0)),
       w ∈ (negGradientFlow g hf).stableSet c → B.readUnstable w = 0 := by
     filter_upwards [B.eventually_exists_read_zero_eq_of_mem_stableSet hread hS hx₀] with w hw hs
     obtain ⟨x, hx, rfl⟩ := hw hs
-    exact B.readUnstable_read (hread ⟨hx, mem_closedBall_self hr.le⟩)
+    exact B.readUnstable_read
+      (B.addL_zero_right_mem_target hread (mem_closedBall_zero_iff.1 hx))
   have hpS := hS' x₀ (mem_closedBall_zero_iff.2 hx₀.le)
   have hx₀t : B.addL (x₀, 0) ∈ B.q.target :=
     B.addL_zero_right_mem_target hread hx₀.le
