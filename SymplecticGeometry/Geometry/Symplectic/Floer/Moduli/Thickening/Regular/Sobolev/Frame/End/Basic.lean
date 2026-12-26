@@ -17,9 +17,10 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 Along the cylinder `i` of a thickened Floer trajectory `x`, this file gives a complex frame `Φ'`
 with the properties of `x.cylinderComplexFrame i hdim` (`Sobolev/Frame/Complex.lean`) that is, near
 each end, a smooth function of `t` and of the point of `x.cylinderMap i` read in a periodic family
-of charts `κ` along the orbit of that end. The charts are those of
-`ThickenedTrajectory.exists_loopChart_cylinderMap_atTop` and `_atBot` (`Sobolev/EndDecay.lean`),
-in which `x.cylinderMap i (s, t) = κ (t, v (s, t))` near the end, with `v → 0`. At such an end,
+of charts `κ` along the orbit of that end. The charts are chart data in the sense of
+`ThickenedTrajectory.IsLoopChartAtTop` and `IsLoopChartAtBot` (`Sobolev/EndDecay.lean`), as
+`exists_loopChart_cylinderMap_atTop` and `_atBot` give them, in which
+`x.cylinderMap i (s, t) = κ (t, v (s, t))` near the end, with `v → 0`. At such an end,
 `Φ' (s, t) = G (t, v (s, t))` for a map `G` on `ℝ × F` that is invertible, smooth into the tangent
 bundle on each vector, of period one in `t`, and complex linear for the structure of the vertex
 of the end, on `univ ×ˢ ball 0 ρ'`.
@@ -69,10 +70,10 @@ family `Φ'` of maps `F → T_(x.cylinderMap i z) M` that are invertible, smooth
 bundle on each vector, of period one in `t`, and complex linear for the structure of the flow line
 `x.flowLine i`, such that at each end the following holds.
 
-There are chart data as in `exists_loopChart_cylinderMap_atTop` (at `-∞`,
-`exists_loopChart_cylinderMap_atBot`): `ρ > 0`, a loop `ψ` of unitary frames along the orbit `γ` of
-the end for the structure `J_v` of its vertex, `κ : ℝ × F → M` with `κ (t, 0) = γ t`, and `a`, `v`
-with `x.cylinderMap i (s, t) = κ (t, v (s, t))` near the end and the exponential bound on `v`.
+There are chart data `ρ`, `ψ`, `κ`, `a`, `v` at the end, in the sense of `IsLoopChartAtTop`
+(at `-∞`, `IsLoopChartAtBot`): `ρ > 0`, a loop `ψ` of unitary frames along the orbit `γ` of the
+end for the structure `J_v` of its vertex, `κ : ℝ × F → M` with `κ (t, 0) = γ t`, and `v` with
+`x.cylinderMap i (s, t) = κ (t, v (s, t))` near the end and the exponential bound on `v`.
 There are also `S`, `ρ' ∈ (0, ρ]` and `G : ℝ × F → (F →L[ℝ] E)`, invertible, smooth into the
 tangent bundle over `κ` on each vector, and carrying multiplication by `Complex.I` to `J_v` at
 `κ (t, y)`, on `univ ×ˢ ball 0 ρ'`, and of period one in `t`, such that `‖v (s, t)‖ < ρ'` and
@@ -85,66 +86,38 @@ theorem exists_complexFrame_eventually_eq_apply_loopChart
       (∀ s t, Φ' (s, t + 1) = Φ' (s, t)) ∧
       (∀ z w, Φ' z (Complex.I • w) =
         σ.J ((x.flowLine i).curve z.1) (x.cylinderMap i z) (Φ' z w)) ∧
-      (∃ ρ > 0, ∃ ψ : ℝ → F →L[ℝ] E,
-        IsUnitaryLoopFrame ω (σ.vertexJ (x.orbit i.succ).1) (x.orbit i.succ).2.val ψ ∧
-        ∃ κ : ℝ × F → M,
-        ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I (⊤ : ℕ∞) κ (univ ×ˢ Metric.ball 0 ρ) ∧
-        (∀ t y, κ (t + 1, y) = κ (t, y)) ∧ (∀ t, κ (t, 0) = (x.orbit i.succ).2.val t) ∧
-        (∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = ψ t) ∧
-        (∀ t, InjOn (fun y ↦ κ (t, y)) (Metric.ball 0 ρ)) ∧
-        (∀ t, IsOpen ((fun y ↦ κ (t, y)) '' Metric.ball 0 ρ)) ∧
-        (∀ t, (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω
-          (fun y ↦ κ (t, y)) (Metric.ball 0 ρ)) ∧
-        ∃ a : ℝ, ∃ v : ℝ × ℝ → F, ContDiffOn ℝ (⊤ : ℕ∞) v (Ioi a ×ˢ univ) ∧
-          (∀ s t, v (s, t + 1) = v (s, t)) ∧
-          (∀ s > a, ∀ t, ‖v (s, t)‖ < ρ ∧ x.cylinderMap i (s, t) = κ (t, v (s, t))) ∧
-          (∃ κ' > 0, ∃ C, ∀ s > a, ∀ t,
-            ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
-              C * Real.exp (-(κ' * s))) ∧
-          ∃ S ρ', 0 < ρ' ∧ ρ' ≤ ρ ∧ ∃ G : ℝ × F → F →L[ℝ] E,
-            (∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', (G p).IsInvertible) ∧
-            (∀ w, ContMDiffOn 𝓘(ℝ, ℝ × F) I.tangent (⊤ : ℕ∞)
-              (fun p ↦ (⟨κ p, G p w⟩ : TangentBundle I M)) (univ ×ˢ Metric.ball 0 ρ')) ∧
-            (∀ t y, G (t + 1, y) = G (t, y)) ∧
-            (∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', ∀ w,
-              G p (Complex.I • w) = σ.vertexJ (x.orbit i.succ).1 (κ p) (G p w)) ∧
-            ∀ s ≥ S, ∀ t, ‖v (s, t)‖ < ρ' ∧ Φ' (s, t) = G (t, v (s, t))) ∧
-      (∃ ρ > 0, ∃ ψ : ℝ → F →L[ℝ] E,
-        IsUnitaryLoopFrame ω (σ.vertexJ (x.orbit i.castSucc).1) (x.orbit i.castSucc).2.val ψ ∧
-        ∃ κ : ℝ × F → M,
-        ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I (⊤ : ℕ∞) κ (univ ×ˢ Metric.ball 0 ρ) ∧
-        (∀ t y, κ (t + 1, y) = κ (t, y)) ∧ (∀ t, κ (t, 0) = (x.orbit i.castSucc).2.val t) ∧
-        (∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = ψ t) ∧
-        (∀ t, InjOn (fun y ↦ κ (t, y)) (Metric.ball 0 ρ)) ∧
-        (∀ t, IsOpen ((fun y ↦ κ (t, y)) '' Metric.ball 0 ρ)) ∧
-        (∀ t, (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω
-          (fun y ↦ κ (t, y)) (Metric.ball 0 ρ)) ∧
-        ∃ a : ℝ, ∃ v : ℝ × ℝ → F, ContDiffOn ℝ (⊤ : ℕ∞) v (Iio a ×ˢ univ) ∧
-          (∀ s t, v (s, t + 1) = v (s, t)) ∧
-          (∀ s < a, ∀ t, ‖v (s, t)‖ < ρ ∧ x.cylinderMap i (s, t) = κ (t, v (s, t))) ∧
-          (∃ κ' > 0, ∃ C, ∀ s < a, ∀ t,
-            ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
-              C * Real.exp (κ' * s)) ∧
-          ∃ S ρ', 0 < ρ' ∧ ρ' ≤ ρ ∧ ∃ G : ℝ × F → F →L[ℝ] E,
-            (∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', (G p).IsInvertible) ∧
-            (∀ w, ContMDiffOn 𝓘(ℝ, ℝ × F) I.tangent (⊤ : ℕ∞)
-              (fun p ↦ (⟨κ p, G p w⟩ : TangentBundle I M)) (univ ×ˢ Metric.ball 0 ρ')) ∧
-            (∀ t y, G (t + 1, y) = G (t, y)) ∧
-            (∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', ∀ w,
-              G p (Complex.I • w) = σ.vertexJ (x.orbit i.castSucc).1 (κ p) (G p w)) ∧
-            ∀ s ≤ -S, ∀ t, ‖v (s, t)‖ < ρ' ∧ Φ' (s, t) = G (t, v (s, t))) := by
+      (∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a v, x.IsLoopChartAtTop i ρ ψ κ a v ∧
+        ∃ S ρ', 0 < ρ' ∧ ρ' ≤ ρ ∧ ∃ G : ℝ × F → F →L[ℝ] E,
+          (∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', (G p).IsInvertible) ∧
+          (∀ w, ContMDiffOn 𝓘(ℝ, ℝ × F) I.tangent (⊤ : ℕ∞)
+            (fun p ↦ (⟨κ p, G p w⟩ : TangentBundle I M)) (univ ×ˢ Metric.ball 0 ρ')) ∧
+          (∀ t y, G (t + 1, y) = G (t, y)) ∧
+          (∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', ∀ w,
+            G p (Complex.I • w) = σ.vertexJ (x.orbit i.succ).1 (κ p) (G p w)) ∧
+          ∀ s ≥ S, ∀ t, ‖v (s, t)‖ < ρ' ∧ Φ' (s, t) = G (t, v (s, t))) ∧
+      (∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a v, x.IsLoopChartAtBot i ρ ψ κ a v ∧
+        ∃ S ρ', 0 < ρ' ∧ ρ' ≤ ρ ∧ ∃ G : ℝ × F → F →L[ℝ] E,
+          (∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', (G p).IsInvertible) ∧
+          (∀ w, ContMDiffOn 𝓘(ℝ, ℝ × F) I.tangent (⊤ : ℕ∞)
+            (fun p ↦ (⟨κ p, G p w⟩ : TangentBundle I M)) (univ ×ˢ Metric.ball 0 ρ')) ∧
+          (∀ t y, G (t + 1, y) = G (t, y)) ∧
+          (∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', ∀ w,
+            G p (Complex.I • w) = σ.vertexJ (x.orbit i.castSucc).1 (κ p) (G p w)) ∧
+          ∀ s ≤ -S, ∀ t, ‖v (s, t)‖ < ρ' ∧ Φ' (s, t) = G (t, v (s, t))) := by
   have hF : Module.finrank ℝ F = Module.finrank ℝ E := by
     rw [hdim, finrank_real_of_complex]
-  obtain ⟨ρ₁, hρ₁, ψ₁, hψ₁, κ₁, hκ₁, hκ₁per, hκ₁γ, hκ₁ψ, hκ₁inj, hκ₁open, hκ₁ω, a₁, v₁, hv₁,
-    hv₁per, hv₁u, κ₁', hκ₁', C₁, hC₁⟩ := x.exists_loopChart_cylinderMap_atTop i hF
-  obtain ⟨ρ₂, hρ₂, ψ₂, hψ₂, κ₂, hκ₂, hκ₂per, hκ₂γ, hκ₂ψ, hκ₂inj, hκ₂open, hκ₂ω, a₂, v₂, hv₂,
-    hv₂per, hv₂u, κ₂', hκ₂', C₂, hC₂⟩ := x.exists_loopChart_cylinderMap_atBot i hF
+  obtain ⟨ρ₁, ψ₁, κ₁, a₁, v₁, h₁⟩ := x.exists_loopChart_cylinderMap_atTop i hF
+  obtain ⟨ρ₂, ψ₂, κ₂, a₂, v₂, h₂⟩ := x.exists_loopChart_cylinderMap_atBot i hF
+  obtain ⟨κ₁', hκ₁', C₁, hC₁⟩ := h₁.exists_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp
+  obtain ⟨κ₂', hκ₂', C₂, hC₂⟩ := h₂.exists_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp
   have hinv₁ : ∀ t, ∀ y ∈ Metric.ball (0 : F) ρ₁,
       (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ₁ (t, y)) y).IsInvertible := fun t _ hy ↦
-    (hκ₁ω t).isInvertible_mfderiv (imInnerSymplecticForm F).isNondegenerate_constSmooth hF hy
+    (h₁.isSymplecticMapOn t).isInvertible_mfderiv
+      (imInnerSymplecticForm F).isNondegenerate_constSmooth hF hy
   have hinv₂ : ∀ t, ∀ y ∈ Metric.ball (0 : F) ρ₂,
       (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ₂ (t, y)) y).IsInvertible := fun t _ hy ↦
-    (hκ₂ω t).isInvertible_mfderiv (imInnerSymplecticForm F).isNondegenerate_constSmooth hF hy
+    (h₂.isSymplecticMapOn t).isInvertible_mfderiv
+      (imInnerSymplecticForm F).isNondegenerate_constSmooth hF hy
   -- `v → 0` along an end, uniformly in `t`, from an exponential bound
   have hdecay (v : ℝ × ℝ → F) {a κ' C : ℝ} (hκ' : 0 < κ')
       (hC : ∀ s > a, ∀ t, ‖v (s, t)‖ ≤ C * Real.exp (-(κ' * s))) :
@@ -168,7 +141,8 @@ theorem exists_complexFrame_eventually_eq_apply_loopChart
     exists_frame_eventually_eq_apply_loopChart_atTop (J := fun s ↦ σ.J ((x.flowLine i).curve s))
       (isInvertible_cylinderComplexFrame hdim) (contMDiff_cylinderComplexFrame hdim)
       (cylinderComplexFrame_add_one hdim) (cylinderComplexFrame_apply_I_smul hdim)
-      hb₁ hρ₁ hκ₁ hκ₁per hinv₁ hv₁ hv₁per (fun s hs t ↦ (hv₁u s hs t).2) hvlim₁
+      hb₁ h₁.pos h₁.contMDiffOn h₁.periodic hinv₁ h₁.contDiffOn h₁.periodic_snd
+      (fun s hs t ↦ (h₁.norm_lt_and_cylinderMap_eq s hs t).2) hvlim₁
   -- the change at the negative end, made on the frame reflected by `(s, t) ↦ (-s, t)`
   set refl : ℝ × ℝ → ℝ × ℝ := fun z ↦ (-z.1, z.2)
   have hrefl : ContDiff ℝ (⊤ : ℕ∞) refl := contDiff_fst.neg.prodMk contDiff_snd
@@ -180,16 +154,16 @@ theorem exists_complexFrame_eventually_eq_apply_loopChart
       (u := fun z ↦ x.cylinderMap i (refl z)) (Φ := fun z ↦ Φ₁ (refl z)) (b := -b₂)
       (a := -a₂) (v := fun z ↦ v₂ (refl z))
       (fun z ↦ hΦ₁inv _) (fun w ↦ (hΦ₁sm w).comp hrefl.contMDiff) (fun s t ↦ hΦ₁per (-s) t)
-      (fun z w ↦ hΦ₁J _ w) (fun s hs ↦ hb₂ (-s) (by linarith)) hρ₂ hκ₂ hκ₂per hinv₂
-      (hv₂.comp hrefl.contDiffOn fun z hz ↦ ⟨by simpa [refl] using neg_lt.1 hz.1, mem_univ _⟩)
-      (fun s t ↦ hv₂per (-s) t) (fun s hs t ↦ (hv₂u (-s) (by linarith) t).2) hvlim₂
+      (fun z w ↦ hΦ₁J _ w) (fun s hs ↦ hb₂ (-s) (by linarith)) h₂.pos h₂.contMDiffOn h₂.periodic
+      hinv₂ (h₂.contDiffOn.comp hrefl.contDiffOn fun z hz ↦
+        ⟨by simpa [refl] using neg_lt.1 hz.1, mem_univ _⟩)
+      (fun s t ↦ h₂.periodic_snd (-s) t)
+      (fun s hs t ↦ (h₂.norm_lt_and_cylinderMap_eq (-s) (by linarith) t).2) hvlim₂
   refine ⟨fun z ↦ Φ₂ (refl z), fun z ↦ hΦ₂inv _, fun w ↦ ?_, fun s t ↦ hΦ₂per (-s) t,
     fun z w ↦ ?_,
-    ⟨ρ₁, hρ₁, ψ₁, hψ₁, κ₁, hκ₁, hκ₁per, hκ₁γ, hκ₁ψ, hκ₁inj, hκ₁open, hκ₁ω, a₁, v₁, hv₁,
-      hv₁per, hv₁u, ⟨κ₁', hκ₁', C₁, hC₁⟩, S₁ + 2, ρ₁', hρ₁', hρ₁'ρ, G₁, hG₁inv, hG₁sm, hG₁per,
+    ⟨ρ₁, ψ₁, κ₁, a₁, v₁, h₁, S₁ + 2, ρ₁', hρ₁', hρ₁'ρ, G₁, hG₁inv, hG₁sm, hG₁per,
       hG₁J, fun s hs t ↦ ?_⟩,
-    ⟨ρ₂, hρ₂, ψ₂, hψ₂, κ₂, hκ₂, hκ₂per, hκ₂γ, hκ₂ψ, hκ₂inj, hκ₂open, hκ₂ω, a₂, v₂, hv₂,
-      hv₂per, hv₂u, ⟨κ₂', hκ₂', C₂, hC₂⟩, S₂ + 2, ρ₂', hρ₂', hρ₂'ρ, G₂, hG₂inv, hG₂sm, hG₂per,
+    ⟨ρ₂, ψ₂, κ₂, a₂, v₂, h₂, S₂ + 2, ρ₂', hρ₂', hρ₂'ρ, G₂, hG₂inv, hG₂sm, hG₂per,
       hG₂J, fun s hs t ↦ ?_⟩⟩
   · convert (hΦ₂sm w).comp hrefl.contMDiff using 2
     exact congrArg (fun y ↦ (⟨x.cylinderMap i y, _⟩ : TangentBundle I M)) (by simp [refl])

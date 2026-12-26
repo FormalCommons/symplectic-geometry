@@ -47,6 +47,8 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
   of `(s, t) ↦ φ (γ t)` is at most `C e^{-κ |s|}` near the end, for `t` near `t₀`. In particular
   `∂ₛ (φ ∘ u)`, `∂ₛ∂ₛ (φ ∘ u)` and `∂ₜ∂ₛ (φ ∘ u)` decay exponentially, since those of the
   stationary cylinder vanish.
+* `IsLoopChartAtTop` and `IsLoopChartAtBot`: chart data `ρ`, `ψ`, `κ`, `a`, `v` for `u` at the
+  positive and at the negative end, as in the next item.
 * `exists_loopChart_cylinderMap_atTop` and `_atBot`: at each end, a loop of unitary frames `ψ`
   along the orbit of the end and a periodic family `κ` of Darboux charts along it, with
   `d κ_t (0) = ψ t`, in which `u (s, t) = κ (t, v (s, t))` near the end for a map `v` that decays
@@ -194,75 +196,129 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atBot
 
 /-! ### The cylinder maps in periodic charts along the orbits of the ends -/
 
-/-- **The cylinder map near its positive end, in a periodic family of Darboux charts.** Let
-`v₊ = (x.orbit i.succ).1` be the vertex at the positive end of the cylinder `i`, `γ` its orbit
-`(x.orbit i.succ).2`, and `F` a finite-dimensional complex inner product space of the real
-dimension of `M`. Then there are `ρ > 0`, a loop `ψ` of unitary frames along `γ` for `ω` and the
-structure `σ.vertexJ v₊`, and `κ : ℝ × F → M`, smooth on `univ ×ˢ ball 0 ρ`, of period one in
-`t`, with `κ (t, 0) = γ t` and `d κ_t (0) = ψ t`, each `κ t` injective on the ball with open image
-there and symplectic there from `Im ⟪·, ·⟫` to `ω`; and there are `a` and `v`, smooth on
-`Ioi a ×ˢ univ` and of period one in `t`, with `‖v (s, t)‖ < ρ` and
-`x.cylinderMap i (s, t) = κ (t, v (s, t))` for `s > a`, and constants `κ' > 0` and `C` with
-`‖v (s, t)‖ + ‖D v (s, t)‖ + ‖D² v (s, t)‖ ≤ C e^{-κ' s}` for all `s > a` and all `t`. -/
-theorem exists_loopChart_cylinderMap_atTop (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
-    ∃ ρ > 0, ∃ ψ : ℝ → F →L[ℝ] E,
-      IsUnitaryLoopFrame ω (σ.vertexJ (x.orbit i.succ).1) (x.orbit i.succ).2.val ψ ∧
-      ∃ κ : ℝ × F → M,
-      ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I (⊤ : ℕ∞) κ (univ ×ˢ Metric.ball 0 ρ) ∧
-      (∀ t y, κ (t + 1, y) = κ (t, y)) ∧ (∀ t, κ (t, 0) = (x.orbit i.succ).2.val t) ∧
-      (∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = ψ t) ∧
-      (∀ t, InjOn (fun y ↦ κ (t, y)) (Metric.ball 0 ρ)) ∧
-      (∀ t, IsOpen ((fun y ↦ κ (t, y)) '' Metric.ball 0 ρ)) ∧
-      (∀ t, (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω
-        (fun y ↦ κ (t, y)) (Metric.ball 0 ρ)) ∧
-      ∃ a : ℝ, ∃ v : ℝ × ℝ → F, ContDiffOn ℝ (⊤ : ℕ∞) v (Ioi a ×ˢ univ) ∧
-        (∀ s t, v (s, t + 1) = v (s, t)) ∧
-        (∀ s > a, ∀ t, ‖v (s, t)‖ < ρ ∧ x.cylinderMap i (s, t) = κ (t, v (s, t))) ∧
-        ∃ κ' > 0, ∃ C, ∀ s > a, ∀ t,
-          ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
-            C * Real.exp (-(κ' * s)) :=
-  Floer.exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop
-    (H := -σ.vertexH (x.orbit i.succ).1) hω
-    (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
-    (σ.compatible_vertexJ _)
-    (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2
-    (x.tendsto_cylinderMap_atTop_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hF
+/-- **Chart data for the cylinder map at its positive end.** Let `v₊ = (x.orbit i.succ).1` be the
+vertex at the positive end of the cylinder `i` and `γ` its orbit `(x.orbit i.succ).2`. The
+predicate says that `ρ > 0`; that `ψ` is a loop of unitary frames along `γ` for `ω` and the
+structure `σ.vertexJ v₊`; that `κ : ℝ × F → M` is smooth on `univ ×ˢ ball 0 ρ`, of period one in
+`t`, with `κ (t, 0) = γ t` and `d κ_t (0) = ψ t`, and each `κ t` injective on the ball with open
+image there and symplectic there from `Im ⟪·, ·⟫` to `ω`; that `v` is smooth on `Ioi a ×ˢ univ`
+and of period one in `t`, with `‖v (s, t)‖ < ρ` and `x.cylinderMap i (s, t) = κ (t, v (s, t))`
+for `s > a`; and that `‖v (s, t)‖ + ‖D v (s, t)‖ + ‖D² v (s, t)‖ ≤ C e^{-κ' s}` for all `s > a`
+and all `t`, for some constants `κ' > 0` and `C`. -/
+structure IsLoopChartAtTop (ρ : ℝ) (ψ : ℝ → F →L[ℝ] E) (κ : ℝ × F → M) (a : ℝ)
+    (v : ℝ × ℝ → F) : Prop where
+  /-- The radius of the ball of the charts is positive. -/
+  pos : 0 < ρ
+  /-- `ψ` is a loop of unitary frames along the orbit of the end. -/
+  isUnitaryLoopFrame :
+    IsUnitaryLoopFrame ω (σ.vertexJ (x.orbit i.succ).1) (x.orbit i.succ).2.val ψ
+  /-- The chart family is smooth on `univ ×ˢ ball 0 ρ`. -/
+  contMDiffOn : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I (⊤ : ℕ∞) κ (univ ×ˢ Metric.ball 0 ρ)
+  /-- The chart family has period one in `t`. -/
+  periodic : ∀ t y, κ (t + 1, y) = κ (t, y)
+  /-- The chart at time `t` sends `0` to the point of the orbit at time `t`. -/
+  apply_zero : ∀ t, κ (t, 0) = (x.orbit i.succ).2.val t
+  /-- The derivative at `0` of the chart at time `t` is `ψ t`. -/
+  mfderiv_zero : ∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = ψ t
+  /-- Each chart is injective on the ball. -/
+  injOn : ∀ t, InjOn (fun y ↦ κ (t, y)) (Metric.ball 0 ρ)
+  /-- Each chart has open image on the ball. -/
+  isOpen_image : ∀ t, IsOpen ((fun y ↦ κ (t, y)) '' Metric.ball 0 ρ)
+  /-- Each chart is symplectic on the ball, from `Im ⟪·, ·⟫` to `ω`. -/
+  isSymplecticMapOn : ∀ t, (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω
+    (fun y ↦ κ (t, y)) (Metric.ball 0 ρ)
+  /-- The map `v` is smooth on `Ioi a ×ˢ univ`. -/
+  contDiffOn : ContDiffOn ℝ (⊤ : ℕ∞) v (Ioi a ×ˢ univ)
+  /-- The map `v` has period one in `t`. -/
+  periodic_snd : ∀ s t, v (s, t + 1) = v (s, t)
+  /-- For `s > a`, `v (s, t)` lies in the ball and the cylinder map is `κ (t, v (s, t))`. -/
+  norm_lt_and_cylinderMap_eq : ∀ s > a, ∀ t,
+    ‖v (s, t)‖ < ρ ∧ x.cylinderMap i (s, t) = κ (t, v (s, t))
+  /-- The map `v` decays exponentially with its first and second derivatives. -/
+  exists_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp : ∃ κ' > 0, ∃ C, ∀ s > a, ∀ t,
+    ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
+      C * Real.exp (-(κ' * s))
 
-/-- **The cylinder map near its negative end, in a periodic family of Darboux charts.** Let
-`v₋ = (x.orbit i.castSucc).1` be the vertex at the negative end of the cylinder `i`, `γ` its orbit
-`(x.orbit i.castSucc).2`, and `F` a finite-dimensional complex inner product space of the real
-dimension of `M`. Then there are `ρ > 0`, a loop `ψ` of unitary frames along `γ` for `ω` and the
-structure `σ.vertexJ v₋`, and `κ : ℝ × F → M`, smooth on `univ ×ˢ ball 0 ρ`, of period one in
-`t`, with `κ (t, 0) = γ t` and `d κ_t (0) = ψ t`, each `κ t` injective on the ball with open image
-there and symplectic there from `Im ⟪·, ·⟫` to `ω`; and there are `a` and `v`, smooth on
-`Iio a ×ˢ univ` and of period one in `t`, with `‖v (s, t)‖ < ρ` and
-`x.cylinderMap i (s, t) = κ (t, v (s, t))` for `s < a`, and constants `κ' > 0` and `C` with
-`‖v (s, t)‖ + ‖D v (s, t)‖ + ‖D² v (s, t)‖ ≤ C e^{κ' s}` for all `s < a` and all `t`. -/
+/-- **Chart data for the cylinder map at its negative end.** Let `v₋ = (x.orbit i.castSucc).1` be
+the vertex at the negative end of the cylinder `i` and `γ` its orbit `(x.orbit i.castSucc).2`. The
+predicate says that `ρ > 0`; that `ψ` is a loop of unitary frames along `γ` for `ω` and the
+structure `σ.vertexJ v₋`; that `κ : ℝ × F → M` is smooth on `univ ×ˢ ball 0 ρ`, of period one in
+`t`, with `κ (t, 0) = γ t` and `d κ_t (0) = ψ t`, and each `κ t` injective on the ball with open
+image there and symplectic there from `Im ⟪·, ·⟫` to `ω`; that `v` is smooth on `Iio a ×ˢ univ`
+and of period one in `t`, with `‖v (s, t)‖ < ρ` and `x.cylinderMap i (s, t) = κ (t, v (s, t))`
+for `s < a`; and that `‖v (s, t)‖ + ‖D v (s, t)‖ + ‖D² v (s, t)‖ ≤ C e^{κ' s}` for all `s < a`
+and all `t`, for some constants `κ' > 0` and `C`. -/
+structure IsLoopChartAtBot (ρ : ℝ) (ψ : ℝ → F →L[ℝ] E) (κ : ℝ × F → M) (a : ℝ)
+    (v : ℝ × ℝ → F) : Prop where
+  /-- The radius of the ball of the charts is positive. -/
+  pos : 0 < ρ
+  /-- `ψ` is a loop of unitary frames along the orbit of the end. -/
+  isUnitaryLoopFrame :
+    IsUnitaryLoopFrame ω (σ.vertexJ (x.orbit i.castSucc).1) (x.orbit i.castSucc).2.val ψ
+  /-- The chart family is smooth on `univ ×ˢ ball 0 ρ`. -/
+  contMDiffOn : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I (⊤ : ℕ∞) κ (univ ×ˢ Metric.ball 0 ρ)
+  /-- The chart family has period one in `t`. -/
+  periodic : ∀ t y, κ (t + 1, y) = κ (t, y)
+  /-- The chart at time `t` sends `0` to the point of the orbit at time `t`. -/
+  apply_zero : ∀ t, κ (t, 0) = (x.orbit i.castSucc).2.val t
+  /-- The derivative at `0` of the chart at time `t` is `ψ t`. -/
+  mfderiv_zero : ∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = ψ t
+  /-- Each chart is injective on the ball. -/
+  injOn : ∀ t, InjOn (fun y ↦ κ (t, y)) (Metric.ball 0 ρ)
+  /-- Each chart has open image on the ball. -/
+  isOpen_image : ∀ t, IsOpen ((fun y ↦ κ (t, y)) '' Metric.ball 0 ρ)
+  /-- Each chart is symplectic on the ball, from `Im ⟪·, ·⟫` to `ω`. -/
+  isSymplecticMapOn : ∀ t, (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω
+    (fun y ↦ κ (t, y)) (Metric.ball 0 ρ)
+  /-- The map `v` is smooth on `Iio a ×ˢ univ`. -/
+  contDiffOn : ContDiffOn ℝ (⊤ : ℕ∞) v (Iio a ×ˢ univ)
+  /-- The map `v` has period one in `t`. -/
+  periodic_snd : ∀ s t, v (s, t + 1) = v (s, t)
+  /-- For `s < a`, `v (s, t)` lies in the ball and the cylinder map is `κ (t, v (s, t))`. -/
+  norm_lt_and_cylinderMap_eq : ∀ s < a, ∀ t,
+    ‖v (s, t)‖ < ρ ∧ x.cylinderMap i (s, t) = κ (t, v (s, t))
+  /-- The map `v` decays exponentially with its first and second derivatives. -/
+  exists_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp : ∃ κ' > 0, ∃ C, ∀ s < a, ∀ t,
+    ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
+      C * Real.exp (κ' * s)
+
+/-- **The cylinder map near its positive end, in a periodic family of Darboux charts.** Let `F`
+be a finite-dimensional complex inner product space of the real dimension of `M`. Then there
+are chart data `ρ`, `ψ`, `κ`, `a`, `v` for `x.cylinderMap i` at its positive end, in the sense of
+`IsLoopChartAtTop`: a loop `ψ` of unitary frames along the orbit of the end, a periodic family
+`κ` of Darboux charts along it with `d κ_t (0) = ψ t`, and `v` with
+`x.cylinderMap i (s, t) = κ (t, v (s, t))` for `s > a`, which decays exponentially with its first
+and second derivatives, uniformly in `t`. -/
+theorem exists_loopChart_cylinderMap_atTop (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
+    ∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a v, x.IsLoopChartAtTop i ρ ψ κ a v := by
+  obtain ⟨ρ, hρ, ψ, hψ, κ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, a, v, hv, hvper, hvu, hdec⟩ :=
+    Floer.exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop
+      (H := -σ.vertexH (x.orbit i.succ).1) hω
+      (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
+      (σ.compatible_vertexJ _)
+      (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+      (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2
+      (x.tendsto_cylinderMap_atTop_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hF
+  exact ⟨ρ, ψ, κ, a, v, hρ, hψ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, hv, hvper, hvu, hdec⟩
+
+/-- **The cylinder map near its negative end, in a periodic family of Darboux charts.** Let `F`
+be a finite-dimensional complex inner product space of the real dimension of `M`. Then there
+are chart data `ρ`, `ψ`, `κ`, `a`, `v` for `x.cylinderMap i` at its negative end, in the sense of
+`IsLoopChartAtBot`: a loop `ψ` of unitary frames along the orbit of the end, a periodic family
+`κ` of Darboux charts along it with `d κ_t (0) = ψ t`, and `v` with
+`x.cylinderMap i (s, t) = κ (t, v (s, t))` for `s < a`, which decays exponentially with its first
+and second derivatives, uniformly in `t`. -/
 theorem exists_loopChart_cylinderMap_atBot (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
-    ∃ ρ > 0, ∃ ψ : ℝ → F →L[ℝ] E,
-      IsUnitaryLoopFrame ω (σ.vertexJ (x.orbit i.castSucc).1) (x.orbit i.castSucc).2.val ψ ∧
-      ∃ κ : ℝ × F → M,
-      ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I (⊤ : ℕ∞) κ (univ ×ˢ Metric.ball 0 ρ) ∧
-      (∀ t y, κ (t + 1, y) = κ (t, y)) ∧ (∀ t, κ (t, 0) = (x.orbit i.castSucc).2.val t) ∧
-      (∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = ψ t) ∧
-      (∀ t, InjOn (fun y ↦ κ (t, y)) (Metric.ball 0 ρ)) ∧
-      (∀ t, IsOpen ((fun y ↦ κ (t, y)) '' Metric.ball 0 ρ)) ∧
-      (∀ t, (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω
-        (fun y ↦ κ (t, y)) (Metric.ball 0 ρ)) ∧
-      ∃ a : ℝ, ∃ v : ℝ × ℝ → F, ContDiffOn ℝ (⊤ : ℕ∞) v (Iio a ×ˢ univ) ∧
-        (∀ s t, v (s, t + 1) = v (s, t)) ∧
-        (∀ s < a, ∀ t, ‖v (s, t)‖ < ρ ∧ x.cylinderMap i (s, t) = κ (t, v (s, t))) ∧
-        ∃ κ' > 0, ∃ C, ∀ s < a, ∀ t,
-          ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
-            C * Real.exp (κ' * s) :=
-  Floer.exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot
-    (H := -σ.vertexH (x.orbit i.castSucc).1) hω
-    (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
-    (σ.compatible_vertexJ _)
-    (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2
-    (x.tendsto_cylinderMap_atBot_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hF
+    ∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a v, x.IsLoopChartAtBot i ρ ψ κ a v := by
+  obtain ⟨ρ, hρ, ψ, hψ, κ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, a, v, hv, hvper, hvu, hdec⟩ :=
+    Floer.exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot
+      (H := -σ.vertexH (x.orbit i.castSucc).1) hω
+      (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
+      (σ.compatible_vertexJ _)
+      (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+      (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2
+      (x.tendsto_cylinderMap_atBot_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hF
+  exact ⟨ρ, ψ, κ, a, v, hρ, hψ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, hv, hvper, hvu, hdec⟩
 
 end SymplecticGeometry.Floer.ThickenedTrajectory
 
