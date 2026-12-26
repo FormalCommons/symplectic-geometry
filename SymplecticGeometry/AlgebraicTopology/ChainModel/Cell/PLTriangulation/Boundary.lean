@@ -54,10 +54,11 @@ with the boundary as polyhedron is identified with a PL triangulation `T` of the
 equivalence `F` of vertices that carries the faces of the restriction of `t` to `P` onto those
 of `T` and induces the identity of the boundary
 (`SymplecticGeometry.PLCell.PLTriangulation.ofBoundaryEquiv`). Its subcomplex of a proper stratum
-is that of `T`, carried into `t` along `F.symm`, since the barycentric coordinates of a point of
-the boundary in `t` are those in `T`, carried along `F.symm`
-(`SymplecticGeometry.PLCell.PLTriangulation.e_symm_val_eq_mapDomain_comp_symm`); its restriction
-to the boundary is `T`, up to `F`
+is that of `T`, carried into `t` along `F.symm`, since `Subtype.val ∘ F.symm` realizes the
+inclusion of the boundary: the barycentric coordinates of a point of the boundary in `t` are those
+in `T`, carried along `F.symm`
+(`SymplecticGeometry.PLCell.PLTriangulation.realizes_val_comp_symm`); its restriction to the
+boundary is `T`, up to `F`
 (`SymplecticGeometry.PLCell.PLTriangulation.map_restrictBoundary_ofBoundaryEquiv_subcomplex`).
 
 An isomorphism of cells `f : X ⟶ Y` restricts to a piecewise-linear homeomorphism of the
@@ -360,26 +361,17 @@ theorem map_subcomplex_comp_symm_le (s : X.Idx) :
 include hF
 
 /-- If the identification `F` of the vertices of `P` with those of `T` induces the identity of
-the boundary, then the barycentric coordinates in `t` of a point of the boundary are its
-barycentric coordinates in `T`, carried along `F.symm`. -/
-theorem e_symm_val_eq_mapDomain_comp_symm {x : X} (hx : x ∈ X.boundary) :
-    (t.e.symm x).val =
-      Finsupp.mapDomain (Subtype.val ∘ F.symm) (T.triangulation.e.symm ⟨x, hx⟩).val := by
-  -- The realization lemma is stated at `id ⟨x, hx⟩`; the ascription reads it at `⟨x, hx⟩`.
-  have h : (T.triangulation.e.symm ⟨x, hx⟩).val = _ :=
-    realizes_iff.mp (PLHomeomorph.realizes_id_of_coe_ofVertexEquiv_eq_id
-      (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF) ⟨x, hx⟩
-  rw [h, ← Finsupp.mapDomain_comp, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id]
-  exact (t.restrict_e_symm_val hP hA ⟨x, hx⟩).symm
-
-/-- The support of the barycentric coordinates in `t` of a point of the boundary is the image
-under `F.symm` of their support in `T`. -/
-theorem support_e_symm_val_eq_image {x : X} (hx : x ∈ X.boundary) :
-    (t.e.symm x).val.support =
-      (T.triangulation.e.symm ⟨x, hx⟩).val.support.image (Subtype.val ∘ F.symm) := by
-  classical
-  rw [e_symm_val_eq_mapDomain_comp_symm hP hA F hK hF hx,
-    Finsupp.mapDomain_support_of_injective (Subtype.val_injective.comp F.symm.injective)]
+the boundary, then `Subtype.val ∘ F.symm` realizes the inclusion of the boundary into `X`: the
+barycentric coordinates in `t` of a point of the boundary are its barycentric coordinates in `T`,
+carried along `F.symm`. -/
+theorem realizes_val_comp_symm :
+    T.triangulation.Realizes t (Subtype.val ∘ F.symm) Subtype.val :=
+  realizes_iff.mpr fun x => by
+    have h := realizes_iff.mp (PLHomeomorph.realizes_id_of_coe_ofVertexEquiv_eq_id
+      (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF) x
+    rw [id_eq] at h
+    rw [h, ← Finsupp.mapDomain_comp, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id]
+    exact (t.restrict_e_symm_val hP hA x).symm
 
 omit hK hF in
 open Classical in
@@ -425,7 +417,7 @@ theorem stratum_le_iff_ofBoundaryEquivSubcomplex (x : X) (s : X.Idx) :
   constructor
   · intro h
     have hx : x ∈ X.boundary := mem_boundary_iff.mpr fun h' => hs (top_le_iff.mp (h' ▸ h))
-    rw [support_e_symm_val_eq_image hP hA F hK hF hx]
+    rw [(realizes_val_comp_symm hP hA F hK hF).support_e_symm_val ⟨x, hx⟩]
     exact (PreAbstractSimplicialComplex.image_mem_map_iff
       (Subtype.val_injective.comp F.symm.injective)).mpr
       ((T.stratum_le_iff_support_mem ⟨x, hx⟩ s).mp h)
@@ -433,7 +425,7 @@ theorem stratum_le_iff_ofBoundaryEquivSubcomplex (x : X) (s : X.Idx) :
     have hx : x ∈ X.boundary := by
       rw [hA, t.mem_image_e_realizationPolyhedron]
       exact map_subcomplex_comp_symm_le hP hA F hK s h
-    rw [support_e_symm_val_eq_image hP hA F hK hF hx,
+    rw [(realizes_val_comp_symm hP hA F hK hF).support_e_symm_val ⟨x, hx⟩,
       PreAbstractSimplicialComplex.image_mem_map_iff
         (Subtype.val_injective.comp F.symm.injective)] at h
     exact (T.stratum_le_iff_support_mem ⟨x, hx⟩ s).mpr h

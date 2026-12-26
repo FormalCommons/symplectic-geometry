@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPoint
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Basic
+import SymplecticGeometry.Analysis.Normed.Group.Pi
 
 /-!
 # The gluing through several boxes: the normal coordinates of the chains of the ends
@@ -33,8 +34,8 @@ The first two facts are
 `SymplecticGeometry.BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition`. It
 gives them for the chains whose exit point from box `j` lies in some neighbourhood of `w j`, and
 the exit point of `e q` is a continuous function of `q` equal to `w j` at `q₀`. For the third,
-`R = flowTransition (-∇f) f t₁ (w j) p` for the exit point `p`, and this transition is
-continuous at `w j` (`TauCeti.continuousAt_flowTransition`) with value `z` there. So for `q` near
+`R = flowTransition (-∇f) f t₁ (w j) p` for the exit point `p`, and this transition tends to
+`z` at `w j` (`SymplecticGeometry.tendsto_flowTransition_neg_mgradient`). So for `q` near
 `q₀`, `R` lies in the source of the extended chart at `z`, and it lies on the level `lv i` by the
 first conjunct of `exists_chainLevelPoints_eq_flowTransition`.
 
@@ -164,17 +165,9 @@ theorem eventually_levelNormalCoord_chainLevelPoints_eq
   have hsrc : (letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
       ⟨g.toRiemannianMetric⟩
       flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ⁻¹'
-        (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ (w j))).source) ∈ 𝓝 (w j) := by
-    let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    have hv' : CMDiff 1 (fun y ↦ (⟨y, (-mgradient 𝓘(ℝ, E) f) y⟩ : TangentBundle 𝓘(ℝ, E) M)) :=
-      contMDiff_neg_mgradient_one hf
-    have hR : ContinuousAt (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j)) (w j) :=
-      continuousAt_flowTransition hv'
-        ((isCompleteVectorField_of_compactSpace hv').mem_flowDomain t₁ (w j))
-    have hRz : flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) (w j) =
-        negGradientFlow g hf t₁ (w j) :=
-      flowTransition_neg_mgradient_self_of_negGradientFlow_eq g hf f rfl
-    exact hR.preimage_mem_nhds (hRz ▸ extChartAt_source_mem_nhds _)
+        (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ (w j))).source) ∈ 𝓝 (w j) :=
+    (tendsto_flowTransition_neg_mgradient g hf f rfl).eventually_mem
+      (extChartAt_source_mem_nhds _)
   have hpq₀ : p q₀ = w j := hq₀
   filter_upwards [hp.continuousAt.preimage_mem_nhds
     (by rw [hpq₀]; exact inter_mem hU hsrc)]
@@ -264,17 +257,10 @@ theorem exists_forall_levelNormalCoord_chainLevelPoints_eq
     ht.eventually_levelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec (hlv j j.isLt) j.isLt
       (hℓH j j.isLt) (hℓ0 j j.isLt) (hℓ j j.isLt) (hv j j.isLt) (hPk j j.isLt) (hi j j.isLt)
       (hq₀ j j.isLt)
-  -- A neighbourhood of `q₀` in the cube contains the points with small box parameters and the
-  -- other parameters near those of `q₀`.
-  obtain ⟨u, hu, hus⟩ := (mem_nhds_subtype _ q₀ _).1 hall
-  rw [← Prod.mk.eta (p := (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable)), hq₀τ] at hu
-  obtain ⟨u₁, hu₁, N, hN, hu₁N⟩ := mem_nhds_prod_iff.1 hu
-  obtain ⟨ε, hε, hεu₁⟩ := Metric.mem_nhds_iff.1 hu₁
-  refine ⟨ε / 2, half_pos hε, N, hN, fun q hqτ hqN j hj ↦ hus (hu₁N ⟨hεu₁ ?_, hqN⟩) ⟨j, hj⟩⟩
-  rw [mem_ball_zero_iff, pi_norm_lt_iff hε]
-  intro l
-  rw [Real.norm_of_nonneg (q.property.1 l (mem_univ l)).1]
-  exact (hqτ l).trans_lt (half_lt_self hε)
+  -- So they hold for small box parameters and the other parameters near those of `q₀`.
+  obtain ⟨a₁, ha₁, N, hN, hqN⟩ :=
+    hall.exists_forall_le_of_nhds_subtype (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
+  exact ⟨a₁, ha₁, N, hN, fun q hqτ hqN' j hj ↦ hqN q hqτ hqN' ⟨j, hj⟩⟩
 
 end IsGluingTower
 
