@@ -58,13 +58,19 @@ take the place of `levelBoxCoord`, and the base points `(D.B 0).read (y₀, 0)` 
 three bounds come with their own constants and neighbourhoods; a user takes the largest constant,
 the smallest bound on the box parameters and the intersection of the neighbourhoods.
 
+The step shared by the three cases is
+`SymplecticGeometry.exists_nhds_norm_sub_le_of_eventually_eq_extChartAt`: a function of `q` that
+near `q₀` is a map `Φ` of the chart image of a point `R q` tending to `z`, with `Φ` Lipschitz near
+the point of `z`, has the same Lipschitz bound in that chart image near `q₀`.
+
 ## Main results
 
-* `BoxChainData.IsGluingTower.exists_nhds_norm_readUnstable_exit_sub_le`: at one break, the
-  bound for all `q`, `q'` in a neighbourhood of `q₀`.
-* `BoxChainData.IsGluingTower.exists_forall_norm_readUnstable_exit_sub_le`: the bound at every
-  break, for box parameters at most some `a₁ > 0` and the other parameters in a neighbourhood of
-  those of `q₀`.
+* `exists_nhds_norm_sub_le_of_eventually_eq_extChartAt`: the shared step above.
+* `IsGluingTower.exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le`:
+  at one break, the bound for all `q`, `q'` in a neighbourhood of `q₀`.
+* `IsGluingTower.exists_forall_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le`:
+  the bound at every break, for box parameters at most some `a₁ > 0` and the other parameters in a
+  neighbourhood of those of `q₀`.
 * `BoxChainData.IsGluingTower.exists_forall_norm_readStable_entrance_zero_sub_le`: the bound for
   the stable coordinate of the entrance point into box `0`, against a level before it.
 * `BoxChainData.IsGluingTower.exists_forall_norm_readUnstable_exit_last_sub_le`: the bound for
@@ -93,6 +99,29 @@ variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ}
 
+/-- **A coordinate that is Lipschitz in the chart image of a moving point.** Let `R q` tend to
+`z` as `q` tends to `q₀`, let `Φ` be `L`-Lipschitz on a neighbourhood `V` of the point of `z` in
+the extended chart at `z`, and let `c q = Φ (extChartAt I z (R q))` for all `q` near `q₀` with
+`R q` in the source of that chart. Then on a neighbourhood of `q₀`, any two values of `c` differ
+by at most `L` times the distance of the corresponding points of `R` in the extended chart at
+`z`. -/
+theorem exists_nhds_norm_sub_le_of_eventually_eq_extChartAt {𝕜 : Type*}
+    [NontriviallyNormedField 𝕜] {E' H : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+    [TopologicalSpace H] {I : ModelWithCorners 𝕜 E' H} {M' : Type*} [TopologicalSpace M']
+    [ChartedSpace H M'] {F : Type*} [SeminormedAddCommGroup F] {Q : Type*} [TopologicalSpace Q]
+    {R : Q → M'} {z : M'} {q₀ : Q} (hR : Tendsto R (𝓝 q₀) (𝓝 z)) {Φ : E' → F} {L : ℝ}
+    {V : Set E'} (hV : V ∈ 𝓝 (extChartAt I z z))
+    (hΦ : ∀ x ∈ V, ∀ y ∈ V, ‖Φ x - Φ y‖ ≤ L * ‖x - y‖) {c : Q → F}
+    (hc : ∀ᶠ q in 𝓝 q₀, R q ∈ (extChartAt I z).source → c q = Φ (extChartAt I z (R q))) :
+    ∃ U ∈ 𝓝 q₀, ∀ q ∈ U, ∀ q' ∈ U,
+      ‖c q - c q'‖ ≤ L * ‖extChartAt I z (R q) - extChartAt I z (R q')‖ := by
+  have hRV : ∀ᶠ q in 𝓝 q₀, R q ∈ (extChartAt I z).source ∩ extChartAt I z ⁻¹' V :=
+    hR.eventually_mem
+      (inter_mem (extChartAt_source_mem_nhds z) ((continuousAt_extChartAt z).preimage_mem_nhds hV))
+  refine ⟨_, hRV.and hc, fun q ⟨⟨hqs, hqV⟩, hqc⟩ q' ⟨⟨hq's, hq'V⟩, hq'c⟩ ↦ ?_⟩
+  rw [hqc hqs, hq'c hq's]
+  exact hΦ _ hqV _ hq'V
+
 namespace BoxChainData
 
 variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf} {n : ℕ}
@@ -120,7 +149,7 @@ and `R q'` the points of `e q` and `e q'` on the level `lv i`, the unstable coor
 `j + 1` of their entrance points into box `j + 1`, differ by at most `L` times the distance of
 the points of `R q` and `R q'` in the extended chart at `z`.
 The norms on the stable and unstable spaces are those of `g`. -/
-theorem exists_nhds_norm_readUnstable_exit_sub_le
+theorem exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} (hb : ht.IsBrokenChain y₀ s v₀) {xs ye : M}
@@ -172,12 +201,10 @@ theorem exists_nhds_norm_readUnstable_exit_sub_le
   obtain ⟨y₁, hy₁, hentr⟩ := hb.exists_entrance_succ_eq_read (k := j) (by omega)
   have hent' : negGradientFlow g hf (T (j + 1)) (w j) = (D.B (j + 1)).read (y₁, 0) :=
     (hb.entrance_succ_eq ⟨j, hj⟩).symm.trans hentr
-  have hy : (D.B j).addL (0, v₁) ∈ (D.B j).q.target :=
-    ht.mapsTo_addL hj.le
-      ⟨mem_closedBall_self ((norm_nonneg _).trans (mem_closedBall_zero_iff.1 hv₁)), hv₁⟩
-  have hy' : (D.B (j + 1)).addL (y₁, 0) ∈ (D.B (j + 1)).q.target :=
-    ht.mapsTo_addL (j := j + 1) (by omega)
-      ⟨mem_closedBall_zero_iff.2 hy₁, mem_closedBall_self ((norm_nonneg _).trans hy₁)⟩
+  have hy := (D.B j).addL_zero_left_mem_target (ht.mapsTo_addL hj.le)
+    (mem_closedBall_zero_iff.1 hv₁)
+  have hy' := (D.B (j + 1)).addL_zero_right_mem_target
+    (ht.mapsTo_addL (j := j + 1) (by omega)) hy₁
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The carried box coordinates at `z` are Lipschitz near the point of `z`.
   obtain ⟨L, hL, V, hV, hLV⟩ := (D.B j).exists_norm_levelBoxCoord_sub_le (D.B (j + 1)) hy hy'
@@ -185,63 +212,51 @@ theorem exists_nhds_norm_readUnstable_exit_sub_le
     (by rw [← hent', ← Flow.map_add, neg_sub, sub_add_cancel])
     (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
     (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y)))
-  -- The exit point from box `j` of `e q`, a continuous function of `q`.
+  -- Near `q₀` the exit point from box `j` lies in `U`, so the point on the level tends to `z`.
   set p : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → M :=
     fun q ↦ ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2
   have hp : Continuous p :=
     continuous_snd.comp ((continuous_apply _).comp
       (continuous_snd.comp (continuous_snd.comp (continuous_subtypeVal.comp hec))))
-  -- The transition to the level tends to `z` at `w j`, so it carries a neighbourhood of `w j`
-  -- into the source of the extended chart at `z`, and into the preimage of `V`.
-  have hsrc : flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ⁻¹'
-      ((extChartAt 𝓘(ℝ, E) z).source ∩ extChartAt 𝓘(ℝ, E) z ⁻¹' V) ∈ 𝓝 (w j) :=
-    (tendsto_flowTransition_neg_mgradient g hf f rfl).eventually_mem
-      (inter_mem (extChartAt_source_mem_nhds _) ((continuousAt_extChartAt z).preimage_mem_nhds hV))
   have hpq₀ : p q₀ = w j := hq₀
-  refine ⟨L, hL, p ⁻¹' (U ∩ flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ⁻¹'
-      ((extChartAt 𝓘(ℝ, E) z).source ∩ extChartAt 𝓘(ℝ, E) z ⁻¹' V)),
-    hp.continuousAt.preimage_mem_nhds (by rw [hpq₀]; exact inter_mem hU hsrc), ?_⟩
-  -- At such a point, both coordinates are components of the carried box coordinates.
-  have key : ∀ q ∈ p ⁻¹' (U ∩ flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) ⁻¹'
-      ((extChartAt 𝓘(ℝ, E) z).source ∩ extChartAt 𝓘(ℝ, E) z ⁻¹' V)),
-      extChartAt 𝓘(ℝ, E) z (D.chainLevelPoints (e q : Chains M (n + 1)) lv
-        (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) ∈ V ∧
-      ((D.B j).levelBoxCoord (D.B (j + 1))
-          (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
-          (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y))) t₁ (T (j + 1) - t₁) z
-          (extChartAt 𝓘(ℝ, E) z (D.chainLevelPoints (e q : Chains M (n + 1)) lv
-            (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i))).1.2 =
-        (D.B j).readUnstable ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 ∧
-      ((D.B j).levelBoxCoord (D.B (j + 1))
-          (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
-          (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y))) t₁ (T (j + 1) - t₁) z
-          (extChartAt 𝓘(ℝ, E) z (D.chainLevelPoints (e q : Chains M (n + 1)) lv
-            (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i))).2.1 =
-        (D.B (j + 1)).readStable ((e q : Chains M (n + 1)).2.2 ⟨j + 1, by omega⟩).1 := by
-    intro q ⟨hqU, hqs, hqV⟩
-    obtain ⟨-, hRq, hex, hent⟩ := hUR q hqU
-    rw [← hRq] at hqs hqV
-    have hinv := (extChartAt 𝓘(ℝ, E) z).left_inv hqs
-    refine ⟨hqV, ?_, ?_⟩ <;> rw [NegGradientBoxChart.levelBoxCoord_def] <;> simp only [hinv]
-    · rw [← hex]
-    · rw [← hent]
-  intro q hq q' hq'
-  obtain ⟨hqV, hq1, hq2⟩ := key q hq
-  obtain ⟨hq'V, hq'1, hq'2⟩ := key q' hq'
-  have hQ := hLV _ hqV _ hq'V
-  refine ⟨?_, ?_⟩
-  · rw [← hq1, ← hq'1, ← Prod.snd_sub, ← Prod.fst_sub]
-    exact (norm_snd_le _).trans ((norm_fst_le _).trans hQ)
-  · rw [← hq2, ← hq'2, ← Prod.fst_sub, ← Prod.snd_sub]
-    exact (norm_fst_le _).trans ((norm_snd_le _).trans hQ)
+  have hpU : ∀ᶠ q in 𝓝 q₀, p q ∈ U := hp.continuousAt.preimage_mem_nhds (hpq₀ ▸ hU)
+  have hR : Tendsto (fun q ↦ D.chainLevelPoints (e q : Chains M (n + 1)) lv
+      (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) (𝓝 q₀) (𝓝 z) :=
+    ((tendsto_flowTransition_neg_mgradient g hf f rfl).comp (hpq₀ ▸ hp.tendsto q₀)).congr'
+      (hpU.mono fun q hq ↦ (hUR q hq).2.1.symm)
+  -- Both coordinates are components of the carried box coordinates at the point on the level.
+  obtain ⟨U₁, hU₁, h₁⟩ := exists_nhds_norm_sub_le_of_eventually_eq_extChartAt hR hV
+    (Φ := fun p ↦ ((D.B j).levelBoxCoord (D.B (j + 1))
+      (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
+      (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y))) t₁ (T (j + 1) - t₁) z p).1.2)
+    (fun p hp p' hp' ↦ by
+      simpa only [Prod.fst_sub, Prod.snd_sub] using
+        (norm_snd_le _).trans ((norm_fst_le _).trans (hLV p hp p' hp')))
+    (hpU.mono fun q hq hs ↦ by
+      obtain ⟨-, -, hex, -⟩ := hUR q hq
+      simp only [NegGradientBoxChart.levelBoxCoord_def, (extChartAt 𝓘(ℝ, E) z).left_inv hs]
+      rw [← hex])
+  obtain ⟨U₂, hU₂, h₂⟩ := exists_nhds_norm_sub_le_of_eventually_eq_extChartAt hR hV
+    (Φ := fun p ↦ ((D.B j).levelBoxCoord (D.B (j + 1))
+      (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
+      (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y))) t₁ (T (j + 1) - t₁) z p).2.1)
+    (fun p hp p' hp' ↦ by
+      simpa only [Prod.fst_sub, Prod.snd_sub] using
+        (norm_fst_le _).trans ((norm_snd_le _).trans (hLV p hp p' hp')))
+    (hpU.mono fun q hq hs ↦ by
+      obtain ⟨-, -, -, hent⟩ := hUR q hq
+      simp only [NegGradientBoxChart.levelBoxCoord_def, (extChartAt 𝓘(ℝ, E) z).left_inv hs]
+      rw [← hent])
+  exact ⟨L, hL, U₁ ∩ U₂, inter_mem hU₁ hU₂, fun q hq q' hq' ↦
+    ⟨h₁ q hq.1 q' hq'.1, h₂ q hq.2 q' hq'.2⟩⟩
 
 /-- **The free box coordinates of the chains of the ends at every break.** Let `ht`, `D`, a
 continuous chart `e` of the chains of the ends and the broken chain `P (0, s, v₀)` be as in
-`BoxChainData.IsGluingTower.exists_nhds_norm_readUnstable_exit_sub_le`, and take at every break
-`j < n` the data of that theorem: section data `pr j`, `H j`, `ℓ j` at the break and a time `t j`
-such that `z j = φ (t j) (w j)` lies on the regular level `lv (i j)`. Let `q₀ = (0, w₀)` be a
-point of the cube of `e` with box parameters `0` whose chain leaves box `j` at `w j` for every
-`j < n`.
+`IsGluingTower.exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le`, and take
+at every break `j < n` the data of that theorem: section data `pr j`, `H j`, `ℓ j` at the break
+and a time `t j` such that `z j = φ (t j) (w j)` lies on the regular level `lv (i j)`. Let
+`q₀ = (0, w₀)` be a point of the cube of `e` with box parameters `0` whose chain leaves box `j` at
+`w j` for every `j < n`.
 
 Then there are `L ≥ 0`, `a₁ > 0` and a neighbourhood `N` of `w₀` such that for all points
 `q = (τ, w')` and `q' = (τ', w'')` of the cube of `e` with `τ, τ' ∈ [0, a₁] ^ k` and
@@ -251,7 +266,7 @@ from box `j`, and the stable coordinates in box `j + 1` of their entrance points
 `j + 1`, differ by at most `L` times the distance of the points of `R q` and `R q'` in the
 extended chart at `z j`.
 The norms on the stable and unstable spaces are those of `g`. -/
-theorem exists_forall_norm_readUnstable_exit_sub_le
+theorem exists_forall_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} (hb : ht.IsBrokenChain y₀ s v₀) {xs ye : M}
@@ -304,9 +319,9 @@ theorem exists_forall_norm_readUnstable_exit_sub_le
               (f (cond bs (D.c 1) xs)) (i j))‖ := by
   -- At every break, a constant and a neighbourhood of `q₀`.
   choose L hL U hU hLU using fun j : Fin n ↦
-    ht.exists_nhds_norm_readUnstable_exit_sub_le hΦ hcrit hb he hec (hlv j j.isLt) j.isLt
-      (hℓH j j.isLt) (hℓ0 j j.isLt) (hℓ j j.isLt) (hv j j.isLt) (hPk j j.isLt) (hi j j.isLt)
-      (hq₀ j j.isLt)
+    ht.exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le hΦ hcrit hb he
+      hec (hlv j j.isLt) j.isLt (hℓH j j.isLt) (hℓ0 j j.isLt) (hℓ j j.isLt) (hv j j.isLt)
+      (hPk j j.isLt) (hi j j.isLt) (hq₀ j j.isLt)
   -- The neighbourhoods meet in a neighbourhood of `q₀`, which contains the points with small
   -- box parameters and the other parameters near those of `q₀`.
   obtain ⟨a₁, ha₁, N, hN, hqN⟩ := (show ∀ᶠ q in 𝓝 q₀, q ∈ ⋂ j, U j from
@@ -335,7 +350,9 @@ Then there are `L ≥ 0`, `a₁ > 0` and a neighbourhood `N` of `w₀` such that
 stable coordinates in box `0` of the entrance points of `e q` and `e q'` into box `0` differ by
 at most `L` times the distance of the points of `R q` and `R q'` in the extended chart at
 `z₀`.
-The norms on the stable and unstable spaces are those of `g`. -/
+The bound `‖y₀‖ ≤ r 0` and the radii of the tower are measured in the norm that the given
+`RiemannianBundle` instance puts on the tangent spaces; in the conclusion, the norms on the stable
+and unstable spaces are those of `g`. -/
 theorem exists_forall_norm_readStable_entrance_zero_sub_le
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
@@ -374,52 +391,37 @@ theorem exists_forall_norm_readStable_entrance_zero_sub_le
     hi hq₀ hpσ
   obtain ⟨U, hU, hUR⟩ :=
     ht.exists_chainLevelPoints_eq_flowTransition_of_entrance hΦ hcrit he hlv 0 e₀ hi
-  -- The entrance point into box `0` of `e q`, a continuous function of `q`.
+  have hy := (D.B 0).addL_zero_right_mem_target (ht.mapsTo_addL (Nat.zero_le n)) hy₀
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- The carried box coordinates at `z₀` are Lipschitz near the point of `z₀`.
+  obtain ⟨L, hL, V, hV, hLV⟩ := (D.B 0).exists_norm_carriedBoxCoord_sub_le hy (s := t₀) (z := z₀)
+    (Flow.map_apply_map_neg _ _ _) σ
+  -- Near `q₀` the entrance point into box `0` lies in `U`, so the point on the level tends to
+  -- `z₀`.
   set p : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → M :=
     fun q ↦ ((e q : Chains M (n + 1)).2.2 0).1
   have hp : Continuous p :=
     continuous_fst.comp ((continuous_apply _).comp
       (continuous_snd.comp (continuous_snd.comp (continuous_subtypeVal.comp hec))))
-  have hy : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target :=
-    ht.mapsTo_addL (Nat.zero_le n)
-      ⟨mem_closedBall_zero_iff.2 hy₀, mem_closedBall_self ((norm_nonneg _).trans hy₀)⟩
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  -- The carried box coordinates at `z₀` are Lipschitz near the point of `z₀`.
-  obtain ⟨L, hL, V, hV, hLV⟩ := (D.B 0).exists_norm_carriedBoxCoord_sub_le hy (s := t₀) (z := z₀)
-    (Flow.map_apply_map_neg _ _ _) σ
-  -- The transition to the level carries a neighbourhood of `e₀` into the source of the extended
-  -- chart at `z₀`, and into the preimage of `V`.
-  have hsrc : flowTransition (-mgradient 𝓘(ℝ, E) f) f (-t₀) e₀ ⁻¹'
-      ((extChartAt 𝓘(ℝ, E) z₀).source ∩ extChartAt 𝓘(ℝ, E) z₀ ⁻¹' V) ∈ 𝓝 e₀ :=
-    (tendsto_flowTransition_neg_mgradient g hf f rfl).eventually_mem
-      (inter_mem (extChartAt_source_mem_nhds _) ((continuousAt_extChartAt z₀).preimage_mem_nhds hV))
   have hpq₀ : p q₀ = e₀ := hq₀
-  obtain ⟨a₁, ha₁, N, hN, hqN⟩ := (hev.and (hp.continuousAt.preimage_mem_nhds
-    (by rw [hpq₀]; exact inter_mem hU hsrc))).exists_forall_le_of_nhds_subtype
+  have hpU : ∀ᶠ q in 𝓝 q₀, p q ∈ U := hp.continuousAt.preimage_mem_nhds (hpq₀ ▸ hU)
+  have hR : Tendsto (fun q ↦ D.chainLevelPoints (e q : Chains M (n + 1)) lv
+      (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) (𝓝 q₀) (𝓝 z₀) :=
+    ((tendsto_flowTransition_neg_mgradient g hf f rfl).comp (hpq₀ ▸ hp.tendsto q₀)).congr'
+      (hpU.mono fun q hq ↦ (hUR q hq).2.symm)
+  -- The stable coordinate is a component of the carried box coordinates at the point on the
+  -- level.
+  obtain ⟨U₁, hU₁, h₁⟩ := exists_nhds_norm_sub_le_of_eventually_eq_extChartAt hR hV
+    (Φ := fun p ↦ ((D.B 0).carriedBoxCoord σ t₀ z₀ p).1)
+    (fun p hp p' hp' ↦ by
+      simpa only [Prod.fst_sub] using (norm_fst_le _).trans (hLV p hp p' hp'))
+    (hev.mono fun q ⟨hent, _⟩ hs ↦ by
+      simp only [NegGradientBoxChart.carriedBoxCoord_def, (extChartAt 𝓘(ℝ, E) z₀).left_inv hs]
+      rw [← hent])
+  obtain ⟨a₁, ha₁, N, hN, hqN⟩ := (eventually_mem_set.2 hU₁).exists_forall_le_of_nhds_subtype
     (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
-  -- At such a point, the stable coordinate is a component of the carried box coordinates.
-  have key : ∀ q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _),
-      (∀ l, (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 l ≤ a₁) →
-      (q : (Fin k → ℝ) × Y × (D.B n).unstable).2 ∈ N →
-      extChartAt 𝓘(ℝ, E) z₀ (D.chainLevelPoints (e q : Chains M (n + 1)) lv
-        (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) ∈ V ∧
-      ((D.B 0).carriedBoxCoord σ t₀ z₀
-          (extChartAt 𝓘(ℝ, E) z₀ (D.chainLevelPoints (e q : Chains M (n + 1)) lv
-            (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i))).1 =
-        (D.B 0).readStable ((e q : Chains M (n + 1)).2.2 0).1 := by
-    intro q hqτ hqN'
-    obtain ⟨⟨hent, -⟩, hqU, hqs, hqV⟩ := hqN q hqτ hqN'
-    obtain ⟨-, hRq⟩ := hUR q hqU
-    rw [← hRq] at hqs hqV
-    refine ⟨hqV, ?_⟩
-    rw [NegGradientBoxChart.carriedBoxCoord_def]
-    simp only [(extChartAt 𝓘(ℝ, E) z₀).left_inv hqs]
-    rw [← hent]
-  refine ⟨L, hL, a₁, ha₁, N, hN, fun q q' hqτ hqN' hq'τ hq'N ↦ ?_⟩
-  obtain ⟨hqV, hq1⟩ := key q hqτ hqN'
-  obtain ⟨hq'V, hq'1⟩ := key q' hq'τ hq'N
-  rw [← hq1, ← hq'1, ← Prod.fst_sub]
-  exact (norm_fst_le _).trans (hLV _ hqV _ hq'V)
+  exact ⟨L, hL, a₁, ha₁, N, hN, fun q q' hqτ hqN' hq'τ hq'N ↦
+    h₁ q (hqN q hqτ hqN') q' (hqN q' hq'τ hq'N)⟩
 
 /-- **The free box coordinate of the chains of the ends at the last level.** Let `ht`, `D`, a
 continuous chart `e` of the chains of the ends with `be = false`, the regular level `lv i`, a
@@ -435,7 +437,9 @@ Then there are `L ≥ 0`, `a₁ > 0` and a neighbourhood `N` of `w₀` such that
 `w', w'' ∈ N`, with `R q` and `R q'` the points of `e q` and `e q'` on the level `lv i`, the
 unstable coordinates in box `n` of the exit points of `e q` and `e q'` from box `n` differ by at
 most `L` times the distance of the points of `R q` and `R q'` in the extended chart at `z₁`.
-The norms on the stable and unstable spaces are those of `g`. -/
+The bound `‖z₀‖ ≤ r n` and the radii of the tower are measured in the norm that the given
+`RiemannianBundle` instance puts on the tangent spaces; in the conclusion, the norms on the stable
+and unstable spaces are those of `g`. -/
 theorem exists_forall_norm_readUnstable_exit_last_sub_le
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
@@ -476,52 +480,36 @@ theorem exists_forall_norm_readUnstable_exit_last_sub_le
     hi hq₀ hpσ
   obtain ⟨U, hU, hUR⟩ :=
     ht.exists_chainLevelPoints_eq_flowTransition_of_exit hΦ hcrit he hlv (Fin.last n) o₀ hi
-  -- The exit point from box `n` of `e q`, a continuous function of `q`.
+  have hy := (D.B n).addL_zero_left_mem_target (ht.mapsTo_addL le_rfl) hz₀
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- The carried box coordinates at `z₁` are Lipschitz near the point of `z₁`.
+  obtain ⟨L, hL, V, hV, hLV⟩ := (D.B n).exists_norm_carriedBoxCoord_sub_le hy (s := -t₁)
+    (z := z₁) (Flow.map_neg_apply_map _ _ _) σ
+  -- Near `q₀` the exit point from box `n` lies in `U`, so the point on the level tends to `z₁`.
   set p : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → M :=
     fun q ↦ ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2
   have hp : Continuous p :=
     continuous_snd.comp ((continuous_apply _).comp
       (continuous_snd.comp (continuous_snd.comp (continuous_subtypeVal.comp hec))))
-  have hy : (D.B n).addL (0, z₀) ∈ (D.B n).q.target :=
-    ht.mapsTo_addL le_rfl
-      ⟨mem_closedBall_self ((norm_nonneg _).trans hz₀), mem_closedBall_zero_iff.2 hz₀⟩
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  -- The carried box coordinates at `z₁` are Lipschitz near the point of `z₁`.
-  obtain ⟨L, hL, V, hV, hLV⟩ := (D.B n).exists_norm_carriedBoxCoord_sub_le hy (s := -t₁)
-    (z := z₁) (Flow.map_neg_apply_map _ _ _) σ
-  -- The transition to the level carries a neighbourhood of `o₀` into the source of the extended
-  -- chart at `z₁`, and into the preimage of `V`.
-  have hsrc : flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ o₀ ⁻¹'
-      ((extChartAt 𝓘(ℝ, E) z₁).source ∩ extChartAt 𝓘(ℝ, E) z₁ ⁻¹' V) ∈ 𝓝 o₀ :=
-    (tendsto_flowTransition_neg_mgradient g hf f rfl).eventually_mem
-      (inter_mem (extChartAt_source_mem_nhds _) ((continuousAt_extChartAt z₁).preimage_mem_nhds hV))
   have hpq₀ : p q₀ = o₀ := hq₀
-  obtain ⟨a₁, ha₁, N, hN, hqN⟩ := (hev.and (hp.continuousAt.preimage_mem_nhds
-    (by rw [hpq₀]; exact inter_mem hU hsrc))).exists_forall_le_of_nhds_subtype
+  have hpU : ∀ᶠ q in 𝓝 q₀, p q ∈ U := hp.continuousAt.preimage_mem_nhds (hpq₀ ▸ hU)
+  have hR : Tendsto (fun q ↦ D.chainLevelPoints (e q : Chains M (n + 1)) lv
+      (f (cond false (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) (𝓝 q₀) (𝓝 z₁) :=
+    ((tendsto_flowTransition_neg_mgradient g hf f rfl).comp (hpq₀ ▸ hp.tendsto q₀)).congr'
+      (hpU.mono fun q hq ↦ (hUR q hq).2.symm)
+  -- The unstable coordinate is a component of the carried box coordinates at the point on the
+  -- level.
+  obtain ⟨U₁, hU₁, h₁⟩ := exists_nhds_norm_sub_le_of_eventually_eq_extChartAt hR hV
+    (Φ := fun p ↦ ((D.B n).carriedBoxCoord σ (-t₁) z₁ p).2)
+    (fun p hp p' hp' ↦ by
+      simpa only [Prod.snd_sub] using (norm_snd_le _).trans (hLV p hp p' hp'))
+    (hev.mono fun q ⟨hex, _⟩ hs ↦ by
+      simp only [NegGradientBoxChart.carriedBoxCoord_def, (extChartAt 𝓘(ℝ, E) z₁).left_inv hs]
+      rw [← hex])
+  obtain ⟨a₁, ha₁, N, hN, hqN⟩ := (eventually_mem_set.2 hU₁).exists_forall_le_of_nhds_subtype
     (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
-  -- At such a point, the unstable coordinate is a component of the carried box coordinates.
-  have key : ∀ q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _),
-      (∀ l, (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 l ≤ a₁) →
-      (q : (Fin k → ℝ) × Y × (D.B n).unstable).2 ∈ N →
-      extChartAt 𝓘(ℝ, E) z₁ (D.chainLevelPoints (e q : Chains M (n + 1)) lv
-        (f (cond false (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) ∈ V ∧
-      ((D.B n).carriedBoxCoord σ (-t₁) z₁
-          (extChartAt 𝓘(ℝ, E) z₁ (D.chainLevelPoints (e q : Chains M (n + 1)) lv
-            (f (cond false (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i))).2 =
-        (D.B n).readUnstable ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2 := by
-    intro q hqτ hqN'
-    obtain ⟨⟨hex, -⟩, hqU, hqs, hqV⟩ := hqN q hqτ hqN'
-    obtain ⟨-, hRq⟩ := hUR q hqU
-    rw [← hRq] at hqs hqV
-    refine ⟨hqV, ?_⟩
-    rw [NegGradientBoxChart.carriedBoxCoord_def]
-    simp only [(extChartAt 𝓘(ℝ, E) z₁).left_inv hqs]
-    rw [← hex]
-  refine ⟨L, hL, a₁, ha₁, N, hN, fun q q' hqτ hqN' hq'τ hq'N ↦ ?_⟩
-  obtain ⟨hqV, hq1⟩ := key q hqτ hqN'
-  obtain ⟨hq'V, hq'1⟩ := key q' hq'τ hq'N
-  rw [← hq1, ← hq'1, ← Prod.snd_sub]
-  exact (norm_snd_le _).trans (hLV _ hqV _ hq'V)
+  exact ⟨L, hL, a₁, ha₁, N, hN, fun q q' hqτ hqN' hq'τ hq'N ↦
+    h₁ q (hqN q hqτ hqN') q' (hqN q' hq'τ hq'N)⟩
 
 end IsGluingTower
 
