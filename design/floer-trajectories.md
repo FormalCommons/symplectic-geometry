@@ -1623,8 +1623,8 @@ solutions of the linear equation.
   Files of this route, in build order:
   - `Floer/Moduli/Limit/LoopC1Comp.lean`:
     `Floer.tendstoLoopC1_comp_of_forall_eventually_norm_add_norm_fderiv_lt`.
-    For a manifold `N` modelled on `I'`, `K : ℝ × F → N` of class `C¹` on
-    `univ ×ˢ ball 0 ρ`, a filter `l` on `ℝ`, and `v : ℝ × ℝ → F` such that
+    For a manifold `N` modelled on `I'`, `K : ℝ × F → N` of class `C¹` at
+    each point `(t, 0)`, a filter `l` on `ℝ`, and `v : ℝ × ℝ → F` such that
     for every `ε > 0`, eventually along `l`, for all `t`, `v` is
     differentiable at `(s, t)` and `‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ < ε`:
     `TendstoLoopC1 I' (fun z ↦ K (z.2, v z)) (fun t ↦ K (t, 0)) l`. In the
