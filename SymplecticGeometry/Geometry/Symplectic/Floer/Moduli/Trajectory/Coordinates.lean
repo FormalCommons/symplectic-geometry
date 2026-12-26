@@ -65,6 +65,8 @@ read off as a map on the glued curve.
   are one point of the punctured domain.
 * `TrajectoryDomain.eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none`: two roots on the
   cylinder of the same index whose points of attachment have the same coordinates are equal.
+* `TrajectoryDomain.injective_of_cylinderCoord_attachmentPoint_eq`: pairwise distinct roots on one
+  cylinder, attached at the shifted coordinates `(c + (y l).1, (y l).2)`, have distinct `y l`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.joined_spherePoint_cylinderPoint`: in the punctured
   domain, every point of a component that is not a cylinder is joined by a path to every point
   of the cylinder to which it is attached, through the components of the dual tree between them.
@@ -406,6 +408,20 @@ theorem eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none
   rw [hv₁, hv₂, OnePoint.cylinderCoord_coe, OnePoint.cylinderCoord_coe] at h
   refine D.eq_of_attachmentPoint_eq_of_parent_eq_none h₁ h₂ hi ?_
   rw [hv₁, hv₂, Complex.cylinderCoord_injOn hz₁ hz₂ h]
+
+/-- **Distinct roots on one cylinder are attached at points with distinct coordinates.** Let
+pairwise distinct components `a l` without a parent be attached to the cylinder `i` at points
+with the cylinder coordinates `(c + (y l).1, t)`, where `t` is the class of `(y l).2`. Then the
+points `y l` are pairwise distinct. -/
+theorem injective_of_cylinderCoord_attachmentPoint_eq
+    {κ : Type*} {a : κ → {v // v ∉ range D.cylinders}} (ha : Function.Injective a)
+    (hpar : ∀ l, D.parent (a l) = none) {i : Fin (D.length + 1)}
+    (hidx : ∀ l, D.attachedIndex (a l) = i) {c : ℝ} {y : κ → ℝ × ℝ}
+    (hy : ∀ l, OnePoint.cylinderCoord (D.attachmentPoint (a l)) =
+      (c + (y l).1, ((y l).2 : AddCircle (1 : ℝ)))) :
+    Function.Injective y := fun l l' h ↦
+  ha (D.eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none (hpar l) (hpar l')
+    (by rw [hidx, hidx]) (by rw [hy, hy, h]))
 
 /-- **A tree of spheres is joined to its cylinder in the punctured domain.** For a component `v`
 that is not a cylinder, every point of `v` is joined by a path in the punctured domain to every
