@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Sections
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamCube
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelTransition
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transition
 
 /-!
 # The gluing through several boxes: the exit and entrance of the chart at an interior break

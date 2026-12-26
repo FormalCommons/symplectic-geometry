@@ -41,10 +41,9 @@ so the solutions of the homogeneous weighted equation decay at some positive rat
 * `ThickenedTrajectory.IsAdmissibleWeight.exists_pos_det_shiftedLimitLoop_ne_zero`: an
   admissible weight of rate `δ` keeps the shifted loops nondegenerate on some `[δ, δ + μ]`,
   `μ > 0`.
-* `ThickenedTrajectory.IsAdmissibleWeight.exists_pos_decay_atTop`,
-  `ThickenedTrajectory.IsAdmissibleWeight.exists_pos_decay_atBot`: for an admissible weight, the
-  solutions of the homogeneous weighted equation decay at a positive rate, pointwise and on
-  windows.
+* `ThickenedTrajectory.IsAdmissibleWeight.exists_pos_decay`: for an admissible weight, the
+  solutions of the homogeneous weighted equation decay at both ends at one positive rate,
+  pointwise and on windows.
 
 ## Proof
 
@@ -295,51 +294,47 @@ theorem exists_pos_det_shiftedLimitLoop_ne_zero (h : IsAdmissibleWeight Φ κ δ
   exact ⟨μ - δ, sub_pos.2 hμ.1, fun i δ' hδ' ↦ hbot i δ' (hsub δ' hδ'),
     fun i δ' hδ' ↦ htop i δ' (hsub δ' hδ')⟩
 
-/-- **Solutions of the homogeneous weighted equation decay at `+∞`.** For an admissible weight
-`κ` there is a rate `μ > 0` such that every `C¹` map `ζ` of period one in `t`, bounded for
-`s ≥ s₀` and on which the operator of `(Φ i).weightedCoeff κ` vanishes there, satisfies
-`‖ζ z‖ ≤ C e^{-μ s}` for `s ≥ s₀`, and has jets with `Lʳ` norm at most `C_r e^{-μ s}` on the
-windows `[s, s + 1] × [0, 1]`, `s ≥ s₀`, for every `r < ∞`. -/
-theorem exists_pos_decay_atTop (h : IsAdmissibleWeight Φ κ δ) :
-    ∃ μ > 0, ∀ i, ∀ {ζ : ℝ × ℝ → F}, ContDiff ℝ 1 ζ → (∀ s t, ζ (s, t + 1) = ζ (s, t)) →
-      ∀ {s₀ K : ℝ}, (∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖ζ z‖ ≤ K) →
-      (∀ z : ℝ × ℝ, s₀ ≤ z.1 → (Φ i).weightedCoeff κ z (jet ζ z) = 0) →
-      (∃ C : ℝ, ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖ζ z‖ ≤ C * Real.exp (-μ * z.1)) ∧
-      ∀ r : ℝ≥0∞, r ≠ ∞ → ∃ Cr : ℝ, ∀ s ≥ s₀,
-        eLpNorm (jet ζ) r (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
-          ENNReal.ofReal (Cr * Real.exp (-μ * s)) := by
-  obtain ⟨μ, hμ, -, htop⟩ := h.exists_pos_det_shiftedLimitLoop_ne_zero
-  have hκ := h.tendsto_deriv_atTop
-  refine ⟨μ, hμ, fun i ζ hζ hζper s₀ K hM h0 ↦ ?_⟩
-  have hC : ∀ z : ℝ × ℝ, s₀ ≤ z.1 →
-      ‖(Φ i).weightedCoeff κ z (jet ζ z)‖ ≤ 0 * Real.exp (-μ * z.1) := fun z hz ↦ by
-    simp [h0 z hz]
-  exact ⟨(Φ i).exists_norm_le_mul_exp_atTop_of_weightedCoeff hκ hμ.le le_rfl (htop i) hζ hζper
-    hM hC, fun r hr ↦ (Φ i).exists_eLpNorm_jet_le_mul_exp_atTop_of_weightedCoeff hκ hμ.le le_rfl
-      (htop i) hζ hζper hM hC hr⟩
-
-/-- **Solutions of the homogeneous weighted equation decay at `-∞`.** For an admissible weight
-`κ` there is a rate `μ > 0` such that every `C¹` map `ζ` of period one in `t`, bounded for
-`s ≤ s₀` and on which the operator of `(Φ i).weightedCoeff κ` vanishes there, satisfies
-`‖ζ z‖ ≤ C e^{μ s}` for `s ≤ s₀`, and has jets with `Lʳ` norm at most `C_r e^{μ s}` on the
-windows `[s, s + 1] × [0, 1]`, `s ≤ s₀ - 1`, for every `r < ∞`. -/
-theorem exists_pos_decay_atBot (h : IsAdmissibleWeight Φ κ δ) :
-    ∃ μ > 0, ∀ i, ∀ {ζ : ℝ × ℝ → F}, ContDiff ℝ 1 ζ → (∀ s t, ζ (s, t + 1) = ζ (s, t)) →
-      ∀ {s₀ K : ℝ}, (∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ K) →
-      (∀ z : ℝ × ℝ, z.1 ≤ s₀ → (Φ i).weightedCoeff κ z (jet ζ z) = 0) →
-      (∃ C : ℝ, ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ C * Real.exp (μ * z.1)) ∧
-      ∀ r : ℝ≥0∞, r ≠ ∞ → ∃ Cr : ℝ, ∀ s ≤ s₀ - 1,
-        eLpNorm (jet ζ) r (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
-          ENNReal.ofReal (Cr * Real.exp (μ * s)) := by
-  obtain ⟨μ, hμ, hbot, -⟩ := h.exists_pos_det_shiftedLimitLoop_ne_zero
-  have hκ := h.tendsto_deriv_atBot
-  refine ⟨μ, hμ, fun i ζ hζ hζper s₀ K hM h0 ↦ ?_⟩
-  have hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ →
-      ‖(Φ i).weightedCoeff κ z (jet ζ z)‖ ≤ 0 * Real.exp (μ * z.1) := fun z hz ↦ by
-    simp [h0 z hz]
-  exact ⟨(Φ i).exists_norm_le_mul_exp_atBot_of_weightedCoeff hκ hμ.le le_rfl (hbot i) hζ hζper
-    hM hC, fun r hr ↦ (Φ i).exists_eLpNorm_jet_le_mul_exp_atBot_of_weightedCoeff hκ hμ.le le_rfl
-      (hbot i) hζ hζper hM hC hr⟩
+/-- **Solutions of the homogeneous weighted equation decay at both ends.** For an admissible
+weight `κ` there is a rate `μ > 0`, the same at `+∞` and at `-∞`, such that on every cylinder `i`
+the following hold for every `C¹` map `ζ` of period one in `t`:
+* if `ζ` is bounded for `s ≥ s₀` and the operator of `(Φ i).weightedCoeff κ` vanishes on it
+  there, then `‖ζ z‖ ≤ C e^{-μ s}` for `s ≥ s₀`, and the jets of `ζ` have `Lʳ` norm at most
+  `C_r e^{-μ s}` on the windows `[s, s + 1] × [0, 1]`, `s ≥ s₀`, for every `r < ∞`;
+* if `ζ` is bounded for `s ≤ s₀` and the operator vanishes on it there, then
+  `‖ζ z‖ ≤ C e^{μ s}` for `s ≤ s₀`, and the jets of `ζ` have `Lʳ` norm at most `C_r e^{μ s}` on
+  the windows `[s, s + 1] × [0, 1]`, `s ≤ s₀ - 1`, for every `r < ∞`. -/
+theorem exists_pos_decay (h : IsAdmissibleWeight Φ κ δ) :
+    ∃ μ > 0,
+      (∀ i, ∀ {ζ : ℝ × ℝ → F}, ContDiff ℝ 1 ζ → (∀ s t, ζ (s, t + 1) = ζ (s, t)) →
+        ∀ {s₀ K : ℝ}, (∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖ζ z‖ ≤ K) →
+        (∀ z : ℝ × ℝ, s₀ ≤ z.1 → (Φ i).weightedCoeff κ z (jet ζ z) = 0) →
+        (∃ C : ℝ, ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖ζ z‖ ≤ C * Real.exp (-μ * z.1)) ∧
+        ∀ r : ℝ≥0∞, r ≠ ∞ → ∃ Cr : ℝ, ∀ s ≥ s₀,
+          eLpNorm (jet ζ) r (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
+            ENNReal.ofReal (Cr * Real.exp (-μ * s))) ∧
+      (∀ i, ∀ {ζ : ℝ × ℝ → F}, ContDiff ℝ 1 ζ → (∀ s t, ζ (s, t + 1) = ζ (s, t)) →
+        ∀ {s₀ K : ℝ}, (∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ K) →
+        (∀ z : ℝ × ℝ, z.1 ≤ s₀ → (Φ i).weightedCoeff κ z (jet ζ z) = 0) →
+        (∃ C : ℝ, ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ C * Real.exp (μ * z.1)) ∧
+        ∀ r : ℝ≥0∞, r ≠ ∞ → ∃ Cr : ℝ, ∀ s ≤ s₀ - 1,
+          eLpNorm (jet ζ) r (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
+            ENNReal.ofReal (Cr * Real.exp (μ * s))) := by
+  obtain ⟨μ, hμ, hbot, htop⟩ := h.exists_pos_det_shiftedLimitLoop_ne_zero
+  have hκt := h.tendsto_deriv_atTop
+  have hκb := h.tendsto_deriv_atBot
+  refine ⟨μ, hμ, fun i ζ hζ hζper s₀ K hM h0 ↦ ?_, fun i ζ hζ hζper s₀ K hM h0 ↦ ?_⟩
+  · have hC : ∀ z : ℝ × ℝ, s₀ ≤ z.1 →
+        ‖(Φ i).weightedCoeff κ z (jet ζ z)‖ ≤ 0 * Real.exp (-μ * z.1) := fun z hz ↦ by
+      simp [h0 z hz]
+    exact ⟨(Φ i).exists_norm_le_mul_exp_atTop_of_weightedCoeff hκt hμ.le le_rfl (htop i) hζ
+      hζper hM hC, fun r hr ↦ (Φ i).exists_eLpNorm_jet_le_mul_exp_atTop_of_weightedCoeff hκt
+        hμ.le le_rfl (htop i) hζ hζper hM hC hr⟩
+  · have hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ →
+        ‖(Φ i).weightedCoeff κ z (jet ζ z)‖ ≤ 0 * Real.exp (μ * z.1) := fun z hz ↦ by
+      simp [h0 z hz]
+    exact ⟨(Φ i).exists_norm_le_mul_exp_atBot_of_weightedCoeff hκb hμ.le le_rfl (hbot i) hζ
+      hζper hM hC, fun r hr ↦ (Φ i).exists_eLpNorm_jet_le_mul_exp_atBot_of_weightedCoeff hκb
+        hμ.le le_rfl (hbot i) hζ hζper hM hC hr⟩
 
 end IsAdmissibleWeight
 
