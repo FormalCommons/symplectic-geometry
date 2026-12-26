@@ -38,6 +38,10 @@ The spheres `spliceNecksSphere` of `spliceNecks` and their lemmas are in
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_spliceAllNeckTrees_of_forall_eq`:
   a level `x` with a constant sphere has at least two children, when this holds on every `S a`,
   on the levels of the `R j`, and at the level of `T` that is `x`, if there is one.
+* `SymplecticGeometry.Floer.BubbleLevelTree.exists_embedding_spliceAllNeckTrees`: for
+  trees `S k` indexed by `κ`, those hung in the necks and those that already sit in `T` as full
+  subtrees away from the range of `n` are all full subtrees of the new tree, with their
+  bubbling points and spheres.
 
 ## References
 
@@ -151,12 +155,14 @@ variable {T : BubbleLevelTree w₀} {κ : Type} {s t : Finset κ} {n : t → T.�
 
 /-- **Every tree `S k`, for `k` in `s` or in `t`, is a full subtree of the tree with the trees
 `S a`, for `a : t`, hung in the necks above the levels `n a`.** For `a` in `t` the tree `S a` is
-there by construction. For `b` in `s`, let `ιS b` embed `S b` in `T` as a full subtree, with the
-bubbling points of its levels other than its root, with the spheres `V b`, away from the root of
-`T` and from the range of `n`. Then each `S k` embeds in the new tree as a full subtree, with the
-bubbling points of its levels other than its root and the spheres `V k`, its root going to a
-level other than the root of the new tree. -/
-theorem exists_embedding_spliceAllNeckTrees_of_union (u : T.ι → OnePoint ℂ → M)
+there by construction. For `b` in `s`, let `ιS b` embed `S b` in `T` as a full subtree: it sends
+the parent of each level to the parent of its image, and every child of an image is the image of
+a child. Assume that it keeps the bubbling points of the levels other than the root of `S b`,
+carries the spheres `V b`, misses the range of `n`, and does not send the root of `S b` to the
+root of `T`. Then each `S k` embeds in the new tree as a full subtree in the same sense, keeping
+the bubbling points of the levels other than its root, carrying the spheres `V k`, and not
+sending its root to the root of the new tree. -/
+theorem exists_embedding_spliceAllNeckTrees (u : T.ι → OnePoint ℂ → M)
     (V : ∀ k, (S k).ι → OnePoint ℂ → M) (ιS : ∀ b : s, (S b).ι ↪ T.ι)
     (hp : ∀ (b : s) j j', (S b).parent j = some j' → T.parent (ιS b j) = some (ιS b j'))
     (hc : ∀ (b : s) j r, T.parent r = some (ιS b j) →

@@ -44,7 +44,8 @@ tree are hung below the constant levels of those necks.
 * `SymplecticGeometry.Floer.BubbleLevelTree.spliceAllNeckTrees_induction`: every level of the new
   tree comes from `T`, from an `R j` or from an `S a`; with the injectivity lemmas and the lemmas
   `spliceAllNeckTreesInl_ne_spliceAllNeckTreesNeck` and its neighbours, the three embeddings
-  have disjoint images that cover the levels.
+  have disjoint images that cover the levels. By `spliceAllNeckTreesInl_ne_root` and
+  `spliceAllNeckTreesInr_ne_root`, only the root of `T` or of an `R j` can be its root.
 * `spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem`,
   `spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_mem`,
   `spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_root`,
@@ -56,6 +57,9 @@ tree are hung below the constant levels of those necks.
   `replaceLeaves`, which applies to `spliceAllNeckTreesInr` as it stands
   (`replaceLeaves_parent_replaceLeavesInr_of_parent_eq_some`,
   `replaceLeaves_w_replaceLeavesInr_of_parent_eq_some`).
+* `spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_iff` (in
+  `SymplecticGeometry.Floer.BubbleLevelTree`): the children of a level of `T`; those of a level
+  of `S a` are its children in `S a`, by `replaceLeaves_parent_eq_some_replaceLeavesInr_iff`.
 * `natCard_parent_eq_some_le_natCard_spliceAllNeckTrees_neck` and
   `two_le_natCard_spliceAllNeckTrees_neck` (in `SymplecticGeometry.Floer.BubbleLevelTree`): a
   level of an `R j` has in the new tree at least the children it has in `R j`, so at least two
