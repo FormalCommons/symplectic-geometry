@@ -264,8 +264,8 @@ theorem eventually_flowTransition_neg_mgradient_level_of_apply_eq
     (p := x)
   filter_upwards [hA, hC, hcomp, hT] with y hyA hyC hycomp hyT hy
   refine ⟨hyA.2, flowTransition_neg_mgradient_mem_orbit g hf f t₁ x y, (hyC hy).symm, ?_⟩
-  · rw [← Function.comp_apply (f := flowTransition _ h _ _), hycomp,
-      hyT (by rw [hΦ]; exact hy), hΦ]
+  rw [← Function.comp_apply (f := flowTransition _ h _ _), hycomp,
+    hyT (by rw [hΦ]; exact hy), hΦ]
 
 end SymplecticGeometry
 
