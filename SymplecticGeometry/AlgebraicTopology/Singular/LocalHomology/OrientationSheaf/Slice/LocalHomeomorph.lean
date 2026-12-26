@@ -763,29 +763,24 @@ theorem
       (h := TopCat.ofHom ((f.restrictPreimage C).comp φ))]
   simp only [← Functor.map_comp]
   congr 2
-  -- what is left is a coherence of the identifications of pullbacks, by naturality and by
-  -- `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp` for `C'' → C' → C → T` and `C'' → C' → T' → T`
+  -- what is left is a coherence of the identifications of pullbacks, by naturality and by the
+  -- `simp` lemmas of `TopCat.Sheaf.pullbackCompCompIsoOfEq`
   simp only [Functor.map_comp]
   rw [TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality]
   simp only [← Category.assoc]
   congr 1
   simp only [Category.assoc]
-  have h₁ := TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k)
-    (f := TopCat.ofHom φ)
-    (g := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C))) (h := TopCat.ofHom f) rfl rfl rfl rfl
-    (orientationSheaf k T I)
-  have h₂ := TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k)
-    (f := TopCat.ofHom φ)
-    (g := TopCat.ofHom (f.restrictPreimage C)) (h := TopCat.ofHom (ContinuousMap.subtypeVal C))
-    (k := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f)
-    (m := TopCat.ofHom ((f.restrictPreimage C).comp φ)) rfl rfl rfl rfl (orientationSheaf k T I)
-  rw [← cancel_epi ((TopCat.Sheaf.pullbackCompIsoOfEq _ (TopCat.ofHom_comp _ _).symm).hom.app _),
-    Iso.hom_inv_id_app_assoc, ← reassoc_of% h₂]
-  congr 1
-  rw [← cancel_epi ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ)).map
-    ((TopCat.Sheaf.pullbackCompIsoOfEq _ rfl).hom.app _)), ← Functor.map_comp, Iso.hom_inv_id_app,
-    reassoc_of% h₁]
-  simp
+  -- both sides end in `φ^* i'^* f^*` of the orientation sheaf: followed by the identification
+  -- `pullbackCompCompIsoOfEq` with its pullback along `φ ≫ i' ≫ f`, they fold by its `simp` lemmas
+  rw [← cancel_mono ((TopCat.Sheaf.pullbackCompCompIsoOfEq _ (f := TopCat.ofHom φ)
+    (g := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C))) (h := TopCat.ofHom f) rfl).hom.app _)]
+  simp only [TopCat.ofHom_comp, Functor.comp_obj, Category.assoc, Iso.inv_hom_id_app,
+    TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
+    TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app, Category.comp_id]
+  -- the left side passes from the pullback along `f_C ≫ i` to that along `i' ≫ f`, two maps that
+  -- are equal only by unfolding, so the `simp` lemma for this step is applied by `erw`
+  erw [TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app]
+  simp only [TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app]
 
 /-- **The slice isomorphism of sheaves under a local homeomorphism, on a slice equal to the
 preimage.** The statement of
