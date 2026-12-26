@@ -122,6 +122,18 @@ structure IsFullSubtreeEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoi
   /-- A level of `S` keeps its sphere in `R`. -/
   sphere_eq : ∀ j, U (ι j) = V j
 
+/-- The children in `R` of the image of a level `j` of `S` are exactly the images of the
+children of `j` in `S`. -/
+theorem IsFullSubtreeEmbedding.parent_eq_some_iff {R : BubbleLevelTree w₀}
+    {U : R.ι → OnePoint ℂ → M} {S : BubbleLevelTree w₁} {V : S.ι → OnePoint ℂ → M}
+    {ι : S.ι ↪ R.ι} (h : R.IsFullSubtreeEmbedding U S V ι) {r : R.ι} {j : S.ι} :
+    R.parent r = some (ι j) ↔ ∃ j', S.parent j' = some j ∧ ι j' = r := by
+  refine ⟨fun hr ↦ ?_, ?_⟩
+  · obtain ⟨j', hj', rfl⟩ := h.exists_eq_of_parent_eq_some j r hr
+    exact ⟨j', hj', rfl⟩
+  · rintro ⟨j', hj', rfl⟩
+    exact h.parent_eq j' j hj'
+
 /-- **A full subtree stays one inside a larger tree** into which its tree sits keeping parents,
 bubbling points and spheres, when the images of its levels get no new children there. -/
 theorem IsFullSubtreeEmbedding.trans_isSubtreeEmbedding {R R₁ : BubbleLevelTree w₀}
