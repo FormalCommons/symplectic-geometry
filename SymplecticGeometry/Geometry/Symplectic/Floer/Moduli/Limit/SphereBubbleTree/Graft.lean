@@ -42,6 +42,13 @@ be stable.
   the limit sphere at that point, as
   `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_some`
   (`ChildNeck.lean`) asks of a tree at a bubbling point.
+* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.apply_ne_apply_of_w_eq_inv`: two
+  trees hanging from the root of a tree of levels, one at a point `z` with `|z| < r` and one at
+  the point `1 / z'` for a point `z' ≠ 0` with `|z'| < r⁻¹`, share no level; together with
+  `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_root` and
+  `SymplecticGeometry.Floer.BubbleLevelTree.apply_root_eq_of_apply_eq`, this shows that the trees
+  that `exists_bubbleLevelTree` hangs at distinct bubbling points occupy disjoint sets of levels,
+  none of them the root.
 
 ## References
 
@@ -54,6 +61,19 @@ public section
 open Complex Metric Set TauCeti
 open scoped Manifold OnePoint TauCeti.ComplexManifold
 open SymplecticGeometry (complexCurveOrientation)
+
+namespace Complex
+
+/-- A point `z` with `|z| < r` of the affine chart differs from the coordinate `1 / z'` of a point
+`z' ≠ 0` with `|z'| < r⁻¹` of the chart at `∞`. -/
+theorem ne_equivRealProdCLM_inv_of_norm_lt {z z' : ℝ × ℝ} {r : ℝ} (hr : 0 < r)
+    (hz : ‖equivRealProdCLM.symm z‖ < r) (hz' : ‖equivRealProdCLM.symm z'‖ < r⁻¹)
+    (hz0 : equivRealProdCLM.symm z' ≠ 0) :
+    z ≠ equivRealProdCLM (equivRealProdCLM.symm z')⁻¹ := fun h ↦ by
+  rw [h, ContinuousLinearEquiv.symm_apply_apply, norm_inv] at hz
+  exact hz.not_gt ((lt_inv_comm₀ (norm_pos_iff.2 hz0) hr).1 hz')
+
+end Complex
 
 namespace SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
@@ -77,12 +97,30 @@ private theorem injective_sumElim_inv {s t : Finset (ℝ × ℝ)} {r : ℝ} (hr 
     (Sum.elim (fun z : s ↦ z.val)
       fun z : t ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹).Injective := by
   refine Function.Injective.sumElim Subtype.val_injective
-    (fun z z' h ↦ Subtype.ext (equivRealProdCLM.symm.injective ?_)) fun z z' h ↦ ?_
-  · simpa only [ContinuousLinearEquiv.symm_apply_apply, inv_inj] using
-      congrArg equivRealProdCLM.symm h
-  · have h₁ := hs z z.property
-    rw [h, ContinuousLinearEquiv.symm_apply_apply, norm_inv] at h₁
-    exact h₁.not_gt ((lt_inv_comm₀ (norm_pos_iff.2 (ht0 z' z'.property)) hr).1 (ht z' z'.property))
+    (fun z z' h ↦ Subtype.ext (equivRealProdCLM.symm.injective ?_)) fun z z' ↦
+      ne_equivRealProdCLM_inv_of_norm_lt hr (hs z z.property) (ht z' z'.property)
+        (ht0 z' z'.property)
+  simpa only [ContinuousLinearEquiv.symm_apply_apply, inv_inj] using
+    congrArg equivRealProdCLM.symm h
+
+/-- **The trees at bubbling points of the two charts are disjoint.** Let `f` and `f'` be maps
+from the levels of trees `S` and `S'` to those of `T`, each sending the parent of a level to the
+parent of its image, and the roots of `S` and `S'` to children of one level of `T`, found at a
+point `z` with `|z| < r` and at the coordinate `1 / z'` of a point `z' ≠ 0` with `|z'| < r⁻¹`.
+Then no level of `S` has the same image as a level of `S'`. This is the case of the trees that
+`exists_bubbleLevelTree` hangs at a bubbling point of `L.affine` and at one of `L.atInfty`. -/
+theorem apply_ne_apply_of_w_eq_inv {w₀ w₁ w₂ : ℝ × ℝ} {T : BubbleLevelTree w₀}
+    {S : BubbleLevelTree w₁} {S' : BubbleLevelTree w₂} {f : S.ι → T.ι} {f' : S'.ι → T.ι}
+    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i))
+    (hf' : ∀ i j, S'.parent j = some i → T.parent (f' j) = some (f' i)) {a : T.ι}
+    (hroot : T.parent (f S.root) = some a) (hroot' : T.parent (f' S'.root) = some a)
+    {z z' : ℝ × ℝ} {r : ℝ} (hr : 0 < r) (hz : ‖equivRealProdCLM.symm z‖ < r)
+    (hz' : ‖equivRealProdCLM.symm z'‖ < r⁻¹) (hz0 : equivRealProdCLM.symm z' ≠ 0)
+    (hw : T.w (f S.root) = z)
+    (hw' : T.w (f' S'.root) = equivRealProdCLM (equivRealProdCLM.symm z')⁻¹)
+    (i : S.ι) (i' : S'.ι) : f i ≠ f' i' := fun h ↦
+  ne_equivRealProdCLM_inv_of_norm_lt hr hz hz' hz0 <| hw ▸ hw' ▸
+    congrArg T.w (T.apply_root_eq_of_apply_eq hf hf' hroot hroot' h)
 
 /-- **The tree of spheres of a sphere component's limit, with its trees at the bubbling points.**
 Let `L` be a `SphereBubbleTreeLimit` that does not bubble at `∞`. There are a rooted tree of bubble

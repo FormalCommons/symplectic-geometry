@@ -58,6 +58,10 @@ of its ancestors (`SymplecticGeometry.exists_isAncestor_parent_eq_none`,
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.isAncestor_root`: the root is an ancestor of every
   level.
+* `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_root`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.apply_root_eq_of_apply_eq`: a tree mapped into `T`
+  along the parents, with its root sent to a level that has a parent, avoids the root of `T`;
+  two such trees whose roots go to distinct children of one level share no level.
 * `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_fst_eq_iff`,
   `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_fstPt`,
   `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_snd`,
@@ -171,6 +175,36 @@ steps from a level to its parent. -/
 theorem isAncestor_root (i : T.ι) : IsAncestor T.parent T.root i := by
   obtain ⟨r, hr, hri⟩ := exists_isAncestor_parent_eq_none T.wellFounded_parent i
   rwa [(T.parent_eq_none_iff r).1 hr] at hri
+
+/-- A map `f` from the levels of a tree `S` to those of `T` that sends the parent of each level
+to the parent of its image sends the root of `S` to an ancestor of every image. -/
+theorem isAncestor_apply_root {w₁ : ℝ × ℝ} (S : BubbleLevelTree w₁) {f : S.ι → T.ι}
+    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i)) (i : S.ι) :
+    IsAncestor T.parent (f S.root) (f i) :=
+  (S.isAncestor_root i).map f hf
+
+/-- **A subtree hanging from a level does not contain the root.** If a map `f` from the levels
+of a tree `S` to those of `T` sends the parent of each level to the parent of its image, and the
+root of `S` to a level with a parent, then no level of `S` goes to the root of `T`. -/
+theorem apply_ne_root {w₁ : ℝ × ℝ} (S : BubbleLevelTree w₁) {f : S.ι → T.ι}
+    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i)) {j : T.ι}
+    (hroot : T.parent (f S.root) = some j) (i : S.ι) : f i ≠ T.root := fun h ↦ by
+  have h' := (T.isAncestor_apply_root S hf i).eq_of_parent_eq_none (h ▸ T.parent_root)
+  rw [h', h, parent_root] at hroot
+  exact Option.some_ne_none _ hroot.symm
+
+/-- **Subtrees hanging from distinct siblings are disjoint.** Let `f` and `f'` be maps from the
+levels of trees `S` and `S'` to those of `T`, each sending the parent of a level to the parent of
+its image, and the roots of `S` and `S'` to children of one level of `T`. If a level of `S` and a
+level of `S'` have the same image, then the roots of `S` and `S'` have the same image. -/
+theorem apply_root_eq_of_apply_eq {w₁ w₂ : ℝ × ℝ} {S : BubbleLevelTree w₁}
+    {S' : BubbleLevelTree w₂} {f : S.ι → T.ι} {f' : S'.ι → T.ι}
+    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i))
+    (hf' : ∀ i j, S'.parent j = some i → T.parent (f' j) = some (f' i)) {j : T.ι}
+    (hroot : T.parent (f S.root) = some j) (hroot' : T.parent (f' S'.root) = some j)
+    {i : S.ι} {i' : S'.ι} (h : f i = f' i') : f S.root = f' S'.root :=
+  eq_of_isAncestor_of_parent_eq_some T.wellFounded_parent hroot hroot'
+    (T.isAncestor_apply_root S hf i) (h ▸ T.isAncestor_apply_root S' hf' i')
 
 /-- **A tree whose root has no children has no other level.** -/
 theorem eq_root_of_forall_parent_ne_some_root (h : ∀ r, T.parent r ≠ some T.root) (i : T.ι) :
