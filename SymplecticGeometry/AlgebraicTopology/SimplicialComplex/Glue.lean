@@ -45,6 +45,8 @@ identifies `K` and `L` with the two pieces made complexes on their own vertices.
   `GlueVertex.range_inl_inter_range_inr`: the gluing of the vertices.
 * `AbstractSimplicialComplex.mem_glue_iff`: the faces of the glued complex.
 * `AbstractSimplicialComplex.map_inl_inf_map_inr`: the two pieces meet in the image of `P`.
+* `AbstractSimplicialComplex.isFull_map_inl_glue`: a precomplex full in `K` with no vertex of `P`
+  has a full image in the glued complex.
 
 ## References
 
@@ -253,6 +255,24 @@ theorem map_inl_inf_map_inr (hP : P ≤ K.toPreAbstractSimplicialComplex)
   obtain ⟨v, -, hv⟩ := Finset.mem_image.mp hu
   obtain ⟨u', hu', hu'u⟩ := (range_inl_inter_range_inr φ).subset ⟨⟨u, rfl⟩, v, hv⟩
   exact inl_injective hu'u ▸ hu'
+
+/-- A precomplex `P'` on `ι` that is full in `K` and has no vertex in common with `P` has a full
+image in the glued complex: the only glued vertices that also come from `κ` are the images of the
+vertices of `P`, so a face of the glued complex on vertices of the image of `P'` is the image of a
+face of `K`. -/
+theorem isFull_map_inl_glue {P' : PreAbstractSimplicialComplex ι}
+    (hfull : P'.IsFull K.toPreAbstractSimplicialComplex) (hP' : Disjoint P'.vertices P.vertices) :
+    (P'.map inl).IsFull (glue K L φ).toPreAbstractSimplicialComplex := by
+  refine isFull_def.mpr fun σ hσ hσP' ↦ ?_
+  rw [PreAbstractSimplicialComplex.vertices_map] at hσP'
+  rcases (mem_glue_iff K L φ).mp hσ with ⟨τ, hτ, rfl⟩ | ⟨τ, hτ, rfl⟩
+  · refine mem_map_iff.mpr ⟨τ, hfull.mem hτ fun u hu ↦ ?_, rfl⟩
+    obtain ⟨u', hu', hu'u⟩ := hσP' (Finset.mem_image_of_mem inl hu)
+    exact inl_injective hu'u ▸ hu'
+  · obtain ⟨v, hv⟩ := (L.isRelLowerSet_faces hτ).1
+    obtain ⟨u, hu, huv⟩ := hσP' (Finset.mem_image_of_mem (inr φ) hv)
+    obtain ⟨h, rfl⟩ := (inl_eq_inr_iff φ).mp huv
+    exact (Set.disjoint_left.mp hP' hu (φ.symm ⟨v, h⟩).property).elim
 
 end Glue
 
