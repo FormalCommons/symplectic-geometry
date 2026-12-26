@@ -18,9 +18,9 @@ Let `T : SymplecticGeometry.Floer.BubbleLevelTree w₀`, with spheres `U`, be th
 component's limit, with trees of levels `SA z` and `SB z` hanging from its root, embedded by maps
 `fA z` and `fB z` of their levels, as `SphereBubbleTreeLimit.exists_bubbleLevelTree`
 (`Graft.lean`) gives them. Let finitely many children of the sphere component have points `y k`,
-each of which, along a subsequence `φ`, tends to `∞` or is placed as one of the last three cases
+each of which, along a subsequence `φ`, tends to `∞` or falls under one of the last three cases
 of `Trajectory.exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`
-(`SphereComponentChildren.lean`) says.
+(`SphereComponentChildren.lean`).
 
 This file sorts the children into those whose points tend to `∞`, those on a level of `T` and
 those in a neck of `T`, along one subsequence, with the data that
@@ -44,12 +44,12 @@ this holds after finitely many steps, which are dropped from `φ`.
 
 ## Main results
 
-* `OnePoint.injOn_invChart_ne_infty`: the chart at `∞` is injective on the finite points.
-
 In the namespace `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`:
 
 * `exists_reading_injOn`: readings of points at the levels of `T`, eventually injective on the
   finite points;
+* `exists_levels_and_necks_of_level_or_neck`: children with level or neck data, sorted along one
+  subsequence;
 * `exists_levels_and_necks`: the children sorted into those tending to `∞`, those on a level and
   those in a neck of `T`, with the data of
   `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`.
@@ -71,16 +71,6 @@ open Filter Function OnePoint Set Topology
 open Complex (equivRealProdCLM)
 open SymplecticGeometry (IsConvergentRoot)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
-
-/-- The chart at `∞` is injective on the finite points: there it is `z ↦ z⁻¹`, which is
-injective on `𝕜` with `0⁻¹ = 0`. -/
-theorem OnePoint.injOn_invChart_ne_infty {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    [ProperSpace 𝕜] : InjOn (invChart (𝕜 := 𝕜)) {x | x ≠ ∞} := by
-  rintro x hx x' hx' h
-  obtain ⟨w, rfl⟩ := ne_infty_iff_exists.1 hx
-  obtain ⟨w', rfl⟩ := ne_infty_iff_exists.1 hx'
-  rw [invChart_coe, invChart_coe] at h
-  rw [inv_injective h]
 
 namespace SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
@@ -135,7 +125,7 @@ theorem exists_reading_injOn {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → 
   have haff : InjOn (fun y ↦ equivRealProdCLM (affineChart y)) {y | y ≠ ∞} := fun y hy y' hy' h ↦
     affineChart.injOn (by simpa using hy) (by simpa using hy') (equivRealProdCLM.injective h)
   have hinv : InjOn (fun y ↦ equivRealProdCLM (invChart y)) {y | y ≠ ∞} := fun y hy y' hy' h ↦
-    injOn_invChart_ne_infty hy hy' (equivRealProdCLM.injective h)
+    haff hy hy' (by simp only [← inv_invChart, equivRealProdCLM.injective h])
   have hRinj : ∀ᶠ n in atTop, ∀ l, InjOn (R l n) {y | y ≠ ∞} := by
     refine eventually_all.2 fun l ↦ ?_
     by_cases hl : ∃ x, f x = l
@@ -153,13 +143,105 @@ theorem exists_reading_injOn {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → 
       exact haff
   exact ⟨R, hR, hRA, hRB, hRinj⟩
 
+/-- **Sorting the children by their level or neck data.** Let `R` be readings of points at the
+levels of `T`, eventually injective on the finite points, `p` centres of the levels, and `y k`, for
+`k` in a finite type, points of the Riemann sphere, eventually pairwise distinct. Assume that along
+`φ`, which tends to `∞`, each `y k` tends to `∞`, or is eventually finite and either has readings
+at a level `l` tending to a point `q` at which no child of `l` is found, with `v k` the value of
+`U l` at `q`, or has readings at the parent `l` of a level `m` that tend, as the centres `p m` do,
+to `T.w m` and eventually miss `p m`, with `v k = U m ∞`.
+
+Then there is a number `N` such that along `ν ↦ φ (ν + N)` the children split into three disjoint
+parts, as in `exists_levels_and_necks`: those outside `s` and `t`, tending to `∞`; those of `s`,
+on levels, distinct children on one level having distinct readings at every step; and those of
+`t`, in necks, the centre of a level and the readings of the children in its neck being pairwise
+distinct at every step. -/
+theorem exists_levels_and_necks_of_level_or_neck {X : Type*} {U : T.ι → OnePoint ℂ → X}
+    {R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {p : T.ι → ℕ → ℝ × ℝ}
+    (hRinj : ∀ᶠ n in atTop, ∀ l, InjOn (R l n) {y | y ≠ ∞}) {κ : Type*} [Finite κ]
+    {y : κ → ℕ → OnePoint ℂ} {v : κ → X} (hy : ∀ᶠ ν in atTop, Injective (y · ν)) {φ : ℕ → ℕ}
+    (hφ : Tendsto φ atTop atTop)
+    (hk : ∀ k, Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞) ∨
+      ((∀ᶠ n in atTop, y k (φ n) ≠ ∞) ∧
+        ((∃ l q, Tendsto (fun n ↦ R l (φ n) (y k (φ n))) atTop (𝓝 q) ∧
+          (∀ c, T.parent c = Option.some l → T.w c ≠ q) ∧ v k = U l (equivRealProdCLM.symm q)) ∨
+        ∃ m l, T.parent m = Option.some l ∧
+          Tendsto (fun n ↦ R l (φ n) (y k (φ n))) atTop (𝓝 (T.w m)) ∧
+          (∀ᶠ n in atTop, R l (φ n) (y k (φ n)) ≠ p m (φ n)) ∧
+          Tendsto (fun n ↦ p m (φ n)) atTop (𝓝 (T.w m)) ∧ v k = U m ∞))) :
+    ∃ N : ℕ, ∃ s t : Set κ, Disjoint s t ∧
+      (∀ k ∉ s, k ∉ t → Tendsto (fun ν ↦ y k (φ (ν + N))) atTop (𝓝 ∞)) ∧
+      (∃ (l : s → T.ι) (q : s → ℝ × ℝ),
+        (∀ ν (b b' : s), l b = l b' →
+          R (l b) (φ (ν + N)) (y b (φ (ν + N))) = R (l b') (φ (ν + N)) (y b' (φ (ν + N))) →
+          b = b') ∧
+        (∀ b : s, Tendsto (fun ν ↦ R (l b) (φ (ν + N)) (y b (φ (ν + N)))) atTop (𝓝 (q b))) ∧
+        (∀ (b : s) j, T.parent j = Option.some (l b) → T.w j ≠ q b) ∧
+        ∀ b : s, v b = U (l b) (equivRealProdCLM.symm (q b))) ∧
+      ∃ n m : t → T.ι, (∀ a : t, T.parent (n a) = Option.some (m a)) ∧
+        (∀ j ν, Injective fun x : Option {a // n a = j} ↦
+          x.elim (p j (φ (ν + N))) fun a ↦ R (m a.val) (φ (ν + N)) (y a.val (φ (ν + N)))) ∧
+        (∀ a : t, Tendsto (fun ν ↦ p (n a) (φ (ν + N))) atTop (𝓝 (T.w (n a)))) ∧
+        (∀ a : t, Tendsto (fun ν ↦ R (m a) (φ (ν + N)) (y a (φ (ν + N)))) atTop
+          (𝓝 (T.w (n a)))) ∧
+        ∀ a : t, v a = U (n a) ∞ := by
+  classical
+  -- The partition of the children.
+  let Inf (k : κ) : Prop := Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞)
+  let Lev (k : κ) : Prop := ∃ l q, Tendsto (fun n ↦ R l (φ n) (y k (φ n))) atTop (𝓝 q) ∧
+    (∀ c, T.parent c = Option.some l → T.w c ≠ q) ∧ v k = U l (equivRealProdCLM.symm q)
+  let s : Set κ := {k | ¬ Inf k ∧ Lev k}
+  let t : Set κ := {k | ¬ Inf k ∧ ¬ Lev k}
+  have hs (b : s) : ¬ Inf b ∧ Lev b := b.property
+  have ht (a : t) : ¬ Inf a ∧ ¬ Lev a := a.property
+  have hfin (k : κ) (hk' : ¬ Inf k) : ∀ᶠ n in atTop, y k (φ n) ≠ ∞ :=
+    ((hk k).resolve_left hk').1
+  choose l q hlq using fun b : s ↦ (hs b).2
+  choose n m hnm using fun a : t ↦ ((hk a).resolve_left (ht a).1).2.resolve_left (ht a).2
+  -- Along `φ`, from some step on, everything holds at every step.
+  have hgood : ∀ᶠ ν in atTop, (∀ l, InjOn (R l (φ ν)) {y | y ≠ ∞}) ∧ Injective (y · (φ ν)) ∧
+      (∀ k, ¬ Inf k → y k (φ ν) ≠ ∞) ∧ ∀ a : t, R (m a) (φ ν) (y a (φ ν)) ≠ p (n a) (φ ν) := by
+    refine (hφ.eventually hRinj).and ((hφ.eventually hy).and
+      ((eventually_all.2 fun k ↦ ?_).and (eventually_all.2 fun a ↦ (hnm a).2.2.1)))
+    by_cases hk' : Inf k
+    · exact .of_forall fun _ h ↦ (h hk').elim
+    · exact (hfin k hk').mono fun _ h _ ↦ h
+  obtain ⟨N, hN⟩ := eventually_atTop.1 hgood
+  have hN' (ν : ℕ) := hN (ν + N) (Nat.le_add_left N ν)
+  have hshift := tendsto_add_atTop_nat N
+  refine ⟨N, s, t,
+    disjoint_left.2 fun k hs ht ↦ ht.2 hs.2, fun k hks hkt ↦ ?_, ⟨l, q, fun ν b b' hl heq ↦ ?_,
+    fun b ↦ (hlq b).1.comp hshift, fun b ↦ (hlq b).2.1, fun b ↦ (hlq b).2.2⟩,
+    n, m, fun a ↦ (hnm a).1, fun j ν ↦ ?_, fun a ↦ (hnm a).2.2.2.1.comp hshift,
+    fun a ↦ (hnm a).2.1.comp hshift, fun a ↦ (hnm a).2.2.2.2⟩
+  · have hk' : Inf k := by_contra fun hk' ↦
+      if hL : Lev k then hks ⟨hk', hL⟩ else hkt ⟨hk', hL⟩
+    exact hk'.comp hshift
+  · obtain ⟨hI, hyI, hF, -⟩ := hN' ν
+    rw [← hl] at heq
+    exact Subtype.ext (hyI (hI (l b) (hF b (hs b).1) (hF b' (hs b').1) heq))
+  · obtain ⟨hI, hyI, hF, hne⟩ := hN' ν
+    rintro (_ | ⟨a, ha⟩) (_ | ⟨a', rfl⟩) heq
+    · rfl
+    · exact (hne a' heq.symm).elim
+    · exact (hne a (ha ▸ heq)).elim
+    · have heq' : R (m a) (φ (ν + N)) (y a (φ (ν + N))) =
+          R (m a') (φ (ν + N)) (y a' (φ (ν + N))) := heq
+      have hm : m a = m a' :=
+        Option.some_injective _ (by rw [← (hnm a).1, ← (hnm a').1, ha])
+      rw [hm] at heq'
+      exact congrArg Option.some (Subtype.ext (Subtype.ext
+        (hyI (hI (m a') (hF a (ht a).1) (hF a' (ht a').1) heq'))))
+
+
+
 /-- **The level and neck data of all the children of a sphere component.** Take the setting of
 `exists_level_or_neck`, with trees `SA z` and `SB z` whose levels converge about their points
 (`IsConvergentRoot`), the map from the levels of all of them to those of `T` being injective and
 missing the root of `T`, and the point `zB z` of each `SB z` being nonzero. Let `y k`, for `k` in
 a finite type, be points of the Riemann sphere, eventually pairwise distinct, each of which along
-a subsequence `φ` tends to `∞`, or is placed as one of the three cases of `exists_level_or_neck`
-says, the points in the last case tending to the point `1 / zB z`.
+a subsequence `φ` tends to `∞`, or falls under one of the three cases of `exists_level_or_neck`,
+the points in the last case tending to the point `1 / zB z`.
 
 Then there are readings `R` of the points at the levels of `T` and centres `p`, as in
 `exists_level_or_neck`, and a number `N` such that along the subsequence `ν ↦ φ (ν + N)`, which
@@ -259,53 +341,8 @@ theorem exists_levels_and_necks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
     · refine .inr ⟨hz.eventually_ne ?_, hL (.inr (.inr ⟨z, hL', hc⟩))⟩
       rw [invChart_symm_of_ne_zero (hzB z)]
       exact coe_ne_infty _
-  -- The partition of the children.
-  let Inf (k : κ) : Prop := Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞)
-  let Lev (k : κ) : Prop := ∃ l q, Tendsto (fun n ↦ R l (φ n) (y k (φ n))) atTop (𝓝 q) ∧
-    (∀ c, T.parent c = Option.some l → T.w c ≠ q) ∧ v k = U l (equivRealProdCLM.symm q)
-  let s : Set κ := {k | ¬ Inf k ∧ Lev k}
-  let t : Set κ := {k | ¬ Inf k ∧ ¬ Lev k}
-  have hs (b : s) : ¬ Inf b ∧ Lev b := b.property
-  have ht (a : t) : ¬ Inf a ∧ ¬ Lev a := a.property
-  have hfin (k : κ) (hk' : ¬ Inf k) : ∀ᶠ n in atTop, y k (φ n) ≠ ∞ :=
-    ((hk k).resolve_left hk').1
-  choose l q hlq using fun b : s ↦ (hs b).2
-  choose n m hnm using fun a : t ↦ ((hk a).resolve_left (ht a).1).2.resolve_left (ht a).2
-  -- Along `φ`, from some step on, everything holds at every step.
-  have hgood : ∀ᶠ ν in atTop, (∀ l, InjOn (R l (φ ν)) {y | y ≠ ∞}) ∧ Injective (y · (φ ν)) ∧
-      (∀ k, ¬ Inf k → y k (φ ν) ≠ ∞) ∧ ∀ a : t, R (m a) (φ ν) (y a (φ ν)) ≠ p (n a) (φ ν) := by
-    refine (hφ.tendsto_atTop.eventually hRinj).and ((hφ.tendsto_atTop.eventually hy).and
-      ((eventually_all.2 fun k ↦ ?_).and (eventually_all.2 fun a ↦ (hnm a).2.2.1)))
-    by_cases hk' : Inf k
-    · exact .of_forall fun _ h ↦ (h hk').elim
-    · exact (hfin k hk').mono fun _ h _ ↦ h
-  obtain ⟨N, hN⟩ := eventually_atTop.1 hgood
-  have hN' (ν : ℕ) := hN (ν + N) (Nat.le_add_left N ν)
-  have hshift := tendsto_add_atTop_nat N
-  refine ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, N, s, t,
-    disjoint_left.2 fun k hs ht ↦ ht.2 hs.2, fun k hks hkt ↦ ?_, ⟨l, q, fun ν b b' hl heq ↦ ?_,
-    fun b ↦ (hlq b).1.comp hshift, fun b ↦ (hlq b).2.1, fun b ↦ (hlq b).2.2⟩,
-    n, m, fun a ↦ (hnm a).1, fun j ν ↦ ?_, fun a ↦ (hnm a).2.2.2.1.comp hshift,
-    fun a ↦ (hnm a).2.1.comp hshift, fun a ↦ (hnm a).2.2.2.2⟩
-  · have hk' : Inf k := by_contra fun hk' ↦
-      if hL : Lev k then hks ⟨hk', hL⟩ else hkt ⟨hk', hL⟩
-    exact hk'.comp hshift
-  · obtain ⟨hI, hyI, hF, -⟩ := hN' ν
-    rw [← hl] at heq
-    exact Subtype.ext (hyI (hI (l b) (hF b (hs b).1) (hF b' (hs b').1) heq))
-  · obtain ⟨hI, hyI, hF, hne⟩ := hN' ν
-    rintro (_ | ⟨a, ha⟩) (_ | ⟨a', rfl⟩) heq
-    · rfl
-    · exact (hne a' heq.symm).elim
-    · exact (hne a (ha ▸ heq)).elim
-    · have heq' : R (m a) (φ (ν + N)) (y a (φ (ν + N))) =
-          R (m a') (φ (ν + N)) (y a' (φ (ν + N))) := heq
-      have hm : m a = m a' :=
-        Option.some_injective _ (by rw [← (hnm a).1, ← (hnm a').1, ha])
-      rw [hm] at heq'
-      exact congrArg Option.some (Subtype.ext (Subtype.ext
-        (hyI (hI (m a') (hF a (ht a).1) (hF a' (ht a').1) heq'))))
-
+  exact ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀,
+    exists_levels_and_necks_of_level_or_neck hRinj hy hφ.tendsto_atTop hk⟩
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
