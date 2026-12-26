@@ -11,6 +11,7 @@ public import TauCeti.Combinatorics.Graph.Serre.Degree
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.ParentForest
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 
 /-!
 # The parent of a sphere component of a trajectory domain
@@ -317,8 +318,7 @@ theorem injOn_affineChart_of_apply_eq_flagPointToward {κ : Type*}
     (hy : ∀ k, g (y k) = D.flagPointToward a.val (b k).val) :
     InjOn (fun k ↦ Complex.equivRealProdCLM (OnePoint.affineChart (y k))) {k | y k ≠ ∞} :=
   fun _ hk _ hk' h ↦ injective_of_apply_eq_flagPointToward hb ha hy <|
-    OnePoint.affineChart.injOn (by simpa using hk) (by simpa using hk')
-      (Complex.equivRealProdCLM.injective h)
+    OnePoint.injOn_equivRealProdCLM_affineChart hk hk' h
 
 /-- **Points of distinct children, read in the inverted chart.** In the setting of
 `injective_of_apply_eq_flagPointToward`, the points `y k` other than `0`, read in the inverted
