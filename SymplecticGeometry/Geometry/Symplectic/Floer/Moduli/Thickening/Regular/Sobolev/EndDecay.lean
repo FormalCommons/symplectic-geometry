@@ -91,9 +91,11 @@ theorem eventually_floerOperator_cylinderMap_eq_zero_atTop :
       (fun z y ↦ (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
       (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (s, t) = 0 := by
   filter_upwards [x.eventually_forall_cylinderPerturbation_eq_zero_atTop i] with s hs t
+  -- `h0` is stated over `x.u (x.domain.cylinderPoint i z)`; the goal over `x.cylinderMap i`,
+  -- which is exposed and unfolds to it.
   have h0 := x.cylinderOperatorOfTerms_eq_zero i (s, t)
   rwa [TrajectoryDomain.cylinderOperatorOfTerms_of_forall_eq_zero _ _ _ _ _ _
-    fun α ↦ hs α t _ _, ← PreTrajectory.cylinderMap_def] at h0
+    fun α ↦ hs α t _ _] at h0
 
 /-- **Floer's equation near the negative end.** For `s` small enough, the map of the cylinder `i`
 solves Floer's equation for the structure and the Hamiltonian of its flow line at every `(s, t)`:
@@ -103,9 +105,11 @@ theorem eventually_floerOperator_cylinderMap_eq_zero_atBot :
       (fun z y ↦ (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
       (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (s, t) = 0 := by
   filter_upwards [x.eventually_forall_cylinderPerturbation_eq_zero_atBot i] with s hs t
+  -- `h0` is stated over `x.u (x.domain.cylinderPoint i z)`; the goal over `x.cylinderMap i`,
+  -- which is exposed and unfolds to it.
   have h0 := x.cylinderOperatorOfTerms_eq_zero i (s, t)
   rwa [TrajectoryDomain.cylinderOperatorOfTerms_of_forall_eq_zero _ _ _ _ _ _
-    fun α ↦ hs α t _ _, ← PreTrajectory.cylinderMap_def] at h0
+    fun α ↦ hs α t _ _] at h0
 
 /-- **Floer's equation for the data of the vertex near the positive end.** Near `s = ∞`, the map
 of the cylinder `i` solves Floer's equation for the data `(σ.vertexJ v, -σ.vertexH v)` of the
