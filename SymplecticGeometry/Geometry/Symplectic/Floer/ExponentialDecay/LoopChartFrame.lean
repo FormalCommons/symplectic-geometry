@@ -7,6 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartStructure
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
+import SymplecticGeometry.Topology.VectorBundle.Basic
 
 /-!
 # Frames along a map read in a family of charts, pulled back to the charts
@@ -34,9 +37,10 @@ positive end of a cylinder `W` is `Ioi a ×ˢ univ`, near the negative end `Iio 
 The smoothness is read near each point in the tangent coordinates at its image in `M`, as in
 `SymplecticGeometry.Floer.contDiffOn_loopChartAlmostComplexStructure` (`LoopChartStructure.lean`)
 reads `d κ_t`: there `B` is `A⁻¹ ∘ P`, with `A` the reading of `d κ_t`, smooth by
-`SymplecticGeometry.Floer.contDiffAt_continuousLinearMapAt_comp_mfderiv_right`, and `P` that of
-`Φ`, smooth on each vector, so smooth by Mathlib's `contDiffWithinAt_clm_apply`. The inverse is
-smooth by Mathlib's `ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`.
+`ContMDiffOn.contDiffAt_continuousLinearMapAt_comp_mfderiv_prodMk_right`, and `P` that of `Φ`,
+smooth because each of its values on a vector is, by
+`Bundle.contDiffAt_continuousLinearMapAt_comp_of_contMDiffAt`. The inverse is smooth by Mathlib's
+`ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -95,6 +99,7 @@ theorem contDiffOn_inverse_mfderiv_comp {κ : ℝ × F → M} {U : Set F}
       (fun z ↦ (⟨u z, Φ z w⟩ : TangentBundle I M)) W) :
     ContDiffOn ℝ ∞ (fun z ↦
       ((mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (z.2, y)) (v z)).inverse ∘L Φ z : F →L[ℝ] F)) W := by
+  -- the smoothness of the reading of `d κ_t` below, to order `∞`, needs this instance
   have : IsManifold I (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
   intro z₀ hz₀
   refine ContDiffAt.contDiffWithinAt ?_
@@ -113,22 +118,17 @@ theorem contDiffOn_inverse_mfderiv_comp {κ : ℝ × F → M} {U : Set F}
   set A : ℝ × F → F →L[ℝ] E := fun p ↦
     e.continuousLinearMapAt ℝ (κ p) ∘L mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (p.1, y)) p.2
   have hA : ContDiffAt ℝ (⊤ : ℕ∞) A (q z₀) :=
-    contDiffAt_continuousLinearMapAt_comp_mfderiv_right hU hκ e hqS
-      (hαq ▸ mem_baseSet_trivializationAt E _ α)
-  have he (b : M) (hb : b ∈ e.baseSet) : (e.continuousLinearMapAt ℝ b).IsInvertible :=
-    ⟨e.continuousLinearEquivAt ℝ b hb, e.coe_continuousLinearEquivAt_eq' hb⟩
+    hκ.contDiffAt_continuousLinearMapAt_comp_mfderiv_prodMk_right (m := (⊤ : ℕ∞)) (by simp)
+      (isOpen_univ.prod hU) e hqS (hαq ▸ mem_baseSet_trivializationAt E _ α)
   have hAinv : (A (q z₀)).IsInvertible :=
-    (he _ (hαq ▸ mem_baseSet_trivializationAt E _ α)).comp (hinv _ _ (hvU hz₀))
+    (e.isInvertible_continuousLinearMapAt (hαq ▸ mem_baseSet_trivializationAt E _ α)).comp
+      (hinv _ _ (hvU hz₀))
   -- the frame, read in the trivialization at `α`, is smooth
   set P : ℝ × ℝ → F →L[ℝ] E := fun z ↦ e.continuousLinearMapAt ℝ (u z) ∘L Φ z
-  have hP : ContDiffAt ℝ (⊤ : ℕ∞) P z₀ := by
-    rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
-    intro w
-    have h := contMDiffAt_iff_contDiffAt.1
-      (contMDiffAt_totalSpace_iff.1 ((hΦ w).contMDiffAt (hW.mem_nhds hz₀))).2
-    refine (h.congr_of_eventuallyEq ?_).contDiffWithinAt
-    filter_upwards [hbase] with z hz
-    exact e.continuousLinearMapAt_apply_of_mem (R := ℝ) hz (Φ z w)
+  have hP : ContDiffAt ℝ (⊤ : ℕ∞) P z₀ :=
+    Bundle.contDiffAt_continuousLinearMapAt_comp_of_contMDiffAt (F := E) (V := TangentSpace I)
+      (x₀ := z₀) (f := u) (L := fun z ↦ (Φ z : F →L[ℝ] TangentSpace I (u z)))
+      fun w ↦ (hΦ w).contMDiffAt (hW.mem_nhds hz₀)
   -- near `z₀`, the pulled-back frame is `A⁻¹ ∘ P`
   refine ((hAinv.contDiffAt_map_inverse.comp z₀ (hA.comp z₀ hq)).clm_comp
     hP).congr_of_eventuallyEq ?_
@@ -140,8 +140,7 @@ theorem contDiffOn_inverse_mfderiv_comp {κ : ℝ × F → M} {U : Set F}
       simp only [A, q, D]
       exact congrArg (fun b ↦ e.continuousLinearMapAt ℝ b ∘L D) (hu z hz).symm
     rw [hA']
-    exact (he _ hzb).inverse_comp_apply_of_left.trans
-      (congrArg D.inverse ((he _ hzb).inverse_apply_self x))
+    exact e.inverse_continuousLinearMapAt_comp_apply' hzb D x
   simp only [ContinuousLinearMap.comp_apply, comp_apply, P]
   exact (h2 _).symm
 

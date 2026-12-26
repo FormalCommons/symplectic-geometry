@@ -23,11 +23,15 @@ Mathlib's `Mathlib/Topology/VectorBundle/Basic.lean` and Tau Ceti's
   open set (Mathlib's `Bundle.Trivialization.restrOpen`) is linear.
 * `Bundle.Trivialization.inverse_symmL`: for a linear trivialization `e` and a point `b` of its
   base set, the inverse of `e⁻¹_b : F → E b` is `e_b`.
+* `Bundle.Trivialization.isInvertible_continuousLinearMapAt`: for a linear trivialization `e`
+  and a point `b` of its base set, `e_b : E b → F` is invertible.
 * `Bundle.Trivialization.continuousLinearMapAt_comp_coe`,
   `Bundle.Trivialization.isInvertible_continuousLinearMapAt_comp`,
   `Bundle.Trivialization.inverse_continuousLinearMapAt_comp_apply`: for an isomorphism
   `A : G ≃ E b` onto a fibre over the base set, `e_b ∘ A` is `A` followed by the fibre
   equivalence of `e`; it is invertible, and its inverse sends `e_b y` to `A⁻¹ y`.
+* `Bundle.Trivialization.inverse_continuousLinearMapAt_comp_apply'`: for any continuous linear
+  map `A : G → E b`, the inverse of `e_b ∘ A` sends `e_b y` to `A.inverse y`.
 * `ContinuousAt.continuousLinearMapAt_trivializationAt`: a map into the total space of a vector
   bundle that is continuous at `x₀` has, in the trivialization at the base point of its value at
   `x₀`, a fibre coordinate continuous at `x₀`.
@@ -81,6 +85,12 @@ theorem inverse_symmL (e : Trivialization F (π F E)) [e.IsLinear R] {b : B}
   rw [← e.symm_continuousLinearEquivAt_eq' hb, ContinuousLinearMap.inverse_equiv,
     ContinuousLinearEquiv.symm_symm, e.coe_continuousLinearEquivAt_eq' hb]
 
+/-- For a linear trivialization `e` and a point `b` of its base set, the map `e_b : E b → F` is
+invertible. -/
+theorem isInvertible_continuousLinearMapAt (e : Trivialization F (π F E)) [e.IsLinear R] {b : B}
+    (hb : b ∈ e.baseSet) : (e.continuousLinearMapAt R b).IsInvertible :=
+  ⟨e.continuousLinearEquivAt R b hb, e.coe_continuousLinearEquivAt_eq' hb⟩
+
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace R G]
 
 /-- For a linear trivialization `e`, a point `b` of its base set and an isomorphism
@@ -109,6 +119,16 @@ theorem inverse_continuousLinearMapAt_comp_apply (e : Trivialization F (π F E))
   rw [e.continuousLinearMapAt_comp_coe hb A, ContinuousLinearMap.inverse_equiv,
     ← e.coe_continuousLinearEquivAt_eq' hb]
   simp [e.symm_apply_apply_mk hb]
+
+/-- For a linear trivialization `e`, a point `b` of its base set and any continuous linear map
+`A : G → E b`, the inverse of `e_b ∘ A : G → F` sends the reading `e_b y` of a point `y` of the
+fibre to `A.inverse y`. Unlike `Bundle.Trivialization.inverse_continuousLinearMapAt_comp_apply`,
+`A` need not be given as an isomorphism: both sides are `0` when `A` is not invertible. -/
+theorem inverse_continuousLinearMapAt_comp_apply' (e : Trivialization F (π F E)) [e.IsLinear R]
+    {b : B} (hb : b ∈ e.baseSet) (A : G →L[R] E b) (y : E b) :
+    (e.continuousLinearMapAt R b ∘L A).inverse (e.continuousLinearMapAt R b y) = A.inverse y :=
+  (e.isInvertible_continuousLinearMapAt hb).inverse_comp_apply_of_left.trans
+    (congrArg A.inverse ((e.isInvertible_continuousLinearMapAt hb).inverse_apply_self y))
 
 end Normed
 
