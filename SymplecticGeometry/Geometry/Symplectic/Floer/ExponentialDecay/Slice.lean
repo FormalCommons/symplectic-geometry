@@ -46,6 +46,9 @@ continuous representative determines the Fourier coefficients
 The slices of a map on a strip or a cylinder, read in `L²(S¹)` and expanded in eigenfunctions of
 the asymptotic operator, are the setting of the decay estimates of Robbin–Salamon and Salamon.
 
+No copy of Salamon's lectures [Salamon1999] that is legally free to read was found, so nothing
+in this file was compared with them.
+
 ## References
 
 * [J. Robbin, D. Salamon, *Asymptotic behaviour of holomorphic strips*, Ann. Inst. H. Poincaré

@@ -33,9 +33,9 @@ The window bounds of `jet ζ` in `L⁴`
 `TauCeti.CylinderSobolev.exists_norm_le_mul_exp_of_eLpNorm_jet_le`, which also handles the strip
 of width one next to `s₀`, where one neighbouring window leaves the range of the window bounds.
 
-The decay of solutions of the linear equation at a nondegenerate end follows the linear argument
-of Salamon's lectures [Salamon1999]; the statements were not compared
-with those there.
+These theorems are linear versions of the exponential decay results of Salamon's lectures
+[Salamon1999]. No copy of the lectures that is legally free to read was found, so the statements
+and proofs here were not compared with them.
 
 ## References
 

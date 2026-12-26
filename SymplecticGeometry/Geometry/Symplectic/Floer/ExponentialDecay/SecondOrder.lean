@@ -49,6 +49,9 @@ these at most a multiple of `e^{-κ z.re}`. With
 large `s`. On the remaining compact range of `s` from `a + 1` on, `D²v` is continuous and
 `1`-periodic in `t`, hence bounded, and `e^{-κ s}` is bounded below there.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. McDuff, D. Salamon, *J-holomorphic curves and symplectic topology*, 2nd ed.,
