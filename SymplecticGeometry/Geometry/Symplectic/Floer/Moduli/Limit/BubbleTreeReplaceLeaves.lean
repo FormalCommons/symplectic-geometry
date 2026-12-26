@@ -55,6 +55,8 @@ tree, since no level loses children.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_replaceLeavesSphere`: the spheres are
   attached when those of `T` and of every `S a` are, and the root sphere of `S a` takes at `∞`
   the value at `∞` of the sphere of `l a`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeavesInr_ne_root`: no level of an `S a` is
+  the root of the new tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeavesSphere_root`: the sphere of the root is
   that of the root of `T`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.sum_replaceLeavesSphere_add_sum`,
@@ -251,6 +253,12 @@ theorem replaceLeaves_root :
   refine (graft_root (S := fun a ↦ (S a).recenter (T.w (l a))) ..).trans
     ((graftInl_eq_replaceLeavesInl T l hl hleaf S _).trans ?_)
   exact (T.replaceLeavesInl_inj l hl hleaf S).2 (by rw [restrict_root])
+
+/-- A level of a tree `S a` is not the root of the new tree. -/
+theorem replaceLeavesInr_ne_root (a : s) (j : (S a).ι) :
+    T.replaceLeavesInr l hl hleaf S a j ≠ (T.replaceLeaves l hl hleaf S).root := by
+  rw [replaceLeaves_root]
+  exact fun h ↦ replaceLeavesInl_ne_replaceLeavesInr _ _ _ _ _ _ _ _ _ h.symm
 
 variable {T l hl hleaf S}
 
