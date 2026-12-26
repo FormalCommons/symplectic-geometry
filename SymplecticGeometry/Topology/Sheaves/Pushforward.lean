@@ -55,7 +55,10 @@ identifications of pushforwards along equal maps, along the identity, and along 
   `TopCat.Presheaf.pushforwardEq`, `TopCat.Presheaf.Pushforward.comp` and
   `TopCat.Presheaf.Pushforward.id`. Their components, read through
   `TopCat.Sheaf.pushforwardObjObjIso`, are restrictions of the sheaf; unlike Mathlib's component
-  lemmas, these statements typecheck without unfolding `TopCat.Sheaf.pushforward`.
+  lemmas, these statements typecheck without unfolding `TopCat.Sheaf.pushforward`. At a sheaf, the
+  two components of `TopCat.Sheaf.pushforwardComp` are identities of presheaves:
+  `TopCat.Sheaf.pushforwardComp_hom_app_hom_eq_id` and
+  `TopCat.Sheaf.pushforwardComp_inv_app_hom_eq_id`.
 * `TopCat.Sheaf.pushforwardCompIsoOfEq`: for continuous maps with `f ≫ g = k`, the natural
   isomorphism `g_* ∘ f_* ≅ k_*`, built from `TopCat.Sheaf.pushforwardComp` and
   `TopCat.Sheaf.pushforwardEq`; its components, read through
@@ -425,6 +428,27 @@ theorem pushforwardComp_inv_app_hom_app_comp_pushforwardObjObjIso_hom (f : X ⟶
   rw [pushforwardComp_def, Iso.symm_inv,
     Functor.sheafPushforwardContinuousComp'_hom_app_hom_app, e]
   simp [pushforwardObjObjIso_hom_def]
+
+/-- The identification `pushforwardComp C f g : (f ≫ g)_* ≅ g_* ∘ f_*` at a sheaf `F` is the
+identity of the underlying presheaves: both have the sections of `F` over `f⁻¹ (g⁻¹ U)`, which is
+`(f ≫ g)⁻¹ U` by definition. -/
+theorem pushforwardComp_hom_app_hom_eq_id (f : X ⟶ Y) (g : Y ⟶ Z) (F : X.Sheaf C) :
+    ((pushforwardComp C f g).hom.app F).hom = 𝟙 _ := by
+  ext U
+  rw [pushforwardComp_def, Iso.symm_hom,
+    Functor.sheafPushforwardContinuousComp'_inv_app_hom_app]
+  -- the component is the restriction along an endomorphism of an open set, which is the identity
+  exact (congrArg F.obj.map (Subsingleton.elim _ (𝟙 _))).trans (F.obj.map_id _)
+
+/-- The inverse of the identification `pushforwardComp C f g : (f ≫ g)_* ≅ g_* ∘ f_*` at a sheaf
+`F` is the identity of the underlying presheaves. -/
+theorem pushforwardComp_inv_app_hom_eq_id (f : X ⟶ Y) (g : Y ⟶ Z) (F : X.Sheaf C) :
+    ((pushforwardComp C f g).inv.app F).hom = 𝟙 _ := by
+  ext U
+  rw [pushforwardComp_def, Iso.symm_inv,
+    Functor.sheafPushforwardContinuousComp'_hom_app_hom_app]
+  -- the component is the restriction along an endomorphism of an open set, which is the identity
+  exact (congrArg F.obj.map (Subsingleton.elim _ (𝟙 _))).trans (F.obj.map_id _)
 
 /-- On sections over `U`, read through `TopCat.Sheaf.pushforwardObjObjIso`, the pushforward along
 `g` of a morphism `α : F ⟶ f_* H`, followed by the inverse of the identification
