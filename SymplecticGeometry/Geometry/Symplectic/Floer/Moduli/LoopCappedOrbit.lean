@@ -160,6 +160,8 @@ the integral of `ω` over the cap (`SymplecticGeometry.CylinderClass.area_orbitC
 * `SymplecticGeometry.Floer.LoopCappedOrbit.action`: the action of a capped solution.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.cylinderConleyZehnderIndex`: the Conley–Zehnder index
   of a periodic solution through a smooth cylinder to the reference loop.
+* `SymplecticGeometry.Floer.LoopCappedOrbit.frameConleyZehnderIndex`: the Conley–Zehnder index
+  of a periodic solution read in a symplectic frame along its loop.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.grading`: the grading of a capped solution.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.changeReference`: the bijection between the capped
   solutions for two choices of reference loops.
@@ -1005,6 +1007,62 @@ theorem cylinderConleyZehnderIndex_def
           (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
           (hasMFDerivAt_periodicSolutionLoop_coe x) t) :=
   (rfl)
+
+omit [SigmaCompactSpace M] in
+/-- The **Conley–Zehnder index of a periodic solution `x` in a symplectic frame `χ`** along its
+loop on `[0, 1]`, with a finite-dimensional symplectic model `(W, ω₀)`: Tau Ceti's index
+`TauCeti.SmoothTwoForm.frameConleyZehnderIndex` of the linearized flow
+`TauCeti.linearizedFlowAlong` of `X_{H_t} = ω.hamiltonianVectorField (-H_t)` along `x`, read
+in `χ`. -/
+def frameConleyZehnderIndex {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [FiniteDimensional ℝ W] (ω₀ : SymplecticForm W)
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    {χ : ∀ t : unitInterval, W ≃L[ℝ] TangentSpace I (periodicSolutionLoop x (t : ℝ))}
+    (hχ : SmoothTwoForm.IsSymplecticFrame ω ω₀
+      (fun t : unitInterval ↦ periodicSolutionLoop x (t : ℝ)) χ) : ℝ :=
+  SmoothTwoForm.frameConleyZehnderIndex ω₀ hχ
+    ((continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
+      (hasMFDerivAt_periodicSolutionLoop_coe x)).comp (continuous_subtypeVal.prodMap continuous_id))
+    (fun t ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
+      (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
+      (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out) (hasMFDerivAt_periodicSolutionLoop_coe x) t)
+
+omit [SigmaCompactSpace M] in
+/-- The Conley–Zehnder index of a periodic solution in a symplectic frame is Tau Ceti's index
+`TauCeti.SmoothTwoForm.frameConleyZehnderIndex` of the linearized flow along the solution, read
+in that frame. -/
+theorem frameConleyZehnderIndex_def {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [FiniteDimensional ℝ W] (ω₀ : SymplecticForm W)
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    {χ : ∀ t : unitInterval, W ≃L[ℝ] TangentSpace I (periodicSolutionLoop x (t : ℝ))}
+    (hχ : SmoothTwoForm.IsSymplecticFrame ω ω₀
+      (fun t : unitInterval ↦ periodicSolutionLoop x (t : ℝ)) χ) :
+    frameConleyZehnderIndex hX hω hH ω₀ x hχ =
+      SmoothTwoForm.frameConleyZehnderIndex ω₀ hχ
+        ((continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
+          (hasMFDerivAt_periodicSolutionLoop_coe x)).comp
+            (continuous_subtypeVal.prodMap continuous_id))
+        (fun t ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
+          (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
+          (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
+          (hasMFDerivAt_periodicSolutionLoop_coe x) t) :=
+  (rfl)
+
+omit [SigmaCompactSpace M] in
+/-- **Change of model.** Precomposing a symplectic frame along a periodic solution with a linear
+symplectomorphism of models `e : W' ≃ W` does not change the Conley–Zehnder index read in it. -/
+theorem frameConleyZehnderIndex_trans {W W' : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [FiniteDimensional ℝ W] [NormedAddCommGroup W'] [NormedSpace ℝ W'] [FiniteDimensional ℝ W']
+    {ω₀ : SymplecticForm W} {ω' : SymplecticForm W'}
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    {χ : ∀ t : unitInterval, W ≃L[ℝ] TangentSpace I (periodicSolutionLoop x (t : ℝ))}
+    (hχ : SmoothTwoForm.IsSymplecticFrame ω ω₀
+      (fun t : unitInterval ↦ periodicSolutionLoop x (t : ℝ)) χ)
+    (e : W' ≃L[ℝ] W) (he : ∀ v w, ω₀ (e v) (e w) = ω' v w) :
+    frameConleyZehnderIndex hX hω hH ω' x (hχ.trans e he) =
+      frameConleyZehnderIndex hX hω hH ω₀ x hχ := by
+  rw [frameConleyZehnderIndex_def, frameConleyZehnderIndex_def]
+  exact SmoothTwoForm.frameConleyZehnderIndex_trans hχ e he _ _
 
 /-- **The cylinder-change law.** Let `u`, `u'` be smooth cylinders from the loop of a periodic
 solution `x` to the reference loop `R.point c`, restricting to the cylinders `w`, `w'` on the unit

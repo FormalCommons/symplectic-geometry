@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.LoopCappedOrbit
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
-import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.CylinderTrans
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.CylinderTrans
 import TauCeti.Geometry.Symplectic.WittExtension
 
 /-!
@@ -20,8 +20,9 @@ loops lie in the class `c`, `β` a capping of `x` by a class of cylinders from t
 (`TauCeti.IsSmoothCylinder`), which is a cylinder `w` on `[0, 1] × ℝ`. Let `χ` be a symplectic
 frame of the tangent bundle along `v` on the unit square, with any finite-dimensional symplectic
 model `(W, ω₀)`, periodic on every loop: `χ (s, 1) = χ (s, 0)`. Write `CZ_x` and `CZ_y` for the
-Conley–Zehnder indices (`TauCeti.SmoothTwoForm.frameConleyZehnderIndex`) of the linearized flows
-along `x` and `y`, read in the frames `t ↦ χ (0, t)` and `t ↦ χ (1, t)` of the two ends.
+Conley–Zehnder indices of `x` and `y` read in the frames `t ↦ χ (0, t)` and `t ↦ χ (1, t)` of the
+two ends (`SymplecticGeometry.Floer.LoopCappedOrbit.frameConleyZehnderIndex`, Tau Ceti's
+`TauCeti.SmoothTwoForm.frameConleyZehnderIndex` of their linearized flows).
 
 This file shows that the indices of `x` and `y` through cylinders from their loops to the reference
 loop (`SymplecticGeometry.Floer.LoopCappedOrbit.cylinderConleyZehnderIndex`) that represent the
@@ -42,9 +43,6 @@ of frame along the loop of `x` turns the index of `x` through `u_x`, read in `χ
 
 ## Main results
 
-* `TauCeti.IsSmoothSeamedCylinder.isSymplecticFrame_apply_one`: a frame along a seamed cylinder
-  restricts to a frame along its final path.
-
 In the namespace `SymplecticGeometry.Floer.LoopCappedOrbit`:
 
 * `exists_cylinderConleyZehnderIndex_eq_add`: the two indices are `CZ_x` and `CZ_y` shifted by
@@ -64,29 +62,7 @@ In the namespace `SymplecticGeometry.Floer.LoopCappedOrbit`:
 
 public section
 
-open Bundle
 open scoped Manifold
-
-namespace TauCeti
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M] {σ : SmoothTwoForm I M}
-  {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] {ω₀ : SymplecticForm W}
-  {f : M → M} {γ γ₀ : ℝ → M} {u : ℝ × ℝ → M}
-
-/-- A symplectic frame along a seamed cylinder to `γ₀` on the unit square restricts, along the
-edge `s = 1` where the cylinder runs along `γ₀`, to a symplectic frame along `γ₀`. -/
-theorem IsSmoothSeamedCylinder.isSymplecticFrame_apply_one
-    (hu : IsSmoothSeamedCylinder I f γ γ₀ u)
-    {χ : ∀ z : unitInterval × unitInterval, W ≃L[ℝ] TangentSpace I (u (z.1, z.2))}
-    (hχ : SmoothTwoForm.IsSymplecticFrame σ ω₀
-      (fun z : unitInterval × unitInterval ↦ u (z.1, z.2)) χ) :
-    SmoothTwoForm.IsSymplecticFrame σ ω₀ (fun t : unitInterval ↦ γ₀ t) fun t ↦ χ (1, t) :=
-  (hχ.comp ((continuous_const (y := (1 : unitInterval))).prodMk continuous_id)).congr fun t ↦ by
-    simpa using (hu.apply_one t t.property).symm
-
-end TauCeti
 
 namespace SymplecticGeometry.Floer.LoopCappedOrbit
 
@@ -122,27 +98,13 @@ private theorem exists_cylinderConleyZehnderIndex_eq_add_aux
     (hχ₁ : ∀ (s : unitInterval) e, χ (s, 1) e = χ (s, 0) e) :
     ∃ m : ℤ,
       cylinderConleyZehnderIndex R hX hω hH x hux =
-        SmoothTwoForm.frameConleyZehnderIndex
-          (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))))
-          ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ)
-          ((continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
-            (hasMFDerivAt_periodicSolutionLoop_coe x)).comp
-              (continuous_subtypeVal.prodMap continuous_id))
-          (fun t ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
-            (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
-            (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
-            (hasMFDerivAt_periodicSolutionLoop_coe x) t) + 2 * m ∧
+        frameConleyZehnderIndex hX hω hH
+          (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) x
+          ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ) + 2 * m ∧
       cylinderConleyZehnderIndex R hX hω hH y (hv'.trans hux huv) =
-        SmoothTwoForm.frameConleyZehnderIndex
-          (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))))
-          ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ)
-          ((continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
-            (hasMFDerivAt_periodicSolutionLoop_coe y)).comp
-              (continuous_subtypeVal.prodMap continuous_id))
-          (fun t ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
-            (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
-            (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
-            (hasMFDerivAt_periodicSolutionLoop_coe y) t) + 2 * m := by
+        frameConleyZehnderIndex hX hω hH
+          (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) y
+          ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ) + 2 * m := by
   obtain ⟨χx, hχx⟩ :=
     hux.exists_isCylinderFrame hω.isNondegenerate (R.isSymplecticFrame c) (R.frame_zero c)
   have hA := (isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ
@@ -155,8 +117,8 @@ private theorem exists_cylinderConleyZehnderIndex_eq_add_aux
   refine ⟨(imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))).maslovIndex
     (SmoothTwoForm.transitionLoop hA.continuous hB.continuous hper)
     (SmoothTwoForm.apply_transitionLoop_apply hA hB hper), ?_, ?_⟩
-  · rw [cylinderConleyZehnderIndex_def, hux.conleyZehnderIndex_eq hω.isNondegenerate
-      (R.isSymplecticFrame c) (R.frame_zero c) hχx,
+  · rw [cylinderConleyZehnderIndex_def, frameConleyZehnderIndex_def hX hω hH _ x hA,
+      hux.conleyZehnderIndex_eq hω.isNondegenerate (R.isSymplecticFrame c) (R.frame_zero c) hχx,
       SmoothTwoForm.frameConleyZehnderIndex_eq_add_maslovIndex hA hB hper]
   · -- The reversed `χ` is a frame of the reversed `v` extending `χ (0, ·)`.
     have hχ' : SmoothTwoForm.IsCylinderFrame ω (γ₀ := fun t : ℝ ↦ periodicSolutionLoop x t)
@@ -170,8 +132,10 @@ private theorem exists_cylinderConleyZehnderIndex_eq_add_aux
         -- The two sides lie in the tangent spaces at `v (0, t)` and at the point `t` of the loop
         -- of `x`, equal only definitionally, so `rw` leaves a goal for `rfl`.
         apply_one := fun t e ↦ by dsimp only; rw [unitInterval.symm_one]; rfl }
-    rw [cylinderConleyZehnderIndex_def, hv'.conleyZehnderIndex_trans_of_isCylinderFrame
-      hω.isNondegenerate hux huv (R.isSymplecticFrame c) (R.frame_zero c) hχx,
+    rw [cylinderConleyZehnderIndex_def, frameConleyZehnderIndex_def hX hω hH _ y
+        ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ),
+      hv'.conleyZehnderIndex_trans_of_isCylinderFrame hω.isNondegenerate hux huv
+        (R.isSymplecticFrame c) (R.frame_zero c) hχx,
       hv'.conleyZehnderIndex_eq_add_maslovIndex hω.isNondegenerate hA hA₁ hB hB₁,
       hv'.conleyZehnderIndex_eq hω.isNondegenerate hA hA₁ hχ']
     congr 1
@@ -206,30 +170,16 @@ theorem exists_cylinderConleyZehnderIndex_eq_add {W : Type*} [NormedAddCommGroup
           (∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → wx (s, t) = ux (s, t)) →
           CylinderClass.mk wx = β.symm →
         cylinderConleyZehnderIndex R hX hω hH x hux =
-          SmoothTwoForm.frameConleyZehnderIndex ω₀
-            ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ)
-            ((continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
-              (hasMFDerivAt_periodicSolutionLoop_coe x)).comp
-                (continuous_subtypeVal.prodMap continuous_id))
-            (fun t ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
-              (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
-              (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
-              (hasMFDerivAt_periodicSolutionLoop_coe x) t) + 2 * m) ∧
+          frameConleyZehnderIndex hX hω hH ω₀ x
+              ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ) + 2 * m) ∧
       (∀ {uy : ℝ × ℝ → M} (huy : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop y t)
           (fun t : ℝ ↦ R.point c t) uy)
           {wy : ContinuousMap.Homotopy (periodicSolutionLoop y) (R.point c)},
           (∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → wy (s, t) = uy (s, t)) →
           CylinderClass.mk wy = (β.trans (CylinderClass.mk w)).symm →
         cylinderConleyZehnderIndex R hX hω hH y huy =
-          SmoothTwoForm.frameConleyZehnderIndex ω₀
-            ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ)
-            ((continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
-              (hasMFDerivAt_periodicSolutionLoop_coe y)).comp
-                (continuous_subtypeVal.prodMap continuous_id))
-            (fun t ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
-              (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
-              (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
-              (hasMFDerivAt_periodicSolutionLoop_coe y) t) + 2 * m) := by
+          frameConleyZehnderIndex hX hω hH ω₀ y
+              ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ) + 2 * m) := by
   -- Move the model of `χ` to that of the reference frames.
   obtain ⟨e, he⟩ := SymplecticForm.exists_isSymplectomorphism
     (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) ω₀
@@ -257,12 +207,10 @@ theorem exists_cylinderConleyZehnderIndex_eq_add {W : Type*} [NormedAddCommGroup
   refine ⟨m, fun hux' wx' hwx' hβx' ↦ ?_, fun huy wy' hwy' hβy' ↦ ?_⟩
   · rw [cylinderConleyZehnderIndex_eq_of_mk_eq hX hω hH x hux hux' (fun s t _ ↦ hwx s t) hwx'
       (hβx.trans hβx'.symm), hmx]
-    exact congrArg (· + _) (SmoothTwoForm.frameConleyZehnderIndex_trans
-      ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ) _ he' _ _)
+    exact congrArg (· + _) (frameConleyZehnderIndex_trans hX hω hH _ _ _ he')
   · rw [cylinderConleyZehnderIndex_eq_of_mk_eq hX hω hH y (hv'.trans hux huv) huy
       (fun s t _ ↦ hwy s t) hwy' (hβy.trans hβy'.symm), hmy]
-    exact congrArg (· + _) (SmoothTwoForm.frameConleyZehnderIndex_trans
-      ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ) _ he' _ _)
+    exact congrArg (· + _) (frameConleyZehnderIndex_trans hX hω hH _ _ _ he')
 
 /-- **The difference of the indices at the two ends of a smooth cylinder with a symplectic
 frame.** In the setting of `exists_cylinderConleyZehnderIndex_eq_add`, let `ux`, `uy` be smooth
@@ -293,24 +241,10 @@ theorem cylinderConleyZehnderIndex_sub_cylinderConleyZehnderIndex {W : Type*}
     (hwy : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → wy (s, t) = uy (s, t))
     (hβy : CylinderClass.mk wy = (β.trans (CylinderClass.mk w)).symm) :
     cylinderConleyZehnderIndex R hX hω hH y huy - cylinderConleyZehnderIndex R hX hω hH x hux =
-      SmoothTwoForm.frameConleyZehnderIndex ω₀
-          ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ)
-          ((continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
-            (hasMFDerivAt_periodicSolutionLoop_coe y)).comp
-              (continuous_subtypeVal.prodMap continuous_id))
-          (fun t ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
-            (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
-            (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
-            (hasMFDerivAt_periodicSolutionLoop_coe y) t) -
-        SmoothTwoForm.frameConleyZehnderIndex ω₀
-          ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ)
-          ((continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
-            (hasMFDerivAt_periodicSolutionLoop_coe x)).comp
-              (continuous_subtypeVal.prodMap continuous_id))
-          (fun t ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
-            (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
-            (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
-            (hasMFDerivAt_periodicSolutionLoop_coe x) t) := by
+      frameConleyZehnderIndex hX hω hH ω₀ y
+        ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ) -
+        frameConleyZehnderIndex hX hω hH ω₀ x
+        ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ) := by
   obtain ⟨m, hmx, hmy⟩ := exists_cylinderConleyZehnderIndex_eq_add hX hω hH x y β hv hw hχ hχ₁
   rw [hmx hux hwx hβx, hmy huy hwy hβy]
   ring
@@ -337,24 +271,10 @@ theorem grading_sub_grading {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ 
     (hχ₁ : ∀ (s : unitInterval) e, χ (s, 1) e = χ (s, 0) e) :
     grading hX hω hH (⟨x, β⟩ : LoopCappedOrbit R H c) -
         grading hX hω hH (⟨y, β.trans (CylinderClass.mk w)⟩ : LoopCappedOrbit R H c) =
-      round (SmoothTwoForm.frameConleyZehnderIndex ω₀
-          ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ)
-          ((continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
-            (hasMFDerivAt_periodicSolutionLoop_coe y.val)).comp
-              (continuous_subtypeVal.prodMap continuous_id))
-          (fun t ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
-            (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
-            (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
-            (hasMFDerivAt_periodicSolutionLoop_coe y.val) t)) -
-        round (SmoothTwoForm.frameConleyZehnderIndex ω₀
-          ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ)
-          ((continuous_linearizedFlowAlong (hX.of_le ENat.LEInfty.out)
-            (hasMFDerivAt_periodicSolutionLoop_coe x.val)).comp
-              (continuous_subtypeVal.prodMap continuous_id))
-          (fun t ↦ SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed
-            (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
-            (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
-            (hasMFDerivAt_periodicSolutionLoop_coe x.val) t)) := by
+      round (frameConleyZehnderIndex hX hω hH ω₀ y.val
+          ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ)) -
+        round (frameConleyZehnderIndex hX hω hH ω₀ x.val
+          ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ)) := by
   obtain ⟨m, hmx, hmy⟩ :=
     exists_cylinderConleyZehnderIndex_eq_add hX hω hH x.val y.val β hv hw hχ hχ₁
   obtain ⟨ux, wx, hux, hwx, hβx⟩ := CylinderClass.exists_isSmoothCylinder
@@ -365,8 +285,8 @@ theorem grading_sub_grading {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ 
   rw [grading_mk hX hω hH x β hux (fun s t _ ↦ hwx s t) hβx,
     grading_mk hX hω hH y _ huy (fun s t _ ↦ hwy s t) hβy, hmx hux (fun s t _ ↦ hwx s t) hβx,
     hmy huy (fun s t _ ↦ hwy s t) hβy, ← Int.cast_ofNat, ← Int.cast_mul, round_add_intCast,
-    round_add_intCast]
-  ring
+    round_add_intCast, sub_sub_sub_cancel_left]
+  exact add_sub_add_right_eq_sub _ _ _
 
 end SymplecticGeometry.Floer.LoopCappedOrbit
 
