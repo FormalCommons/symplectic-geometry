@@ -16,9 +16,9 @@ without parent, attached to the cylinders `j ν` at points whose coordinates, sh
 tend to a point `(s₀, t₁)` at which the limit `w` of the shifted cylinders does not bubble. Each
 component comes with the merged tree of its limit and of the limits of its descendants, as
 `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`
-(`SphereBubbleTree/Forest.lean`) gives it, with the energies of
-`Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`, or has a total energy `0` over its
-descendants and no tree. This file joins these trees into one tree of spheres rooted at `(s₀, t₁)`.
+(`SphereBubbleTree/Forest.lean`) gives it, or has no tree, and then every sum over its
+descendants of a function that vanishes on constant maps, such as the energy, is `0`.
+This file joins these trees into one tree of spheres rooted at `(s₀, t₁)`.
 
 The root sphere of each of these trees takes at `∞` the value `w (s₀, t₁)`
 (`Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_none`). So they form a family whose
@@ -26,16 +26,20 @@ roots agree at `∞`, which
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_isAttached_sum_eq_sum_sum`
 (`BubbleTreeJoin.lean`) makes into one tree; that tree is then pinned at `(s₀, t₁)`
 (`SymplecticGeometry.Floer.BubbleLevelTree.recenter`). Each sphere of that tree is constant or a
-sphere of one of the trees, so a property of spheres that constant maps have passes to it.
-The components whose total energy is `0` are left out; if every component is, there is no tree.
+sphere of one of the trees, so a property of spheres that constant maps have passes to it, and
+the sum over its spheres of any function that vanishes on constant maps is the sum of its sums
+over the trees. This holds for all such functions at once, on the same tree, so that the energy
+and the spherical class can be read off one tree. The components without a tree, over whose
+descendants every such sum is `0`, are left out; if every component is, there is no tree.
 `SphereBubbleTree/AllChildren.lean` joins the trees of the children of a sphere component in
 the same way.
 
 ## Main results
 
 * `SymplecticGeometry.Floer.Trajectory.exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none`:
-  the trees of the root components at a point that does not bubble, joined into one tree, or
-  every component has total energy `0`.
+  the trees of the root components at a point that does not bubble, joined into one tree that
+  carries the sums of every function vanishing on constant maps, or every such sum of every
+  component is `0`.
 
 ## References
 
@@ -47,6 +51,8 @@ public section
 
 open Filter Function OnePoint Set Topology TauCeti NodalGluing
 open scoped Manifold
+
+universe u
 
 namespace SymplecticGeometry.Floer
 
@@ -73,16 +79,18 @@ of a finite set `Z`, locally uniformly after the continuous injective map `e`, a
 not be such a translate, for a lift `t₁ ∈ ℝ` of `t₀`.
 
 Let `Q` be a property of maps that every constant map has, such as being smooth and
-pseudoholomorphic, `f` a function on maps that vanishes on constant maps, such as the energy, and
-suppose that every component `a` has a value `E a` such that either there are a tree with
+pseudoholomorphic. Suppose that every component `a` has a value `D a f` for every function `f` on
+maps with values in an additive commutative monoid, such that either there are a tree with
 attached spheres `U`, whose root sphere takes the value `(L a).w₀ ∞` at `∞`, on which every level
 with a constant sphere has at least two children, whose spheres have the property `Q`, and over
-whose spheres `f` adds up to `E a`; or `E a = 0`.
+whose spheres every `f` that vanishes on constant maps, such as the energy or the spherical class,
+adds up to `D a f`; or `D a f = 0` for every such `f`.
 
-Then either there are a tree `R` rooted at `(s₀, t₁)` with attached spheres `U`, whose root
+Then either there are a single tree `R` rooted at `(s₀, t₁)` with attached spheres `U`, whose root
 sphere takes the value `w (s₀, t₁)` at `∞`, on which every level with a constant sphere has at
-least two children, whose spheres have the property `Q`, and over whose spheres `f` adds up to
-`∑ a, E a`; or `E a = 0` for every `a`. -/
+least two children, whose spheres have the property `Q`, and over whose spheres every `f` that
+vanishes on constant maps adds up to `∑ a, D a f`; or `D a f = 0` for every `a` and every such
+`f`. -/
 theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
     (L : ∀ a, SphereBubbleTreeLimit e (δ a) (η a) x (v a) (g a))
     (hL : ∀ a, (0 : ℝ × ℝ) ∉ (L a).atInfty.Z)
@@ -99,26 +107,37 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
       (fun k ↦ e ∘ fun y : ℝ × ℝ ↦ (x k).cylinderMap (j k) (τ k + y.1, y.2)) (e ∘ w) atTop
       {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z})
     {t₁ : ℝ} (ht₁ : (t₁ : AddCircle (1 : ℝ)) = t₀) (hZ : (s₀, Int.fract t₁) ∉ Z)
-    {Q : (OnePoint ℂ → M) → Prop} (hQ : ∀ m, Q fun _ ↦ m) {B : Type*} [AddCommMonoid B]
-    {f : (OnePoint ℂ → M) → B} (hf : ∀ m, f (fun _ ↦ m) = 0) {E : s → B}
+    {Q : (OnePoint ℂ → M) → Prop} (hQ : ∀ m, Q fun _ ↦ m)
+    {D : s → ∀ {B : Type u} [AddCommMonoid B], ((OnePoint ℂ → M) → B) → B}
     (hS : ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
         R.IsAttached U ∧ U R.root ∞ = (L a).w₀ ∞ ∧
         (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-        (∀ X, Q (U X)) ∧ ∑ X, f (U X) = E a) ∨ E a = 0) :
+        (∀ X, Q (U X)) ∧
+        ∀ {B : Type u} [AddCommMonoid B] (f : (OnePoint ℂ → M) → B), (∀ m, f (fun _ ↦ m) = 0) →
+          ∑ X, f (U X) = D a f) ∨
+      ∀ {B : Type u} [AddCommMonoid B] (f : (OnePoint ℂ → M) → B), (∀ m, f (fun _ ↦ m) = 0) →
+        D a f = 0) :
     (∃ (R : BubbleLevelTree (s₀, t₁)) (U : R.ι → OnePoint ℂ → M),
         R.IsAttached U ∧ U R.root ∞ = w (s₀, t₁) ∧
         (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-        (∀ X, Q (U X)) ∧ ∑ X, f (U X) = ∑ a, E a) ∨ ∀ a, E a = 0 := by
+        (∀ X, Q (U X)) ∧
+        ∀ {B : Type u} [AddCommMonoid B] (f : (OnePoint ℂ → M) → B), (∀ m, f (fun _ ↦ m) = 0) →
+          ∑ X, f (U X) = ∑ a, D a f) ∨
+      ∀ a {B : Type u} [AddCommMonoid B] (f : (OnePoint ℂ → M) → B), (∀ m, f (fun _ ↦ m) = 0) →
+        D a f = 0 := by
   classical
-  -- The components that have a tree; the others add `0` to the sum.
+  -- The components that have a tree; the others add `0` to every sum.
   set P : s → Prop := fun a ↦ ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
     R.IsAttached U ∧ U R.root ∞ = (L a).w₀ ∞ ∧
     (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-    (∀ X, Q (U X)) ∧ ∑ X, f (U X) = E a
-  have hsum : ∑ a, E a = ∑ a : {a // P a}, E a := by
-    rw [← Fintype.sum_subtype_add_sum_subtype P E,
-      Fintype.sum_eq_zero (fun a : {a // ¬P a} ↦ E a) fun a ↦ (hS a).resolve_left a.property,
-      add_zero]
+    (∀ X, Q (U X)) ∧
+    ∀ {B : Type u} [AddCommMonoid B] (f : (OnePoint ℂ → M) → B), (∀ m, f (fun _ ↦ m) = 0) →
+      ∑ X, f (U X) = D a f
+  have hsum {B : Type u} [AddCommMonoid B] (f : (OnePoint ℂ → M) → B)
+      (hf : ∀ m, f (fun _ ↦ m) = 0) : ∑ a, D a f = ∑ a : {a // P a}, D a f := by
+    rw [← Fintype.sum_subtype_add_sum_subtype P fun a ↦ D a f,
+      Fintype.sum_eq_zero (fun a : {a // ¬P a} ↦ D a f)
+        fun a ↦ (hS a).resolve_left a.property f hf, add_zero]
   -- The value of the limit cylinder at `(s₀, t₁)` is that of every limit sphere at `∞`.
   have hw₀ (a : s) : (L a).w₀ ∞ = w (s₀, t₁) :=
     (L a).w₀_infty_eq_of_parent_eq_none (hL a) (hg a) (hroot a) (hj a) (hs₀ a) (ht₀ a) he he_inj
@@ -131,12 +150,13 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
   obtain ⟨R, U, hUr, hUA, hUS, hUV, hUf⟩ := BubbleLevelTree.exists_isAttached_sum_eq_sum_sum S
     (w (s₀, t₁)) hV (fun a ↦ (hVr a).trans (hw₀ a.val)) hVS
   refine .inl ⟨R.recenter (s₀, t₁), U, (BubbleLevelTree.isAttached_recenter_iff ..).2 hUA, hUr,
-    hUS, fun X ↦ ?_, ?_⟩
+    hUS, fun X ↦ ?_, fun f hf ↦ ?_⟩
   · -- `Q` passes to the joined tree: each of its spheres is constant or a sphere of a component.
     obtain h | ⟨a, j, h⟩ := hUV X <;> rw [h]
     exacts [hQ _, hVQ a j]
-  · rw [hUf f hf, hsum]
-    exact Finset.sum_congr rfl fun a _ ↦ hVsum a
+  · -- Every sum over the joined tree is the sum of the sums over the trees of the components.
+    rw [hUf f hf, hsum f hf]
+    exact Finset.sum_congr rfl fun a _ ↦ hVsum a f hf
 
 end Trajectory
 

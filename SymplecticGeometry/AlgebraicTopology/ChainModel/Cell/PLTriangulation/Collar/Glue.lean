@@ -385,7 +385,7 @@ theorem coe_ofVertexEquiv_glueDataLevelZeroOrderIso :
         (congrArg Subtype.val (E.apply_symm_apply v))
     exact h ▸ D.triangulation.realizes_restrict_val _ _
   -- Followed by `prismLevelZeroOrderIso`, which realizes the identity of the boundary.
-  refine (PLHomeomorph.realizes_ofVertexEquiv _ _).eq ?_
+  refine (PLHomeomorph.coe_ofVertexEquiv_eq_iff _ _).mpr ?_
   convert (PLHomeomorph.realizes_ofVertexEquiv _ r.map_prismLevelZeroOrderIso).comp hE using 1
   -- `glueDataLevelZeroOrderIso` is `E.symm` followed by `prismLevelZeroOrderIso` by definition.
   · exact funext fun v => OrderIso.trans_apply _ _ v

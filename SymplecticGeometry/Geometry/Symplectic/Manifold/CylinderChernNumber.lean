@@ -48,7 +48,9 @@ class `ContinuousMap.Homotopy.cylinderHomologyClass w w'` of the two cylinders:
   with the torus read off the cylinder of
   `ContinuousMap.Homotopy.exists_apply_eq_rectangleTrans_and_cylinderHomologyClass_refl_eq`. So
   that index vanishes for two cylinders in one class
-  (`TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex_eq_zero_of_mk_eq_mk`).
+  (`TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex_eq_zero_of_mk_eq_mk`), and then the
+  Conley–Zehnder index of a family of symplectic maps along `y` is the same in either frame
+  (`TauCeti.SmoothTwoForm.IsSymplecticFrame.frameConleyZehnderIndex_eq_of_mk_eq_mk`).
 
 On the unit square the glued map is the cylinder `w.symm.trans w'` from `y` to itself,
 reparametrized in the homotopy parameter by `Path.transReparam id id`
@@ -248,6 +250,45 @@ theorem IsSymplecticFrame.edgeMaslovIndex_eq_zero_of_mk_eq_mk
   have : Fact (finrank ℝ E = 2 * finrank ℂ G₀) := ⟨h.two_mul_finrank_euclideanSpace (u (0, 0))⟩
   rw [edgeMaslovIndex_eq_chernHomologyHom G₀ h w w' h₀ hw hw' hχ hχ' hper hper'
     hseamχ, SymplecticGeometry.CylinderClass.mk_eq_mk_iff.1 hc.symm, map_zero]
+
+/-- **The Conley–Zehnder index at the free end of two cylinders in one class.** In the setting of
+`IsSymplecticFrame.edgeMaslovIndex_eq_zero_of_mk_eq_mk`, let `γ` be the loop `t ↦ u (1, t)` along
+the edge `s = 1`, where `u` and `u'` agree, and `Φ` a family of linear isomorphisms along `γ`
+preserving `σ`. Then the Conley–Zehnder index of `Φ` read in the frame `t ↦ χ' (1, t)` equals its
+index read in `t ↦ χ (1, t)`. -/
+theorem IsSymplecticFrame.frameConleyZehnderIndex_eq_of_mk_eq_mk
+    {σ : SmoothTwoForm I M} (h : σ.IsNondegenerate) {x y : C(AddCircle (1 : ℝ), M)}
+    {w w' : Homotopy x y} (hc : SymplecticGeometry.CylinderClass.mk w = .mk w')
+    {u u' : ℝ × ℝ → M} (h₀ : ∀ t : ℝ, u (0, t) = u' (0, t))
+    (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
+    (hw' : ∀ (s : unitInterval) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t))
+    {χ : ∀ z : unitInterval × unitInterval, W ≃L[ℝ] TangentSpace I (u (z.1, z.2))}
+    {χ' : ∀ z : unitInterval × unitInterval, W ≃L[ℝ] TangentSpace I (u' (z.1, z.2))}
+    (hχ : IsSymplecticFrame σ ω₀ (fun z : unitInterval × unitInterval ↦ u (z.1, z.2)) χ)
+    (hχ' : IsSymplecticFrame σ ω₀ (fun z : unitInterval × unitInterval ↦ u' (z.1, z.2)) χ')
+    (hper : ∀ s v, χ (s, 1) v = χ (s, 0) v) (hper' : ∀ s v, χ' (s, 1) v = χ' (s, 0) v)
+    (hseamχ : ∀ t v, χ (0, t) v = χ' (0, t) v) {γ : unitInterval → M}
+    (hγ : ∀ t : unitInterval, γ t = u (1, t))
+    {Φ : ∀ t, TangentSpace I (γ 0) ≃L[ℝ] TangentSpace I (γ t)}
+    (hΦ : Continuous fun q : unitInterval × TangentSpace I (γ 0) ↦
+      (⟨γ q.1, Φ q.1 q.2⟩ : TangentBundle I M))
+    (hΦσ : ∀ t u v, σ.eval₂ (γ t) (Φ t u) (Φ t v) = σ.eval₂ (γ 0) u v) :
+    frameConleyZehnderIndex ω₀ ((hχ'.comp (Continuous.prodMk_right 1)).congr (f' := γ) fun t ↦
+        (hγ t).trans (Homotopy.apply_one_eq_of_eqOn_square w w' hw hw' t)) hΦ hΦσ =
+      frameConleyZehnderIndex ω₀ ((hχ.comp (Continuous.prodMk_right 1)).congr (f' := γ) hγ)
+        hΦ hΦσ := by
+  have hm := hχ.edgeMaslovIndex_eq_zero_of_mk_eq_mk h hc h₀ hw hw' hχ' hper hper' hseamχ
+  rw [edgeMaslovIndex_def] at hm
+  refine (frameConleyZehnderIndex_eq_add_maslovIndex _ _
+    (trans_symm_zero_eq_trans_symm_one (χ := fun t ↦ χ (1, t)) (χ' := fun t ↦ χ' (1, t))
+      (fun v ↦ (hper 1 v).symm) fun v ↦ (hper' 1 v).symm) _ _).trans (add_eq_left.2 ?_)
+  rw [(ω₀.maslovIndex_congr _ _ _ fun t ↦ ?_).trans hm, Int.cast_zero, mul_zero]
+  -- The two changes of frame are read along `γ` and along `t ↦ u (1, t)`, equal only pointwise,
+  -- so `rw` cannot match them; both are `χ (1, t)⁻¹ ∘ χ' (1, t)`.
+  ext v
+  exact (transitionLoop_apply _ _ _ t v).trans
+    (transitionLoop_apply (γ := fun t : unitInterval ↦ u (1, t)) (χ := fun t ↦ χ (1, t))
+      (χ' := fun t ↦ χ' (1, t)) _ _ _ t v).symm
 
 end SmoothTwoForm
 

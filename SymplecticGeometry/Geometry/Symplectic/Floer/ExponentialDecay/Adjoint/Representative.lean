@@ -78,8 +78,7 @@ theorem exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero
   let : InnerProductSpace ℝ F := InnerProductSpace.complexToReal
   replace h : ∀ ξ ∈ testSection F, ∫ z, ⟪η z, a z (jet ξ z)⟫_ℝ ∂stripMeasure = 0 := by
     simpa only [real_inner_eq_re_inner ℂ, RCLike.re_to_complex] using h
-  have hac : Continuous a := continuous_of_continuous_comp_inl
-    (A := I • ContinuousLinearMap.id ℝ F) (fun z b c ↦ by simpa using ha z b c) hB.continuous
+  have hac : Continuous a := continuous_of_continuous_comp_inl_I_smul ha hB.continuous
   -- A strongly measurable representative `g` of `η` of period one in `t`, locally `Lᵠ`.
   obtain ⟨g, hgm, hgper, hgη⟩ :=
     CylinderSobolev.exists_stronglyMeasurable_periodic_ae_eq (hη.toLp η)

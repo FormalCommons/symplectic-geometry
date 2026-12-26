@@ -185,7 +185,7 @@ theorem cylinderStructureL_add_one (w : ∀ α : A, α.val.2.chart.Unfolding (x.
     (i : Fin (x.domain.length + 1)) (s t : ℝ) :
     x.cylinderStructureL w i (s, t + 1) = x.cylinderStructureL w i (s, t) := by
   have hu : Function.Periodic (fun t ↦ x.u (x.domain.cylinderPoint i (s, t))) 1 :=
-    fun t ↦ congrArg x.u (x.domain.cylinderPoint_add_one i s t)
+    x.cylinderMap_add_one i s
   have hV : @Eq E (curveVelocity I (fun t ↦ x.u (x.domain.cylinderPoint i (s, t))) (t + 1))
       (curveVelocity I (fun t ↦ x.u (x.domain.cylinderPoint i (s, t))) t) :=
     hu.curveVelocity_add

@@ -46,7 +46,9 @@ realized map is linear in barycentric coordinates, hence piecewise linear
 map is realized by the map of vertices of the simplicial map
 (`OrderedTriangulation.realizes_of_realizationMap`), so it is piecewise linear. An equivalence of
 vertices that maps one triangulating complex onto the other gives such a piecewise-linear
-homeomorphism (`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`). Products of ordered
+homeomorphism (`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`), and that homeomorphism is a
+given map exactly when the equivalence realizes it
+(`OrderedTriangulation.PLHomeomorph.coe_ofVertexEquiv_eq_iff`). Products of ordered
 triangulations, whose projections, symmetry and associator are maps of this kind, are in
 `SymplecticGeometry/Topology/PL/Triangulation/Prod.lean`.
 
@@ -952,13 +954,13 @@ theorem realizes_ofVertexEquiv {s : OrderedTriangulation M} {t : OrderedTriangul
       t.K.toPreAbstractSimplicialComplex) : s.Realizes t g (ofVertexEquiv g hK) :=
   realizes_iff.mpr (e_symm_ofVertexEquiv_apply_val g hK)
 
-/-- If the piecewise-linear homeomorphism given by an equivalence `g` of vertices is the identity,
-then `g` realizes the identity map. -/
-theorem realizes_id_of_coe_ofVertexEquiv_eq_id {s t : OrderedTriangulation M}
+/-- The piecewise-linear homeomorphism given by an equivalence `g` of vertices is the map `f`
+exactly when `g` realizes `f`. -/
+theorem coe_ofVertexEquiv_eq_iff {s : OrderedTriangulation M} {t : OrderedTriangulation N}
     (g : s.ι ≃ t.ι) (hK : s.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
-      t.K.toPreAbstractSimplicialComplex) (hg : ⇑(ofVertexEquiv g hK) = id) :
-    s.Realizes t g id :=
-  hg ▸ realizes_ofVertexEquiv g hK
+      t.K.toPreAbstractSimplicialComplex) {f : M → N} :
+    ⇑(ofVertexEquiv g hK) = f ↔ s.Realizes t g f :=
+  ⟨fun h => h ▸ realizes_ofVertexEquiv g hK, (realizes_ofVertexEquiv g hK).eq⟩
 
 /-- The piecewise-linear homeomorphism given by the identity of the vertices is the identity. -/
 @[simp]
@@ -966,7 +968,7 @@ theorem ofVertexEquiv_refl {s : OrderedTriangulation M}
     (hK : s.K.toPreAbstractSimplicialComplex.map (Equiv.refl s.ι).toEmbedding =
       s.K.toPreAbstractSimplicialComplex) :
     ofVertexEquiv (Equiv.refl s.ι) hK = PLHomeomorph.refl s :=
-  DFunLike.coe_injective <| (realizes_ofVertexEquiv _ hK).eq <| by
+  DFunLike.coe_injective <| (coe_ofVertexEquiv_eq_iff _ hK).mpr <| by
     rw [Equiv.coe_refl, coe_refl]
     exact realizes_id s
 
@@ -978,7 +980,7 @@ theorem ofVertexEquiv_symm {s : OrderedTriangulation M} {t : OrderedTriangulatio
     (hK' : t.K.toPreAbstractSimplicialComplex.map g.symm.toEmbedding =
       s.K.toPreAbstractSimplicialComplex) :
     ofVertexEquiv g.symm hK' = (ofVertexEquiv g hK).symm :=
-  DFunLike.coe_injective <| (realizes_ofVertexEquiv g.symm hK').eq <|
+  DFunLike.coe_injective <| (coe_ofVertexEquiv_eq_iff g.symm hK').mpr <|
     (realizes_ofVertexEquiv g hK).symm (ofVertexEquiv g hK).apply_symm_apply
 
 /-- The piecewise-linear homeomorphism given by a composite of equivalences of vertices is the
@@ -992,7 +994,7 @@ theorem ofVertexEquiv_trans {s : OrderedTriangulation M} {t : OrderedTriangulati
     (hgh : s.K.toPreAbstractSimplicialComplex.map (g.trans h).toEmbedding =
       u.K.toPreAbstractSimplicialComplex) :
     ofVertexEquiv (g.trans h) hgh = (ofVertexEquiv g hg).trans (ofVertexEquiv h hh) :=
-  DFunLike.coe_injective <| (realizes_ofVertexEquiv _ hgh).eq <| by
+  DFunLike.coe_injective <| (coe_ofVertexEquiv_eq_iff _ hgh).mpr <| by
     rw [Equiv.coe_trans, coe_trans]
     exact (realizes_ofVertexEquiv h hh).comp (realizes_ofVertexEquiv g hg)
 
@@ -1059,7 +1061,7 @@ def reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) : PLHomeomorph t
 /-- The piecewise-linear homeomorphism from `t` to `t.reorder o` is the identity of `M`. -/
 @[simp]
 theorem coe_reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) : ⇑(reorder t o) = id :=
-  (realizes_ofVertexEquiv _ _).eq <| by
+  (coe_ofVertexEquiv_eq_iff _ _).mpr <| by
     rw [Equiv.coe_refl]
     exact realizes_id t
 
