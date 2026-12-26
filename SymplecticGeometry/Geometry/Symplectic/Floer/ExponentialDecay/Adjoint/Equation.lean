@@ -39,8 +39,9 @@ Testing with `ξ = g • w`, for a smooth compactly supported function `g` and a
 integrating by parts with Tau Ceti's `TauCeti.integral_fderiv_apply_eq_zero_of_hasCompactSupport`
 and the product rule, shows that `∫ g Re ⟪w, D* η⟫ = 0`, with `D* η = -∂ₛ η + i ∂ₜ η + Bᵀ η`
 continuous; here multiplication by `i` is skew for `Re ⟪·, ·⟫`. Mathlib's
-`ae_eq_zero_of_integral_contDiff_smul_eq_zero` and continuity then give `Re ⟪w, D* η⟫ = 0` everywhere, and `w = D* η` gives the equation. The
-periodic version reduces to the plane with Tau Ceti's
+`ae_eq_zero_of_integral_contDiff_smul_eq_zero` and continuity then give `Re ⟪w, D* η⟫ = 0`
+everywhere, and `w = D* η` gives the equation. The periodic version reduces to the plane with
+Tau Ceti's
 `TauCeti.CylinderSobolev.integral_inner_jet_eq_zero_of_forall_testSection`.
 
 The argument is the standard passage from weak to classical solutions and follows no particular
