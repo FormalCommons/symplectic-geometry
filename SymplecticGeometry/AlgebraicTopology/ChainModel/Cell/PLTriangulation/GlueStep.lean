@@ -126,9 +126,10 @@ theorem restrictsTo_iff {S : X.LowerSetPLTriangulation D}
 restricts to `T` and `t ∈ D`, then some equivalence `ρ` from the vertices of `T t` to those of the
 subcomplex of `t` in `S` carries the faces of `T t` onto exactly those of the subcomplex, and
 gives the coordinates in `S` of every point `x` of the face at `t`, seen as a point `y` of the
-union of the closed strata over `D`: they are the coordinates of `x` in `T t`, pushed forward along `ρ` followed by the inclusion of the vertices of the
-subcomplex. This is the point condition of `RestrictsTo` read through the inverses of the
-homeomorphisms of the two triangulations. -/
+union of the closed strata over `D`: they are the coordinates of `x` in `T t`, pushed forward
+along `ρ` followed by the inclusion of the vertices of the subcomplex. This is the point
+condition of `RestrictsTo` read through the inverses of the homeomorphisms of the two
+triangulations. -/
 theorem RestrictsTo.exists_e_symm_val_eq_mapDomain {S : X.LowerSetPLTriangulation D}
     {T : (t : X.Idx) → (X.face t).PLTriangulation} (hST : S.RestrictsTo T) {t : X.Idx}
     (ht : t ∈ D) :
