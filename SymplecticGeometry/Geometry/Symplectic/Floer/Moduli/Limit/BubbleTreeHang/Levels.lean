@@ -25,7 +25,9 @@ trees on a single level, with `l b` in place of that level, and with the levels 
 The proof is an induction on the number of elements of `s`; with no trees to hang, `T` itself
 does. Otherwise the trees on one level are hung by the one-level theorem, and the others, by
 induction, on the tree that it returns, whose levels contain those of `T` with their parents,
-bubbling points and spheres, and whose levels other than the one just used have no new children.
+bubbling points and spheres, and whose levels other than the one just used have no new children;
+the two steps together hang all the trees
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsHangEmbedding.trans`).
 The trees of rescaled differences of the first step are passed to the later subsequence by
 `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_strictMono`, and those of the
 induction to the composed subsequence by
@@ -110,17 +112,11 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
   | _ n ih =>
   obtain hs | hs := isEmpty_or_nonempty s
   · refine ⟨id, strictMono_id, T, u, Embedding.refl _, fun b ↦ isEmptyElim b,
-      { root_eq := by simp
-        parent_inl := fun a ↦ by simp [Embedding.coe_refl]
-        w_inl := fun _ ↦ by simp
-        sphere_inl := fun _ ↦ by simp
+      { inl := .refl T u
         exists_eq_inl_of_parent_eq_some := fun r a hr _ ↦ ⟨r, by simp, by simpa using hr⟩
-        parent_inr := fun b ↦ isEmptyElim b
-        w_inr := fun b ↦ isEmptyElim b
-        sphere_inr := fun b ↦ isEmptyElim b
+        inr := fun b ↦ isEmptyElim b
         inr_ne_inl := fun b ↦ isEmptyElim b
         eq_of_inr_eq := fun b ↦ isEmptyElim b
-        exists_eq_inr_of_parent_eq_some := fun b ↦ isEmptyElim b
         isAttached := hu },
       fun b ↦ isEmptyElim b, fun a p hp ↦ ?_, fun _ x hT ↦ hT x rfl, fun f _ ↦ by simp⟩
     simp at hp
@@ -136,7 +132,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
   obtain ⟨φ₂, hφ₂, R, U, ιT₂, ιS₂, G, g9, g10, g11, g12⟩ :=
     ih _ hlt R₁ H.isAttached (fun b : {b // l b ≠ a₀} ↦ ιT₁ (l b)) (S := fun b ↦ S b)
       (fun b ↦ hV b)
-      (((hl.comp_injective Subtype.val_injective).map ιT₁.injective H.w_inl H.sphere_inl
+      (((hl.comp_injective Subtype.val_injective).map ιT₁.injective H.inl.w_eq H.inl.sphere_eq
         fun b r hr ↦ H.exists_eq_inl_of_parent_eq_some r (l b) hr
           (notMem_singleton_iff.2 b.property)).comp hφ₁.tendsto_atTop) rfl
   obtain ⟨ιS, hS₁, hS₂⟩ : ∃ ιS : ∀ b, (S b).ι ↪ R.ι,
@@ -145,65 +141,14 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
     ⟨fun b ↦ if h : l b = a₀ then (ιS₁ ⟨b, h⟩).trans ιT₂ else ιS₂ ⟨b, h⟩,
       fun b h j ↦ by simp [h], fun b h j ↦ by simp [h]⟩
   refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT₁.trans ιT₂, ιS,
-    { root_eq := by simp [G.root_eq, H.root_eq]
-      parent_inl := fun a ↦ by simp [G.parent_inl, H.parent_inl, Option.map_map]
-      w_inl := fun a ↦ by simp [G.w_inl, H.w_inl]
-      sphere_inl := fun a ↦ by simp [G.sphere_inl, H.sphere_inl]
-      exists_eq_inl_of_parent_eq_some := fun r a hr ha ↦ ?_
-      parent_inr := fun b j j' hj ↦ ?_
-      w_inr := fun b j hj ↦ ?_
-      sphere_inr := fun b j ↦ ?_
-      inr_ne_inl := fun b j c ↦ ?_
-      eq_of_inr_eq := fun b b' j j' h ↦ ?_
-      exists_eq_inr_of_parent_eq_some := fun b j r hr ↦ ?_
-      isAttached := G.isAttached }, fun b hb ↦ ?_, fun a p hp ↦ ?_,
+    H.trans (fun b ↦ l b = a₀) G (singleton_subset_iff.2 ⟨b₀, ha₀⟩)
+      (range_subset_iff.2 fun b ↦ ⟨l b, mem_range_self _, rfl⟩) hS₁ hS₂, fun b hb ↦ ?_,
+    fun a p hp ↦ ?_,
     fun hS x hT ↦ g11 (fun b ↦ hS b) x fun a₁ ha₁ ↦ h11 (fun b ↦ hS b) a₁ fun a ha ↦
       hT a (by rw [Embedding.trans_apply, ha, ha₁]), fun f hf ↦ ?_⟩
-  · obtain ⟨j, rfl, hj⟩ := G.exists_eq_inl_of_parent_eq_some r (ιT₁ a) hr
-      fun ⟨b, h⟩ ↦ ha ⟨b, ιT₁.injective h⟩
-    obtain ⟨j', rfl, hj'⟩ := H.exists_eq_inl_of_parent_eq_some j a hj
-      fun h ↦ ha ⟨b₀, ha₀.trans (mem_singleton_iff.1 h).symm⟩
-    exact ⟨j', rfl, hj'⟩
-  · by_cases h : l b = a₀
-    · rw [hS₁ b h, hS₁ b h, G.parent_inl, H.parent_inr ⟨b, h⟩ j j' hj, Option.map_some]
-    · rw [hS₂ b h, hS₂ b h]
-      exact G.parent_inr ⟨b, h⟩ j j' hj
-  · by_cases h : l b = a₀
-    · rw [hS₁ b h, G.w_inl, H.w_inr ⟨b, h⟩ j hj]
-    · rw [hS₂ b h]
-      exact G.w_inr ⟨b, h⟩ j hj
-  · by_cases h : l b = a₀
-    · rw [hS₁ b h, G.sphere_inl, H.sphere_inr ⟨b, h⟩ j]
-    · rw [hS₂ b h]
-      exact G.sphere_inr ⟨b, h⟩ j
-  · by_cases h : l b = a₀
-    · rw [hS₁ b h, Embedding.trans_apply, Ne, ιT₂.injective.eq_iff]
-      exact H.inr_ne_inl ⟨b, h⟩ j c
-    · rw [hS₂ b h, Embedding.trans_apply]
-      exact G.inr_ne_inl ⟨b, h⟩ j (ιT₁ c)
-  · by_cases hb : l b = a₀ <;> by_cases hb' : l b' = a₀
-    · rw [hS₁ b hb, hS₁ b' hb', ιT₂.injective.eq_iff] at h
-      exact congrArg Subtype.val (H.eq_of_inr_eq _ _ _ _ h)
-    · rw [hS₁ b hb, hS₂ b' hb'] at h
-      exact (G.inr_ne_inl _ _ _ h.symm).elim
-    · rw [hS₂ b hb, hS₁ b' hb'] at h
-      exact (G.inr_ne_inl _ _ _ h).elim
-    · rw [hS₂ b hb, hS₂ b' hb'] at h
-      exact congrArg Subtype.val (G.eq_of_inr_eq _ _ _ _ h)
-  · -- A level of a tree hung on `a₀` is no level `ιT₁ (l b')`, so its children in `R` come from
-    -- `R₁`.
-    by_cases h : l b = a₀
-    · rw [hS₁ b h] at hr
-      obtain ⟨r₁, rfl, hr₁⟩ := G.exists_eq_inl_of_parent_eq_some r (ιS₁ ⟨b, h⟩ j) hr
-        fun ⟨b', hb'⟩ ↦ H.inr_ne_inl ⟨b, h⟩ j _ hb'.symm
-      obtain ⟨j', hj', rfl⟩ := H.exists_eq_inr_of_parent_eq_some ⟨b, h⟩ j r₁ hr₁
-      exact ⟨j', hj', (hS₁ b h j').symm⟩
-    · rw [hS₂ b h] at hr
-      obtain ⟨j', hj', rfl⟩ := G.exists_eq_inr_of_parent_eq_some ⟨b, h⟩ j r hr
-      exact ⟨j', hj', (hS₂ b h j').symm⟩
   · by_cases h : l b = a₀
     · obtain ⟨e1, e2⟩ := h9 ⟨b, h⟩ fun b' hb' ↦ Subtype.ext (hb b' (b'.property.trans h.symm) hb')
-      rw [hS₁ b h, G.parent_inl, e1, G.w_inl, e2, Option.map_some, h]
+      rw [hS₁ b h, G.inl.parent_eq, e1, G.inl.w_eq, e2, Option.map_some, h]
       exact ⟨rfl, rfl⟩
     · rw [hS₂ b h]
       exact g9 ⟨b, h⟩ fun b' hb' hq' ↦ Subtype.ext (hb b' (ιT₁.injective hb') hq')
@@ -212,17 +157,16 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
       let σ := Equiv.subtypeSubtypeEquivSubtypeInter (fun b ↦ l b = a) (fun b ↦ q b = p)
       obtain ⟨P, e, c, ε, hR, ιP, hP⟩ := h10 p (by rwa [Nat.card_congr σ])
       exact ⟨P, σ.symm.toEmbedding.trans e, c, ε, (hR.comp_equiv σ.symm).comp_strictMono hφ₂,
-        hP.exists_map_equiv ιT₂ G.parent_inl G.w_inl G.sphere_inl σ
+        hP.exists_map_equiv G.inl σ
           (fun b ↦ by rw [Equiv.subtypeSubtypeEquivSubtypeInter_apply_coe, hS₁ _ b.val.property])⟩
     · let σ : {b : {b // l b ≠ a₀} // ιT₁ (l b) = ιT₁ a ∧ q b = p} ≃ {b // l b = a ∧ q b = p} :=
         (Equiv.subtypeEquivRight fun _ ↦ by rw [ιT₁.injective.eq_iff]).trans
         (Equiv.subtypeSubtypeEquivSubtype fun h ↦ h.1.trans_ne ha)
       obtain ⟨P, e, c, ε, hR, ιP, hP⟩ := g10 (ιT₁ a) p (by rwa [Nat.card_congr σ])
-      rw [H.sphere_inl] at hP
+      rw [H.inl.sphere_eq] at hP
       exact ⟨P, σ.symm.toEmbedding.trans e, _, _,
         (hR.of_comp (z := fun b ν ↦ y b.val.val ν) hφ₁.injective).comp_equiv σ.symm,
-        hP.exists_map_equiv (Embedding.refl _) (fun _ ↦ by simp [Embedding.coe_refl])
-          (fun _ ↦ by simp) (fun _ ↦ by simp) σ
+        hP.exists_map_equiv (.refl R U) σ
           (fun b ↦ by
             rw [Equiv.trans_apply, Equiv.subtypeSubtypeEquivSubtype_apply_coe,
               Equiv.subtypeEquivRight_apply_coe, hS₂ _ b.val.property, Embedding.coe_refl, id])⟩

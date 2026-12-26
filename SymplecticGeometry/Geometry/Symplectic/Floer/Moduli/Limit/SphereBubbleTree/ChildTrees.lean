@@ -267,11 +267,12 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   · refine k3 (fun b ↦ hVS b) (fun a ↦ hVS a) X fun c hc ↦ huS c ?_
     rintro rfl
     exact hX (hroot.trans hc).symm
-  · refine exists_embedding_spliceAllNeckTrees U V ιS hH.parent_inr
-      hH.exists_eq_inr_of_parent_eq_some hH.w_inr hH.sphere_inr
-      (fun b j ⟨a, ha⟩ ↦ hH.inr_ne_inl b j (nt a) ha.symm) fun b ↦ ?_
-    rw [hH.root_eq]
-    exact hH.inr_ne_inl b _ _
+  · obtain ⟨ι, hι, hιr⟩ := exists_embedding_spliceAllNeckTrees U V ιS hH.inr
+      (fun b j ⟨a, ha⟩ ↦ hH.inr_ne_inl b j (nt a) ha.symm) fun b ↦ by
+        rw [hH.root_eq]
+        exact hH.inr_ne_inl b _ _
+    exact ⟨ι, fun k ↦ (hι k).parent_eq, fun k ↦ (hι k).exists_eq_of_parent_eq_some,
+      fun k ↦ (hι k).w_eq, fun k ↦ (hι k).sphere_eq, hιr⟩
   · exact k4 f hf
 
 end SymplecticGeometry.Floer.Trajectory
