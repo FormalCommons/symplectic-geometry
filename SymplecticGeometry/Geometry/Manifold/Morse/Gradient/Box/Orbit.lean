@@ -70,6 +70,8 @@ second where they enter the next one.
 * `SymplecticGeometry.NegGradientBoxChart.contMDiffAt_readStable_sub_and_isCompl_span_mvfderiv`:
   the same four hypotheses for the stable coordinate minus `y₀` at the point `B.read (y₀, 0)`,
   where that coordinate moves with nonzero velocity.
+* `SymplecticGeometry.NegGradientBoxChart.mfderiv_readStable_neg_mgradient_eq_zero`: at a point
+  `B.read (0, y₀)` of the unstable factor, the derivative of the stable coordinate kills `-∇f`.
 * `SymplecticGeometry.NegGradientBoxChart.exists_continuousOn_readStable_flow_mem_iff`: the time
   at which the orbit of a point near `B.read (y₀, 0)` crosses the slice `y₀ + H₀` of stable
   vectors, from `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` applied to the stable
@@ -419,6 +421,42 @@ theorem contMDiffAt_readStable_sub_and_isCompl_span_mvfderiv {y₀ : B.stable}
   rw [B.readStable_read hy₀t, sub_self]
   exact H₀.zero_mem
 
+/-- **The stable coordinate is constant along the flow at a point of the unstable set.** Let
+the box chart `B` read its box of radius `r₁` inside its chart, let the points of that box whose
+reading lies in the unstable set of `c` be those on the unstable factor, and let the points of the
+unstable factor of that box lie in the unstable set. Then at `B.read (0, y₀)`, with `‖y₀‖ < r₁`,
+the derivative of the stable coordinate along `-∇f` vanishes. -/
+theorem mfderiv_readStable_neg_mgradient_eq_zero {r₁ : ℝ}
+    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
+      B.q.target)
+    (hU : B.UnstableSetOnFactor r₁)
+    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
+      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, B.stable) B.readStable (B.read (0, y₀))
+      (-Manifold.mgradient 𝓘(ℝ, E) f (B.read (0, y₀))) = 0 := by
+  have hnear := B.eventually_readStable_eq_zero_iff_mem_unstableSet hread hU hU' hy₀
+  have hpU := hU' y₀ (mem_closedBall_zero_iff.2 hy₀.le)
+  have hy₀t : B.addL (0, y₀) ∈ B.q.target :=
+    hread ⟨mem_closedBall_self ((norm_nonneg _).trans hy₀.le), mem_closedBall_zero_iff.2 hy₀.le⟩
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, B.stable) B.readStable (B.read (0, y₀)) :=
+    (B.contMDiffAt_readStable (B.read_mem_source hy₀t)).mdifferentiableAt one_ne_zero
+  -- The orbit stays in the unstable set, where the stable coordinate vanishes near the point.
+  have hcont : Tendsto (fun s ↦ negGradientFlow g hf s (B.read (0, y₀))) (𝓝 0)
+      (𝓝 (B.read (0, y₀))) := by
+    simpa using ((negGradientFlow g hf).continuous continuous_id continuous_const).tendsto
+      (0 : ℝ)
+  have hev : (fun s ↦ B.readStable (negGradientFlow g hf s (B.read (0, y₀)))) =ᶠ[𝓝 0]
+      fun _ ↦ 0 := by
+    filter_upwards [hcont.eventually hnear] with s hs
+    exact hs.2 ((Flow.apply_mem_unstableSet_iff _ s).2 hpU)
+  have h := mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf hR
+  rw [hev.deriv_eq, deriv_const, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+    NormedSpace.fromTangentSpace_apply] at h
+  exact h
+
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **The orbits near an entrance point cross a slice of stable vectors.** Let `y₀` be a stable
 vector with `B.addL (y₀, 0)` in the target of `B.q`, `e = B.read (y₀, 0)`, and `d` the velocity at
@@ -486,9 +524,8 @@ theorem eventually_exists_negGradientFlow_readStable_mem {y₀ : B.stable}
   have hR : Tendsto (fun x ↦ B.readStable (negGradientFlow g hf (t₀ x) x)) (𝓝 e)
       (𝓝[{y | y - y₀ ∈ H₀}] y₀) := by
     refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-    · have h := ((B.continuousOn_readStable.continuousAt
-        (B.q.open_source.mem_nhds (B.read_mem_source hy₀t))).tendsto).comp hF
-      rwa [B.readStable_read hy₀t] at h
+    · exact ((continuous_fst.tendsto _).comp (B.tendsto_readStable_readUnstable_read hy₀t)).comp
+        hF
     · filter_upwards [hU₁e] with x hx
       exact ((ht₀ x hx).2.2 _ (ht₀ x hx).1).2 rfl
   -- The time `t₀` is small near `e`.

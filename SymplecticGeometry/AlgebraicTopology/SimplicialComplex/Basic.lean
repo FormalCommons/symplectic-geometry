@@ -50,6 +50,8 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   with `vertices`.
 * `PreAbstractSimplicialComplex.coe_faceUnion`: for a precomplex with finitely many faces, Tau
   Ceti's finite vertex set `faceUnion` is `vertices`.
+* `PreAbstractSimplicialComplex.vertices_restrict`: the vertices of the restriction `K.restrict S`
+  are the elements of `S` that are vertices of `K`.
 * `PreAbstractSimplicialComplex.map_val_restrict_of_vertices_subset`: Tau Ceti's
   `map_val_restrict`, for a set that contains the vertices.
 * `PreAbstractSimplicialComplex.mem_addSingletons`: the faces of
@@ -356,6 +358,13 @@ theorem coe_faceUnion [DecidableEq ι] {P : PreAbstractSimplicialComplex ι}
     (hP : P.faces.Finite) : (faceUnion hP : Set ι) = P.vertices :=
   Set.ext fun _ ↦ by simp
 
+/-- The vertices of the restriction `K.restrict S` are the elements of `S` that are vertices of
+`K`. -/
+@[simp]
+theorem vertices_restrict (K : PreAbstractSimplicialComplex ι) (S : Set ι) :
+    (K.restrict S).vertices = Subtype.val ⁻¹' K.vertices :=
+  Set.ext fun _ ↦ by classical simp [mem_vertices]
+
 /-- If `s` contains every vertex of `K`, relabeling `K.restrict s` into the ambient type gives
 back `K`. This is Tau Ceti's `map_val_restrict` with its hypothesis on the faces of `K` replaced
 by one on its vertices. -/
@@ -420,8 +429,8 @@ theorem map_val_restrict_le [DecidableEq ι] (K : PreAbstractSimplicialComplex �
 /-- The vertices of the relabeled restriction `(K.restrict S).map Subtype.val` are the vertices
 of `K` that lie in `S`. -/
 theorem vertices_map_restrict [DecidableEq ι] (K : PreAbstractSimplicialComplex ι) (S : Set ι) :
-    ((K.restrict S).map (Subtype.val : S → ι)).vertices = K.vertices ∩ S :=
-  Set.ext fun _ ↦ by simp [mem_vertices]
+    ((K.restrict S).map (Subtype.val : S → ι)).vertices = K.vertices ∩ S := by
+  rw [vertices_map, vertices_restrict, Subtype.image_preimage_coe, Set.inter_comm]
 
 /-- The relabeled restriction `(K.restrict S).map Subtype.val` is full in `K`: it is the full
 subcomplex of `K` spanned by the vertices of `K` in `S`. -/

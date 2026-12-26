@@ -287,12 +287,11 @@ theorem HasChainExitGraphs.exists_mem_nhds_norm_sub_lt_of_mapsTo {X Y : Type*}
         ‖v - z‖ < ε := by
   have hz0 : (D.B k).addL (0, z) ∈ (D.B k).q.target :=
     hread ⟨mem_closedBall_self ((norm_nonneg z).trans (mem_closedBall_zero_iff.1 hz)), hz⟩
-  have hc : ContinuousAt (D.B k).readUnstable ((D.B k).read (0, z)) :=
-    (D.B k).continuousOn_readUnstable.continuousAt
-      ((D.B k).q.open_source.mem_nhds ((D.B k).read_mem_source hz0))
-  refine ⟨_, hc.preimage_mem_nhds (ball_mem_nhds _ hε), fun τ hτ y hy v hv hU ↦ ?_⟩
-  rw [mem_preimage, hE.readUnstable_snd_last hread (hT hτ) hy (hhr τ hτ y hy) hv,
-    (D.B k).readUnstable_read hz0, mem_ball, dist_eq_norm] at hU
+  have hc : Filter.Tendsto (D.B k).readUnstable (nhds ((D.B k).read (0, z))) (nhds z) :=
+    (continuous_snd.tendsto _).comp ((D.B k).tendsto_readStable_readUnstable_read hz0)
+  refine ⟨_, hc (ball_mem_nhds z hε), fun τ hτ y hy v hv hU ↦ ?_⟩
+  rw [mem_preimage, hE.readUnstable_snd_last hread (hT hτ) hy (hhr τ hτ y hy) hv, mem_ball,
+    dist_eq_norm] at hU
   exact hU
 
 variable {D} in
