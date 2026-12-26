@@ -23,11 +23,9 @@ other level, and `ν k` keeps its parent in `T`.
 
 Indexing the trees by `κ` rather than by the levels of `T` lets a single tree be spliced in with
 no cast: for `κ = Unit` and `ν = fun _ ↦ j`, the family is `fun _ ↦ R`, and the levels of
-`spliceNecks` are those of `T` and those of `R` other than `l`. This is how
-`SymplecticGeometry.Floer.BubbleLevelTree.splice` of `BubbleTreeSplice.lean` is defined. For a
-set `N` of levels, take `κ = N` and `ν = Subtype.val`, as `AllNeckTrees.lean` does to put trees
-of components into the necks above the levels of a tree of spheres. Nothing here depends on what
-the levels stand for.
+`spliceNecks` are those of `T` and those of `R` other than `l`. For a set `N` of levels, take
+`κ = N` and `ν = Subtype.val`, as `AllNeckTrees.lean` does to put trees of components into the
+necks above the levels of a tree of spheres. Nothing here depends on what the levels stand for.
 
 ## Main definitions
 
@@ -411,10 +409,10 @@ include hleaf in
 root of `R k`, pinned at `T.w (ν k)`, takes the parent of `ν k` in `T`, and is the root when
 `ν k` is the root of `T` and `l k` is not the root of `R k`; the level `ν k` takes the parent and
 the bubbling point that `l k` has in `R k`, and keeps its parent in `T` when `l k` is the root
-of `R k`; every other level keeps its parent and its bubbling point. For `κ = Unit` it does what
-`splice` does at one level. It is a plain definition, so that `simp` does not unfold it: its
-levels are matched with `SpliceNecksLevel T ν l` by `spliceNecksEquiv`, and those of `T` and of
-the trees `R k` are seen in it through `spliceNecksInl` and `spliceNecksInr`. -/
+of `R k`; every other level keeps its parent and its bubbling point. For `κ = Unit` it splices a
+single tree into the edge above one level. It is a plain definition, so that `simp` does not
+unfold it: its levels are matched with `SpliceNecksLevel T ν l` by `spliceNecksEquiv`, and those
+of `T` and of the trees `R k` are seen in it through `spliceNecksInl` and `spliceNecksInr`. -/
 def spliceNecks : BubbleLevelTree w₀ where
   ι := SpliceNecksLevel T ν l
   fintype := have := Finite.of_injective ν hν; Fintype.ofFinite _
