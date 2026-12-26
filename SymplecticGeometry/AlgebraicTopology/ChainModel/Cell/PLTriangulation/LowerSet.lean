@@ -321,6 +321,15 @@ theorem mapRestrict_triangulation_e_apply (h : D ≤ D') (T : X.LowerSetPLTriang
       (PLTriangulation.refl X).lowerSetPLHomeomorphRestrict h (T.triangulation.e x) :=
   (rfl)
 
+/-- The triangulation homeomorphism of the transport of `T` onto a closed piece of the union over
+`D'` sends a point of the realization to the point of the cell that `T` gives. -/
+theorem coe_coe_mapRestrict_triangulation_e_apply (h : D ≤ D') (T : X.LowerSetPLTriangulation D)
+    (x : AbstractSimplicialComplex.Realization T.triangulation.K) :
+    (((T.mapRestrict h).triangulation.e x : X.stratum ⁻¹' (D' : Set X.Idx)) : X) =
+      T.triangulation.e x := by
+  rw [mapRestrict_triangulation_e_apply,
+    StratifiedPLTriangulation.coe_coe_lowerSetPLHomeomorphRestrict_apply]
+
 /-- The subcomplex of a stratum `u` in the transport of `T` onto a closed piece of the union over
 `D'` is the subcomplex of `u` in `T`. -/
 theorem mapRestrict_subcomplex (h : D ≤ D') (T : X.LowerSetPLTriangulation D) (u : X.Idx) :
@@ -389,6 +398,16 @@ theorem mapFaceRestrict_triangulation_e_apply (hs : s ∈ D') (T : (X.face s).PL
     (T.mapFaceRestrict hs).triangulation.e x =
       X.facePLHomeomorphRestrict hs (T.triangulation.e x) :=
   (rfl)
+
+/-- The triangulation homeomorphism of the transport of a PL triangulation `T` of the face at `s`
+onto a closed piece of the union over `D'` sends a point of the realization to the point of the
+cell that `T` gives. -/
+theorem coe_coe_mapFaceRestrict_triangulation_e_apply (hs : s ∈ D')
+    (T : (X.face s).PLTriangulation)
+    (x : AbstractSimplicialComplex.Realization T.triangulation.K) :
+    (((T.mapFaceRestrict hs).triangulation.e x : X.stratum ⁻¹' (D' : Set X.Idx)) : X) =
+      (T.triangulation.e x).val := by
+  rw [mapFaceRestrict_triangulation_e_apply, coe_coe_facePLHomeomorphRestrict_apply]
 
 /-- The subcomplex of a stratum `u` of `X` in the transport of a PL triangulation `T` of the face
 at `s` onto a closed piece of the union over `D'` is the supremum of the subcomplexes of `T` at

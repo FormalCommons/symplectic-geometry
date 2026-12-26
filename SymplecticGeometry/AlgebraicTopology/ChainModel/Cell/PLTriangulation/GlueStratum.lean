@@ -96,13 +96,11 @@ the subcomplex of `S` over the strata below `s`. -/
 def glueOrderIso :
     letI := T.glueLinearOrder φ
     (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices ≃o
-      (S.lowerSetSubcomplex (LowerSet.Iio s)).vertices where
-  toEquiv := φ
-  map_rel_iff' {a b} := by
-    let := T.glueLinearOrder φ
-    have h := (T.strictMono_glueLinearOrder φ).le_iff_le (a := φ a) (b := φ b)
-    simp only [Equiv.symm_apply_apply] at h
-    exact h.symm.trans Subtype.coe_le_coe
+      (S.lowerSetSubcomplex (LowerSet.Iio s)).vertices :=
+  letI := T.glueLinearOrder φ
+  (StrictMono.orderIsoOfRightInverse φ.symm
+    (fun _ _ h => Subtype.coe_lt_coe.mp (T.strictMono_glueLinearOrder φ h)) φ
+    φ.symm_apply_apply).symm
 
 /-- `glueOrderIso T φ` is `φ`. -/
 theorem glueOrderIso_toEquiv : (T.glueOrderIso φ).toEquiv = φ :=
@@ -181,26 +179,12 @@ def glueData (hs : s ∉ D) (hD : ∀ t < s, t ∈ D) (hT : T.IsChainStratified)
       have h'' : X.stratum z.val.val ∈ D := h
       rwa [h'] at h''⟩
   e_eq_e w x y hx hy := by
-    have hr : ((((S.mapRestrict le_sup_right).triangulation.e y :
-        Subtype.val ⁻¹' (X.stratum ⁻¹' (D : Set X.Idx))) :
-          X.stratum ⁻¹' ((LowerSet.Iic s ⊔ D : LowerSet X.Idx) : Set X.Idx)) : X) =
-        S.triangulation.e y :=
-      (congrArg Subtype.val (congrArg Subtype.val
-        (LowerSetPLTriangulation.mapRestrict_triangulation_e_apply le_sup_right S y))).trans
-        (OrderedTriangulation.StratifiedPLTriangulation.coe_coe_lowerSetPLHomeomorphRestrict_apply
-          (refl X) le_sup_right _)
-    have hl : ((((mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
-        (T.reorder (T.glueLinearOrder φ))).triangulation.e x :
-          Subtype.val ⁻¹' (X.stratum ⁻¹' (LowerSet.Iic s : Set X.Idx))) :
-          X.stratum ⁻¹' ((LowerSet.Iic s ⊔ D : LowerSet X.Idx) : Set X.Idx)) : X) =
-        (T.triangulation.e x).val :=
-      -- As above, the reordered `T` has the triangulation homeomorphism of `T` by definition.
-      (congrArg Subtype.val (congrArg Subtype.val
-        (mapFaceRestrict_triangulation_e_apply _ _ x))).trans
-        (coe_coe_facePLHomeomorphRestrict_apply (LowerSet.Iic_le.mp le_sup_left) _)
-    exact Subtype.ext <| hl.trans <|
+    -- As in `image_e_realizationPolyhedron`, the reordered `T` has the triangulation
+    -- homeomorphism of `T` by definition.
+    exact Subtype.ext <| (coe_coe_mapFaceRestrict_triangulation_e_apply _ _ x).trans <|
       (he w x y hx (hy.trans (congrArg (Finsupp.mapDomain · w)
-        (funext fun v => congrArg Subtype.val (T.glueOrderIso_apply φ v))))).trans hr.symm
+        (funext fun v => congrArg Subtype.val (T.glueOrderIso_apply φ v))))).trans
+        (LowerSetPLTriangulation.coe_coe_mapRestrict_triangulation_e_apply _ S y).symm
 
 variable (hs : s ∉ D) (hD : ∀ t < s, t ∈ D) (hT : T.IsChainStratified)
   (hφ : ((T.lowerSetSubcomplex (LowerSet.Iio ⊤)).toComplexOnVertices
