@@ -23,6 +23,8 @@ the relabelling at `I` is the regular locus `X_(f I)^reg` of `𝒜`, as a space
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_relabel`). This file compares the orientation
 sheaves of the two regular loci and of the two regular zero sets, equivariantly:
 
+* `TauCeti.ImplicitAtlasWithBoundary.finrank_ulift_euclideanSpace_regLocusDim_relabel`: the
+  models of the two charts have the same dimension;
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusRelabelOrientationIso`: the pullback, along the
   identity `X_I^reg → X_(f I)^reg`, of the orientation sheaf of `X_(f I)^reg` is the orientation
   sheaf of `X_I^reg`, by `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq`; it is
@@ -76,6 +78,15 @@ variable {A A' : Type w} [DecidableEq A] [DecidableEq A'] (f : A' ↪ A)
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
   (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
 
+/-- The model spaces `ULift (EuclideanSpace ℝ (Fin n))` of the charts `regLocusChartedSpace` of
+the regular locus of the relabelled atlas at `I` and of the regular locus of `𝒜` at `f I` have
+the same dimension. -/
+theorem finrank_ulift_euclideanSpace_regLocusDim_relabel (I : Finset A') :
+    finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin ((𝒜.relabel f hf).regLocusDim I)))) =
+      finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim (I.map f))))) := by
+  rw [finrank_ulift, finrank_ulift, finrank_euclideanSpace_fin, finrank_euclideanSpace_fin,
+    regLocusDim_relabel]
+
 variable (k : Type w)
 
 section Ring
@@ -99,16 +110,14 @@ def regLocusRelabelOrientationIso (I : Finset A') :
   letI := (𝒜.relabel f hf).regLocusChartedSpace I
   letI := 𝒜.regLocusChartedSpace (I.map f)
   orientationSheafPullbackIsoOfFinrankEq k _ _
-    (by rw [finrank_ulift, finrank_ulift, finrank_euclideanSpace_fin, finrank_euclideanSpace_fin,
-      regLocusDim_relabel]) _
+    (𝒜.finrank_ulift_euclideanSpace_regLocusDim_relabel f hf I) _
 
 theorem regLocusRelabelOrientationIso_def (I : Finset A') :
     𝒜.regLocusRelabelOrientationIso f hf k I =
       letI := (𝒜.relabel f hf).regLocusChartedSpace I
       letI := 𝒜.regLocusChartedSpace (I.map f)
       orientationSheafPullbackIsoOfFinrankEq k _ _
-        (by rw [finrank_ulift, finrank_ulift, finrank_euclideanSpace_fin,
-          finrank_euclideanSpace_fin, regLocusDim_relabel]) _ :=
+        (𝒜.finrank_ulift_euclideanSpace_regLocusDim_relabel f hf I) _ :=
   (rfl)
 
 /-- **The comparison of the orientation sheaves of the regular loci is equivariant**: from the
