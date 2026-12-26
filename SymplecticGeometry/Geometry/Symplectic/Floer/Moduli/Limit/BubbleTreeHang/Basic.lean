@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeReplaceLeaves
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.LevelData
@@ -69,6 +70,8 @@ component and for the levels of the trees at its bubbling points.
 
 ## Main results
 
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsHangEmbedding.trans`: trees hung in two steps, on
+  `T` and then on the tree that the first step returns, are hung on `T`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_graft`: the trees
   `S b` hung on the level `i` of `T` at the limits of the points `y b`.
 
@@ -92,12 +95,12 @@ variable {w₀ : ℝ × ℝ} {M : Type*}
 levels of `T` and `ιS b` of those of each tree `S b` into the levels of `R` hang the trees `S b`
 on `T`, with spheres `u` on `T`, `V b` on `S b` and `U` on `R`, at levels of `T` in `L`:
 
-* `T` is a subtree of `R` containing its root, with its parents, bubbling points and spheres;
+* `T` is a subtree of `R` containing its root, with its parents, bubbling points and spheres
+  (`IsSubtreeEmbedding`);
 * a level of `T` outside `L` has no other children in `R` than its children in `T`;
-* each `S b` is a subtree of `R`, with the parents and spheres of its levels and the bubbling
-  points of those other than its root;
-* the images of the trees `S b` meet neither the image of `T` nor each other, and each is a full
-  subtree of `R`: the children in `R` of a level of `S b` are the images of its children in `S b`;
+* each `S b` is a full subtree of `R`, with its spheres and the bubbling points of its levels
+  other than its root (`IsFullSubtreeEmbedding`);
+* the images of the trees `S b` meet neither the image of `T` nor each other;
 * the spheres `U` are attached.
 
 It says nothing of where the roots of the `S b` are found in `R`. -/
@@ -105,32 +108,81 @@ structure IsHangEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ 
     (T : BubbleLevelTree w₀) (u : T.ι → OnePoint ℂ → M) (L : Set T.ι) {s : Type*}
     {S : s → BubbleLevelTree 0} (V : ∀ b, (S b).ι → OnePoint ℂ → M) (ιT : T.ι ↪ R.ι)
     (ιS : ∀ b, (S b).ι ↪ R.ι) : Prop where
-  /-- The root of `R` is that of `T`. -/
-  root_eq : R.root = ιT T.root
-  /-- A level of `T` keeps its parent in `R`. -/
-  parent_inl : ∀ a, R.parent (ιT a) = (T.parent a).map ιT
-  /-- A level of `T` keeps its bubbling point in `R`. -/
-  w_inl : ∀ a, R.w (ιT a) = T.w a
-  /-- A level of `T` keeps its sphere in `R`. -/
-  sphere_inl : ∀ a, U (ιT a) = u a
+  /-- The tree `T` sits in `R` with its parents, bubbling points and spheres. -/
+  inl : R.IsSubtreeEmbedding U T u ιT
   /-- The children in `R` of a level of `T` outside `L` are the images of its children in `T`. -/
   exists_eq_inl_of_parent_eq_some :
     ∀ r a, R.parent r = some (ιT a) → a ∉ L → ∃ j, r = ιT j ∧ T.parent j = some a
-  /-- A level of `S b` with a parent is a child in `R` of the image of that parent. -/
-  parent_inr : ∀ b j j', (S b).parent j = some j' → R.parent (ιS b j) = some (ιS b j')
-  /-- A level of `S b` other than its root keeps its bubbling point in `R`. -/
-  w_inr : ∀ b j, j ≠ (S b).root → R.w (ιS b j) = (S b).w j
-  /-- A level of `S b` keeps its sphere in `R`. -/
-  sphere_inr : ∀ b j, U (ιS b j) = V b j
+  /-- Each tree `S b` is a full subtree of `R`, with its spheres. -/
+  inr : ∀ b, R.IsFullSubtreeEmbedding U (S b) (V b) (ιS b)
   /-- No level of a tree `S b` goes to a level of `T`. -/
   inr_ne_inl : ∀ b j c, ιS b j ≠ ιT c
   /-- Levels of two trees `S b` and `S b'` with the same image belong to the same tree. -/
   eq_of_inr_eq : ∀ b b' j j', ιS b j = ιS b' j' → b = b'
-  /-- The children in `R` of a level of `S b` are the images of its children in `S b`. -/
-  exists_eq_inr_of_parent_eq_some :
-    ∀ b j r, R.parent r = some (ιS b j) → ∃ j', (S b).parent j' = some j ∧ r = ιS b j'
   /-- The spheres of `R` are attached. -/
   isAttached : R.IsAttached U
+
+namespace IsHangEmbedding
+
+variable {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {T : BubbleLevelTree w₀}
+  {u : T.ι → OnePoint ℂ → M} {L : Set T.ι} {s : Type*} {S : s → BubbleLevelTree 0}
+  {V : ∀ b, (S b).ι → OnePoint ℂ → M} {ιT : T.ι ↪ R.ι} {ιS : ∀ b, (S b).ι ↪ R.ι}
+
+/-- The root of `R` is that of `T`. -/
+theorem root_eq (h : R.IsHangEmbedding U T u L V ιT ιS) : R.root = ιT T.root :=
+  h.inl.apply_root.symm
+
+/-- **Hanging trees in two steps.** Split the trees `S b` by a predicate `p`. If `ιT₁` and `ιS₁`
+hang the trees `S b` with `p b` on the levels in `L₁` of `T` inside `R₁`, and `ιT₂` and `ιS₂` hang
+the others on levels of `R₁` in `L₂` inside `R`, where `L₁ ⊆ L` and every level in `L₂` is the
+image of a level in `L`, then `ιT₁.trans ιT₂` and the embeddings `ιS` that agree with
+`(ιS₁ b).trans ιT₂` for `p b` and with `ιS₂ b` otherwise hang all the trees `S b` on the levels in
+`L` of `T` inside `R`. -/
+theorem trans {R₁ : BubbleLevelTree w₀} {U₁ : R₁.ι → OnePoint ℂ → M} {L₁ : Set T.ι}
+    {L₂ : Set R₁.ι} (p : s → Prop) {ιT₁ : T.ι ↪ R₁.ι} {ιS₁ : ∀ b : {b // p b}, (S b).ι ↪ R₁.ι}
+    {ιT₂ : R₁.ι ↪ R.ι} {ιS₂ : ∀ b : {b // ¬p b}, (S b).ι ↪ R.ι}
+    (H : R₁.IsHangEmbedding U₁ T u L₁ (fun b : {b // p b} ↦ V b) ιT₁ ιS₁)
+    (G : R.IsHangEmbedding U R₁ U₁ L₂ (fun b : {b // ¬p b} ↦ V b) ιT₂ ιS₂) (hL₁ : L₁ ⊆ L)
+    (hL₂ : L₂ ⊆ ιT₁ '' L) (hS₁ : ∀ b (h : p b) j, ιS b j = ιT₂ (ιS₁ ⟨b, h⟩ j))
+    (hS₂ : ∀ b (h : ¬p b) j, ιS b j = ιS₂ ⟨b, h⟩ j) :
+    R.IsHangEmbedding U T u L V (ιT₁.trans ιT₂) ιS := by
+  -- No level of a tree hung in the first step is a level in `L₂`, so it gets no new children.
+  have hS₁L₂ (b : {b // p b}) (j) : ιS₁ b j ∉ L₂ := fun h ↦ by
+    obtain ⟨c, -, hc⟩ := hL₂ h
+    exact H.inr_ne_inl b j c hc.symm
+  refine ⟨H.inl.trans G.inl, fun r a hr ha ↦ ?_, fun b ↦ ?_, fun b j c ↦ ?_,
+    fun b b' j j' h ↦ ?_, G.isAttached⟩
+  · obtain ⟨j, rfl, hj⟩ := G.exists_eq_inl_of_parent_eq_some r (ιT₁ a) hr fun h ↦ by
+      obtain ⟨c, hc, hca⟩ := hL₂ h
+      exact ha (ιT₁.injective hca ▸ hc)
+    obtain ⟨j', rfl, hj'⟩ := H.exists_eq_inl_of_parent_eq_some j a hj fun h ↦ ha (hL₁ h)
+    exact ⟨j', rfl, hj'⟩
+  · by_cases h : p b
+    · have := (H.inr ⟨b, h⟩).trans G.inl fun j r hr ↦ by
+        obtain ⟨r₁, rfl, -⟩ := G.exists_eq_inl_of_parent_eq_some r _ hr (hS₁L₂ ⟨b, h⟩ j)
+        exact mem_range_self r₁
+      convert this using 1
+      ext j
+      exact hS₁ b h j
+    · convert G.inr ⟨b, h⟩ using 1
+      ext j
+      exact hS₂ b h j
+  · by_cases h : p b
+    · rw [hS₁ b h, Embedding.trans_apply, Ne, ιT₂.injective.eq_iff]
+      exact H.inr_ne_inl ⟨b, h⟩ j c
+    · rw [hS₂ b h, Embedding.trans_apply]
+      exact G.inr_ne_inl ⟨b, h⟩ j (ιT₁ c)
+  · by_cases hb : p b <;> by_cases hb' : p b'
+    · rw [hS₁ b hb, hS₁ b' hb', ιT₂.injective.eq_iff] at h
+      exact congrArg Subtype.val (H.eq_of_inr_eq _ _ _ _ h)
+    · rw [hS₁ b hb, hS₂ b' hb'] at h
+      exact (G.inr_ne_inl _ _ _ h.symm).elim
+    · rw [hS₂ b hb, hS₁ b' hb'] at h
+      exact (G.inr_ne_inl _ _ _ h).elim
+    · rw [hS₂ b hb, hS₂ b' hb'] at h
+      exact congrArg Subtype.val (G.eq_of_inr_eq _ _ _ _ h)
+
+end IsHangEmbedding
 
 section Hang
 
@@ -605,21 +657,22 @@ theorem isHangEmbedding_hang {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttache
     (hVq : ∀ b, V b (S b).root ∞ = u i (equivRealProdCLM.symm (q b) : ℂ)) :
     (T.hang i q hqw S P e hl hleaf).IsHangEmbedding (T.hangSphere i q hqw S P e hl hleaf u V) T u
       {i} V (T.hangInl i q hqw S P e hl hleaf) (T.hangInr i q hqw S P e hl hleaf) where
-  root_eq := hang_root T i q hqw S P e hl hleaf
-  parent_inl := hang_parent_hangInl T i q hqw S P e hl hleaf
-  w_inl := hang_w_hangInl T i q hqw S P e hl hleaf
-  sphere_inl := hangSphere_hangInl T i q hqw S P e hl hleaf u V
+  inl :=
+    { parent_eq := hang_parent_hangInl T i q hqw S P e hl hleaf
+      w_eq := hang_w_hangInl T i q hqw S P e hl hleaf
+      sphere_eq := hangSphere_hangInl T i q hqw S P e hl hleaf u V }
   exists_eq_inl_of_parent_eq_some _ _ h ha :=
     exists_eq_hangInl_of_hang_parent_eq_some T i q hqw S P e hl hleaf h
       (Set.notMem_singleton_iff.1 ha)
-  parent_inr _ _ _ := hang_parent_hangInr_of_parent_eq_some T i q hqw S P e hl hleaf
-  w_inr _ _ := hang_w_hangInr T i q hqw S P e hl hleaf
-  sphere_inr := hangSphere_hangInr T i q hqw S P e hl hleaf u V
+  inr _ :=
+    { parent_eq _ _ := hang_parent_hangInr_of_parent_eq_some T i q hqw S P e hl hleaf
+      exists_eq_of_parent_eq_some _ _ h := by
+        obtain ⟨j', hr, hj'⟩ := (hang_parent_eq_some_hangInr_iff T i q hqw S P e hl hleaf).1 h
+        exact ⟨j', hj', hr⟩
+      w_eq _ := hang_w_hangInr T i q hqw S P e hl hleaf
+      sphere_eq := hangSphere_hangInr T i q hqw S P e hl hleaf u V _ }
   inr_ne_inl := hangInr_ne_hangInl T i q hqw S P e hl hleaf
   eq_of_inr_eq _ _ _ _ h := ((hangInr_inj T i q hqw S P e hl hleaf).1 h).1
-  exists_eq_inr_of_parent_eq_some _ _ _ h := by
-    obtain ⟨j', hr, hj'⟩ := (hang_parent_eq_some_hangInr_iff T i q hqw S P e hl hleaf).1 h
-    exact ⟨j', hj', hr⟩
   isAttached := isAttached_hangSphere hu hV hVq
 
 end Hang
@@ -654,13 +707,12 @@ structure IsConstLevelsEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoi
     R.parent (ρ b) = some (ιP x) ∧ R.w (ρ b) = P.w (e b)
 
 /-- An embedding of constant levels into `R₁`, moved along an embedding `ι` of `R₁` into `R` that
-keeps parents, bubbling points and spheres, and along an equivalence `σ` of the index types of the
-leaves, is one into `R`, below the image of the level, with the levels `ρ` of `R` that correspond
-to the levels `ρ₁` of `R₁` in place of the leaves. -/
+keeps parents, bubbling points and spheres (`IsSubtreeEmbedding`), and along an equivalence `σ`
+of the index types of the leaves, is one into `R`, below the image of the level, with the levels
+`ρ` of `R` that correspond to the levels `ρ₁` of `R₁` in place of the leaves. -/
 theorem IsConstLevelsEmbedding.exists_map_equiv {R₁ R : BubbleLevelTree w₀}
-    {U₁ : R₁.ι → OnePoint ℂ → M} {U : R.ι → OnePoint ℂ → M} (ι : R₁.ι ↪ R.ι)
-    (hpar : ∀ r, R.parent (ι r) = (R₁.parent r).map ι) (hw : ∀ r, R.w (ι r) = R₁.w r)
-    (hU : ∀ r, U (ι r) = U₁ r) {p : ℝ × ℝ} {P : BubbleLevelTree p} {t t' : Type*}
+    {U₁ : R₁.ι → OnePoint ℂ → M} {U : R.ι → OnePoint ℂ → M} {ι : R₁.ι ↪ R.ι}
+    (hι : R.IsSubtreeEmbedding U R₁ U₁ ι) {p : ℝ × ℝ} {P : BubbleLevelTree p} {t t' : Type*}
     {e : t ↪ P.ι} (σ : t ≃ t') {A : R₁.ι} {m : M} {ρ₁ : t → R₁.ι} {ρ : t' → R.ι}
     (hρ : ∀ b, ρ (σ b) = ι (ρ₁ b)) {ιP : {x // x ∉ range e} → R₁.ι}
     (h : R₁.IsConstLevelsEmbedding U₁ P e A m ρ₁ ιP) :
@@ -671,18 +723,17 @@ theorem IsConstLevelsEmbedding.exists_map_equiv {R₁ R : BubbleLevelTree w₀}
     fun x x' hx ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun b x hx ↦ ?_⟩⟩
   · have := congrArg Subtype.val (h.injective (ι.injective hx))
     exact Subtype.ext this
-  · rw [hpar, h.parent_eq_of_parent_eq_none _ hx, Option.map_some]
-  · rw [hpar, h.parent_eq_of_parent_eq_some _ ⟨x'.val, hr ▸ x'.property⟩ hx, Option.map_some]
-  · rw [hw, h.w_eq]
-  · rw [hU, h.sphere_eq]
-  · exact (h.two_le_natCard _).trans <| Nat.card_le_card_of_injective _ <| Subtype.coind_injective
-      (f := fun r : {r // R₁.parent r = some (ιP _)} ↦ ι r.val)
-      (fun r ↦ by rw [hpar, r.property, Option.map_some]) fun _ _ h ↦ Subtype.ext (ι.injective h)
+  · exact hι.parent_apply_of_parent_eq_some (h.parent_eq_of_parent_eq_none _ hx)
+  · exact hι.parent_apply_of_parent_eq_some
+      (h.parent_eq_of_parent_eq_some _ ⟨x'.val, hr ▸ x'.property⟩ hx)
+  · rw [hι.w_eq, h.w_eq]
+  · rw [hι.sphere_eq, h.sphere_eq]
+  · exact (h.two_le_natCard _).trans (hι.natCard_parent_eq_some_le _)
   · obtain ⟨b, rfl⟩ := σ.surjective b
     simp only [Embedding.trans_apply, Equiv.coe_toEmbedding, Equiv.symm_apply_apply] at hx ⊢
     obtain ⟨e1, e2⟩ := h.leaf b ⟨x.val, hr ▸ x.property⟩ hx
-    rw [hρ, hpar, e1, hw, e2, Option.map_some]
-    exact ⟨rfl, rfl⟩
+    rw [hρ, hι.w_eq, e2]
+    exact ⟨hι.parent_apply_of_parent_eq_some e1, rfl⟩
 
 /-- **Hanging trees of spheres on a level of a tree, at points that do not bubble.** Let `T`
 carry attached spheres `u`, `i` be a level of `T`, and `y b ν`, for `b` in a finite type `s`,
