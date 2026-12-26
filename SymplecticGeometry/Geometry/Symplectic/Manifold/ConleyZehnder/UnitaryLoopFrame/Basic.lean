@@ -79,6 +79,14 @@ theorem continuous (h : IsUnitaryLoopFrame ω J γ ψ) (v : F) :
 theorem apply_add_one (h : IsUnitaryLoopFrame ω J γ ψ) (t : ℝ) : ψ (t + 1) = ψ t :=
   h.periodic t
 
+/-- A loop of unitary frames carries `Im ⟪·, ·⟫` to `ω`, read through `ψ t` itself:
+`ω (γ t) (ψ t v) (ψ t w) = Im ⟪v, w⟫`. -/
+theorem eval₂_apply_apply (h : IsUnitaryLoopFrame ω J γ ψ) (t : ℝ) (v w : F) :
+    ω.eval₂ (γ t) (ψ t v) (ψ t w) = imInnerSymplecticForm F v w :=
+  (congrArg₂ (ω.eval₂ (γ t)) ((h.isInvertible t).toContinuousLinearEquiv_apply v)
+    ((h.isInvertible t).toContinuousLinearEquiv_apply w)).symm.trans
+    (h.isSymplecticFrame.apply_apply t v w)
+
 /-- A loop of unitary frames reads `J (γ t)` as multiplication by `Complex.I`: transporting the
 structure `J x`, at `x = γ t`, to `F` along an equivalence `e : F ≃ T_x M` that agrees with
 `ψ t` gives `v ↦ Complex.I • v`. -/
