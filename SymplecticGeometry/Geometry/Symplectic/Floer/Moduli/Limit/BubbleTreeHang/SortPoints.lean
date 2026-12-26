@@ -204,7 +204,7 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit
     refine .inr ⟨.of_forall fun _ ↦ coe_ne_infty _, ?_⟩
     simp only [hR]
     -- With `f = id`, every child of a level of `S` is a child of that level.
-    rcases (h l).exists_level_or_neck hφ ⟨fun _ _ ↦ rfl, fun _ r h ↦ ⟨r, h, rfl⟩⟩ with
+    rcases (h l).exists_level_or_neck hφ (.refl S.toBubbleLevelTree) with
       ⟨i, q, hi, hq, hv⟩ | ⟨hroot, hv, -⟩ | ⟨i, j, hij, -, -, hi, hj, hne, hv⟩
     · exact .inl ⟨i, q, hi, hq, hv⟩
     · exact (l.property ⟨hroot, hv⟩).elim

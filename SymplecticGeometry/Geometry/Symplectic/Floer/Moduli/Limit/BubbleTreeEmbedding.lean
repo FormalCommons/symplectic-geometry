@@ -47,7 +47,8 @@ of the subtrees (`sum_eq_add_sum_sum_of_isFullSubtreeEmbedding`).
   spheres as a full subtree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsChildCovering`: a map of levels that keeps the
   bubbling points away from the root, the images having no children but images of children; a
-  full subtree embedding is one (`IsFullSubtreeEmbedding.toIsChildCovering`).
+  full subtree embedding is one (`IsFullSubtreeEmbedding.toIsChildCovering`), and so is the
+  identity of a tree (`IsChildCovering.refl`).
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsLevelMap`: a map of levels that keeps the bubbling
   points away from the root, the parents and the spheres; a full subtree embedding is one
   (`IsFullSubtreeEmbedding.toIsLevelMap`).
@@ -131,6 +132,11 @@ structure IsChildCovering (R : BubbleLevelTree w₀) (S : BubbleLevelTree w₁) 
   /-- The children in `R` of the image of a level of `S` are images of its children. -/
   exists_eq_of_parent_eq_some :
     ∀ j r, R.parent r = some (f j) → ∃ j', S.parent j' = some j ∧ r = f j'
+
+/-- A tree of levels covers the children of its levels through the identity. -/
+theorem IsChildCovering.refl (T : BubbleLevelTree w₀) : T.IsChildCovering T id where
+  w_eq _ _ := rfl
+  exists_eq_of_parent_eq_some _ r h := ⟨r, h, rfl⟩
 
 /-- **A map of levels that keeps bubbling points, parents and spheres.** The map `f` of the levels
 of `S`, with spheres `V`, into those of `R`, with spheres `U`, keeps the bubbling point of every

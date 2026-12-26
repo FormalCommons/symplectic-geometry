@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
 import TauCeti.Analysis.Normed.Field.Inversion
 
@@ -30,7 +31,8 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
 ## Main results
 
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_injective`: at a step with nonzero
-  composed scale the reading at a level is injective.
+  composed scale the reading at a level is injective, and so it is eventually when the scales
+  of the level are eventually nonzero (`eventually_injective_levelCoord`).
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injOn_levelCoord_affineChart`: if the scales
   of a level are eventually nonzero, its reading of the finite points of the Riemann sphere is
   eventually injective.
@@ -163,14 +165,19 @@ theorem eventually_ε_mul_ε'_ne_zero {i : T.ι} (hε : ∀ᶠ n in atTop, T.ε 
   (hε.and ((T.isBubbleLevel i).tendsto_scale.eventually self_mem_nhdsWithin)).mono
     fun _ h ↦ mul_ne_zero h.1 (ne_of_gt h.2)
 
+/-- If the scales `T.ε i n` of a level are eventually nonzero, then eventually distinct points
+have distinct readings at the level. -/
+theorem eventually_injective_levelCoord {i : T.ι} (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) :
+    ∀ᶠ n in atTop, Function.Injective (T.levelCoord i n) :=
+  (T.eventually_ε_mul_ε'_ne_zero hε).mono fun _ ↦ T.levelCoord_injective
+
 /-- If the scales `T.ε i n` of a level are eventually nonzero, then eventually the reading at the
 level of the finite points of the Riemann sphere, through the affine chart, is injective. -/
 theorem eventually_injOn_levelCoord_affineChart {i : T.ι} (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) :
     ∀ᶠ n in atTop, InjOn (fun y ↦ T.levelCoord i n (equivRealProdCLM (affineChart y)))
       {y : OnePoint ℂ | y ≠ OnePoint.infty} :=
-  (T.eventually_ε_mul_ε'_ne_zero hε).mono fun _ hn _ hy _ hy' h ↦
-    affineChart.injOn (by simpa using hy) (by simpa using hy')
-      (equivRealProdCLM.injective (T.levelCoord_injective hn h))
+  (T.eventually_injective_levelCoord hε).mono fun _ hn ↦
+    hn.comp_injOn OnePoint.injOn_equivRealProdCLM_affineChart
 
 /-- **The centre of a neck is not a point that falls in it.** Let `j` be a child of `i`, and
 `Y a` points, read at the steps `N a`, whose readings at `j` tend to `∞` along a filter `l`. Then
