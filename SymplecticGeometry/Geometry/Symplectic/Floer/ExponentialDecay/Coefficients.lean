@@ -46,6 +46,9 @@ uniformly in `z` for large `z.re`, once `v (s, t)` decays exponentially in `s`.
   second derivative of `G (t, x) = J'(t, x) X'(t, x)` vanishes at `x = 0`, so that it is at most
   a constant times `‖x‖` once `G` is `C³`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. McDuff, D. Salamon, *J-holomorphic curves and symplectic topology*, 2nd ed.,

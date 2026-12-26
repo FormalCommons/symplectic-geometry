@@ -48,6 +48,9 @@ of `SymplecticGeometry.Floer.exists_norm_fderiv_fderiv_coefficients_le_of_norm_l
 interior estimate `SymplecticGeometry.exists_enorm_fderiv_le_eLpNorm_preimage_sub`, with `p = 4`
 and a constant that does not depend on `c`, then bounds `‖Dξ(c)‖` by these `L⁴` norms.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. McDuff, D. Salamon, *J-holomorphic curves and symplectic topology*, 2nd ed.,

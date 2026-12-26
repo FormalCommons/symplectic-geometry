@@ -73,6 +73,9 @@ Taming then holds near each `(t, 0)`, since it is an open condition along a cont
 `Function.Periodic.exists_ball_forall_of_eventually`, the tube lemma over one period, gives one
 radius for every `t`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2.

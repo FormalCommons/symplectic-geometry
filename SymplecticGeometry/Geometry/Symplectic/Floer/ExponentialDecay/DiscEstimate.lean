@@ -50,6 +50,9 @@ does not depend on `c`. The first result, with the `δ` of that estimate and `R 
 its hypotheses and bounds `w`, `f` and `Df` on `ball c (ρ + 1)` by a multiple of `e^{-κ c.re}`,
 hence their `L⁴` norms there.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. McDuff, D. Salamon, *J-holomorphic curves and symplectic topology*, 2nd ed.,

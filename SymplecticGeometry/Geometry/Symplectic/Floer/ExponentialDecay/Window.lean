@@ -76,9 +76,9 @@ of `ζ` on four unit windows bound its `L^P` integral on the wider window
 `MeasureTheory.exists_eLpNorm_le_mul_exp_of_setLIntegral_rpow_le`
 treats the windows near `s₀` and the exponents `p < P`.
 
-These are steps of linear versions of the exponential decay of Floer trajectories, whose argument
-for the linear equation follows Salamon's lectures [Salamon1999]; they were not compared with the
-statements there.
+These are steps of linear versions of the exponential decay results for Floer trajectories of
+Salamon's lectures [Salamon1999]. No copy of the lectures that is legally free to read was found,
+so the statements and proofs here were not compared with them.
 
 ## References
 
