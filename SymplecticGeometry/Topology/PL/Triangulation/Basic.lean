@@ -455,6 +455,15 @@ theorem Realizes.comp {s : OrderedTriangulation M} {t : OrderedTriangulation N}
   realizes_iff.mpr fun x => by
     rw [Function.comp_apply, realizes_iff.mp hg', realizes_iff.mp hg, Finsupp.mapDomain_comp]
 
+/-- **Cancelling a realized map on the left.** If an injective map of vertices `g'` realizes `f'`
+and `g' ∘ g` realizes `f' ∘ f`, then `g` realizes `f`. -/
+theorem Realizes.of_comp {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {u : OrderedTriangulation P} {g : s.ι → t.ι} {g' : t.ι → u.ι} {f : M → N} {f' : N → P}
+    (hinj : Function.Injective g') (hg' : t.Realizes u g' f')
+    (h : s.Realizes u (g' ∘ g) (f' ∘ f)) : s.Realizes t g f :=
+  realizes_iff.mpr fun x => Finsupp.mapDomain_injective hinj <| by
+    rw [← realizes_iff.mp hg', ← Finsupp.mapDomain_comp, ← realizes_iff.mp h, Function.comp_apply]
+
 /-- If an equivalence `e` of vertices realizes `f`, `e.symm` realizes every right inverse of `f`. -/
 theorem Realizes.symm {s : OrderedTriangulation M} {t : OrderedTriangulation N} {e : s.ι ≃ t.ι}
     {f : M → N} {f' : N → M} (hf : s.Realizes t e f) (hf' : Function.RightInverse f' f) :
