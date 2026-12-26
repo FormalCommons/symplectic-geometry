@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.LinearAlgebra.Pi
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
 import all TauCeti.Topology.ImplicitAtlas.Subatlas
@@ -68,6 +69,9 @@ and Tau Ceti does not expose them to statements.
 * `TauCeti.ImplicitAtlasWithBoundary.footprint_relabel`,
   `TauCeti.ImplicitAtlasWithBoundary.footprint_restrict`: the footprints of a relabelled atlas
   and of a subatlas are those of `𝒜`.
+* `TauCeti.ImplicitAtlas.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabelKuranishi`: the extra
+  obstruction `s_(J ∖ I)` of relabelled Kuranishi maps is `s_(f J ∖ f I)` with its coordinates
+  relabelled along `J ∖ I ≃ f J ∖ f I`.
 
 ## References
 
@@ -235,6 +239,27 @@ theorem iUnion_footprint_map_subtype_eq_univ {S : Set A}
 
 end ImplicitAtlas.Core
 
+/-- For finite `I, J ⊆ A'`, the extra obstruction `s_(J ∖ I)` of the relabelled Kuranishi maps
+`TauCeti.ImplicitAtlas.relabelKuranishi f s`, with values in `∏_(α ∈ J ∖ I) E_(f α)`, is the extra
+obstruction `s_(f J ∖ f I)` of `s`, read through the relabelling of coordinates
+`LinearEquiv.piFinsetMap` followed by the identification `(J ∖ I).map f = f J ∖ f I`
+(`Finset.map_sdiff`). -/
+theorem ImplicitAtlas.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabelKuranishi
+    (R : Type*) [Semiring R] {E : A → Type*} [∀ α, AddCommMonoid (E α)] [∀ α, Module R (E α)]
+    {T : Finset A → Type*} (s : ∀ (J : Finset A) (α : J), T J → E α) (I J : Finset A')
+    (y : T (J.map f)) :
+    LinearEquiv.piFinsetCongr R E (map_sdiff J I)
+        (LinearEquiv.piFinsetMap R E f (J \ I)
+          (kuranishiSdiff (T := fun J ↦ T (J.map f)) (E := fun α ↦ E (f α))
+            (relabelKuranishi f s) I J y)) =
+      kuranishiSdiff s (I.map f) (J.map f) y := by
+  funext ⟨β, hβ⟩
+  have hβ' : β ∈ (J \ I).map f := by rwa [map_sdiff]
+  obtain ⟨α, hα, rfl⟩ := mem_map.1 hβ'
+  rw [LinearEquiv.piFinsetCongr_apply]
+  refine (LinearEquiv.piFinsetMap_apply_mk R E f (J \ I) _ hα hβ').trans ?_
+  rw [kuranishiSdiff_apply, kuranishiSdiff_apply, relabelKuranishi_apply]
+
 /-- The core of Tau Ceti's relabelling of an implicit atlas is the relabelling of its core. -/
 theorem ImplicitAtlas.toCore_relabel {d : ℤ} (𝒜 : ImplicitAtlas Γ E ρ T act X d)
     (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
@@ -278,16 +303,19 @@ noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = un
     let σ : ↥(J \ I) ≃ ↥(J.map f \ I.map f) :=
       ((J \ I).equivMap f).trans (Equiv.subtypeEquivRight fun _ ↦ by rw [map_sdiff])
     let Ψ := Homeomorph.piCongrLeft (Y := fun α : ↥(J.map f \ I.map f) ↦ E α) σ
-    -- Both sides are `s_(f α)(y)` for `α ∈ J \ I`, since `σ α` is `f α` by definition.
+    -- `Ψ.symm` reads a family at `σ α`, which is `f α` by definition, so it undoes the
+    -- relabelling of coordinates of
+    -- `ImplicitAtlas.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabelKuranishi`.
     have key : ∀ (y : T (J.map f)) (v : (α : ↥(J.map f \ I.map f)) → E α),
         v = kuranishiSdiff 𝒜.kuranishi (I.map f) (J.map f) y →
           (Ψ.symm v : (α : ↥(J \ I)) → E (f α)) = kuranishiSdiff (T := fun J ↦ T (J.map f))
             (E := fun α ↦ E (f α))
             (ImplicitAtlas.relabelKuranishi f 𝒜.kuranishi) I J y := by
       rintro y v rfl
-      refine funext fun α ↦ ?_
-      rw [kuranishiSdiff_apply, ImplicitAtlas.relabelKuranishi_apply]
-      exact kuranishiSdiff_apply _ _ _ _ _
+      rw [← ImplicitAtlas.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabelKuranishi f ℝ _ I J y]
+      funext α
+      simp only [Ψ, Homeomorph.piCongrLeft_symm_apply, LinearEquiv.piFinsetCongr_apply]
+      exact LinearEquiv.piFinsetMap_apply_mk ℝ E f (J \ I) _ α.property _
     rcases 𝒜.exists_openPartialHomeomorph (map_subset_map.2 h) ⟨x.val, _⟩ hx with
       ⟨n, hn, e, hxe, hbd, he⟩ | ⟨n, hn, e, hxe, hbd, he⟩
     · exact Or.inl ⟨n, by rw [hn, sum_map], e.transHomeomorph ((Homeomorph.refl _).prodCongr
