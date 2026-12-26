@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SeamedEndEnergy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Untwist
-public import TauCeti.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 
