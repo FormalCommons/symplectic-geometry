@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 import TauCeti.Topology.Compactification.OnePoint.Nhds
@@ -269,8 +270,9 @@ theorem IsLevelOrNeckLimit.map (h : S.IsLevelOrNeckLimit T U f φ Y v) {p' : ℝ
 
 /-- **The level or neck data of a placement.** Let `f` send the levels of `S` to those of `T`,
 keeping the points of the levels other than the root, and let every child of a level `f i` in
-`T` be the image of a child of `i` in `S`. A placement of points `Y` along a subsequence `φ` that
-tends to `∞`, with a limit `v`, gives one of the following:
+`T` be the image of a child of `i` in `S` (`Floer.BubbleLevelTree.IsChildCovering`).
+A placement of points `Y` along a subsequence `φ` that tends to `∞`, with a limit `v`, gives one
+of the following:
 
 * a level `i` of `S` at which the readings of the points tend to a point `q` at which no child of
   `f i` in `T` is found, and `v` is the value of the sphere of `f i` at `q`;
@@ -284,8 +286,7 @@ These are the data of a tree hung on a level of `T`, or put into a neck of `T`, 
 `Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
 (`BubbleTreeHang/Necks.lean`). -/
 theorem IsLevelOrNeckLimit.exists_level_or_neck (h : S.IsLevelOrNeckLimit T U f φ Y v)
-    (hφ : Tendsto φ atTop atTop) (hfw : ∀ j ≠ S.root, T.w (f j) = S.w j)
-    (hfc : ∀ i c, T.parent c = Option.some (f i) → ∃ j, S.parent j = Option.some i ∧ c = f j) :
+    (hφ : Tendsto φ atTop atTop) (hf : T.IsChildCovering S.toBubbleLevelTree f) :
     (∃ i q, Tendsto (fun n ↦ S.levelCoord i (φ n) (Y (φ n))) atTop (𝓝 q) ∧
         (∀ c, T.parent c = Option.some (f i) → T.w c ≠ q) ∧
         v = U (f i) (equivRealProdCLM.symm q)) ∨
@@ -302,9 +303,9 @@ theorem IsLevelOrNeckLimit.exists_level_or_neck (h : S.IsLevelOrNeckLimit T U f 
   rcases h with ⟨i, q, hq, hi, hv⟩ | ⟨hr, hv⟩ | ⟨i, j, hij, hp, hw, hi, hj, -, hv⟩
   · -- A child of `f i` is the image of a child `j` of `i`, found at the bubbling point `S.w j`.
     refine .inl ⟨i, q, hi, fun c hc hcq ↦ ?_, hv⟩
-    obtain ⟨j, hij, rfl⟩ := hfc i c hc
+    obtain ⟨j, hij, rfl⟩ := hf.exists_eq_of_parent_eq_some i c hc
     have hj₀ : j ≠ S.root := fun h ↦ by simp [h] at hij
-    exact hq (by rw [← hcq, hfw j hj₀]; exact S.mapsTo_w i hij)
+    exact hq (by rw [← hcq, hf.w_eq j hj₀]; exact S.mapsTo_w i hij)
   · -- At the composed centre of the root, the reading at the root is `0`.
     refine .inr (.inl ⟨hr, hv, (hr.eventually_gt_atTop 0).mono fun n hn hY ↦ ?_⟩)
     rw [levelCoord_def, hY, sub_self, smul_zero, norm_zero] at hn
