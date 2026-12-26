@@ -42,7 +42,9 @@ which the slice is crossed only once. An earlier step is the last step of a stag
 the tower (`SymplecticGeometry.BoxChainData.IsGluingTower.exists_stage`), which has the transition
 time and the exit point of the tower at that box. So the sections of every box are stated on that
 stage, with these two facts for its last step and the same slice data
-(`SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections`).
+(`SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections`). Since every value of the tower
+on its cube has the first pieces of a value of the stage on the stage's cube, the entrance point
+into box `j + 1` of every value of the tower's own chart on its cube lies in the slice as well.
 
 ## Main results
 
@@ -59,7 +61,8 @@ stage, with these two facts for its last step and the same slice data
   tower through `k + 1` boxes, the stage of the tower through `j + 2` boxes, with the conclusions
   of `SymplecticGeometry.BoxChainData.IsGluingTower.exists_stage`, and the conclusions of
   `exists_sections_last` for that stage, at the entrance point `φ (T (j + 1)) (w j)` and the exit
-  point `w j` of the tower.
+  point `w j` of the tower, and the membership in the slice of the entrance points into box
+  `j + 1` of the values of the tower's own chart on its cube.
 
 ## References
 
@@ -217,17 +220,20 @@ points `w`, radii `r`, transition times `T` and chart `P`, and `j + 1 ≤ k`. Th
 through `j + 2` boxes, a chart `ht'` with chart `P'`, satisfies the conclusions of
 `BoxChainData.IsGluingTower.exists_stage`: its fields and discs agree with those of `ht` at the
 boxes `i ≤ j + 1`, its exit points at the boxes `i < j + 1`, its bound on the box parameters is at
-least `a`, and the broken chains of `ht` restrict to broken chains of `ht'`. Its last step, the
-step through box `j + 1`, has slice data `pr`, `H` and there is a continuous linear form `ℓ` on the
-slice space such that, for `h = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` and the entrance point
-`x₁ = φ (T (j + 1)) (w j)` of box `j + 1`:
+least `a`, the broken chains of `ht` restrict to broken chains of `ht'`, and every value of `P` on
+its cube has the first point and the first `j + 2` pieces of a value of `P'` on its cube. Its last
+step, the step through box `j + 1`, has slice data `pr`, `H` and there is a continuous linear form
+`ℓ` on the slice space such that, for `h = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` and the entrance
+point `x₁ = φ (T (j + 1)) (w j)` of box `j + 1`:
 * the entrance slice `{y | pr ((D.B (j + 1)).readStable y) ∈ H}` is the zero level of `h`, and
   `h x₁ = 0`;
 * `h` is `C¹` at `x₁`, and its derivative along the orbit of `x₁` is nonzero at time `0`;
 * the pullback `h ∘ φ (T (j + 1))`, whose zero level is the exit hypersurface of box `j`, is
   `C¹` at the exit point `w j` of box `j`, and its derivative along the orbit of `w j` is nonzero
   at time `0`;
-* the entrance point into box `j + 1` of every value of `P'` on its cube lies in the slice;
+* the entrance point into box `j + 1` of every value of `P'` on its cube lies in the slice, and so
+  does the entrance point into box `j + 1` of every value of the tower's chart `P` on its cube
+  `[0, a] ^ (k + 1) × (S × closedBall 0 (r k))`, so `h` vanishes there;
 * the set `N` of that step, for the same `pr` and `H`, contains the entrance point into box
   `j + 1` of every value of `P'` on its cube, and two points of `N` on one orbit, both in the
   slice, are joined only by the time `0`.
@@ -251,6 +257,9 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
         ∃ (s' : Y') (v' : (D.B (j + 1)).unstable), ht'.IsBrokenChain y₀ s' v' ∧
           (P' (0, s', v')).1 = (P (0, s, v₀)).1 ∧
           (P' (0, s', v')).2.2 = ((P (0, s, v₀)).take (j + 2) (by omega)).2.2) ∧
+      (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r k)),
+        ∃ q' ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (r' (j + 1))),
+          (P' q').1 = (P q).1 ∧ (P' q').2.2 = ((P q).take (j + 2) (by omega)).2.2) ∧
       ∃ (W : Type u) (_ : NormedAddCommGroup W) (_ : NormedSpace ℝ W) (_ : FiniteDimensional ℝ W)
         (pr : (D.B (j + 1)).stable → W) (H : Submodule ℝ W) (ℓ : W →L[ℝ] ℝ),
         (∀ y, ℓ (pr ((D.B (j + 1)).readStable y)) = 0 ↔ pr ((D.B (j + 1)).readStable y) ∈ H) ∧
@@ -265,21 +274,30 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
           (negGradientFlow g hf (T (j + 1)) (negGradientFlow g hf s (w j)))))) 0 ≠ 0 ∧
         (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (r (j + 1))),
           pr ((D.B (j + 1)).readStable ((P' q).2.2 (Fin.last (j + 1))).1) ∈ H) ∧
+        (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r k)),
+          pr ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H) ∧
         ∃ N : Set M,
           (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (r (j + 1))),
             ((P' q).2.2 (Fin.last (j + 1))).1 ∈ N) ∧
           ∀ y ∈ N, ∀ s, negGradientFlow g hf s y ∈ N → pr ((D.B (j + 1)).readStable y) ∈ H →
             pr ((D.B (j + 1)).readStable (negGradientFlow g hf s y)) ∈ H → s = 0 := by
   obtain ⟨w', ρ₀', r', T', Γ', a', Y', _, S', G', P', X', _, A', m', μ', γ', h', T₀', ht', hfield,
-    hw', ha', hbroken⟩ := ht.exists_stage (l := j + 1) hj
+    hw', ha', hbroken, hcube⟩ := ht.exists_stage (l := j + 1) hj
   obtain ⟨-, hr, hT, -⟩ := hfield (j + 1) le_rfl
   obtain ⟨W, _, _, _, pr, H, ℓ, hℓH, hℓ0, hℓ, hv, hℓ', hv', hP, N, hNP', hN⟩ :=
     ht'.exists_sections_last
   rw [hT, hw' j j.lt_succ_self] at hℓ0 hℓ hv hℓ' hv'
+  -- The entrance point into box `j + 1` of a value of `P` on its cube is the last entrance point
+  -- of a value of `P'` on the stage's cube.
+  have hPk : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r k)),
+      pr ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H := fun q hq ↦ by
+    obtain ⟨q', hq', -, hpieces⟩ := hcube q hq
+    have h := hP q' hq'
+    rwa [hpieces, Chains.take_snd_snd, Fin.take_apply] at h
   rw [hr] at hP hNP'
   exact ⟨w', ρ₀', r', T', Γ', a', Y', _, S', G', P', X', _, A', m', μ', γ', h', T₀', ht', hfield,
-    hw', ha', hbroken, W, _, _, inferInstance, pr, H, ℓ, hℓH, hℓ0, hℓ, hv, hℓ', hv', hP, N, hNP',
-    hN⟩
+    hw', ha', hbroken, hcube, W, _, _, inferInstance, pr, H, ℓ, hℓH, hℓ0, hℓ, hv, hℓ', hv', hP, hPk,
+    N, hNP', hN⟩
 
 end IsGluingTower
 
