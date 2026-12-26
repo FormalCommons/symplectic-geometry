@@ -118,9 +118,9 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
   its sums over the spheres of the trees `S k` for `k` in `s`.
 
 For the energy, this identity and `SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy` say that
-the energies of the spheres of `R` add up to `L.totalEnergy`, the energy of `L.w₀` plus the masses of the
-bubbling points of both charts of `L`, plus the energies of the spheres of the trees `S k` for `k`
-in `s`. -/
+the energies of the spheres of `R` add up to `L.totalEnergy`, the energy of `L.w₀` plus the
+masses of the bubbling points of both charts of `L`, plus the energies of the spheres of the
+trees `S k` for `k` in `s`. -/
 theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
