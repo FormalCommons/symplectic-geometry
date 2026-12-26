@@ -137,7 +137,7 @@ variable {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ}
 /-- **Annihilators of the weighted operator on test sections decay at the rate of the weight.**
 Let `κ` be an admissible weight of rate `δ`. If `η` is square integrable on the strip and
 `∫ Re ⟪η, (Φ i).weightedCoeff κ (jet ξ)⟫ = 0` for every test section `ξ`, then `η` agrees almost
-everywhere on the strip with a `C¹` map `η₀` of period one in `t` such that
+everywhere on the strip with a `C¹` map `η₀`, `1`-periodic in `t`, such that
 `‖η₀ (s, t)‖ ≤ C e^{-δ |s|}` everywhere. -/
 theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_weightedCoeff
     (hκ : IsAdmissibleWeight Φ κ δ) (i : Fin (x.domain.length + 1)) {η : ℝ × ℝ → F}
@@ -176,7 +176,7 @@ theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_weightedCoeff
 /-- **Annihilators of the weighted operator on `H¹` decay at the rate of the weight.** Let `κ` be
 an admissible weight of rate `δ`. If `η` is square integrable on the strip and
 `∫ Re ⟪η, (Φ i).weightedOperatorL κ 2 ξ⟫ = 0` for every `ξ ∈ H¹`, then `η` agrees almost
-everywhere on the strip with a `C¹` map `η₀` of period one in `t` such that
+everywhere on the strip with a `C¹` map `η₀`, `1`-periodic in `t`, such that
 `‖η₀ (s, t)‖ ≤ C e^{-δ |s|}` everywhere. -/
 theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_weightedOperatorL
     (hκ : IsAdmissibleWeight Φ κ δ) (i : Fin (x.domain.length + 1)) {η : ℝ × ℝ → F}
