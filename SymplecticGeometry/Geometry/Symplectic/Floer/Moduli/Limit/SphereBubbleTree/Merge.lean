@@ -118,8 +118,9 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
   root with a constant sphere has at least two children; their energies add up to the energy of
   `L.w₀` plus the masses of the bubbling points of both charts of `L`; every child of the root is
   at a bubbling point; and every bubbling point `z` of `L.affine` with `|z| < L.r`, or of
-  `L.atInfty` with `|z| < L.r⁻¹`, carries a balanced, stable tree of attached spheres that embeds
-  in `T` below the root, at `z` or at `1 / z` in the affine chart, with its spheres. For every
+  `L.atInfty` with `|z| < L.r⁻¹`, carries a balanced, stable tree of attached spheres that is a
+  full subtree of `T` with its spheres (`IsFullSubtreeEmbedding`), hanging from the root at `z` or
+  at `1 / z` in the affine chart. For every
   function `f` from maps to an additive commutative monoid that vanishes on constant maps, such
   as the energy, the sum of `f` over the spheres of `R` is its sum over the spheres of `T` plus
   its sums over the spheres of the trees `S k` for `k` in `s`. -/
@@ -191,11 +192,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
                   (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.affine.m z),
                 Q.IsBalanced η ∧ Q.IsStable ∧ Q.IsAttached Q.sphere ∧
                 Q.sphere Q.root ∞ = L.w₀ (equivRealProdCLM.symm z) ∧
-                ∃ fQ : Q.ι → T.ι, Injective fQ ∧ T.parent (fQ Q.root) = Option.some T.root ∧
-                  T.w (fQ Q.root) = z ∧ (∀ j ≠ Q.root, T.w (fQ j) = Q.w j) ∧
-                  (∀ c j, T.parent c = Option.some (fQ j) ↔
-                    ∃ j', Q.parent j' = Option.some j ∧ fQ j' = c) ∧
-                  ∀ j, u (fQ j) = Q.sphere j) ∧
+                ∃ fQ : Q.ι ↪ T.ι, T.IsFullSubtreeEmbedding u Q.toBubbleLevelTree Q.sphere fQ ∧
+                  T.parent (fQ Q.root) = Option.some T.root ∧ T.w (fQ Q.root) = z) ∧
             (∀ z ∈ L.atInfty.Z, ‖equivRealProdCLM.symm z‖ < L.r⁻¹ →
               ∃ Q : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
                   (fun ν w ↦ (x ν).sphereMap (a ν).property
@@ -203,12 +201,9 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
                   (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.atInfty.m z),
                 Q.IsBalanced η ∧ Q.IsStable ∧ Q.IsAttached Q.sphere ∧
                 Q.sphere Q.root ∞ = L.w₀ (OnePoint.invChart.symm (equivRealProdCLM.symm z)) ∧
-                ∃ fQ : Q.ι → T.ι, Injective fQ ∧ T.parent (fQ Q.root) = Option.some T.root ∧
-                  T.w (fQ Q.root) = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹ ∧
-                  (∀ j ≠ Q.root, T.w (fQ j) = Q.w j) ∧
-                  (∀ c j, T.parent c = Option.some (fQ j) ↔
-                    ∃ j', Q.parent j' = Option.some j ∧ fQ j' = c) ∧
-                  ∀ j, u (fQ j) = Q.sphere j) ∧
+                ∃ fQ : Q.ι ↪ T.ι, T.IsFullSubtreeEmbedding u Q.toBubbleLevelTree Q.sphere fQ ∧
+                  T.parent (fQ Q.root) = Option.some T.root ∧
+                  T.w (fQ Q.root) = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹) ∧
             ∀ {β : Type} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
               (∀ m, f (fun _ ↦ m) = 0) →
               ∑ X, f (U X) = ∑ c, f (u c) + ∑ k ∈ s, ∑ j, f (V k j) := by
@@ -218,20 +213,17 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV hVr hVS hVs hVJ ↦
     ?_⟩
   obtain ⟨T, u, hu, hus, huJ, huA, huS, hE, hTr, hA, hB⟩ := L.exists_bubbleLevelTree hL0
-  choose SA hSAb _ hSAa _ fA hfA hrA hwA hfAw hcA hfAu using
+  choose SA hSAb _ hSAa _ fA hfA hrA hwA using
     fun z : {z // z ∈ L.affine.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r} ↦
       hA z.val z.property.1 z.property.2
-  choose SB hSBb _ hSBa _ fB hfB hrB hwB hfBw hcB hfBu using
+  choose SB hSBb _ hSBa _ fB hfB hrB hwB using
     fun z : {z // z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹} ↦
       hB z.val z.property.1 z.property.2
   obtain ⟨-, -, -, -, -, -, -, -, -, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -, -, -, ψ, hψ, R,
       U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
       hstab, ⟨ι, hι, hιr⟩, hsum, hreg⟩ :=
-    H hb hab hg hg' hv L hη hL0 T hu huA huS SA hSAb hSAa fA hfA hrA hwA hfAw
-      (fun z i j h ↦ (hcA z (fA z j) i).2 ⟨j, h, rfl⟩)
-      (fun z i c h ↦ ((hcA z c i).1 h).imp fun _ hj ↦ ⟨hj.1, hj.2.symm⟩) hfAu SB hSBb hSBa fB
-      hfB hrB hwB hfBw (fun z i j h ↦ (hcB z (fB z j) i).2 ⟨j, h, rfl⟩)
-      (fun z i c h ↦ ((hcB z c i).1 h).imp fun _ hj ↦ ⟨hj.1, hj.2.symm⟩) hfBu hTr hy hV hVr hVS
+    H hb hab hg hg' hv L hη hL0 T hu huA huS SA hSAb hSAa fA hfA hrA hwA SB hSBb hSBa fB hfB hrB
+      hwB hTr hy hV hVr hVS
   -- The energy vanishes on constant maps.
   have hF : ∀ m : M, ω.energy (σ.J L.b₀)
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))

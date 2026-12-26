@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeGraft
 import TauCeti.Analysis.Normed.Field.Inversion
 
@@ -175,9 +176,9 @@ levels `T`, pinned at `0`, and spheres `u a` of its levels, smooth and pseudohol
   `|z| < L.r⁻¹`;
 * every bubbling point `z` of `L.affine` with `|z| < L.r` carries a balanced, stable tree of
   spheres `S`, attached to each other, whose root sphere takes at `∞` the value of `L.w₀` at `z`,
-  and whose levels embed by an injective `f` into those of `T`: the root of `S` goes to a child of
-  the root of `T` found at `z`, every other level keeps its point, the children in `T` of a level
-  `f j` are the images of the children of `j` in `S`, and the spheres are those of `S`;
+  and which is a full subtree of `T` with the spheres of `S` (`IsFullSubtreeEmbedding`), by an
+  embedding `f` of its levels that sends the root of `S` to a child of the root of `T` found at
+  `z`;
 * likewise every bubbling point `z` of `L.atInfty` with `|z| < L.r⁻¹`, whose root sphere takes at
   `∞` the value of `L.w₀` at the point `OnePoint.invChart.symm z`, and whose tree hangs from the
   root of `T` at the point `1 / z` of the affine chart.
@@ -210,10 +211,8 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
             (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.affine.m z),
           S.IsBalanced η ∧ S.IsStable ∧ S.IsAttached S.sphere ∧
           S.sphere S.root ∞ = L.w₀ (equivRealProdCLM.symm z) ∧
-          ∃ f : S.ι → T.ι, Function.Injective f ∧ T.parent (f S.root) = some T.root ∧
-            T.w (f S.root) = z ∧ (∀ j ≠ S.root, T.w (f j) = S.w j) ∧
-            (∀ y j, T.parent y = some (f j) ↔ ∃ j', S.parent j' = some j ∧ f j' = y) ∧
-            ∀ j, u (f j) = S.sphere j) ∧
+          ∃ f : S.ι ↪ T.ι, T.IsFullSubtreeEmbedding u S.toBubbleLevelTree S.sphere f ∧
+            T.parent (f S.root) = some T.root ∧ T.w (f S.root) = z) ∧
       ∀ z ∈ L.atInfty.Z, ‖equivRealProdCLM.symm z‖ < L.r⁻¹ →
         ∃ S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
             (fun k y ↦ (x k).sphereMap (v k).property
@@ -221,11 +220,9 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
             (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.atInfty.m z),
           S.IsBalanced η ∧ S.IsStable ∧ S.IsAttached S.sphere ∧
           S.sphere S.root ∞ = L.w₀ (OnePoint.invChart.symm (equivRealProdCLM.symm z)) ∧
-          ∃ f : S.ι → T.ι, Function.Injective f ∧ T.parent (f S.root) = some T.root ∧
-            T.w (f S.root) = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹ ∧
-            (∀ j ≠ S.root, T.w (f j) = S.w j) ∧
-            (∀ y j, T.parent y = some (f j) ↔ ∃ j', S.parent j' = some j ∧ f j' = y) ∧
-            ∀ j, u (f j) = S.sphere j := by
+          ∃ f : S.ι ↪ T.ι, T.IsFullSubtreeEmbedding u S.toBubbleLevelTree S.sphere f ∧
+            T.parent (f S.root) = some T.root ∧
+            T.w (f S.root) = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹ := by
   classical
   -- The bubbling points that carry a tree, in each chart.
   set A := L.affine.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r with hA
@@ -258,8 +255,6 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
     | .inr z => (SB z).sphere
   let T := (BubbleLevelTree.single 0).graft (fun _ ↦ ()) pt S (fun _ _ _ h ↦ hpt h)
     (fun _ _ h ↦ by simp at h)
-  let f := BubbleLevelTree.graftInr (BubbleLevelTree.single 0) (fun _ ↦ ()) pt S
-    (fun _ _ _ h ↦ hpt h) (fun _ _ h ↦ by simp at h)
   let u := BubbleLevelTree.graftSphere (T := BubbleLevelTree.single 0) (site := fun _ ↦ ())
     (hpt := fun _ _ _ h ↦ hpt h) (hw := fun _ _ h ↦ by simp at h) (fun _ ↦ L.w₀) w
   -- Each tree at a bubbling point is a full subtree of `T`; its root hangs from the root of `T`
@@ -316,24 +311,18 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
         (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
   · intro z hz hzr
     have hzA : z ∈ A := Finset.mem_filter.2 ⟨hz, hzr⟩
-    have h := hsub (.inl ⟨z, hzA⟩)
-    exact ⟨SA ⟨z, hzA⟩, (hSA _).1, (hSA _).2.1, (hSA _).2.2.1, (hSA _).2.2.2, f (.inl ⟨z, hzA⟩),
-      BubbleLevelTree.graftInr_injective ..,
+    have h := (BubbleLevelTree.isFullSubtreeEmbedding_recenter_iff _).1 (hsub (.inl ⟨z, hzA⟩))
+    exact ⟨SA ⟨z, hzA⟩, (hSA _).1, (hSA _).2.1, (hSA _).2.2.1, (hSA _).2.2.2, _, h,
       (BubbleLevelTree.graft_parent_graftInr_root ..).trans
         (congrArg some (BubbleLevelTree.graft_root ..).symm),
-      (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root,
-      fun j hj ↦ (h.w_eq j hj).trans (BubbleLevelTree.recenter_w_of_ne _ _ hj),
-      fun _ _ ↦ h.parent_eq_some_iff, h.sphere_eq⟩
+      (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
   · intro z hz hzr
     have hzB : z ∈ B := Finset.mem_filter.2 ⟨hz, hzr⟩
-    have h := hsub (.inr ⟨z, hzB⟩)
-    exact ⟨SB ⟨z, hzB⟩, (hSB _).1, (hSB _).2.1, (hSB _).2.2.1, (hSB _).2.2.2, f (.inr ⟨z, hzB⟩),
-      BubbleLevelTree.graftInr_injective ..,
+    have h := (BubbleLevelTree.isFullSubtreeEmbedding_recenter_iff _).1 (hsub (.inr ⟨z, hzB⟩))
+    exact ⟨SB ⟨z, hzB⟩, (hSB _).1, (hSB _).2.1, (hSB _).2.2.1, (hSB _).2.2.2, _, h,
       (BubbleLevelTree.graft_parent_graftInr_root ..).trans
         (congrArg some (BubbleLevelTree.graft_root ..).symm),
-      (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root,
-      fun j hj ↦ (h.w_eq j hj).trans (BubbleLevelTree.recenter_w_of_ne _ _ hj),
-      fun _ _ ↦ h.parent_eq_some_iff, h.sphere_eq⟩
+      (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
