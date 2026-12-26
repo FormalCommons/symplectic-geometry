@@ -46,13 +46,14 @@ the image under `inl` of the whole complex of `T`
 stratum `t ∈ D` is the image under `inr (glueOrderIso T φ)` of the subcomplex of `t` in `S`
 (`SymplecticGeometry.PLCell.PLTriangulation.glue_subcomplex_of_mem`). Both follow from
 `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.eq_lowerSetSubcomplex`, since
-the polyhedra of these images are the closed strata. The relabellings induce the identity of
-points: barycentric coordinates of `T` or `S`, pushed forward along `inl` or `inr`, give the same
-point of `X` in the glued triangulation
-(`SymplecticGeometry.PLCell.PLTriangulation.coe_coe_glue_triangulation_e_of_val_eq_mapDomain_inl`,
-`SymplecticGeometry.PLCell.PLTriangulation.coe_coe_glue_triangulation_e_of_val_eq_mapDomain_inr`).
-On the vertices `v` of the boundary of the face they agree along `φ`, since
-`inr (glueOrderIso T φ) (φ v) = inl v` (`AbstractSimplicialComplex.GlueVertex.inr_coe_apply`).
+the polyhedra of these images are the closed strata. The relabellings are equivalences of vertices,
+`SymplecticGeometry.PLCell.PLTriangulation.glueSubcomplexEquivSelf` from the vertices of `T` and
+`SymplecticGeometry.PLCell.PLTriangulation.glueSubcomplexEquivOfMem` from those of the subcomplex
+of `t` in `S`. They induce the identity of points: barycentric coordinates pushed forward along
+them give the same point of `X` (`SymplecticGeometry.PLCell.PLTriangulation.glue_e_eq_e_self`,
+`SymplecticGeometry.PLCell.PLTriangulation.glue_e_eq_e_of_mem`). On the vertices `v` of the
+boundary of the face they agree along `φ`, since `inr (glueOrderIso T φ) (φ v) = inl v`
+(`coe_glueSubcomplexEquivSelf_eq_coe_glueSubcomplexEquivOfMem`).
 
 ## Main definitions
 
@@ -62,6 +63,10 @@ On the vertices `v` of the boundary of the face they agree along `φ`, since
   `S`, transported onto the two pieces, along the boundary of the face.
 * `SymplecticGeometry.PLCell.PLTriangulation.glue`: the glued PL triangulation of the union over
   `LowerSet.Iic s ⊔ D`.
+* `SymplecticGeometry.PLCell.PLTriangulation.glueSubcomplexEquivSelf`,
+  `SymplecticGeometry.PLCell.PLTriangulation.glueSubcomplexEquivOfMem`: the vertices of `T`, and
+  those of the subcomplex of a stratum `t ∈ D` in `S`, as the vertices of the subcomplex of `s`,
+  and of `t`, in the glued triangulation.
 
 ## Main results
 
@@ -71,6 +76,9 @@ On the vertices `v` of the boundary of the face they agree along `φ`, since
   `SymplecticGeometry.PLCell.PLTriangulation.glue_subcomplex_of_mem`: the subcomplex of `s` in the
   glued triangulation is the image of the whole complex of `T`, and that of a stratum `t ∈ D` is
   the image of the subcomplex of `t` in `S`.
+* `SymplecticGeometry.PLCell.PLTriangulation.glue_e_eq_e_self`,
+  `SymplecticGeometry.PLCell.PLTriangulation.glue_e_eq_e_of_mem`: these identifications of
+  vertices induce the identity of points.
 
 ## References
 
@@ -305,14 +313,18 @@ theorem vertexStratum_glue_inr (w : (glueData hs hD hT hφ he).t.ι) :
 /-! ### The stratum subcomplexes of the glued triangulation -/
 
 /-- **The subcomplex of `s` in the glued triangulation** is the image under `inl` of the whole
-complex of the reordered `T`, the piece `GlueData.leftSubcomplex` of `glueData`: its polyhedron
-is the closed stratum of `s`. -/
+complex of `T`: its polyhedron is the closed stratum of `s`. -/
 theorem glue_subcomplex_self :
-    (glue hs hD hT hφ he).subcomplex s = (glueData hs hD hT hφ he).leftSubcomplex := by
+    (glue hs hD hT hφ he).subcomplex s =
+      T.triangulation.K.toPreAbstractSimplicialComplex.map inl := by
   rw [← StratifiedPLTriangulation.lowerSetSubcomplex_Iic]
-  exact ((glue hs hD hT hφ he).eq_lowerSetSubcomplex (LowerSet.Iic s)
+  refine ((glue hs hD hT hφ he).eq_lowerSetSubcomplex (LowerSet.Iic s)
     (glueData hs hD hT hφ he).leftSubcomplex_le
-    (glueData hs hD hT hφ he).eq_image_e_realizationPolyhedron_left).symm
+    (glueData hs hD hT hφ he).eq_image_e_realizationPolyhedron_left).symm.trans ?_
+  rw [GlueData.leftSubcomplex]
+  congr 1
+  -- The two sides differ only in the instance of decidable equality on the glued vertices.
+  exact Subsingleton.elim _ _
 
 /-- **The subcomplex of a stratum `t ∈ D` in the glued triangulation** is the image of the
 subcomplex of `t` in `S` under the injection `inr (glueOrderIso T φ)` of the vertices of `S` into
@@ -341,27 +353,97 @@ theorem glue_subcomplex_of_mem {t : X.Idx} (ht : t ∈ D) :
   -- The two sides differ only in the instance of decidable equality on the glued vertices.
   exact Subsingleton.elim _ _
 
-/-- On the piece of the reordered `T`, the glued triangulation induces the identity of points: a
-point of the glued realization whose barycentric coordinates are those of a point `x` of the
-realization of `T`, pushed forward along `inl`, is the point of `X` that `T` gives for `x`. -/
-theorem coe_coe_glue_triangulation_e_of_val_eq_mapDomain_inl {x : Realization T.triangulation.K}
-    {z : Realization (glue hs hD hT hφ he).triangulation.K}
-    (h : z.val = Finsupp.mapDomain inl x.val) :
-    (((glue hs hD hT hφ he).triangulation.e z : X.stratum ⁻¹' _) : X) =
-      (T.triangulation.e x).val :=
-  (congrArg Subtype.val ((glueData hs hD hT hφ he).triangulation_e_of_val_eq_mapDomain_inl
-    (x := x) h)).trans (coe_coe_mapFaceRestrict_triangulation_e_apply _ _ x)
+/-- The vertices of `T` as the vertices of the subcomplex of `s` in the glued triangulation, by
+`inl`. -/
+def glueSubcomplexEquivSelf :
+    T.triangulation.ι ≃ ((glue hs hD hT hφ he).subcomplex s).vertices :=
+  (T.triangulation.K.equivVerticesMap inl_injective).trans
+    (Set.equivOfEq (by rw [glue_subcomplex_self]; congr!))
 
-/-- On the piece of `S`, the glued triangulation induces the identity of points: a point of the
-glued realization whose barycentric coordinates are those of a point `y` of the realization of
-`S`, pushed forward along `inr (glueOrderIso T φ)`, is the point of `X` that `S` gives for `y`. -/
-theorem coe_coe_glue_triangulation_e_of_val_eq_mapDomain_inr {y : Realization S.triangulation.K}
-    {z : Realization (glue hs hD hT hφ he).triangulation.K}
-    (h : z.val = Finsupp.mapDomain (inr (T.glueOrderIso φ).toEquiv) y.val) :
+/-- `glueSubcomplexEquivSelf` sends a vertex `v` of `T` to the glued vertex `inl v`. -/
+@[simp]
+theorem coe_glueSubcomplexEquivSelf_apply (v : T.triangulation.ι) :
+    (glueSubcomplexEquivSelf hs hD hT hφ he v : (glue hs hD hT hφ he).triangulation.ι) =
+      inl v :=
+  -- `glueSubcomplexEquivSelf` is `equivVerticesMap` followed by `Set.equivOfEq`, whose coercion
+  -- is the identity by definition; `rw [Equiv.trans_apply]` fails on the two decidable
+  -- equalities on the glued vertices.
+  T.triangulation.K.coe_equivVerticesMap_apply
+    (f := inl (Q := (glueData hs hD hT hφ he).Q)) inl_injective v
+
+/-- For a stratum `t ∈ D`, the vertices of the subcomplex of `t` in `S` as the vertices of the
+subcomplex of `t` in the glued triangulation, by `inr (glueOrderIso T φ)`. -/
+def glueSubcomplexEquivOfMem {t : X.Idx} (ht : t ∈ D) :
+    (S.subcomplex t).vertices ≃ ((glue hs hD hT hφ he).subcomplex t).vertices :=
+  ((S.subcomplex t).verticesMapEquiv (inr_injective (T.glueOrderIso φ).toEquiv)).trans
+    (Set.equivOfEq (by rw [glue_subcomplex_of_mem hs hD hT hφ he ht]; congr!))
+
+/-- `glueSubcomplexEquivOfMem` sends a vertex `v` of the subcomplex of `t` in `S` to the glued
+vertex `inr (glueOrderIso T φ) v`. -/
+@[simp]
+theorem coe_glueSubcomplexEquivOfMem_apply {t : X.Idx} (ht : t ∈ D)
+    (v : (S.subcomplex t).vertices) :
+    (glueSubcomplexEquivOfMem hs hD hT hφ he ht v : (glue hs hD hT hφ he).triangulation.ι) =
+      inr (T.glueOrderIso φ).toEquiv v :=
+  -- As in `coe_glueSubcomplexEquivSelf_apply`, the coercion of `Set.equivOfEq` is the identity
+  -- by definition.
+  (S.subcomplex t).coe_verticesMapEquiv_apply (inr_injective (T.glueOrderIso φ).toEquiv) v
+
+/-- **`glueSubcomplexEquivSelf` induces the identity of points.** A point of the glued
+realization whose barycentric coordinates are those of a point `x` of the realization of `T`,
+carried along `glueSubcomplexEquivSelf`, is the point of `X` that `T` gives for `x`. -/
+theorem glue_e_eq_e_self (x : Realization T.triangulation.K)
+    (z : Realization (glue hs hD hT hφ he).triangulation.K)
+    (hz : z.val = Finsupp.mapDomain
+      (fun v => (glueSubcomplexEquivSelf hs hD hT hφ he v :
+        (glue hs hD hT hφ he).triangulation.ι)) x.val) :
     (((glue hs hD hT hφ he).triangulation.e z : X.stratum ⁻¹' _) : X) =
-      (S.triangulation.e y).val :=
-  (congrArg Subtype.val ((glueData hs hD hT hφ he).triangulation_e_of_val_eq_mapDomain_inr
-    (y := y) h)).trans (LowerSetPLTriangulation.coe_coe_mapRestrict_triangulation_e_apply _ S y)
+      (T.triangulation.e x).val := by
+  obtain rfl : z = Subtype.val (realizationGlueInl (glueData hs hD hT hφ he).s.K
+      (glueData hs hD hT hφ he).t.K (glueData hs hD hT hφ he).φ.toEquiv x) :=
+    Subtype.ext (hz.trans ((congrArg (Finsupp.mapDomain · x.val)
+      (funext (coe_glueSubcomplexEquivSelf_apply hs hD hT hφ he))).trans
+      (coe_realizationGlueInl_apply_val (glueData hs hD hT hφ he).s.K
+        (glueData hs hD hT hφ he).t.K (glueData hs hD hT hφ he).φ.toEquiv x).symm))
+  exact (congrArg Subtype.val
+    ((glueData hs hD hT hφ he).triangulation_e_realizationGlueInl x)).trans
+    (coe_coe_mapFaceRestrict_triangulation_e_apply _ _ x)
+
+/-- **`glueSubcomplexEquivOfMem` induces the identity of points.** For a stratum `t ∈ D`, a point
+of the glued realization and a point of the realization of `S` whose barycentric coordinates
+are pushed forward from the same coordinates `w` on the vertices of the subcomplex of `t` in `S`,
+along `glueSubcomplexEquivOfMem` and along the inclusion, are the same point of `X`. -/
+theorem glue_e_eq_e_of_mem {t : X.Idx} (ht : t ∈ D) (w : (S.subcomplex t).vertices →₀ ℝ)
+    (y : Realization S.triangulation.K) (z : Realization (glue hs hD hT hφ he).triangulation.K)
+    (hy : y.val = Finsupp.mapDomain Subtype.val w)
+    (hz : z.val = Finsupp.mapDomain
+      (fun v => (glueSubcomplexEquivOfMem hs hD hT hφ he ht v :
+        (glue hs hD hT hφ he).triangulation.ι)) w) :
+    (((glue hs hD hT hφ he).triangulation.e z : X.stratum ⁻¹' _) : X) =
+      (S.triangulation.e y).val := by
+  obtain rfl : z = Subtype.val (realizationGlueInr (glueData hs hD hT hφ he).s.K
+      (glueData hs hD hT hφ he).t.K (glueData hs hD hT hφ he).φ.toEquiv y) := by
+    refine Subtype.ext (hz.trans (Eq.trans ?_ (coe_realizationGlueInr_apply_val
+      (glueData hs hD hT hφ he).s.K (glueData hs hD hT hφ he).t.K
+      (glueData hs hD hT hφ he).φ.toEquiv y).symm))
+    exact (congrArg (Finsupp.mapDomain · w)
+      (funext (coe_glueSubcomplexEquivOfMem_apply hs hD hT hφ he ht))).trans
+      ((Finsupp.mapDomain_comp (f := Subtype.val) (g := inr (T.glueOrderIso φ).toEquiv)).trans
+        (congrArg _ hy.symm))
+  exact (congrArg Subtype.val
+    ((glueData hs hD hT hφ he).triangulation_e_realizationGlueInr y)).trans
+    (LowerSetPLTriangulation.coe_coe_mapRestrict_triangulation_e_apply _ S y)
+
+/-- **The two identifications agree along `φ`.** On a vertex `v` of the boundary of the face,
+`glueSubcomplexEquivSelf` is `φ` followed by `glueSubcomplexEquivOfMem` for any stratum `t ∈ D`
+whose subcomplex in `S` has `φ v` as a vertex: both send `v` to the same glued vertex. -/
+theorem coe_glueSubcomplexEquivSelf_eq_coe_glueSubcomplexEquivOfMem
+    (v : (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices) {t : X.Idx} (ht : t ∈ D)
+    (hv : (φ v : S.triangulation.ι) ∈ (S.subcomplex t).vertices) :
+    (glueSubcomplexEquivSelf hs hD hT hφ he v : (glue hs hD hT hφ he).triangulation.ι) =
+      glueSubcomplexEquivOfMem hs hD hT hφ he ht ⟨φ v, hv⟩ := by
+  rw [coe_glueSubcomplexEquivSelf_apply, coe_glueSubcomplexEquivOfMem_apply]
+  exact (inr_coe_apply _ v).symm
 
 /-- **The glued PL triangulation is chain-stratified** when `S` is: `T` is chain-stratified by
 hypothesis, hence so are its reordering and the transports of both pieces, and gluing keeps

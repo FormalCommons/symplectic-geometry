@@ -94,10 +94,7 @@ no equality of triangulations has to be transported.
   glued complex is the image of a face of `s.K` or of `t.K`.
 * `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation_e_realizationGlueInl`,
   `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation_e_realizationGlueInr`: the
-  glued homeomorphism is `s.e` and `t.e` on the two pieces;
-  `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation_e_of_val_eq_mapDomain_inl` and
-  `SymplecticGeometry.OrderedTriangulation.GlueData.triangulation_e_of_val_eq_mapDomain_inr` say
-  the same of a point of the glued realization given by its barycentric coordinates.
+  glued homeomorphism is `s.e` and `t.e` on the two pieces.
 * `SymplecticGeometry.OrderedTriangulation.GlueData.image_e_realizationPolyhedron_map_inl`: a
   subcomplex of `s.K`, carried into the glued complex, has the polyhedron that it has in `s`.
 * `SymplecticGeometry.OrderedTriangulation.GlueData.image_e_realizationPolyhedron_map_inr`: the
@@ -404,28 +401,6 @@ theorem triangulation_e_symm_coe_right_val (y : B) :
     D.triangulation.e.symm_apply_eq.mpr <| by
       rw [triangulation_e_realizationGlueInr, Homeomorph.apply_symm_apply]
   rw [this, coe_realizationGlueInr_apply_val]
-
-/-- A point of the glued realization whose barycentric coordinates are those of a point `x` of
-`|s.K|`, pushed forward along `inl`, is carried by the glued homeomorphism to the point that `s`
-gives for `x`. -/
-theorem triangulation_e_of_val_eq_mapDomain_inl {x : Realization D.s.K}
-    {z : Realization D.triangulation.K} (h : z.val = Finsupp.mapDomain inl x.val) :
-    (D.triangulation.e z : M) = D.s.e x := by
-  have : z = (realizationGlueInl D.s.K D.t.K D.φ.toEquiv x :
-      Realization (glue D.s.K D.t.K D.φ.toEquiv)) :=
-    Subtype.ext (h.trans (coe_realizationGlueInl_apply_val _ _ _ x).symm)
-  rw [this, triangulation_e_realizationGlueInl]
-
-/-- A point of the glued realization whose barycentric coordinates are those of a point `y` of
-`|t.K|`, pushed forward along `inr φ`, is carried by the glued homeomorphism to the point that
-`t` gives for `y`. -/
-theorem triangulation_e_of_val_eq_mapDomain_inr {y : Realization D.t.K}
-    {z : Realization D.triangulation.K} (h : z.val = Finsupp.mapDomain (inr D.φ.toEquiv) y.val) :
-    (D.triangulation.e z : M) = D.t.e y := by
-  have : z = (realizationGlueInr D.s.K D.t.K D.φ.toEquiv y :
-      Realization (glue D.s.K D.t.K D.φ.toEquiv)) :=
-    Subtype.ext (h.trans (coe_realizationGlueInr_apply_val _ _ _ y).symm)
-  rw [this, triangulation_e_realizationGlueInr]
 
 /-! ### The two pieces -/
 
