@@ -45,8 +45,9 @@ of the point whose barycentric coordinates have support `{v}`; it lies below `s`
 `{v}` is a face of the subcomplex of `s`. A stratified PL triangulation is **chain-stratified**
 (`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.IsChainStratified`) when the
 strata of the vertices of every face form a chain with a greatest element, in whose subcomplex the
-face lies. A standard simplex, triangulated by itself, is not, its vertices lying in pairwise
-incomparable strata; its barycentric subdivision is.
+face lies. The triangulation of a cell by its barycentric subdivision is an example
+(`SymplecticGeometry.PLCell.isChainStratified_subdivision`, in
+`SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Subdivision.lean`).
 
 A stratified PL triangulation `T` of `(M, t₀, stratum)` is carried along a piecewise-linear
 homeomorphism `φ : PLHomeomorph t₀ t₁` and an order isomorphism `e : I ≃o J` that `φ` respects,
@@ -432,8 +433,8 @@ theorem vertexStratum_le_iff {v : T.triangulation.ι} {s : I} :
   rw [vertexStratum_def, T.stratum_le_iff_support_mem, Homeomorph.symm_apply_apply,
     AbstractSimplicialComplex.support_vertex]
 
-/-- A face `σ` lies in the subcomplex of the stratum of each of its vertices that it lies in, so
-the stratum of every vertex of a face `σ` of the subcomplex of `s` lies below `s`. -/
+/-- If a face `σ` lies in the subcomplex of `s`, the stratum of every vertex of `σ` lies below
+`s`. -/
 theorem vertexStratum_le_of_mem_subcomplex {σ : Finset T.triangulation.ι} {s : I}
     (hσ : σ ∈ T.subcomplex s) {v : T.triangulation.ι} (hv : v ∈ σ) : T.vertexStratum v ≤ s :=
   T.vertexStratum_le_iff.mpr <|
@@ -600,7 +601,7 @@ theorem vertexStratum_map (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
     (T.map φ e h).vertexStratum v = e (T.vertexStratum v) := by
   -- The triangulation of the transport has the complex of `T` and the homeomorphism of `T`
   -- followed by `φ`, by the definitions of `map` and `OrderedTriangulation.map`, so the left
-  -- side is the stratum of `φ` of the point of `v` in `T`.
+  -- side is the stratum of the image under `φ` of the point of `v` in `T`.
   exact h (T.triangulation.e (AbstractSimplicialComplex.vertex T.triangulation.K v))
 
 /-- Transport along a piecewise-linear homeomorphism `φ` and an order isomorphism `e` of the

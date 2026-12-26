@@ -576,8 +576,8 @@ theorem mem_vertices_subdivision_subcomplex_iff {t : X.Idx}
 /-! ### The subdivision is chain-stratified -/
 
 /-- In the PL triangulation of a cell `X` by its barycentric subdivision, the stratum of a vertex
-lies below `t` exactly when its face lies in the subcomplex of `t` in `X`: the vertex is the
-barycenter of its face, which lies in the open stratum of that face. -/
+lies below `t` exactly when its face, of which it is the barycenter, lies in the subcomplex of `t`
+in `X`. -/
 theorem vertexStratum_ofRetriangulation_subdivisionRetriangulation_le_iff
     {v : X.subdivision.triangulation.ι} {t : X.Idx} :
     (PLTriangulation.ofRetriangulation X.subdivisionRetriangulation).vertexStratum v ≤ t ↔
@@ -586,10 +586,10 @@ theorem vertexStratum_ofRetriangulation_subdivisionRetriangulation_le_iff
     PLTriangulation.ofRetriangulation_subcomplex, ← subdivision_subcomplex,
     ← PreAbstractSimplicialComplex.mem_vertices, mem_vertices_subdivision_subcomplex_iff]
 
-/-- **The barycentric subdivision of a cell is chain-stratified.** A simplex of the subdivision
-is a chain of faces of the triangulation of `X`, the barycenter of a face lies in the open stratum
-of that face, so the strata of the vertices form a chain, and the simplex lies in the closed
-stratum of the largest face of the chain. -/
+/-- **The barycentric subdivision of a cell is chain-stratified.** The PL triangulation of a cell
+`X` by the barycentric subdivision of its triangulation is chain-stratified: the faces of the
+vertices of a simplex of the subdivision form a chain, so their strata do too, and the simplex lies
+in the subcomplex of the stratum of the vertex whose face is the largest. -/
 theorem isChainStratified_subdivision :
     (PLTriangulation.ofRetriangulation X.subdivisionRetriangulation).IsChainStratified := by
   set T := PLTriangulation.ofRetriangulation X.subdivisionRetriangulation
