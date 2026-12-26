@@ -367,7 +367,7 @@ choices.
     strata as subcomplexes. The lemma: for a collared cell `X` and a PL
     triangulation $T$ of $\partial X$ (the union of the proper closed
     strata) with those strata as subcomplexes, there is a PL triangulation
-    of `X` that has $\partial X$ as a subcomplex and restricts to $T$ on
+    of `X` that has $\partial X$ as a full subcomplex and restricts to $T$ on
     it. Let $c$ be the collar of $\partial X$. Read in the coordinates of
     $T\times\Delta^1$ and of `X`, $c$ is PL, so it is affine on each
     simplex of a finite subdivision $P$ of $T\times\Delta^1$
@@ -723,7 +723,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   collared cells is collared (in `ChainModel/Cell/Prod/Collar.lean`), and
   so is the cylinder of a collared cell (in `ChainModel/Cylinder/Collar.lean`).
 - `PLCell.IsCollared.exists_triangulation_extending`: the extension of a
-  PL triangulation of the boundary over a collared cell, as in Decision 3
+  PL triangulation of the boundary over a collared cell, with a full
+  boundary subcomplex, as in Decision 3
   (in `ChainModel/Cell/PLTriangulation/Collar/Extend.lean`).
 
 ### `AlgebraicTopology/ChainModel/MFSet.lean`
@@ -886,8 +887,9 @@ The steps, in building order:
    and the rest of the cell has no vertex on the boundary. A simplex with
    a vertex off the boundary then has the greatest stratum among those of
    its vertices, and its face on the boundary is a simplex of the boundary
-   triangulation. The extension theorem gains this fullness as a
-   conclusion. Blocked by step 1 and the collar building issue (#25516).
+   triangulation. The extension theorem has this fullness as a
+   conclusion. Blocked by step 1 and the collar building issues
+   (#25582, #25583).
 3. **The cylinder MF-set of an ordered triangulation**,
    `ChainModel/MFSet/TriangulationCylinder.lean`.
    `MFSet.triangulationCylinder τ hτ`, for `τ : Y.Triangulation` ordered.
