@@ -65,6 +65,20 @@ triangulation and the reference triangulation of that union both restrict the tr
 by the inclusion above, this carries the face onto the piece over `LowerSet.Iic s`
 (`SymplecticGeometry.PLCell.facePLHomeomorphRestrict`).
 
+Along these two maps, PL triangulations of `X.stratum ⁻¹' D` and of the face at `s ∈ D'` become
+stratified PL triangulations of the reference triangulations of the two pieces, for the strata of
+`X`. For the first, the strata are those of `X` on both sides, and the transport
+(`SymplecticGeometry.PLCell.LowerSetPLTriangulation.mapRestrict`) is
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map` with the identity of
+`X.Idx`: it keeps the subcomplex of each stratum. The strata of the face form `Iic s`, which
+embeds into `X.Idx` but is not isomorphic to it, so the second transport
+(`SymplecticGeometry.PLCell.PLTriangulation.mapFaceRestrict`) is
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mapOrderHom` along that
+embedding: the subcomplex of a stratum `u` of `X` joins those of the strata `t ≤ s` with
+`t ≤ u`, and is the whole complex once `s ≤ u`. Both transports are chain-stratified exactly
+when the triangulation they start from is. These are the two pieces that are glued along the
+boundary of the face, in the step of Pardon's induction that adds the closed stratum of `s`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.lowerSetTriangulation`: the reference triangulation of the union of
@@ -81,6 +95,10 @@ by the inclusion above, this carries the face onto the piece over `LowerSet.Iic 
 * `SymplecticGeometry.PLCell.facePLHomeomorphLowerSetIic`,
   `SymplecticGeometry.PLCell.facePLHomeomorphRestrict`: the face at `s` as the union over
   `LowerSet.Iic s`, and as the piece over `LowerSet.Iic s` of the union over `D'` for `s ∈ D'`.
+* `SymplecticGeometry.PLCell.LowerSetPLTriangulation.mapRestrict`,
+  `SymplecticGeometry.PLCell.PLTriangulation.mapFaceRestrict`: the transports of a PL
+  triangulation of the union over `D`, and of one of the face at `s ∈ D'`, onto their pieces of
+  the union over `D'`.
 
 ## Main results
 
@@ -94,6 +112,12 @@ by the inclusion above, this carries the face onto the piece over `LowerSet.Iic 
   that are piecewise linear for its reference triangulation, and its inclusion into the cell.
 * `SymplecticGeometry.PLCell.stratum_facePLHomeomorphRestrict_apply`: the inclusion of the face
   at `s` onto its piece keeps the stratum of each point.
+* `SymplecticGeometry.PLCell.PLTriangulation.mapFaceRestrict_subcomplex`,
+  `SymplecticGeometry.PLCell.PLTriangulation.mapFaceRestrict_subcomplex_of_le`: the subcomplexes
+  of the transport of a PL triangulation of a face.
+* `SymplecticGeometry.PLCell.LowerSetPLTriangulation.isChainStratified_mapRestrict_iff`,
+  `SymplecticGeometry.PLCell.PLTriangulation.isChainStratified_mapFaceRestrict_iff`: the
+  transports are chain-stratified exactly when the given triangulations are.
 
 ## References
 
@@ -436,6 +460,140 @@ theorem stratum_facePLHomeomorphRestrict_apply {s : X.Idx} (hs : s ∈ D') (x : 
   rw [coe_coe_facePLHomeomorphRestrict_apply, face_stratum]
 
 end Pieces
+
+/-! ### Transport onto the closed pieces of a union over a larger lower set -/
+
+namespace LowerSetPLTriangulation
+
+open OrderedTriangulation (StratifiedPLTriangulation)
+
+variable {X D} {D' : LowerSet X.Idx}
+
+/-- The **transport of a PL triangulation of the union of the closed strata over `D`** onto the
+closed piece over `D` of the union over a larger lower set `D'`: the transport of stratified PL
+triangulations along the inclusion `lowerSetPLHomeomorphRestrict` and the identity of the strata.
+It is a stratified PL triangulation of the reference triangulation of the piece, for the strata of
+`X`. The body is exposed so that its triangulation and subcomplexes are those of
+`StratifiedPLTriangulation.map` by definition. -/
+@[expose]
+def mapRestrict (h : D ≤ D') (T : X.LowerSetPLTriangulation D) :
+    (X.restrictLowerSetTriangulation h).StratifiedPLTriangulation
+      fun x => X.stratum x.val.val :=
+  StratifiedPLTriangulation.map T (X.lowerSetPLHomeomorphRestrict h) (OrderIso.refl X.Idx)
+    fun x =>
+      (X.stratum_lowerSetPLHomeomorphRestrict_apply h x).trans (OrderIso.refl_apply _).symm
+
+/-- The transport of `T` onto a closed piece of the union over `D'` is its transport along
+`lowerSetPLHomeomorphRestrict` and the identity of the strata. -/
+theorem mapRestrict_def (h : D ≤ D') (T : X.LowerSetPLTriangulation D) :
+    T.mapRestrict h = StratifiedPLTriangulation.map T (X.lowerSetPLHomeomorphRestrict h)
+      (OrderIso.refl X.Idx) fun x =>
+      (X.stratum_lowerSetPLHomeomorphRestrict_apply h x).trans (OrderIso.refl_apply _).symm :=
+  (rfl)
+
+/-- The triangulation of the transport of `T` onto a closed piece of the union over `D'` is that
+of `T`, pushed forward along the inclusion `lowerSetPLHomeomorphRestrict`. -/
+@[simp]
+theorem mapRestrict_triangulation (h : D ≤ D') (T : X.LowerSetPLTriangulation D) :
+    (T.mapRestrict h).triangulation =
+      T.triangulation.map (X.lowerSetPLHomeomorphRestrict h).toHomeomorph :=
+  T.map_triangulation _ _ _
+
+/-- The subcomplex of a stratum `u` in the transport of `T` onto a closed piece of the union over
+`D'` is the subcomplex of `u` in `T`. -/
+theorem mapRestrict_subcomplex (h : D ≤ D') (T : X.LowerSetPLTriangulation D) (u : X.Idx) :
+    (T.mapRestrict h).subcomplex u = T.subcomplex u := by
+  have hφ (x : X.stratum ⁻¹' (D : Set X.Idx)) :
+      X.stratum (X.lowerSetPLHomeomorphRestrict h x).val.val = OrderIso.refl X.Idx (X.stratum x) :=
+    (X.stratum_lowerSetPLHomeomorphRestrict_apply h x).trans (OrderIso.refl_apply _).symm
+  exact (T.map_subcomplex (t₁ := X.restrictLowerSetTriangulation h)
+    (stratum' := fun x => X.stratum x.val.val) _ _ hφ u).trans
+    (by rw [OrderIso.symm_refl, OrderIso.refl_apply])
+
+/-- The transport of `T` onto a closed piece of the union over `D'` is chain-stratified exactly
+when `T` is. -/
+@[simp]
+theorem isChainStratified_mapRestrict_iff (h : D ≤ D') (T : X.LowerSetPLTriangulation D) :
+    (T.mapRestrict h).IsChainStratified ↔ T.IsChainStratified :=
+  T.isChainStratified_map_iff _ _ _
+
+end LowerSetPLTriangulation
+
+namespace PLTriangulation
+
+open OrderedTriangulation (StratifiedPLTriangulation)
+
+variable {X} {D' : LowerSet X.Idx} {s : X.Idx}
+
+/-- The **transport of a PL triangulation of the face at `s`** onto the closed piece over
+`LowerSet.Iic s` of the union of the closed strata over a lower set `D'` that contains `s`: the
+transport of stratified PL triangulations along the inclusion `facePLHomeomorphRestrict` and the
+inclusion `Iic s → X.Idx` of the strata of the face into those of `X`
+(`StratifiedPLTriangulation.mapOrderHom`). It is a stratified PL triangulation of the reference
+triangulation of the piece, for the strata of `X`. The body is exposed so that its triangulation
+and subcomplexes are those of `StratifiedPLTriangulation.mapOrderHom` by definition. -/
+@[expose]
+def mapFaceRestrict (hs : s ∈ D') (T : (X.face s).PLTriangulation) :
+    (X.restrictLowerSetTriangulation (LowerSet.Iic_le.mpr hs)).StratifiedPLTriangulation
+      fun x => X.stratum x.val.val :=
+  StratifiedPLTriangulation.mapOrderHom T (X.facePLHomeomorphRestrict hs)
+    (OrderHom.Subtype.val _) (X.stratum_facePLHomeomorphRestrict_apply hs)
+
+/-- The transport of `T` onto a closed piece of the union over `D'` is its transport along
+`facePLHomeomorphRestrict` and the inclusion of the strata of the face into those of `X`. -/
+theorem mapFaceRestrict_def (hs : s ∈ D') (T : (X.face s).PLTriangulation) :
+    T.mapFaceRestrict hs = StratifiedPLTriangulation.mapOrderHom T (X.facePLHomeomorphRestrict hs)
+      (OrderHom.Subtype.val _) (X.stratum_facePLHomeomorphRestrict_apply hs) :=
+  (rfl)
+
+/-- The triangulation of the transport of a PL triangulation `T` of the face at `s` onto a closed
+piece of the union over `D'` is that of `T`, pushed forward along the inclusion
+`facePLHomeomorphRestrict`. -/
+@[simp]
+theorem mapFaceRestrict_triangulation (hs : s ∈ D') (T : (X.face s).PLTriangulation) :
+    (T.mapFaceRestrict hs).triangulation =
+      T.triangulation.map (X.facePLHomeomorphRestrict hs).toHomeomorph :=
+  T.mapOrderHom_triangulation _ _ _
+
+/-- The subcomplex of a stratum `u` of `X` in the transport of a PL triangulation `T` of the face
+at `s` onto a closed piece of the union over `D'` is the supremum of the subcomplexes of `T` at
+the strata `t ≤ s` with `t ≤ u`. -/
+theorem mapFaceRestrict_subcomplex (hs : s ∈ D') (T : (X.face s).PLTriangulation) (u : X.Idx) :
+    (T.mapFaceRestrict hs).subcomplex u =
+      ⨆ (t : (X.face s).Idx) (_ : t.val ≤ u), T.subcomplex t :=
+  T.mapOrderHom_subcomplex _ _ _ u
+
+/-- A simplex lies in the subcomplex of a stratum `u` of `X` in the transport of a PL
+triangulation `T` of the face at `s` onto a closed piece of the union over `D'` exactly when it
+lies in the subcomplex of `T` at some stratum `t ≤ s` with `t ≤ u`. -/
+@[simp]
+theorem mem_mapFaceRestrict_subcomplex_iff (hs : s ∈ D') (T : (X.face s).PLTriangulation)
+    (u : X.Idx) (σ : Finset T.triangulation.ι) :
+    σ ∈ (T.mapFaceRestrict hs).subcomplex u ↔
+      ∃ t : (X.face s).Idx, t.val ≤ u ∧ σ ∈ T.subcomplex t :=
+  T.mem_mapOrderHom_subcomplex_iff' _ _ _ u σ
+
+/-- At a stratum `u ≥ s`, the subcomplex in the transport of a PL triangulation `T` of the face at
+`s` onto a closed piece of the union over `D'` is the whole triangulating complex. -/
+theorem mapFaceRestrict_subcomplex_of_le (hs : s ∈ D') (T : (X.face s).PLTriangulation)
+    {u : X.Idx} (hu : s ≤ u) :
+    (T.mapFaceRestrict hs).subcomplex u =
+      (T.mapFaceRestrict hs).triangulation.K.toPreAbstractSimplicialComplex := by
+  refine le_antisymm ((T.mapFaceRestrict hs).subcomplex_le u) fun σ hσ => ?_
+  -- The complex of the transport is that of `T`, by the definitions of `mapOrderHom` and
+  -- `OrderedTriangulation.map`, which state it in no lemma.
+  change σ ∈ T.triangulation.K.toPreAbstractSimplicialComplex at hσ
+  rw [← T.subcomplex_top] at hσ
+  exact (T.mem_mapFaceRestrict_subcomplex_iff hs u σ).mpr ⟨⊤, hu, hσ⟩
+
+/-- The transport of a PL triangulation `T` of the face at `s` onto a closed piece of the union
+over `D'` is chain-stratified exactly when `T` is. -/
+@[simp]
+theorem isChainStratified_mapFaceRestrict_iff (hs : s ∈ D') (T : (X.face s).PLTriangulation) :
+    (T.mapFaceRestrict hs).IsChainStratified ↔ T.IsChainStratified :=
+  T.isChainStratified_mapOrderHom_iff _ _ _ fun _ _ => id
+
+end PLTriangulation
 
 namespace BoundaryPLTriangulation
 
