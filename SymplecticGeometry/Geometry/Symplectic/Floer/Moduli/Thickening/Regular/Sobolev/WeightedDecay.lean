@@ -176,7 +176,9 @@ theorem exists_norm_le_mul_exp_atTop_of_weightedCoeff {κ : ℝ → ℝ} {δ μ 
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_norm_le_mul_exp_atTop
     (Φ.im_inner_shiftedLimitLoopAtTop_add_eq_zero δ) hμ hμν
-    (Φ.det_shiftedLimitLoopAtTop_sub_smul_ne_zero hdet) (Φ.weightedCoeff_add_one κ)
+    (fun δ' hδ' ↦
+      isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2
+        (Φ.det_shiftedLimitLoopAtTop_sub_smul_ne_zero hdet δ' hδ')) (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atTop hκ) hζ hζper
     hM hC
 
@@ -197,7 +199,9 @@ theorem exists_norm_le_mul_exp_atBot_of_weightedCoeff {κ : ℝ → ℝ} {δ μ 
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_norm_le_mul_exp_atBot
     (Φ.im_inner_shiftedLimitLoopAtBot_add_eq_zero δ) hμ hμν
-    (Φ.det_shiftedLimitLoopAtBot_add_smul_ne_zero hdet) (Φ.weightedCoeff_add_one κ)
+    (fun δ' hδ' ↦
+      isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2
+        (Φ.det_shiftedLimitLoopAtBot_add_smul_ne_zero hdet δ' hδ')) (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atBot hκ) hζ hζper
     hM hC
 
@@ -219,7 +223,9 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_weightedCoeff {κ : ℝ → ℝ} 
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top
     (Φ.im_inner_shiftedLimitLoopAtTop_add_eq_zero δ) hμ hμν
-    (Φ.det_shiftedLimitLoopAtTop_sub_smul_ne_zero hdet) (Φ.weightedCoeff_add_one κ)
+    (fun δ' hδ' ↦
+      isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2
+        (Φ.det_shiftedLimitLoopAtTop_sub_smul_ne_zero hdet δ' hδ')) (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atTop hκ) hζ hζper
     hM hC hr
 
@@ -241,7 +247,9 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_weightedCoeff {κ : ℝ → ℝ} 
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top
     (Φ.im_inner_shiftedLimitLoopAtBot_add_eq_zero δ) hμ hμν
-    (Φ.det_shiftedLimitLoopAtBot_add_smul_ne_zero hdet) (Φ.weightedCoeff_add_one κ)
+    (fun δ' hδ' ↦
+      isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2
+        (Φ.det_shiftedLimitLoopAtBot_add_smul_ne_zero hdet δ' hδ')) (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atBot hκ) hζ hζper
     hM hC hr
 

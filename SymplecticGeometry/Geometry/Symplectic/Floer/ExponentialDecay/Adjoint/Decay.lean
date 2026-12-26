@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.ODE.ReturnMap
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Basic
 public import TauCeti.Analysis.Sobolev.Circle.LinearODE.DeterminantLine
 public import TauCeti.Analysis.Sobolev.Cylinder
@@ -80,8 +81,8 @@ adjoint field of `a` on the corresponding half-line `s ≤ -s₀`, then there is
 theorem exists_norm_le_mul_exp_atTop_of_reflectedAdjointCoeff_jet_eq_zero
     {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ : ℝ} (hμ : 0 ≤ μ)
-    (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ S t + δ • I • ContinuousLinearMap.id ℝ F) 1) : F →ₗ[ℝ] F)) ≠ 0)
+    (hdet : ∀ δ ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ S t + δ • I • ContinuousLinearMap.id ℝ F) 1)
     {a : ℝ × ℝ → F × F × F →L[ℝ] F} (hper : ∀ s t, a (s, t + 1) = a (s, t))
     (hlim : TendstoUniformlyOn (fun s t ↦ a (s, t))
       (fun t ↦ stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
@@ -111,8 +112,8 @@ adjoint field of `a` on the corresponding half-line `-s₀ ≤ s`, then there is
 theorem exists_norm_le_mul_exp_atBot_of_reflectedAdjointCoeff_jet_eq_zero
     {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ : ℝ} (hμ : 0 ≤ μ)
-    (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ S t - δ • I • ContinuousLinearMap.id ℝ F) 1) : F →ₗ[ℝ] F)) ≠ 0)
+    (hdet : ∀ δ ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ S t - δ • I • ContinuousLinearMap.id ℝ F) 1)
     {a : ℝ × ℝ → F × F × F →L[ℝ] F} (hper : ∀ s t, a (s, t + 1) = a (s, t))
     (hlim : TendstoUniformlyOn (fun s t ↦ a (s, t))
       (fun t ↦ stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
@@ -145,10 +146,10 @@ theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_e
     {Sp Sm : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     (hSp : ∀ t v w, (inner ℂ (Sp t v) w).im + (inner ℂ v (Sp t w)).im = 0)
     (hSm : ∀ t v w, (inner ℂ (Sm t v) w).im + (inner ℂ v (Sm t w)).im = 0) {μ : ℝ} (hμ : 0 ≤ μ)
-    (hdetp : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ Sp t + δ • I • ContinuousLinearMap.id ℝ F) 1) : F →ₗ[ℝ] F)) ≠ 0)
-    (hdetm : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ Sm t - δ • I • ContinuousLinearMap.id ℝ F) 1) : F →ₗ[ℝ] F)) ≠ 0)
+    (hdetp : ∀ δ ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ Sp t + δ • I • ContinuousLinearMap.id ℝ F) 1)
+    (hdetm : ∀ δ ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ Sm t - δ • I • ContinuousLinearMap.id ℝ F) 1)
     {a : ℝ × ℝ → F × F × F →L[ℝ] F} (hper : ∀ s t, a (s, t + 1) = a (s, t))
     (ha : ∀ z b c, a z (0, b, c) = b + I • c)
     (hB : ContDiff ℝ 1 fun z ↦ (a z).comp (inl ℝ F (F × F))) {K : ℝ≥0}
