@@ -29,10 +29,10 @@ converge, this file finds one subsequence along which each child falls in one of
   and the limit of its values is the value of the root sphere of `T` at `q`;
 * its point tends to a bubbling point of the affine chart, and the child is placed in a level or
   a neck of the tree grafted there, as
-  `exists_pos_forall_exists_strictMono_level_of_mem_affine_Z`
+  `exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z`
   (`BubblingPointChildren.lean`) says;
 * its point tends to a bubbling point of the chart at `∞`, and the child is placed as
-  `exists_pos_forall_exists_strictMono_level_of_mem_atInfty_Z`
+  `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z`
   says.
 
 ## Proof
@@ -112,10 +112,10 @@ Then there is one subsequence `φ` along which, for every `k`, one of the follow
   `v k` is the value of the root sphere of `T` at `q`;
 * `y k` tends to a bubbling point `z` of the affine chart, and, read in the affine chart, is
   placed in `SA z` and `T` as in the conclusion of
-  `exists_pos_forall_exists_strictMono_level_of_mem_affine_Z`;
+  `exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z`;
 * `y k` tends to the point of a bubbling point `z` of the chart at `∞`, and, read in that chart,
   is placed in `SB z` and `T` as in the conclusion of
-  `exists_pos_forall_exists_strictMono_level_of_mem_atInfty_Z`. -/
+  `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z`. -/
 theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧

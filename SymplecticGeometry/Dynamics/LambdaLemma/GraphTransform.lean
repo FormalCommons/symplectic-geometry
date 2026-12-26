@@ -53,6 +53,8 @@ strengthens it in both directions.
 * `SymplecticGeometry.BoxEstimates.mul_norm_snd_sub_le_and_norm_fst_sub_le`: the cone step. When
   `k S + ε ≤ m S`, `F` keeps the unstable cone `‖Δx‖ ≤ S ‖Δy‖` of differences of points of the
   box, and multiplies the unstable part of such a difference by at least `m`.
+* `SymplecticGeometry.BoxEstimates.lipschitzOnWith`: a map with the box estimates is Lipschitz on
+  the box, with the constant `k + ‖B‖ + 2 ε`.
 * `SymplecticGeometry.exists_forall_iterate_mem_graphIter`: for `k ≤ 1 ≤ m` and a slope bound
   `S` preserved by `F`, each point of the graph of the `n`-th map is `F^[n]` of a point of the
   graph of `g₀` whose iterates `F^[j]`, `j ≤ n`, stay in the box.
@@ -249,6 +251,30 @@ theorem BoxEstimates.mul_norm_snd_sub_le_and_norm_fst_sub_le (hF : BoxEstimates 
   mul_norm_snd_le_and_norm_fst_le (v := p - q) (w := F p - F q) hmS hS
     (by simpa using hF.norm_fst_sub_le p hp q hq) (by simpa using hF.norm_snd_sub_sub_le p hp q hq)
     (by simpa using hpq)
+
+/-- A map with the box estimates is Lipschitz on the box, for the sup norm of `Eₛ × Eᵤ`, with
+the constant `k + ‖B‖ + 2 ε`. -/
+theorem BoxEstimates.lipschitzOnWith (hF : BoxEstimates F r k ε B) :
+    LipschitzOnWith (k + ‖(B : Eᵤ →L[ℝ] Eᵤ)‖₊ + 2 * ε) F
+      (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) := by
+  refine LipschitzOnWith.of_dist_le_mul fun p hp q hq ↦ ?_
+  rw [dist_eq_norm, dist_eq_norm]
+  have h1 : ‖p.1 - q.1‖ ≤ ‖p - q‖ := norm_fst_le (p - q)
+  have h2 : ‖p.2 - q.2‖ ≤ ‖p - q‖ := norm_snd_le (p - q)
+  have hB : ‖B (p.2 - q.2)‖ ≤ ‖(B : Eᵤ →L[ℝ] Eᵤ)‖ * ‖p - q‖ :=
+    ((B : Eᵤ →L[ℝ] Eᵤ).le_opNorm _).trans (by gcongr)
+  have hx := hF.norm_fst_sub_le p hp q hq
+  have hy := (norm_sub_norm_le _ _).trans (hF.norm_snd_sub_sub_le p hp q hq)
+  have hk := k.coe_nonneg
+  have hε := ε.coe_nonneg
+  have hn := norm_nonneg (B : Eᵤ →L[ℝ] Eᵤ)
+  push_cast
+  refine norm_prod_le_iff.2 ⟨?_, ?_⟩ <;> simp only [Prod.fst_sub, Prod.snd_sub]
+  · nlinarith [mul_le_mul_of_nonneg_left h1 hk, mul_le_mul_of_nonneg_left h2 hε,
+      mul_nonneg hn (norm_nonneg (p - q)), mul_nonneg hε (norm_nonneg (p - q))]
+  · nlinarith [mul_le_mul_of_nonneg_left h1 hε, mul_le_mul_of_nonneg_left h2 hε,
+      mul_nonneg hk (norm_nonneg (p - q)), mul_nonneg hε (norm_nonneg (p - q))]
+
 
 /-- The orbits of the iterated graph transform stay in the box, for `k ≤ 1 ≤ m` and a slope bound
 `S` preserved by `F`: each point `(gₙ z, z)` of the graph of the `n`-th map over the ball of radius
