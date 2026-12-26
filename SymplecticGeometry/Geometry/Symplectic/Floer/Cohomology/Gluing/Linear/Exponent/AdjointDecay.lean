@@ -48,7 +48,7 @@ bounded on the strip, since it is continuous and has uniform limits at both ends
 `TauCeti.exists_forall_norm_le_of_tendstoUniformlyOn`), and its limits are the stationary
 fields of the shifted limit loops of shift `δ`. Shifting those once more by `±δ' i` gives the
 shifted loops of `δ - δ' ∈ [0, δ]`, which are nondegenerate by admissibility, so the rate
-`μ = δ` is allowed. An element of `H¹` is not needed beyond test sections: the jet of a test
+`μ = δ` is allowed. The hypothesis on `H¹` gives the one on test sections: the jet of a test
 section is an element of `H¹` (Tau Ceti's `TauCeti.CylinderSobolev.toLp_jet_mem_W1p`) on which
 the operator acts pointwise (`CylinderFrame.coeFn_weightedOperatorL`). The `Lᵖ` bound compares
 `η` with Tau Ceti's weight `TauCeti.StripSobolev.memLp_exp_neg_mul_abs_fst`.
