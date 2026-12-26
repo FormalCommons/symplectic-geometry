@@ -499,16 +499,15 @@ the cell (`PLCell.faceTopVertexEquiv`). -/
 private theorem isRealizedFace_top (P : (j : Y.ι) → (Y.cell j).PLTriangulation) (i : Y.ι) :
     IsRealizedFace ⊤ (P i) (P (Y.faceIdx i ⊤)) := by
   obtain ⟨c, hc⟩ := exists_realizes_eqToHom_cell P (Y.faceIdx_top i).symm
-  refine ⟨(P i).toPLCell.faceTopVertexEquiv.trans c,
-    OrderedTriangulation.realizes_iff.mpr fun x => ?_⟩
-  have hx : (triangulatedFaceIso ⊤ (P i) (P (Y.faceIdx i ⊤)) x : Y.cell (Y.faceIdx i ⊤)) =
-      eqToHom (congrArg Y.cell (Y.faceIdx_top i).symm) x.val := by
-    rw [triangulatedFaceIso_apply, Y.faceIso_top]
-    refine (ConcreteCategory.comp_apply _ _ _).trans ?_
-    rw [PLCell.coe_faceTopIso]
-  rw [hx, OrderedTriangulation.realizes_iff.mp hc, Equiv.coe_trans, Finsupp.mapDomain_comp,
-    PLCell.coe_faceTopVertexEquiv, ← PLCell.coe_faceTopIso (P i).toPLCell,
-    OrderedTriangulation.realizes_iff.mp (P i).toPLCell.realizes_faceTopIso x]
+  have hfun : ⇑(triangulatedFaceIso ⊤ (P i) (P (Y.faceIdx i ⊤))) =
+      ⇑(eqToHom (congrArg Y.cell (Y.faceIdx_top i).symm)) ∘ ⇑(P i).toPLCell.faceTopIso := by
+    funext x
+    rw [Function.comp_apply, PLCell.coe_faceTopIso, triangulatedFaceIso_apply, Y.faceIso_top]
+    exact (ConcreteCategory.comp_apply (Y.cell i).faceTopIso _ _).trans
+      (by rw [PLCell.coe_faceTopIso])
+  refine ⟨(P i).toPLCell.faceTopVertexEquiv.trans c, ?_⟩
+  rw [hfun, Equiv.coe_trans, PLCell.coe_faceTopVertexEquiv]
+  exact hc.comp (P i).toPLCell.realizes_faceTopIso
 
 /-- If the PL triangulations `P` at the image of a morphism `f : X ⟶ Y` are carried along
 `f.iso` from those of a triangulation `σ` of `X`, the face identifications of `Y` at these
@@ -530,43 +529,35 @@ private theorem isRealizedFace_map (f : X ⟶ Y) (σ : X.Triangulation)
           f.iso (X.faceIdx n s') (X.faceIso n s' (inv ((f.iso n).face s') y)) := by
     rw [hP n, hP (X.faceIdx n s')]
     obtain ⟨d, hd⟩ := (σ.plTriangulation n).exists_realizes_face_map (f.iso n) s'
-    refine ⟨d.symm.trans (σ.vertexEquiv n s'), OrderedTriangulation.realizes_iff.mpr fun x => ?_⟩
-    obtain ⟨z, rfl⟩ : ∃ z, (f.iso n).face s' z = x :=
-      ⟨inv ((f.iso n).face s') x, IsIso.inv_hom_id_apply ((f.iso n).face s') x⟩
-    set z' : (σ.cell n).face s' := ⟨z.val, z.property⟩
-    have h1 :=
-      (congrArg (fun p => ((σ.plTriangulation (X.faceIdx n s')).triangulation.e.symm p).val)
-        (σ.faceIso_apply_coe n s' z')).symm.trans
-        (OrderedTriangulation.realizes_iff.mp (σ.realizes_faceIso n s') z')
-    -- `hd` at `z`, read on the face of the triangulated cell, whose triangulation is that of the
-    -- restriction `PLTriangulation.face` by definition.
-    have h2 : ((((σ.plTriangulation n).map (f.iso n)).toPLCell.face
-          ((f.iso n).idxIso s')).triangulation.e.symm ((f.iso n).face s' z)).val =
-        Finsupp.mapDomain d
-          (((σ.plTriangulation n).toPLCell.face s').triangulation.e.symm z').val :=
-      OrderedTriangulation.realizes_iff.mp hd z
-    rw [IsIso.hom_inv_id_apply, PLCell.PLTriangulation.e_symm_map_apply_val, h2]
-    refine h1.trans (Eq.trans (congrArg (Finsupp.mapDomain · _) (funext fun v => ?_))
-      Finsupp.mapDomain_comp)
-    -- The right side is `σ.vertexEquiv n s' (d.symm (d v))` by `Function.comp_apply` and
-    -- `Equiv.trans_apply`, which `rw` cannot use here: the vertex types of the faces are equal
-    -- only after unfolding `PLTriangulation.face` and `PLTriangulation.map`.
-    exact congrArg (σ.vertexEquiv n s') (d.symm_apply_apply v).symm
+    obtain ⟨d', hd'⟩ := (σ.plTriangulation (X.faceIdx n s')).exists_realizes_map
+      (f.iso (X.faceIdx n s'))
+    have hfun : (fun y : (Y.cell (f.map n)).face ((f.iso n).idxIso s') =>
+          f.iso (X.faceIdx n s') (X.faceIso n s' (inv ((f.iso n).face s') y))) =
+        ⇑(f.iso (X.faceIdx n s')) ∘ ⇑(σ.faceIso n s') ∘ ⇑(inv ((f.iso n).face s')) :=
+      funext fun y => congrArg (f.iso (X.faceIdx n s')) (σ.faceIso_apply_coe n s' _).symm
+    rw [hfun]
+    -- `hd` is stated for the triangulation of `PLTriangulation.face`, and `σ.realizes_faceIso`
+    -- for that of the face of `PLTriangulation.toPLCell`: these are equal by the exposed
+    -- definition of `PLTriangulation.face`, which `exact` unfolds.
+    exact ⟨(d.symm.trans (σ.vertexEquiv n s')).trans d', hd'.comp ((σ.realizes_faceIso n s').comp
+      (hd.symm fun y => IsIso.inv_hom_id_apply ((f.iso n).face s') y))⟩
   obtain ⟨e, he⟩ := H
   obtain ⟨c, hc⟩ := exists_realizes_eqToHom_cell P (f.map_faceIdx n s')
-  refine ⟨e.trans c, OrderedTriangulation.realizes_iff.mpr fun x => ?_⟩
-  set y : (Y.cell (f.map n)).face ((f.iso n).idxIso s') := ⟨x.val, x.property⟩
-  have hx := ConcreteCategory.congr_hom (f.inv_face_comp_faceIso n s' =≫
-    (f.iso (X.faceIdx n s') ≫ eqToHom (congrArg Y.cell (f.map_faceIdx n s')))) y
-  simp only [Category.assoc, IsIso.inv_hom_id_assoc, eqToHom_trans, eqToHom_refl,
-    Category.comp_id, ConcreteCategory.comp_apply] at hx
-  have he' : ((P (f.map (X.faceIdx n s'))).triangulation.e.symm
-        (f.iso (X.faceIdx n s') (X.faceIso n s' (inv ((f.iso n).face s') y)))).val =
-      Finsupp.mapDomain e
-        (((P (f.map n)).toPLCell.face ((f.iso n).idxIso s')).triangulation.e.symm x).val :=
-    OrderedTriangulation.realizes_iff.mp he x
-  rw [triangulatedFaceIso_apply, ← hx, OrderedTriangulation.realizes_iff.mp hc, he',
-    Equiv.coe_trans, Finsupp.mapDomain_comp]
+  refine ⟨e.trans c, ?_⟩
+  have hfun : ⇑(triangulatedFaceIso ((f.iso n).idxIso s') (P (f.map n))
+        (P (Y.faceIdx (f.map n) ((f.iso n).idxIso s')))) =
+      ⇑(eqToHom (congrArg Y.cell (f.map_faceIdx n s'))) ∘
+        fun y : (Y.cell (f.map n)).face ((f.iso n).idxIso s') =>
+          f.iso (X.faceIdx n s') (X.faceIso n s' (inv ((f.iso n).face s') y)) := by
+    funext x
+    set y : (Y.cell (f.map n)).face ((f.iso n).idxIso s') := ⟨x.val, x.property⟩
+    have hx := ConcreteCategory.congr_hom (f.inv_face_comp_faceIso n s' =≫
+      (f.iso (X.faceIdx n s') ≫ eqToHom (congrArg Y.cell (f.map_faceIdx n s')))) y
+    simp only [Category.assoc, IsIso.inv_hom_id_assoc, eqToHom_trans, eqToHom_refl,
+      Category.comp_id, ConcreteCategory.comp_apply] at hx
+    exact (triangulatedFaceIso_apply _ _ _ x).trans hx.symm
+  rw [hfun, Equiv.coe_trans]
+  exact hc.comp he
 
 variable (f : X ⟶ Y) (hf : Function.Injective f.map) (σ : X.Triangulation)
   (hY : Y.HasCollaredCells)

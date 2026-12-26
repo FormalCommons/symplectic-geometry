@@ -53,6 +53,8 @@ an ordered triangulation commuting with its push-forward
   are inverse to each other.
 * `SymplecticGeometry.PLCell.PLTriangulation.e_symm_map_apply_val`: the barycentric coordinates of
   `f x` in the transport are those of `x` in `T`.
+* `SymplecticGeometry.PLCell.PLTriangulation.exists_realizes_map`: an equivalence of vertices
+  realizes `f` from the triangulation of `T` to that of its transport.
 * `SymplecticGeometry.PLCell.PLTriangulation.toPLCellMapIso_apply`: the isomorphism of the
   triangulated cells maps a point as `f` does.
 * `SymplecticGeometry.PLCell.PLTriangulation.toPLCellMapIso_idxIso`: it acts on strata by
@@ -125,6 +127,14 @@ theorem e_symm_map_apply_val (f : X ⟶ Y) (x : X) :
   change (T.triangulation.e.symm (f.toPLHomeomorph.toHomeomorph.symm (f x))).val = _
   congr 2
   exact f.toPLHomeomorph.toHomeomorph.symm_apply_eq.mpr (congrFun f.coe_toPLHomeomorph x).symm
+
+/-- The transport of `T` along `f` keeps the vertices of `T`, so an equivalence of vertices
+realizes `f` from the triangulation of `T` to that of `T.map f`. -/
+theorem exists_realizes_map (f : X ⟶ Y) :
+    ∃ d : T.triangulation.ι ≃ (T.map f).triangulation.ι,
+      T.triangulation.Realizes (T.map f).triangulation d f :=
+  ⟨Equiv.refl _, OrderedTriangulation.realizes_iff.mpr fun x =>
+    (T.e_symm_map_apply_val f x).trans Finsupp.mapDomain_id.symm⟩
 
 /-- The subcomplex of a stratum `t` in the transport of `T` along `f` is the subcomplex of
 `f.idxIso.symm t` in `T`. -/
