@@ -17,7 +17,8 @@ piecewise-linear homeomorphism, but it need not keep the strata of the cylinders
 end `1` are indexed by the faces of the triangulating complexes, and `f` need not map the open
 simplices of the triangulation of `X` onto those of `Y`. It does when `f` is realized by an
 equivalence `e` of the vertex types of the two triangulations, that is, when the barycentric
-coordinates of `f x` are those of `x`, pushed forward along `e`. Then `σ ↦ e '' σ` is an order
+coordinates of `f x` are those of `x`, pushed forward along `e`
+(`SymplecticGeometry.OrderedTriangulation.Realizes`). Then `σ ↦ e '' σ` is an order
 isomorphism of the faces of the triangulating complexes
 (`SymplecticGeometry.PLCell.Iso.faceOrderIso`), and the barycentric support of `f x` is the image
 of that of `x` (`SymplecticGeometry.PLCell.Iso.support_e_symm_apply_eq_map`), so
@@ -132,12 +133,12 @@ end CylinderIdx
 namespace Iso
 
 open AbstractSimplicialComplex
+open OrderedTriangulation (realizes_iff)
 
 section Cylinder
 
 variable (f : X ⟶ Y) (e : X.triangulation.ι ≃ Y.triangulation.ι)
-  (he : ∀ x, (Y.triangulation.e.symm (f x)).val =
-    Finsupp.mapDomain e (X.triangulation.e.symm x).val)
+  (he : X.triangulation.Realizes Y.triangulation e f)
 
 /-- The **cylinder** of an isomorphism of cells `f : X ⟶ Y` realized by an equivalence `e` of
 the vertices of the triangulations: the isomorphism `(x, t) ↦ (f x, t)` from the cylinder of `X`
@@ -145,8 +146,8 @@ to that of `Y`. Its map of indices sends `interval s` to `interval (f.idxIso s)`
 `atZero (f.idxIso s)` and `atOne σ` to `atOne (e '' σ)`. -/
 noncomputable def cylinder : X.cylinder ⟶ Y.cylinder where
   toPLHomeomorph := f.toPLHomeomorph.prod (OrderedTriangulation.PLHomeomorph.refl _)
-  idxIso := CylinderIdx.congr f.idxIso (faceOrderIso f e he)
-    (faceOrderIso_mem_subcomplex_iff f e he)
+  idxIso := CylinderIdx.congr f.idxIso (faceOrderIso f e (realizes_iff.mp he))
+    (faceOrderIso_mem_subcomplex_iff f e (realizes_iff.mp he))
   stratum_apply' p := by
     obtain ⟨x, t⟩ := p
     rw [OrderedTriangulation.PLHomeomorph.coe_prod, coe_toPLHomeomorph,
@@ -170,7 +171,7 @@ noncomputable def cylinder : X.cylinder ⟶ Y.cylinder where
       rw [hσ, CylinderIdx.congr_atOne]
       refine cylinderStratum_eq_atOne_iff.mpr ⟨h0, ?_⟩
       rw [faceOrderIso_apply_val, ← hsupp]
-      exact support_e_symm_apply_eq_map (φ := e.toEmbedding) f he x
+      exact support_e_symm_apply_eq_map (φ := e.toEmbedding) f (realizes_iff.mp he) x
 
 /-- The piecewise-linear homeomorphism of the cylinder of `f` is the product of that of `f` with
 the identity of `Δ¹`. -/
@@ -199,7 +200,8 @@ theorem snd_cylinder_apply (p : X.cylinder) : (cylinder f e he p).2 = p.2 := by
 and of the order isomorphism of faces given by `e`. -/
 theorem cylinder_idxIso :
     (cylinder f e he).idxIso =
-      CylinderIdx.congr f.idxIso (faceOrderIso f e he) (faceOrderIso_mem_subcomplex_iff f e he) :=
+      CylinderIdx.congr f.idxIso (faceOrderIso f e (realizes_iff.mp he))
+        (faceOrderIso_mem_subcomplex_iff f e (realizes_iff.mp he)) :=
   (rfl)
 
 @[simp]
@@ -215,7 +217,7 @@ theorem cylinder_idxIso_atZero (s : X.Idx) :
 @[simp]
 theorem cylinder_idxIso_atOne (σ : Face X.triangulation.K) :
     (cylinder f e he).idxIso (CylinderIdx.atOne σ) =
-      CylinderIdx.atOne (faceOrderIso f e he σ) :=
+      CylinderIdx.atOne (faceOrderIso f e (realizes_iff.mp he) σ) :=
   (rfl)
 
 @[simp]
@@ -233,7 +235,7 @@ theorem cylinder_idxIso_symm_atZero (s : Y.Idx) :
 @[simp]
 theorem cylinder_idxIso_symm_atOne (σ : Face Y.triangulation.K) :
     (cylinder f e he).idxIso.symm (CylinderIdx.atOne σ) =
-      CylinderIdx.atOne ((faceOrderIso f e he).symm σ) :=
+      CylinderIdx.atOne ((faceOrderIso f e (realizes_iff.mp he)).symm σ) :=
   (rfl)
 
 /-- The inverse of the cylinder of `f` sends `(y, t)` to `(f⁻¹ y, t)`. -/
@@ -251,22 +253,24 @@ theorem snd_inv_cylinder_apply (p : Y.cylinder) : (inv (cylinder f e he) p).2 = 
 inverse of `e`. -/
 @[simp]
 theorem inv_cylinder :
-    inv (cylinder f e he) = cylinder (inv f) e.symm (e_symm_inv_apply_val f e he) :=
+    inv (cylinder f e he) = cylinder (inv f) e.symm
+      (realizes_iff.mpr (e_symm_inv_apply_val f e (realizes_iff.mp he))) :=
   ConcreteCategory.hom_ext _ _ fun p => by rw [inv_cylinder_apply, cylinder_apply]
 
 /-- The cylinder of the identity of a cell, realized by the identity of its vertices, is the
 identity of its cylinder. -/
 @[simp]
 theorem cylinder_id (X : PLCell.{u}) :
-    cylinder (𝟙 X) (Equiv.refl _) (fun x => by simp) = 𝟙 X.cylinder :=
+    cylinder (𝟙 X) (Equiv.refl _) (realizes_iff.mpr fun x => by simp) = 𝟙 X.cylinder :=
   ConcreteCategory.hom_ext _ _ fun p => by rw [cylinder_apply]; simp
 
 /-- The cylinder of a composite of isomorphisms of cells, realized by the composite of the
 equivalences of vertices, is the composite of their cylinders. -/
 theorem cylinder_comp (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.triangulation.ι)
-    (he' : ∀ y, (Z.triangulation.e.symm (g y)).val =
-      Finsupp.mapDomain e' (Y.triangulation.e.symm y).val) :
-    cylinder (f ≫ g) (e.trans e') (e_symm_comp_apply_val f e he g e' he') =
+    (he' : Y.triangulation.Realizes Z.triangulation e' g) :
+    cylinder (f ≫ g) (e.trans e')
+        (realizes_iff.mpr (e_symm_comp_apply_val f e (realizes_iff.mp he) g e'
+          (realizes_iff.mp he'))) =
       cylinder f e he ≫ cylinder g e' he' :=
   ConcreteCategory.hom_ext _ _ fun p => by
     rw [cylinder_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, cylinder_apply,
@@ -300,13 +304,17 @@ coordinate of a point and its second coordinate in `Δ¹`. -/
 noncomputable def cylinderFaceFaceIso :
     ((X.face s).face t).cylinder ⟶ (X.face t.val).cylinder :=
   Iso.cylinder (X.faceFaceIso s t) (X.faceFaceVertexEquiv s t)
-    (by rw [coe_faceFaceVertexEquiv]; exact X.face_e_symm_faceFaceIso_val s t)
+    (by
+      rw [OrderedTriangulation.realizes_iff, coe_faceFaceVertexEquiv]
+      exact X.face_e_symm_faceFaceIso_val s t)
 
 /-- `cylinderFaceFaceIso` is the cylinder of `faceFaceIso`. -/
 theorem cylinderFaceFaceIso_def :
     X.cylinderFaceFaceIso s t =
       Iso.cylinder (X.faceFaceIso s t) (X.faceFaceVertexEquiv s t)
-        (by rw [coe_faceFaceVertexEquiv]; exact X.face_e_symm_faceFaceIso_val s t) :=
+        (by
+          rw [OrderedTriangulation.realizes_iff, coe_faceFaceVertexEquiv]
+          exact X.face_e_symm_faceFaceIso_val s t) :=
   (rfl)
 
 @[simp]

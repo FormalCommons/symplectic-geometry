@@ -144,11 +144,9 @@ structure Triangulation (Y : MFSet.{u}) where
     ((plTriangulation i).toPLCell.face s).triangulation.ι ≃
       (plTriangulation (Y.faceIdx i s)).toPLCell.triangulation.ι
   /-- The equivalence `vertexEquiv i s` realizes the face identification at `s`. -/
-  e_symm_faceIso_apply_val : ∀ i s x,
-    ((plTriangulation (Y.faceIdx i s)).toPLCell.triangulation.e.symm
-        (triangulatedFaceIso plTriangulation i s x)).val =
-      Finsupp.mapDomain (vertexEquiv i s)
-        (((plTriangulation i).toPLCell.face s).triangulation.e.symm x).val
+  realizes_faceIso : ∀ i s, ((plTriangulation i).toPLCell.face s).triangulation.Realizes
+    (plTriangulation (Y.faceIdx i s)).toPLCell.triangulation (vertexEquiv i s)
+    (triangulatedFaceIso plTriangulation i s)
 
 namespace Triangulation
 
@@ -164,8 +162,8 @@ abbrev cellIso (i : Y.ι) : Y.cell i ⟶ τ.cell i :=
   (τ.plTriangulation i).isoToPLCell
 
 /-- The face identification `Y.faceIso i s`, read between the triangulated cells of `τ`. The
-field `e_symm_faceIso_apply_val` of `τ` says that `τ.vertexEquiv i s` realizes it, in the form
-that `PLCell.Iso.cylinder` and `PLCell.Iso.subdivision` take. -/
+field `realizes_faceIso` of `τ` says that `τ.vertexEquiv i s` realizes it
+(`OrderedTriangulation.Realizes`), as `PLCell.Iso.cylinder` asks. -/
 abbrev faceIso (i : Y.ι) (s : (Y.cell i).Idx) : (τ.cell i).face s ⟶ τ.cell (Y.faceIdx i s) :=
   triangulatedFaceIso τ.plTriangulation i s
 
@@ -185,7 +183,8 @@ theorem ext {τ τ' : Y.Triangulation} (h : τ.plTriangulation = τ'.plTriangula
   obtain rfl : T = T' := h
   obtain rfl : e = e' := funext fun i => funext fun s => Equiv.ext fun v => DFunLike.congr_fun
     (PLCell.Iso.vertexMap_unique (φ := (e i s).toEmbedding) (ψ := (e' i s).toEmbedding)
-      (triangulatedFaceIso T i s) (he i s) (he' i s)) v
+      (triangulatedFaceIso T i s) (OrderedTriangulation.realizes_iff.mp (he i s))
+      (OrderedTriangulation.realizes_iff.mp (he' i s))) v
   rfl
 
 /-- A triangulation of an MF-set is **ordered** when each equivalence of vertices that realizes a
@@ -239,8 +238,9 @@ def subdivision : Y.Triangulation where
   plTriangulation := τ.subdivisionPLTriangulation
   vertexEquiv i s := ((τ.cell i).subdivisionFaceVertexEquiv s).trans
     (PLCell.Iso.subdivisionVertexEquiv (τ.faceIso i s) (τ.vertexEquiv i s)
-      (τ.e_symm_faceIso_apply_val i s))
-  e_symm_faceIso_apply_val i s (x : (τ.cell i).subdivision.face s) := by
+      (OrderedTriangulation.realizes_iff.mp (τ.realizes_faceIso i s)))
+  realizes_faceIso i s := OrderedTriangulation.realizes_iff.mpr fun
+      (x : (τ.cell i).subdivision.face s) => by
     -- The goal, stated on the cells triangulated by `subdivisionPLTriangulation`, restated on
     -- the subdivided cells `PLCell.subdivision`, which they are by definition, so that the lemmas
     -- about subdivisions rewrite it.
@@ -248,7 +248,7 @@ def subdivision : Y.Triangulation where
         (triangulatedFaceIso τ.subdivisionPLTriangulation i s x)).val =
       Finsupp.mapDomain (((τ.cell i).subdivisionFaceVertexEquiv s).trans
           (PLCell.Iso.subdivisionVertexEquiv (τ.faceIso i s) (τ.vertexEquiv i s)
-            (τ.e_symm_faceIso_apply_val i s)))
+            (OrderedTriangulation.realizes_iff.mp (τ.realizes_faceIso i s))))
         (((τ.cell i).subdivision.face s).triangulation.e.symm x).val
     rw [triangulatedFaceIso_subdivisionPLTriangulation_apply,
       PLCell.Iso.e_symm_subdivision_apply_val, PLCell.e_symm_subdivisionFaceIso_apply_val,
@@ -274,7 +274,7 @@ theorem subdivision_cellIso (i : Y.ι) :
 theorem subdivision_vertexEquiv (i : Y.ι) (s : (Y.cell i).Idx) :
     τ.subdivision.vertexEquiv i s = ((τ.cell i).subdivisionFaceVertexEquiv s).trans
       (PLCell.Iso.subdivisionVertexEquiv (τ.faceIso i s) (τ.vertexEquiv i s)
-        (τ.e_symm_faceIso_apply_val i s)) :=
+        (OrderedTriangulation.realizes_iff.mp (τ.realizes_faceIso i s))) :=
   (rfl)
 
 /-- The face identifications of the subdivision of `τ` are the isomorphisms from the face of a
@@ -310,7 +310,7 @@ its proper faces.** Let `P j` be a PL triangulation of the cell `Y.cell j` for e
 and fix an index `i`. Suppose that for each proper stratum `s` of `Y.cell i` the triangulation
 `P (Y.faceIdx i s)` is chain-stratified, and that each of its face identifications at a proper
 stratum `u` is realized by an equivalence of vertices, as in the field
-`MFSet.Triangulation.e_symm_faceIso_apply_val`. Carry `P (Y.faceIdx i s)` to the face of
+`MFSet.Triangulation.realizes_faceIso`. Carry `P (Y.faceIdx i s)` to the face of
 `Y.cell i` at `s` along the inverse of `Y.faceIso i s`. Then some chain-stratified PL
 triangulation `B` of the boundary of `Y.cell i` restricts to these triangulations of the faces:
 for each proper stratum `s`, an equivalence of vertices carries the complex of the triangulation
@@ -327,9 +327,9 @@ theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
     (hv : ∀ s < ⊤, ∀ u < ⊤,
       ∃ e : ((P (Y.faceIdx i s)).toPLCell.face u).triangulation.ι ≃
           (P (Y.faceIdx (Y.faceIdx i s) u)).toPLCell.triangulation.ι,
-        ∀ x, ((P (Y.faceIdx (Y.faceIdx i s) u)).toPLCell.triangulation.e.symm
-            (triangulatedFaceIso P (Y.faceIdx i s) u x)).val =
-          Finsupp.mapDomain e (((P (Y.faceIdx i s)).toPLCell.face u).triangulation.e.symm x).val) :
+        ((P (Y.faceIdx i s)).toPLCell.face u).triangulation.Realizes
+          (P (Y.faceIdx (Y.faceIdx i s) u)).toPLCell.triangulation e
+          (triangulatedFaceIso P (Y.faceIdx i s) u)) :
     ∃ B : (Y.cell i).BoundaryPLTriangulation, B.IsChainStratified ∧
       (PLCell.BoundaryPLTriangulation.equivLowerSetIio B).RestrictsTo
         fun s => (P (Y.faceIdx i s)).map (inv (Y.faceIso i s)) := by
@@ -365,10 +365,9 @@ theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
   obtain ⟨d, hd⟩ := hface _ _ huu
   -- The vertices of the triangulations of two cells of `Y` with equal indices.
   have key : ∀ k k' (h : k = k'), ∃ c : (P k).triangulation.ι ≃ (P k').triangulation.ι,
-      ∀ a, ((P k').triangulation.e.symm (eqToHom (congrArg Y.cell h) a)).val =
-        Finsupp.mapDomain c ((P k).triangulation.e.symm a).val := by
+      (P k).triangulation.Realizes (P k').triangulation c (eqToHom (congrArg Y.cell h)) := by
     rintro k _ rfl
-    exact ⟨Equiv.refl _, fun a => by simp⟩
+    exact ⟨Equiv.refl _, OrderedTriangulation.realizes_iff.mpr fun a => by simp⟩
   obtain ⟨c, hc⟩ := key _ _ (Y.faceIdx_faceIdx i s t')
   -- `Q.face u` has, by definition (`PLTriangulation.face`), the triangulation of the face of the
   -- cell `Q.toPLCell` at `u`, on which `hv` is stated; the composite below and the last two steps
@@ -382,10 +381,11 @@ theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
   simp only [ConcreteCategory.comp_apply] at hpt
   have h1 := PLCell.PLTriangulation.e_symm_map_apply_val (P (Y.faceIdx i t'.val))
     (inv (Y.faceIso i t'.val)) (Y.faceIso i t'.val ((Y.cell i).faceFaceIso s t' w))
-  rw [IsIso.hom_inv_id_apply, ← hpt, hc] at h1
+  rw [IsIso.hom_inv_id_apply, ← hpt, OrderedTriangulation.realizes_iff.mp hc] at h1
   set z' : Q.toPLCell.face u' := PLCell.Iso.face φ t' w
   have h2 := (congrArg (fun a => ((P _).triangulation.e.symm a).val)
-    (triangulatedFaceIso_apply P _ u' z')).symm.trans (heu z')
+    (triangulatedFaceIso_apply P _ u' z')).symm.trans
+      (OrderedTriangulation.realizes_iff.mp heu z')
   have h3 := hd z z' (by simp [z', w, PLCell.Iso.face_apply_coe])
   refine h1.trans ((congrArg (Finsupp.mapDomain c) h2).trans ?_)
   refine (congrArg (fun a => Finsupp.mapDomain c (Finsupp.mapDomain eu a)) h3).trans ?_

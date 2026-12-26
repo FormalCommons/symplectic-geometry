@@ -331,14 +331,14 @@ at `V` to the cylinder of the standard simplex of dimension `V.card - 1`. It is 
 def cylinderSimplexFaceIso (n : ℕ) (V : (simplex.{u} n).Idx) :
     ((simplex.{u} n).face V).cylinder ⟶ (simplex.{u} (V.val.card - 1)).cylinder :=
   Iso.cylinder (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
-    (simplex_e_symm_simplexFaceIso_val V)
+    (OrderedTriangulation.realizes_iff.mpr (simplex_e_symm_simplexFaceIso_val V))
 
 /-- `cylinderSimplexFaceIso n V` is the cylinder of `simplexFaceIso n V`, realized by
 `simplexFaceVertexIso V`. -/
 theorem cylinderSimplexFaceIso_def (n : ℕ) (V : (simplex.{u} n).Idx) :
     cylinderSimplexFaceIso n V =
       Iso.cylinder (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
-        (simplex_e_symm_simplexFaceIso_val V) :=
+        (OrderedTriangulation.realizes_iff.mpr (simplex_e_symm_simplexFaceIso_val V)) :=
   (rfl)
 
 variable (V : (simplex.{u} n).Idx)
