@@ -38,7 +38,10 @@ first two derivatives are bounded and Lipschitz on `K`
 on `T`, `K` and a bound `B` on `DG₀`, `DG₁` and `D²G₁` at `x`, for which the differences of the
 two composites at `x` and of their first two derivatives have norms with sum at most
 `C (‖G₁ x - G₀ x‖ + ‖DG₁(x) - DG₀(x)‖ + ‖D²G₁(x) - D²G₀(x)‖)`
-(`SymplecticGeometry.exists_norm_comp_sub_comp_add_le`).
+(`SymplecticGeometry.exists_norm_comp_sub_comp_add_le`). The case where `G₀ = A` is continuous
+linear into a product `F' × H'` and `G₁ = A + (0, v)` moves it in the second factor needs only
+bounds on `v`: the sum is then at most `C (‖v x‖ + ‖Dv(x)‖ + ‖D²v(x)‖)` once
+`‖Dv(x)‖, ‖D²v(x)‖ ≤ 1` (`SymplecticGeometry.exists_norm_comp_add_inr_sub_comp_add_le`).
 
 For a function `H : 𝕜 × 𝕜 → G` of two coordinates and `φ : E → 𝕜 × 𝕜`, the bounds are taken
 component by component instead: if the first derivatives of `φ.1` and `φ.2` at `x` have norms
@@ -449,6 +452,87 @@ theorem exists_norm_comp_sub_comp_add_le {T : F' → G'} {K : Set F'} (hK : IsCo
   have : 0 ≤ (2 * M₁ + 2 * M₂ * B) * a + (L₀ + 2 * L₁ * B + L₂ * B ^ 2 + M₁) * b +
       (L₀ + 2 * L₁ * B + L₂ * B ^ 2 + M₁ + 2 * M₂ * B) * c := by positivity
   linarith
+
+open scoped Topology in
+/-- **A linear map moved in its second factor, up to second order.** Over `ℝ` or `ℂ`, let
+`T : F' × H' → G'` be `C³` at every point of a compact set `K`, and `A : E' →L F' × H'`. There
+is `C` such that, whenever `v : E' → H'` is `C²` at `x`, with `‖Dv(x)‖ ≤ 1` and `‖D²v(x)‖ ≤ 1`,
+and `A x` and `A x + (0, v x)` lie in `K`, the differences of `y ↦ T (A y + (0, v y))` and
+`T ∘ A` at `x` and of their first and second derivatives there have norms whose sum is at most
+`C (‖v x‖ + ‖Dv(x)‖ + ‖D²v(x)‖)`. This is `exists_norm_comp_sub_comp_add_le` for
+`G₀ = A` and `G₁ = A + (0, v)`. -/
+theorem exists_norm_comp_add_inr_sub_comp_add_le {H' : Type*} [NormedAddCommGroup H']
+    [NormedSpace 𝕂 H'] {T : F' × H' → G'} {K : Set (F' × H')} (hK : IsCompact K)
+    (hT : ∀ y ∈ K, ContDiffAt 𝕂 3 T y) (A : E' →L[𝕂] F' × H') :
+    ∃ C, ∀ (x : E') (v : E' → H'), ContDiffAt 𝕂 2 v x → A x ∈ K → A x + (0, v x) ∈ K →
+      ‖fderiv 𝕂 v x‖ ≤ 1 → ‖fderiv 𝕂 (fderiv 𝕂 v) x‖ ≤ 1 →
+      ‖T (A x + (0, v x)) - T (A x)‖ +
+          ‖fderiv 𝕂 (fun y ↦ T (A y + (0, v y))) x - fderiv 𝕂 (T ∘ A) x‖ +
+          ‖fderiv 𝕂 (fderiv 𝕂 (fun y ↦ T (A y + (0, v y)))) x -
+            fderiv 𝕂 (fderiv 𝕂 (T ∘ A)) x‖ ≤
+        C * (‖v x‖ + ‖fderiv 𝕂 v x‖ + ‖fderiv 𝕂 (fderiv 𝕂 v) x‖) := by
+  obtain ⟨C₁, hC₁⟩ := exists_norm_comp_sub_comp_add_le (E' := E') hK hT (‖A‖ + 1)
+  refine ⟨max C₁ 0, fun x v hv hA hAv hv1 hv2 ↦ ?_⟩
+  set j := ContinuousLinearMap.inr 𝕂 F' H'
+  set G₁ : E' → F' × H' := fun y ↦ A y + j (v y)
+  have hG₁ : (fun y ↦ T (A y + (0, v y))) = T ∘ G₁ := by
+    funext y
+    simp [G₁, j]
+  rw [hG₁]
+  have hj : ‖j‖ ≤ 1 := ContinuousLinearMap.norm_inr_le_one 𝕂 F' H'
+  set L := ContinuousLinearMap.compL 𝕂 E' H' (F' × H') j
+  have hL : ‖L‖ ≤ 1 :=
+    (ContinuousLinearMap.le_opNorm _ _).trans <| (mul_le_mul_of_nonneg_right
+      (ContinuousLinearMap.norm_compL_le 𝕂 E' H' (F' × H')) (norm_nonneg _)).trans <|
+      by simpa using hj
+  have hvd : ∀ᶠ y in 𝓝 x, DifferentiableAt 𝕂 v y :=
+    (hv.eventually (by simp)).mono fun y hy ↦ hy.differentiableAt (by simp)
+  -- the derivatives of `A` and `G₁`
+  have hdG₁ : fderiv 𝕂 G₁ =ᶠ[𝓝 x] fun y ↦ A + L (fderiv 𝕂 v y) := by
+    filter_upwards [hvd] with y hy
+    exact (A.hasFDerivAt.add (j.hasFDerivAt.comp y hy.hasFDerivAt)).fderiv
+  have hdG₁x : fderiv 𝕂 G₁ x = A + L (fderiv 𝕂 v x) := hdG₁.eq_of_nhds
+  have hddG₁ : fderiv 𝕂 (fderiv 𝕂 G₁) x = L.comp (fderiv 𝕂 (fderiv 𝕂 v) x) := by
+    rw [hdG₁.fderiv_eq]
+    exact ((hasFDerivAt_const _ _).add (L.hasFDerivAt.comp _
+      (((hv.fderiv_right (m := 1) (by norm_num)).differentiableAt
+        (by norm_num)).hasFDerivAt))).fderiv.trans (zero_add _)
+  have hddA : fderiv 𝕂 (fderiv 𝕂 A) x = 0 := by
+    rw [show fderiv 𝕂 A = fun _ ↦ A from funext fun _ ↦ A.fderiv, fderiv_const_apply]
+  have hD₁ : ‖fderiv 𝕂 G₁ x‖ ≤ ‖A‖ + 1 := by
+    rw [hdG₁x]
+    calc _ ≤ ‖A‖ + ‖L‖ * ‖fderiv 𝕂 v x‖ :=
+          (norm_add_le _ _).trans (add_le_add le_rfl (L.le_opNorm _))
+      _ ≤ ‖A‖ + 1 * 1 := by gcongr
+      _ = _ := by rw [mul_one]
+  have hS₁ : ‖fderiv 𝕂 (fderiv 𝕂 G₁) x‖ ≤ ‖A‖ + 1 := by
+    rw [hddG₁]
+    calc _ ≤ ‖L‖ * ‖fderiv 𝕂 (fderiv 𝕂 v) x‖ := L.opNorm_comp_le _
+      _ ≤ 1 * 1 := by gcongr
+      _ ≤ ‖A‖ + 1 := by simp
+  have h := hC₁ x A G₁ A.contDiff.contDiffAt
+    (A.contDiff.contDiffAt.add (j.contDiff.contDiffAt.comp _ hv))
+    hA (by simpa [G₁, j] using hAv) (by rw [A.fderiv]; linarith [norm_nonneg A]) hD₁ hS₁
+  -- the differences of `G₁` and `A` are bounded by `v` and its derivatives
+  have hdiff : ‖G₁ x - A x‖ + ‖fderiv 𝕂 G₁ x - fderiv 𝕂 A x‖ +
+      ‖fderiv 𝕂 (fderiv 𝕂 G₁) x - fderiv 𝕂 (fderiv 𝕂 A) x‖ ≤
+      ‖v x‖ + ‖fderiv 𝕂 v x‖ + ‖fderiv 𝕂 (fderiv 𝕂 v) x‖ := by
+    rw [hdG₁x, hddG₁, hddA, A.fderiv]
+    simp only [G₁, add_sub_cancel_left]
+    gcongr
+    · exact (j.le_opNorm _).trans (by simpa using mul_le_mul_of_nonneg_right hj (norm_nonneg _))
+    · exact (L.le_opNorm _).trans
+        (by simpa using mul_le_mul_of_nonneg_right hL (norm_nonneg (fderiv 𝕂 v x)))
+    · calc _ = ‖L.comp (fderiv 𝕂 (fderiv 𝕂 v) x)‖ := congrArg norm (sub_zero _)
+        _ ≤ ‖L‖ * ‖fderiv 𝕂 (fderiv 𝕂 v) x‖ := L.opNorm_comp_le _
+        _ ≤ 1 * ‖fderiv 𝕂 (fderiv 𝕂 v) x‖ := by gcongr
+        _ = _ := one_mul _
+  calc _ ≤ C₁ * (‖G₁ x - A x‖ + ‖fderiv 𝕂 G₁ x - fderiv 𝕂 A x‖ +
+        ‖fderiv 𝕂 (fderiv 𝕂 G₁) x - fderiv 𝕂 (fderiv 𝕂 A) x‖) := h
+    _ ≤ max C₁ 0 * (‖G₁ x - A x‖ + ‖fderiv 𝕂 G₁ x - fderiv 𝕂 A x‖ +
+        ‖fderiv 𝕂 (fderiv 𝕂 G₁) x - fderiv 𝕂 (fderiv 𝕂 A) x‖) :=
+      mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
+    _ ≤ _ := mul_le_mul_of_nonneg_left hdiff (le_max_right _ _)
 
 end RCLike
 
