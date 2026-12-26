@@ -35,18 +35,28 @@ the centre and the points are read through `w ↦ 1 / w`.
 The three cases are those of
 `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_some`
 (`ChildNeck.lean`), applied to a chart limit and `S`: to `L.affine` with the inclusion of `ℂ` in
-the Riemann sphere (the action of the identity of `GL (Fin 2) ℂ`) as chart, and to `L.atInfty`
-with `OnePoint.invChart.symm`, a Möbius transformation by `OnePoint.invChart_symm_eq_smul`. The
+the Riemann sphere (the action of the identity of `GL (Fin 2) ℂ`) as chart and
+`OnePoint.affineChart` as its inverse, and to `L.atInfty` with `OnePoint.invChart.symm`, a Möbius
+transformation by `OnePoint.invChart_symm_eq_smul`, and its inverse `OnePoint.invChart`. The
 centres of a level converge to its point (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_center`);
 at the root of `S`, whose centres are `0` and whose scales are `1`, the composed centre is the
 centre of the level itself. In the chart at `∞`, `z ≠ 0`, so `w ↦ 1 / w` is continuous at `z`
 (`TauCeti.Complex.contDiffAt_realChart_inv`).
 
+## Main definitions
+
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`: moving points of the plane are
+  seen at a level of a family of levels `S`, in the neck above a level of `S` other than its root,
+  or in the neck above its root, read in a tree `T` through a map `f` of levels; how the root neck
+  sits in `T` depends on the chart, and is a parameter.
+
 ## Main results
 
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_mem_Z`:
-  the three cases for a bubbling point of a chart limit read through any Möbius chart, the common
-  step of the next two results;
+  the three cases for a bubbling point of a chart limit read through any Möbius chart;
+* `exists_pos_forall_exists_strictMono_comp_level_of_mem_Z`: the same along a further
+  subsequence of any subsequence, for points given in the Riemann sphere and read through an
+  inverse of the Möbius chart near the bubbling point, the common step of the next two results;
 * `exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z`:
   for children whose points, given in the Riemann sphere, tend to a bubbling point `z` of the
   affine chart along a subsequence, along one further subsequence every such child is seen at a
@@ -56,9 +66,11 @@ centre of the level itself. In the chart at `∞`, `z ≠ 0`, so `w ↦ 1 / w` i
 * `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z`:
   the same at a bubbling point of the chart at `∞`, with the root neck read in the affine chart.
 
-Both apply the first result to the limit and the tree read along the subsequence
-(`SphereBubbleTreeLimit.compStrictMono`, `TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`),
-whose readings at a level are those of the tree at the steps of the subsequence.
+The step along a subsequence applies the first result to the limit and the tree read along the
+subsequence (`SymplecticGeometry.Floer.ChartBubbleTreeLimit.compStrictMono`,
+`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`), whose readings at a level are those of
+the tree at the steps of the subsequence
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff`).
 
 ## References
 
@@ -72,6 +84,93 @@ open Filter Function Metric OnePoint Set Topology TauCeti NodalGluing
 open Complex (equivRealProdCLM)
 open SymplecticGeometry (IsConvergentRoot)
 open scoped Manifold TauCeti.ComplexManifold
+
+namespace TauCeti.SmoothTwoForm.BubbleTreeLevels
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I (⊤ : ℕ∞) M] {F : Type*} [NormedAddCommGroup F] {ω : SmoothTwoForm I M}
+  {Ks Kt : ℕ → ℝ × ℝ → M → ℝ} {J₀ : SmoothAlmostComplexStructure I M} {e : M → F}
+  {u : ℕ → ℝ × ℝ → M} {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ}
+  {ε₀ : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ} (S : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
+  {p : ℝ × ℝ} (T : SymplecticGeometry.Floer.BubbleLevelTree p) (U : T.ι → OnePoint ℂ → M)
+  (f : S.ι → T.ι)
+
+/-- **A moving point placed at a level or in a neck of a tree that carries the levels `S`.** Let
+`f` send the levels of `S` to those of a tree `T` with spheres `U`. Points `Y n` of the plane, read
+along the subsequence `φ`, with a limit `v` of values, are placed in `T` when one of the following
+holds:
+
+* their readings at a level `i` of `S` tend to a point `q` that is not a bubbling point of `i`,
+  and `v` is the value of the sphere of `f i` at `q`;
+* the condition `R` holds, their readings at the root of `S` tend to `∞`, and `v` is the value at
+  `∞` of the sphere of `f S.root`: the points fall in the neck above the root of `S`;
+* for a level `j` of `S` with parent `i`, the level `f j` of `T` is a child of `f i` found at
+  `S.w j`; the readings of the points at `i` and the centres `S.s' j` of `j` tend to `S.w j`, the
+  readings at `j` tend to `∞`, and `v` is the value at `S.w j` of the sphere of `f i`, which is
+  also the value at `∞` of the sphere of `f j`: the points fall in the neck above `f j`.
+
+The condition `R` says how the neck above the root of `S` sits in `T`; it depends on the chart in
+which `S` reads the points. -/
+def IsLevelOrNeckLimit (φ : ℕ → ℕ) (Y : ℕ → ℝ × ℝ) (v : M) (R : Prop) : Prop :=
+  (∃ i, ∃ q ∉ S.Z i, Tendsto (fun n ↦ S.levelCoord i (φ n) (Y (φ n))) atTop (𝓝 q) ∧
+      v = U (f i) (equivRealProdCLM.symm q)) ∨
+    (R ∧ Tendsto (fun n ↦ ‖S.levelCoord S.root (φ n) (Y (φ n))‖) atTop atTop ∧
+      v = U (f S.root) ∞) ∨
+    ∃ i j, S.parent j = Option.some i ∧ T.parent (f j) = Option.some (f i) ∧
+      T.w (f j) = S.w j ∧
+      Tendsto (fun n ↦ S.levelCoord i (φ n) (Y (φ n))) atTop (𝓝 (S.w j)) ∧
+      Tendsto (fun n ↦ S.s' j (φ n)) atTop (𝓝 (S.w j)) ∧
+      Tendsto (fun n ↦ ‖S.levelCoord j (φ n) (Y (φ n))‖) atTop atTop ∧
+      v = U (f i) (equivRealProdCLM.symm (S.w j)) ∧ v = U (f j) ∞
+
+variable {S T U f} {φ : ℕ → ℕ} {Y : ℕ → ℝ × ℝ} {v : M} {R R' : Prop}
+
+/-- The three cases of `IsLevelOrNeckLimit`. -/
+theorem isLevelOrNeckLimit_iff :
+    S.IsLevelOrNeckLimit T U f φ Y v R ↔
+      (∃ i, ∃ q ∉ S.Z i, Tendsto (fun n ↦ S.levelCoord i (φ n) (Y (φ n))) atTop (𝓝 q) ∧
+          v = U (f i) (equivRealProdCLM.symm q)) ∨
+        (R ∧ Tendsto (fun n ↦ ‖S.levelCoord S.root (φ n) (Y (φ n))‖) atTop atTop ∧
+          v = U (f S.root) ∞) ∨
+        ∃ i j, S.parent j = Option.some i ∧ T.parent (f j) = Option.some (f i) ∧
+          T.w (f j) = S.w j ∧
+          Tendsto (fun n ↦ S.levelCoord i (φ n) (Y (φ n))) atTop (𝓝 (S.w j)) ∧
+          Tendsto (fun n ↦ S.s' j (φ n)) atTop (𝓝 (S.w j)) ∧
+          Tendsto (fun n ↦ ‖S.levelCoord j (φ n) (Y (φ n))‖) atTop atTop ∧
+          v = U (f i) (equivRealProdCLM.symm (S.w j)) ∧ v = U (f j) ∞ :=
+  Iff.rfl
+
+/-- A placement persists when the condition on the root neck is weakened. -/
+theorem IsLevelOrNeckLimit.mono (h : S.IsLevelOrNeckLimit T U f φ Y v R) (hR : R → R') :
+    S.IsLevelOrNeckLimit T U f φ Y v R' := by
+  rw [isLevelOrNeckLimit_iff] at h ⊢
+  exact h.imp_right <| Or.imp_left fun ⟨hr, hn, hv⟩ ↦ ⟨hR hr, hn, hv⟩
+
+/-- **A placement persists along further subsequences**, with a condition on the root neck that
+the original one gives along them. -/
+theorem IsLevelOrNeckLimit.comp (h : S.IsLevelOrNeckLimit T U f φ Y v R) {χ : ℕ → ℕ}
+    (hχ : Tendsto χ atTop atTop) (hR : R → R') :
+    S.IsLevelOrNeckLimit T U f (φ ∘ χ) Y v R' := by
+  rw [isLevelOrNeckLimit_iff] at h ⊢
+  rcases h with ⟨i, q, hq, hi, hv⟩ | ⟨hr, hn, hv⟩ | ⟨i, j, hij, hp, hw, hi, hs, hj, hv₁, hv₂⟩
+  · exact .inl ⟨i, q, hq, hi.comp hχ, hv⟩
+  · exact .inr (.inl ⟨hR hr, hn.comp hχ, hv⟩)
+  · exact .inr (.inr ⟨i, j, hij, hp, hw, hi.comp hχ, hs.comp hχ, hj.comp hχ, hv₁, hv₂⟩)
+
+/-- **Placements for the levels read along a subsequence.** Points placed by the levels
+`S.compStrictMono hχ hP` read along `χ`, at the steps `φ n`, are the points placed by `S` at the
+steps `χ (φ n)`. -/
+theorem isLevelOrNeckLimit_compStrictMono_iff {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w) :
+    (S.compStrictMono hχ hP).IsLevelOrNeckLimit T U f φ (Y ∘ χ) v R ↔
+      S.IsLevelOrNeckLimit T U f (χ ∘ φ) Y v R := by
+  refine (isLevelOrNeckLimit_iff (S := S.compStrictMono hχ hP) (f := f)).trans
+    (Iff.trans ?_ isLevelOrNeckLimit_iff.symm)
+  simp only [levelCoord_compStrictMono, compStrictMono_Z, compStrictMono_s',
+    compStrictMono_toBubbleLevelTree, Function.comp_apply]
+
+end TauCeti.SmoothTwoForm.BubbleTreeLevels
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -102,18 +201,11 @@ spheres of `S` to those of `T`. Let `b k ν`, for `k` in a countable type, be ch
 read through `g' k ν` with their node toward `a ν` at `∞`, whose values there tend to `v k`, and
 let `y k ν`, tending to `z`, be the point of `b k ν` on `a ν` in the chart, eventually.
 
-Then there is one subsequence `φ` along which, for every `k`, one of the following holds, where
-`S.levelCoord i n` reads a point at the level `i`:
-
-* the readings of `y k` at a level `i` of `S` tend to a point `q` that is not a bubbling point of
-  `i`, and `v k` is the value of the sphere of `f i` at `q`;
-* the composed centres of the root of `S` tend to `z`, the readings of `y k` at the root of `S`
-  tend to `∞`, and `v k` is the value `v₀ z` of the limit at `z`, which is also the value at `∞`
-  of the sphere of `f S.root`;
-* for a level `j` of `S` with parent `i`, the level `f j` of `T` is a child of `f i` found at
-  `S.w j`; the readings of `y k` at `i` and the centres `S.s' j` of `j` tend to `S.w j`, the
-  readings of `y k` at `j` tend to `∞`, and `v k` is the value at `S.w j` of the sphere of `f i`,
-  which is also the value at `∞` of the sphere of `f j`. -/
+Then there is one subsequence `φ` along which, for every `k`, the points `y k` with the limit
+`v k` are placed in `T` as `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` says: at a
+level of `S`, in the neck above a level of `S` other than its root, or in the neck above the root
+of `S`, and then the composed centres of the root of `S` tend to `z` and `v k` is the value `v₀ z`
+of the limit at `z`. -/
 theorem exists_pos_forall_exists_strictMono_level_of_mem_Z {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
@@ -143,35 +235,113 @@ theorem exists_pos_forall_exists_strictMono_level_of_mem_Z {e : M → F}
       ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ k, Tendsto (y k) atTop (𝓝 z)) →
       (∀ k, ∀ᶠ ν in atTop, g ν (c (equivRealProdCLM.symm (y k ν))) =
         (x ν).domain.flagPointToward (a ν) (b k ν)) →
-      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k,
-        (∃ i, ∃ q ∉ S.Z i, Tendsto (fun n ↦ S.levelCoord i (φ n) (y k (φ n))) atTop (𝓝 q) ∧
-          v k = u (f i) (equivRealProdCLM.symm q)) ∨
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k, S.IsLevelOrNeckLimit T u f φ (y k) (v k)
         (Tendsto (fun n ↦ S.s S.root (φ n) + S.ε S.root (φ n) • S.s' S.root (φ n)) atTop
-            (𝓝 z) ∧
-          Tendsto (fun n ↦ ‖S.levelCoord S.root (φ n) (y k (φ n))‖) atTop atTop ∧
-          v k = v₀ (equivRealProdCLM.symm z) ∧ v k = u (f S.root) ∞) ∨
-        ∃ i j, S.parent j = Option.some i ∧ T.parent (f j) = Option.some (f i) ∧
-          T.w (f j) = S.w j ∧
-          Tendsto (fun n ↦ S.levelCoord i (φ n) (y k (φ n))) atTop (𝓝 (S.w j)) ∧
-          Tendsto (fun n ↦ S.s' j (φ n)) atTop (𝓝 (S.w j)) ∧
-          Tendsto (fun n ↦ ‖S.levelCoord j (φ n) (y k (φ n))‖) atTop atTop ∧
-          v k = u (f i) (equivRealProdCLM.symm (S.w j)) ∧ v k = u (f j) ∞ := by
+            (𝓝 z) ∧ v k = v₀ (equivRealProdCLM.symm z)) := by
   choose δ₀ hδ₀ h using fun b : orderPolytope (Fin n) ↦
     exists_pos_forall_exists_strictMono_level_of_parent_eq_some σ he he_inj (σ.J b)
   refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv c hc b₀ δ η v₀ ρ L hη z hz hzρ p T u S hSb
     hSa hSr f hfw hfp hfu y hyz hy ↦ ?_⟩
   obtain ⟨φ, hφ, H⟩ := h b₀ hab hg hg' hv hc L hη hz hzρ S hSb hSa hSr hyz hy
-  refine ⟨φ, hφ, fun k ↦ ?_⟩
+  refine ⟨φ, hφ, fun k ↦ SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_iff.2 ?_⟩
   rcases H k with ⟨i, q, hq, hi, hvk⟩ | ⟨hr, hv₀, hvr⟩ | ⟨i, j, hij, -, hi, hj, hvi, hvj⟩
   · exact .inl ⟨i, q, hq, hi, (hfu i).symm ▸ hvk⟩
   · -- At the root of `S`, the centres are `0` and the scales `1`.
     have hc := (S.isBubbleLevel S.root).tendsto_center.comp hφ.tendsto_atTop
-    refine .inr (.inl ⟨?_, hr, hv₀, (hfu _).symm ▸ hvr⟩)
+    refine .inr (.inl ⟨⟨?_, hv₀⟩, hr, (hfu _).symm ▸ hvr⟩)
     simpa only [S.s_root, S.ε_root, S.w_root, zero_add, one_smul, Function.comp_def] using hc
   · have hj₀ : j ≠ S.root := fun h ↦ by simp [h] at hij
     exact .inr (.inr ⟨i, j, hij, hfp i j hij, hfw j hj₀, hi,
       (S.isBubbleLevel j).tendsto_center.comp hφ.tendsto_atTop, hj, (hfu i).symm ▸ hvi,
       (hfu j).symm ▸ hvj⟩)
+
+/-- **The children at a bubbling point of a chart, in the levels and necks of a tree that carries
+the tree of spheres at that point, along any subsequence.** Let `σ` be a family of Floer data over
+the simplex and `e : M → F` an injective `C¹` map. There is a positive function `δ₀` on the
+simplex with the following property.
+
+Let `x ν`, `a ν`, `g ν`, the Möbius transformation `c`, the chart limit `L`, its bubbling point
+`z`, the trees `T` and `S`, the map `f`, and the children `b k ν` with `g' k ν` and `v k` be as in
+`exists_pos_forall_exists_strictMono_level_of_mem_Z`. Let `χ` be an inverse of `c` near the point
+`c z` of the Riemann sphere: continuous at `c z`, with `χ (c z) = z` and `c (χ w) = w` for `w`
+near `c z`. Let `y k ν` be the point of `b k ν` on `a ν` in the Riemann sphere, eventually, and
+`ψ` a subsequence.
+
+Then there is a further subsequence `ψ'` along which, for every `k` whose points `y k` tend to
+`c z` along `ψ`, these points read through `χ`, with the limit `v k`, are placed in `T` as
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` says, the condition on the neck above
+the root of `S` being that the composed centres of that root tend to `z` and that `v k` is the
+value `v₀ z` of the limit at `z`. -/
+theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_Z {e : M → F}
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
+    ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
+      ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
+      ⦃κ : Type*⦄ [Countable κ] ⦃b : κ → ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄,
+      (∀ k ν, (x ν).domain.parent (b k ν) = Option.some (a ν)) →
+      ∀ ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
+      (∀ ν, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g ν)) →
+      ∀ ⦃g' : κ → ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
+      (∀ k ν, g' k ν ∞ = (flagPoint (x ν).domain.data ((x ν).domain.parentDart (b k ν))).2) →
+      ∀ ⦃v : κ → M⦄, (∀ k, Tendsto (fun ν ↦ (x ν).sphereMap (b k ν).property (g' k ν ∞)) atTop
+        (𝓝 (v k))) →
+      ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ A : GL (Fin 2) ℂ, ∀ z, c z = A • (z : OnePoint ℂ)) →
+      ∀ ⦃b₀ : orderPolytope (Fin n)⦄ ⦃δ η : ℝ⦄ ⦃v₀ : ℂ → M⦄ ⦃ρ : ℝ⦄
+        (L : ChartBubbleTreeLimit ω (σ.J b₀) e δ η
+          (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (c (equivRealProdCLM.symm y)))) v₀ ρ),
+      η < δ₀ b₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.Z → z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
+      ∀ ⦃χ : OnePoint ℂ → ℂ⦄, ContinuousAt χ (c (equivRealProdCLM.symm z)) →
+      χ (c (equivRealProdCLM.symm z)) = equivRealProdCLM.symm z →
+      (∀ᶠ w in 𝓝 (c (equivRealProdCLM.symm z)), c (χ w) = w) →
+      ∀ ⦃p : ℝ × ℝ⦄ (T : BubbleLevelTree p) ⦃u : T.ι → OnePoint ℂ → M⦄
+        (S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
+          (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (c (equivRealProdCLM.symm y))))
+          (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.m z)),
+      S.IsBalanced η → S.IsAttached S.sphere → S.sphere S.root ∞ = v₀ (equivRealProdCLM.symm z) →
+      ∀ ⦃f : S.ι → T.ι⦄, (∀ j ≠ S.root, T.w (f j) = S.w j) →
+      (∀ i j, S.parent j = Option.some i → T.parent (f j) = Option.some (f i)) →
+      (∀ j, u (f j) = S.sphere j) →
+      ∀ ⦃y : κ → ℕ → OnePoint ℂ⦄,
+      (∀ k, ∀ᶠ ν in atTop, g ν (y k ν) = (x ν).domain.flagPointToward (a ν) (b k ν)) →
+      ∀ ⦃ψ : ℕ → ℕ⦄, StrictMono ψ → ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧ ∀ k,
+        Tendsto (fun n ↦ y k (ψ n)) atTop (𝓝 (c (equivRealProdCLM.symm z))) →
+        S.IsLevelOrNeckLimit T u f (ψ ∘ ψ') (fun n ↦ equivRealProdCLM (χ (y k n))) (v k)
+          (Tendsto (fun n ↦ S.s S.root ((ψ ∘ ψ') n) +
+              S.ε S.root ((ψ ∘ ψ') n) • S.s' S.root ((ψ ∘ ψ') n)) atTop (𝓝 z) ∧
+            v k = v₀ (equivRealProdCLM.symm z)) := by
+  obtain ⟨δ₀, hδ₀, h⟩ := exists_pos_forall_exists_strictMono_level_of_mem_Z σ (γx := γx)
+    (γy := γy) (β := β) he he_inj
+  refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv c hc b₀ δ η v₀ ρ L hη z hz hzρ χ hχ hχc hcχ
+    p T u S hSb hSa hSr f hfw hfp hfu y hy ψ hψ ↦ ?_⟩
+  have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hψ
+  -- The children whose points tend to `c z` along `ψ`, and their points read through `χ`.
+  let κ' := {k // Tendsto (fun n ↦ y k (ψ n)) atTop (𝓝 (c (equivRealProdCLM.symm z)))}
+  have hyz (k : κ') : Tendsto (fun n ↦ equivRealProdCLM (χ (y k.val (ψ n)))) atTop (𝓝 z) := by
+    simpa only [Function.comp_def, hχc, ContinuousLinearEquiv.apply_symm_apply] using
+      (equivRealProdCLM.continuous.tendsto _).comp (hχ.tendsto.comp k.property)
+  have hy' (k : κ') : ∀ᶠ ν in atTop, g (ψ ν) (c (equivRealProdCLM.symm
+      (equivRealProdCLM (χ (y k.val (ψ ν)))))) =
+      (x (ψ ν)).domain.flagPointToward (a (ψ ν)) (b k.val (ψ ν)) := by
+    filter_upwards [hψ.tendsto_atTop.eventually (hy k.val), k.property.eventually hcχ]
+      with ν hν hcν
+    rw [ContinuousLinearEquiv.symm_apply_apply, hcν, hν]
+  -- The step along `ψ`, for the chart limit and the tree read along `ψ`.
+  obtain ⟨ψ', hψ', H⟩ := h (x := fun ν ↦ x (ψ ν)) (a := fun ν ↦ a (ψ ν)) (κ := κ')
+    (b := fun k ν ↦ b k.val (ψ ν)) (fun k ν ↦ hab k.val _) (fun ν ↦ hg _)
+    (g' := fun k ν ↦ g' k.val (ψ ν)) (fun k ν ↦ hg' k.val _) (v := fun k ↦ v k.val)
+    (fun k ↦ (hv k.val).comp hψ.tendsto_atTop) hc (L.compStrictMono hψ) hη hz hzρ T
+    (S.compStrictMono hψ hP) ((S.isBalanced_compStrictMono_iff hψ hP).2 hSb)
+    ((S.isAttached_compStrictMono_iff hψ hP).2 hSa) hSr hfw hfp hfu hyz hy'
+  refine ⟨ψ', hψ', fun k hk ↦ ?_⟩
+  -- The readings at the levels of the tree read along `ψ` are those of `S` at the steps of `ψ`.
+  refine ((SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff hψ hP
+    (Y := fun n ↦ equivRealProdCLM (χ (y k n)))).1 ((H ⟨k, hk⟩).mono fun ⟨hc, hv₀⟩ ↦
+      ⟨?_, hv₀⟩))
+  simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
+    SmoothTwoForm.BubbleTreeLevels.compStrictMono_s,
+    SmoothTwoForm.BubbleTreeLevels.compStrictMono_ε,
+    SmoothTwoForm.BubbleTreeLevels.compStrictMono_s',
+    SmoothTwoForm.BubbleTreeLevels.compStrictMono_toBubbleLevelTree, Function.comp_apply] using hc
 
 /-- **The children at a bubbling point of the affine chart, in the levels and necks of the tree
 of a sphere component's limit, along any subsequence.** Let `σ` be a family of Floer data over the
@@ -191,19 +361,12 @@ whose values there tend to `v k`, let `y k ν` be the point of `b k ν` on `a ν
 sphere, eventually, and let `ψ` be a subsequence.
 
 Then there is a further subsequence `ψ'` along which, for every `k` whose points `y k` tend to `z`
-along `ψ`, one of the following holds, where the points `y k` are read in the affine chart and
-`S.levelCoord i n` reads a point at the level `i`:
-
-* the readings of `y k` at a level `i` of `S` tend to a point `q` that is not a bubbling point of
-  `i`, and `v k` is the value of the sphere of `f i` at `q`;
-* the composed centres of the root of `S` tend to `z`, as the points `y k` do, the readings of
-  `y k` at the root of `S` tend to `∞`, and `v k` is the value at `z` of the root sphere of `T`,
-  which is also the value at `∞` of the sphere of `f S.root`;
-* for a level `j` of `S` with parent `i`, the level `f j` of `T` is a child of `f i` found at
-  `S.w j`; the readings of `y k` at `i` and the centres `S.s' j` of `j`, which are the readings of
-  its composed centres at `i` (`BubbleTreeLevels.levelCoord_of_parent_eq_some`), tend to `S.w j`,
-  the readings of `y k` at `j` tend to `∞`, and `v k` is the value at `S.w j` of the sphere of
-  `f i`, which is also the value at `∞` of the sphere of `f j`.
+along `ψ`, these points read in the affine chart, with the limit `v k`, are placed in `T` as
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` says. The condition on the neck above
+the root of `S` is that the composed centres of that root tend to `z`, as the points `y k` do, and
+that `v k` is the value at `z` of the root sphere of `T`. In the neck above a level `j` other than
+the root, the centres `S.s' j` are the readings of the composed centres of `j` at its parent
+(`BubbleTreeLevels.levelCoord_of_parent_eq_some`).
 
 Taking `ψ = id` places, along one subsequence, every child whose points tend to `z`. The limits of
 `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
@@ -237,58 +400,22 @@ theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z {e : M �
       (∀ k, ∀ᶠ ν in atTop, g ν (y k ν) = (x ν).domain.flagPointToward (a ν) (b k ν)) →
       ∀ ⦃ψ : ℕ → ℕ⦄, StrictMono ψ → ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧ ∀ k,
         Tendsto (fun n ↦ y k (ψ n)) atTop (𝓝 (equivRealProdCLM.symm z : OnePoint ℂ)) →
-        (∃ i, ∃ q ∉ S.Z i, Tendsto (fun n ↦ S.levelCoord i ((ψ ∘ ψ') n)
-            (equivRealProdCLM (affineChart (y k ((ψ ∘ ψ') n))))) atTop (𝓝 q) ∧
-          v k = u (f i) (equivRealProdCLM.symm q)) ∨
-        (Tendsto (fun n ↦ S.s S.root ((ψ ∘ ψ') n) +
-            S.ε S.root ((ψ ∘ ψ') n) • S.s' S.root ((ψ ∘ ψ') n)) atTop (𝓝 z) ∧
-          Tendsto (fun n ↦ ‖S.levelCoord S.root ((ψ ∘ ψ') n)
-            (equivRealProdCLM (affineChart (y k ((ψ ∘ ψ') n))))‖) atTop atTop ∧
-          v k = u T.root (equivRealProdCLM.symm z) ∧ v k = u (f S.root) ∞) ∨
-        ∃ i j, S.parent j = Option.some i ∧ T.parent (f j) = Option.some (f i) ∧
-          T.w (f j) = S.w j ∧
-          Tendsto (fun n ↦ S.levelCoord i ((ψ ∘ ψ') n)
-            (equivRealProdCLM (affineChart (y k ((ψ ∘ ψ') n))))) atTop (𝓝 (S.w j)) ∧
-          Tendsto (fun n ↦ S.s' j ((ψ ∘ ψ') n)) atTop (𝓝 (S.w j)) ∧
-          Tendsto (fun n ↦ ‖S.levelCoord j ((ψ ∘ ψ') n)
-            (equivRealProdCLM (affineChart (y k ((ψ ∘ ψ') n))))‖) atTop atTop ∧
-          v k = u (f i) (equivRealProdCLM.symm (S.w j)) ∧ v k = u (f j) ∞ := by
-  obtain ⟨δ₀, hδ₀, h⟩ := exists_pos_forall_exists_strictMono_level_of_mem_Z σ (γx := γx)
+        S.IsLevelOrNeckLimit T u f (ψ ∘ ψ') (fun n ↦ equivRealProdCLM (affineChart (y k n)))
+          (v k) (Tendsto (fun n ↦ S.s S.root ((ψ ∘ ψ') n) +
+              S.ε S.root ((ψ ∘ ψ') n) • S.s' S.root ((ψ ∘ ψ') n)) atTop (𝓝 z) ∧
+            v k = u T.root (equivRealProdCLM.symm z)) := by
+  obtain ⟨δ₀, hδ₀, h⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_Z σ (γx := γx)
     (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv δ η L hη z hz hzr T u hu S hSb hSa hSr f
     hfw hfp hfu y hy ψ hψ ↦ ?_⟩
-  have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hψ
-  -- The children whose points tend to `z` along `ψ`, and their points in the affine chart.
-  let κ' := {k // Tendsto (fun n ↦ y k (ψ n)) atTop (𝓝 (equivRealProdCLM.symm z : OnePoint ℂ))}
-  have hyz (k : κ') :
-      Tendsto (fun n ↦ equivRealProdCLM (affineChart (y k.val (ψ n)))) atTop (𝓝 z) := by
-    have h := (equivRealProdCLM.continuous.tendsto _).comp
-      ((affineChart.continuousAt (x := (equivRealProdCLM.symm z : OnePoint ℂ))
-        (by simp [affineChart_source])).tendsto.comp k.property)
-    simpa only [Function.comp_def, affineChart_coe, ContinuousLinearEquiv.apply_symm_apply]
-      using h
-  have hy' (k : κ') : ∀ᶠ ν in atTop, g (ψ ν) (equivRealProdCLM.symm
-      (equivRealProdCLM (affineChart (y k.val (ψ ν))))) =
-      (x (ψ ν)).domain.flagPointToward (a (ψ ν)) (b k.val (ψ ν)) := by
-    filter_upwards [hψ.tendsto_atTop.eventually (hy k.val),
-      k.property.eventually_ne (coe_ne_infty _)] with ν hν hne
-    rw [ContinuousLinearEquiv.symm_apply_apply, coe_affineChart_of_ne_infty hne, hν]
-  -- The chart-generic step along `ψ`, for the affine chart of the limit and the tree read along
-  -- `ψ`, whose chart is the inclusion of `ℂ`, the action of the identity.
-  obtain ⟨ψ', hψ', H⟩ := h (x := fun ν ↦ x (ψ ν)) (a := fun ν ↦ a (ψ ν)) (κ := κ')
-    (b := fun k ν ↦ b k.val (ψ ν)) (fun k ν ↦ hab k.val _) (fun ν ↦ hg _)
-    (g' := fun k ν ↦ g' k.val (ψ ν)) (fun k ν ↦ hg' k.val _) (v := fun k ↦ v k.val)
-    (fun k ↦ (hv k.val).comp hψ.tendsto_atTop) (c := fun z ↦ (z : OnePoint ℂ))
-    ⟨1, fun _ ↦ (one_smul _ _).symm⟩ (L.compStrictMono hψ).affine hη hz
-    (mem_ball_zero_iff.2 hzr) T (S.compStrictMono hψ hP)
-    ((S.isBalanced_compStrictMono_iff hψ hP).2 hSb)
-    ((S.isAttached_compStrictMono_iff hψ hP).2 hSa) hSr hfw hfp hfu hyz hy'
-  refine ⟨ψ', hψ', fun k hk ↦ ?_⟩
-  have H := H ⟨k, hk⟩
-  -- The readings at the levels of the tree read along `ψ` are those of `S` at the steps of `ψ`.
-  simp only [SmoothTwoForm.BubbleTreeLevels.levelCoord_def] at H ⊢
-  exact H.imp_right <| Or.imp_left fun ⟨hc, hr, hv₀, hvr⟩ ↦
-    ⟨hc, hr, hv₀.trans (congrFun hu _).symm, hvr⟩
+  -- The chart is the inclusion of `ℂ`, the action of the identity, with inverse `affineChart`.
+  obtain ⟨ψ', hψ', H⟩ := h hab hg hg' hv (c := fun z ↦ (z : OnePoint ℂ))
+    ⟨1, fun _ ↦ (one_smul _ _).symm⟩ L.affine hη hz (mem_ball_zero_iff.2 hzr)
+    (affineChart.continuousAt (by simp [affineChart_source])) (affineChart_coe _)
+    ((eventually_ne_nhds (coe_ne_infty _)).mono fun _ hw ↦ coe_affineChart_of_ne_infty hw) T S
+    hSb hSa hSr hfw hfp hfu hy hψ
+  exact ⟨ψ', hψ', fun k hk ↦
+    (H k hk).mono fun ⟨hc, hv₀⟩ ↦ ⟨hc, hv₀.trans (congrFun hu _).symm⟩⟩
 
 /-- **The children at a bubbling point of the chart at `∞`, in the levels and necks of the tree
 of a sphere component's limit, along any subsequence.** Let `σ` be a family of Floer data over the
@@ -307,18 +434,12 @@ spheres of `S` to those of `T`. Let `b k ν`, `g' k ν`, `v k`, the points `y k 
 `a ν` in the Riemann sphere and the subsequence `ψ` be as there.
 
 Then there is a further subsequence `ψ'` along which, for every `k` whose points `y k` tend to the
-point of `z` along `ψ`, one of the following holds, where the points `y k` are read in the chart at
-`∞` and `S.levelCoord i n` reads a point at the level `i`:
-
-* the readings of `y k` at a level `i` of `S` tend to a point `q` that is not a bubbling point of
-  `i`, and `v k` is the value of the sphere of `f i` at `q`;
-* the inverses `1 / ·` of the composed centres of the root of `S`, and the points `y k` read in
-  the affine chart, the coordinates of the root of `T`, tend to the point `T.w (f S.root)` of
-  `f S.root`; the readings of `y k` at the root of `S` tend to `∞`; and `v k` is the value of the
-  root sphere of `T` at the point `z` of the chart at `∞`, which is also the value at `∞` of the
-  sphere of `f S.root`;
-* for a level `j` of `S` with parent `i`, as in the third case of
-  `exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z`, in the coordinates of `S`.
+point of `z` along `ψ`, these points read in the chart at `∞`, with the limit `v k`, are placed in
+`T` as `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` says. The condition on the neck
+above the root of `S` is that the inverses `1 / ·` of the composed centres of that root, and the
+points `y k` read in the affine chart, the coordinates of the root of `T`, tend to the point
+`T.w (f S.root)` of `f S.root`, and that `v k` is the value of the root sphere of `T` at the point
+`z` of the chart at `∞`.
 
 The limits of
 `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
@@ -356,72 +477,38 @@ theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z {e : M �
       (∀ k, ∀ᶠ ν in atTop, g ν (y k ν) = (x ν).domain.flagPointToward (a ν) (b k ν)) →
       ∀ ⦃ψ : ℕ → ℕ⦄, StrictMono ψ → ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧ ∀ k,
         Tendsto (fun n ↦ y k (ψ n)) atTop (𝓝 (invChart.symm (equivRealProdCLM.symm z))) →
-        (∃ i, ∃ q ∉ S.Z i, Tendsto (fun n ↦ S.levelCoord i ((ψ ∘ ψ') n)
-            (equivRealProdCLM (invChart (y k ((ψ ∘ ψ') n))))) atTop (𝓝 q) ∧
-          v k = u (f i) (equivRealProdCLM.symm q)) ∨
-        (Tendsto (fun n ↦ equivRealProdCLM (equivRealProdCLM.symm
-            (S.s S.root ((ψ ∘ ψ') n) + S.ε S.root ((ψ ∘ ψ') n) • S.s' S.root ((ψ ∘ ψ') n)))⁻¹)
-            atTop (𝓝 (T.w (f S.root))) ∧
-          Tendsto (fun n ↦ equivRealProdCLM (affineChart (y k ((ψ ∘ ψ') n)))) atTop
-            (𝓝 (T.w (f S.root))) ∧
-          Tendsto (fun n ↦ ‖S.levelCoord S.root ((ψ ∘ ψ') n)
-            (equivRealProdCLM (invChart (y k ((ψ ∘ ψ') n))))‖) atTop atTop ∧
-          v k = u T.root (invChart.symm (equivRealProdCLM.symm z)) ∧ v k = u (f S.root) ∞) ∨
-        ∃ i j, S.parent j = Option.some i ∧ T.parent (f j) = Option.some (f i) ∧
-          T.w (f j) = S.w j ∧
-          Tendsto (fun n ↦ S.levelCoord i ((ψ ∘ ψ') n)
-            (equivRealProdCLM (invChart (y k ((ψ ∘ ψ') n))))) atTop (𝓝 (S.w j)) ∧
-          Tendsto (fun n ↦ S.s' j ((ψ ∘ ψ') n)) atTop (𝓝 (S.w j)) ∧
-          Tendsto (fun n ↦ ‖S.levelCoord j ((ψ ∘ ψ') n)
-            (equivRealProdCLM (invChart (y k ((ψ ∘ ψ') n))))‖) atTop atTop ∧
-          v k = u (f i) (equivRealProdCLM.symm (S.w j)) ∧ v k = u (f j) ∞ := by
-  obtain ⟨δ₀, hδ₀, h⟩ := exists_pos_forall_exists_strictMono_level_of_mem_Z σ (γx := γx)
+        S.IsLevelOrNeckLimit T u f (ψ ∘ ψ') (fun n ↦ equivRealProdCLM (invChart (y k n))) (v k)
+          (Tendsto (fun n ↦ equivRealProdCLM (equivRealProdCLM.symm
+              (S.s S.root ((ψ ∘ ψ') n) + S.ε S.root ((ψ ∘ ψ') n) • S.s' S.root ((ψ ∘ ψ') n)))⁻¹)
+              atTop (𝓝 (T.w (f S.root))) ∧
+            Tendsto (fun n ↦ equivRealProdCLM (affineChart (y k ((ψ ∘ ψ') n)))) atTop
+              (𝓝 (T.w (f S.root))) ∧
+            v k = u T.root (invChart.symm (equivRealProdCLM.symm z))) := by
+  obtain ⟨δ₀, hδ₀, h⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_Z σ (γx := γx)
     (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv δ η L hη z hz hz₀ hzr T u hu S hSb hSa hSr
     f hfr hfw hfp hfu y hy ψ hψ ↦ ?_⟩
-  have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hψ
+  have hzt : equivRealProdCLM.symm z ∈ (invChart (𝕜 := ℂ)).target := by simp [invChart_target]
   have hsrc : invChart.symm (equivRealProdCLM.symm z) ∈ (invChart (𝕜 := ℂ)).source :=
-    invChart.map_target (by simp [invChart_target])
-  -- The children whose points tend to the point of `z` along `ψ`, and their points in the chart
-  -- at `∞`.
-  let κ' := {k // Tendsto (fun n ↦ y k (ψ n)) atTop (𝓝 (invChart.symm (equivRealProdCLM.symm z)))}
-  have hyz (k : κ') :
-      Tendsto (fun n ↦ equivRealProdCLM (invChart (y k.val (ψ n)))) atTop (𝓝 z) := by
-    have h := (equivRealProdCLM.continuous.tendsto _).comp
-      ((invChart.continuousAt hsrc).tendsto.comp k.property)
-    simpa only [Function.comp_def, invChart.right_inv (by simp [invChart_target] :
-      equivRealProdCLM.symm z ∈ (invChart (𝕜 := ℂ)).target),
-      ContinuousLinearEquiv.apply_symm_apply] using h
-  have hy' (k : κ') : ∀ᶠ ν in atTop, g (ψ ν) (invChart.symm (equivRealProdCLM.symm
-      (equivRealProdCLM (invChart (y k.val (ψ ν)))))) =
-      (x (ψ ν)).domain.flagPointToward (a (ψ ν)) (b k.val (ψ ν)) := by
-    filter_upwards [hψ.tendsto_atTop.eventually (hy k.val),
-      k.property.eventually (invChart.open_source.mem_nhds hsrc)] with ν hν hmem
-    rw [ContinuousLinearEquiv.symm_apply_apply, invChart.left_inv hmem, hν]
-  -- The chart-generic step along `ψ`, for the chart at `∞` of the limit and the tree read along
-  -- `ψ`, whose chart `OnePoint.invChart.symm` is a Möbius transformation.
-  obtain ⟨ψ', hψ', H⟩ := h (x := fun ν ↦ x (ψ ν)) (a := fun ν ↦ a (ψ ν)) (κ := κ')
-    (b := fun k ν ↦ b k.val (ψ ν)) (fun k ν ↦ hab k.val _) (fun ν ↦ hg _)
-    (g' := fun k ν ↦ g' k.val (ψ ν)) (fun k ν ↦ hg' k.val _) (v := fun k ↦ v k.val)
-    (fun k ↦ (hv k.val).comp hψ.tendsto_atTop) ⟨_, invChart_symm_eq_smul⟩
-    (L.compStrictMono hψ).atInfty hη hz (mem_ball_zero_iff.2 hzr) T (S.compStrictMono hψ hP)
-    ((S.isBalanced_compStrictMono_iff hψ hP).2 hSb)
-    ((S.isAttached_compStrictMono_iff hψ hP).2 hSa) hSr hfw hfp hfu hyz hy'
+    invChart.map_target hzt
+  -- The chart `OnePoint.invChart.symm` is a Möbius transformation, with inverse `invChart`.
+  obtain ⟨ψ', hψ', H⟩ := h hab hg hg' hv ⟨_, invChart_symm_eq_smul⟩ L.atInfty hη hz
+    (mem_ball_zero_iff.2 hzr) (invChart.continuousAt hsrc) (invChart.right_inv hzt)
+    (invChart.eventually_left_inverse hsrc) T S hSb hSa hSr hfw hfp hfu hy hψ
   -- The point `z` is not `0`, so `w ↦ 1 / w`, in real coordinates, is continuous at `z`.
   have hinv {w : ℕ → ℝ × ℝ} (hw : Tendsto w atTop (𝓝 z)) :
       Tendsto (fun n ↦ equivRealProdCLM (equivRealProdCLM.symm (w n))⁻¹) atTop
         (𝓝 (T.w (f S.root))) := by
     simpa only [Function.comp_def, TauCeti.Complex.realChart_apply, hfr] using
       (TauCeti.Complex.contDiffAt_realChart_inv hz₀ (n := 0)).continuousAt.tendsto.comp hw
-  refine ⟨ψ', hψ', fun k hk ↦ ?_⟩
-  have H := H ⟨k, hk⟩
+  refine ⟨ψ', hψ', fun k hk ↦ (H k hk).mono fun ⟨hc, hv₀⟩ ↦
+    ⟨hinv hc, ?_, hv₀.trans (congrFun hu _).symm⟩⟩
   -- The inverse of the reading in the chart at `∞` is the reading in the affine chart.
-  have hy₀ := hinv ((hyz ⟨k, hk⟩).comp hψ'.tendsto_atTop)
-  -- The readings at the levels of the tree read along `ψ` are those of `S` at the steps of `ψ`.
-  simp only [SmoothTwoForm.BubbleTreeLevels.levelCoord_def,
-    ContinuousLinearEquiv.symm_apply_apply, inv_invChart, Function.comp_def] at H hy₀ ⊢
-  exact H.imp_right <| Or.imp_left fun ⟨hc, hr, hv₀, hvr⟩ ↦
-    ⟨hinv hc, hy₀, hr, hv₀.trans (congrFun hu _).symm, hvr⟩
+  have hw : Tendsto (fun n ↦ equivRealProdCLM (invChart (y k ((ψ ∘ ψ') n)))) atTop (𝓝 z) := by
+    simpa only [Function.comp_def, invChart.right_inv hzt,
+      ContinuousLinearEquiv.apply_symm_apply] using (equivRealProdCLM.continuous.tendsto _).comp
+        ((invChart.continuousAt hsrc).tendsto.comp (hk.comp hψ'.tendsto_atTop))
+  simpa only [ContinuousLinearEquiv.symm_apply_apply, inv_invChart] using hinv hw
 
 end SymplecticGeometry.Floer.Trajectory
 
