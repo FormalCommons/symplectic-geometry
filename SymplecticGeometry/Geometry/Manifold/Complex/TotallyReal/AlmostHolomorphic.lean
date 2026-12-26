@@ -478,8 +478,8 @@ private theorem exists_mul_norm_sq_le_comp_chart_symm {φ : (ι → ℝ) → M} 
   have hepT : L.symm (Ψ z₀) ∈ e.target := by simpa [hΨz₀] using e.map_source hpe
   have hLΨ : ContDiff ℝ ∞ (fun z ↦ L.symm (Ψ z)) := (L.symm.contDiff.restrict_scalars ℝ).comp hΨ
   have hΨ'd : ContMDiffAt 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) ∞ Ψ' z₀ :=
-    ((contMDiffOn_symm_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E))
-      (n := ∞) he)).contMDiffAt (e.open_target.mem_nhds hepT)).comp z₀
+    (contMDiffAt_symm_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, E))
+      (n := ∞) he) hepT).comp z₀
       hLΨ.contMDiff.contMDiffAt
   have hΨ'md : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℂ ι) 𝓘(ℝ, E) Ψ' z₀ :=
     hΨ'd.mdifferentiableAt (by simp)
