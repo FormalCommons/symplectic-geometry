@@ -26,9 +26,10 @@ the orders, and `ι` and `κ` may lie in different universes.
 
 ## Main results
 
-* `SymplecticGeometry.OrderedTriangulation.realizes_stdSimplex_map`,
-  `SymplecticGeometry.OrderedTriangulation.PLHomeomorph.realizes_stdSimplexCongr`: the
-  equivalence of vertices `e` realizes the map that pushes the weights forward along `e`.
+* `SymplecticGeometry.OrderedTriangulation.realizes_stdSimplex_map`: a map of vertices `g`
+  realizes the map that pushes the weights forward along `g`.
+* `SymplecticGeometry.OrderedTriangulation.PLHomeomorph.realizes_stdSimplexCongr`: the
+  equivalence of vertices `e` realizes `stdSimplexCongr e`.
 * `SymplecticGeometry.OrderedTriangulation.PLHomeomorph.coe_stdSimplexCongr`: it pushes the
   weights forward along `e`.
 * `SymplecticGeometry.OrderedTriangulation.PLHomeomorph.stdSimplexCongr_eq_ofVertexEquiv`: it is
@@ -50,14 +51,13 @@ namespace SymplecticGeometry
 variable {ι : Type*} {κ : Type*} [LinearOrder ι] [Fintype ι] [Nonempty ι] [LinearOrder κ]
   [Fintype κ] [Nonempty κ]
 
-/-- An equivalence `e : ι ≃ κ` of vertices realizes the map of triangulated standard simplices
-that pushes the weights of a point forward along `e`. -/
-theorem OrderedTriangulation.realizes_stdSimplex_map (e : ι ≃ κ) :
-    (stdSimplex ι).Realizes (stdSimplex κ) e (Convexity.StdSimplex.map (R := ℝ) e) :=
-  realizes_iff_forall_realization.mpr fun y => by
-    refine (coe_stdSimplex_e_symm_apply _).trans ?_
-    rw [Convexity.StdSimplex.weights_map]
-    exact congrArg _ (weights_stdSimplex_e_apply y)
+/-- A map `g : ι → κ` of vertices realizes the map of triangulated standard simplices that pushes
+the weights of a point forward along `g`. -/
+theorem OrderedTriangulation.realizes_stdSimplex_map (g : ι → κ) :
+    (stdSimplex ι).Realizes (stdSimplex κ) g (Convexity.StdSimplex.map (R := ℝ) g) :=
+  realizes_iff.mpr fun x => by
+    rw [coe_stdSimplex_e_symm_apply, coe_stdSimplex_e_symm_apply,
+      Convexity.StdSimplex.weights_map]
 
 namespace OrderedTriangulation.PLHomeomorph
 
