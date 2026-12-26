@@ -40,8 +40,8 @@ chain-stratified PL triangulation to a face is chain-stratified
 A PL triangulation `A` of the face at `s` and a PL triangulation `B` of the face at a stratum
 `t ≤ s` are compatible on that face
 (`SymplecticGeometry.PLCell.PLTriangulation.CompatibleOnFace`) when some equivalence from the
-vertices of `A.face t` to those of `B` carries barycentric coordinates along
-`PLCell.faceFaceIso` (`SymplecticGeometry.PLCell.PLTriangulation.RealizesFaceFaceIso`). This is
+vertices of `A.face t` to those of `B` realizes `PLCell.faceFaceIso` in barycentric coordinates
+(`SymplecticGeometry.OrderedTriangulation.Realizes`). This is
 the hypothesis on the face triangulations in Pardon's construction of a triangulation of the
 boundary of a cell.
 
@@ -49,9 +49,8 @@ boundary of a cell.
 
 * `SymplecticGeometry.PLCell.PLTriangulation.face`: the restriction of a PL triangulation of a
   cell to a face.
-* `SymplecticGeometry.PLCell.PLTriangulation.RealizesFaceFaceIso`,
-  `SymplecticGeometry.PLCell.PLTriangulation.CompatibleOnFace`: an equivalence of vertices that
-  realizes `PLCell.faceFaceIso` between `A.face t` and `B`, and the existence of one.
+* `SymplecticGeometry.PLCell.PLTriangulation.CompatibleOnFace`: the existence of an equivalence
+  of vertices from `A.face t` to `B` that realizes `PLCell.faceFaceIso`.
 
 ## Main results
 
@@ -235,39 +234,22 @@ theorem IsChainStratified.face {T : X.PLTriangulation} (hT : T.IsChainStratified
 
 variable {s}
 
-/-- An equivalence `ψ` from the vertices of the restriction of a PL triangulation `A` of the face
-of `X` at `s` to its face at `t`, to the vertices of a PL triangulation `B` of the face of `X` at
-`t`, **realizes the identification** `X.faceFaceIso s t` when the barycentric coordinates in `B` of
-the image of each point `x` are those of `x` in `A.face t`, pushed forward along `ψ`. -/
-def RealizesFaceFaceIso (A : (X.face s).PLTriangulation) (t : (X.face s).Idx)
-    (B : (X.face t.val).PLTriangulation) (ψ : (A.face t).triangulation.ι ≃ B.triangulation.ι) :
-    Prop :=
-  ∀ x, (B.triangulation.e.symm (X.faceFaceIso s t x)).val =
-    Finsupp.mapDomain ψ ((A.face t).triangulation.e.symm x).val
-
-/-- `ψ` realizes `X.faceFaceIso s t` when, for each point `x` of the face at `t` of the face at
-`s`, the barycentric coordinates in `B` of its image are those of `x` in `A.face t` pushed forward
-along `ψ`. -/
-theorem realizesFaceFaceIso_iff {A : (X.face s).PLTriangulation} {t : (X.face s).Idx}
-    {B : (X.face t.val).PLTriangulation} {ψ : (A.face t).triangulation.ι ≃ B.triangulation.ι} :
-    A.RealizesFaceFaceIso t B ψ ↔ ∀ x, (B.triangulation.e.symm (X.faceFaceIso s t x)).val =
-      Finsupp.mapDomain ψ ((A.face t).triangulation.e.symm x).val :=
-  Iff.rfl
-
 /-- A PL triangulation `A` of the face of `X` at `s` is **compatible on the face** at `t` with a
 PL triangulation `B` of the face of `X` at `t` when some equivalence from the vertices of
 `A.face t` to those of `B` realizes the identification `X.faceFaceIso s t` in barycentric
-coordinates (`PLCell.PLTriangulation.RealizesFaceFaceIso`). -/
+coordinates (`OrderedTriangulation.Realizes`). -/
 def CompatibleOnFace (A : (X.face s).PLTriangulation) (t : (X.face s).Idx)
     (B : (X.face t.val).PLTriangulation) : Prop :=
-  ∃ ψ : (A.face t).triangulation.ι ≃ B.triangulation.ι, A.RealizesFaceFaceIso t B ψ
+  ∃ ψ : (A.face t).triangulation.ι ≃ B.triangulation.ι,
+    (A.face t).triangulation.Realizes B.triangulation ψ (X.faceFaceIso s t)
 
 /-- `A` is compatible on the face at `t` with `B` when some equivalence of vertices from
 `A.face t` to `B` realizes `X.faceFaceIso s t`. -/
 theorem compatibleOnFace_iff {A : (X.face s).PLTriangulation} {t : (X.face s).Idx}
     {B : (X.face t.val).PLTriangulation} :
     A.CompatibleOnFace t B ↔
-      ∃ ψ : (A.face t).triangulation.ι ≃ B.triangulation.ι, A.RealizesFaceFaceIso t B ψ :=
+      ∃ ψ : (A.face t).triangulation.ι ≃ B.triangulation.ι,
+        (A.face t).triangulation.Realizes B.triangulation ψ (X.faceFaceIso s t) :=
   Iff.rfl
 
 end PLTriangulation
