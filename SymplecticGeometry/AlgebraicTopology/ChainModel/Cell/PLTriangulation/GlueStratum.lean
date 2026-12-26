@@ -140,8 +140,8 @@ def glueData (hs : s ∉ D) (hD : ∀ t < s, t ∈ D) (hT : T.IsChainStratified)
       (Subtype.val ⁻¹' (X.stratum ⁻¹' (LowerSet.Iic s : Set X.Idx)) :
         Set (X.stratum ⁻¹' ((LowerSet.Iic s ⊔ D : LowerSet X.Idx) : Set X.Idx)))
       (Subtype.val ⁻¹' (X.stratum ⁻¹' (D : Set X.Idx))) where
-  isClosed_left := isClosed_preimage_val_preimage_lowerSet _ _
-  isClosed_right := isClosed_preimage_val_preimage_lowerSet _ _
+  isClosed_left := (PLTriangulation.refl X).isClosed_preimage_val_preimage_lowerSet _ _
+  isClosed_right := (PLTriangulation.refl X).isClosed_preimage_val_preimage_lowerSet _ _
   union_eq_univ := eq_univ_of_forall fun x => x.property
   s := (mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
     (T.reorder (T.glueLinearOrder φ))).triangulation
