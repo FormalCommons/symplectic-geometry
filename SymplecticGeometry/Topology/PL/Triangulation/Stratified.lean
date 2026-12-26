@@ -608,6 +608,16 @@ variable (T) (o : LinearOrder T.triangulation.ι)
 theorem reorder_triangulation : (T.reorder o).triangulation = T.triangulation.reorder o :=
   (rfl)
 
+/-- The triangulating complex of `T.reorder o` is that of `T`. -/
+@[simp]
+theorem reorder_triangulation_K : (T.reorder o).triangulation.K = T.triangulation.K :=
+  (rfl)
+
+/-- The triangulation homeomorphism of `T.reorder o` is that of `T`. -/
+@[simp]
+theorem reorder_triangulation_e : (T.reorder o).triangulation.e = T.triangulation.e :=
+  (rfl)
+
 /-- The subcomplex of a stratum in `T.reorder o` is its subcomplex in `T`. -/
 @[simp]
 theorem reorder_subcomplex (s : I) : (T.reorder o).subcomplex s = T.subcomplex s :=
@@ -627,9 +637,11 @@ and the subcomplexes are those of `T`. -/
 @[simp]
 theorem isChainStratified_reorder_iff : (T.reorder o).IsChainStratified ↔ T.IsChainStratified := by
   rw [isChainStratified_iff_exists_mem_subcomplex, isChainStratified_iff_exists_mem_subcomplex]
-  -- The vertices and faces of `T.reorder o` are those of `T` (`reorder_triangulation`,
-  -- `OrderedTriangulation.reorder_K`), so the two conditions are compared face by face.
-  refine forall₂_congr fun σ _ => exists_congr fun w => and_congr_right fun _ => ?_
+  -- The two conditions are compared face by face: the faces of `T.reorder o` are those of `T`
+  -- (`reorder_triangulation_K`).
+  refine forall_congr' fun σ => ?_
+  rw [reorder_triangulation_K]
+  refine imp_congr_right fun _ => exists_congr fun w => and_congr_right fun _ => ?_
   rw [vertexStratum_reorder, reorder_subcomplex]
 
 end StratifiedPLTriangulation
