@@ -7,9 +7,9 @@ module
 
 public import TauCeti.Analysis.Sobolev.Cylinder.W1p
 public import TauCeti.Analysis.Sobolev.JetOperator
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
 import TauCeti.Analysis.Sobolev.Cylinder.CauchyRiemann
 import TauCeti.Analysis.Sobolev.Cylinder.Regularity
-import TauCeti.Analysis.Sobolev.Cylinder.WeakDeriv
 
 /-!
 # Kernel elements of `∂ₛ + i ∂ₜ + B` in `W^{1,p}` of the cylinder are regular
@@ -24,9 +24,6 @@ of `ζ` (`TauCeti.CylinderSobolev.continuousValue`) is a classical solution:
 
 * `TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_eq_zero`: `ξ` is of class
   `C^ℓ` on the plane;
-* `TauCeti.CylinderSobolev.coeFn_ae_eq_jet_continuousValue`: for any `ζ ∈ W^{1,p}` whose
-  continuous representative is `C¹`, the class of `ζ` agrees almost everywhere on the strip with
-  the jet `(ξ, ∂ₛ ξ, ∂ₜ ξ)` of `ξ`;
 * `TauCeti.CylinderSobolev.apply_jet_continuousValue_eq_zero_of_jetOperator_eq_zero`: the
   equation `a z (jet ξ z) = 0` holds at every point `z` of the plane.
 
@@ -35,9 +32,8 @@ of `ζ` (`TauCeti.CylinderSobolev.continuousValue`) is a classical solution:
 The equation reads `ζ_s + i ζ_t + B(z) ξ = 0` almost everywhere on the strip, which is the
 equation of `TauCeti.CylinderSobolev.contDiff_add_continuousValue_of_ae_eq_zero` with reference
 map `w = 0`, the constant complex structure `A = i` and the term of order zero `G(z, u) = B z u`;
-this gives the regularity. The weak derivative of `ξ` on the plane has the components `ζ_s` and
-`ζ_t` on the strip (`TauCeti.CylinderSobolev.exists_hasWeakFDerivOn_continuousValue`), and for a
-`C¹` function it is the classical derivative almost everywhere; this gives the jet. The last
+this gives the regularity. Since `ξ` is then `C¹`, the class of `ζ` agrees almost everywhere on
+the strip with the jet of `ξ` (`TauCeti.CylinderSobolev.ae_eq_jet_of_fst_ae_eq`). The last
 statement then holds almost everywhere on the strip, and both sides are continuous and of period
 one in `t` (`TauCeti.CylinderSobolev.eq_zero_of_ae_eq_zero`). The second step follows the proof of
 `TauCeti.SymplecticForm.floerOperator_add_continuousValue_eq_zero_of_ae_floer`.
@@ -53,35 +49,10 @@ see [McDuffSalamon2012, Appendix B.4].
 public section
 
 open Complex MeasureTheory Set
-open TauCeti.StripSobolev (jet jet_apply continuous_jet stripMeasure)
+open TauCeti.StripSobolev (jet continuous_jet stripMeasure)
 open scoped ENNReal NNReal
 
 namespace TauCeti.CylinderSobolev
-
-section Jet
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {p : ℝ≥0∞} [Fact (1 ≤ p)]
-
-/-- **The class of a `W^{1,p}` section with a `C¹` representative is its jet.** For `2 < p < ∞`,
-if the continuous representative `ξ` of `x = (ξ, ξ_s, ξ_t) ∈ W^{1,p}(ℝ × S¹, V)` is `C¹`, then the
-class of `x` agrees almost everywhere on the strip with the jet `(ξ, ∂ₛ ξ, ∂ₜ ξ)` of `ξ`. -/
-theorem coeFn_ae_eq_jet_continuousValue (hp : 2 < p) (hpt : p ≠ ∞) (x : W1p V p)
-    (hx : ContDiff ℝ 1 (continuousValue p x)) :
-    (x : Lp (V × V × V) p stripMeasure) =ᵐ[stripMeasure] jet (continuousValue p x) := by
-  have : CompleteSpace V := FiniteDimensional.completeSpace ℝ V
-  obtain ⟨D, hD, -, -, hDx⟩ := exists_hasWeakFDerivOn_continuousValue hp hpt x
-  have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := by
-    rw [Measure.volume_eq_prod]
-    infer_instance
-  -- The classical derivative of the `C¹` representative is its weak derivative `D`.
-  have hDeq : fderiv ℝ (continuousValue p x) =ᵐ[volume] D := by
-    simpa using (hx.contDiffOn.hasWeakFDerivOn_fderiv (μ := volume) (Ω := ⊤)).ae_eq hD
-  filter_upwards [fst_ae_eq_continuousValue hp hpt x, hDx, ae_restrict_of_ae hDeq]
-    with z h₀ hDz hDe
-  rw [jet_apply, hDe, hDz.1, hDz.2, ← h₀]
-
-end Jet
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
   {a : ℝ × ℝ → F × F × F →L[ℝ] F} {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -145,7 +116,9 @@ theorem apply_jet_continuousValue_eq_zero_of_jetOperator_eq_zero (hp : 2 < p) (h
   refine congrFun (eq_zero_of_ae_eq_zero (ξ := fun z ↦ a z (jet (continuousValue p ζ) z))
     ((hac.continuous.clm_apply (continuous_jet hξ))) (fun s t ↦ ?_) ?_) z
   · rw [haper, jet_add_one_of_periodic hper]
-  · filter_upwards [coeFn_ae_eq_jet_continuousValue hp hpt ζ hξ,
+  · have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
+    filter_upwards
+      [ae_eq_jet_of_fst_ae_eq ζ.property hξ.contDiffOn (fst_ae_eq_continuousValue hp hpt ζ),
       coeFn_jetOperator haL (ζ : Lp (F × F × F) p stripMeasure), Lp.coeFn_zero F p stripMeasure]
       with z hz h h0
     rw [Pi.zero_apply, ← hz, ← h, hζ, h0, Pi.zero_apply]
