@@ -223,7 +223,7 @@ theorem exists_embedding_spliceAllNeckTrees (u : T.ι → OnePoint ℂ → M)
     · simp only [h, dite_true, Function.Embedding.trans_apply, Function.Embedding.coeFn_mk]
       exact spliceAllNeckTreesInl_ne_root (hr ⟨k, h⟩)
     · simp only [h, dite_false, Function.Embedding.coeFn_mk]
-      exact spliceAllNeckTreesInr_ne_root _ _
+      exact replaceLeavesInr_ne_root _ _ _ _ _ _ _
 
 end subtree
 

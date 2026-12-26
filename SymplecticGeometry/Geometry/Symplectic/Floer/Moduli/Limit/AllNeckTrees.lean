@@ -45,7 +45,7 @@ tree are hung below the constant levels of those necks.
   tree comes from `T`, from an `R j` or from an `S a`; with the injectivity lemmas and the lemmas
   `spliceAllNeckTreesInl_ne_spliceAllNeckTreesNeck` and its neighbours, the three embeddings
   have disjoint images that cover the levels. By `spliceAllNeckTreesInl_ne_root` and
-  `spliceAllNeckTreesInr_ne_root`, only the root of `T` or of an `R j` can be its root.
+  `replaceLeavesInr_ne_root`, only the root of `T` or of an `R j` can be its root.
 * `spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem`,
   `spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_mem`,
   `spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_root`,
@@ -271,15 +271,6 @@ theorem spliceAllNeckTreesInl_ne_root {i : T.ι} (hi : i ≠ T.root) :
     exact spliceAllNeckTreesInl_ne_spliceAllNeckTreesNeck T n hleaf S _ _ _ _
   · rw [spliceAllNeckTrees_root_of_notMem h]
     exact fun h' ↦ hi (spliceAllNeckTreesInl_injective T n hleaf S h')
-
-/-- A level of a tree `S a` is not the root of the new tree. -/
-theorem spliceAllNeckTreesInr_ne_root (a : s) (k : (S a).ι) :
-    T.spliceAllNeckTreesInr n hleaf S a k ≠ (T.spliceAllNeckTrees n hleaf S).root := by
-  by_cases h : T.root ∈ range n
-  · rw [spliceAllNeckTrees_root_of_mem h]
-    exact (spliceAllNeckTreesNeck_ne_spliceAllNeckTreesInr T n hleaf S _ _ _ _ _).symm
-  · rw [spliceAllNeckTrees_root_of_notMem h]
-    exact (spliceAllNeckTreesInl_ne_spliceAllNeckTreesInr T n hleaf S _ _ _).symm
 
 /-- **A level of `T` outside the range of `n` keeps its parent** in the new tree. -/
 theorem spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem {i : T.ι}
