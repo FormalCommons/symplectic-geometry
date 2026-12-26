@@ -226,9 +226,7 @@ vectors and maps (`ThickeningDatum.eventually_cylinderPerturbation_eq_zero_atTop
 finitely many data. -/
 theorem eventually_cylinderFrozenField_eq_zero_atTop :
     ∀ᶠ s in atTop, ∀ t, x.cylinderFrozenField i (s, t) = 0 := by
-  filter_upwards [eventually_all.2 fun α : A ↦
-    α.val.2.eventually_cylinderPerturbation_eq_zero_atTop (x.start_lt_stop α)
-      (x.marking_point_inl α) (x.φ α) i] with s hs t
+  filter_upwards [x.eventually_forall_cylinderPerturbation_eq_zero_atTop i] with s hs t
   refine LinearMap.ext fun e ↦ funext fun y ↦ ?_
   simp [hs _ t]
 
@@ -239,9 +237,7 @@ for all vectors and maps (`ThickeningDatum.eventually_cylinderPerturbation_eq_ze
 there are finitely many data. -/
 theorem eventually_cylinderFrozenField_eq_zero_atBot :
     ∀ᶠ s in atBot, ∀ t, x.cylinderFrozenField i (s, t) = 0 := by
-  filter_upwards [eventually_all.2 fun α : A ↦
-    α.val.2.eventually_cylinderPerturbation_eq_zero_atBot (x.start_lt_stop α)
-      (x.marking_point_inl α) (x.φ α) i] with s hs t
+  filter_upwards [x.eventually_forall_cylinderPerturbation_eq_zero_atBot i] with s hs t
   refine LinearMap.ext fun e ↦ funext fun y ↦ ?_
   simp [hs _ t]
 
