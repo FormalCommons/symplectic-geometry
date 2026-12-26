@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Sobolev.Cylinder
 public import TauCeti.Analysis.Sobolev.JetOperator
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetKernel
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
@@ -96,12 +97,10 @@ theorem exists_contDiff_periodic_ae_eq_jet_of_jetOperator_eq_zero
         hDx hζ
   -- Its reflection `ζ₀` represents the value of `x`, hence `x` is the jet of `ζ₀`.
   set ζ₀ : ℝ × ℝ → F := fun z ↦ η₀ (-z.1, z.2)
-  have hζ₀ : ContDiff ℝ ℓ ζ₀ := hη₀.comp (contDiff_fst.neg.prodMk contDiff_snd)
+  have hζ₀ : ContDiff ℝ ℓ ζ₀ := hη₀.comp_neg_fst
   have hζ₀per (s t : ℝ) : ζ₀ (s, t + 1) = ζ₀ (s, t) := hη₀per (-s) t
-  have hxζ₀ : ∀ᵐ z ∂stripMeasure, (x z).1 = ζ₀ z := by
-    filter_upwards [StripSobolev.measurePreserving_neg_fst_strip.quasiMeasurePreserving.ae_eq_comp
-      hyη₀] with z hz
-    simpa using hz
+  have hxζ₀ : ∀ᵐ z ∂stripMeasure, (x z).1 = ζ₀ z :=
+    StripSobolev.ae_comp_neg_fst_iff.1 (by simpa [ζ₀] using hyη₀.eventually)
   have hζ₀1 : ContDiff ℝ 1 ζ₀ := hζ₀.of_le (by exact_mod_cast hℓ)
   have hjet := CylinderSobolev.ae_eq_jet_of_fst_ae_eq hx hζ₀1.contDiffOn hxζ₀
   refine ⟨ζ₀, hζ₀, hζ₀per, hjet, fun z ↦ ?_⟩

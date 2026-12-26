@@ -412,10 +412,16 @@ that every `δ ∈ (0, δ₀)` is the rate of an admissible weight `κ`. -/
 theorem exists_isAdmissibleWeight (Φ : ∀ i, x.CylinderFrame i F) :
     ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀, ∃ κ : ℝ → ℝ, IsAdmissibleWeight Φ κ δ := by
   have hev := eventually_forall_det_shiftedLimitLoop_ne_zero Φ (δ₁ := 0)
-    (fun i ↦ by simpa only [CylinderFrame.shiftedLimitLoopAtBot_zero] using
-      (Φ i).det_one_sub_dysonSeriesLeft_limitLoopAtBot_ne_zero)
-    (fun i ↦ by simpa only [CylinderFrame.shiftedLimitLoopAtTop_zero] using
-      (Φ i).det_one_sub_dysonSeriesLeft_limitLoopAtTop_ne_zero)
+    (fun i ↦ by
+      have := (Φ i).finiteDimensional
+      simpa only [CylinderFrame.shiftedLimitLoopAtBot_zero] using
+        isNondegenerateDysonSeriesLeft_iff_det_ne_zero.1
+          (Φ i).isNondegenerateDysonSeriesLeft_limitLoopAtBot)
+    (fun i ↦ by
+      have := (Φ i).finiteDimensional
+      simpa only [CylinderFrame.shiftedLimitLoopAtTop_zero] using
+        isNondegenerateDysonSeriesLeft_iff_det_ne_zero.1
+          (Φ i).isNondegenerateDysonSeriesLeft_limitLoopAtTop)
   obtain ⟨δ₀, hδ₀, hball⟩ := Metric.eventually_nhds_iff.1 hev
   refine ⟨δ₀, hδ₀, fun δ hδ ↦ ⟨fun s ↦ δ * smoothedAbs 1 s, ?_⟩⟩
   have hsmall : ∀ δ' ∈ Icc 0 δ, dist δ' 0 < δ₀ := fun δ' hδ' ↦ by
@@ -466,6 +472,18 @@ theorem IsAdmissibleWeight.exists_norm_deriv_le {Φ : ∀ i, x.CylinderFrame i F
   exact exists_forall_norm_le_of_eventually_eq (h.contDiff.continuous_deriv (by simp))
     (eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩)
     (eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩)
+
+/-- The derivative of an admissible weight of rate `δ` tends to `δ` at `+∞`. -/
+theorem IsAdmissibleWeight.tendsto_deriv_atTop {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
+    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : Tendsto (deriv κ) atTop (𝓝 δ) := by
+  obtain ⟨R, hR⟩ := h.exists_deriv_eq
+  exact tendsto_const_nhds.congr' (eventually_atTop.2 ⟨R, fun s hs ↦ ((hR s).2 hs).symm⟩)
+
+/-- The derivative of an admissible weight of rate `δ` tends to `-δ` at `-∞`. -/
+theorem IsAdmissibleWeight.tendsto_deriv_atBot {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
+    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : Tendsto (deriv κ) atBot (𝓝 (-δ)) := by
+  obtain ⟨R, hR⟩ := h.exists_deriv_eq
+  exact tendsto_const_nhds.congr' (eventually_atBot.2 ⟨-R, fun s hs ↦ ((hR s).1 hs).symm⟩)
 
 open MeasureTheory NodalGluing
 open scoped ContDiff ENNReal Manifold TauCeti.ComplexManifold VectorBundle.ComplexToReal

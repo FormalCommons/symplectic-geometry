@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
 import SymplecticGeometry.Geometry.Manifold.Flow.Transition
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity
 
 /-!
 # Transitions of the negative gradient flow

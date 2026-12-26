@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.ODE.ReturnMap
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
 public import TauCeti.Analysis.ODE.FrameTrivialization
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Linearized
@@ -48,7 +49,7 @@ linearization at the stationary cylinder over `γ`, applied to `(s, t) ↦ ψ t 
   coefficient of a loop of unitary frames along a nondegenerate periodic orbit, relative to the
   linearized flow, is a `C¹` loop on the circle, infinitesimally symplectic for `Im ⟪·, ·⟫`, whose
   return map is conjugate by the frame at time `0` to the derivative of the return map of the
-  orbit.
+  orbit, and so has no eigenvalue `1` (`SymplecticGeometry.IsNondegenerateDysonSeriesLeft`).
 * `SymplecticGeometry.IsUnitaryLoopFrame.floerLinearization_eq_trivializedCoeff`: the covariant
   linearization at the stationary cylinder over the orbit, applied to the frame on a fixed vector
   `a`, is the frame applied to `-(i • T_t a)`, the term of order zero of `∂ₛ + i (∂ₜ - T_t)`.
@@ -86,7 +87,8 @@ a loop of unitary frames along `γ`, written relative to the linearized flow
 `Φ_γ(t) = dφ_{0,t}(γ 0)` as `ψ t = Φ_γ(t) ∘ Ψ t`. Then the trivialized coefficient
 `T_t = -Ψ_t⁻¹ Ψ'_t` is a loop on the circle, `C¹` in `t`, infinitesimally symplectic for
 `Im ⟪·, ·⟫`, whose return map, the Dyson series of `T` at time `1`, is conjugate by `ψ 0` to the
-derivative `dφ_{0,1}(γ 0)` of the return map, and so has no eigenvalue `1`. -/
+derivative `dφ_{0,1}(γ 0)` of the return map, and so has no eigenvalue `1`: `1` minus it is
+invertible (`IsNondegenerateDysonSeriesLeft`). -/
 theorem exists_loop_eq_trivializedCoeff (hψ : IsUnitaryLoopFrame ω J γ ψ)
     (hω : ω.IsSymplectic) {G : ℝ → M → ℝ} (hXG : ∀ t, ω.IsHamiltonianVectorField (G t) (X t))
     (hG : ∀ t, ContMDiff I 𝓘(ℝ) 2 (G t)) (hper : Periodic X 1)
@@ -103,7 +105,7 @@ theorem exists_loop_eq_trivializedCoeff (hψ : IsUnitaryLoopFrame ω J γ ψ)
       (∀ θ v w, (inner ℂ (T θ v) w).im + (inner ℂ v (T θ w)).im = 0) ∧
       (∀ v, ψ 0 (dysonSeriesLeft (fun t : ℝ ↦ T t) 1 v) =
         mfderiv I I (timeDependentFlowOf X 0 1) (γ 0) (ψ 0 v)) ∧
-      LinearMap.det ((1 - dysonSeriesLeft (fun t : ℝ ↦ T t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0 := by
+      IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ T t) 1 := by
   have : FiniteDimensional ℝ F :=
     (hψ.isInvertible 0).toContinuousLinearEquiv.symm.toLinearEquiv.finiteDimensional
   have : CompleteSpace F := FiniteDimensional.completeSpace ℝ F
@@ -151,7 +153,8 @@ theorem exists_loop_eq_trivializedCoeff (hψ : IsUnitaryLoopFrame ω J γ ψ)
     contDiff_const (S := fun _ ↦ 0)
     (fun _ ↦ by rw [ContinuousLinearMap.comp_zero, ContinuousLinearMap.zero_comp])
     (fun _ _ _ ↦ by simp) hdet
-  refine ⟨T, hT, hT₁, hTω, fun v ↦ ?_, hTdet⟩
+  refine ⟨T, hT, hT₁, hTω, fun v ↦ ?_,
+    isNondegenerateDysonSeriesLeft_iff_det_ne_zero.2 hTdet⟩
   -- The return map of `T` is `Ψ_1⁻¹ ∘ Ψ_0`, and `ψ 0 = ψ 1 = Φ_γ(1) ∘ Ψ 1`, `Ψ 0 = ψ 0`.
   have hΨ0 : Ψ 0 v = ψ 0 v := (linearizedFlowAlong_zero hX hγ (Ψ 0 v)).symm.trans (hΨv 0 v)
   rw [hT, dysonSeriesLeft_trivializedCoeff_apply (hΨ.of_le (by norm_num)) hΨi continuous_const,

@@ -159,6 +159,34 @@ theorem det_shiftedLimitLoopAtBot_add_smul_ne_zero {δ μ : ℝ}
   simpa only [shiftedLimitLoopAtBot_apply, add_smul, add_assoc,
     ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one] using h
 
+/-- If the shifted limit loops at `+∞` of the shifts in `[0, δ]` are nondegenerate, then so are
+the loops `Φ.shiftedLimitLoopAtTop δ + δ' i` for `δ' ∈ [0, δ]`: they are the shifted loops of
+`δ - δ'`. This is the hypothesis at `+∞` of the decay of annihilators,
+`Floer.exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero`. -/
+theorem det_shiftedLimitLoopAtTop_add_smul_ne_zero {δ : ℝ}
+    (hdet : ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :
+    ∀ δ' ∈ Icc 0 δ, LinearMap.det (1 - (↑(dysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ t + δ' • Complex.I • ContinuousLinearMap.id ℝ F)
+        1) : F →ₗ[ℝ] F)) ≠ 0 := fun δ' hδ' ↦ by
+  simp_rw [← sub_neg_eq_add, ← neg_smul, shiftedLimitLoopAtTop_apply_sub_smul, ← sub_eq_add_neg]
+  simpa only [ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one] using
+    hdet (δ - δ') ⟨by linarith [hδ'.2], by linarith [hδ'.1]⟩
+
+/-- If the shifted limit loops at `-∞` of the shifts in `[0, δ]` are nondegenerate, then so are
+the loops `Φ.shiftedLimitLoopAtBot δ - δ' i` for `δ' ∈ [0, δ]`: they are the shifted loops of
+`δ - δ'`. This is the hypothesis at `-∞` of the decay of annihilators,
+`Floer.exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero`. -/
+theorem det_shiftedLimitLoopAtBot_sub_smul_ne_zero {δ : ℝ}
+    (hdet : ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :
+    ∀ δ' ∈ Icc 0 δ, LinearMap.det (1 - (↑(dysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ t - δ' • Complex.I • ContinuousLinearMap.id ℝ F)
+        1) : F →ₗ[ℝ] F)) ≠ 0 := fun δ' hδ' ↦ by
+  simp_rw [shiftedLimitLoopAtBot_apply_sub_smul]
+  simpa only [ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one] using
+    hdet (δ - δ') ⟨by linarith [hδ'.2], by linarith [hδ'.1]⟩
+
 /-- **Pointwise exponential decay for the weighted field at `+∞`.** Let `κ'` tend to `δ` at
 `+∞`, let `0 ≤ μ ≤ ν`, and let the shifted limit loops `Φ.shiftedLimitLoopAtTop δ'` be
 nondegenerate for every `δ' ∈ [δ, δ + μ]`. If `ζ` is `C¹`, of period one in `t`, bounded for
@@ -292,11 +320,8 @@ theorem exists_pos_decay (h : IsAdmissibleWeight Φ κ δ) :
           eLpNorm (jet ζ) r (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
             ENNReal.ofReal (Cr * Real.exp (μ * s))) := by
   obtain ⟨μ, hμ, hbot, htop⟩ := h.exists_pos_det_shiftedLimitLoop_ne_zero
-  obtain ⟨R, hR⟩ := h.exists_deriv_eq
-  have hκt : Tendsto (deriv κ) atTop (𝓝 δ) := tendsto_const_nhds.congr'
-    (eventually_atTop.2 ⟨R, fun s hs ↦ ((hR s).2 hs).symm⟩)
-  have hκb : Tendsto (deriv κ) atBot (𝓝 (-δ)) := tendsto_const_nhds.congr'
-    (eventually_atBot.2 ⟨-R, fun s hs ↦ ((hR s).1 hs).symm⟩)
+  have hκt := h.tendsto_deriv_atTop
+  have hκb := h.tendsto_deriv_atBot
   refine ⟨μ, hμ, fun i ζ hζ hζper s₀ K hM h0 ↦ ?_, fun i ζ hζ hζper s₀ K hM h0 ↦ ?_⟩
   · have hC : ∀ z : ℝ × ℝ, s₀ ≤ z.1 →
         ‖(Φ i).weightedCoeff κ z (jet ζ z)‖ ≤ 0 * Real.exp (-μ * z.1) := fun z hz ↦ by

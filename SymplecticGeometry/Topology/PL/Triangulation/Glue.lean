@@ -607,7 +607,7 @@ induced piecewise-linear homeomorphism is the identity of `A`. -/
 @[simp]
 theorem coe_restrictLeftPLHomeomorph : ⇑D.restrictLeftPLHomeomorph = id := by
   have h : Subtype.val ∘ D.leftVertexIso = inl := funext D.coe_leftVertexIso_apply
-  refine (PLHomeomorph.realizes_ofVertexEquiv _ _).eq <| Realizes.of_comp Subtype.val_injective
+  refine (PLHomeomorph.coe_ofVertexEquiv_eq_iff _ _).mpr <| Realizes.of_comp Subtype.val_injective
     (D.triangulation.realizes_restrict_val _ _) ?_
   rw [Function.comp_id, RelIso.coe_fn_toEquiv, h]
   exact D.realizes_inl
@@ -618,7 +618,7 @@ induced piecewise-linear homeomorphism is the identity of `B`. -/
 @[simp]
 theorem coe_restrictRightPLHomeomorph : ⇑D.restrictRightPLHomeomorph = id := by
   have h : Subtype.val ∘ D.rightVertexIso = inr D.φ.toEquiv := funext D.coe_rightVertexIso_apply
-  refine (PLHomeomorph.realizes_ofVertexEquiv _ _).eq <| Realizes.of_comp Subtype.val_injective
+  refine (PLHomeomorph.coe_ofVertexEquiv_eq_iff _ _).mpr <| Realizes.of_comp Subtype.val_injective
     (D.triangulation.realizes_restrict_val _ _) ?_
   rw [Function.comp_id, RelIso.coe_fn_toEquiv, h]
   exact D.realizes_inr

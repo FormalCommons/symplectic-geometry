@@ -158,7 +158,7 @@ theorem eventually_firstLevelNormalCoord_chainLevelPoints_eq
   rw [neg_neg] at hent
   refine ⟨hent, ?_⟩
   rw [NegGradientBoxChart.firstLevelNormalCoord_def]
-  simp only [(extChartAt 𝓘(ℝ, E) _).left_inv hsrc]
+  simp only [NegGradientBoxChart.carriedBoxCoord_snd, (extChartAt 𝓘(ℝ, E) _).left_inv hsrc]
   rw [← hent, (hUR q hqU).1, sub_self]
 
 /-- **The entrance point of the chains of the ends into box `0`, and the normal coordinates of a
