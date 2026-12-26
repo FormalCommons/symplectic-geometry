@@ -32,7 +32,7 @@ diffeomorphism there, so its inverse is smooth on the image by Tau Ceti's
 neighbourhood of every point `(t, γ t)` of the graph of `γ` (`IsLocalDiffeomorphAt.image_mem_nhds`)
 and is invariant under the shift by `1` in `t`; by compactness of `[0, 1]`, `(t, u (s, t))` lies
 in such a set for every `t` once `s` is large, by the library's
-`Function.Periodic.tendsto_prod_top_of_forall_mem_Icc`. This makes `v` small, and tend to `0`
+`Function.Periodic.eventually_forall_of_forall_mem_Icc`. This makes `v` small, and tend to `0`
 uniformly.
 
 ## References
@@ -91,22 +91,17 @@ theorem exists_contDiffOn_eq_apply_of_tendsto_atTop
   have hevent : ∀ ε, 0 < ε → ε ≤ ρ →
       ∀ᶠ s in atTop, ∀ t, w (s, t) ∈ Ψ '' (univ ×ˢ ball 0 ε) := by
     intro ε hε hερ
+    -- by compactness of `[0, 1]` and periodicity, it suffices to work near each `t ∈ [0, 1]`
+    refine Periodic.eventually_forall_of_forall_mem_Icc
+      (p := fun z ↦ w z ∈ Ψ '' (univ ×ˢ ball 0 ε)) one_pos
+      (fun z ↦ by simp [hw, hu1, hΨ, hκper]) fun t _ ↦ ?_
     -- `Ψ '' (univ ×ˢ ball 0 ε)` is a neighbourhood of `(t, γ t)`, which `w` tends to
-    have hnear : ∀ t ∈ Icc (0 : ℝ) 1, Tendsto (fun z ↦ w z ∈ Ψ '' (univ ×ˢ ball 0 ε))
-        (atTop ×ˢ 𝓝 t) (pure True) := fun t _ ↦ by
-      have hpt : (t, (0 : F)) ∈ S := ⟨mem_univ _, mem_ball_self (hε.trans_le hερ)⟩
-      have hnhds : Ψ '' (univ ×ˢ ball 0 ε) ∈ 𝓝 (Ψ (t, 0)) :=
-        (hΨloc ⟨_, hpt⟩).image_mem_nhds
-          ((isOpen_univ.prod isOpen_ball).mem_nhds ⟨mem_univ _, mem_ball_self hε⟩)
-      rw [show Ψ (t, 0) = (t, γ t) by simp [hΨ, hκγ]] at hnhds
-      exact tendsto_pure.2 (Eventually.mono (tendsto_snd.prodMk_nhds (hlim t) hnhds)
-        fun _ h ↦ eq_true h)
-    -- by compactness of `[0, 1]` and periodicity, the convergence is uniform in `t`
-    have h := tendsto_pure.1 <| Periodic.tendsto_prod_top_of_forall_mem_Icc one_pos
-      (fun z ↦ propext (by simp [hw, hu1, hΨ, hκper]))
-      hnear
-    filter_upwards [mem_prod_top.1 h] with s hs t
-    exact of_eq_true (hs t)
+    have hpt : (t, (0 : F)) ∈ S := ⟨mem_univ _, mem_ball_self (hε.trans_le hερ)⟩
+    have hnhds : Ψ '' (univ ×ˢ ball 0 ε) ∈ 𝓝 (Ψ (t, 0)) :=
+      (hΨloc ⟨_, hpt⟩).image_mem_nhds
+        ((isOpen_univ.prod isOpen_ball).mem_nhds ⟨mem_univ _, mem_ball_self hε⟩)
+    rw [show Ψ (t, 0) = (t, γ t) by simp [hΨ, hκγ]] at hnhds
+    exact tendsto_snd.prodMk_nhds (hlim t) hnhds
   -- Where `(t, u (s, t))` is the image of `(t', y)` with `‖y‖ < ε ≤ ρ`, `v (s, t) = y`.
   have hv_eq : ∀ {ε : ℝ}, ε ≤ ρ → ∀ z, w z ∈ Ψ '' (univ ×ˢ ball 0 ε) →
       ‖v z‖ < ε ∧ u z = κ (z.2, v z) := by
