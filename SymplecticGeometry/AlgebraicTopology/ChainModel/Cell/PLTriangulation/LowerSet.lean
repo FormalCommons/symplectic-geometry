@@ -37,6 +37,13 @@ triangulation. These are the intermediate stages of the triangulation of the bou
 that adds one closed stratum at a time, over larger and larger lower sets of strata, as in
 Pardon's proof of [Pardon2016, Lemma 8.7.7].
 
+Over the empty lower set the union is empty, and its reference triangulation, with the empty
+subcomplex at every stratum, is a PL triangulation of it
+(`SymplecticGeometry.PLCell.LowerSetPLTriangulation.bot`), chain-stratified since its complex
+has no faces. Every PL triangulation over the empty lower set is chain-stratified, with empty
+subcomplexes, by `StratifiedPLTriangulation.isChainStratified_of_isEmpty` and
+`StratifiedPLTriangulation.subcomplex_eq_bot_of_isEmpty`.
+
 The boundary of `X` is `X.stratum ⁻¹' Iio ⊤`, and its triangulation is the restriction of that of
 `X` to the same subcomplex as the reference triangulation for `LowerSet.Iio ⊤`. So the restriction
 of the identity of `X` (`SymplecticGeometry.OrderedTriangulation.PLHomeomorph.restrict`) is a
@@ -80,6 +87,8 @@ boundary of the face, in the step of Pardon's induction that adds the closed str
 
 * `SymplecticGeometry.PLCell.LowerSetPLTriangulation`: PL triangulations of the union of the
   closed strata of a cell over a lower set.
+* `SymplecticGeometry.PLCell.LowerSetPLTriangulation.bot`: the PL triangulation of the union over
+  the empty lower set.
 * `SymplecticGeometry.PLCell.boundaryPLHomeomorphLowerSetIio`: the identity of points, from the
   boundary triangulation to the reference triangulation of `X.stratum ⁻¹' Iio ⊤`.
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.equivLowerSetIio`: PL triangulations of the
@@ -151,6 +160,40 @@ to `X.stratum ⁻¹' D`. -/
 abbrev LowerSetPLTriangulation :=
   ((PLTriangulation.refl X).lowerSetTriangulation D).StratifiedPLTriangulation
     fun x : unionClosedStrata X.stratum D => X.stratum x
+
+namespace LowerSetPLTriangulation
+
+open OrderedTriangulation (StratifiedPLTriangulation)
+
+/-- The **PL triangulation of the union of the closed strata over the empty lower set**, which is
+the empty subset of the cell: the reference triangulation, with the empty subcomplex at every
+stratum (`StratifiedPLTriangulation.ofIsEmpty`). It is where the triangulations over larger and
+larger lower sets start. -/
+def bot : X.LowerSetPLTriangulation ⊥ :=
+  StratifiedPLTriangulation.ofIsEmpty _ _
+
+/-- The PL triangulation of the union over the empty lower set is the stratified PL triangulation
+of an empty space. -/
+theorem bot_def : bot X = StratifiedPLTriangulation.ofIsEmpty _ _ :=
+  (rfl)
+
+/-- The triangulation of the PL triangulation of the union over the empty lower set is the
+reference triangulation. -/
+@[simp]
+theorem bot_triangulation :
+    (bot X).triangulation = (PLTriangulation.refl X).lowerSetTriangulation ⊥ :=
+  StratifiedPLTriangulation.ofIsEmpty_triangulation _ _
+
+/-- Every subcomplex of the PL triangulation of the union over the empty lower set is empty. -/
+@[simp]
+theorem bot_subcomplex (s : X.Idx) : (bot X).subcomplex s = ⊥ :=
+  StratifiedPLTriangulation.ofIsEmpty_subcomplex _ _ s
+
+/-- The PL triangulation of the union over the empty lower set is chain-stratified. -/
+theorem isChainStratified_bot : (bot X).IsChainStratified :=
+  StratifiedPLTriangulation.isChainStratified_of_isEmpty _
+
+end LowerSetPLTriangulation
 
 /-! ### Comparison with PL triangulations of the boundary -/
 
