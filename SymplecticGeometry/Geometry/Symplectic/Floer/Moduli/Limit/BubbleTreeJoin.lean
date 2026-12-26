@@ -30,6 +30,8 @@ pairwise distinct points, so that no tree of constant levels is needed where sev
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_join_const_root`: the trees `S k` joined under
   a new root level with the constant sphere `m`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.exists_isAttached_sum_eq_sum_sum`: one tree made of
+  any nonempty such family; a family of one tree gives that tree.
 
 ## References
 
@@ -100,6 +102,33 @@ theorem exists_join_const_root (w₀ : ℝ × ℝ) {κ : Type} [Fintype κ] (hκ
         (fun ⟨⟩ ha ↦ (hxr ha.symm).elim) hstab hx
   · rw [sum_hangSphere F hF]
     simp [hF]
+
+/-- **A nonempty family of trees of spheres made into one tree.** Let `S k`, for `k` in a
+nonempty finite type `κ`, be trees with attached spheres `V k`, every level of which with a
+constant sphere has at least two children, and whose root spheres all take the value `m` at `∞`.
+Then there are a tree `R` with attached spheres `U`, whose root sphere takes the value `m` at
+`∞` and every level of which with a constant sphere has at least two children, such that a sum
+over the spheres of `R` of a function `F` that vanishes on constant maps is the sum over `k` of
+the sums over the spheres of `S k`. If `κ` has one element `k`, this is `S k` itself; otherwise
+it is `exists_join_const_root`. -/
+theorem exists_isAttached_sum_eq_sum_sum {κ : Type} [Fintype κ] [Nonempty κ]
+    (S : κ → BubbleLevelTree 0) {V : ∀ k, (S k).ι → OnePoint ℂ → M} (m : M)
+    (hV : ∀ k, (S k).IsAttached (V k)) (hVm : ∀ k, V k (S k).root ∞ = m)
+    (hstab : ∀ k j, (∀ z z', V k j z = V k j z') →
+      2 ≤ Nat.card {r // (S k).parent r = some j}) :
+    ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
+      U R.root ∞ = m ∧ R.IsAttached U ∧
+      (∀ x, (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
+      ∀ {β : Type*} [AddCommMonoid β] (F : (OnePoint ℂ → M) → β), (∀ m, F (fun _ ↦ m) = 0) →
+        ∑ x, F (U x) = ∑ k, ∑ j, F (V k j) := by
+  obtain ⟨k₀⟩ := ‹Nonempty κ›
+  by_cases hκ : 2 ≤ Nat.card κ
+  · obtain ⟨R, U, -, hU, hUA, hUS, -, hF⟩ := exists_join_const_root 0 hκ S m hV hVm hstab
+    exact ⟨R, U, by rw [hU], hUA, hUS, hF⟩
+  · -- A single tree is taken as it is.
+    have : Subsingleton κ := Finite.card_le_one_iff_subsingleton.1 (by omega)
+    exact ⟨S k₀, V k₀, hVm k₀, hV k₀, hstab k₀, fun F _ ↦
+      (Fintype.sum_subsingleton (fun k ↦ ∑ j, F (V k j)) k₀).symm⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
