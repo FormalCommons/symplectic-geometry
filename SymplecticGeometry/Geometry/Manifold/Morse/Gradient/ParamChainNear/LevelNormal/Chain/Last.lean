@@ -151,7 +151,7 @@ theorem eventually_lastLevelNormalCoord_chainLevelPoints_eq
     with q ⟨hex, hsrc⟩ hqU
   refine ⟨hex, ?_⟩
   rw [NegGradientBoxChart.lastLevelNormalCoord_def]
-  simp only [(extChartAt 𝓘(ℝ, E) _).left_inv hsrc]
+  simp only [NegGradientBoxChart.carriedBoxCoord_fst, (extChartAt 𝓘(ℝ, E) _).left_inv hsrc]
   rw [← hex, (hUR q hqU).1, sub_self]
 
 /-- **The exit point of the chains of the ends from the last box, and the normal coordinates of

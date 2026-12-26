@@ -80,6 +80,8 @@ The construction has two steps.
   (`NegGradientBoxChart.tangentChart_symm_add`); `B.addL` sends a pair to the chart value
   `B.q p` exactly when its sum is the value of `p` under this chart
   (`NegGradientBoxChart.addL_eq_q_iff`).
+* `SymplecticGeometry.NegGradientBoxChart.eventually_addL_mem_target`: `B.addL` maps every small
+  box of `B.stable × B.unstable` into the target of the chart `B.q`.
 * `SymplecticGeometry.NegGradientBoxChart.stableEquivRange` and
   `SymplecticGeometry.NegGradientBoxChart.unstableEquivKer`: the stable and unstable subspaces
   at `c` identified with the range and the kernel of `P` in the model space; through them,
@@ -640,6 +642,23 @@ theorem eq_zero_of_read_eq_read_mk_zero
     (hz : z ∈ closedBall 0 r) (h : B.read (y, w) = B.read (z, 0)) : w = 0 :=
   congrArg Prod.snd <| B.injOn_read hs ⟨hy, hw⟩
     (Prod.mk_zero_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hz)) h
+
+/-- **Small boxes lie in the target of a box chart**: for every small `δ > 0`, the map `B.addL`,
+`x ↦ x.1 + x.2`, maps the box `‖x.1‖, ‖x.2‖ ≤ δ` of `B.stable × B.unstable` into the target of
+the chart `B.q`, for the norms that a `RiemannianBundle` instance gives the stable and unstable
+spaces. -/
+theorem eventually_addL_mem_target [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] :
+    ∀ᶠ δ in 𝓝[>] (0 : ℝ),
+      MapsTo B.addL (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) B.q.target := by
+  have h0 : B.addL 0 ∈ B.q.target := by
+    rw [map_zero, ← B.apply_self]
+    exact B.q.map_source B.mem_source
+  obtain ⟨r, hr, hrt⟩ := Metric.mem_nhds_iff.1
+    (B.addL.continuous.continuousAt.preimage_mem_nhds (B.q.open_target.mem_nhds h0))
+  filter_upwards [Ioo_mem_nhdsGT hr] with δ hδ x hx
+  refine hrt (mem_ball_zero_iff.2 ?_)
+  rw [Prod.norm_def]
+  exact (max_le (mem_closedBall_zero_iff.1 hx.1) (mem_closedBall_zero_iff.1 hx.2)).trans_lt hδ.2
 
 /-- The reading `tangentSpaceCastModel` of the stable subspace of a box chart is the range of its
 projection `P`. -/

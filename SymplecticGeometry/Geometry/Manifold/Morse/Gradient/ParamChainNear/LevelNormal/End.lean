@@ -31,11 +31,13 @@ Let `B` be a box chart of the negative gradient flow `φ` of `f` at a critical p
 
 * For the first level, let `φ` carry `z` to `B.read (x₀, 0)` at time `t'`. The map
   `B.firstLevelNormalCoord h' t' z b` reads, at a point of the extended chart at `z`, the unstable
-  coordinate of `B` carried forward to the level of `h'` through `B.read (x₀, 0)`, as in
-  `Box/CarriedCoordinate.lean`, and the value of `f - b`.
+  coordinate of `B` carried forward to the level of `h'` through `B.read (x₀, 0)`, the second
+  component of the one-box map `B.carriedBoxCoord h' t' z` of `Box/CarriedCoordinate.lean`, and
+  the value of `f - b`.
 * For the last level, let `φ` carry `B.read (0, y₀)` to `z` at time `t`. The map
   `B.lastLevelNormalCoord h t z b` reads the stable coordinate of `B` carried back to the level
-  of `h` through `B.read (0, y₀)`, and `f - b`.
+  of `h` through `B.read (0, y₀)`, the first component of `B.carriedBoxCoord h (-t) z`, and
+  `f - b`.
 
 For each, this file shows that it vanishes at the point of `z`, that near that point its zero set
 is the level slice read in the chart, and that it has there a strict derivative which is onto.
@@ -96,20 +98,15 @@ variable {c : M} (B : NegGradientBoxChart g hf c)
 
 /-- **Normal coordinates of the first level.** Read at a point `x` of the extended chart at `z`:
 the unstable coordinate of the box chart `B` at the point that the transition
-`flowTransition (-∇f) h' t' z` takes `x` to, and `f - b`. The gradient is taken in `g`. -/
+`flowTransition (-∇f) h' t' z` takes `x` to, which is the second component of
+`B.carriedBoxCoord h' t' z x`, and `f - b`. The gradient is taken in `g`. -/
 noncomputable def firstLevelNormalCoord (h' : M → ℝ) (t' : ℝ) (z : M) (b : ℝ) (x : E) :
     B.unstable × ℝ :=
-  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  (B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z
-      ((extChartAt 𝓘(ℝ, E) z).symm x)),
-    f ((extChartAt 𝓘(ℝ, E) z).symm x) - b)
+  ((B.carriedBoxCoord h' t' z x).2, f ((extChartAt 𝓘(ℝ, E) z).symm x) - b)
 
 theorem firstLevelNormalCoord_def (h' : M → ℝ) (t' : ℝ) (z : M) (b : ℝ) :
     B.firstLevelNormalCoord h' t' z b = fun x ↦
-      letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      (B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z
-          ((extChartAt 𝓘(ℝ, E) z).symm x)),
-        f ((extChartAt 𝓘(ℝ, E) z).symm x) - b) := (rfl)
+      ((B.carriedBoxCoord h' t' z x).2, f ((extChartAt 𝓘(ℝ, E) z).symm x) - b) := (rfl)
 
 /-- **The normal coordinates of the first level vanish at the base point.** Let the negative
 gradient flow carry `z` to the point `B.read (x₀, 0)` of the stable factor of `B` at time `t'`,
@@ -120,6 +117,7 @@ theorem firstLevelNormalCoord_self {x₀ : B.stable} (hx₀ : B.addL (x₀, 0) �
     (hb : f z = b) (h' : M → ℝ) :
     B.firstLevelNormalCoord h' t' z b (extChartAt 𝓘(ℝ, E) z z) = 0 := by
   rw [firstLevelNormalCoord_def]
+  simp only [carriedBoxCoord_snd]
   refine Prod.ext ?_ ?_
   · exact B.readUnstable_flowTransition_extChartAt_symm_self hx₀ hz' h'
   · simp [hb]
@@ -157,6 +155,7 @@ theorem preimage_unstableSet_inter_stableSet_inter_eventuallyEq_firstLevelNormal
       ((isOpen_unstableSet_negGradientFlow_of_manifoldMorseIndex_eq_finrank g hf ha hind).mem_nhds
         (by rwa [extChartAt_to_inv])))
   rw [firstLevelNormalCoord_def, preimage_inter, preimage_inter]
+  simp only [carriedBoxCoord_snd]
   convert (hu.inter hs.symm).inter
     (EventuallyEqSet.rfl (s := (extChartAt 𝓘(ℝ, E) z).symm ⁻¹' (f ⁻¹' {b}))) using 1
   ext x
@@ -181,6 +180,7 @@ theorem hasStrictFDerivAt_firstLevelNormalCoord_prod {x₀ : B.stable}
   have h₂ :=
     ((hf z).contDiffAt_comp_extChartAt_symm.hasStrictFDerivAt_fderiv two_ne_zero).sub_const b
   rw [firstLevelNormalCoord_def]
+  simp only [carriedBoxCoord_snd]
   exact (B.hasStrictFDerivAt_readUnstable_flowTransition_extChartAt_symm hx₀ hz' h').prodMk h₂
 
 /-- **The normal coordinates of the first level have a strict derivative.** Under the hypotheses
@@ -277,20 +277,15 @@ theorem exists_infDist_sub_tangentConeAt_firstLevelNormalCoord_le {a : M} (hac :
 
 /-- **Normal coordinates of the last level.** Read at a point `x` of the extended chart at `z`:
 the stable coordinate of the box chart `B` at the point that the transition
-`flowTransition (-∇f) h (-t) z` takes `x` to, and `f - b`. The gradient is taken in `g`. -/
+`flowTransition (-∇f) h (-t) z` takes `x` to, which is the first component of
+`B.carriedBoxCoord h (-t) z x`, and `f - b`. The gradient is taken in `g`. -/
 noncomputable def lastLevelNormalCoord (h : M → ℝ) (t : ℝ) (z : M) (b : ℝ) (x : E) :
     B.stable × ℝ :=
-  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  (B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z
-      ((extChartAt 𝓘(ℝ, E) z).symm x)),
-    f ((extChartAt 𝓘(ℝ, E) z).symm x) - b)
+  ((B.carriedBoxCoord h (-t) z x).1, f ((extChartAt 𝓘(ℝ, E) z).symm x) - b)
 
 theorem lastLevelNormalCoord_def (h : M → ℝ) (t : ℝ) (z : M) (b : ℝ) :
     B.lastLevelNormalCoord h t z b = fun x ↦
-      letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      (B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z
-          ((extChartAt 𝓘(ℝ, E) z).symm x)),
-        f ((extChartAt 𝓘(ℝ, E) z).symm x) - b) := (rfl)
+      ((B.carriedBoxCoord h (-t) z x).1, f ((extChartAt 𝓘(ℝ, E) z).symm x) - b) := (rfl)
 
 /-- **The normal coordinates of the last level vanish at the base point.** Let the negative
 gradient flow carry the point `B.read (0, y₀)` of the unstable factor of `B` to `z` at time `t`,
@@ -301,6 +296,7 @@ theorem lastLevelNormalCoord_self {y₀ : B.unstable} (hy₀ : B.addL (0, y₀) 
     (hb : f z = b) (h : M → ℝ) :
     B.lastLevelNormalCoord h t z b (extChartAt 𝓘(ℝ, E) z z) = 0 := by
   rw [lastLevelNormalCoord_def]
+  simp only [carriedBoxCoord_fst]
   refine Prod.ext ?_ ?_
   · exact B.readStable_flowTransition_extChartAt_symm_self hy₀ hz h
   · simp [hb]
@@ -338,6 +334,7 @@ theorem preimage_unstableSet_inter_stableSet_inter_eventuallyEq_lastLevelNormalC
       ((isOpen_stableSet_negGradientFlow_of_manifoldMorseIndex_eq_zero g hf ha hind).mem_nhds
         (by rwa [extChartAt_to_inv])))
   rw [lastLevelNormalCoord_def, preimage_inter, preimage_inter]
+  simp only [carriedBoxCoord_fst]
   convert (hu.symm.inter hs).inter
     (EventuallyEqSet.rfl (s := (extChartAt 𝓘(ℝ, E) z).symm ⁻¹' (f ⁻¹' {b}))) using 1
   ext x
@@ -362,6 +359,7 @@ theorem hasStrictFDerivAt_lastLevelNormalCoord_prod {y₀ : B.unstable}
   have h₂ :=
     ((hf z).contDiffAt_comp_extChartAt_symm.hasStrictFDerivAt_fderiv two_ne_zero).sub_const b
   rw [lastLevelNormalCoord_def]
+  simp only [carriedBoxCoord_fst]
   exact (B.hasStrictFDerivAt_readStable_flowTransition_extChartAt_symm hy₀ hz h).prodMk h₂
 
 /-- **The normal coordinates of the last level have a strict derivative.** Under the hypotheses of

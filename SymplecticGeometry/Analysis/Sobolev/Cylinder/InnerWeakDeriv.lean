@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Sobolev.Cylinder
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Sobolev.Strip.BilinearWeakDeriv
 
 /-!
@@ -59,7 +60,7 @@ theorem comp_neg_fst_mem_testSection {V : Type*} [NormedAddCommGroup V] [NormedS
     {ξ : ℝ × ℝ → V} (hξ : ξ ∈ testSection V) :
     (fun z : ℝ × ℝ ↦ ξ (-z.1, z.2)) ∈ testSection V := by
   obtain ⟨hξ2, hξp, R, hR⟩ := mem_testSection_iff.1 hξ
-  exact mem_testSection_iff.2 ⟨hξ2.comp (contDiff_fst.neg.prodMk contDiff_snd),
+  exact mem_testSection_iff.2 ⟨hξ2.comp_neg_fst,
     fun s t ↦ hξp (-s) t, R, fun s t hs ↦ hR (-s) t (by rwa [abs_neg])⟩
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
