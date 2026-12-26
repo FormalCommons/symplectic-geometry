@@ -30,6 +30,10 @@ pairwise distinct points, so that no tree of constant levels is needed where sev
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_join_const_root`: the trees `S k` joined under
   a new root level with the constant sphere `m`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.exists_isAttached_sum_eq_sum_sum`: one tree made of
+  any nonempty such family; a family of one tree gives that tree.
+* `SymplecticGeometry.Floer.BubbleLevelTree.forall_of_forall_sum_eq_sum_sum`: a property that
+  holds on constant maps and on the spheres of the family holds on the spheres of that tree.
 
 ## References
 
@@ -100,6 +104,51 @@ theorem exists_join_const_root (w₀ : ℝ × ℝ) {κ : Type} [Fintype κ] (hκ
         (fun ⟨⟩ ha ↦ (hxr ha.symm).elim) hstab hx
   · rw [sum_hangSphere F hF]
     simp [hF]
+
+/-- **A property passed on through an identity of sums.** Let `U x`, for `x` in a finite type,
+and `V k j`, for `k` and `j` in finite types, be such that, for every `ℕ`-valued function `G`
+that vanishes on a set `C`, the sum of `G` over the `U x` is the sum over `k` of the sums of `G`
+over the `V k j`. Then a property `P` that holds on `C` and on every `V k j` holds on every `U x`:
+apply the identity to the function that is `0` where `P` holds and `1` elsewhere.
+
+With `C` the constant maps, this passes a property of spheres, such as smoothness, from the trees
+`S k` to the tree that `exists_isAttached_sum_eq_sum_sum` makes of them. -/
+theorem forall_of_forall_sum_eq_sum_sum {α ι κ : Type*} [Fintype ι] [Fintype κ]
+    {τ : κ → Type*} [∀ k, Fintype (τ k)] {C : Set α} {U : ι → α} {V : ∀ k, τ k → α}
+    (h : ∀ G : α → ℕ, (∀ c ∈ C, G c = 0) → ∑ x, G (U x) = ∑ k, ∑ j, G (V k j))
+    {P : α → Prop} (hC : ∀ c ∈ C, P c) (hV : ∀ k j, P (V k j)) (x : ι) : P (U x) := by
+  classical
+  have h' := h (fun w ↦ if P w then 0 else 1) fun c hc ↦ by simp [hC c hc]
+  simp only [hV, ite_true, Finset.sum_const_zero] at h'
+  by_contra hx
+  simpa [hx] using Finset.sum_eq_zero_iff.1 h' x (Finset.mem_univ x)
+
+/-- **A nonempty family of trees of spheres made into one tree.** Let `S k`, for `k` in a
+nonempty finite type `κ`, be trees with attached spheres `V k`, every level of which with a
+constant sphere has at least two children, and whose root spheres all take the value `m` at `∞`.
+Then there are a tree `R` with attached spheres `U`, whose root sphere takes the value `m` at
+`∞` and every level of which with a constant sphere has at least two children, such that a sum
+over the spheres of `R` of a function `F` that vanishes on constant maps is the sum over `k` of
+the sums over the spheres of `S k`. If `κ` has one element `k`, this is `S k` itself; otherwise
+it is `exists_join_const_root`. -/
+theorem exists_isAttached_sum_eq_sum_sum {κ : Type} [Fintype κ] [Nonempty κ]
+    (S : κ → BubbleLevelTree 0) {V : ∀ k, (S k).ι → OnePoint ℂ → M} (m : M)
+    (hV : ∀ k, (S k).IsAttached (V k)) (hVm : ∀ k, V k (S k).root ∞ = m)
+    (hstab : ∀ k j, (∀ z z', V k j z = V k j z') →
+      2 ≤ Nat.card {r // (S k).parent r = some j}) :
+    ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
+      U R.root ∞ = m ∧ R.IsAttached U ∧
+      (∀ x, (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
+      ∀ {β : Type*} [AddCommMonoid β] (F : (OnePoint ℂ → M) → β), (∀ m, F (fun _ ↦ m) = 0) →
+        ∑ x, F (U x) = ∑ k, ∑ j, F (V k j) := by
+  obtain ⟨k₀⟩ := ‹Nonempty κ›
+  by_cases hκ : 2 ≤ Nat.card κ
+  · obtain ⟨R, U, -, hU, hUA, hUS, -, hF⟩ := exists_join_const_root 0 hκ S m hV hVm hstab
+    exact ⟨R, U, by rw [hU], hUA, hUS, hF⟩
+  · -- A single tree is taken as it is.
+    have : Subsingleton κ := Finite.card_le_one_iff_subsingleton.1 (by omega)
+    exact ⟨S k₀, V k₀, hVm k₀, hV k₀, hstab k₀, fun F _ ↦
+      (Fintype.sum_subsingleton (fun k ↦ ∑ j, F (V k j)) k₀).symm⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
