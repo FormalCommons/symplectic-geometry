@@ -16,9 +16,9 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.So
 # Linear exponential decay for the weighted coefficient field of a cylinder frame
 
 Let `Φ : x.CylinderFrame i F` be a frame along the cylinder `i` of a thickened Floer trajectory
-and `κ : ℝ → ℝ` a weight whose slope is `δ` near `+∞`, resp. `-δ` near `-∞`. The weighted
-coefficient field `Φ.weightedCoeff κ = Φ.frameCoeff - κ' • fst` then tends near that end to the
-stationary field of the shifted limit loop `Φ.shiftedLimitLoopAtTop δ`, resp.
+and `κ : ℝ → ℝ` a weight whose slope `κ'` tends to `δ` at `+∞`, resp. to `-δ` at `-∞`. The
+weighted coefficient field `Φ.weightedCoeff κ = Φ.frameCoeff - κ' • fst` then tends near that
+end to the stationary field of the shifted limit loop `Φ.shiftedLimitLoopAtTop δ`, resp.
 `Φ.shiftedLimitLoopAtBot δ`. This file proves for this field the decay results that
 `Sobolev/Decay.lean` proves for `Φ.frameCoeff`: if the operator of `Φ.weightedCoeff κ` on a
 `1`-periodic `C¹` map `ζ`, bounded near the end, decays like `e^{-ν |s|}` there, and the shifted
@@ -71,7 +71,7 @@ public section
 
 open Set Filter MeasureTheory TauCeti
 open TauCeti.StripSobolev (jet)
-open scoped ENNReal
+open scoped ENNReal Topology
 
 namespace SymplecticGeometry
 
@@ -99,50 +99,40 @@ namespace CylinderFrame
 
 variable {i : Fin (x.domain.length + 1)} (Φ : x.CylinderFrame i F)
 
-/-- The weighted coefficient field has period one in `t`. -/
-@[simp]
-theorem weightedCoeff_add_one (κ : ℝ → ℝ) (s t : ℝ) :
-    Φ.weightedCoeff κ (s, t + 1) = Φ.weightedCoeff κ (s, t) := by
-  simp only [weightedCoeff_apply, frameCoeff_add_one]
-
-/-- The principal part of the weighted coefficient field is that of the frame's field: the weight
-only acts on the value component of a jet. -/
-theorem weightedCoeff_apply_zero_fst (κ : ℝ → ℝ) (z : ℝ × ℝ) (b c : F) :
-    Φ.weightedCoeff κ z (0, b, c) = b + Complex.I • c := by
-  simp [frameCoeff_apply_zero_fst]
-
-/-- **The weighted coefficient field at `+∞`, uniformly in `t`.** If the weight `κ` has slope `δ`
-near `+∞`, then as `s → +∞` the field `Φ.weightedCoeff κ` tends, uniformly for `t ∈ [0, 1]`, to
-Tau Ceti's field of the stationary operator `∂ₛ + i (∂ₜ - S_t)` of the shifted limit loop
-`S = Φ.shiftedLimitLoopAtTop δ`. -/
+/-- **The weighted coefficient field at `+∞`, uniformly in `t`.** If the slope `κ'` of the weight
+tends to `δ` at `+∞`, then as `s → +∞` the field `Φ.weightedCoeff κ` tends, uniformly for
+`t ∈ [0, 1]`, to Tau Ceti's field of the stationary operator `∂ₛ + i (∂ₜ - S_t)`
+of the shifted limit loop `S = Φ.shiftedLimitLoopAtTop δ`. -/
 theorem tendstoUniformlyOn_weightedCoeff_atTop [FiniteDimensional ℝ F] {κ : ℝ → ℝ} {δ : ℝ}
-    (hκ : ∀ᶠ s in atTop, deriv κ s = δ) :
+    (hκ : Tendsto (deriv κ) atTop (𝓝 δ)) :
     TendstoUniformlyOn (fun s t ↦ Φ.weightedCoeff κ (s, t))
       (fun t ↦ Floer.stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
         (fun t ↦ Φ.shiftedLimitLoopAtTop δ t) (0, t)) atTop (Icc 0 1) := by
   simp_rw [stationaryJetCoeff_shiftedLimitLoopAtTop]
   refine (Φ.tendstoUniformlyOn_frameCoeff_atTop.sub
-    ((tendsto_const_nhds (x := δ • ContinuousLinearMap.fst ℝ F (F × F))).tendstoUniformlyOn_const
-      _)).congr ?_
-  filter_upwards [hκ] with s hs t _
-  simp [weightedCoeff_apply, hs]
+    ((hκ.smul_const (ContinuousLinearMap.fst ℝ F (F × F))).tendstoUniformlyOn_const _)).congr
+    (.of_forall fun s t _ ↦ ?_)
+  simp [weightedCoeff_apply]
 
-/-- **The weighted coefficient field at `-∞`, uniformly in `t`.** If the weight `κ` has slope `-δ`
-near `-∞`, then as `s → -∞` the field `Φ.weightedCoeff κ` tends, uniformly for `t ∈ [0, 1]`, to
-Tau Ceti's field of the stationary operator `∂ₛ + i (∂ₜ - S_t)` of the shifted limit loop
-`S = Φ.shiftedLimitLoopAtBot δ`. -/
+/-- **The weighted coefficient field at `-∞`, uniformly in `t`.** If the slope `κ'` of the weight
+tends to `-δ` at `-∞`, then as `s → -∞` the field `Φ.weightedCoeff κ` tends, uniformly for
+`t ∈ [0, 1]`, to Tau Ceti's field of the stationary operator `∂ₛ + i (∂ₜ - S_t)`
+of the shifted limit loop `S = Φ.shiftedLimitLoopAtBot δ`. -/
 theorem tendstoUniformlyOn_weightedCoeff_atBot [FiniteDimensional ℝ F] {κ : ℝ → ℝ} {δ : ℝ}
-    (hκ : ∀ᶠ s in atBot, deriv κ s = -δ) :
+    (hκ : Tendsto (deriv κ) atBot (𝓝 (-δ))) :
     TendstoUniformlyOn (fun s t ↦ Φ.weightedCoeff κ (s, t))
       (fun t ↦ Floer.stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
         (fun t ↦ Φ.shiftedLimitLoopAtBot δ t) (0, t)) atBot (Icc 0 1) := by
   simp_rw [stationaryJetCoeff_shiftedLimitLoopAtBot]
+  have hκ' : Tendsto (fun s ↦ -deriv κ s) atBot (𝓝 δ) := by simpa using hκ.neg
   refine (Φ.tendstoUniformlyOn_frameCoeff_atBot.add
-    ((tendsto_const_nhds (x := δ • ContinuousLinearMap.fst ℝ F (F × F))).tendstoUniformlyOn_const
-      _)).congr ?_
-  filter_upwards [hκ] with s hs t _
-  simp [weightedCoeff_apply, hs]
-  module
+    ((hκ'.smul_const (ContinuousLinearMap.fst ℝ F (F × F))).tendstoUniformlyOn_const _)).congr
+    (.of_forall fun s t _ ↦ ?_)
+  simp only [Pi.add_apply, weightedCoeff_apply, sub_eq_add_neg]
+  -- `Tendsto.smul_const` gives the scalar action by another instance path, so `neg_smul` only
+  -- applies up to defeq of the instances.
+  exact congrArg (Φ.frameCoeff (s, t) + ·)
+    (neg_smul (deriv κ s) (ContinuousLinearMap.fst ℝ F (F × F)))
 
 /-- If the shifted limit loops at `+∞` of the shifts in `[δ, δ + μ]` are nondegenerate, then so
 are the loops `Φ.shiftedLimitLoopAtTop δ - δ' i` for `δ' ∈ [0, μ]`, which is the form of the
@@ -170,13 +160,13 @@ theorem det_shiftedLimitLoopAtBot_add_smul_ne_zero {δ μ : ℝ}
   simpa only [shiftedLimitLoopAtBot_apply, add_smul, add_assoc,
     ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one] using h
 
-/-- **Pointwise exponential decay for the weighted field at `+∞`.** Let `κ` have slope `δ` near
+/-- **Pointwise exponential decay for the weighted field at `+∞`.** Let `κ'` tend to `δ` at
 `+∞`, let `0 ≤ μ ≤ ν`, and let the shifted limit loops `Φ.shiftedLimitLoopAtTop δ'` be
 nondegenerate for every `δ' ∈ [δ, δ + μ]`. If `ζ` is `C¹`, of period one in `t`, bounded for
 `s ≥ s₀`, and the operator of `Φ.weightedCoeff κ` on it is at most `C e^{-ν s}` there, then
 `‖ζ z‖ ≤ C' e^{-μ s}` for `s ≥ s₀`. -/
 theorem exists_norm_le_mul_exp_atTop_of_weightedCoeff {κ : ℝ → ℝ} {δ μ ν : ℝ}
-    (hκ : ∀ᶠ s in atTop, deriv κ s = δ) (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
+    (hκ : Tendsto (deriv κ) atTop (𝓝 δ)) (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
     (hdet : ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
       (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
@@ -191,13 +181,13 @@ theorem exists_norm_le_mul_exp_atTop_of_weightedCoeff {κ : ℝ → ℝ} {δ μ 
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atTop hκ) hζ hζper
     hM hC
 
-/-- **Pointwise exponential decay for the weighted field at `-∞`.** Let `κ` have slope `-δ` near
+/-- **Pointwise exponential decay for the weighted field at `-∞`.** Let `κ'` tend to `-δ` at
 `-∞`, let `0 ≤ μ ≤ ν`, and let the shifted limit loops `Φ.shiftedLimitLoopAtBot δ'` be
 nondegenerate for every `δ' ∈ [δ, δ + μ]`. If `ζ` is `C¹`, of period one in `t`, bounded for
 `s ≤ s₀`, and the operator of `Φ.weightedCoeff κ` on it is at most `C e^{ν s}` there, then
 `‖ζ z‖ ≤ C' e^{μ s}` for `s ≤ s₀`. -/
 theorem exists_norm_le_mul_exp_atBot_of_weightedCoeff {κ : ℝ → ℝ} {δ μ ν : ℝ}
-    (hκ : ∀ᶠ s in atBot, deriv κ s = -δ) (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
+    (hκ : Tendsto (deriv κ) atBot (𝓝 (-δ))) (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
     (hdet : ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
       (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
@@ -217,7 +207,7 @@ theorem exists_norm_le_mul_exp_atBot_of_weightedCoeff {κ : ℝ → ℝ} {δ μ 
 such that the `Lʳ` norm of `jet ζ` on the window `[s, s + 1] × [0, 1]` is at most
 `C_r e^{-μ s}` for every `s ≥ s₀`. -/
 theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_weightedCoeff {κ : ℝ → ℝ} {δ μ ν : ℝ}
-    (hκ : ∀ᶠ s in atTop, deriv κ s = δ) (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
+    (hκ : Tendsto (deriv κ) atTop (𝓝 δ)) (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
     (hdet : ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
       (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
@@ -239,7 +229,7 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_weightedCoeff {κ : ℝ → ℝ} 
 such that the `Lʳ` norm of `jet ζ` on the window `[s, s + 1] × [0, 1]` is at most `C_r e^{μ s}`
 for every `s ≤ s₀ - 1`. -/
 theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_weightedCoeff {κ : ℝ → ℝ} {δ μ ν : ℝ}
-    (hκ : ∀ᶠ s in atBot, deriv κ s = -δ) (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
+    (hκ : Tendsto (deriv κ) atBot (𝓝 (-δ))) (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
     (hdet : ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
       (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
@@ -292,7 +282,8 @@ theorem exists_pos_decay_atTop (h : IsAdmissibleWeight Φ κ δ) :
           ENNReal.ofReal (Cr * Real.exp (-μ * s)) := by
   obtain ⟨μ, hμ, -, htop⟩ := h.exists_pos_det_shiftedLimitLoop_ne_zero
   obtain ⟨R, hR⟩ := h.exists_deriv_eq
-  have hκ : ∀ᶠ s in atTop, deriv κ s = δ := eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩
+  have hκ : Tendsto (deriv κ) atTop (𝓝 δ) := tendsto_const_nhds.congr'
+    (eventually_atTop.2 ⟨R, fun s hs ↦ ((hR s).2 hs).symm⟩)
   refine ⟨μ, hμ, fun i ζ hζ hζper s₀ K hM h0 ↦ ?_⟩
   have hC : ∀ z : ℝ × ℝ, s₀ ≤ z.1 →
       ‖(Φ i).weightedCoeff κ z (jet ζ z)‖ ≤ 0 * Real.exp (-μ * z.1) := fun z hz ↦ by
@@ -316,7 +307,8 @@ theorem exists_pos_decay_atBot (h : IsAdmissibleWeight Φ κ δ) :
           ENNReal.ofReal (Cr * Real.exp (μ * s)) := by
   obtain ⟨μ, hμ, hbot, -⟩ := h.exists_pos_det_shiftedLimitLoop_ne_zero
   obtain ⟨R, hR⟩ := h.exists_deriv_eq
-  have hκ : ∀ᶠ s in atBot, deriv κ s = -δ := eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩
+  have hκ : Tendsto (deriv κ) atBot (𝓝 (-δ)) := tendsto_const_nhds.congr'
+    (eventually_atBot.2 ⟨-R, fun s hs ↦ ((hR s).1 hs).symm⟩)
   refine ⟨μ, hμ, fun i ζ hζ hζper s₀ K hM h0 ↦ ?_⟩
   have hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ →
       ‖(Φ i).weightedCoeff κ z (jet ζ z)‖ ≤ 0 * Real.exp (μ * z.1) := fun z hz ↦ by

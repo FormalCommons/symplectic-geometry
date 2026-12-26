@@ -491,6 +491,18 @@ theorem weightedCoeff_apply_apply (κ : ℝ → ℝ) (z : ℝ × ℝ) (v : F × 
     Φ.weightedCoeff κ z v = Φ.frameCoeff z v - deriv κ z.1 • v.1 :=
   (rfl)
 
+/-- The weighted coefficient field has period one in `t`. -/
+@[simp]
+theorem weightedCoeff_add_one (κ : ℝ → ℝ) (s t : ℝ) :
+    Φ.weightedCoeff κ (s, t + 1) = Φ.weightedCoeff κ (s, t) := by
+  simp only [weightedCoeff_apply, frameCoeff_add_one]
+
+/-- The principal part of the weighted coefficient field is that of the frame's field: the weight
+only acts on the value component of a jet. -/
+theorem weightedCoeff_apply_zero_fst (κ : ℝ → ℝ) (z : ℝ × ℝ) (b c : F) :
+    Φ.weightedCoeff κ z (0, b, c) = b + Complex.I • c := by
+  simp [frameCoeff_apply_zero_fst]
+
 /-- **The weighted coefficient field is `C^k`** for a weight whose derivative is `C^k`, `k ≤ ∞`:
 the coefficient field of the frame is smooth (`contDiff_frameCoeff`), and the weight enters the
 field only through `κ'`. -/
