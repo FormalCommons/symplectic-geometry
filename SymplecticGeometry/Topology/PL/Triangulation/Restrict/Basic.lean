@@ -178,9 +178,9 @@ theorem isPLMap_restrict_val : (s.restrict P hP A hA).IsPLMap s Subtype.val :=
   (s.realizes_restrict_val hP hA).isPLMap
 
 /-- **The inclusion of vertices realizes the inclusion between nested restrictions.** For
-subcomplexes `P ≤ Q` of `s.K` and the sets `A ⊆ B` of points supported on them, the inclusion of
-the vertices of `P` into those of `Q` realizes the inclusion of `A` into `B`, for the restrictions
-of `s` to `P` and to `Q`. -/
+subcomplexes `P` and `Q` of `s.K` such that every vertex of `P` is a vertex of `Q`, and sets
+`A ⊆ B` of points supported on them, the inclusion of the vertices of `P` into those of `Q`
+realizes the inclusion of `A` into `B`, for the restrictions of `s` to `P` and to `Q`. -/
 theorem realizes_restrict_inclusion (hV : P.vertices ⊆ Q.vertices) (hAB : A ⊆ B) :
     (s.restrict P hP A hA).Realizes (s.restrict Q hQ B hB) (Set.inclusion hV)
       (Set.inclusion hAB) :=
