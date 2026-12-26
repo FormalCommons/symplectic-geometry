@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 
 /-!
@@ -20,32 +21,24 @@ maximal `C¹` atlas with `c` in its source whose derivative at `c`, read in the 
 `SymplecticGeometry.exists_mem_maximalAtlas_negGradientFlow_mem_iff`
 (`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic`). This file reads `-∇f` through
 `q`, as its coordinate field `VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f)`.
-That field vanishes at `q c` with derivative `A` there, and, on a compact manifold, the orbits of
-the negative gradient flow, read through `q`, move with it while they stay in the source of `q`.
-So, read in `q`, the orbits near `c` solve `γ' = A (γ - q c) + o(γ - q c)`.
+That field vanishes at `q c` with derivative `A` there, the case of `-∇f` of
+`MDifferentiableAt.hasFDerivAt_mpullback_symm_of_eq_zero`
+(`SymplecticGeometry.Geometry.Manifold.VectorField.Chart`). On a compact manifold the orbits of
+the negative gradient flow, read through `q`, move with that field while they stay in the source
+of `q` (`SymplecticGeometry.hasDerivAt_comp_negGradientFlow`, for any chart of the maximal `C¹`
+atlas). So, read in `q`, the orbits near `c` solve `γ' = A (γ - q c) + o(γ - q c)`.
 
-Both statements are the case of `-∇f` of results on any vector field and any chart of the maximal
-atlas, in `SymplecticGeometry.Geometry.Manifold.VectorField.Chart`:
-`MDifferentiableAt.hasFDerivAt_mpullback_symm_of_eq_zero` for the derivative and
-`HasMFDerivAt.hasDerivAt_comp_mpullback_symm_of_mem_maximalAtlas` for the orbits.
-
-When `q` is a chart of the maximal `C²` atlas, the coordinate field of `-∇f` in `q` is moreover
-`C¹` on the target of `q`, by `ContMDiffAt.contDiffAt_mpullback_symm_of_mem_maximalAtlas`.
-
-The velocity of a map along an orbit of the negative gradient flow, and what follows from it, is
-in `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity`.
+The facts about `-∇f` read in a chart that need no critical point, and the velocity of a map along
+an orbit of the negative gradient flow, are in
+`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity`.
 
 ## Main results
 
 * `SymplecticGeometry.mpullback_symm_neg_mgradient_eq_zero_and_hasFDerivAt`: the coordinate field
   of `-∇f` in `q` vanishes at `q c`, with derivative `A` there.
-* `SymplecticGeometry.hasDerivAt_comp_negGradientFlow`: the orbits of the negative gradient flow,
-  read through `q`, move with that coordinate field in the source of `q`.
-* `SymplecticGeometry.exists_eq_zero_hasFDerivAt_hasDerivAt_comp_negGradientFlow`: the two
-  together, for a chart with `q c = 0`: read in `q`, the orbits solve `γ' = V γ` for a map
-  `V : E → E` that vanishes at `0` with derivative `A` there.
-* `SymplecticGeometry.contDiffAt_mpullback_symm_neg_mgradient`: in a chart of the maximal `C²`
-  atlas, that coordinate field is `C¹`.
+* `SymplecticGeometry.exists_eq_zero_hasFDerivAt_hasDerivAt_comp_negGradientFlow`: this and
+  the motion of the orbits together, for a chart with `q c = 0`: read in `q`, the orbits solve
+  `γ' = V γ` for a map `V : E → E` that vanishes at `0` with derivative `A` there.
 -/
 
 public section
@@ -87,21 +80,6 @@ theorem mpullback_symm_neg_mgradient_eq_zero_and_hasFDerivAt
     q.left_inv hcq, hXc]
   exact map_zero _
 
-/-- **The orbits of the negative gradient flow read in a chart.** Let `q` be a chart of the
-maximal `C¹` atlas. Whenever the negative gradient flow carries `x` into the source of `q` at
-time `s`, the orbit of `x` read through `q` has at `s` the velocity given by the coordinate field
-of `-∇f` in `q` at `q (negGradientFlow g hf s x)`. -/
-theorem hasDerivAt_comp_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {x : M}
-    {s : ℝ} (hs : negGradientFlow g hf s x ∈ q.source) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    HasDerivAt (fun s ↦ q (negGradientFlow g hf s x))
-      (mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f) (q (negGradientFlow g hf s x)))
-      s := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  exact HasMFDerivAt.hasDerivAt_comp_mpullback_symm_of_mem_maximalAtlas hq
-    (isMIntegralCurve_negGradientFlow g hf x s) hs
-
 /-- **Read in a chart centred at a critical point, the orbits solve an ODE.** Let `c`
 be a critical point of `f`, `A` the chart derivative of `-∇f` at `c` for the metric `g`, and `q`
 a chart of the maximal `C¹` atlas with `c` in its source, `q c = 0`, and derivative the identity
@@ -127,19 +105,6 @@ theorem exists_eq_zero_hasFDerivAt_hasDerivAt_comp_negGradientFlow
   -- definition, so it is a map `E → E` as it stands.
   exact ⟨mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f), hV0, hVd,
     fun x s hs ↦ hasDerivAt_comp_negGradientFlow g hf hq hs⟩
-
-omit [CompactSpace M] [T2Space M] in
-/-- **The negative gradient field read in a chart is `C¹`.** For `f` of class `C²` and `q` a
-chart of the maximal `C²` atlas, the coordinate field of `-∇f` in `q` is `C¹` at every point of the
-target of `q`. -/
-theorem contDiffAt_mpullback_symm_neg_mgradient (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M) {z : E}
-    (hz : z ∈ q.target) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ContDiffAt ℝ 1 (mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f)) z := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  exact ((contMDiff_neg_mgradient_one hf) _).contDiffAt_mpullback_symm_of_mem_maximalAtlas
-    (by norm_num) hq hz
 
 end SymplecticGeometry
 
