@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointTree
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootTreeJoin
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Forest
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointTree
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootTreeJoin
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
 import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 
@@ -20,10 +20,18 @@ line `ℓ j` off the translates of a finite set `Z j` of bubbling points with ma
 every bubbling point a stable, balanced, attached tree of spheres of the shifted cylinders, as
 `CylinderBubbleTree/Sphere.lean` gives it. Let the sphere components of `x ν` form one forest
 `Fin k`, each component on a level `i a` with shifted attachment coordinates tending to
-`(s₀ a, t₀ a)`, with limits `L a` as `SphereComponentLimits.lean` gives them. This file puts, at
-every point `z` of every level `j`, the limits of the root components of the forest that fall at
-`z`, the limits of all their descendants and, if `z` bubbles, the tree of the limit cylinder at `z`,
-into one tree of spheres.
+`(s₀ a, t₀ a)`, with limits `L a` as `SphereComponentLimits.lean` gives them. At every point `z`
+of every level `j`, this file gives the limit of the energies of the root components of the forest
+that fall at `z` and of their descendants, and a tree of attached, smooth, pseudoholomorphic spheres
+whose energies add up to that limit, plus the mass of `z` if `z` bubbles. If `z` bubbles, the root
+sphere of the tree takes at `∞` the value of the root sphere of the tree of the limit cylinder at
+`z`; otherwise it takes the value of the limit cylinder at `z`, and the tree may be missing, when
+the limit energy of every component at `z` is `0`.
+
+The statement does not say which spheres the tree is made of: it ties the tree to the components
+and to the tree of the cylinder only through its energy and the value of its root sphere at `∞`.
+The construction below merges the limits of the components and the tree of the cylinder, but the
+theorems it applies do not record that either.
 
 The theorem works along the sequence it is given: the trees of the limit cylinders and the limits
 of the components are inputs, so the subsequences that produce them, one for all the levels, are
@@ -64,11 +72,12 @@ the component, which is that of the limit cylinder at `z`
 
 ## Main results
 
-* `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_bubbleLevelTree_sum_isAncestor`:
-  at every point of every level, a stable tree of attached, smooth, pseudoholomorphic spheres
-  holding the limits of the components that fall there and the tree of the limit cylinder there,
-  whose energies add up to the limit of the energies of these components and of their
-  descendants plus the mass of the point.
+* `Trajectory.exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_eq_zero`:
+  at every point of every level, the energies of the components that fall there and of their
+  descendants converge. At a bubbling point of the limit cylinder there is a stable tree of
+  attached, smooth, pseudoholomorphic spheres whose energies add up to that limit plus the mass of
+  the point. At any other point there is such a tree whose energies add up to that limit, or the
+  limit energy of every component there, with its descendants, is `0`.
 
 ## References
 
@@ -99,8 +108,8 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
 
 open Classical in
-/-- **The trees of the sphere components at every point of every level.** There is a positive
-function `δ₀` on the simplex with the following property.
+/-- **The energies of the sphere components and a tree of spheres at every point of every
+level.** There is a positive function `δ₀` on the simplex with the following property.
 
 Let `x ν` be trajectories with levels `j : Fin N`, the level `j` on the cylinder `c ν j` with the
 shift `τ ν j`, such that the points `(x ν).flowLine (c ν j) (τ ν j)` tend to the point `ℓ j 0` of
@@ -128,8 +137,11 @@ a point `z`, write `A` for the set of root components `a` of the forest with `i 
   sphere of `T j z` there, on which every level with a constant sphere has at least two children,
   and whose energies add up to `m j z + ∑ a ∈ A, D a`;
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a tree whose root sphere takes the value
-  `v j z` at `∞` and whose energies add up to `∑ a ∈ A, D a`, or `D a = 0` for every `a ∈ A`. -/
-theorem exists_pos_forall_exists_bubbleLevelTree_sum_isAncestor {e : M → F}
+  `v j z` at `∞` and whose energies add up to `∑ a ∈ A, D a`, or `D a = 0` for every `a ∈ A`.
+
+The trees are tied to the limits `L a` and to `T j z` only through their energies and the value of
+their root spheres at `∞`: the statement does not say which spheres they are made of. -/
+theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_eq_zero {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
       ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃N : ℕ⦄
