@@ -83,6 +83,8 @@ theorem stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward (f : 
   have e := pushforwardComp_hom_app_hom_app_comp_pushforwardObjObjIso_hom (C := C) f g F U
   rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
     pushforwardObjObjIso_hom_def] at e
+  -- `erw`: the identities are those of the sections of the pushforward sheaves, which are the
+  -- sections of `F` only after unfolding `TopCat.Sheaf.pushforward`
   erw [Category.comp_id, Category.comp_id, Category.id_comp] at e
   refine (TopCat.Presheaf.stalkFunctor_map_germ_assoc U _ hx _ _).trans ?_
   refine (whisker_eq _ (TopCat.Presheaf.stalkPushforward_germ_assoc C g _ U (f x) hx _)).trans ?_
@@ -283,6 +285,7 @@ private theorem stalkCompIso_hom_stalkPushforward_comp_stalkPullbackIso_inv
       (ConcreteCategory.comp_apply _ _ _)
   have hP'' := (ConcreteCategory.comp_apply _ _ _).symm.trans
     (hP'.trans (LinearMap.comp_apply _ _ _))
+  -- `erw`: as above, the stalks in the steps agree with those in the goal only after unfolding
   erw [ConcreteCategory.comp_apply, ModuleCat.ihom_map_hom_apply, ModuleCat.ihom_map_hom_apply,
     hBC'', hP'', hsp'']
   exact ((ConcreteCategory.comp_apply _ _ _).trans (ConcreteCategory.comp_apply _ _ _)).symm.trans
@@ -290,14 +293,16 @@ private theorem stalkCompIso_hom_stalkPushforward_comp_stalkPullbackIso_inv
 
 /-- **The boundary map of `T` carried to the boundary of a slice, on stalks.** With `φ`, `S` and
 `Λ = k ⊗ o_F` as in `boundarySliceOrientationSheafMap`, let `x` be a point of `S` and `s` a germ
-at `φ x` of `Hom(Λ, i^* (orientationSheaf k T I))`. The stalk map at `φ x` of
-`boundarySliceOrientationSheafMap`, followed by the identification
+at `φ x` of `Hom(Λ, i^* (orientationSheaf k T I))`; every point of `∂C` is such a point `φ x`.
+The stalk map at `φ x` of `boundarySliceOrientationSheafMap`, followed by the identification
 `TopCat.Presheaf.stalkPushforwardIso` along `∂C → C`, sends `s` to the image under the stalk
 isomorphism of `φ` at `x` of the element that `Module.Invertible.linearMapEquivOfEquivTensor`,
 through the normal factor `orientationSheafStalkEquiv` of the boundary slice at `x`, attaches to
-the linear map `Λ → (orientationSheaf k ∂T _)_x` given by `s` read through
+a linear map `Λ → (orientationSheaf k ∂T _)_x`. That linear map is `s` read through
 `TopCat.Presheaf.stalkCompIso` and the inverse of `TopCat.Sheaf.stalkPullbackIso`, followed by
-the stalk isomorphism `orientationSheafStalkIso` of the boundary map of `T` at `x`. -/
+the identification of the stalks of `orientationSheaf k T I` at the equal points `φ x` and `x`
+(`TopCat.Presheaf.stalkSpecializes`) and the stalk isomorphism `orientationSheafStalkIso` of the
+boundary map of `T` at `x`. -/
 theorem stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMap
     (hn : Module.finrank ℝ E = n + 1)
     (h : IsNormalCoordinate (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
