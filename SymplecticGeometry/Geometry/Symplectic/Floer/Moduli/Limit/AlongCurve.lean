@@ -38,6 +38,9 @@ curve `s ↦ γ t₀` of the constant field `s ↦ η t₀`, which is `0` by Tau
 * `Floer.TendstoLoopC1.tendsto_alongCurve_fst`: the covariant derivatives along the first
   coordinate lines converge to `0`.
 
+The citation of Lecture 1 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 1 (finite-energy Floer

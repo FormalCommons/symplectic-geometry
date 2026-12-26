@@ -24,6 +24,7 @@ import TauCeti.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Topology.Order.Interval.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 
 /-!
 # Time-dependent flows: joint smoothness, uniqueness on intervals, naturality
@@ -129,6 +130,9 @@ and `ContMDiffWithinAt.mfderiv_inCoordinates`
 * `TauCeti.hasMFDerivWithinAt_prodMk_timeDependentSuspensionField` and
   `TauCeti.contMDiffAt_timeDependentSuspensionField`: a solution lifted through its clock is an
   integral curve of the suspension, and the suspension of a field `C^n` at a point is `C^n` there.
+* `TauCeti.contMDiff_neg_comp_neg_timeDependentField`: the time reversal `(t, x) ↦ -X (-t) x` of
+  a jointly `C^n` field is jointly `C^n`, by Tau Ceti's `ContMDiff.smul_totalSpace` with the
+  scalar `-1`.
 * `TauCeti.isMIntegralCurveOn_prodMk_timeDependentSuspensionField_iff`: a curve solves the
   equation on a set of times if and only if its lift is an integral curve of the suspension there.
 * `TauCeti.isMIntegralCurve_prodMk_timeDependentFlowOf`: for a complete suspension, the curves of
@@ -276,6 +280,18 @@ theorem contMDiffAt_timeDependentSuspensionField [IsManifold I 1 M] {n : ℕ∞�
   exact (contMDiff_equivTangentBundleProd_symm (I := 𝓘(ℝ, ℝ)) (M := ℝ) (I' := I)
     (M' := M)).contMDiffAt.comp p
       (((contMDiff_tangentBundle_mk_const (1 : ℝ)).comp contMDiff_fst).contMDiffAt.prodMk hX)
+
+/-- **Reversing time preserves joint `C^n` regularity.** If the time-dependent field `X` is jointly
+`C^n`, so is its time reversal `(t, x) ↦ -X (-t) x`. -/
+theorem contMDiff_neg_comp_neg_timeDependentField [IsManifold I 1 M] {n : ℕ∞ω}
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent n
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M))) :
+    ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent n
+      (fun p : ℝ × M ↦ (⟨p.2, -X (-p.1) p.2⟩ : TangentBundle I M)) := by
+  -- Negating the vector is multiplying it by the constant scalar `-1`.
+  simpa only [Function.comp_apply, neg_one_smul] using
+    (contMDiff_const (c := (-1 : ℝ))).smul_totalSpace
+      (hX.comp ((contDiff_neg.contMDiff.comp contMDiff_fst).prodMk contMDiff_snd))
 
 end Suspension
 

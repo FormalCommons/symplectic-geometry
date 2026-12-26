@@ -37,6 +37,9 @@ The joint limits at each `t₀ ∈ [0, 1]` give uniform convergence on the compa
 ends is essentially bounded on the strip `ℝ × [0, 1]`
 (`SymplecticGeometry.memLp_top_of_continuousOn_of_tendstoUniformlyOn`).
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of

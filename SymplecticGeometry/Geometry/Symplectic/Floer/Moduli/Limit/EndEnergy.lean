@@ -48,6 +48,9 @@ the hypotheses on `H` and `J` of the two lemmas above hold, and
 `SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Iic_prod_Icc_of_tames` give the finite
 energy in that setting.
 
+The citation of Lecture 1 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],

@@ -11,6 +11,8 @@ public import TauCeti.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Path
 public import TauCeti.Topology.Homotopy.AddCircle
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Regularity
+import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.FixedPoint
 
 /-!
 # Periodic solutions are fixed by the flow over one period
@@ -46,6 +48,17 @@ of a `1`-periodic solution `γ` of any class on the unit interval
 (`TauCeti.timeDependentFlowPathHomeomorph_const_eq_toLoop_periodicSolutionLoop`). This is Tau
 Ceti's `TauCeti.timeDependentFlowPathHomeomorph_const_eq_orbitLoop`, with the same proof, for
 solutions that need not be contractible.
+
+For a `T`-periodic field with complete suspension on a manifold modelled on a complete space, the
+return maps of `X` and of its time reversal `(t, x) ↦ -X (-t) x` have the same nondegenerate fixed
+points (`TauCeti.isNondegenerateFixedPt_timeDependentFlowOf_neg_comp_neg_iff`). By Tau Ceti's
+`TauCeti.timeDependentFlowOf_eq_timeDependentFlowOf_sub` and periodicity, the return map of the
+reversed field is the flow of `X` from `T` back to `0`, the inverse of the return map of `X`, and
+nondegeneracy passes to the inverse of a diffeomorphism
+(`Diffeomorph.isNondegenerateFixedPt_symm_iff`). Tau Ceti's
+`TauCeti.SymplecticForm.isNondegenerateFixedPt_timeDependentHamiltonianFlow_reverse` draws the
+same conclusion for Hamiltonian fields on a symplectic vector space, by another proof, through the
+linearized equation.
 -/
 
 public section
@@ -218,5 +231,36 @@ theorem timeDependentFlowPathHomeomorph_const_eq_toLoop_periodicSolutionLoop (r 
       (mem_periodicSolutions.1 γ.property).1 r t
 
 end Path
+
+section Reverse
+
+variable [CompleteSpace E]
+
+/-- **Reversing time preserves nondegenerate fixed points of the return map.** Let `X` be a
+jointly `C¹`, `T`-periodic time-dependent vector field with complete suspension. Then `x` is a
+nondegenerate fixed point of the return map `timeDependentFlowOf (fun t x ↦ -X (-t) x) 0 T` of the
+reversed field exactly when it is one of the return map `timeDependentFlowOf X 0 T` of `X`: the
+former is the inverse of the latter. -/
+theorem isNondegenerateFixedPt_timeDependentFlowOf_neg_comp_neg_iff
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+    (hc : IsCompleteVectorField (timeDependentSuspensionField X)) (hT : Function.Periodic X T)
+    (x : M) :
+    IsNondegenerateFixedPt I (timeDependentFlowOf (fun t x ↦ -X (-t) x) 0 T) x ↔
+      IsNondegenerateFixedPt I (timeDependentFlowOf X 0 T) x := by
+  set Φ := timeDependentFlowDiffeomorph hc le_rfl hX 0 T
+  -- The reversed field flows from `0` to `T` as `X` flows from `0` to `-T`, that is, by
+  -- periodicity, from `T` to `0`.
+  have hrev : timeDependentFlowOf (fun t x ↦ -X (-t) x) 0 T = Φ.symm := funext fun y ↦ by
+    rw [timeDependentFlowDiffeomorph_symm_apply,
+      timeDependentFlowOf_eq_timeDependentFlowOf_sub hc hX
+        (contMDiff_neg_comp_neg_timeDependentField hX) (θ := 0) (fun u y ↦ by rw [zero_sub]),
+      ← timeDependentFlowOf_add_period_add_period hX hT, zero_sub, zero_sub, neg_zero, zero_add,
+      neg_add_cancel]
+  have hΦ : ⇑Φ = timeDependentFlowOf X 0 T :=
+    funext (timeDependentFlowDiffeomorph_apply hc le_rfl hX 0 T)
+  rw [hrev, Φ.isNondegenerateFixedPt_symm_iff one_ne_zero, hΦ]
+
+end Reverse
 
 end TauCeti
