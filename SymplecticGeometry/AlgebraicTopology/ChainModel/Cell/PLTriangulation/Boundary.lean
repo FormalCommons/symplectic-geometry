@@ -366,12 +366,9 @@ barycentric coordinates in `t` of a point of the boundary are its barycentric co
 carried along `F.symm`. -/
 theorem realizes_val_comp_symm :
     T.triangulation.Realizes t (Subtype.val ∘ F.symm) Subtype.val :=
-  realizes_iff.mpr fun x => by
-    have h := realizes_iff.mp (PLHomeomorph.realizes_id_of_coe_ofVertexEquiv_eq_id
-      (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF) x
-    rw [id_eq] at h
-    rw [h, ← Finsupp.mapDomain_comp, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id]
-    exact (t.restrict_e_symm_val hP hA x).symm
+  (t.realizes_restrict_val hP hA).comp
+    ((PLHomeomorph.realizes_id_of_coe_ofVertexEquiv_eq_id (s := t.restrict P hP X.boundary hA)
+      (t := T.triangulation) F hK hF).symm (f' := id) fun _ => rfl)
 
 omit hK hF in
 open Classical in
