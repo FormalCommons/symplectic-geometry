@@ -690,8 +690,9 @@ include T in
 /-- The union of the closed strata over a lower set of a map with a stratified PL triangulation
 is closed. -/
 theorem isClosed_preimage_lowerSet (D : LowerSet I) : IsClosed (stratum ⁻¹' (D : Set I)) := by
-  rw [T.preimage_lowerSet D, AbstractSimplicialComplex.realizationPolyhedron_def]
-  exact T.triangulation.e.isClosedMap _ (AbstractSimplicialComplex.isClosed_setOf_support_mem _)
+  rw [T.preimage_lowerSet D]
+  exact T.triangulation.e.isClosedMap _
+    (AbstractSimplicialComplex.isClosed_realizationPolyhedron _ _)
 
 /-- The subcomplex over a lower set `D` is the only subcomplex of the triangulating complex whose
 polyhedron is the union of the closed strata over `D`. -/
