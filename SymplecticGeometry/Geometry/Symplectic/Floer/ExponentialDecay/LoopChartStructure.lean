@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
@@ -13,7 +12,6 @@ public import TauCeti.Geometry.Symplectic.Transport
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
-import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Symplectic.Floer.Chart
 
 /-!
@@ -26,7 +24,9 @@ Darboux charts along an orbit in
 Where the differential `d κ_t (y)` is invertible, the structure `J₀` at
 `κ (t, y)` pulls back to the structure `(d κ_t (y))⁻¹ ∘ J₀ ∘ d κ_t (y)` on `F`. This file packages
 these structures as one function `J' : ℝ → F → AlmostComplexStructure F`, the form in which
-Tau Ceti's exponential decay for Floer half-cylinders in a vector space and
+Tau Ceti's
+`TauCeti.SymplecticForm.exists_pos_eventually_norm_sub_add_norm_fderiv_sub_smulRight_le_exp`
+(`Floer/ExponentialDecay.lean`) and
 `SymplecticGeometry.Floer.exists_norm_fderiv_fderiv_le_exp_of_floer` (`SecondOrder.lean`) take
 them, and shows that it is periodic when `κ` is, and smooth where `κ` is smooth with invertible
 differentials.
