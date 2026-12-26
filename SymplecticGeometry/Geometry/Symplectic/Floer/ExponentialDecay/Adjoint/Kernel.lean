@@ -106,8 +106,7 @@ theorem exists_contDiff_periodic_ae_eq_jet_of_jetOperator_eq_zero
   have hjet := CylinderSobolev.ae_eq_jet_of_fst_ae_eq hx hζ₀1.contDiffOn hxζ₀
   refine ⟨ζ₀, hζ₀, hζ₀per, hjet, fun z ↦ ?_⟩
   -- The equation holds almost everywhere on the strip, hence everywhere.
-  have hac : Continuous a := continuous_of_continuous_comp_inl
-    (A := I • ContinuousLinearMap.id ℝ F) (fun z b c ↦ by simpa using ha z b c) hB.continuous
+  have hac : Continuous a := continuous_of_continuous_comp_inl_I_smul ha hB.continuous
   exact CylinderSobolev.apply_jet_eq_zero_of_ae_eq_jet_of_jetOperator_eq_zero hac hper haL hDx hζ₀1
     hζ₀per hjet z
 
