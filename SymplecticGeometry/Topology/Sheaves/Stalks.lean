@@ -127,7 +127,9 @@ sheaves of abelian groups, and the proof follows it.
   forgetful functor preserves limits and filtered colimits and reflects isomorphisms, two
   morphisms that agree on every stalk are equal, and
   `TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map`: two morphisms into a pushforward are
-  equal if they agree on the stalks at the points of the range of the map.
+  equal if they agree on the stalks at the points of the range of the map, and
+  `TopCat.Sheaf.comp_eq_zero_of_isZero_stalk`: a composite `f ≫ g` is zero when at every point
+  the stalk of the source of `f` or of the target of `g` is zero.
 * `TopCat.Sheaf.jointlyFaithful_pullback`, `TopCat.Sheaf.jointlyReflectIsomorphisms_pullback`:
   the pullbacks along a family of continuous maps whose ranges cover the space are jointly
   faithful and jointly reflect isomorphisms.
@@ -803,6 +805,18 @@ theorem hom_ext_of_stalkFunctor_map {F G : X.Sheaf A} {f g : F ⟶ G}
   refine ConcreteCategory.hom_ext _ _ fun s ↦ ?_
   exact Presheaf.section_ext G U.unop _ _ fun x hx ↦ by
     rw [← Presheaf.stalkFunctor_map_germ_apply, ← Presheaf.stalkFunctor_map_germ_apply, h]
+
+include FA CA in
+/-- For sheaves with values in a concrete category as in `hom_ext_of_stalkFunctor_map`, with zero
+morphisms, a composite `f ≫ g` of morphisms of sheaves is zero if at every point the stalk of the
+source of `f` or the stalk of the target of `g` is zero. -/
+theorem comp_eq_zero_of_isZero_stalk [HasZeroMorphisms A] {F G H : X.Sheaf A} (f : F ⟶ G)
+    (g : G ⟶ H) (h : ∀ x : X, IsZero (F.presheaf.stalk x) ∨ IsZero (H.presheaf.stalk x)) :
+    f ≫ g = 0 := by
+  refine hom_ext_of_stalkFunctor_map fun x ↦ ?_
+  rcases h x with h | h
+  · exact h.eq_of_src _ _
+  · exact h.eq_of_tgt _ _
 
 include FA CA in
 /-- Two morphisms of sheaves `F ⟶ f_* G` into the pushforward along a continuous map `f : X ⟶ Y`,
