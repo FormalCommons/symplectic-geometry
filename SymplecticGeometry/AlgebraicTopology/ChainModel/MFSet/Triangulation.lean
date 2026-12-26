@@ -7,6 +7,9 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.GlueStep
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Iso
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
 
 /-!
 # Compatible triangulations of an MF-set
@@ -39,6 +42,14 @@ the subdivision of any triangulation is ordered
 [Pardon2016, Lemma 8.7.7] is followed here after a subdivision: the triangulations that it builds
 need not be ordered.
 
+The inductive step of that proof triangulates a cell of `Y` once its proper faces are
+triangulated. Given PL triangulations `P j` of the cells, chain-stratified at the faces of
+`Y.cell i` and with face identifications realized by equivalences of vertices, the triangulations
+`P (Y.faceIdx i s)`, carried to the faces of `Y.cell i` along the inverses of the
+`Y.faceIso i s`, are compatible where the faces meet, by the axioms of an MF-set. So they glue to
+a chain-stratified PL triangulation of the boundary of `Y.cell i` that restricts to each of them
+(`SymplecticGeometry.MFSet.exists_isChainStratified_boundaryPLTriangulation_restrictsTo`).
+
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.Triangulation`: a compatible choice of PL triangulations of the cells
@@ -62,6 +73,9 @@ need not be ordered.
   identifications are the subdivisions of those of the triangulation, after `subdivisionFaceIso`.
 * `SymplecticGeometry.MFSet.Triangulation.isOrdered_subdivision`: the subdivision of a
   triangulation is ordered.
+* `SymplecticGeometry.MFSet.exists_isChainStratified_boundaryPLTriangulation_restrictsTo`: the
+  triangulations of the proper faces of a cell glue to a chain-stratified PL triangulation of its
+  boundary that restricts to each of them.
 
 ## References
 
@@ -289,6 +303,80 @@ theorem isOrdered_subdivision : τ.subdivision.IsOrdered := by
 
 end Triangulation
 
+/-! ### Gluing the triangulations of the proper faces of a cell -/
+
+/-- **A chain-stratified PL triangulation of the boundary of a cell of an MF-set from those of
+its proper faces.** Let `P j` be a PL triangulation of the cell `Y.cell j` for each index `j`,
+and fix an index `i`. Suppose that for each proper stratum `s` of `Y.cell i` the triangulation
+`P (Y.faceIdx i s)` is chain-stratified, and that each of its face identifications at a proper
+stratum `u` is realized by an equivalence of vertices, as in the field
+`MFSet.Triangulation.e_symm_faceIso_apply_val`. Carry `P (Y.faceIdx i s)` to the face of
+`Y.cell i` at `s` along the inverse of `Y.faceIso i s`. Then some chain-stratified PL
+triangulation `B` of the boundary of `Y.cell i` restricts to these triangulations of the faces:
+for each proper stratum `s`, an equivalence of vertices carries the complex of the triangulation
+of the face at `s` onto the subcomplex of `s` in `B`, and keeps points.
+
+This is `PLCell.BoundaryPLTriangulation.exists_isChainStratified_restrictsTo`. Its compatibility
+hypothesis, at strata `t < ⊤` of the face at `s`, follows from the realization of the face
+identification of `Y.cell (Y.faceIdx i s)` at `(Y.faceIso i s).idxIso t` and from the axioms
+`MFSet.faceIdx_faceIdx` and `MFSet.faceIso_faceIso`. -/
+theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
+    (P : (j : Y.ι) → (Y.cell j).PLTriangulation) (i : Y.ι)
+    (hP : ∀ s < ⊤, (P (Y.faceIdx i s)).IsChainStratified)
+    (hv : ∀ s < ⊤, ∀ u < ⊤,
+      ∃ e : ((P (Y.faceIdx i s)).toPLCell.face u).triangulation.ι ≃
+          (P (Y.faceIdx (Y.faceIdx i s) u)).toPLCell.triangulation.ι,
+        ∀ x, ((P (Y.faceIdx (Y.faceIdx i s) u)).toPLCell.triangulation.e.symm
+            (triangulatedFaceIso P (Y.faceIdx i s) u x)).val =
+          Finsupp.mapDomain e (((P (Y.faceIdx i s)).toPLCell.face u).triangulation.e.symm x).val) :
+    ∃ B : (Y.cell i).BoundaryPLTriangulation, B.IsChainStratified ∧
+      (PLCell.BoundaryPLTriangulation.equivLowerSetIio B).RestrictsTo
+        fun s => (P (Y.faceIdx i s)).map (inv (Y.faceIso i s)) := by
+  refine PLCell.BoundaryPLTriangulation.exists_isChainStratified_restrictsTo
+    (fun s hs => (PLCell.PLTriangulation.isChainStratified_map_iff _ _).mpr (hP s hs))
+    fun s hs t ht => ?_
+  set φ := Y.faceIso i s
+  set Q := P (Y.faceIdx i s)
+  set u := PLCell.Iso.idxIso φ t
+  have hu : u < ⊤ := by
+    rw [← (PLCell.Iso.idxIso φ).map_top]
+    exact (PLCell.Iso.idxIso φ).lt_iff_lt.mpr ht
+  obtain ⟨eu, heu⟩ := hv s hs u hu
+  -- The vertices of the face of `Q` at `u` and those of the face at `t` of the transport of `Q`,
+  -- through the isomorphism of the triangulated cells, which the identity of vertices realizes.
+  obtain ⟨e₁, he₁⟩ := PLCell.Iso.exists_vertexEquiv_face (Q.toPLCellMapIso (inv φ))
+    (Equiv.refl _) (fun x => by
+      simp only [PLCell.PLTriangulation.toPLCellMapIso_apply]
+      exact (PLCell.PLTriangulation.e_symm_map_apply_val Q (inv φ) x).trans
+        Finsupp.mapDomain_id.symm)
+    (s := u) (t := t) (by
+      rw [PLCell.PLTriangulation.toPLCellMapIso_idxIso, PLCell.inv_idxIso]
+      exact (PLCell.Iso.idxIso φ).symm_apply_apply t)
+  -- The vertices of the triangulations of two cells of `Y` with equal indices.
+  have key : ∀ k k' (h : k = k'), ∃ c : (P k).triangulation.ι ≃ (P k').triangulation.ι,
+      ∀ a, ((P k').triangulation.e.symm (eqToHom (congrArg Y.cell h) a)).val =
+        Finsupp.mapDomain c ((P k).triangulation.e.symm a).val := by
+    rintro k _ rfl
+    exact ⟨Equiv.refl _, fun a => by simp⟩
+  obtain ⟨c, hc⟩ := key _ _ (Y.faceIdx_faceIdx i s t)
+  refine ⟨e₁.symm.trans (eu.trans c), fun x => ?_⟩
+  have hpt := ConcreteCategory.congr_hom (Y.faceIso_faceIso i s t) x
+  simp only [ConcreteCategory.comp_apply] at hpt
+  set z := PLCell.Iso.face φ t x
+  have hz := he₁ z x (by simp [z, PLCell.Iso.face_apply_coe])
+  have h1 := PLCell.PLTriangulation.e_symm_map_apply_val (P (Y.faceIdx i t.val))
+    (inv (Y.faceIso i t.val)) (Y.faceIso i t.val ((Y.cell i).faceFaceIso s t x))
+  rw [IsIso.hom_inv_id_apply, ← hpt, hc] at h1
+  have h2 := (congrArg (fun a => ((P _).triangulation.e.symm a).val)
+    (triangulatedFaceIso_apply P _ u z)).symm.trans (heu z)
+  refine h1.trans ((congrArg (Finsupp.mapDomain c) h2).trans ?_)
+  -- The restriction of the transport of `Q` to its face at `t` has, by definition
+  -- (`PLTriangulation.face`), the triangulation of the face at `t` of the cell it triangulates.
+  refine Eq.trans ?_ (congrArg (Finsupp.mapDomain _) hz).symm
+  refine Finsupp.mapDomain_comp.symm.trans (Eq.trans ?_ Finsupp.mapDomain_comp)
+  congr 1
+  ext v
+  exact congrArg (fun w => c (eu w)) (e₁.symm_apply_apply v).symm
 end MFSet
 
 end SymplecticGeometry
