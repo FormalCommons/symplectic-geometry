@@ -86,6 +86,9 @@ second plus `(0, v)`, whose norm and first two derivatives have the norms of tho
 `SymplecticGeometry.exists_norm_comp_add_sub_comp_add_le` bounds the differences of values,
 first and second derivatives by `C (‖v‖ + ‖Dv‖ + ‖D²v‖)`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2.
