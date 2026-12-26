@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Order.UpperLower.Principal
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Boundary
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # PL triangulations of a union of closed strata of a cell
@@ -55,7 +56,8 @@ closed subset of it (`SymplecticGeometry.PLCell.isClosed_preimage_val_preimage_l
 reference triangulation is the restriction of the reference triangulation over `D'` to the
 subcomplex over `D`, on the vertices of the subcomplex over `D'`
 (`SymplecticGeometry.PLCell.restrictLowerSetTriangulation`). The inclusion of `X.stratum ⁻¹' D`
-onto this piece is a piecewise-linear homeomorphism from the reference triangulation over `D`
+onto this piece, the inverse of Tau Ceti's `Homeomorph.Set.preimageVal`, is a piecewise-linear
+homeomorphism from the reference triangulation over `D`
 (`SymplecticGeometry.PLCell.lowerSetPLHomeomorphRestrict`), since composed with the inclusions
 into `X` both triangulations are piecewise linear into the triangulation of `X`. For a stratum
 `s ∈ D'`, the face `X.face s` is the union of the closed strata over `LowerSet.Iic s`, and its
@@ -94,6 +96,9 @@ by the inclusion above, this carries the face onto the piece over `LowerSet.Iic 
 * `SymplecticGeometry.PLCell.isClosed_preimage_val_preimage_lowerSet`,
   `SymplecticGeometry.PLCell.mem_restrictLowerSetTriangulation_K_iff`: the piece over `D` of the
   union over `D'` is closed, and the faces of its reference triangulation.
+* `SymplecticGeometry.PLCell.isPLMap_restrictLowerSetTriangulation_iff`,
+  `SymplecticGeometry.PLCell.isPLMap_restrictLowerSetTriangulation_val`: maps into that piece
+  that are piecewise linear for its reference triangulation, and its inclusion into the cell.
 * `SymplecticGeometry.PLCell.stratum_facePLHomeomorphRestrict_apply`: the inclusion of the face
   at `s` onto its piece keeps the stratum of each point.
 
@@ -378,29 +383,51 @@ theorem mem_restrictLowerSetTriangulation_K_iff (h : D ≤ D')
     (X.preimage_val_preimage_lowerSet D D') σ).trans
     (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _)
 
+/-- A map into the closed piece over `D` of the union of the closed strata over `D'` is piecewise
+linear into its reference triangulation exactly when its composite with the inclusion into the
+cell is piecewise linear into the triangulation of the cell. -/
+theorem isPLMap_restrictLowerSetTriangulation_iff (h : D ≤ D') {N : Type*} [TopologicalSpace N]
+    {r : OrderedTriangulation N}
+    {f : N → (Subtype.val ⁻¹' (X.stratum ⁻¹' (D : Set X.Idx)) :
+      Set (X.stratum ⁻¹' (D' : Set X.Idx)))} :
+    r.IsPLMap (X.restrictLowerSetTriangulation h) f ↔
+      r.IsPLMap X.triangulation fun x => (f x).val.val :=
+  ((X.lowerSetTriangulation D').isPLMap_restrict_right_iff _
+    (X.preimage_val_preimage_lowerSet D D')).trans isPLMap_lowerSetTriangulation_iff
+
+/-- The inclusion of the closed piece over `D` of the union of the closed strata over `D'` into
+the cell is piecewise linear from its reference triangulation. -/
+theorem isPLMap_restrictLowerSetTriangulation_val (h : D ≤ D') :
+    (X.restrictLowerSetTriangulation h).IsPLMap X.triangulation fun x => x.val.val :=
+  (isPLMap_restrictLowerSetTriangulation_iff h).mp
+    ((X.restrictLowerSetTriangulation h).isPLMap_id)
+
 /-- The inclusion of the union of the closed strata over a lower set `D` into the union over a
 larger lower set `D'`, onto the points whose stratum lies in `D`, as a piecewise-linear
 homeomorphism from the reference triangulation over `D` to that of the closed piece. -/
 def lowerSetPLHomeomorphRestrict (h : D ≤ D') :
     PLHomeomorph (X.lowerSetTriangulation D) (X.restrictLowerSetTriangulation h) where
-  toHomeomorph :=
-    { toFun x := ⟨⟨x.val, h x.property⟩, x.property⟩
-      invFun y := ⟨y.val.val, y.property⟩
-      left_inv _ := rfl
-      right_inv _ := rfl
-      continuous_toFun := by fun_prop
-      continuous_invFun := by fun_prop }
-  isPLMap := ((X.lowerSetTriangulation D').isPLMap_restrict_right_iff _
-    (X.preimage_val_preimage_lowerSet D D')).mpr
-    (isPLMap_lowerSetTriangulation_iff.mpr (X.isPLMap_lowerSetTriangulation_val D))
+  toHomeomorph := (Homeomorph.Set.preimageVal
+    (Set.preimage_mono (f := X.stratum) (LowerSet.coe_subset_coe.mpr h))).symm
+  isPLMap := (isPLMap_restrictLowerSetTriangulation_iff h).mpr <| by
+    simpa only [Homeomorph.Set.preimageVal_symm_apply] using X.isPLMap_lowerSetTriangulation_val D
+
+/-- The homeomorphism underlying the inclusion of the union over `D` onto a closed piece of the
+union over `D'` is the inverse of Tau Ceti's `Homeomorph.Set.preimageVal`. -/
+theorem lowerSetPLHomeomorphRestrict_toHomeomorph (h : D ≤ D') :
+    (X.lowerSetPLHomeomorphRestrict h).toHomeomorph =
+      (Homeomorph.Set.preimageVal
+        (Set.preimage_mono (f := X.stratum) (LowerSet.coe_subset_coe.mpr h))).symm :=
+  (rfl)
 
 /-- The inclusion of the union over `D` onto a closed piece of the union over `D'` does not move
 points of the cell. -/
 @[simp]
 theorem coe_coe_lowerSetPLHomeomorphRestrict_apply (h : D ≤ D')
     (x : X.stratum ⁻¹' (D : Set X.Idx)) :
-    ((X.lowerSetPLHomeomorphRestrict h x : X.stratum ⁻¹' (D' : Set X.Idx)) : X) = x :=
-  (rfl)
+    ((X.lowerSetPLHomeomorphRestrict h x : X.stratum ⁻¹' (D' : Set X.Idx)) : X) = x := by
+  rw [← PLHomeomorph.coe_toHomeomorph, X.lowerSetPLHomeomorphRestrict_toHomeomorph,
+    Homeomorph.Set.preimageVal_symm_apply]
 
 /-- The inverse of the inclusion of the union over `D` onto a closed piece of the union over `D'`
 does not move points of the cell. -/
@@ -409,8 +436,8 @@ theorem coe_lowerSetPLHomeomorphRestrict_symm_apply (h : D ≤ D')
     (y : (Subtype.val ⁻¹' (X.stratum ⁻¹' (D : Set X.Idx)) :
       Set (X.stratum ⁻¹' (D' : Set X.Idx)))) :
     ((X.lowerSetPLHomeomorphRestrict h).symm y : X) = y := by
-  rw [← PLHomeomorph.coe_toHomeomorph_symm]
-  rfl
+  rw [← PLHomeomorph.coe_toHomeomorph_symm, X.lowerSetPLHomeomorphRestrict_toHomeomorph,
+    Homeomorph.symm_symm, Homeomorph.Set.preimageVal_apply]
 
 /-- The inclusion of the union over `D` onto a closed piece of the union over `D'` keeps the
 stratum of each point. -/
