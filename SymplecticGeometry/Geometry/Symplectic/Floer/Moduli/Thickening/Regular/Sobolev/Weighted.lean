@@ -17,9 +17,11 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Convex.OrderPolytope.Deriv
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
 import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Decay
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.ContDiff
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Variation
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.NodeSubspace
@@ -131,6 +133,8 @@ two pieces on each cylinder and on each sphere.
   bounded derivative, so that `CylinderFrame.memLp_weightedCoeff` applies to it: the weighted
   coefficient field is essentially bounded, and `weightedOperatorL` acts pointwise
   (`CylinderFrame.coeFn_weightedOperatorL`).
+* `CylinderFrame.contDiff_weightedCoeff`: for a weight of class `C^(n+1)`, the weighted
+  coefficient field is `C^n`.
 * `ThickenedTrajectory.Variation.cylinderVariation_mem_W1p`: for an admissible weight, a variation
   whose cylinder linearization vanishes near the ends has, on each cylinder, its reading in the
   frame times `e^{κ}` in `W1p F p`, for `1 ≤ p < ∞`. Near the ends the operator of
@@ -488,6 +492,15 @@ field of the frame. -/
 theorem weightedCoeff_apply_apply (κ : ℝ → ℝ) (z : ℝ × ℝ) (v : F × F × F) :
     Φ.weightedCoeff κ z v = Φ.frameCoeff z v - deriv κ z.1 • v.1 :=
   (rfl)
+
+/-- **The weighted coefficient field is smooth** where the weight is: for `n ≤ ∞` and a weight `κ`
+of class `C^(n+1)`, the field `Φ.weightedCoeff κ` is `C^n`, since `frameCoeff Φ` is `C^∞`
+(`contDiff_frameCoeff`) and `κ'` is `C^n`. -/
+theorem contDiff_weightedCoeff {κ : ℝ → ℝ} {n : WithTop ℕ∞} (hn : n ≤ (⊤ : ℕ∞))
+    (hκ : ContDiff ℝ (n + 1) κ) : ContDiff ℝ n (Φ.weightedCoeff κ) := by
+  rw [funext (Φ.weightedCoeff_apply κ)]
+  exact (Φ.contDiff_frameCoeff.of_le hn).sub
+    (((contDiff_succ_iff_deriv.1 hκ).2.2.comp contDiff_fst).smul contDiff_const)
 
 /-- **The weighted coefficient field is essentially bounded** on the strip when the weight has
 bounded derivative: `frameCoeff Φ` is (`memLp_frameCoeff`), and so is `κ'(s) • fst`. -/
