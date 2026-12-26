@@ -118,9 +118,9 @@ theorem map_mem_triangulation_K_iff {σ : Finset X.triangulation.ι} :
     rw [hmap]
     exact support_mem _ _
   · intro hσ
-    obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
-    rw [← hx, ← support_e_symm_apply_eq_map e hφ]
-    exact support_mem _ _
+    rw [Finset.map_eq_image]
+    exact (SimplicialMap.map_le_iff _).mp
+      (OrderedTriangulation.map_le_of_e_symm_apply_val φ.injective hφ) hσ
 
 /-- If a map of vertices `φ` realizes `e`, a finite set of vertices `σ` of `X` is a face of the
 triangulating complex of `X` when its image `σ.map φ` is a face of that of `Y`. -/
@@ -182,16 +182,13 @@ theorem map_mem_pseudomanifoldBoundary_iff {σ : Finset X.triangulation.ι} {s :
 /-- A map of vertices that realizes `e`, as a simplicial map of the triangulating complexes. -/
 def vertexSimplicialMap :
     SimplicialMap X.triangulation.K.toPreAbstractSimplicialComplex
-      Y.triangulation.K.toPreAbstractSimplicialComplex where
-  toFun := φ
-  map_face' σ hσ := by
-    rw [← Finset.map_eq_image]
-    exact (map_mem_triangulation_K_iff e hφ).mpr hσ
+      Y.triangulation.K.toPreAbstractSimplicialComplex :=
+  SimplicialMap.ofMapLE φ (OrderedTriangulation.map_le_of_e_symm_apply_val φ.injective hφ)
 
 /-- The simplicial map `vertexSimplicialMap e hφ` acts on vertices as `φ`. -/
 @[simp]
 theorem coe_vertexSimplicialMap : ⇑(vertexSimplicialMap e hφ) = φ :=
-  (rfl)
+  SimplicialMap.coe_ofMapLE _ _
 
 /-- The simplicial map of a map of vertices that realizes `e` maps the subcomplex of `s` into the
 subcomplex of `t = e.idxIso s`. -/
