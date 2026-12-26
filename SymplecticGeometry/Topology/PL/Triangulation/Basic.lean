@@ -12,6 +12,7 @@ public import Mathlib.Topology.Instances.AddCircle.Defs
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.MapEquiv
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Vertex
+public import SymplecticGeometry.Order.Basic
 import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
 import Mathlib.Topology.Instances.AddCircle.Real
@@ -351,6 +352,11 @@ theorem exists_coord_pos (s : OrderedTriangulation M) (x : M) : ∃ i, 0 < s.coo
 theorem coord_injective (s : OrderedTriangulation M) : Function.Injective s.coord := by
   rw [coord_def]
   exact (injective_realization_coe s.K).comp s.e.symm.injective
+
+/-- Distinct vertices give distinct points: a vertex is determined by its point. -/
+theorem e_vertex_injective (s : OrderedTriangulation M) :
+    Function.Injective fun v => s.e (vertex s.K v) :=
+  fun _ _ h => vertex_injective _ (s.e.injective h)
 
 /-- Two points have the same barycentric coordinates exactly when they are equal. -/
 @[simp]
@@ -915,11 +921,14 @@ end PLHomeomorph
 /-- The ordered triangulation `t` with its vertices ordered by another linear order `o`: the
 vertex type, the triangulating complex and the triangulation homeomorphism are those of `t`. The
 body is exposed so that these are those of `t` by definition, and `implicit_reducible` so that
-its vertex type unfolds to `t.ι` when implicit arguments are unified. -/
+its vertex type unfolds to `t.ι` when implicit arguments are unified. The order is `o` with the
+decidable equality of `t` in place of that of `o`, so that `t` and `t.reorder o` decide equality
+of vertices by the same instance: images of faces under maps into the vertices, and complexes
+glued from them, then agree without patching instances. -/
 @[expose, implicit_reducible]
 def reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) : OrderedTriangulation M where
   ι := t.ι
-  linearOrder := o
+  linearOrder := o.withDecidableEq t.linearOrder.toDecidableEq
   K := t.K
   e := t.e
 
@@ -929,7 +938,7 @@ variable (t : OrderedTriangulation M) (o : LinearOrder t.ι)
 
 /-- The vertices of `t.reorder o` are ordered by `o`. -/
 theorem linearOrder_reorder : (t.reorder o).linearOrder = o :=
-  (rfl)
+  o.withDecidableEq_eq _
 
 /-- The triangulating complex of `t.reorder o` is that of `t`. -/
 @[simp]
@@ -960,7 +969,9 @@ namespace PLHomeomorph
 homeomorphism that the identity of the vertices gives (`ofVertexEquiv`). -/
 def reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) : PLHomeomorph t (t.reorder o) :=
   ofVertexEquiv (Equiv.refl t.ι) <| by
-    rw [reorder_K, Equiv.coe_toEmbedding, Equiv.coe_refl]
+    rw [Equiv.coe_toEmbedding, Equiv.coe_refl]
+    -- The local order `o` would give its own decidable equality; `t.reorder o` keeps that of `t`.
+    let : DecidableEq t.ι := t.linearOrder.toDecidableEq
     exact PreAbstractSimplicialComplex.map_id
 
 /-- The piecewise-linear homeomorphism from `t` to `t.reorder o` is the identity of `M`. -/
