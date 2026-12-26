@@ -30,6 +30,13 @@ Both are kept by composition with an embedding of the first kind
 (`IsSubtreeEmbedding.trans`, `IsFullSubtreeEmbedding.trans_isSubtreeEmbedding`), the second
 when no new child is given to the image of a level.
 
+The image of a map that covers children contains every descendant of each of its points
+(`IsChildCovering.mem_range_of_isAncestor`). So when full subtrees hang from pairwise distinct
+children of the root of a tree, one from each child, every level other than the root is the image
+of exactly one level of one of them, and a sum over the spheres of the tree is the term of the
+root sphere plus the sums over the spheres of the subtrees
+(`sum_eq_add_sum_sum_of_isFullSubtreeEmbedding`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsSubtreeEmbedding`: an embedding of a tree with
@@ -187,6 +194,62 @@ theorem IsFullSubtreeEmbedding.trans_isSubtreeEmbedding {R R₁ : BubbleLevelTre
     exact ⟨j', hj', rfl⟩
   w_eq j hj := by rw [Embedding.trans_apply, h₂.w_eq, h₁.w_eq j hj]
   sphere_eq j := by rw [Embedding.trans_apply, h₂.sphere_eq, h₁.sphere_eq]
+
+/-- **The image of a map that covers children is closed under descendants**: every descendant in
+`R` of the image of a level of `S` is the image of a level of `S`. -/
+theorem IsChildCovering.mem_range_of_isAncestor {R : BubbleLevelTree w₀} {S : BubbleLevelTree w₁}
+    {f : S.ι → R.ι} (h : R.IsChildCovering S f) {j : S.ι} {r : R.ι}
+    (hr : TauCeti.IsAncestor R.parent (f j) r) : r ∈ range f := by
+  induction hr using TauCeti.IsAncestor.tail_induction_on with
+  | refl => exact mem_range_self j
+  | tail _ hc ih =>
+    obtain ⟨i, rfl⟩ := ih
+    obtain ⟨i', -, rfl⟩ := h.exists_eq_of_parent_eq_some i _ hc
+    exact mem_range_self i'
+
+/-- **A tree is its root and the full subtrees hanging from its root.** Let `ι k` make trees
+`S k` with spheres `V k` full subtrees of `R` with spheres `U`, for `k` in a finite type, sending
+the roots of the `S k` to pairwise distinct children of the root of `R`, every child of the root
+of `R` being one of these. Then every level of `R` other than its root is the image of exactly one
+level of exactly one `S k`; so, for every function `φ` of spheres into an additive commutative
+monoid, the sum of `φ` over the spheres of `R` is its value at the root sphere plus its sums over
+the spheres of the `S k`. -/
+theorem sum_eq_add_sum_sum_of_isFullSubtreeEmbedding {κ : Type*} [Fintype κ] {w : κ → ℝ × ℝ}
+    {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {S : (k : κ) → BubbleLevelTree (w k)}
+    {V : (k : κ) → (S k).ι → OnePoint ℂ → M} {ι : (k : κ) → (S k).ι ↪ R.ι}
+    (hι : ∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k))
+    (hroot : ∀ k, R.parent (ι k (S k).root) = some R.root)
+    (hinj : Injective fun k ↦ ι k (S k).root)
+    (hcov : ∀ c, R.parent c = some R.root → ∃ k, ι k (S k).root = c)
+    {β : Type*} [AddCommMonoid β] (φ : (OnePoint ℂ → M) → β) :
+    ∑ a, φ (U a) = φ (U R.root) + ∑ k, ∑ j, φ (V k j) := by
+  have hp (k : κ) (i j : (S k).ι) (h : (S k).parent j = some i) :
+      R.parent (ι k j) = some (ι k i) :=
+    (hι k).parent_eq j i h
+  -- The root and the images of the levels of the `S k`, each once.
+  let e : Option (Σ k, (S k).ι) → R.ι := fun o ↦ o.elim R.root fun x ↦ ι x.1 x.2
+  have he : Bijective e := by
+    refine ⟨?_, fun a ↦ ?_⟩
+    · rintro (_ | ⟨k, j⟩) (_ | ⟨k', j'⟩) h
+      · rfl
+      · exact absurd h.symm (R.apply_ne_root (S k') (hp k') (hroot k') j')
+      · exact absurd h (R.apply_ne_root (S k) (hp k) (hroot k) j)
+      · obtain rfl : k = k' :=
+          hinj (R.apply_root_eq_of_apply_eq (hp k) (hp k') (hroot k) (hroot k') h)
+        obtain rfl : j = j' := (ι k).injective h
+        rfl
+    · by_cases ha : a = R.root
+      · exact ⟨none, ha.symm⟩
+      obtain ⟨c, hc, hca⟩ := R.exists_parent_eq_some_root_isAncestor ha
+      obtain ⟨k, rfl⟩ := hcov c hc
+      obtain ⟨j, rfl⟩ := (hι k).isChildCovering.mem_range_of_isAncestor hca
+      exact ⟨some ⟨k, j⟩, rfl⟩
+  rw [← Fintype.sum_sigma (fun x : Σ k, (S k).ι ↦ φ (V x.1 x.2))]
+  refine (Fintype.sum_bijective e he (fun o ↦ o.elim (φ (U R.root)) fun x ↦ φ (V x.1 x.2)) _
+    ?_).symm.trans (Fintype.sum_option _)
+  rintro (_ | ⟨k, j⟩)
+  · rfl
+  · exact congrArg φ ((hι k).sphere_eq j).symm
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
