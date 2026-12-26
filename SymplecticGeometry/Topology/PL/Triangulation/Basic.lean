@@ -915,11 +915,18 @@ end PLHomeomorph
 /-- The ordered triangulation `t` with its vertices ordered by another linear order `o`: the
 vertex type, the triangulating complex and the triangulation homeomorphism are those of `t`. The
 body is exposed so that these are those of `t` by definition, and `implicit_reducible` so that
-its vertex type unfolds to `t.ι` when implicit arguments are unified. -/
+its vertex type unfolds to `t.ι` when implicit arguments are unified. The order is `o` with the
+decidable equality of `t` in place of that of `o`, so that `t` and `t.reorder o` decide equality
+of vertices by the same instance: images of faces under maps into the vertices, and complexes
+glued from them, then agree without patching instances. -/
 @[expose, implicit_reducible]
 def reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) : OrderedTriangulation M where
   ι := t.ι
-  linearOrder := o
+  linearOrder :=
+    { o with
+      toDecidableEq := t.linearOrder.toDecidableEq
+      compare_eq_compareOfLessAndEq := fun a b ↦ by
+        convert o.compare_eq_compareOfLessAndEq a b }
   K := t.K
   e := t.e
 
@@ -929,7 +936,8 @@ variable (t : OrderedTriangulation M) (o : LinearOrder t.ι)
 
 /-- The vertices of `t.reorder o` are ordered by `o`. -/
 theorem linearOrder_reorder : (t.reorder o).linearOrder = o :=
-  (rfl)
+  -- The two orders have the same `≤`; they differ only in their decidable equalities.
+  LinearOrder.ext fun _ _ ↦ Iff.rfl
 
 /-- The triangulating complex of `t.reorder o` is that of `t`. -/
 @[simp]
@@ -960,7 +968,9 @@ namespace PLHomeomorph
 homeomorphism that the identity of the vertices gives (`ofVertexEquiv`). -/
 def reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) : PLHomeomorph t (t.reorder o) :=
   ofVertexEquiv (Equiv.refl t.ι) <| by
-    rw [reorder_K, Equiv.coe_toEmbedding, Equiv.coe_refl]
+    rw [Equiv.coe_toEmbedding, Equiv.coe_refl]
+    -- The local order `o` would give its own decidable equality; `t.reorder o` keeps that of `t`.
+    let : DecidableEq t.ι := t.linearOrder.toDecidableEq
     exact PreAbstractSimplicialComplex.map_id
 
 /-- The piecewise-linear homeomorphism from `t` to `t.reorder o` is the identity of `M`. -/
