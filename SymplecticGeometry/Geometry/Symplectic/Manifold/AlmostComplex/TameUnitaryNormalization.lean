@@ -8,10 +8,13 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameHermitian
 public import SymplecticGeometry.LinearAlgebra.Symplectic.TameUnitaryNormalization
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
+public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder
+public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Geometry.Manifold.Algebra.SMul
 import SymplecticGeometry.LinearAlgebra.Complex.LinearIndependent
+import TauCeti.Analysis.Normed.Operator.Banach
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
@@ -61,6 +64,8 @@ square root of the real part of the Hermitian product.
   `TauCeti.SmoothTwoForm.Tames.bijective_unitaryNormalizationAt` and
   `TauCeti.SmoothTwoForm.Tames.hermitianCoreAt_inner_unitaryNormalizationAt`: it is complex linear
   for `J_x`, is bijective, and carries the inner product of `F` to the Hermitian product.
+* `TauCeti.SmoothTwoForm.Tames.isInvertible_unitaryNormalizationAt`: it is invertible when `Φ₀`
+  is.
 * `TauCeti.SmoothTwoForm.Tames.eval₂_unitaryNormalizationAt_of_invariant`: where `J_x` preserves
   `ω_x`, it carries `Im ⟪·, ·⟫` on `F` to `ω_x`.
 * `TauCeti.SmoothTwoForm.Tames.unitaryNormalizationAt_congr`: it depends only on `ω`, `J`, `x`
@@ -76,6 +81,9 @@ square root of the real part of the Hermitian product.
 * `TauCeti.SmoothTwoForm.contMDiffWithinAt_unitaryNormalizationAt`,
   `TauCeti.SmoothTwoForm.contMDiffOn_unitaryNormalizationAt`: the same for the unitary
   normalization of a family `Φ₀ y`, within a set at a point and on a set.
+* `TauCeti.SmoothTwoForm.isSymplecticFrame_unitaryNormalizationAt`: where the structures
+  preserve `ω`, the unitary normalizations of a family of invertible complex-linear maps
+  form a symplectic frame for `Im ⟪·, ·⟫`, once they are jointly continuous into the tangent bundle.
 
 ## References
 
@@ -226,6 +234,17 @@ theorem bijective_unitaryNormalizationAt (h : ω.Tames J) (e : OrthonormalBasis 
   -- `unitaryNormalizationAt` is `unitaryNormalization` at `x` (`unitaryNormalizationAt_apply_eq`).
   exact SymplecticForm.Tames.bijective_unitaryNormalization _ e hbij (fun v ↦
     (hΦ₀ v).trans (J.almostComplexStructureAt_apply x (Φ₀ v)).symm)
+
+/-- If `Φ₀` is invertible and `Φ₀ (i • v) = J_x (Φ₀ v)`, the unitary normalization at `x` is
+invertible. -/
+theorem isInvertible_unitaryNormalizationAt (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F) {x : M}
+    {Φ₀ : F →L[ℝ] E} (hinv : Φ₀.IsInvertible) (hΦ₀ : ∀ v, Φ₀ (Complex.I • v) = J x (Φ₀ v)) :
+    (h.unitaryNormalizationAt e x Φ₀).IsInvertible := by
+  have := Module.Finite.of_basis e.toBasis
+  -- `E` is finite-dimensional, hence complete, as it is isomorphic to `F`.
+  have : FiniteDimensional ℝ E := Module.Finite.equiv hinv.toContinuousLinearEquiv.toLinearEquiv
+  exact ContinuousLinearMap.isInvertible_iff_bijective.2
+    (h.bijective_unitaryNormalizationAt e hinv.bijective hΦ₀)
 
 /-- If `Φ₀` is injective and `Φ₀ (i • v) = J_x (Φ₀ v)`, the unitary normalization at `x` carries
 the inner product of `F` to the Hermitian product `Tames.hermitianCoreAt` at `x`. -/
@@ -419,6 +438,36 @@ theorem contMDiffOn_unitaryNormalizationAt (hτ : ∀ p, ω.Tames (J p))
         ((hτ (q y)).unitaryNormalizationAt e (b y) (Φ₀ y) v)) s :=
   fun y hy ↦ contMDiffWithinAt_unitaryNormalizationAt hτ e (hJ y hy) (fun w ↦ hΦ w y hy)
     (hinj y hy) (hΦ₀ y hy) v
+
+/-- **The unitary normalizations form a symplectic frame where the structures preserve `ω`.**
+Let `J p` be smooth almost complex structures, each tamed by `ω`, and `Φ₀ y : F → E` invertible
+real-linear maps, read as maps into the tangent spaces at `f y`, with
+`Φ₀ y (i • v) = J (p y) (f y) (Φ₀ y v)`. If each `J (p y)` preserves `ω` and the unitary
+normalizations `Φ y` (`Tames.unitaryNormalizationAt` of `Φ₀ y` for `J (p y)` at `f y`) are jointly
+continuous into the tangent bundle, then the `Φ y` form a symplectic frame along `f` for the
+symplectic form `Im ⟪·, ·⟫` of `F`. -/
+theorem isSymplecticFrame_unitaryNormalizationAt (hτ : ∀ p, ω.Tames (J p))
+    (e : OrthonormalBasis ι ℂ F) {Y : Type*} [TopologicalSpace Y] {p : Y → P} {f : Y → M}
+    {Φ₀ : Y → F →L[ℝ] E} (hinv : ∀ y, (Φ₀ y).IsInvertible)
+    (hΦ₀ : ∀ y v, Φ₀ y (Complex.I • v) = J (p y) (f y) (Φ₀ y v))
+    (hJinv : ∀ y, ω.Invariant (J (p y)))
+    (hcont : Continuous fun z : Y × F ↦
+      (⟨f z.1, (hτ (p z.1)).unitaryNormalizationAt e (f z.1) (Φ₀ z.1) z.2⟩ : TangentBundle I M)) :
+    IsSymplecticFrame ω (imInnerSymplecticForm F) f fun y ↦
+      ((hτ (p y)).isInvertible_unitaryNormalizationAt e (hinv y) (hΦ₀ y)).toContinuousLinearEquiv
+  := by
+  refine ⟨hcont.congr fun z ↦ ?_, fun y v w ↦ ?_⟩
+  · exact congrArg (TotalSpace.mk (E := TangentSpace I) (f z.1))
+      (((hτ (p z.1)).isInvertible_unitaryNormalizationAt e (hinv z.1)
+        (hΦ₀ z.1)).toContinuousLinearEquiv_apply z.2).symm
+  · -- The values of the frame are those of the normalization
+    -- (`IsInvertible.toContinuousLinearEquiv_apply`), which `rw` cannot use since the frame is
+    -- read in `TangentSpace I _` and the normalization in `E`.
+    exact (congrArg₂ (ω.eval₂ (f y))
+      (ContinuousLinearMap.IsInvertible.toContinuousLinearEquiv_apply _ v)
+      (ContinuousLinearMap.IsInvertible.toContinuousLinearEquiv_apply _ w)).trans
+      ((hτ (p y)).eval₂_unitaryNormalizationAt_of_invariant e (hinv y).bijective.1 (hΦ₀ y)
+        (invariant_iff.1 (hJinv y) _) v w)
 
 end TauCeti.SmoothTwoForm
 

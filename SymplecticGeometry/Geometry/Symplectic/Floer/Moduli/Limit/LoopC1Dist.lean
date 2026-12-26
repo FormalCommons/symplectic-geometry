@@ -46,11 +46,12 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
 * `loopC1Dist_comp_neg_fst`: reflecting the cylinder in `s` reflects the distance;
   `loopC1Dist_comp_neg`: so does reflecting the cylinder in `(s, t)` and the loop in `t`.
 * `loopC1Dist_eq_of_comp_eq`, `loopC1Dist_comp_le`: the distance depends only on `φ ∘ u` and
-  `φ ∘ x`, and following `φ` by a continuous linear map `L` multiplies it by at most `‖L‖`.
+  `φ ∘ x`, and following `φ` by a continuous linear map `L` multiplies it by at most `‖L‖`;
+  `loopC1Dist_congr_of_eventuallyEq`: at `(s, t)` it depends only on the germ of `u` there.
 * `TendstoLoopC1`: the loops `u (s, ·)` converge to `x` in `C¹` in the extended charts at the
   points of `x`, as `s` runs along a filter; `tendstoLoopC1_iff` unfolds it, and
   `TendstoLoopC1.comp_neg_fst` turns convergence as `s → +∞` into that of the reflected cylinder
-  as `s → -∞`.
+  as `s → -∞`, and `TendstoLoopC1.congr` carries it to a cylinder with the same germs far out.
 * `tendsto_of_tendstoUniformlyOn_loopC1Dist`, `TendstoLoopC1.tendsto`: this convergence, in one
   chart or in the charts at all the points of `x`, makes `u (s, t)` tend to `x t₀` as `t → t₀`;
   so in a Hausdorff space the continuous limit loop is unique (`TendstoLoopC1.unique`).
@@ -226,6 +227,12 @@ theorem loopC1Dist_eq_of_comp_eq {N : Type*} {ψ : N → V} {v : ℝ × ℝ → 
   simp only [Function.comp_apply] at h₁ h₂
   rw [loopC1Dist_def, loopC1Dist_def, hu, hx, h₁, h₂]
 
+open scoped Topology in
+/-- The `C¹` distance at `(s, t)` depends on the cylinder only through its germ at `(s, t)`. -/
+theorem loopC1Dist_congr_of_eventuallyEq {v : ℝ × ℝ → M} {s t : ℝ} (h : u =ᶠ[𝓝 (s, t)] v) :
+    loopC1Dist φ u x s t = loopC1Dist φ v x s t := by
+  rw [loopC1Dist_def, loopC1Dist_def, h.eq_of_nhds, (h.fun_comp φ).fderiv_eq]
+
 /-- Composing `φ` with a continuous linear map `L` multiplies the `C¹` distance at `(s, t)` by at
 most `‖L‖`, where `φ ∘ u` is differentiable at `(s, t)` and `φ ∘ x` at `t`. -/
 theorem loopC1Dist_comp_le {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] (L : V →L[ℝ] W)
@@ -282,6 +289,23 @@ theorem TendstoLoopC1.comp_neg_fst {I : ModelWithCorners ℝ E H} {l l' : Filter
   filter_upwards [hl.eventually (hc U hU)] with s hs t ht
   rw [loopC1Dist_comp_neg_fst]
   exact hs t ht
+
+open scoped Topology in
+/-- **`C¹` convergence depends only on the germs of the cylinder far out.** If the loops of `u`
+converge to `x` in `C¹` along `l`, and `v` agrees with `u` near every point `(s, t)` for `s` far
+out along `l`, then the loops of `v` converge to `x` in `C¹` along `l`. -/
+theorem TendstoLoopC1.congr {I : ModelWithCorners ℝ E H} {l : Filter ℝ} {v : ℝ × ℝ → M}
+    (h : TendstoLoopC1 I u x l) (huv : ∀ᶠ s in l, ∀ t, u =ᶠ[𝓝 (s, t)] v) :
+    TendstoLoopC1 I v x l := by
+  intro t₀
+  obtain ⟨ρ, hρ, hsrc, hc⟩ := h t₀
+  refine ⟨ρ, hρ, ?_, fun U hU ↦ ?_⟩
+  · filter_upwards [hsrc, huv] with s hs hs' t ht
+    rw [← (hs' t).eq_of_nhds]
+    exact hs t ht
+  · filter_upwards [hc U hU, huv] with s hs hs' t ht
+    rw [← loopC1Dist_congr_of_eventuallyEq (hs' t)]
+    exact hs t ht
 
 open scoped Topology in
 /-- **`C¹` convergence of loops in a chart gives convergence of their points.** Suppose that, as
