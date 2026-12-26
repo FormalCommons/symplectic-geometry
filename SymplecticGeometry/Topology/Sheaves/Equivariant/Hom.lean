@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Pullback
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Basic
-public import SymplecticGeometry.Topology.Sheaves.PullbackComp
+public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 public import TauCeti.Topology.Category.TopCat.Subspace
 public import Mathlib.RepresentationTheory.Intertwining
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.InternalCurrying

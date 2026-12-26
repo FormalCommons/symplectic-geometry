@@ -41,7 +41,9 @@ identifications of pushforwards along equal maps, along the identity, and along 
   search does not find through the definition of `TopCat.Sheaf.pushforward`.
   `TopCat.Sheaf.preservesFiniteLimits_pushforward` and `TopCat.Sheaf.additive_pushforward` reach
   Tau Ceti's unnamed instances on `CategoryTheory.Functor.sheafPushforwardContinuous` for finite
-  limits and for additivity in the same way. `TopCat.Sheaf.preservesLimitsOfSize_pushforward`,
+  limits and for additivity in the same way; `TopCat.Sheaf.additive_pushforward` is stated for
+  spaces written `TopCat.of X` and `TopCat.of Y`, so that instance search finds it for every
+  space. `TopCat.Sheaf.preservesLimitsOfSize_pushforward`,
   for all limits of a given size, has no Tau Ceti counterpart and is built from
   `TopCat.Sheaf.preservesLimitsOfShape_pushforward`.
 * `TopCat.Sheaf.pushforwardEq` and `TopCat.Sheaf.pushforwardComp`: the natural isomorphisms
@@ -74,6 +76,11 @@ identifications of pushforwards along equal maps, along the identity, and along 
   Mathlib's `CategoryTheory.Equivalence.sheafCongr` for the equivalence of the categories of open
   subsets given by the homeomorphism, which Tau Ceti's instance
   `Homeomorph.opensCongr_isDenseSubsite` makes available.
+* `TopCat.Sheaf.isRightAdjoint_pushforward`: the pushforward is a right adjoint. It is Mathlib's
+  instance, from `TopCat.Sheaf.pullbackPushforwardAdjunction`, stated like
+  `TopCat.Sheaf.isEquivalence_pushforward_of_isIso` for spaces written `TopCat.of X` and
+  `TopCat.of Y`. Instance search does not try an instance stated for `X Y : TopCat` at such a
+  space, since its key records the carrier of a space as a projection, which reduces away there.
 -/
 
 public section
@@ -238,9 +245,17 @@ instance preservesFiniteLimits_pushforward [Limits.HasFiniteLimits C] (f : X ⟶
 
 /-- The pushforward of sheaves along a continuous map is additive when `C` is preadditive. It is
 Tau Ceti's instance on `CategoryTheory.Functor.sheafPushforwardContinuous` in
-`TauCeti.CategoryTheory.Sites.Continuous`, for `TopologicalSpace.Opens.map f`. -/
-instance additive_pushforward [Preadditive C] (f : X ⟶ Y) : (pushforward C f).Additive :=
-  inferInstanceAs ((Opens.map f).sheafPushforwardContinuous C _ _).Additive
+`TauCeti.CategoryTheory.Sites.Continuous`, for `TopologicalSpace.Opens.map f`.
+
+The spaces are written `TopCat.of X` and `TopCat.of Y` so that instance search finds this for
+any two spaces, as for `TopCat.Sheaf.isEquivalence_pushforward_of_isIso`. -/
+instance additive_pushforward [Preadditive C] {X Y : Type u} [TopologicalSpace X]
+    [TopologicalSpace Y] (f : TopCat.of X ⟶ TopCat.of Y) : (pushforward C f).Additive :=
+  -- Tau Ceti's instance needs `(Opens.map f).IsContinuous`, whose Mathlib instance is stated for
+  -- `X Y : TopCat` and so is not found at spaces written `TopCat.of X`; it is found at generic ones
+  have h {X Y : TopCat.{u}} (f : X ⟶ Y) : (pushforward C f).Additive :=
+    inferInstanceAs ((Opens.map f).sheafPushforwardContinuous C _ _).Additive
+  h f
 
 variable (C) in
 /-- An equality `f = g` of continuous maps identifies the pushforward functors along `f` and `g`,
@@ -620,6 +635,20 @@ instance isEquivalence_pushforward_of_isIso {X Y : Type u} [TopologicalSpace X]
     [TopologicalSpace Y] (f : TopCat.of X ⟶ TopCat.of Y) [IsIso f] (C : Type*) [Category* C] :
     (pushforward C f).IsEquivalence :=
   sheafEquivOfIso_functor (asIso f) C ▸ (sheafEquivOfIso (asIso f) C).isEquivalence_functor
+
+/-- The pushforward of sheaves along a continuous map is a right adjoint, of the sheaf pullback
+`TopCat.Sheaf.pullback A f` (`TopCat.Sheaf.pullbackPushforwardAdjunction`). This is Mathlib's
+instance for `TopCat.Sheaf.pushforward`, with the spaces written `TopCat.of X` and `TopCat.of Y`
+so that instance search finds it for any two spaces, as for
+`TopCat.Sheaf.isEquivalence_pushforward_of_isIso`. -/
+instance isRightAdjoint_pushforward (A : Type*) [Category.{w} A] {FA : A → A → Type*}
+    {CA : A → Type w} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{w} A FA]
+    [Limits.HasColimits A] [Limits.HasLimits A] [Limits.PreservesLimits (CategoryTheory.forget A)]
+    [Limits.PreservesFilteredColimits (CategoryTheory.forget A)]
+    [(CategoryTheory.forget A).ReflectsIsomorphisms]
+    {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y] (f : TopCat.of X ⟶ TopCat.of Y) :
+    (pushforward A f).IsRightAdjoint :=
+  (pullbackPushforwardAdjunction A f).isRightAdjoint
 
 end TopCat.Sheaf
 
