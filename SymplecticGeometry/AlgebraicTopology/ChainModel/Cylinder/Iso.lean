@@ -21,7 +21,7 @@ coordinates of `f x` are those of `x`, pushed forward along `e`
 (`SymplecticGeometry.OrderedTriangulation.Realizes`). Then `σ ↦ e '' σ` is an order
 isomorphism of the faces of the triangulating complexes
 (`SymplecticGeometry.PLCell.Iso.faceOrderIso`), and the barycentric support of `f x` is the image
-of that of `x` (`SymplecticGeometry.PLCell.Iso.support_e_symm_apply_eq_map`), so
+of that of `x` (`SymplecticGeometry.OrderedTriangulation.Realizes.support_e_symm_val`), so
 `(x, t) ↦ (f x, t)` is an isomorphism of cylinders,
 `SymplecticGeometry.PLCell.Iso.cylinder f e he`. Its map of indices sends `interval s` to
 `interval (f.idxIso s)`, `atZero s` to `atZero (f.idxIso s)` and `atOne σ` to `atOne (e '' σ)`
@@ -169,8 +169,8 @@ noncomputable def cylinder : X.cylinder ⟶ Y.cylinder where
       obtain ⟨h0, hsupp⟩ := cylinderStratum_eq_atOne_iff.mp hσ
       rw [hσ, CylinderIdx.congr_atOne]
       refine cylinderStratum_eq_atOne_iff.mpr ⟨h0, ?_⟩
-      rw [faceOrderIso_apply_val, ← hsupp]
-      exact support_e_symm_apply_eq_map (φ := e.toEmbedding) f he x
+      rw [faceOrderIso_apply_val, ← hsupp, Finset.map_eq_image, Equiv.coe_toEmbedding]
+      exact he.support_e_symm_val x
 
 /-- The piecewise-linear homeomorphism of the cylinder of `f` is the product of that of `f` with
 the identity of `Δ¹`. -/

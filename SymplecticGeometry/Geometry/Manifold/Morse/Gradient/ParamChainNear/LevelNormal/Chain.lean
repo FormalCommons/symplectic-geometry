@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPoint
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Basic
+import SymplecticGeometry.Analysis.Normed.Group.Pi
 
 /-!
 # The gluing through several boxes: the normal coordinates of the chains of the ends
@@ -264,17 +265,10 @@ theorem exists_forall_levelNormalCoord_chainLevelPoints_eq
     ht.eventually_levelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec (hlv j j.isLt) j.isLt
       (hℓH j j.isLt) (hℓ0 j j.isLt) (hℓ j j.isLt) (hv j j.isLt) (hPk j j.isLt) (hi j j.isLt)
       (hq₀ j j.isLt)
-  -- A neighbourhood of `q₀` in the cube contains the points with small box parameters and the
-  -- other parameters near those of `q₀`.
-  obtain ⟨u, hu, hus⟩ := (mem_nhds_subtype _ q₀ _).1 hall
-  rw [← Prod.mk.eta (p := (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable)), hq₀τ] at hu
-  obtain ⟨u₁, hu₁, N, hN, hu₁N⟩ := mem_nhds_prod_iff.1 hu
-  obtain ⟨ε, hε, hεu₁⟩ := Metric.mem_nhds_iff.1 hu₁
-  refine ⟨ε / 2, half_pos hε, N, hN, fun q hqτ hqN j hj ↦ hus (hu₁N ⟨hεu₁ ?_, hqN⟩) ⟨j, hj⟩⟩
-  rw [mem_ball_zero_iff, pi_norm_lt_iff hε]
-  intro l
-  rw [Real.norm_of_nonneg (q.property.1 l (mem_univ l)).1]
-  exact (hqτ l).trans_lt (half_lt_self hε)
+  -- So they hold for small box parameters and the other parameters near those of `q₀`.
+  obtain ⟨a₁, ha₁, N, hN, hqN⟩ :=
+    hall.exists_forall_le_of_nhds_subtype (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
+  exact ⟨a₁, ha₁, N, hN, fun q hqτ hqN' j hj ↦ hqN q hqτ hqN' ⟨j, hj⟩⟩
 
 end IsGluingTower
 
