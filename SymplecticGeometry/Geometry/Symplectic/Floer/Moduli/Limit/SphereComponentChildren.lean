@@ -211,14 +211,10 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
     · exact .inr (.inr (.inr ⟨z, hz.comp hχ', hp.comp hχ', hc.comp hχ'⟩))
   -- The children whose points tend to `q` along `ψ`, by the place of `q`.
   have hq := (L.compStrictMono hψ).eq_infty_or_exists_mem_Z_or_tendsto_sphereMap hind hL0 q
-  -- `(L.compStrictMono hψ).affine` is `L.affine.compStrictMono hψ` only up to the definitional
-  -- equality of their sequences of maps, so `compStrictMono_affine` cannot be rewritten here;
-  -- these equalities are stated with the expected types.
-  have hZA : (L.compStrictMono hψ).affine.bubblingZ = L.affine.bubblingZ :=
-    L.affine.compStrictMono_bubblingZ hψ
-  have hZB : (L.compStrictMono hψ).atInfty.bubblingZ = L.atInfty.bubblingZ :=
-    L.atInfty.compStrictMono_bubblingZ hψ
-  rw [hZA, hZB] at hq
+  simp only [SphereBubbleTreeLimit.compStrictMono_b₀, SphereBubbleTreeLimit.compStrictMono_r,
+    SphereBubbleTreeLimit.compStrictMono_w₀, SphereBubbleTreeLimit.compStrictMono_affine,
+    SphereBubbleTreeLimit.compStrictMono_atInfty, ChartBubbleTreeLimit.compStrictMono_bubblingZ]
+    at hq
   rcases hq with rfl | ⟨z, hz, rfl⟩ | ⟨z, hz, rfl⟩ | ⟨w, rfl, hwA, hwB, hw⟩
   · exact ⟨id, strictMono_id, fun k hk ↦ .inl hk⟩
   · obtain ⟨ψ', hψ', H⟩ := hA hab hg hg' hv L (hη.trans_le (min_le_left _ _))
