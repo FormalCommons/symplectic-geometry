@@ -29,6 +29,11 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
 
 ## Main results
 
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_injective` and
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_levelCoord_ne_s'_of_parent_eq_some`: at a
+  step with nonzero composed scale the reading at a level is injective, and points whose readings
+  at a child level tend to `∞` eventually differ, read at the parent level, from the centre of the
+  child.
 * `TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_apply_add_smul`: at a level of a bubble tree, the
   composed rescalings, read at points `wₙ → w` off the bubbling points of the level, tend to the
   map of the level at `w`.
@@ -131,6 +136,33 @@ theorem levelCoord_of_parent_eq_some {i j : T.ι} (h : T.parent j = Option.some 
   obtain ⟨h₁, h₂⟩ := mul_ne_zero_iff.1 hn
   match_scalars <;> field_simp
 
+/-- At a step where the composed scale of a level is not zero, distinct points have distinct
+readings at the level. -/
+theorem levelCoord_injective {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) :
+    Function.Injective (T.levelCoord i n) := fun y y' h ↦ by
+  rw [levelCoord_def, levelCoord_def] at h
+  exact sub_left_injective (smul_right_injective _ (inv_ne_zero hn) h)
+
+/-- If the scales `T.ε i n` of a level are eventually nonzero, so are its composed scales
+`T.ε i n * T.ε' i n`, since the scales `T.ε' i n` of the level tend to `0⁺`. -/
+theorem eventually_ε_mul_ε'_ne_zero {i : T.ι} (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) :
+    ∀ᶠ n in atTop, T.ε i n * T.ε' i n ≠ 0 :=
+  (hε.and ((T.isBubbleLevel i).tendsto_scale.eventually self_mem_nhdsWithin)).mono
+    fun _ h ↦ mul_ne_zero h.1 (ne_of_gt h.2)
+
+/-- **The centre of a neck is not a point that falls in it.** Let `j` be a child of `i`, and
+`Y a` points, read at the steps `N a`, whose readings at `j` tend to `∞` along a filter `l`. If
+the composed scales of `i` at these steps are eventually nonzero, then eventually the reading of
+`Y a` at `i` is not the centre `T.s' j (N a)` of `j`. -/
+theorem eventually_levelCoord_ne_s'_of_parent_eq_some {α : Type*} {l : Filter α} {N : α → ℕ}
+    {Y : α → ℝ × ℝ} {i j : T.ι} (h : T.parent j = Option.some i)
+    (hκ : ∀ᶠ a in l, T.ε i (N a) * T.ε' i (N a) ≠ 0)
+    (hY : Tendsto (fun a ↦ ‖T.levelCoord j (N a) (Y a)‖) l atTop) :
+    ∀ᶠ a in l, T.levelCoord i (N a) (Y a) ≠ T.s' j (N a) := by
+  filter_upwards [hκ, hY.eventually_gt_atTop 0] with a ha hpos heq
+  rw [levelCoord_of_parent_eq_some T h ha, heq, sub_self, smul_zero, norm_zero] at hpos
+  exact lt_irrefl _ hpos
+
 end BubbleTreeLevels
 
 namespace BubbleTreeSpheres
@@ -167,9 +199,7 @@ theorem BubbleTreeSpheres.tendsto_apply_sphere
     (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) {y : ℕ → ℝ × ℝ} {q : ℝ × ℝ}
     (hy : Tendsto (fun n ↦ T.levelCoord i n (y n)) atTop (𝓝 q)) (hq : q ∉ T.Z i) :
     Tendsto (fun n ↦ u n (y n)) atTop (𝓝 (T.sphere i (equivRealProdCLM.symm q))) := by
-  have hκ : ∀ᶠ n in atTop, T.ε i n * T.ε' i n ≠ 0 :=
-    (hε.and ((T.isBubbleLevel i).tendsto_scale.eventually self_mem_nhdsWithin)).mono
-      fun _ h ↦ mul_ne_zero h.1 (ne_of_gt h.2)
+  have hκ := T.eventually_ε_mul_ε'_ne_zero hε
   simp only [BubbleTreeLevels.levelCoord_def] at hy
   simpa using ((T.isBubbleLevel i).tendsto_apply_add_smul he hy hq).congr' <| hκ.mono fun n h ↦ by
     rw [smul_smul, mul_inv_cancel₀ h, one_smul, add_sub_cancel]
