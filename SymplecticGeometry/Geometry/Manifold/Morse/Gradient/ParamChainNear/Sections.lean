@@ -34,23 +34,27 @@ of `SymplecticGeometry.eventually_flowTransition_neg_mgradient` and
 
 The hypotheses of the step through box `j + 1` are fields of `IsGluingTower.succ`. For the last
 step of a tower they are read off by cases on its proof
-(`SymplecticGeometry.BoxChainData.IsGluingTower.exists_slice_last`), together with the set `N` of
-the step, on which the slice is crossed only once. An earlier step is the last step of a stage of
+(`SymplecticGeometry.BoxChainData.IsGluingTower.exists_slice_last`), together with two facts that
+tie `pr` and `H` to the chart of the tower: the entrance point into box `j + 1` of every value of
+the chart on its cube lies in the slice, since the step records its slice coordinate in the
+parameter, which ranges over `H`; and these entrance points lie in the set `N` of the step, on
+which the slice is crossed only once. An earlier step is the last step of a stage of
 the tower (`SymplecticGeometry.BoxChainData.IsGluingTower.exists_stage`), which has the transition
 time and the exit point of the tower at that box. So the sections of every box are stated on that
-stage, with the set `N` of its last step for the same slice data
+stage, with these two facts for its last step and the same slice data
 (`SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections`).
 
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_slice_last`: for a tower through `k + 2`
   boxes, the slice data `pr`, `H` of its last step, with the hypotheses on them at the entrance
-  point `φ (T (k + 1)) (w k)`, and the set `N` of that step, in terms of the tower's chart.
+  point `φ (T (k + 1)) (w k)`, the membership in the slice of the chart's entrance points into
+  box `k + 1`, and the set `N` of that step, in terms of the tower's chart.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections_last`: for the slice data of the
   last step, a linear form `ℓ` such that the entrance slice of box `k + 1` is the zero level of
   `ℓ ∘ pr ∘ (D.B (k + 1)).readStable`, which is a section at the entrance point, and its pullback
-  by `φ (T (k + 1))` is a section at the exit point `w k` of box `k`; with the set `N` of the
-  step for the same `pr` and `H`.
+  by `φ (T (k + 1))` is a section at the exit point `w k` of box `k`; with the membership in the
+  slice of the chart's entrance points and the set `N` of the step, for the same `pr` and `H`.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections`: for every box `j + 1 ≤ k` of a
   tower through `k + 1` boxes, the stage of the tower through `j + 2` boxes, with the conclusions
   of `SymplecticGeometry.BoxChainData.IsGluingTower.exists_stage`, and the conclusions of
@@ -102,6 +106,8 @@ subspace `H` of `W` such that:
 * at the entrance point `x₁ = φ (T (k + 1)) (w k)` of box `k + 1`, the slice coordinate
   `pr ∘ (D.B (k + 1)).readStable` is `C¹`, vanishes, and has a nonzero derivative along `-∇f`
   spanning a complement of `H` (the hypotheses `hπ`, `hπ0`, `hK`, `hw` of the step);
+* the entrance point into box `k + 1` of every value of the chart `P₁` on its cube lies in the
+  slice `{y | pr ((D.B (k + 1)).readStable y) ∈ H}`;
 * some set `N` contains the entrance point into box `k + 1` of every value of the chart `P₁` on
   its cube, and two points of `N` on one orbit, both with slice coordinate in `H`, are joined only
   by the time `0` (the hypotheses `hNP'` and `hN` of the step). -/
@@ -124,6 +130,8 @@ theorem exists_slice_last {G₁ : Set (Chains M (k + 2))}
         mvfderiv 𝓘(ℝ, E) (fun y ↦ pr ((D.B (k + 1)).readStable y))
           (negGradientFlow g hf (T (k + 1)) (w k))
           (-mgradient 𝓘(ℝ, E) f (negGradientFlow g hf (T (k + 1)) (w k))) ≠ 0) ∧
+      (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r (k + 1))),
+        pr ((D.B (k + 1)).readStable ((P₁ q).2.2 (Fin.last (k + 1))).1) ∈ H) ∧
       ∃ N : Set M,
         (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r (k + 1))),
           ((P₁ q).2.2 (Fin.last (k + 1))).1 ∈ N) ∧
@@ -131,14 +139,24 @@ theorem exists_slice_last {G₁ : Set (Chains M (k + 2))}
           pr ((D.B (k + 1)).readStable (negGradientFlow g hf s y)) ∈ H → s = 0 := by
   cases ht with
   | @succ w ρ₀ r T Γ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ W _ _ _ z pr H _ _ _ _ _ _ _ _ _ _ _ _ _
-      _ _ _ _ _ _ _ _ _ _ _ _ hπ hπ0 hK hw _ _ hNP' hN =>
-    refine ⟨W, _, _, inferInstance, pr, H, ?_, ?_, ?_, ?_, _, ?_, hN⟩
+      _ _ _ _ hs _ _ _ _ _ _ _ hπ hπ0 hK hw _ _ hNP' hN =>
+    refine ⟨W, _, _, inferInstance, pr, H, ?_, ?_, ?_, ?_, ?_, _, ?_, hN⟩
     · simpa only [Function.update_self] using hπ
     · simpa only [Function.update_self] using hπ0
     · rw [Function.update_self, Function.update_self]
       exact hK
     · rw [Function.update_self, Function.update_self]
       exact hw
+    · -- The member of a value of the chart records the slice coordinate of its entrance point
+      -- into box `k + 1`, and the parameter of the cube that gives it lies in `H`.
+      intro q hq
+      simp only [Function.update_self] at hq
+      have := congrArg (fun p ↦ p.2.2)
+        (hs.hasChainExitGraphs.apply_eq q.1 hq.1 q.2.1 hq.2.1 q.2.2
+          (by rw [r_updateBox_self]; exact hq.2.2))
+      simp only at this
+      rw [this]
+      exact hq.2.1.2.2
     · simpa only [Function.update_self] using hNP'
 
 /-- **The entrance slice and the exit hypersurface of the last box of a tower are sections.** Let
@@ -154,6 +172,7 @@ a continuous linear form `ℓ` on the slice space such that, for
 * the pullback `h ∘ φ (T (k + 1))`, whose zero level is the exit hypersurface of box `k`, is
   `C¹` at the exit point `w k` of box `k`, and its derivative along the orbit of `w k` is nonzero
   at time `0`;
+* the entrance point into box `k + 1` of every value of `P₁` on its cube lies in the slice;
 * the set `N` of the step, for the same `pr` and `H`, contains the entrance point into box `k + 1`
   of every value of `P₁` on its cube, and two points of `N` on one orbit, both in the slice, are
   joined only by the time `0`.
@@ -178,12 +197,14 @@ theorem exists_sections_last {G₁ : Set (Chains M (k + 2))}
         (fun y ↦ ℓ (pr ((D.B (k + 1)).readStable (negGradientFlow g hf (T (k + 1)) y)))) (w k) ∧
       deriv (fun s ↦ ℓ (pr ((D.B (k + 1)).readStable
         (negGradientFlow g hf (T (k + 1)) (negGradientFlow g hf s (w k)))))) 0 ≠ 0 ∧
+      (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r (k + 1))),
+        pr ((D.B (k + 1)).readStable ((P₁ q).2.2 (Fin.last (k + 1))).1) ∈ H) ∧
       ∃ N : Set M,
         (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r (k + 1))),
           ((P₁ q).2.2 (Fin.last (k + 1))).1 ∈ N) ∧
         ∀ y ∈ N, ∀ s, negGradientFlow g hf s y ∈ N → pr ((D.B (k + 1)).readStable y) ∈ H →
           pr ((D.B (k + 1)).readStable (negGradientFlow g hf s y)) ∈ H → s = 0 := by
-  obtain ⟨W, _, _, _, pr, H, hπ, hπ0, hK, hw, N, hNP', hN⟩ := ht.exists_slice_last
+  obtain ⟨W, _, _, _, pr, H, hπ, hπ0, hK, hw, hP, N, hNP', hN⟩ := ht.exists_slice_last
   obtain ⟨ℓ, hℓH, hℓ, hℓv⟩ :=
     exists_continuousLinearMap_contMDiffAt_deriv_comp_negGradientFlow_eq_one g hf hπ hw hK
   have hv : deriv (fun s ↦ ℓ (pr ((D.B (k + 1)).readStable
@@ -191,7 +212,8 @@ theorem exists_sections_last {G₁ : Set (Chains M (k + 2))}
     rw [hℓv]
     exact one_ne_zero
   refine ⟨W, _, _, inferInstance, pr, H, ℓ, hℓH, by rw [hπ0, map_zero], hℓ, hv,
-    hℓ.comp (w k) (contMDiff_negGradientFlow_apply g hf le_rfl hf _).contMDiffAt, ?_, N, hNP', hN⟩
+    hℓ.comp (w k) (contMDiff_negGradientFlow_apply g hf le_rfl hf _).contMDiffAt, ?_, hP, N, hNP',
+    hN⟩
   simpa only [(negGradientFlow g hf).apply_comm (T (k + 1))] using hv
 
 /-- **The entrance slice and the exit hypersurface of every box of a tower are sections.** Let
@@ -210,6 +232,7 @@ slice space such that, for `h = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` and the
 * the pullback `h ∘ φ (T (j + 1))`, whose zero level is the exit hypersurface of box `j`, is
   `C¹` at the exit point `w j` of box `j`, and its derivative along the orbit of `w j` is nonzero
   at time `0`;
+* the entrance point into box `j + 1` of every value of `P'` on its cube lies in the slice;
 * the set `N` of that step, for the same `pr` and `H`, contains the entrance point into box
   `j + 1` of every value of `P'` on its cube, and two points of `N` on one orbit, both in the
   slice, are joined only by the time `0`.
@@ -245,6 +268,8 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
           (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y)))) (w j) ∧
         deriv (fun s ↦ ℓ (pr ((D.B (j + 1)).readStable
           (negGradientFlow g hf (T (j + 1)) (negGradientFlow g hf s (w j)))))) 0 ≠ 0 ∧
+        (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (r (j + 1))),
+          pr ((D.B (j + 1)).readStable ((P' q).2.2 (Fin.last (j + 1))).1) ∈ H) ∧
         ∃ N : Set M,
           (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (r (j + 1))),
             ((P' q).2.2 (Fin.last (j + 1))).1 ∈ N) ∧
@@ -253,12 +278,13 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
   obtain ⟨w', ρ₀', r', T', Γ', a', Y', _, S', G', P', X', _, A', m', μ', γ', h', T₀', ht', hfield,
     hw', ha', hbroken⟩ := ht.exists_stage (l := j + 1) hj
   obtain ⟨-, hr, hT, -⟩ := hfield (j + 1) le_rfl
-  obtain ⟨W, _, _, _, pr, H, ℓ, hℓH, hℓ0, hℓ, hv, hℓ', hv', N, hNP', hN⟩ :=
+  obtain ⟨W, _, _, _, pr, H, ℓ, hℓH, hℓ0, hℓ, hv, hℓ', hv', hP, N, hNP', hN⟩ :=
     ht'.exists_sections_last
   rw [hT, hw' j j.lt_succ_self] at hℓ0 hℓ hv hℓ' hv'
-  rw [hr] at hNP'
+  rw [hr] at hP hNP'
   exact ⟨w', ρ₀', r', T', Γ', a', Y', _, S', G', P', X', _, A', m', μ', γ', h', T₀', ht', hfield,
-    hw', ha', hbroken, W, _, _, inferInstance, pr, H, ℓ, hℓH, hℓ0, hℓ, hv, hℓ', hv', N, hNP', hN⟩
+    hw', ha', hbroken, W, _, _, inferInstance, pr, H, ℓ, hℓH, hℓ0, hℓ, hv, hℓ', hv', hP, N, hNP',
+    hN⟩
 
 end IsGluingTower
 
