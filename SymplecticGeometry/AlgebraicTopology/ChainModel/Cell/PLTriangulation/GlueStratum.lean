@@ -233,18 +233,20 @@ def glue : X.LowerSetPLTriangulation (LowerSet.Iic s ⊔ D) :=
   (glueData hs hD hT hφ he).stratifiedPLTriangulation
     (StratifiedPLTriangulation.isPLMap_lowerSetTriangulation_iff.mpr <|
       ((PLTriangulation.refl X).isPLMap_restrictLowerSetTriangulation_val _).comp
-        (mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
-          (T.reorder (T.glueLinearOrder φ))).isPLMap_id_symm)
+        ((mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
+          (T.reorder (Subtype.val_injective.comp φ.symm.injective).extendLinearOrder))
+          |>.isPLMap_id_symm))
     (StratifiedPLTriangulation.isPLMap_lowerSetTriangulation_iff.mpr <|
       ((PLTriangulation.refl X).isPLMap_restrictLowerSetTriangulation_val _).comp
         (S.mapRestrict le_sup_right).isPLMap_id_symm)
-    (mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left) (T.reorder (T.glueLinearOrder φ))).subcomplex
+    (mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
+      (T.reorder (Subtype.val_injective.comp φ.symm.injective).extendLinearOrder)).subcomplex
     (S.mapRestrict le_sup_right).subcomplex
     (mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
-      (T.reorder (T.glueLinearOrder φ))).subcomplex_le
+      (T.reorder (Subtype.val_injective.comp φ.symm.injective).extendLinearOrder)).subcomplex_le
     (S.mapRestrict le_sup_right).subcomplex_le
     (mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
-      (T.reorder (T.glueLinearOrder φ))).stratum_le_iff
+      (T.reorder (Subtype.val_injective.comp φ.symm.injective).extendLinearOrder)).stratum_le_iff
     (S.mapRestrict le_sup_right).stratum_le_iff
 
 /-- The triangulation of `glue` is the triangulation glued from `glueData`. -/
@@ -260,7 +262,8 @@ identification of vertices `glueOrderIso T φ`, of the subcomplex of `u` in `S`.
 theorem glue_subcomplex (u : X.Idx) :
     (glue hs hD hT hφ he).subcomplex u =
       ((mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
-          (T.reorder (T.glueLinearOrder φ))).subcomplex u).map inl ⊔
+          (T.reorder (Subtype.val_injective.comp φ.symm.injective).extendLinearOrder)).subcomplex
+            u).map inl ⊔
         (S.subcomplex u).map (inr (T.glueOrderIso φ).toEquiv) :=
   (rfl)
 
@@ -286,7 +289,8 @@ chain-stratification. -/
 theorem isChainStratified_glue (hS : S.IsChainStratified) :
     (glue hs hD hT hφ he).IsChainStratified := by
   have hL := (mapFaceRestrict (D' := LowerSet.Iic s ⊔ D) (LowerSet.Iic_le.mp le_sup_left)
-    (T.reorder (T.glueLinearOrder φ))).isChainStratified_iff_exists_mem_subcomplex.mp
+    (T.reorder (Subtype.val_injective.comp φ.symm.injective).extendLinearOrder))
+    |>.isChainStratified_iff_exists_mem_subcomplex.mp
     ((isChainStratified_mapFaceRestrict_iff _ _).mpr ((T.isChainStratified_reorder_iff _).mpr hT))
   have hR := (S.mapRestrict (D' := LowerSet.Iic s ⊔ D) le_sup_right)
     |>.isChainStratified_iff_exists_mem_subcomplex.mp
