@@ -56,6 +56,9 @@ exponential decay of `u` towards `γ` (see [Salamon1999], Lecture 2).
   with `ψ` and `κ` constructed rather than given. The loop of unitary frames is
   `SymplecticGeometry.exists_isUnitaryLoopFrame`, and the Darboux family along it is
   `TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq`.
+* `exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot`,
+  in the namespace `SymplecticGeometry.Floer`: the same at `-∞`, for `s < a`, with the bound
+  `C e^{κ' s}`.
 * `exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop`, in the namespace
   `SymplecticGeometry.Floer`: the same decay read in the extended chart `φ` at a point `γ t₀` of
   the orbit. Near `t₀` and for `s` large, `u (s, t)` lies in the source of `φ`, and
@@ -92,7 +95,9 @@ second plus `(0, v)`, whose norm and first two derivatives have the norms of tho
 `SymplecticGeometry.exists_norm_comp_add_sub_comp_add_le` bounds the differences of values,
 first and second derivatives by `C (‖v‖ + ‖Dv‖ + ‖D²v‖)`.
 
-The statement at `-∞` follows from that at `+∞` by the reflection `(s, t) ↦ (-s, -t)`. The
+The statements at `-∞` follow from those at `+∞` by the reflection `(s, t) ↦ (-s, -t)`, which
+carries their hypotheses to those at `+∞`
+(`SymplecticGeometry.Floer.halfCylinder_comp_neg_atTop_of_atBot`). The
 reflected cylinder `w ↦ u (-w)` solves Floer's equation for the Hamiltonian `(t, x) ↦ -H (-t) x`
 (Tau Ceti's `TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_comp_neg_iff`), and
 `t ↦ γ (-t)` is a periodic orbit of it
@@ -100,6 +105,8 @@ reflected cylinder `w ↦ u (-w)` solves Floer's equation for the Hamiltonian `(
 nondegenerate (`TauCeti.isNondegenerateFixedPt_timeDependentFlowOf_neg_comp_neg_iff`). The bound
 for the reflected cylinder at `-t₀` is read back through
 `SymplecticGeometry.Floer.loopC1Dist_comp_neg` and `SymplecticGeometry.fderiv_fderiv_comp_neg`.
+The charts, the frames and the map `v` that the reflected cylinder gives are reflected back:
+`κ (-t, y)`, `ψ (-t)` (`SymplecticGeometry.IsUnitaryLoopFrame.comp_neg`) and `v (-s, -t)`.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -464,6 +471,129 @@ theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_f
       hJ₀.tames hu hu1 hfl γ hlim hnd hψ hκ hκper hκγ hκψ hκinj hκω hρ le_rfl
   exact ⟨ρ, hρ, ψ, hψ, κ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, a, v, hvs, hvp, hvκ, hdec⟩
 
+/-- **A Floer half-cylinder at `-∞`, reflected.** Let `ω` be a symplectic form on a closed
+manifold `M`, `H` a smooth Hamiltonian of period one, `J₀` an almost complex structure, and `u` a
+smooth map of period one in `t`, solving Floer's equation `∂ₛu + J₀ (∂ₜu - X_{H_t}(u)) = 0` for
+`s` near `-∞`, with `u (s, t') → γ t` as `s → -∞` and `t' → t`, for a periodic orbit `γ` of `X_H`
+with `γ 0` a nondegenerate fixed point of the time-one map. Then the reflection `w ↦ u (-w)` is
+such a map at `+∞` for the Hamiltonian `(t, x) ↦ -H (-t) x`, smooth and of period one, and the
+orbit `t ↦ γ (-t)` of its Hamiltonian field, whose value at `0` is again a nondegenerate fixed
+point of the time-one map. -/
+theorem halfCylinder_comp_neg_atTop_of_atBot
+    (hω : ω.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hHper : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M}
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u) (hu1 : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
+    (hfl : ∀ᶠ s in atBot, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (hlim : ∀ t, Tendsto u (atBot ×ˢ 𝓝 t) (𝓝 (γ.val t)))
+    (hnd : IsNondegenerateFixedPt I
+      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H t)) 0 1) (γ.val 0)) :
+    (fun t ↦ γ.val (-t)) ∈
+        periodicSolutions (fun t ↦ ω.hamiltonianVectorField fun x ↦ -H (-t) x) 1 ∧
+      ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry fun t x ↦ -H (-t) x) ∧
+      Periodic (fun t x ↦ -H (-t) x) 1 ∧
+      ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) (fun w ↦ u (-w)) ∧
+      (∀ z : ℝ × ℝ, u (-(z.1, z.2 + 1)) = u (-z)) ∧
+      (∀ᶠ s in atTop, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (J₀.almostComplexStructureAt (u (-(s, t))))
+        (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w x ↦ -H (-w.2) x) (fun w ↦ u (-w))
+          (s, t)).toLinearMap) ∧
+      (∀ t, Tendsto (fun w ↦ u (-w)) (atTop ×ˢ 𝓝 t) (𝓝 (γ.val (-t)))) ∧
+      IsNondegenerateFixedPt I
+        (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField fun x ↦ -H (-t) x) 0 1)
+        (γ.val (-0)) := by
+  set H' : ℝ → M → ℝ := fun t x ↦ -H (-t) x
+  have hγ' : (fun t ↦ γ.val (-t)) ∈ periodicSolutions
+      (fun t ↦ ω.hamiltonianVectorField (H' t)) 1 := by
+    rw [SmoothTwoForm.comp_neg_mem_periodicSolutions_hamiltonianVectorField_iff]
+    simpa only [H', neg_neg] using γ.property
+  have hX := hω.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry le_rfl
+    (hH.of_le (by simp))
+  have hXneg : (fun t ↦ ω.hamiltonianVectorField (H' t)) =
+      fun t x ↦ -ω.hamiltonianVectorField (H (-t)) x :=
+    funext fun t ↦ funext fun x ↦ SmoothTwoForm.hamiltonianVectorField_neg (f := H (-t)) x
+  have hnd' : IsNondegenerateFixedPt I
+      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H' t)) 0 1) (γ.val (-0)) := by
+    rw [hXneg, neg_zero]
+    exact (isNondegenerateFixedPt_timeDependentFlowOf_neg_comp_neg_iff
+      (X := fun t ↦ ω.hamiltonianVectorField (H t)) (hX.of_le (by simp))
+      (isCompleteVectorField_timeDependentSuspensionField_of_compactSpace (hX.of_le (by simp)))
+      (fun t ↦ by simp only [hHper t]) _).2 hnd
+  refine ⟨hγ', (hH.comp (contMDiff_fst.neg.prodMk contMDiff_snd)).neg,
+    fun t ↦ by simp only [H', neg_add', hHper.sub_eq], hu.comp contDiff_neg.contMDiff,
+    fun ⟨a, b⟩ ↦ by
+      simpa only [Prod.neg_mk, neg_add', sub_add_cancel] using (hu1 (-a, -b - 1)).symm,
+    (tendsto_neg_atTop_atBot.eventually hfl).mono fun s hs t ↦
+      (SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_comp_neg_iff ω u (s, t) _
+        (fun _ _ ↦ neg_zero.symm) fun _ _ ↦ rfl).2 (hs (-t)),
+    fun t ↦ (hlim (-t)).comp (tendsto_neg_atTop_atBot.prodMap (continuous_neg.tendsto t)),
+    hnd'⟩
+
+/-- **Exponential `C²` decay of a Floer half-cylinder at `-∞` in a periodic family of Darboux
+charts.** The statement of
+`exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop` at
+`-∞`. Let `ω`, `H`, `J₀` and `γ` be as there, and `u` a smooth map of period one in `t`, solving
+Floer's equation `∂ₛu + J₀ (∂ₜu - X_{H_t}(u)) = 0` for `s` near `-∞`, with `u (s, t') → γ t` as
+`s → -∞` and `t' → t`, where `γ 0` is a nondegenerate fixed point of the time-one map of `X_H`.
+Let `F` be a finite-dimensional complex inner product space of the real dimension of `M`. Then
+there are `ρ > 0`, a loop of unitary frames `ψ` along `γ`, and `κ : ℝ × F → M`, smooth on
+`univ ×ˢ ball 0 ρ`, of period one in `t`, with `κ (t, 0) = γ t` and `d κ_t (0) = ψ t`, each
+`κ t` injective on the ball with open image there and symplectic there from `Im ⟪·, ·⟫` to `ω`;
+and there are `a` and `v`, smooth on `Iio a ×ˢ univ` and of period one in `t`, with
+`‖v (s, t)‖ < ρ` and `u (s, t) = κ (t, v (s, t))` for `s < a`, and constants `κ' > 0` and `C`
+such that `‖v (s, t)‖ + ‖D v (s, t)‖ + ‖D² v (s, t)‖ ≤ C e^{κ' s}` for all `s < a` and all
+`t`. -/
+theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot
+    (hω : ω.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hHper : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : ω.Compatible J₀)
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u) (hu1 : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
+    (hfl : ∀ᶠ s in atBot, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (hlim : ∀ t, Tendsto u (atBot ×ˢ 𝓝 t) (𝓝 (γ.val t)))
+    (hnd : IsNondegenerateFixedPt I
+      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H t)) 0 1) (γ.val 0))
+    (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
+    ∃ ρ > 0, ∃ ψ : ℝ → F →L[ℝ] E, IsUnitaryLoopFrame ω J₀ γ.val ψ ∧ ∃ κ : ℝ × F → M,
+      ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I (⊤ : ℕ∞) κ (univ ×ˢ ball 0 ρ) ∧
+      (∀ t y, κ (t + 1, y) = κ (t, y)) ∧ (∀ t, κ (t, 0) = γ.val t) ∧
+      (∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = ψ t) ∧
+      (∀ t, InjOn (fun y ↦ κ (t, y)) (ball 0 ρ)) ∧
+      (∀ t, IsOpen ((fun y ↦ κ (t, y)) '' ball 0 ρ)) ∧
+      (∀ t, (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω
+        (fun y ↦ κ (t, y)) (ball 0 ρ)) ∧
+      ∃ a : ℝ, ∃ v : ℝ × ℝ → F, ContDiffOn ℝ (⊤ : ℕ∞) v (Iio a ×ˢ univ) ∧
+        (∀ s t, v (s, t + 1) = v (s, t)) ∧
+        (∀ s < a, ∀ t, ‖v (s, t)‖ < ρ ∧ u (s, t) = κ (t, v (s, t))) ∧
+        ∃ κ' > 0, ∃ C, ∀ s < a, ∀ t,
+          ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
+            C * Real.exp (κ' * s) := by
+  -- the data at `+∞` of the reflected cylinder `w ↦ u (-w)`
+  obtain ⟨hγ', hH', hHper', hu', hu1', hfl', hlim', hnd'⟩ :=
+    halfCylinder_comp_neg_atTop_of_atBot hω hH hHper hu hu1 hfl γ hlim hnd
+  obtain ⟨ρ, hρ, ψ, hψ, κ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, a, v, hvs, hvp, hvκ, κ', hκ',
+      C, hdec⟩ :=
+    exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop
+      hω hH' hHper' hJ₀ hu' hu1' hfl' ⟨_, hγ'⟩ hlim' hnd' hF
+  -- reflected back: `κ (-t, y)`, `ψ (-t)` and `v (-s, -t)`
+  refine ⟨ρ, hρ, fun t ↦ ψ (-t), ?_, fun p ↦ κ (-p.1, p.2),
+    hκ.comp (contMDiff_fst.neg.prodMk contMDiff_snd).contMDiffOn fun p hp ↦ ⟨trivial, hp.2⟩,
+    fun t y ↦ ?_, fun t ↦ ?_, fun t ↦ hκψ (-t), fun t ↦ hκinj (-t), fun t ↦ hκopen (-t),
+    fun t ↦ hκω (-t), -a, fun w ↦ v (-w),
+    hvs.comp contDiff_neg.contDiffOn fun w hw ↦
+      ⟨by simpa only [Prod.fst_neg, mem_Ioi, mem_Iio, lt_neg] using hw.1, trivial⟩,
+    fun s t ↦ ?_, fun s hs t ↦ ?_, κ', hκ', C, fun s hs t ↦ ?_⟩
+  · simpa only [neg_neg] using hψ.comp_neg
+  · simpa only [neg_add', sub_add_cancel] using (hκper (-t - 1) y).symm
+  · simpa only [neg_neg] using hκγ (-t)
+  · simpa only [Prod.neg_mk, neg_add', sub_add_cancel] using (hvp (-s) (-t - 1)).symm
+  · simpa only [Prod.neg_mk, neg_neg] using hvκ (-s) (lt_neg.2 hs) (-t)
+  · rw [TauCeti.fderiv_comp_neg, norm_neg, fderiv_fderiv_comp_neg]
+    simpa only [Prod.neg_mk, mul_neg, neg_neg] using hdec (-s) (lt_neg.2 hs) (-t)
+
 /-- **Exponential `C²` convergence of a Floer half-cylinder at `+∞`, in the charts along the
 orbit.** Let `ω` be a symplectic form on a closed manifold `M`, `H` a smooth Hamiltonian of
 period one, `J₀` a smooth almost complex structure compatible with `ω`, and `u` a smooth map of
@@ -621,37 +751,11 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atBot
         C * Real.exp (κ * s) := by
   intro t₀
   -- the reflection `(s, t) ↦ (-s, -t)` carries `u`, `H` and `γ` to data at `+∞`
-  set H' : ℝ → M → ℝ := fun t x ↦ -H (-t) x
-  have hγ' : (fun t ↦ γ.val (-t)) ∈ periodicSolutions
-      (fun t ↦ ω.hamiltonianVectorField (H' t)) 1 := by
-    rw [SmoothTwoForm.comp_neg_mem_periodicSolutions_hamiltonianVectorField_iff]
-    simpa only [H', neg_neg] using γ.property
-  have hX := hω.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry le_rfl
-    (hH.of_le (by simp))
-  have hXneg : (fun t ↦ ω.hamiltonianVectorField (H' t)) =
-      fun t x ↦ -ω.hamiltonianVectorField (H (-t)) x :=
-    funext fun t ↦ funext fun x ↦ SmoothTwoForm.hamiltonianVectorField_neg (f := H (-t)) x
-  have hnd' : IsNondegenerateFixedPt I
-      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H' t)) 0 1) (γ.val (-0)) := by
-    rw [hXneg, neg_zero]
-    exact (isNondegenerateFixedPt_timeDependentFlowOf_neg_comp_neg_iff
-      (X := fun t ↦ ω.hamiltonianVectorField (H t)) (hX.of_le (by simp))
-      (isCompleteVectorField_timeDependentSuspensionField_of_compactSpace (hX.of_le (by simp)))
-      (fun t ↦ by simp only [hHper t]) _).2 hnd
-  have hH' : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H') :=
-    (hH.comp (contMDiff_fst.neg.prodMk contMDiff_snd)).neg
+  obtain ⟨hγ', hH', hHper', hu', hu1', hfl', hlim', hnd'⟩ :=
+    halfCylinder_comp_neg_atTop_of_atBot hω hH hHper hu hu1 hfl γ hlim hnd
   obtain ⟨ρ, hρ, κ, hκ, C, h⟩ :=
-    exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop (u := fun w ↦ u (-w))
-      (H := H') hω hH'
-      (fun t ↦ by simp only [H', neg_add', hHper.sub_eq]) hJ₀ (hu.comp contDiff_neg.contMDiff)
-      (fun ⟨a, b⟩ ↦ by
-        simpa only [Prod.neg_mk, neg_add', sub_add_cancel] using (hu1 (-a, -b - 1)).symm)
-      ((tendsto_neg_atTop_atBot.eventually hfl).mono fun s hs t ↦
-        (SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_comp_neg_iff ω u (s, t) _
-          (fun _ _ ↦ neg_zero.symm) fun _ _ ↦ rfl).2 (hs (-t)))
-      ⟨_, hγ'⟩
-      (fun t ↦ (hlim (-t)).comp (tendsto_neg_atTop_atBot.prodMap (continuous_neg.tendsto t)))
-      hnd' (-t₀)
+    exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop
+      hω hH' hHper' hJ₀ hu' hu1' hfl' ⟨_, hγ'⟩ hlim' hnd' (-t₀)
   refine ⟨ρ, hρ, κ, hκ, C, ?_⟩
   filter_upwards [tendsto_neg_atBot_atTop.eventually h] with s hs t ht
   obtain ⟨hmem, hle⟩ := hs (-t) ⟨by linarith [ht.2], by linarith [ht.1]⟩
