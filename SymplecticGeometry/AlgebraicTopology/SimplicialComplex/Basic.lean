@@ -20,6 +20,8 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 
 * `PreAbstractSimplicialComplex.vertices`: the vertices of a precomplex, the `v` with `{v}` a
   face.
+* `PreAbstractSimplicialComplex.IsFull`: a precomplex `P` is full in `K` when every face of `K`
+  whose vertices are vertices of `P` is a face of `P`.
 
 ## Main results
 
@@ -28,6 +30,11 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 * `PreAbstractSimplicialComplex.mem_sup`, `PreAbstractSimplicialComplex.mem_sSup`,
   `PreAbstractSimplicialComplex.mem_iSup`, `PreAbstractSimplicialComplex.mem_iSup₂`: a face of a
   supremum of precomplexes, in Mathlib's complete lattice, is a face of one of them.
+* `PreAbstractSimplicialComplex.mem_sInf`, `PreAbstractSimplicialComplex.mem_iInf`: a face of an
+  infimum of precomplexes is a nonempty finite set that is a face of each of them.
+* `PreAbstractSimplicialComplex.isFull_sInf`, `PreAbstractSimplicialComplex.isFull_iInf`,
+  `PreAbstractSimplicialComplex.IsFull.inf`: the precomplexes full in `K` are closed under
+  infima.
 * `PreAbstractSimplicialComplex.mem_top`: the faces of the full precomplex are the nonempty
   finite sets.
 * `PreAbstractSimplicialComplex.vertices_bot`, `PreAbstractSimplicialComplex.vertices_top`: the
@@ -214,6 +221,29 @@ theorem mem_iSup₂ {κ' : κ → Sort*} {f : ∀ i, κ' i → PreAbstractSimpli
 
 end Suprema
 
+/-! ### Infima -/
+
+section Infima
+
+variable {κ : Sort*} {σ : Finset ι}
+
+/-- A finite set is a face of the infimum of a set of precomplexes exactly when it is nonempty and
+a face of each of them. The condition that it be nonempty matters only for the empty set of
+precomplexes, whose infimum is the full precomplex `⊤`. -/
+@[simp]
+theorem mem_sInf {S : Set (PreAbstractSimplicialComplex ι)} :
+    σ ∈ sInf S ↔ (∀ K ∈ S, σ ∈ K) ∧ σ.Nonempty :=
+  (Set.mem_inter_iff _ _ _).trans (by simp only [Set.mem_iInter₂, mem_faces, Set.mem_ofPred_eq])
+
+/-- A finite set is a face of the infimum of a family of precomplexes exactly when it is nonempty
+and a face of each of them. -/
+@[simp]
+theorem mem_iInf {f : κ → PreAbstractSimplicialComplex ι} :
+    σ ∈ ⨅ i, f i ↔ (∀ i, σ ∈ f i) ∧ σ.Nonempty := by
+  simp [iInf]
+
+end Infima
+
 /-! ### Vertices -/
 
 /-- The vertices of a precomplex: the `v` whose singleton is a face. -/
@@ -251,6 +281,50 @@ theorem vertices_mono {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :
 theorem coe_subset_vertices {P : PreAbstractSimplicialComplex ι} {σ : Finset ι} (hσ : σ ∈ P) :
     (σ : Set ι) ⊆ P.vertices :=
   fun _ hv ↦ singleton_mem_of_mem hσ hv
+
+/-! ### Full subcomplexes -/
+
+/-- A precomplex `P` is full in a precomplex `K` when every face of `K` whose vertices are all
+vertices of `P` is a face of `P`. This does not ask that `P ≤ K`; with it, `P` is a full
+subcomplex of `K`: the faces of `K` spanned by vertices of `P`. -/
+def IsFull (P K : PreAbstractSimplicialComplex ι) : Prop :=
+  ∀ τ ∈ K, (τ : Set ι) ⊆ P.vertices → τ ∈ P
+
+theorem isFull_def {P K : PreAbstractSimplicialComplex ι} :
+    P.IsFull K ↔ ∀ τ ∈ K, (τ : Set ι) ⊆ P.vertices → τ ∈ P :=
+  Iff.rfl
+
+/-- A face of `K` whose vertices are all vertices of a precomplex `P` full in `K` is a face
+of `P`. -/
+theorem IsFull.mem {P K : PreAbstractSimplicialComplex ι} (h : P.IsFull K) {τ : Finset ι}
+    (hτ : τ ∈ K) (hτP : (τ : Set ι) ⊆ P.vertices) : τ ∈ P :=
+  isFull_def.mp h τ hτ hτP
+
+/-- A precomplex is full in itself. -/
+theorem isFull_self (P : PreAbstractSimplicialComplex ι) : P.IsFull P :=
+  isFull_def.mpr fun _ hτ _ ↦ hτ
+
+/-- A precomplex full in `K` is full in every precomplex with fewer faces than `K`. -/
+theorem IsFull.anti {P K L : PreAbstractSimplicialComplex ι} (h : P.IsFull K) (hLK : L ≤ K) :
+    P.IsFull L :=
+  isFull_def.mpr fun _ hτ hτP ↦ h.mem (hLK hτ) hτP
+
+/-- The infimum of a set of precomplexes, each full in `K`, is full in `K`. -/
+theorem isFull_sInf {S : Set (PreAbstractSimplicialComplex ι)}
+    {K : PreAbstractSimplicialComplex ι} (h : ∀ P ∈ S, P.IsFull K) : (sInf S).IsFull K :=
+  isFull_def.mpr fun _ hτ hτS ↦ mem_sInf.mpr ⟨fun P hP ↦
+    (h P hP).mem hτ (hτS.trans (vertices_mono (sInf_le hP))), (K.isRelLowerSet_faces hτ).1⟩
+
+/-- The infimum of a family of precomplexes, each full in `K`, is full in `K`. -/
+theorem isFull_iInf {κ : Sort*} {f : κ → PreAbstractSimplicialComplex ι}
+    {K : PreAbstractSimplicialComplex ι} (h : ∀ i, (f i).IsFull K) : (⨅ i, f i).IsFull K :=
+  isFull_sInf (Set.forall_mem_range.mpr h)
+
+/-- The infimum of two precomplexes full in `K` is full in `K`. -/
+theorem IsFull.inf {P Q K : PreAbstractSimplicialComplex ι} (hP : P.IsFull K)
+    (hQ : Q.IsFull K) : (P ⊓ Q).IsFull K :=
+  isFull_def.mpr fun _ hτ hτPQ ↦ mem_inf.mpr ⟨hP.mem hτ (hτPQ.trans (vertices_mono inf_le_left)),
+    hQ.mem hτ (hτPQ.trans (vertices_mono inf_le_right))⟩
 
 /-- A vertex of the image `K.map f` is the image under `f` of a vertex of `K`, and conversely. -/
 theorem mem_vertices_map_iff {κ : Type*} [DecidableEq κ] {K : PreAbstractSimplicialComplex ι}

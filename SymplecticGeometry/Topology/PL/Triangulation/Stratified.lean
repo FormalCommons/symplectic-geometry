@@ -101,6 +101,10 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
   the closed stratum, is monotone, and is the whole complex at a greatest index.
 * `SymplecticGeometry.OrderedTriangulation.eq_of_stratum_le_iff`: two such families for the same
   map in the same triangulation are equal.
+* `SymplecticGeometry.OrderedTriangulation.preimage_lowerSet_of_stratum_le_iff`,
+  `SymplecticGeometry.OrderedTriangulation.eq_iSup_of_stratum_le_iff`: the union of the closed
+  strata over a lower set is the image of the polyhedron of the supremum of the family over it,
+  and of no other subcomplex.
 * `SymplecticGeometry.OrderedTriangulation.map_eq_of_stratum_le_iff`: two such families for the
   same map, in two triangulations, correspond under a bijection of vertices that induces the
   identity.
@@ -126,8 +130,8 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
   by `StratifiedPLTriangulation.isChainStratified_iff_exists_mem_subcomplex`, the second
   condition alone is equivalent.
 * `StratifiedPLTriangulation.IsChainStratified.mem_subcomplex_of_vertexStratum_le`,
-  `StratifiedPLTriangulation.IsChainStratified.mem_subcomplex_of_subset_vertices`,
-  `StratifiedPLTriangulation.IsChainStratified.mem_iSup_subcomplex_of_subset_vertices`:
+  `StratifiedPLTriangulation.IsChainStratified.isFull_subcomplex`,
+  `StratifiedPLTriangulation.IsChainStratified.isFull_iSup_subcomplex`:
   in a chain-stratified triangulation, a face whose vertices all have strata below `s` lies in
   the subcomplex of `s`, so that the subcomplex of each stratum, and the supremum of the
   subcomplexes of any set of strata, is full in the triangulating complex.
@@ -253,6 +257,45 @@ theorem eq_of_stratum_le_iff {L' : I → PreAbstractSimplicialComplex t.ι}
     L = L' :=
   funext fun _ => SetLike.ext fun _ =>
     (t.mem_iff_of_stratum_le_iff hL h).trans (t.mem_iff_of_stratum_le_iff hL' h').symm
+
+/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then the stratum
+of `x` lies in a lower set `D` exactly when the support of the barycentric coordinates of
+`t.e.symm x` is a face of the supremum of the `L s` over `s ∈ D`. -/
+theorem stratum_mem_iff_support_mem_iSup_of_stratum_le_iff
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (D : LowerSet I) (x : M) :
+    stratum x ∈ D ↔ (t.e.symm x).val.support ∈ ⨆ s ∈ D, L s := by
+  simp_rw [PreAbstractSimplicialComplex.mem_iSup₂,
+    ← t.stratum_le_iff_support_mem_of_stratum_le_iff h]
+  exact ⟨fun hx => ⟨_, hx, le_rfl⟩, fun ⟨_, hs, hx⟩ => D.lower hx hs⟩
+
+/-- If `stratum x ≤ s` exactly when `t.e.symm x` lies in the polyhedron of `L s`, then the union
+of the closed strata over a lower set `D` is the image under `t.e` of the polyhedron of the
+supremum of the `L s` over `s ∈ D`. -/
+theorem preimage_lowerSet_of_stratum_le_iff
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (D : LowerSet I) :
+    stratum ⁻¹' (D : Set I) =
+      t.e '' AbstractSimplicialComplex.realizationPolyhedron t.K (⨆ s ∈ D, L s) := by
+  rw [t.e.image_eq_preimage_symm]
+  exact Set.ext fun x => (t.stratum_mem_iff_support_mem_iSup_of_stratum_le_iff h D x).trans
+    AbstractSimplicialComplex.mem_realizationPolyhedron.symm
+
+/-- If each `L s` is a subcomplex of `t.K` and `stratum x ≤ s` exactly when `t.e.symm x` lies in
+the polyhedron of `L s`, then the supremum of the `L s` over a lower set `D` is the only
+subcomplex of `t.K` whose polyhedron has the union of the closed strata over `D` as its image
+under `t.e`. -/
+theorem eq_iSup_of_stratum_le_iff (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
+    (h : ∀ x s, stratum x ≤ s ↔
+      t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
+    (D : LowerSet I) {P : PreAbstractSimplicialComplex t.ι}
+    (hP : P ≤ t.K.toPreAbstractSimplicialComplex)
+    (hA : stratum ⁻¹' (D : Set I) = t.e '' AbstractSimplicialComplex.realizationPolyhedron t.K P) :
+    P = ⨆ s ∈ D, L s :=
+  (AbstractSimplicialComplex.realizationPolyhedron_inj hP (iSup₂_le fun s _ => hL s)).mp <|
+    t.e.injective.image_injective (hA.symm.trans (t.preimage_lowerSet_of_stratum_le_iff h D))
 
 variable {t} {t' : OrderedTriangulation M} {L' : I → PreAbstractSimplicialComplex t'.ι} in
 /-- Let `t` and `t'` be ordered triangulations of `M` and `g` a bijection of their vertices that
@@ -513,11 +556,9 @@ theorem IsChainStratified.mem_subcomplex_of_vertexStratum_le (hT : T.IsChainStra
 /-- In a chain-stratified triangulation, the supremum of the subcomplexes of the strata in any set
 `D` is full in the triangulating complex: a face of the complex whose vertices are all vertices of
 that supremum is a face of it. -/
-theorem IsChainStratified.mem_iSup_subcomplex_of_subset_vertices (hT : T.IsChainStratified)
-    (D : Set I) :
-    ∀ τ ∈ T.triangulation.K, (τ : Set T.triangulation.ι) ⊆ (⨆ s ∈ D, T.subcomplex s).vertices →
-      τ ∈ ⨆ s ∈ D, T.subcomplex s := by
-  intro τ hτ hτD
+theorem IsChainStratified.isFull_iSup_subcomplex (hT : T.IsChainStratified) (D : Set I) :
+    (⨆ s ∈ D, T.subcomplex s).IsFull T.triangulation.K.toPreAbstractSimplicialComplex := by
+  refine PreAbstractSimplicialComplex.isFull_def.mpr fun τ hτ hτD ↦ ?_
   obtain ⟨-, -, ⟨⟨w, hw, rfl⟩, -⟩, hτw⟩ := hT τ hτ
   obtain ⟨s, hs, hws⟩ := PreAbstractSimplicialComplex.mem_iSup₂.mp
     (PreAbstractSimplicialComplex.mem_vertices.mp (hτD hw))
@@ -527,11 +568,11 @@ theorem IsChainStratified.mem_iSup_subcomplex_of_subset_vertices (hT : T.IsChain
 /-- In a chain-stratified triangulation, the subcomplex of each stratum `s` is full in the
 triangulating complex: a face of the complex whose vertices are all vertices of the subcomplex of
 `s` is a face of it. -/
-theorem IsChainStratified.mem_subcomplex_of_subset_vertices (hT : T.IsChainStratified) (s : I) :
-    ∀ τ ∈ T.triangulation.K, (τ : Set T.triangulation.ι) ⊆ (T.subcomplex s).vertices →
-      τ ∈ T.subcomplex s := fun _ hτ hτs =>
-  hT.mem_subcomplex_of_vertexStratum_le hτ fun _ hv =>
-    T.vertexStratum_le_iff.mpr (PreAbstractSimplicialComplex.mem_vertices.mp (hτs hv))
+theorem IsChainStratified.isFull_subcomplex (hT : T.IsChainStratified) (s : I) :
+    (T.subcomplex s).IsFull T.triangulation.K.toPreAbstractSimplicialComplex :=
+  PreAbstractSimplicialComplex.isFull_def.mpr fun _ hτ hτs ↦
+    hT.mem_subcomplex_of_vertexStratum_le hτ fun _ hv ↦
+      T.vertexStratum_le_iff.mpr (PreAbstractSimplicialComplex.mem_vertices.mp (hτs hv))
 
 end StratifiedPLTriangulation
 
