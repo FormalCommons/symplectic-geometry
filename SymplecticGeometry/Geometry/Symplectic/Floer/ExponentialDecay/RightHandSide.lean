@@ -45,6 +45,9 @@ The decay of the slices of a solution of a linear Cauchy–Riemann type equation
 by writing it as `∂ₛζ = -A ζ + g` with `A` the asymptotic operator and `g` small in `L²(S¹)`, is the
 linear argument of Robbin–Salamon and of Salamon's lectures; this file supplies the bound on `g`.
 
+No copy of Salamon's lectures [Salamon1999] that is legally free to read was found, so nothing
+in this file was compared with them.
+
 ## References
 
 * [J. Robbin, D. Salamon, *Asymptotic behaviour of holomorphic strips*, Ann. Inst. H. Poincaré
