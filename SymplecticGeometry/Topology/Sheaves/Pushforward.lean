@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Sheaves.Functors
 public import TauCeti.Topology.Sheaves.Functors
 import Mathlib.CategoryTheory.Sites.Equivalence
+import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import TauCeti.CategoryTheory.Sites.Continuous
 import TauCeti.Topology.Sheaves.Homeomorph
 
@@ -248,14 +249,12 @@ Tau Ceti's instance on `CategoryTheory.Functor.sheafPushforwardContinuous` in
 `TauCeti.CategoryTheory.Sites.Continuous`, for `TopologicalSpace.Opens.map f`.
 
 The spaces are written `TopCat.of X` and `TopCat.of Y` so that instance search finds this for
-any two spaces, as for `TopCat.Sheaf.isEquivalence_pushforward_of_isIso`. -/
+any two spaces, as for `TopCat.Sheaf.isEquivalence_pushforward_of_isIso`. At such spaces, the
+continuity of `TopologicalSpace.Opens.map f` that Tau Ceti's instance needs is
+`TopologicalSpace.Opens.isContinuous_map_of_source_target`. -/
 instance additive_pushforward [Preadditive C] {X Y : Type u} [TopologicalSpace X]
     [TopologicalSpace Y] (f : TopCat.of X ⟶ TopCat.of Y) : (pushforward C f).Additive :=
-  -- Tau Ceti's instance needs `(Opens.map f).IsContinuous`, whose Mathlib instance is stated for
-  -- `X Y : TopCat` and so is not found at spaces written `TopCat.of X`; it is found at generic ones
-  have h {X Y : TopCat.{u}} (f : X ⟶ Y) : (pushforward C f).Additive :=
-    inferInstanceAs ((Opens.map f).sheafPushforwardContinuous C _ _).Additive
-  h f
+  inferInstanceAs ((Opens.map f).sheafPushforwardContinuous C _ _).Additive
 
 variable (C) in
 /-- An equality `f = g` of continuous maps identifies the pushforward functors along `f` and `g`,
