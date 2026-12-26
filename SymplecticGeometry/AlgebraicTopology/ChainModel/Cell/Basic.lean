@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.Topology.PL.Triangulation.Restrict.Basic
+public import SymplecticGeometry.Topology.PL.Triangulation.Circle
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 public import TauCeti.Topology.Stratification.CellLike
 public import Mathlib.CategoryTheory.ConcreteCategory.Basic

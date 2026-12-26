@@ -15,7 +15,9 @@ Tau Ceti's `TauCeti.firstOrderJetCoeff A C` is the map `(v, b, c) ↦ b + A c + 
 `(v, b, c)` (value, `∂ₛ`, `∂ₜ`), the coefficient of the operator `∂ₛ + A ∂ₜ + C`. This file shows
 that every linear map on jets whose principal part `(0, b, c) ↦ b + A c` is that of
 `∂ₛ + A ∂ₜ` is of this form, with `C` its restriction to the slot of the value
-(`TauCeti.eq_firstOrderJetCoeff_comp_inl`), and that the field is `C^n` in a parameter when `A`
+(`TauCeti.eq_firstOrderJetCoeff_comp_inl`). Consequently a family of such maps is continuous
+as soon as its zero-order part is (`TauCeti.continuous_of_continuous_comp_inl`). It also shows
+that the field is `C^n` in a parameter when `A`
 and `C` are (`TauCeti.contDiff_firstOrderJetCoeff`). The proof of the latter is that of Tau
 Ceti's `TauCeti.continuousAt_firstOrderJetCoeff`, one degree up: the field is a constant plus
 `A` and `C` composed with fixed projections.
@@ -27,6 +29,8 @@ source.
 
 * `TauCeti.eq_firstOrderJetCoeff_comp_inl`: a linear map on jets with the principal part of
   `∂ₛ + A ∂ₜ` is `firstOrderJetCoeff A C` for its zero-order part `C`.
+* `TauCeti.continuous_of_continuous_comp_inl`: a family of such maps is continuous when its
+  zero-order part is.
 * `TauCeti.contDiff_firstOrderJetCoeff`: if `A` and `C` are `C^n`, so is
   `x ↦ firstOrderJetCoeff (A x) (C x)`.
 -/
@@ -48,6 +52,15 @@ theorem eq_firstOrderJetCoeff_comp_inl {A : V →L[ℝ] V} {x : V × V × V →L
   have hv : ((v, b, c) : V × V × V) = (v, 0, 0) + (0, b, c) := by simp
   rw [hv, map_add, hx]
   simp [add_comm, Prod.mk_zero_zero]
+
+/-- A family `a` of linear maps on jets `(v, b, c)` with fixed principal part
+`a z (0, b, c) = b + A c` is continuous if its zero-order part `z ↦ a z ∘ inl` is. -/
+theorem continuous_of_continuous_comp_inl {X : Type*} [TopologicalSpace X] {A : V →L[ℝ] V}
+    {a : X → V × V × V →L[ℝ] V} (ha : ∀ z b c, a z (0, b, c) = b + A c)
+    (hB : Continuous fun z ↦ (a z).comp (inl ℝ V (V × V))) : Continuous a := by
+  rw [funext fun z ↦ eq_firstOrderJetCoeff_comp_inl (ha z)]
+  exact continuous_iff_continuousAt.2 fun z ↦
+    continuousAt_firstOrderJetCoeff continuousAt_const hB.continuousAt
 
 /-- The coefficient field of `∂s + A ∂t + C` on jets depends `C^n` on `A` and `C`. -/
 theorem contDiff_firstOrderJetCoeff {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
