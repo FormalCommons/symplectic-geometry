@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.End
 import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelTransition
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transition
 
 /-!
