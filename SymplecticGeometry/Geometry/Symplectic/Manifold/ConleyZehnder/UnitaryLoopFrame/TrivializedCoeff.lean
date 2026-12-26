@@ -131,11 +131,7 @@ theorem exists_loop_eq_trivializedCoeff (hψ : IsUnitaryLoopFrame ω J γ ψ)
     have h := SmoothTwoForm.eval₂_linearizedFlowAlong hω.isClosed hXG hG (hXs.of_le (by norm_num))
       hγ t (Ψ t v) (Ψ t w)
     rw [hΨv, hΨv] at h
-    rw [hσ, ← h,
-      ← imInnerSymplecticForm_apply, ← hψ.isSymplecticFrame.apply_apply t v w]
-    exact congrArg₂ (SmoothBundleForm.eval₂ ω (γ t))
-      ((hψ.isInvertible t).toContinuousLinearEquiv_apply v).symm
-      ((hψ.isInvertible t).toContinuousLinearEquiv_apply w).symm
+    rw [hσ, ← h, ← imInnerSymplecticForm_apply, hψ.eval₂_apply_apply]
   -- The return map of the zero equation is the identity, so the condition on the return map is
   -- `det (1 - P) ≠ 0`, the nondegeneracy of the orbit.
   have hdet : LinearMap.det ((1 - P ∘L dysonSeriesLeft (fun _ : ℝ ↦ (0 : E →L[ℝ] E)) 1 :

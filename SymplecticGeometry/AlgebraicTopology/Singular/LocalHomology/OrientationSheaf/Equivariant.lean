@@ -48,6 +48,18 @@ such spaces, `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` identif
 `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEq` does. It is equivariant for actions
 that `φ` intertwines (`SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`).
 
+For homeomorphisms `φ : M' ≃ₜ M` and `χ : N' ≃ₜ N` and local homeomorphisms `ψ : M → N` and
+`ψ' : M' → N'` with `ψ ∘ φ = χ ∘ ψ'`, the isomorphisms of
+`SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` along `φ` and `χ` and those of
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` along `ψ` and `ψ'` commute
+(`orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`).
+Unfolding the isomorphisms along `φ` and `χ` to those of the pulled-back charts, and changing the
+models of `ψ'` with
+`pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq` of
+`OrientationSheaf/LocalHomeomorph.lean`, both sides become, by the composition law
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq`, the isomorphism
+along the common composite.
+
 ## Main declarations
 
 * `SymplecticGeometry.orientationSheafEquivariantStructure`: the equivariant structure, whose
@@ -62,6 +74,8 @@ that `φ` intertwines (`SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFi
 * `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` and
   `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`: the same along a
   homeomorphism between spaces charted on models of the same dimension.
+* `orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`:
+  these isomorphisms and those along local homeomorphisms commute around a commutative square.
 
 ## References
 
@@ -299,6 +313,59 @@ theorem isHom_orientationSheafPullbackIsoOfFinrankEq_hom {G G' : Type*} [Group G
       hE.symm (φ.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE).symm σ)
 
 end Pullback
+
+section ChangeOfModels
+
+variable {M' : Type w} [TopologicalSpace M'] [T2Space M'] {N' : Type w} [TopologicalSpace N']
+  [T2Space N'] {H₁' : Type*} [TopologicalSpace H₁'] (J₁ : ModelWithCorners ℝ E₁ H₁')
+  {H₂' : Type*} [TopologicalSpace H₂'] (J₂ : ModelWithCorners ℝ E₂ H₂')
+
+/-- **`orientationSheafPullbackIsoOfFinrankEq` and `orientationSheafPullbackIsoOfIsLocalHomeomorph`
+around a commutative square.** Let `M'` and `N'` be charted with corners on models `I₁` and `J₁`
+on `E₁`, and `M` and `N` on models `I₂` and `J₂` on `E₂`, with `dim E₁ = dim E₂`. Let
+`φ : M' ≃ₜ M` and `χ : N' ≃ₜ N` be homeomorphisms and `ψ : M → N`, `ψ' : M' → N'` local
+homeomorphisms with `ψ ∘ φ = χ ∘ ψ'`. Two morphisms `φ^* ψ^* 𝔬_N ⟶ 𝔬_M'` agree:
+
+* `φ^*` of the isomorphism `ψ^* 𝔬_N ≅ 𝔬_M` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`,
+  then the isomorphism `φ^* 𝔬_M ≅ 𝔬_M'` of `orientationSheafPullbackIsoOfFinrankEq`;
+* the identification `φ^* ψ^* ≅ ψ'^* χ^*` of `TopCat.Sheaf.pullbackCompIsoOfComm`, then `ψ'^*` of
+  the isomorphism `χ^* 𝔬_N ≅ 𝔬_N'` of `orientationSheafPullbackIsoOfFinrankEq`, then the
+  isomorphism `ψ'^* 𝔬_N' ≅ 𝔬_M'` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`. -/
+theorem
+    orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph
+    [ChartedSpace H₁ M'] [ChartedSpace H₁' N'] [ChartedSpace H₂ M] [ChartedSpace H₂' N]
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M' ≃ₜ M) (χ : N' ≃ₜ N) (ψ : C(M, N))
+    (ψ' : C(M', N')) (hψ : IsLocalHomeomorph ψ) (hψ' : IsLocalHomeomorph ψ')
+    (hw : ∀ x, ψ (φ x) = χ (ψ' x)) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ.toContinuousMap)).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ J₂ ψ hψ).hom ≫
+      (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE φ).hom =
+    (TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) (f := TopCat.ofHom φ.toContinuousMap)
+        (g := TopCat.ofHom ψ) (f' := TopCat.ofHom ψ') (g' := TopCat.ofHom χ.toContinuousMap)
+        (by ext x; exact hw x)).hom.app (orientationSheaf k N J₂) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ')).map
+        (orientationSheafPullbackIsoOfFinrankEq k J₁ J₂ hE χ).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₁ J₁ ψ' hψ').hom := by
+  -- the charts of `M` and `N` pulled back to `M'` and `N'`
+  let c₁ : ChartedSpace H₂ M' := φ.symm.chartedSpace
+  let c₂ : ChartedSpace H₂' N' := χ.symm.chartedSpace
+  have hM' := φ.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE
+  have hN' := χ.modelWithCornersInterior_eq_symm_chartedSpace J₁ J₂ hE
+  rw [orientationSheafPullbackIsoOfFinrankEq_def, orientationSheafPullbackIsoOfFinrankEq_def]
+  simp only [Iso.trans_hom, eqToIso.hom, Functor.map_comp, Category.assoc]
+  -- move the change of models of `N'` past the isomorphism along `ψ'`
+  rw [pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq
+    k I₂ I₁ J₂ J₁ hE.symm hM'.symm hN'.symm ψ' hψ']
+  -- both sides are now the isomorphisms along `ψ ∘ φ = χ ∘ ψ'`, by the composition law
+  have hc : ψ.comp φ.toContinuousMap = χ.toContinuousMap.comp ψ' := ContinuousMap.ext hw
+  have hh := χ.isLocalHomeomorph.comp hψ'
+  rw [(Iso.comp_inv_eq _).mp (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k I₂ I₂ J₂
+      φ.toContinuousMap ψ _ φ.isLocalHomeomorph hψ hh hc),
+    (Iso.comp_inv_eq _).mp (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k I₂ J₂ J₂
+      ψ' χ.toContinuousMap _ hψ' χ.isLocalHomeomorph hh rfl)]
+  simp
+
+end ChangeOfModels
 
 end FinrankEq
 
