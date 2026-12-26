@@ -1607,7 +1607,7 @@ solutions of the linear equation.
     large.
   - *The normalization and the limit.* `x.cylinderUnitaryNormalization`
     of `Φ'` (`Sobolev/Frame/Unitary.lean`) has the fields other than the
-    limits, as `x.cylinderUnitaryFrame` has them. For `s ≥ S + 2` it is
+    limits, by the lemmas of that file. For `s ≥ S + 2` it is
     `Ĝ (t, v (s, t))`, with `Ĝ (t, y)` the unitary normalization
     `Tames.unitaryNormalizationAt` of `G (t, y)` at `κ (t, y)` for the
     structure of the vertex, smooth by
@@ -1646,8 +1646,8 @@ solutions of the linear equation.
     as its `C²` statements are derived.
   - `Frame/End/Basic.lean`:
     `ThickenedTrajectory.exists_complexFrame_eventually_eq_apply_loopChart`.
-    There is `Φ'` with the four properties of `x.cylinderComplexFrame`
-    that `Construction.lean` uses (invertible, smooth into the tangent
+    There is `Φ'` with four properties of `x.cylinderComplexFrame`
+    (invertible, smooth into the tangent
     bundle on each vector, periodic, complex linear for the structure of
     the flow line) and, at each end, chart data as above, `S`, `ρ'` and a
     `G`, invertible, smooth into the tangent bundle on each vector,
@@ -1655,12 +1655,12 @@ solutions of the linear equation.
     `univ ×ˢ ball 0 ρ'`, and periodic in `t`, such that
     `‖v (s, t)‖ < ρ'` and `Φ' (s, t) = G (t, v (s, t))` for `s ≥ S` (for
     `s ≤ -S` at `-∞`).
-  - `Frame/EndLimit.lean`: for such a `Φ'`, its unitary normalization
+  - `Frame/End/Limit.lean`: for such a `Φ'`, its unitary normalization
     along the cylinder has the limits that `exists_tendsto_atBot'` and
     `exists_tendsto_atTop'` ask for, the loops `t ↦ Ĝ (t, 0)`.
 
   The decay statements of `Sobolev/EndDecay.lean` are not used, and
-  `exists_alongCurve_cylinderComplexFrame_add_eq_zero` is not needed.
+  the transport property of `x.cylinderComplexFrame` is not needed.
 - `Decay.lean`: linear exponential decay in a frame, the reading for
   `frameCoeff Φ` of a general statement that sits in a general Floer
   file, `Floer/ExponentialDecay/Linear.lean` (a folder of that name if it

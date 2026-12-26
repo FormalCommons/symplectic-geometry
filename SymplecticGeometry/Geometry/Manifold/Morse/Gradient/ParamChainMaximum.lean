@@ -190,7 +190,8 @@ theorem IsParamChart.fst_mem_unstableSet {x : M} {S : Set (D.B 0).stable} {ρ : 
     ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r 0)),
       (P q).1 ∈ (negGradientFlow g hf).unstableSet x := by
   rintro ⟨τ, y, v⟩ hq
-  refine D.fst_mem_unstableSet_of_mem_paramChains hρ hρ₀ hSU hΓ (hP.mem_paramChains _ hq) ?_
+  refine D.fst_mem_unstableSet_of_mem_paramChains hρ hρ₀ hSU hΓ
+    (hP.mem_paramChains _ (by rw [paramCube_def]; exact hq)) ?_
   rw [hE.apply_eq τ hq.1 y hq.2.1 v hq.2.2]
   exact hq.2.1
 
@@ -221,7 +222,8 @@ theorem snd_snd_zero_fst_mem (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G
   have hΓ' : Γ 0 = ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).baseDisc :=
     hΓ.trans (D.baseDisc_eq_of_T_eq ht.T_zero).symm
   exact BoxChainData.snd_snd_zero_fst_mem_of_mem_paramChains { D with ρ₀ := ρ₀, r := r, T := T }
-    hρ (ht.ρ₀_zero.trans_le hρ₀) hSZ hΓ' (ht.isGluingChart.isParamChart.mem_paramChains q hq)
+    hρ (ht.ρ₀_zero.trans_le hρ₀) hSZ hΓ'
+    (ht.isGluingChart.isParamChart.mem_paramChains q (by rw [paramCube_def]; exact hq))
     (ht.readStable_mem_of_mem q hq)
 
 variable {D} in
@@ -244,7 +246,8 @@ theorem fst_mem_unstableSet (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G 
   intro q hq
   -- The entrance point into box `0` lies in the unstable set, and the first point on its orbit.
   exact ((BoxChainData.followsFlow_of_mem_pieceChains _
-    (ht.isGluingChart.isParamChart.mem_paramChains q hq)).entrance_zero_mem_iff
+    (ht.isGluingChart.isParamChart.mem_paramChains q
+      (by rw [paramCube_def]; exact hq))).entrance_zero_mem_iff
       (Flow.isInvariant_unstableSet _ _)).1 (ht.snd_snd_zero_fst_mem hρ hρ₀ hSU hΓ q hq)
 
 end IsGluingTower

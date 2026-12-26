@@ -148,7 +148,7 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
       -- parameters are the first ones of the step's, in the larger cube since `a' ≤ a`.
       intro q hq
       simp only [Function.update_self] at hq
-      obtain ⟨v, hv, hfst, hinit⟩ := hs.exists_init_eq q hq
+      obtain ⟨v, hv, hfst, hinit⟩ := hs.exists_init_eq q (by rw [paramCube_def]; exact hq)
       obtain ⟨q', hq', hfst', hpieces'⟩ := hcube (Fin.init q.1, q.2.1.1, v)
         ⟨fun i _ ↦ Icc_subset_Icc_right ha'a (hq.1 i.castSucc trivial), hq.2.1.1, hv⟩
       refine ⟨q', hq', hfst'.trans hfst.symm, ?_⟩
@@ -158,8 +158,8 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
       fun _ _ ↦ ⟨le_rfl, ha'.le⟩
     -- The slice coordinate of the broken chain is that of its entrance point into box `k + 1`,
     -- which is `φ T₂ (w k)` and has slice coordinate `0`.
-    have hmem := hs.pr_readStable_snd_last_eq (0, (y, t), v₀)
-      ⟨h0, hb.s_mem, by simpa only [Function.update_self] using hb.v₀_mem_closedBall⟩
+    have hmem := hs.pr_readStable_snd_last_eq (0, (y, t), v₀) (mk_mem_paramCube.2
+      ⟨h0, hb.s_mem, by simpa only [Function.update_self] using hb.v₀_mem_closedBall⟩)
     have hent := hb.entrance_succ_eq (Fin.last k)
     rw [Fin.succ_last] at hent
     simp only [Fin.val_last, Function.update_self] at hent hmem
@@ -221,11 +221,13 @@ theorem IsBrokenChain.exists_entrance_succ_eq_read
     -- The broken chain through its first `k + 1` boxes is a value of the stage before the step.
     obtain ⟨s₂, v₂, hb₂, hfst₂, hpieces₂⟩ := hbroken y₀ s v₀ hb
     obtain ⟨v₃, hv₃, hfst₃, hinit₃⟩ := hs.exists_init_eq (0, s₂, v₂)
-      ⟨fun _ _ ↦ ⟨le_rfl, ha'.le⟩, hb₂.s_mem,
-        by simpa only [Function.update_self] using hb₂.v₀_mem_closedBall⟩
-    have hdom₃ : ((0 : Fin (k + 1) → ℝ), s₂.1, v₃) ∈ (univ.pi fun _ ↦ Icc 0 a₁) ×ˢ
-        (S₁ ×ˢ closedBall (0 : (D.B k).unstable) (r₁ k)) :=
-      ⟨fun _ _ ↦ ⟨le_rfl, hprev.isGluingChart.isParamChart.pos.le⟩, hb₂.s_mem.1, hv₃⟩
+      (mk_mem_paramCube.2 ⟨fun _ _ ↦ ⟨le_rfl, ha'.le⟩, hb₂.s_mem,
+        by simpa only [Function.update_self] using hb₂.v₀_mem_closedBall⟩)
+    have hτ₃ : (0 : Fin (k + 1) → ℝ) ∈ univ.pi fun _ ↦ Icc 0 a₁ :=
+      fun _ _ ↦ ⟨le_rfl, hprev.isGluingChart.isParamChart.pos.le⟩
+    have hdom₃ : ((0 : Fin (k + 1) → ℝ), s₂.1, v₃) ∈ (paramCube (Icc 0 a₁) S₁ (r₁ k) :
+        Set ((Fin (k + 1) → ℝ) × Y₁ × (D.B k).unstable)) :=
+      mk_mem_paramCube.2 ⟨hτ₃, hb₂.s_mem.1, hv₃⟩
     have hinit : (P (0, s, v₀)).take (k + 1) (by omega) = P₁ (0, s₂.1, v₃) := by
       refine Prod.ext ((Chains.take_fst _ _ _).trans (hfst₂.symm.trans hfst₃)) (Prod.ext ?_ ?_)
       · rw [Chains.take_snd_fst, hprev.isGluingChart.isParamChart.snd_fst _ hdom₃,
@@ -250,13 +252,13 @@ theorem IsBrokenChain.exists_entrance_succ_eq_read
     have hτ0 : Fin.take (k + 1) (by omega) (P (0, s, v₀)).2.1 (Fin.last k) = 0 := by
       rw [Fin.take_apply, ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]
       rfl
-    have hm := hprev.isGluingChart.hasChainExitGraphs.apply_eq 0 hdom₃.1 s₂.1 hb₂.s_mem.1 v₃ hv₃
+    have hm := hprev.isGluingChart.hasChainExitGraphs.apply_eq 0 hτ₃ s₂.1 hb₂.s_mem.1 v₃ hv₃
     dsimp only [Fin.val_mk]
     rw [hΓ0, succDisc_apply, ← Chains.take_def, hinit, hm, T_updateBox_self, hend, hτ0,
       ← hwk, hπ0]
     have h := hs.mapsTo_closedBall (0, m₁ (0, s₂.1), 0)
       ⟨⟨le_rfl, ha'.le.trans hs.le_τ₁⟩,
-        hprev.isGluingChart.hasChainExitGraphs.mapsTo ⟨hdom₃.1, hb₂.s_mem.1⟩,
+        hprev.isGluingChart.hasChainExitGraphs.mapsTo ⟨hτ₃, hb₂.s_mem.1⟩,
         mem_closedBall_self hδ₁'.le⟩ (mem_closedBall_self hρ₂.le)
     rw [← hr'e]
     exact mem_closedBall_zero_iff.1 h

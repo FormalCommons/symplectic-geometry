@@ -985,8 +985,9 @@ theorem IsGluingTower.mem_paramChains_of_isPadEndsChart
       ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ (Icc 0 a₀)
         (n + 1) := by
   rw [(isPadEndsChart_def.1 he q).1]
-  exact ht.isGluingChart.isParamChart.mem_paramChains _
-    (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) ha hK he q)
+  exact ht.isGluingChart.isParamChart.mem_paramChains _ (by
+    rw [paramCube_def]
+    exact IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) ha hK he q)
 
 omit [TopologicalSpace Y] in
 variable {D} in
