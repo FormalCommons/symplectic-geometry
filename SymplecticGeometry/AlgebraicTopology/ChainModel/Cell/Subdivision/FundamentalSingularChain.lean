@@ -5,15 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.ToTop
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.SingularSimplex
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.Basic
 public import TauCeti.AlgebraicTopology.TopologicalSimplex
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.FundamentalChain
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.SingularSimplex
 
 /-!
 # The fundamental singular chain of the subdivided standard simplex
@@ -21,10 +20,11 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Singular
 The fundamental singular chain (`SymplecticGeometry.PLCell.fundamentalSingularChain`) of the top
 stratum of the barycentric subdivision `(PLCell.simplex n).subdivision` of the standard
 `n`-simplex, at the standard orientation carried along `PLCell.subdivisionIso`, pushed to
-Mathlib's topological simplex by the inverse of `subdivisionIso` and
-`PLCell.simplexHomeomorphToTop`, and moved from the degree `dim ⊤` of the top stratum to `n`, is
-Tau Ceti's barycentric subdivision of singular chains, `TauCeti.singularSubdivisionX`, applied
-to the identity simplex `TauCeti.idSimplex n`
+Mathlib's topological simplex by the inverse of `subdivisionIso` followed by
+`PLCell.simplexHomeomorphToTop` (the homeomorphism `PLCell.subdivisionSimplexHomeomorphToTop`),
+and moved from the degree `dim ⊤` of the top stratum to `n`, is Tau Ceti's
+barycentric subdivision of singular chains, `TauCeti.singularSubdivisionX`, applied to the
+identity simplex `TauCeti.idSimplex n`
 (`SymplecticGeometry.PLCell.fundamentalSingularChain_subdivision_simplex`).
 
 Both sides are computed coefficient by coefficient. The fundamental chain of the top stratum is
@@ -78,8 +78,7 @@ private theorem XIsoOfEq_chainComplexMap_affineSingularChainLinearMap {k : ℕ} 
     (((TopCat.toSSet.obj (simplexModel.{u} n)).chainComplex
         (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).XIsoOfEq h).hom.hom
         (((SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom
-            ((simplexHomeomorphToTop.{u} n).toContinuousMap.comp ⟨_, map_continuous
-              (ConcreteCategory.hom (inv (simplex.{u} n).subdivisionIso))⟩)))
+            (subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap))
             (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f k).hom
           (((SSet.chainComplexMap (TopCat.toSSet.map
               (TopCat.ofHom (simplex.{u} n).subdivision.triangulation.e.toContinuousMap))
@@ -129,9 +128,7 @@ theorem fundamentalSingularChain_subdivision_simplex (n : ℕ) :
     (((singularChains (ULift.{u} ℤ)).obj (simplexModel.{u} n)).XIsoOfEq
         ((subdivision_dim _ ⊤).trans simplex_dim_top)).hom.hom
       ((((singularChains (ULift.{u} ℤ)).map
-          (TopCat.ofHom ((simplexHomeomorphToTop.{u} n).toContinuousMap.comp
-            ⟨_, map_continuous (ConcreteCategory.hom (inv (simplex.{u} n).subdivisionIso))⟩))).f
-          _).hom
+          (TopCat.ofHom (subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap)).f _).hom
         ((simplex.{u} n).subdivision.fundamentalSingularChain ⊤
           ((simplex.{u} n).subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ ⊤)
             (stdSimplexOrientation ⊤)))) =
