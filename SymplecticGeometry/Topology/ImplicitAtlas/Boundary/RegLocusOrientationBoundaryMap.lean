@@ -34,7 +34,8 @@ the model has no boundary, the regular locus of the boundary atlas is empty, and
 
 ## Main definitions and results
 
-* `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryAtlasInclusion I`: the inclusion `j_I`.
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryAtlasInclusion I`: the inclusion `j_I`, a
+  topological embedding (`isEmbedding_regLocusBoundaryAtlasInclusion`).
   The inclusion of `∂X_I^reg` into `X_I^reg` factors through it
   (`regLocusBoundaryHomeomorph_comp_regLocusBoundaryAtlasInclusion`), and it commutes with the
   actions of `Γ_I` (`TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryAtlasInclusion_act`).
@@ -118,6 +119,13 @@ theorem coe_regLocusBoundaryAtlasInclusion_apply (I : Finset A)
     (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) :
     (𝒜.regLocusBoundaryAtlasInclusion I y : T I) = (y : 𝒜.boundary I) :=
   (rfl)
+
+/-- The inclusion `j_I` is a topological embedding: both its domain and its codomain carry the
+topology induced from `T I`. -/
+theorem isEmbedding_regLocusBoundaryAtlasInclusion (I : Finset A) :
+    IsEmbedding (𝒜.regLocusBoundaryAtlasInclusion I) :=
+  (IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal).codRestrict _
+    (𝒜.coe_mem_regLocus_of_mem_regLocus_boundaryAtlas I)
 
 /-- Where `f = halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, `j_I` sends the image of a
 point `x` of the manifold boundary of `X_I^reg` under `regLocusBoundaryHomeomorph` back to `x`. -/
