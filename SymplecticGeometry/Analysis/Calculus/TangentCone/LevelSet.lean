@@ -42,8 +42,8 @@ open scoped NNReal
 variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
-/-- A continuous linear map `f` with a controlled right inverse `fsymm` moves no vector far from
-its kernel: the distance of `v` to `ker f` is at most `‖fsymm‖ * ‖f v‖`. -/
+/-- If a continuous linear map `f` has a controlled right inverse `fsymm`, then the distance of
+any vector `v` to the kernel of `f` is at most `fsymm.nnNorm * ‖f v‖`. -/
 theorem ContinuousLinearMap.NonlinearRightInverse.infDist_ker_le {f : E →L[𝕜] F}
     (fsymm : ContinuousLinearMap.NonlinearRightInverse f) (v : E) :
     Metric.infDist v (f.ker : Set E) ≤ fsymm.nnNorm * ‖f v‖ := by
