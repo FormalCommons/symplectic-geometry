@@ -55,7 +55,7 @@ formal adjoint that of Appendix C.1; this file was not compared with the book.
 public section
 
 open Complex MeasureTheory Set TauCeti
-open ContinuousLinearMap (inl realAdjoint)
+open ContinuousLinearMap (inl)
 open TauCeti.StripSobolev (jet stripMeasure)
 open TauCeti.CylinderSobolev (testSection)
 open scoped NNReal
@@ -86,11 +86,8 @@ theorem exists_contDiff_bounded_reflectedAdjointCoeff_eq_zero_ae_eq
   obtain ⟨η₀, hη₀, hper₀, hηη₀⟩ :=
     exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero hper ha hB
       (q := 2) one_lt_two hη h
-  have hac : Continuous a := by
-    rw [funext fun z ↦ eq_firstOrderJetCoeff_comp_inl (x := a z)
-      (A := I • ContinuousLinearMap.id ℝ F) fun b c ↦ by simpa using ha z b c]
-    exact continuous_iff_continuousAt.2 fun z ↦
-      continuousAt_firstOrderJetCoeff continuousAt_const hB.continuous.continuousAt
+  have hac : Continuous a := continuous_of_continuous_comp_inl
+    (A := I • ContinuousLinearMap.id ℝ F) (fun z b c ↦ by simpa using ha z b c) hB.continuous
   have heq := reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero_of_forall_testSection ha hac hper
     hη₀ hper₀ fun ξ hξ ↦
       (integral_congr_ae (hηη₀.mono fun z hz ↦ by rw [hz])).symm.trans (h ξ hξ)
