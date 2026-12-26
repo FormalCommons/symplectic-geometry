@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Basic
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Pullback
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 
@@ -21,7 +22,8 @@ it sends the germ at `y` of a section `s` over `ρ(g)⁻¹ V` to the germ at `y`
 over `V` under the isomorphism of `g`. The neutral element acts by the identity, and the action of
 a product `g * h` of two elements that fix `y` is that of `h` followed by that of `g`, so that
 the stabilizer of `y` acts on `F_y` on the left. For the trivial action, the trivial equivariant
-structure acts by the identity on every stalk. In a concrete category whose forgetful functor
+structure acts by the identity on every stalk, and an equivariant morphism commutes with the
+actions on the stalks. In a concrete category whose forgetful functor
 preserves filtered colimits, such as modules over a ring, an element that fixes `y` and fixes the
 germ at `y` of a section fixes that section near `y`, through Mathlib's
 `TopCat.Presheaf.germ_eq`.
@@ -48,6 +50,8 @@ Pardon works with equivariant sheaves on spaces with finite group actions in App
   `SymplecticGeometry.EquivariantStructure.stalkAction_mul`: it is an action of the stabilizer.
 * `SymplecticGeometry.EquivariantStructure.trivial_stalkAction`: the trivial structure acts by the
   identity on stalks.
+* `SymplecticGeometry.EquivariantStructure.IsHom.stalkFunctor_map_comp_stalkAction`: an equivariant
+  morphism commutes with the actions on the stalks.
 * `SymplecticGeometry.EquivariantStructure.exists_iso_hom_app_map_eq_map_of_stalkAction_germ_eq`:
   an element that fixes `y` and the germ at `y` of a section fixes that section near `y`; in
   particular (`EquivariantStructure.exists_iso_hom_app_map_eq_map_of_stalkAction_eq_id`), one that
@@ -204,6 +208,26 @@ theorem trivial_stalkAction (hρ : ∀ g, ρ g = 1) {g : G} {y : Y} (hg : ρ g y
     fun V hV ↦ ?_
   rw [germ_stalkAction _ hg V hV, trivial_iso_hom_app, Category.comp_id]
   exact F.presheaf.germ_res' _ _ _
+
+section IsHom
+
+variable {F₁ F₂ : Y.Sheaf C} {e₁ : EquivariantStructure ρ F₁} {e₂ : EquivariantStructure ρ F₂}
+  {φ : F₁ ⟶ F₂}
+
+/-- An equivariant morphism commutes with the actions on the stalks at `y` of an element `g` that
+fixes `y`. -/
+@[reassoc]
+theorem IsHom.stalkFunctor_map_comp_stalkAction (hφ : IsHom e₁ e₂ φ) {g : G} {y : Y}
+    (hg : ρ g y = y) :
+    (Presheaf.stalkFunctor C y).map φ.hom ≫ e₂.stalkAction hg =
+      e₁.stalkAction hg ≫ (Presheaf.stalkFunctor C y).map φ.hom := by
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (ρ g).isInducing _
+    fun V hV ↦ ?_
+  rw [germ_stalkAction_assoc e₁ hg V hV, Presheaf.stalkFunctor_map_germ, ← hφ.comm_app_assoc,
+    ← germ_stalkAction e₂ hg V hV]
+  exact Presheaf.stalkFunctor_map_germ_assoc ..
+
+end IsHom
 
 end EquivariantStructure
 
