@@ -332,24 +332,20 @@ theorem triangulation_e_realizationGlueInr (y : Realization D.t.K) :
 gives. -/
 @[simp]
 theorem triangulation_e_vertex_inl (v : D.s.ι) :
-    D.triangulation.e (vertex D.triangulation.K (inl v)) = (D.s.e (vertex D.s.K v) : M) := by
-  have : (realizationGlueInl D.s.K D.t.K D.φ.toEquiv (vertex D.s.K v) :
-      Realization (glue D.s.K D.t.K D.φ.toEquiv)) = vertex D.triangulation.K (inl v) :=
-    Subtype.ext <| by
-      rw [coe_realizationGlueInl_apply_val, vertex_val, vertex_val, Finsupp.mapDomain_single]
-  rw [← this, triangulation_e_realizationGlueInl]
+    D.triangulation.e (vertex D.triangulation.K (inl v)) = (D.s.e (vertex D.s.K v) : M) :=
+  -- `D.triangulation.K` is `glue D.s.K D.t.K D.φ.toEquiv` by definition (`triangulation_K`).
+  (congrArg D.triangulation.e (realizationGlueInl_vertex _ _ _ v)).symm.trans
+    (D.triangulation_e_realizationGlueInl _)
 
 /-- The vertex `inr φ w` of the glued triangulation is the point of `B` that the vertex `w` of
 `t` gives. -/
 @[simp]
 theorem triangulation_e_vertex_inr (w : D.t.ι) :
     D.triangulation.e (vertex D.triangulation.K (inr D.φ.toEquiv w)) =
-      (D.t.e (vertex D.t.K w) : M) := by
-  have : (realizationGlueInr D.s.K D.t.K D.φ.toEquiv (vertex D.t.K w) :
-      Realization (glue D.s.K D.t.K D.φ.toEquiv)) = vertex D.triangulation.K (inr D.φ.toEquiv w) :=
-    Subtype.ext <| by
-      rw [coe_realizationGlueInr_apply_val, vertex_val, vertex_val, Finsupp.mapDomain_single]
-  rw [← this, triangulation_e_realizationGlueInr]
+      (D.t.e (vertex D.t.K w) : M) :=
+  -- `D.triangulation.K` is `glue D.s.K D.t.K D.φ.toEquiv` by definition (`triangulation_K`).
+  (congrArg D.triangulation.e (realizationGlueInr_vertex _ _ _ w)).symm.trans
+    (D.triangulation_e_realizationGlueInr _)
 
 /-- The barycentric coordinates of a point of `A` in the glued triangulation are those in `s`,
 pushed forward along `inl`. -/
@@ -631,14 +627,14 @@ theorem isPLMap_id_of_isPLMap_val {r : OrderedTriangulation M}
 
 section Stratified
 
-variable {I : Type*} [Preorder I] {stratum : M → I} {L : I → PreAbstractSimplicialComplex D.s.ι}
-  {R : I → PreAbstractSimplicialComplex D.t.ι}
+variable {I : Type*} [Preorder I] {stratum : M → I}
 
 /-- **The closed strata in the glued triangulation.** If the subcomplexes `L u` of `s.K` and
 `R u` of `t.K` triangulate the closed strata of `stratum` restricted to `A` and to `B`, then
 their images `(L u).map inl ⊔ (R u).map (inr φ)` triangulate the closed strata of `stratum` in
 the glued triangulation. -/
 theorem stratum_le_iff_map_inl_sup_map_inr
+    {L : I → PreAbstractSimplicialComplex D.s.ι} {R : I → PreAbstractSimplicialComplex D.t.ι}
     (hL : ∀ u, L u ≤ D.s.K.toPreAbstractSimplicialComplex)
     (hR : ∀ u, R u ≤ D.t.K.toPreAbstractSimplicialComplex)
     (hLs : ∀ x u, (stratum ∘ Subtype.val) x ≤ u ↔
@@ -687,7 +683,9 @@ def stratifiedPLTriangulation {t₀ : OrderedTriangulation M} (hA : D.s.IsPLMap 
   stratum_le_iff := D.stratum_le_iff_map_inl_sup_map_inr hL hR hLs hRs
 
 variable {t₀ : OrderedTriangulation M} (hA : D.s.IsPLMap t₀ Subtype.val)
-  (hB : D.t.IsPLMap t₀ Subtype.val) (L R) (hL : ∀ u, L u ≤ D.s.K.toPreAbstractSimplicialComplex)
+  (hB : D.t.IsPLMap t₀ Subtype.val) (L : I → PreAbstractSimplicialComplex D.s.ι)
+  (R : I → PreAbstractSimplicialComplex D.t.ι)
+  (hL : ∀ u, L u ≤ D.s.K.toPreAbstractSimplicialComplex)
   (hR : ∀ u, R u ≤ D.t.K.toPreAbstractSimplicialComplex)
   (hLs : ∀ x u, (stratum ∘ Subtype.val) x ≤ u ↔
     D.s.e.symm x ∈ realizationPolyhedron D.s.K (L u))
