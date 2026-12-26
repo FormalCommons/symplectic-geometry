@@ -767,23 +767,22 @@ theorem subcomplex_le_lowerSetSubcomplex {D : LowerSet I} {s : I} (hs : s ∈ D)
 
 /-- The subcomplex over a lower set is monotone in the lower set. -/
 theorem lowerSetSubcomplex_mono {D D' : LowerSet I} (h : D ≤ D') :
-    T.lowerSetSubcomplex D ≤ T.lowerSetSubcomplex D' := fun _ hσ => by
-  obtain ⟨s, hs, hσ⟩ := T.mem_lowerSetSubcomplex_iff.mp hσ
-  exact T.mem_lowerSetSubcomplex_iff.mpr ⟨s, h hs, hσ⟩
+    T.lowerSetSubcomplex D ≤ T.lowerSetSubcomplex D' :=
+  iSup₂_le fun _ hs => T.subcomplex_le_lowerSetSubcomplex (h hs)
 
 /-- The subcomplex over the strata below or at `s` is the subcomplex of `s`. -/
 @[simp]
 theorem lowerSetSubcomplex_Iic (s : I) :
-    T.lowerSetSubcomplex (LowerSet.Iic s) = T.subcomplex s := by
-  refine SetLike.ext fun σ => T.mem_lowerSetSubcomplex_iff.trans ?_
-  exact ⟨fun ⟨_, ht, hσ⟩ => T.subcomplex_mono ht hσ, fun hσ => ⟨s, le_rfl, hσ⟩⟩
+    T.lowerSetSubcomplex (LowerSet.Iic s) = T.subcomplex s :=
+  le_antisymm (iSup₂_le fun _ ht => T.subcomplex_mono ht)
+    (T.subcomplex_le_lowerSetSubcomplex le_rfl)
 
 /-- The subcomplex over the lower set of all strata is the triangulating complex. -/
 @[simp]
 theorem lowerSetSubcomplex_top [OrderTop I] :
     T.lowerSetSubcomplex ⊤ = T.triangulation.K.toPreAbstractSimplicialComplex :=
-  le_antisymm (T.lowerSetSubcomplex_le ⊤) fun _ hσ =>
-    T.mem_lowerSetSubcomplex_iff.mpr ⟨⊤, trivial, T.subcomplex_top ▸ hσ⟩
+  le_antisymm (T.lowerSetSubcomplex_le ⊤)
+    (T.subcomplex_top ▸ T.subcomplex_le_lowerSetSubcomplex trivial)
 
 /-- The subcomplex over the empty lower set has no faces. -/
 @[simp]
