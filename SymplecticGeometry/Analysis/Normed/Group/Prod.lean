@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Group.Constructions
+import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # Norms of pairs
@@ -28,7 +29,9 @@ whereas Mathlib's norm on `E × F` is the sup norm.
 
 A point `(x, 0)` lies in the box `closedBall 0 r ×ˢ closedBall 0 r` exactly when `‖x‖ ≤ r`
 (`Prod.mk_zero_mem_closedBall_prod_iff`), and likewise a point `(0, y)` exactly when `‖y‖ ≤ r`
-(`Prod.zero_mk_mem_closedBall_prod_iff`).
+(`Prod.zero_mk_mem_closedBall_prod_iff`). These are the norm forms of the pseudometric lemmas
+`Metric.mk_mem_closedBall_prod_closedBall_iff_left` and
+`Metric.mk_mem_closedBall_prod_closedBall_iff_right`.
 -/
 
 public section
@@ -86,15 +89,13 @@ theorem Prod.norm_fst_sq_add_norm_snd_sq_pos {E F : Type*} [NormedAddGroup E] [N
 theorem Prod.mk_zero_mem_closedBall_prod_iff {E F : Type*} [SeminormedAddGroup E]
     [SeminormedAddGroup F] {x : E} {r : ℝ} :
     (x, (0 : F)) ∈ Metric.closedBall (0 : E) r ×ˢ Metric.closedBall (0 : F) r ↔ ‖x‖ ≤ r := by
-  rw [Set.prodMk_mem_set_prod_eq, mem_closedBall_zero_iff]
-  exact ⟨And.left, fun hx ↦ ⟨hx, Metric.mem_closedBall_self ((norm_nonneg x).trans hx)⟩⟩
+  rw [Metric.mk_mem_closedBall_prod_closedBall_iff_left, dist_zero_right]
 
 /-- A point `(0, y)` lies in the box `closedBall 0 r ×ˢ closedBall 0 r` exactly when
 `‖y‖ ≤ r`. -/
 theorem Prod.zero_mk_mem_closedBall_prod_iff {E F : Type*} [SeminormedAddGroup E]
     [SeminormedAddGroup F] {y : F} {r : ℝ} :
     ((0 : E), y) ∈ Metric.closedBall (0 : E) r ×ˢ Metric.closedBall (0 : F) r ↔ ‖y‖ ≤ r := by
-  rw [Set.prodMk_mem_set_prod_eq, mem_closedBall_zero_iff (a := y)]
-  exact ⟨And.right, fun hy ↦ ⟨Metric.mem_closedBall_self ((norm_nonneg y).trans hy), hy⟩⟩
+  rw [Metric.mk_mem_closedBall_prod_closedBall_iff_right, dist_zero_right]
 
 end
