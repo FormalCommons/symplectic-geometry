@@ -9,7 +9,6 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.ImInnerCorrection
 public import SymplecticGeometry.LinearAlgebra.Symplectic.TameUnitaryNormalization
 public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 public import TauCeti.Geometry.Symplectic.SymplecticTransport
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # The symplectic frame of a complex frame of a tame structure
@@ -23,20 +22,21 @@ from these data a real-linear isomorphism `Ψ : F ≃L[ℝ] V` that carries the 
 The construction has two steps.
 
 1. The unitary normalization `Φ' = TauCeti.SymplecticForm.Tames.unitaryNormalization h e Φ`
-   (`TameUnitaryNormalization.lean`) carries the inner product of `F` to the Hermitian product
-   of `(ω, J)`, whose imaginary part is the `J`-invariant part of `ω`. So the pulled-back form
-   `σ v w = ω (Φ' v) (Φ' w)` has `Im ⟪·, ·⟫_ℂ` as its part invariant under multiplication by `i`.
+   (`TameUnitaryNormalization.lean`, as an isomorphism
+   `TauCeti.SymplecticForm.Tames.unitaryNormalizationEquiv`) carries the inner product of `F` to
+   the Hermitian product of `(ω, J)`, whose imaginary part is the `J`-invariant part of `ω`. So
+   the pulled-back form `σ v w = ω (Φ' v) (Φ' w)` has `Im ⟪·, ·⟫_ℂ` as its part invariant under
+   multiplication by `i`.
 2. The canonical correction `B = SymplecticGeometry.imInnerCorrectionEquiv` of such a form
    (`ImInnerCorrection.lean`) satisfies `σ (B v) (B w) = Im ⟪v, w⟫_ℂ`, and `Ψ = Φ' ∘ B`.
 
-When `Φ` carries `Im ⟪·, ·⟫_ℂ` to `ω`, the form `ω` is `J`-invariant, so `Φ' = Φ`, then
+When `Φ` carries `Im ⟪·, ·⟫_ℂ` to `ω`, the form `ω` is `J`-invariant
+(`TauCeti.SymplecticForm.invariant_of_apply_apply_eq_imInnerSymplecticForm`), so `Φ' = Φ`, then
 `σ = Im ⟪·, ·⟫_ℂ` and `B = 1`. The isomorphism `Ψ` is a function of `(ω, J, Φ, e)` only: the
 proofs that it takes as arguments are propositions.
 
 ## Main definitions and results
 
-* `TauCeti.SymplecticForm.Tames.unitaryNormalizationEquiv`: the unitary normalization `Φ'` of
-  `Φ` as a real-linear isomorphism.
 * `TauCeti.SymplecticForm.Tames.unitaryNormalizationForm`: the form `σ` above, as a continuous
   bilinear form, with `TauCeti.SymplecticForm.Tames.unitaryNormalizationForm_add_I_smul`.
 * `TauCeti.SymplecticForm.Tames.symplecticNormalization`: the isomorphism `Ψ = Φ' ∘ B`.
@@ -61,7 +61,7 @@ namespace TauCeti.SymplecticForm
 
 variable {V : Type*} [AddCommGroup V] [Module ℝ V] {ω : SymplecticForm V}
   {J : AlmostComplexStructure V} {ι : Type*} [LinearOrder ι] [LocallyFiniteOrderBot ι]
-  [Fintype ι] {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+  [Fintype ι] {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
 namespace Tames
 
@@ -70,8 +70,6 @@ namespace Tames
 bilinear form. -/
 noncomputable def unitaryNormalizationForm (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
     (Φ₀ : F →ₗ[ℝ] V) : F →L[ℝ] F →L[ℝ] ℝ :=
-  haveI : FiniteDimensional ℂ F := .of_basis e.toBasis
-  haveI : FiniteDimensional ℝ F := .complexToReal F
   (ω.toBilinForm.compl₁₂ (h.unitaryNormalization e Φ₀)
     (h.unitaryNormalization e Φ₀)).toContinuousBilinearMap
 
@@ -101,23 +99,8 @@ theorem unitaryNormalizationForm_add_I_smul (h : ω.Tames J) (e : OrthonormalBas
   simp only [unitaryNormalizationForm_apply, unitaryNormalization_I_smul, hinv]
   ring
 
+
 variable [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V]
-
-/-- The unitary normalization of a real-linear isomorphism `Φ : F ≃L[ℝ] V` that intertwines
-multiplication by `i` with `J`, for the tame pair `(ω, J)` and the orthonormal basis `e`, as a
-real-linear isomorphism (`TauCeti.SymplecticForm.Tames.bijective_unitaryNormalization`). -/
-noncomputable def unitaryNormalizationEquiv (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
-    (Φ : F ≃L[ℝ] V) (hΦ : ∀ v, Φ (I • v) = J (Φ v)) : F ≃L[ℝ] V :=
-  haveI : FiniteDimensional ℂ F := .of_basis e.toBasis
-  haveI : FiniteDimensional ℝ F := .complexToReal F
-  (LinearEquiv.ofBijective (h.unitaryNormalization e Φ.toLinearMap)
-    (h.bijective_unitaryNormalization e Φ.bijective hΦ)).toContinuousLinearEquiv
-
-@[simp]
-lemma unitaryNormalizationEquiv_apply (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
-    (Φ : F ≃L[ℝ] V) (hΦ : ∀ v, Φ (I • v) = J (Φ v)) (v : F) :
-    h.unitaryNormalizationEquiv e Φ hΦ v = h.unitaryNormalization e Φ.toLinearMap v :=
-  (rfl)
 
 /-- The **symplectic normalization** `Ψ = Φ' ∘ B` of a real-linear isomorphism `Φ : F ≃L[ℝ] V`
 that intertwines multiplication by `i` with `J`, for a tame pair `(ω, J)` and an orthonormal basis
@@ -128,15 +111,13 @@ is `Φ` when `Φ` already does so
 (`TauCeti.SymplecticForm.Tames.symplecticNormalization_eq_self`). -/
 noncomputable def symplecticNormalization (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
     (Φ : F ≃L[ℝ] V) (hΦ : ∀ v, Φ (I • v) = J (Φ v)) : F ≃L[ℝ] V :=
-  haveI : FiniteDimensional ℂ F := .of_basis e.toBasis
-  haveI : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
   (imInnerCorrectionEquiv (h.unitaryNormalizationForm_add_I_smul e Φ.injective hΦ)
     (h.unitaryNormalizationForm_apply_self e Φ.toLinearMap)).trans
     (h.unitaryNormalizationEquiv e Φ hΦ)
 
 /-- The symplectic normalization is the correction `B` of the form `σ v w = ω (Φ' v) (Φ' w)`
 followed by the unitary normalization `Φ'`, as real-linear isomorphisms. -/
-lemma symplecticNormalization_def [CompleteSpace F] (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
+lemma symplecticNormalization_def (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
     (Φ : F ≃L[ℝ] V) (hΦ : ∀ v, Φ (I • v) = J (Φ v)) :
     h.symplecticNormalization e Φ hΦ =
       (imInnerCorrectionEquiv (h.unitaryNormalizationForm_add_I_smul e Φ.injective hΦ)
@@ -146,8 +127,8 @@ lemma symplecticNormalization_def [CompleteSpace F] (h : ω.Tames J) (e : Orthon
 
 /-- The symplectic normalization is the unitary normalization `Φ'` after the correction `B` of
 the form `σ v w = ω (Φ' v) (Φ' w)`. -/
-lemma symplecticNormalization_apply [CompleteSpace F] (h : ω.Tames J)
-    (e : OrthonormalBasis ι ℂ F) (Φ : F ≃L[ℝ] V) (hΦ : ∀ v, Φ (I • v) = J (Φ v)) (v : F) :
+lemma symplecticNormalization_apply (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
+    (Φ : F ≃L[ℝ] V) (hΦ : ∀ v, Φ (I • v) = J (Φ v)) (v : F) :
     h.symplecticNormalization e Φ hΦ v =
       h.unitaryNormalization e Φ.toLinearMap
         (imInnerCorrection (h.unitaryNormalizationForm e Φ.toLinearMap)
@@ -157,12 +138,11 @@ lemma symplecticNormalization_apply [CompleteSpace F] (h : ω.Tames J)
 
 /-- **The symplectic normalization is symplectic**: it carries the symplectic form
 `Im ⟪·, ·⟫_ℂ` of `F` to `ω`. -/
+@[simp]
 theorem apply_symplecticNormalization_apply (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
     (Φ : F ≃L[ℝ] V) (hΦ : ∀ v, Φ (I • v) = J (Φ v)) (v w : F) :
     ω (h.symplecticNormalization e Φ hΦ v) (h.symplecticNormalization e Φ hΦ w) =
       (⟪v, w⟫_ℂ).im := by
-  have : FiniteDimensional ℂ F := .of_basis e.toBasis
-  have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
   rw [symplecticNormalization_apply, symplecticNormalization_apply,
     ← unitaryNormalizationForm_apply]
   exact apply_imInnerCorrection_apply _ (h.unitaryNormalizationForm_apply_self e _) v w
@@ -183,24 +163,13 @@ theorem symplecticNormalization_eq_self (h : ω.Tames J) (e : OrthonormalBasis �
     {Φ : F ≃L[ℝ] V} (hΦ : ∀ v, Φ (I • v) = J (Φ v))
     (hω : ∀ u v, ω (Φ u) (Φ v) = imInnerSymplecticForm F u v) :
     h.symplecticNormalization e Φ hΦ = Φ := by
-  have : FiniteDimensional ℂ F := .of_basis e.toBasis
-  have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
-  -- `ω` is `J`-invariant, since `J` corresponds under `Φ` to `i`, which preserves `Im ⟪·, ·⟫`.
-  have hinv : ω.Invariant J := (ω.invariant_iff J).2 fun x y ↦ by
-    obtain ⟨u, rfl⟩ := Φ.surjective x
-    obtain ⟨v, rfl⟩ := Φ.surjective y
-    rw [← hΦ, ← hΦ, hω, hω, imInnerSymplecticForm_apply, imInnerSymplecticForm_apply,
-      inner_smul_left, inner_smul_right, conj_I, ← mul_assoc, neg_mul, I_mul_I, neg_neg, one_mul]
   have hΦ' : h.unitaryNormalization e Φ.toLinearMap = Φ.toLinearMap :=
-    (Compatible.of_tames hinv h).tames_unitaryNormalization_eq_self e hΦ hω
-  have hB : imInnerCorrection (h.unitaryNormalizationForm e Φ.toLinearMap)
-      (h.unitaryNormalizationForm_add_I_smul e Φ.injective hΦ) = 1 :=
-    imInnerCorrection_eq_one _ fun u v ↦ by
-      rw [unitaryNormalizationForm_apply, hΦ']
-      exact hω u v
+    (Compatible.of_tames (invariant_of_apply_apply_eq_imInnerSymplecticForm
+      (Φ₀ := Φ.toLinearMap) Φ.surjective hΦ hω) h).tames_unitaryNormalization_eq_self e hΦ hω
+  rw [symplecticNormalization_def, imInnerCorrectionEquiv_eq_refl _ _ fun u v ↦ by
+    rw [unitaryNormalizationForm_apply, hΦ']; exact hω u v]
   ext v
-  rw [symplecticNormalization_apply, hB, ContinuousLinearMap.one_def, ContinuousLinearMap.id_apply,
-    hΦ', LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_toLinearEquiv]
+  simp [hΦ']
 
 end Tames
 
