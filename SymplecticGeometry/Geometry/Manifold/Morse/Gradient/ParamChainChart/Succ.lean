@@ -591,7 +591,7 @@ theorem IsSuccChart.mapsTo_closedBall_updateBox
   exact hs.mapsTo_closedBall q hq
 
 /-- For a step through box `k + 1` and every point `q` of the cube
-`[0, a']^(k + 2) × S' × closedBall 0 r'`, the last member of the chain `P' q` enters box `k + 1`
+`[0, a']^(k + 2) × S' × closedBall 0 r'`, the last piece of the chain `P' q` enters box `k + 1`
 at a point whose stable coordinate is sent by `pr` to the slice parameter `q.2.1.2` of `q`. -/
 theorem IsSuccChart.pr_readStable_snd_last_eq
     (hs : D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr S' G' δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν) :
