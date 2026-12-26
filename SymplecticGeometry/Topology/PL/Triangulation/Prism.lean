@@ -452,8 +452,7 @@ theorem mem_vertices_prismLevel_iff {p : r.prism.ι} :
 vertices are all vertices of the subcomplex is a face of the subcomplex. -/
 theorem isFull_prismLevel :
     (r.prismLevel c).IsFull r.prism.K.toPreAbstractSimplicialComplex :=
-  PreAbstractSimplicialComplex.isFull_def.mpr fun _ hσ hv ↦
-    (r.mem_prismLevel_iff).2 ⟨hσ, fun _ hp ↦ mem_vertices_prismLevel_iff.1 (hv hp)⟩
+  r.prismLevel_def c ▸ PreAbstractSimplicialComplex.isFull_map_restrict _ _
 
 /-- If the prism complex at level `c` is the copy of the complex of a retriangulation `L` there,
 the vertices of the subcomplex of the prism at level `c` correspond to the vertices of `L`: a
