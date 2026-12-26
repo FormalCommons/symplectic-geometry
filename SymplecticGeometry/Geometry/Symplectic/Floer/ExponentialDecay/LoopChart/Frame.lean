@@ -10,6 +10,7 @@ import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Topology.VectorBundle.Basic
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Frames along a map read in a family of charts, pulled back to the charts
@@ -99,8 +100,6 @@ theorem contDiffOn_inverse_mfderiv_comp {κ : ℝ × F → M} {U : Set F}
       (fun z ↦ (⟨u z, Φ z w⟩ : TangentBundle I M)) W) :
     ContDiffOn ℝ ∞ (fun z ↦
       ((mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (z.2, y)) (v z)).inverse ∘L Φ z : F →L[ℝ] F)) W := by
-  -- the smoothness of the reading of `d κ_t` below, to order `∞`, needs this instance
-  have : IsManifold I (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
   intro z₀ hz₀
   refine ContDiffAt.contDiffWithinAt ?_
   set q : ℝ × ℝ → ℝ × F := fun z ↦ (z.2, v z)

@@ -256,12 +256,8 @@ theorem exists_levels_and_necks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
     (hrA : ∀ z, T.parent (fA z (SA z).root) = Option.some T.root)
     (hrB : ∀ z, T.parent (fB z (SB z).root) = Option.some T.root)
     (hwA : ∀ z, T.w (fA z (SA z).root) = zA z)
-    (hwA' : ∀ z, ∀ j ≠ (SA z).root, T.w (fA z j) = (SA z).w j)
-    (hwB' : ∀ z, ∀ j ≠ (SB z).root, T.w (fB z j) = (SB z).w j)
-    (hcA : ∀ z i c, T.parent c = Option.some (fA z i) →
-      ∃ j, (SA z).parent j = Option.some i ∧ c = fA z j)
-    (hcB : ∀ z i c, T.parent c = Option.some (fB z i) →
-      ∃ j, (SB z).parent j = Option.some i ∧ c = fB z j)
+    (hfA : ∀ z, T.IsChildCovering (SA z).toBubbleLevelTree (fA z))
+    (hfB : ∀ z, T.IsChildCovering (SB z).toBubbleLevelTree (fB z))
     (htB₀ : ∀ z, Tendsto (fun n ↦ equivRealProdCLM (equivRealProdCLM.symm
       ((SB z).s (SB z).root n + (SB z).ε (SB z).root n • (SB z).s' (SB z).root n))⁻¹) atTop
       (𝓝 (T.w (fB z (SB z).root))))
@@ -291,8 +287,8 @@ theorem exists_levels_and_necks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
         ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) ∧
       ∃ N : ℕ, ∃ s t : Set κ, T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t := by
   classical
-  obtain ⟨p, hpA, hpA₀, hpB, hpB₀, -, -, htA₀⟩ := exists_centre_sumElim_sigma SA SB hinj hwA hwA'
-    hwB'
+  obtain ⟨p, hpA, hpA₀, hpB, hpB₀, -, -, htA₀⟩ := exists_centre_sumElim_sigma SA SB hinj hwA
+    (fun z ↦ (hfA z).w_eq) (fun z ↦ (hfB z).w_eq)
   obtain ⟨R, hR, hRA, hRB, hRinj⟩ := exists_reading_injOn SA SB hinj hroot
   -- Each child tends to `∞`, or its points are eventually finite and it has level or neck data.
   have hk (k : κ) : Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞) ∨
@@ -303,8 +299,8 @@ theorem exists_levels_and_necks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
           Tendsto (fun n ↦ R l (φ n) (y k (φ n))) atTop (𝓝 (T.w m)) ∧
           (∀ᶠ n in atTop, R l (φ n) (y k (φ n)) ≠ p m (φ n)) ∧
           Tendsto (fun n ↦ p m (φ n)) atTop (𝓝 (T.w m)) ∧ v k = U m ∞)) := by
-    have hL := fun h' ↦ exists_level_or_neck SA SB hrA hrB hwA hwA' hwB' hcA hcB hpA hpA₀ hpB
-      hpB₀ htA₀ (fun z ↦ (htB₀ z).congr fun ν ↦ (hpB₀ z ν).symm) hR hRA hRB hφ.tendsto_atTop
+    have hL := fun h' ↦ exists_level_or_neck SA SB hrA hrB hwA hfA hfB hpA hpA₀ hpB hpB₀ htA₀
+      (fun z ↦ (htB₀ z).congr fun ν ↦ (hpB₀ z ν).symm) hR hRA hRB hφ.tendsto_atTop
       (U := U) (y := y k) (v := v k) h'
     rcases h k with h₁ | ⟨q, hqT, hq, hv⟩ | ⟨z, hz, hL'⟩ | ⟨z, hz, hL', hc⟩
     · exact .inl h₁
@@ -435,9 +431,8 @@ theorem exists_pos_forall_exists_strictMono_levels_and_necks {e : M → F}
         (fun z ↦ (fB z).injective) hfAp hfBp hrA hrB Subtype.val_injective Subtype.val_injective
         (fun z ↦ z.property.2) (fun z ↦ z.property.2) hzB hwA hfBr)
       (SphereBubbleTreeLimit.root_notMem_range_sumElim_sigma hfAp hfBp hrA hrB)
-      hrA hrB hwA (fun z ↦ (hfA z).w_eq) (fun z ↦ (hfB z).w_eq)
-      (fun z i c ↦ (hfA z).exists_eq_of_parent_eq_some i c)
-      (fun z i c ↦ (hfB z).exists_eq_of_parent_eq_some i c) htB₀ hzB hyinj hφ hφk
+      hrA hrB hwA (fun z ↦ (hfA z).isChildCovering) (fun z ↦ (hfB z).isChildCovering) htB₀ hzB
+      hyinj hφ hφk
   exact ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, fun ν ↦ φ (ν + N),
     hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, s, t, hD⟩
 

@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Analysis.Normed.Operator.ApproximateInverse
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.PartitionOfUnity.TangentCoordinates
 import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
@@ -203,8 +204,6 @@ private theorem exists_mem_nhds_frame_near_of_family
         (inTangentCoordinates 𝓘(ℝ, G₂) I (0 : X → G₂) ι s y) y) ∧
       ∀ y ∈ U, (∀ v, s y (Complex.I • v) = j y (s y v)) ∧
         ((L y).coprod (B₀ y)).inverse ∘L (s y - B₀ y) ∘L snd ℝ G₁ G₂ ∈ Metric.ball 0 1 := by
-  -- `contMDiffAt_inTangentCoordinates_tangentCoordChange_comp` asks for charts of class `C^(n+1)`.
-  have : IsManifold I (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
   -- Near `x₀`, read everything in the tangent coordinates at `ι x₀`.
   let Ω : Set X := ι ⁻¹' (chartAt H (ι x₀)).source
   have hΩ : IsOpen Ω := (chartAt H (ι x₀)).open_source.preimage hι.continuous
