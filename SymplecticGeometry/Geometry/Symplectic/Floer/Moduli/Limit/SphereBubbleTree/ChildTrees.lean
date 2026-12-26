@@ -286,10 +286,8 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
     have h := congrArg ULift.down (k4 (β := ULift.{u} ℕ) (fun w ↦ ULift.up (G w))
       fun m ↦ ULift.ext (by simp [hG _ (hPc m)]))
     simp only [hdown, ULift.add_down, hG _ (hPu _), Finset.sum_const_zero, zero_add] at h
-    simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
-    -- The `Fintype` instances of `(S _).ι` that the two sides use agree only after `Sum.elim`
-    -- reduces, so `convert` leaves the equality of their `Finset.univ`.
-    convert h <;> exact Finset.eq_univ_of_forall Finset.mem_univ
+    rw [Fintype.sum_sum_type]
+    exact h
 
 end SymplecticGeometry.Floer.Trajectory
 
