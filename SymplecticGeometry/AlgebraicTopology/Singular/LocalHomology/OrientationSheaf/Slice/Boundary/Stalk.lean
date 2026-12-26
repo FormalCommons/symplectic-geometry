@@ -77,11 +77,12 @@ variable {n : ℕ} (k : Type w) [CommRing k]
   {ν : T → F} {C : Set T}
 
 omit [FiniteDimensional ℝ E'] in
-/-- The twisted base change morphism and the identification of the twist with the pushforward
-along `φ` and `∂C → C`, on stalks, with germs of `Hom(Λ, -)` read as linear maps through
-`TopCat.Presheaf.stalkCompIso` and composed with the inverse of `TopCat.Sheaf.stalkPullbackIso`:
-for `x : S` and a germ `t` at `φ x`, followed by `TopCat.Presheaf.stalkPushforward` to the stalk
-at `x`, they send `t` to the linear map of `t`, then the base change morphism on stalks,
+/-- The second and third steps of `boundarySliceOrientationSheafMap` on stalks, with germs of
+`Hom(Λ, -)` read as linear maps through `TopCat.Presheaf.stalkCompIso` and composed with the
+inverse of `TopCat.Sheaf.stalkPullbackIso`: for `x : S` and a germ `t` at `φ x`, the twisted base
+change morphism and the identification of the twist with the pushforward along `φ` and
+`∂C → C`, followed by `TopCat.Presheaf.stalkPushforward` to the stalk at `x`, send `t` to the
+linear map of `t` followed by the base change morphism on stalks at `φ x`,
 `TopCat.Presheaf.stalkPushforward` and the inverse of `TopCat.Sheaf.stalkPullbackIso` at `x`. -/
 private theorem stalkCompIso_hom_stalkPushforward_comp_stalkPullbackIso_inv
     (h : IsNormalCoordinate (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
