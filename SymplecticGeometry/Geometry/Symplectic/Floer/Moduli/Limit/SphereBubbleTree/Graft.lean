@@ -323,18 +323,14 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
   -- The bubbling points that carry a tree, in each chart.
   set A := L.affine.bubblingZ
   set B := L.atInfty.bubblingZ
-  have hAZ (z : A) : z.val ∈ L.affine.Z := ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ z.property
-  have hAr (z : A) : equivRealProdCLM.symm z.val ∈ ball (0 : ℂ) L.r :=
-    mem_ball_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
-  have hBZ (z : B) : z.val ∈ L.atInfty.Z := ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ z.property
-  have hBr (z : B) : equivRealProdCLM.symm z.val ∈ ball (0 : ℂ) L.r⁻¹ :=
-    mem_ball_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
   have hB0 (z : B) : equivRealProdCLM.symm z.val ≠ 0 :=
     equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL z.property
   choose SA hSA using fun z : A ↦
-    hasAttachedBubbleTree_iff.1 (L.affine.hasAttachedBubbleTree z.val (hAZ z) (hAr z))
+    hasAttachedBubbleTree_iff.1
+      (ChartBubbleTreeLimit.hasAttachedBubbleTree_of_mem_bubblingZ z.property)
   choose SB hSB using fun z : B ↦
-    hasAttachedBubbleTree_iff.1 (L.atInfty.hasAttachedBubbleTree z.val (hBZ z) (hBr z))
+    hasAttachedBubbleTree_iff.1
+      (ChartBubbleTreeLimit.hasAttachedBubbleTree_of_mem_bubblingZ z.property)
   -- The points of the grafts, in the affine chart, and the trees grafted there.
   let pt : A ⊕ B → ℝ × ℝ :=
     Sum.elim (fun z ↦ z.val) fun z ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹

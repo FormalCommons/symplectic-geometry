@@ -474,6 +474,30 @@ omit [FiniteDimensional ℝ E] in
 theorem norm_lt_of_mem_bubblingZ (hz : z ∈ L.bubblingZ) : ‖equivRealProdCLM.symm z‖ < ρ :=
   (mem_bubblingZ_iff.1 hz).2
 
+omit [FiniteDimensional ℝ E] in
+/-- The points of `L.bubblingZ` lie in the disc of radius `ρ`. -/
+theorem mem_ball_of_mem_bubblingZ (hz : z ∈ L.bubblingZ) :
+    equivRealProdCLM.symm z ∈ ball (0 : ℂ) ρ :=
+  mem_ball_zero_iff.2 (norm_lt_of_mem_bubblingZ hz)
+
+omit [FiniteDimensional ℝ E] in
+/-- Each point of `L.bubblingZ` carries its mass (`ChartBubbleTreeLimit.tendsto_setIntegral_ball`,
+stated on membership in `L.bubblingZ`). -/
+theorem tendsto_setIntegral_ball_of_mem_bubblingZ (hz : z ∈ L.bubblingZ) :
+    ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y)
+      atTop (𝓝 (L.m z + ∫ y in ball z ε \ {z},
+        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+          (fun y ↦ w (equivRealProdCLM.symm y)) y)) :=
+  L.tendsto_setIntegral_ball z (mem_Z_of_mem_bubblingZ hz) (mem_ball_of_mem_bubblingZ hz)
+
+omit [FiniteDimensional ℝ E] in
+/-- Each point of `L.bubblingZ` carries a balanced, stable tree of spheres attached to `w`
+(`ChartBubbleTreeLimit.hasAttachedBubbleTree`, stated on membership in `L.bubblingZ`). -/
+theorem hasAttachedBubbleTree_of_mem_bubblingZ (hz : z ∈ L.bubblingZ) :
+    HasAttachedBubbleTree ω J e η u z (L.m z) (w (equivRealProdCLM.symm z)) :=
+  L.hasAttachedBubbleTree z (mem_Z_of_mem_bubblingZ hz) (mem_ball_of_mem_bubblingZ hz)
+
 end ChartBubbleTreeLimit
 
 namespace Trajectory
