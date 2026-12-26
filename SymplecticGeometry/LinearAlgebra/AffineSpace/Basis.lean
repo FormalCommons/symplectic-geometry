@@ -19,6 +19,11 @@ an affine subspace `S`, seen as an affine space of its own.
 * `AffineBasis.coord_comp_embedding_eq_coord`: if an affine basis `bt` of a subspace `Q` of `S`
   consists of some of the points of an affine basis `b` of `S`, then the barycentric coordinates
   of a point of `Q` with respect to `b`, at those points, are its coordinates with respect to `bt`.
+* `AffineBasis.coord_apply_of_coe_eq_single`: with respect to an affine basis of a subspace of
+  `ι → k` made of the standard basis vectors, the barycentric coordinates of a point are its
+  entries.
+* `mem_affineSpan_range_single_one`: a vector whose entries sum to `1` lies in the affine span of
+  the standard basis vectors.
 -/
 
 public section
@@ -66,6 +71,29 @@ theorem coord_comp_embedding_eq_coord [Finite ι'] {S Q : AffineSubspace k P} [N
   rw [hy, b.coord_apply_combination_of_mem (by simp [s]) hw]
   exact congrFun hwe j
 
+/-- Let `b` be an affine basis of an affine subspace `S` of `ι → k` whose points are the standard
+basis vectors `Pi.single i 1`. Then the barycentric coordinate of a point `x` of `S` at the index
+`j` is its `j`-th entry. -/
+theorem coord_apply_of_coe_eq_single [DecidableEq ι] {S : AffineSubspace k (ι → k)} [Nonempty S]
+    (b : AffineBasis ι k S) (hb : ∀ i, (b i : ι → k) = Pi.single i 1) (j : ι) (x : S) :
+    b.coord j x = (x : ι → k) j := by
+  have : b.coord j = (LinearMap.proj j : (ι → k) →ₗ[k] k).toAffineMap.comp S.subtype :=
+    AffineMap.ext_on b.tot fun _ ⟨i, hi⟩ => by
+      subst hi; simp [AffineBasis.coord_apply, hb, Pi.single_apply]
+  simp [this]
+
 end AffineBasis
+
+/-- A vector `x : ι → k` whose entries sum to `1` lies in the affine span of the standard basis
+vectors `Pi.single i 1`: it is their affine combination with weights `x i`. -/
+theorem mem_affineSpan_range_single_one {k ι : Type*} [Ring k] [Nontrivial k] [Fintype ι]
+    [DecidableEq ι] {x : ι → k} (hx : ∑ i, x i = 1) :
+    x ∈ affineSpan k (range fun i : ι => (Pi.single i 1 : ι → k)) := by
+  have h := affineCombination_mem_affineSpan (s := Finset.univ) hx
+    (fun i : ι => (Pi.single i 1 : ι → k))
+  rw [Finset.affineCombination_eq_linear_combination _ _ _ hx] at h
+  convert h
+  ext j
+  simp [Finset.sum_apply, Pi.single_apply]
 
 end
