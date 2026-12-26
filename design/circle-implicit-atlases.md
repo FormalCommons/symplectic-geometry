@@ -781,11 +781,35 @@ a linear extension (Mathlib's `LinearExtension`) of inclusion of faces. This
 order may put either of two faces first when neither contains the other,
 whatever their ranks, but the faces of a simplex form a chain, so along each
 simplex the rank strictly decreases. Hence every face identification
-preserves the order on each simplex. On the image of `f` the map `T ∘ f_*` is then Tau Ceti's
-singular barycentric subdivision `TauCeti.singularSubdivision`, which is
-homotopic to the identity (`TauCeti.singularSubdivisionHomotopy`), so `f_*`
-is a homotopy equivalence. Along each simplex this order puts the
+preserves the order on each simplex. Along each simplex this order puts the
 barycenter of the largest face first, as `TauCeti.BarycentricSubdivision.vertex` does.
+
+The standard simplices on the image of `f` raise a second problem, for
+gluing. Pardon's triangulations are semisimplicial, so two of their
+simplices may have the same vertices; the library's are simplicial
+complexes, in which a simplex is its set of vertices. Let `C` be a
+collared $2$-cell whose boundary circle is cut by two points $p$, $q$ into
+two arcs, each a stratum, and let both arcs have the face `f.map 1`, with
+$p\mapsto 0$ and $q\mapsto 1$ on both; saturation provides such a cell. If
+`f.map 1` carries the standard triangulation, a single edge, then both
+arcs are the edge with vertices $p$, $q$ in any triangulation of `C`
+compatible with its faces, so the two closed strata would be one set. So
+the triangulations of step 2 are *chain-stratified*: for every simplex, the
+strata of the points of its vertices form a chain, and the simplex lies in
+the closed stratum of the greatest of them. A standard simplex is not
+chain-stratified, its vertices lying in pairwise incomparable strata, but
+its barycentric subdivision is: a simplex of the subdivision is a chain of
+faces, the barycenter of a face lies in the open stratum of that face, and
+the simplex lies in the largest face of the chain. For chain-stratified
+face triangulations, two simplices of the boundary with the same vertices
+lie in the closed stratum of the greatest stratum of those vertices, where
+both are simplices of one face triangulation, so they are equal, and the
+face triangulations glue. Hence step 2 puts the subdivided standard
+triangulation on the image of `f`, and after the subdivision that orders
+the triangulations, the map `T ∘ f_*` on the image of `f` is the square of
+Tau Ceti's singular barycentric subdivision `TauCeti.singularSubdivision`.
+That is homotopic to the identity (`TauCeti.singularSubdivisionHomotopy`,
+twice), so `f_*` is a homotopy equivalence.
 
 The steps, in building order:
 
@@ -826,18 +850,44 @@ The steps, in building order:
    equivalences be strictly monotone on every face of the triangulation.
    `MFSet.Triangulation.subdivision`, which applies step 1 to every cell,
    is ordered. `MFSet.IsSaturated.exists_triangulation`: for `Y`
-   saturated and `f : MFSet.simplicial ⟶ Y`, a triangulation of `Y` for
-   which `f.iso n`, followed by the isomorphism of `f.map n`, is realized
-   by an increasing equivalence from the vertices of `PLCell.simplex n`
+   saturated and `f : MFSet.simplicial ⟶ Y`, a triangulation of `Y`
+   whose PL triangulations are all chain-stratified and for which the
+   inverse of `PLCell.subdivisionIso (PLCell.simplex n)`, followed by
+   `f.iso n` and the isomorphism of `f.map n`, is realized by an
+   equivalence from the vertices of `(PLCell.simplex n).subdivision`
    (`f.map` is injective, since the cells of `MFSet.simplicial` have
-   distinct dimensions). Its proof is the induction on dimension of
+   distinct dimensions). Chain-stratified is the predicate
+   `OrderedTriangulation.StratifiedPLTriangulation.IsChainStratified`, in
+   `Topology/PL/Triangulation/Stratified.lean`, which covers PL
+   triangulations of a cell and of its boundary alike: every simplex of
+   the triangulating complex lies in the subcomplex of a stratum `u`, and
+   the strata of the points of its vertices form a chain whose greatest
+   element is `u`. Its API: it is kept by transport along an isomorphism
+   of cells (`PLCell.PLTriangulation.map`,
+   `PLCell.BoundaryPLTriangulation.map`) and by restriction to a face
+   (`PLCell.PLTriangulation.face`), and the PL triangulation that
+   `PLCell.subdivisionIso X` gives is chain-stratified for every cell `X`
+   (`PLCell.isChainStratified_subdivision`). The proof of
+   `exists_triangulation` is the induction on dimension of
    `ChainModel/MFSet/Extension.lean`. On the image of `f` the
-   triangulation is the standard one. For any other index `i`, the
-   triangulations already chosen on the proper faces, carried along
-   `Y.faceIso i s`, agree where two faces meet by the axioms of an
-   MF-set. Together they form a PL triangulation of `∂(Y.cell i)`, which
-   `PLCell.IsCollared.exists_triangulation_extending` extends over the
-   cell. Blocked by step 1 and the collar building issue (#25516).
+   triangulation is that of `(PLCell.simplex n).subdivision`. For any
+   other index `i`, the triangulations already chosen on the proper
+   faces, carried along `Y.faceIso i s`, agree where two faces meet by the
+   axioms of an MF-set. Since they are chain-stratified, they glue into a
+   PL triangulation of `∂(Y.cell i)` that is chain-stratified (#27172):
+   two simplices of different faces with the same vertices lie in the
+   closed stratum of the greatest stratum of their vertices and are
+   simplices of its triangulation, so they are one simplex.
+   `PLCell.IsCollared.exists_triangulation_extending` extends it over the
+   cell. The extension is chain-stratified because its boundary subcomplex
+   is full, a simplex whose vertices all lie on the boundary lying in it:
+   level `0` of the collar's prism is a full subcomplex
+   (`OrderedTriangulation.Retriangulation.mem_prismLevel_of_subset_vertices`)
+   and the rest of the cell has no vertex on the boundary. A simplex with
+   a vertex off the boundary then has the greatest stratum among those of
+   its vertices, and its face on the boundary is a simplex of the boundary
+   triangulation. The extension theorem gains this fullness as a
+   conclusion. Blocked by step 1 and the collar building issue (#25516).
 3. **The cylinder MF-set of an ordered triangulation**,
    `ChainModel/MFSet/TriangulationCylinder.lean`.
    `MFSet.triangulationCylinder τ hτ`, for `τ : Y.Triangulation` ordered.
@@ -901,23 +951,29 @@ The steps, in building order:
    `MFSet.triangulationCylinderι₁` after `chainsToSimplicial`, up to the
    signs of the incidence maps. Blocked by step 3.
 6. **The composite on the simplicial MF-set**, in the same file.
-   For `τ` the subdivision of a triangulation that is standard on the
-   image of `f`, `chainsPushforward f ≫ chainsToSimplicial τ hτ` is,
-   through `MFSet.simplicialChainsIso`, the map
-   `TauCeti.singularSubdivisionChainMap`, by step 1 and the transport of
-   fundamental chains along `f.iso n`. Since `MFSet.simplicialChainsIso`
-   takes the MF-set, the space and the ring in one universe, so does this
-   step. Blocked by steps 1, 2 and 5.
+   For `τ` the subdivision of a triangulation as step 2 gives it for `f`,
+   `chainsPushforward f ≫ chainsToSimplicial τ hτ` is, through
+   `MFSet.simplicialChainsIso`, the composite of
+   `TauCeti.singularSubdivisionChainMap` with itself, by step 1 and the
+   transport of fundamental chains along `f.iso n`. The cell there is
+   `(PLCell.simplex n).subdivision.subdivision`. Each top simplex of
+   `(PLCell.simplex n).subdivision`, read in its vertex order, is an
+   affine simplex of the standard simplex, on which the second
+   subdivision is the barycentric subdivision of that simplex, so its
+   fundamental singular chain is `TauCeti.singularSubdivision` of the
+   chain of step 1, by naturality of the singular subdivision. Since
+   `MFSet.simplicialChainsIso` takes the MF-set, the space and the ring
+   in one universe, so does this step. Blocked by steps 1, 2 and 5.
 7. **The quasi-isomorphism**, `ChainModel/MFSet/Chains/QuasiIso.lean`.
    `MFSet.IsSaturated.quasiIso_chainsPushforward`: for `Y` saturated and
    `f : MFSet.simplicial ⟶ Y`, `QuasiIso (MFSet.chainsPushforward X R f)`.
    Pushing the homotopy of step 5 forward along the retraction `h` of
    step 4, and using `MFSet.chainsPushforward_comp`, gives
    `chainsToSimplicial τ hτ ≫ chainsPushforward f` homotopic to the
-   identity. Step 6 and `TauCeti.singularSubdivisionHomotopy` give the
-   other composite homotopic to the identity, so the two maps form a
-   `HomotopyEquiv` and `HomotopyEquiv.quasiIso_hom` concludes. Blocked by
-   steps 4 and 6.
+   identity. Step 6 and `TauCeti.singularSubdivisionHomotopy`, applied
+   twice, give the other composite homotopic to the identity, so the two
+   maps form a `HomotopyEquiv` and `HomotopyEquiv.quasiIso_hom`
+   concludes. Blocked by steps 4 and 6.
 
 The cylinders between two morphisms from `MFSet.simplicial` of #25275,
 #25294 and #25295 do not enter this route. They give the independence of
