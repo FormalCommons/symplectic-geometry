@@ -261,16 +261,16 @@ theorem inv_cylinder :
 identity of its cylinder. -/
 @[simp]
 theorem cylinder_id (X : PLCell.{u}) :
-    cylinder (𝟙 X) (Equiv.refl _) (realizes_iff.mpr fun x => by simp) = 𝟙 X.cylinder :=
+    cylinder (𝟙 X) (Equiv.refl _)
+        (by rw [Equiv.coe_refl, hom_id]; exact OrderedTriangulation.realizes_id _) =
+      𝟙 X.cylinder :=
   ConcreteCategory.hom_ext _ _ fun p => by rw [cylinder_apply]; simp
 
 /-- The cylinder of a composite of isomorphisms of cells, realized by the composite of the
 equivalences of vertices, is the composite of their cylinders. -/
 theorem cylinder_comp (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.triangulation.ι)
     (he' : Y.triangulation.Realizes Z.triangulation e' g) :
-    cylinder (f ≫ g) (e.trans e')
-        (realizes_iff.mpr (e_symm_comp_apply_val f e (realizes_iff.mp he) g e'
-          (realizes_iff.mp he'))) =
+    cylinder (f ≫ g) (e.trans e') (by rw [Equiv.coe_trans, hom_comp]; exact he'.comp he) =
       cylinder f e he ≫ cylinder g e' he' :=
   ConcreteCategory.hom_ext _ _ fun p => by
     rw [cylinder_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, cylinder_apply,

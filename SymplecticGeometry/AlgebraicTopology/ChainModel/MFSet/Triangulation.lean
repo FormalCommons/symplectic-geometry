@@ -367,7 +367,9 @@ theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
   have key : ∀ k k' (h : k = k'), ∃ c : (P k).triangulation.ι ≃ (P k').triangulation.ι,
       (P k).triangulation.Realizes (P k').triangulation c (eqToHom (congrArg Y.cell h)) := by
     rintro k _ rfl
-    exact ⟨Equiv.refl _, OrderedTriangulation.realizes_iff.mpr fun a => by simp⟩
+    refine ⟨Equiv.refl _, ?_⟩
+    rw [Equiv.coe_refl, eqToHom_refl, hom_id]
+    exact OrderedTriangulation.realizes_id _
   obtain ⟨c, hc⟩ := key _ _ (Y.faceIdx_faceIdx i s t')
   -- `Q.face u` has, by definition (`PLTriangulation.face`), the triangulation of the face of the
   -- cell `Q.toPLCell` at `u`, on which `hv` is stated; the composite below and the last two steps
