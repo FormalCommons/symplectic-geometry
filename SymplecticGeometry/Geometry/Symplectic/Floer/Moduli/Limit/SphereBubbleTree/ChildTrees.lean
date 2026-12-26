@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Children
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeJoin
 
 /-!
 # The trees of a sphere component's children, hung in the tree of its limit
@@ -247,7 +246,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   obtain ⟨ψ, hψ, R, U, ιT, ιS, hH, h9, h10, Rn, en, cn, εn, hleaf, hRn, hneck⟩ :=
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T huA l
       (fun b ↦ hV b) hl nt hn
-  obtain ⟨k1, -, k3, k4⟩ := hneck (fun a : t ↦ S a) (fun a ↦ hV a)
+  obtain ⟨k1, -, k3, kU, k4⟩ := hneck (fun a : t ↦ S a) (fun a ↦ hV a)
     fun a ↦ by rw [hVr, hvn]
   -- No level of a neck is the root of `T`, so the root of the new tree is that of `R`.
   have hroot : (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root =
@@ -272,22 +271,10 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
         rw [hH.root_eq]
         exact hH.inr_ne_inl b _ _
   · exact k4 f hf
-  · -- `forall_of_forall_sum_eq_sum_sum`, with the trees of `s` and `t` as one family over
-    -- `s ⊕ t`, and with `C` the maps with `P`: a function that vanishes there vanishes on the
-    -- constant maps and on the spheres of `T`, so `k4` gives the identity of sums it needs.
-    -- The sums live in the universe `u`, so count in `ULift ℕ` and come down to `ℕ`; the map
-    -- `AddEquiv.ulift` is `ULift.down`, and Mathlib has no lemma for the sum of `ULift.down`.
-    have hdown {ι : Type} (s : Finset ι) (g : ι → ULift.{u} ℕ) :
-        (∑ i ∈ s, g i).down = ∑ i ∈ s, (g i).down :=
-      map_sum AddEquiv.ulift g s
-    refine forall_of_forall_sum_eq_sum_sum (C := {w | P w})
-      (V := fun k : s ⊕ t ↦ V (Sum.elim (↑) (↑) k)) (fun G hG ↦ ?_) (fun _ h ↦ h)
-      (fun _ _ ↦ hPV _ _) X
-    have h := congrArg ULift.down (k4 (β := ULift.{u} ℕ) (fun w ↦ ULift.up (G w))
-      fun m ↦ ULift.ext (by simp [hG _ (hPc m)]))
-    simp only [hdown, ULift.add_down, hG _ (hPu _), Finset.sum_const_zero, zero_add] at h
-    rw [Fintype.sum_sum_type]
-    exact h
+  · -- Each sphere of the new tree is constant, one of `T` or one of the trees of `s` or `t`.
+    obtain ⟨m, h⟩ | ⟨c, h⟩ | ⟨b, j, h⟩ | ⟨a, k, h⟩ := kU X
+    exacts [(congrArg P h).mpr (hPc m), (congrArg P h).mpr (hPu c), (congrArg P h).mpr (hPV _ j),
+      (congrArg P h).mpr (hPV _ k)]
 
 end SymplecticGeometry.Floer.Trajectory
 
