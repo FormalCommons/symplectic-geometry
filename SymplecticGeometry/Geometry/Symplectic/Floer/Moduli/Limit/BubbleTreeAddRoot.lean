@@ -87,8 +87,18 @@ theorem addRootEmb_ne_root (a : T.ι) : T.addRootEmb w₁ a ≠ (T.addRoot w₁)
   rw [addRootEmb_apply, graft_root]
   exact graftInr_ne_graftInl _ _ _ _ _ _ _ _ _
 
+/-- No level of `T` is the new root, with the new root in the form to which `simp` rewrites
+`(T.addRoot w₁).root` (`graft_root`). -/
+@[simp]
+theorem addRootEmb_ne_graftInl (a : T.ι) (i : (single w₁).ι) :
+    T.addRootEmb w₁ a ≠ (single w₁).graftInl (fun _ : Unit ↦ ()) (fun _ ↦ w) (fun _ ↦ T)
+      (fun _ _ _ _ ↦ rfl) (fun _ _ h ↦ nomatch h) i := by
+  rw [addRootEmb_apply]
+  exact graftInr_ne_graftInl _ _ _ _ _ _ _ _ _
+
 /-- **The parents in `addRoot T w₁` of the levels of `T`**: a level of `T` with a parent keeps
 it, and the root of `T` has the new root as parent. -/
+@[simp]
 theorem addRoot_parent_addRootEmb (a : T.ι) :
     (T.addRoot w₁).parent (T.addRootEmb w₁ a) =
       some ((T.parent a).elim (T.addRoot w₁).root (T.addRootEmb w₁)) := by
@@ -96,7 +106,6 @@ theorem addRoot_parent_addRootEmb (a : T.ι) :
   cases T.parent a <;> simp [addRootEmb_apply]
 
 /-- The root of `T` has the new root as parent in `addRoot T w₁`. -/
-@[simp]
 theorem addRoot_parent_addRootEmb_root :
     (T.addRoot w₁).parent (T.addRootEmb w₁ T.root) = some (T.addRoot w₁).root := by
   rw [addRoot_parent_addRootEmb, parent_root, Option.elim_none]
@@ -159,6 +168,14 @@ theorem addRootSphere_def (u : T.ι → OnePoint ℂ → M) :
 theorem addRootSphere_root (u : T.ι → OnePoint ℂ → M) :
     T.addRootSphere w₁ u (T.addRoot w₁).root = fun _ ↦ u T.root ∞ := by
   rw [addRootSphere_def, graft_root, graftSphere_graftInl]
+
+/-- The sphere of the new root is the constant map `u T.root ∞`, with the new root in the form
+to which `simp` rewrites `(T.addRoot w₁).root` (`graft_root`). -/
+@[simp]
+theorem addRootSphere_graftInl (u : T.ι → OnePoint ℂ → M) (i : (single w₁).ι) :
+    T.addRootSphere w₁ u ((single w₁).graftInl (fun _ : Unit ↦ ()) (fun _ ↦ w) (fun _ ↦ T)
+      (fun _ _ _ _ ↦ rfl) (fun _ _ h ↦ nomatch h) i) = fun _ ↦ u T.root ∞ := by
+  rw [addRootSphere_def, graftSphere_graftInl]
 
 /-- A level of `T` keeps its sphere in `addRoot T w₁`. -/
 @[simp]
