@@ -103,6 +103,8 @@ theorem loopChartAlmostComplexStructure_of_isInvertible (J₀ : SmoothAlmostComp
     {κ : ℝ × F → M} {t : ℝ} {y : F}
     (hinv : (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible) :
     loopChartAlmostComplexStructure I J₀ κ t y =
+      -- stated on `TangentSpace 𝓘(ℝ, F) y`, the type that the conclusion of
+      -- `exists_loopChart_floer_of_tendsto_orbit_atTop` gives this structure
       ((J₀.almostComplexStructureAt (κ (t, y))).transport
         hinv.toContinuousLinearEquiv.toLinearEquiv.symm :
         AlmostComplexStructure (TangentSpace 𝓘(ℝ, F) y)) := by
@@ -127,8 +129,7 @@ theorem toContinuousLinearMap_loopChartAlmostComplexStructure_of_isInvertible
       ((mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).inverse ∘L
         J₀.toEndomorphism (κ (t, y)) ∘L mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y : F →L[ℝ] F) := by
   ext v
-  rw [loopChartAlmostComplexStructure_of_isInvertible J₀ hinv]
-  rw [LinearMap.coe_toContinuousLinearMap']
+  rw [loopChartAlmostComplexStructure_of_isInvertible J₀ hinv, LinearMap.coe_toContinuousLinearMap']
   refine (AlmostComplexStructure.transport_apply (W := F) _ _ v).trans ?_
   have h1 (w : F) : hinv.toContinuousLinearEquiv.toLinearEquiv.symm.symm w =
       mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y w :=
