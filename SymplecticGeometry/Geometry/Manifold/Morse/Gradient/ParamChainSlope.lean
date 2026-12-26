@@ -71,25 +71,13 @@ and for chart radii `ρ` and `ρ'`:
   lies in the target of the chart of box `k + 1`, which reads the stable set of `c (k + 2)` there
   as the range of `P`.
 
-These are the hypotheses of `BoxChainData.exists_continuousOn_mem_paramChains_succ` and of
+This is `NegGradientBoxChart.IsSaddlePair` for the charts of boxes `k` and `k + 1`. These are
+the hypotheses of `BoxChainData.exists_continuousOn_mem_paramChains_succ` and of
 `BoxChainData.IsParamChart.exists_succ` on the critical points `c (k + 1)`, `c (k + 2)` and on the
 charts of boxes `k` and `k + 1` on the closed balls of radii `ρ` and `ρ'`;
 `BoxChainData.IsBrokenChainStep` extends them. -/
-structure IsSuccStep (k : ℕ) (ρ ρ' : ℝ) : Prop where
-  mfderiv_eq_zero : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1)) = 0
-  mfderiv_eq_zero_succ : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1 + 1)) = 0
-  nondegenerate : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (k + 1 + 1))
-  index_pos : 0 < manifoldMorseIndex 𝓘(ℝ, E) f (D.c (k + 1 + 1))
-  index_lt : manifoldMorseIndex 𝓘(ℝ, E) f (D.c (k + 1 + 1)) < Module.finrank ℝ E
-  ρ'_pos : 0 < ρ'
-  closedBall_ρ_subset : closedBall (0 : E) ρ ⊆ (D.B k).q.target
-  mem_unstableSet_iff : ∀ w ∈ closedBall (0 : E) ρ,
-    ((D.B k).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)) ↔
-      (D.B k).P w = 0)
-  closedBall_ρ'_subset : closedBall (0 : E) ρ' ⊆ (D.B (k + 1)).q.target
-  mem_stableSet_iff : ∀ w ∈ closedBall (0 : E) ρ',
-    ((D.B (k + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (k + 1 + 1)) ↔
-      w ∈ range (D.B (k + 1)).P)
+structure IsSuccStep (k : ℕ) (ρ ρ' : ℝ) : Prop extends
+    (D.B k).IsSaddlePair (D.B (k + 1)) ρ ρ'
 
 /-- **Chains with exit graphs, one box further, with the slope chosen first.** Let the negative
 gradient be Morse–Smale, `c (k + 1)` and `c (k + 2)` critical points with the box charts
@@ -285,9 +273,7 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
   -- The slope `L'` and the time `T₂`, from the bound on the linear slices along the orbit.
   obtain ⟨L', T₂, hlim, H⟩ :=
     exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf
-      hs.mfderiv_eq_zero hs.mfderiv_eq_zero_succ hs.nondegenerate hs.index_pos hs.index_lt
-      (D.B k) (D.B (k + 1)) hs.ρ'_pos hs.closedBall_ρ_subset hs.mem_unstableSet_iff
-      hs.closedBall_ρ'_subset hs.mem_stableSet_iff hh.eventuallyFlatOn hh.continuousOn
+      (D.B k) (D.B (k + 1)) hs.toIsSaddlePair hh.eventuallyFlatOn hh.continuousOn
       (D.exists_negGradientFlow_eq_read_of_image_eq_boxExits hΦ hread hT₀ hh.image_eq) hzδ hzρ hz
   refine ⟨L', T₂, hlim, fun T hT ↦ ?_⟩
   obtain ⟨hsrc, hlt, hmem, H⟩ := H T hT
