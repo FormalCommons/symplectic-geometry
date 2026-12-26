@@ -727,6 +727,19 @@ theorem productChartWithBoundary_apply_notMem_compl_image_union_boundary {D : Se
   · exact ht (mem_image_of_mem _ (mk_mem_prod hu hd))
   · exact hdB ((isImage_boundary_slice h he (hDK (mk_mem_prod hu hd))).1 ht).2
 
+include h in
+/-- A point `x ∈ K` of the slice in the source of `e` and in the manifold interior of `T` lies
+in the image `Ψ '' (D ×ˢ K)` under the product chart up to the boundary `Ψ`, for `D ∋ 0` with
+`D ×ˢ K` inside the source of `Ψ`, and off the manifold boundary of `T`. -/
+theorem coe_notMem_compl_image_productChartWithBoundary_union_boundary {D : Set F} {K : Set C}
+    (hDK : D ×ˢ K ⊆ he.productChartWithBoundary.source) (h0 : (0 : F) ∈ D) {x : C}
+    (hxK : x ∈ K) (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T) :
+    (x : T) ∉ (he.productChartWithBoundary '' (D ×ˢ K))ᶜ ∪ I.boundary T := by
+  let := h.chartedSpace
+  have := productChartWithBoundary_apply_notMem_compl_image_union_boundary h he hDK h0 hxK
+    (disjoint_left.1 I'.disjoint_interior_boundary ((h.mem_interior_iff x).2 hxT))
+  rwa [he.productChartWithBoundary_apply_zero hx] at this
+
 end IsNormalSliceChart
 
 end Boundary

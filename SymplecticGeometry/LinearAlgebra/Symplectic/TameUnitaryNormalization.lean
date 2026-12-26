@@ -46,6 +46,8 @@ parameter, never meets these structures.
   `TauCeti.SymplecticForm.Tames.inner_unitaryNormalization` and
   `TauCeti.SymplecticForm.Tames.bijective_unitaryNormalization`: `Φ` intertwines `i` with `J`,
   carries the inner product of `F` to the Hermitian product, and is bijective.
+* `TauCeti.SymplecticForm.Tames.unitaryNormalizationEquiv`: `Φ` as a real-linear isomorphism
+  `F ≃L[ℝ] V`, when `Φ₀` is one and `F` is finite-dimensional.
 * `TauCeti.SymplecticForm.Tames.gramSchmidt_of_orthogonal`,
   `TauCeti.SymplecticForm.Tames.gramSchmidtNormed_of_orthonormal`,
   `TauCeti.SymplecticForm.Tames.unitaryNormalization_eq_self_of_orthonormal` and
@@ -277,6 +279,27 @@ theorem bijective_unitaryNormalization (h : ω.Tames J) (e : OrthonormalBasis ι
   have : FiniteDimensional ℝ V := .equiv (LinearEquiv.ofBijective Φ₀ hbij)
   exact ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
     (LinearEquiv.ofBijective Φ₀ hbij).finrank_eq).1 hinj⟩
+
+section Equiv
+
+variable [FiniteDimensional ℂ F] [TopologicalSpace V] [IsTopologicalAddGroup V]
+  [ContinuousSMul ℝ V] [T2Space V]
+
+/-- The unitary normalization of a real-linear isomorphism `Φ : F ≃L[ℝ] V` that intertwines
+multiplication by `i` with `J`, for the tame pair `(ω, J)` and the orthonormal basis `e`, as a
+real-linear isomorphism (`TauCeti.SymplecticForm.Tames.bijective_unitaryNormalization`). -/
+noncomputable def unitaryNormalizationEquiv (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
+    (Φ : F ≃L[ℝ] V) (hΦ : ∀ v, Φ (Complex.I • v) = J (Φ v)) : F ≃L[ℝ] V :=
+  (LinearEquiv.ofBijective (h.unitaryNormalization e Φ.toLinearMap)
+    (h.bijective_unitaryNormalization e Φ.bijective hΦ)).toContinuousLinearEquiv
+
+@[simp]
+lemma unitaryNormalizationEquiv_apply (h : ω.Tames J) (e : OrthonormalBasis ι ℂ F)
+    (Φ : F ≃L[ℝ] V) (hΦ : ∀ v, Φ (Complex.I • v) = J (Φ v)) (v : F) :
+    h.unitaryNormalizationEquiv e Φ hΦ v = h.unitaryNormalization e Φ.toLinearMap v :=
+  (rfl)
+
+end Equiv
 
 /-- **The unitary normalization of a unitary frame is itself.** If `Φ₀` intertwines
 multiplication by `i` with `J` and carries the orthonormal basis `e` of `F` to a family that is
