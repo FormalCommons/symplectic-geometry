@@ -43,6 +43,9 @@ The spheres `spliceNecksSphere` of `spliceNecks` and their lemmas are in
   trees `S k` indexed by `κ`, those hung in the necks and those that already sit in `T` as full
   subtrees away from the range of `n` are all full subtrees of the new tree
   (`IsFullSubtreeEmbedding`), with their spheres.
+* `BubbleLevelTree.IsSubtreeEmbedding.spliceAllNeckTrees_root_of_forall_ne`:
+  for a subtree `T` of `R` by `ι` and levels `n a` of `T`, none of them the root of `T`, the root
+  of `R.spliceAllNeckTrees (ι ∘ n) hleaf N` is the image of the root of `T`.
 
 ## References
 
@@ -218,6 +221,21 @@ theorem exists_embedding_spliceAllNeckTrees (u : T.ι → OnePoint ℂ → M)
       exact replaceLeavesInr_ne_root _ _ _ _ _ _ _
 
 end subtree
+
+/-- **The root of the tree with trees of components hung in all the necks** at the images under
+a subtree embedding `ι` of levels `n a` of `T`, none of them the root of `T`, is the image of the
+root of `T` in that tree. -/
+theorem IsSubtreeEmbedding.spliceAllNeckTrees_root_of_forall_ne {R : BubbleLevelTree w₀}
+    {U : R.ι → OnePoint ℂ → M} {T : BubbleLevelTree w₀} {u : T.ι → OnePoint ℂ → M}
+    {ι : T.ι ↪ R.ι} (h : R.IsSubtreeEmbedding U T u ι) {t : Type} [Fintype t] {n : t → T.ι}
+    (hn : ∀ a, n a ≠ T.root) {Rn : (r : range (ι ∘ n)) → BubbleLevelTree (R.w r)}
+    {e : (r : range (ι ∘ n)) → Option {a // (ι ∘ n) a = r} ↪ (Rn r).ι}
+    (hleaf : ∀ r x k, (Rn r).parent k ≠ some (e r x)) {w₁ : ℝ × ℝ} (N : t → BubbleLevelTree w₁) :
+    (R.spliceAllNeckTrees (ι ∘ n) hleaf N).root =
+      R.spliceAllNeckTreesInl (ι ∘ n) hleaf N (ι T.root) := by
+  rw [h.apply_root]
+  exact spliceAllNeckTrees_root_of_notMem fun ⟨a, ha⟩ ↦
+    hn a (ι.injective (ha.trans h.apply_root.symm))
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 

@@ -40,15 +40,17 @@ the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a
 
 A map of vertices `g` realizes a map of spaces `f` (`OrderedTriangulation.Realizes`) when, in
 barycentric coordinates, `f` pushes the weights forward along `g`. Such realizations compose
-(`OrderedTriangulation.Realizes.comp`), a map of vertices realizes at most one map of spaces
-(`OrderedTriangulation.Realizes.eq`), and a realizing map of vertices carries faces to faces
-(`OrderedTriangulation.Realizes.map_le`). A realized map is linear in barycentric
-coordinates, hence piecewise linear (`OrderedTriangulation.Realizes.isPLMap`). A map that is
-read as the realization of a simplicial map is realized by the map of vertices of the simplicial
-map (`OrderedTriangulation.realizes_of_realizationMap`), so it is piecewise linear. An
-equivalence of vertices that maps one triangulating complex onto the other gives such a
-piecewise-linear homeomorphism (`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`). Products
-of ordered triangulations, whose projections, symmetry and associator are maps of this kind, are in
+(`OrderedTriangulation.Realizes.comp`), the inverse of a realizing equivalence of vertices
+realizes each right inverse of the map (`OrderedTriangulation.Realizes.symm`), a map of
+vertices realizes at most one map of spaces (`OrderedTriangulation.Realizes.eq`), and a
+realizing map of vertices carries faces to faces (`OrderedTriangulation.Realizes.map_le`). A
+realized map is linear in barycentric coordinates, hence piecewise linear
+(`OrderedTriangulation.Realizes.isPLMap`). A map that is read as the realization of a simplicial
+map is realized by the map of vertices of the simplicial map
+(`OrderedTriangulation.realizes_of_realizationMap`), so it is piecewise linear. An equivalence of
+vertices that maps one triangulating complex onto the other gives such a piecewise-linear
+homeomorphism (`OrderedTriangulation.PLHomeomorph.ofVertexEquiv`). Products of ordered
+triangulations, whose projections, symmetry and associator are maps of this kind, are in
 `SymplecticGeometry/Topology/PL/Triangulation/Prod.lean`.
 
 The circle `AddCircle 1` is triangulated by the boundary of the standard `2`-simplex
@@ -980,12 +982,9 @@ theorem ofVertexEquiv_symm {s : OrderedTriangulation M} {t : OrderedTriangulatio
       t.K.toPreAbstractSimplicialComplex)
     (hK' : t.K.toPreAbstractSimplicialComplex.map g.symm.toEmbedding =
       s.K.toPreAbstractSimplicialComplex) :
-    ofVertexEquiv g.symm hK' = (ofVertexEquiv g hK).symm := by
-  have h := ((realizes_ofVertexEquiv g.symm hK').comp (realizes_ofVertexEquiv g hK)).eq <| by
-    rw [Equiv.symm_comp_self]
-    exact realizes_id s
-  exact DFunLike.coe_injective <|
-    Function.LeftInverse.eq_rightInverse (congrFun h) (ofVertexEquiv g hK).apply_symm_apply
+    ofVertexEquiv g.symm hK' = (ofVertexEquiv g hK).symm :=
+  DFunLike.coe_injective <| (realizes_ofVertexEquiv g.symm hK').eq <|
+    (realizes_ofVertexEquiv g hK).symm (ofVertexEquiv g hK).apply_symm_apply
 
 /-- The piecewise-linear homeomorphism given by a composite of equivalences of vertices is the
 composite of those given by the two equivalences. -/

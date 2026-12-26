@@ -5,41 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Basic
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
-public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
-import SymplecticGeometry.Geometry.Symplectic.Floer.CovariantLinearization.Continuous
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
-import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderFrozenDeriv
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.ContDiff
 
 /-!
 # Continuity of the coefficients of a cylinder frame
 
 Let `Φ : x.CylinderFrame i F` be a frame along the cylinder `i` of a thickened Floer trajectory
 `x`, and `D = ω.floerLinearization cov` Tau Ceti's covariant linearization of the Floer operator
-along that cylinder, for the structure `σ.J` along the flow line `x.flowLine i`, the
-Hamiltonian `σ.flowLineHamiltonian (x.flowLine i)` in `t` and none in `s`. This file shows that
-for each `a : F` the vector field `z ↦ D (w ↦ Φ w a) z` along the cylinder is continuous, as a map
-into the tangent bundle of `M`, for every continuous connection `cov` on `TM`. These are the
-vector fields from which `CylinderFrame.zeroOrderCoeff` is built.
-
-It is the case of `TauCeti.SmoothTwoForm.continuous_floerLinearization_tangentBundle` in which
-the vector field is the frame applied to `a`, smooth by `CylinderFrame.contMDiff`; the structure
-along the flow line is smooth in `(z, y)` by `Floer.JHSimplex.contMDiff_toEndomorphism_J_flowLine`,
-the Hamiltonian vector field in `t` by
-`Floer.JHSimplex.contMDiff_uncurry_hamiltonianVectorField_flowLineHamiltonian`, and the
-Hamiltonian vector field in `s`, that of the zero Hamiltonian, by
-`TauCeti.SmoothTwoForm.contMDiff_hamiltonianVectorField_const`.
-
-From it follows that the coefficient fields of `Sobolev/Frame/Coeff/Basic.lean` are continuous.
-At `z`, the coefficient of order zero sends `a` to `(Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a))`, with
-`Z = x.cylinderFrozenDeriv i z cov`; both vector fields are continuous into the tangent bundle
-(the second by `continuous_cylinderFrozenDeriv_apply`), and the frame reads them continuously
-(`CylinderFrame.continuous_toEquiv_symm_apply`). Since `F` is finite-dimensional, continuity
-on each vector is continuity in the operator norm (`continuous_clm_apply`), and Tau Ceti's
-`TauCeti.continuousAt_firstOrderJetCoeff` passes it to the field on jets.
+along that cylinder, as in `Sobolev/Frame/Coeff/Basic.lean`. This file records the case of
+order `0` of `Sobolev/Frame/Coeff/ContDiff.lean`: for a continuous connection `cov` on `TM`, the
+vector fields `z ↦ D (w ↦ Φ w a) z` along the cylinder are continuous into the tangent bundle,
+and the coefficient fields of the operator read in `Φ` are continuous.
 
 ## Main results
 
@@ -101,14 +77,8 @@ theorem continuous_floerLinearization (Φ : x.CylinderFrame i F)
         ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
           (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) z⟩ :
-        TangentBundle I M) := by
-  have hJ := (σ.contMDiff_toEndomorphism_J_flowLine (x.flowLine i)).of_le (m := 1) (by simp)
-  have hKt := (σ.contMDiff_uncurry_hamiltonianVectorField_flowLineHamiltonian
-    (x.flowLine i)).of_le (m := 1) (by simp)
-  have hξ := (Φ.contMDiff a).of_le (m := 1) (by simp)
-  rw [PreTrajectory.cylinderMap_def] at hξ
-  exact ω.continuous_floerLinearization_tangentBundle cov hJ
-    ((ω.contMDiff_hamiltonianVectorField_const 0).comp contMDiff_snd) hKt hξ
+        TangentBundle I M) :=
+  (Φ.contMDiff_floerLinearization (k := 0) cov a).continuous
 
 /-- **The coefficient of order zero of a frame is continuous.** For a continuous connection `cov`
 on `TM`, the coefficient of order zero `z ↦ CylinderFrame.zeroOrderCoeff Φ cov z` of the
@@ -116,42 +86,19 @@ operator read in the frame `Φ` is continuous. -/
 theorem continuous_zeroOrderCoeff (Φ : x.CylinderFrame i F)
     (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
     [ContMDiffCovariantDerivative cov 0] :
-    Continuous (Φ.zeroOrderCoeff cov) := by
-  have := Φ.finiteDimensional
-  refine continuous_clm_apply.2 fun a ↦ ?_
-  have hξ := (Φ.contMDiff a).continuous
-  rw [PreTrajectory.cylinderMap_def] at hξ
-  -- `continuous_floerLinearization` and `continuous_cylinderFrozenDeriv_apply` give their fields
-  -- over `fun z ↦ x.u (x.domain.cylinderPoint i z)`, while `continuous_toEquiv_symm_apply` asks
-  -- for fields over `x.cylinderMap i`, whose body this file does not see. The fibres depend on the
-  -- base map, so `cylinderMap_def` cannot be rewritten in place; generalizing the map moves it.
-  have hread : ∀ f : ℝ × ℝ → M, x.cylinderMap i = f → ∀ V : ∀ z, TangentSpace I (f z),
-      (Continuous fun z ↦ (⟨f z, V z⟩ : TangentBundle I M)) →
-        Continuous fun z ↦ (Φ.toEquiv z).symm (V z) := by
-    rintro f rfl V hV
-    exact Φ.continuous_toEquiv_symm_apply hV
-  simp only [zeroOrderCoeff_apply]
-  exact ((hread _ (PreTrajectory.cylinderMap_def _ i) _ (Φ.continuous_floerLinearization cov a)).add
-    (hread _ (PreTrajectory.cylinderMap_def _ i) _
-      (x.continuous_cylinderFrozenDeriv_apply i cov hξ))).congr
-    fun z ↦ (map_add _ _ _).symm
+    Continuous (Φ.zeroOrderCoeff cov) :=
+  (Φ.contDiff_zeroOrderCoeff (k := 0) cov).continuous
 
 /-- **The coefficient field of a frame for a continuous connection is continuous.** -/
 theorem continuous_frameCoeffOf (Φ : x.CylinderFrame i F)
     (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
     [ContMDiffCovariantDerivative cov 0] :
-    Continuous (Φ.frameCoeffOf cov) := by
-  have hC := Φ.continuous_zeroOrderCoeff cov
-  simp only [funext (Φ.frameCoeffOf_def cov)]
-  exact continuous_iff_continuousAt.2 fun z ↦
-    continuousAt_firstOrderJetCoeff continuousAt_const hC.continuousAt
+    Continuous (Φ.frameCoeffOf cov) :=
+  (Φ.contDiff_frameCoeffOf (k := 0) cov).continuous
 
 /-- **The coefficient field of a frame is continuous.** -/
-theorem continuous_frameCoeff (Φ : x.CylinderFrame i F) : Continuous Φ.frameCoeff := by
-  have : ContMDiffCovariantDerivative (CovariantDerivative.torsionFreeConnection I M) 0 :=
-    CovariantDerivative.contMDiffCovariantDerivative_torsionFreeConnection.of_le (by simp)
-  rw [frameCoeff_def]
-  exact Φ.continuous_frameCoeffOf _
+theorem continuous_frameCoeff (Φ : x.CylinderFrame i F) : Continuous Φ.frameCoeff :=
+  Φ.contDiff_frameCoeff.continuous
 
 end CylinderFrame
 
