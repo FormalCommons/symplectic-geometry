@@ -7,17 +7,17 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndEnergy
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.PeriodicFamily
-import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
-import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
-import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.PeriodicFamily
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartStructure
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.SecondOrder
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndEnergy
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.StationaryCutoff
+import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Geometry.Symplectic.Floer.ExponentialDecay
+import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Hamiltonian.Variation
 
 /-!
@@ -39,6 +39,10 @@ exponential decay of `u` towards `γ` (see [Salamon1999], Lecture 2).
 ## Main results
 
 * `SymplecticGeometry.Floer.exists_loopChart_floer_of_tendsto_orbit_atTop`: the statement above.
+* `Floer.exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`,
+  in that namespace:
+  if moreover `γ 0` is a nondegenerate fixed point of the time-one map, then `v`, its first and
+  its second derivatives are at most `C e^{-κ s}` for `s` large, for some `κ > 0`.
 
 The proof assembles results of the library: the inversion of the chart family along the end,
 `SymplecticGeometry.exists_contDiffOn_eq_apply_of_tendsto_atTop`; Floer's equation and the energy
@@ -46,6 +50,19 @@ density in the charts, `SymplecticGeometry.Floer.isComplexLinearMap_perturbedFDe
 and `SymplecticGeometry.Floer.floerEnergyDensity_loopChart`; the finite energy of the end,
 `SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames`; and the structure
 at `0`, `SymplecticGeometry.IsUnitaryLoopFrame.transport_symm_apply_eq_I_smul`.
+
+The decay follows from Tau Ceti's vector-space theorem
+`TauCeti.SymplecticForm.exists_pos_eventually_norm_sub_add_norm_fderiv_sub_smulRight_le_exp`,
+applied to `v` on a small closed ball `K` about `0` with the structure
+`SymplecticGeometry.Floer.loopChartAlmostComplexStructure`, tamed on `K`; the second derivatives
+then follow from `SymplecticGeometry.Floer.exists_norm_fderiv_fderiv_le_exp_of_floer`. Tau Ceti's
+theorem wants a Hamiltonian smooth on all of `ℝ × F`, so `H_t ∘ κ t - K_t` is first cut off by
+`TauCeti.SymplecticForm.exists_contDiff_eqOn_ball_forall_periodic_eq_zero`, which also leaves `0`
+as its only periodic orbit in `K`, isolated and nondegenerate. The nondegeneracy of `0` that this
+asks for is that of `γ`, carried to the charts by
+`SymplecticGeometry.Floer.isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart` for a first
+cutoff of `H_t ∘ κ t - K_t` by a bump function. The orbit that Tau Ceti's theorem gives is `0`,
+since `v` tends to `0`.
 
 ## References
 
