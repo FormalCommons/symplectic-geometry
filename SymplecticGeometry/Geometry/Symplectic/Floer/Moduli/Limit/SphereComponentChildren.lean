@@ -29,10 +29,10 @@ converge, this file finds one subsequence along which each child falls in one of
   and the limit of its values is the value of the root sphere of `T` at `q`;
 * its point tends to a bubbling point of the affine chart, and the child is placed in a level or
   a neck of the tree grafted there, as
-  `exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z`
+  `exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_bubblingZ`
   (`BubblingPointChildren.lean`) says;
 * its point tends to a bubbling point of the chart at `∞`, and the child is placed as
-  `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z`
+  `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_bubblingZ`
   says.
 
 ## Proof
@@ -51,8 +51,9 @@ the bubbling points, the values of `a ν` converge to `L.w₀`
 `SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_invChart_symm`, `MovingPoint.lean`), and
 since every child of the root of `T` sits at a bubbling point, `q` is not the point of one. At a
 bubbling point, the children are placed by
-`exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z` and
-`exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z` (`BubblingPointChildren.lean`).
+`exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_bubblingZ` and
+`exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_bubblingZ`
+(`BubblingPointChildren.lean`).
 
 ## Main results
 
@@ -175,21 +176,19 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
             (v k) ∧
           Tendsto (fun n ↦ equivRealProdCLM (affineChart (y k (φ n)))) atTop
             (𝓝 (T.w (fB z (SB z).root))) := by
-  obtain ⟨δA, hδA, hA⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z σ
+  obtain ⟨δA, hδA, hA⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_bubblingZ σ
     (γx := γx) (γy := γy) (β := β) he he_inj
-  obtain ⟨δB, hδB, hB⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z σ
+  obtain ⟨δB, hδB, hB⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_bubblingZ σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨fun b ↦ min (δA b) (δB b), fun b ↦ lt_min (hδA b) (hδB b), fun x a κ _ b hab g hg g'
     hg' v hv δ η L hη hL0 T u hu SA hSAb hSAa fA hfA SB hSBb hSBa fB hfBr hfB
     hTr ↦ ?_⟩
   -- The trees at the bubbling points of the chart at `∞`, as
-  -- `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z` takes them.
+  -- `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_bubblingZ` takes them.
   have hSB (z : L.atInfty.bubblingZ) :=
-    hB hab hg hg' hv L (hη.trans_le (min_le_right _ _))
-      (ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ z.property)
+    hB hab hg hg' hv L (hη.trans_le (min_le_right _ _)) z.property
       (SphereBubbleTreeLimit.equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL0 z.property)
-      (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property) T (SB z) (hSBb _)
-      (hSBa _) (hfBr _) (hfB _)
+      T (SB z) (hSBb _) (hSBa _) (hfBr _) (hfB _)
   refine ⟨fun z ↦ (hSB z).1, fun y hy ↦ ?_⟩
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   have hind : IsInducing e := (he.continuous.isClosedEmbedding he_inj).isInducing
@@ -211,20 +210,14 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
     · exact .inr (.inr (.inr ⟨z, hz.comp hχ', hp.comp hχ', hc.comp hχ'⟩))
   -- The children whose points tend to `q` along `ψ`, by the place of `q`.
   have hq := (L.compStrictMono hψ).eq_infty_or_exists_mem_Z_or_tendsto_sphereMap hind hL0 q
-  -- `(L.compStrictMono hψ).affine` is `L.affine.compStrictMono hψ` only up to the definitional
-  -- equality of their sequences of maps, so `compStrictMono_affine` cannot be rewritten here;
-  -- these equalities are stated with the expected types.
-  have hZA : (L.compStrictMono hψ).affine.bubblingZ = L.affine.bubblingZ :=
-    L.affine.compStrictMono_bubblingZ hψ
-  have hZB : (L.compStrictMono hψ).atInfty.bubblingZ = L.atInfty.bubblingZ :=
-    L.atInfty.compStrictMono_bubblingZ hψ
-  rw [hZA, hZB] at hq
+  simp only [SphereBubbleTreeLimit.compStrictMono_b₀, SphereBubbleTreeLimit.compStrictMono_r,
+    SphereBubbleTreeLimit.compStrictMono_w₀, SphereBubbleTreeLimit.compStrictMono_affine,
+    SphereBubbleTreeLimit.compStrictMono_atInfty, ChartBubbleTreeLimit.compStrictMono_bubblingZ]
+    at hq
   rcases hq with rfl | ⟨z, hz, rfl⟩ | ⟨z, hz, rfl⟩ | ⟨w, rfl, hwA, hwB, hw⟩
   · exact ⟨id, strictMono_id, fun k hk ↦ .inl hk⟩
-  · obtain ⟨ψ', hψ', H⟩ := hA hab hg hg' hv L (hη.trans_le (min_le_left _ _))
-      (ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz)
-      (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz) T (SA ⟨z, hz⟩) (hSAb _) (hSAa _)
-      (hfA _) hy hψ
+  · obtain ⟨ψ', hψ', H⟩ := hA hab hg hg' hv L (hη.trans_le (min_le_left _ _)) hz T
+      (SA ⟨z, hz⟩) (hSAb _) (hSAa _) (hfA _) hy hψ
     exact ⟨ψ', hψ', fun k hk ↦
       .inr (.inr (.inl ⟨⟨z, hz⟩, hk.comp hψ'.tendsto_atTop, H k hk⟩))⟩
   · obtain ⟨ψ', hψ', H⟩ := (hSB ⟨z, hz⟩).2 hy hψ

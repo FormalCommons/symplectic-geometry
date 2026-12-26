@@ -142,7 +142,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
       ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ A : GL (Fin 2) ℂ, ∀ z, c z = A • (z : OnePoint ℂ)) →
       ∀ ⦃δ η : ℝ⦄ ⦃v₀ : ℂ → M⦄ ⦃ρ : ℝ⦄ (L : ChartBubbleTreeLimit ω J₀ e δ η
         (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (c (equivRealProdCLM.symm y)))) v₀ ρ),
-      η < δ₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.Z → z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
+      η < δ₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.bubblingZ →
       ∀ (T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
           (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (c (equivRealProdCLM.symm y))))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.m z)),
@@ -159,7 +159,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
   obtain ⟨δ₂, hδ₂, hpar⟩ :=
     JHSimplex.exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint σ he he_inj J₀ 2
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun x a κ _ b hab g hg g' hg' v hv c hc δ η v₀ ρ L hη z hz
-    hzρ T hTb hTa y hyz hy ↦ ?_⟩
+    T hTb hTa y hyz hy ↦ ?_⟩
   -- The values of `a` at the point of a child converge to the limit of the child.
   have hva (k : κ) : Tendsto (fun ν ↦ (x ν).sphereMap (a ν).property
       (g ν (c (equivRealProdCLM.symm (y k ν))))) atTop (𝓝 (v k)) :=
@@ -175,10 +175,11 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
     ((x (φ m)).isPseudoholomorphic_sphereMap (a (φ m)).property).comp (hg (φ m))
   exact T.exists_strictMono_level_and_eq_sphere hind hTb hTa hyz hva
     (fun φ hφ T' hT' _ hy' hr ↦ hroot (w := fun m p ↦ (x (φ m)).sphereMap (a (φ m)).property
-      (g (φ m) p)) (hw φ) (hhol φ) hc (L.compStrictMono hφ) (hη.trans_le (min_le_left _ _)) hz
-      hzρ T' hT' hy' hr)
+      (g (φ m) p)) (hw φ) (hhol φ) hc (L.compStrictMono hφ) (hη.trans_le (min_le_left _ _))
+      (by rwa [ChartBubbleTreeLimit.compStrictMono_bubblingZ]) T' hT' hy' hr)
     (fun φ _ T' hT' _ _ hij _ hi hj ↦ hpar (w := fun m p ↦ (x (φ m)).sphereMap (a (φ m)).property
-      (g (φ m) p)) (hw φ) (hhol φ) hc (hη.trans_le (min_le_right _ _)) (L.subset_ball hz) T' hT'
+      (g (φ m) p)) (hw φ) (hhol φ) hc (hη.trans_le (min_le_right _ _))
+      (L.subset_ball (ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz)) T' hT'
       hij hi hj)
 
 end SymplecticGeometry.Floer.Trajectory

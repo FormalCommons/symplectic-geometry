@@ -138,7 +138,7 @@ theorem hasAttachedBubbleTree_iff : HasAttachedBubbleTree ω J e η u z m p ↔
 increasing `χ`: the tree read along `χ` (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`).
 -/
 theorem HasAttachedBubbleTree.comp_strictMono (h : HasAttachedBubbleTree ω J e η u z m p)
-    {χ : ℕ → ℕ} (hχ : StrictMono χ) : HasAttachedBubbleTree ω J e η (u ∘ χ) z m p := by
+    {χ : ℕ → ℕ} (hχ : StrictMono χ) : HasAttachedBubbleTree ω J e η (fun k ↦ u (χ k)) z m p := by
   have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
   obtain ⟨T, hTb, hTs, hTa, hTr⟩ := hasAttachedBubbleTree_iff.1 h
   exact hasAttachedBubbleTree_iff.2 ⟨T.compStrictMono hχ hP,
@@ -407,7 +407,8 @@ variable {J : SmoothAlmostComplexStructure I M} {e : M → F} {δ η : ℝ} {u :
 `ChartBubbleTreeLimit` of the maps `u k` gives one of the `u (χ k)`, with the same bubbling
 points and masses, the trees read along `χ`
 (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`). -/
-@[expose] def compStrictMono : ChartBubbleTreeLimit ω J e δ η (u ∘ χ) w ρ where
+@[expose] def compStrictMono :
+    ChartBubbleTreeLimit ω J e δ η (fun k ↦ u (χ k)) w ρ where
   Z := L.Z
   m := L.m
   subset_ball := L.subset_ball

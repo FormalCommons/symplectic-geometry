@@ -605,6 +605,23 @@ theorem IsSuccChart.pr_readStable_snd_last_eq
     (hs.hasChainExitGraphs.apply_eq q.1 (mem_paramCube.1 hq).1 q.2.1 (mem_paramCube.1 hq).2.1
       q.2.2 (by rw [r_updateBox_self]; exact (mem_paramCube.1 hq).2.2))
 
+/-- For a step through box `k + 1` whose set `S'` lies over `S`, and for `a' ≤ a`: every value
+`P' q` of the step on its cube `[0, a']^(k + 2) × S' × closedBall 0 r'` continues a value
+`P (Fin.init q.1, q.2.1.1, v)` of the chart before the step at a point of the larger cube
+`[0, a]^(k + 1) × S × closedBall 0 (D.r k)`. This is the field `exists_init_eq` together with the
+membership of that point. -/
+theorem IsSuccChart.exists_mem_paramCube_init_eq
+    (hs : D.IsSuccChart Γ k ρ₂ r' T z S P A m μ h pr S' G' δ₁' τ₁ a' T₁ Γ' h₁ P' ε' ν) {a : ℝ}
+    (ha'a : a' ≤ a) (hS' : S' ⊆ Prod.fst ⁻¹' S) :
+    ∀ q ∈ (paramCube (Icc 0 a') S' r' : Set (_ × _ × (D.B (k + 1)).unstable)),
+    ∃ v, (Fin.init q.1, q.2.1.1, v) ∈ paramCube (Icc 0 a) S (D.r k) ∧
+      (P' q).1 = (P (Fin.init q.1, q.2.1.1, v)).1 ∧
+        Fin.init (P' q).2.2 = (P (Fin.init q.1, q.2.1.1, v)).2.2 := fun q hq ↦ by
+  obtain ⟨v, hv, hfst, hinit⟩ := hs.exists_init_eq q hq
+  obtain ⟨hτ, hy, -⟩ := mem_paramCube.1 hq
+  exact ⟨v, mk_mem_paramCube.2 ⟨mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a')
+    (fun _ ↦ Icc_subset_Icc_right ha'a) hτ, hS' hy, hv⟩, hfst, hinit⟩
+
 end IsSuccChart
 
 /-- **The step of the gluing through one more box, as a parametrization of the next chains, with
