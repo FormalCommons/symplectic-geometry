@@ -36,6 +36,9 @@ induction that adds the closed stratum of `s`.
   subcomplex of a proper stratum `t`, `glueVertexEquiv` is `ρ t ht`, whichever such `t` is taken.
 * `SymplecticGeometry.PLCell.PLTriangulation.coe_e_vertex_glueVertexEquiv_apply`: a vertex and its
   image under `glueVertexEquiv` give the same point of `X`.
+* `SymplecticGeometry.PLCell.PLTriangulation.coe_glueVertexEquiv_symm_apply`,
+  `SymplecticGeometry.PLCell.PLTriangulation.coe_e_vertex_glueVertexEquiv_symm_apply`: the same
+  for the inverse of `glueVertexEquiv` and the inverses `(ρ t ht).symm`.
 
 ## References
 
@@ -88,41 +91,25 @@ theorem coe_e_vertex_symm_apply_eq_coe_e_vertex {t : (X.face s).Idx} (ht : t < �
       (S.triangulation.e (vertex _ (v : S.triangulation.ι))).val := by
   rw [coe_e_vertex_eq_coe_e_vertex_apply ρ hρ ht, Equiv.apply_symm_apply]
 
-/-- A vertex of the boundary of the face lies in the subcomplex of a proper stratum. -/
-private theorem exists_lt_top_mem_vertices_subcomplex
-    (v : (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices) :
-    ∃ t < ⊤, (v : T.triangulation.ι) ∈ (T.subcomplex t).vertices :=
-  (T.mem_lowerSetSubcomplex_iff.mp (mem_vertices.mp v.property)).imp fun _ h =>
-    ⟨LowerSet.mem_Iio_iff.mp h.1, mem_vertices.mpr h.2⟩
-
-/-- A vertex of the subcomplex of `S` over the strata below `s` lies in the subcomplex of a
-stratum below `s`. -/
-private theorem exists_lt_mem_vertices_subcomplex
-    (v : (S.lowerSetSubcomplex (LowerSet.Iio s)).vertices) :
-    ∃ t < s, (v : S.triangulation.ι) ∈ (S.subcomplex t).vertices :=
-  (S.mem_lowerSetSubcomplex_iff.mp (mem_vertices.mp v.property)).imp fun _ h =>
-    ⟨LowerSet.mem_Iio_iff.mp h.1, mem_vertices.mpr h.2⟩
-
 /-- The vertex of `S` that `ρ` assigns to a vertex of the boundary of the face, through the
 subcomplex of a proper stratum chosen to contain it. -/
 private def glueVertexEquivFun (v : (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices) :
     (S.lowerSetSubcomplex (LowerSet.Iio s)).vertices :=
-  have h := exists_lt_top_mem_vertices_subcomplex v
-  let u := ρ h.choose h.choose_spec.1 ⟨v, h.choose_spec.2⟩
-  ⟨u, mem_vertices.mpr (S.mem_lowerSetSubcomplex_iff.mpr
-    ⟨_, LowerSet.mem_Iio_iff.mpr (Subtype.coe_lt_coe.mpr h.choose_spec.1),
-      mem_vertices.mp u.property⟩)⟩
+  have h := T.mem_vertices_lowerSetSubcomplex_iff.mp v.property
+  have ht := LowerSet.mem_Iio_iff.mp h.choose_spec.1
+  let u := ρ h.choose ht ⟨v, h.choose_spec.2⟩
+  ⟨u, S.mem_vertices_lowerSetSubcomplex_iff.mpr
+    ⟨_, LowerSet.mem_Iio_iff.mpr (Subtype.coe_lt_coe.mpr ht), u.property⟩⟩
 
 /-- The vertex of `T` that the inverses of `ρ` assign to a vertex of `S` over the strata below
 `s`, through the subcomplex of a stratum below `s` chosen to contain it. -/
 private def glueVertexEquivInvFun (v : (S.lowerSetSubcomplex (LowerSet.Iio s)).vertices) :
     (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices :=
-  have h := exists_lt_mem_vertices_subcomplex v
-  have ht : (⟨h.choose, h.choose_spec.1.le⟩ : (X.face s).Idx) < ⊤ :=
-    Subtype.coe_lt_coe.mp h.choose_spec.1
+  have h := S.mem_vertices_lowerSetSubcomplex_iff.mp v.property
+  have ht : (⟨h.choose, (LowerSet.mem_Iio_iff.mp h.choose_spec.1).le⟩ : (X.face s).Idx) < ⊤ :=
+    Subtype.coe_lt_coe.mp (LowerSet.mem_Iio_iff.mp h.choose_spec.1)
   let u := (ρ _ ht).symm ⟨v, h.choose_spec.2⟩
-  ⟨u, mem_vertices.mpr (T.mem_lowerSetSubcomplex_iff.mpr
-    ⟨_, LowerSet.mem_Iio_iff.mpr ht, mem_vertices.mp u.property⟩)⟩
+  ⟨u, T.mem_vertices_lowerSetSubcomplex_iff.mpr ⟨_, LowerSet.mem_Iio_iff.mpr ht, u.property⟩⟩
 
 include hρ in
 /-- `glueVertexEquivFun` keeps points. -/
@@ -152,12 +139,10 @@ def glueVertexEquiv :
       (S.lowerSetSubcomplex (LowerSet.Iio s)).vertices where
   toFun := glueVertexEquivFun ρ
   invFun := glueVertexEquivInvFun ρ
-  left_inv v := Subtype.ext <| vertex_injective _ <| T.triangulation.e.injective <|
-    Subtype.val_injective <|
-      (coe_e_vertex_glueVertexEquivInvFun ρ hρ _).trans (coe_e_vertex_glueVertexEquivFun ρ hρ v)
-  right_inv v := Subtype.ext <| vertex_injective _ <| S.triangulation.e.injective <|
-    Subtype.val_injective <|
-      (coe_e_vertex_glueVertexEquivFun ρ hρ _).trans (coe_e_vertex_glueVertexEquivInvFun ρ hρ v)
+  left_inv v := Subtype.ext <| T.triangulation.e_vertex_injective <| Subtype.val_injective <|
+    (coe_e_vertex_glueVertexEquivInvFun ρ hρ _).trans (coe_e_vertex_glueVertexEquivFun ρ hρ v)
+  right_inv v := Subtype.ext <| S.triangulation.e_vertex_injective <| Subtype.val_injective <|
+    (coe_e_vertex_glueVertexEquivFun ρ hρ _).trans (coe_e_vertex_glueVertexEquivInvFun ρ hρ v)
 
 /-- **A vertex and its image under `glueVertexEquiv` give the same point of `X`.** -/
 theorem coe_e_vertex_glueVertexEquiv_apply
@@ -167,15 +152,34 @@ theorem coe_e_vertex_glueVertexEquiv_apply
   rw [glueVertexEquiv, Equiv.coe_fn_mk]
   exact coe_e_vertex_glueVertexEquivFun ρ hρ v
 
+/-- **A vertex and its image under the inverse of `glueVertexEquiv` give the same point of
+`X`.** -/
+theorem coe_e_vertex_glueVertexEquiv_symm_apply
+    (v : (S.lowerSetSubcomplex (LowerSet.Iio s)).vertices) :
+    (T.triangulation.e (vertex _ ((glueVertexEquiv ρ hρ).symm v : T.triangulation.ι))).val =
+      (S.triangulation.e (vertex _ (v : S.triangulation.ι))).val := by
+  rw [← coe_e_vertex_glueVertexEquiv_apply ρ hρ, Equiv.apply_symm_apply]
+
 /-- **`glueVertexEquiv` agrees with each `ρ t ht`.** On a vertex `v` of the boundary of the face
 that is a vertex of the subcomplex of a proper stratum `t`, `glueVertexEquiv` is `ρ t ht`, for
 every such `t`: both give vertices of `S` at the point of `X` that `v` gives. -/
 theorem coe_glueVertexEquiv_apply (v : (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices)
     {t : (X.face s).Idx} (ht : t < ⊤) (hv : (v : T.triangulation.ι) ∈ (T.subcomplex t).vertices) :
     (glueVertexEquiv ρ hρ v : S.triangulation.ι) = ρ t ht ⟨v, hv⟩ :=
-  vertex_injective _ <| S.triangulation.e.injective <| Subtype.val_injective <|
+  S.triangulation.e_vertex_injective <| Subtype.val_injective <|
     (coe_e_vertex_glueVertexEquiv_apply ρ hρ v).trans <|
       coe_e_vertex_eq_coe_e_vertex_apply ρ hρ ht ⟨v, hv⟩
+
+/-- **The inverse of `glueVertexEquiv` agrees with the inverse of each `ρ t ht`.** On a vertex `v`
+of `S` over the strata below `s` that is a vertex of the subcomplex of a proper stratum `t` of the
+face, the inverse of `glueVertexEquiv` is `(ρ t ht).symm`, for every such `t`. -/
+theorem coe_glueVertexEquiv_symm_apply (v : (S.lowerSetSubcomplex (LowerSet.Iio s)).vertices)
+    {t : (X.face s).Idx} (ht : t < ⊤)
+    (hv : (v : S.triangulation.ι) ∈ (S.subcomplex t.val).vertices) :
+    ((glueVertexEquiv ρ hρ).symm v : T.triangulation.ι) = (ρ t ht).symm ⟨v, hv⟩ :=
+  T.triangulation.e_vertex_injective <| Subtype.val_injective <|
+    (coe_e_vertex_glueVertexEquiv_symm_apply ρ hρ v).trans <|
+      (coe_e_vertex_symm_apply_eq_coe_e_vertex ρ hρ ht ⟨v, hv⟩).symm
 
 end PLTriangulation
 

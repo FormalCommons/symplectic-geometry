@@ -689,6 +689,12 @@ theorem mem_lowerSetSubcomplex_iff {D : LowerSet I} {σ : Finset T.triangulation
     σ ∈ T.lowerSetSubcomplex D ↔ ∃ s ∈ D, σ ∈ T.subcomplex s := by
   simp [lowerSetSubcomplex_def]
 
+/-- A vertex lies in the subcomplex over a lower set `D` exactly when it is a vertex of the
+subcomplex of some stratum in `D`. -/
+theorem mem_vertices_lowerSetSubcomplex_iff {D : LowerSet I} {v : T.triangulation.ι} :
+    v ∈ (T.lowerSetSubcomplex D).vertices ↔ ∃ s ∈ D, v ∈ (T.subcomplex s).vertices := by
+  simp [PreAbstractSimplicialComplex.mem_vertices]
+
 /-- The subcomplex over a lower set is a subcomplex of the triangulating complex. -/
 theorem lowerSetSubcomplex_le (D : LowerSet I) :
     T.lowerSetSubcomplex D ≤ T.triangulation.K.toPreAbstractSimplicialComplex :=
