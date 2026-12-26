@@ -55,6 +55,9 @@ and the composed centres of a level whose root converges to `z` tend to `z`
 
 ## Main results
 
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit.isLevelOrNeckLimit`: points
+  placed in the levels of `S` with maps that `f` carries to the spheres of `T` are placed in `T`
+  through `f`;
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_mem_Z`:
   the three cases for a bubbling point of a chart limit read through any Möbius chart;
 * `exists_pos_forall_exists_strictMono_comp_level_of_mem_Z`: the same along a further
