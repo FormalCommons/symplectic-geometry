@@ -292,12 +292,29 @@ points `boundaryPLHomeomorphLowerSetIio` and the identity of the strata. It and 
 the vertices, the triangulating complex and the subcomplexes of the strata
 (`StratifiedPLTriangulation.map_subcomplex`), carry the triangulation along the identity of
 points (`StratifiedPLTriangulation.map_triangulation`), and keep chain-stratified triangulations
-chain-stratified (`StratifiedPLTriangulation.isChainStratified_map_iff`). The body is exposed so
-that the lemmas about `StratifiedPLTriangulation.mapEquiv` apply to it. -/
-@[expose]
+chain-stratified (`StratifiedPLTriangulation.isChainStratified_map_iff`): `equivLowerSetIio_apply`
+and `equivLowerSetIio_symm_apply` unfold it to `StratifiedPLTriangulation.map`. -/
 def equivLowerSetIio : X.BoundaryPLTriangulation ≃ X.LowerSetPLTriangulation (LowerSet.Iio ⊤) :=
   StratifiedPLTriangulation.mapEquiv X.boundaryPLHomeomorphLowerSetIio (OrderIso.refl X.Idx)
     X.stratum_boundaryPLHomeomorphLowerSetIio_apply
+
+/-- `equivLowerSetIio` transports a triangulation along `boundaryPLHomeomorphLowerSetIio` and the
+identity of the strata. -/
+@[simp]
+theorem equivLowerSetIio_apply (T : X.BoundaryPLTriangulation) :
+    equivLowerSetIio T = StratifiedPLTriangulation.map T X.boundaryPLHomeomorphLowerSetIio
+      (OrderIso.refl X.Idx) X.stratum_boundaryPLHomeomorphLowerSetIio_apply :=
+  StratifiedPLTriangulation.mapEquiv_apply ..
+
+/-- The inverse of `equivLowerSetIio` transports a triangulation along the inverse of
+`boundaryPLHomeomorphLowerSetIio` and the identity of the strata. -/
+@[simp]
+theorem equivLowerSetIio_symm_apply (T : X.LowerSetPLTriangulation (LowerSet.Iio ⊤)) :
+    equivLowerSetIio.symm T =
+      StratifiedPLTriangulation.map T X.boundaryPLHomeomorphLowerSetIio.symm
+      (OrderIso.refl X.Idx).symm (OrderedTriangulation.PLHomeomorph.stratum_symm_apply
+        X.stratum_boundaryPLHomeomorphLowerSetIio_apply) :=
+  StratifiedPLTriangulation.mapEquiv_symm_apply ..
 
 end BoundaryPLTriangulation
 
