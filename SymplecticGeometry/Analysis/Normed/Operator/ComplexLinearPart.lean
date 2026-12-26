@@ -16,6 +16,7 @@ import TauCeti.LinearAlgebra.Complex.Module
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Algebra.Ring.Hom
 import TauCeti.Analysis.Normed.Module.RCLike.Basic
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
 # Complex-linear and complex-antilinear parts of an operator: bounds, scalars, smoothness
@@ -74,7 +75,13 @@ and each vanishes on the maps of the other kind
 (`TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_eq_zero`,
 `TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero`), so a map of the
 first kind is its own complex-linear part
-(`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_eq`). Both parts commute
+(`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_eq`). More generally, if `F` is
+complex linear for `J` and some `J₁` with `J₁ ∘L J₁ = -1`, its complex-linear part for `J` and
+another `J₂` is `(1 + ½ (J₁ - J₂) J₁) F`
+(`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_eq_comp`); so on a complete `W`
+it is invertible when `F` is and `‖(J₁ - J₂) ∘L J₁‖ < 2`, by Mathlib's Neumann series
+`isUnit_one_sub_of_norm_lt_one`
+(`TauCeti.IsComplexLinear.isInvertible_complexLinearPartContinuousLinearMap`). Both parts commute
 with composition, on either side, with a map that is complex linear for the structures there
 (`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_comp`,
 `TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_comp` and their `_comp_right`
@@ -522,6 +529,37 @@ theorem IsComplexLinear.complexLinearPartContinuousLinearMap_eq {J : V →L[ℝ]
     (hJ' : J' ∘L J' = -1) : complexLinearPartContinuousLinearMap J J' F = F := by
   simpa [h.complexAntilinearPartContinuousLinearMap_eq_zero hJ'] using
     complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply J J' F
+
+/-- A map `F` that is complex linear for `J` and `J₁`, where `J₁ ∘L J₁ = -1`, has continuous
+complex-linear part `(1 + ½ (J₁ - J₂) J₁) F` for `J` and any endomorphism `J₂` of `W`. -/
+theorem IsComplexLinear.complexLinearPartContinuousLinearMap_eq_comp {J : V →L[ℝ] V}
+    {J₁ J₂ : W →L[ℝ] W} {F : V →L[ℝ] W}
+    (h : IsComplexLinear (J : V →ₗ[ℝ] V) (J₁ : W →ₗ[ℝ] W) (F : V →ₗ[ℝ] W))
+    (hJ₁ : J₁ ∘L J₁ = -1) :
+    complexLinearPartContinuousLinearMap J J₂ F = (1 + (2⁻¹ : ℝ) • ((J₁ - J₂) ∘L J₁)) ∘L F := by
+  ext v
+  have hv : J₁ (J₁ (F v)) = -F v := by
+    simpa using congr($hJ₁ (F v))
+  have hJv : F (J v) = J₁ (F v) := h.apply v
+  rw [complexLinearPartContinuousLinearMap_apply_apply, complexLinearPart_apply]
+  simp [hJv, hv]
+  module
+
+/-- Let `F` be invertible and complex linear for `J` and `J₁`, where `J₁ ∘L J₁ = -1`, and let `J₂`
+be an endomorphism of the complete space `W` with `‖(J₁ - J₂) ∘L J₁‖ < 2`. Then the continuous
+complex-linear part of `F` for `J` and `J₂` is invertible. -/
+theorem IsComplexLinear.isInvertible_complexLinearPartContinuousLinearMap [CompleteSpace W]
+    {J : V →L[ℝ] V} {J₁ J₂ : W →L[ℝ] W} {F : V →L[ℝ] W}
+    (h : IsComplexLinear (J : V →ₗ[ℝ] V) (J₁ : W →ₗ[ℝ] W) (F : V →ₗ[ℝ] W))
+    (hJ₁ : J₁ ∘L J₁ = -1) (hF : F.IsInvertible) (hJ₂ : ‖(J₁ - J₂) ∘L J₁‖ < 2) :
+    (complexLinearPartContinuousLinearMap J J₂ F).IsInvertible := by
+  rw [h.complexLinearPartContinuousLinearMap_eq_comp hJ₁]
+  refine ContinuousLinearMap.IsInvertible.comp ?_ hF
+  have hlt : ‖-((2⁻¹ : ℝ) • ((J₁ - J₂) ∘L J₁))‖ < 1 := by
+    rw [norm_neg, norm_smul, Real.norm_of_nonneg (by norm_num)]
+    linarith
+  simpa [sub_neg_eq_add, ContinuousLinearMap.isInvertible_iff_isUnit] using
+    isUnit_one_sub_of_norm_lt_one hlt
 
 /-- A map that is complex antilinear for `J` and `J'` has zero continuous complex-linear part,
 when `J'` squares to `-1`. -/

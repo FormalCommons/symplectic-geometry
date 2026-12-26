@@ -12,10 +12,12 @@ public import TauCeti.Geometry.Manifold.Instances.Sigma
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Geometry.Manifold.ContMDiff.NormedSpace
+import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.CoordChange
 import TauCeti.Geometry.Manifold.MFDeriv.Coordinates
@@ -104,7 +106,12 @@ trivialization `Φ₀` in the atlas of the tangent bundle rather than only in th
 point, is `Cᵐ` for `m + 1 ≤ n` on the points that `f` sends to the base set of `Φ₀`
 (`ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv`). Its proof adapts that of Tau
 Ceti's `ContMDiffAt.mfderiv_inTangentCoordinates`, which it applies near each point `y₁`, and
-then changes trivialization from the one at `f y₁` to `Φ₀`.
+then changes trivialization from the one at `f y₁` to `Φ₀`. For a map `f` from an open subset of
+a product `G × E'`, the same holds for its differential along the second factor, the
+differential of `y ↦ f (x, y)`
+(`ContMDiffOn.contDiffAt_continuousLinearMapAt_comp_mfderiv_prodMk_right`), since that is the
+differential of `f` composed with the inclusion of `E'`
+(`MDifferentiableAt.mfderiv_comp_prodMk_right`).
 
 The same holds for a section along a map out of a disjoint union, read along a map from a
 finite-dimensional normed space. Let `s z : T_z D →L T_{u z} M` be a section along a map
@@ -511,6 +518,32 @@ theorem _root_.ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv {f : E'
       (congrArg _ (Φ₁.continuousLinearMapAt_apply_of_mem 𝕜 hy₁' _).symm)
   exact ((contMDiffAt_iff_contDiffAt.1 (hC.clm_comp hA)).congr_of_eventuallyEq
     heq).contDiffWithinAt
+
+/-- Let `f` be a `Cⁿ` map from an open subset `s` of a product `G × E'` of normed spaces into a
+manifold `M`, and `m + 1 ≤ n`. Read in a trivialization `Φ₀` in the atlas of the tangent bundle of
+`M`, the differential of `f` along the second factor,
+`p ↦ Φ₀ (f p) ∘ d (f (p.1, ·))_{p.2} : E' →L E`, is `C^m` at each point of `s` that `f` sends to
+the base set of `Φ₀`. -/
+theorem _root_.ContMDiffOn.contDiffAt_continuousLinearMapAt_comp_mfderiv_prodMk_right
+    {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G] {f : G × E' → M} {s : Set (G × E')}
+    (hf : ContMDiffOn (𝓘(𝕜, G).prod 𝓘(𝕜, E')) I n f s) (hmn : m + 1 ≤ n) (hs : IsOpen s)
+    (Φ₀ : Trivialization E (π E (TangentSpace I : M → Type _))) [MemTrivializationAtlas Φ₀]
+    {p₀ : G × E'} (hp₀ : p₀ ∈ s) (hb : f p₀ ∈ Φ₀.baseSet) :
+    ContDiffAt 𝕜 m (fun p : G × E' ↦ (Φ₀.continuousLinearMapAt 𝕜 (f p) ∘L
+      mfderiv 𝓘(𝕜, E') I (fun y ↦ f (p.1, y)) p.2 : E' →L[𝕜] E)) p₀ := by
+  have hbase : ∀ᶠ p in 𝓝 p₀, f p ∈ Φ₀.baseSet :=
+    (hf.contMDiffAt (hs.mem_nhds hp₀)).continuousAt.eventually (Φ₀.open_baseSet.mem_nhds hb)
+  have h := (contMDiffOn_prod_modelWithCornersSelf_iff.1 hf
+    ).contDiffOn_continuousLinearMapAt_comp_mfderiv hmn hs Φ₀
+  refine ((h.contDiffAt (Filter.inter_mem (hs.mem_nhds hp₀) hbase)).clm_comp
+    (contDiffAt_const (c := ContinuousLinearMap.inr 𝕜 G E'))).congr_of_eventuallyEq ?_
+  filter_upwards [hs.mem_nhds hp₀] with ⟨x, y⟩ hp
+  -- the differential of `f (x, ·)` is that of `f` along the second factor
+  have hd : MDifferentiableAt (𝓘(𝕜, G).prod 𝓘(𝕜, E')) I f (x, y) :=
+    (hf.contMDiffAt (hs.mem_nhds hp)).mdifferentiableAt
+      (ne_of_gt (lt_of_lt_of_le (by simp) hmn))
+  rw [hd.mfderiv_comp_prodMk_right, mfderiv_prod_modelWithCornersSelf_source]
+  exact (ContinuousLinearMap.comp_assoc _ _ _).symm
 
 
 /-- Let `D : κ → Type*` be a family of manifolds, `u : (Σ i, D i) → M` a map, and
