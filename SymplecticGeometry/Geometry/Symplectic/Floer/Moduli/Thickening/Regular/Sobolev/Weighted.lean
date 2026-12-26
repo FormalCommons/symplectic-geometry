@@ -467,6 +467,18 @@ theorem IsAdmissibleWeight.exists_norm_deriv_le {Φ : ∀ i, x.CylinderFrame i F
     (eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩)
     (eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩)
 
+/-- The derivative of an admissible weight of rate `δ` tends to `δ` at `+∞`. -/
+theorem IsAdmissibleWeight.tendsto_deriv_atTop {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
+    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : Tendsto (deriv κ) atTop (𝓝 δ) := by
+  obtain ⟨R, hR⟩ := h.exists_deriv_eq
+  exact tendsto_const_nhds.congr' (eventually_atTop.2 ⟨R, fun s hs ↦ ((hR s).2 hs).symm⟩)
+
+/-- The derivative of an admissible weight of rate `δ` tends to `-δ` at `-∞`. -/
+theorem IsAdmissibleWeight.tendsto_deriv_atBot {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
+    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : Tendsto (deriv κ) atBot (𝓝 (-δ)) := by
+  obtain ⟨R, hR⟩ := h.exists_deriv_eq
+  exact tendsto_const_nhds.congr' (eventually_atBot.2 ⟨-R, fun s hs ↦ ((hR s).1 hs).symm⟩)
+
 open MeasureTheory NodalGluing
 open scoped ContDiff ENNReal Manifold TauCeti.ComplexManifold VectorBundle.ComplexToReal
 
