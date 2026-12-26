@@ -10,7 +10,15 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.Unit
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndEnergy
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.PeriodicFamily
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartStructure
+import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.SecondOrder
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.StationaryCutoff
+import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
+import TauCeti.Geometry.Symplectic.Floer.ExponentialDecay
+import TauCeti.Geometry.Symplectic.Hamiltonian.Variation
 
 /-!
 # A Floer half-cylinder read in a periodic family of Darboux charts
@@ -153,6 +161,218 @@ theorem exists_loopChart_floer_of_tendsto_orbit_atTop
     exact floerEnergyDensity_loopChart hω.isClosed isOpen_ball hU₀ hκ hinv hκω hσ
       (hvU (s, t) (ha s hs)) (hvd (s, t) (ha s hs)) (hHd _ _)
       (H' := fun t x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x) EventuallyEq.rfl
+
+/-- **Exponential `C²` decay of a Floer half-cylinder read in a periodic family of Darboux
+charts.** Under the hypotheses of
+`SymplecticGeometry.Floer.exists_loopChart_floer_of_tendsto_orbit_atTop`, let moreover `γ 0` be a
+nondegenerate fixed point of the time-one map of `X_H`. Then for every `r ∈ (0, ρ]` there are `a`
+and `v`, smooth on `Ioi a ×ˢ univ` and of period one in `t`, with `‖v (s, t)‖ < r` and
+`u (s, t) = κ (t, v (s, t))` for `s > a`, and constants `κ' > 0` and `C` such that
+`‖v (s, t)‖ + ‖D v (s, t)‖ + ‖D² v (s, t)‖ ≤ C e^{-κ' s}` for all `s > a` and all `t`. -/
+theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop
+    (hω : ω.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hHper : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : ω.Tames J₀)
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u) (hu1 : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
+    (hfl : ∀ᶠ s in atTop, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (hlim : ∀ t, Tendsto u (atTop ×ˢ 𝓝 t) (𝓝 (γ.val t)))
+    (hnd : IsNondegenerateFixedPt I
+      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H t)) 0 1) (γ.val 0))
+    {ψ : ℝ → F →L[ℝ] E} (hψ : IsUnitaryLoopFrame ω J₀ γ.val ψ) {ρ : ℝ} {κ : ℝ × F → M}
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I (⊤ : ℕ∞) κ (univ ×ˢ ball 0 ρ))
+    (hκper : ∀ t y, κ (t + 1, y) = κ (t, y)) (hκγ : ∀ t, κ (t, 0) = γ.val t)
+    (hκψ : ∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = ψ t)
+    (hκinj : ∀ t, InjOn (fun y ↦ κ (t, y)) (ball 0 ρ))
+    (hκω : ∀ t, (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω
+      (fun y ↦ κ (t, y)) (ball 0 ρ))
+    {r : ℝ} (hr : 0 < r) (hrρ : r ≤ ρ) :
+    ∃ a : ℝ, ∃ v : ℝ × ℝ → F, ContDiffOn ℝ (⊤ : ℕ∞) v (Ioi a ×ˢ univ) ∧
+      (∀ s t, v (s, t + 1) = v (s, t)) ∧
+      (∀ s > a, ∀ t, ‖v (s, t)‖ < r ∧ u (s, t) = κ (t, v (s, t))) ∧
+      ∃ κ' > 0, ∃ C, ∀ s > a, ∀ t,
+        ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
+          C * Real.exp (-(κ' * s)) := by
+  set ω₀ := imInnerSymplecticForm F
+  set σ : F [⋀^Fin 2]→L[ℝ] ℝ := ω₀.constSmooth.val 0
+  have hσ : ∀ a b, σ ![a, b] = ω₀ a b := fun a b ↦ ω₀.constSmooth_val_apply_pair 0 a b
+  have hρ : 0 < ρ := hr.trans_le hrρ
+  have hdim : Module.finrank ℝ F = Module.finrank ℝ E :=
+    (hψ.isInvertible 0).toContinuousLinearEquiv.toLinearEquiv.finrank_eq
+  have hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ,
+      (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible := fun t _ hy ↦
+    (hκω t).isInvertible_mfderiv ω₀.isNondegenerate_constSmooth hdim hy
+  have hU₀ : StarConvex ℝ 0 (ball (0 : F) ρ) := (convex_ball 0 ρ).starConvex (mem_ball_self hρ)
+  have hHd (t : ℝ) (x : M) : MDifferentiableAt I 𝓘(ℝ) (H t) x :=
+    hH.curry_right.mdifferentiable (by simp) x
+  -- the Hamiltonian `H'` read in the charts, smooth on the ball
+  set H₁ : ℝ → F → ℝ := fun t x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x
+  have hH₁ : ContDiffOn ℝ (⊤ : ℕ∞) (uncurry H₁) (univ ×ˢ ball 0 ρ) := by
+    have h1 : ContDiffOn ℝ (⊤ : ℕ∞) (fun q : ℝ × F ↦ H q.1 (κ q)) (univ ×ˢ ball 0 ρ) := by
+      have := hH.comp_contMDiffOn (contMDiffOn_fst.prodMk hκ)
+      exact (contMDiffOn_prod_modelWithCornersSelf_iff.1 this).contDiffOn
+    exact h1.sub (contDiffOn_loopChartHamiltonian isOpen_ball (convex_ball 0 ρ)
+      (mem_ball_self hρ) hκ hinv fun t _ hy ↦ ((hκω t).mpullback_apply hy).trans
+        (SymplecticForm.constSmooth_val_eq hσ _))
+  -- `0` is a stationary orbit of `H'`
+  have hγd (t : ℝ) := (mem_periodicSolutions.1 γ.2).1 t
+  have hX₁0 (t : ℝ) : ω₀.hamiltonianVectorField (H₁ t) 0 = 0 := by
+    refine hamiltonianVectorField_eq_zero_of_hasMFDerivAt_loopChart hω.isClosed isOpen_ball hU₀
+      hκ hinv hκω hσ (mem_ball_self hρ) ?_ (hHd _ _) EventuallyEq.rfl
+    have h : (fun s ↦ κ (s, 0)) = γ.val := funext hκγ
+    rw [h, hκγ]
+    exact hγd t
+  -- a first cutoff of `H'`, smooth everywhere, to read the nondegeneracy of `γ` in the charts
+  let χ : ContDiffBump (0 : F) := ⟨ρ / 2, 3 * ρ / 4, by positivity, by linarith⟩
+  set Hχ : ℝ → F → ℝ := fun t x ↦ χ x * H₁ t x
+  have hHχ : ContDiff ℝ (⊤ : ℕ∞) (uncurry Hχ) :=
+    hH₁.contDiff_smul_of_tsupport_subset (isOpen_univ.prod isOpen_ball)
+      (χ.contDiff.comp contDiff_snd).contDiffOn
+      ((tsupport_comp_subset_preimage χ continuous_snd).trans fun p hp ↦
+        ⟨mem_univ _, closedBall_subset_ball (show 3 * ρ / 4 < ρ by linarith)
+          (χ.tsupport_eq ▸ hp)⟩)
+  have hHχeq (t : ℝ) (x : F) (hx : x ∈ ball (0 : F) (ρ / 2)) : Hχ t =ᶠ[𝓝 x] H₁ t := by
+    filter_upwards [isOpen_ball.mem_nhds hx] with y hy
+    simp only [Hχ, χ.one_of_mem_closedBall (ball_subset_closedBall hy), one_mul]
+  have hXχ (t : ℝ) (x : F) (hx : x ∈ ball (0 : F) (ρ / 2)) :
+      ω₀.hamiltonianVectorField (Hχ t) x = ω₀.hamiltonianVectorField (H₁ t) x :=
+    ω₀.hamiltonianVectorField_congr_of_eventuallyEq (hHχeq t x hx)
+  have hρ2 : (0 : F) ∈ ball (0 : F) (ρ / 2) := mem_ball_self (by positivity)
+  have hhalf : ball (0 : F) (ρ / 2) ⊆ ball 0 ρ := ball_subset_ball (by linarith)
+  have hndχ : ∀ w : F, dysonSeriesLeft
+      (fun t ↦ fderiv ℝ (ω₀.hamiltonianVectorField (Hχ t)) 0) 1 w = w → w = 0 := by
+    refine (isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart hω.isClosed isOpen_ball
+      ((convex_ball 0 (ρ / 2)).starConvex hρ2) (hκ.mono (prod_mono subset_rfl hhalf))
+      (fun t y hy ↦ hinv t y (hhalf hy)) (fun t ↦ (hκω t).mono hhalf) hσ
+      (fun z ↦ by simpa using hκper 0 z) ?_ ?_ hHd
+      (fun t x hx ↦ hHχeq t x hx) hρ2 (γ := γ.val) hγd hκγ).1 hnd
+    · exact hω.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry (n := 1) (by simp)
+        (hH.of_le (by simp))
+    · exact contMDiff_tangentBundle_mk_modelSpace contMDiff_snd
+        (contMDiff_prod_modelWithCornersSelf_iff.2 (contMDiff_iff_contDiff.2
+          (ω₀.contDiff_hamiltonianVectorField_uncurry (n := 1)
+          (hHχ.of_le (by simp)))))
+  -- the cut-off Hamiltonian `H''` of Tau Ceti's theorem, whose only orbit near `0` is `0`
+  have hX0χ (t : ℝ) : ω₀.hamiltonianVectorField (Hχ t) 0 = 0 := (hXχ t 0 hρ2).trans (hX₁0 t)
+  have hHχper : Periodic Hχ 1 := fun t ↦ by
+    funext x
+    simp only [Hχ, H₁, hHper t, hκper, periodic_loopChartHamiltonian σ hκper t]
+  obtain ⟨r₂, hr₂, hr₂ρ, H₂, hH₂, hH₂per, ⟨r', hr', hH₂eq⟩, hiso₂, hnd₂, -⟩ :=
+    SymplecticForm.exists_contDiff_eqOn_ball_forall_periodic_eq_zero ω₀ (n := (⊤ : ℕ∞))
+      (by simp) (half_pos hρ) hHχ.contDiffOn hHχper hX0χ hndχ
+  -- near `closedBall 0 r₂`, the Hamiltonian fields of `H''` and `H'` agree
+  have hX₂ (t : ℝ) (x : F) (hx : ‖x‖ < min r' (ρ / 2)) :
+      ω₀.hamiltonianVectorField (H₂ t) x = ω₀.hamiltonianVectorField (H₁ t) x := by
+    have hx' : x ∈ ball (0 : F) (min r' (ρ / 2)) := mem_ball_zero_iff.2 hx
+    refine (ω₀.hamiltonianVectorField_congr_of_eventuallyEq ?_).trans
+      (hXχ t x (ball_subset_ball (min_le_right _ _) hx'))
+    filter_upwards [isOpen_ball.mem_nhds hx'] with y hy
+    exact hH₂eq (x := (t, y)) ⟨mem_univ t, ball_subset_ball (min_le_left _ _) hy⟩
+  -- the structure `J₀` pulled back along the charts, tamed near `0`
+  have hJ'0 (t : ℝ) : loopChartAlmostComplexStructure I J₀ κ t 0 = AlmostComplexStructure.ofComplexModule F := by
+    ext w
+    refine (congrArg (fun J : AlmostComplexStructure F ↦ J w)
+      (loopChartAlmostComplexStructure_of_isInvertible J₀ (hinv t 0 (mem_ball_self hρ)))).trans
+      ((?_ : _ = Complex.I • w).trans (AlmostComplexStructure.ofComplexModule_apply w).symm)
+    exact hψ.transport_symm_apply_eq_I_smul (hκγ t).symm _ (fun y ↦
+      ((hinv t 0 (mem_ball_self hρ)).toContinuousLinearEquiv_apply y).trans
+        (congrArg (· y) (hκψ t))) w
+  obtain ⟨r₁, hr₁, hr₁ρ, hJ'tame⟩ :=
+    exists_forall_imInnerSymplecticForm_tames_loopChartAlmostComplexStructure J₀ hρ one_ne_zero
+      hκ hinv hκper hJ'0
+  have hJ'c := contDiffOn_loopChartAlmostComplexStructure J₀ isOpen_ball hκ hinv
+  -- read the end of `u` in the charts, on a ball small for all the above
+  set ρ' := min r (min r₁ r₂)
+  have hρ' : 0 < ρ' := lt_min hr (lt_min hr₁ hr₂)
+  have hρ'r : ρ' ≤ r := min_le_left _ _
+  have hρ'r₁ : ρ' ≤ r₁ := (min_le_right _ _).trans (min_le_left _ _)
+  have hρ'r₂ : ρ' ≤ r₂ := (min_le_right _ _).trans (min_le_right _ _)
+  have hsmall (x : F) (hx : ‖x‖ ≤ ρ') : ‖x‖ < min r' (ρ / 2) :=
+    hx.trans_lt (lt_min (hρ'r₂.trans_lt hr') (hρ'r₂.trans_lt hr₂ρ))
+  obtain ⟨a, v, hvs, hvp, hvκ, hvfl, hvE, hv0, -⟩ :=
+    exists_loopChart_floer_of_tendsto_orbit_atTop hω hH hHper hJ₀ hu hu1 hfl γ hlim hψ hκ hκper
+      hκγ hκψ hκinj hκω hσ hρ' (hρ'r.trans hrρ)
+  have hPF (z : ℝ × ℝ) (hz : ‖v z‖ ≤ ρ') :
+      ω₀.perturbedFDeriv (fun _ _ ↦ 0) (fun w ↦ H₂ w.2) v z =
+        ω₀.perturbedFDeriv (fun _ _ ↦ 0) (fun w ↦ H₁ w.2) v z :=
+    ContinuousLinearMap.ext fun b ↦ by
+      simp only [SymplecticForm.perturbedFDeriv_apply, hX₂ z.2 _ (hsmall _ hz)]
+  have hvle (z : ℝ × ℝ) (hz : a < z.1) : ‖v z‖ ≤ ρ' := (hvκ z.1 hz z.2).1.le
+  have hfloer (z : ℝ × ℝ) (hz : a < z.1) :
+      IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (loopChartAlmostComplexStructure I J₀ κ z.2 (v z))
+        (ω₀.perturbedFDeriv (fun _ _ ↦ 0) (fun w ↦ H₂ w.2) v z : ℝ × ℝ →ₗ[ℝ] F) := by
+    obtain ⟨hinv', h⟩ := hvfl z.1 hz z.2
+    rw [loopChartAlmostComplexStructure_of_isInvertible J₀ hinv', hPF z (hvle z hz)]
+    exact h
+  -- Tau Ceti's theorem: exponential decay in `C¹` towards an orbit, which is `0`
+  have hE : ∫⁻ z in Ioi a ×ˢ Icc 0 1,
+      ENNReal.ofReal (ω₀.floerEnergyDensity (fun _ _ ↦ 0) (fun w ↦ H₂ w.2) v z) ≠ ⊤ := by
+    have hint : IntegrableOn (ω₀.floerEnergyDensity (fun _ _ ↦ 0) (fun w ↦ H₂ w.2) v)
+        (Ioi a ×ˢ Icc 0 1) := by
+      refine hvE.congr_fun (fun z hz ↦ ?_) (measurableSet_Ioi.prod measurableSet_Icc)
+      rw [SymplecticForm.floerEnergyDensity_def, SymplecticForm.floerEnergyDensity_def,
+        hPF z (hvle z hz.1)]
+    exact ne_top_of_le_ne_top hint.2.ne (lintegral_mono fun z ↦ Real.ofReal_le_eNorm _)
+  let : InnerProductSpace ℝ F := InnerProductSpace.rclikeToReal ℂ F
+  obtain ⟨x, hxper, hx, κ', hκ', C, hdec⟩ :=
+    SymplecticForm.exists_pos_eventually_norm_sub_add_norm_fderiv_sub_smulRight_le_exp
+      (ω := ω₀) (H := H₂) (W := univ ×ˢ ball 0 ρ)
+      (J := loopChartAlmostComplexStructure I J₀ κ) (K := closedBall 0 ρ') (u := v) (a := a)
+      (hH₂.of_le (by simp)) hH₂per (isOpen_univ.prod isOpen_ball) (hJ'c.of_le (by simp))
+      (periodic_loopChartAlmostComplexStructure J₀ hκper) (isCompact_closedBall 0 ρ')
+      (prod_mono subset_rfl (closedBall_subset_ball (hρ'r₁.trans_lt hr₁ρ)))
+      (fun t y hy ↦ hJ'tame t y (closedBall_subset_closedBall hρ'r₁ hy))
+      (hvs.of_le (by simp)) (fun s _ t ↦ hvp s t)
+      (fun s hs t ↦ mem_closedBall_zero_iff.2 (hvle (s, t) hs))
+      (fun z hz ↦ hfloer z hz.1) hE
+      (fun y hyper hy hyK ↦ hiso₂ y hyper hy fun t ↦ closedBall_subset_closedBall hρ'r₂ (hyK t))
+      (fun y hyper hy hyK ↦ hnd₂ y hyper hy fun t ↦ closedBall_subset_closedBall hρ'r₂ (hyK t))
+  have hexp : Tendsto (fun s ↦ C * Real.exp (-(κ' * s))) atTop (𝓝 0) := by
+    simpa using ((Real.tendsto_exp_atBot.comp
+      (tendsto_neg_atTop_atBot.comp (tendsto_id.const_mul_atTop hκ'))).const_mul C)
+  obtain rfl : x = 0 := by
+    funext t
+    have h1 : Tendsto (fun s ↦ v (s, t)) atTop (𝓝 (x t)) :=
+      tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero' (Eventually.of_forall fun _ ↦
+        norm_nonneg _) (hdec.mono fun s hs ↦
+          (le_add_of_nonneg_right (norm_nonneg _)).trans (hs t)) hexp)
+    have h2 : Tendsto (fun s ↦ v (s, t)) atTop (𝓝 0) :=
+      Metric.tendsto_nhds.2 fun ε hε ↦ (hv0 ε hε).mono fun s hs ↦ by
+        simpa only [dist_zero_right] using hs t
+    exact tendsto_nhds_unique h1 h2
+  have hX₂0 (t : ℝ) : ω₀.hamiltonianVectorField (H₂ t) 0 = 0 :=
+    (hX₂ t 0 (hsmall 0 (by simpa using hρ'.le))).trans (hX₁0 t)
+  have hdec' : ∀ᶠ s in atTop, ∀ t,
+      ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ ≤ C * Real.exp (-(κ' * s)) := by
+    simpa only [Pi.zero_apply, sub_zero, hX₂0, ContinuousLinearMap.smulRight_zero] using hdec
+  obtain ⟨a₂, ha₂⟩ := eventually_atTop.1 hdec'
+  -- `SecondOrder.lean` bounds the second derivatives at the same rate
+  set a' := max a a₂
+  have ha' (s : ℝ) (hs : a' < s) : a < s := (le_max_left _ _).trans_lt hs
+  obtain ⟨C', hC'⟩ := exists_norm_fderiv_fderiv_le_exp_of_floer
+    (J' := loopChartAlmostComplexStructure I J₀ κ)
+    (X' := fun p ↦ ω₀.hamiltonianVectorField (H₂ p.1) p.2) (v := v) (a := a') hρ' hκ'
+    ((hJ'c.of_le (by simp)).mono
+      (prod_mono subset_rfl (ball_subset_ball (hρ'r₁.trans hr₁ρ.le))))
+    (ω₀.contDiff_hamiltonianVectorField_uncurry (n := 3) (hH₂.of_le (by simp))).contDiffOn
+    (fun t _ ↦ by rw [periodic_loopChartAlmostComplexStructure J₀ hκper t])
+    (fun t _ ↦ by simp only [hH₂per t]) (fun t w ↦ by
+      rw [hJ'0 t]; exact AlmostComplexStructure.ofComplexModule_apply w)
+    (hvs.mono (prod_mono (Ioi_subset_Ioi (le_max_left _ _)) subset_rfl)) hvp
+    (fun s t hs ↦ by
+      have h := (ω₀.isComplexLinearMap_perturbedFDeriv_iff _ _ _ v (s, t)).1
+        (hfloer (s, t) (ha' s hs))
+      simpa [stdComplexLineReal, stdComplexLineImag, SymplecticForm.hamiltonianVectorField_const]
+        using h)
+    (fun s t hs ↦ ha₂ s (le_max_right _ _ |>.trans hs.le) t)
+  refine ⟨a' + 1, v, hvs.mono (prod_mono (Ioi_subset_Ioi (by linarith [le_max_left a a₂]))
+    subset_rfl), hvp, fun s hs t ↦ ?_, κ', hκ', C + C', fun s hs t ↦ ?_⟩
+  · have h := hvκ s (ha' s (by linarith)) t
+    exact ⟨h.1.trans_le hρ'r, h.2⟩
+  · rw [add_mul]
+    exact add_le_add (ha₂ s ((le_max_right a a₂).trans (by linarith)) t) (hC' s t hs.le)
 
 end SymplecticGeometry.Floer
 
