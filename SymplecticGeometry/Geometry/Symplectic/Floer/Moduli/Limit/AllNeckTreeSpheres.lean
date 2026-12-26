@@ -36,8 +36,8 @@ The spheres `spliceNecksSphere` of `spliceNecks` and their lemmas are in
   function that vanishes on the constant maps at the `u j ∞`, such as the energy, is the sum over
   `T` plus the sums over the trees `S a`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_spliceAllNeckTrees_of_forall_eq`:
-  every level with a constant sphere has at least two children, when this holds on `T`, on every
-  `S a` and on the levels of the `R j`.
+  a level `x` with a constant sphere has at least two children, when this holds on every `S a`,
+  on the levels of the `R j`, and at the level of `T` that is `x`, if there is one.
 
 ## References
 
@@ -116,22 +116,24 @@ theorem sum_spliceAllNeckTrees {β : Type*} [AddCommMonoid β] (f : (OnePoint �
 
 /-- **Constant levels stay stable in the tree with the trees of components hung in all its
 necks**: when every level of each `R j`, for `j` in the range of `n`, outside the range of `e j`
-has at least two children in `R j`, and every level of `T` and of every `S a` with a constant
-sphere has at least two children, so has every level of the new tree with a constant sphere. -/
+has at least two children in `R j`, and every level of every `S a` with a constant sphere has at
+least two children, so has a level `x` of the new tree with a constant sphere, provided that this
+holds for the level of `T` that is `x`, if there is one. -/
 theorem two_le_natCard_spliceAllNeckTrees_of_forall_eq
     (hR : ∀ j, ∀ r ∉ range (e j), 2 ≤ Nat.card {b // (R j).parent b = some r})
     {u : T.ι → OnePoint ℂ → M} {V : (a : s) → (S a).ι → OnePoint ℂ → M}
-    (hT : ∀ i, (∀ z z', u i z = u i z') → 2 ≤ Nat.card {b // T.parent b = some i})
-    (hS : ∀ a k, (∀ z z', V a k z = V a k z') → 2 ≤ Nat.card {b // (S a).parent b = some k})
     (x : (T.spliceAllNeckTrees n hleaf S).ι)
+    (hT : ∀ i, T.spliceAllNeckTreesInl n hleaf S i = x → (∀ z z', u i z = u i z') →
+      2 ≤ Nat.card {b // T.parent b = some i})
+    (hS : ∀ a k, (∀ z z', V a k z = V a k z') → 2 ≤ Nat.card {b // (S a).parent b = some k})
     (hx : ∀ z z', replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z =
       replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z') :
     2 ≤ Nat.card {b // (T.spliceAllNeckTrees n hleaf S).parent b = some x} := by
-  refine two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq (fun y hy hcst ↦ ?_) hS x hx
+  refine two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq x (fun y hy hyx hcst ↦ ?_) hS hx
   induction y using spliceNecks_induction with
   | inl i =>
     rw [spliceNecksSphere_spliceNecksInl] at hcst
-    exact (hT i hcst).trans (natCard_parent_eq_some_le_natCard_spliceNecks_inl i)
+    exact (hT i hyx hcst).trans (natCard_parent_eq_some_le_natCard_spliceNecks_inl i)
   | inr j r =>
     obtain ⟨r, hr⟩ := r
     exact (hR j r ((spliceNecksInr_mem_range_rangeNeckLeaf_iff _ _ _ hr).not.1 hy)).trans

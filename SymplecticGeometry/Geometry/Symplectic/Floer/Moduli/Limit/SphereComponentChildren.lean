@@ -111,10 +111,11 @@ Then there is one subsequence `φ` along which, for every `k`, one of the follow
 * `y k` tends to a point `q` of `ℂ` that is not the point of any child of the root of `T`, and
   `v k` is the value of the root sphere of `T` at `q`;
 * `y k` tends to a bubbling point `z` of the affine chart, and, read in the affine chart, is
-  placed in `SA z` and `T` as in the conclusion of
+  placed in `SA z` and `T` as `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` says,
+  with the condition on the root neck of
   `exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z`;
 * `y k` tends to the point of a bubbling point `z` of the chart at `∞`, and, read in that chart,
-  is placed in `SB z` and `T` as in the conclusion of
+  is placed in `SB z` and `T` in the same way, with the condition on the root neck of
   `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z`. -/
 theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
@@ -165,44 +166,21 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
         (∃ q : ℂ, (∀ c, T.parent c = Option.some T.root → T.w c ≠ equivRealProdCLM q) ∧
           Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 (q : OnePoint ℂ)) ∧ v k = u T.root q) ∨
         (∃ z, Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 (equivRealProdCLM.symm z.val : OnePoint ℂ)) ∧
-          ((∃ i, ∃ q ∉ (SA z).Z i, Tendsto (fun n ↦ (SA z).levelCoord i (φ n)
-              (equivRealProdCLM (affineChart (y k (φ n))))) atTop (𝓝 q) ∧
-            v k = u (fA z i) (equivRealProdCLM.symm q)) ∨
-          (Tendsto (fun n ↦ (SA z).s (SA z).root (φ n) +
-              (SA z).ε (SA z).root (φ n) • (SA z).s' (SA z).root (φ n)) atTop (𝓝 z.val) ∧
-            Tendsto (fun n ↦ ‖(SA z).levelCoord (SA z).root (φ n)
-              (equivRealProdCLM (affineChart (y k (φ n))))‖) atTop atTop ∧
-            v k = u T.root (equivRealProdCLM.symm z.val) ∧ v k = u (fA z (SA z).root) ∞) ∨
-          ∃ i j, (SA z).parent j = Option.some i ∧ T.parent (fA z j) = Option.some (fA z i) ∧
-            T.w (fA z j) = (SA z).w j ∧
-            Tendsto (fun n ↦ (SA z).levelCoord i (φ n)
-              (equivRealProdCLM (affineChart (y k (φ n))))) atTop (𝓝 ((SA z).w j)) ∧
-            Tendsto (fun n ↦ (SA z).s' j (φ n)) atTop (𝓝 ((SA z).w j)) ∧
-            Tendsto (fun n ↦ ‖(SA z).levelCoord j (φ n)
-              (equivRealProdCLM (affineChart (y k (φ n))))‖) atTop atTop ∧
-            v k = u (fA z i) (equivRealProdCLM.symm ((SA z).w j)) ∧ v k = u (fA z j) ∞)) ∨
+          (SA z).IsLevelOrNeckLimit T u (fA z) φ
+            (fun n ↦ equivRealProdCLM (affineChart (y k n))) (v k)
+            (Tendsto (fun n ↦ (SA z).s (SA z).root (φ n) +
+                (SA z).ε (SA z).root (φ n) • (SA z).s' (SA z).root (φ n)) atTop (𝓝 z.val) ∧
+              v k = u T.root (equivRealProdCLM.symm z.val))) ∨
         ∃ z, Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 (invChart.symm (equivRealProdCLM.symm z.val))) ∧
-          ((∃ i, ∃ q ∉ (SB z).Z i, Tendsto (fun n ↦ (SB z).levelCoord i (φ n)
-              (equivRealProdCLM (invChart (y k (φ n))))) atTop (𝓝 q) ∧
-            v k = u (fB z i) (equivRealProdCLM.symm q)) ∨
-          (Tendsto (fun n ↦ equivRealProdCLM (equivRealProdCLM.symm
-              ((SB z).s (SB z).root (φ n) +
-                (SB z).ε (SB z).root (φ n) • (SB z).s' (SB z).root (φ n)))⁻¹) atTop
-              (𝓝 (T.w (fB z (SB z).root))) ∧
-            Tendsto (fun n ↦ equivRealProdCLM (affineChart (y k (φ n)))) atTop
-              (𝓝 (T.w (fB z (SB z).root))) ∧
-            Tendsto (fun n ↦ ‖(SB z).levelCoord (SB z).root (φ n)
-              (equivRealProdCLM (invChart (y k (φ n))))‖) atTop atTop ∧
-            v k = u T.root (invChart.symm (equivRealProdCLM.symm z.val)) ∧
-            v k = u (fB z (SB z).root) ∞) ∨
-          ∃ i j, (SB z).parent j = Option.some i ∧ T.parent (fB z j) = Option.some (fB z i) ∧
-            T.w (fB z j) = (SB z).w j ∧
-            Tendsto (fun n ↦ (SB z).levelCoord i (φ n)
-              (equivRealProdCLM (invChart (y k (φ n))))) atTop (𝓝 ((SB z).w j)) ∧
-            Tendsto (fun n ↦ (SB z).s' j (φ n)) atTop (𝓝 ((SB z).w j)) ∧
-            Tendsto (fun n ↦ ‖(SB z).levelCoord j (φ n)
-              (equivRealProdCLM (invChart (y k (φ n))))‖) atTop atTop ∧
-            v k = u (fB z i) (equivRealProdCLM.symm ((SB z).w j)) ∧ v k = u (fB z j) ∞) := by
+          (SB z).IsLevelOrNeckLimit T u (fB z) φ (fun n ↦ equivRealProdCLM (invChart (y k n)))
+            (v k)
+            (Tendsto (fun n ↦ equivRealProdCLM (equivRealProdCLM.symm
+                ((SB z).s (SB z).root (φ n) +
+                  (SB z).ε (SB z).root (φ n) • (SB z).s' (SB z).root (φ n)))⁻¹) atTop
+                (𝓝 (T.w (fB z (SB z).root))) ∧
+              Tendsto (fun n ↦ equivRealProdCLM (affineChart (y k (φ n)))) atTop
+                (𝓝 (T.w (fB z (SB z).root))) ∧
+              v k = u T.root (invChart.symm (equivRealProdCLM.symm z.val))) := by
   obtain ⟨δA, hδA, hA⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   obtain ⟨δB, hδB, hB⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z σ
@@ -223,21 +201,12 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
   · -- Each case persists along further subsequences.
     intro k φ χ hχ h
     have hχ' := hχ.tendsto_atTop
-    rcases h with h | ⟨q, hqT, hq, hv'⟩ | ⟨z, hz, ⟨i, q, hq, hi, hv'⟩ | ⟨hc, hr, hv₁, hv₂⟩ |
-        ⟨i, j, hij, hp, hw, hi, hs, hj, hv₁, hv₂⟩⟩ |
-      ⟨z, hz, ⟨i, q, hq, hi, hv'⟩ | ⟨hc, hc', hr, hv₁, hv₂⟩ |
-        ⟨i, j, hij, hp, hw, hi, hs, hj, hv₁, hv₂⟩⟩
+    rcases h with h | ⟨q, hqT, hq, hv'⟩ | ⟨z, hz, hp⟩ | ⟨z, hz, hp⟩
     · exact .inl (h.comp hχ')
     · exact .inr (.inl ⟨q, hqT, hq.comp hχ', hv'⟩)
-    · exact .inr (.inr (.inl ⟨z, hz.comp hχ', .inl ⟨i, q, hq, hi.comp hχ', hv'⟩⟩))
-    · exact .inr (.inr (.inl ⟨z, hz.comp hχ', .inr (.inl ⟨hc.comp hχ', hr.comp hχ', hv₁, hv₂⟩)⟩))
-    · exact .inr (.inr (.inl ⟨z, hz.comp hχ', .inr (.inr ⟨i, j, hij, hp, hw, hi.comp hχ',
-        hs.comp hχ', hj.comp hχ', hv₁, hv₂⟩)⟩))
-    · exact .inr (.inr (.inr ⟨z, hz.comp hχ', .inl ⟨i, q, hq, hi.comp hχ', hv'⟩⟩))
-    · exact .inr (.inr (.inr ⟨z, hz.comp hχ', .inr (.inl ⟨hc.comp hχ', hc'.comp hχ',
-        hr.comp hχ', hv₁, hv₂⟩)⟩))
-    · exact .inr (.inr (.inr ⟨z, hz.comp hχ', .inr (.inr ⟨i, j, hij, hp, hw, hi.comp hχ',
-        hs.comp hχ', hj.comp hχ', hv₁, hv₂⟩)⟩))
+    · exact .inr (.inr (.inl ⟨z, hz.comp hχ', hp.comp hχ' fun ⟨hc, hv'⟩ ↦ ⟨hc.comp hχ', hv'⟩⟩))
+    · exact .inr (.inr (.inr ⟨z, hz.comp hχ', hp.comp hχ' fun ⟨hc, hc', hv'⟩ ↦
+        ⟨hc.comp hχ', hc'.comp hχ', hv'⟩⟩))
   -- The children whose points tend to `q` along `ψ`, by the place of `q`.
   rcases (L.compStrictMono hψ).eq_infty_or_exists_mem_Z_or_tendsto_sphereMap hind hL0 q with
     rfl | ⟨z, hz, rfl⟩ | ⟨z, hz, rfl⟩ | ⟨w, rfl, hwA, hwB, hw⟩

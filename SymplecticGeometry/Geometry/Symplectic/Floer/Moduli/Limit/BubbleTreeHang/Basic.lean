@@ -46,8 +46,9 @@ contains `T` and every `S b` as subtrees with their spheres; a level of `T` othe
 no new children; its spheres are attached; the constant levels of each tree of rescaled
 differences embed in it (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding`), each
 with at least two children; a level with a constant sphere has at least two children when this
-holds in `T` and in every `S b`; and a sum over its spheres of a function that vanishes on
-constant maps, such as the energy, is the sum over `T` plus the sums over the `S b`.
+holds in every `S b` and at the level of `T` that it is, if any; and a sum over its spheres of a
+function that vanishes on constant maps, such as the energy, is the sum over `T` plus the sums
+over the `S b`.
 
 The tree is stated for any `BubbleLevelTree`: in the merge of the limits of the components of a
 sequence of Floer trajectories, it serves both for the root level carrying the limit sphere of a
@@ -438,22 +439,25 @@ theorem isAttached_hangSphere {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttach
   exact (congrFun (replaceLeavesSphere_root ..) ∞).trans
     (congrFun (graftSphere_graftInl ..) _).symm
 
-/-- **`hang` keeps constant levels stable**: a level with a constant sphere has at least two
-children when this holds in `T`, in every `S b`, and for the constant levels of every `P p`. -/
+/-- **`hang` keeps constant levels stable**: a level `x` with a constant sphere has at least two
+children when this holds in every `S b`, for the constant levels of every `P p`, and for the
+level of `T` that is `x`, if there is one. -/
 theorem two_le_natCard_hang_of_hangSphere_eq {u : T.ι → OnePoint ℂ → M}
     {V : ∀ b, (S b).ι → OnePoint ℂ → M}
     (hP : ∀ p x, x ∉ range (e p) → 2 ≤ Nat.card {r // (P p).parent r = some x})
-    (hT : ∀ a, (∀ z z', u a z = u a z') → 2 ≤ Nat.card {r // T.parent r = some a})
-    (hS : ∀ b j, (∀ z z', V b j z = V b j z') → 2 ≤ Nat.card {r // (S b).parent r = some j})
     (x : (T.hang i q hqw S P e hl hleaf).ι)
+    (hT : ∀ a, T.hangInl i q hqw S P e hl hleaf a = x → (∀ z z', u a z = u a z') →
+      2 ≤ Nat.card {r // T.parent r = some a})
+    (hS : ∀ b j, (∀ z z', V b j z = V b j z') → 2 ≤ Nat.card {r // (S b).parent r = some j})
     (hx : ∀ z z', T.hangSphere i q hqw S P e hl hleaf u V x z =
       T.hangSphere i q hqw S P e hl hleaf u V x z') :
     2 ≤ Nat.card {r // (T.hang i q hqw S P e hl hleaf).parent r = some x} := by
   rw [hangSphere_def] at hx
-  exact two_le_natCard_graft_of_graftSphere_eq
-    (fun a ha ↦ two_le_natCard_graft_of_graftSphere_eq hT (fun k j hj ↦ hS k.val j hj) a ha)
-    (fun p j hj ↦ two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq
-      (fun x hx _ ↦ hP p x hx) (fun b j hj ↦ hS b.val j hj) j hj) x hx
+  exact two_le_natCard_graft_of_graftSphere_eq x
+    (fun a ha hc ↦ two_le_natCard_graft_of_graftSphere_eq a
+      (fun a' ha' ↦ hT a' (by rw [hangInl_apply, ha', ha])) (fun k j hj ↦ hS k.val j hj) hc)
+    (fun p j hj ↦ two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq j
+      (fun x hx _ _ ↦ hP p x hx) (fun b j hj ↦ hS b.val j hj) hj) hx
 
 /-- **A sum over the spheres of `hang`** of a function that vanishes on constant maps is the sum
 over the spheres of `T` plus the sums over those of the trees `S b`. It holds for any `Fintype`
@@ -559,8 +563,9 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
   bubbling points, each with the constant sphere at the value of `u i` at `p` and with at least
   two children; and the root of each `S b` with `q b = p` takes the place of the leaf of `b` in
   `P`;
-* a level of `R` with a constant sphere has at least two children when this holds in `T` and in
-  every `S b`;
+* a level `x` of `R` with a constant sphere has at least two children when this holds in every
+  `S b` and, if `x` is the image of a level of `T`, at that level of `T`; so every level of `R`
+  other than its root has this property when every level of `T` other than its root has it;
 * the sum over the spheres of `R` of a function that vanishes on constant maps is the sum over
   the spheres of `T` plus the sums over those of the `S b`. -/
 theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : BubbleLevelTree w₀)
@@ -584,9 +589,10 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
           (ε : P.ι → ℕ → ℝ), P.IsRescalingTree (fun (b : {b // q b = p}) ν ↦ y b ν) p φ e c ε ∧
           ∃ ιP, R.IsConstLevelsEmbedding U P e (ιT i) (u i (equivRealProdCLM.symm p : ℂ))
             (fun b ↦ ιS b (S b).root) ιP) ∧
-      ((∀ a, (∀ z z', u a z = u a z') → 2 ≤ Nat.card {r // T.parent r = some a}) →
-        (∀ b j, (∀ z z', V b j z = V b j z') → 2 ≤ Nat.card {r // (S b).parent r = some j}) →
-        ∀ x, (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
+      ((∀ b j, (∀ z z', V b j z = V b j z') → 2 ≤ Nat.card {r // (S b).parent r = some j}) →
+        ∀ x, (∀ a, ιT a = x → (∀ z z', u a z = u a z') →
+          2 ≤ Nat.card {r // T.parent r = some a}) →
+          (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
       ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
         ∑ x ∈ @Finset.univ _ R.fintype, f (U x) = ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
   have : ∀ p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}, Nontrivial {b // q b = p.val} :=
@@ -609,8 +615,8 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
     hangSphere_hangInr T i q hqw S P e hl hleaf u V, isAttached_hangSphere hu hV hVq,
     fun _ hb ↦ ⟨hang_parent_hangInr_root_of_forall T i q hqw S P e hl hleaf hb,
       hang_w_hangInr_root_of_forall T i q hqw S P e hl hleaf hb⟩,
-    fun p hp ↦ ?_, fun hT hS ↦ two_le_natCard_hang_of_hangSphere_eq
-      (fun p _ hx ↦ (hR p).two_le_natCard hx) hT hS, fun f hf ↦ sum_hangSphere f hf u V⟩
+    fun p hp ↦ ?_, fun hS x hT ↦ two_le_natCard_hang_of_hangSphere_eq
+      (fun p _ hx ↦ (hR p).two_le_natCard hx) x hT hS, fun f hf ↦ sum_hangSphere f hf u V⟩
   let p' : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}} := ⟨p, hp⟩
   exact ⟨P p', e p', c p', ε p', hR p', T.hangConst i q hqw S P e hl hleaf p',
     ⟨(T.hangConst i q hqw S P e hl hleaf p').injective,
