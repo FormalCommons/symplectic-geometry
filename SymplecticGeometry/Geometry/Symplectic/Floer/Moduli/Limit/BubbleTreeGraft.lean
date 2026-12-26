@@ -57,9 +57,9 @@ the stability of the constant levels pass to the grafted tree.
   subtree of the grafted tree hanging under `site k`, with its bubbling points and spheres.
 * `SymplecticGeometry.Floer.BubbleLevelTree.forall_graftSphere_of_forall`: a property of the
   spheres of `T` and of every `S k` holds for the spheres of the grafted tree.
-* `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq`: a level of
-  the grafted tree with a constant sphere has at least two children when this holds on `T` and
-  on every `S k`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq`: a level `x` of
+  the grafted tree with a constant sphere has at least two children when this holds on every
+  `S k` and at the level of `T` that is `x`, if there is one.
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_single_parent_eq_some`,
   `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_single_of_graftSphere_eq`: when
   at least two trees are grafted onto a single level at distinct points, that level has at least

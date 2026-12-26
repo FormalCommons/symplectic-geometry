@@ -36,8 +36,8 @@ The spheres `spliceNecksSphere` of `spliceNecks` and their lemmas are in
   function that vanishes on the constant maps at the `u j ∞`, such as the energy, is the sum over
   `T` plus the sums over the trees `S a`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_spliceAllNeckTrees_of_forall_eq`:
-  every level with a constant sphere has at least two children, when this holds on `T`, on every
-  `S a` and on the levels of the `R j`.
+  a level `x` with a constant sphere has at least two children, when this holds on every `S a`,
+  on the levels of the `R j`, and at the level of `T` that is `x`, if there is one.
 
 ## References
 

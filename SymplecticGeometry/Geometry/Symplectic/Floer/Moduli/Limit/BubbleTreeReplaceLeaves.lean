@@ -61,8 +61,8 @@ tree, since no level loses children.
   `SymplecticGeometry.Floer.BubbleLevelTree.sum_replaceLeavesSphere_add_sum_root`: how a sum over
   the spheres, such as their energy, compares with the sums over `T` and over the `S a`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq`:
-  a constant level of the new tree has at least two children when this holds on `T`, away from
-  the leaves `l a`, and on every `S a`.
+  a constant level `x` of the new tree has at least two children when this holds on every `S a`
+  and at the level of `T` other than the leaves `l a` that is `x`, if there is one.
 
 ## References
 
