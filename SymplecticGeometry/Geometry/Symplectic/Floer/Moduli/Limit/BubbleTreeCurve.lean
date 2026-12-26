@@ -62,6 +62,8 @@ of its ancestors (`SymplecticGeometry.exists_isAncestor_parent_eq_none`,
   `SymplecticGeometry.Floer.BubbleLevelTree.apply_root_eq_of_apply_eq`: a tree mapped into `T`
   along the parents, with its root sent to a level that has a parent, avoids the root of `T`;
   two such trees whose roots go to distinct children of one level share no level.
+* `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_apply_of_w_ne`: two such trees whose roots
+  go to children of one level at distinct points share no level.
 * `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_fst_eq_iff`,
   `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_fstPt`,
   `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_snd`,
@@ -205,6 +207,18 @@ theorem apply_root_eq_of_apply_eq {w₁ w₂ : ℝ × ℝ} {S : BubbleLevelTree 
     {i : S.ι} {i' : S'.ι} (h : f i = f' i') : f S.root = f' S'.root :=
   eq_of_isAncestor_of_parent_eq_some T.wellFounded_parent hroot hroot'
     (T.isAncestor_apply_root S hf i) (h ▸ T.isAncestor_apply_root S' hf' i')
+
+/-- **Subtrees hanging from children at distinct points are disjoint.** Let `f` and `f'` be maps
+from the levels of trees `S` and `S'` to those of `T`, each sending the parent of a level to the
+parent of its image, and the roots of `S` and `S'` to children of one level of `T` whose points
+`T.w` differ. Then no level of `S` has the same image as a level of `S'`. -/
+theorem apply_ne_apply_of_w_ne {w₁ w₂ : ℝ × ℝ} {S : BubbleLevelTree w₁}
+    {S' : BubbleLevelTree w₂} {f : S.ι → T.ι} {f' : S'.ι → T.ι}
+    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i))
+    (hf' : ∀ i j, S'.parent j = some i → T.parent (f' j) = some (f' i)) {j : T.ι}
+    (hroot : T.parent (f S.root) = some j) (hroot' : T.parent (f' S'.root) = some j)
+    (hw : T.w (f S.root) ≠ T.w (f' S'.root)) (i : S.ι) (i' : S'.ι) : f i ≠ f' i' := fun h ↦
+  hw (congrArg T.w (T.apply_root_eq_of_apply_eq hf hf' hroot hroot' h))
 
 /-- **A tree whose root has no children has no other level.** -/
 theorem eq_root_of_forall_parent_ne_some_root (h : ∀ r, T.parent r ≠ some T.root) (i : T.ι) :
