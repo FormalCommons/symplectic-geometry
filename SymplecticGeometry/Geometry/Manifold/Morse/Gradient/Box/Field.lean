@@ -37,6 +37,8 @@ When `q` is a chart of the maximal `C²` atlas, the coordinate field of `-∇f` 
 The derivative along `-∇f` of a map to a normed space, differentiable at a point `x`, is the
 velocity at time `0` of that map along the orbit of `x`. For a chart `q`, this velocity is not `0`
 when `x` is not a critical point, since `-∇f x ≠ 0` and the derivative of `q` is injective.
+A map that vanishes at the points of an invariant set near a point of it has velocity `0` along
+the orbit of that point, which stays in the set, so its derivative there kills `-∇f`.
 
 ## Main results
 
@@ -51,6 +53,8 @@ when `x` is not a critical point, since `-∇f x ≠ 0` and the derivative of `q
   atlas, that coordinate field is `C¹`.
 * `SymplecticGeometry.mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow`: the derivative of a
   map along `-∇f` is its velocity along the orbit.
+* `SymplecticGeometry.mfderiv_neg_mgradient_eq_zero_of_isInvariant`: a map that vanishes on an
+  invariant set near a point of it has a derivative there that kills `-∇f`.
 * `SymplecticGeometry.deriv_comp_negGradientFlow_ne_zero`: a chart reads the orbit through a point
   that is not critical with nonzero velocity.
 * `SymplecticGeometry.deriv_self_comp_negGradientFlow_ne_zero`: so does `f` itself, so its
@@ -167,6 +171,30 @@ theorem mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow (hf : ContMDiff �
     (t := 0) (by rwa [Flow.map_zero_apply]) hγ
   rw [Flow.map_zero_apply] at h
   exact h.deriv.symm
+
+open Filter Topology in
+/-- **A map that vanishes on an invariant set near a point of it is constant along `-∇f`
+there.** Let `R` be a map from `M` to a normed space, differentiable at a point `p` of a set `s`
+that the negative gradient flow leaves invariant, and let `R` vanish at the points of `s` near
+`p`. Then the derivative of `R` at `p` kills `-∇f p`: the orbit of `p` stays in `s`. -/
+theorem mfderiv_neg_mgradient_eq_zero_of_isInvariant (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {R : M → F} {p : M}
+    (hR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) R p) {s : Set M}
+    (hs : IsInvariant (negGradientFlow g hf) s) (hp : p ∈ s)
+    (hRs : ∀ᶠ w in 𝓝 p, w ∈ s → R w = 0) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F) R p (-mgradient 𝓘(ℝ, E) f p) = 0 := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hcont : Tendsto (fun t ↦ negGradientFlow g hf t p) (𝓝 0) (𝓝 p) := by
+    simpa using ((negGradientFlow g hf).continuous continuous_id continuous_const).tendsto
+      (0 : ℝ)
+  have hev : (fun t ↦ R (negGradientFlow g hf t p)) =ᶠ[𝓝 0] fun _ ↦ 0 := by
+    filter_upwards [hcont.eventually hRs] with t ht
+    exact ht (hs t hp)
+  have h := mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf hR
+  rw [hev.deriv_eq, deriv_const, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+    NormedSpace.fromTangentSpace_apply] at h
+  exact h
 
 /-- **A chart reads the orbit through a point that is not critical with nonzero velocity.** Let
 `q` be a chart of the maximal `C¹` atlas of `M` and `x` a point of its source that is not a
