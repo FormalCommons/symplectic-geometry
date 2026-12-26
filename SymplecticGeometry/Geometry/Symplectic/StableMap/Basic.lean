@@ -916,8 +916,6 @@ theorem Divisor.Parametrization.exists_range_eq_union
     have := q.finrank_add_two ⟨y₂⟩
     omega
   let e : q.F ≃L[ℝ] p.F := .ofFinrankEq hpq
-  have : IsManifold p.J 1 p.N := .of_le (n := ∞) (by simp)
-  have : IsManifold q.J 1 q.N := .of_le (n := ∞) (by simp)
   let _ := BoundarylessModel.interiorChartedSpace p.J (M := p.N)
   let _ := BoundarylessModel.interiorChartedSpace q.J (M := q.N)
   let d₁ : BoundarylessModel p.J p.N ≃ₘ^∞⟮𝓘(ℝ, p.F), p.J⟯ p.N :=

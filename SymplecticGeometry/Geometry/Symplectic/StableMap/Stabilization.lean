@@ -200,7 +200,6 @@ theorem exists_divisor_isTransverse_of_injective_mfderiv [Countable ι]
     (hW : W ∈ 𝓝 (u z₀)) {V : Set (Σ i, X i)} (hV : V ∈ 𝓝 z₀) :
     ∃ D : Divisor I M, IsTransverse m u D ∧ D.carrier ⊆ W ∧ D.boundary = ∅ ∧
       ∃ z ∈ V, u z ∈ D.carrier := by
-  have : IsManifold I 1 M := .of_le (n := ∞) (by simp)
   set T : Submodule ℝ E := LinearMap.range (mfderiv 𝓘(ℝ, ℂ) I u z₀ : ℂ →L[ℝ] E).toLinearMap
   have hT : finrank ℝ T = 2 :=
     (LinearMap.finrank_range_of_inj hz₀).trans Complex.finrank_real_complex

@@ -11,6 +11,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.GlobalSolution
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.LinearEquation
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Uniqueness
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
@@ -92,8 +93,6 @@ private lemma eq_solutionAlongCurve {W : ∀ s, TangentSpace I (γ s)}
     (hW : ∀ s, MDifferentiableAt 𝓘(ℝ) I.tangent (fun r ↦ TotalSpace.mk' E (γ r) (W r)) s)
     (hW₀ : ∀ s, cov.alongCurve γ W s + A s (W s) = 0) (s₀ s : ℝ) :
     W s = solutionAlongCurve cov hγ hA s₀ (W s₀) s := by
-  have : ContMDiffVectorBundle (∞ + 1) E (TangentSpace I : M → Type _) I :=
-    .of_le (n := ∞) (by simp)
   have : ContMDiffCovariantDerivative cov 0 :=
     ContMDiffCovariantDerivative.of_le (n := ∞) inferInstance (by simp)
   obtain ⟨h₀, hV, hV₀⟩ := solutionAlongCurve_spec cov hγ hA s₀ (W s₀)

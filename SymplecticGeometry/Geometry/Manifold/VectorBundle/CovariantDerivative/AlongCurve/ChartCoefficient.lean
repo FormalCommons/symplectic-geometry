@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.VectorBundle.Hom
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame
 public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Basic
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Smoothness of the coefficient of the equation of parallel transport in a chart
@@ -83,8 +84,6 @@ theorem contDiffOn_neg_sectionCoord_add_christoffelMap_flip_fderiv {x : M}
   have hΓ : ContDiffOn ℝ ∞ (fun p ↦ christoffelMap (Module.finBasis ℝ E)
       (cov.isCovariantDerivativeOn (s := e.baseSet)) (c p)) O := by
     have := hcov
-    have : ContMDiffVectorBundle (∞ + 1) E (TangentSpace I : M → Type _) I :=
-      .of_le (n := ∞) (by simp)
     have h := contMDiffOn_christoffelMap (n := ∞) (Module.finBasis ℝ E)
       (cov.isCovariantDerivativeOn (s := e.baseSet))
     exact contMDiffOn_iff_contDiffOn.1 (h.comp hc.contMDiffOn fun p hp ↦ hp)
