@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphFinrank
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
+public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 
 /-!
 # The equivariant structure of the orientation sheaf
@@ -37,6 +39,15 @@ followed by the isomorphism `h^* 𝔬 ≅ 𝔬`, and each side becomes, by the c
 along a composite followed by the isomorphism of that composite: of `f ∘ σ g` on one side and of
 `ρ (π g) ∘ f` on the other. These maps are equal.
 
+The identification of the orientation sheaves of `M` for two models on vector spaces of the same
+dimension with the same interior is equivariant
+(`SymplecticGeometry.isHom_eqToHom_orientationSheafEquivariantStructure`), since it commutes with
+the transport along homeomorphisms. For a homeomorphism `φ : M ≃ₜ N`, with `M` and `N` charted on
+such spaces, `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` identifies `φ^* 𝔬_N` with
+`𝔬_M`: it gives `M` the charts of `N` pulled back along `φ`, as
+`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEq` does. It is equivariant for actions
+that `φ` intertwines (`SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`).
+
 ## Main declarations
 
 * `SymplecticGeometry.orientationSheafEquivariantStructure`: the equivariant structure, whose
@@ -48,6 +59,9 @@ along a composite followed by the isomorphism of that composite: of `f ∘ σ g`
   at a fixed point is `SymplecticGeometry.orientationSheafStalkEndOfIsHomeomorph`.
 * `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`: the isomorphism
   of orientation sheaves along an equivariant local homeomorphism is equivariant.
+* `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` and
+  `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`: the same along a
+  homeomorphism between spaces charted on models of the same dimension.
 
 ## References
 
@@ -202,5 +216,90 @@ theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom {G G' : Type*} 
       k I I' (ContinuousMap.ext (hfσ g)) _ _ U
 
 end LocalHomeomorph
+
+section FinrankEq
+
+open Module
+
+variable {N : Type w} [TopologicalSpace N] [T2Space N]
+  {E₁ : Type w} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁]
+  {E₂ : Type w} [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [FiniteDimensional ℝ E₂]
+  {H₁ : Type*} [TopologicalSpace H₁] (I₁ : ModelWithCorners ℝ E₁ H₁)
+  {H₂ : Type*} [TopologicalSpace H₂] (I₂ : ModelWithCorners ℝ E₂ H₂)
+
+section Equivariant
+
+variable [ChartedSpace H₁ M] [ChartedSpace H₂ M]
+
+/-- **The change of models is equivariant.** For two charted structures on `M`, on models `I₁`
+and `I₂` on spaces of the same dimension, with the same interior, and an action `ρ` of a monoid on
+`M` by homeomorphisms, the identification of the two orientation sheaves of `M` is equivariant for
+their equivariant structures `orientationSheafEquivariantStructure`. -/
+theorem isHom_eqToHom_orientationSheafEquivariantStructure {G : Type*} [Monoid G]
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (hM : I₁.interior M = I₂.interior M)
+    (ρ : G →* (M ≃ₜ M)) :
+    EquivariantStructure.IsHom (orientationSheafEquivariantStructure k I₁ ρ)
+      (orientationSheafEquivariantStructure k I₂ ρ)
+      (eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM)) where
+  comm g := by
+    rw [orientationSheafEquivariantStructure_iso, orientationSheafEquivariantStructure_iso]
+    -- the square is the image under `TopCat.Sheaf.forget` of the square of sheaves
+    exact congrArg (fun φ ↦ φ.hom)
+      (pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom k I₁ I₂ I₁ I₂
+        hE hM hM (ρ g).toContinuousMap (ρ g).isHomeomorph)
+
+end Equivariant
+
+section Pullback
+
+variable [ChartedSpace H₁ M] [ChartedSpace H₂ N]
+
+/-- **The pullback of the orientation sheaf along a homeomorphism, across models of the same
+dimension.** For a homeomorphism `φ : M ≃ₜ N`, with `M` charted with `I₁` on `E₁` and `N` with `I₂`
+on `E₂` of the same finite dimension, the pullback along `φ` of the orientation sheaf of `N` is
+isomorphic to the orientation sheaf of `M`: through `orientationSheafPullbackIsoOfIsLocalHomeomorph`
+for the charts of `N` pulled back to `M` along `φ`, followed by the equality of the orientation
+sheaf of `M` for those charts with that for `I₁`. -/
+def orientationSheafPullbackIsoOfFinrankEq (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ.toContinuousMap)).obj
+        (orientationSheaf k N I₂) ≅
+      orientationSheaf k M I₁ :=
+  letI : ChartedSpace H₂ M := φ.symm.chartedSpace
+  orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ I₂ φ.toContinuousMap φ.isLocalHomeomorph ≪≫
+    eqToIso (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE
+      (φ.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE)).symm
+
+theorem orientationSheafPullbackIsoOfFinrankEq_def (hE : finrank ℝ E₁ = finrank ℝ E₂)
+    (φ : M ≃ₜ N) :
+    orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE φ =
+      letI : ChartedSpace H₂ M := φ.symm.chartedSpace
+      orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ I₂ φ.toContinuousMap
+          φ.isLocalHomeomorph ≪≫
+        eqToIso (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE
+          (φ.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE)).symm :=
+  (rfl)
+
+/-- **The pullback across models of the same dimension is equivariant.** Let groups `G` and `G'`
+act on `M` and `N` by homeomorphisms through `σ` and `ρ`, let `π : G →* G'`, and let `φ : M ≃ₜ N`
+satisfy `φ (σ g x) = ρ (π g) (φ x)`. Then the isomorphism `φ^* 𝔬_N ≅ 𝔬_M` of
+`orientationSheafPullbackIsoOfFinrankEq` is equivariant, from the pullback along `φ` of the
+equivariant structure of `𝔬_N` restricted along `π` to the equivariant structure of `𝔬_M`. -/
+theorem isHom_orientationSheafPullbackIsoOfFinrankEq_hom {G G' : Type*} [Group G] [Group G']
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (σ : G →* (M ≃ₜ M)) (ρ : G' →* (N ≃ₜ N)) (π : G →* G')
+    (φ : M ≃ₜ N) (hφσ : ∀ g x, φ (σ g x) = ρ (π g) (φ x)) :
+    EquivariantStructure.IsHom
+      (((orientationSheafEquivariantStructure k I₂ ρ).comap π).pullback
+        (TopCat.ofHom φ.toContinuousMap) hφσ)
+      (orientationSheafEquivariantStructure k I₁ σ)
+      (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE φ).hom := by
+  let : ChartedSpace H₂ M := φ.symm.chartedSpace
+  rw [orientationSheafPullbackIsoOfFinrankEq_def, Iso.trans_hom, eqToIso.hom]
+  exact (isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k I₂ I₂ σ ρ π φ.toContinuousMap
+    φ.isLocalHomeomorph hφσ).comp (isHom_eqToHom_orientationSheafEquivariantStructure k I₂ I₁
+      hE.symm (φ.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE).symm σ)
+
+end Pullback
+
+end FinrankEq
 
 end SymplecticGeometry
