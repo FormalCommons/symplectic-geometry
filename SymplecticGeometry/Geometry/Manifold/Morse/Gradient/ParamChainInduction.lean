@@ -1235,7 +1235,7 @@ variable {n : ℕ} {ρ ρ' : ℕ → ℝ} {x : ℕ → M}
 theorem mfderiv_eq_zero (hD : D.IsBrokenChainSetup Γ n ρ ρ' x) :
     ∀ j ≤ n, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0
   | 0, _ => hD.mfderiv_eq_zero_zero
-  | j + 1, hj => (hD.step j (by omega)).mfderiv_eq_zero_succ
+  | j + 1, hj => (hD.step j (by omega)).mfderiv_eq_zero'
 
 /-- In the setting of the gluing through the first `n + 1` boxes, the chart of each box `j ≤ n`
 reads the unstable factor of its box of radius `D.r j` into the unstable set of `D.c (j + 1)`. -/
