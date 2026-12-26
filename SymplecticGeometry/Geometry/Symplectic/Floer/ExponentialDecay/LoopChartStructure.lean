@@ -6,13 +6,17 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import TauCeti.Geometry.Symplectic.AlmostComplex
+public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.Geometry.Symplectic.Transport
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
+import SymplecticGeometry.Topology.MetricSpace.Tube
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
+import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
 import TauCeti.Geometry.Symplectic.Floer.Chart
 
 /-!
@@ -29,8 +33,8 @@ Tau Ceti's
 `TauCeti.SymplecticForm.exists_pos_eventually_norm_sub_add_norm_fderiv_sub_smulRight_le_exp`
 (`Floer/ExponentialDecay.lean`) and
 `SymplecticGeometry.Floer.exists_norm_fderiv_fderiv_le_exp_of_floer` (`SecondOrder.lean`) take
-them, and shows that it is periodic when `κ` is, and smooth where `κ` is smooth with invertible
-differentials.
+them, and shows that it is periodic when `κ` is, smooth where `κ` is smooth with invertible
+differentials, and tamed near `y = 0`, uniformly in `t`, by a form that tames it at `y = 0`.
 
 ## Main definitions
 
@@ -49,6 +53,13 @@ differentials.
 * `SymplecticGeometry.Floer.contDiffOn_loopChartAlmostComplexStructure`: it is smooth in
   `(t, y)` on `univ ×ˢ U`, for `U` open, when `κ` is smooth there with invertible differentials
   `d κ_t`.
+* `SymplecticGeometry.Floer.exists_forall_tames_loopChartAlmostComplexStructure`: if moreover `κ`
+  is periodic in `t`, the ball `ball 0 ρ` plays the role of `U`, and a symplectic form tames the
+  structure at `y = 0` for every `t`, then it tames it on `closedBall 0 r` for some `0 < r < ρ`,
+  for every `t`.
+* `exists_forall_imInnerSymplecticForm_tames_loopChartAlmostComplexStructure`, in that namespace:
+  the case of the form `Im ⟪·, ·⟫_ℂ` and a structure that is multiplication by `Complex.I` at
+  `y = 0`, as the unitary loop frames of `exists_loopChart_floer_of_tendsto_orbit_atTop` give.
 
 The smoothness is read near each point `p₀` in the chart at `α = κ p₀`: there the structure is
 `A⁻¹ ∘ J_α ∘ A`, where `J_α` is `J₀` in the chart, smooth by Tau Ceti's
@@ -56,6 +67,11 @@ The smoothness is read near each point `p₀` in the chart at `α = κ p₀`: th
 coordinates at `α`, smooth by the library's
 `ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv` and invertible, so that its inverse is
 smooth by Mathlib's `ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`.
+
+Taming then holds near each `(t, 0)`, since it is an open condition along a continuous family
+(Tau Ceti's `TauCeti.SymplecticForm.Tames.eventually_of_continuousAt`). The library's tube lemma
+`IsCompact.exists_prod_ball_subset`, over the compact interval of one period, gives one radius for
+all `t` in that interval, and periodicity in `t` gives it for every `t`.
 
 ## References
 
@@ -224,6 +240,67 @@ theorem contDiffOn_loopChartAlmostComplexStructure (J₀ : SmoothAlmostComplexSt
       (congrArg D.inverse ((hΦ _ hpb).inverse_apply_self u))
   simp only [ContinuousLinearMap.comp_apply, comp_apply, hJc]
   exact ((h2 _).trans (congrArg (D.inverse ∘ J₀.toEndomorphism (κ p)) (h1 (D v)))).symm
+
+/-- **The pulled-back structure is tamed near `0`.** Let `κ` have period `c ≠ 0` in `t`, be smooth
+on `univ ×ˢ ball 0 ρ` with `0 < ρ`, and have invertible differentials `d κ_t (y)` for `y` in the
+ball. If a symplectic form `σ` on `F` tames the structure `J₀` pulled back along `κ t` at `0` for
+every `t`, then there is `0 < r < ρ` such that `σ` tames the pulled-back structure at every
+`y ∈ closedBall 0 r`, for every `t`. -/
+theorem exists_forall_tames_loopChartAlmostComplexStructure (J₀ : SmoothAlmostComplexStructure I M)
+    {κ : ℝ × F → M} {ρ c : ℝ} (hρ : 0 < ρ) (hc : c ≠ 0)
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ ball 0 ρ))
+    (hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hκper : ∀ t y, κ (t + c, y) = κ (t, y)) {σ : SymplecticForm F}
+    (h0 : ∀ t, σ.Tames (loopChartAlmostComplexStructure I J₀ κ t 0)) :
+    ∃ r, 0 < r ∧ r < ρ ∧
+      ∀ t, ∀ y ∈ closedBall (0 : F) r, σ.Tames (loopChartAlmostComplexStructure I J₀ κ t y) := by
+  set J := loopChartAlmostComplexStructure I J₀ κ
+  have hcont := (contDiffOn_loopChartAlmostComplexStructure J₀ isOpen_ball hκ hinv).continuousOn
+  -- taming holds on a neighbourhood of `[0, c] × {0}`
+  have hO : uIcc 0 c ×ˢ {(0 : F)} ⊆ interior {p : ℝ × F | σ.Tames (J p.1 p.2)} := by
+    rintro ⟨t, y⟩ ⟨-, hy : y = 0⟩
+    subst hy
+    refine mem_interior_iff_mem_nhds.2 (SymplecticForm.Tames.eventually_of_continuousAt
+      (J := fun p : ℝ × F ↦ J p.1 p.2) (hcont.continuousAt ?_) (h0 t))
+    exact (isOpen_univ.prod isOpen_ball).mem_nhds ⟨mem_univ t, mem_ball_self hρ⟩
+  obtain ⟨ε, hε, hεO⟩ := isCompact_uIcc.exists_prod_ball_subset isOpen_interior hO
+  refine ⟨min (ε / 2) (ρ / 2), by positivity, (min_le_right _ _).trans_lt (half_lt_self hρ),
+    fun t y hy ↦ ?_⟩
+  -- by periodicity, `J t` is `J s` for some `s ∈ [0, c]`
+  obtain ⟨s, hs, hst⟩ : J t ∈ J '' uIcc 0 c := by
+    rw [← zero_add c, (periodic_loopChartAlmostComplexStructure J₀ hκper).image_uIcc hc 0]
+    exact mem_range_self t
+  have hyε : y ∈ ball (0 : F) ε :=
+    mem_ball.2 ((mem_closedBall.1 hy).trans_lt ((min_le_left _ _).trans_lt (half_lt_self hε)))
+  rw [← hst]
+  exact interior_subset (hεO (mk_mem_prod hs hyε))
+
+end SymplecticGeometry.Floer
+
+namespace SymplecticGeometry.Floer
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {HM : Type*} [TopologicalSpace HM] {I : ModelWithCorners ℝ E HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold I (⊤ : ℕ∞) M]
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+
+/-- **The pulled-back structure is tamed by `Im ⟪·, ·⟫_ℂ` near `0`.** Let `κ` have period `c ≠ 0`
+in `t`, be smooth on `univ ×ˢ ball 0 ρ` with `0 < ρ`, and have invertible differentials
+`d κ_t (y)` for `y` in the ball. If the structure `J₀` pulled back along `κ t` at `0` is
+multiplication by `Complex.I` for every `t`, then there is `0 < r < ρ` such that the symplectic
+form `Im ⟪·, ·⟫_ℂ` of `F` tames the pulled-back structure at every `y ∈ closedBall 0 r`, for every
+`t`. -/
+theorem exists_forall_imInnerSymplecticForm_tames_loopChartAlmostComplexStructure
+    (J₀ : SmoothAlmostComplexStructure I M) {κ : ℝ × F → M} {ρ c : ℝ} (hρ : 0 < ρ) (hc : c ≠ 0)
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ ball 0 ρ))
+    (hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hκper : ∀ t y, κ (t + c, y) = κ (t, y))
+    (hI : ∀ t, loopChartAlmostComplexStructure I J₀ κ t 0 =
+      AlmostComplexStructure.ofComplexModule F) :
+    ∃ r, 0 < r ∧ r < ρ ∧ ∀ t, ∀ y ∈ closedBall (0 : F) r,
+      (imInnerSymplecticForm F).Tames (loopChartAlmostComplexStructure I J₀ κ t y) :=
+  exists_forall_tames_loopChartAlmostComplexStructure J₀ hρ hc hκ hinv hκper fun t ↦
+    hI t ▸ imInnerSymplecticForm_compatible.tames
 
 end SymplecticGeometry.Floer
 
