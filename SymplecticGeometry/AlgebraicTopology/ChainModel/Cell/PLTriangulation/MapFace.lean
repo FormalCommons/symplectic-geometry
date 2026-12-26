@@ -84,14 +84,13 @@ theorem map_face (f : X ⟶ Y) (s : X.Idx) :
 `f : X ⟶ Y`, some equivalence of the vertices of the restriction of `T` to the face at `s` with
 those of the restriction of `T.map f` to the face at `f.idxIso s` realizes the face
 `PLCell.Iso.face f s` of `f`. By `map_face` the latter restriction is the transport of the former
-along `PLCell.Iso.face f s`, which has the same vertices and the same coordinates. -/
+along `PLCell.Iso.face f s`, which `exists_realizes_map` realizes. -/
 theorem exists_realizes_face_map (f : X ⟶ Y) (s : X.Idx) :
     ∃ d : (T.face s).triangulation.ι ≃ ((T.map f).face (Iso.idxIso f s)).triangulation.ι,
       (T.face s).triangulation.Realizes ((T.map f).face (Iso.idxIso f s)).triangulation d
         (Iso.face f s) := by
   rw [map_face]
-  exact ⟨Equiv.refl _, OrderedTriangulation.realizes_iff.mpr fun x =>
-    ((T.face s).e_symm_map_apply_val (Iso.face f s) x).trans Finsupp.mapDomain_id.symm⟩
+  exact (T.face s).exists_realizes_map (Iso.face f s)
 
 end PLTriangulation
 
