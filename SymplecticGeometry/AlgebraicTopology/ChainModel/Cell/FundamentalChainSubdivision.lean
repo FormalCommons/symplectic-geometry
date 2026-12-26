@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StratumVertex
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.RetriangulationFundamentalChain
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Orientation
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StratumComplexClass
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.SubdivisionOrientation
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Orientation
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.CarrierApproximation
 
 /-!
