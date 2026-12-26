@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Sobolev.Circle.LinearODE.DeterminantLine
 public import TauCeti.Analysis.Sobolev.Circle.LinearODE.Eigenbasis
+public import SymplecticGeometry.Analysis.ODE.ReturnMap
 import SymplecticGeometry.Topology.Order.NhdsSet
 import TauCeti.Topology.Algebra.Module.ComplexSmulI
 
@@ -122,27 +123,30 @@ theorem exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc
 /-- **A spectral gap of the asymptotic operator around an interval of shifts, for nondegenerate
 return maps.** The form of `exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc` in
 which the hypothesis is that for every `δ ∈ [α, β]` the return map `Ψ_δ(T)` of the propagator of
-`ζ' = (S_t - δ J₀) ζ` has `det (1 - Ψ_δ(T)) ≠ 0`. -/
+`ζ' = (S_t - δ J₀) ζ` has no eigenvalue one (`SymplecticGeometry.IsNondegenerateDysonSeriesLeft`).
+-/
 theorem exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_det
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {α β : ℝ} (hα : α ≤ 0)
     (hβ : 0 ≤ β)
-    (hdet : ∀ δ ∈ Set.Icc α β, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ S t - δ • I • ContinuousLinearMap.id ℝ F) T) : F →ₗ[ℝ] F)) ≠ 0) :
+    (hdet : ∀ δ ∈ Set.Icc α β, SymplecticGeometry.IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ S t - δ • I • ContinuousLinearMap.id ℝ F) T) :
     ∃ (ι : Type u) (b : HilbertBasis ι ℝ (CircleSobolev 0 F)) (a : ι → CircleSobolev 1 F)
       (lam : ι → ℝ) (c : ℝ), 0 < c ∧ ∀ i, inclusion zero_le_one (a i) = b i ∧
         (lam i ≤ α - c ∨ β + c ≤ lam i) ∧ I • loopOperator T S (a i) = lam i • b i :=
   exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc T S hS hα hβ fun δ hδ ↦
-    (isInvertible_loopOperator_iff_det_ne_zero T _).2 (by simpa using hdet δ hδ)
+    (isInvertible_loopOperator_iff_det_ne_zero T _).2 (by
+      simpa using SymplecticGeometry.isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.1
+        (hdet δ hδ))
 
 /-- **A spectral gap of the asymptotic operator around `[-μ, 0]`, for nondegenerate return
 maps.** The form of `exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_det` on
 `[-μ, 0]` with the shifts written as `S + δ J₀`: if `0 ≤ μ` and for every `δ ∈ [0, μ]` the return
-map `Ψ_δ(T)` of the propagator of `ζ' = (S_t + δ J₀) ζ` has `det (1 - Ψ_δ(T)) ≠ 0`, then for a
+map `Ψ_δ(T)` of the propagator of `ζ' = (S_t + δ J₀) ζ` has no eigenvalue one, then for a
 constant `c > 0` every eigenvalue satisfies `λ i ≤ -μ - c` or `c ≤ λ i`. -/
 theorem exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_add_det
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ : ℝ} (hμ : 0 ≤ μ)
-    (hdet : ∀ δ ∈ Set.Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ S t + δ • I • ContinuousLinearMap.id ℝ F) T) : F →ₗ[ℝ] F)) ≠ 0) :
+    (hdet : ∀ δ ∈ Set.Icc 0 μ, SymplecticGeometry.IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ S t + δ • I • ContinuousLinearMap.id ℝ F) T) :
     ∃ (ι : Type u) (b : HilbertBasis ι ℝ (CircleSobolev 0 F)) (a : ι → CircleSobolev 1 F)
       (lam : ι → ℝ) (c : ℝ), 0 < c ∧ ∀ i, inclusion zero_le_one (a i) = b i ∧
         (lam i ≤ -μ - c ∨ c ≤ lam i) ∧ I • loopOperator T S (a i) = lam i • b i := by

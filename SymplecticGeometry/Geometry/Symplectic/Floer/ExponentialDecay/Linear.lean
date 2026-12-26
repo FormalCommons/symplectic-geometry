@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Sobolev.Circle.LinearODE.DeterminantLine
 public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
+import SymplecticGeometry.Analysis.ODE.ReturnMap
 import SymplecticGeometry.Analysis.ODE.VariationOfConstants
 import SymplecticGeometry.Analysis.Sobolev.Circle.LinearODE.SpectralGap
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Eigenmode
@@ -97,7 +98,8 @@ theorem exists_intervalIntegral_norm_sq_le_mul_exp_atTop
     (hC : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖a z (jet ζ z)‖ ≤ C * Real.exp (-ν * z.1)) :
     ∃ C', ∀ s ≥ s₀, ∫ t in 0..1, ‖ζ (s, t)‖ ^ 2 ≤ C' * Real.exp (-2 * μ * s) := by
   obtain ⟨ι, b, e, lam, c, hc, hab⟩ :=
-    exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_det 1 S hS le_rfl hμ hdet
+    exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_det 1 S hS le_rfl hμ
+      fun δ hδ ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 (hdet δ hδ)
   have hηc := continuous_stationaryCylinderOperator_ofComplexModule (S := S) hζ
   have hηp := stationaryCylinderOperator_ofComplexModule_add_one (S := S) hζper
   obtain ⟨ε, -, hε, hεg⟩ := exists_eventually_norm_ofContinuousMap_slice_le
@@ -145,7 +147,8 @@ theorem exists_intervalIntegral_norm_sq_le_mul_exp_atBot
     (hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖a z (jet ζ z)‖ ≤ C * Real.exp (ν * z.1)) :
     ∃ C', ∀ s ≤ s₀, ∫ t in 0..1, ‖ζ (s, t)‖ ^ 2 ≤ C' * Real.exp (2 * μ * s) := by
   obtain ⟨ι, b, e, lam, c, hc, hab⟩ :=
-    exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_add_det 1 S hS hμ hdet
+    exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_add_det 1 S hS hμ
+      fun δ hδ ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 (hdet δ hδ)
   have hηc := continuous_stationaryCylinderOperator_ofComplexModule (S := S) hζ
   have hηp := stationaryCylinderOperator_ofComplexModule_add_one (S := S) hζper
   obtain ⟨ε, -, hε, hεg⟩ := exists_eventually_norm_ofContinuousMap_slice_le
