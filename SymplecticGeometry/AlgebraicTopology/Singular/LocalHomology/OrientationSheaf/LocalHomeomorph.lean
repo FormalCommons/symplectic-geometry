@@ -14,7 +14,7 @@ public import SymplecticGeometry.Topology.Sheaves.GlueHom
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pullback
 public import TauCeti.CategoryTheory.Sites.Pullback
 import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
-import SymplecticGeometry.Topology.Sheaves.PullbackComp
+import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Trivialization
