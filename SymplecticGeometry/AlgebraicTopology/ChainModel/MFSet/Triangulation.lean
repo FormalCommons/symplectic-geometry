@@ -111,21 +111,16 @@ variable {Y : MFSet.{u}}
 
 /-- The face identification `Y.faceIso i s` read between triangulated cells, for a PL
 triangulation `S` of the cell `Y.cell i` and a PL triangulation `T` of the cell
-`Y.cell (Y.faceIdx i s)`: the inverse of the face of the isomorphism `S.isoToPLCell` at `s`,
-then `Y.faceIso i s`, then `T.isoToPLCell`. Its map of points is that of `Y.faceIso i s`
-(`MFSet.triangulatedFaceIso_apply`). -/
+`Y.cell (Y.faceIdx i s)`: the isomorphism `S.toPLCellFaceIso s` from the face of `S.toPLCell` at
+`s` to that of `Y.cell i`, then `Y.faceIso i s`, then `T.isoToPLCell`. Its map of points is that
+of `Y.faceIso i s` (`MFSet.triangulatedFaceIso_apply`). -/
 def triangulatedFaceIso {i : Y.ι} (s : (Y.cell i).Idx) (S : (Y.cell i).PLTriangulation)
     (T : (Y.cell (Y.faceIdx i s)).PLTriangulation) : S.toPLCell.face s ⟶ T.toPLCell :=
-  eqToHom (congrArg S.toPLCell.face
-      (by rw [PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.refl_apply])) ≫
-    inv (PLCell.Iso.face S.isoToPLCell s) ≫ Y.faceIso i s ≫ T.isoToPLCell
+  S.toPLCellFaceIso s ≫ Y.faceIso i s ≫ T.isoToPLCell
 
 theorem triangulatedFaceIso_def {i : Y.ι} (s : (Y.cell i).Idx) (S : (Y.cell i).PLTriangulation)
     (T : (Y.cell (Y.faceIdx i s)).PLTriangulation) :
-    triangulatedFaceIso s S T =
-      eqToHom (congrArg S.toPLCell.face
-          (by rw [PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.refl_apply])) ≫
-        inv (PLCell.Iso.face S.isoToPLCell s) ≫ Y.faceIso i s ≫ T.isoToPLCell :=
+    triangulatedFaceIso s S T = S.toPLCellFaceIso s ≫ Y.faceIso i s ≫ T.isoToPLCell :=
   (rfl)
 
 /-- The face identifications between triangulated cells map a point of a face as the face
@@ -135,11 +130,9 @@ theorem triangulatedFaceIso_apply {i : Y.ι} (s : (Y.cell i).Idx) (S : (Y.cell i
     (triangulatedFaceIso s S T x : Y.cell (Y.faceIdx i s)) =
       Y.faceIso i s ⟨x.val, x.property⟩ := by
   rw [triangulatedFaceIso_def, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-    ConcreteCategory.comp_apply, PLCell.PLTriangulation.isoToPLCell_apply]
-  refine congrArg (ConcreteCategory.hom (Y.faceIso i s)) (Subtype.ext ?_)
-  rw [PLCell.Iso.inv_face_apply_coe,
-    PLCell.eqToHom_face_apply_coe (by rw [PLCell.PLTriangulation.isoToPLCell_idxIso]; rfl),
-    PLCell.PLTriangulation.inv_isoToPLCell_apply]
+    PLCell.PLTriangulation.isoToPLCell_apply]
+  exact congrArg (ConcreteCategory.hom (Y.faceIso i s))
+    (Subtype.ext (S.toPLCellFaceIso_apply_coe s x))
 
 /-- A **triangulation of an MF-set** `Y`: for each index `i`, a PL triangulation of the cell
 `Y.cell i`, and for each stratum `s` of it an equivalence of the vertices of the triangulation of
@@ -446,14 +439,11 @@ theorem exists_isChainStratified_realizes_faceIso_of_isCollared
   refine ((P (Y.faceIdx i s)).e_symm_map_apply_val (inv (Y.faceIso i s)) _).symm.trans
     (Eq.trans ?_ (OrderedTriangulation.realizes_iff.mp he x))
   congr 2
-  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-    PLCell.PLTriangulation.isoToPLCell_apply]
+  rw [ConcreteCategory.comp_apply, PLCell.PLTriangulation.isoToPLCell_apply]
   refine (congrArg (ConcreteCategory.hom (inv (Y.faceIso i s)))
     (triangulatedFaceIso_apply s Q _ x)).trans ?_
-  refine (IsIso.hom_inv_id_apply _ _).trans (Subtype.ext ?_)
-  rw [PLCell.Iso.inv_face_apply_coe,
-    PLCell.eqToHom_face_apply_coe (by rw [PLCell.PLTriangulation.isoToPLCell_idxIso]; rfl),
-    PLCell.PLTriangulation.inv_isoToPLCell_apply]
+  exact (IsIso.hom_inv_id_apply _ _).trans
+    (Subtype.ext (Q.toPLCellFaceIso_apply_coe s x).symm)
 
 end MFSet
 
