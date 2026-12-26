@@ -291,7 +291,7 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
   -- of a value of `P'` on the stage's cube.
   have hPk : ∀ q ∈ paramCube (Icc 0 a) S (r k),
       pr ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H := fun q hq ↦ by
-    obtain ⟨q', hq', -, hpieces⟩ := hcube q (by simpa only [paramCube_def] using hq)
+    obtain ⟨q', hq', -, hpieces⟩ := hcube q hq
     have h := hP q' (by simpa only [paramCube_def] using hq')
     rwa [hpieces, Chains.take_snd_snd, Fin.take_apply] at h
   rw [hr] at hP hNP' hcube
