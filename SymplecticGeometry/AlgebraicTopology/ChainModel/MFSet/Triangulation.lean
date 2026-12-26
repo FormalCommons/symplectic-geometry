@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.GlueStep
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Iso
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.MapFace
 
 /-!
 # Compatible triangulations of an MF-set
@@ -319,7 +319,8 @@ of the face at `s` onto the subcomplex of `s` in `B`, and keeps points.
 This is `PLCell.BoundaryPLTriangulation.exists_isChainStratified_restrictsTo`. Its compatibility
 hypothesis, at strata `t < ⊤` of the face at `s`, follows from the realization of the face
 identification of `Y.cell (Y.faceIdx i s)` at `(Y.faceIso i s).idxIso t` and from the axioms
-`MFSet.faceIdx_faceIdx` and `MFSet.faceIso_faceIso`. -/
+`MFSet.faceIdx_faceIdx` and `MFSet.faceIso_faceIso`, since transport commutes with restriction to
+faces (`PLCell.PLTriangulation.map_face`). -/
 theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
     (P : (j : Y.ι) → (Y.cell j).PLTriangulation) (i : Y.ι)
     (hP : ∀ s < ⊤, (P (Y.faceIdx i s)).IsChainStratified)
@@ -337,46 +338,59 @@ theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
     fun s hs t ht => ?_
   set φ := Y.faceIso i s
   set Q := P (Y.faceIdx i s)
-  set u := PLCell.Iso.idxIso φ t
-  have hu : u < ⊤ := by
+  obtain ⟨u, rfl⟩ := (PLCell.Iso.idxIso (inv φ)).surjective t
+  simp only [PLCell.PLTriangulation.compatibleOnFace_iff,
+    PLCell.PLTriangulation.realizesFaceFaceIso_iff]
+  rw [PLCell.PLTriangulation.map_face]
+  set t' := PLCell.Iso.idxIso (inv φ) u
+  set u' := PLCell.Iso.idxIso φ t'
+  have huu : u = u' := by
+    simp only [u', t', PLCell.inv_idxIso, OrderIso.apply_symm_apply]
+  have hu' : u' < ⊤ := by
     rw [← (PLCell.Iso.idxIso φ).map_top]
     exact (PLCell.Iso.idxIso φ).lt_iff_lt.mpr ht
-  obtain ⟨eu, heu⟩ := hv s hs u hu
-  -- The vertices of the face of `Q` at `u` and those of the face at `t` of the transport of `Q`,
-  -- through the isomorphism of the triangulated cells, which the identity of vertices realizes.
-  obtain ⟨e₁, he₁⟩ := PLCell.Iso.exists_vertexEquiv_face (Q.toPLCellMapIso (inv φ))
-    (Equiv.refl _) (fun x => by
-      simp only [PLCell.PLTriangulation.toPLCellMapIso_apply]
-      exact (PLCell.PLTriangulation.e_symm_map_apply_val Q (inv φ) x).trans
-        Finsupp.mapDomain_id.symm)
-    (s := u) (t := t) (by
-      rw [PLCell.PLTriangulation.toPLCellMapIso_idxIso, PLCell.inv_idxIso]
-      exact (PLCell.Iso.idxIso φ).symm_apply_apply t)
+  obtain ⟨eu, heu⟩ := hv s hs u' hu'
+  -- By `map_face`, the face at `t'` of the transport of `Q` is the transport of `Q.face u`, on the
+  -- same vertices. The face identifications of `Y` are realized at `u'`, which equals `u`.
+  -- The vertices of the faces of `Q` at two equal strata.
+  have hface : ∀ u₁ u₂, u₁ = u₂ →
+      ∃ d : (Q.face u₁).triangulation.ι ≃ (Q.face u₂).triangulation.ι,
+        ∀ (z₁ : Q.toPLCell.face u₁) (z₂ : Q.toPLCell.face u₂), z₁.val = z₂.val →
+          ((Q.face u₂).triangulation.e.symm z₂).val =
+            Finsupp.mapDomain d ((Q.face u₁).triangulation.e.symm z₁).val := by
+    rintro u₁ _ rfl
+    refine ⟨Equiv.refl _, fun z₁ z₂ h => ?_⟩
+    obtain rfl : z₁ = z₂ := Subtype.ext h
+    simp
+  obtain ⟨d, hd⟩ := hface _ _ huu
   -- The vertices of the triangulations of two cells of `Y` with equal indices.
   have key : ∀ k k' (h : k = k'), ∃ c : (P k).triangulation.ι ≃ (P k').triangulation.ι,
       ∀ a, ((P k').triangulation.e.symm (eqToHom (congrArg Y.cell h) a)).val =
         Finsupp.mapDomain c ((P k).triangulation.e.symm a).val := by
     rintro k _ rfl
     exact ⟨Equiv.refl _, fun a => by simp⟩
-  obtain ⟨c, hc⟩ := key _ _ (Y.faceIdx_faceIdx i s t)
-  refine ⟨e₁.symm.trans (eu.trans c), fun x => ?_⟩
-  have hpt := ConcreteCategory.congr_hom (Y.faceIso_faceIso i s t) x
+  obtain ⟨c, hc⟩ := key _ _ (Y.faceIdx_faceIdx i s t')
+  -- `Q.face u` has, by definition (`PLTriangulation.face`), the triangulation of the face of the
+  -- cell `Q.toPLCell` at `u`, on which `hv` is stated; the composite below and the last two steps
+  -- use this.
+  refine ⟨d.trans (eu.trans c), fun x => ?_⟩
+  obtain ⟨z, rfl⟩ : ∃ z, PLCell.Iso.face (inv φ) u z = x :=
+    ⟨inv (PLCell.Iso.face (inv φ) u) x, IsIso.inv_hom_id_apply _ x⟩
+  rw [PLCell.PLTriangulation.e_symm_map_apply_val]
+  set w := PLCell.Iso.face (inv φ) u z
+  have hpt := ConcreteCategory.congr_hom (Y.faceIso_faceIso i s t') w
   simp only [ConcreteCategory.comp_apply] at hpt
-  set z := PLCell.Iso.face φ t x
-  have hz := he₁ z x (by simp [z, PLCell.Iso.face_apply_coe])
-  have h1 := PLCell.PLTriangulation.e_symm_map_apply_val (P (Y.faceIdx i t.val))
-    (inv (Y.faceIso i t.val)) (Y.faceIso i t.val ((Y.cell i).faceFaceIso s t x))
+  have h1 := PLCell.PLTriangulation.e_symm_map_apply_val (P (Y.faceIdx i t'.val))
+    (inv (Y.faceIso i t'.val)) (Y.faceIso i t'.val ((Y.cell i).faceFaceIso s t' w))
   rw [IsIso.hom_inv_id_apply, ← hpt, hc] at h1
+  set z' : Q.toPLCell.face u' := PLCell.Iso.face φ t' w
   have h2 := (congrArg (fun a => ((P _).triangulation.e.symm a).val)
-    (triangulatedFaceIso_apply P _ u z)).symm.trans (heu z)
+    (triangulatedFaceIso_apply P _ u' z')).symm.trans (heu z')
+  have h3 := hd z z' (by simp [z', w, PLCell.Iso.face_apply_coe])
   refine h1.trans ((congrArg (Finsupp.mapDomain c) h2).trans ?_)
-  -- The restriction of the transport of `Q` to its face at `t` has, by definition
-  -- (`PLTriangulation.face`), the triangulation of the face at `t` of the cell it triangulates.
-  refine Eq.trans ?_ (congrArg (Finsupp.mapDomain _) hz).symm
-  refine Finsupp.mapDomain_comp.symm.trans (Eq.trans ?_ Finsupp.mapDomain_comp)
-  congr 1
-  ext v
-  exact congrArg (fun w => c (eu w)) (e₁.symm_apply_apply v).symm
+  refine (congrArg (fun a => Finsupp.mapDomain c (Finsupp.mapDomain eu a)) h3).trans ?_
+  exact (Finsupp.mapDomain_comp.trans (congrArg _ Finsupp.mapDomain_comp)).symm
+
 end MFSet
 
 end SymplecticGeometry

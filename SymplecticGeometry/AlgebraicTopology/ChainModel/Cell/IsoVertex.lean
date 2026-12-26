@@ -27,12 +27,9 @@ point at `φ v`.
 When the map of vertices is an equivalence `e'`, its inverse realizes the inverse of `e`, the
 composite of two such equivalences realizes the composite of the isomorphisms, and `σ ↦ e' '' σ`
 is an order isomorphism of the faces of the triangulating complexes
-(`SymplecticGeometry.PLCell.Iso.faceOrderIso`). The restriction of such an equivalence to the
-vertices of a face realizes the restriction of the isomorphism to that face
-(`SymplecticGeometry.PLCell.Iso.exists_vertexEquiv_face`). The inclusion of the vertices of a
-face of a face of a cell into those of the face of the cell realizes
-`SymplecticGeometry.PLCell.faceFaceIso`, so it is a bijection
-(`SymplecticGeometry.PLCell.faceFaceVertexEquiv`).
+(`SymplecticGeometry.PLCell.Iso.faceOrderIso`). The inclusion of the vertices of a face of a face
+of a cell into those of the face of the cell realizes `SymplecticGeometry.PLCell.faceFaceIso`, so
+it is a bijection (`SymplecticGeometry.PLCell.faceFaceVertexEquiv`).
 
 Conversely, an equivalence of vertices `g` and an order isomorphism of strata `h` such that `g`
 maps a finite set of vertices into the subcomplex of `h s` exactly when the set lies in the
@@ -70,8 +67,6 @@ These facts concern only the cells and their triangulations, not orientations or
   subcomplexes of the strata, and their boundary subcomplexes.
 * `SymplecticGeometry.PLCell.Iso.eq_ofVertexEquiv`: an isomorphism of cells that an equivalence
   of vertices realizes is `ofVertexEquiv`.
-* `SymplecticGeometry.PLCell.Iso.exists_vertexEquiv_face`: an equivalence of vertices that
-  realizes an isomorphism of cells restricts to one that realizes its restriction to a face.
 
 ## References
 
@@ -289,29 +284,6 @@ theorem faceOrderIso_carrier (x : X) :
       AbstractSimplicialComplex.carrier _ (Y.triangulation.e.symm (f x)) := by
   rw [Subtype.ext_iff, faceOrderIso_apply_val, carrier_val, carrier_val]
   exact (support_e_symm_apply_eq_map (φ := e.toEmbedding) f he x).symm
-
-/-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, then for
-`f.idxIso s = t` some equivalence of the vertices of the faces at `s` and at `t` realizes the
-restriction of `f` to these faces: the barycentric coordinates in the face at `t` of a point `y`
-with `y = f x` are those of `x` in the face at `s`, pushed forward along it. It is the restriction
-of `e`, which maps the vertices of the subcomplex of `s` onto those of the subcomplex of `t`. -/
-theorem exists_vertexEquiv_face {s : X.Idx} {t : Y.Idx} (h : Iso.idxIso f s = t) :
-    ∃ e' : (X.face s).triangulation.ι ≃ (Y.face t).triangulation.ι,
-      ∀ (x : X.face s) (y : Y.face t), y.val = f x.val →
-        ((Y.face t).triangulation.e.symm y).val =
-          Finsupp.mapDomain e' ((X.face s).triangulation.e.symm x).val := by
-  have hv : ∀ v, v ∈ (X.subcomplex s).vertices ↔ e v ∈ (Y.subcomplex t).vertices := fun v => by
-    simpa [PreAbstractSimplicialComplex.mem_vertices] using
-      (map_mem_subcomplex_iff f (φ := e.toEmbedding) he h (σ := {v})).symm
-  refine ⟨e.subtypeEquiv hv, fun x y hy => ?_⟩
-  apply Finsupp.mapDomain_injective (Y.faceVertexEmb t).injective
-  rw [face_e_symm_val, hy, he, ← face_e_symm_val, ← Finsupp.mapDomain_comp,
-    ← Finsupp.mapDomain_comp]
-  refine congrArg (Finsupp.mapDomain · _) (funext fun v => ?_)
-  rw [Function.comp_apply, Function.comp_apply, faceVertexEmb_apply, faceVertexEmb_apply]
-  -- The restriction `e.subtypeEquiv hv` maps `v` to `e v` (`Equiv.subtypeEquiv_apply`), which
-  -- `rw` cannot use, as the vertices of the face are a subtype only up to unfolding.
-  rfl
 
 end FaceOrderIso
 
