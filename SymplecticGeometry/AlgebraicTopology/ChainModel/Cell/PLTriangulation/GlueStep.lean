@@ -142,18 +142,17 @@ theorem RestrictsTo.exists_e_symm_val_eq_mapDomain {S : X.LowerSetPLTriangulatio
               ((T t).triangulation.e.symm x).val := by
   obtain ⟨ρ, hρK, hρe⟩ := restrictsTo_iff.mp hST t ht
   refine ⟨ρ, hρK, fun x y hxy => ?_⟩
-  -- The pushed-forward coordinates are those of a point `z` of the realization of `S`, since `ρ`
-  -- carries faces to faces; `z` gives the point `x`, so it is the preimage of `y`.
-  let f := PreAbstractSimplicialComplex.SimplicialMap.ofMapLE
-    (fun v => (ρ v : S.triangulation.ι)) (hρK.le.trans (S.subcomplex_le t))
-  have hz : (f.realizationMap ((T t).triangulation.e.symm x)).val =
-      Finsupp.mapDomain (fun v => (ρ v : S.triangulation.ι))
-        ((T t).triangulation.e.symm x).val := by
-    rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
-      PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE]
-  have h := hρe _ _ hz
-  rw [Homeomorph.apply_symm_apply] at h
-  rw [← hz, S.triangulation.e.symm_apply_eq.mpr (Subtype.ext (hxy.trans h))]
+  -- The simplicial map `ρ` realizes the inclusion of the face into the union of the closed strata
+  -- over `D`, so it gives the coordinates of the images of the points of the face.
+  have h := OrderedTriangulation.e_symm_val_of_realizationMap
+    (f := fun p : X.face t => (⟨p.val, D.lower p.property ht⟩ : unionClosedStrata X.stratum D))
+    (PreAbstractSimplicialComplex.SimplicialMap.ofMapLE (fun v => (ρ v : S.triangulation.ι))
+      (hρK.le.trans (S.subcomplex_le t)))
+    (fun z => Subtype.ext (hρe z _ (by
+      rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
+        PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE]))) x
+  rw [PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE] at h
+  exact (congrArg (fun y => (S.triangulation.e.symm y).val) (Subtype.ext hxy)).trans h
 
 /-! ### The vertex equivalences of the proper strata of the face -/
 
