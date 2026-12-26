@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPoint
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Basic
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
 
 /-!
 # The gluing through several boxes: the normal coordinates of the chains of the ends
@@ -36,8 +35,8 @@ gives them for the chains whose exit point from box `j` lies in some neighbourho
 the exit point of `e q` is a continuous function of `q` equal to `w j` at `q₀`. For the third,
 `R = flowTransition (-∇f) f t₁ (w j) p` for the exit point `p`, and this transition is
 continuous at `w j` (`TauCeti.continuousAt_flowTransition`) with value `z` there. So for `q` near
-`q₀`, `R` lies in the source of the extended chart at `z`; it lies on the level `lv i` by
-`SymplecticGeometry.BoxChainData.IsGluingTower.exists_flowTransition_level`.
+`q₀`, `R` lies in the source of the extended chart at `z`, and it lies on the level `lv i` by the
+first conjunct of `exists_chainLevelPoints_eq_flowTransition`.
 
 The last theorem gathers all the breaks: given section data for each break, as
 `SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections` provides, there are `a₁ > 0` and
@@ -160,7 +159,6 @@ theorem eventually_levelNormalCoord_chainLevelPoints_eq
       (continuous_snd.comp (continuous_snd.comp (continuous_subtypeVal.comp hec))))
   obtain ⟨U, hU, hUR⟩ := ht.exists_chainLevelPoints_eq_flowTransition hΦ hcrit he hlv hj hℓH hℓ0
     hℓ hv hPk hi
-  obtain ⟨U', hU', hU'P⟩ := ht.exists_flowTransition_level hj hℓH hℓ0 hℓ hv hPk t₁
   -- The transition to the level is continuous at `w j`, with value `z = φ t₁ (w j)` there, so it
   -- carries a neighbourhood of `w j` into the source of the extended chart at `z`.
   have hsrc : (letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
@@ -174,21 +172,14 @@ theorem eventually_levelNormalCoord_chainLevelPoints_eq
       continuousAt_flowTransition hv'
         ((isCompleteVectorField_of_compactSpace hv').mem_flowDomain t₁ (w j))
     have hRz : flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j) (w j) =
-        negGradientFlow g hf t₁ (w j) := by
-      rw [flowTransition_self, flowOf_neg_mgradient_eq_negGradientFlow g hf]
+        negGradientFlow g hf t₁ (w j) :=
+      flowTransition_neg_mgradient_self_of_negGradientFlow_eq g hf f rfl
     exact hR.preimage_mem_nhds (hRz ▸ extChartAt_source_mem_nhds _)
   have hpq₀ : p q₀ = w j := hq₀
   filter_upwards [hp.continuousAt.preimage_mem_nhds
-    (by rw [hpq₀]; exact inter_mem (inter_mem hU hU') hsrc)]
-    with q ⟨⟨hqU, hqU'⟩, hqs⟩
-  obtain ⟨hRq, hex, hent⟩ := hUR q hqU
-  -- The chain `e q` is the value of `P` at a point of its cube, so the transition of its exit
-  -- point lies on the level `lv i`.
-  have hPe : (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) :=
-    (isPadEndsChart_def.1 he.isPadEndsChart q).1
-  have hfR := (hU'P _ (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T })
-    he.le_size he.subset_closedBall he.isPadEndsChart q) (hPe ▸ hqU')).1
-  rw [← hPe, ← hRq] at hfR
+    (by rw [hpq₀]; exact inter_mem hU hsrc)]
+    with q ⟨hqU, hqs⟩
+  obtain ⟨hfR, hRq, hex, hent⟩ := hUR q hqU
   refine ⟨hex, hent, ?_⟩
   have hsrc' : D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
       (f (cond bs (D.c 1) xs)) i ∈ (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ (w j))).source := by
@@ -197,7 +188,7 @@ theorem eventually_levelNormalCoord_chainLevelPoints_eq
   have hinv := (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ (w j))).left_inv hsrc'
   rw [NegGradientBoxChart.levelNormalCoord_def]
   simp only [hinv]
-  rw [← hex, ← hent, hfR, hi, sub_self]
+  rw [← hex, ← hent, hfR, sub_self]
 
 /-- **The exit and entrance points of the chains of the ends at every break, and the normal
 coordinates of the levels there.** Let `ht`, `D` and a continuous chart `e` of the chains of the
