@@ -55,7 +55,8 @@ slice isomorphism of `s_(K ∖ J)` on `C_JK`, up to identifications of pullbacks
 past `ι^*`: `regLocusSliceSplitFstHom_comp_pullbackCompIsoOfEq_hom_app`. This needs no hypothesis
 on dimensions. Its proof merges `j^*` and `g₂^*` into `ι^*`, moves the twist past the pullbacks
 with `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq`, and is left with a coherence of
-the identifications of pullbacks, by `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`.
+the identifications of pullbacks, which the `simp` lemmas of
+`TopCat.Sheaf.pullbackCompCompIsoOfEq` decide.
 
 ## References
 
@@ -424,23 +425,12 @@ private theorem sheafCompose_map_comp_pullbackCompIsoOfEq_hom_app_of_comp_eq
   simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Functor.comp_obj, Category.id_comp,
     CategoryTheory.Functor.map_id, Iso.inv_hom_id_app_assoc, ← Functor.map_comp]
   congr 1
-  -- what is left is a coherence of the identifications of pullbacks of `F`, by
-  -- `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp` for `ψ₁, i₂, i₁`, for `j, g₁, i₁` and for
-  -- `j, g₂, iD`
-  have e₁ : (j ≫ g₁) ≫ i₁ = (j ≫ g₂) ≫ iD := by rw [Category.assoc, w₁, Category.assoc]
-  have ha := TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k) rfl h₀ h₁ e₁ F
-  have hb := TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k) w₁
-    (Category.assoc j g₂ iD).symm rfl e₁ F
-  have hc := TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k)
-    (rfl : g₂ ≫ iD = _) (Category.assoc j g₂ iD).symm rfl rfl F
+  -- what is left is a coherence of the identifications of pullbacks of `F`, which the `simp`
+  -- lemmas of `TopCat.Sheaf.pullbackCompCompIsoOfEq` decide once both sides are followed by the
+  -- identification `(j ≫ g₂)^* iD^* F ≅ ((j ≫ g₂) ≫ iD)^* F`
   rw [← cancel_mono ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
     (rfl : (j ≫ g₂) ≫ iD = _)).hom.app F), Iso.inv_hom_id_app]
-  simp only [Category.assoc]
-  rw [← hc]
-  simp only [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
-  rw [hb, Iso.inv_hom_id_app_assoc, ← ha]
-  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id,
-    Category.id_comp]
+  simp
 
 /-- **The first step of the slice isomorphism of `C_IK`, as the restriction of the slice
 isomorphism of `C_JK`.** With the notation of `regLocusSliceSplitFstHom`, let
