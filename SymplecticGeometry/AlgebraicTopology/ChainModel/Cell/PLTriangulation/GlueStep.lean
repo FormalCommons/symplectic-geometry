@@ -139,7 +139,7 @@ theorem map_trans_le
         (ψ.trans ρ) ≤
       (S.subcomplex t.val).toComplexOnVertices.toPreAbstractSimplicialComplex := by
   have hψK := OrderedTriangulation.map_le_of_e_symm_apply_val ψ.injective
-    (PLTriangulation.realizesFaceFaceIso_iff.mp hψ)
+    (OrderedTriangulation.realizes_iff.mpr (PLTriangulation.realizesFaceFaceIso_iff.mp hψ))
   rintro _ ⟨σ, hσ, rfl⟩
   beta_reduce
   rw [PreAbstractSimplicialComplex.mem_faces, mem_toPreAbstractSimplicialComplex,
