@@ -40,11 +40,16 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   `SymplecticGeometry.IsBoxLocalFlow.isBoxSemiflow_neg`: a flow on the box over the times
   `[-1, 1]`, such as a flow read through a chart (`Flow.IsBoxRead`), is a semiflow on the box,
   forward and backward in time.
+* `SymplecticGeometry.IsBoxLocalFlow.swap_neg`: a flow on the box over the times `[-1, 1]`, run
+  backward in time and conjugated by `Prod.swap`, is a flow on the box of `Eᵤ × Eₛ` over the
+  same times.
 * `SymplecticGeometry.IsBoxLocalFlow.apply_apply_neg`: such a flow at time `t` undoes the flow at
   time `-t` at a point of the box that the latter keeps in the box.
 * `SymplecticGeometry.IsBoxLocalFlow.forall_apply_apply_neg_mem_and_apply_apply_neg`: when the
   backward orbit of a point of the box over `[0, t]` lies in the box, so does the forward orbit
   over `[0, t]` from its end, which returns to the point.
+* `SymplecticGeometry.IsBoxLocalFlow.forall_apply_neg_apply_mem_and_apply_neg_apply`: the same
+  with the two directions of time exchanged.
 * `SymplecticGeometry.IsBoxLocalFlow.continuousOn_Icc_zero_one`,
   `SymplecticGeometry.IsBoxLocalFlow.continuousOn_neg`: joint continuity of such a flow forward
   and backward in time over `[0, 1]`, and
@@ -419,6 +424,23 @@ theorem isBoxSemiflow_neg (hΦ : IsBoxLocalFlow Φ r) : IsBoxSemiflow (fun t ↦
   ⟨fun x hx ↦ by simpa using hΦ.map_zero x hx, fun a _ b _ x hx hb ↦ by
     simpa only [neg_add] using hΦ.map_add (-a) (-b) x hx hb⟩
 
+/-- A flow on the box over the times `[-1, 1]`, run backward in time and conjugated by
+`Prod.swap`, is a flow on the box of `Eᵤ × Eₛ` over the times `[-1, 1]`. -/
+theorem swap_neg (hΦ : IsBoxLocalFlow Φ r) :
+    IsBoxLocalFlow (fun t (p : Eᵤ × Eₛ) ↦ (Φ (-t) p.swap).swap) r where
+  map_zero x hx := by simp [hΦ.map_zero x.swap ⟨hx.2, hx.1⟩]
+  map_add a b x hx h := by
+    simp only [Prod.swap_swap, neg_add]
+    rw [hΦ.map_add (-a) (-b) x.swap ⟨hx.2, hx.1⟩ ⟨h.2, h.1⟩]
+  continuousOn := continuous_swap.comp_continuousOn <| hΦ.continuousOn.comp
+    (continuous_fst.neg.prodMk (continuous_swap.comp continuous_snd)).continuousOn
+    fun p hp ↦ ⟨by simp only [Pi.neg_apply, mem_Icc]; constructor <;> linarith [hp.1.1, hp.1.2],
+      hp.2.2, hp.2.1⟩
+  fst_apply_zero_left s hs y hy :=
+    hΦ.snd_apply_zero_right (-s) ⟨by linarith [hs.2], by linarith [hs.1]⟩ y hy
+  snd_apply_zero_right s hs x hx :=
+    hΦ.fst_apply_zero_left (-s) ⟨by linarith [hs.2], by linarith [hs.1]⟩ x hx
+
 /-- A flow on a box over the times `[-1, 1]` is one on every smaller box. -/
 theorem mono {r' : ℝ} (hΦ : IsBoxLocalFlow Φ r) (hr : r' ≤ r) :
     IsBoxLocalFlow Φ r' :=
@@ -454,6 +476,22 @@ theorem forall_apply_apply_neg_mem_and_apply_apply_neg (hΦ : IsBoxLocalFlow Φ 
     (hΦ.map_zero x hx) (fun a b ↦ hΦ.map_add a b x hx) (neg_nonpos.2 ht)
     fun u hu ↦ by simpa only [neg_neg] using hback (-u) ⟨by linarith [hu.2], by linarith [hu.1]⟩
   rw [neg_neg] at hseg hret
+  exact ⟨hseg, hret⟩
+
+/-- **The backward orbit back along a forward orbit in the box stays in the box.** Let `Φ` be a
+flow on the box over the times `[-1, 1]`, let `x` be a point of the box and let `t ≥ 0`. If the
+forward orbit of `x` over `[0, t]` lies in the box, then the backward orbit of `Φ t x` over
+`[0, t]` lies in the box, and `Φ (-t)` carries `Φ t x` back to `x`. -/
+theorem forall_apply_neg_apply_mem_and_apply_neg_apply (hΦ : IsBoxLocalFlow Φ r) {x : Eₛ × Eᵤ}
+    (hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) {t : ℝ} (ht : 0 ≤ t)
+    (hfwd : ∀ u ∈ Icc 0 t, Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    (∀ u ∈ Icc 0 t, Φ (-u) (Φ t x) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ (-t) (Φ t x) = x := by
+  obtain ⟨hseg, hret, -⟩ := forall_flow_mem_and_flow_neg_flow_eq_of_forall_flow_mem
+    (Φ := fun s ↦ Φ (-s)) (by simpa only [neg_zero] using hΦ.map_zero x hx)
+    (fun a b hb ↦ by simpa only [neg_add] using hΦ.map_add (-a) (-b) x hx hb)
+    (neg_nonpos.2 ht) fun u hu ↦ hfwd (-u) ⟨by linarith [hu.2], by linarith [hu.1]⟩
+  simp only [neg_neg] at hseg hret
   exact ⟨hseg, hret⟩
 
 /-- Joint continuity of a flow on the box for times in `[0, 1]`. -/
