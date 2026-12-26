@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainEnds
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
 
 /-!
 # The gluing through several boxes: the entrance discs of a tower at the centre
@@ -37,6 +36,8 @@ of radius `D.r 0`.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.norm_disc_zero_le_of_mem_paramChains`: on a
   chain of a tower whose member lies in the set of members, the entrance disc of every box
   `j ≥ 1` sends `0` into the closed ball of radius `r j`.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.norm_disc_zero_le_of_pos`: the same on the
+  values of the chart on its cube.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.norm_disc_zero_le`: the same on the values of
   the chart on its cube, for every box `j ≤ k`, box `0` included when `Γ 0 = D.baseDisc` and the
   base set lies in the closed ball of radius `D.r 0`.
@@ -45,10 +46,6 @@ of radius `D.r 0`.
   under the same hypotheses, at a box `j` with box parameter `0`, the entrance point of box `j`
   of a value of the chart on its cube, or of a chain of a chart of the chains of the ends, has
   unstable reading `0` in box `j`.
-* `SymplecticGeometry.BoxChainData.IsGluingTower.IsBrokenChain.exists_entrance_succ_eq_read`:
-  the chain of a tower broken along its trajectory, whose box parameters all vanish, enters
-  every box `j ≥ 1` at the point that box `j` reads as `(y₁, 0)` with `‖y₁‖ ≤ r j`; no
-  hypothesis at box `0` is needed.
 
 ## References
 
@@ -128,6 +125,24 @@ theorem norm_disc_zero_le_of_mem_paramChains
       exact mem_closedBall_zero_iff.1 (hs.mapsTo_closedBall _ ⟨hτA, hA, hδ⟩
         (mem_closedBall_self hρ₂.le))
 
+/-- **The entrance discs of a tower after box `0`, on its cube.** Let `P` be a chart of the
+induction through the first `k + 1` boxes (`BoxChainData.IsGluingTower`). For every point `q` of
+the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` and every box `j` with `1 ≤ j ≤ k`, the
+entrance disc that `Γ j` gives for the chain through the first `j` boxes of `P q` sends `0` into
+the closed ball of radius `r j`. -/
+theorem norm_disc_zero_le_of_pos (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
+    {q : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable} (hq : q ∈ paramCube (Icc 0 a) S (r k))
+    (j : ℕ) (hj : j < k + 1) (hj0 : 0 < j) :
+    ‖Γ j (P q).1 (Fin.take j hj.le (P q).2.1) (Fin.take j hj.le (P q).2.2)
+      ((P q).2.1 ⟨j, hj⟩) 0‖ ≤ r j := by
+  obtain ⟨τ, y, v⟩ := q
+  obtain ⟨hτ, hy, hv⟩ := mk_mem_paramCube.1 hq
+  have hE := ht.isGluingChart.hasChainExitGraphs
+  refine ht.norm_disc_zero_le_of_mem_paramChains _
+    (ht.isGluingChart.isParamChart.mem_paramChains _ hq) ?_ j hj hj0
+  rw [hE.apply_eq τ hτ y hy v hv]
+  exact hE.mapsTo ⟨hτ, hy⟩
+
 /-- **The entrance discs of a tower at the centre.** Let `P` be a chart of the induction through
 the first `k + 1` boxes (`BoxChainData.IsGluingTower`) over a base set `S₀` in the closed ball of
 radius `D.r 0`, with the entrance disc `Γ 0 = D.baseDisc` at box `0`. For every point `q` of the
@@ -152,11 +167,7 @@ theorem norm_disc_zero_le (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P 
     rw [hΓ', BoxChainData.baseDisc_eq_readStable_of_followsFlow _
       (BoxChainData.followsFlow_of_mem_pieceChains _ hc), ht.r_zero]
     exact mem_closedBall_zero_iff.1 (hS₀ (ht.readStable_mem_of_mem _ hq))
-  · obtain ⟨hτ, hy, hv⟩ := mk_mem_paramCube.1 hq
-    have hE := ht.isGluingChart.hasChainExitGraphs
-    refine ht.norm_disc_zero_le_of_mem_paramChains _ hc ?_ j hj hj0
-    rw [hE.apply_eq τ hτ y hy v hv]
-    exact hE.mapsTo ⟨hτ, hy⟩
+  · exact ht.norm_disc_zero_le_of_pos hq j hj hj0
 
 /-- **A broken piece of a chain of a tower enters on the stable factor.** Let `P` be a chart of
 the induction through the first `k + 1` boxes (`BoxChainData.IsGluingTower`) over a base set `S₀`
@@ -202,30 +213,6 @@ theorem readUnstable_snd_snd_fst_eq_zero_of_isBrokenEndChainsChart
       he.subset_closedBall he.isPadEndsChart q) ?_
   rw [← hpar]
   exact hj
-
-/-- **The broken chain enters each box after the first on its stable factor.** Let `P (0, s, v₀)`
-be the chain broken along the trajectory of a gluing tower through `k + 1` boxes
-(`BoxChainData.IsGluingTower.IsBrokenChain`). For every box `j + 1 ≤ k`, its entrance point into
-box `j + 1` is the point that box `j + 1` reads as `(y₁, 0)`, for some `y₁` in the closed ball of
-radius `r (j + 1)` of the stable factor. Compare
-`BoxChainData.IsGluingTower.IsBrokenChain.exists_exit_eq_read` for the exit points. -/
-theorem IsBrokenChain.exists_entrance_succ_eq_read
-    {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
-    {v₀ : (D.B k).unstable} (hb : ht.IsBrokenChain y₀ s v₀) {j : ℕ} (hj : j + 1 ≤ k) :
-    ∃ y₁ : (D.B (j + 1)).stable, ‖y₁‖ ≤ r (j + 1) ∧
-      ((P (0, s, v₀)).2.2 ⟨j + 1, by omega⟩).1 = (D.B (j + 1)).read (y₁, 0) := by
-  have hq := hb.zero_mem_domain
-  have hc := ht.isGluingChart.isParamChart.mem_paramChains _ hq
-  -- The box parameters of the broken chain vanish, so it enters box `j + 1` at the point read
-  -- from the disc of that box at `0`.
-  obtain ⟨_, -, hP0⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _ hc
-    (j := ⟨j + 1, by omega⟩) (by rw [ht.isGluingChart.isParamChart.snd_fst _ hq]; exact le_rfl)
-  refine ⟨_, ?_, congrArg Prod.fst hP0⟩
-  obtain ⟨hτ, hy, hv⟩ := mk_mem_paramCube.1 hq
-  have hE := ht.isGluingChart.hasChainExitGraphs
-  refine ht.norm_disc_zero_le_of_mem_paramChains _ hc ?_ (j + 1) (by omega) j.succ_pos
-  rw [hE.apply_eq _ hτ _ hy _ hv]
-  exact hE.mapsTo ⟨hτ, hy⟩
 
 end IsGluingTower
 

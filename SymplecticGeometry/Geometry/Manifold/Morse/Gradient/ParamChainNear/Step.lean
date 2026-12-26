@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
 import SymplecticGeometry.Dynamics.Flow.Tube
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainDiscs
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Succ.Uniform
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Basic
