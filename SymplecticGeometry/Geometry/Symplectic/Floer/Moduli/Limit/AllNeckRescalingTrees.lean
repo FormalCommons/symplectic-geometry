@@ -69,8 +69,8 @@ at `u j ∞` on the other levels of `R j`):
 
 * they are attached;
 * every inserted constant level has at least two children;
-* every level with a constant sphere has at least two children when this holds on `T` and on
-  every `S a`;
+* a level `x` with a constant sphere has at least two children when this holds on every `S a`
+  and, if `x` is the image of a level of `T`, at that level of `T`;
 * the sum over them of a function `f` of the spheres that vanishes on the constant map at
   `u j ∞` for each `j` in the range of `n` is the sum over the spheres of `T` plus the sums over
   the spheres of the `S a`.
@@ -97,10 +97,11 @@ theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ}
           (∀ j r hr, 2 ≤ Nat.card {x //
             (T.spliceAllNeckTrees n hleaf S).parent x =
               some (T.spliceAllNeckTreesNeck n hleaf S j r hr)}) ∧
-          ((∀ i, (∀ z z', u i z = u i z') → 2 ≤ Nat.card {b // T.parent b = some i}) →
-            (∀ a k, (∀ z z', V a k z = V a k z') →
+          ((∀ a k, (∀ z z', V a k z = V a k z') →
               2 ≤ Nat.card {b // (S a).parent b = some k}) →
-            ∀ x, (∀ z z',
+            ∀ x, (∀ i, T.spliceAllNeckTreesInl n hleaf S i = x → (∀ z z', u i z = u i z') →
+              2 ≤ Nat.card {b // T.parent b = some i}) →
+            (∀ z z',
               replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z =
                 replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z') →
             2 ≤ Nat.card {b // (T.spliceAllNeckTrees n hleaf S).parent b = some x}) ∧
@@ -124,8 +125,8 @@ theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ}
   exact ⟨φ, hφ, R, e, c, ε, fun j ↦ (hR j).parent_ne_some_apply, hR, fun S _ u V hu hV hVroot ↦
     ⟨isAttached_spliceAllNeckTrees hu hV hVroot,
       fun j r hr ↦ two_le_natCard_spliceAllNeckTrees_neck (fun _ ↦ (hR j).two_le_natCard) r hr,
-      fun hT hS ↦ two_le_natCard_spliceAllNeckTrees_of_forall_eq
-        (fun j _ ↦ (hR j).two_le_natCard) hT hS,
+      fun hS x hT ↦ two_le_natCard_spliceAllNeckTrees_of_forall_eq
+        (fun j _ ↦ (hR j).two_le_natCard) x hT hS,
       fun f hf ↦ sum_spliceAllNeckTrees f u V hf⟩⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
