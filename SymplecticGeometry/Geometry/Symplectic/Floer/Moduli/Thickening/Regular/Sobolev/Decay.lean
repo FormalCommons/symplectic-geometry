@@ -101,7 +101,8 @@ theorem exists_norm_le_mul_exp_atTop {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ 
   have := Φ.finiteDimensional
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_norm_le_mul_exp_atTop
-    Φ.im_inner_limitLoopAtTop_add_eq_zero hμ hμν hdet
+    Φ.im_inner_limitLoopAtTop_add_eq_zero hμ hμν
+    (fun δ hδ ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 (hdet δ hδ))
     Φ.frameCoeff_add_one Φ.frameCoeff_apply_zero_fst Φ.tendstoUniformlyOn_frameCoeff_atTop hζ
     hζper hM hC
 
@@ -120,7 +121,8 @@ theorem exists_norm_le_mul_exp_atBot {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ 
   have := Φ.finiteDimensional
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_norm_le_mul_exp_atBot
-    Φ.im_inner_limitLoopAtBot_add_eq_zero hμ hμν hdet
+    Φ.im_inner_limitLoopAtBot_add_eq_zero hμ hμν
+    (fun δ hδ ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 (hdet δ hδ))
     Φ.frameCoeff_add_one Φ.frameCoeff_apply_zero_fst Φ.tendstoUniformlyOn_frameCoeff_atBot hζ
     hζper hM hC
 
@@ -142,7 +144,8 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top {μ ν : ℝ} (hμ : 0 ≤
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top
     Φ.im_inner_limitLoopAtTop_add_eq_zero
-    hμ hμν hdet Φ.frameCoeff_add_one Φ.frameCoeff_apply_zero_fst
+    hμ hμν (fun δ hδ ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 (hdet δ hδ))
+    Φ.frameCoeff_add_one Φ.frameCoeff_apply_zero_fst
     Φ.tendstoUniformlyOn_frameCoeff_atTop hζ hζper hM hC hr
 
 /-- **Window `Lᵖ` bounds in a frame at `-∞`.** Under the hypotheses of
@@ -163,7 +166,8 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top {μ ν : ℝ} (hμ : 0 ≤
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top
     Φ.im_inner_limitLoopAtBot_add_eq_zero
-    hμ hμν hdet Φ.frameCoeff_add_one Φ.frameCoeff_apply_zero_fst
+    hμ hμν (fun δ hδ ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 (hdet δ hδ))
+    Φ.frameCoeff_add_one Φ.frameCoeff_apply_zero_fst
     Φ.tendstoUniformlyOn_frameCoeff_atBot hζ hζper hM hC hr
 
 end CylinderFrame
