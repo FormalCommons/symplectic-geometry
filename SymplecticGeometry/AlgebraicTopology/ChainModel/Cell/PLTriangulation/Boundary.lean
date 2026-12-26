@@ -222,11 +222,12 @@ theorem vertexStratum_restrictBoundary (v : P.vertices) :
   rw [Finset.map_singleton, Function.Embedding.subtype_apply, T.vertexStratum_le_iff]
   exact and_iff_left (PreAbstractSimplicialComplex.mem_vertices.mp v.property)
 
-/-- **A PL triangulation is chain-stratified if its restriction to the boundary is.** Let `T` be
-a PL triangulation of a cell and `P` the subcomplex of its triangulating complex whose polyhedron
-is the boundary. If `P` is full in that complex and the restriction of `T` to the boundary is
-chain-stratified, then `T` is chain-stratified. By `eq_lowerSetSubcomplex`, `P` can only be the
-subcomplex `T.lowerSetSubcomplex (LowerSet.Iio ⊤)`. -/
+/-- **A PL triangulation is chain-stratified if its boundary subcomplex is full and its
+restriction to the boundary is chain-stratified.** Let `T` be a PL triangulation of a cell and `P`
+the subcomplex of its triangulating complex whose polyhedron is the boundary. If `P` is full in
+that complex and the restriction of `T` to the boundary is chain-stratified, then `T` is
+chain-stratified. By `eq_lowerSetSubcomplex`, `P` can only be the subcomplex
+`T.lowerSetSubcomplex (LowerSet.Iio ⊤)`. -/
 theorem isChainStratified_of_restrictBoundary
     (hfull : P.IsFull T.triangulation.K.toPreAbstractSimplicialComplex)
     (hT : (T.restrictBoundary hP hA).IsChainStratified) : T.IsChainStratified := by
