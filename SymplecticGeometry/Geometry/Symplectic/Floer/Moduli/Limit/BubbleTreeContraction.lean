@@ -385,8 +385,8 @@ constant. Then there are a rooted tree `T'` and an injective map `f` from its le
   when its sphere is not constant or it has at least two children;
 * `f` reads the parents of `T'` off `T`: `b'` is the parent of `b` in `T'` exactly when `f b'` is
   the parent of `f b` in `T`;
-* the root of `T'` goes to the root of `T` or to a child of it, and every other level `b` of `T'`
-  has the bubbling point `T.w (f b)`;
+* the root of `T'` goes to the root of `T`, or to a child of it, and then the sphere of the root
+  of `T` is constant; every other level `b` of `T'` has the bubbling point `T.w (f b)`;
 * the spheres `u (f b)` are attached on `T'`, and the sphere of the root of `T'` takes at `∞` the
   value of the sphere of the root of `T`;
 * every level of `T'` with a constant sphere has at least two children;
@@ -408,7 +408,8 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
       (((∀ z z', u T.root z = u T.root z') → 2 ≤ Nat.card {c // T.parent c = some T.root}) →
         T.root ∈ Set.range f) ∧
       (∀ b b', T'.parent b = some b' ↔ T.parent (f b) = some (f b')) ∧
-      (f T'.root = T.root ∨ T.parent (f T'.root) = some T.root) ∧
+      (f T'.root = T.root ∨
+        T.parent (f T'.root) = some T.root ∧ ∀ z z', u T.root z = u T.root z') ∧
       (∀ b, b ≠ T'.root → T'.w b = T.w (f b)) ∧
       T'.IsAttached (fun b ↦ u (f b)) ∧ u (f T'.root) ∞ = u T.root ∞ ∧
       (∀ b, (∀ z z', u (f b) z = u (f b) z') → 2 ≤ Nat.card {c // T'.parent c = some b}) ∧
@@ -426,7 +427,7 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
       Subtype.val_injective.comp eraseEquiv.injective,
       fun a ha ↦ ⟨eraseEquiv.symm ⟨a, ha⟩, by simp⟩, fun h ↦ absurd (h hc) (by omega),
       fun _ _ ↦ erase_root_parent_eq_some_iff rfl,
-      .inr (by simp only [erase_root]; exact T.parent_eraseRoot_val_of_eq rfl), fun b hb ↦ ?_,
+      .inr ⟨by simp only [erase_root]; exact T.parent_eraseRoot_val_of_eq rfl, hc⟩, fun b hb ↦ ?_,
       hu.erase hc, hu.erase_root_infty hc, fun b hb ↦ ?_, fun F hF ↦ ?_⟩
     · have hn : T.parent (eraseEquiv b).val ≠ some T.root := fun h ↦ hb <|
         eq_erase_root_iff.2 (Subtype.ext (hsub h (T.parent_eraseRoot_val_of_eq rfl)))

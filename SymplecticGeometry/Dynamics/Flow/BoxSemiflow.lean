@@ -12,6 +12,7 @@ import Mathlib.Topology.Algebra.Group.ContinuousDiv
 import Mathlib.Topology.Algebra.Ring.Real
 import SymplecticGeometry.Algebra.Order.Archimedean.Basic
 import SymplecticGeometry.Topology.ContinuousOn
+import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # Semiflows on a box
@@ -127,7 +128,7 @@ theorem IsBoxSemiflow.mono {r' : ℝ} (hΦ : IsBoxSemiflow Φ r) (hr : r' ≤ r)
     IsBoxSemiflow Φ r' :=
   have hsub : closedBall (0 : Eₛ) r' ×ˢ closedBall (0 : Eᵤ) r' ⊆
       closedBall 0 r ×ˢ closedBall 0 r :=
-    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr)
+    closedBall_prod_closedBall_subset_of_le hr
   { map_zero := fun x hx ↦ hΦ.map_zero x (hsub hx)
     map_add := fun a ha b hb x hx h ↦ hΦ.map_add a ha b hb x (hsub hx) (hsub h) }
 
@@ -446,7 +447,7 @@ theorem mono {r' : ℝ} (hΦ : IsBoxLocalFlow Φ r) (hr : r' ≤ r) :
     IsBoxLocalFlow Φ r' :=
   have hsub : closedBall (0 : Eₛ) r' ×ˢ closedBall (0 : Eᵤ) r' ⊆
       closedBall 0 r ×ˢ closedBall 0 r :=
-    prod_mono (closedBall_subset_closedBall hr) (closedBall_subset_closedBall hr)
+    closedBall_prod_closedBall_subset_of_le hr
   { map_zero := fun x hx ↦ hΦ.map_zero x (hsub hx)
     map_add := fun a b x hx hb ↦ hΦ.map_add a b x (hsub hx) (hsub hb)
     continuousOn := hΦ.continuousOn.mono (prod_mono subset_rfl hsub)
