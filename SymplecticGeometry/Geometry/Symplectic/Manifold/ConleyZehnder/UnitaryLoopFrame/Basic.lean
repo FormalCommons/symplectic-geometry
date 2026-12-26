@@ -28,6 +28,8 @@ as the limits at the ends of frames along Floer cylinders.
 
 * `SymplecticGeometry.IsUnitaryLoopFrame.transport_symm_apply_eq_I_smul`: the structure `J (γ t)`,
   carried to `F` by `ψ t`, is multiplication by `Complex.I`.
+* `SymplecticGeometry.IsUnitaryLoopFrame.comp_neg`: a loop of unitary frames reflected in time is
+  one along the reflected loop.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -99,6 +101,16 @@ theorem transport_symm_apply_eq_I_smul (h : IsUnitaryLoopFrame ω J γ ψ) {t : 
   subst hx
   rw [AlmostComplexStructure.transport_symm_apply, J.almostComplexStructureAt_apply,
     LinearEquiv.symm_apply_eq, ContinuousLinearEquiv.coe_toLinearEquiv, he, he, h.apply_I_smul]
+
+/-- The reflection of a loop of unitary frames in time: if `ψ` is a loop of unitary frames along
+`γ`, then `t ↦ ψ (-t)` is one along `t ↦ γ (-t)`. -/
+theorem comp_neg (h : IsUnitaryLoopFrame ω J γ ψ) :
+    IsUnitaryLoopFrame ω J (fun t ↦ γ (-t)) fun t ↦ ψ (-t) where
+  isInvertible t := h.isInvertible (-t)
+  periodic t := by simp only [neg_add', h.periodic.sub_eq]
+  contMDiff v := (h.contMDiff v).comp contDiff_neg.contMDiff
+  apply_I_smul t v := h.apply_I_smul (-t) v
+  isSymplecticFrame := h.isSymplecticFrame.comp continuous_neg
 
 end IsUnitaryLoopFrame
 
