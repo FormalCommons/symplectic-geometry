@@ -496,10 +496,10 @@ theorem weightedCoeff_apply_apply (κ : ℝ → ℝ) (z : ℝ × ℝ) (v : F × 
 /-- **The weighted coefficient field is smooth** where the weight is: for `n ≤ ∞` and a weight `κ`
 of class `C^(n+1)`, the field `Φ.weightedCoeff κ` is `C^n`, since `frameCoeff Φ` is `C^∞`
 (`contDiff_frameCoeff`) and `κ'` is `C^n`. -/
-theorem contDiff_weightedCoeff {κ : ℝ → ℝ} {n : WithTop ℕ∞} (hn : n ≤ (⊤ : ℕ∞))
+theorem contDiff_weightedCoeff {κ : ℝ → ℝ} {n : WithTop ℕ∞} [ENat.LEInfty n]
     (hκ : ContDiff ℝ (n + 1) κ) : ContDiff ℝ n (Φ.weightedCoeff κ) := by
   rw [funext (Φ.weightedCoeff_apply κ)]
-  exact (Φ.contDiff_frameCoeff.of_le hn).sub
+  exact (Φ.contDiff_frameCoeff.of_le ENat.LEInfty.out).sub
     (((contDiff_succ_iff_deriv.1 hκ).2.2.comp contDiff_fst).smul contDiff_const)
 
 /-- **The weighted coefficient field is essentially bounded** on the strip when the weight has

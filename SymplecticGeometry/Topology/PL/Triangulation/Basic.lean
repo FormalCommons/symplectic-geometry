@@ -41,7 +41,7 @@ the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a
 A map of vertices `g` realizes a map of spaces `f` (`OrderedTriangulation.Realizes`) when, in
 barycentric coordinates, `f` pushes the weights forward along `g`. Such realizations compose
 (`OrderedTriangulation.Realizes.comp`), a map of vertices realizes at most one map of spaces
-(`OrderedTriangulation.Realizes.eq`), and an injective one carries faces to faces
+(`OrderedTriangulation.Realizes.eq`), and a realizing map of vertices carries faces to faces
 (`OrderedTriangulation.Realizes.map_le`). A realized map is linear in barycentric
 coordinates, hence piecewise linear (`OrderedTriangulation.Realizes.isPLMap`). A map that is
 read as the realization of a simplicial map is realized by the map of vertices of the simplicial
@@ -473,16 +473,33 @@ theorem Realizes.eq {s : OrderedTriangulation M} {t : OrderedTriangulation N} {g
   funext fun x => t.e.symm.injective <| Subtype.ext <|
     (realizes_iff.mp hf x).trans (realizes_iff.mp hf' x).symm
 
-/-- **A map of vertices that realizes a map of spaces carries faces to faces.** If an injective
-map of vertices `g` realizes `f`, then `g` maps each face of the triangulating complex of `s` to a
-face of that of `t`. -/
+/-- If `g` realizes `f`, it maps the barycentric support of `x` onto that of `f x`. -/
+theorem Realizes.support_e_symm_val {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) (x : M) :
+    (t.e.symm (f x)).val.support = (s.e.symm x).val.support.image g := by
+  classical
+  rw [realizes_iff.mp hf,
+    Finsupp.support_mapDomain_of_nonneg (AbstractSimplicialComplex.Realization.nonneg _ _)]
+
+/-- **A map of vertices that realizes a map of spaces carries faces to faces.** If `g` realizes
+`f`, then `g` maps each face of `s.K` to a face of `t.K`. -/
 theorem Realizes.map_le {s : OrderedTriangulation M} {t : OrderedTriangulation N}
-    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) (hg : Function.Injective g) :
+    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) :
     s.K.toPreAbstractSimplicialComplex.map g ≤ t.K.toPreAbstractSimplicialComplex := by
   rintro _ ⟨σ, hσ, rfl⟩
-  obtain ⟨y, hy⟩ := exists_support_eq hσ
+  obtain ⟨y, rfl⟩ := exists_support_eq hσ
   have h := support_mem _ (t.e.symm (f (s.e y)))
-  rwa [realizes_iff_forall_realization.mp hf, Finsupp.mapDomain_support_of_injective hg, hy] at h
+  rwa [hf.support_e_symm_val, Homeomorph.symm_apply_apply] at h
+
+/-- If `g` realizes a surjective `f`, it maps the faces of `s.K` onto those of `t.K`. -/
+theorem Realizes.map_eq {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) (hf' : Function.Surjective f) :
+    s.K.toPreAbstractSimplicialComplex.map g = t.K.toPreAbstractSimplicialComplex := by
+  refine hf.map_le.antisymm fun _ hτ => ?_
+  obtain ⟨y, rfl⟩ := exists_support_eq hτ
+  obtain ⟨x, hx⟩ := hf' (t.e y)
+  rw [← t.e.symm_apply_apply y, ← hx, hf.support_e_symm_val]
+  exact ⟨_, support_mem _ _, rfl⟩
 
 /-! ### Piecewise-linear maps -/
 
@@ -958,15 +975,6 @@ theorem realizes_id_of_coe_ofVertexEquiv_eq_id {s t : OrderedTriangulation M}
       t.K.toPreAbstractSimplicialComplex) (hg : ⇑(ofVertexEquiv g hK) = id) :
     s.Realizes t g id :=
   hg ▸ realizes_ofVertexEquiv g hK
-
-/-- If the piecewise-linear homeomorphism given by an equivalence `g` of vertices is the identity,
-then the barycentric coordinates of each point for `t` are its coordinates for `s`, pushed forward
-along `g`. -/
-theorem e_symm_val_eq_mapDomain_of_coe_ofVertexEquiv_eq_id {s t : OrderedTriangulation M}
-    (g : s.ι ≃ t.ι) (hK : s.K.toPreAbstractSimplicialComplex.map g.toEmbedding =
-      t.K.toPreAbstractSimplicialComplex) (hg : ⇑(ofVertexEquiv g hK) = id) (x : M) :
-    (t.e.symm x).val = Finsupp.mapDomain g (s.e.symm x).val := by
-  rw [← e_symm_ofVertexEquiv_apply_val g hK x, hg, id]
 
 /-- The piecewise-linear homeomorphism given by the identity of the vertices is the identity. -/
 @[simp]

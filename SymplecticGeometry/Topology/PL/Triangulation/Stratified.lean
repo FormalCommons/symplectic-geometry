@@ -447,13 +447,11 @@ theorem eq_iSup_of_stratum_le_iff (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplici
 
 variable {t} {t' : OrderedTriangulation M} {L' : I → PreAbstractSimplicialComplex t'.ι} in
 /-- Let `t` and `t'` be ordered triangulations of `M` and `g` a bijection of their vertices that
-carries the faces of `t.K` onto those of `t'.K` and realizes the identity of `M` in barycentric
-coordinates (`OrderedTriangulation.Realizes`). If the families `L` and `L'` of subcomplexes of
-`t.K` and `t'.K` both triangulate the closed strata of the same map `stratum`, then `g` carries
-each `L s` onto `L' s`. -/
-theorem map_eq_of_stratum_le_iff (g : t.ι ≃ t'.ι)
-    (hg : t.K.toPreAbstractSimplicialComplex.map g = t'.K.toPreAbstractSimplicialComplex)
-    (hx : t.Realizes t' g id)
+realizes the identity of `M` in barycentric coordinates (`OrderedTriangulation.Realizes`), so
+that it carries the faces of `t.K` onto those of `t'.K` (`OrderedTriangulation.Realizes.map_eq`).
+If the families `L` and `L'` of subcomplexes of `t.K` and `t'.K` both triangulate the closed
+strata of the same map `stratum`, then `g` carries each `L s` onto `L' s`. -/
+theorem map_eq_of_stratum_le_iff (g : t.ι ≃ t'.ι) (hx : t.Realizes t' g id)
     (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
     (h : ∀ x s, stratum x ≤ s ↔
       t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
@@ -461,19 +459,15 @@ theorem map_eq_of_stratum_le_iff (g : t.ι ≃ t'.ι)
     (h' : ∀ x s, stratum x ≤ s ↔
       t'.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t'.K (L' s))
     (s : I) : (L s).map g = L' s := by
-  classical
-  have hsupp (x : M) : (t'.e.symm x).val.support = (t.e.symm x).val.support.map g.toEmbedding := by
-    have h := realizes_iff.mp hx x
-    rw [id_eq] at h
-    rw [h, Finsupp.mapDomain_support_of_injective g.injective,
-      Finset.map_eq_image, Equiv.coe_toEmbedding]
   refine SetLike.ext fun σ => ?_
   rw [PreAbstractSimplicialComplex.mem_map_equiv_iff, t.mem_iff_of_stratum_le_iff hL h,
-    t'.mem_iff_of_stratum_le_iff hL' h', ← hg, PreAbstractSimplicialComplex.mem_map_equiv_iff]
+    t'.mem_iff_of_stratum_le_iff hL' h', ← hx.map_eq Function.surjective_id,
+    PreAbstractSimplicialComplex.mem_map_equiv_iff]
   refine and_congr_right fun _ => forall_congr' fun x => imp_congr_left ?_
-  rw [hsupp]
+  -- `hx.support_e_symm_val` is stated at `id x`; the `show` reads it at `x`.
+  rw [show (t'.e.symm x).val.support = _ from hx.support_e_symm_val x]
   generalize (t.e.symm x).val.support = τ
-  constructor <;> rintro rfl <;> simp [Finset.map_map]
+  constructor <;> rintro rfl <;> simp [Finset.map_eq_image, Finset.image_image]
 
 end StratumLeIff
 

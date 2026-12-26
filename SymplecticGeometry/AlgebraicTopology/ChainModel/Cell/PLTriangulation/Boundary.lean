@@ -365,9 +365,11 @@ barycentric coordinates in `T`, carried along `F.symm`. -/
 theorem e_symm_val_eq_mapDomain_comp_symm {x : X} (hx : x ∈ X.boundary) :
     (t.e.symm x).val =
       Finsupp.mapDomain (Subtype.val ∘ F.symm) (T.triangulation.e.symm ⟨x, hx⟩).val := by
-  rw [PLHomeomorph.e_symm_val_eq_mapDomain_of_coe_ofVertexEquiv_eq_id
-      (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF,
-    ← Finsupp.mapDomain_comp, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id]
+  -- The realization lemma is stated at `id ⟨x, hx⟩`; the ascription reads it at `⟨x, hx⟩`.
+  have h : (T.triangulation.e.symm ⟨x, hx⟩).val = _ :=
+    realizes_iff.mp (PLHomeomorph.realizes_id_of_coe_ofVertexEquiv_eq_id
+      (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF) ⟨x, hx⟩
+  rw [h, ← Finsupp.mapDomain_comp, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id]
   exact (t.restrict_e_symm_val hP hA ⟨x, hx⟩).symm
 
 /-- The support of the barycentric coordinates in `t` of a point of the boundary is the image
@@ -470,10 +472,9 @@ theorem map_restrictBoundary_ofBoundaryEquiv_subcomplex (s : X.Idx) :
     (((ofBoundaryEquiv ht hP hA F hK hF).restrictBoundary hP hA).subcomplex s).map F =
       T.subcomplex s := by
   set T' := (ofBoundaryEquiv ht hP hA F hK hF).restrictBoundary hP hA
-  exact T'.triangulation.map_eq_of_stratum_le_iff F hK
-    (OrderedTriangulation.realizes_iff.mpr <|
-      PLHomeomorph.e_symm_val_eq_mapDomain_of_coe_ofVertexEquiv_eq_id
-        (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF)
+  exact T'.triangulation.map_eq_of_stratum_le_iff F
+    (PLHomeomorph.realizes_id_of_coe_ofVertexEquiv_eq_id
+      (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF)
     T'.subcomplex_le T'.stratum_le_iff T.subcomplex_le T.stratum_le_iff s
 
 end OfBoundaryEquiv

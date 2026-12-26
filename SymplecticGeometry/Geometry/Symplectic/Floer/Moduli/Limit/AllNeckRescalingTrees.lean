@@ -79,6 +79,19 @@ theorem IsNeckData.comp {t : Type*} {n : t → T.ι} {p : T.ι → ℕ → ℝ �
   tendsto_centre a := (h.tendsto_centre a).comp hψ
   tendsto a := (h.tendsto a).comp hψ
 
+/-- Neck data stay neck data along an injective map `f` into their index type. -/
+theorem IsNeckData.comp_injective {t : Type*} {n : t → T.ι} {p : T.ι → ℕ → ℝ × ℝ}
+    {z : t → ℕ → ℝ × ℝ} (h : T.IsNeckData n p z) {t' : Type*} {f : t' → t} (hf : Injective f) :
+    T.IsNeckData (fun a ↦ n (f a)) p (fun a ↦ z (f a)) where
+  injective j ν := by
+    let σ : {a // n (f a) = j} → {a // n a = j} := fun a ↦ ⟨f a.val, a.property⟩
+    have hσ : Injective σ := fun a a' h ↦ Subtype.ext (hf (Subtype.ext_iff.1 h))
+    convert (h.injective j ν).comp (Option.map_injective hσ) using 1
+    funext x
+    cases x <;> rfl
+  tendsto_centre a := h.tendsto_centre (f a)
+  tendsto a := h.tendsto (f a)
+
 /-- Neck data stay neck data along an injective map `ι` of the levels of `T` into those of a
 tree `R` that keeps the bubbling points of the levels of `T`: the components lie in the necks
 above the levels `ι (n a)`, for any centres `p'` of the levels of `R` that agree with the

@@ -24,8 +24,8 @@ Let `Φ : x.CylinderFrame i F` be a frame along the cylinder `i` of a thickened 
 `x`, and `D = ω.floerLinearization cov` Tau Ceti's covariant linearization of the Floer operator
 along that cylinder, for the structure along the flow line `x.flowLine i`, its Hamiltonian in `t`
 and none in `s`. This file shows that the coefficient fields of `Sobolev/Frame/Coeff/Basic.lean`
-are smooth: for a connection `cov` of class `C^n`, `n ≤ ∞`, the coefficient field
-`Φ.frameCoeffOf cov` is `C^n`, and the coefficient field `Φ.frameCoeff`, built from the chosen
+are smooth: for a connection `cov` of class `C^k`, `k ≤ ∞`, the coefficient field
+`Φ.frameCoeffOf cov` is `C^k`, and the coefficient field `Φ.frameCoeff`, built from the chosen
 smooth torsion-free connection, is `C^∞`.
 
 The proofs are those of `Sobolev/Frame/Coeff/Continuous.lean`
@@ -33,9 +33,9 @@ The proofs are those of `Sobolev/Frame/Coeff/Continuous.lean`
 `CylinderFrame.continuous_frameCoeffOf`, `CylinderFrame.continuous_frameCoeff`) with smoothness in
 place of continuity. The frame, the structure along the flow line and the Hamiltonian vector fields
 are smooth, so `TauCeti.SmoothTwoForm.contMDiff_floerLinearization_tangentBundle` makes
-`z ↦ D (w ↦ Φ w a) z` a `C^n` vector field along the cylinder, and
+`z ↦ D (w ↦ Φ w a) z` a `C^k` vector field along the cylinder, and
 `ThickenedTrajectory.contMDiff_cylinderFrozenDeriv_apply` does the same for the covariant
-derivative of the frozen perturbation field. The frame reads `C^n` vector fields as `C^n` maps
+derivative of the frozen perturbation field. The frame reads `C^k` vector fields as `C^k` maps
 into `F` (`CylinderFrame.contDiff_toEquiv_symm_apply`); since `F` is finite-dimensional, this on
 each vector gives smoothness in the operator norm (`contDiff_clm_apply_iff`), and
 `TauCeti.contDiff_firstOrderJetCoeff` passes it to the field on jets.
@@ -43,12 +43,12 @@ each vector gives smoothness in the operator norm (`contDiff_clm_apply_iff`), an
 ## Main results
 
 * `Floer.ThickenedTrajectory.CylinderFrame.contMDiff_floerLinearization`: the covariant
-  linearization along the cylinder of the frame applied to a vector is `C^n`, for a `C^n`
+  linearization along the cylinder of the frame applied to a vector is `C^k`, for a `C^k`
   connection.
 * `Floer.ThickenedTrajectory.CylinderFrame.contDiff_zeroOrderCoeff`: the coefficient of order
-  zero of the operator read in the frame is `C^n`, for a `C^n` connection.
+  zero of the operator read in the frame is `C^k`, for a `C^k` connection.
 * `Floer.ThickenedTrajectory.CylinderFrame.contDiff_frameCoeffOf`: the coefficient field of the
-  frame is `C^n`, for a `C^n` connection.
+  frame is `C^k`, for a `C^k` connection.
 * `Floer.ThickenedTrajectory.CylinderFrame.contDiff_frameCoeff`: the coefficient field of the
   frame is smooth.
 
@@ -124,9 +124,7 @@ theorem contDiff_zeroOrderCoeff {k : WithTop ℕ∞} [ENat.LEInfty k] (Φ : x.Cy
     [ContMDiffCovariantDerivative cov k] :
     ContDiff ℝ k (Φ.zeroOrderCoeff cov) := by
   have := Φ.finiteDimensional
-  have hk : k ≤ (⊤ : ℕ∞) := by
-    lift k to ℕ∞ using ENat.LEInfty.ne_top k
-    exact_mod_cast le_top
+  have hk : k ≤ (⊤ : ℕ∞) := ENat.LEInfty.out
   refine contDiff_clm_apply_iff.2 fun a ↦ ?_
   have hξ := (Φ.contMDiff a).of_le hk
   rw [PreTrajectory.cylinderMap_def] at hξ
@@ -146,7 +144,7 @@ theorem contDiff_zeroOrderCoeff {k : WithTop ℕ∞} [ENat.LEInfty k] (Φ : x.Cy
       (x.contMDiff_cylinderFrozenDeriv_apply i cov hξ))).contDiffAt.congr_of_eventuallyEq
     (.of_forall fun z ↦ map_add _ _ _)
 
-/-- **The coefficient field of a frame is smooth for a smooth connection.** For a connection `cov`
+/-- **The coefficient field of a frame is as smooth as the connection.** For a connection `cov`
 on `TM` of class `C^k`, `k ≤ ∞`, the coefficient field `Φ.frameCoeffOf cov` of the frame is
 `C^k`. -/
 theorem contDiff_frameCoeffOf {k : WithTop ℕ∞} [ENat.LEInfty k] (Φ : x.CylinderFrame i F)

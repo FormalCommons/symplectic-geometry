@@ -26,7 +26,8 @@ first term is continuous in `p` by `ContMDiffAt.continuousAt_mvfderiv_uncurry_ap
 by `ContMDiffAt.contMDiffAt_mvfderiv_uncurry_apply`. The Christoffel map `Γ` of a continuous
 connection is continuous by `CovariantDerivative.continuousAt_bundleChristoffelMap`, and that of
 a `C^n` connection is `C^n` by `CovariantDerivative.contMDiffAt_bundleChristoffelMap_of_leInfty`.
-Both proofs use the same identity near `p₀`, `eventually_family_apply_eq_symm_bundle`.
+Both proofs use the same identity near `p₀`, `eventually_family_apply_eq_symm_bundle`. Continuity
+in the whole parameter space is then the order-`0` case of the `C^n` result.
 
 ## Main results
 
@@ -35,7 +36,8 @@ Both proofs use the same identity near `p₀`, `eventually_family_apply_eq_symm_
 * `CovariantDerivative.eventually_family_apply_eq_symm_bundle`: the coordinate formula for the
   covariant derivative of a family along a map, at the parameters near a point.
 * `CovariantDerivative.continuousAt_family_apply`: continuity at a point of the parameter.
-* `CovariantDerivative.continuous_family_apply`: continuity in the parameter.
+* `CovariantDerivative.continuous_family_apply`: continuity in the parameter, the order-`0` case
+  of `contMDiff_family_apply`.
 * `CovariantDerivative.contMDiffAt_family_apply`: `C^n` regularity at a point of the parameter.
 * `CovariantDerivative.contMDiff_family_apply`: `C^n` regularity in the parameter.
 -/
@@ -192,19 +194,6 @@ theorem continuousAt_family_apply {p₀ : P}
   exact (e.continuousOn_symm.continuousAt (prod_mem_nhds (e.open_baseSet.mem_nhds he)
     univ_mem)).comp (x := p₀) hw
 
-/-- **Continuity of the covariant derivative of a family along a map.** Let `cov` be a continuous
-connection on `V`, and `X p` a family of sections of `V` which is jointly `C¹` as a map
-`P × M → V`. If `p ↦ v p ∈ T_{g p} M` is continuous as a map into the tangent bundle, then
-`p ↦ cov (X p) (g p) (v p)` is continuous as a map into the total space of `V`. -/
-theorem continuous_family_apply
-    (hX : ContMDiff (J.prod I) (I.prod 𝓘(ℝ, F)) 1
-      (fun q : P × M ↦ TotalSpace.mk' F q.2 (X q.1 q.2)))
-    (hv : Continuous (fun p ↦ (⟨g p, v p⟩ : TangentBundle I M))) :
-    Continuous (fun p ↦ TotalSpace.mk' F (g p) (cov (X p) (g p) (v p))) :=
-  continuous_iff_continuousAt.2 fun _ ↦
-    cov.continuousAt_family_apply (hX _) hv.continuousAt
-
-
 end Continuous
 
 section Smooth
@@ -272,6 +261,22 @@ theorem contMDiff_family_apply
   fun _ ↦ cov.contMDiffAt_family_apply (hX _) (hv _)
 
 end Smooth
+
+/-- **Continuity of the covariant derivative of a family along a map.** Let `cov` be a continuous
+connection on `V`, and `X p` a family of sections of `V` which is jointly `C¹` as a map
+`P × M → V`. If `p ↦ v p ∈ T_{g p} M` is continuous as a map into the tangent bundle, then
+`p ↦ cov (X p) (g p) (v p)` is continuous as a map into the total space of `V`. This is the
+order-`0` case of `contMDiff_family_apply`. -/
+theorem continuous_family_apply [ContMDiffCovariantDerivative cov 0]
+    (hX : ContMDiff (J.prod I) (I.prod 𝓘(ℝ, F)) 1
+      (fun q : P × M ↦ TotalSpace.mk' F q.2 (X q.1 q.2)))
+    (hv : Continuous (fun p ↦ (⟨g p, v p⟩ : TangentBundle I M))) :
+    Continuous (fun p ↦ TotalSpace.mk' F (g p) (cov (X p) (g p) (v p))) := by
+  -- The standing `C¹` bundle is the `C^(0 + 1)` bundle of `contMDiff_family_apply` only up to
+  -- `zero_add`.
+  have : ContMDiffVectorBundle (0 + 1) F V I := by rwa [zero_add]
+  exact (cov.contMDiff_family_apply (n := 0) (by rwa [zero_add])
+    (contMDiff_zero_iff.2 hv)).continuous
 
 end CovariantDerivative
 
