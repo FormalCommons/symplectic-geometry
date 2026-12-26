@@ -386,6 +386,17 @@ lemma hocolimMap_comp (α : A ⟶ B) (β : B ⟶ E) :
     hocolimMap (α ≫ β) = hocolimMap α ≫ hocolimMap β :=
   (hocolimFunctor S D).map_comp α β
 
+@[reassoc (attr := simp)]
+lemma hocolimMap_hom_inv_id (e : A ≅ B) : hocolimMap e.hom ≫ hocolimMap e.inv = 𝟙 _ :=
+  e.hom_inv_id_map (hocolimFunctor S D)
+
+@[reassoc (attr := simp)]
+lemma hocolimMap_inv_hom_id (e : A ≅ B) : hocolimMap e.inv ≫ hocolimMap e.hom = 𝟙 _ :=
+  e.inv_hom_id_map (hocolimFunctor S D)
+
+instance (α : A ⟶ B) [IsIso α] : IsIso (hocolimMap α) :=
+  (hocolimFunctor S D).map_isIso α
+
 @[simp]
 lemma hocolimMap_zero : hocolimMap (0 : A ⟶ B) = 0 := by
   ext n : 1
