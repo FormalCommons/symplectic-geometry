@@ -61,12 +61,15 @@ Level `0` of the prism, carried into the glued complex by `inl`, is a subcomplex
 `BoundaryCollar.glueDataLevelZero` whose polyhedron is the boundary of `X`
 (`BoundaryCollar.boundary_eq_image_e_realizationPolyhedron_glueDataLevelZero`, from
 `OrderedTriangulation.GlueData.image_e_realizationPolyhedron_map_inl` and
-`BoundaryCollar.image_prism_e_realizationPolyhedron_prismLevel_zero`). Its vertices are ordered as
-those of `T.triangulation` (`BoundaryCollar.glueDataLevelZeroOrderIso`, through
-`Retriangulation.prismLevelZeroOrderIso`), with the same faces, and the induced piecewise-linear
-homeomorphism from the restriction of the glued triangulation to `T.triangulation` is the
-identity of the boundary (`BoundaryCollar.coe_ofVertexEquiv_glueDataLevelZeroOrderIso`): the
-barycentric coordinates of a boundary point in the glued triangulation are those in the prism,
+`BoundaryCollar.image_prism_e_realizationPolyhedron_prismLevel_zero`). It is full in the glued
+complex (`BoundaryCollar.isFull_glueDataLevelZero`): level `0` is full in the prism and shares
+no vertex with level `1`, so `AbstractSimplicialComplex.isFull_map_inl_glue` applies. Its
+vertices are ordered as those of `T.triangulation` (`BoundaryCollar.glueDataLevelZeroOrderIso`,
+through `Retriangulation.prismLevelZeroOrderIso`), with the same faces, and the induced
+piecewise-linear homeomorphism from the restriction of the glued triangulation to
+`T.triangulation` is the identity of the boundary
+(`BoundaryCollar.coe_ofVertexEquiv_glueDataLevelZeroOrderIso`): the barycentric coordinates of a
+boundary point in the glued triangulation are those in the prism,
 moved along `inl` (`OrderedTriangulation.GlueData.triangulation_e_symm_coe_left_val`), and level
 `0` of the moved prism is `T` (`BoundaryCollar.coe_ofVertexEquiv_prismLevelZeroOrderIso_apply`).
 
@@ -93,6 +96,8 @@ level `1`.
   the gluing exist.
 * `BoundaryCollar.boundary_eq_image_e_realizationPolyhedron_glueDataLevelZero`:
   the polyhedron of level `0` of the glued triangulation is the boundary.
+* `SymplecticGeometry.PLCell.BoundaryCollar.isFull_glueDataLevelZero`: level `0` of the glued
+  triangulation is full in the glued complex.
 * `SymplecticGeometry.PLCell.BoundaryCollar.map_glueDataLevelZeroOrderIso`,
   `SymplecticGeometry.PLCell.BoundaryCollar.coe_ofVertexEquiv_glueDataLevelZeroOrderIso`: level
   `0` of the glued triangulation has the faces of `T.triangulation`, and the induced
@@ -228,6 +233,10 @@ theorem glueData_t :
       X.triangulation.ofSpaceEqImage R hRf hRQ :=
   (rfl)
 
+/-- The subcomplex of the prism along which `glueData` glues is level `1` of the prism. -/
+theorem glueData_P : (c.glueData r hGN hGc hRf hRQ hRN).P = r.prismLevel 1 :=
+  (rfl)
+
 /-- **The glued triangulation is piecewise linear into `X`.** The identity of `X` is piecewise
 linear from the triangulation glued from `glueData` to `X.triangulation`: the inclusions of the
 image of the collar and of the rest of the cell are piecewise linear from the moved prism and
@@ -261,6 +270,20 @@ theorem glueDataLevelZero_le :
     c.glueDataLevelZero r hGN hGc hRf hRQ hRN ≤
       (c.glueData r hGN hGc hRf hRQ hRN).triangulation.K.toPreAbstractSimplicialComplex :=
   (c.glueData r hGN hGc hRf hRQ hRN).map_inl_le (r.prismLevel_le 0)
+
+/-- **Level `0` of the glued triangulation is full** in the glued complex: a face of the glued
+complex all of whose vertices are vertices of `glueDataLevelZero` is a face of it. Level `0` of the
+prism is full in the prism, and it has no vertex in common with level `1`, along which the prism
+is glued to the rest of the cell. -/
+theorem isFull_glueDataLevelZero :
+    (c.glueDataLevelZero r hGN hGc hRf hRQ hRN).IsFull
+      (c.glueData r hGN hGc hRf hRQ hRN).triangulation.K.toPreAbstractSimplicialComplex := by
+  rw [GlueData.triangulation_K]
+  refine isFull_map_inl_glue _ r.isFull_prismLevel ?_
+  rw [glueData_P]
+  refine Set.disjoint_left.mpr fun p h₀ h₁ ↦ ?_
+  rw [Retriangulation.mem_vertices_prismLevel_iff] at h₀ h₁
+  exact zero_ne_one (h₀.symm.trans h₁)
 
 /-- **Level `0` of the glued triangulation is the boundary.** The homeomorphism of the
 triangulation glued from `glueData` carries the polyhedron of its subcomplex

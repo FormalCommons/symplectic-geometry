@@ -356,7 +356,7 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
     have h' : (equivRealProdCLM.symm z)⁻¹ = w := equivRealProdCLM.injective h
     have : L.r < ‖w‖ := by
       have := mapsTo_inv_ball_diff_singleton_compl_closedBall L.r
-        ⟨mem_ball_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz),
+        ⟨ChartBubbleTreeLimit.mem_ball_of_mem_bubblingZ hz,
           equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL hz⟩
       simpa only [h', mem_compl_iff, mem_closedBall_zero_iff, not_le] using this
     linarith
