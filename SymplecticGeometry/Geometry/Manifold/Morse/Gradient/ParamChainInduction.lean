@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChar
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TransportedTangent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPartner
+import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # The gluing through several boxes: the step at one box and the induction over the boxes
@@ -462,8 +463,8 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
       (D.B (k + 1)).q.symm ((D.B (k + 1)).q (negGradientFlow g hf T x₀)) :=
     ((D.B (k + 1)).q.left_inv hsrc).symm
   obtain ⟨C, hC, pr, hpr, Hs⟩ := Hs hlt hPT hTz rfl
-  have hread'' := hs.mapsTo_target.mono (prod_mono (closedBall_subset_closedBall hr'.2)
-    (closedBall_subset_closedBall hr'.2)) subset_rfl
+  have hread'' :=
+    hs.mapsTo_target.mono (closedBall_prod_closedBall_subset_of_le hr'.2) subset_rfl
   -- The complement `H` of the line of the velocity of the slice coordinate; the cut to `H` is
   -- by `IsParamChart.mono` and `HasChainExitGraphs.mono`.
   obtain ⟨H, hH⟩ := Submodule.exists_isCompl (ℝ ∙ deriv (fun t ↦ pr ((D.B (k + 1)).readStable
