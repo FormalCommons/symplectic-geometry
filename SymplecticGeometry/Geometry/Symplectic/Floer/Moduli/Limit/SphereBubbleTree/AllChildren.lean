@@ -128,18 +128,14 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero {e
           ∑ X, ω.energy (σ.J L.b₀)
               (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
-            ω.energy (σ.J L.b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-                (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
-              ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) +
+            L.totalEnergy +
               ∑ k, ∑ j, ω.energy (σ.J L.b₀)
                 (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
                 (complexCurveOrientation ℂ (OnePoint ℂ)) (V k j) ∧
           ∀ {β : Type} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
             (∀ m, f (fun _ ↦ m) = 0) →
             ∑ X, f (U X) = ∑ c, f (u c) + ∑ k, ∑ j, f (V k j)) ∨
-          (ω.energy (σ.J L.b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-                (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
-              ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) +
+          (L.totalEnergy +
               ∑ k, ∑ j, ω.energy (σ.J L.b₀)
                 (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
                 (complexCurveOrientation ℂ (OnePoint ℂ)) (V k j) = 0 ∧
@@ -220,8 +216,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero {e
         (hG : ∀ m, G (fun _ ↦ m) = 0) : ∑ X, G (U X) = 0 :=
       Finset.sum_eq_zero fun X _ ↦ by
         rw [hone X, hW, show L.w₀ = fun _ ↦ L.w₀ ∞ from funext fun z ↦ hconst z ∞, hG]
-    have htot : En L.w₀ + ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) +
-        ∑ k, ∑ j, En (V k j) = ∑ k ∈ sᶜ, ∑ j, En (V k j) := by
+    have htot : L.totalEnergy + ∑ k, ∑ j, En (V k j) = ∑ k ∈ sᶜ, ∑ j, En (V k j) := by
       rw [← Finset.sum_add_sum_compl s, ← add_assoc, ← hsum, hU0 En hF, zero_add]
     have htot' {γ : Type} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ)
         (hf : ∀ m, f (fun _ ↦ m) = 0) :
