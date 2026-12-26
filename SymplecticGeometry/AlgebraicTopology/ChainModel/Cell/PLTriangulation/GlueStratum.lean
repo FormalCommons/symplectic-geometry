@@ -160,9 +160,9 @@ def glueData (hs : s ∉ D) (hD : ∀ t < s, t ∈ D) (hT : T.IsChainStratified)
         y.val = Finsupp.mapDomain (fun v => (φ v : S.triangulation.ι)) w →
           (T.triangulation.e x).val = (S.triangulation.e y).val) :
     GlueData
-      (Subtype.val ⁻¹' (X.stratum ⁻¹' (LowerSet.Iic s : Set X.Idx)) :
-        Set (X.stratum ⁻¹' ((LowerSet.Iic s ⊔ D : LowerSet X.Idx) : Set X.Idx)))
-      (Subtype.val ⁻¹' (X.stratum ⁻¹' (D : Set X.Idx))) where
+      (Subtype.val ⁻¹' unionClosedStrata X.stratum (LowerSet.Iic s) :
+        Set (unionClosedStrata X.stratum (LowerSet.Iic s ⊔ D)))
+      (Subtype.val ⁻¹' unionClosedStrata X.stratum D) where
   isClosed_left := (PLTriangulation.refl X).isClosed_preimage_val_preimage_lowerSet _ _
   isClosed_right := (PLTriangulation.refl X).isClosed_preimage_val_preimage_lowerSet _ _
   union_eq_univ := eq_univ_of_forall fun x => x.property
@@ -310,6 +310,20 @@ theorem vertexStratum_glue_inr (w : (glueData hs hD hT hφ he).t.ι) :
       X.stratum ((glueData hs hD hT hφ he).t.e (vertex _ w)) :=
   GlueData.vertexStratum_stratifiedPLTriangulation_inr _ _ _ _ _ _ _ _ _ w
 
+/-! The strata of the vertices of `glue` are found by plain `simp`: the union of the closed strata
+over `LowerSet.Iic s ⊔ D` is `unionClosedStrata`, which `simp` does not rewrite in the types of
+its points, so `vertexStratum_glue_inl` and `vertexStratum_glue_inr` match. -/
+
+example (v : (glueData hs hD hT hφ he).s.ι) {u : X.Idx}
+    (h : X.stratum ((glueData hs hD hT hφ he).s.e (vertex _ v)) = u) :
+    (glue hs hD hT hφ he).vertexStratum (inl v) = u := by
+  simp [h]
+
+example (w : (glueData hs hD hT hφ he).t.ι) {u : X.Idx}
+    (h : X.stratum ((glueData hs hD hT hφ he).t.e (vertex _ w)) = u) :
+    (glue hs hD hT hφ he).vertexStratum (inr (T.glueOrderIso φ).toEquiv w) = u := by
+  simp [h]
+
 /-! ### The stratum subcomplexes of the glued triangulation -/
 
 /-- **The subcomplex of `s` in the glued triangulation** is the image under `inl` of the whole
@@ -333,7 +347,7 @@ union over `D`. -/
 theorem glue_subcomplex_of_mem {t : X.Idx} (ht : t ∈ D) :
     (glue hs hD hT hφ he).subcomplex t =
       (S.subcomplex t).map (inr (T.glueOrderIso φ).toEquiv) := by
-  have hA : (fun x : X.stratum ⁻¹' ((LowerSet.Iic s ⊔ D : LowerSet X.Idx) : Set X.Idx) =>
+  have hA : (fun x : unionClosedStrata X.stratum (LowerSet.Iic s ⊔ D) =>
       X.stratum x) ⁻¹' ((LowerSet.Iic t : LowerSet X.Idx) : Set X.Idx) =
       (glue hs hD hT hφ he).triangulation.e '' realizationPolyhedron
         (glue hs hD hT hφ he).triangulation.K
@@ -397,7 +411,7 @@ theorem glue_e_eq_e_self (x : Realization T.triangulation.K)
     (hz : z.val = Finsupp.mapDomain
       (fun v => (glueSubcomplexEquivSelf hs hD hT hφ he v :
         (glue hs hD hT hφ he).triangulation.ι)) x.val) :
-    (((glue hs hD hT hφ he).triangulation.e z : X.stratum ⁻¹' _) : X) =
+    ((glue hs hD hT hφ he).triangulation.e z : X) =
       (T.triangulation.e x).val := by
   obtain rfl : z = Subtype.val (realizationGlueInl (glueData hs hD hT hφ he).s.K
       (glueData hs hD hT hφ he).t.K (glueData hs hD hT hφ he).φ.toEquiv x) :=
@@ -419,7 +433,7 @@ theorem glue_e_eq_e_of_mem {t : X.Idx} (ht : t ∈ D) (w : (S.subcomplex t).vert
     (hz : z.val = Finsupp.mapDomain
       (fun v => (glueSubcomplexEquivOfMem hs hD hT hφ he ht v :
         (glue hs hD hT hφ he).triangulation.ι)) w) :
-    (((glue hs hD hT hφ he).triangulation.e z : X.stratum ⁻¹' _) : X) =
+    ((glue hs hD hT hφ he).triangulation.e z : X) =
       (S.triangulation.e y).val := by
   obtain rfl : z = Subtype.val (realizationGlueInr (glueData hs hD hT hφ he).s.K
       (glueData hs hD hT hφ he).t.K (glueData hs hD hT hφ he).φ.toEquiv y) := by

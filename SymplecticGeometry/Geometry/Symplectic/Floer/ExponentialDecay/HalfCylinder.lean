@@ -10,18 +10,17 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.Unit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
-import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.PeriodicFamily
 import SymplecticGeometry.Geometry.Symplectic.Darboux.Loop
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartStructure
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.SecondOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndEnergy
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.StationaryCutoff
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.TimeDependentFlow
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Exists
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Analysis.SpecialFunctions.Exp.Limits
-import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 import TauCeti.Geometry.Symplectic.Floer.ExponentialDecay
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Reflection
@@ -102,7 +101,8 @@ reflected cylinder `w ↦ u (-w)` solves Floer's equation for the Hamiltonian `(
 (Tau Ceti's `TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_comp_neg_iff`), and
 `t ↦ γ (-t)` is a periodic orbit of it
 (`TauCeti.SmoothTwoForm.comp_neg_mem_periodicSolutions_hamiltonianVectorField_iff`), again
-nondegenerate (`TauCeti.isNondegenerateFixedPt_timeDependentFlowOf_neg_comp_neg_iff`). The bound
+nondegenerate (`isNondegenerateFixedPt_timeDependentFlowOf_hamiltonianVectorField_neg_comp_neg_iff`,
+in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`). The bound
 for the reflected cylinder at `-t₀` is read back through
 `SymplecticGeometry.Floer.loopC1Dist_comp_neg` and `SymplecticGeometry.fderiv_fderiv_comp_neg`.
 The charts, the frames and the map `v` that the reflected cylinder gives are reflected back:
@@ -509,18 +509,12 @@ theorem halfCylinder_comp_neg_atTop_of_atBot
       (fun t ↦ ω.hamiltonianVectorField (H' t)) 1 := by
     rw [SmoothTwoForm.comp_neg_mem_periodicSolutions_hamiltonianVectorField_iff]
     simpa only [H', neg_neg] using γ.property
-  have hX := hω.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry le_rfl
-    (hH.of_le (by simp))
-  have hXneg : (fun t ↦ ω.hamiltonianVectorField (H' t)) =
-      fun t x ↦ -ω.hamiltonianVectorField (H (-t)) x :=
-    funext fun t ↦ funext fun x ↦ SmoothTwoForm.hamiltonianVectorField_neg (f := H (-t)) x
   have hnd' : IsNondegenerateFixedPt I
       (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H' t)) 0 1) (γ.val (-0)) := by
-    rw [hXneg, neg_zero]
-    exact (isNondegenerateFixedPt_timeDependentFlowOf_neg_comp_neg_iff
-      (X := fun t ↦ ω.hamiltonianVectorField (H t)) (hX.of_le (by simp))
-      (isCompleteVectorField_timeDependentSuspensionField_of_compactSpace (hX.of_le (by simp)))
-      (fun t ↦ by simp only [hHper t]) _).2 hnd
+    rw [neg_zero]
+    open SmoothTwoForm.IsNondegenerate in
+    exact (isNondegenerateFixedPt_timeDependentFlowOf_hamiltonianVectorField_neg_comp_neg_iff
+      hω.isNondegenerate (hH.of_le (by simp)) hHper _).2 hnd
   refine ⟨hγ', (hH.comp (contMDiff_fst.neg.prodMk contMDiff_snd)).neg,
     fun t ↦ by simp only [H', neg_add', hHper.sub_eq], hu.comp contDiff_neg.contMDiff,
     fun ⟨a, b⟩ ↦ by
