@@ -33,7 +33,7 @@ second by `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`.
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsLevelsAndNecks`: points of the Riemann sphere,
   read at the levels of `T`, sorted along a subsequence into those tending to `∞`, those with
-  level data (`IsLevelData`, `BubbleTreeHang/Levels.lean`) and those with neck data
+  level data (`IsLevelData`, `BubbleTreeHang/LevelData.lean`) and those with neck data
   (`IsNeckData`, `AllNeckRescalingTrees.lean`).
 
 It is kept along a reindexing that tends to `∞` (`IsLevelsAndNecks.comp`), in particular after
