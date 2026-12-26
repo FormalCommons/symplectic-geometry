@@ -490,8 +490,7 @@ barycentric coordinates in `s` are supported on a face of `P'`. -/
 theorem support_triangulation_e_symm_coe_left_mem_map_inl_iff
     {P' : PreAbstractSimplicialComplex D.s.ι} (x : A) :
     (D.triangulation.e.symm x).val.support ∈ P'.map inl ↔ (D.s.e.symm x).val.support ∈ P' := by
-  rw [D.triangulation_e_symm_coe_left_val, Finsupp.mapDomain_support_of_injective inl_injective,
-    image_mem_map_iff inl_injective]
+  rw [D.realizes_inl.support_e_symm_val inl_injective, image_mem_map_iff inl_injective]
 
 /-- The image under `inl` of a subcomplex of `s.K` is a subcomplex of the glued complex. -/
 theorem map_inl_le {P' : PreAbstractSimplicialComplex D.s.ι}
@@ -528,8 +527,7 @@ theorem support_triangulation_e_symm_coe_right_mem_map_inr_iff
     {Q' : PreAbstractSimplicialComplex D.t.ι} (y : B) :
     (D.triangulation.e.symm y).val.support ∈ Q'.map (inr D.φ.toEquiv) ↔
       (D.t.e.symm y).val.support ∈ Q' := by
-  rw [D.triangulation_e_symm_coe_right_val,
-    Finsupp.mapDomain_support_of_injective (inr_injective _), image_mem_map_iff (inr_injective _)]
+  rw [D.realizes_inr.support_e_symm_val (inr_injective _), image_mem_map_iff (inr_injective _)]
 
 /-- The image under `inr φ` of a subcomplex of `t.K` is a subcomplex of the glued complex. -/
 theorem map_inr_le {Q' : PreAbstractSimplicialComplex D.t.ι}
