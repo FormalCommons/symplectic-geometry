@@ -44,6 +44,9 @@ The vertices of `simplexFlag π`, in increasing order, have the weights of Tau C
   fundamental chain of the standard orientation of the top stratum for the retriangulation of the
   standard simplex by its barycentric subdivision is
   `∑ π, Finsupp.single (simplexFlag π) (sign π)`.
+* `SymplecticGeometry.PLCell.subdivision_fundamentalChain_orientationEquiv`: for any cell `X`, the
+  fundamental chain of `X.subdivision` at an orientation carried along `subdivisionIso` is the
+  fundamental chain of that orientation for `X.subdivisionRetriangulation`.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_subdivision_fundamentalChain`: the same for the
   fundamental chain of `(simplex n).subdivision`, with the standard orientation carried along
   `subdivisionIso`.
@@ -217,6 +220,20 @@ theorem toFinsetFinsupp_subdivisionRetriangulation_fundamentalChain (n : ℕ) :
         rwa [simplex_dim_top] at this
       · exact toFinsetFinsupp_fundamentalChain_apply_of_notMem r ⊤ _ h1
 
+/-- The fundamental chain of a stratum `s` of the subdivided cell `X.subdivision`, at an orientation
+`z` of `s` in `X` carried along `subdivisionIso`, is the fundamental chain of `z` for the
+retriangulation `X.subdivisionRetriangulation` of `X` by its barycentric subdivision. -/
+theorem subdivision_fundamentalChain_orientationEquiv (X : PLCell.{u}) (s : X.Idx)
+    (z : X.orientation s) :
+    X.subdivision.fundamentalChain s
+        (X.subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ s) z) =
+      X.subdivisionRetriangulation.fundamentalChain s z := by
+  rw [OrderedTriangulation.Retriangulation.fundamentalChain_apply]
+  simp only [subdivisionIso_def]
+  -- `X.subdivision` is the cell triangulated by the retriangulation by definition
+  -- (`PLCell.subdivision_def`); a rewrite with it would change the types of the chains.
+  rfl
+
 /-- **The fundamental chain of the subdivided standard simplex.** The fundamental chain of the top
 stratum of the barycentric subdivision `(simplex n).subdivision` of the standard `n`-simplex, at
 the standard orientation carried along `subdivisionIso`, is, as a function on finite sets of
@@ -229,12 +246,10 @@ theorem toFinsetFinsupp_subdivision_fundamentalChain (n : ℕ) :
             (stdSimplexOrientation ⊤))) =
       ∑ π : Equiv.Perm (Fin (n + 1)),
         Finsupp.single (simplexFlag.{u} π) (Equiv.Perm.sign π : ℤ) := by
-  rw [← toFinsetFinsupp_subdivisionRetriangulation_fundamentalChain,
-    OrderedTriangulation.Retriangulation.fundamentalChain_apply]
-  simp only [subdivisionIso_def]
-  -- `(simplex n).subdivision` is the cell triangulated by the retriangulation by definition
-  -- (`PLCell.subdivision_def`); a rewrite with it would change the types of the chains.
-  rfl
+  rw [subdivision_fundamentalChain_orientationEquiv]
+  -- The degree `(simplex n).subdivision.dim ⊤` is `(simplex n).dim ⊤` by `subdivision_dim`; a
+  -- rewrite with it would change the type of the chain, so the degrees are matched by `exact`.
+  exact toFinsetFinsupp_subdivisionRetriangulation_fundamentalChain n
 
 /-- The coefficient of the top simplex `simplexFlag π` in the fundamental chain of the top stratum
 of the subdivided standard simplex, at the standard orientation, is the sign of `π`. -/

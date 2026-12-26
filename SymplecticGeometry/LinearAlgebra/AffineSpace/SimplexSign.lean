@@ -8,7 +8,9 @@ module
 public import Mathlib.LinearAlgebra.AffineSpace.Matrix
 public import Mathlib.Analysis.Convex.Side
 import Mathlib.LinearAlgebra.Matrix.Permutation
+import Mathlib.LinearAlgebra.AffineSpace.Restrict
 import TauCeti.Data.Fin.Tuple.Basic
+import TauCeti.LinearAlgebra.AffineSpace.Basis
 import TauCeti.LinearAlgebra.AffineSpace.Matrix
 import TauCeti.LinearAlgebra.AffineSpace.Independent
 import SymplecticGeometry.Analysis.Convex.Side
@@ -245,8 +247,11 @@ theorem simplexSign_map {V₂ P₂ : Type*} [AddCommGroup V₂] [Module k V₂] 
         fun i => (hmem _).mpr (hq i)]
     congr 3
     ext i j
+    have hspan : (affineSpan k (range p)).map f = affineSpan k (range (f ∘ p)) := by
+      rw [AffineSubspace.map_span, range_comp]
     rw [AffineBasis.toMatrix_apply, AffineBasis.toMatrix_apply]
-    exact b.coord_map_eq_coord b' f (fun _ => by simp [b, b']) (hq i) _ j
+    exact b.coord_apply_of_forall_apply_eq b' (f := f.restrict hspan.le)
+      (fun _ => Subtype.ext (by simp [b, b', AffineMap.restrict_coe_apply])) j ⟨q i, hq i⟩
   · have h' : ¬(Nonempty ι ∧ AffineIndependent k (f ∘ p) ∧
         ∀ i, (f ∘ q) i ∈ affineSpan k (range (f ∘ p))) := fun ⟨hι, hp, hq⟩ =>
       h ⟨hι, hp.of_comp f, fun i => (hmem _).mp (hq i)⟩
