@@ -870,8 +870,9 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    The theorem `BoxChainData.IsParamChart.exists_succ` takes the
    hypotheses of `exists_continuousOn_mem_paramChains_succ` on the boxes
    `k`, `k + 1`, with the two structures in place of their hypotheses on
-   `P`, `m`, `h` and `A`, and those on the critical points and the charts
-   as one structure `BoxChainData.IsSuccStep`, and keeps its order of choices: there are `L'`
+   `P`, `m`, `h` and `A`, and, as that theorem does, those on the critical
+   points and the charts as one structure `BoxChainData.IsSuccStep` (in
+   `ParamChainSlope.lean`), and keeps its order of choices: there are `L'`
    and `T₂` such that for every time `T ≥ T₂`, every `z'` and `V` that `T`
    gives, there are `C` and `pr`, and then for every radius
    `r' ≤ D.r (k + 1)` at which `hread'`, `hΦ'`, `hΦc'`, the hypotheses
@@ -918,8 +919,7 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    `succDisc_eq`, `image_eq_succChains`, and the faces lemma. If it goes over
    the 200 lines of the `longDeclaration` linter, the construction of the
    two structures from the data that the step gives goes into a lemma of its
-   own. The box hypotheses stay unbundled: bundling them would change
-   `exists_continuousOn_mem_paramChains_succ` too, a refactor of its own.
+   own.
 
 **The base chart, the induction and the closing off (#21283).** The
 theorem for every `k` puts a box at each critical point of the broken

@@ -84,11 +84,12 @@ the limit of the derivatives is computed from the limit itself.
 
 To pass to `Φ`, the convergence in `φ` along `l` and `t → t₀` carries over to `Φ` through the
 transition map `Φ ∘ φ.symm`, by `PartialDiffeomorph.eventually_mem_source_and_tendsto_of_extChartAt`
-applied to `u` and the stationary cylinder `(s, t) ↦ x t`. Finitely many such neighbourhoods of `t`
-cover `[0, 1]` (Mathlib's `IsCompact.mem_prod_nhdsSet_of_forall`), and the periodicity in `t` of
-`u` and of `x` extends the estimate to all of `ℝ`. At the two ends, the periodicity of `x` follows
-from that of `u` by `Function.Periodic.of_tendsto_prod`, and the reflection `s ↦ -s` at the
-negative end is `loopC1Dist_comp_neg_fst`.
+applied to `u` and the stationary cylinder `(s, t) ↦ x t`. Since `[0, 1]` is compact and the
+estimate has period one in `t` over `U`, by the periodicity of `u` and of `x`, it holds for
+`s` far out along `l` at every time (`Function.Periodic.eventually_forall_of_forall_mem_Icc`).
+At the two ends, the periodicity of `x` follows from that of `u` by
+`Function.Periodic.of_tendsto_prod`, and the reflection `s ↦ -s` at the negative end is
+`loopC1Dist_comp_neg_fst`.
 
 ## References
 
@@ -516,29 +517,29 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_extChartAt (hn : 1 ≤ n)
       (hΦx.differentiable one_ne_zero p.2).hasDerivAt.hasFDerivAt_comp_snd.fderiv
     rw [loopC1Dist_def, Prod.mk.eta]
     rwa [← Function.comp_assoc, hdΦ] at hp
-  -- By compactness, it holds on `[0, 1]`, and by periodicity in `t`, everywhere.
+  -- The estimate has period one in `t` over `U`.
+  have hP {ε : ℝ} {s : ℝ} (hsU : s ∈ U) : Periodic (fun t ↦ u (s, t) ∈ Φ.source ∧
+      loopC1Dist Φ u x s t ≤ ε) 1 := fun t ↦ by
+    have hst : ((s, t) : ℝ × ℝ) + (0, 1) = (s, t + 1) := by ext <;> simp
+    -- Near `(s, t)`, `u` has period one in its second variable.
+    have hps : (fun z ↦ u (z + (0, 1))) =ᶠ[𝓝 (s, t)] u := by
+      filter_upwards [hUo.mem_nhds ⟨hsU, mem_univ t⟩] with z hz
+      have hz₁ : z + (0, 1) = (z.1, z.2 + 1) := by ext <;> simp
+      rw [hz₁]
+      exact hper z.1 hz.1 z.2
+    have hu₁ : u (s, t + 1) = u (s, t) := hst ▸ hps.eq_of_nhds
+    have hfd : fderiv ℝ (Φ ∘ u) (s, t + 1) = fderiv ℝ (Φ ∘ u) (s, t) := by
+      rw [← hst, ← fderiv_comp_add_right]
+      exact (hps.fun_comp Φ).fderiv_eq
+    simp only [loopC1Dist_def, hu₁, hfd, hxper t, (hxper.comp Φ).deriv t]
+  -- By compactness of `[0, 1]` and periodicity in `t`, it holds everywhere.
   have hall {ε : ℝ} (hε : 0 < ε) : ∀ᶠ s in l, ∀ t, u (s, t) ∈ Φ.source ∧
       loopC1Dist Φ u x s t ≤ ε := by
-    have hK := isCompact_Icc.mem_prod_nhdsSet_of_forall (K := Icc (0 : ℝ) 1) (l := l)
-      fun t _ ↦ hnear hε t
-    filter_upwards [Eventually.curry hK, hlU] with s hs hsU t
-    have hP : Periodic (fun t ↦ u (s, t) ∈ Φ.source ∧
-        loopC1Dist Φ u x s t ≤ ε) 1 := fun t ↦ by
-      have hst : ((s, t) : ℝ × ℝ) + (0, 1) = (s, t + 1) := by ext <;> simp
-      -- Near `(s, t)`, `u` has period one in its second variable.
-      have hps : (fun z ↦ u (z + (0, 1))) =ᶠ[𝓝 (s, t)] u := by
-        filter_upwards [hUo.mem_nhds ⟨hsU, mem_univ t⟩] with z hz
-        have hz₁ : z + (0, 1) = (z.1, z.2 + 1) := by ext <;> simp
-        rw [hz₁]
-        exact hper z.1 hz.1 z.2
-      have hu₁ : u (s, t + 1) = u (s, t) := hst ▸ hps.eq_of_nhds
-      have hfd : fderiv ℝ (Φ ∘ u) (s, t + 1) = fderiv ℝ (Φ ∘ u) (s, t) := by
-        rw [← hst, ← fderiv_comp_add_right]
-        exact (hps.fun_comp Φ).fderiv_eq
-      simp only [loopC1Dist_def, hu₁, hfd, hxper t, (hxper.comp Φ).deriv t]
-    obtain ⟨y, hy, hty⟩ := hP.exists_mem_Ico₀ one_pos t
-    rw [hty]
-    exact hs.self_of_nhdsSet y (Ico_subset_Icc_self hy)
+    have hK := Periodic.eventually_forall_of_forall_mem_Icc
+      (p := fun z : ℝ × ℝ ↦ z.1 ∈ U → u z ∈ Φ.source ∧ loopC1Dist Φ u x z.1 z.2 ≤ ε) one_pos
+      (fun z ↦ imp_congr_right fun hz ↦ (hP hz z.2).to_iff)
+      fun t _ ↦ (hnear hε t).mono fun z hz _ ↦ hz
+    filter_upwards [hK, hlU] with s hs hsU t using hs t hsU
   exact ⟨(hall one_pos).mono fun s hs t ↦ (hs t).1,
     fun ε hε ↦ (hall hε).mono fun s hs t ↦ (hs t).2⟩
 

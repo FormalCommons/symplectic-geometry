@@ -236,8 +236,9 @@ The product of homotopy colimits (Pardon, Definition A.7.5), in
     one through `tensor A B`, `hocolimMap` of `tensorAssocIso` and the
     reindexing along `OrderIso.prodAssoc`, the other through Mathlib's
     associator, agree, by the associativity of shuffles.
-- Milestone docstring: `hocolim`, `hocolimTensor` and `hocolimTensor_assoc`
-  together carry the line for `9J86N` (see *Milestones*).
+- Milestone docstring: `hocolim`, `hocolimTensor` and `hocolimTensor_assoc`,
+  with `hocolimConstIso` in `IntervalDiagram/HocolimConst.lean`, together
+  carry the line for `9J86N` (see *Milestones*).
 
 The released statement does not ask that the product be a
 quasi-isomorphism, and the file does not prove it.
@@ -470,7 +471,7 @@ isomorphism in Pardon's form, with `compactSupportCechCohomology` of `X`.
 |---|---|---|
 | *Cohomology of a pure homotopy sheaf* (`4CXYN`, `JWDR3@1`) | first statement: `TopCat.KPresheaf.IsPure.exactAt_of_neg`, `IsPure.isKSheaf_homology_zero`; second: `IsPure.homologyIsoCompactCoverCechCohomology`; fourth: `TopCat.KPresheaf.forall_quasiIso_app_iff_forall_quasiIso_app_singleton` (all Tau Ceti); third: `TopCat.KPresheaf.homologyTotalComplexIsoCompactCoverCechHypercohomology'` | `Pure/Complex.lean` |
 | *Poincaré–Lefschetz duality for closed subsets* (`97HF4`, `7GXWP@1`) | `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology` (the general statement), `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology` (the case `N = ∅`) | `LocalHomology/Duality.lean` |
-| *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`) | the diagrams: `TauCeti.IntervalDiagram`; the homotopy colimit: `TauCeti.IntervalDiagram.hocolim`; the products: `TauCeti.IntervalDiagram.hocolimTensor` with `hocolimTensor_assoc` | `IntervalDiagram/Cochain.lean`, `IntervalDiagram/Product/Basic.lean`, `IntervalDiagram/Product/Assoc.lean` |
+| *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`) | the diagrams: `TauCeti.IntervalDiagram`; the homotopy colimit: `TauCeti.IntervalDiagram.hocolim`; the constant diagram: `TauCeti.IntervalDiagram.hocolimConstIso`; the products: `TauCeti.IntervalDiagram.hocolimTensor` with `hocolimTensor_assoc` | `IntervalDiagram/Cochain.lean`, `IntervalDiagram/HocolimConst.lean`, `IntervalDiagram/Product/Basic.lean`, `IntervalDiagram/Product/Assoc.lean` |
 | *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`) | first statement: `TauCeti.IntervalDiagram.quasiIso_hocolimMap`; second: `quasiIso_vertexHocolimι_top`; third: `TopCat.KPresheaf.isPure_comp_hocolimFunctor` and `hocolimHomologyZeroIso` | `IntervalDiagram/Cochain.lean`, `Pure/GluingIso.lean` |
 
 Each new declaration of the table ends its docstring with the milestone
