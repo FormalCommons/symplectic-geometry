@@ -90,7 +90,7 @@ theorem exists_isAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [Fintype
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T hu l hV hl n hn
   obtain ⟨k1, -, k3, kU, k4⟩ := hneck N hW hWr
   -- No level of a neck is the root of `T`, so the root of the new tree is that of `R`.
-  have hroot := hH.spliceAllNeckTrees_root_of_forall_ne hnr hleaf N
+  have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne hnr hleaf N
   have hU (a : T.ι) : replaceLeavesSphere
       (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W
       (R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιT a)) = u a := by

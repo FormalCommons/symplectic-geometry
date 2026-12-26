@@ -248,7 +248,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   obtain ⟨k1, -, k3, kU, k4⟩ := hneck (fun a : t ↦ S a) (fun a ↦ hV a)
     fun a ↦ by rw [hVr, hvn]
   -- No level of a neck is the root of `T`, so the root of the new tree is that of `R`.
-  have hroot := hH.spliceAllNeckTrees_root_of_forall_ne (n := nt) (fun a ha ↦ by
+  have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne (n := nt) (fun a ha ↦ by
     simpa [ha] using hnm a) hleaf fun a : t ↦ S a
   refine ⟨Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, φ, hφ, s, t,
     Finset.disjoint_coe.1 hD.disjoint,

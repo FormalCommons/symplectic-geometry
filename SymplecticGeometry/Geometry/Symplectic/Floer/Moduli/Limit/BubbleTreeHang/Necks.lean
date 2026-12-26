@@ -46,8 +46,6 @@ dropping the first terms of the subsequence (`IsLevelsAndNecks.add`).
   the trees of `s` hung on levels of `T` and those of `t` put into necks of `T`, along one
   subsequence, in one tree with attached spheres, each constant or one of `T` or of a tree of `s`
   or `t`, stable inserted levels and the sum of the energies.
-* `BubbleLevelTree.IsHangEmbedding.spliceAllNeckTrees_root_of_forall_ne`: the root of that tree
-  is the image of the root of `T` when no neck is above the root of `T`.
 
 ## References
 
@@ -242,22 +240,6 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
           .inr (.inr (.inl ⟨b, j, h.trans h'⟩))]
       · exact .inr (.inr (.inr ⟨a, k, h⟩))
     · rw [k4 f fun _ _ ↦ hf _, hsum f hf]
-
-/-- **The root of the trees put into the necks of `R` is the image of the root of `T`** when `T`
-sits in `R` by a hang embedding `ιT` and no level `n a` is the root of `T`: the root of
-`R.spliceAllNeckTrees (ιT ∘ n) hleaf N` is the image of `ιT T.root`. -/
-theorem IsHangEmbedding.spliceAllNeckTrees_root_of_forall_ne {R : BubbleLevelTree w₀}
-    {U : R.ι → OnePoint ℂ → M} {T : BubbleLevelTree w₀} {u : T.ι → OnePoint ℂ → M} {L : Set T.ι}
-    {s : Type*} {S : s → BubbleLevelTree 0} {V : ∀ b, (S b).ι → OnePoint ℂ → M} {ιT : T.ι ↪ R.ι}
-    {ιS : ∀ b, (S b).ι ↪ R.ι} (hH : R.IsHangEmbedding U T u L V ιT ιS) {t : Type} [Fintype t]
-    {n : t → T.ι} (hn : ∀ a, n a ≠ T.root) {Rn : (r : range (ιT ∘ n)) → BubbleLevelTree (R.w r)}
-    {e : (r : range (ιT ∘ n)) → Option {a // (ιT ∘ n) a = r} ↪ (Rn r).ι}
-    (hleaf : ∀ r x k, (Rn r).parent k ≠ some (e r x)) {w₁ : ℝ × ℝ} (N : t → BubbleLevelTree w₁) :
-    (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).root =
-      R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιT T.root) := by
-  refine (spliceAllNeckTrees_root_of_notMem fun ⟨a, ha⟩ ↦ hn a ?_).trans (by rw [hH.root_eq])
-  rw [hH.root_eq, comp_apply] at ha
-  exact ιT.injective ha
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
