@@ -43,7 +43,11 @@ loop space of two smooth based homotopies.
 
 The file also records that a smooth curve `ℓ` gives a smooth cylinder `(s, t) ↦ ℓ s` between
 loops that are constant at `ℓ 0` and at `ℓ 1` (`TauCeti.isSmoothCylinder_comp_fst`), built with
-Tau Ceti's constructor `TauCeti.IsSmoothCylinder.mk`.
+Tau Ceti's constructor `TauCeti.IsSmoothCylinder.mk`, and that on the unit square
+`TauCeti.rectangleTrans u₁ u₂` only depends on the values of `u₁` and `u₂` there
+(`TauCeti.rectangleTrans_eq_rectangleTrans_of_eqOn_square`) and closes up in `t` when they do
+(`TauCeti.rectangleTrans_apply_one_eq_apply_zero`), both read from Tau Ceti's
+`TauCeti.rectangleTrans_eq_left` and `TauCeti.rectangleTrans_eq_right`.
 -/
 
 public section
@@ -63,6 +67,43 @@ theorem isSmoothCylinder_comp_fst {ℓ : ℝ → M} (hℓ : ContMDiff 𝓘(ℝ) 
     (h₀ : ∀ t, ℓ 0 = γ₀ t) (h₁ : ∀ t ∈ Icc (0 : ℝ) 1, ℓ 1 = γ₁ t) :
     IsSmoothCylinder I γ₀ γ₁ (ℓ ∘ Prod.fst) :=
   IsSmoothCylinder.mk (hℓ.comp contDiff_fst.contMDiff) h₀ h₁ fun _ _ ↦ rfl
+
+section RectangleTrans
+
+variable {X : Type*}
+
+/-- On the unit square, the concatenation `rectangleTrans u₁ u₂` of two maps that agree along
+their common edge only depends on their values on the unit square. -/
+theorem rectangleTrans_eq_rectangleTrans_of_eqOn_square {u₁ u₂ v₁ v₂ : ℝ × ℝ → X}
+    (hu : ∀ t, u₁ (1, t) = u₂ (0, t)) (hv : ∀ t, v₁ (1, t) = v₂ (0, t))
+    (h₁ : ∀ z : unitInterval × unitInterval, u₁ (z.1, z.2) = v₁ (z.1, z.2))
+    (h₂ : ∀ z : unitInterval × unitInterval, u₂ (z.1, z.2) = v₂ (z.1, z.2))
+    (z : unitInterval × unitInterval) :
+    rectangleTrans u₁ u₂ (z.1, z.2) = rectangleTrans v₁ v₂ (z.1, z.2) := by
+  by_cases hz : (z.1 : ℝ) ≤ 1 / 2
+  · rw [rectangleTrans_eq_left hu (by simp only; linarith),
+      rectangleTrans_eq_left hv (by simp only; linarith)]
+    exact h₁ (⟨_, Real.smoothTransition.nonneg _, Real.smoothTransition.le_one (3 * z.1)⟩, z.2)
+  · rw [rectangleTrans_eq_right hu (by simp only; linarith),
+      rectangleTrans_eq_right hv (by simp only; linarith)]
+    exact h₂ (⟨_, Real.smoothTransition.nonneg _, Real.smoothTransition.le_one (3 * z.1 - 2)⟩,
+      z.2)
+
+/-- The concatenation `rectangleTrans u₁ u₂` of two maps that agree along their common edge and
+close up in `t` on the unit square closes up in `t` on the unit square. -/
+theorem rectangleTrans_apply_one_eq_apply_zero {u₁ u₂ : ℝ × ℝ → X}
+    (h : ∀ t, u₁ (1, t) = u₂ (0, t)) (h₁ : ∀ s : unitInterval, u₁ (s, 1) = u₁ (s, 0))
+    (h₂ : ∀ s : unitInterval, u₂ (s, 1) = u₂ (s, 0)) (s : unitInterval) :
+    rectangleTrans u₁ u₂ (s, 1) = rectangleTrans u₁ u₂ (s, 0) := by
+  by_cases hs : (s : ℝ) ≤ 1 / 2
+  · rw [rectangleTrans_eq_left h (by simp only; linarith),
+      rectangleTrans_eq_left h (by simp only; linarith)]
+    exact h₁ ⟨_, Real.smoothTransition.nonneg _, Real.smoothTransition.le_one (3 * s)⟩
+  · rw [rectangleTrans_eq_right h (by simp only; linarith),
+      rectangleTrans_eq_right h (by simp only; linarith)]
+    exact h₂ ⟨_, Real.smoothTransition.nonneg _, Real.smoothTransition.le_one (3 * s - 2)⟩
+
+end RectangleTrans
 
 end TauCeti
 

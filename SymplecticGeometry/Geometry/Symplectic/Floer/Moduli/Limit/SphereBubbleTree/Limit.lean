@@ -55,7 +55,9 @@ the limit:
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`: reparametrized sphere components
   of a sequence of trajectories converge to a limit sphere, in both charts, with the convergence
   of the energy; it passes to subsequences
-  (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.compStrictMono`).
+  (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.compStrictMono`). The limit of the
+  energies, the energy of the limit sphere plus the masses of the bubbling points, is
+  `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.totalEnergy`.
 * `Floer.Trajectory.exists_pos_forall_exists_forall_le_exists_strictMono_sphereBubbleTreeLimit`:
   for the sphere components of a sequence of trajectories of bounded energy, reparametrized by
   pseudoholomorphic diffeomorphisms of the Riemann sphere, the smooth limit sphere `w₀` of
@@ -553,7 +555,8 @@ structure SphereBubbleTreeLimit (e : M → F) (δ η : ℝ)
   atInfty : ChartBubbleTreeLimit ω (σ.J b₀) e δ η
     (fun k y ↦ (x k).sphereMap (v k).property (g k (invChart.symm (equivRealProdCLM.symm y))))
     (fun z ↦ w₀ (invChart.symm z)) r⁻¹
-  /-- The energies converge to the energy of the limit sphere plus the masses. -/
+  /-- The energies converge to the energy of the limit sphere plus the masses
+  (`SphereBubbleTreeLimit.totalEnergy`, by `tendsto_sphereEnergy_totalEnergy`). -/
   tendsto_sphereEnergy : Tendsto (fun k ↦ (x k).sphereEnergy (v k).property) atTop
     (𝓝 (ω.energy (σ.J b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
         (complexCurveOrientation ℂ (OnePoint ℂ)) w₀ +
@@ -604,6 +607,31 @@ theorem compStrictMono_affine : (L.compStrictMono hχ).affine = L.affine.compStr
 @[simp]
 theorem compStrictMono_atInfty : (L.compStrictMono hχ).atInfty = L.atInfty.compStrictMono hχ :=
   rfl
+
+/-- **The total energy of a sphere limit.** The energy of the limit sphere `L.w₀` for `σ.J L.b₀`
+plus the masses of the bubbling points of both charts. The energies of the components converge to
+it (`tendsto_sphereEnergy_totalEnergy`). -/
+noncomputable def totalEnergy : ℝ :=
+  ω.energy (σ.J L.b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
+    ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z)
+
+theorem totalEnergy_def : L.totalEnergy =
+    ω.energy (σ.J L.b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
+      ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) :=
+  (rfl)
+
+/-- The energies of the components converge to the total energy of the limit: the field
+`tendsto_sphereEnergy`, stated with `totalEnergy`. -/
+theorem tendsto_sphereEnergy_totalEnergy :
+    Tendsto (fun k ↦ (x k).sphereEnergy (v k).property) atTop (𝓝 L.totalEnergy) := by
+  rw [totalEnergy_def]
+  exact L.tendsto_sphereEnergy
+
+@[simp]
+theorem compStrictMono_totalEnergy : (L.compStrictMono hχ).totalEnergy = L.totalEnergy := by
+  simp [totalEnergy_def]
 
 variable {L} in
 /-- If `L` does not bubble at `∞`, no bubbling point of its chart at `∞` inside the radius is

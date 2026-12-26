@@ -286,6 +286,14 @@ theorem mem_interior_iff (x : C) :
     ModelWithCorners.interior, mem_ofPred_eq, ModelWithCorners.IsInteriorPoint, extChartAt_coe,
     Function.comp_apply, h.chartAt_apply]
 
+/-- A point of the slice that lies in the manifold interior of `T` is off the manifold boundary
+of the slice, for the charts `chartedSpace`. -/
+theorem notMem_boundary_of_coe_mem_interior {x : C} (hx : (x : T) ∈ I.interior T) :
+    letI := h.chartedSpace
+    x ∉ I'.boundary C :=
+  letI := h.chartedSpace
+  disjoint_left.1 I'.disjoint_interior_boundary ((h.mem_interior_iff x).2 hx)
+
 /-- **The manifold interior of the slice**, for the charts `chartedSpace`, is its trace on the
 manifold interior of `T`. -/
 theorem interior_eq :

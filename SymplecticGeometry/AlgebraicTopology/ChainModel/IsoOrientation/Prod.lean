@@ -28,7 +28,7 @@ isomorphisms of cells.
 
 In barycentric coordinates the symmetry and the associator are realizations of maps of vertices
 that are strictly increasing on each face, so their barycentric coordinates are pushed forward
-along these maps (`OrderedTriangulation.e_symm_val_of_realizationMap`), and the transport along
+along these maps (`OrderedTriangulation.realizes_of_realizationMap`), and the transport along
 them moves the coefficient of each face to its image
 (`SymplecticGeometry.PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply`). Each comparison then
 follows from a property of the signed staircase product.

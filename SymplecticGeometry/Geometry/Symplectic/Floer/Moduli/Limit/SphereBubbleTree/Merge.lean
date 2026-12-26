@@ -158,9 +158,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
           ∑ X, ω.energy (σ.J L.b₀)
               (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
-            ω.energy (σ.J L.b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-                (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
-              ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) +
+            L.totalEnergy +
               ∑ k ∈ s, ∑ j, ω.energy (σ.J L.b₀)
                 (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
                 (complexCurveOrientation ℂ (OnePoint ℂ)) (V k j) ∧

@@ -272,11 +272,9 @@ theorem weights_stdSimplexCongr_apply (e : ι ≃ κ) (x : stdSimplex ι) (j : �
 barycentric coordinates forward along `e`. -/
 theorem realizes_stdSimplexCongr (e : ι ≃ κ) :
     (stdSimplex ι).triangulation.Realizes (stdSimplex κ).triangulation e (stdSimplexCongr e) := by
-  refine OrderedTriangulation.realizes_iff.mpr fun x => ?_
   dsimp only [stdSimplex_triangulation]
-  rw [OrderedTriangulation.coe_stdSimplex_e_symm_apply,
-    OrderedTriangulation.coe_stdSimplex_e_symm_apply, coe_stdSimplexCongr,
-    Convexity.StdSimplex.weights_map]
+  rw [coe_stdSimplexCongr]
+  exact OrderedTriangulation.realizes_stdSimplex_map e
 
 /-- The map of indices of `stdSimplexCongr e` takes the image under `e`. -/
 @[simp]
