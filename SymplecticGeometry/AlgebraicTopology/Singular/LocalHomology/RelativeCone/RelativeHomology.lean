@@ -191,21 +191,16 @@ theorem relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap {K L : Co
     exact congrArg (TopPair.singularChainComplexMap · R)
       (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _))
   -- on chains: zero on the first term, and the restriction on the second
-  have hchain : CochainComplex.mappingCone.desc ((relativeConeInclusion R N Z (k + 1)).app (op K)) 0
-        ((localChainKPresheaf R Z (k + 1)).map (homOfLE hLK).op) (by
-          rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R (k + 1) hLK hL]
-          simp) =
+  have hchain : relativeConeRestrictionOfDisjoint R (k + 1) hLK hL =
       relativeConeToRelChains R N Z (k + 1) K ≫ extendMap g _ := by
     ext n
     refine CochainComplex.mappingCone.ext_from _ (n + 1) n rfl ?_ ?_
-    · erw [CochainComplex.mappingCone.inl_v_desc_f]
+    · rw [inl_v_relativeConeRestrictionOfDisjoint_f]
       simp only [relativeConeToRelChains_def, HomologicalComplex.comp_f]
       erw [CochainComplex.mappingCone.inl_v_desc_f_assoc, zero_comp]
-      simp
-    · simp only [relativeConeToRelChains_def, HomologicalComplex.comp_f,
-        CochainComplex.mappingCone.inr_f_desc_f]
+    · rw [← HomologicalComplex.comp_f, inr_relativeConeRestrictionOfDisjoint, ← hg]
+      simp only [relativeConeToRelChains_def, HomologicalComplex.comp_f]
       erw [CochainComplex.mappingCone.inr_f_desc_f_assoc]
-      rw [← hg, HomologicalComplex.comp_f]
       -- the two sides differ only in how the instances of the composition are written
       rfl
   rw [homologyMap_relativeConeKPresheafOf_map_comp_relativeConeHomologyZeroIsoOfDisjoint_hom

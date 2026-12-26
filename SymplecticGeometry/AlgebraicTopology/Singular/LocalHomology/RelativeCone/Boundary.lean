@@ -54,6 +54,9 @@ morphism at `{p}`, for the cone on `M`, identifies the cohomology of the cone wi
   disjoint from `N`, the cohomology in degree `0` of the cone is `H_(k+1)(M, M ∖ Z L)`.
 * `SymplecticGeometry.relativeConeHomologyZeroIsoOfNotMem`: its case of the cone on `M` at a point
   `p ∉ N`, with values in `H_(k+1)(M, M ∖ {p})` for the set `{p}`.
+* `SymplecticGeometry.relativeConeRestrictionOfDisjoint`: for `L ≤ K` with `Z L` disjoint from `N`,
+  the chain map from the cone at `K` to `C_(p - •)(M, M ∖ Z L)`, zero on the first term and the
+  restriction on the second.
 * `SymplecticGeometry.relativeConeTripleInnerMap`: the inclusion of pairs
   `(N, N ∖ S) ⟶ (M ∖ Z L, M ∖ Z K)` into the inner pair of the triple `(M, M ∖ Z L, M ∖ Z K)`.
 * `SymplecticGeometry.relativeConeHomologyZeroBoundaryIso`: for `p ∈ N` a boundary point of `M`,
@@ -318,22 +321,58 @@ lemma relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint (p : �
       ((localChainKPresheaf R (relativeConeSupportOf N Z) p).map _) 0, zero_comp]
 
 variable {N Z} in
+/-- For compact sets `L ≤ K` with `Z L` disjoint from `N`, the chain map from the relative cone at
+`K` to `C_(p - •)(M, M ∖ Z L)` that is zero on the first term and the restriction
+`C_(p - •)(M, M ∖ Z K) ⟶ C_(p - •)(M, M ∖ Z L)` on the second. -/
+def relativeConeRestrictionOfDisjoint (p : ℤ) {K L : Compacts Y} (hLK : L ≤ K)
+    (hL : Disjoint N (Z L)) :
+    CochainComplex.mappingCone ((relativeConeInclusion R N Z p).app (op K)) ⟶
+      (localChainKPresheaf R Z p).obj (op L) :=
+  CochainComplex.mappingCone.desc _ 0 ((localChainKPresheaf R Z p).map (homOfLE hLK).op) (by
+    rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R p hLK hL]; simp)
+
+variable {N Z} in
+lemma relativeConeRestrictionOfDisjoint_def (p : ℤ) {K L : Compacts Y} (hLK : L ≤ K)
+    (hL : Disjoint N (Z L)) :
+    relativeConeRestrictionOfDisjoint R p hLK hL =
+      CochainComplex.mappingCone.desc _ 0 ((localChainKPresheaf R Z p).map (homOfLE hLK).op) (by
+        rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R p hLK hL]; simp) :=
+  (rfl)
+
+variable {N Z} in
+/-- On the first term of the cone, `relativeConeRestrictionOfDisjoint` is zero. -/
+@[reassoc (attr := simp)]
+lemma inl_v_relativeConeRestrictionOfDisjoint_f (p : ℤ) {K L : Compacts Y} (hLK : L ≤ K)
+    (hL : Disjoint N (Z L)) (n m : ℤ) (h : n + -1 = m) :
+    (CochainComplex.mappingCone.inl ((relativeConeInclusion R N Z p).app (op K))).v n m h ≫
+        (relativeConeRestrictionOfDisjoint R p hLK hL).f m = 0 := by
+  rw [relativeConeRestrictionOfDisjoint_def, CochainComplex.mappingCone.inl_v_desc_f,
+    CochainComplex.HomComplex.Cochain.zero_v]
+
+variable {N Z} in
+/-- On the second term of the cone, `relativeConeRestrictionOfDisjoint` is the restriction
+`C_(p - •)(M, M ∖ Z K) ⟶ C_(p - •)(M, M ∖ Z L)`. -/
+@[reassoc (attr := simp)]
+lemma inr_relativeConeRestrictionOfDisjoint (p : ℤ) {K L : Compacts Y} (hLK : L ≤ K)
+    (hL : Disjoint N (Z L)) :
+    CochainComplex.mappingCone.inr _ ≫ relativeConeRestrictionOfDisjoint R p hLK hL =
+      (localChainKPresheaf R Z p).map (homOfLE hLK).op := by
+  rw [relativeConeRestrictionOfDisjoint_def, CochainComplex.mappingCone.inr_desc]
+
+variable {N Z} in
 /-- **The restriction of the cone to a compact set away from `N`, through its second term.** For
 compact sets `L ≤ K` with `Z L` disjoint from `N`, and `p = k + 1`, restricting the cohomology in
 degree `0` of the relative cone from `K` to `L` and reading it in `H_p(M, M ∖ Z L)`
 (`relativeConeHomologyZeroIsoOfDisjoint`) is the map in cohomology of the chain map from the cone at
 `K` to `C_(p - •)(M, M ∖ Z L)` that is zero on the first term and the restriction
-`C_(p - •)(M, M ∖ Z K) ⟶ C_(p - •)(M, M ∖ Z L)` on the second, followed by the identification of
-the cohomology in degree `0` of `C_(p - •)(M, M ∖ Z L)` with `H_p(M, M ∖ Z L)`. -/
+`C_(p - •)(M, M ∖ Z K) ⟶ C_(p - •)(M, M ∖ Z L)` on the second
+(`relativeConeRestrictionOfDisjoint`), followed by the identification of the cohomology in degree
+`0` of `C_(p - •)(M, M ∖ Z L)` with `H_p(M, M ∖ Z L)`. -/
 theorem homologyMap_relativeConeKPresheafOf_map_comp_relativeConeHomologyZeroIsoOfDisjoint_hom
     {K L : Compacts Y} (hLK : L ≤ K) (hL : Disjoint N (Z L)) :
     homologyMap ((relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLK).op) 0 ≫
         (relativeConeHomologyZeroIsoOfDisjoint R k hL).hom =
-      homologyMap (CochainComplex.mappingCone.desc
-          ((relativeConeInclusion R N Z (k + 1)).app (op K)) 0
-          ((localChainKPresheaf R Z (k + 1)).map (homOfLE hLK).op) (by
-            rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R (k + 1) hLK hL]
-            simp)) 0 ≫
+      homologyMap (relativeConeRestrictionOfDisjoint R (k + 1) hLK hL) 0 ≫
         ((localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
           (j := k + 1) (by simp)).hom := by
   have hZL := isZero_localChainKPresheaf_relativeConeSupportOf_obj R (k + 1) hL
@@ -346,21 +385,20 @@ theorem homologyMap_relativeConeKPresheafOf_map_comp_relativeConeHomologyZeroIso
         ((relativeConeInclusion R N Z (k + 1)).naturality _).symm ≫
       CochainComplex.mappingCone.desc ((relativeConeInclusion R N Z (k + 1)).app (op L)) 0 (𝟙 _)
         (by rw [hZL.eq_of_src ((relativeConeInclusion R N Z (k + 1)).app (op L)) 0]; simp) =
-      CochainComplex.mappingCone.desc ((relativeConeInclusion R N Z (k + 1)).app (op K)) 0
-        ((localChainKPresheaf R Z (k + 1)).map (homOfLE hLK).op) (by
-          rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R (k + 1) hLK hL]
-          simp) := by
+      relativeConeRestrictionOfDisjoint R (k + 1) hLK hL := by
     ext n
     refine CochainComplex.mappingCone.ext_from _ (n + 1) n rfl ?_ ?_
     · simp only [Int.reduceNeg, CochainComplex.mappingCone.map, localChainKPresheaf_map,
         HomologicalComplex.comp_f, CochainComplex.mappingCone.inl_v_desc_f_assoc,
-        CochainComplex.HomComplex.Cochain.zero_cochain_comp_v, Category.assoc]
-      erw [CochainComplex.mappingCone.inl_v_desc_f, CochainComplex.mappingCone.inl_v_desc_f]
+        CochainComplex.HomComplex.Cochain.zero_cochain_comp_v, Category.assoc,
+        inl_v_relativeConeRestrictionOfDisjoint_f]
+      erw [CochainComplex.mappingCone.inl_v_desc_f]
       simp
     · rw [← HomologicalComplex.comp_f, ← HomologicalComplex.comp_f]
       refine congrArg (HomologicalComplex.Hom.f · n) ?_
       simp only [CochainComplex.mappingCone.map, CochainComplex.mappingCone.inr_desc_assoc,
-        Category.assoc, CochainComplex.mappingCone.inr_desc, Category.comp_id]
+        Category.assoc, CochainComplex.mappingCone.inr_desc, Category.comp_id,
+        inr_relativeConeRestrictionOfDisjoint]
   rw [relativeConeHomologyZeroIsoOfDisjoint_def, relativeConeKPresheafOfHomologyIsoOfDisjoint_hom,
     CochainComplex.mappingCone.inv_inr_of_isZero _ hZL]
   -- the values of the cone are both values of `relativeConeKPresheafOf` and mapping cones, so
@@ -368,10 +406,7 @@ theorem homologyMap_relativeConeKPresheafOf_map_comp_relativeConeHomologyZeroIso
   have hchain' : (relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLK).op ≫
       CochainComplex.mappingCone.desc ((relativeConeInclusion R N Z (k + 1)).app (op L)) 0 (𝟙 _)
         (by rw [hZL.eq_of_src ((relativeConeInclusion R N Z (k + 1)).app (op L)) 0]; simp) =
-      CochainComplex.mappingCone.desc ((relativeConeInclusion R N Z (k + 1)).app (op K)) 0
-        ((localChainKPresheaf R Z (k + 1)).map (homOfLE hLK).op) (by
-          rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R (k + 1) hLK hL]
-          simp) :=
+      relativeConeRestrictionOfDisjoint R (k + 1) hLK hL :=
     hchain
   erw [← homologyMap_comp_assoc, hchain']
   rfl
@@ -510,21 +545,15 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap {K L : Compacts Y} (
     exact (congrArg (extendMap · _) e₂).trans (extendMap_comp _ _ _)
   -- on chains, the restriction from `K` to `L` read through the second term at `L` is the
   -- projection of the cone at `K` onto the last term of the extended sequence of the triple
-  have hchain : CochainComplex.mappingCone.desc φ 0
-        ((localChainKPresheaf R Z (k + 1)).map (homOfLE hLK).op) (by
-          rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R (k + 1) hLK hL]
-          simp) =
+  have hchain : relativeConeRestrictionOfDisjoint R (k + 1) hLK hL =
       CochainComplex.mappingCone.map φ S.f ψ b comm ≫
         CochainComplex.mappingCone.descShortComplex S := by
     ext n
     refine CochainComplex.mappingCone.ext_from φ (n + 1) n rfl ?_ ?_
-    · erw [CochainComplex.mappingCone.inl_v_desc_f]
+    · rw [inl_v_relativeConeRestrictionOfDisjoint_f]
       simp [CochainComplex.mappingCone.map, CochainComplex.mappingCone.descShortComplex]
-    · simp only [CochainComplex.mappingCone.map, CochainComplex.mappingCone.descShortComplex,
-        HomologicalComplex.comp_f, CochainComplex.mappingCone.inr_f_desc_f_assoc,
-        CochainComplex.mappingCone.inr_f_desc_f]
-      rw [hg]
-      simp
+    · rw [← HomologicalComplex.comp_f, inr_relativeConeRestrictionOfDisjoint, hg]
+      simp [CochainComplex.mappingCone.map, CochainComplex.mappingCone.descShortComplex]
   have hδS := CochainComplex.mappingCone.homologyMap_triangle_mor₃_comp_shiftIso_hom hS 0 1
     (add_zero 1)
   have key : hS.δ 0 1 (by simp) ≫
@@ -538,10 +567,7 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap {K L : Compacts Y} (
     (add_zero 1)
   -- The values of the cone appear both as values of `relativeConeKPresheafOf` and as mapping
   -- cones, which agree only once its definition is unfolded, so several rewrites need `erw`.
-  calc _ = homologyMap (CochainComplex.mappingCone.desc φ 0
-          ((localChainKPresheaf R Z (k + 1)).map (homOfLE hLK).op) (by
-            rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R (k + 1) hLK hL]
-            simp)) 0 ≫
+  calc _ = homologyMap (relativeConeRestrictionOfDisjoint R (k + 1) hLK hL) 0 ≫
         ((localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
           (j := k + 1) (by simp)).hom ≫ hS₀.δ (k + 1) k (by simp) := by
         rw [← TopTriple.singularHomologyδOfSubset_def R h (k + 1) k rfl,
