@@ -14,12 +14,14 @@ public import TauCeti.Analysis.Sobolev.Cylinder.W1p
 public import TauCeti.Analysis.Sobolev.JetOperator
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
+import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Convex.OrderPolytope.Deriv
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Decay
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.ContDiff
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Variation
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.NodeSubspace
@@ -488,6 +490,19 @@ field of the frame. -/
 theorem weightedCoeff_apply_apply (κ : ℝ → ℝ) (z : ℝ × ℝ) (v : F × F × F) :
     Φ.weightedCoeff κ z v = Φ.frameCoeff z v - deriv κ z.1 • v.1 :=
   (rfl)
+
+/-- **The weighted coefficient field is `C^k`** for a weight of class `C^(k+1)`, `k ≤ ∞`: the
+coefficient field of the frame is smooth (`contDiff_frameCoeff`), and `κ'` is `C^k`. -/
+theorem contDiff_weightedCoeff {k : WithTop ℕ∞} [ENat.LEInfty k] {κ : ℝ → ℝ}
+    (hκ : ContDiff ℝ (k + 1) κ) : ContDiff ℝ k (Φ.weightedCoeff κ) := by
+  have hk : k ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := ENat.LEInfty.out
+  have := Φ.finiteDimensional
+  -- Pointwise on jets: the scalar action of `ℝ` on the operators, which comes through `ℂ`, is not
+  -- the one that `ContDiff.smul` finds on a normed space of operators.
+  refine contDiff_clm_apply_iff.2 fun v ↦ ?_
+  simp only [weightedCoeff_apply_apply]
+  exact (contDiff_clm_apply_iff.1 (Φ.contDiff_frameCoeff.of_le hk) v).sub
+    (((contDiff_succ_iff_deriv.1 hκ).2.2.comp contDiff_fst).smul contDiff_const)
 
 /-- **The weighted coefficient field is essentially bounded** on the strip when the weight has
 bounded derivative: `frameCoeff Φ` is (`memLp_frameCoeff`), and so is `κ'(s) • fst`. -/
