@@ -7,9 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.EndDecay
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Complex
-import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Coefficients
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart.FrameChange
-import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 
 /-!
 # A complex frame along a cylinder that near each end is a function of the chart point
