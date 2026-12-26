@@ -225,7 +225,7 @@ def filteredSpaceCochainComplexHomologyIsoPageOne : (n : ℕ) →
       ((filteredSpaceCohomologySpectralSequence R k M hX).page 1).XIsoOfEq (by push_cast; simp)
     filteredSpaceCochainComplexHomologyIsoOfEpi R k M hX (m + 1) m (by simp)
       ((filteredSpaceCochainComplexXIso R k M hX m).symm ≪≫ e).hom
-      (@IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_hom _)) (by
+      (IsIso.epi_of_iso ((filteredSpaceCochainComplexXIso R k M hX m).symm ≪≫ e).hom) (by
       rw [filteredSpaceCochainComplex_d, Iso.trans_hom, Iso.symm_hom]
       exact (filteredSpaceCochainComplexD_comp_inv R k M hX m).trans ((congrArg (_ ≫ ·)
         (HomologicalComplex.XIsoOfEq_hom_comp_d _ _ _).symm).trans (Category.assoc _ _ _).symm))

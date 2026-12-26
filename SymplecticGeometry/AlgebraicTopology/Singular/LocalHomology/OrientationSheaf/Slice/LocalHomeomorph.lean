@@ -77,7 +77,8 @@ slice of the regular locus of an implicit atlas. Its proof pulls the equation ba
 splits the comparison along `f_C ∘ φ` by
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp`; the twists moved past
 the two pullbacks merge by `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq`, and the
-identifications of pullbacks by `TopCat.Sheaf.pullbackCompIsoOfEq_comp`.
+coherence of the identifications of pullbacks is decided by the `simp` lemmas of
+`TopCat.Sheaf.pullbackCompCompIsoOfEq`.
 
 `pullback_map_sliceOrientationSheafIso_comp_of_eq_preimage` is the unprimed statement for a slice
 `S` of `T'` given with an equation `S = f⁻¹(C)` and a map `g : S → C` over `f`; after `subst`,
@@ -476,7 +477,8 @@ private theorem stalkFunctor_map_pullbackCompIsoOfEq_comp_orientationSheafPullba
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := TopCat.ofHom (f.restrictPreimage C))
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
-            (h := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f) rfl).hom.app
+            (h := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f)
+            (by ext; rfl)).hom.app
             (orientationSheaf k T I) ≫
           (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)))
@@ -655,7 +657,8 @@ theorem pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOf
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := TopCat.ofHom (f.restrictPreimage C))
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
-            (h := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f) rfl).hom.app
+            (h := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f)
+            (by ext; rfl)).hom.app
             (orientationSheaf k T I) ≫
           (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)))
@@ -763,28 +766,17 @@ theorem
       (h := TopCat.ofHom ((f.restrictPreimage C).comp φ))]
   simp only [← Functor.map_comp]
   congr 2
-  -- what is left is a coherence of the identifications of pullbacks, by naturality and by
-  -- `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp` for `C'' → C' → C → T` and `C'' → C' → T' → T`
+  -- what is left is a coherence of the identifications of pullbacks, by naturality and by the
+  -- `simp` lemmas of `TopCat.Sheaf.pullbackCompCompIsoOfEq`
   simp only [Functor.map_comp]
   rw [TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality]
   simp only [← Category.assoc]
   congr 1
   simp only [Category.assoc]
-  have h₁ := TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k)
-    (f := TopCat.ofHom φ)
-    (g := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C))) (h := TopCat.ofHom f) rfl rfl rfl rfl
-    (orientationSheaf k T I)
-  have h₂ := TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k)
-    (f := TopCat.ofHom φ)
-    (g := TopCat.ofHom (f.restrictPreimage C)) (h := TopCat.ofHom (ContinuousMap.subtypeVal C))
-    (k := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f)
-    (m := TopCat.ofHom ((f.restrictPreimage C).comp φ)) rfl rfl rfl rfl (orientationSheaf k T I)
-  rw [← cancel_epi ((TopCat.Sheaf.pullbackCompIsoOfEq _ (TopCat.ofHom_comp _ _).symm).hom.app _),
-    Iso.hom_inv_id_app_assoc, ← reassoc_of% h₂]
-  congr 1
-  rw [← cancel_epi ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ)).map
-    ((TopCat.Sheaf.pullbackCompIsoOfEq _ rfl).hom.app _)), ← Functor.map_comp, Iso.hom_inv_id_app,
-    reassoc_of% h₁]
+  -- both sides end in `φ^* i'^* f^*` of the orientation sheaf: followed by the identification
+  -- `pullbackCompCompIsoOfEq` with its pullback along `φ ≫ i' ≫ f`, they fold by its `simp` lemmas
+  rw [← cancel_mono ((TopCat.Sheaf.pullbackCompCompIsoOfEq _ (f := TopCat.ofHom φ)
+    (g := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C))) (h := TopCat.ofHom f) rfl).hom.app _)]
   simp
 
 /-- **The slice isomorphism of sheaves under a local homeomorphism, on a slice equal to the

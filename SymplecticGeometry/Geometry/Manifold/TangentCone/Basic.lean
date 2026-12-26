@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+import TauCeti.Analysis.Calculus.TangentCone.LevelSet
 
 /-!
 # Tangent cones of sets read in a chart
@@ -27,12 +28,23 @@ Tau Ceti's `TauCeti.IsSliceChart.span_mtangentConeAt_eq_comap` gives the tangent
 `q.symm z`: the preimage of `L` under the differential of `q`
 (`TauCeti.span_mtangentConeAt_eq_comap_of_eventually_iff`).
 
+If a map `u` on the model space has a surjective strict derivative `u'` at the point of `z` in the
+extended chart at `z`, with closed complemented kernel, and near that point its level set through
+it is a set `S` read in the chart, then the tangent cone of `S` at `z` is the kernel of `u'`
+(`TauCeti.mtangentConeAt_eq_ker_of_eventuallyEq`), and hence so is its span
+(`TauCeti.span_mtangentConeAt_eq_ker_of_eventuallyEq`). This is Tau Ceti's
+`HasStrictFDerivAt.tangentConeAt_preimage_singleton`, carried to the manifold through the
+definition of `TauCeti.mtangentConeAt`.
+
 ## Main results
 
 * `TauCeti.range_mfderiv_le_span_mtangentConeAt_of_preimage_mem_nhds`: a map that sends a
   neighbourhood of `u` into `S` has its derivative at `u` in the tangent space of `S`.
 * `TauCeti.span_mtangentConeAt_eq_comap_of_eventually_iff`: the tangent space of a set that a
   chart flattens onto `L` near a point.
+* `TauCeti.mtangentConeAt_eq_ker_of_eventuallyEq`: the tangent cone of a set that a submersion
+  cuts out near a point, read in the extended chart there, is the kernel of its derivative.
+* `TauCeti.span_mtangentConeAt_eq_ker_of_eventuallyEq`: the same for the tangent space.
 -/
 
 public section
@@ -95,6 +107,34 @@ theorem span_mtangentConeAt_eq_comap_of_eventually_iff (hn : n ≠ 0)
   have h := hslice.span_mtangentConeAt_eq_comap hn
     (restr_mem_maximalAtlas (contDiffGroupoid n 𝓘(𝕜, E)) hq hopen) hL hy ((hVU z hzV).2 hzL)
   rwa [OpenPartialHomeomorph.restr_apply] at h
+
+/-- **The tangent cone of a set cut out by a submersion.** Let `u` be a map from the model space
+`E` to a Banach space `F` with a surjective strict derivative `u'` at the point of `z` in the
+extended chart at `z`, and with closed complemented kernel. If near that point the level set of
+`u` through it is the set of points that the chart reads in `S`, then the tangent cone of `S` at
+`z` is the kernel of `u'`. -/
+theorem mtangentConeAt_eq_ker_of_eventuallyEq [CompleteSpace E] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F] {u : E → F} {u' : E →L[𝕜] F}
+    {z : M} {S : Set M} (hu : HasStrictFDerivAt u u' (extChartAt 𝓘(𝕜, E) z z))
+    (hu' : Function.Surjective u') (hker : u'.ker.ClosedComplemented)
+    (hS : u ⁻¹' {u (extChartAt 𝓘(𝕜, E) z z)} =ᶠ[𝓝 (extChartAt 𝓘(𝕜, E) z z)]
+      (extChartAt 𝓘(𝕜, E) z).symm ⁻¹' S) :
+    mtangentConeAt 𝓘(𝕜, E) S z = (u'.ker : Set E) := by
+  rw [mtangentConeAt_def, modelWithCornersSelf_coe, range_id, inter_univ,
+    ← tangentConeAt_congr (nhdsWithin_eq_iff_eventuallyEqSet.2 hS),
+    hu.tangentConeAt_preimage_singleton (LinearMap.range_eq_top.2 hu') hker]
+
+/-- **The tangent space of a set cut out by a submersion.** Under the hypotheses of
+`TauCeti.mtangentConeAt_eq_ker_of_eventuallyEq`, the span of the tangent cone of `S` at `z` is
+the kernel of `u'`. -/
+theorem span_mtangentConeAt_eq_ker_of_eventuallyEq [CompleteSpace E] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F] {u : E → F} {u' : E →L[𝕜] F}
+    {z : M} {S : Set M} (hu : HasStrictFDerivAt u u' (extChartAt 𝓘(𝕜, E) z z))
+    (hu' : Function.Surjective u') (hker : u'.ker.ClosedComplemented)
+    (hS : u ⁻¹' {u (extChartAt 𝓘(𝕜, E) z z)} =ᶠ[𝓝 (extChartAt 𝓘(𝕜, E) z z)]
+      (extChartAt 𝓘(𝕜, E) z).symm ⁻¹' S) :
+    Submodule.span 𝕜 (mtangentConeAt 𝓘(𝕜, E) S z) = u'.ker := by
+  rw [mtangentConeAt_eq_ker_of_eventuallyEq hu hu' hker hS, Submodule.span_eq]
 
 end Slice
 
