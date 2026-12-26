@@ -763,7 +763,8 @@ maps of the virtual orientation sheaf on the charts*).
 **Files**, in the order to build them:
 
 1. `Topology/ImplicitAtlas/Boundary/ChartOrientationSheaf.lean` (#26867):
-   `footprintBoundaryInclusion I : C(𝒜.boundaryAtlas.footprint I,
+   `footprintBoundaryInclusion I :
+   C(𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I,
    𝒜.footprint I)`, the inclusion $i_I$;
    `chartOrientationSheafBoundaryMap 𝒜 k I : 𝒜.chartOrientationSheaf k I ⟶
    (Sheaf.pushforward _ (ofHom (𝒜.footprintBoundaryInclusion I))).obj

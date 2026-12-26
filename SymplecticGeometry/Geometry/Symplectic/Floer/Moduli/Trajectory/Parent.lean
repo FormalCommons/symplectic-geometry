@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Basic
 public import TauCeti.Combinatorics.DepthFirstForest.Basic
 public import TauCeti.Combinatorics.Graph.Serre.Degree
+public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.ParentForest
 
@@ -60,6 +61,12 @@ sphere component reaches `none` within as many steps as there are sphere compone
   `SymplecticGeometry.Floer.TrajectoryDomain.flagPoint_rev_parentDart_of_parent_eq_some`: the two
   points of the node between a component and its parent are the flag points of each toward the
   other.
+* `SymplecticGeometry.Floer.TrajectoryDomain.injective_of_apply_eq_flagPointToward`: points
+  that a map sends to the attachment points of distinct children of one component are distinct;
+  so are their readings in the affine and the inverted charts of the Riemann sphere, where these
+  are defined
+  (`SymplecticGeometry.Floer.TrajectoryDomain.injOn_affineChart_of_apply_eq_flagPointToward`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.injOn_invChart_of_apply_eq_flagPointToward`).
 * `SymplecticGeometry.Floer.TrajectoryDomain.eq_parentDart_of_forall_parent_ne` and
   `SymplecticGeometry.Floer.TrajectoryDomain.degree_le_one_of_forall_parent_ne`: a component that
   is no component's parent has only the branch towards its attached cylinder, so its degree in the
@@ -76,6 +83,7 @@ sphere component reaches `none` within as many steps as there are sphere compone
 public noncomputable section
 
 open Set TauCeti NodalGluing SymplecticGeometry.StableCurve
+open scoped OnePoint
 
 namespace SymplecticGeometry.Floer
 
@@ -288,6 +296,43 @@ theorem eq_of_flagPointToward_eq_of_parent_eq_some {v₁ v₂ u : {v // v ∉ ra
     ((parent_eq_some_iff.1 h₁).trans (parent_eq_some_iff.1 h₂).symm)
     (by rw [flagPoint_rev_parentDart_of_parent_eq_some h₁,
       flagPoint_rev_parentDart_of_parent_eq_some h₂, h])
+
+/-- **Points of distinct children are distinct.** Let `b k` be distinct children of one
+component `a`, and `y k` points such that `g (y k)` is the point of `a` at which `b k` is attached,
+for some map `g`. Then the points `y k` are distinct. -/
+theorem injective_of_apply_eq_flagPointToward {κ X : Type*} {a : {v // v ∉ range D.cylinders}}
+    {b : κ → {v // v ∉ range D.cylinders}} (hb : Function.Injective b)
+    (ha : ∀ k, D.parent (b k) = some a) {g : X → OnePoint ℂ} {y : κ → X}
+    (hy : ∀ k, g (y k) = D.flagPointToward a.val (b k).val) :
+    Function.Injective y := fun k k' h ↦
+  hb <| eq_of_flagPointToward_eq_of_parent_eq_some (ha k) (ha k') <| by rw [← hy, ← hy, h]
+
+/-- **Points of distinct children, read in the affine chart.** In the setting of
+`injective_of_apply_eq_flagPointToward`, the points `y k` other than `∞`, read in the affine chart
+and in the coordinates `Complex.equivRealProdCLM`, are distinct. -/
+theorem injOn_affineChart_of_apply_eq_flagPointToward {κ : Type*}
+    {a : {v // v ∉ range D.cylinders}} {b : κ → {v // v ∉ range D.cylinders}}
+    (hb : Function.Injective b) (ha : ∀ k, D.parent (b k) = some a)
+    {g : OnePoint ℂ → OnePoint ℂ} {y : κ → OnePoint ℂ}
+    (hy : ∀ k, g (y k) = D.flagPointToward a.val (b k).val) :
+    InjOn (fun k ↦ Complex.equivRealProdCLM (OnePoint.affineChart (y k))) {k | y k ≠ ∞} :=
+  fun _ hk _ hk' h ↦ injective_of_apply_eq_flagPointToward hb ha hy <|
+    OnePoint.affineChart.injOn (by simpa using hk) (by simpa using hk')
+      (Complex.equivRealProdCLM.injective h)
+
+/-- **Points of distinct children, read in the inverted chart.** In the setting of
+`injective_of_apply_eq_flagPointToward`, the points `y k` other than `0`, read in the inverted
+chart and in the coordinates `Complex.equivRealProdCLM`, are distinct. -/
+theorem injOn_invChart_of_apply_eq_flagPointToward {κ : Type*}
+    {a : {v // v ∉ range D.cylinders}} {b : κ → {v // v ∉ range D.cylinders}}
+    (hb : Function.Injective b) (ha : ∀ k, D.parent (b k) = some a)
+    {g : OnePoint ℂ → OnePoint ℂ} {y : κ → OnePoint ℂ}
+    (hy : ∀ k, g (y k) = D.flagPointToward a.val (b k).val) :
+    InjOn (fun k ↦ Complex.equivRealProdCLM (OnePoint.invChart (y k)))
+      {k | y k ≠ ((0 : ℂ) : OnePoint ℂ)} :=
+  fun _ hk _ hk' h ↦ injective_of_apply_eq_flagPointToward hb ha hy <|
+    OnePoint.invChart.injOn (by simpa using hk) (by simpa using hk')
+      (Complex.equivRealProdCLM.injective h)
 
 /-- **Distinct roots are attached at distinct points.** Two components without parent, attached
 to the cylinder of the same index at the same point, are equal. -/
