@@ -700,6 +700,12 @@ theorem lowerSetSubcomplex_le (D : LowerSet I) :
     T.lowerSetSubcomplex D ≤ T.triangulation.K.toPreAbstractSimplicialComplex :=
   iSup₂_le fun s _ => T.subcomplex_le s
 
+/-- The subcomplex of a stratum `s` lies in the subcomplex over any lower set `D` containing
+`s`. -/
+theorem subcomplex_le_lowerSetSubcomplex {D : LowerSet I} {s : I} (hs : s ∈ D) :
+    T.subcomplex s ≤ T.lowerSetSubcomplex D :=
+  le_iSup₂ (f := fun s (_ : s ∈ D) => T.subcomplex s) s hs
+
 /-- The subcomplex over a lower set is monotone in the lower set. -/
 theorem lowerSetSubcomplex_mono {D D' : LowerSet I} (h : D ≤ D') :
     T.lowerSetSubcomplex D ≤ T.lowerSetSubcomplex D' := fun _ hσ => by
