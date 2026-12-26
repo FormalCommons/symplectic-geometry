@@ -182,8 +182,8 @@ theorem contMDiff_cylinderFiniteTerm_tangentBundle (i : Fin (x.domain.length + 1
     ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
       (⟨x.u (x.domain.cylinderPoint i z), x.cylinderFiniteTerm w i z Q⟩ :
         TangentBundle I M) := by
-  have hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun z ↦ x.u (x.domain.cylinderPoint i z) := by
-    simpa only [PreTrajectory.cylinderMap_def] using x.contMDiff_cylinderMap i
+  have hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun z ↦ x.u (x.domain.cylinderPoint i z) :=
+    x.contMDiff_cylinder i
   have hP := (x.contMDiff_uncurry_cylinderFrozenField i Q.2).comp (contMDiff_id.prodMk hu)
   refine ((ContMDiff.add_sectionAlong (x.contMDiff_cylinderStructureL_tangentBundle w i (Q.1.2 i))
     hP).add_sectionAlong (x.contMDiff_cylinderMarkL_tangentBundle w i Q.1)).congr fun z ↦ ?_
