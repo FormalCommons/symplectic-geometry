@@ -123,7 +123,8 @@ end Data
 
 Then along one subsequence `φ` there are a tree `R` with spheres `U` and embeddings `ιT` of `T`
 and `ιS b` of the `S b` with every property of
-`exists_strictMono_isRescalingTree_graft_levels` but the last two, and in its necks above the
+`exists_strictMono_isRescalingTree_graft_levels` but the last two (among them
+`IsHangEmbedding`), and in its necks above the
 levels `r` in the range of `ιT ∘ n`, trees `Rn r` with embeddings `e r` of the centre (`none`)
 and of the points of the `a` with `ιT (n a) = r`, which for `r = ιT (n a)` are trees of rescaled
 differences of `p (n a)` and these points along `φ` (`IsRescalingTree`). For trees `N a`
@@ -150,15 +151,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
     (n : t → T.ι) {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ}
     (hn : T.IsNeckData n p z) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
-      (ιT : T.ι ↪ R.ι) (ιS : ∀ b, (S b).ι ↪ R.ι),
-      R.root = ιT T.root ∧ (∀ a, R.parent (ιT a) = (T.parent a).map ιT) ∧
-      (∀ a, R.w (ιT a) = T.w a) ∧ (∀ a, U (ιT a) = u a) ∧
-      (∀ r a, R.parent r = some (ιT a) → (∀ b, l b ≠ a) → ∃ j, r = ιT j ∧ T.parent j = some a) ∧
-      (∀ b j j', (S b).parent j = some j' → R.parent (ιS b j) = some (ιS b j')) ∧
-      (∀ b j, j ≠ (S b).root → R.w (ιS b j) = (S b).w j) ∧ (∀ b j, U (ιS b j) = V b j) ∧
-      (∀ b j c, ιS b j ≠ ιT c) ∧ (∀ b b' j j', ιS b j = ιS b' j' → b = b') ∧
-      (∀ b j r, R.parent r = some (ιS b j) → ∃ j', (S b).parent j' = some j ∧ r = ιS b j') ∧
-      R.IsAttached U ∧
+      (ιT : T.ι ↪ R.ι) (ιS : ∀ b, (S b).ι ↪ R.ι), R.IsHangEmbedding U T u (range l) V ιT ιS ∧
       (∀ b, (∀ b', l b' = l b → q b' = q b → b' = b) →
         R.parent (ιS b (S b).root) = some (ιT (l b)) ∧ R.w (ιS b (S b).root) = q b) ∧
       (∀ a p, 1 < Nat.card {b // l b = a ∧ q b = p} →
@@ -202,8 +195,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
                 ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) + ∑ a, ∑ k, f (W a k) := by
   classical
   -- Hang the trees of `s` on their levels.
-  obtain ⟨φ₁, hφ₁, R, U, ιT, ιS, h1, h2, h3, h4, hcov, h5, h6, h7, hd, hi, hf, hU, h9, h10, hstab,
-      hsum⟩ :=
+  obtain ⟨φ₁, hφ₁, R, U, ιT, ιS, H, h9, h10, hstab, hsum⟩ :=
     exists_strictMono_isRescalingTree_graft_levels T hu l hV hl
   -- The centres of the necks of `T`, read on the levels of `R` along `φ₁`.
   set p' : R.ι → ℕ → ℝ × ℝ := extend ιT (fun j ν ↦ p j (φ₁ ν)) fun _ _ ↦ 0
@@ -226,24 +218,24 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
       (y := fun a ν ↦ z a (φ₁ ν))
       { injective := hinj'
         tendsto_centre := fun a ↦ by
-          rw [comp_apply, hp'T, h3]; exact (hn.tendsto_centre a).comp hφ₁.tendsto_atTop
-        tendsto := fun a ↦ by rw [comp_apply, h3]; exact (hn.tendsto a).comp hφ₁.tendsto_atTop }
-  refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT, ιS, h1, h2, h3, h4, hcov, h5, h6, h7, hd, hi, hf, hU,
-    h9, fun a p hp ↦ ?_, Rn, e,
+          rw [comp_apply, hp'T, H.w_inl]; exact (hn.tendsto_centre a).comp hφ₁.tendsto_atTop
+        tendsto := fun a ↦ by
+          rw [comp_apply, H.w_inl]; exact (hn.tendsto a).comp hφ₁.tendsto_atTop }
+  refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT, ιS, H, h9, fun a p hp ↦ ?_, Rn, e,
     fun r k m ↦ c r k (invFun φ₁ m), fun r k m ↦ ε r k (invFun φ₁ m), hleaf, fun a ↦ ?_,
     fun N W hW hWroot ↦ ?_⟩
   · obtain ⟨P, e, c, ε, hP, hιP⟩ := h10 a p hp
     exact ⟨P, e, c, ε, hP.comp_strictMono hφ₂, hιP⟩
   · have := hRn ⟨ιT (n a), a, rfl⟩
     rw [hp'T] at this
-    rw [← h3]
+    rw [← H.w_inl]
     exact IsRescalingTree.of_comp
       (z := fun (x : Option {b // (ιT ∘ n) b = ιT (n a)}) ν ↦ x.elim (p (n a) ν) (z ·.val ν))
       hφ₁.injective this
   · have hWroot' (a : t) : W a (N a).root ∞ = U ((ιT ∘ n) a) ∞ := by
-      rw [comp_apply, h4]
+      rw [comp_apply, H.sphere_inl]
       exact hWroot a
-    obtain ⟨k1, k2, k3, k4⟩ := hneck N hU hW hWroot'
+    obtain ⟨k1, k2, k3, k4⟩ := hneck N H.isAttached hW hWroot'
     refine ⟨k1, k2, fun hS hN x hT ↦
       k3 hN x fun r hr ↦ hstab hS r fun a ha ↦ hT a (by rw [ha, hr]), fun f hf ↦ ?_⟩
     rw [k4 f fun _ _ ↦ hf _, hsum f hf]

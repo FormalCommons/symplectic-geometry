@@ -171,17 +171,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
         T.IsNeckData nt (fun j ν ↦ p j (φ ν)) (fun a ν ↦ Rd (mt a) (φ ν) (y a (φ ν))) ∧
         ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M)
           (ιT : T.ι ↪ R.ι) (ιS : ∀ b : s, (S b).ι ↪ R.ι),
-          R.root = ιT T.root ∧ (∀ c, R.parent (ιT c) = (T.parent c).map ιT) ∧
-          (∀ c, R.w (ιT c) = T.w c) ∧ (∀ c, U (ιT c) = u c) ∧
-          (∀ r c, R.parent r = Option.some (ιT c) → (∀ b, l b ≠ c) →
-            ∃ j, r = ιT j ∧ T.parent j = Option.some c) ∧
-          (∀ (b : s) j j', (S b).parent j = Option.some j' →
-            R.parent (ιS b j) = Option.some (ιS b j')) ∧
-          (∀ (b : s) j, j ≠ (S b).root → R.w (ιS b j) = (S b).w j) ∧
-          (∀ (b : s) j, U (ιS b j) = V b j) ∧ (∀ (b : s) j c, ιS b j ≠ ιT c) ∧
-          (∀ (b b' : s) j j', ιS b j = ιS b' j' → b = b') ∧
-          (∀ (b : s) j r, R.parent r = Option.some (ιS b j) →
-            ∃ j', (S b).parent j' = Option.some j ∧ r = ιS b j') ∧ R.IsAttached U ∧
+          R.IsHangEmbedding U T u (range l) (fun b : s ↦ V b) ιT ιS ∧
           (∀ b, (∀ b', l b' = l b → q b' = q b → b' = b) →
             R.parent (ιS b (S b).root) = Option.some (ιT (l b)) ∧ R.w (ιS b (S b).root) = q b) ∧
           (∀ c p, 1 < Nat.card {b // l b = c ∧ q b = p} →
@@ -236,8 +226,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   have hVr' : (fun b : (↑s : Set κ) ↦ v b) = fun b : (↑s : Set κ) ↦ V b (S b).root ∞ :=
     funext fun b ↦ (hVr b).symm
   rw [hVr'] at hl
-  obtain ⟨ψ, hψ, R, U, ιT, ιS, h1, h2, h3, h4, hcov, h5, h6, h7, hd, hi, hf, hU, h9, h10, Rn, en,
-      cn, εn, hleaf, hRn, hneck⟩ :=
+  obtain ⟨ψ, hψ, R, U, ιT, ιS, hH, h9, h10, Rn, en, cn, εn, hleaf, hRn, hneck⟩ :=
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T huA l
       (fun b ↦ hV b) hl nt hn
   obtain ⟨k1, -, k3, k4⟩ := hneck (fun a : t ↦ S a) (fun a ↦ hV a)
@@ -246,16 +235,16 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   have hroot : (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root =
       R.spliceAllNeckTreesInl (ιT ∘ nt) hleaf (fun a : t ↦ S a) (ιT T.root) := by
     refine (spliceAllNeckTrees_root_of_notMem (T := R) (n := ιT ∘ nt) (hleaf := hleaf)
-      (S := fun a : t ↦ S a) fun ⟨a, ha⟩ ↦ ?_).trans (by rw [h1])
+      (S := fun a : t ↦ S a) fun ⟨a, ha⟩ ↦ ?_).trans (by rw [hH.root_eq])
     have := hnm a
-    rw [h1, comp_apply] at ha
+    rw [hH.root_eq, comp_apply] at ha
     rw [ιT.injective ha, parent_root] at this
     exact Option.some_ne_none _ this.symm
   refine ⟨Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, φ, hφ, s, t,
     Finset.disjoint_coe.1 hD.disjoint,
     fun k hs ht ↦ hD.tendsto_infty k (Finset.mem_coe.not.2 hs) (Finset.mem_coe.not.2 ht),
-    l, q, hVr' ▸ hl, nt, mt, hnm, hvn, hn, ψ, hψ, R, U, ιT, ιS, h1, h2, h3, h4, hcov, h5, h6, h7,
-    hd, hi, hf, hU, h9, h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, fun f hf ↦ ?_⟩
+    l, q, hVr' ▸ hl, nt, mt, hnm, hvn, hn, ψ, hψ, R, U, ιT, ιS, hH, h9,
+    h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, fun f hf ↦ ?_⟩
   · refine k3 (fun b ↦ hVS b) (fun a ↦ hVS a) X fun c hc ↦ huS c ?_
     rintro rfl
     exact hX (hroot.trans hc).symm
