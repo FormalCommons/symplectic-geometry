@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StratumComplexChain
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.SubdivisionOrientation
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Orientation
 import SymplecticGeometry.AlgebraicTopology.ChainModel.RetriangulationFundamentalChain
 import SymplecticGeometry.Order.Hom.Lift
 
