@@ -205,7 +205,6 @@ points `q = (τ, w)` and `q' = (τ, w')` of the cube with the same box parameter
 `τ ∈ [0, a₁] ^ l` and with `w, w' ∈ N`, in the box chart `D.B j`,
 `‖readUnstable p - readUnstable p'‖ + ‖readStable o - readStable o'‖ ≤
   θ (‖readStable p - readStable p'‖ + ‖readUnstable o - readUnstable o'‖)`.
-The neighbourhood `N` may be taken to be the whole space.
 
 The hypothesis on box `j` is the conclusion of
 `SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_eq`
