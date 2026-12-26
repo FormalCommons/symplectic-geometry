@@ -121,15 +121,11 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero {e
           ∑ X, ω.energy (σ.J L.b₀)
               (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
-            ω.energy (σ.J L.b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-                (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
-              ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) +
+            L.totalEnergy +
               ∑ k, ∑ j, ω.energy (σ.J L.b₀)
                 (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
                 (complexCurveOrientation ℂ (OnePoint ℂ)) (V k j)) ∨
-          ω.energy (σ.J L.b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-                (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
-              ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) +
+          L.totalEnergy +
               ∑ k, ∑ j, ω.energy (σ.J L.b₀)
                 (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
                 (complexCurveOrientation ℂ (OnePoint ℂ)) (V k j) = 0) := by
@@ -197,13 +193,12 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero {e
     rw [hsum, hcompl fun k ↦ ∑ j, En (V k j), add_assoc, Finset.sum_add_sum_compl]
   · -- The merged tree is a single constant level, which carries no energy.
     obtain ⟨hone, hW, hconst⟩ := hstab.resolve_left hex
-    have h0 : En L.w₀ + ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) +
-        ∑ k ∈ s, ∑ j, En (V k j) = 0 := by
+    have h0 : L.totalEnergy + ∑ k ∈ s, ∑ j, En (V k j) = 0 := by
       rw [← hsum]
       refine Finset.sum_eq_zero fun X _ ↦ ?_
       rw [hone X, hW, show L.w₀ = fun _ ↦ L.w₀ ∞ from funext fun z ↦ hconst z ∞, hF]
-    have htot : En L.w₀ + ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) +
-        ∑ k, ∑ j, En (V k j) = ∑ k ∈ sᶜ, ∑ j, En (V k j) := by
+    have htot : L.totalEnergy + ∑ k, ∑ j, En (V k j) =
+        ∑ k ∈ sᶜ, ∑ j, En (V k j) := by
       rw [← Finset.sum_add_sum_compl s, ← add_assoc, h0, zero_add]
     rw [htot]
     by_cases hne : Nonempty {k // k ∉ s}

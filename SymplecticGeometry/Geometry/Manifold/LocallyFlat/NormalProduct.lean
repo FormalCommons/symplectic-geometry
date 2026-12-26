@@ -735,9 +735,8 @@ theorem coe_notMem_compl_image_productChartWithBoundary_union_boundary {D : Set 
     (hDK : D ×ˢ K ⊆ he.productChartWithBoundary.source) (h0 : (0 : F) ∈ D) {x : C}
     (hxK : x ∈ K) (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T) :
     (x : T) ∉ (he.productChartWithBoundary '' (D ×ˢ K))ᶜ ∪ I.boundary T := by
-  let := h.chartedSpace
   have := productChartWithBoundary_apply_notMem_compl_image_union_boundary h he hDK h0 hxK
-    (disjoint_left.1 I'.disjoint_interior_boundary ((h.mem_interior_iff x).2 hxT))
+    (h.notMem_boundary_of_coe_mem_interior hxT)
   rwa [he.productChartWithBoundary_apply_zero hx] at this
 
 end IsNormalSliceChart
