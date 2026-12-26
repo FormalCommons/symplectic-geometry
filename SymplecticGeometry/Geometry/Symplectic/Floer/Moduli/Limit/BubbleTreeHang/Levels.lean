@@ -72,6 +72,8 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
 * a level of `T` that is no `l b` has no other children in `R` than its children in `T`;
 * each `S b` is a subtree of `R`, with the parents and spheres of its levels and the bubbling
   points of those other than its root;
+* the images of the trees `S b` meet neither the image of `T` nor each other, and each is a full
+  subtree of `R`: the children in `R` of a level of `S b` are the images of its children in `S b`;
 * the spheres `U` are attached;
 * when `y b` is the only point of a `b'` on the level `l b` tending to `q b`, the root of `S b` is
   a child of `l b` found at `q b`;
@@ -98,6 +100,8 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
       (∀ r a, R.parent r = some (ιT a) → (∀ b, l b ≠ a) → ∃ j, r = ιT j ∧ T.parent j = some a) ∧
       (∀ b j j', (S b).parent j = some j' → R.parent (ιS b j) = some (ιS b j')) ∧
       (∀ b j, j ≠ (S b).root → R.w (ιS b j) = (S b).w j) ∧ (∀ b j, U (ιS b j) = V b j) ∧
+      (∀ b j c, ιS b j ≠ ιT c) ∧ (∀ b b' j j', ιS b j = ιS b' j' → b = b') ∧
+      (∀ b j r, R.parent r = some (ιS b j) → ∃ j', (S b).parent j' = some j ∧ r = ιS b j') ∧
       R.IsAttached U ∧
       (∀ b, (∀ b', l b' = l b → q b' = q b → b' = b) →
         R.parent (ιS b (S b).root) = some (ιT (l b)) ∧ R.w (ιS b (S b).root) = q b) ∧
@@ -121,19 +125,22 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
   · refine ⟨id, strictMono_id, T, u, Embedding.refl _, fun b ↦ isEmptyElim b,
       by simp, fun a ↦ by simp [Embedding.coe_refl], fun _ ↦ by simp, fun _ ↦ by simp,
       fun r a hr _ ↦ ⟨r, by simp, by simpa using hr⟩,
+      fun b ↦ isEmptyElim b, fun b ↦ isEmptyElim b, fun b ↦ isEmptyElim b,
       fun b ↦ isEmptyElim b, fun b ↦ isEmptyElim b, fun b ↦ isEmptyElim b, hu,
       fun b ↦ isEmptyElim b, fun a p hp ↦ ?_, fun _ x hT ↦ hT x rfl, fun f _ ↦ by simp⟩
     simp at hp
   obtain ⟨b₀⟩ := hs
   obtain ⟨a₀, ha₀⟩ : ∃ a, l b₀ = a := ⟨_, rfl⟩
   -- Hang the trees on the level `a₀`.
-  obtain ⟨φ₁, hφ₁, R₁, U₁, ιT₁, ιS₁, h1, h2, h3, h4, hcov, h5, h6, h7, h8, h9, h10, h11, h12⟩ :=
+  obtain ⟨φ₁, hφ₁, R₁, U₁, ιT₁, ιS₁, h1, h2, h3, h4, hcov, h5, h6, h7, hd, hi, hf, h8, h9, h10,
+      h11, h12⟩ :=
     exists_strictMono_isRescalingTree_graft (s := {b // l b = a₀}) T hu a₀
       (S := fun b ↦ S b) (fun b ↦ hV b) (hl.subtype_level_eq a₀)
   -- Hang the others, on the tree `R₁`.
   have hlt : Fintype.card {b // l b ≠ a₀} < n :=
     hn ▸ Fintype.card_subtype_lt (p := fun b ↦ l b ≠ a₀) (x := b₀) (by simp [ha₀])
-  obtain ⟨φ₂, hφ₂, R, U, ιT₂, ιS₂, g1, g2, g3, g4, gcov, g5, g6, g7, g8, g9, g10, g11, g12⟩ :=
+  obtain ⟨φ₂, hφ₂, R, U, ιT₂, ιS₂, g1, g2, g3, g4, gcov, g5, g6, g7, gd, gi, gf, g8, g9, g10,
+      g11, g12⟩ :=
     ih _ hlt R₁ h8 (fun b : {b // l b ≠ a₀} ↦ ιT₁ (l b)) (S := fun b ↦ S b) (fun b ↦ hV b)
       (((hl.comp_injective Subtype.val_injective).map ιT₁.injective h3 h4
         fun b r hr ↦ hcov r (l b) hr b.property).comp hφ₁.tendsto_atTop) rfl
@@ -145,7 +152,8 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
   refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT₁.trans ιT₂, ιS, by simp [g1, h1],
     fun a ↦ by simp [g2, h2, Option.map_map], fun a ↦ by simp [g3, h3],
     fun a ↦ by simp [g4, h4], fun r a hr hl ↦ ?_, fun b j j' hj ↦ ?_, fun b j hj ↦ ?_,
-    fun b j ↦ ?_, g8, fun b hb ↦ ?_, fun a p hp ↦ ?_,
+    fun b j ↦ ?_, fun b j c ↦ ?_, fun b b' j j' h ↦ ?_, fun b j r hr ↦ ?_, g8, fun b hb ↦ ?_,
+    fun a p hp ↦ ?_,
     fun hS x hT ↦ g11 (fun b ↦ hS b) x fun a₁ ha₁ ↦ h11 (fun b ↦ hS b) a₁ fun a ha ↦
       hT a (by rw [Embedding.trans_apply, ha, ha₁]), fun f hf ↦ ?_⟩
   · obtain ⟨j, rfl, hj⟩ := gcov r (ιT₁ a) hr fun b h ↦ hl b (ιT₁.injective h)
@@ -163,6 +171,30 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
     · rw [hS₁ b h, g4, h7 ⟨b, h⟩ j]
     · rw [hS₂ b h]
       exact g7 ⟨b, h⟩ j
+  · by_cases h : l b = a₀
+    · rw [hS₁ b h, Embedding.trans_apply, Ne, ιT₂.injective.eq_iff]
+      exact hd ⟨b, h⟩ j c
+    · rw [hS₂ b h, Embedding.trans_apply]
+      exact gd ⟨b, h⟩ j (ιT₁ c)
+  · by_cases hb : l b = a₀ <;> by_cases hb' : l b' = a₀
+    · rw [hS₁ b hb, hS₁ b' hb', ιT₂.injective.eq_iff] at h
+      exact congrArg Subtype.val (hi _ _ _ _ h)
+    · rw [hS₁ b hb, hS₂ b' hb'] at h
+      exact (gd _ _ _ h.symm).elim
+    · rw [hS₂ b hb, hS₁ b' hb'] at h
+      exact (gd _ _ _ h).elim
+    · rw [hS₂ b hb, hS₂ b' hb'] at h
+      exact congrArg Subtype.val (gi _ _ _ _ h)
+  · -- A level of a tree hung on `a₀` is no level `ιT₁ (l b')`, so its children in `R` come from
+    -- `R₁`.
+    by_cases h : l b = a₀
+    · rw [hS₁ b h] at hr
+      obtain ⟨r₁, rfl, hr₁⟩ := gcov r (ιS₁ ⟨b, h⟩ j) hr fun b' hb' ↦ hd ⟨b, h⟩ j _ hb'.symm
+      obtain ⟨j', hj', rfl⟩ := hf ⟨b, h⟩ j r₁ hr₁
+      exact ⟨j', hj', (hS₁ b h j').symm⟩
+    · rw [hS₂ b h] at hr
+      obtain ⟨j', hj', rfl⟩ := gf ⟨b, h⟩ j r hr
+      exact ⟨j', hj', (hS₂ b h j').symm⟩
   · by_cases h : l b = a₀
     · obtain ⟨e1, e2⟩ := h9 ⟨b, h⟩ fun b' hb' ↦ Subtype.ext (hb b' (b'.property.trans h.symm) hb')
       rw [hS₁ b h, g2, e1, g3, e2, Option.map_some, h]

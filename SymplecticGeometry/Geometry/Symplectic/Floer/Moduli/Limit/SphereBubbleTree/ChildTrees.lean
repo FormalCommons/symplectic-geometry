@@ -93,8 +93,9 @@ trees `S a` of the children of `t` at the leaves of the trees `Rn` spliced into 
 * has as the sum over its spheres of a function `f` that vanishes on constant maps the sum over
   the spheres of `T` plus the sums over the spheres of the `S k` for `k` in `s` or in `t`.
 
-The trees `S b`, for `b` in `s`, are subtrees of `R`, by `ιS b`, at `q b` on the level `ιT (l b)`
-or under the constant levels found there; `R` and the trees `S a`, for `a` in `t`, are subtrees of
+The trees `S b`, for `b` in `s`, are full subtrees of `R`, by `ιS b`, at `q b` on the level
+`ιT (l b)` or under the constant levels found there, disjoint from the image of `T` and from each
+other; `R` and the trees `S a`, for `a` in `t`, are subtrees of
 the final tree by the API of `spliceAllNeckTrees`. -/
 theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
@@ -177,7 +178,10 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
           (∀ (b : s) j j', (S b).parent j = Option.some j' →
             R.parent (ιS b j) = Option.some (ιS b j')) ∧
           (∀ (b : s) j, j ≠ (S b).root → R.w (ιS b j) = (S b).w j) ∧
-          (∀ (b : s) j, U (ιS b j) = V b j) ∧ R.IsAttached U ∧
+          (∀ (b : s) j, U (ιS b j) = V b j) ∧ (∀ (b : s) j c, ιS b j ≠ ιT c) ∧
+          (∀ (b b' : s) j j', ιS b j = ιS b' j' → b = b') ∧
+          (∀ (b : s) j r, R.parent r = Option.some (ιS b j) →
+            ∃ j', (S b).parent j' = Option.some j ∧ r = ιS b j') ∧ R.IsAttached U ∧
           (∀ b, (∀ b', l b' = l b → q b' = q b → b' = b) →
             R.parent (ιS b (S b).root) = Option.some (ιT (l b)) ∧ R.w (ιS b (S b).root) = q b) ∧
           (∀ c p, 1 < Nat.card {b // l b = c ∧ q b = p} →
@@ -232,8 +236,8 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   have hVr' : (fun b : (↑s : Set κ) ↦ v b) = fun b : (↑s : Set κ) ↦ V b (S b).root ∞ :=
     funext fun b ↦ (hVr b).symm
   rw [hVr'] at hl
-  obtain ⟨ψ, hψ, R, U, ιT, ιS, h1, h2, h3, h4, hcov, h5, h6, h7, hU, h9, h10, Rn, en, cn, εn,
-      hleaf, hRn, hneck⟩ :=
+  obtain ⟨ψ, hψ, R, U, ιT, ιS, h1, h2, h3, h4, hcov, h5, h6, h7, hd, hi, hf, hU, h9, h10, Rn, en,
+      cn, εn, hleaf, hRn, hneck⟩ :=
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T huA l
       (fun b ↦ hV b) hl nt hn
   obtain ⟨k1, -, k3, k4⟩ := hneck (fun a : t ↦ S a) (fun a ↦ hV a)
@@ -251,7 +255,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
     Finset.disjoint_coe.1 hD.disjoint,
     fun k hs ht ↦ hD.tendsto_infty k (Finset.mem_coe.not.2 hs) (Finset.mem_coe.not.2 ht),
     l, q, hVr' ▸ hl, nt, mt, hnm, hvn, hn, ψ, hψ, R, U, ιT, ιS, h1, h2, h3, h4, hcov, h5, h6, h7,
-    hU, h9, h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, fun f hf ↦ ?_⟩
+    hd, hi, hf, hU, h9, h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, fun f hf ↦ ?_⟩
   · refine k3 (fun b ↦ hVS b) (fun a ↦ hVS a) X fun c hc ↦ huS c ?_
     rintro rfl
     exact hX (hroot.trans hc).symm
