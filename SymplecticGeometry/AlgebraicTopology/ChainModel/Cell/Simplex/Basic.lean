@@ -22,7 +22,7 @@ to the point with the same weights on `V`: on points the isomorphism is the inve
 `Convexity.StdSimplex.mapHomeomorphOfInjective` along the inclusion of `V`, that is, Tau Ceti's
 `Convexity.StdSimplex.comap`. Its inverse, Mathlib's `Convexity.StdSimplex.map` along the
 inclusion, is the realization of a map of vertices, hence piecewise linear
-(`OrderedTriangulation.isPLMap_of_mapDomain`). Its map of indices sends a nonempty set `W ⊆ V` to
+(`OrderedTriangulation.Realizes.isPLMap`). Its map of indices sends a nonempty set `W ⊆ V` to
 its preimage under the inclusion. These identifications are compatible with the top stratum
 (`SymplecticGeometry.PLCell.stdSimplexFaceIso_top_comp_stdSimplexCongr`) and with faces of faces
 (`SymplecticGeometry.PLCell.stdSimplexFaceIso_face_comp_stdSimplexFaceIso`), up to the
@@ -218,9 +218,11 @@ def stdSimplexFaceIso (V : (stdSimplex ι).Idx) : (stdSimplex ι).face V ⟶ std
       isPLMap := by
         refine OrderedTriangulation.IsPLMap.symm (f := (stdSimplexFaceHomeomorph V).symm) ?_
         -- The inverse pushes the weights forward along the inclusion of `V`.
-        refine OrderedTriangulation.isPLMap_of_mapDomain
-          (fun i => ⟨i.val, PreAbstractSimplicialComplex.mem_vertices_simplex_iff.2 i.property⟩)
-          fun y => ?_
+        refine OrderedTriangulation.Realizes.isPLMap (g := fun i :
+            (stdSimplex V.val).triangulation.ι => (⟨i.val,
+              PreAbstractSimplicialComplex.mem_vertices_simplex_iff.2 i.property⟩ :
+            ((stdSimplex ι).face V).triangulation.ι))
+          (OrderedTriangulation.realizes_iff_forall_realization.mpr fun y => ?_)
         apply Finsupp.mapDomain_injective ((stdSimplex ι).faceVertexEmb V).injective
         refine (face_e_symm_val _).trans ?_
         refine (OrderedTriangulation.coe_stdSimplex_e_symm_apply _).trans ?_

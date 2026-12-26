@@ -790,7 +790,8 @@ def faceFaceIso (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
           continuous_toFun := by fun_prop
           continuous_invFun := by fun_prop }
       isPLMap := by
-        refine OrderedTriangulation.isPLMap_of_mapDomain (X.faceFaceVertexEmb s t) fun y => ?_
+        refine (OrderedTriangulation.realizes_iff_forall_realization
+          (g := X.faceFaceVertexEmb s t)).mpr (fun y => ?_) |>.isPLMap
         apply Finsupp.mapDomain_injective (X.faceVertexEmb t.val).injective
         -- Both sides are the coordinates of the point in `X`, read through the two faces.
         have h₁ := face_e_symm_val (X := X) (s := s) (((X.face s).face t).triangulation.e y).val
