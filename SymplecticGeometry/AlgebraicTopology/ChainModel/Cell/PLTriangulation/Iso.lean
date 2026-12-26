@@ -59,6 +59,10 @@ an ordered triangulation commuting with its push-forward
   isomorphism that makes the square with `isoToPLCell` and `f` commute.
 * `SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary_map`: transport commutes with
   restriction to the boundary.
+* `SymplecticGeometry.PLCell.PLTriangulation.vertexStratum_map`,
+  `SymplecticGeometry.PLCell.PLTriangulation.isChainStratified_map_iff`: transport carries the
+  stratum of a vertex along `f.idxIso`, and keeps chain-stratified triangulations
+  chain-stratified.
 
 ## References
 
@@ -128,6 +132,21 @@ that of its transport. -/
 theorem mem_map_subcomplex_iff' (f : X ⟶ Y) (t : Y.Idx) (σ : Finset T.triangulation.ι) :
     σ ∈ (T.map f).subcomplex t ↔ σ ∈ T.subcomplex (f.idxIso.symm t) :=
   Iff.rfl
+
+/-- The stratum of a vertex in the transport of `T` along `f` is the image under `f.idxIso` of its
+stratum in `T`. -/
+@[simp]
+theorem vertexStratum_map (f : X ⟶ Y) (v : T.triangulation.ι) :
+    (T.map f).vertexStratum v = f.idxIso (T.vertexStratum v) := by
+  -- `T.map f` is `StratifiedPLTriangulation.map` by definition (`map_def`), and the statement
+  -- already needs this to read `v` as a vertex of `T.map f`, so `rw [map_def]` cannot apply.
+  exact StratifiedPLTriangulation.vertexStratum_map T f.toPLHomeomorph f.idxIso _ v
+
+/-- The transport of `T` along an isomorphism of cells is chain-stratified exactly when `T` is. -/
+@[simp]
+theorem isChainStratified_map_iff (f : X ⟶ Y) :
+    (T.map f).IsChainStratified ↔ T.IsChainStratified := by
+  rw [map_def, StratifiedPLTriangulation.isChainStratified_map_iff]
 
 /-- Transport along the identity of `X` is the identity. -/
 @[simp]

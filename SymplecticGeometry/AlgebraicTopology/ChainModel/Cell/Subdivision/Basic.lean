@@ -65,6 +65,14 @@ of the triangulation of the face of `X` at `s`: this is the equivalence of verti
 subdivision of the face. It keeps the rank, matches the subcomplexes of the strata on both sides,
 and so is strictly monotone on every face.
 
+The stratum of a vertex of the subdivision, the barycenter of a face, lies below `t` exactly when
+the face lies in the subcomplex of `t`
+(`SymplecticGeometry.PLCell.vertexStratum_ofRetriangulation_subdivisionRetriangulation_le_iff`).
+Along a simplex of the subdivision the faces form a chain, so the strata of its vertices do too,
+and the simplex lies in the subcomplex of the stratum of the barycenter of the largest face: the
+PL triangulation of `X` by its subdivision is chain-stratified
+(`SymplecticGeometry.PLCell.isChainStratified_subdivision`).
+
 This equivalence, with the identity of the strata, gives the isomorphism of cells
 `SymplecticGeometry.PLCell.subdivisionFaceIso` from the face at `s` of the subdivision to the
 subdivision of the face (`SymplecticGeometry.PLCell.Iso.ofVertexEquiv`). It is the identity on
@@ -108,6 +116,8 @@ isomorphism of the face (`SymplecticGeometry.PLCell.face_subdivisionIso_comp_sub
 * `SymplecticGeometry.PLCell.mem_subdivision_subcomplex_iff`: the subcomplex of a stratum of the
   subdivision holds the simplices the faces of whose vertices lie in the subcomplex of that stratum
   of the cell.
+* `SymplecticGeometry.PLCell.isChainStratified_subdivision`: the PL triangulation of a cell by its
+  barycentric subdivision is chain-stratified.
 * `SymplecticGeometry.PLCell.map_subdivisionFaceVertexEquiv_mem_subcomplex_iff`: the equivalence
   of vertices of a face of the subdivision matches the subcomplexes of the strata, and
   `SymplecticGeometry.PLCell.strictMonoOn_subdivisionFaceVertexEquiv`: it is strictly monotone on
@@ -562,6 +572,44 @@ theorem mem_vertices_subdivision_subcomplex_iff {t : X.Idx}
   rw [PreAbstractSimplicialComplex.mem_vertices, mem_subdivision_subcomplex_iff,
     mem_subdivision_triangulation_K_iff, Finset.coe_singleton, Set.image_singleton]
   simp [IsChain.singleton]
+
+/-! ### The subdivision is chain-stratified -/
+
+/-- In the PL triangulation of a cell `X` by its barycentric subdivision, the stratum of a vertex
+lies below `t` exactly when its face, of which it is the barycenter, lies in the subcomplex of `t`
+in `X`. -/
+theorem vertexStratum_ofRetriangulation_subdivisionRetriangulation_le_iff
+    {v : X.subdivision.triangulation.ι} {t : X.Idx} :
+    (PLTriangulation.ofRetriangulation X.subdivisionRetriangulation).vertexStratum v ≤ t ↔
+      (X.subdivisionVertexEquiv v).val ∈ X.subcomplex t := by
+  rw [OrderedTriangulation.StratifiedPLTriangulation.vertexStratum_le_iff,
+    PLTriangulation.ofRetriangulation_subcomplex, ← subdivision_subcomplex,
+    ← PreAbstractSimplicialComplex.mem_vertices, mem_vertices_subdivision_subcomplex_iff]
+
+/-- **The barycentric subdivision of a cell is chain-stratified.** The PL triangulation of a cell
+`X` by the barycentric subdivision of its triangulation is chain-stratified: the faces of the
+vertices of a simplex of the subdivision form a chain, so their strata do too, and the simplex lies
+in the subcomplex of the stratum of the vertex whose face is the largest. -/
+theorem isChainStratified_subdivision :
+    (PLTriangulation.ofRetriangulation X.subdivisionRetriangulation).IsChainStratified := by
+  set T := PLTriangulation.ofRetriangulation X.subdivisionRetriangulation
+  -- The face of each vertex lies in the subcomplex of the stratum of that vertex.
+  have hmem (w : X.subdivision.triangulation.ι) :
+      (X.subdivisionVertexEquiv w).val ∈ X.subcomplex (T.vertexStratum w) :=
+    X.vertexStratum_ofRetriangulation_subdivisionRetriangulation_le_iff.mp le_rfl
+  have hle {v w : X.subdivision.triangulation.ι}
+      (hvw : X.subdivisionVertexEquiv v ≤ X.subdivisionVertexEquiv w) :
+      (X.subdivisionVertexEquiv v).val ∈ X.subcomplex (T.vertexStratum w) :=
+    ((X.subcomplex _).isRelLowerSet_faces (hmem w)).2 hvw
+      (X.triangulation.K.isRelLowerSet_faces (X.subdivisionVertexEquiv v).property).1
+  rw [OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_iff_exists_mem_subcomplex]
+  intro σ hσ
+  have hanti := (X.strictAntiOn_subdivisionVertexEquiv hσ).antitoneOn
+  have hne := (X.mem_subdivision_triangulation_K_iff.mp hσ).1
+  refine ⟨σ.min' hne, σ.min'_mem hne, ?_⟩
+  rw [PLTriangulation.ofRetriangulation_subcomplex, ← subdivision_subcomplex,
+    mem_subdivision_subcomplex_iff]
+  exact ⟨hσ, fun v hv => hle (hanti (σ.min'_mem hne) hv (σ.min'_le v hv))⟩
 
 /-! ### The vertices of a face of the subdivision -/
 
