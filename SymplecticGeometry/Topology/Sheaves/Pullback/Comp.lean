@@ -530,20 +530,10 @@ theorem stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward (f : 
         ((pushforward A f).obj F).presheaf.stalkPushforward A g (f x) ≫
         F.presheaf.stalkPushforward A f x =
       F.presheaf.stalkPushforward A (f ≫ g) x := by
-  rw [Presheaf.stalkPushforward.comp]
-  refine Eq.trans (eq_whisker ?_ _) (Category.id_comp _)
-  refine ((congrArg (Presheaf.stalkFunctor A (g (f x))).map ?_).trans
-    ((Presheaf.stalkFunctor A (g (f x))).map_id _))
-  ext U
-  have e := pushforwardComp_hom_app_hom_app_comp_pushforwardObjObjIso_hom (C := A) f g F U.unop
-  rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
-    pushforwardObjObjIso_hom_def] at e
-  -- the sections of the pushforward sheaves are those of `F` only by unfolding
-  -- `TopCat.Sheaf.pushforward`, so the identities are cancelled by `refine` rather than `rw`
-  refine (((congrArg (_ ≫ ·) (Category.id_comp _)).trans (Category.comp_id _)).symm.trans
-    e).trans ?_
-  refine (Category.id_comp _).trans ((congrArg F.obj.map (eqToHom_refl _ rfl)).trans ?_)
-  exact (F.obj.map_id _).trans (NatTrans.id_app _ _).symm
+  rw [Presheaf.stalkPushforward.comp, pushforwardComp_hom_app_hom_eq_id]
+  -- a term, not `rw`: the identity is of a presheaf equal to its target only by unfolding
+  -- `TopCat.Sheaf.pushforward`
+  exact eq_whisker ((Presheaf.stalkFunctor A _).map_id _) _ |>.trans (Category.id_comp _)
 
 /-- Associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`. For continuous maps `f : W ⟶ X`,
 `g : X ⟶ Y` and `h : Y ⟶ Z` and factorizations `g ≫ h = k`, `f ≫ k = l`, `f ≫ g = m` and
