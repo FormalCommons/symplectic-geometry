@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import TauCeti.Dynamics.Flow.Stable
 import TauCeti.Geometry.Manifold.LinearSlice
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.TangentCone.Basic
 
@@ -66,12 +67,16 @@ These rest on statements, in the namespace `SymplecticGeometry`, that need no tr
 * `mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`: for `a ≠ b`, the points
   of `W^u(a) ∩ W^s(b)` are not critical;
 * `span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradientFlow`:
-  for `a ≠ b`, the levels of `f` are transverse to `W^u(a) ∩ W^s(b)`.
+  for `a ≠ b`, the levels of `f` are transverse to `W^u(a) ∩ W^s(b)`;
+* `range_prod_fderiv_comp_extChartAt_symm_eq_top_of_isInvariant_negGradientFlow`: at a point
+  `z` of an invariant set `S` with `df_z ≠ 0`, a surjection whose kernel contains the tangent
+  space of `S`, paired with `df_z` read in the extended chart at `z`, is onto.
 
-The first and the last are the negative gradient cases of `Flow.mem_mtangentConeAt_of_isInvariant`
+The first and the third are the negative gradient cases of `Flow.mem_mtangentConeAt_of_isInvariant`
 and `Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant`
 (`SymplecticGeometry.Geometry.Manifold.Flow.TangentCone`), with
-`TauCeti.Manifold.mvfderiv_apply_neg_mgradient_lt_zero_iff`.
+`TauCeti.Manifold.mvfderiv_apply_neg_mgradient_lt_zero_iff`; the last rests on the latter of
+these two as well.
 
 ## Implementation notes
 
@@ -157,6 +162,31 @@ theorem span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradie
     (isMIntegralCurve_negGradientFlow g hf) (Flow.isInvariant_unstableSet_inter_stableSet _ a b) hz
     (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
       (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz))).ne
+
+/-- **A level is transverse to an invariant set, in a chart.** Let `S` be invariant under the
+flow of `-∇f`, let `z ∈ S` with `df_z ≠ 0`, and let `A` be a linear map onto a space `F` whose
+kernel contains the span of the tangent cone of `S` at `z`. Then `A`, paired with the derivative
+of `f` read in the extended chart at `z`, is onto `F × ℝ`: the flow direction lies in the kernel
+of `A`, and `df_z` does not vanish on it. -/
+theorem range_prod_fderiv_comp_extChartAt_symm_eq_top_of_isInvariant_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {A : E →L[ℝ] F} (hA : Function.Surjective A) {S : Set M}
+    (hS : IsInvariant (negGradientFlow g hf) S) (hzS : z ∈ S)
+    (hker : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S z) ≤ A.ker)
+    (hdf : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f z ≠ 0) :
+    (A.prod (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) z).symm) (extChartAt 𝓘(ℝ, E) z z))).range =
+      ⊤ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have htop := Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant
+    (isMIntegralCurve_negGradientFlow g hf) hS hzS (f := f)
+    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2 hdf)).ne
+  rw [mvfderiv_eq_fderiv_comp_extChartAt_symm] at htop
+  have hs : Function.Surjective
+      (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) z).symm) (extChartAt 𝓘(ℝ, E) z z)) := by
+    have := LinearMap.range_eq_top.1 (range_mvfderiv_eq_top_of_mfderiv_ne_zero hdf)
+    rwa [mvfderiv_eq_fderiv_comp_extChartAt_symm] at this
+  rw [ContinuousLinearMap.range_prod_eq (top_unique (htop.ge.trans (sup_le_sup_right hker _))),
+    LinearMap.range_eq_top.2 hA, LinearMap.range_eq_top.2 hs, Submodule.prod_top]
 
 /-! ### Transverse intersections -/
 

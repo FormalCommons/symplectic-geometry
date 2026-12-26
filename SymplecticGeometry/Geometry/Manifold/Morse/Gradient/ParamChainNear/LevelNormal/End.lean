@@ -10,16 +10,14 @@ public import TauCeti.Geometry.Manifold.Morse.Index
 public import Mathlib.Analysis.Calculus.TangentCone.Defs
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
-import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Analysis.Calculus.TangentCone.LevelSet
 
 /-!
 # The gluing through several boxes: normal coordinates of an end level
 
 On a broken trajectory from `a` to `a'`, a level of `f` between two breaks has a box chart on
-each side, and `NegGradientBoxChart.levelNormalCoord` (`ParamChainNear/LevelNormal.lean`) reads
-its normal coordinates from both. A level before the first break, or after the last one, has a
+each side, and `NegGradientBoxChart.levelNormalCoord` (`ParamChainNear/LevelNormal/Basic.lean`)
+reads its normal coordinates from both. A level before the first break, or after the last one, has a
 box on one side only. The trajectory starts there at `a` itself only when `a` is a maximum, of
 Morse index `finrank ℝ E`, and ends at `a'` only when `a'` is a minimum, of Morse index `0`. Then
 `W^u(a)` (resp. `W^s(a')`) is open
@@ -50,9 +48,10 @@ between two boxes.
 The derivative is onto as in `NegGradientBoxChart.range_fderiv_levelNormalCoord`, through
 `ContinuousLinearMap.range_prod_eq`, but with no Morse–Smale condition: the kernel of the
 derivative of the carried coordinate is the tangent space at `z` of an invariant set, the stable
-set of `c` or its unstable set, which contains the flow direction, on which `df_z` is not zero
-(`Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant`). This step, shared by the two ends, is
-`SymplecticGeometry.range_prod_fderiv_comp_extChartAt_symm_eq_top`.
+set of `c` or its unstable set, which contains the flow direction, on which `df_z` is not zero.
+This step, shared by the two ends, is
+`SymplecticGeometry.range_prod_fderiv_comp_extChartAt_symm_eq_top_of_isInvariant_negGradientFlow`
+(`Morse/Gradient/Transversality.lean`).
 
 ## Main definitions
 
@@ -63,8 +62,6 @@ set of `c` or its unstable set, which contains the flow direction, on which `df_
 
 ## Main results
 
-* `SymplecticGeometry.range_prod_fderiv_comp_extChartAt_symm_eq_top`: a submersion whose kernel is
-  the tangent space of an invariant set, paired with `df_z` read in the chart, is onto.
 * `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_firstLevelNormalCoord_le`: the bound of
   `HasStrictFDerivAt.exists_infDist_sub_tangentConeAt_le` for the slice
   `W^u(a) ∩ W^s(c) ∩ {f = b}`, `a` a maximum.
@@ -90,29 +87,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [CompactSpace M] [T2Space M]
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f}
-
-/-- **A level is transverse to an invariant set, in a chart.** Let `S` be invariant under the
-negative gradient flow of `f`, let `z ∈ S` with `df_z ≠ 0`, and let `A` be a linear map onto a
-space `F` whose kernel is the span of the tangent cone of `S` at `z`. Then `A`, paired with the
-derivative of `f` read in the extended chart at `z`, is onto `F × ℝ`: the flow direction lies in
-the kernel of `A`, and `df_z` does not vanish on it. -/
-theorem range_prod_fderiv_comp_extChartAt_symm_eq_top {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] {A : E →L[ℝ] F} (hA : Surjective A) {S : Set M}
-    (hS : IsInvariant (negGradientFlow g hf) S) {z : M} (hzS : z ∈ S)
-    (hker : A.ker = Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S z))
-    (hdf : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f z ≠ 0) :
-    (A.prod (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) z).symm) (extChartAt 𝓘(ℝ, E) z z))).range =
-      ⊤ := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have htop := Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant
-    (isMIntegralCurve_negGradientFlow g hf) hS hzS (f := f)
-    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2 hdf)).ne
-  rw [← hker, mvfderiv_eq_fderiv_comp_extChartAt_symm] at htop
-  have hs : Surjective (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) z).symm) (extChartAt 𝓘(ℝ, E) z z)) := by
-    have := LinearMap.range_eq_top.1 (range_mvfderiv_eq_top_of_mfderiv_ne_zero hdf)
-    rwa [mvfderiv_eq_fderiv_comp_extChartAt_symm] at this
-  rw [ContinuousLinearMap.range_prod_eq htop, LinearMap.range_eq_top.2 hA,
-    LinearMap.range_eq_top.2 hs, Submodule.prod_top]
 
 namespace NegGradientBoxChart
 
@@ -204,7 +178,8 @@ theorem hasStrictFDerivAt_firstLevelNormalCoord_prod {x₀ : B.stable}
         (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) z).symm) (extChartAt 𝓘(ℝ, E) z z)))
       (extChartAt 𝓘(ℝ, E) z z) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have h₂ := (hf.hasStrictFDerivAt_comp_extChartAt_symm two_ne_zero z).sub_const b
+  have h₂ :=
+    ((hf z).contDiffAt_comp_extChartAt_symm.hasStrictFDerivAt_fderiv two_ne_zero).sub_const b
   rw [firstLevelNormalCoord_def]
   exact (B.hasStrictFDerivAt_readUnstable_flowTransition_extChartAt_symm hx₀ hz' h').prodMk h₂
 
@@ -252,7 +227,8 @@ theorem range_fderiv_firstLevelNormalCoord {a : M} (hac : a ≠ c)
   have hs := B.surjective_fderiv_readUnstable_flowTransition_extChartAt_symm hread hS hS' hx₀ hz' h'
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   rw [(B.hasStrictFDerivAt_firstLevelNormalCoord_prod hx₀t hz' b h').hasFDerivAt.fderiv]
-  exact range_prod_fderiv_comp_extChartAt_symm_eq_top hs (Flow.isInvariant_stableSet _ c) hzs hk
+  exact range_prod_fderiv_comp_extChartAt_symm_eq_top_of_isInvariant_negGradientFlow g hf hs
+    (Flow.isInvariant_stableSet _ c) hzs hk.ge
     (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hac ⟨hza, hzs⟩)
 
 /-- **Distance to the tangent cone of the first level slice.** Let `a ≠ c`, with `a` a
@@ -383,7 +359,8 @@ theorem hasStrictFDerivAt_lastLevelNormalCoord_prod {y₀ : B.unstable}
         (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) z).symm) (extChartAt 𝓘(ℝ, E) z z)))
       (extChartAt 𝓘(ℝ, E) z z) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have h₂ := (hf.hasStrictFDerivAt_comp_extChartAt_symm two_ne_zero z).sub_const b
+  have h₂ :=
+    ((hf z).contDiffAt_comp_extChartAt_symm.hasStrictFDerivAt_fderiv two_ne_zero).sub_const b
   rw [lastLevelNormalCoord_def]
   exact (B.hasStrictFDerivAt_readStable_flowTransition_extChartAt_symm hy₀ hz h).prodMk h₂
 
@@ -431,8 +408,9 @@ theorem range_fderiv_lastLevelNormalCoord {a : M} (hca : c ≠ a)
   have hs := B.surjective_fderiv_readStable_flowTransition_extChartAt_symm hread hU hU' hy₀ hz h
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   rw [(B.hasStrictFDerivAt_lastLevelNormalCoord_prod hy₀t hz b h).hasFDerivAt.fderiv]
-  exact range_prod_fderiv_comp_extChartAt_symm_eq_top hs (Flow.isInvariant_unstableSet _ c) hzu
-    hk (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hca ⟨hzu, hza⟩)
+  exact range_prod_fderiv_comp_extChartAt_symm_eq_top_of_isInvariant_negGradientFlow g hf hs
+    (Flow.isInvariant_unstableSet _ c) hzu hk.ge
+    (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hca ⟨hzu, hza⟩)
 
 /-- **Distance to the tangent cone of the last level slice.** Let `c ≠ a`, with `a` a
 nondegenerate critical point of `f` of Morse index `0`, a minimum. Under the hypotheses of
