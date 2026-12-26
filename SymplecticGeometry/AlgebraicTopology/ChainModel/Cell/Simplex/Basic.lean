@@ -67,7 +67,7 @@ and every stratum of codimension one is one of them
 * `SymplecticGeometry.PLCell.simplexFaceIso`: the face of the standard simplex at `V` is the
   standard simplex of dimension `V.card - 1`.
 * `SymplecticGeometry.PLCell.simplexFaceVertexIso`: the order isomorphism of vertices that
-  realizes `simplexFaceIso` (`SymplecticGeometry.PLCell.simplex_e_symm_simplexFaceIso_val`).
+  realizes `simplexFaceIso` (`SymplecticGeometry.PLCell.realizes_simplexFaceIso`).
 * `SymplecticGeometry.PLCell.simplexFacet i`: the codimension-one face of the standard
   `(n + 1)`-simplex opposite to the vertex `i`.
 
@@ -299,7 +299,7 @@ theorem stdSimplexCongr_eq_ofVertexEquiv {κ : Type u} [LinearOrder κ] [Fintype
     (hg : ∀ s σ, σ.map e.toEmbedding ∈ (stdSimplex κ).subcomplex (h s) ↔
       σ ∈ (stdSimplex ι).subcomplex s) :
     stdSimplexCongr e = Iso.ofVertexEquiv e h hg :=
-  Iso.eq_ofVertexEquiv e h hg _ (e_symm_stdSimplexCongr_apply_val e)
+  Iso.eq_ofVertexEquiv e h hg _ (realizes_stdSimplexCongr e)
 
 /-- At the top stratum, the isomorphism from the face of the standard simplex on `ι` to the
 standard simplex on the set of all vertices, followed by the isomorphism along the equivalence of
@@ -344,8 +344,8 @@ rewriting the triangulation of a standard simplex would keep the general lemmas 
 
 example (V : (stdSimplex ι).Idx)
     (e : ((stdSimplex ι).face V).triangulation.ι ≃ (stdSimplex V.val).triangulation.ι)
-    (he : ∀ x, ((stdSimplex V.val).triangulation.e.symm (stdSimplexFaceIso V x)).val =
-      Finsupp.mapDomain e (((stdSimplex ι).face V).triangulation.e.symm x).val)
+    (he : ((stdSimplex ι).face V).triangulation.Realizes (stdSimplex V.val).triangulation e
+      (stdSimplexFaceIso V))
     (σ : TauCeti.SetLike.Face ((stdSimplex ι).face V).triangulation.K) :
     (Iso.faceOrderIso (stdSimplexFaceIso V) e he σ).val = σ.val.map e.toEmbedding := by
   simp
@@ -580,14 +580,13 @@ theorem toEmbedding_simplexFaceVertexIso_trans_simplexEnum (V : (simplex.{u} n).
       (simplex.{u} n).faceVertexEmb V :=
   Function.Embedding.ext (simplexEnum_simplexFaceVertexIso V)
 
-/-- The isomorphism `simplexFaceIso n V` is the realization of the map of vertices
-`simplexFaceVertexIso V`: the barycentric coordinates of the image of a point are those of the
-point, pushed forward along `simplexFaceVertexIso V`. -/
-theorem simplex_e_symm_simplexFaceIso_val (V : (simplex.{u} n).Idx)
-    (x : (simplex.{u} n).face V) :
-    ((simplex.{u} (V.val.card - 1)).triangulation.e.symm (simplexFaceIso n V x)).val =
-      Finsupp.mapDomain (simplexFaceVertexIso V).toEquiv.toEmbedding
-        (((simplex.{u} n).face V).triangulation.e.symm x).val := by
+/-- The map of vertices `simplexFaceVertexIso V` realizes the isomorphism `simplexFaceIso n V`:
+the barycentric coordinates of the image of a point are those of the point, pushed forward along
+`simplexFaceVertexIso V`. -/
+theorem realizes_simplexFaceIso (V : (simplex.{u} n).Idx) :
+    ((simplex.{u} n).face V).triangulation.Realizes (simplex.{u} (V.val.card - 1)).triangulation
+      (simplexFaceVertexIso V).toEquiv.toEmbedding (simplexFaceIso n V) := by
+  refine OrderedTriangulation.realizes_iff.mpr fun x => ?_
   ext i
   obtain ⟨w, rfl⟩ := (simplexFaceVertexIso V).toEquiv.surjective i
   rw [Equiv.coe_toEmbedding, Finsupp.mapDomain_apply_of_injective
@@ -612,14 +611,14 @@ simplex would keep the general lemmas on `X.triangulation` from applying. -/
 example (V : (simplex.{u} n).Idx)
     (σ : TauCeti.SetLike.Face ((simplex.{u} n).face V).triangulation.K) :
     (Iso.faceOrderIso (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
-      (simplex_e_symm_simplexFaceIso_val V) σ).val =
+      (realizes_simplexFaceIso V) σ).val =
       σ.val.map (simplexFaceVertexIso V).toEquiv.toEmbedding := by
   simp
 
 example (V : (simplex.{u} n).Idx)
     (τ : TauCeti.SetLike.Face (simplex.{u} (V.val.card - 1)).triangulation.K) :
     ((Iso.faceOrderIso (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
-      (simplex_e_symm_simplexFaceIso_val V)).symm τ).val =
+      (realizes_simplexFaceIso V)).symm τ).val =
       τ.val.map (simplexFaceVertexIso V).toEquiv.symm.toEmbedding := by
   simp
 

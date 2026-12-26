@@ -26,7 +26,7 @@ face `V` sends the standard generator of `V` to the standard generator of the si
 `V.card - 1` (`SymplecticGeometry.MFSet.simplicial_faceOrientationEquiv_stdSimplexOrientation`):
 on functions on finite sets of vertices, it is the transport along the map of vertices
 `SymplecticGeometry.PLCell.simplexFaceVertexIso V`, which realizes `PLCell.simplexFaceIso`
-(`SymplecticGeometry.PLCell.simplex_e_symm_simplexFaceIso_val`). The sign then
+(`SymplecticGeometry.PLCell.realizes_simplexFaceIso`). The sign then
 comes from the incidence map of the standard simplex
 (`SymplecticGeometry.PLCell.stdSimplex_incidence`), which gives
 `(-1) ^ #{j | j < v} = (-1) ^ v`.
@@ -144,7 +144,7 @@ theorem simplicial_faceOrientationEquiv_stdSimplexOrientation :
   refine Subtype.ext (toFinsetFinsupp_injective ?_)
   rw [faceOrientationEquiv_apply]
   refine (PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply _
-    (PLCell.simplex_e_symm_simplexFaceIso_val V)
+    (PLCell.realizes_simplexFaceIso V)
     (fun _ _ ↦ (PLCell.simplexFaceVertexIso V).strictMono.strictMonoOn _) _ y).trans ?_
   rw [hy, Finsupp.mapDomain_single]
   refine (congrArg (Finsupp.single · (1 : ℤ))

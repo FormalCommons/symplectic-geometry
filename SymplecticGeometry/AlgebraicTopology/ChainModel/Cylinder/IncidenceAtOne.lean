@@ -173,7 +173,7 @@ theorem orientationEquiv_cylinderFaceAtOneIso_incidence_atOne {σ : Face X.trian
   rw [Submodule.coe_smul, map_zsmul, toFinsetFinsupp_stdSimplexOrientation, coe_top_stdSimplex]
   refine (Iso.toFinsetFinsupp_orientationEquiv_apply _
     (φ := (cylinderFaceAtOneVertexEquiv σ).toEmbedding)
-    (OrderedTriangulation.realizes_iff.mp (realizes_cylinderFaceAtOneIso σ))
+    (realizes_cylinderFaceAtOneIso σ)
     (fun _ _ => (strictMono_cylinderFaceAtOneVertexEquiv σ).strictMonoOn _) _ y).trans ?_
   rw [hy, Finsupp.mapDomain_single, Finsupp.smul_single, smul_eq_mul, mul_one]
   -- The bijection of vertices maps the set of all vertices of the face onto `σ`.

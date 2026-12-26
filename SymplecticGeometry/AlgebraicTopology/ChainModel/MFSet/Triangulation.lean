@@ -183,8 +183,7 @@ theorem ext {τ τ' : Y.Triangulation} (h : τ.plTriangulation = τ'.plTriangula
   obtain rfl : T = T' := h
   obtain rfl : e = e' := funext fun i => funext fun s => Equiv.ext fun v => DFunLike.congr_fun
     (PLCell.Iso.vertexMap_unique (φ := (e i s).toEmbedding) (ψ := (e' i s).toEmbedding)
-      (triangulatedFaceIso T i s) (OrderedTriangulation.realizes_iff.mp (he i s))
-      (OrderedTriangulation.realizes_iff.mp (he' i s))) v
+      (triangulatedFaceIso T i s) (he i s) (he' i s)) v
   rfl
 
 /-- A triangulation of an MF-set is **ordered** when each equivalence of vertices that realizes a
@@ -238,7 +237,7 @@ def subdivision : Y.Triangulation where
   plTriangulation := τ.subdivisionPLTriangulation
   vertexEquiv i s := ((τ.cell i).subdivisionFaceVertexEquiv s).trans
     (PLCell.Iso.subdivisionVertexEquiv (τ.faceIso i s) (τ.vertexEquiv i s)
-      (OrderedTriangulation.realizes_iff.mp (τ.realizes_faceIso i s)))
+      (τ.realizes_faceIso i s))
   realizes_faceIso i s := OrderedTriangulation.realizes_iff.mpr fun
       (x : (τ.cell i).subdivision.face s) => by
     -- The goal, stated on the cells triangulated by `subdivisionPLTriangulation`, restated on
@@ -248,7 +247,7 @@ def subdivision : Y.Triangulation where
         (triangulatedFaceIso τ.subdivisionPLTriangulation i s x)).val =
       Finsupp.mapDomain (((τ.cell i).subdivisionFaceVertexEquiv s).trans
           (PLCell.Iso.subdivisionVertexEquiv (τ.faceIso i s) (τ.vertexEquiv i s)
-            (OrderedTriangulation.realizes_iff.mp (τ.realizes_faceIso i s))))
+            (τ.realizes_faceIso i s)))
         (((τ.cell i).subdivision.face s).triangulation.e.symm x).val
     rw [triangulatedFaceIso_subdivisionPLTriangulation_apply,
       PLCell.Iso.e_symm_subdivision_apply_val, PLCell.e_symm_subdivisionFaceIso_apply_val,
@@ -274,7 +273,7 @@ theorem subdivision_cellIso (i : Y.ι) :
 theorem subdivision_vertexEquiv (i : Y.ι) (s : (Y.cell i).Idx) :
     τ.subdivision.vertexEquiv i s = ((τ.cell i).subdivisionFaceVertexEquiv s).trans
       (PLCell.Iso.subdivisionVertexEquiv (τ.faceIso i s) (τ.vertexEquiv i s)
-        (OrderedTriangulation.realizes_iff.mp (τ.realizes_faceIso i s))) :=
+        (τ.realizes_faceIso i s)) :=
   (rfl)
 
 /-- The face identifications of the subdivision of `τ` are the isomorphisms from the face of a
@@ -340,7 +339,7 @@ theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
   set Q := P (Y.faceIdx i s)
   obtain ⟨u, rfl⟩ := (PLCell.Iso.idxIso (inv φ)).surjective t
   simp only [PLCell.PLTriangulation.compatibleOnFace_iff,
-    PLCell.PLTriangulation.realizesFaceFaceIso_iff]
+    OrderedTriangulation.realizes_iff]
   rw [PLCell.PLTriangulation.map_face]
   set t' := PLCell.Iso.idxIso (inv φ) u
   set u' := PLCell.Iso.idxIso φ t'

@@ -106,7 +106,7 @@ private theorem stratumOrientationMap_default_eq
     ((toFinsetFinsupp_relativeTopCyclesMap_apply (fun _ _ _ _ _ _ hvw => hmono hvw)
       (map_stratumVertexMap_vertexScheme default s).le
       (map_stratumVertexMap_pseudomanifoldBoundary default s _).le c).trans ?_)
-  rw [Iso.toFinsetFinsupp_orientationEquiv_apply _ (fun x ↦ by
+  rw [Iso.toFinsetFinsupp_orientationEquiv_apply _ (OrderedTriangulation.realizes_iff.mpr fun x ↦ by
       rw [PLTriangulation.isoToPLCell_apply]
       exact coe_default_e_symm_apply x)
       (fun _ _ ↦ defaultVerticesOrderIso.strictMono.strictMonoOn _) _ z]
