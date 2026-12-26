@@ -8,10 +8,12 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.PeriodicFamily
+import SymplecticGeometry.Geometry.Symplectic.Darboux.Loop
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartStructure
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.SecondOrder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndEnergy
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.StationaryCutoff
+import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Exists
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
@@ -43,6 +45,11 @@ exponential decay of `u` towards `γ` (see [Salamon1999], Lecture 2).
   `SymplecticGeometry.Floer`:
   if moreover `γ 0` is a nondegenerate fixed point of the time-one map, then `v`, its first and
   its second derivatives are at most `C e^{-κ' s}` for `s` large, for some `κ' > 0`.
+* `exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`,
+  in the namespace `SymplecticGeometry.Floer`: for `J₀` compatible with `ω`, the same decay
+  with `ψ` and `κ` constructed rather than given. The loop of unitary frames is
+  `SymplecticGeometry.exists_isUnitaryLoopFrame`, and the Darboux family along it is
+  `TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq`.
 
 The proof assembles results of the library: the inversion of the chart family along the end,
 `SymplecticGeometry.exists_contDiffOn_eq_apply_of_tendsto_atTop`; Floer's equation and the energy
@@ -388,6 +395,69 @@ theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTo
     exact ⟨h.1.trans_le hρ'r, h.2⟩
   · rw [add_mul]
     exact add_le_add (ha₂ s ((le_max_right a a₂).trans (by linarith)) t) (hC' s t hs.le)
+
+/-- **Exponential `C²` decay of a Floer half-cylinder in a periodic family of Darboux charts.**
+Let `ω`, `H`, `u` and `γ` be as in the theorem above,
+`exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`, with `γ 0` a
+nondegenerate fixed point of the time-one map of `X_H`, but with `J₀` compatible with `ω`
+rather than only tamed, and without `ψ`, `κ` and `r`. Let `F` be a finite-dimensional complex
+inner product space of the real dimension of `M`. Then there are `ρ > 0`, a loop of unitary
+frames `ψ` along `γ`, and `κ : ℝ × F → M`, smooth on `univ ×ˢ ball 0 ρ`, of period one in `t`,
+with `κ (t, 0) = γ t` and `d κ_t (0) = ψ t`, each `κ t` injective on the ball with open image
+there and symplectic there from `Im ⟪·, ·⟫` to `ω`; and there are `a` and `v`, smooth on
+`Ioi a ×ˢ univ` and of period one in `t`, with `‖v (s, t)‖ < ρ` and `u (s, t) = κ (t, v (s, t))`
+for `s > a`, and constants `κ' > 0` and `C` such that
+`‖v (s, t)‖ + ‖D v (s, t)‖ + ‖D² v (s, t)‖ ≤ C e^{-κ' s}` for all `s > a` and all `t`. -/
+theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop
+    (hω : ω.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hHper : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : ω.Compatible J₀)
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u) (hu1 : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
+    (hfl : ∀ᶠ s in atTop, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (hlim : ∀ t, Tendsto u (atTop ×ˢ 𝓝 t) (𝓝 (γ.val t)))
+    (hnd : IsNondegenerateFixedPt I
+      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H t)) 0 1) (γ.val 0))
+    (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
+    ∃ ρ > 0, ∃ ψ : ℝ → F →L[ℝ] E, IsUnitaryLoopFrame ω J₀ γ.val ψ ∧ ∃ κ : ℝ × F → M,
+      ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I (⊤ : ℕ∞) κ (univ ×ˢ ball 0 ρ) ∧
+      (∀ t y, κ (t + 1, y) = κ (t, y)) ∧ (∀ t, κ (t, 0) = γ.val t) ∧
+      (∀ t, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0 = ψ t) ∧
+      (∀ t, InjOn (fun y ↦ κ (t, y)) (ball 0 ρ)) ∧
+      (∀ t, IsOpen ((fun y ↦ κ (t, y)) '' ball 0 ρ)) ∧
+      (∀ t, (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω
+        (fun y ↦ κ (t, y)) (ball 0 ρ)) ∧
+      ∃ a : ℝ, ∃ v : ℝ × ℝ → F, ContDiffOn ℝ (⊤ : ℕ∞) v (Ioi a ×ˢ univ) ∧
+        (∀ s t, v (s, t + 1) = v (s, t)) ∧
+        (∀ s > a, ∀ t, ‖v (s, t)‖ < ρ ∧ u (s, t) = κ (t, v (s, t))) ∧
+        ∃ κ' > 0, ∃ C, ∀ s > a, ∀ t,
+          ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
+            C * Real.exp (-(κ' * s)) := by
+  obtain ⟨-, hγp⟩ := mem_periodicSolutions.1 γ.property
+  -- a loop of unitary frames along `γ`
+  obtain ⟨ψ, hψ⟩ := exists_isUnitaryLoopFrame hω.isClosed hJ₀
+    (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (H t))
+    (fun t ↦ (hH.curry_right).of_le (by simp)) (fun t ↦ by simp only [hHper t])
+    (hω.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry le_rfl (hH.of_le (by simp)))
+    γ.property hF
+  -- a periodic family of Darboux charts with derivative `ψ` along `γ`
+  obtain ⟨ρ, hρ, κ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω⟩ :=
+    hω.isClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq (imInnerSymplecticForm F)
+      (γ := γ.val) (Φ := ψ) hγp hψ.periodic hψ.contMDiff
+      (fun t ↦ by
+        obtain ⟨e, he⟩ := hψ.isInvertible t
+        rw [← he]
+        exact e.bijective)
+      (fun t v w ↦ by
+        have h := hψ.isSymplecticFrame.apply_apply t v w
+        -- `h` reads `ψ t` through `toContinuousLinearEquiv`, into the tangent space
+        exact (congrArg₂ (ω.eval₂ (γ.val t)) ((hψ.isInvertible t).toContinuousLinearEquiv_apply v)
+          ((hψ.isInvertible t).toContinuousLinearEquiv_apply w)).symm.trans h)
+  obtain ⟨a, v, hvs, hvp, hvκ, hdec⟩ :=
+    exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop hω hH hHper
+      hJ₀.tames hu hu1 hfl γ hlim hnd hψ hκ hκper hκγ hκψ hκinj hκω hρ le_rfl
+  exact ⟨ρ, hρ, ψ, hψ, κ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, a, v, hvs, hvp, hvκ, hdec⟩
 
 end SymplecticGeometry.Floer
 
