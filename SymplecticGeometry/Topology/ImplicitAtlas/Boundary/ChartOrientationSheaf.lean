@@ -779,9 +779,7 @@ theorem isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap (I : Finset A)
   have hz : ofHom (𝒜.footprintBoundaryInclusion I)
       (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I z) =
       ofHom (𝒜.regZeroSetFootprint I) (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z) :=
-    (ConcreteCategory.comp_apply _ _ _).symm.trans ((ConcreteCategory.congr_hom
-      (𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion I) z).trans
-        (ConcreteCategory.comp_apply _ _ _))
+    ConcreteCategory.congr_hom (𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion I) z
   rw [hz]
   have := 𝒜.isIso_stalkFunctor_map_regZeroSetOrientationSheafBoundaryMap k I z
   have h := EquivariantStructure.isIso_stalkFunctor_map_invariantPushforwardMap
@@ -795,10 +793,9 @@ theorem isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap (I : Finset A)
     (ofHom (𝒜.regZeroSetFootprint I) (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z))
   -- the unit `(-1)^(e_I)` times the identity is its own inverse
   have : IsIso (((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) •
-      𝟙 (𝒜.chartOrientationSheaf k I)) := by
-    refine ⟨⟨((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) • 𝟙 _, ?_, ?_⟩⟩ <;>
-      simp only [Preadditive.zsmul_comp, Category.id_comp, smul_smul, ← mul_pow, neg_one_mul,
-        neg_neg, one_pow, one_smul]
+      𝟙 (𝒜.chartOrientationSheaf k I)) :=
+    Linear.isIso_of_smul_eq_id (c := (-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α))
+      (by rw [smul_smul, ← mul_pow]; simp)
   have hG : IsIso (G.map (𝒜.chartOrientationSheafBoundaryMap k I)) := by
     rw [chartOrientationSheafBoundaryMap_def, ← Preadditive.zsmul_comp,
       ← Category.id_comp (eqToHom _), ← Preadditive.zsmul_comp]
