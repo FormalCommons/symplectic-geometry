@@ -84,6 +84,12 @@ complex, homeomorphism and subcomplexes. This keeps the strata of the vertices, 
 chain-stratified exactly when the original one is. Gluing two triangulations needs this when the
 bijection of the common vertices is not monotone.
 
+When `M` is empty, the triangulating complex of a stratified PL triangulation has no faces, so
+every subcomplex is empty and the triangulation is chain-stratified. The reference triangulation
+with empty subcomplexes is then one
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.ofIsEmpty`); the union of
+the closed strata over the empty lower set is such a space.
+
 A stratified PL triangulation `T` of `(M, t₀, stratum)` is carried along a piecewise-linear
 homeomorphism `φ : PLHomeomorph t₀ t₁` and an order isomorphism `e : I ≃o J` that `φ` respects,
 `stratum' (φ x) = e (stratum x)`, to one of `(N, t₁, stratum')`, `T.map φ e h`
@@ -149,6 +155,8 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
   subcomplex.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.reorder`: the same
   stratified PL triangulation with another order on the vertices.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.ofIsEmpty`: the stratified
+  PL triangulation of an empty space.
 
 ## Main results
 
@@ -223,6 +231,9 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.vertexStratum_reorder`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_reorder_iff`:
   a change of the vertex order keeps the strata of the vertices and chain-stratification.
+* `StratifiedPLTriangulation.subcomplex_eq_bot_of_isEmpty`,
+  `StratifiedPLTriangulation.isChainStratified_of_isEmpty`: a stratified PL triangulation of an
+  empty space has empty subcomplexes and is chain-stratified.
 
 ## References
 
@@ -273,6 +284,14 @@ theorem mem_unionClosedStrata {stratum : M → I} {D : LowerSet I} {x : M} :
 /-- The union of the closed strata grows with the lower set. -/
 theorem unionClosedStrata_mono (stratum : M → I) : Monotone (unionClosedStrata stratum) :=
   fun _ _ h => Set.preimage_mono (LowerSet.coe_subset_coe.mpr h)
+
+/-- The union of the closed strata over the empty lower set is empty. -/
+@[simp]
+theorem unionClosedStrata_bot (stratum : M → I) : unionClosedStrata stratum ⊥ = ∅ :=
+  Set.eq_empty_of_forall_notMem fun _ => id
+
+instance (stratum : M → I) : IsEmpty (unionClosedStrata stratum ⊥) :=
+  ⟨fun x => x.property⟩
 
 end UnionClosedStrata
 
@@ -667,6 +686,51 @@ theorem isChainStratified_iff_exists_mem_subcomplex :
   obtain rfl | rfl := (Finset.mem_insert.mp hu).imp_right Finset.mem_singleton.mp
   · exact Or.inr hw'
   · exact Or.inl hv'
+
+/-! ### Stratified PL triangulations of an empty space -/
+
+section IsEmpty
+
+variable [IsEmpty M]
+
+/-- The triangulating complex of a stratified PL triangulation of an empty space has no faces: a
+face would carry a point of the space. -/
+theorem notMem_triangulation_K_of_isEmpty (σ : Finset T.triangulation.ι) :
+    σ ∉ T.triangulation.K.toPreAbstractSimplicialComplex := fun hσ =>
+  isEmptyElim (T.triangulation.e (AbstractSimplicialComplex.exists_support_eq hσ).choose)
+
+/-- Every subcomplex of a stratified PL triangulation of an empty space is empty. -/
+theorem subcomplex_eq_bot_of_isEmpty (s : I) : T.subcomplex s = ⊥ :=
+  le_bot_iff.mp fun σ hσ => (T.notMem_triangulation_K_of_isEmpty σ (T.subcomplex_le s hσ)).elim
+
+/-- Every stratified PL triangulation of an empty space is chain-stratified, since its
+triangulating complex has no faces. -/
+theorem isChainStratified_of_isEmpty : T.IsChainStratified := fun σ hσ =>
+  (T.notMem_triangulation_K_of_isEmpty σ hσ).elim
+
+variable (t₀ stratum)
+
+/-- The **stratified PL triangulation of an empty space**: the reference triangulation `t₀`
+itself, with the empty subcomplex at every stratum. -/
+def ofIsEmpty : t₀.StratifiedPLTriangulation stratum where
+  triangulation := t₀
+  isPLMap_id := t₀.isPLMap_id
+  subcomplex _ := ⊥
+  subcomplex_le _ := bot_le
+  stratum_le_iff x := isEmptyElim x
+
+/-- The triangulation of the stratified PL triangulation of an empty space is the reference
+triangulation. -/
+@[simp]
+theorem ofIsEmpty_triangulation : (ofIsEmpty t₀ stratum).triangulation = t₀ :=
+  (rfl)
+
+/-- Every subcomplex of the stratified PL triangulation of an empty space is empty. -/
+@[simp]
+theorem ofIsEmpty_subcomplex (s : I) : (ofIsEmpty t₀ stratum).subcomplex s = ⊥ :=
+  (rfl)
+
+end IsEmpty
 
 /-! ### The subcomplex over a lower set of strata -/
 
