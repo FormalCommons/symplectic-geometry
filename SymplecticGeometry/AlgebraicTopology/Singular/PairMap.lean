@@ -104,6 +104,9 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   isomorphism.
 * `TopPair.singularHomologyπ_comp_eqToHom_ofInclusion`: the map `Hₙ(t) ⟶ Hₙ(t, s)` followed by
   the transport along an equality `s = s'` is the map `Hₙ(t) ⟶ Hₙ(t, s')`.
+* `TopPair.singularHomologyπ_comp_singularHomologyMap_ofSubsetPreimageValIso_inv`: the map
+  `Hₙ(t) ⟶ Hₙ(t, s)` of the pair `TopPair.ofInclusion`, read in the pair of the space `t` and the
+  preimage of `s`, is the map of that pair.
 * `TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom`,
   `TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_inv`: the maps induced on
   relative homology by a map of pairs commute with the change of degree
@@ -411,6 +414,20 @@ lemma singularHomologyπ_ofSubset_eq_homologyMap (n : ℕ) :
     (ofSubset A).singularHomologyπ R n =
       HomologicalComplex.homologyMap (singularChainComplexπOfSubset R A) n :=
   (rfl)
+
+/-- For `s ⊆ t ⊆ X`, the map `Hₘ(t) ⟶ Hₘ(t, s)` of the inclusion pair `TopPair.ofInclusion hst`,
+followed by the identification of that pair with the pair of the space `t` and the preimage of
+`s` (`TopPair.ofSubsetPreimageValIso`), is the map `Hₘ(t) ⟶ Hₘ(t, s)` of the latter pair. -/
+@[reassoc]
+lemma singularHomologyπ_comp_singularHomologyMap_ofSubsetPreimageValIso_inv {s t : Set X}
+    (hst : s ⊆ t) (m : ℕ) :
+    (ofInclusion hst).singularHomologyπ R m ≫
+        TopPair.singularHomologyMap (ofSubsetPreimageValIso hst).inv R m =
+      (ofSubset (X := TopCat.of t) (Subtype.val ⁻¹' s)).singularHomologyπ R m :=
+  (HomologicalComplex.homologyMap_comp _ _ m).symm.trans
+    (congrArg (HomologicalComplex.homologyMap · m)
+      (singularChainComplexπ_comp_singularChainComplexMap_of_fst_eq_id _
+        (ofSubsetPreimageValIso hst).inv ofSubsetPreimageValIso_inv_fst))
 
 end OfSubset
 

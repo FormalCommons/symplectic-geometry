@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.Category.TopPair
 public import SymplecticGeometry.Topology.Category.TopTriple
 public import TauCeti.AlgebraicTopology.Singular.Triple
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
 # The singular chain sequence of a triple of nested subsets
@@ -37,6 +38,11 @@ along inclusions with the maps of pairs given by `TopPair.ofInclusionInclusion`.
   sequence (`TauCeti.TopTriple.singularHomologyδOfSubset_def`), and the connecting morphism of the
   pair `(X, A)` followed by the map to relative homology
   (`TauCeti.TopTriple.singularHomologyδOfSubset_eq_comp_singularHomologyπ`).
+  `TauCeti.TopTriple.singularHomologyδOfSubset_comp_singularHomologyMap_ofSubsetPreimageValIso_inv`
+  reads it in the pair of `A` and the preimage of `B` (`TopPair.ofSubsetPreimageValIso`), where
+  it is the connecting morphism of `(X, A)` followed by the map to the relative homology of that
+  pair, by `TopPair.singularHomologyπ_comp_singularHomologyMap_ofSubsetPreimageValIso_inv` for the
+  inner pair.
 * `TauCeti.TopTriple.singularHomologyδ_coefficient_naturality`: the connecting morphism of any
   triple is natural in the coefficients;
   `TauCeti.TopTriple.singularHomologyδOfSubset_coefficient_naturality` is its form for nested
@@ -133,6 +139,25 @@ lemma singularHomologyδOfSubset_eq_comp_singularHomologyπ (n m : ℕ) (hm : m 
   -- `TauCeti.TopTriple.singularHomologyδ_eq_comp_singularHomologyπ`, whose outer pair is
   -- `TopPair.ofSubset A` up to unfolding
   (ofSubset h).singularHomologyδ_eq_comp_singularHomologyπ R n m hm
+
+/-- The connecting morphism `Hₙ(X, A) ⟶ Hₘ(A, B)` of the triple of nested subsets `B ⊆ A ⊆ X`,
+read in the pair of `A` and the preimage of `B` (`TopPair.ofSubsetPreimageValIso`), is the
+connecting morphism `Hₙ(X, A) ⟶ Hₘ(A)` of the pair `(X, A)` followed by the map to the relative
+homology of that pair. -/
+@[reassoc]
+lemma singularHomologyδOfSubset_comp_singularHomologyMap_ofSubsetPreimageValIso_inv (n m : ℕ)
+    (hm : m + 1 = n) :
+    singularHomologyδOfSubset R h n m hm ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso h).inv R m =
+      (TopPair.ofSubset A).singularHomologyδ R n m hm ≫
+        (TopPair.ofSubset (X := TopCat.of A) (Subtype.val ⁻¹' B)).singularHomologyπ R m := by
+  rw [singularHomologyδOfSubset_eq_comp_singularHomologyπ]
+  -- Term mode, not `rw`: the source of `TopPair.singularHomologyπ` of the inner pair, the homology
+  -- of `A`, is written as that of the subspace of `TopPair.ofSubset A` in the connecting morphism,
+  -- and the two forms agree only up to unfolding.
+  exact (Category.assoc _ _ _).trans
+    (congrArg (_ ≫ ·)
+      (TopPair.singularHomologyπ_comp_singularHomologyMap_ofSubsetPreimageValIso_inv R h m))
 
 section Coefficient
 
