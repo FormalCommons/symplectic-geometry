@@ -125,7 +125,7 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
     (hh : IsBoxExitGraphs (D.Φ k) (D.r k) (D.ρ₀ k) T₀ γ A h)
     {Y : Type*} [TopologicalSpace Y] {I : Set ℝ} {a : ℝ} {S : Set Y}
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
-    (hPc : ContinuousOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))))
+    (hPc : ContinuousOn P (paramCube (Icc 0 a) S (D.r k)))
     {m : (Fin (k + 1) → ℝ) × Y → X} (hmc : ContinuousOn m ((univ.pi fun _ ↦ Icc 0 a) ×ˢ S))
     (hm : MapsTo m ((univ.pi fun _ ↦ Icc 0 a) ×ˢ S) A)
     (hPh : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
@@ -234,15 +234,12 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
                 σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
                 ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 = (D.B (k + 1)).read
                   (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u)) ∧
-            ContinuousOn σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-              ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r')) ∧
-            MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-              ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r'))
+            ContinuousOn σ (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') r') ∧
+            MapsTo σ (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') r')
               (S ×ˢ closedBall 0 (D.r k)) ∧
             (∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
               Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2) ∧
-            ContinuousOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-              ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r')) ∧
+            ContinuousOn P' (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') r') ∧
             (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
               ∀ x ∈ S ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
               ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
@@ -250,10 +247,10 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
                   (P' (τ', x, v')).2.1 = τ') ∧
             ContinuousOn (fun q : (Fin (k + 2) → ℝ) × Y × V.comap (LinearMap.inl ℝ _ _) ↦
                 (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-              ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) ∧
+              (paramCube (Icc 0 a') S δ₁') ∧
             MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × V.comap (LinearMap.inl ℝ _ _) ↦
                 (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-              ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁'))
+              (paramCube (Icc 0 a') S δ₁')
               (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') ∧
             (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
               ∀ x ∈ S ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
@@ -261,9 +258,8 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
                 ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read
                   (h₁ (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2)
                     (τ' (Fin.last (k + 1))) v', v')) ∧
-            (InjOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))) →
-              InjOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-                ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r'))) ∧
+            (InjOn P (paramCube (Icc 0 a) S (D.r k)) →
+              InjOn P' (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') r')) ∧
             ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S, ∀ v ∈ closedBall z ε',
               ∀ x ∈ (D.updateBox (k + 1) ρ₂ r' T).paramChains Γ I (k + 2),
               x.2.1 = τ' → P (Fin.init τ', y, v) = (x.1, Fin.init τ', Fin.init x.2.2) →
