@@ -84,6 +84,12 @@ theorem simplexFlowField_apply (n : ℕ) (x : Fin n → ℝ) (i : Fin n) :
     simplexFlowField n x i = -π * sin (π * x i) :=
   (rfl)
 
+/-- The flow field on the simplex has sup norm at most `π`. -/
+theorem norm_simplexFlowField_le (x : Fin n → ℝ) : ‖simplexFlowField n x‖ ≤ π :=
+  (pi_norm_le_iff_of_nonneg pi_pos.le).2 fun i ↦ by
+    rw [simplexFlowField_apply, Real.norm_eq_abs, abs_mul, abs_neg, abs_of_pos pi_pos]
+    exact mul_le_of_le_one_right pi_pos.le (abs_sin_le_one _)
+
 /-- The coordinate `i` of the flow field vanishes where `x i` is `0` or `1`. -/
 theorem simplexFlowField_apply_eq_zero {x : Fin n → ℝ} {i : Fin n} (h : x i = 0 ∨ x i = 1) :
     simplexFlowField n x i = 0 := by
