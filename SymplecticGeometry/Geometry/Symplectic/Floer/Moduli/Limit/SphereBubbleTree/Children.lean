@@ -44,11 +44,20 @@ this holds after finitely many steps, which are dropped from `φ`.
 
 ## Main results
 
+* `OnePoint.injOn_invChart_ne_infty`: the chart at `∞` is injective on the finite points.
+
 In the namespace `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`:
 
+* `exists_reading_injOn`: readings of points at the levels of `T`, eventually injective on the
+  finite points;
 * `exists_levels_and_necks`: the children sorted into those tending to `∞`, those on a level and
   those in a neck of `T`, with the data of
   `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`.
+
+In the namespace `SymplecticGeometry.Floer.Trajectory`:
+
+* `exists_pos_forall_exists_strictMono_levels_and_necks`: the same from the setting of
+  `exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`, for distinct children.
 
 ## References
 
@@ -63,6 +72,16 @@ open Complex (equivRealProdCLM)
 open SymplecticGeometry (IsConvergentRoot)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
 
+/-- The chart at `∞` is injective on the finite points: there it is `z ↦ z⁻¹`, which is
+injective on `𝕜` with `0⁻¹ = 0`. -/
+theorem OnePoint.injOn_invChart_ne_infty {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    [ProperSpace 𝕜] : InjOn (invChart (𝕜 := 𝕜)) {x | x ≠ ∞} := by
+  rintro x hx x' hx' h
+  obtain ⟨w, rfl⟩ := ne_infty_iff_exists.1 hx
+  obtain ⟨w', rfl⟩ := ne_infty_iff_exists.1 hx'
+  rw [invChart_coe, invChart_coe] at h
+  rw [inv_injective h]
+
 namespace SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
@@ -71,6 +90,68 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
   {ω : SmoothTwoForm I M} {J₀ : SmoothAlmostComplexStructure I M} {Ks Kt : ℕ → ℝ × ℝ → M → ℝ}
   {e : M → F} {uA uB : ℕ → ℝ × ℝ → M} {A B : Type*} {zA : A → ℝ × ℝ} {zB : B → ℝ × ℝ}
   {w₀ : ℝ × ℝ} {T : BubbleLevelTree w₀}
+
+/-- **Readings of points at the levels of `T`.** Let trees `SA z` and `SB z`, whose levels
+converge about their points (`IsConvergentRoot`), map to the levels of `T` by `fA z` and `fB z`,
+the map from the levels of all of them being injective and missing the root of `T`. Then there are
+readings `R l n` of the points of the Riemann sphere at the levels `l` of `T` and the steps `n`:
+the affine chart at the root of `T`, the level coordinates of `i` of the reading in the affine
+chart at `fA z i`, and those of the reading in the chart at `∞` at `fB z i`. From some step on,
+every `R l n` is injective on the finite points. -/
+theorem exists_reading_injOn {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ}
+    {ε₀B : B → ℕ → ℝ} {mA : A → ℝ} {mB : B → ℝ}
+    (SA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (IsConvergentRoot (zA z))
+      (s₀A z) (ε₀A z) (zA z) (mA z))
+    (SB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (IsConvergentRoot (zB z))
+      (s₀B z) (ε₀B z) (zB z) (mB z))
+    {fA : ∀ z, (SA z).ι → T.ι} {fB : ∀ z, (SB z).ι → T.ι}
+    (hinj : Injective (Sum.elim (fun x : Σ z, (SA z).ι ↦ fA x.1 x.2)
+      fun x : Σ z, (SB z).ι ↦ fB x.1 x.2))
+    (hroot : T.root ∉ range (Sum.elim (fun x : Σ z, (SA z).ι ↦ fA x.1 x.2)
+      fun x : Σ z, (SB z).ι ↦ fB x.1 x.2)) :
+    ∃ R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ,
+      (∀ n y, R T.root n y = equivRealProdCLM (affineChart y)) ∧
+      (∀ z i n y, R (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y))) ∧
+      (∀ z i n y, R (fB z i) n y = (SB z).levelCoord i n (equivRealProdCLM (invChart y))) ∧
+      ∀ᶠ n in atTop, ∀ l, InjOn (R l n) {y | y ≠ ∞} := by
+  classical
+  set f := Sum.elim (fun x : Σ z, (SA z).ι ↦ fA x.1 x.2) fun x : Σ z, (SB z).ι ↦ fB x.1 x.2
+  -- The readings of points at the levels of `T`.
+  let R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ := extend f (Sum.elim
+    (fun x n y ↦ (SA x.1).levelCoord x.2 n (equivRealProdCLM (affineChart y)))
+    fun x n y ↦ (SB x.1).levelCoord x.2 n (equivRealProdCLM (invChart y)))
+    fun _ _ y ↦ equivRealProdCLM (affineChart y)
+  have hR (n : ℕ) (y : OnePoint ℂ) : R T.root n y = equivRealProdCLM (affineChart y) := by
+    rw [show R T.root = _ from extend_apply' _ _ _ fun ⟨x, hx⟩ ↦ hroot ⟨x, hx⟩]
+  have hRA (z : A) (i : (SA z).ι) (n : ℕ) (y : OnePoint ℂ) :
+      R (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y)) := by
+    simp only [R]
+    rw [show fA z i = f (.inl ⟨z, i⟩) from rfl, hinj.extend_apply, Sum.elim_inl]
+  have hRB (z : B) (i : (SB z).ι) (n : ℕ) (y : OnePoint ℂ) :
+      R (fB z i) n y = (SB z).levelCoord i n (equivRealProdCLM (invChart y)) := by
+    simp only [R]
+    rw [show fB z i = f (.inr ⟨z, i⟩) from rfl, hinj.extend_apply, Sum.elim_inr]
+  -- Eventually, every reading is injective on the finite points.
+  have haff : InjOn (fun y ↦ equivRealProdCLM (affineChart y)) {y | y ≠ ∞} := fun y hy y' hy' h ↦
+    affineChart.injOn (by simpa using hy) (by simpa using hy') (equivRealProdCLM.injective h)
+  have hinv : InjOn (fun y ↦ equivRealProdCLM (invChart y)) {y | y ≠ ∞} := fun y hy y' hy' h ↦
+    injOn_invChart_ne_infty hy hy' (equivRealProdCLM.injective h)
+  have hRinj : ∀ᶠ n in atTop, ∀ l, InjOn (R l n) {y | y ≠ ∞} := by
+    refine eventually_all.2 fun l ↦ ?_
+    by_cases hl : ∃ x, f x = l
+    · obtain ⟨⟨z, i⟩ | ⟨z, i⟩, rfl⟩ := hl
+      · filter_upwards [(SA z).eventually_ε_mul_ε'_ne_zero
+          (((SA z).prop i).eventually_pos.mono fun _ h ↦ h.ne')] with n hn y hy y' hy' heq
+        simp only [f, Sum.elim_inl, hRA] at heq
+        exact haff hy hy' ((SA z).levelCoord_injective hn heq)
+      · filter_upwards [(SB z).eventually_ε_mul_ε'_ne_zero
+          (((SB z).prop i).eventually_pos.mono fun _ h ↦ h.ne')] with n hn y hy y' hy' heq
+        simp only [f, Sum.elim_inr, hRB] at heq
+        exact hinv hy hy' ((SB z).levelCoord_injective hn heq)
+    · refine .of_forall fun n ↦ ?_
+      rw [show R l = _ from extend_apply' _ _ _ hl]
+      exact haff
+  exact ⟨R, hR, hRA, hRB, hRinj⟩
 
 /-- **The level and neck data of all the children of a sphere component.** Take the setting of
 `exists_level_or_neck`, with trees `SA z` and `SB z` whose levels converge about their points
@@ -81,15 +162,15 @@ a subsequence `φ` tends to `∞`, or is placed as one of the three cases of `ex
 says, the points in the last case tending to the point `1 / zB z`.
 
 Then there are readings `R` of the points at the levels of `T` and centres `p`, as in
-`exists_level_or_neck`, and a subsequence `ψ` of `φ` that drops its first `N` terms, along which
-the children split into three disjoint parts:
+`exists_level_or_neck`, and a number `N` such that along the subsequence `ν ↦ φ (ν + N)`, which
+drops the first `N` terms of `φ`, the children split into three disjoint parts:
 
 * those outside `s` and `t`, whose points tend to `∞`;
 * those `b` of `s`, on a level `l b` of `T`, whose readings at `l b` tend to a point `q b` at which
   no child of `l b` is found, distinct children on one level having distinct readings at every
   step, and `v b` being the value of the sphere of `l b` at `q b`;
 * those `a` of `t`, in the neck above a level `n a` with parent `m a`, whose readings at `m a`
-  and the centres `p (n a)` along `ψ` tend to `T.w (n a)`, where at every step the centre of a
+  and the centres `p (n a)` along it tend to `T.w (n a)`, where at every step the centre of a
   level and the readings of the children in its neck are pairwise distinct, and `v a` is the value
   of the sphere of `n a` at `∞`. -/
 theorem exists_levels_and_necks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ}
@@ -156,49 +237,9 @@ theorem exists_levels_and_necks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
             (𝓝 (T.w (n a)))) ∧
           ∀ a : t, v a = U (n a) ∞ := by
   classical
-  set f := Sum.elim (fun x : Σ z, (SA z).ι ↦ fA x.1 x.2) fun x : Σ z, (SB z).ι ↦ fB x.1 x.2
   obtain ⟨p, hpA, hpA₀, hpB, hpB₀, -, -, htA₀⟩ := exists_centre_sumElim_sigma SA SB hinj hwA hwA'
     hwB'
-  -- The readings of points at the levels of `T`.
-  let R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ := extend f (Sum.elim
-    (fun x n y ↦ (SA x.1).levelCoord x.2 n (equivRealProdCLM (affineChart y)))
-    fun x n y ↦ (SB x.1).levelCoord x.2 n (equivRealProdCLM (invChart y)))
-    fun _ _ y ↦ equivRealProdCLM (affineChart y)
-  have hR (n : ℕ) (y : OnePoint ℂ) : R T.root n y = equivRealProdCLM (affineChart y) := by
-    rw [show R T.root = _ from extend_apply' _ _ _ fun ⟨x, hx⟩ ↦ hroot ⟨x, hx⟩]
-  have hRA (z : A) (i : (SA z).ι) (n : ℕ) (y : OnePoint ℂ) :
-      R (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y)) := by
-    simp only [R]
-    rw [show fA z i = f (.inl ⟨z, i⟩) from rfl, hinj.extend_apply, Sum.elim_inl]
-  have hRB (z : B) (i : (SB z).ι) (n : ℕ) (y : OnePoint ℂ) :
-      R (fB z i) n y = (SB z).levelCoord i n (equivRealProdCLM (invChart y)) := by
-    simp only [R]
-    rw [show fB z i = f (.inr ⟨z, i⟩) from rfl, hinj.extend_apply, Sum.elim_inr]
-  -- Eventually, every reading is injective on the finite points.
-  have haff : InjOn (fun y ↦ equivRealProdCLM (affineChart y)) {y | y ≠ ∞} := fun y hy y' hy' h ↦
-    affineChart.injOn (by simpa using hy) (by simpa using hy') (equivRealProdCLM.injective h)
-  have hinv : InjOn (fun y ↦ equivRealProdCLM (invChart y)) {y | y ≠ ∞} := by
-    rintro y hy y' hy' h
-    obtain ⟨w, rfl⟩ := ne_infty_iff_exists.1 hy
-    obtain ⟨w', rfl⟩ := ne_infty_iff_exists.1 hy'
-    have h' := equivRealProdCLM.injective h
-    rw [invChart_coe, invChart_coe] at h'
-    rw [inv_injective h']
-  have hRinj : ∀ᶠ n in atTop, ∀ l, InjOn (R l n) {y | y ≠ ∞} := by
-    refine eventually_all.2 fun l ↦ ?_
-    by_cases hl : ∃ x, f x = l
-    · obtain ⟨⟨z, i⟩ | ⟨z, i⟩, rfl⟩ := hl
-      · filter_upwards [(SA z).eventually_ε_mul_ε'_ne_zero
-          (((SA z).prop i).eventually_pos.mono fun _ h ↦ h.ne')] with n hn y hy y' hy' heq
-        simp only [f, Sum.elim_inl, hRA] at heq
-        exact haff hy hy' ((SA z).levelCoord_injective hn heq)
-      · filter_upwards [(SB z).eventually_ε_mul_ε'_ne_zero
-          (((SB z).prop i).eventually_pos.mono fun _ h ↦ h.ne')] with n hn y hy y' hy' heq
-        simp only [f, Sum.elim_inr, hRB] at heq
-        exact hinv hy hy' ((SB z).levelCoord_injective hn heq)
-    · refine .of_forall fun n ↦ ?_
-      rw [show R l = _ from extend_apply' _ _ _ hl]
-      exact haff
+  obtain ⟨R, hR, hRA, hRB, hRinj⟩ := exists_reading_injOn SA SB hinj hroot
   -- Each child tends to `∞`, or its points are eventually finite and it has level or neck data.
   have hk (k : κ) : Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞) ∨
       ((∀ᶠ n in atTop, y k (φ n) ≠ ∞) ∧
