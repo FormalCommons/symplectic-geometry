@@ -160,12 +160,12 @@ theorem IsPadEndsChart.mem_cube {n : ℕ} {Y : Type*} {S : Set Y} {G : Set (Chai
     {R : ℝ} (hK : K ⊆ closedBall 0 R)
     {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → D.brokenEndChains G bs be a K}
     (he : D.IsPadEndsChart Γ P hk e) (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) :
-    (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∈
-      (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 R) := by
+    (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∈ paramCube (Icc 0 a₀) S R := by
   obtain ⟨-, hpar, -, -⟩ := isPadEndsChart_def.1 he q
   have hτ' : ∀ i, Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i ∈ Icc 0 a := fun i ↦
     hpar ▸ ((mem_brokenEndChains_iff _).1 (e q).property).2.1 i (mem_univ i)
-  exact ⟨fun i _ ↦ ⟨(hτ' i).1, (hτ' i).2.trans ha⟩, q.property.2.1, hK q.property.2.2⟩
+  exact mem_paramCube.2
+    ⟨fun i _ ↦ ⟨(hτ' i).1, (hτ' i).2.trans ha⟩, q.property.2.1, hK q.property.2.2⟩
 
 variable {D} in
 /-- **The chains of the ends are the image of a face of the cube.** Let `P` be a chart of the
@@ -271,8 +271,7 @@ theorem IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero
       ∀ y ∈ S', ∀ v ∈ K,
         ((P (τ, y, v)).2.2 (Fin.last n)).2 ∈ (negGradientFlow g hf).stableSet ye) ∧
     (be = false →
-      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S' ×ˢ closedBall (0 : (D.B n).unstable) (r' n)),
-      ∀ q' ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S' ×ˢ closedBall (0 : (D.B n).unstable) (r' n)),
+      ∀ q ∈ paramCube (Icc 0 a) S' (r' n), ∀ q' ∈ paramCube (Icc 0 a) S' (r' n),
         q.1 (Fin.last n) < δ → q'.1 (Fin.last n) < δ → q.2.2 ∈ K → q'.2.2 ∈ K → ∀ s : ℝ,
         ((P q').2.2 (Fin.last n)).2 = negGradientFlow g hf s ((P q).2.2 (Fin.last n)).2 →
         s = 0) := by
@@ -327,15 +326,15 @@ theorem IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero
       fun _ q hq q' hq' hqδ hq'δ hqK hq'K s hs ↦ ?_⟩
     -- The last exit points lie in `W`, with unstable coordinates their last free coordinates.
     have hmemW (p : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable)
-        (hp : p ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S' ×ˢ closedBall (0 : (D.B n).unstable) (r' n)))
+        (hp : p ∈ paramCube (Icc 0 a) S' (r' n))
         (hpδ : p.1 (Fin.last n) < min δK (min δ₁ (Real.exp (-T₀))))
         (hpK : p.2.2 ∈ {v | (D.B n).unstableEquivKer (v - z₀) ∈ H} ∩ closedBall z₀ (min εK η)) :
         ((P p).2.2 (Fin.last n)).2 ∈ W ∧ (D.B n).unstableEquivKer
           ((D.B n).readUnstable ((P p).2.2 (Fin.last n)).2 - z₀) ∈ H := by
-      refine ⟨hlast p.1 hp.1 (hpδ.trans_le ((min_le_right _ _).trans (min_le_left _ _))) p.2.1
-        hp.2.1 p.2.2 ((mem_closedBall_iff_norm.1 hpK.2).trans (min_le_right _ _)), ?_⟩
-      rw [hE.readUnstable_snd_last_of_le_exp hgc.mapsTo_addL hp.1 (hpδ.le.trans hδ) hp.2.1
-        hp.2.2]
+      obtain ⟨hpτ, hpy, hpv⟩ := mem_paramCube.1 hp
+      refine ⟨hlast p.1 hpτ (hpδ.trans_le ((min_le_right _ _).trans (min_le_left _ _))) p.2.1
+        hpy p.2.2 ((mem_closedBall_iff_norm.1 hpK.2).trans (min_le_right _ _)), ?_⟩
+      rw [hE.readUnstable_snd_last_of_le_exp hgc.mapsTo_addL hpτ (hpδ.le.trans hδ) hpy hpv]
       exact hpK.1
     obtain ⟨hqW, hqH⟩ := hmemW q hq hqδ hqK
     obtain ⟨hq'W, hq'H⟩ := hmemW q' hq' hq'δ hq'K
@@ -615,11 +614,10 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
     he.congr fun _ ↦ rfl
   -- The point of the cube of `P` at which `e'` takes each of its values.
   have hcube (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ (S' ×ˢ K) : Set _)) :
-      (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∈
-        (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S' ×ˢ closedBall (0 : (D.B n).unstable) (r' n)) ∧
+      (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∈ paramCube (Icc 0 a) S' (r' n) ∧
       Fin.padEnds (Nat.le.intro hk.symm) q.val.1 (Fin.last n) < δ ∧ q.val.2.2 ∈ K := by
-    have hτ' := (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀', r := r', T := T' }) le_rfl
-      hKr he' q).1
+    have hτ' := (mem_paramCube.1
+      (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀', r := r', T := T' }) le_rfl hKr he' q)).1
     exact ⟨IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀', r := r', T := T' }) ha'a hKr he' q,
       (hτ' _ (mem_univ _)).2.trans_lt ha'δ, q.property.2.2⟩
   refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,
@@ -641,16 +639,13 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       hKs hbe τ hτa ((hτ _ (mem_univ _)).2.trans_lt ha'δ) y hy v hv⟩
     exact ht.fst_mem_unstableSet hρs.le (hρ₁.trans_le (min_le_right _ _))
       (fun y hy w hw ↦ (hS₀U hbs y hy w hw).1) (hΓ'.trans hΓ₁)
-      _ ⟨hτa, hy, hKr hv⟩
+      _ (mk_mem_paramCube.2 ⟨hτa, hy, hKr hv⟩)
   · -- Pass to the points of the cube of `P` at which `e'` takes these values.
     have hv (p : ((univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ (S' ×ˢ K) : Set _)) :=
       (isPadEndsChart_def.1 he' p).1
     rw [hv q', hv q] at hPq
     obtain ⟨hq, hqδ, hqK⟩ := hcube q
     obtain ⟨hq', hq'δ, hq'K⟩ := hcube q'
-    have hqc := hq
-    have hqc' := hq'
-    rw [← paramCube_def] at hqc hqc'
     -- At a maximum, the entrance points into box `0` lie in `W₀`, on one orbit and on the slice,
     -- so `t 0 = 0`.
     have ht0' : t 0 = 0 := by
@@ -663,10 +658,10 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
           negGradientFlow g hf (t 0) ((P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1,
             q.val.2)).2.2 0).1 := by
         simp only [hPq, Chains.flowMove_snd_snd, Fin.val_zero]
-      refine hW₀eq hbs _ (hW _ hq) _ (h0 ▸ hW _ hq') ((hS₀f hbs).1 (ht.readStable_mem_of_mem _ hqc))
+      refine hW₀eq hbs _ (hW _ hq) _ (h0 ▸ hW _ hq') ((hS₀f hbs).1 (ht.readStable_mem_of_mem _ hq))
         ?_
       rw [← h0]
-      exact (hS₀f hbs).1 (ht.readStable_mem_of_mem _ hqc')
+      exact (hS₀f hbs).1 (ht.readStable_mem_of_mem _ hq')
     -- At a minimum, the last exit points lie on one orbit, so `t (n + 1) = 0`.
     have htn' : t (n + 1) = 0 := by
       by_cases hbe : be = true
@@ -675,7 +670,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       refine hKeq hbe _ hq _ hq' hqδ hq'δ hqK hq'K _ ?_
       simp only [hPq, Chains.flowMove_snd_snd, Fin.val_last]
     rw [Chains.mk_flowMove_snd_of_apply_zero _ ht0'] at hPq
-    have h := ht.eq_of_apply_eq_flowMove hqc hqc' ht0' htn' hPq
+    have h := ht.eq_of_apply_eq_flowMove hq hq' ht0' htn' hPq
     exact Subtype.ext (Prod.ext (Fin.padEnds_injective _ (Prod.ext_iff.1 h).1)
       (Prod.ext_iff.1 h).2)
 
