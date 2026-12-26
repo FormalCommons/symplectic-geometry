@@ -249,15 +249,11 @@ theorem productChartWithBoundaryCross_comp_ofSubsetMap_id {r : ℝ} (hr : 0 ≤ 
   rw [reassoc_of% key, whiskerRight_comp_tensorHom_assoc,
     localHomologyMulCrossAt_eq_comp_singularHomologyMap_prodComplSingletonIso]
   simp only [Category.assoc]
-  -- The change of coefficients `λ` commutes with the maps of local homology at `w`.
-  have hcoeff := localHomologyIsoOfIsOpenEmbedding_hom_coefficient_naturality
-    (λ_ (𝟙_ (ModuleCat.{w} k))).hom
-    he.productChartWithBoundary.open_source.isOpenEmbedding_subtypeVal ⟨(u, d), hw⟩ n
-  rw [← Iso.eq_inv_comp, ← Category.assoc, ← Iso.comp_inv_eq] at hcoeff
   -- The two sides agree up to the cross product at `(u, d)` and `TopPair.prodComplSingletonIso`.
   refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_))
+  -- The change of coefficients `λ` commutes with the maps of local homology at `w`.
   rw [localHomologyIsoOfIsOpenEmbedding_hom_coefficient_naturality_assoc,
-    reassoc_of% hcoeff]
+    localHomologyIsoOfIsOpenEmbedding_inv_coefficient_naturality_assoc]
 
 end Cross
 

@@ -20,7 +20,8 @@ pairs `(M, M ∖ S)`. This file shows that they commute with the maps of Tau Cet
   (`TauCeti.localHomologyRestriction_coefficient_naturality`);
 * with the identification `TauCeti.localHomologyIsoOfIsOpenEmbedding` of the local homology at a
   point along an open embedding
-  (`TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_coefficient_naturality`).
+  (`TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_coefficient_naturality`, and
+  `TauCeti.localHomologyIsoOfIsOpenEmbedding_inv_coefficient_naturality` for its inverse).
 
 All three are special cases of the naturality of relative singular homology in the
 coefficients, `TopPair.singularHomologyMap_singularHomologyCoefficientMap`.
@@ -80,6 +81,21 @@ theorem localHomologyIsoOfIsOpenEmbedding_hom_coefficient_naturality {N : Type w
         (localHomologyIsoOfIsOpenEmbedding R' hι x k).hom := by
   rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyIsoOfIsOpenEmbedding_hom]
   exact localHomologyMap_coefficient_naturality ψ _ _ k
+
+/-- **Local homology along an open embedding is natural in the coefficients**, for the inverse
+identification. For an open embedding `ι : M → N` into a `T₁` space and a point `x` of `M`, the
+map `Hₖ(N, N ∖ {ι x}) ⟶ Hₖ(M, M ∖ {x})` commutes with the maps induced by a morphism of
+coefficients `ψ : R ⟶ R'`. -/
+@[reassoc]
+theorem localHomologyIsoOfIsOpenEmbedding_inv_coefficient_naturality {N : Type w}
+    [TopologicalSpace N] [T1Space N] (ψ : R ⟶ R') {ι : M → N} (hι : IsOpenEmbedding ι) (x : M)
+    (k : ℕ) :
+    (localHomologyIsoOfIsOpenEmbedding R hι x k).inv ≫
+        (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ k =
+      (TopPair.ofSubset ({ι x}ᶜ : Set (TopCat.of N))).singularHomologyCoefficientMap ψ k ≫
+        (localHomologyIsoOfIsOpenEmbedding R' hι x k).inv := by
+  rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
+    localHomologyIsoOfIsOpenEmbedding_hom_coefficient_naturality]
 
 end TauCeti
 
