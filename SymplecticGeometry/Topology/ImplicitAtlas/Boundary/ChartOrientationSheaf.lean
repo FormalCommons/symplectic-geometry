@@ -56,7 +56,11 @@ sign implicit. Where `regLocusDim I = 0` the raw map on `X_I^reg` is zero, and s
 * `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafBoundaryMap k I`: the boundary map
   `δ'_I`, with `chartOrientationSheafBoundaryMap_def`.
 * `stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp_baseChange`:
-  the first of the four steps on stalks at the points of `Z^∂_I`.
+  the first of the four steps on stalks at the points of `Z^∂_I`; it is an isomorphism there
+  (`isIso_stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp_baseChange`), since
+  `j_I` and `j'_I` are embeddings (`isEmbedding_regZeroSetBoundaryAtlasInclusion`).
+* `TauCeti.ImplicitAtlasWithBoundary.isIso_stalkFunctor_map_regZeroSetOrientationSheafBoundaryMap`:
+  the raw map on `Z_I` is an isomorphism on the stalks at the points of `Z^∂_I`.
 * `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafBoundaryMap_hom_app_apply` and
   `TauCeti.ImplicitAtlasWithBoundary.stalkPullbackIso_inv_germ_chartOrientationSheafBoundaryMap`:
   the boundary map on sections and on germs at the points of `Z^∂_I`, through the raw map on
@@ -140,6 +144,13 @@ theorem coe_regZeroSetBoundaryAtlasInclusion_apply (I : Finset A)
     (𝒜.regZeroSetBoundaryAtlasInclusion I z : 𝒜.regLocus I) =
       𝒜.regLocusBoundaryAtlasInclusion I z :=
   (rfl)
+
+/-- The inclusion `j'_I` is a topological embedding, as the restriction of the embedding `j_I`
+(`isEmbedding_regLocusBoundaryAtlasInclusion`) to subspaces. -/
+theorem isEmbedding_regZeroSetBoundaryAtlasInclusion (I : Finset A) :
+    IsEmbedding (𝒜.regZeroSetBoundaryAtlasInclusion I) :=
+  ((𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).comp IsEmbedding.subtypeVal).codRestrict _
+    (𝒜.regLocusBoundaryAtlasInclusion_mem_regZeroSet I)
 
 /-- The square of the inclusions of the regular zero sets into the regular loci, with `j_I` and
 `j'_I`, commutes. -/
@@ -254,6 +265,48 @@ theorem stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp_baseC
   -- the two sides differ only in proofs: the specializations of the two points
   congr 1
 
+/-- **The restriction to `Z_I` of the boundary map is an isomorphism on stalks** at the points
+`j'_I z` of `Z^∂_I`: the pullback to `Z_I` of `regLocusOrientationSheafBoundaryMap` followed by the
+base change morphism of the square `ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion`. The
+pullback is one at `j'_I z` (`TopCat.Sheaf.isIso_stalkFunctor_map_pullback_map`), since
+`regLocusOrientationSheafBoundaryMap` is one at the image `j_I z` of that point
+(`isIso_stalkFunctor_map_regLocusOrientationSheafBoundaryMap`); the base change morphism is one
+there since `j_I` and `j'_I` are embeddings
+(`TopCat.Sheaf.isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app`). -/
+theorem isIso_stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp_baseChange
+    (I : Finset A) (z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I) :
+    letI := 𝒜.regLocusChartedSpace I
+    letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+    IsIso ((Presheaf.stalkFunctor _ (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)).map
+      ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).map
+          (𝒜.regLocusOrientationSheafBoundaryMap k I) ≫
+        (Sheaf.pullbackPushforwardBaseChange _
+          (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)).app _).hom) := by
+  let := 𝒜.regLocusChartedSpace I
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+  have hz : ofHom (𝒜.regLocusBoundaryAtlasInclusion I) (ofHom (ContinuousMap.subtypeVal
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)) z) =
+      ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I))
+        (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z) := by
+    rw [← ConcreteCategory.comp_apply, 𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I,
+      ConcreteCategory.comp_apply]
+  have h := 𝒜.isIso_stalkFunctor_map_regLocusOrientationSheafBoundaryMap k I
+    (ofHom (ContinuousMap.subtypeVal
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)) z)
+  rw [hz] at h
+  have := Sheaf.isIso_stalkFunctor_map_pullback_map
+    (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I))) (𝒜.regLocusOrientationSheafBoundaryMap k I)
+    (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)
+  have := Sheaf.isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app _
+    (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)
+    (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).isInducing
+    (𝒜.isEmbedding_regZeroSetBoundaryAtlasInclusion I).isInducing
+    (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
+      (modelWithCornersHalfSpaceOrSelf
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))) z
+  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+  infer_instance
+
 /-- **The raw boundary map on the regular zero set** `Z_I`, before the passage to invariants: the
 boundary map `regLocusOrientationSheafBoundaryMap` of the orientation sheaf of `X_I^reg`, pulled
 back to `Z_I` and followed by the base change morphism of the square
@@ -316,6 +369,64 @@ theorem isHom_regZeroSetOrientationSheafBoundaryMap (I : Finset A) :
     EquivariantStructure.restrict_def, EquivariantStructure.restrict_def,
     regZeroSetOrientationSheafBoundaryMap_def]
   exact h'
+
+/-- **The raw boundary map on `Z_I` is an isomorphism on stalks** at the points `j'_I z` of the
+regular zero set `Z^∂_I` of the boundary atlas. Its first factor, the restriction to `Z_I` of
+`regLocusOrientationSheafBoundaryMap`, is one
+(`isIso_stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp_baseChange`); the twist
+by `k ⊗ o_(E_I)` keeps it one, since `ihom` preserves the colimits that define stalks
+(`TopCat.Presheaf.isIso_stalkFunctor_map_sheafCompose_map`); and the last factor is an isomorphism
+of sheaves. -/
+theorem isIso_stalkFunctor_map_regZeroSetOrientationSheafBoundaryMap (I : Finset A)
+    (z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I) :
+    IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k)
+        (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)).map
+      (𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom) := by
+  let := 𝒜.regLocusChartedSpace I
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+  have :=
+    𝒜.isIso_stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp_baseChange k I z
+  have h1 := Presheaf.isIso_stalkFunctor_map_sheafCompose_map
+    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+    (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)
+    ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).map
+        (𝒜.regLocusOrientationSheafBoundaryMap k I) ≫
+      (Sheaf.pullbackPushforwardBaseChange _
+        (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)).app _)
+  have h2 := (sheafToPresheaf _ (ModuleCat.{w} k) ⋙ Presheaf.stalkFunctor (ModuleCat.{w} k)
+      (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)).map_isIso
+    ((Functor.sheafPushforwardContinuousCompSheafComposeIso
+      (Opens.map (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I)))
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+      (Opens.grothendieckTopology _) (Opens.grothendieckTopology _)).hom.app
+        ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)))).obj
+          (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
+            (modelWithCornersHalfSpaceOrSelf
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I)))))
+  rw [Functor.comp_map, ObjectProperty.ι_map] at h2
+  have e : (Presheaf.stalkFunctor (ModuleCat.{w} k)
+      (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)).map
+        (𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom =
+      (Presheaf.stalkFunctor (ModuleCat.{w} k) _).map
+          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).map
+            ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).map
+                (𝒜.regLocusOrientationSheafBoundaryMap k I) ≫
+              (Sheaf.pullbackPushforwardBaseChange _
+                (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)).app _)).hom ≫
+        (Presheaf.stalkFunctor (ModuleCat.{w} k) _).map
+          ((Functor.sheafPushforwardContinuousCompSheafComposeIso
+            (Opens.map (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I)))
+            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) _ _).hom.app
+              _).hom := by
+    rw [regZeroSetOrientationSheafBoundaryMap_def]
+    -- the definition composes in the category of sheaves on `Z_I` with `regZeroSetOrientationSheaf`
+    -- unfolded, so `rw [Functor.map_comp]` finds no match and the lemma applies only up to that
+    exact Functor.map_comp _ _ _
+  rw [e]
+  -- the factors after `e` match `h1` and `h2` only up to unfolding, which instance search
+  -- does not do, so they are passed by name
+  exact IsIso.comp_isIso' h1 h2
 
 /-- **The boundary map of the orientation sheaf of the chart at `I`**, the morphism
 `δ'_I : 𝓛_I ⟶ (i_I)_* 𝓛^∂_I` from the orientation sheaf `chartOrientationSheaf 𝒜 k I` of the
