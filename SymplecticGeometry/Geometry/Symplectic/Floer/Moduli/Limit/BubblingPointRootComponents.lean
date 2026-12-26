@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootComponentLevel
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Necks
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Children
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.SortPoints
 
 /-!
 # The root components at a bubbling point of the limit cylinder, sorted onto its tree
@@ -34,25 +34,18 @@ the levels.
 
 ## Proof
 
-The sorting is that of the children of a sphere component in `SphereBubbleTree/Children.lean`:
-`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.exists_levels_and_necks_of_level_or_neck`
-applies to any tree of levels and any readings, here to the level coordinates of `T`, which are
-eventually injective
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injOn_levelCoord_affineChart`). The level and
-neck data of each point are those of
-`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.exists_level_or_neck`, for `f = id`. The
-components of the neck at the root are left out of that sorting, since their points tend to `z`
-and not to `∞`; for the same reason, every other component is on a level or in a neck. Distinct
-root components on one cylinder are attached at distinct points
+The theorem
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.exists_isLevelsAndNecks_of_isLevelOrNeckLimit`
+(`BubbleTreeHang/SortPoints.lean`) sorts points placed in a tree of levels, setting apart those
+of the neck at the root; it applies to `T` once the root components on one cylinder are known to
+be attached at distinct points
 (`TrajectoryDomain.eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none`).
 
 ## Main results
 
-* `TauCeti.SmoothTwoForm.BubbleTreeLevels.exists_levelsAndNecks_of_isLevelOrNeckLimit`: points
-  placed in a tree of levels, sorted into those of the neck at the root and the level and neck
-  data of the others;
 * `Trajectory.exists_pos_forall_exists_strictMono_levelsAndNecks_of_parent_eq_none`:
-  the same for the root components at a bubbling point of the limit cylinder.
+  the root components at a bubbling point of the limit cylinder, sorted onto the levels and into
+  the necks of its tree.
 
 ## References
 
@@ -66,98 +59,6 @@ public section
 
 open Filter Function OnePoint Set Topology
 open Complex (equivRealProdCLM)
-open SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
-  (exists_levels_and_necks_of_level_or_neck)
-
-namespace TauCeti.SmoothTwoForm.BubbleTreeLevels
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I (⊤ : ℕ∞) M] {F : Type*} [NormedAddCommGroup F] {ω : SmoothTwoForm I M}
-  {Ks Kt : ℕ → ℝ × ℝ → M → ℝ} {J₀ : SmoothAlmostComplexStructure I M} {e : M → F}
-  {u : ℕ → ℝ × ℝ → M} {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ}
-  {ε₀ : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ}
-
-/-- **Points placed in a tree of levels, sorted onto its levels and into its necks.** Let `S` be
-a tree of levels whose scales are eventually nonzero, with maps `U` of its levels, and `Y l`,
-for `l` in a finite type, points of the plane, eventually pairwise distinct, that converge along
-`φ`, which tends to `∞`. Assume that along `φ` each `Y l` with the value `v l` is placed in `S`
-(`IsLevelOrNeckLimit`, with `f = id`).
-
-Then there is a number `N` such that along `ν ↦ φ (ν + N)`:
-
-* the points of the set `r` fall in the neck above the root of `S`: their readings at the root
-  tend to `∞`, and their values are the value of `U S.root` at `∞`;
-* the others split into a set `s` and a set `t` with the data `BubbleLevelTree.IsLevelsAndNecks`
-  of `S`, for the points `Y l` seen as finite points of the Riemann sphere, their readings
-  `S.levelCoord` at the levels of `S`, and the centres `S.s'` of the levels. -/
-theorem exists_levelsAndNecks_of_isLevelOrNeckLimit
-    (S : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) {U : S.ι → OnePoint ℂ → M}
-    (hε : ∀ i, ∀ᶠ n in atTop, S.ε i n ≠ 0) {κ : Type*} [Finite κ] {Y : κ → ℕ → ℝ × ℝ}
-    {v : κ → M} (hY : ∀ᶠ n in atTop, Injective (Y · n)) {φ : ℕ → ℕ}
-    (hφ : Tendsto φ atTop atTop) {c : κ → ℝ × ℝ}
-    (hc : ∀ l, Tendsto (fun n ↦ Y l (φ n)) atTop (𝓝 (c l)))
-    (h : ∀ l, S.IsLevelOrNeckLimit S.toBubbleLevelTree U id φ (Y l) (v l)) :
-    ∃ N : ℕ, ∃ r : Set κ,
-      (∀ l ∈ r, Tendsto (fun ν ↦ ‖S.levelCoord S.root (φ (ν + N)) (Y l (φ (ν + N)))‖) atTop
-        atTop ∧ v l = U S.root ∞) ∧
-      ∃ s t : Set {l // l ∉ r}, (∀ l, l ∈ s ∨ l ∈ t) ∧
-        S.toBubbleLevelTree.IsLevelsAndNecks U
-          (fun i n y ↦ S.levelCoord i n (equivRealProdCLM (affineChart y))) S.s'
-          (fun (l : {l // l ∉ r}) n ↦ (equivRealProdCLM.symm (Y l n) : OnePoint ℂ))
-          (fun l : {l // l ∉ r} ↦ v l)
-          (fun ν ↦ φ (ν + N)) s t := by
-  classical
-  -- The points in the neck above the root.
-  set r : Set κ := {l | Tendsto (fun n ↦ ‖S.levelCoord S.root (φ n) (Y l (φ n))‖) atTop atTop ∧
-    v l = U S.root ∞}
-  set R : S.ι → ℕ → OnePoint ℂ → ℝ × ℝ :=
-    fun i n y ↦ S.levelCoord i n (equivRealProdCLM (affineChart y)) with hRdef
-  have hR (i : S.ι) (n : ℕ) (y : ℝ × ℝ) :
-      R i n (equivRealProdCLM.symm y : OnePoint ℂ) = S.levelCoord i n y := by
-    simp only [hRdef, affineChart_coe, ContinuousLinearEquiv.apply_symm_apply]
-  -- Eventually, every reading is injective on the finite points.
-  have hRinj : ∀ᶠ n in atTop, ∀ i, InjOn (R i n) {y | y ≠ ∞} :=
-    eventually_all.2 fun i ↦ S.eventually_injOn_levelCoord_affineChart (hε i)
-  have hy : ∀ᶠ n in atTop,
-      Injective fun l : {l // l ∉ r} ↦ (equivRealProdCLM.symm (Y l n) : OnePoint ℂ) :=
-    hY.mono fun _ hn _ _ h ↦
-      Subtype.ext (hn (equivRealProdCLM.symm.injective (coe_injective h)))
-  -- Each point outside `r` is on a level or in the neck above a level with a parent.
-  have hk (l : {l // l ∉ r}) :
-      Tendsto (fun n ↦ (equivRealProdCLM.symm (Y l (φ n)) : OnePoint ℂ)) atTop (𝓝 ∞) ∨
-      ((∀ᶠ n in atTop, (equivRealProdCLM.symm (Y l (φ n)) : OnePoint ℂ) ≠ ∞) ∧
-        ((∃ i q, Tendsto (fun n ↦ R i (φ n) (equivRealProdCLM.symm (Y l (φ n)))) atTop
-            (𝓝 q) ∧ (∀ c, S.parent c = Option.some i → S.w c ≠ q) ∧
-            v l = U i (equivRealProdCLM.symm q)) ∨
-        ∃ j i, S.parent j = Option.some i ∧
-          Tendsto (fun n ↦ R i (φ n) (equivRealProdCLM.symm (Y l (φ n)))) atTop (𝓝 (S.w j)) ∧
-          (∀ᶠ n in atTop, R i (φ n) (equivRealProdCLM.symm (Y l (φ n))) ≠ S.s' j (φ n)) ∧
-          Tendsto (fun n ↦ S.s' j (φ n)) atTop (𝓝 (S.w j)) ∧ v l = U j ∞)) := by
-    refine .inr ⟨.of_forall fun _ ↦ coe_ne_infty _, ?_⟩
-    simp only [hR]
-    -- With `f = id`, every child of a level of `S` is a child of that level.
-    rcases (h l).exists_level_or_neck hφ ⟨fun _ _ ↦ rfl, fun _ r h ↦ ⟨r, h, rfl⟩⟩ with
-      ⟨i, q, hi, hq, hv⟩ | ⟨hroot, hv, -⟩ | ⟨i, j, hij, -, -, hi, hj, hne, hv⟩
-    · exact .inl ⟨i, q, hi, hq, hv⟩
-    · exact (l.property ⟨hroot, hv⟩).elim
-    · exact .inr ⟨j, i, hij, hi, hne, hj, hv⟩
-  obtain ⟨N, s, t, hD⟩ :=
-    exists_levels_and_necks_of_level_or_neck
-      (T := S.toBubbleLevelTree) (U := U) (p := S.s') (v := fun l : {l // l ∉ r} ↦ v l)
-      hRinj hy hφ hk
-  have hshift := tendsto_add_atTop_nat N
-  refine ⟨N, r, fun l hl ↦ ⟨hl.1.comp hshift, hl.2⟩, s, t, fun l ↦ ?_, hD⟩
-  -- No point tends to `∞`, since every point converges in the plane.
-  by_contra hst
-  rw [not_or] at hst
-  have hc' : Tendsto (fun ν ↦ (equivRealProdCLM.symm (Y l (φ (ν + N))) : OnePoint ℂ)) atTop
-      (𝓝 (equivRealProdCLM.symm (c l) : OnePoint ℂ)) :=
-    ((continuous_coe.comp equivRealProdCLM.symm.continuous).tendsto _).comp
-      ((hc l).comp hshift)
-  exact coe_ne_infty _ (tendsto_nhds_unique hc' (hD.tendsto_infty l hst.1 hst.2))
-
-end TauCeti.SmoothTwoForm.BubbleTreeLevels
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -249,7 +150,7 @@ theorem exists_pos_forall_exists_strictMono_levelsAndNecks_of_parent_eq_none
     ha k ((x k).domain.eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none (hpar l k)
       (hpar l' k) (by rw [hidx, hidx]) (by rw [hy, hy, show y l k = y l' k from h]))
   obtain ⟨N, r, hr, s, t, hst, hD⟩ :=
-    T.toBubbleTreeLevels.exists_levelsAndNecks_of_isLevelOrNeckLimit (U := T.sphere)
+    T.toBubbleTreeLevels.exists_isLevelsAndNecks_of_isLevelOrNeckLimit (U := T.sphere)
       (fun j ↦ (T.prop j).eventually_pos.mono fun _ h ↦ h.ne') (Y := fun l k ↦ y l (χ k))
       (.of_forall fun k ↦ hyinj (χ k)) hφ.tendsto_atTop
       (fun l ↦ (hyz l).comp (hχ.comp hφ).tendsto_atTop) hL

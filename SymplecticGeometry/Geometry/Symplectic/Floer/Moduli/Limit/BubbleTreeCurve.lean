@@ -183,15 +183,15 @@ theorem isAncestor_root (i : T.ι) : IsAncestor T.parent T.root i := by
 /-- A map `f` from the levels of a tree `S` to those of `T` that sends the parent of each level
 to the parent of its image sends the root of `S` to an ancestor of every image. -/
 theorem isAncestor_apply_root {w₁ : ℝ × ℝ} (S : BubbleLevelTree w₁) {f : S.ι → T.ι}
-    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i)) (i : S.ι) :
+    (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i)) (i : S.ι) :
     IsAncestor T.parent (f S.root) (f i) :=
-  (S.isAncestor_root i).map f hf
+  (S.isAncestor_root i).map f fun _ _ h ↦ hf _ _ h
 
 /-- **A subtree hanging from a level does not contain the root.** If a map `f` from the levels
 of a tree `S` to those of `T` sends the parent of each level to the parent of its image, and the
 root of `S` to a level with a parent, then no level of `S` goes to the root of `T`. -/
 theorem apply_ne_root {w₁ : ℝ × ℝ} (S : BubbleLevelTree w₁) {f : S.ι → T.ι}
-    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i)) {j : T.ι}
+    (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i)) {j : T.ι}
     (hroot : T.parent (f S.root) = some j) (i : S.ι) : f i ≠ T.root := fun h ↦ by
   have h' := (T.isAncestor_apply_root S hf i).eq_of_parent_eq_none (h ▸ T.parent_root)
   rw [h', h, parent_root] at hroot
@@ -203,8 +203,8 @@ its image, and the roots of `S` and `S'` to children of one level of `T`. If a l
 level of `S'` have the same image, then the roots of `S` and `S'` have the same image. -/
 theorem apply_root_eq_of_apply_eq {w₁ w₂ : ℝ × ℝ} {S : BubbleLevelTree w₁}
     {S' : BubbleLevelTree w₂} {f : S.ι → T.ι} {f' : S'.ι → T.ι}
-    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i))
-    (hf' : ∀ i j, S'.parent j = some i → T.parent (f' j) = some (f' i)) {j : T.ι}
+    (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i))
+    (hf' : ∀ j i, S'.parent j = some i → T.parent (f' j) = some (f' i)) {j : T.ι}
     (hroot : T.parent (f S.root) = some j) (hroot' : T.parent (f' S'.root) = some j)
     {i : S.ι} {i' : S'.ι} (h : f i = f' i') : f S.root = f' S'.root :=
   eq_of_isAncestor_of_parent_eq_some T.wellFounded_parent hroot hroot'
@@ -216,8 +216,8 @@ parent of its image, and the roots of `S` and `S'` to children of one level of `
 `T.w` differ. Then no level of `S` has the same image as a level of `S'`. -/
 theorem apply_ne_apply_of_w_ne {w₁ w₂ : ℝ × ℝ} {S : BubbleLevelTree w₁}
     {S' : BubbleLevelTree w₂} {f : S.ι → T.ι} {f' : S'.ι → T.ι}
-    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i))
-    (hf' : ∀ i j, S'.parent j = some i → T.parent (f' j) = some (f' i)) {j : T.ι}
+    (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i))
+    (hf' : ∀ j i, S'.parent j = some i → T.parent (f' j) = some (f' i)) {j : T.ι}
     (hroot : T.parent (f S.root) = some j) (hroot' : T.parent (f' S'.root) = some j)
     (hw : T.w (f S.root) ≠ T.w (f' S'.root)) (i : S.ι) (i' : S'.ι) : f i ≠ f' i' := fun h ↦
   hw (congrArg T.w (T.apply_root_eq_of_apply_eq hf hf' hroot hroot' h))

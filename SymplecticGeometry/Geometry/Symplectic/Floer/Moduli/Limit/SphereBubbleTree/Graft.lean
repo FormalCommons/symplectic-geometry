@@ -129,8 +129,8 @@ parent of its image, and the roots of `S` and `S'` to children of one level of `
 points `z` and `z'`. If a level of `S` and a level of `S'` have the same image, then `z = z'`.
 This is the case of the trees that `exists_bubbleLevelTree` hangs at two bubbling points of
 `L.affine`. -/
-theorem eq_of_apply_eq_of_w_eq (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i))
-    (hf' : ∀ i j, S'.parent j = some i → T.parent (f' j) = some (f' i))
+theorem eq_of_apply_eq_of_w_eq (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i))
+    (hf' : ∀ j i, S'.parent j = some i → T.parent (f' j) = some (f' i))
     (hroot : T.parent (f S.root) = some a) (hroot' : T.parent (f' S'.root) = some a)
     {z z' : ℝ × ℝ} (hw : T.w (f S.root) = z) (hw' : T.w (f' S'.root) = z') {i : S.ι}
     {i' : S'.ι} (h : f i = f' i') : z = z' := by
@@ -144,8 +144,8 @@ coordinates `1 / z` and `1 / z'` of points `z` and `z'` of the chart at `∞`. I
 a level of `S'` have the same image, then `z = z'`. This is the case of the trees that
 `exists_bubbleLevelTree` hangs at two bubbling points of `L.atInfty`. -/
 theorem eq_of_apply_eq_of_w_eq_inv
-    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i))
-    (hf' : ∀ i j, S'.parent j = some i → T.parent (f' j) = some (f' i))
+    (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i))
+    (hf' : ∀ j i, S'.parent j = some i → T.parent (f' j) = some (f' i))
     (hroot : T.parent (f S.root) = some a) (hroot' : T.parent (f' S'.root) = some a)
     {z z' : ℝ × ℝ} (hw : T.w (f S.root) = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹)
     (hw' : T.w (f' S'.root) = equivRealProdCLM (equivRealProdCLM.symm z')⁻¹) {i : S.ι}
@@ -162,8 +162,8 @@ point `z` with `|z| < r` and at the coordinate `1 / z'` of a point `z' ≠ 0` wi
 Then no level of `S` has the same image as a level of `S'`. This is the case of the trees that
 `exists_bubbleLevelTree` hangs at a bubbling point of `L.affine` and at one of `L.atInfty`. -/
 theorem apply_ne_apply_of_w_eq_inv
-    (hf : ∀ i j, S.parent j = some i → T.parent (f j) = some (f i))
-    (hf' : ∀ i j, S'.parent j = some i → T.parent (f' j) = some (f' i))
+    (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i))
+    (hf' : ∀ j i, S'.parent j = some i → T.parent (f' j) = some (f' i))
     (hroot : T.parent (f S.root) = some a) (hroot' : T.parent (f' S'.root) = some a)
     {z z' : ℝ × ℝ} {r : ℝ} (hz : ‖equivRealProdCLM.symm z‖ < r)
     (hz' : ‖equivRealProdCLM.symm z'‖ < r⁻¹) (hz0 : equivRealProdCLM.symm z' ≠ 0)
@@ -192,8 +192,8 @@ the root of `SA z` at the point `zA z`, with `|zA z| < r` and `zA` injective, an
 `SB z` at the coordinate `1 / zB z` of a point `zB z ≠ 0`, with `|zB z| < r⁻¹` and `zB`
 injective. Then the map from the levels of all these trees to those of `T` is injective. -/
 theorem injective_sumElim_sigma (hfA : ∀ z, Injective (fA z)) (hfB : ∀ z, Injective (fB z))
-    (hpA : ∀ z i j, (SA z).parent j = some i → T.parent (fA z j) = some (fA z i))
-    (hpB : ∀ z i j, (SB z).parent j = some i → T.parent (fB z j) = some (fB z i))
+    (hpA : ∀ z j i, (SA z).parent j = some i → T.parent (fA z j) = some (fA z i))
+    (hpB : ∀ z j i, (SB z).parent j = some i → T.parent (fB z j) = some (fB z i))
     (hrA : ∀ z, T.parent (fA z (SA z).root) = some a)
     (hrB : ∀ z, T.parent (fB z (SB z).root) = some a) {zA : A → ℝ × ℝ} {zB : B → ℝ × ℝ}
     (hzA : Injective zA) (hzB : Injective zB) {r : ℝ}
@@ -221,8 +221,8 @@ levels of trees `SA z` and `SB z` to those of `T` send the parent of each level 
 its image, and the roots to levels with a parent, then the root of `T` is the image of no level
 of these trees. -/
 theorem root_notMem_range_sumElim_sigma
-    (hpA : ∀ z i j, (SA z).parent j = some i → T.parent (fA z j) = some (fA z i))
-    (hpB : ∀ z i j, (SB z).parent j = some i → T.parent (fB z j) = some (fB z i))
+    (hpA : ∀ z j i, (SA z).parent j = some i → T.parent (fA z j) = some (fA z i))
+    (hpB : ∀ z j i, (SB z).parent j = some i → T.parent (fB z j) = some (fB z i))
     (hrA : ∀ z, T.parent (fA z (SA z).root) = some a)
     (hrB : ∀ z, T.parent (fB z (SB z).root) = some a) :
     T.root ∉ range (Sum.elim (fun x : Σ z, (SA z).ι ↦ fA x.1 x.2)
@@ -453,8 +453,6 @@ theorem IsBubbleLevelTreeOf.sum_eq {L : SphereBubbleTreeLimit e δ η x v g}
     {β : Type*} [AddCommMonoid β] (φ : (OnePoint ℂ → M) → β) :
     ∑ a, φ (u a) =
       φ L.w₀ + (∑ z, ∑ j, φ ((SA z).sphere j) + ∑ z, ∑ j, φ ((SB z).sphere j)) := by
-  have hpA z i j (h : (SA z).parent j = some i) := (hfA z).parent_eq j i h
-  have hpB z i j (h : (SB z).parent j = some i) := (hfB z).parent_eq j i h
   have hAr (z : L.affine.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r) :
       ‖equivRealProdCLM.symm z.val‖ < L.r :=
     (Finset.mem_filter.1 z.property).2
@@ -488,8 +486,9 @@ theorem IsBubbleLevelTreeOf.sum_eq {L : SphereBubbleTreeLimit e δ η x v g}
     exacts [hrA z, hrB z]
   -- The roots of the trees hang from the root of `T` at distinct points.
   have hinj : Function.Injective fun k ↦ f k (S k).root := by
-    have h := injective_sumElim_sigma (fun z ↦ (fA z).injective) (fun z ↦ (fB z).injective) hpA
-      hpB hrA hrB Subtype.val_injective Subtype.val_injective hAr hBr hB0 hwA hwB
+    have h := injective_sumElim_sigma (fun z ↦ (fA z).injective) (fun z ↦ (fB z).injective)
+      (fun z ↦ (hfA z).parent_eq) (fun z ↦ (hfB z).parent_eq) hrA hrB Subtype.val_injective
+      Subtype.val_injective hAr hBr hB0 hwA hwB
     rintro (z | z) (z' | z') hzz
     · cases (h (a₁ := .inl ⟨z, _⟩) (a₂ := .inl ⟨z', _⟩) hzz); rfl
     · cases h (a₁ := .inl ⟨z, _⟩) (a₂ := .inr ⟨z', _⟩) hzz
