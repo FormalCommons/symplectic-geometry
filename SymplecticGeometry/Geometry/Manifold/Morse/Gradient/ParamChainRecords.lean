@@ -84,6 +84,8 @@ points where the piece breaks there, as `Flow.chain_snoc` prolongs a chain.
   `1`, run along broken trajectories.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.mem_paramChains_of_isBrokenEndChainsChart`: for
   the chart of the induction (`BoxChainData.IsGluingTower`), they are chains of the induction.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.readStable_mem_of_isBrokenEndChainsChart`: they
+  enter box `0` at points whose stable reading lies in the base set of the tower.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.`
   `fst_eq_and_snd_snd_zero_fst_eq_of_isBrokenEndChainsChart` and
   `SymplecticGeometry.BoxChainData.IsGluingTower.snd_last_snd_eq_c_of_isBrokenEndChainsChart`:
@@ -1039,6 +1041,26 @@ theorem IsGluingTower.mem_paramChains_of_isBrokenEndChainsChart
   ht.mem_paramChains_of_isPadEndsChart he.le_size he.subset_closedBall he.isPadEndsChart q
 
 variable {D} in
+/-- **The chains of a chart of the chains of the ends enter box `0` over the base set.** Let `P`
+be the chart through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`) over the set
+`S₀` of stable vectors of box `0`, for the data `D'` of `D` with the fields `ρ₀`, `r` and `T`, and
+let `e` be a chart of the chains of the ends of `D'` (`BoxChainData.IsBrokenEndChainsChart`). Then
+the entrance point into box `0` of every chain `e q` has its stable reading in `S₀`. -/
+theorem IsGluingTower.readStable_mem_of_isBrokenEndChainsChart
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀) {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ} {K : Set (D.B n).unstable} {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) :
+    (D.B 0).readStable ((e q : Chains M (n + 1)).2.2 0).1 ∈ S₀ := by
+  rw [(isPadEndsChart_def.1 he.isPadEndsChart q).1]
+  exact ht.readStable_mem_of_mem _ (IsPadEndsChart.mem_cube
+    (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size he.subset_closedBall
+    he.isPadEndsChart q)
+
+variable {D} in
 /-- **At a start with a box, the chains of the ends share their start.** Let `P` be the chart
 through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`) over the base set `{y₀}`,
 for the data `D'` of `D` with the fields `ρ₀`, `r` and `T`, with the entrance disc
@@ -1060,10 +1082,8 @@ theorem IsGluingTower.fst_eq_and_snd_snd_zero_fst_eq_of_isBrokenEndChainsChart {
   have hmem := ht.mem_paramChains_of_isBrokenEndChainsChart he q
   -- The stable reading of the entrance point into box `0` lies in the base set `{y₀}`.
   have hS : (D.B 0).readStable ((e q : Chains M (n + 1)).2.2 0).1 = y₀ := by
-    rw [← mem_singleton_iff, (isPadEndsChart_def.1 he.isPadEndsChart q).1]
-    exact ht.readStable_mem_of_mem _ (IsPadEndsChart.mem_cube
-      (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size he.subset_closedBall
-      he.isPadEndsChart q)
+    rw [← mem_singleton_iff]
+    exact ht.readStable_mem_of_isBrokenEndChainsChart he q
   -- The piece of box `0` is broken, so it enters at the point read from `(y₀, 0)`.
   have hentr := BoxChainData.snd_snd_zero_fst_eq_read_of_mem_paramChains
     ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)
