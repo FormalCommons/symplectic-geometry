@@ -9,7 +9,7 @@ public import Mathlib.CategoryTheory.Adjunction.Mates
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import Mathlib.Topology.IsLocalHomeomorph
-public import SymplecticGeometry.Topology.Sheaves.PullbackComp
+public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
