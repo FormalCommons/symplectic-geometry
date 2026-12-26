@@ -35,6 +35,9 @@ chosen, so it compares two faces that do not contain one another in either order
 ranks. Along every simplex of the subdivision, whose faces form a chain, the rank is strictly
 decreasing (`SymplecticGeometry.PLCell.strictAntiOn_subdivisionRank`): the barycenter of the
 largest face of the chain comes first, as in Tau Ceti's `TauCeti.BarycentricSubdivision.vertex`.
+So a map into a simplex of the subdivision that carries a strictly decreasing function to the
+rank is strictly monotone (`SymplecticGeometry.PLCell.strictMonoOn_of_subdivisionRank_eq`); both
+equivalences of vertices below are strictly monotone on simplices for this reason.
 Tau Ceti's `AbstractSimplicialComplex.orderedBarycentricSubdivision` orders the vertices by the
 linear extension itself, so that there the rank increases along every simplex.
 
@@ -310,6 +313,18 @@ theorem subdivision_lt_iff_subdivisionRank_lt {σ : Finset X.subdivision.triangu
     (hw : w ∈ σ) : v < w ↔ X.subdivisionRank w < X.subdivisionRank v :=
   ((X.strictAntiOn_subdivisionRank hσ).lt_iff_gt hw hv).symm
 
+/-- **A map into the subdivision that keeps a rank is strictly monotone.** Let `φ` map a set `s`
+of a preorder into a simplex `τ` of the subdivision of a cell `X`, and let `r` be strictly
+decreasing on `s` with `X.subdivisionRank (φ v) = r v` on `s`. Then `φ` is strictly monotone on
+`s`, since on `τ` the vertices are ordered by decreasing rank. -/
+theorem strictMonoOn_of_subdivisionRank_eq {α : Type*} [Preorder α] {s : Set α} {r : α → ℕ}
+    (hr : StrictAntiOn r s) {φ : α → X.subdivision.triangulation.ι}
+    (hφ : ∀ v ∈ s, X.subdivisionRank (φ v) = r v) {τ : Finset X.subdivision.triangulation.ι}
+    (hτ : τ ∈ X.subdivision.triangulation.K) (hsτ : Set.MapsTo φ s τ) : StrictMonoOn φ s :=
+  fun v hv w hw hvw => by
+    rw [X.subdivision_lt_iff_subdivisionRank_lt hτ (hsτ hv) (hsτ hw), hφ v hv, hφ w hw]
+    exact hr hv hw hvw
+
 /-! ### Isomorphisms of the subdivisions -/
 
 namespace Iso
@@ -460,13 +475,11 @@ every simplex of the subdivision of `X`, the equivalence `subdivisionVertexEquiv
 strictly monotone: it keeps the rank, and on a simplex the order is that of decreasing rank. -/
 theorem strictMonoOn_subdivisionVertexEquiv {σ : Finset X.subdivision.triangulation.ι}
     (hσ : σ ∈ X.subdivision.triangulation.K) :
-    StrictMonoOn (subdivisionVertexEquiv f e he) σ := by
-  intro v hv w hw hvw
-  have hτ := (map_subdivisionVertexEquiv_mem_subdivision_triangulation_K_iff f e he).mpr hσ
-  have key := (subdivision_lt_iff_subdivisionRank_lt Y hτ (Finset.mem_map_of_mem _ hv)
-    (Finset.mem_map_of_mem _ hw)).mpr
-  simp only [Equiv.coe_toEmbedding, subdivisionRank_subdivisionVertexEquiv] at key
-  exact key <| (subdivision_lt_iff_subdivisionRank_lt X hσ hv hw).mp hvw
+    StrictMonoOn (subdivisionVertexEquiv f e he) σ :=
+  Y.strictMonoOn_of_subdivisionRank_eq (X.strictAntiOn_subdivisionRank hσ)
+    (fun v _ => subdivisionRank_subdivisionVertexEquiv f e he v)
+    ((map_subdivisionVertexEquiv_mem_subdivision_triangulation_K_iff f e he).mpr hσ)
+    fun _ hv => Finset.mem_map_of_mem (subdivisionVertexEquiv f e he).toEmbedding hv
 
 end VertexEquiv
 
@@ -607,14 +620,12 @@ theorem strictMonoOn_subdivisionFaceVertexEquiv
       (X.face s).subdivision.triangulation.K :=
     (X.face s).subdivision.subcomplex_le _ ((map_subdivisionFaceVertexEquiv_mem_subcomplex_iff ⊤
       σ).mpr ((X.subdivision.face s).subcomplex_top.ge hσ))
-  intro v hv w hw hvw
-  refine ((X.face s).subdivision_lt_iff_subdivisionRank_lt hτ
-    (Finset.mem_map_of_mem (X.subdivisionFaceVertexEquiv s).toEmbedding hv)
-    (Finset.mem_map_of_mem (X.subdivisionFaceVertexEquiv s).toEmbedding hw)).mpr ?_
-  exact (subdivisionRank_subdivisionFaceVertexEquiv w).trans_lt
-    (((X.subdivision_lt_iff_subdivisionRank_lt hσ' (Finset.mem_map_of_mem _ hv)
-      (Finset.mem_map_of_mem _ hw)).mp (X.subdivision.strictMono_faceVertexEmb hvw)).trans_eq
-      (subdivisionRank_subdivisionFaceVertexEquiv v).symm)
+  exact (X.face s).strictMonoOn_of_subdivisionRank_eq
+    ((X.strictAntiOn_subdivisionRank hσ').comp_strictMonoOn
+      (X.subdivision.strictMono_faceVertexEmb.strictMonoOn _)
+      fun _ hv => Finset.mem_map_of_mem (X.subdivision.faceVertexEmb s) hv)
+    (fun v _ => subdivisionRank_subdivisionFaceVertexEquiv v) hτ
+    fun _ hv => Finset.mem_map_of_mem (X.subdivisionFaceVertexEquiv s).toEmbedding hv
 
 end Face
 
