@@ -128,6 +128,10 @@ The construction has two steps.
   if the points of a box whose reading lies in the unstable set of `c` are those on the unstable
   factor, then near a point of the open unstable factor, the points of the unstable set are read
   on that factor.
+* `SymplecticGeometry.NegGradientBoxChart.eventually_exists_read_zero_eq_of_mem_stableSet`:
+  dually, if the points of a box whose reading lies in the stable set of `c` are those on the
+  stable factor, then near a point of the open stable factor, the points of the stable set are
+  read on that factor.
 * `SymplecticGeometry.nonempty_negGradientBoxChart`: a `C³` function has a box chart at each of
   its nondegenerate critical points.
 
@@ -1224,6 +1228,36 @@ theorem eventually_exists_read_zero_eq_of_mem_unstableSet {r₁ : ℝ}
     ⟨ball_subset_closedBall hxφ.1, ball_subset_closedBall hxφ.2⟩
   have h1 : B.readStable x = 0 := hU.fst_eq_zero hK (by rwa [hxread])
   exact ⟨_, hK.2, by rw [← h1, hxread]⟩
+
+/-- **Near the open stable factor, the stable set is read on it.** Let the box chart `B` read its
+box of radius `r₁` inside its chart, and let the points of that box whose reading lies in the
+stable set of `c` be those on the stable factor (`NegGradientBoxChart.StableSetOnFactor`). For
+`‖x₀‖ < r₁`, every point near the point read from `(x₀, 0)` that lies in the stable set of `c` is
+read from a point `(x, 0)` with `‖x‖ ≤ r₁`. -/
+theorem eventually_exists_read_zero_eq_of_mem_stableSet {r₁ : ℝ}
+    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
+      B.q.target)
+    (hS : B.StableSetOnFactor r₁)
+    {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) :
+    ∀ᶠ p in 𝓝 (B.read (x₀, 0)), p ∈ (negGradientFlow g hf).stableSet c →
+      ∃ x ∈ closedBall (0 : B.stable) r₁, B.read (x, 0) = p := by
+  have hr : 0 < r₁ := (norm_nonneg _).trans_lt hx₀
+  have h0 : (x₀, (0 : B.unstable)) ∈
+      closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
+    ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self hr.le⟩
+  have hsrc := B.read_mem_source (hread h0)
+  -- The two coordinates of a point near `read (x₀, 0)` are near `(x₀, 0)`.
+  have hball : ball (0 : B.stable) r₁ ×ˢ ball (0 : B.unstable) r₁ ∈ 𝓝 ((x₀, (0 : B.unstable))) :=
+    (isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_zero_iff.2 hx₀, mem_ball_self hr⟩
+  filter_upwards [B.q.open_source.mem_nhds hsrc, B.tendsto_addLEquiv_symm_q_read (hread h0) hball]
+    with p hp hpφ hpS
+  rw [mem_preimage, addLEquiv_symm_q] at hpφ
+  have hpread := B.read_readStable_readUnstable hp
+  have hK : (B.readStable p, B.readUnstable p) ∈
+      closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
+    ⟨ball_subset_closedBall hpφ.1, ball_subset_closedBall hpφ.2⟩
+  have h2 : B.readUnstable p = 0 := hS.snd_eq_zero hK (by rwa [hpread])
+  exact ⟨_, hK.1, by rw [← h2, hpread]⟩
 
 end RiemannianBundle
 
