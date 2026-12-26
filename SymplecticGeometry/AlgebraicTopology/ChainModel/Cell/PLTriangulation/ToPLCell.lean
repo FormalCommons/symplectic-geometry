@@ -208,36 +208,24 @@ variable (X) in
 theorem toPLCell_refl : (refl X).toPLCell = X :=
   (rfl)
 
-/-! ### PL triangulations of the cell triangulated by a PL triangulation -/
+/-! ### PL triangulations of the cell triangulated by a PL triangulation
 
-/-- A PL triangulation `S` of the cell triangulated by a PL triangulation `T` of `X`, read as a PL
-triangulation of `X`: the triangulation and subcomplexes of `S`. The identity of `X` is piecewise
-linear from the triangulation of `X` to that of `S`, as the composite of the identities from `X`
-to `T` and from `T` to `S`. The cell that it triangulates is that of `S`
-(`SymplecticGeometry.PLCell.PLTriangulation.toPLCell_trans`). -/
-@[expose]
-def trans (S : T.toPLCell.PLTriangulation) : X.PLTriangulation where
-  triangulation := S.triangulation
-  isPLMap_id := S.isPLMap_id.comp T.isPLMap_id
-  subcomplex := S.subcomplex
-  subcomplex_le := S.subcomplex_le
-  stratum_le_iff := S.stratum_le_iff
-
-/-- The triangulation of `T.trans S` is that of `S`. -/
-@[simp]
-theorem trans_triangulation (S : T.toPLCell.PLTriangulation) :
-    (T.trans S).triangulation = S.triangulation :=
-  (rfl)
-
-/-- The subcomplex of a stratum in `T.trans S` is its subcomplex in `S`. -/
-@[simp]
-theorem trans_subcomplex (S : T.toPLCell.PLTriangulation) (s : X.Idx) :
-    (T.trans S).subcomplex s = S.subcomplex s :=
-  (rfl)
+A PL triangulation `S` of the cell `T.toPLCell` is a PL triangulation `T.trans S` of `X`
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.trans`). -/
 
 /-- The cell triangulated by `T.trans S` is the cell triangulated by `S`. -/
-theorem toPLCell_trans (S : T.toPLCell.PLTriangulation) : (T.trans S).toPLCell = S.toPLCell :=
+theorem toPLCell_trans (S : T.toPLCell.PLTriangulation) :
+    PLTriangulation.toPLCell (T.trans S) = S.toPLCell :=
   (rfl)
+
+/-- The isomorphism from `X` to the cell triangulated by `T.trans S` is the composite of the
+isomorphisms from `X` to the cell triangulated by `T` and from that cell to the cell triangulated
+by `S`. -/
+theorem isoToPLCell_trans (S : T.toPLCell.PLTriangulation) :
+    PLTriangulation.isoToPLCell (T.trans S) = T.isoToPLCell ≫ S.isoToPLCell :=
+  ConcreteCategory.hom_ext _ _ fun x => (isoToPLCell_apply _ x).trans <|
+    ((congrArg S.isoToPLCell (isoToPLCell_apply T x)).trans (isoToPLCell_apply S _)).symm.trans
+      (ConcreteCategory.comp_apply _ _ x).symm
 
 end PLTriangulation
 

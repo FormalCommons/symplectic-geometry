@@ -54,8 +54,12 @@ need not be ordered.
 
 * `SymplecticGeometry.MFSet.Triangulation.faceIso_apply_coe`: the face identifications of the
   triangulated cells map points as those of `Y` do.
-* `SymplecticGeometry.MFSet.Triangulation.subdivision_faceIso`: the face identifications of the
-  subdivision are the subdivisions of those of the triangulation, after `subdivisionFaceIso`.
+* `SymplecticGeometry.MFSet.Triangulation.ext`: a triangulation is determined by its PL
+  triangulations of the cells.
+* `SymplecticGeometry.MFSet.Triangulation.subdivision_cellIso`,
+  `SymplecticGeometry.MFSet.Triangulation.subdivision_faceIso`: the isomorphisms to the cells of
+  the subdivision are those of the triangulation followed by `subdivisionIso`, and its face
+  identifications are the subdivisions of those of the triangulation, after `subdivisionFaceIso`.
 * `SymplecticGeometry.MFSet.Triangulation.isOrdered_subdivision`: the subdivision of a
   triangulation is ordered.
 
@@ -157,6 +161,19 @@ theorem faceIso_apply_coe (i : Y.ι) (s : (Y.cell i).Idx) (x : (τ.cell i).face 
     (τ.faceIso i s x : Y.cell (Y.faceIdx i s)) = Y.faceIso i s ⟨x.val, x.property⟩ :=
   triangulatedFaceIso_apply _ i s x
 
+/-- A triangulation of an MF-set is determined by its PL triangulations of the cells: the
+equivalences of vertices are then fixed, since only one map of vertices realizes a face
+identification (`SymplecticGeometry.PLCell.Iso.vertexMap_unique`). -/
+@[ext]
+theorem ext {τ τ' : Y.Triangulation} (h : τ.plTriangulation = τ'.plTriangulation) : τ = τ' := by
+  cases τ with | mk T e he
+  cases τ' with | mk T' e' he'
+  obtain rfl : T = T' := h
+  obtain rfl : e = e' := funext fun i => funext fun s => Equiv.ext fun v => DFunLike.congr_fun
+    (PLCell.Iso.vertexMap_unique (φ := (e i s).toEmbedding) (ψ := (e' i s).toEmbedding)
+      (triangulatedFaceIso T i s) (he i s) (he' i s)) v
+  rfl
+
 /-- A triangulation of an MF-set is **ordered** when each equivalence of vertices that realizes a
 face identification is strictly monotone on every simplex of the triangulation of the face. -/
 def IsOrdered : Prop :=
@@ -197,16 +214,6 @@ theorem triangulatedFaceIso_subdivisionPLTriangulation_apply (i : Y.ι) (s : (Y.
         (faceIso_apply_coe τ i s _).symm.trans
           (PLCell.Iso.subdivision_apply_of_subdivision _ _).symm
 
-/-- The face identifications of the subdivision of `τ`, read between the subdivided cells, are
-the isomorphisms from the face of a subdivided cell to the subdivision of the face, followed by
-the subdivisions of the face identifications of `τ`. -/
-theorem triangulatedFaceIso_subdivisionPLTriangulation (i : Y.ι) (s : (Y.cell i).Idx) :
-    triangulatedFaceIso τ.subdivisionPLTriangulation i s =
-      (τ.cell i).subdivisionFaceIso s ≫ PLCell.Iso.subdivision (τ.faceIso i s) :=
-  ConcreteCategory.hom_ext _ _ fun x =>
-    (τ.triangulatedFaceIso_subdivisionPLTriangulation_apply i s x).trans
-      (ConcreteCategory.comp_apply _ _ x).symm
-
 /-- The **subdivision of a triangulation** `τ` of an MF-set: each cell is triangulated by the
 barycentric subdivision of the triangulation that `τ` chooses (`PLCell.subdivision`). The face
 identification at `s` is realized by the equivalence of the vertices of the face of the subdivided
@@ -242,6 +249,12 @@ theorem subdivision_plTriangulation (i : Y.ι) :
 theorem subdivision_cell (i : Y.ι) : τ.subdivision.cell i = (τ.cell i).subdivision :=
   (rfl)
 
+/-- The isomorphism from `Y.cell i` to the cell triangulated by the subdivision of `τ` is the
+isomorphism to `τ.cell i`, followed by the isomorphism from `τ.cell i` to its subdivision. -/
+theorem subdivision_cellIso (i : Y.ι) :
+    τ.subdivision.cellIso i = τ.cellIso i ≫ (τ.cell i).subdivisionIso :=
+  (PLCell.PLTriangulation.isoToPLCell_trans _ _).trans (by rw [PLCell.subdivisionIso_def])
+
 /-- The equivalence of vertices that realizes a face identification of the subdivision of `τ` is
 `subdivisionFaceVertexEquiv`, followed by the subdivision of that of `τ`. -/
 theorem subdivision_vertexEquiv (i : Y.ι) (s : (Y.cell i).Idx) :
@@ -256,7 +269,9 @@ identifications of `τ`. -/
 theorem subdivision_faceIso (i : Y.ι) (s : (Y.cell i).Idx) :
     τ.subdivision.faceIso i s =
       (τ.cell i).subdivisionFaceIso s ≫ PLCell.Iso.subdivision (τ.faceIso i s) :=
-  τ.triangulatedFaceIso_subdivisionPLTriangulation i s
+  ConcreteCategory.hom_ext _ _ fun x =>
+    (τ.triangulatedFaceIso_subdivisionPLTriangulation_apply i s x).trans
+      (ConcreteCategory.comp_apply _ _ x).symm
 
 /-- **The subdivision of a triangulation is ordered.** Along a simplex of a subdivided cell the
 vertices are ordered by decreasing rank, and both `subdivisionFaceVertexEquiv` and the

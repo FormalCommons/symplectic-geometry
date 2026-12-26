@@ -20,7 +20,9 @@ is onto, a finite set of vertices of `X` is a face of the triangulating complex 
 when its image is a face of that of `Y`, and a finite set of vertices lies in the subcomplex of a
 stratum `s`, or in its boundary subcomplex, exactly when its image lies in that of `e.idxIso s`.
 So `φ` is a simplicial map (`SymplecticGeometry.PLCell.Iso.vertexSimplicialMap`) that maps these
-subcomplexes into each other.
+subcomplexes into each other. It is the only map of vertices that realizes `e`
+(`SymplecticGeometry.PLCell.Iso.vertexMap_unique`), since the point at a vertex `v` goes to the
+point at `φ v`.
 
 When the map of vertices is an equivalence `e'`, its inverse realizes the inverse of `e`, the
 composite of two such equivalences realizes the composite of the isomorphisms, and `σ ↦ e' '' σ`
@@ -55,7 +57,9 @@ These facts concern only the cells and their triangulations, not orientations or
 
 * `SymplecticGeometry.PLCell.Iso.support_e_symm_apply_eq_map`: the barycentric support of `e x`
   is the image under `φ` of that of `x`.
-* `SymplecticGeometry.PLCell.Iso.vertexMap_surjective`: `φ` is onto.
+* `SymplecticGeometry.PLCell.Iso.vertexMap_surjective`,
+  `SymplecticGeometry.PLCell.Iso.vertexMap_unique`: `φ` is onto, and it is the only map of
+  vertices that realizes `e`.
 * `SymplecticGeometry.PLCell.Iso.map_mem_triangulation_K_iff`: `φ` matches the faces of the
   triangulating complexes.
 * `SymplecticGeometry.PLCell.Iso.map_mem_subcomplex_iff`,
@@ -133,6 +137,17 @@ theorem vertexMap_surjective : Function.Surjective φ := by
   rw [IsIso.inv_hom_id_apply, hp] at hmap
   obtain ⟨v, -, hv⟩ := Finset.mem_map.mp (hmap ▸ Finset.mem_singleton_self y)
   exact ⟨v, hv⟩
+
+/-- A map of vertices that realizes `e` is unique: it sends a vertex `v` to the vertex at which
+`e` puts the point at `v`. -/
+theorem vertexMap_unique {ψ : X.triangulation.ι ↪ Y.triangulation.ι}
+    (hψ : ∀ x, (Y.triangulation.e.symm (e x)).val =
+      Finsupp.mapDomain ψ (X.triangulation.e.symm x).val) : φ = ψ :=
+  Function.Embedding.ext fun v => by
+    obtain ⟨x, hx, -⟩ := X.exists_support_eq (X.triangulation.K.singleton_mem v)
+    have h := (support_e_symm_apply_eq_map e hφ x).symm.trans (support_e_symm_apply_eq_map e hψ x)
+    rw [hx, Finset.map_singleton, Finset.map_singleton] at h
+    exact Finset.singleton_injective h
 
 /-- If a map of vertices `φ` realizes `e`, it maps a finite set of vertices `σ` of `X` into the
 subcomplex of `t = e.idxIso s` exactly when `σ` lies in the subcomplex of `s`. -/
