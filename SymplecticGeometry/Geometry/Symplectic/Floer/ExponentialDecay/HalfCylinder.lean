@@ -445,15 +445,7 @@ theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_f
   obtain ⟨ρ, hρ, κ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω⟩ :=
     hω.isClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq (imInnerSymplecticForm F)
       (γ := γ.val) (Φ := ψ) hγp hψ.periodic hψ.contMDiff
-      (fun t ↦ by
-        obtain ⟨e, he⟩ := hψ.isInvertible t
-        rw [← he]
-        exact e.bijective)
-      (fun t v w ↦ by
-        have h := hψ.isSymplecticFrame.apply_apply t v w
-        -- `h` reads `ψ t` through `toContinuousLinearEquiv`, into the tangent space
-        exact (congrArg₂ (ω.eval₂ (γ.val t)) ((hψ.isInvertible t).toContinuousLinearEquiv_apply v)
-          ((hψ.isInvertible t).toContinuousLinearEquiv_apply w)).symm.trans h)
+      (fun t ↦ (hψ.isInvertible t).bijective) hψ.eval₂_apply_apply
   obtain ⟨a, v, hvs, hvp, hvκ, hdec⟩ :=
     exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop hω hH hHper
       hJ₀.tames hu hu1 hfl γ hlim hnd hψ hκ hκper hκγ hκψ hκinj hκω hρ le_rfl
