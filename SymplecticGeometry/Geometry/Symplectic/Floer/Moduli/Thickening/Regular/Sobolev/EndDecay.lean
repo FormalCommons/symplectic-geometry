@@ -93,7 +93,7 @@ theorem eventually_floerOperator_cylinderMap_eq_zero_atTop :
   filter_upwards [x.eventually_forall_cylinderPerturbation_eq_zero_atTop i] with s hs t
   have h0 := x.cylinderOperatorOfTerms_eq_zero i (s, t)
   rwa [TrajectoryDomain.cylinderOperatorOfTerms_of_forall_eq_zero _ _ _ _ _ _
-    fun α ↦ hs α t _ _, ← PreTrajectory.cylinderMap_def] at h0
+    fun α ↦ hs α t _ _] at h0
 
 /-- **Floer's equation near the negative end.** For `s` small enough, the map of the cylinder `i`
 solves Floer's equation for the structure and the Hamiltonian of its flow line at every `(s, t)`:
@@ -105,7 +105,7 @@ theorem eventually_floerOperator_cylinderMap_eq_zero_atBot :
   filter_upwards [x.eventually_forall_cylinderPerturbation_eq_zero_atBot i] with s hs t
   have h0 := x.cylinderOperatorOfTerms_eq_zero i (s, t)
   rwa [TrajectoryDomain.cylinderOperatorOfTerms_of_forall_eq_zero _ _ _ _ _ _
-    fun α ↦ hs α t _ _, ← PreTrajectory.cylinderMap_def] at h0
+    fun α ↦ hs α t _ _] at h0
 
 /-- **Floer's equation for the data of the vertex near the positive end.** Near `s = ∞`, the map
 of the cylinder `i` solves Floer's equation for the data `(σ.vertexJ v, -σ.vertexH v)` of the
