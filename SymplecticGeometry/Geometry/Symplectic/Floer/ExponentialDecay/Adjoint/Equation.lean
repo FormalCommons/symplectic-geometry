@@ -206,7 +206,7 @@ theorem reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero
 
 /-- **`C¹` weak annihilators on the cylinder solve the reflected adjoint equation.** Let `a` be a
 continuous coefficient field on jets with principal part `b + i c` and of period one in `t`, and
-let `η` be a `C¹` map of period one in `t` with `∫ Re ⟪η, a (jet ξ)⟫ = 0` over the strip
+let `η` be `C¹` and periodic in `t` with period one, with `∫ Re ⟪η, a (jet ξ)⟫ = 0` over the strip
 `ℝ × [0, 1]` for every test section `ξ` of the cylinder. Then `η ∘ ρ`, for `ρ (s, t) = (-s, t)`,
 solves the equation of the reflected adjoint field `a†` of `a`: `a† z (jet (η ∘ ρ) z) = 0` for
 every `z`. -/
