@@ -94,9 +94,10 @@ trees `S a` of the children of `t` at the leaves of the trees `Rn` spliced into 
 * has as root the image of the root of `T`;
 * has attached spheres;
 * has at least two children at every level other than its root with a constant sphere;
-* has the tree `S k` of every child `k` of `s` or of `t` as a full subtree, by an embedding
-  `ι k` that keeps the bubbling points of the levels other than the root of `S k`, carries the
-  spheres `V k`, and does not send the root of `S k` to the root of the new tree;
+* has the tree `S k` of every child `k` of `s` or of `t` as a full subtree
+  (`IsFullSubtreeEmbedding`), by an embedding `ι k` that keeps the bubbling points of the levels
+  other than the root of `S k` and carries the spheres `V k`, and that does not send the root of
+  `S k` to the root of the new tree;
 * has as the sum over its spheres of a function `f` that vanishes on constant maps the sum over
   the spheres of `T` plus the sums over the spheres of the `S k` for `k` in `s` or in `t`;
 * has only spheres with a property `P` of maps that holds for every constant map, every sphere
@@ -215,18 +216,11 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
                   Option.some X}) ∧
             (∃ ι : ∀ k : {k // k ∈ s ∨ k ∈ t},
                 (S k).ι ↪ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).ι,
-              (∀ (k : {k // k ∈ s ∨ k ∈ t}) j j', (S k).parent j = Option.some j' →
-                (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).parent (ι k j) =
-                  Option.some (ι k j')) ∧
-              (∀ (k : {k // k ∈ s ∨ k ∈ t}) j r,
-                (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).parent r =
-                  Option.some (ι k j) →
-                ∃ j', (S k).parent j' = Option.some j ∧ r = ι k j') ∧
-              (∀ (k : {k // k ∈ s ∨ k ∈ t}) j, j ≠ (S k).root →
-                (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).w (ι k j) = (S k).w j) ∧
-              (∀ (k : {k // k ∈ s ∨ k ∈ t}) j,
-                replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
-                  (fun a : t ↦ V a) (ι k j) = V k j) ∧
+              (∀ k : {k // k ∈ s ∨ k ∈ t},
+                (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).IsFullSubtreeEmbedding
+                  (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
+                    (fun a : t ↦ V a))
+                  (S k) (V k) (ι k)) ∧
               ∀ k : {k // k ∈ s ∨ k ∈ t},
                 ι k (S k).root ≠ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root) ∧
             (∀ {β : Type u} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
@@ -281,12 +275,10 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   · refine k3 (fun b ↦ hVS b) (fun a ↦ hVS a) X fun c hc ↦ huS c ?_
     rintro rfl
     exact hX (hroot.trans hc).symm
-  · obtain ⟨ι, hι, hιr⟩ := exists_embedding_spliceAllNeckTrees U V ιS hH.inr
+  · exact exists_embedding_spliceAllNeckTrees U V ιS hH.inr
       (fun b j ⟨a, ha⟩ ↦ hH.inr_ne_inl b j (nt a) ha.symm) fun b ↦ by
         rw [hH.root_eq]
         exact hH.inr_ne_inl b _ _
-    exact ⟨ι, fun k ↦ (hι k).parent_eq, fun k ↦ (hι k).exists_eq_of_parent_eq_some,
-      fun k ↦ (hι k).w_eq, fun k ↦ (hι k).sphere_eq, hιr⟩
   · exact k4 f hf
   · -- Count the spheres without `P`: `T` and the trees `S k` have none, so neither has the sum.
     -- The sum lives in the universe `u`, so count in `ULift ℕ` and come down to `ℕ`; the map

@@ -1,0 +1,106 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Basic
+
+/-!
+# Several trees of spheres joined under a constant root level
+
+Let `S k`, for `k` in a finite type `κ` with at least two elements, be trees of bubble levels
+carrying attached spheres `V k`, every constant level of which has at least two children, and whose
+root spheres all take the same value `m` at `∞`. Then the trees `S k` can be hung, at pairwise
+distinct points, from a new root level whose sphere is the constant map `m`. The result is again a
+tree of attached spheres whose constant levels have at least two children (the new root has one
+child for each `k`), each `S k` sits in it as a full subtree, and a sum over its spheres of a
+function that vanishes on constant maps is the sum of the sums over the spheres of the trees `S k`.
+
+In the limit of a sequence of Floer trajectories, this places the trees of the children of a sphere
+component whose nodes on the component tend to `∞`: their root spheres take one value there.
+
+The tree is `SymplecticGeometry.Floer.BubbleLevelTree.hang` applied to the tree
+`SymplecticGeometry.Floer.BubbleLevelTree.single` with one level and the constant sphere `m`, at
+pairwise distinct points, so that no tree of constant levels is needed where several points meet.
+
+## Main results
+
+* `SymplecticGeometry.Floer.BubbleLevelTree.exists_join_const_root`: the trees `S k` joined under
+  a new root level with the constant sphere `m`.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  the proof of Theorem 5.3.1.
+-/
+
+public section
+
+open Function
+open scoped OnePoint
+open Complex (equivRealProdCLM)
+
+namespace SymplecticGeometry.Floer.BubbleLevelTree
+
+variable {M : Type*}
+
+/-- **Trees of spheres joined under a constant root level.** Let `S k`, for `k` in a finite type
+`κ` with at least two elements, be trees with attached spheres `V k`, every level of which with a
+constant sphere has at least two children, and whose root spheres all take the value `m` at `∞`.
+Then there are a tree `R` pinned at `w₀`, with spheres `U`, and embeddings `ι k` of the levels of
+the trees `S k`, such that:
+
+* the root sphere of `R` is the constant map `m`;
+* the spheres `U` are attached;
+* every level of `R` with a constant sphere has at least two children;
+* each `S k` is a full subtree of `R` through `ι k`, with its spheres;
+* a sum over the spheres of `R` of a function `F` that vanishes on constant maps is the sum over
+  `k` of the sums over the spheres of `S k`. -/
+theorem exists_join_const_root (w₀ : ℝ × ℝ) {κ : Type} [Fintype κ] (hκ : 2 ≤ Nat.card κ)
+    (S : κ → BubbleLevelTree 0) {V : ∀ k, (S k).ι → OnePoint ℂ → M} (m : M)
+    (hV : ∀ k, (S k).IsAttached (V k)) (hVm : ∀ k, V k (S k).root ∞ = m)
+    (hstab : ∀ k j, (∀ z z', V k j z = V k j z') →
+      2 ≤ Nat.card {r // (S k).parent r = some j}) :
+    ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M) (ι : ∀ k, (S k).ι ↪ R.ι),
+      U R.root = (fun _ ↦ m) ∧ R.IsAttached U ∧
+      (∀ x, (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
+      (∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k)) ∧
+      ∀ {β : Type*} [AddCommMonoid β] (F : (OnePoint ℂ → M) → β), (∀ m, F (fun _ ↦ m) = 0) →
+        ∑ x, F (U x) = ∑ k, ∑ j, F (V k j) := by
+  -- The trees hang at pairwise distinct points of the real axis.
+  let q : κ → ℝ × ℝ := fun k ↦ (((Fintype.equivFin κ k : ℕ) : ℝ), 0)
+  have hq : Injective q := fun k k' h ↦ (Fintype.equivFin κ).injective
+    (Fin.ext (Nat.cast_injective (congrArg Prod.fst h)))
+  -- So no point is the image of two of them, and no tree of constant levels is needed.
+  have hP (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) : False :=
+    (Finite.card_le_one_iff_subsingleton.2
+      ⟨fun a b ↦ Subtype.ext (hq (a.property.trans b.property.symm))⟩).not_gt p.property
+  have hqw : ∀ b j, (single w₀).parent j = some () → (single w₀).w j ≠ q b :=
+    fun _ _ h ↦ by simp at h
+  let P (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) : BubbleLevelTree p.val := (hP p).elim
+  let e (p) : {b // q b = p.val} ↪ (P p).ι := (hP p).elim
+  have hl : ∀ p b, e p b ≠ (P p).root := fun p ↦ (hP p).elim
+  have hleaf : ∀ p b r, (P p).parent r ≠ some (e p b) := fun p ↦ (hP p).elim
+  have H := isHangEmbedding_hang (P := P) (e := e) (hl := hl) (hleaf := hleaf) (hqw := hqw)
+    (isAttached_const (single w₀) m) hV hVm
+  refine ⟨_, _, _, ?_, H.isAttached, fun x hx ↦ ?_, H.inr, fun F hF ↦ ?_⟩
+  · rw [H.root_eq]
+    exact H.inl.sphere_eq ()
+  · by_cases hxr : x = (single w₀).hangInl () q hqw S P e hl hleaf ()
+    · -- The new root has the root of every tree `S k` as a child.
+      subst hxr
+      refine hκ.trans (Nat.card_le_card_of_injective
+        (fun k ↦ ⟨_, hang_parent_hangInr_root_of_forall _ _ _ _ _ _ _ _ _ (b := k)
+          fun _ h ↦ hq h⟩) fun k k' h ↦ ?_)
+      exact ((hangInr_inj _ _ _ _ _ _ _ _ _).1 (congrArg Subtype.val h)).1
+    · exact two_le_natCard_hang_of_hangSphere_eq (fun p ↦ (hP p).elim) x
+        (fun ⟨⟩ ha ↦ (hxr ha.symm).elim) hstab hx
+  · rw [sum_hangSphere F hF]
+    simp [hF]
+
+end SymplecticGeometry.Floer.BubbleLevelTree
+
+end
