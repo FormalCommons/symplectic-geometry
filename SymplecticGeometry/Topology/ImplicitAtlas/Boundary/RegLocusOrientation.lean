@@ -31,6 +31,9 @@ Definition A.6.2) of the two, compatibly with the actions of `Γ_I`.
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusDim_boundaryAtlas`: the regular locus of the boundary
   atlas has dimension `regLocusDim I - 1`.
 * `TauCeti.ImplicitAtlasWithBoundary.interior_regLocus_boundaryAtlas`: it has no manifold boundary.
+* `TauCeti.ImplicitAtlasWithBoundary.halfSpaceFunctionalOrZero_regLocusDim_ne_zero`: the
+  regular locus of the boundary atlas has points only where `regLocusDim I ≠ 0`, which gives the
+  hypothesis of the next item from a point.
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryHomeomorph`: the homeomorphism of `∂X_I^reg`
   onto the regular locus of the boundary atlas, `x ↦ x`, from
   `TauCeti.ImplicitAtlasWithBoundary.isOpenEmbedding_regLocusBoundaryInclusion` and
@@ -108,6 +111,19 @@ theorem boundary_halfSpaceModelWithCorners_regLocus (I : Finset A)
         (𝒜.regLocus I) =
       (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)).boundary (𝒜.regLocus I) := by
   rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero]
+
+/-- The regular locus of the boundary atlas at `I` has a point only if
+`halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero: its points are those of the manifold
+boundary of `X_I^reg` (`range_regLocusBoundaryInclusion`), which is empty in dimension `0`. -/
+theorem halfSpaceFunctionalOrZero_regLocusDim_ne_zero (I : Finset A)
+    (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) :
+    halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0 := by
+  let := 𝒜.regLocusChartedSpace I
+  have hy : (y : 𝒜.boundary I) ∈ 𝒜.boundaryAtlas.regLocus I := by
+    simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using y.property
+  obtain ⟨x, -⟩ := (𝒜.range_regLocusBoundaryInclusion I).symm ▸ hy
+  exact halfSpaceFunctionalOrZero_ne_zero_iff.2
+    (ne_zero_of_mem_boundary_modelWithCornersHalfSpaceOrSelf x.property)
 
 /-- **The boundary of `X_I^reg` is the regular locus of the boundary atlas.** Where
 `f = halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, the homeomorphism of the manifold

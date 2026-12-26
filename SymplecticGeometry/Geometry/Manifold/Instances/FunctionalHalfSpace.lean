@@ -412,6 +412,13 @@ theorem halfSpaceFunctionalOrZero_succ_ne_zero (m : ℕ) :
   rw [halfSpaceFunctionalOrZero_succ]
   exact euclideanHalfSpaceFunctional_ne_zero (m + 1)
 
+/-- The functional is nonzero exactly in positive dimension. -/
+theorem halfSpaceFunctionalOrZero_ne_zero_iff {n : ℕ} :
+    halfSpaceFunctionalOrZero.{w} n ≠ 0 ↔ n ≠ 0 := by
+  cases n with
+  | zero => simp
+  | succ m => simpa using halfSpaceFunctionalOrZero_succ_ne_zero m
+
 /-- The model space of dimension `n`: the half-space `{x | 0 ≤ x 0}` of
 `ULift (EuclideanSpace ℝ (Fin n))` for `n ≥ 1`, and all of it for `n = 0`. -/
 abbrev HalfSpaceOrSelf (n : ℕ) : Type w :=
