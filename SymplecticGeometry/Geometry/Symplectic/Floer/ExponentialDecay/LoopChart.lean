@@ -168,6 +168,9 @@ proof follows that of Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.perturbe
   Ceti's `ContDiffOn.exists_contDiff_eventually_eq_prod_univ` and applies the conjugacy above,
   for the cut-off field, to the constant orbit `z`.
 
+The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999]

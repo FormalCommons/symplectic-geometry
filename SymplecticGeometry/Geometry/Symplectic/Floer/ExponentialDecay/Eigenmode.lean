@@ -44,6 +44,9 @@ for `W^{1,2}` trajectories, almost everywhere; here the equation holds at every 
 The expansion of the slices in eigenvectors of the asymptotic operator, and the scalar equations
 of their coefficients, are the starting point of the decay estimates of Robbin–Salamon and Salamon.
 
+No copy of Salamon's lectures [Salamon1999] that is legally free to read was found, so nothing
+in this file was compared with them.
+
 ## References
 
 * [J. Robbin, D. Salamon, *Asymptotic behaviour of holomorphic strips*, Ann. Inst. H. Poincaré
