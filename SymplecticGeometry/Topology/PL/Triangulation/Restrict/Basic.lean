@@ -61,6 +61,8 @@ glue along such pieces (`Geometry.SimplicialComplex.isPLOn_of_space_cover`).
 * `OrderedTriangulation.realizes_restrict_val`: the inclusion of vertices realizes the inclusion
   `A → M`.
 * `OrderedTriangulation.isPLMap_restrict_val`: the inclusion `A → M` is piecewise linear.
+* `OrderedTriangulation.realizes_restrict_inclusion`: the inclusion of vertices realizes the
+  inclusion between the restrictions to nested subcomplexes.
 * `OrderedTriangulation.isPLMap_restrict_inclusion`: the inclusion between the restrictions to
   nested subcomplexes is piecewise linear.
 * `OrderedTriangulation.isPLMap_restrict_right_iff`: a map into `A` is piecewise linear into the
@@ -175,17 +177,24 @@ to `s`. -/
 theorem isPLMap_restrict_val : (s.restrict P hP A hA).IsPLMap s Subtype.val :=
   (s.realizes_restrict_val hP hA).isPLMap
 
+/-- **The inclusion of vertices realizes the inclusion between nested restrictions.** For
+subcomplexes `P` and `Q` of `s.K` such that every vertex of `P` is a vertex of `Q`, and sets
+`A ⊆ B` of points supported on them, the inclusion of the vertices of `P` into those of `Q`
+realizes the inclusion of `A` into `B`, for the restrictions of `s` to `P` and to `Q`. -/
+theorem realizes_restrict_inclusion (hV : P.vertices ⊆ Q.vertices) (hAB : A ⊆ B) :
+    (s.restrict P hP A hA).Realizes (s.restrict Q hQ B hB) (Set.inclusion hV)
+      (Set.inclusion hAB) :=
+  Realizes.of_comp Subtype.val_injective (s.realizes_restrict_val hQ hB) <| by
+    rw [Set.val_comp_inclusion, Set.val_comp_inclusion]
+    exact s.realizes_restrict_val hP hA
+
 /-- For subcomplexes `P ≤ Q` of `s.K` and the sets `A ⊆ B` of points supported on them, the
 inclusion of `A` into `B` is piecewise linear from the restriction of `s` to `P` to that to
 `Q`. -/
 theorem isPLMap_restrict_inclusion (hPQ : P ≤ Q) (hAB : A ⊆ B) :
-    (s.restrict P hP A hA).IsPLMap (s.restrict Q hQ B hB) (Set.inclusion hAB) := by
-  have hV := PreAbstractSimplicialComplex.vertices_mono hPQ
-  refine (realizes_iff_forall_realization (g := Set.inclusion hV)).mpr (fun y => ?_) |>.isPLMap
-  apply Finsupp.mapDomain_injective Subtype.val_injective
-  rw [restrict_e_symm_val, Set.coe_inclusion hAB, symm_restrict_e_val]
-  exact (congrArg (Finsupp.mapDomain · (y.val : P.vertices →₀ ℝ))
-    (Set.val_comp_inclusion hV)).symm.trans Finsupp.mapDomain_comp
+    (s.restrict P hP A hA).IsPLMap (s.restrict Q hQ B hB) (Set.inclusion hAB) :=
+  (s.realizes_restrict_inclusion hP hQ hA hB
+    (PreAbstractSimplicialComplex.vertices_mono hPQ) hAB).isPLMap
 
 /-- The barycentric coordinates of a point `x` of `A` for the restriction of `s` to `P` are those
 of `x` for `s`, at the vertices of `P`. -/

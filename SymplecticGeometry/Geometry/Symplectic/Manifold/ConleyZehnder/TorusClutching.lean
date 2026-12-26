@@ -27,10 +27,11 @@ torus. Let `χ` and `χ'` be symplectic frames of the tangent bundle along `u` a
 square, with a symplectic model `(W, ω₀)`, periodic in `t` and equal along `s = 0`. The maps and
 the frames need only be continuous.
 
-The main result,
-`TauCeti.SmoothTwoForm.IsSymplecticFrame.maslovIndex_transitionLoop_eq_torusClutchingNumber`,
-says that the Maslov index of the change of frame `t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge
-`s = 1` (`TauCeti.SmoothTwoForm.transitionLoop`) is the torus clutching number of the tangent
+The Maslov index of the change of frame `t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge `s = 1`
+(`TauCeti.SmoothTwoForm.transitionLoop`) is
+`TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex`. The main result,
+`TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex_eq_torusClutchingNumber`,
+says that it is the torus clutching number of the tangent
 bundle on `T`, `+ c₁(T)` with this orientation of the torus, for every almost complex structure
 tamed by `σ`. This is the change-of-frame term of
 `TauCeti.SmoothTwoForm.frameConleyZehnderIndex_eq_add_maslovIndex` for frames that come from
@@ -64,9 +65,14 @@ the frames are unitary frames chosen there and agree along `s = 1`, and the fram
 `TauCeti.torusClutchingNumber_mul_two_pi_eq_of_rectangleTrans`. Here the frames agree along
 `s = 0`, and the gluing is the mirror statement of that lemma.
 
+## Main definitions
+
+* `TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex`: the Maslov index of the change of
+  frame along the edge `s = 1`.
+
 ## Main results
 
-* `TauCeti.SmoothTwoForm.IsSymplecticFrame.maslovIndex_transitionLoop_eq_torusClutchingNumber`:
+* `TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex_eq_torusClutchingNumber`:
   the change of frame at the free end has Maslov index the torus clutching number.
 
 The references are those of Tau Ceti's `Torus.lean`; this file was not compared with them.
@@ -184,16 +190,53 @@ namespace SmoothTwoForm
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
   {ω₀ : SymplecticForm W}
 
+/-- The Maslov index of the change of frame `t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge `s = 1` of
+the unit square (`TauCeti.SmoothTwoForm.transitionLoop`). Here `χ` and `χ'` are symplectic frames
+with model `(W, ω₀)` along maps `g` and `g'` of the unit square, periodic in `t`, and `g` and `g'`
+agree along that edge; both frames are read along `t ↦ g (1, t)`. -/
+def IsSymplecticFrame.edgeMaslovIndex [FiniteDimensional ℝ E]
+    {g g' : unitInterval × unitInterval → M}
+    {χ : ∀ z, W ≃L[ℝ] TangentSpace I (g z)} {χ' : ∀ z, W ≃L[ℝ] TangentSpace I (g' z)}
+    (hχ : IsSymplecticFrame σ ω₀ g χ) (hχ' : IsSymplecticFrame σ ω₀ g' χ')
+    (hper : ∀ s v, χ (s, 1) v = χ (s, 0) v) (hper' : ∀ s v, χ' (s, 1) v = χ' (s, 0) v)
+    (hend : ∀ t : unitInterval, g (1, t) = g' (1, t)) : ℤ :=
+  ω₀.maslovIndex
+    (transitionLoop (γ := fun t : unitInterval ↦ g (1, t)) (χ := fun t ↦ χ (1, t))
+      (χ' := fun t ↦ χ' (1, t))
+      ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl).continuous
+      ((hχ'.comp (Continuous.prodMk_right 1)).congr hend).continuous
+      (trans_symm_zero_eq_trans_symm_one (χ := fun t ↦ χ (1, t)) (χ' := fun t ↦ χ' (1, t))
+        (fun v ↦ (hper 1 v).symm) fun v ↦ (hper' 1 v).symm))
+    (apply_transitionLoop_apply ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl)
+      ((hχ'.comp (Continuous.prodMk_right 1)).congr hend) _)
+
+theorem IsSymplecticFrame.edgeMaslovIndex_def [FiniteDimensional ℝ E]
+    {g g' : unitInterval × unitInterval → M}
+    {χ : ∀ z, W ≃L[ℝ] TangentSpace I (g z)} {χ' : ∀ z, W ≃L[ℝ] TangentSpace I (g' z)}
+    (hχ : IsSymplecticFrame σ ω₀ g χ) (hχ' : IsSymplecticFrame σ ω₀ g' χ')
+    (hper : ∀ s v, χ (s, 1) v = χ (s, 0) v) (hper' : ∀ s v, χ' (s, 1) v = χ' (s, 0) v)
+    (hend : ∀ t : unitInterval, g (1, t) = g' (1, t)) :
+    hχ.edgeMaslovIndex hχ' hper hper' hend = ω₀.maslovIndex
+      (transitionLoop (γ := fun t : unitInterval ↦ g (1, t)) (χ := fun t ↦ χ (1, t))
+        (χ' := fun t ↦ χ' (1, t))
+        ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl).continuous
+        ((hχ'.comp (Continuous.prodMk_right 1)).congr hend).continuous
+        (trans_symm_zero_eq_trans_symm_one (χ := fun t ↦ χ (1, t)) (χ' := fun t ↦ χ' (1, t))
+          (fun v ↦ (hper 1 v).symm) fun v ↦ (hper' 1 v).symm))
+      (apply_transitionLoop_apply ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl)
+        ((hχ'.comp (Continuous.prodMk_right 1)).congr hend) _) :=
+  (rfl)
+
 /-- **The change of two symplectic frames at the free end of two cylinders is a torus clutching
 number.** Let `u` and `u'` be maps of the plane that close up in `t` on the unit square, agree
 along the line `s = 0` and along the edge `s = 1`, so that the square
 `T = rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u'` glued from them is a map of the torus.
 Let `χ` and `χ'` be symplectic frames with model `(W, ω₀)` along `u` and `u'` on the unit square,
 periodic in `t` and equal along the edge `s = 0`. Then the Maslov index of the change of frame
-`t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge `s = 1` is the clutching number of the tangent bundle
-on `T`, for any almost complex structure `J` tamed by `σ` and any complex model `G`. The frames
-along the edge are `χ (1, ·)` and `χ' (1, ·)`, both read along `t ↦ u (1, t)`. -/
-theorem IsSymplecticFrame.maslovIndex_transitionLoop_eq_torusClutchingNumber
+`t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge `s = 1` (`IsSymplecticFrame.edgeMaslovIndex`) is the
+clutching number of the tangent bundle on `T`, for any almost complex structure `J` tamed by `σ`
+and any complex model `G`. -/
+theorem IsSymplecticFrame.edgeMaslovIndex_eq_torusClutchingNumber
     [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M]
     (hJ : σ.Tames J) (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
     [Fact (finrank ℝ E = 2 * finrank ℂ G)] {u u' : ℝ × ℝ → M} {T : C(Fin 2 → unitInterval, M)}
@@ -207,16 +250,9 @@ theorem IsSymplecticFrame.maslovIndex_transitionLoop_eq_torusClutchingNumber
     (hχ' : IsSymplecticFrame σ ω₀ (fun z : unitInterval × unitInterval ↦ u' (z.1, z.2)) χ')
     (hper : ∀ s v, χ (s, 1) v = χ (s, 0) v) (hper' : ∀ s v, χ' (s, 1) v = χ' (s, 0) v)
     (hseamχ : ∀ t v, χ (0, t) v = χ' (0, t) v) :
-    ω₀.maslovIndex
-        (transitionLoop (γ := fun t : unitInterval ↦ u (1, t)) (χ := fun t ↦ χ (1, t))
-          (χ' := fun t ↦ χ' (1, t))
-          ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl).continuous
-          ((hχ'.comp (Continuous.prodMk_right 1)).congr hend).continuous
-          (trans_symm_zero_eq_trans_symm_one (χ := fun t ↦ χ (1, t)) (χ' := fun t ↦ χ' (1, t))
-            (fun v ↦ (hper 1 v).symm) fun v ↦ (hper' 1 v).symm))
-        (apply_transitionLoop_apply ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl)
-          ((hχ'.comp (Continuous.prodMk_right 1)).congr hend) _) =
+    hχ.edgeMaslovIndex hχ' hper hper' hend =
       torusClutchingNumber G (J.toContMDiff 0).toContinuousComplexStructure.Fiber T := by
+  rw [edgeMaslovIndex_def]
   have hγ : IsSymplecticFrame σ ω₀ (fun t : unitInterval ↦ u (1, t)) fun t ↦ χ (1, t) :=
     (hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl
   have hγ' : IsSymplecticFrame σ ω₀ (fun t : unitInterval ↦ u (1, t)) fun t ↦ χ' (1, t) :=

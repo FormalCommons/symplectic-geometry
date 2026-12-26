@@ -31,6 +31,11 @@ of pairs `(Y, S) ⟶ (A, B)`. A continuous map `f : X ⟶ Y` that sends `A` into
   `TauCeti.TopTriple.outerPair_map_ofSubsetMap` and
   `TauCeti.TopTriple.innerPair_map_ofSubsetMap_fst_apply`, which compute it on the outer and the
   inner pair.
+
+## Main results
+
+* `TauCeti.TopTriple.range_innerPair_obj_ofSubset_map`: the subspace of the inner pair `(A, B)`
+  of `TopTriple.ofSubset h`, as a set of points of `A`.
 -/
 
 public section
@@ -124,6 +129,12 @@ lemma innerPair_map_ofSubsetMap_fst_apply (f : X ⟶ Y) (hA : Set.MapsTo f A A')
   (rfl)
 
 end OfSubsetMap
+
+/-- The subspace of the inner pair `(A, B)` of `TopTriple.ofSubset h` consists of the points of
+`A` that lie in `B`. -/
+lemma range_innerPair_obj_ofSubset_map :
+    Set.range (innerPair.obj (ofSubset h)).map = {x : A | (x : X) ∈ B} :=
+  Set.range_inclusion h
 
 end TauCeti.TopTriple
 
