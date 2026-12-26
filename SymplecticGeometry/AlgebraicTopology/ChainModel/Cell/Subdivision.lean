@@ -205,6 +205,13 @@ theorem inv_subdivisionIso_apply (x : X) :
 theorem subdivisionIso_idxIso : X.subdivisionIso.idxIso = OrderIso.refl X.Idx :=
   subdivisionIso_def X ▸ PLTriangulation.isoToPLCell_idxIso _
 
+/-- The isomorphism from `X` to its subdivision maps the stratum of index `s` to that of index
+`s`. -/
+theorem subdivisionIso_idxIso_apply (s : X.Idx) : X.subdivisionIso.idxIso s = s := by
+  rw [subdivisionIso_idxIso]
+  -- `OrderIso.refl_apply` does not apply: `X.subdivision.Idx` is `X.Idx` only up to unfolding.
+  rfl
+
 /-! ### Vertices and their rank -/
 
 /-- The vertices of the subdivision of a cell `X` are the faces of the triangulating complex of
@@ -222,16 +229,6 @@ theorem subdivisionVertexEquiv_symm_apply_val (σ : Face X.triangulation.K) :
     Vertex.val (X.subdivisionVertexEquiv.symm σ) = X.triangulation.K.coordFaceBarycenter σ :=
   -- `X.subdivisionVertexEquiv` is the inverse of this bijection by definition.
   X.triangulation.K.coordBarycentricSubdivisionVertexEquiv_apply_val σ
-
-/-- The barycentric coordinates of a point `x` of a cell `X` are the combination of the vertices
-of the subdivision of `X`, as points of the coordinate space of `X`, with the barycentric
-coordinates of `x` in the subdivision. -/
-theorem coord_eq_linearCombination_subdivision (x : X) :
-    X.triangulation.coord x =
-      Finsupp.linearCombination ℝ Vertex.val (X.subdivision.triangulation.e.symm x).val := by
-  conv_lhs => rw [← X.subdivision.triangulation.e.apply_symm_apply x]
-  exact (X.subdivisionRetriangulation.coord_toOrderedTriangulation_e_apply _).trans
-    (Vertex.realizationToAmbient_realizationHomeomorph _ _)
 
 /-- A vertex of the subdivision of `X`, as a point of the coordinate space, is the barycenter of
 its face. -/
@@ -486,6 +483,12 @@ def subdivisionFaceIso : X.subdivision.face s ⟶ (X.face s).subdivision :=
     -- the type `X.subdivision.Idx`, and unification would otherwise take `X.subdivision` for `X`.
     (fun t σ => map_subdivisionFaceVertexEquiv_mem_subcomplex_iff (X := X) (s := s) t σ)
 
+theorem subdivisionFaceIso_def :
+    X.subdivisionFaceIso s =
+      Iso.ofVertexEquiv (X.subdivisionFaceVertexEquiv s) (OrderIso.refl (X.face s).Idx)
+        (fun t σ => map_subdivisionFaceVertexEquiv_mem_subcomplex_iff (X := X) (s := s) t σ) :=
+  (rfl)
+
 /-- The isomorphism `subdivisionFaceIso X s` maps the stratum of index `t` to that of index
 `t`. -/
 @[simp]
@@ -525,7 +528,7 @@ theorem subdivisionFaceIso_apply_coe (x : X.subdivision.face s) :
   calc (X.face s).triangulation.coord (X.subdivisionFaceIso s x)
       = Finsupp.linearCombination ℝ Vertex.val
           (Finsupp.mapDomain (X.subdivisionFaceVertexEquiv s) c) :=
-        (coord_eq_linearCombination_subdivision (X.face s) _).trans
+        ((X.face s).subdivisionRetriangulation.coord_eq_linearCombination _).trans
           (congrArg _ (e_symm_subdivisionFaceIso_apply_val x))
     _ = Finsupp.linearCombination ℝ (R ∘ Vertex.val ∘ X.subdivision.faceVertexEmb s) c :=
         (Finsupp.linearCombination_mapDomain _ _ _).trans
@@ -536,17 +539,10 @@ theorem subdivisionFaceIso_apply_coe (x : X.subdivision.face s) :
           (congrArg R (Finsupp.linearCombination_mapDomain _ _ _).symm)
     _ = R (X.triangulation.coord x.val) :=
         congrArg R ((congrArg _ (face_e_symm_val (X := X.subdivision) x)).trans
-          (coord_eq_linearCombination_subdivision X x.val).symm)
+          (X.subdivisionRetriangulation.coord_eq_linearCombination x.val).symm)
     _ = (X.face s).triangulation.coord x' := (face_coord x').symm
 
 variable (X s)
-
-/-- The isomorphism from `X` to its subdivision maps the stratum of index `s` to that of index
-`s`. -/
-theorem subdivisionIso_idxIso_apply : X.subdivisionIso.idxIso s = s := by
-  rw [subdivisionIso_idxIso]
-  -- `OrderIso.refl_apply` does not apply: `X.subdivision.Idx` is `X.Idx` only up to unfolding.
-  rfl
 
 /-- **The face of the subdivision isomorphism, followed by `subdivisionFaceIso`, is the
 subdivision isomorphism of the face.** The isomorphism `eqToHom` between them identifies the face
