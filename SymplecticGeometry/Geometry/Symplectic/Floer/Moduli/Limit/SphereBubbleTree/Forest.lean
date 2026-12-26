@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.AllChildren
-import SymplecticGeometry.Combinatorics.ForestDescendants
+import SymplecticGeometry.Combinatorics.ParentForest
 
 /-!
 # The merged trees of all the sphere components, down the forest
