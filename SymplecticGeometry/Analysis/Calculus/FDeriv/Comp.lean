@@ -38,7 +38,10 @@ first two derivatives are bounded and Lipschitz on `K`
 on `T`, `K` and a bound `B` on `DG₀`, `DG₁` and `D²G₁` at `x`, for which the differences of the
 two composites at `x` and of their first two derivatives have norms with sum at most
 `C (‖G₁ x - G₀ x‖ + ‖DG₁(x) - DG₀(x)‖ + ‖D²G₁(x) - D²G₀(x)‖)`
-(`SymplecticGeometry.exists_norm_comp_sub_comp_add_le`).
+(`SymplecticGeometry.exists_norm_comp_sub_comp_add_le`). When `G₀ = A` is continuous linear and
+`G₁ = A + w`, the bound needs only bounds on `w`: the sum is then at most
+`C (‖w x‖ + ‖Dw(x)‖ + ‖D²w(x)‖)` once `‖Dw(x)‖, ‖D²w(x)‖ ≤ B`
+(`SymplecticGeometry.exists_norm_comp_add_sub_comp_add_le`).
 
 For a function `H : 𝕜 × 𝕜 → G` of two coordinates and `φ : E → 𝕜 × 𝕜`, the bounds are taken
 component by component instead: if the first derivatives of `φ.1` and `φ.2` at `x` have norms
@@ -449,6 +452,40 @@ theorem exists_norm_comp_sub_comp_add_le {T : F' → G'} {K : Set F'} (hK : IsCo
   have : 0 ≤ (2 * M₁ + 2 * M₂ * B) * a + (L₀ + 2 * L₁ * B + L₂ * B ^ 2 + M₁) * b +
       (L₀ + 2 * L₁ * B + L₂ * B ^ 2 + M₁ + 2 * M₂ * B) * c := by positivity
   linarith
+
+open scoped Topology in
+/-- **A continuous linear map perturbed, up to second order.** Over `ℝ` or `ℂ`, let
+`T : F' → G'` be `C³` at every point of a compact set `K`, and `A : E' →L F'`. For every `B`
+there is `C` such that, whenever `w : E' → F'` is `C²` at `x`, with `‖Dw(x)‖ ≤ B` and
+`‖D²w(x)‖ ≤ B`, and `A x` and `A x + w x` lie in `K`, the differences of `y ↦ T (A y + w y)` and
+`T ∘ A` at `x` and of their first and second derivatives there have norms whose sum is at most
+`C (‖w x‖ + ‖Dw(x)‖ + ‖D²w(x)‖)`. This is `exists_norm_comp_sub_comp_add_le` for `G₀ = A` and
+`G₁ = A + w`. -/
+theorem exists_norm_comp_add_sub_comp_add_le {T : F' → G'} {K : Set F'} (hK : IsCompact K)
+    (hT : ∀ y ∈ K, ContDiffAt 𝕂 3 T y) (A : E' →L[𝕂] F') (B : ℝ) :
+    ∃ C, ∀ (x : E') (w : E' → F'), ContDiffAt 𝕂 2 w x → A x ∈ K → A x + w x ∈ K →
+      ‖fderiv 𝕂 w x‖ ≤ B → ‖fderiv 𝕂 (fderiv 𝕂 w) x‖ ≤ B →
+      ‖T (A x + w x) - T (A x)‖ +
+          ‖fderiv 𝕂 (fun y ↦ T (A y + w y)) x - fderiv 𝕂 (T ∘ A) x‖ +
+          ‖fderiv 𝕂 (fderiv 𝕂 (fun y ↦ T (A y + w y))) x -
+            fderiv 𝕂 (fderiv 𝕂 (T ∘ A)) x‖ ≤
+        C * (‖w x‖ + ‖fderiv 𝕂 w x‖ + ‖fderiv 𝕂 (fderiv 𝕂 w) x‖) := by
+  obtain ⟨C, hC⟩ := exists_norm_comp_sub_comp_add_le (E' := E') hK hT (‖A‖ + B)
+  refine ⟨C, fun x w hw hA hAw hw1 hw2 ↦ ?_⟩
+  have hB : 0 ≤ B := (norm_nonneg _).trans hw1
+  have hdG₁ : fderiv 𝕂 (fun y ↦ A y + w y) =ᶠ[𝓝 x] fun y ↦ A + fderiv 𝕂 w y := by
+    filter_upwards [hw.eventually (by simp)] with y hy
+    exact (A.hasFDerivAt.add (hy.differentiableAt (by simp)).hasFDerivAt).fderiv
+  have hdG₁x : fderiv 𝕂 (fun y ↦ A y + w y) x = A + fderiv 𝕂 w x := hdG₁.eq_of_nhds
+  have hddG₁ : fderiv 𝕂 (fderiv 𝕂 (fun y ↦ A y + w y)) x = fderiv 𝕂 (fderiv 𝕂 w) x := by
+    rw [hdG₁.fderiv_eq, fderiv_const_add]
+  have h := hC x A (fun y ↦ A y + w y) A.contDiff.contDiffAt (A.contDiff.contDiffAt.add hw)
+    hA hAw (by rw [A.fderiv]; linarith)
+    (by rw [hdG₁x]; exact (norm_add_le _ _).trans (by linarith))
+    (by rw [hddG₁]; linarith [norm_nonneg A])
+  rw [hdG₁x, hddG₁, A.fderiv, A.fderiv_fderiv, Pi.zero_apply, sub_zero, add_sub_cancel_left,
+    add_sub_cancel_left] at h
+  exact h
 
 end RCLike
 
