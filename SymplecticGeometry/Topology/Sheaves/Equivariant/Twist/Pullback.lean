@@ -73,9 +73,9 @@ private theorem comp_twist_pullbackAction_of_pullbackPushforwardUnit
     ← cancel_mono (Sheaf.pushforwardObjObjIso (actionHom σ g) _ ((Opens.map f).obj U)).hom]
   simp only [Category.assoc]
   rw [Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
-    pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc, ObjectProperty.homMk_hom,
-    NatTrans.comp_app, Category.assoc, ← Sheaf.pushforwardObjIso_hom_app, Iso.inv_hom_id_app,
-    Category.comp_id, reassoc_of% (hψ U), twist_iso, twistIso_inv_app,
+    pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
+    Sheaf.homMk_comp_pushforwardObjIso_inv_hom_app_comp_pushforwardObjObjIso_hom,
+    reassoc_of% (hψ U), twist_iso, twistIso_inv_app,
     ψ.hom.naturality]
   simp only [Functor.op_obj, Opposite.unop_op]
   rw [reassoc_of% (hψ ((Opens.map (actionHom ρ g)).obj U)), twist_iso, twistIso_inv_app,

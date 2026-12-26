@@ -94,6 +94,9 @@ levels `T`, pinned at `0`, and spheres `u a` of its levels, smooth and pseudohol
 * the energies of the spheres sum to the energy of `L.w₀` plus the masses of the bubbling points
   of `L.affine` and `L.atInfty`, the limit of the energies of the components
   (`SphereBubbleTreeLimit.tendsto_sphereEnergy`);
+* every child of the root is found at a bubbling point `z` of `L.affine` with `|z| < L.r`, or at
+  the point `1 / z` of the affine chart for a bubbling point `z` of `L.atInfty` with
+  `|z| < L.r⁻¹`;
 * every bubbling point `z` of `L.affine` with `|z| < L.r` carries a balanced, stable tree of
   spheres `S`, attached to each other, whose root sphere takes at `∞` the value of `L.w₀` at `z`,
   and whose levels embed by an injective `f` into those of `T`: the root of `S` goes to a child of
@@ -121,6 +124,10 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
         ω.energy (σ.J L.b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
             (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
           ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) ∧
+      (∀ c, T.parent c = some T.root →
+        (∃ z ∈ L.affine.Z, ‖equivRealProdCLM.symm z‖ < L.r ∧ T.w c = z) ∨
+        ∃ z ∈ L.atInfty.Z, ‖equivRealProdCLM.symm z‖ < L.r⁻¹ ∧
+          T.w c = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹) ∧
       (∀ z ∈ L.affine.Z, ‖equivRealProdCLM.symm z‖ < L.r →
         ∃ S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
             (fun k y ↦ (x k).sphereMap (v k).property (g k (equivRealProdCLM.symm y)))
@@ -153,9 +160,8 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
   have hBZ (z : B) : z.val ∈ L.atInfty.Z := (Finset.mem_filter.1 z.property).1
   have hBr (z : B) : equivRealProdCLM.symm z.val ∈ ball (0 : ℂ) L.r⁻¹ :=
     mem_ball_zero_iff.2 (Finset.mem_filter.1 z.property).2
-  have hB0 (z : B) : equivRealProdCLM.symm z.val ≠ 0 := fun h ↦
-    hL (by simpa [show z.val = 0 from equivRealProdCLM.symm.injective (by simpa using h)]
-      using hBZ z)
+  have hB0 (z : B) : equivRealProdCLM.symm z.val ≠ 0 :=
+    equivRealProdCLM.symm.map_ne_zero_iff.2 (ne_of_mem_of_not_mem (hBZ z) hL)
   choose SA hSA using fun z : A ↦
     hasAttachedBubbleTree_iff.1 (L.affine.hasAttachedBubbleTree z.val (hAZ z) (hAr z))
   choose SB hSB using fun z : B ↦
@@ -185,7 +191,7 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
     (pt := pt) (S := S) (site := fun _ ↦ ()) (hpt := fun _ _ _ h ↦ hpt h)
     (hw := fun _ _ h ↦ by simp at h)
     (fun _ ↦ L.w₀) w k
-  refine ⟨T, u, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨T, u, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [u, T]
   · refine BubbleLevelTree.forall_graftSphere_of_forall (fun _ ↦ L.contMDiff) fun k j ↦ ?_
     rcases k with z | z
@@ -222,6 +228,16 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
     congr 2
     · exact Finset.sum_congr rfl fun z _ ↦ (SA z).eq_sum_energy.symm
     · exact Finset.sum_congr rfl fun z _ ↦ (SB z).eq_sum_energy.symm
+  · -- The root of `single 0` has no children, so those of the root of `T` are the grafted roots.
+    intro c hc
+    simp only [T, BubbleLevelTree.graft_root] at hc
+    obtain ⟨i, -, hi⟩ | ⟨k, -, rfl⟩ := BubbleLevelTree.graft_parent_eq_some_graftInl_iff.1 hc
+    · simp at hi
+    rcases k with z | z
+    · exact .inl ⟨z.val, hAZ z, (Finset.mem_filter.1 z.property).2,
+        (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
+    · exact .inr ⟨z.val, hBZ z, (Finset.mem_filter.1 z.property).2,
+        (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
   · intro z hz hzr
     have hzA : z ∈ A := Finset.mem_filter.2 ⟨hz, hzr⟩
     obtain ⟨hinj, hroot, hw, hpar, hu⟩ := hsub (.inl ⟨z, hzA⟩)
