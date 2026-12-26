@@ -153,7 +153,7 @@ theorem mem_simplexFlagFace_iff {π : Equiv.Perm (Fin (n + 1))} {k : Fin (n + 1)
 /-- The face `π '' {k, …, n}` has `n + 1 - k` vertices. -/
 theorem card_simplexFlagFace (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
     (simplexFlagFace.{u} π k).val.card = n + 1 - k := by
-  rw [simplexFlagFace, Finset.card_map, Fin.card_Ici]
+  rw [simplexFlagFace_val, Finset.card_map, Fin.card_Ici]
 
 /-- The faces of a flag decrease: `π '' {l, …, n} ⊆ π '' {k, …, n}` for `k ≤ l`. -/
 theorem antitone_simplexFlagFace (π : Equiv.Perm (Fin (n + 1))) :
@@ -242,7 +242,8 @@ top stratum of the subdivided standard simplex, which is the stratum subcomplex 
 for `(simplex n).subdivisionRetriangulation` (`PLCell.subdivision_subcomplex`). -/
 theorem simplexFlag_mem_subcomplex (π : Equiv.Perm (Fin (n + 1))) :
     simplexFlag.{u} π ∈ (simplex.{u} n).subdivision.subcomplex ⊤ := by
-  refine (simplex.{u} n).mem_subdivision_subcomplex_iff.mpr ⟨simplexFlag_mem_triangulation_K π, fun v _ => ?_⟩
+  refine (simplex.{u} n).mem_subdivision_subcomplex_iff.mpr
+    ⟨simplexFlag_mem_triangulation_K π, fun v _ => ?_⟩
   rw [simplex_subcomplex, PreAbstractSimplicialComplex.mem_simplex]
   exact ⟨((simplex.{u} n).subdivisionVertexEquiv v).property, fun x _ => by
     rw [coe_top_simplex]
@@ -301,7 +302,8 @@ theorem exists_simplexFlag_eq {σ : Finset (simplex.{u} n).subdivision.triangula
     have hne : φ (v k) ≠ φ (v l) := φ.injective.ne hvl.ne
     rcases hch ⟨v k, σ.orderEmbOfFin_mem hσc k, rfl⟩ ⟨v l, σ.orderEmbOfFin_mem hσc l, rfl⟩ hne
       with hle | hle
-    · exact absurd (toLinearExtension.monotone hle) (not_le.mpr ((simplex.{u} n).subdivision_lt_iff.mp hvl))
+    · exact absurd (toLinearExtension.monotone hle)
+        (not_le.mpr ((simplex.{u} n).subdivision_lt_iff.mp hvl))
     · exact face_lt_iff.mp (lt_of_le_of_ne hle hne.symm)
   obtain ⟨e, he⟩ := Finset.exists_equiv_map_Ici_eq_of_strictAnti (α := ULift.{u} (Fin (n + 1)))
     (by simp) hF
