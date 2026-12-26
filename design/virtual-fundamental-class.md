@@ -775,12 +775,11 @@ maps of the virtual orientation sheaf on the charts*).
    `orientationSheafBoundaryMap_germ`; the $\Gamma_I$-equivariance of the
    map on $X_I^{\rm reg}$, from the naturality of
    `orientationSheafBoundaryMap` under homeomorphisms and
-   `regLocusBoundaryInclusion_act`; and, with `hΓ`,
+   `regLocusBoundaryInclusion_act`; and
    `chartOrientationSheaf_shortExact`: $0\to(j_I)_!j_I^*\mathcal
    L_I\to\mathcal L_I\to(i_I)_*\mathcal L^\partial_I\to0$ is short exact on
-   $V_I$, from `orientationSheaf_shortExact`, since restriction to $Z_I$,
-   the twist, the pushforward along the finite map $Z_I\to V_I$ and
-   invariants under a finite group of invertible order are exact.
+   $V_I$, checked on stalks as `orientationSheaf_shortExact` is; it needs
+   no `hΓ`.
 2. `Topology/ImplicitAtlas/Boundary/ChartOrientationRestrict.lean`
    (#26868): `chartOrientationSheafBoundaryMap_restrictIso`, for `h : I ⊆ J`
    and `U ⊆ V_I ∩ V_J`, the equation
