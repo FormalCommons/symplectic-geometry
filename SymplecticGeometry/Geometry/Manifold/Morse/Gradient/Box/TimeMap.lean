@@ -117,7 +117,7 @@ theorem contDiffAt_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) �
     (t : ℝ) {x : M} (hx : x ∈ q.source) (htx : negGradientFlow g hf t x ∈ q'.source) :
     ContDiffAt ℝ n (q' ∘ negGradientFlow g hf t ∘ q.symm) (q x) := by
   have hchart : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) n (q' ∘ negGradientFlow g hf t) x :=
-    ((contMDiffOn_of_mem_maximalAtlas hq').contMDiffAt (q'.open_source.mem_nhds htx)).comp x
+    (contMDiffAt_of_mem_maximalAtlas hq' htx).comp x
       (contMDiff_negGradientFlow_apply g hf (by exact_mod_cast hn) (by exact_mod_cast hfn) t x)
   exact hchart.contDiffAt_comp_symm_of_mem_maximalAtlas hq hx
 
