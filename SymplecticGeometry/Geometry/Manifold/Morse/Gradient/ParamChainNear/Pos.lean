@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.BoxPassage
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPassage
 
@@ -194,7 +195,7 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
   have hL0 : Flow.levelCrossingTime φ f (f e) e = 0 :=
     (Flow.levelCrossingTime_eq_zero_iff hanti_e ⟨0, by rw [Flow.map_zero_apply]⟩).2 rfl
   have he0 : (y₁, (0 : (D.B j).unstable)) ∈ K :=
-    ⟨mem_closedBall_zero_iff.2 hy₁, mem_closedBall_self hr.le⟩
+    Prod.mk_zero_mem_closedBall_prod_iff.2 hy₁
   have hN : ∀ᶠ x in 𝓝 e, (D.B j).addLEquiv.symm ((D.B j).q x) ∈ N' ∧ φ 1 x ≠ x ∧
       Flow.levelCrossingTime φ f (f e) x ∈ Ioo (-1) 1 := by
     have hne' : ∀ᶠ x in 𝓝 e, φ 1 x ≠ x := (isOpen_ne_fun (φ.continuous continuous_const

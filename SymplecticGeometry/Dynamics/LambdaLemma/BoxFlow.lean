@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 import SymplecticGeometry.Algebra.Order.Archimedean.Basic
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 
 /-!
 # A flow on a box, forward and backward in time
@@ -136,7 +137,7 @@ theorem apply_neg_mem_and_norm_snd_lt [CompleteSpace Eᵤ] (hΦ : IsBoxFlow Φ r
     Φ (-s) (0, y) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
       (Φ (-s) (0, y)).1 = 0 ∧ ‖(Φ (-s) (0, y)).2‖ < ‖y‖ := by
   have hy' : ((0 : Eₛ), y) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
-    ⟨mem_closedBall_self ((norm_nonneg y).trans hy), mem_closedBall_zero_iff.2 hy⟩
+    Prod.zero_mk_mem_closedBall_prod_iff.2 hy
   obtain ⟨hK, hfst⟩ := hΦ.apply_neg_mem_and_fst_eq_zero hy' rfl hs.1.le
   refine ⟨hK, hfst, ?_⟩
   -- The time-`s` map carries `Φ (-s) (0, y)` back to `(0, y)`, and strictly expands its
@@ -221,7 +222,7 @@ theorem forall_apply_neg_mem_and_eventually_apply_neg_mem [CompleteSpace Eᵤ]
       Φ T (Φ (-T) z) = z := by
   set K := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
   have hx : ((0 : Eₛ), v₁) ∈ K :=
-    ⟨mem_closedBall_self ((norm_nonneg v₁).trans hv₁), mem_closedBall_zero_iff.2 hv₁⟩
+    Prod.zero_mk_mem_closedBall_prod_iff.2 hv₁
   have haxis : ∀ u, 0 ≤ u → Φ (-u) (0, v₁) ∈ K ∧ (Φ (-u) (0, v₁)).1 = 0 :=
     fun u hu ↦ hΦ.apply_neg_mem_and_fst_eq_zero hx rfl hu
   refine ⟨fun u hu ↦ haxis u hu.1, ?_⟩
