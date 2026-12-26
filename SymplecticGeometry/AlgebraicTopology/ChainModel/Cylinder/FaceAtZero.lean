@@ -40,7 +40,7 @@ proof of Lemma 8.7.7].
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.face_e_symm_cylinderFaceAtZeroIso_val`: in barycentric coordinates,
+* `SymplecticGeometry.PLCell.realizes_cylinderFaceAtZeroIso`: in barycentric coordinates,
   the isomorphism is the realization of `cylinderFaceAtZeroVertexEmb`, which is strictly
   increasing (`SymplecticGeometry.PLCell.strictMono_cylinderFaceAtZeroVertexEmb`).
 * `SymplecticGeometry.PLCell.cylinderFaceAtZeroIso_face`: the compatibility of these
@@ -213,19 +213,19 @@ example {s : X.Idx} (x : X.face s) :
     (inv (X.cylinderFaceAtZeroIso s) x).val = X.cylinderAtZero x.val := by
   simp
 
-/-- In barycentric coordinates, the isomorphism from the face of the cylinder at `atZero s` to the
-face of `X` at `s` is the realization of the map of vertices `cylinderFaceAtZeroVertexEmb`: the
-coordinates of the image of a point are those of the point, pushed forward along it. -/
-theorem face_e_symm_cylinderFaceAtZeroIso_val {s : X.Idx}
-    (p : X.cylinder.face (atZero s : X.CylinderIdx)) :
-    ((X.face s).triangulation.e.symm (X.cylinderFaceAtZeroIso s p)).val =
-      Finsupp.mapDomain (X.cylinderFaceAtZeroVertexEmb s)
-        ((X.cylinder.face (atZero s : X.CylinderIdx)).triangulation.e.symm p).val := by
-  apply Finsupp.mapDomain_injective (X.faceVertexEmb s).injective
-  rw [face_e_symm_val, cylinderFaceAtZeroIso_apply_coe,
-    cylinder_e_symm_fst_val, ← face_e_symm_val (X := X.cylinder),
-    ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp,
-    faceVertexEmb_comp_cylinderFaceAtZeroVertexEmb]
+variable (X) in
+/-- The map of vertices `cylinderFaceAtZeroVertexEmb` realizes the isomorphism from the face of
+the cylinder at `atZero s` to the face of `X` at `s`: the barycentric coordinates of the image
+of a point are those of the point, pushed forward along it. -/
+theorem realizes_cylinderFaceAtZeroIso (s : X.Idx) :
+    (X.cylinder.face (atZero s : X.CylinderIdx)).triangulation.Realizes (X.face s).triangulation
+      (X.cylinderFaceAtZeroVertexEmb s) (X.cylinderFaceAtZeroIso s) :=
+  OrderedTriangulation.realizes_iff.mpr fun p => by
+    apply Finsupp.mapDomain_injective (X.faceVertexEmb s).injective
+    rw [face_e_symm_val, cylinderFaceAtZeroIso_apply_coe,
+      cylinder_e_symm_fst_val, ← face_e_symm_val (X := X.cylinder),
+      ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp,
+      faceVertexEmb_comp_cylinderFaceAtZeroVertexEmb]
 
 /-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends
 the stratum `atZero t` to `t`. -/
