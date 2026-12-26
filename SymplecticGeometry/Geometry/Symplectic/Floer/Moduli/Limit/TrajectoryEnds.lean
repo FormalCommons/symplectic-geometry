@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
-public import TauCeti.Topology.Homotopy.CylinderLoops
-import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
 import SymplecticGeometry.Topology.Algebra.Periodic
 
 /-!
@@ -20,7 +18,7 @@ its negative end, `(x.orbit i.castSucc).1`; these are the end and start vertices
 `s = ∞` (resp. `s = -∞`) the map `u` is a Floer half-cylinder for the data
 `(σ.vertexJ v, -σ.vertexH v)` of the vertex `v = v₊` (resp. `v₋`), in the form that the end
 theorems of `Limit/` take as hypotheses, such as
-`SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc`:
+`SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames`:
 
 * the data: the Hamiltonian along `ℓ` is eventually `-σ.vertexH v` and the almost complex
   structure along `ℓ` is eventually `σ.vertexJ v`
@@ -32,9 +30,7 @@ theorems of `Limit/` take as hypotheses, such as
   and the equality of the Floer energy densities for the data along `ℓ` and for those of the
   vertex (`SymplecticGeometry.Floer.Trajectory.eventually_floerEnergyDensity_eq_atTop`);
 * the limits: `u (s, t')` tends to the orbit of the vertex at `t` as `s → ∞` and `t' → t`, for
-  every real `t` (`SymplecticGeometry.Floer.Trajectory.tendsto_cylinderMap_atTop_nhds`), and the
-  loops of `u` tend to the loop of that orbit in `C(I, M)`
-  (`SymplecticGeometry.Floer.Trajectory.tendsto_cylinderLoops_atTop`).
+  every real `t` (`SymplecticGeometry.Floer.Trajectory.tendsto_cylinderMap_atTop_nhds`).
 
 Each statement has a version at `-∞`, named with `atBot` in place of `atTop`. The statements are
 made at the vertex `(x.orbit _).1` rather than at the start or end vertex of `ℓ`, so that the orbit
@@ -148,20 +144,6 @@ theorem tendsto_cylinderMap_atBot_nhds (i : Fin (x.domain.length + 1)) (t : ℝ)
       (x.orbit i.castSucc).2.property)
     one_pos (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atBot i ⟨t, Ico_subset_Icc_self ht⟩) t
-
-/-- At `s → ∞` the loops `t ↦ u (s, t)` of the map `u` of the cylinder `i` converge in `C(I, M)`
-to the loop of the orbit at its positive end. -/
-theorem tendsto_cylinderLoops_atTop (i : Fin (x.domain.length + 1)) :
-    Tendsto (cylinderLoops (x.cylinderMap i) (x.continuous_cylinderMap i)) atTop
-      (𝓝 ((x.loop i.succ).toLoop).toContinuousMap) :=
-  tendsto_cylinderLoops_of_forall_tendsto _ (x.tendsto_cylinderMap_atTop i)
-
-/-- At `s → -∞` the loops `t ↦ u (s, t)` of the map `u` of the cylinder `i` converge in `C(I, M)`
-to the loop of the orbit at its negative end. -/
-theorem tendsto_cylinderLoops_atBot (i : Fin (x.domain.length + 1)) :
-    Tendsto (cylinderLoops (x.cylinderMap i) (x.continuous_cylinderMap i)) atBot
-      (𝓝 ((x.loop i.castSucc).toLoop).toContinuousMap) :=
-  tendsto_cylinderLoops_of_forall_tendsto _ (x.tendsto_cylinderMap_atBot i)
 
 end Trajectory
 

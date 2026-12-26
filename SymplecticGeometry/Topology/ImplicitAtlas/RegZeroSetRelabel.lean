@@ -22,6 +22,10 @@ the regular zero set `Z_(f I)` of `𝒜`, as a subspace of the same space `X_(f 
 records this identification and its compatibility with the structure that the chart sheaves of
 the two atlases are built from:
 
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusDim_relabel`: the regular locus of the relabelling at
+  `I` has the dimension of `X_(f I)^reg`, and `setCongr_regLocus_relabel_regLocusAct`: the
+  identity `X_I^reg → X_(f I)^reg` intertwines the action of `g ∈ ∏_(α ∈ I) Γ_(f α)` with that
+  of `MulEquiv.piFinsetMap Γ f I g`;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetRelabelHomeomorph`: the homeomorphism
   `e_I : Z_I → Z_(f I)`, the identity on points (`coe_regZeroSetRelabelHomeomorph_apply`);
 * `regZeroSetFootprint_regZeroSetRelabelHomeomorph`, `regZeroSetToBase_regZeroSetRelabelHomeomorph`
@@ -31,6 +35,8 @@ the two atlases are built from:
 * `regZeroSetRelabelHomeomorph_restrictAction`: `e_I` intertwines the action of
   `g ∈ ∏_(α ∈ I) Γ_(f α)` with that of its image under `MulEquiv.piFinsetMap` in
   `∏_(β ∈ f I) Γ_β`;
+* `ofHom_subtypeVal_comp_setCongr_regLocus_relabel`: `e_I` and the identity
+  `X_I^reg → X_(f I)^reg` commute with the inclusions of the regular zero sets;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetSliceRelabelHomeomorph`: for `I ⊆ J`, `e_J` maps
   the part `W_IJ` of `Z_J` over `X_I^reg` onto the part `W_(f I)(f J)` of `Z_(f J)`
   (`image_regZeroSetRelabelHomeomorph_regZeroSetSlice`), and the induced homeomorphism commutes
@@ -66,6 +72,26 @@ variable {A A' : Type*} [DecidableEq A] [DecidableEq A'] (f : A' ↪ A)
   {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
   (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
+
+/-- The dimension of the regular locus of the relabelled atlas at `I` is that of the regular
+locus of `𝒜` at `f I`. -/
+@[simp]
+theorem regLocusDim_relabel (I : Finset A') :
+    (𝒜.relabel f hf).regLocusDim I = 𝒜.regLocusDim (I.map f) := by
+  rw [regLocusDim_def, regLocusDim_def, Finset.sum_map]
+
+/-- The identity `X_I^reg → X_(f I)^reg` of the regular locus of the relabelled atlas at `I`
+with that of `𝒜` at `f I` intertwines the action of `g ∈ ∏_(α ∈ I) Γ_(f α)` with that of
+`MulEquiv.piFinsetMap Γ f I g`. -/
+theorem setCongr_regLocus_relabel_regLocusAct (I : Finset A') (g : (α : I) → Γ (f α))
+    (x : (𝒜.relabel f hf).regLocus I) :
+    Homeomorph.setCongr (𝒜.regLocus_relabel f hf I) ((𝒜.relabel f hf).regLocusAct I g x) =
+      𝒜.regLocusAct (I.map f) (MulEquiv.piFinsetMap Γ f I g)
+        (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I) x) := by
+  refine Subtype.ext ?_
+  rw [Homeomorph.setCongr_apply, Homeomorph.setCongr_apply,
+    ImplicitAtlas.Core.coe_regLocusAct_apply, ImplicitAtlas.Core.coe_regLocusAct_apply,
+    ImplicitAtlas.relabelAct_apply]
 
 /-- A point of `X_(f I)^reg`, read in the regular locus of the relabelled atlas at `I`, is a
 regular zero of the relabelled atlas exactly when it is a regular zero of `𝒜` at `f I`. -/
@@ -129,6 +155,18 @@ theorem regZeroSetRelabelHomeomorph_restrictAction (I : Finset A') (g : (α : I)
   rw [coe_regZeroSetRelabelHomeomorph_apply, restrictAction_apply_coe, restrictAction_apply_coe,
     ImplicitAtlas.Core.coe_regLocusAct_apply, ImplicitAtlas.Core.coe_regLocusAct_apply,
     ImplicitAtlas.relabelAct_apply, coe_regZeroSetRelabelHomeomorph_apply]
+
+/-- The square of the inclusions of the regular zero sets in the regular loci, the identity
+`X_I^reg → X_(f I)^reg` and the homeomorphism `e_I : Z_I → Z_(f I)` commutes. -/
+theorem ofHom_subtypeVal_comp_setCongr_regLocus_relabel (I : Finset A') :
+    ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSet I)) ≫
+        ofHom (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)).toContinuousMap =
+      ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap ≫
+        ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet (I.map f))) := by
+  ext x
+  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, Homeomorph.coe_toContinuousMap,
+    Homeomorph.setCongr_apply]
+  exact (𝒜.coe_regZeroSetRelabelHomeomorph_apply f hf I x).symm
 
 /-- For `I ⊆ J`, a regular zero `x` of the relabelled atlas at `J` lies in the part `W_IJ` over
 `X_I^reg` exactly when `e_J x` lies in the part `W_(f I)(f J)` of `Z_(f J)` over
