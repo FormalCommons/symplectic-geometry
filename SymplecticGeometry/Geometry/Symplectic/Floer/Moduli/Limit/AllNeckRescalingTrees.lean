@@ -28,6 +28,12 @@ The trees of the necks in the range of `n` come along one subsequence from
 `Option {a // n a = j}`. The construction asks for these trees only at the levels in the range
 of `n`, indexed by `j : range n`.
 
+## Main definitions
+
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsNeckData`: these data of the centres `p` and the
+  points `y a` in the necks above the levels `n a`; it is kept along a reindexing that tends to
+  `∞` (`IsNeckData.comp`).
+
 ## Main results
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_spliceAllNeckTrees`:
@@ -48,12 +54,35 @@ open scoped OnePoint
 
 namespace SymplecticGeometry.Floer.BubbleLevelTree
 
+section Data
+
+variable {w₀ : ℝ × ℝ} {T : BubbleLevelTree w₀}
+
+/-- **Points in necks of a tree.** Each `a` of `t` lies in the neck above the level `n a` of `T`:
+for every level `j` and every `ν`, the centre `p j ν` and the points `z a ν` with `n a = j` are
+pairwise distinct; and the centres `p (n a)` and the points `z a` tend to `T.w (n a)`. -/
+structure IsNeckData (T : BubbleLevelTree w₀) {t : Type*}
+    (n : t → T.ι) (p : T.ι → ℕ → ℝ × ℝ) (z : t → ℕ → ℝ × ℝ) : Prop where
+  injective : ∀ j ν, Injective fun x : Option {a // n a = j} ↦ x.elim (p j ν) (z · ν)
+  tendsto_centre : ∀ a, Tendsto (p (n a)) atTop (𝓝 (T.w (n a)))
+  tendsto : ∀ a, Tendsto (z a) atTop (𝓝 (T.w (n a)))
+
+/-- Neck data stay neck data along a reindexing `ψ` that tends to `∞`. -/
+theorem IsNeckData.comp {t : Type*} {n : t → T.ι} {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ}
+    (h : T.IsNeckData n p z) {ψ : ℕ → ℕ} (hψ : Tendsto ψ atTop atTop) :
+    T.IsNeckData n (fun j ν ↦ p j (ψ ν)) (fun a ν ↦ z a (ψ ν)) where
+  injective j ν := h.injective j (ψ ν)
+  tendsto_centre a := (h.tendsto_centre a).comp hψ
+  tendsto a := (h.tendsto a).comp hψ
+
+end Data
+
 /-- **The trees of components hung in all necks of a tree, along one subsequence.** Let
 `T : BubbleLevelTree w₀`, and let `n : s → T.ι`, for a finite type `s`, send each component `a`
 to the level `n a` above whose neck it falls. Let `p j ν` be the centre of the level `j` and
 `y a ν` the point of the component `a`, read in the coordinates of the level above `n a`. For
 every `ν` and every level `j`, let `p j ν` and the points `y a ν` with `n a = j` be pairwise
-distinct, and let `p (n a)` and `y a` tend to `T.w (n a)`.
+distinct, and let `p (n a)` and `y a` tend to `T.w (n a)` (`IsNeckData`).
 
 Then along one subsequence `φ` there are, for each level `j` in the range of `n`, a tree `R j`
 pinned at `T.w j` with an embedding `e j` of `Option {a // n a = j}` (`none` for the centre of
@@ -80,9 +109,7 @@ That `T` and every `S a` are subtrees of the new tree, with their spheres, is th
 around it). -/
 theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ} {s : Type} [Fintype s]
     (T : BubbleLevelTree w₀) (n : s → T.ι) {p : T.ι → ℕ → ℝ × ℝ} {y : s → ℕ → ℝ × ℝ}
-    (hinj : ∀ j ν, Injective fun x : Option {a // n a = j} ↦ x.elim (p j ν) (y · ν))
-    (hp : ∀ a, Tendsto (p (n a)) atTop (𝓝 (T.w (n a))))
-    (hy : ∀ a, Tendsto (y a) atTop (𝓝 (T.w (n a)))) :
+    (hn : T.IsNeckData n p y) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (R : (j : range n) → BubbleLevelTree (T.w j))
       (e : (j : range n) → Option {a // n a = j} ↪ (R j).ι)
       (c : (j : range n) → (R j).ι → ℕ → ℝ × ℝ) (ε : (j : range n) → (R j).ι → ℕ → ℝ)
@@ -116,11 +143,11 @@ theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ}
   obtain ⟨φ, hφ, hP⟩ := exists_strictMono_forall_bubbleLevelTree_of_tendsto (κ := range n)
     (α := fun j ↦ Option {a // n a = j.val})
     (z := fun j x ν ↦ x.elim (p j ν) fun a ↦ y a ν) (q := fun j ↦ T.w j)
-    (fun j ν ↦ hinj j ν) fun ⟨_, a, ha⟩ x ↦ by
+    (fun j ν ↦ hn.injective j ν) fun ⟨_, a, ha⟩ x ↦ by
       subst ha
       cases x with
-      | none => exact hp a
-      | some b => simpa only [Option.elim_some, b.property] using hy b.val
+      | none => exact hn.tendsto_centre a
+      | some b => simpa only [Option.elim_some, b.property] using hn.tendsto b.val
   choose R e c ε hR using hP
   exact ⟨φ, hφ, R, e, c, ε, fun j ↦ (hR j).parent_ne_some_apply, hR, fun S _ u V hu hV hVroot ↦
     ⟨isAttached_spliceAllNeckTrees hu hV hVroot,
