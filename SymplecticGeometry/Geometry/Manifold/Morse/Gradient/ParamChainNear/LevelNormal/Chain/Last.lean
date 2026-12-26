@@ -16,10 +16,10 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transition
 Let `φ = SymplecticGeometry.negGradientFlow g hf` be the negative gradient flow of `f`, let `ht`
 be a tower of charts through `n + 1` boxes (`SymplecticGeometry.BoxChainData.IsGluingTower`), and
 let `e` be a continuous chart of the chains of the ends over it
-(`SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart`) whose end `ye` is not a box
-(`be = false`). Let `o` be a point of `M`, let `q₀` be a point whose chain leaves box `n` at `o`,
-and let `σ : M → ℝ` be a section that is `C¹` at `o` and transverse to the flow there, and that
-takes the value `σ o` at the exit point from box `n` of the chain `e q`, for every `q` near `q₀`.
+(`SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart`). Let `o` be a point of `M`, let `q₀` be
+a point whose chain leaves box `n` at `o`, and let `σ : M → ℝ` be a section that is `C¹` at `o`
+and transverse to the flow there, and that takes the value `σ o` at the exit point from box `n` of
+the chain `e q`, for every `q` near `q₀`.
 Such is, at a point `o = (D.B n).read (0, z₀)` of the unstable factor of box `n`, the section
 `ℓ (ι ((D.B n).readUnstable · - z₀))`, with `ι = (D.B n).unstableEquivKer`, that
 `SymplecticGeometry.NegGradientBoxChart.exists_continuousLinearMap_readUnstable_sub_section`
@@ -44,6 +44,11 @@ second theorem passes from a neighbourhood of `q₀`
 to a product of small box parameters and a neighbourhood of the other parameters, as
 `SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_levelNormalCoord_chainLevelPoints_eq`
 does at the interior breaks, by `Filter.Eventually.exists_forall_le_of_nhds_subtype`.
+
+The statements hold for every `be`, as their counterparts at the start of the chains
+(`ParamChainNear/LevelNormal/Chain/First.lean`) do for every `bs`. They are used at an end that is
+a minimum (`be = false`), where the levels after box `n` are not reached by the lemmas at the
+interior breaks.
 
 ## Main results
 
@@ -87,15 +92,15 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf} {n 
   {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {X : Type u}
   [TopologicalSpace X] {A : Set X} {μ' : (Fin (n + 1) → ℝ) × Y → X} {μ : Chains M (n + 1) → X}
   {γ : X → (D.B n).unstable → (D.B n).stable} {h : X → ℝ → (D.B n).unstable → (D.B n).stable}
-  {T₀ : ℝ} {bs : Bool} {k : ℕ} {hk : n + 1 = bs.toNat + k + false.toNat} {a : ℝ}
+  {T₀ : ℝ} {bs be : Bool} {k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ}
   {K : Set (D.B n).unstable}
 
 namespace IsGluingTower
 
 /-- **The exit point of the chains of the ends from the last box, and the normal coordinates of
 a level after it.** Let `ht`, `D`, `e`, `xs'`, `ye'` and the regular level `lv i` be as in
-`BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition_of_exit`, with `be = false`
-and `e` continuous. Let `o` be a point of `M`, let `q₀` be a point at which the chain `e q₀`
+`BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition_of_exit`, with `e`
+continuous. Let `o` be a point of `M`, let `q₀` be a point at which the chain `e q₀`
 leaves box `n` at `o`, and let `σ : M → ℝ` be a section through `o` such that
 * `σ` is `C¹` at `o`, and its derivative along the orbit of `o` at time `0` is nonzero;
 * for every `q` near `q₀`, `σ` takes the value `σ o` at the exit point of `e q` from box `n`.
@@ -110,11 +115,11 @@ theorem eventually_lastLevelNormalCoord_chainLevelPoints_eq
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
     {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
-      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs false a K}
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
     (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
       a₀ xs ye e)
     (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
-    {i : lv ⁻¹' Ioo (f (cond false (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
+    {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
     (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) {σ : M → ℝ} {o : M}
     (hσ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 σ o)
     (hσv : deriv (fun s ↦ σ (negGradientFlow g hf s o)) 0 ≠ 0)
@@ -126,11 +131,11 @@ theorem eventually_lastLevelNormalCoord_chainLevelPoints_eq
       letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2 = flowTransition (-mgradient 𝓘(ℝ, E) f) σ
           (-t₁) (negGradientFlow g hf t₁ o)
-          (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond false (D.c (n + 1)) ye))
+          (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
             (f (cond bs (D.c 1) xs)) i) ∧
       (D.B n).lastLevelNormalCoord σ t₁ (negGradientFlow g hf t₁ o) (lv i)
           (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ o)
-            (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond false (D.c (n + 1)) ye))
+            (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
               (f (cond bs (D.c 1) xs)) i)) =
         ((D.B n).readStable ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2, 0) := by
   -- The exit point from box `n` of `e q`, a continuous function of `q`.
@@ -169,11 +174,11 @@ theorem exists_forall_lastLevelNormalCoord_chainLevelPoints_eq
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
     {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
-      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs false a K}
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
     (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
       a₀ xs ye e)
     (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
-    {i : lv ⁻¹' Ioo (f (cond false (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
+    {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
     (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) {σ : M → ℝ} {o : M}
     (hσ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 σ o)
     (hσv : deriv (fun s ↦ σ (negGradientFlow g hf s o)) 0 ≠ 0)
@@ -189,11 +194,11 @@ theorem exists_forall_lastLevelNormalCoord_chainLevelPoints_eq
       letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2 = flowTransition (-mgradient 𝓘(ℝ, E) f) σ
           (-t₁) (negGradientFlow g hf t₁ o)
-          (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond false (D.c (n + 1)) ye))
+          (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
             (f (cond bs (D.c 1) xs)) i) ∧
       (D.B n).lastLevelNormalCoord σ t₁ (negGradientFlow g hf t₁ o) (lv i)
           (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ o)
-            (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond false (D.c (n + 1)) ye))
+            (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
               (f (cond bs (D.c 1) xs)) i)) =
         ((D.B n).readStable ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2, 0) :=
   (ht.eventually_lastLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec hlv hσ hσv hi
