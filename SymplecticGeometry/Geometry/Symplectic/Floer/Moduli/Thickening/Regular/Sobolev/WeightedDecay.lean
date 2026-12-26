@@ -133,59 +133,33 @@ theorem tendstoUniformlyOn_weightedCoeff_atBot [FiniteDimensional ℝ F] {κ : �
   exact congrArg (Φ.frameCoeff (s, t) + ·)
     (neg_smul (deriv κ s) (ContinuousLinearMap.fst ℝ F (F × F)))
 
-/-- If the shifted limit loops at `+∞` of the shifts in `[δ, δ + μ]` are nondegenerate, then so
-are the loops `Φ.shiftedLimitLoopAtTop δ - δ' i` for `δ' ∈ [0, μ]`, which is the form of the
-hypothesis of the general decay statements of `Floer/ExponentialDecay/`. -/
-theorem det_shiftedLimitLoopAtTop_sub_smul_ne_zero {δ μ : ℝ}
-    (hdet : ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :
-    ∀ δ' ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ t - δ' • Complex.I • ContinuousLinearMap.id ℝ F)
-        1) : F →ₗ[ℝ] F)) ≠ 0 := fun δ' hδ' ↦ by
+/-- If the shifted limit loops at `+∞` are nondegenerate for every shift in a set `s`, then so is
+the loop `Φ.shiftedLimitLoopAtTop δ₁ - δ₂ i` whenever `δ₁ + δ₂ ∈ s`, for `δ₂` of either sign:
+it is the shifted loop of `δ₁ + δ₂`. With `δ₂` ranging over an interval, this is the form of the
+nondegeneracy hypotheses of the decay statements of `Floer/ExponentialDecay/`. -/
+theorem det_shiftedLimitLoopAtTop_sub_smul_ne_zero {s : Set ℝ}
+    (hdet : ∀ δ' ∈ s, LinearMap.det ((1 - dysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
+    {δ₁ δ₂ : ℝ} (h : δ₁ + δ₂ ∈ s) :
+    LinearMap.det (1 - (↑(dysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ₁ t - δ₂ • Complex.I • ContinuousLinearMap.id ℝ F)
+        1) : F →ₗ[ℝ] F)) ≠ 0 := by
   simpa only [shiftedLimitLoopAtTop_apply_sub_smul, ContinuousLinearMap.toLinearMap_sub,
-    ContinuousLinearMap.toLinearMap_one] using
-    hdet (δ + δ') ⟨by linarith [hδ'.1], by linarith [hδ'.2]⟩
+    ContinuousLinearMap.toLinearMap_one] using hdet _ h
 
-/-- If the shifted limit loops at `-∞` of the shifts in `[δ, δ + μ]` are nondegenerate, then so
-are the loops `Φ.shiftedLimitLoopAtBot δ + δ' i` for `δ' ∈ [0, μ]`, which is the form of the
-hypothesis of the general decay statements of `Floer/ExponentialDecay/`. -/
-theorem det_shiftedLimitLoopAtBot_add_smul_ne_zero {δ μ : ℝ}
-    (hdet : ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :
-    ∀ δ' ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ t + δ' • Complex.I • ContinuousLinearMap.id ℝ F)
-        1) : F →ₗ[ℝ] F)) ≠ 0 := fun δ' hδ' ↦ by
-  have h := hdet (δ + δ') ⟨by linarith [hδ'.1], by linarith [hδ'.2]⟩
+/-- If the shifted limit loops at `-∞` are nondegenerate for every shift in a set `s`, then so is
+the loop `Φ.shiftedLimitLoopAtBot δ₁ + δ₂ i` whenever `δ₁ + δ₂ ∈ s`, for `δ₂` of either sign:
+it is the shifted loop of `δ₁ + δ₂`. With `δ₂` ranging over an interval, this is the form of the
+nondegeneracy hypotheses of the decay statements of `Floer/ExponentialDecay/`. -/
+theorem det_shiftedLimitLoopAtBot_add_smul_ne_zero {s : Set ℝ}
+    (hdet : ∀ δ' ∈ s, LinearMap.det ((1 - dysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
+    {δ₁ δ₂ : ℝ} (h : δ₁ + δ₂ ∈ s) :
+    LinearMap.det (1 - (↑(dysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ₁ t + δ₂ • Complex.I • ContinuousLinearMap.id ℝ F)
+        1) : F →ₗ[ℝ] F)) ≠ 0 := by
   simpa only [shiftedLimitLoopAtBot_apply, add_smul, add_assoc,
-    ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one] using h
-
-/-- If the shifted limit loops at `+∞` of the shifts in `[0, δ]` are nondegenerate, then so are
-the loops `Φ.shiftedLimitLoopAtTop δ + δ' i` for `δ' ∈ [0, δ]`: they are the shifted loops of
-`δ - δ'`. This is the hypothesis at `+∞` of the decay of annihilators,
-`Floer.exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero`. -/
-theorem det_shiftedLimitLoopAtTop_add_smul_ne_zero {δ : ℝ}
-    (hdet : ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :
-    ∀ δ' ∈ Icc 0 δ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ t + δ' • Complex.I • ContinuousLinearMap.id ℝ F)
-        1) : F →ₗ[ℝ] F)) ≠ 0 := fun δ' hδ' ↦ by
-  simp_rw [← sub_neg_eq_add, ← neg_smul, shiftedLimitLoopAtTop_apply_sub_smul, ← sub_eq_add_neg]
-  simpa only [ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one] using
-    hdet (δ - δ') ⟨by linarith [hδ'.2], by linarith [hδ'.1]⟩
-
-/-- If the shifted limit loops at `-∞` of the shifts in `[0, δ]` are nondegenerate, then so are
-the loops `Φ.shiftedLimitLoopAtBot δ - δ' i` for `δ' ∈ [0, δ]`: they are the shifted loops of
-`δ - δ'`. This is the hypothesis at `-∞` of the decay of annihilators,
-`Floer.exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero`. -/
-theorem det_shiftedLimitLoopAtBot_sub_smul_ne_zero {δ : ℝ}
-    (hdet : ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :
-    ∀ δ' ∈ Icc 0 δ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ t - δ' • Complex.I • ContinuousLinearMap.id ℝ F)
-        1) : F →ₗ[ℝ] F)) ≠ 0 := fun δ' hδ' ↦ by
-  simp_rw [shiftedLimitLoopAtBot_apply_sub_smul]
-  simpa only [ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one] using
-    hdet (δ - δ') ⟨by linarith [hδ'.2], by linarith [hδ'.1]⟩
+    ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one] using hdet _ h
 
 /-- **Pointwise exponential decay for the weighted field at `+∞`.** Let `κ'` tend to `δ` at
 `+∞`, let `0 ≤ μ ≤ ν`, and let the shifted limit loops `Φ.shiftedLimitLoopAtTop δ'` be
@@ -204,7 +178,8 @@ theorem exists_norm_le_mul_exp_atTop_of_weightedCoeff {κ : ℝ → ℝ} {δ μ 
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_norm_le_mul_exp_atTop
     (Φ.im_inner_shiftedLimitLoopAtTop_add_eq_zero δ) hμ hμν
-    (Φ.det_shiftedLimitLoopAtTop_sub_smul_ne_zero hdet) (Φ.weightedCoeff_add_one κ)
+    (fun _ h ↦ Φ.det_shiftedLimitLoopAtTop_sub_smul_ne_zero hdet
+      ⟨by linarith [h.1], by linarith [h.2]⟩) (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atTop hκ) hζ hζper
     hM hC
 
@@ -225,7 +200,8 @@ theorem exists_norm_le_mul_exp_atBot_of_weightedCoeff {κ : ℝ → ℝ} {δ μ 
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_norm_le_mul_exp_atBot
     (Φ.im_inner_shiftedLimitLoopAtBot_add_eq_zero δ) hμ hμν
-    (Φ.det_shiftedLimitLoopAtBot_add_smul_ne_zero hdet) (Φ.weightedCoeff_add_one κ)
+    (fun _ h ↦ Φ.det_shiftedLimitLoopAtBot_add_smul_ne_zero hdet
+      ⟨by linarith [h.1], by linarith [h.2]⟩) (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atBot hκ) hζ hζper
     hM hC
 
@@ -247,7 +223,8 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_weightedCoeff {κ : ℝ → ℝ} 
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top
     (Φ.im_inner_shiftedLimitLoopAtTop_add_eq_zero δ) hμ hμν
-    (Φ.det_shiftedLimitLoopAtTop_sub_smul_ne_zero hdet) (Φ.weightedCoeff_add_one κ)
+    (fun _ h ↦ Φ.det_shiftedLimitLoopAtTop_sub_smul_ne_zero hdet
+      ⟨by linarith [h.1], by linarith [h.2]⟩) (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atTop hκ) hζ hζper
     hM hC hr
 
@@ -269,7 +246,8 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_weightedCoeff {κ : ℝ → ℝ} 
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top
     (Φ.im_inner_shiftedLimitLoopAtBot_add_eq_zero δ) hμ hμν
-    (Φ.det_shiftedLimitLoopAtBot_add_smul_ne_zero hdet) (Φ.weightedCoeff_add_one κ)
+    (fun _ h ↦ Φ.det_shiftedLimitLoopAtBot_add_smul_ne_zero hdet
+      ⟨by linarith [h.1], by linarith [h.2]⟩) (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atBot hκ) hζ hζper
     hM hC hr
 
