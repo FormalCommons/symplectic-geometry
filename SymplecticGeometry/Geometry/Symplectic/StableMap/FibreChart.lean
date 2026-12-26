@@ -354,8 +354,7 @@ theorem contMDiffAt_verticalStructureInChart [IsManifold I ∞ B]
   have hy : σ (b, w) ∈ σ.target := σ.map_source h1
   have e1 : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (fun w ↦ σ (b, w)) w =
       mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) ∘L ContinuousLinearMap.inr ℝ E ℂ :=
-    ContinuousLinearMap.ext fun v ↦
-      ((σ.mdifferentiableAt (by simp) h1).mfderiv_apply_zero_mk v).symm
+    (σ.mdifferentiableAt (by simp) h1).mfderiv_comp_prodMk_right
   dsimp only
   rw [e1, (σ.symm.mdifferentiableAt (by simp) hy).mvfderiv_snd_comp]
   exact (ContinuousLinearMap.comp_assoc _ _ _).symm
