@@ -32,8 +32,8 @@ atlas, in `SymplecticGeometry.Geometry.Manifold.VectorField.Chart`:
 When `q` is a chart of the maximal `C²` atlas, the coordinate field of `-∇f` in `q` is moreover
 `C¹` on the target of `q`, by `ContMDiffAt.contDiffAt_mpullback_symm_of_mem_maximalAtlas`.
 
-The facts about `-∇f` and its flow that involve no critical point, such as the velocity of a map
-along an orbit, are in `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity`.
+The velocity of a map along an orbit of the negative gradient flow, and what follows from it, is
+in `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity`.
 
 ## Main results
 
