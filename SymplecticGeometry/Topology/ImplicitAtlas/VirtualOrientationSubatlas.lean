@@ -253,8 +253,9 @@ theorem virtualOrientationSheafRestrictIso_def (h : 𝒜.IsLocallyOrientable) (S
 finite `I ⊆ S`, the pullback of `virtualOrientationSheafRestrictIso` along the map `Z_I → X` from
 the regular zero set of the subatlas at `I`, followed by the chart isomorphism
 `virtualOrientationSheafChartIso` of the subatlas, is `virtualOrientationSheafRelabelChartIso`
-for the inclusion `S ↪ A`: the pullback along `Z_I ≃ₜ Z_I` of the chart isomorphism of `𝒜` at
-`I`, followed by the inverse of `regZeroSetRelabelTwistedOrientationIso`. -/
+for the inclusion `S ↪ A`: the pullback along `regZeroSetRelabelHomeomorph` of the chart
+isomorphism of `𝒜` at the image of `I` in `A`, followed by the inverse of
+`regZeroSetRelabelTwistedOrientationIso`. -/
 theorem pullback_mapIso_virtualOrientationSheafRestrictIso_trans_virtualOrientationSheafChartIso
     (h : 𝒜.IsLocallyOrientable) (S : Set A)
     (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) (I : Finset S) :
