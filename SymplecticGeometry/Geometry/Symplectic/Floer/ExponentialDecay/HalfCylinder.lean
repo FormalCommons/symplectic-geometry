@@ -7,6 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.PeriodicFamily
 import SymplecticGeometry.Geometry.Symplectic.Darboux.Loop
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartStructure
@@ -49,6 +52,11 @@ exponential decay of `u` towards `γ` (see [Salamon1999], Lecture 2).
   with `ψ` and `κ` constructed rather than given. The loop of unitary frames is
   `SymplecticGeometry.exists_isUnitaryLoopFrame`, and the Darboux family along it is
   `TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq`.
+* `exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop`, in the namespace
+  `SymplecticGeometry.Floer`: the same decay read in the extended chart `φ` at a point `γ t₀` of
+  the orbit. Near `t₀` and for `s` large, `u (s, t)` lies in the source of `φ`, and
+  `loopC1Dist φ u γ s t`, plus the distance between the second derivatives of `φ ∘ u` and of
+  `(s, t) ↦ φ (γ t)`, is at most `C e^{-κ s}`.
 
 The proof assembles results of the library: the inversion of the chart family along the end,
 `SymplecticGeometry.exists_contDiffOn_eq_apply_of_tendsto_atTop`; Floer's equation and the energy
@@ -69,6 +77,14 @@ asks for is that of `γ`, carried to the charts by
 `SymplecticGeometry.Floer.isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart`, which asks
 the Hamiltonian field of `H_t ∘ κ t - K_t` to be `C¹` only on `ℝ × ball 0 ρ`. The orbit that
 Tau Ceti's theorem gives is `0`, since `v` tends to `0`.
+
+To read the decay in the chart `φ = extChartAt I (γ t₀)`, take `F` of the dimension of `M` and
+write `T (t, y) = φ (κ (t, y))`, smooth near the compact set `[t₀ - ρ, t₀ + ρ] × closedBall 0 ρ`
+for `ρ` small. Then `φ ∘ u` is `T` composed with `(s, t) ↦ (t, v (s, t))` near each point with `s`
+large, and `(s, t) ↦ φ (γ t)` is `T` composed with `(s, t) ↦ (t, 0)`. The first map is the
+second plus `(0, v)`, whose norm and first two derivatives have the norms of those of `v`, so
+`SymplecticGeometry.exists_norm_comp_add_sub_comp_add_le` bounds the differences of values,
+first and second derivatives by `C (‖v‖ + ‖Dv‖ + ‖D²v‖)`.
 
 ## References
 
@@ -429,6 +445,133 @@ theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_f
     exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop hω hH hHper
       hJ₀.tames hu hu1 hfl γ hlim hnd hψ hκ hκper hκγ hκψ hκinj hκω hρ le_rfl
   exact ⟨ρ, hρ, ψ, hψ, κ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, a, v, hvs, hvp, hvκ, hdec⟩
+
+/-- **Exponential `C²` convergence of a Floer half-cylinder at `+∞`, in the charts along the
+orbit.** Let `ω` be a symplectic form on a closed manifold `M`, `H` a smooth Hamiltonian of
+period one, `J₀` a smooth almost complex structure compatible with `ω`, and `u` a smooth map of
+period one in `t`, solving Floer's equation `∂ₛu + J₀ (∂ₜu - X_{H_t}(u)) = 0` for `s` large,
+with `u (s, t') → γ t` as `s → ∞` and `t' → t`, for a periodic orbit `γ` of `X_H` such that `γ 0`
+is a nondegenerate fixed point of the time-one map. Then for every `t₀` there are `ρ > 0`,
+`κ > 0` and `C` such that, with `φ` the extended chart at `γ t₀`, for `s` large and
+`t ∈ [t₀ - ρ, t₀ + ρ]`, the point `u (s, t)` lies in the source of `φ`, and the `C¹` distance
+`loopC1Dist φ u γ s t` between `u` and the stationary cylinder `(s, t) ↦ γ t`, plus the norm of
+the difference of the second derivatives of `φ ∘ u` and `(s, t) ↦ φ (γ t)` at `(s, t)`, is at
+most `C e^{-κ s}`. -/
+theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop
+    (hω : ω.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hHper : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : ω.Compatible J₀)
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u) (hu1 : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
+    (hfl : ∀ᶠ s in atTop, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (hlim : ∀ t, Tendsto u (atTop ×ˢ 𝓝 t) (𝓝 (γ.val t)))
+    (hnd : IsNondegenerateFixedPt I
+      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H t)) 0 1) (γ.val 0)) :
+    ∀ t₀, ∃ ρ > 0, ∃ κ > 0, ∃ C, ∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ),
+      u (s, t) ∈ (extChartAt I (γ.val t₀)).source ∧
+      loopC1Dist (extChartAt I (γ.val t₀)) u γ.val s t +
+          ‖fderiv ℝ (fderiv ℝ (extChartAt I (γ.val t₀) ∘ u)) (s, t) -
+            fderiv ℝ (fderiv ℝ (fun z : ℝ × ℝ ↦ extChartAt I (γ.val t₀) (γ.val z.2))) (s, t)‖ ≤
+        C * Real.exp (-(κ * s)) := by
+  intro t₀
+  -- a complex inner product space `F` of the real dimension of `M`
+  obtain ⟨m, hm⟩ := (J₀.almostComplexStructureAt (γ.val 0)).even_finrank_real
+  -- the tangent space `TangentSpace I (γ 0)` is `E` by definition
+  have hm' : Module.finrank ℝ E = m + m := hm
+  set F := EuclideanSpace ℂ (Fin m)
+  have hF : Module.finrank ℝ F = Module.finrank ℝ E := by
+    rw [finrank_real_of_complex, finrank_euclideanSpace_fin, hm']
+    ring
+  -- the decay of `u` read as `v` in a periodic family `χ` of Darboux charts
+  obtain ⟨ρ₀, hρ₀, -, -, χ, hχ, -, hχγ, -, -, -, -, a, v, hvs, -, hvχ, κ, hκ, C, hdec⟩ :=
+    exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop
+      hω hH hHper hJ₀ hu hu1 hfl γ hlim hnd hF
+  set φ := extChartAt I (γ.val t₀)
+  -- `T (t, y) = φ (χ (t, y))` is smooth on an open set `U` containing `(t₀, 0)`
+  set T : ℝ × F → E := fun p ↦ φ (χ p)
+  set U := univ ×ˢ ball (0 : F) ρ₀ ∩ χ ⁻¹' φ.source
+  have hUo : IsOpen U := hχ.continuousOn.isOpen_inter_preimage (isOpen_univ.prod isOpen_ball)
+    (isOpen_extChartAt_source _)
+  have hT (p : ℝ × F) (hp : p ∈ U) : ContDiffAt ℝ 3 T p := by
+    have hχp := (hχ p hp.1).contMDiffAt ((isOpen_univ.prod isOpen_ball).mem_nhds hp.1)
+    rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod] at hχp
+    exact (hχp.contDiffAt_extChartAt_comp hp.2).of_le (by simp)
+  have h0U : ((t₀, 0) : ℝ × F) ∈ U :=
+    ⟨⟨trivial, mem_ball_self hρ₀⟩, by simp [φ, hχγ]⟩
+  obtain ⟨ε, hε, hεU⟩ := Metric.isOpen_iff.1 hUo _ h0U
+  set δ := ε / 2
+  have hδ : 0 < δ := half_pos hε
+  have hKU : closedBall ((t₀, 0) : ℝ × F) δ ⊆ U :=
+    (closedBall_subset_ball (half_lt_self hε)).trans hεU
+  have hmemK {t : ℝ} {y : F} (ht : t ∈ Icc (t₀ - δ) (t₀ + δ)) (hy : ‖y‖ ≤ δ) :
+      ((t, y) : ℝ × F) ∈ closedBall ((t₀, 0) : ℝ × F) δ := by
+    rw [← closedBall_prod_same, Real.closedBall_eq_Icc]
+    exact ⟨ht, by simpa using hy⟩
+  -- `G₀ (s, t) = (t, 0)`, and the bound on `T` composed with `G₀` perturbed
+  set G₀ : ℝ × ℝ →L[ℝ] ℝ × F :=
+    (ContinuousLinearMap.inl ℝ ℝ F).comp (ContinuousLinearMap.snd ℝ ℝ ℝ)
+  have hG₀ (z : ℝ × ℝ) : G₀ z = (z.2, 0) := by simp [G₀]
+  set ι := LinearIsometry.inr ℝ ℝ F
+  have hG₁ (z : ℝ × ℝ) : G₀ z + ι (v z) = (z.2, v z) := by simp [hG₀, ι]
+  obtain ⟨C₁, hC₁⟩ := exists_norm_comp_add_sub_comp_add_le
+    (isCompact_closedBall ((t₀, 0) : ℝ × F) δ) (fun p hp ↦ hT p (hKU hp)) G₀ 1
+  have hTG₀ : T ∘ G₀ = fun z : ℝ × ℝ ↦ φ (γ.val z.2) := by
+    funext z
+    simp only [Function.comp_apply, hG₀, T, hχγ]
+  have hexp := (tendsto_order.1 (Real.tendsto_const_mul_exp_neg_mul_atTop C hκ)).2 _
+    (lt_min hδ one_pos)
+  refine ⟨δ, hδ, κ, hκ, max C₁ 0 * C, ?_⟩
+  filter_upwards [eventually_gt_atTop a, hexp] with s hs hsmall t ht
+  have hb := (hdec s hs t).trans hsmall.le
+  have hv0 := norm_nonneg (v (s, t))
+  have hv1 := norm_nonneg (fderiv ℝ v (s, t))
+  have hv2 := norm_nonneg (fderiv ℝ (fderiv ℝ v) (s, t))
+  have hvδ : ‖v (s, t)‖ ≤ δ := by linarith [min_le_left δ 1]
+  have hU₀ : ((t, 0) : ℝ × F) ∈ U := hKU (hmemK ht (by simpa using hδ.le))
+  -- near `(s, t)`, `φ ∘ u` is `T ∘ (G₀ + ι ∘ v)`, and `v` is `C²`
+  have hnhds : Ioi a ×ˢ (univ : Set ℝ) ∈ 𝓝 (s, t) := prod_mem_nhds (Ioi_mem_nhds hs) univ_mem
+  have hnear : φ ∘ u =ᶠ[𝓝 (s, t)] fun z ↦ T (G₀ z + ι (v z)) := by
+    filter_upwards [hnhds] with z hz
+    simp only [Function.comp_apply, hG₁, T, (hvχ z.1 hz.1 z.2).2]
+  have hv2 : ContDiffAt ℝ 2 v (s, t) := (hvs.contDiffAt hnhds).of_le (by simp)
+  -- `ι` is a linear isometry, so composing with it keeps the norms of `v` and its derivatives
+  have hw0 : ‖ι (v (s, t))‖ = ‖v (s, t)‖ := ι.norm_map _
+  have hw1 : ‖fderiv ℝ (fun z ↦ ι (v z)) (s, t)‖ = ‖fderiv ℝ v (s, t)‖ := by
+    have := ι.norm_iteratedFDeriv_comp_left hv2 (i := 1) (by norm_num)
+    rwa [norm_iteratedFDeriv_one, norm_iteratedFDeriv_one] at this
+  have hw2 : ‖fderiv ℝ (fderiv ℝ (fun z ↦ ι (v z))) (s, t)‖ =
+      ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ := by
+    have := ι.norm_iteratedFDeriv_comp_left hv2 (i := 2) (by norm_num)
+    rwa [← norm_iteratedFDeriv_fderiv (n := 1), ← norm_iteratedFDeriv_fderiv (n := 1),
+      norm_iteratedFDeriv_one, norm_iteratedFDeriv_one] at this
+  have h := hC₁ (s, t) (fun z ↦ ι (v z)) (ι.toContinuousLinearMap.contDiff.contDiffAt.comp _ hv2)
+    (by rw [hG₀]; exact hmemK ht (by simp [hδ.le])) (by rw [hG₁]; exact hmemK ht hvδ)
+    (by rw [hw1]; linarith [min_le_right δ 1]) (by rw [hw2]; linarith [min_le_right δ 1])
+  rw [hw0, hw1, hw2] at h
+  -- the stationary cylinder `(s, t) ↦ φ (γ t)` is `T ∘ G₀`
+  have hφγ : DifferentiableAt ℝ (φ ∘ γ.val) t := by
+    have : φ ∘ γ.val = T ∘ fun t' : ℝ ↦ ((t', 0) : ℝ × F) := by
+      funext t'
+      simp only [Function.comp_apply, T, hχγ]
+    rw [this]
+    exact ((hT _ hU₀).differentiableAt (by simp)).comp t
+      (differentiableAt_id.prodMk (differentiableAt_const _))
+  have hdG₀ : fderiv ℝ (T ∘ G₀) (s, t) =
+      (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (φ ∘ γ.val) t) := by
+    rw [hTG₀]
+    exact (hφγ.hasDerivAt.hasFDerivAt_comp_snd (z := (s, t))).fderiv
+  refine ⟨by rw [(hvχ s hs t).2]; exact (hKU (hmemK ht hvδ)).2, ?_⟩
+  have hval : φ (u (s, t)) - φ (γ.val t) = T (G₀ (s, t) + ι (v (s, t))) - T (G₀ (s, t)) := by
+    rw [hG₁, hG₀]
+    simp only [T, hχγ, (hvχ s hs t).2]
+  rw [loopC1Dist_def, hnear.fderiv_eq, hnear.fderiv.fderiv_eq, ← hTG₀, ← hdG₀, hval]
+  calc _ ≤ C₁ * (‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖) := h
+    _ ≤ max C₁ 0 * (‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖) :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
+    _ ≤ max C₁ 0 * C * Real.exp (-(κ * s)) := by
+        rw [mul_assoc]
+        exact mul_le_mul_of_nonneg_left (hdec s hs t) (le_max_right _ _)
 
 end SymplecticGeometry.Floer
 
