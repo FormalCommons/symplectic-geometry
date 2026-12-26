@@ -111,7 +111,9 @@ The construction has two steps.
   the chart (`NegGradientBoxChart.continuousOn_readUnstable`), and `C²` there
   (`NegGradientBoxChart.contMDiffOn_unstableEquivKer_readUnstable`), read in the kernel of `P`;
   with the stable coordinate it reads every point of the source back
-  (`NegGradientBoxChart.read_readStable_readUnstable`).
+  (`NegGradientBoxChart.read_readStable_readUnstable`); near a point read from the open box,
+  every point lies in the source and has both coordinates in the open box
+  (`NegGradientBoxChart.eventually_mem_source_and_mem_ball`).
 * `SymplecticGeometry.NegGradientBoxChart.eventually_negGradientFlow_mem_box_of_tendsto`: a
   forward orbit that converges to the critical point eventually lies in the source of the chart,
   in the stable set read as the range of `P`, and in the open box of every radius, where the
@@ -1042,6 +1044,25 @@ theorem read_readStable_readUnstable {x : M} (hx : x ∈ B.q.source) :
     B.read (B.readStable x, B.readUnstable x) = x :=
   B.read_eq_of_addL_eq_apply hx (by rw [← addLEquiv_symm_q, addL_addLEquiv_symm])
 
+/-- **Near a point read strictly inside the box, the coordinates stay inside it.** Let the box
+chart `B` read its closed box of radius `r₁` inside its chart. For `y₀` in the open box of radius
+`r₁`, every point near `B.read y₀` lies in the source of the chart `B.q`, and its stable and
+unstable coordinates lie in the open box of radius `r₁`. -/
+theorem eventually_mem_source_and_mem_ball
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {r₁ : ℝ}
+    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
+      B.q.target)
+    {y₀ : B.stable × B.unstable}
+    (hy₀ : y₀ ∈ ball (0 : B.stable) r₁ ×ˢ ball (0 : B.unstable) r₁) :
+    ∀ᶠ p in 𝓝 (B.read y₀), p ∈ B.q.source ∧
+      (B.readStable p, B.readUnstable p) ∈ ball (0 : B.stable) r₁ ×ˢ ball (0 : B.unstable) r₁ := by
+  have ht := hread ⟨ball_subset_closedBall hy₀.1, ball_subset_closedBall hy₀.2⟩
+  filter_upwards [B.q.open_source.mem_nhds (B.read_mem_source ht),
+    B.tendsto_addLEquiv_symm_q_read ht ((isOpen_ball.prod isOpen_ball).mem_nhds hy₀)]
+    with p hp hpb
+  rw [mem_preimage, addLEquiv_symm_q] at hpb
+  exact ⟨hp, hpb⟩
+
 /-- **The unstable coordinate inverts the reading of a box chart**: the point `B.read y` has
 unstable coordinate `y.2`, for every `y` whose sum `B.addL y` lies in the target of the chart
 `B.q`. -/
@@ -1212,16 +1233,8 @@ theorem eventually_exists_read_zero_eq_of_mem_unstableSet {r₁ : ℝ}
     ∀ᶠ x in 𝓝 (B.read (0, y₀)), x ∈ (negGradientFlow g hf).unstableSet c →
       ∃ y ∈ closedBall (0 : B.unstable) r₁, B.read (0, y) = x := by
   have hr : 0 < r₁ := (norm_nonneg _).trans_lt hy₀
-  have h0 : ((0 : B.stable), y₀) ∈
-      closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
-    ⟨mem_closedBall_self hr.le, mem_closedBall_zero_iff.2 hy₀.le⟩
-  have hsrc := B.read_mem_source (hread h0)
-  -- The two coordinates of a point near `read (0, y₀)` are near `(0, y₀)`.
-  have hball : ball (0 : B.stable) r₁ ×ˢ ball (0 : B.unstable) r₁ ∈ 𝓝 (((0 : B.stable), y₀)) :=
-    (isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_self hr, mem_ball_zero_iff.2 hy₀⟩
-  filter_upwards [B.q.open_source.mem_nhds hsrc, B.tendsto_addLEquiv_symm_q_read (hread h0) hball]
-    with x hx hxφ hxU
-  rw [mem_preimage, addLEquiv_symm_q] at hxφ
+  filter_upwards [B.eventually_mem_source_and_mem_ball hread
+    ⟨mem_ball_self hr, mem_ball_zero_iff.2 hy₀⟩] with x ⟨hx, hxφ⟩ hxU
   have hxread := B.read_readStable_readUnstable hx
   have hK : (B.readStable x, B.readUnstable x) ∈
       closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
@@ -1242,16 +1255,8 @@ theorem eventually_exists_read_zero_eq_of_mem_stableSet {r₁ : ℝ}
     ∀ᶠ p in 𝓝 (B.read (x₀, 0)), p ∈ (negGradientFlow g hf).stableSet c →
       ∃ x ∈ closedBall (0 : B.stable) r₁, B.read (x, 0) = p := by
   have hr : 0 < r₁ := (norm_nonneg _).trans_lt hx₀
-  have h0 : (x₀, (0 : B.unstable)) ∈
-      closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
-    ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self hr.le⟩
-  have hsrc := B.read_mem_source (hread h0)
-  -- The two coordinates of a point near `read (x₀, 0)` are near `(x₀, 0)`.
-  have hball : ball (0 : B.stable) r₁ ×ˢ ball (0 : B.unstable) r₁ ∈ 𝓝 ((x₀, (0 : B.unstable))) :=
-    (isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_zero_iff.2 hx₀, mem_ball_self hr⟩
-  filter_upwards [B.q.open_source.mem_nhds hsrc, B.tendsto_addLEquiv_symm_q_read (hread h0) hball]
-    with p hp hpφ hpS
-  rw [mem_preimage, addLEquiv_symm_q] at hpφ
+  filter_upwards [B.eventually_mem_source_and_mem_ball hread
+    ⟨mem_ball_zero_iff.2 hx₀, mem_ball_self hr⟩] with p ⟨hp, hpφ⟩ hpS
   have hpread := B.read_readStable_readUnstable hp
   have hK : (B.readStable p, B.readUnstable p) ∈
       closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
