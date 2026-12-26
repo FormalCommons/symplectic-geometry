@@ -41,9 +41,12 @@ This is the form in which the right-hand side enters the decay of the slices of 
   `η = ∂ₛζ + i (∂ₜζ - S ζ)` at `s` has norm at most `ε s * ‖ζ (s, ·)‖ + r s` in
   `CircleSobolev 0 F`, eventually along `l`.
 
-The decay of the slices of a solution of a linear Cauchy–Riemann type equation on a half-cylinder,
-by writing it as `∂ₛζ = -A ζ + g` with `A` the asymptotic operator and `g` small in `L²(S¹)`, is the
-linear argument of Robbin–Salamon and of Salamon's lectures; this file supplies the bound on `g`.
+`SymplecticGeometry.Floer.exists_intervalIntegral_norm_sq_le_mul_exp_atTop` and its counterpart
+at `-∞` prove that the slices of a solution of a linear Cauchy–Riemann type equation on a
+half-cylinder decay, by writing them as `∂ₛζ = -A ζ + g` with `A` the asymptotic operator; this
+file supplies the bound on `g`. Those theorems are linear versions, for the `L²` norms of the
+slices, of the exponential decay results of Robbin–Salamon [RobbinSalamon2001] and of Salamon's
+lectures [Salamon1999].
 
 No copy of Salamon's lectures [Salamon1999] that is legally free to read was found, so nothing
 in this file was compared with them.
