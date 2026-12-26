@@ -22,8 +22,8 @@ over `V` under the isomorphism of `g`. The neutral element acts by the identity,
 a product `g * h` of two elements that fix `y` is that of `h` followed by that of `g`, so that
 the stabilizer of `y` acts on `F_y` on the left. For the trivial action, the trivial equivariant
 structure acts by the identity on every stalk. In a concrete category whose forgetful functor
-preserves filtered colimits, such as modules over a ring, an element that fixes `y` and acts by the
-identity on the stalk at `y` fixes every section near `y`, through Mathlib's
+preserves filtered colimits, such as modules over a ring, an element that fixes `y` and fixes the
+germ at `y` of a section fixes that section near `y`, through Mathlib's
 `TopCat.Presheaf.germ_eq`.
 
 For a group `G`, the action on stalks survives pullback: if `f : X → Y` intertwines an action
@@ -48,9 +48,10 @@ Pardon works with equivariant sheaves on spaces with finite group actions in App
   `SymplecticGeometry.EquivariantStructure.stalkAction_mul`: it is an action of the stabilizer.
 * `SymplecticGeometry.EquivariantStructure.trivial_stalkAction`: the trivial structure acts by the
   identity on stalks.
-* `SymplecticGeometry.EquivariantStructure.exists_iso_hom_app_map_eq_map_of_stalkAction_eq_id`:
-  an element that fixes `y` and acts by the identity on the stalk at `y` fixes each section near
-  `y`.
+* `SymplecticGeometry.EquivariantStructure.exists_iso_hom_app_map_eq_map_of_stalkAction_germ_eq`:
+  an element that fixes `y` and the germ at `y` of a section fixes that section near `y`; in
+  particular (`EquivariantStructure.exists_iso_hom_app_map_eq_map_of_stalkAction_eq_id`), one that
+  acts by the identity on the stalk at `y` fixes each section near `y`.
 * `SymplecticGeometry.EquivariantStructure.stalkPullbackIso_hom_comp_pullback_stalkAction` and
   `SymplecticGeometry.EquivariantStructure.stalkPullbackIso_hom_comp_restrict_stalkAction`: the
   action on the stalks of a pulled-back or restricted equivariant sheaf is that of the original
@@ -121,12 +122,13 @@ section Concrete
 variable {FC : C → C → Type*} {CC : C → Type u} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
   [ConcreteCategory.{u} C FC] [Limits.PreservesFilteredColimits (forget C)]
 
-/-- If `g` fixes `y` and acts by the identity on the stalk of `F` at `y`, then a section `s` of `F`
-over an open `U ∋ y` is fixed by `g` near `y`: there is an open `A ∋ y` such that, over every open
-`M ⊆ A ∩ U` with `ρ(g)⁻¹ M ⊆ U`, the isomorphism of `g` maps the restriction of `s` to
+/-- If `g` fixes `y` and its action on the stalk of `F` at `y` fixes the germ of a section `s` of
+`F` over an open `U ∋ y`, then `g` fixes `s` near `y`: there is an open `A ∋ y` such that, over
+every open `M ⊆ A ∩ U` with `ρ(g)⁻¹ M ⊆ U`, the isomorphism of `g` maps the restriction of `s` to
 `ρ(g)⁻¹ M` to the restriction of `s` to `M`. -/
-theorem exists_iso_hom_app_map_eq_map_of_stalkAction_eq_id {g : G} {y : Y} (hg : ρ g y = y)
-    (h : e.stalkAction hg = 𝟙 _) {U : Opens Y} (hy : y ∈ U) (s : ToType (F.obj.obj (op U))) :
+theorem exists_iso_hom_app_map_eq_map_of_stalkAction_germ_eq {g : G} {y : Y} (hg : ρ g y = y)
+    {U : Opens Y} (hy : y ∈ U) (s : ToType (F.obj.obj (op U)))
+    (h : e.stalkAction hg (F.presheaf.germ U y hy s) = F.presheaf.germ U y hy s) :
     ∃ A : Opens Y, y ∈ A ∧ ∀ (M : Opens Y) (hMU : M ≤ U)
       (hgM : (Opens.map (actionHom ρ g)).obj M ≤ U), M ≤ A →
         (e.iso g).hom.app (op M) (F.obj.map (homOfLE hgM).op s) = F.obj.map (homOfLE hMU).op s := by
@@ -137,8 +139,9 @@ theorem exists_iso_hom_app_map_eq_map_of_stalkAction_eq_id {g : G} {y : Y} (hg :
   have hy' : y ∈ (Opens.map (actionHom ρ g)).obj U' := ⟨y, hy, by simp⟩
   have hgerm : F.presheaf.germ U' y ⟨y, hy, hg⟩
       ((e.iso g).hom.app (op U') (F.obj.map (homOfLE hgU').op s)) = F.presheaf.germ U y hy s := by
-    rw [← ConcreteCategory.comp_apply, e.iso_hom_app_germ_of_stalkAction_eq_id hg h U' hy']
-    exact Presheaf.germ_res_apply _ _ _ _ _
+    rw [← ConcreteCategory.comp_apply, ← germ_stalkAction e hg U' hy', ConcreteCategory.comp_apply,
+      Presheaf.germ_res_apply]
+    exact h
   obtain ⟨A, hyA, iA, iU, hA⟩ := F.presheaf.germ_eq y _ hy _ s hgerm
   refine ⟨A, hyA, fun M hMU hgM hMA ↦ ?_⟩
   have hMU' : M ≤ U' := hMA.trans iA.le
@@ -157,6 +160,18 @@ theorem exists_iso_hom_app_map_eq_map_of_stalkAction_eq_id {g : G} {y : Y} (hg :
     _ = F.obj.map (homOfLE hMU).op s := by
         rw [← ConcreteCategory.comp_apply (F.obj.map iU.op), ← F.obj.map_comp]
         rfl
+
+/-- If `g` fixes `y` and acts by the identity on the stalk of `F` at `y`, then a section `s` of `F`
+over an open `U ∋ y` is fixed by `g` near `y`: there is an open `A ∋ y` such that, over every open
+`M ⊆ A ∩ U` with `ρ(g)⁻¹ M ⊆ U`, the isomorphism of `g` maps the restriction of `s` to
+`ρ(g)⁻¹ M` to the restriction of `s` to `M`. -/
+theorem exists_iso_hom_app_map_eq_map_of_stalkAction_eq_id {g : G} {y : Y} (hg : ρ g y = y)
+    (h : e.stalkAction hg = 𝟙 _) {U : Opens Y} (hy : y ∈ U) (s : ToType (F.obj.obj (op U))) :
+    ∃ A : Opens Y, y ∈ A ∧ ∀ (M : Opens Y) (hMU : M ≤ U)
+      (hgM : (Opens.map (actionHom ρ g)).obj M ≤ U), M ≤ A →
+        (e.iso g).hom.app (op M) (F.obj.map (homOfLE hgM).op s) = F.obj.map (homOfLE hMU).op s :=
+  e.exists_iso_hom_app_map_eq_map_of_stalkAction_germ_eq hg hy s
+    (by rw [h, ConcreteCategory.id_apply])
 
 end Concrete
 
