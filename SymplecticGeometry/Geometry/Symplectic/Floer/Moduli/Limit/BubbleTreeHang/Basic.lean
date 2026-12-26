@@ -331,6 +331,12 @@ theorem hangInr_ne_hangInl (b : s) (j : (S b).ι) (a : T.ι) :
       hangInl_apply]
     exact graftInr_ne_graftInl _ _ _ _ _ _ _ _ _
 
+/-- No level of `T` is a level of a tree `S b` in `hang`. -/
+@[simp]
+theorem hangInl_ne_hangInr (a : T.ι) (b : s) (j : (S b).ι) :
+    T.hangInl i q hqw S P e hl hleaf a ≠ T.hangInr i q hqw S P e hl hleaf b j :=
+  (hangInr_ne_hangInl _ _ _ _ _ _ _ _ _ b j a).symm
+
 /-- Two levels of the trees `S b` are equal in `hang` exactly when they are levels of the same tree
 `S b` and equal there. -/
 @[simp]
