@@ -41,7 +41,7 @@ the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a
 A map of vertices `g` realizes a map of spaces `f` (`OrderedTriangulation.Realizes`) when, in
 barycentric coordinates, `f` pushes the weights forward along `g`. Such realizations compose
 (`OrderedTriangulation.Realizes.comp`), a map of vertices realizes at most one map of spaces
-(`OrderedTriangulation.Realizes.eq`), and an injective one carries faces to faces
+(`OrderedTriangulation.Realizes.eq`), and a realizing map of vertices carries faces to faces
 (`OrderedTriangulation.Realizes.map_le`). A realized map is linear in barycentric
 coordinates, hence piecewise linear (`OrderedTriangulation.Realizes.isPLMap`). A map that is
 read as the realization of a simplicial map is realized by the map of vertices of the simplicial
@@ -473,31 +473,32 @@ theorem Realizes.eq {s : OrderedTriangulation M} {t : OrderedTriangulation N} {g
   funext fun x => t.e.symm.injective <| Subtype.ext <|
     (realizes_iff.mp hf x).trans (realizes_iff.mp hf' x).symm
 
-/-- If an injective `g` realizes `f`, it maps the barycentric support of `x` onto that of `f x`. -/
+/-- If `g` realizes `f`, it maps the barycentric support of `x` onto that of `f x`. -/
 theorem Realizes.support_e_symm_val {s : OrderedTriangulation M} {t : OrderedTriangulation N}
-    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) (hg : Function.Injective g) (x : M) :
+    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) (x : M) :
     (t.e.symm (f x)).val.support = (s.e.symm x).val.support.image g := by
-  rw [realizes_iff.mp hf, Finsupp.mapDomain_support_of_injective hg]
+  classical
+  rw [realizes_iff.mp hf,
+    Finsupp.support_mapDomain_of_nonneg (AbstractSimplicialComplex.Realization.nonneg _ _)]
 
-/-- **A map of vertices that realizes a map of spaces carries faces to faces.** If an injective
-`g` realizes `f`, then `g` maps each face of `s.K` to a face of `t.K`. -/
+/-- **A map of vertices that realizes a map of spaces carries faces to faces.** If `g` realizes
+`f`, then `g` maps each face of `s.K` to a face of `t.K`. -/
 theorem Realizes.map_le {s : OrderedTriangulation M} {t : OrderedTriangulation N}
-    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) (hg : Function.Injective g) :
+    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) :
     s.K.toPreAbstractSimplicialComplex.map g ≤ t.K.toPreAbstractSimplicialComplex := by
   rintro _ ⟨σ, hσ, rfl⟩
   obtain ⟨y, rfl⟩ := exists_support_eq hσ
   have h := support_mem _ (t.e.symm (f (s.e y)))
-  rwa [hf.support_e_symm_val hg, Homeomorph.symm_apply_apply] at h
+  rwa [hf.support_e_symm_val, Homeomorph.symm_apply_apply] at h
 
-/-- An injective `g` that realizes a surjective `f` maps the faces of `s.K` onto those of `t.K`. -/
+/-- If `g` realizes a surjective `f`, it maps the faces of `s.K` onto those of `t.K`. -/
 theorem Realizes.map_eq {s : OrderedTriangulation M} {t : OrderedTriangulation N}
-    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) (hg : Function.Injective g)
-    (hf' : Function.Surjective f) :
+    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) (hf' : Function.Surjective f) :
     s.K.toPreAbstractSimplicialComplex.map g = t.K.toPreAbstractSimplicialComplex := by
-  refine (hf.map_le hg).antisymm fun _ hτ => ?_
+  refine hf.map_le.antisymm fun _ hτ => ?_
   obtain ⟨y, rfl⟩ := exists_support_eq hτ
   obtain ⟨x, hx⟩ := hf' (t.e y)
-  rw [← t.e.symm_apply_apply y, ← hx, hf.support_e_symm_val hg]
+  rw [← t.e.symm_apply_apply y, ← hx, hf.support_e_symm_val]
   exact ⟨_, support_mem _ _, rfl⟩
 
 /-! ### Piecewise-linear maps -/

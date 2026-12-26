@@ -461,11 +461,11 @@ theorem map_eq_of_stratum_le_iff (g : t.ι ≃ t'.ι) (hx : t.Realizes t' g id)
     (s : I) : (L s).map g = L' s := by
   refine SetLike.ext fun σ => ?_
   rw [PreAbstractSimplicialComplex.mem_map_equiv_iff, t.mem_iff_of_stratum_le_iff hL h,
-    t'.mem_iff_of_stratum_le_iff hL' h', ← hx.map_eq g.injective Function.surjective_id,
+    t'.mem_iff_of_stratum_le_iff hL' h', ← hx.map_eq Function.surjective_id,
     PreAbstractSimplicialComplex.mem_map_equiv_iff]
   refine and_congr_right fun _ => forall_congr' fun x => imp_congr_left ?_
   -- `hx.support_e_symm_val` is stated at `id x`; the `show` reads it at `x`.
-  rw [show (t'.e.symm x).val.support = _ from hx.support_e_symm_val g.injective x]
+  rw [show (t'.e.symm x).val.support = _ from hx.support_e_symm_val x]
   generalize (t.e.symm x).val.support = τ
   constructor <;> rintro rfl <;> simp [Finset.map_eq_image, Finset.image_image]
 
