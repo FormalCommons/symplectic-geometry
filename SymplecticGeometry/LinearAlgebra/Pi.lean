@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Finset.Pi
 public import Mathlib.LinearAlgebra.Pi
+import TauCeti.LinearAlgebra.Pi
 
 /-!
 # Splitting a family over a finite set along a subset
@@ -20,6 +21,12 @@ written for `J` directly.
 For finite sets `I = J`, `LinearEquiv.piFinsetCongr` reads a family on `I` as a family on `J`,
 the linear version of `Equiv.piCongrSet` for finite sets. It identifies the products over two
 finite sets that are equal but not by definition, such as `(K ∖ I) ∖ (J ∖ I)` and `K ∖ J`.
+
+For an embedding `f : ι' ↪ ι` and a finite `s ⊆ ι'`, `LinearEquiv.piFinsetMap` reads a family on
+`s` with values in `M (f i)` as a family on `s.map f`: it is `LinearEquiv.piCongrLeft` along
+`Finset.equivMap`, the linear version of Tau Ceti's `MulEquiv.piFinsetMap`, and
+`LinearEquiv.piFinsetMap_apply_mk` evaluates it at `f i` through Tau Ceti's
+`LinearEquiv.piCongrLeft_apply_apply`.
 
 For finite sets `I ⊆ J ⊆ K`, `LinearEquiv.piFinsetSdiffSdiff` splits a family over `K ∖ I`
 into its restrictions to `K ∖ J` and to `J ∖ I`: it is `LinearEquiv.piFinsetSdiff` for
@@ -82,6 +89,34 @@ theorem piFinsetCongr_apply (h : I = J) (x : ∀ i : I, M i) (j : J) :
 @[simp]
 theorem piFinsetCongr_symm (h : I = J) : (piFinsetCongr R M h).symm = piFinsetCongr R M h.symm :=
   (rfl)
+
+/-- **Relabelling a family on a finite set along an embedding**: for `f : ι' ↪ ι` and a finite
+`s ⊆ ι'`, the linear equivalence `(∀ i : s, M (f i)) ≃ (∀ j : s.map f, M j)` that puts the
+coordinate at `i` in position `f i`. It is `LinearEquiv.piCongrLeft` along `Finset.equivMap`, the
+linear version of Tau Ceti's `MulEquiv.piFinsetMap`. -/
+noncomputable def piFinsetMap {ι' : Type*} (f : ι' ↪ ι) (s : Finset ι') :
+    (∀ i : s, M (f i)) ≃ₗ[R] ∀ j : s.map f, M j :=
+  piCongrLeft R (fun j : s.map f ↦ M j) (s.equivMap f)
+
+theorem piFinsetMap_def {ι' : Type*} (f : ι' ↪ ι) (s : Finset ι') :
+    piFinsetMap R M f s = piCongrLeft R (fun j : s.map f ↦ M j) (s.equivMap f) :=
+  (rfl)
+
+/-- Relabelling along an embedding `f` puts the coordinate at `i` in position `f i`. -/
+@[simp]
+theorem piFinsetMap_apply_mk {ι' : Type*} (f : ι' ↪ ι) (s : Finset ι') (x : ∀ i : s, M (f i))
+    {i : ι'} (hi : i ∈ s) (h : f i ∈ s.map f) : piFinsetMap R M f s x ⟨f i, h⟩ = x ⟨i, hi⟩ := by
+  rw [piFinsetMap_def]
+  exact piCongrLeft_apply_apply (R := R) (fun j : s.map f ↦ M j) (s.equivMap f) x ⟨i, hi⟩
+
+/-- The inverse of relabelling along an embedding `f` reads the coordinate at `i` in position
+`f i`. -/
+@[simp]
+theorem piFinsetMap_symm_apply {ι' : Type*} (f : ι' ↪ ι) (s : Finset ι')
+    (x : ∀ j : s.map f, M j) (i : s) :
+    (piFinsetMap R M f s).symm x i = x ⟨f i, Finset.mem_map_of_mem f i.property⟩ := by
+  rw [piFinsetMap_def]
+  exact piCongrLeft_symm_apply (R := R) (fun j : s.map f ↦ M j) (s.equivMap f) x i
 
 variable [DecidableEq ι]
 
