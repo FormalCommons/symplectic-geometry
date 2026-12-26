@@ -153,8 +153,11 @@ dimensions of `X`, triangulated by the barycentric subdivision of the coordinate
 triangulation of `X`, with its vertices ordered by the order dual of a linear extension of
 inclusion of their faces. Its subcomplexes are the stratum subcomplexes of this retriangulation.
 The body is exposed so that the vertex type of its triangulation is that of the retriangulation
-by definition. -/
-@[expose]
+by definition. It is `implicit_reducible`, so that `X.subdivision.Idx` is `X.Idx` at the
+transparency at which `rw` checks that a term is well typed, and a term such as
+`X.subdivision.face s` with `s : X.Idx` can be rewritten; it is not reducible, so `simp` does not
+unfold it and its lemmas about the fields of `X.subdivision` still apply. -/
+@[expose, implicit_reducible]
 def subdivision : PLCell.{u} :=
   (PLTriangulation.ofRetriangulation X.subdivisionRetriangulation).toPLCell
 
@@ -546,6 +549,18 @@ def subdivisionFaceVertexEquiv :
 
 variable {X s}
 
+/-- The image of a vertex `v` under `subdivisionFaceVertexEquiv` is the vertex of the subdivision
+of the face of `X` at `s` whose face, read on the vertices of `X` along `faceSubcomplexOrderIso`,
+is the face of `v` as a vertex of the subdivision of `X`. -/
+theorem subdivisionFaceVertexEquiv_apply (v : (X.subdivision.face s).triangulation.ι) :
+    X.subdivisionFaceVertexEquiv s v = (X.face s).subdivisionVertexEquiv.symm
+      ((X.faceSubcomplexOrderIso s).symm
+        ⟨X.subdivisionVertexEquiv v.val,
+          X.mem_vertices_subdivision_subcomplex_iff.mp v.property⟩) :=
+  -- The vertex type of the face of `X.subdivision` is a subtype by definition, and `v.val` is
+  -- `X.subdivision.faceVertexEmb s v` (`faceVertexEmb_apply`), whose body is not exposed.
+  (rfl)
+
 /-- The face of the image of a vertex under `subdivisionFaceVertexEquiv`, read on the vertices of
 `X` along `faceSubcomplexOrderIso`, is the face of the vertex. -/
 theorem faceSubcomplexOrderIso_subdivisionVertexEquiv_subdivisionFaceVertexEquiv
@@ -553,11 +568,8 @@ theorem faceSubcomplexOrderIso_subdivisionVertexEquiv_subdivisionFaceVertexEquiv
     (X.faceSubcomplexOrderIso s
         ((X.face s).subdivisionVertexEquiv (X.subdivisionFaceVertexEquiv s v))).val =
       X.subdivisionVertexEquiv (X.subdivision.faceVertexEmb s v) := by
-  -- `rw` finds no motive here: the face of `X.subdivision` is taken at `s : X.Idx`, which is
-  -- `X.subdivision.Idx` only up to unfolding.
-  erw [subdivisionFaceVertexEquiv, Equiv.trans_apply, Equiv.apply_symm_apply, Equiv.trans_apply,
-    RelIso.coe_fn_toEquiv, OrderIso.apply_symm_apply]
-  exact congrArg X.subdivisionVertexEquiv (faceVertexEmb_apply v).symm
+  rw [subdivisionFaceVertexEquiv_apply, Equiv.apply_symm_apply, OrderIso.apply_symm_apply,
+    faceVertexEmb_apply]
 
 /-- The face of the image of a vertex under `subdivisionFaceVertexEquiv`, read on the vertices of
 `X`, is the face of the vertex. -/
