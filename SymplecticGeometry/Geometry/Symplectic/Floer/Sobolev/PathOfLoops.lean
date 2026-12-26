@@ -18,8 +18,13 @@ keeps `private`: shifting the stationary field `∂s + i (∂t - S_t)` by `-λ(s
 the field of the path of loops `S - λ(s) i`.
 
 Changes to Tau Ceti's code: the declaration is public here, where Tau Ceti has it `private`; of
-the file's `variable` lines only those that it uses are kept, and the local notation and local
-instance that it does not use are left out.
+the file's `variable` lines only those that it uses are kept, and the binders `{cbot ctop : ℝ}`,
+which it does not use, are dropped from the last of them; the local notation and local instance
+that it does not use are left out; the file-level `open MeasureTheory Set Filter
+TopologicalSpace`, `open TauCeti.StripSobolev (stripMeasure)` and
+`open scoped ENNReal InnerProductSpace Topology` are left out, and `open Complex CylinderSobolev`
+in the namespace `TauCeti.Floer` is shortened to `open Complex`, since the declaration needs none
+of the rest.
 
 ## References
 
