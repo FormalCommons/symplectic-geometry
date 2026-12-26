@@ -63,7 +63,7 @@ by the step.
 * `SymplecticGeometry.NegGradientBoxChart.contMDiffAt_readStable_and_isCompl_span_mvfderiv`: the
   four hypotheses of `Flow.exists_continuousOn_apply_flow_mem_of_isCompl` for the slice
   coordinate at the entrance point, from the data of one transition between two box charts. It
-  puts together `NegGradientBoxChart.contMDiffOn_readStable`,
+  puts together `NegGradientBoxChart.contMDiffAt_readStable`,
   `NegGradientBoxChart.apply_readStable_eq_zero_of_forall_eq_projectionOnto` (the slice coordinate
   vanishes at the entrance point), `mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow` and
   `NegGradientBoxChart.deriv_comp_readStable_negGradientFlow_ne_zero`.
@@ -211,7 +211,7 @@ theorem contMDiffAt_readStable_and_isCompl_span_mvfderiv (B : NegGradientBoxChar
     simp only [hpr]
     exact ((LinearMap.toContinuousLinearMap (Submodule.projectionOnto _ C hC)).contDiff.comp
       (B'.stableEquivRange.contDiff.sub contDiff_const)).contMDiff.contMDiffAt.comp x₁
-      ((B'.contMDiffOn_readStable.of_le one_le_two).contMDiffAt (B'.q.open_source.mem_nhds hT))
+      (B'.contMDiffAt_readStable hT)
   -- The derivative along `-∇f` is the velocity along the orbit.
   have hderiv := mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
     (hψ.mdifferentiableAt one_ne_zero)

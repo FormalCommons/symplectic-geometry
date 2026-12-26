@@ -43,8 +43,9 @@ These are the general statements of `Floer/ExponentialDecay/`,
 symplecticity of the limit loops (`CylinderFrame.im_inner_limitLoopAtTop_add_eq_zero` and
 `_atBot`).
 
-The decay of solutions of the linear equation at a nondegenerate end follows the linear argument
-of Salamon's lectures [Salamon1999]; the statements were not compared with those there.
+The decay of solutions of the linear equation at a nondegenerate end is a linear version of the
+decay results of Salamon's lectures [Salamon1999]. No copy of the lectures that is legally free
+to read was found, so neither the statements nor the proofs here were compared with them.
 
 ## References
 

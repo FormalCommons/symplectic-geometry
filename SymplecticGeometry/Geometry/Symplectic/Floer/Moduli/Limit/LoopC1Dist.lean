@@ -72,6 +72,9 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
   `(φ ∘ x)'(t₀)` along `t` and to `0` along `s`
   (`TendstoLoopC1.tendsto_deriv_extChartAt_comp_slice_right`, `_slice_left`).
 
+The citation of Lecture 1 of Salamon's lectures [Salamon1999] was not checked: no copy of the
+lectures that is legally free to read was found, so this file was not compared with them.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 1 (finite-energy Floer
