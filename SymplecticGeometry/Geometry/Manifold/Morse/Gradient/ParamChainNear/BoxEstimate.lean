@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainDiscs
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryData
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryData
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
 
 /-!
@@ -115,11 +115,9 @@ tower, on the cube `[0, a'] ^ l × (S × K)`, with `k + 1 = bs.toNat + l + be.to
 `(p, o)`, `(p', o')` for the entrance and exit points of box `j` of chains `e q` and `e q'`.
 
 Let `θ > 0`, and suppose that, if the box parameter of box `j` is not fixed at `0` by `bs` and
-`be` (`bs.toNat ≤ j < bs.toNat + l`), the box `j` of radius `r j` satisfies the equal-time
-boundary estimate with factor `θ`: there is `T₁` such that for every map `Ψ` that reads the
-negative gradient flow forward in the box of radius `r j`, every `t ≥ T₁` and all points `y`, `y'`
-of the box whose orbits under `Ψ` stay in the box over `[0, t]`,
-`‖y.2 - y'.2‖ + ‖(Ψ t y).1 - (Ψ t y').1‖ ≤ θ (‖y.1 - y'.1‖ + ‖(Ψ t y).2 - (Ψ t y').2‖)`.
+`be` (`bs.toNat ≤ j < bs.toNat + l`), the box chart `D.B j` has the equal-time boundary estimate
+on the box of radius `r j` with factor `θ` from some time `T₁` on
+(`NegGradientBoxChart.HasEqualTimeEstimate`).
 
 Then there are `a₁ > 0` and a neighbourhood `N` of `w₀` such that for all points `q = (τ, w)` and
 `q' = (τ, w')` of the cube with the same box parameters `τ ∈ [0, a₁] ^ l` and with `w, w' ∈ N`,
@@ -145,21 +143,8 @@ theorem exists_norm_readUnstable_sub_add_norm_readStable_sub_le
     (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
       a xs ye e)
     (w₀ : Y × (D.B k).unstable) (j : Fin (k + 1)) {θ : ℝ} (hθ : 0 < θ)
-    (hest : (j : ℕ) ∈ Ico bs.toNat (bs.toNat + l) → ∃ T₁ : ℝ,
-      ∀ Ψ : ℝ → (D.B j).stable × (D.B j).unstable → (D.B j).stable × (D.B j).unstable,
-      (∀ t y, 0 ≤ t →
-        (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : (D.B j).stable) (r j) ×ˢ
-          closedBall (0 : (D.B j).unstable) (r j)) →
-          negGradientFlow g hf t ((D.B j).read y) = (D.B j).read (Ψ t y)) →
-      ∀ t ≥ T₁,
-        ∀ y ∈ closedBall (0 : (D.B j).stable) (r j) ×ˢ closedBall (0 : (D.B j).unstable) (r j),
-        ∀ y' ∈ closedBall (0 : (D.B j).stable) (r j) ×ˢ closedBall (0 : (D.B j).unstable) (r j),
-        (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : (D.B j).stable) (r j) ×ˢ
-          closedBall (0 : (D.B j).unstable) (r j)) →
-        (∀ u ∈ Icc 0 t, Ψ u y' ∈ closedBall (0 : (D.B j).stable) (r j) ×ˢ
-          closedBall (0 : (D.B j).unstable) (r j)) →
-          ‖y.2 - y'.2‖ + ‖(Ψ t y).1 - (Ψ t y').1‖ ≤
-            θ * (‖y.1 - y'.1‖ + ‖(Ψ t y).2 - (Ψ t y').2‖)) :
+    (hest : (j : ℕ) ∈ Ico bs.toNat (bs.toNat + l) →
+      ∃ T₁ : ℝ, (D.B j).HasEqualTimeEstimate (r j) θ T₁) :
     ∃ a₁ > 0, ∃ N ∈ 𝓝 w₀, ∀ q q' : ((univ.pi fun _ : Fin l ↦ Icc 0 a') ×ˢ (S ×ˢ K) : Set _),
       q.val.1 = q'.val.1 → q.val.1 ∈ univ.pi (fun _ ↦ Icc 0 a₁) → q.val.2 ∈ N → q'.val.2 ∈ N →
         ‖(D.B j).readUnstable ((e q : Chains M (k + 1)).2.2 j).1 -
@@ -222,8 +207,7 @@ theorem exists_norm_readUnstable_sub_add_norm_readStable_sub_le
   exact (D.B j).norm_readUnstable_sub_add_norm_readStable_sub_le (D.Φ j)
     (ht.mapsTo_addL (Nat.le_of_lt_succ j.isLt))
     ((readsFlow_def _).1 (hΦ.of_le (ρ₀ := ρ₀) (T := T) ht.r_le) j)
-    (fun Ψ hΨ ↦ hT₁ Ψ hΨ _ ((le_max_left _ _).trans htime))
-    ((le_max_right _ _).trans htime) hseg hseg'
+    hT₁ ((le_max_left _ _).trans htime) ((le_max_right _ _).trans htime) hseg hseg'
 
 end IsGluingTower
 
