@@ -365,8 +365,8 @@ theorem coe_ofVertexEquiv_glueDataLevelZeroOrderIso :
         (t := T.triangulation) (c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN).toEquiv
         (c.map_glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN)) = id := by
   set D := c.glueData r hGN hGc hRf hRQ hRN
-  -- The order isomorphism realizes the identity, so it gives the identity (`Realizes.eq`).
-  refine (PLHomeomorph.realizes_ofVertexEquiv _ _).eq (realizes_iff.mpr fun z => ?_)
+  -- The order isomorphism realizes the identity, so it gives the identity.
+  refine (PLHomeomorph.coe_ofVertexEquiv_eq_iff _ _).mpr (realizes_iff.mpr fun z => ?_)
   -- The point `z` of the boundary is a point of level `0` of the moved prism.
   set a : range c := ⟨z, c.boundary_subset_range z.property⟩
   have ha : a ∈ (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel 0) := by
