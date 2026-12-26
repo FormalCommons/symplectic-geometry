@@ -31,9 +31,7 @@ restricting commutes with pushing forward along a homeomorphism
 
 In coordinates: some equivalence of the vertices of the two restrictions realizes the face of `f`
 at `s` (`SymplecticGeometry.PLCell.PLTriangulation.exists_realizes_face_map`), since transport
-keeps barycentric coordinates. The file also records that the inverse of the face of
-`T.isoToPLCell`, the isomorphism from `X` to the cell that `T` triangulates, is the identity on
-points (`SymplecticGeometry.PLCell.PLTriangulation.inv_face_isoToPLCell_apply_coe`).
+keeps barycentric coordinates.
 
 ## Main results
 
@@ -94,17 +92,6 @@ theorem exists_realizes_face_map (f : X ⟶ Y) (s : X.Idx) :
   rw [map_face]
   exact ⟨Equiv.refl _, OrderedTriangulation.realizes_iff.mpr fun x =>
     ((T.face s).e_symm_map_apply_val (Iso.face f s) x).trans Finsupp.mapDomain_id.symm⟩
-
-/-- The inverse of the face at `s` of the isomorphism `T.isoToPLCell` from `X` to the cell that
-`T` triangulates, read on the face of that cell at `s` (which is its face at
-`T.isoToPLCell.idxIso s`), maps a point to itself. -/
-theorem inv_face_isoToPLCell_apply_coe (s : X.Idx)
-    (h : s = Iso.idxIso T.isoToPLCell s := by
-      rw [SymplecticGeometry.PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.refl_apply])
-    (x : T.toPLCell.face s) :
-    (inv (Iso.face T.isoToPLCell s) (eqToHom (congrArg T.toPLCell.face h) x)).val = x.val := by
-  rw [Iso.inv_face_apply_coe, eqToHom_face_apply_coe (by rw [isoToPLCell_idxIso]; rfl),
-    inv_isoToPLCell_apply]
 
 end PLTriangulation
 
