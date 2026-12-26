@@ -20,11 +20,12 @@ stable, whose root sphere takes at `∞` the limit `v k` of the values of the ch
 toward `a ν`. This file gives, along a subsequence, one tree of attached spheres made of all of
 these: one step of the merge of the limits of all the sphere components into a tree.
 
-It composes three results:
+It starts from a tree `T` of `L`, with root sphere `L.w₀` and the trees of the bubbling points of
+both charts hanging from the root (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), such as
+`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree`
+(`Graft.lean`) gives; the theorem takes `T` as given, so that a caller can fix one tree of `L`
+for all its uses. It composes two results:
 
-* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree`
-  (`Graft.lean`): the tree `T` of `L`, with root sphere `L.w₀` and the trees of the bubbling
-  points of both charts hanging from the root;
 * `Trajectory.exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees`
   (`ChildTrees.lean`): the trees `S k` placed in `T`. A child whose point on `a ν` tends to a point
   of the root level of `T` or of another of its levels that does not bubble is grafted there, under
@@ -53,12 +54,11 @@ Two kinds of children need a word.
   the tree of one sphere component's limit with the trees of its children: its spheres are
   attached, and smooth and pseudoholomorphic when those of the children's trees are; its root
   sphere is `L.w₀` or has the value of `L.w₀` at `∞`, every constant level has at least two
-  children, and the tree of every child whose point does not tend to `∞` is a full subtree. It
-  also returns the tree of `L` with its trees at the bubbling points
-  (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), as `SphereBubbleTreeLimit.exists_bubbleLevelTree`
-  gives it, and the sum over the spheres of the new tree of any function on maps that vanishes on
-  constant maps is its sum over the spheres of the tree of `L` plus its sums over the spheres of
-  the trees of these children. For the energy, with
+  children, and the tree of every child whose point does not tend to `∞` is a full subtree.
+  Moreover, for any given tree of `L` with its trees at the bubbling points
+  (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), the sum over the spheres of the new tree of any
+  function on maps that vanishes on constant maps is its sum over the spheres of the given tree
+  plus its sums over the spheres of the trees of these children. For the energy, with
   `SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy`, this says that the energies of the
   spheres of the new tree add up to the energy of `L.w₀`, the masses of its bubbling points and
   the energies of the trees of these children.
@@ -73,7 +73,7 @@ public section
 
 open Filter Function OnePoint Set Topology
 open Complex (equivRealProdCLM)
-open SymplecticGeometry (IsConvergentRoot complexCurveOrientation)
+open SymplecticGeometry (IsConvergentRoot)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
 
 namespace SymplecticGeometry.Floer.Trajectory
@@ -98,7 +98,10 @@ children tend to `v k` at these nodes, and `L` a limit of the reparametrized com
 `η < δ₀ L.b₀`, that does not bubble at `∞`. Let `y k ν` be the point of the child `b k ν` on
 `a ν`, read through `g ν`, and let each child `k` come with a tree `S k` of attached spheres
 `V k` whose root sphere takes the value `v k` at `∞`, on which every level with a constant
-sphere has at least two children, and whose spheres are smooth and `σ.J L.b₀`-holomorphic.
+sphere has at least two children, and whose spheres are smooth and `σ.J L.b₀`-holomorphic. Let
+`T`, with spheres `u`, be a tree of `L` with its trees at the bubbling points
+(`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), such as
+`SphereBubbleTreeLimit.exists_bubbleLevelTree` gives.
 
 Then there are a subsequence `φ` and a finite set `s` of children, such that the point of every
 child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` such that:
@@ -110,12 +113,9 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
 * the tree `S k` of every child `k` of `s` is a full subtree of `R` (`IsFullSubtreeEmbedding`),
   by an embedding `ι k` that keeps parents, children, the bubbling points of the levels other
   than the root of `S k`, and the spheres;
-* a tree `T` of `L` with spheres `u`, with its trees at the bubbling points
-  (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), as `SphereBubbleTreeLimit.exists_bubbleLevelTree`
-  gives it, is returned. For every
-  function `f` from maps to an additive commutative monoid that vanishes on constant maps, such
-  as the energy, the sum of `f` over the spheres of `R` is its sum over the spheres of `T` plus
-  its sums over the spheres of the trees `S k` for `k` in `s`.
+* for every function `f` from maps to an additive commutative monoid that vanishes on constant
+  maps, such as the energy, the sum of `f` over the spheres of `R` is its sum over the spheres of
+  `T` plus its sums over the spheres of the trees `S k` for `k` in `s`.
 
 For the energy, this identity and `SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy` say that
 the energies of the spheres of `R` add up to `L.totalEnergy`, the energy of `L.w₀` plus the
@@ -145,6 +145,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       (∀ k j, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (V k j)) →
       (∀ k j, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
         (σ.J L.b₀) (V k j)) →
+      ∀ ⦃T : BubbleLevelTree 0⦄ ⦃u : T.ι → OnePoint ℂ → M⦄, L.IsBubbleLevelTreeOf T u →
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ s : Finset κ,
         (∀ k ∉ s, Tendsto (fun ν ↦ y k (φ ν)) atTop (𝓝 ∞)) ∧
         ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
@@ -157,16 +158,14 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
             (∀ c, c = R.root) ∧ U R.root = L.w₀ ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧
           (∃ ι : ∀ k : {k // k ∈ s}, (S k).ι ↪ R.ι,
             ∀ k : {k // k ∈ s}, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k)) ∧
-          ∃ (T : BubbleLevelTree 0) (u : T.ι → OnePoint ℂ → M), L.IsBubbleLevelTreeOf T u ∧
-            ∀ {γ : Type*} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ),
-              (∀ m, f (fun _ ↦ m) = 0) →
-              ∑ X, f (U X) = ∑ c, f (u c) + ∑ k ∈ s, ∑ j, f (V k j) := by
+          ∀ {γ : Type*} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ),
+            (∀ m, f (fun _ ↦ m) = 0) →
+            ∑ X, f (U X) = ∑ c, f (u c) + ∑ k ∈ s, ∑ j, f (V k j) := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees σ
     (γx := γx) (γy := γy) (β := β) he he_inj
-  refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV hVr hVS hVs hVJ ↦
-    ?_⟩
-  obtain ⟨T, u, hTu⟩ := L.exists_bubbleLevelTree hL0
+  refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV hVr hVS hVs hVJ
+    T u hTu ↦ ?_⟩
   choose SA hSAb _ hSAa _ fA hfA hrA hwA using
     fun z : L.affine.bubblingZ ↦ hTu.exists_affine z.val z.property
   choose SB hSBb _ hSBa _ fB hfB hrB hwB using
@@ -209,7 +208,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       exists_embedding_comp_eq hf hrange hpar hw' (hι k) (hιr k)
     refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', T', _, ?_, fun X ↦ (hP (f X)).1,
       fun X ↦ (hP (f X)).2, hatt', .inl hstab', ⟨fun k ↦ ι' (mem k), fun k ↦ hι' (mem k)⟩,
-      T, u, hTu, fun G hG ↦ by rw [hsum'' _ hG, hsumF _ hG]⟩
+      fun G hG ↦ by rw [hsum'' _ hG, hsumF _ hG]⟩
     · rcases hroot' with h | h
       · exact .inl (by rw [h, hW0])
       · -- The root was erased, so its sphere `L.w₀` is constant.
@@ -219,7 +218,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     obtain ⟨hone, hconst⟩ := hne
     refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', _, _, .inl hW0, fun X ↦ (hP X).1,
       fun X ↦ (hP X).2, hatt, .inr ⟨hone, hW0, hconst⟩,
-      ⟨fun k ↦ ι (mem k), fun k ↦ hι (mem k)⟩, T, u, hTu, hsumF⟩
+      ⟨fun k ↦ ι (mem k), fun k ↦ hι (mem k)⟩, hsumF⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
