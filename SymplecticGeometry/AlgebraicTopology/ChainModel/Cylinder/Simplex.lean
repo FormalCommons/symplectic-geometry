@@ -331,14 +331,14 @@ at `V` to the cylinder of the standard simplex of dimension `V.card - 1`. It is 
 def cylinderSimplexFaceIso (n : ℕ) (V : (simplex.{u} n).Idx) :
     ((simplex.{u} n).face V).cylinder ⟶ (simplex.{u} (V.val.card - 1)).cylinder :=
   Iso.cylinder (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
-    (OrderedTriangulation.realizes_iff.mpr (simplex_e_symm_simplexFaceIso_val V))
+    (realizes_simplexFaceIso V)
 
 /-- `cylinderSimplexFaceIso n V` is the cylinder of `simplexFaceIso n V`, realized by
 `simplexFaceVertexIso V`. -/
 theorem cylinderSimplexFaceIso_def (n : ℕ) (V : (simplex.{u} n).Idx) :
     cylinderSimplexFaceIso n V =
       Iso.cylinder (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
-        (OrderedTriangulation.realizes_iff.mpr (simplex_e_symm_simplexFaceIso_val V)) :=
+        (realizes_simplexFaceIso V) :=
   (rfl)
 
 variable (V : (simplex.{u} n).Idx)
@@ -389,7 +389,7 @@ theorem cylinderSimplexFaceIso_idxIso_atOne
     (cylinderSimplexFaceIso n V).idxIso (atOne σ) =
       atOne ⟨σ.val.map (simplexFaceVertexIso V).toEquiv.toEmbedding,
         Iso.faceOrderIso_apply_val (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
-          (simplex_e_symm_simplexFaceIso_val V) σ ▸ (Iso.faceOrderIso _ _ _ σ).property⟩ := by
+          (realizes_simplexFaceIso V) σ ▸ (Iso.faceOrderIso _ _ _ σ).property⟩ := by
   rw [cylinderSimplexFaceIso_def, Iso.cylinder_idxIso_atOne]
   exact congrArg atOne (Subtype.ext (Iso.faceOrderIso_apply_val _ _ _ σ))
 
@@ -400,7 +400,7 @@ under `simplexFaceVertexIso V`, read through the increasing enumeration of `V`, 
 theorem map_simplexEnum_faceOrderIso_simplexFaceIso
     (σ : Face ((simplex.{u} n).face V).triangulation.K) :
     (Iso.faceOrderIso (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
-        (simplex_e_symm_simplexFaceIso_val V) σ).val.map (simplexEnum V).toEmbedding =
+        (realizes_simplexFaceIso V) σ).val.map (simplexEnum V).toEmbedding =
       σ.val.map ((simplex.{u} n).faceVertexEmb V) := by
   rw [Iso.faceOrderIso_apply_val, Finset.map_map,
     toEmbedding_simplexFaceVertexIso_trans_simplexEnum]
@@ -427,7 +427,7 @@ theorem cylinderSimplexFaceIso_idxIso_symm_atOne
     (cylinderSimplexFaceIso n V).idxIso.symm (atOne τ) =
       atOne ⟨τ.val.map (simplexFaceVertexIso V).toEquiv.symm.toEmbedding,
         Iso.faceOrderIso_symm_apply_val (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
-          (simplex_e_symm_simplexFaceIso_val V) τ ▸
+          (realizes_simplexFaceIso V) τ ▸
           ((Iso.faceOrderIso _ _ _).symm τ).property⟩ := by
   rw [cylinderSimplexFaceIso_def, Iso.cylinder_idxIso_symm_atOne]
   exact congrArg atOne (Subtype.ext (Iso.faceOrderIso_symm_apply_val _ _ _ τ))
