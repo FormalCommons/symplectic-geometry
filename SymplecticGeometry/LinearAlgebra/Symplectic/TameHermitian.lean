@@ -45,6 +45,9 @@ compatible with `J` follow that proof.
   pair, a real-linear map from a complex inner product space `F` that intertwines `i` with `J`
   and carries `Im ⟪·, ·⟫_ℂ` to `ω` carries the inner product of `F` to Tau Ceti's Hermitian
   product.
+* `TauCeti.SymplecticForm.invariant_of_apply_apply_eq_imInnerSymplecticForm`: `ω` is
+  `J`-invariant when a surjective real-linear map from `F` intertwines `i` with `J` and carries
+  `Im ⟪·, ·⟫_ℂ` to `ω`.
 
 ## References
 
@@ -201,6 +204,19 @@ theorem hermitianCore_inner_apply_apply_eq_inner {F : Type*} [NormedAddCommGroup
   apply Complex.ext <;> simp
 
 end Compatible
+
+/-- If a surjective real-linear map `Φ₀ : F → V` intertwines multiplication by `i` with `J` and
+carries the symplectic form `Im ⟪·, ·⟫_ℂ` of `F` to `ω`, then `ω` is `J`-invariant. -/
+theorem invariant_of_apply_apply_eq_imInnerSymplecticForm {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] {Φ₀ : F →ₗ[ℝ] V} (hsurj : Function.Surjective Φ₀)
+    (hΦ₀ : ∀ v, Φ₀ (Complex.I • v) = J (Φ₀ v))
+    (hω : ∀ u v, ω (Φ₀ u) (Φ₀ v) = imInnerSymplecticForm F u v) : ω.Invariant J :=
+  (ω.invariant_iff J).2 fun x y ↦ by
+    obtain ⟨u, rfl⟩ := hsurj x
+    obtain ⟨v, rfl⟩ := hsurj y
+    rw [← hΦ₀, ← hΦ₀, hω, hω]
+    simpa only [AlmostComplexStructure.ofComplexModule_apply] using
+      imInnerSymplecticForm_compatible.invariant_apply u v
 
 end TauCeti.SymplecticForm
 
