@@ -190,7 +190,8 @@ theorem snd_eq_c_of_mem_paramChains {I : Set ℝ} {k : ℕ} {x : Chains M k}
     (h0 : (D.B j).readUnstable (x.2.2 j).2 = 0) : (x.2.2 j).2 = D.c (j + 1) := by
   obtain ⟨y, hy, hq⟩ := D.exists_apply_eq_of_mem_paramChains hx hj
   rw [hq] at h0 ⊢
-  rw [(D.B j).readUnstable_read (hread ⟨mem_closedBall_self (nonneg_of_mem_closedBall hy), hy⟩)]
+  rw [(D.B j).readUnstable_read ((D.B j).addL_zero_left_mem_target hread
+    (mem_closedBall_zero_iff.1 hy))]
     at h0
   obtain rfl : y = 0 := h0
   simp only [Prod.mk_zero_zero, NegGradientBoxChart.read_zero]

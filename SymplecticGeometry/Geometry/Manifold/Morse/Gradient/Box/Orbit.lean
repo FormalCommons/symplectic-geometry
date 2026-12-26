@@ -440,7 +440,7 @@ theorem mfderiv_readStable_neg_mgradient_eq_zero {r₁ : ℝ}
   have hnear := B.eventually_readStable_eq_zero_iff_mem_unstableSet hread hU hU' hy₀
   have hpU := hU' y₀ (mem_closedBall_zero_iff.2 hy₀.le)
   have hy₀t : B.addL (0, y₀) ∈ B.q.target :=
-    hread ⟨mem_closedBall_self ((norm_nonneg _).trans hy₀.le), mem_closedBall_zero_iff.2 hy₀.le⟩
+    B.addL_zero_left_mem_target hread hy₀.le
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The orbit stays in the unstable set, where the stable coordinate vanishes near the point.
   exact mfderiv_neg_mgradient_eq_zero_of_isInvariant g hf
@@ -508,7 +508,7 @@ theorem mfderiv_readUnstable_neg_mgradient_eq_zero {r₁ : ℝ}
     exact B.readUnstable_read (hread ⟨hx, mem_closedBall_self hr.le⟩)
   have hpS := hS' x₀ (mem_closedBall_zero_iff.2 hx₀.le)
   have hx₀t : B.addL (x₀, 0) ∈ B.q.target :=
-    hread ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self hr.le⟩
+    B.addL_zero_right_mem_target hread hx₀.le
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The orbit stays in the stable set, where the unstable coordinate vanishes near the point.
   exact mfderiv_neg_mgradient_eq_zero_of_isInvariant g hf
