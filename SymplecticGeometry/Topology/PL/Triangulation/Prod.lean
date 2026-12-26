@@ -34,7 +34,7 @@ identified with the product of the realizations by
 `AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph`, under which barycentric
 coordinates go to their two marginals. A map that, in barycentric coordinates, pushes the weights
 forward along a map of vertices is linear there, hence piecewise linear
-(`OrderedTriangulation.isPLMap_of_mapDomain`): this gives the projections.
+(`OrderedTriangulation.Realizes.isPLMap`): this gives the projections.
 
 If the barycentric coordinates of `x'` and `y'` are those of `x` and `y` pushed forward along
 monotone maps `φ` and `ψ` of vertices, those of `(x', y')` for the product triangulation are those
@@ -410,11 +410,11 @@ theorem prod_e_symm_val_eq_of_marginals {x : M'} {y : N'} {c : (s.prod t).ι →
 
 /-- The first projection of a product of ordered triangulations is piecewise linear. -/
 theorem isPLMap_fst : (s.prod t).IsPLMap s Prod.fst :=
-  isPLMap_of_mapDomain _ (symm_prod_e_fst_val s t)
+  (realizes_iff_forall_realization.mpr (symm_prod_e_fst_val s t)).isPLMap
 
 /-- The second projection of a product of ordered triangulations is piecewise linear. -/
 theorem isPLMap_snd : (s.prod t).IsPLMap t Prod.snd :=
-  isPLMap_of_mapDomain _ (symm_prod_e_snd_val s t)
+  (realizes_iff_forall_realization.mpr (symm_prod_e_snd_val s t)).isPLMap
 
 end Product
 
