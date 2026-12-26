@@ -463,21 +463,6 @@ theorem apply_apply_neg (hΦ : IsBoxLocalFlow Φ r) (t : ℝ) {x : Eₛ × Eᵤ}
     Φ t (Φ (-t) x) = x := by
   rw [← hΦ.map_add t (-t) x hx ht, add_neg_cancel, hΦ.map_zero x hx]
 
-/-- A flow on the box over the times `[-1, 1]` fixes the origin at every time `t ≥ 0`: the
-origin lies on both axes, which the time-`s` maps, `s ∈ [-1, 1]`, keep. -/
-theorem apply_zero (hΦ : IsBoxLocalFlow Φ r) (hr : 0 ≤ r) {t : ℝ} (ht : 0 ≤ t) :
-    Φ t 0 = 0 := by
-  have h0 : (0 : Eₛ × Eᵤ) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
-    ⟨mem_closedBall_self hr, mem_closedBall_self hr⟩
-  refine SymplecticGeometry.forall_mem_Icc_of_step (P := fun u ↦ Φ u 0 = 0) one_pos
-    (hΦ.map_zero 0 h0) (fun u _ v hv _ hu ↦ ?_) t ⟨ht, le_rfl⟩
-  have hv' : v ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hv.1], hv.2⟩
-  have h₁ := hΦ.fst_apply_zero_left v hv' 0 h0.2
-  have h₂ := hΦ.snd_apply_zero_right v hv' 0 h0.1
-  rw [Prod.mk_zero_zero] at h₁ h₂
-  rw [hΦ.map_add v u 0 h0 (by rw [hu]; exact h0), hu]
-  exact Prod.ext h₁ h₂
-
 /-- **The forward orbit back along a backward orbit in the box stays in the box.** Let `Φ` be a
 flow on the box over the times `[-1, 1]`, let `x` be a point of the box and let `t ≥ 0`. If the
 backward orbit of `x` over `[0, t]` lies in the box, then the forward orbit of `Φ (-t) x` over

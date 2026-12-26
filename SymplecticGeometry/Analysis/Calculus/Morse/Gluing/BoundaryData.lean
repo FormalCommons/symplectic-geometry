@@ -261,38 +261,6 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le
   rw [this] at h₁ h₂
   linarith
 
-/-- **The entrance and exit points of long orbit segments lie near the axes.** Under the
-hypotheses of `SymplecticGeometry.exists_forall_norm_snd_sub_le_of_forall_flow_mem`, for every
-`θ > 0` there is `T₀` such that, for every `t ≥ T₀` and every point `p` of the box whose orbit
-segment over `[0, t]` stays in the box, `‖p.2‖ + ‖(Φ t p).1‖ ≤ θ (‖p.1‖ + ‖(Φ t p).2‖)`. It is
-`SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le` with the origin, which
-`Φ` fixes, as the second point. -/
-theorem exists_forall_norm_snd_add_norm_fst_flow_le
-    [NormedSpace ℝ Eₛ] [NormedSpace ℝ Eᵤ] (hΦ : IsBoxLocalFlow Φ r)
-    {S : ℝ≥0} (hΦs : FlowConeEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
-    {S' : ℝ≥0} (hΨs : FlowConeEstimates (fun t (p : Eᵤ × Eₛ) ↦ (Φ (-t) p.swap).swap) r S')
-    {k' ε' : ℝ≥0} {B' : Eₛ ≃L[ℝ] Eₛ}
-    (hΨ₁ : SlabBoxEstimates (fun p : Eᵤ × Eₛ ↦ (Φ (-1) p.swap).swap) r k' ε' B')
-    {m' : ℝ≥0} (hk' : k' < 1) (hm' : 1 < m')
-    (hmS' : m' + ε' * (1 + S') ≤ ‖(B'.symm : Eₛ →L[ℝ] Eₛ)‖₊⁻¹) (hS' : k' * S' + ε' ≤ m' * S')
-    (hSS : 1 ≤ S * S') {θ : ℝ≥0} (hθ : 0 < θ) :
-    ∃ T₀ : ℝ, ∀ t ≥ T₀, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      (∀ u ∈ Icc 0 t, Φ u p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
-        ‖p.2‖ + ‖(Φ t p).1‖ ≤ θ * (‖p.1‖ + ‖(Φ t p).2‖) := by
-  obtain ⟨T₀, hT₀⟩ := exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le hΦ hΦs hΦ₁ hk hm hmS
-    hS hΨs hΨ₁ hk' hm' hmS' hS' hSS hθ
-  refine ⟨max T₀ 0, fun t ht p hp hpt ↦ ?_⟩
-  have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hp.1)
-  have h0 : (0 : Eₛ × Eᵤ) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
-    ⟨mem_closedBall_self hr, mem_closedBall_self hr⟩
-  have h := hT₀ t (le_of_max_le_left ht) p hp 0 h0 hpt
-    (fun u hu ↦ by rw [hΦ.apply_zero hr hu.1]; exact h0)
-  rwa [hΦ.apply_zero hr (le_of_max_le_right ht), Prod.fst_zero, Prod.snd_zero, sub_zero,
-    sub_zero, sub_zero, sub_zero] at h
-
 /-- **The boundary estimate in one box.** Let `Φ` satisfy the hypotheses of
 `SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le`, and suppose that for
 `0 ≤ h ≤ 1` the time-`h` map moves a point `(x, y)` of the box by at most `K * h` in the unstable
@@ -326,46 +294,52 @@ theorem exists_forall_norm_sub_le_of_flow_mem_box
         ‖p.2 - p'.2‖ + ‖(Φ t p).1 - (Φ t' p').1‖ ≤
           θ * (‖p.1 - p'.1‖ + ‖(Φ t p).2 - (Φ t' p').2‖ + |t - t'|) := by
   set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
-  -- The constant `θ₁` of the estimate at equal times, and `θ₂` of the distance to the axes.
-  set R : ℝ≥0 := r.toNNReal
+  -- The constant `θ₁` of the estimate at equal times, which also bounds the distance to the axes.
   set θ₁ : ℝ≥0 := θ / (2 * (K + 1))
-  set θ₂ : ℝ≥0 := θ / (4 * (K + 1) * (R + 1))
   have hθ₁ : (θ₁ : ℝ) * (2 * (K + 1)) = θ := by
     simp only [θ₁, NNReal.coe_div, NNReal.coe_mul, NNReal.coe_add, NNReal.coe_one,
       NNReal.coe_ofNat]
     field_simp
-  have hθ₂ : (θ₂ : ℝ) * (4 * (K + 1) * (R + 1)) = θ := by
-    simp only [θ₂, NNReal.coe_div, NNReal.coe_mul, NNReal.coe_add, NNReal.coe_one,
-      NNReal.coe_ofNat]
-    field_simp
+  have hθ₁0 : (0 : ℝ) < θ₁ := by positivity
   obtain ⟨T₁, hT₁⟩ := exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le hΦ hΦs hΦ₁ hk hm hmS
-    hS hΨs hΨ₁ hk' hm' hmS' hS' hSS (θ := θ₁) (by positivity)
-  obtain ⟨T₂, hT₂⟩ := exists_forall_norm_snd_add_norm_fst_flow_le hΦ hΦs hΦ₁ hk hm hmS
-    hS hΨs hΨ₁ hk' hm' hmS' hS' hSS (θ := θ₂) (by positivity)
-  refine ⟨max (max T₁ T₂) 0, fun t ht t' ht' p hp p' hp' hpt hp't ↦ ?_⟩
+    hS hΨs hΨ₁ hk' hm' hmS' hS' hSS (θ := θ₁) hθ₁0
+  -- Long orbit segments in the box end near the unstable axis and, by the same estimate for the
+  -- reversed flow, start near the stable axis.
+  obtain ⟨T₂, hT₂⟩ := Filter.eventually_atTop.1
+    (((eventually_norm_fst_flow_le_of_forall_flow_mem hΦ.isBoxSemiflow hΦ₁.toBoxEstimates hk
+      (half_pos hθ₁0)).and (eventually_norm_fst_flow_le_of_forall_flow_mem
+        hΦ.swap_neg.isBoxSemiflow hΨ₁.toBoxEstimates hk' (half_pos hθ₁0))).and
+      (Filter.eventually_ge_atTop 0))
+  have hnear : ∀ s, T₂ ≤ s → ∀ x ∈ box, (∀ u ∈ Icc 0 s, Φ u x ∈ box) →
+      ‖x.2‖ + ‖(Φ s x).1‖ ≤ θ₁ := by
+    intro s hs x hx hxs
+    obtain ⟨⟨hfst, hsnd⟩, hs0⟩ := hT₂ s hs
+    -- The orbit segment of `Φ s x` under the reversed flow is that of `x`, read backward.
+    obtain ⟨hxb, hxr⟩ := hΦ.forall_apply_neg_apply_mem_and_apply_neg_apply hx hs0 hxs
+    have h₂ := hsnd (Φ s x).swap ⟨(hxs s ⟨hs0, le_rfl⟩).2, (hxs s ⟨hs0, le_rfl⟩).1⟩
+      (fun u hu ↦ by rw [Prod.swap_swap]; exact ⟨(hxb u hu).2, (hxb u hu).1⟩)
+    simp only [Prod.swap_swap, hxr, Prod.fst_swap] at h₂
+    linarith [hfst x hx hxs]
+  refine ⟨max T₁ T₂, fun t ht t' ht' p hp p' hp' hpt hp't ↦ ?_⟩
   wlog htt' : t ≤ t' generalizing t t' p p'
   · have h := this t' ht' t ht p' hp' p hp hp't hpt (le_of_not_ge htt')
     rwa [norm_sub_rev p'.2, norm_sub_rev (Φ t' p').1, norm_sub_rev p'.1,
       norm_sub_rev (Φ t' p').2, abs_sub_comm] at h
   simp only [ge_iff_le, max_le_iff] at ht ht'
-  obtain ⟨⟨hT₁t, hT₂t⟩, ht0⟩ := ht
-  have hr : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hp.1)
-  have hrR : r ≤ R := Real.le_coe_toNNReal r
-  -- Points whose orbit segments are long lie near the axes at both ends.
-  have hnear : ∀ s, T₂ ≤ s → 0 ≤ s → ∀ x ∈ box, (∀ u ∈ Icc 0 s, Φ u x ∈ box) →
-      ‖x.2‖ + ‖(Φ s x).1‖ ≤ θ₂ * (2 * R) := by
-    intro s hs hs0 x hx hxs
-    have h1 : ‖x.1‖ ≤ R := (mem_closedBall_zero_iff.1 hx.1).trans hrR
-    have h2 : ‖(Φ s x).2‖ ≤ R := (mem_closedBall_zero_iff.1 (hxs s ⟨hs0, le_rfl⟩).2).trans hrR
-    exact (hT₂ s hs x hx hxs).trans (by gcongr; linarith)
+  obtain ⟨hT₁t, hT₂t⟩ := ht
+  have ht0 : 0 ≤ t := (hT₂ t hT₂t).2
   have hp't' : ∀ u ∈ Icc 0 t, Φ u p' ∈ box := fun u hu ↦ hp't u ⟨hu.1, hu.2.trans htt'⟩
-  have hnp := hnear t hT₂t ht0 p hp hpt
-  have hnp' := hnear t' (hT₂t.trans htt') (ht0.trans htt') p' hp' hp't
-  have hnp't := hnear t hT₂t ht0 p' hp' hp't'
+  have hnp := hnear t hT₂t p hp hpt
+  have hnp' := hnear t' (hT₂t.trans htt') p' hp' hp't
+  have hnp't := hnear t hT₂t p' hp' hp't'
   rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.2 htt')]
   have hθ0 : (0 : ℝ) ≤ θ := θ.coe_nonneg
+  have hK : (0 : ℝ) ≤ K := K.coe_nonneg
   have ha := norm_nonneg (p.1 - p'.1)
   have hb := norm_nonneg ((Φ t p).2 - (Φ t' p').2)
+  -- The coefficients: `θ₁ ≤ θ / 2` and `θ₁ K ≤ θ / 2`.
+  have c₁ : (θ₁ : ℝ) ≤ θ / 2 := by nlinarith
+  have c₂ : (θ₁ : ℝ) * K ≤ θ / 2 := by nlinarith
   rcases le_or_gt (t' - t) 1 with hd | hd
   · -- Short differences of time: the estimate at the time `t`, and one short step of `Φ`.
     set q' := Φ t p'
@@ -377,36 +351,24 @@ theorem exists_forall_norm_sub_le_of_flow_mem_box
     have hs := hKs q' hq' _ hd'
     rw [← he] at hu hs
     have heq := hT₁ t hT₁t p hp p' hp' hpt hp't'
-    have hq'1 : ‖q'.1‖ ≤ θ₂ * (2 * R) := by linarith [norm_nonneg p'.2]
+    have hq'1 : ‖q'.1‖ ≤ θ₁ := by linarith [norm_nonneg p'.2]
     have h₁ : ‖(Φ t p).1 - (Φ t' p').1‖ ≤ ‖(Φ t p).1 - q'.1‖ + K * (t' - t) * ‖q'.1‖ := by
       rw [norm_sub_rev (Φ t' p').1] at hs
       exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (by gcongr)
     have h₂ : ‖(Φ t p).2 - q'.2‖ ≤ ‖(Φ t p).2 - (Φ t' p').2‖ + K * (t' - t) :=
       (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (by gcongr)
-    have hK : (0 : ℝ) ≤ K := K.coe_nonneg
-    have hR : (0 : ℝ) ≤ R := R.coe_nonneg
-    have hθ₁0 : (0 : ℝ) ≤ θ₁ := θ₁.coe_nonneg
-    have hθ₂0 : (0 : ℝ) ≤ θ₂ := θ₂.coe_nonneg
-    -- The coefficients: `θ₁ ≤ θ`, `θ₁ K ≤ θ / 2` and `2 θ₂ R K ≤ θ / 2`.
-    have c₁ : (θ₁ : ℝ) ≤ θ := by nlinarith
-    have c₂ : (θ₁ : ℝ) * K ≤ θ / 2 := by nlinarith
-    have c₃ : (θ₂ : ℝ) * (2 * R) * K ≤ θ / 2 := by nlinarith [mul_nonneg hR hK]
     have e₁ : (θ₁ : ℝ) * ‖(Φ t p).2 - q'.2‖ ≤
         θ * ‖(Φ t p).2 - (Φ t' p').2‖ + θ / 2 * (t' - t) := by
       calc (θ₁ : ℝ) * ‖(Φ t p).2 - q'.2‖
           ≤ θ₁ * ‖(Φ t p).2 - (Φ t' p').2‖ + θ₁ * K * (t' - t) := by nlinarith
-        _ ≤ θ * ‖(Φ t p).2 - (Φ t' p').2‖ + θ / 2 * (t' - t) := by gcongr
+        _ ≤ θ * ‖(Φ t p).2 - (Φ t' p').2‖ + θ / 2 * (t' - t) := by gcongr; linarith
     have e₂ : (K : ℝ) * (t' - t) * ‖q'.1‖ ≤ θ / 2 * (t' - t) := by
-      calc (K : ℝ) * (t' - t) * ‖q'.1‖ ≤ K * (t' - t) * (θ₂ * (2 * R)) := by gcongr
-        _ = θ₂ * (2 * R) * K * (t' - t) := by ring
+      calc (K : ℝ) * (t' - t) * ‖q'.1‖ ≤ K * (t' - t) * θ₁ := by gcongr
+        _ = θ₁ * K * (t' - t) := by ring
         _ ≤ θ / 2 * (t' - t) := by gcongr
-    have e₃ : (θ₁ : ℝ) * ‖p.1 - p'.1‖ ≤ θ * ‖p.1 - p'.1‖ := by gcongr
+    have e₃ : (θ₁ : ℝ) * ‖p.1 - p'.1‖ ≤ θ * ‖p.1 - p'.1‖ := by gcongr; linarith
     linarith
   · -- Long differences of time: all four points lie near the axes.
-    have c : (θ₂ : ℝ) * (4 * R) ≤ θ :=
-      calc (θ₂ : ℝ) * (4 * R) ≤ θ₂ * (4 * (K + 1) * (R + 1)) :=
-            mul_le_mul_of_nonneg_left (by nlinarith [R.coe_nonneg, K.coe_nonneg]) θ₂.coe_nonneg
-        _ = θ := hθ₂
     have h₁ : ‖p.2 - p'.2‖ ≤ ‖p.2‖ + ‖p'.2‖ := norm_sub_le _ _
     have h₂ : ‖(Φ t p).1 - (Φ t' p').1‖ ≤ ‖(Φ t p).1‖ + ‖(Φ t' p').1‖ := norm_sub_le _ _
     have hθd : (θ : ℝ) ≤ θ * (t' - t) := le_mul_of_one_le_right hθ0 hd.le
