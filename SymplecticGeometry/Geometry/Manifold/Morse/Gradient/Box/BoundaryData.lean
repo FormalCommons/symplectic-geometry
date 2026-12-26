@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.BoundaryData
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
+import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # The boundary estimate in a box chart of the negative gradient flow
@@ -123,7 +124,7 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le_comp_negGradientFlow
   filter_upwards [Ioc_mem_nhdsGT hδ₀] with δ hδ t ht p hp q hq hpt hqt
   have hsub : closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ ⊆
       closedBall (0 : B.stable) δ₀ ×ˢ closedBall (0 : B.unstable) δ₀ :=
-    prod_mono (closedBall_subset_closedBall hδ.2) (closedBall_subset_closedBall hδ.2)
+    closedBall_prod_closedBall_subset_of_le hδ.2
   exact hT₀ t ht p (hsub hp) q (hsub hq) (fun u hu ↦ hsub (hpt u hu)) fun u hu ↦ hsub (hqt u hu)
 
 end SymplecticGeometry

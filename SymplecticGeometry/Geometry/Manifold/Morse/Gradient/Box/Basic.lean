@@ -17,6 +17,7 @@ public import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Ide
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Dynamics.Flow.Reverse
+import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
 /-!
@@ -1263,14 +1264,14 @@ variable {B} in
 its box of every radius `r' ≤ r`. -/
 theorem StableSetOnFactor.mono {r r' : ℝ} (h : B.StableSetOnFactor r) (hr : r' ≤ r) :
     B.StableSetOnFactor r' := fun y hy ↦
-  h y ⟨closedBall_subset_closedBall hr hy.1, closedBall_subset_closedBall hr hy.2⟩
+  h y (closedBall_prod_closedBall_subset_of_le hr hy)
 
 variable {B} in
 /-- If `B` reads the unstable set of `c` on its unstable factor in its box of radius `r`, it does
 so in its box of every radius `r' ≤ r`. -/
 theorem UnstableSetOnFactor.mono {r r' : ℝ} (h : B.UnstableSetOnFactor r) (hr : r' ≤ r) :
     B.UnstableSetOnFactor r' := fun y hy ↦
-  h y ⟨closedBall_subset_closedBall hr hy.1, closedBall_subset_closedBall hr hy.2⟩
+  h y (closedBall_prod_closedBall_subset_of_le hr hy)
 
 /-- **The stable set on the stable factor, from the chart.** If every point `w` of a set `s`
 with `B.q.symm w` in the stable set of `c` lies in the range of `P`, and `B.addL` maps the box of

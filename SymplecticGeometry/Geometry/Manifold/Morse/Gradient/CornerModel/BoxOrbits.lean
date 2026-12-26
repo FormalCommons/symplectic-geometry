@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Morse.Basic
 import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Confinement
 import SymplecticGeometry.Algebra.Order.Archimedean.Basic
+import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # Orbits in a box that the negative gradient flow keeps in the box
@@ -104,7 +105,7 @@ private theorem exists_pos_forall_Φ_mem {j : ℕ} {r : ℝ} (hr₀ : 0 ≤ r) (
   refine ⟨δ / 2, half_pos hδ, fun p hp u hu ↦ ?_⟩
   have hmem := hδP (y := δ / 2) (by rw [Real.dist_eq, sub_zero, abs_of_pos (half_pos hδ)]; linarith)
     p hp u hu
-  exact ⟨prod_mono (closedBall_subset_closedBall hr'D) (closedBall_subset_closedBall hr'D) hmem,
+  exact ⟨closedBall_prod_closedBall_subset_of_le hr'D hmem,
     hU hmem⟩
 
 /-- **The orbit of a point in a box follows the flow on `M` wherever that flow stays in the box.**
@@ -128,7 +129,7 @@ theorem ReadsFlow.forall_Φ_mem_box (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr 
   obtain ⟨δ, hδ, hstep⟩ := exists_pos_forall_Φ_mem hr₀ hr hbox hread
   have hsub : closedBall (0 : (D.B j).stable) r ×ˢ closedBall (0 : (D.B j).unstable) r ⊆
       closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) :=
-    prod_mono (closedBall_subset_closedBall hr.le) (closedBall_subset_closedBall hr.le)
+    closedBall_prod_closedBall_subset_of_le hr.le
   -- Induction on `[0, t]` in steps of length at most `δ`: at the time `s`, the orbit stays in the
   -- box up to the time `s`.
   suffices h : ∀ s ∈ Icc 0 t, ∀ u ∈ Icc 0 t, u ≤ s →
@@ -172,8 +173,7 @@ theorem ReadsFlow.read_Φ_eq_negGradientFlow (hΦ : D.ReadsFlow) {j : ℕ} {r : 
     (D.B j).read (D.Φ j t z) = negGradientFlow g hf t ((D.B j).read z) := by
   have hmem := hΦ.forall_Φ_mem_box hr hbox hread hz hflow
   refine (D.readsFlow_def.1 hΦ j t z ht fun u hu ↦ ?_).symm
-  exact prod_mono (closedBall_subset_closedBall hr.le) (closedBall_subset_closedBall hr.le)
-    (hmem u hu)
+  exact closedBall_prod_closedBall_subset_of_le hr.le (hmem u hu)
 
 /-- **A passage of the flow on `M` between two points of a small box is an orbit of the box
 flow.** Let each `Φ i` read the negative gradient flow forward in box `i`
