@@ -367,8 +367,8 @@ carried along `F.symm`. -/
 theorem realizes_val_comp_symm :
     T.triangulation.Realizes t (Subtype.val ∘ F.symm) Subtype.val :=
   (t.realizes_restrict_val hP hA).comp
-    ((PLHomeomorph.realizes_id_of_coe_ofVertexEquiv_eq_id (s := t.restrict P hP X.boundary hA)
-      (t := T.triangulation) F hK hF).symm (f' := id) fun _ => rfl)
+    (((PLHomeomorph.coe_ofVertexEquiv_eq_iff (s := t.restrict P hP X.boundary hA)
+      (t := T.triangulation) F hK).mp hF).symm (f' := id) fun _ => rfl)
 
 omit hK hF in
 open Classical in
@@ -462,8 +462,8 @@ theorem map_restrictBoundary_ofBoundaryEquiv_subcomplex (s : X.Idx) :
       T.subcomplex s := by
   set T' := (ofBoundaryEquiv ht hP hA F hK hF).restrictBoundary hP hA
   exact T'.triangulation.map_eq_of_stratum_le_iff F
-    (PLHomeomorph.realizes_id_of_coe_ofVertexEquiv_eq_id
-      (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF)
+    ((PLHomeomorph.coe_ofVertexEquiv_eq_iff
+      (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK).mp hF)
     T'.subcomplex_le T'.stratum_le_iff T.subcomplex_le T.stratum_le_iff s
 
 end OfBoundaryEquiv

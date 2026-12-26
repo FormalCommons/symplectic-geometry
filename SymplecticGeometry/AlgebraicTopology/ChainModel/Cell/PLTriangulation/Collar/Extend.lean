@@ -228,10 +228,10 @@ theorem IsCollared.exists_isChainStratified_realizes_face {X : PLCell.{u}} (hX :
         (by rw [coe_boundaryPLHomeomorphLowerSetIio_apply, hφ])).symm.trans ?_
       rw [StratifiedPLTriangulation.map_triangulation_e_symm_apply,
         PLHomeomorph.symm_apply_apply]
-      exact e_symm_val_eq_mapDomain_face (PLHomeomorph.realizes_id_of_coe_ofVertexEquiv_eq_id
+      exact e_symm_val_eq_mapDomain_face ((PLHomeomorph.coe_ofVertexEquiv_eq_iff
         (s := (Q.restrictBoundary (Q.lowerSetSubcomplex_le _)
           Q.boundary_eq_image_lowerSetSubcomplex).triangulation)
-        (t := B.triangulation) F.toEquiv hK hF) hj x (hbd x)
+        (t := B.triangulation) F.toEquiv hK).mp hF) hj x (hbd x)
   exact ⟨Equiv.ofBijective g ⟨hginj, Iso.vertexMap_surjective φ (φ := ⟨g, hginj⟩) hgr⟩, hgr⟩
 
 end PLCell
