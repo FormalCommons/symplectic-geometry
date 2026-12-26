@@ -426,8 +426,8 @@ theorem exists_forall_norm_readStable_entrance_zero_sub_le
     h₁ q (hqN q hqτ hqN') q' (hqN q' hq'τ hq'N)⟩
 
 /-- **The free box coordinate of the chains of the ends at the last level.** Let `ht`, `D`, a
-continuous chart `e` of the chains of the ends with `be = false`, the regular level `lv i`, a
-section `σ`, `t₁` and `q₀` be as in
+continuous chart `e` of the chains of the ends, the regular level `lv i`, a section `σ`, `t₁` and
+`q₀` be as in
 `BoxChainData.IsGluingTower.eventually_lastLevelNormalCoord_chainLevelPoints_eq`, with base point
 `o₀ = (D.B n).read (0, z₀)` for some `z₀` with `‖z₀‖ ≤ r n`, so that `z₁ = φ t₁ o₀` lies on the
 level `lv i`, the chain `e q₀` leaves box `n` at `o₀`, and near `q₀` the exit points from box `n`
@@ -445,13 +445,12 @@ and unstable spaces are those of `g`. -/
 theorem exists_forall_norm_readUnstable_exit_last_sub_le
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
-    {hk' : n + 1 = bs.toNat + k + false.toNat}
     {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
-      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs false a K}
-    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk'
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
       a₀ xs ye e)
     (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
-    {i : lv ⁻¹' Ioo (f (cond false (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
+    {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
     (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) {z₀ : (D.B n).unstable}
     (hz₀ : ‖z₀‖ ≤ r n) {σ : M → ℝ} (hσ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 σ ((D.B n).read (0, z₀)))
     (hσv : deriv (fun s ↦ σ (negGradientFlow g hf s ((D.B n).read (0, z₀)))) 0 ≠ 0)
@@ -471,10 +470,10 @@ theorem exists_forall_norm_readUnstable_exit_last_sub_le
       ‖(D.B n).readUnstable ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2 -
           (D.B n).readUnstable ((e q' : Chains M (n + 1)).2.2 (Fin.last n)).2‖ ≤
         L * ‖extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ ((D.B n).read (0, z₀)))
-            (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond false (D.c (n + 1)) ye))
+            (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
               (f (cond bs (D.c 1) xs)) i) -
           extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ ((D.B n).read (0, z₀)))
-            (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond false (D.c (n + 1)) ye))
+            (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
               (f (cond bs (D.c 1) xs)) i)‖ := by
   set o₀ := (D.B n).read (0, z₀)
   set z₁ := negGradientFlow g hf t₁ o₀
@@ -496,7 +495,7 @@ theorem exists_forall_norm_readUnstable_exit_last_sub_le
   have hpq₀ : p q₀ = o₀ := hq₀
   have hpU : ∀ᶠ q in 𝓝 q₀, p q ∈ U := hp.continuousAt.preimage_mem_nhds (hpq₀ ▸ hU)
   have hR : Tendsto (fun q ↦ D.chainLevelPoints (e q : Chains M (n + 1)) lv
-      (f (cond false (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) (𝓝 q₀) (𝓝 z₁) :=
+      (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) (𝓝 q₀) (𝓝 z₁) :=
     ((tendsto_flowTransition_neg_mgradient g hf f rfl).comp (hpq₀ ▸ hp.tendsto q₀)).congr'
       (hpU.mono fun q hq ↦ (hUR q hq).2.symm)
   -- The unstable coordinate is a component of the carried box coordinates at the point on the
