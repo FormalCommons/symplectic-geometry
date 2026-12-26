@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.ConvergentRoot
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentChildren
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Necks
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Centre
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Graft
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
@@ -124,10 +125,9 @@ theorem exists_reading_injOn {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → 
     simp only [R]
     rw [show fB z i = f (.inr ⟨z, i⟩) from rfl, hinj.extend_apply, Sum.elim_inr]
   -- Eventually, every reading is injective on the finite points.
-  have haff : InjOn (fun y ↦ equivRealProdCLM (affineChart y)) {y | y ≠ ∞} := fun y hy y' hy' h ↦
-    affineChart.injOn (by simpa using hy) (by simpa using hy') (equivRealProdCLM.injective h)
   have hinv : InjOn (fun y ↦ equivRealProdCLM (invChart y)) {y | y ≠ ∞} := fun y hy y' hy' h ↦
-    haff hy hy' (by simp only [← inv_invChart, equivRealProdCLM.injective h])
+    OnePoint.injOn_equivRealProdCLM_affineChart hy hy'
+      (by simp only [← inv_invChart, equivRealProdCLM.injective h])
   have hRinj : ∀ᶠ n in atTop, ∀ l, InjOn (R l n) {y | y ≠ ∞} := by
     refine eventually_all.2 fun l ↦ ?_
     by_cases hl : ∃ x, f x = l
@@ -136,13 +136,13 @@ theorem exists_reading_injOn {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → 
           (((SA z).prop i).eventually_pos.mono fun _ h ↦ h.ne')] with n hn y hy y' hy' heq
         simp only [f, Sum.elim_inl, hRA] at heq
         exact hn hy hy' heq
-      · filter_upwards [(SB z).eventually_ε_mul_ε'_ne_zero
+      · filter_upwards [(SB z).eventually_injective_levelCoord
           (((SB z).prop i).eventually_pos.mono fun _ h ↦ h.ne')] with n hn y hy y' hy' heq
         simp only [f, Sum.elim_inr, hRB] at heq
-        exact hinv hy hy' ((SB z).levelCoord_injective hn heq)
+        exact hinv hy hy' (hn heq)
     · refine .of_forall fun n ↦ ?_
       rw [show R l = _ from extend_apply' _ _ _ hl]
-      exact haff
+      exact OnePoint.injOn_equivRealProdCLM_affineChart
   exact ⟨R, hR, hRA, hRB, hRinj⟩
 
 /-- **The level and neck data of all the children of a sphere component.** Take the setting of
