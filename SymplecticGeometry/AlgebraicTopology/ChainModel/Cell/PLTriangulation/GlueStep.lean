@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulati
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.GlueVertexEquiv
 
 /-!
-# One step of the induction over lower sets of strata
+# The induction over lower sets of strata
 
 Let `X` be a cell and `T t` a PL triangulation of the face of `X` at `t`, for each stratum `t`.
 A PL triangulation `S` of the union of the closed strata over a lower set `D` *restricts to `T`*
@@ -27,6 +27,16 @@ face with the `T t` through `PLCell.faceFaceIso` by an equivalence of vertices t
 `SymplecticGeometry.PLCell.PLTriangulation.glue` along
 `SymplecticGeometry.PLCell.PLTriangulation.glueVertexEquiv`, for the equivalences of the proper
 strata of the face that compose each compatibility equivalence with the equivalence of `S`.
+
+Iterating the step gives the whole induction
+(`SymplecticGeometry.PLCell.LowerSetPLTriangulation.exists_isChainStratified_restrictsTo`): for
+any lower set `D` over which the `T s` are chain-stratified and compatible on proper faces, some
+chain-stratified `S` over `D` restricts to `T`. Over the empty lower set this is
+`SymplecticGeometry.PLCell.LowerSetPLTriangulation.bot`. A nonempty `D` has finitely many
+elements, so it has a maximal element `s`, and `D` is `LowerSet.Iic s ⊔ D.erase s`
+(`LowerSet.Iic_sup_erase`), where `D.erase s` is a smaller lower set that contains every
+`t < s`. Since the conclusion is an existence statement, the equality of lower sets is used by
+rewriting, and no transport of PL triangulations along it is needed.
 
 ## Main definitions
 
@@ -45,6 +55,9 @@ strata of the face that compose each compatibility equivalence with the equivale
   any identification of vertices keeps the property of restricting to `T`.
 * `SymplecticGeometry.PLCell.LowerSetPLTriangulation.exists_restrictsTo_Iic_sup`: the inductive
   step.
+* `SymplecticGeometry.PLCell.LowerSetPLTriangulation.exists_isChainStratified_restrictsTo`: the
+  induction, for every lower set of strata over which the face triangulations are
+  chain-stratified and compatible.
 
 ## References
 
@@ -271,6 +284,45 @@ theorem exists_restrictsTo_Iic_sup (hs : s ∉ D) (hD : ∀ t < s, t ∈ D)
   have he := PLTriangulation.e_eq_e_glueVertexEquiv ρ' hρ' hTs
   exact ⟨PLTriangulation.glue hs hD hTs hφ he,
     PLTriangulation.isChainStratified_glue _ _ _ _ _ hS, restrictsTo_glue hs hD hTs hφ he hST⟩
+
+/-! ### The induction over lower sets -/
+
+/-- **Chain-stratified PL triangulations of every union of closed strata that restrict to given
+face triangulations.** Let `T t` be a PL triangulation of the face of `X` at each stratum `t`, and
+let `D` be a lower set of strata such that each `T s` with `s ∈ D` is chain-stratified and agrees
+on each proper face of the face at `s` with the `T t` through `X.faceFaceIso` by an equivalence of
+vertices that realizes it. Then some chain-stratified PL triangulation of the union of the closed
+strata over `D` restricts to `T`. The proof is an induction over the finitely many lower sets of
+strata: over `⊥` it is `LowerSetPLTriangulation.bot`, and a nonempty `D` is
+`LowerSet.Iic s ⊔ D.erase s` for a maximal `s ∈ D`, where `exists_restrictsTo_Iic_sup` adds the
+closed stratum of `s`. For `D ≤ LowerSet.Iio ⊤` the hypotheses concern only the proper faces. -/
+theorem exists_isChainStratified_restrictsTo (D : LowerSet X.Idx)
+    (hT : ∀ s ∈ D, (T s).IsChainStratified)
+    (hcompat : ∀ s ∈ D, ∀ t : (X.face s).Idx, t < ⊤ →
+      ∃ ψ : ((T s).face t).triangulation.ι ≃ (T t.val).triangulation.ι,
+        ∀ x, ((T t.val).triangulation.e.symm (X.faceFaceIso s t x)).val =
+          Finsupp.mapDomain ψ (((T s).face t).triangulation.e.symm x).val) :
+    ∃ S : X.LowerSetPLTriangulation D, S.IsChainStratified ∧ S.RestrictsTo T := by
+  induction D using WellFoundedLT.induction with
+  | _ D ih =>
+  rcases eq_or_ne D ⊥ with rfl | hD
+  · exact ⟨bot X, isChainStratified_bot X,
+      restrictsTo_iff.mpr fun t ht => (LowerSet.notMem_bot ht).elim⟩
+  obtain ⟨s, hsD, hmax⟩ :=
+    (Set.toFinite (D : Set X.Idx)).exists_maximal (LowerSet.coe_nonempty.mpr hD)
+  have hsup : LowerSet.Iic s ⊔ D.erase s = D :=
+    LowerSet.Iic_sup_erase hsD fun b hb hsb => (hmax hb hsb).antisymm hsb
+  have hlt : D.erase s < D := LowerSet.erase_lt.mpr hsD
+  obtain ⟨S, hS, hST⟩ := ih _ hlt (fun t ht => hT t (LowerSet.erase_le ht))
+    fun t ht => hcompat t (LowerSet.erase_le ht)
+  have hs : s ∉ D.erase s := fun h => by
+    rw [← SetLike.mem_coe, LowerSet.coe_erase] at h
+    exact h.2 (UpperSet.mem_Ici_iff.mpr le_rfl)
+  have hD' : ∀ t < s, t ∈ D.erase s := fun t hts => by
+    rw [← SetLike.mem_coe, LowerSet.coe_erase]
+    exact ⟨D.lower hts.le hsD, fun h => hts.not_ge (UpperSet.mem_Ici_iff.mp h)⟩
+  rw [← hsup]
+  exact exists_restrictsTo_Iic_sup hs hD' (hT s hsD) (hcompat s hsD) hS hST
 
 end LowerSetPLTriangulation
 
