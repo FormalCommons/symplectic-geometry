@@ -52,7 +52,7 @@ cylinders of `Sobolev/SphereMarkDeriv.lean`.
   (`Floer.ThickenedTrajectory.contMDiff_uncurry_segmentCylinderTerm_markTermIn_tangentBundle`),
   so the combination with the structure along the flow line is too
   (`Floer.JHSimplex.contMDiff_sum_add_toEndomorphism_J_flowLine`), and the target point is the
-  smooth map of the cylinder (`Floer.PreTrajectory.contMDiff_cylinderMap`).
+  smooth map of the cylinder (`Floer.PreTrajectory.contMDiff_cylinder`).
 * `Floer.ThickenedTrajectory.eventually_cylinderMarkL_eq_zero_atTop`,
   `Floer.ThickenedTrajectory.eventually_cylinderMarkL_eq_zero_atBot`: `cylinderMarkL w i (s, t)`
   is the zero map for `s` large and for `s` small enough, for every `t`. The points `∞` and `0` of
@@ -206,8 +206,8 @@ theorem contMDiff_cylinderMarkL_tangentBundle (w : ∀ α : A, α.val.2.chart.Un
       (x.markTermIn w α (x.e α) z' y (x.markVelocity α P)).toLinearMap) i z)
     fun α v ↦ x.contMDiff_uncurry_segmentCylinderTerm_markTermIn_tangentBundle w α (x.e α)
       (x.markVelocity α P) i v).comp
-      (contMDiff_id.prodMk (x.contMDiff_cylinderMap i))).congr fun z ↦ ?_
-  simp only [Function.comp_apply, id_eq, PreTrajectory.cylinderMap_apply, cylinderMarkL_apply]
+      (contMDiff_id.prodMk (x.contMDiff_cylinder i))).congr fun z ↦ ?_
+  simp only [Function.comp_apply, id_eq, cylinderMarkL_apply]
 
 variable (x) in
 /-- **The mark terms on a cylinder have period one in `t`**: so do the point of the cylinder and
@@ -219,7 +219,7 @@ theorem cylinderMarkL_add_one (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)
     x.cylinderMarkL w i (s, t + 1) = x.cylinderMarkL w i (s, t) := by
   refine ContinuousLinearMap.ext fun P ↦ ?_
   have hy : x.u (x.domain.cylinderPoint i (s, t + 1)) = x.u (x.domain.cylinderPoint i (s, t)) :=
-    congrArg x.u (x.domain.cylinderPoint_add_one i s t)
+    x.cylinderMap_add_one i s t
   rw [cylinderMarkL_apply, cylinderMarkL_apply]
   simp only [TrajectoryDomain.segmentCylinderTerm_add_one]
   generalize x.u (x.domain.cylinderPoint i (s, t + 1)) = y at hy ⊢

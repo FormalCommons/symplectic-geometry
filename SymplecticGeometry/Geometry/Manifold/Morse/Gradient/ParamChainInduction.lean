@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TransportedTangent
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPartner
 import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 

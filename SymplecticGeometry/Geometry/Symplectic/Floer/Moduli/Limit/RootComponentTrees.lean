@@ -236,11 +236,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   choose η₁ hη₁ HB using HB
   refine ⟨η₁, hη₁, fun η hη T hT k p f hp i s₀ t₀ hlev g hg δ η' L hη' hL0 hL j z ↦ ?_⟩
   -- The merged tree of every component and its descendants, or a total energy `0`.
-  obtain ⟨_, u, -, hF'⟩ := HF hp hg L hη' hL0 hL
-  -- Only the energies are used at a point that does not bubble.
-  have hF (a : Fin k) := (hF' a).imp (fun h ↦ h.imp fun _ h ↦ h.imp fun _ h ↦
-    h.imp_right fun h ↦ h.imp_right fun h ↦ h.imp_right fun h ↦ h.imp_right fun h ↦
-      h.imp_right And.left) And.left
+  obtain ⟨_, u, -, hF⟩ := HF hp hg L hη' hL0 hL
   -- The root components at `z`.
   set A : Finset (Fin k) := {a | p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} with hA
   have hAmem {a : Fin k} (ha : a ∈ A) : p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2 := by
@@ -275,7 +271,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       (fun a ν ↦ Prod.ext (by simp) (hy a ν).symm) (fun a ↦ (hs a).prodMk_nhds (hyz a))
       (q := fun a ↦ (L a).w₀ ∞) (fun a ↦ ((hL a).congr fun ν ↦ by rw [(hg ν a).1]))
       (g := fun a ν ↦ g ν a) (L := fun a ↦ L a)
-      (Φ := fun a _ _ φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) (fun a ↦ hF' a)
+      (Φ := fun a _ _ φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) (fun a ↦ hF a)
     refine ⟨R, U, hUA, hUr, hUS, hUs, hUJ, ?_⟩
     rw [hUsum, Finset.sum_coe_sort A D]
   · -- At a point that does not bubble: join the trees under one root.
@@ -288,22 +284,32 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       have h := hF a
       rw [hb₀ a] at h
       exact h
+    have hE (w : M) : ω.energy (σ.J ((ℓ j).curve z.1))
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        (complexCurveOrientation ℂ (OnePoint ℂ)) (fun _ ↦ w) = 0 :=
+      SmoothTwoForm.energy_const w
+    -- The energy summed over the fixed trees of a component and its descendants is `D a`.
+    have hD (a : A) : ∑ d with IsAncestor p a d, ∑ c, ω.energy (σ.J ((ℓ j).curve z.1))
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        (complexCurveOrientation ℂ (OnePoint ℂ)) (u d c) = D a := by
+      rcases hS a with ⟨R, U, -, -, -, -, -, hU, hUφ⟩ | ⟨h0, hφ0⟩
+      · rw [← hUφ _ hE]
+        exact hU
+      · exact (hφ0 _ hE).trans h0.symm
     rcases exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
         (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := x)
         (s := A) (v := fun a ν ↦ f ν a) (g := fun a ν ↦ g ν a) (fun a ↦ L a) (fun a ↦ hL0 a)
         (fun a ν ↦ (hg ν a).1) hroot hidx hs ht he.continuous he_inj (hw j) rfl hz (Q := Q) hQ
-        (fun w ↦ SmoothTwoForm.energy_const w)
-        (fun a ↦ (hS a).imp (fun ⟨R, U, h1, h2, h3, h4, h5, h6⟩ ↦
-          (⟨R, U, h1, h2, h3, fun X ↦ ⟨h4 X, h5 X⟩, h6⟩ : ∃ (R : BubbleLevelTree 0)
-            (U : R.ι → OnePoint ℂ → M), R.IsAttached U ∧ U R.root ∞ = (L a).w₀ ∞ ∧
-            (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-            (∀ X, Q (U X)) ∧ ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
-              (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-              (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) = D a)) id) with
+        (D := fun a {B : Type} [AddCommMonoid B] φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
+        (fun a ↦ (hS a).imp (fun ⟨R, U, h1, h2, h3, h4, h5, _, h7⟩ ↦
+          ⟨R, U, h1, h2, h3, fun X ↦ ⟨h4 X, h5 X⟩, h7⟩) And.right) with
       ⟨R, U, hUA, hUr, hUS, hUQ, hUsum⟩ | h0
     · refine .inl ⟨R, U, hUA, hUr, hUS, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2, ?_⟩
-      rw [hUsum, Finset.sum_coe_sort A D]
-    · exact .inr fun a ha hi hs₀ ht₀ ↦ h0 ⟨a, by simp [hA, ha, hi, hs₀, ht₀]⟩
+      rw [hUsum _ hE, ← Finset.sum_coe_sort A D]
+      exact Finset.sum_congr rfl fun a _ ↦ hD a
+    · exact .inr fun a ha hi hs₀ ht₀ ↦
+        have ha' : a ∈ A := by simp [hA, ha, hi, hs₀, ht₀]
+        (hD ⟨a, ha'⟩).symm.trans (h0 ⟨a, ha'⟩ _ hE)
 
 end SymplecticGeometry.Floer.Trajectory
 

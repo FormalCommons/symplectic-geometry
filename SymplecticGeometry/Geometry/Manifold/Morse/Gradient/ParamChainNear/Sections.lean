@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainStages
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity
 
 /-!
 # The gluing through several boxes: the entrance slices and exit hypersurfaces as sections
