@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
-import SymplecticGeometry.Topology.Algebra.Periodic
 
 /-!
 # The ends of the cylinders of a Floer trajectory
@@ -24,13 +23,16 @@ theorems of `Limit/` take as hypotheses, such as
   structure along `ℓ` is eventually `σ.vertexJ v`
   (`SymplecticGeometry.Floer.PreTrajectory.eventually_flowLineHamiltonian_eq_atTop`,
   `SymplecticGeometry.Floer.PreTrajectory.eventually_J_curve_eq_atTop`,
-  stated for any pre-trajectory);
+  stated for any pre-trajectory in `Trajectory/PreTrajectory.lean`);
 * Floer's equation for the data of the vertex, as complex linearity of the perturbed derivative
-  (`SymplecticGeometry.Floer.Trajectory.eventually_isComplexLinearMap_perturbedMFDeriv_atTop`),
+  (`SymplecticGeometry.Floer.Trajectory.eventually_isComplexLinearMap_perturbedMFDeriv_atTop`,
+  from the passage from the data of `ℓ` to those of the vertex, stated for any pre-trajectory as
+  `PreTrajectory.isComplexLinearMap_perturbedMFDeriv_of_isComplexLinearMap_of_eq`),
   and the equality of the Floer energy densities for the data along `ℓ` and for those of the
   vertex (`SymplecticGeometry.Floer.Trajectory.eventually_floerEnergyDensity_eq_atTop`);
 * the limits: `u (s, t')` tends to the orbit of the vertex at `t` as `s → ∞` and `t' → t`, for
-  every real `t` (`SymplecticGeometry.Floer.Trajectory.tendsto_cylinderMap_atTop_nhds`).
+  every real `t` (`SymplecticGeometry.Floer.PreTrajectory.tendsto_cylinderMap_atTop_nhds`, stated
+  for any pre-trajectory in `Trajectory/PreTrajectory.lean`).
 
 Each statement has a version at `-∞`, named with `atBot` in place of `atTop`. The statements are
 made at the vertex `(x.orbit _).1` rather than at the start or end vertex of `ℓ`, so that the orbit
@@ -49,6 +51,40 @@ open Filter Function Set TauCeti
 open scoped Manifold Topology
 
 namespace SymplecticGeometry.Floer
+
+namespace PreTrajectory
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
+  {σ : JHSimplex ω n} {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+  (x : PreTrajectory σ γx γy β)
+
+/-! ### The data of the vertex -/
+
+/-- At a point `(s, t)` where the map of the cylinder `i` solves Floer's equation for the data of
+its flow line, written as complex linearity of its perturbed derivative, and where the structure
+along the flow line is that of a vertex `v` and the Hamiltonian along it is `-σ.vertexH v`, the
+map solves Floer's equation for the data `(σ.vertexJ v, -σ.vertexH v)` of the vertex, in the same
+form. -/
+theorem isComplexLinearMap_perturbedMFDeriv_of_isComplexLinearMap_of_eq
+    (i : Fin (x.domain.length + 1)) {v : Fin (n + 1)} {s t : ℝ}
+    (h : IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      ((σ.J ((x.flowLine i).curve s)).almostComplexStructureAt (x.cylinderMap i (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+        (x.cylinderMap i) (s, t)).toLinearMap)
+    (hJ : σ.J ((x.flowLine i).curve s) = σ.vertexJ v)
+    (hH : σ.flowLineHamiltonian (x.flowLine i) (s, t) = -σ.vertexH v t) :
+    IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      ((σ.vertexJ v).almostComplexStructureAt (x.cylinderMap i (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ (-σ.vertexH v) w.2) (x.cylinderMap i)
+        (s, t)).toLinearMap := by
+  rwa [hJ, ω.perturbedMFDeriv_congr_perturbation (Ks' := fun _ _ ↦ 0)
+    (Kt' := fun w ↦ (-σ.vertexH v) w.2) _ rfl (hH.trans (Pi.neg_apply _ _).symm)] at h
+
+end PreTrajectory
 
 namespace Trajectory
 
@@ -72,10 +108,9 @@ theorem isComplexLinearMap_perturbedMFDeriv_of_eq (i : Fin (x.domain.length + 1)
     IsComplexLinearMap (AlmostComplexStructure.product ℝ)
       ((σ.vertexJ v).almostComplexStructureAt (x.cylinderMap i (s, t)))
       (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ (-σ.vertexH v) w.2) (x.cylinderMap i)
-        (s, t)).toLinearMap := by
-  have h := x.isComplexLinearMap_perturbedMFDeriv_cylinderMap i (s, t)
-  rwa [hJ, ω.perturbedMFDeriv_congr_perturbation (Ks' := fun _ _ ↦ 0)
-    (Kt' := fun w ↦ (-σ.vertexH v) w.2) _ rfl (hH.trans (Pi.neg_apply _ _).symm)] at h
+        (s, t)).toLinearMap :=
+  x.toPreTrajectory.isComplexLinearMap_perturbedMFDeriv_of_isComplexLinearMap_of_eq i
+    (x.isComplexLinearMap_perturbedMFDeriv_cylinderMap i (s, t)) hJ hH
 
 /-- **Floer's equation at the positive end.** Near `s = ∞`, the map of the cylinder `i` solves
 Floer's equation for the data `(σ.vertexJ v, -σ.vertexH v)` of the vertex `v` of the orbit at its
@@ -122,28 +157,6 @@ theorem eventually_floerEnergyDensity_eq_atBot (i : Fin (x.domain.length + 1)) :
           (x.cylinderMap i) (s, t) := by
   filter_upwards [x.eventually_flowLineHamiltonian_eq_atBot i] with s hH t
   exact ω.floerEnergyDensity_congr_perturbation _ rfl ((hH t).trans (Pi.neg_apply _ _).symm)
-
-/-! ### The limits at the ends -/
-
-/-- At `s → ∞` the map of the cylinder `i` converges, jointly in `t`, to the orbit at its
-positive end, at every real time `t`. -/
-theorem tendsto_cylinderMap_atTop_nhds (i : Fin (x.domain.length + 1)) (t : ℝ) :
-    Tendsto (x.cylinderMap i) (atTop ×ˢ 𝓝 t) (𝓝 ((x.orbit i.succ).2.val t)) :=
-  Periodic.tendsto_prod_nhds_of_forall_mem_Ico
-    (periodic_of_mem_periodicSolutions
-      (x.orbit i.succ).2.property)
-    one_pos (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atTop i ⟨t, Ico_subset_Icc_self ht⟩) t
-
-/-- At `s → -∞` the map of the cylinder `i` converges, jointly in `t`, to the orbit at its
-negative end, at every real time `t`. -/
-theorem tendsto_cylinderMap_atBot_nhds (i : Fin (x.domain.length + 1)) (t : ℝ) :
-    Tendsto (x.cylinderMap i) (atBot ×ˢ 𝓝 t) (𝓝 ((x.orbit i.castSucc).2.val t)) :=
-  Periodic.tendsto_prod_nhds_of_forall_mem_Ico
-    (periodic_of_mem_periodicSolutions
-      (x.orbit i.castSucc).2.property)
-    one_pos (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atBot i ⟨t, Ico_subset_Icc_self ht⟩) t
 
 end Trajectory
 
