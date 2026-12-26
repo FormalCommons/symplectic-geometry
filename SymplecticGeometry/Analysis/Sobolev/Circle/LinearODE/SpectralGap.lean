@@ -34,11 +34,13 @@ in that neighbourhood.
   is a shift at which the loop operator of `S - λ J₀` is not invertible.
 * `TauCeti.CircleSobolev.exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc`: the
   spectral gap around `[α, β]`, with invertible shifted loop operators as hypothesis.
-* `TauCeti.CircleSobolev.exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_det`:
+* `TauCeti.CircleSobolev.`
+  `exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_isNondegenerate`:
   the same, with nondegenerate return maps of the shifted loops as hypothesis.
 * `TauCeti.CircleSobolev.`
-  `exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_add_det`: the gap around
-  `[-μ, 0]`, when the return maps of the loops `S + δ J₀`, `δ ∈ [0, μ]`, are nondegenerate.
+  `exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_add_isNondegenerate`:
+  the gap around `[-μ, 0]`, when the return maps of the loops `S + δ J₀`, `δ ∈ [0, μ]`, are
+  nondegenerate.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -125,10 +127,10 @@ return maps.** The form of `exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_f
 which the hypothesis is that for every `δ ∈ [α, β]` the return map `Ψ_δ(T)` of the propagator of
 `ζ' = (S_t - δ J₀) ζ` has no eigenvalue one (`SymplecticGeometry.IsNondegenerateDysonSeriesLeft`).
 -/
-theorem exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_det
+theorem exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_isNondegenerate
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {α β : ℝ} (hα : α ≤ 0)
     (hβ : 0 ≤ β)
-    (hdet : ∀ δ ∈ Set.Icc α β, SymplecticGeometry.IsNondegenerateDysonSeriesLeft
+    (hnd : ∀ δ ∈ Set.Icc α β, SymplecticGeometry.IsNondegenerateDysonSeriesLeft
       (fun t : ℝ ↦ S t - δ • I • ContinuousLinearMap.id ℝ F) T) :
     ∃ (ι : Type u) (b : HilbertBasis ι ℝ (CircleSobolev 0 F)) (a : ι → CircleSobolev 1 F)
       (lam : ι → ℝ) (c : ℝ), 0 < c ∧ ∀ i, inclusion zero_le_one (a i) = b i ∧
@@ -136,23 +138,24 @@ theorem exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_det
   exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc T S hS hα hβ fun δ hδ ↦
     (isInvertible_loopOperator_iff_det_ne_zero T _).2 (by
       simpa using SymplecticGeometry.isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.1
-        (hdet δ hδ))
+        (hnd δ hδ))
 
 /-- **A spectral gap of the asymptotic operator around `[-μ, 0]`, for nondegenerate return
-maps.** The form of `exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_det` on
+maps.** The form of
+`exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_isNondegenerate` on
 `[-μ, 0]` with the shifts written as `S + δ J₀`: if `0 ≤ μ` and for every `δ ∈ [0, μ]` the return
 map `Ψ_δ(T)` of the propagator of `ζ' = (S_t + δ J₀) ζ` has no eigenvalue one, then for a
 constant `c > 0` every eigenvalue satisfies `λ i ≤ -μ - c` or `c ≤ λ i`. -/
-theorem exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_add_det
+theorem exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_add_isNondegenerate
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ : ℝ} (hμ : 0 ≤ μ)
-    (hdet : ∀ δ ∈ Set.Icc 0 μ, SymplecticGeometry.IsNondegenerateDysonSeriesLeft
+    (hnd : ∀ δ ∈ Set.Icc 0 μ, SymplecticGeometry.IsNondegenerateDysonSeriesLeft
       (fun t : ℝ ↦ S t + δ • I • ContinuousLinearMap.id ℝ F) T) :
     ∃ (ι : Type u) (b : HilbertBasis ι ℝ (CircleSobolev 0 F)) (a : ι → CircleSobolev 1 F)
       (lam : ι → ℝ) (c : ℝ), 0 < c ∧ ∀ i, inclusion zero_le_one (a i) = b i ∧
         (lam i ≤ -μ - c ∨ c ≤ lam i) ∧ I • loopOperator T S (a i) = lam i • b i := by
-  simpa using exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_det T S hS
-    (neg_nonpos.2 hμ) le_rfl fun δ hδ ↦ by
-      simpa [sub_eq_add_neg, neg_smul] using hdet (-δ) ⟨by linarith [hδ.2], by linarith [hδ.1]⟩
+  simpa using exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_isNondegenerate T S
+    hS (neg_nonpos.2 hμ) le_rfl fun δ hδ ↦ by
+      simpa [sub_eq_add_neg, neg_smul] using hnd (-δ) ⟨by linarith [hδ.2], by linarith [hδ.1]⟩
 
 end CircleSobolev
 
