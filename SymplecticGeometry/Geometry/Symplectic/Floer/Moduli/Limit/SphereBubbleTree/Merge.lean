@@ -101,9 +101,9 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
 * the spheres are attached;
 * every level with a constant sphere has at least two children, unless `R` has a single level,
   whose sphere is `L.w₀`, constant;
-* the tree `S k` of every child `k` of `s` is a full subtree of `R`, by an embedding
-  `ι k` that keeps parents, children, the bubbling points of the levels other than the root of
-  `S k`, and the spheres;
+* the tree `S k` of every child `k` of `s` is a full subtree of `R` (`IsFullSubtreeEmbedding`),
+  by an embedding `ι k` that keeps parents, children, the bubbling points of the levels other
+  than the root of `S k`, and the spheres;
 * the energies of the spheres add up to the energy of `L.w₀`, plus the masses of the bubbling
   points of both charts of `L`, plus the energies of the spheres of the trees `S k` for `k` in
   `s`. -/
@@ -136,12 +136,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
           ((∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∨
             (∀ c, c = R.root) ∧ U R.root = L.w₀ ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧
           (∃ ι : ∀ k : {k // k ∈ s}, (S k).ι ↪ R.ι,
-            (∀ (k : {k // k ∈ s}) j j', (S k).parent j = Option.some j' →
-              R.parent (ι k j) = Option.some (ι k j')) ∧
-            (∀ (k : {k // k ∈ s}) j r, R.parent r = Option.some (ι k j) →
-              ∃ j', (S k).parent j' = Option.some j ∧ r = ι k j') ∧
-            (∀ (k : {k // k ∈ s}) j, j ≠ (S k).root → R.w (ι k j) = (S k).w j) ∧
-            ∀ (k : {k // k ∈ s}) j, U (ι k j) = V k j) ∧
+            ∀ k : {k // k ∈ s}, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k)) ∧
           ∑ X, ω.energy (σ.J L.b₀)
               (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
@@ -164,7 +159,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       hB z.val z.property.1 z.property.2
   obtain ⟨-, -, -, -, -, -, -, -, -, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -, -, -, ψ, hψ, R,
       U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
-      hstab, ⟨ι, hι1, hι2, hι3, hι4, hι5⟩, hsum⟩ :=
+      hstab, ⟨ι, hι, hιr⟩, hsum⟩ :=
     H hb hab hg hg' hv L hη hL0 T hu huA huS SA hSAb hSAa fA hfA hrA hwA hfAw
       (fun z i j h ↦ (hcA z (fA z j) i).2 ⟨j, h, rfl⟩)
       (fun z i c h ↦ ((hcA z c i).1 h).imp fun _ hj ↦ ⟨hj.1, hj.2.symm⟩) hfAu SB hSBb hSBa fB
@@ -197,25 +192,20 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   · -- Erase the root if it is constant with fewer than two children.
     obtain ⟨T', f, hf, hrange, -, hpar, hroot', hw', hatt', hinfty, hstab', hsum''⟩ :=
       exists_root_contraction _ hatt hstab (by rwa [hW0])
-    have hsub (k : {k // k ∈ s ∨ k ∈ t}) := exists_embedding_comp_eq hf hrange hpar (ι k)
-      (hι1 k) (hι5 k)
-    choose ι' hι'f hι'p hι'r hι'c using hsub
+    choose ι' _ hι' using fun k : {k // k ∈ s ∨ k ∈ t} ↦
+      exists_embedding_comp_eq hf hrange hpar hw' (hι k) (hιr k)
     refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', T', _, ?_, hatt', .inl hstab',
-      ⟨fun k ↦ ι' (mem k), fun k ↦ hι'p (mem k), fun k ↦ hι'c (mem k) (hι2 (mem k)),
-        fun k j hj ↦ ?_, fun k j ↦ ?_⟩, ?_⟩
+      ⟨fun k ↦ ι' (mem k), fun k ↦ hι' (mem k)⟩, ?_⟩
     · rcases hroot' with h | h
       · exact .inl (by rw [h, hW0])
       · -- The root was erased, so its sphere `L.w₀` is constant.
         exact .inr ⟨hW0 ▸ h.2, by rw [hinfty, hW0]⟩
-    · rw [hw' _ (hι'r (mem k) j hj), hι'f, hι3 (mem k) j hj]
-    · rw [hι'f, hι4]
     · rw [hsum'' _ hF, hsum']
   · -- The tree has a single level, with a constant sphere.
     push Not at hne
     obtain ⟨hone, hconst⟩ := hne
     refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', _, _, .inl hW0, hatt, .inr ⟨hone, hW0, hconst⟩,
-      ⟨fun k ↦ ι (mem k), fun k ↦ hι1 (mem k), fun k ↦ hι2 (mem k), fun k ↦ hι3 (mem k),
-        fun k ↦ hι4 (mem k)⟩, by rw [hsum']⟩
+      ⟨fun k ↦ ι (mem k), fun k ↦ hι (mem k)⟩, by rw [hsum']⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
