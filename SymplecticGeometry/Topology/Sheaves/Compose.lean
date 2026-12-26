@@ -526,6 +526,8 @@ theorem stalkCompIso_ihom_stalkPushforward_sheafCompose_map_apply
       (TopCat.Presheaf.stalkCompIso (ihom L) (f x) P.presheaf).hom t ≫
         (TopCat.Presheaf.stalkFunctor _ (f x)).map α.hom ≫
           TopCat.Presheaf.stalkPushforward _ f F.presheaf x := by
+  -- the left side is the composite of the lemma applied to `t`, written out as nested
+  -- applications, which is `ConcreteCategory.comp_apply` read backwards
   refine (ConcreteCategory.congr_hom
     (stalkFunctor_map_sheafCompose_map_hom_comp_stalkPushforward_comp_stalkCompIso_hom
       (ihom L) f α x) t).trans ?_
