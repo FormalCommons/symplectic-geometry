@@ -254,7 +254,8 @@ theorem restrictsTo_glue {φ : ((T s).lowerSetSubcomplex (LowerSet.Iio ⊤)).ver
         PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE]
     refine (hρe x _ hy).trans (PLTriangulation.glue_e_eq_e_of_mem hs hD hTs hφ he htD
       (Finsupp.mapDomain ρ x.val) _ z ?_ ?_).symm
-    · rw [hy, ← Finsupp.mapDomain_comp]
+    · -- The coercion of `ρ` to the vertices of `S` is `Subtype.val` after `ρ` by definition.
+      rw [hy, ← Finsupp.mapDomain_comp]
       rfl
     · -- The coercion of `ρ.trans g` is that of `g` after `ρ` by definition.
       rw [hz, ← Finsupp.mapDomain_comp]
