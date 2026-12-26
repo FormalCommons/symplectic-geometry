@@ -73,6 +73,7 @@ public section
 noncomputable section
 
 open Set Topology CategoryTheory TopologicalSpace Opposite
+open TopCat (actionHom)
 
 open scoped Manifold
 

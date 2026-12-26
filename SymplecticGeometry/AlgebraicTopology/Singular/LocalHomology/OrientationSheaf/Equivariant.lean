@@ -63,6 +63,7 @@ public section
 noncomputable section
 
 open CategoryTheory TopologicalSpace Manifold
+open TopCat (actionHom)
 
 universe w
 
