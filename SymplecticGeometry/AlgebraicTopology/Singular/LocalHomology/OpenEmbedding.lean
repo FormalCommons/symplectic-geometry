@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 public import SymplecticGeometry.Data.Set.Function
+public import SymplecticGeometry.AlgebraicTopology.Singular.Triple
 import Mathlib.Topology.LocallyConstant.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import SymplecticGeometry.Topology.ContinuousMap.Basic
@@ -27,7 +28,10 @@ The same excision holds with a further piece added to the relative sets: for `B'
 `Hₖ(M, (M ∖ S) ∪ B) ≅ Hₖ(N, (N ∖ T) ∪ B')`
 (`TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding`): `N ∖ T` is an open part of the relative
 set of `N`, which itself need not be open, and this is enough for excision. Read in local homology
-at a point `x` of `S ∖ B`, it is `TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x`.
+at a point `x` of `S ∖ B`, it is `TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x`. It also
+commutes with the connecting morphisms of the triples `(M, (M ∖ S) ∪ B, M ∖ S)` and
+`(N, (N ∖ T) ∪ B', N ∖ T)`, the inner pairs being compared by the map of pairs that `j` induces:
+this is the naturality `TauCeti.TopTriple.singularHomologyδOfSubset_naturality` along `j`.
 
 Tau Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding` identifies the local homology of `M` at
 `x` with that of `N` at `j x`, for an open embedding `j : M → N` into a `T₁` space. This file
@@ -71,6 +75,10 @@ homology of `M` along compact subsets of the source of `c`.
   `x ∈ S ∖ B`, the isomorphism `TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding` followed by
   the restriction to the local homology of `N` at `j x` is the restriction to the local homology
   of `M` at `x` followed by `TauCeti.localHomologyIsoOfIsOpenEmbedding`.
+* `TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding_hom_comp_singularHomologyδOfSubset`:
+  the isomorphism `TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding` followed by the
+  connecting morphism of the triple `(N, (N ∖ T) ∪ B', N ∖ T)` is the connecting morphism of the
+  triple `(M, (M ∖ S) ∪ B, M ∖ S)` followed by the map of inner pairs induced by `j`.
 * `TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`: excision at a point along an
   embedding whose image is a neighbourhood of the point.
 * `TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds`: the same for the inclusion of a
@@ -103,7 +111,8 @@ homology of `M` along compact subsets of the source of `c`.
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3: local homology,
   computed by excision in a neighbourhood.
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Theorem 2.20: excision.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Theorem 2.20: excision; Section 2.1: the
+  long exact sequence of a triple and its naturality.
 -/
 
 public section
@@ -305,6 +314,29 @@ lemma singularHomologyComplUnionIsoOfIsOpenEmbedding_hom_comp_ofSubsetMap_id
   rw [singularHomologyComplUnionIsoOfIsOpenEmbedding_hom]
   exact singularHomologyMap_ofSubsetMap_comp_singularHomologyMap_ofSubsetMap_id R j hj _
     (apply_notMem_compl_union_of_preimage_eq h hB hxS hxB) k
+
+/-- **Excision along an open embedding commutes with the connecting morphisms of triples.** In
+the setting of `singularHomologyComplUnionIsoOfIsOpenEmbedding`, the isomorphism
+`Hₙ(M, (M ∖ S) ∪ B) ≅ Hₙ(N, (N ∖ T) ∪ B')` followed by the connecting morphism
+`Hₙ(N, (N ∖ T) ∪ B') ⟶ Hₘ((N ∖ T) ∪ B', N ∖ T)` of the triple `(N, (N ∖ T) ∪ B', N ∖ T)` is the
+connecting morphism `Hₙ(M, (M ∖ S) ∪ B) ⟶ Hₘ((M ∖ S) ∪ B, M ∖ S)` of the triple
+`(M, (M ∖ S) ∪ B, M ∖ S)` followed by the map `Hₘ((M ∖ S) ∪ B, M ∖ S) ⟶ Hₘ((N ∖ T) ∪ B', N ∖ T)`
+of inner pairs that `j` induces, for `m + 1 = n`. -/
+@[reassoc]
+theorem singularHomologyComplUnionIsoOfIsOpenEmbedding_hom_comp_singularHomologyδOfSubset
+    (j : C(M, N)) (hj : IsOpenEmbedding j) {S : Set M} {T : Set N} (h : j ⁻¹' T = S)
+    (hT : IsClosed T) (hTj : T ⊆ range j) {B : Set M} {B' : Set N} (hB : j ⁻¹' B' = B)
+    (n m : ℕ) (hm : m + 1 = n) :
+    (singularHomologyComplUnionIsoOfIsOpenEmbedding R j hj h hT hTj hB n).hom ≫
+        TopTriple.singularHomologyδOfSubset R (X := TopCat.of N) (subset_union_left (t := B'))
+          n m hm =
+      TopTriple.singularHomologyδOfSubset R (X := TopCat.of M) (subset_union_left (t := B))
+          n m hm ≫
+        TopPair.singularHomologyMap (TopTriple.innerPair.map (TopTriple.ofSubsetMap _ _
+          (TopCat.ofHom j) (mapsTo_compl_union_of_preimage_eq h hB)
+          (mapsTo_compl_of_preimage_subset h.subset))) R m := by
+  rw [singularHomologyComplUnionIsoOfIsOpenEmbedding_hom]
+  exact (TopTriple.singularHomologyδOfSubset_naturality R _ _ (TopCat.ofHom j) _ _ n m hm).symm
 
 end Excision
 
