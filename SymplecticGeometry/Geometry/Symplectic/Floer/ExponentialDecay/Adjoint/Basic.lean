@@ -133,6 +133,21 @@ theorem reflectedAdjointCoeff_apply_zero (a : ℝ × ℝ → F × F × F →L[�
     (b c : F) : reflectedAdjointCoeff a z (0, b, c) = b + I • c := by
   simp [reflectedAdjointCoeff_apply]
 
+/-- The zero-order part of the reflected adjoint field at `(s, t)` is the adjoint, for
+`Re ⟪·, ·⟫`, of the zero-order part of `a` at `(-s, t)`. -/
+theorem reflectedAdjointCoeff_comp_inl (a : ℝ × ℝ → F × F × F →L[ℝ] F) (z : ℝ × ℝ) :
+    (reflectedAdjointCoeff a z).comp (inl ℝ F (F × F)) =
+      realAdjoint ((a (-z.1, z.2)).comp (inl ℝ F (F × F))) := by
+  ext v
+  simp [reflectedAdjointCoeff_apply]
+
+/-- The zero-order part of the reflected adjoint field is of class `Cⁿ` when that of `a` is. -/
+theorem contDiff_reflectedAdjointCoeff_comp_inl {n : WithTop ℕ∞}
+    (hB : ContDiff ℝ n fun z ↦ (a z).comp (inl ℝ F (F × F))) :
+    ContDiff ℝ n fun z ↦ (reflectedAdjointCoeff a z).comp (inl ℝ F (F × F)) := by
+  simp_rw [reflectedAdjointCoeff_comp_inl]
+  exact realAdjoint.contDiff.comp (hB.comp (contDiff_fst.neg.prodMk contDiff_snd))
+
 /-- On the slot of the value, the reflected adjoint field at `(s, t)` is the adjoint, for
 `Re ⟪·, ·⟫`, of the zero-order part of `a` at `(-s, t)`. -/
 theorem re_inner_reflectedAdjointCoeff_apply_inl (a : ℝ × ℝ → F × F × F →L[ℝ] F) (z : ℝ × ℝ)
