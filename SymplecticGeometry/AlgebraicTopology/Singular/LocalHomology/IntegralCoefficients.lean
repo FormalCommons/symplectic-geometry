@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.Topology.Homeomorph.Action
 import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Coefficients
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TopDegreeCoefficients
 import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 import TauCeti.CategoryTheory.Preadditive.NSMul
@@ -88,9 +89,9 @@ theorem localHomologyMap_eq_zsmul_of_uliftInt (φ : OpenPartialHomeomorph M E) {
         ((θ N).inv ≫ localHomologyMap N f hf _ ≫ (θ N).hom) ≫ ψ := by
     intro N N' ψ
     rw [← Category.assoc, ← singularHomologyComplSingletonFinrankIso_inv_coefficient_naturality,
-      Category.assoc, Category.assoc, Category.assoc, localHomologyMap_def,
-      ← TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc,
-      singularHomologyComplSingletonFinrankIso_hom_coefficient_naturality, localHomologyMap_def]
+      Category.assoc, Category.assoc, Category.assoc,
+      ← localHomologyMap_coefficient_naturality_assoc,
+      singularHomologyComplSingletonFinrankIso_hom_coefficient_naturality]
   -- `f` acts as `u • 𝟙` exactly when its conjugate by `θ` does.
   have hc (N : ModuleCat.{w} ℤ) := (θ N).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp
     (g := (θ N).inv ≫ localHomologyMap N f hf _ ≫ (θ N).hom) (by rw [Iso.hom_inv_id_assoc]) u
