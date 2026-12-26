@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
 
 /-!
@@ -147,7 +148,7 @@ theorem IsGluingChart.exists_forall_update_negGradientFlow_eq_of_abs_lt (hΦ : D
     · obtain ⟨v'', hv'', -, hmove⟩ :=
         hgc.isIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonneg hΦ hE hP
           hΦk.isBoxSemiflow hΦk.fst_apply_eq_zero hτ hb hy hv hs0
-          (hseg _ ⟨mem_closedBall_self hρ0.le, mem_closedBall_zero_iff.2 hvρ⟩)
+          (hseg _ (Prod.zero_mk_mem_closedBall_prod_iff.2 hvρ))
       exact ⟨v'', hv'', hmove⟩
     · obtain ⟨v'', hv'', -, -, hmove⟩ :=
         hgc.isIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonpos hΦ hE hP

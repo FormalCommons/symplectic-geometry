@@ -27,14 +27,21 @@ entrance point into the new box, which is `φ (T (k + 1)) (w k)`, `φ` the negat
 it vanishes there, and at the slice coordinate `0` the chains of the step continue the broken
 chain of the chart before it (the field `broken` of `SymplecticGeometry.BoxChainData.IsSuccChart`).
 
+Away from the broken chain, every value of a step on its cube continues a value of the chart before
+it, whose box parameters are the first ones of the step's (the field `exists_init_eq` of
+`SymplecticGeometry.BoxChainData.IsSuccChart`). Since the cube of a step is no larger than that of
+the chart before it, these box parameters lie in the cube of that chart, and by induction every
+value of the tower on its cube continues a value of each stage on the stage's cube.
+
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_stage`: for every `l ≤ n`, a chart of the
   induction through `l + 1` boxes, with the same points `x`, base set `S₀` and data `D`, whose
   fields `ρ₀`, `r`, `T` and discs `Γ` agree with those of the tower at the boxes `j ≤ l` and whose
   exit points agree with those of the tower at the boxes `j < l`, whose bound on the box
-  parameters is at least that of the tower, and in which the first `l + 1` pieces and the first
-  point of the broken chain of the tower form a broken chain.
+  parameters is at least that of the tower, in which the first `l + 1` pieces and the first
+  point of the broken chain of the tower form a broken chain, and whose chart on its cube has the
+  first `l + 1` pieces and the first point of every value of the tower's chart on its cube.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.IsBrokenChain.exists_entrance_succ_eq_read`: the
   broken chain enters each box after the first at a point read on the stable factor of that box,
   since the slice coordinate of the step vanishes there.
@@ -85,7 +92,10 @@ induction through `l + 1` boxes, for the same points `x`, base set `S₀` and da
   (`BoxChainData.IsGluingTower.IsBrokenChain`), for a stable vector `y₀` of box `0`, there are a
   parameter `s'` and an exit vector `v'` of box `l` such that the value of the stage's chart at
   `(0, s', v')` is the chain of the stage broken along the trajectory, for the same `y₀`, and has
-  the first point and the first `l + 1` pieces of `P (0, s, v₀)`. -/
+  the first point and the first `l + 1` pieces of `P (0, s, v₀)`;
+* every value `P q` of the chart of `ht` on its cube `[0, a] ^ (n + 1) × (S × closedBall 0 (r n))`
+  has the first point and the first `l + 1` pieces of a value `P' q'` of the stage's chart on the
+  stage's cube `[0, a'] ^ (l + 1) × (S' × closedBall 0 (r' l))`. -/
 theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m μ γ h T₀) {l : ℕ}
     (hl : l ≤ n) :
     ∃ (w' : ℕ → M) (ρ₀' r' T' : ℕ → ℝ)
@@ -99,16 +109,20 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
       (ht' : D.IsGluingTower x S₀ w' ρ₀' r' T' Γ' l a' S' G' P' A' m' μ' γ' h' T₀'),
       (∀ j ≤ l, ρ₀' j = ρ₀ j ∧ r' j = r j ∧ T' j = T j ∧ Γ' j = Γ j) ∧
       (∀ j < l, w' j = w j) ∧ a ≤ a' ∧
-      ∀ (y₀ : (D.B 0).stable) (s : Y) (v₀ : (D.B n).unstable), ht.IsBrokenChain y₀ s v₀ →
+      (∀ (y₀ : (D.B 0).stable) (s : Y) (v₀ : (D.B n).unstable), ht.IsBrokenChain y₀ s v₀ →
         ∃ (s' : Y') (v' : (D.B l).unstable), ht'.IsBrokenChain y₀ s' v' ∧
           (P' (0, s', v')).1 = (P (0, s, v₀)).1 ∧
-          (P' (0, s', v')).2.2 = ((P (0, s, v₀)).take (l + 1) (by omega)).2.2 := by
+          (P' (0, s', v')).2.2 = ((P (0, s, v₀)).take (l + 1) (by omega)).2.2) ∧
+      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r n)),
+        ∃ q' ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (r' l)),
+          (P' q').1 = (P q).1 ∧ (P' q').2.2 = ((P q).take (l + 1) (by omega)).2.2 := by
   induction ht generalizing l with
   | zero hgc hcov =>
     obtain rfl := Nat.le_zero.1 hl
     exact ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, .zero hgc hcov,
       fun _ _ ↦ ⟨rfl, rfl, rfl, rfl⟩, fun _ _ ↦ rfl, le_rfl,
-      fun _ s v₀ hb ↦ ⟨s, v₀, hb, rfl, by rw [Chains.take_eq_self]⟩⟩
+      fun _ s v₀ hb ↦ ⟨s, v₀, hb, rfl, by rw [Chains.take_eq_self]⟩,
+      fun q hq ↦ ⟨q, hq, rfl, by rw [Chains.take_eq_self]⟩⟩
   | @succ w ρ₀ r T Γ k a Y _ S G P X _ A m μ γ h T₀ W _ _ _ z pr H ρ₂ r₂ T₂ δ₁' τ₁ a' T₁ ε' G'
       Γ₂ h₁ P' ν N hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw hbox hread hNP'
       hN ih =>
@@ -117,17 +131,28 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
     · exact ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
         .succ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw hbox hread hNP' hN,
         fun _ _ ↦ ⟨rfl, rfl, rfl, rfl⟩, fun _ _ ↦ rfl, le_rfl,
-        fun _ s v₀ hb ↦ ⟨s, v₀, hb, rfl, by rw [Chains.take_eq_self]⟩⟩
+        fun _ s v₀ hb ↦ ⟨s, v₀, hb, rfl, by rw [Chains.take_eq_self]⟩,
+        fun q hq ↦ ⟨q, hq, rfl, by rw [Chains.take_eq_self]⟩⟩
     obtain ⟨w', ρ₀', r', T', Γ', a'', Y', _, S', G'', P'', X', _, A', m', μ', γ', h', T₀', ht',
-      hfield, hw', ha'', hbroken⟩ := ih hl
+      hfield, hw', ha'', hbroken, hcube⟩ := ih hl
     refine ⟨w', ρ₀', r', T', Γ', a'', Y', _, S', G'', P'', X', _, A', m', μ', γ', h', T₀', ht',
-      fun j hj ↦ ?_, fun j hj ↦ ?_, ha'a.trans ha'', ?_⟩
+      fun j hj ↦ ?_, fun j hj ↦ ?_, ha'a.trans ha'', ?_, ?_⟩
     · have hjk : j ≠ k + 1 := by omega
       rw [Function.update_of_ne hjk, Function.update_of_ne hjk, Function.update_of_ne hjk,
         Function.update_of_ne hjk]
       exact hfield j hj
     · rw [Function.update_of_ne (by omega)]
       exact hw' j hj
+    swap
+    · -- A value of the step on its cube continues a value of the chart before the step whose box
+      -- parameters are the first ones of the step's, in the larger cube since `a' ≤ a`.
+      intro q hq
+      simp only [Function.update_self] at hq
+      obtain ⟨v, hv, hfst, hinit⟩ := hs.exists_init_eq q hq
+      obtain ⟨q', hq', hfst', hpieces'⟩ := hcube (Fin.init q.1, q.2.1.1, v)
+        ⟨fun i _ ↦ Icc_subset_Icc_right ha'a (hq.1 i.castSucc trivial), hq.2.1.1, hv⟩
+      refine ⟨q', hq', hfst'.trans hfst.symm, ?_⟩
+      rw [hpieces', Chains.take_snd_snd, Chains.take_snd_snd, ← hinit, Fin.take_init]
     rintro y₀ ⟨y, t⟩ v₀ hb
     have h0 : (0 : Fin (k + 1 + 1) → ℝ) ∈ univ.pi fun _ ↦ Icc 0 a' :=
       fun _ _ ↦ ⟨le_rfl, ha'.le⟩
@@ -183,7 +208,7 @@ theorem IsBrokenChain.exists_entrance_succ_eq_read
     ∃ y₁ : (D.B (k + 1)).stable, ‖y₁‖ ≤ r (k + 1) ∧
       ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1 = (D.B (k + 1)).read (y₁, 0) := by
   obtain ⟨w₂, ρ₀₂, r₂, T₂, Γ₂, a₂, Y₂, _, S₂, G₂, P₂, X₂, _, A₂, m₂, μ₂, γ₂, h₂, T₀₂, ht₂, hfield,
-    hw, -, hbroken⟩ := ht.exists_stage hk
+    hw, -, hbroken, -⟩ := ht.exists_stage hk
   cases ht₂ with
   | @succ w₁ ρ₀₁ r₁ T₁ Γ₁ _ a₁ Y₁ _ S₁ G₁ P₁ X₁ _ A₁ m₁ μ₁ γ₁ h₁ T₀₁ W _ _ _ z pr H ρ₂ r' T' δ₁'
       τ₁ a' T₁' ε' G' Γ' h₁' P' ν N₁ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw'

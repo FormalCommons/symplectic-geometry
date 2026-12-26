@@ -193,8 +193,8 @@ theorem exists_read_zero_eq_negGradientFlow_of_nonneg (hΦ : D.ReadsFlow) {j : �
     (hseg : ∀ u ∈ Icc 0 t, D.Φ j u (z, 0) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) :
     ∃ z' ∈ closedBall (0 : (D.B j).stable) (D.r j),
       (D.B j).read (z', 0) = negGradientFlow g hf t ((D.B j).read (z, 0)) := by
-  have hr : 0 ≤ D.r j := (norm_nonneg z).trans (mem_closedBall_zero_iff.1 hz)
-  have h0 := snd_flow_eq_zero_of_forall_flow_mem hΦj hax ⟨hz, mem_closedBall_self hr⟩ rfl ht hseg
+  have h0 := snd_flow_eq_zero_of_forall_flow_mem hΦj hax
+    (Prod.mk_zero_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hz)) rfl ht hseg
   refine ⟨_, (hseg t ⟨ht, le_rfl⟩).1, ?_⟩
   rw [D.readsFlow_def.1 hΦ j t _ ht hseg]
   exact congrArg _ (Prod.ext rfl h0.symm)

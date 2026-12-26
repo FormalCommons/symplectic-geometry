@@ -256,7 +256,7 @@ theorem IsGluingTower.eventually_exists_snoc_runsAlongBrokenTrajectory
               ((P (0, s, v₀)).take (k + 2) (by omega))
               lv p q u c' := by
   obtain ⟨w₂, ρ₀₂, r₂, T₂, Γ₂, a₂, Y₂, _, S₂, G₂, P₂, X₂, _, A₂, m₂, μ₂, γ₂, h₂, T₀₂, ht₂, hfield,
-    hw, ha, hbroken⟩ := ht.exists_stage hk
+    hw, ha, hbroken, -⟩ := ht.exists_stage hk
   cases ht₂ with
   | @succ w₁ ρ₀₁ r₁ T₁ Γ₁ _ a₁ Y₁ _ S₁ G₁ P₁ X₁ _ A₁ m₁ μ₁ γ₁ h₁ T₀₁ W _ _ _ z pr H ρ₂ r' T' δ₁'
       τ₁ a' T₁' ε' G' Γ' h₁' P' ν N₁ hprev hz hzx hs hρ₂ hρ₂r hr' ha' ha'a hε' hδ₁' hπ hπ0 hK hw'
