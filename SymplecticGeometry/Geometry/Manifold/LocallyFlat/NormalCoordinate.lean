@@ -9,6 +9,8 @@ public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Topology.IsLocalHomeomorph
 public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Inter
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # Slices cut out by a normal coordinate
@@ -302,33 +304,35 @@ theorem boundary_eq :
 
 /-- **The boundary of the slice as a slice of the boundary.** For the charts `chartedSpace` of
 the slice, the points of the manifold boundary of `T` that lie in `C` form a space homeomorphic
-to the manifold boundary of `C`, by the map that keeps the underlying point of `T`
-(`IsNormalCoordinate.boundary_eq`). -/
+to the manifold boundary of `C`, by the map that keeps the underlying point of `T`: the swap
+of subspaces `Homeomorph.Set.preimageValComm` followed by the retyping along
+`IsNormalCoordinate.boundary_eq`. -/
 noncomputable def boundarySliceHomeomorph :
     letI := h.chartedSpace
     {x : I.boundary T | (x : T) ∈ C} ≃ₜ I'.boundary C :=
   letI := h.chartedSpace
-  { toFun x := ⟨⟨x.val.val, x.property⟩, (Set.ext_iff.1 h.boundary_eq _).2 x.val.property⟩
-    invFun y := ⟨⟨y.val.val, (Set.ext_iff.1 h.boundary_eq _).1 y.property⟩, y.val.property⟩
-    left_inv _ := rfl
-    right_inv _ := rfl
-    continuous_toFun := by fun_prop
-    continuous_invFun := by fun_prop }
+  (Homeomorph.Set.preimageValComm (I.boundary T) C).trans
+    (Homeomorph.setCongr h.boundary_eq.symm)
 
 /-- `IsNormalCoordinate.boundarySliceHomeomorph` keeps the underlying point of `T`. -/
 @[simp]
 theorem coe_coe_boundarySliceHomeomorph_apply
     (x : letI := h.chartedSpace; {x : I.boundary T | (x : T) ∈ C}) :
-    ((h.boundarySliceHomeomorph x : C) : T) = x :=
-  (rfl)
+    ((h.boundarySliceHomeomorph x : C) : T) = x := by
+  let := h.chartedSpace
+  rw [boundarySliceHomeomorph, Homeomorph.trans_apply, Homeomorph.setCongr_apply]
+  exact Homeomorph.Set.preimageValComm_apply_coe_coe _ _ x
 
 /-- The inverse of `IsNormalCoordinate.boundarySliceHomeomorph` keeps the underlying point
 of `T`. -/
 @[simp]
 theorem coe_coe_boundarySliceHomeomorph_symm_apply
     (y : letI := h.chartedSpace; I'.boundary C) :
-    ((h.boundarySliceHomeomorph.symm y : I.boundary T) : T) = y :=
-  (rfl)
+    ((h.boundarySliceHomeomorph.symm y : I.boundary T) : T) = y := by
+  let := h.chartedSpace
+  rw [boundarySliceHomeomorph, Homeomorph.symm_trans_apply, Homeomorph.setCongr_symm_apply,
+    Homeomorph.Set.preimageValComm_symm]
+  exact Homeomorph.Set.preimageValComm_apply_coe_coe _ _ _
 
 /-- **The inclusion of the interior of the slice into the interior of `T`**, for the charts
 `chartedSpace` of the slice: a point of the manifold interior of `C` lies in the manifold interior
