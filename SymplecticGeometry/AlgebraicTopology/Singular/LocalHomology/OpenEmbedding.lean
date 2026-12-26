@@ -10,9 +10,9 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 public import SymplecticGeometry.Data.Set.Function
 public import SymplecticGeometry.AlgebraicTopology.Singular.Triple
+public import SymplecticGeometry.Topology.ContinuousMap.Basic
 import Mathlib.Topology.LocallyConstant.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
-import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # Local homology along open embeddings
@@ -85,6 +85,10 @@ homology of `M` along compact subsets of the source of `c`.
   neighbourhood of the point.
 * `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal`: for the inclusion of a subset, the
   isomorphism at a point is the map induced by `ContinuousMap.subtypeVal`.
+* `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal_of_subset` and
+  `TauCeti.localHomologyIsoOfIsOpenEmbedding_inv_subtypeVal_comp_localHomologyMap_inclusion`:
+  for subsets `s ⊆ t`, excision onto `s` is the map of the inclusion `s → t` followed by
+  excision onto `t`.
 * `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_continuousMap` and
   `TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap`: for a bundled continuous map
   that is an open embedding, the isomorphism at a point, of excision or of the map seen as a
@@ -221,6 +225,35 @@ lemma localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal [T1Space N] {s : Set N}
         (by rintro y hy; exact Subtype.ext hy) k := by
   rw [localHomologyIsoOfIsOpenEmbedding_hom]
   exact localHomologyMap_congr R (ContinuousMap.mk_val_eq_subtypeVal _) _ k
+
+/-- **Excision onto a smaller subset.** For subsets `s ⊆ t` of a `T₁` space `N` whose inclusions
+are open embeddings and a point `x` of `s`, the forward map of
+`TauCeti.localHomologyIsoOfIsOpenEmbedding` for `s` at `x` is the map induced by the inclusion
+`s → t`, followed by the forward map of `TauCeti.localHomologyIsoOfIsOpenEmbedding` for `t`. -/
+lemma localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal_of_subset [T1Space N] {s t : Set N}
+    (hs : IsOpenEmbedding (Subtype.val : s → N)) (ht : IsOpenEmbedding (Subtype.val : t → N))
+    (hst : s ⊆ t) (x : s) (k : ℕ) :
+    (localHomologyIsoOfIsOpenEmbedding R hs x k).hom =
+      localHomologyMap R (ContinuousMap.inclusion hst)
+          (ContinuousMap.preimage_inclusion_singleton hst x).le k ≫
+        (localHomologyIsoOfIsOpenEmbedding R ht ⟨x, hst x.property⟩ k).hom := by
+  simp only [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyMap_comp]
+  exact localHomologyMap_congr R (ContinuousMap.ext fun _ ↦ rfl) _ k
+
+/-- **Excision onto a smaller subset, inverse form.** For subsets `s ⊆ t` of a `T₁` space `N`
+whose inclusions are open embeddings and a point `x` of `s`, the inverse of
+`TauCeti.localHomologyIsoOfIsOpenEmbedding` for `s` at `x`, followed by the map induced by the
+inclusion `s → t`, is the inverse of `TauCeti.localHomologyIsoOfIsOpenEmbedding` for `t`. -/
+@[reassoc]
+lemma localHomologyIsoOfIsOpenEmbedding_inv_subtypeVal_comp_localHomologyMap_inclusion
+    [T1Space N] {s t : Set N} (hs : IsOpenEmbedding (Subtype.val : s → N))
+    (ht : IsOpenEmbedding (Subtype.val : t → N)) (hst : s ⊆ t) (x : s) (k : ℕ) :
+    (localHomologyIsoOfIsOpenEmbedding R hs x k).inv ≫
+        localHomologyMap R (ContinuousMap.inclusion hst)
+          (ContinuousMap.preimage_inclusion_singleton hst x).le k =
+      (localHomologyIsoOfIsOpenEmbedding R ht ⟨x, hst x.property⟩ k).inv := by
+  rw [Iso.inv_comp_eq, Iso.eq_comp_inv,
+    localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal_of_subset R hs ht hst]
 
 /-- For a continuous map `f : C(M, N)` into a `T₁` space that is an open embedding, the forward
 map of `TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x` is the map
