@@ -44,6 +44,8 @@ of the value, which is zero here.
 * `TauCeti.IntervalDiagram.hocolimι_hocolimConstIso_hom_f`: on the summand of a flag `s` with
   `p + 1` vertices, the isomorphism sends `g` to the chain `c ⊗ₜ g` on the cell `c` with vertex
   set `s`.
+* `TauCeti.IntervalDiagram.flagCell_extendXIso_inv_hocolimConstIso_inv_f`: the inverse sends that
+  chain back to `g` on the summand of `s`.
 * `TauCeti.IntervalDiagram.hocolimConstIso_hom_naturality`: the isomorphism is natural in `G`.
 
 ## References
@@ -84,31 +86,28 @@ def hocolimConstIso :
         ((HomologicalComplex.single (ModuleCat.{u} R) (ComplexShape.up ℤ) 0).obj G)) ≅
       (((tensorRight G).mapHomologicalComplex _).obj
         (orderedSimplicialChainComplex (flagOrderComplex S) R)).extend
-          (ComplexShape.embeddingUpIntLE 0) where
-  hom := hocolimMap (Functor.constComp _ G _).inv ≫ (hocolimSingleIso _).hom ≫
-    HomologicalComplex.extendMap (constFlagComplexIso S R G).hom (ComplexShape.embeddingUpIntLE 0)
-  inv := HomologicalComplex.extendMap (constFlagComplexIso S R G).inv
-      (ComplexShape.embeddingUpIntLE 0) ≫ (hocolimSingleIso _).inv ≫
-    hocolimMap (Functor.constComp _ G _).hom
-  hom_inv_id := by
-    simp [← HomologicalComplex.extendMap_comp_assoc, ← hocolimMap_comp]
-  inv_hom_id := by
-    rw [Category.assoc, Category.assoc,
-      ← reassoc_of% (hocolimMap_comp (Functor.constComp _ G _).hom (Functor.constComp _ G _).inv),
-      Iso.hom_inv_id, hocolimMap_id, Category.id_comp, Iso.inv_hom_id_assoc,
-      ← HomologicalComplex.extendMap_comp, Iso.inv_hom_id, HomologicalComplex.extendMap_id]
+          (ComplexShape.embeddingUpIntLE 0) :=
+  (hocolimFunctor S _).mapIso (Functor.constComp _ G _).symm ≪≫ hocolimSingleIso _ ≪≫
+    ((ComplexShape.embeddingUpIntLE 0).extendFunctor _).mapIso (constFlagComplexIso S R G)
 
+-- `simp` does not rewrite the composite with `Iso.trans_hom`, since the source of
+-- `hocolimSingleIso` is `hocolim` and not `(hocolimFunctor S _).obj`; so `rfl` unfolds `Iso.trans`
+-- and `Functor.mapIso`, once `hocolimMap` is written as `(hocolimFunctor S _).map`.
 lemma hocolimConstIso_hom :
     (hocolimConstIso S R G).hom =
       hocolimMap (Functor.constComp _ G _).inv ≫ (hocolimSingleIso _).hom ≫
         HomologicalComplex.extendMap (constFlagComplexIso S R G).hom
-          (ComplexShape.embeddingUpIntLE 0) := (rfl)
+          (ComplexShape.embeddingUpIntLE 0) := by
+  rw [← hocolimFunctor_map]
+  rfl
 
 lemma hocolimConstIso_inv :
     (hocolimConstIso S R G).inv =
       HomologicalComplex.extendMap (constFlagComplexIso S R G).inv
           (ComplexShape.embeddingUpIntLE 0) ≫ (hocolimSingleIso _).inv ≫
-        hocolimMap (Functor.constComp _ G _).hom := (rfl)
+        hocolimMap (Functor.constComp _ G _).hom := by
+  rw [← hocolimFunctor_map]
+  rfl
 
 variable {S R G}
 
@@ -127,6 +126,26 @@ lemma hocolimι_hocolimConstIso_hom_f {s : Finset (LinearExtension S)} (hs : IsF
               simp; omega)).inv := by
   have hn : (ComplexShape.embeddingUpIntLE 0).f p = n := by simp; omega
   simp [hocolimConstIso_hom, hocolimι_hocolimMap_assoc, HomologicalComplex.extendMap_f _ _ hn]
+
+/-- On the summand of a flag `s` with `p + 1` vertices, in degree `n = -p`, the inverse of
+`hocolimConstIso` sends the chain `c ⊗ₜ g` on the cell `c` with vertex set `s` to `g`, up to the
+same identifications as in `hocolimι_hocolimConstIso_hom_f`. -/
+@[reassoc (attr := simp)]
+lemma flagCell_extendXIso_inv_hocolimConstIso_inv_f {s : Finset (LinearExtension S)}
+    (hs : IsFlag s) {p : ℕ} (hp : #s = p + 1) (n : ℤ)
+    (hn : (ComplexShape.embeddingUpIntLE 0).f p = n) :
+    ModuleCat.ofHom (TensorProduct.mk R _ G (Finsupp.single (flagCell hs hp) (1 : R))) ≫
+      (tensorOrderedChainXIso S R G p).hom ≫ (HomologicalComplex.extendXIso _ _ hn).inv ≫
+        (hocolimConstIso S R G).inv.f n =
+      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 G).inv ≫
+        hocolimι ((Functor.const (NonemptyInterval S)ᵒᵖ).obj
+          ((HomologicalComplex.single (ModuleCat.{u} R) (ComplexShape.up ℤ) 0).obj G))
+          hs hp n 0 (by simp at hn; omega) := by
+  rw [← cancel_mono ((hocolimConstIso S R G).hom.f n)]
+  simp only [Category.assoc, ← HomologicalComplex.comp_f, Iso.inv_hom_id,
+    HomologicalComplex.id_f, Category.comp_id]
+  rw [hocolimι_hocolimConstIso_hom_f _ _ _ (by simp at hn; omega)]
+  simp
 
 /-- The isomorphism `hocolimConstIso` is natural in the module of coefficients `G`. -/
 @[reassoc]
