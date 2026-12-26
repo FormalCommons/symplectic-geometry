@@ -37,8 +37,8 @@ chart.
   as Tau Ceti's complex-linear part, and
   `mfderiv_comp_complexLinearPartContinuousLinearMap_loopChart_eq_inv_two_smul`, written out as
   `½ (D ∘ B - J₀ ∘ D ∘ B ∘ i)`.
-* `SymplecticGeometry.Floer.isComplexLinear_mfderiv_comp_complexLinearPartContinuousLinearMap`:
-  it is complex linear from `Complex.I` to `J₀`.
+* `mfderiv_comp_complexLinearPartContinuousLinearMap_loopChart_apply_I_smul`, in that namespace:
+  it carries multiplication by `Complex.I` to `J₀`.
 * `SymplecticGeometry.Floer.contMDiffOn_mfderiv_comp_complexLinearPartContinuousLinearMap`: it is
   smooth into the tangent bundle on each vector.
 
@@ -95,8 +95,8 @@ theorem mfderiv_comp_complexLinearPartContinuousLinearMap_loopChart_eq_inv_two_s
           (loopChartAlmostComplexStructure I J₀ κ t y).toLinearMap.toContinuousLinearMap B =
       (2⁻¹ : ℝ) • (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y ∘L B -
         (J₀.toEndomorphism (κ (t, y)) ∘L mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y ∘L B) ∘L
-          (Complex.smulIEquiv F : F →L[ℝ] F)) := by
-  exact (mfderiv_comp_complexLinearPartContinuousLinearMap_loopChart J₀ hinv B).trans
+          (Complex.smulIEquiv F : F →L[ℝ] F)) :=
+  (mfderiv_comp_complexLinearPartContinuousLinearMap_loopChart J₀ hinv B).trans
     (complexLinearPartContinuousLinearMap_apply_eq_smul_sub (W := E) _ _ _)
 
 /-- Where `D = d κ_t (y)` is invertible, pushing forward by `D` the complex-linear part of
@@ -180,7 +180,8 @@ theorem contMDiffOn_mfderiv_comp_complexLinearPartContinuousLinearMap
   exact (ContMDiffAt.clm_apply_of_inCoordinates (F₁ := F) (F₂ := E)
     (E₁ := TangentSpace 𝓘(ℝ, F)) (E₂ := TangentSpace I) (b₁ := fun _ : X ↦ (0 : F))
     (b₂ := fun x ↦ κ (p x)) (v := fun _ ↦ w)
-    (inTangentCoordinates_model_space_source (M := M) I _ (fun _ ↦ (0 : F)) _ _ x₀ ▸ hG') hv hι).contMDiffWithinAt
+    (inTangentCoordinates_model_space_source (M := M) I _ (fun _ ↦ (0 : F)) _ _ x₀ ▸ hG') hv
+    hι).contMDiffWithinAt
 
 end SymplecticGeometry.Floer
 

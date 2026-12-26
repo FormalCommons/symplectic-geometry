@@ -65,8 +65,10 @@ The smoothness is read near each point `p₀` in the chart at `α = κ p₀`: th
 `A⁻¹ ∘ J_α ∘ A`, where `J_α` is `J₀` in the chart, smooth by Tau Ceti's
 `TauCeti.Floer.contDiffOn_almostComplexInChartAt_const`, and `A` is `d κ_t (y)` in the tangent
 coordinates at `α`, smooth by the library's
-`ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv` and invertible, so that its inverse is
-smooth by Mathlib's `ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`.
+`ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv`
+(`SymplecticGeometry.Floer.contDiffAt_continuousLinearMapAt_comp_mfderiv_loopChart`) and
+invertible, so that its inverse is smooth by Mathlib's
+`ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`.
 
 Taming then holds near each `(t, 0)`, since it is an open condition along a continuous family
 (Tau Ceti's `TauCeti.SymplecticForm.Tames.eventually_of_continuousAt`), and the library's

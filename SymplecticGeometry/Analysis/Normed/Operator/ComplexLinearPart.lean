@@ -79,7 +79,12 @@ with composition, on either side, with a map that is complex linear for the stru
 (`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_comp`,
 `TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_comp` and their `_comp_right`
 companions, from `TauCeti.IsComplexLinear.complexLinearPart_comp` and its companions in
-`SymplecticGeometry.LinearAlgebra.Complex.LinearPart`). When `J'` is
+`SymplecticGeometry.LinearAlgebra.Complex.LinearPart`); so an invertible `D` carries the
+complex-linear part for `J` and `D⁻¹ ∘ J'' ∘ D` to that for `J` and `J''`
+(`TauCeti.comp_complexLinearPartContinuousLinearMap_inverse_comp_comp`). The complex-linear part
+of `F` is `½ (F - J' ∘ F ∘ J)`
+(`TauCeti.complexLinearPartContinuousLinearMap_apply_eq_smul_sub`).
+When `J'` is
 multiplication by `i` on a complex normed space `W`, the same holds with the almost complex
 structure `TauCeti.AlmostComplexStructure.ofComplexModule W` in place of `J'`
 (`TauCeti.isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap`,
