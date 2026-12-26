@@ -16,8 +16,9 @@ without parent, attached to the cylinders `j ν` at points whose coordinates, sh
 tend to a point `(s₀, t₁)` at which the limit `w` of the shifted cylinders does not bubble. Each
 component comes with the merged tree of its limit and of the limits of its descendants, as
 `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`
-(`SphereBubbleTree/Forest.lean`) gives it, or has a total energy `0` over its descendants and no
-tree. This file joins these trees into one tree of spheres rooted at `(s₀, t₁)`.
+(`SphereBubbleTree/Forest.lean`) gives it, with the energies of
+`Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`, or has a total energy `0` over its
+descendants and no tree. This file joins these trees into one tree of spheres rooted at `(s₀, t₁)`.
 
 The root sphere of each of these trees takes at `∞` the value `w (s₀, t₁)`
 (`Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_none`). So they form a family whose
