@@ -365,40 +365,32 @@ theorem coe_ofVertexEquiv_glueDataLevelZeroOrderIso :
         (t := T.triangulation) (c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN).toEquiv
         (c.map_glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN)) = id := by
   set D := c.glueData r hGN hGc hRf hRQ hRN
-  -- The order isomorphism realizes the identity, so it gives the identity.
-  refine (PLHomeomorph.coe_ofVertexEquiv_eq_iff _ _).mpr (realizes_iff.mpr fun z => ?_)
-  -- The point `z` of the boundary is a point of level `0` of the moved prism.
-  set a : range c := ⟨z, c.boundary_subset_range z.property⟩
-  have ha : a ∈ (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel 0) := by
+  set E := (r.prismLevel 0).verticesMapOrderIso D.strictMono_inl
+  -- Each point `z` of the boundary is a point of level `0` of the moved prism.
+  have ha (z : X.boundary) : (⟨z, c.boundary_subset_range z.property⟩ : range c) ∈
+      (c.prism r).e '' realizationPolyhedron (c.prism r).K (r.prismLevel 0) := by
     rw [c.image_prism_e_realizationPolyhedron_prismLevel_zero]
     exact z.property
-  have hz : (id z : X.boundary) = PLHomeomorph.ofVertexEquiv
-      (s := (c.prism r).restrict (r.prismLevel 0) (r.prismLevel_le 0) _ rfl)
-      (t := T.triangulation) r.prismLevelZeroOrderIso.toEquiv r.map_prismLevelZeroOrderIso
-      ⟨a, ha⟩ :=
-    Subtype.ext (c.coe_ofVertexEquiv_prismLevelZeroOrderIso_apply r rfl ⟨a, ha⟩).symm
-  -- Compare barycentric coordinates in `T.triangulation`, moved to the glued vertices.
-  rw [hz, PLHomeomorph.e_symm_ofVertexEquiv_apply_val]
-  symm
-  set F := c.glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN
-  refine Finsupp.mapDomain_injective (f := fun v => (F.symm v : D.triangulation.ι))
-    (Subtype.val_injective.comp F.symm.injective) ?_
-  rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
-  have h1 : (fun v => (F.symm v : D.triangulation.ι)) ∘ F.toEquiv = Subtype.val := by
-    funext q
-    simp
-  have h2 : (fun v => (F.symm v : D.triangulation.ι)) ∘ r.prismLevelZeroOrderIso.toEquiv =
-      fun p : (r.prismLevel 0).vertices => (inl p.val : D.triangulation.ι) := by
-    funext p
-    rw [Function.comp_apply, coe_glueDataLevelZeroOrderIso_symm_apply, RelIso.coe_fn_toEquiv,
-      OrderIso.symm_apply_apply]
-    -- The two sides differ only in the implicit arguments of `inl`, through the local `D`.
-    rfl
-  rw [h1, h2, D.triangulation.restrict_e_symm_val]
-  refine (D.triangulation_e_symm_coe_left_val a).trans ?_
-  refine (congrArg (Finsupp.mapDomain inl)
-    ((c.prism r).restrict_e_symm_val (r.prismLevel_le 0) rfl ⟨a, ha⟩).symm).trans ?_
-  exact Finsupp.mapDomain_comp.symm
+  -- From level `0` of the glued triangulation to level `0` of the prism, `E.symm` realizes this
+  -- inclusion, since `inl ∘ E.symm` is the inclusion of vertices.
+  have hE : Realizes
+      (D.triangulation.restrict _ (c.glueDataLevelZero_le r hGN hGc hRf hRQ hRN) X.boundary
+        (c.boundary_eq_image_e_realizationPolyhedron_glueDataLevelZero r hGN hGc hRf hRQ hRN))
+      ((c.prism r).restrict (r.prismLevel 0) (r.prismLevel_le 0) _ rfl) E.symm
+      (fun z => ⟨⟨z, c.boundary_subset_range z.property⟩, ha z⟩) := by
+    refine Realizes.of_comp (inl_injective.comp Subtype.val_injective)
+      (D.realizes_inl.comp ((c.prism r).realizes_restrict_val (r.prismLevel_le 0) rfl)) ?_
+    have h : (inl ∘ Subtype.val) ∘ E.symm = Subtype.val := funext fun v =>
+      ((r.prismLevel 0).coe_verticesMapOrderIso_apply D.strictMono_inl (E.symm v)).symm.trans
+        (congrArg Subtype.val (E.apply_symm_apply v))
+    exact h ▸ D.triangulation.realizes_restrict_val _ _
+  -- Followed by `prismLevelZeroOrderIso`, which realizes the identity of the boundary.
+  refine (PLHomeomorph.coe_ofVertexEquiv_eq_iff _ _).mpr ?_
+  convert (PLHomeomorph.realizes_ofVertexEquiv _ r.map_prismLevelZeroOrderIso).comp hE using 1
+  -- `glueDataLevelZeroOrderIso` is `E.symm` followed by `prismLevelZeroOrderIso` by definition.
+  · exact funext fun v => OrderIso.trans_apply _ _ v
+  · exact funext fun z =>
+      Subtype.ext (c.coe_ofVertexEquiv_prismLevelZeroOrderIso_apply r rfl ⟨_, ha z⟩).symm
 
 omit hGN hGc hRf hRQ hRN in
 /-- **The collar's prism glues to the rest of the cell.** For every collar `c` and PL

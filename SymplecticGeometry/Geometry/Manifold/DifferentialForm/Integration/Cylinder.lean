@@ -47,7 +47,11 @@ Tau Ceti's constructor `TauCeti.IsSmoothCylinder.mk`, and that on the unit squar
 `TauCeti.rectangleTrans u₁ u₂` only depends on the values of `u₁` and `u₂` there
 (`TauCeti.rectangleTrans_eq_rectangleTrans_of_eqOn_square`) and closes up in `t` when they do
 (`TauCeti.rectangleTrans_apply_one_eq_apply_zero`), both read from Tau Ceti's
-`TauCeti.rectangleTrans_eq_left` and `TauCeti.rectangleTrans_eq_right`.
+`TauCeti.rectangleTrans_eq_left` and `TauCeti.rectangleTrans_eq_right`. A map that is a cylinder
+on the unit square closes up there in `t`
+(`ContinuousMap.Homotopy.apply_one_eq_apply_zero_of_eqOn_square`), and two such maps for
+cylinders with the same end agree along the edge `s = 1`
+(`ContinuousMap.Homotopy.apply_one_eq_of_eqOn_square`).
 -/
 
 public section
@@ -146,6 +150,26 @@ theorem reparamTime_symm_trans_apply_eq_rectangleTrans (w w' : Homotopy x y)
       TauCeti.rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' (s, t) :=
   reparamTime_trans_apply_eq_rectangleTrans _ _ (by simp [h₀])
     (fun s ↦ by rw [symm_apply, hw _ _ ht]; simp [unitInterval.symm]) (hw' · t ht) s
+
+/-- A map `u : ℝ × ℝ → M` that is a cylinder `w` on the unit square, `w (s, [t]) = u (s, t)` for
+`s, t ∈ [0, 1]`, closes up there in `t`: `u (s, 1) = u (s, 0)`. -/
+theorem apply_one_eq_apply_zero_of_eqOn_square (w : Homotopy x y) {u : ℝ × ℝ → M}
+    (hw : ∀ (s : I) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w (s, t) = u (s, t)) (s : I) :
+    u (s, 1) = u (s, 0) := by
+  rw [← hw s 1 ⟨zero_le_one, le_rfl⟩, ← hw s 0 ⟨le_rfl, zero_le_one⟩, AddCircle.coe_period,
+    AddCircle.coe_zero]
+
+/-- Two maps `u u' : ℝ × ℝ → M` that are, on the unit square, cylinders `w w'` with the same end
+`y`, `w (s, [t]) = u (s, t)` and `w' (s, [t]) = u' (s, t)` for `s, t ∈ [0, 1]`, agree along the
+edge `s = 1` of the square. -/
+theorem apply_one_eq_of_eqOn_square (w w' : Homotopy x y) {u u' : ℝ × ℝ → M}
+    (hw : ∀ (s : I) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
+    (hw' : ∀ (s : I) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t)) (t : I) :
+    u (1, t) = u' (1, t) := by
+  have h := hw 1 t t.property
+  have h' := hw' 1 t t.property
+  rw [apply_one, Set.Icc.coe_one] at h h'
+  rw [← h, ← h']
 
 end ContinuousMap.Homotopy
 
