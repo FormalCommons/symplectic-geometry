@@ -122,9 +122,8 @@ end Data
   `T.w (n a)` (`IsNeckData`).
 
 Then along one subsequence `φ` there are a tree `R` with spheres `U` and embeddings `ιT` of `T`
-and `ιS b` of the `S b` with every property of
-`exists_strictMono_isRescalingTree_graft_levels` but the last two (among them
-`IsHangEmbedding`), and in its necks above the
+and `ιS b` of the `S b` with `IsHangEmbedding` and every other property of
+`exists_strictMono_isRescalingTree_graft_levels` but the last two, and in its necks above the
 levels `r` in the range of `ιT ∘ n`, trees `Rn r` with embeddings `e r` of the centre (`none`)
 and of the points of the `a` with `ιT (n a) = r`, which for `r = ιT (n a)` are trees of rescaled
 differences of `p (n a)` and these points along `φ` (`IsRescalingTree`). For trees `N a`
