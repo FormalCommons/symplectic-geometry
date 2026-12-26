@@ -32,7 +32,7 @@ two ordered triangulations (`OrderedTriangulation.GlueData`):
 
 * on `range c`, the prism over `r` moved onto the image of the collar (`BoundaryCollar.prism`),
   with its subcomplex `r.prismLevel 1` at level `1`, which is full
-  (`OrderedTriangulation.Retriangulation.mem_prismLevel_of_subset_vertices`);
+  (`OrderedTriangulation.Retriangulation.isFull_prismLevel`);
 * on `Q`, the triangulation `OrderedTriangulation.ofSpaceEqImage` given by `R`, its vertices
   ordered by a linear order (`Geometry.SimplicialComplex.Vertex.extendLinearOrder`) that extends
   the order that `N` receives from `r` along the inclusion of the vertices of `N` into those of
@@ -168,7 +168,7 @@ def glueData (hGN : r.complex.map G hG haffG = N)
       rw [OrderIso.toEquiv_trans, Equiv.coe_trans, ← PreAbstractSimplicialComplex.map_map,
         ← Equiv.coe_toEmbedding, r.map_prismLevelOneMapOrderIso hGN]
       exact map_orderIsoVerticesMap _ _
-    full := fun τ hτ hv => r.mem_prismLevel_of_subset_vertices τ hτ hv
+    full := r.isFull_prismLevel
     image_e_realizationPolyhedron := by
       rw [c.image_prism_e_realizationPolyhedron_prismLevel_one,
         ← c.range_inter_compl_image_setOf_lt_one]
@@ -180,7 +180,7 @@ def glueData (hGN : r.complex.map G hG haffG = N)
       -- The point `x` lies on the polyhedron of level `1`, by fullness.
       have hxP : x ∈ realizationPolyhedron (c.prism r).K (r.prismLevel 1) := by
         rw [mem_realizationPolyhedron]
-        refine r.mem_prismLevel_of_subset_vertices _ (support_mem _ x) ?_
+        refine r.isFull_prismLevel.mem (support_mem _ x) ?_
         rw [hx, Finsupp.mapDomain_support_of_injective Subtype.val_injective]
         intro p hp
         obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp hp
