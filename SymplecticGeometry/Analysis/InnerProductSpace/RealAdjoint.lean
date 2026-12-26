@@ -84,18 +84,28 @@ theorem realAdjoint_eq_iff (A : E →L[ℝ] G) (B : G →L[ℝ] E) :
   rw [realAdjoint_def]
   exact eq_comm.trans (eq_adjoint_iff B A)
 
+/-- The real adjoint is an involution. -/
 @[simp]
-theorem realAdjoint_realAdjoint (A : E →L[ℝ] G) : realAdjoint (realAdjoint A) = A :=
-  (realAdjoint_eq_iff _ _).2 fun v w ↦ (re_inner_apply_realAdjoint A v w).symm
+theorem realAdjoint_realAdjoint (A : E →L[ℝ] G) : realAdjoint (realAdjoint A) = A := by
+  let : InnerProductSpace ℝ E := InnerProductSpace.complexToReal
+  let : InnerProductSpace ℝ G := InnerProductSpace.complexToReal
+  exact adjoint_adjoint A
 
+/-- The real adjoint of a composition is the composition of the real adjoints in the reverse
+order. -/
 @[simp]
 theorem realAdjoint_comp (A : G →L[ℝ] H) (B : E →L[ℝ] G) :
-    realAdjoint (A.comp B) = (realAdjoint B).comp (realAdjoint A) :=
-  (realAdjoint_eq_iff _ _).2 fun v w ↦ by
-    rw [comp_apply, re_inner_realAdjoint_apply, re_inner_realAdjoint_apply, comp_apply]
+    realAdjoint (A.comp B) = (realAdjoint B).comp (realAdjoint A) := by
+  let : InnerProductSpace ℝ E := InnerProductSpace.complexToReal
+  let : InnerProductSpace ℝ G := InnerProductSpace.complexToReal
+  let : InnerProductSpace ℝ H := InnerProductSpace.complexToReal
+  exact adjoint_comp A B
 
+/-- The real adjoint of the identity is the identity. -/
 @[simp]
-theorem realAdjoint_id : realAdjoint (ContinuousLinearMap.id ℝ E) = ContinuousLinearMap.id ℝ E :=
-  (realAdjoint_eq_iff _ _).2 fun v w ↦ by rw [id_apply, id_apply]
+theorem realAdjoint_id :
+    realAdjoint (ContinuousLinearMap.id ℝ E) = ContinuousLinearMap.id ℝ E := by
+  let : InnerProductSpace ℝ E := InnerProductSpace.complexToReal
+  exact adjoint_id
 
 end ContinuousLinearMap
