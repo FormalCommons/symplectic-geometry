@@ -27,11 +27,14 @@ homeomorphism `(u, d) ↦ e.symm (u, (e d).2)` from `F × C` to `T`, built from 
 pairs `(u, d)` with `d` in the source of `e` and `(u, (e d).2)` in the target of `e`
 (`SymplecticGeometry.IsNormalSliceChart.productChartWithBoundary_source`), so it reaches the
 points of the slice on the manifold boundary of `T`. On its source it sends `(u, d)` to the
-manifold boundary of `T` exactly when `d` lies there
-(`SymplecticGeometry.IsNormalSliceChart.productChartWithBoundary_mem_boundary_iff`); for the
-charts `SymplecticGeometry.IsNormalCoordinate.chartedSpace` of the slice, the preimage of the
-boundary of `T` under the chart restricted to its source is the set of pairs whose second
-component lies in the manifold boundary of `C`
+manifold boundary of `T` exactly when `d` lies there, which Mathlib's
+`OpenPartialHomeomorph.IsImage` states
+(`SymplecticGeometry.IsNormalSliceChart.isImage_boundary`, and
+`SymplecticGeometry.IsNormalSliceChart.isImage_interior` for the manifold interior). For the
+charts `SymplecticGeometry.IsNormalCoordinate.chartedSpace` of the slice, it maps the pairs whose
+second component lies in the manifold boundary of `C` onto the boundary points of its target
+(`SymplecticGeometry.IsNormalSliceChart.isImage_boundary_slice`); so the preimage of the
+boundary of `T` under the chart restricted to its source is the set of those pairs
 (`SymplecticGeometry.IsNormalSliceChart.sourceRestrict_preimage_boundary_productChartWithBoundary`).
 
 `SymplecticGeometry.IsNormalSliceChart.productChart` is its restriction to the pairs `(u, d)`
@@ -191,23 +194,38 @@ theorem mk_zero_mem_productChartWithBoundary_source_iff {d : C} :
   rw [he.mk_zero_snd_eq hd d.property]
   exact e.map_source hd
 
+/-- The product chart up to the boundary maps the pairs `(u, d)` of its source with `d` in the
+manifold interior of `T` exactly onto the points of its target in the manifold interior of `T`:
+interiority is decided by the second coordinate of `e`, which the chart keeps. -/
+theorem isImage_interior :
+    he.productChartWithBoundary.IsImage (Prod.snd ⁻¹' (Subtype.val ⁻¹' I.interior T))
+      (I.interior T) := by
+  intro p hp
+  rw [mem_productChartWithBoundary_source_iff] at hp
+  rw [mem_preimage, mem_preimage, productChartWithBoundary_apply,
+    he.mem_interior_iff _ (e.map_target hp.2), e.right_inv hp.2, he.mem_interior_iff _ hp.1]
+
+/-- The product chart up to the boundary maps the pairs `(u, d)` of its source with `d` in the
+manifold boundary of `T` exactly onto the points of its target in the manifold boundary of
+`T`. -/
+theorem isImage_boundary :
+    he.productChartWithBoundary.IsImage (Prod.snd ⁻¹' (Subtype.val ⁻¹' I.boundary T))
+      (I.boundary T) := by
+  simpa only [← preimage_compl, ModelWithCorners.compl_interior] using he.isImage_interior.compl
+
 /-- On its source, the product chart up to the boundary sends `(u, d)` to a point of the
-manifold interior of `T` exactly when `d` is one: interiority is decided by the second
-coordinate of `e`, which the chart keeps. -/
+manifold interior of `T` exactly when `d` is one. -/
 theorem productChartWithBoundary_mem_interior_iff {p : F × C}
     (hp : p ∈ he.productChartWithBoundary.source) :
     he.productChartWithBoundary p ∈ I.interior T ↔ (p.2 : T) ∈ I.interior T := by
-  rw [mem_productChartWithBoundary_source_iff] at hp
-  rw [productChartWithBoundary_apply, he.mem_interior_iff _ (e.map_target hp.2),
-    e.right_inv hp.2, he.mem_interior_iff _ hp.1]
+  rw [he.isImage_interior hp, mem_preimage, mem_preimage]
 
 /-- On its source, the product chart up to the boundary sends `(u, d)` to a point of the
 manifold boundary of `T` exactly when `d` is one. -/
 theorem productChartWithBoundary_mem_boundary_iff {p : F × C}
     (hp : p ∈ he.productChartWithBoundary.source) :
     he.productChartWithBoundary p ∈ I.boundary T ↔ (p.2 : T) ∈ I.boundary T := by
-  rw [← ModelWithCorners.compl_interior, mem_compl_iff, mem_compl_iff,
-    he.productChartWithBoundary_mem_interior_iff hp]
+  rw [he.isImage_boundary hp, mem_preimage, mem_preimage]
 
 /-- **The product chart of a normal slice chart**: the open partial homeomorphism
 `(u, d) ↦ e.symm (u, (e d).2)` from `F × C` to `T`, defined where `d` is an interior point of `T`
@@ -565,15 +583,31 @@ theorem coe_zeroSectionInteriorSlice_apply (y : h.interiorSliceSource e) :
     (zeroSectionInteriorSlice h he y : F × I'.interior C) = ((0 : F), (y : I'.interior C)) :=
   (rfl)
 
+end IsNormalSliceChart
+
+end Interior
+
+section Boundary
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E H : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
+  {I : ModelWithCorners 𝕜 E H} {T : Type*} [TopologicalSpace T] [ChartedSpace H T]
+  {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H']
+  {I' : ModelWithCorners 𝕜 E' H'} {F : Type*} [TopologicalSpace F] [Zero F]
+  {ν : T → F} {C : Set T} {e : OpenPartialHomeomorph T (F × H')}
+  (h : IsNormalCoordinate I I' ν C) (he : IsNormalSliceChart I I' ν C e) [Nonempty C]
+
+namespace IsNormalSliceChart
+
 include h in
-/-- On its source, the product chart up to the boundary sends `(u, d)` to a point of the manifold
-boundary of `T` exactly when `d` lies in the manifold boundary of the slice, for the charts
-`IsNormalCoordinate.chartedSpace`. -/
-theorem productChartWithBoundary_mem_boundary_iff_mem_boundary_slice {p : F × C}
-    (hp : p ∈ he.productChartWithBoundary.source) :
+/-- The product chart up to the boundary maps the pairs `(u, d)` of its source with `d` in the
+manifold boundary of the slice exactly onto the points of its target in the manifold boundary of
+`T`, for the charts `IsNormalCoordinate.chartedSpace` of the slice. -/
+theorem isImage_boundary_slice :
     letI := h.chartedSpace
-    he.productChartWithBoundary p ∈ I.boundary T ↔ p.2 ∈ I'.boundary C := by
-  rw [he.productChartWithBoundary_mem_boundary_iff hp, h.boundary_eq, mem_preimage]
+    he.productChartWithBoundary.IsImage (univ ×ˢ I'.boundary C) (I.boundary T) := by
+  rw [univ_prod, h.boundary_eq]
+  exact he.isImage_boundary
 
 include h in
 /-- **The preimage of the boundary under the product chart up to the boundary**: within its source,
@@ -582,10 +616,8 @@ it is the set of pairs `(u, d)` with `d` in the manifold boundary of the slice, 
 theorem source_inter_preimage_boundary_productChartWithBoundary :
     letI := h.chartedSpace
     he.productChartWithBoundary.source ∩ he.productChartWithBoundary ⁻¹' I.boundary T =
-      he.productChartWithBoundary.source ∩ (univ ×ˢ I'.boundary C) := by
-  ext p
-  simp only [mem_inter_iff, mem_preimage, mem_prod, mem_univ, true_and]
-  exact and_congr_right (productChartWithBoundary_mem_boundary_iff_mem_boundary_slice h he)
+      he.productChartWithBoundary.source ∩ (univ ×ˢ I'.boundary C) :=
+  (isImage_boundary_slice h he).preimage_eq
 
 include h in
 /-- The product chart up to the boundary, restricted to its source, pulls the manifold boundary of
@@ -597,12 +629,12 @@ theorem sourceRestrict_preimage_boundary_productChartWithBoundary :
     he.productChartWithBoundary.sourceRestrict ⁻¹' I.boundary T =
       Subtype.val ⁻¹' (Prod.snd ⁻¹' I'.boundary C) := by
   ext p
-  rw [mem_preimage, OpenPartialHomeomorph.sourceRestrict_apply]
-  exact productChartWithBoundary_mem_boundary_iff_mem_boundary_slice h he p.property
+  rw [mem_preimage, OpenPartialHomeomorph.sourceRestrict_apply,
+    isImage_boundary_slice h he p.property, univ_prod, mem_preimage, mem_preimage, mem_preimage]
 
 end IsNormalSliceChart
 
-end Interior
+end Boundary
 
 section FiniteDimensional
 
