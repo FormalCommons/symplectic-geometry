@@ -46,7 +46,8 @@ of the tangent bundle given by the normalized frame on `w` are `K (t, v (s, t))`
 * `exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atTop` and `_atBot`: the
   limits at `+∞` and `-∞`, in the form of the fields `exists_tendsto_atTop'` and
   `exists_tendsto_atBot'` of `CylinderFrame`, from chart data at the end
-  (`IsLoopChartAtTop`, `IsLoopChartAtBot` in `Sobolev/EndDecay.lean`) and a map `G` as
+  (`IsLoopChartAtTop`, `IsLoopChartAtBot` in `Floer/ExponentialDecay/HalfCylinder.lean`) and a
+  map `G` as
   `exists_complexFrame_eventually_eq_apply_loopChart` returns them.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
@@ -162,7 +163,9 @@ along the cylinder tends at `+∞` to a loop of unitary frames along the orbit, 
 `exists_tendsto_atTop'` of `CylinderFrame` asks. -/
 theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atTop
     [FiniteDimensional ℂ F] {ρ : ℝ} {ψ' : ℝ → F →L[ℝ] E} {κ : ℝ × F → M} {a : ℝ}
-    {v : ℝ × ℝ → F} (h : x.IsLoopChartAtTop i ρ ψ' κ a v) {S ρ' : ℝ} (hρ' : 0 < ρ')
+    {v : ℝ × ℝ → F}
+    (h : IsLoopChartAtTop ω (σ.vertexJ (x.orbit i.succ).1) (x.orbit i.succ).2.val
+      (x.cylinderMap i) ρ ψ' κ a v) {S ρ' : ℝ} (hρ' : 0 < ρ')
     {G : ℝ × F → F →L[ℝ] E} (hGinv : ∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', (G p).IsInvertible)
     (hGsm : ∀ w, ContMDiffOn 𝓘(ℝ, ℝ × F) I.tangent (⊤ : ℕ∞)
       (fun p ↦ (⟨κ p, G p w⟩ : TangentBundle I M)) (univ ×ˢ Metric.ball 0 ρ'))
@@ -192,7 +195,7 @@ theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atT
     filter_upwards [(isOpen_lt continuous_const continuous_fst).mem_nhds
       (show max (max a b) S < ((s, t) : ℝ × ℝ).1 from hs)] with ⟨s', t'⟩ hs'
     simp only [max_lt_iff] at hs'
-    exact ⟨hb s' hs'.1.2.le, h.cylinderMap_eq s' hs'.1.1 t', (hΦ₀ s' hs'.2.le t').2⟩
+    exact ⟨hb s' hs'.1.2.le, h.apply_eq s' hs'.1.1 t', (hΦ₀ s' hs'.2.le t').2⟩
 
 /-- **The limit at `-∞` of the unitary normalization.** Let `ρ`, `ψ'`, `κ`, `a`, `v` be chart
 data at the negative end of the cylinder (`IsLoopChartAtBot`), and let `G`, `ρ' > 0` be as in
@@ -204,7 +207,9 @@ along the cylinder tends at `-∞` to a loop of unitary frames along the orbit, 
 `exists_tendsto_atBot'` of `CylinderFrame` asks. -/
 theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atBot
     [FiniteDimensional ℂ F] {ρ : ℝ} {ψ' : ℝ → F →L[ℝ] E} {κ : ℝ × F → M} {a : ℝ}
-    {v : ℝ × ℝ → F} (h : x.IsLoopChartAtBot i ρ ψ' κ a v) {S ρ' : ℝ} (hρ' : 0 < ρ')
+    {v : ℝ × ℝ → F}
+    (h : IsLoopChartAtBot ω (σ.vertexJ (x.orbit i.castSucc).1) (x.orbit i.castSucc).2.val
+      (x.cylinderMap i) ρ ψ' κ a v) {S ρ' : ℝ} (hρ' : 0 < ρ')
     {G : ℝ × F → F →L[ℝ] E} (hGinv : ∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', (G p).IsInvertible)
     (hGsm : ∀ w, ContMDiffOn 𝓘(ℝ, ℝ × F) I.tangent (⊤ : ℕ∞)
       (fun p ↦ (⟨κ p, G p w⟩ : TangentBundle I M)) (univ ×ˢ Metric.ball 0 ρ'))
@@ -233,7 +238,7 @@ theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atB
     filter_upwards [(isOpen_lt continuous_fst continuous_const).mem_nhds
       (show ((s, t) : ℝ × ℝ).1 < min (min a b) (-S) from hs)] with ⟨s', t'⟩ hs'
     simp only [lt_min_iff] at hs'
-    exact ⟨hb s' hs'.1.2.le, h.cylinderMap_eq s' hs'.1.1 t', (hΦ₀ s' hs'.2.le t').2⟩
+    exact ⟨hb s' hs'.1.2.le, h.apply_eq s' hs'.1.1 t', (hΦ₀ s' hs'.2.le t').2⟩
 
 
 end ThickenedTrajectory
