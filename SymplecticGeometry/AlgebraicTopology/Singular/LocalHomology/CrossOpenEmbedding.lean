@@ -129,6 +129,7 @@ tensor product of the restrictions to the local homology of `X` at `x` and of `Y
 followed by the cross product at the point `(x, y)` (the cross product of the pairs
 `(X, X ∖ {x})` and `(Y, Y ∖ {y})` and `TopPair.prodComplSingletonIso`), by the inverse of the
 excision at `w` along the inclusion `W ⊆ X × Y`, and by the excision at `w` along `j`. -/
+@[reassoc]
 theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_ofSubsetMap_id [T1Space X]
     [T1Space Y] [T1Space N] {x : X} {y : Y} (hx : x ∈ P) (hy : y ∈ Q) (hyB : y ∉ B)
     (p q n : ℕ) (h : p + q = n) :
