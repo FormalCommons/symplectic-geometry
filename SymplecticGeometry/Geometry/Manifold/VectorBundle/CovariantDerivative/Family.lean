@@ -6,23 +6,27 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ChristoffelMap
 
 /-!
-# Covariant derivatives of a family of sections along a continuous map
+# Covariant derivatives of a family of sections along a map
 
-Let `cov` be a continuous connection on a vector bundle `V` over `M`, let `X p` be a family of
-sections of `V` depending on a parameter `p` in a manifold `P`, jointly `C¹` in `(p, y)`, let
-`g : P → M` be continuous and let `v p ∈ T_{g p} M` depend continuously on `p`. This file shows
-that `p ↦ cov (X p) (g p) (v p)` is continuous, as a map into the total space of `V`.
+Let `cov` be a connection on a vector bundle `V` over `M`, let `X p` be a family of sections of
+`V` depending on a parameter `p` in a manifold `P`, let `g : P → M` be a map and let
+`v p ∈ T_{g p} M` be a field along `g`. This file shows that `p ↦ cov (X p) (g p) (v p)`, as a
+map into the total space of `V`, is continuous when `cov` is continuous, `X` is jointly `C¹` in
+`(p, y)` and `p ↦ v p` is continuous; and that it is `C^n` when `cov` is `C^n` on a `C^(n+1)`
+bundle, `X` is jointly `C^(n+1)` and `p ↦ v p` is `C^n`.
 
 In the trivializations `e` of `V` and `eT` of `TM` at `g p₀`, the covariant derivative of the
 section with coordinates `G p` along the vector with coordinates `u p` has coordinates
 `d(G p)(v p) + Γ(G p, u p)` (Tau Ceti's `covariantDerivative_symm_comp_apply_symm_bundle`). The
-first term is continuous in `p` by `ContMDiffAt.continuousAt_mvfderiv_uncurry_apply`, and the
-Christoffel map `Γ` of a continuous connection is continuous by
-`CovariantDerivative.continuousAt_bundleChristoffelMap`.
+first term is continuous in `p` by `ContMDiffAt.continuousAt_mvfderiv_uncurry_apply`, and `C^n`
+by `ContMDiffAt.contMDiffAt_mvfderiv_uncurry_apply`. The Christoffel map `Γ` of a continuous
+connection is continuous by `CovariantDerivative.continuousAt_bundleChristoffelMap`, and that of
+a `C^n` connection is `C^n` by Tau Ceti's `TauCeti.Manifold.contMDiffOn_bundleChristoffelMap`.
 
 ## Main results
 
@@ -30,6 +34,8 @@ Christoffel map `Γ` of a continuous connection is continuous by
   covariant derivative of any section differentiable at the point.
 * `CovariantDerivative.continuousAt_family_apply`: continuity at a point of the parameter.
 * `CovariantDerivative.continuous_family_apply`: continuity in the parameter.
+* `CovariantDerivative.contMDiffAt_family_apply`: `C^n` regularity at a point of the parameter.
+* `CovariantDerivative.contMDiff_family_apply`: `C^n` regularity in the parameter.
 -/
 
 public section
@@ -100,8 +106,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'}
   {P : Type*} [TopologicalSpace P] [ChartedSpace H' P] [IsManifold J 1 P]
-  (cov : CovariantDerivative I F V) [ContMDiffCovariantDerivative cov 0]
+  (cov : CovariantDerivative I F V)
   {X : P → Π y : M, V y} {g : P → M} {v : Π p : P, TangentSpace I (g p)}
+
+section Continuous
+
+variable [ContMDiffCovariantDerivative cov 0]
 
 /-- **Continuity of the covariant derivative of a family along a map, at a point.** Let `cov` be a
 continuous connection on `V`, and `X p` a family of sections of `V` which is jointly `C¹` at
@@ -164,6 +174,89 @@ theorem continuous_family_apply
     Continuous (fun p ↦ TotalSpace.mk' F (g p) (cov (X p) (g p) (v p))) :=
   continuous_iff_continuousAt.2 fun _ ↦
     cov.continuousAt_family_apply (hX _) hv.continuousAt
+
+
+end Continuous
+
+section Smooth
+
+variable {n : ℕ∞ω} [ENat.LEInfty n] [ContMDiffVectorBundle (n + 1) F V I]
+  [ContMDiffCovariantDerivative cov n]
+
+/-- **Regularity of the covariant derivative of a family along a map, at a point.** Let `cov` be a
+`C^n` connection on a `C^(n+1)` vector bundle `V`, and `X p` a family of sections of `V` which is
+jointly `C^(n+1)` at `(p₀, g p₀)` as a map `P × M → V`. If `p ↦ v p ∈ T_{g p} M` is `C^n` at
+`p₀` as a map into the tangent bundle, then `p ↦ cov (X p) (g p) (v p)` is `C^n` at `p₀` as a
+map into the total space of `V`. -/
+theorem contMDiffAt_family_apply {p₀ : P}
+    (hX : ContMDiffAt (J.prod I) (I.prod 𝓘(ℝ, F)) (n + 1)
+      (fun q : P × M ↦ TotalSpace.mk' F q.2 (X q.1 q.2)) (p₀, g p₀))
+    (hv : ContMDiffAt J I.tangent n (fun p ↦ (⟨g p, v p⟩ : TangentBundle I M)) p₀) :
+    ContMDiffAt J (I.prod 𝓘(ℝ, F)) n
+      (fun p ↦ TotalSpace.mk' F (g p) (cov (X p) (g p) (v p))) p₀ := by
+  have hg : ContMDiffAt J I n g p₀ := (contMDiffAt_proj (TangentSpace I)).comp p₀ hv
+  set y₀ := g p₀
+  set e := trivializationAt F V y₀
+  set eT := trivializationAt E (TangentSpace I : M → Type _) y₀
+  set b := Module.finBasis ℝ F
+  have hcov : IsCovariantDerivativeOn F cov e.baseSet := cov.isCovariantDerivativeOn
+  have he : y₀ ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' y₀
+  have heT : y₀ ∈ eT.baseSet := FiberBundle.mem_baseSet_trivializationAt' y₀
+  -- The coordinates `G p` of `X p` in `e`, and the coordinates `u p` of `v p` in `eT`.
+  set G : P → M → F := fun p y ↦ (e (TotalSpace.mk' F y (X p y))).2
+  have hG : ContMDiffAt (J.prod I) 𝓘(ℝ, F) (n + 1) (uncurry G) (p₀, y₀) :=
+    (contMDiffAt_totalSpace_iff.mp hX).2
+  set u : P → E := fun p ↦ (eT ⟨g p, v p⟩).2
+  have hu : ContMDiffAt J 𝓘(ℝ, E) n u p₀ := (contMDiffAt_totalSpace_iff.mp hv).2
+  -- The three terms of the coordinate formula are `C^n` at `p₀`.
+  have hd : ContMDiffAt J 𝓘(ℝ, F) n (fun p ↦ mvfderiv I (G p) (g p) (v p)) p₀ :=
+    hG.contMDiffAt_mvfderiv_uncurry_apply hv
+  have hΓ : ContMDiffAt I 𝓘(ℝ, F →L[ℝ] E →L[ℝ] F) n (bundleChristoffelMap b eT hcov) y₀ := by
+    have : ContMDiffCovariantDerivativeOn F n cov.toFun e.baseSet :=
+      cov.contMDiffCovariantDerivativeOn_of_isOpen e.open_baseSet
+    have : IsManifold I (n + 1) M := .of_le (n := ∞) (by
+      rw [show (∞ : ℕ∞ω) = ∞ + 1 by simp]
+      gcongr
+      exact ENat.LEInfty.out)
+    have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
+      TangentBundle.contMDiffVectorBundle
+    exact (TauCeti.Manifold.contMDiffOn_bundleChristoffelMap b eT hcov).contMDiffAt
+      ((e.open_baseSet.inter eT.open_baseSet).mem_nhds ⟨he, heT⟩)
+  have hGg : ContMDiffAt J 𝓘(ℝ, F) n (fun p ↦ G p (g p)) p₀ :=
+    ContMDiffAt.comp (g := uncurry G) (f := fun p ↦ (p, g p)) p₀ (hG.of_le le_self_add)
+      (contMDiffAt_id.prodMk hg)
+  have hw : ContMDiffAt J 𝓘(ℝ, F) n (fun p ↦ mvfderiv I (G p) (g p) (v p) +
+      bundleChristoffelMap b eT hcov (g p) (G p (g p)) (u p)) p₀ :=
+    hd.add (((hΓ.comp p₀ hg).clm_apply hGg).clm_apply hu)
+  -- Near `p₀`, the covariant derivative is given by the coordinate formula.
+  have hX1 := (contMDiffAt_iff_contMDiffAt_nhds (n := 1) (by simp)).mp (hX.of_le le_add_self)
+  have hgraph : ContinuousAt (fun p ↦ (p, g p)) p₀ := continuousAt_id.prodMk hg.continuousAt
+  have hnear : ∀ᶠ p in 𝓝 p₀, TotalSpace.mk' F (g p) (cov (X p) (g p) (v p)) =
+      TotalSpace.mk' F (g p) (e.symm (g p) (mvfderiv I (G p) (g p) (v p) +
+        bundleChristoffelMap b eT hcov (g p) (G p (g p)) (u p))) := by
+    filter_upwards [hg.continuousAt.eventually (e.open_baseSet.mem_nhds he),
+      hg.continuousAt.eventually (eT.open_baseSet.mem_nhds heT), hgraph.eventually hX1]
+      with p hpe hpT hpX
+    rw [covariantDerivative_apply_eq_symm_bundle b eT hcov hpe hpT
+      ((hpX.comp (g p) (contMDiffAt_const.prodMk contMDiffAt_id)).mdifferentiableAt one_ne_zero)]
+  refine ContMDiffAt.congr_of_eventuallyEq ?_ hnear
+  refine contMDiffAt_totalSpace_iff.mpr ⟨hg, hw.congr_of_eventuallyEq ?_⟩
+  filter_upwards [hg.continuousAt.eventually (e.open_baseSet.mem_nhds he)] with p hp
+  exact congrArg Prod.snd (e.apply_mk_symm hp _)
+
+/-- **Regularity of the covariant derivative of a family along a map.** Let `cov` be a `C^n`
+connection on a `C^(n+1)` vector bundle `V`, and `X p` a family of sections of `V` which is
+jointly `C^(n+1)` as a map `P × M → V`. If `p ↦ v p ∈ T_{g p} M` is `C^n` as a map into the
+tangent bundle, then `p ↦ cov (X p) (g p) (v p)` is `C^n` as a map into the total space of
+`V`. -/
+theorem contMDiff_family_apply
+    (hX : ContMDiff (J.prod I) (I.prod 𝓘(ℝ, F)) (n + 1)
+      (fun q : P × M ↦ TotalSpace.mk' F q.2 (X q.1 q.2)))
+    (hv : ContMDiff J I.tangent n (fun p ↦ (⟨g p, v p⟩ : TangentBundle I M))) :
+    ContMDiff J (I.prod 𝓘(ℝ, F)) n (fun p ↦ TotalSpace.mk' F (g p) (cov (X p) (g p) (v p))) :=
+  fun _ ↦ cov.contMDiffAt_family_apply (hX _) (hv _)
+
+end Smooth
 
 end CovariantDerivative
 
