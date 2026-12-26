@@ -159,11 +159,10 @@ theorem IsGluingTower.eventually_exists_read_mem_orbit_entrance_zero
           ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
             ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 0).1)) ∧
         z.1 ∈ S₀ ∩ N := by
-  have hr : 0 < D.r 0 := hρ₀.trans_le hρ₀r
   have hread := ht.mapsTo_addL_zero
   have hy₀ : y₀ ∈ S₀ := mem_of_mem_nhdsWithin (by simp) hS₀
   have hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target :=
-    hread ⟨hS₀r hy₀, mem_closedBall_self hr.le⟩
+    (D.B 0).addL_zero_right_mem_target hread (mem_closedBall_zero_iff.1 (hS₀r hy₀))
   -- Near `e`, the points are in `N'` and their unstable coordinate is small.
   have h2 : Tendsto (D.B 0).readUnstable (𝓝 ((D.B 0).read (y₀, 0))) (𝓝 0) :=
     (continuous_snd.tendsto _).comp ((D.B 0).tendsto_readStable_readUnstable_read hy₀t)

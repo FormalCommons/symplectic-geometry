@@ -135,7 +135,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
         hΓ hy₀r hΦ hr hUn ha.le hV] with u ⟨c, hc, hc0, hce, hcV, _, hcu⟩
     refine ⟨c, hc, hc0 ▸ hδ, ?_, hcV, hcu, fun _ ↦ ⟨hc0, hce⟩⟩
     rw [hce, (D.B 0).readStable_read
-      (ht.mapsTo_addL_zero ⟨mem_closedBall_zero_iff.2 hy₀r, mem_closedBall_self hr.le⟩)]
+      ((D.B 0).addL_zero_right_mem_target ht.mapsTo_addL_zero hy₀r)]
     exact ⟨hy₀, mem_of_mem_nhds hN⟩
   obtain ⟨hd, hH₀⟩ := hH₀ hp
   -- Away from the critical point of box `0`, the last conclusion holds vacuously.

@@ -325,7 +325,7 @@ theorem surjective_fderiv_readStable_flowTransition_extChartAt_symm
       (extChartAt 𝓘(ℝ, E) z z)) := by
   have hkill := B.mfderiv_readStable_neg_mgradient_eq_zero hread hU hU' hy₀
   have hy₀t : B.addL (0, y₀) ∈ B.q.target :=
-    hread ⟨mem_closedBall_self ((norm_nonneg _).trans hy₀.le), mem_closedBall_zero_iff.2 hy₀.le⟩
+    B.addL_zero_left_mem_target hread hy₀.le
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hv := contMDiff_neg_mgradient_one hf
   have hφz : flowOf (-mgradient 𝓘(ℝ, E) f) (-t) z = B.read (0, y₀) := by
@@ -395,7 +395,7 @@ theorem surjective_fderiv_readUnstable_flowTransition_extChartAt_symm
       (extChartAt 𝓘(ℝ, E) z z)) := by
   have hkill := B.mfderiv_readUnstable_neg_mgradient_eq_zero hread hS hS' hx₀
   have hx₀t : B.addL (x₀, 0) ∈ B.q.target :=
-    hread ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self ((norm_nonneg _).trans hx₀.le)⟩
+    B.addL_zero_right_mem_target hread hx₀.le
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hv := contMDiff_neg_mgradient_one hf
   have hφz : flowOf (-mgradient 𝓘(ℝ, E) f) t z = B.read (x₀, 0) := by
@@ -430,7 +430,7 @@ theorem ker_fderiv_readStable_flowTransition_extChartAt_symm
   have hsurj := B.surjective_fderiv_readStable_flowTransition_extChartAt_symm hread hU hU' hy₀ hz h
   have hzero := B.readStable_flowTransition_extChartAt_symm_eventuallyEq hread hU hU' hy₀ hz h
   have hy₀t : B.addL (0, y₀) ∈ B.q.target :=
-    hread ⟨mem_closedBall_self ((norm_nonneg _).trans hy₀.le), mem_closedBall_zero_iff.2 hy₀.le⟩
+    B.addL_zero_left_mem_target hread hy₀.le
   refine (span_mtangentConeAt_eq_ker_of_eventuallyEq
     (B.hasStrictFDerivAt_readStable_flowTransition_extChartAt_symm hy₀t hz h) hsurj
     (ContinuousLinearMap.ker_closedComplemented_of_finiteDimensional_range _) ?_).symm
@@ -462,7 +462,7 @@ theorem ker_fderiv_readUnstable_flowTransition_extChartAt_symm
     B.surjective_fderiv_readUnstable_flowTransition_extChartAt_symm hread hS hS' hx₀ hz h
   have hzero := B.readUnstable_flowTransition_extChartAt_symm_eventuallyEq hread hS hS' hx₀ hz h
   have hx₀t : B.addL (x₀, 0) ∈ B.q.target :=
-    hread ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self ((norm_nonneg _).trans hx₀.le)⟩
+    B.addL_zero_right_mem_target hread hx₀.le
   refine (span_mtangentConeAt_eq_ker_of_eventuallyEq
     (B.hasStrictFDerivAt_readUnstable_flowTransition_extChartAt_symm hx₀t hz h) hsurj
     (ContinuousLinearMap.ker_closedComplemented_of_finiteDimensional_range _) ?_).symm

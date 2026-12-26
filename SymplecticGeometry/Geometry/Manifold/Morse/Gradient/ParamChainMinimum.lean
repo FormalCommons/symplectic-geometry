@@ -242,8 +242,7 @@ theorem exists_eq_negGradientFlow_of_mem_paramChains_of_mem_unstableSet (hΦ : D
   have hgc := ht.isGluingChart
   have hE := hgc.hasChainExitGraphs
   have hz : (D.B k).addL (0, z₀) ∈ (D.B k).q.target :=
-    hgc.mapsTo_addL ⟨mem_closedBall_self ((norm_nonneg z₀).trans hz₀.le),
-      mem_closedBall_zero_iff.2 hz₀.le⟩
+    (D.B k).addL_zero_left_mem_target hgc.mapsTo_addL hz₀.le
   -- The bounds of the move of the last exit point.
   obtain ⟨η, hη, ε₀, hε₀, δ₀, hδ₀, hmove⟩ :=
     ht.exists_forall_update_negGradientFlow_eq_of_abs_lt hΦ hz₀

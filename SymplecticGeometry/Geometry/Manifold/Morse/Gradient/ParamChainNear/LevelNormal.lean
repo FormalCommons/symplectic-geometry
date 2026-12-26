@@ -239,9 +239,9 @@ theorem range_fderiv_levelNormalCoord (hms : IsMorseSmaleGradient g f)
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     (fderiv ℝ (B.levelNormalCoord B' h h' t t' z b) (extChartAt 𝓘(ℝ, E) z z)).range = ⊤ := by
   have hy₀t : B.addL (0, y₀) ∈ B.q.target :=
-    hread ⟨mem_closedBall_self ((norm_nonneg _).trans hy₀.le), mem_closedBall_zero_iff.2 hy₀.le⟩
+    B.addL_zero_left_mem_target hread hy₀.le
   have hx₀t : B'.addL (x₀, 0) ∈ B'.q.target :=
-    hread' ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self ((norm_nonneg _).trans hx₀.le)⟩
+    B'.addL_zero_right_mem_target hread' hx₀.le
   have hzu : z ∈ (negGradientFlow g hf).unstableSet c :=
     hz ▸ Flow.isInvariant_unstableSet _ c t (hU' y₀ (mem_closedBall_zero_iff.2 hy₀.le))
   have hzs : z ∈ (negGradientFlow g hf).stableSet c' :=
@@ -308,9 +308,9 @@ theorem exists_infDist_sub_tangentConeAt_levelNormalCoord_le (hms : IsMorseSmale
         C * ‖B.levelNormalCoord B' h h' t t' z b p - B.levelNormalCoord B' h h' t t' z b p'‖ +
           δ * ‖p - p'‖ := by
   have hy₀t : B.addL (0, y₀) ∈ B.q.target :=
-    hread ⟨mem_closedBall_self ((norm_nonneg _).trans hy₀.le), mem_closedBall_zero_iff.2 hy₀.le⟩
+    B.addL_zero_left_mem_target hread hy₀.le
   have hx₀t : B'.addL (x₀, 0) ∈ B'.q.target :=
-    hread' ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self ((norm_nonneg _).trans hx₀.le)⟩
+    B'.addL_zero_right_mem_target hread' hx₀.le
   have hzero := B.preimage_unstableSet_inter_stableSet_inter_eventuallyEq_levelNormalCoord B'
     hread hU hU' hread' hS hS' hy₀ hx₀ hz hz' b h h'
   have hrange := B.range_fderiv_levelNormalCoord B' hms hc hc' hcc' hread hU hU' hread' hS hS'

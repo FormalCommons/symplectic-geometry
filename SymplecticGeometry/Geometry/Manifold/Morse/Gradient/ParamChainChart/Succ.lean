@@ -438,9 +438,9 @@ private theorem eq_of_negGradientFlow_read_exitGraph_zero {X : Type*} [Topologic
     v = z := by
   obtain ⟨hv, hflow⟩ := hflow
   rw [hh.apply_zero hp hv, hw] at hflow
-  have h0 := mem_closedBall_self (x := (0 : (D.B k).stable)) ((norm_nonneg z).trans hzδ.le)
   exact (D.B k).eq_of_negGradientFlow_read_eq (D.B (k + 1))
-    (hread ⟨h0, mem_closedBall_zero_iff.2 hzδ.le⟩) (hread ⟨h0, hv⟩) hPz' hTz hflow
+    ((D.B k).addL_zero_left_mem_target hread hzδ.le)
+    ((D.B k).addL_zero_left_mem_target hread (mem_closedBall_zero_iff.1 hv)) hPz' hTz hflow
 
 /-- **The output of the step through box `k + 1`.** For the data `D' = D.updateBox (k + 1) ρ₂ r' T`
 with entrance radius `ρ₂`, radius `r'` and transition time `T` at box `k + 1`, discs `Γ'` of box

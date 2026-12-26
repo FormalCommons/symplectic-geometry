@@ -298,8 +298,7 @@ theorem IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero
       exact hcye (eq_of_mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf
         (mem_criticalPoints_iff_mfderiv_eq_zero.2 hcn) (Flow.mem_stableSet.2 hz₀t))
     have hz : (D.B n).addL (0, z₀) ∈ (D.B n).q.target :=
-      hgc.mapsTo_addL ⟨mem_closedBall_self ((norm_nonneg z₀).trans hz₀.le),
-        mem_closedBall_zero_iff.2 hz₀.le⟩
+      (D.B n).addL_zero_left_mem_target hgc.mapsTo_addL hz₀.le
     obtain ⟨H, hH⟩ := Submodule.exists_isCompl (ℝ ∙ deriv (fun t ↦ (D.B n).unstableEquivKer
       ((D.B n).readUnstable (negGradientFlow g hf t ((D.B n).read (0, z₀))) - z₀)) 0)
     -- Near the point read from `(0, z₀)`, two points of one orbit on the slice are equal; the

@@ -32,6 +32,7 @@ derives the integrated energy identity.
 * `TauCeti.SmoothTwoForm.Invariant.energy_eq_integralTopForm_add`: for `J`-invariant `ω` and a
   `C¹` map from a compact surface, the energy is `∫_C |∂̄_J u|² dvol + ∫_C u^* ω`, where
   `∂̄_J u = ½ (du + J ∘ du ∘ j)` is Tau Ceti's `complexAntilinearPart`.
+* `TauCeti.SmoothTwoForm.energy_const`: a constant map has zero energy.
 * `TauCeti.SmoothTwoForm.Tames.energy_eq_zero_iff_isLocallyConstant`: under tameness, a `C¹` map
   from a compact surface, oriented so that the frames `(e, j e)` are positive, has zero energy
   exactly when it is locally constant.
@@ -200,6 +201,16 @@ theorem Compatible.energy_identity [CompactSpace C] (hc : form.Compatible J)
   rw [← energy_eq_half_integralTopForm_normSq hdvol]
   exact ⟨hc.invariant.energy_eq_integralTopForm_add hdvol hu, energy_eq_integralTopForm_mpullback,
     fun dvol' hdvol' ↦ (energy_eq_half_integralTopForm_normSq hdvol').symm⟩
+
+/-- **A constant map has zero energy**, on any surface and for any orientation. -/
+@[simp]
+theorem energy_const (m : M) : form.energy J j o (fun _ : C ↦ m) = 0 := by
+  rw [energy_def, ← integralTopForm_zero o]
+  congr 1
+  funext c
+  ext v
+  rw [show v = ![v 0, v 1] from (FinVec.etaExpand_eq v).symm, energyForm_apply]
+  simp
 
 end SmoothTwoForm
 
