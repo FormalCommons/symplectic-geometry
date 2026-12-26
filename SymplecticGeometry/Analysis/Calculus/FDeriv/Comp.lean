@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Lipschitz
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
+import TauCeti.Analysis.Calculus.FDeriv.Comp
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Analysis.Normed.Operator.Prod
@@ -86,6 +87,9 @@ the kernel of `D²(f ∘ φ)(b)` is therefore the preimage under `Dφ(b)` of the
 `D²f(φ b)` (`SymplecticGeometry.ker_fderiv_fderiv_comp_of_fderiv_eq_zero`); the proof follows
 Tau Ceti's `TauCeti.ker_criticalHessian_comp`, which shows the same for the critical Hessian
 along a submersion of manifolds.
+
+The second derivative of the reflection `w ↦ f (-w)` at `z` is that of `f` at `-z`
+(`SymplecticGeometry.fderiv_fderiv_comp_neg`), from Tau Ceti's `TauCeti.fderiv_comp_neg`.
 -/
 
 public section
@@ -488,6 +492,15 @@ theorem exists_norm_comp_add_sub_comp_add_le {T : F' → G'} {K : Set F'} (hK : 
   exact h
 
 end RCLike
+
+/-- **The second derivative of a reflection.** The second derivative of `w ↦ f (-w)` at `z` is
+the second derivative of `f` at `-z`: the two signs of `TauCeti.fderiv_comp_neg` cancel. Like
+that lemma, this holds for every `f`. -/
+theorem fderiv_fderiv_comp_neg (f : E → F) (z : E) :
+    fderiv 𝕜 (fderiv 𝕜 fun w ↦ f (-w)) z = fderiv 𝕜 (fderiv 𝕜 f) (-z) := by
+  have h : (fderiv 𝕜 fun w ↦ f (-w)) = fun w ↦ -fderiv 𝕜 f (-w) :=
+    funext (TauCeti.fderiv_comp_neg f)
+  rw [h, fderiv_fun_neg, TauCeti.fderiv_comp_neg, neg_neg]
 
 end SymplecticGeometry
 
