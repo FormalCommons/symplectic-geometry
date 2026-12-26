@@ -20,8 +20,9 @@ bubbling point `z` of their limit `v`, as the theorem
 distinct at each step, be attached to the cylinders at shifted points `y l k → z`. Let each
 component come with a limit `L l` and, as
 `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`
-(`SphereBubbleTree/Forest.lean`) gives it, either a stable tree of attached, smooth,
-`σ.J (L l).b₀`-holomorphic spheres whose root sphere takes at `∞` the limit `q l` of the
+(`SphereBubbleTree/Forest.lean`) gives it, with the energies of
+`Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`, either a stable tree of attached,
+smooth, `σ.J (L l).b₀`-holomorphic spheres whose root sphere takes at `∞` the limit `q l` of the
 component at its node, with total energy `E l` and sums `Φ l f` of the functions `f` that vanish
 on constant maps, or `E l = 0` and `Φ l f = 0`. This file puts `T` and these trees into one tree
 of spheres, rooted at `z`.

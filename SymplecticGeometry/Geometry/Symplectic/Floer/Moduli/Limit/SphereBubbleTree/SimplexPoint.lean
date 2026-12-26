@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 
 /-!
@@ -14,10 +15,13 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 A `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit` of sphere components `v k` of
 trajectories `x k` has a point `b₀` of the simplex, the limit of the points of the flow line of the
 cylinder of `v k` at the coordinate `s` of the attachment point of `v k`. For a component and its
-parent this point is the same, as both are attached at the same point. This file shows that it is
-also the same for two components attached to the same cylinder `j k` at points whose coordinates
-`s_k` and `s'_k` satisfy `s_k - τ k → s₀` and `s'_k - τ k → s₀`: every flow line on the simplex is
-Lipschitz with constant `π` (`SymplecticGeometry.Floer.SimplexFlowLine.lipschitzWith`), so the two
+parent this point is the same, as both are attached at the same point, and so it is for a
+component and each component below it in the forest of sphere components
+(`SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_of_isAncestor`). This file shows
+that, and that it is also the same for two components attached to the same cylinder `j k` at
+points whose coordinates `s_k` and `s'_k` satisfy `s_k - τ k → s₀` and `s'_k - τ k → s₀`: every
+flow line on the simplex is Lipschitz with constant `π`
+(`SymplecticGeometry.Floer.SimplexFlowLine.lipschitzWith`), so the two
 points of the simplex at `s_k` and `s'_k` on the flow line of `j k` are at distance at most
 `π |s_k - s'_k| → 0`. The limits of the sphere components then have their spheres
 pseudoholomorphic for the same almost complex structure `σ.J b₀`.
@@ -32,6 +36,8 @@ structure `σ.J (ℓ.curve z.1)` of the limit cylinder at `z`.
 
 ## Main results
 
+* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.b₀_eq_of_isAncestor`: a component
+  and each component below it in the forest have the same limit point of the simplex.
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.b₀_eq_of_attachedIndex_eq`: two
   sphere components attached to one cylinder at coordinates `s` that tend to the same point after
   the same shifts have the same limit point of the simplex.
@@ -63,6 +69,18 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {e : M → F} {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)}
 
 namespace Trajectory.SphereBubbleTreeLimit
+
+/-- **Components below one another in the forest have the same limit point of the simplex.** Let
+`v k` and `v' k` be sphere components of `x k`, with limits `L` and `L'`, such that `v' k` lies
+below `v k` in the forest of sphere components of `x k`, for every `k`. Then `L'.b₀ = L.b₀`. -/
+theorem b₀_eq_of_isAncestor {δ η δ' η' : ℝ} {v v' : ∀ k, {v // v ∉ range (x k).domain.cylinders}}
+    {g g' : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
+    (L : SphereBubbleTreeLimit e δ η x v g) (L' : SphereBubbleTreeLimit e δ' η' x v' g')
+    (h : ∀ k, IsAncestor (x k).domain.parent (v k) (v' k)) :
+    L'.b₀ = L.b₀ :=
+  tendsto_nhds_unique L'.tendsto_curve (L.tendsto_curve.congr fun k ↦ by
+    rw [(x k).domain.attachedIndex_of_isAncestor (h k),
+      (x k).domain.attachmentPoint_of_isAncestor (h k)])
 
 /-- **Components attached near one point of one cylinder have the same limit point of the
 simplex.** Let `v k` and `v' k` be sphere components of `x k`, with limits `L` and `L'`, both

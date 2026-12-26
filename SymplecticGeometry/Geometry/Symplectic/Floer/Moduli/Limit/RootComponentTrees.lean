@@ -235,8 +235,18 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     (c := fun ν ↦ τ ν j) he he_inj (hℓ j) (hZ j) (hvper j) (hvint j) (hm j) (hv j)
   choose η₁ hη₁ HB using HB
   refine ⟨η₁, hη₁, fun η hη T hT k p f hp i s₀ t₀ hlev g hg δ η' L hη' hL0 hL j z ↦ ?_⟩
-  -- The merged tree of every component and its descendants, or a total energy `0`.
-  obtain ⟨_, u, -, hF⟩ := HF hp hg L hη' hL0 hL
+  -- The merged tree of every component and its descendants, or sums `0`.
+  obtain ⟨_, u, hTu, hF₀⟩ := HF hp hg L hη' hL0 hL
+  -- The energies, from the identity at the energy, which vanishes on constant maps.
+  have hEn (a : Fin k) := sum_isAncestor_sum_energy_eq_sum_totalEnergy σ hp L hTu a
+  have hF (a : Fin k) := (hF₀ a).imp (fun h ↦ h.imp fun _ h ↦ h.imp fun _ h ↦
+    h.imp_right fun h ↦ h.imp_right fun h ↦ h.imp_right fun h ↦ h.imp_right fun h ↦
+      h.imp_right fun hφ ↦ And.intro ((hφ (ω.energy (σ.J (L a).b₀)
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        (complexCurveOrientation ℂ (OnePoint ℂ))) SmoothTwoForm.energy_const).trans (hEn a)) hφ)
+    fun h0 ↦ And.intro ((hEn a).symm.trans (h0 (ω.energy (σ.J (L a).b₀)
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      (complexCurveOrientation ℂ (OnePoint ℂ))) SmoothTwoForm.energy_const)) h0
   -- The root components at `z`.
   set A : Finset (Fin k) := {a | p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} with hA
   have hAmem {a : Fin k} (ha : a ∈ A) : p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2 := by
