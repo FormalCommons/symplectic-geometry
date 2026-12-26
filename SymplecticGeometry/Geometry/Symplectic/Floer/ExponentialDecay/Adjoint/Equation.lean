@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Basic
 public import TauCeti.Analysis.Sobolev.Cylinder.Periodization
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+import TauCeti.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
 
@@ -36,10 +36,10 @@ adjoint `ContinuousLinearMap.realAdjoint` for `Re ⟪·, ·⟫`. After the refle
 ## Proof
 
 Testing with `ξ = g • w`, for a smooth compactly supported function `g` and a vector `w`, and
-integrating by parts with Mathlib's `integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable` shows
-that `∫ g Re ⟪w, D* η⟫ = 0`, with `D* η = -∂ₛ η + i ∂ₜ η + Bᵀ η` continuous; here multiplication
-by `i` is skew for `Re ⟪·, ·⟫`. Mathlib's `ae_eq_zero_of_integral_contDiff_smul_eq_zero` and
-continuity then give `Re ⟪w, D* η⟫ = 0` everywhere, and `w = D* η` gives the equation. The
+integrating by parts with Tau Ceti's `TauCeti.integral_fderiv_apply_eq_zero_of_hasCompactSupport`
+and the product rule, shows that `∫ g Re ⟪w, D* η⟫ = 0`, with `D* η = -∂ₛ η + i ∂ₜ η + Bᵀ η`
+continuous; here multiplication by `i` is skew for `Re ⟪·, ·⟫`. Mathlib's
+`ae_eq_zero_of_integral_contDiff_smul_eq_zero` and continuity then give `Re ⟪w, D* η⟫ = 0` everywhere, and `w = D* η` gives the equation. The
 periodic version reduces to the plane with Tau Ceti's
 `TauCeti.CylinderSobolev.integral_inner_jet_eq_zero_of_forall_testSection`.
 
@@ -64,31 +64,6 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDim
 namespace SymplecticGeometry.Floer
 
 variable {a : ℝ × ℝ → F × F × F →L[ℝ] F} {η : ℝ × ℝ → F}
-
-/-- Integrating the derivative of `g f` along `v` gives zero, for `f` of class `C¹` and `g`
-smooth with compact support. -/
-private theorem integral_fderiv_mul_add_mul_fderiv_eq_zero {f g : ℝ × ℝ → ℝ}
-    (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g) (v : ℝ × ℝ) :
-    ∫ x, (fderiv ℝ g x v * f x + g x * fderiv ℝ f x v) = 0 := by
-  have hf' : Continuous fun x ↦ fderiv ℝ f x v :=
-    (hf.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  have hg' : Continuous fun x ↦ fderiv ℝ g x v :=
-    (hg.continuous_fderiv (by simp)).clm_apply continuous_const
-  have hgc' : HasCompactSupport fun x ↦ fderiv ℝ g x v := hgc.fderiv_apply (𝕜 := ℝ) v
-  have h1 : Integrable fun x ↦ fderiv ℝ g x v * f x :=
-    (hg'.mul hf.continuous).integrable_of_hasCompactSupport hgc'.mul_right
-  have h2 : Integrable fun x ↦ g x * fderiv ℝ f x v :=
-    (hg.continuous.mul hf').integrable_of_hasCompactSupport hgc.mul_right
-  -- Lebesgue measure on `ℝ × ℝ` is the product measure, whose Haar instance is not found.
-  have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
-  have h := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (μ := volume) (f := f) (g := g)
-    (v := v) ((hf'.mul hg.continuous).integrable_of_hasCompactSupport hgc.mul_left)
-    ((hf.continuous.mul hg').integrable_of_hasCompactSupport hgc'.mul_left)
-    ((hf.continuous.mul hg.continuous).integrable_of_hasCompactSupport hgc.mul_left)
-    (fun x _ ↦ hf.differentiable one_ne_zero x) (fun x _ ↦ hg.differentiable (by simp) x)
-  rw [integral_add h1 h2]
-  simp only [mul_comm (f _), mul_comm (fderiv ℝ f _ v)] at h
-  rw [h, neg_add_cancel]
 
 omit [FiniteDimensional ℂ F] in
 /-- The pairing of a coefficient field with principal part `b + i c`, applied to the jet of
@@ -167,11 +142,24 @@ private theorem integral_mul_re_inner_eq_integral_re_inner_apply_jet
       (fderiv ℝ g z (1, 0) * f w z + g z * fderiv ℝ (f w) z (1, 0)) +
       (fderiv ℝ g z (0, 1) * f (I • w) z + g z * fderiv ℝ (f (I • w)) z (0, 1)) :=
     (hpiece w (1, 0)).add (hpiece (I • w) (0, 1))
+  -- Integration by parts: the derivative of the compactly supported `C¹` map `g f` along `u`
+  -- integrates to zero.
+  have hibp (v : F) (u : ℝ × ℝ) :
+      ∫ z, (fderiv ℝ g z u * f v z + g z * fderiv ℝ (f v) z u) = 0 := by
+    have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+    have h := TauCeti.integral_fderiv_apply_eq_zero_of_hasCompactSupport (μ := volume)
+      ((hg.of_le (by simp)).mul (hf v)) hgc.mul_right u
+    rw [← h]
+    refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
+    dsimp only
+    rw [fderiv_fun_mul ((hg.differentiable (by simp)) z) ((hf v).differentiable one_ne_zero z)]
+    simp only [add_apply, smul_apply, smul_eq_mul]
+    ring
   simp_rw [hpt]
   rw [integral_add h12 h3,
     integral_add (hpiece w (1, 0)) (hpiece (I • w) (0, 1)),
-    integral_fderiv_mul_add_mul_fderiv_eq_zero (hf w) hg hgc,
-    integral_fderiv_mul_add_mul_fderiv_eq_zero (hf (I • w)) hg hgc, zero_add, zero_add]
+    hibp w (1, 0),
+    hibp (I • w) (0, 1), zero_add, zero_add]
 
 /-- **`C¹` weak annihilators solve the formal adjoint equation.** Let `a` be a continuous
 coefficient field on jets with principal part `b + i c`, so that its operator is
