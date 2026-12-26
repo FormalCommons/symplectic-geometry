@@ -211,10 +211,11 @@ variable {D} {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ 
 include hb
 
 /-- The parameter `(0, s, v₀)` of the broken chain lies in the domain of the chart `P`. -/
-theorem zero_mem_domain : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ
-    (S ×ˢ closedBall (0 : (D.B n).unstable)
-      (({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).r n)) :=
-  ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hb.s_mem, hb.v₀_mem_closedBall⟩
+theorem zero_mem_domain : ((0 : Fin (n + 1) → ℝ), s, v₀) ∈ (paramCube (Icc 0 a₀) S
+      (({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).r n) :
+      Set ((Fin (n + 1) → ℝ) × Y × (D.B n).unstable)) :=
+  mk_mem_paramCube.2
+    ⟨fun _ _ ↦ ⟨le_rfl, ht.isGluingChart.isParamChart.pos.le⟩, hb.s_mem, hb.v₀_mem_closedBall⟩
 
 /-- The broken chain follows the flow, for the data with the fields of the tower. -/
 theorem followsFlow :

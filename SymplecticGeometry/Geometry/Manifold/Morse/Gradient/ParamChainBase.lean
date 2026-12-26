@@ -284,11 +284,13 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     rw [hh0, Pi.zero_apply] at h2
     have hF0 : F (0, y, v) = ((D.B 0).read (y, 0), (D.B 0).read (0, v)) := Prod.ext h1 h2
     simp only [hP, Pi.zero_apply, hF0]
-  refine ⟨T, hT, P, h, ⟨hSc, Real.exp_pos _, ?_, ?_, ?_, fun _ _ ↦ rfl, himg, ?_⟩,
+  refine ⟨T, hT, P, h,
+    ⟨hSc, Real.exp_pos _, ?_, ?_, ?_, fun _ _ ↦ rfl, by rw [paramCube_def]; exact himg, ?_⟩,
     ⟨hSc, hT, hh, continuousOn_snd, fun q hq ↦ hq.2,
       fun τ hτ y hy v hv ↦ (hF _ (hτ0 τ hτ) y hy v hv).2.2.2,
       fun τ hτ y hy v hv ↦ hst _ (hτ0 τ hτ) y hy v hv⟩, hbr, ?_⟩
   · -- Continuity.
+    rw [paramCube_def]
     have hFg : ContinuousOn (fun q : (Fin 1 → ℝ) × (D.B 0).stable × (D.B 0).unstable ↦
         F (q.1 0, q.2)) ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r 0))) :=
       hFc.comp (((continuous_apply 0).comp continuous_fst).prodMk continuous_snd).continuousOn
@@ -298,6 +300,7 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       (continuousOn_fst.prodMk (continuousOn_pi.2 fun _ ↦ hFg))
   · -- Injectivity: `τ` is read off the chain, then `v` from the exit point and `y` from the
     -- entrance point.
+    rw [paramCube_def]
     rintro ⟨τ, y, v⟩ ⟨hτ, hy, hv⟩ ⟨τ', y', v'⟩ ⟨-, hy', hv'⟩ he
     obtain rfl : τ = τ' := congrArg (fun x : Chains M 1 ↦ x.2.1) he
     have hFF : F (τ 0, y, v) = F (τ 0, y', v') :=
@@ -313,7 +316,8 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       (mk_mem_prod (hSr hy') (closedBall_subset_closedBall hρ₀r hw'))
       (h1.symm.trans ((congrArg Prod.fst hFF).trans h1')))).1
     rfl
-  · rintro ⟨τ, y, v⟩ ⟨hτ, hy, hv⟩
+  · rw [paramCube_def]
+    rintro ⟨τ, y, v⟩ ⟨hτ, hy, hv⟩
     exact hmem _ τ (hτ0 τ hτ) (hτ0 τ hτ) y hy v hv
   · -- The faces.
     intro τ hτ y hy v hv j
