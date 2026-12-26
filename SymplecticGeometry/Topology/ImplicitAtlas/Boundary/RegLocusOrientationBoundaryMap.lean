@@ -546,8 +546,8 @@ theorem isIso_stalkFunctor_map_regLocusOrientationSheafBoundaryMap (I : Finset A
   have hf := 𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero I y
   obtain ⟨x, rfl⟩ := (𝒜.regLocusBoundaryHomeomorph I hf).surjective y
   have hx : TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I) (𝒜.regLocusBoundaryHomeomorph I hf x)
-      = (x : 𝒜.regLocus I) :=
-    𝒜.regLocusBoundaryAtlasInclusion_regLocusBoundaryHomeomorph_apply I hf x
+      = (x : 𝒜.regLocus I) := by
+    rw [TopCat.ofHom_apply, regLocusBoundaryAtlasInclusion_regLocusBoundaryHomeomorph_apply]
   rw [hx, 𝒜.regLocusOrientationSheafBoundaryMap_of_ne_zero k I hf,
     ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp, Functor.map_comp]
