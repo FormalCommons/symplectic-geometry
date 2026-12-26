@@ -75,8 +75,7 @@ theorem b₀_eq_of_attachedIndex_eq {δ η δ' η' : ℝ}
   refine squeeze_zero (fun _ ↦ dist_nonneg) (fun k ↦ ?_) (by simpa using hd.const_mul Real.pi)
   rw [hj, hj', Subtype.dist_eq, SimplexFlowLine.coe_curve_apply,
     SimplexFlowLine.coe_curve_apply]
-  simpa [Real.coe_toNNReal _ Real.pi_pos.le] using
-    ((x k).flowLine (j k)).lipschitzWith.dist_le_mul _ _
+  simpa using ((x k).flowLine (j k)).lipschitzWith.dist_le_mul _ _
 
 end Trajectory.SphereBubbleTreeLimit
 

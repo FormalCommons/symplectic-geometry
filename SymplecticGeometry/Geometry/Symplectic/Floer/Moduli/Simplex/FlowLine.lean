@@ -165,10 +165,9 @@ theorem continuous (ℓ : SimplexFlowLine n) : Continuous ℓ :=
 
 /-- A flow line on the simplex is Lipschitz with constant `π`, for the sup norm on `Fin n → ℝ`:
 its derivative is the flow field, of norm at most `π` (`norm_simplexFlowField_le`). -/
-theorem lipschitzWith (ℓ : SimplexFlowLine n) : LipschitzWith (Real.toNNReal Real.pi) ℓ :=
+theorem lipschitzWith (ℓ : SimplexFlowLine n) : LipschitzWith NNReal.pi ℓ :=
   lipschitzWith_of_nnNorm_deriv_le ℓ.differentiable fun s ↦ by
-    rw [(ℓ.hasDerivAt s).deriv, ← NNReal.coe_le_coe, coe_nnNorm,
-      Real.coe_toNNReal _ Real.pi_pos.le]
+    rw [(ℓ.hasDerivAt s).deriv, ← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_real_pi]
     exact norm_simplexFlowField_le _
 
 /-- A flow line is smooth: it solves `ℓ' = simplexFlowField n ℓ` for a smooth field. -/
