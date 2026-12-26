@@ -134,6 +134,8 @@ theorem pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorp
   rw [TopCat.Presheaf.stalkFunctor_map_germ, TopCat.Presheaf.stalkFunctor_map_germ]
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc]
   rw [hgerm]
+  -- `erw`: the germs of the target appear as germs of the presheaf `obj` of the orientation sheaf,
+  -- which is its `presheaf` only by unfolding
   erw [← germ_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc k I₁ I₁' a ha V x hV,
     ← germ_orientationSheafStalkIsoOfIsHomeomorph_hom k I₂ I₂' a ha V x hV]
   rw [← eqToHom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom_of_finrank_eq k I₁ I₂ I₁' I₂' hE hM

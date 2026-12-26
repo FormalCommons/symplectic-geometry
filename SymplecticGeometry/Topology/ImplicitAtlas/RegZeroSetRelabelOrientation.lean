@@ -54,13 +54,15 @@ universe w
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
-variable {A A' : Type w} [DecidableEq A] [DecidableEq A'] (f : A' ↪ A)
+section
+
+variable {A A' : Type*} [DecidableEq A] [DecidableEq A'] (f : A' ↪ A)
   {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
   [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
   (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
 
@@ -82,6 +84,18 @@ theorem setCongr_regLocus_relabel_regLocusAct (I : Finset A') (g : (α : I) → 
   rw [Homeomorph.setCongr_apply, Homeomorph.setCongr_apply,
     ImplicitAtlas.Core.coe_regLocusAct_apply, ImplicitAtlas.Core.coe_regLocusAct_apply,
     ImplicitAtlas.relabelAct_apply]
+
+end
+
+variable {A A' : Type w} [DecidableEq A] [DecidableEq A'] (f : A' ↪ A)
+  {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+  (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
 
 variable (k : Type w) [CommRing k]
 
