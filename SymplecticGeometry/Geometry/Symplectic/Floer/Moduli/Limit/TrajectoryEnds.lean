@@ -18,7 +18,7 @@ its negative end, `(x.orbit i.castSucc).1`; these are the end and start vertices
 `s = ∞` (resp. `s = -∞`) the map `u` is a Floer half-cylinder for the data
 `(σ.vertexJ v, -σ.vertexH v)` of the vertex `v = v₊` (resp. `v₋`), in the form that the end
 theorems of `Limit/` take as hypotheses, such as
-`SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc`:
+`SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames`:
 
 * the data: the Hamiltonian along `ℓ` is eventually `-σ.vertexH v` and the almost complex
   structure along `ℓ` is eventually `σ.vertexJ v`
