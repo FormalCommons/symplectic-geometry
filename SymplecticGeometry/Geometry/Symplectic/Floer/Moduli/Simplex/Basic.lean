@@ -17,7 +17,6 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.PartialFDerivWithin
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Order.ConditionallyCompleteLattice.Indexed
 import SymplecticGeometry.Topology.Compactness.Periodic
-import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Geometry.Symplectic.Hamiltonian.ConstantOrbit.Manifold
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
@@ -229,12 +228,6 @@ theorem tames_symplecticFormAt_J (σ : JHSimplex ω n) (b : orderPolytope (Fin n
     (σ.isNondegenerate.symplecticFormAt y).Tames ((σ.J b).almostComplexStructureAt y) :=
   σ.isNondegenerate.tames_iff.1 (σ.tames b) y
 
-/-- At each point of `M`, the linear symplectic form of `ω`, which is nondegenerate by
-`JHSimplex.isNondegenerate`, tames the almost complex structure of a family at a vertex. -/
-theorem tames_symplecticFormAt_vertexJ (σ : JHSimplex ω n) (i : Fin (n + 1)) (y : M) :
-    (σ.isNondegenerate.symplecticFormAt y).Tames ((σ.vertexJ i).almostComplexStructureAt y) :=
-  σ.vertexJ_def i ▸ σ.tames_symplecticFormAt_J _ y
-
 section Smooth
 
 variable {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
@@ -313,15 +306,6 @@ theorem contMDiff_hamiltonianVectorField_neg_vertexH (σ : JHSimplex ω n) (i : 
       (⟨p.2, ω.hamiltonianVectorField ((-σ.vertexH i) p.1) p.2⟩ : TangentBundle I M)) :=
   σ.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry le_rfl
     ((σ.contMDiff_uncurry_vertexH i).neg.of_le (by simp))
-
-/-- On a compact manifold, the suspension of the Hamiltonian vector fields `X_{H_t}` of a family
-at a vertex is a complete vector field on `ℝ × M`. -/
-theorem isCompleteVectorField_timeDependentSuspensionField_neg_vertexH [CompactSpace M]
-    [BoundarylessManifold I M] [T2Space M] (σ : JHSimplex ω n) (i : Fin (n + 1)) :
-    IsCompleteVectorField (timeDependentSuspensionField fun t ↦
-      ω.hamiltonianVectorField ((-σ.vertexH i) t)) :=
-  isCompleteVectorField_timeDependentSuspensionField_of_compactSpace
-    ((σ.contMDiff_hamiltonianVectorField_neg_vertexH i).of_le (by simp))
 
 /-- The **pullback** of a family of Floer data over the `n`-simplex along the affine map
 `simplexCoordsMap f.toOrderHom` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of `SimplexCategory`: the family
