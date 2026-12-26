@@ -162,7 +162,8 @@ transport by `e` at interior points in local homology
 * `SymplecticGeometry.orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset`: its germs
   at boundary points through the connecting map of a triple, as Pardon defines the map.
 * `SymplecticGeometry.orientationSheafBoundaryMap_germ_homeomorph`: it commutes with
-  homeomorphisms on germs at boundary points.
+  homeomorphisms on germs at boundary points; `orientationSheafBoundaryMap_germ_homeomorph'` is
+  its form for `e : M ≃ₜ M'`.
 * `SymplecticGeometry.orientationSheafBoundaryIso`: the inverse image of the orientation sheaf
   of `M` on `∂M` is the orientation sheaf of `∂M`.
 * `SymplecticGeometry.orientationSheafStalkIso`: the stalk of the orientation sheaf of `M` at a
@@ -789,6 +790,37 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     ((eq_whisker (hP _ hn) _).trans
       ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
         (whisker_eq _ (Category.assoc _ _ _))))))
+
+/-- `orientationSheafBoundaryMap_germ_homeomorph` for a homeomorphism `e : M ≃ₜ M'`, restricted
+to `∂M ≃ₜ ∂M'` directly by `Homeomorph.restrictModelWithCornersBoundary`. -/
+@[reassoc]
+theorem orientationSheafBoundaryMap_germ_homeomorph' (hn : Module.finrank ℝ E = n + 1)
+    (e : M ≃ₜ M') (V : Opens M') (z : (f.halfSpaceModelWithCorners hf).boundary M)
+    (hz : e z ∈ V) :
+    (orientationSheafBoundaryMap k M hf hn).hom.app
+        (op ((Opens.map (TopCat.ofHom e.toContinuousMap)).obj V)) ≫
+      (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
+        ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj
+          ((Opens.map (TopCat.ofHom e.toContinuousMap)).obj V)) z hz ≫
+      (orientationSheafStalkIsoOfIsHomeomorph k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+          (e.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+            (f.halfSpaceModelWithCorners hf) rfl).toContinuousMap
+          (Homeomorph.isHomeomorph _) z).hom =
+    (orientationSheafPushforwardIsoOfIsHomeomorph k (f.halfSpaceModelWithCorners hf)
+          (f.halfSpaceModelWithCorners hf) e.toContinuousMap e.isHomeomorph).hom.hom.app (op V) ≫
+      (orientationSheafBoundaryMap k M' hf hn).hom.app (op V) ≫
+      (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M')
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
+        ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj V)
+        (e.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+          (f.halfSpaceModelWithCorners hf) rfl z) hz := by
+  -- `IsHomeomorph.homeomorph` rebuilds `e` with another inverse, equal to `e` but not by
+  -- definition; `hz` is reverted so that it is rewritten with the goal
+  revert hz
+  rw [← show e.isHomeomorph.homeomorph e.toContinuousMap = e from Homeomorph.ext fun _ ↦ rfl]
+  exact orientationSheafBoundaryMap_germ_homeomorph k hf hn e.toContinuousMap e.isHomeomorph V z
 
 end Homeomorph
 

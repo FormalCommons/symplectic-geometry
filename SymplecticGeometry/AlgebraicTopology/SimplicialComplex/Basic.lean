@@ -67,6 +67,9 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   `AbstractSimplicialComplex.RealizationCell.card_filter_lt_vertexEmbedding`: the vertex
   enumeration of a cell is the increasing enumeration `Finset.orderEmbOfFin` of its vertex set,
   so its `j`-th vertex has exactly `j` smaller vertices in the cell.
+* `AbstractSimplicialComplex.RealizationCell.vertexEmbedding_orderIsoOfFin_symm`,
+  `AbstractSimplicialComplex.RealizationCell.face_val_orderIsoOfFin_symm`: the vertex of a cell at
+  the position of a vertex `v` in increasing order is `v`, and the face there deletes `v`.
 * `AbstractSimplicialComplex.RealizationCell.val_val_mem_of_subset`,
   `AbstractSimplicialComplex.RealizationCell.val_val_face_mem`: a cell whose vertices lie among
   those of a cell of a precomplex `M`, such as a face, is a cell of `M`.
@@ -156,6 +159,18 @@ theorem coe_vertexEmbedding (c : RealizationCell K n) :
 theorem card_filter_lt_vertexEmbedding (c : RealizationCell K n) (j : Fin (n + 1)) :
     (c.val.val.filter (· < c.vertexEmbedding j)).card = j := by
   rw [coe_vertexEmbedding, Finset.card_filter_lt_orderEmbOfFin]
+
+/-- The vertex of a cell at the position of `v` in increasing order is `v`. -/
+@[simp]
+theorem vertexEmbedding_orderIsoOfFin_symm (c : RealizationCell K n) (v : c.val.val) :
+    c.vertexEmbedding ((c.val.val.orderIsoOfFin c.property).symm v) = v := by
+  rw [coe_vertexEmbedding, ← Finset.coe_orderIsoOfFin_apply, OrderIso.apply_symm_apply]
+
+/-- The face of a cell that deletes the vertex at the position of `v` in increasing order is the
+cell without `v`. -/
+theorem face_val_orderIsoOfFin_symm (c : RealizationCell K (n + 1)) (v : c.val.val) :
+    (c.face ((c.val.val.orderIsoOfFin c.property).symm v)).val.val = c.val.val.erase v := by
+  simp
 
 /-- Each face of a cell of `M` is a cell of `M`. -/
 theorem val_val_face_mem {M : PreAbstractSimplicialComplex α} (c : RealizationCell K (n + 1))

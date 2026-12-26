@@ -50,10 +50,10 @@ functorial in `φ`.
 ## Main definitions and results
 
 * `SymplecticGeometry.EquivariantStructure.IsHom`: a morphism of sheaves is equivariant for two
-  equivariant structures, with `IsHom.id`, `IsHom.comp`, `IsHom.inv`, `IsHom.comap`,
-  `IsHom.pullback`, its case `IsHom.restrict` for the restriction to an invariant subset, the
-  criterion `IsHom.of_pullbackAction_comp` for a morphism out of a pullback, and its case
-  `IsHom.of_comp_pullbackAction` for a morphism between two pullbacks; the
+  equivariant structures, with `IsHom.id`, `IsHom.zero`, `IsHom.comp`, `IsHom.inv`,
+  `IsHom.comap`, `IsHom.pullback`, its case `IsHom.restrict` for the restriction to an invariant
+  subset, the criterion `IsHom.of_pullbackAction_comp` for a morphism out of a pullback, and its
+  case `IsHom.of_comp_pullbackAction` for a morphism between two pullbacks; the
   criterion `IsHom.of_pullbackPushforwardUnit_app` for a morphism from a pullback, checked on the
   images of sections under the unit of the pullback adjunction; and
   `IsHom.pullbackCompIsoOfEq_inv_app_of_eq` and `IsHom.pullbackCompIsoOfEq_hom_app_of_eq` for the
@@ -160,6 +160,11 @@ theorem IsHom.id : IsHom e₁ e₁ (𝟙 F₁) where
   comm g := by
     rw [ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp,
       Category.comp_id]
+
+variable (e₁ e₂) in
+/-- The zero morphism is equivariant for any two structures. -/
+theorem IsHom.zero [Limits.HasZeroMorphisms C] : IsHom e₁ e₂ (0 : F₁ ⟶ F₂) where
+  comm g := by ext : 2; simp [ObjectProperty.zero_hom]
 
 /-- A composite of equivariant morphisms is equivariant. -/
 theorem IsHom.comp {ψ : F₂ ⟶ F₃} (hφ : IsHom e₁ e₂ φ) (hψ : IsHom e₂ e₃ ψ) :
