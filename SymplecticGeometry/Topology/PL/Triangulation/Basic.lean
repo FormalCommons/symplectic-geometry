@@ -1070,9 +1070,9 @@ def reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) : PLHomeomorph t
 /-- The piecewise-linear homeomorphism from `t` to `t.reorder o` is the identity of `M`. -/
 @[simp]
 theorem coe_reorder (t : OrderedTriangulation M) (o : LinearOrder t.ι) : ⇑(reorder t o) = id :=
-  funext fun x => (t.reorder o).e.symm.injective <| Subtype.ext <| by
-    rw [reorder, e_symm_ofVertexEquiv_apply_val, Equiv.coe_refl, Finsupp.mapDomain_id,
-      reorder_e, id]
+  (realizes_ofVertexEquiv _ _).eq <| by
+    rw [Equiv.coe_refl]
+    exact realizes_id t
 
 /-- The inverse of the piecewise-linear homeomorphism from `t` to `t.reorder o` is the identity
 of `M`. -/

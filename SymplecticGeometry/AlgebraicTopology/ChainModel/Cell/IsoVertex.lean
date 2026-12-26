@@ -338,8 +338,9 @@ theorem ofVertexEquiv_idxIso : Iso.idxIso (ofVertexEquiv g h hg) = h :=
 `ofVertexEquiv g h hg`, for every order isomorphism of strata `h` with the compatibility `hg`. -/
 theorem eq_ofVertexEquiv (f : X ⟶ Y) (hf : X.triangulation.Realizes Y.triangulation g f) :
     f = ofVertexEquiv g h hg :=
-  ConcreteCategory.hom_ext _ _ fun x => Y.triangulation.e.symm.injective <| Subtype.ext <| by
-    rw [OrderedTriangulation.realizes_iff.mp hf, e_symm_ofVertexEquiv_apply_val]
+  ConcreteCategory.hom_ext _ _ <| congrFun <| hf.eq <| by
+    rw [← coe_toPLHomeomorph, ofVertexEquiv_toPLHomeomorph]
+    exact OrderedTriangulation.PLHomeomorph.realizes_ofVertexEquiv _ _
 
 end OfVertexEquiv
 
