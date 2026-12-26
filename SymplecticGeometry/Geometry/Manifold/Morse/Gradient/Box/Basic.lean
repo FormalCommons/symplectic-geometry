@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.RegularValue
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.LinearAlgebra.Prod
 public import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
@@ -1225,7 +1226,7 @@ theorem addL_zero_left_mem_target {r : ℝ}
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
       B.q.target)
     {y : B.unstable} (hy : ‖y‖ ≤ r) : B.addL (0, y) ∈ B.q.target :=
-  hread ⟨mem_closedBall_self ((norm_nonneg y).trans hy), mem_closedBall_zero_iff.2 hy⟩
+  hread (Prod.zero_mk_mem_closedBall_prod_iff.2 hy)
 
 /-- If `B.addL` maps the box of radius `r` into the target of the chart `B.q`, it maps there each
 point `(x, 0)` of the stable factor with `‖x‖ ≤ r`. -/
@@ -1233,7 +1234,7 @@ theorem addL_zero_right_mem_target {r : ℝ}
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
       B.q.target)
     {x : B.stable} (hx : ‖x‖ ≤ r) : B.addL (x, 0) ∈ B.q.target :=
-  hread ⟨mem_closedBall_zero_iff.2 hx, mem_closedBall_self ((norm_nonneg x).trans hx)⟩
+  hread (Prod.mk_zero_mem_closedBall_prod_iff.2 hx)
 
 /-- The box chart `B` **reads the stable set of `c` on its stable factor** in its box of radius
 `r`: every point `y` of the closed box of radius `r` whose reading `B.read y` lies in the stable

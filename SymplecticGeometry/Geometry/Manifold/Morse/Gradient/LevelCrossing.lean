@@ -97,13 +97,13 @@ namespace NegGradientBoxChart
 
 variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
 
-/-- **Small boxes lie in the target of a box chart**: for every small `δ > 0`, the point
-`x.1 + x.2` of every `x` in the box `‖x.1‖, ‖x.2‖ ≤ δ` of `B.stable × B.unstable` lies in the
-target of the chart `B.q`. -/
+/-- **Small boxes lie in the target of a box chart**: for every small `δ > 0`, the map `B.addL`,
+`x ↦ x.1 + x.2`, maps the box `‖x.1‖, ‖x.2‖ ≤ δ` of `B.stable × B.unstable` into the target of
+the chart `B.q`. -/
 theorem eventually_addL_mem_target :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-      B.addL x ∈ B.q.target := by
+    ∀ᶠ δ in 𝓝[>] (0 : ℝ),
+      MapsTo B.addL (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) B.q.target := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have h0 : B.addL 0 ∈ B.q.target := by
     rw [map_zero, ← B.apply_self]

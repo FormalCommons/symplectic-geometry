@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainPassage
 
 /-!
@@ -581,9 +582,8 @@ theorem IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonn
     (hseg : ∀ u ∈ Icc 0 t, D.Φ k u (0, v) ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k)) :
     ∃ v'' ∈ closedBall (0 : (D.B k).unstable) (D.r k), D.Φ k t (0, v) = (0, v'') ∧
       (P (τ, y, v)).flowMove (negGradientFlow g hf) (Pi.single (k + 1) t) = P (τ, y, v'') := by
-  have hr : 0 ≤ D.r k := (norm_nonneg v).trans (mem_closedBall_zero_iff.1 hv)
   have h0v : ((0 : (D.B k).stable), v) ∈ closedBall 0 (D.r k) ×ˢ closedBall 0 (D.r k) :=
-    ⟨mem_closedBall_self hr, hv⟩
+    Prod.zero_mk_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hv)
   have hfst : (D.Φ k t (0, v)).1 = 0 := fst_flow_eq_zero_of_forall_flow_mem hΦk hax h0v rfl ht hseg
   have hΦeq : D.Φ k t (0, v) = (0, (D.Φ k t (0, v)).2) := Prod.ext hfst rfl
   refine ⟨_, (hseg t ⟨ht, le_rfl⟩).2, hΦeq,

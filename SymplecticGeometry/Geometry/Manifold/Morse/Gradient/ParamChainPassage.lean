@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.ParamChains
 public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
 
 /-!
@@ -444,7 +445,7 @@ theorem exists_read_zero_eq_negGradientFlow_neg_mem_interior (hΦ : D.ReadsFlow)
   set o := (D.B j).read (0, y₀)
   have h0 : ((0 : (D.B j).stable), y₀) ∈
       closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁ :=
-    ⟨mem_closedBall_self ((norm_nonneg _).trans hy₀), mem_closedBall_zero_iff.2 hy₀⟩
+    Prod.zero_mk_mem_closedBall_prod_iff.2 hy₀
   have hKD : closedBall (0 : (D.B j).stable) r₁ ×ˢ closedBall (0 : (D.B j).unstable) r₁ ⊆
       closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) := by gcongr
   -- Flow back for a short time `s` that keeps the point in the interior of `V`.

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.AxisOrbits
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.BoxOrbits
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 
 /-!
 # A long passage through a box is an orbit of the box flow
@@ -96,7 +97,7 @@ theorem ReadsFlow.exists_nhds_forall_Φ_mem_ball_of_mem_stableSet
   obtain ⟨T, hTε, hT⟩ := (((hΦ.tendsto_Φ_mk_zero hr hbox hread hy₁ hS).eventually
     (ball_mem_nhds 0 hε)).and (eventually_ge_atTop 0)).exists
   have hq : (y₁, (0 : (D.B j).unstable)) ∈ closedBall 0 r ×ˢ closedBall 0 r :=
-    ⟨mem_closedBall_zero_iff.2 hy₁, mem_closedBall_self ((norm_nonneg _).trans hy₁)⟩
+    Prod.mk_zero_mem_closedBall_prod_iff.2 hy₁
   obtain ⟨hseg, htend⟩ := hbox.eventually_forall_apply_mem_and_tendsto hq rfl hT
   exact ⟨T, hT, (eventually_nhdsWithin_iff.1
     (hseg.and (htend.eventually (isOpen_ball.mem_nhds hTε)))).exists_mem⟩
