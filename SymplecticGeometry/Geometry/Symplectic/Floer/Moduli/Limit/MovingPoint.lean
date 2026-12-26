@@ -31,6 +31,9 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
 
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_injective`: at a step with nonzero
   composed scale the reading at a level is injective.
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injOn_levelCoord_affineChart`: if the scales
+  of a level are eventually nonzero, its reading of the finite points of the Riemann sphere is
+  eventually injective.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_eq_zero_of_parent_eq_some` and
   `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_levelCoord_ne_s'_of_parent_eq_some`: a point
   read at the centre of a child at the parent level is read as `0` at the child, so points whose
@@ -159,6 +162,15 @@ theorem eventually_ε_mul_ε'_ne_zero {i : T.ι} (hε : ∀ᶠ n in atTop, T.ε 
     ∀ᶠ n in atTop, T.ε i n * T.ε' i n ≠ 0 :=
   (hε.and ((T.isBubbleLevel i).tendsto_scale.eventually self_mem_nhdsWithin)).mono
     fun _ h ↦ mul_ne_zero h.1 (ne_of_gt h.2)
+
+/-- If the scales `T.ε i n` of a level are eventually nonzero, then eventually the reading at the
+level of the finite points of the Riemann sphere, through the affine chart, is injective. -/
+theorem eventually_injOn_levelCoord_affineChart {i : T.ι} (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) :
+    ∀ᶠ n in atTop, InjOn (fun y ↦ T.levelCoord i n (equivRealProdCLM (affineChart y)))
+      {y : OnePoint ℂ | y ≠ OnePoint.infty} :=
+  (T.eventually_ε_mul_ε'_ne_zero hε).mono fun _ hn _ hy _ hy' h ↦
+    affineChart.injOn (by simpa using hy) (by simpa using hy')
+      (equivRealProdCLM.injective (T.levelCoord_injective hn h))
 
 /-- **The centre of a neck is not a point that falls in it.** Let `j` be a child of `i`, and
 `Y a` points, read at the steps `N a`, whose readings at `j` tend to `∞` along a filter `l`. Then

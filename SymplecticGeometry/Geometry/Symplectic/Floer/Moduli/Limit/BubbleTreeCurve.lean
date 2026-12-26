@@ -58,6 +58,8 @@ of its ancestors (`SymplecticGeometry.exists_isAncestor_parent_eq_none`,
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.isAncestor_root`: the root is an ancestor of every
   level.
+* `SymplecticGeometry.Floer.BubbleLevelTree.exists_parent_eq_some_root_isAncestor`: every level
+  other than the root lies below a child of the root.
 * `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_root`,
   `SymplecticGeometry.Floer.BubbleLevelTree.apply_root_eq_of_apply_eq`: a tree mapped into `T`
   along the parents, with its root sent to a level that has a parent, avoids the root of `T`;
@@ -225,6 +227,12 @@ theorem eq_root_of_forall_parent_ne_some_root (h : ∀ r, T.parent r ≠ some T.
     i = T.root := by
   rcases (isAncestor_def.1 (T.isAncestor_root i)).cases_head with hi | ⟨c, hc, -⟩
   exacts [hi.symm, (h c hc).elim]
+
+/-- **Every level other than the root lies below a child of the root.** -/
+theorem exists_parent_eq_some_root_isAncestor {i : T.ι} (hi : i ≠ T.root) :
+    ∃ c, T.parent c = some T.root ∧ IsAncestor T.parent c i := by
+  rcases (isAncestor_def.1 (T.isAncestor_root i)).cases_head with h | ⟨c, hc, hci⟩
+  exacts [absurd h.symm hi, ⟨c, hc, isAncestor_def.2 hci⟩]
 
 /-- When a tree has at least two levels without children, given by an embedding `l` of a
 nontrivial type, none of them is the root. -/

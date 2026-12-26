@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Graft
 import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.ConvergentRoot
 
 /-!
@@ -21,7 +20,8 @@ parent relation, as `SphereBubbleTreeLimit.exists_bubbleLevelTree` (`Graft.lean`
 function on the levels of `T`.
 
 The trees occupy disjoint sets of levels of `T`, none of which is the root of `T`, so the
-map from the levels of all of them to those of `T` is injective; and one function `p` on the
+map from the levels of all of them to those of `T` is injective (`injective_sumElim_sigma` and
+`root_notMem_range_sumElim_sigma`, `Graft.lean`); and one function `p` on the
 levels of `T`, extended by `0` elsewhere (`Function.extend`), takes at the image of a level `j` of
 `SA z` or `SB z` other than the root its centres `s' j`, which are read in the coordinates of the
 parent of `j`, and at the image of the root its composed centres `s + ε • s'`, read in the
@@ -31,11 +31,6 @@ coordinates of `a`: for `SB z`, through the inversion `1 / ·` between the two c
 
 In the namespace `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`:
 
-* `injective_sumElim_sigma`: the levels of the trees `SA z` and `SB z` map injectively into
-  those of `T`, by `eq_of_apply_eq_of_w_eq`, `eq_of_apply_eq_of_w_eq_inv` and
-  `apply_ne_apply_of_w_eq_inv` (`Graft.lean`);
-* `root_notMem_range_sumElim_sigma`: the root of `T` is not the image of any of their levels
-  (`SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_root`);
 * `exists_centre_sumElim_sigma`: one function on the levels of `T` that takes these centres, and
   that tends to the point `T.w` of each image level, except possibly at the roots of the trees
   `SB z`, where the theorem says nothing of convergence. The convergence follows from
@@ -59,59 +54,6 @@ open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
 namespace SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
 variable {w₀ : ℝ × ℝ} {T : BubbleLevelTree w₀} {a : T.ι} {A B : Type*}
-
-section Levels
-
-variable {wA : A → ℝ × ℝ} {wB : B → ℝ × ℝ} {SA : (z : A) → BubbleLevelTree (wA z)}
-  {SB : (z : B) → BubbleLevelTree (wB z)} {fA : ∀ z, (SA z).ι → T.ι} {fB : ∀ z, (SB z).ι → T.ι}
-
-/-- **The trees at the bubbling points of both charts map injectively into `T`.** Let `fA z` and
-`fB z` be injective maps from the levels of trees `SA z` and `SB z` to those of `T`, each sending
-the parent of a level to the parent of its image, and the roots to children of one level of `T`:
-the root of `SA z` at the point `zA z`, with `|zA z| < r` and `zA` injective, and the root of
-`SB z` at the coordinate `1 / zB z` of a point `zB z ≠ 0`, with `|zB z| < r⁻¹` and `zB`
-injective. Then the map from the levels of all these trees to those of `T` is injective. -/
-theorem injective_sumElim_sigma (hfA : ∀ z, Injective (fA z)) (hfB : ∀ z, Injective (fB z))
-    (hpA : ∀ z i j, (SA z).parent j = some i → T.parent (fA z j) = some (fA z i))
-    (hpB : ∀ z i j, (SB z).parent j = some i → T.parent (fB z j) = some (fB z i))
-    (hrA : ∀ z, T.parent (fA z (SA z).root) = some a)
-    (hrB : ∀ z, T.parent (fB z (SB z).root) = some a) {zA : A → ℝ × ℝ} {zB : B → ℝ × ℝ}
-    (hzA : Injective zA) (hzB : Injective zB) {r : ℝ}
-    (hzAr : ∀ z, ‖equivRealProdCLM.symm (zA z)‖ < r)
-    (hzBr : ∀ z, ‖equivRealProdCLM.symm (zB z)‖ < r⁻¹)
-    (hzB0 : ∀ z, equivRealProdCLM.symm (zB z) ≠ 0)
-    (hwA : ∀ z, T.w (fA z (SA z).root) = zA z)
-    (hwB : ∀ z, T.w (fB z (SB z).root) = equivRealProdCLM (equivRealProdCLM.symm (zB z))⁻¹) :
-    Injective (Sum.elim (fun x : Σ z, (SA z).ι ↦ fA x.1 x.2)
-      fun x : Σ z, (SB z).ι ↦ fB x.1 x.2) := by
-  refine Injective.sumElim ?_ ?_ fun x x' h ↦ ?_
-  · rintro ⟨z, i⟩ ⟨z', i'⟩ h
-    obtain rfl := hzA (eq_of_apply_eq_of_w_eq (hpA z) (hpA z') (hrA z) (hrA z') (hwA z)
-      (hwA z') h)
-    exact congrArg (Sigma.mk z) (hfA z h)
-  · rintro ⟨z, i⟩ ⟨z', i'⟩ h
-    obtain rfl := hzB (eq_of_apply_eq_of_w_eq_inv (hpB z) (hpB z') (hrB z) (hrB z') (hwB z)
-      (hwB z') h)
-    exact congrArg (Sigma.mk z) (hfB z h)
-  · exact apply_ne_apply_of_w_eq_inv (hpA x.1) (hpB x'.1) (hrA x.1) (hrB x'.1) (hzAr x.1)
-      (hzBr x'.1) (hzB0 x'.1) (hwA x.1) (hwB x'.1) x.2 x'.2 h
-
-/-- **The trees hanging from a level of `T` avoid its root.** If maps `fA z` and `fB z` from the
-levels of trees `SA z` and `SB z` to those of `T` send the parent of each level to the parent of
-its image, and the roots to levels with a parent, then the root of `T` is the image of no level
-of these trees. -/
-theorem root_notMem_range_sumElim_sigma
-    (hpA : ∀ z i j, (SA z).parent j = some i → T.parent (fA z j) = some (fA z i))
-    (hpB : ∀ z i j, (SB z).parent j = some i → T.parent (fB z j) = some (fB z i))
-    (hrA : ∀ z, T.parent (fA z (SA z).root) = some a)
-    (hrB : ∀ z, T.parent (fB z (SB z).root) = some a) :
-    T.root ∉ range (Sum.elim (fun x : Σ z, (SA z).ι ↦ fA x.1 x.2)
-      fun x : Σ z, (SB z).ι ↦ fB x.1 x.2) := by
-  rintro ⟨x | x, hx⟩
-  exacts [T.apply_ne_root (SA x.1) (hpA x.1) (hrA x.1) x.2 hx,
-    T.apply_ne_root (SB x.1) (hpB x.1) (hrB x.1) x.2 hx]
-
-end Levels
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
