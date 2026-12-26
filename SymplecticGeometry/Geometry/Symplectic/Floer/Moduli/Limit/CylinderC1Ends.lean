@@ -68,7 +68,7 @@ theorem tendstoLoopC1_cylinderMap_atTop [CompactSpace M] [T2Space M] [I.Boundary
   tendstoLoopC1_of_floer_of_tendsto_orbit_atTop (H := -σ.vertexH (x.orbit i.succ).1)
     ⟨hω, σ.isNondegenerate⟩
     (σ.contMDiff_uncurry_vertexH _).neg
-    ((σ.periodic_vertexH _).comp Neg.neg) (σ.tames_vertexJ _) (x.contMDiff_cylinderMap i)
+    ((σ.periodic_vertexH _).comp Neg.neg) (σ.tames_vertexJ _) (x.contMDiff_cylinder i)
     (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2
     (x.tendsto_cylinderMap_atTop_nhds i)
@@ -83,7 +83,7 @@ theorem tendstoLoopC1_cylinderMap_atBot [CompactSpace M] [T2Space M] [I.Boundary
   tendstoLoopC1_of_floer_of_tendsto_orbit_atBot (H := -σ.vertexH (x.orbit i.castSucc).1)
     ⟨hω, σ.isNondegenerate⟩
     (σ.contMDiff_uncurry_vertexH _).neg
-    ((σ.periodic_vertexH _).comp Neg.neg) (σ.tames_vertexJ _) (x.contMDiff_cylinderMap i)
+    ((σ.periodic_vertexH _).comp Neg.neg) (σ.tames_vertexJ _) (x.contMDiff_cylinder i)
     (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2
     (x.tendsto_cylinderMap_atBot_nhds i)

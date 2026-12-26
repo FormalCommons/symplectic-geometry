@@ -115,8 +115,7 @@ theorem isTrivialComponent_of_injOn {v : x.domain.V}
     refine ⟨fun s s' ↦ ?_, fun s s' t ↦ ?_⟩
     · simpa only [PreTrajectory.map_cylinderPoint, SimplexFlowLine.coe_curve_apply] using
         congrArg (fun y ↦ ((y.2.2 : orderPolytope (Fin n)) : Fin n → ℝ)) (hc s s' 0)
-    · simpa only [PreTrajectory.map_cylinderPoint, PreTrajectory.cylinderMap_apply] using
-        congrArg Prod.fst (hc s s' t)
+    · simpa only [PreTrajectory.map_cylinderPoint] using congrArg Prod.fst (hc s s' t)
   · rw [isTrivialComponent_iff_of_notMem_range _ hcyl]
     intro z z'
     simpa only [PreTrajectory.sphereMap_apply, PreTrajectory.fst_map] using congrArg Prod.fst
@@ -132,8 +131,7 @@ theorem IsTrivialComponent.map_cylinderPoint_add {i : Fin (x.domain.length + 1)}
     (h : x.IsTrivialComponent (x.domain.cylinders i)) (c s t : ℝ) :
     x.map (x.domain.cylinderPoint i (s + c, t)) = x.map (x.domain.cylinderPoint i (s, t)) := by
   obtain ⟨hℓ, hu⟩ := (x.isTrivialComponent_cylinders_iff i).1 h
-  simp only [PreTrajectory.map_cylinderPoint, ← PreTrajectory.cylinderMap_apply, hu (s + c) s t,
-    Prod.mk.injEq, true_and]
+  simp only [PreTrajectory.map_cylinderPoint, hu (s + c) s t, Prod.mk.injEq, true_and]
   exact Subtype.ext (by rw [SimplexFlowLine.coe_curve_apply, SimplexFlowLine.coe_curve_apply, hℓ])
 
 /-- **The cylinder lemma.** If a translation by `c ≠ 0` in `s` preserves the map of the cylinder

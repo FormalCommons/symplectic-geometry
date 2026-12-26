@@ -544,7 +544,9 @@ theorem cylinderMap_toPreTrajectory (i : Fin (L.toPreTrajectory.domain.length + 
     L.toPreTrajectory.cylinderMap i =
       L.cylinderMap (Fin.cast (by rw [domain_toPreTrajectory, length_domain]) i) := by
   ext p
-  rw [PreTrajectory.cylinderMap_apply, u_toPreTrajectory]
+  have h := congrArg Prod.fst (L.toPreTrajectory.map_cylinderPoint i p)
+  simp only [PreTrajectory.fst_map, u_toPreTrajectory] at h
+  rw [← h]
   exact L.map_cylinderPoint_cast i p
 
 /-- **The sphere maps of the pre-trajectory of a bubbling limit are the spheres of the trees**:

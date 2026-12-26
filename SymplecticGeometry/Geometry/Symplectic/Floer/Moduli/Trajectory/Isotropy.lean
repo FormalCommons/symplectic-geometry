@@ -395,8 +395,7 @@ theorem exists_apply_coe_eq_exp_mul_of_normalizationMap_eq
   · have hpt (s : ℝ) : x.domain.cylinderPoint i (s, t) = ⟨_, x.domain.mk_coe_mem_punctured _
         (Complex.cylinderExp_ne_zero (s, (t : AddCircle (1 : ℝ))))⟩ :=
       Subtype.ext (x.domain.coe_cylinderPoint i _)
-    rw [PreTrajectory.cylinderMap_apply, PreTrajectory.cylinderMap_apply, hpt, hpt]
-    exact (hw s t).1
+    simpa only [← hpt, ← PreTrajectory.fst_map, PreTrajectory.map_cylinderPoint] using (hw s t).1
   · rw [SimplexFlowLine.vadd_apply, ← SimplexFlowLine.coe_curve_apply,
       ← SimplexFlowLine.coe_curve_apply, (hw s 0).2.2]
 
