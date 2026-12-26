@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrienta
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
+import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantPushforwardStalk
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import TauCeti.CategoryTheory.Linear.FullSubcategory
 
@@ -65,6 +66,8 @@ sign implicit. Where `regLocusDim I = 0` the raw map on `X_I^reg` is zero, and s
   `TauCeti.ImplicitAtlasWithBoundary.stalkPullbackIso_inv_germ_chartOrientationSheafBoundaryMap`:
   the boundary map on sections and on germs at the points of `Z^∂_I`, through the raw map on
   sections (`regZeroSetOrientationSheafBoundaryMap_hom_app_hom_apply`).
+* `TauCeti.ImplicitAtlasWithBoundary.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap`:
+  the boundary map is an isomorphism on the stalks at the points `i_I v` of `∂V_I`.
 
 ## References
 
@@ -758,6 +761,54 @@ theorem stalkPullbackIso_inv_germ_chartOrientationSheafBoundaryMap (I : Finset A
   congr 1
   refine (congrArg _ (Presheaf.stalkFunctor_map_germ_apply _ _ _ _ _)).trans ?_
   exact (Sheaf.germ_pushforwardObjObjIso_hom_apply _ _ _ _ _ _).symm
+
+/-- **The boundary map of the chart orientation sheaves is an isomorphism on stalks** at the
+points `i_I v` of `∂V_I`. Choose `z ∈ Z^∂_I` over `v`; then `i_I v` is the footprint of `j'_I z`
+(`regZeroSetFootprint_comp_footprintBoundaryInclusion`). The raw map on `Z_I` is an isomorphism on
+the stalk at `j'_I z` (`isIso_stalkFunctor_map_regZeroSetOrientationSheafBoundaryMap`), so the map
+it induces on `Γ_I`-invariants is one at the footprint of `j'_I z`
+(`SymplecticGeometry.EquivariantStructure.isIso_stalkFunctor_map_invariantPushforwardMap`), and the
+other factors of `chartOrientationSheafBoundaryMap` are isomorphisms of sheaves or the unit
+`(-1)^(e_I)`. -/
+theorem isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap (I : Finset A)
+    (v : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I) :
+    IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k)
+        (ofHom (𝒜.footprintBoundaryInclusion I) v)).map
+      (𝒜.chartOrientationSheafBoundaryMap k I).hom) := by
+  obtain ⟨z, rfl⟩ := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.surjective_regZeroSetFootprint I v
+  have hz : ofHom (𝒜.footprintBoundaryInclusion I)
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I z) =
+      ofHom (𝒜.regZeroSetFootprint I) (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z) :=
+    (ConcreteCategory.comp_apply _ _ _).symm.trans ((ConcreteCategory.congr_hom
+      (𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion I) z).trans
+        (ConcreteCategory.comp_apply _ _ _))
+  rw [hz]
+  have := 𝒜.isIso_stalkFunctor_map_regZeroSetOrientationSheafBoundaryMap k I z
+  have h := EquivariantStructure.isIso_stalkFunctor_map_invariantPushforwardMap
+    (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I)
+    (𝒜.isOpenMap_regZeroSetFootprint I)
+    (fun _ _ hxy ↦ 𝒜.exists_restrictAction_eq_of_regZeroSetFootprint_eq hxy)
+    (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap k I)
+    (y := ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)
+  let G := sheafToPresheaf (Opens.grothendieckTopology (TopCat.of (𝒜.footprint I)))
+      (ModuleCat.{w} k) ⋙ Presheaf.stalkFunctor (ModuleCat.{w} k)
+    (ofHom (𝒜.regZeroSetFootprint I) (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z))
+  -- the unit `(-1)^(e_I)` times the identity is its own inverse
+  have : IsIso (((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) •
+      𝟙 (𝒜.chartOrientationSheaf k I)) := by
+    refine ⟨⟨((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) • 𝟙 _, ?_, ?_⟩⟩ <;>
+      simp only [Preadditive.zsmul_comp, Category.id_comp, smul_smul, ← mul_pow, neg_one_mul,
+        neg_neg, one_pow, one_smul]
+  have hG : IsIso (G.map (𝒜.chartOrientationSheafBoundaryMap k I)) := by
+    rw [chartOrientationSheafBoundaryMap_def, ← Preadditive.zsmul_comp,
+      ← Category.id_comp (eqToHom _), ← Preadditive.zsmul_comp]
+    have h' : IsIso (G.map (EquivariantStructure.invariantPushforwardMap
+        (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) _
+        (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap k I))) := by
+      rwa [Functor.comp_map, ObjectProperty.ι_map]
+    simp only [Functor.map_comp]
+    infer_instance
+  rwa [Functor.comp_map, ObjectProperty.ι_map] at hG
 
 end TauCeti.ImplicitAtlasWithBoundary
 
