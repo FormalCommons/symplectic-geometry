@@ -223,9 +223,9 @@ theorem stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom
   -- the presheaf of `(sheafCompose _ G).obj F` is `F.presheaf ⋙ G` (`sheafCompose_obj_obj`)
   exact stalkCompIso_hom_naturality G x α.hom
 
-/-- The composite `(sheafCompose _ G).map α` of a morphism `α` of sheaves with `G` is an
-isomorphism on the stalk at `x` when `α` is one, since `stalkCompIso` identifies its stalk map
-with `G` applied to that of `α`
+/-- For a functor `G` that preserves the colimits defining the stalks at `x`, the composite
+`(sheafCompose _ G).map α` of a morphism `α` of sheaves with `G` is an isomorphism on the stalk at
+`x` when `α` is one, since `stalkCompIso` identifies its stalk map with `G` applied to that of `α`
 (`stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom`). -/
 theorem isIso_stalkFunctor_map_sheafCompose_map
     [(Opens.grothendieckTopology X).HasSheafCompose G] {F F' : X.Sheaf A} (α : F ⟶ F')
