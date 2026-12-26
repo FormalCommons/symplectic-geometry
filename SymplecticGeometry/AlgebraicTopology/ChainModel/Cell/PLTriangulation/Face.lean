@@ -49,6 +49,9 @@ boundary of a cell.
 
 * `SymplecticGeometry.PLCell.PLTriangulation.face`: the restriction of a PL triangulation of a
   cell to a face.
+* `SymplecticGeometry.PLCell.PLTriangulation.toPLCellFaceIso`: the isomorphism, whose map is the
+  identity, from the face at `s` of the cell triangulated by `T` to the face of `X` at `s`, the
+  inverse of `(T.face s).isoToPLCell`.
 * `SymplecticGeometry.PLCell.PLTriangulation.CompatibleOnFace`: the existence of an equivalence
   of vertices from `A.face t` to `B` that realizes `PLCell.faceFaceIso`.
 
@@ -192,6 +195,38 @@ theorem faceTopIso_trans_toPLHomeomorph :
     -- `T.face ⊤`; the two are equal by the definition of `face`.
     exact ((congrFun (Iso.coe_toPLHomeomorph T.toPLCell.faceTopIso) x).trans
       (congrFun T.toPLCell.coe_faceTopIso x)).symm
+
+/-- The isomorphism from the face at `s` of the cell triangulated by a PL triangulation `T` of `X`
+to the face of `X` at `s`: the inverse of `(T.face s).isoToPLCell`, whose domain
+`(T.face s).toPLCell` is `T.toPLCell.face s` by the definition of `face`. Its map of points is the
+identity (`toPLCellFaceIso_apply_coe`), and so is its map of strata
+(`toPLCellFaceIso_idxIso_apply_coe`). -/
+def toPLCellFaceIso : T.toPLCell.face s ⟶ X.face s :=
+  (CategoryTheory.inv (T.face s).isoToPLCell : (T.face s).toPLCell ⟶ X.face s)
+
+theorem toPLCellFaceIso_def :
+    T.toPLCellFaceIso s =
+      (CategoryTheory.inv (T.face s).isoToPLCell : (T.face s).toPLCell ⟶ X.face s) :=
+  (rfl)
+
+/-- The isomorphism from the face at `s` of the cell triangulated by a PL triangulation of `X` to
+the face of `X` at `s` maps a point to itself. -/
+@[simp]
+theorem toPLCellFaceIso_apply_coe (x : T.toPLCell.face s) :
+    (T.toPLCellFaceIso s x).val = x.val := by
+  rw [toPLCellFaceIso_def]
+  exact congrArg Subtype.val (inv_isoToPLCell_apply (T.face s) x)
+
+/-- The isomorphism from the face at `s` of the cell triangulated by a PL triangulation of `X` to
+the face of `X` at `s` maps each stratum of the face to the stratum of `X.face s` of the same
+index. -/
+@[simp]
+theorem toPLCellFaceIso_idxIso_apply_coe (t : (T.toPLCell.face s).Idx) :
+    (Iso.idxIso (T.toPLCellFaceIso s) t).val = t.val := by
+  rw [toPLCellFaceIso_def, inv_idxIso, isoToPLCell_idxIso, OrderIso.symm_refl]
+  -- `rw [OrderIso.refl_apply]` fails: `t` has the type `(T.toPLCell.face s).Idx`, which is
+  -- `(X.face s).Idx` only by unfolding the definitions of `face` and `toPLCell`.
+  exact congrArg Subtype.val (OrderIso.refl_apply (α := (X.face s).Idx) t)
 
 /-! ### Chain-stratified triangulations -/
 
