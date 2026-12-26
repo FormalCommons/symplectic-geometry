@@ -9,7 +9,9 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
+import TauCeti.Analysis.Calculus.FDeriv.Comp
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
@@ -41,7 +43,8 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
   cylinder in each direction, to those of the stationary cylinder: their difference tends to `0`
   (`tendsto_fderiv_apply_sub_of_tendstoUniformlyOn_loopC1Dist`), and where `(φ ∘ x)'` is
   continuous at `t₀` they converge (`tendsto_fderiv_apply_of_tendstoUniformlyOn_loopC1Dist`).
-* `loopC1Dist_comp_neg_fst`: reflecting the cylinder in `s` reflects the distance.
+* `loopC1Dist_comp_neg_fst`: reflecting the cylinder in `s` reflects the distance;
+  `loopC1Dist_comp_neg`: so does reflecting the cylinder in `(s, t)` and the loop in `t`.
 * `loopC1Dist_eq_of_comp_eq`, `loopC1Dist_comp_le`: the distance depends only on `φ ∘ u` and
   `φ ∘ x`, and following `φ` by a continuous linear map `L` multiplies it by at most `‖L‖`.
 * `TendstoLoopC1`: the loops `u (s, ·)` converge to `x` in `C¹` in the extended charts at the
@@ -195,6 +198,20 @@ theorem loopC1Dist_comp_neg_fst (s t : ℝ) :
     loopC1Dist φ (fun z : ℝ × ℝ ↦ u (-z.1, z.2)) x s t = loopC1Dist φ u x (-s) t := by
   rw [loopC1Dist_def, loopC1Dist_def]
   exact congrArg _ (TauCeti.norm_fderiv_comp_neg_fst_sub_snd_smulRight (u := φ ∘ u) (z := (s, t)) _)
+
+/-- Reflecting both the cylinder and the loop, `(s, t) ↦ (-s, -t)` and `t ↦ -t`, reflects the `C¹`
+distance: the distance between `(s, t) ↦ u (-s, -t)` and `t ↦ x (-t)` at `(s, t)` is that between
+`u` and `x` at `(-s, -t)`. -/
+theorem loopC1Dist_comp_neg (s t : ℝ) :
+    loopC1Dist φ (fun z ↦ u (-z)) (fun t ↦ x (-t)) s t = loopC1Dist φ u x (-s) (-t) := by
+  rw [loopC1Dist_def, loopC1Dist_def]
+  have hu : φ ∘ (fun z ↦ u (-z)) = fun z ↦ (φ ∘ u) (-z) := rfl
+  have hx : φ ∘ (fun t ↦ x (-t)) = fun t ↦ (φ ∘ x) (-t) := rfl
+  -- both derivatives change sign, so their difference does
+  rw [hu, hx, TauCeti.fderiv_comp_neg, deriv_comp_neg, Prod.neg_mk, ← norm_neg (-_ - _)]
+  congr 2
+  refine ContinuousLinearMap.ext fun v ↦ ?_
+  simp [neg_add_eq_sub]
 
 /-- The `C¹` distance depends on `φ`, `u` and `x` only through `φ ∘ u` and `φ ∘ x`. -/
 theorem loopC1Dist_eq_of_comp_eq {N : Type*} {ψ : N → V} {v : ℝ × ℝ → N} {y : ℝ → N}
