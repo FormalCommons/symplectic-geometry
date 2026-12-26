@@ -397,8 +397,8 @@ theorem cylinderMap_def (i : Fin (x.domain.length + 1)) :
   (rfl)
 
 theorem cylinderMap_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    x.cylinderMap i z = x.u (x.domain.cylinderPoint i z) := by
-  rw [cylinderMap_def]
+    x.cylinderMap i z = x.u (x.domain.cylinderPoint i z) :=
+  (rfl)
 
 /-- The map of a cylinder is `1`-periodic in `t`. -/
 @[simp]
@@ -415,15 +415,13 @@ theorem cylinderMap_one (i : Fin (x.domain.length + 1)) (s : ℝ) :
 /-- The map of a cylinder is continuous. -/
 @[fun_prop]
 theorem continuous_cylinderMap (i : Fin (x.domain.length + 1)) :
-    Continuous (x.cylinderMap i) := by
-  rw [cylinderMap_def]
-  exact x.continuous_u.comp (x.domain.continuous_cylinderPoint i)
+    Continuous (x.cylinderMap i) :=
+  x.continuous_u.comp (x.domain.continuous_cylinderPoint i)
 
 /-- The map of a cylinder is smooth. -/
 theorem contMDiff_cylinderMap (i : Fin (x.domain.length + 1)) :
-    ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) (x.cylinderMap i) := by
-  rw [cylinderMap_def]
-  exact x.contMDiff_cylinder i
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) (x.cylinderMap i) :=
+  x.contMDiff_cylinder i
 
 /-- The structures `σ.J ((x.flowLine i).curve s)` of the flow line of the cylinder `i`, at the
 points `x.cylinderMap i (s, t)` of its map, form a smooth map from `ℝ × ℝ` to the bundle of
@@ -479,14 +477,14 @@ theorem contMDiff_loop_coe [I.Boundaryless] (j : Fin (x.domain.length + 2)) :
 /-- At `s → -∞` the map of the cylinder `i` converges, jointly in `t`, to the loop of `γ i`. -/
 theorem tendsto_cylinderMap_atBot (i : Fin (x.domain.length + 1)) (t : unitInterval) :
     Tendsto (x.cylinderMap i) (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 ((x.loop i.castSucc).toLoop t)) := by
-  rw [cylinderMap_def, loop_def]
+  rw [loop_def]
   exact x.tendsto_atBot i t
 
 /-- At `s → +∞` the map of the cylinder `i` converges, jointly in `t`, to the loop of
 `γ (i + 1)`. -/
 theorem tendsto_cylinderMap_atTop (i : Fin (x.domain.length + 1)) (t : unitInterval) :
     Tendsto (x.cylinderMap i) (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 ((x.loop i.succ).toLoop t)) := by
-  rw [cylinderMap_def, loop_def]
+  rw [loop_def]
   exact x.tendsto_atTop i t
 
 /-- At `s → ∞` the map of the cylinder `i` converges, jointly in `t`, to the orbit at its
