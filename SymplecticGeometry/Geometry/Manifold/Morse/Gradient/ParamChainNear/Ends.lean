@@ -335,7 +335,7 @@ theorem exists_homeomorph_brokenEndChains_eventually_exists_chainLevelPoints_eq
   have hnd' : ∀ j ≤ n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1)) := by
     rintro (_ | j) hj
     · exact hnd₁
-    · exact (hD.step j (by omega)).nondegenerate
+    · exact (hD.step j (by omega)).nondegenerate'
   -- The neighbourhood theorem of the chains of the ends, at the exit vector `v₀` of the record.
   have hnbhd (v₀ : (D.B n).unstable) (hv₀r : v₀ ∈ closedBall 0 (r' n))
       (hb : ht.IsBrokenChainRecord y₀ (ι y₀) v₀ lv (cond bs (D.c 1) xs)

@@ -10,11 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.Unit
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndEnergy
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.PeriodicFamily
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
-import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
-import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
-import TauCeti.Geometry.Symplectic.Floer.Chart
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
-import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 
 /-!
 # A Floer half-cylinder read in a periodic family of Darboux charts
@@ -40,9 +36,8 @@ The proof assembles results of the library: the inversion of the chart family al
 `SymplecticGeometry.exists_contDiffOn_eq_apply_of_tendsto_atTop`; Floer's equation and the energy
 density in the charts, `SymplecticGeometry.Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff`
 and `SymplecticGeometry.Floer.floerEnergyDensity_loopChart`; the finite energy of the end,
-`SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc`, applied as in the proof
-of `SymplecticGeometry.Floer.tendstoLoopC1_of_floer_of_tendsto_orbit_atTop`; and the structure at
-`0`, `SymplecticGeometry.IsUnitaryLoopFrame.transport_symm_apply_eq_I_smul`.
+`SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames`; and the structure
+at `0`, `SymplecticGeometry.IsUnitaryLoopFrame.transport_symm_apply_eq_I_smul`.
 
 ## References
 
@@ -111,7 +106,6 @@ theorem exists_loopChart_floer_of_tendsto_orbit_atTop
       ∀ t, ∀ hinv : (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) 0).IsInvertible, ∀ w : F,
         (J₀.almostComplexStructureAt (κ (t, 0))).transport
           hinv.toContinuousLinearEquiv.toLinearEquiv.symm w = Complex.I • w := by
-  have hn := hω.isNondegenerate
   have hρ : 0 < ρ := hr.trans_le hrρ
   -- each `κ t` has invertible differential on the ball, being symplectic between spaces of the
   -- same dimension
@@ -150,17 +144,8 @@ theorem exists_loopChart_floer_of_tendsto_orbit_atTop
       hκω hσ (hvU (s, t) (ha s hs)) (hvd (s, t) (ha s hs)) (hHd _ _)
       (H' := fun t x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x) EventuallyEq.rfl _).1 hJ
   · -- the energy of `v` is that of `u`, finite by the convergence to the orbit
-    have hXt : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 2 (fun r : ℝ × M ↦
-        (⟨r.2, ω.hamiltonianVectorField (H r.1) r.2⟩ : TangentBundle I M)) :=
-      hn.contMDiff_hamiltonianVectorField_uncurry (by simp) (hH.of_le (by simp))
-    have hE := integrableOn_floerEnergyDensity_Ici_prod_Icc hω hHper
-      (fun _ ↦ hH.curry_right.of_le (by simp))
-      (isCompleteVectorField_timeDependentSuspensionField_of_compactSpace (hXt.of_le one_le_two))
-      hXt (fun α ↦ (Floer.contDiffOn_almostComplexInChartAt_const J₀ α
-        (n := 0)).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
-      (fun _ _ y ↦ hn.tames_iff.1 hJ₀ y) (hu.of_le (by simp)) hu1 (s₀ := a₁)
-      (fun s hs t _ ↦ ha₁ s hs t) γ
-      (tendsto_cylinderLoops_of_forall_tendsto hu.continuous fun t ↦ by simpa using hlim t)
+    have hE := integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames hω hH hHper hJ₀ hu hu1
+      (s₀ := a₁) ha₁ γ hlim
     refine (hE.mono_set (prod_mono (Ioi_subset_Ici (le_max_right _ _)) subset_rfl)).congr_fun
       ?_ (measurableSet_Ioi.prod measurableSet_Icc)
     rintro ⟨s, t⟩ ⟨hs, -⟩

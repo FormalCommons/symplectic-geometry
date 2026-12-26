@@ -5,13 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BoxTransition
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerStep
 public import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Analysis.Normed.Module.BoundedComplement
 import SymplecticGeometry.Analysis.Normed.Operator.ArrowCongr
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerStep
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Derivative
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 import SymplecticGeometry.LinearAlgebra.Prod
@@ -64,6 +62,8 @@ This is the step of the λ-lemma that follows tangent spaces along an orbit
 
 ## Main results
 
+* `SymplecticGeometry.NegGradientBoxChart.IsSaddlePair`: the hypotheses on the critical points
+  `c`, `c'` and on the box charts `B`, `B'` under which the bound holds.
 * `SymplecticGeometry.exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow`: once
   the orbit reads in a box of `B'` on its stable axis, a graph of slope at most `R` in `V_{T₀}`
   gives, at every later time `T`, a graph in `V_T` over `ker B'.P` whose norm is bounded
@@ -91,6 +91,30 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [CompactSpace M] [T2Space M]
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ}
+
+namespace NegGradientBoxChart
+
+variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c c' : M}
+
+/-- **A transition from box `c` into the box of a saddle `c'`.** For box charts `B` at `c` and
+`B'` at `c'` and radii `ρ`, `ρ'`: the charts read the unstable set of `c` and the stable set of
+`c'` on the closed balls of radii `ρ` and `ρ'` (`NegGradientBoxChart.ReadsInvariantSets`),
+`c` and `c'` are critical points of `f`, `c'` is nondegenerate of Morse index neither `0` nor
+`finrank ℝ E`, and `ρ' > 0`.
+
+These are the hypotheses on the critical points and the charts in
+`SymplecticGeometry.exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow` and
+`SymplecticGeometry.exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow`. -/
+structure IsSaddlePair (B : NegGradientBoxChart g hf c) (B' : NegGradientBoxChart g hf c')
+    (ρ ρ' : ℝ) : Prop extends B.ReadsInvariantSets B' ρ ρ' where
+  mfderiv_eq_zero : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c = 0
+  mfderiv_eq_zero' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c' = 0
+  nondegenerate' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c'
+  index_pos' : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c'
+  index_lt' : manifoldMorseIndex 𝓘(ℝ, E) f c' < Module.finrank ℝ E
+  ρ'_pos : 0 < ρ'
+
+end NegGradientBoxChart
 
 /-- **Graphs of bounded slope propagate along the orbit into the next box.** Let `z₁` lie in the
 target of the chart of the box chart `B` and let `W` be a subspace of the model space. Let `R` be
@@ -187,9 +211,9 @@ gradient of `f` be Morse–Smale, `c` and `c'` critical points with box charts `
 `c'` nondegenerate of Morse index neither `0` nor `finrank ℝ E`. Let `ρ` and `ρ' > 0` be radii
 such that the closed balls of these radii lie in the targets of `B.q` and `B'.q`, and, read in
 these charts, the unstable set of `c` is `ker B.P` on the first ball and the stable set of `c'` is
-`range B'.P` on the second. Let `z ∈ B.unstable` have reading `z₁ = B.unstableEquivKer z` of norm
-less than `ρ`, and let the orbit of `B.q.symm z₁` under the negative gradient flow `φ` tend to
-`c'`.
+`range B'.P` on the second: these hypotheses form `NegGradientBoxChart.IsSaddlePair`. Let
+`z ∈ B.unstable` have reading `z₁ = B.unstableEquivKer z` of norm less than `ρ`, and let the
+orbit of `B.q.symm z₁` under the negative gradient flow `φ` tend to `c'`.
 
 For a time `T`, let `V_T` be the image of `ker B.P` under the derivative at `z₁` of
 `B'.q ∘ φ T ∘ B.q.symm`, read in `range B'.P × ker B'.P`. Then there are `K` and `T₀` such that
@@ -199,17 +223,8 @@ for every `T ≥ T₀` the point `φ T (B.q.symm z₁)` lies in the source of `B
 norm at most `K`. -/
 theorem exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow
     (hMS : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c c' : M}
-    (hc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c = 0) (hc' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c' = 0)
-    (hnd' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c')
-    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c')
-    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c' < Module.finrank ℝ E)
     (B : NegGradientBoxChart g hf c) (B' : NegGradientBoxChart g hf c') {ρ ρ' : ℝ}
-    (hρ' : 0 < ρ') (hρq : closedBall (0 : E) ρ ⊆ B.q.target)
-    (hU : ∀ w ∈ closedBall (0 : E) ρ,
-      (B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c ↔ B.P w = 0))
-    (hρq' : closedBall (0 : E) ρ' ⊆ B'.q.target)
-    (hS' : ∀ w ∈ closedBall (0 : E) ρ',
-      (B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range B'.P))
+    (hB : B.IsSaddlePair B' ρ ρ')
     {z : B.unstable} (hzρ : ‖(B.unstableEquivKer z : E)‖ < ρ)
     (hz : Tendsto (fun t ↦ negGradientFlow g hf t (B.q.symm (B.unstableEquivKer z))) atTop
       (𝓝 c')) :
@@ -224,6 +239,7 @@ theorem exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow
           (∀ w, σ w ∈ C ∧ (σ w, w) ∈ B.transportedTangent B' T (B.unstableEquivKer z)) ∧
           ‖σ‖₊ ≤ K := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨⟨hρq, hU, hρq', hS'⟩, hc, hc', hnd', hind, hind', hρ'⟩ := hB
   set φ := negGradientFlow g hf
   set z₁ : E := (B.unstableEquivKer z : E)
   set W := LinearMap.ker (B.P : E →ₗ[ℝ] E)
@@ -296,18 +312,8 @@ So `L'` is chosen before `T`, and hence before the radius of box `c'`, which onl
 theorem exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (hMS : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c c' : M}
-    (hc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c = 0) (hc' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c' = 0)
-    (hnd' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c')
-    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c')
-    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c' < Module.finrank ℝ E)
     (B : NegGradientBoxChart g hf c) (B' : NegGradientBoxChart g hf c') {ρ ρ' : ℝ}
-    (hρ' : 0 < ρ')
-    (hρq : closedBall (0 : E) ρ ⊆ B.q.target)
-    (hU : ∀ w ∈ closedBall (0 : E) ρ,
-      (B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c ↔ B.P w = 0))
-    (hρq' : closedBall (0 : E) ρ' ⊆ B'.q.target)
-    (hS' : ∀ w ∈ closedBall (0 : E) ρ',
-      (B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range B'.P))
+    (hB : B.IsSaddlePair B' ρ ρ')
     {δ ρ₀ T₀ : ℝ} {X : Type*} [TopologicalSpace X] {Q : Set X} {γ : X → B.unstable → B.stable}
     {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {h : X → ℝ → B.unstable → B.stable}
     (hsmall : EventuallyFlatOn (𝓝[≥] 0) Q (fun τ p ↦ h p τ) (closedBall 0 δ))
@@ -386,7 +392,7 @@ theorem exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow
         ∃ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) (min δ₁ δ₁''),
           ∃ u ∈ closedBall (0 : B'.unstable) (min δ₂ ρ''), ν τ p s u = v) := by
   obtain ⟨K, T₂, hK⟩ := exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow g hMS hf
-    hc hc' hnd' hind hind' B B' hρ' hρq hU hρq' hS' hzρ hz
+    B B' hB hzρ hz
   set eS := (B'.stableEquivRange.symm : LinearMap.range (B'.P : E →ₗ[ℝ] E) →L[ℝ] B'.stable)
   set eU := (B'.unstableEquivKer : B'.unstable →L[ℝ] LinearMap.ker (B'.P : E →ₗ[ℝ] E))
   refine ⟨‖eS‖₊ * K * ‖eU‖₊ + 1, T₂, ?_, fun T hT₂ ↦ ?_⟩
@@ -397,8 +403,9 @@ theorem exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow
   refine ⟨hsrc, hlt, hmem, fun {z'} hz' hPz' hT Ψ hΨ V hV ↦ ?_⟩
   subst hV
   obtain ⟨σ, hσ, H⟩ :=
-    exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hc hc' B B' hρq hU hρq'
-      hS' hsmall hjoint hexit hzδ hzρ hz' hPz' hT hΨ rfl hC
+    exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hB.mfderiv_eq_zero
+      hB.mfderiv_eq_zero' B B' hB.toReadsInvariantSets hsmall hjoint hexit
+      hzδ hzρ hz' hPz' hT hΨ rfl hC
   -- Both `σ` and `σ'` have values in `C` and graph in `V_T`, which is transverse to the first
   -- factor as it contains a graph, so they agree.
   have hσσ : σ = σ' := ContinuousLinearMap.coe_injective <|
