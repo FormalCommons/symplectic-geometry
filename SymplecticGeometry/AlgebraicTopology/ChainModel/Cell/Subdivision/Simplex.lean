@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Basic
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.Basic
 import SymplecticGeometry.Data.Finset.Flag
 
