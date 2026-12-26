@@ -109,7 +109,6 @@ theorem contMDiff_floerLinearization {k : WithTop ℕ∞} [ENat.LEInfty k] (Φ :
   have hKt := (σ.contMDiff_uncurry_hamiltonianVectorField_flowLineHamiltonian
     (x.flowLine i)).of_le hk
   have hξ := (Φ.contMDiff a).of_le hk
-  rw [PreTrajectory.cylinderMap_def] at hξ
   exact ω.contMDiff_floerLinearization_tangentBundle cov hJ
     ((ω.contMDiff_hamiltonianVectorField_const 0).comp contMDiff_snd) hKt hξ
 
@@ -124,20 +123,9 @@ theorem contDiff_zeroOrderCoeff {k : WithTop ℕ∞} [ENat.LEInfty k] (Φ : x.Cy
   have hk : k ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := ENat.LEInfty.out
   refine contDiff_clm_apply_iff.2 fun a ↦ ?_
   have hξ := (Φ.contMDiff a).of_le hk
-  rw [PreTrajectory.cylinderMap_def] at hξ
-  -- `contMDiff_floerLinearization` and `contMDiff_cylinderFrozenDeriv_apply` give their fields
-  -- over `fun z ↦ x.u (x.domain.cylinderPoint i z)`, while `contDiff_toEquiv_symm_apply` asks for
-  -- fields over `x.cylinderMap i`, whose body this file does not see; generalizing the map
-  -- moves them from one to the other.
-  have hread : ∀ f : ℝ × ℝ → M, x.cylinderMap i = f → ∀ V : ∀ z, TangentSpace I (f z),
-      (ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent k fun z ↦ (⟨f z, V z⟩ : TangentBundle I M)) →
-        ContDiff ℝ k fun z ↦ (Φ.toEquiv z).symm (V z) := by
-    rintro f rfl V hV
-    exact Φ.contDiff_toEquiv_symm_apply hk hV
   simp only [zeroOrderCoeff_apply]
-  convert (hread _ (PreTrajectory.cylinderMap_def _ i) _ (Φ.contMDiff_floerLinearization cov a)).add
-    (hread _ (PreTrajectory.cylinderMap_def _ i) _
-      (x.contMDiff_cylinderFrozenDeriv_apply i cov hξ)) using 1
+  convert (Φ.contDiff_toEquiv_symm_apply hk (Φ.contMDiff_floerLinearization cov a)).add
+    (Φ.contDiff_toEquiv_symm_apply hk (x.contMDiff_cylinderFrozenDeriv_apply i cov hξ)) using 1
   exact funext fun z ↦ map_add _ _ _
 
 /-- **The coefficient field of a frame for a `C^k` connection is `C^k`**, for `k ≤ ∞`, as a map

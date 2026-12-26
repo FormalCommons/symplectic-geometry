@@ -558,9 +558,8 @@ theorem continuous_inverse_comp_cylinderFiniteTerm :
   refine continuous_clm_apply.2 fun Q ↦ ?_
   simp only [ContinuousLinearMap.comp_apply, ← Φ.coe_toEquiv, ContinuousLinearMap.inverse_equiv,
     ContinuousLinearEquiv.coe_coe]
-  exact Φ.continuous_toEquiv_symm_apply (V := fun z ↦ x.cylinderFiniteTerm w i z Q)
-    ((x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q).continuous.congr fun z ↦
-      by rw [PreTrajectory.cylinderMap_def])
+  exact Φ.continuous_toEquiv_symm_apply
+    (x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q).continuous
 
 /-- For a continuous weight `κ`, the weighted term of finite rank as an operator-valued section,
 `z ↦ e^{κ(s)} (Φ z)⁻¹ ∘ x.cylinderFiniteTerm w i z`, lies in every `Lᵖ` of the strip: it is

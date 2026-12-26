@@ -125,18 +125,21 @@ theorem tendsto_toEquiv_symm_apply {l : Filter ℝ} {J : SmoothAlmostComplexStru
     {γ : ℝ → M} {ψ : ℝ → F →L[ℝ] E} (hψ : IsUnitaryLoopFrame ω J γ ψ)
     (hl : ∀ a, TendstoLoopC1 I.tangent
       (fun z ↦ (⟨x.cylinderMap i z, Φ z a⟩ : TangentBundle I M)) (fun t ↦ ⟨γ t, ψ t a⟩) l)
-    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.cylinderMap i z)} {t₀ : ℝ} {w : F}
-    (hV : Tendsto (fun z ↦ (⟨x.cylinderMap i z, V z⟩ : TangentBundle I M)) (l ×ˢ 𝓝 t₀)
-      (𝓝 ⟨γ t₀, ψ t₀ w⟩)) :
+    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
+    {t₀ : ℝ} {w : F}
+    (hV : Tendsto (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), V z⟩ : TangentBundle I M))
+      (l ×ˢ 𝓝 t₀) (𝓝 ⟨γ t₀, ψ t₀ w⟩)) :
     Tendsto (fun z ↦ (Φ.toEquiv z).symm (V z)) (l ×ˢ 𝓝 t₀) (𝓝 w) := by
   have := Φ.finiteDimensional
   have hψ₀ := hψ.isInvertible t₀
-  have hA (v : F) : Tendsto (fun z ↦ (⟨x.cylinderMap i z, Φ.toEquiv z v⟩ : TangentBundle I M))
+  have hA (v : F) : Tendsto
+      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ.toEquiv z v⟩ : TangentBundle I M))
       (l ×ˢ 𝓝 t₀) (𝓝 ⟨γ t₀, hψ₀.toContinuousLinearEquiv v⟩) := by
     rw [hψ₀.toContinuousLinearEquiv_apply]
+    have h := (hl v).tendsto (t₀ := t₀) (hψ.continuous v).continuousAt
+    rw [PreTrajectory.cylinderMap_def] at h
     -- `Φ.toEquiv z v` is `Φ z v`, with the fibre written `TangentSpace I _` rather than `E`.
-    exact ((hl v).tendsto (hψ.continuous v).continuousAt).congr
-      fun z ↦ congrArg (Bundle.TotalSpace.mk _) (Φ.toEquiv_apply z v).symm
+    exact h.congr fun z ↦ congrArg (Bundle.TotalSpace.mk _) (Φ.toEquiv_apply z v).symm
   have h := Bundle.tendsto_continuousLinearEquiv_symm_apply hA hV
   rw [← hψ₀.toContinuousLinearEquiv_apply w] at h
   exact h.trans_eq (congrArg 𝓝 (hψ₀.toContinuousLinearEquiv.symm_apply_apply w))
@@ -144,10 +147,11 @@ theorem tendsto_toEquiv_symm_apply {l : Filter ℝ} {J : SmoothAlmostComplexStru
 /-- **Coordinates in a frame near `-∞`.** If a vector field `V` along the cylinder tends in the
 tangent bundle to `ψ t₀ w`, jointly as `s → -∞` and `t → t₀`, for the limit frame
 `ψ = Φ.limitFrameAtBot`, then its coordinates `(Φ z)⁻¹ (V z)` in the frame tend to `w`. -/
-theorem tendsto_toEquiv_symm_apply_atBot {V : ∀ z : ℝ × ℝ, TangentSpace I (x.cylinderMap i z)}
+theorem tendsto_toEquiv_symm_apply_atBot
+    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
     {t₀ : ℝ} {w : F}
-    (hV : Tendsto (fun z ↦ (⟨x.cylinderMap i z, V z⟩ : TangentBundle I M)) (atBot ×ˢ 𝓝 t₀)
-      (𝓝 ⟨(x.orbit i.castSucc).2.val t₀, Φ.limitFrameAtBot t₀ w⟩)) :
+    (hV : Tendsto (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), V z⟩ : TangentBundle I M))
+      (atBot ×ˢ 𝓝 t₀) (𝓝 ⟨(x.orbit i.castSucc).2.val t₀, Φ.limitFrameAtBot t₀ w⟩)) :
     Tendsto (fun z ↦ (Φ.toEquiv z).symm (V z)) (atBot ×ˢ 𝓝 t₀) (𝓝 w) :=
   Φ.tendsto_toEquiv_symm_apply Φ.isUnitaryLoopFrame_limitFrameAtBot
     Φ.tendstoLoopC1_limitFrameAtBot hV
@@ -155,10 +159,11 @@ theorem tendsto_toEquiv_symm_apply_atBot {V : ∀ z : ℝ × ℝ, TangentSpace I
 /-- **Coordinates in a frame near `+∞`.** If a vector field `V` along the cylinder tends in the
 tangent bundle to `ψ t₀ w`, jointly as `s → +∞` and `t → t₀`, for the limit frame
 `ψ = Φ.limitFrameAtTop`, then its coordinates `(Φ z)⁻¹ (V z)` in the frame tend to `w`. -/
-theorem tendsto_toEquiv_symm_apply_atTop {V : ∀ z : ℝ × ℝ, TangentSpace I (x.cylinderMap i z)}
+theorem tendsto_toEquiv_symm_apply_atTop
+    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
     {t₀ : ℝ} {w : F}
-    (hV : Tendsto (fun z ↦ (⟨x.cylinderMap i z, V z⟩ : TangentBundle I M)) (atTop ×ˢ 𝓝 t₀)
-      (𝓝 ⟨(x.orbit i.succ).2.val t₀, Φ.limitFrameAtTop t₀ w⟩)) :
+    (hV : Tendsto (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), V z⟩ : TangentBundle I M))
+      (atTop ×ˢ 𝓝 t₀) (𝓝 ⟨(x.orbit i.succ).2.val t₀, Φ.limitFrameAtTop t₀ w⟩)) :
     Tendsto (fun z ↦ (Φ.toEquiv z).symm (V z)) (atTop ×ˢ 𝓝 t₀) (𝓝 w) :=
   Φ.tendsto_toEquiv_symm_apply Φ.isUnitaryLoopFrame_limitFrameAtTop
     Φ.tendstoLoopC1_limitFrameAtTop hV
@@ -172,9 +177,9 @@ theorem tendsto_toEquiv_symm_apply_prod_top {l : Filter ℝ} {J : SmoothAlmostCo
     {γ : ℝ → M} {ψ : ℝ → F →L[ℝ] E} (hψ : IsUnitaryLoopFrame ω J γ ψ)
     (hl : ∀ a, TendstoLoopC1 I.tangent
       (fun z ↦ (⟨x.cylinderMap i z, Φ z a⟩ : TangentBundle I M)) (fun t ↦ ⟨γ t, ψ t a⟩) l)
-    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.cylinderMap i z)}
-    (hV : Tendsto (fun z ↦ (⟨x.cylinderMap i z, V z⟩ : TangentBundle I M)) (l ×ˢ ⊤)
-      (𝓝ˢ (Set.range (Bundle.zeroSection E (TangentSpace I)))))
+    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
+    (hV : Tendsto (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), V z⟩ : TangentBundle I M))
+      (l ×ˢ ⊤) (𝓝ˢ (Set.range (Bundle.zeroSection E (TangentSpace I)))))
     (hper : ∀ z : ℝ × ℝ,
       (Φ.toEquiv (z.1, z.2 + 1)).symm (V (z.1, z.2 + 1)) = (Φ.toEquiv z).symm (V z)) :
     Tendsto (fun z ↦ (Φ.toEquiv z).symm (V z)) (l ×ˢ ⊤) (𝓝 0) := by
@@ -184,6 +189,7 @@ theorem tendsto_toEquiv_symm_apply_prod_top {l : Filter ℝ} {J : SmoothAlmostCo
   have hb : Tendsto (fun z ↦ x.cylinderMap i z) (l ×ˢ 𝓝 t₀) (𝓝 (γ t₀)) :=
     (FiberBundle.continuous_proj E (TangentSpace I)).continuousAt.tendsto.comp
       ((hl 0).tendsto (hψ.continuous 0).continuousAt)
+  rw [PreTrajectory.cylinderMap_def] at hb
   rw [map_zero]
   exact (tendsto_inf.2 ⟨hV.mono_left (prod_mono le_rfl le_top),
     (tendsto_comap_iff (g := Bundle.TotalSpace.proj)).2 hb⟩).mono_right
@@ -195,8 +201,9 @@ theorem tendsto_toEquiv_symm_apply_prod_top {l : Filter ℝ} {J : SmoothAlmostCo
 field `V` along the cylinder tends to the zero section of `TM` as `|s| → ∞`, and its coordinates
 in the frame have period one in `t`, then these coordinates tend to `0` as `|s| → ∞`, uniformly
 in `t`. -/
-theorem tendsto_toEquiv_symm_apply_zero {V : ∀ z : ℝ × ℝ, TangentSpace I (x.cylinderMap i z)}
-    (hV : Tendsto (fun z ↦ (⟨x.cylinderMap i z, V z⟩ : TangentBundle I M))
+theorem tendsto_toEquiv_symm_apply_zero
+    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
+    (hV : Tendsto (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), V z⟩ : TangentBundle I M))
       (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop)
       (𝓝ˢ (Set.range (Bundle.zeroSection E (TangentSpace I)))))
     (hper : ∀ z : ℝ × ℝ,
@@ -240,7 +247,7 @@ theorem tendsto_zeroOrderCoeff {l : Filter ℝ} {v : Fin (n + 1)} {γ : ℝ → 
   refine ContinuousLinearMap.tendsto_pointwise_iff_tendsto_of_finiteDimensional.1 fun a ↦ ?_
   have hξ := (Φ.contMDiff a).of_le (m := 1) (by simp)
   have hla := hl a
-  rw [PreTrajectory.cylinderMap_def] at hξ hla
+  rw [PreTrajectory.cylinderMap_def] at hla
   have hD := hla.tendsto_floerLinearization ω cov (t₀ := t₀)
     (J := fun _ y ↦ (σ.vertexJ v).toEndomorphism y)
     (J' := fun _ y ↦ (σ.vertexJ v).toEndomorphism y)
@@ -253,19 +260,10 @@ theorem tendsto_zeroOrderCoeff {l : Filter ℝ} {v : Fin (n + 1)} {γ : ℝ → 
     ((σ.contMDiff_hamiltonianVectorField_neg_vertexH _).of_le (by simp))
     (.of_forall fun _ ↦ rfl) (.of_forall fun _ ↦ rfl) (.of_forall fun _ ↦ rfl)
   rw [hstat a] at hD
-  -- The coordinates in the frame of the fields of `hD` lie over `x.cylinderMap i`, whose body this
-  -- file does not see; generalizing the map moves the fields onto it.
-  have hread : ∀ f : ℝ × ℝ → M, x.cylinderMap i = f → ∀ V : ∀ z, TangentSpace I (f z),
-      Tendsto (fun z ↦ (⟨f z, V z⟩ : TangentBundle I M)) (l ×ˢ 𝓝 t₀)
-        (𝓝 ⟨γ t₀, ψ t₀ (-(Complex.I • T a))⟩) →
-        Tendsto (fun z ↦ (Φ.toEquiv z).symm (V z)) (l ×ˢ 𝓝 t₀)
-          (𝓝 (-(Complex.I • T a))) := by
-    rintro f rfl V hV
-    exact Φ.tendsto_toEquiv_symm_apply hψ hl hV
   have he : (-(Complex.I • ContinuousLinearMap.id ℝ F) ∘L T) a = -(Complex.I • T a) := by
     simp
   rw [he]
-  refine (hread _ (PreTrajectory.cylinderMap_def _ i) _ hD).congr' ?_
+  refine (Φ.tendsto_toEquiv_symm_apply hψ hl hD).congr' ?_
   filter_upwards [heq.prod_inl (𝓝 t₀)] with z hz
   exact (hz z.2 a).symm
 

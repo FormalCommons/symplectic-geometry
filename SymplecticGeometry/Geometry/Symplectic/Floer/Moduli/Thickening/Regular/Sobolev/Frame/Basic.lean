@@ -172,11 +172,14 @@ theorem isInvertible (z : ℝ × ℝ) : (Φ z).IsInvertible := by
   rw [← toFun_eq_coe]
   exact Φ.isInvertible' z
 
-/-- A frame is smooth as a map into the tangent bundle on each vector. -/
+/-- A frame is smooth as a map into the tangent bundle on each vector. The base points are
+written `x.u (x.domain.cylinderPoint i z)` rather than `x.cylinderMap i z`, as in the vector
+fields along the cylinder that are built from `x` and that the frame reads. -/
 theorem contMDiff (v : F) : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞)
-    fun z ↦ (⟨x.cylinderMap i z, Φ z v⟩ : TangentBundle I M) := by
-  rw [← toFun_eq_coe]
-  exact Φ.contMDiff' v
+    fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M) := by
+  have h := Φ.contMDiff' v
+  rw [PreTrajectory.cylinderMap_def] at h
+  rwa [← toFun_eq_coe]
 
 /-- A frame has period one in `t`. -/
 @[simp]
@@ -242,8 +245,9 @@ theorem finiteDimensional (Φ : x.CylinderFrame i F) : FiniteDimensional ℝ F :
 /-- **A frame reads continuous vector fields continuously.** For a vector field `V` along the
 cylinder, continuous as a map into the tangent bundle, the coordinates `(Φ z)⁻¹ (V z) ∈ F` of `V`
 in the frame are continuous in `z`. -/
-theorem continuous_toEquiv_symm_apply {V : ∀ z : ℝ × ℝ, TangentSpace I (x.cylinderMap i z)}
-    (hV : Continuous fun z ↦ (⟨x.cylinderMap i z, V z⟩ : TangentBundle I M)) :
+theorem continuous_toEquiv_symm_apply
+    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
+    (hV : Continuous fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), V z⟩ : TangentBundle I M)) :
     Continuous fun z ↦ (Φ.toEquiv z).symm (V z) := by
   have := Φ.finiteDimensional
   refine continuous_iff_continuousAt.2 fun z₀ ↦ Bundle.continuousAt_continuousLinearEquiv_symm_apply
@@ -256,9 +260,9 @@ theorem continuous_toEquiv_symm_apply {V : ∀ z : ℝ × ℝ, TangentSpace I (x
 that is `C^n` as a map into the tangent bundle, for some `n ≤ ∞`, the coordinates
 `(Φ z)⁻¹ (V z) ∈ F` of `V` in the frame are `C^n` in `z`. -/
 theorem contDiff_toEquiv_symm_apply {n : WithTop ℕ∞} (hn : n ≤ (⊤ : ℕ∞))
-    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.cylinderMap i z)}
+    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
     (hV : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent n
-      fun z ↦ (⟨x.cylinderMap i z, V z⟩ : TangentBundle I M)) :
+      fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), V z⟩ : TangentBundle I M)) :
     ContDiff ℝ n fun z ↦ (Φ.toEquiv z).symm (V z) := by
   have := Φ.finiteDimensional
   refine contDiff_iff_contDiffAt.2 fun z₀ ↦
@@ -278,7 +282,6 @@ theorem differentiableAt_sectionCoord_fst (v : F) (z : ℝ × ℝ) :
     (contDiff_id.prodMk (contDiff_const (c := z.2))).contMDiff).mdifferentiableAt (x := z.1)
       (by simp)
   simp only [Function.comp_def, id_eq] at h
-  rw [PreTrajectory.cylinderMap_def] at h
   exact differentiableAt_sectionCoord _ _ h (FiberBundle.mem_baseSet_trivializationAt' _)
 
 /-- Along the line of fixed `s` through `z`, a frame applied to a fixed vector has differentiable
@@ -291,7 +294,6 @@ theorem differentiableAt_sectionCoord_snd (v : F) (z : ℝ × ℝ) :
     ((contDiff_const (c := z.1)).prodMk contDiff_id).contMDiff).mdifferentiableAt (x := z.2)
       (by simp)
   simp only [Function.comp_def, id_eq] at h
-  rw [PreTrajectory.cylinderMap_def] at h
   exact differentiableAt_sectionCoord _ _ h (FiberBundle.mem_baseSet_trivializationAt' _)
 
 /-! ### The limits at the ends -/
