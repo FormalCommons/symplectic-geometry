@@ -1562,10 +1562,104 @@ solutions of the linear equation.
   the tame structure, whose real part is the symmetrization of
   $\omega(\cdot,J\cdot)$. Where the structure is compatible, for
   `R ≤ |z.1|`, that metric has imaginary part `ω`, so the frame is
-  unitary for `ω` there. The frames converge at the ends because `∂ₛu`
-  and its first derivatives decay exponentially there, in the charts
-  `extChartAt` at the points of the orbit (`Sobolev/EndDecay.lean`, in
-  *Decay of the cylinder maps at the ends*, below).
+  unitary for `ω` there. The limits at the ends do not come from the
+  transport: the limit of a transported frame is a loop whose `k`-th
+  derivative in `t` needs every `∂ₜᵏ∂ₛu` to be integrable in `s`, while
+  `IsUnitaryLoopFrame` asks for a smooth loop. So, before it is
+  normalized, the complex frame `Φ = x.cylinderComplexFrame i hdim` is
+  changed near each end into one that is there a smooth function of `t`
+  and of the point of `x.u` read in a periodic chart along the orbit;
+  its limit is the value of that function on the orbit. This needs no
+  decay of `u` beyond `C¹` convergence in the chart. At `+∞` (at `-∞` the
+  same, with `s ↦ -s`):
+  - *The chart.* From `Floer.exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`
+    (`Floer/ExponentialDecay/HalfCylinder.lean`) for the data of the
+    vertex: `ρ > 0`, a loop of unitary frames `ψ` along the orbit `γ`,
+    `κ : ℝ × F → M` smooth on `univ ×ˢ ball 0 ρ` and periodic in `t`,
+    with `κ (t, 0) = γ t`, `d κ_t (0) = ψ t` and `d κ_t` invertible on the
+    ball, and `a` and `v` with `x.cylinderMap i (s, t) = κ (t, v (s, t))`
+    for `s > a`, `v` smooth there and periodic in `t`, and
+    `‖v‖ + ‖D v‖ → 0` uniformly in `t`. Write `J'_t (y)` for the structure
+    of the vertex pulled back along `κ t` at `y`
+    (`Floer.loopChartAlmostComplexStructure`, `LoopChartStructure.lean`),
+    smooth in `(t, y)` and equal to `Complex.I` at `y = 0`.
+  - *The change.* Take `S > a` past the times where the structure of the
+    flow line is that of the vertex, and
+    `r s = s - (s - S - 1) θ (s - S - 1)` with Mathlib's
+    `Real.smoothTransition` for `θ`, so that `r s = s` for `s ≤ S + 1`,
+    `r s = S + 1` for `s ≥ S + 2`, and `S + 1 ≤ r s ≤ s` in between. For
+    `s > S` put `B (s, t) = (d κ_t (v (r s, t)))⁻¹ ∘ Φ (r s, t)`, a map
+    `F →L[ℝ] F`, and `Φ' (s, t) = d κ_t (v (s, t)) ∘ C (s, t)`, with
+    `C (s, t)` the complex-linear part of `B (s, t)` from `Complex.I` to
+    `J'_t (v (s, t))` (Tau Ceti's
+    `TauCeti.complexLinearPartContinuousLinearMap`); for `s ≤ S` put
+    `Φ' = Φ`. For `S < s ≤ S + 1` both give `Φ`, since `B` is then
+    already complex linear, so `Φ'` is smooth; it is periodic and complex
+    linear for the structure of the flow line. As `B` is complex linear
+    into `J'_t (v (r s, t))`,
+    `C = ½ (1 - J'_t (v (s, t)) J'_t (v (r s, t))) B`, which is
+    invertible once `S` is large, both structures being then close to
+    `Complex.I`. For `s ≥ S + 2`, `Φ' (s, t) = G (t, v (s, t))` with
+    `G (t, y) = d κ_t (y) ∘ C_y (B (S + 2, t))`, `C_y` the complex-linear
+    part into `J'_t (y)`; for some `ρ' ∈ (0, ρ]`, `G` is invertible and
+    smooth into the tangent bundle on each vector on
+    `univ ×ˢ ball 0 ρ'`, and `‖v (s, t)‖ < ρ'` for `s ≥ S + 2`, if `S` is
+    large.
+  - *The normalization and the limit.* `x.cylinderUnitaryNormalization`
+    of `Φ'` (`Sobolev/Frame/Unitary.lean`) has the fields other than the
+    limits, as `x.cylinderUnitaryFrame` has them. For `s ≥ S + 2` it is
+    `Ĝ (t, v (s, t))`, with `Ĝ (t, y)` the unitary normalization
+    `Tames.unitaryNormalizationAt` of `G (t, y)` at `κ (t, y)` for the
+    structure of the vertex, smooth by
+    `SmoothTwoForm.contMDiffOn_unitaryNormalizationAt`. The limit is
+    `t ↦ Ĝ (t, 0)`: smooth, periodic, invertible since `G (t, 0)` is,
+    complex linear, and unitary for `ω` since the structure of the vertex
+    is compatible (`eval₂_unitaryNormalizationAt_of_invariant`), so a loop
+    of unitary frames. The points `(x.cylinderMap i z, Φ z w)` are
+    `K_w (t, v (s, t))` for `K_w (t, y) = (κ (t, y), Ĝ (t, y) w)`, and
+    their `C¹` convergence to `K_w (t, 0)` is the general lemma of
+    `LoopC1Comp.lean` below.
+
+  Files of this route, in build order:
+  - `Floer/Moduli/Limit/LoopC1Comp.lean`:
+    `Floer.tendstoLoopC1_comp_of_forall_eventually_norm_add_norm_fderiv_lt`.
+    For a manifold `N` modelled on `I'`, `K : ℝ × F → N` of class `C¹` on
+    `univ ×ˢ ball 0 ρ`, a filter `l` on `ℝ`, and `v : ℝ × ℝ → F` such that
+    for every `ε > 0`, eventually along `l`, for all `t`, `v` is
+    differentiable at `(s, t)` and `‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ < ε`:
+    `TendstoLoopC1 I' (fun z ↦ K (z.2, v z)) (fun t ↦ K (t, 0)) l`. In the
+    chart at `K (t₀, 0)` the derivative of `φ ∘ K` is uniformly continuous
+    on a compact neighbourhood of `(t₀, 0)`, and the chain rule bounds
+    `loopC1Dist` by its oscillation there plus a constant times
+    `‖v‖ + ‖D v‖`.
+  - `Floer/ExponentialDecay/HalfCylinder.lean`: the theorem of *The chart*
+    at `-∞`,
+    `Floer.exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot`,
+    by the reflection `(s, t) ↦ (-s, -t)` as
+    for the `loopC1Dist` statement there: `κ (t, y)`, `ψ t` and `v (s, t)`
+    are the reflected ones at `(-t, y)`, `-t` and `(-s, -t)`, and the
+    bound is `C exp (κ' s)` for `s < a`.
+  - `Sobolev/EndDecay.lean`: `ThickenedTrajectory.exists_loopChart_cylinderMap_atTop`
+    and `_atBot`, these two theorems for `x.cylinderMap i` and the data of
+    the vertex of each end, from the file's
+    `eventually_isComplexLinearMap_perturbedMFDeriv_atTop` and `_atBot`,
+    as its `C²` statements are derived.
+  - `Frame/EndForm.lean`: `ThickenedTrajectory.exists_complexFrame_eq_endForm`.
+    There is `Φ'` with the four properties of `x.cylinderComplexFrame`
+    that `Construction.lean` uses (invertible, smooth into the tangent
+    bundle on each vector, periodic, complex linear for the structure of
+    the flow line) and, at each end, chart data as above, `S`, `ρ'` and a
+    `G`, invertible, smooth into the tangent bundle on each vector on
+    `univ ×ˢ ball 0 ρ'` and periodic in `t`, with `G (t, 0)` complex
+    linear for the structure of the vertex at `γ t`, such that
+    `‖v (s, t)‖ < ρ'` and `Φ' (s, t) = G (t, v (s, t))` for `s ≥ S` (for
+    `s ≤ -S` at `-∞`).
+  - `Frame/EndLimit.lean`: for such a `Φ'`, its unitary normalization
+    along the cylinder has the limits that `exists_tendsto_atBot'` and
+    `exists_tendsto_atTop'` ask for, the loops `t ↦ Ĝ (t, 0)`.
+
+  The decay statements of `Sobolev/EndDecay.lean` are not used, and
+  `exists_alongCurve_cylinderComplexFrame_add_eq_zero` is not needed.
 - `Decay.lean`: linear exponential decay in a frame, the reading for
   `frameCoeff Φ` of a general statement that sits in a general Floer
   file, `Floer/ExponentialDecay/Linear.lean` (a folder of that name if it
@@ -1696,7 +1790,8 @@ Issues of the comparison, in build order:
 2. `Sobolev/SphereComparison.lean`. Needs nothing new.
 3. `Sobolev/Frame/Basic.lean`. Waits for 1.
 4. `Sobolev/FrameExists.lean`. Waits for 3 and for issue 5 of the decay at
-   the ends (`Sobolev/EndDecay.lean`); split again if it is large.
+   the ends (`Sobolev/EndDecay.lean`, which its route extends); split
+   along the files of its route, in their order.
 5. `Sobolev/Decay.lean`. Waits for 3.
 6. `Sobolev/Weighted.lean`. Waits for 2 and 5.
 7. `Sobolev/Fredholm.lean`. Waits for 6.
@@ -1706,10 +1801,11 @@ Issues of the comparison, in build order:
 #### Decay of the cylinder maps at the ends (`Sobolev/EndDecay.lean`)
 
 The convergence of the cylinder frames at the ends (`FrameExists.lean`,
-above) uses that `∂ₛu` and its first derivatives decay exponentially at
-the ends of each cylinder of a thickened trajectory `x`, uniformly in
-`t`. This subsection plans that decay, to first and to second order, in
-the charts in which the frames are read: the extended charts
+above) reads each end in the periodic charts of `HalfCylinder.lean`,
+below, and uses only the `C¹` convergence of `u` in them. This
+subsection plans the exponential decay of `∂ₛu` and its first
+derivatives at the ends of each cylinder of a thickened trajectory `x`,
+uniformly in `t`, to first and to second order, in the extended charts
 `extChartAt I (γ t₀)` at the points of the orbit `γ` of the end, the
 charts of `Floer.TendstoLoopC1` (`Limit/LoopC1Dist.lean`).
 
@@ -1796,10 +1892,10 @@ charts of `Floer.TendstoLoopC1` (`Limit/LoopC1Dist.lean`).
   derivatives, and Morrey's inequality for `p = 4`. The right-hand sides
   are linear in `ξ` and `Dξ`, so the rate of the first-order decay is
   kept.
-- **Pointwise decay.** The transport argument of #26239 would need only
-  that `sup_t |∂ₛu|` and `sup_t |∂ₜ∂ₛu|` be integrable in `s`, but the
-  pointwise bound costs one more application of the same estimate and
-  is what #26237 asks, so it is the statement.
+- **Pointwise decay.** A transport of the frames along the lines of fixed
+  `t` would need only that `sup_t |∂ₛu|` and `sup_t |∂ₜ∂ₛu|` be
+  integrable in `s`, but the pointwise bound costs one more application
+  of the same estimate and is what #26237 asks, so it is the statement.
 - **General theorems first.** The chart family is symplectic geometry,
   and the decay of a Floer half-cylinder at a nondegenerate orbit,
   to second order, is a theorem about Floer's equation on a closed
@@ -1914,7 +2010,7 @@ charts of `Floer.TendstoLoopC1` (`Limit/LoopC1Dist.lean`).
   `x.cylinderMap i` and the orbit `(x.orbit i.succ).2.val` at `+∞`,
   `(x.orbit i.castSucc).2.val` at `-∞`. In particular `∂ₛ`, `∂ₛ∂ₛ` and
   `∂ₜ∂ₛ` of `φ ∘ x.cylinderMap i` are at most `C exp (-κ |s|)` near each
-  end, which is what #26239 uses.
+  end.
 
 Issues of the decay at the ends, in build order:
 
@@ -1923,8 +2019,7 @@ Issues of the decay at the ends, in build order:
 2. `Floer/ExponentialDecay/SecondOrder.lean`. Needs nothing new.
 3. `Floer/ExponentialDecay/LoopChart.lean`. Waits for 1.
 4. `Floer/ExponentialDecay/HalfCylinder.lean`. Waits for 1, 2 and 3.
-5. `Sobolev/EndDecay.lean`. Waits for 4. The convergence of the frames
-   at the ends (#26239) waits for it.
+5. `Sobolev/EndDecay.lean`. Waits for 4.
 
 ### `GromovTopology.lean`: the Gromov topology
 
