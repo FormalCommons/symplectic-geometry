@@ -74,12 +74,13 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 trees of levels `SA z` and `SB z`, based at `zA z` and `zB z`, map to the levels of `T` by `fA z`
 and `fB z`, sending their roots to children of the root of `T`, the root of `SA z` to a level at
 `zA z`, keeping the points `T.w` of the other levels, and such that every child in `T` of an image
-level `fA z i` (or `fB z i`) is the image of a child of `i`. Let `p` take, at the images of the
-levels other than the roots, their centres `s'`, and at the images of the roots their composed
-centres `s + ε • s'`, inverted by `1 / ·` for `SB z`, these last tending to the points `T.w` of
-their images. Let `R l n y` read a point `y` of the Riemann sphere at the level `l` of `T`: in
-the affine chart at the root of `T`, and at `fA z i` and `fB z i` by the level coordinates of `i`
-of the reading of `y` in the affine chart and in the chart at `∞` respectively.
+level `fA z i` (or `fB z i`) is the image of a child of `i` (`BubbleLevelTree.IsChildCovering`).
+Let `p` take, at the images of the levels other than the roots, their centres `s'`, and at the
+images of the roots their composed centres `s + ε • s'`, inverted by `1 / ·` for `SB z`, these
+last tending to the points `T.w` of their images. Let `R l n y` read a point `y` of the Riemann
+sphere at the level `l` of `T`: in the affine chart at the root of `T`, and at `fA z i` and
+`fB z i` by the level coordinates of `i` of the reading of `y` in the affine chart and in the
+chart at `∞` respectively.
 
 Let points `y` along a subsequence `φ` that tends to `∞`, with a limit `v`, tend to a point `q`
 of `ℂ` at which no child of the root of `T` is found, `v` being the value of the root sphere of
@@ -105,12 +106,8 @@ theorem exists_level_or_neck
     (hrA : ∀ z, T.parent (fA z (SA z).root) = Option.some T.root)
     (hrB : ∀ z, T.parent (fB z (SB z).root) = Option.some T.root)
     (hwA : ∀ z, T.w (fA z (SA z).root) = zA z)
-    (hwA' : ∀ z, ∀ j ≠ (SA z).root, T.w (fA z j) = (SA z).w j)
-    (hwB' : ∀ z, ∀ j ≠ (SB z).root, T.w (fB z j) = (SB z).w j)
-    (hcA : ∀ z i c, T.parent c = Option.some (fA z i) →
-      ∃ j, (SA z).parent j = Option.some i ∧ c = fA z j)
-    (hcB : ∀ z i c, T.parent c = Option.some (fB z i) →
-      ∃ j, (SB z).parent j = Option.some i ∧ c = fB z j)
+    (hfA : ∀ z, T.IsChildCovering (SA z).toBubbleLevelTree (fA z))
+    (hfB : ∀ z, T.IsChildCovering (SB z).toBubbleLevelTree (fB z))
     {p : T.ι → ℕ → ℝ × ℝ}
     (hpA : ∀ z, ∀ j ≠ (SA z).root, p (fA z j) = (SA z).s' j)
     (hpA₀ : ∀ z ν, p (fA z (SA z).root) ν =
@@ -149,7 +146,7 @@ theorem exists_level_or_neck
   rcases h with ⟨q, hqT, hq, hv⟩ | ⟨z, hz, hL⟩ | ⟨z, hL, hc⟩
   · exact .inl ⟨T.root, equivRealProdCLM q, haff hq, hqT, by
       rwa [ContinuousLinearEquiv.symm_apply_apply]⟩
-  · rcases hL.exists_level_or_neck hφ (hwA' z) (hcA z) with
+  · rcases hL.exists_level_or_neck hφ (hfA z) with
       ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hv⟩
     · exact .inl ⟨fA z i, q, by simpa only [hRA] using hq, hqc, hv⟩
     · refine .inr ⟨fA z (SA z).root, T.root, hrA z, ?_, ?_, (htA₀ z).comp hφ, hv⟩
@@ -160,7 +157,7 @@ theorem exists_level_or_neck
       · simpa only [hRA, hw] using hi
       · simpa only [hRA, hpA z j hj₀] using hne
       · simpa only [hpA z j hj₀, hw] using hj
-  · rcases hL.exists_level_or_neck hφ (hwB' z) (hcB z) with
+  · rcases hL.exists_level_or_neck hφ (hfB z) with
       ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hv⟩
     · exact .inl ⟨fB z i, q, by simpa only [hRB] using hq, hqc, hv⟩
     · refine .inr ⟨fB z (SB z).root, T.root, hrB z, by simpa only [hR] using hc, ?_,
