@@ -216,8 +216,7 @@ theorem exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le
   set p : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → M :=
     fun q ↦ ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2
   have hp : Continuous p :=
-    continuous_snd.comp ((continuous_apply _).comp
-      (continuous_snd.comp (continuous_snd.comp (continuous_subtypeVal.comp hec))))
+    Chains.continuous_exit hec.subtypeVal _
   have hpq₀ : p q₀ = w j := hq₀
   have hpU : ∀ᶠ q in 𝓝 q₀, p q ∈ U := hp.continuousAt.preimage_mem_nhds (hpq₀ ▸ hU)
   have hR : Tendsto (fun q ↦ D.chainLevelPoints (e q : Chains M (n + 1)) lv
@@ -403,8 +402,7 @@ theorem exists_forall_norm_readStable_entrance_zero_sub_le
   set p : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → M :=
     fun q ↦ ((e q : Chains M (n + 1)).2.2 0).1
   have hp : Continuous p :=
-    continuous_fst.comp ((continuous_apply _).comp
-      (continuous_snd.comp (continuous_snd.comp (continuous_subtypeVal.comp hec))))
+    Chains.continuous_entrance hec.subtypeVal _
   have hpq₀ : p q₀ = e₀ := hq₀
   have hpU : ∀ᶠ q in 𝓝 q₀, p q ∈ U := hp.continuousAt.preimage_mem_nhds (hpq₀ ▸ hU)
   have hR : Tendsto (fun q ↦ D.chainLevelPoints (e q : Chains M (n + 1)) lv
@@ -491,8 +489,7 @@ theorem exists_forall_norm_readUnstable_exit_last_sub_le
   set p : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → M :=
     fun q ↦ ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2
   have hp : Continuous p :=
-    continuous_snd.comp ((continuous_apply _).comp
-      (continuous_snd.comp (continuous_snd.comp (continuous_subtypeVal.comp hec))))
+    Chains.continuous_exit hec.subtypeVal _
   have hpq₀ : p q₀ = o₀ := hq₀
   have hpU : ∀ᶠ q in 𝓝 q₀, p q ∈ U := hp.continuousAt.preimage_mem_nhds (hpq₀ ▸ hU)
   have hR : Tendsto (fun q ↦ D.chainLevelPoints (e q : Chains M (n + 1)) lv

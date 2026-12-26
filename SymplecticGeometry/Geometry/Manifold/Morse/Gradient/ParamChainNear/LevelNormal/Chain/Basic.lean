@@ -157,8 +157,7 @@ theorem eventually_levelNormalCoord_chainLevelPoints_eq
   set p : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → M :=
     fun q ↦ ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2
   have hp : Continuous p :=
-    continuous_snd.comp ((continuous_apply _).comp
-      (continuous_snd.comp (continuous_snd.comp (continuous_subtypeVal.comp hec))))
+    Chains.continuous_exit hec.subtypeVal _
   obtain ⟨U, hU, hUR⟩ := ht.exists_chainLevelPoints_eq_flowTransition hΦ hcrit he hlv hj hℓH hℓ0
     hℓ hv hPk hi
   -- The transition to the level is continuous at `w j`, with value `z = φ t₁ (w j)` there, so it
