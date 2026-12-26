@@ -216,7 +216,7 @@ theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTo
       (mem_ball_self hρ) hκ hinv fun t _ hy ↦ ((hκω t).mpullback_apply hy).trans
         (SymplecticForm.constSmooth_val_eq hσ _))
   -- `0` is a stationary orbit of `H'`
-  have hγd (t : ℝ) := (mem_periodicSolutions.1 γ.2).1 t
+  have hγd (t : ℝ) := (mem_periodicSolutions.1 γ.property).1 t
   have hX₁0 (t : ℝ) : ω₀.hamiltonianVectorField (H₁ t) 0 = 0 := by
     refine hamiltonianVectorField_eq_zero_of_hasMFDerivAt_loopChart hω.isClosed isOpen_ball hU₀
       hκ hinv hκω hσ (mem_ball_self hρ) ?_ (hHd _ _) EventuallyEq.rfl
@@ -270,7 +270,8 @@ theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTo
     filter_upwards [isOpen_ball.mem_nhds hx'] with y hy
     exact hH₂eq (x := (t, y)) ⟨mem_univ t, ball_subset_ball (min_le_left _ _) hy⟩
   -- the structure `J₀` pulled back along the charts, tamed near `0`
-  have hJ'0 (t : ℝ) : loopChartAlmostComplexStructure I J₀ κ t 0 = AlmostComplexStructure.ofComplexModule F := by
+  have hJ'0 (t : ℝ) :
+      loopChartAlmostComplexStructure I J₀ κ t 0 = AlmostComplexStructure.ofComplexModule F := by
     ext w
     refine (congrArg (fun J : AlmostComplexStructure F ↦ J w)
       (loopChartAlmostComplexStructure_of_isInvertible J₀ (hinv t 0 (mem_ball_self hρ)))).trans
