@@ -32,6 +32,11 @@ whole cell, and the inclusion of its underlying space is the isomorphism of cell
 that of `T`; `SymplecticGeometry.PLCell.PLTriangulation.faceTopIso_trans_toPLHomeomorph` relates
 it to `X.faceTopIso`.
 
+The stratum of a vertex of `T.face s` is its stratum in `T`
+(`SymplecticGeometry.PLCell.PLTriangulation.coe_vertexStratum_face`), so the restriction of a
+chain-stratified PL triangulation to a face is chain-stratified
+(`SymplecticGeometry.PLCell.PLTriangulation.IsChainStratified.face`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.PLTriangulation.face`: the restriction of a PL triangulation of a
@@ -55,6 +60,10 @@ it to `X.faceTopIso`.
 * `SymplecticGeometry.PLCell.PLTriangulation.faceTopIso_trans_toPLHomeomorph`: at the greatest
   stratum, `X.faceTopIso` followed by `T.toPLHomeomorph` is the identity of the face followed by
   `T.toPLCell.faceTopIso`.
+* `SymplecticGeometry.PLCell.PLTriangulation.coe_vertexStratum_face`,
+  `SymplecticGeometry.PLCell.PLTriangulation.IsChainStratified.face`: the stratum of a vertex of
+  the restriction is its stratum in `T`, and the restriction of a chain-stratified PL
+  triangulation is chain-stratified.
 
 ## References
 
@@ -173,6 +182,52 @@ theorem faceTopIso_trans_toPLHomeomorph :
     -- `T.face ⊤`; the two are equal by the definition of `face`.
     exact ((congrFun (Iso.coe_toPLHomeomorph T.toPLCell.faceTopIso) x).trans
       (congrFun T.toPLCell.coe_faceTopIso x)).symm
+
+/-! ### Chain-stratified triangulations -/
+
+open OrderedTriangulation.StratifiedPLTriangulation
+
+/-- The stratum of a vertex `v` of the restriction of `T` to the face at `s` is the stratum of `v`
+in `T`. -/
+@[simp]
+theorem coe_vertexStratum_face (v : (T.subcomplex s).vertices) :
+    ((T.face s).vertexStratum v).val = T.vertexStratum v.val := by
+  have hx := T.triangulation.map_support_restrict_e_symm (T.subcomplex_le s) (T.preimage_Iic s)
+    ((T.face s).triangulation.e (AbstractSimplicialComplex.vertex (T.face s).triangulation.K v))
+  have hy : (T.triangulation.restrict (T.subcomplex s) (T.subcomplex_le s) (X.stratum ⁻¹' Iic s)
+      (T.preimage_Iic s)).e.symm ((T.face s).triangulation.e
+        (AbstractSimplicialComplex.vertex (T.face s).triangulation.K v)) =
+      AbstractSimplicialComplex.vertex (T.face s).triangulation.K v :=
+    (T.face s).triangulation.e.symm_apply_apply _
+  rw [hy] at hx
+  rw [(T.face s).vertexStratum_def v, face_stratum]
+  refine (T.vertexStratum_eq_of_support_eq (hx.symm.trans ?_)).symm
+  -- `support_vertex` is stated for the realization of `(T.face s).triangulation.K`, and the
+  -- goal reads it as that of the restricted complex; the two are the same by `face_triangulation`.
+  exact (congrArg (Finset.map _) (AbstractSimplicialComplex.support_vertex _ v)).trans
+    (Finset.map_singleton _ _)
+
+/-- The restriction of a chain-stratified PL triangulation of a cell to a face is
+chain-stratified. -/
+theorem IsChainStratified.face {T : X.PLTriangulation} (hT : T.IsChainStratified) :
+    (T.face s).IsChainStratified := by
+  rw [isChainStratified_iff] at hT ⊢
+  intro σ hσ
+  obtain ⟨hch, w, hw, hσw⟩ :=
+    hT _ (T.subcomplex_le s ((T.mem_face_triangulation_K_iff s σ).mp hσ))
+  obtain ⟨w, hw', rfl⟩ := Finset.mem_map.mp hw
+  have himg : OrderEmbedding.subtype _ '' ((T.face s).vertexStratum '' (σ : Set _)) =
+      T.vertexStratum '' ((σ.map (Function.Embedding.subtype _) : Finset _) : Set _) := by
+    refine Set.ext fun i => ⟨?_, ?_⟩
+    · rintro ⟨_, ⟨v, hv, rfl⟩, rfl⟩
+      exact ⟨v.val, Finset.mem_map_of_mem _ hv, (T.coe_vertexStratum_face s v).symm⟩
+    · rintro ⟨_, hv, rfl⟩
+      obtain ⟨v, hv', rfl⟩ := Finset.mem_map.mp (Finset.mem_coe.mp hv)
+      exact ⟨_, ⟨v, hv', rfl⟩, T.coe_vertexStratum_face s v⟩
+  refine ⟨IsChain.image_embedding_iff.mp (himg ▸ hch), w, hw', ?_⟩
+  refine (T.mem_face_subcomplex_iff s _ σ).mpr ?_
+  rw [T.coe_vertexStratum_face s w]
+  exact hσw
 
 end PLTriangulation
 
