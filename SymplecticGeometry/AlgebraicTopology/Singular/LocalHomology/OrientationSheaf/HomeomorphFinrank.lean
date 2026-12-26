@@ -37,6 +37,15 @@ From this, for homeomorphisms `a` of `M` and `b` of `N` with `φ ∘ a = b ∘ �
 isomorphisms commute with those of `a` and `b` at points of the interior of `M`
 (`orientationSheafStalkIsoOfFinrankEq_hom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom`).
 
+When `M` carries charts on models `I₁` and `I₂` on `E₁` and `E₂` with the same manifold interior,
+its two orientation sheaves are equal
+(`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`). This identification
+commutes with the transport along a homeomorphism `a : M → N`, where `N` too carries two such
+charted structures: on stalks at interior points, read in local homology
+(`SymplecticGeometry.eqToHom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom_of_finrank_eq`), and
+for the transports themselves, by `orientationSheaf_hom_ext`
+(`pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -55,10 +64,14 @@ variable (k : Type w) [Ring k] {M N : Type w} [TopologicalSpace M] [TopologicalS
   [T2Space M] [T2Space N]
   {E₁ : Type w} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁]
   {E₂ : Type w} [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [FiniteDimensional ℝ E₂]
-  {H₁ : Type*} [TopologicalSpace H₁] (I₁ : ModelWithCorners ℝ E₁ H₁) [ChartedSpace H₁ M]
-  {H₂ : Type*} [TopologicalSpace H₂] (I₂ : ModelWithCorners ℝ E₂ H₂) [ChartedSpace H₂ N]
+  {H₁ : Type*} [TopologicalSpace H₁] (I₁ : ModelWithCorners ℝ E₁ H₁)
+  {H₂ : Type*} [TopologicalSpace H₂] (I₂ : ModelWithCorners ℝ E₂ H₂)
 
 namespace SymplecticGeometry
+
+section Transport
+
+variable [ChartedSpace H₁ M] [ChartedSpace H₂ N]
 
 /-- For a homeomorphism `φ : M → N`, with `M` charted on `E₁` and `N` on `E₂` of the same finite
 dimension, the pushforward along `φ` of the orientation sheaf of `M` is isomorphic to the
@@ -222,5 +235,95 @@ theorem orientationSheafStalkIsoOfFinrankEq_hom_comp_orientationSheafStalkIsoOfI
   rw [← cancel_mono (orientationSheafStalkIsoOfMemInterior k N I₂ ⟨b (φ x), hq⟩).hom]
   simp only [Category.assoc]
   rw [e4, reassoc_of% e3, reassoc_of% e5, e6, e1, reassoc_of% e2]
+
+end Transport
+
+section ChangeOfModels
+
+variable {H₁' : Type*} [TopologicalSpace H₁'] (I₁' : ModelWithCorners ℝ E₁ H₁')
+  {H₂' : Type*} [TopologicalSpace H₂'] (I₂' : ModelWithCorners ℝ E₂ H₂')
+  [ChartedSpace H₁ M] [ChartedSpace H₂ M] [ChartedSpace H₁' N] [ChartedSpace H₂' N]
+
+/-- **The stalk isomorphism of a homeomorphism commutes with a change of models.** Let `M` carry
+charts on models `I₁` and `I₂` with the same interior, and `N` on models `I₁'` and `I₂'` with the
+same interior, `I₁`, `I₁'` on `E₁` and `I₂`, `I₂'` on `E₂` of the same dimension. For a
+homeomorphism `a : M → N` and a point `x` of the interior of `M`, the identification of the stalks
+at `x` of the two orientation sheaves of `M`, followed by the stalk isomorphism of `a` for `I₂` and
+`I₂'`, is the stalk isomorphism of `a` for `I₁` and `I₁'`, followed by the identification of the
+stalks at `a x` of the two orientation sheaves of `N`. -/
+theorem eqToHom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom_of_finrank_eq
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (hM : I₁.interior M = I₂.interior M)
+    (hN : I₁'.interior N = I₂'.interior N) (a : C(M, N)) (ha : IsHomeomorph a) (x : M)
+    (hx : x ∈ I₁.interior M) :
+    eqToHom (congrArg (fun F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M) ↦ F.presheaf.stalk x)
+        (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM)) ≫
+      (orientationSheafStalkIsoOfIsHomeomorph k I₂ I₂' a ha x).hom =
+    (orientationSheafStalkIsoOfIsHomeomorph k I₁ I₁' a ha x).hom ≫
+      eqToHom (congrArg (fun F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of N) ↦
+        F.presheaf.stalk (a x))
+        (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁' I₂' hE hN)) := by
+  have hx₂ : x ∈ I₂.interior M := hM ▸ hx
+  have hax₁ : a x ∈ I₁'.interior N :=
+    (ha.isOpenEmbedding.isLocalHomeomorph.mem_modelWithCorners_interior_iff I₁ I₁' rfl x).2 hx
+  have hax₂ : a x ∈ I₂'.interior N := hN ▸ hax₁
+  have e1 :=
+    orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
+      k I₂ I₂' a ha ⟨x, hx₂⟩ (a x) rfl hax₂
+  have e2 :=
+    orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
+      k I₁ I₁' a ha ⟨x, hx⟩ (a x) rfl hax₁
+  have e3 := eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k I₁ I₂ hE hM
+    x hx hx₂
+  have e4 := eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k I₁' I₂' hE hN
+    (a x) hax₁ hax₂
+  rw [eqToHom_refl, Category.id_comp] at e1 e2
+  -- the change of degree commutes with the map of local homology of `a`
+  have e5 := eqToHom_naturality (fun n ↦ localHomologyMap (ModuleCat.of k k) a
+    (S := {x}) (T := {a x}) (fun _ hy ↦ ha.injective (Set.mem_singleton_iff.1 hy)) n) hE
+  rw [← cancel_mono (orientationSheafStalkIsoOfMemInterior k N I₂' ⟨a x, hax₂⟩).hom]
+  simp only [Category.assoc]
+  rw [e1, e4, reassoc_of% e2, reassoc_of% e3, e5]
+
+/-- **The transport along a homeomorphism commutes with a change of models.** With the models
+of `eqToHom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom_of_finrank_eq`, the pushforward along
+a homeomorphism `a : M → N` of the identification of the two orientation sheaves of `M`, followed
+by the transport along `a` for `I₂` and `I₂'`, is the transport for `I₁` and `I₁'` followed by the
+identification of the two orientation sheaves of `N`. -/
+@[reassoc]
+theorem pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (hM : I₁.interior M = I₂.interior M)
+    (hN : I₁'.interior N = I₂'.interior N) (a : C(M, N)) (ha : IsHomeomorph a) :
+    (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom a)).map
+        (eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM)) ≫
+      (orientationSheafPushforwardIsoOfIsHomeomorph k I₂ I₂' a ha).hom =
+    (orientationSheafPushforwardIsoOfIsHomeomorph k I₁ I₁' a ha).hom ≫
+      eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁' I₂' hE hN) := by
+  -- an identification of equal sheaves commutes with the germs
+  have hgerm : ∀ {P : Type w} [TopologicalSpace P] {F G : TopCat.Sheaf (ModuleCat.{w} k)
+      (TopCat.of P)} (h : F = G) (U : Opens P) (z : P) (hz : z ∈ U),
+      (eqToHom h).hom.app (Opposite.op U) ≫ G.presheaf.germ U z hz =
+        F.presheaf.germ U z hz ≫ eqToHom (congrArg (fun F ↦ F.presheaf.stalk z) h) :=
+    fun h U z hz ↦ (TopCat.Presheaf.stalkFunctor_map_germ _ _ _ _).symm.trans
+      (by rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom])
+  refine orientationSheaf_hom_ext k N I₂' fun ⟨y, hy⟩ ↦ ?_
+  obtain ⟨x, rfl⟩ := ha.surjective y
+  have hx : x ∈ I₁.interior M :=
+    (ha.isOpenEmbedding.isLocalHomeomorph.mem_modelWithCorners_interior_iff I₁ I₁' rfl x).1
+      (hN ▸ hy)
+  refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
+  rw [TopCat.Presheaf.stalkFunctor_map_germ, TopCat.Presheaf.stalkFunctor_map_germ]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc]
+  rw [hgerm]
+  -- `erw`: the germs of the target appear as germs of the presheaf `obj` of the orientation sheaf,
+  -- which is its `presheaf` only by unfolding
+  erw [← germ_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc k I₁ I₁' a ha V x hV,
+    ← germ_orientationSheafStalkIsoOfIsHomeomorph_hom k I₂ I₂' a ha V x hV]
+  rw [← eqToHom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom_of_finrank_eq k I₁ I₂ I₁' I₂' hE hM
+    hN a ha x hx]
+  -- the component of the pushforward of the identification is the identification over `a⁻¹ V`
+  exact (reassoc_of% (hgerm (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM)
+    ((Opens.map (TopCat.ofHom a)).obj V) x hV)) _
+
+end ChangeOfModels
 
 end SymplecticGeometry
