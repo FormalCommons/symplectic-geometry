@@ -76,6 +76,9 @@ level found here leaves that identity unchanged.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.map`: a placement through one map
   of levels is a placement through another that keeps the points, the parent relation and the
   spheres.
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.exists_level_or_neck`: a placement
+  gives the data of a level of `T`, with a limit point at which no child of the level is found,
+  or of a neck of `T`, with centres that the points eventually avoid.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.exists_strictMono_level`: along one subsequence, every
   point of the family is seen at a finite point off the bubbling points of some level, or falls in
   the neck above the root, or in the neck between a level and its child at a bubbling point.
@@ -263,6 +266,51 @@ theorem IsLevelOrNeckLimit.map (h : S.IsLevelOrNeckLimit T U f φ Y v) {p' : ℝ
   · have hj₀ : j ≠ S.root := fun h ↦ by simp [h] at hij
     exact .inr (.inr ⟨i, j, hij, hfp i j hij, hfw j hj₀, hi, hj, (hfU i).symm ▸ hvi,
       (hfU j).symm ▸ hvj⟩)
+
+/-- **The level or neck data of a placement.** Let `f` send the levels of `S` to those of `T`,
+keeping the points of the levels other than the root, and let every child of a level `f i` in
+`T` be the image of a child of `i` in `S`. A placement of points `Y` along a subsequence `φ` that
+tends to `∞`, with a limit `v`, gives one of the following:
+
+* a level `i` of `S` at which the readings of the points tend to a point `q` at which no child of
+  `f i` in `T` is found, and `v` is the value of the sphere of `f i` at `q`;
+* the readings at the root of `S` tend to `∞`, `v` is the value at `∞` of the sphere of
+  `f S.root`, and eventually the points differ from the composed centres of the root;
+* for a level `j` of `S` with parent `i`, the level `f j` of `T` is a child of `f i` found at
+  `S.w j`; the readings of the points at `i` and the centres `S.s' j` of `j` both tend to
+  `S.w j`, eventually they differ, and `v` is the value at `∞` of the sphere of `f j`.
+
+These are the data of a tree hung on a level of `T`, or put into a neck of `T`, in
+`Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
+(`BubbleTreeHang/Necks.lean`). -/
+theorem IsLevelOrNeckLimit.exists_level_or_neck (h : S.IsLevelOrNeckLimit T U f φ Y v)
+    (hφ : Tendsto φ atTop atTop) (hfw : ∀ j ≠ S.root, T.w (f j) = S.w j)
+    (hfc : ∀ i c, T.parent c = Option.some (f i) → ∃ j, S.parent j = Option.some i ∧ c = f j) :
+    (∃ i q, Tendsto (fun n ↦ S.levelCoord i (φ n) (Y (φ n))) atTop (𝓝 q) ∧
+        (∀ c, T.parent c = Option.some (f i) → T.w c ≠ q) ∧
+        v = U (f i) (equivRealProdCLM.symm q)) ∨
+      (Tendsto (fun n ↦ ‖S.levelCoord S.root (φ n) (Y (φ n))‖) atTop atTop ∧
+        v = U (f S.root) ∞ ∧
+        ∀ᶠ n in atTop, Y (φ n) ≠ S.s S.root (φ n) + S.ε S.root (φ n) • S.s' S.root (φ n)) ∨
+      ∃ i j, S.parent j = Option.some i ∧ T.parent (f j) = Option.some (f i) ∧
+        T.w (f j) = S.w j ∧
+        Tendsto (fun n ↦ S.levelCoord i (φ n) (Y (φ n))) atTop (𝓝 (S.w j)) ∧
+        Tendsto (fun n ↦ S.s' j (φ n)) atTop (𝓝 (S.w j)) ∧
+        (∀ᶠ n in atTop, S.levelCoord i (φ n) (Y (φ n)) ≠ S.s' j (φ n)) ∧
+        v = U (f j) ∞ := by
+  rw [isLevelOrNeckLimit_iff] at h
+  rcases h with ⟨i, q, hq, hi, hv⟩ | ⟨hr, hv⟩ | ⟨i, j, hij, hp, hw, hi, hj, -, hv⟩
+  · -- A child of `f i` is the image of a child `j` of `i`, found at the bubbling point `S.w j`.
+    refine .inl ⟨i, q, hi, fun c hc hcq ↦ ?_, hv⟩
+    obtain ⟨j, hij, rfl⟩ := hfc i c hc
+    have hj₀ : j ≠ S.root := fun h ↦ by simp [h] at hij
+    exact hq (by rw [← hcq, hfw j hj₀]; exact S.mapsTo_w i hij)
+  · -- At the composed centre of the root, the reading at the root is `0`.
+    refine .inr (.inl ⟨hr, hv, (hr.eventually_gt_atTop 0).mono fun n hn hY ↦ ?_⟩)
+    rw [levelCoord_def, hY, sub_self, smul_zero, norm_zero] at hn
+    exact lt_irrefl _ hn
+  · exact .inr (.inr ⟨i, j, hij, hp, hw, hi, (S.isBubbleLevel j).tendsto_center.comp hφ,
+      S.eventually_levelCoord_ne_s'_of_parent_eq_some hij hj, hv⟩)
 
 end BubbleTreeLevels
 
