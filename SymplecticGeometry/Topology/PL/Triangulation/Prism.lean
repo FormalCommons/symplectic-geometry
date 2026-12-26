@@ -517,7 +517,7 @@ theorem coe_ofVertexEquiv_prismLevelVerticesEquiv
         (t := L.toOrderedTriangulation) (prismLevelVerticesEquiv h)
         (map_prismLevelVerticesEquiv h)) = fun x : A => (x : M × StdSimplex ℝ (Fin 2)).1 := by
   refine (PLHomeomorph.coe_ofVertexEquiv_eq_iff _ _).mpr <|
-    (realizes_iff_coord_eq L _ (map_prismLevelVerticesEquiv h)).mpr fun x => ?_
+    (realizes_iff_coord_eq L (map_prismLevelVerticesEquiv h).le).mpr fun x => ?_
   have hP := r.coord_prismHomeomorph_fst
     (Vertex.realizationHomeomorph _ (r.prism.e.symm (x : M × StdSimplex ℝ (Fin 2))))
   rw [← Homeomorph.trans_apply, ← prism_e, Homeomorph.apply_symm_apply,

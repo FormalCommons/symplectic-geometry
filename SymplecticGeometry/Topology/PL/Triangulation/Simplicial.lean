@@ -145,7 +145,7 @@ theorem coe_ofVertexEquiv_vertexEquivOfMapEq {f : M → N}
     ⇑(PLHomeomorph.ofVertexEquiv (s := r.toOrderedTriangulation) (t := r'.toOrderedTriangulation)
       (vertexEquivOfMapEq h) (map_vertexEquivOfMapEq h)) = f := by
   refine (PLHomeomorph.coe_ofVertexEquiv_eq_iff _ _).mpr <|
-    (realizes_iff_coord_eq r' _ (map_vertexEquivOfMapEq h)).mpr fun x => ?_
+    (realizes_iff_coord_eq r' (map_vertexEquivOfMapEq h).le).mpr fun x => ?_
   rw [← hf, apply_coord r haff, linearExtension_apply]
   exact congrArg (fun φ => Finsupp.linearCombination ℝ φ _)
     (funext fun v => (vertexEquivOfMapEq_apply_val h v).symm)
