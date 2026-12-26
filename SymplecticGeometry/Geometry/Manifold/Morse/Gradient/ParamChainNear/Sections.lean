@@ -258,7 +258,7 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
           (P' (0, s', v')).1 = (P (0, s, v₀)).1 ∧
           (P' (0, s', v')).2.2 = ((P (0, s, v₀)).take (j + 2) (by omega)).2.2) ∧
       (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r k)),
-        ∃ q' ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (r' (j + 1))),
+        ∃ q' ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (r (j + 1))),
           (P' q').1 = (P q).1 ∧ (P' q').2.2 = ((P q).take (j + 2) (by omega)).2.2) ∧
       ∃ (W : Type u) (_ : NormedAddCommGroup W) (_ : NormedSpace ℝ W) (_ : FiniteDimensional ℝ W)
         (pr : (D.B (j + 1)).stable → W) (H : Submodule ℝ W) (ℓ : W →L[ℝ] ℝ),
@@ -294,7 +294,7 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
     obtain ⟨q', hq', -, hpieces⟩ := hcube q hq
     have h := hP q' hq'
     rwa [hpieces, Chains.take_snd_snd, Fin.take_apply] at h
-  rw [hr] at hP hNP'
+  rw [hr] at hP hNP' hcube
   exact ⟨w', ρ₀', r', T', Γ', a', Y', _, S', G', P', X', _, A', m', μ', γ', h', T₀', ht', hfield,
     hw', ha', hbroken, hcube, W, _, _, inferInstance, pr, H, ℓ, hℓH, hℓ0, hℓ, hv, hℓ', hv', hP, hPk,
     N, hNP', hN⟩
