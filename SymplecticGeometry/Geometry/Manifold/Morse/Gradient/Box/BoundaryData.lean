@@ -8,8 +8,10 @@ module
 public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Geometry.Manifold.Morse.Index
+import SymplecticGeometry.Algebra.Order.Archimedean.Basic
 import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.BoundaryData
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
 import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
@@ -37,10 +39,17 @@ bounds at least `1` in both clauses gives slope bounds `L`, `L'` with `1 ≤ L L
 time is found on one fixed small box; it serves every smaller box, since an orbit segment in a
 smaller box stays in the larger one.
 
+The estimate then carries over to every map `Ψ` that reads the flow forward on a small box, as
+the maps of a chain of boxes do: along an orbit of `Ψ` that stays in the box, `Ψ` agrees with the
+map `Φ` of the estimate, by induction on unit steps of time, since the box chart reads both to the
+same orbit of the flow and the sum map `B.addL` is injective.
+
 ## Main results
 
 * `SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le_comp_negGradientFlow`:
   the equal-time boundary estimate for the negative gradient flow read in the box chart.
+* `SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_eq`:
+  the same estimate for every map that reads the negative gradient flow forward on a small box.
 
 ## References
 
@@ -126,6 +135,77 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le_comp_negGradientFlow
       closedBall (0 : B.stable) δ₀ ×ˢ closedBall (0 : B.unstable) δ₀ :=
     closedBall_prod_closedBall_subset_of_le hδ.2
   exact hT₀ t ht p (hsub hp) q (hsub hq) (fun u hu ↦ hsub (hpt u hu)) fun u hu ↦ hsub (hqt u hu)
+
+/-- **The equal-time boundary estimate for any map that reads the flow in a box.** Let `c` be a
+nondegenerate critical point of a `C²` function `f` whose Morse index is neither `0` nor
+`finrank ℝ E`, and `B` a box chart at `c` (`SymplecticGeometry.NegGradientBoxChart`), with factors
+`Eₛ = B.stable`, `Eᵤ = B.unstable`, normed by the metric at `c`. Write `φ` for the negative
+gradient flow.
+
+For every `θ > 0` there is `T₀` with the following property for every small `δ > 0`. Let
+`Ψ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` read `φ` forward on the box of radius `δ`: for `t ≥ 0` and `y` whose
+orbit under `Ψ` stays in the box over `[0, t]`, `φ t (B.read y) = B.read (Ψ t y)`. Then for every
+`t ≥ T₀` and all points `p`, `q` of the box whose orbit segments under `Ψ` over `[0, t]` stay in
+the box, `‖p.2 - q.2‖ + ‖(Ψ t p).1 - (Ψ t q).1‖ ≤ θ (‖p.1 - q.1‖ + ‖(Ψ t p).2 - (Ψ t q).2‖)`.
+
+The condition on `Ψ` is the one that `SymplecticGeometry.BoxChainData.ReadsFlow` asks of the map
+of each box of a chain. -/
+theorem exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_eq
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c)
+    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E)
+    (B : NegGradientBoxChart g hf c) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ θ : ℝ≥0, 0 < θ → ∃ T₀ : ℝ, ∀ᶠ δ in 𝓝[>] 0,
+      ∀ Ψ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
+      (∀ t y, 0 ≤ t →
+        (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
+          negGradientFlow g hf t (B.read y) = B.read (Ψ t y)) →
+      ∀ t ≥ T₀,
+        ∀ p ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
+        ∀ q ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
+        (∀ u ∈ Icc 0 t, Ψ u p ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
+        (∀ u ∈ Icc 0 t, Ψ u q ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
+          ‖p.2 - q.2‖ + ‖(Ψ t p).1 - (Ψ t q).1‖ ≤
+            θ * (‖p.1 - q.1‖ + ‖(Ψ t p).2 - (Ψ t q).2‖) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨Φ, hread₁, -, hflow, hest⟩ :=
+    exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le_comp_negGradientFlow g hf hc hind hind' B
+  intro θ hθ
+  obtain ⟨T₀, hT₀⟩ := hest θ hθ
+  refine ⟨max T₀ 0, ?_⟩
+  filter_upwards [hread₁, hflow, hT₀, B.eventually_addL_mem_target]
+    with δ hδ₁ hδΦ hδT hδt Ψ hΨ t ht p hp q hq hpt hqt
+  -- Along an orbit of `Ψ` that stays in the box, `Φ` agrees with `Ψ`.
+  have key : ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
+      (∀ u ∈ Icc 0 t, Ψ u x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
+      ∀ u ∈ Icc 0 t, Φ u x = Ψ u x := by
+    intro x hx hxt
+    have hΨu : ∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) = B.read (Ψ u x) :=
+      fun u hu ↦ hΨ u x hu.1 fun v hv ↦ hxt v ⟨hv.1, hv.2.trans hu.2⟩
+    -- The box chart reads both sides to `φ u (B.read x)`; induction on steps of time at most `1`.
+    refine forall_mem_Icc_of_step one_pos ?_ fun u hu0 v hv hut ih ↦ ?_
+    · apply B.addL_injective
+      have h0 : (0 : ℝ) ∈ Icc 0 t := ⟨le_rfl, (le_max_right _ _).trans ht⟩
+      rw [hδ₁ 0 ⟨by norm_num, by norm_num⟩ x hx, hΨu 0 h0, B.apply_read (hδt (hxt 0 h0))]
+    · have hu : u ∈ Icc 0 t := ⟨hu0, le_of_add_le_of_nonneg_left hut hv.1.le⟩
+      have hvu : v + u ∈ Icc 0 t := ⟨add_nonneg hv.1.le hu0, by rwa [add_comm]⟩
+      have hw := hxt u hu
+      rw [← ih] at hw
+      have hs : v ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hv.1], hv.2⟩
+      apply B.addL_injective
+      rw [hδΦ.map_add _ _ x hx hw, hδ₁ _ hs _ hw, ih, ← hΨu u hu, ← Flow.map_add, hΨu _ hvu,
+        B.apply_read (hδt (hxt _ hvu))]
+  have ht0 : t ∈ Icc 0 t := ⟨(le_max_right _ _).trans ht, le_rfl⟩
+  have hpt' : ∀ u ∈ Icc 0 t,
+      Φ u p ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ :=
+    fun u hu ↦ key p hp hpt u hu ▸ hpt u hu
+  have hqt' : ∀ u ∈ Icc 0 t,
+      Φ u q ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ :=
+    fun u hu ↦ key q hq hqt u hu ▸ hqt u hu
+  rw [← key p hp hpt t ht0, ← key q hq hqt t ht0]
+  exact hδT t ((le_max_left _ _).trans ht) p hp q hq hpt' hqt'
 
 end SymplecticGeometry
 

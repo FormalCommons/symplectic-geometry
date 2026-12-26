@@ -10,6 +10,7 @@ public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.LinearAlgebra.Complex.LinearIndependent
 import TauCeti.LinearAlgebra.Complex.Module
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
@@ -58,6 +59,25 @@ parameter, never meets these structures.
   `Φ = Φ₀` when `Φ₀` carries `Im ⟪·, ·⟫_ℂ` to `ω`, since such a `Φ₀` is unitary
   (`TauCeti.SymplecticForm.Compatible.hermitianCore_inner_apply_apply_eq_inner`, in
   `TameHermitian.lean`).
+* `TauCeti.SymplecticForm.continuousWithinAt_gramSchmidt`,
+  `TauCeti.SymplecticForm.continuousWithinAt_gramSchmidtNormed`,
+  `TauCeti.SymplecticForm.continuousWithinAt_unitaryNormalization_apply` and
+  `TauCeti.SymplecticForm.continuousWithinAt_unitaryNormalization`, with
+  `TauCeti.SymplecticForm.continuousOn_unitaryNormalization` and
+  `TauCeti.SymplecticForm.continuous_unitaryNormalization`: on a finite-dimensional real normed
+  space, the process and the unitary normalization depend continuously on `(ω, J, Φ₀)`, where the
+  vectors at the base point are linearly independent, or `Φ₀` is injective and intertwines `i`
+  with `J` there. They rest on the continuity of the Hermitian product
+  (`TauCeti.SymplecticForm.continuousWithinAt_hermitianCore_inner`) and of complex multiples
+  (`TauCeti.AlmostComplexStructure.continuousWithinAt_complexModule_smul`) in the data.
+
+The continuity proofs follow those of the manifold versions
+`TauCeti.SmoothTwoForm.contMDiffWithinAt_gramSchmidtAt`,
+`TauCeti.SmoothTwoForm.contMDiffWithinAt_gramSchmidtNormedAt` and
+`TauCeti.SmoothTwoForm.contMDiffWithinAt_unitaryNormalizationAt`
+(`SymplecticGeometry/Geometry/Symplectic/Manifold/AlmostComplex/TameUnitaryNormalization.lean`):
+induction along `TauCeti.SymplecticForm.Tames.gramSchmidt_eq_sub_sum`, then the normalization
+`TauCeti.SymplecticForm.Tames.gramSchmidtNormed_eq_smul`.
 
 ## References
 
@@ -348,5 +368,181 @@ theorem tames_unitaryNormalization_eq_self [Fintype ι] (hc : ω.Compatible J)
 end Compatible
 
 end TauCeti.SymplecticForm
+
+section Continuity
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  {X : Type*} [TopologicalSpace X] {s : Set X} {x₀ : X}
+
+namespace TauCeti.AlmostComplexStructure
+
+/-- **Continuity of complex multiples for a family of complex structures.** If `c`, `v` and the
+endomorphisms `J x` are continuous within `s` at `x₀`, then so is the multiple `c x • v x` for
+the complex structure of `J x`. -/
+theorem continuousWithinAt_complexModule_smul {J : X → AlmostComplexStructure V}
+    (hJ : ContinuousWithinAt (fun x ↦ (J x).toLinearMap.toContinuousLinearMap) s x₀)
+    {c : X → ℂ} {v : X → V} (hc : ContinuousWithinAt c s x₀) (hv : ContinuousWithinAt v s x₀) :
+    ContinuousWithinAt (fun x ↦ letI := (J x).complexModule; c x • v x) s x₀ := by
+  have hJv := hJ.clm_apply hv
+  simp only [LinearMap.coe_toContinuousLinearMap'] at hJv
+  simp only [complexModule_smul_def]
+  exact (hc.re.smul hv).add (hc.im.smul hJv)
+
+end TauCeti.AlmostComplexStructure
+
+namespace TauCeti.SymplecticForm
+
+variable {ω : X → SymplecticForm V} {J : X → AlmostComplexStructure V}
+  {ι : Type*} [LinearOrder ι] [LocallyFiniteOrderBot ι]
+
+/-- **Continuity of the Hermitian products of a family of tame pairs.** If the forms `ω x`, read
+as continuous bilinear maps, the endomorphisms `J x` and the vectors `v x`, `w x` are continuous
+within `s` at `x₀`, then so is the Hermitian product of `v x` and `w x` for the tame pair
+`(ω x, J x)`. -/
+theorem continuousWithinAt_hermitianCore_inner (hτ : ∀ x, (ω x).Tames (J x))
+    (hω : ContinuousWithinAt (fun x ↦ (ω x).toBilinForm.toContinuousBilinearMap) s x₀)
+    (hJ : ContinuousWithinAt (fun x ↦ (J x).toLinearMap.toContinuousLinearMap) s x₀)
+    {v w : X → V} (hv : ContinuousWithinAt v s x₀) (hw : ContinuousWithinAt w s x₀) :
+    ContinuousWithinAt (fun x ↦ letI := (J x).complexModule
+      @inner ℂ V (hτ x).hermitianCore.toInner (v x) (w x)) s x₀ := by
+  have happ {a : X → V} (ha : ContinuousWithinAt a s x₀) :
+      ContinuousWithinAt (fun x ↦ J x (a x)) s x₀ := by
+    simpa only [LinearMap.coe_toContinuousLinearMap'] using hJ.clm_apply ha
+  have hev {a b : X → V} (ha : ContinuousWithinAt a s x₀) (hb : ContinuousWithinAt b s x₀) :
+      ContinuousWithinAt (fun x ↦ ω x (a x) (b x)) s x₀ := by
+    simpa only [LinearMap.toContinuousBilinearMap_apply] using (hω.clm_apply ha).clm_apply hb
+  simp only [Tames.hermitianCore_inner]
+  exact (((hev hv (happ hw)).add (hev hw (happ hv))).div_const 2).ofReal.add
+    (continuousWithinAt_const.mul
+      (((hev hv hw).add (hev (happ hv) (happ hw))).div_const 2).ofReal)
+
+variable (hτ : ∀ x, (ω x).Tames (J x))
+  (hω : ContinuousWithinAt (fun x ↦ (ω x).toBilinForm.toContinuousBilinearMap) s x₀)
+  (hJ : ContinuousWithinAt (fun x ↦ (J x).toLinearMap.toContinuousLinearMap) s x₀)
+include hω hJ
+
+/-- **Continuity of the Gram–Schmidt process for a family of tame pairs.** If the forms `ω x`,
+read as continuous bilinear maps, the endomorphisms `J x` and the vectors `f i x` are continuous
+within `s` at `x₀`, and the vectors `f i x₀` are linearly independent over `ℂ` for the complex
+structure of `J x₀`, then each output `Tames.gramSchmidt` of the vectors `f i x` for the tame
+pair `(ω x, J x)` is continuous within `s` at `x₀`. -/
+theorem continuousWithinAt_gramSchmidt {f : ι → X → V}
+    (hf : ∀ i, ContinuousWithinAt (f i) s x₀)
+    (hli : letI := (J x₀).complexModule; LinearIndependent ℂ fun i ↦ f i x₀) (j : ι) :
+    ContinuousWithinAt (fun x ↦ (hτ x).gramSchmidt (fun i ↦ f i x) j) s x₀ := by
+  induction j using WellFoundedLT.induction with
+  | ind j ih =>
+    -- The coefficient of the `i`-th output in the recursion for the `j`-th one.
+    have hc (i : ι) (hi : i < j) : ContinuousWithinAt (fun x ↦
+        letI := (J x).complexModule
+        @inner ℂ V (hτ x).hermitianCore.toInner ((hτ x).gramSchmidt (fun i ↦ f i x) i) (f j x) /
+          ((@inner ℂ V (hτ x).hermitianCore.toInner ((hτ x).gramSchmidt (fun i ↦ f i x) i)
+            ((hτ x).gramSchmidt (fun i ↦ f i x) i)).re : ℂ)) s x₀ := by
+      exact (continuousWithinAt_hermitianCore_inner hτ hω hJ (ih i hi) (hf j)).div
+        (continuousWithinAt_hermitianCore_inner hτ hω hJ (ih i hi) (ih i hi)).re.ofReal
+        (Complex.ofReal_ne_zero.2 ((hτ x₀).re_inner_gramSchmidt_self_pos hli i).ne')
+    refine ((hf j).sub (tendsto_finsetSum (Iio j) fun i hi ↦
+      AlmostComplexStructure.continuousWithinAt_complexModule_smul hJ (hc i (mem_Iio.1 hi))
+        (ih i (mem_Iio.1 hi)))).congr (fun x _ ↦ ?_) ?_ <;>
+    exact Tames.gramSchmidt_eq_sub_sum _ _ j
+
+/-- **Continuity of the normalized Gram–Schmidt process for a family of tame pairs.** Under the
+hypotheses of `TauCeti.SymplecticForm.continuousWithinAt_gramSchmidt`, each normalized output
+`Tames.gramSchmidtNormed` of the vectors `f i x` for the tame pair `(ω x, J x)` is continuous
+within `s` at `x₀`. -/
+theorem continuousWithinAt_gramSchmidtNormed {f : ι → X → V}
+    (hf : ∀ i, ContinuousWithinAt (f i) s x₀)
+    (hli : letI := (J x₀).complexModule; LinearIndependent ℂ fun i ↦ f i x₀) (j : ι) :
+    ContinuousWithinAt (fun x ↦ (hτ x).gramSchmidtNormed (fun i ↦ f i x) j) s x₀ := by
+  have hg := continuousWithinAt_gramSchmidt hτ hω hJ hf hli j
+  have hpos := (hτ x₀).re_inner_gramSchmidt_self_pos hli j
+  have hre := (continuousWithinAt_hermitianCore_inner hτ hω hJ hg hg).re
+  refine ((hre.sqrt.inv₀ (Real.sqrt_pos.2 hpos).ne').smul hg).congr (fun x _ ↦ ?_) ?_ <;>
+  exact Tames.gramSchmidtNormed_eq_smul _ _ j
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [Fintype ι]
+
+/-- **Continuity of the unitary normalization for a family of tame pairs, on each vector.** If
+the forms `ω x`, read as continuous bilinear maps, the endomorphisms `J x` and the vectors
+`Φ₀ x v` are continuous within `s` at `x₀`, and `Φ₀ x₀` is injective with
+`Φ₀ x₀ (i • v) = J x₀ (Φ₀ x₀ v)`, then for each `v` the vector `Φ x v` is continuous within `s`
+at `x₀`, where `Φ x` is the unitary normalization `Tames.unitaryNormalization` of `Φ₀ x` for the
+tame pair `(ω x, J x)`. -/
+theorem continuousWithinAt_unitaryNormalization_apply (e : OrthonormalBasis ι ℂ F)
+    {Φ₀ : X → F →ₗ[ℝ] V} (hΦ : ∀ v, ContinuousWithinAt (fun x ↦ Φ₀ x v) s x₀)
+    (hinj : Function.Injective (Φ₀ x₀)) (hΦ₀ : ∀ v, Φ₀ x₀ (Complex.I • v) = J x₀ (Φ₀ x₀ v))
+    (v : F) :
+    ContinuousWithinAt (fun x ↦ (hτ x).unitaryNormalization e (Φ₀ x) v) s x₀ := by
+  have hli := letI := (J x₀).complexModule
+    haveI := (J x₀).complexModule_isScalarTower
+    (Φ₀ x₀).linearIndependent_comp_of_map_I_smul hinj
+      (fun v ↦ by rw [hΦ₀, (J x₀).complexModule_I_smul]) e.toBasis.linearIndependent
+  refine ContinuousWithinAt.congr (tendsto_finsetSum univ fun k _ ↦
+    AlmostComplexStructure.continuousWithinAt_complexModule_smul hJ
+      (continuousWithinAt_const (b := inner ℂ (e k) v))
+      (continuousWithinAt_gramSchmidtNormed hτ hω hJ (f := fun i x ↦ Φ₀ x (e i))
+        (fun i ↦ hΦ (e i)) hli k)) (fun x _ ↦ ?_) ?_ <;>
+  exact Tames.unitaryNormalization_apply _ e _ v
+
+variable [FiniteDimensional ℂ F]
+
+/-- **Continuity of the unitary normalization for a family of tame pairs.** If the forms `ω x`,
+read as continuous bilinear maps, the endomorphisms `J x` and the maps `Φ₀ x : F →L[ℝ] V` are
+continuous within `s` at `x₀`, and `Φ₀ x₀` is injective with `Φ₀ x₀ (i • v) = J x₀ (Φ₀ x₀ v)`,
+then the unitary normalization `Tames.unitaryNormalization` of `Φ₀ x` for the tame pair
+`(ω x, J x)`, read in `F →L[ℝ] V`, is continuous within `s` at `x₀`. -/
+theorem continuousWithinAt_unitaryNormalization (e : OrthonormalBasis ι ℂ F)
+    {Φ₀ : X → F →L[ℝ] V} (hΦ : ContinuousWithinAt Φ₀ s x₀) (hinj : Function.Injective (Φ₀ x₀))
+    (hΦ₀ : ∀ v, Φ₀ x₀ (Complex.I • v) = J x₀ (Φ₀ x₀ v)) :
+    ContinuousWithinAt (fun x ↦
+      ((hτ x).unitaryNormalization e (Φ₀ x).toLinearMap).toContinuousLinearMap) s x₀ := by
+  refine continuousWithinAt_clm_apply.2 fun v ↦ ?_
+  simp only [LinearMap.coe_toContinuousLinearMap']
+  exact continuousWithinAt_unitaryNormalization_apply hτ hω hJ e
+    (fun v ↦ hΦ.clm_apply continuousWithinAt_const) hinj hΦ₀ v
+
+end TauCeti.SymplecticForm
+
+namespace TauCeti.SymplecticForm
+
+variable {ω : X → SymplecticForm V} {J : X → AlmostComplexStructure V}
+  {ι : Type*} [LinearOrder ι] [LocallyFiniteOrderBot ι] [Fintype ι]
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+
+/-- **Continuity of the unitary normalization for a family of tame pairs, on a set.** If the
+forms `ω x`, read as continuous bilinear maps, the endomorphisms `J x` and the maps
+`Φ₀ x : F →L[ℝ] V` are continuous on `s`, and on `s` each `Φ₀ x` is injective with
+`Φ₀ x (i • v) = J x (Φ₀ x v)`, then the unitary normalizations `Tames.unitaryNormalization` of the
+`Φ₀ x`, read in `F →L[ℝ] V`, are continuous on `s`. -/
+theorem continuousOn_unitaryNormalization (hτ : ∀ x, (ω x).Tames (J x))
+    (e : OrthonormalBasis ι ℂ F)
+    (hω : ContinuousOn (fun x ↦ (ω x).toBilinForm.toContinuousBilinearMap) s)
+    (hJ : ContinuousOn (fun x ↦ (J x).toLinearMap.toContinuousLinearMap) s)
+    {Φ₀ : X → F →L[ℝ] V} (hΦ : ContinuousOn Φ₀ s) (hinj : ∀ x ∈ s, Function.Injective (Φ₀ x))
+    (hΦ₀ : ∀ x ∈ s, ∀ v, Φ₀ x (Complex.I • v) = J x (Φ₀ x v)) :
+    ContinuousOn (fun x ↦
+      ((hτ x).unitaryNormalization e (Φ₀ x).toLinearMap).toContinuousLinearMap) s :=
+  fun x hx ↦ continuousWithinAt_unitaryNormalization hτ (hω x hx) (hJ x hx) e (hΦ x hx)
+    (hinj x hx) (hΦ₀ x hx)
+
+/-- **Continuity of the unitary normalization for a family of tame pairs.** If the forms `ω x`,
+read as continuous bilinear maps, the endomorphisms `J x` and the maps `Φ₀ x : F →L[ℝ] V` are
+continuous, and each `Φ₀ x` is injective with `Φ₀ x (i • v) = J x (Φ₀ x v)`, then the unitary
+normalizations `Tames.unitaryNormalization` of the `Φ₀ x`, read in `F →L[ℝ] V`, are
+continuous. -/
+theorem continuous_unitaryNormalization (hτ : ∀ x, (ω x).Tames (J x))
+    (e : OrthonormalBasis ι ℂ F)
+    (hω : Continuous fun x ↦ (ω x).toBilinForm.toContinuousBilinearMap)
+    (hJ : Continuous fun x ↦ (J x).toLinearMap.toContinuousLinearMap)
+    {Φ₀ : X → F →L[ℝ] V} (hΦ : Continuous Φ₀) (hinj : ∀ x, Function.Injective (Φ₀ x))
+    (hΦ₀ : ∀ x v, Φ₀ x (Complex.I • v) = J x (Φ₀ x v)) :
+    Continuous fun x ↦
+      ((hτ x).unitaryNormalization e (Φ₀ x).toLinearMap).toContinuousLinearMap := by
+  rw [← continuousOn_univ] at hω hJ hΦ ⊢
+  exact continuousOn_unitaryNormalization hτ e hω hJ hΦ (fun x _ ↦ hinj x) fun x _ ↦ hΦ₀ x
+
+end TauCeti.SymplecticForm
+
+end Continuity
 
 end
