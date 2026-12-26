@@ -24,7 +24,8 @@ the relabelling at `I` is the regular locus `X_(f I)^reg` of `𝒜`, as a space
 sheaves of the two regular loci and of the two regular zero sets, equivariantly:
 
 * `TauCeti.ImplicitAtlasWithBoundary.finrank_ulift_euclideanSpace_regLocusDim_relabel`: the
-  models of the two charts have the same dimension;
+  vector spaces `ULift (EuclideanSpace ℝ (Fin n))` of the models with corners
+  `modelWithCornersHalfSpaceOrSelf` of the two regular loci have the same `finrank`;
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusRelabelOrientationIso`: the pullback, along the
   identity `X_I^reg → X_(f I)^reg`, of the orientation sheaf of `X_(f I)^reg` is the orientation
   sheaf of `X_I^reg`, by `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq`; it is
@@ -78,14 +79,13 @@ variable {A A' : Type w} [DecidableEq A] [DecidableEq A'] (f : A' ↪ A)
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
   (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
 
-/-- The model spaces `ULift (EuclideanSpace ℝ (Fin n))` of the charts `regLocusChartedSpace` of
-the regular locus of the relabelled atlas at `I` and of the regular locus of `𝒜` at `f I` have
-the same dimension. -/
+/-- The vector spaces `ULift (EuclideanSpace ℝ (Fin n))` of the models with corners
+`modelWithCornersHalfSpaceOrSelf` of the regular locus of the relabelled atlas at `I` and of the
+regular locus of `𝒜` at `f I` have the same `finrank`. -/
 theorem finrank_ulift_euclideanSpace_regLocusDim_relabel (I : Finset A') :
     finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin ((𝒜.relabel f hf).regLocusDim I)))) =
       finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim (I.map f))))) := by
-  rw [finrank_ulift, finrank_ulift, finrank_euclideanSpace_fin, finrank_euclideanSpace_fin,
-    regLocusDim_relabel]
+  rw [regLocusDim_relabel]
 
 variable (k : Type w)
 
