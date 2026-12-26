@@ -5,47 +5,33 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CollidingNodes
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeReplaceLeaves
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootNodeValue
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootNodeValue
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeJoin
 
 /-!
 # The trees of the root components at a point where the limit cylinder does not bubble
 
-Let `v a ν`, for `a` in a finite type `s`, be distinct sphere components of Floer trajectories
-`x ν` without parent, attached to the cylinders `j ν` at points whose coordinates, shifted by
-`τ ν`, tend to a point `(s₀, t₁)` at which the limit `w` of the shifted cylinders does not
-bubble. Each component comes with the merged tree of its limit and of the limits of its
-descendants, as `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`
+Let `v a ν`, for `a` in a finite type `s`, be sphere components of Floer trajectories `x ν`
+without parent, attached to the cylinders `j ν` at points whose coordinates, shifted by `τ ν`,
+tend to a point `(s₀, t₁)` at which the limit `w` of the shifted cylinders does not bubble. Each
+component comes with the merged tree of its limit and of the limits of its descendants, as
+`Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`
 (`SphereBubbleTree/Forest.lean`) gives it, or has a total energy `0` over its descendants and no
 tree. This file joins these trees into one tree of spheres rooted at `(s₀, t₁)`.
 
-* With no component that has a tree, every total energy is `0` and there is no tree.
-* A single component with a tree gives its own tree, pinned at `(s₀, t₁)`
-  (`SymplecticGeometry.Floer.BubbleLevelTree.recenter`): its root sphere takes at `∞` the value
-  `w (s₀, t₁)` by `Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_none`.
-* Several components with a tree come, along a subsequence, with the tree `P` of rescaled
-  differences of their shifted attachment points that
-  `Trajectory.exists_strictMono_bubbleLevelTree_of_parent_eq_none` (`CollidingNodes.lean`)
-  gives; its leaves are the components. Put the constant sphere at `w (s₀, t₁)` on every
-  constant level of `P`, and replace each leaf by the tree of its component
-  (`SymplecticGeometry.Floer.BubbleLevelTree.replaceLeaves`). Every root sphere takes the value
-  `w (s₀, t₁)` at `∞`, so the spheres stay attached; every constant level of `P` has at least two
-  children (`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.two_le_natCard`), and no
-  level loses children, so the new tree is as stable as the trees of the components; and the
-  constant levels add nothing to a sum, such as the energy, of a function that vanishes on
-  constant maps (`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.exists_replaceLeaves`).
-
-The components whose total energy is `0` are left out. The trees are data of the limits, so the
-statement does not mention the subsequence along which `P` is found. This is the cylinder
-version of the children of a sphere component that meet at a point of its limit that does not
-bubble (`BubbleTreeHang/Levels.lean`), without a level below the constant levels.
+The root sphere of each of these trees takes at `∞` the value `w (s₀, t₁)`
+(`Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_none`). So they form a family whose
+roots agree at `∞`, which
+`SymplecticGeometry.Floer.BubbleLevelTree.exists_isAttached_sum_eq_sum_sum`
+(`BubbleTreeJoin.lean`) makes into one tree; that tree is then pinned at `(s₀, t₁)`
+(`SymplecticGeometry.Floer.BubbleLevelTree.recenter`). A property of spheres that constant maps
+have passes to it by `SymplecticGeometry.Floer.BubbleLevelTree.forall_of_forall_sum_eq_sum_sum`.
+The components whose total energy is `0` are left out; if every component is, there is no tree.
+`SphereBubbleTree/AllChildren.lean` joins the trees of the children of a sphere component in
+the same way.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.exists_replaceLeaves`: the leaves of
-  a tree of rescaled differences replaced by trees of spheres whose roots take one value at `∞`,
-  the constant levels carrying the constant sphere at that value.
 * `SymplecticGeometry.Floer.Trajectory.exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none`:
   the trees of the root components at a point that does not bubble, joined into one tree, or
   every component has total energy `0`.
@@ -61,50 +47,9 @@ public section
 open Filter Function OnePoint Set Topology TauCeti NodalGluing
 open scoped Manifold
 
+universe u
+
 namespace SymplecticGeometry.Floer
-
-namespace BubbleLevelTree
-
-variable {w₀ w₁ : ℝ × ℝ} {s : Type} {M : Type*}
-
-/-- **The leaves of a tree of rescaled differences, replaced by trees of spheres.** Let `P` be a
-tree of rescaled differences whose leaves are the elements of a finite type `s`, and let each
-`a : s` come with a tree `S a` of attached spheres `V a` whose root sphere takes the value `m` at
-`∞`. Then there is a tree `R`, with its root at the same point as `P`, and spheres `U` on it, such
-that
-
-* the spheres `U` are attached, and the root sphere is the constant map at `m`;
-* every sphere of `R` is the constant map at `m` or a sphere `V a j`;
-* a level of `R` with a constant sphere has at least two children when this holds on every `S a`;
-* the sum over the spheres of `R` of a function that vanishes on constant maps is the sum of its
-  sums over the spheres of the `S a`.
-
-It is `P` with each leaf `a` replaced by `S a` (`replaceLeaves`), with the constant sphere at `m`
-on the constant levels of `P`. -/
-theorem IsRescalingTree.exists_replaceLeaves [Fintype s] {P : BubbleLevelTree w₀}
-    {z : s → ℕ → ℝ × ℝ} {q : ℝ × ℝ} {φ : ℕ → ℕ} {e : s ↪ P.ι} {c : P.ι → ℕ → ℝ × ℝ}
-    {ε : P.ι → ℕ → ℝ} (hP : P.IsRescalingTree z q φ e c ε) {S : s → BubbleLevelTree w₁}
-    {V : ∀ a, (S a).ι → OnePoint ℂ → M} (hV : ∀ a, (S a).IsAttached (V a)) {m : M}
-    (hm : ∀ a, V a (S a).root ∞ = m) :
-    ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M),
-      R.IsAttached U ∧ U R.root = (fun _ ↦ m) ∧ (∀ x, U x = (fun _ ↦ m) ∨ ∃ a j, U x = V a j) ∧
-      ((∀ a j, (∀ z z', V a j z = V a j z') → 2 ≤ Nat.card {r // (S a).parent r = Option.some j}) →
-        ∀ x, (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = Option.some x}) ∧
-      ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
-        ∑ x, f (U x) = ∑ a, ∑ j, f (V a j) := by
-  have hl : ∀ a, e a ≠ P.root := fun a h ↦ hP.root_notMem_range ⟨a, h⟩
-  refine ⟨P.replaceLeaves e hl hP.parent_ne_some_apply S,
-    replaceLeavesSphere (fun _ _ ↦ m) V,
-    isAttached_replaceLeavesSphere (P.isAttached_const m) hV hm, replaceLeavesSphere_root _ _,
-    fun x ↦ ?_, fun hS x hx ↦ two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq x
-      (fun i hi _ _ ↦ hP.two_le_natCard hi) hS hx, fun f hf ↦ ?_⟩
-  · induction x using replaceLeaves_induction with
-    | inl i hi => exact .inl (replaceLeavesSphere_replaceLeavesInl _ _ i hi)
-    | inr a j => exact .inr ⟨a, j, replaceLeavesSphere_replaceLeavesInr _ _ a j⟩
-  · simpa [hf] using sum_replaceLeavesSphere_add_sum (l := e) (hl := hl)
-      (hleaf := hP.parent_ne_some_apply) f (fun _ _ ↦ m) V
-
-end BubbleLevelTree
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type}
@@ -120,7 +65,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 namespace Trajectory
 
 /-- **The trees of the root components at a point that does not bubble, joined.** Let `v a k`,
-for `a` in a finite type `s`, be distinct components of `x k` without parent, all attached to the
+for `a` in a finite type `s`, be components of `x k` without parent, all attached to the
 cylinder `j k`, at points whose coordinates `(s_{a,k}, t_{a,k})` satisfy `s_{a,k} - τ k → s₀` and
 `t_{a,k} → t₀`. Read `v a k` through `g a k`, which takes `∞` to the node of `v a k` toward the
 cylinder, with a limit `L a` that does not bubble at `∞`. Let the shifted cylinders
@@ -143,7 +88,7 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
     (L : ∀ a, SphereBubbleTreeLimit e (δ a) (η a) x (v a) (g a))
     (hL : ∀ a, (0 : ℝ × ℝ) ∉ (L a).atInfty.Z)
     (hg : ∀ a k, g a k ∞ = (flagPoint (x k).domain.data ((x k).domain.parentDart (v a k))).2)
-    (hv : ∀ k, Injective (v · k)) (hroot : ∀ a k, (x k).domain.parent (v a k) = none)
+    (hroot : ∀ a k, (x k).domain.parent (v a k) = none)
     {j : ∀ k, Fin ((x k).domain.length + 1)} (hj : ∀ a k, (x k).domain.attachedIndex (v a k) = j k)
     {τ : ℕ → ℝ} {s₀ : ℝ} {t₀ : AddCircle (1 : ℝ)}
     (hs₀ : ∀ a, Tendsto (fun k ↦ (cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k)
@@ -155,7 +100,7 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
       (fun k ↦ e ∘ fun y : ℝ × ℝ ↦ (x k).cylinderMap (j k) (τ k + y.1, y.2)) (e ∘ w) atTop
       {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z})
     {t₁ : ℝ} (ht₁ : (t₁ : AddCircle (1 : ℝ)) = t₀) (hZ : (s₀, Int.fract t₁) ∉ Z)
-    {Q : (OnePoint ℂ → M) → Prop} (hQ : ∀ m, Q fun _ ↦ m) {B : Type*} [AddCommMonoid B]
+    {Q : (OnePoint ℂ → M) → Prop} (hQ : ∀ m, Q fun _ ↦ m) {B : Type u} [AddCommMonoid B]
     {f : (OnePoint ℂ → M) → B} (hf : ∀ m, f (fun _ ↦ m) = 0) {E : s → B}
     (hS : ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
         R.IsAttached U ∧ U R.root ∞ = (L a).w₀ ∞ ∧
@@ -180,29 +125,25 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
     (L a).w₀_infty_eq_of_parent_eq_none (hL a) (hg a) (hroot a) (hj a) (hs₀ a) (ht₀ a) he he_inj
       hw ht₁ hZ
   choose S V hV hVr hVS hVQ hVsum using fun a : {a // P a} ↦ a.property
-  rcases isEmpty_or_nonempty {a // P a} with h0 | ⟨⟨a, ha⟩⟩
+  rcases isEmpty_or_nonempty {a // P a} with h0 | _
   · -- No component has a tree.
     exact .inr fun a ↦ (hS a).resolve_left fun h ↦ h0.false ⟨a, h⟩
-  rcases subsingleton_or_nontrivial {a // P a} with hsub | hnt
-  · -- One component has a tree: it is the joined tree.
-    refine .inl ⟨(S ⟨a, ha⟩).recenter (s₀, t₁), V ⟨a, ha⟩,
-      (BubbleLevelTree.isAttached_recenter_iff ..).2 (hV _), (hVr _).trans (hw₀ a), hVS _,
-      hVQ _, ?_⟩
-    rw [hsum, Fintype.sum_subsingleton (fun b : {a // P a} ↦ E b) ⟨a, ha⟩]
-    exact hVsum _
-  · -- Several components have a tree: hang them below the tree of rescaled differences.
-    obtain ⟨y, -, φ, -, T, ι, c, ε, hT, -⟩ :=
-      exists_strictMono_bubbleLevelTree_of_parent_eq_none (s := {a // P a})
-        (fun a ↦ L a.val) (fun a ↦ hL a.val) (fun a ↦ hg a.val) (fun k ↦ (hv k).comp
-          Subtype.val_injective) (fun a ↦ hroot a.val) (fun a ↦ hj a.val) (fun a ↦ hs₀ a.val)
-        (fun a ↦ ht₀ a.val) he he_inj hw ht₁ hZ
-    obtain ⟨R, U, hUA, hUr, hU, hUS, hUf⟩ :=
-      hT.exists_replaceLeaves hV (m := w (s₀, t₁)) fun a ↦ (hVr a).trans (hw₀ a.val)
-    refine .inl ⟨R, U, hUA, by rw [hUr], hUS hVS, fun X ↦ ?_, ?_⟩
-    · obtain h | ⟨a, j, h⟩ := hU X <;> rw [h]
-      exacts [hQ _, hVQ a j]
-    · rw [hUf f hf, hsum]
-      exact Finset.sum_congr rfl fun a _ ↦ hVsum a
+  -- The trees of the components join into one tree, pinned at `(s₀, t₁)`.
+  obtain ⟨R, U, hUr, hUA, hUS, hUf⟩ := BubbleLevelTree.exists_isAttached_sum_eq_sum_sum S
+    (w (s₀, t₁)) hV (fun a ↦ (hVr a).trans (hw₀ a.val)) hVS
+  refine .inl ⟨R.recenter (s₀, t₁), U, (BubbleLevelTree.isAttached_recenter_iff ..).2 hUA, hUr,
+    hUS, fun X ↦ ?_, ?_⟩
+  · -- `Q` passes to the joined tree. The sums of `hUf` live in the universe of `B`, so count in
+    -- `ULift ℕ` and come down to `ℕ` through `AddEquiv.ulift`, which is `ULift.down`.
+    have hdown {ι : Type} (t : Finset ι) (g : ι → ULift.{u} ℕ) :
+        (∑ i ∈ t, g i).down = ∑ i ∈ t, (g i).down :=
+      map_sum AddEquiv.ulift g t
+    refine BubbleLevelTree.forall_of_forall_sum_eq_sum_sum (C := range fun m _ ↦ m)
+      (fun G hG ↦ ?_) (by rintro _ ⟨m, rfl⟩; exact hQ m) hVQ X
+    simpa only [hdown] using congrArg ULift.down (hUf (β := ULift.{u} ℕ) (fun w ↦ ULift.up (G w))
+      fun m ↦ ULift.ext (hG _ (mem_range_self m)))
+  · rw [hUf f hf, hsum]
+    exact Finset.sum_congr rfl fun a _ ↦ hVsum a
 
 end Trajectory
 
