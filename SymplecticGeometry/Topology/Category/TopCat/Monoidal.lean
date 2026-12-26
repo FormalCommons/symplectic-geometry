@@ -31,7 +31,9 @@ and its inverse carries that complement back
 (`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl`,
 `TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl`); more generally,
 for sets `S ⊆ X` and `T ⊆ Y` it carries `(X ∖ S) × Y ∪ X × (Y ∖ T)` into the complement of
-`S × T` (`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod`). The homeomorphism
+`S × T` (`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod`), and with a further
+set `B ⊆ Y`, `(X ∖ S) × Y ∪ X × ((Y ∖ T) ∪ B)` into `(X × Y ∖ S × T) ∪ X × B`
+(`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_union_prod`). The homeomorphism
 `(X × Y) × Z ≃ₜ X × (Y × Z)` carries the complement of `((x, y), z)` into that of `(x, (y, z))`
 (`TopCat.mapsTo_prodAssoc_compl_singleton`), and under `TopCat.tensorObjIsoProd` it is the
 associator of `TopCat` (`TopCat.tensorObjIsoProd_hom_whiskerRight_comp_ofHom_prodAssoc`).
@@ -185,6 +187,20 @@ theorem mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod {X Y : Type w}
   rintro p (hz | hz) h <;> simp only [Set.mem_prod, tensorObjIsoProd_hom_apply] at h
   · exact hz h.1
   · exact hz h.2
+
+/-- The isomorphism `TopCat.of X ⊗ TopCat.of Y ≅ TopCat.of (X × Y)` carries
+`(X ∖ S) × Y ∪ X × ((Y ∖ T) ∪ B)` into `(X × Y ∖ S × T) ∪ X × B`. -/
+theorem mapsTo_preimage_fst_compl_union_preimage_snd_compl_union_prod {X Y : Type w}
+    [TopologicalSpace X] [TopologicalSpace Y] (S : Set X) (T B : Set Y) :
+    Set.MapsTo (tensorObjIsoProd X Y).hom
+      (fst (TopCat.of X) (TopCat.of Y) ⁻¹' (Sᶜ : Set (TopCat.of X)) ∪
+        snd (TopCat.of X) (TopCat.of Y) ⁻¹' (Tᶜ ∪ B : Set (TopCat.of Y)))
+      ((S ×ˢ T)ᶜ ∪ Prod.snd ⁻¹' B : Set (TopCat.of (X × Y))) := by
+  rintro p (hz | hz | hz) <;> simp only [Set.mem_union, Set.mem_compl_iff, Set.mem_prod,
+    Set.mem_preimage, tensorObjIsoProd_hom_apply]
+  · exact .inl fun h ↦ hz h.1
+  · exact .inl fun h ↦ hz h.2
+  · exact .inr hz
 
 /-- The isomorphism `TopCat.of X ⊗ TopCat.of Y ≅ TopCat.of (X × Y)` carries
 `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})` into the complement of `(x, y)`. -/
