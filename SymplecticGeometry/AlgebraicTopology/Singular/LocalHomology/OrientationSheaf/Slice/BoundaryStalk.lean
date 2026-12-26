@@ -79,7 +79,16 @@ theorem stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward (f : 
         F.presheaf.stalkPushforward C f x =
       F.presheaf.stalkPushforward C (f ≫ g) x := by
   refine TopCat.Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
-  sorry
+  have e := pushforwardComp_hom_app_hom_app_comp_pushforwardObjObjIso_hom (C := C) f g F U
+  rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
+    pushforwardObjObjIso_hom_def] at e
+  erw [Category.comp_id, Category.comp_id, Category.id_comp] at e
+  refine (TopCat.Presheaf.stalkFunctor_map_germ_assoc U _ hx _ _).trans ?_
+  refine (whisker_eq _ (TopCat.Presheaf.stalkPushforward_germ_assoc C g _ U (f x) hx _)).trans ?_
+  refine (whisker_eq _ (TopCat.Presheaf.stalkPushforward_germ C f F.presheaf _ x hx)).trans ?_
+  refine Eq.trans ?_ (TopCat.Presheaf.stalkPushforward_germ C (f ≫ g) F.presheaf U x hx).symm
+  refine (eq_whisker e _).trans ?_
+  exact F.presheaf.germ_res _ _ _
 
 end TopCat.Sheaf
 
@@ -112,7 +121,17 @@ theorem stalkFunctor_map_pushforward_map_comp_pushforwardComp_comp_stalkPushforw
       G.presheaf.stalkPushforward (ModuleCat.{w} k) (TopCat.ofHom φ ≫ j) x ≫
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
         (orientationSheafStalkIsoOfIsHomeomorph k I I' φ hφ x).hom := by
-  sorry
+  rw [TopCat.Sheaf.pushforwardComp_hom_naturality_assoc, ← Functor.map_comp,
+    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+  refine (Category.assoc _ _ _).trans ?_
+  rw [TopCat.Sheaf.pushforward_map]
+  refine (whisker_eq _ (TopCat.Presheaf.stalkPushforward_naturality j _ (φ x))).trans ?_
+  have hS := stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom
+    k I I' φ hφ S x
+  refine (whisker_eq _ (whisker_eq _ hS)).trans ?_
+  exact ((whisker_eq _ (Category.assoc _ _ _)).symm.trans (Category.assoc _ _ _).symm).trans
+    (eq_whisker (TopCat.Sheaf.stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward
+      (TopCat.ofHom φ) j G x) _)
 
 end Transport
 
