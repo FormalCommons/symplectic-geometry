@@ -91,6 +91,8 @@ theorem eventually_floerOperator_cylinderMap_eq_zero_atTop :
       (fun z y ↦ (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
       (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (s, t) = 0 := by
   filter_upwards [x.eventually_forall_cylinderPerturbation_eq_zero_atTop i] with s hs t
+  -- `h0` is stated over `x.u (x.domain.cylinderPoint i z)`; the goal over `x.cylinderMap i`,
+  -- which is exposed and unfolds to it.
   have h0 := x.cylinderOperatorOfTerms_eq_zero i (s, t)
   rwa [TrajectoryDomain.cylinderOperatorOfTerms_of_forall_eq_zero _ _ _ _ _ _
     fun α ↦ hs α t _ _] at h0
@@ -103,6 +105,8 @@ theorem eventually_floerOperator_cylinderMap_eq_zero_atBot :
       (fun z y ↦ (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
       (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (s, t) = 0 := by
   filter_upwards [x.eventually_forall_cylinderPerturbation_eq_zero_atBot i] with s hs t
+  -- `h0` is stated over `x.u (x.domain.cylinderPoint i z)`; the goal over `x.cylinderMap i`,
+  -- which is exposed and unfolds to it.
   have h0 := x.cylinderOperatorOfTerms_eq_zero i (s, t)
   rwa [TrajectoryDomain.cylinderOperatorOfTerms_of_forall_eq_zero _ _ _ _ _ _
     fun α ↦ hs α t _ _] at h0
