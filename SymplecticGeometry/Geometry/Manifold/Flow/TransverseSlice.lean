@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The unique small flow time to a slice transverse to the field
@@ -19,8 +20,10 @@ transverse to the field, then there are `ε > 0` and an open neighbourhood `U` o
 the orbit of each `x ∈ U` meets `π ⁻¹' K` at exactly one time `τ x` with `|τ x| < ε`, and `τ`
 is continuous on `U` with `τ z = 0` (`Flow.exists_continuousOn_apply_flow_mem_of_isCompl`).
 
-The slice is near `z` the zero level of `ℓ ∘ π`, where `ℓ` is the linear form with kernel `K`
-and `ℓ w = 1`. Its derivative along the field at `z` is `1`, so Tau Ceti's hitting time
+The slice is near `z` the zero level of `ℓ ∘ π`, where `ℓ` is a continuous linear form with
+kernel `K` and `ℓ w = 1`
+(`Submodule.exists_continuousLinearMap_apply_eq_zero_iff_of_isCompl_span_singleton`). Its
+derivative along the field at `z` is `1`, so Tau Ceti's hitting time
 `TauCeti.flowHittingTime v (ℓ ∘ π) 0 z` of that level is, near `(0, z)`, exactly the time at
 which the orbits meet it (`TauCeti.eventually_eq_flowHittingTime_iff`). That time is `C¹` at `z`
 (`TauCeti.contMDiffAt_one_flowHittingTime`), hence `C¹`, and so continuous, at every point of a
@@ -70,17 +73,8 @@ theorem exists_continuousOn_apply_flow_mem_of_isCompl {v : (x : M) → TangentSp
       ∀ x ∈ U, |τ x| < ε ∧ π (Φ (τ x) x) ∈ K ∧ ∀ t, |t| < ε → π (Φ t x) ∈ K → t = τ x := by
   set w := mvfderiv I π z (v z)
   -- The linear form `ℓ` with kernel `K` and `ℓ w = 1`.
-  have hinj := smul_left_injective ℝ hw
-  have hK' : IsCompl (LinearMap.range (LinearMap.toSpanSingleton ℝ W w)) K := by
-    rwa [LinearMap.range_toSpanSingleton]
-  set ℓ : W →L[ℝ] ℝ := LinearMap.toContinuousLinearMap
-    (LinearMap.linearProjOfIsCompl K (LinearMap.toSpanSingleton ℝ W w) hinj hK')
-  have hℓK (y : W) : ℓ y = 0 ↔ y ∈ K := by
-    rw [← LinearMap.ker_linearProjOfIsCompl K _ hinj hK', LinearMap.mem_ker,
-      LinearMap.coe_toContinuousLinearMap']
-  have hℓw : ℓ w = 1 := by
-    simpa [ℓ, LinearMap.coe_toContinuousLinearMap'] using
-      LinearMap.linearProjOfIsCompl_apply_left K _ hinj hK' 1
+  obtain ⟨ℓ, hℓK, hℓw⟩ :=
+    Submodule.exists_continuousLinearMap_apply_eq_zero_iff_of_isCompl_span_singleton hw hK
   -- The slice is near `z` the level `0` of `ℓ ∘ π`, along which the field has derivative `1`.
   have hg : ContMDiffAt I 𝓘(ℝ) 1 (ℓ ∘ π) (flowOf v 0 z) := by
     rw [flowOf_zero]
