@@ -484,16 +484,13 @@ pushed forward along it. -/
 theorem realizes_prodComm :
     (X.prod Y).triangulation.Realizes (Y.prod X).triangulation
       (Prod.Lex.swapEquiv X.triangulation.ι Y.triangulation.ι) (prodComm X Y) := by
-  rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph]
-  have h := OrderedTriangulation.realizes_of_realizationMap _
-    (OrderedTriangulation.prodComm_e_apply X.triangulation Y.triangulation)
-  rw [show ⇑(AbstractSimplicialComplex.orderedProdLexComm X.triangulation.K Y.triangulation.K) =
-      Prod.Lex.swapEquiv X.triangulation.ι Y.triangulation.ι from
-    funext fun p ↦ AbstractSimplicialComplex.orderedProdLexComm_apply _ _ p] at h
-  -- `h` is stated for `X.triangulation.prod Y.triangulation`, which is
+  rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph,
+    ← AbstractSimplicialComplex.coe_orderedProdLexComm X.triangulation.K Y.triangulation.K]
+  -- `prodComm_e_apply` is stated for `X.triangulation.prod Y.triangulation`, which is
   -- `(X.prod Y).triangulation` (`PLCell.prod_triangulation`) but not syntactically, so it is
   -- applied as a term.
-  exact h
+  exact OrderedTriangulation.realizes_of_realizationMap _
+    (OrderedTriangulation.prodComm_e_apply X.triangulation Y.triangulation)
 
 /-- The exchange of the coordinates of the vertices is strictly increasing on each face of the
 triangulation of `X.prod Y`. -/

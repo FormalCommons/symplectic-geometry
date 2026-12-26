@@ -182,10 +182,6 @@ private theorem cylinderFaceAtOneHomeomorph_e (y : AbstractSimplicialComplex.Rea
   rw [cylinderFaceAtOneHomeomorph, Homeomorph.trans_apply, Homeomorph.symm_apply_apply,
     Homeomorph.trans_apply, PreAbstractSimplicialComplex.SimplicialMap.realizationHomeomorph_apply]
 
-private theorem coe_cylinderFaceAtOneSimplicialMap :
-    ⇑(cylinderFaceAtOneSimplicialMap σ) = cylinderFaceAtOneVertexEquiv σ :=
-  (rfl)
-
 /-- The bijection of vertices `cylinderFaceAtOneVertexEquiv σ` realizes the homeomorphism from the
 face of the cylinder at `σ × {1}` to the standard simplex on `σ`, stated once for the definition
 of `cylinderFaceAtOneIso` and for `realizes_cylinderFaceAtOneIso`. -/
@@ -193,7 +189,6 @@ private theorem realizes_cylinderFaceAtOneHomeomorph :
     (X.cylinder.face (atOne σ : X.CylinderIdx)).triangulation.Realizes
       (stdSimplex σ.val).triangulation (cylinderFaceAtOneVertexEquiv σ)
       (cylinderFaceAtOneHomeomorph σ) := by
-  rw [← coe_cylinderFaceAtOneSimplicialMap]
   -- `cylinderFaceAtOneHomeomorph_e` is stated for `OrderedTriangulation.stdSimplex σ.val`, which
   -- is `(stdSimplex σ.val).triangulation` (`PLCell.stdSimplex_triangulation`) but not
   -- syntactically, so it is applied as a term.
@@ -275,9 +270,7 @@ the image of a point are those of the point, pushed forward along it. -/
 theorem realizes_cylinderFaceAtOneIso :
     (X.cylinder.face (atOne σ : X.CylinderIdx)).triangulation.Realizes
       (stdSimplex σ.val).triangulation (cylinderFaceAtOneVertexEquiv σ) (cylinderFaceAtOneIso σ) :=
-  by
-    rw [coe_cylinderFaceAtOneIso]
-    exact realizes_cylinderFaceAtOneHomeomorph σ
+  realizes_cylinderFaceAtOneHomeomorph σ
 
 /-- The barycentric coordinates of `x`, for a point `(x, 1)` of the face of the cylinder at
 `σ × {1}`, are the weights of its image under `cylinderFaceAtOneIso σ`, pushed forward along the
