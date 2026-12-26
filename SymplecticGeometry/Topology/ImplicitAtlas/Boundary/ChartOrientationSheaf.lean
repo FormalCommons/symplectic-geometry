@@ -293,6 +293,47 @@ theorem chartOrientationSheafBoundaryMap_def (I : Finset A) :
             (eqToHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def k I).symm)) :=
   (rfl)
 
+/-- Where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`, that is where `regLocusDim I = 0`, the
+raw boundary map on `Z_I` is zero, since the boundary map of the orientation sheaf of `X_I^reg`
+is (`regLocusOrientationSheafBoundaryMap_of_eq_zero`). -/
+theorem regZeroSetOrientationSheafBoundaryMap_of_eq_zero (I : Finset A)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0) :
+    𝒜.regZeroSetOrientationSheafBoundaryMap k I = 0 := by
+  -- instance search does not see that these functors preserve zero morphisms at the spaces of
+  -- this statement, so these facts are stated for arbitrary spaces
+  have h₁ : ∀ (Y Z : TopCat.{w}) (f : Y ⟶ Z) (F G : Z.Sheaf (ModuleCat.{w} k)),
+      (Sheaf.pullback _ f).map (0 : F ⟶ G) = 0 :=
+    fun _ _ _ _ _ ↦ Functor.map_zero _ _ _
+  have h₂ : ∀ (Y : TopCat.{w}) (L : ModuleCat.{w} k) (F G : Y.Sheaf (ModuleCat.{w} k)),
+      (sheafCompose _ (ihom L)).map (0 : F ⟶ G) = 0 := by
+    intro Y L F G
+    ext U : 4
+    simp
+  have h : (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).map
+        (𝒜.regLocusOrientationSheafBoundaryMap k I) ≫
+      (Sheaf.pullbackPushforwardBaseChange _
+        (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)).app _ = 0 := by
+    rw [𝒜.regLocusOrientationSheafBoundaryMap_of_eq_zero k I hf, h₁,
+      Limits.zero_comp]
+  rw [regZeroSetOrientationSheafBoundaryMap_def, h, h₂]
+  exact Limits.zero_comp
+
+/-- Where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`, that is where `regLocusDim I = 0`, the
+boundary map of the orientation sheaf of the chart at `I` is zero. -/
+theorem chartOrientationSheafBoundaryMap_of_eq_zero (I : Finset A)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0) :
+    𝒜.chartOrientationSheafBoundaryMap k I = 0 := by
+  -- see `regZeroSetOrientationSheafBoundaryMap_of_eq_zero`
+  have h : ∀ (Y Z : TopCat.{w}) (f : Y ⟶ Z) (F G : Y.Sheaf (ModuleCat.{w} k)),
+      (Sheaf.pushforward _ f).map (0 : F ⟶ G) = 0 :=
+    fun _ _ _ _ _ ↦ Functor.map_zero _ _ _
+  rw [chartOrientationSheafBoundaryMap_def,
+    ← EquivariantStructure.invariantPushforwardMap_unique _ _
+      (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap k I) 0
+      (by rw [𝒜.regZeroSetOrientationSheafBoundaryMap_of_eq_zero k I hf, h,
+        Limits.comp_zero, Limits.zero_comp])]
+  simp
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end
