@@ -941,6 +941,34 @@ theorem germ_orientationSheafStalkIso_hom (hn : Module.finrank ℝ E = n + 1)
     (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
       𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf U z hz)
 
+/-- **The boundary map on stalks at a point equal to a boundary point.** Let `z` be a boundary
+point of `M` and `y` a point that `z` specializes to, such as a point equal to `z` only after
+unfolding coercions. The stalk map of `orientationSheafBoundaryMap` at `y`, followed by the
+specialization map of the pushforward along `∂M → M` from `y` to `z` and the comparison map
+`TopCat.Presheaf.stalkPushforward` at `z`, is the specialization map of the orientation sheaf of
+`M` from `y` to `z` followed by `orientationSheafStalkIso` at `z`. -/
+@[reassoc]
+theorem stalkFunctor_map_orientationSheafBoundaryMap_comp_stalkSpecializes
+    (hn : Module.finrank ℝ E = n + 1) (z : (f.halfSpaceModelWithCorners hf).boundary M) (y : M)
+    (hzy : (z : M) ⤳ y) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+        (orientationSheafBoundaryMap k M hf hn).hom ≫
+      ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))).obj
+          (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+            𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))).presheaf.stalkSpecializes hzy ≫
+      (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.stalkPushforward (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M))) z =
+      (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.stalkSpecializes hzy ≫
+        (orientationSheafStalkIso k M hf hn z).hom := by
+  rw [orientationSheafStalkIso_hom]
+  refine Eq.trans ?_
+    (whisker_eq _ (whisker_eq _ (TopCat.Presheaf.stalkPushforwardIso_hom _ _ _))).symm
+  exact (Category.assoc _ _ _).symm.trans ((eq_whisker
+    (TopCat.Presheaf.stalkSpecializes_stalkFunctor_map _ hzy).symm _).trans
+      (Category.assoc _ _ _))
+
 section Homeomorph
 
 variable {M} {M' : Type w} [TopologicalSpace M'] [T2Space M'] [ChartedSpace {x : E | 0 ≤ f x} M']

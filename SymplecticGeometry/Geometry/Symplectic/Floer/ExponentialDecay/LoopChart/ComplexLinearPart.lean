@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartStructure
+public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChart.Structure
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
@@ -18,7 +18,7 @@ import TauCeti.Geometry.Manifold.ContMDiff.Prod
 
 Let `J₀` be a smooth almost complex structure on `M`, `κ : ℝ × F → M` a family of maps from a
 complex vector space, and `J'_t (y) = Floer.loopChartAlmostComplexStructure I J₀ κ t y` the
-structure `J₀` pulled back along `κ t` at `y` (`LoopChartStructure.lean`). For a real-linear
+structure `J₀` pulled back along `κ t` at `y` (`LoopChart/Structure.lean`). For a real-linear
 `B : F → F`, take its complex-linear part `C` from multiplication by `Complex.I` to `J'_t (y)`
 (`TauCeti.complexLinearPartContinuousLinearMap`) and push it forward by `D = d κ_t (y)`. Where
 `D` is invertible, `D` is complex linear from `J'_t (y)` to `J₀` at `κ (t, y)`, so `D ∘ C` is the
