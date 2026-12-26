@@ -20,8 +20,8 @@ ends over it (`SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart`), so that
 `SymplecticGeometry.BoxChainData.IsGluingTower.exists_flowTransition_level` gives, for every
 time `t₁`, a neighbourhood of `w j` on which the exit point `p` from box `j` of every value of `P`
 on its cube has a transition `R = flowTransition (-∇f) f t₁ (w j) p` to the level through
-`φ t₁ (w j)`, on the orbit of `p`, from which the transitions to the two sections at the break
-give back `p` and the entrance point into box `j + 1`.
+`φ t₁ (w j)` from which the transitions to the two sections at the break give back `p` and the
+entrance point into box `j + 1`.
 
 This file identifies `R` with the point that `SymplecticGeometry.BoxChainData.chainLevelPoints`
 picks on that level for the chain `e q`, when the level is regular and lies strictly between the
@@ -91,13 +91,20 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf} {n 
 namespace IsGluingTower
 
 /-- **The point of a chain of the ends on a regular level is the transition of any point whose
-orbit the chain runs along.** Let `ht`, `e`, `xs'`, `ye'` and the level `lv i` be as in
-`BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition`: `lv i` lies strictly
-between `f ye'` and `f xs'` and is not a critical value of `f`. Let `p` pick for each chain `c` a
-point whose orbit under `φ` lies in the orbits of `c` (`BoxChainData.chainOrbits`), let `o` be a
-point of `M` and `t₁` a time with `lv i = f (φ t₁ o)`. Then there is a neighbourhood `U` of `o`
-such that for every `q` with `p (e q) ∈ U`, the point of `e q` on the level `lv i`
-(`BoxChainData.chainLevelPoints`) lies on that level and is `flowTransition (-∇f) f t₁ o (p (e q))`.
+orbit the chain runs along.** Let `ht` be a chart of the induction through `n + 1` boxes
+(`BoxChainData.IsGluingTower`) with exit points `w`, radii `r`, transition times `T` and chart
+`P`, for the data `D'` of `D` with the fields `ρ₀`, `r` and `T`, where the maps `Φ j` of `D`
+read the flow in their boxes and the boxes sit at critical points. Let `e` be a chart of the
+chains of the ends `D'.brokenEndChains G bs be a K` (`BoxChainData.IsBrokenEndChainsChart`), for
+the size `a₀` of the cube, put `xs' = D.c 1` if `bs` and `xs' = xs` otherwise,
+`ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise, and let the level `lv i`, strictly between
+`f ye'` and `f xs'`, not be a critical value of `f`.
+
+Let `p` pick for each chain `c` a point whose orbit under `φ` lies in the orbits of `c`
+(`BoxChainData.chainOrbits`), let `o` be a point of `M` and `t₁` a time with
+`lv i = f (φ t₁ o)`. Then there is a neighbourhood `U` of `o` such that for every `q` with
+`p (e q) ∈ U`, the point of `e q` on the level `lv i` (`BoxChainData.chainLevelPoints`) lies on
+that level and is `flowTransition (-∇f) f t₁ o (p (e q))`.
 
 The entrance and exit points of a chain into and from any box are such choices of `p`. -/
 theorem exists_chainLevelPoints_eq_flowTransition_of_orbit_subset
@@ -162,15 +169,9 @@ theorem exists_chainLevelPoints_eq_flowTransition_of_exit
     (fun c ↦ (c.2.2 j).2) (fun c ↦ D.orbit_exit_subset_chainOrbits c j) o hi
 
 /-- **The point of a chain of the ends on an interior level is the transition of its exit point.**
-Let `ht` be a chart of the induction through `n + 1` boxes (`BoxChainData.IsGluingTower`) with exit
-points `w`, radii `r`, transition times `T` and chart `P`, for the data `D'` of `D` with the fields
-`ρ₀`, `r` and `T`, where the maps `Φ j` of `D` read the flow in their boxes and the boxes sit at
-critical points. Let `e` be a chart of the chains of the ends `D'.brokenEndChains G bs be a K`
-(`BoxChainData.IsBrokenEndChainsChart`), for the size `a₀` of the cube, put `xs' = D.c 1` if `bs`
-and `xs' = xs` otherwise, `ye' = D.c (n + 1)` if `be` and `ye' = ye` otherwise, and let the level
-`lv i`, strictly between `f ye'` and `f xs'`, not be a critical value of `f`.
-
-Let `j < n`, and let `pr`, `H`, `ℓ` and `hEnt = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` be section data
+In the setting of
+`BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition_of_orbit_subset`, let
+`j < n`, and let `pr`, `H`, `ℓ` and `hEnt = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` be section data
 at the break between box `j` and box `j + 1` with the properties assumed by
 `BoxChainData.IsGluingTower.exists_flowTransition_level`, for the cube
 `paramCube (Icc 0 a₀) S (r n)`. Let `t₁` be a time with
@@ -230,7 +231,7 @@ theorem exists_chainLevelPoints_eq_flowTransition
   -- The chain `e q` is the value of `P` at a point of its cube.
   have hPe : (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) :=
     (isPadEndsChart_def.1 he.isPadEndsChart q).1
-  obtain ⟨-, -, hp, hent⟩ := hUP _
+  obtain ⟨hp, hent⟩ := hUP _
     (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size
         he.subset_closedBall he.isPadEndsChart q) (hPe ▸ hq.1)
   rw [← hPe] at hp hent
