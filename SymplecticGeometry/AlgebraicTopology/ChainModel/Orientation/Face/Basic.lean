@@ -38,7 +38,7 @@ of `X` along the composite of the two inclusions of vertices. That composite fac
 vertices of the face of `X` at the same stratum, along
 `SymplecticGeometry.PLCell.faceFaceVertexEmb`, of which the isomorphism of cells
 `SymplecticGeometry.PLCell.faceFaceIso` is the realization
-(`SymplecticGeometry.PLCell.face_e_symm_faceFaceIso_val`). So the composite agrees with the
+(`SymplecticGeometry.PLCell.realizes_faceFaceIso`). So the composite agrees with the
 isomorphism of that face of `X` on functions on finite sets of vertices of `X` exactly when this
 vertex map carries one function to the other. The comparison has to go through a map of vertices,
 since the vertices of the face of the face and those of the face of `X` at the same stratum are
@@ -64,7 +64,7 @@ cell be computed on any face that contains the strata involved.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_faceOrientationEquiv_faceFaceIso_iff`: that
   composite and the isomorphism of the corresponding face of `X` agree on functions on finite
   sets of vertices of `X` exactly when `PLCell.faceFaceVertexEmb`, of which `PLCell.faceFaceIso`
-  is the realization (`PLCell.face_e_symm_faceFaceIso_val`), carries one
+  is the realization (`PLCell.realizes_faceFaceIso`), carries one
   function to the other.
 
 ## References
@@ -174,7 +174,7 @@ theorem toFinsetFinsupp_faceOrientationEquiv_faceOrientationEquiv {t : (X.face s
 of the face of `X` at `s`, followed by the isomorphism of `u.val`, factors through the vertices
 of the face of `X` at `t.val`: it maps vertex sets into those along
 `PLCell.faceFaceVertexEmb`, of which `PLCell.faceFaceIso` is the realization
-(`PLCell.face_e_symm_faceFaceIso_val`), and then into the
+(`PLCell.realizes_faceFaceIso`), and then into the
 vertices of `X`. -/
 theorem toFinsetFinsupp_faceOrientationEquiv_faceOrientationEquiv_eq_mapDomain_faceFaceVertexEmb
     {t : (X.face s).Idx} {u : ((X.face s).face t).Idx} (z : ((X.face s).face t).orientation u) :
@@ -195,7 +195,7 @@ and `w` an element of the orientation module of the face of `X` at `t.val` at th
 image of `w` under the isomorphism of the face at `t.val` have the same function on finite sets
 of vertices of `X` exactly when the function of `z`, with its vertex sets mapped into the
 vertices of the face at `t.val` along `PLCell.faceFaceVertexEmb`, of which
-`PLCell.faceFaceIso` is the realization (`PLCell.face_e_symm_faceFaceIso_val`), is that of
+`PLCell.faceFaceIso` is the realization (`PLCell.realizes_faceFaceIso`), is that of
 `w`. -/
 theorem toFinsetFinsupp_faceOrientationEquiv_faceFaceIso_iff {t : (X.face s).Idx}
     {u : ((X.face s).face t).Idx} (z : ((X.face s).face t).orientation u)
