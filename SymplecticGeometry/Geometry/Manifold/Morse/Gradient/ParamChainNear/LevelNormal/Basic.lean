@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.CarriedCoo
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 public import Mathlib.Analysis.Calculus.TangentCone.Defs
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
 import SymplecticGeometry.Analysis.Calculus.TangentCone.LevelSet
 
 /-!
@@ -53,11 +52,11 @@ with `df_z` read in the chart is onto
 The map `NegGradientBoxChart.levelBoxCoord B B' h h' t t' z` reads, at the same points, both
 coordinates of `B` carried back to the level of `h` and both coordinates of `B'` carried
 forward to the level of `h'`: besides the two carried coordinates above, also the unstable one of
-`B` and the stable one of `B'`, which are free along the level slice. It is `C¹` at the point
-of `z` (`NegGradientBoxChart.contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm`),
-so Lipschitz near that point (`ContDiffAt.exists_lipschitzOnWith`): the differences of the box
-coordinates of two points near `z` are bounded by a constant times the difference of the
-points read in the chart.
+`B` and the stable one of `B'`, which are free along the level slice. It is the pair of the
+one-box maps `NegGradientBoxChart.carriedBoxCoord` of `Box/CarriedCoordinate.lean`, so it is
+`C¹` at the point of `z` (`NegGradientBoxChart.contDiffAt_carriedBoxCoord`), and Lipschitz near
+that point (`ContDiffAt.exists_lipschitzOnWith`): the differences of the box coordinates of two
+points near `z` are bounded by a constant times the difference of the points read in the chart.
 
 ## Main definitions
 
@@ -330,37 +329,24 @@ theorem exists_infDist_sub_tangentConeAt_levelNormalCoord_le (hms : IsMorseSmale
 /-- **Box coordinates carried from a level.** Read at a point `x` of the extended chart at `z`:
 both coordinates of the box chart `B` at the point that the transition
 `flowTransition (-∇f) h (-t) z` takes `x` to, and both coordinates of the box chart `B'` at the
-point that `flowTransition (-∇f) h' t' z` takes `x` to. The gradient is taken in `g`. Its
+point that `flowTransition (-∇f) h' t' z` takes `x` to; that is, the pair of
+`B.carriedBoxCoord h (-t) z` and `B'.carriedBoxCoord h' t' z`. The gradient is taken in `g`. Its
 stable component for `B` and its unstable component for `B'` are the first two components of
 `NegGradientBoxChart.levelNormalCoord` (`NegGradientBoxChart.levelNormalCoord_fst`). -/
 noncomputable def levelBoxCoord (h h' : M → ℝ) (t t' : ℝ) (z : M) (x : E) :
     (B.stable × B.unstable) × (B'.stable × B'.unstable) :=
-  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  ((B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z ((extChartAt 𝓘(ℝ, E) z).symm x)),
-    B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z
-      ((extChartAt 𝓘(ℝ, E) z).symm x))),
-   (B'.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z ((extChartAt 𝓘(ℝ, E) z).symm x)),
-    B'.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z
-      ((extChartAt 𝓘(ℝ, E) z).symm x))))
+  (B.carriedBoxCoord h (-t) z x, B'.carriedBoxCoord h' t' z x)
 
 theorem levelBoxCoord_def (h h' : M → ℝ) (t t' : ℝ) (z : M) :
-    B.levelBoxCoord B' h h' t t' z = fun x ↦
-      letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      ((B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z
-          ((extChartAt 𝓘(ℝ, E) z).symm x)),
-        B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z
-          ((extChartAt 𝓘(ℝ, E) z).symm x))),
-       (B'.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z
-          ((extChartAt 𝓘(ℝ, E) z).symm x)),
-        B'.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z
-          ((extChartAt 𝓘(ℝ, E) z).symm x)))) := (rfl)
+    B.levelBoxCoord B' h h' t t' z =
+      fun x ↦ (B.carriedBoxCoord h (-t) z x, B'.carriedBoxCoord h' t' z x) := (rfl)
 
 /-- The carried coordinates of `NegGradientBoxChart.levelNormalCoord` are the stable coordinate
 of `B` and the unstable coordinate of `B'` in `NegGradientBoxChart.levelBoxCoord`. -/
 theorem levelNormalCoord_fst (h h' : M → ℝ) (t t' : ℝ) (z : M) (b : ℝ) (x : E) :
     (B.levelNormalCoord B' h h' t t' z b x).1 =
       ((B.levelBoxCoord B' h h' t t' z x).1.1, (B.levelBoxCoord B' h h' t t' z x).2.2) := by
-  rw [levelNormalCoord_def, levelBoxCoord_def]
+  rw [levelNormalCoord_def, levelBoxCoord_def, carriedBoxCoord_def, carriedBoxCoord_def]
 
 /-- **The carried box coordinates are `C¹`.** Let the negative gradient flow carry the point
 `B.read y` of the box of `B` to `z` at time `t`, and carry `z` to the point `B'.read y'` of the
@@ -374,12 +360,9 @@ theorem contDiffAt_levelBoxCoord {y : B.stable × B.unstable}
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ContDiffAt ℝ 1 (B.levelBoxCoord B' h h' t t' z) (extChartAt 𝓘(ℝ, E) z z) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have h₁ := B.contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm hy
-    (s := -t) (z := z) (by rw [← hz, Flow.map_neg_apply_map]) h
-  have h₂ := B'.contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm hy'
-    (s := t') (z := z) (by rw [← hz', Flow.map_apply_map_neg]) h'
   rw [levelBoxCoord_def]
-  exact (contMDiffAt_iff_contDiffAt.1 h₁).prodMk (contMDiffAt_iff_contDiffAt.1 h₂)
+  exact (B.contDiffAt_carriedBoxCoord hy (by rw [← hz, Flow.map_neg_apply_map]) h).prodMk
+    (B'.contDiffAt_carriedBoxCoord hy' (by rw [← hz', Flow.map_apply_map_neg]) h')
 
 /-- **The carried box coordinates are locally Lipschitz.** Under the hypotheses of
 `NegGradientBoxChart.contDiffAt_levelBoxCoord`, there are `L ≥ 0` and a neighbourhood `V` of the
