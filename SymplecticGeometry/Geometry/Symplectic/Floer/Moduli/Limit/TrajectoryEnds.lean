@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
-import SymplecticGeometry.Topology.Algebra.Periodic
 
 /-!
 # The ends of the cylinders of a Floer trajectory
@@ -24,7 +23,7 @@ theorems of `Limit/` take as hypotheses, such as
   structure along `ℓ` is eventually `σ.vertexJ v`
   (`SymplecticGeometry.Floer.PreTrajectory.eventually_flowLineHamiltonian_eq_atTop`,
   `SymplecticGeometry.Floer.PreTrajectory.eventually_J_curve_eq_atTop`,
-  stated for any pre-trajectory);
+  stated for any pre-trajectory in `Trajectory/PreTrajectory.lean`);
 * Floer's equation for the data of the vertex, as complex linearity of the perturbed derivative
   (`SymplecticGeometry.Floer.Trajectory.eventually_isComplexLinearMap_perturbedMFDeriv_atTop`,
   from the passage from the data of `ℓ` to those of the vertex, stated for any pre-trajectory as
@@ -33,7 +32,7 @@ theorems of `Limit/` take as hypotheses, such as
   vertex (`SymplecticGeometry.Floer.Trajectory.eventually_floerEnergyDensity_eq_atTop`);
 * the limits: `u (s, t')` tends to the orbit of the vertex at `t` as `s → ∞` and `t' → t`, for
   every real `t` (`SymplecticGeometry.Floer.PreTrajectory.tendsto_cylinderMap_atTop_nhds`, stated
-  for any pre-trajectory).
+  for any pre-trajectory in `Trajectory/PreTrajectory.lean`).
 
 Each statement has a version at `-∞`, named with `atBot` in place of `atTop`. The statements are
 made at the vertex `(x.orbit _).1` rather than at the start or end vertex of `ℓ`, so that the orbit
@@ -84,28 +83,6 @@ theorem isComplexLinearMap_perturbedMFDeriv_of_isComplexLinearMap_of_eq
         (s, t)).toLinearMap := by
   rwa [hJ, ω.perturbedMFDeriv_congr_perturbation (Ks' := fun _ _ ↦ 0)
     (Kt' := fun w ↦ (-σ.vertexH v) w.2) _ rfl (hH.trans (Pi.neg_apply _ _).symm)] at h
-
-/-! ### The limits at the ends -/
-
-/-- At `s → ∞` the map of the cylinder `i` converges, jointly in `t`, to the orbit at its
-positive end, at every real time `t`. -/
-theorem tendsto_cylinderMap_atTop_nhds (i : Fin (x.domain.length + 1)) (t : ℝ) :
-    Tendsto (x.cylinderMap i) (atTop ×ˢ 𝓝 t) (𝓝 ((x.orbit i.succ).2.val t)) :=
-  Periodic.tendsto_prod_nhds_of_forall_mem_Ico
-    (periodic_of_mem_periodicSolutions
-      (x.orbit i.succ).2.property)
-    one_pos (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atTop i ⟨t, Ico_subset_Icc_self ht⟩) t
-
-/-- At `s → -∞` the map of the cylinder `i` converges, jointly in `t`, to the orbit at its
-negative end, at every real time `t`. -/
-theorem tendsto_cylinderMap_atBot_nhds (i : Fin (x.domain.length + 1)) (t : ℝ) :
-    Tendsto (x.cylinderMap i) (atBot ×ˢ 𝓝 t) (𝓝 ((x.orbit i.castSucc).2.val t)) :=
-  Periodic.tendsto_prod_nhds_of_forall_mem_Ico
-    (periodic_of_mem_periodicSolutions
-      (x.orbit i.castSucc).2.property)
-    one_pos (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-    (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atBot i ⟨t, Ico_subset_Icc_self ht⟩) t
 
 end PreTrajectory
 
