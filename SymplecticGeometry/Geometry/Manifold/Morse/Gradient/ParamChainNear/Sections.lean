@@ -151,12 +151,7 @@ theorem exists_slice_last {G₁ : Set (Chains M (k + 2))}
       -- into box `k + 1`, and the parameter of the cube that gives it lies in `H`.
       intro q hq
       simp only [Function.update_self] at hq
-      have := congrArg (fun p ↦ p.2.2)
-        (hs.hasChainExitGraphs.apply_eq q.1 hq.1 q.2.1 hq.2.1 q.2.2
-          (by rw [r_updateBox_self]; exact hq.2.2))
-      simp only at this
-      rw [this]
-      exact hq.2.1.2.2
+      exact hs.pr_readStable_snd_last_eq q hq ▸ hq.2.1.2.2
     · simpa only [Function.update_self] using hNP'
 
 /-- **The entrance slice and the exit hypersurface of the last box of a tower are sections.** Let
