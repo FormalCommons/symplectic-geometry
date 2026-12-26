@@ -417,8 +417,9 @@ theorem map_restrictBoundary_ofBoundaryEquiv_subcomplex (s : X.Idx) :
       T.subcomplex s := by
   set T' := (ofBoundaryEquiv ht hP hA F hK hF).restrictBoundary hP hA
   exact T'.triangulation.map_eq_of_stratum_le_iff F hK
-    (PLHomeomorph.e_symm_val_eq_mapDomain_of_coe_ofVertexEquiv_eq_id
-      (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF)
+    (OrderedTriangulation.realizes_iff.mpr <|
+      PLHomeomorph.e_symm_val_eq_mapDomain_of_coe_ofVertexEquiv_eq_id
+        (s := t.restrict P hP X.boundary hA) (t := T.triangulation) F hK hF)
     T'.subcomplex_le T'.stratum_le_iff T.subcomplex_le T.stratum_le_iff s
 
 end OfBoundaryEquiv

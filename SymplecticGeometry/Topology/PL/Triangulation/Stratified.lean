@@ -447,13 +447,13 @@ theorem eq_iSup_of_stratum_le_iff (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplici
 
 variable {t} {t' : OrderedTriangulation M} {L' : I → PreAbstractSimplicialComplex t'.ι} in
 /-- Let `t` and `t'` be ordered triangulations of `M` and `g` a bijection of their vertices that
-carries the faces of `t.K` onto those of `t'.K` and pushes the barycentric coordinates of each
-point in `t` forward to its coordinates in `t'`. If the families `L` and `L'` of subcomplexes of
+carries the faces of `t.K` onto those of `t'.K` and realizes the identity of `M` in barycentric
+coordinates (`OrderedTriangulation.Realizes`). If the families `L` and `L'` of subcomplexes of
 `t.K` and `t'.K` both triangulate the closed strata of the same map `stratum`, then `g` carries
 each `L s` onto `L' s`. -/
 theorem map_eq_of_stratum_le_iff (g : t.ι ≃ t'.ι)
     (hg : t.K.toPreAbstractSimplicialComplex.map g = t'.K.toPreAbstractSimplicialComplex)
-    (hx : ∀ x, (t'.e.symm x).val = Finsupp.mapDomain g (t.e.symm x).val)
+    (hx : t.Realizes t' g id)
     (hL : ∀ s, L s ≤ t.K.toPreAbstractSimplicialComplex)
     (h : ∀ x s, stratum x ≤ s ↔
       t.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron t.K (L s))
@@ -463,8 +463,10 @@ theorem map_eq_of_stratum_le_iff (g : t.ι ≃ t'.ι)
     (s : I) : (L s).map g = L' s := by
   classical
   have hsupp (x : M) : (t'.e.symm x).val.support = (t.e.symm x).val.support.map g.toEmbedding := by
-    rw [hx, Finsupp.mapDomain_support_of_injective g.injective, Finset.map_eq_image,
-      Equiv.coe_toEmbedding]
+    have h := realizes_iff.mp hx x
+    rw [id_eq] at h
+    rw [h, Finsupp.mapDomain_support_of_injective g.injective,
+      Finset.map_eq_image, Equiv.coe_toEmbedding]
   refine SetLike.ext fun σ => ?_
   rw [PreAbstractSimplicialComplex.mem_map_equiv_iff, t.mem_iff_of_stratum_le_iff hL h,
     t'.mem_iff_of_stratum_le_iff hL' h', ← hg, PreAbstractSimplicialComplex.mem_map_equiv_iff]
