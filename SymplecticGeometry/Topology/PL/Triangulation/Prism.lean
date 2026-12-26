@@ -444,9 +444,8 @@ variable {r} {L : s.Retriangulation} {c : ℝ}
 level `c`. -/
 theorem mem_vertices_prismLevel_iff {p : r.prism.ι} :
     p ∈ (r.prismLevel c).vertices ↔ p.val.2 = c := by
-  rw [PreAbstractSimplicialComplex.mem_vertices, mem_prismLevel_iff]
-  simp only [Finset.mem_singleton, forall_eq]
-  exact and_iff_right (by exact r.prism.K.singleton_mem p)
+  rw [prismLevel_def, PreAbstractSimplicialComplex.vertices_map_restrict,
+    vertices_toPreAbstractSimplicialComplex, univ_inter, mem_ofPred_eq]
 
 /-- The subcomplex of the prism at level `c` is full in the prism: a face of the prism whose
 vertices are all vertices of the subcomplex is a face of the subcomplex. -/
