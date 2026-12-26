@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
-import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetKernel
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
 import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
+import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Kernel
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.WeightedDecay
 import TauCeti.Analysis.Sobolev.Cylinder.Regularity
 
@@ -99,8 +99,9 @@ theorem contDiff_continuousValue_of_weightedOperatorL_eq_zero
     ContDiff ℝ (⊤ : ℕ∞) (continuousValue r ζ) := by
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact contDiff_continuousValue_of_jetOperator_eq_zero hr hrt (by norm_num)
-    (Φ.contDiff_weightedCoeff hκ) (Φ.weightedCoeff_add_one κ) (Φ.weightedCoeff_apply_zero_fst κ)
-    (Φ.memLp_weightedCoeff hκC) ζ (Φ.weightedOperatorL_apply κ r ζ ▸ hζ)
+    ((Φ.contDiff_weightedCoeff hκ).clm_comp contDiff_const) (Φ.weightedCoeff_add_one κ)
+    (Φ.weightedCoeff_apply_zero_fst κ) (Φ.memLp_weightedCoeff hκC) ζ
+    (Φ.weightedOperatorL_apply κ r ζ ▸ hζ)
 
 /-- **Kernel elements of the weighted operator on `W^{1,r}` solve the equation pointwise.** Under
 the hypotheses of `contDiff_continuousValue_of_weightedOperatorL_eq_zero`, the jet of the
@@ -112,8 +113,9 @@ theorem weightedCoeff_jet_continuousValue_eq_zero
     Φ.weightedCoeff κ z (jet (continuousValue r ζ) z) = 0 := by
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact apply_jet_continuousValue_eq_zero_of_jetOperator_eq_zero hr hrt (ℓ := ⊤) (by norm_num)
-    (Φ.contDiff_weightedCoeff hκ) (Φ.weightedCoeff_add_one κ) (Φ.weightedCoeff_apply_zero_fst κ)
-    (Φ.memLp_weightedCoeff hκC) ζ (Φ.weightedOperatorL_apply κ r ζ ▸ hζ) z
+    ((Φ.contDiff_weightedCoeff hκ).clm_comp contDiff_const) (Φ.weightedCoeff_add_one κ)
+    (Φ.weightedCoeff_apply_zero_fst κ) (Φ.memLp_weightedCoeff hκC) ζ
+    (Φ.weightedOperatorL_apply κ r ζ ▸ hζ) z
 
 end CylinderFrame
 

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.Cylinder
+public import TauCeti.Analysis.Sobolev.Cylinder.W1p
 public import TauCeti.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetKernel
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
@@ -13,6 +14,7 @@ import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Representative
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.WeakForm
+import TauCeti.Analysis.Sobolev.Cylinder.Regularity
 
 /-!
 # Kernel elements of `∂ₛ + i ∂ₜ + B` in `W^{1,p}` are of class `Cˡ` and periodic
@@ -30,6 +32,11 @@ every point. For `p = 2` this is the space `H¹` of the cylinder.
 * `SymplecticGeometry.Floer.exists_contDiff_periodic_ae_eq_jet_of_jetOperator_eq_zero`: a kernel
   element of `D` in `W^{1,p}` agrees almost everywhere on the strip with the jet of a periodic
   `Cˡ` classical solution of `D ζ₀ = 0`.
+* `TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_eq_zero` and
+  `TauCeti.CylinderSobolev.apply_jet_continuousValue_eq_zero_of_jetOperator_eq_zero`: for
+  `2 < p < ∞`, the continuous representative of such a kernel element
+  (`TauCeti.CylinderSobolev.continuousValue`) is that solution, so it is of class `Cˡ` and
+  solves `D ξ = 0` at every point.
 
 ## Proof
 
@@ -44,7 +51,10 @@ and `ζ₀ = η₀ ∘ ρ` represents `ξ`, since `ρ` preserves the measure of 
 almost everywhere with the jet of `ζ₀` (`TauCeti.CylinderSobolev.ae_eq_jet_of_fst_ae_eq`), so
 `a z (jet ζ₀ z) = 0` almost everywhere on the strip, and everywhere since that map is continuous
 and of period one in `t`
-(`TauCeti.CylinderSobolev.apply_jet_eq_zero_of_ae_eq_jet_of_jetOperator_eq_zero`).
+(`TauCeti.CylinderSobolev.apply_jet_eq_zero_of_ae_eq_jet_of_jetOperator_eq_zero`). For
+`2 < p`, the continuous representative of `x` agrees almost everywhere on the strip with the
+continuous, periodic map `ζ₀`, so it is `ζ₀`
+(`TauCeti.CylinderSobolev.coe_continuousValue_eq_of_ae_eq_jet`).
 
 This is interior elliptic regularity for the Cauchy–Riemann operator with a term of order zero,
 as in Appendix B.4 of McDuff–Salamon; this file was not compared with the book.
@@ -111,5 +121,46 @@ theorem exists_contDiff_periodic_ae_eq_jet_of_jetOperator_eq_zero
     hζ₀per hjet z
 
 end SymplecticGeometry.Floer
+
+namespace TauCeti.CylinderSobolev
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+  {a : ℝ × ℝ → F × F × F →L[ℝ] F} {p : ℝ≥0∞} [Fact (1 ≤ p)]
+
+/-- **Kernel elements of `∂ₛ + i ∂ₜ + B` in `W^{1,p}` are regular.** Let `2 < p < ∞`,
+`1 ≤ ℓ ≤ ∞`, and let `a` be an essentially bounded coefficient field of period one in `t`, with
+principal part `a z (0, v₁, v₂) = v₁ + i v₂` and zero-order part `z ↦ a z ∘ inl` of class `C^ℓ`.
+If `ζ ∈ W^{1,p}(ℝ × S¹, F)` lies in the kernel of the first-order operator of `a`, then its
+continuous representative is of class `C^ℓ` on the plane. -/
+theorem contDiff_continuousValue_of_jetOperator_eq_zero (hp : 2 < p) (hpt : p ≠ ∞) {ℓ : ℕ∞}
+    (hℓ : 1 ≤ ℓ) (hB : ContDiff ℝ ℓ fun z ↦ (a z).comp (inl ℝ F (F × F)))
+    (haper : ∀ s t, a (s, t + 1) = a (s, t)) (ha : ∀ z v₁ v₂, a z (0, v₁, v₂) = v₁ + I • v₂)
+    (haL : MemLp a ∞ stripMeasure) (ζ : W1p F p)
+    (hζ : jetOperator p stripMeasure a (ζ : Lp (F × F × F) p stripMeasure) = 0) :
+    ContDiff ℝ ℓ (continuousValue p ζ) := by
+  have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
+  obtain ⟨ζ₀, hζ₀, hζ₀per, hjet, -⟩ :=
+    SymplecticGeometry.Floer.exists_contDiff_periodic_ae_eq_jet_of_jetOperator_eq_zero haper ha hℓ
+      hB haL (ENNReal.one_lt_two.trans hp) hpt ζ.property hζ
+  rwa [coe_continuousValue_eq_of_ae_eq_jet hp hpt hζ₀.continuous hζ₀per ζ hjet]
+
+/-- **Kernel elements of `∂ₛ + i ∂ₜ + B` in `W^{1,p}` are classical solutions.** Under the
+hypotheses of `TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_eq_zero`, the jet
+`(ξ, ∂ₛ ξ, ∂ₜ ξ)` of the continuous representative `ξ` of `ζ` satisfies `a z (jet ξ z) = 0` at
+every point `z` of the plane. -/
+theorem apply_jet_continuousValue_eq_zero_of_jetOperator_eq_zero (hp : 2 < p) (hpt : p ≠ ∞)
+    {ℓ : ℕ∞} (hℓ : 1 ≤ ℓ) (hB : ContDiff ℝ ℓ fun z ↦ (a z).comp (inl ℝ F (F × F)))
+    (haper : ∀ s t, a (s, t + 1) = a (s, t)) (ha : ∀ z v₁ v₂, a z (0, v₁, v₂) = v₁ + I • v₂)
+    (haL : MemLp a ∞ stripMeasure) (ζ : W1p F p)
+    (hζ : jetOperator p stripMeasure a (ζ : Lp (F × F × F) p stripMeasure) = 0) (z : ℝ × ℝ) :
+    a z (jet (continuousValue p ζ) z) = 0 := by
+  have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
+  obtain ⟨ζ₀, hζ₀, hζ₀per, hjet, hζ₀a⟩ :=
+    SymplecticGeometry.Floer.exists_contDiff_periodic_ae_eq_jet_of_jetOperator_eq_zero haper ha hℓ
+      hB haL (ENNReal.one_lt_two.trans hp) hpt ζ.property hζ
+  rw [coe_continuousValue_eq_of_ae_eq_jet hp hpt hζ₀.continuous hζ₀per ζ hjet]
+  exact hζ₀a z
+
+end TauCeti.CylinderSobolev
 
 end
