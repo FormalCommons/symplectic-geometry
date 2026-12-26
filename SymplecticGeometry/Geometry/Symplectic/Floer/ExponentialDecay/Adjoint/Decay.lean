@@ -132,7 +132,7 @@ coefficient field of period one in `t`, with principal part `b + i c` and zero-o
 infinitesimally symplectic for `Im ⟪·, ·⟫`. If the loops `S⁺ + δ i` and `S⁻ - δ i` have return
 maps without eigenvalue one for every `δ ∈ [0, μ]`, then every `η ∈ L²` of the strip with
 `∫ Re ⟪η, a (jet ξ)⟫ = 0` for all test sections `ξ` of the cylinder agrees almost everywhere on
-the strip with a `C¹` map `η₀` of period one in `t` such that `‖η₀ z‖ ≤ C e^{-μ |z.1|}` for some
+the strip with a `C¹`, `1`-periodic map `η₀` with `‖η₀ z‖ ≤ C e^{-μ |z.1|}` for some
 `C` and every `z`. -/
 theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero
     {Sp Sm : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
