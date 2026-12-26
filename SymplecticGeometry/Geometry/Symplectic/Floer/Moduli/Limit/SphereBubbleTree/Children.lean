@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.ConvergentRoot
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentChildren
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Necks
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Centre
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Graft
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
@@ -124,10 +125,9 @@ theorem exists_reading_injOn {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → 
     simp only [R]
     rw [show fB z i = f (.inr ⟨z, i⟩) from rfl, hinj.extend_apply, Sum.elim_inr]
   -- Eventually, every reading is injective on the finite points.
-  have haff : InjOn (fun y ↦ equivRealProdCLM (affineChart y)) {y | y ≠ ∞} := fun y hy y' hy' h ↦
-    affineChart.injOn (by simpa using hy) (by simpa using hy') (equivRealProdCLM.injective h)
   have hinv : InjOn (fun y ↦ equivRealProdCLM (invChart y)) {y | y ≠ ∞} := fun y hy y' hy' h ↦
-    haff hy hy' (by simp only [← inv_invChart, equivRealProdCLM.injective h])
+    OnePoint.injOn_equivRealProdCLM_affineChart hy hy'
+      (by simp only [← inv_invChart, equivRealProdCLM.injective h])
   have hRinj : ∀ᶠ n in atTop, ∀ l, InjOn (R l n) {y | y ≠ ∞} := by
     refine eventually_all.2 fun l ↦ ?_
     by_cases hl : ∃ x, f x = l
@@ -136,13 +136,13 @@ theorem exists_reading_injOn {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → 
           (((SA z).prop i).eventually_pos.mono fun _ h ↦ h.ne')] with n hn y hy y' hy' heq
         simp only [f, Sum.elim_inl, hRA] at heq
         exact hn hy hy' heq
-      · filter_upwards [(SB z).eventually_ε_mul_ε'_ne_zero
+      · filter_upwards [(SB z).eventually_injective_levelCoord
           (((SB z).prop i).eventually_pos.mono fun _ h ↦ h.ne')] with n hn y hy y' hy' heq
         simp only [f, Sum.elim_inr, hRB] at heq
-        exact hinv hy hy' ((SB z).levelCoord_injective hn heq)
+        exact hinv hy hy' (hn heq)
     · refine .of_forall fun n ↦ ?_
       rw [show R l = _ from extend_apply' _ _ _ hl]
-      exact haff
+      exact OnePoint.injOn_equivRealProdCLM_affineChart
   exact ⟨R, hR, hRA, hRB, hRinj⟩
 
 /-- **The level and neck data of all the children of a sphere component.** Take the setting of
@@ -289,7 +289,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
       ∀ ⦃δ η : ℝ⦄ (L : SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
         (β := fun _ ↦ β) e δ η x a g), η < δ₀ L.b₀ → (0 : ℝ × ℝ) ∉ L.atInfty.Z →
       ∀ (T : BubbleLevelTree 0) ⦃u : T.ι → OnePoint ℂ → M⦄, u T.root = L.w₀ →
-      ∀ (SA : (z : L.affine.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r) →
+      ∀ (SA : (z : L.affine.bubblingZ) →
         SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
           (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (equivRealProdCLM.symm y)))
           (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val)),
@@ -298,7 +298,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
       (∀ z, T.IsFullSubtreeEmbedding u (SA z).toBubbleLevelTree (SA z).sphere (fA z)) →
       (∀ z, T.parent (fA z (SA z).root) = Option.some T.root) →
       (∀ z, T.w (fA z (SA z).root) = z.val) →
-      ∀ (SB : (z : L.atInfty.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r⁻¹) →
+      ∀ (SB : (z : L.atInfty.bubblingZ) →
         SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
           (fun ν y ↦ (x ν).sphereMap (a ν).property
             (g ν (invChart.symm (equivRealProdCLM.symm y))))
@@ -309,9 +309,8 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
       (∀ z, T.parent (fB z (SB z).root) = Option.some T.root) →
       (∀ z, T.w (fB z (SB z).root) = equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) →
       (∀ c, T.parent c = Option.some T.root →
-        (∃ z ∈ L.affine.Z, ‖equivRealProdCLM.symm z‖ < L.r ∧ T.w c = z) ∨
-        ∃ z ∈ L.atInfty.Z, ‖equivRealProdCLM.symm z‖ < L.r⁻¹ ∧
-          T.w c = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹) →
+        (∃ z ∈ L.affine.bubblingZ, T.w c = z) ∨
+        ∃ z ∈ L.atInfty.bubblingZ, T.w c = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹) →
       ∀ ⦃y : κ → ℕ → OnePoint ℂ⦄,
       (∀ k, ∀ᶠ ν in atTop, g ν (y k ν) = (x ν).domain.flagPointToward (a ν) (b k ν)) →
       ∃ (R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ),
@@ -337,17 +336,16 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
   have hyinj : ∀ᶠ ν in atTop, Injective (y · ν) :=
     (eventually_all.2 hy).mono fun ν hν ↦
       TrajectoryDomain.injective_of_apply_eq_flagPointToward (hb ν) (hab · ν) hν
-  have hzB (z : L.atInfty.Z.filter fun z ↦ ‖equivRealProdCLM.symm z‖ < L.r⁻¹) :
-      equivRealProdCLM.symm z.val ≠ 0 :=
-    equivRealProdCLM.symm.map_ne_zero_iff.2
-      (ne_of_mem_of_not_mem (Finset.mem_filter.1 z.property).1 hL0)
+  have hzB (z : L.atInfty.bubblingZ) : equivRealProdCLM.symm z.val ≠ 0 :=
+    SphereBubbleTreeLimit.equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL0 z.property
   obtain ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, N, s, t, hD⟩ :=
     SphereBubbleTreeLimit.exists_isLevelsAndNecks (zA := Subtype.val) (zB := Subtype.val)
       (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ (SB z).toBubbleTreeLevels) (U := u)
       (SphereBubbleTreeLimit.injective_sumElim_sigma (fun z ↦ (fA z).injective)
         (fun z ↦ (fB z).injective) (fun z ↦ (hfA z).parent_eq) (fun z ↦ (hfB z).parent_eq)
         hrA hrB Subtype.val_injective Subtype.val_injective
-        (fun z ↦ (Finset.mem_filter.1 z.property).2) (fun z ↦ (Finset.mem_filter.1 z.property).2)
+        (fun z ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
+        (fun z ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
         hzB hwA hfBr)
       (SphereBubbleTreeLimit.root_notMem_range_sumElim_sigma (fun z ↦ (hfA z).parent_eq)
         (fun z ↦ (hfB z).parent_eq) hrA hrB)

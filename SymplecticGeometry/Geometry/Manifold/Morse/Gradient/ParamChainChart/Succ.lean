@@ -383,8 +383,7 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
   have hσ0 := D'.sigma_eq_of_last_eq_zero_succ_of_discs hm hΓr' htie hsucc hP'mem
   refine ⟨⟨hP₁.isCompact.prod (isCompact_closedBall _ _), ha', hP'c, hP'inj,
     fun ⟨τ', x, v'⟩ hq ↦ ?_, fun ⟨τ', x, v'⟩ hq ↦ ?_, ?_,
-    D'.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs hΦ₁ ha ha₁ hP₁.eq_zero_iff
-      (by rwa [paramCube_def] at hσm)
+    D'.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs hΦ₁ ha ha₁ hP₁.eq_zero_iff hσm
       hP'mem hS hU hρ₀
       (fun τ' hτ' y hy s hs ↦ hm (x := (τ', y, s)) (mk_mem_paramCube.2 ⟨hτ', hy, hs⟩))
       hΓr hsucc htie⟩,
@@ -722,7 +721,7 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ} {ρ 
   -- The slope `L'` and the time `T₂`, from the step with the slope chosen first.
   obtain ⟨L', T₂, hlim, H⟩ := D.exists_continuousOn_mem_paramChains_succ hMS hs hzδ hzρ hz hΦ
     hread hE.isCompact hE.nonneg hE.isBoxExitGraphs
-    (I := Icc 0 a) (by simpa only [paramCube_def] using hP.continuousOn)
+    (I := Icc 0 a) hP.continuousOn
     hE.continuousOn hE.mapsTo hE.read_exit
   refine ⟨L', T₂, hlim, fun T hT ↦ ?_⟩
   obtain ⟨hsrc, hlt, hmem, H⟩ := H T hT
@@ -773,7 +772,6 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ} {ρ 
       (D.apply_eq_succDisc_updateBox haa hρr hread' hP hE hm (fun q hq u hu ↦ (hνT q hq u hu).1)
         (fun q hq ↦ (hball q hq).mono_right (sdiff_subset.trans ball_subset_closedBall))
         (fun q hq u hu ↦ (hνT q hq u hu).2))
-  simp only [← paramCube_def] at hσm hP'c hmc hinj
   -- The new entrance points are read from the discs over the members, with `‖u‖ ≤ ρ₂ ≤ δ₂'`.
   have hOP' : ∀ q ∈ (paramCube (Icc 0 a')
       (S ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁') r' :

@@ -31,9 +31,9 @@ the orbits of `e q`, and those orbits meet such a level only once
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition`:
-  near `w j`, the point of `e q` on the level through `φ t₁ (w j)` is the transition of its exit
-  point from box `j` to that level, and that exit point and the entrance point of `e q` into box
-  `j + 1` are the transitions of this point to the two sections at the break.
+  near `w j`, the point of `e q` on the level through `φ t₁ (w j)` lies on that level and is the
+  transition of its exit point from box `j` to it, and that exit point and the entrance point of
+  `e q` into box `j + 1` are the transitions of this point to the two sections at the break.
 
 ## References
 
@@ -88,7 +88,7 @@ at the break between box `j` and box `j + 1` with the properties assumed by
 `paramCube (Icc 0 a₀) S (r n)`. Let `t₁` be a time with
 `lv i = f (φ t₁ (w j))`, and put `z = φ t₁ (w j)`. Then there is a neighbourhood `U` of `w j`
 such that for every `q` whose exit point `p` from box `j` of `e q` lies in `U`, the point of
-`e q` on the level `lv i` (`BoxChainData.chainLevelPoints`) is
+`e q` on the level `lv i` (`BoxChainData.chainLevelPoints`) lies on that level and is
 `flowTransition (-∇f) f t₁ (w j) p`; the transition `flowTransition (-∇f) hEx (-t₁) z` to the exit
 hypersurface `hEx = hEnt ∘ φ (T (j + 1))` carries it to `p`; and the transition
 `flowTransition (-∇f) hEnt (T (j + 1) - t₁) z` to the entrance slice carries it to the entrance
@@ -117,6 +117,8 @@ theorem exists_chainLevelPoints_eq_flowTransition
     ∃ U ∈ 𝓝 (w j),
       ∀ q, ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 ∈ U →
         letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+        f (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+            (f (cond bs (D.c 1) xs)) i) = lv i ∧
         D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
             (f (cond bs (D.c 1) xs)) i =
           flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ (w j)
@@ -136,17 +138,14 @@ theorem exists_chainLevelPoints_eq_flowTransition
   -- The chain `e q` is the value of `P` at a point of its cube.
   have hPe : (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) :=
     (isPadEndsChart_def.1 he.isPadEndsChart q).1
-  -- `IsPadEndsChart.mem_cube` still writes the cube out as a product of sets.
   obtain ⟨hfR, hR, hp, hent⟩ := hUP _
-    (by
-      rw [paramCube_def]
-      exact IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size
+    (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size
         he.subset_closedBall he.isPadEndsChart q) (hPe ▸ hq)
   rw [← hPe] at hfR hR hp hent
   -- The transition lies on the orbits of `e q`, on the level `lv i`, so it is the point there.
   rw [chainLevelPoints_eq_of_mem_chainOrbits D ht hΦ hcrit he hlv q
     (D.orbit_exit_subset_chainOrbits _ _ hR) (hfR.trans hi.symm)]
-  exact ⟨rfl, hp, hent⟩
+  exact ⟨hfR.trans hi.symm, rfl, hp, hent⟩
 
 end IsGluingTower
 

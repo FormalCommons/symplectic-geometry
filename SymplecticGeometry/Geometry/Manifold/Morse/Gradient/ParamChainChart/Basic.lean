@@ -423,8 +423,7 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
       ⟨hh.mapsTo_closedBall hT₀ hτk hpA hνr, hνr⟩ ⟨hh.mapsTo_closedBall hT₀ hτk hpA hv, hv⟩
       (((negGradientFlow g hf).toHomeomorph _).injective
         (by simpa only [Flow.toHomeomorph_apply] using hexit)))).2
-    obtain ⟨v', hv', hxv'⟩ := D.exists_eq_of_mem_paramChains_succ hΦ ha hT₁ he hPh
-      (by rwa [paramCube_def] at hm)
+    obtain ⟨v', hv', hxv'⟩ := D.exists_eq_of_mem_paramChains_succ hΦ ha hT₁ he hPh hm
       hν hΓr hh₁ htie hP'mem hP'h hsucc τ' hτ'c y hy s hsδ u hu' (x₀, τ', ps)
       (D.pieceChains_mono hI _ hx) rfl (by rw [hvν]; exact hxP)
     exact ⟨_, mk_mem_paramCube.2 ⟨hτ', ⟨hy, hsδ⟩, hv'⟩, hxv'.symm⟩

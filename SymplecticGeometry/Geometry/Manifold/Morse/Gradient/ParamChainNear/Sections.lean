@@ -133,10 +133,10 @@ theorem exists_slice_last {G₁ : Set (Chains M (k + 2))}
         mvfderiv 𝓘(ℝ, E) (fun y ↦ pr ((D.B (k + 1)).readStable y))
           (negGradientFlow g hf (T (k + 1)) (w k))
           (-mgradient 𝓘(ℝ, E) f (negGradientFlow g hf (T (k + 1)) (w k))) ≠ 0) ∧
-      (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r (k + 1))),
+      (∀ q ∈ paramCube (Icc 0 a) S (r (k + 1)),
         pr ((D.B (k + 1)).readStable ((P₁ q).2.2 (Fin.last (k + 1))).1) ∈ H) ∧
       ∃ N : Set M,
-        (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r (k + 1))),
+        (∀ q ∈ paramCube (Icc 0 a) S (r (k + 1)),
           ((P₁ q).2.2 (Fin.last (k + 1))).1 ∈ N) ∧
         ∀ y ∈ N, ∀ s, negGradientFlow g hf s y ∈ N → pr ((D.B (k + 1)).readStable y) ∈ H →
           pr ((D.B (k + 1)).readStable (negGradientFlow g hf s y)) ∈ H → s = 0 := by
@@ -154,8 +154,8 @@ theorem exists_slice_last {G₁ : Set (Chains M (k + 2))}
       -- into box `k + 1`, and the parameter of the cube that gives it lies in `H`.
       intro q hq
       simp only [Function.update_self] at hq
-      exact hs.pr_readStable_snd_last_eq q (by rw [paramCube_def]; exact hq) ▸ hq.2.1.2.2
-    · simpa only [Function.update_self] using hNP'
+      exact hs.pr_readStable_snd_last_eq q hq ▸ (mem_paramCube.1 hq).2.1.2.2
+    · simpa only [Function.update_self, paramCube_def] using hNP'
 
 /-- **The entrance slice and the exit hypersurface of the last box of a tower are sections.** Let
 `ht` be a chart of the induction through `k + 2` boxes (`BoxChainData.IsGluingTower`) with exit
@@ -195,10 +195,10 @@ theorem exists_sections_last {G₁ : Set (Chains M (k + 2))}
         (fun y ↦ ℓ (pr ((D.B (k + 1)).readStable (negGradientFlow g hf (T (k + 1)) y)))) (w k) ∧
       deriv (fun s ↦ ℓ (pr ((D.B (k + 1)).readStable
         (negGradientFlow g hf (T (k + 1)) (negGradientFlow g hf s (w k)))))) 0 ≠ 0 ∧
-      (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r (k + 1))),
+      (∀ q ∈ paramCube (Icc 0 a) S (r (k + 1)),
         pr ((D.B (k + 1)).readStable ((P₁ q).2.2 (Fin.last (k + 1))).1) ∈ H) ∧
       ∃ N : Set M,
-        (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r (k + 1))),
+        (∀ q ∈ paramCube (Icc 0 a) S (r (k + 1)),
           ((P₁ q).2.2 (Fin.last (k + 1))).1 ∈ N) ∧
         ∀ y ∈ N, ∀ s, negGradientFlow g hf s y ∈ N → pr ((D.B (k + 1)).readStable y) ∈ H →
           pr ((D.B (k + 1)).readStable (negGradientFlow g hf s y)) ∈ H → s = 0 := by
@@ -257,8 +257,8 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
         ∃ (s' : Y') (v' : (D.B (j + 1)).unstable), ht'.IsBrokenChain y₀ s' v' ∧
           (P' (0, s', v')).1 = (P (0, s, v₀)).1 ∧
           (P' (0, s', v')).2.2 = ((P (0, s, v₀)).take (j + 2) (by omega)).2.2) ∧
-      (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r k)),
-        ∃ q' ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (r (j + 1))),
+      (∀ q ∈ paramCube (Icc 0 a) S (r k),
+        ∃ q' ∈ paramCube (Icc 0 a') S' (r (j + 1)),
           (P' q').1 = (P q).1 ∧ (P' q').2.2 = ((P q).take (j + 2) (by omega)).2.2) ∧
       ∃ (W : Type u) (_ : NormedAddCommGroup W) (_ : NormedSpace ℝ W) (_ : FiniteDimensional ℝ W)
         (pr : (D.B (j + 1)).stable → W) (H : Submodule ℝ W) (ℓ : W →L[ℝ] ℝ),
@@ -272,12 +272,12 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
           (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y)))) (w j) ∧
         deriv (fun s ↦ ℓ (pr ((D.B (j + 1)).readStable
           (negGradientFlow g hf (T (j + 1)) (negGradientFlow g hf s (w j)))))) 0 ≠ 0 ∧
-        (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (r (j + 1))),
+        (∀ q ∈ paramCube (Icc 0 a') S' (r (j + 1)),
           pr ((D.B (j + 1)).readStable ((P' q).2.2 (Fin.last (j + 1))).1) ∈ H) ∧
-        (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r k)),
+        (∀ q ∈ paramCube (Icc 0 a) S (r k),
           pr ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H) ∧
         ∃ N : Set M,
-          (∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (r (j + 1))),
+          (∀ q ∈ paramCube (Icc 0 a') S' (r (j + 1)),
             ((P' q).2.2 (Fin.last (j + 1))).1 ∈ N) ∧
           ∀ y ∈ N, ∀ s, negGradientFlow g hf s y ∈ N → pr ((D.B (j + 1)).readStable y) ∈ H →
             pr ((D.B (j + 1)).readStable (negGradientFlow g hf s y)) ∈ H → s = 0 := by
@@ -289,12 +289,13 @@ theorem exists_sections (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A 
   rw [hT, hw' j j.lt_succ_self] at hℓ0 hℓ hv hℓ' hv'
   -- The entrance point into box `j + 1` of a value of `P` on its cube is the last entrance point
   -- of a value of `P'` on the stage's cube.
-  have hPk : ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r k)),
+  have hPk : ∀ q ∈ paramCube (Icc 0 a) S (r k),
       pr ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H := fun q hq ↦ by
-    obtain ⟨q', hq', -, hpieces⟩ := hcube q hq
-    have h := hP q' hq'
+    obtain ⟨q', hq', -, hpieces⟩ := hcube q (by simpa only [paramCube_def] using hq)
+    have h := hP q' (by simpa only [paramCube_def] using hq')
     rwa [hpieces, Chains.take_snd_snd, Fin.take_apply] at h
   rw [hr] at hP hNP' hcube
+  simp only [paramCube_def] at hcube hP hNP' hPk ⊢
   exact ⟨w', ρ₀', r', T', Γ', a', Y', _, S', G', P', X', _, A', m', μ', γ', h', T₀', ht', hfield,
     hw', ha', hbroken, hcube, W, _, _, inferInstance, pr, H, ℓ, hℓH, hℓ0, hℓ, hv, hℓ', hv', hP, hPk,
     N, hNP', hN⟩

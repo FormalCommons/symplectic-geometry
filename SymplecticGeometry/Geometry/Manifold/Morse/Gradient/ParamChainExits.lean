@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerStep
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainStep
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamCube
 import SymplecticGeometry.Data.Fin.Tuple.Set
 
 /-!
@@ -143,7 +144,7 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
     (ha : a' ≤ a) (hI : Icc 0 a' ⊆ I) (hτ₀ : a' ≤ τ₀) (hτ₁ : a' ≤ τ₁) (he : a' ≤ e)
     (hδ₁ : δ₁' ≤ δ₁) {S : Set Y} {A : Set X}
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
-    (hPc : ContinuousOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))))
+    (hPc : ContinuousOn P (paramCube (Icc 0 a) S (D.r k)))
     (hP : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
         P (τ, y, v) ∈ D.paramChains Γ I (k + 1) ∧ (P (τ, y, v)).2.1 = τ)
@@ -187,25 +188,23 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
       (P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)),
       (∀ τ' y s v', σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s
         (w₁ (τ' (Fin.last (k + 1)), (τ' (Fin.last k).castSucc, m (Fin.init τ', y), s), v')))) ∧
-      ContinuousOn σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-        ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) ∧
-      MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-        ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) (S ×ˢ closedBall 0 (D.r k)) ∧
+      ContinuousOn σ (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') (D.r (k + 1))) ∧
+      MapsTo σ (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') (D.r (k + 1)))
+        (S ×ˢ closedBall 0 (D.r k)) ∧
       (∀ τ' y s v', P' (τ', (y, s), v') =
         ((P (Fin.init τ', σ (τ', (y, s), v'))).1, τ',
           Fin.snoc (P (Fin.init τ', σ (τ', (y, s), v'))).2.2
             (F₁ (τ' (Fin.last (k + 1)), (τ' (Fin.last k).castSucc, m (Fin.init τ', y), s), v')))) ∧
-      ContinuousOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-        ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) ∧
+      ContinuousOn P' (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') (D.r (k + 1))) ∧
       (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
         ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
           P' (τ', x, v') ∈ D.paramChains Γ I (k + 2) ∧ (P' (τ', x, v')).2.1 = τ') ∧
       ContinuousOn (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
           (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-        ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) ∧
+        (paramCube (Icc 0 a') S δ₁') ∧
       MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
           (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-        ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁'))
+        (paramCube (Icc 0 a') S δ₁')
         (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') ∧
       (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
         ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
@@ -221,6 +220,9 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
             (D.B (k + 1)).read (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u) := by
   set cube' := univ.pi fun _ : Fin (k + 2) ↦ Icc 0 a'
   set S' := (S ×ˢ closedBall (0 : W) δ₁') ×ˢ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))
+  -- The proof works with the two factors of the new cube.
+  rw [show paramCube (Icc 0 a') (S ×ˢ closedBall (0 : W) δ₁') (D.r (k + 1)) = cube' ×ˢ S' from
+    paramCube_def _ _ _]
   -- The cube `[0, a'] ^ (k + 2)` projects into the cube `[0, a] ^ (k + 1)` and into `[0, a']`.
   have hinit : MapsTo Fin.init cube' (univ.pi fun _ : Fin (k + 1) ↦ Icc 0 a) :=
     mapsTo_finInit_univ_pi fun _ ↦ Icc_subset_Icc_right ha
@@ -228,15 +230,15 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
   -- The member map of the new box and its continuity.
   set m' : (Fin (k + 2) → ℝ) × Y × W → ℝ × X × W :=
     fun q ↦ (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2)
-  have hm'c : ContinuousOn m' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) :=
+  have hm'c : ContinuousOn m' (paramCube (Icc 0 a') S δ₁') :=
     ((continuous_apply _).comp continuous_fst).continuousOn.prodMk
       ((hmc.comp (continuous_fst.finInit.prodMk (continuous_fst.comp continuous_snd)).continuousOn
-        fun q (hq : q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) ↦
-          ⟨hinit hq.1, hq.2.1⟩).prodMk
+        fun _ hq ↦ ⟨hinit (mem_paramCube.1 hq).1, (mem_paramCube.1 hq).2.1⟩).prodMk
         (continuous_snd.comp continuous_snd).continuousOn)
-  have hm'm : MapsTo m' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁'))
-      (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') := fun q hq ↦
-    ⟨Icc_subset_Icc_right hτ₁ (hcoord q.1 hq.1 _), hm ⟨hinit hq.1, hq.2.1⟩, hq.2.2⟩
+  have hm'm : MapsTo m' (paramCube (Icc 0 a') S δ₁')
+      (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') := fun q hq ↦ by
+    obtain ⟨hτ, hy, hs⟩ := mem_paramCube.1 hq
+    exact ⟨Icc_subset_Icc_right hτ₁ (hcoord q.1 hτ _), hm ⟨hinit hτ, hy⟩, hs⟩
   -- The argument of the new piece.
   set z : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable →
       ℝ × (ℝ × X × W) × (D.B (k + 1)).unstable :=
@@ -244,11 +246,12 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
   have hzc : ContinuousOn z (cube' ×ˢ S') :=
     ((continuous_apply _).comp continuous_fst).continuousOn.prodMk
       ((hm'c.comp (continuous_fst.prodMk (continuous_fst.comp continuous_snd)).continuousOn
-        fun q (hq : q ∈ cube' ×ˢ S') ↦ ⟨hq.1, hq.2.1⟩).prodMk
+        fun q (hq : q ∈ cube' ×ˢ S') ↦ mem_paramCube.2 ⟨hq.1, hq.2.1⟩).prodMk
         (continuous_snd.comp continuous_snd).continuousOn)
   have hzm : ∀ q ∈ cube' ×ˢ S',
       z q ∈ Icc 0 e ×ˢ (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)) :=
-    fun q hq ↦ ⟨Icc_subset_Icc_right he (hcoord q.1 hq.1 _), hm'm ⟨hq.1, hq.2.1⟩, hq.2.2⟩
+    fun q hq ↦ ⟨Icc_subset_Icc_right he (hcoord q.1 hq.1 _), hm'm (mem_paramCube.2 ⟨hq.1, hq.2.1⟩),
+      hq.2.2⟩
   -- The change of variables `σ`.
   set σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable :=
     fun q ↦ (q.2.1.1, ν (q.1 (Fin.last k).castSucc) (m (Fin.init q.1, q.2.1.1)) q.2.1.2 (w₁ (z q)))
@@ -269,6 +272,8 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
     ⟨hq.2.1.1, (hν _ (hνarg q hq).1.1 _ (hνarg q hq).1.2 _ (hνarg q hq).2.1 _
       (hνarg q hq).2.2).1⟩
   -- The bookkeeping step gives the continuity and the membership.
+  -- `continuousOn_snoc_and_mem_paramChains` writes the cube out as a product.
+  rw [paramCube_def] at hPc
   have key := D.continuousOn_snoc_and_mem_paramChains (Γ := Γ) ha hI hPc
     (fun τ hτ x hx ↦ hP τ hτ x.1 hx.1 x.2 hx.2) hσc hσm (hF₁c.comp hzc hzm) ?hF
   case hF =>
@@ -328,12 +333,12 @@ theorem injOn_succ_of_injOn {Y W : Type*} {k : ℕ} {a a' δ₁' : ℝ} [Seminor
       (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
         closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
-    (hinj : InjOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))))
+    (hinj : InjOn P (paramCube (Icc 0 a) S (D.r k)))
     (hP : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), (P (τ, y, v)).2.1 = τ)
     {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
-    (hσm : MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) (S ×ˢ closedBall 0 (D.r k)))
+    (hσm : MapsTo σ (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') (D.r (k + 1)))
+      (S ×ˢ closedBall 0 (D.r k)))
     {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
     (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
       Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
@@ -348,25 +353,25 @@ theorem injOn_succ_of_injOn {Y W : Type*} {k : ℕ} {a a' δ₁' : ℝ} [Seminor
       ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
       ∃ w ∈ closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)),
         ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read (w, v')) :
-    InjOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) := by
+    InjOn P' (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') (D.r (k + 1))) := by
   have hrd := (D.B (k + 1)).injOn_read hread'
   have hcube : MapsTo Fin.init (univ.pi fun _ : Fin (k + 2) ↦ Icc 0 a')
       (univ.pi fun _ : Fin (k + 1) ↦ Icc 0 a) :=
     mapsTo_finInit_univ_pi fun _ ↦ Icc_subset_Icc_right ha
-  rintro ⟨τ', ⟨y, s⟩, v'⟩ ⟨hτ', ⟨hy, hs⟩, hv'⟩ ⟨τ'', ⟨y', s'⟩, v''⟩ ⟨hτ'', ⟨hy', hs'⟩, hv''⟩ heq
+  rintro ⟨τ', ⟨y, s⟩, v'⟩ hq ⟨τ'', ⟨y', s'⟩, v''⟩ hq' heq
+  obtain ⟨hτ', ⟨hy, hs⟩, hv'⟩ := mk_mem_paramCube.1 hq
+  obtain ⟨hτ'', ⟨hy', hs'⟩, hv''⟩ := mk_mem_paramCube.1 hq'
   -- The box parameters agree.
   obtain rfl : τ' = τ'' := by rw [← (hP' τ' _).2.1, ← (hP' τ'' _).2.1, heq]
   -- The old chains at the values of `σ` agree, so these values agree.
   have hPτ : ∀ x ∈ (S ×ˢ closedBall (0 : W) δ₁') ×ˢ
       closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
       (P (Fin.init τ', σ (τ', x))).2.1 = Fin.init τ' := fun x hx ↦ by
-    simpa only [Prod.mk.eta] using
-      hP _ (hcube hτ') _ (hσm (x := (τ', x)) ⟨hτ', hx⟩).1 _ (hσm (x := (τ', x)) ⟨hτ', hx⟩).2
+    have hσx := hσm (x := (τ', x)) (mem_paramCube.2 ⟨hτ', hx⟩)
+    simpa only [Prod.mk.eta] using hP _ (hcube hτ') _ hσx.1 _ hσx.2
   have hσeq := hinj (x₁ := (Fin.init τ', σ (τ', (y, s), v')))
     (x₂ := (Fin.init τ', σ (τ', (y', s'), v'')))
-    ⟨hcube hτ', hσm (x := (τ', (y, s), v')) ⟨hτ', ⟨hy, hs⟩, hv'⟩⟩
-    ⟨hcube hτ', hσm (x := (τ', (y', s'), v'')) ⟨hτ', ⟨hy', hs'⟩, hv''⟩⟩
+    (mem_paramCube.2 ⟨hcube hτ', hσm hq⟩) (mem_paramCube.2 ⟨hcube hτ', hσm hq'⟩)
     (Prod.ext (by rw [← (hP' τ' ((y, s), v')).1, ← (hP' τ' ((y', s'), v'')).1, heq])
       (Prod.ext (by rw [hPτ _ ⟨⟨hy, hs⟩, hv'⟩, hPτ _ ⟨⟨hy', hs'⟩, hv''⟩])
         (by rw [← (hP' τ' ((y, s), v')).2.2, ← (hP' τ' ((y', s'), v'')).2.2, heq])))
@@ -472,7 +477,7 @@ theorem exists_eq_of_mem_paramChains_succ (hΦ : D.ReadsFlow) {X Y W : Type*}
     {A₁ : Set (ℝ × X × W)}
     (hm : MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
         (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-      ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) A₁)
+      (paramCube (Icc 0 a') S δ₁') A₁)
     {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
     {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
     (hν : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) R,
@@ -518,7 +523,7 @@ theorem exists_eq_of_mem_paramChains_succ (hΦ : D.ReadsFlow) {X Y W : Type*}
   have ht1 : τ'' (Fin.last (k + 1)) ≤ 1 :=
     ht.2.trans (Real.exp_le_one_iff.2 (neg_nonpos.2 hT₁))
   have hq : (τ'' (Fin.last k).castSucc, m (Fin.init τ'', y), s) ∈ A₁ :=
-    hm (x := (τ'', y, s)) ⟨hτ', hy, hs⟩
+    hm (mk_mem_paramCube.2 ⟨hτ', hy, hs⟩)
   have hν' := hν _ hq u hu
   have hps : Fin.init ps = (P (Fin.init τ'', y,
       ν (τ'' (Fin.last k).castSucc) (m (Fin.init τ'', y)) s u)).2.2 := by rw [hxP]
@@ -602,8 +607,8 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ (hΦ : D.ReadsFlow) {
         τ j = 0 ↔ ((P (τ, y, v)).2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
           ((P (τ, y, v)).2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
     {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
-    (hσm : MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) (S ×ˢ closedBall 0 (D.r k)))
+    (hσm : MapsTo σ (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') (D.r (k + 1)))
+      (S ×ˢ closedBall 0 (D.r k)))
     {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
     (hP' : ∀ τ' x, Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
     (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
@@ -641,7 +646,7 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ (hΦ : D.ReadsFlow) {
     rwa [Fin.val_last]
   | cast i =>
     -- The first `k + 1` pieces are those of the old chain at `σ`.
-    have hσ := hσm (x := (τ', x, v')) ⟨hτ', hx, hv'⟩
+    have hσ := hσm (mk_mem_paramCube.2 ⟨hτ', hx, hv'⟩)
     have hpiece := congrFun (hP' τ' (x, v')) i
     have hold := hP (Fin.init τ')
       (mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a') (fun _ ↦ Icc_subset_Icc_right ha) hτ') _
@@ -673,8 +678,8 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs (hΦ : D.Rea
         τ j = 0 ↔ ((P (τ, y, v)).2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
           ((P (τ, y, v)).2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
     {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
-    (hσm : MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) (S ×ˢ closedBall 0 (D.r k)))
+    (hσm : MapsTo σ (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') (D.r (k + 1)))
+      (S ×ˢ closedBall 0 (D.r k)))
     {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
     (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
       ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
@@ -733,7 +738,7 @@ private theorem exists_continuousOn_mem_paramChains_succ_aux (hΦ : D.ReadsFlow)
         closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
     {S : Set Y} {A : Set X}
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
-    (hPc : ContinuousOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))))
+    (hPc : ContinuousOn P (paramCube (Icc 0 a) S (D.r k)))
     (hP : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
         P (τ, y, v) ∈ D.paramChains Γ I (k + 1) ∧ (P (τ, y, v)).2.1 = τ)
@@ -787,32 +792,29 @@ private theorem exists_continuousOn_mem_paramChains_succ_aux (hΦ : D.ReadsFlow)
           σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
           ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 = (D.B (k + 1)).read
             (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u)) ∧
-      ContinuousOn σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-        ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) ∧
-      MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-        ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) (S ×ˢ closedBall 0 (D.r k)) ∧
+      ContinuousOn σ (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') (D.r (k + 1))) ∧
+      MapsTo σ (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') (D.r (k + 1)))
+        (S ×ˢ closedBall 0 (D.r k)) ∧
       (∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
         Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2) ∧
-      ContinuousOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-        ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) ∧
+      ContinuousOn P' (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') (D.r (k + 1))) ∧
       (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
         ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
           P' (τ', x, v') ∈ D.paramChains Γ I (k + 2) ∧ (P' (τ', x, v')).2.1 = τ') ∧
       ContinuousOn (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
           (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-        ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) ∧
+        (paramCube (Icc 0 a') S δ₁') ∧
       MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
           (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-        ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁'))
+        (paramCube (Icc 0 a') S δ₁')
         (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') ∧
       (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
         ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
           ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read
             (h₁ (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2) (τ' (Fin.last (k + 1))) v',
               v')) ∧
-      (InjOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))) →
-        InjOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-          ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1))))) ∧
+      (InjOn P (paramCube (Icc 0 a) S (D.r k)) →
+        InjOn P' (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') (D.r (k + 1)))) ∧
       ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S, ∀ v ∈ V₀,
         ∀ x ∈ D.paramChains Γ I (k + 2), x.2.1 = τ' →
         P (Fin.init τ', y, v) = (x.1, Fin.init τ', Fin.init x.2.2) →
@@ -834,9 +836,10 @@ private theorem exists_continuousOn_mem_paramChains_succ_aux (hΦ : D.ReadsFlow)
       hP'' (pr := pr) (fun τ' hτ' y hy s hs v' hv' ↦ ?_) (fun τ' hτ' x hx v' hv' ↦ ?_)
     · obtain ⟨u, hu, hσ, hΓu, hent⟩ := hP'e τ' hτ' y hy s hs v' hv'
       exact ⟨u, closedBall_subset_closedBall hδ₂ hu, _, hΓu, by rw [hσ],
-        hpr _ (hm'm (mk_mem_prod hτ' (mk_mem_prod hy hs))) u hu, hent⟩
+        hpr _ (hm'm (mk_mem_paramCube.2 ⟨hτ', hy, hs⟩)) u hu, hent⟩
     · exact ⟨_, hh₁.mapsTo_closedBall hT₁ ⟨(hτ' _ (mem_univ _)).1,
-        (hτ' _ (mem_univ _)).2.trans he⟩ (hm'm (mk_mem_prod hτ' hx)) hv', hP'h τ' hτ' x hx v' hv'⟩
+        (hτ' _ (mem_univ _)).2.trans he⟩ (hm'm (x := (τ', x)) (mem_paramCube.2 ⟨hτ', hx⟩)) hv',
+        hP'h τ' hτ' x hx v' hv'⟩
   · -- Reachability: `v` is a value of `ν` at some `s` and `u`.
     obtain ⟨s, hs, u, hu, rfl⟩ := hcov (τ' (Fin.last k).castSucc) (hτ' _ (mem_univ _)) _
       (hm (x := (Fin.init τ', y)) ⟨mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a')
@@ -947,7 +950,7 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
         ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (min δ₂ ρ''), ν τ p s u = v)
     {Y : Type*} [TopologicalSpace Y] {I : Set ℝ} {a : ℝ} {S : Set Y}
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
-    (hPc : ContinuousOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))))
+    (hPc : ContinuousOn P (paramCube (Icc 0 a) S (D.r k)))
     {m : (Fin (k + 1) → ℝ) × Y → X} (hmc : ContinuousOn m ((univ.pi fun _ ↦ Icc 0 a) ×ˢ S))
     (hm : MapsTo m ((univ.pi fun _ ↦ Icc 0 a) ×ˢ S) A)
     (hPh : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
@@ -997,15 +1000,12 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
               σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
               ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 = (D.B (k + 1)).read
                 (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u)) ∧
-          ContinuousOn σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-            ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r')) ∧
-          MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-            ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r'))
+          ContinuousOn σ (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') r') ∧
+          MapsTo σ (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') r')
             (S ×ˢ closedBall 0 (D.r k)) ∧
           (∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
             Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2) ∧
-          ContinuousOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-            ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r')) ∧
+          ContinuousOn P' (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') r') ∧
           (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
             ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
             ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
@@ -1013,10 +1013,10 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
                 (P' (τ', x, v')).2.1 = τ') ∧
           ContinuousOn (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
               (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-            ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) ∧
+            (paramCube (Icc 0 a') S δ₁') ∧
           MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
               (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-            ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁'))
+            (paramCube (Icc 0 a') S δ₁')
             (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') ∧
           (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
             ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
@@ -1024,9 +1024,8 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
               ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read
                 (h₁ (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2)
                   (τ' (Fin.last (k + 1))) v', v')) ∧
-          (InjOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))) →
-            InjOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-              ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r'))) ∧
+          (InjOn P (paramCube (Icc 0 a) S (D.r k)) →
+            InjOn P' (paramCube (Icc 0 a') (S ×ˢ closedBall 0 δ₁') r')) ∧
           ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S, ∀ v ∈ closedBall z ε',
             ∀ x ∈ (D.updateBox (k + 1) ρ₂ r' T).paramChains Γ I (k + 2),
             x.2.1 = τ' → P (Fin.init τ', y, v) = (x.1, Fin.init τ', Fin.init x.2.2) →

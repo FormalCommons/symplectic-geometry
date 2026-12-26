@@ -51,6 +51,8 @@ an ordered triangulation commuting with its push-forward
 * `SymplecticGeometry.PLCell.PLTriangulation.map_inv_map`,
   `SymplecticGeometry.PLCell.PLTriangulation.map_map_inv`: transport along `f` and along `inv f`
   are inverse to each other.
+* `SymplecticGeometry.PLCell.PLTriangulation.e_symm_map_apply_val`: the barycentric coordinates of
+  `f x` in the transport are those of `x` in `T`.
 * `SymplecticGeometry.PLCell.PLTriangulation.toPLCellMapIso_apply`: the isomorphism of the
   triangulated cells maps a point as `f` does.
 * `SymplecticGeometry.PLCell.PLTriangulation.toPLCellMapIso_idxIso`: it acts on strata by
@@ -112,6 +114,17 @@ homeomorphism of `f`. -/
 theorem map_triangulation (f : X ⟶ Y) :
     (T.map f).triangulation = T.triangulation.map f.toPLHomeomorph.toHomeomorph := by
   rw [map_def, StratifiedPLTriangulation.map_triangulation]
+
+/-- The barycentric coordinates of `f x` in the transport of `T` along `f` are those of `x` in
+`T`, on the same vertices. -/
+theorem e_symm_map_apply_val (f : X ⟶ Y) (x : X) :
+    ((T.map f).triangulation.e.symm (f x)).val = (T.triangulation.e.symm x).val := by
+  -- The triangulation of `T.map f` is that of `T` pushed forward along the homeomorphism of `f`
+  -- (`map_triangulation`); the push-forward keeps the vertex type, which a rewrite with
+  -- `map_triangulation` would not see, as the right side is typed over the vertices of `T`.
+  change (T.triangulation.e.symm (f.toPLHomeomorph.toHomeomorph.symm (f x))).val = _
+  congr 2
+  exact f.toPLHomeomorph.toHomeomorph.symm_apply_eq.mpr (congrFun f.coe_toPLHomeomorph x).symm
 
 /-- The subcomplex of a stratum `t` in the transport of `T` along `f` is the subcomplex of
 `f.idxIso.symm t` in `T`. -/
