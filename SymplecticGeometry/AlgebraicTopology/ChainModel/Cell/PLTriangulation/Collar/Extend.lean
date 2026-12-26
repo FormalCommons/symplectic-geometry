@@ -60,20 +60,25 @@ universe u
 
 /-- **Extension of a PL triangulation of the boundary over a collared cell.** For a collared cell
 `X` and a PL triangulation `T` of its boundary there is a PL triangulation `T'` of `X` that
-restricts to `T` on the boundary: an order isomorphism `F` from the vertices of the boundary
-subcomplex of `T'` to those of `T` carries the faces of the restriction of `T'` to the boundary
-onto those of `T`, the piecewise-linear homeomorphism it induces is the identity of the boundary,
-and it carries the subcomplex of each stratum in the restriction onto that in `T`. -/
+restricts to `T` on the boundary: an order isomorphism `F` from the vertices of the subcomplex
+of `T'` over the strata below the greatest one to those of `T` carries the faces of the
+restriction of `T'` to the boundary onto those of `T`, the piecewise-linear homeomorphism it
+induces is the identity of the boundary, and it carries the subcomplex of each stratum in the
+restriction onto that in `T`. -/
 theorem IsCollared.exists_triangulation_extending {X : PLCell.{u}} (hX : X.IsCollared)
     (T : X.BoundaryPLTriangulation) :
-    ∃ (T' : X.PLTriangulation) (F : T'.boundarySubcomplex.vertices ≃o T.triangulation.ι)
-      (hK : (T'.restrictBoundary T'.boundarySubcomplex_le
-          T'.boundary_eq_image).triangulation.K.toPreAbstractSimplicialComplex.map
+    ∃ (T' : X.PLTriangulation)
+      (F : (T'.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices ≃o T.triangulation.ι)
+      (hK : (T'.restrictBoundary (T'.lowerSetSubcomplex_le _)
+          (X.boundary_eq_preimage_lowerSet_Iio.trans
+            (T'.preimage_lowerSet _))).triangulation.K.toPreAbstractSimplicialComplex.map
           F.toEquiv.toEmbedding = T.triangulation.K.toPreAbstractSimplicialComplex),
-      ⇑(PLHomeomorph.ofVertexEquiv (s := (T'.restrictBoundary T'.boundarySubcomplex_le
-        T'.boundary_eq_image).triangulation) (t := T.triangulation) F.toEquiv hK) = id ∧
-      ∀ s, ((T'.restrictBoundary T'.boundarySubcomplex_le T'.boundary_eq_image).subcomplex
-        s).map F.toEquiv.toEmbedding = T.subcomplex s := by  classical
+      ⇑(PLHomeomorph.ofVertexEquiv (s := (T'.restrictBoundary (T'.lowerSetSubcomplex_le _)
+        (X.boundary_eq_preimage_lowerSet_Iio.trans (T'.preimage_lowerSet _))).triangulation)
+        (t := T.triangulation) F.toEquiv hK) = id ∧
+      ∀ s, ((T'.restrictBoundary (T'.lowerSetSubcomplex_le _)
+        (X.boundary_eq_preimage_lowerSet_Iio.trans (T'.preimage_lowerSet _))).subcomplex s).map
+          F.toEquiv.toEmbedding = T.subcomplex s := by  classical
   obtain ⟨c⟩ := hX.nonempty_boundaryCollar
   obtain ⟨r, G, hG, haffG, N, R, hGN, hGc, hRf, hRQ, hRN, -⟩ :=
     c.exists_isPLMap_id_glueData_triangulation T
@@ -103,7 +108,8 @@ theorem IsCollared.exists_triangulation_extending {X : PLCell.{u}} (hX : X.IsCol
       c.coe_ofVertexEquiv_glueDataLevelZeroOrderIso r hGN hGc hRf hRQ hRN, fun s => by
         rw [Equiv.coe_toEmbedding]
         exact PLTriangulation.map_restrictBoundary_ofBoundaryEquiv_subcomplex _ _ _ _ _ _ s⟩
-  obtain rfl := T'.eq_boundarySubcomplex hP hA
+  obtain rfl :=
+    T'.eq_lowerSetSubcomplex _ hP (X.boundary_eq_preimage_lowerSet_Iio.symm.trans hA)
   exact ⟨T', F, hK, hF, hS⟩
 
 end PLCell

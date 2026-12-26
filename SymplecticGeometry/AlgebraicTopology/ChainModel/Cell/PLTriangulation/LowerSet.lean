@@ -240,12 +240,6 @@ abbrev LowerSetPLTriangulation :=
 
 /-! ### Comparison with PL triangulations of the boundary -/
 
-/-- The boundary of a cell is the union of its closed strata over the lower set of the strata
-below the greatest one. -/
-theorem boundary_eq_preimage_lowerSet_Iio :
-    X.boundary = X.stratum ⁻¹' (LowerSet.Iio ⊤ : LowerSet X.Idx) := by
-  rw [boundary_def, LowerSet.coe_Iio]
-
 /-- The identity of points, from the boundary of a cell, with its boundary triangulation, to the
 union of the closed strata below the greatest one, with its reference triangulation, as a
 piecewise-linear homeomorphism: the restriction of the identity of the cell, since both

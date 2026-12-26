@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Order.UpperLower.Principal
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Collar
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Basic
 
@@ -27,11 +28,14 @@ the boundary triangulation and the restriction of the strata, so that they share
 `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.ext` and
 `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.subcomplex_top`.
 
-The boundary of a cell is triangulated by a subcomplex of every PL triangulation `T` of the cell:
-the supremum of the subcomplexes of the proper strata
-(`SymplecticGeometry.PLCell.PLTriangulation.boundarySubcomplex`,
-`SymplecticGeometry.PLCell.PLTriangulation.boundary_eq_image`), and it is the only subcomplex
-with that polyhedron (`SymplecticGeometry.PLCell.PLTriangulation.eq_boundarySubcomplex`). The
+The boundary of a cell is the union of its closed strata over the lower set of the strata below
+the greatest one (`SymplecticGeometry.PLCell.boundary_eq_preimage_lowerSet_Iio`). So it is
+triangulated by a subcomplex of every PL triangulation `T` of the cell, the subcomplex over that
+lower set, `T.lowerSetSubcomplex (LowerSet.Iio ⊤)`, which is the only subcomplex with that
+polyhedron: this is the case `D = LowerSet.Iio ⊤` of
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex`,
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.preimage_lowerSet` and
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.eq_lowerSetSubcomplex`. The
 restriction of `T` to such a subcomplex, through `SymplecticGeometry.OrderedTriangulation.restrict`,
 is a PL triangulation of the boundary
 (`SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary`); for the triangulation of `X`
@@ -70,24 +74,19 @@ subcomplexes, that Pardon's proof of [Pardon2016, Lemma 8.7.7] extends over the 
   cell.
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.refl`: the boundary triangulation, as a PL
   triangulation of the boundary.
-* `SymplecticGeometry.PLCell.PLTriangulation.boundarySubcomplex`: the subcomplex of a PL
-  triangulation of a cell that triangulates the boundary.
 * `SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary`: the restriction of a PL
   triangulation of a cell to the boundary.
 * `SymplecticGeometry.PLCell.PLTriangulation.ofBoundaryEquiv`: a PL triangulation of a cell
-  from an ordered triangulation whose boundary subcomplex is identified with a PL triangulation of
-  the boundary.
+  from an ordered triangulation with a subcomplex triangulating the boundary, identified with a
+  PL triangulation of the boundary.
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map`,
   `SymplecticGeometry.PLCell.BoundaryPLTriangulation.mapEquiv`: the transport of PL
   triangulations of the boundary along an isomorphism of cells, and the equivalence it gives.
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.PLTriangulation.boundary_eq_image`,
-  `SymplecticGeometry.PLCell.PLTriangulation.eq_boundarySubcomplex`: the boundary is the
-  polyhedron of the boundary subcomplex, and of no other subcomplex.
-* `SymplecticGeometry.PLCell.PLTriangulation.isFull_boundarySubcomplex`: the
-  boundary subcomplex of a chain-stratified PL triangulation is full in its triangulating complex.
+* `SymplecticGeometry.PLCell.boundary_eq_preimage_lowerSet_Iio`: the boundary is the union of the
+  closed strata below the greatest one.
 * `SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary_refl`: the restriction of the
   triangulation of the cell to the boundary is the boundary triangulation.
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map_id`,
@@ -130,66 +129,17 @@ triangulation for the boundary triangulation and the strata of `X` restricted to
 abbrev BoundaryPLTriangulation (X : PLCell.{u}) :=
   X.boundaryTriangulation.StratifiedPLTriangulation fun x : X.boundary => X.stratum x
 
-/-! ### The boundary subcomplex of a PL triangulation of a cell -/
+/-! ### The boundary as a union of closed strata -/
+
+/-- The boundary of a cell is the union of its closed strata over the lower set of the strata
+below the greatest one. -/
+theorem boundary_eq_preimage_lowerSet_Iio (X : PLCell.{u}) :
+    X.boundary = X.stratum ⁻¹' (LowerSet.Iio ⊤ : LowerSet X.Idx) := by
+  rw [boundary_def, LowerSet.coe_Iio]
 
 namespace PLTriangulation
 
 variable {X : PLCell.{u}} (T : X.PLTriangulation)
-
-/-- The **boundary subcomplex** of a PL triangulation of a cell: the supremum of the subcomplexes
-of the strata below the greatest one. Its polyhedron is the boundary of the cell
-(`boundary_eq_image`). -/
-def boundarySubcomplex : PreAbstractSimplicialComplex T.triangulation.ι :=
-  ⨆ (s : X.Idx) (_ : s < ⊤), T.subcomplex s
-
-/-- A face of the boundary subcomplex of a PL triangulation is a face of the subcomplex of some
-stratum below the greatest one. -/
-@[simp]
-theorem mem_boundarySubcomplex_iff {σ : Finset T.triangulation.ι} :
-    σ ∈ T.boundarySubcomplex ↔ ∃ s < ⊤, σ ∈ T.subcomplex s := by
-  simp [boundarySubcomplex]
-
-/-- The boundary subcomplex of a PL triangulation is a subcomplex of the triangulating complex. -/
-theorem boundarySubcomplex_le :
-    T.boundarySubcomplex ≤ T.triangulation.K.toPreAbstractSimplicialComplex := fun σ hσ => by
-  obtain ⟨s, -, hσ⟩ := T.mem_boundarySubcomplex_iff.mp hσ
-  exact T.subcomplex_le s hσ
-
-/-- The boundary subcomplex of a PL triangulation is the supremum of the subcomplexes of the
-strata in `Set.Iio ⊤`. -/
-theorem boundarySubcomplex_eq_iSup_Iio :
-    T.boundarySubcomplex = ⨆ s ∈ Iio (⊤ : X.Idx), T.subcomplex s :=
-  (rfl)
-
-/-- The boundary subcomplex of a chain-stratified PL triangulation is full in the triangulating
-complex: a face of the complex whose vertices are all vertices of the boundary subcomplex is a
-face of it. -/
-theorem isFull_boundarySubcomplex {T : X.PLTriangulation} (hT : T.IsChainStratified) :
-    T.boundarySubcomplex.IsFull T.triangulation.K.toPreAbstractSimplicialComplex := by
-  rw [boundarySubcomplex_eq_iSup_Iio]
-  exact hT.isFull_iSup_subcomplex _
-
-/-- The boundary of a cell is the image, under the triangulation homeomorphism of a PL
-triangulation, of the polyhedron of the boundary subcomplex. -/
-theorem boundary_eq_image :
-    X.boundary = T.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron
-      T.triangulation.K T.boundarySubcomplex := by
-  ext x
-  rw [mem_boundary_iff, T.triangulation.mem_image_e_realizationPolyhedron,
-    mem_boundarySubcomplex_iff]
-  simp_rw [← T.stratum_le_iff_support_mem]
-  exact ⟨fun h => ⟨_, lt_top_iff_ne_top.mpr h, le_rfl⟩,
-    fun ⟨_, hs, h⟩ => (h.trans_lt hs).ne⟩
-
-/-- The boundary subcomplex is the only subcomplex of the triangulating complex of a PL
-triangulation whose polyhedron is the boundary of the cell. -/
-theorem eq_boundarySubcomplex {P : PreAbstractSimplicialComplex T.triangulation.ι}
-    (hP : P ≤ T.triangulation.K.toPreAbstractSimplicialComplex)
-    (hA : X.boundary = T.triangulation.e ''
-      AbstractSimplicialComplex.realizationPolyhedron T.triangulation.K P) :
-    P = T.boundarySubcomplex :=
-  (AbstractSimplicialComplex.realizationPolyhedron_inj hP T.boundarySubcomplex_le).mp <|
-    T.triangulation.e.injective.image_injective (hA.symm.trans T.boundary_eq_image)
 
 /-! ### Restriction to the boundary -/
 
@@ -199,12 +149,12 @@ variable {P : PreAbstractSimplicialComplex T.triangulation.ι}
     AbstractSimplicialComplex.realizationPolyhedron T.triangulation.K P)
 
 /-- The **restriction** of a PL triangulation `T` of a cell to the boundary, given a subcomplex
-`P` of its triangulating complex whose polyhedron is the boundary (by `eq_boundarySubcomplex`,
-`P` is the boundary subcomplex): the restriction of the triangulation of `T` to `P`, with, for
-each stratum `s`, the faces of `P` that lie in the subcomplex of `s`. The boundary subcomplex
-itself is a valid `P` (`boundarySubcomplex_le`, `boundary_eq_image`). The body is exposed so
-that its triangulation is the restriction of that of `T` by definition, with the vertices of `P`
-as its vertices. -/
+`P` of its triangulating complex whose polyhedron is the boundary (by `eq_lowerSetSubcomplex`,
+`P` is the subcomplex over `LowerSet.Iio ⊤`): the restriction of the triangulation of `T` to
+`P`, with, for each stratum `s`, the faces of `P` that lie in the subcomplex of `s`. The
+subcomplex over `LowerSet.Iio ⊤` itself is a valid `P` (`lowerSetSubcomplex_le`,
+`preimage_lowerSet`). The body is exposed so that its triangulation is the restriction of that
+of `T` by definition, with the vertices of `P` as its vertices. -/
 @[expose]
 def restrictBoundary : X.BoundaryPLTriangulation where
   triangulation := T.triangulation.restrict P hP X.boundary hA
@@ -243,10 +193,11 @@ theorem mem_restrictBoundary_subcomplex_iff (s : X.Idx)
     PreAbstractSimplicialComplex.mem_inf
 
 /-- The restriction of a PL triangulation to the boundary does not depend on the subcomplex `P`:
-it is the restriction to the boundary subcomplex. -/
+it is the restriction to the subcomplex over the strata below the greatest one. -/
 theorem restrictBoundary_eq :
-    T.restrictBoundary hP hA = T.restrictBoundary T.boundarySubcomplex_le T.boundary_eq_image := by
-  obtain rfl := T.eq_boundarySubcomplex hP hA
+    T.restrictBoundary hP hA = T.restrictBoundary (T.lowerSetSubcomplex_le (LowerSet.Iio ⊤))
+      (X.boundary_eq_preimage_lowerSet_Iio.trans (T.preimage_lowerSet _)) := by
+  obtain rfl := T.eq_lowerSetSubcomplex _ hP (X.boundary_eq_preimage_lowerSet_Iio.symm.trans hA)
   rfl
 
 end PLTriangulation

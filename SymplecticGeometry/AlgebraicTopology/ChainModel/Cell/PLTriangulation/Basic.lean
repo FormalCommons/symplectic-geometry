@@ -130,7 +130,7 @@ on, and closes goals such as `(ofRetriangulation r).subcomplex s = stratumSubcom
 
 The definition is `implicit_reducible` and not reducible, so that `simp` does not reduce
 `(ofRetriangulation r).triangulation` to `r.toOrderedTriangulation` and the simp lemmas about an
-arbitrary `T : X.PLTriangulation`, such as `coe_toPLHomeomorph` and `mem_boundarySubcomplex_iff`,
+arbitrary `T : X.PLTriangulation`, such as `coe_toPLHomeomorph` and `mem_lowerSetSubcomplex_iff`,
 still apply to `ofRetriangulation r`. Then `ofRetriangulation_toPLHomeomorph` is not a simp lemma:
 `simp` would rewrite with it before `coe_toPLHomeomorph`, and could not simplify
 `r.toPLHomeomorph.symm x` further, since the coercion's type still names
