@@ -1,0 +1,192 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+import SymplecticGeometry.Topology.Sheaves.Compose
+
+/-!
+# The boundary map carried to the boundary of a slice, on stalks
+
+Let `ν : T → F` be a normal coordinate of a slice `C ⊆ T`, with `T` and `C` charted on half-space
+models, and let the restriction of `ν` to `∂T` be a normal coordinate of the slice
+`S = {x : ∂T | ↑x ∈ C}` of `∂T`, as in `Slice/Boundary.lean`. Write `φ : S ≃ₜ ∂C` for
+`SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph`, `i : C → T` and `j_C : ∂C → C`
+for the inclusions and `Λ = k ⊗ o_F`.
+
+This file reads the morphism
+`SymplecticGeometry.IsNormalCoordinate.boundarySliceOrientationSheafMap` on the stalks at the
+points `φ x` of `∂C`, `x : S`, after the identification
+`TopCat.Presheaf.stalkPushforwardIso` of the stalk of `(j_C)_* (orientationSheaf k ∂C _)` at
+`φ x` with the stalk of the orientation sheaf of `∂C`
+(`SymplecticGeometry.IsNormalCoordinate.stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMap`).
+A germ `s` of `Hom(Λ, i^* (orientationSheaf k T _))` at `φ x` is read as a linear map from `Λ` to
+the stalk of the orientation sheaf of `T` at `x`, through `TopCat.Presheaf.stalkCompIso` and the
+inverse of `TopCat.Sheaf.stalkPullbackIso`; the boundary map of `T` is kept as its stalk
+isomorphism `SymplecticGeometry.orientationSheafStalkIso` at `x`. The image of `s` is then the
+image under the stalk isomorphism of `φ` at `x` of the element that
+`Module.Invertible.linearMapEquivOfEquivTensor` attaches to that linear map, followed by
+`orientationSheafStalkIso`, through the normal factor
+`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv` of the boundary slice at `x`.
+Every point of `∂C` is such a point `φ x`.
+
+The proof composes the steps on stalks as `Slice/Transport.lean` does for the square
+`sheafCompose_map_pullbackPushforwardBaseChange_comp_sliceOrientationSheafIso_hom`: the base change
+morphism by `TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app`, the twist moved
+past the pushforward by
+`TopCat.Sheaf.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_comp`,
+the slice isomorphism by `SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom`
+(the boundary slice has empty boundary, so every point of it is interior) and the transport
+along `φ` by
+`SymplecticGeometry.stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`.
+The identification of pushforwards along a composite is read on stalks by
+`TopCat.Sheaf.stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward`, through
+Mathlib's `TopCat.Presheaf.stalkPushforward.comp`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition A.6.2
+  (the orientation sheaf of a manifold and its boundary map).
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory MonoidalCategory MonoidalClosed Set Topology Manifold TopologicalSpace Module
+  TauCeti Opposite
+open scoped TensorProduct
+
+universe w
+
+namespace TopCat.Sheaf
+
+variable {C : Type*} [Category.{w} C] [Limits.HasColimits C] {X Y Z : TopCat.{w}}
+
+/-- The identification `pushforwardComp C f g : (f ≫ g)_* ≅ g_* ∘ f_*` on stalks: its map on the
+stalks at `g (f x)`, followed by the comparison maps `TopCat.Presheaf.stalkPushforward` of `g` at
+`f x` and of `f` at `x`, is the comparison map of `f ≫ g` at `x`. -/
+@[reassoc]
+theorem stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward (f : X ⟶ Y)
+    (g : Y ⟶ Z) (F : X.Sheaf C) (x : X) :
+    (TopCat.Presheaf.stalkFunctor C (g (f x))).map ((pushforwardComp C f g).hom.app F).hom ≫
+        ((pushforward C f).obj F).presheaf.stalkPushforward C g (f x) ≫
+        F.presheaf.stalkPushforward C f x =
+      F.presheaf.stalkPushforward C (f ≫ g) x := by
+  refine TopCat.Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
+  sorry
+
+end TopCat.Sheaf
+
+namespace SymplecticGeometry
+
+section Transport
+
+variable (k : Type w) [CommRing k] {M N : Type w} [TopologicalSpace M] [TopologicalSpace N]
+  [T2Space M] [T2Space N] {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+  [ChartedSpace H M] {H' : Type*} [TopologicalSpace H'] (I' : ModelWithCorners ℝ E H')
+  [ChartedSpace H' N]
+
+/-- For a homeomorphism `φ : M → N`, a continuous map `j : N → Z` and a morphism of sheaves
+`S : G ⟶ orientationSheaf k M I`, the stalk map at `j (φ x)` of the pushforward of `S` along
+`φ ≫ j`, followed by the identification of `(φ ≫ j)_*` with `j_* φ_*` and the pushforward along
+`j` of the transport `orientationSheafPushforwardIsoOfIsHomeomorph`, then by the comparison map
+`TopCat.Presheaf.stalkPushforward` of `j` at `φ x`, is the comparison map of `φ ≫ j` at `x`,
+followed by the stalk map of `S` at `x` and the stalk isomorphism of `φ` at `x`. -/
+theorem stalkFunctor_map_pushforward_map_comp_pushforwardComp_comp_stalkPushforward
+    {Z : TopCat.{w}} (φ : C(M, N)) (hφ : IsHomeomorph φ) (j : TopCat.of N ⟶ Z)
+    {G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M)} (S : G ⟶ orientationSheaf k M I) (x : M) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (j (φ x))).map
+        ((TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom φ ≫ j)).map S ≫
+          (TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k) (TopCat.ofHom φ) j).hom.app
+            (orientationSheaf k M I) ≫
+          (TopCat.Sheaf.pushforward (ModuleCat.{w} k) j).map
+            (orientationSheafPushforwardIsoOfIsHomeomorph k I I' φ hφ).hom).hom ≫
+        (orientationSheaf k N I').presheaf.stalkPushforward (ModuleCat.{w} k) j (φ x) =
+      G.presheaf.stalkPushforward (ModuleCat.{w} k) (TopCat.ofHom φ ≫ j) x ≫
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
+        (orientationSheafStalkIsoOfIsHomeomorph k I I' φ hφ x).hom := by
+  sorry
+
+end Transport
+
+namespace IsNormalCoordinate
+
+variable {n : ℕ} (k : Type w) [CommRing k]
+  {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {f : StrongDual ℝ E} (hf : f ≠ 0)
+  {T : Type w} [TopologicalSpace T] [T2Space T] [ChartedSpace {x : E | 0 ≤ f x} T]
+  {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+  {f' : StrongDual ℝ E'} {hf' : f' ≠ 0}
+  {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {ν : T → F} {C : Set T}
+
+/-- **The boundary map of `T` carried to the boundary of a slice, on stalks.** With `φ`, `S` and
+`Λ = k ⊗ o_F` as in `boundarySliceOrientationSheafMap`, let `x` be a point of `S` and `s` a germ
+at `φ x` of `Hom(Λ, i^* (orientationSheaf k T I))`. The stalk map at `φ x` of
+`boundarySliceOrientationSheafMap`, followed by the identification
+`TopCat.Presheaf.stalkPushforwardIso` along `∂C → C`, sends `s` to the image under the stalk
+isomorphism of `φ` at `x` of the element that `Module.Invertible.linearMapEquivOfEquivTensor`,
+through the normal factor `orientationSheafStalkEquiv` of the boundary slice at `x`, attaches to
+the linear map `Λ → (orientationSheaf k ∂T _)_x` given by `s` read through
+`TopCat.Presheaf.stalkCompIso` and the inverse of `TopCat.Sheaf.stalkPullbackIso`, followed by
+the stalk isomorphism `orientationSheafStalkIso` of the boundary map of `T` at `x`. -/
+theorem stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMap
+    (hn : Module.finrank ℝ E = n + 1)
+    (h : IsNormalCoordinate (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
+      ν C)
+    (hb : IsNormalCoordinate 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+      𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+      (fun x : (f.halfSpaceModelWithCorners hf).boundary T ↦ ν x)
+      {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
+    (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
+    (s : letI := h.chartedSpace
+      ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+              (orientationSheaf k T (f.halfSpaceModelWithCorners hf)))).obj
+        (h.boundarySliceHomeomorph x : C))) :
+    letI := h.chartedSpace
+    letI := hb.chartedSpace
+    (TopCat.Presheaf.stalkPushforwardIso
+        (f := TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
+        Topology.IsInducing.subtypeVal
+        (orientationSheaf k ((f'.halfSpaceModelWithCorners hf').boundary C)
+          𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))).presheaf (h.boundarySliceHomeomorph x)).hom
+      ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C)
+          (h.boundarySliceHomeomorph x : C)).map
+        (boundarySliceOrientationSheafMap k hf hn h hb).hom s) =
+    (orientationSheafStalkIsoOfIsHomeomorph k 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+        𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) h.boundarySliceHomeomorph.toContinuousMap
+        h.boundarySliceHomeomorph.isHomeomorph x).hom
+      (Module.Invertible.linearMapEquivOfEquivTensor
+        (hb.orientationSheafStalkEquiv k x
+          (by rw [ModelWithCorners.interior_eq_univ]; trivial)
+          (by rw [ModelWithCorners.interior_eq_univ]; trivial))
+        ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+            (X := TopCat.of C) (h.boundarySliceHomeomorph x : C)
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+                (orientationSheaf k T (f.halfSpaceModelWithCorners hf))).presheaf).hom s ≫
+          (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C))
+            (orientationSheaf k T (f.halfSpaceModelWithCorners hf))
+            (h.boundarySliceHomeomorph x : C)).inv ≫
+          (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.stalkSpecializes
+            (specializes_of_eq (h.coe_coe_boundarySliceHomeomorph_apply x).symm) ≫
+          (orientationSheafStalkIso k T hf hn
+            (x : (f.halfSpaceModelWithCorners hf).boundary T)).hom).hom) := by
+  sorry
+
+end IsNormalCoordinate
+
+end SymplecticGeometry
+
+end
