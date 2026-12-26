@@ -24,7 +24,8 @@ K-sheaf `K ↦ H⁰(cone(C_(n + 1 - •)(N, N ∖ K) ⟶ C_(n + 1 - •)(M, M �
 cohomology of the cone at `K`. Its image under
 `SymplecticGeometry.relativeConeHomologyZeroToRelHomology` is `α`, and the germs of `s` at the
 interior points of `K` are the restrictions of that component to the points, which
-`SymplecticGeometry.relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap` computes.
+`SymplecticGeometry.relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap_of_eq`
+computes.
 
 For `M` charted on the half-space `{x | 0 ≤ f x}` of a nonzero functional `f`, with the model
 `f.halfSpaceModelWithCorners hf`, the compact set can be taken to be a neighbourhood of a given
@@ -32,8 +33,8 @@ point `z ∈ U` inside a given neighbourhood of `z`
 (`SymplecticGeometry.exists_isCompact_singularHomology_eq_germ_orientationSheaf`). With
 `P = (M ∖ K) ∪ ∂M` and `Q = M ∖ K`, the hypotheses `hs`, `hP` and `hQ` of
 `SymplecticGeometry.orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset` then hold
-at a boundary point `z`: this is the reading of the boundary map of orientation sheaves through
-the triple `(M, (M ∖ K) ∪ ∂M, M ∖ K)` that Pardon uses to define it.
+at a boundary point `z`. Pardon defines the boundary map of orientation sheaves through the
+pair `(M, ∂M)`; on the compact set `K` it is read through the triple `(M, (M ∖ K) ∪ ∂M, M ∖ K)`.
 
 ## Main results
 
@@ -109,8 +110,6 @@ theorem exists_singularHomology_eq_germ_orientationSheaf (hE : Module.finrank �
       (Compacts.coeOrderHom (TopCat.of M) ({x.val} : Compacts M)) := by
     rw [Compacts.coeOrderHom_singleton]
     exact disjoint_singleton_right.2 hxN
-  have key := relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap
-    (ModuleCat.of k k) n hLK hL
   have hG := orientationSheafRelativeConeIso_hom_app_comp_germ k hE hI U x hxU
   rw [relativeConeHomologyZeroIsoOfNotMem_hom _ _ _ hL,
     germ_relativeConeHomologyZeroSheafStalkIso_hom_assoc,
@@ -135,22 +134,8 @@ theorem exists_singularHomology_eq_germ_orientationSheaf (hE : Module.finrank �
     (ConcreteCategory.congr_hom h s).symm
   rw [← hG]
   refine whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ ?_)))
-  -- changing the target of the inclusion of pairs along `coeOrderHom {x} = {x}`
-  have hmap : ∀ (S : Set M) (hS : S = {x.val}) (h : Kᶜ ∪ (𝓡∂ (n + 1)).boundary M ⊆ Sᶜ),
-      TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) h)
-          (ModuleCat.of k k) (n + 1) ≫
-          eqToHom (congrArg (fun s ↦ localHomology (ModuleCat.of k k) s (n + 1)) hS) =
-        TopPair.singularHomologyMap
-          (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) (subset_compl_singleton_iff.2 hxP))
-          (ModuleCat.of k k) (n + 1) := by
-    rintro _ rfl _
-    exact Category.comp_id _
-  rw [← hmap _ (Compacts.coeOrderHom_singleton x.val)
-    (union_subset (compl_subset_compl.2 hLK) hL.subset_compl_right)]
-  -- `key`, whose restriction map of the cone is that of `relativeConeKPresheafOf _ ⋙
-  -- homologyFunctor _ _ 0` by the definition of `Functor.comp`, with its support map written on
-  -- `TopCat.of M`
-  exact (Category.assoc _ _ _).symm.trans ((key =≫ _).trans (Category.assoc _ _ _))
+  exact relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap_of_eq (ModuleCat.of k k)
+    n hLK hL (Compacts.coeOrderHom_singleton x.val) _
 
 end EuclideanHalfSpace
 

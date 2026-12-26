@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
-import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 
 /-!
 # The cohomology of the relative cone in degree `0` and the homology of `(M, (M ∖ Z K) ∪ N)`
@@ -23,15 +22,18 @@ first term, since the chains of `N` lie in `(M ∖ Z K) ∪ N`. So it extends to
 
 Topologically, a cocycle `(x, y)` of the cone, with `x` a `k`-cycle of `(N, N ∖ Z K)` and `y` a
 `p`-chain of `(M, M ∖ Z K)` with `∂y = -x`, is sent to the class of `y`, a cycle modulo
-`(M ∖ Z K) ∪ N`.
+`(M ∖ Z K) ∪ N`; on the classes that come from the second term, this is
+`SymplecticGeometry.homologyMap_inr_comp_relativeConeHomologyZeroToRelHomology`.
 
 At a compact set `L ≤ K` with `Z L` disjoint from `N`, where the cohomology of the cone is
 `H_p(M, M ∖ Z L)` (`relativeConeHomologyZeroIsoOfDisjoint`), the restriction of the cone from `K`
 to `L` is this morphism followed by the map `H_p(M, (M ∖ Z K) ∪ N) ⟶ H_p(M, M ∖ Z L)` that the
 identity of `M` induces
-(`SymplecticGeometry.relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap`). Nothing
-here needs a manifold. The chain-level comparison follows that of
-`SymplecticGeometry.relativeConeHomologyZeroδ_comp_singularHomologyMap`.
+(`SymplecticGeometry.relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap`, and its
+form `_of_eq` for a set given as equal to `Z L`). Nothing here needs a manifold. Like
+`SymplecticGeometry.relativeConeHomologyZeroδ_comp_singularHomologyMap`, the proof reads the
+restriction of the cone through
+`homologyMap_relativeConeKPresheafOf_map_comp_relativeConeHomologyZeroIsoOfDisjoint_hom`.
 
 ## Main definitions and results
 
@@ -39,6 +41,8 @@ here needs a manifold. The chain-level comparison follows that of
   extension of `C(M, (M ∖ Z K) ∪ N)`.
 * `SymplecticGeometry.relativeConeHomologyZeroToRelHomology`: its map in cohomology in degree `0`,
   with values in `H_p(M, (M ∖ Z K) ∪ N)`.
+* `SymplecticGeometry.homologyMap_inr_comp_relativeConeHomologyZeroToRelHomology`: its value on
+  the classes of the second term of the cone.
 * `SymplecticGeometry.relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap`: its
   compatibility with the restriction to a compact set `L` with `Z L` disjoint from `N`.
 
@@ -142,6 +146,25 @@ lemma relativeConeHomologyZeroToRelHomology_def (K : Compacts Y) :
             (j' := 0) (by simp)).hom :=
   (rfl)
 
+/-- After the inclusion `inr` of the second term into the cone,
+`relativeConeHomologyZeroToRelHomology` is the identification of the cohomology in degree `0` of
+`C_(p - •)(M, M ∖ Z K)` with `H_p(M, M ∖ Z K)`, followed by the map
+`H_p(M, M ∖ Z K) ⟶ H_p(M, (M ∖ Z K) ∪ N)` induced by the identity of `M`. -/
+lemma homologyMap_inr_comp_relativeConeHomologyZeroToRelHomology (K : Compacts Y) :
+    homologyMap (CochainComplex.mappingCone.inr
+        ((relativeConeInclusion R N Z (k + 1)).app (op K))) 0 ≫
+        relativeConeHomologyZeroToRelHomology R N Z k K =
+      ((localChainComplex R (Z K)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
+          (j := k + 1) (by simp)).hom ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) subset_union_left)
+          R (k + 1) := by
+  rw [relativeConeHomologyZeroToRelHomology_def]
+  -- the second term of the cone is a value of `localChainKPresheaf`, which is the extension of the
+  -- local chain complex only once its definition is unfolded
+  erw [← homologyMap_comp_assoc, inr_relativeConeToRelChains]
+  rw [relativeConeRelChainsMap_def]
+  erw [extendHomologyIso_hom_naturality]
+
 variable {N Z} in
 /-- **The map to `H_p(M, (M ∖ Z K) ∪ N)` and the restriction away from `N`.** Let `L ≤ K` be
 compact sets with `Z L` disjoint from `N`, and `p = k + 1`. Restricting the cohomology in degree
@@ -156,20 +179,6 @@ theorem relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap {K L : Co
           R (k + 1) =
       homologyMap ((relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLK).op) 0 ≫
         (relativeConeHomologyZeroIsoOfDisjoint R k hL).hom := by
-  set φL := (relativeConeInclusion R N Z (k + 1)).app (op L)
-  have hZL := isZero_localChainKPresheaf_relativeConeSupportOf_obj R (k + 1) hL
-  -- The values of `localChainKPresheaf` are extensions of local chain complexes only up to
-  -- unfolding its definition. `dL` and `g` are written with the extension, so that they compose
-  -- with `relativeConeToRelChains`, and the rewrites that meet both forms need `erw`.
-  let dL : CochainComplex.mappingCone φL ⟶
-      (localChainComplex R (Z L)).extend (ComplexShape.embeddingUpIntLE (k + 1)) :=
-    CochainComplex.mappingCone.desc φL 0
-      (𝟙 ((localChainComplex R (Z L)).extend (ComplexShape.embeddingUpIntLE (k + 1))))
-      (by rw [hZL.eq_of_src φL 0]; erw [zero_comp]; simp)
-  have : IsIso (CochainComplex.mappingCone.inr φL) :=
-    isIso_inr_relativeConeInclusion_app_of_disjoint R (k + 1) hL
-  have hdL : inv (CochainComplex.mappingCone.inr φL) = dL :=
-    CochainComplex.mappingCone.inv_inr_of_isZero φL hZL
   set g : (TopPair.ofSubset ((Z K)ᶜ ∪ N : Set (TopCat.of M))).singularChainComplex R ⟶
       localChainComplex R (Z L) :=
     TopPair.singularChainComplexMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
@@ -181,39 +190,45 @@ theorem relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap {K L : Co
     rw [← TopPair.singularChainComplexMap_comp]
     exact congrArg (TopPair.singularChainComplexMap · R)
       (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _))
-  have hchain :
-      CochainComplex.mappingCone.map ((relativeConeInclusion R N Z (k + 1)).app (op K)) φL
-        ((localChainKPresheaf R (relativeConeSupportOf N Z) (k + 1)).map (homOfLE hLK).op)
-        ((localChainKPresheaf R Z (k + 1)).map (homOfLE hLK).op)
-        ((relativeConeInclusion R N Z (k + 1)).naturality _).symm ≫ dL =
+  -- on chains: zero on the first term, and the restriction on the second
+  have hchain : CochainComplex.mappingCone.desc ((relativeConeInclusion R N Z (k + 1)).app (op K)) 0
+        ((localChainKPresheaf R Z (k + 1)).map (homOfLE hLK).op) (by
+          rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R (k + 1) hLK hL]
+          simp) =
       relativeConeToRelChains R N Z (k + 1) K ≫ extendMap g _ := by
     ext n
     refine CochainComplex.mappingCone.ext_from _ (n + 1) n rfl ?_ ?_
-    · simp only [Int.reduceNeg, CochainComplex.mappingCone.map, localChainKPresheaf_map, comp_f,
-        CochainComplex.mappingCone.inl_v_desc_f_assoc,
-        CochainComplex.HomComplex.Cochain.zero_cochain_comp_v, Category.assoc,
-        relativeConeToRelChains_def, CochainComplex.HomComplex.Cochain.zero_v, zero_comp, dL]
-      erw [CochainComplex.mappingCone.inl_v_desc_f]
+    · erw [CochainComplex.mappingCone.inl_v_desc_f]
+      simp only [relativeConeToRelChains_def, HomologicalComplex.comp_f]
+      erw [CochainComplex.mappingCone.inl_v_desc_f_assoc, zero_comp]
       simp
-    · rw [← HomologicalComplex.comp_f, ← HomologicalComplex.comp_f]
-      refine congrArg (HomologicalComplex.Hom.f · n) ?_
-      rw [inr_relativeConeToRelChains_assoc, hg]
-      simp only [CochainComplex.mappingCone.map, dL,
-        CochainComplex.mappingCone.inr_desc_assoc]
-      exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
-        (CochainComplex.mappingCone.inr_desc _ _ _ _)).trans (Category.comp_id _))
-  have hchain' : (relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLK).op ≫ dL =
-      relativeConeToRelChains R N Z (k + 1) K ≫ extendMap g _ :=
-    hchain
-  rw [relativeConeHomologyZeroIsoOfDisjoint_def, relativeConeKPresheafOfHomologyIsoOfDisjoint_hom,
-    hdL]
-  erw [← homologyMap_comp_assoc, hchain']
-  erw [homologyMap_comp_assoc]
-  rw [relativeConeHomologyZeroToRelHomology_def]
-  erw [Category.assoc]
-  erw [extendHomologyIso_hom_naturality]
+    · simp only [relativeConeToRelChains_def, HomologicalComplex.comp_f,
+        CochainComplex.mappingCone.inr_f_desc_f]
+      erw [CochainComplex.mappingCone.inr_f_desc_f_assoc]
+      rw [← hg, HomologicalComplex.comp_f]
+      -- the two sides differ only in how the instances of the composition are written
+      rfl
+  rw [homologyMap_relativeConeKPresheafOf_map_comp_relativeConeHomologyZeroIsoOfDisjoint_hom
+    R k hLK hL, hchain, relativeConeHomologyZeroToRelHomology_def]
+  erw [homologyMap_comp_assoc, Category.assoc, extendHomologyIso_hom_naturality]
   -- `TopPair.singularHomologyMap` is `homologyMap` of `TopPair.singularChainComplexMap`
   rfl
+
+variable {N Z} in
+/-- **`relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap` for a given set.** The
+same comparison for a set `s = Z L` given in a form of its own: the map induced by the identity of
+`M` goes to `H_p(M, M ∖ s)`, and the equality `Z L = s` is transported by `eqToHom`. -/
+theorem relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap_of_eq {K L : Compacts Y}
+    (hLK : L ≤ K) (hL : Disjoint N (Z L)) {s : Set M} (hs : Z L = s)
+    (h : (Z K)ᶜ ∪ N ⊆ sᶜ) :
+    relativeConeHomologyZeroToRelHomology R N Z k K ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) h) R (k + 1) =
+      homologyMap ((relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLK).op) 0 ≫
+        (relativeConeHomologyZeroIsoOfDisjoint R k hL).hom ≫
+          eqToHom (congrArg (fun s ↦ localHomology R s (k + 1)) hs) := by
+  subst hs
+  rw [eqToHom_refl, Category.comp_id]
+  exact relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap R k hLK hL
 
 end SymplecticGeometry
 
