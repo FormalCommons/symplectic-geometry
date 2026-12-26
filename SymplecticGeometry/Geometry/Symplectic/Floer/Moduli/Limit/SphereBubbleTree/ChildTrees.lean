@@ -37,7 +37,8 @@ their spheres are not in its sum of energies.
   the children on the levels and in the necks of `T`, in one tree with attached spheres, stable
   away from the image of the root of `T`, with the tree of every child not tending to `∞` as a
   full subtree, and whose sum of energies is that of `T` plus those of the trees of these
-  children.
+  children. Every property of maps that constant maps, the spheres of `T` and those of the trees
+  of the children have, such as smoothness or pseudoholomorphy, holds for all of its spheres.
 
 ## References
 
@@ -53,6 +54,8 @@ open SymplecticGeometry (IsConvergentRoot)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
 
 namespace SymplecticGeometry.Floer.Trajectory
+
+universe u
 
 open Metric TauCeti NodalGluing BubbleLevelTree
 open scoped Manifold TauCeti.ComplexManifold
@@ -96,7 +99,10 @@ trees `S a` of the children of `t` at the leaves of the trees `Rn` spliced into 
   other than the root of `S k` and carries the spheres `V k`, and that does not send the root of
   `S k` to the root of the new tree;
 * has as the sum over its spheres of a function `f` that vanishes on constant maps the sum over
-  the spheres of `T` plus the sums over the spheres of the `S k` for `k` in `s` or in `t`.
+  the spheres of `T` plus the sums over the spheres of the `S k` for `k` in `s` or in `t`;
+* has only spheres with a property `P` of maps that holds for every constant map, every sphere
+  `u c` of `T` and every sphere `V k j` of the trees of the children, such as smoothness or
+  pseudoholomorphy.
 
 The trees `S b`, for `b` in `s`, are full subtrees of `R`, by `ιS b`, at `q b` on the level
 `ιT (l b)` or under the constant levels found there, disjoint from the image of `T` and from each
@@ -217,12 +223,19 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
                   (S k) (V k) (ι k)) ∧
               ∀ k : {k // k ∈ s ∨ k ∈ t},
                 ι k (S k).root ≠ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root) ∧
-            ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
+            (∀ {β : Type u} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
+              (∀ m, f (fun _ ↦ m) = 0) →
               ∑ X : (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).ι,
                   f (replaceLeavesSphere
                     (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
                     (fun a : t ↦ V a) X) =
-                ∑ c, f (u c) + ∑ b : s, ∑ j, f (V b j) + ∑ a : t, ∑ k, f (V a k) := by
+                ∑ c, f (u c) + ∑ b : s, ∑ j, f (V b j) + ∑ a : t, ∑ k, f (V a k)) ∧
+            ∀ P : (OnePoint ℂ → M) → Prop, (∀ m, P fun _ ↦ m) → (∀ c, P (u c)) →
+              (∀ k j, P (V k j)) →
+              ∀ X : (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).ι,
+                P (replaceLeavesSphere
+                  (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
+                  (fun a : t ↦ V a) X) := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_levels_and_necks σ
     (γx := γx) (γy := γy) (β := β) he he_inj
@@ -257,7 +270,8 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
     Finset.disjoint_coe.1 hD.disjoint,
     fun k hs ht ↦ hD.tendsto_infty k (Finset.mem_coe.not.2 hs) (Finset.mem_coe.not.2 ht),
     l, q, hVr' ▸ hl, nt, mt, hnm, hvn, hn, ψ, hψ, R, U, ιT, ιS, hH, h9,
-    h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, ?_, fun f hf ↦ ?_⟩
+    h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, ?_, fun f hf ↦ ?_,
+    fun P hPc hPu hPV X ↦ ?_⟩
   · refine k3 (fun b ↦ hVS b) (fun a ↦ hVS a) X fun c hc ↦ huS c ?_
     rintro rfl
     exact hX (hroot.trans hc).symm
@@ -266,6 +280,17 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
         rw [hH.root_eq]
         exact hH.inr_ne_inl b _ _
   · exact k4 f hf
+  · -- Count the spheres without `P`: `T` and the trees `S k` have none, so neither has the sum.
+    -- The sum lives in the universe `u`, so count in `ULift ℕ` and come down to `ℕ`; the map
+    -- `AddEquiv.ulift` is `ULift.down`, and Mathlib has no lemma for the sum of `ULift.down`.
+    have hdown {ι : Type} (s : Finset ι) (g : ι → ULift.{u} ℕ) :
+        (∑ i ∈ s, g i).down = ∑ i ∈ s, (g i).down :=
+      map_sum AddEquiv.ulift g s
+    have h := congrArg ULift.down (k4 (β := ULift.{u} ℕ)
+      (fun w ↦ ULift.up (if P w then 0 else 1)) fun m ↦ ULift.ext (by simp [hPc m]))
+    simp only [ULift.add_down, hdown, hPu, hPV, ite_true, Finset.sum_const_zero, add_zero] at h
+    by_contra hX
+    simpa [hX] using Finset.sum_eq_zero_iff.1 h X (Finset.mem_univ X)
 
 end SymplecticGeometry.Floer.Trajectory
 
