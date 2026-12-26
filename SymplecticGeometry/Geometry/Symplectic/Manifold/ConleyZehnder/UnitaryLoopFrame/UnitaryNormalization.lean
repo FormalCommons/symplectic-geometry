@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameUnitaryNormalization
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
-import TauCeti.Analysis.Normed.Operator.Banach
 
 /-!
 # Loops of unitary frames from the unitary normalization
@@ -21,7 +20,7 @@ This file shows that their unitary normalizations
 (`SymplecticGeometry.IsUnitaryLoopFrame`): they are smooth by
 `TauCeti.SmoothTwoForm.contMDiffOn_unitaryNormalizationAt`, and they carry `Im ⟪·, ·⟫` to `ω`
 since `J` preserves `ω`
-(`TauCeti.SmoothTwoForm.Tames.eval₂_unitaryNormalizationAt_of_invariant`).
+(`TauCeti.SmoothTwoForm.isSymplecticFrame_unitaryNormalizationAt`).
 
 ## Main results
 
@@ -45,7 +44,7 @@ open scoped Manifold
 namespace SymplecticGeometry
 
 
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I (⊤ : ℕ∞) M]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
@@ -66,9 +65,6 @@ theorem isUnitaryLoopFrame_unitaryNormalizationAt {ω : SmoothTwoForm I M}
     (hI : ∀ t v, Φ₀ t (Complex.I • v) = J (γ t) (Φ₀ t v)) :
     IsUnitaryLoopFrame ω J γ fun t ↦ hJ.tames.unitaryNormalizationAt e (γ t) (Φ₀ t) := by
   have := Module.Finite.of_basis e.toBasis
-  have hinv' (t : ℝ) : (hJ.tames.unitaryNormalizationAt e (γ t) (Φ₀ t)).IsInvertible :=
-    ContinuousLinearMap.isInvertible_iff_bijective.2
-      (hJ.tames.bijective_unitaryNormalizationAt e (hinv t).bijective (hI t))
   have hγs : ContMDiff 𝓘(ℝ, ℝ) I (⊤ : ℕ∞) γ := (Bundle.contMDiff_proj (TangentSpace I)).comp (hsm 0)
   have hsm' (v : F) : ContMDiff 𝓘(ℝ, ℝ) I.tangent (⊤ : ℕ∞)
       fun t ↦ (⟨γ t, hJ.tames.unitaryNormalizationAt e (γ t) (Φ₀ t) v⟩ : TangentBundle I M) := by
@@ -77,24 +73,17 @@ theorem isUnitaryLoopFrame_unitaryNormalizationAt {ω : SmoothTwoForm I M}
       (q := fun _ ↦ ()) (fun _ ↦ hJ.tames) e
       (J.toEndomorphism.contMDiff.comp hγs).contMDiffOn (fun w ↦ (hsm w).contMDiffOn)
       (fun t _ ↦ (hinv t).bijective.1) (fun t _ ↦ hI t) v
-  refine
-    { isInvertible := hinv'
+  exact
+    { isInvertible := fun t ↦ hJ.tames.isInvertible_unitaryNormalizationAt e (hinv t) (hI t)
       periodic := fun t ↦ by simp only [hγ t, hper t]
       contMDiff := hsm'
       apply_I_smul := fun t v ↦ hJ.tames.unitaryNormalizationAt_I_smul e _ _ v
-      isSymplecticFrame := ⟨?_, fun t v w ↦ ?_⟩ }
-  · exact (Bundle.contMDiff_totalSpace_mk_apply_of_contMDiff (IB := I) (F := E)
-      (V := TangentSpace I) (G := F) (f := γ)
-      (L := fun t ↦ hJ.tames.unitaryNormalizationAt e (γ t) (Φ₀ t)) hsm').continuous.congr
-      fun q ↦ congrArg (Bundle.TotalSpace.mk (E := TangentSpace I) (γ q.1))
-        ((hinv' q.1).toContinuousLinearEquiv_apply q.2).symm
-  · -- The values of the frame are those of the normalization
-    -- (`IsInvertible.toContinuousLinearEquiv_apply`), which `rw` cannot use since the frame is
-    -- read in `TangentSpace I _` and the normalization in `E`.
-    exact (congrArg₂ (ω.eval₂ (γ t)) ((hinv' t).toContinuousLinearEquiv_apply v)
-      ((hinv' t).toContinuousLinearEquiv_apply w)).trans
-      (hJ.tames.eval₂_unitaryNormalizationAt_of_invariant e (hinv t).bijective.1 (hI t)
-        (SmoothTwoForm.invariant_iff.1 hJ.invariant _) v w)
+      isSymplecticFrame := SmoothTwoForm.isSymplecticFrame_unitaryNormalizationAt
+        (J := fun _ : Unit ↦ J) (p := fun _ ↦ ()) (fun _ ↦ hJ.tames) e hinv (fun t ↦ hI t)
+        (fun _ ↦ hJ)
+        (Bundle.contMDiff_totalSpace_mk_apply_of_contMDiff (IB := I) (F := E)
+          (V := TangentSpace I) (G := F) (f := γ)
+          (L := fun t ↦ hJ.tames.unitaryNormalizationAt e (γ t) (Φ₀ t)) hsm').continuous }
 
 
 end SymplecticGeometry

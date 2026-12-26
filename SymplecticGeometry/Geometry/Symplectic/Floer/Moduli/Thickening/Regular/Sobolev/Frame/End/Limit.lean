@@ -86,23 +86,24 @@ variable {x : ThickenedTrajectory σ p q β h 𝔰 A} {i : Fin (x.domain.length 
   {ι : Type*} [LinearOrder ι] [LocallyFiniteOrderBot ι] [Fintype ι]
   (e : OrthonormalBasis ι ℂ F) {Φ₀ : ℝ × ℝ → F →L[ℝ] E}
 
-/-- **The limit of the unitary normalization along a filter.** Let `κ : ℝ × F → M` be periodic
-in `t` with `κ (t, 0) = γ t`, and `G : ℝ × F → (F →L[ℝ] E)` invertible, smooth into the tangent
-bundle over `κ` on each vector, and complex linear for the structure of the vertex `k` at
-`κ (t, y)`, on `univ ×ˢ ball 0 ρ`, and periodic in `t`. Let `v` be differentiable at `(s, t)`
-with `‖v (s, t)‖ + ‖Dv (s, t)‖ → 0` as `s` runs along `l`, uniformly in `t`, and suppose that,
-for `s` far out along `l` and every `t`, near `(s, t)` the structure of the flow line is that
-of the vertex `k`, `x.cylinderMap i z = κ (z.2, v z)` and `Φ₀ z = G (z.2, v z)`. Then the loop
-`ψ t` of the unitary normalizations of the `G (t, 0)` is a loop of unitary frames along `γ`, and
-for each `w` the points `(x.cylinderMap i z, Φ z w)` of the tangent bundle, `Φ` the unitary
-normalization of `Φ₀` along the cylinder, converge in `C¹` to `t ↦ (γ t, ψ t w)` along `l`. -/
+/-- **The limit of the unitary normalization along a filter.** Let `γ` be of period one,
+`κ : ℝ × F → M` with `κ (t, 0) = γ t`, and `G : ℝ × F → (F →L[ℝ] E)` invertible, smooth into
+the tangent bundle over `κ` on each vector, and complex linear for the structure of the vertex
+`k` at `κ (t, y)`, on `univ ×ˢ ball 0 ρ`, with `t ↦ G (t, 0)` of period one. Let `v` be
+differentiable at `(s, t)` with `‖v (s, t)‖ + ‖Dv (s, t)‖ → 0` as `s` runs along `l`, uniformly
+in `t`, and suppose that, for `s` far out along `l` and every `t`, near `(s, t)` the structure of
+the flow line is that of the vertex `k`, `x.cylinderMap i z = κ (z.2, v z)` and
+`Φ₀ z = G (z.2, v z)`. Then the loop `ψ t` of the unitary normalizations of the `G (t, 0)` is a
+loop of unitary frames along `γ`, and for each `w` the points `(x.cylinderMap i z, Φ z w)` of the
+tangent bundle, `Φ` the unitary normalization of `Φ₀` along the cylinder, converge in `C¹` to
+`t ↦ (γ t, ψ t w)` along `l`. -/
 theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization {l : Filter ℝ}
-    {k : Fin (n + 1)} {γ : ℝ → M} {ρ : ℝ} (hρ : 0 < ρ) {κ : ℝ × F → M}
-    (hκγ : ∀ t, κ (t, 0) = γ t) (hκper : ∀ t y, κ (t + 1, y) = κ (t, y))
+    {k : Fin (n + 1)} {γ : ℝ → M} (hγ : Function.Periodic γ 1) {ρ : ℝ} (hρ : 0 < ρ)
+    {κ : ℝ × F → M} (hκγ : ∀ t, κ (t, 0) = γ t)
     {G : ℝ × F → F →L[ℝ] E} (hGinv : ∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ, (G p).IsInvertible)
     (hGsm : ∀ w, ContMDiffOn 𝓘(ℝ, ℝ × F) I.tangent (⊤ : ℕ∞)
       (fun p ↦ (⟨κ p, G p w⟩ : TangentBundle I M)) (univ ×ˢ Metric.ball 0 ρ))
-    (hGper : ∀ t y, G (t + 1, y) = G (t, y))
+    (hGper : ∀ t, G (t + 1, 0) = G (t, 0))
     (hGJ : ∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ, ∀ w,
       G p (Complex.I • w) = σ.vertexJ k (κ p) (G p w))
     {v : ℝ × ℝ → F} (hv : ∀ ε > 0, ∀ᶠ s in l, ∀ t, DifferentiableAt ℝ v (s, t) ∧
@@ -131,7 +132,7 @@ theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization {l 
   have hw₀ : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × F) (⊤ : ℕ∞) fun t : ℝ ↦ ((t, 0) : ℝ × F) :=
     (contDiff_id.prodMk contDiff_const).contMDiff
   refine ⟨fun t ↦ Ĝ (t, 0), isUnitaryLoopFrame_unitaryNormalizationAt hc e
-      (fun t ↦ hGinv _ (h0 t)) (fun t ↦ hκper t 0) (fun t ↦ hGper t 0)
+      (fun t ↦ hGinv _ (h0 t)) hγ hGper
       (fun w ↦ (hGsm w).comp_contMDiff hw₀ h0) (fun t w ↦ hGJ _ (h0 t) w), fun w ↦ ?_⟩
   -- `K (t, y) = (κ (t, y), Ĝ (t, y) w)` is `C¹` at the points `(t, 0)`
   have hK (t : ℝ) : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I.tangent 1
@@ -179,8 +180,9 @@ theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atT
         (fun t ↦ ⟨(x.orbit i.succ).2.val t, ψ t w⟩) atTop := by
   obtain ⟨κ', hκ', C, hC⟩ := hdecay
   obtain ⟨b, hb⟩ := eventually_atTop.1 (x.eventually_J_curve_eq_atTop i)
-  refine exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization e hρ hκγ hκper
-    hGinv hGsm hGper hGJ (v := v) (fun ε hε ↦ ?_) ?_
+  refine exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization e
+    (fun t ↦ (hκγ (t + 1)).symm.trans ((hκper t 0).trans (hκγ t))) hρ hκγ hGinv hGsm
+    (fun t ↦ hGper t 0) hGJ (v := v) (fun ε hε ↦ ?_) ?_
   · have hlim : Tendsto (fun s ↦ C * Real.exp (-(κ' * s))) atTop (𝓝 0) := by
       simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.comp
         (tendsto_id.const_mul_atTop hκ')).const_mul C)
@@ -223,8 +225,9 @@ theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atB
         (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, ψ t w⟩) atBot := by
   obtain ⟨κ', hκ', C, hC⟩ := hdecay
   obtain ⟨b, hb⟩ := eventually_atBot.1 (x.eventually_J_curve_eq_atBot i)
-  refine exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization e hρ hκγ hκper
-    hGinv hGsm hGper hGJ (v := v) (fun ε hε ↦ ?_) ?_
+  refine exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization e
+    (fun t ↦ (hκγ (t + 1)).symm.trans ((hκper t 0).trans (hκγ t))) hρ hκγ hGinv hGsm
+    (fun t ↦ hGper t 0) hGJ (v := v) (fun ε hε ↦ ?_) ?_
   · have hlim : Tendsto (fun s ↦ C * Real.exp (κ' * s)) atBot (𝓝 0) := by
       simpa using ((Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atBot hκ')).const_mul C)
     filter_upwards [hlim.eventually (gt_mem_nhds hε), eventually_lt_atBot a] with s hs hsa t
