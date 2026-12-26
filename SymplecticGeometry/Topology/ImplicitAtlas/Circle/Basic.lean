@@ -69,8 +69,8 @@ empty boundary, they agree with Tau Ceti's
 (`TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary_relabel`). As in Tau Ceti's
 `TauCeti.ImplicitAtlas.IsLocallyOrientable.restrict`, the subatlas is reduced to the relabelling
 along the inclusion of the indices (`TauCeti.ImplicitAtlasWithBoundary.restrict_eq_relabel`):
-`subatlas` has the actions of that relabelling, so that `circleAct_subatlas` holds by definition,
-and each of its conditions is carried over along that equality.
+since `restrict` is by definition that relabelling, `subatlas` is the relabelled structure, and
+`circleAct_subatlas` holds by definition.
 
 ## References
 
@@ -472,21 +472,7 @@ the subatlas at `I` is the thickening of `𝒜` at the image of `I`, with the sa
 noncomputable def subatlas (𝒮 : CircleEquivariantAtlas 𝒜) (S : Set A)
     (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) :
     CircleEquivariantAtlas (𝒜.restrict S hS) :=
-  have hS' : ⋃ I : Finset S, 𝒜.footprint (I.map (.subtype (· ∈ S))) = univ := by
-    simpa only [ImplicitAtlasWithBoundary.footprint_restrict] using
-      (𝒜.restrict S hS).iUnion_footprint
-  -- `restrict` is not exposed outside its module, so `restrict_eq_relabel` holds here only as a
-  -- propositional equality: the actions are those of the relabelling, and each condition on
-  -- them is moved along that equality.
-  have h := 𝒜.restrict_eq_relabel S hS hS'
-  { circleAct := (𝒮.relabel _ hS').circleAct
-    continuous_circleAct := (𝒮.relabel _ hS').continuous_circleAct
-    circleAct_act := (𝒮.relabel _ hS').circleAct_act
-    baseHomeomorph_circleAct := by rw [h]; exact (𝒮.relabel _ hS').baseHomeomorph_circleAct
-    kuranishi_circleAct := by rw [h]; exact (𝒮.relabel _ hS').kuranishi_circleAct
-    footprintMap_circleAct := by rw [h]; exact (𝒮.relabel _ hS').footprintMap_circleAct
-    circleAct_mem_regLocus := by rw [h]; exact (𝒮.relabel _ hS').circleAct_mem_regLocus
-    circleAct_mem_boundary := by rw [h]; exact (𝒮.relabel _ hS').circleAct_mem_boundary }
+  𝒮.relabel _ (𝒜.toCore.iUnion_footprint_map_subtype_eq_univ hS)
 
 @[simp]
 theorem circleAct_subatlas (𝒮 : CircleEquivariantAtlas 𝒜) (S : Set A)

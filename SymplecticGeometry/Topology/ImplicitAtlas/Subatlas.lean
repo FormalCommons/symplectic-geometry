@@ -447,7 +447,7 @@ variable {bd : Set X} {d : ℤ} (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act 
 
 /-- The **subatlas** of an implicit atlas with boundary on a set `S` of indices, when the regular
 footprints `V_I` with `I ⊆ S` cover `X`: the relabelling along the inclusion `S ↪ A`. -/
-noncomputable def restrict (S : Set A)
+@[expose] noncomputable def restrict (S : Set A)
     (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) :
     ImplicitAtlasWithBoundary (fun α : S ↦ Γ α) (fun α : S ↦ E α) (fun α : S ↦ ρ α)
       (fun I ↦ T (I.map (.subtype (· ∈ S))))
