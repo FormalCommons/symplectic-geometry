@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.EquivariantFinrank
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel
 import TauCeti.Topology.Homeomorph.SetCongr
 
@@ -54,39 +54,6 @@ universe w
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
-section
-
-variable {A A' : Type*} [DecidableEq A] [DecidableEq A'] (f : A' ↪ A)
-  {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
-  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
-  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
-  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
-  (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
-
-/-- The dimension of the regular locus of the relabelled atlas at `I` is that of the regular
-locus of `𝒜` at `f I`. -/
-theorem regLocusDim_relabel (I : Finset A') :
-    (𝒜.relabel f hf).regLocusDim I = 𝒜.regLocusDim (I.map f) := by
-  rw [regLocusDim_def, regLocusDim_def, Finset.sum_map]
-
-/-- The identity `X_I^reg → X_(f I)^reg` of the regular locus of the relabelled atlas at `I`
-with that of `𝒜` at `f I` intertwines the action of `g ∈ ∏_(α ∈ I) Γ_(f α)` with that of
-`MulEquiv.piFinsetMap Γ f I g`. -/
-theorem setCongr_regLocus_relabel_regLocusAct (I : Finset A') (g : (α : I) → Γ (f α))
-    (x : (𝒜.relabel f hf).regLocus I) :
-    Homeomorph.setCongr (𝒜.regLocus_relabel f hf I) ((𝒜.relabel f hf).regLocusAct I g x) =
-      𝒜.regLocusAct (I.map f) (MulEquiv.piFinsetMap Γ f I g)
-        (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I) x) := by
-  refine Subtype.ext ?_
-  rw [Homeomorph.setCongr_apply, Homeomorph.setCongr_apply,
-    ImplicitAtlas.Core.coe_regLocusAct_apply, ImplicitAtlas.Core.coe_regLocusAct_apply,
-    ImplicitAtlas.relabelAct_apply]
-
-end
-
 variable {A A' : Type w} [DecidableEq A] [DecidableEq A'] (f : A' ↪ A)
   {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
   {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
@@ -97,7 +64,11 @@ variable {A A' : Type w} [DecidableEq A] [DecidableEq A'] (f : A' ↪ A)
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
   (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
 
-variable (k : Type w) [CommRing k]
+variable (k : Type w)
+
+section Ring
+
+variable [Ring k]
 
 /-- **The orientation sheaves of the regular loci of a relabelled atlas.** The pullback, along
 the identity `X_I^reg → X_(f I)^reg` (`Homeomorph.setCongr` of `regLocus_relabel`), of the
@@ -146,17 +117,11 @@ theorem isHom_regLocusRelabelOrientationIso_hom (I : Finset A') :
     regLocusOrientationSheafEquivariantStructure_def, regLocusRelabelOrientationIso_def]
   exact isHom_orientationSheafPullbackIsoOfFinrankEq_hom k _ _ _ _ _ _ _ _
 
-/-- The square of the inclusions of the regular zero sets in the regular loci, the identity
-`X_I^reg → X_(f I)^reg` and the homeomorphism `e_I : Z_I → Z_(f I)` commutes. -/
-theorem ofHom_subtypeVal_comp_setCongr_regLocus_relabel (I : Finset A') :
-    ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSet I)) ≫
-        ofHom (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)).toContinuousMap =
-      ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap ≫
-        ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet (I.map f))) := by
-  ext x
-  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, Homeomorph.coe_toContinuousMap,
-    Homeomorph.setCongr_apply]
-  exact (𝒜.coe_regZeroSetRelabelHomeomorph_apply f hf I x).symm
+end Ring
+
+section CommRing
+
+variable [CommRing k]
 
 /-- **The orientation sheaves of the regular zero sets of a relabelled atlas.** The restriction
 `regZeroSetOrientationSheaf` to the regular zero set `Z_I` of the orientation sheaf of the regular
@@ -235,5 +200,7 @@ theorem isHom_regZeroSetRelabelOrientationIso_hom (I : Finset A') :
     Iso.app_hom]
   simp only [EquivariantStructure.restrict_def] at h1 ⊢
   exact h1.comp h2
+
+end CommRing
 
 end TauCeti.ImplicitAtlasWithBoundary
