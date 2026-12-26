@@ -32,9 +32,10 @@ and has derivative `1` along the orbit of the point. The coordinate `ψ` has the
 `SymplecticGeometry.exists_continuousLinearMap_contMDiffAt_deriv_comp_negGradientFlow_eq_one` by
 `SymplecticGeometry.NegGradientBoxChart.contMDiffAt_readStable_sub_and_isCompl_span_mvfderiv` and
 `SymplecticGeometry.NegGradientBoxChart.contMDiffAt_readUnstable_and_isCompl_span_mvfderiv`.
-These conclusions have the form of the hypotheses on the sections of the interior boxes in
-`SymplecticGeometry.BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition`, which
-`SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections` gives for those boxes.
+These conclusions give, with `one_ne_zero`, the form of the hypotheses on the sections of the
+interior boxes in
+`SymplecticGeometry.BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition`,
+which `SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections` gives for those boxes.
 
 ## Main results
 
