@@ -43,8 +43,10 @@ The element of `CircleSobolev 1 F` comes from Tau Ceti's
 continuous representative determines the Fourier coefficients
 (`TauCeti.CircleSobolev.toContinuousMap_eq_iff`).
 
-The slices of a map on a strip or a cylinder, read in `L²(S¹)` and expanded in eigenfunctions of
-the asymptotic operator, are the setting of the decay estimates of Robbin–Salamon and Salamon.
+`SymplecticGeometry.Floer.exists_intervalIntegral_norm_sq_le_mul_exp_atTop` and its
+counterpart at `-∞` bound a solution through its slices, read in `L²(S¹)`; those theorems are
+linear versions of the exponential decay results of Robbin–Salamon [RobbinSalamon2001] and of
+Salamon's lectures [Salamon1999].
 
 No copy of Salamon's lectures [Salamon1999] that is legally free to read was found, so nothing
 in this file was compared with them.
