@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.LevelOrNeck
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.ConvergentRoot
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentChildren
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Necks
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Centre
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 
@@ -152,10 +153,10 @@ at a level `l` tending to a point `q` at which no child of `l` is found, with `v
 to `T.w m` and eventually miss `p m`, with `v k = U m ∞`.
 
 Then there is a number `N` such that along `ν ↦ φ (ν + N)` the children split into three disjoint
-parts, as in `exists_levels_and_necks`: those outside `s` and `t`, tending to `∞`; those of `s`,
-on levels, distinct children on one level having distinct readings at every step; and those of
-`t`, in necks, the centre of a level and the readings of the children in its neck being pairwise
-distinct at every step. -/
+parts (`BubbleLevelTree.IsLevelsAndNecks`), as in `exists_levels_and_necks`: those outside `s`
+and `t`, tending to `∞`; those of `s`, on levels, distinct children on one level having distinct
+readings at every step; and those of `t`, in necks, the centre of a level and the readings of the
+children in its neck being pairwise distinct at every step. -/
 theorem exists_levels_and_necks_of_level_or_neck {X : Type*} {U : T.ι → OnePoint ℂ → X}
     {R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {p : T.ι → ℕ → ℝ × ℝ}
     (hRinj : ∀ᶠ n in atTop, ∀ l, InjOn (R l n) {y | y ≠ ∞}) {κ : Type*} [Finite κ]
@@ -169,22 +170,7 @@ theorem exists_levels_and_necks_of_level_or_neck {X : Type*} {U : T.ι → OnePo
           Tendsto (fun n ↦ R l (φ n) (y k (φ n))) atTop (𝓝 (T.w m)) ∧
           (∀ᶠ n in atTop, R l (φ n) (y k (φ n)) ≠ p m (φ n)) ∧
           Tendsto (fun n ↦ p m (φ n)) atTop (𝓝 (T.w m)) ∧ v k = U m ∞))) :
-    ∃ N : ℕ, ∃ s t : Set κ, Disjoint s t ∧
-      (∀ k ∉ s, k ∉ t → Tendsto (fun ν ↦ y k (φ (ν + N))) atTop (𝓝 ∞)) ∧
-      (∃ (l : s → T.ι) (q : s → ℝ × ℝ),
-        (∀ ν (b b' : s), l b = l b' →
-          R (l b) (φ (ν + N)) (y b (φ (ν + N))) = R (l b') (φ (ν + N)) (y b' (φ (ν + N))) →
-          b = b') ∧
-        (∀ b : s, Tendsto (fun ν ↦ R (l b) (φ (ν + N)) (y b (φ (ν + N)))) atTop (𝓝 (q b))) ∧
-        (∀ (b : s) j, T.parent j = Option.some (l b) → T.w j ≠ q b) ∧
-        ∀ b : s, v b = U (l b) (equivRealProdCLM.symm (q b))) ∧
-      ∃ n m : t → T.ι, (∀ a : t, T.parent (n a) = Option.some (m a)) ∧
-        (∀ j ν, Injective fun x : Option {a // n a = j} ↦
-          x.elim (p j (φ (ν + N))) fun a ↦ R (m a.val) (φ (ν + N)) (y a.val (φ (ν + N)))) ∧
-        (∀ a : t, Tendsto (fun ν ↦ p (n a) (φ (ν + N))) atTop (𝓝 (T.w (n a)))) ∧
-        (∀ a : t, Tendsto (fun ν ↦ R (m a) (φ (ν + N)) (y a (φ (ν + N)))) atTop
-          (𝓝 (T.w (n a)))) ∧
-        ∀ a : t, v a = U (n a) ∞ := by
+    ∃ N : ℕ, ∃ s t : Set κ, T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t := by
   classical
   -- The partition of the children.
   let Inf (k : κ) : Prop := Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞)
@@ -209,11 +195,11 @@ theorem exists_levels_and_necks_of_level_or_neck {X : Type*} {U : T.ι → OnePo
   obtain ⟨N, hN⟩ := eventually_atTop.1 hgood
   have hN' (ν : ℕ) := hN (ν + N) (Nat.le_add_left N ν)
   have hshift := tendsto_add_atTop_nat N
-  refine ⟨N, s, t,
-    disjoint_left.2 fun k hs ht ↦ ht.2 hs.2, fun k hks hkt ↦ ?_, ⟨l, q, fun ν b b' hl heq ↦ ?_,
-    fun b ↦ (hlq b).1.comp hshift, fun b ↦ (hlq b).2.1, fun b ↦ (hlq b).2.2⟩,
-    n, m, fun a ↦ (hnm a).1, fun j ν ↦ ?_, fun a ↦ (hnm a).2.2.2.1.comp hshift,
-    fun a ↦ (hnm a).2.1.comp hshift, fun a ↦ (hnm a).2.2.2.2⟩
+  refine ⟨N, s, t, ⟨disjoint_left.2 fun k hs ht ↦ ht.2 hs.2, fun k hks hkt ↦ ?_,
+    ⟨l, q, ⟨fun ν b b' hl heq ↦ ?_, fun b ↦ (hlq b).1.comp hshift, fun b ↦ (hlq b).2.1,
+      fun b ↦ (hlq b).2.2⟩⟩,
+    ⟨n, m, fun a ↦ (hnm a).1, ⟨fun j ν ↦ ?_, fun a ↦ (hnm a).2.2.2.1.comp hshift,
+      fun a ↦ (hnm a).2.1.comp hshift, fun a ↦ (hnm a).2.2.2.2⟩⟩⟩⟩
   · have hk' : Inf k := by_contra fun hk' ↦
       if hL : Lev k then hks ⟨hk', hL⟩ else hkt ⟨hk', hL⟩
     exact hk'.comp hshift
@@ -245,7 +231,8 @@ the points in the last case tending to the point `1 / zB z`.
 
 Then there are readings `R` of the points at the levels of `T` and centres `p`, as in
 `exists_level_or_neck`, and a number `N` such that along the subsequence `ν ↦ φ (ν + N)`, which
-drops the first `N` terms of `φ`, the children split into three disjoint parts:
+drops the first `N` terms of `φ`, the children split into three disjoint parts, as
+`BubbleLevelTree.IsLevelsAndNecks` says:
 
 * those outside `s` and `t`, whose points tend to `∞`;
 * those `b` of `s`, on a level `l b` of `T`, whose readings at `l b` tend to a point `q b` at which
@@ -302,22 +289,7 @@ theorem exists_levels_and_necks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
       (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
       (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
         ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) ∧
-      ∃ N : ℕ, ∃ s t : Set κ, Disjoint s t ∧
-        (∀ k ∉ s, k ∉ t → Tendsto (fun ν ↦ y k (φ (ν + N))) atTop (𝓝 ∞)) ∧
-        (∃ (l : s → T.ι) (q : s → ℝ × ℝ),
-          (∀ ν (b b' : s), l b = l b' →
-            R (l b) (φ (ν + N)) (y b (φ (ν + N))) = R (l b') (φ (ν + N)) (y b' (φ (ν + N))) →
-            b = b') ∧
-          (∀ b : s, Tendsto (fun ν ↦ R (l b) (φ (ν + N)) (y b (φ (ν + N)))) atTop (𝓝 (q b))) ∧
-          (∀ (b : s) j, T.parent j = Option.some (l b) → T.w j ≠ q b) ∧
-          ∀ b : s, v b = U (l b) (equivRealProdCLM.symm (q b))) ∧
-        ∃ n m : t → T.ι, (∀ a : t, T.parent (n a) = Option.some (m a)) ∧
-          (∀ j ν, Injective fun x : Option {a // n a = j} ↦
-            x.elim (p j (φ (ν + N))) fun a ↦ R (m a.val) (φ (ν + N)) (y a.val (φ (ν + N)))) ∧
-          (∀ a : t, Tendsto (fun ν ↦ p (n a) (φ (ν + N))) atTop (𝓝 (T.w (n a)))) ∧
-          (∀ a : t, Tendsto (fun ν ↦ R (m a) (φ (ν + N)) (y a (φ (ν + N)))) atTop
-            (𝓝 (T.w (n a)))) ∧
-          ∀ a : t, v a = U (n a) ∞ := by
+      ∃ N : ℕ, ∃ s t : Set κ, T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t := by
   classical
   obtain ⟨p, hpA, hpA₀, hpB, hpB₀, -, -, htA₀⟩ := exists_centre_sumElim_sigma SA SB hinj hwA hwA'
     hwB'
@@ -373,7 +345,7 @@ every child in `T` of an image level is the image of a child of that level, as
 Then for the points `y k ν` of the children on `a ν`, there are readings `R` of the points of the
 Riemann sphere at the levels of `T` and centres `p` of its levels, both as in
 `SphereBubbleTreeLimit.exists_level_or_neck`, and one subsequence `φ` along which the children
-split into three disjoint parts:
+split into three disjoint parts (`BubbleLevelTree.IsLevelsAndNecks`):
 
 * those outside `s` and `t`, whose points tend to `∞`;
 * those `b` of `s`, on a level `l b` of `T`, whose readings at `l b` tend to a point `q b` at which
@@ -446,20 +418,7 @@ theorem exists_pos_forall_exists_strictMono_levels_and_necks {e : M → F}
         (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
         (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
           ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) ∧
-        ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ s t : Set κ, Disjoint s t ∧
-          (∀ k ∉ s, k ∉ t → Tendsto (fun ν ↦ y k (φ ν)) atTop (𝓝 ∞)) ∧
-          (∃ (l : s → T.ι) (q : s → ℝ × ℝ),
-            (∀ ν (b b' : s), l b = l b' →
-              R (l b) (φ ν) (y b (φ ν)) = R (l b') (φ ν) (y b' (φ ν)) → b = b') ∧
-            (∀ b : s, Tendsto (fun ν ↦ R (l b) (φ ν) (y b (φ ν))) atTop (𝓝 (q b))) ∧
-            (∀ (b : s) j, T.parent j = Option.some (l b) → T.w j ≠ q b) ∧
-            ∀ b : s, v b = u (l b) (equivRealProdCLM.symm (q b))) ∧
-          ∃ n m : t → T.ι, (∀ a : t, T.parent (n a) = Option.some (m a)) ∧
-            (∀ j ν, Injective fun x : Option {a // n a = j} ↦
-              x.elim (p j (φ ν)) fun a ↦ R (m a.val) (φ ν) (y a.val (φ ν))) ∧
-            (∀ a : t, Tendsto (fun ν ↦ p (n a) (φ ν)) atTop (𝓝 (T.w (n a)))) ∧
-            (∀ a : t, Tendsto (fun ν ↦ R (m a) (φ ν) (y a (φ ν))) atTop (𝓝 (T.w (n a)))) ∧
-            ∀ a : t, v a = u (n a) ∞ := by
+        ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ s t : Set κ, T.IsLevelsAndNecks u R p y v φ s t := by
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 T u hu SA hSAb hSAa fA hfA
@@ -474,7 +433,7 @@ theorem exists_pos_forall_exists_strictMono_levels_and_necks {e : M → F}
   have hzB (z : {z // z ∈ L.atInfty.Z ∧ ‖equivRealProdCLM.symm z‖ < L.r⁻¹}) :
       equivRealProdCLM.symm z.val ≠ 0 :=
     equivRealProdCLM.symm.map_ne_zero_iff.2 (ne_of_mem_of_not_mem z.property.1 hL0)
-  obtain ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, N, s, t, hst, hinf, hlev, hneck⟩ :=
+  obtain ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, N, s, t, hD⟩ :=
     SphereBubbleTreeLimit.exists_levels_and_necks (zA := Subtype.val) (zB := Subtype.val)
       (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ (SB z).toBubbleTreeLevels) (U := u)
       (SphereBubbleTreeLimit.injective_sumElim_sigma hfA hfB hfAp hfBp hrA hrB
@@ -483,7 +442,7 @@ theorem exists_pos_forall_exists_strictMono_levels_and_necks {e : M → F}
       (SphereBubbleTreeLimit.root_notMem_range_sumElim_sigma hfAp hfBp hrA hrB)
       hrA hrB hwA hfAw hfBw hcA hcB htB₀ hzB hyinj hφ hφk
   exact ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, fun ν ↦ φ (ν + N),
-    hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, s, t, hst, hinf, hlev, hneck⟩
+    hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, s, t, hD⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
