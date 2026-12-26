@@ -870,7 +870,7 @@ The steps, in building order:
    (`PLCell.PLTriangulation.face`), and the PL triangulation that
    `PLCell.subdivisionIso X` gives is chain-stratified for every cell `X`
    (`PLCell.isChainStratified_subdivision`). The proof of
-   `exists_triangulation` is the induction on dimension of
+   `exists_triangulation` is an induction on dimension, like that of
    `ChainModel/MFSet/Extension.lean`. On the image of `f` the
    triangulation is that of `(PLCell.simplex n).subdivision`. For any
    other index `i`, the triangulations already chosen on the proper

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoStratumDim
+import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
 
 /-!
 # Face identifications of an MF-set keep the dimensions of strata
@@ -24,6 +25,10 @@ comes from.
   has the dimension of `s`.
 * `SymplecticGeometry.MFSet.dim_idxIso_faceIso`: the face identification at `s` keeps the
   dimensions of the strata of the face at `s`.
+* `SymplecticGeometry.MFSet.dim_top_faceIdx_le`: the cells of the face indices of `i` have
+  dimension at most that of `Y.cell i`.
+* `SymplecticGeometry.MFSet.map_injective_of_simplicial`: a morphism from the standard simplicial
+  MF-set is injective on indices, its cells having distinct dimensions.
 
 ## References
 
@@ -55,6 +60,21 @@ strata of the face at `s`. -/
 theorem dim_idxIso_faceIso (i : Y.ι) (s : (Y.cell i).Idx) (u : ((Y.cell i).face s).Idx) :
     (Y.cell (Y.faceIdx i s)).dim ((Y.faceIso i s).idxIso u) = (Y.cell i).dim u.val := by
   rw [PLCell.Iso.dim_idxIso, PLCell.face_dim]
+
+/-- The greatest stratum of the cell of a face index of `i` has dimension at most that of the
+greatest stratum of `Y.cell i`. -/
+theorem dim_top_faceIdx_le (i : Y.ι) (s : (Y.cell i).Idx) :
+    (Y.cell (Y.faceIdx i s)).dim ⊤ ≤ (Y.cell i).dim ⊤ := by
+  rw [dim_top_faceIdx]
+  exact (Y.cell i).dim_strictMono.monotone le_top
+
+/-- A morphism from the standard simplicial MF-set is injective on indices: the cell of the image
+of `n` is isomorphic to the standard `n`-simplex, so its greatest stratum has dimension `n`. -/
+theorem map_injective_of_simplicial (f : simplicial.{u} ⟶ Y) : Function.Injective f.map := by
+  have h (n : simplicial.{u}.ι) : (Y.cell (f.map n)).dim ⊤ = n.down := by
+    rw [← (f.iso n).idxIso.map_top, PLCell.Iso.dim_idxIso]
+    exact PLCell.simplex_dim_top
+  exact fun m n hmn => ULift.ext ((h m).symm.trans (hmn ▸ h n))
 
 end MFSet
 
