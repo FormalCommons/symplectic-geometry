@@ -780,15 +780,14 @@ theorem simplicialTriangulation_plTriangulation (n : simplicial.{u}.ι) :
     simplicialTriangulation.plTriangulation n = PLCell.PLTriangulation.refl _ :=
   (rfl)
 
-
 /-- **A saturated MF-set has a chain-stratified triangulation that is subdivided on the image of
 the simplicial MF-set.** For `Y` saturated and `f : MFSet.simplicial ⟶ Y`, there is a
 triangulation `τ` of `Y` whose PL triangulations are all chain-stratified, and such that for
 each `n` the inverse of `PLCell.subdivisionIso (PLCell.simplex n)`, followed by `f.iso n` and the
 isomorphism of `τ` at `f.map n`, is realized by an equivalence from the vertices of the
-barycentric subdivision of the standard `n`-simplex. This is the triangulation of the proof of
-[Pardon2016, Lemma 8.7.7], with chain-stratified PL triangulations of the cells; only the
-collared cells of a saturated MF-set are used. -/
+barycentric subdivision of the standard `n`-simplex. These are the triangulations from which the
+proof of [Pardon2016, Lemma 8.7.7] followed here builds its cylinders; of saturation, only that
+the cells are collared is used. -/
 theorem IsSaturated.exists_triangulation (hY : Y.IsSaturated) (f : simplicial.{u} ⟶ Y) :
     ∃ τ : Y.Triangulation, (∀ i, (τ.plTriangulation i).IsChainStratified) ∧
       ∀ n : ℕ, ∃ e : (PLCell.simplex.{u} n).subdivision.triangulation.ι ≃
