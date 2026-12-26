@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainSlope
 import SymplecticGeometry.Data.Fin.Tuple.Set
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainSlope
 
 /-!
 # The step of the gluing through one more box
@@ -40,9 +40,6 @@ place of two and continuity in place of smoothness.
 
 ## Main results
 
-* `SymplecticGeometry.BoxChainData.IsSuccStep`: the hypotheses of the step through box `k + 1`
-  on the critical points `c (k + 1)`, `c (k + 2)` and on the charts of the boxes `k` and `k + 1`
-  on the closed balls of radii `ρ` and `ρ'`.
 * `SymplecticGeometry.BoxChainData.IsSuccChart`: the conclusion of the step through box `k + 1`,
   with named fields: the new parametrization with its exit graphs, the broken chain, the old
   chain that each new one continues, the transport of the exits onto the new discs, the bound of
@@ -595,34 +592,6 @@ theorem IsSuccChart.mapsTo_closedBall_updateBox
 
 end IsSuccChart
 
-/-- **The hypotheses of the step through box `k + 1` on the boxes `k` and `k + 1`.** At box `k`
-and for chart radii `ρ` and `ρ'`:
-* `c (k + 1)` and `c (k + 2)` are critical points of `f`, and `c (k + 2)` is nondegenerate of
-  Morse index neither `0` nor `finrank ℝ E`;
-* `ρ' > 0`, the closed ball of radius `ρ` lies in the target of the chart of box `k`, which reads
-  the unstable set of `c (k + 1)` there as the kernel of `P`, and the closed ball of radius `ρ'`
-  lies in the target of the chart of box `k + 1`, which reads the stable set of `c (k + 2)` there
-  as the range of `P`.
-
-These are the hypotheses of `BoxChainData.IsParamChart.exists_succ` on the critical points
-`c (k + 1)`, `c (k + 2)` and on the charts of boxes `k` and `k + 1` on the closed balls of radii
-`ρ` and `ρ'`; `BoxChainData.IsBrokenChainStep` extends them. -/
-structure IsSuccStep (k : ℕ) (ρ ρ' : ℝ) : Prop where
-  mfderiv_eq_zero : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1)) = 0
-  mfderiv_eq_zero_succ : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1 + 1)) = 0
-  nondegenerate : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (k + 1 + 1))
-  index_pos : 0 < manifoldMorseIndex 𝓘(ℝ, E) f (D.c (k + 1 + 1))
-  index_lt : manifoldMorseIndex 𝓘(ℝ, E) f (D.c (k + 1 + 1)) < Module.finrank ℝ E
-  ρ'_pos : 0 < ρ'
-  closedBall_ρ_subset : closedBall (0 : E) ρ ⊆ (D.B k).q.target
-  mem_unstableSet_iff : ∀ w ∈ closedBall (0 : E) ρ,
-    ((D.B k).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)) ↔
-      (D.B k).P w = 0)
-  closedBall_ρ'_subset : closedBall (0 : E) ρ' ⊆ (D.B (k + 1)).q.target
-  mem_stableSet_iff : ∀ w ∈ closedBall (0 : E) ρ',
-    ((D.B (k + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (k + 1 + 1)) ↔
-      w ∈ range (D.B (k + 1)).P)
-
 /-- **The step of the gluing through one more box, as a parametrization of the next chains, with
 the slope chosen first.** Let `P` parametrize a set `G` of chains through the first `k + 1` boxes
 by the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` (`BoxChainData.IsParamChart`), with exit
@@ -735,10 +704,8 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ} {ρ 
         ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r'),
           ((P' q).2.2 (Fin.last (k + 1))).1 ∈ O := by
   -- The slope `L'` and the time `T₂`, from the step with the slope chosen first.
-  obtain ⟨L', T₂, hlim, H⟩ := D.exists_continuousOn_mem_paramChains_succ hMS
-    hs.mfderiv_eq_zero hs.mfderiv_eq_zero_succ hs.nondegenerate hs.index_pos hs.index_lt
-    hs.ρ'_pos hs.closedBall_ρ_subset hs.mem_unstableSet_iff hs.closedBall_ρ'_subset
-    hs.mem_stableSet_iff hzδ hzρ hz hΦ hread hE.isCompact hE.nonneg hE.isBoxExitGraphs
+  obtain ⟨L', T₂, hlim, H⟩ := D.exists_continuousOn_mem_paramChains_succ hMS hs hzδ hzρ hz hΦ
+    hread hE.isCompact hE.nonneg hE.isBoxExitGraphs
     (I := Icc 0 a) hP.continuousOn hE.continuousOn hE.mapsTo hE.read_exit
   refine ⟨L', T₂, hlim, fun T hT ↦ ?_⟩
   obtain ⟨hsrc, hlt, hmem, H⟩ := H T hT

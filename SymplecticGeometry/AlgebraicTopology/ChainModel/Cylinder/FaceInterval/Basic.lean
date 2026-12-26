@@ -79,14 +79,13 @@ private noncomputable def cylinderFaceIntervalIdx :
   | ⟨atOne σ, h⟩ => atOne (facePreimage σ.val (atOne_le_interval_iff.mp h))
 
 /-- The inverse of the map of indices of `cylinderFaceIntervalIso`. -/
-private def cylinderFaceIntervalIdxInv :
+private noncomputable def cylinderFaceIntervalIdxInv :
     (X.face s).CylinderIdx → Iic (interval s : X.CylinderIdx)
   | interval t => ⟨interval t.val, interval_le_interval_iff.mpr t.property⟩
   | atZero t => ⟨atZero t.val, atZero_le_interval_iff.mpr t.property⟩
   | atOne τ =>
-    have h := (mem_face_triangulation_K_iff τ.val).mp τ.property
-    ⟨atOne ⟨τ.val.map (X.faceVertexEmb s), X.subcomplex_le s h⟩,
-      atOne_le_interval_iff.mpr h⟩
+    ⟨atOne (X.faceSubcomplexOrderIso s τ).val,
+      atOne_le_interval_iff.mpr (X.faceSubcomplexOrderIso s τ).property⟩
 
 private theorem cylinderFaceIntervalIdx_interval {t : X.Idx}
     (h : (interval t : X.CylinderIdx) ≤ interval s) :
@@ -121,10 +120,9 @@ private theorem cylinderFaceIntervalIdx_le_iff {a b : Iic (interval s : X.Cylind
     rw [map_coe_facePreimage]
     exact (Subtype.mk_le_mk.trans atOne_le_interval_iff).symm
   · exact iff_of_false not_atOne_le_atZero (not_atOne_le_atZero <| Subtype.mk_le_mk.mp ·)
-  · refine atOne_le_atOne_iff.trans (face_le_iff.trans ?_)
-    rw [← Finset.map_subset_map (f := X.faceVertexEmb s), map_coe_facePreimage,
-      map_coe_facePreimage]
-    exact (Subtype.mk_le_mk.trans (atOne_le_atOne_iff.trans face_le_iff)).symm
+  · rw [atOne_le_atOne_iff, ← faceSubcomplexOrderIso_symm_apply ⟨σ, atOne_le_interval_iff.mp ha⟩,
+      ← faceSubcomplexOrderIso_symm_apply ⟨τ, atOne_le_interval_iff.mp hb⟩, OrderIso.le_iff_le]
+    exact (Subtype.mk_le_mk.trans atOne_le_atOne_iff).symm
 
 /-- The order isomorphism of the indices of `cylinderFaceIntervalIso`. -/
 private noncomputable def cylinderFaceIntervalIdxIso :
@@ -135,13 +133,17 @@ private noncomputable def cylinderFaceIntervalIdxIso :
     rintro ⟨a | a | σ, ha⟩
     · rfl
     · rfl
-    · exact Subtype.ext (congrArg atOne (Subtype.ext
-      (map_coe_facePreimage _ (atOne_le_interval_iff.mp ha))))
+    · rw [cylinderFaceIntervalIdx_atOne,
+        ← faceSubcomplexOrderIso_symm_apply ⟨σ, atOne_le_interval_iff.mp ha⟩,
+        cylinderFaceIntervalIdxInv]
+      simp only [OrderIso.apply_symm_apply]
   right_inv := by
     rintro (a | a | τ)
     · rfl
     · rfl
-    · exact congrArg atOne (Subtype.ext ((coe_facePreimage _ _).trans (Finset.preimage_map _ _)))
+    · rw [cylinderFaceIntervalIdxInv, cylinderFaceIntervalIdx_atOne,
+        ← faceSubcomplexOrderIso_symm_apply]
+      exact congrArg atOne ((X.faceSubcomplexOrderIso s).symm_apply_apply τ)
   map_rel_iff' := cylinderFaceIntervalIdx_le_iff s
 
 end Idx
@@ -379,7 +381,7 @@ theorem cylinderFaceIntervalIso_idxIso_symm_apply_atOne (τ : Face (X.face s).tr
       (atOne ⟨τ.val.map (X.faceVertexEmb s),
         X.subcomplex_le s ((mem_face_triangulation_K_iff τ.val).mp τ.property)⟩ :
           X.CylinderIdx) :=
-  (rfl)
+  congrArg atOne (Subtype.ext (coe_coe_faceSubcomplexOrderIso_apply τ))
 
 end Iso
 
