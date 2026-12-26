@@ -21,7 +21,8 @@ a point of the cube of `e` whose chain `e q₀` leaves box `j` at `w j` for ever
 such as the point `(0, w₀)` of the broken chain.
 
 At a break `j < n`, let `z = φ t₁ (w j)` be a point of the trajectory on a regular level `lv i`,
-and let `R` be the point of `e q` on that level (`SymplecticGeometry.BoxChainData.chainLevelPoints`).
+and let `R` be the point of `e q` on that level
+(`SymplecticGeometry.BoxChainData.chainLevelPoints`).
 For `q` near `q₀`, this file shows that the exit point of `e q` from box `j` and its entrance
 point into box `j + 1` are the transitions of `R` from `z` to the exit hypersurface and to the
 entrance slice of the break, and so that the normal coordinates
@@ -30,25 +31,27 @@ image of `R`, are the stable coordinate of that exit point in box `j`, the unsta
 that entrance point in box `j + 1`, and `0`.
 
 The first two facts are
-`SymplecticGeometry.BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition`, applied
-on the preimage under the continuous map `q ↦ (e q)`'s exit point of the neighbourhood of `w j`
-that it gives. For the third, `R = flowTransition (-∇f) f t₁ (w j) p` for the exit point `p`, and
-this transition is continuous at `w j` (`TauCeti.continuousAt_flowTransition`) with value `z`
-there, so `R` lies in the source of the extended chart at `z` for `q` near `q₀`, and on the level
-`lv i` (`SymplecticGeometry.BoxChainData.IsGluingTower.exists_flowTransition_level`).
+`SymplecticGeometry.BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition`. It
+gives them for the chains whose exit point from box `j` lies in some neighbourhood of `w j`, and
+the exit point of `e q` is a continuous function of `q` equal to `w j` at `q₀`. For the third,
+`R = flowTransition (-∇f) f t₁ (w j) p` for the exit point `p`, and this transition is
+continuous at `w j` (`TauCeti.continuousAt_flowTransition`) with value `z` there. So for `q` near
+`q₀`, `R` lies in the source of the extended chart at `z`; it lies on the level `lv i` by
+`SymplecticGeometry.BoxChainData.IsGluingTower.exists_flowTransition_level`.
 
 The last theorem gathers all the breaks: given section data for each break, as
-`SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections` provides, there are `a₀' > 0` and
-a neighbourhood `W` of the parameters of `q₀` such that the three facts hold at every break for
-every point of the cube with box parameters at most `a₀'` and other parameters in `W`.
+`SymplecticGeometry.BoxChainData.IsGluingTower.exists_sections` provides, there are `a₁ > 0` and
+a neighbourhood `N` of the parameters of `q₀` other than the box parameters, such that the three
+facts hold at every break for every point of the cube with box parameters at most `a₁` and other
+parameters in `N`.
 
 ## Main results
 
-* `SymplecticGeometry.BoxChainData.IsGluingTower.eventually_levelNormalCoord_chainLevelPoints_eq`:
+* `BoxChainData.IsGluingTower.eventually_levelNormalCoord_chainLevelPoints_eq`:
   near `q₀`, at one break, the exit and entrance points of `e q` are the transitions of its point
   on the level, and the normal coordinates read there are those of the exit and entrance points.
-* `SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_levelNormalCoord_chainLevelPoints_eq`:
-  the same at all breaks at once, for box parameters at most some `a₀' > 0` and the other
+* `BoxChainData.IsGluingTower.exists_forall_levelNormalCoord_chainLevelPoints_eq`: the
+  same at all breaks at once, for box parameters at most some `a₁ > 0` and the other
   parameters in a neighbourhood of those of `q₀`.
 
 ## References
@@ -194,6 +197,92 @@ theorem eventually_levelNormalCoord_chainLevelPoints_eq
   rw [NegGradientBoxChart.levelNormalCoord_def]
   simp only [hinv]
   rw [← hex, ← hent, hfR, hi, sub_self]
+
+/-- **The exit and entrance points of the chains of the ends at every break, and the normal
+coordinates of the levels there.** Let `ht`, `D` and a continuous chart `e` of the chains of the
+ends be as in `BoxChainData.IsGluingTower.eventually_levelNormalCoord_chainLevelPoints_eq`, and
+take at every break `j < n` the data of that theorem: section data `pr j`, `H j`, `ℓ j` at the
+break, with `hEnt j = ℓ j ∘ pr j ∘ (D.B (j + 1)).readStable` and
+`hEx j = hEnt j ∘ φ (T (j + 1))` (`BoxChainData.IsGluingTower.exists_sections` gives such data
+for each break), and a time `t j` such that `z j = φ (t j) (w j)` lies on the regular level
+`lv (i j)`. Let `q₀ = (0, w₀)` be a point of the cube of `e` with box parameters `0` whose chain
+leaves box `j` at `w j` for every `j < n`.
+
+Then there are `a₁ > 0` and a neighbourhood `N` of `w₀` such that for every point `q = (τ, w')`
+of the cube of `e` with `τ ∈ [0, a₁] ^ k` and `w' ∈ N`, and every break `j < n`, with `R` the
+point of `e q` on the level `lv (i j)`, the exit point of `e q` from box `j` is
+`flowTransition (-∇f) (hEx j) (-t j) (z j) R`, its entrance point into box `j + 1` is
+`flowTransition (-∇f) (hEnt j) (T (j + 1) - t j) (z j) R`, and the normal coordinates
+`(D.B j).levelNormalCoord (D.B (j + 1)) (hEx j) (hEnt j) (t j) (T (j + 1) - t j) (z j) (lv (i j))`
+at the point of `R` in the extended chart at `z j` are the stable coordinate of that exit point,
+the unstable coordinate of that entrance point, and `0`. -/
+theorem exists_forall_levelNormalCoord_chainLevelPoints_eq
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
+    {i : ℕ → lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
+    (hlv : ∀ j < n, ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv (i j))
+    {W : ℕ → Type*} [∀ j, NormedAddCommGroup (W j)] [∀ j, NormedSpace ℝ (W j)]
+    {pr : ∀ j, (D.B (j + 1)).stable → W j} {H : ∀ j, Submodule ℝ (W j)}
+    {ℓ : ∀ j, W j →L[ℝ] ℝ}
+    (hℓH : ∀ j < n, ∀ y,
+      ℓ j (pr j ((D.B (j + 1)).readStable y)) = 0 ↔ pr j ((D.B (j + 1)).readStable y) ∈ H j)
+    (hℓ0 : ∀ j < n,
+      ℓ j (pr j ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) (w j)))) = 0)
+    (hℓ : ∀ j < n, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 (fun y ↦ ℓ j (pr j ((D.B (j + 1)).readStable y)))
+      (negGradientFlow g hf (T (j + 1)) (w j)))
+    (hv : ∀ j < n, deriv (fun s ↦ ℓ j (pr j ((D.B (j + 1)).readStable
+      (negGradientFlow g hf s (negGradientFlow g hf (T (j + 1)) (w j)))))) 0 ≠ 0)
+    (hPk : ∀ j (hj : j < n), ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a₀) ×ˢ (S ×ˢ closedBall 0 (r n)),
+      pr j ((D.B (j + 1)).readStable ((P q).2.2 ⟨j + 1, by omega⟩).1) ∈ H j)
+    {t : ℕ → ℝ} (hi : ∀ j < n, lv (i j) = f (negGradientFlow g hf (t j) (w j)))
+    {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
+    (hq₀τ : (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).1 = 0)
+    (hq₀ : ∀ j (hj : j < n), ((e q₀ : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 = w j) :
+    ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2,
+      ∀ q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _),
+        (∀ l, (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 l ≤ a₁) →
+        (q : (Fin k → ℝ) × Y × (D.B n).unstable).2 ∈ N → ∀ j (hj : j < n),
+      letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 = flowTransition (-mgradient 𝓘(ℝ, E) f)
+          (fun y ↦ ℓ j (pr j ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
+          (-t j) (negGradientFlow g hf (t j) (w j))
+          (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+            (f (cond bs (D.c 1) xs)) (i j)) ∧
+      ((e q : Chains M (n + 1)).2.2 ⟨j + 1, by omega⟩).1 = flowTransition
+          (-mgradient 𝓘(ℝ, E) f) (fun y ↦ ℓ j (pr j ((D.B (j + 1)).readStable y)))
+          (T (j + 1) - t j) (negGradientFlow g hf (t j) (w j))
+          (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+            (f (cond bs (D.c 1) xs)) (i j)) ∧
+      (D.B j).levelNormalCoord (D.B (j + 1))
+          (fun y ↦ ℓ j (pr j ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
+          (fun y ↦ ℓ j (pr j ((D.B (j + 1)).readStable y))) (t j) (T (j + 1) - t j)
+          (negGradientFlow g hf (t j) (w j)) (lv (i j))
+          (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))
+            (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+              (f (cond bs (D.c 1) xs)) (i j))) =
+        (((D.B j).readStable ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2,
+          (D.B (j + 1)).readUnstable ((e q : Chains M (n + 1)).2.2 ⟨j + 1, by omega⟩).1), 0) := by
+  -- Near `q₀`, the conclusions hold at every break.
+  have hall := eventually_all.2 fun j : Fin n ↦
+    ht.eventually_levelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec (hlv j j.isLt) j.isLt
+      (hℓH j j.isLt) (hℓ0 j j.isLt) (hℓ j j.isLt) (hv j j.isLt) (hPk j j.isLt) (hi j j.isLt)
+      (hq₀ j j.isLt)
+  -- A neighbourhood of `q₀` in the cube contains the points with small box parameters and the
+  -- other parameters near those of `q₀`.
+  obtain ⟨u, hu, hus⟩ := (mem_nhds_subtype _ q₀ _).1 hall
+  rw [← Prod.mk.eta (p := (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable)), hq₀τ] at hu
+  obtain ⟨u₁, hu₁, N, hN, hu₁N⟩ := mem_nhds_prod_iff.1 hu
+  obtain ⟨ε, hε, hεu₁⟩ := Metric.mem_nhds_iff.1 hu₁
+  refine ⟨ε / 2, half_pos hε, N, hN, fun q hqτ hqN j hj ↦ hus (hu₁N ⟨hεu₁ ?_, hqN⟩) ⟨j, hj⟩⟩
+  rw [mem_ball_zero_iff, pi_norm_lt_iff hε]
+  intro l
+  rw [Real.norm_of_nonneg (q.property.1 l (mem_univ l)).1]
+  exact (hqτ l).trans_lt (half_lt_self hε)
 
 end IsGluingTower
 
