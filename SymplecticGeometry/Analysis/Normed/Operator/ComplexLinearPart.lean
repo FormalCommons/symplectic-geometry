@@ -79,7 +79,12 @@ with composition, on either side, with a map that is complex linear for the stru
 (`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_comp`,
 `TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_comp` and their `_comp_right`
 companions, from `TauCeti.IsComplexLinear.complexLinearPart_comp` and its companions in
-`SymplecticGeometry.LinearAlgebra.Complex.LinearPart`). When `J'` is
+`SymplecticGeometry.LinearAlgebra.Complex.LinearPart`); so an invertible `D` carries the
+complex-linear part for `J` and `D⁻¹ ∘ J'' ∘ D` to that for `J` and `J''`
+(`TauCeti.comp_complexLinearPartContinuousLinearMap_inverse_comp_comp`). The complex-linear part
+of `F` is `½ (F - J' ∘ F ∘ J)`
+(`TauCeti.complexLinearPartContinuousLinearMap_apply_eq_smul_sub`).
+When `J'` is
 multiplication by `i` on a complex normed space `W`, the same holds with the almost complex
 structure `TauCeti.AlmostComplexStructure.ofComplexModule W` in place of `J'`
 (`TauCeti.isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap`,
@@ -414,6 +419,13 @@ theorem complexLinearPartContinuousLinearMap_apply [FiniteDimensional ℝ V] (J 
   ext v
   simp
 
+/-- `TauCeti.complexLinearPartContinuousLinearMap J J'` sends `F` to `½ (F - J' ∘ F ∘ J)`. -/
+theorem complexLinearPartContinuousLinearMap_apply_eq_smul_sub (J : V →L[ℝ] V) (J' : W →L[ℝ] W)
+    (F : V →L[ℝ] W) :
+    complexLinearPartContinuousLinearMap J J' F = (2⁻¹ : ℝ) • (F - (J' ∘L F) ∘L J) := by
+  ext v
+  simp [complexLinearPart_apply]
+
 /-- The continuous complex-linear and complex-antilinear parts add up to the identity: every
 `F : V →L[ℝ] W` is the sum of its two parts. -/
 @[simp]
@@ -540,6 +552,16 @@ theorem IsComplexLinear.complexLinearPartContinuousLinearMap_comp {G : W →L[�
       toLinearMap_complexLinearPartContinuousLinearMap_apply,
       ContinuousLinearMap.toLinearMap_comp]
     exact hG.complexLinearPart_comp (F : V →ₗ[ℝ] W))
+
+/-- An invertible `D : W → U` is complex linear from `D⁻¹ ∘ J'' ∘ D` to `J''`, so composing on the
+left with `D` carries the continuous complex-linear part for `J` and `D⁻¹ ∘ J'' ∘ D` to that for
+`J` and `J''`. -/
+theorem comp_complexLinearPartContinuousLinearMap_inverse_comp_comp {D : W →L[ℝ] U}
+    (hD : D.IsInvertible) (F : V →L[ℝ] W) :
+    D ∘L complexLinearPartContinuousLinearMap J (D.inverse ∘L J'' ∘L D) F =
+      complexLinearPartContinuousLinearMap J J'' (D ∘L F) :=
+  (IsComplexLinear.complexLinearPartContinuousLinearMap_comp
+    (isComplexLinear_of_apply fun v ↦ by simp [hD.self_apply_inverse]) F).symm
 
 /-- Composing on the left with a complex-linear map commutes with taking the continuous
 complex-antilinear part: `∂̄(G ∘ F) = G ∘ ∂̄F`. -/

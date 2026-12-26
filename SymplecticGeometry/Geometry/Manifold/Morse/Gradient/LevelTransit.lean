@@ -194,8 +194,9 @@ theorem eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPair
   have h0ρ₀' : (0 : B.stable) ∈ closedBall 0 ρ₀' := mem_closedBall_self hρ₀'.le
   obtain ⟨C, ρ, hρ, hC⟩ := B.exists_forall_lipschitzOnWith_levelCrossingTimes
     a a' X Q (γ · 0) (η · 0) hQ (hγc 0 h0ρ₀) (hηc 0 h0ρ₀')
-    (fun p hp ↦ hδt _ ⟨hγr p hp h0ρ₀, mem_closedBall_self (hρ₀.le.trans hρ₀δ)⟩)
-    (fun p hp ↦ hδt _ ⟨mem_closedBall_self (hρ₀.le.trans hρ₀δ), hηr p hp h0ρ₀'⟩) hin hout
+    (fun p hp ↦ B.addL_zero_right_mem_target hδt (mem_closedBall_zero_iff.1 (hγr p hp h0ρ₀)))
+    (fun p hp ↦ B.addL_zero_left_mem_target hδt (mem_closedBall_zero_iff.1 (hηr p hp h0ρ₀')))
+    hin hout
   obtain ⟨T₀, hT₀⟩ := exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs hΦ hcont hΦs
     hΦ₁ hk hm hmL hL hρ₀ hρ₀δ S' ρ₀' hKu hKs ℓ ℓ' C hρ hθ
   refine ⟨T₀, fun p hp s hs t ht x hx y hy ↦ ?_⟩
@@ -256,8 +257,9 @@ theorem eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs :
   have h0ρ₀' : (0 : B.stable) ∈ closedBall 0 ρ₀' := mem_closedBall_self hρ₀'.le
   obtain ⟨C, ρ, hρ, hC⟩ := B.exists_forall_lipschitzOnWith_levelCrossingTimes a a' X Q (γ · 0)
     (η · 0) hQ hγc hηc
-    (fun p hp ↦ hδt _ ⟨hγr p hp h0ρ₀, mem_closedBall_self (hρ₀.le.trans hρ₀δ)⟩)
-    (fun p hp ↦ hδt _ ⟨mem_closedBall_self (hρ₀.le.trans hρ₀δ), hηr p hp h0ρ₀'⟩) hin hout
+    (fun p hp ↦ B.addL_zero_right_mem_target hδt (mem_closedBall_zero_iff.1 (hγr p hp h0ρ₀)))
+    (fun p hp ↦ B.addL_zero_left_mem_target hδt (mem_closedBall_zero_iff.1 (hηr p hp h0ρ₀')))
+    hin hout
   exact exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs hΦ hΦ₁ hk hm hmε hρ₀δ hQ hγ hγr
     hη hγc hηc hρ (fun p hp ↦ (hC p hp).1) (fun p hp ↦ (hC p hp).2)
 

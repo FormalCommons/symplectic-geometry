@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Group.Constructions
+import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # Norms of pairs
@@ -25,6 +26,12 @@ nonzero (`Prod.snd_ne_zero_of_norm_fst_lt`).
 A nonzero pair `v = (v₁, v₂)` in a product of normed groups has `0 < ‖v₁‖² + ‖v₂‖²`
 (`Prod.norm_fst_sq_add_norm_snd_sq_pos`): the right side is the square of the `L²` norm of `v`,
 whereas Mathlib's norm on `E × F` is the sup norm.
+
+A point `(x, 0)` lies in the box `closedBall 0 r ×ˢ closedBall 0 r` exactly when `‖x‖ ≤ r`
+(`Prod.mk_zero_mem_closedBall_prod_iff`), and likewise a point `(0, y)` exactly when `‖y‖ ≤ r`
+(`Prod.zero_mk_mem_closedBall_prod_iff`). These are the norm forms of the pseudometric lemmas
+`Metric.mk_mem_closedBall_prod_closedBall_iff_left` and
+`Metric.mk_mem_closedBall_prod_closedBall_iff_right`.
 -/
 
 public section
@@ -76,5 +83,19 @@ theorem Prod.norm_fst_sq_add_norm_snd_sq_pos {E F : Type*} [NormedAddGroup E] [N
   have h₁ : ‖v.1‖ = 0 := by nlinarith [sq_nonneg ‖v.1‖, sq_nonneg ‖v.2‖, norm_nonneg v.1]
   have h₂ : ‖v.2‖ = 0 := by nlinarith [sq_nonneg ‖v.1‖, sq_nonneg ‖v.2‖, norm_nonneg v.2]
   exact hv (Prod.ext (norm_eq_zero.1 h₁) (norm_eq_zero.1 h₂))
+
+/-- A point `(x, 0)` lies in the box `closedBall 0 r ×ˢ closedBall 0 r` exactly when
+`‖x‖ ≤ r`. -/
+theorem Prod.mk_zero_mem_closedBall_prod_iff {E F : Type*} [SeminormedAddGroup E]
+    [SeminormedAddGroup F] {x : E} {r : ℝ} :
+    (x, (0 : F)) ∈ Metric.closedBall (0 : E) r ×ˢ Metric.closedBall (0 : F) r ↔ ‖x‖ ≤ r := by
+  rw [Metric.mk_mem_closedBall_prod_closedBall_iff_left, dist_zero_right]
+
+/-- A point `(0, y)` lies in the box `closedBall 0 r ×ˢ closedBall 0 r` exactly when
+`‖y‖ ≤ r`. -/
+theorem Prod.zero_mk_mem_closedBall_prod_iff {E F : Type*} [SeminormedAddGroup E]
+    [SeminormedAddGroup F] {y : F} {r : ℝ} :
+    ((0 : E), y) ∈ Metric.closedBall (0 : E) r ×ˢ Metric.closedBall (0 : F) r ↔ ‖y‖ ≤ r := by
+  rw [Metric.mk_mem_closedBall_prod_closedBall_iff_right, dist_zero_right]
 
 end

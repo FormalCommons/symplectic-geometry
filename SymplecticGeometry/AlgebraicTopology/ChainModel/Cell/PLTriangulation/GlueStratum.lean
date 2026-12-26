@@ -336,9 +336,9 @@ theorem glue_subcomplex_self :
     (glueData hs hD hT hφ he).leftSubcomplex_le
     (glueData hs hD hT hφ he).eq_image_e_realizationPolyhedron_left).symm.trans ?_
   rw [GlueData.leftSubcomplex]
-  congr 1
-  -- The two sides differ only in the instance of decidable equality on the glued vertices.
-  exact Subsingleton.elim _ _
+  -- The left piece has the complex of `T` by definition, and the glued vertices decide equality
+  -- by the instance of `T`, which `reorder` keeps.
+  rfl
 
 /-- **The subcomplex of a stratum `t ∈ D` in the glued triangulation** is the image of the
 subcomplex of `t` in `S` under the injection `inr (glueOrderIso T φ)` of the vertices of `S` into
@@ -363,16 +363,19 @@ theorem glue_subcomplex_of_mem {t : X.Idx} (ht : t ∈ D) :
   rw [← StratifiedPLTriangulation.lowerSetSubcomplex_Iic]
   refine ((glue hs hD hT hφ he).eq_lowerSetSubcomplex (LowerSet.Iic t)
     ((glueData hs hD hT hφ he).map_inr_le (S.subcomplex_le t)) hA).symm.trans ?_
-  congr 1
-  -- The two sides differ only in the instance of decidable equality on the glued vertices.
-  exact Subsingleton.elim _ _
+  rw [glueData_φ]
+  -- The two sides differ only in how the instance of decidable equality on the glued vertices is
+  -- written: through `glue`, and through `GlueVertex` over the vertices of `T`, whose instance
+  -- `reorder` keeps. They agree by definition.
+  rfl
 
 /-- The vertices of `T` as the vertices of the subcomplex of `s` in the glued triangulation, by
 `inl`. -/
 def glueSubcomplexEquivSelf :
     T.triangulation.ι ≃ ((glue hs hD hT hφ he).subcomplex s).vertices :=
   (T.triangulation.K.equivVerticesMap inl_injective).trans
-    (Set.equivOfEq (by rw [glue_subcomplex_self]; congr!))
+    (Set.equivOfEq (congrArg PreAbstractSimplicialComplex.vertices
+      (glue_subcomplex_self hs hD hT hφ he).symm))
 
 /-- `glueSubcomplexEquivSelf` sends a vertex `v` of `T` to the glued vertex `inl v`. -/
 @[simp]
@@ -380,8 +383,8 @@ theorem coe_glueSubcomplexEquivSelf_apply (v : T.triangulation.ι) :
     (glueSubcomplexEquivSelf hs hD hT hφ he v : (glue hs hD hT hφ he).triangulation.ι) =
       inl v :=
   -- `glueSubcomplexEquivSelf` is `equivVerticesMap` followed by `Set.equivOfEq`, whose coercion
-  -- is the identity by definition; `rw [Equiv.trans_apply]` fails on the two decidable
-  -- equalities on the glued vertices.
+  -- is the identity by definition; `rw [Equiv.trans_apply]` fails, since the glued vertex type
+  -- is written through `glue` in one factor and as `GlueVertex` in the other.
   T.triangulation.K.coe_equivVerticesMap_apply
     (f := inl (Q := (glueData hs hD hT hφ he).Q)) inl_injective v
 
@@ -390,7 +393,8 @@ subcomplex of `t` in the glued triangulation, by `inr (glueOrderIso T φ)`. -/
 def glueSubcomplexEquivOfMem {t : X.Idx} (ht : t ∈ D) :
     (S.subcomplex t).vertices ≃ ((glue hs hD hT hφ he).subcomplex t).vertices :=
   ((S.subcomplex t).verticesMapEquiv (inr_injective (T.glueOrderIso φ).toEquiv)).trans
-    (Set.equivOfEq (by rw [glue_subcomplex_of_mem hs hD hT hφ he ht]; congr!))
+    (Set.equivOfEq (congrArg PreAbstractSimplicialComplex.vertices
+      (glue_subcomplex_of_mem hs hD hT hφ he ht).symm))
 
 /-- `glueSubcomplexEquivOfMem` sends a vertex `v` of the subcomplex of `t` in `S` to the glued
 vertex `inr (glueOrderIso T φ) v`. -/
