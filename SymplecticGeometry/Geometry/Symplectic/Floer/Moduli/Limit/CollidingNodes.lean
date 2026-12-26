@@ -38,7 +38,7 @@ energy.
 
 The points of distinct children of one component on it are distinct, and so are the coordinates
 of the attachment points of distinct roots on one cylinder
-(`SymplecticGeometry.Floer.TrajectoryDomain.eq_of_flagPointToward_eq_of_parent_eq_some` and
+(`SymplecticGeometry.Floer.TrajectoryDomain.injective_of_apply_eq_flagPointToward` and
 `TrajectoryDomain.eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none`), which the tree of
 rescaled differences needs.
 
@@ -107,10 +107,10 @@ theorem exists_strictMono_bubbleLevelTree_of_parent_eq_some
       T.IsRescalingTree (fun a k ↦ equivRealProdCLM (z a k)) (equivRealProdCLM q) φ ι c ε ∧
       ∀ a, (Lv a).w₀ ∞ = Lu.w₀ (ζ' q) := by
   -- The points `z · k` are distinct, as distinct children are attached at distinct points.
-  have hinj (k : ℕ) : Injective fun a ↦ equivRealProdCLM (z a k) := fun a b hab ↦
-    hv k <| (x k).domain.eq_of_flagPointToward_eq_of_parent_eq_some (hp a k) (hp b k) <|
-      (g' k).symm.injective <| (hz a k).trans <|
-        (congrArg ζ' (equivRealProdCLM.injective hab)).trans (hz b k).symm
+  have hinj (k : ℕ) : Injective fun a ↦ equivRealProdCLM (z a k) :=
+    equivRealProdCLM.injective.comp <| Injective.of_comp (f := ζ') <|
+      (x k).domain.injective_of_apply_eq_flagPointToward (hv k) (hp · k) (g := g' k)
+        fun a ↦ by simp [← hz a k]
   obtain ⟨φ, hφ, T, ι, c, ε, hT⟩ :=
     exists_strictMono_bubbleLevelTree_of_tendsto hinj
       (fun a ↦ (equivRealProdCLM.continuous.tendsto q).comp (hzq a)) (equivRealProdCLM q)
