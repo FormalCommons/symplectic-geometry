@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.LowerSet
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.GlueStratum
 
 /-!
 # The vertices of the boundary of a triangulated face, identified by points
@@ -39,6 +40,17 @@ induction that adds the closed stratum of `s`.
 * `SymplecticGeometry.PLCell.PLTriangulation.coe_glueVertexEquiv_symm_apply`,
   `SymplecticGeometry.PLCell.PLTriangulation.coe_e_vertex_glueVertexEquiv_symm_apply`: the same
   for the inverse of `glueVertexEquiv` and the inverses `(ρ t ht).symm`.
+* `SymplecticGeometry.PLCell.PLTriangulation.map_glueVertexEquiv_le`: when each `ρ t ht` carries
+  faces to faces, so does `glueVertexEquiv`.
+* `SymplecticGeometry.PLCell.PLTriangulation.e_eq_e_glueVertexEquiv`: when `T` is
+  chain-stratified, barycentric coordinates that correspond under `glueVertexEquiv` give the same
+  point of `X`.
+
+These two are the hypotheses `hφ` and `he` of `SymplecticGeometry.PLCell.PLTriangulation.glueData`,
+so that `glue` can be formed along `glueVertexEquiv`, as the `example` at the end of the file does.
+The second needs `T` chain-stratified, as `glueData` does: then the subcomplex of the boundary of
+the face is full, so a face of `T` spanned by vertices of the boundary lies in the subcomplex of a
+single proper stratum.
 
 ## References
 
@@ -180,6 +192,87 @@ theorem coe_glueVertexEquiv_symm_apply (v : (S.lowerSetSubcomplex (LowerSet.Iio 
   T.triangulation.e_vertex_injective <| Subtype.val_injective <|
     (coe_e_vertex_glueVertexEquiv_symm_apply ρ hρ v).trans <|
       (coe_e_vertex_symm_apply_eq_coe_e_vertex ρ hρ ht ⟨v, hv⟩).symm
+
+/-! ### The hypotheses of `glueData` -/
+
+/-- **`glueVertexEquiv` carries faces to faces**, when each `ρ t ht` carries faces of the
+subcomplex of `t` in `T` to faces of the subcomplex of `t` in `S`. This is the hypothesis `hφ` of
+`glueData`. -/
+theorem map_glueVertexEquiv_le
+    (hρs : ∀ t ht, (T.subcomplex t).toComplexOnVertices.toPreAbstractSimplicialComplex.map
+      (ρ t ht) ≤ (S.subcomplex t.val).toComplexOnVertices.toPreAbstractSimplicialComplex) :
+    ((T.lowerSetSubcomplex (LowerSet.Iio ⊤)).toComplexOnVertices
+        |>.toPreAbstractSimplicialComplex |>.map (glueVertexEquiv ρ hρ)) ≤
+      ((S.lowerSetSubcomplex (LowerSet.Iio s)).toComplexOnVertices
+        |>.toPreAbstractSimplicialComplex) := by
+  -- A face `τ` of the subcomplex of `T` over the strata below `⊤` lies in the subcomplex of one
+  -- proper stratum `t`, where `glueVertexEquiv` is `ρ t ht`. So its image is a face of the
+  -- subcomplex of `t` in `S`, which lies in the subcomplex of `S` over the strata below `s`.
+  rintro _ ⟨τ, hτ, rfl⟩
+  rw [mem_faces, mem_toPreAbstractSimplicialComplex, mem_toComplexOnVertices_iff_image_mem,
+    T.mem_lowerSetSubcomplex_iff] at hτ
+  obtain ⟨t, ht, hτt⟩ := hτ
+  have ht' : t < ⊤ := LowerSet.mem_Iio_iff.mp ht
+  obtain ⟨τ', hτ', hτ'τ⟩ := exists_mem_toComplexOnVertices_map_eq hτt
+  have hincl : (T.subcomplex t).vertices ⊆ (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices :=
+    fun v hv => T.mem_vertices_lowerSetSubcomplex_iff.mpr ⟨t, ht, hv⟩
+  -- `τ` is the image of `τ'`, as a set of vertices of the subcomplex over the strata below `⊤`.
+  have hτ'' : τ'.image (Set.inclusion hincl) = τ := Finset.image_injective Subtype.val_injective <|
+    by rw [Finset.image_image, Set.val_comp_inclusion, ← hτ'τ, Finset.map_eq_image,
+      Function.Embedding.coe_subtype]
+  have hmem := hρs t ht' ⟨τ', hτ', rfl⟩
+  rw [mem_faces, mem_toPreAbstractSimplicialComplex, mem_toComplexOnVertices_iff_image_mem] at hmem
+  rw [mem_faces, mem_toPreAbstractSimplicialComplex, mem_toComplexOnVertices_iff_image_mem,
+    S.mem_lowerSetSubcomplex_iff]
+  refine ⟨t.val, LowerSet.mem_Iio_iff.mpr (Subtype.coe_lt_coe.mpr ht'), ?_⟩
+  rw [← hτ'', Finset.image_image, Finset.image_image]
+  rw [Finset.image_image] at hmem
+  convert hmem using 2
+  exact funext fun v => coe_glueVertexEquiv_apply ρ hρ _ ht' v.property
+
+/-- **Barycentric coordinates that correspond under `glueVertexEquiv` give the same point of `X`**,
+when `T` is chain-stratified. This is the hypothesis `he` of `glueData`. -/
+theorem e_eq_e_glueVertexEquiv (hT : T.IsChainStratified)
+    (w : (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices →₀ ℝ)
+    (x : Realization T.triangulation.K) (y : Realization S.triangulation.K)
+    (hx : x.val = Finsupp.mapDomain Subtype.val w)
+    (hy : y.val = Finsupp.mapDomain (fun v => (glueVertexEquiv ρ hρ v : S.triangulation.ι)) w) :
+    (T.triangulation.e x).val = (S.triangulation.e y).val := by
+  -- The support of `x` is a face of `T` with all its vertices in the subcomplex over the strata
+  -- below `⊤`, which is full since `T` is chain-stratified; so it is a face of the subcomplex of
+  -- one proper stratum `t`.
+  have hsupp : x.val.support = w.support.image Subtype.val := by
+    rw [hx, Finsupp.mapDomain_support_of_injective Subtype.val_injective]
+  obtain ⟨t, ht, hxt⟩ := T.mem_lowerSetSubcomplex_iff.mp <|
+    (hT.isFull_lowerSetSubcomplex _).mem (support_mem _ x) <| by
+      rw [hsupp, Finset.coe_image]
+      rintro _ ⟨v, -, rfl⟩
+      exact v.property
+  have ht' : t < ⊤ := LowerSet.mem_Iio_iff.mp ht
+  have hincl : (T.subcomplex t).vertices ⊆ (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices :=
+    fun v hv => T.mem_vertices_lowerSetSubcomplex_iff.mpr ⟨t, ht, hv⟩
+  -- The coordinates `w` are supported on the vertices of the subcomplex of `t`, so they come from
+  -- coordinates there, where `glueVertexEquiv` is `ρ t ht`, and `hρ` applies.
+  have hw := Finsupp.mapDomain_comapDomain _ (Set.inclusion_injective hincl) w fun v hv =>
+    ⟨⟨v, coe_subset_vertices hxt (by rw [hsupp]; exact Finset.mem_image_of_mem _ hv)⟩,
+      Subtype.ext (Set.coe_inclusion hincl _)⟩
+  refine hρ t ht' (Finsupp.comapDomain _ w (Set.inclusion_injective hincl).injOn) x y ?_ ?_
+  · rw [hx]
+    conv_lhs => rw [← hw]
+    rw [← Finsupp.mapDomain_comp, Set.val_comp_inclusion]
+  · rw [hy]
+    conv_lhs => rw [← hw]
+    rw [← Finsupp.mapDomain_comp]
+    exact congrArg (Finsupp.mapDomain · _)
+      (funext fun v => coe_glueVertexEquiv_apply ρ hρ _ ht' v.property)
+
+/-- The PL triangulation of the union of the closed strata over `LowerSet.Iic s ⊔ D` glued from a
+chain-stratified `T` and `S` along `glueVertexEquiv`. -/
+example (hs : s ∉ D) (hD : ∀ t < s, t ∈ D) (hT : T.IsChainStratified)
+    (hρs : ∀ t ht, (T.subcomplex t).toComplexOnVertices.toPreAbstractSimplicialComplex.map
+      (ρ t ht) ≤ (S.subcomplex t.val).toComplexOnVertices.toPreAbstractSimplicialComplex) :
+    X.LowerSetPLTriangulation (LowerSet.Iic s ⊔ D) :=
+  glue hs hD hT (map_glueVertexEquiv_le ρ hρ hρs) (e_eq_e_glueVertexEquiv ρ hρ hT)
 
 end PLTriangulation
 
