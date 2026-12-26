@@ -52,8 +52,11 @@ function that vanishes on constant maps stay the same.
   `SymplecticGeometry.Floer.BubbleLevelTree.eraseParent_eq_some_iff`,
   `SymplecticGeometry.Floer.BubbleLevelTree.eraseW_apply`,
   `SymplecticGeometry.Floer.BubbleLevelTree.eraseRoot_val_of_ne`,
-  `SymplecticGeometry.Floer.BubbleLevelTree.parent_eraseRoot_val_of_eq`: the parents, bubbling
+  `SymplecticGeometry.Floer.BubbleLevelTree.parent_eraseRoot_val_of_eq`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.erase_root_parent_eq_some_iff`: the parents, bubbling
   points and root of that tree.
+* `SymplecticGeometry.Floer.BubbleLevelTree.sum_erase`: a function that vanishes at the erased
+  level has the same sum over the levels of both trees.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsAttached.erase`: when the erased level's sphere is
   constant, the other spheres stay attached.
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_contraction`: the contraction of all constant
@@ -164,6 +167,15 @@ theorem eraseW_apply (a : T.ι) (i : {i : T.ι // i ≠ a}) :
     T.eraseW a i = if T.parent i.val = some a then T.w a else T.w i.val :=
   (rfl)
 
+/-- A level with fewer than two children has at most one: any two of its children are equal. This
+is the hypothesis `hsub` of `erase`. -/
+theorem eq_of_parent_eq_some_of_natCard_lt_two {a : T.ι}
+    (h : Nat.card {c // T.parent c = some a} < 2) :
+    ∀ ⦃b b'⦄, T.parent b = some a → T.parent b' = some a → b = b' :=
+  fun b b' hb hb' ↦ congrArg Subtype.val
+    (((Finite.card_le_one_iff_subsingleton (α := {c // T.parent c = some a})).1
+      (by omega)).elim ⟨b, hb⟩ ⟨b', hb'⟩)
+
 /-- **The tree with the level `a` taken out**, for a level `a` with at most one child that is not
 the root unless it has a child. The levels are those other than `a`; the child of `a`, if it has
 one, takes the parent of `a` and its bubbling point `w a`, and the other levels keep theirs. When
@@ -269,6 +281,15 @@ theorem erase_parent_eq_none_iff {i : (T.erase a hsub hroot).ι} :
     (T.erase a hsub hroot).parent i = none ↔ T.eraseParent a (eraseEquiv i) = none := by
   rw [erase_parent, Option.map_eq_none_iff]
 
+/-- When the root is taken out, a level has parent `j` in the new tree exactly when it has
+parent `j` in `T`: the child of the root becomes the root, and the other levels keep their
+parents. -/
+theorem erase_root_parent_eq_some_iff (h : a = T.root) {i j : (T.erase a hsub hroot).ι} :
+    (T.erase a hsub hroot).parent i = some j ↔
+      T.parent (eraseEquiv i).val = some (eraseEquiv j).val := by
+  subst h
+  simp [parent_root]
+
 /-- The bubbling points of the tree with `a` taken out are given by `eraseW`. -/
 @[simp]
 theorem erase_w (i : (T.erase a hsub hroot).ι) :
@@ -279,6 +300,14 @@ theorem erase_w (i : (T.erase a hsub hroot).ι) :
 theorem natCard_erase_lt : Nat.card (T.erase a hsub hroot).ι < Nat.card T.ι :=
   (Nat.card_congr eraseEquiv).trans_lt
     (Finite.card_subtype_lt (p := (· ≠ a)) (x := a) (not_not.2 rfl))
+
+/-- A function on the levels of `T` that vanishes at `a` has the same sum over the levels of `T`
+as over those of the tree with `a` taken out. -/
+theorem sum_erase {β : Type*} [AddCommMonoid β] (f : T.ι → β) (ha : f a = 0) :
+    ∑ i : (T.erase a hsub hroot).ι, f (eraseEquiv i).val = ∑ i, f i := by
+  classical
+  rw [Fintype.sum_eq_add_sum_subtype_ne f a, ha, zero_add]
+  exact Fintype.sum_equiv eraseEquiv _ _ fun _ ↦ rfl
 
 variable {M : Type*} {u : T.ι → OnePoint ℂ → M}
 
@@ -326,10 +355,7 @@ theorem exists_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ
   | _ n ih => ?_
   by_cases hs : ∃ a, (∀ z z', u a z = u a z') ∧ Nat.card {c // T.parent c = some a} < 2
   · obtain ⟨a, hc, ha⟩ := hs
-    have hsub : ∀ ⦃b b'⦄, T.parent b = some a → T.parent b' = some a → b = b' :=
-      fun b b' hb hb' ↦ congrArg Subtype.val
-        (((Finite.card_le_one_iff_subsingleton (α := {c // T.parent c = some a})).1
-          (by omega)).elim ⟨b, hb⟩ ⟨b', hb'⟩)
+    have hsub := T.eq_of_parent_eq_some_of_natCard_lt_two ha
     obtain ⟨a', ha'⟩ := hne
     have haa' : a' ≠ a := fun e ↦ ha' (e ▸ hc)
     have hroot : a = T.root → ∃ b, T.parent b = some a := by
@@ -388,22 +414,16 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
         ∑ b, F (u (f b)) = ∑ a, F (u a) := by
   by_cases hs : (∀ z z', u T.root z = u T.root z') ∧ Nat.card {c // T.parent c = some T.root} < 2
   · obtain ⟨hc, hlt⟩ := hs
-    have hsub : ∀ ⦃b b'⦄, T.parent b = some T.root → T.parent b' = some T.root → b = b' :=
-      fun b b' hb hb' ↦ congrArg Subtype.val
-        (((Finite.card_le_one_iff_subsingleton (α := {c // T.parent c = some T.root})).1
-          (by omega)).elim ⟨b, hb⟩ ⟨b', hb'⟩)
+    have hsub := T.eq_of_parent_eq_some_of_natCard_lt_two hlt
     have hroot : T.root = T.root → ∃ b, T.parent b = some T.root := by
       refine fun _ ↦ by_contra fun hb ↦ ?_
       push Not at hb
       rcases hne with ⟨a, ha⟩ | hne
       exacts [ha (T.eq_root_of_forall_parent_ne_some_root hb a), hne hc]
-    have hpar (b b' : (T.erase T.root hsub hroot).ι) :
-        (T.erase T.root hsub hroot).parent b = some b' ↔
-          T.parent (eraseEquiv b).val = some (eraseEquiv b').val := by
-      simp [parent_root]
     refine ⟨T.erase T.root hsub hroot, fun b ↦ (eraseEquiv b).val,
       Subtype.val_injective.comp eraseEquiv.injective,
-      fun a ha ↦ ⟨eraseEquiv.symm ⟨a, ha⟩, by simp⟩, fun h ↦ absurd (h hc) (by omega), hpar,
+      fun a ha ↦ ⟨eraseEquiv.symm ⟨a, ha⟩, by simp⟩, fun h ↦ absurd (h hc) (by omega),
+      fun _ _ ↦ erase_root_parent_eq_some_iff rfl,
       .inr (by simp only [erase_root]; exact T.parent_eraseRoot_val_of_eq rfl), fun b hb ↦ ?_,
       hu.erase hc, hu.erase_root_infty hc, fun b hb ↦ ?_, fun F hF ↦ ?_⟩
     · have hn : T.parent (eraseEquiv b).val ≠ some T.root := fun h ↦ hb <|
@@ -411,15 +431,13 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
       rw [erase_w, eraseW_apply, ite_eq_right hn]
     · refine (hstab _ (eraseEquiv b).property hb).trans
         (Nat.card_le_card_of_surjective
-          (fun c ↦ ⟨(eraseEquiv c.val).val, (hpar _ _).1 c.property⟩) fun c ↦ ?_)
+          (fun c ↦ ⟨(eraseEquiv c.val).val, (erase_root_parent_eq_some_iff rfl).1 c.property⟩)
+          fun c ↦ ?_)
       have hc' : c.val ≠ T.root := fun e ↦ by simpa [e, parent_root] using c.property
-      exact ⟨⟨eraseEquiv.symm ⟨c.val, hc'⟩, (hpar _ _).2 (by simpa using c.property)⟩, by simp⟩
-    · classical
-      rw [Fintype.sum_equiv eraseEquiv _ (fun a : {a // a ≠ T.root} ↦ F (u a.val)) fun _ ↦ rfl,
-        ← Fintype.sum_subtype_add_sum_subtype (· ≠ T.root) fun a ↦ F (u a),
-        Finset.sum_eq_zero (s := .univ) (f := fun a : {a // ¬a ≠ T.root} ↦ F (u a.val))
-          fun a _ ↦ ?_, add_zero]
-      rw [show a.val = T.root from not_not.1 a.property, funext fun z ↦ hc z ∞]
+      exact ⟨⟨eraseEquiv.symm ⟨c.val, hc'⟩,
+        (erase_root_parent_eq_some_iff rfl).2 (by simpa using c.property)⟩, by simp⟩
+    · refine sum_erase (fun a ↦ F (u a)) ?_
+      rw [funext fun z ↦ hc z ∞]
       exact hF _
   · refine ⟨T, id, Function.injective_id, fun a _ ↦ ⟨a, rfl⟩, fun _ ↦ ⟨_, rfl⟩,
       fun _ _ ↦ Iff.rfl, .inl rfl, fun _ _ ↦ rfl, hu, rfl, fun b hb ↦ ?_, fun _ _ ↦ rfl⟩
