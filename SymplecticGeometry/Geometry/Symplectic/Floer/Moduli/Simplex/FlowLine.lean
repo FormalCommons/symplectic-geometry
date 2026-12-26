@@ -468,6 +468,34 @@ theorem tendsto_curveThrough (ℓ : SimplexFlowLine n) (s : ℝ) :
   rw [curveThrough_of_mem s (ℓ.apply_mem_orderPolytope 0), through_apply_zero_self] at h
   exact tendsto_subtype_rng.2 h
 
+/-- If the points `ℓ' k (c k)` of flow lines `ℓ' k` tend to the point `ℓ 0` of a flow line `ℓ`
+and the times `s' k` tend to `s`, then the points `ℓ' k (c k + s' k)` tend to `ℓ s`: the flow on
+the simplex is continuous jointly in the time and the point (`continuousOn_simplexFlow`). -/
+theorem tendsto_apply_add {ι : Type*} {l : Filter ι} {ℓ' : ι → SimplexFlowLine n}
+    {ℓ : SimplexFlowLine n} {c s' : ι → ℝ} {s : ℝ}
+    (hc : Tendsto (fun k ↦ ℓ' k (c k)) l (𝓝 (ℓ 0))) (hs : Tendsto s' l (𝓝 s)) :
+    Tendsto (fun k ↦ ℓ' k (c k + s' k)) l (𝓝 (ℓ s)) := by
+  have hcont : Tendsto (fun p : ℝ × (Fin n → ℝ) ↦ simplexFlow n p.1 p.2)
+      (𝓝[univ ×ˢ orderPolytope (Fin n)] (s, ℓ 0)) (𝓝 (ℓ s)) := by
+    rw [ℓ.apply_eq_simplexFlow s]
+    exact (continuousOn_simplexFlow n (s, ℓ 0)
+      ⟨mem_univ s, ℓ.apply_mem_orderPolytope 0⟩).tendsto
+  have hmem : Tendsto (fun k ↦ (s' k, ℓ' k (c k))) l
+      (𝓝[univ ×ˢ orderPolytope (Fin n)] (s, ℓ 0)) :=
+    tendsto_nhdsWithin_iff.2 ⟨hs.prodMk_nhds hc,
+      .of_forall fun k ↦ ⟨mem_univ _, (ℓ' k).apply_mem_orderPolytope _⟩⟩
+  -- The point at time `c k + s' k` is the point at time `s' k` of the flow through `ℓ' k (c k)`.
+  refine (hcont.comp hmem).congr fun k ↦ ?_
+  rw [Function.comp_apply, ← vadd_apply_zero, ← apply_eq_simplexFlow, vadd_apply, add_comm]
+
+/-- The form of `SimplexFlowLine.tendsto_apply_add` for the curves in the simplex: if
+`ℓ' k (c k) → ℓ 0` and `s' k → s`, then `(ℓ' k).curve (c k + s' k) → ℓ.curve s`. -/
+theorem tendsto_curve_add {ι : Type*} {l : Filter ι} {ℓ' : ι → SimplexFlowLine n}
+    {ℓ : SimplexFlowLine n} {c s' : ι → ℝ} {s : ℝ}
+    (hc : Tendsto (fun k ↦ ℓ' k (c k)) l (𝓝 (ℓ 0))) (hs : Tendsto s' l (𝓝 s)) :
+    Tendsto (fun k ↦ (ℓ' k).curve (c k + s' k)) l (𝓝 (ℓ.curve s)) :=
+  tendsto_subtype_rng.2 (by simpa using tendsto_apply_add hc hs)
+
 /-- A property of the points of the simplex near the end vertex of `ℓ` holds, for `s` large, at
 the points at time `s` of the flow lines through all points of the simplex near `ℓ 0`. -/
 theorem eventually_eventually_curveThrough_atTop (ℓ : SimplexFlowLine n)
