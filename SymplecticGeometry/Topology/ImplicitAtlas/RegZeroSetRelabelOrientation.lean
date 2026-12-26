@@ -171,7 +171,6 @@ theorem isHom_regZeroSetRelabelOrientationIso_hom (I : Finset A') :
   have h1 :=
     (EquivariantStructure.IsHom.inv (𝒜.isHom_regLocusRelabelOrientationIso_hom f hf k I)).restrict
     ((𝒜.relabel f hf).regZeroSet I) ((𝒜.relabel f hf).mapsTo_regLocusAct_regZeroSet I)
-  let := 𝒜.regLocusChartedSpace (I.map f)
   have h2 := EquivariantStructure.IsHom.restrict_pullbackCompIsoOfComm_hom_app_of_comm
     (π := (MulEquiv.piFinsetMap Γ f I).toMonoidHom)
     (𝒜.setCongr_regLocus_relabel_regLocusAct f hf I)
