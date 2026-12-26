@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
+import SymplecticGeometry.Geometry.Manifold.Flow.Transition
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import TauCeti.Geometry.Manifold.Flow.Transition
 
@@ -58,6 +59,10 @@ on a compact manifold, so the flow is defined at every time.
 * `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level`: the same for the two legs
   from a transverse section through a level to a second transverse section, at a point that is
   not critical.
+* `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level_of_apply_eq`: for a section
+  `h` through `φ T x` and its pullback `h ∘ φ T` through `x`, the points `y` near `x` that `φ T`
+  carries into the level of `h` pass through the level `{f = f (φ t₁ x)}`, and the two
+  transitions through it carry that point back to `y` and on to `φ T y`.
 
 ## References
 
@@ -185,6 +190,62 @@ theorem eventually_flowTransition_neg_mgradient_level (hf : ContMDiff 𝓘(ℝ, 
   have hfv := deriv_self_comp_negGradientFlow_ne_zero g hf hz₁c
   exact ⟨eventually_flowTransition_neg_mgradient g hf hz₁ hh₁ hh₁v hfz₁ hfv,
     eventually_flowTransition_neg_mgradient g hf hz₂ hfz₁ hfv hh₂ hh₂v⟩
+
+/-- **From an exit hypersurface through a level to an entrance section, at a point that the time
+map carries into the section.** Let `h` be `C¹` at `φ T x`, with the orbit of `φ T x` moving it
+with nonzero speed, and `z = φ t₁ x`. The pullback `h ∘ φ T` is then a section through `x`. For
+every `y` near `x` with `h (φ T y) = h (φ T x)`, the transition
+`R = flowTransition (-∇f) f t₁ x y` to the level through `z`:
+* lands on that level and on the orbit of `y`;
+* is carried back to `y` by the reverse transition `flowTransition (-∇f) (h ∘ φ T) (-t₁) z`;
+* is carried to `φ T y` by the transition `flowTransition (-∇f) h (T - t₁) z` to the level of `h`.
+
+See `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level`,
+`TauCeti.flowTransition_comp_eventuallyEq` and `TauCeti.eventually_flowTransition_eq_flowOf`. -/
+theorem eventually_flowTransition_neg_mgradient_level_of_apply_eq
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {h : M → ℝ} (t₁ : ℝ) {T : ℝ} {x : M}
+    (hh : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 h (negGradientFlow g hf T x))
+    (hhv : deriv (fun s ↦ h (negGradientFlow g hf s (negGradientFlow g hf T x))) 0 ≠ 0) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ᶠ y in 𝓝 x, h (negGradientFlow g hf T y) = h (negGradientFlow g hf T x) →
+      f (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ x y) = f (negGradientFlow g hf t₁ x) ∧
+      flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ x y ∈ (negGradientFlow g hf).orbit y ∧
+      y = flowTransition (-mgradient 𝓘(ℝ, E) f) (fun y ↦ h (negGradientFlow g hf T y)) (-t₁)
+        (negGradientFlow g hf t₁ x) (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ x y) ∧
+      negGradientFlow g hf T y = flowTransition (-mgradient 𝓘(ℝ, E) f) h (T - t₁)
+        (negGradientFlow g hf t₁ x) (flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ x y) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- The pullback of `h` by the time-`T` map is a section through `x`.
+  have hhx : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 (fun y ↦ h (negGradientFlow g hf T y)) x :=
+    hh.comp x (contMDiff_negGradientFlow_apply g hf le_rfl hf T).contMDiffAt
+  have hhxv : deriv (fun s ↦ h (negGradientFlow g hf T (negGradientFlow g hf s x))) 0 ≠ 0 := by
+    simpa only [(negGradientFlow g hf).apply_comm T] using hhv
+  have hz₂ : negGradientFlow g hf (T - t₁) (negGradientFlow g hf t₁ x) =
+      negGradientFlow g hf T x := by
+    rw [← Flow.map_add, sub_add_cancel]
+  obtain ⟨⟨hA, -, hC, -⟩, -⟩ :=
+    eventually_flowTransition_neg_mgradient_level g hf rfl hz₂ hhx hhxv hh hhv
+  -- The two legs compose to the transition to the section `h` at time `T`, which is the time-`T`
+  -- map on the points that the time-`T` map carries into that section.
+  have hv := contMDiff_neg_mgradient_one hf
+  have hc := isCompleteVectorField_of_compactSpace hv
+  have hΦ : flowOf (-mgradient 𝓘(ℝ, E) f) = ⇑(negGradientFlow g hf) :=
+    flowOf_neg_mgradient_eq_negGradientFlow g hf
+  have hgv : mvfderiv 𝓘(ℝ, E) h (negGradientFlow g hf T x)
+      (-mgradient 𝓘(ℝ, E) f (negGradientFlow g hf T x)) ≠ 0 := by
+    rwa [mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
+      (hh.mdifferentiableAt one_ne_zero)]
+  have hcomp := flowTransition_comp_eventuallyEq (g := f) hv (hc.mem_flowDomain t₁ x)
+    (by rw [hΦ]) (hc.mem_flowDomain (T - t₁) _) (by rw [hΦ, hz₂]) hh hgv
+  rw [add_sub_cancel] at hcomp
+  have hT := eventually_flowTransition_eq_flowOf (v := -mgradient 𝓘(ℝ, E) f) (g := h) (T := T)
+    (p := x)
+  filter_upwards [hA, hC, hcomp, hT] with y hyA hyC hycomp hyT hy
+  refine ⟨hyA.2, ?_, (hyC hy).symm, ?_⟩
+  · rw [flowTransition_apply, hΦ]
+    exact ⟨_, rfl⟩
+  · rw [← Function.comp_apply (f := flowTransition _ h _ _), hycomp,
+      hyT (by rw [hΦ]; exact hy), hΦ]
 
 end SymplecticGeometry
 

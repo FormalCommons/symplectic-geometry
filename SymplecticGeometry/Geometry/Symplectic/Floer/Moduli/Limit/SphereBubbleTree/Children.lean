@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.Conver
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentChildren
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Necks
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Centre
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Graft
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 
 /-!
@@ -131,10 +132,10 @@ theorem exists_reading_injOn {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → 
     refine eventually_all.2 fun l ↦ ?_
     by_cases hl : ∃ x, f x = l
     · obtain ⟨⟨z, i⟩ | ⟨z, i⟩, rfl⟩ := hl
-      · filter_upwards [(SA z).eventually_ε_mul_ε'_ne_zero
+      · filter_upwards [(SA z).eventually_injOn_levelCoord_affineChart
           (((SA z).prop i).eventually_pos.mono fun _ h ↦ h.ne')] with n hn y hy y' hy' heq
         simp only [f, Sum.elim_inl, hRA] at heq
-        exact haff hy hy' ((SA z).levelCoord_injective hn heq)
+        exact hn hy hy' heq
       · filter_upwards [(SB z).eventually_ε_mul_ε'_ne_zero
           (((SB z).prop i).eventually_pos.mono fun _ h ↦ h.ne')] with n hn y hy y' hy' heq
         simp only [f, Sum.elim_inr, hRB] at heq
