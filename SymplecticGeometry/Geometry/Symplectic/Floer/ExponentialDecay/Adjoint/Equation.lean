@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Basic
-public import TauCeti.Analysis.Sobolev.Cylinder.Periodization
+public import TauCeti.Analysis.Sobolev.Cylinder
+import TauCeti.Analysis.Sobolev.Cylinder.Periodization
 import TauCeti.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
@@ -44,8 +45,14 @@ everywhere, and `w = D* η` gives the equation. The periodic version reduces to 
 Tau Ceti's
 `TauCeti.CylinderSobolev.integral_inner_jet_eq_zero_of_forall_testSection`.
 
-The argument is the standard passage from weak to classical solutions and follows no particular
-published source; the formal adjoint is that of Appendix C.1 of McDuff–Salamon, which
+This adapts the proof of Tau Ceti's
+`TauCeti.Floer.eqOn_stationaryCylinderAdjoint_zero_of_forall_integral_eq_zero`, with the same
+steps (test against `g • w`, integrate by parts, apply the fundamental lemma, pass to every point
+by continuity, conclude by nondegeneracy) for a jet coefficient field on the plane in place of
+the stationary cylinder operator. Tau Ceti's
+`TauCeti.SymplecticForm.forall_integral_apply_floerLinearization_eq_zero_iff` runs the same
+argument for the Floer linearization. The formal adjoint is that of Appendix C.1 of
+McDuff–Salamon, which
 `SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Basic` cites.
 
 ## References
