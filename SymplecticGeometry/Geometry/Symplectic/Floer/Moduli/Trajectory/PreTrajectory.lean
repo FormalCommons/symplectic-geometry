@@ -297,6 +297,8 @@ structure PreTrajectory (σ : JHSimplex ω n)
   /-- The map on the punctured domain. -/
   u : domain.punctured → M
   continuous_u : Continuous u
+  /-- The map of each cylinder is smooth. The map `fun z ↦ u (domain.cylinderPoint i z)` is by
+  definition `PreTrajectory.cylinderMap _ i`. -/
   contMDiff_cylinder : ∀ i, ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun z ↦ u (domain.cylinderPoint i z)
   contMDiff_sphere : ∀ v (hv : v ∉ range domain.cylinders),
     ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) fun z ↦ u (domain.spherePoint hv z)
@@ -387,7 +389,9 @@ theorem eventually_J_curve_eq_atBot (i : Fin (x.domain.length + 1)) :
 
 It is exposed so that `x.cylinderMap i z` and `x.u (x.domain.cylinderPoint i z)` are
 definitionally equal in every file: the frames along a cylinder are stated over the former, and
-the vector fields along it that the frames read are stated over the latter. -/
+the vector fields along it that the frames read are stated over the latter. Statements about the
+map of a cylinder use `x.cylinderMap i`; only the fields of the structure, which come before this
+definition, are written with the unfolded map, and they are used for `x.cylinderMap i` directly. -/
 @[expose]
 def cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) : M :=
   x.u (x.domain.cylinderPoint i z)
@@ -418,11 +422,6 @@ theorem continuous_cylinderMap (i : Fin (x.domain.length + 1)) :
     Continuous (x.cylinderMap i) :=
   x.continuous_u.comp (x.domain.continuous_cylinderPoint i)
 
-/-- The map of a cylinder is smooth. -/
-theorem contMDiff_cylinderMap (i : Fin (x.domain.length + 1)) :
-    ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) (x.cylinderMap i) :=
-  x.contMDiff_cylinder i
-
 /-- The structures `σ.J ((x.flowLine i).curve s)` of the flow line of the cylinder `i`, at the
 points `x.cylinderMap i (s, t)` of its map, form a smooth map from `ℝ × ℝ` to the bundle of
 endomorphisms of `TM`. -/
@@ -432,18 +431,18 @@ theorem contMDiff_toEndomorphism_J_cylinderMap (i : Fin (x.domain.length + 1)) :
         (E := fun y : M ↦ TangentSpace I y →L[ℝ] TangentSpace I y) (x.cylinderMap i z)
         ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.cylinderMap i z)) :=
   (σ.contMDiff_toEndomorphism_J_flowLine (x.flowLine i)).comp
-    (contMDiff_id.prodMk (x.contMDiff_cylinderMap i))
+    (contMDiff_id.prodMk (x.contMDiff_cylinder i))
 
 /-- The map of a cylinder shifted by `c` in `s`, `(s, t) ↦ u_i(c + s, t)`, is smooth. -/
 theorem contMDiff_cylinderMap_comp_add (i : Fin (x.domain.length + 1)) (c : ℝ) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun w : ℝ × ℝ ↦ x.cylinderMap i (c + w.1, w.2) :=
-  (x.contMDiff_cylinderMap i).comp
+  (x.contMDiff_cylinder i).comp
     ((contDiff_const.add contDiff_fst).prodMk contDiff_snd).contMDiff
 
 /-- The map of a cylinder is differentiable at every point. -/
 theorem mdifferentiableAt_cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) I (x.cylinderMap i) z :=
-  ((x.contMDiff_cylinderMap i).mdifferentiable (by simp)).mdifferentiableAt
+  ((x.contMDiff_cylinder i).mdifferentiable (by simp)).mdifferentiableAt
 
 /-! #### The loops at the punctures and the classes of the cylinders -/
 
@@ -658,9 +657,8 @@ the cylinder `i`, the map `w` is `(u, t, ℓ i s)`. -/
 @[simp]
 theorem map_cylinderPoint (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     x.map (x.domain.cylinderPoint i z) =
-      (x.u (x.domain.cylinderPoint i z), (z.2 : AddCircle (1 : ℝ)),
-        (x.flowLine i).curve z.1) := by
-  rw [map_apply, TrajectoryDomain.cylinderCoord_cylinderPoint]
+      (x.cylinderMap i z, (z.2 : AddCircle (1 : ℝ)), (x.flowLine i).curve z.1) := by
+  rw [map_apply, TrajectoryDomain.cylinderCoord_cylinderPoint, cylinderMap_apply]
   exact congrArg _ (congrArg _
     (Subtype.ext (x.domain.simplexCoord_cylinderPoint x.flowLine i z)))
 

@@ -78,7 +78,7 @@ theorem eventually_integrableOn_floerEnergyDensity_Ici_prod_Icc (hω : ω.IsClos
   refine (integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames hσ
     (H := -σ.vertexH v) (σ.contMDiff_uncurry_vertexH v).neg
     (fun t ↦ by rw [Pi.neg_apply, Pi.neg_apply, σ.periodic_vertexH v t]) (σ.tames_vertexJ v)
-    (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (x.contMDiff_cylinder i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (fun s hs t ↦ (ha s (hs₀.trans hs)).1 t) (x.orbit i.succ).2
     (x.tendsto_cylinderMap_atTop_nhds i)).congr_fun
     (fun z hz ↦ ((ha z.1 (hs₀.trans hz.1)).2 z.2).symm)
@@ -100,7 +100,7 @@ theorem eventually_integrableOn_floerEnergyDensity_Iic_prod_Icc (hω : ω.IsClos
   refine (integrableOn_floerEnergyDensity_Iic_prod_Icc_of_tames hσ
     (H := -σ.vertexH v) (σ.contMDiff_uncurry_vertexH v).neg
     (fun t ↦ by rw [Pi.neg_apply, Pi.neg_apply, σ.periodic_vertexH v t]) (σ.tames_vertexJ v)
-    (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (x.contMDiff_cylinder i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (fun s hs t ↦ (ha s (hs.trans hs₀)).1 t) (x.orbit i.castSucc).2
     (x.tendsto_cylinderMap_atBot_nhds i)).congr_fun
     (fun z hz ↦ ((ha z.1 (hz.1.trans hs₀)).2 z.2).symm)
@@ -122,7 +122,7 @@ theorem integrableOn_floerEnergyDensity_cylinderMap (hω : ω.IsClosed)
         (x.cylinderMap i)) (Icc b a ×ˢ Icc 0 1) :=
     (σ.isNondegenerate.continuous_floerEnergyDensity_zero_left
       ((σ.contMDiff_flowLineHamiltonian _).of_le (by simp))
-      ((x.contMDiff_cylinderMap i).of_le (by simp))).continuousOn.integrableOn_compact
+      ((x.contMDiff_cylinder i).of_le (by simp))).continuousOn.integrableOn_compact
       (isCompact_Icc.prod isCompact_Icc)
   refine ((hb.union hmid).union ha).mono_set fun z hz ↦ ?_
   rcases le_total z.1 b with h | h

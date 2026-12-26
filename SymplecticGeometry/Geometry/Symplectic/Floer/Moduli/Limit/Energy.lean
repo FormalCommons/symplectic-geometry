@@ -29,7 +29,7 @@ The energy `SymplecticGeometry.Floer.Trajectory.energy` of a Floer trajectory `x
 * on the cylinder `i`, the integral over `ℝ × [0, 1]` of Tau Ceti's Floer energy density
   `TauCeti.SmoothTwoForm.floerEnergyDensity` of the map of the cylinder, for the data `Ks = 0` and
   `Kt = -H_{ℓ i s, t}` of its Floer equation
-  (`SymplecticGeometry.Floer.Trajectory.floerOperator_cylinderMap`): this is
+  (`SymplecticGeometry.Floer.Trajectory.floerOperator_cylinder`): this is
   `SymplecticGeometry.Floer.Trajectory.cylinderEnergy`;
 * on a component that is not a cylinder, Tau Ceti's energy `TauCeti.SmoothTwoForm.energy` of the
   map of the sphere, for the almost complex structure at its point of attachment and the complex
@@ -139,7 +139,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 /-- **The energy of the cylinder `i`** of a trajectory: the integral over `ℝ × [0, 1]` of the Floer
 energy density `ω(∂ₛu, ∂ₜu - X_{H_{ℓ i s, t}}(u))` of its map `u`, for the data `Ks = 0` and
-`Kt = -H_{ℓ i s, t}` of the Floer equation of the cylinder (`floerOperator_cylinderMap`). It is a
+`Kt = -H_{ℓ i s, t}` of the Floer equation of the cylinder (`floerOperator_cylinder`). It is a
 Bochner integral, so it is `0` if the density is not integrable. -/
 def cylinderEnergy (i : Fin (x.domain.length + 1)) : ℝ :=
   ∫ z in univ ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
@@ -157,7 +157,7 @@ theorem floerEnergyDensity_cylinderMap_nonneg (i : Fin (x.domain.length + 1)) (z
     0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
       (x.cylinderMap i) z :=
   ω.floerEnergyDensity_nonneg_of_floerOperator_eq_zero (σ.tames _)
-    (x.mdifferentiableAt_cylinderMap i z) (x.floerOperator_cylinderMap i z)
+    (x.mdifferentiableAt_cylinderMap i z) (x.floerOperator_cylinder i z)
 
 /-- The energy of a cylinder is nonnegative. -/
 theorem cylinderEnergy_nonneg (i : Fin (x.domain.length + 1)) : 0 ≤ x.cylinderEnergy i := by
@@ -343,13 +343,13 @@ theorem cylinderEnergy_eq_area_add_integral_sub_integral (i : Fin (x.domain.leng
   rw [← x.fst_orbit_succ] at hK₁
   have key := σ.isNondegenerate.integral_floerEnergyDensity_eq_area_ofAsymptotic hωc
     (H₀ := -σ.vertexH (x.orbit i.castSucc).1) (H₁ := -σ.vertexH (x.orbit i.succ).1)
-    contMDiff_const ((σ.contMDiff_flowLineHamiltonian _).of_le (by simp))
+    (u := x.cylinderMap i) contMDiff_const ((σ.contMDiff_flowLineHamiltonian _).of_le (by simp))
     (fun z hz ↦ (hK₀ z hz).trans (Pi.neg_apply _ _).symm)
     (fun z hz ↦ (hK₁ z hz).trans (Pi.neg_apply _ _).symm)
-    (x.contMDiff_cylinderMap i) (x.cylinderMap_add_one i) (fun _ ↦ rfl)
+    (x.contMDiff_cylinder i) (x.cylinderMap_add_one i) (fun _ ↦ rfl)
     (x.integrableOn_floerEnergyDensity_cylinderMap hω i)
     (σ.integrableOn_hamiltonianCurvature_flowLineHamiltonian _
-      ((x.contMDiff_cylinderMap i).of_le (by simp)))
+      ((x.contMDiff_cylinder i).of_le (by simp)))
     (x.contMDiff_loop_coe i.castSucc) (x.contMDiff_loop_coe i.succ)
     (by simpa only [PreTrajectory.loop_coe] using x.tendstoLoopC1_cylinderMap_atBot hω i)
     (by simpa only [PreTrajectory.loop_coe] using x.tendstoLoopC1_cylinderMap_atTop hω i)

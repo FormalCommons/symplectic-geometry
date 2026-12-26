@@ -67,10 +67,10 @@ whose isotropy group defines stability, and the symmetries of a trivial cylinder
 
 ## Main results
 
-* `SymplecticGeometry.Floer.Trajectory.floerOperator_cylinderMap` and
-  `SymplecticGeometry.Floer.Trajectory.isPseudoholomorphic_sphereMap`: the Floer equation on the
-  cylinders and the holomorphic spheres, through the maps `PreTrajectory.cylinderMap` and
-  `PreTrajectory.sphereMap`.
+* `SymplecticGeometry.Floer.Trajectory.isPseudoholomorphic_sphereMap`: the holomorphic spheres,
+  through the maps `PreTrajectory.sphereMap`. The Floer equation on the cylinders is the field
+  `SymplecticGeometry.Floer.Trajectory.floerOperator_cylinder`, whose map is by definition
+  `PreTrajectory.cylinderMap`.
   `SymplecticGeometry.Floer.Trajectory.isComplexLinearMap_perturbedMFDeriv_cylinderMap` writes
   the equation on a cylinder as complex linearity of the perturbed derivative.
 * `SymplecticGeometry.Floer.PreTrajectory.isotropy_normalizationMap_eq` and
@@ -148,6 +148,11 @@ structure Trajectory (σ : JHSimplex ω n)
     (γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1)
     (β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)) : Type 1
     extends PreTrajectory σ γx γy β where
+  /-- **The Floer equation on a cylinder.** The map of the cylinder `i` solves
+  `∂ₛu + J_{ℓ i s}(u) (∂ₜu - X_{H_{ℓ i s, t}}(u)) = 0`, for the field
+  `X_{H_t} = ω.hamiltonianVectorField (-H_t)`; the term `-H_{ℓ i s, t}` is
+  `σ.flowLineHamiltonian (ℓ i) (s, t)`. The map `fun z ↦ u (domain.cylinderPoint i z)` is by
+  definition `PreTrajectory.cylinderMap _ i`. -/
   floerOperator_cylinder : ∀ i z, ω.floerOperator
     (fun z x ↦ (σ.J ((flowLine i).curve z.1)).toEndomorphism x)
     (fun _ _ ↦ 0)
@@ -169,18 +174,6 @@ variable {σ : JHSimplex ω n}
 
 /-! #### The equations, through the maps of the cylinders and of the spheres -/
 
-/-- **The Floer equation on a cylinder.** The map of the cylinder `i` solves
-`∂ₛu + J_{ℓ i s}(u) (∂ₜu - X_{H_{ℓ i s, t}}(u)) = 0`, for the field
-`X_{H_t} = ω.hamiltonianVectorField (-H_t)`; the term `-H_{ℓ i s, t}` is
-`σ.flowLineHamiltonian (ℓ i) (s, t)`. -/
-theorem floerOperator_cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    ω.floerOperator
-      (fun z y ↦ (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y)
-      (fun _ _ ↦ 0)
-      (σ.flowLineHamiltonian (x.flowLine i))
-      (x.cylinderMap i) z = 0 :=
-  x.floerOperator_cylinder i z
-
 /-- **The Floer equation on a cylinder, in complex-linear form.** At every point `z = (s, t)` the
 perturbed derivative of the map `u` of the cylinder `i`, for the perturbation
 `σ.flowLineHamiltonian (ℓ i) dt`, is complex linear for the structure `J_{ℓ i s}` at `u z`. -/
@@ -191,7 +184,7 @@ theorem isComplexLinearMap_perturbedMFDeriv_cylinderMap (i : Fin (x.domain.lengt
       (ω.perturbedMFDeriv (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
         (x.cylinderMap i) z).toLinearMap :=
   (ω.floerOperator_toEndomorphism_eq_zero_iff (fun w ↦ σ.J ((x.flowLine i).curve w.1)) _ _
-    (x.mdifferentiableAt_cylinderMap i z)).1 (x.floerOperator_cylinderMap i z)
+    (x.mdifferentiableAt_cylinderMap i z)).1 (x.floerOperator_cylinder i z)
 
 /-- **The spheres are pseudoholomorphic.** The map of a component `v` that is not a cylinder is
 pseudoholomorphic for `J` at the point `ℓ i s`, for the cylinder `i` to which `v` is attached and
