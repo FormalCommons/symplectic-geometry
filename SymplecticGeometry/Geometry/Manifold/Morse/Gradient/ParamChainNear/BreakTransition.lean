@@ -78,8 +78,8 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf}
 
 namespace IsGluingTower
 
-/-- **The exit and entrance of the chart at an interior break are transitions of a point on a
-level.** Let `ht` be a chart of the induction through `k + 1` boxes
+/-- **The exit and entrance of the chart at an interior break are transitions of the transition
+of the exit point to a level.** Let `ht` be a chart of the induction through `k + 1` boxes
 (`BoxChainData.IsGluingTower`) with exit points `w`, radii `r`, transition times `T` and chart
 `P`, and `j < k`. Let `pr` map the stable factor of box `j + 1` to a finite-dimensional space,
 `H` be a subspace there and `ℓ` a continuous linear form, as given by
