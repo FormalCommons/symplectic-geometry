@@ -47,6 +47,9 @@ naturality in `x` and `y` together, along a tensor product of morphisms `f ⊗ g
   of writing an object as a triple tensor product, by morphisms that agree up to the associator,
   precomposition followed by currying twice gives the same map to `ihom x ⋙ ihom y ⋙ ihom z`, on
   components and as natural transformations.
+* `CategoryTheory.MonoidalClosed.pre_app_comp_pre_app_comp_ihomCurry_comp_ihom_map_pre_app_eq`:
+  precomposition followed by currying is natural in both factors of the tensor product, on
+  components.
 
 The proofs of naturality in `z`, in `x` and along `f ⊗ g` uncurry twice, as Tau Ceti's
 `CategoryTheory.MonoidalClosed.pre_whiskerLeft_app_comp_ihomCurryIso_hom`, the naturality in
@@ -239,6 +242,28 @@ theorem pre_comp_ihomCurryNatIso_hom_comp_whiskerRight_eq {x₁ x₂ y l m n : C
         Functor.whiskerLeft (ihom x₁) (pre fIJ ≫ (ihomCurryNatIso x₂ l).hom) := by
   ext w
   simpa using pre_app_comp_ihomCurry_comp_ihom_map_eq fIK κ fJK fIJ h w
+
+/-- Precomposition followed by currying is natural in both factors of the tensor product,
+componentwise. Let `s : y ⊗ l ⟶ m`, `p : m ⟶ m'`, `μ : y' ⟶ y`, `s' : y' ⊗ l' ⟶ m'` and
+`q : l ⟶ l'` satisfy `(μ ▷ l) ≫ s ≫ p = (y' ◁ q) ≫ s'`. Then, as maps
+`C(m', w) ⟶ C(l, C(y', w))`, precomposing with `p` and with `s`, currying off `l`, and
+precomposing with `μ` inside agrees with precomposing with `s'`, currying off `l'`, and
+precomposing with `q` outside. -/
+@[reassoc]
+theorem pre_app_comp_pre_app_comp_ihomCurry_comp_ihom_map_pre_app_eq {y y' l l' m m' : C}
+    [Closed y] [Closed y'] [Closed l] [Closed l'] [Closed m] [Closed m'] [Closed (y ⊗ l)]
+    [Closed (y' ⊗ l)] [Closed (y' ⊗ l')]
+    (s : y ⊗ l ⟶ m) (p : m ⟶ m') (μ : y' ⟶ y) (s' : y' ⊗ l' ⟶ m') (q : l ⟶ l')
+    (h : μ ▷ l ≫ s ≫ p = y' ◁ q ≫ s') (w : C) :
+    (pre p).app w ≫ (pre s).app w ≫ ihomCurry y l w ≫ (ihom l).map ((pre μ).app w) =
+      (pre s').app w ≫ ihomCurry y' l' w ≫ (pre q).app ((ihom y').obj w) := by
+  have h₁ := pre_tensorHom_app_comp_ihomCurry w μ (𝟙 l)
+  have h₂ := pre_tensorHom_app_comp_ihomCurry w (𝟙 y') q
+  simp only [pre_id, NatTrans.id_app, Category.comp_id, Functor.map_id, Category.id_comp,
+    tensorHom_id, id_tensorHom] at h₁ h₂
+  rw [← h₁, ← h₂]
+  simp only [← NatTrans.comp_app_assoc, ← pre_map]
+  rw [Category.assoc, h]
 
 open Limits in
 /-- If `ihom x` and `ihom y` preserve colimits of shape `K`, then so does `ihom (x ⊗ y)`, which is
