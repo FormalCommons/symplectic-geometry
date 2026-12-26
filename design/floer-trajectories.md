@@ -1581,7 +1581,7 @@ solutions of the linear equation.
     for `s > a`, `v` smooth there and periodic in `t`, and
     `‖v‖ + ‖D v‖ → 0` uniformly in `t`. Write `J'_t (y)` for the structure
     of the vertex pulled back along `κ t` at `y`
-    (`Floer.loopChartAlmostComplexStructure`, `LoopChartStructure.lean`),
+    (`Floer.loopChartAlmostComplexStructure`, `LoopChart/Structure.lean`),
     smooth in `(t, y)` and equal to `Complex.I` at `y = 0`.
   - *The change.* Take `S > a` past the times where the structure of the
     flow line is that of the vertex, and
@@ -1930,7 +1930,7 @@ charts of `Floer.TendstoLoopC1` (`Limit/LoopC1Dist.lean`).
   `κ t = κ⁰ t ∘ χ_t`. The module docstring credits the declaration it
   adapts. Split it again if the periodic Moser step is a pull request of
   its own.
-- `SymplecticGeometry/Geometry/Symplectic/Floer/ExponentialDecay/LoopChart.lean`:
+- `SymplecticGeometry/Geometry/Symplectic/Floer/ExponentialDecay/LoopChart/Basic.lean`:
   Floer's equation read in such a family. For `κ` as above, `K_t` as in
   *Choices* (`Floer.loopChartHamiltonian I ω₀ κ`, with `loopChartHamiltonian_def`
   and the identity `ι_{Y_t} ω₀ = d K_t` on the ball), and a map `u` with
@@ -1985,7 +1985,7 @@ charts of `Floer.TendstoLoopC1` (`Limit/LoopC1Dist.lean`).
   `Floer/CovariantLinearization/UnitaryFrame.lean`), made unitary for `J₀`
   pointwise by `TauCeti.SymplecticForm.exists_unitaryFrame`
   (`Floer/Sobolev/UnitaryFrame.lean`),
-  which keeps it symplectic; `Darboux/Loop.lean` for it; `LoopChart.lean`
+  which keeps it symplectic; `Darboux/Loop.lean` for it; `LoopChart/Basic.lean`
   to read `u` as `v` in `F`, for `s` large by the convergence of the loops;
   Tau Ceti's vector-space theorem for `v` on a small closed ball `K`, where
   the only orbit of `H'` is `0` because `γ` is isolated, being
@@ -2017,7 +2017,7 @@ Issues of the decay at the ends, in build order:
 1. `Darboux/Loop.lean`. Needs nothing new; split again if the periodic
    Moser step is large.
 2. `Floer/ExponentialDecay/SecondOrder.lean`. Needs nothing new.
-3. `Floer/ExponentialDecay/LoopChart.lean`. Waits for 1.
+3. `Floer/ExponentialDecay/LoopChart/Basic.lean`. Waits for 1.
 4. `Floer/ExponentialDecay/HalfCylinder.lean`. Waits for 1, 2 and 3.
 5. `Sobolev/EndDecay.lean`. Waits for 4.
 
