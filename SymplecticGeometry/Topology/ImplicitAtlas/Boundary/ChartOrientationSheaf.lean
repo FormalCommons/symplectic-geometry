@@ -5,17 +5,21 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrientationBoundaryMap
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
+public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
+import SymplecticGeometry.Topology.Sheaves.Abelian
 import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantPushforwardStalk
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
+import SymplecticGeometry.Topology.Sheaves.Stalks
 import TauCeti.CategoryTheory.Linear.FullSubcategory
 
 /-!
-# The boundary map of the orientation sheaf of a chart
+# The boundary map and the short exact sequence of the orientation sheaf of a chart
 
 Let `𝒜` be an implicit atlas with boundary (`TauCeti.ImplicitAtlasWithBoundary`, Pardon,
 Definition 3.2.1) and `I` a finite set of indices. Write `∂V_I` for the regular footprint of the
@@ -23,7 +27,10 @@ boundary atlas (`TauCeti.ImplicitAtlasWithBoundary.boundaryAtlas`, Pardon, Defin
 `I`, which is `V_I ∩ ∂X` read in `∂X` (`TauCeti.ImplicitAtlasWithBoundary.footprint_boundaryAtlas`),
 `i_I : ∂V_I → V_I` for its inclusion, `𝓛_I` for the orientation sheaf `chartOrientationSheaf` of
 the chart at `I` and `𝓛^∂_I` for that of the boundary atlas. This file defines the boundary map
-`δ'_I : 𝓛_I ⟶ (i_I)_* 𝓛^∂_I` of the chart orientation sheaves (Pardon, Section 4.1).
+`δ'_I : 𝓛_I ⟶ (i_I)_* 𝓛^∂_I` of the chart orientation sheaves (Pardon, Section 4.1). It then
+proves that, for the inclusion `u_I` of the open subset `V_I ∖ ∂X` of `V_I`, the sequence of
+sheaves `0 ⟶ (u_I)_! u_I^* 𝓛_I ⟶ 𝓛_I ⟶ (i_I)_* 𝓛^∂_I ⟶ 0` is short exact, its first map being
+the counit of extension by zero and its second `δ'_I`.
 
 It is built from the boundary map of the orientation sheaf of the regular locus `X_I^reg`
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusOrientationSheafBoundaryMap`, from Pardon's
@@ -68,6 +75,15 @@ sign implicit. Where `regLocusDim I = 0` the raw map on `X_I^reg` is zero, and s
   sections (`regZeroSetOrientationSheafBoundaryMap_hom_app_hom_apply`).
 * `TauCeti.ImplicitAtlasWithBoundary.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap`:
   the boundary map is an isomorphism on the stalks at the points `i_I v` of `∂V_I`.
+* `TauCeti.ImplicitAtlasWithBoundary.footprintInteriorOpens I`: the open subset `V_I ∖ ∂X` of
+  `V_I`, the complement of the range of `i_I` (`range_footprintBoundaryInclusion`); write `u_I`
+  for its inclusion.
+* `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheaf_shortExact`: the sequence
+  `0 ⟶ (u_I)_! u_I^* 𝓛_I ⟶ 𝓛_I ⟶ (i_I)_* 𝓛^∂_I ⟶ 0`, whose first map is the counit of
+  extension by zero and whose second is `δ'_I`, is short exact. It is checked on stalks, as
+  `SymplecticGeometry.orientationSheaf_shortExact` is for a manifold with boundary (Pardon,
+  Definition A.6.2), from the stalks of extension by zero and of `(i_I)_*` and the stalkwise
+  invertibility of `δ'_I` on `∂V_I`.
 
 ## References
 
@@ -206,6 +222,47 @@ theorem regZeroSetFootprint_comp_footprintBoundaryInclusion (I : Finset A) :
     coe_footprintBoundaryInclusion_apply, ImplicitAtlas.Core.coe_regZeroSetFootprint_apply,
     coe_regZeroSetBoundaryAtlasInclusion_apply, coe_regLocusBoundaryAtlasInclusion_apply]
   exact key _ (ImplicitAtlas.toCore_toImplicitAtlasWithBoundary _) _ _
+
+/-- **The open subset `V_I ∖ ∂X`** of the regular footprint `V_I`: its points off the boundary
+`∂X`, open since `∂X` is closed (`isClosed_baseBoundary`). It is the complement of the range of
+`i_I` (`range_footprintBoundaryInclusion`). -/
+def footprintInteriorOpens (I : Finset A) : Opens (TopCat.of (𝒜.footprint I)) :=
+  ⟨{x | (x : X) ∉ bd}, 𝒜.isClosed_baseBoundary.isOpen_compl.preimage continuous_subtypeVal⟩
+
+@[simp]
+theorem mem_footprintInteriorOpens {I : Finset A} {x : 𝒜.footprint I} :
+    x ∈ 𝒜.footprintInteriorOpens I ↔ (x : X) ∉ bd :=
+  Iff.rfl
+
+/-- The range of the inclusion `i_I : ∂V_I → V_I` is the set of points of `V_I` on the boundary
+`∂X`. -/
+theorem range_footprintBoundaryInclusion (I : Finset A) :
+    Set.range (𝒜.footprintBoundaryInclusion I) = {x : 𝒜.footprint I | (x : X) ∈ bd} := by
+  refine Set.Subset.antisymm ?_ fun x hx ↦ ⟨⟨⟨x, hx⟩, ?_⟩, rfl⟩
+  · rintro _ ⟨y, rfl⟩
+    exact (y : bd).property
+  · simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using
+      (Set.ext_iff.1 (𝒜.footprint_boundaryAtlas I) ⟨x, hx⟩).2 x.property
+
+/-- The range of the inclusion `i_I : ∂V_I → V_I` is closed in `V_I`, the boundary `∂X` being
+closed. -/
+theorem isClosed_range_footprintBoundaryInclusion (I : Finset A) :
+    IsClosed (Set.range (𝒜.footprintBoundaryInclusion I)) := by
+  rw [range_footprintBoundaryInclusion]
+  exact 𝒜.isClosed_baseBoundary.preimage continuous_subtypeVal
+
+/-- At a point of `V_I ∖ ∂X`, the stalk of the pushforward `(i_I)_* F` of any sheaf `F` on `∂V_I`
+vanishes, the range of `i_I` being closed. -/
+theorem isZero_stalk_pushforward_footprintBoundaryInclusion {C : Type*} [Category.{w} C]
+    [Limits.HasColimits.{w} C] [Limits.HasZeroMorphisms C] (I : Finset A)
+    (F : TopCat.Sheaf C (TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)))
+    {x : 𝒜.footprint I} (hx : x ∈ 𝒜.footprintInteriorOpens I) :
+    Limits.IsZero
+      (((Sheaf.pushforward C (ofHom (𝒜.footprintBoundaryInclusion I))).obj F).presheaf.stalk x) :=
+  TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range _ _ fun h ↦ by
+    rw [ConcreteCategory.hom_ofHom, (𝒜.isClosed_range_footprintBoundaryInclusion I).closure_eq,
+      range_footprintBoundaryInclusion] at h
+    exact hx h
 
 end Inclusions
 
@@ -806,6 +863,53 @@ theorem isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap (I : Finset A)
     simp only [Functor.map_comp]
     infer_instance
   rwa [Functor.comp_map, ObjectProperty.ι_map] at hG
+
+/-- **The composite of the two maps of the short exact sequence of chart orientation sheaves is
+zero.** The counit `(u_I)_! u_I^* 𝓛_I ⟶ 𝓛_I` of extension by zero along the inclusion `u_I` of
+`V_I ∖ ∂X` (`footprintInteriorOpens`), followed by the boundary map
+`chartOrientationSheafBoundaryMap : 𝓛_I ⟶ (i_I)_* 𝓛^∂_I`, is zero: on the stalk at a point of
+`∂X` the source vanishes, and at a point off `∂X` the target does, the range of `i_I` being
+closed. -/
+@[reassoc (attr := simp)]
+theorem extendByZeroAdjunction_counit_app_comp_chartOrientationSheafBoundaryMap (I : Finset A) :
+    ((𝒜.footprintInteriorOpens I).extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
+        (𝒜.chartOrientationSheaf k I) ≫ 𝒜.chartOrientationSheafBoundaryMap k I = 0 := by
+  refine TopCat.Sheaf.hom_ext_of_stalkFunctor_map fun x ↦ ?_
+  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+  by_cases hx : x ∈ 𝒜.footprintInteriorOpens I
+  · exact (𝒜.isZero_stalk_pushforward_footprintBoundaryInclusion I _ hx).eq_of_tgt _ _
+  · exact (Opens.isZero_stalk_extendByZero_obj _ _ hx).eq_of_src _ _
+
+/-- **The short exact sequence of chart orientation sheaves.** For the orientation sheaf
+`𝓛_I = chartOrientationSheaf 𝒜 k I` of the chart at `I` on its regular footprint `V_I`, the
+inclusion `u_I` of `V_I ∖ ∂X` (`footprintInteriorOpens`) and the inclusion `i_I : ∂V_I → V_I` of
+the regular footprint of the boundary atlas, the sequence of sheaves of `k`-modules on `V_I`
+`0 ⟶ (u_I)_! u_I^* 𝓛_I ⟶ 𝓛_I ⟶ (i_I)_* 𝓛^∂_I ⟶ 0` is short exact. The first map is the counit
+of extension by zero along `u_I`, the second the boundary map `chartOrientationSheafBoundaryMap`.
+No condition on the orders of the groups `Γ_α` in `k` is needed.
+
+It is checked on stalks (`TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact`), as
+`SymplecticGeometry.orientationSheaf_shortExact` is for a manifold with boundary: off `∂X` the
+counit is an isomorphism on stalks and the stalk of `(i_I)_* 𝓛^∂_I` vanishes; at a point `i_I v`
+of `∂X` the stalk of `(u_I)_! u_I^* 𝓛_I` vanishes and the boundary map is an isomorphism on
+stalks (`isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap`). -/
+theorem chartOrientationSheaf_shortExact (I : Finset A) :
+    (ShortComplex.mk _ _
+      (𝒜.extendByZeroAdjunction_counit_app_comp_chartOrientationSheafBoundaryMap k I)).ShortExact :=
+  (TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact _).2 fun x ↦ by
+  by_cases hx : x ∈ 𝒜.footprintInteriorOpens I
+  · exact (ShortComplex.Splitting.ofIsIsoOfIsZero _
+      ((𝒜.footprintInteriorOpens I).isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app
+        (𝒜.chartOrientationSheaf k I) hx)
+      (𝒜.isZero_stalk_pushforward_footprintBoundaryInclusion I
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) hx)).shortExact
+  · obtain ⟨v, rfl⟩ : x ∈ Set.range (𝒜.footprintBoundaryInclusion I) := by
+      rw [range_footprintBoundaryInclusion]
+      exact not_not.1 hx
+    exact (ShortComplex.Splitting.ofIsZeroOfIsIso _
+      ((𝒜.footprintInteriorOpens I).isZero_stalk_extendByZero_obj
+        ((𝒜.footprintInteriorOpens I).sheafRestrict.obj (𝒜.chartOrientationSheaf k I)) hx)
+      (𝒜.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap k I v)).shortExact
 
 end TauCeti.ImplicitAtlasWithBoundary
 
