@@ -18,7 +18,9 @@ that every linear map on jets whose principal part `(0, b, c) ↦ b + A c` is th
 (`TauCeti.eq_firstOrderJetCoeff_comp_inl`), and that the field is `C^n` in a parameter when `A`
 and `C` are (`TauCeti.contDiff_firstOrderJetCoeff`). The proof of the latter is that of Tau
 Ceti's `TauCeti.continuousAt_firstOrderJetCoeff`, one degree up: the field is a constant plus
-`A` and `C` composed with fixed projections.
+`A` and `C` composed with fixed projections. It also shows that the first-order operator
+`TauCeti.jetOperator` of an essentially bounded field sends the class of an `Lᵖ` jet on which the
+field vanishes almost everywhere to `0` (`TauCeti.jetOperator_toLp_eq_zero`).
 
 The statements are elementary linear algebra and calculus and follow no particular published
 source.
@@ -29,11 +31,15 @@ source.
   `∂ₛ + A ∂ₜ` is `firstOrderJetCoeff A C` for its zero-order part `C`.
 * `TauCeti.contDiff_firstOrderJetCoeff`: if `A` and `C` are `C^n`, so is
   `x ↦ firstOrderJetCoeff (A x) (C x)`.
+* `TauCeti.jetOperator_toLp_eq_zero`: `jetOperator p μ M` vanishes on the class of a jet `f`
+  with `M z (f z) = 0` almost everywhere.
 -/
 
 public section
 
 open ContinuousLinearMap (inl)
+open MeasureTheory
+open scoped ENNReal
 
 namespace TauCeti
 
@@ -60,6 +66,16 @@ theorem contDiff_firstOrderJetCoeff {X : Type*} [NormedAddCommGroup X] [NormedSp
     simp [firstOrderJetCoeff_apply]
   rw [h]
   exact (contDiff_const.add (hA.clm_comp contDiff_const)).add (hC.clm_comp contDiff_const)
+
+/-- The first-order operator of an essentially bounded coefficient field `M` sends the class of
+an `Lᵖ` jet `f` to `0` when `M z (f z) = 0` for almost every `z`. -/
+theorem jetOperator_toLp_eq_zero {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    {p : ℝ≥0∞} [Fact (1 ≤ p)] {μ : Measure (ℝ × ℝ)} {M : ℝ × ℝ → V × V × V →L[ℝ] W}
+    (hM : MemLp M ∞ μ) {f : ℝ × ℝ → V × V × V} (hf : MemLp f p μ)
+    (h : ∀ᵐ z ∂μ, M z (f z) = 0) : jetOperator p μ M (hf.toLp f) = 0 := by
+  rw [Lp.eq_zero_iff_ae_eq_zero]
+  filter_upwards [coeFn_jetOperator hM (hf.toLp f), hf.coeFn_toLp, h] with z h₁ h₂ h₃
+  rw [h₁, h₂, h₃, Pi.zero_apply]
 
 end TauCeti
 
