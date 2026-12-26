@@ -243,26 +243,9 @@ theorem readUnstable_flowTransition_extChartAt_symm_eventuallyEq
     {x | B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h t z
         ((extChartAt 𝓘(ℝ, E) z).symm x)) = 0} =ᶠ[𝓝 (extChartAt 𝓘(ℝ, E) z z)]
       (extChartAt 𝓘(ℝ, E) z).symm ⁻¹' (negGradientFlow g hf).stableSet c := by
-  have hr : 0 < r₁ := (norm_nonneg _).trans_lt hx₀
-  have h0 : (x₀, (0 : B.unstable)) ∈
-      closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
-    ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self hr.le⟩
-  have hball : ball (0 : B.stable) r₁ ×ˢ ball (0 : B.unstable) r₁ ∈ 𝓝 ((x₀, (0 : B.unstable))) :=
-    (isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_zero_iff.2 hx₀, mem_ball_self hr⟩
-  -- Near `B.read (x₀, 0)`, the zeros of the unstable coordinate are the points of the stable set.
-  have hnear : ∀ᶠ w in 𝓝 (B.read (x₀, 0)),
-      B.readUnstable w = 0 ↔ w ∈ (negGradientFlow g hf).stableSet c := by
-    filter_upwards [B.eventually_exists_read_zero_eq_of_mem_stableSet hread hS hx₀,
-      B.q.open_source.mem_nhds (B.read_mem_source (hread h0)),
-      B.tendsto_addLEquiv_symm_q_read (hread h0) hball] with w hw hsrc hwb
-    rw [mem_preimage, addLEquiv_symm_q] at hwb
-    refine ⟨fun h2 ↦ ?_, fun hs ↦ ?_⟩
-    · rw [← B.read_readStable_readUnstable hsrc, h2]
-      exact hS' _ (ball_subset_closedBall hwb.1)
-    · obtain ⟨x, hx, rfl⟩ := hw hs
-      exact B.readUnstable_read (hread ⟨hx, mem_closedBall_self hr.le⟩)
   exact setOf_flowTransition_neg_mgradient_extChartAt_symm_eventuallyEq g hf
-    (Flow.isInvariant_stableSet _ c) (by rw [← hz, Flow.map_apply_map_neg]) hnear h
+    (Flow.isInvariant_stableSet _ c) (by rw [← hz, Flow.map_apply_map_neg])
+    (B.eventually_readUnstable_eq_zero_iff_mem_stableSet hread hS hS' hx₀) h
 
 /-- **The carried stable coordinate is `C¹`.** Let the negative gradient flow carry the point
 `B.read (0, y₀)` of the unstable factor of the box, with `B.addL (0, y₀)` in the target of the

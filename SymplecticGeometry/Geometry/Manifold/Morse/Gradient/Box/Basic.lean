@@ -135,6 +135,11 @@ The construction has two steps.
   dually, if the points of a box whose reading lies in the stable set of `c` are those on the
   stable factor, then near a point of the open stable factor, the points of the stable set are
   read on that factor.
+* `SymplecticGeometry.NegGradientBoxChart.eventually_readStable_eq_zero_iff_mem_unstableSet` and
+  `SymplecticGeometry.NegGradientBoxChart.eventually_readUnstable_eq_zero_iff_mem_stableSet`: if
+  moreover the points of the unstable, resp. stable, factor of the box lie in the unstable, resp.
+  stable, set, then near a point of that open factor, the zeros of the stable, resp. unstable,
+  coordinate are the points of the unstable, resp. stable, set.
 * `SymplecticGeometry.nonempty_negGradientBoxChart`: a `C³` function has a box chart at each of
   its nondegenerate critical points.
 
@@ -1329,6 +1334,33 @@ theorem eventually_exists_read_zero_eq_of_mem_stableSet {r₁ : ℝ}
     ⟨ball_subset_closedBall hpb.1, ball_subset_closedBall hpb.2⟩
   have h2 : B.readUnstable p = 0 := hS.snd_eq_zero hK (by rwa [hpread])
   exact ⟨_, hK.1, by rw [← h2, hpread]⟩
+
+/-- **Near a point of the stable factor, the zeros of the unstable coordinate form the stable
+set.** Let the box chart `B` read its box of radius `r₁` inside its chart, let the points of that
+box whose reading lies in the stable set of `c` be those on the stable factor, and let the points
+of the stable factor of that box lie in the stable set. Then near `B.read (x₀, 0)`, with
+`‖x₀‖ < r₁`, a point has unstable coordinate `0` exactly when it lies in the stable set of
+`c`. -/
+theorem eventually_readUnstable_eq_zero_iff_mem_stableSet {r₁ : ℝ}
+    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
+      B.q.target)
+    (hS : B.StableSetOnFactor r₁)
+    (hS' : ∀ x ∈ closedBall (0 : B.stable) r₁,
+      B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c)
+    {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) :
+    ∀ᶠ w in 𝓝 (B.read (x₀, 0)),
+      B.readUnstable w = 0 ↔ w ∈ (negGradientFlow g hf).stableSet c := by
+  have hr : 0 < r₁ := (norm_nonneg _).trans_lt hx₀
+  filter_upwards [B.eventually_exists_read_zero_eq_of_mem_stableSet hread hS hx₀,
+    B.eventually_mem_source_and_mem
+      (hread ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self hr.le⟩)
+      ((isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_zero_iff.2 hx₀, mem_ball_self hr⟩)]
+    with w hw ⟨hsrc, hwb⟩
+  refine ⟨fun h2 ↦ ?_, fun hs ↦ ?_⟩
+  · rw [← B.read_readStable_readUnstable hsrc, h2]
+    exact hS' _ (ball_subset_closedBall hwb.1)
+  · obtain ⟨x, hx, rfl⟩ := hw hs
+    exact B.readUnstable_read (hread ⟨hx, mem_closedBall_self hr.le⟩)
 
 end RiemannianBundle
 
