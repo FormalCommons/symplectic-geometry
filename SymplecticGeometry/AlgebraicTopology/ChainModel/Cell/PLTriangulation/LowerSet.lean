@@ -14,21 +14,20 @@ import TauCeti.Topology.Homeomorph.SetCongr
 
 For a cell `X` and a lower set `D` of its strata, the points of `X` whose stratum lies in `D`
 form the union of the closed strata of the elements of `D`, the closed set `X.stratum ⁻¹' D`.
-It is triangulated by a subcomplex of the triangulation of `X`: the supremum of the
-subcomplexes of the strata in `D` (`SymplecticGeometry.PLCell.lowerSetSubcomplex`,
-`SymplecticGeometry.PLCell.preimage_lowerSet`). These are the cases for a cell of the lemmas on
-any family of subcomplexes that triangulates the closed strata of a map
-(`SymplecticGeometry.OrderedTriangulation.preimage_lowerSet_of_stratum_le_iff`,
-`SymplecticGeometry.OrderedTriangulation.eq_iSup_of_stratum_le_iff`). The restriction of the
-triangulation of `X` to this subcomplex (`SymplecticGeometry.OrderedTriangulation.restrict`) is
-the **reference triangulation** of `X.stratum ⁻¹' D`
+It is triangulated by the subcomplex over `D` of the triangulation of `X`, seen as a PL
+triangulation of `X` (`SymplecticGeometry.PLCell.PLTriangulation.refl`): the case of
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex` and
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.preimage_lowerSet`, which hold
+for any stratified PL triangulation, with their lattice API. The restriction of the triangulation
+of `X` to this subcomplex (`SymplecticGeometry.OrderedTriangulation.restrict`) is the
+**reference triangulation** of `X.stratum ⁻¹' D`
 (`SymplecticGeometry.PLCell.lowerSetTriangulation`). For the lower set of the strata below `s`
 the subcomplex is the pseudomanifold boundary of the subcomplex of `s`
 (`SymplecticGeometry.PLCell.lowerSetSubcomplex_Iio`), and for the strata below or at `s` it is
-the subcomplex of `s` (`SymplecticGeometry.PLCell.lowerSetSubcomplex_Iic`), the subcomplexes to
-which `SymplecticGeometry.PLCell.boundaryTriangulation` and `SymplecticGeometry.PLCell.face`
-restrict the triangulation of `X`. The subcomplex over a union of two lower sets is the
-supremum of their subcomplexes (`SymplecticGeometry.PLCell.lowerSetSubcomplex_sup`).
+the subcomplex of `s`
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex_Iic`), the
+subcomplexes to which `SymplecticGeometry.PLCell.boundaryTriangulation` and
+`SymplecticGeometry.PLCell.face` restrict the triangulation of `X`.
 
 A **PL triangulation of `X.stratum ⁻¹' D`**
 (`SymplecticGeometry.PLCell.LowerSetPLTriangulation X D`) is a stratified PL triangulation
@@ -68,9 +67,8 @@ by the inclusion above, this carries the face onto the piece over `LowerSet.Iic 
 
 ## Main definitions
 
-* `SymplecticGeometry.PLCell.lowerSetSubcomplex`: the subcomplex of the triangulation of a cell
-  that triangulates the union of the closed strata over a lower set.
-* `SymplecticGeometry.PLCell.lowerSetTriangulation`: the reference triangulation of that union.
+* `SymplecticGeometry.PLCell.lowerSetTriangulation`: the reference triangulation of the union of
+  the closed strata of a cell over a lower set.
 * `SymplecticGeometry.PLCell.LowerSetPLTriangulation`: PL triangulations of that union.
 * `SymplecticGeometry.PLCell.boundaryPLHomeomorphLowerSetIio`: the identity of points, from the
   boundary triangulation to the reference triangulation of `X.stratum ⁻¹' Iio ⊤`.
@@ -86,13 +84,8 @@ by the inclusion above, this carries the face onto the piece over `LowerSet.Iic 
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.preimage_lowerSet`,
-  `SymplecticGeometry.PLCell.eq_lowerSetSubcomplex`: the union of the closed strata over a lower
-  set is the polyhedron of `lowerSetSubcomplex`, and of no other subcomplex.
-* `SymplecticGeometry.PLCell.lowerSetSubcomplex_top`,
-  `SymplecticGeometry.PLCell.lowerSetSubcomplex_bot`,
-  `SymplecticGeometry.PLCell.lowerSetSubcomplex_sup`: `lowerSetSubcomplex` and the lattice
-  operations on lower sets.
+* `SymplecticGeometry.PLCell.lowerSetSubcomplex_Iio`: over the strata below `s`, the subcomplex
+  of the triangulation of a cell is the pseudomanifold boundary of the subcomplex of `s`.
 * `SymplecticGeometry.PLCell.isClosed_preimage_val_preimage_lowerSet`,
   `SymplecticGeometry.PLCell.mem_restrictLowerSetTriangulation_K_iff`: the piece over `D` of the
   union over `D'` is closed, and the faces of its reference triangulation.
@@ -127,87 +120,15 @@ variable (X : PLCell.{u}) (D : LowerSet X.Idx)
 
 /-! ### The reference triangulation of a union of closed strata -/
 
-/-- The subcomplex of the triangulation of a cell `X` over a lower set `D` of its strata: the
-supremum of the subcomplexes of the strata in `D`. Its polyhedron is the union of the closed
-strata of the elements of `D` (`preimage_lowerSet`). -/
-def lowerSetSubcomplex : PreAbstractSimplicialComplex X.triangulation.ι :=
-  ⨆ s ∈ D, X.subcomplex s
-
-variable {X D} in
-/-- A face lies in the subcomplex over a lower set `D` exactly when it lies in the subcomplex of
-some stratum in `D`. -/
-@[simp]
-theorem mem_lowerSetSubcomplex_iff {σ : Finset X.triangulation.ι} :
-    σ ∈ X.lowerSetSubcomplex D ↔ ∃ s ∈ D, σ ∈ X.subcomplex s := by
-  simp [lowerSetSubcomplex]
-
-/-- The subcomplex over a lower set is a subcomplex of the triangulating complex. -/
-theorem lowerSetSubcomplex_le :
-    X.lowerSetSubcomplex D ≤ X.triangulation.K.toPreAbstractSimplicialComplex := fun _ hσ => by
-  obtain ⟨s, -, hσ⟩ := mem_lowerSetSubcomplex_iff.mp hσ
-  exact X.subcomplex_le s hσ
-
-/-- The subcomplex over a lower set is monotone in the lower set. -/
-theorem lowerSetSubcomplex_mono {D D' : LowerSet X.Idx} (h : D ≤ D') :
-    X.lowerSetSubcomplex D ≤ X.lowerSetSubcomplex D' := fun _ hσ => by
-  obtain ⟨s, hs, hσ⟩ := mem_lowerSetSubcomplex_iff.mp hσ
-  exact mem_lowerSetSubcomplex_iff.mpr ⟨s, h hs, hσ⟩
-
-/-- The subcomplex over the strata below or at `s` is the subcomplex of `s`. -/
-@[simp]
-theorem lowerSetSubcomplex_Iic (s : X.Idx) :
-    X.lowerSetSubcomplex (LowerSet.Iic s) = X.subcomplex s := by
-  refine SetLike.ext fun σ => mem_lowerSetSubcomplex_iff.trans ?_
-  exact ⟨fun ⟨_, ht, hσ⟩ => X.subcomplex_mono ht hσ, fun hσ => ⟨s, le_rfl, hσ⟩⟩
-
-/-- The subcomplex over the strata below `s` is the pseudomanifold boundary of the subcomplex of
-`s`. This is not a `simp` lemma: `mem_lowerSetSubcomplex_iff` describes the faces of the left
-side, and rewriting with this lemma first would hide them. -/
+/-- The subcomplex of the triangulation of a cell over the strata below `s` is the pseudomanifold
+boundary of the subcomplex of `s`. This is not a `simp` lemma: `mem_lowerSetSubcomplex_iff`
+describes the faces of the left side, and rewriting with this lemma first would hide them. -/
 theorem lowerSetSubcomplex_Iio (s : X.Idx) :
-    X.lowerSetSubcomplex (LowerSet.Iio s) = (X.subcomplex s).pseudomanifoldBoundary (X.dim s) :=
+    (PLTriangulation.refl X).lowerSetSubcomplex (LowerSet.Iio s) =
+      (X.subcomplex s).pseudomanifoldBoundary (X.dim s) :=
   SetLike.ext fun σ =>
-    mem_lowerSetSubcomplex_iff.trans (X.mem_pseudomanifoldBoundary_iff s σ).symm
-
-/-- The subcomplex over the lower set of all strata is the triangulating complex. -/
-@[simp]
-theorem lowerSetSubcomplex_top :
-    X.lowerSetSubcomplex ⊤ = X.triangulation.K.toPreAbstractSimplicialComplex :=
-  le_antisymm (X.lowerSetSubcomplex_le ⊤) fun _ hσ =>
-    mem_lowerSetSubcomplex_iff.mpr ⟨⊤, trivial, X.subcomplex_top ▸ hσ⟩
-
-/-- The subcomplex over the empty lower set has no faces. -/
-@[simp]
-theorem lowerSetSubcomplex_bot : X.lowerSetSubcomplex ⊥ = ⊥ := by
-  simp [lowerSetSubcomplex]
-
-/-- The subcomplex over the union of two lower sets is the supremum of their subcomplexes. -/
-@[simp]
-theorem lowerSetSubcomplex_sup (D D' : LowerSet X.Idx) :
-    X.lowerSetSubcomplex (D ⊔ D') = X.lowerSetSubcomplex D ⊔ X.lowerSetSubcomplex D' :=
-  SetLike.ext fun σ => by simp [or_and_right, exists_or]
-
-/-- A point of a cell lies in a closed stratum over a lower set `D` exactly when the support of
-its barycentric coordinates is a face of the subcomplex over `D`. -/
-theorem stratum_mem_iff_support_mem (x : X) :
-    X.stratum x ∈ D ↔ (X.triangulation.e.symm x).val.support ∈ X.lowerSetSubcomplex D :=
-  X.triangulation.stratum_mem_iff_support_mem_iSup_of_stratum_le_iff X.stratum_le_iff D x
-
-/-- The union of the closed strata of a cell over a lower set `D` is the image, under the
-triangulation homeomorphism, of the polyhedron of the subcomplex over `D`. -/
-theorem preimage_lowerSet :
-    X.stratum ⁻¹' (D : Set X.Idx) =
-      X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
-        (X.lowerSetSubcomplex D) :=
-  X.triangulation.preimage_lowerSet_of_stratum_le_iff X.stratum_le_iff D
-
-/-- The subcomplex over a lower set `D` is the only subcomplex of the triangulating complex whose
-polyhedron is the union of the closed strata over `D`. -/
-theorem eq_lowerSetSubcomplex {P : PreAbstractSimplicialComplex X.triangulation.ι}
-    (hP : P ≤ X.triangulation.K.toPreAbstractSimplicialComplex)
-    (hA : X.stratum ⁻¹' (D : Set X.Idx) = X.triangulation.e ''
-      AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K P) :
-    P = X.lowerSetSubcomplex D :=
-  X.triangulation.eq_iSup_of_stratum_le_iff X.subcomplex_le X.stratum_le_iff D hP hA
+    (PLTriangulation.refl X).mem_lowerSetSubcomplex_iff.trans
+      (X.mem_pseudomanifoldBoundary_iff s σ).symm
 
 /-- The **reference triangulation** of the union of the closed strata of a cell over a lower set
 `D`: the restriction of the triangulation of the cell to the subcomplex over `D`. The body is
@@ -215,38 +136,44 @@ exposed so that its vertices are, by definition, those of that subcomplex, as fo
 `SymplecticGeometry.PLCell.boundaryTriangulation`. -/
 @[expose]
 def lowerSetTriangulation : OrderedTriangulation (X.stratum ⁻¹' (D : Set X.Idx)) :=
-  X.triangulation.restrict _ (X.lowerSetSubcomplex_le D) _ (X.preimage_lowerSet D)
+  X.triangulation.restrict _ ((PLTriangulation.refl X).lowerSetSubcomplex_le D) _
+    ((PLTriangulation.refl X).preimage_lowerSet D)
 
 /-- The reference triangulation over a lower set is the restriction of the triangulation of the
 cell to the subcomplex over it. -/
 theorem lowerSetTriangulation_def :
     X.lowerSetTriangulation D =
-      X.triangulation.restrict _ (X.lowerSetSubcomplex_le D) _ (X.preimage_lowerSet D) :=
+      X.triangulation.restrict _ ((PLTriangulation.refl X).lowerSetSubcomplex_le D) _
+        ((PLTriangulation.refl X).preimage_lowerSet D) :=
   (rfl)
 
 /-- A face of the reference triangulation over a lower set `D` is a set of vertices of the
 subcomplex over `D` that is a face of that subcomplex. -/
 theorem mem_lowerSetTriangulation_K_iff (σ : Finset (X.lowerSetTriangulation D).ι) :
     σ ∈ (X.lowerSetTriangulation D).K ↔
-      σ.map (Function.Embedding.subtype (· ∈ (X.lowerSetSubcomplex D).vertices)) ∈
-        X.lowerSetSubcomplex D :=
-  X.triangulation.mem_restrict_K_iff (X.lowerSetSubcomplex_le D) (X.preimage_lowerSet D) σ
+      σ.map (Function.Embedding.subtype
+          (· ∈ ((PLTriangulation.refl X).lowerSetSubcomplex D).vertices)) ∈
+        (PLTriangulation.refl X).lowerSetSubcomplex D :=
+  X.triangulation.mem_restrict_K_iff ((PLTriangulation.refl X).lowerSetSubcomplex_le D)
+    ((PLTriangulation.refl X).preimage_lowerSet D) σ
 
 /-- The face that supports the barycentric coordinates of a point `x` for the reference
 triangulation over a lower set, mapped into the vertices of the triangulation of the cell, is the
 face that supports those of `x` for the triangulation of the cell. -/
 theorem map_support_lowerSetTriangulation_e_symm (x : X.stratum ⁻¹' (D : Set X.Idx)) :
     ((X.lowerSetTriangulation D).e.symm x).val.support.map
-        (Function.Embedding.subtype (· ∈ (X.lowerSetSubcomplex D).vertices)) =
+        (Function.Embedding.subtype
+          (· ∈ ((PLTriangulation.refl X).lowerSetSubcomplex D).vertices)) =
       (X.triangulation.e.symm x.val).val.support :=
-  X.triangulation.map_support_restrict_e_symm (X.lowerSetSubcomplex_le D)
-    (X.preimage_lowerSet D) x
+  X.triangulation.map_support_restrict_e_symm ((PLTriangulation.refl X).lowerSetSubcomplex_le D)
+    ((PLTriangulation.refl X).preimage_lowerSet D) x
 
 /-- The inclusion of a union of closed strata into the cell is piecewise linear from the
 reference triangulation. -/
 theorem isPLMap_lowerSetTriangulation_val :
     (X.lowerSetTriangulation D).IsPLMap X.triangulation Subtype.val :=
-  X.triangulation.isPLMap_restrict_val (X.lowerSetSubcomplex_le D) (X.preimage_lowerSet D)
+  X.triangulation.isPLMap_restrict_val ((PLTriangulation.refl X).lowerSetSubcomplex_le D)
+    ((PLTriangulation.refl X).preimage_lowerSet D)
 
 variable {X D} in
 /-- A map into a union of closed strata over a lower set is piecewise linear into the reference
@@ -255,7 +182,8 @@ into the triangulation of the cell. -/
 theorem isPLMap_lowerSetTriangulation_iff {N : Type*} [TopologicalSpace N]
     {r : OrderedTriangulation N} {f : N → X.stratum ⁻¹' (D : Set X.Idx)} :
     r.IsPLMap (X.lowerSetTriangulation D) f ↔ r.IsPLMap X.triangulation (Subtype.val ∘ f) :=
-  X.triangulation.isPLMap_restrict_right_iff (X.lowerSetSubcomplex_le D) (X.preimage_lowerSet D)
+  X.triangulation.isPLMap_restrict_right_iff ((PLTriangulation.refl X).lowerSetSubcomplex_le D)
+    ((PLTriangulation.refl X).preimage_lowerSet D)
 
 /-! ### PL triangulations of a union of closed strata -/
 
@@ -271,12 +199,6 @@ abbrev LowerSetPLTriangulation :=
 
 /-! ### Comparison with PL triangulations of the boundary -/
 
-/-- The boundary of a cell is the union of its closed strata over the lower set of the strata
-below the greatest one. -/
-theorem boundary_eq_preimage_lowerSet_Iio :
-    X.boundary = X.stratum ⁻¹' (LowerSet.Iio ⊤ : LowerSet X.Idx) := by
-  rw [boundary_def, LowerSet.coe_Iio]
-
 /-- The identity of points, from the boundary of a cell, with its boundary triangulation, to the
 union of the closed strata below the greatest one, with its reference triangulation, as a
 piecewise-linear homeomorphism: the restriction of the identity of the cell, since both
@@ -285,7 +207,8 @@ def boundaryPLHomeomorphLowerSetIio :
     OrderedTriangulation.PLHomeomorph X.boundaryTriangulation
       (X.lowerSetTriangulation (LowerSet.Iio ⊤)) :=
   (OrderedTriangulation.PLHomeomorph.refl X.triangulation).restrict X.pseudomanifoldBoundary_top_le
-    (X.boundary_def.trans (X.preimage_Iio ⊤)) (X.lowerSetSubcomplex_le _) (X.preimage_lowerSet _)
+    (X.boundary_def.trans (X.preimage_Iio ⊤)) ((PLTriangulation.refl X).lowerSetSubcomplex_le _)
+    ((PLTriangulation.refl X).preimage_lowerSet _)
     fun x => by
       rw [OrderedTriangulation.PLHomeomorph.coe_refl, id, X.boundary_eq_preimage_lowerSet_Iio]
 
@@ -331,10 +254,12 @@ variable {D} {D' : LowerSet X.Idx}
 /-- For lower sets `D ≤ D'`, the subcomplex over `D`, on the vertices of the subcomplex over
 `D'`, is a subcomplex of the triangulating complex of the reference triangulation over `D'`. -/
 theorem restrict_lowerSetSubcomplex_le (h : D ≤ D') :
-    (X.lowerSetSubcomplex D).restrict (X.lowerSetSubcomplex D').vertices ≤
+    ((PLTriangulation.refl X).lowerSetSubcomplex D).restrict
+        ((PLTriangulation.refl X).lowerSetSubcomplex D').vertices ≤
       (X.lowerSetTriangulation D').K.toPreAbstractSimplicialComplex := fun σ hσ =>
-  (X.mem_lowerSetTriangulation_K_iff D' σ).mpr <| X.lowerSetSubcomplex_mono h <|
-    (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).mp hσ
+  (X.mem_lowerSetTriangulation_K_iff D' σ).mpr <|
+    (PLTriangulation.refl X).lowerSetSubcomplex_mono h <|
+      (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).mp hσ
 
 variable (D D') in
 /-- The points of the union of the closed strata over a lower set `D'` whose stratum lies in a
@@ -344,9 +269,10 @@ theorem preimage_val_preimage_lowerSet :
     (Subtype.val ⁻¹' (X.stratum ⁻¹' (D : Set X.Idx)) : Set (X.stratum ⁻¹' (D' : Set X.Idx))) =
       (X.lowerSetTriangulation D').e '' AbstractSimplicialComplex.realizationPolyhedron
         (X.lowerSetTriangulation D').K
-        ((X.lowerSetSubcomplex D).restrict (X.lowerSetSubcomplex D').vertices) := by
+        (((PLTriangulation.refl X).lowerSetSubcomplex D).restrict
+          ((PLTriangulation.refl X).lowerSetSubcomplex D').vertices)) := by
   ext x
-  refine (X.stratum_mem_iff_support_mem D x).trans ?_
+  refine ((PLTriangulation.refl X).stratum_mem_iff_support_mem D x).trans ?_
   rw [← map_support_lowerSetTriangulation_e_symm]
   exact (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _).symm.trans
     ((X.lowerSetTriangulation D').mem_image_e_realizationPolyhedron).symm
@@ -378,7 +304,7 @@ theorem mem_restrictLowerSetTriangulation_K_iff (h : D ≤ D')
     (σ : Finset (X.restrictLowerSetTriangulation h).ι) :
     σ ∈ (X.restrictLowerSetTriangulation h).K ↔
       (σ.map (Function.Embedding.subtype _)).map (Function.Embedding.subtype _) ∈
-        X.lowerSetSubcomplex D :=
+        (PLTriangulation.refl X).lowerSetSubcomplex D :=
   ((X.lowerSetTriangulation D').mem_restrict_K_iff _
     (X.preimage_val_preimage_lowerSet D D') σ).trans
     (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _)
@@ -451,11 +377,13 @@ variable (X) in
 /-- The identity of points, from the face of a cell at `s`, with its triangulation, to the union
 of the closed strata below or at `s`, with its reference triangulation, as a piecewise-linear
 homeomorphism: the restriction of the identity of the cell, since both triangulations restrict
-the triangulation of the cell to the subcomplex of `s` (`lowerSetSubcomplex_Iic`). -/
+the triangulation of the cell to the subcomplex of `s`
+(`OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex_Iic`). -/
 def facePLHomeomorphLowerSetIic (s : X.Idx) :
     PLHomeomorph (X.face s).triangulation (X.lowerSetTriangulation (LowerSet.Iic s)) :=
   (PLHomeomorph.refl X.triangulation).restrict (X.subcomplex_le s) (X.preimage_Iic s)
-    (X.lowerSetSubcomplex_le _) (X.preimage_lowerSet _) fun x => by
+    ((PLTriangulation.refl X).lowerSetSubcomplex_le _)
+    ((PLTriangulation.refl X).preimage_lowerSet _) fun x => by
       rw [PLHomeomorph.coe_refl, id, LowerSet.coe_Iic]
 
 /-- The identity of points from the face at `s` to the union of the closed strata below or at `s`
