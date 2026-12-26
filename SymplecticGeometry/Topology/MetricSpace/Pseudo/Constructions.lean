@@ -11,7 +11,7 @@ public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
 # Balls in products
 
 A product of pseudometric spaces carries the sup distance, so a ball in it is the product of
-balls of the same radius in the factors (`Metric.ball_prod_same`, `Metric.closedBall_prod_same`).
+balls of the same radius in the factors (`ball_prod_same`, `closedBall_prod_same`).
 This file records that such a product of closed balls grows with the radius, and that a ball of
 `α × ℝ` lies in a horizontal strip.
 
