@@ -382,12 +382,11 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app (h : f' ≫ i =
   have e := stalkFunctor_map_pullbackPushforwardBaseChange_app A h G x'
   rw [← Presheaf.stalkPushforwardIso_hom hi', ← Presheaf.stalkPushforwardIso_hom hi,
     ← Presheaf.stalkCongr_hom _ (Inseparable.of_eq hxy)] at e
-  -- instance search does not see the composites of isomorphisms of stalks in `e` as
-  -- isomorphisms, since their objects agree only after unfolding: the right factor is named as
-  -- the `hom` of a composite isomorphism, which `e` matches by unfolding `Iso.trans`, and the
-  -- right side is composed through `IsIso.comp_isIso'`
+  -- instance search fails on the right factor as it appears in `e`, whose objects agree with
+  -- those of the stalk isomorphisms only after unfolding, and succeeds once that factor is given
+  -- explicitly; the right side is composed through `IsIso.comp_isIso'`
   exact IsIso.of_isIso_fac_right
-    (f := (Presheaf.stalkPushforwardIso hi' _ x' ≪≫ (stalkPullbackIso A f' G x').symm).hom)
+    (f := (Presheaf.stalkPushforwardIso hi' _ x').hom ≫ (stalkPullbackIso A f' G x').inv)
     (hh := IsIso.comp_isIso' (Iso.isIso_inv _)
       (IsIso.comp_isIso' (Iso.isIso_hom _) (Iso.isIso_hom _))) e
 

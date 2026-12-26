@@ -596,9 +596,10 @@ theorem isIso_homologyMap_relativeConeKPresheafOf_map_collarSegment
     (IsCollar.isZero_localHomology_collarSegment hc z R _)
   have hι := IsCollar.isIso_singularHomologyMap_boundaryCollarSegmentMap hc z hDN hN R hD k
   have hτ := IsCollar.isIso_singularHomologyδ_collarSegmentTriple hc z R k
-  -- the other four maps of `relativeConeHomologyZeroδ_collarSegment` are isomorphisms; instance
-  -- search finds the right factor from `hτ`, but does not match the left side against `hδ`, `hι`
-  -- and the instance for `eqToHom`, whose objects agree with theirs only after unfolding, so that
+  -- the other five maps of `relativeConeHomologyZeroδ_collarSegment` are isomorphisms; instance
+  -- search finds the right factor `(relativeConeHomologyZeroIsoOfNotMem …).hom ≫ δ` from
+  -- `Iso.isIso_hom` and `hτ`, but does not match the right side against `hδ`, `hι` and the
+  -- instance for `eqToHom`, whose objects agree with theirs only after unfolding, so that
   -- instance is given by hand
   exact IsIso.of_isIso_fac_right (relativeConeHomologyZeroδ_collarSegment R k hc z hDN hN)
     (hh := IsIso.comp_isIso' hδ (IsIso.comp_isIso' (Iso.isIso_hom (eqToIso (congrArg
