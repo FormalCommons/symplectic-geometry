@@ -15,8 +15,9 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Glue
 Let `X` be a cell and `T t` a PL triangulation of the face of `X` at `t`, for each stratum `t`.
 A PL triangulation `S` of the union of the closed strata over a lower set `D` *restricts to `T`*
 (`SymplecticGeometry.PLCell.LowerSetPLTriangulation.RestrictsTo`) when, for each `t ∈ D`, an
-equivalence from the vertices of `T t` to those of the subcomplex of `t` in `S` carries faces to
-faces and keeps points: barycentric coordinates pushed forward along it give the same point of `X`.
+equivalence from the vertices of `T t` to those of the subcomplex of `t` in `S` carries the
+faces of `T t` onto exactly the faces of that subcomplex and keeps points: barycentric
+coordinates pushed forward along it give the same point of `X`.
 
 This file proves the step of Pardon's induction that adds one closed stratum
 (`SymplecticGeometry.PLCell.LowerSetPLTriangulation.exists_restrictsTo_Iic_sup`): if `s ∉ D` has
@@ -38,6 +39,11 @@ elements, so it has a maximal element `s`, and `D` is `LowerSet.Iic s ⊔ D.eras
 `t < s`. Since the conclusion is an existence statement, the equality of lower sets is used by
 rewriting, and no transport of PL triangulations along it is needed.
 
+For `D = LowerSet.Iio ⊤` this gives a chain-stratified PL triangulation of the boundary of `X`
+that restricts to `T` on every proper stratum
+(`SymplecticGeometry.PLCell.BoundaryPLTriangulation.exists_isChainStratified_restrictsTo`),
+through `SymplecticGeometry.PLCell.BoundaryPLTriangulation.equivLowerSetIio`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.LowerSetPLTriangulation.RestrictsTo`: `S` restricts to `T t` on the
@@ -58,6 +64,9 @@ rewriting, and no transport of PL triangulations along it is needed.
 * `SymplecticGeometry.PLCell.LowerSetPLTriangulation.exists_isChainStratified_restrictsTo`: the
   induction, for every lower set of strata over which the face triangulations are
   chain-stratified and compatible.
+* `SymplecticGeometry.PLCell.BoundaryPLTriangulation.exists_isChainStratified_restrictsTo`: the
+  case of the boundary, for face triangulations that are chain-stratified and compatible over
+  the proper strata.
 
 ## References
 
@@ -84,26 +93,27 @@ variable {X : PLCell.{u}} {D : LowerSet X.Idx}
 
 /-- A PL triangulation `S` of the union of the closed strata over `D` **restricts to** the PL
 triangulations `T t` of the faces of `X` when, for each stratum `t ∈ D`, some equivalence `ρ`
-from the vertices of `T t` to those of the subcomplex of `t` in `S` carries the faces of `T t` to
-faces of that subcomplex, and keeps points: a point of the realization of `S` whose barycentric
-coordinates are those of a point `x` of the realization of `T t`, pushed forward along `ρ`, is
-the point of `X` that `T t` gives for `x`. -/
+from the vertices of `T t` to those of the subcomplex of `t` in `S` carries the faces of `T t`
+onto exactly the faces of that subcomplex, and keeps points: a point of the realization of `S`
+whose barycentric coordinates are those of a point `x` of the realization of `T t`, pushed forward
+along `ρ`, is the point of `X` that `T t` gives for `x`. -/
 def RestrictsTo (S : X.LowerSetPLTriangulation D)
     (T : (t : X.Idx) → (X.face t).PLTriangulation) : Prop :=
   ∀ t ∈ D, ∃ ρ : (T t).triangulation.ι ≃ (S.subcomplex t).vertices,
     (T t).triangulation.K.toPreAbstractSimplicialComplex.map
-        (fun v => (ρ v : S.triangulation.ι)) ≤ S.subcomplex t ∧
+        (fun v => (ρ v : S.triangulation.ι)) = S.subcomplex t ∧
       ∀ (x : Realization (T t).triangulation.K) (y : Realization S.triangulation.K),
         y.val = Finsupp.mapDomain (fun v => (ρ v : S.triangulation.ι)) x.val →
           ((T t).triangulation.e x).val = (S.triangulation.e y).val
 
 /-- `S` restricts to `T` when, for each `t ∈ D`, some equivalence `ρ` from the vertices of `T t`
-to those of the subcomplex of `t` in `S` carries faces to faces and keeps points. -/
+to those of the subcomplex of `t` in `S` carries the faces of `T t` onto those of the subcomplex
+and keeps points. -/
 theorem restrictsTo_iff {S : X.LowerSetPLTriangulation D}
     {T : (t : X.Idx) → (X.face t).PLTriangulation} :
     S.RestrictsTo T ↔ ∀ t ∈ D, ∃ ρ : (T t).triangulation.ι ≃ (S.subcomplex t).vertices,
       (T t).triangulation.K.toPreAbstractSimplicialComplex.map
-          (fun v => (ρ v : S.triangulation.ι)) ≤ S.subcomplex t ∧
+          (fun v => (ρ v : S.triangulation.ι)) = S.subcomplex t ∧
         ∀ (x : Realization (T t).triangulation.K) (y : Realization S.triangulation.K),
           y.val = Finsupp.mapDomain (fun v => (ρ v : S.triangulation.ι)) x.val →
             ((T t).triangulation.e x).val = (S.triangulation.e y).val :=
@@ -218,7 +228,7 @@ theorem restrictsTo_glue {φ : ((T s).lowerSetSubcomplex (LowerSet.Iio ⊤)).ver
   refine restrictsTo_iff.mpr fun t ht => ?_
   by_cases hts : t = s
   · subst hts
-    refine ⟨PLTriangulation.glueSubcomplexEquivSelf hs hD hTs hφ he, le_of_eq ?_,
+    refine ⟨PLTriangulation.glueSubcomplexEquivSelf hs hD hTs hφ he, ?_,
       fun x z hz => (PLTriangulation.glue_e_eq_e_self hs hD hTs hφ he x z hz).symm⟩
     refine Eq.trans ?_ (PLTriangulation.glue_subcomplex_self hs hD hTs hφ he).symm
     exact PreAbstractSimplicialComplex.map_congr fun v _ =>
@@ -232,15 +242,15 @@ theorem restrictsTo_glue {φ : ((T s).lowerSetSubcomplex (LowerSet.Iio ⊤)).ver
     fun x z hz => ?_⟩
   · -- The faces of `T t` go to faces of the subcomplex of `t` in `S`, whose image under the
     -- injection of the vertices of `S` is the subcomplex of `t` in the glued triangulation.
-    refine (le_of_eq ?_).trans ((PreAbstractSimplicialComplex.map_mono _ hρK).trans
-      (le_of_eq (PLTriangulation.glue_subcomplex_of_mem hs hD hTs hφ he htD).symm))
+    refine Eq.trans ?_ (PLTriangulation.glue_subcomplex_of_mem hs hD hTs hφ he htD).symm
+    conv_rhs => rw [← hρK]
     refine Eq.trans ?_ (PreAbstractSimplicialComplex.map_map _ _).symm
     exact PreAbstractSimplicialComplex.map_congr fun v _ =>
       PLTriangulation.coe_glueSubcomplexEquivOfMem_apply hs hD hTs hφ he htD (ρ v)
   · -- The coordinates of `x` pushed along `ρ` are those of a point `y` of the realization of
     -- `S`, since `ρ` carries faces to faces; `y` gives the point of `x`, and that of `z`.
     let f := PreAbstractSimplicialComplex.SimplicialMap.ofMapLE
-      (fun v => (ρ v : S.triangulation.ι)) (hρK.trans (S.subcomplex_le t))
+      (fun v => (ρ v : S.triangulation.ι)) (hρK.le.trans (S.subcomplex_le t))
     have hy : (f.realizationMap x).val =
         Finsupp.mapDomain (fun v => (ρ v : S.triangulation.ι)) x.val := by
       rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
@@ -280,7 +290,7 @@ theorem exists_restrictsTo_Iic_sup (hs : s ∉ D) (hD : ∀ t < s, t ∈ D)
     (ψ t ht).trans (ρ t.val (hD' t ht))
   have hρ' := fun t ht => e_eq_e_trans hTs (hψ t ht) (hρe t.val (hD' t ht))
   have hφ := PLTriangulation.map_glueVertexEquiv_le ρ' hρ' fun t ht =>
-    map_trans_le (hψ t ht) (hρK t.val (hD' t ht))
+    map_trans_le (hψ t ht) (hρK t.val (hD' t ht)).le
   have he := PLTriangulation.e_eq_e_glueVertexEquiv ρ' hρ' hTs
   exact ⟨PLTriangulation.glue hs hD hTs hφ he,
     PLTriangulation.isChainStratified_glue _ _ _ _ _ hS, restrictsTo_glue hs hD hTs hφ he hST⟩
@@ -325,6 +335,37 @@ theorem exists_isChainStratified_restrictsTo (D : LowerSet X.Idx)
   exact exists_restrictsTo_Iic_sup hs hD' (hT s hsD) (hcompat s hsD) hS hST
 
 end LowerSetPLTriangulation
+
+namespace BoundaryPLTriangulation
+
+universe u
+
+variable {X : PLCell.{u}}
+
+/-- **A chain-stratified PL triangulation of the boundary that restricts to given face
+triangulations.** Let `T t` be a PL triangulation of the face of `X` at each stratum `t`, such
+that each `T s` with `s < ⊤` is chain-stratified and agrees on each proper face of the face at
+`s` with the `T t` through `X.faceFaceIso` by an equivalence of vertices that realizes it. Then
+some chain-stratified PL triangulation `B` of the boundary of `X` restricts to `T`: for each
+`s < ⊤`, an equivalence from the vertices of `T s` to those of the subcomplex of `s` in `B`
+carries the complex of `T s` onto that subcomplex and keeps points. It is
+`LowerSetPLTriangulation.exists_isChainStratified_restrictsTo` for `LowerSet.Iio ⊤`, carried back
+along `equivLowerSetIio`. -/
+theorem exists_isChainStratified_restrictsTo {T : (t : X.Idx) → (X.face t).PLTriangulation}
+    (hT : ∀ s < ⊤, (T s).IsChainStratified)
+    (hcompat : ∀ s < ⊤, ∀ t : (X.face s).Idx, t < ⊤ →
+      ∃ ψ : ((T s).face t).triangulation.ι ≃ (T t.val).triangulation.ι,
+        ∀ x, ((T t.val).triangulation.e.symm (X.faceFaceIso s t x)).val =
+          Finsupp.mapDomain ψ (((T s).face t).triangulation.e.symm x).val) :
+    ∃ B : X.BoundaryPLTriangulation, B.IsChainStratified ∧ (equivLowerSetIio B).RestrictsTo T := by
+  obtain ⟨S, hS, hST⟩ := LowerSetPLTriangulation.exists_isChainStratified_restrictsTo
+    (LowerSet.Iio ⊤) (fun s hs => hT s (LowerSet.mem_Iio_iff.mp hs))
+    fun s hs => hcompat s (LowerSet.mem_Iio_iff.mp hs)
+  refine ⟨equivLowerSetIio.symm S, ?_, by rwa [Equiv.apply_symm_apply]⟩
+  rwa [equivLowerSetIio_symm_apply,
+    OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_map_iff]
+
+end BoundaryPLTriangulation
 
 end PLCell
 
