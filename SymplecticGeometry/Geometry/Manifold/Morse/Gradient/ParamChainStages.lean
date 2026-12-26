@@ -113,8 +113,8 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
         ∃ (s' : Y') (v' : (D.B l).unstable), ht'.IsBrokenChain y₀ s' v' ∧
           (P' (0, s', v')).1 = (P (0, s, v₀)).1 ∧
           (P' (0, s', v')).2.2 = ((P (0, s, v₀)).take (l + 1) (by omega)).2.2) ∧
-      ∀ q ∈ (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (r n)),
-        ∃ q' ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (r' l)),
+      ∀ q ∈ (paramCube (Icc 0 a) S (r n) : Set (_ × _ × (D.B n).unstable)),
+        ∃ q' ∈ (paramCube (Icc 0 a') S' (r' l) : Set (_ × _ × (D.B l).unstable)),
           (P' q').1 = (P q).1 ∧ (P' q').2.2 = ((P q).take (l + 1) (by omega)).2.2 := by
   induction ht generalizing l with
   | zero hgc hcov =>
@@ -148,9 +148,9 @@ theorem exists_stage (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a S G P A m �
       -- parameters are the first ones of the step's, in the larger cube since `a' ≤ a`.
       intro q hq
       simp only [Function.update_self] at hq
-      obtain ⟨v, hv, hfst, hinit⟩ := hs.exists_init_eq q (by rw [paramCube_def]; exact hq)
-      obtain ⟨q', hq', hfst', hpieces'⟩ := hcube (Fin.init q.1, q.2.1.1, v)
-        ⟨fun i _ ↦ Icc_subset_Icc_right ha'a (hq.1 i.castSucc trivial), hq.2.1.1, hv⟩
+      obtain ⟨v, hv, hfst, hinit⟩ :=
+        hs.exists_mem_paramCube_init_eq ha'a (prod_subset_preimage_fst _ _) q hq
+      obtain ⟨q', hq', hfst', hpieces'⟩ := hcube (Fin.init q.1, q.2.1.1, v) hv
       refine ⟨q', hq', hfst'.trans hfst.symm, ?_⟩
       rw [hpieces', Chains.take_snd_snd, Chains.take_snd_snd, ← hinit, Fin.take_init]
     rintro y₀ ⟨y, t⟩ v₀ hb
