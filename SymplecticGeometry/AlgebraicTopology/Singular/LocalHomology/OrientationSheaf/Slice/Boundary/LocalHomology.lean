@@ -110,10 +110,9 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
     {D : Set T} {c : D × Ico (0 : ℝ) 1 → T} (hc : IsCollar (Subtype.val : D → T) c)
     (hDB : D ⊆ (f.halfSpaceModelWithCorners hf).boundary T)
     (hcI : ∀ y, 0 < (y.2 : ℝ) → c y ∈ (f.halfSpaceModelWithCorners hf).interior T)
-    (hxD : ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ D)
     (hD : D ∈ 𝓝[(f.halfSpaceModelWithCorners hf).boundary T]
       ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T))
-    (U : Opens T) (hσU : IsCollar.collarSegment c ⟨_, hxD⟩ ⊆ U)
+    (U : Opens T) (hσU : IsCollar.collarSegment c ⟨_, mem_of_mem_nhdsWithin x.val.property hD⟩ ⊆ U)
     (t : ModuleCat.of k (k ⊗[ℤ] orientationModule F) ⟶
       (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.obj (op U))
     (hs : letI := h.chartedSpace
@@ -155,13 +154,17 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
             (by rw [ModelWithCorners.interior_eq_univ]; trivial)
             (by rw [ModelWithCorners.interior_eq_univ]; trivial))
           (t ≫ (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.germ U
-              (c (⟨_, hxD⟩, CollarModel.half))
+              (c (⟨_, mem_of_mem_nhdsWithin x.val.property hD⟩, CollarModel.half))
               (hσU (IsCollar.apply_half_mem_collarSegment c _)) ≫
             (orientationSheafStalkIsoOfMemInterior k T _
-              ⟨c (⟨_, hxD⟩, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩).hom ≫
+              ⟨c (⟨_, mem_of_mem_nhdsWithin x.val.property hD⟩, CollarModel.half),
+                hcI _ CollarModel.coe_half_pos⟩).hom ≫
             eqToHom (congrArg
-              (localHomology (ModuleCat.of k k) ({c (⟨_, hxD⟩, CollarModel.half)} : Set T)) hn) ≫
-            (IsCollar.localHomologyCollarSuspensionIso hc ⟨_, hxD⟩ hDB
+              (localHomology (ModuleCat.of k k)
+                ({c (⟨_, mem_of_mem_nhdsWithin x.val.property hD⟩, CollarModel.half)} : Set T))
+              hn) ≫
+            (IsCollar.localHomologyCollarSuspensionIso hc
+              ⟨_, mem_of_mem_nhdsWithin x.val.property hD⟩ hDB
               (hc.inter_collarSegment_subset_of_disjoint _
                 (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI)
               (ModuleCat.of k k) hD n).inv ≫
@@ -174,7 +177,7 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
   let := h.chartedSpace
   let := hb.chartedSpace
   have L1 := germ_orientationSheafStalkIso_hom_comp_orientationSheafStalkLocalHomologyIso_hom k T
-    hf hn hc hDB hcI ⟨_, hxD⟩ hD U hσU
+    hf hn hc hDB hcI ⟨_, mem_of_mem_nhdsWithin x.val.property hD⟩ hD U hσU
   refine (congrArg (orientationSheafStalkLocalHomologyIso k
     ((f'.halfSpaceModelWithCorners hf').boundary C) (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
     (h.boundarySliceHomeomorph x)).hom.hom

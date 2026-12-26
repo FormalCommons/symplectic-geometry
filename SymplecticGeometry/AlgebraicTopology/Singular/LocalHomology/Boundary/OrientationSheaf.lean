@@ -159,6 +159,8 @@ transport by `e` at interior points in local homology
   of `M` to the pushforward of that of `∂M`.
 * `SymplecticGeometry.orientationSheafBoundaryMap_germ`: its germs at boundary points, through
   a collar.
+* `orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom`: the
+  same germs, read in the local homology of `∂M`.
 * `SymplecticGeometry.orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset`: its germs
   at boundary points through the connecting map of a triple, as Pardon defines the map.
 * `SymplecticGeometry.orientationSheafBoundaryMap_germ_homeomorph`: it commutes with
@@ -482,6 +484,54 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
     ⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩
     (hσU (IsCollar.apply_half_mem_collarSegment c z))
   rw [reassoc_of% hG]
+
+/-- **The boundary map of the orientation sheaf on germs at a boundary point, in local
+homology.** With `D`, `c`, `z`, `p` and `U ⊇ σ` as in `orientationSheafBoundaryMap_germ`, send a
+section of `orientationSheaf k M I` over `U` by `orientationSheafBoundaryMap`, take the germ at `z`
+of the resulting section of the orientation sheaf of `∂M`, and read it in `H_n(∂M, ∂M ∖ z; k)`
+through `orientationSheafStalkLocalHomologyIso`. The result is the image of the germ of the
+section at the interior point `p`, read in `H_(n+1)(M, M ∖ p; k)` through
+`orientationSheafStalkIsoOfMemInterior`, under the inverse of the collar suspension
+`TauCeti.IsCollar.localHomologyCollarSuspensionIso`. This is `orientationSheafBoundaryMap_germ`
+with the germ of `∂M` in place of its component on `{z}`. -/
+@[reassoc]
+theorem orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom
+    (hn : Module.finrank ℝ E = n + 1) {D : Set M}
+    {c : D × Ico (0 : ℝ) 1 → M} (hc : IsCollar (Subtype.val : D → M) c)
+    (hDB : D ⊆ (f.halfSpaceModelWithCorners hf).boundary M)
+    (hcI : ∀ x, 0 < (x.2 : ℝ) → c x ∈ (f.halfSpaceModelWithCorners hf).interior M) (z : D)
+    (hD : D ∈ 𝓝[(f.halfSpaceModelWithCorners hf).boundary M] (z : M)) (U : Opens M)
+    (hσU : IsCollar.collarSegment c z ⊆ U) :
+    (orientationSheafBoundaryMap k M hf hn).hom.app (op U) ≫
+      (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
+          ((Opens.map (TopCat.ofHom
+            (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))).obj U)
+          ⟨z, hDB z.property⟩ (hσU (hc.coe_mem_collarSegment z)) ≫
+      (orientationSheafStalkLocalHomologyIso k ((f.halfSpaceModelWithCorners hf).boundary M)
+        (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) ⟨z, hDB z.property⟩).hom ≫
+      eqToHom (congrArg (localHomology (ModuleCat.of k k) _)
+        (Module.Dual.finrank_ker_eq_of_ne_zero
+          (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn)) =
+    (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ U
+        (c (z, CollarModel.half)) (hσU (IsCollar.apply_half_mem_collarSegment c z)) ≫
+      (orientationSheafStalkIsoOfMemInterior k M _
+        ⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩).hom ≫
+      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({c (z, CollarModel.half)} : Set M))
+        hn) ≫
+      (IsCollar.localHomologyCollarSuspensionIso hc z hDB
+        (hc.inter_collarSegment_subset_of_disjoint z
+          (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI)
+        (ModuleCat.of k k) hD n).inv := by
+  -- `germ_orientationSheafStalkLocalHomologyIso_hom` is applied by `eq_whisker` rather than in
+  -- its `_assoc` form, with which the kernel does not check the proof within the default limits
+  have e := germ_orientationSheafStalkLocalHomologyIso_hom k
+    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) ((f.halfSpaceModelWithCorners hf).boundary M)
+    ⟨z, hDB z.property⟩ ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U)
+    (hσU (hc.coe_mem_collarSegment z))
+  refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e _).trans
+    (Category.assoc _ _ _)))).trans ?_
+  exact orientationSheafBoundaryMap_germ k M hf hn hc hDB hcI z hD U hσU
 
 omit [T2Space M] [FiniteDimensional ℝ E] in
 /-- **A local collar of the boundary inside a neighbourhood.** For a boundary point `z` of `M`
@@ -950,6 +1000,7 @@ sheaf of `∂M`, and read it in `H_n(∂M, ∂M ∖ z; k)` through `orientationS
 The result is the image of the germ of the section at the interior point `p`, read in
 `H_(n+1)(M, M ∖ p; k)` through `orientationSheafStalkIsoOfMemInterior`, under the inverse of the
 collar suspension `TauCeti.IsCollar.localHomologyCollarSuspensionIso`. -/
+@[reassoc]
 theorem germ_orientationSheafStalkIso_hom_comp_orientationSheafStalkLocalHomologyIso_hom
     (hn : Module.finrank ℝ E = n + 1) {D : Set M}
     {c : D × Ico (0 : ℝ) 1 → M} (hc : IsCollar (Subtype.val : D → M) c)
@@ -976,40 +1027,11 @@ theorem germ_orientationSheafStalkIso_hom_comp_orientationSheafStalkLocalHomolog
         (hc.inter_collarSegment_subset_of_disjoint z
           (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI)
         (ModuleCat.of k k) hD n).inv := by
-  have hz := hσU (hc.coe_mem_collarSegment z)
-  -- the boundary map of `M` on germs, read in local homology of `∂M`; the germ lemmas are applied
-  -- by `eq_whisker` rather than in their `_assoc` forms, with which the kernel does not check the
-  -- proof within the default limits
-  have hG : (orientationSheafBoundaryMap k M hf hn).hom.app (op U) ≫
-      (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
-          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
-          ((Opens.map (TopCat.ofHom
-            (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))).obj U)
-          ⟨z, hDB z.property⟩ hz ≫
-      (orientationSheafStalkLocalHomologyIso k ((f.halfSpaceModelWithCorners hf).boundary M)
-        (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) ⟨z, hDB z.property⟩).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) _)
-        (Module.Dual.finrank_ker_eq_of_ne_zero
-          (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn)) =
-    (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ U
-        (c (z, CollarModel.half)) (hσU (IsCollar.apply_half_mem_collarSegment c z)) ≫
-      (orientationSheafStalkIsoOfMemInterior k M _
-        ⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({c (z, CollarModel.half)} : Set M))
-        hn) ≫
-      (IsCollar.localHomologyCollarSuspensionIso hc z hDB
-        (hc.inter_collarSegment_subset_of_disjoint z
-          (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI)
-        (ModuleCat.of k k) hD n).inv := by
-    have e := germ_orientationSheafStalkLocalHomologyIso_hom k
-      (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) ((f.halfSpaceModelWithCorners hf).boundary M)
-      ⟨z, hDB z.property⟩ ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U) hz
-    refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e _).trans
-      (Category.assoc _ _ _)))).trans ?_
-    exact orientationSheafBoundaryMap_germ k M hf hn hc hDB hcI z hD U hσU
   exact ((Category.assoc _ _ _).symm.trans ((eq_whisker
-    (germ_orientationSheafStalkIso_hom k M hf hn U ⟨z, hDB z.property⟩ hz) _).trans
-    (Category.assoc _ _ _))).trans hG
+    (germ_orientationSheafStalkIso_hom k M hf hn U ⟨z, hDB z.property⟩ _) _).trans
+    (Category.assoc _ _ _))).trans
+    (orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom
+      k M hf hn hc hDB hcI z hD U hσU)
 
 /-- **The boundary map on stalks at a point equal to a boundary point.** Let `z` be a boundary
 point of `M` and `y` a point that `z` specializes to, such as a point equal to `z` only after
