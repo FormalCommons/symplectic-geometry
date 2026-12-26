@@ -78,8 +78,9 @@ levels of the `Rn`:
 
 * has attached spheres;
 * has at least two children at every inserted level of a neck;
-* has at least two children at every level with a constant sphere, when this holds on `T`, on
-  every `S b` and on every `N a`;
+* has at least two children at a level `x` with a constant sphere, when this holds on every
+  `S b`, on every `N a` and, if `x` is the image of a level of `T`, at that level of `T`; so at
+  every level other than the image of `T.root` when this holds on `T` away from its root;
 * has as the sum over its spheres of a function `f` that vanishes on constant maps the sum over
   the spheres of `T` plus the sums over the spheres of the `S b` and of the `N a`.
 
@@ -128,12 +129,13 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
             (∀ r k hk, 2 ≤ Nat.card {x //
               (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).parent x =
                 some (R.spliceAllNeckTreesNeck (ιT ∘ n) hleaf N r k hk)}) ∧
-            ((∀ a, (∀ z z', u a z = u a z') → 2 ≤ Nat.card {r // T.parent r = some a}) →
-              (∀ b j, (∀ z z', V b j z = V b j z') →
+            ((∀ b j, (∀ z z', V b j z = V b j z') →
                 2 ≤ Nat.card {r // (S b).parent r = some j}) →
               (∀ a k, (∀ z z', W a k z = W a k z') →
                 2 ≤ Nat.card {x // (N a).parent x = some k}) →
-              ∀ x, (∀ z z',
+              ∀ x, (∀ a, R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιT a) = x →
+                (∀ z z', u a z = u a z') → 2 ≤ Nat.card {r // T.parent r = some a}) →
+              (∀ z z',
                 replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞)
                     W x z =
                   replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞)
@@ -186,7 +188,8 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
       rw [comp_apply, h4]
       exact hWroot a
     obtain ⟨k1, k2, k3, k4⟩ := hneck N hU hW hWroot'
-    refine ⟨k1, k2, fun hT hS hN ↦ k3 (hstab hT hS) hN, fun f hf ↦ ?_⟩
+    refine ⟨k1, k2, fun hS hN x hT ↦
+      k3 hN x fun r hr ↦ hstab hS r fun a ha ↦ hT a (by rw [ha, hr]), fun f hf ↦ ?_⟩
     rw [k4 f fun _ _ ↦ hf _, hsum f hf]
 
 end SymplecticGeometry.Floer.BubbleLevelTree

@@ -61,8 +61,8 @@ tree, since no level loses children.
   `SymplecticGeometry.Floer.BubbleLevelTree.sum_replaceLeavesSphere_add_sum_root`: how a sum over
   the spheres, such as their energy, compares with the sums over `T` and over the `S a`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq`:
-  a constant level of the new tree has at least two children when this holds on `T`, away from
-  the leaves `l a`, and on every `S a`.
+  a constant level `x` of the new tree has at least two children when this holds on every `S a`
+  and at the level of `T` other than the leaves `l a` that is `x`, if there is one.
 
 ## References
 
@@ -463,19 +463,20 @@ theorem sum_replaceLeavesSphere_add_sum_root {β : Type*} [AddCommMonoid β]
   simp_rw [← hf]
   exact sum_replaceLeavesSphere_add_sum f u V
 
-/-- **Replacing leaves keeps constant levels stable**: if every level of `T` other than the leaves
-`l a`, and every level of every `S a`, with a constant sphere has at least two children, so has
-every level of the new tree with a constant sphere, since no level loses children. -/
+/-- **Replacing leaves keeps constant levels stable**: if every level of every `S a` with a
+constant sphere has at least two children, so has a level `x` of the new tree with a constant
+sphere, provided that this holds for the level of `T` other than the leaves `l a` that is `x`, if
+there is one; no level loses children. -/
 theorem two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq {u : T.ι → OnePoint ℂ → M}
-    {V : (a : s) → (S a).ι → OnePoint ℂ → M}
-    (hT : ∀ i ∉ range l, (∀ z z', u i z = u i z') → 2 ≤ Nat.card {b // T.parent b = some i})
+    {V : (a : s) → (S a).ι → OnePoint ℂ → M} (x : (T.replaceLeaves l hl hleaf S).ι)
+    (hT : ∀ i (hi : i ∉ range l), T.replaceLeavesInl l hl hleaf S i hi = x →
+      (∀ z z', u i z = u i z') → 2 ≤ Nat.card {b // T.parent b = some i})
     (hS : ∀ a j, (∀ z z', V a j z = V a j z') → 2 ≤ Nat.card {b // (S a).parent b = some j})
-    (x : (T.replaceLeaves l hl hleaf S).ι)
     (hx : ∀ z z', replaceLeavesSphere u V x z = replaceLeavesSphere u V x z') :
     2 ≤ Nat.card {b // (T.replaceLeaves l hl hleaf S).parent b = some x} := by
   induction x using replaceLeaves_induction with
   | inl i hi =>
-    exact (hT i hi (by simpa using hx)).trans
+    exact (hT i hi rfl (by simpa using hx)).trans
       (natCard_parent_eq_some_le_natCard_replaceLeaves_parent_eq_some_inl T l hl hleaf S i hi)
   | inr a j =>
     exact (hS a j (by simpa using hx)).trans
