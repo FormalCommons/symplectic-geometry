@@ -12,7 +12,10 @@ import TauCeti.Geometry.Symplectic.Complex.ImInner.Maslov
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 import TauCeti.Geometry.Symplectic.WittExtension
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
+import SymplecticGeometry.Geometry.Symplectic.ConleyZehnder.FrameChange
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.SymplecticFrame
+import SymplecticGeometry.Topology.VectorBundle.Complex.RectangleTrans
 
 /-!
 # The torus clutching number as the Maslov index of a change of frame
@@ -46,11 +49,11 @@ The proof:
   (`TauCeti.SymplecticForm.maslovIndex_eq_of_mul_eq_mul`), a loop of unitary maps, whose Maslov
   index is minus the winding of its complex determinant
   (`TauCeti.SymplecticForm.maslovIndex_imInnerSymplecticForm_mul_two_pi_eq`);
-* `φ` and `φ'`, extended to the plane, glue along `s = 0` to a complex frame over the square of
-  `T` (Tau Ceti's `TauCeti.exists_frame_rectangleTrans`), which differs across the vertical edges
-  by the same loop of complex maps. So `TauCeti.torusClutchingNumber_mul_two_pi_eq_of_frame` gives
-  the clutching number as the same minus winding, and
-  `TauCeti.SmoothTwoForm.Tames.torusClutchingNumber_eq` passes from `J₀` to any tame structure.
+* `φ` and `φ'`, extended to the plane, are complex frames of the tangent bundle along the two
+  cylinders that agree along `s = 0` and differ along `s = 1` by the same loop of complex maps. So
+  `TauCeti.torusClutchingNumber_mul_two_pi_eq_of_rectangleTrans_of_seam` gives the clutching number
+  as the same minus winding, and `TauCeti.SmoothTwoForm.Tames.torusClutchingNumber_eq` passes from
+  `J₀` to any tame structure.
 
 This follows the proof of Tau Ceti's cylinder-change law
 `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_two_mul_torusClutchingNumber` and of its
@@ -59,19 +62,10 @@ private lemmas `torusClutchingNumber_mul_two_pi_eq_of_complex_frames` and
 (`TauCeti/Geometry/Symplectic/Manifold/ConleyZehnder/Torus.lean`), where the cylinders are smooth,
 the frames are unitary frames chosen there and agree along `s = 1`, and the frames are glued with
 `TauCeti.torusClutchingNumber_mul_two_pi_eq_of_rectangleTrans`. Here the frames agree along
-`s = 0`, so the gluing follows the proof of that lemma with the frames compared along `s = 1`.
-The step that the unitarization only depends on the point and the frame there repeats the one in
-the proof of
-`TauCeti.SmoothTwoForm.Compatible.exists_unitary_isSymplecticFrame_of_isSymplecticFrame`, for two
-maps in place of one.
+`s = 0`, and the gluing is the mirror statement of that lemma.
 
 ## Main results
 
-* `TauCeti.SymplecticForm.maslovIndex_eq_of_mul_eq_mul`: two loops related through homotopies of
-  loops that agree at one end have the same Maslov index.
-* `TauCeti.rectangleTrans_eq_rectangleTrans_of_eqOn_square`,
-  `TauCeti.rectangleTrans_apply_one_eq_apply_zero`: on the unit square, `rectangleTrans` only sees
-  the unit square, and closes up when its two maps do.
 * `TauCeti.SmoothTwoForm.IsSymplecticFrame.maslovIndex_transitionLoop_eq_torusClutchingNumber`:
   the change of frame at the free end has Maslov index the torus clutching number.
 
@@ -94,78 +88,8 @@ open scoped Manifold ContDiff
 
 namespace TauCeti
 
-namespace SymplecticForm
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  {ω₀ : SymplecticForm V}
-
-/-- **Comparing two loops through homotopies of loops.** Let `a` and `a'` be homotopies through
-loops of linear symplectic maps (`a (s, 0) = a (s, 1)`), equal at `s = 0`. If two loops `g` and
-`κ` satisfy `g t ∘ a' (1, t) = a (1, t) ∘ κ t`, they have the same Maslov index. -/
-theorem maslovIndex_eq_of_mul_eq_mul (a a' : C(unitInterval × unitInterval, V →L[ℝ] V))
-    (ha : ∀ p u v, ω₀ (a p u) (a p v) = ω₀ u v) (ha' : ∀ p u v, ω₀ (a' p u) (a' p v) = ω₀ u v)
-    (hper : ∀ s, a (s, 0) = a (s, 1)) (hper' : ∀ s, a' (s, 0) = a' (s, 1))
-    (h₀ : ∀ t, a (0, t) = a' (0, t)) {A B : V →L[ℝ] V} (g : Path A A) (κ : Path B B)
-    (hg : ∀ t u v, ω₀ (g t u) (g t v) = ω₀ u v) (hκ : ∀ t u v, ω₀ (κ t u) (κ t v) = ω₀ u v)
-    (hmul : ∀ t, g t * a' (1, t) = a (1, t) * κ t) :
-    ω₀.maslovIndex g hg = ω₀.maslovIndex κ hκ := by
-  -- The loops `t ↦ a (s, t)` and `t ↦ a' (s, t)`.
-  let α (s : unitInterval) : Path (a (s, 0)) (a (s, 0)) :=
-    ⟨⟨fun t ↦ a (s, t), by fun_prop⟩, rfl, (hper s).symm⟩
-  let α' (s : unitInterval) : Path (a' (s, 0)) (a' (s, 0)) :=
-    ⟨⟨fun t ↦ a' (s, t), by fun_prop⟩, rfl, (hper' s).symm⟩
-  have hα (s : unitInterval) : ∀ t u v, ω₀ (α s t u) (α s t v) = ω₀ u v := fun t ↦ ha (s, t)
-  have hα' (s : unitInterval) : ∀ t u v, ω₀ (α' s t u) (α' s t v) = ω₀ u v := fun t ↦ ha' (s, t)
-  have e₁ := ω₀.maslovIndex_mul g (α' 1) hg (hα' 1)
-  have e₂ := ω₀.maslovIndex_mul (α 1) κ (hα 1) hκ
-  have e₃ : ω₀.maslovIndex (g.mul (α' 1)) (ω₀.apply_path_mul_apply hg (hα' 1)) =
-      ω₀.maslovIndex ((α 1).mul κ) (ω₀.apply_path_mul_apply (hα 1) hκ) :=
-    ω₀.maslovIndex_congr _ _ _ hmul
-  have h₁ : ω₀.maslovIndex (α 0) (hα 0) = ω₀.maslovIndex (α 1) (hα 1) :=
-    ω₀.maslovIndex_eq_of_homotopy (α 0) (α 1) a ha (fun _ ↦ rfl) (fun _ ↦ rfl) hper
-  have h₁' : ω₀.maslovIndex (α' 0) (hα' 0) = ω₀.maslovIndex (α' 1) (hα' 1) :=
-    ω₀.maslovIndex_eq_of_homotopy (α' 0) (α' 1) a' ha' (fun _ ↦ rfl) (fun _ ↦ rfl) hper'
-  have h₂ : ω₀.maslovIndex (α 0) (hα 0) = ω₀.maslovIndex (α' 0) (hα' 0) :=
-    ω₀.maslovIndex_congr _ _ _ h₀
-  omega
-
-end SymplecticForm
-
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-
-omit [TopologicalSpace H] [ChartedSpace H M] [IsManifold I ∞ M] [TopologicalSpace M] in
-/-- On the unit square, the concatenation `rectangleTrans u₁ u₂` of two maps that agree along
-their common edge only depends on their values on the unit square. -/
-theorem rectangleTrans_eq_rectangleTrans_of_eqOn_square {u₁ u₂ v₁ v₂ : ℝ × ℝ → M}
-    (hu : ∀ t, u₁ (1, t) = u₂ (0, t)) (hv : ∀ t, v₁ (1, t) = v₂ (0, t))
-    (h₁ : ∀ z : unitInterval × unitInterval, u₁ (z.1, z.2) = v₁ (z.1, z.2))
-    (h₂ : ∀ z : unitInterval × unitInterval, u₂ (z.1, z.2) = v₂ (z.1, z.2))
-    (z : unitInterval × unitInterval) :
-    rectangleTrans u₁ u₂ (z.1, z.2) = rectangleTrans v₁ v₂ (z.1, z.2) := by
-  by_cases hz : (z.1 : ℝ) ≤ 1 / 2
-  · rw [rectangleTrans_eq_left hu (by simp only; linarith),
-      rectangleTrans_eq_left hv (by simp only; linarith)]
-    exact h₁ (⟨_, Real.smoothTransition.nonneg _, Real.smoothTransition.le_one (3 * z.1)⟩, z.2)
-  · rw [rectangleTrans_eq_right hu (by simp only; linarith),
-      rectangleTrans_eq_right hv (by simp only; linarith)]
-    exact h₂ (⟨_, Real.smoothTransition.nonneg _, Real.smoothTransition.le_one (3 * z.1 - 2)⟩,
-      z.2)
-
-omit [TopologicalSpace H] [ChartedSpace H M] [IsManifold I ∞ M] [TopologicalSpace M] in
-/-- The concatenation `rectangleTrans u₁ u₂` of two maps that agree along their common edge and
-close up in `t` on the unit square closes up in `t` on the unit square. -/
-theorem rectangleTrans_apply_one_eq_apply_zero {u₁ u₂ : ℝ × ℝ → M}
-    (h : ∀ t, u₁ (1, t) = u₂ (0, t)) (h₁ : ∀ s : unitInterval, u₁ (s, 1) = u₁ (s, 0))
-    (h₂ : ∀ s : unitInterval, u₂ (s, 1) = u₂ (s, 0)) (s : unitInterval) :
-    rectangleTrans u₁ u₂ (s, 1) = rectangleTrans u₁ u₂ (s, 0) := by
-  by_cases hs : (s : ℝ) ≤ 1 / 2
-  · rw [rectangleTrans_eq_left h (by simp only; linarith),
-      rectangleTrans_eq_left h (by simp only; linarith)]
-    exact h₁ ⟨_, Real.smoothTransition.nonneg _, Real.smoothTransition.le_one (3 * s)⟩
-  · rw [rectangleTrans_eq_right h (by simp only; linarith),
-      rectangleTrans_eq_right h (by simp only; linarith)]
-    exact h₂ ⟨_, Real.smoothTransition.nonneg _, Real.smoothTransition.le_one (3 * s - 2)⟩
 
 variable {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
@@ -236,40 +160,24 @@ private theorem torusClutchingNumber_mul_two_pi_eq_of_square_frames [FiniteDimen
     (hT y).trans (rectangleTrans_eq_rectangleTrans_of_eqOn_square (z := (y 0, y 1)) hs₁
       (fun t ↦ by simpa using hseamℝ t)
       (fun z ↦ by simp [p, hP, ← unitInterval.coe_symm_eq]) (fun z ↦ by simp [p, hP]))
-  obtain ⟨Ψ, hΨc, hΨ⟩ := exists_frame_rectangleTrans (F := G)
-    (E := J₀.toContinuousComplexStructure.Fiber) hseamℝ hTℝ hΦ hΦ'
-    (k := fun _ ↦ ContinuousLinearEquiv.refl ℂ G) continuous_const fun t v ↦
-      J₀.mk_complexFrame_eq_mk_complexFrame _ _ (by
-        refine ((hmk (z := p (0, t)) (z' := (0, P t)) (Prod.ext hP₀ rfl) v).trans ?_).trans
-          (hmk' (z := (0, P t)) (z' := p (0, t)) (Prod.ext hP₀ rfl : p (0, t) = (0, P t)).symm v)
-        exact TotalSpace.ext (hseam _) (heq_of_eq (hseamφ _ v)))
-  have hβ₁ : P (Real.smoothTransition (3 * 1 - 2)) = 1 := by
-    rw [Real.smoothTransition.one_of_one_le (by norm_num), hP₁]
-  have hβ₀ : P (1 - Real.smoothTransition (3 * 0)) = 1 := by
-    rw [Real.smoothTransition.zero_of_nonpos (by norm_num), sub_zero, hP₁]
-  refine torusClutchingNumber_mul_two_pi_eq_of_frame hΨc (k := k) (fun t v ↦ ?_) (fun s v ↦ ?_)
-    hθ hθk
-  · rw [hΨ, hΨ]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Icc.coe_one, Icc.coe_zero]
-    simp only [show ¬(1 : ℝ) ≤ 1 / 2 by norm_num, show (0 : ℝ) ≤ 1 / 2 by norm_num, ↓reduceIte]
-    refine J₀.mk_complexFrame_eq_mk_complexFrame (G := G) _ _ ?_
-    refine ((hmk' (z := p _) (z' := (1, t)) (Prod.ext hβ₁ (hP t)) v).trans ?_).trans
-      (hmk (z := (1, t)) (z' := p _) (Prod.ext hβ₀ (hP t)).symm _)
+  refine torusClutchingNumber_mul_two_pi_eq_of_rectangleTrans_of_seam hseamℝ hTℝ hΦ hΦ'
+    (fun s _ v ↦ ?_) (fun s _ v ↦ ?_) (fun t v ↦ ?_) (k := k) (fun t v ↦ ?_) hθ hθk
+  · refine J₀.mk_complexFrame_eq_mk_complexFrame (G := G) _ _ ?_
+    refine ((hmk (z := p _) (z' := (P s, 1)) (Prod.ext rfl hP₁) v).trans ?_).trans
+      (hmk (z := (P s, 0)) (z' := p _) (Prod.ext rfl hP₀.symm) _)
+    exact TotalSpace.ext (hu _) (heq_of_eq (hper _ v))
+  · refine J₀.mk_complexFrame_eq_mk_complexFrame (G := G) _ _ ?_
+    refine ((hmk' (z := p _) (z' := (P s, 1)) (Prod.ext rfl hP₁) v).trans ?_).trans
+      (hmk' (z := (P s, 0)) (z' := p _) (Prod.ext rfl hP₀.symm) _)
+    exact TotalSpace.ext (hu' _) (heq_of_eq (hper' _ v))
+  · refine J₀.mk_complexFrame_eq_mk_complexFrame (G := G) _ _ ?_
+    refine ((hmk (z := p (0, t)) (z' := (0, P t)) (Prod.ext hP₀ rfl) v).trans ?_).trans
+      (hmk' (z := (0, P t)) (z' := p (0, t)) (Prod.ext hP₀ rfl : p (0, t) = (0, P t)).symm v)
+    exact TotalSpace.ext (hseam _) (heq_of_eq (hseamφ _ v))
+  · refine J₀.mk_complexFrame_eq_mk_complexFrame (G := G) _ _ ?_
+    refine ((hmk' (z := p (1, t)) (z' := (1, t)) (Prod.ext hP₁ (hP t)) v).trans ?_).trans
+      (hmk (z := (1, t)) (z' := p (1, t)) (Prod.ext hP₁ (hP t)).symm _)
     exact TotalSpace.ext (hend t).symm (heq_of_eq (hk t v))
-  · rw [hΨ, hΨ]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Icc.coe_one, Icc.coe_zero]
-    by_cases hs : (s : ℝ) ≤ 1 / 2
-    · simp only [hs, ↓reduceIte]
-      refine J₀.mk_complexFrame_eq_mk_complexFrame (G := G) _ _ ?_
-      refine ((hmk (z := p _) (z' := (P _, 1)) (Prod.ext rfl hP₁) v).trans ?_).trans
-        (hmk (z := (P _, 0)) (z' := p _) (Prod.ext rfl hP₀.symm) _)
-      exact TotalSpace.ext (hu _) (heq_of_eq (hper _ v))
-    · simp only [hs, ↓reduceIte]
-      refine J₀.mk_complexFrame_eq_mk_complexFrame (G := G) _ _ ?_
-      refine ((hmk' (z := p _) (z' := (P _, 1)) (Prod.ext rfl hP₁) _).trans ?_).trans
-        (hmk' (z := (P _, 0)) (z' := p _) (Prod.ext rfl hP₀.symm) _)
-      exact TotalSpace.ext (hu' _) (heq_of_eq (hper' _ _))
-
 
 namespace SmoothTwoForm
 
@@ -286,7 +194,7 @@ periodic in `t` and equal along the edge `s = 0`. Then the Maslov index of the c
 on `T`, for any almost complex structure `J` tamed by `σ` and any complex model `G`. The frames
 along the edge are `χ (1, ·)` and `χ' (1, ·)`, both read along `t ↦ u (1, t)`. -/
 theorem IsSymplecticFrame.maslovIndex_transitionLoop_eq_torusClutchingNumber
-    [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M] (h : σ.IsNondegenerate)
+    [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M]
     (hJ : σ.Tames J) (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
     [Fact (finrank ℝ E = 2 * finrank ℂ G)] {u u' : ℝ × ℝ → M} {T : C(Fin 2 → unitInterval, M)}
     (hT : ∀ y, T y = rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' ((y 0 : ℝ), (y 1 : ℝ)))
@@ -318,8 +226,9 @@ theorem IsSymplecticFrame.maslovIndex_transitionLoop_eq_torusClutchingNumber
       (χ := fun t ↦ χ (1, t)) (χ' := fun t ↦ χ' (1, t)) (fun v ↦ (hper 1 v).symm)
       fun v ↦ (hper' 1 v).symm
   let G₀ := EuclideanSpace ℂ (Fin (finrank ℝ E / 2))
-  have : Fact (finrank ℝ E = 2 * finrank ℂ G₀) := ⟨h.two_mul_finrank_euclideanSpace (u (0, 0))⟩
-  obtain ⟨J₀, hJ₀⟩ := h.exists_compatible
+  have : Fact (finrank ℝ E = 2 * finrank ℂ G₀) :=
+    ⟨hJ.isNondegenerate.two_mul_finrank_euclideanSpace (u (0, 0))⟩
+  obtain ⟨J₀, hJ₀⟩ := hJ.isNondegenerate.exists_compatible
   have hdim : finrank ℝ G₀ = finrank ℝ W := by
     rw [finrank_real_of_complex, ← (this.out : finrank ℝ E = _)]
     exact (χ (0, 0)).toLinearEquiv.finrank_eq.symm
@@ -338,22 +247,10 @@ theorem IsSymplecticFrame.maslovIndex_transitionLoop_eq_torusClutchingNumber
     hφpt (s, 1) (s, 0) (hu s) (fun v ↦ hper s (eC v)) v
   have hφper' (s : unitInterval) (v : G₀) : φ' (s, 1) v = φ' (s, 0) v :=
     hφpt' (s, 1) (s, 0) (hu' s) (fun v ↦ hper' s (eC v)) v
-  -- The unitarization of the `J₀`-linear part only depends on the point and on the frame there.
-  have hcongr {a b : M} (hab : a = b) (L : G₀ ≃L[ℝ] TangentSpace I a)
-      (L' : G₀ ≃L[ℝ] TangentSpace I b) (hL : ∀ v, L v = L' v) (v : G₀) :
-      (hJ₀.isNondegenerate.symplecticFormAt a).unitarization (J₀.almostComplexStructureAt a)
-          (complexLinearPart (Complex.smulIEquiv G₀).toLinearEquiv.toLinearMap
-            (J₀.almostComplexStructureAt a).toLinearMap L.toLinearMap) v =
-        (hJ₀.isNondegenerate.symplecticFormAt b).unitarization (J₀.almostComplexStructureAt b)
-          (complexLinearPart (Complex.smulIEquiv G₀).toLinearEquiv.toLinearMap
-            (J₀.almostComplexStructureAt b).toLinearMap L'.toLinearMap) v := by
-    subst hab
-    obtain rfl : L = L' := ContinuousLinearEquiv.ext (funext hL)
-    rfl
   have hφseam (t : unitInterval) (v : G₀) : φ (0, t) v = φ' (0, t) v :=
-    (hφf (0, t) v).trans ((hcongr (a := u ((0 : unitInterval), t)) (b := u' ((0 : unitInterval), t))
-      (hseam t) (eC.trans (χ (0, t))) (eC.trans (χ' (0, t))) (fun v ↦ hseamχ t (eC v)) v).trans
-      (hφf' (0, t) v).symm)
+    (hφf (0, t) v).trans ((hJ₀.isNondegenerate.unitarization_complexLinearPart_apply_congr
+      (L := eC.trans (χ (0, t))) (L' := eC.trans (χ' (0, t))) (hseam t)
+      (fun v ↦ hseamχ t (eC v)) v).trans (hφf' (0, t) v).symm)
   -- Along the edge `s = 1` the unitary frames differ by complex-linear maps `k t`.
   have hγφ : IsSymplecticFrame σ (imInnerSymplecticForm G₀) (fun t : unitInterval ↦ u (1, t))
       fun t ↦ φ (1, t) :=
@@ -413,15 +310,18 @@ theorem IsSymplecticFrame.maslovIndex_transitionLoop_eq_torusClutchingNumber
     refine Int.cast_injective (α := ℝ) (mul_right_cancel₀ Real.two_pi_pos.ne' ?_)
     rw [hm, hc]
   · ext w
-    change (χ (s, 0)).symm (φ (s, 0) (eC.symm w)) = (χ (s, 1)).symm (φ (s, 1) (eC.symm w))
+    simp only [a, ContinuousMap.coe_mk, ContinuousLinearEquiv.coe_coe,
+      ContinuousLinearEquiv.trans_apply]
     rw [ContinuousLinearEquiv.symm_apply_eq, ← hper s, ContinuousLinearEquiv.apply_symm_apply,
       hφper]
   · ext w
-    change (χ' (s, 0)).symm (φ' (s, 0) (eC.symm w)) = (χ' (s, 1)).symm (φ' (s, 1) (eC.symm w))
+    simp only [a', ContinuousMap.coe_mk, ContinuousLinearEquiv.coe_coe,
+      ContinuousLinearEquiv.trans_apply]
     rw [ContinuousLinearEquiv.symm_apply_eq, ← hper' s, ContinuousLinearEquiv.apply_symm_apply,
       hφper']
   · ext w
-    change (χ (0, t)).symm (φ (0, t) (eC.symm w)) = (χ' (0, t)).symm (φ' (0, t) (eC.symm w))
+    simp only [a, a', ContinuousMap.coe_mk, ContinuousLinearEquiv.coe_coe,
+      ContinuousLinearEquiv.trans_apply]
     rw [ContinuousLinearEquiv.symm_apply_eq, hseamχ, ContinuousLinearEquiv.apply_symm_apply,
       hφseam]
   · ext w
@@ -435,3 +335,5 @@ theorem IsSymplecticFrame.maslovIndex_transitionLoop_eq_torusClutchingNumber
 end SmoothTwoForm
 
 end TauCeti
+
+end
