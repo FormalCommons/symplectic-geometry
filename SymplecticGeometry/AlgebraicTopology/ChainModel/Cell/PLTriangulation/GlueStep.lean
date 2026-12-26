@@ -138,7 +138,7 @@ theorem map_trans_le
     ((T s).subcomplex t).toComplexOnVertices.toPreAbstractSimplicialComplex.map
         (ψ.trans ρ) ≤
       (S.subcomplex t.val).toComplexOnVertices.toPreAbstractSimplicialComplex := by
-  have hψK := hψ.map_le ψ.injective
+  have hψK := hψ.map_le
   rintro _ ⟨σ, hσ, rfl⟩
   beta_reduce
   rw [PreAbstractSimplicialComplex.mem_faces, mem_toPreAbstractSimplicialComplex,

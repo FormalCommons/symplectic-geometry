@@ -70,6 +70,8 @@ coordinate and the stable set. No nondegeneracy of `c` is needed for this.
 
 * `SymplecticGeometry.flowTransition_neg_mgradient_mem_iff`: a transition of the negative gradient
   flow keeps each point in, and out of, every set that the flow leaves invariant.
+* `SymplecticGeometry.flowTransition_neg_mgradient_mem_orbit`: a transition of the negative
+  gradient flow sends each point to a point of its orbit.
 * `SymplecticGeometry.setOf_flowTransition_neg_mgradient_extChartAt_symm_eventuallyEq`: near `z`,
   a transition of the negative gradient flow carries back a description of an invariant set near
   the point that the flow takes `z` to.
@@ -126,6 +128,19 @@ theorem flowTransition_neg_mgradient_mem_iff {E : Type*} [NormedAddCommGroup E]
     flowTransition (-mgradient 𝓘(ℝ, E) f) h t z y ∈ s ↔ y ∈ s := by
   rw [flowTransition_apply, flowOf_neg_mgradient_eq_negGradientFlow g hf]
   exact hs.flow_apply_mem_iff _
+
+/-- **A transition of the negative gradient flow moves each point along its orbit.** For every
+`h : M → ℝ`, time `t` and base point `z`, the transition `flowTransition (-∇f) h t z` sends each
+point `y` to a point of the orbit of `y` under the negative gradient flow. -/
+theorem flowTransition_neg_mgradient_mem_orbit {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+    [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
+    (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+    {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (h : M → ℝ) (t : ℝ) (z y : M) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    flowTransition (-mgradient 𝓘(ℝ, E) f) h t z y ∈ (negGradientFlow g hf).orbit y := by
+  rw [flowTransition_apply, flowOf_neg_mgradient_eq_negGradientFlow g hf]
+  exact ⟨_, rfl⟩
 
 /-- **A transition of the negative gradient flow sends its base point along the flow.** If the
 negative gradient flow carries `z` to `p` at time `τ`, then for every `h : M → ℝ` the transition

@@ -43,9 +43,8 @@ when `P` is the whole complex. The second case serves a product with a factor ta
 * `OrderedTriangulation.strictMono_restrictProdVertexEmb`: the splitting is strictly increasing.
 * `OrderedTriangulation.restrictProdSimplicialMap_realizationMap`: the map of points `F` is the
   realization of the simplicial map.
-* `OrderedTriangulation.isPLMap_and_e_symm_val_of_restrictProd`: that map of points is piecewise
-  linear, and in barycentric coordinates it pushes the weights forward along the splitting of
-  vertices.
+* `OrderedTriangulation.realizes_of_restrictProd`: the splitting of vertices realizes that map of
+  points, which is therefore piecewise linear.
 
 ## References
 
@@ -216,22 +215,20 @@ theorem restrictProdSimplicialMap_realizationMap (hf : StrictMono f) (hg : Stric
     simp only [← Finsupp.mapDomain_comp, Function.comp_def, coe_restrictProdSimplicialMap,
       restrictProdVertexEmb_apply_snd]
 
-/-- A map `F : C → M₁ × N₁` as in `restrictProdSimplicialMap_realizationMap`, such as the map that
-sends a point of `C` to the pair of its coordinates, is piecewise linear from the restriction of
-`s.prod t` to `P.orderedProdLex Q` to `s'.prod t'`, and in barycentric coordinates it pushes the
-weights of that restriction forward along the splitting of vertices `restrictProdVertexEmb`. -/
-theorem isPLMap_and_e_symm_val_of_restrictProd (hf : StrictMono f) (hg : StrictMono g)
+/-- The splitting of vertices `restrictProdVertexEmb` realizes, from the restriction of
+`s.prod t` to `P.orderedProdLex Q` to `s'.prod t'`, any map `F : C → M₁ × N₁` as in
+`restrictProdSimplicialMap_realizationMap`, such as the map that sends a point of `C` to the pair
+of its coordinates. In particular `F` is piecewise linear (`Realizes.isPLMap`). -/
+theorem realizes_of_restrictProd (hf : StrictMono f) (hg : StrictMono g)
     (hK : ∀ σ : Finset s'.ι, σ.map f ∈ P → σ ∈ s'.K)
     (hL : ∀ σ : Finset t'.ι, σ.map g ∈ Q → σ ∈ t'.K) {F : C → M₁ × N₁}
     (hF₁ : ∀ x, Finsupp.mapDomain f (s'.e.symm (F x).1).val = (s.e.symm x.val.1).val)
     (hF₂ : ∀ x, Finsupp.mapDomain g (t'.e.symm (F x).2).val = (t.e.symm x.val.2).val) :
-    ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).IsPLMap (s'.prod t') F ∧
-      ∀ x : C, ((s'.prod t').e.symm (F x)).val =
-        Finsupp.mapDomain (restrictProdVertexEmb s t f g f' g' hff' hgg')
-          (((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).e.symm x).val :=
-  have h :=
-    restrictProdSimplicialMap_realizationMap s t hPQ hC f' g' hff' hgg' hf hg hK hL hF₁ hF₂
-  ⟨isPLMap_of_realizationMap _ h, e_symm_val_of_realizationMap _ h⟩
+    ((s.prod t).restrict (P.orderedProdLex Q) hPQ C hC).Realizes (s'.prod t')
+      (restrictProdVertexEmb s t f g f' g' hff' hgg') F := by
+  rw [← coe_restrictProdSimplicialMap s t f g f' g' hff' hgg' hf hg hK hL]
+  exact realizes_of_realizationMap _
+    (restrictProdSimplicialMap_realizationMap s t hPQ hC f' g' hff' hgg' hf hg hK hL hF₁ hF₂)
 
 end OrderedTriangulation
 
