@@ -9,6 +9,7 @@ public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import SymplecticGeometry.LinearAlgebra.Symplectic.ImInnerDeviation
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import TauCeti.Analysis.InnerProductSpace.ContinuousFunctionalCalculus
 
@@ -42,6 +43,10 @@ reduces to scalar identities between `a`, `b` and `q`. Since `1 + K` and `B` are
   `σ`.
 * `SymplecticGeometry.apply_imInnerCorrection_apply`: `σ (B v) (B w) = Im ⟪v, w⟫`.
 * `SymplecticGeometry.imInnerCorrection_eq_one`: `B = 1` when `σ` is `Im ⟪·, ·⟫`.
+* `SymplecticGeometry.continuousWithinAt_imInnerCorrection`, with its `ContinuousOn` and
+  `Continuous` forms: `B` depends continuously on `σ`, along a family of alternating forms. The
+  proof applies Mathlib's `ContinuousWithinAt.cfc` to `Q`, whose spectrum stays in a compact
+  interval `[0, C]` near a given form.
 
 ## Implementation notes
 
@@ -308,6 +313,74 @@ theorem imInnerCorrectionEquiv_eq_refl (h₀ : ∀ v w, σ v w = imInnerSymplect
     imInnerCorrectionEquiv h hσ = ContinuousLinearEquiv.refl ℝ F := by
   ext v
   simp [imInnerCorrection_eq_one h h₀]
+
+/-! ### Continuity in the form -/
+
+section Continuity
+
+omit hσ
+
+open Filter Topology
+
+variable {X : Type*} [TopologicalSpace X] {σ : X → F →L[ℝ] F →L[ℝ] ℝ}
+  (h : ∀ x v w, σ x v w + σ x (I • v) (I • w) = 2 * (⟪v, w⟫_ℂ).im) {s : Set X} {x₀ : X}
+
+/-- The operator `Q = imInnerDeviationSq (σ x) (h x)` depends continuously on `x` within `s` at
+`x₀` if `σ` does. -/
+theorem continuousWithinAt_imInnerDeviationSq (hσc : ContinuousWithinAt σ s x₀) :
+    ContinuousWithinAt (fun x ↦ imInnerDeviationSq (σ x) (h x)) s x₀ := by
+  have hK := continuous_imInnerDeviation.continuousAt.comp_continuousWithinAt hσc
+  refine (ContinuousLinearMap.restrictScalarsIsometry ℂ F F ℝ ℝ).isometry.isEmbedding.isInducing
+    |>.continuousWithinAt_iff.2 ?_
+  simp only [Function.comp_def, ContinuousLinearMap.coe_restrictScalarsIsometry,
+    restrictScalars_imInnerDeviationSq]
+  exact (hK.clm_comp hK).neg
+
+/-- If `σ x` is alternating and its part invariant under multiplication by `i` is `Im ⟪·, ·⟫` for
+`x` near `x₀` in `s`, and `σ` is continuous within `s` at `x₀ ∈ s`, then so is the correction
+`x ↦ imInnerCorrection (σ x) (h x)`. -/
+theorem continuousWithinAt_imInnerCorrection (hx₀ : x₀ ∈ s) (hσc : ContinuousWithinAt σ s x₀)
+    (hσ : ∀ᶠ x in 𝓝[s] x₀, ∀ v, σ x v v = 0) :
+    ContinuousWithinAt (fun x ↦ imInnerCorrection (σ x) (h x)) s x₀ := by
+  have hK := continuous_imInnerDeviation.continuousAt.comp_continuousWithinAt hσc
+  have hQ := continuousWithinAt_imInnerDeviationSq h hσc
+  set C := ‖imInnerDeviationSq (σ x₀) (h x₀)‖ + 1
+  have hspec : ∀ᶠ x in 𝓝[s] x₀, spectrum ℝ (imInnerDeviationSq (σ x) (h x)) ⊆ Set.Icc 0 C := by
+    filter_upwards [hσ, hQ.norm.eventually_lt_const (lt_add_one _)] with x hσx hx q hq
+    refine ⟨spectrum_nonneg_of_nonneg (imInnerDeviationSq_nonneg (h x) hσx) hq, ?_⟩
+    exact (le_abs_self q).trans ((spectrum.norm_le_norm_of_mem hq).trans hx.le)
+  have hsa : ∀ᶠ x in 𝓝[s] x₀, IsSelfAdjoint (imInnerDeviationSq (σ x) (h x)) := by
+    filter_upwards [hσ] with x hσx using isSelfAdjoint_imInnerDeviationSq (h x) hσx
+  have hcfc {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Ici 0)) :
+      ContinuousWithinAt (fun x ↦ (cfc f (imInnerDeviationSq (σ x) (h x))).restrictScalars ℝ)
+        s x₀ :=
+    (ContinuousLinearMap.restrictScalarsIsometry ℂ F F ℝ ℝ).continuous.continuousAt
+      |>.comp_continuousWithinAt
+        (hQ.cfc isCompact_Icc f hx₀ hspec hsa (hf.mono Set.Icc_subset_Ici_self))
+  simp only [imInnerCorrection_def]
+  exact (hcfc continuousOn_coeffs.1).add ((hcfc continuousOn_coeffs.2).mul hK)
+
+/-- If `σ` is continuous on `s` and `σ x` is alternating, with `i`-invariant part `Im ⟪·, ·⟫`, for
+every `x ∈ s`, then `x ↦ imInnerCorrection (σ x) (h x)` is continuous on `s`. -/
+theorem continuousOn_imInnerCorrection (hσc : ContinuousOn σ s) (hσ : ∀ x ∈ s, ∀ v, σ x v v = 0) :
+    ContinuousOn (fun x ↦ imInnerCorrection (σ x) (h x)) s := fun x hx ↦
+  continuousWithinAt_imInnerCorrection h hx (hσc x hx) (eventually_nhdsWithin_of_forall hσ)
+
+/-- If `σ` is continuous and `σ x` is alternating, with `i`-invariant part `Im ⟪·, ·⟫`, for every
+`x`, then `x ↦ imInnerCorrection (σ x) (h x)` is continuous. -/
+theorem continuous_imInnerCorrection (hσc : Continuous σ) (hσ : ∀ x v, σ x v v = 0) :
+    Continuous (fun x ↦ imInnerCorrection (σ x) (h x)) := by
+  rw [← continuousOn_univ] at hσc ⊢
+  exact continuousOn_imInnerCorrection h hσc fun x _ ↦ hσ x
+
+/-- If `σ` is continuous and `σ x` is alternating, with `i`-invariant part `Im ⟪·, ·⟫`, for every
+`x`, then the isomorphism `imInnerCorrectionEquiv (h x) (hσ x)`, read in `F →L[ℝ] F`, depends
+continuously on `x`. -/
+theorem continuous_imInnerCorrectionEquiv (hσc : Continuous σ) (hσ : ∀ x v, σ x v v = 0) :
+    Continuous (fun x ↦ (imInnerCorrectionEquiv (h x) (hσ x) : F →L[ℝ] F)) := by
+  simpa only [coe_imInnerCorrectionEquiv] using continuous_imInnerCorrection h hσc hσ
+
+end Continuity
 
 end SymplecticGeometry
 
