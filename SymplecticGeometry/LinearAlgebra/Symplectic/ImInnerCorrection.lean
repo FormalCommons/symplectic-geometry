@@ -142,7 +142,7 @@ function `f`. -/
 theorem commute_imInnerDeviation_restrictScalars_cfc (f : ℝ → ℝ) :
     Commute (imInnerDeviation σ) ((cfc f (imInnerDeviationSq σ h)).restrictScalars ℝ) := by
   refine ContinuousLinearMap.commute_restrictScalars_cfc ?_ f
-  rw [restrictScalars_imInnerDeviationSq]
+  rw [restrictScalars_imInnerDeviationSq, ← ContinuousLinearMap.mul_def]
   exact (Commute.refl _).mul_right (Commute.refl _) |>.neg_right
 
 /-- The operator `B = imInnerCorrection σ h` commutes with `K = imInnerDeviation σ`. -/
@@ -151,7 +151,6 @@ theorem commute_imInnerCorrection_imInnerDeviation :
   rw [imInnerCorrection_def]
   exact ((commute_imInnerDeviation_restrictScalars_cfc h _).symm.add_left
     ((commute_imInnerDeviation_restrictScalars_cfc h _).symm.mul_left (Commute.refl _)))
-
 
 /-- The scalar identities behind `B ∘ B ∘ (1 + K) = 1`, in terms of `ρ = √(1 + q)`,
 `s = √(ρ + 1)` and `t = √2`. -/
