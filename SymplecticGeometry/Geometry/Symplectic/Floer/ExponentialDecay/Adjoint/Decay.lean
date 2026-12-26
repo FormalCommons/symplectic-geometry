@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Analysis.ODE.ReturnMap
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Basic
-public import TauCeti.Analysis.Sobolev.Circle.LinearODE.DeterminantLine
 public import TauCeti.Analysis.Sobolev.Cylinder
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Regularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.PointwiseBound

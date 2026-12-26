@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.ODE.ReturnMap
-public import TauCeti.Analysis.Sobolev.Circle.LinearODE.DeterminantLine
 public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Embedding
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Window

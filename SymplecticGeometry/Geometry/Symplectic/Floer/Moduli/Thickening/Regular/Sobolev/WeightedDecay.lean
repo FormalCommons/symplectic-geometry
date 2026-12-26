@@ -134,8 +134,9 @@ theorem tendstoUniformlyOn_weightedCoeff_atBot [FiniteDimensional ℝ F] {κ : �
     (neg_smul (deriv κ s) (ContinuousLinearMap.fst ℝ F (F × F)))
 
 /-- If the shifted limit loops at `+∞` of the shifts in `[δ, δ + μ]` are nondegenerate, then so
-are the loops `Φ.shiftedLimitLoopAtTop δ - δ' i` for `δ' ∈ [0, μ]`, which is the form of the
-hypothesis of the general decay statements of `Floer/ExponentialDecay/`. -/
+are the loops `Φ.shiftedLimitLoopAtTop δ - δ' i` for `δ' ∈ [0, μ]`. Through
+`isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero` this gives the hypothesis of the
+general decay statements of `Floer/ExponentialDecay/`. -/
 theorem det_shiftedLimitLoopAtTop_sub_smul_ne_zero {δ μ : ℝ}
     (hdet : ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
       (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :
@@ -147,8 +148,9 @@ theorem det_shiftedLimitLoopAtTop_sub_smul_ne_zero {δ μ : ℝ}
     hdet (δ + δ') ⟨by linarith [hδ'.1], by linarith [hδ'.2]⟩
 
 /-- If the shifted limit loops at `-∞` of the shifts in `[δ, δ + μ]` are nondegenerate, then so
-are the loops `Φ.shiftedLimitLoopAtBot δ + δ' i` for `δ' ∈ [0, μ]`, which is the form of the
-hypothesis of the general decay statements of `Floer/ExponentialDecay/`. -/
+are the loops `Φ.shiftedLimitLoopAtBot δ + δ' i` for `δ' ∈ [0, μ]`. Through
+`isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero` this gives the hypothesis of the
+general decay statements of `Floer/ExponentialDecay/`. -/
 theorem det_shiftedLimitLoopAtBot_add_smul_ne_zero {δ μ : ℝ}
     (hdet : ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
       (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :
