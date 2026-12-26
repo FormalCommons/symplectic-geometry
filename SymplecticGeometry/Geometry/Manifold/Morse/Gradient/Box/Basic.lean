@@ -584,8 +584,8 @@ theorem contMDiffAt_read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ,
     {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
     ContMDiffAt 𝓘(ℝ, B.stable × B.unstable) 𝓘(ℝ, E) 2 B.read y := by
   rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
-  exact ((contMDiffOn_symm_of_mem_maximalAtlas B.mem_maximalAtlas).contMDiffAt
-    (B.q.open_target.mem_nhds hy)).comp y B.addL.contDiff.contMDiff.contMDiffAt
+  exact (contMDiffAt_symm_of_mem_maximalAtlas B.mem_maximalAtlas hy).comp y
+    B.addL.contDiff.contMDiff.contMDiffAt
 
 /-- The reading of a box chart is injective on every set that `B.addL` maps into the target of
 the chart `B.q`. -/
