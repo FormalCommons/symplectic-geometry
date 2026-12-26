@@ -78,35 +78,11 @@ theorem IsNeckData.addRoot {t r : Type*} {n : t → T.ι} {p : T.ι → ℕ → 
     (hp' : ∀ a, p' (T.addRootEmb w₁ a) = p a) :
     (T.addRoot w₁).IsNeckData
       (Sum.elim (fun a ↦ T.addRootEmb w₁ (n a)) fun _ ↦ T.addRootEmb w₁ T.root) p'
-      (Sum.elim z z') := by
-  have hm := h.map (T.addRootEmb w₁).injective (T.addRoot_w_addRootEmb w₁) hp'
-  -- a point of `t` and a point of `r` never share a neck
-  have hlev (a : t) : T.addRootEmb w₁ (n a) ≠ T.addRootEmb w₁ T.root :=
-    fun ha ↦ hn a ((T.addRootEmb w₁).injective ha)
-  refine ⟨fun j ν ↦ ?_, ?_, ?_⟩
-  · rintro (_ | ⟨a | a, ha⟩) (_ | ⟨b | b, hb⟩) hab <;>
-      simp only [Option.elim_none, Option.elim_some, Sum.elim_inl, Sum.elim_inr] at hab
-    · rfl
-    · simpa using hm.injective j ν (a₁ := none) (a₂ := some ⟨b, hb⟩) hab
-    · simp only [← hb, Sum.elim_inr, hp'] at hab
-      exact absurd hab.symm (hne b ν)
-    · simpa using hm.injective j ν (a₁ := some ⟨a, ha⟩) (a₂ := none) hab
-    · obtain rfl : a = b := by
-        simpa [Subtype.ext_iff] using
-          hm.injective j ν (a₁ := some ⟨a, ha⟩) (a₂ := some ⟨b, hb⟩) hab
-      rfl
-    · exact absurd (ha.trans hb.symm) (hlev a)
-    · simp only [← ha, Sum.elim_inr, hp'] at hab
-      exact absurd hab (hne a ν)
-    · exact absurd (hb.trans ha.symm) (hlev b)
-    · obtain rfl := hinj ν hab
-      rfl
-  · rintro (a | a)
-    · exact hm.tendsto_centre a
-    · simpa [hp'] using hp
-  · rintro (a | a)
-    · exact hm.tendsto a
-    · simpa using hz' a
+      (Sum.elim z z') :=
+  (h.map (T.addRootEmb w₁).injective (T.addRoot_w_addRootEmb w₁) hp').sum
+    (isNeckData_const hinj (by simpa [hp'] using hne) (by simpa [hp'] using hp)
+      (by simpa using hz'))
+    fun a _ ha ↦ hn a ((T.addRootEmb w₁).injective ha)
 
 /-- **Neck data on the tree with a new root, in the form that the hang theorem takes.** As in
 `IsNeckData.addRoot`, where each level `n a` has the parent `m a` in `T`: in `T.addRoot w₁`, each
