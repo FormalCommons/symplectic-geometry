@@ -71,8 +71,7 @@ variable {X Y : PLCell.{u}}
 namespace Iso
 
 variable (f : X ⟶ Y) (e : X.triangulation.ι ≃ Y.triangulation.ι)
-  (he : ∀ x, (Y.triangulation.e.symm (f x)).val =
-    Finsupp.mapDomain e (X.triangulation.e.symm x).val)
+  (he : X.triangulation.Realizes Y.triangulation e f)
 
 /-- The maps of pairs `PLCell.cylinderProdClosedStratumPairHom` commute with the maps of pairs of
 closed strata of the cylinder `PLCell.Iso.cylinder f e he` and of `f.prod (𝟙 (simplex 1))`: both
