@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame
-import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.ChristoffelMap
 
@@ -26,12 +25,15 @@ section with coordinates `G p` along the vector with coordinates `u p` has coord
 first term is continuous in `p` by `ContMDiffAt.continuousAt_mvfderiv_uncurry_apply`, and `C^n`
 by `ContMDiffAt.contMDiffAt_mvfderiv_uncurry_apply`. The Christoffel map `Γ` of a continuous
 connection is continuous by `CovariantDerivative.continuousAt_bundleChristoffelMap`, and that of
-a `C^n` connection is `C^n` by Tau Ceti's `TauCeti.Manifold.contMDiffOn_bundleChristoffelMap`.
+a `C^n` connection is `C^n` by `CovariantDerivative.contMDiffAt_bundleChristoffelMap_of_leInfty`.
+Both proofs use the same identity near `p₀`, `eventually_family_apply_eq_symm_bundle`.
 
 ## Main results
 
 * `TauCeti.Manifold.covariantDerivative_apply_eq_symm_bundle`: the coordinate formula for the
   covariant derivative of any section differentiable at the point.
+* `CovariantDerivative.eventually_family_apply_eq_symm_bundle`: the coordinate formula for the
+  covariant derivative of a family along a map, at the parameters near a point.
 * `CovariantDerivative.continuousAt_family_apply`: continuity at a point of the parameter.
 * `CovariantDerivative.continuous_family_apply`: continuity in the parameter.
 * `CovariantDerivative.contMDiffAt_family_apply`: `C^n` regularity at a point of the parameter.
@@ -109,6 +111,37 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (cov : CovariantDerivative I F V)
   {X : P → Π y : M, V y} {g : P → M} {v : Π p : P, TangentSpace I (g p)}
 
+omit [FiniteDimensional ℝ E] [T2Space M] in
+/-- **The coordinate formula for the covariant derivative of a family along a map, near a point.**
+Let `X p` be a family of sections of `V` which is jointly `C¹` at `(p₀, g p₀)` as a map
+`P × M → V`, and let `g` be continuous at `p₀`. Write `e` and `eT` for the trivializations of
+`V` and of `TM` at `g p₀`. Then for `p` near `p₀`, `cov (X p) (g p) (v p)` is the point of
+`V (g p)` whose coordinates in `e` are `d(G p)_{g p}(v p) + Γ(G p (g p), u p)`, where
+`G p y = (e ⟨y, X p y⟩).2` are the coordinates of `X p`, `u p = (eT ⟨g p, v p⟩).2` those of
+`v p`, and `Γ` is the Christoffel map of `cov` in the frame of `e` and `b`. -/
+theorem eventually_family_apply_eq_symm_bundle {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ F)
+    {p₀ : P} (hX : ContMDiffAt (J.prod I) (I.prod 𝓘(ℝ, F)) 1
+      (fun q : P × M ↦ TotalSpace.mk' F q.2 (X q.1 q.2)) (p₀, g p₀))
+    (hg : ContinuousAt g p₀) :
+    ∀ᶠ p in 𝓝 p₀, cov (X p) (g p) (v p) =
+      (trivializationAt F V (g p₀)).symm (g p)
+        (mvfderiv I (fun y ↦ (trivializationAt F V (g p₀) (TotalSpace.mk' F y (X p y))).2)
+            (g p) (v p) +
+          bundleChristoffelMap b (trivializationAt E (TangentSpace I : M → Type _) (g p₀))
+            (cov.isCovariantDerivativeOn (s := (trivializationAt F V (g p₀)).baseSet)) (g p)
+            (trivializationAt F V (g p₀) (TotalSpace.mk' F (g p) (X p (g p)))).2
+            (trivializationAt E (TangentSpace I : M → Type _) (g p₀) ⟨g p, v p⟩).2) := by
+  set e := trivializationAt F V (g p₀)
+  set eT := trivializationAt E (TangentSpace I : M → Type _) (g p₀)
+  have he : g p₀ ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' (g p₀)
+  have heT : g p₀ ∈ eT.baseSet := FiberBundle.mem_baseSet_trivializationAt' (g p₀)
+  have hX1 := (contMDiffAt_iff_contMDiffAt_nhds (n := 1) (by simp)).mp hX
+  have hgraph : ContinuousAt (fun p ↦ (p, g p)) p₀ := continuousAt_id.prodMk hg
+  filter_upwards [hg.eventually (e.open_baseSet.mem_nhds he),
+    hg.eventually (eT.open_baseSet.mem_nhds heT), hgraph.eventually hX1] with p hpe hpT hpX
+  exact covariantDerivative_apply_eq_symm_bundle b eT cov.isCovariantDerivativeOn hpe hpT
+    ((hpX.comp (g p) (contMDiffAt_const.prodMk contMDiffAt_id)).mdifferentiableAt one_ne_zero) _
+
 section Continuous
 
 variable [ContMDiffCovariantDerivative cov 0]
@@ -151,14 +184,10 @@ theorem continuousAt_family_apply {p₀ : P}
       bundleChristoffelMap b eT hcov (g p) (G p (g p)) (u p))) p₀ :=
     hg.prodMk (hd.add (((hΓ.comp (x := p₀) hg).clm_apply hGg).clm_apply hu))
   -- Near `p₀`, the covariant derivative is given by the coordinate formula.
-  have hX1 := (contMDiffAt_iff_contMDiffAt_nhds (n := 1) (by simp)).mp hX
   have hnear : ∀ᶠ p in 𝓝 p₀, TotalSpace.mk' F (g p) (cov (X p) (g p) (v p)) =
       TotalSpace.mk' F (g p) (e.symm (g p) (mvfderiv I (G p) (g p) (v p) +
-        bundleChristoffelMap b eT hcov (g p) (G p (g p)) (u p))) := by
-    filter_upwards [hg.eventually (e.open_baseSet.mem_nhds he),
-      hg.eventually (eT.open_baseSet.mem_nhds heT), hgraph.eventually hX1] with p hpe hpT hpX
-    rw [covariantDerivative_apply_eq_symm_bundle b eT hcov hpe hpT
-      ((hpX.comp (g p) (contMDiffAt_const.prodMk contMDiffAt_id)).mdifferentiableAt one_ne_zero)]
+        bundleChristoffelMap b eT hcov (g p) (G p (g p)) (u p))) :=
+    (cov.eventually_family_apply_eq_symm_bundle b hX hg).mono fun p hp ↦ by rw [hp]
   refine ContinuousAt.congr ?_ (hnear.mono fun p hp ↦ hp.symm)
   exact (e.continuousOn_symm.continuousAt (prod_mem_nhds (e.open_baseSet.mem_nhds he)
     univ_mem)).comp (x := p₀) hw
@@ -211,17 +240,8 @@ theorem contMDiffAt_family_apply {p₀ : P}
   -- The three terms of the coordinate formula are `C^n` at `p₀`.
   have hd : ContMDiffAt J 𝓘(ℝ, F) n (fun p ↦ mvfderiv I (G p) (g p) (v p)) p₀ :=
     hG.contMDiffAt_mvfderiv_uncurry_apply hv
-  have hΓ : ContMDiffAt I 𝓘(ℝ, F →L[ℝ] E →L[ℝ] F) n (bundleChristoffelMap b eT hcov) y₀ := by
-    have : ContMDiffCovariantDerivativeOn F n cov.toFun e.baseSet :=
-      cov.contMDiffCovariantDerivativeOn_of_isOpen e.open_baseSet
-    have : IsManifold I (n + 1) M := .of_le (n := ∞) (by
-      rw [show (∞ : ℕ∞ω) = ∞ + 1 by simp]
-      gcongr
-      exact ENat.LEInfty.out)
-    have : ContMDiffVectorBundle n E (TangentSpace I : M → Type _) I :=
-      TangentBundle.contMDiffVectorBundle
-    exact (TauCeti.Manifold.contMDiffOn_bundleChristoffelMap b eT hcov).contMDiffAt
-      ((e.open_baseSet.inter eT.open_baseSet).mem_nhds ⟨he, heT⟩)
+  have hΓ : ContMDiffAt I 𝓘(ℝ, F →L[ℝ] E →L[ℝ] F) n (bundleChristoffelMap b eT hcov) y₀ :=
+    cov.contMDiffAt_bundleChristoffelMap_of_leInfty b e eT he heT
   have hGg : ContMDiffAt J 𝓘(ℝ, F) n (fun p ↦ G p (g p)) p₀ :=
     ContMDiffAt.comp (g := uncurry G) (f := fun p ↦ (p, g p)) p₀ (hG.of_le le_self_add)
       (contMDiffAt_id.prodMk hg)
@@ -229,16 +249,11 @@ theorem contMDiffAt_family_apply {p₀ : P}
       bundleChristoffelMap b eT hcov (g p) (G p (g p)) (u p)) p₀ :=
     hd.add (((hΓ.comp p₀ hg).clm_apply hGg).clm_apply hu)
   -- Near `p₀`, the covariant derivative is given by the coordinate formula.
-  have hX1 := (contMDiffAt_iff_contMDiffAt_nhds (n := 1) (by simp)).mp (hX.of_le le_add_self)
-  have hgraph : ContinuousAt (fun p ↦ (p, g p)) p₀ := continuousAt_id.prodMk hg.continuousAt
   have hnear : ∀ᶠ p in 𝓝 p₀, TotalSpace.mk' F (g p) (cov (X p) (g p) (v p)) =
       TotalSpace.mk' F (g p) (e.symm (g p) (mvfderiv I (G p) (g p) (v p) +
-        bundleChristoffelMap b eT hcov (g p) (G p (g p)) (u p))) := by
-    filter_upwards [hg.continuousAt.eventually (e.open_baseSet.mem_nhds he),
-      hg.continuousAt.eventually (eT.open_baseSet.mem_nhds heT), hgraph.eventually hX1]
-      with p hpe hpT hpX
-    rw [covariantDerivative_apply_eq_symm_bundle b eT hcov hpe hpT
-      ((hpX.comp (g p) (contMDiffAt_const.prodMk contMDiffAt_id)).mdifferentiableAt one_ne_zero)]
+        bundleChristoffelMap b eT hcov (g p) (G p (g p)) (u p))) :=
+    (cov.eventually_family_apply_eq_symm_bundle b (hX.of_le le_add_self) hg.continuousAt).mono
+      fun p hp ↦ by rw [hp]
   refine ContMDiffAt.congr_of_eventuallyEq ?_ hnear
   refine contMDiffAt_totalSpace_iff.mpr ⟨hg, hw.congr_of_eventuallyEq ?_⟩
   filter_upwards [hg.continuousAt.eventually (e.open_baseSet.mem_nhds he)] with p hp
