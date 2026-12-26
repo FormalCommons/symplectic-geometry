@@ -25,15 +25,13 @@ operator is `D = ∂ₛ + i ∂ₜ + B`. Let `x = (ξ, ξ_s, ξ_t)` be an elemen
 This file shows that the value `ξ`, reflected to `y (s, t) = ξ (-s, t)`, is a weak annihilator of
 the reflected adjoint field `SymplecticGeometry.Floer.reflectedAdjointCoeff a`: for every test
 section `ζ` of the cylinder, `∫ Re ⟪y, a† (jet ζ)⟫ = 0` over the strip. Together with
-`y ∈ Lᵖ`, this is the hypothesis of
+`y ∈ Lᵖ` (`TauCeti.StripSobolev.memLp_fst_apply_neg_fst`), this is the hypothesis of
 `SymplecticGeometry.Floer.exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero`
-(for `p > 1`), which then gives `y`, hence `ξ`, a smooth periodic representative when `B` is
-smooth.
+(for `1 < p < ∞`, when `a` has period one in `t` and `B` is smooth), which then gives `y`, hence
+`ξ`, a smooth periodic representative.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.memLp_fst_apply_neg_fst`: the reflected value of an `Lᵖ` jet is in
-  `Lᵖ`.
 * `SymplecticGeometry.Floer.integral_re_inner_reflectedAdjointCoeff_eq_zero_of_jetOperator_eq_zero`:
   the reflected value of a kernel element in `W^{1,p}` annihilates the reflected adjoint field.
 
@@ -69,12 +67,6 @@ open scoped ENNReal
 
 namespace SymplecticGeometry.Floer
 
-/-- The value component of an `Lᵖ` jet on the strip, reflected in `s`, is in `Lᵖ`. -/
-theorem memLp_fst_apply_neg_fst {V : Type*} [NormedAddCommGroup V] {p : ℝ≥0∞}
-    (x : Lp (V × V × V) p stripMeasure) :
-    MemLp (fun z : ℝ × ℝ ↦ (x (-z.1, z.2)).1) p stripMeasure :=
-  ((Lp.memLp x).comp_measurePreserving StripSobolev.measurePreserving_neg_fst_strip).fst
-
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
 /-- The pointwise identity behind the reflected weak form: for vectors `v, b, c, w, w_s, w_t` and
@@ -84,9 +76,7 @@ private theorem re_inner_neg_add_smul_add_realAdjoint (A : F →L[ℝ] F) (v b c
     (inner ℂ v (-ws + I • wt + realAdjoint A w)).re =
       (inner ℂ (A v + b + I • c) w).re - ((inner ℂ b w).re + (inner ℂ v ws).re) +
         ((inner ℂ c (I • w)).re + (inner ℂ v (I • wt)).re) := by
-  have hA : (inner ℂ v (realAdjoint A w)).re = (inner ℂ (A v) w).re := by
-    rw [← inner_conj_symm, conj_re, ContinuousLinearMap.re_inner_realAdjoint_apply,
-      ← inner_conj_symm, conj_re]
+  have hA := ContinuousLinearMap.re_inner_apply_realAdjoint A v w
   simp only [inner_add_right, inner_add_left, inner_neg_right, inner_smul_right, inner_smul_left,
     add_re, neg_re, neg_im, mul_re, I_re, I_im, conj_I] at hA ⊢
   linarith

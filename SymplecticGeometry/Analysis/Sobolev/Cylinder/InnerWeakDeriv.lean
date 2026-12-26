@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Analysis.Sobolev.Cylinder
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import TauCeti.MeasureTheory.Function.Holder
 
