@@ -197,7 +197,7 @@ theorem exists_isSymplecticFrame_cylinderUnitaryNormalization
     (contMDiff_cylinderUnitaryNormalization e hΦ₀ (fun z ↦ (hinv z).bijective.1) hI)
   exact ⟨max R₁ (-R₂), SmoothTwoForm.isSymplecticFrame_unitaryNormalizationAt σ.tames e
     (p := fun z : {z : ℝ × ℝ // max R₁ (-R₂) ≤ |z.1|} ↦ (x.flowLine i).curve z.val.1)
-    (fun z ↦ hinv z) (fun z ↦ hI z) (fun z ↦ hcomp z.val.1 z.property)
+    (fun z ↦ hinv z) (fun z ↦ hI z) (fun z ↦ (hcomp z.val.1 z.property).invariant)
     (hjoint.continuous.comp (continuous_subtypeVal.prodMap continuous_id))⟩
 
 end ThickenedTrajectory

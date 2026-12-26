@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.EndDecay
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Unitary
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Comp
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.UnitaryNormalization
@@ -43,9 +44,10 @@ of the tangent bundle given by the normalized frame on `w` are `K (t, v (s, t))`
   the limit along any filter `l` of times, when the frame has the form above near the points
   `(s, t)` for `s` far out along `l`.
 * `exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atTop` and `_atBot`: the
-  limits at `+∞` and `-∞`, from the data at the ends in the form of
-  `exists_complexFrame_eventually_eq_apply_loopChart`, in the form of the fields
-  `exists_tendsto_atTop'` and `exists_tendsto_atBot'` of `CylinderFrame`.
+  limits at `+∞` and `-∞`, in the form of the fields `exists_tendsto_atTop'` and
+  `exists_tendsto_atBot'` of `CylinderFrame`, from chart data at the end
+  (`IsLoopChartAtTop`, `IsLoopChartAtBot` in `Sobolev/EndDecay.lean`) and a map `G` as
+  `exists_complexFrame_eventually_eq_apply_loopChart` returns them.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -150,94 +152,89 @@ theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization {l 
     exact SmoothTwoForm.Tames.unitaryNormalizationAt_congr rfl hJz _ _ e huz hΦz
   rw [hN, huz]
 
-/-- **The limit at `+∞` of the unitary normalization.** Let `κ`, `G`, `ρ` be as in
-`exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization`, for the orbit of the
-positive end of the cylinder and the structure of its vertex. Let `v` be differentiable on
-`s > a`, with `x.cylinderMap i (s, t) = κ (t, v (s, t))` and
-`‖v (s, t)‖ + ‖Dv (s, t)‖ ≤ C exp (-κ' s)` there, for some `κ' > 0`, and let
-`Φ₀ (s, t) = G (t, v (s, t))` for `s ≥ S`. Then the unitary normalization of `Φ₀` along the
-cylinder tends at `+∞` to a loop of unitary frames along the orbit, as the field
+/-- **The limit at `+∞` of the unitary normalization.** Let `ρ`, `ψ'`, `κ`, `a`, `v` be chart
+data at the positive end of the cylinder (`IsLoopChartAtTop`), and let `G`, `ρ' > 0` be as in
+`exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization` on `univ ×ˢ ball 0 ρ'`,
+for the structure of the vertex of that end, with `G` of period one in `t` and, for `s ≥ S`,
+`‖v (s, t)‖ < ρ'` and `Φ₀ (s, t) = G (t, v (s, t))`: the end data that
+`exists_complexFrame_eventually_eq_apply_loopChart` gives. Then the unitary normalization of `Φ₀`
+along the cylinder tends at `+∞` to a loop of unitary frames along the orbit, as the field
 `exists_tendsto_atTop'` of `CylinderFrame` asks. -/
-theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atTop {ρ : ℝ}
-    (hρ : 0 < ρ) {κ : ℝ × F → M} (hκγ : ∀ t, κ (t, 0) = (x.orbit i.succ).2.val t)
-    (hκper : ∀ t y, κ (t + 1, y) = κ (t, y))
-    {G : ℝ × F → F →L[ℝ] E} (hGinv : ∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ, (G p).IsInvertible)
+theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atTop
+    [FiniteDimensional ℂ F] {ρ : ℝ} {ψ' : ℝ → F →L[ℝ] E} {κ : ℝ × F → M} {a : ℝ}
+    {v : ℝ × ℝ → F} (h : x.IsLoopChartAtTop i ρ ψ' κ a v) {S ρ' : ℝ} (hρ' : 0 < ρ')
+    {G : ℝ × F → F →L[ℝ] E} (hGinv : ∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', (G p).IsInvertible)
     (hGsm : ∀ w, ContMDiffOn 𝓘(ℝ, ℝ × F) I.tangent (⊤ : ℕ∞)
-      (fun p ↦ (⟨κ p, G p w⟩ : TangentBundle I M)) (univ ×ˢ Metric.ball 0 ρ))
+      (fun p ↦ (⟨κ p, G p w⟩ : TangentBundle I M)) (univ ×ˢ Metric.ball 0 ρ'))
     (hGper : ∀ t y, G (t + 1, y) = G (t, y))
-    (hGJ : ∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ, ∀ w,
+    (hGJ : ∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', ∀ w,
       G p (Complex.I • w) = σ.vertexJ (x.orbit i.succ).1 (κ p) (G p w))
-    {a : ℝ} {v : ℝ × ℝ → F} (hv : DifferentiableOn ℝ v (Ioi a ×ˢ univ))
-    (hu : ∀ s > a, ∀ t, x.cylinderMap i (s, t) = κ (t, v (s, t)))
-    (hdecay : ∃ κ' > 0, ∃ C, ∀ s > a, ∀ t,
-      ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ ≤ C * Real.exp (-(κ' * s)))
-    {S : ℝ} (hΦ₀ : ∀ s ≥ S, ∀ t, Φ₀ (s, t) = G (t, v (s, t))) :
+    (hΦ₀ : ∀ s ≥ S, ∀ t, ‖v (s, t)‖ < ρ' ∧ Φ₀ (s, t) = G (t, v (s, t))) :
     ∃ ψ : ℝ → F →L[ℝ] E,
       IsUnitaryLoopFrame ω (σ.vertexJ (x.orbit i.succ).1) (x.orbit i.succ).2.val ψ ∧
       ∀ w : F, TendstoLoopC1 I.tangent
         (fun z ↦ (⟨x.cylinderMap i z, x.cylinderUnitaryNormalization i e Φ₀ z w⟩ :
           TangentBundle I M))
         (fun t ↦ ⟨(x.orbit i.succ).2.val t, ψ t w⟩) atTop := by
-  obtain ⟨κ', hκ', C, hC⟩ := hdecay
+  obtain ⟨κ', hκ', C, hC⟩ := h.exists_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp
   obtain ⟨b, hb⟩ := eventually_atTop.1 (x.eventually_J_curve_eq_atTop i)
+  have hv : DifferentiableOn ℝ v (Ioi a ×ˢ univ) := h.contDiffOn.differentiableOn (by simp)
   refine exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization e
-    (fun t ↦ (hκγ (t + 1)).symm.trans ((hκper t 0).trans (hκγ t))) hρ hκγ hGinv hGsm
-    (fun t ↦ hGper t 0) hGJ (v := v) (fun ε hε ↦ ?_) ?_
+    (fun t ↦ (h.apply_zero (t + 1)).symm.trans ((h.periodic t 0).trans (h.apply_zero t))) hρ'
+    h.apply_zero hGinv hGsm (fun t ↦ hGper t 0) hGJ (v := v) (fun ε hε ↦ ?_) ?_
   · have hlim : Tendsto (fun s ↦ C * Real.exp (-(κ' * s))) atTop (𝓝 0) := by
       simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.comp
         (tendsto_id.const_mul_atTop hκ')).const_mul C)
     filter_upwards [hlim.eventually (gt_mem_nhds hε), eventually_gt_atTop a] with s hs hsa t
     exact ⟨hv.differentiableAt (prod_mem_nhds (Ioi_mem_nhds hsa) univ_mem),
-      (hC s hsa t).trans_lt hs⟩
+      ((hC s hsa t).trans' (le_add_of_nonneg_right (by positivity))).trans_lt hs⟩
   · filter_upwards [eventually_gt_atTop (max (max a b) S)] with s hs t
     filter_upwards [(isOpen_lt continuous_const continuous_fst).mem_nhds
       (show max (max a b) S < ((s, t) : ℝ × ℝ).1 from hs)] with ⟨s', t'⟩ hs'
     simp only [max_lt_iff] at hs'
-    exact ⟨hb s' hs'.1.2.le, hu s' hs'.1.1 t', hΦ₀ s' hs'.2.le t'⟩
+    exact ⟨hb s' hs'.1.2.le, h.cylinderMap_eq s' hs'.1.1 t', (hΦ₀ s' hs'.2.le t').2⟩
 
-/-- **The limit at `-∞` of the unitary normalization.** Let `κ`, `G`, `ρ` be as in
-`exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization`, for the orbit of the
-negative end of the cylinder and the structure of its vertex. Let `v` be differentiable on
-`s < a`, with `x.cylinderMap i (s, t) = κ (t, v (s, t))` and
-`‖v (s, t)‖ + ‖Dv (s, t)‖ ≤ C exp (κ' s)` there, for some `κ' > 0`, and let
-`Φ₀ (s, t) = G (t, v (s, t))` for `s ≤ -S`. Then the unitary normalization of `Φ₀` along the
-cylinder tends at `-∞` to a loop of unitary frames along the orbit, as the field
+/-- **The limit at `-∞` of the unitary normalization.** Let `ρ`, `ψ'`, `κ`, `a`, `v` be chart
+data at the negative end of the cylinder (`IsLoopChartAtBot`), and let `G`, `ρ' > 0` be as in
+`exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization` on `univ ×ˢ ball 0 ρ'`,
+for the structure of the vertex of that end, with `G` of period one in `t` and, for `s ≤ -S`,
+`‖v (s, t)‖ < ρ'` and `Φ₀ (s, t) = G (t, v (s, t))`: the end data that
+`exists_complexFrame_eventually_eq_apply_loopChart` gives. Then the unitary normalization of `Φ₀`
+along the cylinder tends at `-∞` to a loop of unitary frames along the orbit, as the field
 `exists_tendsto_atBot'` of `CylinderFrame` asks. -/
-theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atBot {ρ : ℝ}
-    (hρ : 0 < ρ) {κ : ℝ × F → M} (hκγ : ∀ t, κ (t, 0) = (x.orbit i.castSucc).2.val t)
-    (hκper : ∀ t y, κ (t + 1, y) = κ (t, y))
-    {G : ℝ × F → F →L[ℝ] E} (hGinv : ∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ, (G p).IsInvertible)
+theorem exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atBot
+    [FiniteDimensional ℂ F] {ρ : ℝ} {ψ' : ℝ → F →L[ℝ] E} {κ : ℝ × F → M} {a : ℝ}
+    {v : ℝ × ℝ → F} (h : x.IsLoopChartAtBot i ρ ψ' κ a v) {S ρ' : ℝ} (hρ' : 0 < ρ')
+    {G : ℝ × F → F →L[ℝ] E} (hGinv : ∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', (G p).IsInvertible)
     (hGsm : ∀ w, ContMDiffOn 𝓘(ℝ, ℝ × F) I.tangent (⊤ : ℕ∞)
-      (fun p ↦ (⟨κ p, G p w⟩ : TangentBundle I M)) (univ ×ˢ Metric.ball 0 ρ))
+      (fun p ↦ (⟨κ p, G p w⟩ : TangentBundle I M)) (univ ×ˢ Metric.ball 0 ρ'))
     (hGper : ∀ t y, G (t + 1, y) = G (t, y))
-    (hGJ : ∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ, ∀ w,
+    (hGJ : ∀ p ∈ univ ×ˢ Metric.ball (0 : F) ρ', ∀ w,
       G p (Complex.I • w) = σ.vertexJ (x.orbit i.castSucc).1 (κ p) (G p w))
-    {a : ℝ} {v : ℝ × ℝ → F} (hv : DifferentiableOn ℝ v (Iio a ×ˢ univ))
-    (hu : ∀ s < a, ∀ t, x.cylinderMap i (s, t) = κ (t, v (s, t)))
-    (hdecay : ∃ κ' > 0, ∃ C, ∀ s < a, ∀ t,
-      ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ ≤ C * Real.exp (κ' * s))
-    {S : ℝ} (hΦ₀ : ∀ s ≤ -S, ∀ t, Φ₀ (s, t) = G (t, v (s, t))) :
+    (hΦ₀ : ∀ s ≤ -S, ∀ t, ‖v (s, t)‖ < ρ' ∧ Φ₀ (s, t) = G (t, v (s, t))) :
     ∃ ψ : ℝ → F →L[ℝ] E,
       IsUnitaryLoopFrame ω (σ.vertexJ (x.orbit i.castSucc).1) (x.orbit i.castSucc).2.val ψ ∧
       ∀ w : F, TendstoLoopC1 I.tangent
         (fun z ↦ (⟨x.cylinderMap i z, x.cylinderUnitaryNormalization i e Φ₀ z w⟩ :
           TangentBundle I M))
         (fun t ↦ ⟨(x.orbit i.castSucc).2.val t, ψ t w⟩) atBot := by
-  obtain ⟨κ', hκ', C, hC⟩ := hdecay
+  obtain ⟨κ', hκ', C, hC⟩ := h.exists_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp
   obtain ⟨b, hb⟩ := eventually_atBot.1 (x.eventually_J_curve_eq_atBot i)
+  have hv : DifferentiableOn ℝ v (Iio a ×ˢ univ) := h.contDiffOn.differentiableOn (by simp)
   refine exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization e
-    (fun t ↦ (hκγ (t + 1)).symm.trans ((hκper t 0).trans (hκγ t))) hρ hκγ hGinv hGsm
-    (fun t ↦ hGper t 0) hGJ (v := v) (fun ε hε ↦ ?_) ?_
+    (fun t ↦ (h.apply_zero (t + 1)).symm.trans ((h.periodic t 0).trans (h.apply_zero t))) hρ'
+    h.apply_zero hGinv hGsm (fun t ↦ hGper t 0) hGJ (v := v) (fun ε hε ↦ ?_) ?_
   · have hlim : Tendsto (fun s ↦ C * Real.exp (κ' * s)) atBot (𝓝 0) := by
       simpa using ((Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atBot hκ')).const_mul C)
     filter_upwards [hlim.eventually (gt_mem_nhds hε), eventually_lt_atBot a] with s hs hsa t
     exact ⟨hv.differentiableAt (prod_mem_nhds (Iio_mem_nhds hsa) univ_mem),
-      (hC s hsa t).trans_lt hs⟩
+      ((hC s hsa t).trans' (le_add_of_nonneg_right (by positivity))).trans_lt hs⟩
   · filter_upwards [eventually_lt_atBot (min (min a b) (-S))] with s hs t
     filter_upwards [(isOpen_lt continuous_fst continuous_const).mem_nhds
       (show ((s, t) : ℝ × ℝ).1 < min (min a b) (-S) from hs)] with ⟨s', t'⟩ hs'
     simp only [lt_min_iff] at hs'
-    exact ⟨hb s' hs'.1.2.le, hu s' hs'.1.1 t', hΦ₀ s' hs'.2.le t'⟩
+    exact ⟨hb s' hs'.1.2.le, h.cylinderMap_eq s' hs'.1.1 t', (hΦ₀ s' hs'.2.le t').2⟩
+
 
 end ThickenedTrajectory
 

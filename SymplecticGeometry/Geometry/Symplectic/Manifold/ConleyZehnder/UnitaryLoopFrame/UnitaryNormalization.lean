@@ -80,7 +80,7 @@ theorem isUnitaryLoopFrame_unitaryNormalizationAt {ω : SmoothTwoForm I M}
       apply_I_smul := fun t v ↦ hJ.tames.unitaryNormalizationAt_I_smul e _ _ v
       isSymplecticFrame := SmoothTwoForm.isSymplecticFrame_unitaryNormalizationAt
         (J := fun _ : Unit ↦ J) (p := fun _ ↦ ()) (fun _ ↦ hJ.tames) e hinv (fun t ↦ hI t)
-        (fun _ ↦ hJ)
+        (fun _ ↦ hJ.invariant)
         (Bundle.contMDiff_totalSpace_mk_apply_of_contMDiff (IB := I) (F := E)
           (V := TangentSpace I) (G := F) (f := γ)
           (L := fun t ↦ hJ.tames.unitaryNormalizationAt e (γ t) (Φ₀ t)) hsm').continuous }

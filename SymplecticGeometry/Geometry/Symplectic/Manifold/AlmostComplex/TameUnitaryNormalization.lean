@@ -81,8 +81,8 @@ square root of the real part of the Hermitian product.
 * `TauCeti.SmoothTwoForm.contMDiffWithinAt_unitaryNormalizationAt`,
   `TauCeti.SmoothTwoForm.contMDiffOn_unitaryNormalizationAt`: the same for the unitary
   normalization of a family `Φ₀ y`, within a set at a point and on a set.
-* `TauCeti.SmoothTwoForm.isSymplecticFrame_unitaryNormalizationAt`: where the structures are
-  compatible with `ω`, the unitary normalizations of a family of invertible complex-linear maps
+* `TauCeti.SmoothTwoForm.isSymplecticFrame_unitaryNormalizationAt`: where the structures
+  preserve `ω`, the unitary normalizations of a family of invertible complex-linear maps
   form a symplectic frame for `Im ⟪·, ·⟫`, once they are jointly continuous into the tangent bundle.
 
 ## References
@@ -439,10 +439,10 @@ theorem contMDiffOn_unitaryNormalizationAt (hτ : ∀ p, ω.Tames (J p))
   fun y hy ↦ contMDiffWithinAt_unitaryNormalizationAt hτ e (hJ y hy) (fun w ↦ hΦ w y hy)
     (hinj y hy) (hΦ₀ y hy) v
 
-/-- **The unitary normalizations form a symplectic frame where the structures are compatible.**
+/-- **The unitary normalizations form a symplectic frame where the structures preserve `ω`.**
 Let `J p` be smooth almost complex structures, each tamed by `ω`, and `Φ₀ y : F → E` invertible
 real-linear maps, read as maps into the tangent spaces at `f y`, with
-`Φ₀ y (i • v) = J (p y) (f y) (Φ₀ y v)`. If each `J (p y)` is compatible with `ω` and the unitary
+`Φ₀ y (i • v) = J (p y) (f y) (Φ₀ y v)`. If each `J (p y)` preserves `ω` and the unitary
 normalizations `Φ y` (`Tames.unitaryNormalizationAt` of `Φ₀ y` for `J (p y)` at `f y`) are jointly
 continuous into the tangent bundle, then the `Φ y` form a symplectic frame along `f` for the
 symplectic form `Im ⟪·, ·⟫` of `F`. -/
@@ -450,7 +450,7 @@ theorem isSymplecticFrame_unitaryNormalizationAt (hτ : ∀ p, ω.Tames (J p))
     (e : OrthonormalBasis ι ℂ F) {Y : Type*} [TopologicalSpace Y] {p : Y → P} {f : Y → M}
     {Φ₀ : Y → F →L[ℝ] E} (hinv : ∀ y, (Φ₀ y).IsInvertible)
     (hΦ₀ : ∀ y v, Φ₀ y (Complex.I • v) = J (p y) (f y) (Φ₀ y v))
-    (hcomp : ∀ y, ω.Compatible (J (p y)))
+    (hJinv : ∀ y, ω.Invariant (J (p y)))
     (hcont : Continuous fun z : Y × F ↦
       (⟨f z.1, (hτ (p z.1)).unitaryNormalizationAt e (f z.1) (Φ₀ z.1) z.2⟩ : TangentBundle I M)) :
     IsSymplecticFrame ω (imInnerSymplecticForm F) f fun y ↦
@@ -467,7 +467,7 @@ theorem isSymplecticFrame_unitaryNormalizationAt (hτ : ∀ p, ω.Tames (J p))
       (ContinuousLinearMap.IsInvertible.toContinuousLinearEquiv_apply _ v)
       (ContinuousLinearMap.IsInvertible.toContinuousLinearEquiv_apply _ w)).trans
       ((hτ (p y)).eval₂_unitaryNormalizationAt_of_invariant e (hinv y).bijective.1 (hΦ₀ y)
-        (invariant_iff.1 (hcomp y).invariant _) v w)
+        (invariant_iff.1 (hJinv y) _) v w)
 
 end TauCeti.SmoothTwoForm
 
