@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Geometry.Manifold.Morse.Index
+import SymplecticGeometry.Algebra.Order.Archimedean.Basic
 import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.BoundaryData
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
@@ -183,31 +184,19 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_e
     intro x hx hxt
     have hΨu : ∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) = B.read (Ψ u x) :=
       fun u hu ↦ hΨ u x hu.1 fun v hv ↦ hxt v ⟨hv.1, hv.2.trans hu.2⟩
-    -- The box chart reads both sides to `φ u (B.read x)`; induction on the unit steps of time.
-    have hn : ∀ n : ℕ, ∀ u ∈ Icc 0 t, u ≤ n → Φ u x = Ψ u x := by
-      intro n
-      induction n with
-      | zero =>
-        intro u hu hu0
-        obtain rfl : u = 0 := le_antisymm (by simpa using hu0) hu.1
-        apply B.addL_injective
-        rw [hδ₁ 0 ⟨by norm_num, by norm_num⟩ x hx, hΨu 0 hu, B.apply_read (hδt (hxt 0 hu))]
-      | succ n ih =>
-        intro u hu hun
-        rcases le_or_gt u n with h | h
-        · exact ih u hu h
-        have hnt : (n : ℝ) ∈ Icc 0 t := ⟨n.cast_nonneg, h.le.trans hu.2⟩
-        have hw := hxt n hnt
-        rw [← ih n hnt le_rfl] at hw
-        have hs : u - n ∈ Icc (-1 : ℝ) 1 := by
-          push_cast at hun
-          constructor <;> linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
-        have hsplit : Φ u x = Φ (u - n) (Φ n x) := by
-          rw [← hδΦ.map_add _ _ x hx hw, sub_add_cancel]
-        apply B.addL_injective
-        rw [hsplit, hδ₁ _ hs _ hw, ih n hnt le_rfl, ← hΨu n hnt, ← Flow.map_add, sub_add_cancel,
-          hΨu u hu, B.apply_read (hδt (hxt u hu))]
-    exact fun u hu ↦ hn ⌈u⌉₊ u hu (Nat.le_ceil u)
+    -- The box chart reads both sides to `φ u (B.read x)`; induction on steps of time at most `1`.
+    refine forall_mem_Icc_of_step one_pos ?_ fun u hu0 v hv hut ih ↦ ?_
+    · apply B.addL_injective
+      have h0 : (0 : ℝ) ∈ Icc 0 t := ⟨le_rfl, (le_max_right _ _).trans ht⟩
+      rw [hδ₁ 0 ⟨by norm_num, by norm_num⟩ x hx, hΨu 0 h0, B.apply_read (hδt (hxt 0 h0))]
+    · have hu : u ∈ Icc 0 t := ⟨hu0, le_of_add_le_of_nonneg_left hut hv.1.le⟩
+      have hvu : v + u ∈ Icc 0 t := ⟨add_nonneg hv.1.le hu0, by rwa [add_comm]⟩
+      have hw := hxt u hu
+      rw [← ih] at hw
+      have hs : v ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hv.1], hv.2⟩
+      apply B.addL_injective
+      rw [hδΦ.map_add _ _ x hx hw, hδ₁ _ hs _ hw, ih, ← hΨu u hu, ← Flow.map_add, hΨu _ hvu,
+        B.apply_read (hδt (hxt _ hvu))]
   have ht0 : t ∈ Icc 0 t := ⟨(le_max_right _ _).trans ht, le_rfl⟩
   have hpt' : ∀ u ∈ Icc 0 t,
       Φ u p ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ :=
