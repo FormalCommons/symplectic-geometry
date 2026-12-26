@@ -67,6 +67,17 @@ chart, so Tau Ceti's description of the tangent cone of a regular level set appl
 (`TauCeti.span_mtangentConeAt_eq_ker_of_eventuallyEq`). Dually for the carried unstable
 coordinate and the stable set. No nondegeneracy of `c` is needed for this.
 
+Both coordinates of the box, carried by the transition `flowTransition (-∇f) h s z` for any
+time `s` from `z` to a point of the box and read in the extended chart at `z`, make up the
+map `B.carriedBoxCoord h s z`. It is `C¹` at the point of `z`, so Lipschitz near that point
+(`ContDiffAt.exists_lipschitzOnWith`). The gluing through several boxes uses it for the box on
+either side of a level (`ParamChainNear/LevelNormal/Basic.lean`).
+
+## Main definitions
+
+* `SymplecticGeometry.NegGradientBoxChart.carriedBoxCoord`: both coordinates of the box, carried
+  by a transition and read in the extended chart at `z`.
+
 ## Main results
 
 * `SymplecticGeometry.setOf_flowTransition_neg_mgradient_extChartAt_symm_eventuallyEq`: near `z`,
@@ -92,6 +103,9 @@ coordinate and the stable set. No nondegeneracy of `c` is needed for this.
 * `NegGradientBoxChart.contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm`:
   both coordinates of the box, carried by a transition to any point of the chart, are `C¹`
   together at the point of `z`.
+* `NegGradientBoxChart.contDiffAt_carriedBoxCoord`: the carried box coordinates are `C¹` at the
+  point of `z`.
+* `NegGradientBoxChart.exists_norm_carriedBoxCoord_sub_le`: they are Lipschitz near that point.
 * `NegGradientBoxChart.ker_fderiv_readStable_flowTransition_extChartAt_symm`: the kernel of the
   derivative of the carried stable coordinate is the tangent space of the unstable set at `z`.
 * `NegGradientBoxChart.ker_fderiv_readUnstable_flowTransition_extChartAt_symm`: the kernel of the
@@ -256,6 +270,54 @@ theorem contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm
     (by rw [flowOf_neg_mgradient_eq_negGradientFlow g hf, hz])
     ((B.contMDiffAt_readStable (B.read_mem_source hy)).prodMk_space
       (B.contMDiffAt_readUnstable (B.read_mem_source hy))) h
+
+/-- **The carried box coordinates of one box.** Read at a point `x` of the extended chart at `z`:
+the stable and the unstable coordinates of the box chart `B` at the point that the transition
+`flowTransition (-∇f) h s z` takes `x` to. The gradient is taken in `g`. On a broken
+trajectory, `s` is the time from `z` to the box when `z` comes before it, and minus the time from
+the box to `z` when `z` comes after it. -/
+noncomputable def carriedBoxCoord (h : M → ℝ) (s : ℝ) (z : M) (x : E) :
+    B.stable × B.unstable :=
+  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  (B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h s z ((extChartAt 𝓘(ℝ, E) z).symm x)),
+    B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h s z
+      ((extChartAt 𝓘(ℝ, E) z).symm x)))
+
+theorem carriedBoxCoord_def (h : M → ℝ) (s : ℝ) (z : M) :
+    B.carriedBoxCoord h s z = fun x ↦
+      letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h s z
+          ((extChartAt 𝓘(ℝ, E) z).symm x)),
+        B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h s z
+          ((extChartAt 𝓘(ℝ, E) z).symm x))) := (rfl)
+
+/-- **The carried box coordinates of one box are `C¹`.** Let the negative gradient flow carry `z`
+at time `s` to the point `B.read y` of the box of `B`, with `B.addL y` in the target of the chart.
+Then for every `h`, the carried box coordinates `B.carriedBoxCoord h s z` are `C¹` at the point
+of `z`. The norms on the stable and unstable spaces are those of `g`. -/
+theorem contDiffAt_carriedBoxCoord {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target)
+    {s : ℝ} {z : M} (hz : negGradientFlow g hf s z = B.read y) (h : M → ℝ) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ContDiffAt ℝ 1 (B.carriedBoxCoord h s z) (extChartAt 𝓘(ℝ, E) z z) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  rw [carriedBoxCoord_def]
+  exact contMDiffAt_iff_contDiffAt.1
+    (B.contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm hy hz h)
+
+/-- **The carried box coordinates of one box are locally Lipschitz.** Under the hypotheses of
+`NegGradientBoxChart.contDiffAt_carriedBoxCoord`, there are `L ≥ 0` and a neighbourhood `V` of
+the point of `z` in the extended chart at `z` such that for all `p, p' ∈ V`,
+`‖Q p - Q p'‖ ≤ L * ‖p - p'‖`, where `Q = B.carriedBoxCoord h s z`. The norms on the stable and
+unstable spaces are those of `g`. -/
+theorem exists_norm_carriedBoxCoord_sub_le {y : B.stable × B.unstable}
+    (hy : B.addL y ∈ B.q.target) {s : ℝ} {z : M} (hz : negGradientFlow g hf s z = B.read y)
+    (h : M → ℝ) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∃ L : ℝ, 0 ≤ L ∧ ∃ V ∈ 𝓝 (extChartAt 𝓘(ℝ, E) z z), ∀ p ∈ V, ∀ p' ∈ V,
+      ‖B.carriedBoxCoord h s z p - B.carriedBoxCoord h s z p'‖ ≤ L * ‖p - p'‖ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨K, V, hV, hK⟩ := (B.contDiffAt_carriedBoxCoord hy hz h).exists_lipschitzOnWith
+  exact ⟨K, K.coe_nonneg, V, hV, fun p hp p' hp' ↦ hK.norm_sub_le hp hp'⟩
 
 /-- **The carried stable coordinate is `C¹`.** Let the negative gradient flow carry the point
 `B.read (0, y₀)` of the unstable factor of the box, with `B.addL (0, y₀)` in the target of the
