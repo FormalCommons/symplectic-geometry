@@ -295,12 +295,12 @@ theorem pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom_app (F : Y
     (pullbackPushforwardUnit (𝟙 Y) F).app (op U) ≫
         ((pullbackIdIso A Y).hom.app F).hom.app (op ((Opens.map (𝟙 Y)).obj U)) =
       F.obj.map (eqToHom (congrArg op (Opens.map_id_obj U).symm)) := by
-  rw [← pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom, pullbackPushforwardUnit_def,
-    pushforwardObjObjIso_hom_def]
-  -- the component of a composite of morphisms of sheaves is the composite of the components
-  exact (congrArg (fun φ ↦ φ.hom.app (op U))
-    (pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map F)).trans
-    (Category.comp_id _).symm
+  rw [← pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom,
+    Category.assoc, ← pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
+    ← Category.assoc, ← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom,
+    pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map]
+  -- the identification is now written for `(𝟭 _).obj F`, which `rw` does not see as `F`
+  exact pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom F U
 
 /-- Left unit coherence of `TopCat.Sheaf.pullbackCompIsoOfEq`: for a continuous map `g : X ⟶ Y`,
 the isomorphism `g^* ⋙ (𝟙 X)^* ≅ g^*` for the factorization `𝟙 X ≫ g = g` is `g^*` whiskered with
