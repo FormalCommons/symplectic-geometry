@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainAlong
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainBase
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxZero.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Piece
@@ -199,7 +200,7 @@ theorem IsGluingTower.eventually_exists_mem_paramChains_one_runsAlongBrokenTraje
   set z := (D.B 0).read (y₀, 0)
   have hzK : (y₀, (0 : (D.B 0).unstable)) ∈
       closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ closedBall (0 : (D.B 0).unstable) (D.r 0) :=
-    ⟨mem_closedBall_zero_iff.2 hy₀, mem_closedBall_self hr.le⟩
+    Prod.mk_zero_mem_closedBall_prod_iff.2 hy₀
   -- A point of the orbit of `z` at a level at most `f (D.c 1)` is `D.c 1`, and so is the point
   -- of `u` on its level: then the orbit of `z` is that of the point of `u`.
   have horb : ∀ y ∈ φ.orbit z, f y ≤ f (D.c 1) →
