@@ -6,9 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Collar
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.GlueStep
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Iso
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Collar.Extend
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.MapFace
 
 /-!
@@ -48,7 +50,13 @@ triangulated. Given PL triangulations `P j` of the cells, chain-stratified at th
 `P (Y.faceIdx i s)`, carried to the faces of `Y.cell i` along the inverses of the
 `Y.faceIso i s`, are compatible where the faces meet, by the axioms of an MF-set. So they glue to
 a chain-stratified PL triangulation of the boundary of `Y.cell i` that restricts to each of them
-(`SymplecticGeometry.MFSet.exists_isChainStratified_boundaryPLTriangulation_restrictsTo`).
+(`SymplecticGeometry.MFSet.exists_isChainStratified_boundaryPLTriangulation_restrictsTo`). When the
+cell is collared, that triangulation of the boundary extends to a chain-stratified PL
+triangulation `Q` of `Y.cell i`
+(`SymplecticGeometry.PLCell.IsCollared.exists_isChainStratified_realizes_face`),
+and each face identification `Y.faceIso i s` at a proper stratum, from the face of `Q` to
+`P (Y.faceIdx i s)`, is then realized by an equivalence of vertices
+(`SymplecticGeometry.MFSet.exists_isChainStratified_realizes_faceIso_of_isCollared`).
 
 ## Main definitions
 
@@ -76,6 +84,9 @@ a chain-stratified PL triangulation of the boundary of `Y.cell i` that restricts
 * `SymplecticGeometry.MFSet.exists_isChainStratified_boundaryPLTriangulation_restrictsTo`: the
   triangulations of the proper faces of a cell glue to a chain-stratified PL triangulation of its
   boundary that restricts to each of them.
+* `SymplecticGeometry.MFSet.exists_isChainStratified_realizes_faceIso_of_isCollared`: a collared
+  cell has a chain-stratified PL triangulation on whose proper faces the face identifications are
+  realized by equivalences of vertices with the given triangulations of the other cells.
 
 ## References
 
@@ -391,6 +402,53 @@ theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
   refine h1.trans ((congrArg (Finsupp.mapDomain c) h2).trans ?_)
   refine (congrArg (fun a => Finsupp.mapDomain c (Finsupp.mapDomain eu a)) h3).trans ?_
   exact (Finsupp.mapDomain_comp.trans (congrArg _ Finsupp.mapDomain_comp)).symm
+
+/-- **Triangulating a collared cell of an MF-set compatibly with its proper faces.** Let `P j` be
+a PL triangulation of the cell `Y.cell j` for each index `j`, and let `i` be an index whose cell
+is collared. Under the hypotheses of
+`MFSet.exists_isChainStratified_boundaryPLTriangulation_restrictsTo` (the `P (Y.faceIdx i s)`
+chain-stratified for `s < ⊤`, and their own face identifications at proper strata realized by
+equivalences of vertices), some chain-stratified PL triangulation `Q` of `Y.cell i` makes each face
+identification `Y.faceIso i s` at a proper stratum `s` simplicial, from the face of `Q` at `s` to
+`P (Y.faceIdx i s)`: an equivalence of vertices realizes it. The isomorphism is written as in
+`MFSet.triangulatedFaceIso`, with `Q` as the triangulation of the source and `P (Y.faceIdx i s)`
+as that of the target, so that the triangulations of the other cells are kept.
+
+The triangulations `P (Y.faceIdx i s)`, carried to the faces along the inverses of the
+`Y.faceIso i s`, glue to a chain-stratified triangulation of the boundary
+(`MFSet.exists_isChainStratified_boundaryPLTriangulation_restrictsTo`), which extends over the
+collared cell (`PLCell.IsCollared.exists_isChainStratified_realizes_face`). The equivalence of
+vertices at `s` given there realizes the identity from the face of `Q` to the transported
+triangulation, and transport keeps barycentric coordinates
+(`PLCell.PLTriangulation.e_symm_map_apply_val`). -/
+theorem exists_isChainStratified_realizes_faceIso_of_isCollared
+    (P : (j : Y.ι) → (Y.cell j).PLTriangulation) (i : Y.ι) (hX : (Y.cell i).IsCollared)
+    (hP : ∀ s < ⊤, (P (Y.faceIdx i s)).IsChainStratified)
+    (hv : ∀ s < ⊤, ∀ u < ⊤,
+      ∃ e : ((P (Y.faceIdx i s)).toPLCell.face u).triangulation.ι ≃
+          (P (Y.faceIdx (Y.faceIdx i s) u)).toPLCell.triangulation.ι,
+        ((P (Y.faceIdx i s)).toPLCell.face u).triangulation.Realizes
+          (P (Y.faceIdx (Y.faceIdx i s) u)).toPLCell.triangulation e
+          (triangulatedFaceIso P (Y.faceIdx i s) u)) :
+    ∃ Q : (Y.cell i).PLTriangulation, Q.IsChainStratified ∧ ∀ s < ⊤,
+      ∃ e : (Q.toPLCell.face s).triangulation.ι ≃
+          (P (Y.faceIdx i s)).toPLCell.triangulation.ι,
+        (Q.toPLCell.face s).triangulation.Realizes
+          (P (Y.faceIdx i s)).toPLCell.triangulation e
+          (eqToHom (congrArg Q.toPLCell.face
+              (by rw [PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.refl_apply])) ≫
+            inv (PLCell.Iso.face Q.isoToPLCell s) ≫ Y.faceIso i s ≫
+              (P (Y.faceIdx i s)).isoToPLCell) := by
+  obtain ⟨B, hB, hBT⟩ := exists_isChainStratified_boundaryPLTriangulation_restrictsTo P i hP hv
+  obtain ⟨Q, hQ, hQT⟩ := hX.exists_isChainStratified_realizes_face _ B hB hBT
+  refine ⟨Q, hQ, fun s hs => ?_⟩
+  obtain ⟨e, he⟩ := hQT s hs
+  refine ⟨e, OrderedTriangulation.realizes_iff.mpr fun x => ?_⟩
+  refine ((P (Y.faceIdx i s)).e_symm_map_apply_val (inv (Y.faceIso i s)) _).symm.trans
+    (Eq.trans ?_ (OrderedTriangulation.realizes_iff.mp he x))
+  congr 2
+  simp only [ConcreteCategory.comp_apply, PLCell.PLTriangulation.isoToPLCell_apply,
+    IsIso.hom_inv_id_apply]
 
 end MFSet
 
