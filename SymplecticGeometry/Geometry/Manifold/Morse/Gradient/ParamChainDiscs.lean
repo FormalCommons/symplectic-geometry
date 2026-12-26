@@ -36,6 +36,8 @@ of radius `D.r 0`.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.norm_disc_zero_le_of_mem_paramChains`: on a
   chain of a tower whose member lies in the set of members, the entrance disc of every box
   `j ≥ 1` sends `0` into the closed ball of radius `r j`.
+* `SymplecticGeometry.BoxChainData.IsGluingTower.norm_disc_zero_le_of_pos`: the same on the
+  values of the chart on its cube.
 * `SymplecticGeometry.BoxChainData.IsGluingTower.norm_disc_zero_le`: the same on the values of
   the chart on its cube, for every box `j ≤ k`, box `0` included when `Γ 0 = D.baseDisc` and the
   base set lies in the closed ball of radius `D.r 0`.
@@ -101,13 +103,10 @@ theorem norm_disc_zero_le_of_mem_paramChains
     rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hjk | rfl
     · -- A box of the chart before the step: the first `k + 1` pieces form a chain of that chart,
       -- whose member is the middle entry of the member of `c`.
-      have hpre := mem_paramChains_of_snoc_mem_paramChains_updateBox
-        ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (Γ := Γ)
-        (x₀ := c.1) (b := c.2.1 (Fin.last _)) (q := c.2.2 (Fin.last _))
-        (by rwa [Fin.snoc_init_self, Fin.snoc_init_self])
       have hinit : c.init ∈ ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains
           Γ (Icc 0 a) (k + 1) :=
-        pieceChains_mono _ (Icc_subset_Icc_right ha'a) _ (by rw [Chains.init_def]; exact hpre)
+        pieceChains_mono _ (Icc_subset_Icc_right ha'a) _
+          (init_mem_paramChains_of_mem_paramChains_updateBox _ hc)
       have hb := ih c.init hinit hA j hjk hj0
       rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega)]
       simpa only [Chains.init_fst, Chains.init_snd_fst, Chains.init_snd_snd, Fin.take_init,
@@ -125,6 +124,24 @@ theorem norm_disc_zero_le_of_mem_paramChains
       rw [hT', ← Chains.init_def]
       exact mem_closedBall_zero_iff.1 (hs.mapsTo_closedBall _ ⟨hτA, hA, hδ⟩
         (mem_closedBall_self hρ₂.le))
+
+/-- **The entrance discs of a tower after box `0`, on its cube.** Let `P` be a chart of the
+induction through the first `k + 1` boxes (`BoxChainData.IsGluingTower`). For every point `q` of
+the cube `[0, a] ^ (k + 1) × S × closedBall 0 (r k)` and every box `j` with `1 ≤ j ≤ k`, the
+entrance disc that `Γ j` gives for the chain through the first `j` boxes of `P q` sends `0` into
+the closed ball of radius `r j`. -/
+theorem norm_disc_zero_le_of_pos (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀)
+    {q : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable} (hq : q ∈ paramCube (Icc 0 a) S (r k))
+    (j : ℕ) (hj : j < k + 1) (hj0 : 0 < j) :
+    ‖Γ j (P q).1 (Fin.take j hj.le (P q).2.1) (Fin.take j hj.le (P q).2.2)
+      ((P q).2.1 ⟨j, hj⟩) 0‖ ≤ r j := by
+  obtain ⟨τ, y, v⟩ := q
+  obtain ⟨hτ, hy, hv⟩ := mk_mem_paramCube.1 hq
+  have hE := ht.isGluingChart.hasChainExitGraphs
+  refine ht.norm_disc_zero_le_of_mem_paramChains _
+    (ht.isGluingChart.isParamChart.mem_paramChains _ hq) ?_ j hj hj0
+  rw [hE.apply_eq τ hτ y hy v hv]
+  exact hE.mapsTo ⟨hτ, hy⟩
 
 /-- **The entrance discs of a tower at the centre.** Let `P` be a chart of the induction through
 the first `k + 1` boxes (`BoxChainData.IsGluingTower`) over a base set `S₀` in the closed ball of
@@ -150,11 +167,7 @@ theorem norm_disc_zero_le (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P 
     rw [hΓ', BoxChainData.baseDisc_eq_readStable_of_followsFlow _
       (BoxChainData.followsFlow_of_mem_pieceChains _ hc), ht.r_zero]
     exact mem_closedBall_zero_iff.1 (hS₀ (ht.readStable_mem_of_mem _ hq))
-  · obtain ⟨hτ, hy, hv⟩ := mk_mem_paramCube.1 hq
-    have hE := ht.isGluingChart.hasChainExitGraphs
-    refine ht.norm_disc_zero_le_of_mem_paramChains _ hc ?_ j hj hj0
-    rw [hE.apply_eq τ hτ y hy v hv]
-    exact hE.mapsTo ⟨hτ, hy⟩
+  · exact ht.norm_disc_zero_le_of_pos hq j hj hj0
 
 /-- **A broken piece of a chain of a tower enters on the stable factor.** Let `P` be a chart of
 the induction through the first `k + 1` boxes (`BoxChainData.IsGluingTower`) over a base set `S₀`
@@ -200,6 +213,7 @@ theorem readUnstable_snd_snd_fst_eq_zero_of_isBrokenEndChainsChart
       he.subset_closedBall he.isPadEndsChart q) ?_
   rw [← hpar]
   exact hj
+
 end IsGluingTower
 
 end BoxChainData
