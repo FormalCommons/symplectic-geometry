@@ -882,7 +882,7 @@ The steps, in building order:
    cell. The extension is chain-stratified because its boundary subcomplex
    is full, a simplex whose vertices all lie on the boundary lying in it:
    level `0` of the collar's prism is a full subcomplex
-   (`OrderedTriangulation.Retriangulation.mem_prismLevel_of_subset_vertices`)
+   (`OrderedTriangulation.Retriangulation.isFull_prismLevel`)
    and the rest of the cell has no vertex on the boundary. A simplex with
    a vertex off the boundary then has the greatest stratum among those of
    its vertices, and its face on the boundary is a simplex of the boundary
