@@ -79,7 +79,7 @@ Taming then holds near each `(t, 0)`, since it is an open condition along a cont
 radius for every `t`.
 
 The invertibility of complex-linear parts follows the same pattern, with the open condition
-`‖J'_t (w) - J'_t (y)‖ * ‖J'_t (w)‖ < 2` on pairs `(y, w)` near `(0, 0)`, which holds on the
+`‖(J'_t (w) - J'_t (y)) ∘L J'_t (w)‖ < 2` on pairs `(y, w)` near `(0, 0)`, which holds on the
 diagonal for any structure: under it the library's
 `TauCeti.IsComplexLinear.isInvertible_complexLinearPartContinuousLinearMap` applies.
 
@@ -305,7 +305,7 @@ theorem
     simp only [J', periodic_loopChartAlmostComplexStructure J₀ hκper t]
   -- near `(t, 0, 0)`, the two structures are close
   obtain ⟨ε, hε, hεJ⟩ := hper.exists_ball_forall_of_eventually hc
-    (P := fun A : (F →L[ℝ] F) × (F →L[ℝ] F) ↦ ‖A.2 - A.1‖ * ‖A.2‖ < 2) (x₀ := ((0 : F), (0 : F)))
+    (P := fun A : (F →L[ℝ] F) × (F →L[ℝ] F) ↦ ‖(A.2 - A.1) ∘L A.2‖ < 2) (x₀ := ((0 : F), (0 : F)))
     fun t ↦ by
       have hat : ContinuousAt (fun p : ℝ × F ↦ J' p.1 p.2) (t, 0) :=
         hcont.continuousAt ((isOpen_univ.prod isOpen_ball).mem_nhds ⟨mem_univ t, mem_ball_self hρ⟩)
@@ -313,7 +313,7 @@ theorem
         hat.comp (x := (t, (0, 0))) (f := fun q : ℝ × (F × F) ↦ (q.1, q.2.1)) (by fun_prop)
       have h2 : ContinuousAt (fun q : ℝ × (F × F) ↦ J' q.1 q.2.2) (t, (0, 0)) :=
         hat.comp (x := (t, (0, 0))) (f := fun q : ℝ × (F × F) ↦ (q.1, q.2.2)) (by fun_prop)
-      exact ((h2.sub h1).norm.mul h2.norm).eventually (gt_mem_nhds (by simp))
+      exact ((h2.sub h1).clm_comp h2).norm.eventually (gt_mem_nhds (by simp))
   refine ⟨min ε ρ, lt_min hε hρ, min_le_right _ _, fun t y hy w hw B hB hBJ ↦ ?_⟩
   have hyw : (y, w) ∈ ball ((0 : F), (0 : F)) ε := by
     rw [← ball_prod_same]

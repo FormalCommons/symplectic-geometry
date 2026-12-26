@@ -79,7 +79,7 @@ first kind is its own complex-linear part
 complex linear for `J` and some `J₁` with `J₁ ∘L J₁ = -1`, its complex-linear part for `J` and
 another `J₂` is `(1 + ½ (J₁ - J₂) J₁) F`
 (`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_eq_comp`); so on a complete `W`
-it is invertible when `F` is and `‖J₁ - J₂‖ * ‖J₁‖ < 2`, by Mathlib's Neumann series
+it is invertible when `F` is and `‖(J₁ - J₂) ∘L J₁‖ < 2`, by Mathlib's Neumann series
 `isUnit_one_sub_of_norm_lt_one`
 (`TauCeti.IsComplexLinear.isInvertible_complexLinearPartContinuousLinearMap`). Both parts commute
 with composition, on either side, with a map that is complex linear for the structures there
@@ -534,22 +534,18 @@ theorem IsComplexLinear.complexLinearPartContinuousLinearMap_eq_comp {J : V →L
   module
 
 /-- Let `F` be invertible and complex linear for `J` and `J₁`, where `J₁ ∘L J₁ = -1`, and let `J₂`
-be an endomorphism of the complete space `W` with `‖J₁ - J₂‖ * ‖J₁‖ < 2`. Then the continuous
-complex-linear part of `F` for `J` and `J₂` is invertible: it is `(1 + ½ (J₁ - J₂) J₁) F`, by
-`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_eq_comp`, and the first factor is
-invertible by the Neumann series. -/
+be an endomorphism of the complete space `W` with `‖(J₁ - J₂) ∘L J₁‖ < 2`. Then the continuous
+complex-linear part of `F` for `J` and `J₂` is invertible. -/
 theorem IsComplexLinear.isInvertible_complexLinearPartContinuousLinearMap [CompleteSpace W]
     {J : V →L[ℝ] V} {J₁ J₂ : W →L[ℝ] W} {F : V →L[ℝ] W}
     (h : IsComplexLinear (J : V →ₗ[ℝ] V) (J₁ : W →ₗ[ℝ] W) (F : V →ₗ[ℝ] W))
-    (hJ₁ : J₁ ∘L J₁ = -1) (hF : F.IsInvertible) (hJ₂ : ‖J₁ - J₂‖ * ‖J₁‖ < 2) :
+    (hJ₁ : J₁ ∘L J₁ = -1) (hF : F.IsInvertible) (hJ₂ : ‖(J₁ - J₂) ∘L J₁‖ < 2) :
     (complexLinearPartContinuousLinearMap J J₂ F).IsInvertible := by
   rw [h.complexLinearPartContinuousLinearMap_eq_comp hJ₁]
   refine ContinuousLinearMap.IsInvertible.comp ?_ hF
   have hlt : ‖-((2⁻¹ : ℝ) • ((J₁ - J₂) ∘L J₁))‖ < 1 := by
     rw [norm_neg, norm_smul, Real.norm_of_nonneg (by norm_num)]
-    calc (2⁻¹ : ℝ) * ‖(J₁ - J₂) ∘L J₁‖ ≤ 2⁻¹ * (‖J₁ - J₂‖ * ‖J₁‖) := by
-          gcongr; exact ContinuousLinearMap.opNorm_comp_le _ _
-      _ < 1 := by linarith
+    linarith
   simpa [sub_neg_eq_add, ContinuousLinearMap.isInvertible_iff_isUnit] using
     isUnit_one_sub_of_norm_lt_one hlt
 
