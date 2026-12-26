@@ -5,10 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Symplectic.AlmostComplex.Unitarization
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder
+public import TauCeti.LinearAlgebra.Complex.LinearPart
+public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.UnitaryFrame
-import TauCeti.LinearAlgebra.Complex.LinearPart
 import TauCeti.Topology.VectorBundle.Section
 import TauCeti.Topology.VectorBundle.Smul
 
@@ -31,13 +33,16 @@ Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.exists_continuous_unitary_frame_of
 `ψ` is a complex frame for another structure instead of a symplectic frame.
 
 When `σ` is compatible with `J`, Tau Ceti's
-`TauCeti.SmoothTwoForm.Compatible.exists_continuous_unitary_frame_of_frame` normalizes `θ` to a
-unitary frame `φ`. So every symplectic frame along `f` gives a symplectic frame `φ` along `f`
-that is complex linear for `J` and an isometry for the metric `σ(·, J ·)`, and `φ y` depends only
-on the point `f y` and on `ψ y`
-(`TauCeti.SmoothTwoForm.Compatible.exists_unitary_isSymplecticFrame_of_isSymplecticFrame`). This
-last property lets two symplectic frames that agree somewhere be replaced by unitary frames that
-agree there too.
+`TauCeti.SmoothTwoForm.IsNondegenerate.exists_continuous_unitary_frame_of_frame` normalizes `θ` to
+a unitary frame `φ`, with `φ y` the unitarization `TauCeti.SymplecticForm.unitarization` of
+`θ y`. So every symplectic frame along `f` gives a symplectic frame `φ` along `f` that is complex
+linear for `J` and an isometry for the metric `σ(·, J ·)`, and the statement gives `φ y` by an
+explicit formula in the point `f y` and the map `ψ y`
+(`TauCeti.SmoothTwoForm.Compatible.exists_unitary_isSymplecticFrame_of_isSymplecticFrame`). By
+that formula, two symplectic frames, along the same map or along two maps, that agree at some
+points are replaced by unitary frames that agree at the same points. The step from that formula to
+the agreement of `φ` follows the proof of Tau Ceti's
+`TauCeti.SmoothTwoForm.Compatible.exists_continuous_unitary_frame_of_frame`.
 
 ## References
 
@@ -51,6 +56,9 @@ noncomputable section
 
 open Bundle
 open scoped ContDiff Manifold
+
+-- The real inner product `Re ⟪·, ·⟫` of the model fibre, for which the frames are normalized.
+attribute [local instance] InnerProductSpace.complexToReal
 
 namespace TauCeti.SmoothTwoForm
 
@@ -120,10 +128,9 @@ that
 
 * every `φ y` is complex linear for `J`: `φ y (i v) = J (φ y v)`;
 * every `φ y` carries the real inner product `Re ⟪·, ·⟫` of `G` to the metric `σ(·, J ·)`;
-* `φ y` depends only on the point `f y` and on `ψ y`: wherever `f` and `ψ` take the same values,
-  so does `φ`.
-
-The frame `φ` is the unitary normalization of the `J`-linear part of `ψ`. -/
+* every `φ y` is the unitarization, for `σ` and `J` at `f y`, of the `J`-linear part
+  `½ (ψ y - J ∘ ψ y ∘ i)` of `ψ y`;
+* in particular, wherever `f` and `ψ` take the same values, so does `φ`. -/
 theorem Compatible.exists_unitary_isSymplecticFrame_of_isSymplecticFrame (hJ : σ.Compatible J)
     {ψ : ∀ y, G ≃L[ℝ] TangentSpace I (f y)}
     (hψ : IsSymplecticFrame σ (imInnerSymplecticForm G) f ψ) :
@@ -131,15 +138,42 @@ theorem Compatible.exists_unitary_isSymplecticFrame_of_isSymplecticFrame (hJ : �
       IsSymplecticFrame σ (imInnerSymplecticForm G) f φ ∧
       (∀ y v, φ y (Complex.I • v) = J (f y) (φ y v)) ∧
       (∀ y v w, σ.eval₂ (f y) (φ y v) (J (f y) (φ y w)) = (inner ℂ v w).re) ∧
+      (∀ y v, φ y v = (hJ.isNondegenerate.symplecticFormAt (f y)).unitarization
+        (J.almostComplexStructureAt (f y))
+        (complexLinearPart (Complex.smulIEquiv G).toLinearEquiv.toLinearMap
+          (J.almostComplexStructureAt (f y)).toLinearMap (ψ y).toLinearMap) v) ∧
       ∀ y y', f y = f y' → (∀ v, ψ y v = ψ y' v) → ∀ v, φ y v = φ y' v := by
   obtain ⟨θ, hθc, hθJ, hθ⟩ := hJ.tames.exists_complex_frame_of_isSymplecticFrame hψ
   have hf : Continuous f :=
     ((FiberBundle.continuous_proj E (TangentSpace I)).comp hψ.continuous).comp
       (continuous_id.prodMk continuous_const : Continuous fun y : Y ↦ (y, (0 : G)))
-  obtain ⟨φ, hφc, hφJ, hφg, hφσ, hφ⟩ := hJ.exists_continuous_unitary_frame_of_frame hf hθc hθJ
-  refine ⟨φ, ⟨hφc, fun y v w ↦ ?_⟩, hφJ, hφg, fun y y' hy hψy ↦ hφ y y' hy fun v ↦ ?_⟩
+  obtain ⟨φ, hφc, hφJ, hφg, hφσ, hφ⟩ := hJ.isNondegenerate.exists_continuous_unitary_frame_of_frame
+    hf (K := fun y ↦ J.almostComplexStructureAt (f y)) (fun y ↦ hJ.compatibleAt (f y)) hθc
+    (by simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using hθJ)
+  simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] at hφJ hφg
+  -- `θ y` is the `J`-linear part of `ψ y`.
+  have hθψ (y : Y) : (θ y : G →ₗ[ℝ] TangentSpace I (f y)) =
+      complexLinearPart (Complex.smulIEquiv G).toLinearEquiv.toLinearMap
+        (J.almostComplexStructureAt (f y)).toLinearMap (ψ y).toLinearMap := by
+    ext v
+    simp [hθ, complexLinearPart_apply, Complex.smulIEquiv_apply]
+  have hφψ (y : Y) (v : G) := (hφ y v).trans (by rw [hθψ])
+  -- The unitarization of the `J`-linear part only depends on the point and on the frame there.
+  have hcongr {a b : M} (hab : a = b) (L : G ≃L[ℝ] TangentSpace I a)
+      (L' : G ≃L[ℝ] TangentSpace I b) (hL : ∀ v, L v = L' v) (v : G) :
+      (hJ.isNondegenerate.symplecticFormAt a).unitarization (J.almostComplexStructureAt a)
+          (complexLinearPart (Complex.smulIEquiv G).toLinearEquiv.toLinearMap
+            (J.almostComplexStructureAt a).toLinearMap L.toLinearMap) v =
+        (hJ.isNondegenerate.symplecticFormAt b).unitarization (J.almostComplexStructureAt b)
+          (complexLinearPart (Complex.smulIEquiv G).toLinearEquiv.toLinearMap
+            (J.almostComplexStructureAt b).toLinearMap L'.toLinearMap) v := by
+    subst hab
+    obtain rfl : L = L' := ContinuousLinearEquiv.ext (funext hL)
+    rfl
+  refine ⟨φ, ⟨hφc, fun y v w ↦ ?_⟩, hφJ, hφg, hφψ, fun y y' hy hψy v ↦ ?_⟩
   · rw [hφσ, imInnerSymplecticForm_apply]
-  · rw [hθ, hθ, hψy, hψy, hy]
+  · rw [hφψ, hφψ]
+    exact hcongr hy _ _ hψy v
 
 end TauCeti.SmoothTwoForm
 
