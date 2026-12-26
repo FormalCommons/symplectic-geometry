@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Group.Constructions
+import Mathlib.Analysis.Normed.Group.Real
 import Mathlib.Topology.MetricSpace.Isometry
 import TauCeti.Data.Fin.Tuple.Basic
 
@@ -18,7 +19,10 @@ of `b` has norm at least `min ‖a i‖ c`, then `‖b‖ ≥ min ‖a‖ c`
 (`min_norm_le_pi_norm_of_forall`). It also computes the sup norm over an index type with one
 element (`Pi.norm_eq_norm_default`), and the sup norm of the concatenation of two tuples
 (`Fin.norm_append`) and the sup distance of two concatenations (`Fin.dist_append`), as rewrite
-lemmas read off Mathlib's isometry `Fin.appendIsometry`.
+lemmas read off Mathlib's isometry `Fin.appendIsometry`. Last, on a set of pairs `(τ, w)` with
+`τ` in a finite product of copies of `ℝ` and every `τ l ≥ 0`, a property that holds near a point
+`(0, w₀)` holds for every `τ l ≤ a₁` and `w` near `w₀`, for some `a₁ > 0`
+(`Filter.Eventually.exists_forall_le_of_nhds_subtype`).
 -/
 
 public section
@@ -56,5 +60,27 @@ theorem Fin.dist_append {α : Type*} [PseudoMetricSpace α] {m n : ℕ} (x x' : 
 theorem Fin.norm_append {α : Type*} [SeminormedAddGroup α] {m n : ℕ} (x : Fin m → α)
     (y : Fin n → α) : ‖Fin.append x y‖ = max ‖x‖ ‖y‖ := by
   simpa using Fin.dist_append x 0 y 0
+
+open scoped Topology in
+/-- **Small box parameters and nearby other parameters.** Let `T` be a set of pairs `(τ, w)`,
+with `τ` in `ι → ℝ` for a finite type `ι`, and every `τ l ≥ 0` on `T`. If a property holds for
+the points of `T` near a point `q₀` of `T` with `τ = 0`, then there are `a₁ > 0` and a
+neighbourhood `N` of the second entry of `q₀` such that it holds for every point `(τ, w)` of `T`
+with every `τ l ≤ a₁` and `w ∈ N`. -/
+theorem Filter.Eventually.exists_forall_le_of_nhds_subtype {ι Z : Type*} [Finite ι]
+    [TopologicalSpace Z] {T : Set ((ι → ℝ) × Z)} (hT : ∀ q ∈ T, ∀ l, 0 ≤ q.1 l) {q₀ : T}
+    (hq₀ : (q₀ : (ι → ℝ) × Z).1 = 0) {p : T → Prop} (hp : ∀ᶠ q in 𝓝 q₀, p q) :
+    ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (ι → ℝ) × Z).2,
+      ∀ q : T, (∀ l, (q : (ι → ℝ) × Z).1 l ≤ a₁) → (q : (ι → ℝ) × Z).2 ∈ N → p q := by
+  have := Fintype.ofFinite ι
+  obtain ⟨u, hu, hus⟩ := (mem_nhds_subtype _ q₀ _).1 hp
+  rw [← Prod.mk.eta (p := (q₀ : (ι → ℝ) × Z)), hq₀] at hu
+  obtain ⟨u₁, hu₁, N, hN, hu₁N⟩ := mem_nhds_prod_iff.1 hu
+  obtain ⟨ε, hε, hεu₁⟩ := Metric.mem_nhds_iff.1 hu₁
+  refine ⟨ε / 2, half_pos hε, N, hN, fun q hqτ hqN ↦ hus (hu₁N ⟨hεu₁ ?_, hqN⟩)⟩
+  rw [mem_ball_zero_iff, pi_norm_lt_iff hε]
+  intro l
+  rw [Real.norm_of_nonneg (hT _ q.property l)]
+  exact (hqτ l).trans_lt (half_lt_self hε)
 
 end

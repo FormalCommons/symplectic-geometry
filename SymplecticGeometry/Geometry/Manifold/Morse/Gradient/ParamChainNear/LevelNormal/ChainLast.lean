@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPoint
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.End
+import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelTransition
 
@@ -19,12 +20,12 @@ let `e` be a continuous chart of the chains of the ends over it
 (`SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart`) whose end `ye` is not a box
 (`be = false`), so that every chain of `e` leaves the last box `n` at a point whose unstable
 coordinate lies in the set `K` of the chart. Let `o₀ = (D.B n).read (0, z₀)` be a point of the
-unstable factor of box `n`, and let the slice `{y | ι ((D.B n).readUnstable y - z₀) ∈ H}`, with
-`ι = (D.B n).unstableEquivKer`, contain the points read in `K` and be the zero level of a section
-`hEx = ℓ (ι ((D.B n).readUnstable · - z₀))` that is `C¹` at `o₀` and transverse to the flow
+unstable factor of box `n`, and let `hEx = ℓ (ι ((D.B n).readUnstable · - z₀))`, with
+`ι = (D.B n).unstableEquivKer`, be a section that is `C¹` at `o₀` and transverse to the flow
 there, as
 `SymplecticGeometry.NegGradientBoxChart.exists_continuousLinearMap_readUnstable_sub_section`
-provides. Let `z₁ = φ t₁ o₀` lie on a regular level `lv i` between the values of `f` at the ends.
+provides, and that vanishes at every point whose unstable coordinate lies in `K`. Let
+`z₁ = φ t₁ o₀` lie on a regular level `lv i` between the values of `f` at the ends.
 
 For `q` near a point `q₀` whose chain leaves box `n` at `o₀`, with `R` the point of `e q` on the
 level `lv i` (`SymplecticGeometry.BoxChainData.chainLevelPoints`) and `p` its exit point from box
@@ -41,14 +42,10 @@ continuous at `o₀` (`TauCeti.continuousAt_flowTransition`), with value `z₁` 
 the source of the extended chart at `z₁`. The second theorem passes from a neighbourhood of `q₀`
 to a product of small box parameters and a neighbourhood of the other parameters, as
 `SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_levelNormalCoord_chainLevelPoints_eq`
-does at the interior breaks; `Filter.Eventually.exists_forall_le_of_nhds_subtype` states that
-step.
+does at the interior breaks, by `Filter.Eventually.exists_forall_le_of_nhds_subtype`.
 
 ## Main results
 
-* `Filter.Eventually.exists_forall_le_of_nhds_subtype`: a property of the points of a set of
-  pairs `(τ, w)` with `τ ≥ 0`, true near a point `(0, w₀)`, holds for `τ ≤ a₁` and `w` in a
-  neighbourhood of `w₀`, for some `a₁ > 0`.
 * `BoxChainData.IsGluingTower.eventually_lastLevelNormalCoord_chainLevelPoints_eq`: near `q₀`,
   the exit point of `e q` from the last box is the transition of its point on the level to the
   section, and the normal coordinates of the level read there are its stable coordinate and `0`.
@@ -70,27 +67,6 @@ universe u
 
 open Bundle Filter Metric Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold Topology
-
-/-- **Small box parameters and nearby other parameters.** Let `T` be a set of pairs `(τ, w)`,
-with `τ` in `ι → ℝ` for a finite type `ι`, and every `τ l ≥ 0` on `T`. If a property holds for
-the points of `T` near a point `q₀` of `T` with `τ = 0`, then there are `a₁ > 0` and a
-neighbourhood `N` of the second entry of `q₀` such that it holds for every point `(τ, w)` of `T`
-with every `τ l ≤ a₁` and `w ∈ N`. -/
-theorem Filter.Eventually.exists_forall_le_of_nhds_subtype {ι Z : Type*} [Finite ι]
-    [TopologicalSpace Z] {T : Set ((ι → ℝ) × Z)} (hT : ∀ q ∈ T, ∀ l, 0 ≤ q.1 l) {q₀ : T}
-    (hq₀ : (q₀ : (ι → ℝ) × Z).1 = 0) {p : T → Prop} (hp : ∀ᶠ q in 𝓝 q₀, p q) :
-    ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (ι → ℝ) × Z).2,
-      ∀ q : T, (∀ l, (q : (ι → ℝ) × Z).1 l ≤ a₁) → (q : (ι → ℝ) × Z).2 ∈ N → p q := by
-  have := Fintype.ofFinite ι
-  obtain ⟨u, hu, hus⟩ := (mem_nhds_subtype _ q₀ _).1 hp
-  rw [← Prod.mk.eta (p := (q₀ : (ι → ℝ) × Z)), hq₀] at hu
-  obtain ⟨u₁, hu₁, N, hN, hu₁N⟩ := mem_nhds_prod_iff.1 hu
-  obtain ⟨ε, hε, hεu₁⟩ := Metric.mem_nhds_iff.1 hu₁
-  refine ⟨ε / 2, half_pos hε, N, hN, fun q hqτ hqN ↦ hus (hu₁N ⟨hεu₁ ?_, hqN⟩)⟩
-  rw [mem_ball_zero_iff, pi_norm_lt_iff hε]
-  intro l
-  rw [Real.norm_of_nonneg (hT _ q.property l)]
-  exact (hqτ l).trans_lt (half_lt_self hε)
 
 namespace SymplecticGeometry
 
@@ -120,10 +96,10 @@ a level after it.** Let `ht`, `D`, `e`, `xs'`, `ye'` and the regular level `lv i
 `BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition_of_exit`, with `be = false`
 and `e` continuous. Let `o₀ = (D.B n).read (0, z₀)`, put `ι = (D.B n).unstableEquivKer` and
 `hEx = ℓ (ι ((D.B n).readUnstable · - z₀))` for a continuous linear form `ℓ`, and assume that
-* `hEx` vanishes exactly where `ι ((D.B n).readUnstable · - z₀)` lies in a subspace `H`;
 * `hEx` vanishes at `o₀`, is `C¹` there, and its derivative along the orbit of `o₀` at time `0`
   is nonzero;
-* `ι (v - z₀) ∈ H` for every `v ∈ K`.
+* `ℓ (ι (v - z₀)) = 0` for every `v ∈ K`, so that `hEx` vanishes at every point whose unstable
+  coordinate lies in `K`.
 
 Let `t₁` be a time with `lv i = f (φ t₁ o₀)`, put `z₁ = φ t₁ o₀`, and let `q₀` be a point at
 which the chain `e q₀` leaves box `n` at `o₀`. Then for every `q` near `q₀`, with `R` the point
@@ -142,16 +118,13 @@ theorem eventually_lastLevelNormalCoord_chainLevelPoints_eq
     (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
     {i : lv ⁻¹' Ioo (f (cond false (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
     (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) {z₀ : (D.B n).unstable}
-    {H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))}
     {ℓ : LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E) →L[ℝ] ℝ}
-    (hℓH : ∀ y, ℓ ((D.B n).unstableEquivKer ((D.B n).readUnstable y - z₀)) = 0 ↔
-      (D.B n).unstableEquivKer ((D.B n).readUnstable y - z₀) ∈ H)
     (hℓ0 : ℓ ((D.B n).unstableEquivKer ((D.B n).readUnstable ((D.B n).read (0, z₀)) - z₀)) = 0)
     (hℓ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1
       (fun y ↦ ℓ ((D.B n).unstableEquivKer ((D.B n).readUnstable y - z₀))) ((D.B n).read (0, z₀)))
     (hv : deriv (fun s ↦ ℓ ((D.B n).unstableEquivKer
       ((D.B n).readUnstable (negGradientFlow g hf s ((D.B n).read (0, z₀))) - z₀))) 0 ≠ 0)
-    (hKH : ∀ v ∈ K, (D.B n).unstableEquivKer (v - z₀) ∈ H)
+    (hKℓ : ∀ v ∈ K, ℓ ((D.B n).unstableEquivKer (v - z₀)) = 0)
     {t₁ : ℝ} (hi : lv i = f (negGradientFlow g hf t₁ ((D.B n).read (0, z₀))))
     {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
     (hq₀ : ((e q₀ : Chains M (n + 1)).2.2 (Fin.last n)).2 = (D.B n).read (0, z₀)) :
@@ -209,7 +182,7 @@ theorem eventually_lastLevelNormalCoord_chainLevelPoints_eq
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The exit point lies on the section, since its unstable coordinate lies in `K`.
   have hpK : hEx (p q) = hEx o₀ :=
-    ((hℓH _).2 (hKH _ ((mem_brokenEndChains_iff _).1 (e q).property).2.2.2.2)).trans hℓ0.symm
+    (hKℓ _ ((mem_brokenEndChains_iff _).1 (e q).property).2.2.2.2).trans hℓ0.symm
   have hex : p q = flowTransition (-mgradient 𝓘(ℝ, E) f) hEx (-t₁) z₁
       (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond false (D.c (n + 1)) ye))
         (f (cond bs (D.c 1) xs)) i) := by
@@ -246,16 +219,13 @@ theorem exists_forall_lastLevelNormalCoord_chainLevelPoints_eq
     (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
     {i : lv ⁻¹' Ioo (f (cond false (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
     (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) {z₀ : (D.B n).unstable}
-    {H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))}
     {ℓ : LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E) →L[ℝ] ℝ}
-    (hℓH : ∀ y, ℓ ((D.B n).unstableEquivKer ((D.B n).readUnstable y - z₀)) = 0 ↔
-      (D.B n).unstableEquivKer ((D.B n).readUnstable y - z₀) ∈ H)
     (hℓ0 : ℓ ((D.B n).unstableEquivKer ((D.B n).readUnstable ((D.B n).read (0, z₀)) - z₀)) = 0)
     (hℓ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1
       (fun y ↦ ℓ ((D.B n).unstableEquivKer ((D.B n).readUnstable y - z₀))) ((D.B n).read (0, z₀)))
     (hv : deriv (fun s ↦ ℓ ((D.B n).unstableEquivKer
       ((D.B n).readUnstable (negGradientFlow g hf s ((D.B n).read (0, z₀))) - z₀))) 0 ≠ 0)
-    (hKH : ∀ v ∈ K, (D.B n).unstableEquivKer (v - z₀) ∈ H)
+    (hKℓ : ∀ v ∈ K, ℓ ((D.B n).unstableEquivKer (v - z₀)) = 0)
     {t₁ : ℝ} (hi : lv i = f (negGradientFlow g hf t₁ ((D.B n).read (0, z₀))))
     {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
     (hq₀τ : (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).1 = 0)
@@ -277,7 +247,7 @@ theorem exists_forall_lastLevelNormalCoord_chainLevelPoints_eq
             (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond false (D.c (n + 1)) ye))
               (f (cond bs (D.c 1) xs)) i)) =
         ((D.B n).readStable ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2, 0) :=
-  (ht.eventually_lastLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec hlv hℓH hℓ0 hℓ hv hKH
+  (ht.eventually_lastLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec hlv hℓ0 hℓ hv hKℓ
     hi hq₀).exists_forall_le_of_nhds_subtype (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
 
 end IsGluingTower
