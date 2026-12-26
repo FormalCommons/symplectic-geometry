@@ -283,30 +283,33 @@ variable {X D} {D' : LowerSet X.Idx}
 
 /-- The **transport of a PL triangulation of the union of the closed strata over `D`** onto the
 closed piece over `D` of the union over a larger lower set `D'`: the transport of stratified PL
-triangulations along the inclusion `lowerSetPLHomeomorphRestrict` and the identity of the strata.
-It is a stratified PL triangulation of the reference triangulation of the piece, for the strata of
-`X`. The body is exposed so that its triangulation and subcomplexes are those of
-`StratifiedPLTriangulation.map` by definition. -/
+triangulations along the inclusion `StratifiedPLTriangulation.lowerSetPLHomeomorphRestrict` and
+the identity of the strata. It is a stratified PL triangulation of the reference triangulation of
+the piece, for the strata of `X`. The body is exposed so that its triangulation and subcomplexes
+are those of `StratifiedPLTriangulation.map` by definition. -/
 @[expose]
 def mapRestrict (h : D ≤ D') (T : X.LowerSetPLTriangulation D) :
-    (X.restrictLowerSetTriangulation h).StratifiedPLTriangulation
+    ((PLTriangulation.refl X).restrictLowerSetTriangulation h).StratifiedPLTriangulation
       fun x => X.stratum x.val.val :=
-  StratifiedPLTriangulation.map T (X.lowerSetPLHomeomorphRestrict h) (OrderIso.refl X.Idx)
-    (X.stratum_lowerSetPLHomeomorphRestrict_apply h)
+  StratifiedPLTriangulation.map T ((PLTriangulation.refl X).lowerSetPLHomeomorphRestrict h)
+    (OrderIso.refl X.Idx) ((PLTriangulation.refl X).stratum_lowerSetPLHomeomorphRestrict_apply h)
 
 /-- The transport of `T` onto a closed piece of the union over `D'` is its transport along
-`lowerSetPLHomeomorphRestrict` and the identity of the strata. -/
+`StratifiedPLTriangulation.lowerSetPLHomeomorphRestrict` and the identity of the strata. -/
 theorem mapRestrict_def (h : D ≤ D') (T : X.LowerSetPLTriangulation D) :
-    T.mapRestrict h = StratifiedPLTriangulation.map T (X.lowerSetPLHomeomorphRestrict h)
-      (OrderIso.refl X.Idx) (X.stratum_lowerSetPLHomeomorphRestrict_apply h) :=
+    T.mapRestrict h =
+      StratifiedPLTriangulation.map T ((PLTriangulation.refl X).lowerSetPLHomeomorphRestrict h)
+        (OrderIso.refl X.Idx)
+        ((PLTriangulation.refl X).stratum_lowerSetPLHomeomorphRestrict_apply h) :=
   (rfl)
 
 /-- The triangulation of the transport of `T` onto a closed piece of the union over `D'` is that
-of `T`, pushed forward along the inclusion `lowerSetPLHomeomorphRestrict`. -/
+of `T`, pushed forward along the inclusion
+`StratifiedPLTriangulation.lowerSetPLHomeomorphRestrict`. -/
 @[simp]
 theorem mapRestrict_triangulation (h : D ≤ D') (T : X.LowerSetPLTriangulation D) :
     (T.mapRestrict h).triangulation =
-      T.triangulation.map (X.lowerSetPLHomeomorphRestrict h).toHomeomorph :=
+      T.triangulation.map ((PLTriangulation.refl X).lowerSetPLHomeomorphRestrict h).toHomeomorph :=
   T.map_triangulation _ _ _
 
 /-- The subcomplex of a stratum `u` in the transport of `T` onto a closed piece of the union over
@@ -348,8 +351,8 @@ triangulation of the piece, for the strata of `X`. The body is exposed so that i
 and subcomplexes are those of `StratifiedPLTriangulation.mapOrderHom` by definition. -/
 @[expose]
 def mapFaceRestrict (hs : s ∈ D') (T : (X.face s).PLTriangulation) :
-    (X.restrictLowerSetTriangulation (LowerSet.Iic_le.mpr hs)).StratifiedPLTriangulation
-      fun x => X.stratum x.val.val :=
+    ((PLTriangulation.refl X).restrictLowerSetTriangulation
+      (LowerSet.Iic_le.mpr hs)).StratifiedPLTriangulation fun x => X.stratum x.val.val :=
   StratifiedPLTriangulation.mapOrderHom T (X.facePLHomeomorphRestrict hs)
     (OrderHom.Subtype.val _) (X.stratum_facePLHomeomorphRestrict_apply hs)
 
