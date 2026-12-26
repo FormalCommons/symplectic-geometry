@@ -267,6 +267,29 @@ theorem readUnstable_flowTransition_extChartAt_symm_eventuallyEq
     (Flow.isInvariant_stableSet _ c) (by rw [← hz, Flow.map_apply_map_neg])
     (B.eventually_readUnstable_eq_zero_iff_mem_stableSet hread hS hS' hx₀) h
 
+/-- **Both box coordinates, carried by a transition, are `C¹`.** Let the negative gradient flow
+carry `z` at time `s` to the point `B.read y`, with `B.addL y` in the target of the chart. For
+every `h : M → ℝ`, the pair of the stable and the unstable coordinates of the transition
+`flowTransition (-∇f) h s z`, read in the extended chart at `z`, is `C¹` at the point of `z`.
+The norms on the stable and unstable spaces are those of `g`. -/
+theorem contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm
+    {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) {s : ℝ} {z : M}
+    (hz : negGradientFlow g hf s z = B.read y) (h : M → ℝ) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, B.stable × B.unstable) 1 (fun x ↦
+      (B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h s z
+          ((extChartAt 𝓘(ℝ, E) z).symm x)),
+        B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h s z
+          ((extChartAt 𝓘(ℝ, E) z).symm x))))
+      (extChartAt 𝓘(ℝ, E) z z) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hv := contMDiff_neg_mgradient_one hf
+  exact ContMDiffAt.comp_flowTransition_extChartAt_symm (R := fun p ↦ (B.readStable p,
+      B.readUnstable p)) hv ((isCompleteVectorField_of_compactSpace hv).mem_flowDomain _ _)
+    (by rw [flowOf_neg_mgradient_eq_negGradientFlow g hf, hz])
+    ((B.contMDiffAt_readStable (B.read_mem_source hy)).prodMk_space
+      (B.contMDiffAt_readUnstable (B.read_mem_source hy))) h
+
 /-- **The carried stable coordinate is `C¹`.** Let the negative gradient flow carry the point
 `B.read (0, y₀)` of the unstable factor of the box, with `B.addL (0, y₀)` in the target of the
 chart, to `z` at time `t`. For every `h : M → ℝ`, the stable coordinate of the transition
@@ -280,11 +303,9 @@ theorem contMDiffAt_readStable_flowTransition_extChartAt_symm {y₀ : B.unstable
       (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z ((extChartAt 𝓘(ℝ, E) z).symm x)))
       (extChartAt 𝓘(ℝ, E) z z) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hv := contMDiff_neg_mgradient_one hf
-  exact ContMDiffAt.comp_flowTransition_extChartAt_symm hv
-    ((isCompleteVectorField_of_compactSpace hv).mem_flowDomain _ _)
-    (by rw [flowOf_neg_mgradient_eq_negGradientFlow g hf, ← hz, Flow.map_neg_apply_map])
-    (B.contMDiffAt_readStable (B.read_mem_source hy₀)) h
+  exact contMDiffAt_iff_contDiffAt.2 (contMDiffAt_iff_contDiffAt.1
+    (B.contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm hy₀ (s := -t) (z := z)
+      (by rw [← hz, Flow.map_neg_apply_map]) h)).fst
 
 /-- **The carried stable coordinate has a strict derivative.** Let the negative gradient flow
 carry the point `B.read (0, y₀)` of the unstable factor of the box, with `B.addL (0, y₀)` in the
@@ -350,34 +371,9 @@ theorem contMDiffAt_readUnstable_flowTransition_extChartAt_symm {x₀ : B.stable
       (flowTransition (-mgradient 𝓘(ℝ, E) f) h t z ((extChartAt 𝓘(ℝ, E) z).symm x)))
       (extChartAt 𝓘(ℝ, E) z z) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hv := contMDiff_neg_mgradient_one hf
-  exact ContMDiffAt.comp_flowTransition_extChartAt_symm hv
-    ((isCompleteVectorField_of_compactSpace hv).mem_flowDomain _ _)
-    (by rw [flowOf_neg_mgradient_eq_negGradientFlow g hf, ← hz, Flow.map_apply_map_neg])
-    (B.contMDiffAt_readUnstable (B.read_mem_source hx₀)) h
-
-/-- **Both box coordinates, carried by a transition, are `C¹`.** Let the negative gradient flow
-carry `z` at time `s` to the point `B.read y`, with `B.addL y` in the target of the chart. For
-every `h : M → ℝ`, the pair of the stable and the unstable coordinates of the transition
-`flowTransition (-∇f) h s z`, read in the extended chart at `z`, is `C¹` at the point of `z`.
-The norms on the stable and unstable spaces are those of `g`. -/
-theorem contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm
-    {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) {s : ℝ} {z : M}
-    (hz : negGradientFlow g hf s z = B.read y) (h : M → ℝ) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, B.stable × B.unstable) 1 (fun x ↦
-      (B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h s z
-          ((extChartAt 𝓘(ℝ, E) z).symm x)),
-        B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h s z
-          ((extChartAt 𝓘(ℝ, E) z).symm x))))
-      (extChartAt 𝓘(ℝ, E) z z) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hv := contMDiff_neg_mgradient_one hf
-  exact ContMDiffAt.comp_flowTransition_extChartAt_symm (R := fun p ↦ (B.readStable p,
-      B.readUnstable p)) hv ((isCompleteVectorField_of_compactSpace hv).mem_flowDomain _ _)
-    (by rw [flowOf_neg_mgradient_eq_negGradientFlow g hf, hz])
-    ((B.contMDiffAt_readStable (B.read_mem_source hy)).prodMk_space
-      (B.contMDiffAt_readUnstable (B.read_mem_source hy))) h
+  exact contMDiffAt_iff_contDiffAt.2 (contMDiffAt_iff_contDiffAt.1
+    (B.contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm hx₀ (s := t) (z := z)
+      (by rw [← hz, Flow.map_apply_map_neg]) h)).snd
 
 /-- **The carried unstable coordinate has a strict derivative.** Let the negative gradient flow
 carry `z` at time `t` to the point `B.read (x₀, 0)` of the stable factor of the box, with

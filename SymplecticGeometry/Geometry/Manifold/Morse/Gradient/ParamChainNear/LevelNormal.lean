@@ -285,80 +285,6 @@ theorem range_fderiv_levelNormalCoord (hms : IsMorseSmaleGradient g f)
     LinearMap.range_eq_top.2 hs₃, Submodule.prod_top,
     Submodule.prod_top]
 
-
-/-- **Box coordinates carried from a level.** Read at a point `x` of the extended chart at `z`:
-both coordinates of the box chart `B` at the point that the transition
-`flowTransition (-∇f) h (-t) z` takes `x` to, and both coordinates of the box chart `B'` at the
-point that `flowTransition (-∇f) h' t' z` takes `x` to. The gradient is taken in `g`. Its
-stable component for `B` and its unstable component for `B'` are the first two components of
-`NegGradientBoxChart.levelNormalCoord` (`NegGradientBoxChart.levelNormalCoord_fst`). -/
-noncomputable def levelBoxCoord (h h' : M → ℝ) (t t' : ℝ) (z : M) (x : E) :
-    (B.stable × B.unstable) × (B'.stable × B'.unstable) :=
-  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  ((B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z ((extChartAt 𝓘(ℝ, E) z).symm x)),
-    B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z
-      ((extChartAt 𝓘(ℝ, E) z).symm x))),
-   (B'.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z ((extChartAt 𝓘(ℝ, E) z).symm x)),
-    B'.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z
-      ((extChartAt 𝓘(ℝ, E) z).symm x))))
-
-theorem levelBoxCoord_def (h h' : M → ℝ) (t t' : ℝ) (z : M) :
-    B.levelBoxCoord B' h h' t t' z = fun x ↦
-      letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      ((B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z
-          ((extChartAt 𝓘(ℝ, E) z).symm x)),
-        B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z
-          ((extChartAt 𝓘(ℝ, E) z).symm x))),
-       (B'.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z
-          ((extChartAt 𝓘(ℝ, E) z).symm x)),
-        B'.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z
-          ((extChartAt 𝓘(ℝ, E) z).symm x)))) := (rfl)
-
-/-- The carried coordinates of `NegGradientBoxChart.levelNormalCoord` are the stable coordinate
-of `B` and the unstable coordinate of `B'` in `NegGradientBoxChart.levelBoxCoord`. -/
-theorem levelNormalCoord_fst (h h' : M → ℝ) (t t' : ℝ) (z : M) (b : ℝ) (x : E) :
-    (B.levelNormalCoord B' h h' t t' z b x).1 =
-      ((B.levelBoxCoord B' h h' t t' z x).1.1, (B.levelBoxCoord B' h h' t t' z x).2.2) := by
-  rw [levelNormalCoord_def, levelBoxCoord_def]
-
-/-- **The carried box coordinates are `C¹`.** Let the negative gradient flow carry the point
-`B.read (0, y₀)` of the unstable factor of `B` to `z` at time `t`, and carry `z` to the point
-`B'.read (x₀, 0)` of the stable factor of `B'` at time `t'`, with `B.addL (0, y₀)` and
-`B'.addL (x₀, 0)` in the targets of the charts. Then for all `h, h'`, the carried box coordinates
-`B.levelBoxCoord B' h h' t t' z` are `C¹` at the point of `z`. The norms on the stable and
-unstable spaces are those of `g`. -/
-theorem contDiffAt_levelBoxCoord {y₀ : B.unstable} (hy₀ : B.addL (0, y₀) ∈ B.q.target)
-    {x₀ : B'.stable} (hx₀ : B'.addL (x₀, 0) ∈ B'.q.target) {t t' : ℝ} {z : M}
-    (hz : negGradientFlow g hf t (B.read (0, y₀)) = z)
-    (hz' : negGradientFlow g hf (-t') (B'.read (x₀, 0)) = z) (h h' : M → ℝ) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ContDiffAt ℝ 1 (B.levelBoxCoord B' h h' t t' z) (extChartAt 𝓘(ℝ, E) z z) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have h₁ := B.contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm hy₀
-    (s := -t) (z := z) (by rw [← hz, Flow.map_neg_apply_map]) h
-  have h₂ := B'.contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm hx₀
-    (s := t') (z := z) (by rw [← hz', Flow.map_apply_map_neg]) h'
-  rw [levelBoxCoord_def]
-  exact (contMDiffAt_iff_contDiffAt.1 h₁).prodMk (contMDiffAt_iff_contDiffAt.1 h₂)
-
-/-- **The carried box coordinates are locally Lipschitz.** Under the hypotheses of
-`NegGradientBoxChart.contDiffAt_levelBoxCoord`, there are `L ≥ 0` and a neighbourhood `V` of the
-point of `z` in the extended chart at `z` such that for all `p, p' ∈ V`,
-`‖Q p - Q p'‖ ≤ L * ‖p - p'‖`, where `Q = B.levelBoxCoord B' h h' t t' z`. In particular this
-bounds the differences of the unstable coordinate of `B` and of the stable coordinate of `B'`.
-The norms on the stable and unstable spaces are those of `g`. -/
-theorem exists_norm_levelBoxCoord_sub_le {y₀ : B.unstable} (hy₀ : B.addL (0, y₀) ∈ B.q.target)
-    {x₀ : B'.stable} (hx₀ : B'.addL (x₀, 0) ∈ B'.q.target) {t t' : ℝ} {z : M}
-    (hz : negGradientFlow g hf t (B.read (0, y₀)) = z)
-    (hz' : negGradientFlow g hf (-t') (B'.read (x₀, 0)) = z) (h h' : M → ℝ) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∃ L : ℝ, 0 ≤ L ∧ ∃ V ∈ 𝓝 (extChartAt 𝓘(ℝ, E) z z), ∀ p ∈ V, ∀ p' ∈ V,
-      ‖B.levelBoxCoord B' h h' t t' z p - B.levelBoxCoord B' h h' t t' z p'‖ ≤
-        L * ‖p - p'‖ := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨K, V, hV, hK⟩ :=
-    (B.contDiffAt_levelBoxCoord B' hy₀ hx₀ hz hz' h h').exists_lipschitzOnWith
-  exact ⟨K, K.coe_nonneg, V, hV, fun p hp p' hp' ↦ hK.norm_sub_le hp hp'⟩
 /-- **Distance to the tangent cone of the level slice.** Let the negative gradient of `f` for `g`
 be Morse–Smale, and `c ≠ c'` nondegenerate critical points of `f`. Under the hypotheses of
 `NegGradientBoxChart.preimage_unstableSet_inter_stableSet_inter_eventuallyEq_levelNormalCoord`,
@@ -408,6 +334,79 @@ theorem exists_infDist_sub_tangentConeAt_levelNormalCoord_le (hms : IsMorseSmale
   have hN := B.hasStrictFDerivAt_levelNormalCoord B' hy₀t hx₀t hz hz' b h h'
   exact hN.exists_infDist_sub_tangentConeAt_le hrange
     (ContinuousLinearMap.ker_closedComplemented_of_finiteDimensional_range _) hzero hδ
+
+/-- **Box coordinates carried from a level.** Read at a point `x` of the extended chart at `z`:
+both coordinates of the box chart `B` at the point that the transition
+`flowTransition (-∇f) h (-t) z` takes `x` to, and both coordinates of the box chart `B'` at the
+point that `flowTransition (-∇f) h' t' z` takes `x` to. The gradient is taken in `g`. Its
+stable component for `B` and its unstable component for `B'` are the first two components of
+`NegGradientBoxChart.levelNormalCoord` (`NegGradientBoxChart.levelNormalCoord_fst`). -/
+noncomputable def levelBoxCoord (h h' : M → ℝ) (t t' : ℝ) (z : M) (x : E) :
+    (B.stable × B.unstable) × (B'.stable × B'.unstable) :=
+  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  ((B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z ((extChartAt 𝓘(ℝ, E) z).symm x)),
+    B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z
+      ((extChartAt 𝓘(ℝ, E) z).symm x))),
+   (B'.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z ((extChartAt 𝓘(ℝ, E) z).symm x)),
+    B'.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z
+      ((extChartAt 𝓘(ℝ, E) z).symm x))))
+
+theorem levelBoxCoord_def (h h' : M → ℝ) (t t' : ℝ) (z : M) :
+    B.levelBoxCoord B' h h' t t' z = fun x ↦
+      letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      ((B.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z
+          ((extChartAt 𝓘(ℝ, E) z).symm x)),
+        B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z
+          ((extChartAt 𝓘(ℝ, E) z).symm x))),
+       (B'.readStable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z
+          ((extChartAt 𝓘(ℝ, E) z).symm x)),
+        B'.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h' t' z
+          ((extChartAt 𝓘(ℝ, E) z).symm x)))) := (rfl)
+
+/-- The carried coordinates of `NegGradientBoxChart.levelNormalCoord` are the stable coordinate
+of `B` and the unstable coordinate of `B'` in `NegGradientBoxChart.levelBoxCoord`. -/
+theorem levelNormalCoord_fst (h h' : M → ℝ) (t t' : ℝ) (z : M) (b : ℝ) (x : E) :
+    (B.levelNormalCoord B' h h' t t' z b x).1 =
+      ((B.levelBoxCoord B' h h' t t' z x).1.1, (B.levelBoxCoord B' h h' t t' z x).2.2) := by
+  rw [levelNormalCoord_def, levelBoxCoord_def]
+
+/-- **The carried box coordinates are `C¹`.** Let the negative gradient flow carry the point
+`B.read y` of the box of `B` to `z` at time `t`, and carry `z` to the point `B'.read y'` of the
+box of `B'` at time `t'`, with `B.addL y` and `B'.addL y'` in the targets of the charts. Then
+for all `h, h'`, the carried box coordinates `B.levelBoxCoord B' h h' t t' z` are `C¹` at the
+point of `z`. The norms on the stable and unstable spaces are those of `g`. -/
+theorem contDiffAt_levelBoxCoord {y : B.stable × B.unstable}
+    (hy : B.addL y ∈ B.q.target) {y' : B'.stable × B'.unstable} (hy' : B'.addL y' ∈ B'.q.target)
+    {t t' : ℝ} {z : M} (hz : negGradientFlow g hf t (B.read y) = z)
+    (hz' : negGradientFlow g hf (-t') (B'.read y') = z) (h h' : M → ℝ) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ContDiffAt ℝ 1 (B.levelBoxCoord B' h h' t t' z) (extChartAt 𝓘(ℝ, E) z z) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have h₁ := B.contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm hy
+    (s := -t) (z := z) (by rw [← hz, Flow.map_neg_apply_map]) h
+  have h₂ := B'.contMDiffAt_readStable_readUnstable_flowTransition_extChartAt_symm hy'
+    (s := t') (z := z) (by rw [← hz', Flow.map_apply_map_neg]) h'
+  rw [levelBoxCoord_def]
+  exact (contMDiffAt_iff_contDiffAt.1 h₁).prodMk (contMDiffAt_iff_contDiffAt.1 h₂)
+
+/-- **The carried box coordinates are locally Lipschitz.** Under the hypotheses of
+`NegGradientBoxChart.contDiffAt_levelBoxCoord`, there are `L ≥ 0` and a neighbourhood `V` of the
+point of `z` in the extended chart at `z` such that for all `p, p' ∈ V`,
+`‖Q p - Q p'‖ ≤ L * ‖p - p'‖`, where `Q = B.levelBoxCoord B' h h' t t' z`. In particular this
+bounds the differences of the unstable coordinate of `B` and of the stable coordinate of `B'`.
+The norms on the stable and unstable spaces are those of `g`. -/
+theorem exists_norm_levelBoxCoord_sub_le {y : B.stable × B.unstable}
+    (hy : B.addL y ∈ B.q.target) {y' : B'.stable × B'.unstable} (hy' : B'.addL y' ∈ B'.q.target)
+    {t t' : ℝ} {z : M} (hz : negGradientFlow g hf t (B.read y) = z)
+    (hz' : negGradientFlow g hf (-t') (B'.read y') = z) (h h' : M → ℝ) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∃ L : ℝ, 0 ≤ L ∧ ∃ V ∈ 𝓝 (extChartAt 𝓘(ℝ, E) z z), ∀ p ∈ V, ∀ p' ∈ V,
+      ‖B.levelBoxCoord B' h h' t t' z p - B.levelBoxCoord B' h h' t t' z p'‖ ≤
+        L * ‖p - p'‖ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨K, V, hV, hK⟩ :=
+    (B.contDiffAt_levelBoxCoord B' hy hy' hz hz' h h').exists_lipschitzOnWith
+  exact ⟨K, K.coe_nonneg, V, hV, fun p hp p' hp' ↦ hK.norm_sub_le hp hp'⟩
 
 end NegGradientBoxChart
 
