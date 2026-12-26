@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import TauCeti.Analysis.Matrix.GeneralLinearGroup.Connected
 import TauCeti.Analysis.Normed.Operator.ComplexLinearPart
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 import TauCeti.Topology.Algebra.Order.Floor
@@ -133,7 +134,6 @@ private theorem exists_complexFrame_add_one_eq (hdim : finrank ℝ E = 2 * finra
       (∀ t, (ψ₁ t).IsInvertible) ∧ (∀ t v, ψ₁ t (Complex.I • v) = J t (ψ₁ t v)) ∧
       ∀ s, -(1 / 3) ≤ s → s ≤ 1 / 3 → ψ₁ (s + 1) = ψ₁ s := by
   have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
-  have : IsManifold I (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
   have : FiniteDimensional ℝ F := Module.Finite.trans ℂ F
   -- A smooth complex frame `ψ₀` along `γ`, and its shift `ψ₂`.
   obtain ⟨ψ₀', hψ₀', hψ₀I, hψ₀L⟩ := exists_contMDiffAt_inTangentCoordinates_complexFrame
@@ -216,7 +216,6 @@ theorem exists_contMDiff_periodic_complexFrame (hdim : finrank ℝ E = 2 * finra
       (∀ v, ContMDiff 𝓘(ℝ) I.tangent ∞
         fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle I M)) ∧
       ∀ t v, ψ t (Complex.I • v) = J t (ψ t v) := by
-  have : IsManifold I (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
   obtain ⟨ψ₁, hψ₁, hψ₁L, hψ₁I, hψ₁_add⟩ :=
     exists_complexFrame_add_one_eq F hdim hγ hγp hJ hJp hJJ
   -- The periodic extension of `ψ₁`.
