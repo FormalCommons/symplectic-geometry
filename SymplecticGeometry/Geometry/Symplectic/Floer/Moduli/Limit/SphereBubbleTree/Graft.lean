@@ -39,9 +39,10 @@ be stable.
   sphere has at least two children, the sum of the energies of its spheres is the limit of the
   energies of the components, and each tree at a bubbling point is a subtree hanging from the
   root at that point, with the same spheres, and with its root sphere taking at `∞` the value of
-  the limit sphere at that point, as
+  the limit sphere at that point; so the limits at their nodes of the children in the root neck of
+  such a tree, which
   `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_some`
-  (`ChildNeck.lean`) asks of a tree at a bubbling point.
+  (`ChildNeck.lean`) gives as that value of the root sphere, are values of the limit sphere.
 
 ## References
 
