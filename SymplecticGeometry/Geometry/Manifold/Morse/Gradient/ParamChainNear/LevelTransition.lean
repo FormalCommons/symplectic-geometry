@@ -58,6 +58,9 @@ on a compact manifold, so the flow is defined at every time.
 * `SymplecticGeometry.eventually_flowTransition_neg_mgradient_level`: the same for the two legs
   from a transverse section through a level to a second transverse section, at a point that is
   not critical.
+* `SymplecticGeometry.flowTransition_neg_mgradient_mem_unstableSet_iff` and
+  `SymplecticGeometry.flowTransition_neg_mgradient_mem_stableSet_iff`: a transition moves each
+  point along its own orbit, so it keeps it in, and out of, the unstable and stable sets of `c`.
 
 ## References
 
@@ -136,6 +139,28 @@ theorem eventually_flowTransition_neg_mgradient (hf : ContMDiff 𝓘(ℝ, E) �
       eventually_flowHittingTime hv hT' (hq' ▸ hh₁) (hq' ▸ h₁v)] with y hy hy'
     rw [flowTransition_apply, ← hq']
     exact ⟨hy, hy'.2⟩
+
+/-- **A transition of the negative gradient flow keeps a point in the unstable set of `c`.** The
+transition `flowTransition (-∇f) h t z` moves each point `y` along its own orbit, so its value at
+`y` lies in the unstable set of `c` exactly when `y` does. -/
+theorem flowTransition_neg_mgradient_mem_unstableSet_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (h : M → ℝ) (t : ℝ) (z : M) {c y : M} :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    flowTransition (-mgradient 𝓘(ℝ, E) f) h t z y ∈ (negGradientFlow g hf).unstableSet c ↔
+      y ∈ (negGradientFlow g hf).unstableSet c := by
+  rw [flowTransition_apply, flowOf_neg_mgradient_eq_negGradientFlow g hf,
+    Flow.apply_mem_unstableSet_iff]
+
+/-- **A transition of the negative gradient flow keeps a point in the stable set of `c`.** The
+transition `flowTransition (-∇f) h t z` moves each point `y` along its own orbit, so its value at
+`y` lies in the stable set of `c` exactly when `y` does. -/
+theorem flowTransition_neg_mgradient_mem_stableSet_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (h : M → ℝ) (t : ℝ) (z : M) {c y : M} :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    flowTransition (-mgradient 𝓘(ℝ, E) f) h t z y ∈ (negGradientFlow g hf).stableSet c ↔
+      y ∈ (negGradientFlow g hf).stableSet c := by
+  rw [flowTransition_apply, flowOf_neg_mgradient_eq_negGradientFlow g hf,
+    Flow.apply_mem_stableSet_iff]
 
 /-- **From a transverse section through a level to a second transverse section.** Let `z` be a
 point on the level of a function `h₁`, `C¹` at `z`, along which the orbit of `z` moves with
