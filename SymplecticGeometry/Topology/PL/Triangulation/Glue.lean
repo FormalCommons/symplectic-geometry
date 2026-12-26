@@ -606,29 +606,22 @@ def restrictRightPLHomeomorph : PLHomeomorph D.t D.restrictRight :=
 induced piecewise-linear homeomorphism is the identity of `A`. -/
 @[simp]
 theorem coe_restrictLeftPLHomeomorph : ⇑D.restrictLeftPLHomeomorph = id := by
-  funext x
-  refine D.restrictLeft.e.symm.injective (Subtype.ext ?_)
-  refine Finsupp.mapDomain_injective Subtype.val_injective ?_
-  rw [restrictLeftPLHomeomorph, PLHomeomorph.e_symm_ofVertexEquiv_apply_val, id,
-    D.triangulation.restrict_e_symm_val, ← Finsupp.mapDomain_comp, leftVertexIso_def,
-    orderIsoVerticesMap_toEquiv]
-  exact (congrArg (Finsupp.mapDomain · _) (D.s.K.val_comp_equivVerticesMap inl_injective)).trans
-    (D.triangulation_e_symm_coe_left_val x).symm
+  have h : Subtype.val ∘ D.leftVertexIso = inl := funext D.coe_leftVertexIso_apply
+  refine (PLHomeomorph.realizes_ofVertexEquiv _ _).eq <| Realizes.of_comp Subtype.val_injective
+    (D.triangulation.realizes_restrict_val _ _) ?_
+  rw [Function.comp_id, RelIso.coe_fn_toEquiv, h]
+  exact D.realizes_inl
 
 /-- **The glued triangulation restricts to `t`.** Relabelling the vertices of `t` along
 `rightVertexIso` gives the restriction of the glued triangulation to the piece of `t.K`: the
 induced piecewise-linear homeomorphism is the identity of `B`. -/
 @[simp]
 theorem coe_restrictRightPLHomeomorph : ⇑D.restrictRightPLHomeomorph = id := by
-  funext y
-  refine D.restrictRight.e.symm.injective (Subtype.ext ?_)
-  refine Finsupp.mapDomain_injective Subtype.val_injective ?_
-  rw [restrictRightPLHomeomorph, PLHomeomorph.e_symm_ofVertexEquiv_apply_val, id,
-    D.triangulation.restrict_e_symm_val, ← Finsupp.mapDomain_comp, rightVertexIso_def,
-    orderIsoVerticesMap_toEquiv]
-  exact (congrArg (Finsupp.mapDomain · _)
-    (D.t.K.val_comp_equivVerticesMap (inr_injective D.φ.toEquiv))).trans
-    (D.triangulation_e_symm_coe_right_val y).symm
+  have h : Subtype.val ∘ D.rightVertexIso = inr D.φ.toEquiv := funext D.coe_rightVertexIso_apply
+  refine (PLHomeomorph.realizes_ofVertexEquiv _ _).eq <| Realizes.of_comp Subtype.val_injective
+    (D.triangulation.realizes_restrict_val _ _) ?_
+  rw [Function.comp_id, RelIso.coe_fn_toEquiv, h]
+  exact D.realizes_inr
 
 /-- The inverse of the relabelling `restrictLeftPLHomeomorph` is the identity of `A`. -/
 @[simp]
