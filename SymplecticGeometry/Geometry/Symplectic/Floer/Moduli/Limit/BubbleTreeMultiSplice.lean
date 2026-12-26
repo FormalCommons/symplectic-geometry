@@ -23,11 +23,9 @@ other level, and `ν k` keeps its parent in `T`.
 
 Indexing the trees by `κ` rather than by the levels of `T` lets a single tree be spliced in with
 no cast: for `κ = Unit` and `ν = fun _ ↦ j`, the family is `fun _ ↦ R`, and the levels of
-`spliceNecks` are those of `T` and those of `R` other than `l`. This is how
-`SymplecticGeometry.Floer.BubbleLevelTree.splice` of `BubbleTreeSplice.lean` is defined. For a
-set `N` of levels, take `κ = N` and `ν = Subtype.val`, as `AllNeckTrees.lean` does to put trees
-of components into the necks above the levels of a tree of spheres. Nothing here depends on what
-the levels stand for.
+`spliceNecks` are those of `T` and those of `R` other than `l`. For a set `N` of levels, take
+`κ = N` and `ν = Subtype.val`, as `AllNeckTrees.lean` does to put trees of components into the
+necks above the levels of a tree of spheres. Nothing here depends on what the levels stand for.
 
 ## Main definitions
 
@@ -49,8 +47,7 @@ the levels stand for.
   range of `e k` is in its range (`spliceNecksInl_notMem_range_spliceNecksLeaf`,
   `spliceNecksInr_notMem_range_spliceNecksLeaf`); a level `r ≠ e k none` of `R k` is in its
   range exactly when `r` is in that of `e k` (`spliceNecksInr_mem_range_spliceNecksLeaf_iff`).
-  These are the leaves that `replaceLeaves` replaces by trees in `NeckComponentTrees.lean` and
-  `AllNeckTrees.lean`.
+  These are the leaves that `replaceLeaves` replaces by trees in `AllNeckTrees.lean`.
 
 ## Main results
 
@@ -412,10 +409,10 @@ include hleaf in
 root of `R k`, pinned at `T.w (ν k)`, takes the parent of `ν k` in `T`, and is the root when
 `ν k` is the root of `T` and `l k` is not the root of `R k`; the level `ν k` takes the parent and
 the bubbling point that `l k` has in `R k`, and keeps its parent in `T` when `l k` is the root
-of `R k`; every other level keeps its parent and its bubbling point. For `κ = Unit` it does what
-`splice` does at one level. It is a plain definition, so that `simp` does not unfold it: its
-levels are matched with `SpliceNecksLevel T ν l` by `spliceNecksEquiv`, and those of `T` and of
-the trees `R k` are seen in it through `spliceNecksInl` and `spliceNecksInr`. -/
+of `R k`; every other level keeps its parent and its bubbling point. For `κ = Unit` it splices a
+single tree into the edge above one level. It is a plain definition, so that `simp` does not
+unfold it: its levels are matched with `SpliceNecksLevel T ν l` by `spliceNecksEquiv`, and those
+of `T` and of the trees `R k` are seen in it through `spliceNecksInl` and `spliceNecksInr`. -/
 def spliceNecks : BubbleLevelTree w₀ where
   ι := SpliceNecksLevel T ν l
   fintype := have := Finite.of_injective ν hν; Fintype.ofFinite _
@@ -645,6 +642,14 @@ theorem spliceNecks_parent_eq_some_spliceNecksInr_iff {x : (T.spliceNecks ν l h
     spliceNecksParent_eq_some_inr_iff hν]
   simp only [← spliceNecksEquiv_inl, ← spliceNecksEquiv_inr, Equiv.apply_eq_iff_eq]
 
+/-- **A leaf of `R k` other than `l k` stays a leaf of `spliceNecks`.** -/
+theorem spliceNecks_parent_ne_some_spliceNecksInr {k : κ} {r : {r : (R k).ι // r ≠ l k}}
+    (hr : ∀ b, (R k).parent b ≠ some r.val) (x : (T.spliceNecks ν l hν hleaf).ι) :
+    (T.spliceNecks ν l hν hleaf).parent x ≠ some (T.spliceNecksInr ν l hν hleaf k r) := by
+  intro h
+  rcases spliceNecks_parent_eq_some_spliceNecksInr_iff.1 h with ⟨hp, -⟩ | ⟨r₀, hr₀, -⟩
+  exacts [hr _ hp, hr _ hr₀]
+
 /-- A level `ν k` of `T` takes in `spliceNecks` the bubbling point of `l k` in `R k`; when `l k`
 is the root of `R k`, this is `T.w (ν k)` (`spliceNecks_w_spliceNecksInl_self_of_eq_root`). -/
 @[simp]
@@ -767,25 +772,22 @@ theorem spliceNecksInr_mem_range_spliceNecksLeaf_iff {k : κ} {r : (R k).ι} (hr
   · exact (hr rfl).elim
   · exact ⟨⟨k, x⟩, rfl⟩
 
-/-- **The other leaves of the spliced trees are not its root**, when the root of no `R k` is in
-the range of `e k`. -/
-theorem spliceNecksLeaf_ne_root (hroot : ∀ k, (R k).root ∉ range (e k)) (x : Σ k, σ k) :
-    T.spliceNecksLeaf ν hν hleaf x ≠ (T.spliceNecks ν _ hν fun k ↦ hleaf k none).root := by
-  by_cases h : ∃ k, ν k = T.root
-  · obtain ⟨k, hk⟩ := h
-    rw [spliceNecks_root_of_eq hk fun h' ↦ hroot k ⟨none, h'.symm⟩]
-    exact fun he ↦ T.spliceNecksInr_notMem_range_spliceNecksLeaf ν hν hleaf (hroot k) ⟨x, he⟩
-  · rw [spliceNecks_root_of_forall fun k hk ↦ (h ⟨k, hk⟩).elim]
-    exact fun he ↦ T.spliceNecksInl_notMem_range_spliceNecksLeaf ν hν hleaf T.root ⟨x, he⟩
-
 /-- **The other leaves of the spliced trees are leaves of it.** -/
 theorem spliceNecks_parent_ne_some_spliceNecksLeaf (x : Σ k, σ k)
     (b : (T.spliceNecks ν _ hν fun k ↦ hleaf k none).ι) :
     (T.spliceNecks ν _ hν fun k ↦ hleaf k none).parent b ≠
-      some (T.spliceNecksLeaf ν hν hleaf x) := by
+      some (T.spliceNecksLeaf ν hν hleaf x) :=
+  spliceNecks_parent_ne_some_spliceNecksInr (hleaf x.1 (some x.2)) b
+
+/-- **The other leaves of the spliced trees are not its root**: a leaf that is the root is the
+only level of the spliced trees, which also have the levels of `T`. -/
+theorem spliceNecksLeaf_ne_root (x : Σ k, σ k) :
+    T.spliceNecksLeaf ν hν hleaf x ≠ (T.spliceNecks ν _ hν fun k ↦ hleaf k none).root := by
   intro h
-  rcases spliceNecks_parent_eq_some_spliceNecksInr_iff.1 h with ⟨hp, -⟩ | ⟨r, hr, -⟩
-  exacts [hleaf _ _ _ hp, hleaf _ _ _ hr]
+  have hT := (T.spliceNecks ν _ hν fun k ↦ hleaf k none).eq_root_of_forall_parent_ne_some_root
+    (fun b ↦ h ▸ T.spliceNecks_parent_ne_some_spliceNecksLeaf ν hν hleaf x b)
+    (T.spliceNecksInl ν _ hν _ T.root)
+  exact T.spliceNecksInl_notMem_range_spliceNecksLeaf ν hν hleaf T.root ⟨x, h.trans hT.symm⟩
 
 end spliceNecksLeaf
 

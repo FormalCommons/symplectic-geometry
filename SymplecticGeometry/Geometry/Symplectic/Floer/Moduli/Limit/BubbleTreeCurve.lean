@@ -172,6 +172,21 @@ theorem isAncestor_root (i : T.ι) : IsAncestor T.parent T.root i := by
   obtain ⟨r, hr, hri⟩ := exists_isAncestor_parent_eq_none T.wellFounded_parent i
   rwa [(T.parent_eq_none_iff r).1 hr] at hri
 
+/-- **A tree whose root has no children has no other level.** -/
+theorem eq_root_of_forall_parent_ne_some_root (h : ∀ r, T.parent r ≠ some T.root) (i : T.ι) :
+    i = T.root := by
+  rcases (isAncestor_def.1 (T.isAncestor_root i)).cases_head with hi | ⟨c, hc, -⟩
+  exacts [hi.symm, (h c hc).elim]
+
+/-- When a tree has at least two levels without children, given by an embedding `l` of a
+nontrivial type, none of them is the root. -/
+theorem root_notMem_range_of_forall_parent_ne_some {α : Type*} [Nontrivial α] (l : α ↪ T.ι)
+    (hleaf : ∀ a b, T.parent b ≠ some (l a)) : T.root ∉ range l := by
+  rintro ⟨a, ha⟩
+  obtain ⟨b, c, hbc⟩ := exists_pair_ne α
+  have h := T.eq_root_of_forall_parent_ne_some_root (ha ▸ hleaf a)
+  exact hbc (l.injective ((h (l b)).trans (h (l c)).symm))
+
 /-- **The nodes of the tree of spheres of a rooted tree of levels.** The components are the
 levels, each a copy of `OnePoint ℂ`, and there is one node for each level `i` other than the
 root: it glues the point `w i`, read in `ℂ` through `Complex.equivRealProdCLM`, of the sphere of

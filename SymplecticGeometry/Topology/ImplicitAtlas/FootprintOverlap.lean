@@ -456,6 +456,8 @@ theorem ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetToBase {I J : Finset A} 
     ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) ≫ 𝒜.regZeroSetToBase J =
       ofHom (𝒜.regZeroSetSliceFootprint h) ≫ 𝒜.regZeroSetToBase I := by
   ext x
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    ImplicitAtlas.Core.regZeroSetToBase_apply, ImplicitAtlas.Core.regZeroSetToBase_apply]
   exact (𝒜.coe_regZeroSetFootprint_regZeroSetSliceFootprint h x).symm
 
 /-- For `I ⊆ J`, two points of the preimage of `U_J` in `Z_J` with the same image under the
