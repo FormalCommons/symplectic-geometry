@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
 import SymplecticGeometry.Geometry.Manifold.Flow.Transition
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.CarriedCoordinate
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transition
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import TauCeti.Geometry.Manifold.Flow.Transition
 
