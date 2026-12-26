@@ -10,7 +10,7 @@ public import SymplecticGeometry.Topology.PL.Triangulation.Glue
 import SymplecticGeometry.Order.Extension.Common
 
 /-!
-# Gluing data for adding a closed stratum to a PL triangulation of a cell
+# Adding a closed stratum to a PL triangulation of a cell by gluing
 
 Let `X` be a cell, `D` a lower set of its strata and `s` a stratum that is not in `D` but all of
 whose strict lower bounds are. The union of the closed strata over `LowerSet.Iic s ⊔ D` is then
@@ -34,6 +34,12 @@ of the union over `LowerSet.Iic s ⊔ D`,
 `SymplecticGeometry.PLCell.LowerSetPLTriangulation.mapRestrict`. This is the step of Pardon's
 induction that adds the closed stratum of `s`.
 
+Gluing along these data
+(`SymplecticGeometry.OrderedTriangulation.GlueData.stratifiedPLTriangulation`)
+gives a PL triangulation of the union over `LowerSet.Iic s ⊔ D`
+(`SymplecticGeometry.PLCell.PLTriangulation.glue`), which is chain-stratified when `S` is
+(`SymplecticGeometry.PLCell.PLTriangulation.isChainStratified_glue`).
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.PLTriangulation.glueLinearOrder`: a linear order on the vertices of
@@ -42,6 +48,13 @@ induction that adds the closed stratum of `s`.
   order.
 * `SymplecticGeometry.PLCell.PLTriangulation.glueData`: the data for gluing the reordered `T` and
   `S`, transported onto the two pieces, along the boundary of the face.
+* `SymplecticGeometry.PLCell.PLTriangulation.glue`: the glued PL triangulation of the union over
+  `LowerSet.Iic s ⊔ D`.
+
+## Main results
+
+* `SymplecticGeometry.PLCell.PLTriangulation.isChainStratified_glue`: the glued PL triangulation
+  is chain-stratified when `S` is.
 
 ## References
 
@@ -54,7 +67,7 @@ public section
 
 noncomputable section
 
-open Set AbstractSimplicialComplex
+open Set AbstractSimplicialComplex AbstractSimplicialComplex.GlueVertex
 
 namespace SymplecticGeometry
 
@@ -62,7 +75,7 @@ namespace PLCell
 
 namespace PLTriangulation
 
-open OrderedTriangulation (GlueData)
+open OrderedTriangulation (GlueData StratifiedPLTriangulation)
 
 universe u
 
@@ -221,6 +234,63 @@ theorem glueData_Q : (glueData hs hD hT hφ he).Q = S.lowerSetSubcomplex (LowerS
 /-- The identification of vertices of `glueData` is `glueOrderIso T φ`. -/
 theorem glueData_φ : (glueData hs hD hT hφ he).φ = T.glueOrderIso φ :=
   (rfl)
+
+/-! ### The glued PL triangulation -/
+
+/-- The **PL triangulation of the union of the closed strata over `LowerSet.Iic s ⊔ D`** obtained
+by gluing a chain-stratified PL triangulation `T` of the face at `s` to a PL triangulation `S` of
+the union over `D` along the boundary of the face, by `φ`: the stratified PL triangulation
+`OrderedTriangulation.GlueData.stratifiedPLTriangulation` of `glueData hs hD hT hφ he`. Its
+triangulation is the glued triangulation, and its subcomplex at a stratum `u` joins the images of
+the subcomplexes of `u` in the two pieces. The body is exposed so that its triangulation and
+subcomplexes are these by definition. -/
+@[expose]
+def glue : X.LowerSetPLTriangulation (LowerSet.Iic s ⊔ D) :=
+  (glueData hs hD hT hφ he).stratifiedPLTriangulation
+    (StratifiedPLTriangulation.isPLMap_lowerSetTriangulation_iff.mpr <|
+      ((PLTriangulation.refl X).isPLMap_restrictLowerSetTriangulation_val _).comp
+        (mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
+          (T.reorder (T.glueLinearOrder φ))).isPLMap_id_symm)
+    (StratifiedPLTriangulation.isPLMap_lowerSetTriangulation_iff.mpr <|
+      ((PLTriangulation.refl X).isPLMap_restrictLowerSetTriangulation_val _).comp
+        (S.mapRestrict le_sup_right).isPLMap_id_symm)
+    (mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left) (T.reorder (T.glueLinearOrder φ))).subcomplex
+    (S.mapRestrict le_sup_right).subcomplex
+    (mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
+      (T.reorder (T.glueLinearOrder φ))).subcomplex_le
+    (S.mapRestrict le_sup_right).subcomplex_le
+    (mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
+      (T.reorder (T.glueLinearOrder φ))).stratum_le_iff
+    (S.mapRestrict le_sup_right).stratum_le_iff
+
+/-- The triangulation of `glue` is the triangulation glued from `glueData`. -/
+theorem glue_triangulation :
+    (glue hs hD hT hφ he).triangulation = (glueData hs hD hT hφ he).triangulation :=
+  (rfl)
+
+/-- The subcomplex of a stratum `u` in `glue` joins the image of the subcomplex of `u` in the
+transport of the reordered `T` onto the closed stratum of `s` and the image, under the
+identification of vertices `glueOrderIso T φ`, of the subcomplex of `u` in `S`. -/
+theorem glue_subcomplex (u : X.Idx) :
+    (glue hs hD hT hφ he).subcomplex u =
+      ((mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
+          (T.reorder (T.glueLinearOrder φ))).subcomplex u).map inl ⊔
+        (S.subcomplex u).map (inr (T.glueOrderIso φ).toEquiv) :=
+  (rfl)
+
+/-- **The glued PL triangulation is chain-stratified** when `S` is: `T` is chain-stratified by
+hypothesis, hence so are its reordering and the transports of both pieces, and gluing keeps
+chain-stratification. -/
+theorem isChainStratified_glue (hS : S.IsChainStratified) :
+    (glue hs hD hT hφ he).IsChainStratified := by
+  have hL := (mapFaceRestrict (D' := LowerSet.Iic s ⊔ D) (LowerSet.Iic_le.mp le_sup_left)
+    (T.reorder (T.glueLinearOrder φ))).isChainStratified_iff_exists_mem_subcomplex.mp
+    ((isChainStratified_mapFaceRestrict_iff _ _).mpr ((T.isChainStratified_reorder_iff _).mpr hT))
+  have hR := (S.mapRestrict (D' := LowerSet.Iic s ⊔ D) le_sup_right)
+    |>.isChainStratified_iff_exists_mem_subcomplex.mp
+    ((S.isChainStratified_mapRestrict_iff _).mpr hS)
+  simp only [StratifiedPLTriangulation.vertexStratum_def] at hL hR
+  exact (glueData hs hD hT hφ he).isChainStratified_stratifiedPLTriangulation _ _ _ _ _ _ _ _ hL hR
 
 end PLTriangulation
 
