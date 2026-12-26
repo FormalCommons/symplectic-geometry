@@ -479,6 +479,14 @@ theorem face_e_symm_val (x : X.face s) :
       (X.triangulation.e.symm x.val).val :=
   X.triangulation.restrict_e_symm_val (X.subcomplex_le s) (X.preimage_Iic s) x
 
+/-- The barycentric coordinates of a point `x` of the face of `X` at `s` are those of `x` in `X`,
+read on the vertices of the face. -/
+theorem face_coord (x : X.face s) :
+    (X.face s).triangulation.coord x = X.triangulation.coord x.val ∘ X.faceVertexEmb s := by
+  funext v
+  rw [OrderedTriangulation.coord_apply, Function.comp_apply, OrderedTriangulation.coord_apply,
+    ← face_e_symm_val, Finsupp.mapDomain_apply_of_injective (X.faceVertexEmb s).injective]
+
 /-- The point of `X` given by a point `y` of the realization of the complex of the face of `X`
 at `s` has the barycentric coordinates of `y`, pushed forward along the inclusion of
 vertices. -/
