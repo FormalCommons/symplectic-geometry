@@ -41,7 +41,8 @@ The theorem
 (`BubbleTreeHang/SortPoints.lean`) sorts points placed in a tree of levels, setting apart those
 of the neck at the root; it applies to `T` once the root components on one cylinder are known to
 be attached at distinct points
-(`TrajectoryDomain.injective_of_cylinderCoord_attachmentPoint_eq`).
+(`TrajectoryDomain.injective_of_cylinderCoord_attachmentPoint_eq`, in
+`Trajectory/Coordinates.lean`).
 
 ## The components of the neck at the root, on a tree with a constant root
 
@@ -60,8 +61,6 @@ level data for the components on levels, and neck data indexed by `t ⊕ r` for 
 
 ## Main results
 
-* `TrajectoryDomain.injective_of_cylinderCoord_attachmentPoint_eq`: distinct components without
-  a parent on one cylinder are attached at points with distinct coordinates.
 * `Trajectory.exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none`:
   the root components at a bubbling point of the limit cylinder, sorted onto the levels and into
   the necks of its tree.
@@ -81,23 +80,7 @@ public section
 open Filter Function OnePoint Set Topology
 open Complex (equivRealProdCLM)
 
-namespace SymplecticGeometry.Floer
-
-/-- **Distinct roots on one cylinder are attached at points with distinct coordinates.** Let
-pairwise distinct components `a l` without a parent be attached to the cylinder `i` at points
-with the cylinder coordinates `(c + (y l).1, t)`, where `t` is the class of `(y l).2`. Then the
-points `y l` are pairwise distinct. -/
-theorem TrajectoryDomain.injective_of_cylinderCoord_attachmentPoint_eq (D : TrajectoryDomain)
-    {κ : Type*} {a : κ → {v // v ∉ range D.cylinders}} (ha : Injective a)
-    (hpar : ∀ l, D.parent (a l) = none) {i : Fin (D.length + 1)}
-    (hidx : ∀ l, D.attachedIndex (a l) = i) {c : ℝ} {y : κ → ℝ × ℝ}
-    (hy : ∀ l, OnePoint.cylinderCoord (D.attachmentPoint (a l)) =
-      (c + (y l).1, ((y l).2 : AddCircle (1 : ℝ)))) :
-    Injective y := fun l l' h ↦
-  ha (D.eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none (hpar l) (hpar l')
-    (by rw [hidx, hidx]) (by rw [hy, hy, h]))
-
-namespace Trajectory
+namespace SymplecticGeometry.Floer.Trajectory
 
 open MeasureTheory Metric TauCeti NodalGluing
 open scoped Manifold
@@ -305,8 +288,6 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
   · simp [hqn a]
   · simp [(hr l l.property).2]
 
-end Trajectory
-
-end SymplecticGeometry.Floer
+end SymplecticGeometry.Floer.Trajectory
 
 end
