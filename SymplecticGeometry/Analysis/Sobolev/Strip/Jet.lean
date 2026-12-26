@@ -11,8 +11,8 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 /-!
 # Norm bounds for jets on the strip
 
-Bounds on the norm of the jet `TauCeti.StripSobolev.jet` of a map `ℝ × ℝ → V`, and the invariance
-of the strip measure under the reflection `(s, t) ↦ (-s, t)`.
+Bounds on the norm of the jet `TauCeti.StripSobolev.jet` of a map `ℝ × ℝ → V`, the jet of a map
+reflected in `s`, and the invariance of the strip measure under the reflection `(s, t) ↦ (-s, t)`.
 
 ## Main results
 
@@ -22,6 +22,8 @@ of the strip measure under the reflection `(s, t) ↦ (-s, t)`.
 * `TauCeti.StripSobolev.norm_jet_smul_fst_le`: if `β` has derivative `β'` at `z.1` and `ξ` is
   differentiable at `z`, then the jet of `w ↦ β w.1 • ξ w` at `z` has norm at most
   `(|β z.1| + |β'|) ‖jet ξ z‖`.
+* `TauCeti.StripSobolev.jet_comp_neg_fst`: the jet of `ξ ∘ ρ`, for the reflection
+  `ρ (s, t) = (-s, t)`, is the jet of `ξ` at the reflected point with the sign of `∂ₛ` reversed.
 * `TauCeti.StripSobolev.measurePreserving_neg_fst_strip`: the reflection `(s, t) ↦ (-s, t)`
   preserves `TauCeti.StripSobolev.stripMeasure`.
 
@@ -62,6 +64,20 @@ theorem norm_jet_smul_fst_le {β : ℝ → ℝ} {β' : ℝ} {ξ : ℝ × ℝ →
     ‖jet (fun w ↦ β w.1 • ξ w) z‖ ≤ (|β z.1| + |β'|) * ‖jet ξ z‖ := by
   rw [jet_smul_fst_eq_cutoffCoeff hβ.differentiableAt hξ, ← hβ.deriv]
   exact (cutoffCoeff V β z).le_of_opNorm_le (norm_cutoffCoeff_le β z) _
+
+/-- **The jet of a map reflected in `s`.** The jet of `ξ ∘ ρ`, for `ρ (s, t) = (-s, t)`, at `z`
+is the jet of `ξ` at `ρ z` with the sign of its `∂ₛ` component reversed. -/
+theorem jet_comp_neg_fst (ξ : ℝ × ℝ → V) (z : ℝ × ℝ) :
+    jet (fun w ↦ ξ (-w.1, w.2)) z =
+      (ξ (-z.1, z.2), -fderiv ℝ ξ (-z.1, z.2) (1, 0), fderiv ℝ ξ (-z.1, z.2) (0, 1)) := by
+  let ρ : (ℝ × ℝ) ≃L[ℝ] ℝ × ℝ :=
+    (ContinuousLinearEquiv.neg ℝ).prodCongr (ContinuousLinearEquiv.refl ℝ ℝ)
+  have h : fderiv ℝ (fun w ↦ ξ (-w.1, w.2)) z =
+      (fderiv ℝ ξ (-z.1, z.2)).comp (ρ : ℝ × ℝ →L[ℝ] ℝ × ℝ) :=
+    ρ.comp_right_fderiv (f := ξ) (x := z)
+  have h10 : fderiv ℝ ξ (-z.1, z.2) (-1, 0) = -fderiv ℝ ξ (-z.1, z.2) (1, 0) := by
+    rw [← map_neg, Prod.neg_mk, neg_zero]
+  simp [jet_apply, h, ρ, h10]
 
 open MeasureTheory Set in
 /-- The reflection `(s, t) ↦ (-s, t)` preserves the measure of the strip `ℝ × [0, 1]`. -/
