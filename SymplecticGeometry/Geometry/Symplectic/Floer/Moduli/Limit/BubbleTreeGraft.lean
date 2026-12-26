@@ -507,10 +507,10 @@ theorem forall_graftSphere_of_forall {P : (OnePoint ℂ → M) → Prop} {u : T.
   | inr k j => simpa using hv k j
 
 /-- **A grafted tree `S k` is a full subtree of the grafted tree**: through `graftInr k`, the
-levels of `S k` keep their parents and their spheres `v k`, those other than the root keep their
-bubbling points, and the children in the grafted tree of the image of a level of `S k` are the
-images of its children there. The image of the root of `S k` hangs under `site k` (`graft_parent_graftInr_root`) at the
-point `pt k` (`graft_w_graftInr`). -/
+levels of `S k` keep their parents and their spheres `v k`, those other than the root keep
+their bubbling points, and the children in the grafted tree of the image of a level of `S k`
+are the images of its children there. The image of the root of `S k` hangs under `site k`
+(`graft_parent_graftInr_root`) at the point `pt k` (`graft_w_graftInr`). -/
 theorem graftInr_subtree (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (S k).ι → OnePoint ℂ → M)
     (k : κ) :
     (T.graft site pt S hpt hw).IsFullSubtreeEmbedding (graftSphere u v) (S k) (v k)
