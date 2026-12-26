@@ -165,9 +165,8 @@ theorem IsGluingTower.eventually_exists_read_mem_orbit_entrance_zero
   have hy₀t : (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target :=
     hread ⟨hS₀r hy₀, mem_closedBall_self hr.le⟩
   -- Near `e`, the points are in `N'` and their unstable coordinate is small.
-  have h2 : Tendsto (D.B 0).readUnstable (𝓝 ((D.B 0).read (y₀, 0))) (𝓝 0) := by
-    have h := (continuous_snd.tendsto _).comp ((D.B 0).tendsto_addLEquiv_symm_q_read hy₀t)
-    simpa only [Function.comp_def, NegGradientBoxChart.addLEquiv_symm_q] using h
+  have h2 : Tendsto (D.B 0).readUnstable (𝓝 ((D.B 0).read (y₀, 0))) (𝓝 0) :=
+    (continuous_snd.tendsto _).comp ((D.B 0).tendsto_readStable_readUnstable_read hy₀t)
   have hU : ∀ᶠ z in 𝓝 ((D.B 0).read (y₀, 0)), z ∈ N' ∧ ‖(D.B 0).readUnstable z‖ < D.ρ₀ 0 :=
     (eventually_mem_set.2 (he₀ ▸ hN')).and
       (h2.norm.eventually (gt_mem_nhds (by rwa [norm_zero])))
