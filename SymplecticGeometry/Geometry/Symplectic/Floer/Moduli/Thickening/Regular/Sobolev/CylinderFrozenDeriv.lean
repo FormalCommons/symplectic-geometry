@@ -54,13 +54,11 @@ variation of `x` is a covariant one, which depends on the connection. This file 
   `ThickenedTrajectory.eventually_cylinderFrozenDeriv_eq_zero_atBot`: for every connection, the
   covariant derivative is zero at `(s, t)` for `s` large and for `s` small enough, since the field
   is (`CovariantDerivative.zero`);
-* `ThickenedTrajectory.continuous_cylinderFrozenDeriv_apply`: for a continuous connection,
-  `z ↦ x.cylinderFrozenDeriv i z cov (ξ z)` is continuous into `TM` along any section `ξ` that
-  is continuous into `TM`, by `CovariantDerivative.continuous_family_apply` applied to the joint
-  smoothness above;
-* `ThickenedTrajectory.contMDiff_cylinderFrozenDeriv_apply`: likewise, for a `C^k` connection
-  with `k ≤ ∞`, the same map is `C^k` into `TM` along any section that is `C^k` into `TM`, by
-  `CovariantDerivative.contMDiff_family_apply`;
+* `ThickenedTrajectory.contMDiff_cylinderFrozenDeriv_apply`: for a `C^k` connection with `k ≤ ∞`,
+  `z ↦ x.cylinderFrozenDeriv i z cov (ξ z)` is `C^k` into `TM` along any section `ξ` that is `C^k`
+  into `TM`, by `CovariantDerivative.contMDiff_family_apply` applied to the joint smoothness above;
+* `ThickenedTrajectory.continuous_cylinderFrozenDeriv_apply`: its order-`0` case: for a
+  continuous connection, the same map is continuous along any section continuous into `TM`;
 * `ThickenedTrajectory.alongCurve_cylinderFrozen_variation`: along a variation `v` of `x`, the
   covariant derivative at `τ = 0` of `P_τ (1, 0) + J_x (P_τ (0, 1))`, `P_τ` the sum of the
   perturbation terms of the vectors `v.e τ α` at the map `v.u τ`, is `cylinderFrozenDeriv`
@@ -303,24 +301,6 @@ theorem cylinderFrozenDeriv_add_one (cov : CovariantDerivative I E (fun y : M �
   rw [cylinderFrozenDeriv_def, cylinderFrozenDeriv_def, cylinderFrozenField_add_one,
     x.domain.cylinderPoint_add_one i s t]
 
-/-- **Continuity of the covariant derivative of the frozen perturbation field along a section.**
-Let `cov` be a continuous connection on `TM`, and `ξ z` a tangent vector of `M` at the point
-`x.u (x.domain.cylinderPoint i z)` for each `z`, depending continuously on `z` as a map into the
-tangent bundle. Then `z ↦ x.cylinderFrozenDeriv i z cov (ξ z)` is continuous, as a map into the
-tangent bundle. It is `CovariantDerivative.continuous_family_apply` for the family of fields
-`x.cylinderFrozenField i z x.e`, which is smooth in `(z, y)`
-(`contMDiff_uncurry_cylinderFrozenField`). -/
-theorem continuous_cylinderFrozenDeriv_apply
-    (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
-    [CovariantDerivative.ContMDiffCovariantDerivative cov 0]
-    {ξ : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
-    (hξ : Continuous fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), ξ z⟩ : TangentBundle I M)) :
-    Continuous fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), x.cylinderFrozenDeriv i z cov (ξ z)⟩ :
-      TangentBundle I M) := by
-  simp only [cylinderFrozenDeriv_def]
-  exact cov.continuous_family_apply
-    ((x.contMDiff_uncurry_cylinderFrozenField i x.e).of_le (by simp)) hξ
-
 /-- **Smoothness of the covariant derivative of the frozen perturbation field along a section.**
 Let `cov` be a `C^k` connection on `TM`, for some `k ≤ ∞`, and `ξ z` a tangent vector of `M` at
 the point `x.u (x.domain.cylinderPoint i z)` for each `z`, depending `C^k` on `z` as a map into
@@ -341,6 +321,20 @@ theorem contMDiff_cylinderFrozenDeriv_apply {k : WithTop ℕ∞} [ENat.LEInfty k
   simp only [cylinderFrozenDeriv_def]
   exact cov.contMDiff_family_apply
     ((x.contMDiff_uncurry_cylinderFrozenField i x.e).of_le (mod_cast le_top)) hξ
+
+/-- **Continuity of the covariant derivative of the frozen perturbation field along a section.**
+Let `cov` be a continuous connection on `TM`, and `ξ z` a tangent vector of `M` at the point
+`x.u (x.domain.cylinderPoint i z)` for each `z`, depending continuously on `z` as a map into the
+tangent bundle. Then `z ↦ x.cylinderFrozenDeriv i z cov (ξ z)` is continuous, as a map into the
+tangent bundle. This is the order-`0` case of `contMDiff_cylinderFrozenDeriv_apply`. -/
+theorem continuous_cylinderFrozenDeriv_apply
+    (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
+    [CovariantDerivative.ContMDiffCovariantDerivative cov 0]
+    {ξ : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
+    (hξ : Continuous fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), ξ z⟩ : TangentBundle I M)) :
+    Continuous fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), x.cylinderFrozenDeriv i z cov (ξ z)⟩ :
+      TangentBundle I M) :=
+  (x.contMDiff_cylinderFrozenDeriv_apply i cov (contMDiff_zero_iff.2 hξ)).continuous
 
 variable {x}
 
