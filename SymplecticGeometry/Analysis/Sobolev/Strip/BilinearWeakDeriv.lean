@@ -19,9 +19,9 @@ on the strip `ℝ × [0, 1]` with the product of a section `ξ` and a test map `
 
 first for `C¹` maps whose pairing takes the same values on the two boundary lines, and then for
 the elements `x = (ξ, ξ_s, ξ_t)` of the closure `jetClosure p S` of the `Lᵖ` jets of a space `S`
-of sections, with the derivative component of the jet in place of `∂ₑξ`. Multiplication by a
-scalar function (`B = lsmul`) and the real inner product of a complex inner product space
-(`B = innerSL ℝ`) are the two cases used in the library.
+of sections, with the derivative component of the jet in place of `∂ₑξ`. Multiplication of a
+section by a scalar function (`B = (lsmul ℝ ℝ).flip`, Tau Ceti's case) and the real inner product
+of a complex inner product space (`B = innerSL ℝ`, used for the cylinder) are special cases.
 
 ## Main results
 
@@ -36,7 +36,7 @@ The first result is Tau Ceti's `TauCeti.StripSobolev.integral_smul_fderiv_add_fd
 applied to the constant `1` and the section `z ↦ B (ξ z) (η z)`, differentiated by the Leibniz
 rule. The second follows the proof of Tau Ceti's
 `TauCeti.StripSobolev.integral_smul_add_eq_zero_of_mem_jetClosure`, which is its case
-`B = lsmul ℝ ℝ`: pairing with `η` and `∂ₑη` in the Hölder conjugate exponent of `p` is a
+`B = (lsmul ℝ ℝ).flip`: pairing with `η` and `∂ₑη` in the Hölder conjugate exponent of `p` is a
 continuous linear functional on `Lᵖ`, which vanishes on the jets of `S` and hence on their
 closure.
 
