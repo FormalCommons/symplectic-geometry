@@ -67,16 +67,18 @@ These rest on statements, in the namespace `SymplecticGeometry`, that need no tr
 * `mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`: for `a ≠ b`, the points
   of `W^u(a) ∩ W^s(b)` are not critical;
 * `span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradientFlow`:
-  for `a ≠ b`, the levels of `f` are transverse to `W^u(a) ∩ W^s(b)`;
-* `range_prod_fderiv_comp_extChartAt_symm_eq_top_of_isInvariant_negGradientFlow`: at a point
-  `z` of an invariant set `S` with `df_z ≠ 0`, a surjection whose kernel contains the tangent
-  space of `S`, paired with `df_z` read in the extended chart at `z`, is onto.
+  for `a ≠ b`, the levels of `f` are transverse to `W^u(a) ∩ W^s(b)`.
 
 The first and the third are the negative gradient cases of `Flow.mem_mtangentConeAt_of_isInvariant`
 and `Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant`
 (`SymplecticGeometry.Geometry.Manifold.Flow.TangentCone`), with
-`TauCeti.Manifold.mvfderiv_apply_neg_mgradient_lt_zero_iff`; the last rests on the latter of
-these two as well.
+`TauCeti.Manifold.mvfderiv_apply_neg_mgradient_lt_zero_iff`.
+
+The file also gives `range_prod_fderiv_comp_extChartAt_symm_eq_top_of_isInvariant_negGradientFlow`:
+at a point `z` of an invariant set `S` with `df_z ≠ 0`, a surjection whose kernel contains the
+tangent space of `S`, paired with `df_z` read in the extended chart at `z`, is onto. Like the
+third, it rests on `Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant`, and
+`ParamChainNear/LevelNormal/End.lean` uses it for the normal coordinates of an end level.
 
 ## Implementation notes
 
