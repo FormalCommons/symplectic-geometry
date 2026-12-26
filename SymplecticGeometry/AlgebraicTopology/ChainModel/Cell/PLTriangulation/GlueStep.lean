@@ -26,26 +26,21 @@ face with the `T t` through `PLCell.faceFaceIso` by an equivalence of vertices t
 `S` that restricts to `T` over `D` gives one over `LowerSet.Iic s ⊔ D`. It is
 `SymplecticGeometry.PLCell.PLTriangulation.glue` along
 `SymplecticGeometry.PLCell.PLTriangulation.glueVertexEquiv`, for the equivalences of the proper
-strata of the face assembled from the compatibility equivalences and those of `S`
-(`SymplecticGeometry.PLCell.LowerSetPLTriangulation.faceVertexEquiv`).
+strata of the face that compose each compatibility equivalence with the equivalence of `S`.
 
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.LowerSetPLTriangulation.RestrictsTo`: `S` restricts to `T t` on the
-  closed stratum of each `t ∈ D`, up to an equivalence of vertices that keeps faces and points.
-* `SymplecticGeometry.PLCell.LowerSetPLTriangulation.faceVertexEquiv`: for a stratum `t` of the
-  face at `s`, the equivalence from the vertices of the subcomplex of `t` in `T s` to those
-  of the subcomplex of `t` in `S`, a compatibility equivalence followed by one of `S`.
+  closed stratum of each `t ∈ D`, up to an equivalence of vertices that keeps faces and points;
+  `SymplecticGeometry.PLCell.LowerSetPLTriangulation.restrictsTo_iff` unfolds it.
 
 ## Main results
 
-* `SymplecticGeometry.OrderedTriangulation.map_le_of_e_symm_apply_val`:
-  a map of vertices that realizes a map of spaces in barycentric coordinates carries faces to
-  faces.
-* `SymplecticGeometry.PLCell.LowerSetPLTriangulation.map_faceVertexEquiv_le`,
-  `SymplecticGeometry.PLCell.LowerSetPLTriangulation.e_eq_e_faceVertexEquiv`: `faceVertexEquiv`
-  carries faces to faces and keeps points; these are the hypotheses of `glueVertexEquiv` and
-  `map_glueVertexEquiv_le`.
+* `SymplecticGeometry.PLCell.LowerSetPLTriangulation.map_trans_le`,
+  `SymplecticGeometry.PLCell.LowerSetPLTriangulation.e_eq_e_trans`: a compatibility equivalence
+  `ψ` followed by an equivalence `ρ` of `S` carries faces to faces and keeps points; these are the
+  hypotheses of `glueVertexEquiv` and `map_glueVertexEquiv_le`. The first uses
+  `SymplecticGeometry.OrderedTriangulation.map_le_of_e_symm_apply_val`.
 * `SymplecticGeometry.PLCell.LowerSetPLTriangulation.restrictsTo_glue`: gluing `T s` to `S` along
   any identification of vertices keeps the property of restricting to `T`.
 * `SymplecticGeometry.PLCell.LowerSetPLTriangulation.exists_restrictsTo_Iic_sup`: the inductive
@@ -65,24 +60,6 @@ noncomputable section
 open Set AbstractSimplicialComplex
 
 namespace SymplecticGeometry
-
-namespace OrderedTriangulation
-
-variable {M N : Type*} [TopologicalSpace M] [TopologicalSpace N] {s : OrderedTriangulation M}
-  {t : OrderedTriangulation N}
-
-/-- **A map of vertices that realizes a map of spaces carries faces to faces.** If the barycentric
-coordinates of `f x` are those of `x` pushed forward along an injective map of vertices `g`, then
-`g` maps each face of the triangulating complex of `s` to a face of that of `t`. -/
-theorem map_le_of_e_symm_apply_val {f : M → N} {g : s.ι → t.ι} (hg : Function.Injective g)
-    (hf : ∀ x, (t.e.symm (f x)).val = Finsupp.mapDomain g (s.e.symm x).val) :
-    s.K.toPreAbstractSimplicialComplex.map g ≤ t.K.toPreAbstractSimplicialComplex := by
-  rintro _ ⟨σ, hσ, rfl⟩
-  obtain ⟨y, hy⟩ := exists_support_eq hσ
-  have h := support_mem _ (t.e.symm (f (s.e y)))
-  rwa [hf, Homeomorph.symm_apply_apply, Finsupp.mapDomain_support_of_injective hg, hy] at h
-
-end OrderedTriangulation
 
 namespace PLCell
 
@@ -107,59 +84,61 @@ def RestrictsTo (S : X.LowerSetPLTriangulation D)
         y.val = Finsupp.mapDomain (fun v => (ρ v : S.triangulation.ι)) x.val →
           ((T t).triangulation.e x).val = (S.triangulation.e y).val
 
+/-- `S` restricts to `T` when, for each `t ∈ D`, some equivalence `ρ` from the vertices of `T t`
+to those of the subcomplex of `t` in `S` carries faces to faces and keeps points. -/
+theorem restrictsTo_iff {S : X.LowerSetPLTriangulation D}
+    {T : (t : X.Idx) → (X.face t).PLTriangulation} :
+    S.RestrictsTo T ↔ ∀ t ∈ D, ∃ ρ : (T t).triangulation.ι ≃ (S.subcomplex t).vertices,
+      (T t).triangulation.K.toPreAbstractSimplicialComplex.map
+          (fun v => (ρ v : S.triangulation.ι)) ≤ S.subcomplex t ∧
+        ∀ (x : Realization (T t).triangulation.K) (y : Realization S.triangulation.K),
+          y.val = Finsupp.mapDomain (fun v => (ρ v : S.triangulation.ι)) x.val →
+            ((T t).triangulation.e x).val = (S.triangulation.e y).val :=
+  Iff.rfl
+
 /-! ### The vertex equivalences of the proper strata of the face -/
 
 variable {s : X.Idx} {T : (t : X.Idx) → (X.face t).PLTriangulation}
   {S : X.LowerSetPLTriangulation D} {t : (X.face s).Idx}
-  (ψ : ((T s).face t).triangulation.ι ≃ (T t.val).triangulation.ι)
-  (ρ : (T t.val).triangulation.ι ≃ (S.subcomplex t.val).vertices)
+  {ψ : ((T s).face t).triangulation.ι ≃ (T t.val).triangulation.ι}
+  {ρ : (T t.val).triangulation.ι ≃ (S.subcomplex t.val).vertices}
 
-/-- For a stratum `t` of the face of `X` at `s`, the equivalence from the vertices of the
-subcomplex of `t` in `T s` to those of the subcomplex of `t` in `S`: an equivalence `ψ` from the
-vertices of the restriction of `T s` to the face at `t`, which are those of the subcomplex of
-`t` (`PLCell.PLTriangulation.face_triangulation`), to the vertices of `T t`, followed by an
-equivalence `ρ` from those to the vertices of the subcomplex of `t` in `S`. -/
-def faceVertexEquiv : ((T s).subcomplex t).vertices ≃ (S.subcomplex t.val).vertices :=
-  -- The vertices of the restriction of `T s` to the face at `t` are those of the subcomplex of
-  -- `t` in `T s` by definition (`PLTriangulation.face_triangulation`).
-  ψ.trans ρ
-
-/-- `faceVertexEquiv ψ ρ` sends a vertex `v` to `ρ (ψ v)`. -/
-@[simp]
-theorem faceVertexEquiv_apply (v : ((T s).subcomplex t).vertices) :
-    faceVertexEquiv ψ ρ v = ρ (ψ v) :=
-  (rfl)
-
-variable {ψ ρ}
-
-/-- **`faceVertexEquiv` carries faces to faces**: if `ψ` realizes the identification
-`X.faceFaceIso s t` in barycentric coordinates and `ρ` carries faces of `T t` to faces of the
-subcomplex of `t` in `S`, then `faceVertexEquiv ψ ρ` carries faces of the subcomplex of `t` in
-`T s` to faces of the subcomplex of `t` in `S`. This is the hypothesis `hρs` of
+/-- **A compatibility equivalence followed by one of `S` carries faces to faces**: if `ψ`
+realizes the identification `X.faceFaceIso s t` in barycentric coordinates and `ρ` carries faces
+of `T t` to faces of the subcomplex of `t` in `S`, then `ψ.trans ρ` carries faces of the
+subcomplex of `t` in `T s` to faces of the subcomplex of `t` in `S`. This is the hypothesis `hρs` of
 `map_glueVertexEquiv_le`. -/
-theorem map_faceVertexEquiv_le
+theorem map_trans_le
     (hψ : ∀ x, ((T t.val).triangulation.e.symm (X.faceFaceIso s t x)).val =
       Finsupp.mapDomain ψ (((T s).face t).triangulation.e.symm x).val)
     (hρ : (T t.val).triangulation.K.toPreAbstractSimplicialComplex.map
         (fun v => (ρ v : S.triangulation.ι)) ≤ S.subcomplex t.val) :
     ((T s).subcomplex t).toComplexOnVertices.toPreAbstractSimplicialComplex.map
-        (faceVertexEquiv ψ ρ) ≤
+        (ψ.trans ρ) ≤
       (S.subcomplex t.val).toComplexOnVertices.toPreAbstractSimplicialComplex := by
   have hψK := OrderedTriangulation.map_le_of_e_symm_apply_val ψ.injective hψ
   rintro _ ⟨σ, hσ, rfl⟩
   beta_reduce
   rw [PreAbstractSimplicialComplex.mem_faces, mem_toPreAbstractSimplicialComplex,
-    PreAbstractSimplicialComplex.mem_toComplexOnVertices_iff_image_mem, Finset.image_image]
+    PreAbstractSimplicialComplex.mem_toComplexOnVertices_iff_image_mem]
   -- The complex of the restriction of `T s` to the face at `t` is the subcomplex of `t` on its
   -- vertices by definition (`PLTriangulation.face_triangulation`).
-  exact hρ ⟨σ.image ψ, hψK ⟨σ, hσ, rfl⟩, Finset.image_image⟩
+  have h := hρ ⟨σ.image ψ, hψK ⟨σ, hσ, rfl⟩, rfl⟩
+  -- `rw [Finset.image_image]` fails here: the domain of `ψ` is that of the subcomplex only up to
+  -- unfolding, so the rewritten goal is not type-correct at implicit transparency.
+  have e : (σ.image (ψ.trans ρ)).image Subtype.val =
+      (σ.image ψ).image (fun v => (ρ v : S.triangulation.ι)) :=
+    Finset.image_image.trans ((congrArg (fun g => σ.image (Subtype.val ∘ g))
+      (Equiv.coe_trans ψ ρ)).trans
+      (Finset.image_image (f := ⇑ψ) (g := fun v => (ρ v : S.triangulation.ι)) (s := σ)).symm)
+  exact e ▸ h
 
-/-- **`faceVertexEquiv` keeps points**, when `T s` is chain-stratified: if `ψ` realizes the
-identification `X.faceFaceIso s t` in barycentric coordinates and `ρ` keeps points, then
-barycentric coordinates `w` on the vertices of the subcomplex of `t` in `T s`, pushed forward into
-`T s` by the inclusion and into `S` along `faceVertexEquiv ψ ρ`, give the same point of `X`. This
-is the hypothesis `hρ` of `glueVertexEquiv`. -/
-theorem e_eq_e_faceVertexEquiv (hTs : (T s).IsChainStratified)
+/-- **A compatibility equivalence followed by one of `S` keeps points**, when `T s` is
+chain-stratified: if `ψ` realizes the identification `X.faceFaceIso s t` in barycentric
+coordinates and `ρ` keeps points, then barycentric coordinates `w` on the vertices of the
+subcomplex of `t` in `T s`, pushed forward into `T s` by the inclusion and into `S` along
+`ψ.trans ρ`, give the same point of `X`. This is the hypothesis `hρ` of `glueVertexEquiv`. -/
+theorem e_eq_e_trans (hTs : (T s).IsChainStratified)
     (hψ : ∀ x, ((T t.val).triangulation.e.symm (X.faceFaceIso s t x)).val =
       Finsupp.mapDomain ψ (((T s).face t).triangulation.e.symm x).val)
     (hρ : ∀ (x : Realization (T t.val).triangulation.K) (y : Realization S.triangulation.K),
@@ -167,7 +146,7 @@ theorem e_eq_e_faceVertexEquiv (hTs : (T s).IsChainStratified)
         ((T t.val).triangulation.e x).val = (S.triangulation.e y).val)
     (w : ((T s).subcomplex t).vertices →₀ ℝ) (x : Realization (T s).triangulation.K)
     (y : Realization S.triangulation.K) (hx : x.val = Finsupp.mapDomain Subtype.val w)
-    (hy : y.val = Finsupp.mapDomain (fun v => (faceVertexEquiv ψ ρ v : S.triangulation.ι)) w) :
+    (hy : y.val = Finsupp.mapDomain (fun v => ((ψ.trans ρ) v : S.triangulation.ι)) w) :
     ((T s).triangulation.e x).val = (S.triangulation.e y).val := by
   -- The point `p` of the face at `s` that `x` gives lies in the closed stratum of `t`, since the
   -- support of `x` lies on the vertices of the subcomplex of `t`, which is full.
@@ -196,7 +175,8 @@ theorem e_eq_e_faceVertexEquiv (hTs : (T s).IsChainStratified)
   -- which `ρ` identifies with the point of `S` that `y` gives.
   have h := hρ ((T t.val).triangulation.e.symm (X.faceFaceIso s t q)) y (by
     rw [hy, hψ q, hw]
-    -- `faceVertexEquiv ψ ρ` is `ψ` followed by `ρ` by definition.
+    -- `⇑(ψ.trans ρ)` is `ρ ∘ ψ`.
+    rw [Equiv.coe_trans]
     exact Finsupp.mapDomain_comp (v := w) (f := ⇑ψ)
       (g := fun v => ((ρ v : (S.subcomplex t.val).vertices) : S.triangulation.ι)))
   rw [Homeomorph.apply_symm_apply, faceFaceIso_apply_coe] at h
@@ -222,7 +202,7 @@ theorem restrictsTo_glue {φ : ((T s).lowerSetSubcomplex (LowerSet.Iio ⊤)).ver
         y.val = Finsupp.mapDomain (fun v => (φ v : S.triangulation.ι)) w →
           ((T s).triangulation.e x).val = (S.triangulation.e y).val)
     (hST : S.RestrictsTo T) : (PLTriangulation.glue hs hD hTs hφ he).RestrictsTo T := by
-  intro t ht
+  refine restrictsTo_iff.mpr fun t ht => ?_
   by_cases hts : t = s
   · subst hts
     refine ⟨PLTriangulation.glueSubcomplexEquivSelf hs hD hTs hφ he, le_of_eq ?_,
@@ -234,7 +214,7 @@ theorem restrictsTo_glue {φ : ((T s).lowerSetSubcomplex (LowerSet.Iio ⊤)).ver
     rcases LowerSet.mem_sup_iff.mp ht with ht | ht
     · exact hD t (lt_of_le_of_ne (LowerSet.mem_Iic_iff.mp ht) hts)
     · exact ht
-  obtain ⟨ρ, hρK, hρe⟩ := hST t htD
+  obtain ⟨ρ, hρK, hρe⟩ := restrictsTo_iff.mp hST t htD
   refine ⟨ρ.trans (PLTriangulation.glueSubcomplexEquivOfMem hs hD hTs hφ he htD), ?_,
     fun x z hz => ?_⟩
   · -- The faces of `T t` go to faces of the subcomplex of `t` in `S`, whose image under the
@@ -267,8 +247,8 @@ proper stratum `t` of the face at `s`, an equivalence of vertices `ψ` realizes 
 `X.faceFaceIso s t` of the restriction of `T s` to the face at `t` with `T t`. Then a
 chain-stratified PL triangulation `S` of the union of the closed strata over `D` that restricts
 to `T` gives one over `LowerSet.Iic s ⊔ D`: the triangulation `PLCell.PLTriangulation.glue` of
-`T s` and `S` along `glueVertexEquiv`, for the equivalences `faceVertexEquiv` built from the `ψ`
-and those of `S`. -/
+`T s` and `S` along `glueVertexEquiv`, for the composites `ψ.trans ρ` of the `ψ` with the
+equivalences `ρ` of `S`. -/
 theorem exists_restrictsTo_Iic_sup (hs : s ∉ D) (hD : ∀ t < s, t ∈ D)
     (hTs : (T s).IsChainStratified)
     (hcompat : ∀ t : (X.face s).Idx, t < ⊤ →
@@ -281,13 +261,13 @@ theorem exists_restrictsTo_Iic_sup (hs : s ∉ D) (hD : ∀ t < s, t ∈ D)
   have hD' : ∀ t : (X.face s).Idx, t < ⊤ → t.val ∈ D := fun t ht =>
     hD _ (lt_of_le_of_ne t.property fun h => ht.ne (Subtype.ext h))
   choose ψ hψ using hcompat
-  choose ρ hρK hρe using id hST
+  choose ρ hρK hρe using restrictsTo_iff.mp hST
   let ρ' : ∀ t : (X.face s).Idx, t < ⊤ →
       (((T s).subcomplex t).vertices ≃ (S.subcomplex t.val).vertices) := fun t ht =>
-    faceVertexEquiv (ψ t ht) (ρ t.val (hD' t ht))
-  have hρ' := fun t ht => e_eq_e_faceVertexEquiv hTs (hψ t ht) (hρe t.val (hD' t ht))
+    (ψ t ht).trans (ρ t.val (hD' t ht))
+  have hρ' := fun t ht => e_eq_e_trans hTs (hψ t ht) (hρe t.val (hD' t ht))
   have hφ := PLTriangulation.map_glueVertexEquiv_le ρ' hρ' fun t ht =>
-    map_faceVertexEquiv_le (hψ t ht) (hρK t.val (hD' t ht))
+    map_trans_le (hψ t ht) (hρK t.val (hD' t ht))
   have he := PLTriangulation.e_eq_e_glueVertexEquiv ρ' hρ' hTs
   exact ⟨PLTriangulation.glue hs hD hTs hφ he,
     PLTriangulation.isChainStratified_glue _ _ _ _ _ hS, restrictsTo_glue hs hD hTs hφ he hST⟩
