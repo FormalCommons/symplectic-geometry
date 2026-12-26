@@ -50,6 +50,8 @@ expression in every chart, and so does a smooth map from a normed space into a m
   part of a neighbourhood of the image of `x` in the range of the model. The chart formulas are
   Tau Ceti's `TauCeti.extChartAt_prod_modelSpace_apply` and
   `TauCeti.extChartAt_prod_modelSpace_symm_apply`.
+* `ContMDiff.hasStrictFDerivAt_comp_extChartAt_symm`: a `C^n` map into a normed space, with
+  `n ≠ 0`, read in the extended chart at a point, has a strict derivative at the point of it.
 * `ContMDiffAt.exists_lipschitzOnWith_comp_symm`: a map into a normed space that is `C¹` at a
   point of a manifold without boundary is Lipschitz near the image of that point in each chart of
   the `C¹` maximal atlas, read through the inverse of the chart, by Mathlib's
@@ -161,6 +163,17 @@ section Lipschitz
 variable {𝕂 : Type*} [RCLike 𝕂] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕂 E']
   {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕂 F']
   {N : Type*} [TopologicalSpace N] [ChartedSpace E' N]
+
+/-- **A `C^n` map read in a chart has a strict derivative.** On a `C^n` manifold `N` modelled on
+`E'`, with `n ≠ 0`, a `C^n` map `h : N → F'` read in the extended chart at `x` has its derivative
+at the point of `x` as a strict derivative there. -/
+theorem ContMDiff.hasStrictFDerivAt_comp_extChartAt_symm [IsManifold 𝓘(𝕂, E') n N]
+    {h : N → F'} (hh : ContMDiff 𝓘(𝕂, E') 𝓘(𝕂, F') n h) (hn : n ≠ 0) (x : N) :
+    HasStrictFDerivAt (h ∘ (extChartAt 𝓘(𝕂, E') x).symm)
+      (fderiv 𝕂 (h ∘ (extChartAt 𝓘(𝕂, E') x).symm) (extChartAt 𝓘(𝕂, E') x x))
+      (extChartAt 𝓘(𝕂, E') x x) :=
+  ((hh.contDiffOn_comp_extChartAt_symm x).contDiffAt
+    (extChartAt_target_mem_nhds x)).hasStrictFDerivAt_fderiv hn
 
 /-- **A `C¹` map read through a chart is locally Lipschitz.** Let `e` be a chart of the `C¹`
 maximal atlas of a manifold `N` modelled on `E'` without boundary, and `y` a point of its target.
