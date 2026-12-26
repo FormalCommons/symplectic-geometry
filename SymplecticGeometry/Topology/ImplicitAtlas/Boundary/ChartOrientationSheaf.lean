@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrientationBoundaryMap
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
@@ -53,6 +54,10 @@ sign implicit. Where `regLocusDim I = 0` the raw map on `X_I^reg` is zero, and s
   `δ'_I`, with `chartOrientationSheafBoundaryMap_def`.
 * `stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp_baseChange`:
   the first of the four steps on stalks at the points of `Z^∂_I`.
+* `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafBoundaryMap_hom_app_apply` and
+  `TauCeti.ImplicitAtlasWithBoundary.stalkPullbackIso_inv_germ_chartOrientationSheafBoundaryMap`:
+  the boundary map on sections and on germs at the points of `Z^∂_I`, through the raw map on
+  sections (`regZeroSetOrientationSheafBoundaryMap_hom_app_hom_apply`).
 
 ## References
 
@@ -70,6 +75,22 @@ open Set Topology CategoryTheory TopologicalSpace Opposite TopCat
 open scoped Manifold TensorProduct
 
 universe w
+
+namespace TopCat.Sheaf
+
+/-- The germ at `x` of a section of `F` over `f⁻¹ W`, read from a section of `f_* F` over `W`
+through `pushforwardObjObjIso`, is the image under `TopCat.Presheaf.stalkPushforward` of the germ
+at `f x` of that section of `f_* F`. -/
+theorem germ_pushforwardObjObjIso_hom_apply {k : Type w} [CommRing k] {X Y : TopCat.{w}}
+    (f : X ⟶ Y) (F : X.Sheaf (ModuleCat.{w} k)) (W : Opens Y) (x : X) (hx : f x ∈ W)
+    (y : ((Sheaf.pushforward _ f).obj F).obj.obj (op W)) :
+    Presheaf.germ F.presheaf ((Opens.map f).obj W) x hx ((pushforwardObjObjIso f F W).hom y) =
+      Presheaf.stalkPushforward _ f F.presheaf x
+        (Presheaf.germ ((Sheaf.pushforward _ f).obj F).presheaf W (f x) hx y) := by
+  rw [pushforwardObjObjIso_hom_def]
+  exact (Presheaf.stalkPushforward_germ_apply _ f F.presheaf W x hx y).symm
+
+end TopCat.Sheaf
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
@@ -416,6 +437,30 @@ theorem regZeroSetOrientationSheafBoundaryMap_hom_app_comp_pushforwardObjObjIso_
   -- the two middle objects agree only after unfolding the pushforward
   exact (Functor.map_comp _ _ _).symm
 
+/-- **The raw boundary map on `Z_I` at an element of the orientation line**: the pointwise form
+of `regZeroSetOrientationSheafBoundaryMap_hom_app_comp_pushforwardObjObjIso_hom`. -/
+theorem regZeroSetOrientationSheafBoundaryMap_hom_app_hom_apply (I : Finset A)
+    (W : Opens (𝒜.regZeroSet I))
+    (x : ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+      (𝒜.regZeroSetOrientationSheaf k I)).obj.obj (op W))
+    (ℓ : k ⊗[ℤ] orientationModule ((α : I) → E α)) :
+    ModuleCat.Hom.hom (A := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))
+        ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))
+          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) W).hom
+          ((𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom.app (op W) x)) ℓ =
+      (Sheaf.pushforwardObjObjIso (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I) W).hom
+        (((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).map
+            (𝒜.regLocusOrientationSheafBoundaryMap k I) ≫
+          (Sheaf.pullbackPushforwardBaseChange _
+            (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)).app _).hom.app (op W)
+          (ModuleCat.Hom.hom (A := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))
+            x ℓ)) := by
+  rw [← ConcreteCategory.comp_apply,
+    regZeroSetOrientationSheafBoundaryMap_hom_app_comp_pushforwardObjObjIso_hom]
+  exact ModuleCat.ihom_map_hom_apply _ x ℓ
+
 /-- **The boundary map of the chart orientation sheaves on sections.** Let `U` be open in `V_I`
 and `s` a section of `𝓛_I` over `U`. Read the image of `s` under
 `chartOrientationSheafBoundaryMap`, a section of `𝓛^∂_I` over `i_I⁻¹ U`, as a section of
@@ -521,6 +566,102 @@ theorem chartOrientationSheafBoundaryMap_hom_app_apply (I : Finset A)
     simp
   -- the middle object is `chartOrientationSheaf` on one side and its definition on the other
   exact hE _ _ _ _
+
+/-- **The boundary map of the chart orientation sheaves on germs.** Let `U` be open in `V_I`, `s`
+a section of `𝓛_I` over `U`, `ℓ` an element of `k ⊗ o_(E_I)`, and `z` a point of the regular zero
+set `Z^∂_I` of the boundary atlas whose footprint lies in `U`. Read `s` and its image under
+`chartOrientationSheafBoundaryMap` as linear maps from `k ⊗ o_(E_I)` to sections of the
+orientation sheaves of `X_I^reg` and of the regular locus of the boundary atlas, pulled back to
+`Z_I` and `Z^∂_I` (`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`). Then
+the germ at `z` of the image at `ℓ`, moved to the stalk of the orientation sheaf at `z` by Tau
+Ceti's `TopCat.Sheaf.stalkPullbackIso`, is `(-1)^(e_I)` times the image of the germ at `j'_I z` of
+`s` at `ℓ` under the map of `regLocusOrientationSheafBoundaryMap` on stalks at `j'_I z`, read at
+`z` as in `stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp_baseChange`. -/
+theorem stalkPullbackIso_inv_germ_chartOrientationSheafBoundaryMap (I : Finset A)
+    (U : Opens (TopCat.of (𝒜.footprint I))) (s : (𝒜.chartOrientationSheaf k I).obj.obj (op U))
+    (ℓ : k ⊗[ℤ] orientationModule ((α : I) → E α))
+    (z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)
+    (hz : z ∈ (Opens.map (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint
+      I))).obj ((Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj U)) :
+    letI := 𝒜.regLocusChartedSpace I
+    letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+    (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)))
+      (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
+        (modelWithCornersHalfSpaceOrSelf
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))) z).inv
+      ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I).presheaf.germ
+        _ z hz
+        (ModuleCat.Hom.hom (A := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))
+          (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
+              k I).invariantPushforwardObjEquiv
+            (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I)
+            ((Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj U)
+            ((eqToHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def
+                k I)).hom.app _
+              ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
+                  (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) U).hom
+                ((𝒜.chartOrientationSheafBoundaryMap k I).hom.app (op U) s)))).val :
+            ((sheafCompose _ (ihom (ModuleCat.of k
+              (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf
+                k I)).obj.obj _) ℓ)) =
+      ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) •
+        ((Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+            (orientationSheaf k (𝒜.regLocus I)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
+            (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)).inv ≫
+          (Presheaf.stalkFunctor _ _).map (𝒜.regLocusOrientationSheafBoundaryMap k I).hom ≫
+          Presheaf.stalkSpecializes _ (specializes_of_eq
+            (x := ofHom (𝒜.regLocusBoundaryAtlasInclusion I) (ofHom (ContinuousMap.subtypeVal
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)) z))
+            (y := ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I))
+              (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)) (by
+            rw [← ConcreteCategory.comp_apply,
+              𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I,
+              ConcreteCategory.comp_apply])) ≫
+          Presheaf.stalkPushforward _ _ _ _)
+        ((𝒜.regZeroSetOrientationSheaf k I).presheaf.germ _
+          (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z) (by
+            rw [Opens.mem_map, ← ConcreteCategory.comp_apply,
+              ← 𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion I, ConcreteCategory.comp_apply]
+            exact hz)
+          (ModuleCat.Hom.hom (A := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))
+            (((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+              (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U
+              ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ s)).val :
+              ((sheafCompose _ (ihom (ModuleCat.of k
+                (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+                (𝒜.regZeroSetOrientationSheaf k I)).obj.obj _) ℓ)) := by
+  rw [chartOrientationSheafBoundaryMap_hom_app_apply, ← Int.cast_smul_eq_zsmul k, ModuleCat.ihom_hom_smul_apply, Int.cast_smul_eq_zsmul,
+    map_zsmul]
+  -- the stalk is that of `regZeroSetOrientationSheaf`, written as a pullback in the statement
+  erw [map_zsmul]
+  congr 1
+  have hR : ∀ {V W : (Opens (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I))ᵒᵖ}
+      (p : V = W) (x : ((sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)).obj.obj V),
+      ModuleCat.Hom.hom (A := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))
+          (((sheafCompose _ (ihom (ModuleCat.of k
+            (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)).obj.map
+            (eqToHom p) x) ℓ =
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I).obj.map
+          (eqToHom p) (ModuleCat.Hom.hom (A := ModuleCat.of k
+            (k ⊗[ℤ] orientationModule ((α : I) → E α))) x ℓ) :=
+    fun p x ↦ ModuleCat.ihom_map_hom_apply _ x ℓ
+  rw [hR, Presheaf.germ_res_apply']
+  rw [regZeroSetOrientationSheafBoundaryMap_hom_app_hom_apply]
+  refine Eq.trans ?_ (ConcreteCategory.congr_hom
+    (𝒜.stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp_baseChange k I z) _)
+  symm
+  refine (ConcreteCategory.comp_apply _ _ _).trans ?_
+  refine (ConcreteCategory.comp_apply _ _ _).trans ?_
+  congr 1
+  refine (congrArg _ (Presheaf.stalkFunctor_map_germ_apply _ _ _ _ _)).trans ?_
+  exact (Sheaf.germ_pushforwardObjObjIso_hom_apply _ _ _ _ _ _).symm
 
 end TauCeti.ImplicitAtlasWithBoundary
 
