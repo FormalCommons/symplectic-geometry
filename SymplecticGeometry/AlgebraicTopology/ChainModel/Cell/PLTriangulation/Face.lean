@@ -211,21 +211,12 @@ theorem coe_vertexStratum_face (v : (T.subcomplex s).vertices) :
 chain-stratified. -/
 theorem IsChainStratified.face {T : X.PLTriangulation} (hT : T.IsChainStratified) :
     (T.face s).IsChainStratified := by
-  rw [isChainStratified_iff] at hT ⊢
+  rw [isChainStratified_iff_exists_mem_subcomplex] at hT ⊢
   intro σ hσ
-  obtain ⟨hch, w, hw, hσw⟩ :=
+  obtain ⟨w, hw, hσw⟩ :=
     hT _ (T.subcomplex_le s ((T.mem_face_triangulation_K_iff s σ).mp hσ))
   obtain ⟨w, hw', rfl⟩ := Finset.mem_map.mp hw
-  have himg : OrderEmbedding.subtype _ '' ((T.face s).vertexStratum '' (σ : Set _)) =
-      T.vertexStratum '' ((σ.map (Function.Embedding.subtype _) : Finset _) : Set _) := by
-    refine Set.ext fun i => ⟨?_, ?_⟩
-    · rintro ⟨_, ⟨v, hv, rfl⟩, rfl⟩
-      exact ⟨v.val, Finset.mem_map_of_mem _ hv, (T.coe_vertexStratum_face s v).symm⟩
-    · rintro ⟨_, hv, rfl⟩
-      obtain ⟨v, hv', rfl⟩ := Finset.mem_map.mp (Finset.mem_coe.mp hv)
-      exact ⟨_, ⟨v, hv', rfl⟩, T.coe_vertexStratum_face s v⟩
-  refine ⟨IsChain.image_embedding_iff.mp (himg ▸ hch), w, hw', ?_⟩
-  refine (T.mem_face_subcomplex_iff s _ σ).mpr ?_
+  refine ⟨w, hw', (T.mem_face_subcomplex_iff s _ σ).mpr ?_⟩
   rw [T.coe_vertexStratum_face s w]
   exact hσw
 

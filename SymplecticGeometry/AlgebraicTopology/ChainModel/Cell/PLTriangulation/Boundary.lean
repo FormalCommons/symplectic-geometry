@@ -94,6 +94,10 @@ subcomplexes, that Pardon's proof of [Pardon2016, Lemma 8.7.7] extends over the 
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map_inv_map`,
   `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map_map_inv`: transport along `f` and along
   `inv f` are inverse to each other.
+* `SymplecticGeometry.PLCell.BoundaryPLTriangulation.vertexStratum_map`,
+  `SymplecticGeometry.PLCell.BoundaryPLTriangulation.isChainStratified_map_iff`: transport
+  carries the stratum of a vertex along `f.idxIso`, and keeps chain-stratified triangulations
+  chain-stratified.
 
 ## References
 
@@ -504,6 +508,21 @@ that of its transport. -/
 theorem mem_map_subcomplex_iff' (f : X ⟶ Y) (t : Y.Idx) (σ : Finset T.triangulation.ι) :
     σ ∈ (T.map f).subcomplex t ↔ σ ∈ T.subcomplex (f.idxIso.symm t) :=
   Iff.rfl
+
+/-- The stratum of a vertex in the transport of `T` along `f` is the image under `f.idxIso` of its
+stratum in `T`. -/
+@[simp]
+theorem vertexStratum_map (f : X ⟶ Y) (v : T.triangulation.ι) :
+    (T.map f).vertexStratum v = f.idxIso (T.vertexStratum v) := by
+  -- `T.map f` is `StratifiedPLTriangulation.map` by definition (`map_def`), and the statement
+  -- already needs this to read `v` as a vertex of `T.map f`, so `rw [map_def]` cannot apply.
+  exact StratifiedPLTriangulation.vertexStratum_map T (Iso.boundaryPLHomeomorph f) f.idxIso _ v
+
+/-- The transport of `T` along an isomorphism of cells is chain-stratified exactly when `T` is. -/
+@[simp]
+theorem isChainStratified_map_iff (f : X ⟶ Y) :
+    (T.map f).IsChainStratified ↔ T.IsChainStratified := by
+  rw [map_def, StratifiedPLTriangulation.isChainStratified_map_iff]
 
 /-- Transport along the identity of a cell is the identity. -/
 @[simp]

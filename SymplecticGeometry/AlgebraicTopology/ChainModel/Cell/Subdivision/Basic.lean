@@ -602,21 +602,14 @@ theorem isChainStratified_subdivision :
       (X.subdivisionVertexEquiv v).val ∈ X.subcomplex (T.vertexStratum w) :=
     ((X.subcomplex _).isRelLowerSet_faces (hmem w)).2 hvw
       (X.triangulation.K.isRelLowerSet_faces (X.subdivisionVertexEquiv v).property).1
-  rw [OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_iff]
+  rw [OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_iff_exists_mem_subcomplex]
   intro σ hσ
   have hanti := (X.strictAntiOn_subdivisionVertexEquiv hσ).antitoneOn
-  refine ⟨?_, ?_⟩
-  · rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩ -
-    rcases le_total v w with h | h
-    · exact Or.inr (X.vertexStratum_ofRetriangulation_subdivisionRetriangulation_le_iff.mpr
-        (hle (hanti hv hw h)))
-    · exact Or.inl (X.vertexStratum_ofRetriangulation_subdivisionRetriangulation_le_iff.mpr
-        (hle (hanti hw hv h)))
-  · have hne := (X.mem_subdivision_triangulation_K_iff.mp hσ).1
-    refine ⟨σ.min' hne, σ.min'_mem hne, ?_⟩
-    rw [PLTriangulation.ofRetriangulation_subcomplex, ← subdivision_subcomplex,
-      mem_subdivision_subcomplex_iff]
-    exact ⟨hσ, fun v hv => hle (hanti (σ.min'_mem hne) hv (σ.min'_le v hv))⟩
+  have hne := (X.mem_subdivision_triangulation_K_iff.mp hσ).1
+  refine ⟨σ.min' hne, σ.min'_mem hne, ?_⟩
+  rw [PLTriangulation.ofRetriangulation_subcomplex, ← subdivision_subcomplex,
+    mem_subdivision_subcomplex_iff]
+  exact ⟨hσ, fun v hv => hle (hanti (σ.min'_mem hne) hv (σ.min'_le v hv))⟩
 
 /-! ### The vertices of a face of the subdivision -/
 

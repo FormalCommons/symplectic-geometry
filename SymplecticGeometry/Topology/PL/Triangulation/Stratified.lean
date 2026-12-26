@@ -47,7 +47,7 @@ of the point whose barycentric coordinates have support `{v}`; it lies below `s`
 strata of the vertices of every face form a chain with a greatest element, in whose subcomplex the
 face lies. The triangulation of a cell by its barycentric subdivision is an example
 (`SymplecticGeometry.PLCell.isChainStratified_subdivision`, in
-`SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Subdivision.lean`).
+`SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Subdivision/Basic.lean`).
 
 A stratified PL triangulation `T` of `(M, t₀, stratum)` is carried along a piecewise-linear
 homeomorphism `φ : PLHomeomorph t₀ t₁` and an order isomorphism `e : I ≃o J` that `φ` respects,
@@ -122,7 +122,9 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
   stratum of a vertex `v` lies below `s` exactly when `{v}` lies in the subcomplex of `s`.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_iff`: a
   stratified PL triangulation is chain-stratified exactly when the strata of the vertices of every
-  face form a chain and the face lies in the subcomplex of the stratum of one of its vertices.
+  face form a chain and the face lies in the subcomplex of the stratum of one of its vertices;
+  by `StratifiedPLTriangulation.isChainStratified_iff_exists_mem_subcomplex`, the second
+  condition alone is equivalent.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.IsChainStratified.map`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_map_iff`:
   transport keeps chain-stratified triangulations chain-stratified.
@@ -471,6 +473,24 @@ theorem isChainStratified_iff :
     rintro _ ⟨v, hv, rfl⟩
     exact T.vertexStratum_le_of_mem_subcomplex hσ hv
 
+/-- A stratified PL triangulation is chain-stratified exactly when every face `σ` of its
+triangulating complex is a face of the subcomplex of the stratum of one of its vertices. The
+chain condition follows, by applying this to the edges of `σ`. -/
+theorem isChainStratified_iff_exists_mem_subcomplex :
+    T.IsChainStratified ↔ ∀ σ ∈ T.triangulation.K.toPreAbstractSimplicialComplex,
+      ∃ w ∈ σ, σ ∈ T.subcomplex (T.vertexStratum w) := by
+  rw [isChainStratified_iff]
+  refine ⟨fun hT σ hσ => (hT σ hσ).2, fun hT σ hσ => ⟨?_, hT σ hσ⟩⟩
+  rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩ -
+  obtain ⟨u, hu, hmem⟩ := hT {v, w} ((T.triangulation.K.isRelLowerSet_faces hσ).2
+    (Finset.insert_subset hv (Finset.singleton_subset_iff.mpr hw)) (Finset.insert_nonempty _ _))
+  have hv' := T.vertexStratum_le_of_mem_subcomplex hmem (Finset.mem_insert_self v {w})
+  have hw' := T.vertexStratum_le_of_mem_subcomplex hmem
+    (Finset.mem_insert_of_mem (Finset.mem_singleton_self w))
+  obtain rfl | rfl := (Finset.mem_insert.mp hu).imp_right Finset.mem_singleton.mp
+  · exact Or.inr hw'
+  · exact Or.inl hv'
+
 end StratifiedPLTriangulation
 
 /-! ### Transport along piecewise-linear homeomorphisms -/
@@ -610,16 +630,11 @@ a cell and of its boundary along an isomorphism of cells are such transports. -/
 theorem IsChainStratified.map {T : t₀.StratifiedPLTriangulation stratum} (hT : T.IsChainStratified)
     (φ : PLHomeomorph t₀ t₁) (e : I ≃o J) (h : ∀ x, stratum' (φ x) = e (stratum x)) :
     (T.map φ e h).IsChainStratified := by
-  rw [isChainStratified_iff] at hT ⊢
+  rw [isChainStratified_iff_exists_mem_subcomplex] at hT ⊢
   -- The vertex type and the complex of the transport are those of `T` by definition.
   intro (σ : Finset T.triangulation.ι) hσ
-  obtain ⟨hch, w, hw, hσw⟩ := hT σ hσ
-  have himg : (T.map φ e h).vertexStratum '' (σ : Set T.triangulation.ι) =
-      e '' (T.vertexStratum '' (σ : Set T.triangulation.ι)) := by
-    rw [Set.image_image]
-    exact Set.image_congr fun v _ => T.vertexStratum_map φ e h v
-  refine ⟨himg ▸ IsChain.image_iso_iff.mpr hch, w, hw, ?_⟩
-  refine (T.mem_map_subcomplex_iff' φ e h _ σ).mpr ?_
+  obtain ⟨w, hw, hσw⟩ := hT σ hσ
+  refine ⟨w, hw, (T.mem_map_subcomplex_iff' φ e h _ σ).mpr ?_⟩
   rwa [vertexStratum_map, OrderIso.symm_apply_apply]
 
 /-- The transport of `T` along a piecewise-linear homeomorphism and an order isomorphism of the
