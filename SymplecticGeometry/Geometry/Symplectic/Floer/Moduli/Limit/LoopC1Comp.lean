@@ -13,7 +13,7 @@ import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 
 /-!
-# `C¹` convergence of a family of points `K (t, v (s, t))` to the loop `K (t, 0)`
+# `C¹` convergence of the cylinder `K (t, v (s, t))` to the loop `K (t, 0)`
 
 Let `K : ℝ × F → N` be a `C¹` map into a manifold on `univ ×ˢ ball 0 ρ`, and `v : ℝ × ℝ → F` a
 cylinder whose values and first derivatives tend to `0` uniformly in `t` as `s` runs along a
@@ -30,7 +30,9 @@ Heine–Cantor (`IsCompact.uniformContinuousAt_of_continuousAt`), `T` and its de
 little between `(t, 0)` and `(t, y)`, uniformly for `t` in a compact interval about `t₀`, once
 `y` is small, and the chain rule for two composites with the same outer map
 (`SymplecticGeometry.norm_fderiv_comp_sub_fderiv_comp_le`) bounds the difference of the
-derivatives of `T ∘ w` and `T ∘ w₀` by that oscillation plus `‖DT‖ ‖Dv‖`.
+derivatives of `T ∘ w` and `T ∘ w₀` by that oscillation plus `‖DT‖ ‖Dv‖`; this pointwise bound,
+for any map `φ` in place of the chart, is
+`SymplecticGeometry.Floer.loopC1Dist_le_norm_sub_add_norm_fderiv_sub_mul_add`.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
