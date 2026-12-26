@@ -155,7 +155,9 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
   form along a composite `f ≫ g = h`,
   `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app`, with that
   form solved for its first two morphisms,
-  `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app`.
+  `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app`, and along a
+  commutative square,
+  `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app_of_comm`.
 -/
 
 public section
@@ -851,6 +853,33 @@ theorem pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app
   rw [← pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app_assoc G e,
     Iso.hom_inv_id_app]
   simp [-pullbackSheafComposeIso_hom]
+
+/-- The square form of `pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app`: for a
+commutative square `f ≫ g = f' ≫ g'`, the inverse along `f` at `g^* F` followed by the pullback by
+`f` of the inverse along `g` is `G` applied to the identification `f^* g^* F ≅ f'^* g'^* F`, then
+the inverse along `f'` at `g'^* F`, then the pullback by `f'` of the inverse along `g'`, then the
+identification `f'^* g'^* (G ∘ F) ≅ f^* g^* (G ∘ F)`. -/
+@[reassoc]
+theorem pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app_of_comm {Y' : TopCat.{u}}
+    {f' : X ⟶ Y'} {g' : Y' ⟶ Z} (sq : f ≫ g = f' ≫ g')
+    [(Opens.grothendieckTopology Y').HasSheafCompose G]
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
+    [∀ y : Y', PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
+    [∀ z : Z, PreservesColimitsOfShape (OpenNhds z)ᵒᵖ G] (F : Z.Sheaf A) :
+    (pullbackSheafComposeIso G f).inv.app ((pullback A g).obj F) ≫
+        (pullback B f).map ((pullbackSheafComposeIso G g).inv.app F) =
+      (sheafCompose _ G).map ((pullbackCompIsoOfEq A sq).hom.app F) ≫
+        (sheafCompose _ G).map ((pullbackCompIsoOfEq A (f := f') (g := g') rfl).inv.app F) ≫
+        (pullbackSheafComposeIso G f').inv.app ((pullback A g').obj F) ≫
+        (pullback B f').map ((pullbackSheafComposeIso G g').inv.app F) ≫
+        (pullbackCompIsoOfEq B (f := f') (g := g') rfl).hom.app ((sheafCompose _ G).obj F) ≫
+        (pullbackCompIsoOfEq B sq).inv.app ((sheafCompose _ G).obj F) := by
+  rw [← cancel_mono ((pullbackCompIsoOfEq B sq).hom.app ((sheafCompose _ G).obj F))]
+  simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  rw [pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app,
+    pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app G (f := f') (g := g') rfl]
+  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Category.comp_id]
 
 /-- `pullbackSheafComposeIso_hom_app_of_comp_eq` solved for the pullback by `f` of the
 isomorphism along `g`: the identification `h^* (G ∘ F) ≅ f^* g^* (G ∘ F)` for `h = f ≫ g`,

@@ -41,7 +41,10 @@ the two atlases are built from:
   the part `W_IJ` of `Z_J` over `X_I^reg` onto the part `W_(f I)(f J)` of `Z_(f J)`
   (`image_regZeroSetRelabelHomeomorph_regZeroSetSlice`), and the induced homeomorphism commutes
   with the footprint maps `W_IJ → Z_I` and `e_I`
-  (`regZeroSetRelabelHomeomorph_regZeroSetSliceFootprint`);
+  (`regZeroSetRelabelHomeomorph_regZeroSetSliceFootprint`); as squares of morphisms of `TopCat`,
+  with `e_J` and the inclusions in the regular zero sets
+  (`ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph`) and with the footprint maps
+  (`ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint`);
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceRelabelHomeomorph`: for `I ⊆ J`, the identity
   `X_J^reg → X_(f J)^reg` maps the slice of `X_J^reg` over `X_I^reg` onto the slice of
   `X_(f J)^reg` over `X_(f I)^reg` (`image_setCongr_regLocus_relabel_regLocusSlice`), and the
@@ -313,6 +316,32 @@ theorem regLocusSliceFootprint_regLocusSliceRelabelHomeomorph {I J : Finset A'} 
   rw [Homeomorph.setCongr_apply, coe_regLocusSliceFootprint_apply,
     coe_regLocusSliceFootprint_apply, footprintMap_relabel]
   simp only [coe_regLocusSliceRelabelHomeomorph_apply]
+
+/-- For `I ⊆ J`, the homeomorphisms `W_IJ → W_(f I)(f J)` and `e_J : Z_J → Z_(f J)` commute with
+the inclusions of `W_IJ` in `Z_J` and of `W_(f I)(f J)` in `Z_(f J)`, as a square of morphisms of
+`TopCat`. -/
+theorem ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph {I J : Finset A'} (h : I ⊆ J) :
+    ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSetSlice h)) ≫
+        ofHom (𝒜.regZeroSetRelabelHomeomorph f hf J).toContinuousMap =
+      ofHom (𝒜.regZeroSetSliceRelabelHomeomorph f hf h).toContinuousMap ≫
+        ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (Finset.map_subset_map.2 h))) := by
+  ext y
+  -- the homeomorphism `W_IJ → W_(f I)(f J)` is `e_J` on points by definition
+  -- (`coe_regZeroSetSliceRelabelHomeomorph_apply`)
+  rfl
+
+/-- `regZeroSetRelabelHomeomorph_regZeroSetSliceFootprint` as a square of morphisms of `TopCat`:
+the homeomorphism `W_IJ → W_(f I)(f J)` followed by the footprint map of `𝒜` is the footprint map
+of the relabelled atlas followed by `e_I : Z_I → Z_(f I)`. -/
+theorem ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint {I J : Finset A'}
+    (h : I ⊆ J) :
+    ofHom (𝒜.regZeroSetSliceRelabelHomeomorph f hf h).toContinuousMap ≫
+        ofHom (𝒜.regZeroSetSliceFootprint (Finset.map_subset_map.2 h)) =
+      ofHom ((𝒜.relabel f hf).regZeroSetSliceFootprint h) ≫
+        ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap := by
+  ext y
+  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, Homeomorph.coe_toContinuousMap,
+    𝒜.regZeroSetRelabelHomeomorph_regZeroSetSliceFootprint f hf h y]
 
 /-- For `I ⊆ J`, the square of the inclusions of the parts `W_IJ` and `W_(f I)(f J)` of the
 regular zero sets in the slices of the regular loci, the homeomorphism `W_IJ → W_(f I)(f J)` and
