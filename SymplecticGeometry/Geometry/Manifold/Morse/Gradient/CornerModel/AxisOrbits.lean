@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.Basic
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
@@ -74,7 +75,7 @@ theorem ReadsFlow.tendsto_Φ_mk_zero (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr
     (hS : (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1))) :
     Tendsto (fun t ↦ D.Φ j t (y, 0)) atTop (𝓝 0) := by
   have hy' : (y, (0 : (D.B j).unstable)) ∈ closedBall 0 r ×ˢ closedBall 0 r :=
-    ⟨mem_closedBall_zero_iff.2 hy, mem_closedBall_self ((norm_nonneg y).trans hy)⟩
+    Prod.mk_zero_mem_closedBall_prod_iff.2 hy
   have hmem : ∀ t, 0 ≤ t → D.Φ j t (y, 0) ∈ closedBall 0 r ×ˢ closedBall 0 r :=
     fun t ht ↦ (hbox.apply_mem_and_snd_eq_zero hy' rfl ht).1
   refine (D.B j).tendsto_nhds_zero_of_tendsto_read ?_ ?_
@@ -99,7 +100,7 @@ theorem ReadsFlow.tendsto_Φ_neg_zero_mk (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ}
     (hU : (D.B j).read (0, v) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1))) :
     Tendsto (fun t ↦ D.Φ j (-t) (0, v)) atTop (𝓝 0) := by
   have hv' : ((0 : (D.B j).stable), v) ∈ closedBall 0 r ×ˢ closedBall 0 r :=
-    ⟨mem_closedBall_self ((norm_nonneg v).trans hv), mem_closedBall_zero_iff.2 hv⟩
+    Prod.zero_mk_mem_closedBall_prod_iff.2 hv
   refine (D.B j).tendsto_nhds_zero_of_tendsto_read ?_ ?_
   · filter_upwards [eventually_ge_atTop 0] with t ht
       using hread (hbox.apply_neg_mem_and_fst_eq_zero hv' rfl ht).1

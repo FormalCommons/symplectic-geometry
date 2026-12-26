@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Succ
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMove.Succ.Basic
 
@@ -290,9 +291,8 @@ theorem IsSuccChart.exists_forall_snoc_negGradientFlow_mem_paramChains_of_nonneg
     rwa [hr₁] at this
   · -- At a broken box `k + 1`, the entrance coordinate lies on the stable axis, which the
     -- time-`u` maps, `0 < u ≤ 1`, keep in the box.
-    have hr' : 0 ≤ r' := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hz₁)
     have hz₀ : (z₁, (0 : (D.B (k + 1)).unstable)) ∈ closedBall 0 r' ×ˢ closedBall 0 r' :=
-      ⟨hz₁, mem_closedBall_self hr'⟩
+      Prod.mk_zero_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hz₁)
     rcases hu.1.eq_or_lt with hu0 | hu0
     · rw [← hu0, hΦk₁.map_zero _ hz₀]
       exact hz₀
