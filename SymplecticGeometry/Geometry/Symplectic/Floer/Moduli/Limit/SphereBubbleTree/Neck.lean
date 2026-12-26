@@ -108,7 +108,7 @@ theorem exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit (σ : JHSi
       ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
       ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃δ η : ℝ⦄ ⦃v : ℂ → M⦄ ⦃ρ : ℝ⦄
         (L : ChartBubbleTreeLimit ω J₀ e δ η (fun k y ↦ w k (c (equivRealProdCLM.symm y))) v ρ),
-      η < δ₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.Z → z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
+      η < δ₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.bubblingZ →
       ∀ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
           (fun k y ↦ w k (c (equivRealProdCLM.symm y))) (IsConvergentRoot z) (fun _ ↦ 0)
           (fun _ ↦ 1) z (L.m z), T.IsBalanced η →
@@ -118,7 +118,8 @@ theorem exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit (σ : JHSi
         (𝓝 (e (T.sphere T.root ∞))) := by
   -- The bubbling points of `L` lie in the disc of radius `2`.
   obtain ⟨δ₀, hδ₀, hneck⟩ := exists_pos_forall_tendsto_of_isBubbleLevel_onePoint σ he he_inj 2
-  refine ⟨δ₀, hδ₀, fun b w hw hhol c hc J₀ δ η v ρ L hη z hz hzρ T hT y hy hy' ↦ ?_⟩
+  refine ⟨δ₀, hδ₀, fun b w hw hhol c hc J₀ δ η v ρ L hη z hz T hT y hy hy' ↦ ?_⟩
+  obtain ⟨hz, hzρ⟩ := ChartBubbleTreeLimit.mem_bubblingZ_iff.1 hz
   -- The root level of `T` is a level of the identity rescaling at `z` that keeps the mass of `z`
   -- up to `η`.
   have hl := T.isBubbleLevel T.root
@@ -136,7 +137,7 @@ theorem exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit (σ : JHSi
   rw [T.sphere_infty]
   exact hneck hw hhol hc hV (L.integrableOn.mono_set (sdiff_subset_sdiff_left inter_subset_right))
     (fun z hz hzV ↦ L.tendsto_setIntegral_ball z hz hzV.1) strictMono_id hz
-    ⟨hzρ, L.subset_ball hz⟩ (L.subset_ball hz) hl hunit hη le_rfl hy hy''
+    ⟨mem_ball_zero_iff.2 hzρ, L.subset_ball hz⟩ (L.subset_ball hz) hl hunit hη le_rfl hy hy''
 
 /-- **Points in the neck between a level and a child level of a tree of spheres of the readings
 of spheres tend to the sphere of the parent level at the point of the child.** Let `σ` be a family
@@ -208,7 +209,7 @@ theorem exists_pos_forall_exists_bubbleTreeSpheres_tendsto_of_chartBubbleTreeLim
       ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
       ∀ ⦃δ η : ℝ⦄ ⦃v : ℂ → M⦄ ⦃ρ : ℝ⦄
         (L : ChartBubbleTreeLimit ω J₀ e δ η (fun k y ↦ w k (c (equivRealProdCLM.symm y))) v ρ),
-      η < δ₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.Z → z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
+      η < δ₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.bubblingZ →
       ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
           (fun k y ↦ w k (c (equivRealProdCLM.symm y))) (IsConvergentRoot z) (fun _ ↦ 0)
           (fun _ ↦ 1) z (L.m z),
@@ -227,13 +228,15 @@ theorem exists_pos_forall_exists_bubbleTreeSpheres_tendsto_of_chartBubbleTreeLim
     exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit σ he he_inj
   obtain ⟨δ₂, hδ₂, hpar⟩ :=
     exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint σ he he_inj J₀ 2
-  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun b w hw hhol c hc δ η v ρ L hη z hz hzρ ↦ ?_⟩
-  obtain ⟨T, hTb, hTs, hTa, hTr⟩ := hasAttachedBubbleTree_iff.1 (L.hasAttachedBubbleTree z hz hzρ)
+  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun b w hw hhol c hc δ η v ρ L hη z hz ↦ ?_⟩
+  have hzZ := ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz
+  obtain ⟨T, hTb, hTs, hTa, hTr⟩ := hasAttachedBubbleTree_iff.1 (L.hasAttachedBubbleTree z hzZ
+    (mem_ball_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz)))
   refine ⟨T, hTb, hTs, hTa, hTr, fun y hy hy' ↦ ?_, fun i j hij y hy hy' ↦ ?_⟩
   · rw [← hTr]
-    exact hroot hw hhol hc L (hη.trans_le (min_le_left _ _)) hz hzρ T hTb hy hy'
+    exact hroot hw hhol hc L (hη.trans_le (min_le_left _ _)) hz T hTb hy hy'
   · rw [BubbleLevelTree.isAttached_iff.1 hTa hij]
-    exact hpar hw hhol hc (hη.trans_le (min_le_right _ _)) (L.subset_ball hz) T hTb hij hy hy'
+    exact hpar hw hhol hc (hη.trans_le (min_le_right _ _)) (L.subset_ball hzZ) T hTb hij hy hy'
 
 end SymplecticGeometry.Floer.JHSimplex
 
