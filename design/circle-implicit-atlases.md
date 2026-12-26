@@ -526,7 +526,7 @@ records.
 | `Topology/ImplicitAtlas/Circle/Orbit.lean` | vanishing of the Euler class near an almost free orbit, equivariant local homology of a manifold at an orbit |
 | `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
-| `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, the model circle; products and their associators, and the subtraction of the circle, are in `Topology/PL/Triangulation/Prod.lean` |
+| `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates; the model circle is in `Topology/PL/Triangulation/Circle.lean`; products and their associators, and the subtraction of the circle, are in `Topology/PL/Triangulation/Prod.lean` |
 | `AlgebraicTopology/ChainModel/Cell/Basic.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, cylinders, the model circle, fundamental chains; collared cells and the extension of triangulations over them are in `AlgebraicTopology/ChainModel/Cell/Collar.lean`; products of cells, their symmetry and associator, and the faces of products are in `AlgebraicTopology/ChainModel/Cell/Prod/Basic.lean` |
 | `AlgebraicTopology/ChainModel/MFSet.lean` | MF-sets, their products, chains $C^\mathcal Y_\bullet$, saturation, comparison with singular homology (Lemma 8.7.7) |
 | `AlgebraicTopology/ChainModel/CircleMFSet.lean` | $S^1$-cells, $S^1$-MF-sets, their products (including two equivariant factors), equivariant chains, saturation, comparison with equivariant homology and the transfer (Lemma 8.7.10) |
@@ -679,7 +679,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   `TauCeti.PLStructure.IsPLMap`, through `TauCeti.IsPLOn` in barycentric
   coordinates; `isPLMap_id`, `IsPLMap.comp`, `IsPLMap.continuous` and
   `IsPLMap.symm`, adapted from Tau Ceti's proofs; PL homeomorphisms.
-- `OrderedTriangulation.addCircle`: `AddCircle (1 : ℝ)` triangulated by the
+- `OrderedTriangulation.addCircle`, in `Topology/PL/Triangulation/Circle.lean`:
+  `AddCircle (1 : ℝ)` triangulated by the
   boundary of the standard $2$-simplex, with translations PL.
 - Retriangulations, in `Topology/PL/Triangulation/Retriangulation.lean`: a
   subdivision of a given one compatible with finitely

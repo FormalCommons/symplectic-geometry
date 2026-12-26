@@ -104,13 +104,6 @@ theorem map_mem_triangulation_K_iff {σ : Finset X.triangulation.ι} :
   rw [Finset.map_eq_image, ← hφ.map_eq fun y => ⟨inv e y, IsIso.inv_hom_id_apply e y⟩]
   exact image_mem_map_iff φ.injective
 
-/-- If a map of vertices `φ` realizes `e`, a finite set of vertices `σ` of `X` is a face of the
-triangulating complex of `X` when its image `σ.map φ` is a face of that of `Y`. -/
-theorem mem_of_map_mem {σ : Finset X.triangulation.ι}
-    (hσ : σ.map φ ∈ Y.triangulation.K.toPreAbstractSimplicialComplex) :
-    σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex :=
-  (map_mem_triangulation_K_iff e hφ).mp hσ
-
 /-- A map of vertices `φ` that realizes `e` is onto. -/
 theorem vertexMap_surjective : Function.Surjective φ := by
   intro y
@@ -141,7 +134,7 @@ theorem map_mem_subcomplex_iff {σ : Finset X.triangulation.ι} {s : X.Idx} {t :
     rw [← hx, Finset.map_eq_image, ← hφ.support_e_symm_val,
       ← Y.stratum_le_iff_support_mem, ← X.stratum_le_iff_support_mem,
       stratum_apply, ← h, OrderIso.le_iff_le]
-  exact ⟨fun hm ↦ (key (mem_of_map_mem e hφ (Y.subcomplex_le t hm))).mp hm,
+  exact ⟨fun hm ↦ (key ((map_mem_triangulation_K_iff e hφ).mp (Y.subcomplex_le t hm))).mp hm,
     fun hm ↦ (key (X.subcomplex_le s hm)).mpr hm⟩
 
 /-- If a map of vertices `φ` realizes `e`, it maps a finite set of vertices `σ` of `X` into the
