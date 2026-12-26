@@ -195,7 +195,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   by_cases hne : (∃ X, X ≠ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root) ∨
       ¬ ∀ z z', L.w₀ z = L.w₀ z'
   · -- Erase the root if it is constant with fewer than two children.
-    obtain ⟨T', f, hf, hrange, hcov, hpar, hroot', hw', hatt', hinfty, hstab', hsum''⟩ :=
+    obtain ⟨T', f, hf, hrange, -, hpar, hroot', hw', hatt', hinfty, hstab', hsum''⟩ :=
       exists_root_contraction _ hatt hstab (by rwa [hW0])
     have hsub (k : {k // k ∈ s ∨ k ∈ t}) := exists_embedding_comp_eq hf hrange hpar (ι k)
       (hι1 k) (hι5 k)
@@ -206,16 +206,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     · rcases hroot' with h | h
       · exact .inl (by rw [h, hW0])
       · -- The root was erased, so its sphere `L.w₀` is constant.
-        refine .inr ⟨by_contra fun hc ↦ ?_, by rw [hinfty, hW0]⟩
-        obtain ⟨c, hc'⟩ := hcov fun h' ↦ absurd (hW0 ▸ h') hc
-        by_cases hcr : c = T'.root
-        · rw [hcr] at hc'
-          rw [hc', parent_root] at h
-          exact Option.some_ne_none _ h.symm
-        · obtain ⟨c', hc''⟩ := T'.exists_parent_eq_some hcr
-          have := (hpar c c').1 hc''
-          rw [hc', parent_root] at this
-          exact Option.some_ne_none _ this.symm
+        exact .inr ⟨hW0 ▸ h.2, by rw [hinfty, hW0]⟩
     · rw [hw' _ (hι'r (mem k) j hj), hι'f, hι3 (mem k) j hj]
     · rw [hι'f, hι4]
     · rw [hsum'' _ hF, hsum']
