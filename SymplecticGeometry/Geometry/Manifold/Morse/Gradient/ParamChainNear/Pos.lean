@@ -156,7 +156,6 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
   obtain ⟨s', -, v₂, hlt, hw, hs'V⟩ :=
     D.exists_read_zero_eq_negGradientFlow_neg_mem_interior hΦ hr₁ hΦj hv₁ hv0 (by rwa [ho₁] at hV)
   rw [← ho₁] at hw
-  rw [hw] at hs'V
   have hv₂ : ‖v₂‖ < r₁ := hlt.trans_le hv₁
   have hU₂ : (D.B j).read (0, v₂) ∈ φ.unstableSet (D.c (j + 1)) := by
     rw [hw]
@@ -165,17 +164,15 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
   obtain ⟨N', hN', V', hV', T', hpass⟩ := hΦ.exists_forall_Φ_mem_box_and_Φ_eq hr hr₁ hΦj
     hread hnd hy₁ (he₁ ▸ hS) hv₂.le hU₂
   -- Near `φ (-s') o`, points are read from pairs in `V'` strictly inside the box, and lie in `V`.
-  have h02 : ((0 : (D.B j).stable), v₂) ∈
-      ball (0 : (D.B j).stable) r₁ ×ˢ ball (0 : (D.B j).unstable) r₁ :=
-    ⟨mem_ball_self hr, mem_ball_zero_iff.2 hv₂⟩
   have hexit : ∀ᶠ x in 𝓝 (φ (-s') o), (x ∈ (D.B j).q.source ∧
-      ((D.B j).readStable x, (D.B j).readUnstable x) ∈
+      ((D.B j).readStable x, (D.B j).readUnstable x) ∈ V' ∩
         ball (0 : (D.B j).stable) r₁ ×ˢ ball (0 : (D.B j).unstable) r₁) ∧
-      (D.B j).addLEquiv.symm ((D.B j).q x) ∈ V' ∧ x ∈ interior V := by
-    rw [← hw] at hs'V ⊢
-    exact ((D.B j).eventually_mem_source_and_mem_ball hread h02).and
-      ((((D.B j).tendsto_addLEquiv_symm_q_read (hread ⟨ball_subset_closedBall h02.1,
-        ball_subset_closedBall h02.2⟩)).eventually hV').and (isOpen_interior.mem_nhds hs'V))
+      x ∈ interior V := by
+    rw [← hw]
+    exact ((D.B j).eventually_mem_source_and_mem
+      (hread ⟨mem_closedBall_self hr.le, mem_closedBall_zero_iff.2 hv₂.le⟩)
+      (inter_mem hV' ((isOpen_ball.prod isOpen_ball).mem_nhds
+        ⟨mem_ball_self hr, mem_ball_zero_iff.2 hv₂⟩))).and (isOpen_interior.mem_nhds hs'V)
   -- The point of `u` on the level of `o`, flowed back for the time `s'`, tends to `φ (-s') o`.
   have hfo : f o ∈ Icc (f q) (f p) := ⟨ho, hoe.le.trans he⟩
   have hfe : f e ∈ Icc (f q) (f p) := ⟨ho.trans hoe.le, he⟩
@@ -238,8 +235,7 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
       ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f e) (f o)).toReal - s' - b := by
     linarith [hzL.1]
   -- The end point, read from a pair `z'` strictly inside the box.
-  obtain ⟨⟨hxsrc, hxball⟩, hxV', hxV⟩ := hxu
-  rw [NegGradientBoxChart.addLEquiv_symm_q] at hxV'
+  obtain ⟨⟨hxsrc, hxV', hxball⟩, hxV⟩ := hxu
   have hz'K : ((D.B j).readStable (φ (-s') po), (D.B j).readUnstable (φ (-s') po)) ∈ K :=
     ⟨ball_subset_closedBall hxball.1, ball_subset_closedBall hxball.2⟩
   have hreadz' := (D.B j).read_readStable_readUnstable hxsrc
