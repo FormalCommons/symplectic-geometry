@@ -226,9 +226,7 @@ include he
 /-- If an equivalence of vertices `e` realizes an isomorphism of cells `f`, its inverse realizes
 the inverse of `f`. -/
 theorem realizes_inv : Y.triangulation.Realizes X.triangulation e.symm (inv f) :=
-  OrderedTriangulation.realizes_iff.mpr fun y => by
-    conv_rhs => rw [← IsIso.inv_hom_id_apply f y, OrderedTriangulation.realizes_iff.mp he,
-      ← Finsupp.mapDomain_comp, e.symm_comp_self, Finsupp.mapDomain_id]
+  he.symm fun y => IsIso.inv_hom_id_apply f y
 
 /-- If equivalences of vertices `e` and `e'` realize isomorphisms of cells `f` and `g`, their
 composite realizes the composite `f ≫ g`. -/
