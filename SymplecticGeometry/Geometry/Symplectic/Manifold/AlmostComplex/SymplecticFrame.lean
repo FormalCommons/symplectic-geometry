@@ -40,8 +40,10 @@ linear for `J` and an isometry for the metric `σ(·, J ·)`, and the statement 
 explicit formula in the point `f y` and the map `ψ y`
 (`TauCeti.SmoothTwoForm.Compatible.exists_unitary_isSymplecticFrame_of_isSymplecticFrame`). By
 that formula, two symplectic frames, along the same map or along two maps, that agree at some
-points are replaced by unitary frames that agree at the same points. The step from that formula to
-the agreement of `φ` follows the proof of Tau Ceti's
+points are replaced by unitary frames that agree at the same points: the formula only depends on
+the point and on the map there
+(`TauCeti.SmoothTwoForm.IsNondegenerate.unitarization_complexLinearPart_apply_congr`). That step
+follows the proof of Tau Ceti's
 `TauCeti.SmoothTwoForm.Compatible.exists_continuous_unitary_frame_of_frame`.
 
 ## References
@@ -121,6 +123,24 @@ theorem Tames.exists_complex_frame_of_isSymplecticFrame (hJ : σ.Tames J)
     simp only [hθ, h2, map_smul, map_sub, map_neg, SmoothAlmostComplexStructure.apply_apply]
     module
 
+/-- **The unitarization of the `J`-linear part only depends on the point and the frame there.**
+Let `σ` be a fibrewise nondegenerate smooth two-form on `M` and `J` a smooth almost complex
+structure. If two real-linear isomorphisms `L : G ≃ T_a M` and `L' : G ≃ T_b M` at points `a = b`
+agree, then so do the unitarizations, for `σ` and `J` at `a` and at `b`, of their `J`-linear
+parts. -/
+theorem IsNondegenerate.unitarization_complexLinearPart_apply_congr (h : σ.IsNondegenerate)
+    {a b : M} (hab : a = b) {L : G ≃L[ℝ] TangentSpace I a} {L' : G ≃L[ℝ] TangentSpace I b}
+    (hL : ∀ v, L v = L' v) (v : G) :
+    (h.symplecticFormAt a).unitarization (J.almostComplexStructureAt a)
+        (complexLinearPart (Complex.smulIEquiv G).toLinearEquiv.toLinearMap
+          (J.almostComplexStructureAt a).toLinearMap L.toLinearMap) v =
+      (h.symplecticFormAt b).unitarization (J.almostComplexStructureAt b)
+        (complexLinearPart (Complex.smulIEquiv G).toLinearEquiv.toLinearMap
+          (J.almostComplexStructureAt b).toLinearMap L'.toLinearMap) v := by
+  subst hab
+  obtain rfl : L = L' := ContinuousLinearEquiv.ext (funext hL)
+  rfl
+
 /-- **Unitary frames from symplectic frames.** Let `σ` be a smooth two-form on `M` compatible
 with a smooth almost complex structure `J`, and `ψ` a symplectic frame along `f : Y → M` with
 model `(G, Im ⟪·, ·⟫)`. Then there is a symplectic frame `φ` along `f` with the same model such
@@ -158,22 +178,10 @@ theorem Compatible.exists_unitary_isSymplecticFrame_of_isSymplecticFrame (hJ : �
     ext v
     simp [hθ, complexLinearPart_apply, Complex.smulIEquiv_apply]
   have hφψ (y : Y) (v : G) := (hφ y v).trans (by rw [hθψ])
-  -- The unitarization of the `J`-linear part only depends on the point and on the frame there.
-  have hcongr {a b : M} (hab : a = b) (L : G ≃L[ℝ] TangentSpace I a)
-      (L' : G ≃L[ℝ] TangentSpace I b) (hL : ∀ v, L v = L' v) (v : G) :
-      (hJ.isNondegenerate.symplecticFormAt a).unitarization (J.almostComplexStructureAt a)
-          (complexLinearPart (Complex.smulIEquiv G).toLinearEquiv.toLinearMap
-            (J.almostComplexStructureAt a).toLinearMap L.toLinearMap) v =
-        (hJ.isNondegenerate.symplecticFormAt b).unitarization (J.almostComplexStructureAt b)
-          (complexLinearPart (Complex.smulIEquiv G).toLinearEquiv.toLinearMap
-            (J.almostComplexStructureAt b).toLinearMap L'.toLinearMap) v := by
-    subst hab
-    obtain rfl : L = L' := ContinuousLinearEquiv.ext (funext hL)
-    rfl
   refine ⟨φ, ⟨hφc, fun y v w ↦ ?_⟩, hφJ, hφg, hφψ, fun y y' hy hψy v ↦ ?_⟩
   · rw [hφσ, imInnerSymplecticForm_apply]
   · rw [hφψ, hφψ]
-    exact hcongr hy _ _ hψy v
+    exact hJ.isNondegenerate.unitarization_complexLinearPart_apply_congr hy hψy v
 
 end TauCeti.SmoothTwoForm
 

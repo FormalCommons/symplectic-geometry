@@ -484,15 +484,13 @@ pushed forward along it. -/
 theorem realizes_prodComm :
     (X.prod Y).triangulation.Realizes (Y.prod X).triangulation
       (Prod.Lex.swapEquiv X.triangulation.ι Y.triangulation.ι) (prodComm X Y) := by
-  refine OrderedTriangulation.realizes_iff.mpr fun x => ?_
-  rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph]
+  rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph,
+    ← AbstractSimplicialComplex.coe_orderedProdLexComm X.triangulation.K Y.triangulation.K]
   -- `prodComm_e_apply` is stated for `X.triangulation.prod Y.triangulation`, which is
   -- `(X.prod Y).triangulation` (`PLCell.prod_triangulation`) but not syntactically, so it is
   -- applied as a term.
-  exact (OrderedTriangulation.e_symm_val_of_realizationMap _
-      (OrderedTriangulation.prodComm_e_apply X.triangulation Y.triangulation) x).trans
-    (congrArg (Finsupp.mapDomain · _)
-      (funext fun p ↦ AbstractSimplicialComplex.orderedProdLexComm_apply _ _ p))
+  exact OrderedTriangulation.realizes_of_realizationMap _
+    (OrderedTriangulation.prodComm_e_apply X.triangulation Y.triangulation)
 
 /-- The exchange of the coordinates of the vertices is strictly increasing on each face of the
 triangulation of `X.prod Y`. -/
@@ -567,15 +565,14 @@ theorem realizes_prodAssoc :
     ((X.prod Y).prod Z).triangulation.Realizes (X.prod (Y.prod Z)).triangulation
       (Prod.Lex.prodLexAssoc X.triangulation.ι Y.triangulation.ι Z.triangulation.ι)
       (prodAssoc X Y Z) := by
-  refine OrderedTriangulation.realizes_iff.mpr fun x => ?_
-  rw [← Iso.coe_toPLHomeomorph, prodAssoc_toPLHomeomorph]
+  rw [← Iso.coe_toPLHomeomorph, prodAssoc_toPLHomeomorph,
+    ← AbstractSimplicialComplex.coe_orderedProdLexAssoc X.triangulation.K Y.triangulation.K
+      Z.triangulation.K]
   -- `prodAssoc_e_apply` is stated for the products of the triangulations, which are the
   -- triangulations of the product cells (`PLCell.prod_triangulation`) but not syntactically, so it
   -- is applied as a term.
-  exact (OrderedTriangulation.e_symm_val_of_realizationMap _
-      (OrderedTriangulation.prodAssoc_e_apply X.triangulation Y.triangulation Z.triangulation)
-      x).trans
-    (congrArg (Finsupp.mapDomain · _) (AbstractSimplicialComplex.coe_orderedProdLexAssoc _ _ _))
+  exact OrderedTriangulation.realizes_of_realizationMap _
+    (OrderedTriangulation.prodAssoc_e_apply X.triangulation Y.triangulation Z.triangulation)
 
 end ProdIso
 

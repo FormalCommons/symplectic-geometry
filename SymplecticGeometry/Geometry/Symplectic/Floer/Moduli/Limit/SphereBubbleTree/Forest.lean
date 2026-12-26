@@ -139,7 +139,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     ∑ X, ω.energy (σ.J (L b).b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) = ∑ d with IsAncestor p b d, T d
   choose S V hV hVr hVS hVs hVJ hVsum using fun b : {b // p b = Option.some a ∧ P b} ↦ b.property.2
-  obtain ⟨-, -, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
+  obtain ⟨-, -, _, _, -, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
     (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (fun b ν ↦ hpar b.property.1)
     (g := fun ν ↦ g ν a) (fun ν ↦ (hg ν a).2) (g' := fun b ν ↦ g ν b.val)
     (fun b ν ↦ (hg ν b.val).1)
@@ -159,7 +159,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
       by_contra hPb
       exact hne ((ih b hb).resolve_left hPb)
-  rcases hres with ⟨R, U, hUA, hroot, hstab, hUs, hUJ, hUsum⟩ | h0
+  rcases hres with ⟨R, U, hUA, hroot, hstab, hUs, hUJ, hUsum, -⟩ | ⟨h0, -⟩
   · exact .inl ⟨R, U, hUA, hroot, hstab, hUs, hUJ, by rw [hUsum, hsum]⟩
   · exact .inr (by rw [hsum]; exact h0)
 

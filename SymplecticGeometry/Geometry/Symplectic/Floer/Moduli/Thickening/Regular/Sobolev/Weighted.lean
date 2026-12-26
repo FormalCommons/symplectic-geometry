@@ -491,6 +491,18 @@ theorem weightedCoeff_apply_apply (κ : ℝ → ℝ) (z : ℝ × ℝ) (v : F × 
     Φ.weightedCoeff κ z v = Φ.frameCoeff z v - deriv κ z.1 • v.1 :=
   (rfl)
 
+/-- The weighted coefficient field has period one in `t`. -/
+@[simp]
+theorem weightedCoeff_add_one (κ : ℝ → ℝ) (s t : ℝ) :
+    Φ.weightedCoeff κ (s, t + 1) = Φ.weightedCoeff κ (s, t) := by
+  simp only [weightedCoeff_apply, frameCoeff_add_one]
+
+/-- The principal part of the weighted coefficient field is that of the frame's field: the weight
+only acts on the value component of a jet. -/
+theorem weightedCoeff_apply_zero_fst (κ : ℝ → ℝ) (z : ℝ × ℝ) (b c : F) :
+    Φ.weightedCoeff κ z (0, b, c) = b + Complex.I • c := by
+  simp [frameCoeff_apply_zero_fst]
+
 /-- **The weighted coefficient field is `C^k`** for a weight whose derivative is `C^k`, `k ≤ ∞`:
 the coefficient field of the frame is smooth (`contDiff_frameCoeff`), and the weight enters the
 field only through `κ'`. -/
@@ -558,9 +570,8 @@ theorem continuous_inverse_comp_cylinderFiniteTerm :
   refine continuous_clm_apply.2 fun Q ↦ ?_
   simp only [ContinuousLinearMap.comp_apply, ← Φ.coe_toEquiv, ContinuousLinearMap.inverse_equiv,
     ContinuousLinearEquiv.coe_coe]
-  exact Φ.continuous_toEquiv_symm_apply (V := fun z ↦ x.cylinderFiniteTerm w i z Q)
-    ((x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q).continuous.congr fun z ↦
-      by rw [PreTrajectory.cylinderMap_def])
+  exact Φ.continuous_toEquiv_symm_apply
+    (x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q).continuous
 
 /-- For a continuous weight `κ`, the weighted term of finite rank as an operator-valued section,
 `z ↦ e^{κ(s)} (Φ z)⁻¹ ∘ x.cylinderFiniteTerm w i z`, lies in every `Lᵖ` of the strip: it is
