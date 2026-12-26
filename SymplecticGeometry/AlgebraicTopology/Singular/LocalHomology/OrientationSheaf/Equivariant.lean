@@ -48,17 +48,17 @@ such spaces, `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` identif
 `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEq` does. It is equivariant for actions
 that `φ` intertwines (`SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`).
 
-The isomorphism along a local homeomorphism `f : M → N` does not depend on the models, up to the
-identifications of the orientation sheaves for models with the same interior on spaces of the same
-dimension
-(`pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq`).
 For homeomorphisms `φ : M' ≃ₜ M` and `χ : N' ≃ₜ N` and local homeomorphisms `ψ : M → N` and
 `ψ' : M' → N'` with `ψ ∘ φ = χ ∘ ψ'`, the isomorphisms of
 `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` along `φ` and `χ` and those of
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` along `ψ` and `ψ'` commute
 (`orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`).
-Unfolding the isomorphisms along `φ` and `χ` to those of the pulled-back charts, both sides become,
-by the composition law, the isomorphism along the common composite.
+Unfolding the isomorphisms along `φ` and `χ` to those of the pulled-back charts, and changing the
+models of `ψ'` with
+`pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq` of
+`OrientationSheaf/LocalHomeomorph.lean`, both sides become, by the composition law
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq`, the isomorphism
+along the common composite.
 
 ## Main declarations
 
@@ -320,54 +320,6 @@ variable {M' : Type w} [TopologicalSpace M'] [T2Space M'] {N' : Type w} [Topolog
   [T2Space N'] {H₁' : Type*} [TopologicalSpace H₁'] (J₁ : ModelWithCorners ℝ E₁ H₁')
   {H₂' : Type*} [TopologicalSpace H₂'] (J₂ : ModelWithCorners ℝ E₂ H₂')
 
-/-- **Changing the models of both sides of `orientationSheafPullbackIsoOfIsLocalHomeomorph`.**
-Let `M` carry charted structures on models `I₁` on `E₁` and `I₂` on `E₂`, and `N` on models `J₁`
-on `E₁` and `J₂` on `E₂`, with `dim E₁ = dim E₂`, such that the two structures on each space have
-the same manifold interior. For a local homeomorphism `f : M → N`, the pullback along `f` of the
-identification of the orientation sheaf of `N` for `J₁` with that for `J₂`, followed by the
-isomorphism `f^* 𝔬_N ≅ 𝔬_M` built from `I₂` and `J₂`, is the isomorphism built from `I₁` and `J₁`,
-followed by the identification of the orientation sheaf of `M` for `I₁` with that for `I₂`. -/
-@[reassoc]
-theorem pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq
-    [ChartedSpace H₁ M] [ChartedSpace H₂ M] [ChartedSpace H₁' N] [ChartedSpace H₂' N]
-    (hE : finrank ℝ E₁ = finrank ℝ E₂) (hM : I₁.interior M = I₂.interior M)
-    (hN : J₁.interior N = J₂.interior N) (f : C(M, N)) (hf : IsLocalHomeomorph f) :
-    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).map
-        (eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k J₁ J₂ hE hN)) ≫
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ J₂ f hf).hom =
-    (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₁ J₁ f hf).hom ≫
-      eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM) := by
-  refine orientationSheaf_hom_ext k M I₂ fun x ↦ ?_
-  have hx₁ : x.val ∈ I₁.interior M := hM.symm ▸ x.prop
-  -- compare both sides after `stalkPullbackIso` and the local homology isomorphism of `f` at `x`
-  refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f)
-    (orientationSheaf k N J₁) x.val).hom).1 ?_
-  refine (cancel_mono ((orientationSheafStalkIsoOfMemInterior k M I₂ x).hom ≫
-    (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x.val
-      (finrank ℝ E₂)).hom)).1 ?_
-  -- the local homology isomorphism of `f` commutes with the change of degree along `hE`
-  have hdeg : ∀ {n m : ℕ} (h : n = m),
-      eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({x.val} : Set M)) h) ≫
-        (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x.val m).hom =
-      (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x.val n).hom ≫
-        eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({f x.val} : Set N)) h) := by
-    rintro n _ rfl
-    simp
-  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
-  rw [← TopCat.Sheaf.stalkPullbackIso_hom_naturality_assoc,
-    orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior,
-    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, TopCat.Sheaf.stalkFunctor_map_eqToHom_hom,
-    reassoc_of% (eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k I₁ I₂ hE hM
-      x.val hx₁ x.prop), hdeg hE]
-  rw [
-    orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior_assoc
-      k I₁ J₁ f hf ⟨x.val, hx₁⟩]
-  -- `exact`: the images of `x` in the interiors of `N` through the restrictions of `f` are both
-  -- `f x`, but only up to unfolding the restrictions
-  exact eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k J₁ J₂ hE hN (f x)
-    (hf.restrictModelWithCornersInterior I₁ J₁ rfl ⟨x.val, hx₁⟩).prop
-    (hf.restrictModelWithCornersInterior I₂ J₂ rfl x).prop
-
 /-- **`orientationSheafPullbackIsoOfFinrankEq` and `orientationSheafPullbackIsoOfIsLocalHomeomorph`
 around a commutative square.** Let `M'` and `N'` be charted with corners on models `I₁` and `J₁`
 on `E₁`, and `M` and `N` on models `I₂` and `J₂` on `E₂`, with `dim E₁ = dim E₂`. Let
@@ -404,30 +356,14 @@ theorem
   -- move the change of models of `N'` past the isomorphism along `ψ'`
   rw [pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq
     k I₂ I₁ J₂ J₁ hE.symm hM'.symm hN'.symm ψ' hψ']
-  -- both sides are now the isomorphisms along `ψ ∘ φ` and `χ ∘ ψ'`, by the composition law
-  have h₁ := congrArg Iso.hom (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp k I₂ I₂ J₂
-    φ.toContinuousMap ψ φ.isLocalHomeomorph hψ)
-  have h₂ := congrArg Iso.hom (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp k I₂ J₂ J₂
-    ψ' χ.toContinuousMap hψ' χ.isLocalHomeomorph)
-  simp only [Iso.trans_hom, Iso.app_hom, Iso.symm_hom, Functor.mapIso_hom, ← Iso.app_inv] at h₁ h₂
-  rw [Iso.eq_inv_comp] at h₁ h₂
-  rw [← reassoc_of% h₁, ← reassoc_of% h₂, TopCat.Sheaf.pullbackCompIsoOfComm_hom_app]
-  simp only [Iso.app_hom, Category.assoc, Iso.inv_hom_id_app_assoc]
-  -- the isomorphisms along the equal maps `ψ ∘ φ` and `χ ∘ ψ'` agree
-  have key : ∀ (g : C(M', N)) (hg : IsLocalHomeomorph g)
-      (e : TopCat.ofHom φ.toContinuousMap ≫ TopCat.ofHom ψ = TopCat.ofHom g),
-      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) e).hom.app (orientationSheaf k N J₂) ≫
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ J₂ g hg).hom =
-      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-          (h := TopCat.ofHom (ψ.comp φ.toContinuousMap)) rfl).hom.app (orientationSheaf k N J₂) ≫
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ J₂ (ψ.comp φ.toContinuousMap)
-          (hψ.comp φ.isLocalHomeomorph)).hom := by
-    intro g hg e
-    obtain rfl : ψ.comp φ.toContinuousMap = g := congrArg TopCat.Hom.hom e
-    rfl
-  simp only [← Category.assoc]
-  exact eq_whisker (key (χ.toContinuousMap.comp ψ') (χ.isLocalHomeomorph.comp hψ')
-    (by ext x; exact hw x)).symm _
+  -- both sides are now the isomorphisms along `ψ ∘ φ = χ ∘ ψ'`, by the composition law
+  have hc : ψ.comp φ.toContinuousMap = χ.toContinuousMap.comp ψ' := ContinuousMap.ext hw
+  have hh := χ.isLocalHomeomorph.comp hψ'
+  rw [(Iso.comp_inv_eq _).mp (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k I₂ I₂ J₂
+      φ.toContinuousMap ψ _ φ.isLocalHomeomorph hψ hh hc),
+    (Iso.comp_inv_eq _).mp (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k I₂ J₂ J₂
+      ψ' χ.toContinuousMap _ hψ' χ.isLocalHomeomorph hh rfl)]
+  simp
 
 end ChangeOfModels
 
