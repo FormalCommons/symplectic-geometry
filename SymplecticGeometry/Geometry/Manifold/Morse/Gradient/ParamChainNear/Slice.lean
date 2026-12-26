@@ -135,10 +135,8 @@ theorem
   have hWr : (D.B n).readUnstable ⁻¹' closedBall v₀ ε ∈
       𝓝 ((P (0, s, v₀)).2.2 (Fin.last n)).2 := by
     rw [hb.exit_last_eq]
-    refine ((D.B n).continuousOn_readUnstable.continuousAt
-      ((D.B n).q.open_source.mem_nhds ((D.B n).read_mem_source hz))).preimage_mem_nhds ?_
-    rw [(D.B n).readUnstable_read hz]
-    exact closedBall_mem_nhds v₀ hε
+    exact (continuous_snd.tendsto _).comp ((D.B n).tendsto_readStable_readUnstable_read hz)
+      (closedBall_mem_nhds v₀ hε)
   -- Small times keep chains near the broken chain in `N`, `V` and, at the last exit, in that
   -- ball, with box parameters `< δ`.
   obtain ⟨ε₁, hε₁, -, NE, VE, hNE, hVE, hmove⟩ := Chains.exists_forall_flowMove_mem φ
