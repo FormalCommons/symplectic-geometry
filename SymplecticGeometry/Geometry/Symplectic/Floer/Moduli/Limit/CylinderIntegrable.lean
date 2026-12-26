@@ -24,11 +24,11 @@ of cylinders,
 (`Limit/CylinderClassEnergy.lean`).
 
 **The proof.** Near each end of the cylinder, the map is a Floer half-cylinder for the data of a
-vertex of the simplex, and it converges to the orbit of that vertex
-(`Limit/TrajectoryEnds.lean`). The Hamiltonian of a vertex is smooth, its almost complex
-structure is smooth and tamed by `ω`, and `M` is compact, so the end theorems for a fixed tamed
-structure, `SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames` and
-`SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Iic_prod_Icc_of_tames`
+vertex of the simplex (`Limit/TrajectoryEnds.lean`), and it converges to the orbit of that
+vertex (`Trajectory/PreTrajectory.lean`). The Hamiltonian of a vertex is smooth, its almost
+complex structure is smooth and tamed by `ω`, and `M` is compact, so the end theorems for a fixed
+tamed structure, `SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames`
+and `SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Iic_prod_Icc_of_tames`
 (`Limit/EndEnergy.lean`), give integrability on the half-strips `[a, ∞) × [0, 1]` for large `a`
 and `(-∞, b] × [0, 1]` for small `b`
 (`SymplecticGeometry.Floer.Trajectory.eventually_integrableOn_floerEnergyDensity_Ici_prod_Icc`,

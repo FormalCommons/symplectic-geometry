@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
+public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 public import TauCeti.Algebra.Group.Pi.Finset
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 import SymplecticGeometry.RepresentationTheory.Pi.External
@@ -34,6 +35,16 @@ action of `Γ_(f I)`. This file compares their orientation lines.
   two orientation lines, once `(J ∖ I).map f` is identified with `J.map f ∖ I.map f`
   (`Finset.map_sdiff`) along `LinearEquiv.piFinsetCongr`. The Koszul signs agree since the
   relabelled products have the same dimensions.
+* `whiskerRight_comp_orientationSplittingKoszulIso_hom_comp_orientationPiFinsetMap_symm` and
+  `sheafCompose_map_pre_orientationPiFinsetMap_comp_sheafComposeIhomTensorIso_hom_eq`, in the
+  namespace `Representation`: the same compatibility with the inverses
+  `Representation.orientationSplittingKoszulIso` of the splittings, as an identity of morphisms
+  of `ModuleCat k`, and for the twists of a sheaf of `k`-modules by them followed by the currying
+  `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`. The sheaf form follows from the identity by
+  the general lemma `sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_comp_eq`
+  in the namespace `CategoryTheory.Sheaf`, as
+  `orientationSplittingKoszul_sheafCompose_comp_sheafComposeIhomTensorIso_hom_eq`
+  (`OrientationLineCurrying.lean`) follows from its identity on lines.
 
 The equivariance follows the step on determinants of Tau Ceti's
 `TauCeti.ImplicitAtlas.IsLocallyOrientable.relabel`.
@@ -53,7 +64,7 @@ noncomputable section
 open Module TauCeti
 open scoped TensorProduct
 
-universe w
+universe u v w
 
 namespace Representation
 
@@ -157,5 +168,74 @@ theorem orientationSplittingKoszul_trans_congr_orientationPiFinsetMap (h : I ⊆
   rw [← key, hI, hJI]
   congr 1
   exact TensorProduct.map_comm _ _ _
+
+open CategoryTheory MonoidalCategory MonoidalClosed in
+/-- **The relabelling of orientation lines commutes with the inverses of their Koszul-signed
+splittings**, as morphisms of `ModuleCat k`, for `I ⊆ J`. Write `M` for the identification
+`k ⊗ o(∏_(α ∈ J ∖ I) E_(f α)) ≃ k ⊗ o(E_(f J ∖ f I))` along `LinearEquiv.piFinsetMap` and
+`LinearEquiv.piFinsetCongr`, and `P_X` for `orientationPiFinsetMap ρ k f X`. Then `M ▷ -`,
+followed by the inverse of the splitting of `k ⊗ o(E_(f J))` along `f I ⊆ f J` and by the inverse
+of `P_J`, is `- ◁ P_I⁻¹` followed by the inverse of the splitting of
+`k ⊗ o(∏_(α ∈ J) E_(f α))` along `I ⊆ J`. -/
+theorem whiskerRight_comp_orientationSplittingKoszulIso_hom_comp_orientationPiFinsetMap_symm
+    (h : I ⊆ J) :
+    ModuleCat.ofHom ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
+        LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
+          ℤ k _ _).toLinearMap ▷ ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : I.map f, E α)) ≫
+      (orientationSplittingKoszulIso ρ k (Finset.map_subset_map.2 h)).hom ≫
+      ModuleCat.ofHom (orientationPiFinsetMap ρ k f J).symm.toIntertwiningMap.toLinearMap =
+    ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (J \ I : Finset A'), E (f α))) ◁
+        ModuleCat.ofHom (orientationPiFinsetMap ρ k f I).symm.toIntertwiningMap.toLinearMap ≫
+      (orientationSplittingKoszulIso (fun α ↦ ρ (f α)) k h).hom := by
+  have key := orientationSplittingKoszul_trans_congr_orientationPiFinsetMap ρ k (f := f) h
+  rw [orientationPiFinsetMap_toLinearEquiv ρ k f (J \ I), ← LinearEquiv.baseChange_trans,
+    ← LinearEquiv.orientationModuleEquiv_trans] at key
+  have key' := congrArg LinearEquiv.symm key
+  rw [LinearEquiv.trans_symm, LinearEquiv.trans_symm, TensorProduct.congr_symm] at key'
+  refine ModuleCat.hom_ext (TensorProduct.ext' fun x y ↦ ?_)
+  have := LinearEquiv.congr_fun key' ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
+    LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
+      ℤ k _ _ x ⊗ₜ y)
+  simp only [LinearEquiv.trans_apply, TensorProduct.congr_tmul, LinearEquiv.symm_apply_apply]
+    at this
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
+    ModuleCat.hom_ofHom, LinearMap.comp_apply,
+    orientationSplittingKoszulIso_hom_hom, LinearEquiv.coe_toLinearMap]
+  exact this.symm
+
+open CategoryTheory MonoidalCategory MonoidalClosed in
+/-- **The relabelling of orientation lines commutes with the curried twists by their
+Koszul-signed splittings**, for sheaves of `k`-modules on a site and `I ⊆ J`. With `M` and `P_X`
+as in `whiskerRight_comp_orientationSplittingKoszulIso_hom_comp_orientationPiFinsetMap_symm`, for
+a sheaf `G`: the change of the twisting line along `P_J⁻¹`, the twist along the inverse of the
+splitting along `f I ⊆ f J`, the currying `Sheaf.sheafComposeIhomTensorIso`, and, inside the
+outer twist, the change of the inner twisting line along `M`, agree with the twist along the
+inverse of the splitting along `I ⊆ J`, the currying, and the change of the outer twisting line
+along `P_I⁻¹`. -/
+theorem sheafCompose_map_pre_orientationPiFinsetMap_comp_sheafComposeIhomTensorIso_hom_eq
+    {C : Type u} [Category.{v} C] (T : GrothendieckTopology C)
+    [∀ X : ModuleCat.{w} k, T.HasSheafCompose (ihom X)] (h : I ⊆ J)
+    (G : Sheaf T (ModuleCat.{w} k)) :
+    (sheafCompose_map T (pre (ModuleCat.ofHom
+        (orientationPiFinsetMap ρ k f J).symm.toIntertwiningMap.toLinearMap))).app G ≫
+      (sheafCompose_map T (pre (orientationSplittingKoszulIso ρ k
+        (Finset.map_subset_map.2 h)).hom)).app G ≫
+      (Sheaf.sheafComposeIhomTensorIso
+        (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (J.map f \ I.map f : Finset A), E α)))
+        (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : I.map f, E α)))).hom.app G ≫
+      (sheafCompose T (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : I.map f, E α))))).map
+        ((sheafCompose_map T (pre (ModuleCat.ofHom ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
+          LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
+            ℤ k _ _).toLinearMap))).app G) =
+    (sheafCompose_map T (pre (orientationSplittingKoszulIso (fun α ↦ ρ (f α)) k h).hom)).app G ≫
+      (Sheaf.sheafComposeIhomTensorIso
+        (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (J \ I : Finset A'), E (f α))))
+        (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : I, E (f α))))).hom.app G ≫
+      (sheafCompose_map T (pre (ModuleCat.ofHom
+        (orientationPiFinsetMap ρ k f I).symm.toIntertwiningMap.toLinearMap))).app
+        ((sheafCompose T (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule (∀ α : (J \ I : Finset A'), E (f α)))))).obj G) :=
+  Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_comp_eq _ _ _ _ _
+    (whiskerRight_comp_orientationSplittingKoszulIso_hom_comp_orientationPiFinsetMap_symm ρ k h) G
 
 end Representation

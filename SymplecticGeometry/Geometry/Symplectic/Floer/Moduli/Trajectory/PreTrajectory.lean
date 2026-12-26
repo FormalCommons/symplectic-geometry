@@ -19,6 +19,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CylinderEx
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Topology.MapClusterPt
+import SymplecticGeometry.Topology.Algebra.Periodic
 import TauCeti.Algebra.Order.Floor.Ring
 
 /-!
@@ -83,6 +84,10 @@ that does not use the equations serves both.
   the cylinder `i`, the Hamiltonian along its flow line is minus that of the vertex of the orbit
   `x.orbit i.succ`, and the almost complex structure along it is that of this vertex; the
   versions with `atBot` say the same at the negative end, with the orbit `x.orbit i.castSucc`.
+* `SymplecticGeometry.Floer.PreTrajectory.tendsto_cylinderMap_atTop_nhds` and
+  `SymplecticGeometry.Floer.PreTrajectory.tendsto_cylinderMap_atBot_nhds`: the map of the
+  cylinder `i` converges, jointly in `t`, to the orbit `x.orbit i.succ` at `s → ∞` and to
+  `x.orbit i.castSucc` at `s → -∞`, at every real time `t`.
 * `SymplecticGeometry.Floer.PreTrajectory.val_vsub_chain_cylinderClass`: `β` is the concatenation
   of the classes of the cylinders, translated by the classes of the attached spheres.
 * `SymplecticGeometry.Floer.PreTrajectory.continuous_map`: the map `w` is continuous.
@@ -478,6 +483,26 @@ theorem tendsto_cylinderMap_atTop (i : Fin (x.domain.length + 1)) (t : unitInter
     Tendsto (x.cylinderMap i) (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 ((x.loop i.succ).toLoop t)) := by
   rw [cylinderMap_def, loop_def]
   exact x.tendsto_atTop i t
+
+/-- At `s → ∞` the map of the cylinder `i` converges, jointly in `t`, to the orbit at its
+positive end, at every real time `t`. -/
+theorem tendsto_cylinderMap_atTop_nhds (i : Fin (x.domain.length + 1)) (t : ℝ) :
+    Tendsto (x.cylinderMap i) (atTop ×ˢ 𝓝 t) (𝓝 ((x.orbit i.succ).2.val t)) :=
+  Function.Periodic.tendsto_prod_nhds_of_forall_mem_Ico
+    (periodic_of_mem_periodicSolutions
+      (x.orbit i.succ).2.property)
+    one_pos (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atTop i ⟨t, Ico_subset_Icc_self ht⟩) t
+
+/-- At `s → -∞` the map of the cylinder `i` converges, jointly in `t`, to the orbit at its
+negative end, at every real time `t`. -/
+theorem tendsto_cylinderMap_atBot_nhds (i : Fin (x.domain.length + 1)) (t : ℝ) :
+    Tendsto (x.cylinderMap i) (atBot ×ˢ 𝓝 t) (𝓝 ((x.orbit i.castSucc).2.val t)) :=
+  Function.Periodic.tendsto_prod_nhds_of_forall_mem_Ico
+    (periodic_of_mem_periodicSolutions
+      (x.orbit i.castSucc).2.property)
+    one_pos (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atBot i ⟨t, Ico_subset_Icc_self ht⟩) t
 
 /-- **The class of the cylinder `i`**: the class of cylinders `CylinderClass.ofAsymptotic` of its
 map, from the loop of `γ i` to the loop of `γ (i + 1)`, without the spheres attached to it. -/
