@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Sum
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChainComplex
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
 /-!

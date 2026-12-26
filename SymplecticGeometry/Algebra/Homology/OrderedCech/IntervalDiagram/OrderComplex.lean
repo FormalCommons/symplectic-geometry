@@ -12,7 +12,7 @@ public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.OrderComplex
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
-import TauCeti.Data.Finset.Sort
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChainComplex
 
 /-!
 # The flag complex of a constant interval diagram
@@ -202,18 +202,15 @@ lemma constFlagComplexXIso_hom (p : ℕ) :
 lemma constFlagComplexXIso_inv (p : ℕ) :
     (constFlagComplexXIso (S := S) (G := G) p).inv = constFlagComplexXInv p := (rfl)
 
-/-- The face of the cell of a flag `s` that deletes its `j`-th vertex in increasing order is the
-cell of `s` with that vertex removed. -/
+/-- The face of the cell of a flag `s` that deletes the vertex at the position of `v` in
+increasing order is the cell of `s` with `v` removed. -/
 lemma face_flagCell {p : ℕ} {s : Finset (LinearExtension S)} (hs : IsFlag s)
-    (hp : #s = p + 1 + 1) (j : Fin (p + 2)) :
-    (flagCell hs hp).face j =
-      flagCell (hs.erase (by omega) (s.orderEmbOfFin hp j))
-        (by rw [card_erase_of_mem (orderEmbOfFin_mem s hp j), hp, Nat.add_sub_cancel]) := by
-  refine Subtype.ext (Subtype.ext ?_)
-  rw [_root_.AbstractSimplicialComplex.RealizationCell.face_val,
-    _root_.AbstractSimplicialComplex.RealizationCell.coe_vertexEmbedding]
-  -- both sides are `s.erase (s.orderEmbOfFin hp j)`, as the cell of `s` has vertex set `s`
-  rfl
+    (hp : #s = p + 1 + 1) (v : s) :
+    (flagCell hs hp).face ((s.orderIsoOfFin hp).symm v) =
+      flagCell (hs.erase (by omega) v)
+        (by rw [card_erase_of_mem v.property, hp, Nat.add_sub_cancel]) :=
+  _root_.AbstractSimplicialComplex.RealizationCell.ext
+    ((flagCell hs hp).face_val_orderIsoOfFin_symm v)
 
 /-- Under `constFlagComplexXHom`, the differential of the flag complex of the constant interval
 diagram with value `G` is the ordered simplicial boundary tensored with `G`. -/
@@ -236,10 +233,9 @@ lemma flagComplex_d_constFlagComplexXHom (p : ℕ) :
   refine Fintype.sum_congr _ _ fun v ↦ ?_
   rw [← Int.cast_smul_eq_zsmul R]
   push_cast
-  congr 3
-  exact (_root_.AbstractSimplicialComplex.RealizationCell.ext
-    (((flagCell hs hp).face_val_orderIsoOfFin_symm v).trans
-      (flagCell_val_val _ _).symm)).symm
+  -- the faces agree by `face_flagCell`; `rw` cannot use it, since the goal states the vertex `v`
+  -- of `s` as one of `(flagCell hs hp).val.val`, which is `s` only by `flagCell_val_val`
+  exact congr((_ • Finsupp.single $((face_flagCell hs hp v).symm) 1) ⊗ₜ[R] g)
 
 variable (S R G)
 
