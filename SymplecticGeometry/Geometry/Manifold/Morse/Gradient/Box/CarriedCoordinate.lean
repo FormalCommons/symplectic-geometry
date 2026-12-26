@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Manifold.Flow.HittingTime
 import TauCeti.Geometry.Manifold.Flow.Complete
 
 /-!
-# A box coordinate carried along the negative gradient flow, and its zero set
+# Box coordinates carried along the negative gradient flow, and their zero sets
 
 Let `B` be a box chart at a critical point `c` of a `C²` function `f` on a compact manifold with
 a Riemannian metric `g` (`SymplecticGeometry.NegGradientBoxChart`), let `p = B.read (0, y₀)` be a
@@ -26,23 +26,40 @@ Near `p`, the points of the unstable set are those that the box reads on its uns
 they are the zeros of `B.readStable`. Since `Ψ` sends `z` to `p`, is continuous at `z`, and moves
 each point along its orbit, so that it keeps each point in, and out of, every set that the
 flow leaves invariant (`SymplecticGeometry.flowTransition_neg_mgradient_mem_iff`), such as the
-unstable set, the statement moves from `p` to `z`. No transversality of the level of `h` is
-needed for these two facts.
+unstable set, the statement moves from `p` to `z`
+(`SymplecticGeometry.setOf_flowTransition_neg_mgradient_extChartAt_symm_eventuallyEq`). No
+transversality of the level of `h` is needed for these two facts.
+
+Dually, let the flow carry a point `z` at time `t` to a point `p = B.read (x₀, 0)` of the stable
+factor. The transition `TauCeti.flowTransition (-∇f) h t z` flows each point near `z` forward to
+the level of `h` through `p`, and the unstable coordinate of the box, carried forward in this way
+and read in the extended chart at `z`, vanishes at the point of `z`; near that point its zero set
+is the stable set of `c` read in the chart. The proof is the same, with the roles of the two
+factors swapped
+(`SymplecticGeometry.NegGradientBoxChart.eventually_exists_read_zero_eq_of_mem_stableSet`).
 
 The inclusion of the zero set in the unstable set needs the points of the unstable factor of the
 box to lie in the unstable set of `c`: the hypothesis `UnstableSetOnFactor` gives only the other
 inclusion, and says nothing where the box reaches past the radius on which its chart straightens
-the unstable set.
+the unstable set. Dually, the inclusion of the zero set of the carried unstable coordinate in
+the stable set needs the points of the stable factor to lie in the stable set of `c`.
 
 ## Main results
 
 * `SymplecticGeometry.flowTransition_neg_mgradient_mem_iff`: a transition of the negative gradient
   flow keeps each point in, and out of, every set that the flow leaves invariant.
+* `SymplecticGeometry.setOf_flowTransition_neg_mgradient_extChartAt_symm_eventuallyEq`: near `z`,
+  a transition of the negative gradient flow carries back a description of an invariant set near
+  the point that the flow takes `z` to.
 * `SymplecticGeometry.NegGradientBoxChart.readStable_flowTransition_extChartAt_symm_self`: the
   carried stable coordinate vanishes at the point of `z`.
 * `SymplecticGeometry.NegGradientBoxChart.readStable_flowTransition_extChartAt_symm_eventuallyEq`:
   near the point of `z`, its zero set is the unstable set of `c` read in the extended chart at
   `z`.
+* `SymplecticGeometry.NegGradientBoxChart.readUnstable_flowTransition_extChartAt_symm_self`: the
+  carried unstable coordinate vanishes at the point of `z`.
+* `SymplecticGeometry.NegGradientBoxChart.readUnstable_flowTransition_extChartAt_symm_eventuallyEq`:
+  near the point of `z`, its zero set is the stable set of `c` read in the extended chart at `z`.
 
 ## References
 
@@ -72,6 +89,40 @@ theorem flowTransition_neg_mgradient_mem_iff {E : Type*} [NormedAddCommGroup E]
     flowTransition (-mgradient 𝓘(ℝ, E) f) h t z y ∈ s ↔ y ∈ s := by
   rw [flowTransition_apply, flowOf_neg_mgradient_eq_negGradientFlow g hf]
   exact hs.flow_apply_mem_iff _
+
+/-- **A transition of the negative gradient flow carries a local description of an invariant set
+back along the flow.** Let the negative gradient flow carry `z` at time `τ` to `p`, and let a
+predicate `P` hold near `p` exactly at the points of a set `s` that the flow leaves invariant.
+Then near the point of `z` in the extended chart at `z`, the points whose image under the
+transition `flowTransition (-∇f) h τ z` satisfies `P` are those that the chart reads in `s`. -/
+theorem setOf_flowTransition_neg_mgradient_extChartAt_symm_eventuallyEq {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {M : Type*}
+    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
+    (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+    {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {s : Set M}
+    (hs : IsInvariant (negGradientFlow g hf) s) {τ : ℝ} {z p : M}
+    (hz : negGradientFlow g hf τ z = p) {P : M → Prop} (hP : ∀ᶠ w in 𝓝 p, P w ↔ w ∈ s)
+    (h : M → ℝ) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    {x | P (flowTransition (-mgradient 𝓘(ℝ, E) f) h τ z ((extChartAt 𝓘(ℝ, E) z).symm x))}
+      =ᶠ[𝓝 (extChartAt 𝓘(ℝ, E) z z)] (extChartAt 𝓘(ℝ, E) z).symm ⁻¹' s := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- The transition carries the points near `z` to points near `p`, along orbits.
+  have hΨz : flowTransition (-mgradient 𝓘(ℝ, E) f) h τ z z = p := by
+    rw [flowTransition_self, flowOf_neg_mgradient_eq_negGradientFlow g hf, hz]
+  have hv := contMDiff_neg_mgradient_one hf
+  have hΨ : ContinuousAt (flowTransition (-mgradient 𝓘(ℝ, E) f) h τ z) z :=
+    continuousAt_flowTransition hv ((isCompleteVectorField_of_compactSpace hv).mem_flowDomain _ _)
+  have hlim : Tendsto
+      (fun x ↦ flowTransition (-mgradient 𝓘(ℝ, E) f) h τ z ((extChartAt 𝓘(ℝ, E) z).symm x))
+      (𝓝 (extChartAt 𝓘(ℝ, E) z z)) (𝓝 p) := by
+    have := (hΨ.comp_of_eq (continuousAt_extChartAt_symm (I := 𝓘(ℝ, E)) z)
+      (extChartAt_to_inv (I := 𝓘(ℝ, E)) z)).tendsto
+    rwa [comp_apply, extChartAt_to_inv, hΨz] at this
+  refine Eventually.set_eq ?_
+  filter_upwards [hlim.eventually hP] with x hx
+  rw [mem_preimage, ← flowTransition_neg_mgradient_mem_iff g hf hs h τ z]
+  exact hx
 
 namespace NegGradientBoxChart
 
@@ -138,26 +189,67 @@ theorem readStable_flowTransition_extChartAt_symm_eventuallyEq
       exact hU' _ (ball_subset_closedBall hwb.2)
     · obtain ⟨y, hy, rfl⟩ := hw hu
       exact B.readStable_read (hread ⟨mem_closedBall_self hr.le, hy⟩)
-  -- The flow below is that of the metric `g`.
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  -- The transition carries the points near `z` to points near `B.read (0, y₀)`, along orbits.
-  have hΨz : flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z z = B.read (0, y₀) := by
-    rw [flowTransition_self, flowOf_neg_mgradient_eq_negGradientFlow g hf, ← hz,
-      Flow.map_neg_apply_map]
-  have hv := contMDiff_neg_mgradient_one hf
-  have hΨ : ContinuousAt (flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z) z :=
-    continuousAt_flowTransition hv ((isCompleteVectorField_of_compactSpace hv).mem_flowDomain _ _)
-  have hlim : Tendsto
-      (fun x ↦ flowTransition (-mgradient 𝓘(ℝ, E) f) h (-t) z ((extChartAt 𝓘(ℝ, E) z).symm x))
-      (𝓝 (extChartAt 𝓘(ℝ, E) z z)) (𝓝 (B.read (0, y₀))) := by
-    have := (hΨ.comp_of_eq (continuousAt_extChartAt_symm (I := 𝓘(ℝ, E)) z)
-      (extChartAt_to_inv (I := 𝓘(ℝ, E)) z)).tendsto
-    rwa [comp_apply, extChartAt_to_inv, hΨz] at this
-  refine Eventually.set_eq ?_
-  filter_upwards [hlim.eventually hnear] with x hx
-  rw [mem_preimage,
-    ← flowTransition_neg_mgradient_mem_iff g hf (Flow.isInvariant_unstableSet _ c) h (-t) z]
-  exact hx
+  exact setOf_flowTransition_neg_mgradient_extChartAt_symm_eventuallyEq g hf
+    (Flow.isInvariant_unstableSet _ c) (by rw [← hz, Flow.map_neg_apply_map]) hnear h
+
+/-- **The carried unstable coordinate vanishes at the base point.** Let the negative gradient flow
+carry `z` at time `t` to the point `B.read (x₀, 0)` of the stable factor of the box, with
+`B.addL (x₀, 0)` in the target of the chart. For every `h : M → ℝ`, the unstable coordinate of
+the transition `flowTransition (-∇f) h t z`, read in the extended chart at `z`, vanishes at the
+point of `z`. -/
+theorem readUnstable_flowTransition_extChartAt_symm_self {x₀ : B.stable}
+    (hx₀ : B.addL (x₀, 0) ∈ B.q.target) {t : ℝ} {z : M}
+    (hz : negGradientFlow g hf (-t) (B.read (x₀, 0)) = z) (h : M → ℝ) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h t z
+      ((extChartAt 𝓘(ℝ, E) z).symm (extChartAt 𝓘(ℝ, E) z z))) = 0 := by
+  rw [extChartAt_to_inv, flowTransition_self, flowOf_neg_mgradient_eq_negGradientFlow g hf, ← hz,
+    Flow.map_apply_map_neg, B.readUnstable_read hx₀]
+
+/-- **The zero set of the carried unstable coordinate is the stable set.** Let the box chart `B`
+read its box of radius `r₁` inside its chart, let the points of that box whose reading lies in the
+stable set of `c` be those on the stable factor (`NegGradientBoxChart.StableSetOnFactor`), and let
+the points of the stable factor of that box lie in the stable set. Let the negative gradient flow
+carry `z` at time `t` to `B.read (x₀, 0)`, with `‖x₀‖ < r₁`. For every `h : M → ℝ`, the points
+near the point of `z` in the extended chart at `z` where the unstable coordinate of the transition
+`flowTransition (-∇f) h t z` vanishes are those that the chart reads in the stable set of `c`.
+
+The balls of the box are those of the norm that the given `RiemannianBundle` instance puts on
+the tangent space at `c`, as in `NegGradientBoxChart.StableSetOnFactor`; the transition is that
+of `-∇f`, with `∇` taken in `g`. -/
+theorem readUnstable_flowTransition_extChartAt_symm_eventuallyEq
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {r₁ : ℝ}
+    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
+      B.q.target)
+    (hS : B.StableSetOnFactor r₁)
+    (hS' : ∀ x ∈ closedBall (0 : B.stable) r₁,
+      B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c)
+    {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) {t : ℝ} {z : M}
+    (hz : negGradientFlow g hf (-t) (B.read (x₀, 0)) = z) (h : M → ℝ) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    {x | B.readUnstable (flowTransition (-mgradient 𝓘(ℝ, E) f) h t z
+        ((extChartAt 𝓘(ℝ, E) z).symm x)) = 0} =ᶠ[𝓝 (extChartAt 𝓘(ℝ, E) z z)]
+      (extChartAt 𝓘(ℝ, E) z).symm ⁻¹' (negGradientFlow g hf).stableSet c := by
+  have hr : 0 < r₁ := (norm_nonneg _).trans_lt hx₀
+  have h0 : (x₀, (0 : B.unstable)) ∈
+      closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
+    ⟨mem_closedBall_zero_iff.2 hx₀.le, mem_closedBall_self hr.le⟩
+  have hball : ball (0 : B.stable) r₁ ×ˢ ball (0 : B.unstable) r₁ ∈ 𝓝 ((x₀, (0 : B.unstable))) :=
+    (isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_zero_iff.2 hx₀, mem_ball_self hr⟩
+  -- Near `B.read (x₀, 0)`, the zeros of the unstable coordinate are the points of the stable set.
+  have hnear : ∀ᶠ w in 𝓝 (B.read (x₀, 0)),
+      B.readUnstable w = 0 ↔ w ∈ (negGradientFlow g hf).stableSet c := by
+    filter_upwards [B.eventually_exists_read_zero_eq_of_mem_stableSet hread hS hx₀,
+      B.q.open_source.mem_nhds (B.read_mem_source (hread h0)),
+      B.tendsto_addLEquiv_symm_q_read (hread h0) hball] with w hw hsrc hwb
+    rw [mem_preimage, addLEquiv_symm_q] at hwb
+    refine ⟨fun h2 ↦ ?_, fun hs ↦ ?_⟩
+    · rw [← B.read_readStable_readUnstable hsrc, h2]
+      exact hS' _ (ball_subset_closedBall hwb.1)
+    · obtain ⟨x, hx, rfl⟩ := hw hs
+      exact B.readUnstable_read (hread ⟨hx, mem_closedBall_self hr.le⟩)
+  exact setOf_flowTransition_neg_mgradient_extChartAt_symm_eventuallyEq g hf
+    (Flow.isInvariant_stableSet _ c) (by rw [← hz, Flow.map_apply_map_neg]) hnear h
 
 end NegGradientBoxChart
 
