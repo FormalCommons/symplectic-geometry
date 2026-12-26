@@ -81,8 +81,9 @@ Tau Ceti's theorem gives is `0`, since `v` tends to `0`.
 To read the decay in the chart `φ = extChartAt I (γ t₀)`, take `F` of the dimension of `M` and
 write `T (t, y) = φ (κ (t, y))`, smooth near the compact set `[t₀ - ρ, t₀ + ρ] × closedBall 0 ρ`
 for `ρ` small. Then `φ ∘ u` is `T` composed with `(s, t) ↦ (t, v (s, t))` near each point with `s`
-large, and `(s, t) ↦ φ (γ t)` is `T` composed with `(s, t) ↦ (t, 0)`, so
-`SymplecticGeometry.exists_norm_comp_add_inr_sub_comp_add_le` bounds the differences of values,
+large, and `(s, t) ↦ φ (γ t)` is `T` composed with `(s, t) ↦ (t, 0)`. The first map is the
+second plus `(0, v)`, whose norm and first two derivatives have the norms of those of `v`, so
+`SymplecticGeometry.exists_norm_comp_add_sub_comp_add_le` bounds the differences of values,
 first and second derivatives by `C (‖v‖ + ‖Dv‖ + ‖D²v‖)`.
 
 ## References
@@ -480,8 +481,7 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop
   have hm' : Module.finrank ℝ E = m + m := hm
   set F := EuclideanSpace ℂ (Fin m)
   have hF : Module.finrank ℝ F = Module.finrank ℝ E := by
-    rw [← Module.finrank_mul_finrank ℝ ℂ F, Complex.finrank_real_complex,
-      finrank_euclideanSpace_fin, hm']
+    rw [finrank_real_of_complex, finrank_euclideanSpace_fin, hm']
     ring
   -- the decay of `u` read as `v` in a periodic family `χ` of Darboux charts
   obtain ⟨ρ₀, hρ₀, -, -, χ, hχ, -, hχγ, -, -, -, -, a, v, hvs, -, hvχ, κ, hκ, C, hdec⟩ :=
@@ -495,10 +495,8 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop
     (isOpen_extChartAt_source _)
   have hT (p : ℝ × F) (hp : p ∈ U) : ContDiffAt ℝ 3 T p := by
     have hχp := (hχ p hp.1).contMDiffAt ((isOpen_univ.prod isOpen_ball).mem_nhds hp.1)
-    have hφp := (contMDiffOn_extChartAt (n := (⊤ : ℕ∞)) (I := I) (x := γ.val t₀)).contMDiffAt
-      ((chartAt HM (γ.val t₀)).open_source.mem_nhds (by simpa [φ] using hp.2))
     rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod] at hχp
-    exact (contMDiffAt_iff_contDiffAt.1 (hφp.comp p hχp)).of_le (by simp)
+    exact (hχp.contDiffAt_extChartAt_comp hp.2).of_le (by simp)
   have h0U : ((t₀, 0) : ℝ × F) ∈ U :=
     ⟨⟨trivial, mem_ball_self hρ₀⟩, by simp [φ, hχγ]⟩
   obtain ⟨ε, hε, hεU⟩ := Metric.isOpen_iff.1 hUo _ h0U
@@ -508,15 +506,16 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop
     (closedBall_subset_ball (half_lt_self hε)).trans hεU
   have hmemK {t : ℝ} {y : F} (ht : t ∈ Icc (t₀ - δ) (t₀ + δ)) (hy : ‖y‖ ≤ δ) :
       ((t, y) : ℝ × F) ∈ closedBall ((t₀, 0) : ℝ × F) δ := by
-    rw [mem_closedBall, Prod.dist_eq, Real.dist_eq, dist_zero_right]
-    exact max_le (abs_sub_le_iff.2 ⟨by linarith [ht.2], by linarith [ht.1]⟩) hy
-  -- `G₀ (s, t) = (t, 0)`, and the bound on `T` composed with `G₀` moved in its second factor
+    rw [← closedBall_prod_same, Real.closedBall_eq_Icc]
+    exact ⟨ht, by simpa using hy⟩
+  -- `G₀ (s, t) = (t, 0)`, and the bound on `T` composed with `G₀` perturbed
   set G₀ : ℝ × ℝ →L[ℝ] ℝ × F :=
     (ContinuousLinearMap.inl ℝ ℝ F).comp (ContinuousLinearMap.snd ℝ ℝ ℝ)
   have hG₀ (z : ℝ × ℝ) : G₀ z = (z.2, 0) := by simp [G₀]
-  have hG₁ (z : ℝ × ℝ) : G₀ z + (0, v z) = (z.2, v z) := by simp [hG₀]
-  obtain ⟨C₁, hC₁⟩ := exists_norm_comp_add_inr_sub_comp_add_le
-    (isCompact_closedBall ((t₀, 0) : ℝ × F) δ) (fun p hp ↦ hT p (hKU hp)) G₀
+  set ι := LinearIsometry.inr ℝ ℝ F
+  have hG₁ (z : ℝ × ℝ) : G₀ z + ι (v z) = (z.2, v z) := by simp [hG₀, ι]
+  obtain ⟨C₁, hC₁⟩ := exists_norm_comp_add_sub_comp_add_le
+    (isCompact_closedBall ((t₀, 0) : ℝ × F) δ) (fun p hp ↦ hT p (hKU hp)) G₀ 1
   have hTG₀ : T ∘ G₀ = fun z : ℝ × ℝ ↦ φ (γ.val z.2) := by
     funext z
     simp only [Function.comp_apply, hG₀, T, hχγ]
@@ -530,14 +529,26 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop
   have hv2 := norm_nonneg (fderiv ℝ (fderiv ℝ v) (s, t))
   have hvδ : ‖v (s, t)‖ ≤ δ := by linarith [min_le_left δ 1]
   have hU₀ : ((t, 0) : ℝ × F) ∈ U := hKU (hmemK ht (by simpa using hδ.le))
-  -- near `(s, t)`, `φ ∘ u` is `T ∘ (G₀ + (0, v))`, and `v` is smooth
+  -- near `(s, t)`, `φ ∘ u` is `T ∘ (G₀ + ι ∘ v)`, and `v` is `C²`
   have hnhds : Ioi a ×ˢ (univ : Set ℝ) ∈ 𝓝 (s, t) := prod_mem_nhds (Ioi_mem_nhds hs) univ_mem
-  have hnear : φ ∘ u =ᶠ[𝓝 (s, t)] fun z ↦ T (G₀ z + (0, v z)) := by
+  have hnear : φ ∘ u =ᶠ[𝓝 (s, t)] fun z ↦ T (G₀ z + ι (v z)) := by
     filter_upwards [hnhds] with z hz
     simp only [Function.comp_apply, hG₁, T, (hvχ z.1 hz.1 z.2).2]
-  have h := hC₁ (s, t) v ((hvs.contDiffAt hnhds).of_le (by simp))
+  have hv2 : ContDiffAt ℝ 2 v (s, t) := (hvs.contDiffAt hnhds).of_le (by simp)
+  -- `ι` is a linear isometry, so composing with it keeps the norms of `v` and its derivatives
+  have hw0 : ‖ι (v (s, t))‖ = ‖v (s, t)‖ := ι.norm_map _
+  have hw1 : ‖fderiv ℝ (fun z ↦ ι (v z)) (s, t)‖ = ‖fderiv ℝ v (s, t)‖ := by
+    have := ι.norm_iteratedFDeriv_comp_left hv2 (i := 1) (by norm_num)
+    rwa [norm_iteratedFDeriv_one, norm_iteratedFDeriv_one] at this
+  have hw2 : ‖fderiv ℝ (fderiv ℝ (fun z ↦ ι (v z))) (s, t)‖ =
+      ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ := by
+    have := ι.norm_iteratedFDeriv_comp_left hv2 (i := 2) (by norm_num)
+    rwa [← norm_iteratedFDeriv_fderiv (n := 1), ← norm_iteratedFDeriv_fderiv (n := 1),
+      norm_iteratedFDeriv_one, norm_iteratedFDeriv_one] at this
+  have h := hC₁ (s, t) (fun z ↦ ι (v z)) (ι.toContinuousLinearMap.contDiff.contDiffAt.comp _ hv2)
     (by rw [hG₀]; exact hmemK ht (by simp [hδ.le])) (by rw [hG₁]; exact hmemK ht hvδ)
-    (by linarith [min_le_right δ 1]) (by linarith [min_le_right δ 1])
+    (by rw [hw1]; linarith [min_le_right δ 1]) (by rw [hw2]; linarith [min_le_right δ 1])
+  rw [hw0, hw1, hw2] at h
   -- the stationary cylinder `(s, t) ↦ φ (γ t)` is `T ∘ G₀`
   have hφγ : DifferentiableAt ℝ (φ ∘ γ.val) t := by
     have : φ ∘ γ.val = T ∘ fun t' : ℝ ↦ ((t', 0) : ℝ × F) := by
@@ -549,10 +560,9 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop
   have hdG₀ : fderiv ℝ (T ∘ G₀) (s, t) =
       (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (φ ∘ γ.val) t) := by
     rw [hTG₀]
-    exact (fderiv_scalar_comp (f := Prod.snd) (φ := φ ∘ γ.val) hφγ differentiableAt_snd).trans
-      (by rw [fderiv_snd])
+    exact (hφγ.hasDerivAt.hasFDerivAt_comp_snd (z := (s, t))).fderiv
   refine ⟨by rw [(hvχ s hs t).2]; exact (hKU (hmemK ht hvδ)).2, ?_⟩
-  have hval : φ (u (s, t)) - φ (γ.val t) = T (G₀ (s, t) + (0, v (s, t))) - T (G₀ (s, t)) := by
+  have hval : φ (u (s, t)) - φ (γ.val t) = T (G₀ (s, t) + ι (v (s, t))) - T (G₀ (s, t)) := by
     rw [hG₁, hG₀]
     simp only [T, hχγ, (hvχ s hs t).2]
   rw [loopC1Dist_def, hnear.fderiv_eq, hnear.fderiv.fderiv_eq, ← hTG₀, ← hdG₀, hval]
