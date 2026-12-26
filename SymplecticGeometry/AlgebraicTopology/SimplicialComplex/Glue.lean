@@ -241,12 +241,12 @@ theorem map_inl_inf_map_inr (hP : P ≤ K.toPreAbstractSimplicialComplex)
     (hQ : Q ≤ L.toPreAbstractSimplicialComplex)
     (hφ : P.toComplexOnVertices.toPreAbstractSimplicialComplex.map φ ≤
       Q.toComplexOnVertices.toPreAbstractSimplicialComplex)
-    (hfull : ∀ τ ∈ K, (τ : Set ι) ⊆ P.vertices → τ ∈ P) :
+    (hfull : P.IsFull K.toPreAbstractSimplicialComplex) :
     K.toPreAbstractSimplicialComplex.map inl ⊓ L.toPreAbstractSimplicialComplex.map (inr φ) =
       P.map inl := by
   refine le_antisymm (fun σ hσ ↦ ?_) (map_inl_le_map_inl_inf_map_inr φ hP hQ hφ)
   obtain ⟨⟨τ, hτ, rfl⟩, ρ, -, hρ⟩ := mem_inf.mp hσ
-  refine mem_map_iff.mpr ⟨τ, hfull τ hτ fun u hu ↦ ?_, rfl⟩
+  refine mem_map_iff.mpr ⟨τ, hfull.mem hτ fun u hu ↦ ?_, rfl⟩
   have hu : inl u ∈ ρ.image (inr φ) := by
     rw [show ρ.image (inr φ) = τ.image inl from hρ]
     exact Finset.mem_image_of_mem inl hu
