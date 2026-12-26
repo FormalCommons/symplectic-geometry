@@ -36,7 +36,8 @@ The hypotheses of that estimate come from
 the box estimates of the flow and of the reversed flow into cone estimates, and asking for slope
 bounds at least `1` in both clauses gives slope bounds `L`, `L'` with `1 ≤ L L'`. The threshold
 time is found on one fixed small box; it serves every smaller box, since an orbit segment in a
-smaller box stays in the larger one.
+smaller box stays in the larger one. That box is chosen before the factor `θ`, so one radius
+serves every `θ > 0`.
 
 The estimate then carries over to every map `Ψ` that reads the flow forward on a small box, as
 the maps of a chain of boxes do: along an orbit of `Ψ` that stays in the box, `Ψ` agrees with the
@@ -49,6 +50,9 @@ same orbit of the flow and the sum map `B.addL` is injective.
   the equal-time boundary estimate for the negative gradient flow read in the box chart.
 * `SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_eq`:
   the same estimate for every map that reads the negative gradient flow forward on a small box.
+* `SymplecticGeometry.NegGradientBoxChart.norm_readUnstable_sub_add_norm_readStable_sub_le`:
+  the estimate read on `M`, for orbit segments whose starting points lie off the box but are read
+  in it after time `0`, as at the entrance points of a chain of boxes.
 
 ## References
 
@@ -85,9 +89,9 @@ Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` that reads `φ` on ev
   `B.addL (Φ t x) = q (φ t (B.read x))`;
 * on every small box, `Φ` is a flow forward and backward in time (`SymplecticGeometry.IsBoxFlow`);
 
-and such that for every `θ > 0` there is `T₀` with the following property for every small
-`δ > 0`: for every `t ≥ T₀` and all points `p`, `q` of the box of radius `δ` whose orbit segments
-under `Φ` over `[0, t]` stay in that box,
+and there is `δ₀ > 0` such that for every `θ > 0` there is `T₀` with the following property for
+every `δ ∈ (0, δ₀]`: for every `t ≥ T₀` and all points `p`, `q` of the box of radius `δ` whose
+orbit segments under `Φ` over `[0, t]` stay in that box,
 `‖p.2 - q.2‖ + ‖(Φ t p).1 - (Φ t q).1‖ ≤ θ (‖p.1 - q.1‖ + ‖(Φ t p).2 - (Φ t q).2‖)`. By the
 second clause, these are the box coordinates of the points `φ t (B.read p)` and
 `φ t (B.read q)` of `M`. -/
@@ -107,7 +111,7 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le_comp_negGradientFlow
         negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
           B.addL (Φ t x) = B.q (negGradientFlow g hf t (B.read x))) ∧
       (∀ᶠ δ in 𝓝[>] 0, IsBoxFlow Φ δ) ∧
-      ∀ θ : ℝ≥0, 0 < θ → ∃ T₀ : ℝ, ∀ᶠ δ in 𝓝[>] 0, ∀ t ≥ T₀,
+      ∃ δ₀ > 0, ∀ θ : ℝ≥0, 0 < θ → ∃ T₀ : ℝ, ∀ δ ∈ Ioc 0 δ₀, ∀ t ≥ T₀,
         ∀ p ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         ∀ q ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         (∀ u ∈ Icc 0 t, Φ u p ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
@@ -117,19 +121,18 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le_comp_negGradientFlow
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨Φ, hread₁, hread, hflow, hfwd, hbwd⟩ :=
     exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc hind hind' B
-  refine ⟨Φ, hread₁, hread, hflow, fun θ hθ ↦ ?_⟩
   -- Slope bounds at least `1` for the flow and for the reversed flow, so that `1 ≤ L * L'`.
   obtain ⟨k, m, ε, L, T, -, hk, hm, hL, hmL, hkL, hev⟩ := hfwd 1 one_pos
   obtain ⟨k', m', ε', L', S, -, hk', hm', hL', hmL', hkL', hev'⟩ := hbwd 1 one_pos
-  -- One small box `δ₀` on which all the estimates hold.
+  -- One small box `δ₀`, independent of `θ`, on which all the estimates hold.
   obtain ⟨δ₀, ⟨⟨hΦ, hΦs, hΦ₁⟩, hΨs, hΨ₁⟩, hδ₀⟩ :=
     (((hflow.and hev).and hev').and self_mem_nhdsWithin).exists
+  refine ⟨Φ, hread₁, hread, hflow, δ₀, hδ₀, fun θ hθ ↦ ?_⟩
   obtain ⟨T₀, hT₀⟩ := exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le hΦ.toIsBoxLocalFlow
     hΦs.flowConeEstimates hΦ₁ hk hm hmL hkL hΨs.flowConeEstimates hΨ₁ hk' hm' hmL' hkL'
     (one_le_mul_of_one_le_of_one_le hL hL') hθ
   -- An orbit segment in a box of radius `δ ≤ δ₀` stays in the box of radius `δ₀`.
-  refine ⟨T₀, ?_⟩
-  filter_upwards [Ioc_mem_nhdsGT hδ₀] with δ hδ t ht p hp q hq hpt hqt
+  refine ⟨T₀, fun δ hδ t ht p hp q hq hpt hqt ↦ ?_⟩
   have hsub : closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ ⊆
       closedBall (0 : B.stable) δ₀ ×ˢ closedBall (0 : B.unstable) δ₀ :=
     closedBall_prod_closedBall_subset_of_le hδ.2
@@ -141,14 +144,16 @@ nondegenerate critical point of a `C²` function `f` whose Morse index is neithe
 `Eₛ = B.stable`, `Eᵤ = B.unstable`, normed by the metric at `c`. Write `φ` for the negative
 gradient flow.
 
-For every `θ > 0` there is `T₀` with the following property for every small `δ > 0`. Let
+There is `δ₀ > 0` such that for every `θ > 0` there is `T₀` with the following property for every
+`δ ∈ (0, δ₀]`. Let
 `Ψ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` read `φ` forward on the box of radius `δ`: for `t ≥ 0` and `y` whose
 orbit under `Ψ` stays in the box over `[0, t]`, `φ t (B.read y) = B.read (Ψ t y)`. Then for every
 `t ≥ T₀` and all points `p`, `q` of the box whose orbit segments under `Ψ` over `[0, t]` stay in
 the box, `‖p.2 - q.2‖ + ‖(Ψ t p).1 - (Ψ t q).1‖ ≤ θ (‖p.1 - q.1‖ + ‖(Ψ t p).2 - (Ψ t q).2‖)`.
 
 The condition on `Ψ` is the one that `SymplecticGeometry.BoxChainData.ReadsFlow` asks of the map
-of each box of a chain. -/
+of each box of a chain. The radius `δ₀` does not depend on `θ`, so a box of a fixed radius
+`δ ≤ δ₀` has the estimate for every `θ > 0`. -/
 theorem exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_eq
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
@@ -156,7 +161,7 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_e
     (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E)
     (B : NegGradientBoxChart g hf c) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∀ θ : ℝ≥0, 0 < θ → ∃ T₀ : ℝ, ∀ᶠ δ in 𝓝[>] 0,
+    ∃ δ₀ > 0, ∀ θ : ℝ≥0, 0 < θ → ∃ T₀ : ℝ, ∀ δ ∈ Ioc 0 δ₀,
       ∀ Ψ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
       (∀ t y, 0 ≤ t →
         (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
@@ -169,13 +174,16 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_e
           ‖p.2 - q.2‖ + ‖(Ψ t p).1 - (Ψ t q).1‖ ≤
             θ * (‖p.1 - q.1‖ + ‖(Ψ t p).2 - (Ψ t q).2‖) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨Φ, hread₁, -, hflow, hest⟩ :=
+  obtain ⟨Φ, hread₁, -, hflow, δ₀, hδ₀, hest⟩ :=
     exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le_comp_negGradientFlow g hf hc hind hind' B
-  intro θ hθ
+  -- A radius `δ₁` below which `Φ` reads the flow, is a box flow, and the chart reads the box.
+  obtain ⟨δ₁, hδ₁, hsub⟩ := mem_nhdsGT_iff_exists_Ioc_subset.1
+    ((hread₁.and hflow).and B.eventually_addL_mem_target)
+  refine ⟨min δ₀ δ₁, lt_min hδ₀ hδ₁, fun θ hθ ↦ ?_⟩
   obtain ⟨T₀, hT₀⟩ := hest θ hθ
-  refine ⟨max T₀ 0, ?_⟩
-  filter_upwards [hread₁, hflow, hT₀, B.eventually_addL_mem_target]
-    with δ hδ₁ hδΦ hδT hδt Ψ hΨ t ht p hp q hq hpt hqt
+  refine ⟨max T₀ 0, fun δ hδ Ψ hΨ t ht p hp q hq hpt hqt ↦ ?_⟩
+  obtain ⟨⟨hδ₁, hδΦ⟩, hδt⟩ := hsub ⟨hδ.1, hδ.2.trans (min_le_right _ _)⟩
+  have hδT := hT₀ δ ⟨hδ.1, hδ.2.trans (min_le_left _ _)⟩
   -- Along an orbit of `Ψ` that stays in the box, `Φ` agrees with `Ψ`.
   have key : ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
       (∀ u ∈ Icc 0 t, Ψ u x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
@@ -205,6 +213,95 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_e
     fun u hu ↦ key q hq hqt u hu ▸ hqt u hu
   rw [← key p hp hpt t ht0, ← key q hq hqt t ht0]
   exact hδT t ((le_max_left _ _).trans ht) p hp q hq hpt' hqt'
+
+namespace NegGradientBoxChart
+
+variable {g} [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
+
+/-- **The equal-time boundary estimate for orbit segments that start off the box.** Let `B` be a
+box chart whose sum map `B.addL` sends the box of radius `ρ` into the target of its chart, and let
+every map that reads the negative gradient flow forward on that box satisfy the equal-time
+boundary estimate with factor `θ` at the time `t ≥ 0`, for the points of the box whose orbits stay
+in it over `[0, t]`. Let `Φ` read the flow forward on the box, and let the orbits of `y₁`, `y₂`
+under `Φ` stay in the box over `[0, t]`. Then the readings in `B` of the points `B.read yᵢ` and
+`B.read (Φ t yᵢ)` of `M` satisfy the estimate, although `y₁`, `y₂` need not lie in the box: only
+`Φ 0 yᵢ` does, and it is read at the same point of `M` as `yᵢ`.
+
+This is how the estimate of
+`SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_eq`
+applies to the maps of a chain of boxes. -/
+theorem norm_readUnstable_sub_add_norm_readStable_sub_le {ρ θ t : ℝ}
+    (Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable)
+    (hread : MapsTo B.addL (closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ)
+      B.q.target)
+    (hΦ : ∀ t y, 0 ≤ t →
+      (∀ u ∈ Icc 0 t, Φ u y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
+        negGradientFlow g hf t (B.read y) = B.read (Φ t y))
+    (hest : ∀ Ψ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
+      (∀ t y, 0 ≤ t →
+        (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
+          negGradientFlow g hf t (B.read y) = B.read (Ψ t y)) →
+      ∀ y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ,
+      ∀ y' ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ,
+      (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
+      (∀ u ∈ Icc 0 t, Ψ u y' ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
+        ‖y.2 - y'.2‖ + ‖(Ψ t y).1 - (Ψ t y').1‖ ≤
+          θ * (‖y.1 - y'.1‖ + ‖(Ψ t y).2 - (Ψ t y').2‖))
+    (ht : 0 ≤ t) {y₁ y₂ : B.stable × B.unstable}
+    (h₁ : ∀ u ∈ Icc 0 t, Φ u y₁ ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ)
+    (h₂ : ∀ u ∈ Icc 0 t, Φ u y₂ ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) :
+    ‖B.readUnstable (B.read y₁) - B.readUnstable (B.read y₂)‖ +
+        ‖B.readStable (B.read (Φ t y₁)) - B.readStable (B.read (Φ t y₂))‖ ≤
+      θ * (‖B.readStable (B.read y₁) - B.readStable (B.read y₂)‖ +
+        ‖B.readUnstable (B.read (Φ t y₁)) - B.readUnstable (B.read (Φ t y₂))‖) := by
+  classical
+  have h0 : (0 : ℝ) ∈ Icc 0 t := ⟨le_rfl, ht⟩
+  have htt : t ∈ Icc 0 t := ⟨ht, le_rfl⟩
+  -- The points `Φ 0 yᵢ` lie in the box and are read at the same points of `M` as `yᵢ`.
+  have hz : ∀ y : B.stable × B.unstable, (∀ u ∈ Icc 0 t, Φ u y ∈
+      closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
+      B.read (Φ 0 y) = B.read y := fun y hy ↦ by
+    rw [← hΦ 0 y le_rfl fun u hu ↦ hy u ⟨hu.1, hu.2.trans ht⟩, Flow.map_zero_apply]
+  -- `Φ` with the starting points `Φ 0 y₁`, `Φ 0 y₂` sent back to `y₁`, `y₂`.
+  let G : B.stable × B.unstable → B.stable × B.unstable :=
+    fun y ↦ if y = Φ 0 y₁ then y₁ else if y = Φ 0 y₂ then y₂ else y
+  have hGread : ∀ y, B.read (G y) = B.read y := fun y ↦ by
+    simp only [G]
+    split_ifs with hy₁ hy₂
+    · rw [hy₁, hz y₁ h₁]
+    · rw [hy₂, hz y₂ h₂]
+    · rfl
+  have hΨ : ∀ t y, 0 ≤ t →
+      (∀ u ∈ Icc 0 t, Φ u (G y) ∈ closedBall (0 : B.stable) ρ ×ˢ
+        closedBall (0 : B.unstable) ρ) →
+        negGradientFlow g hf t (B.read y) = B.read (Φ t (G y)) := fun s y hs hy ↦ by
+    rw [← hGread y]
+    exact hΦ s (G y) hs hy
+  have hG₁ : G (Φ 0 y₁) = y₁ := by simp only [G, ↓reduceIte]
+  have hG₂ : ∀ u ∈ Icc 0 t, Φ u (G (Φ 0 y₂)) ∈ closedBall (0 : B.stable) ρ ×ˢ
+      closedBall (0 : B.unstable) ρ := fun u hu ↦ by
+    by_cases h : Φ 0 y₂ = Φ 0 y₁
+    · simp only [G, h, ↓reduceIte]
+      exact h₁ u hu
+    · simp only [G, h, ↓reduceIte]
+      exact h₂ u hu
+  have hG₁' : ∀ u ∈ Icc 0 t, Φ u (G (Φ 0 y₁)) ∈ closedBall (0 : B.stable) ρ ×ˢ
+      closedBall (0 : B.unstable) ρ := by
+    rw [hG₁]
+    exact h₁
+  -- The exit points are read at the end points of the orbits of `Φ 0 y₁`, `Φ 0 y₂`.
+  have ho₂ : B.read (Φ t y₂) = B.read (Φ t (G (Φ 0 y₂))) := by
+    rw [← hΦ t y₂ ht h₂, ← hz y₂ h₂, hΨ t _ ht hG₂]
+  have ho₁ : Φ t y₁ = Φ t (G (Φ 0 y₁)) := by rw [hG₁]
+  rw [← hz y₁ h₁, ← hz y₂ h₂, ho₂, ho₁,
+    B.readStable_read (hread (h₁ 0 h0)), B.readUnstable_read (hread (h₁ 0 h0)),
+    B.readStable_read (hread (h₂ 0 h0)), B.readUnstable_read (hread (h₂ 0 h0)),
+    B.readStable_read (hread (hG₁' t htt)), B.readUnstable_read (hread (hG₁' t htt)),
+    B.readStable_read (hread (hG₂ t htt)), B.readUnstable_read (hread (hG₂ t htt))]
+  exact hest (fun u y ↦ Φ u (G y)) hΨ _ (h₁ 0 h0) _ (h₂ 0 h0) hG₁' hG₂
+
+end NegGradientBoxChart
 
 end SymplecticGeometry
 
