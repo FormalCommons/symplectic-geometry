@@ -27,7 +27,9 @@ Conversely, let `f : α × ℝ → γ` have period `c > 0` in its second coordin
 to `g t` along `l ×ˢ 𝓝 t`, at the ends of `[0, c]` too. If `f` tends to `g t` along `l ×ˢ 𝓝 t`
 for every `t ∈ [0, c)`, then it does so for every real `t`. If `f` tends to a filter `L` along
 `l ×ˢ 𝓝 t` for every `t ∈ [0, c]`, then it tends to `L` along `l ×ˢ ⊤`, uniformly in the second
-coordinate, since `[0, c]` is compact.
+coordinate, since `[0, c]` is compact. In the same way, a property of `α × ℝ` that is invariant
+under the shift by `c` in the second coordinate, and holds eventually along `l ×ˢ 𝓝 t` for every
+`t ∈ [0, c]`, holds eventually along `l` at every time.
 
 ## Main results
 
@@ -35,6 +37,7 @@ coordinate, since `[0, c]` is compact.
 * `Function.Periodic.tendsto_prod_nhds_of_tendsto_prod_nhdsWithin_Icc`: the second.
 * `Function.Periodic.tendsto_prod_nhds_of_forall_mem_Ico`: the third.
 * `Function.Periodic.tendsto_prod_top_of_forall_mem_Icc`: the fourth.
+* `Function.Periodic.eventually_forall_of_forall_mem_Icc`: the last, from which the fourth follows.
 -/
 
 public section
@@ -120,19 +123,28 @@ theorem tendsto_prod_nhds_of_forall_mem_Ico {γ : Type*} [TopologicalSpace γ] {
   exact ((h _ hmem).comp hφ).congr fun z ↦
     Periodic.sub_zsmul_eq (f := fun t ↦ f (z.1, t)) (fun t ↦ hf (z.1, t)) n
 
+/-- A property that holds near every time of one period holds uniformly in time: let
+`p : α × ℝ → Prop` be invariant under the shift by `c > 0` in its second coordinate. If `p` holds
+eventually along `l ×ˢ 𝓝 t` for every `t ∈ [0, c]`, then for `a` far out along `l`, `p (a, t)`
+holds for every real `t`. -/
+theorem eventually_forall_of_forall_mem_Icc {p : α × ℝ → Prop} {l : Filter α} {c : ℝ}
+    (hc : 0 < c) (hp : ∀ z : α × ℝ, p (z.1, z.2 + c) ↔ p z)
+    (h : ∀ t ∈ Set.Icc 0 c, ∀ᶠ z in l ×ˢ 𝓝 t, p z) : ∀ᶠ a in l, ∀ t, p (a, t) := by
+  obtain ⟨A, hA, B, hB, hAB⟩ := mem_prod_iff.1 <| isCompact_Icc.mem_prod_nhdsSet_of_forall h
+  filter_upwards [hA] with a ha t
+  obtain ⟨y, hy, he⟩ :=
+    Periodic.exists_mem_Ico₀ (f := fun t ↦ p (a, t)) (fun t ↦ propext (hp (a, t))) hc t
+  rw [he]
+  exact hAB (Set.mk_mem_prod ha (subset_of_mem_nhdsSet hB (Set.Ico_subset_Icc_self hy)))
+
 /-- Convergence at every time of one period is uniform in time: let `f : α × ℝ → γ` have period
 `c > 0` in its second coordinate. If `f` tends to `L` along `l ×ˢ 𝓝 t` for every `t ∈ [0, c]`,
 then it tends to `L` along `l ×ˢ ⊤`. -/
 theorem tendsto_prod_top_of_forall_mem_Icc {γ : Type*} {f : α × ℝ → γ} {l : Filter α}
     {L : Filter γ} {c : ℝ} (hc : 0 < c) (hf : ∀ z : α × ℝ, f (z.1, z.2 + c) = f z)
-    (h : ∀ t ∈ Set.Icc 0 c, Tendsto f (l ×ˢ 𝓝 t) L) : Tendsto f (l ×ˢ ⊤) L := fun S hS ↦ by
-  obtain ⟨A, hA, B, hB, hAB⟩ := mem_prod_iff.1 <|
-    isCompact_Icc.mem_prod_nhdsSet_of_forall fun t ht ↦ h t ht hS
-  rw [mem_map, mem_prod_top]
-  filter_upwards [hA] with a ha t
-  obtain ⟨y, hy, he⟩ := Periodic.exists_mem_Ico₀ (f := fun t ↦ f (a, t)) (fun t ↦ hf (a, t)) hc t
-  rw [Set.mem_preimage, he]
-  exact hAB (Set.mk_mem_prod ha (subset_of_mem_nhdsSet hB (Set.Ico_subset_Icc_self hy)))
+    (h : ∀ t ∈ Set.Icc 0 c, Tendsto f (l ×ˢ 𝓝 t) L) : Tendsto f (l ×ˢ ⊤) L := fun S hS ↦
+  mem_prod_top.2 <| eventually_forall_of_forall_mem_Icc (p := (f · ∈ S)) hc
+    (fun z ↦ by rw [hf]) fun t ht ↦ h t ht hS
 
 end Function.Periodic
 

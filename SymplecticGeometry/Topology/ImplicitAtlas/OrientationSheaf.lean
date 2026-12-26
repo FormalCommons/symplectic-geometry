@@ -66,6 +66,9 @@ the obstruction spaces in one universe `Type w` (the sheaves of
   (`TauCeti.ImplicitAtlasWithBoundary.exists_restrictAction_eq_of_regZeroSetFootprint_eq`);
 * `TauCeti.ImplicitAtlas.Core.regZeroSetToBase`: the footprint map followed by the inclusion of
   `V_I`, the map `Z_I ⟶ X` of `TopCat` along which sheaves on `X` are pulled back to `Z_I`;
+  the preimage of an open set under it (`TauCeti.ImplicitAtlas.Core.map_regZeroSetToBase_obj`);
+  its images cover `X` (`TauCeti.ImplicitAtlas.Core.exists_regZeroSetToBase_eq`); it is
+  invariant under `Γ_I` (`TauCeti.ImplicitAtlasWithBoundary.regZeroSetToBase_restrictAction`);
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationSheaf`: the orientation sheaf of
   `X_I^reg` pulled back to `Z_I`;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure`: the
@@ -442,7 +445,7 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 /-- The map `Z_I → X` from the regular zero set to `X`, as a morphism of `TopCat`: the footprint
 map `Z_I → V_I` (`regZeroSetFootprint`) followed by the inclusion of the regular footprint `V_I`
 into `X`. -/
-@[expose] def regZeroSetToBase (I : Finset A) : TopCat.of (𝒜.regZeroSet I) ⟶ TopCat.of X :=
+def regZeroSetToBase (I : Finset A) : TopCat.of (𝒜.regZeroSet I) ⟶ TopCat.of X :=
   ofHom (𝒜.regZeroSetFootprint I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))
 
 /-- The map `Z_I → X` is the footprint map followed by the inclusion of `V_I`. -/
@@ -463,6 +466,21 @@ theorem regZeroSetToBase_hom (I : Finset A) :
 theorem regZeroSetToBase_apply (I : Finset A) (x : 𝒜.regZeroSet I) :
     𝒜.regZeroSetToBase I x = (𝒜.regZeroSetFootprint I x : X) :=
   (rfl)
+
+/-- The preimage of an open set `U` of `X` under the map `Z_I → X` is the preimage under the
+footprint map `Z_I → V_I` of the preimage of `U` under the inclusion of `V_I`. -/
+theorem map_regZeroSetToBase_obj (I : Finset A) (U : Opens (TopCat.of X)) :
+    (Opens.map (𝒜.regZeroSetToBase I)).obj U =
+      (Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
+        ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U) := by
+  rw [regZeroSetToBase_def, Opens.map_comp_obj]
+
+/-- Every point of `X` is the image of a point of some regular zero set `Z_I` under the map
+`Z_I → X`. -/
+theorem exists_regZeroSetToBase_eq (x : X) :
+    ∃ I : Finset A, ∃ z : TopCat.of (𝒜.regZeroSet I), 𝒜.regZeroSetToBase I z = x := by
+  obtain ⟨I, z, hz⟩ := 𝒜.exists_regZeroSetFootprint_eq x
+  exact ⟨I, z, (𝒜.regZeroSetToBase_apply I z).trans hz⟩
 
 end TauCeti.ImplicitAtlas.Core
 
@@ -617,6 +635,17 @@ theorem regZeroSetFootprint_restrictAction (I : Finset A) (g : (α : I) → Γ �
   rw [ConcreteCategory.hom_ofHom, ← 𝒜.regZeroSetFootprint_regLocusAct I g x]
   exact congrArg _
     (Subtype.ext (restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus I)) _ _ _ g x))
+
+/-- The map `Z_I → X` is invariant under the action of `Γ_I` on `Z_I`. -/
+theorem regZeroSetToBase_restrictAction (I : Finset A) (g : (α : I) → Γ α)
+    (x : TopCat.of (𝒜.regZeroSet I)) :
+    𝒜.regZeroSetToBase I
+        (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
+          (𝒜.mapsTo_regLocusAct_regZeroSet I) g x) =
+      𝒜.regZeroSetToBase I x := by
+  have h := 𝒜.regZeroSetFootprint_restrictAction I g x
+  rw [ConcreteCategory.hom_ofHom] at h
+  rw [ImplicitAtlas.Core.regZeroSetToBase_apply, ImplicitAtlas.Core.regZeroSetToBase_apply, h]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
