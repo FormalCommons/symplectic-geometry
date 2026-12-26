@@ -467,6 +467,13 @@ theorem Realizes.comp {s : OrderedTriangulation M} {t : OrderedTriangulation N}
   realizes_iff.mpr fun x => by
     rw [Function.comp_apply, realizes_iff.mp hg', realizes_iff.mp hg, Finsupp.mapDomain_comp]
 
+/-- If an equivalence `e` of vertices realizes `f`, `e.symm` realizes every right inverse of `f`. -/
+theorem Realizes.symm {s : OrderedTriangulation M} {t : OrderedTriangulation N} {e : s.ι ≃ t.ι}
+    {f : M → N} {f' : N → M} (hf : s.Realizes t e f) (hf' : Function.RightInverse f' f) :
+    t.Realizes s e.symm f' :=
+  realizes_iff.mpr fun y => by
+    simp [(hf' y ▸ realizes_iff.mp hf (f' y) :), ← Finsupp.mapDomain_comp]
+
 /-- A map of vertices realizes at most one map of spaces. -/
 theorem Realizes.eq {s : OrderedTriangulation M} {t : OrderedTriangulation N} {g : s.ι → t.ι}
     {f f' : M → N} (hf : s.Realizes t g f) (hf' : s.Realizes t g f') : f = f' :=
