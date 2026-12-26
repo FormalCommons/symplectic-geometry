@@ -134,7 +134,11 @@ whose reading lies in `W^u(c)` those on its unstable factor, the points of that 
 carry `B.read (0, y₀)`, with `‖y₀‖ < r₁`, to `z` at time `t`, and `z` to `B'.read (x₀, 0)`, with
 `‖x₀‖ < r₁'`, at time `t'`. Then for all `h, h'`, near the point of `z`, the points of the extended
 chart at `z` that it reads in `W^u(c) ∩ W^s(c') ∩ {f = b}` are the zeros of
-`B.levelNormalCoord B' h h' t t' z b`. -/
+`B.levelNormalCoord B' h h' t t' z b`.
+
+The balls of the boxes, and `‖y₀‖` and `‖x₀‖`, are measured in the norms that the given
+`RiemannianBundle` instance puts on the tangent spaces at `c` and `c'`; the transitions in the
+normal coordinates are those of `-∇f`, with `∇` taken in `g`. -/
 theorem preimage_unstableSet_inter_stableSet_inter_eventuallyEq_levelNormalCoord
     [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {r₁ r₁' : ℝ}
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
@@ -210,7 +214,11 @@ theorem hasStrictFDerivAt_levelNormalCoord {y₀ : B.unstable}
 be Morse–Smale, and `c ≠ c'` nondegenerate critical points of `f`. Under the hypotheses of
 `NegGradientBoxChart.preimage_unstableSet_inter_stableSet_inter_eventuallyEq_levelNormalCoord`,
 for all `h, h'` and `b`, the derivative of the normal coordinates
-`B.levelNormalCoord B' h h' t t' z b` at the point of `z` is onto. -/
+`B.levelNormalCoord B' h h' t t' z b` at the point of `z` is onto.
+
+The balls of the boxes, and `‖y₀‖` and `‖x₀‖`, are measured in the norms that the given
+`RiemannianBundle` instance puts on the tangent spaces at `c` and `c'`; the transitions, the
+derivative and the norms on the stable and unstable spaces of its target are those of `g`. -/
 theorem range_fderiv_levelNormalCoord (hms : IsMorseSmaleGradient g f)
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
     (hc' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c') (hcc' : c ≠ c')
@@ -269,8 +277,11 @@ be Morse–Smale, and `c ≠ c'` nondegenerate critical points of `f`. Under the
 with `f z = b`, for every `δ > 0` there are `C ≥ 0` and a neighbourhood `V` of the point of `z` in
 the extended chart at `z` such that for all `p, p' ∈ V`, the distance of `p - p'` to the tangent
 cone at the point of `z` of the level slice `W^u(c) ∩ W^s(c') ∩ {f = b}` read in the chart is at
-most `C * ‖N p - N p'‖ + δ * ‖p - p'‖`, where `N = B.levelNormalCoord B' h h' t t' z b`. The norms
-on the stable and unstable spaces are those of `g`. -/
+most `C * ‖N p - N p'‖ + δ * ‖p - p'‖`, where `N = B.levelNormalCoord B' h h' t t' z b`.
+
+The balls of the boxes, and `‖y₀‖` and `‖x₀‖`, are measured in the norms that the given
+`RiemannianBundle` instance puts on the tangent spaces at `c` and `c'`; the transitions in `N`,
+its derivative and the norm in `‖N p - N p'‖` are those of `g`. -/
 theorem exists_infDist_sub_tangentConeAt_levelNormalCoord_le (hms : IsMorseSmaleGradient g f)
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
     (hc' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c') (hcc' : c ≠ c')
