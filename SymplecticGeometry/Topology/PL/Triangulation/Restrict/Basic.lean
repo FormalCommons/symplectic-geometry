@@ -33,7 +33,7 @@ in another way, such as a closed stratum of a cell, can be used as it is.
 In barycentric coordinates the triangulation homeomorphism of the restriction pushes the weights
 forward along the inclusion of vertices (`OrderedTriangulation.restrict_e_symm_val`). So the
 inclusion `A → M` and the inclusion between the restrictions to nested subcomplexes are linear in
-coordinates, hence piecewise linear by `OrderedTriangulation.isPLMap_of_mapDomain`; the
+coordinates, hence piecewise linear by `OrderedTriangulation.Realizes.isPLMap`; the
 restriction to the whole complex is piecewise-linearly homeomorphic to `s`.
 
 Conversely, piecewise linearity can be checked on the restrictions to finitely many subcomplexes
@@ -166,7 +166,7 @@ theorem map_support_restrict_e_symm (x : A) :
 /-- The inclusion of `A` into `M` is piecewise linear from the restriction of `s` to `P`
 to `s`. -/
 theorem isPLMap_restrict_val : (s.restrict P hP A hA).IsPLMap s Subtype.val :=
-  isPLMap_of_mapDomain Subtype.val (s.symm_restrict_e_val hP hA)
+  (realizes_iff_forall_realization.mpr (s.symm_restrict_e_val hP hA)).isPLMap
 
 /-- For subcomplexes `P ≤ Q` of `s.K` and the sets `A ⊆ B` of points supported on them, the
 inclusion of `A` into `B` is piecewise linear from the restriction of `s` to `P` to that to
@@ -174,7 +174,7 @@ inclusion of `A` into `B` is piecewise linear from the restriction of `s` to `P`
 theorem isPLMap_restrict_inclusion (hPQ : P ≤ Q) (hAB : A ⊆ B) :
     (s.restrict P hP A hA).IsPLMap (s.restrict Q hQ B hB) (Set.inclusion hAB) := by
   have hV := PreAbstractSimplicialComplex.vertices_mono hPQ
-  refine isPLMap_of_mapDomain (Set.inclusion hV) fun y => ?_
+  refine (realizes_iff_forall_realization (g := Set.inclusion hV)).mpr (fun y => ?_) |>.isPLMap
   apply Finsupp.mapDomain_injective Subtype.val_injective
   rw [restrict_e_symm_val, Set.coe_inclusion hAB, symm_restrict_e_val]
   exact (congrArg (Finsupp.mapDomain · (y.val : P.vertices →₀ ℝ))

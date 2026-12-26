@@ -33,7 +33,7 @@ composed centres of the root tend to `z`
 (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`). For a point of
 the chart at `∞`, the level above the root neck is the root of `T`, whose coordinates are those
 of the affine chart, so there these centres and the points are read through `w ↦ 1 / w`, and
-`exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z` states both readings.
+`exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_bubblingZ` states both readings.
 
 ## Proof
 
@@ -49,18 +49,18 @@ composed centres of a level whose root converges to `z` tend to `z`
 
 ## Main results
 
-* `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_mem_Z`:
+* `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_mem_bubblingZ`:
   the three cases for a bubbling point of a chart limit read through any Möbius chart;
-* `exists_pos_forall_exists_strictMono_comp_level_of_mem_Z`: the same along a further
+* `exists_pos_forall_exists_strictMono_comp_level_of_mem_bubblingZ`: the same along a further
   subsequence of any subsequence, for points given in the Riemann sphere and read through an
   inverse of the Möbius chart near the bubbling point, the common step of the next two results;
-* `exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z`:
+* `exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_bubblingZ`:
   for children whose points, given in the Riemann sphere, tend to a bubbling point `z` of the
   affine chart along a subsequence, along one further subsequence every such child is seen at a
   level `f i` of `T`, or falls in the neck above `f S.root`, or in the neck above `f j` for a
   level `j` of `S` other than its root, with the limits of the children at their nodes and their
   points in that neck;
-* `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z`:
+* `exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_bubblingZ`:
   the same at a bubbling point of the chart at `∞`, with the root neck read in the affine chart.
 
 The step along a subsequence applies the first result to the limit and the tree read along the
@@ -119,7 +119,7 @@ of `S`. In the last case, `v k` is the value of the sphere of `f S.root` at `∞
 when the root sphere of `S` takes that value there; the composed centres of the root of `S` tend
 to `z` along every subsequence
 (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`). -/
-theorem exists_pos_forall_exists_strictMono_level_of_mem_Z {e : M → F}
+theorem exists_pos_forall_exists_strictMono_level_of_mem_bubblingZ {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
       ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
@@ -136,7 +136,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_mem_Z {e : M → F}
       ∀ ⦃b₀ : orderPolytope (Fin n)⦄ ⦃δ η : ℝ⦄ ⦃v₀ : ℂ → M⦄ ⦃ρ : ℝ⦄
         (L : ChartBubbleTreeLimit ω (σ.J b₀) e δ η
           (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (c (equivRealProdCLM.symm y)))) v₀ ρ),
-      η < δ₀ b₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.Z → z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
+      η < δ₀ b₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.bubblingZ →
       ∀ ⦃p : ℝ × ℝ⦄ (T : BubbleLevelTree p) ⦃u : T.ι → OnePoint ℂ → M⦄
         (S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e
           (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (c (equivRealProdCLM.symm y))))
@@ -149,9 +149,9 @@ theorem exists_pos_forall_exists_strictMono_level_of_mem_Z {e : M → F}
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k, S.IsLevelOrNeckLimit T u f φ (y k) (v k) := by
   choose δ₀ hδ₀ h using fun b : orderPolytope (Fin n) ↦
     exists_pos_forall_exists_strictMono_level_of_parent_eq_some σ he he_inj (σ.J b)
-  refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv c hc b₀ δ η v₀ ρ L hη z hz hzρ p T u S hSb
+  refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv c hc b₀ δ η v₀ ρ L hη z hz p T u S hSb
     hSa f hf y hyz hy ↦ ?_⟩
-  obtain ⟨φ, hφ, H⟩ := h b₀ hab hg hg' hv hc L hη hz hzρ S hSb hSa hyz hy
+  obtain ⟨φ, hφ, H⟩ := h b₀ hab hg hg' hv hc L hη hz S hSb hSa hyz hy
   exact ⟨φ, hφ, fun k ↦ (H k).map (by rwa [Function.comp_id])⟩
 
 /-- **The children at a bubbling point of a chart, in the levels and necks of a tree that carries
@@ -161,15 +161,15 @@ simplex with the following property.
 
 Let `x ν`, `a ν`, `g ν`, the Möbius transformation `c`, the chart limit `L`, its bubbling point
 `z`, the trees `T` and `S`, the map `f`, and the children `b k ν` with `g' k ν` and `v k` be as in
-`exists_pos_forall_exists_strictMono_level_of_mem_Z`. Let `χ` be an inverse of `c` near the point
-`c z` of the Riemann sphere: continuous at `c z`, with `χ (c z) = z` and `c (χ w) = w` for `w`
-near `c z`. Let `y k ν` be the point of `b k ν` on `a ν` in the Riemann sphere, eventually, and
-`ψ` a subsequence.
+`exists_pos_forall_exists_strictMono_level_of_mem_bubblingZ`. Let `χ` be an inverse of `c` near
+the point `c z` of the Riemann sphere: continuous at `c z`, with `χ (c z) = z` and `c (χ w) = w`
+for `w` near `c z`. Let `y k ν` be the point of `b k ν` on `a ν` in the Riemann sphere, eventually,
+and `ψ` a subsequence.
 
 Then there is a further subsequence `ψ'` along which, for every `k` whose points `y k` tend to
 `c z` along `ψ`, these points read through `χ`, with the limit `v k`, are placed in `T` as
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` says. -/
-theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_Z {e : M → F}
+theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_bubblingZ {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
       ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
@@ -186,7 +186,7 @@ theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_Z {e : M → F}
       ∀ ⦃b₀ : orderPolytope (Fin n)⦄ ⦃δ η : ℝ⦄ ⦃v₀ : ℂ → M⦄ ⦃ρ : ℝ⦄
         (L : ChartBubbleTreeLimit ω (σ.J b₀) e δ η
           (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (c (equivRealProdCLM.symm y)))) v₀ ρ),
-      η < δ₀ b₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.Z → z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ →
+      η < δ₀ b₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.bubblingZ →
       ∀ ⦃χ : OnePoint ℂ → ℂ⦄, ContinuousAt χ (c (equivRealProdCLM.symm z)) →
       χ (c (equivRealProdCLM.symm z)) = equivRealProdCLM.symm z →
       (∀ᶠ w in 𝓝 (c (equivRealProdCLM.symm z)), c (χ w) = w) →
@@ -201,9 +201,9 @@ theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_Z {e : M → F}
       ∀ ⦃ψ : ℕ → ℕ⦄, StrictMono ψ → ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧ ∀ k,
         Tendsto (fun n ↦ y k (ψ n)) atTop (𝓝 (c (equivRealProdCLM.symm z))) →
         S.IsLevelOrNeckLimit T u f (ψ ∘ ψ') (fun n ↦ equivRealProdCLM (χ (y k n))) (v k) := by
-  obtain ⟨δ₀, hδ₀, h⟩ := exists_pos_forall_exists_strictMono_level_of_mem_Z σ (γx := γx)
+  obtain ⟨δ₀, hδ₀, h⟩ := exists_pos_forall_exists_strictMono_level_of_mem_bubblingZ σ (γx := γx)
     (γy := γy) (β := β) he he_inj
-  refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv c hc b₀ δ η v₀ ρ L hη z hz hzρ χ hχ hχc hcχ
+  refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv c hc b₀ δ η v₀ ρ L hη z hz χ hχ hχc hcχ
     p T u S hSb hSa f hf y hy ψ hψ ↦ ?_⟩
   have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hψ
   -- The children whose points tend to `c z` along `ψ`, and their points read through `χ`.
@@ -221,7 +221,8 @@ theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_Z {e : M → F}
   obtain ⟨ψ', hψ', H⟩ := h (x := fun ν ↦ x (ψ ν)) (a := fun ν ↦ a (ψ ν)) (κ := κ')
     (b := fun k ν ↦ b k.val (ψ ν)) (fun k ν ↦ hab k.val _) (fun ν ↦ hg _)
     (g' := fun k ν ↦ g' k.val (ψ ν)) (fun k ν ↦ hg' k.val _) (v := fun k ↦ v k.val)
-    (fun k ↦ (hv k.val).comp hψ.tendsto_atTop) hc (L.compStrictMono hψ) hη hz hzρ T
+    (fun k ↦ (hv k.val).comp hψ.tendsto_atTop) hc (L.compStrictMono hψ) hη
+    (by rwa [ChartBubbleTreeLimit.compStrictMono_bubblingZ]) T
     (S.compStrictMono hψ hP) ((S.isBalanced_compStrictMono_iff hψ hP).2 hSb)
     ((S.isAttached_compStrictMono_iff hψ hP).2 hSa)
     (by simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
@@ -260,7 +261,7 @@ Taking `ψ = id` places, along one subsequence, every child whose points tend to
 `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
 (`SphereComponentLimits.lean`) meet the bound on the gap when that theorem is given
 `θ = δ₀ / 2`: their gaps are at most `θ b₀ < δ₀ b₀` at their limit point `b₀` of the simplex. -/
-theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z {e : M → F}
+theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_bubblingZ {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
       ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
@@ -275,7 +276,7 @@ theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z {e : M �
         (𝓝 (v k))) →
       ∀ ⦃δ η : ℝ⦄ (L : SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
         (β := fun _ ↦ β) e δ η x a g), η < δ₀ L.b₀ →
-      ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.affine.Z → ‖equivRealProdCLM.symm z‖ < L.r →
+      ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.affine.bubblingZ →
       ∀ (T : BubbleLevelTree 0) ⦃u : T.ι → OnePoint ℂ → M⦄
         (S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
           (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (equivRealProdCLM.symm y)))
@@ -288,13 +289,13 @@ theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z {e : M �
         Tendsto (fun n ↦ y k (ψ n)) atTop (𝓝 (equivRealProdCLM.symm z : OnePoint ℂ)) →
         S.IsLevelOrNeckLimit T u f (ψ ∘ ψ') (fun n ↦ equivRealProdCLM (affineChart (y k n)))
           (v k) := by
-  obtain ⟨δ₀, hδ₀, h⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_Z σ (γx := γx)
-    (γy := γy) (β := β) he he_inj
-  refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv δ η L hη z hz hzr T u S hSb hSa f hf y
+  obtain ⟨δ₀, hδ₀, h⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_bubblingZ σ
+    (γx := γx) (γy := γy) (β := β) he he_inj
+  refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv δ η L hη z hz T u S hSb hSa f hf y
     hy ψ hψ ↦ ?_⟩
   -- The chart is the inclusion of `ℂ`, the action of the identity, with inverse `affineChart`.
   exact h hab hg hg' hv (c := fun z ↦ (z : OnePoint ℂ))
-    ⟨1, fun _ ↦ (one_smul _ _).symm⟩ L.affine hη hz (mem_ball_zero_iff.2 hzr)
+    ⟨1, fun _ ↦ (one_smul _ _).symm⟩ L.affine hη hz
     (affineChart.continuousAt (by simp [affineChart_source])) (affineChart_coe _)
     ((eventually_ne_nhds (coe_ne_infty _)).mono fun _ hw ↦ coe_affineChart_of_ne_infty hw) T S
     hSb hSa hf hy hψ
@@ -305,8 +306,8 @@ simplex and `e : M → F` an injective `C¹` map. There is a positive function `
 with the following property.
 
 Let `x ν`, `a ν`, `g ν` and `L` be as in
-`exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_Z`, with gap `η < δ₀ L.b₀`. Let
-`z ≠ 0` be a bubbling point of `L.atInfty` with `|z| < L.r⁻¹`, `T : BubbleLevelTree 0` a tree
+`exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_bubblingZ`, with gap `η < δ₀ L.b₀`.
+Let `z ≠ 0` be a bubbling point of `L.atInfty` with `|z| < L.r⁻¹`, `T : BubbleLevelTree 0` a tree
 with spheres `u`, and `S` a tree of spheres at `z` of the readings of `a ν` in the chart at `∞`
 (through `OnePoint.invChart.symm`), balanced for `η`, attached, with a map `f` from the levels of
 `S` to those of `T` that sends the root of `S` to the point `1 / z` of the affine chart, keeps the
@@ -325,7 +326,7 @@ The limits of
 `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
 (`SphereComponentLimits.lean`) meet the bound on the gap when that theorem is given
 `θ = δ₀ / 2`. -/
-theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z {e : M → F}
+theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_bubblingZ {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
       ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
@@ -340,8 +341,7 @@ theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z {e : M �
         (𝓝 (v k))) →
       ∀ ⦃δ η : ℝ⦄ (L : SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
         (β := fun _ ↦ β) e δ η x a g), η < δ₀ L.b₀ →
-      ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.atInfty.Z → equivRealProdCLM.symm z ≠ 0 →
-      ‖equivRealProdCLM.symm z‖ < L.r⁻¹ →
+      ∀ ⦃z : ℝ × ℝ⦄, z ∈ L.atInfty.bubblingZ → equivRealProdCLM.symm z ≠ 0 →
       ∀ (T : BubbleLevelTree 0) ⦃u : T.ι → OnePoint ℂ → M⦄
         (S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
           (fun ν y ↦ (x ν).sphereMap (a ν).property
@@ -359,9 +359,9 @@ theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z {e : M �
         S.IsLevelOrNeckLimit T u f (ψ ∘ ψ') (fun n ↦ equivRealProdCLM (invChart (y k n))) (v k) ∧
           Tendsto (fun n ↦ equivRealProdCLM (affineChart (y k ((ψ ∘ ψ') n)))) atTop
             (𝓝 (T.w (f S.root))) := by
-  obtain ⟨δ₀, hδ₀, h⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_Z σ (γx := γx)
-    (γy := γy) (β := β) he he_inj
-  refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv δ η L hη z hz hz₀ hzr T u S hSb hSa f hfr
+  obtain ⟨δ₀, hδ₀, h⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_bubblingZ σ
+    (γx := γx) (γy := γy) (β := β) he he_inj
+  refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv δ η L hη z hz hz₀ T u S hSb hSa f hfr
     hf ↦ ?_⟩
   have hzt : equivRealProdCLM.symm z ∈ (invChart (𝕜 := ℂ)).target := by simp [invChart_target]
   have hsrc : invChart.symm (equivRealProdCLM.symm z) ∈ (invChart (𝕜 := ℂ)).source :=
@@ -376,7 +376,7 @@ theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_Z {e : M �
     (S.prop S.root)).2, fun y hy ψ hψ ↦ ?_⟩
   -- The chart `OnePoint.invChart.symm` is a Möbius transformation, with inverse `invChart`.
   obtain ⟨ψ', hψ', H⟩ := h hab hg hg' hv ⟨_, invChart_symm_eq_smul⟩ L.atInfty hη hz
-    (mem_ball_zero_iff.2 hzr) (invChart.continuousAt hsrc) (invChart.right_inv hzt)
+    (invChart.continuousAt hsrc) (invChart.right_inv hzt)
     (invChart.eventually_left_inverse hsrc) T S hSb hSa hf hy hψ
   refine ⟨ψ', hψ', fun k hk ↦ ⟨H k hk, ?_⟩⟩
   -- The inverse of the reading in the chart at `∞` is the reading in the affine chart.
