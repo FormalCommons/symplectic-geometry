@@ -62,10 +62,10 @@ triangulations of `X` and of `Y` to the subcomplexes of `s` and of `t`).
   product of cells.
 * `SymplecticGeometry.PLCell.finsum_codimOne_prod`: a sum over the strata of codimension one of a
   product of cells is a sum over those of the first factor plus a sum over those of the second.
-* `SymplecticGeometry.PLCell.prod_e_symm_prodComm_val`,
-  `SymplecticGeometry.PLCell.prod_e_symm_prodAssoc_val`: in barycentric coordinates, the symmetry
-  and the associator are the realizations of the maps that exchange and reassociate the
-  coordinates of the vertices.
+* `SymplecticGeometry.PLCell.realizes_prodComm`,
+  `SymplecticGeometry.PLCell.realizes_prodAssoc`: the maps that exchange and reassociate the
+  coordinates of the vertices realize the symmetry and the associator in barycentric
+  coordinates.
 
 ## References
 
@@ -477,13 +477,13 @@ theorem prodComm_idxIso_apply_mk (s : X.Idx) (t : Y.Idx) :
     (prodComm X Y).idxIso ((s, t) : (X.prod Y).Idx) = ((t, s) : (Y.prod X).Idx) :=
   Prod.ext (fst_prodComm_idxIso_apply (X := X) Y _) (snd_prodComm_idxIso_apply (X := X) Y _)
 
-/-- The symmetry `prodComm X Y` is the realization of the exchange of the coordinates of the
-vertices: the barycentric coordinates of the image of a point are those of the point, pushed
-forward along `Prod.Lex.swapEquiv`. -/
-theorem prod_e_symm_prodComm_val (x : X.prod Y) :
-    ((Y.prod X).triangulation.e.symm (prodComm X Y x)).val =
-      Finsupp.mapDomain (Prod.Lex.swapEquiv X.triangulation.ι Y.triangulation.ι)
-        ((X.prod Y).triangulation.e.symm x).val := by
+/-- The exchange of the coordinates of the vertices `Prod.Lex.swapEquiv` realizes the symmetry
+`prodComm X Y`: the barycentric coordinates of the image of a point are those of the point,
+pushed forward along it. -/
+theorem realizes_prodComm :
+    (X.prod Y).triangulation.Realizes (Y.prod X).triangulation
+      (Prod.Lex.swapEquiv X.triangulation.ι Y.triangulation.ι) (prodComm X Y) := by
+  refine OrderedTriangulation.realizes_iff.mpr fun x => ?_
   rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph]
   -- `prodComm_e_apply` is stated for `X.triangulation.prod Y.triangulation`, which is
   -- `(X.prod Y).triangulation` (`PLCell.prod_triangulation`) but not syntactically, so it is
@@ -559,14 +559,14 @@ theorem prodAssoc_idxIso_symm_apply_mk (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
   Prod.ext (fst_prodAssoc_idxIso_symm_apply (X := X) Y Z _)
     (snd_prodAssoc_idxIso_symm_apply (X := X) Y Z _)
 
-/-- The associator `prodAssoc X Y Z` is the realization of the order isomorphism
-`Prod.Lex.prodLexAssoc` of the vertices: the barycentric coordinates of the image of a point are
-those of the point, pushed forward along it. -/
-theorem prod_e_symm_prodAssoc_val (x : (X.prod Y).prod Z) :
-    ((X.prod (Y.prod Z)).triangulation.e.symm (prodAssoc X Y Z x)).val =
-      Finsupp.mapDomain
-        (Prod.Lex.prodLexAssoc X.triangulation.ι Y.triangulation.ι Z.triangulation.ι)
-        (((X.prod Y).prod Z).triangulation.e.symm x).val := by
+/-- The order isomorphism `Prod.Lex.prodLexAssoc` of the vertices realizes the associator
+`prodAssoc X Y Z`: the barycentric coordinates of the image of a point are those of the point,
+pushed forward along it. -/
+theorem realizes_prodAssoc :
+    ((X.prod Y).prod Z).triangulation.Realizes (X.prod (Y.prod Z)).triangulation
+      (Prod.Lex.prodLexAssoc X.triangulation.ι Y.triangulation.ι Z.triangulation.ι)
+      (prodAssoc X Y Z) := by
+  refine OrderedTriangulation.realizes_iff.mpr fun x => ?_
   rw [← Iso.coe_toPLHomeomorph, prodAssoc_toPLHomeomorph]
   -- `prodAssoc_e_apply` is stated for the products of the triangulations, which are the
   -- triangulations of the product cells (`PLCell.prod_triangulation`) but not syntactically, so it
@@ -636,7 +636,7 @@ theorem strictMono_faceProdVertexEmb (s : X.Idx) (t : Y.Idx) :
 pushes the weights forward along `faceProdVertexEmb`: the case of
 `OrderedTriangulation.isPLMap_and_e_symm_val_of_restrictProd` for the restrictions of the
 triangulations of `X` and of `Y` to the subcomplexes of `s` and of `t`, stated once for the
-definition of `faceProdIso` and for `prod_e_symm_faceProdIso_val`. -/
+definition of `faceProdIso` and for `realizes_faceProdIso`. -/
 private theorem isPLMap_and_e_symm_val_faceProd (s : X.Idx) (t : Y.Idx) :
     ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.IsPLMap
         ((X.face s).prod (Y.face t)).triangulation
@@ -671,15 +671,15 @@ def faceProdIso (s : X.Idx) (t : Y.Idx) :
 
 variable {X Y}
 
-/-- The barycentric coordinates of the image of a point under `faceProdIso X Y s t` are those of
-the point, pushed forward along the splitting of vertices `PLCell.faceProdVertexEmb`. -/
-theorem prod_e_symm_faceProdIso_val {s : X.Idx} {t : Y.Idx}
-    (x : (X.prod Y).face ((s, t) : (X.prod Y).Idx)) :
-    (((X.face s).prod (Y.face t)).triangulation.e.symm (faceProdIso X Y s t x)).val =
-      Finsupp.mapDomain (faceProdVertexEmb X Y s t)
-        (((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.e.symm x).val :=
+/-- The splitting of vertices `PLCell.faceProdVertexEmb` realizes `faceProdIso X Y s t`: the
+barycentric coordinates of the image of a point are those of the point, pushed forward along
+it. -/
+theorem realizes_faceProdIso {s : X.Idx} {t : Y.Idx} :
+    ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.Realizes
+      ((X.face s).prod (Y.face t)).triangulation (faceProdVertexEmb X Y s t)
+      (faceProdIso X Y s t) :=
   -- `faceProdIso` is unfolded to its map of points by the elaborator.
-  (isPLMap_and_e_symm_val_faceProd X Y s t).2 x
+  OrderedTriangulation.realizes_iff.mpr (isPLMap_and_e_symm_val_faceProd X Y s t).2
 
 /-- The isomorphism from the face of `X.prod Y` at `(s, t)` to the product of the faces maps a
 point to a pair whose first coordinate is the first coordinate of the point. -/

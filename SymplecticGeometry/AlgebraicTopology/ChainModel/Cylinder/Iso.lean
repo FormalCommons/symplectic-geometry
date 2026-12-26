@@ -136,8 +136,7 @@ open AbstractSimplicialComplex
 section Cylinder
 
 variable (f : X ⟶ Y) (e : X.triangulation.ι ≃ Y.triangulation.ι)
-  (he : ∀ x, (Y.triangulation.e.symm (f x)).val =
-    Finsupp.mapDomain e (X.triangulation.e.symm x).val)
+  (he : X.triangulation.Realizes Y.triangulation e f)
 
 /-- The **cylinder** of an isomorphism of cells `f : X ⟶ Y` realized by an equivalence `e` of
 the vertices of the triangulations: the isomorphism `(x, t) ↦ (f x, t)` from the cylinder of `X`
@@ -251,22 +250,22 @@ theorem snd_inv_cylinder_apply (p : Y.cylinder) : (inv (cylinder f e he) p).2 = 
 inverse of `e`. -/
 @[simp]
 theorem inv_cylinder :
-    inv (cylinder f e he) = cylinder (inv f) e.symm (e_symm_inv_apply_val f e he) :=
+    inv (cylinder f e he) = cylinder (inv f) e.symm (realizes_inv f e he) :=
   ConcreteCategory.hom_ext _ _ fun p => by rw [inv_cylinder_apply, cylinder_apply]
 
 /-- The cylinder of the identity of a cell, realized by the identity of its vertices, is the
 identity of its cylinder. -/
 @[simp]
 theorem cylinder_id (X : PLCell.{u}) :
-    cylinder (𝟙 X) (Equiv.refl _) (fun x => by simp) = 𝟙 X.cylinder :=
+    cylinder (𝟙 X) (Equiv.refl _) (OrderedTriangulation.realizes_iff.mpr fun x => by simp) =
+      𝟙 X.cylinder :=
   ConcreteCategory.hom_ext _ _ fun p => by rw [cylinder_apply]; simp
 
 /-- The cylinder of a composite of isomorphisms of cells, realized by the composite of the
 equivalences of vertices, is the composite of their cylinders. -/
 theorem cylinder_comp (g : Y ⟶ Z) (e' : Y.triangulation.ι ≃ Z.triangulation.ι)
-    (he' : ∀ y, (Z.triangulation.e.symm (g y)).val =
-      Finsupp.mapDomain e' (Y.triangulation.e.symm y).val) :
-    cylinder (f ≫ g) (e.trans e') (e_symm_comp_apply_val f e he g e' he') =
+    (he' : Y.triangulation.Realizes Z.triangulation e' g) :
+    cylinder (f ≫ g) (e.trans e') (realizes_comp f e he g e' he') =
       cylinder f e he ≫ cylinder g e' he' :=
   ConcreteCategory.hom_ext _ _ fun p => by
     rw [cylinder_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, cylinder_apply,
@@ -295,18 +294,18 @@ variable (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
 
 /-- The cylinder of the isomorphism `faceFaceIso` from the face at `t` of the face of `X` at `s`
 to the face of `X` at `t.val`, realized by the bijection of vertices `faceFaceVertexEquiv`
-(`face_e_symm_faceFaceIso_val`): it keeps both the point of `X` that underlies the first
+(`realizes_faceFaceIso`): it keeps both the point of `X` that underlies the first
 coordinate of a point and its second coordinate in `Δ¹`. -/
 noncomputable def cylinderFaceFaceIso :
     ((X.face s).face t).cylinder ⟶ (X.face t.val).cylinder :=
   Iso.cylinder (X.faceFaceIso s t) (X.faceFaceVertexEquiv s t)
-    (by rw [coe_faceFaceVertexEquiv]; exact X.face_e_symm_faceFaceIso_val s t)
+    (by rw [coe_faceFaceVertexEquiv]; exact X.realizes_faceFaceIso s t)
 
 /-- `cylinderFaceFaceIso` is the cylinder of `faceFaceIso`. -/
 theorem cylinderFaceFaceIso_def :
     X.cylinderFaceFaceIso s t =
       Iso.cylinder (X.faceFaceIso s t) (X.faceFaceVertexEquiv s t)
-        (by rw [coe_faceFaceVertexEquiv]; exact X.face_e_symm_faceFaceIso_val s t) :=
+        (by rw [coe_faceFaceVertexEquiv]; exact X.realizes_faceFaceIso s t) :=
   (rfl)
 
 @[simp]

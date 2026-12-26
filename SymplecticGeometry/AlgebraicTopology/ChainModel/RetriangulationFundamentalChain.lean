@@ -312,7 +312,7 @@ theorem toFinsetFinsupp_fundamentalChain_default (s : X.Idx) (z : X.orientation 
   rw [fundamentalChain_apply]
   refine (PLCell.toFinsetFinsupp_fundamentalChain
       (X := (ofRetriangulation (default : X.triangulation.Retriangulation)).toPLCell) s _).trans
-    (Iso.toFinsetFinsupp_orientationEquiv_apply _ (fun x ↦ ?_)
+    (Iso.toFinsetFinsupp_orientationEquiv_apply _ (OrderedTriangulation.realizes_iff.mpr fun x ↦ ?_)
       (fun _ _ ↦ defaultVerticesOrderIso.strictMono.strictMonoOn _) _ z)
   rw [PLTriangulation.isoToPLCell_apply]
   exact coe_default_e_symm_apply x

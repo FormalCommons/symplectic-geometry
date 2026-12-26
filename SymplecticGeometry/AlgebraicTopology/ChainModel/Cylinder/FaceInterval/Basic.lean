@@ -26,7 +26,7 @@ face to the vertex `(a, i)` of `(X.face s).cylinder`: it is piecewise linear, an
 coordinates are those of the point pushed forward along that map
 (`SymplecticGeometry.PLCell.cylinder_e_symm_cylinderFaceIntervalIso_val`). As for the faces of
 products of cells (`SymplecticGeometry.PLCell.faceProdIso`,
-`SymplecticGeometry.PLCell.prod_e_symm_faceProdIso_val`), both facts are the case of
+`SymplecticGeometry.PLCell.realizes_faceProdIso`), both facts are the case of
 `SymplecticGeometry.OrderedTriangulation.isPLMap_and_e_symm_val_of_restrictProd` for the
 restriction of the product triangulation `X × Δ¹` to the staircase product of the subcomplex of `s`
 with the full complex on `Fin 2`, with the triangulation of `Δ¹` taken whole as the second factor.

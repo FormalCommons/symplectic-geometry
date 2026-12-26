@@ -133,7 +133,7 @@ theorem toFinsetFinsupp_orientationCylinderAtZero (s : X.Idx) (z : X.orientation
   have h₁ := toFinsetFinsupp_faceOrientationEquiv (X := X.cylinder) y
   have h₂ := toFinsetFinsupp_faceOrientationEquiv (X := X) (e y)
   have h₃ := Iso.toFinsetFinsupp_orientationEquiv_apply (X.cylinderFaceAtZeroIso s)
-    face_e_symm_cylinderFaceAtZeroIso_val
+    (OrderedTriangulation.realizes_iff.mpr face_e_symm_cylinderFaceAtZeroIso_val)
     (fun _ _ ↦ (strictMono_cylinderFaceAtZeroVertexEmb s).strictMonoOn _)
     (Iso.idxIso _).map_top y
   rw [← hz] at h₂

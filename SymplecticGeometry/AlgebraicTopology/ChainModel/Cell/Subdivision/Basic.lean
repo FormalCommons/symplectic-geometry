@@ -434,8 +434,7 @@ theorem subdivision_comp {Z : PLCell.{u}} (g : Y ⟶ Z) :
 section VertexEquiv
 
 variable (e : X.triangulation.ι ≃ Y.triangulation.ι)
-  (he : ∀ x, (Y.triangulation.e.symm (f x)).val =
-    Finsupp.mapDomain e (X.triangulation.e.symm x).val)
+  (he : X.triangulation.Realizes Y.triangulation e f)
 
 /-- The **equivalence of the vertices of the subdivisions** given by an equivalence of vertices
 `e` that realizes an isomorphism of cells `f`: the vertex of the subdivision of `X` at the
@@ -489,8 +488,8 @@ theorem e_symm_subdivision_apply_val (x : X.subdivision) :
     fun x => by
       ext w
       rw [LinearEquiv.coe_toAffineEquiv, LinearEquiv.funCongrLeft_apply,
-        OrderedTriangulation.coord_apply, OrderedTriangulation.coord_apply, he,
-        Finsupp.mapDomain_equiv_apply]
+        OrderedTriangulation.coord_apply, OrderedTriangulation.coord_apply,
+        OrderedTriangulation.realizes_iff.mp he, Finsupp.mapDomain_equiv_apply]
       rfl
   have hc := OrderedTriangulation.Retriangulation.coe_ofVertexEquiv_vertexEquivOfMapEq
     (r := X.subdivisionRetriangulation) (r' := Y.subdivisionRetriangulation) h hf
@@ -514,7 +513,8 @@ theorem map_subdivisionVertexEquiv_mem_subdivision_triangulation_K_iff
     σ.map (subdivisionVertexEquiv f e he).toEmbedding ∈
         Y.subdivision.triangulation.K.toPreAbstractSimplicialComplex ↔
       σ ∈ X.subdivision.triangulation.K.toPreAbstractSimplicialComplex :=
-  map_mem_triangulation_K_iff (subdivision f) (e_symm_subdivision_apply_val f e he)
+  map_mem_triangulation_K_iff (subdivision f)
+    (OrderedTriangulation.realizes_iff.mpr (e_symm_subdivision_apply_val f e he))
 
 /-- **The equivalence of the vertices of the subdivisions is strictly monotone on faces.** On
 every simplex of the subdivision of `X`, the equivalence `subdivisionVertexEquiv f e he` is
