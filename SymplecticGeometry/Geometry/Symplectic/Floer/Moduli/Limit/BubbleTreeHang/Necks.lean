@@ -31,16 +31,13 @@ second by `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`.
 
 ## Main definitions
 
-In the namespace `SymplecticGeometry.Floer.BubbleLevelTree`:
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsLevelsAndNecks`: points of the Riemann sphere,
+  read at the levels of `T`, sorted along a subsequence into those tending to `∞`, those with
+  level data (`IsLevelData`, `BubbleTreeHang/Levels.lean`) and those with neck data
+  (`IsNeckData`, `AllNeckRescalingTrees.lean`).
 
-* `IsLevelData`: the data of points on levels of `T` that the theorem takes for the trees of `s`;
-* `IsNeckData`: the data of points in necks of `T` that it takes for the trees of `t`;
-* `IsLevelsAndNecks`: points of the Riemann sphere, read at the levels of `T`, sorted along a
-  subsequence into those tending to `∞`, those with level data and those with neck data.
-
-Each is kept along a reindexing that tends to `∞` (`IsLevelData.comp`, `IsNeckData.comp`,
-`IsLevelsAndNecks.comp`), in particular after dropping the first terms of the subsequence
-(`IsLevelsAndNecks.add`).
+It is kept along a reindexing that tends to `∞` (`IsLevelsAndNecks.comp`), in particular after
+dropping the first terms of the subsequence (`IsLevelsAndNecks.add`).
 
 ## Main results
 
@@ -68,43 +65,6 @@ variable {w₀ : ℝ × ℝ} {M : Type*}
 section Data
 
 variable {X : Type*} {T : BubbleLevelTree w₀} {U : T.ι → OnePoint ℂ → X}
-
-/-- **Points on levels of a tree.** Each `b` of `s` lies on the level `l b` of `T`: for each `ν`,
-two distinct `b` on one level have distinct points `y b ν`; the points `y b ν` tend to `q b`, which
-is the bubbling point of no child of `l b`; and `v b` is the value of the sphere `U (l b)` at
-`q b`. -/
-structure IsLevelData (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ → X) {s : Type*}
-    (l : s → T.ι) (y : s → ℕ → ℝ × ℝ) (q : s → ℝ × ℝ) (v : s → X) : Prop where
-  injective : ∀ ν b b', l b = l b' → y b ν = y b' ν → b = b'
-  tendsto : ∀ b, Tendsto (y b) atTop (𝓝 (q b))
-  w_ne : ∀ b j, T.parent j = some (l b) → T.w j ≠ q b
-  value : ∀ b, v b = U (l b) (equivRealProdCLM.symm (q b) : ℂ)
-
-/-- **Points in necks of a tree.** Each `a` of `t` lies in the neck above the level `n a` of `T`:
-for every level `j` and every `ν`, the centre `p j ν` and the points `z a ν` with `n a = j` are
-pairwise distinct; and the centres `p (n a)` and the points `z a` tend to `T.w (n a)`. -/
-structure IsNeckData (T : BubbleLevelTree w₀) {t : Type*}
-    (n : t → T.ι) (p : T.ι → ℕ → ℝ × ℝ) (z : t → ℕ → ℝ × ℝ) : Prop where
-  injective : ∀ j ν, Injective fun x : Option {a // n a = j} ↦ x.elim (p j ν) (z · ν)
-  tendsto_centre : ∀ a, Tendsto (p (n a)) atTop (𝓝 (T.w (n a)))
-  tendsto : ∀ a, Tendsto (z a) atTop (𝓝 (T.w (n a)))
-
-/-- Level data stay level data along a reindexing `ψ` that tends to `∞`. -/
-theorem IsLevelData.comp {s : Type*} {l : s → T.ι} {y : s → ℕ → ℝ × ℝ} {q : s → ℝ × ℝ}
-    {v : s → X} (h : T.IsLevelData U l y q v) {ψ : ℕ → ℕ} (hψ : Tendsto ψ atTop atTop) :
-    T.IsLevelData U l (fun b ν ↦ y b (ψ ν)) q v where
-  injective ν := h.injective (ψ ν)
-  tendsto b := (h.tendsto b).comp hψ
-  w_ne := h.w_ne
-  value := h.value
-
-/-- Neck data stay neck data along a reindexing `ψ` that tends to `∞`. -/
-theorem IsNeckData.comp {t : Type*} {n : t → T.ι} {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ}
-    (h : T.IsNeckData n p z) {ψ : ℕ → ℕ} (hψ : Tendsto ψ atTop atTop) :
-    T.IsNeckData n (fun j ν ↦ p j (ψ ν)) (fun a ν ↦ z a (ψ ν)) where
-  injective j ν := h.injective j (ψ ν)
-  tendsto_centre a := (h.tendsto_centre a).comp hψ
-  tendsto a := (h.tendsto a).comp hψ
 
 /-- **Points sorted onto the levels and into the necks of a tree, along a subsequence.** Let `R l`
 read the points of the Riemann sphere at the level `l` of `T`, and `p` be the centres of the
@@ -241,8 +201,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
   classical
   -- Hang the trees of `s` on their levels.
   obtain ⟨φ₁, hφ₁, R, U, ιT, ιS, h1, h2, h3, h4, hcov, h5, h6, h7, hU, h9, h10, hstab, hsum⟩ :=
-    exists_strictMono_isRescalingTree_graft_levels T hu l hl.injective hl.tendsto hl.w_ne hV
-      hl.value
+    exists_strictMono_isRescalingTree_graft_levels T hu l hV hl
   -- The centres of the necks of `T`, read on the levels of `R` along `φ₁`.
   set p' : R.ι → ℕ → ℝ × ℝ := extend ιT (fun j ν ↦ p j (φ₁ ν)) fun _ _ ↦ 0
   have hp'T (j : T.ι) : p' (ιT j) = fun ν ↦ p j (φ₁ ν) := ιT.injective.extend_apply _ _ j
@@ -261,9 +220,11 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
   -- Put the trees of `t` into the necks of `R` above the levels `ιT (n a)`.
   obtain ⟨φ₂, hφ₂, Rn, e, c, ε, hleaf, hRn, hneck⟩ :=
     exists_strictMono_isRescalingTree_spliceAllNeckTrees R (ιT ∘ n) (p := p')
-      (y := fun a ν ↦ z a (φ₁ ν)) hinj'
-      (fun a ↦ by rw [comp_apply, hp'T, h3]; exact (hn.tendsto_centre a).comp hφ₁.tendsto_atTop)
-      (fun a ↦ by rw [comp_apply, h3]; exact (hn.tendsto a).comp hφ₁.tendsto_atTop)
+      (y := fun a ν ↦ z a (φ₁ ν))
+      { injective := hinj'
+        tendsto_centre := fun a ↦ by
+          rw [comp_apply, hp'T, h3]; exact (hn.tendsto_centre a).comp hφ₁.tendsto_atTop
+        tendsto := fun a ↦ by rw [comp_apply, h3]; exact (hn.tendsto a).comp hφ₁.tendsto_atTop }
   refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT, ιS, h1, h2, h3, h4, hcov, h5, h6, h7, hU, h9,
     fun a p hp ↦ ?_, Rn, e,
     fun r k m ↦ c r k (invFun φ₁ m), fun r k m ↦ ε r k (invFun φ₁ m), hleaf, fun a ↦ ?_,
