@@ -25,21 +25,18 @@ these subcomplexes.
 
 `GlueData` asks for an order isomorphism of vertices, and `φ` need not be monotone. So the
 vertices of `T` are first ordered anew, by a linear order for which `φ` is an order isomorphism
-(`SymplecticGeometry.PLCell.PLTriangulation.glueLinearOrder`, from
-`exists_linearOrder_strictMono_of_injective`), and `T` is replaced by
-`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.reorder` for that order. The
-two pieces of the gluing data are the transports of the reordered `T` and of `S` onto the pieces
-of the union over `LowerSet.Iic s ⊔ D`,
+(`Function.Injective.extendLinearOrder`, for the injection through the inverse of `φ`), and `T`
+is replaced by `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.reorder` for
+that order. The two pieces of the gluing data are the transports of the reordered `T` and of `S`
+onto the pieces of the union over `LowerSet.Iic s ⊔ D`,
 `SymplecticGeometry.PLCell.PLTriangulation.mapFaceRestrict` and
 `SymplecticGeometry.PLCell.LowerSetPLTriangulation.mapRestrict`. This is the step of Pardon's
 induction that adds the closed stratum of `s`.
 
 ## Main definitions
 
-* `SymplecticGeometry.PLCell.PLTriangulation.glueLinearOrder`: a linear order on the vertices of
-  `T` for which `φ` is strictly monotone.
-* `SymplecticGeometry.PLCell.PLTriangulation.glueOrderIso`: `φ` as an order isomorphism, for that
-  order.
+* `SymplecticGeometry.PLCell.PLTriangulation.glueOrderIso`: `φ` as an order isomorphism, for a
+  linear order on the vertices of `T` for which `φ` is strictly monotone.
 * `SymplecticGeometry.PLCell.PLTriangulation.glueData`: the data for gluing the reordered `T` and
   `S`, transported onto the two pieces, along the boundary of the face.
 
@@ -73,33 +70,18 @@ variable {X : PLCell.{u}} {D : LowerSet X.Idx} {s : X.Idx} (T : (X.face s).PLTri
 
 /-! ### Ordering the vertices of the face so that `φ` is monotone -/
 
-/-- A linear order on the vertices of a PL triangulation `T` of the face of `X` at `s` for which
-the map from the vertices of the subcomplex of `S` over the strata below `s` back to the vertices
-of `T`, through the inverse of `φ`, is strictly monotone. It is chosen, and is not an
-instance. -/
-@[implicit_reducible]
-def glueLinearOrder : LinearOrder T.triangulation.ι :=
-  Classical.choose <| exists_linearOrder_strictMono_of_injective
-    (f := fun q => (φ.symm q : T.triangulation.ι)) (Subtype.val_injective.comp φ.symm.injective)
-
-/-- For `glueLinearOrder T φ`, the map from the vertices of the subcomplex of `S` over the strata
-below `s` to the vertices of `T`, through the inverse of `φ`, is strictly monotone. -/
-theorem strictMono_glueLinearOrder :
-    letI := T.glueLinearOrder φ
-    StrictMono fun q => (φ.symm q : T.triangulation.ι) :=
-  Classical.choose_spec <| exists_linearOrder_strictMono_of_injective
-    (f := fun q => (φ.symm q : T.triangulation.ι)) (Subtype.val_injective.comp φ.symm.injective)
-
 /-- The equivalence `φ` as an order isomorphism, from the vertices of the subcomplex over the
-strata below the top of the face of `T` reordered by `glueLinearOrder T φ`, to the vertices of
-the subcomplex of `S` over the strata below `s`. -/
+strata below the top of the face of `T`, ordered by `Function.Injective.extendLinearOrder` for the
+injection of the vertices of the subcomplex of `S` over the strata below `s` into those of `T`
+through the inverse of `φ`, to the vertices of that subcomplex of `S`. -/
 def glueOrderIso :
-    letI := T.glueLinearOrder φ
+    letI := (Subtype.val_injective.comp φ.symm.injective).extendLinearOrder
     (T.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices ≃o
       (S.lowerSetSubcomplex (LowerSet.Iio s)).vertices :=
-  letI := T.glueLinearOrder φ
+  letI := (Subtype.val_injective.comp φ.symm.injective).extendLinearOrder
   (StrictMono.orderIsoOfRightInverse φ.symm
-    (fun _ _ h => Subtype.coe_lt_coe.mp (T.strictMono_glueLinearOrder φ h)) φ
+    (fun _ _ h => Subtype.coe_lt_coe.mp
+      ((Subtype.val_injective.comp φ.symm.injective).strictMono_extendLinearOrder h)) φ
     φ.symm_apply_apply).symm
 
 /-- `glueOrderIso T φ` is `φ`. -/
@@ -119,10 +101,11 @@ variable {T φ}
 /-- The **data for gluing a PL triangulation of the face at `s` to one of the union over `D`**,
 on the union of the closed strata over `LowerSet.Iic s ⊔ D`, where `s ∉ D` and every stratum
 below `s` lies in `D`. The left piece is the closed stratum of `s`, triangulated by `T` reordered
-by `glueLinearOrder T φ` and transported by `mapFaceRestrict`; the right piece is the union over
-`D`, triangulated by `S` transported by `mapRestrict`. They are glued along the subcomplex of the
-reordered `T` over the strata below the top of the face, and the subcomplex of `S` over the
-strata below `s`, by `glueOrderIso T φ`. The hypotheses are that `T` is chain-stratified, so that
+by `Function.Injective.extendLinearOrder` for the injection through the inverse of `φ`, and
+transported by `mapFaceRestrict`; the right piece is the union over `D`, triangulated by `S`
+transported by `mapRestrict`. They are glued along the subcomplex of the reordered `T` over the
+strata below the top of the face, and the subcomplex of `S` over the strata below `s`, by
+`glueOrderIso T φ`. The hypotheses are that `T` is chain-stratified, so that
 the first subcomplex is full; that `φ` carries faces to faces; and that barycentric coordinates
 that correspond under `φ` give the same point of `X`. The body is exposed so that its pieces and
 subcomplexes are these by definition. -/
@@ -144,7 +127,7 @@ def glueData (hs : s ∉ D) (hD : ∀ t < s, t ∈ D) (hT : T.IsChainStratified)
   isClosed_right := (PLTriangulation.refl X).isClosed_preimage_val_preimage_lowerSet _ _
   union_eq_univ := eq_univ_of_forall fun x => x.property
   s := (mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
-    (T.reorder (T.glueLinearOrder φ))).triangulation
+    (T.reorder (Subtype.val_injective.comp φ.symm.injective).extendLinearOrder)).triangulation
   t := (S.mapRestrict le_sup_right).triangulation
   P := T.lowerSetSubcomplex (LowerSet.Iio ⊤)
   Q := S.lowerSetSubcomplex (LowerSet.Iio s)
@@ -196,11 +179,12 @@ variable (hs : s ∉ D) (hD : ∀ t < s, t ∈ D) (hT : T.IsChainStratified)
       y.val = Finsupp.mapDomain (fun v => (φ v : S.triangulation.ι)) w →
         (T.triangulation.e x).val = (S.triangulation.e y).val)
 
-/-- The left piece of `glueData` is the triangulation of `T`, reordered by `glueLinearOrder T φ`
-and transported onto the closed stratum of `s` by `mapFaceRestrict`. -/
+/-- The left piece of `glueData` is the triangulation of `T`, reordered by
+`Function.Injective.extendLinearOrder` for the injection through the inverse of `φ`, and
+transported onto the closed stratum of `s` by `mapFaceRestrict`. -/
 theorem glueData_s : (glueData hs hD hT hφ he).s =
     (mapFaceRestrict (LowerSet.Iic_le.mp le_sup_left)
-      (T.reorder (T.glueLinearOrder φ))).triangulation :=
+      (T.reorder (Subtype.val_injective.comp φ.symm.injective).extendLinearOrder)).triangulation :=
   (rfl)
 
 /-- The right piece of `glueData` is the triangulation of `S`, transported onto the union over `D`

@@ -34,9 +34,9 @@ two ordered triangulations (`OrderedTriangulation.GlueData`):
   with its subcomplex `r.prismLevel 1` at level `1`, which is full
   (`OrderedTriangulation.Retriangulation.isFull_prismLevel`);
 * on `Q`, the triangulation `OrderedTriangulation.ofSpaceEqImage` given by `R`, its vertices
-  ordered by a linear order (`Geometry.SimplicialComplex.Vertex.extendLinearOrder`) that extends
-  the order that `N` receives from `r` along the inclusion of the vertices of `N` into those of
-  `R`, with the image of the vertex scheme of `N` as subcomplex;
+  ordered by a linear order (`Function.Injective.extendLinearOrder`) that extends the order that
+  `N` receives from `r` along the inclusion of the vertices of `N` into those of `R`, with the
+  image of the vertex scheme of `N` as subcomplex;
 * the vertex identification `Retriangulation.prismLevelOneMapOrderIso` followed by
   `AbstractSimplicialComplex.orderIsoVerticesMap` for that inclusion.
 
@@ -133,10 +133,11 @@ variable {G : (T.triangulation.ι → ℝ) → (X.triangulation.ι → ℝ)}
 
 /-- The **data for gluing the collar's prism to the rest of the cell.** On the image of the
 collar, the prism over `r` moved there, glued along its subcomplex at level `1`; on the rest of
-the cell, the triangulation given by `R`, with its vertices ordered by `extendLinearOrder`, glued
-along the vertex scheme of its restriction `N` to level `1`, carried to the vertices of `R`. The
-vertex `(v, 1)` of the prism is identified with the vertex `G v` of `N`. The body is exposed so
-that its two triangulations and subcomplexes are these by definition. -/
+the cell, the triangulation given by `R`, with its vertices ordered by
+`Function.Injective.extendLinearOrder` for the inclusion of the vertices of `N`, glued along the
+vertex scheme of its restriction `N` to level `1`, carried to the vertices of `R`. The vertex
+`(v, 1)` of the prism is identified with the vertex `G v` of `N`. The body is exposed so that its
+two triangulations and subcomplexes are these by definition. -/
 @[expose]
 def glueData (hGN : r.complex.map G hG haffG = N)
     (hGc : ∀ x, G (T.triangulation.coord x) =
@@ -149,7 +150,7 @@ def glueData (hGN : r.complex.map G hG haffG = N)
     GlueData (range c) (c '' {q | (Convexity.StdSimplex.homeomorphI q.2 : ℝ) < 1})ᶜ :=
   letI := Geometry.SimplicialComplex.Vertex.mapLinearOrder r.complex hGN
   have hNR : N ≤ R := hRN ▸ Geometry.SimplicialComplex.restrict_le
-  letI := Geometry.SimplicialComplex.Vertex.extendLinearOrder hNR
+  letI := (Geometry.SimplicialComplex.Vertex.inclusion_injective hNR).extendLinearOrder
   { isClosed_left := c.isClosed_range
     isClosed_right := c.isClosed_compl_image_setOf_lt_one
     union_eq_univ := c.range_union_compl_image_setOf_lt_one
@@ -162,7 +163,7 @@ def glueData (hGN : r.complex.map G hG haffG = N)
     Q_le := Geometry.SimplicialComplex.Vertex.map_inclusion_le _
     φ := (r.prismLevelOneMapOrderIso hGN).trans
       ((Geometry.SimplicialComplex.Vertex.vertexScheme N).orderIsoVerticesMap
-        (Geometry.SimplicialComplex.Vertex.strictMono_inclusion_extendLinearOrder hNR))
+        (Geometry.SimplicialComplex.Vertex.inclusion_injective hNR).strictMono_extendLinearOrder)
     map_φ_le := by
       refine le_of_eq ?_
       rw [OrderIso.toEquiv_trans, Equiv.coe_trans, ← PreAbstractSimplicialComplex.map_map,
@@ -217,13 +218,13 @@ theorem glueData_s : (c.glueData r hGN hGc hRf hRQ hRN).s = c.prism r :=
   (rfl)
 
 /-- The triangulation of the rest of the cell in `glueData` is the one given by `R`, with its
-vertices ordered by `Geometry.SimplicialComplex.Vertex.extendLinearOrder`, extending the order
-that `N` receives from `r`. -/
+vertices ordered by `Function.Injective.extendLinearOrder`, extending the order that `N` receives
+from `r`. -/
 theorem glueData_t :
     (c.glueData r hGN hGc hRf hRQ hRN).t =
       letI := Geometry.SimplicialComplex.Vertex.mapLinearOrder r.complex hGN
-      letI := Geometry.SimplicialComplex.Vertex.extendLinearOrder
-        (hRN ▸ Geometry.SimplicialComplex.restrict_le : N ≤ R)
+      letI := (Geometry.SimplicialComplex.Vertex.inclusion_injective
+        (hRN ▸ Geometry.SimplicialComplex.restrict_le : N ≤ R)).extendLinearOrder
       X.triangulation.ofSpaceEqImage R hRf hRQ :=
   (rfl)
 
@@ -234,8 +235,8 @@ from the triangulation given by `R`. -/
 theorem isPLMap_id_glueData_triangulation :
     (c.glueData r hGN hGc hRf hRQ hRN).triangulation.IsPLMap X.triangulation id :=
   letI := Geometry.SimplicialComplex.Vertex.mapLinearOrder r.complex hGN
-  letI := Geometry.SimplicialComplex.Vertex.extendLinearOrder
-    (hRN ▸ Geometry.SimplicialComplex.restrict_le : N ≤ R)
+  letI := (Geometry.SimplicialComplex.Vertex.inclusion_injective
+    (hRN ▸ Geometry.SimplicialComplex.restrict_le : N ≤ R)).extendLinearOrder
   GlueData.isPLMap_id_of_isPLMap_val _ (c.isPLMap_prism_val r)
     (X.triangulation.isPLMap_val_ofSpaceEqImage hRf hRQ)
 

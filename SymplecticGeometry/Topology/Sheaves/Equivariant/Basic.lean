@@ -273,6 +273,16 @@ theorem comap_id : e.comap (MonoidHom.id G) = e := by
   -- `MonoidHom.id_apply` cannot be rewritten: the type of `e.iso` depends on the element
   rfl
 
+/-- The restriction of the trivial structure along `π : H →* G` is the trivial structure for the
+action `ρ ∘ π`. -/
+@[simp]
+theorem comap_trivial (hρ : ∀ g, ρ g = 1) (π : H →* G) :
+    (trivial ρ F hρ).comap π = trivial (ρ.comp π) F fun h ↦ hρ (π h) := by
+  ext h : 2
+  rw [comap_iso]
+  -- both isomorphisms are the restrictions of `F` along `ρ(π h)⁻¹ V = V`
+  rfl
+
 end General
 
 section Invariants

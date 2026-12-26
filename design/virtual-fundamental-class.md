@@ -658,9 +658,10 @@ For a locally orientable atlas with boundary `𝒜` on a Hausdorff `X`, with
   `Topology/ImplicitAtlas/VirtualOrientationBoundary.lean`, beside this
   file, with the boundary maps of the charts in two files before it, as
   *The boundary map of the virtual orientation sheaf* below says;
-- `virtualOrientationSheafRestrictIso`: a subatlas has the same virtual
-  orientation sheaf, through the unique isomorphism (shrinkings are in
-  `Shrinking.lean`);
+- `virtualOrientationSheafRestrictIso`, in
+  `Topology/ImplicitAtlas/VirtualOrientationSubatlas.lean`: a subatlas has the
+  same virtual orientation sheaf, through the unique isomorphism (shrinkings
+  are in `Shrinking.lean`);
 
 Milestone line, on `virtualOrientationSheaf`,
 `virtualOrientationSheafChartIso`, `existsUnique_virtualOrientationSheafIso`
