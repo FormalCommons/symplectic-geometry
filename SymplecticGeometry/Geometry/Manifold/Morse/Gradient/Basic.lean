@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Morse.GradientFlow
 public import TauCeti.Geometry.Manifold.Morse.Stable.Transversality
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
@@ -135,11 +136,7 @@ theorem negGradientFlow_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p :
 theorem negGradientFlow_notMem_criticalPoints (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x : M}
     (hx : x ∉ criticalPoints 𝓘(ℝ, E) f) (t : ℝ) :
     negGradientFlow g hf t x ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦ hx <| by
-  -- Flowing back from the fixed point `negGradientFlow g hf t x` gives `x` itself.
-  have hback : negGradientFlow g hf (-t) (negGradientFlow g hf t x) = x := by
-    rw [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
-  rw [negGradientFlow_eq_self g hf h] at hback
-  exact hback ▸ h
+  rwa [Flow.eq_of_fixed_of_mem_orbit (negGradientFlow_eq_self g hf h) (Flow.mem_orbit _ x t)]
 
 /-- **A critical point on a stable set of the negative gradient flow is its limit.** If a critical
 point `p` of `f` lies in the stable set of `c` under the negative gradient flow, then `p = c`. -/

@@ -123,7 +123,7 @@ theorem eventually_flowTransition_neg_mgradient (hf : ContMDiff 𝓘(ℝ, E) �
   have hT' : (-t, w) ∈ flowDomain v := hc.mem_flowDomain (-t) w
   have hq : flowOf v t z = w := by rw [hΦ, hw]
   have hq' : flowOf v (-t) w = z := by
-    rw [hΦ, ← hw, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+    rw [hΦ, ← hw, Flow.map_neg_apply_map]
   refine ⟨?_, ?_, eventually_flowTransition_neg_flowTransition hv hT hq hh₁ h₁v,
     eventually_flowTransition_flowTransition_neg hv hT hq hh₂ h₂v⟩
   · filter_upwards [(contMDiffAt_iff_contMDiffAt_nhds (by simp)).1
