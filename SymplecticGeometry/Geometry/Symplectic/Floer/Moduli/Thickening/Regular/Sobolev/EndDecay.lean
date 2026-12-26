@@ -231,9 +231,10 @@ structure IsLoopChartAtTop (ρ : ℝ) (ψ : ℝ → F →L[ℝ] E) (κ : ℝ × 
   contDiffOn : ContDiffOn ℝ (⊤ : ℕ∞) v (Ioi a ×ˢ univ)
   /-- The map `v` has period one in `t`. -/
   periodic_snd : ∀ s t, v (s, t + 1) = v (s, t)
-  /-- For `s > a`, `v (s, t)` lies in the ball and the cylinder map is `κ (t, v (s, t))`. -/
-  norm_lt_and_cylinderMap_eq : ∀ s > a, ∀ t,
-    ‖v (s, t)‖ < ρ ∧ x.cylinderMap i (s, t) = κ (t, v (s, t))
+  /-- For `s > a`, `v (s, t)` lies in the ball of radius `ρ`. -/
+  norm_lt : ∀ s > a, ∀ t, ‖v (s, t)‖ < ρ
+  /-- For `s > a`, the cylinder map at `(s, t)` is `κ (t, v (s, t))`. -/
+  cylinderMap_eq : ∀ s > a, ∀ t, x.cylinderMap i (s, t) = κ (t, v (s, t))
   /-- The map `v` decays exponentially with its first and second derivatives. -/
   exists_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp : ∃ κ' > 0, ∃ C, ∀ s > a, ∀ t,
     ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
@@ -274,9 +275,10 @@ structure IsLoopChartAtBot (ρ : ℝ) (ψ : ℝ → F →L[ℝ] E) (κ : ℝ × 
   contDiffOn : ContDiffOn ℝ (⊤ : ℕ∞) v (Iio a ×ˢ univ)
   /-- The map `v` has period one in `t`. -/
   periodic_snd : ∀ s t, v (s, t + 1) = v (s, t)
-  /-- For `s < a`, `v (s, t)` lies in the ball and the cylinder map is `κ (t, v (s, t))`. -/
-  norm_lt_and_cylinderMap_eq : ∀ s < a, ∀ t,
-    ‖v (s, t)‖ < ρ ∧ x.cylinderMap i (s, t) = κ (t, v (s, t))
+  /-- For `s < a`, `v (s, t)` lies in the ball of radius `ρ`. -/
+  norm_lt : ∀ s < a, ∀ t, ‖v (s, t)‖ < ρ
+  /-- For `s < a`, the cylinder map at `(s, t)` is `κ (t, v (s, t))`. -/
+  cylinderMap_eq : ∀ s < a, ∀ t, x.cylinderMap i (s, t) = κ (t, v (s, t))
   /-- The map `v` decays exponentially with its first and second derivatives. -/
   exists_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp : ∃ κ' > 0, ∃ C, ∀ s < a, ∀ t,
     ‖v (s, t)‖ + ‖fderiv ℝ v (s, t)‖ + ‖fderiv ℝ (fderiv ℝ v) (s, t)‖ ≤
@@ -299,7 +301,8 @@ theorem exists_loopChart_cylinderMap_atTop (hF : Module.finrank ℝ F = Module.f
       (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
       (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2
       (x.tendsto_cylinderMap_atTop_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hF
-  exact ⟨ρ, ψ, κ, a, v, hρ, hψ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, hv, hvper, hvu, hdec⟩
+  exact ⟨ρ, ψ, κ, a, v, hρ, hψ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, hv, hvper,
+    fun s hs t ↦ (hvu s hs t).1, fun s hs t ↦ (hvu s hs t).2, hdec⟩
 
 /-- **The cylinder map near its negative end, in a periodic family of Darboux charts.** Let `F`
 be a finite-dimensional complex inner product space of the real dimension of `M`. Then there
@@ -318,7 +321,8 @@ theorem exists_loopChart_cylinderMap_atBot (hF : Module.finrank ℝ F = Module.f
       (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
       (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2
       (x.tendsto_cylinderMap_atBot_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hF
-  exact ⟨ρ, ψ, κ, a, v, hρ, hψ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, hv, hvper, hvu, hdec⟩
+  exact ⟨ρ, ψ, κ, a, v, hρ, hψ, hκ, hκper, hκγ, hκψ, hκinj, hκopen, hκω, hv, hvper,
+    fun s hs t ↦ (hvu s hs t).1, fun s hs t ↦ (hvu s hs t).2, hdec⟩
 
 end SymplecticGeometry.Floer.ThickenedTrajectory
 

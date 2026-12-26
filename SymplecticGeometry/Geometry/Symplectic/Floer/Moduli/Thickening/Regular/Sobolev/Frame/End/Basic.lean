@@ -142,7 +142,7 @@ theorem exists_complexFrame_eventually_eq_apply_loopChart
       (isInvertible_cylinderComplexFrame hdim) (contMDiff_cylinderComplexFrame hdim)
       (cylinderComplexFrame_add_one hdim) (cylinderComplexFrame_apply_I_smul hdim)
       hb₁ h₁.pos h₁.contMDiffOn h₁.periodic hinv₁ h₁.contDiffOn h₁.periodic_snd
-      (fun s hs t ↦ (h₁.norm_lt_and_cylinderMap_eq s hs t).2) hvlim₁
+      h₁.cylinderMap_eq hvlim₁
   -- the change at the negative end, made on the frame reflected by `(s, t) ↦ (-s, t)`
   set refl : ℝ × ℝ → ℝ × ℝ := fun z ↦ (-z.1, z.2)
   have hrefl : ContDiff ℝ (⊤ : ℕ∞) refl := contDiff_fst.neg.prodMk contDiff_snd
@@ -158,7 +158,7 @@ theorem exists_complexFrame_eventually_eq_apply_loopChart
       hinv₂ (h₂.contDiffOn.comp hrefl.contDiffOn fun z hz ↦
         ⟨by simpa [refl] using neg_lt.1 hz.1, mem_univ _⟩)
       (fun s t ↦ h₂.periodic_snd (-s) t)
-      (fun s hs t ↦ (h₂.norm_lt_and_cylinderMap_eq (-s) (by linarith) t).2) hvlim₂
+      (fun s hs t ↦ h₂.cylinderMap_eq (-s) (by linarith) t) hvlim₂
   refine ⟨fun z ↦ Φ₂ (refl z), fun z ↦ hΦ₂inv _, fun w ↦ ?_, fun s t ↦ hΦ₂per (-s) t,
     fun z w ↦ ?_,
     ⟨ρ₁, ψ₁, κ₁, a₁, v₁, h₁, S₁ + 2, ρ₁', hρ₁', hρ₁'ρ, G₁, hG₁inv, hG₁sm, hG₁per,
