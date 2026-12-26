@@ -27,9 +27,9 @@ of `Floer.TendstoLoopC1 I.tangent`, as `s` runs along a filter `l`, and near the
 `t` alone, then `D_u ξ (s, t)` tends to the covariant linearization of the stationary cylinder
 `(s, t) ↦ (γ t, η t)` at `(0, t₀)`, in `TM`, jointly as `s` runs along `l` and `t → t₀`.
 
-The proof follows that of `TauCeti.SmoothTwoForm.continuous_floerLinearization_tangentBundle`
-term by term, with limits in place of continuity. The covariant derivatives along the coordinate
-lines converge by `Floer.TendstoLoopC1.tendsto_alongCurve_fst` and
+The proof follows that of `TauCeti.SmoothTwoForm.contMDiff_floerLinearization_tangentBundle`
+term by term, with limits in place of `C^n` regularity. The covariant derivatives along the
+coordinate lines converge by `Floer.TendstoLoopC1.tendsto_alongCurve_fst` and
 `Floer.TendstoLoopC1.tendsto_alongCurve_snd`, and the velocity `∂_t u` by
 `Floer.TendstoLoopC1.tendsto_tangentBundle` applied to the base loops
 (`Floer.TendstoLoopC1.of_tangentBundle`). The remaining terms are continuous functions of the
