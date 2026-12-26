@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Neck
 
 /-!
@@ -70,7 +70,8 @@ gaps are bounded by any positive function of the limit point of the simplex.
   of `T`, with its limit at the node the value of the sphere of that level there, or falls in the
   root neck, with that limit the value of the root sphere of `T` at `∞`, or falls in the neck
   below a level `j`, with that limit the value of the sphere of the parent level at `T.w j` and of
-  the sphere of `j` at `∞`.
+  the sphere of `j` at `∞`, as `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit`
+  states.
 
 ## References
 
@@ -111,8 +112,10 @@ Let `b k ν`, for `k` in a countable type, be children of `a ν`, read through `
 node toward `a ν` at `∞`, whose values there tend to `v k`, and let `y k ν`, tending to `z`, be
 the point of `b k ν` on `a ν` in the chart, eventually.
 
-Then there is one subsequence `φ` along which, for every `k`, one of the following holds, where
-`T.levelCoord i n` reads a point at the level `i`:
+Then there is one subsequence `φ` along which, for every `k`, the points `y k` with the limit
+`v k` are placed in `T` with its spheres
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit`), that is, one of the
+following holds, where `T.levelCoord i n` reads a point at the level `i`:
 
 * the readings of `y k` at a level `i` tend to a point `q` that is not a bubbling point of `i`,
   and `v k` is the value of the sphere of `i` at `q`;
@@ -148,15 +151,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
       ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ k, Tendsto (y k) atTop (𝓝 z)) →
       (∀ k, ∀ᶠ ν in atTop, g ν (c (equivRealProdCLM.symm (y k ν))) =
         (x ν).domain.flagPointToward (a ν) (b k ν)) →
-      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k,
-        (∃ i, ∃ q ∉ T.Z i, Tendsto (fun n ↦ T.levelCoord i (φ n) (y k (φ n))) atTop (𝓝 q) ∧
-          v k = T.sphere i (equivRealProdCLM.symm q)) ∨
-        (Tendsto (fun n ↦ ‖T.levelCoord T.root (φ n) (y k (φ n))‖) atTop atTop ∧
-          v k = T.sphere T.root ∞) ∨
-        ∃ i j, T.parent j = Option.some i ∧ T.w j ∈ T.Z i ∧
-          Tendsto (fun n ↦ T.levelCoord i (φ n) (y k (φ n))) atTop (𝓝 (T.w j)) ∧
-          Tendsto (fun n ↦ ‖T.levelCoord j (φ n) (y k (φ n))‖) atTop atTop ∧
-          v k = T.sphere i (equivRealProdCLM.symm (T.w j)) ∧ v k = T.sphere j ∞ := by
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k, T.IsLevelOrNeckSphereLimit T.sphere φ (y k) (v k) := by
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   have hind : IsInducing e := (he.continuous.isClosedEmbedding he_inj).isInducing
   obtain ⟨δ₁, hδ₁, hroot⟩ :=
@@ -178,14 +173,13 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_some {e : M → F
     ((x (φ m)).contMDiff_sphereMap (a (φ m)).property).comp (g (φ m)).contMDiff
   have hhol (φ : ℕ → ℕ) (m : ℕ) :=
     ((x (φ m)).isPseudoholomorphic_sphereMap (a (φ m)).property).comp (hg (φ m))
-  obtain ⟨φ, hφ, h⟩ := T.exists_strictMono_level_and_eq_sphere hind hTb hTa hyz hva
+  exact T.exists_strictMono_level_and_eq_sphere hind hTb hTa hyz hva
     (fun φ hφ T' hT' _ hy' hr ↦ hroot (w := fun m p ↦ (x (φ m)).sphereMap (a (φ m)).property
       (g (φ m) p)) (hw φ) (hhol φ) hc (L.compStrictMono hφ) (hη.trans_le (min_le_left _ _)) hz
       hzρ T' hT' hy' hr)
     (fun φ _ T' hT' _ _ hij _ hi hj ↦ hpar (w := fun m p ↦ (x (φ m)).sphereMap (a (φ m)).property
       (g (φ m) p)) (hw φ) (hhol φ) hc (hη.trans_le (min_le_right _ _)) (L.subset_ball hz) T' hT'
       hij hi hj)
-  exact ⟨φ, hφ, h⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

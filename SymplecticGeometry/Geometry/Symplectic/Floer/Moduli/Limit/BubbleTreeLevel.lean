@@ -61,6 +61,13 @@ of `a` alone near `z`, and it is the sum of the energies of the spheres of `T`
 (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.eq_sum_energy`). So attaching the limit of `b` to the
 level found here leaves that identity unchanged.
 
+## Main definitions
+
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit`: moving points of the plane,
+  with a limit of values, are seen at a finite point off the bubbling points of a level of a tree,
+  or fall in the neck above its root or in the neck between a level and a child, the limit being
+  the value there of the maps of the Riemann sphere given for the levels.
+
 ## Main results
 
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.exists_strictMono_level`: along one subsequence, every
@@ -70,8 +77,9 @@ level found here leaves that identity unchanged.
   the maps at the points in the first case.
 * `TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level_and_eq_sphere`: the same for an
   attached balanced tree, with the limit of the maps at the points in the neck cases too, given
-  the limits in the necks along every subsequence. The neck limits of trees of the readings of a
-  sphere component and of trees of shifted cylinders supply these.
+  the limits in the necks along every subsequence, as
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit` states. The neck limits of
+  trees of the readings of a sphere component and of trees of shifted cylinders supply these.
 
 ## References
 
@@ -154,6 +162,56 @@ theorem exists_strictMono_level {κ : Type*} [Countable κ] (y : κ → ℕ → 
     (h := InvImage.wf Subtype.val T.wellFounded_parent) fun n ↦ nx^[n] ⟨T.root, hroot⟩
   exact hn (by rw [iterate_succ_apply']; exact hnx _)
 
+/-- **A moving point placed at a level or in a neck of a tree, with the limit of the values.**
+Let `U` give a map of the Riemann sphere for each level of `T`. Points `Y n` of the plane, read
+along the subsequence `φ`, with a limit `v` of values, are placed in `T` when one of the
+following holds:
+
+* their readings at a level `i` tend to a point `q` that is not a bubbling point of `i`, and `v`
+  is the value of `U i` at `q`;
+* their readings at the root of `T` tend to `∞`, and `v` is the value of `U T.root` at `∞`: the
+  points fall in the neck above the root;
+* for a level `j` with parent `i`, their readings at `i` tend to the point `T.w j` of `j`, their
+  readings at `j` tend to `∞`, and `v` is the value of `U i` at `T.w j` and the value of `U j` at
+  `∞`: the points fall in the neck between `i` and `j`.
+
+The point `T.w j` of the last case is a bubbling point of `i` (`BubbleTreeLevels.mapsTo_w`).
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` states the same cases read in another
+tree through a map of levels. -/
+def IsLevelOrNeckSphereLimit (U : T.ι → OnePoint ℂ → M) (φ : ℕ → ℕ) (Y : ℕ → ℝ × ℝ) (v : M) :
+    Prop :=
+  (∃ i, ∃ q ∉ T.Z i, Tendsto (fun n ↦ T.levelCoord i (φ n) (Y (φ n))) atTop (𝓝 q) ∧
+      v = U i (equivRealProdCLM.symm q)) ∨
+    (Tendsto (fun n ↦ ‖T.levelCoord T.root (φ n) (Y (φ n))‖) atTop atTop ∧ v = U T.root ∞) ∨
+    ∃ i j, T.parent j = Option.some i ∧
+      Tendsto (fun n ↦ T.levelCoord i (φ n) (Y (φ n))) atTop (𝓝 (T.w j)) ∧
+      Tendsto (fun n ↦ ‖T.levelCoord j (φ n) (Y (φ n))‖) atTop atTop ∧
+      v = U i (equivRealProdCLM.symm (T.w j)) ∧ v = U j ∞
+
+variable {T} {U : T.ι → OnePoint ℂ → M} {φ : ℕ → ℕ} {Y : ℕ → ℝ × ℝ} {v : M}
+
+/-- The three cases of `IsLevelOrNeckSphereLimit`. -/
+theorem isLevelOrNeckSphereLimit_iff :
+    T.IsLevelOrNeckSphereLimit U φ Y v ↔
+      (∃ i, ∃ q ∉ T.Z i, Tendsto (fun n ↦ T.levelCoord i (φ n) (Y (φ n))) atTop (𝓝 q) ∧
+          v = U i (equivRealProdCLM.symm q)) ∨
+        (Tendsto (fun n ↦ ‖T.levelCoord T.root (φ n) (Y (φ n))‖) atTop atTop ∧
+          v = U T.root ∞) ∨
+        ∃ i j, T.parent j = Option.some i ∧
+          Tendsto (fun n ↦ T.levelCoord i (φ n) (Y (φ n))) atTop (𝓝 (T.w j)) ∧
+          Tendsto (fun n ↦ ‖T.levelCoord j (φ n) (Y (φ n))‖) atTop atTop ∧
+          v = U i (equivRealProdCLM.symm (T.w j)) ∧ v = U j ∞ :=
+  Iff.rfl
+
+/-- **A placement persists along further subsequences.** -/
+theorem IsLevelOrNeckSphereLimit.comp (h : T.IsLevelOrNeckSphereLimit U φ Y v) {χ : ℕ → ℕ}
+    (hχ : Tendsto χ atTop atTop) : T.IsLevelOrNeckSphereLimit U (φ ∘ χ) Y v := by
+  rw [isLevelOrNeckSphereLimit_iff] at h ⊢
+  rcases h with ⟨i, q, hq, hi, hv⟩ | ⟨hn, hv⟩ | ⟨i, j, hij, hi, hj, hv₁, hv₂⟩
+  · exact .inl ⟨i, q, hq, hi.comp hχ, hv⟩
+  · exact .inr (.inl ⟨hn.comp hχ, hv⟩)
+  · exact .inr (.inr ⟨i, j, hij, hi.comp hχ, hj.comp hχ, hv₁, hv₂⟩)
+
 end BubbleTreeLevels
 
 namespace BubbleTreeSpheres
@@ -197,10 +255,12 @@ subsequence `φ` and for every tree `T'` of the maps `u ∘ φ` balanced for `η
 at points in the neck above the root of `T'` tend to the root sphere at `∞`, and those at points
 in the neck between a level `i` and its child level `j` tend to the sphere of `i` at `T'.w j`.
 
-Then there is one subsequence `φ` along which, for every `k`, one of the alternatives of
-`TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level` holds, with, in the root neck,
-`v k` the value of the root sphere at `∞`, and in the neck below `j`, `v k` the value of the
-sphere of `i` at `T.w j` and of the sphere of `j` at `∞`. -/
+Then there is one subsequence `φ` along which, for every `k`, the points `y k` with the limit
+`v k` are placed in `T` with its spheres, as
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckSphereLimit` says: at a finite point off the
+bubbling points of a level, with `v k` the value of its sphere there; in the root neck, with `v k`
+the value of the root sphere at `∞`; or in the neck below a level `j` with parent `i`, with `v k`
+the value of the sphere of `i` at `T.w j` and of the sphere of `j` at `∞`. -/
 theorem exists_strictMono_level_and_eq_sphere [T2Space M] {c : ℝ × ℝ} {η : ℝ}
     (T : BubbleTreeSpheres ω Ks Kt J₀ e u (IsConvergentRoot c) s₀ ε₀ w₀ m) (he : IsInducing e)
     (hTb : T.IsBalanced η) (hTa : T.IsAttached T.sphere)
@@ -218,15 +278,7 @@ theorem exists_strictMono_level_and_eq_sphere [T2Space M] {c : ℝ × ℝ} {η :
       Tendsto (fun n ↦ ‖T'.levelCoord j n (y' n)‖) atTop atTop →
       Tendsto (fun n ↦ e (u (φ n) (y' n))) atTop
         (𝓝 (e (T'.sphere i (equivRealProdCLM.symm (T'.w j)))))) :
-    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k,
-      (∃ i, ∃ q ∉ T.Z i, Tendsto (fun n ↦ T.levelCoord i (φ n) (y k (φ n))) atTop (𝓝 q) ∧
-        v k = T.sphere i (equivRealProdCLM.symm q)) ∨
-      (Tendsto (fun n ↦ ‖T.levelCoord T.root (φ n) (y k (φ n))‖) atTop atTop ∧
-        v k = T.sphere T.root ∞) ∨
-      ∃ i j, T.parent j = Option.some i ∧ T.w j ∈ T.Z i ∧
-        Tendsto (fun n ↦ T.levelCoord i (φ n) (y k (φ n))) atTop (𝓝 (T.w j)) ∧
-        Tendsto (fun n ↦ ‖T.levelCoord j (φ n) (y k (φ n))‖) atTop atTop ∧
-        v k = T.sphere i (equivRealProdCLM.symm (T.w j)) ∧ v k = T.sphere j ∞ := by
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k, T.IsLevelOrNeckSphereLimit T.sphere φ (y k) (v k) := by
   obtain ⟨φ, hφ, h⟩ := T.exists_strictMono_level he y hv
   -- Along `φ`, the values converge to `e (v k)`, and `T` is a tree of the maps `u ∘ φ`, balanced
   -- for `η`.
@@ -235,7 +287,7 @@ theorem exists_strictMono_level_and_eq_sphere [T2Space M] {c : ℝ × ℝ} {η :
   have hP := IsConvergentRoot.comp_strictMono (c₀ := c) hφ
   have hTb' := (T.isBalanced_compStrictMono_iff hφ hP).2 hTb
   refine ⟨φ, hφ, fun k ↦ (h k).imp id (Or.imp (fun hr ↦ ⟨hr, ?_⟩)
-    fun ⟨i, j, hij, hwj, hi, hj⟩ ↦ ⟨i, j, hij, hwj, hi, hj, ?_⟩)⟩
+    fun ⟨i, j, hij, _, hi, hj⟩ ↦ ⟨i, j, hij, hi, hj, ?_⟩)⟩
   · -- In the root neck, the values tend to the root sphere at `∞`.
     have hlim := hroot hφ (T.compStrictMono hφ hP) hTb' ((hyc k).comp hφ.tendsto_atTop)
       ((T.tendsto_norm_levelCoord_compStrictMono_iff hφ hP).2 hr)
