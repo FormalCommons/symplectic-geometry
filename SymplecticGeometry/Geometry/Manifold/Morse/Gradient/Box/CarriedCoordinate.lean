@@ -71,8 +71,7 @@ Both coordinates of the box, carried by the transition `flowTransition (-∇f) h
 time `s` from `z` to a point of the box and read in the extended chart at `z`, make up the
 map `B.carriedBoxCoord h s z`. It is `C¹` at the point of `z`, so Lipschitz near that point
 (`ContDiffAt.exists_lipschitzOnWith`). The gluing through several boxes uses it for the box on
-either side of a level (`ParamChainNear/LevelNormal/Basic.lean`) and for the one box next to an
-end level (`ParamChainNear/LevelNormal/End.lean`).
+either side of a level (`ParamChainNear/LevelNormal/Basic.lean`).
 
 ## Main definitions
 
