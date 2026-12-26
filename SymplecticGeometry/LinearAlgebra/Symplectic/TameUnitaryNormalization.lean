@@ -57,8 +57,9 @@ parameter, never meets these structures.
   normalization commute with a real-linear isomorphism `T : V ≃ₗ[ℝ] W`, which carries `(ω, J)` to
   the transported pair `(ω.transport T, J.transport T)`. Since `T` is a complex-linear isometry
   between the two Hermitian products
-  (`TauCeti.SymplecticForm.Tames.hermitianCore_inner_transport_apply`), the first is Tau Ceti's
-  `LinearIsometry.map_gramSchmidt`.
+  (`TauCeti.SymplecticForm.Tames.hermitianCore_inner_transport_apply`), the first two are
+  Tau Ceti's `LinearIsometry.map_gramSchmidt` and `LinearIsometry.map_gramSchmidtNormed`, for
+  the isometry `LinearMap.isometryOfInner`.
 * `TauCeti.SymplecticForm.Tames.gramSchmidt_of_orthogonal`,
   `TauCeti.SymplecticForm.Tames.gramSchmidtNormed_of_orthonormal`,
   `TauCeti.SymplecticForm.Tames.unitaryNormalization_eq_self_of_orthonormal` and
@@ -232,18 +233,12 @@ theorem gramSchmidt_transport (h : ω.Tames J) (T : V ≃ₗ[ℝ] W) (f : ι →
   let := (J.transport T).complexModule
   let := (h.transport T).hermitianCore.toNormedAddCommGroup
   let := InnerProductSpace.ofCore (h.transport T).hermitianCore.toCore
-  -- `T` is a complex-linear isometry between the two Hermitian products.
-  let L : V →ₗᵢ[ℂ] W :=
-    { toFun := T
-      map_add' := map_add T
-      map_smul' := (J.isComplexLinearMap_transport T).map_complexModule_smul
-      norm_map' := fun v ↦ by
-        rw [norm_eq_sqrt_re_inner (𝕜 := ℂ), norm_eq_sqrt_re_inner (𝕜 := ℂ)]
-        exact congrArg (fun z : ℂ ↦ √z.re) (h.hermitianCore_inner_transport_apply T v v) }
   rw [gramSchmidt_def, gramSchmidt_def]
   funext k
-  -- The inner products of `InnerProductSpace.ofCore` are those of the cores, by definition.
-  exact (L.map_gramSchmidt f k).symm
+  -- `T` is a complex-linear isometry between the two Hermitian products. The inner products of
+  -- `InnerProductSpace.ofCore` are those of the cores, by definition.
+  exact ((J.isComplexLinearMap_transport T).toComplexLinearMap.isometryOfInner
+    (h.hermitianCore_inner_transport_apply T)).map_gramSchmidt f k |>.symm
 
 /-- The normalized complex Gram–Schmidt process commutes with a real-linear isomorphism
 `T : V ≃ₗ[ℝ] W`: for the transported pair `(ω.transport T, J.transport T)`, the process applied
@@ -252,9 +247,17 @@ to the vectors `T (f i)` gives the images under `T` of the outputs for `(ω, J)`
 theorem gramSchmidtNormed_transport (h : ω.Tames J) (T : V ≃ₗ[ℝ] W) (f : ι → V) :
     (h.transport T).gramSchmidtNormed (fun i ↦ T (f i)) =
       fun k ↦ T (h.gramSchmidtNormed f k) := by
+  let := J.complexModule
+  let := h.hermitianCore.toNormedAddCommGroup
+  let := InnerProductSpace.ofCore h.hermitianCore.toCore
+  let := (J.transport T).complexModule
+  let := (h.transport T).hermitianCore.toNormedAddCommGroup
+  let := InnerProductSpace.ofCore (h.transport T).hermitianCore.toCore
+  rw [gramSchmidtNormed_def, gramSchmidtNormed_def]
   funext k
-  rw [gramSchmidtNormed_eq_smul, gramSchmidtNormed_eq_smul, gramSchmidt_transport,
-    hermitianCore_inner_transport_apply, map_smul]
+  -- As in `gramSchmidt_transport`.
+  exact ((J.isComplexLinearMap_transport T).toComplexLinearMap.isometryOfInner
+    (h.hermitianCore_inner_transport_apply T)).map_gramSchmidtNormed f k |>.symm
 
 end Transport
 

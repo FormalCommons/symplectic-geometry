@@ -47,8 +47,9 @@ proofs that it takes as arguments are propositions.
   carries `Im ⟪·, ·⟫_ℂ` to `ω`.
 * `TauCeti.SymplecticForm.Tames.unitaryNormalizationForm_transport` and
   `TauCeti.SymplecticForm.Tames.symplecticNormalization_transport`: the construction commutes
-  with a real-linear isomorphism `T : V ≃L[ℝ] W`, which carries `(ω, J)` to the transported pair
-  `(ω.transport T, J.transport T)`. The form `σ` of `T ∘ Φ` is that of `Φ`, so the correction `B`
+  with a real-linear isomorphism `T`, which carries `(ω, J)` to the transported pair
+  `(ω.transport T, J.transport T)`; the first lemma takes `T : V ≃ₗ[ℝ] W`, the second a
+  continuous `T : V ≃L[ℝ] W`. The form `σ` of `T ∘ Φ` is that of `Φ`, so the correction `B`
   is the same map, and the unitary normalization commutes with `T`
   (`TauCeti.SymplecticForm.Tames.unitaryNormalization_transport`).
 * `TauCeti.SymplecticForm.continuousWithinAt_symplecticNormalization`, with its `ContinuousOn`
