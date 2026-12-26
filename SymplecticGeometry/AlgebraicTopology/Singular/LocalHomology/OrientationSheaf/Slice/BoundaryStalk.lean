@@ -280,7 +280,64 @@ theorem stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMa
     ⟨x, by rw [ModelWithCorners.interior_eq_univ]; trivial⟩ _).trans ?_
   refine congrArg (Module.Invertible.linearMapEquivOfEquivTensor
     (hb.orientationSheafStalkEquiv k x _ _)) (congrArg ModuleCat.Hom.hom ?_)
-  sorry
+  -- the source side: the first three steps, read as linear maps into the stalks of the
+  -- orientation sheaf of `∂T`
+  let ιC := TopCat.ofHom (ContinuousMap.subtypeVal C)
+  let i' := TopCat.ofHom φ.toContinuousMap ≫ jC
+  let BC := (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+    h.subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp).app
+      (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
+        𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
+  let t := (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (φ x : C)).map
+    ((sheafCompose _ (ihom Λ)).map ((TopCat.Sheaf.pullback (ModuleCat.{w} k) ιC).map
+      (orientationSheafBoundaryMap k T hf hn))).hom s
+  have hs : (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (φ x : C)).map
+      Φ₁.hom s =
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (φ x : C)).map
+        ((Functor.sheafPushforwardContinuousCompSheafComposeIso (Opens.map i') (ihom Λ) _ _).hom.app
+          G).hom
+        ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (φ x : C)).map
+          ((sheafCompose _ (ihom Λ)).map BC).hom t) :=
+    (TopCat.Sheaf.stalkFunctor_map_comp_hom_apply _ _ _ s).trans
+      (TopCat.Sheaf.stalkFunctor_map_comp_hom_apply _ _ _ _)
+  have hA := ConcreteCategory.congr_hom
+    (TopCat.Sheaf.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_comp
+      (ihom Λ) i' G x)
+    ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (φ x : C)).map
+      ((sheafCompose _ (ihom Λ)).map BC).hom t)
+  have hB := ConcreteCategory.congr_hom
+    (TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom (ihom Λ)
+      (X := TopCat.of C) (φ x : C) BC) t
+  have hBC := TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app (ModuleCat.{w} k)
+    h.subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp
+    (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
+      𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) x
+  have hP := TopCat.Sheaf.stalkCompIso_ihom_sheafCompose_pullback_map_comp_stalkPullbackIso_inv
+    Λ ιC (orientationSheafBoundaryMap k T hf hn) (φ x : C) s
+  have hsp := stalkFunctor_map_orientationSheafBoundaryMap_comp_stalkSpecializes k hf hn
+    (x : (f.halfSpaceModelWithCorners hf).boundary T) (φ x : T)
+    (specializes_of_eq (h.coe_coe_boundarySliceHomeomorph_apply x).symm)
+  refine ModuleCat.hom_ext (LinearMap.ext fun m ↦ ?_)
+  have hBC' := fun w ↦ ConcreteCategory.congr_hom hBC w
+  have hsp' := fun y ↦ ConcreteCategory.congr_hom hsp y
+  have hP' := LinearMap.congr_fun hP m
+  have hA' := ((ConcreteCategory.comp_apply _ _ _).trans (ConcreteCategory.comp_apply _ _ _)).symm.trans
+    (hA.trans (ConcreteCategory.comp_apply _ _ _))
+  have hB' := (ConcreteCategory.comp_apply _ _ _).symm.trans
+    (hB.trans (ConcreteCategory.comp_apply _ _ _))
+  rw [hs]
+  erw [hA', hB']
+  have hBC'' := fun w ↦ (((ConcreteCategory.comp_apply _ _ _).trans
+    (ConcreteCategory.comp_apply _ _ _)).symm.trans (hBC' w)).trans
+      ((ConcreteCategory.comp_apply _ _ _).trans (ConcreteCategory.comp_apply _ _ _))
+  have hsp'' := fun y ↦ (((ConcreteCategory.comp_apply _ _ _).trans
+    (ConcreteCategory.comp_apply _ _ _)).symm.trans (hsp' y)).trans
+      (ConcreteCategory.comp_apply _ _ _)
+  have hP'' := (ConcreteCategory.comp_apply _ _ _).symm.trans (hP'.trans (LinearMap.comp_apply _ _ _))
+  erw [ConcreteCategory.comp_apply, ModuleCat.ihom_map_hom_apply, ModuleCat.ihom_map_hom_apply,
+    hBC'', hP'', hsp'']
+  exact ((ConcreteCategory.comp_apply _ _ _).trans (ConcreteCategory.comp_apply _ _ _)).symm.trans
+    (congrArg (fun q ↦ ModuleCat.Hom.hom q m) (Category.assoc _ _ _))
 
 end IsNormalCoordinate
 
