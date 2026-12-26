@@ -498,7 +498,7 @@ private theorem stalkFunctor_map_pullbackCompIsoOfEq_comp_orientationSheafPullba
   have h4 :=
     TopCat.Sheaf.stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_inv_app_comp_stalkPullbackIso_inv
     (TopCat.ofHom (f.restrictPreimage C)) (TopCat.ofHom (ContinuousMap.subtypeVal C))
-    (TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C))) (TopCat.ofHom f) rfl rfl
+    (TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C))) (TopCat.ofHom f) rfl (by ext; rfl)
     (orientationSheaf k T I) x
   simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc,
     TopCat.Sheaf.stalkPullbackIso_inv_naturality]
