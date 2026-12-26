@@ -1002,6 +1002,41 @@ theorem contMDiffOn_readStable [RiemannianBundle (fun x : M ↦ TangentSpace �
     (contMDiffOn_of_mem_maximalAtlas B.mem_maximalAtlas)).congr fun x _ ↦
     B.stableEquivRange.eq_symm_apply.2 (B.stableEquivRange_readStable_eq_fst x)
 
+/-- The stable coordinate of a box chart is `C¹` at every point of the source of the chart
+`B.q`. -/
+theorem contMDiffAt_readStable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {x : M}
+    (hx : x ∈ B.q.source) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, B.stable) 1 B.readStable x :=
+  (B.contMDiffOn_readStable.of_le one_le_two).contMDiffAt (B.q.open_source.mem_nhds hx)
+
+/-- **The stable coordinate is a submersion.** At a point `B.read y` of the source of the chart,
+the derivative of the stable coordinate is onto the stable space: the stable coordinate of
+`B.read (x, y.2)` is `x` for `x` near `y.1`. The norm on the stable space is any that a
+`RiemannianBundle` instance gives. -/
+theorem surjective_mfderiv_readStable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
+    Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, B.stable) B.readStable (B.read y)) := by
+  set ρ : B.stable → M := fun x ↦ B.read (x, y.2)
+  have hev : ∀ᶠ x in 𝓝 y.1, B.addL (x, y.2) ∈ B.q.target :=
+    ((B.addL.continuous.comp (continuous_id.prodMk continuous_const)).continuousAt.preimage_mem_nhds
+      (B.q.open_target.mem_nhds hy))
+  have hρ : MDifferentiableAt 𝓘(ℝ, B.stable) 𝓘(ℝ, E) ρ y.1 := by
+    have hsymm := (contMDiffOn_symm_of_mem_maximalAtlas B.mem_maximalAtlas_one).contMDiffAt
+      (B.q.open_target.mem_nhds hy)
+    have hlin : ContMDiffAt 𝓘(ℝ, B.stable) 𝓘(ℝ, E) 1 (fun x : B.stable ↦ B.addL (x, y.2)) y.1 :=
+      ((B.addL.contDiff.comp (contDiff_id.prodMk contDiff_const)).contMDiff).contMDiffAt
+    rw [show ρ = B.q.symm ∘ fun x ↦ B.addL (x, y.2) from funext fun x ↦ B.read_def _]
+    exact (hsymm.comp y.1 hlin).mdifferentiableAt one_ne_zero
+  have hR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, B.stable) B.readStable (ρ y.1) :=
+    (B.contMDiffAt_readStable (B.read_mem_source hy)).mdifferentiableAt one_ne_zero
+  have hid : B.readStable ∘ ρ =ᶠ[𝓝 y.1] id := by
+    filter_upwards [hev] with x hx
+    exact B.readStable_read hx
+  intro u
+  refine ⟨mfderiv 𝓘(ℝ, B.stable) 𝓘(ℝ, E) ρ y.1 u, ?_⟩
+  have h := mfderiv_comp_apply_of_eq y.1 hR hρ rfl u
+  rw [hid.mfderiv_eq, mfderiv_id] at h
+  exact h.symm
+
 /-- The unstable coordinate of a point `x` of `M` in a box chart: the vector of the unstable
 subspace at the critical point whose reading in the model space is the part `B.q x - P (B.q x)`
 of the chart value of `x` in the kernel of `P`. -/
@@ -1228,6 +1263,37 @@ theorem eventually_exists_read_zero_eq_of_mem_unstableSet {r₁ : ℝ}
     ⟨ball_subset_closedBall hxφ.1, ball_subset_closedBall hxφ.2⟩
   have h1 : B.readStable x = 0 := hU.fst_eq_zero hK (by rwa [hxread])
   exact ⟨_, hK.2, by rw [← h1, hxread]⟩
+
+/-- **Near a point of the unstable factor, the zeros of the stable coordinate form the unstable
+set.** Let the box chart `B` read its box of radius `r₁` inside its chart, let the points of that
+box whose reading lies in the unstable set of `c` be those on the unstable factor, and let the
+points of the unstable factor of that box lie in the unstable set. Then near `B.read (0, y₀)`,
+with `‖y₀‖ < r₁`, a point has stable coordinate `0` exactly when it lies in the unstable set of
+`c`. -/
+theorem eventually_readStable_eq_zero_iff_mem_unstableSet {r₁ : ℝ}
+    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
+      B.q.target)
+    (hU : B.UnstableSetOnFactor r₁)
+    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
+      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) :
+    ∀ᶠ w in 𝓝 (B.read (0, y₀)),
+      B.readStable w = 0 ↔ w ∈ (negGradientFlow g hf).unstableSet c := by
+  have hr : 0 < r₁ := (norm_nonneg _).trans_lt hy₀
+  have h0 : ((0 : B.stable), y₀) ∈
+      closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
+    ⟨mem_closedBall_self hr.le, mem_closedBall_zero_iff.2 hy₀.le⟩
+  have hball : ball (0 : B.stable) r₁ ×ˢ ball (0 : B.unstable) r₁ ∈ 𝓝 (((0 : B.stable), y₀)) :=
+    (isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_self hr, mem_ball_zero_iff.2 hy₀⟩
+  filter_upwards [B.eventually_exists_read_zero_eq_of_mem_unstableSet hread hU hy₀,
+    B.q.open_source.mem_nhds (B.read_mem_source (hread h0)),
+    B.tendsto_addLEquiv_symm_q_read (hread h0) hball] with w hw hsrc hwb
+  rw [mem_preimage, addLEquiv_symm_q] at hwb
+  refine ⟨fun h1 ↦ ?_, fun hu ↦ ?_⟩
+  · rw [← B.read_readStable_readUnstable hsrc, h1]
+    exact hU' _ (ball_subset_closedBall hwb.2)
+  · obtain ⟨y, hy, rfl⟩ := hw hu
+    exact B.readStable_read (hread ⟨mem_closedBall_self hr.le, hy⟩)
 
 /-- **Near the open stable factor, the stable set is read on it.** Let the box chart `B` read its
 box of radius `r₁` inside its chart, and let the points of that box whose reading lies in the
