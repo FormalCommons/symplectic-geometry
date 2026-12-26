@@ -10,6 +10,8 @@ public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.LinearAlgebra.Complex.LinearIndependent
 import TauCeti.LinearAlgebra.Complex.Module
+import TauCeti.Geometry.Symplectic.Complex.Module.Hom
+import TauCeti.Analysis.InnerProductSpace.GramSchmidt.Ortho
 public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -49,6 +51,14 @@ parameter, never meets these structures.
   carries the inner product of `F` to the Hermitian product, and is bijective.
 * `TauCeti.SymplecticForm.Tames.unitaryNormalizationEquiv`: `Φ` as a real-linear isomorphism
   `F ≃L[ℝ] V`, when `Φ₀` is one and `F` is finite-dimensional.
+* `TauCeti.SymplecticForm.Tames.gramSchmidt_transport`,
+  `TauCeti.SymplecticForm.Tames.gramSchmidtNormed_transport` and
+  `TauCeti.SymplecticForm.Tames.unitaryNormalization_transport`: the process and the unitary
+  normalization commute with a real-linear isomorphism `T : V ≃ₗ[ℝ] W`, which carries `(ω, J)` to
+  the transported pair `(ω.transport T, J.transport T)`. Since `T` is a complex-linear isometry
+  between the two Hermitian products
+  (`TauCeti.SymplecticForm.Tames.hermitianCore_inner_transport_apply`), the first is Tau Ceti's
+  `LinearIsometry.map_gramSchmidt`.
 * `TauCeti.SymplecticForm.Tames.gramSchmidt_of_orthogonal`,
   `TauCeti.SymplecticForm.Tames.gramSchmidtNormed_of_orthonormal`,
   `TauCeti.SymplecticForm.Tames.unitaryNormalization_eq_self_of_orthonormal` and
@@ -207,6 +217,47 @@ theorem gramSchmidtNormed_of_orthonormal (h : ω.Tames J) {f : ι → V}
   rw [gramSchmidtNormed_eq_smul, h.gramSchmidt_of_orthogonal fun i j hij ↦ by simp [hf i j, hij],
     hk, Real.sqrt_one, inv_one, one_smul]
 
+section Transport
+
+variable {W : Type*} [AddCommGroup W] [Module ℝ W]
+
+/-- The complex Gram–Schmidt process commutes with a real-linear isomorphism `T : V ≃ₗ[ℝ] W`:
+for the transported pair `(ω.transport T, J.transport T)`, the process applied to the vectors
+`T (f i)` gives the images under `T` of the outputs for `(ω, J)` and the vectors `f i`. -/
+theorem gramSchmidt_transport (h : ω.Tames J) (T : V ≃ₗ[ℝ] W) (f : ι → V) :
+    (h.transport T).gramSchmidt (fun i ↦ T (f i)) = fun k ↦ T (h.gramSchmidt f k) := by
+  let := J.complexModule
+  let := h.hermitianCore.toNormedAddCommGroup
+  let := InnerProductSpace.ofCore h.hermitianCore.toCore
+  let := (J.transport T).complexModule
+  let := (h.transport T).hermitianCore.toNormedAddCommGroup
+  let := InnerProductSpace.ofCore (h.transport T).hermitianCore.toCore
+  -- `T` is a complex-linear isometry between the two Hermitian products.
+  let L : V →ₗᵢ[ℂ] W :=
+    { toFun := T
+      map_add' := map_add T
+      map_smul' := (J.isComplexLinearMap_transport T).map_complexModule_smul
+      norm_map' := fun v ↦ by
+        rw [norm_eq_sqrt_re_inner (𝕜 := ℂ), norm_eq_sqrt_re_inner (𝕜 := ℂ)]
+        exact congrArg (fun z : ℂ ↦ √z.re) (h.hermitianCore_inner_transport_apply T v v) }
+  rw [gramSchmidt_def, gramSchmidt_def]
+  funext k
+  -- The inner products of `InnerProductSpace.ofCore` are those of the cores, by definition.
+  exact (L.map_gramSchmidt f k).symm
+
+/-- The normalized complex Gram–Schmidt process commutes with a real-linear isomorphism
+`T : V ≃ₗ[ℝ] W`: for the transported pair `(ω.transport T, J.transport T)`, the process applied
+to the vectors `T (f i)` gives the images under `T` of the outputs for `(ω, J)` and the vectors
+`f i`. -/
+theorem gramSchmidtNormed_transport (h : ω.Tames J) (T : V ≃ₗ[ℝ] W) (f : ι → V) :
+    (h.transport T).gramSchmidtNormed (fun i ↦ T (f i)) =
+      fun k ↦ T (h.gramSchmidtNormed f k) := by
+  funext k
+  rw [gramSchmidtNormed_eq_smul, gramSchmidtNormed_eq_smul, gramSchmidt_transport,
+    hermitianCore_inner_transport_apply, map_smul]
+
+end Transport
+
 variable [Fintype ι]
 
 /-- The **unitary normalization** of a real-linear map `Φ₀ : F → V` for a tame pair `(ω, J)`
@@ -258,6 +309,21 @@ theorem unitaryNormalization_I_smul (h : ω.Tames J) (e : OrthonormalBasis ι �
     (Φ₀ : F →ₗ[ℝ] V) (v : F) :
     h.unitaryNormalization e Φ₀ (Complex.I • v) = J (h.unitaryNormalization e Φ₀ v) := by
   rw [unitaryNormalization_smul, J.complexModule_I_smul]
+
+/-- The unitary normalization commutes with a real-linear isomorphism `T : V ≃ₗ[ℝ] W`: for the
+transported pair `(ω.transport T, J.transport T)`, the unitary normalization of `T ∘ Φ₀` is `T`
+after the unitary normalization of `Φ₀` for `(ω, J)`. -/
+theorem unitaryNormalization_transport {W : Type*} [AddCommGroup W] [Module ℝ W]
+    (h : ω.Tames J) (T : V ≃ₗ[ℝ] W) (e : OrthonormalBasis ι ℂ F) (Φ₀ : F →ₗ[ℝ] V) :
+    (h.transport T).unitaryNormalization e ((T : V →ₗ[ℝ] W) ∘ₗ Φ₀) =
+      (T : V →ₗ[ℝ] W) ∘ₗ h.unitaryNormalization e Φ₀ := by
+  let := J.complexModule
+  let := (J.transport T).complexModule
+  ext v
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, unitaryNormalization_apply,
+    map_sum, h.gramSchmidtNormed_transport T fun i ↦ Φ₀ (e i)]
+  exact sum_congr rfl fun k _ ↦
+    ((J.isComplexLinearMap_transport T).map_complexModule_smul _ _).symm
 
 /-- If `Φ₀` is injective and intertwines multiplication by `i` with `J`, its unitary
 normalization carries the inner product of `F` to the Hermitian product of `(ω, J)`. -/
