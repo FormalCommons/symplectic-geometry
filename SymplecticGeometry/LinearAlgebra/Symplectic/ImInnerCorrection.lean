@@ -325,20 +325,9 @@ open Filter Topology
 variable {X : Type*} [TopologicalSpace X] {σ : X → F →L[ℝ] F →L[ℝ] ℝ}
   (h : ∀ x v w, σ x v w + σ x (I • v) (I • w) = 2 * (⟪v, w⟫_ℂ).im) {s : Set X} {x₀ : X}
 
-/-- The operator `Q = imInnerDeviationSq (σ x) (h x)` depends continuously on `x` within `s` at
-`x₀` if `σ` does. -/
-theorem continuousWithinAt_imInnerDeviationSq (hσc : ContinuousWithinAt σ s x₀) :
-    ContinuousWithinAt (fun x ↦ imInnerDeviationSq (σ x) (h x)) s x₀ := by
-  have hK := continuous_imInnerDeviation.continuousAt.comp_continuousWithinAt hσc
-  refine (ContinuousLinearMap.restrictScalarsIsometry ℂ F F ℝ ℝ).isometry.isEmbedding.isInducing
-    |>.continuousWithinAt_iff.2 ?_
-  simp only [Function.comp_def, ContinuousLinearMap.coe_restrictScalarsIsometry,
-    restrictScalars_imInnerDeviationSq]
-  exact (hK.clm_comp hK).neg
-
-/-- If `σ x` is alternating and its part invariant under multiplication by `i` is `Im ⟪·, ·⟫` for
-`x` near `x₀` in `s`, and `σ` is continuous within `s` at `x₀ ∈ s`, then so is the correction
-`x ↦ imInnerCorrection (σ x) (h x)`. -/
+/-- If the part of `σ x` invariant under multiplication by `i` is `Im ⟪·, ·⟫` for every `x`, `σ x`
+is alternating for `x` near `x₀` in `s`, and `σ` is continuous within `s` at `x₀ ∈ s`, then so is
+the correction `x ↦ imInnerCorrection (σ x) (h x)`. -/
 theorem continuousWithinAt_imInnerCorrection (hx₀ : x₀ ∈ s) (hσc : ContinuousWithinAt σ s x₀)
     (hσ : ∀ᶠ x in 𝓝[s] x₀, ∀ v, σ x v v = 0) :
     ContinuousWithinAt (fun x ↦ imInnerCorrection (σ x) (h x)) s x₀ := by
@@ -360,8 +349,9 @@ theorem continuousWithinAt_imInnerCorrection (hx₀ : x₀ ∈ s) (hσc : Contin
   simp only [imInnerCorrection_def]
   exact (hcfc continuousOn_coeffs.1).add ((hcfc continuousOn_coeffs.2).mul hK)
 
-/-- If `σ` is continuous on `s` and `σ x` is alternating, with `i`-invariant part `Im ⟪·, ·⟫`, for
-every `x ∈ s`, then `x ↦ imInnerCorrection (σ x) (h x)` is continuous on `s`. -/
+/-- If the `i`-invariant part of `σ x` is `Im ⟪·, ·⟫` for every `x`, `σ x` is alternating for every
+`x ∈ s`, and `σ` is continuous on `s`, then `x ↦ imInnerCorrection (σ x) (h x)` is continuous on
+`s`. -/
 theorem continuousOn_imInnerCorrection (hσc : ContinuousOn σ s) (hσ : ∀ x ∈ s, ∀ v, σ x v v = 0) :
     ContinuousOn (fun x ↦ imInnerCorrection (σ x) (h x)) s := fun x hx ↦
   continuousWithinAt_imInnerCorrection h hx (hσc x hx) (eventually_nhdsWithin_of_forall hσ)
