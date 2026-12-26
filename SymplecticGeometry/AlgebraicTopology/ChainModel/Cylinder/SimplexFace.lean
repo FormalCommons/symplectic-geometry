@@ -247,7 +247,7 @@ theorem cylinderFaceIntervalSimplexIso_idxIso_atOne
     {τ : Face (simplex.{u} n).triangulation.K} (ht : t.val = atOne τ) :
     (cylinderFaceIntervalSimplexIso V).idxIso t =
       atOne (Iso.faceOrderIso (simplexFaceIso n V) (simplexFaceVertexIso V).toEquiv
-        (simplex_e_symm_simplexFaceIso_val V)
+        (realizes_simplexFaceIso V)
           (facePreimage τ.val (atOne_le_interval_iff.mp (ht ▸ t.property)))) := by
   have hτ := atOne_le_interval_iff.mp (ht ▸ t.property)
   have h : (cylinderFaceIntervalIso (simplex.{u} n) V).idxIso t =

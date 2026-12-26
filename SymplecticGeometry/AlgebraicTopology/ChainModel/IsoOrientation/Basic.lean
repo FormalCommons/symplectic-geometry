@@ -311,8 +311,7 @@ section VertexMap
 open PreAbstractSimplicialComplex AbstractSimplicialComplex
 
 variable (e : X ⟶ Y) {φ : X.triangulation.ι ↪ Y.triangulation.ι}
-  (hφ : ∀ x, (Y.triangulation.e.symm (e x)).val =
-    Finsupp.mapDomain φ (X.triangulation.e.symm x).val)
+  (hφ : X.triangulation.Realizes Y.triangulation φ e)
 
 include hφ
 
@@ -328,7 +327,8 @@ private theorem realizationPolyhedronPairIso_hom_comp_closedStratumPairHom {s : 
   rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
     closedStratumPairHom_fst_apply, realizationPolyhedronPairIso_hom_fst_apply,
     realizationPolyhedronPairIsoOfDimEq_hom_fst_apply,
-    coe_realizationPolyhedronPairMap_fst_apply, OrderedTriangulation.coord_apply, hφ,
+    coe_realizationPolyhedronPairMap_fst_apply, OrderedTriangulation.coord_apply,
+    OrderedTriangulation.realizes_iff.mp hφ,
     Homeomorph.symm_apply_apply, OrderedTriangulation.coord_e_apply,
     SimplicialMap.realizationMap_val, coe_vertexSimplicialMap]
 
@@ -383,7 +383,7 @@ theorem orientationEquiv_stdSimplexCongr_stdSimplexOrientation (e : ι ≃o κ)
   subst h
   refine Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
   refine (toFinsetFinsupp_orientationEquiv_apply _ (φ := e.toEquiv.toEmbedding)
-    (e_symm_stdSimplexCongr_apply_val e.toEquiv)
+    (realizes_stdSimplexCongr e.toEquiv)
     (fun _ _ ↦ e.strictMono.strictMonoOn _) _ _).trans ?_
   rw [toFinsetFinsupp_stdSimplexOrientation, toFinsetFinsupp_stdSimplexOrientation,
     Finsupp.mapDomain_single, coe_coe_stdSimplexCongr_idxIso_apply]
@@ -398,8 +398,7 @@ read in `X` by `PLCell.faceOrientationEquiv`, moves on functions on finite sets 
 coefficient of each face `σ` to the face `σ.map ψ`. -/
 theorem toFinsetFinsupp_faceOrientationEquiv_orientationEquiv_symm_apply {r : X.Idx}
     (e : X.face r ⟶ Y) {φ : (X.face r).triangulation.ι ↪ Y.triangulation.ι}
-    (hφ : ∀ x, (Y.triangulation.e.symm (e x)).val =
-      Finsupp.mapDomain φ ((X.face r).triangulation.e.symm x).val)
+    (hφ : (X.face r).triangulation.Realizes Y.triangulation φ e)
     (hmono : StrictMono φ) {ψ : Y.triangulation.ι ↪ X.triangulation.ι}
     (hψ : φ.trans ψ = X.faceVertexEmb r) {u : (X.face r).Idx} {t : Y.Idx}
     (h : e.idxIso u = t) (y : Y.orientation t) :
@@ -497,7 +496,7 @@ theorem orientationEquiv_faceTopIso (X : PLCell.{u}) (t : (X.face ⊤).Idx) :
   refine LinearEquiv.ext fun z ↦ Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
   rw [toFinsetFinsupp_faceOrientationEquiv,
     Iso.toFinsetFinsupp_orientationEquiv_apply _ (φ := X.faceVertexEmb ⊤)
-      (fun x ↦ by rw [coe_faceTopIso, face_e_symm_val])
+      (OrderedTriangulation.realizes_iff.mpr fun x ↦ by rw [coe_faceTopIso, face_e_symm_val])
       (fun _ _ ↦ strictMono_faceVertexEmb.strictMonoOn _)]
 
 /-- The transport of orientation modules along the isomorphism `X.faceFaceIso s t` from the face
@@ -518,7 +517,7 @@ theorem orientationEquiv_faceFaceIso_trans_faceOrientationEquiv (X : PLCell.{u})
   rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     toFinsetFinsupp_faceOrientationEquiv_faceOrientationEquiv_eq_mapDomain_faceFaceVertexEmb]
   exact (toFinsetFinsupp_faceOrientationEquiv _).trans <| congrArg (Finsupp.mapDomain _) <|
-    Iso.toFinsetFinsupp_orientationEquiv_apply _ (face_e_symm_faceFaceIso_val X s t)
+    Iso.toFinsetFinsupp_orientationEquiv_apply _ (realizes_faceFaceIso X s t)
       (fun _ _ ↦ (strictMono_faceFaceVertexEmb X s t).strictMonoOn _) _ z
 
 /-! ### Transport along the faces of products -/
@@ -554,7 +553,7 @@ theorem faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_t
   have hw := toFinsetFinsupp_faceOrientationEquiv (X := Y) (s := t) (t := b) w
   refine Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective
     ((Iso.toFinsetFinsupp_faceOrientationEquiv_orientationEquiv_symm_apply (faceProdIso X Y s t)
-      prod_e_symm_faceProdIso_val (strictMono_faceProdVertexEmb X Y s t)
+      (realizes_faceProdIso X Y s t) (strictMono_faceProdVertexEmb X Y s t)
       (faceProdVertexEmb_trans_faceVertexEmb X Y s t) _ _).trans (Eq.trans ?_
         (toFinsetFinsupp_orientationProd_tmul _ _).symm)))
   rw [toFinsetFinsupp_orientationProd_tmul, hz, hw]

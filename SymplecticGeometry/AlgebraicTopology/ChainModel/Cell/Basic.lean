@@ -814,14 +814,13 @@ theorem faceFaceIso_apply_coe (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
     (x : (X.face s).face t) : (X.faceFaceIso s t x).val = x.val.val :=
   (rfl)
 
-/-- The isomorphism from the face at `t` of the face of `X` at `s` to the face of `X` at `t.val`
-is the realization of the map of vertices `faceFaceVertexEmb`: the barycentric coordinates of
-the image of a point are those of the point, pushed forward along `faceFaceVertexEmb`. -/
-theorem face_e_symm_faceFaceIso_val (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
-    (x : (X.face s).face t) :
-    ((X.face t.val).triangulation.e.symm (X.faceFaceIso s t x)).val =
-      Finsupp.mapDomain (X.faceFaceVertexEmb s t)
-        (((X.face s).face t).triangulation.e.symm x).val := by
+/-- The map of vertices `faceFaceVertexEmb` realizes the isomorphism from the face at `t` of the
+face of `X` at `s` to the face of `X` at `t.val`: the barycentric coordinates of the image of a
+point are those of the point, pushed forward along `faceFaceVertexEmb`. -/
+theorem realizes_faceFaceIso (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
+    ((X.face s).face t).triangulation.Realizes (X.face t.val).triangulation
+      (X.faceFaceVertexEmb s t) (X.faceFaceIso s t) := by
+  refine OrderedTriangulation.realizes_iff.mpr fun x => ?_
   apply Finsupp.mapDomain_injective (X.faceVertexEmb t.val).injective
   rw [face_e_symm_val, faceFaceIso_apply_coe, ← face_e_symm_val (X := X) (s := s),
     ← face_e_symm_val (X := X.face s) (s := t), ← Finsupp.mapDomain_comp,

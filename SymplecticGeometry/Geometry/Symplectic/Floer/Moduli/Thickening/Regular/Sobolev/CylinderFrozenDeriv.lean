@@ -58,6 +58,9 @@ variation of `x` is a covariant one, which depends on the connection. This file 
   `z ↦ x.cylinderFrozenDeriv i z cov (ξ z)` is continuous into `TM` along any section `ξ` that
   is continuous into `TM`, by `CovariantDerivative.continuous_family_apply` applied to the joint
   smoothness above;
+* `ThickenedTrajectory.contMDiff_cylinderFrozenDeriv_apply`: likewise, for a `C^k` connection
+  with `k ≤ ∞`, the same map is `C^k` into `TM` along any section that is `C^k` into `TM`, by
+  `CovariantDerivative.contMDiff_family_apply`;
 * `ThickenedTrajectory.alongCurve_cylinderFrozen_variation`: along a variation `v` of `x`, the
   covariant derivative at `τ = 0` of `P_τ (1, 0) + J_x (P_τ (0, 1))`, `P_τ` the sum of the
   perturbation terms of the vectors `v.e τ α` at the map `v.u τ`, is `cylinderFrozenDeriv`
@@ -317,6 +320,27 @@ theorem continuous_cylinderFrozenDeriv_apply
   simp only [cylinderFrozenDeriv_def]
   exact cov.continuous_family_apply
     ((x.contMDiff_uncurry_cylinderFrozenField i x.e).of_le (by simp)) hξ
+
+/-- **Smoothness of the covariant derivative of the frozen perturbation field along a section.**
+Let `cov` be a `C^k` connection on `TM`, for some `k ≤ ∞`, and `ξ z` a tangent vector of `M` at
+the point `x.u (x.domain.cylinderPoint i z)` for each `z`, depending `C^k` on `z` as a map into
+the tangent bundle. Then `z ↦ x.cylinderFrozenDeriv i z cov (ξ z)` is `C^k`, as a map into the
+tangent bundle. It is `CovariantDerivative.contMDiff_family_apply` for the family of fields
+`x.cylinderFrozenField i z x.e`, which is smooth in `(z, y)`
+(`contMDiff_uncurry_cylinderFrozenField`). -/
+theorem contMDiff_cylinderFrozenDeriv_apply {k : WithTop ℕ∞} [ENat.LEInfty k]
+    (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
+    [CovariantDerivative.ContMDiffCovariantDerivative cov k]
+    {ξ : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
+    (hξ : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent k
+      fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), ξ z⟩ : TangentBundle I M)) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent k
+      fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), x.cylinderFrozenDeriv i z cov (ξ z)⟩ :
+        TangentBundle I M) := by
+  lift k to ℕ∞ using ENat.LEInfty.ne_top k
+  simp only [cylinderFrozenDeriv_def]
+  exact cov.contMDiff_family_apply
+    ((x.contMDiff_uncurry_cylinderFrozenField i x.e).of_le (mod_cast le_top)) hξ
 
 variable {x}
 
