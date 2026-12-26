@@ -13,7 +13,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Lipschitz bounds from `C¹` regularity
 
-Two Lipschitz bounds for `C¹` maps between real normed spaces.
+Three Lipschitz bounds for `C¹` maps.
 
 A `C^n` self-map `g` (`n ≠ 0`) of a real normed space that is the identity off a compact set is
 Lipschitz: `g - id` is `C^n` with compact support, so Mathlib's
@@ -25,6 +25,11 @@ derivative and compactness of a closed ball of `F` make that partial derivative 
 slab around the axis, and the mean value inequality makes `y ↦ f (x, y)` Lipschitz there with a
 small constant.
 
+Over `ℝ` or `ℂ`, a map that is `C¹` at every point of a compact set is Lipschitz on it: Mathlib's
+`ContDiffAt.exists_lipschitzOnWith` makes it Lipschitz near each point, and
+`LocallyLipschitzOn.exists_lipschitzOnWith_of_compact` concludes. Unlike Mathlib's
+`ContDiffOn.exists_lipschitzOnWith`, this asks for no convexity of the set.
+
 ## Main results
 
 * `ContDiff.exists_lipschitzWith_of_forall_notMem_eq_self`: a `C^n` self-map that is the identity
@@ -32,6 +37,8 @@ small constant.
 * `ContDiffOn.exists_lipschitzOnWith_snd_of_apply_zero_eq_zero`: a `C¹` map that vanishes on the
   axis `{0} × F` is, for every `η > 0`, `η`-Lipschitz in `y` on `closedBall 0 r` for every
   small enough `x`.
+* `IsCompact.exists_lipschitzOnWith_of_contDiffAt`: a map that is `C¹` at every point of a
+  compact set is Lipschitz on it.
 
 ## Implementation notes
 
@@ -102,5 +109,20 @@ theorem ContDiffOn.exists_lipschitzOnWith_snd_of_apply_zero_eq_zero [ProperSpace
   have hK := hρK (y := x) (by rw [dist_zero_right]; linarith [half_lt_self hρ])
   exact (convex_closedBall (0 : F) r).lipschitzOnWith_of_nnNorm_hasFDerivWithin_le
     (fun y hy ↦ (hslice (x, y) (hK y hy).1).hasFDerivWithinAt) fun y hy ↦ (hK y hy).2.le
+
+section RCLike
+
+variable {𝕂 E' F' : Type*} [RCLike 𝕂] [NormedAddCommGroup E'] [NormedSpace 𝕂 E']
+  [NormedAddCommGroup F'] [NormedSpace 𝕂 F']
+
+/-- Over `ℝ` or `ℂ`, a map that is `C¹` at every point of a compact set `K` is Lipschitz on
+`K`. -/
+theorem IsCompact.exists_lipschitzOnWith_of_contDiffAt {f : E' → F'} {K : Set E'}
+    (hK : IsCompact K) (hf : ∀ y ∈ K, ContDiffAt 𝕂 1 f y) : ∃ L, LipschitzOnWith L f K :=
+  LocallyLipschitzOn.exists_lipschitzOnWith_of_compact hK fun y hy ↦ by
+    obtain ⟨L, t, ht, h⟩ := (hf y hy).exists_lipschitzOnWith
+    exact ⟨L, t, mem_nhdsWithin_of_mem_nhds ht, h⟩
+
+end RCLike
 
 end

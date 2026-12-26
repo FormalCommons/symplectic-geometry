@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Lipschitz
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
@@ -24,6 +25,20 @@ norm:
 `‖D²(g ∘ f)(x)‖ ≤ ‖D²g(f x)‖ ‖Df(x)‖² + ‖Dg(f x)‖ ‖D²f(x)‖`
 
 (`SymplecticGeometry.norm_fderiv_fderiv_comp_le`).
+
+Two composites `T ∘ G₁` and `T ∘ G₀` with the same outer map are compared the same way: writing
+`DT(G₁ x) DG₁ - DT(G₀ x) DG₀` and the difference of the two second-order chain rules as sums in
+which one factor changes at a time bounds the differences of their first and second derivatives
+at `x` by the differences of `DT`, `D²T` between `G₁ x` and `G₀ x` and of the derivatives of `G₁`
+and `G₀` (`SymplecticGeometry.norm_fderiv_comp_sub_fderiv_comp_le`,
+`SymplecticGeometry.norm_fderiv_fderiv_comp_sub_fderiv_fderiv_comp_le`). Over `ℝ` or `ℂ`, when
+`T` is `C³` at every point of a compact set `K` containing `G₀ x` and `G₁ x`, the map `T` and its
+first two derivatives are bounded and Lipschitz on `K`
+(`IsCompact.exists_lipschitzOnWith_of_contDiffAt`), and this gives a constant `C`, depending only
+on `T`, `K` and a bound `B` on `DG₀`, `DG₁` and `D²G₁` at `x`, for which the differences of the
+two composites at `x` and of their first two derivatives have norms with sum at most
+`C (‖G₁ x - G₀ x‖ + ‖DG₁(x) - DG₀(x)‖ + ‖D²G₁(x) - D²G₀(x)‖)`
+(`SymplecticGeometry.exists_norm_comp_sub_comp_add_le`).
 
 For a function `H : 𝕜 × 𝕜 → G` of two coordinates and `φ : E → 𝕜 × 𝕜`, the bounds are taken
 component by component instead: if the first derivatives of `φ.1` and `φ.2` at `x` have norms
@@ -98,6 +113,78 @@ theorem norm_fderiv_fderiv_comp_le {g : F → G} {f : E → F} (hg : ContDiffAt 
         ‖fderiv 𝕜 g (f x)‖ * ‖fderiv 𝕜 (fderiv 𝕜 f) x v w‖ := add_le_add h3 h4
     _ ≤ ‖fderiv 𝕜 (fderiv 𝕜 g) (f x)‖ * (‖fderiv 𝕜 f x‖ * ‖v‖) * (‖fderiv 𝕜 f x‖ * ‖w‖) +
         ‖fderiv 𝕜 g (f x)‖ * (‖fderiv 𝕜 (fderiv 𝕜 f) x‖ * ‖v‖ * ‖w‖) := by gcongr
+    _ = _ := by ring
+
+/-- **The derivatives of two composites with the same outer map.** For `T` differentiable at
+`G₀ x` and `G₁ x`, and `G₀`, `G₁` differentiable at `x`, the derivatives of `T ∘ G₁` and
+`T ∘ G₀` at `x` differ in norm by at most
+`‖DT(G₁ x) - DT(G₀ x)‖ ‖DG₁(x)‖ + ‖DT(G₀ x)‖ ‖DG₁(x) - DG₀(x)‖`. -/
+theorem norm_fderiv_comp_sub_fderiv_comp_le {T : F → G} {G₀ G₁ : E → F}
+    (hT₀ : DifferentiableAt 𝕜 T (G₀ x)) (hT₁ : DifferentiableAt 𝕜 T (G₁ x))
+    (h₀ : DifferentiableAt 𝕜 G₀ x) (h₁ : DifferentiableAt 𝕜 G₁ x) :
+    ‖fderiv 𝕜 (T ∘ G₁) x - fderiv 𝕜 (T ∘ G₀) x‖ ≤
+      ‖fderiv 𝕜 T (G₁ x) - fderiv 𝕜 T (G₀ x)‖ * ‖fderiv 𝕜 G₁ x‖ +
+        ‖fderiv 𝕜 T (G₀ x)‖ * ‖fderiv 𝕜 G₁ x - fderiv 𝕜 G₀ x‖ := by
+  rw [fderiv_comp x hT₁ h₁, fderiv_comp x hT₀ h₀, ← sub_add_sub_cancel _
+    (fderiv 𝕜 T (G₀ x) ∘L fderiv 𝕜 G₁ x), ← ContinuousLinearMap.sub_comp,
+    ← ContinuousLinearMap.comp_sub]
+  exact norm_add_le_of_le (ContinuousLinearMap.opNorm_comp_le _ _)
+    (ContinuousLinearMap.opNorm_comp_le _ _)
+
+/-- **The second derivatives of two composites with the same outer map.** For `T` `C²` at `G₀ x`
+and `G₁ x`, and `G₀`, `G₁` `C²` at `x`, the second derivatives of `T ∘ G₁` and `T ∘ G₀` at `x`
+differ in norm by at most
+`‖D²T(G₁ x) - D²T(G₀ x)‖ ‖DG₁‖² + ‖D²T(G₀ x)‖ (‖DG₁‖ + ‖DG₀‖) ‖DG₁ - DG₀‖ +
+‖DT(G₁ x) - DT(G₀ x)‖ ‖D²G₁‖ + ‖DT(G₀ x)‖ ‖D²G₁ - D²G₀‖`, the derivatives of `G₀` and `G₁`
+being taken at `x`. -/
+theorem norm_fderiv_fderiv_comp_sub_fderiv_fderiv_comp_le {T : F → G} {G₀ G₁ : E → F}
+    (hT₀ : ContDiffAt 𝕜 2 T (G₀ x)) (hT₁ : ContDiffAt 𝕜 2 T (G₁ x))
+    (h₀ : ContDiffAt 𝕜 2 G₀ x) (h₁ : ContDiffAt 𝕜 2 G₁ x) :
+    ‖fderiv 𝕜 (fderiv 𝕜 (T ∘ G₁)) x - fderiv 𝕜 (fderiv 𝕜 (T ∘ G₀)) x‖ ≤
+      ‖fderiv 𝕜 (fderiv 𝕜 T) (G₁ x) - fderiv 𝕜 (fderiv 𝕜 T) (G₀ x)‖ * ‖fderiv 𝕜 G₁ x‖ ^ 2 +
+        ‖fderiv 𝕜 (fderiv 𝕜 T) (G₀ x)‖ * (‖fderiv 𝕜 G₁ x‖ + ‖fderiv 𝕜 G₀ x‖) *
+          ‖fderiv 𝕜 G₁ x - fderiv 𝕜 G₀ x‖ +
+        ‖fderiv 𝕜 T (G₁ x) - fderiv 𝕜 T (G₀ x)‖ * ‖fderiv 𝕜 (fderiv 𝕜 G₁) x‖ +
+        ‖fderiv 𝕜 T (G₀ x)‖ * ‖fderiv 𝕜 (fderiv 𝕜 G₁) x - fderiv 𝕜 (fderiv 𝕜 G₀) x‖ := by
+  refine ContinuousLinearMap.opNorm_le_bound₂ _ (by positivity) fun v w ↦ ?_
+  rw [sub_apply, sub_apply, TauCeti.fderiv_fderiv_comp_apply hT₁ h₁,
+    TauCeti.fderiv_fderiv_comp_apply hT₀ h₀]
+  set A₁ := fderiv 𝕜 (fderiv 𝕜 T) (G₁ x)
+  set A₀ := fderiv 𝕜 (fderiv 𝕜 T) (G₀ x)
+  set L₁ := fderiv 𝕜 T (G₁ x)
+  set L₀ := fderiv 𝕜 T (G₀ x)
+  set D₁ := fderiv 𝕜 G₁ x
+  set D₀ := fderiv 𝕜 G₀ x
+  set S₁ := fderiv 𝕜 (fderiv 𝕜 G₁) x
+  set S₀ := fderiv 𝕜 (fderiv 𝕜 G₀) x
+  -- Change one factor at a time.
+  have key : A₁ (D₁ v) (D₁ w) + L₁ (S₁ v w) - (A₀ (D₀ v) (D₀ w) + L₀ (S₀ v w)) =
+      (A₁ - A₀) (D₁ v) (D₁ w) + A₀ ((D₁ - D₀) v) (D₁ w) + A₀ (D₀ v) ((D₁ - D₀) w) +
+        (L₁ - L₀) (S₁ v w) + L₀ ((S₁ - S₀) v w) := by
+    simp only [sub_apply, map_sub]
+    abel
+  rw [key]
+  have e1 := (A₁ - A₀).le_opNorm₂ (D₁ v) (D₁ w)
+  have e2 := A₀.le_opNorm₂ ((D₁ - D₀) v) (D₁ w)
+  have e3 := A₀.le_opNorm₂ (D₀ v) ((D₁ - D₀) w)
+  have e4 := (L₁ - L₀).le_opNorm (S₁ v w)
+  have e5 := L₀.le_opNorm ((S₁ - S₀) v w)
+  have f1 := D₁.le_opNorm v
+  have f2 := D₁.le_opNorm w
+  have f3 := D₀.le_opNorm v
+  have f4 := (D₁ - D₀).le_opNorm v
+  have f5 := (D₁ - D₀).le_opNorm w
+  have f6 := S₁.le_opNorm₂ v w
+  have f7 := (S₁ - S₀).le_opNorm₂ v w
+  calc _ ≤ ‖A₁ - A₀‖ * ‖D₁ v‖ * ‖D₁ w‖ + ‖A₀‖ * ‖(D₁ - D₀) v‖ * ‖D₁ w‖ +
+        ‖A₀‖ * ‖D₀ v‖ * ‖(D₁ - D₀) w‖ + ‖L₁ - L₀‖ * ‖S₁ v w‖ + ‖L₀‖ * ‖(S₁ - S₀) v w‖ :=
+        norm_add_le_of_le (norm_add_le_of_le (norm_add_le_of_le (norm_add_le_of_le e1 e2) e3)
+          e4) e5
+    _ ≤ ‖A₁ - A₀‖ * (‖D₁‖ * ‖v‖) * (‖D₁‖ * ‖w‖) +
+        ‖A₀‖ * (‖D₁ - D₀‖ * ‖v‖) * (‖D₁‖ * ‖w‖) +
+        ‖A₀‖ * (‖D₀‖ * ‖v‖) * (‖D₁ - D₀‖ * ‖w‖) + ‖L₁ - L₀‖ * (‖S₁‖ * ‖v‖ * ‖w‖) +
+        ‖L₀‖ * (‖S₁ - S₀‖ * ‖v‖ * ‖w‖) := by
+        gcongr
     _ = _ := by ring
 
 /-- **The derivative of a function of two coordinates.** Let `φ : E → 𝕜 × 𝕜` be differentiable
@@ -299,6 +386,71 @@ theorem ker_fderiv_fderiv_comp_of_fderiv_eq_zero {f : E → G} {φ : F → E} {b
     rwa [TauCeti.fderiv_fderiv_comp_apply_of_fderiv_eq_zero hf hφ hc] at this
   · rw [TauCeti.fderiv_fderiv_comp_apply_of_fderiv_eq_zero hf hφ hc, hv,
       zero_apply, zero_apply]
+
+section RCLike
+
+variable {𝕂 E' F' G' : Type*} [RCLike 𝕂] [NormedAddCommGroup E'] [NormedSpace 𝕂 E']
+  [NormedAddCommGroup F'] [NormedSpace 𝕂 F'] [NormedAddCommGroup G'] [NormedSpace 𝕂 G']
+
+/-- **Two composites with the same outer map, up to second order.** Over `ℝ` or `ℂ`, let
+`T : F' → G'` be `C³` at every point of a compact set `K`. For every `B` there is `C` such that,
+whenever `G₀` and `G₁` are `C²` at `x` and send `x` into `K`, with `‖DG₀(x)‖ ≤ B`, `‖DG₁(x)‖ ≤ B`
+and `‖D²G₁(x)‖ ≤ B`, the differences of `T ∘ G₁` and `T ∘ G₀` at `x` and of their first and
+second derivatives there have norms whose sum is at most `C` times
+`‖G₁ x - G₀ x‖ + ‖DG₁(x) - DG₀(x)‖ + ‖D²G₁(x) - D²G₀(x)‖`. -/
+theorem exists_norm_comp_sub_comp_add_le {T : F' → G'} {K : Set F'} (hK : IsCompact K)
+    (hT : ∀ y ∈ K, ContDiffAt 𝕂 3 T y) (B : ℝ) :
+    ∃ C, ∀ (x : E') (G₀ G₁ : E' → F'), ContDiffAt 𝕂 2 G₀ x → ContDiffAt 𝕂 2 G₁ x →
+      G₀ x ∈ K → G₁ x ∈ K → ‖fderiv 𝕂 G₀ x‖ ≤ B → ‖fderiv 𝕂 G₁ x‖ ≤ B →
+      ‖fderiv 𝕂 (fderiv 𝕂 G₁) x‖ ≤ B →
+      ‖T (G₁ x) - T (G₀ x)‖ + ‖fderiv 𝕂 (T ∘ G₁) x - fderiv 𝕂 (T ∘ G₀) x‖ +
+          ‖fderiv 𝕂 (fderiv 𝕂 (T ∘ G₁)) x - fderiv 𝕂 (fderiv 𝕂 (T ∘ G₀)) x‖ ≤
+        C * (‖G₁ x - G₀ x‖ + ‖fderiv 𝕂 G₁ x - fderiv 𝕂 G₀ x‖ +
+          ‖fderiv 𝕂 (fderiv 𝕂 G₁) x - fderiv 𝕂 (fderiv 𝕂 G₀) x‖) := by
+  have hT1 (y) (hy : y ∈ K) : ContDiffAt 𝕂 2 (fderiv 𝕂 T) y := (hT y hy).fderiv_right le_rfl
+  have hT2 (y) (hy : y ∈ K) : ContDiffAt 𝕂 1 (fderiv 𝕂 (fderiv 𝕂 T)) y :=
+    (hT1 y hy).fderiv_right le_rfl
+  obtain ⟨L₀, hL₀⟩ := hK.exists_lipschitzOnWith_of_contDiffAt fun y hy ↦
+    (hT y hy).of_le (by norm_num)
+  obtain ⟨L₁, hL₁⟩ := hK.exists_lipschitzOnWith_of_contDiffAt fun y hy ↦
+    (hT1 y hy).of_le (by norm_num)
+  obtain ⟨L₂, hL₂⟩ := hK.exists_lipschitzOnWith_of_contDiffAt hT2
+  obtain ⟨M₁, hM₁⟩ := hK.exists_bound_of_continuousOn (f := fderiv 𝕂 T) fun y hy ↦
+    (hT1 y hy).continuousAt.continuousWithinAt
+  obtain ⟨M₂, hM₂⟩ := hK.exists_bound_of_continuousOn (f := fderiv 𝕂 (fderiv 𝕂 T)) fun y hy ↦
+    (hT2 y hy).continuousAt.continuousWithinAt
+  refine ⟨L₀ + 2 * L₁ * B + L₂ * B ^ 2 + 2 * M₁ + 2 * M₂ * B,
+    fun x G₀ G₁ h₀ h₁ hx₀ hx₁ hD₀ hD₁ hS₁ ↦ ?_⟩
+  have hB : 0 ≤ B := (norm_nonneg _).trans hD₀
+  have hM₁0 : 0 ≤ M₁ := (norm_nonneg _).trans (hM₁ _ hx₀)
+  have hM₂0 : 0 ≤ M₂ := (norm_nonneg _).trans (hM₂ _ hx₀)
+  have z := hL₀.dist_le_mul _ hx₁ _ hx₀
+  have l1 := hL₁.dist_le_mul _ hx₁ _ hx₀
+  have l2 := hL₂.dist_le_mul _ hx₁ _ hx₀
+  simp only [dist_eq_norm] at z l1 l2
+  have d1 := norm_fderiv_comp_sub_fderiv_comp_le ((hT _ hx₀).differentiableAt (by norm_num))
+    ((hT _ hx₁).differentiableAt (by norm_num)) (h₀.differentiableAt (by norm_num))
+    (h₁.differentiableAt (by norm_num))
+  have d2 := norm_fderiv_fderiv_comp_sub_fderiv_fderiv_comp_le ((hT _ hx₀).of_le (by norm_num))
+    ((hT _ hx₁).of_le (by norm_num)) h₀ h₁
+  have ha := norm_nonneg (G₁ x - G₀ x)
+  have hb := norm_nonneg (fderiv 𝕂 G₁ x - fderiv 𝕂 G₀ x)
+  have hc := norm_nonneg (fderiv 𝕂 (fderiv 𝕂 G₁) x - fderiv 𝕂 (fderiv 𝕂 G₀) x)
+  set a := ‖G₁ x - G₀ x‖
+  set b := ‖fderiv 𝕂 G₁ x - fderiv 𝕂 G₀ x‖
+  set c := ‖fderiv 𝕂 (fderiv 𝕂 G₁) x - fderiv 𝕂 (fderiv 𝕂 G₀) x‖
+  have m1 := hM₁ _ hx₀
+  have m2 := hM₂ _ hx₀
+  have d1' : ‖fderiv 𝕂 (T ∘ G₁) x - fderiv 𝕂 (T ∘ G₀) x‖ ≤ L₁ * a * B + M₁ * b :=
+    d1.trans (by gcongr)
+  have d2' : ‖fderiv 𝕂 (fderiv 𝕂 (T ∘ G₁)) x - fderiv 𝕂 (fderiv 𝕂 (T ∘ G₀)) x‖ ≤
+      L₂ * a * B ^ 2 + M₂ * (B + B) * b + L₁ * a * B + M₁ * c :=
+    d2.trans (by gcongr)
+  have : 0 ≤ (2 * M₁ + 2 * M₂ * B) * a + (L₀ + 2 * L₁ * B + L₂ * B ^ 2 + M₁) * b +
+      (L₀ + 2 * L₁ * B + L₂ * B ^ 2 + M₁ + 2 * M₂ * B) * c := by positivity
+  linarith
+
+end RCLike
 
 end SymplecticGeometry
 
