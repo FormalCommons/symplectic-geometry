@@ -71,6 +71,8 @@ level found here leaves that identity unchanged.
 
 ## Main results
 
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff`: the placements
+  for the levels of `S` read along a subsequence are those of `S` at the steps of the subsequence.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.map`: a placement through one map
   of levels is a placement through another that keeps the points, the parent relation and the
   spheres.
@@ -231,6 +233,18 @@ theorem IsLevelOrNeckLimit.comp (h : S.IsLevelOrNeckLimit T U f φ Y v) {χ : �
   · exact .inl ⟨i, q, hq, hi.comp hχ, hv⟩
   · exact .inr (.inl ⟨hn.comp hχ, hv⟩)
   · exact .inr (.inr ⟨i, j, hij, hp, hw, hi.comp hχ, hj.comp hχ, hv₁, hv₂⟩)
+
+/-- **Placements for the levels read along a subsequence.** Points placed by the levels
+`S.compStrictMono hχ hP` read along `χ`, at the steps `φ n`, are the points placed by `S` at the
+steps `χ (φ n)`. -/
+theorem isLevelOrNeckLimit_compStrictMono_iff {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w) :
+    (S.compStrictMono hχ hP).IsLevelOrNeckLimit T U f φ (Y ∘ χ) v ↔
+      S.IsLevelOrNeckLimit T U f (χ ∘ φ) Y v := by
+  refine (isLevelOrNeckLimit_iff (S := S.compStrictMono hχ hP) (f := f)).trans
+    (Iff.trans ?_ isLevelOrNeckLimit_iff.symm)
+  simp only [levelCoord_compStrictMono, compStrictMono_Z,
+    compStrictMono_toBubbleLevelTree, Function.comp_apply]
 
 /-- **A placement through one map of levels is a placement through another.** Let `f'` send the
 levels of `S` to those of a tree `T'` with spheres `U'`, keeping the points of the levels other

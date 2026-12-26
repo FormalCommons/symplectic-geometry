@@ -49,8 +49,6 @@ composed centres of a level whose root converges to `z` tend to `z`
 
 ## Main results
 
-* `TauCeti.SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff`: the placements
-  for the levels of `S` read along a subsequence are those of `S` at the steps of the subsequence;
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_mem_Z`:
   the three cases for a bubbling point of a chart limit read through any Möbius chart;
 * `exists_pos_forall_exists_strictMono_comp_level_of_mem_Z`: the same along a further
@@ -69,7 +67,8 @@ The step along a subsequence applies the first result to the limit and the tree 
 subsequence (`SymplecticGeometry.Floer.ChartBubbleTreeLimit.compStrictMono`,
 `TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`), whose readings at a level are those of
 the tree at the steps of the subsequence
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff`).
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff`,
+`BubbleTreeLevel.lean`).
 
 ## References
 
@@ -83,31 +82,6 @@ open Filter Function Metric OnePoint Set Topology TauCeti NodalGluing
 open Complex (equivRealProdCLM)
 open SymplecticGeometry (IsConvergentRoot)
 open scoped Manifold TauCeti.ComplexManifold
-
-namespace TauCeti.SmoothTwoForm.BubbleTreeLevels
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I (⊤ : ℕ∞) M] {F : Type*} [NormedAddCommGroup F] {ω : SmoothTwoForm I M}
-  {Ks Kt : ℕ → ℝ × ℝ → M → ℝ} {J₀ : SmoothAlmostComplexStructure I M} {e : M → F}
-  {u : ℕ → ℝ × ℝ → M} {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ}
-  {ε₀ : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ} {S : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m}
-  {p : ℝ × ℝ} {T : SymplecticGeometry.Floer.BubbleLevelTree p} {U : T.ι → OnePoint ℂ → M}
-  {f : S.ι → T.ι} {φ : ℕ → ℕ} {Y : ℕ → ℝ × ℝ} {v : M}
-
-/-- **Placements for the levels read along a subsequence.** Points placed by the levels
-`S.compStrictMono hχ hP` read along `χ`, at the steps `φ n`, are the points placed by `S` at the
-steps `χ (φ n)`. -/
-theorem isLevelOrNeckLimit_compStrictMono_iff {χ : ℕ → ℕ} (hχ : StrictMono χ)
-    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w) :
-    (S.compStrictMono hχ hP).IsLevelOrNeckLimit T U f φ (Y ∘ χ) v ↔
-      S.IsLevelOrNeckLimit T U f (χ ∘ φ) Y v := by
-  refine (isLevelOrNeckLimit_iff (S := S.compStrictMono hχ hP) (f := f)).trans
-    (Iff.trans ?_ isLevelOrNeckLimit_iff.symm)
-  simp only [levelCoord_compStrictMono, compStrictMono_Z,
-    compStrictMono_toBubbleLevelTree, Function.comp_apply]
-
-end TauCeti.SmoothTwoForm.BubbleTreeLevels
 
 namespace SymplecticGeometry.Floer.Trajectory
 
