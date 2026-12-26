@@ -35,8 +35,16 @@ injective map from the children of `i` to those of `i'`, this is Mathlib's
 `Nat.card_le_card_of_injective` applied to `Subtype.coind`; the case of a map given by cases on a
 predicate is stated here.
 
+Two children of one vertex are never both ancestors of a third vertex: of two ancestors of a
+vertex one is an ancestor of the other, and a child that is an ancestor of its sibling would be
+an ancestor of its own parent, a cycle.
+
 ## Main results
 
+* `TauCeti.IsAncestor.map`: a map that respects the parents respects ancestors.
+* `TauCeti.IsAncestor.total`: the ancestors of a vertex form a chain, since each vertex has at
+  most one parent (Mathlib's `Relation.ReflTransGen.total_of_right_unique`).
+* `TauCeti.IsAncestor.eq_of_parent_eq_none`: a vertex without a parent is its only ancestor.
 * `SymplecticGeometry.exists_isAncestor_parent_eq_none`: on a finite type, under a well-founded
   child relation, every vertex has an ancestor without a parent.
 * `SymplecticGeometry.exists_isAncestor_forall_parent_ne`: under a well-founded child relation,
@@ -52,9 +60,42 @@ predicate is stated here.
   a finite type has at least as many children as a vertex `i` of another forest when two
   injective maps with disjoint ranges, defined on complementary sets of vertices, send the
   children of `i` to children of `i'`.
+* `SymplecticGeometry.eq_of_isAncestor_of_parent_eq_some`: under a well-founded child relation,
+  two children of one vertex with a common descendant are equal.
 -/
 
 public section
+
+namespace TauCeti
+
+variable {V W : Type*} {parent : V → Option V} {u u' v : V}
+
+/-- A map that sends the parent of each vertex to the parent of its image sends ancestors to
+ancestors. -/
+theorem IsAncestor.map {parent' : W → Option W} (f : V → W)
+    (hf : ∀ a b, parent b = some a → parent' (f b) = some (f a)) (h : IsAncestor parent u v) :
+    IsAncestor parent' (f u) (f v) :=
+  isAncestor_def.2 (Relation.ReflTransGen.lift f (fun a b ↦ hf a b) _ _ (isAncestor_def.1 h))
+
+/-- **The ancestors of a vertex form a chain**: of two ancestors of one vertex, one is an
+ancestor of the other. -/
+theorem IsAncestor.total (hu : IsAncestor parent u v) (hu' : IsAncestor parent u' v) :
+    IsAncestor parent u u' ∨ IsAncestor parent u' u := by
+  have hr : Relator.RightUnique fun b a ↦ parent b = some a :=
+    fun _ _ _ h h' ↦ Option.some_injective _ (h.symm.trans h')
+  exact (Relation.ReflTransGen.total_of_right_unique hr
+    (Relation.reflTransGen_swap.2 (isAncestor_def.1 hu))
+    (Relation.reflTransGen_swap.2 (isAncestor_def.1 hu'))).symm.imp
+    (fun h ↦ isAncestor_def.2 (Relation.reflTransGen_swap.1 h))
+    fun h ↦ isAncestor_def.2 (Relation.reflTransGen_swap.1 h)
+
+/-- A vertex without a parent is its only ancestor. -/
+theorem IsAncestor.eq_of_parent_eq_none (h : IsAncestor parent u v) (hv : parent v = none) :
+    u = v := by
+  rcases isAncestor_iff_eq_or_exists.1 h with h | ⟨p, hp, -⟩
+  exacts [h, by simp [hv] at hp]
+
+end TauCeti
 
 namespace SymplecticGeometry
 
@@ -152,6 +193,24 @@ theorem natCard_parent_eq_some_le_of_injective_of_ne {V' : Type*} [Finite V']
       Subtype.ext (hf.dite p hg (hfg _ _) (congrArg Subtype.val e))
   split_ifs
   exacts [hpf _ b.property, hpg _ b.property]
+
+/-- **Siblings have no common descendant.** If the relation "`i` is a child of `j`" given by
+`parent` is well founded, two children `c` and `c'` of one vertex `r` that are both ancestors of a
+vertex `a` are equal. -/
+theorem eq_of_isAncestor_of_parent_eq_some {parent : V → Option V}
+    (h : WellFounded fun i j ↦ parent i = some j) {c c' r a : V} (hc : parent c = some r)
+    (hc' : parent c' = some r) (ha : IsAncestor parent c a) (ha' : IsAncestor parent c' a) :
+    c = c' := by
+  -- A child `b` of `r` that is an ancestor of another child `b'` of `r` is `b'`: otherwise it
+  -- would be an ancestor of its own parent `r`.
+  have key {b b' : V} (hb : parent b = some r) (hb' : parent b' = some r)
+      (hbb' : IsAncestor parent b b') : b = b' := by
+    rcases isAncestor_iff_eq_or_exists.1 hbb' with e | ⟨p, hp, hbp⟩
+    · exact e
+    · obtain rfl : p = r := Option.some_injective _ (hp.symm.trans hb')
+      exact (h.transGen.irrefl.irrefl b
+        (.head' hb (Relation.reflTransGen_swap.1 (isAncestor_def.1 hbp)))).elim
+  exact (ha.total ha').elim (key hc hc') fun e ↦ (key hc' hc e).symm
 
 end SymplecticGeometry
 
