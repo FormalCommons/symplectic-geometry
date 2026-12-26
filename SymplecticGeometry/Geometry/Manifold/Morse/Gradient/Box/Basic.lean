@@ -1234,11 +1234,11 @@ theorem eventually_exists_read_zero_eq_of_mem_unstableSet {r₁ : ℝ}
       ∃ y ∈ closedBall (0 : B.unstable) r₁, B.read (0, y) = x := by
   have hr : 0 < r₁ := (norm_nonneg _).trans_lt hy₀
   filter_upwards [B.eventually_mem_source_and_mem_ball hread
-    ⟨mem_ball_self hr, mem_ball_zero_iff.2 hy₀⟩] with x ⟨hx, hxφ⟩ hxU
+    ⟨mem_ball_self hr, mem_ball_zero_iff.2 hy₀⟩] with x ⟨hx, hxb⟩ hxU
   have hxread := B.read_readStable_readUnstable hx
   have hK : (B.readStable x, B.readUnstable x) ∈
       closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
-    ⟨ball_subset_closedBall hxφ.1, ball_subset_closedBall hxφ.2⟩
+    ⟨ball_subset_closedBall hxb.1, ball_subset_closedBall hxb.2⟩
   have h1 : B.readStable x = 0 := hU.fst_eq_zero hK (by rwa [hxread])
   exact ⟨_, hK.2, by rw [← h1, hxread]⟩
 
@@ -1256,11 +1256,11 @@ theorem eventually_exists_read_zero_eq_of_mem_stableSet {r₁ : ℝ}
       ∃ x ∈ closedBall (0 : B.stable) r₁, B.read (x, 0) = p := by
   have hr : 0 < r₁ := (norm_nonneg _).trans_lt hx₀
   filter_upwards [B.eventually_mem_source_and_mem_ball hread
-    ⟨mem_ball_zero_iff.2 hx₀, mem_ball_self hr⟩] with p ⟨hp, hpφ⟩ hpS
+    ⟨mem_ball_zero_iff.2 hx₀, mem_ball_self hr⟩] with p ⟨hp, hpb⟩ hpS
   have hpread := B.read_readStable_readUnstable hp
   have hK : (B.readStable p, B.readUnstable p) ∈
       closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
-    ⟨ball_subset_closedBall hpφ.1, ball_subset_closedBall hpφ.2⟩
+    ⟨ball_subset_closedBall hpb.1, ball_subset_closedBall hpb.2⟩
   have h2 : B.readUnstable p = 0 := hS.snd_eq_zero hK (by rwa [hpread])
   exact ⟨_, hK.1, by rw [← h2, hpread]⟩
 
