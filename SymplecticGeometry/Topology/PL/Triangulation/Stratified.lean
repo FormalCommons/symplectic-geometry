@@ -78,6 +78,16 @@ inverse bijections
 the stratum of a vertex up to `e`, and so keeps chain-stratified triangulations
 chain-stratified.
 
+More generally, `T` is carried along `φ` and a monotone map `e : I →o J` that `φ` respects to
+`T.mapOrderHom φ e h`
+(`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mapOrderHom`), with the same
+triangulation and, at `u : J`, the supremum of the subcomplexes of `T` at the `i` with `e i ≤ u`.
+This applies where `e` is only an order embedding, such as the inclusion of the strata of a face
+of a cell into those of the cell. For an order isomorphism it is `map`, and the lemmas on
+chain-stratification for `map` follow from those for it. It is functorial in `(φ, e)`. It keeps
+the stratum of a vertex up to `e` and keeps chain-stratified triangulations chain-stratified, with
+the converse when `e` reflects the order.
+
 Cells (`SymplecticGeometry.PLCell`, in
 `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Basic.lean`) have fields of this form, and
 their PL triangulations (`SymplecticGeometry.PLCell.PLTriangulation`, in
@@ -100,6 +110,9 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mapEquiv`: the transport of
   a stratified PL triangulation along a piecewise-linear homeomorphism and an order isomorphism of
   the strata, and the bijection it gives.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.mapOrderHom`: the transport
+  of a stratified PL triangulation along a piecewise-linear homeomorphism and a monotone map of
+  the strata.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.vertexStratum`: the stratum
   of a vertex.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.IsChainStratified`: the
@@ -167,6 +180,11 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.IsChainStratified.map`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_map_iff`:
   transport keeps chain-stratified triangulations chain-stratified.
+* `StratifiedPLTriangulation.mapOrderHom_toOrderHom`,
+  `StratifiedPLTriangulation.IsChainStratified.mapOrderHom`,
+  `StratifiedPLTriangulation.isChainStratified_mapOrderHom_iff`:
+  transport along a monotone map of the strata extends `map`, keeps chain-stratified
+  triangulations chain-stratified, and reflects this when the map reflects the order.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.vertexStratum_reorder`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.isChainStratified_reorder_iff`:
   a change of the vertex order keeps the strata of the vertices and chain-stratification.
@@ -870,18 +888,146 @@ theorem mapEquiv_symm_apply (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
     (mapEquiv φ e h).symm T = T.map φ.symm e.symm (PLHomeomorph.stratum_symm_apply h) :=
   (rfl)
 
-/-! ### Transport of chain-stratified triangulations -/
+/-! ### Transport along a monotone map of the strata -/
+
+/-- The **transport of a stratified PL triangulation** `T` along a piecewise-linear homeomorphism
+`φ` and a monotone map `e` of the strata that `φ` respects: the triangulation of `T` pushed forward
+along `φ`, with the supremum of the subcomplexes of `T` at the `i` with `e i ≤ u` as the subcomplex
+of `u`. A point `y` has `stratum' y ≤ u` exactly when `stratum (φ.symm y) ≤ i` for some such `i`,
+namely `i = stratum (φ.symm y)`. For an order isomorphism `e` this is `map`
+(`mapOrderHom_toOrderHom`). The body is exposed so that its triangulation and subcomplexes are
+these by definition. -/
+@[expose]
+def mapOrderHom (T : t₀.StratifiedPLTriangulation stratum) (φ : PLHomeomorph t₀ t₁) (e : I →o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) : t₁.StratifiedPLTriangulation stratum' where
+  triangulation := T.triangulation.map φ.toHomeomorph
+  isPLMap_id := by
+    rw [isPLMap_map_right_iff, Function.comp_id, PLHomeomorph.coe_toHomeomorph_symm]
+    exact T.isPLMap_id.comp φ.symm.isPLMap
+  subcomplex u := ⨆ (i) (_ : e i ≤ u), T.subcomplex i
+  subcomplex_le _ := iSup₂_le fun i _ => T.subcomplex_le i
+  stratum_le_iff y u := by
+    rw [map_e, Homeomorph.symm_trans_apply, PLHomeomorph.coe_toHomeomorph_symm,
+      AbstractSimplicialComplex.mem_realizationPolyhedron, ← PLHomeomorph.apply_symm_apply φ y, h,
+      PLHomeomorph.apply_symm_apply]
+    exact T.triangulation.stratum_mem_iff_support_mem_iSup_of_stratum_le_iff T.stratum_le_iff
+      ⟨e ⁻¹' Set.Iic u, fun _ _ hab hb => (e.monotone hab).trans hb⟩ (φ.symm y)
+
+/-- The triangulation of the transport of `T` along `φ` and a monotone map `e` is that of `T`,
+pushed forward along `φ`. -/
+@[simp]
+theorem mapOrderHom_triangulation (φ : PLHomeomorph t₀ t₁) (e : I →o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) :
+    (T.mapOrderHom φ e h).triangulation = T.triangulation.map φ.toHomeomorph :=
+  (rfl)
+
+/-- The subcomplex of `u` in the transport of `T` along `φ` and a monotone map `e` is the
+supremum of the subcomplexes of `T` at the `i` with `e i ≤ u`. -/
+theorem mapOrderHom_subcomplex (φ : PLHomeomorph t₀ t₁) (e : I →o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (u : J) :
+    (T.mapOrderHom φ e h).subcomplex u = ⨆ (i) (_ : e i ≤ u), T.subcomplex i :=
+  (rfl)
+
+/-- A simplex lies in the subcomplex of `u` in the transport of `T` along `φ` and a monotone map
+`e` exactly when it lies in the subcomplex of `T` at some `i` with `e i ≤ u`. -/
+@[simp]
+theorem mem_mapOrderHom_subcomplex_iff (φ : PLHomeomorph t₀ t₁) (e : I →o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (u : J)
+    (σ : Finset (T.mapOrderHom φ e h).triangulation.ι) :
+    σ ∈ (T.mapOrderHom φ e h).subcomplex u ↔ ∃ i, e i ≤ u ∧ σ ∈ T.subcomplex i :=
+  PreAbstractSimplicialComplex.mem_iSup₂.trans <| exists_congr fun _ => exists_prop
+
+/-- A simplex over the vertices of `T` lies in the subcomplex of `u` in the transport of `T` along
+`φ` and a monotone map `e` exactly when it lies in the subcomplex of `T` at some `i` with
+`e i ≤ u`: this is `mem_mapOrderHom_subcomplex_iff` for a simplex typed over the vertex type of
+`T` rather than over that of its transport. -/
+@[simp]
+theorem mem_mapOrderHom_subcomplex_iff' (φ : PLHomeomorph t₀ t₁) (e : I →o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (u : J) (σ : Finset T.triangulation.ι) :
+    σ ∈ (T.mapOrderHom φ e h).subcomplex u ↔ ∃ i, e i ≤ u ∧ σ ∈ T.subcomplex i :=
+  T.mem_mapOrderHom_subcomplex_iff φ e h u σ
+
+/-- The subcomplex of `e i` in the transport of `T` along `φ` and a monotone map `e` contains the
+subcomplex of `i` in `T`. -/
+theorem subcomplex_le_mapOrderHom_subcomplex (φ : PLHomeomorph t₀ t₁) (e : I →o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (i : I) :
+    T.subcomplex i ≤ (T.mapOrderHom φ e h).subcomplex (e i) :=
+  fun σ hσ => (T.mem_mapOrderHom_subcomplex_iff' φ e h (e i) σ).mpr ⟨i, le_rfl, hσ⟩
+
+/-- Transport along `φ` and an order isomorphism `e`, read as a monotone map, is the transport
+`map` along `φ` and `e`. -/
+@[simp]
+theorem mapOrderHom_toOrderHom (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) :
+    T.mapOrderHom φ e.toOrderHom h = T.map φ e h :=
+  ext (rfl)
+
+/-- Transport along the identity and the identity map of the strata is the identity. -/
+@[simp]
+theorem mapOrderHom_id (h : ∀ x, stratum (PLHomeomorph.refl t₀ x) = OrderHom.id (stratum x)) :
+    T.mapOrderHom (PLHomeomorph.refl t₀) OrderHom.id h = T :=
+  ext <| by
+    rw [mapOrderHom_triangulation, PLHomeomorph.refl_toHomeomorph, OrderedTriangulation.map_refl]
+
+/-- Transport along `φ` and a monotone map `e`, then along `ψ` and a monotone map `e'`, is
+transport along `φ.trans ψ` and `e'.comp e`. -/
+@[simp]
+theorem mapOrderHom_mapOrderHom (φ : PLHomeomorph t₀ t₁) (e : I →o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (ψ : PLHomeomorph t₁ t₂) (e' : J →o K)
+    (h' : ∀ y, stratum'' (ψ y) = e' (stratum' y)) :
+    (T.mapOrderHom φ e h).mapOrderHom ψ e' h' = T.mapOrderHom (φ.trans ψ) (e'.comp e) (fun x => by
+      rw [PLHomeomorph.trans_apply, h', h, OrderHom.comp_coe, Function.comp_apply]) :=
+  ext <| by
+    rw [mapOrderHom_triangulation, mapOrderHom_triangulation, mapOrderHom_triangulation,
+      PLHomeomorph.trans_toHomeomorph, OrderedTriangulation.map_map]
+
+/-- The stratum of a vertex in the transport of `T` along `φ` and a monotone map `e` is the image
+under `e` of its stratum in `T`. -/
+@[simp]
+theorem vertexStratum_mapOrderHom (φ : PLHomeomorph t₀ t₁) (e : I →o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (v : T.triangulation.ι) :
+    (T.mapOrderHom φ e h).vertexStratum v = e (T.vertexStratum v) := by
+  -- The triangulation of the transport has the complex of `T` and the homeomorphism of `T`
+  -- followed by `φ`, by the definitions of `mapOrderHom` and `OrderedTriangulation.map`, so the
+  -- left side is the stratum of the image under `φ` of the point of `v` in `T`.
+  exact h (T.triangulation.e (AbstractSimplicialComplex.vertex T.triangulation.K v))
+
+/-- Transport along a piecewise-linear homeomorphism `φ` and a monotone map `e` of the strata
+keeps stratified PL triangulations chain-stratified. -/
+theorem IsChainStratified.mapOrderHom {T : t₀.StratifiedPLTriangulation stratum}
+    (hT : T.IsChainStratified) (φ : PLHomeomorph t₀ t₁) (e : I →o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) : (T.mapOrderHom φ e h).IsChainStratified := by
+  rw [isChainStratified_iff_exists_mem_subcomplex] at hT ⊢
+  -- The vertex type and the complex of the transport are those of `T` by definition.
+  intro (σ : Finset T.triangulation.ι) hσ
+  obtain ⟨w, hw, hσw⟩ := hT σ hσ
+  refine ⟨w, hw, ?_⟩
+  rw [vertexStratum_mapOrderHom]
+  exact T.subcomplex_le_mapOrderHom_subcomplex φ e h _ hσw
+
+/-- If a monotone map `e` of the strata reflects the order, as an order embedding does, the
+transport of `T` along a piecewise-linear homeomorphism `φ` and `e` is chain-stratified exactly
+when `T` is. -/
+theorem isChainStratified_mapOrderHom_iff (φ : PLHomeomorph t₀ t₁) (e : I →o J)
+    (h : ∀ x, stratum' (φ x) = e (stratum x)) (he : ∀ ⦃i j⦄, e i ≤ e j → i ≤ j) :
+    (T.mapOrderHom φ e h).IsChainStratified ↔ T.IsChainStratified := by
+  refine ⟨fun hT => ?_, fun hT => hT.mapOrderHom φ e h⟩
+  rw [isChainStratified_iff_exists_mem_subcomplex] at hT ⊢
+  intro σ hσ
+  -- The vertex type and the complex of the transport are those of `T` by definition.
+  obtain ⟨w, hw, hσw⟩ := hT σ hσ
+  obtain ⟨i, hi, hσi⟩ := (T.mem_mapOrderHom_subcomplex_iff' φ e h _ σ).mp hσw
+  exact ⟨w, hw, T.subcomplex_mono (he (hi.trans_eq (T.vertexStratum_mapOrderHom φ e h w))) hσi⟩
+
+/-! ### Transport of chain-stratified triangulations along an order isomorphism -/
 
 /-- The stratum of a vertex in the transport of `T` along `φ` and `e` is the image under `e` of
 its stratum in `T`. -/
 @[simp]
 theorem vertexStratum_map (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
     (h : ∀ x, stratum' (φ x) = e (stratum x)) (v : T.triangulation.ι) :
-    (T.map φ e h).vertexStratum v = e (T.vertexStratum v) := by
-  -- The triangulation of the transport has the complex of `T` and the homeomorphism of `T`
-  -- followed by `φ`, by the definitions of `map` and `OrderedTriangulation.map`, so the left
-  -- side is the stratum of the image under `φ` of the point of `v` in `T`.
-  exact h (T.triangulation.e (AbstractSimplicialComplex.vertex T.triangulation.K v))
+    (T.map φ e h).vertexStratum v = e (T.vertexStratum v) :=
+  T.vertexStratum_mapOrderHom φ e.toOrderHom h v
 
 /-- Transport along a piecewise-linear homeomorphism `φ` and an order isomorphism `e` of the
 strata keeps stratified PL triangulations chain-stratified. The transports of PL triangulations of
@@ -889,21 +1035,17 @@ a cell and of its boundary along an isomorphism of cells are such transports. -/
 theorem IsChainStratified.map {T : t₀.StratifiedPLTriangulation stratum} (hT : T.IsChainStratified)
     (φ : PLHomeomorph t₀ t₁) (e : I ≃o J) (h : ∀ x, stratum' (φ x) = e (stratum x)) :
     (T.map φ e h).IsChainStratified := by
-  rw [isChainStratified_iff_exists_mem_subcomplex] at hT ⊢
-  -- The vertex type and the complex of the transport are those of `T` by definition.
-  intro (σ : Finset T.triangulation.ι) hσ
-  obtain ⟨w, hw, hσw⟩ := hT σ hσ
-  refine ⟨w, hw, (T.mem_map_subcomplex_iff' φ e h _ σ).mpr ?_⟩
-  rwa [vertexStratum_map, OrderIso.symm_apply_apply]
+  have := hT.mapOrderHom φ e.toOrderHom h
+  rwa [mapOrderHom_toOrderHom] at this
 
 /-- The transport of `T` along a piecewise-linear homeomorphism and an order isomorphism of the
 strata is chain-stratified exactly when `T` is. -/
 @[simp]
 theorem isChainStratified_map_iff (φ : PLHomeomorph t₀ t₁) (e : I ≃o J)
     (h : ∀ x, stratum' (φ x) = e (stratum x)) :
-    (T.map φ e h).IsChainStratified ↔ T.IsChainStratified :=
-  ⟨fun hT => T.map_symm_map φ e h ▸ hT.map φ.symm e.symm (PLHomeomorph.stratum_symm_apply h),
-    fun hT => hT.map φ e h⟩
+    (T.map φ e h).IsChainStratified ↔ T.IsChainStratified := by
+  have := T.isChainStratified_mapOrderHom_iff φ e.toOrderHom h fun _ _ => e.le_iff_le.mp
+  rwa [mapOrderHom_toOrderHom] at this
 
 end StratifiedPLTriangulation
 
