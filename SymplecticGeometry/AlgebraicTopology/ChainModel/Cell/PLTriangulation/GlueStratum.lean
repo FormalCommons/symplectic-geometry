@@ -133,9 +133,9 @@ def glueData (hs : s ∉ D) (hD : ∀ t < s, t ∈ D) (hT : T.IsChainStratified)
         y.val = Finsupp.mapDomain (fun v => (φ v : S.triangulation.ι)) w →
           (T.triangulation.e x).val = (S.triangulation.e y).val) :
     GlueData
-      (Subtype.val ⁻¹' (X.stratum ⁻¹' (LowerSet.Iic s : Set X.Idx)) :
-        Set (X.stratum ⁻¹' ((LowerSet.Iic s ⊔ D : LowerSet X.Idx) : Set X.Idx)))
-      (Subtype.val ⁻¹' (X.stratum ⁻¹' (D : Set X.Idx))) where
+      (Subtype.val ⁻¹' unionClosedStrata X.stratum (LowerSet.Iic s) :
+        Set (unionClosedStrata X.stratum (LowerSet.Iic s ⊔ D)))
+      (Subtype.val ⁻¹' unionClosedStrata X.stratum D) where
   isClosed_left := (PLTriangulation.refl X).isClosed_preimage_val_preimage_lowerSet _ _
   isClosed_right := (PLTriangulation.refl X).isClosed_preimage_val_preimage_lowerSet _ _
   union_eq_univ := eq_univ_of_forall fun x => x.property
@@ -282,6 +282,20 @@ theorem vertexStratum_glue_inr (w : (glueData hs hD hT hφ he).t.ι) :
     (glue hs hD hT hφ he).vertexStratum (inr (T.glueOrderIso φ).toEquiv w) =
       X.stratum ((glueData hs hD hT hφ he).t.e (vertex _ w)) :=
   GlueData.vertexStratum_stratifiedPLTriangulation_inr _ _ _ _ _ _ _ _ _ w
+
+/-! The strata of the vertices of `glue` are found by plain `simp`: the union of the closed strata
+over `LowerSet.Iic s ⊔ D` is `unionClosedStrata`, which `simp` does not rewrite in the types of
+its points, so `vertexStratum_glue_inl` and `vertexStratum_glue_inr` match. -/
+
+example (v : (glueData hs hD hT hφ he).s.ι) {u : X.Idx}
+    (h : X.stratum ((glueData hs hD hT hφ he).s.e (vertex _ v)) = u) :
+    (glue hs hD hT hφ he).vertexStratum (inl v) = u := by
+  simp [h]
+
+example (w : (glueData hs hD hT hφ he).t.ι) {u : X.Idx}
+    (h : X.stratum ((glueData hs hD hT hφ he).t.e (vertex _ w)) = u) :
+    (glue hs hD hT hφ he).vertexStratum (inr (T.glueOrderIso φ).toEquiv w) = u := by
+  simp [h]
 
 /-- **The glued PL triangulation is chain-stratified** when `S` is: `T` is chain-stratified by
 hypothesis, hence so are its reordering and the transports of both pieces, and gluing keeps

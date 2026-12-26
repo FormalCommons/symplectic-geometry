@@ -61,6 +61,12 @@ and the inclusion of `stratum ⁻¹' D` onto them, the inverse of Tau Ceti's
 `Homeomorph.Set.preimageVal`, is a piecewise-linear homeomorphism from the reference triangulation
 over `D`
 (`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetPLHomeomorphRestrict`).
+These spaces are the subtypes of `SymplecticGeometry.unionClosedStrata stratum D`, a definition
+equal to `stratum ⁻¹' D` that `simp` does not unfold. `simp` rewrites the arguments of a term that
+it cannot rewrite by congruence, such as a type, with its `rfl` lemmas. On the preimage itself it
+would rewrite the coercion of a lower set such as `LowerSet.Iic s ⊔ D` into a union of preimages
+inside the type of the points, and a `simp` lemma about a triangulation of that space, whose
+statement has the type as it was, would then no longer be found.
 
 The stratum of a vertex `v` of a stratified PL triangulation
 (`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.vertexStratum`) is the stratum
@@ -111,6 +117,8 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
 
 ## Main definitions
 
+* `SymplecticGeometry.unionClosedStrata`: the union of the closed strata of a map over a lower set,
+  the points whose stratum lies in it.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation`: stratified PL
   triangulations.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.toPLHomeomorph`: the
@@ -232,6 +240,41 @@ noncomputable section
 open Set
 
 namespace SymplecticGeometry
+
+/-! ### The union of the closed strata over a lower set -/
+
+section UnionClosedStrata
+
+variable {M : Type*} {I : Type*} [Preorder I]
+
+/-- The **union of the closed strata** of a map `stratum : M → I` over a lower set `D` of `I`: the
+points whose stratum lies in `D`, that is, `stratum ⁻¹' D`. It is a definition of its own, and
+not that preimage, so that `simp` keeps it as it is in the types of its points: otherwise `simp`
+would rewrite the coercion of a lower set such as `LowerSet.Iic s ⊔ D` there, by the `rfl` lemmas
+`LowerSet.coe_sup`, `LowerSet.coe_Iic` and `Set.preimage_union`, and `simp` lemmas about
+triangulations of it would no longer match. The body is exposed so that other files can use
+that it is that preimage by definition. -/
+@[expose]
+def unionClosedStrata (stratum : M → I) (D : LowerSet I) : Set M :=
+  stratum ⁻¹' (D : Set I)
+
+/-- The union of the closed strata over a lower set `D` is the preimage of `D`. -/
+theorem unionClosedStrata_def (stratum : M → I) (D : LowerSet I) :
+    unionClosedStrata stratum D = stratum ⁻¹' (D : Set I) :=
+  (rfl)
+
+/-- A point lies in the union of the closed strata over a lower set `D` exactly when its stratum
+lies in `D`. -/
+@[simp]
+theorem mem_unionClosedStrata {stratum : M → I} {D : LowerSet I} {x : M} :
+    x ∈ unionClosedStrata stratum D ↔ stratum x ∈ D :=
+  Iff.rfl
+
+/-- The union of the closed strata grows with the lower set. -/
+theorem unionClosedStrata_mono (stratum : M → I) : Monotone (unionClosedStrata stratum) :=
+  fun _ _ h => Set.preimage_mono (LowerSet.coe_subset_coe.mpr h)
+
+end UnionClosedStrata
 
 namespace OrderedTriangulation
 
@@ -716,7 +759,7 @@ theorem eq_lowerSetSubcomplex (D : LowerSet I) {P : PreAbstractSimplicialComplex
 restriction of the triangulation of `T` to the subcomplex over `D`. The body is exposed so that
 its vertices are, by definition, those of that subcomplex. -/
 @[expose]
-def lowerSetTriangulation (D : LowerSet I) : OrderedTriangulation (stratum ⁻¹' (D : Set I)) :=
+def lowerSetTriangulation (D : LowerSet I) : OrderedTriangulation (unionClosedStrata stratum D) :=
   T.triangulation.restrict _ (T.lowerSetSubcomplex_le D) _ (T.preimage_lowerSet D)
 
 /-- The reference triangulation over a lower set is the restriction of the triangulation of `T`
@@ -739,7 +782,7 @@ theorem mem_lowerSetTriangulation_K_iff (D : LowerSet I)
 triangulation over a lower set, mapped into the vertices of the triangulation of `T`, is the face
 that supports those of `x` for the triangulation of `T`. -/
 theorem map_support_lowerSetTriangulation_e_symm (D : LowerSet I)
-    (x : stratum ⁻¹' (D : Set I)) :
+    (x : unionClosedStrata stratum D) :
     ((T.lowerSetTriangulation D).e.symm x).val.support.map
         (Function.Embedding.subtype (· ∈ (T.lowerSetSubcomplex D).vertices)) =
       (T.triangulation.e.symm x.val).val.support :=
@@ -756,7 +799,7 @@ variable {T} in
 reference triangulation exactly when its composite with the inclusion into `M` is piecewise
 linear into the triangulation of `T`. -/
 theorem isPLMap_lowerSetTriangulation_iff {D : LowerSet I} {N : Type*} [TopologicalSpace N]
-    {r : OrderedTriangulation N} {f : N → stratum ⁻¹' (D : Set I)} :
+    {r : OrderedTriangulation N} {f : N → unionClosedStrata stratum D} :
     r.IsPLMap (T.lowerSetTriangulation D) f ↔ r.IsPLMap T.triangulation (Subtype.val ∘ f) :=
   T.triangulation.isPLMap_restrict_right_iff (T.lowerSetSubcomplex_le D) (T.preimage_lowerSet D)
 
@@ -779,7 +822,7 @@ include T in
 /-- In the union of the closed strata over a lower set `D'`, the points whose stratum lies in a
 lower set `D` form a closed set. -/
 theorem isClosed_preimage_val_preimage_lowerSet :
-    IsClosed (Subtype.val ⁻¹' (stratum ⁻¹' (D : Set I)) : Set (stratum ⁻¹' (D' : Set I))) :=
+    IsClosed (Subtype.val ⁻¹' unionClosedStrata stratum D : Set (unionClosedStrata stratum D')) :=
   (T.isClosed_preimage_lowerSet D).preimage continuous_subtypeVal
 
 variable (D D') in
@@ -787,7 +830,7 @@ variable (D D') in
 lower set `D` are the image, under the reference triangulation over `D'`, of the polyhedron of
 the subcomplex over `D` on the vertices of the subcomplex over `D'`. -/
 theorem preimage_val_preimage_lowerSet :
-    (Subtype.val ⁻¹' (stratum ⁻¹' (D : Set I)) : Set (stratum ⁻¹' (D' : Set I))) =
+    (Subtype.val ⁻¹' unionClosedStrata stratum D : Set (unionClosedStrata stratum D')) =
       (T.lowerSetTriangulation D').e '' AbstractSimplicialComplex.realizationPolyhedron
         (T.lowerSetTriangulation D').K
         ((T.lowerSetSubcomplex D).restrict (T.lowerSetSubcomplex D').vertices) := by
@@ -806,7 +849,7 @@ that subcomplex, as for `lowerSetTriangulation`. -/
 @[expose]
 def restrictLowerSetTriangulation (h : D ≤ D') :
     OrderedTriangulation
-      (Subtype.val ⁻¹' (stratum ⁻¹' (D : Set I)) : Set (stratum ⁻¹' (D' : Set I))) :=
+      (Subtype.val ⁻¹' unionClosedStrata stratum D : Set (unionClosedStrata stratum D')) :=
   (T.lowerSetTriangulation D').restrict _ (T.restrict_lowerSetSubcomplex_le h) _
     (T.preimage_val_preimage_lowerSet D D')
 
@@ -836,7 +879,7 @@ linear into its reference triangulation exactly when its composite with the incl
 is piecewise linear into the triangulation of `T`. -/
 theorem isPLMap_restrictLowerSetTriangulation_iff (h : D ≤ D') {N : Type*} [TopologicalSpace N]
     {r : OrderedTriangulation N}
-    {f : N → (Subtype.val ⁻¹' (stratum ⁻¹' (D : Set I)) : Set (stratum ⁻¹' (D' : Set I)))} :
+    {f : N → (Subtype.val ⁻¹' unionClosedStrata stratum D : Set (unionClosedStrata stratum D'))} :
     r.IsPLMap (T.restrictLowerSetTriangulation h) f ↔
       r.IsPLMap T.triangulation fun x => (f x).val.val :=
   ((T.lowerSetTriangulation D').isPLMap_restrict_right_iff _
@@ -854,8 +897,7 @@ larger lower set `D'`, onto the points whose stratum lies in `D`, as a piecewise
 homeomorphism from the reference triangulation over `D` to that of the closed piece. -/
 def lowerSetPLHomeomorphRestrict (h : D ≤ D') :
     PLHomeomorph (T.lowerSetTriangulation D) (T.restrictLowerSetTriangulation h) where
-  toHomeomorph := (Homeomorph.Set.preimageVal
-    (Set.preimage_mono (f := stratum) (LowerSet.coe_subset_coe.mpr h))).symm
+  toHomeomorph := (Homeomorph.Set.preimageVal (unionClosedStrata_mono stratum h)).symm
   isPLMap := (isPLMap_restrictLowerSetTriangulation_iff h).mpr <| by
     simpa only [Homeomorph.Set.preimageVal_symm_apply] using T.isPLMap_lowerSetTriangulation_val D
 
@@ -863,15 +905,14 @@ def lowerSetPLHomeomorphRestrict (h : D ≤ D') :
 union over `D'` is the inverse of Tau Ceti's `Homeomorph.Set.preimageVal`. -/
 theorem lowerSetPLHomeomorphRestrict_toHomeomorph (h : D ≤ D') :
     (T.lowerSetPLHomeomorphRestrict h).toHomeomorph =
-      (Homeomorph.Set.preimageVal
-        (Set.preimage_mono (f := stratum) (LowerSet.coe_subset_coe.mpr h))).symm :=
+      (Homeomorph.Set.preimageVal (unionClosedStrata_mono stratum h)).symm :=
   (rfl)
 
 /-- The inclusion of the union over `D` onto a closed piece of the union over `D'` does not move
 points of `M`. -/
 @[simp]
-theorem coe_coe_lowerSetPLHomeomorphRestrict_apply (h : D ≤ D') (x : stratum ⁻¹' (D : Set I)) :
-    ((T.lowerSetPLHomeomorphRestrict h x : stratum ⁻¹' (D' : Set I)) : M) = x := by
+theorem coe_coe_lowerSetPLHomeomorphRestrict_apply (h : D ≤ D') (x : unionClosedStrata stratum D) :
+    ((T.lowerSetPLHomeomorphRestrict h x : unionClosedStrata stratum D') : M) = x := by
   rw [← PLHomeomorph.coe_toHomeomorph, T.lowerSetPLHomeomorphRestrict_toHomeomorph,
     Homeomorph.Set.preimageVal_symm_apply]
 
@@ -879,15 +920,15 @@ theorem coe_coe_lowerSetPLHomeomorphRestrict_apply (h : D ≤ D') (x : stratum �
 does not move points of `M`. -/
 @[simp]
 theorem coe_lowerSetPLHomeomorphRestrict_symm_apply (h : D ≤ D')
-    (y : (Subtype.val ⁻¹' (stratum ⁻¹' (D : Set I)) : Set (stratum ⁻¹' (D' : Set I)))) :
+    (y : (Subtype.val ⁻¹' unionClosedStrata stratum D : Set (unionClosedStrata stratum D'))) :
     ((T.lowerSetPLHomeomorphRestrict h).symm y : M) = y := by
   rw [← PLHomeomorph.coe_toHomeomorph_symm, T.lowerSetPLHomeomorphRestrict_toHomeomorph,
     Homeomorph.symm_symm, Homeomorph.Set.preimageVal_apply]
 
 /-- The inclusion of the union over `D` onto a closed piece of the union over `D'` keeps the
 stratum of each point. -/
-theorem stratum_lowerSetPLHomeomorphRestrict_apply (h : D ≤ D') (x : stratum ⁻¹' (D : Set I)) :
-    stratum (T.lowerSetPLHomeomorphRestrict h x : stratum ⁻¹' (D' : Set I)) = stratum x :=
+theorem stratum_lowerSetPLHomeomorphRestrict_apply (h : D ≤ D') (x : unionClosedStrata stratum D) :
+    stratum (T.lowerSetPLHomeomorphRestrict h x : unionClosedStrata stratum D') = stratum x :=
   congrArg stratum (T.coe_coe_lowerSetPLHomeomorphRestrict_apply h x)
 
 end Pieces
