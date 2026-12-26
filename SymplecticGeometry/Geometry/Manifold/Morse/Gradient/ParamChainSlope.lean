@@ -30,6 +30,9 @@ entrance point, applies
 
 ## Main results
 
+* `SymplecticGeometry.BoxChainData.IsSuccStep`: the hypotheses of the step through box `k + 1`
+  on the critical points `c (k + 1)`, `c (k + 2)` and on the charts of the boxes `k` and `k + 1`
+  on the closed balls of radii `ρ` and `ρ'`.
 * `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ`: the chains through
   one more box with exit graphs at the new box, with the slope bound of the new box chosen before
   its radius, its transition time, the entrance point, the complement of the slice space and the
@@ -59,13 +62,43 @@ namespace BoxChainData
 variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
+/-- **The hypotheses of the step through box `k + 1` on the boxes `k` and `k + 1`.** At box `k`
+and for chart radii `ρ` and `ρ'`:
+* `c (k + 1)` and `c (k + 2)` are critical points of `f`, and `c (k + 2)` is nondegenerate of
+  Morse index neither `0` nor `finrank ℝ E`;
+* `ρ' > 0`, the closed ball of radius `ρ` lies in the target of the chart of box `k`, which reads
+  the unstable set of `c (k + 1)` there as the kernel of `P`, and the closed ball of radius `ρ'`
+  lies in the target of the chart of box `k + 1`, which reads the stable set of `c (k + 2)` there
+  as the range of `P`.
+
+These are the hypotheses of `BoxChainData.exists_continuousOn_mem_paramChains_succ` and of
+`BoxChainData.IsParamChart.exists_succ` on the critical points `c (k + 1)`, `c (k + 2)` and on the
+charts of boxes `k` and `k + 1` on the closed balls of radii `ρ` and `ρ'`;
+`BoxChainData.IsBrokenChainStep` extends them. -/
+structure IsSuccStep (k : ℕ) (ρ ρ' : ℝ) : Prop where
+  mfderiv_eq_zero : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1)) = 0
+  mfderiv_eq_zero_succ : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1 + 1)) = 0
+  nondegenerate : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (k + 1 + 1))
+  index_pos : 0 < manifoldMorseIndex 𝓘(ℝ, E) f (D.c (k + 1 + 1))
+  index_lt : manifoldMorseIndex 𝓘(ℝ, E) f (D.c (k + 1 + 1)) < Module.finrank ℝ E
+  ρ'_pos : 0 < ρ'
+  closedBall_ρ_subset : closedBall (0 : E) ρ ⊆ (D.B k).q.target
+  mem_unstableSet_iff : ∀ w ∈ closedBall (0 : E) ρ,
+    ((D.B k).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)) ↔
+      (D.B k).P w = 0)
+  closedBall_ρ'_subset : closedBall (0 : E) ρ' ⊆ (D.B (k + 1)).q.target
+  mem_stableSet_iff : ∀ w ∈ closedBall (0 : E) ρ',
+    ((D.B (k + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (k + 1 + 1)) ↔
+      w ∈ range (D.B (k + 1)).P)
+
 /-- **Chains with exit graphs, one box further, with the slope chosen first.** Let the negative
 gradient be Morse–Smale, `c (k + 1)` and `c (k + 2)` critical points with the box charts
 `D.B k` and `D.B (k + 1)`, `c (k + 2)` nondegenerate of Morse index neither `0` nor
 `finrank ℝ E`, and let the radii `ρ` and `ρ' > 0` and the exit vector `z` of box `k` satisfy the
 hypotheses of
 `SymplecticGeometry.exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow`
-for these boxes, with `δ = D.r k`, `ρ₀ = D.ρ₀ k` and `Φ = D.Φ k`: in particular the orbit through
+for these boxes, with `δ = D.r k`, `ρ₀ = D.ρ₀ k` and `Φ = D.Φ k`, those on the critical points
+and on the charts of the two boxes as `BoxChainData.IsSuccStep`: in particular the orbit through
 the point `x` read from `z` tends to `c (k + 2)`. Let each `Φ j` read the flow in its box
 (`BoxChainData.ReadsFlow`), the chart of box `k` read its whole box, `h p τ`, for `p` in a compact
 set `A`, be exit graphs of box `k` along discs `γ p` (`SymplecticGeometry.IsBoxExitGraphs`) at a
@@ -90,20 +123,7 @@ read as `z'`, which is not `0`, and for every neighbourhood `O` of `φ T x`, the
 So `L'` comes before the radius and the time of box `k + 1`, and before `z'`, `Ψ`, `V`, `C`
 and the discs, which all depend on the time. -/
 theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
-    (hc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1)) = 0)
-    (hc' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1 + 1)) = 0)
-    (hnd' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (k + 1 + 1)))
-    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f (D.c (k + 1 + 1)))
-    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f (D.c (k + 1 + 1)) < Module.finrank ℝ E) {ρ ρ' : ℝ}
-    (hρ' : 0 < ρ')
-    (hρq : closedBall (0 : E) ρ ⊆ (D.B k).q.target)
-    (hU : ∀ w ∈ closedBall (0 : E) ρ,
-      ((D.B k).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)) ↔
-        (D.B k).P w = 0))
-    (hρq' : closedBall (0 : E) ρ' ⊆ (D.B (k + 1)).q.target)
-    (hS' : ∀ w ∈ closedBall (0 : E) ρ',
-      ((D.B (k + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (k + 1 + 1)) ↔
-        w ∈ range (D.B (k + 1)).P))
+    {ρ ρ' : ℝ} (hs : D.IsSuccStep k ρ ρ')
     {z : (D.B k).unstable} (hzδ : ‖z‖ < D.r k) (hzρ : ‖((D.B k).unstableEquivKer z : E)‖ < ρ)
     (hz : Tendsto (fun t ↦ negGradientFlow g hf t ((D.B k).q.symm ((D.B k).unstableEquivKer z)))
       atTop (𝓝 (D.c (k + 1 + 1))))
@@ -264,8 +284,10 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
                   x = P' (τ', (y, s), v') := by
   -- The slope `L'` and the time `T₂`, from the bound on the linear slices along the orbit.
   obtain ⟨L', T₂, hlim, H⟩ :=
-    exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hc hc' hnd'
-      hind hind' (D.B k) (D.B (k + 1)) hρ' hρq hU hρq' hS' hh.eventuallyFlatOn hh.continuousOn
+    exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf
+      hs.mfderiv_eq_zero hs.mfderiv_eq_zero_succ hs.nondegenerate hs.index_pos hs.index_lt
+      (D.B k) (D.B (k + 1)) hs.ρ'_pos hs.closedBall_ρ_subset hs.mem_unstableSet_iff
+      hs.closedBall_ρ'_subset hs.mem_stableSet_iff hh.eventuallyFlatOn hh.continuousOn
       (D.exists_negGradientFlow_eq_read_of_image_eq_boxExits hΦ hread hT₀ hh.image_eq) hzδ hzρ hz
   refine ⟨L', T₂, hlim, fun T hT ↦ ?_⟩
   obtain ⟨hsrc, hlt, hmem, H⟩ := H T hT
