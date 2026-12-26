@@ -321,13 +321,13 @@ theorem exists_forall_norm_readUnstable_exit_sub_le
   exact ⟨h₁.trans (mul_le_mul_of_nonneg_right hLj (norm_nonneg _)),
     h₂.trans (mul_le_mul_of_nonneg_right hLj (norm_nonneg _))⟩
 
-/-- **The free box coordinate of the chains of the ends at the first level.** Let `ht`, `D`,
-`S₀`, a continuous chart `e` of the chains of the ends, the regular level `lv i`,
-`e₀ = (D.B 0).read (y₀, 0)`, `hEnt₀ = ℓ₀ ((D.B 0).readStable · - y₀)`, `t₀` and
-`z₀ = φ (-t₀) e₀` be as in
-`BoxChainData.IsGluingTower.eventually_firstLevelNormalCoord_chainLevelPoints_eq`, with
-`‖y₀‖ ≤ r 0`, and let `q₀ = (0, w₀)` be a point of the cube of `e` with box parameters `0` whose
-chain enters box `0` at `e₀`.
+/-- **The free box coordinate of the chains of the ends at the first level.** Let `ht`, `D`, a
+continuous chart `e` of the chains of the ends, the regular level `lv i`, a section `σ`, `t₀` and
+`q₀` be as in `BoxChainData.IsGluingTower.eventually_firstLevelNormalCoord_chainLevelPoints_eq`,
+with base point `e₀ = (D.B 0).read (y₀, 0)` for some `y₀` with `‖y₀‖ ≤ r 0`, so that
+`z₀ = φ (-t₀) e₀` lies on the level `lv i`, the chain `e q₀` enters box `0` at `e₀`, and near
+`q₀` the entrance points into box `0` lie on the level set of `σ` through `e₀`. Let moreover the
+box parameters of `q₀ = (0, w₀)` be `0`.
 
 Then there are `L ≥ 0`, `a₁ > 0` and a neighbourhood `N` of `w₀` such that for all points
 `q = (τ, w')` and `q' = (τ', w'')` of the cube of `e` with `τ, τ' ∈ [0, a₁] ^ k` and
@@ -346,16 +346,13 @@ theorem exists_forall_norm_readStable_entrance_zero_sub_le
     (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
     {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
     (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) {y₀ : (D.B 0).stable}
-    (hy₀ : ‖y₀‖ ≤ r 0) {ℓ₀ : (D.B 0).stable →L[ℝ] ℝ}
-    (hℓ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 (fun y ↦ ℓ₀ ((D.B 0).readStable y - y₀))
-      ((D.B 0).read (y₀, 0)))
-    (hv : deriv (fun s ↦ ℓ₀ ((D.B 0).readStable
-      (negGradientFlow g hf s ((D.B 0).read (y₀, 0))) - y₀)) 0 ≠ 0)
-    (hS₀ℓ : ∀ y ∈ S₀, ℓ₀ (y - y₀) = 0)
+    (hy₀ : ‖y₀‖ ≤ r 0) {σ : M → ℝ} (hσ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 σ ((D.B 0).read (y₀, 0)))
+    (hσv : deriv (fun s ↦ σ (negGradientFlow g hf s ((D.B 0).read (y₀, 0)))) 0 ≠ 0)
     {t₀ : ℝ} (hi : lv i = f (negGradientFlow g hf (-t₀) ((D.B 0).read (y₀, 0))))
     {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
     (hq₀τ : (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).1 = 0)
-    (hq₀ : ((e q₀ : Chains M (n + 1)).2.2 0).1 = (D.B 0).read (y₀, 0)) :
+    (hq₀ : ((e q₀ : Chains M (n + 1)).2.2 0).1 = (D.B 0).read (y₀, 0))
+    (hpσ : ∀ᶠ q in 𝓝 q₀, σ ((e q : Chains M (n + 1)).2.2 0).1 = σ ((D.B 0).read (y₀, 0))) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ L : ℝ, 0 ≤ L ∧ ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2,
       ∀ q q' : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _),
@@ -373,8 +370,8 @@ theorem exists_forall_norm_readStable_entrance_zero_sub_le
               (f (cond bs (D.c 1) xs)) i)‖ := by
   set e₀ := (D.B 0).read (y₀, 0)
   set z₀ := negGradientFlow g hf (-t₀) e₀
-  have hev := ht.eventually_firstLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec hlv hℓ hv
-    hS₀ℓ hi hq₀
+  have hev := ht.eventually_firstLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec hlv hσ hσv
+    hi hq₀ hpσ
   obtain ⟨U, hU, hUR⟩ :=
     ht.exists_chainLevelPoints_eq_flowTransition_of_entrance hΦ hcrit he hlv 0 e₀ hi
   -- The entrance point into box `0` of `e q`, a continuous function of `q`.
@@ -389,7 +386,7 @@ theorem exists_forall_norm_readStable_entrance_zero_sub_le
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The carried box coordinates at `z₀` are Lipschitz near the point of `z₀`.
   obtain ⟨L, hL, V, hV, hLV⟩ := (D.B 0).exists_norm_carriedBoxCoord_sub_le hy (s := t₀) (z := z₀)
-    (Flow.map_apply_map_neg _ _ _) (fun y ↦ ℓ₀ ((D.B 0).readStable y - y₀))
+    (Flow.map_apply_map_neg _ _ _) σ
   -- The transition to the level carries a neighbourhood of `e₀` into the source of the extended
   -- chart at `z₀`, and into the preimage of `V`.
   have hsrc : flowTransition (-mgradient 𝓘(ℝ, E) f) f (-t₀) e₀ ⁻¹'
@@ -406,7 +403,7 @@ theorem exists_forall_norm_readStable_entrance_zero_sub_le
       (q : (Fin k → ℝ) × Y × (D.B n).unstable).2 ∈ N →
       extChartAt 𝓘(ℝ, E) z₀ (D.chainLevelPoints (e q : Chains M (n + 1)) lv
         (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) ∈ V ∧
-      ((D.B 0).carriedBoxCoord (fun y ↦ ℓ₀ ((D.B 0).readStable y - y₀)) t₀ z₀
+      ((D.B 0).carriedBoxCoord σ t₀ z₀
           (extChartAt 𝓘(ℝ, E) z₀ (D.chainLevelPoints (e q : Chains M (n + 1)) lv
             (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i))).1 =
         (D.B 0).readStable ((e q : Chains M (n + 1)).2.2 0).1 := by
@@ -425,12 +422,13 @@ theorem exists_forall_norm_readStable_entrance_zero_sub_le
   exact (norm_fst_le _).trans (hLV _ hqV _ hq'V)
 
 /-- **The free box coordinate of the chains of the ends at the last level.** Let `ht`, `D`, a
-continuous chart `e` of the chains of the ends with `be = false`, the regular level `lv i`,
-`o₀ = (D.B n).read (0, z₀)`, `hEx = ℓ (ι ((D.B n).readUnstable · - z₀))`, `t₁` and
-`z₁ = φ t₁ o₀` be as in
-`BoxChainData.IsGluingTower.eventually_lastLevelNormalCoord_chainLevelPoints_eq`, with
-`‖z₀‖ ≤ r n`, and let `q₀ = (0, w₀)` be a point of the cube of `e` with box parameters `0` whose
-chain leaves box `n` at `o₀`.
+continuous chart `e` of the chains of the ends with `be = false`, the regular level `lv i`, a
+section `σ`, `t₁` and `q₀` be as in
+`BoxChainData.IsGluingTower.eventually_lastLevelNormalCoord_chainLevelPoints_eq`, with base point
+`o₀ = (D.B n).read (0, z₀)` for some `z₀` with `‖z₀‖ ≤ r n`, so that `z₁ = φ t₁ o₀` lies on the
+level `lv i`, the chain `e q₀` leaves box `n` at `o₀`, and near `q₀` the exit points from box `n`
+lie on the level set of `σ` through `o₀`. Let moreover the box parameters of `q₀ = (0, w₀)` be
+`0`.
 
 Then there are `L ≥ 0`, `a₁ > 0` and a neighbourhood `N` of `w₀` such that for all points
 `q = (τ, w')` and `q' = (τ', w'')` of the cube of `e` with `τ, τ' ∈ [0, a₁] ^ k` and
@@ -449,17 +447,14 @@ theorem exists_forall_norm_readUnstable_exit_last_sub_le
     (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
     {i : lv ⁻¹' Ioo (f (cond false (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
     (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) {z₀ : (D.B n).unstable}
-    (hz₀ : ‖z₀‖ ≤ r n) {ℓ : LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E) →L[ℝ] ℝ}
-    (hℓ0 : ℓ ((D.B n).unstableEquivKer ((D.B n).readUnstable ((D.B n).read (0, z₀)) - z₀)) = 0)
-    (hℓ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1
-      (fun y ↦ ℓ ((D.B n).unstableEquivKer ((D.B n).readUnstable y - z₀))) ((D.B n).read (0, z₀)))
-    (hv : deriv (fun s ↦ ℓ ((D.B n).unstableEquivKer
-      ((D.B n).readUnstable (negGradientFlow g hf s ((D.B n).read (0, z₀))) - z₀))) 0 ≠ 0)
-    (hKℓ : ∀ v ∈ K, ℓ ((D.B n).unstableEquivKer (v - z₀)) = 0)
+    (hz₀ : ‖z₀‖ ≤ r n) {σ : M → ℝ} (hσ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 σ ((D.B n).read (0, z₀)))
+    (hσv : deriv (fun s ↦ σ (negGradientFlow g hf s ((D.B n).read (0, z₀)))) 0 ≠ 0)
     {t₁ : ℝ} (hi : lv i = f (negGradientFlow g hf t₁ ((D.B n).read (0, z₀))))
     {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
     (hq₀τ : (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).1 = 0)
-    (hq₀ : ((e q₀ : Chains M (n + 1)).2.2 (Fin.last n)).2 = (D.B n).read (0, z₀)) :
+    (hq₀ : ((e q₀ : Chains M (n + 1)).2.2 (Fin.last n)).2 = (D.B n).read (0, z₀))
+    (hpσ : ∀ᶠ q in 𝓝 q₀,
+      σ ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2 = σ ((D.B n).read (0, z₀))) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ L : ℝ, 0 ≤ L ∧ ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2,
       ∀ q q' : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _),
@@ -477,8 +472,8 @@ theorem exists_forall_norm_readUnstable_exit_last_sub_le
               (f (cond bs (D.c 1) xs)) i)‖ := by
   set o₀ := (D.B n).read (0, z₀)
   set z₁ := negGradientFlow g hf t₁ o₀
-  have hev := ht.eventually_lastLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec hlv hℓ0 hℓ
-    hv hKℓ hi hq₀
+  have hev := ht.eventually_lastLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec hlv hσ hσv
+    hi hq₀ hpσ
   obtain ⟨U, hU, hUR⟩ :=
     ht.exists_chainLevelPoints_eq_flowTransition_of_exit hΦ hcrit he hlv (Fin.last n) o₀ hi
   -- The exit point from box `n` of `e q`, a continuous function of `q`.
@@ -493,8 +488,7 @@ theorem exists_forall_norm_readUnstable_exit_last_sub_le
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The carried box coordinates at `z₁` are Lipschitz near the point of `z₁`.
   obtain ⟨L, hL, V, hV, hLV⟩ := (D.B n).exists_norm_carriedBoxCoord_sub_le hy (s := -t₁)
-    (z := z₁) (Flow.map_neg_apply_map _ _ _)
-    (fun y ↦ ℓ ((D.B n).unstableEquivKer ((D.B n).readUnstable y - z₀)))
+    (z := z₁) (Flow.map_neg_apply_map _ _ _) σ
   -- The transition to the level carries a neighbourhood of `o₀` into the source of the extended
   -- chart at `z₁`, and into the preimage of `V`.
   have hsrc : flowTransition (-mgradient 𝓘(ℝ, E) f) f t₁ o₀ ⁻¹'
@@ -511,8 +505,7 @@ theorem exists_forall_norm_readUnstable_exit_last_sub_le
       (q : (Fin k → ℝ) × Y × (D.B n).unstable).2 ∈ N →
       extChartAt 𝓘(ℝ, E) z₁ (D.chainLevelPoints (e q : Chains M (n + 1)) lv
         (f (cond false (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) ∈ V ∧
-      ((D.B n).carriedBoxCoord (fun y ↦ ℓ ((D.B n).unstableEquivKer ((D.B n).readUnstable y - z₀)))
-          (-t₁) z₁
+      ((D.B n).carriedBoxCoord σ (-t₁) z₁
           (extChartAt 𝓘(ℝ, E) z₁ (D.chainLevelPoints (e q : Chains M (n + 1)) lv
             (f (cond false (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i))).2 =
         (D.B n).readUnstable ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2 := by
