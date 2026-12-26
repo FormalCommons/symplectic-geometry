@@ -1049,13 +1049,12 @@ the target does, the boundary being closed. -/
 theorem orientationRelBoundarySheafToOrientationSheaf_comp_orientationSheafBoundaryMap
     (hn : Module.finrank ℝ E = n + 1) :
     orientationRelBoundarySheafToOrientationSheaf k M hf ≫ orientationSheafBoundaryMap k M hf hn =
-      0 := by
-  refine TopCat.Sheaf.hom_ext_of_stalkFunctor_map fun x ↦ ?_
-  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
-  by_cases hx : x ∈ (f.halfSpaceModelWithCorners hf).boundary M
-  · exact (isZero_stalk_orientationRelBoundarySheaf k hf hx).eq_of_src _ _
-  · exact (isZero_stalk_pushforward_orientationSheaf_of_notMem k
-      (ModelWithCorners.isClosed_boundary_of_finiteDimensional _ M) hx).eq_of_tgt _ _
+      0 :=
+  TopCat.Sheaf.comp_eq_zero_of_isZero_stalk _ _ fun x ↦ by
+    by_cases hx : x ∈ (f.halfSpaceModelWithCorners hf).boundary M
+    · exact .inl (isZero_stalk_orientationRelBoundarySheaf k hf hx)
+    · exact .inr (isZero_stalk_pushforward_orientationSheaf_of_notMem k
+        (ModelWithCorners.isClosed_boundary_of_finiteDimensional _ M) hx)
 
 /-- **The short exact sequence of orientation sheaves.** For a Hausdorff space `M` charted on the
 half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on a space `E` of dimension `n + 1`, with
@@ -1077,27 +1076,15 @@ relative cone instead, and agrees with Pardon's map on germs
 theorem orientationSheaf_shortExact (hn : Module.finrank ℝ E = n + 1) :
     (ShortComplex.mk _ _
       (orientationRelBoundarySheafToOrientationSheaf_comp_orientationSheafBoundaryMap
-        k M hf hn)).ShortExact := by
-  refine (TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact _).2 fun x ↦ ?_
-  -- the maps of the short complex of stalks are the stalk maps only after unfolding
-  -- `ShortComplex.map` and `Functor.comp_map`, so instance search does not find their
-  -- `IsIso` instances: the stalk maps are given explicitly, and found from `hg` and `hf'`
-  by_cases hx : x ∈ (f.halfSpaceModelWithCorners hf).boundary M
-  · have hg := isIso_stalkFunctor_map_orientationSheafBoundaryMap k M hf hn hx
-    have h₁ := isZero_stalk_orientationRelBoundarySheaf k hf hx
-    let g := (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
-      (orientationSheafBoundaryMap k M hf hn).hom
-    exact .mk' ((ShortComplex.exact_iff_mono _ (h₁.eq_of_src _ _)).2 (IsIso.mono_of_iso g))
-      (Limits.mono_of_source_iso_zero _ h₁.isoZero) (IsIso.epi_of_iso g)
-  · have hf' := isIso_stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf k M hf
-      (x := x) (by rw [← ModelWithCorners.compl_boundary]; exact hx)
-    have h₃ := isZero_stalk_pushforward_orientationSheaf_of_notMem k
-      (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-      (ModelWithCorners.isClosed_boundary_of_finiteDimensional _ M) hx
-    let g := (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
-      (orientationRelBoundarySheafToOrientationSheaf k M hf).hom
-    exact .mk' ((ShortComplex.exact_iff_epi _ (h₃.eq_of_tgt _ _)).2 (IsIso.epi_of_iso g))
-      (IsIso.mono_of_iso g) (Limits.epi_of_target_iso_zero _ h₃.isoZero)
+        k M hf hn)).ShortExact :=
+  TopCat.Sheaf.shortExact_of_isZero_stalk_of_isIso_stalkFunctor_map _
+    ((f.halfSpaceModelWithCorners hf).boundary M)
+    (fun _ hx ↦ isZero_stalk_orientationRelBoundarySheaf k hf hx)
+    (fun _ hx ↦ isIso_stalkFunctor_map_orientationSheafBoundaryMap k M hf hn hx)
+    (fun _ hx ↦ isZero_stalk_pushforward_orientationSheaf_of_notMem k
+      (ModelWithCorners.isClosed_boundary_of_finiteDimensional _ M) hx)
+    (fun _ hx ↦ isIso_stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf k M hf
+      (by rw [← ModelWithCorners.compl_boundary]; exact hx))
 
 end HalfSpace
 
