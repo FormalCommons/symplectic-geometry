@@ -18,7 +18,9 @@ vertical tangent vector `(0, v)` is the derivative at `y` of the slice `u ↦ Ψ
 (`MDifferentiableAt.mfderiv_apply_zero_mk`). It is stated for a map on the product itself, rather
 than for an uncurried family, so that its uses need not read `Ψ` as
 `Function.uncurry (Function.curry Ψ)`. Its proof is that of Tau Ceti's
-`MDifferentiableAt.mfderiv_uncurry_apply_zero_mk`. On a horizontal vector `(v, 0)`, the slice
+`MDifferentiableAt.mfderiv_uncurry_apply_zero_mk`. As an equality of maps, the derivative of the
+slice is that of `Ψ` composed with `ContinuousLinearMap.inr`
+(`MDifferentiableAt.mfderiv_comp_prodMk_right`). On a horizontal vector `(v, 0)`, the slice
 `z ↦ Ψ (z, y)` is given by Tau Ceti's `MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`
 with `Filter.EventuallyEq.rfl`.
 
@@ -120,6 +122,15 @@ theorem mfderiv_apply_zero_mk {Ψ : M × M' → M''}
     (hΨ : MDifferentiableAt (I.prod I') I'' Ψ (x, y)) (v : TangentSpace I' y) :
     mfderiv (I.prod I') I'' Ψ (x, y) (0, v) = mfderiv I' I'' (fun u ↦ Ψ (x, u)) y v :=
   (mfderiv_prod_eq_add_apply hΨ).trans ((congrArg (· + _) (map_zero _)).trans (zero_add _))
+
+/-- The differential at `y` of the slice `u ↦ Ψ (x, u)` of a map `Ψ : M × M' → M''`,
+differentiable at `(x, y)`, is the differential of `Ψ` at `(x, y)` composed with the inclusion
+`ContinuousLinearMap.inr` of the second factor. -/
+theorem mfderiv_comp_prodMk_right {Ψ : M × M' → M''}
+    (hΨ : MDifferentiableAt (I.prod I') I'' Ψ (x, y)) :
+    mfderiv I' I'' (fun u ↦ Ψ (x, u)) y =
+      mfderiv (I.prod I') I'' Ψ (x, y) ∘L ContinuousLinearMap.inr 𝕜 E E' :=
+  ContinuousLinearMap.ext fun v ↦ (hΨ.mfderiv_apply_zero_mk v).symm
 
 end MDifferentiableAt
 

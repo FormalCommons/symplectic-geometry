@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Transport
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
+import TauCeti.Geometry.Manifold.ContMDiff.Prod
 import TauCeti.Geometry.Symplectic.Floer.Chart
 
 /-!
@@ -43,10 +44,11 @@ differentials.
   `d κ_t (y)` is invertible, the structure is the transport of `J₀` along its inverse.
 * `SymplecticGeometry.Floer.toContinuousLinearMap_loopChartAlmostComplexStructure_of_isInvertible`:
   as an operator, it is then `(d κ_t (y))⁻¹ ∘ J₀ ∘ d κ_t (y)`.
-* `SymplecticGeometry.Floer.loopChartAlmostComplexStructure_add_one`: it has period one in `t`
+* `SymplecticGeometry.Floer.periodic_loopChartAlmostComplexStructure`: it has period `c` in `t`
   when `κ` has.
 * `SymplecticGeometry.Floer.contDiffOn_loopChartAlmostComplexStructure`: it is smooth in
-  `(t, y)` on `univ ×ˢ ball 0 ρ` when `κ` is smooth there with invertible differentials `d κ_t`.
+  `(t, y)` on `univ ×ˢ U`, for `U` open, when `κ` is smooth there with invertible differentials
+  `d κ_t`.
 
 The smoothness is read near each point `p₀` in the chart at `α = κ p₀`: there the structure is
 `A⁻¹ ∘ J_α ∘ A`, where `J_α` is `J₀` in the chart, smooth by Tau Ceti's
@@ -63,7 +65,7 @@ smooth by Mathlib's `ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`.
 public section
 
 open Set Function Filter Topology Metric TauCeti
-open scoped Manifold
+open scoped Manifold ContDiff
 
 namespace SymplecticGeometry.Floer
 
@@ -111,12 +113,12 @@ theorem loopChartAlmostComplexStructure_of_isInvertible (J₀ : SmoothAlmostComp
   rw [loopChartAlmostComplexStructure_def]
   exact dite_eq_left_of_eq_true (eq_true hinv)
 
-/-- If `κ` has period one in `t`, so has the pulled-back structure. -/
-theorem loopChartAlmostComplexStructure_add_one (J₀ : SmoothAlmostComplexStructure I M)
-    {κ : ℝ × F → M} (hκper : ∀ t y, κ (t + 1, y) = κ (t, y)) (t : ℝ) (y : F) :
-    loopChartAlmostComplexStructure I J₀ κ (t + 1) y =
-      loopChartAlmostComplexStructure I J₀ κ t y := by
-  have h : (fun y ↦ κ (t + 1, y)) = fun y ↦ κ (t, y) := funext (hκper t)
+/-- If `κ` has period `c` in `t`, so has the pulled-back structure. -/
+theorem periodic_loopChartAlmostComplexStructure (J₀ : SmoothAlmostComplexStructure I M)
+    {κ : ℝ × F → M} {c : ℝ} (hκper : ∀ t y, κ (t + c, y) = κ (t, y)) :
+    Periodic (loopChartAlmostComplexStructure I J₀ κ) c := fun t ↦ by
+  ext1 y
+  have h : (fun y ↦ κ (t + c, y)) = fun y ↦ κ (t, y) := funext (hκper t)
   rw [loopChartAlmostComplexStructure_def, loopChartAlmostComplexStructure_def, h, hκper]
 
 /-- Where `d κ_t (y)` is invertible, the pulled-back structure, as an operator on `F`, is
@@ -143,30 +145,28 @@ theorem toContinuousLinearMap_loopChartAlmostComplexStructure_of_isInvertible
 
 variable [FiniteDimensional ℂ F] [FiniteDimensional ℝ E]
 
-/-- **The pulled-back structure is smooth.** If `κ` is smooth on `univ ×ˢ ball 0 ρ` and each
-differential `d κ_t (y)` with `y` in the ball is invertible, then the structure `J₀` pulled back
-along `κ t` at `y`, as an operator on `F`, is smooth in `(t, y)` on `univ ×ˢ ball 0 ρ`. -/
+/-- **The pulled-back structure is smooth.** Let `U` be an open subset of `F`. If `κ` is smooth on
+`univ ×ˢ U` and each differential `d κ_t (y)` with `y ∈ U` is invertible, then the structure `J₀`
+pulled back along `κ t` at `y`, as an operator on `F`, is smooth in `(t, y)` on `univ ×ˢ U`. -/
 theorem contDiffOn_loopChartAlmostComplexStructure (J₀ : SmoothAlmostComplexStructure I M)
-    {κ : ℝ × F → M} {ρ : ℝ}
-    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I (⊤ : ℕ∞) κ (univ ×ˢ ball 0 ρ))
-    (hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible) :
-    ContDiffOn ℝ (⊤ : ℕ∞)
+    {κ : ℝ × F → M} {U : Set F} (hU : IsOpen U)
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
+    (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible) :
+    ContDiffOn ℝ ∞
       (fun p : ℝ × F ↦
         (loopChartAlmostComplexStructure I J₀ κ p.1 p.2).toLinearMap.toContinuousLinearMap)
-      (univ ×ˢ ball 0 ρ) := by
-  set S := univ ×ˢ ball (0 : F) ρ
-  have hS : IsOpen S := isOpen_univ.prod isOpen_ball
-  have hκ' : ContMDiffOn 𝓘(ℝ, ℝ × F) I (⊤ : ℕ∞) κ S := by
-    rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]; exact hκ
+      (univ ×ˢ U) := by
+  set S := univ ×ˢ U
+  have hS : IsOpen S := isOpen_univ.prod hU
+  have hκ' := contMDiffOn_prod_modelWithCornersSelf_iff.1 hκ
   -- the derivative of `κ t` is that of `κ` along the second factor
   have hpart : ∀ p ∈ S, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (p.1, y)) p.2 =
       mfderiv 𝓘(ℝ, ℝ × F) I κ p ∘L ContinuousLinearMap.inr ℝ ℝ F := by
-    intro p hp
-    have hd : MDifferentiableAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I κ (p.1, p.2) :=
+    rintro ⟨t, y⟩ hp
+    have hd : MDifferentiableAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I κ (t, y) :=
       (hκ.contMDiffAt (hS.mem_nhds hp)).mdifferentiableAt (by simp)
-    ext w
     rw [← mfderiv_prod_modelWithCornersSelf_source]
-    exact (hd.mfderiv_apply_zero_mk w).symm
+    exact hd.mfderiv_comp_prodMk_right
   intro p₀ hp₀
   refine ContDiffAt.contDiffWithinAt ?_
   set α := κ p₀
