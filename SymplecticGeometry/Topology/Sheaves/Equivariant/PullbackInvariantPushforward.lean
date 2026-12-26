@@ -53,6 +53,9 @@ is an isomorphism, and `F` is the pullback of its sheaf of invariant sections.
   `pullback_map_toInvariantPushforwardPullback_comp_fromPullbackInvariantPushforward`.
 * `SymplecticGeometry.EquivariantStructure.isHom_fromPullbackInvariantPushforward`: it is an
   equivariant morphism (`EquivariantStructure.IsHom`).
+* `SymplecticGeometry.EquivariantStructure.invariantPushforward_germ_eq_zero_iff`: for an open map
+  whose fibres are the orbits, an invariant section has germ zero at `p y` exactly when it has
+  germ zero at `y` as a section of `F`.
 * `stalkFunctor_map_fromPullbackInvariantPushforward_injective` and
   `mono_fromPullbackInvariantPushforward`: for an open map whose fibres are the orbits, the
   morphism is injective on stalks and a monomorphism.
@@ -148,16 +151,19 @@ theorem stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_g
   rw [Sheaf.germ_stalkPullbackIso_hom_apply, Presheaf.stalkFunctor_map_germ_apply,
     fromPullbackInvariantPushforward_hom_app_pullbackPushforwardUnit_app_apply]
 
-/-- For an open map `p` whose fibres are the `K`-orbits, an invariant section `t` over `V` whose
-image in `F` over `p⁻¹ V` has zero germ at a point `y` has zero germ at `p y`: it vanishes near
-`y`, hence by invariance near every point of the orbit of `y`, hence over the image of a
-neighbourhood of `y`, which is open. -/
-theorem germ_eq_zero_of_germ_invariantPushforwardObjEquiv_eq_zero (hopen : IsOpenMap p)
-    (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) (V : Opens Y') (y : Y) (hy : p y ∈ V)
-    (t : (e.invariantPushforward p hp).obj.obj (op V))
-    (h : F.presheaf.germ ((Opens.map p).obj V) y (Opens.mem_map.2 hy)
-      (e.invariantPushforwardObjEquiv p hp V t : F.obj.obj (op ((Opens.map p).obj V))) = 0) :
-    (e.invariantPushforward p hp).presheaf.germ V (p y) hy t = 0 := by
+/-- For an open map `p` whose fibres are the `K`-orbits, an invariant section `t` over `V` has germ
+zero at `p y` exactly when, read as a section of `F` over `p⁻¹ V`, it has germ zero at `y`. If
+its germ at `y` is zero, it vanishes near `y`, hence by invariance near every point of the orbit
+of `y`, hence over the image of a neighbourhood of `y`, which is open. -/
+theorem invariantPushforward_germ_eq_zero_iff (hopen : IsOpenMap p)
+    (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) {V : Opens Y'} {y : Y} (hy : p y ∈ V)
+    (t : (e.invariantPushforward p hp).obj.obj (op V)) :
+    (e.invariantPushforward p hp).presheaf.germ V (p y) hy t = 0 ↔
+      F.presheaf.germ ((Opens.map p).obj V) y (Opens.mem_map.2 hy)
+        (e.invariantPushforwardObjEquiv p hp V t : F.obj.obj (op ((Opens.map p).obj V))) = 0 := by
+  refine ⟨fun h0 ↦ ?_, fun h ↦ ?_⟩
+  · rw [← stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_germ _ _ _ _ _ hy,
+      h0, map_zero, map_zero]
   obtain ⟨N, hyN, iN, _, hN⟩ := F.presheaf.germ_eq y (Opens.mem_map.2 hy) (Opens.mem_map.2 hy) _ 0
     (h.trans (map_zero _).symm)
   rw [map_zero] at hN
@@ -190,7 +196,7 @@ theorem stalkFunctor_map_fromPullbackInvariantPushforward_injective (hopen : IsO
   obtain ⟨V, hy, t, rfl⟩ := Presheaf.exists_germ_eq _ x
   rw [ConcreteCategory.comp_apply,
     stalkFunctor_map_fromPullbackInvariantPushforward_stalkPullbackIso_hom_germ] at hx
-  exact e.germ_eq_zero_of_germ_invariantPushforwardObjEquiv_eq_zero p hp hopen horb V y hy t hx
+  exact (e.invariantPushforward_germ_eq_zero_iff p hp hopen horb hy t).2 hx
 
 /-- For an open map `p` whose fibres are the `K`-orbits, `fromPullbackInvariantPushforward` is a
 monomorphism of sheaves. -/
