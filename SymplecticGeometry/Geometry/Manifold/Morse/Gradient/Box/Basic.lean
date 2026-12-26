@@ -639,7 +639,7 @@ theorem eq_zero_of_read_eq_read_mk_zero
     {y z : B.stable} {w : B.unstable} (hy : y ∈ closedBall 0 r) (hw : w ∈ closedBall 0 r)
     (hz : z ∈ closedBall 0 r) (h : B.read (y, w) = B.read (z, 0)) : w = 0 :=
   congrArg Prod.snd <| B.injOn_read hs ⟨hy, hw⟩
-    ⟨hz, mem_closedBall_self ((norm_nonneg z).trans (mem_closedBall_zero_iff.1 hz))⟩ h
+    (Prod.mk_zero_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hz)) h
 
 /-- The reading `tangentSpaceCastModel` of the stable subspace of a box chart is the range of its
 projection `P`. -/

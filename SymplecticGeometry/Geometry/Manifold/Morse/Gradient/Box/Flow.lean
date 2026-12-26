@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.Flow.Chart
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
 /-!
@@ -132,8 +133,7 @@ theorem exists_forall_fst_apply_zero_left (hc : c ∈ criticalPoints 𝓘(ℝ, E
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨ε, hε, hεu⟩ := Metric.eventually_nhds_iff.1 (B.eventually_forall_mem_unstable hc hK)
   refine ⟨ε / 2, half_pos hε, fun r hr s hs F hF y hy ↦ ?_⟩
-  have hr0 : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hy)
-  have hsum := hF (0, y) ⟨mem_closedBall_self hr0, hy⟩
+  have hsum := hF (0, y) (Prod.zero_mk_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hy))
   rw [addL_eq_q_iff, ← tangentChart_symm_add, ← eq_sub_iff_add_eq, ZeroMemClass.coe_zero,
     zero_add] at hsum
   have hmem : ((F (0, y)).1 : TangentSpace 𝓘(ℝ, E) c) ∈ B.unstable := by
