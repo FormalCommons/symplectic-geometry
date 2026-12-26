@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
-import SymplecticGeometry.Analysis.InnerProductSpace.ReImInner
 import TauCeti.Analysis.InnerProductSpace.Dual
 
 /-!
@@ -35,8 +34,10 @@ it is a positive operator, with `⟪Q v, v⟫ = ‖K v‖²`.
   `SymplecticGeometry.im_inner_add_imInnerDeviation_apply` and
   `SymplecticGeometry.eq_imInnerDeviation_iff`; it depends continuously on `σ`
   (`SymplecticGeometry.continuous_imInnerDeviation`), and it vanishes exactly when `σ` is
-  `Im ⟪·, ·⟫` (`SymplecticGeometry.imInnerDeviation_eq_zero_iff`).
-* `SymplecticGeometry.imInnerDeviation_I_smul`, `SymplecticGeometry.imInnerDeviation_smul`:
+  `Im ⟪·, ·⟫` (`SymplecticGeometry.imInnerDeviation_eq_zero_iff`); it is affine in `σ`
+  (`SymplecticGeometry.imInnerDeviation_add`, `SymplecticGeometry.imInnerDeviation_smul`).
+* `SymplecticGeometry.imInnerDeviation_apply_I_smul`,
+  `SymplecticGeometry.imInnerDeviation_apply_smul`:
   `K` is anti-linear when the `i`-invariant part of `σ` is `Im ⟪·, ·⟫`, through
   `SymplecticGeometry.apply_I_smul_left_eq_apply_I_smul_right_sub`;
   `SymplecticGeometry.re_inner_imInnerDeviation_apply`: if moreover `σ` is alternating, `K` is
@@ -104,8 +105,9 @@ theorem eq_imInnerDeviation_iff {σ : F →L[ℝ] F →L[ℝ] ℝ} {T : F →L[�
     T = imInnerDeviation σ ↔ ∀ v w, (⟪v + T v, w⟫_ℂ).im = σ v w := by
   refine ⟨fun h ↦ h ▸ im_inner_add_imInnerDeviation_apply σ, fun h ↦ ?_⟩
   ext v
-  refine ext_inner_right_im fun w ↦ ?_
-  rw [im_inner_imInnerDeviation_apply, ← h, inner_add_left, add_im]
+  refine (imInnerSymplecticForm F).eq_of_forall_apply_eq fun w ↦ ?_
+  rw [imInnerSymplecticForm_apply, imInnerSymplecticForm_apply, im_inner_imInnerDeviation_apply,
+    ← h, inner_add_left, add_im]
   ring
 
 /-- The operator `imInnerDeviation σ` depends continuously on the form `σ`. -/
@@ -122,6 +124,22 @@ theorem imInnerDeviation_eq_zero_iff {σ : F →L[ℝ] F →L[ℝ] ℝ} :
   refine forall₂_congr fun v w ↦ ?_
   simp [eq_comm]
 
+/-- The operator `imInnerDeviation σ` is affine in `σ`: `K (σ + τ) = K σ + K τ + 1`. -/
+theorem imInnerDeviation_add (σ τ : F →L[ℝ] F →L[ℝ] ℝ) :
+    imInnerDeviation (σ + τ) = imInnerDeviation σ + imInnerDeviation τ + 1 := by
+  refine (eq_imInnerDeviation_iff.2 fun v w ↦ ?_).symm
+  simp only [add_apply, one_apply_eq_self, inner_add_left, add_im,
+    im_inner_imInnerDeviation_apply]
+  ring
+
+/-- The operator `imInnerDeviation σ` is affine in `σ`: `K (c • σ) = c • K σ + (c - 1) • 1`. -/
+theorem imInnerDeviation_smul (c : ℝ) (σ : F →L[ℝ] F →L[ℝ] ℝ) :
+    imInnerDeviation (c • σ) = c • imInnerDeviation σ + (c - 1) • 1 := by
+  refine (eq_imInnerDeviation_iff.2 fun v w ↦ ?_).symm
+  simp only [add_apply, smul_apply, one_apply_eq_self, inner_add_left, add_im, ← Complex.coe_smul,
+    inner_smul_left, conj_ofReal, im_ofReal_mul, im_inner_imInnerDeviation_apply]
+  ring
+
 variable {σ : F →L[ℝ] F →L[ℝ] ℝ}
 
 omit [CompleteSpace F] in
@@ -137,25 +155,31 @@ theorem apply_I_smul_left_eq_apply_I_smul_right_sub
 
 /-- If the part of `σ` invariant under multiplication by `i` is `Im ⟪·, ·⟫`, then
 `K = imInnerDeviation σ` anti-commutes with multiplication by `i`. -/
-theorem imInnerDeviation_I_smul (h : ∀ v w, σ v w + σ (I • v) (I • w) = 2 * (⟪v, w⟫_ℂ).im)
+theorem imInnerDeviation_apply_I_smul
+    (h : ∀ v w, σ v w + σ (I • v) (I • w) = 2 * (⟪v, w⟫_ℂ).im)
     (v : F) : imInnerDeviation σ (I • v) = -(I • imInnerDeviation σ v) := by
-  refine ext_inner_right_im fun w ↦ ?_
+  refine (imInnerSymplecticForm F).eq_of_forall_apply_eq fun w ↦ ?_
+  simp only [imInnerSymplecticForm_apply]
   have e₁ : (⟪-(I • imInnerDeviation σ v), w⟫_ℂ).im = (⟪imInnerDeviation σ v, w⟫_ℂ).re := by
     simp [inner_smul_left]
   have e₂ : (⟪I • v, w⟫_ℂ).im = -(⟪v, w⟫_ℂ).re := by simp [inner_smul_left]
-  have e₃ := re_inner_eq_im_inner_I_smul_right (imInnerDeviation σ v) w
-  have e₄ := re_inner_eq_im_inner_I_smul_right v w
+  have key (x y : F) : (⟪x, y⟫_ℂ).re = (⟪x, I • y⟫_ℂ).im := by
+    simpa [real_inner_eq_re_inner] using
+      (imInnerSymplecticForm_apply_ofComplexModule_eq_inner x y).symm
+  have e₃ := key (imInnerDeviation σ v) w
+  have e₄ := key v w
   rw [e₁, e₃, im_inner_imInnerDeviation_apply, im_inner_imInnerDeviation_apply, e₂,
     apply_I_smul_left_eq_apply_I_smul_right_sub h, ← e₄]
   ring
 
 /-- If the part of `σ` invariant under multiplication by `i` is `Im ⟪·, ·⟫`, then
 `K = imInnerDeviation σ` is anti-linear: `K (c • v) = conj c • K v`. -/
-theorem imInnerDeviation_smul (h : ∀ v w, σ v w + σ (I • v) (I • w) = 2 * (⟪v, w⟫_ℂ).im)
+theorem imInnerDeviation_apply_smul
+    (h : ∀ v w, σ v w + σ (I • v) (I • w) = 2 * (⟪v, w⟫_ℂ).im)
     (c : ℂ) (v : F) : imInnerDeviation σ (c • v) = conj c • imInnerDeviation σ v := by
   have hc : conj c = (c.re : ℂ) - c.im * I := by apply Complex.ext <;> simp
   conv_lhs => rw [← re_add_im c, add_smul, mul_smul, Complex.coe_smul, Complex.coe_smul]
-  rw [map_add, map_smul, map_smul, imInnerDeviation_I_smul h, hc, sub_smul, mul_smul,
+  rw [map_add, map_smul, map_smul, imInnerDeviation_apply_I_smul h, hc, sub_smul, mul_smul,
     Complex.coe_smul, Complex.coe_smul, smul_neg, sub_eq_add_neg]
 
 /-- If `σ` is alternating and its part invariant under multiplication by `i` is `Im ⟪·, ·⟫`, then
@@ -167,12 +191,15 @@ theorem re_inner_imInnerDeviation_apply (hσ : ∀ v, σ v v = 0)
     have := hσ (w + I • v)
     simp [hσ] at this
     linarith
-  have e₁ := re_inner_eq_im_inner_I_smul_right (imInnerDeviation σ v) w
-  have e₂ := re_inner_eq_im_inner_I_smul_right (imInnerDeviation σ w) v
+  have key (x y : F) : (⟪x, y⟫_ℂ).re = (⟪x, I • y⟫_ℂ).im := by
+    simpa [real_inner_eq_re_inner] using
+      (imInnerSymplecticForm_apply_ofComplexModule_eq_inner x y).symm
+  have e₁ := key (imInnerDeviation σ v) w
+  have e₂ := key (imInnerDeviation σ w) v
   have e₃ := im_inner_imInnerDeviation_apply σ v (I • w)
   have e₄ := im_inner_imInnerDeviation_apply σ w (I • v)
-  have e₅ := re_inner_eq_im_inner_I_smul_right v w
-  have e₆ := re_inner_eq_im_inner_I_smul_right w v
+  have e₅ := key v w
+  have e₆ := key w v
   have e₇ := apply_I_smul_left_eq_apply_I_smul_right_sub h v w
   have e₈ : (⟪v, imInnerDeviation σ w⟫_ℂ).re = (⟪imInnerDeviation σ w, v⟫_ℂ).re := by
     rw [← inner_conj_symm, conj_re]
@@ -186,7 +213,7 @@ noncomputable def imInnerDeviationSq (σ : F →L[ℝ] F →L[ℝ] ℝ)
     (h : ∀ v w, σ v w + σ (I • v) (I • w) = 2 * (⟪v, w⟫_ℂ).im) : F →L[ℂ] F where
   toFun v := -imInnerDeviation σ (imInnerDeviation σ v)
   map_add' v w := by simp [add_comm]
-  map_smul' c v := by simp [imInnerDeviation_smul h]
+  map_smul' c v := by simp [imInnerDeviation_apply_smul h]
   cont := ((imInnerDeviation σ).continuous.comp (imInnerDeviation σ).continuous).neg
 
 variable (h : ∀ v w, σ v w + σ (I • v) (I • w) = 2 * (⟪v, w⟫_ℂ).im)
@@ -217,7 +244,7 @@ theorem inner_imInnerDeviationSq_apply_self (hσ : ∀ v, σ v v = 0) (v : F) :
   · rw [imInnerDeviationSq_apply, inner_neg_left, neg_re, re_inner_imInnerDeviation_apply hσ h,
       neg_neg, ofReal_re, ← RCLike.re_to_complex, inner_self_eq_norm_sq]
   · have e₁ : (⟪K (K v), v⟫_ℂ).im = (⟪I • K (K v), v⟫_ℂ).re := by simp [inner_smul_left]
-    have e₂ : I • K (K v) = -K (I • K v) := by rw [imInnerDeviation_I_smul h, neg_neg]
+    have e₂ : I • K (K v) = -K (I • K v) := by rw [imInnerDeviation_apply_I_smul h, neg_neg]
     rw [imInnerDeviationSq_apply, inner_neg_left, neg_im, e₁, e₂, inner_neg_left, neg_re,
       re_inner_imInnerDeviation_apply hσ h, neg_neg]
     simp only [inner_smul_left, conj_I, mul_re, neg_re, I_re, neg_im, I_im, neg_one_mul,
