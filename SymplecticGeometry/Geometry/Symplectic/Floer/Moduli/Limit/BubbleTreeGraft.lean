@@ -57,9 +57,9 @@ the stability of the constant levels pass to the grafted tree.
   subtree of the grafted tree hanging under `site k`, with its bubbling points and spheres.
 * `SymplecticGeometry.Floer.BubbleLevelTree.forall_graftSphere_of_forall`: a property of the
   spheres of `T` and of every `S k` holds for the spheres of the grafted tree.
-* `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq`: a level of
-  the grafted tree with a constant sphere has at least two children when this holds on `T` and
-  on every `S k`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq`: a level `x` of
+  the grafted tree with a constant sphere has at least two children when this holds on every
+  `S k` and at the level of `T` that is `x`, if there is one.
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_single_parent_eq_some`,
   `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_single_of_graftSphere_eq`: when
   at least two trees are grafted onto a single level at distinct points, that level has at least
@@ -477,19 +477,20 @@ theorem sum_graftSphere {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M
     (by rintro (a | ⟨k, j⟩) <;> simp), Fintype.sum_sum_type, Fintype.sum_sigma]
   simp
 
-/-- **Grafting keeps constant levels stable**: if every level of `T` and of every grafted tree
-`S k` with a constant sphere has at least two children, so has every level of the grafted tree,
-since grafting only adds children. -/
+/-- **Grafting keeps constant levels stable**: if every level of every grafted tree `S k` with
+a constant sphere has at least two children, so has a level `x` of the grafted tree with a
+constant sphere, provided that this holds for the level of `T` that is `x`, if there is one;
+grafting only adds children. -/
 theorem two_le_natCard_graft_of_graftSphere_eq {u : T.ι → OnePoint ℂ → M}
-    {v : (k : κ) → (S k).ι → OnePoint ℂ → M}
-    (hT : ∀ a, (∀ z z', u a z = u a z') → 2 ≤ Nat.card {b // T.parent b = some a})
+    {v : (k : κ) → (S k).ι → OnePoint ℂ → M} (x : (T.graft site pt S hpt hw).ι)
+    (hT : ∀ a, T.graftInl site pt S hpt hw a = x → (∀ z z', u a z = u a z') →
+      2 ≤ Nat.card {b // T.parent b = some a})
     (hS : ∀ k j, (∀ z z', v k j z = v k j z') → 2 ≤ Nat.card {b // (S k).parent b = some j})
-    (x : (T.graft site pt S hpt hw).ι)
     (hx : ∀ z z', graftSphere u v x z = graftSphere u v x z') :
     2 ≤ Nat.card {b // (T.graft site pt S hpt hw).parent b = some x} := by
   induction x using graft_induction with
   | inl a =>
-    exact (hT a (by simpa using hx)).trans
+    exact (hT a rfl (by simpa using hx)).trans
       (natCard_parent_eq_some_le_natCard_graft T site pt S hpt hw a)
   | inr k j =>
     exact (hS k j (by simpa using hx)).trans
