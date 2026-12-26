@@ -38,8 +38,6 @@ orbit segments through the box in their boundary data.
 * `SymplecticGeometry.exists_forall_norm_fst_flow_sub_le_of_forall_flow_mem`: the same for
   `‖(Φ t p).1 - (Φ t q).1‖`, at the exit.
 * `SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le`: the sum of the two.
-* `SymplecticGeometry.exists_forall_norm_snd_add_norm_fst_flow_le`: the case `q = 0`; long orbit
-  segments in the box start near the stable axis and end near the unstable one.
 * `SymplecticGeometry.exists_forall_norm_sub_le_of_flow_mem_box`: for transit times `t, t' ≥ T₀`,
   `‖p.2 - p'.2‖ + ‖(Φ t p).1 - (Φ t' p').1‖ ≤
   θ (‖p.1 - p'.1‖ + ‖(Φ t p).2 - (Φ t' p').2‖ + |t - t'|)`.
@@ -61,10 +59,10 @@ at the exit is the one at the entrance for the reversed flow, conjugated by `Pro
 For different transit times `t ≤ t'`, compare the segment from `p'` over `[0, t']` with its piece
 over `[0, t]`, to which the estimate at equal times applies. If `t' - t ≤ 1`, the time-`(t' - t)`
 map moves `Φ t p'` by at most `K (t' - t)` in `Eᵤ` and by at most `K (t' - t) ‖(Φ t p').1‖` in
-`Eₛ`, and `‖(Φ t p').1‖` is small since `Φ` fixes the origin
-(`SymplecticGeometry.IsBoxLocalFlow.apply_zero`): the estimate at equal times with `q = 0`. If
-`t' - t > 1`, all four coordinates on the left are small by that same case, so the term
-`θ |t - t'|` alone bounds them.
+`Eₛ`, and `‖(Φ t p').1‖` is small: long orbit segments in the box end near the unstable axis
+(`SymplecticGeometry.eventually_norm_fst_flow_le_of_forall_flow_mem`) and, by the same result for
+the reversed flow, start near the stable axis. If `t' - t > 1`, all four coordinates on the left
+are small for that reason, so the term `θ |t - t'|` alone bounds them.
 
 ## References
 
@@ -337,9 +335,10 @@ theorem exists_forall_norm_sub_le_of_flow_mem_box
   have hK : (0 : ℝ) ≤ K := K.coe_nonneg
   have ha := norm_nonneg (p.1 - p'.1)
   have hb := norm_nonneg ((Φ t p).2 - (Φ t' p').2)
-  -- The coefficients: `θ₁ ≤ θ / 2` and `θ₁ K ≤ θ / 2`.
+  -- The coefficients: `θ₁ ≤ θ / 2 ≤ θ` and `θ₁ K ≤ θ / 2`.
   have c₁ : (θ₁ : ℝ) ≤ θ / 2 := by nlinarith
   have c₂ : (θ₁ : ℝ) * K ≤ θ / 2 := by nlinarith
+  have c₀ : (θ₁ : ℝ) ≤ θ := by linarith
   rcases le_or_gt (t' - t) 1 with hd | hd
   · -- Short differences of time: the estimate at the time `t`, and one short step of `Φ`.
     set q' := Φ t p'
@@ -361,12 +360,13 @@ theorem exists_forall_norm_sub_le_of_flow_mem_box
         θ * ‖(Φ t p).2 - (Φ t' p').2‖ + θ / 2 * (t' - t) := by
       calc (θ₁ : ℝ) * ‖(Φ t p).2 - q'.2‖
           ≤ θ₁ * ‖(Φ t p).2 - (Φ t' p').2‖ + θ₁ * K * (t' - t) := by nlinarith
-        _ ≤ θ * ‖(Φ t p).2 - (Φ t' p').2‖ + θ / 2 * (t' - t) := by gcongr; linarith
+        _ ≤ θ * ‖(Φ t p).2 - (Φ t' p').2‖ + θ / 2 * (t' - t) := by gcongr
     have e₂ : (K : ℝ) * (t' - t) * ‖q'.1‖ ≤ θ / 2 * (t' - t) := by
       calc (K : ℝ) * (t' - t) * ‖q'.1‖ ≤ K * (t' - t) * θ₁ := by gcongr
         _ = θ₁ * K * (t' - t) := by ring
         _ ≤ θ / 2 * (t' - t) := by gcongr
-    have e₃ : (θ₁ : ℝ) * ‖p.1 - p'.1‖ ≤ θ * ‖p.1 - p'.1‖ := by gcongr; linarith
+    have e₃ : (θ₁ : ℝ) * ‖p.1 - p'.1‖ ≤ θ * ‖p.1 - p'.1‖ :=
+      mul_le_mul_of_nonneg_right c₀ ha
     linarith
   · -- Long differences of time: all four points lie near the axes.
     have h₁ : ‖p.2 - p'.2‖ ≤ ‖p.2‖ + ‖p'.2‖ := norm_sub_le _ _
