@@ -43,7 +43,7 @@ be attached at distinct points
 
 ## Main results
 
-* `Trajectory.exists_pos_forall_exists_strictMono_levelsAndNecks_of_parent_eq_none`:
+* `Trajectory.exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none`:
   the root components at a bubbling point of the limit cylinder, sorted onto the levels and into
   the necks of its tree.
 
@@ -96,7 +96,7 @@ Then there is one subsequence `φ` along which, with `y' l = y l ∘ χ`:
   their readings `T.levelCoord` at the levels of `T`, and the centres `T.s'` of the levels: the
   components of `s` on a level at a point that does not bubble, those of `t` in the neck above a
   level with a parent. -/
-theorem exists_pos_forall_exists_strictMono_levelsAndNecks_of_parent_eq_none
+theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
     {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)}

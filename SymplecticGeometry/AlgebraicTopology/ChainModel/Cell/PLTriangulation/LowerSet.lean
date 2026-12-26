@@ -113,6 +113,9 @@ boundary of the face, in the step of Pardon's induction that adds the closed str
 * `SymplecticGeometry.PLCell.LowerSetPLTriangulation.isChainStratified_mapRestrict_iff`,
   `SymplecticGeometry.PLCell.PLTriangulation.isChainStratified_mapFaceRestrict_iff`: the
   transports are chain-stratified exactly when the given triangulations are.
+* `SymplecticGeometry.PLCell.BoundaryPLTriangulation.isChainStratified_equivLowerSetIio_iff`,
+  `SymplecticGeometry.PLCell.BoundaryPLTriangulation.isChainStratified_equivLowerSetIio_symm_iff`:
+  `equivLowerSetIio` and its inverse keep and reflect chain-stratified triangulations.
 
 ## References
 
@@ -514,6 +517,19 @@ theorem equivLowerSetIio_symm_apply (T : X.LowerSetPLTriangulation (LowerSet.Iio
       (OrderIso.refl X.Idx).symm (OrderedTriangulation.PLHomeomorph.stratum_symm_apply
         X.stratum_boundaryPLHomeomorphLowerSetIio_apply) :=
   StratifiedPLTriangulation.mapEquiv_symm_apply ..
+
+/-- A PL triangulation of the boundary is chain-stratified exactly when its transport along
+`equivLowerSetIio` is. -/
+theorem isChainStratified_equivLowerSetIio_iff {T : X.BoundaryPLTriangulation} :
+    (equivLowerSetIio T).IsChainStratified ↔ T.IsChainStratified := by
+  rw [equivLowerSetIio_apply, StratifiedPLTriangulation.isChainStratified_map_iff]
+
+/-- A PL triangulation of the union of the closed strata below the greatest one is
+chain-stratified exactly when its transport along the inverse of `equivLowerSetIio` is. -/
+theorem isChainStratified_equivLowerSetIio_symm_iff
+    {T : X.LowerSetPLTriangulation (LowerSet.Iio ⊤)} :
+    (equivLowerSetIio.symm T).IsChainStratified ↔ T.IsChainStratified := by
+  rw [equivLowerSetIio_symm_apply, StratifiedPLTriangulation.isChainStratified_map_iff]
 
 end BoundaryPLTriangulation
 

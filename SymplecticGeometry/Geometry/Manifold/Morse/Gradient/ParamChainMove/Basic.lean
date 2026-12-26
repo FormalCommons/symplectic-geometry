@@ -167,7 +167,8 @@ theorem IsParamChart.fst_eq_and_init_eq_of_fst_last_eq (hΦ : D.ReadsFlow) {Y : 
       Fin.init (P (τ, y, v)).2.2 = Fin.init (P (τ', y, v')).2.2 := by
   have hx₂ := hP.snd_fst_apply τ hτ y hy v hv
   refine D.fst_eq_and_init_eq_of_mem_paramChains_succ hΦ (Icc_subset_Icc_right ha₁)
-    (hP.mem_paramChains _ ⟨hτ, hy, hv⟩) (hP.mem_paramChains _ ⟨hτ', hy, hv'⟩) ?_
+    (hP.mem_paramChains _ (mk_mem_paramCube.2 ⟨hτ, hy, hv⟩))
+    (hP.mem_paramChains _ (mk_mem_paramCube.2 ⟨hτ', hy, hv'⟩)) ?_
     (fun j hj ↦ absurd hj (by rw [hx₂]; exact (hpos j).ne')) he
   rw [hx₂, hP.snd_fst_apply τ' hτ' y hy v' hv', hinit]
 
@@ -222,7 +223,8 @@ private theorem HasChainExitGraphs.update_negGradientFlow_eq_of_read_eq
     rw [hE.read_exit _ hτ'' y hy v'' hv'', hm τ hτ _ ⟨hbt.le, hta⟩ y hy, hτ''k,
       hread]
   -- The moved last piece of `x` is a piece of box `k` with parameter `b`.
-  have hlast := (D.mem_pieceChains_succ.1 (hP.mem_paramChains (τ, y, v) ⟨hτ, hy, hv⟩)).2.2.1
+  have hlast := (D.mem_pieceChains_succ.1
+    (hP.mem_paramChains (τ, y, v) (mk_mem_paramCube.2 ⟨hτ, hy, hv⟩))).2.2.1
   rw [hx₂, D.boxPieces_of_pos hb] at hlast
   have hlog : -Real.log (τ (Fin.last k)) + t = -Real.log b := by
     rw [Real.log_mul hb.ne' (Real.exp_pos _).ne', Real.log_exp]
@@ -232,7 +234,8 @@ private theorem HasChainExitGraphs.update_negGradientFlow_eq_of_read_eq
     (by rw [hlog]; exact neg_nonneg.2 (Real.log_nonpos hbt.le hb₁)) hlast
   rw [hlog, ← D.boxPieces_of_pos hbt] at hmoved
   have hlast'' :=
-    (D.mem_pieceChains_succ.1 (hP.mem_paramChains (τ'', y, v'') ⟨hτ'', hy, hv''⟩)).2.2.1
+    (D.mem_pieceChains_succ.1
+      (hP.mem_paramChains (τ'', y, v'') (mk_mem_paramCube.2 ⟨hτ'', hy, hv''⟩))).2.2.1
   rw [hx''₂, hτ''k] at hlast''
   -- So the two last pieces have the same entrance point.
   have hentr := D.fst_eq_of_mem_boxPieces_of_snd_eq hΦ hbt hb₁ hmoved hlast'' hexit.symm
@@ -541,8 +544,10 @@ private theorem IsIndependentOfExitAtBrokenLast.update_negGradientFlow_eq_of_rea
     (D.isIndependentOfExitAtBrokenLast_def k a S P).1 hind τ hτ hb y hy v hv v'' hv''
   -- The last pieces enter box `k` at the image of the end of the first `k` pieces.
   have hentr : (x.2.2 (Fin.last k)).1 = (x''.2.2 (Fin.last k)).1 := by
-    rw [(D.mem_pieceChains_succ.1 (hP.mem_paramChains (τ, y, v) ⟨hτ, hy, hv⟩)).2.2.2,
-      (D.mem_pieceChains_succ.1 (hP.mem_paramChains (τ, y, v'') ⟨hτ, hy, hv''⟩)).2.2.2, h₁,
+    rw [(D.mem_pieceChains_succ.1
+        (hP.mem_paramChains (τ, y, v) (mk_mem_paramCube.2 ⟨hτ, hy, hv⟩))).2.2.2,
+      (D.mem_pieceChains_succ.1
+        (hP.mem_paramChains (τ, y, v'') (mk_mem_paramCube.2 ⟨hτ, hy, hv''⟩))).2.2.2, h₁,
       hinit]
   -- At a broken last box, the last exit points are read from points of the unstable factor.
   have hq : ((x.2.2 (Fin.last k)).1, negGradientFlow g hf t (x.2.2 (Fin.last k)).2) =
@@ -861,7 +866,7 @@ theorem HasChainExitGraphs.disc_eq_and_read_eq_and_mem_paramChains_of_eq
     rw [← hflow, ← hexit, hfst, ← Flow.map_add, ← Flow.map_add, add_comm]
   · have hmem : (x₀'', τ'', p'') ∈ D.paramChains Γ (Icc 0 a) (k + 1) := by
       rw [hPeq]
-      exact hP.mem_paramChains _ ⟨hτ'', hy, hv''⟩
+      exact hP.mem_paramChains _ (mk_mem_paramCube.2 ⟨hτ'', hy, hv''⟩)
     exact D.mem_pieceChains_of_forall_mem hmem hτ''I
 
 variable {D} in
