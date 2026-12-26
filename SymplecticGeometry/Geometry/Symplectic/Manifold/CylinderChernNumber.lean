@@ -9,7 +9,8 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Cylinder
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
+import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.TorusClutching
 import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Torus
 
 /-!
@@ -37,6 +38,16 @@ class `ContinuousMap.Homotopy.cylinderHomologyClass w w'` of the two cylinders:
   `x`, in a symplectic frame along `y`, by `2 * chernHomologyHom (w'.cylinderHomologyClass w)`.
   Its glued torus is built as in the proof of Tau Ceti's
   `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_of_torusClutchingNumber_eq_zero`.
+* `TauCeti.SmoothTwoForm.IsSymplecticFrame.maslovIndex_transitionLoop_eq_chernHomologyHom`: for
+  continuous maps `u u'` that are `w w'` on the unit square and continuous symplectic frames
+  `χ χ'` along them, periodic in `t` and equal along `s = 0`, the Maslov index of the change of
+  frame `t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` at the end `y` is
+  `chernHomologyHom (w'.cylinderHomologyClass w)`. It joins the first result to
+  `TauCeti.SmoothTwoForm.IsSymplecticFrame.maslovIndex_transitionLoop_eq_torusClutchingNumber`,
+  with the torus read off the cylinder of
+  `ContinuousMap.Homotopy.exists_apply_eq_rectangleTrans_and_cylinderHomologyClass_refl_eq`. So
+  that index vanishes for two cylinders in one class
+  (`TauCeti.SmoothTwoForm.IsSymplecticFrame.maslovIndex_transitionLoop_eq_zero_of_mk_eq_mk`).
 
 On the unit square the glued map is the cylinder `w.symm.trans w'` from `y` to itself,
 reparametrized in the homotopy parameter by `Path.transReparam id id`
@@ -172,6 +183,92 @@ theorem IsSmoothCylinder.conleyZehnderIndex_eq_sub_two_mul_chernHomologyHom
   rw [hu.conleyZehnderIndex_eq_sub_two_mul_torusClutchingNumber h hu' hφ₀ hφ₀₁ hJ.tames G hT,
     h.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom G G hJ.tames 0 w w'
       (fun t ↦ (hu.apply_zero t).trans (hu'.apply_zero t).symm) hw hw' hT]
+
+namespace SmoothTwoForm
+
+variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+  {ω₀ : SymplecticForm W}
+
+/-- **The change of two symplectic frames at the free end of two cylinders, by the Chern
+homomorphism.** Let `σ` be a nondegenerate two-form and `w w'` cylinders from the loop `x` to the
+loop `y` that are, on the unit square, the maps `u u' : ℝ × ℝ → M`: `w (s, [t]) = u (s, t)` and
+`w' (s, [t]) = u' (s, t)` for `s, t ∈ [0, 1]`, with `u (0, t) = u' (0, t)` for every `t`. Let `χ`
+and `χ'` be symplectic frames with model `(W, ω₀)` along `u` and `u'` on the unit square,
+periodic in `t` and equal along the edge `s = 0`. Then the Maslov index of the change of frame
+`t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge `s = 1`, where both maps run along `y`, is
+`chernHomologyHom (w'.cylinderHomologyClass w)`, the Chern homomorphism of `σ`, for any complex
+model `G`, on the class of `w'` against `w`. -/
+theorem IsSymplecticFrame.maslovIndex_transitionLoop_eq_chernHomologyHom
+    {σ : SmoothTwoForm I M} (h : σ.IsNondegenerate) {x y : C(AddCircle (1 : ℝ), M)}
+    (w w' : Homotopy x y) {u u' : ℝ × ℝ → M} (h₀ : ∀ t : ℝ, u (0, t) = u' (0, t))
+    (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
+    (hw' : ∀ (s : unitInterval) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t))
+    {χ : ∀ z : unitInterval × unitInterval, W ≃L[ℝ] TangentSpace I (u (z.1, z.2))}
+    {χ' : ∀ z : unitInterval × unitInterval, W ≃L[ℝ] TangentSpace I (u' (z.1, z.2))}
+    (hχ : IsSymplecticFrame σ ω₀ (fun z : unitInterval × unitInterval ↦ u (z.1, z.2)) χ)
+    (hχ' : IsSymplecticFrame σ ω₀ (fun z : unitInterval × unitInterval ↦ u' (z.1, z.2)) χ')
+    (hper : ∀ s v, χ (s, 1) v = χ (s, 0) v) (hper' : ∀ s v, χ' (s, 1) v = χ' (s, 0) v)
+    (hseamχ : ∀ t v, χ (0, t) v = χ' (0, t) v) :
+    ω₀.maslovIndex
+        (transitionLoop (γ := fun t : unitInterval ↦ u (1, t)) (χ := fun t ↦ χ (1, t))
+          (χ' := fun t ↦ χ' (1, t))
+          ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl).continuous
+          ((hχ'.comp (Continuous.prodMk_right 1)).congr
+            (Homotopy.apply_one_eq_of_eqOn_square w w' hw hw')).continuous
+          (trans_symm_zero_eq_trans_symm_one (χ := fun t ↦ χ (1, t)) (χ' := fun t ↦ χ' (1, t))
+            (fun v ↦ (hper 1 v).symm) fun v ↦ (hper' 1 v).symm))
+        (apply_transitionLoop_apply ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl)
+          ((hχ'.comp (Continuous.prodMk_right 1)).congr
+            (Homotopy.apply_one_eq_of_eqOn_square w w' hw hw')) _) =
+      h.chernHomologyHom G (w'.cylinderHomologyClass w) := by
+  obtain ⟨J, hJ⟩ := h.exists_compatible
+  -- The glued torus, read off the cylinder from `y` to itself that it is on the unit square.
+  obtain ⟨v, hvT, -⟩ :=
+    Homotopy.exists_apply_eq_rectangleTrans_and_cylinderHomologyClass_refl_eq w w' h₀ hw hw'
+  let T : C(Fin 2 → unitInterval, M) :=
+    ⟨fun z ↦ v (z 0, ((z 1 : ℝ) : AddCircle (1 : ℝ))), by fun_prop⟩
+  have hT : ∀ z, T z =
+      rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' ((z 0 : ℝ), (z 1 : ℝ)) :=
+    fun z ↦ hvT (z 0) (z 1) (z 1).property
+  exact (hχ.maslovIndex_transitionLoop_eq_torusClutchingNumber hJ.tames G hT
+    (Homotopy.apply_one_eq_apply_zero_of_eqOn_square w hw)
+    (Homotopy.apply_one_eq_apply_zero_of_eqOn_square w' hw') h₀
+    (Homotopy.apply_one_eq_of_eqOn_square w w' hw hw') hχ' hper hper' hseamχ).trans
+    (h.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom G G hJ.tames 0 w w' h₀ hw hw' hT)
+
+/-- **The change of two symplectic frames at the free end of two cylinders in one class.** In the
+setting of `IsSymplecticFrame.maslovIndex_transitionLoop_eq_chernHomologyHom`, if the cylinders
+`w` and `w'` have one class, `CylinderClass.mk w = CylinderClass.mk w'`, then the Maslov index of
+the change of frame `t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge `s = 1` is zero. -/
+theorem IsSymplecticFrame.maslovIndex_transitionLoop_eq_zero_of_mk_eq_mk
+    {σ : SmoothTwoForm I M} (h : σ.IsNondegenerate) {x y : C(AddCircle (1 : ℝ), M)}
+    {w w' : Homotopy x y} (hc : SymplecticGeometry.CylinderClass.mk w = .mk w')
+    {u u' : ℝ × ℝ → M} (h₀ : ∀ t : ℝ, u (0, t) = u' (0, t))
+    (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
+    (hw' : ∀ (s : unitInterval) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w' (s, t) = u' (s, t))
+    {χ : ∀ z : unitInterval × unitInterval, W ≃L[ℝ] TangentSpace I (u (z.1, z.2))}
+    {χ' : ∀ z : unitInterval × unitInterval, W ≃L[ℝ] TangentSpace I (u' (z.1, z.2))}
+    (hχ : IsSymplecticFrame σ ω₀ (fun z : unitInterval × unitInterval ↦ u (z.1, z.2)) χ)
+    (hχ' : IsSymplecticFrame σ ω₀ (fun z : unitInterval × unitInterval ↦ u' (z.1, z.2)) χ')
+    (hper : ∀ s v, χ (s, 1) v = χ (s, 0) v) (hper' : ∀ s v, χ' (s, 1) v = χ' (s, 0) v)
+    (hseamχ : ∀ t v, χ (0, t) v = χ' (0, t) v) :
+    ω₀.maslovIndex
+        (transitionLoop (γ := fun t : unitInterval ↦ u (1, t)) (χ := fun t ↦ χ (1, t))
+          (χ' := fun t ↦ χ' (1, t))
+          ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl).continuous
+          ((hχ'.comp (Continuous.prodMk_right 1)).congr
+            (Homotopy.apply_one_eq_of_eqOn_square w w' hw hw')).continuous
+          (trans_symm_zero_eq_trans_symm_one (χ := fun t ↦ χ (1, t)) (χ' := fun t ↦ χ' (1, t))
+            (fun v ↦ (hper 1 v).symm) fun v ↦ (hper' 1 v).symm))
+        (apply_transitionLoop_apply ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl)
+          ((hχ'.comp (Continuous.prodMk_right 1)).congr
+            (Homotopy.apply_one_eq_of_eqOn_square w w' hw hw')) _) = 0 := by
+  let G₀ := EuclideanSpace ℂ (Fin (finrank ℝ E / 2))
+  have : Fact (finrank ℝ E = 2 * finrank ℂ G₀) := ⟨h.two_mul_finrank_euclideanSpace (u (0, 0))⟩
+  rw [maslovIndex_transitionLoop_eq_chernHomologyHom G₀ h w w' h₀ hw hw' hχ hχ' hper hper'
+    hseamχ, SymplecticGeometry.CylinderClass.mk_eq_mk_iff.1 hc.symm, map_zero]
+
+end SmoothTwoForm
 
 end TauCeti
 
