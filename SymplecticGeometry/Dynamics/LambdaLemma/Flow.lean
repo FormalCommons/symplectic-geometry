@@ -70,9 +70,9 @@ on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.F
   cone `‖Δx‖ ≤ S ‖Δy‖` is kept and the unstable part of the difference does not shrink.
 * `SymplecticGeometry.norm_fst_flow_sub_le_and_pow_mul_norm_snd_sub_le`: if moreover the time-one
   map expands by `m`, the unstable part of the difference grows by at least `m ^ n` in time `n + b`.
-* `SymplecticGeometry.norm_flow_natCast_add_sub_le`: if the time-one map has the box estimates,
-  `n` units of time multiply the distance of two points along orbit segments in the box by at most
-  `(k + ‖B‖ + 2 ε) ^ n`.
+* `SymplecticGeometry.norm_flow_natCast_add_sub_le`: if the time-one map is `L`-Lipschitz on the
+  box, `n` units of time multiply the distance of two points along orbit segments in the box by at
+  most `L ^ n`.
 * `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`: the λ-lemma in continuous time,
   uniform in the disc. For every `τ > 0` there is `T` such that, for every entrance disc that is
   the graph of an `S`-Lipschitz map `g₀` over the ball of radius `ρ₀` with values in the ball of
@@ -716,31 +716,23 @@ theorem norm_fst_flow_sub_le_and_pow_mul_norm_snd_sub_le [NormedSpace ℝ Eᵤ]
       _ ≤ m * ‖(Φ (n + b) p).2 - (Φ (n + b) q).2‖ := by gcongr
       _ ≤ _ := hy
 
-/-- Along two orbit segments in the box of a semiflow whose time-one map has the box estimates,
-`n` more units of time after the time `b ≥ 0` multiply the distance of the two points by at most
-`(k + ‖B‖ + 2 ε) ^ n`. -/
-theorem norm_flow_natCast_add_sub_le [NormedSpace ℝ Eᵤ] (hΦ : IsBoxSemiflow Φ r)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B)
+/-- Along two orbit segments in the box of a semiflow whose time-one map is `L`-Lipschitz on the
+box, `n` more units of time after the time `b ≥ 0` multiply the distance of the two points by at
+most `L ^ n`. -/
+theorem norm_flow_natCast_add_sub_le (hΦ : IsBoxSemiflow Φ r) {L : ℝ≥0}
+    (hΦ₁ : LipschitzOnWith L (Φ 1) (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r))
     {p q : Eₛ × Eᵤ} (hp : p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
     (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) {b : ℝ} (hb : 0 ≤ b) {n : ℕ}
     (hpt : ∀ u ∈ Icc 0 (n + b), Φ u p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
     (hqt : ∀ u ∈ Icc 0 (n + b), Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
-    ‖Φ (n + b) p - Φ (n + b) q‖ ≤
-      ((k + ‖(B : Eᵤ →L[ℝ] Eᵤ)‖₊ + 2 * ε : ℝ≥0) : ℝ) ^ n * ‖Φ b p - Φ b q‖ := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hsub : Icc 0 ((n : ℝ) + b) ⊆ Icc 0 ((n + 1 : ℕ) + b) :=
-      Icc_subset_Icc_right (by push_cast; linarith)
-    have hmem : (n : ℝ) + b ∈ Icc 0 ((n + 1 : ℕ) + b) :=
-      ⟨add_nonneg n.cast_nonneg hb, by push_cast; linarith⟩
-    have ih' := ih (fun u hu ↦ hpt u (hsub hu)) fun u hu ↦ hqt u (hsub hu)
-    rw [flow_natCast_succ_add_eq hΦ hp hb (hpt _ hmem),
-      flow_natCast_succ_add_eq hΦ hq hb (hqt _ hmem), ← dist_eq_norm, pow_succ', mul_assoc]
-    refine (hΦ₁.lipschitzOnWith.dist_le_mul _ (hpt _ hmem) _ (hqt _ hmem)).trans ?_
-    rw [dist_eq_norm]
-    gcongr
-
+    ‖Φ (n + b) p - Φ (n + b) q‖ ≤ (L : ℝ) ^ n * ‖Φ b p - Φ b q‖ := by
+  have hmem : ∀ j < n, (j : ℝ) + b ∈ Icc 0 ((n : ℝ) + b) := fun j hj ↦
+    ⟨add_nonneg j.cast_nonneg hb, by gcongr⟩
+  simpa only [Nat.cast_zero, zero_add] using
+    le_geom (u := fun j : ℕ ↦ ‖Φ (j + b) p - Φ (j + b) q‖) L.coe_nonneg n fun j hj ↦ by
+      simpa only [flow_natCast_succ_add_eq hΦ hp hb (hpt _ (hmem j hj)),
+        flow_natCast_succ_add_eq hΦ hq hb (hqt _ (hmem j hj)), dist_eq_norm] using
+        hΦ₁.dist_le_mul _ (hpt _ (hmem j hj)) _ (hqt _ (hmem j hj))
 
 /-- The orbit segments through the box with transit time in `I` and exit in `X`: the pairs
 `((g w, w), Φ t (g w, w))` of a point of the entrance disc, `w` in the ball of radius `ρ₀` of

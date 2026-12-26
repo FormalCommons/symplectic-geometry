@@ -80,6 +80,8 @@ Products of cells, their symmetry and associator, and the faces of products are 
 * `SymplecticGeometry.PLCell.faceFaceVertexEmb`: the inclusion of the vertices of a face of a
   face of a cell into those of the face of the cell at the same stratum, the map of vertices of
   `faceFaceIso`.
+* `SymplecticGeometry.PLCell.faceSubcomplexOrderIso`: the faces of the triangulating complex of a
+  face of a cell are the faces of the subcomplex of its stratum.
 * `SymplecticGeometry.PLCell.circle`: the model circle.
 
 ## Main results
@@ -426,6 +428,37 @@ theorem coe_facePreimage (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.subcom
 theorem map_coe_facePreimage (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.subcomplex s) :
     (facePreimage σ hσ).val.map (X.faceVertexEmb s) = σ :=
   (Finset.map_eq_image _ _).trans (Finset.image_preimage_of_bij _ _ (bijOn_faceVertexEmb hσ))
+
+variable (X s) in
+/-- The faces of the triangulating complex of the face of `X` at `s` are the faces of the
+subcomplex of `s`: a face goes to its image under the inclusion of vertices, and a face of the
+subcomplex back to its preimage (`SymplecticGeometry.PLCell.facePreimage`). -/
+def faceSubcomplexOrderIso :
+    TauCeti.SetLike.Face (X.face s).triangulation.K ≃o
+      {σ : TauCeti.SetLike.Face X.triangulation.K // σ.val ∈ X.subcomplex s} where
+  toFun τ := ⟨⟨τ.val.map (X.faceVertexEmb s),
+    X.subcomplex_le s ((mem_face_triangulation_K_iff _).mp τ.property)⟩,
+    (mem_face_triangulation_K_iff _).mp τ.property⟩
+  invFun σ := facePreimage σ.val.val σ.property
+  left_inv τ := Subtype.ext ((coe_facePreimage _ _).trans (Finset.preimage_map _ _))
+  right_inv σ := Subtype.ext (Subtype.ext (map_coe_facePreimage _ _))
+  map_rel_iff' {τ τ'} := by
+    simp only [Equiv.coe_fn_mk, Subtype.mk_le_mk, TauCeti.SetLike.face_le_iff]
+    exact Finset.map_subset_map
+
+/-- The face `faceSubcomplexOrderIso s τ` is the image of `τ` under the inclusion of vertices. -/
+@[simp]
+theorem coe_coe_faceSubcomplexOrderIso_apply
+    (τ : TauCeti.SetLike.Face (X.face s).triangulation.K) :
+    (X.faceSubcomplexOrderIso s τ).val.val = τ.val.map (X.faceVertexEmb s) :=
+  (rfl)
+
+/-- The inverse of `faceSubcomplexOrderIso s` is `facePreimage`. -/
+@[simp]
+theorem faceSubcomplexOrderIso_symm_apply
+    (σ : {σ : TauCeti.SetLike.Face X.triangulation.K // σ.val ∈ X.subcomplex s}) :
+    (X.faceSubcomplexOrderIso s).symm σ = facePreimage σ.val.val σ.property :=
+  (rfl)
 
 /-- The stratum `t` of the face of `X` at `s` has the dimension of `t` in `X`. -/
 @[simp]

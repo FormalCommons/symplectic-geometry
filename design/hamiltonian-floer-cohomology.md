@@ -870,7 +870,8 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    The theorem `BoxChainData.IsParamChart.exists_succ` takes the
    hypotheses of `exists_continuousOn_mem_paramChains_succ` on the boxes
    `k`, `k + 1`, with the two structures in place of their hypotheses on
-   `P`, `m`, `h` and `A`, and keeps its order of choices: there are `L'`
+   `P`, `m`, `h` and `A`, and those on the critical points and the charts
+   as one structure `BoxChainData.IsSuccStep`, and keeps its order of choices: there are `L'`
    and `T₂` such that for every time `T ≥ T₂`, every `z'` and `V` that `T`
    gives, there are `C` and `pr`, and then for every radius
    `r' ≤ D.r (k + 1)` at which `hread'`, `hΦ'`, `hΦc'`, the hypotheses
@@ -978,12 +979,13 @@ final theorem does not use them.
    on the base set, as one hypothesis `BoxChainData.IsBrokenChainSetup`.
    What it asks at box `j + 1`:
    - the Morse data: `c (j + 1)`, `c (j + 2)` critical, the chart
-     hypotheses `hρq`, `hU` at box `j` and `hρq'`, `hS'` at box `j + 1`,
-     `hread`, and `hSs`, `hUu` at box `j + 1`, as indexed families of
-     hypotheses, and `hflow`: `IsBoxFlow (D.Φ (j + 1)) δ` for every small
-     enough `δ > 0`, a hypothesis of its own, apart from the box estimates
-     below. No continuity hypothesis on `Φ` is taken: the `continuousOn`
-     field of `IsBoxFlow` gives it, through `hflow` and, at box 0, `hΦ₀`;
+     hypotheses at box `j` and at box `j + 1`, the reading of box `j + 1`
+     and of its axes, and `IsBoxFlow (D.Φ (j + 1)) δ` for every small
+     enough `δ > 0`, apart from the box estimates below; these and the
+     box estimates form one hypothesis on box `j`, which
+     `IsBrokenChainSetup` holds for every `j < n` and
+     `exists_succ_of_brokenChain` takes. No continuity hypothesis on `Φ`
+     is taken: the `continuousOn` field of `IsBoxFlow` gives it;
    - the broken trajectory: a point of the orbit from `c (j + 1)` to
      `c (j + 2)`, for each `j`. The induction picks on it the exit vector
      `z j` of box `j`, close enough to `c (j + 1)` for `hzδ` and `hzρ`,
