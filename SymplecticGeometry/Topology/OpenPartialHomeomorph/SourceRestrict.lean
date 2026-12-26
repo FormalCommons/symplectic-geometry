@@ -26,6 +26,9 @@ continuous map `e.source → Y`. It is an open embedding
 `OpenPartialHomeomorph.isOpenEmbedding_sourceRestrict`), and for `a ∈ e.source` it vanishes at
 `⟨a, ha⟩` only (`OpenPartialHomeomorph.centeredSourceRestrict_preimage_zero`).
 
+The restriction `e.sourceRestrict` pulls the image `e '' s` of a set `s ⊆ e.source` back to
+`s` (`OpenPartialHomeomorph.sourceRestrict_preimage_image`).
+
 The file also records how a point of the source is located by its image: if `e a = y` with
 `a ∈ e.source`, and `e.symm` maps a set `S ∋ y` into `T`, then `a ∈ T`
 (`OpenPartialHomeomorph.mem_of_mapsTo_symm`).
@@ -42,6 +45,15 @@ the point `⟨a, ha⟩` only. -/
 theorem sourceRestrict_preimage_singleton {a : X} (ha : a ∈ e.source) :
     e.sourceRestrict ⁻¹' {e a} = {(⟨a, ha⟩ : e.source)} :=
   e.sourceRestrict_apply ⟨a, ha⟩ ▸ e.isOpenEmbedding_sourceRestrict.injective.preimage_singleton _
+
+/-- For a set `s` inside the source of `e`, the restriction of `e` to its source pulls the image
+`e '' s` back to the points of the subtype that lie in `s`. -/
+theorem sourceRestrict_preimage_image {s : Set X} (hs : s ⊆ e.source) :
+    e.sourceRestrict ⁻¹' (e '' s) = Subtype.val ⁻¹' s := by
+  ext x
+  rw [Set.mem_preimage, e.sourceRestrict_apply, Set.mem_preimage]
+  exact ⟨fun hx ↦ (e.injOn.preimage_image_inter hs).subset ⟨hx, x.property⟩,
+    fun hx ↦ Set.mem_image_of_mem e hx⟩
 
 /-- If `e` sends a point `a` of its source to `y`, and `e.symm` maps a set `S` containing `y` into
 `T`, then `a ∈ T`. -/

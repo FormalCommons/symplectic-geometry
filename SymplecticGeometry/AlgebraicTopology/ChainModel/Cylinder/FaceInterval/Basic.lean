@@ -24,7 +24,7 @@ The map of points is the realization of the map of vertices
 `SymplecticGeometry.PLCell.cylinderFaceIntervalVertexEmb`, which sends a vertex `(a, i)` of the
 face to the vertex `(a, i)` of `(X.face s).cylinder`: it is piecewise linear, and its barycentric
 coordinates are those of the point pushed forward along that map
-(`SymplecticGeometry.PLCell.cylinder_e_symm_cylinderFaceIntervalIso_val`). As for the faces of
+(`SymplecticGeometry.PLCell.realizes_cylinderFaceIntervalIso`). As for the faces of
 products of cells (`SymplecticGeometry.PLCell.faceProdIso`,
 `SymplecticGeometry.PLCell.realizes_faceProdIso`), both facts are the case of
 `SymplecticGeometry.OrderedTriangulation.isPLMap_and_e_symm_val_of_restrictProd` for the
@@ -218,7 +218,7 @@ linear, and in barycentric coordinates it pushes the weights forward along
 `cylinderFaceIntervalVertexEmb`: the case of
 `OrderedTriangulation.isPLMap_and_e_symm_val_of_restrictProd` for the restriction of the
 triangulation of `X` to the subcomplex of `s` and the whole triangulation of `Δ¹`, stated once for
-the definition of `cylinderFaceIntervalIso` and for `cylinder_e_symm_cylinderFaceIntervalIso_val`.
+the definition of `cylinderFaceIntervalIso` and for `realizes_cylinderFaceIntervalIso`.
 -/
 private theorem isPLMap_and_e_symm_val_cylinderFaceInterval :
     (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.IsPLMap
@@ -297,15 +297,16 @@ theorem cylinderFaceIntervalIso_apply_snd (p : X.cylinder.face (interval s : X.C
     (cylinderFaceIntervalIso X s p).2 = p.val.2 :=
   (rfl)
 
-/-- The barycentric coordinates of the image of a point under `cylinderFaceIntervalIso X s` are
-those of the point, pushed forward along the map of vertices `cylinderFaceIntervalVertexEmb`. -/
-theorem cylinder_e_symm_cylinderFaceIntervalIso_val
-    (x : X.cylinder.face (interval s : X.CylinderIdx)) :
-    ((X.face s).cylinder.triangulation.e.symm (cylinderFaceIntervalIso X s x)).val =
-      Finsupp.mapDomain (cylinderFaceIntervalVertexEmb X s)
-        ((X.cylinder.face (interval s : X.CylinderIdx)).triangulation.e.symm x).val :=
+variable (X s) in
+/-- The map of vertices `cylinderFaceIntervalVertexEmb X s` realizes the isomorphism
+`cylinderFaceIntervalIso X s`: the barycentric coordinates of the image of a point are those of
+the point, pushed forward along it. -/
+theorem realizes_cylinderFaceIntervalIso :
+    (X.cylinder.face (interval s : X.CylinderIdx)).triangulation.Realizes
+      (X.face s).cylinder.triangulation (cylinderFaceIntervalVertexEmb X s)
+      (cylinderFaceIntervalIso X s) :=
   -- `cylinderFaceIntervalIso` is unfolded to its map of points by the elaborator.
-  (isPLMap_and_e_symm_val_cylinderFaceInterval X s).2 x
+  OrderedTriangulation.realizes_iff.mpr (isPLMap_and_e_symm_val_cylinderFaceInterval X s).2
 
 /-- The inverse of the isomorphism from the face of `X.cylinder` at `interval s` to
 `(X.face s).cylinder` sends `(x, t)` to `(x, t)`, with `x` read in `X`. -/

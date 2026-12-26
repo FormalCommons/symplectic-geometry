@@ -17,7 +17,8 @@ piecewise-linear homeomorphism, but it need not keep the strata of the cylinders
 end `1` are indexed by the faces of the triangulating complexes, and `f` need not map the open
 simplices of the triangulation of `X` onto those of `Y`. It does when `f` is realized by an
 equivalence `e` of the vertex types of the two triangulations, that is, when the barycentric
-coordinates of `f x` are those of `x`, pushed forward along `e`. Then `σ ↦ e '' σ` is an order
+coordinates of `f x` are those of `x`, pushed forward along `e`
+(`SymplecticGeometry.OrderedTriangulation.Realizes`). Then `σ ↦ e '' σ` is an order
 isomorphism of the faces of the triangulating complexes
 (`SymplecticGeometry.PLCell.Iso.faceOrderIso`), and the barycentric support of `f x` is the image
 of that of `x` (`SymplecticGeometry.PLCell.Iso.support_e_symm_apply_eq_map`), so
@@ -198,7 +199,8 @@ theorem snd_cylinder_apply (p : X.cylinder) : (cylinder f e he p).2 = p.2 := by
 and of the order isomorphism of faces given by `e`. -/
 theorem cylinder_idxIso :
     (cylinder f e he).idxIso =
-      CylinderIdx.congr f.idxIso (faceOrderIso f e he) (faceOrderIso_mem_subcomplex_iff f e he) :=
+      CylinderIdx.congr f.idxIso (faceOrderIso f e he)
+        (faceOrderIso_mem_subcomplex_iff f e he) :=
   (rfl)
 
 @[simp]
@@ -258,7 +260,7 @@ identity of its cylinder. -/
 @[simp]
 theorem cylinder_id (X : PLCell.{u}) :
     cylinder (𝟙 X) (Equiv.refl _)
-        (by rw [Equiv.coe_refl, ConcreteCategory.coe_id]; exact X.triangulation.realizes_id) =
+        (by rw [Equiv.coe_refl, hom_id]; exact OrderedTriangulation.realizes_id _) =
       𝟙 X.cylinder :=
   ConcreteCategory.hom_ext _ _ fun p => by rw [cylinder_apply]; simp
 

@@ -25,7 +25,7 @@ This file proves the step of Pardon's induction that adds one closed stratum
 all its strict lower bounds in `D`, `T s` is chain-stratified, and `T s` agrees on each proper
 face with the `T t` through `PLCell.faceFaceIso` by an equivalence of vertices that realizes it
 (`SymplecticGeometry.PLCell.PLTriangulation.CompatibleOnFace`, in the form of the field
-`MFSet.Triangulation.e_symm_faceIso_apply_val`), then a chain-stratified
+`MFSet.Triangulation.realizes_faceIso`), then a chain-stratified
 `S` that restricts to `T` over `D` gives one over `LowerSet.Iic s ⊔ D`. It is
 `SymplecticGeometry.PLCell.PLTriangulation.glue` along
 `SymplecticGeometry.PLCell.PLTriangulation.glueVertexEquiv`, for the equivalences of the proper
