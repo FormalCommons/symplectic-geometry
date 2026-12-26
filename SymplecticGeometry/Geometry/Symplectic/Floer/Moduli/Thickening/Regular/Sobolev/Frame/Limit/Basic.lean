@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 import SymplecticGeometry.Analysis.Sobolev.Strip.UniformLimit
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Continuous
 import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
+import TauCeti.Topology.UniformSpace.UniformConvergence.Bounded
 
 /-!
 # The coefficient field of a cylinder frame at the ends, uniformly in `t`
@@ -29,13 +30,16 @@ parametrix `TauCeti.CylinderSobolev.isFredholm_jetOperator_comp_subtypeL_of_isIn
 * `CylinderFrame.exists_ae_norm_frameCoeff_sub_le_atBot`,
   `CylinderFrame.exists_ae_norm_frameCoeff_sub_le_atTop`: the same, on the measure of the strip.
 * `CylinderFrame.memLp_frameCoeff`: `frameCoeff Φ` is essentially bounded on the strip.
+* `CylinderFrame.exists_norm_frameCoeff_le`: `frameCoeff Φ` is bounded on the whole plane.
 
 ## Proof
 
 The joint limits at each `t₀ ∈ [0, 1]` give uniform convergence on the compact interval
 (`IsCompact.tendstoUniformlyOn_of_forall_tendsto`). A continuous field with such limits at both
 ends is essentially bounded on the strip `ℝ × [0, 1]`
-(`SymplecticGeometry.memLp_top_of_continuousOn_of_tendstoUniformlyOn`).
+(`SymplecticGeometry.memLp_top_of_continuousOn_of_tendstoUniformlyOn`). As the field also has
+period one in `t`, it is bounded at every point of the plane
+(`TauCeti.exists_forall_norm_le_of_periodic_of_tendstoUniformlyOn`).
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -133,6 +137,12 @@ theorem exists_ae_norm_frameCoeff_sub_le_atTop :
 theorem memLp_frameCoeff : MemLp Φ.frameCoeff ∞ stripMeasure :=
   memLp_top_of_continuousOn_of_tendstoUniformlyOn Φ.continuous_frameCoeff.continuousOn
     Φ.tendstoUniformlyOn_frameCoeff_atBot Φ.tendstoUniformlyOn_frameCoeff_atTop
+
+/-- **The coefficient field is bounded** at every point of the plane: it is continuous, of period
+one in `t`, and converges uniformly in `t` at both ends. -/
+theorem exists_norm_frameCoeff_le : ∃ D, ∀ z, ‖Φ.frameCoeff z‖ ≤ D :=
+  exists_forall_norm_le_of_periodic_of_tendstoUniformlyOn Φ.continuous_frameCoeff
+    Φ.frameCoeff_add_one Φ.tendstoUniformlyOn_frameCoeff_atBot Φ.tendstoUniformlyOn_frameCoeff_atTop
 
 end CylinderFrame
 

@@ -468,7 +468,7 @@ theorem IsAdmissibleWeight.exists_norm_deriv_le {Φ : ∀ i, x.CylinderFrame i F
     (eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩)
 
 open MeasureTheory NodalGluing
-open scoped ContDiff ENNReal Manifold TauCeti.ComplexManifold VectorBundle.ComplexToReal
+open scoped ContDiff ENNReal Manifold NNReal TauCeti.ComplexManifold VectorBundle.ComplexToReal
 
 namespace CylinderFrame
 
@@ -529,6 +529,22 @@ theorem memLp_weightedCoeff {κ : ℝ → ℝ} {C : ℝ}
   · refine (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun v ↦ ?_).trans (hκ z.1)
     rw [smul_apply, ContinuousLinearMap.coe_fst', norm_smul]
     exact mul_le_mul_of_nonneg_left (norm_fst_le v) (norm_nonneg _)
+
+/-- **The weighted coefficient field is bounded** at every point of the plane when the weight has
+bounded derivative: `frameCoeff Φ` is (`exists_norm_frameCoeff_le`), and so is `κ'(s) • fst`. -/
+theorem exists_norm_weightedCoeff_le {κ : ℝ → ℝ} {C : ℝ} (hκ : ∀ s, ‖deriv κ s‖ ≤ C) :
+    ∃ K : ℝ≥0, ∀ z, ‖Φ.weightedCoeff κ z‖ ≤ K := by
+  have := Φ.finiteDimensional
+  obtain ⟨D, hD⟩ := Φ.exists_norm_frameCoeff_le
+  refine ⟨(D + C).toNNReal, fun z ↦ ?_⟩
+  have hDC : 0 ≤ D + C :=
+    add_nonneg ((hD z).trans' (by positivity)) ((norm_nonneg _).trans (hκ z.1))
+  refine (ContinuousLinearMap.opNorm_le_bound _ hDC fun v ↦ ?_).trans (Real.le_coe_toNNReal _)
+  rw [weightedCoeff_apply_apply, add_mul]
+  refine (norm_sub_le _ _).trans (add_le_add (((Φ.frameCoeff z).le_opNorm v).trans
+    (mul_le_mul_of_nonneg_right (hD z) (norm_nonneg _))) ?_)
+  rw [norm_smul]
+  exact mul_le_mul (hκ z.1) (norm_fst_le v) (norm_nonneg _) ((norm_nonneg _).trans (hκ z.1))
 
 /-- **The elliptic part of the weighted realization on a cylinder.** For a weight `κ`, the
 first-order operator `TauCeti.jetOperator` of the field `Φ.weightedCoeff κ` on `W1p F p`. It is
