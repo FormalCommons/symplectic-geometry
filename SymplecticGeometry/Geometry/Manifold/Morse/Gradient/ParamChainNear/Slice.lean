@@ -128,8 +128,7 @@ theorem
           {v | (D.B n).unstableEquivKer (v - v₀) ∈ H} ∩ closedBall v₀ ε := by
   set φ := negGradientFlow g hf
   have hz : (D.B n).addL (0, v₀) ∈ (D.B n).q.target :=
-    ht.isGluingChart.mapsTo_addL ⟨mem_closedBall_self ((norm_nonneg v₀).trans hv₀r.le),
-      mem_closedBall_zero_iff.2 hv₀r.le⟩
+    (D.B n).addL_zero_left_mem_target ht.isGluingChart.mapsTo_addL hv₀r.le
   -- Points near the last exit point of the broken chain, the point read from `(0, v₀)`, have
   -- their unstable coordinate within `ε` of `v₀`.
   have hWr : (D.B n).readUnstable ⁻¹' closedBall v₀ ε ∈
