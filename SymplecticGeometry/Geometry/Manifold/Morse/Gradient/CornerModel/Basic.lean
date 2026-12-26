@@ -12,6 +12,7 @@ public import TauCeti.Dynamics.Flow.Stable
 import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 import SymplecticGeometry.Dynamics.Flow.Tube
+import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # Glued chains through several boxes
@@ -1017,7 +1018,7 @@ theorem ReadsFlow.of_le (hΦ : D.ReadsFlow) {ρ₀ r T : ℕ → ℝ} (hr : ∀ 
     ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).ReadsFlow := by
   intro i t y ht hy
   exact hΦ i t y ht fun u hu ↦
-    prod_mono (closedBall_subset_closedBall (hr i)) (closedBall_subset_closedBall (hr i)) (hy u hu)
+    closedBall_prod_closedBall_subset_of_le (hr i) (hy u hu)
 
 variable {D} in
 /-- If the maps `Φ i` read the flow in their boxes, they still do after box `j` is updated to a
