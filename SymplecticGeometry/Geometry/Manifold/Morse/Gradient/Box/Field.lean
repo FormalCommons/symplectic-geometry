@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The negative gradient field read in a chart at a critical point
@@ -40,6 +41,11 @@ when `x` is not a critical point, since `-∇f x ≠ 0` and the derivative of `q
 A map that vanishes at the points of an invariant set near a point of it has velocity `0` along
 the orbit of that point, which stays in the set, so its derivative there kills `-∇f`.
 
+For a map `ψ` to a finite-dimensional space that is `C¹` at `x` and moves along the orbit of `x`
+with nonzero velocity `v`, a complement `H` of the line through `v` is the kernel of a linear form
+`ℓ` with `ℓ v = 1`, so the slice `ψ ⁻¹' H` is the zero level of the real function `ℓ ∘ ψ`, which
+is `C¹` at `x` and moves with velocity `1` along the orbit.
+
 ## Main results
 
 * `SymplecticGeometry.mpullback_symm_neg_mgradient_eq_zero_and_hasFDerivAt`: the coordinate field
@@ -59,6 +65,9 @@ the orbit of that point, which stays in the set, so its derivative there kills `
   that is not critical with nonzero velocity.
 * `SymplecticGeometry.deriv_self_comp_negGradientFlow_ne_zero`: so does `f` itself, so its
   levels are transverse to the flow away from the critical points.
+* `SymplecticGeometry.exists_continuousLinearMap_contMDiffAt_deriv_comp_negGradientFlow_eq_one`:
+  a slice `ψ ⁻¹' H` transverse to the flow at `x` is the zero level of a real function `ℓ ∘ ψ`,
+  `C¹` at `x` with velocity `1` along the orbit.
 -/
 
 public section
@@ -215,6 +224,32 @@ theorem deriv_comp_negGradientFlow_ne_zero (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ
     (neg_eq_zero.1 (hinv.injective ?_)))))
   rw [← mvfderiv_eq_mfderiv_apply, map_zero]
   exact h0
+
+/-- **A transverse slice is the zero level of a section.** Let `ψ : M → W`, into a
+finite-dimensional space, be `C¹` at `x`, with nonzero derivative `v` along `-∇f` at `x`, and let
+`H` be a complement of the line spanned by `v`. Then there is a continuous linear form `ℓ` on `W`
+such that the slice `ψ ⁻¹' H` is the zero level of `ℓ ∘ ψ`, the function `ℓ ∘ ψ` is `C¹` at `x`,
+and its derivative along the orbit of `x` under the negative gradient flow is `1` at time `0`. -/
+theorem exists_continuousLinearMap_contMDiffAt_deriv_comp_negGradientFlow_eq_one
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [FiniteDimensional ℝ W] {ψ : M → W} {x : M} {H : Submodule ℝ W}
+    (hψ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, W) 1 ψ x)
+    (hw : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      mvfderiv 𝓘(ℝ, E) ψ x (-mgradient 𝓘(ℝ, E) f x) ≠ 0)
+    (hK : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      IsCompl (ℝ ∙ mvfderiv 𝓘(ℝ, E) ψ x (-mgradient 𝓘(ℝ, E) f x)) H) :
+    ∃ ℓ : W →L[ℝ] ℝ, (∀ y, ℓ (ψ y) = 0 ↔ ψ y ∈ H) ∧
+      ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 (fun y ↦ ℓ (ψ y)) x ∧
+      deriv (fun s ↦ ℓ (ψ (negGradientFlow g hf s x))) 0 = 1 := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨ℓ, hℓH, hℓv⟩ :=
+    Submodule.exists_continuousLinearMap_apply_eq_zero_iff_of_isCompl_span_singleton hw hK
+  have hℓψ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 (fun y ↦ ℓ (ψ y)) x :=
+    ℓ.contMDiff.contMDiffAt.comp x hψ
+  refine ⟨ℓ, fun y ↦ hℓH (ψ y), hℓψ, ?_⟩
+  rw [← mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
+    (hℓψ.mdifferentiableAt one_ne_zero)]
+  rwa [← Function.comp_def, ℓ.mvfderiv_comp_apply (hψ.mdifferentiableAt one_ne_zero)]
 
 /-- **A level is transverse to the negative gradient flow away from the critical points**: at a
 point `x` that is not a critical point of `f`, the orbit of `x` moves `f` with nonzero speed at
