@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.EndDecay
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Complex
+import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Coefficients
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartFrameChange
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 
@@ -24,7 +25,7 @@ bundle on each vector, of period one in `t`, and complex linear for the structur
 of the end, on `univ ×ˢ ball 0 ρ'`.
 
 The frame is obtained from `x.cylinderComplexFrame i hdim` by
-`SymplecticGeometry.Floer.exists_frame_eq_mfderiv_comp_loopChart_atTop`
+`SymplecticGeometry.Floer.exists_frame_eventually_eq_apply_loopChart_atTop`
 (`Floer/ExponentialDecay/LoopChartFrameChange.lean`) at the positive end, and by the same theorem
 at the negative end, applied to the frame reflected by `(s, t) ↦ (-s, t)`.
 
@@ -147,13 +148,11 @@ theorem exists_complexFrame_eventually_eq_apply_loopChart
   -- `v → 0` along an end, uniformly in `t`, from an exponential bound
   have hdecay (v : ℝ × ℝ → F) {a κ' C : ℝ} (hκ' : 0 < κ')
       (hC : ∀ s > a, ∀ t, ‖v (s, t)‖ ≤ C * Real.exp (-(κ' * s))) :
-      ∀ ε > 0, ∀ᶠ s in atTop, ∀ t, ‖v (s, t)‖ < ε := by
-    intro ε hε
-    have hlim : Tendsto (fun s ↦ C * Real.exp (-(κ' * s))) atTop (𝓝 0) := by
-      simpa using ((Real.tendsto_exp_atBot.comp
-        (tendsto_neg_atTop_atBot.comp (tendsto_id.const_mul_atTop hκ'))).const_mul C)
-    filter_upwards [hlim.eventually (gt_mem_nhds hε), eventually_gt_atTop a] with s hs has t
-    exact (hC s has t).trans_lt hs
+      ∀ ε > 0, ∀ᶠ s in atTop, ∀ t, ‖v (s, t)‖ < ε := fun ε hε ↦ by
+    obtain ⟨s₀, -, hs₀⟩ := Floer.exists_forall_mem_closedBall_of_norm_le_exp hκ' (half_pos hε)
+      fun s t hs ↦ hC s hs t
+    filter_upwards [eventually_ge_atTop s₀] with s hs t
+    exact (mem_closedBall_zero_iff.1 (hs₀ s t hs).2).trans_lt (half_lt_self hε)
   have hle (v : ℝ × ℝ → F) (z : ℝ × ℝ) (K : ℝ)
       (h : ‖v z‖ + ‖fderiv ℝ v z‖ + ‖fderiv ℝ (fderiv ℝ v) z‖ ≤ K) : ‖v z‖ ≤ K := by
     linarith [norm_nonneg (fderiv ℝ v z), norm_nonneg (fderiv ℝ (fderiv ℝ v) z)]
@@ -166,24 +165,24 @@ theorem exists_complexFrame_eventually_eq_apply_loopChart
   obtain ⟨b₁, hb₁⟩ := eventually_atTop.1 (x.eventually_J_curve_eq_atTop i)
   obtain ⟨S₁, hS₁, ρ₁', hρ₁', hρ₁'ρ, G₁, Φ₁, hΦ₁inv, hΦ₁sm, hΦ₁per, hΦ₁J, -, hG₁inv, hG₁sm,
       hG₁per, hG₁J, hG₁v⟩ :=
-    exists_frame_eq_mfderiv_comp_loopChart_atTop (J := fun s ↦ σ.J ((x.flowLine i).curve s))
+    exists_frame_eventually_eq_apply_loopChart_atTop (J := fun s ↦ σ.J ((x.flowLine i).curve s))
       (isInvertible_cylinderComplexFrame hdim) (contMDiff_cylinderComplexFrame hdim)
       (cylinderComplexFrame_add_one hdim) (cylinderComplexFrame_apply_I_smul hdim)
-      hb₁ hρ₁ hκ₁ hκ₁per hinv₁ hv₁ hv₁per hv₁u hvlim₁
+      hb₁ hρ₁ hκ₁ hκ₁per hinv₁ hv₁ hv₁per (fun s hs t ↦ (hv₁u s hs t).2) hvlim₁
   -- the change at the negative end, made on the frame reflected by `(s, t) ↦ (-s, t)`
   set refl : ℝ × ℝ → ℝ × ℝ := fun z ↦ (-z.1, z.2)
   have hrefl : ContDiff ℝ (⊤ : ℕ∞) refl := contDiff_fst.neg.prodMk contDiff_snd
   obtain ⟨b₂, hb₂⟩ := eventually_atBot.1 (x.eventually_J_curve_eq_atBot i)
   obtain ⟨S₂, hS₂, ρ₂', hρ₂', hρ₂'ρ, G₂, Φ₂, hΦ₂inv, hΦ₂sm, hΦ₂per, hΦ₂J, hΦ₂eq, hG₂inv, hG₂sm,
       hG₂per, hG₂J, hG₂v⟩ :=
-    exists_frame_eq_mfderiv_comp_loopChart_atTop
+    exists_frame_eventually_eq_apply_loopChart_atTop
       (J := fun s ↦ σ.J ((x.flowLine i).curve (-s))) (J₀ := σ.vertexJ (x.orbit i.castSucc).1)
       (u := fun z ↦ x.cylinderMap i (refl z)) (Φ := fun z ↦ Φ₁ (refl z)) (b := -b₂)
       (a := -a₂) (v := fun z ↦ v₂ (refl z))
       (fun z ↦ hΦ₁inv _) (fun w ↦ (hΦ₁sm w).comp hrefl.contMDiff) (fun s t ↦ hΦ₁per (-s) t)
       (fun z w ↦ hΦ₁J _ w) (fun s hs ↦ hb₂ (-s) (by linarith)) hρ₂ hκ₂ hκ₂per hinv₂
       (hv₂.comp hrefl.contDiffOn fun z hz ↦ ⟨by simpa [refl] using neg_lt.1 hz.1, mem_univ _⟩)
-      (fun s t ↦ hv₂per (-s) t) (fun s hs t ↦ hv₂u (-s) (by linarith) t) hvlim₂
+      (fun s t ↦ hv₂per (-s) t) (fun s hs t ↦ (hv₂u (-s) (by linarith) t).2) hvlim₂
   refine ⟨fun z ↦ Φ₂ (refl z), fun z ↦ hΦ₂inv _, fun w ↦ ?_, fun s t ↦ hΦ₂per (-s) t,
     fun z w ↦ ?_,
     ⟨ρ₁, hρ₁, ψ₁, hψ₁, κ₁, hκ₁, hκ₁per, hκ₁γ, hκ₁ψ, hκ₁inj, hκ₁open, hκ₁ω, a₁, v₁, hv₁,
@@ -193,11 +192,7 @@ theorem exists_complexFrame_eventually_eq_apply_loopChart
       hv₂per, hv₂u, ⟨κ₂', hκ₂', C₂, hC₂⟩, S₂ + 2, ρ₂', hρ₂', hρ₂'ρ, G₂, hG₂inv, hG₂sm, hG₂per,
       hG₂J, fun s hs t ↦ ?_⟩⟩
   · convert (hΦ₂sm w).comp hrefl.contMDiff using 2
-    have hmk {a b : M} (e : E) (h : a = b) : (⟨a, e⟩ : TangentBundle I M) = ⟨b, e⟩ := by
-      subst h
-      rfl
-    refine hmk _ (congrArg (x.cylinderMap i) ?_)
-    simp [refl]
+    exact congrArg (fun y ↦ (⟨x.cylinderMap i y, _⟩ : TangentBundle I M)) (by simp [refl])
   · have h := hΦ₂J (refl z) w
     rw [show refl (refl z) = z by simp [refl], show -(refl z).1 = z.1 by simp [refl]] at h
     exact h

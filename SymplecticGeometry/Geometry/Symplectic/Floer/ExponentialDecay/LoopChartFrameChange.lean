@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartStructure
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.LoopChartFrame
 
@@ -23,14 +23,14 @@ the chart point `v (s, t)`.
 
 With `D_t (y) = d κ_t (y)` and `B (s, t) = D_t (v (s, t))⁻¹ ∘ Φ (s, t)`, the changed frame at
 `(s, t)` is `D_t (v (s, t)) ∘ C`, where `C` is the complex-linear part of `B (r s, t)` from
-`Complex.I` to the structure `J₀` pulled back along `κ t` at `v (s, t)`. Here
-`r s = s - (s - S - 1) θ (s - S - 1)`, with `θ` Mathlib's `Real.smoothTransition`, so that `r s = s`
-for `s ≤ S + 1` and `r s = S + 1` for `s ≥ S + 2`. For `S < s ≤ S + 1` the map `B (s, t)` is
-already complex linear, so the change is `Φ` there.
+`Complex.I` to the structure `J₀` pulled back along `κ t` at `v (s, t)`. Here `r` is a smooth
+cut-off from `Real.exists_contDiff_eq_self_mapsTo_Ioo`: `r s = s` for `s ≤ S + 1`, `r s = S + 1`
+for `s ≥ S + 2`, and `S < r s` for `S < s`. For `S < s ≤ S + 1` the map `B (s, t)` is already
+complex linear, so the change is `Φ` there.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.exists_frame_eq_mfderiv_comp_loopChart_atTop`: the changed frame and
+* `SymplecticGeometry.Floer.exists_frame_eventually_eq_apply_loopChart_atTop`: the changed frame and
   the map `G`, with their properties.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
@@ -59,15 +59,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 vector, of period one in `t`, and carrying multiplication by `Complex.I` to the structure `J s` at
 `u (s, t)`, where `J s = J₀` for `s ≥ b`. Let `κ : ℝ × F → M` be smooth on `univ ×ˢ ball 0 ρ`, of
 period one in `t`, with invertible `d κ_t` on the ball, and let `v`, smooth on `Ioi a ×ˢ univ` and
-of period one in `t`, satisfy `‖v (s, t)‖ < ρ` and `u (s, t) = κ (t, v (s, t))` for `s > a`, and
-tend to `0` uniformly in `t`.
+of period one in `t`, satisfy `u (s, t) = κ (t, v (s, t))` for `s > a`, and tend to `0` uniformly
+in `t`.
 
 Then there are `S ≥ 0`, `ρ' ∈ (0, ρ]`, a map `G : ℝ × F → (F →L[ℝ] E)` and a frame `Φ'` along `u`
 with the same four properties as `Φ`, equal to `Φ` for `s ≤ S`, such that `G` is invertible, smooth
 into the tangent bundle over `κ` on each vector, and complex linear from `Complex.I` to `J₀` at
 `κ (t, y)`, on `univ ×ˢ ball 0 ρ'`, has period one in `t`, and `‖v (s, t)‖ < ρ'` and
 `Φ' (s, t) = G (t, v (s, t))` for `s ≥ S + 2`. -/
-theorem exists_frame_eq_mfderiv_comp_loopChart_atTop
+theorem exists_frame_eventually_eq_apply_loopChart_atTop
     {J : ℝ → SmoothAlmostComplexStructure I M} {J₀ : SmoothAlmostComplexStructure I M}
     {u : ℝ × ℝ → M} {Φ : ℝ × ℝ → F →L[ℝ] E}
     (hΦinv : ∀ z, (Φ z).IsInvertible)
@@ -82,7 +82,7 @@ theorem exists_frame_eq_mfderiv_comp_loopChart_atTop
     (hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
     {a : ℝ} {v : ℝ × ℝ → F} (hv : ContDiffOn ℝ ∞ v (Ioi a ×ˢ univ))
     (hvper : ∀ s t, v (s, t + 1) = v (s, t))
-    (hvu : ∀ s > a, ∀ t, ‖v (s, t)‖ < ρ ∧ u (s, t) = κ (t, v (s, t)))
+    (hvu : ∀ s > a, ∀ t, u (s, t) = κ (t, v (s, t)))
     (hvlim : ∀ ε > 0, ∀ᶠ s in atTop, ∀ t, ‖v (s, t)‖ < ε) :
     ∃ S, 0 ≤ S ∧ ∃ ρ', 0 < ρ' ∧ ρ' ≤ ρ ∧ ∃ G : ℝ × F → F →L[ℝ] E, ∃ Φ' : ℝ × ℝ → F →L[ℝ] E,
       (∀ z, (Φ' z).IsInvertible) ∧
@@ -113,24 +113,10 @@ theorem exists_frame_eq_mfderiv_comp_loopChart_atTop
   have hs₀S : s₀ ≤ S := (le_max_left _ _).trans (le_max_right _ _)
   have h0S : 0 ≤ S := (le_max_right _ _).trans (le_max_right _ _)
   -- the cut-off of `s`
-  set r : ℝ → ℝ := fun s ↦ s - (s - S - 1) * Real.smoothTransition (s - S - 1)
-  have hr_of_le (s : ℝ) (hs : s ≤ S + 1) : r s = s := by
-    simp [r, Real.smoothTransition.zero_of_nonpos (by linarith : s - S - 1 ≤ 0)]
-  have hr_of_ge (s : ℝ) (hs : S + 2 ≤ s) : r s = S + 1 := by
-    simp only [r, Real.smoothTransition.one_of_one_le (by linarith : 1 ≤ s - S - 1)]
-    ring
-  have hr_gt (s : ℝ) (hs : S < s) : S < r s := by
-    rcases le_or_gt s (S + 1) with h | h
-    · rw [hr_of_le s h]
-      exact hs
-    · have h1 := Real.smoothTransition.le_one (s - S - 1)
-      have h2 : (s - S - 1) * Real.smoothTransition (s - S - 1) ≤ s - S - 1 := by
-        nlinarith
-      simp only [r]
-      linarith
-  have hr_smooth : ContDiff ℝ ∞ r :=
-    contDiff_id.sub (((contDiff_id.sub contDiff_const).sub contDiff_const).mul
-      (Real.smoothTransition.contDiff.comp ((contDiff_id.sub contDiff_const).sub contDiff_const)))
+  obtain ⟨r, hr_smooth, hr_of_le, hr_maps, hr_of_ge⟩ :=
+    Real.exists_contDiff_eq_self_mapsTo_Ioo (c := S) (c₁ := S + 1) (b := S + 2)
+      (by linarith) (by linarith)
+  have hr_gt (s : ℝ) (hs : S < s) : S < r s := (hr_maps hs).1
   -- facts beyond `S`
   have haS' (s : ℝ) (hs : S < s) : a < s := haS.trans_lt hs
   have hvball (s : ℝ) (hs : S < s) (t : ℝ) : v (s, t) ∈ ball (0 : F) ρ' :=
@@ -138,7 +124,7 @@ theorem exists_frame_eq_mfderiv_comp_loopChart_atTop
   have hvballρ (s : ℝ) (hs : S < s) (t : ℝ) : v (s, t) ∈ ball (0 : F) ρ :=
     ball_subset_ball hρ'ρ (hvball s hs t)
   have huS (s : ℝ) (hs : S < s) (t : ℝ) : u (s, t) = κ (t, v (s, t)) :=
-    (hvu s (haS' s hs) t).2
+    hvu s (haS' s hs) t
   have hJS (s : ℝ) (hs : S < s) : J s = J₀ := hJ s (hbS.trans hs.le)
   have hBinv (s : ℝ) (hs : S < s) (t : ℝ) : (B (s, t)).IsInvertible :=
     (hinv t _ (hvballρ s hs t)).inverse.comp (hΦinv _)
@@ -185,10 +171,6 @@ theorem exists_frame_eq_mfderiv_comp_loopChart_atTop
     · rw [hΦ'_hi (s, t) (not_le.1 h)]
       simp only [hr_of_le s hs]
       rw [hCeq s (not_le.1 h) t, hDB s (not_le.1 h) t]
-  have hmk {x y : M} (e : E) (h : x = y) :
-      (⟨x, e⟩ : TangentBundle I M) = ⟨y, e⟩ := by
-    subst h
-    rfl
   -- smoothness beyond `S`
   have hW : IsOpen (Ioi S ×ˢ (univ : Set ℝ)) := isOpen_Ioi.prod isOpen_univ
   have hBsm : ContDiffOn ℝ ∞ B (Ioi S ×ˢ univ) :=
@@ -215,7 +197,7 @@ theorem exists_frame_eq_mfderiv_comp_loopChart_atTop
       refine (h.contMDiffAt (hW.mem_nhds ⟨hz₀, mem_univ _⟩)).congr_of_eventuallyEq ?_
       filter_upwards [(isOpen_Ioi.preimage continuous_fst).mem_nhds hz₀] with z hz
       rw [hΦ'_hi z hz]
-      exact hmk _ (huS z.1 hz z.2)
+      exact congrArg (fun x ↦ (⟨x, _⟩ : TangentBundle I M)) (huS z.1 hz z.2)
   refine ⟨S, h0S, ρ', hρ', hρ'ρ, G, Φ', fun z ↦ ?_, hΦ'sm, fun s t ↦ ?_, fun z w ↦ ?_,
     fun s hs t ↦ ite_eq_left hs, fun p hp ↦ ?_, fun w ↦ ?_, fun t y ↦ ?_, fun p hp w ↦ ?_,
     fun s hs t ↦ ⟨hs₀ s (by linarith) t, ?_⟩⟩
