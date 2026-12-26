@@ -69,15 +69,15 @@ theorem IsCollared.exists_triangulation_extending {X : PLCell.{u}} (hX : X.IsCol
     (T : X.BoundaryPLTriangulation) :
     ∃ (T' : X.PLTriangulation)
       (F : (T'.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices ≃o T.triangulation.ι)
-      (hK : (T'.restrictBoundary (T'.lowerSetSubcomplex_le _)
-          (X.boundary_eq_preimage_lowerSet_Iio.trans
-            (T'.preimage_lowerSet _))).triangulation.K.toPreAbstractSimplicialComplex.map
+      (hK : PreAbstractSimplicialComplex.map
+          ((T'.restrictBoundary (T'.lowerSetSubcomplex_le _)
+            T'.boundary_eq_image_lowerSetSubcomplex).triangulation.K.toPreAbstractSimplicialComplex)
           F.toEquiv.toEmbedding = T.triangulation.K.toPreAbstractSimplicialComplex),
       ⇑(PLHomeomorph.ofVertexEquiv (s := (T'.restrictBoundary (T'.lowerSetSubcomplex_le _)
-        (X.boundary_eq_preimage_lowerSet_Iio.trans (T'.preimage_lowerSet _))).triangulation)
+        T'.boundary_eq_image_lowerSetSubcomplex).triangulation)
         (t := T.triangulation) F.toEquiv hK) = id ∧
       ∀ s, ((T'.restrictBoundary (T'.lowerSetSubcomplex_le _)
-        (X.boundary_eq_preimage_lowerSet_Iio.trans (T'.preimage_lowerSet _))).subcomplex s).map
+        T'.boundary_eq_image_lowerSetSubcomplex).subcomplex s).map
           F.toEquiv.toEmbedding = T.subcomplex s := by  classical
   obtain ⟨c⟩ := hX.nonempty_boundaryCollar
   obtain ⟨r, G, hG, haffG, N, R, hGN, hGc, hRf, hRQ, hRN, -⟩ :=

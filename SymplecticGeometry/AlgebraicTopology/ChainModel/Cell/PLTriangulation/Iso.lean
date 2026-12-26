@@ -247,9 +247,9 @@ theorem isoToPLCell_comp_toPLCellMapIso (f : X ⟶ Y) :
 boundaries, of the restriction of `T` to the boundary of `X`. -/
 theorem restrictBoundary_map (f : X ⟶ Y) :
     (T.map f).restrictBoundary ((T.map f).lowerSetSubcomplex_le (LowerSet.Iio ⊤))
-        (Y.boundary_eq_preimage_lowerSet_Iio.trans ((T.map f).preimage_lowerSet _)) =
+        (T.map f).boundary_eq_image_lowerSetSubcomplex =
       (T.restrictBoundary (T.lowerSetSubcomplex_le (LowerSet.Iio ⊤))
-        (X.boundary_eq_preimage_lowerSet_Iio.trans (T.preimage_lowerSet _))).map f := by
+        T.boundary_eq_image_lowerSetSubcomplex).map f := by
   -- The subcomplex of `T` over the strata below the greatest one is a subcomplex of the
   -- transport of `T` with the boundary of `Y` as polyhedron, since the transport has the complex
   -- of `T` and the triangulation of `T` followed by `f`, by the exposed definition of `map`, which
@@ -258,7 +258,7 @@ theorem restrictBoundary_map (f : X ⟶ Y) :
       AbstractSimplicialComplex.realizationPolyhedron T.triangulation.K
         (T.lowerSetSubcomplex (LowerSet.Iio ⊤)) := by
     rw [← Iso.image_boundary f,
-      X.boundary_eq_preimage_lowerSet_Iio.trans (T.preimage_lowerSet _), Set.image_image]
+      T.boundary_eq_image_lowerSetSubcomplex, Set.image_image]
     exact congrArg (· '' _) (funext fun x => by simp)
   refine ((T.map f).restrictBoundary_eq (T.lowerSetSubcomplex_le _) hY).symm.trans <|
     StratifiedPLTriangulation.ext ?_
@@ -267,7 +267,7 @@ theorem restrictBoundary_map (f : X ⟶ Y) :
   -- `restrictBoundary_triangulation` fails, since the vertex type of `T.map f` is that of `T`
   -- only after `map` is unfolded.
   exact (T.triangulation.map_restrict (T.lowerSetSubcomplex_le _)
-    (X.boundary_eq_preimage_lowerSet_Iio.trans (T.preimage_lowerSet _)) _ hY _
+    T.boundary_eq_image_lowerSetSubcomplex _ hY _
     fun x => Iso.coe_boundaryPLHomeomorph_apply f x).symm
 
 end PLTriangulation

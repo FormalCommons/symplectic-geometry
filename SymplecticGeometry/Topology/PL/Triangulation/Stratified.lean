@@ -43,8 +43,10 @@ The supremum of the subcomplexes of the strata in a lower set `D`
 (`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex`)
 triangulates the union of the closed strata over `D`, and is the only subcomplex that does
 (`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.preimage_lowerSet`,
-`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.eq_lowerSetSubcomplex`). For
-the strata below the greatest one, it triangulates the boundary of a cell.
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.eq_lowerSetSubcomplex`). It is
+monotone in `D`, is the subcomplex of `s` for the strata below or at `s`, the whole complex for
+all strata and empty for none, and takes unions of lower sets to suprema. For the strata below
+the greatest one, it triangulates the boundary of a cell.
 
 The stratum of a vertex `v` of a stratified PL triangulation
 (`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.vertexStratum`) is the stratum
@@ -129,6 +131,11 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.eq_lowerSetSubcomplex`: the
   union of the closed strata over a lower set is the image of the polyhedron of the subcomplex
   over it, and of no other subcomplex.
+* `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex_Iic`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex_top`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex_bot`,
+  `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex_sup`:
+  `lowerSetSubcomplex` on principal lower sets and under the lattice operations on lower sets.
 * `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map_refl`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map_map`,
   `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.map_symm_map`,
@@ -579,6 +586,43 @@ theorem mem_lowerSetSubcomplex_iff {D : LowerSet I} {σ : Finset T.triangulation
 theorem lowerSetSubcomplex_le (D : LowerSet I) :
     T.lowerSetSubcomplex D ≤ T.triangulation.K.toPreAbstractSimplicialComplex :=
   iSup₂_le fun s _ => T.subcomplex_le s
+
+/-- The subcomplex over a lower set is monotone in the lower set. -/
+theorem lowerSetSubcomplex_mono {D D' : LowerSet I} (h : D ≤ D') :
+    T.lowerSetSubcomplex D ≤ T.lowerSetSubcomplex D' := fun _ hσ => by
+  obtain ⟨s, hs, hσ⟩ := T.mem_lowerSetSubcomplex_iff.mp hσ
+  exact T.mem_lowerSetSubcomplex_iff.mpr ⟨s, h hs, hσ⟩
+
+/-- The subcomplex over the strata below or at `s` is the subcomplex of `s`. -/
+@[simp]
+theorem lowerSetSubcomplex_Iic (s : I) :
+    T.lowerSetSubcomplex (LowerSet.Iic s) = T.subcomplex s := by
+  refine SetLike.ext fun σ => T.mem_lowerSetSubcomplex_iff.trans ?_
+  exact ⟨fun ⟨_, ht, hσ⟩ => T.subcomplex_mono ht hσ, fun hσ => ⟨s, le_rfl, hσ⟩⟩
+
+/-- The subcomplex over the lower set of all strata is the triangulating complex. -/
+@[simp]
+theorem lowerSetSubcomplex_top [OrderTop I] :
+    T.lowerSetSubcomplex ⊤ = T.triangulation.K.toPreAbstractSimplicialComplex :=
+  le_antisymm (T.lowerSetSubcomplex_le ⊤) fun _ hσ =>
+    T.mem_lowerSetSubcomplex_iff.mpr ⟨⊤, trivial, T.subcomplex_top ▸ hσ⟩
+
+/-- The subcomplex over the empty lower set has no faces. -/
+@[simp]
+theorem lowerSetSubcomplex_bot : T.lowerSetSubcomplex ⊥ = ⊥ := by
+  simp [lowerSetSubcomplex_def]
+
+/-- The subcomplex over the union of two lower sets is the supremum of their subcomplexes. -/
+@[simp]
+theorem lowerSetSubcomplex_sup (D D' : LowerSet I) :
+    T.lowerSetSubcomplex (D ⊔ D') = T.lowerSetSubcomplex D ⊔ T.lowerSetSubcomplex D' :=
+  SetLike.ext fun σ => by simp [or_and_right, exists_or]
+
+/-- A point lies in a closed stratum over a lower set `D` exactly when the support of its
+barycentric coordinates is a face of the subcomplex over `D`. -/
+theorem stratum_mem_iff_support_mem (D : LowerSet I) (x : M) :
+    stratum x ∈ D ↔ (T.triangulation.e.symm x).val.support ∈ T.lowerSetSubcomplex D :=
+  T.triangulation.stratum_mem_iff_support_mem_iSup_of_stratum_le_iff T.stratum_le_iff D x
 
 /-- The union of the closed strata over a lower set `D` is the image, under the triangulation
 homeomorphism, of the polyhedron of the subcomplex over `D`. -/

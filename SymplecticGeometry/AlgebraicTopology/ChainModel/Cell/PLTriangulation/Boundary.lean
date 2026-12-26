@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Order.UpperLower.Principal
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Collar
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Basic
 
@@ -35,9 +34,10 @@ lower set, `T.lowerSetSubcomplex (LowerSet.Iio ⊤)`, which is the only subcompl
 polyhedron: this is the case `D = LowerSet.Iio ⊤` of
 `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.lowerSetSubcomplex`,
 `SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.preimage_lowerSet` and
-`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.eq_lowerSetSubcomplex`. The
-restriction of `T` to such a subcomplex, through `SymplecticGeometry.OrderedTriangulation.restrict`,
-is a PL triangulation of the boundary
+`SymplecticGeometry.OrderedTriangulation.StratifiedPLTriangulation.eq_lowerSetSubcomplex`
+(`SymplecticGeometry.PLCell.PLTriangulation.boundary_eq_image_lowerSetSubcomplex` states the
+boundary as the image of its polyhedron). The restriction of `T` to such a subcomplex, through
+`SymplecticGeometry.OrderedTriangulation.restrict`, is a PL triangulation of the boundary
 (`SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary`); for the triangulation of `X`
 itself it is the boundary triangulation
 (`SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary_refl`).
@@ -85,8 +85,9 @@ subcomplexes, that Pardon's proof of [Pardon2016, Lemma 8.7.7] extends over the 
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.boundary_eq_preimage_lowerSet_Iio`: the boundary is the union of the
-  closed strata below the greatest one.
+* `SymplecticGeometry.PLCell.PLTriangulation.boundary_eq_image_lowerSetSubcomplex`: the boundary
+  is the image of the polyhedron of the subcomplex of a PL triangulation over the strata below
+  the greatest one.
 * `SymplecticGeometry.PLCell.PLTriangulation.restrictBoundary_refl`: the restriction of the
   triangulation of the cell to the boundary is the boundary triangulation.
 * `SymplecticGeometry.PLCell.BoundaryPLTriangulation.map_id`,
@@ -129,17 +130,19 @@ triangulation for the boundary triangulation and the strata of `X` restricted to
 abbrev BoundaryPLTriangulation (X : PLCell.{u}) :=
   X.boundaryTriangulation.StratifiedPLTriangulation fun x : X.boundary => X.stratum x
 
-/-! ### The boundary as a union of closed strata -/
-
-/-- The boundary of a cell is the union of its closed strata over the lower set of the strata
-below the greatest one. -/
-theorem boundary_eq_preimage_lowerSet_Iio (X : PLCell.{u}) :
-    X.boundary = X.stratum ⁻¹' (LowerSet.Iio ⊤ : LowerSet X.Idx) := by
-  rw [boundary_def, LowerSet.coe_Iio]
-
 namespace PLTriangulation
 
 variable {X : PLCell.{u}} (T : X.PLTriangulation)
+
+/-! ### The subcomplex that triangulates the boundary -/
+
+/-- The boundary of a cell is the image, under the triangulation homeomorphism of a PL
+triangulation `T`, of the polyhedron of the subcomplex of `T` over the strata below the greatest
+one. -/
+theorem boundary_eq_image_lowerSetSubcomplex :
+    X.boundary = T.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron
+      T.triangulation.K (T.lowerSetSubcomplex (LowerSet.Iio ⊤)) :=
+  X.boundary_eq_preimage_lowerSet_Iio.trans (T.preimage_lowerSet _)
 
 /-! ### Restriction to the boundary -/
 
@@ -153,8 +156,8 @@ variable {P : PreAbstractSimplicialComplex T.triangulation.ι}
 `P` is the subcomplex over `LowerSet.Iio ⊤`): the restriction of the triangulation of `T` to
 `P`, with, for each stratum `s`, the faces of `P` that lie in the subcomplex of `s`. The
 subcomplex over `LowerSet.Iio ⊤` itself is a valid `P` (`lowerSetSubcomplex_le`,
-`preimage_lowerSet`). The body is exposed so that its triangulation is the restriction of that
-of `T` by definition, with the vertices of `P` as its vertices. -/
+`boundary_eq_image_lowerSetSubcomplex`). The body is exposed so that its triangulation is the
+restriction of that of `T` by definition, with the vertices of `P` as its vertices. -/
 @[expose]
 def restrictBoundary : X.BoundaryPLTriangulation where
   triangulation := T.triangulation.restrict P hP X.boundary hA
@@ -196,7 +199,7 @@ theorem mem_restrictBoundary_subcomplex_iff (s : X.Idx)
 it is the restriction to the subcomplex over the strata below the greatest one. -/
 theorem restrictBoundary_eq :
     T.restrictBoundary hP hA = T.restrictBoundary (T.lowerSetSubcomplex_le (LowerSet.Iio ⊤))
-      (X.boundary_eq_preimage_lowerSet_Iio.trans (T.preimage_lowerSet _)) := by
+      T.boundary_eq_image_lowerSetSubcomplex := by
   obtain rfl := T.eq_lowerSetSubcomplex _ hP (X.boundary_eq_preimage_lowerSet_Iio.symm.trans hA)
   rfl
 
