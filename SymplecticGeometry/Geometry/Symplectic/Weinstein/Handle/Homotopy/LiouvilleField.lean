@@ -223,8 +223,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhds_of_mem_maximalAtlas
   have hHc : ContDiffOn ℝ (⊤ : ℕ∞) (H ∘ e.symm) (ball 0 r₀) := fun z hz ↦
     (((hH _ (hsU (mem_image_of_mem _ hz))).contMDiffAt
       (U.isOpen.mem_nhds (hsU ⟨z, hz, rfl⟩))).comp z
-      ((contMDiffOn_symm_of_mem_maximalAtlas he).contMDiffAt
-        (e.open_target.mem_nhds (hst hz)))).contDiffAt.contDiffWithinAt
+      (contMDiffAt_symm_of_mem_maximalAtlas he (hst hz))).contDiffAt.contDiffWithinAt
   obtain ⟨β, hβc, -, hβ1, hβs, hβY⟩ :=
     exists_contDiff_tsupport_subset_ball_mul_le_fderiv_apply_add_smul (f := f ∘ e.symm)
       (X := fun z ↦ mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z)))
