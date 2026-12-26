@@ -495,8 +495,7 @@ theorem orientationEquiv_faceTopIso (X : PLCell.{u}) (t : (X.face ⊤).Idx) :
     X.faceTopIso.orientationEquiv (X.faceTopIso_idxIso_apply t) = X.faceOrientationEquiv ⊤ t := by
   refine LinearEquiv.ext fun z ↦ Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
   rw [toFinsetFinsupp_faceOrientationEquiv,
-    Iso.toFinsetFinsupp_orientationEquiv_apply _ (φ := X.faceVertexEmb ⊤)
-      (OrderedTriangulation.realizes_iff.mpr fun x ↦ by rw [coe_faceTopIso, face_e_symm_val])
+    Iso.toFinsetFinsupp_orientationEquiv_apply _ X.realizes_faceTopIso
       (fun _ _ ↦ strictMono_faceVertexEmb.strictMonoOn _)]
 
 /-- The transport of orientation modules along the isomorphism `X.faceFaceIso s t` from the face

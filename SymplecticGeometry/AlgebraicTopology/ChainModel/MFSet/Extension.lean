@@ -187,86 +187,55 @@ end Extension
 
 section Injective
 
-variable {A Y Z : MFSet.{u}} (ψ : A ⟶ Z)
-
-/-- The indices of `Z` in the range of `ψ` or of dimension below `n`. -/
-private def stageSet : ℕ → Set Z.ι
-  | 0 => Set.range ψ.map
-  | n + 1 => stageSet n ∪ {k | (Z.cell k).dim ⊤ = n}
-
-private theorem mem_stageSet_of_dim_lt {k : Z.ι} :
-    ∀ {n : ℕ}, (Z.cell k).dim ⊤ < n → k ∈ stageSet ψ n
-  | 0, h => absurd h (Nat.not_lt_zero _)
-  | _ + 1, h => (Nat.lt_succ_iff_lt_or_eq.mp h).elim
-      (fun h' => Or.inl (mem_stageSet_of_dim_lt h')) Or.inr
-
-private theorem stageSet_mono : Monotone (stageSet ψ) :=
-  monotone_nat_of_le_succ fun _ => Set.subset_union_left
-
-/-- The faces of an index of dimension `n` at the strata other than the greatest have smaller
-dimension, so they lie in `stageSet ψ n`. -/
-private theorem faceIdx_mem_stageSet_of_ne_top (n : ℕ) :
-    ∀ k ∈ {k : Z.ι | (Z.cell k).dim ⊤ = n}, ∀ s, s ≠ ⊤ → Z.faceIdx k s ∈ stageSet ψ n := by
-  intro k (hk : _ = n) s hs
-  refine mem_stageSet_of_dim_lt ψ ?_
-  rw [dim_top_faceIdx, ← hk]
-  exact (Z.cell k).dim_strictMono (lt_top_iff_ne_top.mpr hs)
-
-private theorem faceIdx_mem_stageSet : ∀ n, ∀ i ∈ stageSet ψ n, ∀ s, Z.faceIdx i s ∈ stageSet ψ n
-  | 0 => faceIdx_mem_range_map ψ
-  | n + 1 => faceIdx_mem_union (faceIdx_mem_stageSet n) (faceIdx_mem_stageSet_of_ne_top ψ n)
-
-variable {ψ} (hψ : Function.Injective ψ.map) (hY : Y.IsSaturated)
+variable {A Y Z : MFSet.{u}} {ψ : A ⟶ Z} (hψ : Function.Injective ψ.map) (hY : Y.IsSaturated)
   (hZ : Z.HasCollaredCells) (g : A ⟶ Y)
 
-/-- The morphisms from the sub-MF-sets on `stageSet ψ n`, chosen by induction on `n`, starting
-from `g`. -/
-private def stages : (n : ℕ) → Z.restrict (stageSet ψ n) (faceIdx_mem_stageSet ψ n) ⟶ Y
+/-- The morphisms from the sub-MF-sets on `rangeUnionDimLt ψ n`, chosen by induction on `n`,
+starting from `g`. -/
+private def stages :
+    (n : ℕ) → Z.restrict (rangeUnionDimLt ψ n) (faceIdx_mem_rangeUnionDimLt ψ n) ⟶ Y
   | 0 => (isoRestrictRange ψ hψ).inv ≫ g
-  | n + 1 => (hY.exists_restrict_union_extension (faceIdx_mem_stageSet ψ n)
-      (faceIdx_mem_stageSet_of_ne_top ψ n) (fun k _ => hZ.isCollared_cell k) (stages n)).choose
+  | n + 1 => (hY.exists_restrict_union_extension (faceIdx_mem_rangeUnionDimLt ψ n)
+      (faceIdx_mem_rangeUnionDimLt_of_ne_top ψ n) (fun k _ => hZ.isCollared_cell k)
+      (stages n)).choose
 
 /-- The stage `n + 1` extends the stage `n`. -/
 private theorem stages_succ (n : ℕ) :
     restrictLift (restrictι _ _ _) (fun i => Set.subset_union_left i.property) ≫
       stages hψ hY hZ g (n + 1) = stages hψ hY hZ g n :=
-  (hY.exists_restrict_union_extension (faceIdx_mem_stageSet ψ n)
-    (faceIdx_mem_stageSet_of_ne_top ψ n) (fun k _ => hZ.isCollared_cell k)
+  (hY.exists_restrict_union_extension (faceIdx_mem_rangeUnionDimLt ψ n)
+    (faceIdx_mem_rangeUnionDimLt_of_ne_top ψ n) (fun k _ => hZ.isCollared_cell k)
     (stages hψ hY hZ g n)).choose_spec
 
 /-- The stages agree: on the indices of a stage, a later stage has its data. -/
-private theorem stages_data {m n : ℕ} (hmn : m ≤ n) {i : Z.ι} (hi : i ∈ stageSet ψ m) :
-    (⟨(stages hψ hY hZ g n).map ⟨i, stageSet_mono ψ hmn hi⟩,
-        (stages hψ hY hZ g n).iso ⟨i, stageSet_mono ψ hmn hi⟩⟩ :
+private theorem stages_data {m n : ℕ} (hmn : m ≤ n) {i : Z.ι} (hi : i ∈ rangeUnionDimLt ψ m) :
+    (⟨(stages hψ hY hZ g n).map ⟨i, rangeUnionDimLt_mono ψ hmn hi⟩,
+        (stages hψ hY hZ g n).iso ⟨i, rangeUnionDimLt_mono ψ hmn hi⟩⟩ :
       Σ y : Y.ι, Z.cell i ⟶ Y.cell y) =
       ⟨(stages hψ hY hZ g m).map ⟨i, hi⟩, (stages hψ hY hZ g m).iso ⟨i, hi⟩⟩ := by
   induction n, hmn using Nat.le_induction with
   | base => rfl
   | succ n hmn ih =>
     exact (restrict_data_eq_of_comp _ (stages_succ hψ hY hZ g n)
-      ⟨i, stageSet_mono ψ hmn hi⟩).trans ih
-
-/-- Every index `k` lies in the stage `dim k + 1`. -/
-private theorem mem_stageSet_succ_dim (k : Z.ι) : k ∈ stageSet ψ ((Z.cell k).dim ⊤ + 1) :=
-  mem_stageSet_of_dim_lt ψ (Nat.lt_succ_self _)
+      ⟨i, rangeUnionDimLt_mono ψ hmn hi⟩).trans ih
 
 /-- The data of the extension at `k`: those of the stage `dim k + 1`. -/
 private def extensionData (k : Z.ι) : Σ y : Y.ι, Z.cell k ⟶ Y.cell y :=
-  ⟨(stages hψ hY hZ g _).map ⟨k, mem_stageSet_succ_dim k⟩,
-    (stages hψ hY hZ g _).iso ⟨k, mem_stageSet_succ_dim k⟩⟩
+  ⟨(stages hψ hY hZ g _).map ⟨k, mem_rangeUnionDimLt_dim_add_one ψ k⟩,
+    (stages hψ hY hZ g _).iso ⟨k, mem_rangeUnionDimLt_dim_add_one ψ k⟩⟩
 
 /-- The data of the extension at an index of any stage are those of that stage. -/
-private theorem extensionData_eq {n : ℕ} {i : Z.ι} (hi : i ∈ stageSet ψ n) :
+private theorem extensionData_eq {n : ℕ} {i : Z.ι} (hi : i ∈ rangeUnionDimLt ψ n) :
     extensionData hψ hY hZ g i =
       ⟨(stages hψ hY hZ g n).map ⟨i, hi⟩, (stages hψ hY hZ g n).iso ⟨i, hi⟩⟩ :=
-  (stages_data hψ hY hZ g (le_max_left _ n) (mem_stageSet_succ_dim i)).symm.trans
+  (stages_data hψ hY hZ g (le_max_left _ n) (mem_rangeUnionDimLt_dim_add_one ψ i)).symm.trans
     (stages_data hψ hY hZ g (le_max_right _ n) hi)
 
 /-- The extension, assembled from the stages. -/
 private def extension : Z ⟶ Y :=
   homMk (extensionData hψ hY hZ g) fun x s _ => by
-    have hx := mem_stageSet_succ_dim (ψ := ψ) x
-    rw [extensionData_eq hψ hY hZ g (faceIdx_mem_stageSet ψ _ x hx s),
+    have hx := mem_rangeUnionDimLt_dim_add_one ψ x
+    rw [extensionData_eq hψ hY hZ g (faceIdx_mem_rangeUnionDimLt ψ _ x hx s),
       extensionData_eq hψ hY hZ g hx]
     -- The face indices and identifications of a sub-MF-set are those of `Z` by definition.
     exact ⟨(stages hψ hY hZ g _).map_faceIdx ⟨x, hx⟩ s,
@@ -274,7 +243,7 @@ private def extension : Z ⟶ Y :=
 
 /-- The extension restricts to each stage. -/
 private theorem restrictι_extension (n : ℕ) :
-    Z.restrictι (stageSet ψ n) (faceIdx_mem_stageSet ψ n) ≫ extension hψ hY hZ g =
+    Z.restrictι (rangeUnionDimLt ψ n) (faceIdx_mem_rangeUnionDimLt ψ n) ≫ extension hψ hY hZ g =
       stages hψ hY hZ g n := by
   refine hom_ext_sigma fun i => ?_
   rw [comp_iso, restrictι_iso, Category.id_comp]
@@ -294,7 +263,8 @@ theorem IsSaturated.exists_comp_eq_of_injective (hY : Y.IsSaturated)
     ∃ h : Z ⟶ Y, ψ ≫ h = g := by
   refine ⟨extension hψ hY hZ g, ?_⟩
   have h0 := restrictι_extension hψ hY hZ g 0
-  -- The stage `0` lives on the range of `ψ`, by the definitions of `stageSet` and `stages`.
+  -- The stage `0` lives on the range of `ψ`, by the definitions of `rangeUnionDimLt` and
+  -- `stages`.
   change Z.restrictι (Set.range ψ.map) (faceIdx_mem_range_map ψ) ≫ extension hψ hY hZ g =
     (isoRestrictRange ψ hψ).inv ≫ g at h0
   calc ψ ≫ extension hψ hY hZ g
