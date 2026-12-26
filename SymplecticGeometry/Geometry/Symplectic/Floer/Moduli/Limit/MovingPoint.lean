@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
+import TauCeti.Analysis.Normed.Field.Inversion
 
 /-!
 # The limit along moving points, off the bubbling points
@@ -300,8 +301,9 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
       fun y hy ↦ L.tendsto_sphereMap_of_tendsto_coe he hy (by linarith [L.r_lt_two]) hwZ⟩))
     have h' : (equivRealProdCLM.symm z)⁻¹ = w := equivRealProdCLM.injective h
     have : L.r < ‖w‖ := by
-      rw [← h', norm_inv]
-      exact (lt_inv_comm₀ (norm_pos_iff.2 (hB0 hz)) (by linarith)).1 hzr
+      have := mapsTo_inv_ball_diff_singleton_compl_closedBall L.r
+        ⟨mem_ball_zero_iff.2 hzr, hB0 hz⟩
+      simpa only [h', mem_compl_iff, mem_closedBall_zero_iff, not_le] using this
     linarith
   -- Beyond the circle `|w| = L.r`, the point `w⁻¹` of the chart at `∞` lies in its disc.
   rw [not_le] at hwr
@@ -311,9 +313,9 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
     linarith
   have hwi : invChart.symm w⁻¹ = (w : OnePoint ℂ) := by
     rw [invChart_symm_of_ne_zero (inv_ne_zero hw0), inv_inv]
-  have hwn : ‖w⁻¹‖ < L.r⁻¹ := by
-    rw [norm_inv]
-    exact inv_strictAnti₀ (by linarith) hwr
+  have hwn : ‖w⁻¹‖ < L.r⁻¹ := mem_ball_zero_iff.1
+    (mapsTo_inv_compl_closedBall_ball_diff_singleton (by linarith)
+      (by rwa [mem_compl_iff, mem_closedBall_zero_iff, not_le])).1
   by_cases hwB : equivRealProdCLM w⁻¹ ∈ L.atInfty.Z
   · exact .inr (.inr (.inl ⟨_, ⟨hwB, by rwa [ContinuousLinearEquiv.symm_apply_apply]⟩,
       by rw [ContinuousLinearEquiv.symm_apply_apply, hwi]⟩))
