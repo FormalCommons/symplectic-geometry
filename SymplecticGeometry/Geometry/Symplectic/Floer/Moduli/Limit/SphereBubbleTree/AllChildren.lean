@@ -162,29 +162,15 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero {e
     filter_upwards [hφ.tendsto_atTop.eventually (hy k)] with ν hν
     simp only [comp_apply]
     rw [hν, hg', (x (φ ν)).sphereMap_flagPoint_parentDart_of_parent_eq_some (hab k (φ ν))]
-  -- Smoothness and pseudoholomorphy pass to a tree whose sums of functions that vanish on
-  -- constant maps are those of a family of trees with smooth, pseudoholomorphic spheres.
-  have hreg {ι' : Type} [Fintype ι'] {S' : ι' → BubbleLevelTree 0}
-      {V' : ∀ i, (S' i).ι → OnePoint ℂ → M} {R' : BubbleLevelTree 0}
-      {U' : R'.ι → OnePoint ℂ → M}
-      (hP : ∀ i j, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (V' i j) ∧
+  -- The constant maps are smooth and pseudoholomorphic, so these properties pass to a tree whose
+  -- sums of functions that vanish on constant maps are those of a family of trees with smooth,
+  -- pseudoholomorphic spheres (`forall_of_forall_sum_eq_sum_sum`).
+  have hregC : ∀ c ∈ range fun m : M ↦ fun _ : OnePoint ℂ ↦ m,
+      ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) c ∧
         IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          (σ.J L.b₀) (V' i j))
-      (hsum' : ∀ (G : (OnePoint ℂ → M) → ℕ), (∀ m, G (fun _ ↦ m) = 0) →
-        ∑ X, G (U' X) = ∑ i, ∑ j, G (V' i j)) (X : R'.ι) :
-      ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧
-        IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          (σ.J L.b₀) (U' X) := by
-    let G : (OnePoint ℂ → M) → ℕ := fun w ↦ if ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (σ.J L.b₀) w then 0 else 1
-    have h := hsum' G fun m ↦
-      ite_eq_left_iff.2 fun h ↦ (h ⟨contMDiff_const, isPseudoholomorphic_const _ _ m⟩).elim
-    rw [Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦
-      ite_eq_left_iff.2 fun h ↦ (h (hP i j)).elim] at h
-    have hX := (Finset.sum_eq_zero_iff.1 h) X (Finset.mem_univ X)
-    by_contra hn
-    simp [G, hn] at hX
+          (σ.J L.b₀) c := by
+    rintro _ ⟨m, rfl⟩
+    exact ⟨contMDiff_const, isPseudoholomorphic_const _ _ m⟩
   -- The sum over the children outside `s`, as a sum over a subtype.
   have hcompl (G : κ → ℝ) : ∑ k : {k // k ∉ s}, G k = ∑ k ∈ sᶜ, G k :=
     (Finset.sum_subtype sᶜ (fun _ ↦ Finset.mem_compl) G).symm
@@ -197,10 +183,11 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero {e
       (L.w₀ ∞) (fun i ↦ by cases i with | none => exact hUA | some k => exact hV k)
       (fun i ↦ by cases i with | none => exact hUinf | some k => exact hvinf k k.property)
       (fun i ↦ by cases i with | none => exact hex | some k => exact hVS k)
-    have hreg' := hreg (V' := V') (fun i ↦ by
-      cases i with
-      | none => exact fun X ↦ ⟨hUs X, hUJ X⟩
-      | some k => exact fun j ↦ ⟨hVs k j, hVJ k j⟩) fun G hG ↦ hsum' G hG
+    have hreg' := forall_of_forall_sum_eq_sum_sum (V := V')
+      (fun G hG ↦ hsum' G fun m ↦ hG _ (mem_range_self m)) hregC fun i ↦ by
+        cases i with
+        | none => exact fun X ↦ ⟨hUs X, hUJ X⟩
+        | some k => exact fun j ↦ ⟨hVs k j, hVJ k j⟩
     refine ⟨φ, hφ, .inl ⟨R', U', hUA', hroot', hstab', fun X ↦ (hreg' X).1, fun X ↦ (hreg' X).2,
       ?_⟩⟩
     rw [hsum' En hF, Fintype.sum_option]
@@ -222,8 +209,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_energy_eq_zero {e
     · obtain ⟨R', U', hroot', hUA', hstab', hsum'⟩ := exists_isAttached_sum_eq_sum_sum
         (fun k : {k // k ∉ s} ↦ S k) (V := fun k ↦ V k) (L.w₀ ∞) (fun k ↦ hV k)
         (fun k ↦ hvinf k k.property) (fun k ↦ hVS k)
-      have hreg' := hreg (V' := fun k : {k // k ∉ s} ↦ V k)
-        (fun k j ↦ ⟨hVs k j, hVJ k j⟩) fun G hG ↦ hsum' G hG
+      have hreg' := forall_of_forall_sum_eq_sum_sum (V := fun k : {k // k ∉ s} ↦ V k)
+        (fun G hG ↦ hsum' G fun m ↦ hG _ (mem_range_self m)) hregC fun k j ↦ ⟨hVs k j, hVJ k j⟩
       exact ⟨φ, hφ, .inl ⟨R', U', hUA', hroot', hstab', fun X ↦ (hreg' X).1,
         fun X ↦ (hreg' X).2, by rw [hsum' En hF, hcompl fun k ↦ ∑ j, En (V k j)]⟩⟩
     · -- Every child is in `s`, so the total is `0`.
