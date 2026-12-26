@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
+import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
 
 /-!
@@ -43,8 +44,9 @@ chart.
   smooth into the tangent bundle on each vector.
 
 The smoothness is `ContMDiffAt.inTangentCoordinates_inv_two_smul_sub_comp_smulIEquiv` for the
-map `κ ∘ p` and the frame `D ∘ B`, read in tangent coordinates through
-`SymplecticGeometry.Floer.contDiffAt_continuousLinearMapAt_comp_mfderiv_loopChart`.
+map `κ ∘ p` and the frame `D ∘ B`. That frame is smooth in tangent coordinates by Mathlib's
+`ContMDiffAt.mfderiv`, applied on `ℝ × F` to `κ` along the second factor, and the library's
+`ContMDiffAt.inTangentCoordinates_clm_comp`.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -154,15 +156,17 @@ theorem contMDiffOn_mfderiv_comp_complexLinearPartContinuousLinearMap
   have hDB : ContMDiffAt IX 𝓘(ℝ, F →L[ℝ] E) ∞
       (inTangentCoordinates 𝓘(ℝ, F) I (fun x ↦ (p x).2) (fun x ↦ κ (p x))
         (fun x ↦ D x ∘L B x) x₀) x₀ := by
-    have hA := (contDiffAt_continuousLinearMapAt_comp_mfderiv_loopChart hU hκ
-      (hpW hx₀)).contMDiffAt.comp x₀ hpx₀
-    refine (hA.clm_comp (hB.contMDiffAt hWx)).congr_of_eventuallyEq ?_
-    filter_upwards [hι.continuousAt.preimage_mem_nhds
-      ((chartAt HM (κ (p x₀))).open_source.mem_nhds (mem_chart_source HM _))] with x hx
-    refine (inTangentCoordinates_eq_tangentCoordChange_comp I (f := fun x ↦ (p x).2)
-      (g := fun x ↦ κ (p x)) (fun x ↦ D x ∘L B x) hx).trans ?_
-    exact congrArg (fun T : E →L[ℝ] E ↦ T ∘L (D x ∘L B x))
-      (TangentBundle.continuousLinearMapAt_trivializationAt_eq_core hx).symm
+    -- `D` is the differential of `κ` along the second factor, read on `ℝ × F`
+    have hf : ContMDiffAt (𝓘(ℝ, ℝ × F).prod 𝓘(ℝ, F)) I ∞
+        (uncurry fun (q : ℝ × F) (y : F) ↦ κ (q.1, y)) (p x₀, (p x₀).2) :=
+      ((contMDiffOn_prod_modelWithCornersSelf_iff.1 hκ).contMDiffAt
+        ((isOpen_univ.prod hU).mem_nhds (hpW hx₀))).comp (p x₀, (p x₀).2)
+          (contMDiffAt_prod_prod_modelWithCornersSelf_iff.1
+            (contMDiffAt_fst.fst.prodMk_space contMDiffAt_snd))
+    have hD := ContMDiffAt.mfderiv (fun (q : ℝ × F) (y : F) ↦ κ (q.1, y)) Prod.snd hf
+      (contDiff_snd.contMDiff.contMDiffAt) (m := ∞) (by simp)
+    exact ContMDiffAt.inTangentCoordinates_clm_comp I (f := fun x ↦ (p x).2)
+      (hD.comp x₀ hpx₀) (hB.contMDiffAt hWx)
   have hG := hι.inTangentCoordinates_inv_two_smul_sub_comp_smulIEquiv J₀ hDB
   -- on `W`, the pushed-forward complex-linear part is the `J₀`-linear part of `D ∘ B`
   have hG' : ContMDiffAt IX 𝓘(ℝ, F →L[ℝ] E) ∞

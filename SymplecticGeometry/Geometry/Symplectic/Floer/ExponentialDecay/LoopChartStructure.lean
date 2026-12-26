@@ -65,10 +65,8 @@ The smoothness is read near each point `p₀` in the chart at `α = κ p₀`: th
 `A⁻¹ ∘ J_α ∘ A`, where `J_α` is `J₀` in the chart, smooth by Tau Ceti's
 `TauCeti.Floer.contDiffOn_almostComplexInChartAt_const`, and `A` is `d κ_t (y)` in the tangent
 coordinates at `α`, smooth by the library's
-`ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv`
-(`SymplecticGeometry.Floer.contDiffAt_continuousLinearMapAt_comp_mfderiv_loopChart`) and
-invertible, so that its inverse is smooth by Mathlib's
-`ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`.
+`ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv` and invertible, so that its inverse is
+smooth by Mathlib's `ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`.
 
 Taming then holds near each `(t, 0)`, since it is an open condition along a continuous family
 (Tau Ceti's `TauCeti.SymplecticForm.Tames.eventually_of_continuousAt`), and the library's
@@ -164,37 +162,6 @@ theorem toContinuousLinearMap_loopChartAlmostComplexStructure_of_isInvertible
   exact (h2 _).trans (congrArg (fun w ↦ (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).inverse
     (J₀.toEndomorphism (κ (t, y)) w)) (h1 v))
 
-/-- Let `U` be an open subset of `F` and `κ` smooth on `univ ×ˢ U`. Near each `p₀ ∈ univ ×ˢ U`,
-the differential `d κ_t (y)` of `κ` in `y`, read in the trivialization of the tangent bundle at
-`κ p₀`, is smooth in `(t, y)`. -/
-theorem contDiffAt_continuousLinearMapAt_comp_mfderiv_loopChart {κ : ℝ × F → M} {U : Set F}
-    (hU : IsOpen U) (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U)) {p₀ : ℝ × F}
-    (hp₀ : p₀ ∈ univ ×ˢ U) :
-    ContDiffAt ℝ (⊤ : ℕ∞) (fun p : ℝ × F ↦
-      ((trivializationAt E (TangentSpace I) (κ p₀)).continuousLinearMapAt ℝ (κ p) ∘L
-        mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (p.1, y)) p.2 : F →L[ℝ] E)) p₀ := by
-  set S := univ ×ˢ U
-  have hS : IsOpen S := isOpen_univ.prod hU
-  have hκ' := contMDiffOn_prod_modelWithCornersSelf_iff.1 hκ
-  set e := trivializationAt E (TangentSpace I) (κ p₀)
-  -- the derivative of `κ t` is that of `κ` along the second factor
-  have hpart : ∀ p ∈ S, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (p.1, y)) p.2 =
-      mfderiv 𝓘(ℝ, ℝ × F) I κ p ∘L ContinuousLinearMap.inr ℝ ℝ F := by
-    rintro ⟨t, y⟩ hp
-    have hd : MDifferentiableAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I κ (t, y) :=
-      (hκ.contMDiffAt (hS.mem_nhds hp)).mdifferentiableAt (by simp)
-    rw [← mfderiv_prod_modelWithCornersSelf_source]
-    exact hd.mfderiv_comp_prodMk_right
-  have hbase : ∀ᶠ p in 𝓝 p₀, κ p ∈ e.baseSet :=
-    (hκ.contMDiffAt (hS.mem_nhds hp₀)).continuousAt.eventually
-      (e.open_baseSet.mem_nhds (mem_baseSet_trivializationAt E _ (κ p₀)))
-  have h := hκ'.contDiffOn_continuousLinearMapAt_comp_mfderiv (m := (⊤ : ℕ∞)) (by simp) hS e
-  refine ((h.contDiffAt (inter_mem (hS.mem_nhds hp₀) hbase)).clm_comp
-    (contDiffAt_const (c := ContinuousLinearMap.inr ℝ ℝ F))).congr_of_eventuallyEq ?_
-  filter_upwards [hS.mem_nhds hp₀] with p hp
-  simp only [hpart p hp]
-  exact (ContinuousLinearMap.comp_assoc _ _ _).symm
-
 variable [FiniteDimensional ℂ F] [FiniteDimensional ℝ E]
 
 /-- **The pulled-back structure is smooth.** Let `U` be an open subset of `F`. If `κ` is smooth on
@@ -211,6 +178,14 @@ theorem contDiffOn_loopChartAlmostComplexStructure (J₀ : SmoothAlmostComplexSt
   set S := univ ×ˢ U
   have hS : IsOpen S := isOpen_univ.prod hU
   have hκ' := contMDiffOn_prod_modelWithCornersSelf_iff.1 hκ
+  -- the derivative of `κ t` is that of `κ` along the second factor
+  have hpart : ∀ p ∈ S, mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (p.1, y)) p.2 =
+      mfderiv 𝓘(ℝ, ℝ × F) I κ p ∘L ContinuousLinearMap.inr ℝ ℝ F := by
+    rintro ⟨t, y⟩ hp
+    have hd : MDifferentiableAt (𝓘(ℝ).prod 𝓘(ℝ, F)) I κ (t, y) :=
+      (hκ.contMDiffAt (hS.mem_nhds hp)).mdifferentiableAt (by simp)
+    rw [← mfderiv_prod_modelWithCornersSelf_source]
+    exact hd.mfderiv_comp_prodMk_right
   intro p₀ hp₀
   refine ContDiffAt.contDiffWithinAt ?_
   set α := κ p₀
@@ -221,8 +196,13 @@ theorem contDiffOn_loopChartAlmostComplexStructure (J₀ : SmoothAlmostComplexSt
   -- the derivative of `κ t`, read in the trivialization at `α`, is smooth
   set A : ℝ × F → F →L[ℝ] E := fun p ↦
     e.continuousLinearMapAt ℝ (κ p) ∘L mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (p.1, y)) p.2
-  have hA : ContDiffAt ℝ (⊤ : ℕ∞) A p₀ :=
-    contDiffAt_continuousLinearMapAt_comp_mfderiv_loopChart hU hκ hp₀
+  have hA : ContDiffAt ℝ (⊤ : ℕ∞) A p₀ := by
+    have h := hκ'.contDiffOn_continuousLinearMapAt_comp_mfderiv (m := (⊤ : ℕ∞)) (by simp) hS e
+    refine ((h.contDiffAt (inter_mem (hS.mem_nhds hp₀) hbase)).clm_comp
+      (contDiffAt_const (c := ContinuousLinearMap.inr ℝ ℝ F))).congr_of_eventuallyEq ?_
+    filter_upwards [hS.mem_nhds hp₀] with p hp
+    simp only [A, hpart p hp]
+    exact (ContinuousLinearMap.comp_assoc _ _ _).symm
   have hD₀ := hinv p₀.1 p₀.2 hp₀.2
   have hΦ (b : M) (hb : b ∈ e.baseSet) : (e.continuousLinearMapAt ℝ b).IsInvertible :=
     ⟨e.continuousLinearEquivAt ℝ b hb, e.coe_continuousLinearEquivAt_eq' hb⟩
