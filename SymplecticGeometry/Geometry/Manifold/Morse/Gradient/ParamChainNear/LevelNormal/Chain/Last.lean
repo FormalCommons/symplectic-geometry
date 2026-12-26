@@ -137,8 +137,7 @@ theorem eventually_lastLevelNormalCoord_chainLevelPoints_eq
   set p : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → M :=
     fun q ↦ ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2
   have hp : Continuous p :=
-    continuous_snd.comp ((continuous_apply _).comp
-      (continuous_snd.comp (continuous_snd.comp (continuous_subtypeVal.comp hec))))
+    Chains.continuous_exit hec.subtypeVal _
   have hpq₀ : p q₀ = o := hq₀
   obtain ⟨U, hU, hUR⟩ :=
     ht.exists_chainLevelPoints_eq_flowTransition_of_exit hΦ hcrit he hlv (Fin.last n) o hi
