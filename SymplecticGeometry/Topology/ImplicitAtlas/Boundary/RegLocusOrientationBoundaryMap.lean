@@ -48,6 +48,10 @@ the model has no boundary, the regular locus of the boundary atlas is empty, and
   is `Γ_I`-equivariant, from the equivariant structure of the orientation sheaf of `X_I^reg` to
   the pushforward along `j_I` (`SymplecticGeometry.EquivariantStructure.pushforward`) of that of
   the regular locus of the boundary atlas.
+* `TauCeti.ImplicitAtlasWithBoundary.isIso_stalkFunctor_map_regLocusOrientationSheafBoundaryMap`:
+  the boundary map is an isomorphism on the stalks at the points `j_I y` of the regular locus of
+  the boundary atlas. Such points exist only where `regLocusDim I ≠ 0`
+  (`TauCeti.ImplicitAtlasWithBoundary.halfSpaceFunctionalOrZero_regLocusDim_ne_zero`).
 
 ## Implementation notes
 
@@ -509,6 +513,47 @@ theorem isHom_regLocusOrientationSheafBoundaryMap (I : Finset A) :
   -- `rfl`: the two sides differ only in the charted-space instances, the local definitions of this
   -- proof on one side and their values, from the statements of the two steps, on the other
   rfl
+
+/-- The regular locus of the boundary atlas at `I` has a point only if
+`halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero: its points are those of the manifold
+boundary of `X_I^reg` (`range_regLocusBoundaryInclusion`), which is empty in dimension `0`. -/
+theorem halfSpaceFunctionalOrZero_regLocusDim_ne_zero (I : Finset A)
+    (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) :
+    halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0 := by
+  let := 𝒜.regLocusChartedSpace I
+  have hy : (y : 𝒜.boundary I) ∈ 𝒜.boundaryAtlas.regLocus I := by
+    simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using y.property
+  rw [← range_regLocusBoundaryInclusion] at hy
+  obtain ⟨x, -⟩ := hy
+  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero
+    (ne_zero_of_mem_boundary_modelWithCornersHalfSpaceOrSelf x.property)
+  rw [hm]
+  exact halfSpaceFunctionalOrZero_succ_ne_zero m
+
+/-- **The boundary map of the orientation sheaf of `X_I^reg` is an isomorphism on stalks** at the
+points `j_I y` of the regular locus of the boundary atlas. Such a point is the image of the
+boundary point `b⁻¹ y` of `X_I^reg` (`regLocusBoundaryHomeomorph`), so
+`halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero; there the boundary map is
+`orientationSheafBoundaryMap`, an isomorphism on stalks at boundary points
+(`isIso_stalkFunctor_map_orientationSheafBoundaryMap`), between isomorphisms of sheaves. -/
+theorem isIso_stalkFunctor_map_regLocusOrientationSheafBoundaryMap (I : Finset A)
+    (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) :
+    IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
+        (TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I) y)).map
+      (𝒜.regLocusOrientationSheafBoundaryMap k I).hom) := by
+  let := 𝒜.regLocusChartedSpace I
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+  have hf := 𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero I y
+  obtain ⟨x, rfl⟩ := (𝒜.regLocusBoundaryHomeomorph I hf).surjective y
+  have hx : TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I) (𝒜.regLocusBoundaryHomeomorph I hf x)
+      = (x : 𝒜.regLocus I) :=
+    𝒜.regLocusBoundaryAtlasInclusion_regLocusBoundaryHomeomorph_apply I hf x
+  rw [hx, 𝒜.regLocusOrientationSheafBoundaryMap_of_ne_zero k I hf,
+    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp, Functor.map_comp]
+  have := isIso_stalkFunctor_map_orientationSheafBoundaryMap k (𝒜.regLocus I) hf
+    (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) x.property
+  infer_instance
 
 end TauCeti.ImplicitAtlasWithBoundary
 
