@@ -48,9 +48,8 @@ to a cylinder `w'` in the class of `w` (`SymplecticGeometry.CylinderClass.exists
 and a frame `χ'` along `v` that agrees with `χ` along the loop of `x`: the reversal of a frame of
 the reversed `v` extending `χ (0, ·)` (`TauCeti.IsSmoothCylinder.exists_isCylinderFrame`). The
 smooth case applies to `v` and `χ'`, and the index of `y` is the same in `χ' (1, ·)` as in
-`χ (1, ·)`, since the change of frame between them has Maslov index zero when `w` and `w'` lie in
-one class
-(`TauCeti.SmoothTwoForm.IsSymplecticFrame.maslovIndex_transitionLoop_eq_zero_of_mk_eq_mk`).
+`χ (1, ·)`, since `w` and `w'` lie in one class
+(`TauCeti.SmoothTwoForm.IsSymplecticFrame.frameConleyZehnderIndex_eq_of_mk_eq_mk`).
 
 ## Main results
 
@@ -366,37 +365,16 @@ private theorem exists_isSmoothCylinder_frameConleyZehnderIndex_eq {W : Type*}
   · exact (frameConleyZehnderIndex_def ..).trans
       ((SmoothTwoForm.frameConleyZehnderIndex_reparam _ _ _ continuous_id rfl rfl _ _ _ hχ'₀
         fun _ _ ↦ rfl).trans (frameConleyZehnderIndex_def ..).symm)
-  · -- The change of frame from `χ (1, ·)` to `χ' (1, ·)` has Maslov index zero, since `w` and
-    -- `w'` lie in one class.
-    have hB : SmoothTwoForm.IsSymplecticFrame ω ω₀
-        (fun t : unitInterval ↦ periodicSolutionLoop y (t : ℝ)) fun t ↦ χ (1, t) :=
-      (hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ (w.apply_one _).symm
-    have hB' := (isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ'
-    have hper := SmoothTwoForm.trans_symm_zero_eq_trans_symm_one (I := I)
-      (γ := fun t : unitInterval ↦ periodicSolutionLoop y t) (χ := fun t ↦ χ (1, t))
-      (χ' := fun t ↦ χ' (1, t)) (fun e ↦ (hχ₁ 1 e).symm) fun e ↦ (hχ'₁ 1 e).symm
+  · -- `w`, read on the plane, and `v` agree along `s = 0` and lie in one class.
     let u : ℝ × ℝ → M := fun p ↦ w (Set.projIcc 0 1 zero_le_one p.1, (p.2 : AddCircle (1 : ℝ)))
-    have hu (s : unitInterval) (t : ℝ) (_ : t ∈ Set.Icc (0 : ℝ) 1) : w (s, t) = u (s, t) := by
-      simp [u]
-    have h₀ (t : ℝ) : u (0, t) = v (0, t) := by
-      simp [u, hv.apply_zero]
     have hχu : SmoothTwoForm.IsSymplecticFrame ω ω₀
         (fun z : unitInterval × unitInterval ↦ u (z.1, z.2)) χ :=
       hχ.congr fun z ↦ by simp [u]
-    have hm := SmoothTwoForm.IsSymplecticFrame.maslovIndex_transitionLoop_eq_zero_of_mk_eq_mk
-      hω.isNondegenerate hc.symm h₀ hu (fun s t _ ↦ hw' s t) hχu hχ' hχ₁ hχ'₁
-      fun t e ↦ (hχ'₀ t e).symm
-    have hm' : ω₀.maslovIndex (SmoothTwoForm.transitionLoop hB.continuous hB'.continuous hper)
-        (SmoothTwoForm.apply_transitionLoop_apply hB hB' hper) = 0 :=
-      (ω₀.maslovIndex_congr _ _ _ fun t ↦ by
-        ext e
-        exact (SmoothTwoForm.transitionLoop_apply _ _ _ t e).trans
-          (SmoothTwoForm.transitionLoop_apply (γ := fun t : unitInterval ↦ u (1, t))
-            (χ := fun t ↦ χ (1, t)) (χ' := fun t ↦ χ' (1, t)) _ _ _ t e).symm).trans hm
     refine (frameConleyZehnderIndex_def ..).trans
-      (((SmoothTwoForm.frameConleyZehnderIndex_eq_add_maslovIndex hB hB' hper _ _).trans ?_).trans
-        (frameConleyZehnderIndex_def ..).symm)
-    simp only [hm', Int.cast_zero, mul_zero, add_zero]
+      ((SmoothTwoForm.IsSymplecticFrame.frameConleyZehnderIndex_eq_of_mk_eq_mk
+        hω.isNondegenerate hc.symm (fun t ↦ by simp [u, hv.apply_zero]) (fun s t _ ↦ by simp [u])
+        (fun s t _ ↦ hw' s t) hχu hχ' hχ₁ hχ'₁ (fun t e ↦ (hχ'₀ t e).symm)
+        (fun t ↦ by simp [u]) _ _).trans (frameConleyZehnderIndex_def ..).symm)
 
 /-- **The indices at the two ends of a continuous cylinder with a symplectic frame.** Let `x`, `y`
 be periodic solutions, `β` a capping of `x`, `w` a continuous cylinder from the loop of `x` to the
