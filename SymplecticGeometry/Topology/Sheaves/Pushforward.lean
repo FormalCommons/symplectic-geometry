@@ -42,11 +42,10 @@ identifications of pushforwards along equal maps, along the identity, and along 
   search does not find through the definition of `TopCat.Sheaf.pushforward`.
   `TopCat.Sheaf.preservesFiniteLimits_pushforward` and `TopCat.Sheaf.additive_pushforward` reach
   Tau Ceti's unnamed instances on `CategoryTheory.Functor.sheafPushforwardContinuous` for finite
-  limits and for additivity in the same way; `TopCat.Sheaf.additive_pushforward` is stated for
-  spaces written `TopCat.of X` and `TopCat.of Y`, so that instance search finds it for every
-  space. `TopCat.Sheaf.preservesLimitsOfSize_pushforward`,
+  limits and for additivity in the same way. `TopCat.Sheaf.preservesLimitsOfSize_pushforward`,
   for all limits of a given size, has no Tau Ceti counterpart and is built from
-  `TopCat.Sheaf.preservesLimitsOfShape_pushforward`.
+  `TopCat.Sheaf.preservesLimitsOfShape_pushforward`. These four are stated for spaces written
+  `TopCat.of X` and `TopCat.of Y`, so that instance search finds them for every space.
 * `TopCat.Sheaf.pushforwardEq` and `TopCat.Sheaf.pushforwardComp`: the natural isomorphisms
   `f_* ≅ g_*` for `f = g` and `(f ≫ g)_* ≅ g_* ∘ f_*` of pushforward functors, given by
   Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousIso` and
@@ -225,33 +224,41 @@ theorem homMk_comp_pushforwardObjIso_inv_hom_app_comp_pushforwardObjObjIso_hom (
 `C` has, since limits of sheaves are computed on the underlying presheaves. It is Tau Ceti's
 `CategoryTheory.Functor.preservesLimitsOfShape_sheafPushforwardContinuous` for
 `TopologicalSpace.Opens.map f`, which instance search does not find through the definition of
-`TopCat.Sheaf.pushforward`. -/
-instance preservesLimitsOfShape_pushforward {I : Type*} [Category* I]
-    [Limits.HasLimitsOfShape I C] (f : X ⟶ Y) :
-    Limits.PreservesLimitsOfShape I (pushforward C f) :=
-  inferInstanceAs <|
-    Limits.PreservesLimitsOfShape I ((Opens.map f).sheafPushforwardContinuous C _ _)
-
-/-- The pushforward of sheaves along a continuous map preserves all limits of size `(w, w')` when
-`C` has them, by `TopCat.Sheaf.preservesLimitsOfShape_pushforward`. -/
-instance preservesLimitsOfSize_pushforward [Limits.HasLimitsOfSize.{w, w'} C] (f : X ⟶ Y) :
-    Limits.PreservesLimitsOfSize.{w, w'} (pushforward C f) where
-
-/-- The pushforward of sheaves along a continuous map preserves finite limits when `C` has them.
-It is Tau Ceti's instance on `CategoryTheory.Functor.sheafPushforwardContinuous` in
-`TauCeti.CategoryTheory.Sites.Continuous`, for `TopologicalSpace.Opens.map f`. -/
-instance preservesFiniteLimits_pushforward [Limits.HasFiniteLimits C] (f : X ⟶ Y) :
-    Limits.PreservesFiniteLimits (pushforward C f) :=
-  inferInstanceAs <| Limits.PreservesFiniteLimits ((Opens.map f).sheafPushforwardContinuous C _ _)
-
-/-- The pushforward of sheaves along a continuous map is additive when `C` is preadditive. It is
-Tau Ceti's instance on `CategoryTheory.Functor.sheafPushforwardContinuous` in
-`TauCeti.CategoryTheory.Sites.Continuous`, for `TopologicalSpace.Opens.map f`.
+`TopCat.Sheaf.pushforward`.
 
 The spaces are written `TopCat.of X` and `TopCat.of Y` so that instance search finds this for
 any two spaces, as for `TopCat.Sheaf.isEquivalence_pushforward_of_isIso`. At such spaces, the
 continuity of `TopologicalSpace.Opens.map f` that Tau Ceti's instance needs is
 `TopologicalSpace.Opens.isContinuous_map_of_source_target`. -/
+instance preservesLimitsOfShape_pushforward {I : Type*} [Category* I]
+    [Limits.HasLimitsOfShape I C] {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
+    (f : TopCat.of X ⟶ TopCat.of Y) :
+    Limits.PreservesLimitsOfShape I (pushforward C f) :=
+  inferInstanceAs <|
+    Limits.PreservesLimitsOfShape I ((Opens.map f).sheafPushforwardContinuous C _ _)
+
+/-- The pushforward of sheaves along a continuous map preserves all limits of size `(w, w')` when
+`C` has them, by `TopCat.Sheaf.preservesLimitsOfShape_pushforward`. The spaces are written
+`TopCat.of X` and `TopCat.of Y`, as there. -/
+instance preservesLimitsOfSize_pushforward [Limits.HasLimitsOfSize.{w, w'} C] {X Y : Type u}
+    [TopologicalSpace X] [TopologicalSpace Y] (f : TopCat.of X ⟶ TopCat.of Y) :
+    Limits.PreservesLimitsOfSize.{w, w'} (pushforward C f) where
+
+/-- The pushforward of sheaves along a continuous map preserves finite limits when `C` has them.
+It is Tau Ceti's instance on `CategoryTheory.Functor.sheafPushforwardContinuous` in
+`TauCeti.CategoryTheory.Sites.Continuous`, for `TopologicalSpace.Opens.map f`. The spaces are
+written `TopCat.of X` and `TopCat.of Y`, as in `TopCat.Sheaf.preservesLimitsOfShape_pushforward`.
+-/
+instance preservesFiniteLimits_pushforward [Limits.HasFiniteLimits C] {X Y : Type u}
+    [TopologicalSpace X] [TopologicalSpace Y] (f : TopCat.of X ⟶ TopCat.of Y) :
+    Limits.PreservesFiniteLimits (pushforward C f) :=
+  inferInstanceAs <| Limits.PreservesFiniteLimits ((Opens.map f).sheafPushforwardContinuous C _ _)
+
+/-- The pushforward of sheaves along a continuous map is additive when `C` is preadditive. It is
+Tau Ceti's instance on `CategoryTheory.Functor.sheafPushforwardContinuous` in
+`TauCeti.CategoryTheory.Sites.Continuous`, for `TopologicalSpace.Opens.map f`. The spaces are
+written `TopCat.of X` and `TopCat.of Y`, as in `TopCat.Sheaf.preservesLimitsOfShape_pushforward`.
+-/
 instance additive_pushforward [Preadditive C] {X Y : Type u} [TopologicalSpace X]
     [TopologicalSpace Y] (f : TopCat.of X ⟶ TopCat.of Y) : (pushforward C f).Additive :=
   inferInstanceAs ((Opens.map f).sheafPushforwardContinuous C _ _).Additive
