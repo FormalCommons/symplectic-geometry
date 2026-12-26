@@ -9,6 +9,8 @@ public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Topology.IsLocalHomeomorph
 public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+import SymplecticGeometry.Topology.Homeomorph.Subtype.Inter
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # Slices cut out by a normal coordinate
@@ -41,7 +43,9 @@ Followed by the swap of the factors, a normal slice chart is a slice chart onto 
 `SymplecticGeometry.IsNormalCoordinate.chartedSpace`, a `ChartedSpace H'` structure on `C` whose
 chart at `x` reads `y ↦ (e y).2` (`SymplecticGeometry.IsNormalCoordinate.chartAt_apply`). For it,
 the manifold interior and boundary of `C` are the traces on `C` of those of `T`
-(`SymplecticGeometry.IsNormalCoordinate.interior_eq` and `boundary_eq`), and the inclusion of the
+(`SymplecticGeometry.IsNormalCoordinate.interior_eq` and `boundary_eq`), so the points of the
+boundary of `T` that lie in `C` form a space homeomorphic to the boundary of `C`
+(`SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph`), and the inclusion of the
 interior of `C` into that of `T` is `SymplecticGeometry.IsNormalCoordinate.interiorInclusion`.
 The same holds for an open subset of `C`, charted as such
 (`SymplecticGeometry.IsNormalCoordinate.mem_interior_opens_iff`), and for the slice of a normal
@@ -297,6 +301,38 @@ theorem boundary_eq :
   let := h.chartedSpace
   rw [← ModelWithCorners.compl_interior, ← ModelWithCorners.compl_interior, h.interior_eq,
     preimage_compl]
+
+/-- **The boundary of the slice as a slice of the boundary.** For the charts `chartedSpace` of
+the slice, the points of the manifold boundary of `T` that lie in `C` form a space homeomorphic
+to the manifold boundary of `C`, by the map that keeps the underlying point of `T`: the swap
+of subspaces `Homeomorph.Set.preimageValComm` followed by the retyping along
+`IsNormalCoordinate.boundary_eq`. -/
+noncomputable def boundarySliceHomeomorph :
+    letI := h.chartedSpace
+    {x : I.boundary T | (x : T) ∈ C} ≃ₜ I'.boundary C :=
+  letI := h.chartedSpace
+  (Homeomorph.Set.preimageValComm (I.boundary T) C).trans
+    (Homeomorph.setCongr h.boundary_eq.symm)
+
+/-- `IsNormalCoordinate.boundarySliceHomeomorph` keeps the underlying point of `T`. -/
+@[simp]
+theorem coe_coe_boundarySliceHomeomorph_apply
+    (x : letI := h.chartedSpace; {x : I.boundary T | (x : T) ∈ C}) :
+    ((h.boundarySliceHomeomorph x : C) : T) = x := by
+  let := h.chartedSpace
+  rw [boundarySliceHomeomorph, Homeomorph.trans_apply, Homeomorph.setCongr_apply]
+  exact Homeomorph.Set.preimageValComm_apply_coe_coe _ _ x
+
+/-- The inverse of `IsNormalCoordinate.boundarySliceHomeomorph` keeps the underlying point
+of `T`. -/
+@[simp]
+theorem coe_coe_boundarySliceHomeomorph_symm_apply
+    (y : letI := h.chartedSpace; I'.boundary C) :
+    ((h.boundarySliceHomeomorph.symm y : I.boundary T) : T) = y := by
+  let := h.chartedSpace
+  rw [boundarySliceHomeomorph, Homeomorph.symm_trans_apply, Homeomorph.setCongr_symm_apply,
+    Homeomorph.Set.preimageValComm_symm]
+  exact Homeomorph.Set.preimageValComm_apply_coe_coe _ _ _
 
 /-- **The inclusion of the interior of the slice into the interior of `T`**, for the charts
 `chartedSpace` of the slice: a point of the manifold interior of `C` lies in the manifold interior
