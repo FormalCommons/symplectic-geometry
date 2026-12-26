@@ -32,7 +32,8 @@ of `n`, indexed by `j : range n`.
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsNeckData`: these data of the centres `p` and the
   points `y a` in the necks above the levels `n a`; it is kept along a reindexing that tends to
-  `∞` (`IsNeckData.comp`).
+  `∞` (`IsNeckData.comp`) and along an injective map of the levels of `T` into those of a tree
+  that keeps their bubbling points (`IsNeckData.map`).
 
 ## Main results
 
@@ -74,6 +75,27 @@ theorem IsNeckData.comp {t : Type*} {n : t → T.ι} {p : T.ι → ℕ → ℝ �
   injective j ν := h.injective j (ψ ν)
   tendsto_centre a := (h.tendsto_centre a).comp hψ
   tendsto a := (h.tendsto a).comp hψ
+
+/-- Neck data stay neck data along an injective map `ι` of the levels of `T` into those of a
+tree `R` that keeps the bubbling points of the levels of `T`: the components lie in the necks
+above the levels `ι (n a)`, for any centres `p'` of the levels of `R` that agree with the
+centres `p` of `T` along `ι`. -/
+theorem IsNeckData.map {t : Type*} {n : t → T.ι} {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ}
+    (h : T.IsNeckData n p z) {w₁ : ℝ × ℝ} {R : BubbleLevelTree w₁} {ι : T.ι → R.ι}
+    (hι : Injective ι) (hw : ∀ a, R.w (ι a) = T.w a) {p' : R.ι → ℕ → ℝ × ℝ}
+    (hp : ∀ a, p' (ι a) = p a) : R.IsNeckData (fun a ↦ ι (n a)) p' z where
+  injective r ν := by
+    by_cases hr : r ∈ range ι
+    · obtain ⟨j, rfl⟩ := hr
+      let σ : {a // ι (n a) = ι j} → {a // n a = j} := fun a ↦ ⟨a.val, hι a.property⟩
+      have hσ : Injective σ := fun a a' h ↦ Subtype.ext (Subtype.ext_iff.1 h :)
+      convert (h.injective j ν).comp (Option.map_injective hσ) using 1
+      funext x
+      cases x <;> simp [hp, σ]
+    · have : IsEmpty {a // ι (n a) = r} := ⟨fun a ↦ hr ⟨n a.val, a.property⟩⟩
+      exact injective_of_subsingleton _
+  tendsto_centre a := by rw [hp, hw]; exact h.tendsto_centre a
+  tendsto a := by rw [hw]; exact h.tendsto a
 
 end Data
 
