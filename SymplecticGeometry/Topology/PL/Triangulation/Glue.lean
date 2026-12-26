@@ -138,7 +138,7 @@ structure GlueData (A B : Set M) where
   φ : P.vertices ≃o Q.vertices
   map_φ_le : P.toComplexOnVertices.toPreAbstractSimplicialComplex.map φ.toEquiv ≤
     Q.toComplexOnVertices.toPreAbstractSimplicialComplex
-  full : ∀ τ ∈ s.K, (τ : Set s.ι) ⊆ P.vertices → τ ∈ P
+  full : P.IsFull s.K.toPreAbstractSimplicialComplex
   image_e_realizationPolyhedron : s.e '' realizationPolyhedron s.K P = Subtype.val ⁻¹' B
   e_eq_e : ∀ (w : P.vertices →₀ ℝ) (x : Realization s.K) (y : Realization t.K),
     x.val = Finsupp.mapDomain Subtype.val w →

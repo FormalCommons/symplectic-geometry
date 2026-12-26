@@ -126,8 +126,8 @@ isomorphism of cells are instances of `StratifiedPLTriangulation.map`.
   by `StratifiedPLTriangulation.isChainStratified_iff_exists_mem_subcomplex`, the second
   condition alone is equivalent.
 * `StratifiedPLTriangulation.IsChainStratified.mem_subcomplex_of_vertexStratum_le`,
-  `StratifiedPLTriangulation.IsChainStratified.mem_subcomplex_of_subset_vertices`,
-  `StratifiedPLTriangulation.IsChainStratified.mem_iSup_subcomplex_of_subset_vertices`:
+  `StratifiedPLTriangulation.IsChainStratified.isFull_subcomplex`,
+  `StratifiedPLTriangulation.IsChainStratified.isFull_iSup_subcomplex`:
   in a chain-stratified triangulation, a face whose vertices all have strata below `s` lies in
   the subcomplex of `s`, so that the subcomplex of each stratum, and the supremum of the
   subcomplexes of any set of strata, is full in the triangulating complex.
@@ -513,11 +513,9 @@ theorem IsChainStratified.mem_subcomplex_of_vertexStratum_le (hT : T.IsChainStra
 /-- In a chain-stratified triangulation, the supremum of the subcomplexes of the strata in any set
 `D` is full in the triangulating complex: a face of the complex whose vertices are all vertices of
 that supremum is a face of it. -/
-theorem IsChainStratified.mem_iSup_subcomplex_of_subset_vertices (hT : T.IsChainStratified)
-    (D : Set I) :
-    ∀ τ ∈ T.triangulation.K, (τ : Set T.triangulation.ι) ⊆ (⨆ s ∈ D, T.subcomplex s).vertices →
-      τ ∈ ⨆ s ∈ D, T.subcomplex s := by
-  intro τ hτ hτD
+theorem IsChainStratified.isFull_iSup_subcomplex (hT : T.IsChainStratified) (D : Set I) :
+    (⨆ s ∈ D, T.subcomplex s).IsFull T.triangulation.K.toPreAbstractSimplicialComplex := by
+  refine PreAbstractSimplicialComplex.isFull_def.mpr fun τ hτ hτD ↦ ?_
   obtain ⟨-, -, ⟨⟨w, hw, rfl⟩, -⟩, hτw⟩ := hT τ hτ
   obtain ⟨s, hs, hws⟩ := PreAbstractSimplicialComplex.mem_iSup₂.mp
     (PreAbstractSimplicialComplex.mem_vertices.mp (hτD hw))
@@ -527,11 +525,11 @@ theorem IsChainStratified.mem_iSup_subcomplex_of_subset_vertices (hT : T.IsChain
 /-- In a chain-stratified triangulation, the subcomplex of each stratum `s` is full in the
 triangulating complex: a face of the complex whose vertices are all vertices of the subcomplex of
 `s` is a face of it. -/
-theorem IsChainStratified.mem_subcomplex_of_subset_vertices (hT : T.IsChainStratified) (s : I) :
-    ∀ τ ∈ T.triangulation.K, (τ : Set T.triangulation.ι) ⊆ (T.subcomplex s).vertices →
-      τ ∈ T.subcomplex s := fun _ hτ hτs =>
-  hT.mem_subcomplex_of_vertexStratum_le hτ fun _ hv =>
-    T.vertexStratum_le_iff.mpr (PreAbstractSimplicialComplex.mem_vertices.mp (hτs hv))
+theorem IsChainStratified.isFull_subcomplex (hT : T.IsChainStratified) (s : I) :
+    (T.subcomplex s).IsFull T.triangulation.K.toPreAbstractSimplicialComplex :=
+  PreAbstractSimplicialComplex.isFull_def.mpr fun _ hτ hτs ↦
+    hT.mem_subcomplex_of_vertexStratum_le hτ fun _ hv ↦
+      T.vertexStratum_le_iff.mpr (PreAbstractSimplicialComplex.mem_vertices.mp (hτs hv))
 
 end StratifiedPLTriangulation
 
