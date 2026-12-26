@@ -5,13 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Order.Defs.PartialOrder
+public import Mathlib.Order.Defs.LinearOrder
+import Mathlib.Order.Basic
+import Mathlib.Tactic.Convert
 
 /-!
 # Basic order facts
 
 Small facts about orders that Mathlib does not state: the bounds on an `if`-expression
-whose `then` branch is at most its `else` branch (`ite_le_of_le`, `le_ite_of_le`).
+whose `then` branch is at most its `else` branch (`ite_le_of_le`, `le_ite_of_le`), and a linear
+order with its decidable equality replaced by another (`LinearOrder.withDecidableEq`), which is
+the same order (`LinearOrder.withDecidableEq_eq`).
 -/
 
 public section
@@ -35,5 +39,26 @@ theorem le_ite_of_le {p : Prop} [Decidable p] {a b : α} (h : a ≤ b) :
   · rw [ite_eq_right hp]; exact h
 
 end SymplecticGeometry
+
+namespace LinearOrder
+
+variable {α : Type*}
+
+/-- The linear order `o` with `d` as its decidable equality in place of that of `o`. It has the
+same `≤`, so it is `o` (`withDecidableEq_eq`), but its `DecidableEq` field is `d` by definition,
+so that a structure built over `α` from it decides equality by `d`. The body is exposed, and the
+definition `implicit_reducible`, so that its fields unfold when instances are unified. -/
+@[expose, implicit_reducible]
+def withDecidableEq (o : LinearOrder α) (d : DecidableEq α) : LinearOrder α :=
+  { o with
+    toDecidableEq := d
+    compare_eq_compareOfLessAndEq := fun a b ↦ by
+      convert o.compare_eq_compareOfLessAndEq a b }
+
+/-- Replacing the decidable equality of a linear order gives the same order. -/
+theorem withDecidableEq_eq (o : LinearOrder α) (d : DecidableEq α) : o.withDecidableEq d = o :=
+  LinearOrder.ext fun _ _ ↦ Iff.rfl
+
+end LinearOrder
 
 end
