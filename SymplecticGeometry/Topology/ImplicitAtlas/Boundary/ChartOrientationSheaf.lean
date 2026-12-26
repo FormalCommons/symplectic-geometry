@@ -185,6 +185,55 @@ theorem regZeroSetFootprint_comp_footprintBoundaryInclusion (I : Finset A) :
 
 variable (k : Type w) [CommRing k]
 
+/-- **The restriction to `Z_I` of the boundary map on stalks.** At a point `z` of the regular zero
+set `Z^∂_I` of the boundary atlas, the pullback to `Z_I` of `regLocusOrientationSheafBoundaryMap`
+followed by the base change morphism of the square
+`ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion`, read on the stalks at `j'_I z` and then at
+`z` through `TopCat.Presheaf.stalkPushforward` and `TopCat.Sheaf.stalkPullbackIso`, is the map of
+`regLocusOrientationSheafBoundaryMap` on the stalks at `j'_I z` in `X_I^reg`, read at `z` in the
+regular locus of the boundary atlas through `TopCat.Presheaf.stalkSpecializes` and
+`TopCat.Presheaf.stalkPushforward`. -/
+@[reassoc]
+theorem stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp_baseChange
+    (k : Type w) [CommRing k] (I : Finset A)
+    (z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I) :
+    letI := 𝒜.regLocusChartedSpace I
+    letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+    (Presheaf.stalkFunctor _ (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)).map
+        ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).map
+            (𝒜.regLocusOrientationSheafBoundaryMap k I) ≫
+          (Sheaf.pullbackPushforwardBaseChange _
+            (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)).app _).hom ≫
+        Presheaf.stalkPushforward _ (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))
+          ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)))).obj
+            (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
+              (modelWithCornersHalfSpaceOrSelf
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I)))).presheaf z ≫
+        (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)))
+          (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
+            (modelWithCornersHalfSpaceOrSelf
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))) z).inv =
+      (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+          (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
+          (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)).inv ≫
+        (Presheaf.stalkFunctor _ _).map (𝒜.regLocusOrientationSheafBoundaryMap k I).hom ≫
+        Presheaf.stalkSpecializes _ (specializes_of_eq
+          (x := ofHom (𝒜.regLocusBoundaryAtlasInclusion I) (ofHom (ContinuousMap.subtypeVal
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)) z))
+          (y := ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I))
+            (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)) (by
+          rw [← ConcreteCategory.comp_apply,
+            𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I,
+            ConcreteCategory.comp_apply])) ≫
+        Presheaf.stalkPushforward _ _ _ _ := by
+  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc,
+    Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app,
+    ← Sheaf.stalkPullbackIso_inv_naturality_assoc]
+  -- the two sides differ only in proofs: the specializations of the two points
+  congr 1
+
 /-- **The raw boundary map on the regular zero set** `Z_I`, before the passage to invariants: the
 boundary map `regLocusOrientationSheafBoundaryMap` of the orientation sheaf of `X_I^reg`, pulled
 back to `Z_I` and followed by the base change morphism of the square
