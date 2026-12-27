@@ -145,8 +145,7 @@ theorem
         (subset_union_left (s := Kᶜ) (t := (f'.halfSpaceModelWithCorners hf').boundary C))
         (TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
         (fun y ↦ mem_union_right _ y.property)
-        (fun _ (hy : _ ∈ (((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅) ↦
-          hy.elim id False.elim))
+        (union_empty _).subset)
         (ModuleCat.of k k) n' γ =
       (TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of C)
         (subset_union_left (s := Kᶜ) (t := (f'.halfSpaceModelWithCorners hf').boundary C))
@@ -209,7 +208,7 @@ theorem
     ((h.sliceOrientationSheafIso k).hom.hom.app _ σ)
     (subset_union_left (s := Kᶜ) (t := (f'.halfSpaceModelWithCorners hf').boundary C)) α
     (B' := (((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅) γ
-    subset_union_right (fun _ hy ↦ hy.elim id False.elim) hγ hsα z hzV
+    subset_union_right (union_empty _).subset hγ hsα z hzV
     (notMem_compl_union (mem_of_mem_nhds hKz : (z : C) ∈ K) (notMem_empty _))
     (Filter.mem_of_superset hKz fun y hy hyP ↦ hyP.elim (absurd hy) id)
     (Filter.mem_of_superset hKz fun y hy hyQ ↦ absurd hy hyQ)
