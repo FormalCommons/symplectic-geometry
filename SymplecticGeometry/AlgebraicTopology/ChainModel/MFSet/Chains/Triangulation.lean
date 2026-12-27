@@ -276,14 +276,12 @@ namespace Triangulation
 
 variable {Y : MFSet.{u}} (τ : Y.Triangulation) {X : Type v} [TopologicalSpace X]
 
-/-- The strata of the triangulated cell `τ.cell i` have the dimensions of those of `Y.cell i`. -/
-theorem dim_cell (i : Y.ι) (s : (Y.cell i).Idx) : (τ.cell i).dim s = (Y.cell i).dim s :=
-  by simp
-
 /-- The map of a generator of the chains of `Y`, read on the triangulated cell of its index. -/
 def generatorMap {n : ℕ} (g : Y.Generator X n) : C(τ.cell g.idx, X) :=
   g.map.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (τ.cellIso g.idx)))⟩
 
+/-- The map of a generator, read on the triangulated cell, takes the values of the map of the
+generator. -/
 theorem generatorMap_apply {n : ℕ} (g : Y.Generator X n) (x : τ.cell g.idx) :
     τ.generatorMap g x = g.map x := by
   rw [generatorMap, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
@@ -297,7 +295,7 @@ orientation transported along `τ.cellIso g.idx`. -/
 def intChainsToSimplicial (n : ℕ) : Y.intChains X n →ₗ[ℤ] simplicial.{u}.intChains X n :=
   DirectSum.toModule ℤ (Y.Generator X n) _ fun g =>
     fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
-        ((τ.dim_cell g.idx ⊤).trans g.dim_top) ∘ₗ
+        ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top) ∘ₗ
       (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top).toLinearMap
 
 /-- The map `intChainsToSimplicial` on the summand of a generator. -/
@@ -306,7 +304,7 @@ theorem intChainsToSimplicial_intChainsLof {n : ℕ} (g : Y.Generator X n)
     (z : (Y.cell g.idx).orientation ⊤) :
     τ.intChainsToSimplicial n (Y.intChainsLof g z) =
       fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
-        ((τ.dim_cell g.idx ⊤).trans g.dim_top)
+        ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top)
         (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
   classical
   rw [intChainsToSimplicial, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
@@ -407,8 +405,9 @@ theorem intDifferential_comp_intChainsToSimplicial (hτ : τ.IsOrdered) (n : ℕ
       {t : (τ.cell g.idx).Idx // t < ⊤ ∧ (τ.cell g.idx).dim t = n} :=
     { toFun := fun s => ⟨s.val,
         lt_top_iff_ne_top.mpr (by rintro h; have := s.prop; rw [h] at this; omega),
-        by rw [τ.dim_cell]; have := s.prop; omega⟩
-      invFun := fun t => ⟨t.val, by have := t.prop.2; rw [τ.dim_cell] at this; omega⟩
+        by rw [PLCell.PLTriangulation.toPLCell_dim]; have := s.prop; omega⟩
+      invFun := fun t => ⟨t.val, by
+        have := t.prop.2; rw [PLCell.PLTriangulation.toPLCell_dim] at this; omega⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   refine (finsum_comp_equiv e).symm.trans (finsum_congr fun s => ?_)
@@ -469,7 +468,7 @@ theorem chainsToSimplicial_f_chainsLof_tmul (hτ : τ.IsOrdered) {n : ℕ} (g : 
     (r : R) (z : (Y.cell g.idx).orientation ⊤) :
     ((τ.chainsToSimplicial X R hτ).f n).hom (chainsLof R g (r ⊗ₜ z)) =
       r ⊗ₜ fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
-        ((τ.dim_cell g.idx ⊤).trans g.dim_top)
+        ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top)
         (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
   rw [chainsToSimplicial_f, ModuleCat.hom_ofHom, chainsLof_tmul, LinearMap.baseChange_tmul,
     intChainsToSimplicial_intChainsLof]
