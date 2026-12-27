@@ -914,6 +914,45 @@ theorem pullback_map_sliceOrientationSheafIso_comp_eqToHom_of_preimage_eq_preima
 
 end IsNormalCoordinate
 
+namespace IsNormalCoordinate
+
+section ModelCongr
+
+variable (k : Type w) [CommRing k] {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H]
+  {T : Type w} [TopologicalSpace T] [ChartedSpace H T]
+  {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  {H' : Type*} [TopologicalSpace H']
+  {F : Type w} [NormedAddCommGroup F] {ν : T → F} {C : Set T}
+  [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [NormedSpace ℝ F]
+  [FiniteDimensional ℝ F] [T2Space T] {N : Type w} [TopologicalSpace N] [T2Space N]
+  [ChartedSpace H' N]
+
+/-- **The slice comparison under a change of the models.** Let `ν` be a normal coordinate of
+`C ⊆ T` for the models `I₁`, `I₁'` and for equal models `I₂ = I₁`, `I₂' = I₁'`, so that the
+two readings chart `C` alike. For a local homeomorphism `ψ : C → N`, the slice isomorphism
+followed by the inverse of `orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ` is the same
+for both readings, up to the `eqToHom`s that change the models of `T` and `N`. -/
+theorem sliceOrientationSheafIso_hom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv_congr
+    {I₁ I₂ : ModelWithCorners ℝ E H} (e : I₁ = I₂) {I₁' I₂' : ModelWithCorners ℝ E' H'}
+    (e' : I₁' = I₂') (h₁ : IsNormalCoordinate I₁ I₁' ν C) (h₂ : IsNormalCoordinate I₂ I₂' ν C)
+    (ψ : C(C, N)) (hψ : IsLocalHomeomorph ψ) :
+    (letI := h₁.chartedSpace;
+      (h₁.sliceOrientationSheafIso k).hom ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₁' I₁' ψ hψ).inv) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ)).map
+        (eqToHom (by rw [e'])) =
+    eqToHom (by rw [e]) ≫
+      (letI := h₂.chartedSpace;
+        (h₂.sliceOrientationSheafIso k).hom ≫
+          (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂' I₂' ψ hψ).inv) := by
+  subst e e'
+  simp
+
+end ModelCongr
+
+end IsNormalCoordinate
+
 section AmbientInteriorEq
 
 variable {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
