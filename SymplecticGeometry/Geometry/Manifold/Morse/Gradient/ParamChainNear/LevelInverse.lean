@@ -84,8 +84,9 @@ levels of the chains `e q`, and `F q` is the reading of `e q`. So `φ` need only
 the points on the levels of the broken chains, as the level maps `φ_s`, which are `C¹` only near
 the broken trajectory, do. If `w₀ ∈ W`, `F (0, ·)` is injective on `W` and `F (0, ·) '' W` is a
 neighbourhood of `F (0, w₀)`, then there is a map `σ` such that for `τ` near `0` with `τ i ≥ 0`
-for all `i`, and `ξ` near `0`, the point `σ (τ, ξ)` lies in `W`, `(τ, σ (τ, ξ))` lies in the
-cube, and `F (τ, σ (τ, ξ)) = F (0, w₀) + ξ`; and `σ (τ, ξ)` tends to `w₀` as `(τ, ξ) → 0`. -/
+for all `i`, and `ξ` near `0`, the point `σ (τ, ξ)` lies in `W`, `τ` lies in `[0, a'] ^ k`,
+`(τ, σ (τ, ξ))` lies in the cube, and `F (τ, σ (τ, ξ)) = F (0, w₀) + ξ`; and
+`σ (τ, ξ)` tends to `w₀` as `(τ, ξ) → 0`. -/
 theorem IsBrokenEndChainsChart.exists_levelCoords_eq {xs ye : M}
     {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
       ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
@@ -111,6 +112,7 @@ theorem IsBrokenEndChainsChart.exists_levelCoords_eq {xs ye : M}
     (hnhds : (fun w ↦ F (0, w)) '' W ∈ 𝓝 (F (0, w₀))) :
     ∃ σ : (Fin k → ℝ) × V → Y × (D.B n).unstable,
       (∀ᶠ p in 𝓝[univ.pi fun _ ↦ Ici 0] 0 ×ˢ 𝓝 0, σ p ∈ W ∧
+        p.1 ∈ univ.pi (fun _ : Fin k ↦ Icc 0 a') ∧
         (p.1, σ p) ∈ (univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) ∧
         F (p.1, σ p) = F (0, w₀) + p.2) ∧
       Tendsto σ (𝓝[univ.pi fun _ ↦ Ici 0] 0 ×ˢ 𝓝 0) (𝓝 w₀) := by
@@ -143,7 +145,7 @@ theorem IsBrokenEndChainsChart.exists_levelCoords_eq {xs ye : M}
   have hle' := prod_mono_left (𝓝 (0 : V)) hle
   refine ⟨σ, ?_, hσt.mono_left hle'⟩
   filter_upwards [hle' hσ, hle' (prod_mem_prod self_mem_nhdsWithin univ_mem)] with p hp hpA
-  exact ⟨hp.1, hAW ⟨hpA.1, hp.1⟩, hp.2⟩
+  exact ⟨hp.1, hpA.1, hAW ⟨hpA.1, hp.1⟩, hp.2⟩
 
 end BoxChainData
 
