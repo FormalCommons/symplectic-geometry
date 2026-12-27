@@ -57,6 +57,14 @@ theorem cast_cast (hx : x = x') (hy : y = y') (hx' : x' = x'') (hy' : y' = y'')
     (c : CylinderClass x y) : (c.cast hx hy).cast hx' hy' = c.cast (hx.trans hx') (hy.trans hy') :=
   by subst hx hy hx' hy'; rfl
 
+/-- The class of a homotopy read between equal loops (`ContinuousMap.Homotopy.cast`) is the class
+of the homotopy, transported along the same equalities. -/
+@[simp]
+theorem mk_cast (w : ContinuousMap.Homotopy x y) (hx : x = x') (hy : y = y') :
+    mk (w.cast hx hy) = (mk w).cast hx hy := by
+  subst hx hy
+  rfl
+
 /-- Transport along `x = x'` and `y = y'` is concatenation with the classes `CylinderClass.ofEq`
 of the constant cylinders: `ofEq hx.symm` from `x'` to `x` before `c`, and `ofEq hy` from `y` to
 `y'` after it. -/
