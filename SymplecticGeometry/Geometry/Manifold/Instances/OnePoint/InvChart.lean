@@ -6,27 +6,32 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import TauCeti.Analysis.Normed.Field.Inversion
 
 /-!
 # The chart at `∞` of the projective line: topology
 
 Tau Ceti's chart `OnePoint.invChart` of `OnePoint 𝕜` reads `∞` as `0` and a finite point `z ≠ 0`
-as `z⁻¹`. This file records two topological facts about its inverse, with few imports: it is an
-open embedding of `𝕜`, and for `0 < r` the closed ball of radius `r` in the affine chart and the
-closed ball of radius `r⁻¹` in the chart at `∞` cover `OnePoint 𝕜`.
+as `z⁻¹`. This file records topological facts about its inverse, with few imports: it is an open
+embedding of `𝕜`; for `0 < r` the closed ball of radius `r` in the affine chart and the closed
+ball of radius `r⁻¹` in the chart at `∞` cover `OnePoint 𝕜`; and the closed ball of radius `r`
+in the affine chart meets no image of the open ball of radius `r⁻¹` in the chart at `∞`.
 
 ## Main results
 
 * `OnePoint.isOpenEmbedding_invChart_symm`: the inverse of the chart at `∞` is an open embedding.
 * `OnePoint.image_coe_closedBall_union_image_invChart_symm_closedBall`: the two closed balls of
   reciprocal radii, one in each chart, cover `OnePoint 𝕜`.
+* `OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt`: no point of the closed ball of radius
+  `r` of the affine chart is the image of a point of the open ball of radius `r⁻¹` of the chart
+  at `∞`.
 -/
 
 public section
 
 namespace OnePoint
 
-open Metric Set Topology
+open Metric Set Topology TauCeti
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [ProperSpace 𝕜]
 
@@ -53,6 +58,21 @@ theorem image_coe_closedBall_union_image_invChart_symm_closedBall {r : ℝ} (hr 
       refine Or.inr ⟨c⁻¹, ?_, by rw [invChart_symm_of_ne_zero (inv_ne_zero hc0), inv_inv]⟩
       rw [mem_closedBall_zero_iff, norm_inv]
       exact inv_anti₀ hr (not_le.1 hc).le
+
+/-- **The closed ball of the affine chart misses the open ball of reciprocal radius of the chart
+at `∞`.** A point `c` with `‖c‖ ≤ r` of the affine chart is not the image under
+`OnePoint.invChart.symm` of a point `w` with `‖w‖ < r⁻¹`: the image of `0` is `∞`, and inversion
+maps the other points of that ball outside the closed ball of radius `r`
+(`TauCeti.mapsTo_inv_ball_diff_singleton_compl_closedBall`). -/
+theorem coe_ne_invChart_symm_of_norm_le_of_norm_lt {c w : 𝕜} {r : ℝ} (hc : ‖c‖ ≤ r)
+    (hw : ‖w‖ < r⁻¹) : (c : OnePoint 𝕜) ≠ invChart.symm w := by
+  rcases eq_or_ne w 0 with rfl | hw0
+  · rw [invChart_symm_zero]
+    exact coe_ne_infty c
+  rw [invChart_symm_of_ne_zero hw0, Ne, coe_eq_coe]
+  rintro rfl
+  exact mapsTo_inv_ball_diff_singleton_compl_closedBall r ⟨mem_ball_zero_iff.2 hw, hw0⟩
+    (mem_closedBall_zero_iff.2 hc)
 
 end OnePoint
 

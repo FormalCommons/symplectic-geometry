@@ -388,8 +388,8 @@ theorem Variation.cylinderVariation_mem_W1p {Φ : ∀ i, x.CylinderFrame i F} {�
     (h.contDiff.of_le (by norm_cast))
     (fun s ↦ (Real.norm_eq_abs _).symm.le.trans (hL s)) hδμ hc hC₀ hC₁
   exact ⟨hj, CylinderSobolev.toLp_jet_mem_W1p hp
-    (((Φ i).contDiff_exp_smul_inverse_cylinderVariation v h.contDiff).of_le (by norm_cast))
-    ((Φ i).exp_smul_inverse_cylinderVariation_add_one v κ) hj⟩
+    (((Φ i).contDiff_exp_smul_inverse h.contDiff (v.contMDiff_cylinderVariation i)).of_le
+      (by norm_cast)) ((Φ i).exp_smul_inverse_cylinderVariation_add_one v κ) hj⟩
 
 open StripSobolev (jet stripMeasure)
 
@@ -436,7 +436,7 @@ theorem Variation.coe_continuousValue_weightedCylinderVariation [CompleteSpace F
     ⇑(CylinderSobolev.continuousValue p (v.weightedCylinderVariation w h hp i hv)) =
       fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z) :=
   CylinderSobolev.coe_continuousValue_eq_of_ae_eq_jet hp2 hp
-    ((Φ i).contDiff_exp_smul_inverse_cylinderVariation v h.contDiff).continuous
+    ((Φ i).contDiff_exp_smul_inverse h.contDiff (v.contMDiff_cylinderVariation i)).continuous
     ((Φ i).exp_smul_inverse_cylinderVariation_add_one v κ) _
     (v.coeFn_weightedCylinderVariation w h hp i hv)
 

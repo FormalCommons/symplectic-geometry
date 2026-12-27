@@ -484,6 +484,17 @@ def chainsPushforwardFunctor : MFSet.{u} ⥤ ChainComplex (ModuleCat.{max u v w}
   map_id Y := chainsPushforward_id Y X R
   map_comp f f' := chainsPushforward_comp X R f f'
 
+variable (R) in
+/-- The maps of chains over `R` induced by a morphism of MF-sets `f : Y ⟶ Z`, as a natural
+transformation between the chains as functors of the space
+(`SymplecticGeometry.MFSet.chainsFunctor`): its component at `X` is
+`SymplecticGeometry.MFSet.chainsPushforward X R f`. -/
+@[expose, simps]
+def chainsPushforwardNatTrans (f : Y ⟶ Z) :
+    chainsFunctor.{u, v, w} Y R ⟶ chainsFunctor.{u, v, w} Z R where
+  app X := chainsPushforward X R f
+  naturality _ _ h := chainsMap_comp_chainsPushforward R f h.hom
+
 end Chains
 
 end Complex
