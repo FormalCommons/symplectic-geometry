@@ -166,17 +166,10 @@ def smoothingData : FlagPairData (C.SmoothingClass S) {f // f ∉ S}
   sndPt f := ⟨⟨C.data.snd f, C.data.sndPt f⟩, rfl⟩
   flagPointOf_injective' := by
     rintro ⟨f, b⟩ ⟨f', b'⟩ h
-    have key : ∀ (g : {f // f ∉ S}) (c : Bool), (Sigma.snd (flagPointOf
-        (fun f : {f // f ∉ S} ↦ C.smoothingClass S (C.data.fst f))
-        (fun f ↦ C.smoothingClass S (C.data.snd f))
-        (X := fun c ↦ {x : Σ _ : C.V, OnePoint ℂ // C.smoothingClass S x.1 = c})
-        (fun f ↦ ⟨⟨C.data.fst f, C.data.fstPt f⟩, rfl⟩)
-        (fun f ↦ ⟨⟨C.data.snd f, C.data.sndPt f⟩, rfl⟩) (g, c))).val =
-        flagPoint C.data (g.val, c) := by
-      rintro g (_ | _)
-      · rw [flagPointOf_false, flagPoint_false, fstPoint_def]
-      · rw [flagPointOf_true, flagPoint_true, sndPoint_def]
-    have h' := (key f b).symm.trans ((congrArg (fun y ↦ y.2.val) h).trans (key f' b'))
+    have h' : flagPoint C.data (f.val, b) = flagPoint C.data (f'.val, b') := by
+      cases b <;> cases b' <;> simp only [flagPointOf_false, flagPointOf_true] at h <;>
+        simpa [flagPoint_false, flagPoint_true, fstPoint_def, sndPoint_def] using
+          congrArg (fun y ↦ y.2.val) h
     obtain ⟨hf, rfl⟩ := Prod.ext_iff.1 (flagPoint_injective C.data h')
     exact Prod.ext (Subtype.ext hf) rfl
 
@@ -307,11 +300,8 @@ theorem smoothingBase_smoothingClass_empty (v : C.V) :
   C.smoothingClass_empty_injective (C.smoothingClass_smoothingBase ∅ _)
 
 /-- Smoothing every node leaves a single class. -/
-instance : Subsingleton (C.SmoothingClass Set.univ) where
-  allEq c c' := by
-    obtain ⟨u, rfl⟩ := C.smoothingClass_surjective _ c
-    obtain ⟨w, rfl⟩ := C.smoothingClass_surjective _ c'
-    exact smoothingClass_eq_iff.2 fun _ _ ↦ Set.mem_univ _
+instance : Subsingleton (C.SmoothingClass Set.univ) :=
+  ((serreGraph C.data).connected_iff.1 C.isTree.connected).2.subsingleton_collapse_univ _
 
 end TreeCurve
 
