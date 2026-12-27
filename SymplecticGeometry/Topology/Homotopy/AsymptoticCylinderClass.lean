@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Chain
 public import SymplecticGeometry.Order.Filter.AtTopBot.Prod
 public import SymplecticGeometry.Topology.Homotopy.AddCircle
 public import SymplecticGeometry.Topology.Homotopy.AsymptoticLoopMap
@@ -121,6 +122,8 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   (`TauCeti.eq_asymptoticLoopHomotopy`).
 * `SymplecticGeometry.CylinderClass.ofAsymptotic_congr`: the class depends only on the values of
   the cylinder.
+* `SymplecticGeometry.CylinderClass.ofAsymptotic_eq_cast`: the same for cylinders whose end loops
+  are equal but not the same term, with the class transported along those equalities.
 * `SymplecticGeometry.CylinderClass.ofAsymptotic_eq_trans`: the class is the concatenation of
   the classes of the two halves of the cylinder below and above a height.
 * `SymplecticGeometry.CylinderClass.ofAsymptotic_clamp_eq_mk`: the class of the cylinder clamped
@@ -520,15 +523,27 @@ def ofAsymptotic : CylinderClass x y :=
 theorem ofAsymptotic_def : ofAsymptotic hw hloop h₀ h₁ = mk (asymptoticHomotopy hw hloop h₀ h₁) :=
   (rfl)
 
+/-- **The class depends only on the values of the cylinder**, with its end loops: if `w'` has the
+values of `w`, and its loops converge to loops `x'` and `y'` equal to `x` and `y`, then its class
+from `x'` to `y'` is the class of `w` transported along these equalities. -/
+theorem ofAsymptotic_eq_cast {w' : ℝ × ℝ → X} (h : ∀ q, w' q = w q)
+    {x' y' : C(AddCircle (1 : ℝ), X)} (hx : x = x') (hy : y = y') {hw' : Continuous w'}
+    {hloop' : ∀ s, w' (s, 0) = w' (s, 1)}
+    {h₀' : ∀ t : I, Tendsto w' (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x'.toLoop t))}
+    {h₁' : ∀ t : I, Tendsto w' (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y'.toLoop t))} :
+    ofAsymptotic hw' hloop' h₀' h₁' = (ofAsymptotic hw hloop h₀ h₁).cast hx hy := by
+  subst hx hy
+  obtain rfl : w' = w := funext h
+  exact (cast_rfl _).symm
+
 /-- **The class depends only on the cylinder**: two cylinders with the same values have the same
 class. -/
 theorem ofAsymptotic_congr {w' : ℝ × ℝ → X} (h : ∀ q, w' q = w q) {hw' : Continuous w'}
     {hloop' : ∀ s, w' (s, 0) = w' (s, 1)}
     {h₀' : ∀ t : I, Tendsto w' (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t))}
     {h₁' : ∀ t : I, Tendsto w' (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y.toLoop t))} :
-    ofAsymptotic hw' hloop' h₀' h₁' = ofAsymptotic hw hloop h₀ h₁ := by
-  obtain rfl : w' = w := funext h
-  rfl
+    ofAsymptotic hw' hloop' h₀' h₁' = ofAsymptotic hw hloop h₀ h₁ :=
+  (ofAsymptotic_eq_cast hw hloop h₀ h₁ h rfl rfl).trans (cast_rfl _)
 
 /-- **A stationary cylinder has the class of the constant cylinder**: if `w (s, t) = x.toLoop t`
 for all `s` and all `t ∈ [0, 1]`, the class of `w` from `x` to itself is `CylinderClass.refl x`. -/
