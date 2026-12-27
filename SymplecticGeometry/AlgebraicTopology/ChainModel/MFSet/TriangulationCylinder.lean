@@ -761,15 +761,10 @@ theorem sigmaι_true_sigmaDesc_triangulationCylinderEndsι :
 /-- The morphism into `triangulationCylinder τ hτ` from the coproduct of its two ends, `Y` and the
 standard simplicial MF-set, given by the two inclusions, is injective on indices. -/
 theorem sigmaDesc_triangulationCylinderEndsι_injective :
-    Function.Injective (sigmaDesc (triangulationCylinderEndsι τ hτ)).map := by
-  refine sigmaDesc_injective (fun ⟨b⟩ => ?_) fun ⟨a⟩ ⟨b⟩ hab i j => ?_
-  · cases b
-    exacts [triangulationCylinderι₀_map_injective τ hτ, triangulationCylinderι₁_map_injective τ hτ]
-  · cases a <;> cases b
-    · exact absurd rfl hab
-    · exact triangulationCylinderι₀_map_ne_triangulationCylinderι₁_map τ hτ i j
-    · exact (triangulationCylinderι₀_map_ne_triangulationCylinderι₁_map τ hτ j i).symm
-    · exact absurd rfl hab
+    Function.Injective (sigmaDesc (triangulationCylinderEndsι τ hτ)).map :=
+  sigmaDesc_injective_uliftBool (triangulationCylinderι₀_map_injective τ hτ)
+    (triangulationCylinderι₁_map_injective τ hτ)
+    (triangulationCylinderι₀_map_ne_triangulationCylinderι₁_map τ hτ)
 
 /-- The cylinder MF-set of an ordered triangulation of an MF-set with collared cells has collared
 cells: the cells at the two ends are those of `Y` and the standard simplices, and the cylinder of
