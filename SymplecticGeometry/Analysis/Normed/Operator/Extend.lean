@@ -32,12 +32,11 @@ variable {𝕜 𝕜₂ E Eₗ F : Type*} [NormedDivisionRing 𝕜] [NormedDivisi
 /-- If there is no constant `C` with `‖f x‖ ≤ C * ‖e x‖` for all `x`, then the extension
 `f.extendOfNorm e` is the zero map. -/
 theorem extendOfNorm_eq_zero (h : ¬∃ C, ∀ x, ‖f x‖ ≤ C * ‖e x‖) : f.extendOfNorm e = 0 := by
-  simp only [extendOfNorm, compLeftInverse, h, ↓reduceDIte, ContinuousLinearMap.extend]
-  split_ifs with hdi
-  · ext y : 1
-    exact congrFun ((hdi.2.isDenseInducing hdi.1).extend_unique (g := 0)
-      (fun _ ↦ by simp) continuous_const) y
-  · rfl
+  simp only [extendOfNorm, compLeftInverse, h, ↓reduceDIte]
+  by_cases hd : DenseRange (LinearMap.range e).subtypeL ∧
+      IsUniformInducing (LinearMap.range e).subtypeL
+  · exact ContinuousLinearMap.extend_zero hd.1 hd.2
+  · rw [ContinuousLinearMap.extend, dite_eq_right_of_eq_false (eq_false hd)]
 
 end LinearMap
 

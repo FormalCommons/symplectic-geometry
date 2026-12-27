@@ -42,7 +42,8 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V
 /-- **The image of the Sobolev embedding is a section of the cylinder, for every exponent.** For
 every `1 ≤ p ≤ ∞`, every `x ∈ W^{1,p}(ℝ × S¹, V)` and every `s`, the map
 `t ↦ continuousValue p x (s, t)` has period `1`. For `2 < p < ∞` this is
-`TauCeti.CylinderSobolev.continuousValue_add_one`. -/
+`TauCeti.CylinderSobolev.continuousValue_add_one`. Where the inclusion of test sections is not
+bounded, `continuousValue p` is `0` by the convention of `LinearMap.extendOfNorm`. -/
 theorem continuousValue_periodic (x : W1p V p) (s : ℝ) :
     Function.Periodic (fun t ↦ continuousValue p x (s, t)) 1 := by
   intro t
