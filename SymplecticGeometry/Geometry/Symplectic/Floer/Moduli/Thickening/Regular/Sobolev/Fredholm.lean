@@ -361,29 +361,26 @@ theorem IsAdmissibleWeight.index_sobolevL_eq_sum {δ : ℝ} (h : IsAdmissibleWei
         finrank ℝ x.flowLineDirections + ∑ α : A, finrank ℝ α.val.2.E -
         finrank ℝ ((sobolevNodeDiffL Φ 𝒜 κ p).range) := by
   have h2p : (2 : ℝ≥0∞) < p := Fact.out
-  have hcyl (i : Fin (x.domain.length + 1)) := h.isFredholm_weightedOperatorL i h2p.le hp
-  have hsph (a : {a : x.domain.V // a ∉ range x.domain.cylinders}) :=
-    isFredholm_sphereSobolevSuccL (hf a) (𝒜 a) (ENNReal.one_lt_two.trans h2p) hp 0
-  have hfst : ((ContinuousLinearMap.id ℝ (∀ _ : Fin (x.domain.length + 1),
-      CylinderSobolev.W1p F p)).prodMap (ContinuousLinearMap.fst ℝ
-        (∀ a, SobolevSection (𝒜 a) volume p 1)
-        ((Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)))).IsFredholm :=
-    isFredholm_id_prodMap_fst 𝒜
-  have hsub : ContinuousLinearMap.IsFredholm (𝕜 := ℝ) (E := sobolevDomain Φ 𝒜 κ p)
-      (F := SobolevProduct F 𝒜 p) (sobolevDomain Φ 𝒜 κ p).subtypeL :=
-    Submodule.isFredholm_subtypeL (isClosed_sobolevDomain Φ 𝒜 κ p)
   have hK := LinearMap.HasFiniteRange.comp_right (V := sobolevDomain Φ 𝒜 κ p)
     (LinearMap.HasFiniteRange.of_finite_dom (f :=
       ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
         (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)).toLinearMap))
     (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL).toLinearMap
-  have hA := isFredholm_piMap_prodMap_piMap hf 𝒜 h hp
-  have hT := ContinuousLinearMap.index_comp hA (hfst.comp hsub)
-  rw [ContinuousLinearMap.index_comp hfst hsub,
-    hA.of_prodMap_left.index_prodMap hA.of_prodMap_right] at hT
-  -- Not finished: rewriting `hT` further with `IsFredholm.index_piMap` makes the declaration
-  -- time out when it is finalized; see the pull request.
-  sorry
+  have hV : finrank ℝ (Fin (x.domain.length + 1) → Fin n → ℝ) = (x.domain.length + 1) * n := by
+    rw [Module.finrank_pi_fintype ℝ]
+    simp
+  have hq := Submodule.finrank_quotient_add_finrank x.flowLineDirections
+  rw [ContinuousLinearMap.index_of_apply_eq_piMap_prodMap_piMap_add
+    (isClosed_sobolevDomain Φ 𝒜 κ p) (fun i ↦ h.isFredholm_weightedOperatorL i h2p.le hp)
+    (fun a ↦ isFredholm_sphereSobolevSuccL (hf a) (𝒜 a) (ENNReal.one_lt_two.trans h2p) hp 0)
+    (R := ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
+        (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)) ∘L
+          (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL)) hK
+    fun u ↦ by rw [sobolevL_apply]; rfl,
+    finrank_quotient_sobolevDomain, Module.finrank_prod, Module.finrank_pi_fintype ℝ (ι := A)]
+  push_cast
+  zify at hq hV
+  linarith
 
 end ThickenedTrajectory
 
