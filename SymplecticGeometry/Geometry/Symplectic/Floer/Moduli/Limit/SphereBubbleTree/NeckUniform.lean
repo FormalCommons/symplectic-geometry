@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel.Uniform
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Neck
 import SymplecticGeometry.Topology.MetricSpace.Pseudo.Subsequence
@@ -70,8 +71,8 @@ to the attaching point by the library's pointwise statements
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereBubbleTree/Neck.lean`), applied
 to the subsequence of the spheres, the limit `L.compStrictMono` and the tree `T.compStrictMono`.
 Their thresholds do not depend on the spheres, so one threshold serves for every subsequence. The
-tree has finitely many levels, so one `ρ` and one `C` serve for all of them.
-
+tree has finitely many levels, so one `ρ` and one `C` serve for all of them
+(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.eventually_forall_dist_lt_of_isAttached`).
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
@@ -253,23 +254,9 @@ theorem exists_pos_forall_eventually_forall_dist_lt_of_chartBubbleTreeLimit
     exists_pos_forall_eventually_forall_dist_lt_sphere_of_parent_eq_some σ he he_inj J₀
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂,
     fun γx γy β x a g hg c hc δ η v₀ ρ₀ L hη z hz T hT hTa ε hε ↦ ?_⟩
-  -- The neck below each level, with the sphere of `j` at `∞` as the attaching point.
-  have hchild (i j : T.ι) : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ C in atTop, ∀ᶠ ν in atTop,
-      T.parent j = Option.some i → ∀ y,
-        dist (T.levelCoord i ν y) (T.w j) ≤ ρ → C ≤ ‖T.levelCoord j ν y‖ →
-        dist (e ((x ν).sphereMap (a ν).property (g ν (c (equivRealProdCLM.symm y)))))
-          (e (T.sphere j ∞)) < ε := by
-    by_cases hij : T.parent j = Option.some i
-    · rw [BubbleLevelTree.isAttached_iff.1 hTa hij]
-      exact (hpar hg hc L (hη.trans_le (min_le_right _ _)) hz T hT hij hε).mono fun _ h ↦
-        h.mono fun _ h ↦ h.mono fun _ h _ ↦ h
-    · exact .of_forall fun _ ↦ .of_forall fun _ ↦ .of_forall fun _ h ↦ absurd h hij
-  -- The tree has finitely many levels, so one `ρ` and one `C` serve for all of them.
-  filter_upwards [hroot hg hc L (hη.trans_le (min_le_left _ _)) hz T hT hε,
-    eventually_all.2 fun i ↦ eventually_all.2 (hchild i)] with ρ hρr hρc
-  filter_upwards [hρr, eventually_all.2 fun i ↦ eventually_all.2 fun j ↦ hρc i j] with C hCr hCc
-  filter_upwards [hCr, eventually_all.2 fun i ↦ eventually_all.2 fun j ↦ hCc i j] with ν hνr hνc
-  exact ⟨hνr, fun i j hij ↦ hνc i j hij⟩
+  exact T.eventually_forall_dist_lt_of_isAttached hTa _ z
+    (hroot hg hc L (hη.trans_le (min_le_left _ _)) hz T hT hε)
+    fun _ _ hij ↦ hpar hg hc L (hη.trans_le (min_le_right _ _)) hz T hT hij hε
 
 /-- **The necks of the trees of a sphere component's limit have small images.** Let `σ` be a
 family of Floer data over the simplex and `e : M → F` an injective `C¹` map. There is a positive

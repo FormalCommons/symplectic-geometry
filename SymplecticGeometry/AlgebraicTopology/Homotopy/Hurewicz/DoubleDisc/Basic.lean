@@ -7,7 +7,10 @@ module
 
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import Mathlib.Topology.ContinuousMap.Basic
+public import Mathlib.Topology.Homotopy.Basic
 public import SymplecticGeometry.Geometry.Euclidean.Inversion
+import Mathlib.Analysis.Convex.Contractible
+import TauCeti.Topology.Homotopy.Contractible
 
 /-!
 # The doubled disc
@@ -36,13 +39,24 @@ copy of `g` enters the sphere with the opposite orientation.
 * `SymplecticGeometry.doubledDisc_infty`: it sends `∞` to `g z`.
 * `SymplecticGeometry.doubledDisc_congr`: it depends only on `f` and `g` on the closed disc.
 * `SymplecticGeometry.doubledDisc_comp`: naturality under continuous maps `X → Y`.
+* `SymplecticGeometry.doubledDisc_homotopic`: two families of paths `Φ Ψ : ℂ → C(I, X)` that are
+  continuous on the closed disc and equal on its circle give a homotopy from the doubled disc of
+  their values at time `0` to that of their values at time `1`. Their doubled disc is a map to
+  `C(I, X)`, which is uncurried.
+* `SymplecticGeometry.doubledDisc_self_homotopic_const`: the doubled disc of `g` with itself is
+  homotopic to the constant map at `g z`, since it is `g` after a map to the closed disc, which is
+  contractible (Tau Ceti's `ContinuousMap.homotopic_of_contractibleSpace`).
+
+The homotopy of `SymplecticGeometry.doubledDisc_homotopic` is glued as Tau Ceti glues homotopies
+on a pushout in `CategoryTheory.IsPushout.cylinderDesc`: the pieces are curried to maps into
+`C(I, X)`, glued there, and the glued map is uncurried, which needs `I` to be locally compact.
 -/
 
 public section
 
 noncomputable section
 
-open ComplexConjugate EuclideanGeometry Filter Metric OnePoint Set
+open ComplexConjugate EuclideanGeometry Filter Metric OnePoint Set unitInterval
 open scoped Topology
 
 namespace SymplecticGeometry
@@ -149,6 +163,83 @@ theorem doubledDisc_comp (h : C(X, Y)) :
   | coe p =>
     rw [ContinuousMap.comp_apply, doubledDisc_coe, doubledDisc_coe]
     split_ifs <;> rfl
+
+/-- **Homotopies of doubled discs.** Let `Φ Ψ : ℂ → C(I, X)` be continuous on the closed disc
+`closedBall z r` and equal on the circle `sphere z r`, so that at each time `t` the maps
+`y ↦ Φ y t` and `y ↦ Ψ y t` have a doubled disc. If on the closed disc they are `f` and `g` at
+time `0`, and `f'` and `g'` at time `1`, then the doubled disc of `f` and `g` is homotopic to that
+of `f'` and `g'`. -/
+theorem doubledDisc_homotopic {f' g' : ℂ → X} (hf' : ContinuousOn f' (closedBall z r))
+    (hg' : ContinuousOn g' (closedBall z r)) (hfg' : EqOn f' g' (sphere z r)) {Φ Ψ : ℂ → C(I, X)}
+    (hΦ : ContinuousOn Φ (closedBall z r)) (hΨ : ContinuousOn Ψ (closedBall z r))
+    (hΦΨ : EqOn Φ Ψ (sphere z r)) (hΦ₀ : ∀ y ∈ closedBall z r, Φ y 0 = f y)
+    (hΨ₀ : ∀ y ∈ closedBall z r, Ψ y 0 = g y) (hΦ₁ : ∀ y ∈ closedBall z r, Φ y 1 = f' y)
+    (hΨ₁ : ∀ y ∈ closedBall z r, Ψ y 1 = g' y) :
+    (doubledDisc z hr f g hf hg hfg).Homotopic (doubledDisc z hr f' g' hf' hg' hfg') := by
+  set D := doubledDisc z hr Φ Ψ hΦ hΨ hΦΨ
+  -- the doubled disc of `Φ` and `Ψ`, evaluated at the time `t`, is that of their values at `t`
+  have hD : ∀ (t : I) (p : OnePoint ℂ),
+      D p t = doubledDisc z hr (fun y ↦ Φ y t) (fun y ↦ Ψ y t)
+        ((continuous_eval_const t).comp_continuousOn hΦ)
+        ((continuous_eval_const t).comp_continuousOn hΨ)
+        (fun y hy ↦ by simp only [hΦΨ hy]) p := fun t p ↦
+    (DFunLike.congr_fun (doubledDisc_comp z hr hΦ hΨ hΦΨ
+      ⟨fun φ : C(I, X) ↦ φ t, continuous_eval_const t⟩) p).symm
+  exact ⟨{
+    toContinuousMap := D.uncurry.comp ContinuousMap.prodSwap
+    map_zero_left p := by
+      simp only [ContinuousMap.toFun_eq_coe, ContinuousMap.comp_apply,
+        ContinuousMap.prodSwap_apply, ContinuousMap.uncurry_apply, hD]
+      exact DFunLike.congr_fun (doubledDisc_congr z hr _ _ _ _ _ _ hΦ₀ hΨ₀) p
+    map_one_left p := by
+      simp only [ContinuousMap.toFun_eq_coe, ContinuousMap.comp_apply,
+        ContinuousMap.prodSwap_apply, ContinuousMap.uncurry_apply, hD]
+      exact DFunLike.congr_fun (doubledDisc_congr z hr _ _ _ _ _ _ hΦ₁ hΨ₁) p }⟩
+
+/-- The doubled disc of `g` with itself is `g` after the doubled disc of the identity. -/
+private theorem doubledDisc_self_apply {g : ℂ → X} (hg : ContinuousOn g (closedBall z r))
+    (p : OnePoint ℂ) :
+    doubledDisc z hr g g hg hg (eqOn_refl _ _) p =
+      g (doubledDisc z hr id id continuousOn_id continuousOn_id (eqOn_refl _ _) p) := by
+  induction p using OnePoint.rec with
+  | infty => simp
+  | coe p =>
+    rw [doubledDisc_coe, doubledDisc_coe]
+    split_ifs <;> rfl
+
+/-- The doubled disc of the identity takes its values in the closed disc. -/
+private theorem doubledDisc_id_mem_closedBall (p : OnePoint ℂ) :
+    doubledDisc z hr id id continuousOn_id continuousOn_id (eqOn_refl _ _) p ∈
+      closedBall z r := by
+  induction p using OnePoint.rec with
+  | infty => simpa using hr.le
+  | coe p =>
+    rw [doubledDisc_coe]
+    split_ifs with hp
+    · exact mem_closedBall.2 hp
+    · have hpz : p ≠ z := fun hpz ↦ hp (by rw [hpz, dist_self]; exact hr.le)
+      exact mem_closedBall.2 ((dist_inversion_center_le_iff hr hpz).2 (not_le.1 hp).le)
+
+/-- **A doubled disc of a map with itself is null-homotopic.** For `g` continuous on the closed
+disc `closedBall z r`, the doubled disc of `g` and `g` is homotopic to the constant map at `g z`:
+it is `g` after a map from the Riemann sphere to the closed disc, which is convex. -/
+theorem doubledDisc_self_homotopic_const {g : ℂ → X} (hg : ContinuousOn g (closedBall z r)) :
+    (doubledDisc z hr g g hg hg (eqOn_refl _ _)).Homotopic (ContinuousMap.const _ (g z)) := by
+  have hz : z ∈ closedBall z r := mem_closedBall_self hr.le
+  have := (convex_closedBall z r).contractibleSpace ⟨z, hz⟩
+  set e := doubledDisc z hr id id continuousOn_id continuousOn_id (eqOn_refl _ _)
+  -- `g` on the closed disc, and `e` read as a map to the closed disc
+  let G : C(closedBall z r, X) := ⟨(closedBall z r).domRestrict g, hg.domRestrict⟩
+  let e' : C(OnePoint ℂ, closedBall z r) :=
+    ⟨fun p ↦ ⟨e p, doubledDisc_id_mem_closedBall z hr p⟩, e.continuous.subtype_mk _⟩
+  have he : doubledDisc z hr g g hg hg (eqOn_refl _ _) = G.comp e' := by
+    ext p
+    simpa only [G, e', ContinuousMap.comp_apply, ContinuousMap.coe_mk, Set.domRestrict_apply] using
+      doubledDisc_self_apply z hr hg p
+  have h := (ContinuousMap.Homotopic.refl G).comp
+    (ContinuousMap.homotopic_of_contractibleSpace e' (ContinuousMap.const _ ⟨z, hz⟩))
+  rw [← he, ContinuousMap.comp_const] at h
+  simpa only [G, ContinuousMap.coe_mk, Set.domRestrict_apply] using h
 
 end SymplecticGeometry
 
