@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Transit
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.SuperlevelExit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainDiscs
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
@@ -87,6 +88,10 @@ since `f` drops strictly along the broken trajectory, so that its ends differ.
   the point on the level of `z` of the broken trajectory recorded by the broken chain is `z`, for
   every point `z` of the orbits of the broken chain or critical point of its boxes with
   `f z ∈ [f q, f p]`.
+* `BoxChainData.IsGluingTower.`
+  `brokenTrajectoryLevelPoint_chainLevelPoints_mem_unstableSet_inter_stableSet`: where an orbit of
+  the broken chain in `Wᵘ(c₁) ∩ Wˢ(c₂)` crosses a level strictly between `f c₂` and `f c₁`, the
+  recorded broken trajectory lies in `Wᵘ(c₁) ∩ Wˢ(c₂)` on that level.
 * `BoxChainData.IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_entrance_eq`,
   `BoxChainData.IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_exit_eq`: in particular
   its points on the levels of the entrance and exit points of the boxes are these points.
@@ -590,6 +595,45 @@ theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq
     · exact Or.inr (Or.inl ⟨⟨j, hj⟩, hz⟩)
     · exact Or.inr (Or.inr (Or.inl hz))
     · exact Or.inr (Or.inr (Or.inr ⟨⟨j, by omega⟩, rfl⟩))
+
+/-- **The recorded broken trajectory lies in the stratum of an orbit of the broken chain.** Let
+the broken chain `P (0, s, v₀)` of the tower record a broken trajectory from `p` to `q` on the
+levels `lv` (`BoxChainData.IsGluingTower.IsBrokenChainRecord`), and let `z` be a point of the orbit
+of `(D.B 0).read (y₀, 0)`, of one of the points `x j`, `j < n`, or of `(D.B n).read (0, v₀)`, with
+`z ∈ W^u(c₁) ∩ W^s(c₂)`. Then on every level `β` strictly between `f c₂` and `f c₁`, with
+`β ∈ [f q, f p]`, the point of that broken trajectory lies in `W^u(c₁) ∩ W^s(c₂) ∩ f ⁻¹' {β}`. -/
+theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_mem_unstableSet_inter_stableSet
+    {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
+    {v₀ : (D.B n).unstable} {p q : M}
+    (hb : ht.IsBrokenChainRecord y₀ s v₀ lv p q) {z c₁ c₂ : M}
+    (hz : z ∈ (negGradientFlow g hf).orbit ((D.B 0).read (y₀, 0)) ∨
+      (∃ j < n, z ∈ (negGradientFlow g hf).orbit (x j)) ∨
+      z ∈ (negGradientFlow g hf).orbit ((D.B n).read (0, v₀)))
+    (hzc : z ∈ (negGradientFlow g hf).unstableSet c₁ ∩ (negGradientFlow g hf).stableSet c₂)
+    {β : ℝ} (hβ : β ∈ Ioo (f c₂) (f c₁)) (hβ' : β ∈ Icc (f q) (f p)) :
+    (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+        ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)
+        (D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) β ∈
+      (negGradientFlow g hf).unstableSet c₁ ∩ (negGradientFlow g hf).stableSet c₂ ∩
+        f ⁻¹' {β} := by
+  set φ := negGradientFlow g hf
+  -- The orbit of `z` crosses the level `β`, at a point that the broken trajectory passes through.
+  have hτ : f (φ (φ.levelCrossingTime f β z) z) = β :=
+    Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
+      (hf.continuous.comp (φ.continuous_eval_const z)) hf.continuous.continuousAt
+      hf.continuous.continuousAt hzc hβ
+  have heq := IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb
+    (z := φ (φ.levelCrossingTime f β z) z)
+    (by
+      rcases hz with h | ⟨j, hj, h⟩ | h
+      exacts [Or.inl (φ.mem_orbit_of_mem_orbit _ h),
+        Or.inr (Or.inl ⟨j, hj, φ.mem_orbit_of_mem_orbit _ h⟩),
+        Or.inr (Or.inr (Or.inl (φ.mem_orbit_of_mem_orbit _ h)))])
+    (by rwa [hτ])
+  rw [hτ] at heq
+  rw [heq]
+  exact ⟨⟨(Flow.apply_mem_unstableSet_iff φ _).2 hzc.1, (Flow.apply_mem_stableSet_iff φ _).2 hzc.2⟩,
+    hτ⟩
 
 /-- **The broken chain records a broken trajectory through its entrance points.** Under the
 hypotheses of `BoxChainData.IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq`, let `e`

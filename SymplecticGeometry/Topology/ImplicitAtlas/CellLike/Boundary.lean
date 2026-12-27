@@ -38,9 +38,8 @@ The orientation data of the boundary stratification are not part of this file ye
 
 ## Main results
 
-* `TauCeti.ImplicitAtlas.baseHomeomorph_toImplicitAtlasWithBoundary` and
-  `TauCeti.ImplicitAtlasWithBoundary.coe_baseHomeomorph_symm_boundaryAtlas`: the base
-  homeomorphisms of an implicit atlas viewed as one with boundary, and of a boundary atlas.
+* `TauCeti.ImplicitAtlasWithBoundary.coe_baseHomeomorph_symm_boundaryAtlas`: the inverse of the
+  base homeomorphism of a boundary atlas.
 
 * `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.coe_stratum_boundaryStratification`
   and `coe_baseStratum_boundaryStratification`: the strata of the boundary stratification are
@@ -66,13 +65,6 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
-
-/-- An implicit atlas, viewed as an atlas with boundary, has the same homeomorphism from its zero
-set over the empty index set onto the base. -/
-theorem ImplicitAtlas.baseHomeomorph_toImplicitAtlasWithBoundary
-    (𝒜 : ImplicitAtlas Γ E ρ T act X d) :
-    𝒜.toImplicitAtlasWithBoundary.baseHomeomorph = 𝒜.baseHomeomorph :=
-  congrArg ImplicitAtlas.Core.baseHomeomorph (ImplicitAtlas.toCore_toImplicitAtlasWithBoundary _)
 
 /-- The inverse of the base homeomorphism of the boundary atlas, at a point `y` of `∂X`, is the
 inverse of the base homeomorphism of `𝒜` at `y`, as points of `T ∅`. -/

@@ -20,7 +20,8 @@ consequences for the data that the core determines, so that other files rewrite 
 * `TauCeti.ImplicitAtlas.regLocus_toImplicitAtlasWithBoundary`: an implicit atlas, seen as an
   implicit atlas with empty boundary, has the same regular loci; likewise its footprints and its
   Kuranishi maps (`TauCeti.ImplicitAtlas.footprint_toImplicitAtlasWithBoundary`,
-  `TauCeti.ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary`).
+  `TauCeti.ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary`), and its base homeomorphism
+  (`TauCeti.ImplicitAtlas.baseHomeomorph_toImplicitAtlasWithBoundary`).
 * `TauCeti.ImplicitAtlasWithBoundary.regLocus_toImplicitAtlasWithBoundary_boundaryAtlas`: the
   regular locus at `I` of the boundary atlas (Pardon, Definition 3.2.3), seen as an implicit atlas
   with empty boundary, is the set of points of `∂X_I` in `X_I^reg`.
@@ -43,6 +44,12 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type*} [TopologicalSpace X] {d : ℤ}
   (𝒜 : ImplicitAtlas Γ E ρ T act X d)
+
+/-- An implicit atlas, seen as an implicit atlas with empty boundary, has the same homeomorphism
+from its zero set over the empty index set onto the base. -/
+theorem baseHomeomorph_toImplicitAtlasWithBoundary :
+    𝒜.toImplicitAtlasWithBoundary.baseHomeomorph = 𝒜.baseHomeomorph :=
+  congrArg ImplicitAtlas.Core.baseHomeomorph (toCore_toImplicitAtlasWithBoundary _)
 
 /-- An implicit atlas, seen as an implicit atlas with empty boundary, has the same Kuranishi
 maps. -/
