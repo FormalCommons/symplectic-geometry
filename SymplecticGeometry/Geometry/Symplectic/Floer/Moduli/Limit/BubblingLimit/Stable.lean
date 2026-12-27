@@ -20,7 +20,7 @@ The proof goes through the criterion
 domain must carry at least three special points.
 
 * A trivial component that is the level `a` of the tree at `x` has a constant sphere, so by the
-  field `two_le_natCard_of_sphere_eq` the level `a` has two distinct children `b₁`, `b₂`. Their
+  field `isStable` the level `a` has two distinct children `b₁`, `b₂`. Their
   points `w b₁`, `w b₂` are distinct (`BubbleLevelTree.injOn_w`) and finite, and with `∞` they
   are three special points of the sphere (`BubbleLevelTree.specialPoints_treeCurve`).
 * A trivial cylinder `i` has a constant flow line and a map that does not depend on `s`, so by
@@ -73,7 +73,7 @@ theorem two_lt_encard_specialPoints_componentEquiv_inr (x : (i : Fin (L.k + 1)) 
   have hv := L.componentEquiv_inr_notMem_range_cylinders x a
   have hc := (L.toPreTrajectory.isTrivialComponent_iff_of_notMem_range hv).1 h
   rw [coe_sphereMap_toPreTrajectory] at hc
-  have h2 := L.two_le_natCard_of_sphere_eq x a hc
+  have h2 := (L.isStable x).two_le_natCard a hc
   have : Nontrivial {b // (L.tree x).parent b = some a} :=
     Finite.one_lt_card_iff_nontrivial.1 h2
   obtain ⟨⟨b₁, hb₁⟩, ⟨b₂, hb₂⟩, hne⟩ := exists_pair_ne {b // (L.tree x).parent b = some a}
