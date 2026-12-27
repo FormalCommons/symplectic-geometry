@@ -10,7 +10,6 @@ public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLi
 import Mathlib.Topology.Algebra.MvPolynomial
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
-import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 /-!
 # The branch matrices of Möbius coordinates at the nodes
