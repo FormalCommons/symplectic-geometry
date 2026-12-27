@@ -35,7 +35,7 @@ subdivision that Tau Ceti's `TauCeti.singularSubdivisionX` attaches to `π`.
 These are the flag simplices of
 `SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Flag` for the top simplex
 `Finset.univ` of the standard simplex, whose vertices in increasing order are `ULift.up`
-(`Finset.orderEmbOfFin_univ_ulift`, in `SymplecticGeometry.Data.Finset.Sort`), and every result
+(`Finset.orderEmbOfFin_ulift_fin`, in `SymplecticGeometry.Data.Finset.Sort`), and every result
 here is read off the general one there.
 
 ## Main definitions
@@ -114,7 +114,7 @@ theorem simplexFlagFace_val (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
   simp only [Function.Embedding.trans_apply, RelEmbedding.coe_toEmbedding, Equiv.coe_toEmbedding,
     Equiv.trans_apply, Equiv.ulift_symm_down]
   -- The vertex type of the triangulation of `simplex n` is `ULift (Fin (n + 1))` by definition.
-  exact congrArg ULift.down (Finset.orderEmbOfFin_univ_ulift _ _)
+  exact congrArg ULift.down (Finset.orderEmbOfFin_ulift_fin _ _)
 
 /-- A vertex of the standard simplex lies in the face `π '' {k, …, n}` exactly when `π` sends to
 it an index at least `k`. -/

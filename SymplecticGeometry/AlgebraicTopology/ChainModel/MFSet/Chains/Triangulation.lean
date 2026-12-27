@@ -410,13 +410,8 @@ theorem cellGenerator_simplex {n : ℕ} (ρ : C(PLCell.simplex.{u} n, X))
     (c : AbstractSimplicialComplex.RealizationCell (PLCell.simplex.{u} n).triangulation.K n) :
     cellGenerator (PLCell.simplex.{u} n) ρ c = ⟨⟨n⟩, PLCell.simplex_dim_top, ρ⟩ := by
   -- The vertices of `c` are all the vertices, enumerated in increasing order by `ULift.up`.
-  have hup : ∀ s : Finset (ULift.{u} (Fin (n + 1))), s = Finset.univ →
-      ∀ (h : s.card = n + 1) (i : Fin (n + 1)), s.orderEmbOfFin h i = ⟨i⟩ := by
-    rintro _ rfl h i
-    exact Finset.orderEmbOfFin_univ_ulift h i
   have he : (fun i : ULift.{u} (Fin (n + 1)) => c.vertexEmbedding i.down) = id :=
-    funext fun i => c.coe_vertexEmbedding ▸
-      hup _ (PLCell.coe_eq_univ_of_card_face_simplex_eq c.property) c.property i.down
+    funext fun i => c.coe_vertexEmbedding ▸ Finset.orderEmbOfFin_ulift_fin c.property i.down
   refine Generator.ext rfl fun x => ?_
   rw [eqToHom_refl, CategoryTheory.id_apply, cellGenerator_map_apply]
   refine congrArg ρ ((PLCell.simplex.{u} n).triangulation.e.symm.injective (Subtype.ext ?_))
