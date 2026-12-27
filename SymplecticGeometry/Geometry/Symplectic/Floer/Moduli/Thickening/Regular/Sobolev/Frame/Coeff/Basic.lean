@@ -110,12 +110,15 @@ variable (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
 def zeroOrderCoeff (z : ℝ × ℝ) : F →L[ℝ] F :=
   haveI := Φ.finiteDimensional
   LinearMap.toContinuousLinearMap <| ((Φ.toEquiv z).symm : E →ₗ[ℝ] F) ∘ₗ
-    -- Both terms lie in the tangent space at `x.u` of the point, which is `E`.
-    ((SmoothTwoForm.isLinearMap_floerLinearization_apply ω cov
+    -- The terms lie in the tangent spaces at `x.cylinderMap i z` and at
+    -- `x.u (x.domain.cylinderPoint i z)`, which are `E` by definition, so the type of the sum is
+    -- given.
+    (HAdd.hAdd (α := F →ₗ[ℝ] E) (β := F →ₗ[ℝ] E)
+      ((SmoothTwoForm.isLinearMap_floerLinearization_apply ω cov
         (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
         (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-        (u := fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w)
-        (Φ.differentiableAt_sectionCoord_fst · z) (Φ.differentiableAt_sectionCoord_snd · z)).mk' _ +
+        (u := x.cylinderMap i) (fun w ↦ Φ w)
+        (Φ.differentiableAt_sectionCoord_fst · z) (Φ.differentiableAt_sectionCoord_snd · z)).mk' _)
       ((x.cylinderFrozenDeriv i z cov).toLinearMap ∘ₗ (Φ z).toLinearMap))
 
 /-- The value of the coefficient of order zero of the operator read in a frame. -/
@@ -126,7 +129,7 @@ theorem zeroOrderCoeff_apply (z : ℝ × ℝ) (a : F) :
           (ω.floerLinearization cov
             (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
             (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-            (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) z)
+            (x.cylinderMap i) (fun w ↦ Φ w a) z)
           (x.cylinderFrozenDeriv i z cov (Φ z a))) :=
   (rfl)
 
@@ -139,7 +142,7 @@ theorem zeroOrderCoeff_add_one (s t : ℝ) :
   refine ContinuousLinearMap.ext fun v ↦ ?_
   have hD := SmoothTwoForm.floerLinearization_mk_add_period ω cov
     (J := fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (Ks := fun _ _ ↦ 0)
-    (Kt := σ.flowLineHamiltonian (x.flowLine i)) (u := fun z' ↦ x.u (x.domain.cylinderPoint i z'))
+    (Kt := σ.flowLineHamiltonian (x.flowLine i)) (u := x.cylinderMap i)
     (ξ := fun w ↦ Φ w v) (T := 1) (x.cylinderMap_add_one i)
     (fun s t ↦ by rw [apply_add_one]) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun s t ↦ σ.flowLineHamiltonian_add_one _ s t) s t
@@ -172,7 +175,7 @@ theorem frameCoeffOf_apply (z : ℝ × ℝ) (v : F × F × F) :
             (ω.floerLinearization cov
               (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
               (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-              (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w v.1) z)
+              (x.cylinderMap i) (fun w ↦ Φ w v.1) z)
             (x.cylinderFrozenDeriv i z cov (Φ z v.1))) := by
   rw [frameCoeffOf_def, firstOrderJetCoeff_apply, zeroOrderCoeff_apply,
     smul_apply, ContinuousLinearMap.id_apply]
@@ -198,7 +201,7 @@ theorem apply_frameCoeffOf {ζ : ℝ × ℝ → F} {z : ℝ × ℝ}
       HAdd.hAdd (α := E) (β := E)
         (ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w (ζ w)) z)
+          (x.cylinderMap i) (fun w ↦ Φ w (ζ w)) z)
         (x.cylinderFrozenDeriv i z cov (Φ z (ζ z))) := by
   -- Tau Ceti's frame is read in `E`: through an isomorphism `L : F ≃ E`, use the frame
   -- `w ↦ Φ w ∘ L⁻¹` on the coefficients `L ∘ ζ`.
@@ -209,34 +212,18 @@ theorem apply_frameCoeffOf {ζ : ℝ × ℝ → F} {z : ℝ × ℝ}
     L.hasFDerivAt.comp_hasDerivAt z.2 ht.hasDerivAt
   have key := ω.floerLinearization_apply_apply cov
     (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
-    (σ.flowLineHamiltonian (x.flowLine i)) (fun z' ↦ x.u (x.domain.cylinderPoint i z')) z
+    (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) z
     (fun w ↦ Φ w ∘L (L.symm : E →L[ℝ] F)) (ζ := fun w ↦ L (ζ w))
     (fun v ↦ Φ.differentiableAt_sectionCoord_fst (L.symm v) z)
     (fun v ↦ Φ.differentiableAt_sectionCoord_snd (L.symm v) z) hs'.differentiableAt
     ht'.differentiableAt
   -- In `key` the frame is applied as a map into the tangent spaces along the cylinder.
   have hc (w : ℝ × ℝ) (v : F) :
-      (show E →L[ℝ] TangentSpace I (x.u (x.domain.cylinderPoint i w)) from
+      (show E →L[ℝ] TangentSpace I (x.cylinderMap i w) from
         Φ w ∘L (L.symm : E →L[ℝ] F)) (L v) = Φ w v :=
     congrArg (Φ w) (L.symm_apply_apply v)
   simp only [hc, hs'.deriv, ht'.deriv] at key
-  -- The sums of `key` are taken in the tangent space at `x.u` of the point, which is `E`.
-  -- The structure term is written at `x.cylinderMap i z`, the form that
-  -- `CylinderFrame.apply_I_smul` produces, so that `abel` below matches both sides; `key`
-  -- proves it because `cylinderMap` unfolds to `x.u (x.domain.cylinderPoint i z)`.
-  have key' : ω.floerLinearization cov
-      (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
-      (σ.flowLineHamiltonian (x.flowLine i)) (fun z' ↦ x.u (x.domain.cylinderPoint i z'))
-      (fun w ↦ Φ w (ζ w)) z =
-      HAdd.hAdd (α := E) (β := E) (HAdd.hAdd (α := E) (β := E)
-        (ω.floerLinearization cov
-          (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
-          (σ.flowLineHamiltonian (x.flowLine i)) (fun z' ↦ x.u (x.domain.cylinderPoint i z'))
-          (fun w ↦ Φ w (ζ z)) z) (Φ z (deriv (fun s ↦ ζ (s, z.2)) z.1)))
-        ((σ.J ((x.flowLine i).curve z.1)).toEndomorphism (x.cylinderMap i z)
-          (Φ z (deriv (fun t ↦ ζ (z.1, t)) z.2))) :=
-    key
-  rw [key', frameCoeffOf_apply]
+  rw [key, frameCoeffOf_apply]
   dsimp only
   rw [map_add (Φ z), map_add (Φ z), apply_toEquiv_symm_apply, apply_I_smul]
   abel
@@ -249,7 +236,7 @@ theorem apply_frameCoeffOf_jet {ζ : ℝ × ℝ → F} {z : ℝ × ℝ} (hζ : D
       HAdd.hAdd (α := E) (β := E)
         (ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w (ζ w)) z)
+          (x.cylinderMap i) (fun w ↦ Φ w (ζ w)) z)
         (x.cylinderFrozenDeriv i z cov (Φ z (ζ z))) := by
   have hs : HasDerivAt (fun s ↦ ζ (s, z.2)) (fderiv ℝ ζ z (1, 0)) z.1 :=
     hζ.hasFDerivAt.comp_hasDerivAt z.1 ((hasDerivAt_id z.1).prodMk (hasDerivAt_const z.1 z.2))
@@ -298,7 +285,7 @@ theorem apply_frameCoeff {ζ : ℝ × ℝ → F} {z : ℝ × ℝ}
         (ω.floerLinearization (CovariantDerivative.torsionFreeConnection I M)
           (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w (ζ w)) z)
+          (x.cylinderMap i) (fun w ↦ Φ w (ζ w)) z)
         (x.cylinderFrozenDeriv i z (CovariantDerivative.torsionFreeConnection I M)
           (Φ z (ζ z))) := by
   rw [frameCoeff_def]
@@ -312,7 +299,7 @@ theorem apply_frameCoeff_jet {ζ : ℝ × ℝ → F} {z : ℝ × ℝ} (hζ : Dif
         (ω.floerLinearization (CovariantDerivative.torsionFreeConnection I M)
           (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w (ζ w)) z)
+          (x.cylinderMap i) (fun w ↦ Φ w (ζ w)) z)
         (x.cylinderFrozenDeriv i z (CovariantDerivative.torsionFreeConnection I M)
           (Φ z (ζ z))) := by
   rw [frameCoeff_def]

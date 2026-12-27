@@ -92,13 +92,13 @@ theorem zeroOrderCoeff_apply_of_eq {v : Fin (n + 1)} {s t : ℝ}
     Φ.zeroOrderCoeff cov (s, t) a =
       (Φ.toEquiv (s, t)).symm
         (ω.floerLinearization cov (fun _ y ↦ (σ.vertexJ v).toEndomorphism y) (fun _ _ ↦ 0)
-          (fun w ↦ -σ.vertexH v w.2) (fun z' ↦ x.u (x.domain.cylinderPoint i z'))
+          (fun w ↦ -σ.vertexH v w.2) (x.cylinderMap i)
           (fun w ↦ Φ w a) (s, t)) := by
   have hD := SmoothTwoForm.floerLinearization_congr_data ω cov
     (J := fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
     (J' := fun _ y ↦ (σ.vertexJ v).toEndomorphism y) (Ks := fun _ _ ↦ 0) (Ks' := fun _ _ ↦ 0)
     (Kt' := fun w ↦ -σ.vertexH v w.2)
-    (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a)
+    (x.cylinderMap i) (fun w ↦ Φ w a)
     (funext fun y ↦ by rw [hJ]) rfl hH
   rw [zeroOrderCoeff_apply, hZ, hD]
   -- What is left is `D + 0 (Φ (s, t) a) = D`, the zero map applied to a vector; the sum is taken
@@ -116,7 +116,7 @@ theorem eventually_zeroOrderCoeff_eq_atTop :
         (ω.floerLinearization cov
           (fun _ y ↦ (σ.vertexJ (x.orbit i.succ).1).toEndomorphism y) (fun _ _ ↦ 0)
           (fun w ↦ -σ.vertexH (x.orbit i.succ).1 w.2)
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) (s, t)) := by
+          (x.cylinderMap i) (fun w ↦ Φ w a) (s, t)) := by
   filter_upwards [x.eventually_J_curve_eq_atTop i, x.eventually_flowLineHamiltonian_eq_atTop i,
     x.eventually_cylinderFrozenDeriv_eq_zero_atTop i cov] with s hJ hH hZ t
   exact Φ.zeroOrderCoeff_apply_of_eq cov hJ (hH t) (hZ t)
@@ -133,7 +133,7 @@ theorem eventually_zeroOrderCoeff_eq_atBot :
         (ω.floerLinearization cov
           (fun _ y ↦ (σ.vertexJ (x.orbit i.castSucc).1).toEndomorphism y) (fun _ _ ↦ 0)
           (fun w ↦ -σ.vertexH (x.orbit i.castSucc).1 w.2)
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) (s, t)) := by
+          (x.cylinderMap i) (fun w ↦ Φ w a) (s, t)) := by
   filter_upwards [x.eventually_J_curve_eq_atBot i, x.eventually_flowLineHamiltonian_eq_atBot i,
     x.eventually_cylinderFrozenDeriv_eq_zero_atBot i cov] with s hJ hH hZ t
   exact Φ.zeroOrderCoeff_apply_of_eq cov hJ (hH t) (hZ t)

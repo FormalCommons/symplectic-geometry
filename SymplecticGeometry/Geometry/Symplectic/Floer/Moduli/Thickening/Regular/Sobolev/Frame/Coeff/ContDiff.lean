@@ -101,7 +101,7 @@ theorem contMDiff_floerLinearization {k : WithTop ℕ∞} [ENat.LEInfty k] (Φ :
       (⟨x.u (x.domain.cylinderPoint i z),
         ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) z⟩ :
+          (x.cylinderMap i) (fun w ↦ Φ w a) z⟩ :
         TangentBundle I M) := by
   lift k to ℕ∞ using ENat.LEInfty.ne_top k
   have hk : (k : WithTop ℕ∞) + 1 ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := mod_cast le_top

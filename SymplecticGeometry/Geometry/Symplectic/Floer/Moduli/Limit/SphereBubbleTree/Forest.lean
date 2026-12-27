@@ -188,22 +188,20 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     exact hne (hG b hb hPb)
   -- The spheres of the fixed tree of `a` and of the trees of the children that have one.
   let W : (T a).ι ⊕ (Σ b : {b // p b = Option.some a ∧ P b}, (S b).ι) → OnePoint ℂ → M :=
-    Sum.elim (u a) fun y ↦ V y.1 y.2
-  have hW {γ : Type} [AddCommMonoid γ] (φ : (OnePoint ℂ → M) → γ) :
-      ∑ x, φ (W x) = ∑ c, φ (u a c) + ∑ b, ∑ j, φ (V b j) := by
-    simp only [W, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Fintype.sum_sigma]
+    Sum.elim (u a) (Sigma.uncurry V)
   have hsumφ : HasSphereSum.{0} W fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
-    refine hasSphereSum_iff.2 fun φ hφ ↦ ?_
-    rw [hW, hsplit (fun d ↦ ∑ c, φ (u d c)) fun b hb hPb ↦
+    refine hasSphereSum_sumElim_iff.2 fun φ hφ ↦ ?_
+    rw [hsplit (fun d ↦ ∑ c, φ (u d c)) fun b hb hPb ↦
       ((ih b hb).resolve_left hPb).eq_zero_of_isEmpty φ hφ]
     congr 1
     exact Finset.sum_congr rfl fun b _ ↦ (hVφ b).sum_eq φ hφ
   rcases hres with ⟨R, U, hUA, hroot, hstab, hUs, hUJ, hUφ⟩ | hφ0
   · exact .inl ⟨R, U, hUA, hroot, hstab, hUs, hUJ,
-      (hasSphereSum_iff.2 fun φ hφ ↦ by rw [hUφ φ hφ, hW]).trans hsumφ⟩
+      hasSphereSum_iff.2 fun φ hφ ↦
+        (hUφ.sum_eq φ hφ).trans (hasSphereSum_sumElim_iff.1 hsumφ φ hφ)⟩
   · exact .inr <| hasSphereSum_iff_of_isEmpty.2 fun φ hφ ↦ by
-      rw [← hsumφ.sum_eq φ hφ, hW]
-      exact hφ0 φ hφ
+      rw [← hsumφ.sum_eq φ hφ]
+      exact hφ0.sum_eq φ hφ
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in

@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.IntervalCases
+import SymplecticGeometry.Analysis.Normed.Operator.Prod.OpNormComp
 import SymplecticGeometry.Topology.Compactness.Periodic
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
@@ -406,11 +407,7 @@ theorem norm_sub_apply_zero_le_of_norm_fderiv_le {g : ℝ × E → F} {t r' M : 
   have := (convex_closedBall (0 : E) r').norm_image_sub_le_of_norm_hasFDerivWithin_le (C := M)
     (fun y hy ↦ (hd y hy).hasFDerivWithinAt) (fun y hy ↦ ?_) h0 hx
   · simpa using this
-  · refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
-    calc ‖fderiv ℝ g (t, y)‖ * ‖ContinuousLinearMap.inr ℝ ℝ E‖
-        ≤ ‖fderiv ℝ g (t, y)‖ * 1 :=
-          mul_le_mul_of_nonneg_left (ContinuousLinearMap.norm_inr_le_one ℝ ℝ E) (norm_nonneg _)
-      _ ≤ M := by simpa using hM y hy
+  · exact (ContinuousLinearMap.opNorm_comp_inr_le _).trans (by simpa using hM y hy)
 
 /-- A map on a product of period `c` in the first coordinate has a Fréchet derivative of period
 `c` in it. This is `Function.Periodic.fderiv` for the period `(c, 0)`. -/
