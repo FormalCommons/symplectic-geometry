@@ -236,7 +236,7 @@ theorem sphereCutDisc_spherePinch_congr (h : TauCeti.IsEquiconnecting W l)
     sphereCutDisc (spherePinch h w' z ρ₁ ρ₂ c hw') z r d hr hd' =
       sphereCutDisc (spherePinch h w z ρ₁ ρ₂ c hw) z r d hr hd :=
   sphereCutDisc_congr _ _ _ fun _ hy =>
-    spherePinch_apply_coe_congr h w hw hw' hww' (closedBall_subset_closedBall hrρ hy)
+    spherePinch_apply_congr h w hw hw' (hww' _ (closedBall_subset_closedBall hrρ hy))
 
 /-- **The disc map of a sphere pinched on several annuli.** For `j ∈ s` and `0 ≤ r ≤ ρ₂ j`, the
 disc map along `sphere (z j) r` of `w` pinched on the annuli of the family is the disc map of `w`

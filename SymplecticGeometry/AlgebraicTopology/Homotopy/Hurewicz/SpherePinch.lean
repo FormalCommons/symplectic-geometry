@@ -86,8 +86,8 @@ The results above for this `W` then give the same conclusions under the hypothes
 * The value lemmas `SymplecticGeometry.spherePinch_apply_coe_of_le_or_le` (off the open annulus),
   `SymplecticGeometry.spherePinch_apply_infty` and
   `SymplecticGeometry.spherePinch_apply_coe_of_mem_sphere` (on the middle circle).
-* `SymplecticGeometry.spherePinch_apply_coe_congr`: on the closed ball of the annulus, the pinched
-  map depends only on `w` there.
+* `SymplecticGeometry.spherePinch_apply_congr`: the pinched map at a point depends only on the
+  value of `w` at that point.
 * `SymplecticGeometry.sphericalClass_spherePinch`: pinching does not change the spherical class.
 * The value lemmas `SymplecticGeometry.spherePinchFinset_apply_coe_of_le_or_le`,
   `SymplecticGeometry.spherePinchFinset_apply_infty` and
@@ -220,19 +220,12 @@ theorem spherePinch_apply_coe_of_mem_sphere (hρ : ρ₁ < ρ₂) {y : E}
   rw [spherePinch,
     h.pinch_apply_of_eq_one _ _ _ _ _ _ (annulusBump_apply_coe_of_mem_sphere hρ hy)]
 
-/-- On the closed ball `closedBall z ρ₂`, the pinched map depends only on the values of `w` there:
-if `w'` agrees with `w` on that ball, the two pinched maps agree on it. -/
-theorem spherePinch_apply_coe_congr {w' : C(OnePoint E, X)}
-    (hw' : ∀ y : E, ρ₁ ≤ ‖y - z‖ → ‖y - z‖ ≤ ρ₂ → (w' y, c) ∈ W)
-    (hww' : ∀ y ∈ closedBall z ρ₂, w' y = w y) {y : E} (hy : y ∈ closedBall z ρ₂) :
-    spherePinch h w' z ρ₁ ρ₂ c hw' y = spherePinch h w z ρ₁ ρ₂ c hw y := by
-  rw [mem_closedBall_iff_norm] at hy
-  rcases le_or_gt ρ₁ ‖y - z‖ with hy₁ | hy₁
-  · rw [spherePinch_apply_coe_of_le_of_le h w' hw' hy₁ hy,
-      spherePinch_apply_coe_of_le_of_le h w hw hy₁ hy, hww' y (mem_closedBall_iff_norm.2 hy)]
-  · rw [spherePinch_apply_coe_of_le_or_le h w' hw' (Or.inl hy₁.le),
-      spherePinch_apply_coe_of_le_or_le h w hw (Or.inl hy₁.le),
-      hww' y (mem_closedBall_iff_norm.2 hy)]
+/-- Pinching acts point by point: at a point `p` where `w'` and `w` take the same value, the maps
+obtained by pinching them on the same annulus take the same value too. -/
+theorem spherePinch_apply_congr {w' : C(OnePoint E, X)}
+    (hw' : ∀ y : E, ρ₁ ≤ ‖y - z‖ → ‖y - z‖ ≤ ρ₂ → (w' y, c) ∈ W) {p : OnePoint E}
+    (hp : w' p = w p) : spherePinch h w' z ρ₁ ρ₂ c hw' p = spherePinch h w z ρ₁ ρ₂ c hw p := by
+  simp only [spherePinch, TauCeti.IsEquiconnecting.pinch_apply, hp]
 
 /-- The homotopy from `w` to the pinched map `spherePinch h w z ρ₁ ρ₂ c hw`: at time `t` it is the
 pinched map with the tent function scaled by `t`. It is `TauCeti.IsEquiconnecting.pinchHomotopy`
