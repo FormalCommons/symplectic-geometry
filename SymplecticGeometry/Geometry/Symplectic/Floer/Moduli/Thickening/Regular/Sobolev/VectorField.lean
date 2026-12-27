@@ -105,8 +105,8 @@ theorem sobolevEvalL_eq_of_mk_eq {u : SobolevProduct F 𝒜 p} (hu : u ∈ sobol
 `sobolevDomain Φ 𝒜 κ p` to the vector field along `x.u` on the punctured domain whose value at `z`
 is `sobolevEvalL Φ 𝒜 κ p` of `u` at a point of the normalization over `z`. That value does not
 depend on the point
-(`sobolevVectorFieldL_apply_eq_sobolevEvalL`); on the cylinder `i` it is the weighted value
-`Φ i z (e^{-κ(s)} ζ_i(z))` of the section of `u` there
+(`sobolevVectorFieldL_apply_eq_sobolevEvalL`); on the cylinder `i`, for `p ≠ ∞`, it is the
+weighted value `Φ i z (e^{-κ(s)} ζ_i(z))` of the section of `u` there
 (`sobolevVectorFieldL_apply_cylinderPoint`), and on a sphere the value of the section of `u` there
 (`sobolevVectorFieldL_apply_spherePoint`). -/
 def sobolevVectorFieldL :
@@ -154,20 +154,12 @@ theorem sobolevVectorFieldL_apply_cylinderPoint (hp : p ≠ ⊤) (u : sobolevDom
     TrajectoryDomain.attachedIndex_cylinders]
   simp only [OnePoint.cylinderCoord_coe, Complex.cylinderCoord_cylinderExp,
     CylinderFrame.weightedEvalL_apply]
-  -- The representative `t₀ ∈ [0, 1)` of `t` differs from `t` by an integer.
-  have ht : (AddCircle.equivIco 1 0 (t : AddCircle (1 : ℝ)) : ℝ) + ⌊t⌋ • (1 : ℝ) = t := by
-    rw [AddCircle.coe_equivIco_mk_apply, div_one, mul_one, zsmul_one, Int.fract_add_floor]
-  set t₀ := (AddCircle.equivIco 1 0 (t : AddCircle (1 : ℝ)) : ℝ)
-  have hΦ : Φ i (s, t) = Φ i (s, t₀) := by
-    rw [← ht]
-    exact Function.Periodic.zsmul (f := fun t ↦ Φ i (s, t)) ((Φ i).apply_add_one s) _ _
-  have hζ : CylinderSobolev.continuousValue p (u.val.1 i) (s, t) =
-      CylinderSobolev.continuousValue p (u.val.1 i) (s, t₀) := by
-    rw [← ht]
-    exact Function.Periodic.zsmul
-      (f := fun t ↦ CylinderSobolev.continuousValue p (u.val.1 i) (s, t))
-      (CylinderSobolev.continuousValue_add_one Fact.out hp _ s) _ _
-  rw [hΦ, hζ]
+  have hΦ : Function.Periodic (fun t ↦ Φ i (s, t)) 1 := (Φ i).apply_add_one s
+  have hζ : Function.Periodic
+      (fun t ↦ CylinderSobolev.continuousValue p (u.val.1 i) (s, t)) 1 :=
+    CylinderSobolev.continuousValue_add_one Fact.out hp _ s
+  rw [← hΦ.lift_coe, AddCircle.coe_equivIco, hΦ.lift_coe, ← hζ.lift_coe, AddCircle.coe_equivIco,
+    hζ.lift_coe]
 
 variable {Φ 𝒜 κ p} in
 /-- **The vector field on a sphere.** The value of the vector field of `u` at the point
