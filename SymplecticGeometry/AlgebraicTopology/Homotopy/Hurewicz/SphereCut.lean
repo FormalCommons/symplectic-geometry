@@ -61,15 +61,16 @@ maps can be formed again for a second disc after cutting along a first.
 ## The additivity of the spherical class
 
 Let `s` be the self-map of the sphere that collapses the closed annulus
-`r / 2 ≤ ‖x - z‖ ≤ 2 * r` onto the circle (`SymplecticGeometry.onePointAnnulusCollapse`), and let
-`w_in` be the disc map read back through `y ↦ (y - z) / r`, which is `w` on the closed disc and `c`
-off it. On `U = ball z (2 * r)` the maps `w ∘ s` and `w_in ∘ s` agree, and `wOut ∘ s = c`; on the
-complement `V` of `closedBall z (r / 2)`, with `∞`, `w ∘ s = wOut ∘ s` and `w_in ∘ s = c`. So the
-maps `w ∘ s`, `c`, `w_in ∘ s`, `wOut ∘ s` agree crosswise on the open cover `U ∪ V`, and
-`ContinuousMap.homologyMap_add_eq_of_eqOn_swap`, a form of the Mayer–Vietoris argument with small
-chains, gives `[w ∘ s] = [w_in ∘ s] + [wOut ∘ s]`. Both `s` and the affine map are homotopic to the
-identity, so they leave the classes unchanged (`SymplecticGeometry.sphericalClass_eq_of_homotopic`);
-in particular no orientation sign enters.
+`r / 2 ≤ ‖x - z‖ ≤ 2 * r` onto the circle (`SymplecticGeometry.onePointAnnulusCollapse`), and
+let `w_in` be the disc map read back through `y ↦ (y - z) / r`, which is `w` on the closed disc
+and `c` off it. On `U = ball z (2 * r)` the maps `w ∘ s` and `w_in ∘ s` agree, and
+`w_out ∘ s = c`; on the complement `V` of `closedBall z (r / 2)`, with `∞`, `w ∘ s = w_out ∘ s`
+and `w_in ∘ s = c`. So the maps `w ∘ s`, `c`, `w_in ∘ s`, `w_out ∘ s` agree crosswise on the
+open cover `U ∪ V`, and `ContinuousMap.homologyMap_add_eq_of_eqOn_swap`, a form of the
+Mayer–Vietoris argument with small chains, gives `[w ∘ s] = [w_in ∘ s] + [w_out ∘ s]`. Both `s`
+and the affine map are homotopic to the identity, so they leave the classes unchanged
+(`SymplecticGeometry.sphericalClass_eq_of_homotopic`); in particular no orientation sign enters.
+The case `r = 0` is trivial: the outer map is then `w` and the disc map is constant.
 
 ## References
 
@@ -272,9 +273,8 @@ the union of open sets `U` and `V`, and let `f₁ f₂ g₁ g₂ : C(OnePoint �
 `f₂ = g₂` on `U` and `f₁ = g₂`, `f₂ = g₁` on `V`. Then the spherical classes satisfy
 `[f₁] + [f₂] = [g₁] + [g₂]`. -/
 theorem sphericalClass_add_eq_of_eqOn_swap {X : Type} [TopologicalSpace X] {U V : Set (OnePoint ℂ)}
-    (hU : IsOpen U)
-    (hV : IsOpen V) (hUV : U ∪ V = univ) {f₁ f₂ g₁ g₂ : C(OnePoint ℂ, X)} (h₁U : EqOn f₁ g₁ U)
-    (h₂U : EqOn f₂ g₂ U) (h₁V : EqOn f₁ g₂ V) (h₂V : EqOn f₂ g₁ V) :
+    (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = univ) {f₁ f₂ g₁ g₂ : C(OnePoint ℂ, X)}
+    (h₁U : EqOn f₁ g₁ U) (h₂U : EqOn f₂ g₂ U) (h₁V : EqOn f₁ g₂ V) (h₂V : EqOn f₂ g₁ V) :
     sphericalClass f₁ + sphericalClass f₂ = sphericalClass g₁ + sphericalClass g₂ := by
   let F := (AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
     (ModuleCat.of ℤ (ULift.{0} ℤ))
@@ -309,7 +309,7 @@ private theorem sphericalClass_eq_sphereCutOuter_add_sphereCutDisc_of_pos {X : T
       rw [Complex.real_smul, Complex.ofReal_inv, inv_mul_eq_div]
     simp only [wIn, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
       onePointAffineHomeomorph_symm_coe, this]
-    convert sphereCutDisc_apply_coe_div w h hr y
+    exact sphereCutDisc_apply_coe_div w h hr y
   have hwIn : sphericalClass wIn = sphericalClass wDisc := by
     simpa using sphericalClass_eq_of_homotopic ((ContinuousMap.Homotopic.refl wDisc).comp
       (homotopicRel_onePointAffineHomeomorph_symm z hr).homotopic)
