@@ -917,6 +917,22 @@ theorem realizes_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTria
     rw [hf, Homeomorph.symm_apply_apply,
       PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
 
+/-- **A realized map is the realization of its map of vertices.** If a map of vertices `g`
+realizes a continuous map `f`, then the triangulation homeomorphism of `s` followed by `f` is the
+realization of the simplicial map of `g` followed by the triangulation homeomorphism of `t`. This
+is the converse of `OrderedTriangulation.realizes_of_realizationMap`. -/
+theorem Realizes.comp_e_eq_e_comp_realizationMap {s : OrderedTriangulation M}
+    {t : OrderedTriangulation N} {g : s.ι → t.ι} {f : C(M, N)} (hf : s.Realizes t g f) :
+    f.comp s.e.toContinuousMap =
+      t.e.toContinuousMap.comp
+        (PreAbstractSimplicialComplex.SimplicialMap.ofMapLE g hf.map_le).realizationMap := by
+  ext y : 1
+  refine t.e.symm.injective (Subtype.ext ?_)
+  simp only [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
+    Homeomorph.symm_apply_apply, PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
+    PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE]
+  exact realizes_iff_forall_realization.mp hf y
+
 namespace PLHomeomorph
 
 /-- The piecewise-linear homeomorphism given by an equivalence `g` of vertices that maps the
