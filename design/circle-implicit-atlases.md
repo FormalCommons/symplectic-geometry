@@ -459,12 +459,12 @@ choices.
   use: faces, products with cells, cylinders, bundles over simplices, which
   are trivial, and products of two $S^1$-cells. The product of the
   $S^1$-cells over $N$ and $N'$, $(N\times S^1)\times(N'\times S^1)$ with the
-  diagonal action, is isomorphic, equivariantly and by the PL map
-  $(n,n',u,w)\mapsto(n,u+w,n',w)$, to the $S^1$-cell over the cell
+  diagonal action, is isomorphic, equivariantly, to the $S^1$-cell over the cell
   $N\times N'\times S^1$, of dimension $\dim N+\dim N'+1$, with the map
   $(n,n',u)\mapsto(u\cdot g(n),g'(n'))$ into
-  $(ES^1)_\mathcal Y\times(ES^1)_{\mathcal Y'}$. So the base of a product is
-  a product of cells and the model circle, and no quotient needs a
+  $(ES^1)_\mathcal Y\times(ES^1)_{\mathcal Y'}$, by the PL map
+  $(n,n',u,w)\mapsto(n,u+w,n',w)$ from its total cell to the product. So the
+  base of a product is a product of cells and the model circle, and no quotient needs a
   triangulation. This product is associative up to the PL isomorphisms
   $(u,v)\mapsto(u+v,v)$ of the circle factors, which are again
   identifications of the $S^1$-MF-sets. The forgetful map to MF-sets sends
@@ -997,7 +997,7 @@ the choice of `f` in `MFSet.IsSaturated.homologyIsoSingular`.
   `N.prod PLCell.circle`; isomorphisms over isomorphisms of bases, shifted
   by PL maps $N\to S^1$; faces; the product with a `PLCell`, and the
   product of two, over $N\times N'\times S^1$, with the isomorphism of
-  Decision 3 from the product of their total cells.
+  Decision 3 from its total cell to the product of their total cells.
 - `CircleMFSet`: an MF-set of bases with a space $(ES^1)_\mathcal Y$ with a
   free, jointly continuous action of `Circle` whose quotient map is a
   principal bundle, and for each index a `CircleCell` into
