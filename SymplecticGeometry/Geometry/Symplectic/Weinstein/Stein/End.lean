@@ -19,6 +19,7 @@ public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
+import SymplecticGeometry.Geometry.Manifold.Flow.Velocity
 
 /-!
 # The end of a Weinstein manifold without critical points
@@ -189,9 +190,8 @@ theorem mdifferentiableAt_log_deriv_comp {x : M} (hx : f x < c) :
 nondecreasing along orbits and `κ'` on `(-∞, c)`. -/
 theorem one_add_mvfderiv_log_deriv_comp_pos {y : M} (hy : f y < c) :
     0 < 1 + mvfderiv 𝓘(ℝ, E) (fun x ↦ Real.log (deriv κ (f x))) y (X y) := by
-  have h := hW.hasDerivAt_comp_flow (t := 0) (y := y)
-    (by rw [Flow.map_zero_apply]; exact hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono hy)
-  rw [Flow.map_zero_apply] at h
+  have h := Flow.hasDerivAt_comp_zero_of_isMIntegralCurve (hW.isMIntegralCurve_flow y)
+    (hW.mdifferentiableAt_log_deriv_comp hκ hκl hmono hy)
   have hS : {s | f (hW.flow s y) < c} ∈ 𝓝 (0 : ℝ) :=
     (hW.isGeneralizedMorse.contMDiff.continuous.comp
       (hW.isMIntegralCurve_flow y).continuous).continuousAt.eventually_lt_const
