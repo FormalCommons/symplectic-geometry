@@ -161,8 +161,56 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward {n : ℕ}
     rw [PLCell.Iso.orientationEquiv_comp_apply (f.iso ⟨n⟩) (τ.subdivision.cellIso _)]
     exact LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr hcomp _ _) _
   refine (congrArg (fundamentalSimplicialChain _ _ ⊤ _) hz).trans (hiso.symm.trans ?_)
-  trace_state
-  sorry
+  -- On points, the map of the generator after the subdivision of `E` is `σ` read on the
+  -- subdivided standard simplex.
+  set ρ' : C(simplexModel.{u} n, X) := (X.toSSetObjEquiv _ σ).comp Homeomorph.ulift.toContinuousMap
+  set φ : C((PLCell.simplex.{u} n).subdivision.subdivision, simplexModel.{u} n) :=
+    (PLCell.subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap.comp
+      (PLCell.Iso.toPLHomeomorph
+        (inv (PLCell.simplex.{u} n).subdivision.subdivisionIso)).toHomeomorph.toContinuousMap
+  have hρ : ρ.comp ⟨_, map_continuous (ConcreteCategory.hom (PLCell.Iso.subdivision E))⟩ =
+      ρ'.comp φ := by
+    refine ContinuousMap.ext fun x => ?_
+    simp only [ρ, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
+    rw [generatorMap_apply, Generator.pushforward_map_apply, simplicialGenerator_map_apply]
+    -- The right side is, by the definition of composites of continuous maps, `σ` at the point
+    -- of the topological simplex of `x`.
+    change _ = X.toSSetObjEquiv _ σ (Homeomorph.ulift (PLCell.subdivisionSimplexHomeomorphToTop n
+      ((PLCell.Iso.toPLHomeomorph (inv (PLCell.simplex.{u} n).subdivision.subdivisionIso)) x)))
+    rw [PLCell.subdivisionSimplexHomeomorphToTop_apply, PLCell.Iso.coe_toPLHomeomorph]
+    refine congrArg (fun y => X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n y).down) ?_
+    rw [PLCell.Iso.subdivision_apply_of_subdivision, PLCell.inv_subdivisionIso_apply]
+    simp only [E, ConcreteCategory.comp_apply, PLCell.PLTriangulation.isoToPLCell_apply]
+    -- The index of the generator of `σ` is `n` by definition.
+    exact (IsIso.hom_inv_id_apply (f.iso ⟨n⟩) _).trans (PLCell.inv_subdivisionIso_apply (PLCell.simplex n) x)
+  rw [hρ, fundamentalSimplicialChain_apply, intChainsMap_comp_singularToSimplicialIntChains φ ρ' hs]
+  -- The twice subdivided identity simplex is the affine chain of the twice subdivided standard
+  -- simplex, pushed forward along the identity simplex; pushed forward along `ρ'`, along `σ`.
+  have hc : (singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
+      ((simplexModel.{u} n).toSSetObjEquiv _ (idSimplex n)) n
+        (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))).hom 1 =
+      (singularSubdivisionX (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (simplexModel.{u} n) n).hom
+        ((singularSubdivisionX (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
+            (simplexModel.{u} n) n).hom
+          (((TopCat.toSSet.obj (simplexModel.{u} n)).ιChainComplex
+            (R := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (idSimplex n)).hom 1)) := by
+    rw [singularChain_subdivision, singularChain_subdivision_simplex]
+    rfl
+  have hid : (ConcreteCategory.hom (TopCat.ofHom ρ' : simplexModel.{u} n ⟶ X)).comp
+      ((simplexModel.{u} n).toSSetObjEquiv _ (idSimplex n)) = X.toSSetObjEquiv _ σ := by
+    rw [TauCeti.toSSetObjEquiv_idSimplex]
+    -- `Homeomorph.ulift` and its inverse are `ULift.down` and `ULift.up`.
+    exact ContinuousMap.ext fun x => rfl
+  have hm := singularChain_comp_map (R := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
+    ((simplexModel.{u} n).toSSetObjEquiv _ (idSimplex n)) (TopCat.ofHom ρ' : simplexModel.{u} n ⟶ X)
+    (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))
+  refine (congrArg (fun c => simplicial.intChainsMap ρ' n
+    (singularToSimplicialIntChains (TopCat.of (simplexModel.{u} n)) n c))
+    ((PLCell.fundamentalSingularChain_subdivision_subdivision_simplex.{u} n).trans hc.symm)).trans ?_
+  refine (singularToSimplicialIntChains_map (TopCat.ofHom ρ' : simplexModel.{u} n ⟶ X) _).symm.trans ?_
+  exact congrArg (singularToSimplicialIntChains X n) (congrArg (fun φ => ModuleCat.Hom.hom φ 1)
+    (hm.trans (congrArg (fun s => singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) s n
+      (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))) hid)))
 
 end Triangulation
 
