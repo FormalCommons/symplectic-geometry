@@ -456,6 +456,23 @@ theorem mono {r' : ℝ} (hΦ : IsBoxLocalFlow Φ r) (hr : r' ≤ r) :
     snd_apply_zero_right := fun s hs x hx ↦
       hΦ.snd_apply_zero_right s hs x (closedBall_subset_closedBall hr hx) }
 
+/-- A flow on the box over the times `[-1, 1]` depends only on the values of its time maps on the
+box. -/
+theorem congr {Ψ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} (hΦ : IsBoxLocalFlow Φ r)
+    (h : ∀ t, EqOn (Φ t) (Ψ t) (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)) :
+    IsBoxLocalFlow Ψ r where
+  map_zero x hx := by rw [← h 0 hx, hΦ.map_zero x hx]
+  map_add a b x hx hb := by
+    rw [← h b hx] at hb
+    rw [← h (a + b) hx, ← h b hx, ← h a hb, hΦ.map_add a b x hx hb]
+  continuousOn := hΦ.continuousOn.congr fun p hp ↦ (h p.1 hp.2).symm
+  fst_apply_zero_left s hs y hy := by
+    rw [← h s ⟨mem_closedBall_self (nonneg_of_mem_closedBall hy), hy⟩]
+    exact hΦ.fst_apply_zero_left s hs y hy
+  snd_apply_zero_right s hs x hx := by
+    rw [← h s ⟨hx, mem_closedBall_self (nonneg_of_mem_closedBall hx)⟩]
+    exact hΦ.snd_apply_zero_right s hs x hx
+
 /-- Under a flow on the box, `Φ t` undoes `Φ (-t)` at a point `x` of the box that `Φ (-t)` keeps
 in the box, for every real `t`. -/
 theorem apply_apply_neg (hΦ : IsBoxLocalFlow Φ r) (t : ℝ) {x : Eₛ × Eᵤ}
