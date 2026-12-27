@@ -188,13 +188,12 @@ theorem realizes_restrict_inclusion (hV : P.vertices ⊆ Q.vertices) (hAB : A �
     rw [Set.val_comp_inclusion, Set.val_comp_inclusion]
     exact s.realizes_restrict_val hP hA
 
-/-- For subcomplexes `P ≤ Q` of `s.K` and the sets `A ⊆ B` of points supported on them, the
-inclusion of `A` into `B` is piecewise linear from the restriction of `s` to `P` to that to
-`Q`. -/
-theorem isPLMap_restrict_inclusion (hPQ : P ≤ Q) (hAB : A ⊆ B) :
+/-- For subcomplexes `P` and `Q` of `s.K` such that every vertex of `P` is a vertex of `Q`, and
+sets `A ⊆ B` of points supported on them, the inclusion of `A` into `B` is piecewise linear from
+the restriction of `s` to `P` to that to `Q`. -/
+theorem isPLMap_restrict_inclusion (hV : P.vertices ⊆ Q.vertices) (hAB : A ⊆ B) :
     (s.restrict P hP A hA).IsPLMap (s.restrict Q hQ B hB) (Set.inclusion hAB) :=
-  (s.realizes_restrict_inclusion hP hQ hA hB
-    (PreAbstractSimplicialComplex.vertices_mono hPQ) hAB).isPLMap
+  (s.realizes_restrict_inclusion hP hQ hA hB hV hAB).isPLMap
 
 /-- The barycentric coordinates of a point `x` of `A` for the restriction of `s` to `P` are those
 of `x` for `s`, at the vertices of `P`. -/
