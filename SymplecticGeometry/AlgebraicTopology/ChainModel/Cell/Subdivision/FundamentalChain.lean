@@ -11,7 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.RetriangulationFun
 public import SymplecticGeometry.LinearAlgebra.AffineSpace.SimplexSign
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.FundamentalChainSubdivision
 import SymplecticGeometry.AlgebraicTopology.Singular.Subdivision.SimplexSign
-import TauCeti.Analysis.Convex.StdSimplex.Faces
+import TauCeti.Data.Finsupp.MapDomain
 import TauCeti.LinearAlgebra.ExtendByZero
 
 /-!
@@ -110,7 +110,8 @@ theorem simplexSign_flagSimplex (hσ : σ ∈ X.triangulation.K) (hσc : σ.card
       f ∘ fun k => ⇑(BarycentricSubdivision.vertex π k).weights :=
     funext fun k => funext fun j => by
       rw [Function.comp_apply, LinearMap.coe_toAffineMap, Function.ExtendByZero.linearMap_apply,
-        orderEmbOfFin_flagSimplex, flagVertex_val]
+        orderEmbOfFin_flagSimplex, flagVertex_val, Convexity.StdSimplex.weights_map,
+        Finsupp.coe_mapDomain_eq_extend (σ.orderEmbOfFin hσc).injective]
   have hq : (fun i => (Pi.single (σ.orderEmbOfFin hσc i) 1 : X.triangulation.ι → ℝ)) =
       f ∘ fun i => (Pi.single i 1 : Fin (d + 1) → ℝ) := funext fun i => by
     rw [Function.comp_apply, LinearMap.coe_toAffineMap,
@@ -128,25 +129,18 @@ theorem convexHull_flagSimplex_subset (hσ : σ ∈ X.triangulation.K) (hσc : �
           Set (X.triangulation.ι → ℝ)) ⊆
       convexHull ℝ ((σ.map ⟨fun v => (Pi.single v 1 : X.triangulation.ι → ℝ),
         Pi.single_left_injective one_ne_zero⟩ : Finset _) : Set (X.triangulation.ι → ℝ)) := by
-  classical
-  let f := (Function.ExtendByZero.linearMap ℝ ℝ (σ.orderEmbOfFin hσc)).toAffineMap
-  have hs : ((σ.map ⟨fun v => (Pi.single v 1 : X.triangulation.ι → ℝ),
-      Pi.single_left_injective one_ne_zero⟩ : Finset _) : Set (X.triangulation.ι → ℝ)) =
-      f '' Set.range fun i : Fin (d + 1) => (Pi.single i 1 : Fin (d + 1) → ℝ) := by
-    rw [Finset.coe_map, ← Finset.range_orderEmbOfFin σ hσc, ← Set.range_comp, ← Set.range_comp]
-    refine congrArg Set.range (funext fun i => ?_)
-    rw [Function.comp_apply, Function.comp_apply, LinearMap.coe_toAffineMap,
-      Function.ExtendByZero.linearMap_single ℝ (σ.orderEmbOfFin hσc).injective,
-      Function.Embedding.coeFn_mk]
-  rw [hs]
-  refine convexHull_min ?_ (convex_convexHull ℝ _)
-  intro x hx
-  obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp (Finset.mem_coe.mp hx)
-  obtain ⟨k, rfl⟩ := mem_flagSimplex_iff.mp hv
-  rw [← f.image_convexHull, convexHull_range_pi_single]
-  refine ⟨_, ⟨BarycentricSubdivision.vertex π k, rfl⟩, funext fun j => ?_⟩
-  rw [Function.Embedding.coeFn_mk, flagVertex_val, LinearMap.coe_toAffineMap,
-    Function.ExtendByZero.linearMap_apply]
+  -- The vertices of the flag simplex are the barycenters of the faces of the flag, which lie
+  -- in `σ`.
+  simp only [Finset.coe_map, Function.Embedding.coeFn_mk]
+  refine (convexHull_mono ?_).trans (convexHull_image_coordFaceBarycenter_subset
+    (ρ := Set.range (flagFace hσ hσc π)) (τ := ⟨σ, hσ⟩) ?_)
+  · rintro _ ⟨v, hv, rfl⟩
+    obtain ⟨k, rfl⟩ := mem_flagSimplex_iff.mp (Finset.mem_coe.mp hv)
+    exact ⟨flagFace hσ hσc π k, ⟨k, rfl⟩, by
+      rw [flagVertex_def]
+      exact (X.subdivisionVertexEquiv_symm_apply_val _).symm⟩
+  · rintro _ ⟨k, rfl⟩
+    exact SetLike.face_le_iff.mpr (flagFace_subset hσ hσc π k)
 
 open OrderedTriangulation.Retriangulation in
 /-- **The coefficient of a flag simplex for the retriangulation by the barycentric

@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Flag
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.Basic
 import SymplecticGeometry.Data.Finset.Flag
 import SymplecticGeometry.Data.Finset.Sort
+import TauCeti.Geometry.Convex.ConvexSpace.Barycenter
 
 /-!
 # The flag simplices of a subdivided cell
@@ -47,9 +48,6 @@ off for the top simplex of the standard simplex (`SymplecticGeometry.PLCell.simp
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.flagVertex_val`: as a point of the coordinate space, the vertex
-  `flagVertex hσ hσc π k` is the extension by zero, along `σ.orderEmbOfFin hσc`, of the weights of
-  Tau Ceti's `TauCeti.BarycentricSubdivision.vertex π k`.
 * `SymplecticGeometry.PLCell.flagSimplex_mem_subdivision_subcomplex_iff` and
   `SymplecticGeometry.PLCell.card_flagSimplex`: the flag simplex lies in the subcomplex of a
   stratum `s` of the subdivision exactly when `σ` lies in that of `X`, and has `d + 1` vertices.
@@ -62,6 +60,8 @@ off for the top simplex of the standard simplex (`SymplecticGeometry.PLCell.simp
   (`SymplecticGeometry.PLCell.exists_flagSimplex_eq_of_card_le`), so is every simplex of the
   subdivision with `d + 1` vertices whose vertices are barycenters of faces with at most `d + 1`
   vertices.
+* `SymplecticGeometry.PLCell.flagVertex_val`: the coordinates of `flagVertex hσ hσc π k` are the
+  weights of `TauCeti.BarycentricSubdivision.vertex π k` pushed forward along the vertices of `σ`.
 
 ## References
 
@@ -106,39 +106,26 @@ theorem subdivisionVertexEquiv_flagVertex (hσ : σ ∈ X.triangulation.K) (hσc
     X.subdivisionVertexEquiv (flagVertex hσ hσc π k) = flagFace hσ hσc π k := by
   rw [flagVertex_def, Equiv.apply_symm_apply]
 
-/-- **The coordinates of a vertex of a flag.** The vertex `flagVertex hσ hσc π k`, as a point of
-the coordinate space `X.triangulation.ι → ℝ`, has the weights of Tau Ceti's
-`TauCeti.BarycentricSubdivision.vertex π k` as coordinates at the vertices of `σ`, read along
-`σ.orderEmbOfFin hσc`, and vanishes elsewhere. -/
-theorem flagVertex_val (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
-    (π : Equiv.Perm (Fin (d + 1))) (k : Fin (d + 1)) :
-    Geometry.SimplicialComplex.Vertex.val (flagVertex hσ hσc π k) =
-      Function.extend (σ.orderEmbOfFin hσc)
-        ⇑(TauCeti.BarycentricSubdivision.vertex π k).weights 0 := by
-  classical
-  funext j
-  rw [flagVertex_def, subdivisionVertexEquiv_symm_apply_val, coordFaceBarycenter_apply,
-    card_flagFace]
-  by_cases hj : ∃ i, σ.orderEmbOfFin hσc i = j
-  · obtain ⟨i, rfl⟩ := hj
-    rw [(σ.orderEmbOfFin hσc).injective.extend_apply, TauCeti.BarycentricSubdivision.vertex_def,
-      Convexity.StdSimplex.weights_subBarycenter, Finset.card_map, Fin.card_Ici]
-    by_cases h : k ≤ π.symm i
-    · rw [ite_eq_left (orderEmbOfFin_mem_flagFace_iff.mpr h)]
-      simp [Finsupp.single_apply, ← Equiv.symm_apply_eq, h]
-    · rw [ite_eq_right (mt orderEmbOfFin_mem_flagFace_iff.mp h)]
-      simp [Finsupp.single_apply, ← Equiv.symm_apply_eq, h]
-  · rw [Function.extend_apply' _ _ _ hj, Pi.zero_apply]
-    refine ite_eq_right fun hm => ?_
-    obtain ⟨i, hi⟩ : j ∈ Set.range (σ.orderEmbOfFin hσc) := by
-      rw [Finset.range_orderEmbOfFin]
-      exact flagFace_subset hσ hσc π k hm
-    exact hj ⟨i, hi⟩
-
 /-- The vertices of a flag are distinct. -/
 theorem flagVertex_injective (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
     (π : Equiv.Perm (Fin (d + 1))) : Function.Injective (flagVertex hσ hσc π) :=
   X.subdivisionVertexEquiv.symm.injective.comp (flagFace_injective hσ hσc π)
+
+/-- **The coordinates of a vertex of a flag.** The vertex `flagVertex hσ hσc π k`, as a point of
+the coordinate space of the triangulation of `X`, has the weights of Tau Ceti's
+`TauCeti.BarycentricSubdivision.vertex π k` pushed forward along the vertices
+`σ.orderEmbOfFin hσc` of `σ`. -/
+theorem flagVertex_val (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
+    (π : Equiv.Perm (Fin (d + 1))) (k : Fin (d + 1)) :
+    Geometry.SimplicialComplex.Vertex.val (flagVertex hσ hσc π k) =
+      ⇑((TauCeti.BarycentricSubdivision.vertex π k).map (σ.orderEmbOfFin hσc)).weights := by
+  classical
+  funext i
+  rw [flagVertex_def, subdivisionVertexEquiv_symm_apply_val, coordFaceBarycenter_apply,
+    TauCeti.BarycentricSubdivision.vertex_def, ← RelEmbedding.coe_toEmbedding,
+    Convexity.StdSimplex.map_subBarycenter,
+    Convexity.StdSimplex.weights_subBarycenter, Finset.map_map, ← flagFace_val hσ hσc]
+  simp [Finsupp.single_apply]
 
 /-- The **flag simplex** of a simplex `σ` with `d + 1` vertices of the triangulating complex of a
 cell and a permutation `π` of `Fin (d + 1)`: the set of the vertices of `X.subdivision` at the

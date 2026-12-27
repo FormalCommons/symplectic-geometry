@@ -170,8 +170,9 @@ theorem simplexFlagVertex_val (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) 
       fun i => (TauCeti.BarycentricSubdivision.vertex π k).weights i.down := by
   rw [simplexFlagVertex_def, simplexFlagFace_def, ← flagVertex_def, flagVertex_val]
   funext ⟨i⟩
-  have h := (Finset.univ.orderEmbOfFin card_univ_simplex.{u}).injective.extend_apply
-    ⇑(TauCeti.BarycentricSubdivision.vertex π k).weights 0 i
+  have h := Convexity.StdSimplex.weights_map_apply_of_injective
+    (Finset.univ.orderEmbOfFin card_univ_simplex.{u}).injective
+    (TauCeti.BarycentricSubdivision.vertex π k) i
   rwa [Finset.orderEmbOfFin_univ_ulift] at h
 
 /-- The **simplex of a flag** of the subdivided standard simplex: the set of the vertices of
