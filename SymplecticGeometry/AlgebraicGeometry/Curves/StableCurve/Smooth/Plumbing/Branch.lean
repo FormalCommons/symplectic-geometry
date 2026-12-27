@@ -388,13 +388,24 @@ theorem eq_of_ofHomogeneous_eq (y : C.Flag × Bool ⊕ L → Fin 2 → K)
     (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
       (Matrix.of ![y p, y q]).det = 0 → p = q)
     {p q : C.Flag × Bool ⊕ L} (hpq : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1)
-    (h : ofHomogeneous (y p) = ofHomogeneous (y q)) : p = q := by
-  refine hy p q hpq ?_
-  by_cases hp : y p = 0
-  · simp [hp, Matrix.det_fin_two]
-  by_cases hq : y q = 0
-  · simp [hq, Matrix.det_fin_two]
-  exact (ofHomogeneous_eq_ofHomogeneous_iff hp hq).1 h
+    (h : ofHomogeneous (y p) = ofHomogeneous (y q)) : p = q :=
+  hy p q hpq (det_eq_zero_of_ofHomogeneous_eq h)
+
+/-- **Special points at distinct projections have distinct points.** With `y` as in
+`TreeCurve.eq_of_ofHomogeneous_eq`, let `p` and `p'` be the special points of a component `w` at
+the projections of the marks `i` and `j` onto `w`. If these projections differ, then the vectors
+of `p` and `p'` give distinct points `OnePoint.ofHomogeneous` of the projective line. -/
+theorem ofHomogeneous_ne_of_pointToward_ne (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    {w : C.V} {i j : L} {p p' : C.Flag × Bool ⊕ L}
+    (hp : C.marking.specialPoint p = ⟨w, C.pointToward w i⟩)
+    (hp' : C.marking.specialPoint p' = ⟨w, C.pointToward w j⟩)
+    (h : C.pointToward w i ≠ C.pointToward w j) :
+    ofHomogeneous (y p) ≠ ofHomogeneous (y p') := by
+  intro he
+  obtain rfl := C.eq_of_ofHomogeneous_eq y hy (by rw [hp, hp']) he
+  exact h (eq_of_heq (Sigma.mk.inj (hp.symm.trans hp')).2)
 
 /-- **The cross ratios for the branch matrices at gluing parameters `0` are those of the special
 points.** Let `y` be homogeneous coordinates of the special points as in
@@ -419,10 +430,9 @@ theorem projDiv_crossRatioNum_branchMatrix_zero [DecidableEq K]
   set w := C.plumbComponent q
   set v : Fin 4 → Fin 2 → K := fun k ↦
     C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) w (q k)
-  have hfst (k l : Fin 4) : (C.marking.specialPoint (p k)).1 = (C.marking.specialPoint (p l)).1 :=
-    (congrArg Sigma.fst (hp k)).trans (congrArg Sigma.fst (hp l)).symm
-  have hne {k l : Fin 4} (h : C.pointToward w (q k) ≠ C.pointToward w (q l)) : p k ≠ p l :=
-    fun he ↦ h (eq_of_heq (Sigma.mk.inj ((hp k).symm.trans ((congrArg _ he).trans (hp l)))).2)
+  have hpt {k l : Fin 4} (h : C.pointToward w (q k) ≠ C.pointToward w (q l)) :
+      ofHomogeneous (y (p k)) ≠ ofHomogeneous (y (p l)) :=
+    C.ofHomogeneous_ne_of_pointToward_ne y hy (hp k) (hp l) h
   -- Each vector of a mark is a nonzero multiple of the coordinates of its projection.
   have hv (k : Fin 4) : ∃ c : K, c ≠ 0 ∧ v k = c • y (p k) := by
     obtain ⟨r, hr, c, hc, hm⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y hy hZ w (q k)
@@ -432,8 +442,9 @@ theorem projDiv_crossRatioNum_branchMatrix_zero [DecidableEq K]
   -- points of `w`.
   have hy0 (k : Fin 4) : y (p k) ≠ 0 := by
     intro h0
-    have hsame (l : Fin 4) : p k = p l := hy _ _ (hfst k l) (by simp [h0, Matrix.det_fin_two])
-    exact hne h01 ((hsame 0).symm.trans (hsame 1))
+    have hsame (l : Fin 4) : p k = p l := hy _ _ (by rw [hp k, hp l])
+      (Matrix.det_eq_zero_of_row_eq_zero 0 fun j ↦ by simp [h0])
+    exact hpt h01 (by rw [← hsame 0, ← hsame 1])
   choose c hc hcv using hv
   have hv0 (k : Fin 4) : v k ≠ 0 := by
     rw [hcv k]
@@ -441,9 +452,6 @@ theorem projDiv_crossRatioNum_branchMatrix_zero [DecidableEq K]
   have hmk (k : Fin 4) : equivProjectivization K (ofHomogeneous (y (p k))) =
       Projectivization.mk K (v k) (hv0 k) := by
     rw [← equivProjectivization_ofHomogeneous (hv0 k), hcv k, ofHomogeneous_smul_of_ne_zero (hc k)]
-  have hpt {k l : Fin 4} (h : C.pointToward w (q k) ≠ C.pointToward w (q l)) :
-      ofHomogeneous (y (p k)) ≠ ofHomogeneous (y (p l)) :=
-    fun he ↦ hne h (C.eq_of_ofHomogeneous_eq y hy (hfst k l) he)
   rw [crossRatio_eq_det (p := fun k ↦ ofHomogeneous (y (p k))) hv0 hmk (hpt h01) (hpt h02)
     (hpt h12), crossRatioNum_def, crossRatioDen_def]
 
@@ -477,9 +485,7 @@ theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios
       (C.moveSpecialPoints _ hx).pointToward w (q k) ≠
         (C.moveSpecialPoints _ hx).pointToward w (q l) := by
     rw [hpt, hpt]
-    refine fun he ↦ h ?_
-    have hkl := hx _ _ ((congrArg Sigma.fst (hp k)).trans (congrArg Sigma.fst (hp l)).symm) he
-    exact eq_of_heq (Sigma.mk.inj ((hp k).symm.trans ((congrArg _ hkl).trans (hp l)))).2
+    exact C.ofHomogeneous_ne_of_pointToward_ne y hy (hp k) (hp l) h
   rw [C.projDiv_crossRatioNum_branchMatrix_zero y hy hZ q hp,
     crossRatios_eq_crossRatio (hD h01) (hD h02) (hD h12), hpt, hpt, hpt, hpt]
 
