@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryDa
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Setup
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Index
-import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 
 /-!
 # The boxes along a broken trajectory
@@ -124,10 +123,7 @@ positive norm bound `δ`. -/
 theorem exists_ne_zero_norm_lt (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) {δ : ℝ} (hδ : 0 < δ) :
     ∃ y : B.stable, y ≠ 0 ∧ ‖y‖ < δ := by
-  obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
-  have : Nontrivial B.stable := Submodule.nontrivial_iff_ne_bot.2
-    (hc.ne_bot_of_eq_map_range_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα
-      hs hu hind B.stable_def)
+  have := B.nontrivial_stable hc hind
   obtain ⟨y, hy⟩ := exists_norm_eq B.stable (half_pos hδ).le
   exact ⟨y, norm_ne_zero_iff.1 (hy ▸ (half_pos hδ).ne'), hy ▸ half_lt_self hδ⟩
 

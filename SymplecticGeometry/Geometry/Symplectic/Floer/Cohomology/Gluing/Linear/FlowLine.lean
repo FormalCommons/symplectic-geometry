@@ -5,18 +5,19 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Convex.OrderPolytope.FaceDirections
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
+import TauCeti.LinearAlgebra.Pi
 
 /-!
 # The dimension of the flow-line directions of a thickened trajectory
 
 For a thickened trajectory `x` over `σ : JHSimplex ω n`, the space `x.flowLineDirections` of
-`Sobolev/Weighted.lean` is, for each flow line `i`, the space `faceDirections (x.flowLine i 0)`
-of directions of the smallest face of the order polytope that contains the starting point
-(`ThickenedTrajectory.mem_flowLineDirections_iff_forall_mem_faceDirections`). This file computes
-its dimension from `finrank_faceDirections`: the number of distinct values in `(0, 1)` of the
-coordinates of `x.flowLine i 0`, added up over the lines.
+`Sobolev/Weighted.lean` is the product over the flow lines `i` of the spaces
+`faceDirections (x.flowLine i 0)` of directions of the smallest face of the order polytope that
+contains the starting point (`ThickenedTrajectory.flowLineDirections_def`). This file computes
+its dimension from Tau Ceti's `Submodule.finrank_pi_univ` and `finrank_faceDirections`: the
+number of distinct values in `(0, 1)` of the coordinates of `x.flowLine i 0`, added up over the
+lines.
 
 The coordinates of `x.flowLine i 0` in `(0, 1)` number the difference of the start and end
 vertices of the line (`SimplexFlowLine.card_filter_apply_mem_Ioo`), and they number `n` in all,
@@ -65,36 +66,13 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   (x : ThickenedTrajectory σ p q β h 𝔰 A)
 
-/-- The flow-line directions are the vectors whose component on each flow line `i` lies in the
-directions `faceDirections (x.flowLine i 0)` of the face of the order polytope through its
-starting point. -/
-theorem mem_flowLineDirections_iff_forall_mem_faceDirections
-    {c : Fin (x.domain.length + 1) → Fin n → ℝ} :
-    c ∈ x.flowLineDirections ↔ ∀ i, c i ∈ faceDirections (x.flowLine i 0) := by
-  simp only [mem_flowLineDirections_iff, mem_faceDirections_iff]
-
 /-- **The dimension of the flow-line directions**: the sum over the flow lines `i` of the number
 of distinct values in `(0, 1)` taken by the coordinates of the starting point `x.flowLine i 0`. -/
 theorem finrank_flowLineDirections :
     Module.finrank ℝ x.flowLineDirections =
       ∑ i, #(({k | x.flowLine i 0 k ∈ Ioo (0 : ℝ) 1} : Finset (Fin n)).image (x.flowLine i 0)) := by
-  let f := LinearMap.piMap fun i ↦ (faceDirections (x.flowLine i 0)).subtype ∘ₗ
-    (faceDirectionsEquiv ((x.flowLine i).apply_mem_Icc 0)).toLinearMap
-  have hf : Function.Injective f := by
-    rw [LinearMap.coe_piMap]
-    exact Function.Injective.piMap fun i ↦
-      Subtype.val_injective.comp (faceDirectionsEquiv _).injective
-  have hrange : LinearMap.range f = x.flowLineDirections := by
-    refine SetLike.coe_injective ?_
-    rw [LinearMap.coe_range, LinearMap.coe_piMap, Set.range_piMap]
-    ext c
-    simp only [Set.mem_pi, Set.mem_univ, true_implies, SetLike.mem_coe,
-      x.mem_flowLineDirections_iff_forall_mem_faceDirections, LinearMap.coe_comp,
-      LinearEquiv.coe_toLinearMap, Submodule.coe_subtype, Set.range_comp,
-      (faceDirectionsEquiv _).surjective.range_eq, Set.image_univ, Subtype.range_coe_subtype,
-      Set.mem_ofPred_eq]
-  rw [← hrange, LinearMap.finrank_range_of_inj hf, Module.finrank_pi_fintype]
-  simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_coe]
+  rw [flowLineDirections_def, Submodule.finrank_pi_univ]
+  exact sum_congr rfl fun i _ ↦ finrank_faceDirections ((x.flowLine i).apply_mem_Icc 0)
 
 /-- The coordinates of the starting points of the flow lines that lie in `(0, 1)` number `n` in
 all: on each line they number the difference of its vertices, and the lines run in a chain from

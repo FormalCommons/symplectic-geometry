@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Convex.OrderPolytope.FaceDirections
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Comparison
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Loop
@@ -52,7 +53,8 @@ two pieces on each cylinder and on each sphere.
   `Φ i` have return maps without eigenvalue one. No condition on the term of finite rank is
   needed: it vanishes for `|s|` large (`exists_cylinderFiniteTerm_eq_zero`).
 * `ThickenedTrajectory.flowLineDirections`: the directions of the starting points of the flow
-  lines that keep their coordinates equal to `0` or `1` fixed and their equal coordinates equal.
+  lines that keep their coordinates equal to `0` or `1` fixed and their equal coordinates equal:
+  the product over the lines `i` of the spaces `faceDirections (x.flowLine i 0)`.
 * `CylinderFrame.weightedEvalL Φ κ p z`: the value `Φ z (e^{-κ(s)} ζ(z))` at the point `z = (s, t)`
   of the section that an element `ζ` of `W1p F p` represents in the weighted space.
 * `CylinderFrame.weightedCoeff Φ κ`: the coefficient field `z ↦ Φ.frameCoeff z - κ'(s) • fst`,
@@ -848,27 +850,26 @@ end CylinderFrame
 
 variable (x) in
 /-- **The directions of the starting points of the flow lines**: the vectors
-`c : Fin (x.domain.length + 1) → Fin n → ℝ` such that, for each flow line `i`, `c i` vanishes on
-every coordinate where the starting point `x.flowLine i 0` is `0` or `1`, and takes equal values
-on any two coordinates where `x.flowLine i 0` takes equal values. These are the directions of
-the smallest face of the order polytope that contains `x.flowLine i 0`: a smooth curve in the
-order polytope through this point keeps such coordinates equal to `0`, to `1` and to each other
-to first order, since their differences have a fixed sign along it. -/
-def flowLineDirections : Submodule ℝ (Fin (x.domain.length + 1) → Fin n → ℝ) where
-  carrier := {c | ∀ i, (∀ j, x.flowLine i 0 j = 0 ∨ x.flowLine i 0 j = 1 → c i j = 0) ∧
-    ∀ j k, x.flowLine i 0 j = x.flowLine i 0 k → c i j = c i k}
-  add_mem' ha hb i :=
-    ⟨fun j hj ↦ by simp [(ha i).1 j hj, (hb i).1 j hj],
-      fun j k hjk ↦ by simp [(ha i).2 j k hjk, (hb i).2 j k hjk]⟩
-  zero_mem' _ := ⟨fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
-  smul_mem' r _ ha i :=
-    ⟨fun j hj ↦ by simp [(ha i).1 j hj], fun j k hjk ↦ by simp [(ha i).2 j k hjk]⟩
+`c : Fin (x.domain.length + 1) → Fin n → ℝ` such that, for each flow line `i`, `c i` lies in
+`faceDirections (x.flowLine i 0)`: it vanishes on every coordinate where the starting point
+`x.flowLine i 0` is `0` or `1`, and takes equal values on any two coordinates where
+`x.flowLine i 0` takes equal values. These are the directions of the smallest face of the order
+polytope that contains `x.flowLine i 0`: a smooth curve in the order polytope through this point
+keeps such coordinates equal to `0`, to `1` and to each other to first order, since their
+differences have a fixed sign along it. -/
+def flowLineDirections : Submodule ℝ (Fin (x.domain.length + 1) → Fin n → ℝ) :=
+  Submodule.pi Set.univ fun i ↦ faceDirections (x.flowLine i 0)
+
+theorem flowLineDirections_def :
+    x.flowLineDirections = Submodule.pi Set.univ fun i ↦ faceDirections (x.flowLine i 0) :=
+  (rfl)
 
 theorem mem_flowLineDirections_iff {c : Fin (x.domain.length + 1) → Fin n → ℝ} :
     c ∈ x.flowLineDirections ↔
       ∀ i, (∀ j, x.flowLine i 0 j = 0 ∨ x.flowLine i 0 j = 1 → c i j = 0) ∧
-        ∀ j k, x.flowLine i 0 j = x.flowLine i 0 k → c i j = c i k :=
-  Iff.rfl
+        ∀ j k, x.flowLine i 0 j = x.flowLine i 0 k → c i j = c i k := by
+  simp only [flowLineDirections_def, Submodule.mem_pi, Set.mem_univ, true_implies,
+    mem_faceDirections_iff]
 
 /-- **The flow-line directions of a variation.** For a variation `v`, the velocity
 `deriv v.χ 0` of the starting points of the flow lines lies in `x.flowLineDirections`: each
@@ -879,7 +880,7 @@ theorem Variation.deriv_χ_zero_mem_flowLineDirections (v : x.Variation) :
     deriv v.χ 0 ∈ x.flowLineDirections := by
   have hχ := v.hasDerivAt_χ_apply 0
   have h₀ (i) : v.χ 0 i = x.flowLine i 0 := by simp
-  refine fun i ↦ ⟨fun j hj ↦ ?_, fun j k hjk ↦ ?_⟩
+  refine x.mem_flowLineDirections_iff.2 fun i ↦ ⟨fun j hj ↦ ?_, fun j k hjk ↦ ?_⟩
   · exact (hχ i).apply_eq_zero_of_mem_orderPolytope (v.mem_orderPolytope · i) (h₀ i ▸ hj)
   rcases le_total j k with hle | hle
   · exact (hχ i).apply_eq_apply_of_mem_orderPolytope (v.mem_orderPolytope · i) hle (h₀ i ▸ hjk)
