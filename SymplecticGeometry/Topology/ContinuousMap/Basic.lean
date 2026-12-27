@@ -39,6 +39,10 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   and no other point, to `y`.
 * `ContinuousMap.preimage_inclusion_singleton`: for `s ⊆ t` and `y ∈ s`, the inclusion
   `s → t` sends `y`, and no other point, to `y`.
+* `ContinuousMap.restrictMapsTo`: a continuous map `f` that maps `s` into `t`, restricted to a
+  continuous map `C(s, t)` whose value at `x` is `f x` by definition, with
+  `ContinuousMap.subtypeVal_comp_restrictMapsTo`: followed by the inclusion of `t`, it is the
+  inclusion of `s` followed by `f`.
 * `ContinuousMap.preimage_id_prodMap_singleton_subset`: if `f` sends only `x` to `y`, then
   `id × f` sends only `(a, x)` to `(a, y)`.
 
@@ -138,6 +142,32 @@ theorem preimage_id_prodMap_singleton_subset {γ : Type*} [TopologicalSpace γ] 
   simp only [Set.mem_preimage, prodMap_apply, coe_id,
     Set.mem_singleton_iff, Prod.ext_iff] at hp
   exact Prod.ext hp.1 (hf hp.2)
+
+/-- The restriction `C(s, t)` of a continuous map `f : C(α, β)` that maps `s` into `t`: the
+continuous map underlying `Set.MapsTo.restrict`. Unlike Mathlib's `ContinuousMap.restrictPreimage`,
+whose source is the preimage `f ⁻¹' t`, its source is any set `s` that `f` maps into `t`. Its body
+is exposed so that the image of a point `x` is `f x` by definition, for statements that need it to
+be well typed. -/
+@[expose] def restrictMapsTo (f : C(α, β)) {s : Set α} {t : Set β} (h : Set.MapsTo f s t) :
+    C(s, t) :=
+  ⟨h.restrict f s t, f.continuous.restrict h⟩
+
+/-- The restriction of `f` from `s` to `t` is `Set.MapsTo.restrict` as a function. -/
+theorem coe_restrictMapsTo (f : C(α, β)) {s : Set α} {t : Set β} (h : Set.MapsTo f s t) :
+    ⇑(f.restrictMapsTo h) = h.restrict f s t :=
+  (rfl)
+
+/-- The restriction of `f` from `s` to `t` sends `x` to `f x`. -/
+@[simp]
+theorem coe_restrictMapsTo_apply (f : C(α, β)) {s : Set α} {t : Set β} (h : Set.MapsTo f s t)
+    (x : s) : (f.restrictMapsTo h x : β) = f x :=
+  (rfl)
+
+/-- The restriction of `f` from `s` to `t`, followed by the inclusion of `t`, is the inclusion
+of `s` followed by `f`. -/
+theorem subtypeVal_comp_restrictMapsTo (f : C(α, β)) {s : Set α} {t : Set β}
+    (h : Set.MapsTo f s t) : (subtypeVal t).comp (f.restrictMapsTo h) = f.comp (subtypeVal s) :=
+  ext fun x ↦ coe_restrictMapsTo_apply f h x
 
 section Opens
 

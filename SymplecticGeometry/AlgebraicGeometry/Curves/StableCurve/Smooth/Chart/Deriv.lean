@@ -131,11 +131,13 @@ at the flag point of `e₀`. -/
 private theorem markVector_single_eq [Finite L] {f : C.Flag} {e₀ : (serreGraph C.data).E}
     (hf : e₀.1 = f) {i : L}
     (hi : C.pointToward ((serreGraph C.data).src e₀) i ≠ (flagPoint C.data e₀).2) (τ : ℂ) :
-    C.markVector C.stratumCoord (Pi.single f τ) ((serreGraph C.data).src e₀) i =
-      C.markVector C.stratumCoord 0 ((serreGraph C.data).src e₀) i :=
+    C.markVector (C.plumbingMatrix C.stratumCoord (Pi.single f τ))
+        (fun j ↦ ![C.stratumCoord (.inr j), 1]) ((serreGraph C.data).src e₀) i =
+      C.markVector (C.plumbingMatrix C.stratumCoord 0)
+        (fun j ↦ ![C.stratumCoord (.inr j), 1]) ((serreGraph C.data).src e₀) i :=
   C.markVector_congr_of_crosses _ fun e he ↦ by
-    rw [Pi.single_eq_of_ne (fun h ↦ not_crosses_of_pointToward_ne_flagPoint hi (h.trans hf.symm)
-      he), Pi.zero_apply]
+    rw [plumbingMatrix_def, plumbingMatrix_def, Pi.single_eq_of_ne (fun h ↦
+      not_crosses_of_pointToward_ne_flagPoint hi (h.trans hf.symm) he), Pi.zero_apply]
 
 /-- **The numerator of the cross ratio of a node is linear in its gluing parameter.** With all
 stratum parameters `0` and only the gluing parameter `τ` of `f` nonzero, the numerator

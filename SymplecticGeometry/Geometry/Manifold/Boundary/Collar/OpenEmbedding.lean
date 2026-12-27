@@ -13,10 +13,11 @@ public import Mathlib.Topology.Homeomorph.Lemmas
 
 An open embedding `φ : X → X'` carries a collar `c : D × [0, 1) → X` of a subset `D` of `X`, in
 the sense of Tau Ceti's `TauCeti.IsCollar`, to a collar of the image `φ '' D`: the map that sends
-`(φ m, t)` to `φ (c (m, t))`. This is the counterpart for open embeddings of
-`TauCeti.IsCollar.homeomorphCollar`, and its proof follows that of
-`TauCeti.IsCollar.isCollar_homeomorphCollar`, with Mathlib's
-`Topology.IsEmbedding.homeomorphImage` in place of `Homeomorph.image`.
+`(φ m, t)` to `φ (c (m, t))`. A homeomorphism `e` is the case `φ = e`, with
+`e.isEmbedding.homeomorphImage D` in place of `e.image D`. Tau Ceti's
+`TauCeti.IsCollared.of_homeomorph` says that a collar of the image exists for a homeomorphism;
+this file names one, so that statements about the collar of `φ '' D` can be computed from those
+about `c`.
 
 ## Main definitions
 
@@ -27,7 +28,9 @@ the sense of Tau Ceti's `TauCeti.IsCollar`, to a collar of the image `φ '' D`: 
 
 * `TauCeti.IsCollar.embeddingCollar_image_apply`: it sends `(φ m, t)` to `φ (c (m, t))`.
 * `TauCeti.IsCollar.isCollar_embeddingCollar`: it is a collar of `φ '' D` when `c` is a collar
-  of `D` and `φ` is an open embedding.
+  of `D` and `φ` is an open embedding. The proof follows that of Tau Ceti's
+  `TauCeti.IsCollared.of_homeomorph`, for the explicit collar in place of its existence, with
+  Mathlib's `Topology.IsEmbedding.homeomorphImage` in place of `Homeomorph.image`.
 -/
 
 public section
