@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Enum
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceFace
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IsoFace
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Face
 
 /-!
 # The end `1` of the cylinder of a cell, read as standard simplices

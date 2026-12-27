@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.SimplexFace
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex.Face
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Simplicial
 
 /-!
@@ -26,9 +26,9 @@ at the end `0`, a standard `n`-simplex at the end `1`, and the cylinder
   `PLCell.cylinderFaceIntervalSimplexIso V`.
 
 The axioms on faces of faces are the compatibilities proved in
-`SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex` and
-`SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.SimplexFace`, and, on the copies of the
-simplices, `PLCell.simplexFaceIso_face_comp_simplexFaceIso`. At the greatest stratum, the face
+`SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex.Basic` and
+`SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex.Face`, and, on the copies of
+the simplices, `PLCell.simplexFaceIso_face_comp_simplexFaceIso`. At the greatest stratum, the face
 identifications are `PLCell.faceTopIso`, by `PLCell.simplexFaceIso_top_comp_eqToHom` and
 `PLCell.cylinderFaceIntervalSimplexIso_top_comp_eqToHom`. The two copies of the standard
 simplices are the images of two morphisms `simplicial ⟶ simplicialCylinder`
