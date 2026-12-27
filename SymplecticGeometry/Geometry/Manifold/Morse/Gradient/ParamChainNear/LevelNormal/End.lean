@@ -140,8 +140,7 @@ theorem preimage_unstableSet_inter_stableSet_inter_eventuallyEq_firstLevelNormal
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hS : B.StableSetOnFactor r₁)
-    (hS' : ∀ x ∈ closedBall (0 : B.stable) r₁,
-      B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c)
+    (hS' : B.StableFactorInStableSet r₁)
     {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) {t' : ℝ} {z : M}
     (hz' : negGradientFlow g hf (-t') (B.read (x₀, 0)) = z)
     (hza : z ∈ (negGradientFlow g hf).unstableSet a) (b : ℝ) (h' : M → ℝ) :
@@ -213,8 +212,7 @@ theorem range_fderiv_firstLevelNormalCoord {a : M} (hac : a ≠ c)
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hS : B.StableSetOnFactor r₁)
-    (hS' : ∀ x ∈ closedBall (0 : B.stable) r₁,
-      B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c)
+    (hS' : B.StableFactorInStableSet r₁)
     {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) {t' : ℝ} {z : M}
     (hz' : negGradientFlow g hf (-t') (B.read (x₀, 0)) = z)
     (hza : z ∈ (negGradientFlow g hf).unstableSet a) (b : ℝ) (h' : M → ℝ) :
@@ -222,7 +220,7 @@ theorem range_fderiv_firstLevelNormalCoord {a : M} (hac : a ≠ c)
     (fderiv ℝ (B.firstLevelNormalCoord h' t' z b) (extChartAt 𝓘(ℝ, E) z z)).range = ⊤ := by
   have hx₀t : B.addL (x₀, 0) ∈ B.q.target := B.addL_zero_right_mem_target hread hx₀.le
   have hzs : z ∈ (negGradientFlow g hf).stableSet c :=
-    hz' ▸ Flow.isInvariant_stableSet _ c (-t') (hS' x₀ (mem_closedBall_zero_iff.2 hx₀.le))
+    hz' ▸ Flow.isInvariant_stableSet _ c (-t') (hS'.read_mem (mem_closedBall_zero_iff.2 hx₀.le))
   have hk := B.ker_fderiv_readUnstable_flowTransition_extChartAt_symm hread hS hS' hx₀ hz' h'
   have hs := B.surjective_fderiv_readUnstable_flowTransition_extChartAt_symm hread hS hS' hx₀ hz' h'
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -250,8 +248,7 @@ theorem exists_infDist_sub_tangentConeAt_firstLevelNormalCoord_le {a : M} (hac :
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hS : B.StableSetOnFactor r₁)
-    (hS' : ∀ x ∈ closedBall (0 : B.stable) r₁,
-      B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c)
+    (hS' : B.StableFactorInStableSet r₁)
     {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) {t' : ℝ} {z : M}
     (hz' : negGradientFlow g hf (-t') (B.read (x₀, 0)) = z)
     (hza : z ∈ (negGradientFlow g hf).unstableSet a) {b : ℝ} (hb : f z = b) (h' : M → ℝ)
@@ -319,8 +316,7 @@ theorem preimage_unstableSet_inter_stableSet_inter_eventuallyEq_lastLevelNormalC
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hU : B.UnstableSetOnFactor r₁)
-    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
-      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    (hU' : B.UnstableFactorInUnstableSet r₁)
     {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) {t : ℝ} {z : M}
     (hz : negGradientFlow g hf t (B.read (0, y₀)) = z)
     (hza : z ∈ (negGradientFlow g hf).stableSet a) (b : ℝ) (h : M → ℝ) :
@@ -392,8 +388,7 @@ theorem range_fderiv_lastLevelNormalCoord {a : M} (hca : c ≠ a)
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hU : B.UnstableSetOnFactor r₁)
-    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
-      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    (hU' : B.UnstableFactorInUnstableSet r₁)
     {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) {t : ℝ} {z : M}
     (hz : negGradientFlow g hf t (B.read (0, y₀)) = z)
     (hza : z ∈ (negGradientFlow g hf).stableSet a) (b : ℝ) (h : M → ℝ) :
@@ -401,7 +396,7 @@ theorem range_fderiv_lastLevelNormalCoord {a : M} (hca : c ≠ a)
     (fderiv ℝ (B.lastLevelNormalCoord h t z b) (extChartAt 𝓘(ℝ, E) z z)).range = ⊤ := by
   have hy₀t : B.addL (0, y₀) ∈ B.q.target := B.addL_zero_left_mem_target hread hy₀.le
   have hzu : z ∈ (negGradientFlow g hf).unstableSet c :=
-    hz ▸ Flow.isInvariant_unstableSet _ c t (hU' y₀ (mem_closedBall_zero_iff.2 hy₀.le))
+    hz ▸ Flow.isInvariant_unstableSet _ c t (hU'.read_mem (mem_closedBall_zero_iff.2 hy₀.le))
   have hk := B.ker_fderiv_readStable_flowTransition_extChartAt_symm hread hU hU' hy₀ hz h
   have hs := B.surjective_fderiv_readStable_flowTransition_extChartAt_symm hread hU hU' hy₀ hz h
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -428,8 +423,7 @@ theorem exists_infDist_sub_tangentConeAt_lastLevelNormalCoord_le {a : M} (hca : 
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hU : B.UnstableSetOnFactor r₁)
-    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
-      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    (hU' : B.UnstableFactorInUnstableSet r₁)
     {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) {t : ℝ} {z : M}
     (hz : negGradientFlow g hf t (B.read (0, y₀)) = z)
     (hza : z ∈ (negGradientFlow g hf).stableSet a) {b : ℝ} (hb : f z = b) (h : M → ℝ)

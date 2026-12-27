@@ -29,6 +29,10 @@ to singular chains of a triangulated space.
   `SymplecticGeometry.OrderedTriangulation.singularChainMap_f_eqToHom_apply`: in each degree, on
   ordered chains, it is the affine singular chain map followed by the map of singular chains of
   the triangulation homeomorphism.
+* `OrderedTriangulation.Realizes.singularChains_map_affineSingularChainLinearMap`:
+  a continuous map realized by a map of vertices `g` carries the singular chain of an ordered
+  chain on whose cells `g` is strictly increasing to the singular chain of its image under the
+  chain map of `g`.
 
 ## References
 
@@ -117,6 +121,49 @@ example {n : ℕ} (y : OrderedSimplicialChain s.K R n) :
       (((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n).hom
         (affineSingularChainLinearMap s.K R n y) := by
   simp
+
+/-! ### Maps realized by maps of vertices -/
+
+section Realizes
+
+open PreAbstractSimplicialComplex
+
+variable {s} {N : Type u} [TopologicalSpace N] {t : OrderedTriangulation N} {g : s.ι → t.ι}
+  {f : C(M, N)}
+
+variable {R} in
+/-- **Realized maps carry the singular chains of a triangulation.** Let a map of vertices `g`
+realize a continuous map `f`, and let `g` be strictly increasing on every cell in the support of
+an ordered chain `y` of `s.K`. Then the map of singular chains of `f` sends the singular chain of
+`y` in `M` (its affine singular chain, carried by `s.e`) to the singular chain in `N` of the image
+of `y` under the chain map of `g`. -/
+theorem Realizes.singularChains_map_affineSingularChainLinearMap (hf : s.Realizes t g f)
+    {n : ℕ} (y : OrderedSimplicialChain s.K R n)
+    (hy : ∀ c ∈ y.support, StrictMonoOn g (↑c.val.val : Set s.ι)) :
+    (((singularChains R).map (TopCat.ofHom f)).f n).hom
+        ((((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n).hom
+          (affineSingularChainLinearMap s.K R n y)) =
+      (((singularChains R).map (TopCat.ofHom t.e.toContinuousMap)).f n).hom
+        (affineSingularChainLinearMap t.K R n
+          (OrderedSimplicialChain.map R (SimplicialMap.ofMapLE g hf.map_le) n y)) := by
+  -- The composite of the maps of singular chains of `s.e` and `f` is that of
+  -- `Realizes.comp_e_eq_e_comp_realizationMap`, stated on all singular chains of the realization.
+  have h : ∀ w : ((singularChains R).obj (TopCat.of s.K.Realization)).X n,
+      (((singularChains R).map (TopCat.ofHom f)).f n).hom
+          ((((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n).hom w) =
+        (((singularChains R).map (TopCat.ofHom t.e.toContinuousMap)).f n).hom
+          ((((singularChains R).map
+            (TopCat.ofHom (SimplicialMap.ofMapLE g hf.map_le).realizationMap)).f n).hom w) :=
+    fun w ↦ by
+      have hw := congrArg (fun φ ↦ (((singularChains R).map (TopCat.ofHom φ)).f n).hom w)
+        hf.comp_e_eq_e_comp_realizationMap
+      simpa only [TopCat.ofHom_comp, Functor.map_comp, HomologicalComplex.comp_f,
+        ModuleCat.hom_comp, LinearMap.comp_apply] using hw
+  refine (h _).trans (congrArg _ ?_)
+  exact singularChains_map_realizationMap_affineSingularChainLinearMap _ y
+    (by simpa only [SimplicialMap.coe_ofMapLE] using hy)
+
+end Realizes
 
 end OrderedTriangulation
 

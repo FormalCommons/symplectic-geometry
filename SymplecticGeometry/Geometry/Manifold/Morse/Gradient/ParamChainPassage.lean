@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel.ParamChains
 public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 import SymplecticGeometry.Analysis.Normed.Group.Prod
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.NearFactor
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainChart.Basic
 
 /-!

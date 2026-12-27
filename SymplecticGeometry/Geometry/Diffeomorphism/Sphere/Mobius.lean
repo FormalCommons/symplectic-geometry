@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import TauCeti.Analysis.Matrix.Polar.SpecialLinear
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.PSLAction
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
@@ -25,7 +26,7 @@ import TauCeti.Topology.Homotopy.Homotopic.Rel
 # The Möbius group as the stabilizer of the complex structure of the sphere
 
 Regard the Riemann sphere `OnePoint ℂ` as a real surface, with the model `𝓘(ℝ, ℂ)`, and let `i`
-be its almost complex structure `ofComplexManifold ℂ (OnePoint ℂ)`. This file identifies the
+be its almost complex structure `OnePoint.almostComplexStructure`. This file identifies the
 Möbius group with the diffeomorphisms of this surface that pull `i` back to itself, as a group and
 as a topological group, and deformation retracts it onto the rotations.
 
@@ -142,7 +143,7 @@ theorem mobiusHom_injective : Function.Injective mobiusHom :=
 /-- The Möbius group as a subgroup of the diffeomorphisms of the sphere: the diffeomorphisms `φ`
 that pull the almost complex structure `i` of the Riemann sphere back to itself. -/
 noncomputable def mobiusSubgroup : Subgroup (TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) where
-  carrier := {φ | (ofComplexManifold ℂ (OnePoint ℂ)).pullback φ = ofComplexManifold ℂ (OnePoint ℂ)}
+  carrier := {φ | OnePoint.almostComplexStructure.pullback φ = OnePoint.almostComplexStructure}
   one_mem' := pullback_one _
   mul_mem' {φ ψ} hφ hψ := by
     simp only [Set.mem_ofPred_eq, pullback_mul] at hφ hψ ⊢
@@ -155,14 +156,14 @@ noncomputable def mobiusSubgroup : Subgroup (TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoi
 complex structure of the Riemann sphere back to itself. -/
 theorem mem_mobiusSubgroup_iff {φ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞} :
     φ ∈ mobiusSubgroup ↔
-      (ofComplexManifold ℂ (OnePoint ℂ)).pullback φ = ofComplexManifold ℂ (OnePoint ℂ) :=
+      OnePoint.almostComplexStructure.pullback φ = OnePoint.almostComplexStructure :=
   Iff.rfl
 
 /-- A smooth diffeomorphism of the Riemann sphere, regarded as a real surface, pulls its almost
 complex structure back to itself exactly when it is a Möbius transformation of `PSL(2, ℂ)`. -/
 theorem pullback_ofComplexManifold_onePoint_eq_self_iff
     {φ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞} :
-    (ofComplexManifold ℂ (OnePoint ℂ)).pullback φ = ofComplexManifold ℂ (OnePoint ℂ) ↔
+    OnePoint.almostComplexStructure.pullback φ = OnePoint.almostComplexStructure ↔
       ∃ g, φ = mobiusHom g := by
   refine ⟨fun h ↦ ?_, ?_⟩
   · -- `φ` is a biholomorphism of the Riemann sphere, hence a Möbius transformation.
@@ -258,7 +259,7 @@ almost complex structure of the Riemann sphere on both sides. -/
 theorem exists_diffeomorphSmul_GL_infty_eq_and_isPseudoholomorphic (p : OnePoint ℂ) :
     ∃ A : GL (Fin 2) ℂ,
       Diffeomorph.smul 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) 𝓘(ℝ, ℂ) ∞ A OnePoint.infty = p ∧
-      IsPseudoholomorphic (ofComplexManifold ℂ (OnePoint ℂ)) (ofComplexManifold ℂ (OnePoint ℂ))
+      IsPseudoholomorphic OnePoint.almostComplexStructure OnePoint.almostComplexStructure
         (Diffeomorph.smul 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) 𝓘(ℝ, ℂ) ∞ A) := by
   -- `GL(2, ℂ)` acts transitively on the sphere, since it acts 2-transitively
   -- (Tau Ceti's `OnePoint.instIsMultiplyPretransitiveGL`).

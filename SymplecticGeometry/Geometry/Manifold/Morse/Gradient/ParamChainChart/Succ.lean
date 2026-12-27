@@ -290,10 +290,8 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
     (hread : MapsTo (D.B k).addL
       (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
       (D.B k).q.target)
-    (hS : ∀ y : (D.B (k + 1)).stable, ‖y‖ ≤ r' →
-      (D.B (k + 1)).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (k + 1 + 1)))
-    (hU : ∀ y : (D.B (k + 1)).unstable, ‖y‖ ≤ r' →
-      (D.B (k + 1)).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1 + 1)))
+    (hS : (D.B (k + 1)).StableFactorInStableSet r')
+    (hU : (D.B (k + 1)).UnstableFactorInUnstableSet r')
     {S : Set Y} {G : Set (Chains M (k + 1))}
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
     (hP : D.IsParamChart Γ k a S G P) {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X}
@@ -706,10 +704,8 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ} {ρ 
       (fun q : ℝ × ((D.B (k + 1)).stable × (D.B (k + 1)).unstable) ↦ D.Φ (k + 1) q.1 q.2)
       (Icc 0 1 ×ˢ (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
         closedBall (0 : (D.B (k + 1)).unstable) r')) →
-    (∀ y : (D.B (k + 1)).stable, ‖y‖ ≤ r' →
-      (D.B (k + 1)).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (k + 1 + 1))) →
-    (∀ y : (D.B (k + 1)).unstable, ‖y‖ ≤ r' →
-      (D.B (k + 1)).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1 + 1))) →
+    (D.B (k + 1)).StableFactorInStableSet r' →
+    (D.B (k + 1)).UnstableFactorInUnstableSet r' →
     (D.B (k + 1)).stableEquivRange.symm ⟨z', hPz'⟩ ∈ ball 0 r' \ {0} →
     ∀ O ∈ 𝓝 (negGradientFlow g hf T ((D.B k).q.symm ((D.B k).unstableEquivKer z))),
     ∃ δ₁' > (0 : ℝ), ∃ δ₂' > (0 : ℝ), ∀ ρ₂ ∈ Ioc 0 (min δ₂' r'),

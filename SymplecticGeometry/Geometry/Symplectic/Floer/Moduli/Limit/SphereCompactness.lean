@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.TendstoLocallyC1On
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
@@ -178,9 +179,9 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ > 0, ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄ ⦃E₀ : ℝ⦄,
       (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k)) →
-      (∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      (∀ k, IsPseudoholomorphic OnePoint.almostComplexStructure
         (σ.J (b k)) (w k)) →
-      (∀ k, ω.energy (σ.J (b k)) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      (∀ k, ω.energy (σ.J (b k)) OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) (w k) ≤ E₀) →
       ∃ (ψ : ℕ → ℕ) (b₀ : orderPolytope (Fin n)) (r : ℝ) (Z Z' : Finset (ℝ × ℝ))
         (v v' : ℝ × ℝ → M) (m m' : ℝ × ℝ → ℝ) (W : OnePoint ℂ → M),
@@ -269,7 +270,7 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
   -- Parameters of the structures, and a subsequence along which they converge.
   obtain ⟨p, p₀, ψ₀, hpC, hφp, -, hψ₀, hp₀, hbψ₀⟩ := hφC b
   have hhol' (k : ℕ) : IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (φ (p k))) (w k) :=
+      OnePoint.almostComplexStructure (σ.J (φ (p k))) (w k) :=
     (hφp k).symm ▸ hhol k
   have hfl (k : ℕ) (y : ℝ × ℝ) :=
     SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq ω (hhol' k) (hwu k) y
