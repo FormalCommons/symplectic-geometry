@@ -71,7 +71,7 @@ theorem degree_toSphere_riemannSphereSquare :
 
 namespace Bundle
 
-variable {X : Type} [TopologicalSpace X]
+variable {X : Type*} [TopologicalSpace X]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
   {E : X → Type} [∀ x, AddCommGroup (E x)] [∀ x, Module ℂ (E x)] [∀ x, TopologicalSpace (E x)]
   [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul ℂ (E x)]
@@ -87,20 +87,12 @@ theorem chernNumber_pullback_eq_clutchingNumberHom (v : C(OnePoint ℂ, X)) :
         (⇑v *ᵖ E) =
       clutchingNumberHom G E (v ∞)
         (Additive.ofMul (HomotopyGroup.map v rfl ⟦riemannSphereSquare⟧)) := by
-  rw [HomotopyGroup.map_mk, clutchingNumberHom_apply_mk, clutchingNumber_eq_chernNumber]
-  have h := GenLoop.toSphere_map v rfl riemannSphereSquare
-  generalize GenLoop.toSphere (GenLoop.map v rfl riemannSphereSquare) = f at h ⊢
-  subst h
-  -- The pull-back along `v ∘ g` is the pull-back along `g` of the pull-back along `v`.
-  rw [chernNumber_congr cubeToSphereOrientation finrank_euclideanSpace_fin (G' := G)
-      (E' := ⇑(GenLoop.toSphere riemannSphereSquare) *ᵖ (⇑v *ᵖ E))
-      (E := ⇑(v.comp (GenLoop.toSphere riemannSphereSquare)) *ᵖ E)
-      (fun _ ↦ ContinuousLinearEquiv.refl ℂ _) ?_,
+  refine Eq.trans ?_ (clutchingNumberHom_map_of_continuousLinearEquiv (E := ⇑v *ᵖ E) (F := G) v
+      (fun _ ↦ ContinuousLinearEquiv.refl ℂ _) (Pullback.continuous_lift G E v) rfl
+      ⟦riemannSphereSquare⟧).symm
+  rw [clutchingNumberHom_apply_mk, clutchingNumber_eq_chernNumber,
     chernNumber_pullback (complexHomologicalOrientation (OnePoint ℂ)) Complex.finrank_real_complex,
     ContinuousMap.ofClass_eq_self, degree_toSphere_riemannSphereSquare, one_mul]
-  refine Pullback.continuous_iff.2 ⟨Pullback.continuous_proj G E _,
-    Pullback.continuous_iff.2 ⟨?_, Pullback.continuous_lift G E _⟩⟩
-  exact (GenLoop.toSphere riemannSphereSquare).continuous.comp (Pullback.continuous_proj G E _)
 
 end Bundle
 
