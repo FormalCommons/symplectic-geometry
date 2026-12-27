@@ -20,8 +20,11 @@ along `φ`. Then the barycentric support of `e x` is the image under `φ` of tha
 set of vertices of `X` is a face of the triangulating complex of `X` exactly when its image is a
 face of that of `Y`, and a finite set of vertices lies in the subcomplex of a
 stratum `s`, or in its boundary subcomplex, exactly when its image lies in that of `e.idxIso s`.
-So `φ` is a simplicial map (`SymplecticGeometry.PLCell.Iso.vertexSimplicialMap`) that maps these
-subcomplexes into each other. It is the only map of vertices that realizes `e`
+So the simplicial map of `φ` (`SymplecticGeometry.OrderedTriangulation.Realizes.simplicialMap`)
+maps these subcomplexes into each other
+(`SymplecticGeometry.PLCell.Iso.map_subcomplex_le_subcomplex`,
+`SymplecticGeometry.PLCell.Iso.map_pseudomanifoldBoundary_le_pseudomanifoldBoundary`). It is the
+only map of vertices that realizes `e`
 (`SymplecticGeometry.PLCell.Iso.vertexMap_unique`), since the point at a vertex `v` goes to the
 point at `φ v`.
 
@@ -49,8 +52,6 @@ These facts concern only the cells and their triangulations, not orientations or
 
 ## Main definitions
 
-* `SymplecticGeometry.PLCell.Iso.vertexSimplicialMap`: a map of vertices that realizes an
-  isomorphism of cells, as a simplicial map of the triangulating complexes.
 * `SymplecticGeometry.PLCell.Iso.faceOrderIso`: the order isomorphism of the faces of the
   triangulating complexes given by an equivalence of vertices that realizes an isomorphism of
   cells.
@@ -166,36 +167,25 @@ theorem map_mem_pseudomanifoldBoundary_iff {σ : Finset X.triangulation.ι} {s :
   · rintro ⟨u, hu, hσ⟩
     exact ⟨e.idxIso u, h ▸ e.idxIso.lt_iff_lt.mpr hu, (map_mem_subcomplex_iff e hφ rfl).mpr hσ⟩
 
-/-- A map of vertices that realizes `e`, as a simplicial map of the triangulating complexes. -/
-def vertexSimplicialMap :
-    SimplicialMap X.triangulation.K.toPreAbstractSimplicialComplex
-      Y.triangulation.K.toPreAbstractSimplicialComplex :=
-  SimplicialMap.ofMapLE φ hφ.map_le
-
-/-- The simplicial map `vertexSimplicialMap e hφ` acts on vertices as `φ`. -/
-@[simp]
-theorem coe_vertexSimplicialMap : ⇑(vertexSimplicialMap e hφ) = φ :=
-  SimplicialMap.coe_ofMapLE _ _
-
-/-- The simplicial map of a map of vertices that realizes `e` maps the subcomplex of `s` into the
-subcomplex of `t = e.idxIso s`. -/
+/-- The simplicial map `hφ.simplicialMap` of a map of vertices `φ` that realizes `e` maps the
+subcomplex of `s` into the subcomplex of `t = e.idxIso s`. -/
 theorem map_subcomplex_le_subcomplex {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
-    (X.subcomplex s).map (vertexSimplicialMap e hφ) ≤ Y.subcomplex t := by
+    (X.subcomplex s).map hφ.simplicialMap ≤ Y.subcomplex t := by
   rintro _ ⟨σ, hσ, rfl⟩
   dsimp only
-  rw [coe_vertexSimplicialMap, ← Finset.map_eq_image]
+  rw [OrderedTriangulation.Realizes.coe_simplicialMap, ← Finset.map_eq_image]
   exact (map_mem_subcomplex_iff e hφ h).mpr hσ
 
-/-- The simplicial map of a map of vertices that realizes `e` maps the boundary subcomplex of the
-subcomplex of `s` into that of `t = e.idxIso s`, both taken in a degree `n` equal to the
-dimensions of the strata. -/
+/-- The simplicial map `hφ.simplicialMap` of a map of vertices `φ` that realizes `e` maps the
+boundary subcomplex of the subcomplex of `s` into that of `t = e.idxIso s`, both taken in a
+degree `n` equal to the dimensions of the strata. -/
 theorem map_pseudomanifoldBoundary_le_pseudomanifoldBoundary {s : X.Idx} {t : Y.Idx}
     (h : e.idxIso s = t) {n : ℕ} (hs : X.dim s = n) (ht : Y.dim t = n) :
-    ((X.subcomplex s).pseudomanifoldBoundary n).map (vertexSimplicialMap e hφ) ≤
+    ((X.subcomplex s).pseudomanifoldBoundary n).map hφ.simplicialMap ≤
       (Y.subcomplex t).pseudomanifoldBoundary n := by
   rintro _ ⟨σ, hσ, rfl⟩
   dsimp only
-  rw [coe_vertexSimplicialMap, ← Finset.map_eq_image]
+  rw [OrderedTriangulation.Realizes.coe_simplicialMap, ← Finset.map_eq_image]
   have hiff := map_mem_pseudomanifoldBoundary_iff e hφ (σ := σ) h
   rw [hs, ht] at hiff
   exact hiff.mpr hσ
