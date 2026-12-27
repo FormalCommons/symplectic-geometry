@@ -27,10 +27,11 @@ The generators of the triple are capped by classes of cylinders from the referen
 the cut pairs are compared with the punctures through a capping of the pre-trajectory,
 `Floer.PreTrajectory.Capping`: capped solutions at the punctures over its orbits, `q` at the first
 and `p` at the last, the capping at the end of each cylinder being the one at its start followed by
-the class `Floer.PreTrajectory.cylinderClass` of the cylinder, with the classes of the spheres
-attached to the cylinder added. A pre-trajectory has at most one capping
-(`Floer.PreTrajectory.Capping.instSubsingleton`). A pre-trajectory `x` is broken at least as `𝔰`
-when
+the class `Floer.PreTrajectory.cylinderClass` of the cylinder, translated by minus the spherical
+classes of the spheres attached to the cylinder
+(`Floer.PreTrajectory.Capping.val_vsub_trans_cylinderClass`). A pre-trajectory has at most one
+capping (`Floer.PreTrajectory.Capping.instSubsingleton`). A pre-trajectory `x` is broken at least
+as `𝔰` when
 
 * every flow line `x.flowLine i` lies in the face of the simplex spanned by `𝔰.vertices`: the
   barycentric coordinates (`simplexCoordsToBary`) of its points vanish at the other vertices;
@@ -170,9 +171,9 @@ each with the vertex of its Hamiltonian, such that
 * the solution of `orbit j`, with its vertex, is the orbit `x.orbit j` (`sigmaSolution`);
 * `orbit 0` is `q` at the vertex `n` and the last one is `p` at the vertex `0`;
 * the capping at the end of the cylinder `i` is the one at its start followed by the class
-  `x.cylinderClass i` of the cylinder, with the spheres attached to the cylinder added: in
-  `H₂(M; ℤ)` it differs from that concatenation by minus their classes, the sign of
-  `PreTrajectory.val_vsub_chain_cylinderClass`.
+  `x.cylinderClass i` of the cylinder, translated by minus the spherical classes of the spheres
+  attached to the cylinder: in `H₂(M; ℤ)` it differs from that concatenation by minus their
+  classes, the sign of `PreTrajectory.val_vsub_chain_cylinderClass`.
 
 A pre-trajectory has at most one capping (`Capping.instSubsingleton`): its cappings are carried
 along the cylinders from `q`. -/
