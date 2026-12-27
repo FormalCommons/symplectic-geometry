@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.SimplexFace
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.TriangulationCylinder
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 
 /-!
 # The cylinder MF-set of the standard triangulation of the standard simplices
