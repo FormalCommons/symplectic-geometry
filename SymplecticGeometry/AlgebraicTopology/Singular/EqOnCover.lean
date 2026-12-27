@@ -21,7 +21,7 @@ lies in one member of the cover.
   induce the same map on homology.
 * `ContinuousMap.homologyMap_add_eq_of_eqOn_swap`: let `Y = U ∪ V` with `U`, `V` open, and let
   `f₁ f₂ g₁ g₂ : C(Y, X)` be such that `f₁ = g₁` and `f₂ = g₂` on `U`, while `f₁ = g₂` and
-  `f₂ = g₁` on `V`. Then `f₁ₓ + f₂ₓ = g₁ₓ + g₂ₓ` on singular homology, in every degree and with
+  `f₂ = g₁` on `V`. Then `f₁_* + f₂_* = g₁_* + g₂_*` on singular homology, in every degree and with
   any coefficients. On a simplex lying in `U` or in `V` the two pairs of composites coincide, so
   the two sums of chain maps agree on small chains.
 
@@ -65,7 +65,7 @@ variable {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- Let `Y = U ∪ V` with `U` and `V` open, and let `f₁ f₂ g₁ g₂ : C(Y, X)` satisfy `f₁ = g₁`,
 `f₂ = g₂` on `U` and `f₁ = g₂`, `f₂ = g₁` on `V`. Then the maps they induce on singular homology
-satisfy `f₁ₓ + f₂ₓ = g₁ₓ + g₂ₓ`, in every degree `n` and with coefficients `R` in any preadditive
+satisfy `f₁_* + f₂_* = g₁_* + g₂_*`, in every degree `n` and with coefficients `R` in any preadditive
 category with coproducts and homology. -/
 theorem homologyMap_add_eq_of_eqOn_swap {U V : Set Y} (hU : IsOpen U) (hV : IsOpen V)
     (hUV : U ∪ V = Set.univ) {f₁ f₂ g₁ g₂ : C(Y, X)} (h₁U : Set.EqOn f₁ g₁ U)
@@ -90,11 +90,11 @@ theorem homologyMap_add_eq_of_eqOn_swap {U V : Set Y} (hU : IsOpen U) (hV : IsOp
   refine TopCat.homologyMap_eq_of_chainComplexMap_smallSingularSubcomplex_ι_comp_eq R
     (X := TopCat.of Y) ![U, V] (hU.vecCons hV) ((U.iUnion_vecCons_pair V).trans hUV) ?_ n
   rw [← sub_eq_zero, ← Preadditive.comp_sub]
-  refine TopCat.chainComplexMap_smallSingularSubcomplex_ι_comp_eq_zero _ _ fun i ↦ ?_
-  rw [Preadditive.comp_sub, sub_eq_zero, Preadditive.comp_add, Preadditive.comp_add]
-  revert i
-  refine Fin.forall_fin_two.2 ⟨congrArg₂ (· + ·) (hres h₁U) (hres h₂U), ?_⟩
-  exact (add_comm _ _).trans (congrArg₂ (· + ·) (hres h₂V) (hres h₁V))
+  refine TopCat.chainComplexMap_smallSingularSubcomplex_ι_comp_eq_zero _ _ <|
+    Fin.forall_fin_two.2 ⟨?_, ?_⟩ <;>
+    rw [Preadditive.comp_sub, sub_eq_zero, Preadditive.comp_add, Preadditive.comp_add]
+  · exact congrArg₂ (· + ·) (hres h₁U) (hres h₂U)
+  · exact (add_comm _ _).trans (congrArg₂ (· + ·) (hres h₂V) (hres h₁V))
 
 end ContinuousMap
 
