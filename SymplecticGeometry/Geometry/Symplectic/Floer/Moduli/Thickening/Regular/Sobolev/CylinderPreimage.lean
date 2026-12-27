@@ -6,12 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Topology.Order.Compact
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetInhomogeneous
-import SymplecticGeometry.Order.Filter.AtTopBot.Prod
-import SymplecticGeometry.Topology.Algebra.Periodic
-import SymplecticGeometry.Topology.VectorBundle.Tendsto
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Coeff
 
 /-!
 # Weighted preimages of smooth targets are smooth and decay on the cylinders
@@ -27,8 +23,6 @@ smooth, and that the section `z ↦ Φ i z (e^{-κ(s)} ζ(z))` that `ζ` stands 
 
 ## Main results
 
-* `Floer.ThickenedTrajectory.IsAdmissibleWeight.exists_forall_le`: an admissible weight is
-  bounded below.
 * `Floer.ThickenedTrajectory.contDiff_continuousValue_of_sobolevL_fst_ae_eq`: if the image of
   `u` on the cylinder `i` is the class of a smooth map `g` of period one in `t`, the continuous
   representative of `u.val.1 i` is smooth.
@@ -38,9 +32,6 @@ smooth, and that the section `z ↦ Φ i z (e^{-κ(s)} ζ(z))` that `ζ` stands 
   (`CylinderFrame.weightedEvalL`) is smooth into the tangent bundle of `M`.
 * `Floer.ThickenedTrajectory.IsAdmissibleWeight.tendsto_exp_neg_smul_continuousValue`: for every
   `ζ ∈ W1p F p`, `z ↦ e^{-κ(s)} ζ(z)` tends to zero as `|s| → ∞`.
-* `Floer.ThickenedTrajectory.CylinderFrame.tendsto_totalSpace_mk_apply_zero`: if `v : ℝ × ℝ → F`
-  has period one in `t` and tends to zero as `|s| → ∞`, the vector field `z ↦ Φ z (v z)` tends to
-  the zero section of `TM`; the converse of `CylinderFrame.tendsto_toEquiv_symm_apply_zero`.
 * `Floer.ThickenedTrajectory.IsAdmissibleWeight.tendsto_weightedEvalL`: for every
   `ζ ∈ W1p F p`, the weighted value `z ↦ Φ i z (e^{-κ(s)} ζ(z))` tends to the zero section of
   `TM` as `|s| → ∞`.
@@ -50,22 +41,20 @@ smooth, and that the section `z ↦ Φ i z (e^{-κ(s)} ζ(z))` that `ζ` stands 
 The image of `u` on the cylinder is `weightedOperatorL (u.val.1 i)` plus the class of
 `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderFiniteTerm w i z Q)` (`sobolevL_apply`,
 `CylinderFrame.coeFn_weightedFiniteTermL`). That map is smooth, since the term of finite rank is
-smooth into the tangent bundle (`contMDiff_cylinderFiniteTerm_tangentBundle`) and the frame reads
-smooth vector fields smoothly (`CylinderFrame.contDiff_toEquiv_symm_apply`), and it has period
-one in `t` (`cylinderFiniteTerm_add_one`). So `u.val.1 i` solves `D ζ = g - (that map)` almost
-everywhere on the strip, where `D` is the operator of `(Φ i).weightedCoeff κ`, a field of the form
-`∂ₛ + i ∂ₜ + B` (`CylinderFrame.weightedCoeff_apply_zero_fst`) with smooth `B`. The library's
+smooth into the tangent bundle (`contMDiff_cylinderFiniteTerm_tangentBundle`) and a frame gives
+smooth vector fields smooth weighted coordinates (`CylinderFrame.contDiff_exp_smul_inverse`), and
+it has period one in `t` (`cylinderFiniteTerm_add_one`). So `u.val.1 i` solves
+`D ζ = g - (that map)` almost everywhere on the strip, where `D` is the operator of
+`(Φ i).weightedCoeff κ`, a field of the form `∂ₛ + i ∂ₜ + B`
+(`CylinderFrame.weightedCoeff_apply_zero_fst`) with smooth `B`. The library's
 inhomogeneous regularity `TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_ae_eq`
 (`Analysis/Sobolev/Cylinder/JetInhomogeneous`) applies.
 
 The decay holds for every element of `W1p F p`: its continuous representative tends to zero as
 `|s| → ∞` (`TauCeti.CylinderSobolev.tendsto_continuousValue_comap_fst_cocompact`), and `e^{-κ}` is
-bounded, since an admissible weight is decreasing for `s ≤ -R` and increasing for `R ≤ s`. In
-the tangent bundle, near each point `(±∞, t₀)` the vectors `Φ z w` tend to those of the limit frame
-jointly in `w` and `z` (`Bundle.tendsto_prod_mk_apply_of_forall_tendsto`), so `Φ z (v z)` tends to
-the zero vector at the limit orbit; periodicity in `t` makes this uniform in `t`
-(`Function.Periodic.tendsto_prod_top_of_forall_mem_Icc`), as in the proof of
-`CylinderFrame.tendsto_toEquiv_symm_apply_prod_top`.
+bounded, since an admissible weight is bounded below (`IsAdmissibleWeight.bddBelow_range`). A frame
+carries coordinates of period one in `t` that tend to zero to a vector field that tends to the
+zero section of `TM` (`CylinderFrame.tendsto_totalSpace_mk_apply_zero`).
 
 The smoothness is the cylinder step of the proof of Lemma 9.2.9 of Pardon, as in
 `SymplecticGeometry.StableMap.LinearizationSplitting.exists_linearization_eq_of_sobolevL_eq`
@@ -104,34 +93,6 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
 
 open scoped ContDiff ENNReal Manifold Topology TauCeti.ComplexManifold VectorBundle.ComplexToReal
 
-/-- **An admissible weight is bounded below**: it is continuous, decreasing on `(-∞, -R]` and
-increasing on `[R, ∞)`, where its derivative is `-δ` and `δ`. -/
-theorem IsAdmissibleWeight.exists_forall_le {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ}
-    (h : IsAdmissibleWeight Φ κ δ) : ∃ C, ∀ s, C ≤ κ s := by
-  obtain ⟨R, hR⟩ := h.exists_deriv_eq
-  have hc : Continuous κ := h.contDiff.continuous
-  have hd : Differentiable ℝ κ := h.contDiff.differentiable (by simp)
-  obtain ⟨C, hC⟩ := (isCompact_Icc (a := -|R|) (b := |R|)).bddBelow_image hc.continuousOn
-  have hRle : R ≤ |R| := le_abs_self R
-  have hmem : ∀ s ∈ Icc (-|R|) |R|, C ≤ κ s := fun s hs ↦ hC ⟨s, hs, rfl⟩
-  refine ⟨C, fun s ↦ ?_⟩
-  rcases le_or_gt s (-|R|) with hs | hs
-  · have hanti : AntitoneOn κ (Iic (-|R|)) := antitoneOn_of_deriv_nonpos (convex_Iic _)
-      hc.continuousOn hd.differentiableOn fun y hy ↦ by
-        rw [interior_Iic] at hy
-        rw [(hR y).1 (by linarith [mem_Iio.1 hy])]
-        exact neg_nonpos.2 h.pos.le
-    exact (hmem _ ⟨le_rfl, by linarith [abs_nonneg R]⟩).trans (hanti hs (mem_Iic.2 le_rfl) hs)
-  rcases le_or_gt s |R| with hs' | hs'
-  · exact hmem s ⟨hs.le, hs'⟩
-  · have hmono : MonotoneOn κ (Ici |R|) := monotoneOn_of_deriv_nonneg (convex_Ici _)
-      hc.continuousOn hd.differentiableOn fun y hy ↦ by
-        rw [interior_Ici] at hy
-        rw [(hR y).2 (hRle.trans (mem_Ioi.1 hy).le)]
-        exact h.pos.le
-    exact (hmem _ ⟨by linarith [abs_nonneg R], le_rfl⟩).trans
-      (hmono (mem_Ici.2 le_rfl) hs'.le hs'.le)
-
 /-- **Sections of the weighted space decay at the ends.** For an admissible weight `κ` and
 `2 < p < ∞`, for every `ζ ∈ W1p F p`, the map `z ↦ e^{-κ(s)} ζ(z)`, where `ζ(z)` is the
 continuous representative of `ζ`, tends to zero as `|s| → ∞`: this is the reading in a frame of
@@ -142,64 +103,15 @@ theorem IsAdmissibleWeight.tendsto_exp_neg_smul_continuousValue [CompleteSpace F
     (hpt : p ≠ ⊤) (ζ : CylinderSobolev.W1p F p) :
     Tendsto (fun z : ℝ × ℝ ↦ Real.exp (-κ z.1) • CylinderSobolev.continuousValue p ζ z)
       (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (𝓝 0) := by
-  obtain ⟨C, hC⟩ := h.exists_forall_le
+  obtain ⟨C, hC⟩ := h.bddBelow_range
   have hcomap : comap (fun z : ℝ × ℝ ↦ |z.1|) atTop = comap Prod.fst (cocompact ℝ) := by
     rw [cocompact_eq_atBot_atTop, ← comap_abs_atTop, comap_comap, Function.comp_def]
   rw [hcomap]
   have hv := CylinderSobolev.tendsto_continuousValue_comap_fst_cocompact hp hpt ζ
   refine squeeze_zero_norm (fun z ↦ ?_) (by simpa using hv.norm.const_mul (Real.exp (-C)))
   rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
-  exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (neg_le_neg (hC z.1))) (norm_nonneg _)
-
-namespace CylinderFrame
-
-variable {i : Fin (x.domain.length + 1)} (Φ : x.CylinderFrame i F)
-
-/-- **A field with coordinates tending to zero tends to the zero section.** Let the frame `Φ` tend
-in `C¹`, along a filter `l` on `s` and on each vector, to a loop of unitary frames `ψ` along a
-loop `γ`. If `v : ℝ × ℝ → F` has period one in `t` and tends to `0` along `l ×ˢ ⊤`, then the
-vector field `z ↦ Φ z (v z)` along the cylinder tends to the zero section of `TM` along
-`l ×ˢ ⊤`. This is the converse of `CylinderFrame.tendsto_toEquiv_symm_apply_prod_top`. -/
-theorem tendsto_totalSpace_mk_apply_prod_top {l : Filter ℝ}
-    {J : SmoothAlmostComplexStructure I M} {γ : ℝ → M} {ψ : ℝ → F →L[ℝ] E}
-    (hψ : IsUnitaryLoopFrame «ω» J γ ψ)
-    (hl : ∀ a, TendstoLoopC1 I.tangent
-      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z a⟩ : TangentBundle I M))
-      (fun t ↦ ⟨γ t, ψ t a⟩) l)
-    {v : ℝ × ℝ → F} (hv : Tendsto v (l ×ˢ ⊤) (𝓝 0))
-    (hper : ∀ z : ℝ × ℝ, v (z.1, z.2 + 1) = v z) :
-    Tendsto (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z (v z)⟩ : TangentBundle I M))
-      (l ×ˢ ⊤) (𝓝ˢ (range (Bundle.zeroSection E (TangentSpace I)))) := by
-  have := Φ.finiteDimensional
-  refine Function.Periodic.tendsto_prod_top_of_forall_mem_Icc one_pos (fun z ↦ ?_)
-    fun t₀ _ ↦ ?_
-  · simp only [apply_add_one, hper]
-    exact Bundle.TotalSpace.ext (congrArg x.u (x.domain.cylinderPoint_add_one i z.1 z.2)) HEq.rfl
-  -- Near `(s, t₀)`, the vectors `Φ z w` tend to `ψ t₀ w` jointly in `w` and `z`.
-  have h := (Bundle.tendsto_prod_mk_apply_of_forall_tendsto (F := E) (E := TangentSpace I)
-    (b := fun z : ℝ × ℝ ↦ x.u (x.domain.cylinderPoint i z)) (A := fun z ↦ Φ z) (A₀ := ψ t₀)
-    (fun a ↦ (hl a).tendsto (t₀ := t₀) (hψ.continuous a).continuousAt) 0).comp
-    ((hv.mono_left (prod_mono le_rfl le_top)).prodMk tendsto_id)
-  exact h.mono_right (nhds_le_nhdsSet
-    ⟨γ t₀, congrArg (Bundle.TotalSpace.mk' E (γ t₀)) (ψ t₀).map_zero.symm⟩)
-
-/-- **A field with coordinates tending to zero at both ends tends to the zero section.** If
-`v : ℝ × ℝ → F` has period one in `t` and tends to `0` as `|s| → ∞`, then the vector field
-`z ↦ Φ z (v z)` along the cylinder tends to the zero section of `TM` as `|s| → ∞`. This is the
-converse of `CylinderFrame.tendsto_toEquiv_symm_apply_zero`. -/
-theorem tendsto_totalSpace_mk_apply_zero {v : ℝ × ℝ → F}
-    (hv : Tendsto v (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (𝓝 0))
-    (hper : ∀ z : ℝ × ℝ, v (z.1, z.2 + 1) = v z) :
-    Tendsto (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z (v z)⟩ : TangentBundle I M))
-      (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop)
-      (𝓝ˢ (range (Bundle.zeroSection E (TangentSpace I)))) := by
-  rw [comap_abs_fst_atTop] at hv ⊢
-  exact (Φ.tendsto_totalSpace_mk_apply_prod_top Φ.isUnitaryLoopFrame_limitFrameAtBot
-      Φ.tendstoLoopC1_limitFrameAtBot (hv.mono_left le_sup_left) hper).sup
-    (Φ.tendsto_totalSpace_mk_apply_prod_top Φ.isUnitaryLoopFrame_limitFrameAtTop
-      Φ.tendstoLoopC1_limitFrameAtTop (hv.mono_left le_sup_right) hper)
-
-end CylinderFrame
+  exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (neg_le_neg (hC ⟨z.1, rfl⟩)))
+    (norm_nonneg _)
 
 /-- **Sections of the weighted space tend to the zero section at the ends.** For an admissible
 weight `κ` and `2 < p < ∞`, for every `ζ ∈ W1p F p`, the vector field
@@ -249,11 +161,9 @@ theorem contDiff_continuousValue_of_sobolevL_fst_ae_eq {δ : ℝ} (hκ : IsAdmis
     rw [sobolevL_apply, hQ]
   -- The term of finite rank, read in the frame and weighted, is smooth.
   have hk : ContDiff ℝ ∞ fun z : ℝ × ℝ ↦
-      Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderFiniteTerm w i z Q) := by
-    simp only [(Φ i).inverse_apply]
-    exact (Real.contDiff_exp.comp (hκ.contDiff.comp contDiff_fst)).smul
-      ((Φ i).contDiff_toEquiv_symm_apply le_rfl
-        (x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q))
+      Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderFiniteTerm w i z Q) :=
+    (Φ i).contDiff_exp_smul_inverse hκ.contDiff
+      (x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q)
   refine CylinderSobolev.contDiff_continuousValue_of_jetOperator_ae_eq Fact.out hp (ℓ := ⊤)
     le_top ((hκ.contDiff_weightedCoeff i).clm_comp contDiff_const)
     ((Φ i).weightedCoeff_add_one κ) ((Φ i).weightedCoeff_apply_zero_fst κ)
@@ -285,21 +195,12 @@ theorem contMDiff_weightedEvalL_of_sobolevL_fst_ae_eq {δ : ℝ} (hκ : IsAdmiss
     ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
       (⟨x.u (x.domain.cylinderPoint i z), (Φ i).weightedEvalL κ p z (u.val.1 i)⟩ :
         TangentBundle I M) := by
-  have hg : ContDiff ℝ ∞ fun z : ℝ × ℝ ↦ Real.exp (κ z.1) • (Φ i z).inverse (η z) := by
-    have heq : (fun z : ℝ × ℝ ↦ Real.exp (κ z.1) • (Φ i z).inverse (η z)) =
-        fun z ↦ Real.exp (κ z.1) • ((Φ i).toEquiv z).symm (η z) :=
-      funext fun z ↦ congrArg _ ((Φ i).inverse_apply z (η z))
-    rw [heq]
-    exact (Real.contDiff_exp.comp (hκ.contDiff.comp contDiff_fst)).smul
-      ((Φ i).contDiff_toEquiv_symm_apply le_rfl hη)
-  have hξ := contDiff_continuousValue_of_sobolevL_fst_ae_eq w hf hκ hp u i hg
+  have hξ := contDiff_continuousValue_of_sobolevL_fst_ae_eq w hf hκ hp u i
+    ((Φ i).contDiff_exp_smul_inverse hκ.contDiff hη)
     (fun s t ↦ by rw [CylinderFrame.apply_add_one, hηper (s, t)]) hu
-  refine ((Φ i).contMDiff_totalSpace_mk_toEquiv_apply.comp (contMDiff_id.prodMk
-      ((Real.contDiff_exp.comp (hκ.contDiff.comp contDiff_fst).neg).smul hξ).contMDiff)).congr
-    fun z ↦ ?_
-  rw [Function.comp_apply, CylinderFrame.toEquiv_apply, x.cylinderMap_apply,
-    CylinderFrame.weightedEvalL_apply]
-  simp only [id_eq, Function.comp_apply, Pi.smul_apply']
+  simp only [CylinderFrame.weightedEvalL_apply]
+  exact (Φ i).contMDiff_totalSpace_mk_apply
+    ((Real.contDiff_exp.comp (hκ.contDiff.comp contDiff_fst).neg).smul hξ)
 
 end ThickenedTrajectory
 

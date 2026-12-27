@@ -135,6 +135,7 @@ two pieces on each cylinder and on each sphere.
   bounded derivative, so that `CylinderFrame.memLp_weightedCoeff` applies to it: the weighted
   coefficient field is essentially bounded, and `weightedOperatorL` acts pointwise
   (`CylinderFrame.coeFn_weightedOperatorL`).
+* `ThickenedTrajectory.IsAdmissibleWeight.bddBelow_range`: an admissible weight is bounded below.
 * `ThickenedTrajectory.Variation.cylinderVariation_mem_W1p`: for an admissible weight, a variation
   whose cylinder linearization vanishes near the ends has, on each cylinder, its reading in the
   frame times `e^{κ}` in `W1p F p`, for `1 ≤ p < ∞`. Near the ends the operator of
@@ -462,6 +463,17 @@ theorem IsAdmissibleWeight.exists_norm_deriv_le {Φ : ∀ i, x.CylinderFrame i F
   exact exists_forall_norm_le_of_eventually_eq (h.contDiff.continuous_deriv (by simp))
     (eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩)
     (eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩)
+
+/-- **An admissible weight is bounded below**: `-κ` has slope `-δ ≤ 0` near `+∞` and `δ ≥ 0` near
+`-∞`, so `exists_le_mul_abs_add_of_deriv_le` bounds it above by a constant. -/
+theorem IsAdmissibleWeight.bddBelow_range {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ}
+    (h : IsAdmissibleWeight Φ κ δ) : BddBelow (range κ) := by
+  obtain ⟨R, hR⟩ := h.exists_deriv_eq
+  obtain ⟨c, hc⟩ := exists_le_mul_abs_add_of_deriv_le (R := R)
+    (h.contDiff.differentiable (by simp)).neg le_rfl
+    (fun s hs ↦ by simp [deriv.neg, (hR s).1 hs, h.pos.le])
+    (fun s hs ↦ by simp [deriv.neg, (hR s).2 hs, h.pos.le])
+  exact ⟨-c, forall_mem_range.2 fun s ↦ by linarith [hc s, zero_mul |s|, Pi.neg_apply κ s]⟩
 
 /-- The derivative of an admissible weight of rate `δ` tends to `δ` at `+∞`. -/
 theorem IsAdmissibleWeight.tendsto_deriv_atTop {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
