@@ -384,7 +384,16 @@ Hamiltonian has only contractible one-periodic orbits.
       smoothly on the base point and the marks jointly, and near each
       nodal fibre a smooth chart of the base by the stratum and one
       gluing parameter per node, over which the curve is the standard
-      smoothing of the node. The smoothness off the flag points of the
+      smoothing of the node; and regluings (`CurveChart.Regluing`):
+      near each fibre, for Möbius coordinates at the branches of its
+      nodes, the curve made from it by moving the nodes along their
+      branches, smoothing them as `z w = τ` in those coordinates and
+      moving the auxiliary marks has a point of the base and an
+      identification with the fibre over it, continuous in all
+      parameters, nodes included, smooth in the marks off the necks, and
+      an unfolding when nothing is moved or smoothed. The chart points of
+      the glued trajectories (`Gluing/ChartPoint.lean`) are read from
+      them. The smoothness off the flag points of the
       lift of each fibre's normalization (`CurveChart.normalizationLift`)
       is not part of it, since every chart has it
       (`CurveChart.contMDiffAt_normalizationLift`).
@@ -412,7 +421,21 @@ Hamiltonian has only contractible one-periodic orbits.
       `genusZeroChart_fibreIso_perm`,
       `surjective_classify_genusZeroChart` and
       `isGluingChart_genusZeroChart` of *Stable curves*, with
-      `CurveChart.IsGluingChart.hasUnfoldings` for `HasUnfoldings`. The
+      `CurveChart.IsGluingChart.hasUnfoldings` for `HasUnfoldings`.
+      For the regluings, Pardon [Pardon2016] (Appendix C, §C.1, the
+      linear map λ) takes the point of the chart of a glued curve, and
+      its identification with the fibre, from the universal property of
+      the universal curve; McDuff–Salamon [McDuffSalamon2012],
+      Appendix D, describe that curve by cross ratios, and Robbin–Salamon
+      [RobbinSalamon2006], Theorems 5.4–5.6, give the universal property
+      in the analytic model. *Stable curves* proves it in coordinates
+      instead (decisions 15 and 16 of `design/stable-curves.md`):
+      plumbing spheres in Möbius coordinates gives a sphere with
+      explicit coordinates, so the cross ratios of the marks of the
+      plumbed curve are rational functions of the node positions, the
+      gluing parameters and the positions of the marks, with denominators
+      that do not vanish near the fibre, and they give the point of
+      $\overline{\mathcal M}_{0,2+r}$ and the map to its fibre. The
       data of the index set are then Pardon's data of Definition 10.3.1,
       so the index set is his.
     - **Why a condition on the charts here.** *Gromov–Witten atlas*
