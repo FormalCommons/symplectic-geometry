@@ -196,7 +196,7 @@ theorem exists_pos_dist_spherePinchFinset_lt [CompactSpace X] (h : TauCeti.IsEqu
 equiconnecting map of `X` on `W`, `e : X → F` a continuous injective map into a metric space, `V`
 a map from the Riemann sphere to `X`, and `z i`, `i ∈ s`, finitely many points of `ℂ`. For every
 `ε' > 0` there are `ρ > 0` and `ε > 0` with the following property. Take radii with
-`0 ≤ ρ₁ i < ρ₂ i ≤ ρ` and pairwise disjoint closed discs `closedBall (z i) (ρ₂ i)`, and a map `w`
+`ρ₁ i < ρ₂ i ≤ ρ` and pairwise disjoint closed discs `closedBall (z i) (ρ₂ i)`, and a map `w`
 with `dist (e (w y)) (e (V y)) < ε` on the annuli `ρ₁ i ≤ ‖y - z i‖ ≤ ρ₂ i`. Then `w` is `W`-close
 to `V (z i)` on these annuli, and the outer piece of `w` pinched towards `V (z i)` on them
 (`SymplecticGeometry.spherePinchFinset`) and cut along their middle circles
@@ -206,7 +206,7 @@ that lies in one of the closed discs `closedBall (z i) (ρ₂ i)` or where
 theorem exists_pos_dist_sphereCutOuterFinset_spherePinchFinset_lt [CompactSpace X]
     (h : TauCeti.IsEquiconnecting W l) (he : Continuous e) (he' : Function.Injective e)
     (V : C(OnePoint ℂ, X)) (z : ι → ℂ) (s : Finset ι) {ε' : ℝ} (hε' : 0 < ε') :
-    ∃ ρ > 0, ∃ ε > 0, ∀ (ρ₁ ρ₂ : ι → ℝ) (hρ : ∀ i ∈ s, 0 ≤ ρ₁ i ∧ ρ₁ i < ρ₂ i ∧ ρ₂ i ≤ ρ)
+    ∃ ρ > 0, ∃ ε > 0, ∀ (ρ₁ ρ₂ : ι → ℝ) (hρ : ∀ i ∈ s, ρ₁ i < ρ₂ i ∧ ρ₂ i ≤ ρ)
       (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i))
       (w : C(OnePoint ℂ, X)),
       (∀ i ∈ s, ∀ y : ℂ, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i →
@@ -218,17 +218,17 @@ theorem exists_pos_dist_sphereCutOuterFinset_spherePinchFinset_lt [CompactSpace 
             (spherePinchFinset h w z ρ₁ ρ₂ (fun i => V (z i)) s hw hd) z
             (fun i => (ρ₁ i + ρ₂ i) / 2) (fun i => V (z i)) s
             (fun _ hi _ hy =>
-              spherePinchFinset_apply_coe_of_mem_sphere h _ hw hd hi (hρ _ hi).2.1 hy)
-            (hd.mono_on fun i hi => closedBall_subset_closedBall (by linarith [(hρ i hi).2.1]))
+              spherePinchFinset_apply_coe_of_mem_sphere h _ hw hd hi (hρ _ hi).1 hy)
+            (hd.mono_on fun i hi => closedBall_subset_closedBall (by linarith [(hρ i hi).1]))
             p)) (e (V p)) < ε' := by
   obtain ⟨ρ, hρ0, ε, hε, hV, H⟩ :=
     exists_pos_dist_spherePinchFinset_lt h he he' V z s (half_pos hε')
   refine ⟨ρ, hρ0, min ε ε', lt_min hε hε', fun ρ₁ ρ₂ hρ hd w hann => ?_⟩
-  obtain ⟨hw, hpin⟩ := H ρ₁ ρ₂ (fun i hi => (hρ i hi).2.2) hd w
+  obtain ⟨hw, hpin⟩ := H ρ₁ ρ₂ (fun i hi => (hρ i hi).2) hd w
     fun i hi y hy₁ hy₂ => (hann i hi y hy₁ hy₂).trans_le (min_le_left _ _)
   refine ⟨hw, fun p hp => ?_⟩
   have hm : ∀ i ∈ s, ρ₁ i ≤ (ρ₁ i + ρ₂ i) / 2 ∧ (ρ₁ i + ρ₂ i) / 2 ≤ ρ₂ i := fun i hi => by
-    constructor <;> linarith [(hρ i hi).2.1]
+    constructor <;> linarith [(hρ i hi).1]
   induction p with
   | infty =>
     rw [sphereCutOuterFinset_apply_infty, spherePinchFinset_apply_infty]
@@ -240,7 +240,7 @@ theorem exists_pos_dist_sphereCutOuterFinset_spherePinchFinset_lt [CompactSpace 
     · obtain ⟨i, hi, hyi⟩ := hb
       rw [sphereCutOuterFinset_apply_coe_of_mem_ball _ _ _ hi hyi, dist_comm]
       exact (hV i hi y ((mem_ball_iff_norm.1 hyi).le.trans ((hm i hi).2.trans
-        (hρ i hi).2.2))).trans (half_lt_self hε')
+        (hρ i hi).2))).trans (half_lt_self hε')
     push Not at hb
     rw [sphereCutOuterFinset_apply_coe_of_notMem_ball _ _ _ hb]
     by_cases hA : ∃ i ∈ s, ‖y - z i‖ ≤ ρ₂ i
@@ -250,7 +250,7 @@ theorem exists_pos_dist_sphereCutOuterFinset_spherePinchFinset_lt [CompactSpace 
       linarith [dist_triangle_right (e (spherePinchFinset h w z ρ₁ ρ₂ (fun i => V (z i)) s hw hd y))
           (e (V y)) (e (V (z i))),
         hpin i hi y hy₂ ((hann i hi y hy₁ hy₂).trans_le (min_le_left _ _)),
-        hV i hi y (hy₂.trans (hρ i hi).2.2)]
+        hV i hi y (hy₂.trans (hρ i hi).2)]
     · push Not at hA
       rw [spherePinchFinset_apply_coe_of_le_or_le h _ hw hd fun i hi => Or.inr (hA i hi).le]
       rcases hp with ⟨i, hi, y', hy', hyy'⟩ | hp
@@ -290,8 +290,8 @@ theorem exists_pos_sphericalClass_sphereCutOuterFinset_spherePinchFinset
     exists_pos_dist_sphereCutOuterFinset_spherePinchFinset_lt h he he' V z s (half_pos hε₀)
   obtain ⟨ρ', hρ'0, ε', hε', -, H'⟩ := exists_pos_dist_spherePinchFinset_lt h he he' V z s hε₀
   refine ⟨min ρ ρ', lt_min hρ0 hρ'0, ε, hε, fun ρ₁ ρ₂ hρ hd w hn => ?_⟩
-  have hρρ : ∀ i ∈ s, 0 ≤ ρ₁ i ∧ ρ₁ i < ρ₂ i ∧ ρ₂ i ≤ ρ := fun i hi =>
-    ⟨(hρ i hi).1, (hρ i hi).2.1, (hρ i hi).2.2.trans (min_le_left _ _)⟩
+  have hρρ : ∀ i ∈ s, ρ₁ i < ρ₂ i ∧ ρ₂ i ≤ ρ := fun i hi =>
+    ⟨(hρ i hi).2.1, (hρ i hi).2.2.trans (min_le_left _ _)⟩
   -- a point of the annulus `i` lies outside the inner discs: the closed discs are disjoint
   have hann : ∀ i ∈ s, ∀ y : ℂ, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i →
       dist (e (w y)) (e (V y)) < ε := by
