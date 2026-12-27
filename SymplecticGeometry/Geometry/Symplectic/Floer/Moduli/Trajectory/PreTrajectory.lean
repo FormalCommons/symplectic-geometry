@@ -549,6 +549,7 @@ theorem mk_cylinderHomotopy (i : Fin (x.domain.length + 1)) :
 /-- At the time `r` and the point `t ∈ [0, 1]` of the circle, the closed-up cylinder is the orbit
 of the negative end at `t` for `r = 0`, that of the positive end for `r = 1`, and the map of the
 cylinder at `(log (r / (1 - r)), t)` otherwise (`SymplecticGeometry.asymptoticLoopMap`). -/
+@[simp]
 theorem cylinderHomotopy_apply_coe (i : Fin (x.domain.length + 1)) (r t : unitInterval) :
     x.cylinderHomotopy i (r, ((t : ℝ) : AddCircle (1 : ℝ))) =
       asymptoticLoopMap (x.cylinderMap i) (x.loop i.castSucc).toLoop (x.loop i.succ).toLoop

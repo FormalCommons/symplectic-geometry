@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Di
 public import SymplecticGeometry.Topology.Homotopy.AsymptoticCylinderClass
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.EndArea
 import TauCeti.Geometry.Symplectic.Hamiltonian.ContractibleAction.NearbyLoops
-import SymplecticGeometry.Topology.UnitInterval
 
 /-!
 # The areas of the ends of an asymptotic cylinder
@@ -172,7 +171,8 @@ theorem exists_mk_eq_symm_ofAsymptotic_min (hT : IsTube Φ R V U w (fun t ↦ x 
     obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
     dsimp only
     rw [AddCircle.ofUnitInterval_apply, mul_one, hA_def, asymptoticHomotopy_apply_coe]
-    rcases unitInterval.eq_zero_or_eq_one_or_mem_Ioo r with rfl | rfl | hr
+    rcases Set.eq_endpoints_or_mem_Ioo_of_mem_Icc (x := r)
+        ⟨unitInterval.nonneg', unitInterval.le_one'⟩ with rfl | rfl | hr
     · rw [asymptoticLoopMap_zero, ContinuousMap.toLoop_apply, mul_one, dist_self]
       exact ⟨hT.mem_addCircle _, hT.pos⟩
     · rw [asymptoticLoopMap_one, ContinuousMap.toLoop_apply, mul_one]

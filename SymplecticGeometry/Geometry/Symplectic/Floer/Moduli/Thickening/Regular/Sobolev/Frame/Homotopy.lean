@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.AsymptoticCylinder
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Symplectic
-import SymplecticGeometry.Topology.UnitInterval
 
 /-!
 # A symplectic frame along a cylinder closed up by its orbits
@@ -160,7 +159,8 @@ theorem homotopyFrame_of_mem_Ioo {r : unitInterval} (hr : (r : ℝ) ∈ Ioo 0 1)
 /-- The frame along the closed-up cylinder takes the same values at `t = 1` and at `t = 0`. -/
 theorem homotopyFrame_one_right (r : unitInterval) (v : F) :
     Φ.homotopyFrame e (r, 1) v = Φ.homotopyFrame e (r, 0) v := by
-  rcases unitInterval.eq_zero_or_eq_one_or_mem_Ioo r with rfl | rfl | hr
+  rcases Set.eq_endpoints_or_mem_Ioo_of_mem_Icc (x := r)
+      ⟨unitInterval.nonneg', unitInterval.le_one'⟩ with rfl | rfl | hr
   · have h := Φ.isUnitaryLoopFrame_limitFrameAtBot.apply_add_one 0
     rw [zero_add] at h
     rw [homotopyFrame_zero_left, homotopyFrame_zero_left]
@@ -241,7 +241,8 @@ theorem isSymplecticFrame_homotopyFrame :
           (fun t ↦ Φ.limitFrameAtBot t) (fun t ↦ Φ.limitFrameAtTop t) z w) =
           imInnerSymplecticForm F v w := by
       obtain ⟨r, t⟩ := z
-      rcases unitInterval.eq_zero_or_eq_one_or_mem_Ioo r with rfl | rfl | hr
+      rcases Set.eq_endpoints_or_mem_Ioo_of_mem_Icc (x := r)
+          ⟨unitInterval.nonneg', unitInterval.le_one'⟩ with rfl | rfl | hr
       · simp only [asymptoticLoopMap_zero]
         exact (ω.eval₂_congr_basePoint ((asymptoticLoopMap_zero t).trans (hγ₀ t)) _ _).trans
           (hB.eval₂_apply_apply t v w)

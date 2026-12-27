@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Homotopy.AsymptoticCylinder
-import SymplecticGeometry.Topology.UnitInterval
 
 /-!
 # The map of the square of a cylinder closed up at its two ends
@@ -82,7 +81,8 @@ theorem asymptoticLoopHomotopy_eq_asymptoticLoopMap [TopologicalSpace Y] {w : �
     (q : unitInterval × unitInterval) :
     TauCeti.asymptoticLoopHomotopy hw hloop h₀ h₁ q = asymptoticLoopMap w γ₀ γ₁ q := by
   obtain ⟨r, t⟩ := q
-  rcases unitInterval.eq_zero_or_eq_one_or_mem_Ioo r with rfl | rfl | hr
+  rcases Set.eq_endpoints_or_mem_Ioo_of_mem_Icc (x := r)
+      ⟨unitInterval.nonneg', unitInterval.le_one'⟩ with rfl | rfl | hr
   · simp
   · simp
   rw [TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo _ _ _ _ hr, asymptoticLoopMap_of_mem_Ioo hr]
