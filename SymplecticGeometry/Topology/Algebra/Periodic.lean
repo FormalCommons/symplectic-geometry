@@ -29,7 +29,8 @@ for every `t ∈ [0, c)`, then it does so for every real `t`. If `f` tends to a 
 `l ×ˢ 𝓝 t` for every `t ∈ [0, c]`, then it tends to `L` along `l ×ˢ ⊤`, uniformly in the second
 coordinate, since `[0, c]` is compact. In the same way, a property of `α × ℝ` that is invariant
 under the shift by `c` in the second coordinate, and holds eventually along `l ×ˢ 𝓝 t` for every
-`t ∈ [0, c]`, holds eventually along `l` at every time.
+`t ∈ [0, c]`, holds eventually along `l` at every time; one that holds at every point whose
+second coordinate lies in `[0, c]` holds everywhere.
 
 ## Main results
 
@@ -37,7 +38,9 @@ under the shift by `c` in the second coordinate, and holds eventually along `l �
 * `Function.Periodic.tendsto_prod_nhds_of_tendsto_prod_nhdsWithin_Icc`: the second.
 * `Function.Periodic.tendsto_prod_nhds_of_forall_mem_Ico`: the third.
 * `Function.Periodic.tendsto_prod_top_of_forall_mem_Icc`: the fourth.
-* `Function.Periodic.eventually_forall_of_forall_mem_Icc`: the last, from which the fourth follows.
+* `Function.Periodic.eventually_forall_of_forall_mem_Icc`: the fifth, from which the fourth
+  follows.
+* `Function.Periodic.forall_of_forall_mem_Icc`: the last.
 -/
 
 public section
@@ -136,6 +139,18 @@ theorem eventually_forall_of_forall_mem_Icc {p : α × ℝ → Prop} {l : Filter
     Periodic.exists_mem_Ico₀ (f := fun t ↦ p (a, t)) (fun t ↦ propext (hp (a, t))) hc t
   rw [he]
   exact hAB (Set.mk_mem_prod ha (subset_of_mem_nhdsSet hB (Set.Ico_subset_Icc_self hy)))
+
+/-- A property that holds over one period holds at every time: let `p : α × ℝ → Prop` be invariant
+under the shift by `c > 0` in its second coordinate. If `p (a, t)` holds for every `a` and every
+`t ∈ [0, c]`, then `p` holds everywhere. -/
+theorem forall_of_forall_mem_Icc {p : α × ℝ → Prop} {c : ℝ} (hc : 0 < c)
+    (hp : ∀ z : α × ℝ, p (z.1, z.2 + c) ↔ p z) (h : ∀ a, ∀ t ∈ Set.Icc 0 c, p (a, t))
+    (z : α × ℝ) : p z := by
+  obtain ⟨a, t⟩ := z
+  obtain ⟨y, hy, he⟩ :=
+    Periodic.exists_mem_Ico₀ (f := fun t ↦ p (a, t)) (fun t ↦ propext (hp (a, t))) hc t
+  rw [show p (a, t) = p (a, y) from he]
+  exact h a y (Set.Ico_subset_Icc_self hy)
 
 /-- Convergence at every time of one period is uniform in time: let `f : α × ℝ → γ` have period
 `c > 0` in its second coordinate. If `f` tends to `L` along `l ×ˢ 𝓝 t` for every `t ∈ [0, c]`,

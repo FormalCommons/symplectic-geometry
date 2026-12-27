@@ -7,9 +7,12 @@ module
 
 public import TauCeti.Analysis.Sobolev.Cylinder.Periodization
 public import TauCeti.Analysis.Sobolev.JetOperator
+public import TauCeti.Analysis.Complex.CauchyRiemann.RoughCoefficients.Weak
 import TauCeti.Analysis.Complex.CauchyRiemann.RoughCoefficients.Estimate
 import TauCeti.MeasureTheory.Integral.Lebesgue.ReProdIm
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Annihilator
+import SymplecticGeometry.Analysis.Sobolev.JetOperator
+import SymplecticGeometry.Topology.Algebra.Periodic
 
 /-!
 # `Lᵠ` annihilators of `∂s + J₀ ∂t + B(s, t)` on the cylinder are square integrable
@@ -28,8 +31,11 @@ is square integrable on the strip.
 * `TauCeti.CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero`: the same for a
   finite-dimensional complex inner product space `F`, a coefficient field `a` on jets with principal
   part `b + i c` and zero-order part `a z ∘ inl`, and the pairing `Re ⟪·, ·⟫`.
-* `SymplecticGeometry.norm_le_of_forall_mem_strip_of_periodic`: a map of period one in `t` that is
-  bounded on the strip is bounded by the same constant on the plane.
+* `TauCeti.crFormalAdjoint_adjoint_neg_adjoint_eq_neg_firstOrderJetCoeff`: the formal adjoint of
+  `∂s + J₀ᵀ ∂t - Sᵀ` is `-(∂s + J₀ ∂t + S)`.
+* `TauCeti.CylinderSobolev.exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le`: the local `L²`
+  estimate for weak solutions of `∂s ξ + J₀ᵀ ∂t ξ + S ξ = 0`, with one constant for all continuous
+  `S` with `‖S‖ ≤ K`.
 
 ## Proof
 
@@ -61,40 +67,31 @@ open MeasureTheory Set Filter Complex
 open ContinuousLinearMap (inl)
 open scoped ENNReal NNReal InnerProductSpace
 
-namespace SymplecticGeometry
+namespace TauCeti
 
-/-- A map on the plane of period one in the second coordinate that is bounded by `K` on the strip
-`ℝ × [0, 1]` is bounded by `K` everywhere. -/
-theorem norm_le_of_forall_mem_strip_of_periodic {E : Type*} [Norm E] {f : ℝ × ℝ → E}
-    (hper : ∀ s t, f (s, t + 1) = f (s, t)) {K : ℝ}
-    (hK : ∀ z ∈ (univ : Set ℝ) ×ˢ Icc 0 1, ‖f z‖ ≤ K) (z : ℝ × ℝ) : ‖f z‖ ≤ K := by
-  obtain ⟨s, t⟩ := z
-  obtain ⟨t', ht', heq⟩ :=
-    (show Function.Periodic (fun t ↦ f (s, t)) 1 from hper s).exists_mem_Ico₀ one_pos t
-  rw [show f (s, t) = f (s, t') from heq]
-  exact hK (s, t') ⟨mem_univ _, Ico_subset_Icc_self ht'⟩
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
 
-end SymplecticGeometry
+/-- The formal adjoint of `∂s + J₀ᵀ ∂t - Sᵀ` is `-(∂s + J₀ ∂t + S)`: at every point `w`, it sends
+`φ` to `-firstOrderJetCoeff J₀ (S w)` applied to the jet `(φ w, ∂s φ w, ∂t φ w)`. -/
+theorem crFormalAdjoint_adjoint_neg_adjoint_eq_neg_firstOrderJetCoeff (J₀ : V →L[ℝ] V)
+    (S : ℂ → V →L[ℝ] V) (φ : ℂ → V) (w : ℂ) :
+    crFormalAdjoint (fun _ ↦ ContinuousLinearMap.adjoint J₀)
+        (fderiv ℝ fun _ : ℂ ↦ ContinuousLinearMap.adjoint J₀)
+        (fun w ↦ -ContinuousLinearMap.adjoint (S w)) φ w =
+      -firstOrderJetCoeff J₀ (S w) (φ w, fderiv ℝ φ w 1, fderiv ℝ φ w I) := by
+  simp only [crFormalAdjoint_def, ContinuousLinearMap.adjoint_adjoint, fderiv_const_apply,
+    map_neg, firstOrderJetCoeff_apply, zero_apply,
+    ContinuousLinearMap.toLinearMap_zero, LinearMap.IsSymmetric.zero,
+    LinearMap.IsSymmetric.clm_adjoint_eq, sub_zero, neg_apply, neg_add_rev]
+  abel
+
+end TauCeti
 
 namespace TauCeti.CylinderSobolev
 
 open StripSobolev (jet jet_apply stripMeasure)
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
-
-/-- The formal adjoint of `∂s + J₀ᵀ ∂t - B(· + c)ᵀ` is `-(∂s + J₀ ∂t + B(· + c))`, read on `ℂ`
-through `translateChart c`. -/
-private theorem crFormalAdjoint_eq_neg_firstOrderJetCoeff_translateChart {J₀ : V →L[ℝ] V}
-    {B : ℝ × ℝ → V →L[ℝ] V} (c : ℝ) (φ : ℂ → V) (w : ℂ) :
-    crFormalAdjoint (fun _ ↦ ContinuousLinearMap.adjoint J₀)
-        (fderiv ℝ fun _ : ℂ ↦ ContinuousLinearMap.adjoint J₀)
-        (fun w ↦ -ContinuousLinearMap.adjoint (B (translateChart c w))) φ w =
-      -firstOrderJetCoeff J₀ (B (translateChart c w)) (φ w, fderiv ℝ φ w 1, fderiv ℝ φ w I) := by
-  simp only [crFormalAdjoint_def, ContinuousLinearMap.adjoint_adjoint, fderiv_const_apply,
-    map_neg, firstOrderJetCoeff_apply, zero_apply,
-    ContinuousLinearMap.toLinearMap_zero, LinearMap.IsSymmetric.zero,
-    LinearMap.IsSymmetric.clm_adjoint_eq, sub_zero, neg_apply, neg_add_rev]
-  abel
 
 /-- **The translates of a weak annihilator solve the adjoint equation.** If `g` is locally `Lᵠ`
 and `∫ ⟪g, D ξ⟫ = 0` over the plane for every compactly supported `C²` map `ξ`, where
@@ -131,7 +128,9 @@ private theorem isWeakCRSolution_comp_translateChart_of_continuous {J₀ : V →
         (g ∘ translateChart c) w⟫_ℝ =
       -⟪g (translateChart c w), firstOrderJetCoeff J₀ (B (translateChart c w))
         (jet ψ (translateChart c w))⟫_ℝ := by
-    rw [jet_comp_translateChart_symm, crFormalAdjoint_eq_neg_firstOrderJetCoeff_translateChart,
+    rw [jet_comp_translateChart_symm,
+      crFormalAdjoint_adjoint_neg_adjoint_eq_neg_firstOrderJetCoeff J₀
+        (fun w ↦ B (translateChart c w)),
       inner_neg_left, real_inner_comm, Function.comp_apply]
   simp only [hpt, Pi.zero_apply, inner_zero_right, integral_zero, integral_neg, neg_eq_zero]
   rw [(measurePreserving_translateChart c).integral_comp (translateChart c).measurableEmbedding
@@ -142,7 +141,7 @@ private theorem isWeakCRSolution_comp_translateChart_of_continuous {J₀ : V →
 and `K ≥ 0` there is a constant `C` such that, for every continuous `S : ℂ → (V →L[ℝ] V)` with
 `‖S‖ ≤ K`, every weak solution `ξ ∈ L^q_loc` of `∂s ξ + J₀ᵀ ∂t ξ + S ξ = 0` on `ℂ` satisfies
 `‖ξ‖_{L²(U)} ≤ C ‖ξ‖_{Lᵠ(Ω)}` for `U = [-1, 1] × [0, 1]` and `Ω = (-2, 2) × (-1, 2)`. -/
-private theorem exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le {J₀ : V →L[ℝ] V}
+theorem exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le {J₀ : V →L[ℝ] V}
     (hJ₀ : J₀ * J₀ = -1) {q : ℝ≥0} (hq : 1 < q) (K : ℝ≥0) :
     ∃ C : ℝ≥0, ∀ S : ℂ → V →L[ℝ] V, Continuous S → (∀ w, ‖S w‖ ≤ K) → ∀ ξ : ℂ → V,
       IsWeakCRSolution q ⊤ (fun _ ↦ ContinuousLinearMap.adjoint J₀)
@@ -217,12 +216,9 @@ theorem memLp_two_of_forall_integral_inner_firstOrderJetCoeff_eq_zero_of_norm_le
   have hgη' : g =ᵐ[stripMeasure] η := hgη.trans hη.coeFn_toLp
   have hgq : MemLp g q stripMeasure := hη.ae_eq hgη'.symm
   have hgloc : MemLpLoc q univ g := memLpLoc_univ_of_periodic hgm hgper hq.le hgq
-  have hMc : Continuous fun z : ℝ × ℝ ↦ firstOrderJetCoeff J₀ (B z) := by
-    have hM : (fun z : ℝ × ℝ ↦ firstOrderJetCoeff J₀ (B z)) = fun z ↦
-        firstOrderJetCoeff J₀ 0 + (B z).comp (ContinuousLinearMap.fst ℝ V (V × V)) :=
-      funext fun z ↦ ContinuousLinearMap.ext fun v ↦ by simp [firstOrderJetCoeff_apply]
-    rw [hM]
-    exact continuous_const.add (hB.clm_comp continuous_const)
+  have hMc : Continuous fun z : ℝ × ℝ ↦ firstOrderJetCoeff J₀ (B z) :=
+    continuous_iff_continuousAt.2 fun _ ↦
+      continuousAt_firstOrderJetCoeff continuousAt_const hB.continuousAt
   -- Each translate of `g`, read on `ℂ`, solves the adjoint equation, so the local estimate holds,
   -- with one constant since `B` is bounded by `K` on the plane.
   have hweak := isWeakCRSolution_comp_translateChart_of_continuous hB
@@ -236,7 +232,8 @@ theorem memLp_two_of_forall_integral_inner_firstOrderJetCoeff_eq_zero_of_norm_le
   have hloc (c : ℝ) := hC _
     ((LinearIsometryEquiv.continuous _).comp (hB.comp (translateChart c).continuous)).neg
     (fun w ↦ (norm_neg _).trans_le ((LinearIsometryEquiv.norm_map _ _).trans_le
-      (SymplecticGeometry.norm_le_of_forall_mem_strip_of_periodic hBper hBK _))) _ (hweak c)
+      (Function.Periodic.forall_of_forall_mem_Icc (p := fun z ↦ ‖B z‖ ≤ K) one_pos
+        (fun z ↦ by rw [hBper]) (fun s t ht ↦ hBK (s, t) ⟨mem_univ _, ht⟩) _))) _ (hweak c)
   have hN : ∫⁻ z, ‖g z‖ₑ ^ (q : ℝ) ∂stripMeasure ≠ ∞ := by
     rw [← eLpNorm_nnreal_pow_eq_lintegral hq0 hgm.aestronglyMeasurable]
     exact ENNReal.rpow_ne_top_of_nonneg (by positivity) hgq.eLpNorm_ne_top
@@ -273,11 +270,8 @@ theorem memLp_two_of_forall_integral_re_inner_jet_eq_zero {F : Type*} [NormedAdd
   have hJ : (I • ContinuousLinearMap.id ℝ F) * (I • ContinuousLinearMap.id ℝ F) = -1 :=
     ContinuousLinearMap.ext fun v ↦ by simp [smul_smul]
   have hcoeff (z : ℝ × ℝ) : a z = firstOrderJetCoeff (I • ContinuousLinearMap.id ℝ F)
-      ((a z).comp (inl ℝ F (F × F))) := ContinuousLinearMap.ext fun ⟨v₀, v₁, v₂⟩ ↦ by
-    have hv : ((v₀, v₁, v₂) : F × F × F) = (v₀, 0) + (0, v₁, v₂) := by simp
-    rw [firstOrderJetCoeff_apply, hv, map_add, ha]
-    simp
-    abel
+      ((a z).comp (inl ℝ F (F × F))) :=
+    eq_firstOrderJetCoeff_comp_inl fun b c ↦ by simpa using ha z b c
   refine memLp_two_of_forall_integral_inner_firstOrderJetCoeff_eq_zero_of_norm_le hJ hB
     (fun s t ↦ by simp only [hper]) hBK hq hq2 hη fun ξ hξ ↦ ?_
   simp_rw [← hcoeff]
