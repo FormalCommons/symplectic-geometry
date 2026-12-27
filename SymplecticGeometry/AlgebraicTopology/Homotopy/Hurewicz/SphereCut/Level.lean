@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut
+public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut.Basic
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SpherePinch
-import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCutLimit
+import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut.Limit
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereRescale
 import SymplecticGeometry.Topology.Compactification.OnePoint.Affine
 import SymplecticGeometry.Topology.Homotopy.Equiconnecting

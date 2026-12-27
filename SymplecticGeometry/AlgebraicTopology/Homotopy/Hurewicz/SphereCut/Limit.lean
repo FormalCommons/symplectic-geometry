@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut
+public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut.Basic
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SpherePinch
 import SymplecticGeometry.Topology.Homotopy.Equiconnecting
 import SymplecticGeometry.Topology.UniformSpace.Compact
