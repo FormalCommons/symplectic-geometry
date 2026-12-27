@@ -31,7 +31,8 @@ distance at most `r + b` from the identity, so on a proper space it is a proper 
 by fixing `∞`, to a continuous self-map `SymplecticGeometry.onePointAnnulusCollapse` of
 `OnePoint E`. The straight-line homotopy to the identity also stays at bounded distance from the
 identity, so it extends as well (`OnePoint.homotopic_of_isProperMap`), and the extension is
-homotopic to the identity (`SymplecticGeometry.homotopic_onePointAnnulusCollapse`).
+homotopic to the identity relative to `{∞}`
+(`SymplecticGeometry.homotopic_onePointAnnulusCollapse`).
 
 For `E = ℂ`, this map of the Riemann sphere `OnePoint ℂ` turns a map that is constant on the
 circle `sphere z r` into a homotopic one that is constant on a whole closed annulus around it.
@@ -90,7 +91,7 @@ theorem annulusCollapseRadius_of_ge (ha : 0 < a) (hr : 0 ≤ r) (hab : a ≤ b) 
   rw [annulusCollapseRadius_def, min_eq_right h, max_eq_left (by linarith)]
   ring
 
-theorem monotone_annulusCollapseRadius (ha : 0 < a) (hr : 0 ≤ r) :
+theorem monotone_annulusCollapseRadius (ha : 0 ≤ a) (hr : 0 ≤ r) :
     Monotone (annulusCollapseRadius a r b) := fun s t hst ↦ by
   rw [annulusCollapseRadius_def, annulusCollapseRadius_def]
   gcongr
@@ -105,16 +106,16 @@ theorem strictMonoOn_annulusCollapseRadius_Ici (ha : 0 < a) (hr : 0 ≤ r) (hab 
   rw [annulusCollapseRadius_of_ge ha hr hab hs, annulusCollapseRadius_of_ge ha hr hab ht]
   linarith
 
-theorem annulusCollapseRadius_nonneg (ha : 0 < a) (hr : 0 ≤ r) (ht : 0 ≤ t) :
+theorem annulusCollapseRadius_nonneg (ha : 0 ≤ a) (hr : 0 ≤ r) (ht : 0 ≤ t) :
     0 ≤ annulusCollapseRadius a r b t := by
   rw [annulusCollapseRadius_def]
-  exact add_nonneg (le_min (mul_nonneg (div_nonneg hr ha.le) ht) hr) (le_max_right _ _)
+  exact add_nonneg (le_min (mul_nonneg (div_nonneg hr ha) ht) hr) (le_max_right _ _)
 
 /-- On `[0, ∞)`, the profile stays within `r + b` of the identity. -/
-theorem abs_annulusCollapseRadius_sub_le (ha : 0 < a) (hr : 0 ≤ r) (hb : 0 ≤ b) (ht : 0 ≤ t) :
+theorem abs_annulusCollapseRadius_sub_le (ha : 0 ≤ a) (hr : 0 ≤ r) (hb : 0 ≤ b) (ht : 0 ≤ t) :
     |annulusCollapseRadius a r b t - t| ≤ r + b := by
   rw [annulusCollapseRadius_def, abs_le]
-  have h1 : 0 ≤ min (r / a * t) r := le_min (mul_nonneg (div_nonneg hr ha.le) ht) hr
+  have h1 : 0 ≤ min (r / a * t) r := le_min (mul_nonneg (div_nonneg hr ha) ht) hr
   have h2 : min (r / a * t) r ≤ r := min_le_right _ _
   have h3 : t - b ≤ max (t - b) 0 := le_max_left _ _
   have h4 : max (t - b) 0 ≤ t := max_le (by linarith) ht
@@ -141,7 +142,7 @@ theorem annulusCollapseMap_self (a r b : ℝ) : annulusCollapseMap z a r b z = z
   simp [annulusCollapseMap_def]
 
 /-- The radial map moves `x` to distance `ρ ‖x - z‖` from `z`. -/
-theorem norm_annulusCollapseMap_sub (ha : 0 < a) (hr : 0 ≤ r) (hb : 0 ≤ b) (x : E) :
+theorem norm_annulusCollapseMap_sub (ha : 0 ≤ a) (hr : 0 ≤ r) (hb : 0 ≤ b) (x : E) :
     ‖annulusCollapseMap z a r b x - z‖ = annulusCollapseRadius a r b ‖x - z‖ := by
   rcases eq_or_ne x z with rfl | hx
   · simp [annulusCollapseRadius_zero hr hb]
@@ -151,7 +152,7 @@ theorem norm_annulusCollapseMap_sub (ha : 0 < a) (hr : 0 ≤ r) (hb : 0 ≤ b) (
     div_mul_cancel₀ _ hx']
 
 /-- The radial map stays within distance `r + b` of the identity. -/
-theorem dist_annulusCollapseMap_le (ha : 0 < a) (hr : 0 ≤ r) (hb : 0 ≤ b) (x : E) :
+theorem dist_annulusCollapseMap_le (ha : 0 ≤ a) (hr : 0 ≤ r) (hb : 0 ≤ b) (x : E) :
     dist (annulusCollapseMap z a r b x) x ≤ r + b := by
   rcases eq_or_ne x z with rfl | hx
   · simpa using add_nonneg hr hb
@@ -178,7 +179,7 @@ theorem continuous_annulusCollapseMap (hr : 0 ≤ r) (hb : 0 ≤ b) :
 
 /-- On a proper space, the radial map is proper, since it stays at bounded distance from the
 identity. -/
-theorem isProperMap_annulusCollapseMap [ProperSpace E] (ha : 0 < a) (hr : 0 ≤ r) (hb : 0 ≤ b) :
+theorem isProperMap_annulusCollapseMap [ProperSpace E] (ha : 0 ≤ a) (hr : 0 ≤ r) (hb : 0 ≤ b) :
     IsProperMap (annulusCollapseMap z a r b) :=
   isProperMap_id.of_dist_le (continuous_annulusCollapseMap z hr hb) fun x ↦
     (dist_comm _ _).trans_le (dist_annulusCollapseMap_le z ha hr hb x)
@@ -207,7 +208,7 @@ theorem image_annulusCollapseMap_annulus (ha : 0 < a) (har : a ≤ r) (hrb : r �
   have hr : 0 < r := ha.trans_le har
   refine Subset.antisymm ?_ fun y hy ↦ ⟨y, ?_, annulusCollapseMap_of_mem_sphere z ha har hrb hy⟩
   · rintro _ ⟨x, hx, rfl⟩
-    rw [mem_sphere_iff_norm, norm_annulusCollapseMap_sub z ha hr.le (hr.le.trans hrb),
+    rw [mem_sphere_iff_norm, norm_annulusCollapseMap_sub z ha.le hr.le (hr.le.trans hrb),
       annulusCollapseRadius_of_mem_Icc ha hr.le hx]
   · rw [mem_sphere_iff_norm] at hy
     rw [mem_ofPred_eq]
@@ -218,7 +219,7 @@ theorem image_annulusCollapseMap_annulus (ha : 0 < a) (har : a ≤ r) (hrb : r �
 theorem mapsTo_annulusCollapseMap_ball (ha : 0 < a) (hr : 0 < r) (hab : a ≤ b) :
     MapsTo (annulusCollapseMap z a r b) (ball z a) (ball z r) := fun x hx ↦ by
   rw [mem_ball_iff_norm] at hx ⊢
-  rw [norm_annulusCollapseMap_sub z ha hr.le (ha.le.trans hab),
+  rw [norm_annulusCollapseMap_sub z ha.le hr.le (ha.le.trans hab),
     annulusCollapseRadius_of_le ha hr.le hab hx.le]
   calc r / a * ‖x - z‖ < r / a * a := mul_lt_mul_of_pos_left hx (div_pos hr ha)
     _ = r := div_mul_cancel₀ r ha.ne'
@@ -227,7 +228,7 @@ theorem mapsTo_annulusCollapseMap_ball (ha : 0 < a) (hr : 0 < r) (hab : a ≤ b)
 theorem mapsTo_annulusCollapseMap_compl_closedBall (ha : 0 < a) (hr : 0 ≤ r) (hab : a ≤ b) :
     MapsTo (annulusCollapseMap z a r b) (closedBall z b)ᶜ (closedBall z r)ᶜ := fun x hx ↦ by
   simp only [mem_compl_iff, mem_closedBall_iff_norm, not_le] at hx ⊢
-  rw [norm_annulusCollapseMap_sub z ha hr (ha.le.trans hab),
+  rw [norm_annulusCollapseMap_sub z ha.le hr (ha.le.trans hab),
     annulusCollapseRadius_of_ge ha hr hab hx.le]
   linarith
 
@@ -237,12 +238,12 @@ variable [ProperSpace E]
 
 /-- The collapse of the closed annulus `a ≤ ‖x - z‖ ≤ b` onto `sphere z r`, as a continuous
 self-map of `OnePoint E` that is `annulusCollapseMap z a r b` on `E` and fixes `∞`. -/
-noncomputable def onePointAnnulusCollapse (ha : 0 < a) (hr : 0 ≤ r) (hb : 0 ≤ b) :
+noncomputable def onePointAnnulusCollapse (ha : 0 ≤ a) (hr : 0 ≤ r) (hb : 0 ≤ b) :
     C(OnePoint E, OnePoint E) :=
   ⟨OnePoint.map (annulusCollapseMap z a r b),
     TauCeti.continuous_onePointMap_of_isProperMap (isProperMap_annulusCollapseMap z ha hr hb)⟩
 
-variable (ha : 0 < a) (hr : 0 ≤ r) (hb : 0 ≤ b)
+variable (ha : 0 ≤ a) (hr : 0 ≤ r) (hb : 0 ≤ b)
 
 theorem coe_onePointAnnulusCollapse :
     ⇑(onePointAnnulusCollapse z ha hr hb) = OnePoint.map (annulusCollapseMap z a r b) :=
@@ -258,9 +259,9 @@ theorem onePointAnnulusCollapse_infty : onePointAnnulusCollapse z ha hr hb ∞ =
   simp [coe_onePointAnnulusCollapse]
 
 /-- The collapse of an annulus onto a circle in `OnePoint E` is homotopic to the identity,
-through the straight-line homotopy on `E`, fixing `∞`. -/
+relative to `{∞}`, through the straight-line homotopy on `E`. -/
 theorem homotopic_onePointAnnulusCollapse :
-    (onePointAnnulusCollapse z ha hr hb).Homotopic (ContinuousMap.id _) := by
+    (onePointAnnulusCollapse z ha hr hb).HomotopicRel (ContinuousMap.id _) {∞} := by
   set F : I × E → E := fun p ↦ p.2 + (p.1 : ℝ) • (annulusCollapseMap z a r b p.2 - p.2) with hFdef
   have hFc : Continuous F := by
     have := continuous_annulusCollapseMap z (a := a) hr hb
