@@ -141,6 +141,9 @@ unit of `f₁`, once the identifications of pushforwards along the two squares a
 * `TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app`: the
   same on sections over an open of `Y`, with the identifications
   `TopCat.Sheaf.pushforwardObjObjIso` of the sections of the two pushforwards written out.
+* `pullback_map_pullbackPushforwardAdjunction_unit_app_comp_pullbackPushforwardBaseChange_app`, in
+  `TopCat.Sheaf`: the pullback along `f` of the unit of `i`, followed by the base change morphism,
+  is the unit of `i'` followed by the pushforward of `TopCat.Sheaf.pullbackCompIsoOfComm`.
 * `TopologicalSpace.Opens.pullbackPushforwardBaseChange`: the base change morphism of the square
   `TopologicalSpace.Opens.ofHomRestrictPreimage_comp_inclusion'`, formed by the restriction of `f`
   over an open `V` and the inclusions of `V` and `f⁻¹ V`.
@@ -262,6 +265,44 @@ theorem homEquiv_map_comp_pullbackPushforwardBaseChange_app_comp (h : f' ≫ i =
   rw [Category.assoc, Category.assoc, ← pushforwardCompPushforwardIso_hom_naturality_assoc,
     Adjunction.homEquiv_unit,
     Functor.map_comp, Category.assoc, Category.assoc]
+
+/-- The base change morphism `f^* i_* ⟶ i'_* f'^*` of a commutative square `f' ≫ i = i' ≫ f`
+and the units of the adjunctions `i^* ⊣ i_*` and `i'^* ⊣ i'_*`: for a sheaf `G` on `Y`, the
+pullback along `f` of the unit `G ⟶ i_* i^* G`, followed by the base change morphism at `i^* G`,
+is the unit `f^* G ⟶ i'_* i'^* f^* G`, followed by the pushforward along `i'` of the
+identification `i'^* f^* G ≅ f'^* i^* G` of `TopCat.Sheaf.pullbackCompIsoOfComm`. -}
+@[reassoc]
+theorem pullback_map_pullbackPushforwardAdjunction_unit_app_comp_pullbackPushforwardBaseChange_app
+    (h : f' ≫ i = i' ≫ f) (G : Y.Sheaf A) :
+    (pullback A f).map ((pullbackPushforwardAdjunction A i).unit.app G) ≫
+        (pullbackPushforwardBaseChange A h).app ((pullback A i).obj G) =
+      (pullbackPushforwardAdjunction A i').unit.app ((pullback A f).obj G) ≫
+        (pushforward A i').map ((pullbackCompIsoOfComm A h.symm).hom.app G) := by
+  -- compare the adjoint transposes under `f^* ⊣ f_*`, on sections, where both sides send a section
+  -- of `G` to its image under two units, restricted to the same open
+  apply ((pullbackPushforwardAdjunction A f).homEquiv _ _).injective
+  rw [Adjunction.homEquiv_naturality_left]
+  -- `erw`: the target of the base change morphism is written as the image of a composite functor
+  erw [homEquiv_pullbackPushforwardBaseChange_app]
+  rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_unit]
+  ext ⟨U⟩ : 3
+  rw [← cancel_mono ((pushforwardObjObjIso f ((pushforward A i').obj _) U).hom ≫
+    (pushforwardObjObjIso i' _ ((Opens.map f).obj U)).hom)]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc]
+  rw [pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom]
+  -- `erw`: the sections of the pushforwards are those of the sheaves only by unfolding, and one
+  -- sheaf is written `(𝟭 _).obj G`
+  erw [pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
+    pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom_assoc]
+  refine ConcreteCategory.hom_ext _ _ fun t ↦ ?_
+  simp only [ConcreteCategory.comp_apply]
+  exact (pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply h.symm G U t).symm
 
 /-- On underlying presheaves: the unit `i_* G ⟶ f_* f^* i_* G` followed by the pushforward along
 `f` of the base change morphism at `G` is the pushforward along `i` of the unit
