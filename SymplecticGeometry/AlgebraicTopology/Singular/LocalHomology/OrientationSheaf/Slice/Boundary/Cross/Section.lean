@@ -159,15 +159,13 @@ theorem germ_orientationSheaf_eq_productChartWithBoundaryCross
   have hS : φ.symm '' L ⊆ K' := by
     rintro _ ⟨⟨w, z⟩, ⟨hw, rfl⟩, rfl⟩
     exact ⟨(w, y), ⟨hw, hyK⟩, (hφsymm w).symm⟩
-  have hSint : ∀ p ∈ φ.symm '' L, p ∈ (f.halfSpaceModelWithCorners hf).interior T := by
+  have hSP : Disjoint (φ.symm '' L) (K'ᶜ ∪ (f.halfSpaceModelWithCorners hf).boundary T) := by
+    refine disjoint_left.2 ?_
     rintro _ ⟨⟨w, z⟩, ⟨hw, rfl⟩, rfl⟩
     rw [hφsymm]
-    exact (he.productChartWithBoundary_mem_interior_iff (p := (w, y)) (hDK ⟨hw, hyK⟩)).2 hyT
-  have hSB : Disjoint (φ.symm '' L) ((f.halfSpaceModelWithCorners hf).boundary T) :=
-    disjoint_left.2 fun p hp ↦
-      disjoint_left.1 (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary (hSint p hp)
-  have hSP : Disjoint (φ.symm '' L) (K'ᶜ ∪ (f.halfSpaceModelWithCorners hf).boundary T) :=
-    disjoint_left.2 fun p hp hP ↦ hP.elim (· (hS hp)) (disjoint_left.1 hSB hp)
+    exact productChartWithBoundary_apply_notMem_compl_image_union_boundary h he hDK hw hyK
+      (h.notMem_boundary_of_coe_mem_interior hyT)
+  have hSB := hSP.mono_right (subset_union_right (s := K'ᶜ))
   have hyS : (y : T) ∈ φ.symm '' L :=
     ⟨(0, ψ y), ⟨mem_closedBall_self hr, rfl⟩, (hφsymm 0).trans hΨ0⟩
   have hxS : x.val ∈ φ.symm '' L := ⟨(v, ψ y), ⟨hv, rfl⟩, (hφsymm v).trans hxv⟩
