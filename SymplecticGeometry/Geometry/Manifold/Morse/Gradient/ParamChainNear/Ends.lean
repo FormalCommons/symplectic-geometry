@@ -285,7 +285,7 @@ theorem exists_homeomorph_brokenEndChains_eventually_exists_chainLevelPoints_eq
       ∃ ht : ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).IsGluingTower x S₀
         w ρ₀' r' T' Γ' n b S G P A m μ γ h T₀,
       Γ' 0 = ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).baseDisc ∧
-      IsCompact S₀ ∧ y₀ ∈ S₀ ∧ S₀ ⊆ closedBall 0 (D.r 0) ∧ (bs = true → S₀ = {y₀}) ∧
+      IsCompact S₀ ∧ S₀ ⊆ closedBall 0 (D.r 0) ∧ (bs = true → S₀ = {y₀}) ∧
       (bs = false → S₀ ⊆ {y | y - y₀ ∈ H₀} ∧ S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀) ∧
       (∀ y ∈ S₀, ι y ∈ S ∧ ∀ v ∈ closedBall (0 : (D.B n).unstable) (r' n),
         (P (0, ι y, v)).1 = negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, 0)) ∧
@@ -293,7 +293,7 @@ theorem exists_homeomorph_brokenEndChains_eventually_exists_chainLevelPoints_eq
         (∀ j : Fin n, ((P (0, ι y, v)).2.2 j.castSucc).2 = w j) ∧
         ((P (0, ι y, v)).2.2 (Fin.last n)).2 = (D.B n).read (0, v)) ∧
       (∀ j ≤ n, (D.B j).StableSetOnFactor (r' j) ∧ (D.B j).UnstableSetOnFactor (r' j)) ∧
-      0 < a ∧ IsCompact S ∧ IsCompact K ∧
+      0 < a ∧ IsCompact S ∧
       ∃ e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) ≃ₜ
           ({ D with ρ₀ := ρ₀', r := r', T := T' } : BoxChainData g hf).brokenEndChains G bs
             be a K,
@@ -327,9 +327,9 @@ theorem exists_homeomorph_brokenEndChains_eventually_exists_chainLevelPoints_eq
             ∃ q, D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
               (f (cond bs (D.c 1) xs)) = u) := by
   obtain ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, _, S, ι, b, G, P, X, _, A, m, μ, γ, h, T₀, a, K, hρ₁,
-      hρ₁le, ht, hΓ', hS₀c, hy₀S₀, hS₀r, hS₀t, hS₀f, hbr, hfac, ha, hSc, hKc, hK0, hKz, e, he,
-      heq⟩ :=
+      hρ₁le, ht, hΓ', hS₀c, hS₀r, hS₀t, hS₀f, hbr, hfac, ha, hSc, hK0, hKz, e, he, heq⟩ :=
     D.exists_homeomorph_brokenEndChains_isBrokenChainRecord hMS bs be hk hD hdense hlv
+  have hy₀S₀ : y₀ ∈ S₀ := mem_of_eq_singleton_of_mem_nhdsWithin (by simp) hS₀t (hS₀f · |>.2)
   have hρ₁' : ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).ρ₀ 0 = ρ₁ :=
     Function.update_self 0 ρ₁ D.ρ₀
   have hnd' : ∀ j ≤ n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1)) := by
@@ -362,7 +362,7 @@ theorem exists_homeomorph_brokenEndChains_eventually_exists_chainLevelPoints_eq
     simpa only [chainLevelPoints_eq_of_c_eq (D := D)
       (D' := { D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ }) rfl] using hnb
   refine ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S, ι, b, G, P, X, inferInstance, A, m, μ,
-    γ, h, T₀, a, K, hρ₁, hρ₁le, ht, hΓ', hS₀c, hy₀S₀, hS₀r, hS₀t, hS₀f, hbr, hfac, ha, hSc, hKc,
+    γ, h, T₀, a, K, hρ₁, hρ₁le, ht, hΓ', hS₀c, hS₀r, hS₀t, hS₀f, hbr, hfac, ha, hSc,
     e, he, heq, fun hbe ↦ ⟨(hK0 hbe).1, (hK0 hbe).2,
       hnbhd 0 (he.subset_closedBall (by rw [(hK0 hbe).1]; exact mem_singleton _)) (hK0 hbe).2
         (fun _ ↦ rfl) fun h ↦ by simp [hbe] at h⟩, fun hbe ↦ ?_⟩

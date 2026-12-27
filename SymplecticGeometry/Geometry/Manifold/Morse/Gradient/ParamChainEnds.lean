@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainInduction
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMaximum
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainMinimum
-import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The gluing through several boxes: the chains of the ends of a broken trajectory
@@ -91,6 +90,29 @@ variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   [CompactSpace M] [T2Space M]
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ}
+
+/-- A set that is `{x}` when `b` is true, and a neighbourhood of `x` within a set `t ∋ x` when `b`
+is false, contains `x`. The base sets of `BoxChainData.exists_homeomorph_brokenEndChains` have
+this form. -/
+theorem mem_of_eq_singleton_of_mem_nhdsWithin {X : Type*} [TopologicalSpace X] {b : Bool}
+    {s t : Set X} {x : X} (hx : x ∈ t) (hs : b = true → s = {x}) (ht : b = false → s ∈ 𝓝[t] x) :
+    x ∈ s := by
+  cases b with
+  | true => rw [hs rfl]; rfl
+  | false => exact mem_of_mem_nhdsWithin hx (ht rfl)
+
+/-- For a subspace `H` of `ker P`, the slice `{v | ι (v - z₀) ∈ H}` of the unstable space of a
+box, `ι` the identification `unstableEquivKer` of the unstable space with `ker P`, cut to a
+closed ball about `z₀`, is compact. The sets `K` of last free coordinates at a minimum in
+`BoxChainData.exists_homeomorph_brokenEndChains` have this form. -/
+theorem NegGradientBoxChart.isCompact_setOf_unstableEquivKer_sub_mem_inter_closedBall
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
+    (H : Submodule ℝ (LinearMap.ker (B.P : E →ₗ[ℝ] E))) (z₀ : B.unstable) (ε : ℝ) :
+    IsCompact ({v | B.unstableEquivKer (v - z₀) ∈ H} ∩ closedBall z₀ ε) :=
+  (isCompact_closedBall z₀ ε).inter_left
+    (H.isClosed_of_finiteDimensional.preimage
+      (B.unstableEquivKer.continuous.comp (continuous_sub_right z₀)))
 
 namespace BoxChainData
 
@@ -318,7 +340,7 @@ theorem IsGluingTower.exists_isCompact_forall_snd_last_mem_stableSet_and_eq_zero
       (min_le_right _ _).trans (min_le_right _ _)
     refine ⟨{v | (D.B n).unstableEquivKer (v - z₀) ∈ H} ∩ closedBall z₀ (min εK η),
       min δK (min δ₁ (Real.exp (-T₀))), lt_min hδK (lt_min hδ₁ (Real.exp_pos _)), hδ,
-      (isCompact_closedBall z₀ _).inter_left (H₁.isClosed_setOf_sub_mem z₀), hKK.trans hKr,
+      (D.B n).isCompact_setOf_unstableEquivKer_sub_mem_inter_closedBall H z₀ _, hKK.trans hKr,
       fun h ↦ absurd h (by decide),
       fun _ ↦ ⟨z₀, t, min εK η, H, hz₀x, hz₀, hzρ, hz₀0, lt_min hεK hη, hH,
         rfl⟩,
@@ -361,14 +383,14 @@ private theorem exists_baseSet_brokenEndChains (bs : Bool) {y₀ : (D.B 0).stabl
     ∃ W₀ : Set M, (bs = false → ∀ p ∈ W₀, ∀ s,
       negGradientFlow g hf s p ∈ W₀ → (D.B 0).readStable p - y₀ ∈ H₀ →
         (D.B 0).readStable (negGradientFlow g hf s p) - y₀ ∈ H₀ → s = 0) ∧
-    ∃ S₀ : Set (D.B 0).stable, IsCompact S₀ ∧ y₀ ∈ S₀ ∧ (bs = true → S₀ = {y₀}) ∧
+    ∃ S₀ : Set (D.B 0).stable, IsCompact S₀ ∧ (bs = true → S₀ = {y₀}) ∧
       (bs = false → S₀ ⊆ {y | y - y₀ ∈ H₀} ∧ S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀) ∧
       (0 : (D.B 0).stable) ∉ S₀ ∧ S₀ ⊆ closedBall 0 (D.r 0) ∧ ∃ ρs > 0, bs = false →
         ∀ y ∈ S₀, ∀ w : (D.B 0).unstable, ‖w‖ ≤ ρs →
           (D.B 0).read (y, w) ∈ (negGradientFlow g hf).unstableSet xs ∩ W₀ := by
   cases bs with
   | true =>
-    exact ⟨univ, fun h ↦ absurd h (by decide), {y₀}, isCompact_singleton, rfl, fun _ ↦ rfl,
+    exact ⟨univ, fun h ↦ absurd h (by decide), {y₀}, isCompact_singleton, fun _ ↦ rfl,
       fun h ↦ absurd h (by decide), by simpa [eq_comm] using hy₀, by simpa using hy₀r.le, 1,
       one_pos, fun h ↦ absurd h (by decide)⟩
   | false =>
@@ -377,8 +399,8 @@ private theorem exists_baseSet_brokenEndChains (bs : Bool) {y₀ : (D.B 0).stabl
       (hH₀ rfl).1 (hH₀ rfl).2
     obtain ⟨S₀, hS₀c, hS₀H, hS₀n, hS₀0, hS₀r, ρs, hρs, hU₀⟩ :=
       D.exists_isCompact_forall_read_mem_unstableSet hxsnd hxsi hy₀ hy₀r hy₀t hy₀u H₀ hW₀
-    exact ⟨W₀, fun _ ↦ hW₀eq, S₀, hS₀c, mem_of_mem_nhdsWithin (by simp) hS₀n,
-      fun h ↦ absurd h (by decide), fun _ ↦ ⟨hS₀H, hS₀n⟩, hS₀0, hS₀r, ρs, hρs, fun _ ↦ hU₀⟩
+    exact ⟨W₀, fun _ ↦ hW₀eq, S₀, hS₀c, fun h ↦ absurd h (by decide), fun _ ↦ ⟨hS₀H, hS₀n⟩,
+      hS₀0, hS₀r, ρs, hρs, fun _ ↦ hU₀⟩
 
 /-- **The boxes read the invariant sets on their factors.** Let the chart of box `j < n` send the
 points `w` of the closed ball of radius `ρ j` with `q.symm w` in the unstable set of its critical
@@ -488,28 +510,30 @@ with `n + 1 = bs.toNat + k + be.toNat`, so that the trajectory breaks at the `k`
 of the other boxes.
 
 Then there are an entrance radius `ρ₁ ∈ (0, ρ₀ 0]` of box `0`, new entrance radii `ρ₀'`, radii
-`r'`, transition times `T'` and discs `Γ'`, a compact set `S₀` of stable vectors of box `0`
-containing `y₀`, and a chart `P` of a set `G` of chains with parameters in a compact set `S`,
+`r'`, transition times `T'` and discs `Γ'`, a compact set `S₀` of stable vectors of box `0`,
+and a chart `P` of a set `G` of chains with parameters in a compact set `S`,
 such that:
 * `P` is the chart of the induction over the boxes for the data of `D` with entrance radius
   `ρ₁` at box `0`, over the base set `S₀`, along the points `x j`, with exit points `w j`, cube
   size `b`, and the fields `ρ₀'`, `r'`, `T'` (`BoxChainData.IsGluingTower`);
 * the disc `Γ' 0` of box `0` is `BoxChainData.baseDisc` of that data;
 * `S₀` lies in the closed ball of radius `D.r 0`; `S₀ = {y₀}` if `bs` is true, and `S₀` is a
-  neighbourhood of `y₀` in the slice `y₀ + H₀` if `bs` is false;
+  neighbourhood of `y₀` in the slice `y₀ + H₀` if `bs` is false, so that `y₀ ∈ S₀`
+  (`SymplecticGeometry.mem_of_eq_singleton_of_mem_nhdsWithin`);
 * for `y ∈ S₀`, the parameter `ι y` lies in `S`, and for `‖v‖ ≤ r' n` the chain `P (0, ι y, v)`
   is broken along the trajectory, as in `BoxChainData.exists_isParamChart_of_brokenChain`;
 * every box `j ≤ n` reads the stable and the unstable set of its critical point on their factors
   in its box of radius `r' j` (`NegGradientBoxChart.StableSetOnFactor`,
   `NegGradientBoxChart.UnstableSetOnFactor`);
-* `0 < a ≤ b`, and `K` is a compact subset of the closed ball of radius `r' n`, equal to `{0}`
+* `0 < a ≤ b`, and `K` is a subset of the closed ball of radius `r' n`, equal to `{0}`
   if `be` is true, and if `be` is false equal to the intersection of the slice
   `ι (v - z₀) ∈ H` with a closed ball about `z₀` of positive radius, for a nonzero exit vector
   `z₀` of box `n` with `‖z₀‖ < r' n` and `‖ι z₀‖ < ρ n`, whose point lies on the orbit through
   `x n`, `ι` the identification `unstableEquivKer` of the unstable space with `ker P`, and `H` a
   complement in `ker P` of the line of the velocity of `ι (readUnstable (φ t (read (0, z₀))) - z₀)`
-  at `t = 0`, `φ` the negative gradient flow. The base set and `K` are small enough for the
-  uniqueness below.
+  at `t = 0`, `φ` the negative gradient flow; so `K` is compact
+  (`NegGradientBoxChart.isCompact_setOf_unstableEquivKer_sub_mem_inter_closedBall`). The base
+  set and `K` are small enough for the uniqueness below.
 
 For the data `D'` of `D` with the fields `ρ₀'`, `r'`, `T'`, every chain of
 `D'.brokenEndChains G bs be a K` starts in the unstable set of `xs` if `bs` is false and leaves
@@ -554,7 +578,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).IsGluingTower x S₀ w ρ₀'
         r' T' Γ' n b S G P A m μ γ h T₀ ∧
       Γ' 0 = ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).baseDisc ∧
-      IsCompact S₀ ∧ y₀ ∈ S₀ ∧ S₀ ⊆ closedBall 0 (D.r 0) ∧ (bs = true → S₀ = {y₀}) ∧
+      IsCompact S₀ ∧ S₀ ⊆ closedBall 0 (D.r 0) ∧ (bs = true → S₀ = {y₀}) ∧
       (bs = false → S₀ ⊆ {y | y - y₀ ∈ H₀} ∧ S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀) ∧
       (∀ y ∈ S₀, ι y ∈ S ∧ ∀ v ∈ closedBall (0 : (D.B n).unstable) (r' n),
         (P (0, ι y, v)).1 = negGradientFlow g hf (-D.T 0) ((D.B 0).read (y, 0)) ∧
@@ -562,7 +586,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
         (∀ j : Fin n, ((P (0, ι y, v)).2.2 j.castSucc).2 = w j) ∧
         ((P (0, ι y, v)).2.2 (Fin.last n)).2 = (D.B n).read (0, v)) ∧
       (∀ j ≤ n, (D.B j).StableSetOnFactor (r' j) ∧ (D.B j).UnstableSetOnFactor (r' j)) ∧
-      0 < a ∧ IsCompact S ∧ IsCompact K ∧ (be = true → K = {0}) ∧
+      0 < a ∧ IsCompact S ∧ (be = true → K = {0}) ∧
       (be = false → ∃ (z₀ : (D.B n).unstable) (t ε : ℝ)
         (H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))),
         (D.B n).read (0, z₀) = negGradientFlow g hf t (x n) ∧ ‖z₀‖ < r' n ∧
@@ -582,7 +606,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
   obtain ⟨hB, hrρ, hrρ', hrρn, hSt₀, hUnn, hρ₀, hρ₀r, hy₀, hy₀r, hxs, hH₀, hye⟩ := hD
   -- The base set: `{y₀}` at a start with a box, a slice through `y₀` at a maximum, read near
   -- the axis into a neighbourhood `W₀` in which two points of one orbit on the slice are equal.
-  obtain ⟨W₀, hW₀eq, S₀, hS₀c, hy₀S₀, hS₀t, hS₀f, hS₀0, hS₀r, ρs, hρs, hS₀U⟩ :=
+  obtain ⟨W₀, hW₀eq, S₀, hS₀c, hS₀t, hS₀f, hS₀0, hS₀r, ρs, hρs, hS₀U⟩ :=
     D.exists_baseSet_brokenEndChains bs hy₀ hy₀r hxs H₀ hH₀
   -- The data with the entrance radius of box `0` at most `ρs`.
   set D₁ : BoxChainData g hf := { D with ρ₀ := Function.update D.ρ₀ 0 (min (D.ρ₀ 0) ρs) }
@@ -622,8 +646,8 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       (hτ' _ (mem_univ _)).2.trans_lt ha'δ, q.property.2.2⟩
   refine ⟨min (D.ρ₀ 0) ρs, ρ₀', r', T', Γ', w, S₀, Y, inferInstance, S', ι, a, G, P, X,
     inferInstance, A, m, μ, γ, h, T₀, a', K, lt_min hρ₀ hρs, min_le_left _ _, ht, hΓ'.trans hΓ₁,
-    hS₀c, hy₀S₀, hS₀r,
-    hS₀t, hS₀f, hbr, ?_, ha', hg.isParamChart.isCompact, hKc, hK0, hKz, e',
+    hS₀c, hS₀r,
+    hS₀t, hS₀f, hbr, ?_, ha', hg.isParamChart.isCompact, hK0, hKz, e',
     ⟨ha'a, hKr, fun c hc ↦ ?_, he'⟩, fun q q' t ht0 htn hPq ↦ ?_⟩
   · intro j hj
     have h := D.stableSetOnFactor_and_unstableSetOnFactor be
