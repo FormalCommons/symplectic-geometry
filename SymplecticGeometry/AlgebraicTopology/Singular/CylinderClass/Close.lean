@@ -14,10 +14,8 @@ import SymplecticGeometry.Topology.Homotopy.Square
 
 Two cylinders `w w'` from a loop `x` to a loop `y` agree on the ends `{0, 1} × AddCircle 1`. If
 their values are close, in the sense of an equiconnecting map `l` of `X` (Tau Ceti's
-`TauCeti.IsEquiconnecting`) defined at every pair `(w p, w' p)`, then the homotopy
-`TauCeti.IsEquiconnecting.homotopyRel` along the connecting paths fixes the points where they
-agree, so the ends in particular: the cylinders are homotopic relative to their ends, and have
-one class by `SymplecticGeometry.CylinderClass.mk_eq_mk_of_homotopic`.
+`TauCeti.IsEquiconnecting`) defined at every pair `(w p, w' p)`, then they have one class. The
+last paragraph below says how this is proved.
 
 In a compact locally equiconnected space, such as a compact Hausdorff boundaryless smooth
 manifold (Tau Ceti's `Manifold.locallyEquiconnectedSpace`), closeness can be measured by the
