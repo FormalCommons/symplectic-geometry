@@ -193,6 +193,13 @@ variable (Y) in
 def intChainComplexMap (f : C(X, X')) : Y.intChainComplex X ⟶ Y.intChainComplex X' :=
   intChainComplexHom (Y.intChainsMap f) (intDifferential_comp_intChainsMap f)
 
+variable (Y) in
+/-- `SymplecticGeometry.MFSet.intChainComplexMap` unfolded. -/
+theorem intChainComplexMap_def (f : C(X, X')) :
+    Y.intChainComplexMap f =
+      intChainComplexHom (Y.intChainsMap f) (intDifferential_comp_intChainsMap f) :=
+  (rfl)
+
 /-- The map of complexes of chains over `ℤ` induced by `f` is, in degree `n`,
 `SymplecticGeometry.MFSet.intChainsMap`. -/
 @[simp]
@@ -204,9 +211,9 @@ variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by the identity is the identity. -/
 @[simp]
 theorem intChainComplexMap_id : Y.intChainComplexMap (ContinuousMap.id X) = 𝟙 _ := by
-  ext n : 1
-  rw [intChainComplexMap_f, HomologicalComplex.id_f, intChainsMap_id]
-  exact ModuleCat.ofHom_id
+  rw [intChainComplexMap_def, ← intChainComplexHom_id]
+  congr 1
+  exact funext (intChainsMap_id (Y := Y))
 
 variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by a composite is the composite of the maps of
@@ -214,10 +221,10 @@ complexes. -/
 @[simp, reassoc]
 theorem intChainComplexMap_comp (f : C(X, X')) (f' : C(X', X'')) :
     Y.intChainComplexMap (f'.comp f) = Y.intChainComplexMap f ≫ Y.intChainComplexMap f' := by
-  ext n : 1
-  rw [intChainComplexMap_f, HomologicalComplex.comp_f, intChainComplexMap_f,
-    intChainComplexMap_f, intChainsMap_comp]
-  exact ModuleCat.ofHom_comp _ _
+  rw [intChainComplexMap_def, intChainComplexMap_def, intChainComplexMap_def,
+    intChainComplexHom_comp]
+  congr 1
+  exact funext (intChainsMap_comp f f')
 
 section Chains
 
