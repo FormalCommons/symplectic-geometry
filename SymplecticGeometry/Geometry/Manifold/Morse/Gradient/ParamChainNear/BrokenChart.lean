@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainSetup
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
+public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Through
+import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 
 /-!
@@ -22,13 +24,15 @@ ends. This file chains the two theorems and bundles their output, stated for the
 the tower, together with each hypothesis of the later lemmas on the chart
 (`SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart.exists_cornerCoords` and
 `SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart.exists_isCompact_injOn_levelCoords_zero`)
-that does not depend on the chart levels or on the maps read on them.
+that does not depend on the chart levels or on the maps read on them. It also identifies the
+broken trajectory that the broken chain of the tower records with the given one: its points on
+the levels `lv` are the record `Flow.brokenRecordThrough` through the points `z`.
 
 ## Main definitions
 
 * `SymplecticGeometry.BrokenTrajectoryChart`: the data at a broken trajectory: the box data, the
-  gluing tower, the homeomorphism onto the chains of the ends, the broken chain that records a
-  broken trajectory on the levels `lv`, and the facts on them that the later lemmas take.
+  gluing tower, the homeomorphism onto the chains of the ends, the broken chain that records the
+  given broken trajectory on the levels `lv`, and the facts on them that the later lemmas take.
 
 ## Main results
 
@@ -62,8 +66,8 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
 variable (g) in
 /-- **The chart of the ends at a broken trajectory.** Data at a broken trajectory from `x` to `y`
-with critical points `c : Fin (k + 2) → M`, with `n + 1 = bs.toNat + k + be.toNat`
-boxes, for levels `lv`:
+with critical points `c : Fin (k + 2) → M` and points `z : Fin (k + 1) → M` on its pieces, with
+`n + 1 = bs.toNat + k + be.toNat` boxes, for levels `lv`:
 * box data `D`, a gluing tower through the `n + 1` boxes of `D` along points `xp j`, with
   radii `r`, and a homeomorphism `e` from the cube `[0, a] ^ k × (S × K)` onto the chains of the
   ends of the data of `D` with the fields `ρ₀`, `r`, `T` of the tower, which is a chart of the
@@ -72,7 +76,8 @@ boxes, for levels `lv`:
 * the chain `P (0, ι y₀, v₀)` broken along the trajectory, which records a broken trajectory on
   the levels `lv` from `cond bs (D.c 1) x` to `cond be (D.c (n + 1)) y`
   (`BoxChainData.IsGluingTower.IsBrokenChainRecord`), with its first entrance point
-  `(D.B 0).read (y₀, 0)`;
+  `(D.B 0).read (y₀, 0)`; its points on the levels `lv` between `f (c (Fin.last _))` and `f (c 0)`
+  are the record of the broken trajectory through the points `z` (`Flow.brokenRecordThrough`);
 * the facts on the base set `S₀`, the slice `H₀`, the exit vector `v₀` and the set `K`, and on
   the radii of `D` and of the tower, that
   `BoxChainData.IsBrokenEndChainsChart.exists_cornerCoords` takes;
@@ -82,7 +87,7 @@ boxes, for levels `lv`:
   are `x` and `y`. -/
 structure BrokenTrajectoryChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (bs be : Bool) {n k : ℕ}
     (hk : n + 1 = bs.toNat + k + be.toNat) {I : Type*} (lv : I → ℝ) (x y : M)
-    (c : Fin (k + 2) → M) where
+    (c : Fin (k + 2) → M) (z : Fin (k + 1) → M) where
   /-- The box data, with the entrance radius of box `0` of the tower. -/
   D : BoxChainData g hf
   /-- The entrance radii of the tower. -/
@@ -156,6 +161,8 @@ structure BrokenTrajectoryChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (bs 
   isBrokenChainRecord :
     isGluingTower.IsBrokenChainRecord y₀ (ι y₀) v₀ lv (cond bs (D.c 1) x) (cond be (D.c (n + 1)) y)
   fst_entrance_eq : ((P (0, ι y₀, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0)
+  chainLevelPoints_eq : D.chainLevelPoints (P (0, ι y₀, v₀)) lv (f (c (Fin.last (k + 1))))
+      (f (c 0)) = Flow.brokenRecordThrough (negGradientFlow g hf) f lv c z
   Γ_zero : Γ 0 = D.baseDisc
   y₀_mem : y₀ ∈ S₀
   S₀_eq : bs = true → S₀ = {y₀}
@@ -201,7 +208,8 @@ attribute [instance] BrokenTrajectoryChart.instY BrokenTrajectoryChart.instX
 stable factor at the tower radius `r j`. -/
 theorem BrokenTrajectoryChart.stableSetOnFactor {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {bs be : Bool}
     {n k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {I : Type*} {lv : I → ℝ} {x y : M}
-    {c : Fin (k + 2) → M} (C : BrokenTrajectoryChart g hf bs be hk lv x y c) :
+    {c : Fin (k + 2) → M} {z : Fin (k + 1) → M}
+    (C : BrokenTrajectoryChart g hf bs be hk lv x y c z) :
     ∀ j ≤ n, (C.D.B j).StableSetOnFactor (C.r j) :=
   fun j hj ↦ (C.stableSetOnFactor_R j hj).mono (C.r_lt j hj).le
 
@@ -209,7 +217,8 @@ theorem BrokenTrajectoryChart.stableSetOnFactor {hf : ContMDiff 𝓘(ℝ, E) �
 unstable factor at the tower radius `r j`. -/
 theorem BrokenTrajectoryChart.unstableSetOnFactor {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f}
     {bs be : Bool} {n k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {I : Type*} {lv : I → ℝ}
-    {x y : M} {c : Fin (k + 2) → M} (C : BrokenTrajectoryChart g hf bs be hk lv x y c) :
+    {x y : M} {c : Fin (k + 2) → M} {z : Fin (k + 1) → M}
+    (C : BrokenTrajectoryChart g hf bs be hk lv x y c z) :
     ∀ j ≤ n, (C.D.B j).UnstableSetOnFactor (C.r j) :=
   fun j hj ↦ (C.unstableSetOnFactor_R j hj).mono (C.r_lt j hj).le
 
@@ -220,7 +229,7 @@ distinct, and points `z s ∈ W^u(c s) ∩ W^s(c (s + 1))`. Let `bs` say whether
 and `be` whether `y` is not a minimum, and `n + 1 = bs.toNat + k + be.toNat`, so that there is at
 least one box. For levels `lv` dense between `f y` and `f x` of which none in between is a
 critical value of `f`, there are data `SymplecticGeometry.BrokenTrajectoryChart` at this
-trajectory. -/
+trajectory, whose broken chain records this trajectory on the levels `lv`. -/
 theorem IsMorseSmaleGradient.nonempty_brokenTrajectoryChart (hMS : IsMorseSmaleGradient g f)
     (hmorse : IsMorse 𝓘(ℝ, E) f)
     (hg : ‹RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
@@ -234,10 +243,10 @@ theorem IsMorseSmaleGradient.nonempty_brokenTrajectoryChart (hMS : IsMorseSmaleG
     {n : ℕ} (hk : n + 1 = bs.toNat + k + be.toNat)
     {I : Type*} {lv : I → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
     (hlv : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i) :
-    Nonempty (BrokenTrajectoryChart g hf bs be hk lv x y c) := by
+    Nonempty (BrokenTrajectoryChart g hf bs be hk lv x y c z) := by
   have hbs₁ := Bool.toNat_le bs
   have hbe₁ := Bool.toNat_le be
-  obtain ⟨D, Γ, ρ, ρ', xp, y₀, H₀, R, hset, hDc, -, -⟩ :=
+  obtain ⟨D, Γ, ρ, ρ', xp, y₀, H₀, R, hset, hDc, hxp, hy₀z⟩ :=
     BoxChainData.exists_isBrokenTrajectorySetup hMS hmorse hg hc₀ hcl hcc hz bs be hbs hbe hk
   have hD := hset.toIsBrokenEndChainsSetup
   -- The critical points of the boxes are those of the trajectory.
@@ -273,7 +282,7 @@ theorem IsMorseSmaleGradient.nonempty_brokenTrajectoryChart (hMS : IsMorseSmaleG
       (by rwa [hstart, hend]) (by rwa [hstart, hend])
   -- The exit vector of the broken chain: `0` if `be`, and the vector `z₀` on the last orbit
   -- otherwise.
-  obtain ⟨v₀, hv₀, hv₀K, hK, hrec⟩ : ∃ v₀ : (D.B n).unstable, (be = true → v₀ = 0) ∧ v₀ ∈ K ∧
+  obtain ⟨v₀, hv₀, hv₀K, hK, hv₀xp, hrec⟩ : ∃ v₀ : (D.B n).unstable, (be = true → v₀ = 0) ∧ v₀ ∈ K ∧
       (be = false →
         ∃ (ρ : ℝ) (H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))),
           (∀ v ∈ closedBall (0 : E) ρ, (D.B n).q.symm v ∈
@@ -282,13 +291,65 @@ theorem IsMorseSmaleGradient.nonempty_brokenTrajectoryChart (hMS : IsMorseSmaleG
           IsCompl (ℝ ∙ deriv (fun t ↦ (D.B n).unstableEquivKer
             ((D.B n).readUnstable (negGradientFlow g hf t ((D.B n).read (0, v₀))) - v₀)) 0) H ∧
           ∃ ε > 0, K = {v | (D.B n).unstableEquivKer (v - v₀) ∈ H} ∩ closedBall v₀ ε) ∧
+      (be = false → ∃ t, (D.B n).read (0, v₀) = negGradientFlow g hf t (xp n)) ∧
       ht.IsBrokenChainRecord y₀ (ι y₀) v₀ lv (cond bs (D.c 1) x) (cond be (D.c (n + 1)) y) := by
     cases be
-    · obtain ⟨z₀, _, ε, H, _, hz₀r, hz₀ρ, hz₀0, hε, hH, hK, hrec⟩ := hKz rfl
+    · obtain ⟨z₀, t₀, ε, H, hread, hz₀r, hz₀ρ, hz₀0, hε, hH, hK, hrec⟩ := hKz rfl
       refine ⟨z₀, nofun, by rw [hK]; exact ⟨by simp, mem_closedBall_self hε.le⟩, fun _ ↦
-        ⟨ρ n, H, (hD.minimum_end rfl).2.2.2.2.2.1, hz₀r, hz₀ρ, hz₀0, hH, ε, hε, hK⟩, hrec⟩
+        ⟨ρ n, H, (hD.minimum_end rfl).2.2.2.2.2.1, hz₀r, hz₀ρ, hz₀0, hH, ε, hε, hK⟩,
+        fun _ ↦ ⟨t₀, hread⟩, hrec⟩
     · obtain ⟨hK, hrec⟩ := hK0 rfl
-      exact ⟨0, fun _ ↦ rfl, by simp [hK], nofun, hrec⟩
+      exact ⟨0, fun _ ↦ rfl, by simp [hK], nofun, nofun, hrec⟩
+  -- The broken chain records the given trajectory: its points on the levels `f (z s)` are the
+  -- points `z s`, which lie on the orbits of the broken chain, so it is the record through them.
+  have hrec' := hrec
+  rw [hstart, hend, ← hc₀, ← hcl] at hrec'
+  have hzorb : ∀ s : Fin (k + 1), z s ∈ (negGradientFlow g hf).orbit ((D.B 0).read (y₀, 0)) ∨
+      (∃ j < n, z s ∈ (negGradientFlow g hf).orbit (xp j)) ∨
+      z s ∈ (negGradientFlow g hf).orbit ((D.B n).read (0, v₀)) ∨
+      ∃ j ≤ n, D.c (j + 1) = z s := fun s ↦ by
+    have hs := s.isLt
+    by_cases h0 : (s : ℕ) + bs.toNat = 0
+    · -- The first piece, when `x` has no box: `(D.B 0).read (y₀, 0)` lies on the orbit of `z 0`.
+      have hbs0 : bs = false := by
+        have : bs.toNat = 0 := by omega
+        cases bs
+        · rfl
+        · simp at this
+      obtain ⟨t, htz⟩ := hy₀z hbs0
+      obtain rfl : s = 0 := Fin.ext (by rw [Fin.val_zero]; omega)
+      rw [← htz]
+      exact Or.inl ((Flow.mem_orbit_symm _).1 (Flow.mem_orbit _ _ t))
+    -- Otherwise `z s` is the point `xp j` of the segment that follows box `j = s + bs.toNat - 1`.
+    have hzx : z s = xp (s + bs.toNat - 1) := by
+      rw [hxp _ (by omega)]
+      exact congrArg z (Fin.ext (by simp only; omega))
+    rw [hzx]
+    by_cases hj : (s : ℕ) + bs.toNat - 1 < n
+    · exact Or.inr (Or.inl ⟨_, hj, Flow.mem_orbit_self _ _⟩)
+    · -- The last piece, when `y` has no box: `xp n` lies on the orbit of `(D.B n).read (0, v₀)`.
+      have hbe0 : be = false := by
+        have : be.toNat = 0 := by omega
+        cases be
+        · rfl
+        · simp at this
+      obtain ⟨t, htz⟩ := hv₀xp hbe0
+      rw [show (s : ℕ) + bs.toNat - 1 = n by omega, htz]
+      exact Or.inr (Or.inr (Or.inl ((Flow.mem_orbit_symm _).1 (Flow.mem_orbit _ _ t))))
+  have hanti := Flow.antitone_apply_of_chain hf.continuous
+    (antitone_negGradientFlow g hf) hz
+  have hL := fun s ↦ BoxChainData.IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hrec'
+    (hzorb s) (by
+      have h := mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf (hcc s) (hz s)
+      exact ⟨(hanti (Fin.le_last _)).trans h.1.le, h.2.le.trans (hanti (Fin.zero_le _))⟩)
+  have hcrit : ∀ j, c j ∈ criticalPoints 𝓘(ℝ, E) f := Fin.cases
+    (mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf (hz 0).1)
+    fun s ↦ mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf (hz s).2
+  have hrecz := Flow.eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem (x := c)
+    hf.continuous (fun _ ↦ strictAnti_negGradientFlow g hf) hcc hrec'.dense
+    (fun i j ↦ (hrec'.lv_ne i _ (hcrit j)).symm) hrec'.mem_brokenTrajectorySpace
+    (b := fun s ↦ f (z s)) fun s ↦ by rw [hL s]; exact hz s
+  simp only [hL] at hrecz
   have hr0 : 0 < D.r 0 := (norm_nonneg _).trans_lt hD.norm_y₀_lt
   exact ⟨{
     D := { D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ }
@@ -304,6 +365,7 @@ theorem IsMorseSmaleGradient.nonempty_brokenTrajectoryChart (hMS : IsMorseSmaleG
     isCompact_K := hKc
     isBrokenChainRecord := hrec
     fst_entrance_eq := ((hbr y₀ hy₀S₀).2 v₀ (he.subset_closedBall hv₀K)).2.1
+    chainLevelPoints_eq := hrecz
     Γ_zero := hΓ'
     y₀_mem := hy₀S₀
     S₀_eq := hS₀t
