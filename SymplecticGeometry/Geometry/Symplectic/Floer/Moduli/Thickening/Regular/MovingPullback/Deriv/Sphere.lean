@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 import SymplecticGeometry.Analysis.Calculus.Deriv.Add
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Deriv.Basic
 import SymplecticGeometry.Geometry.Symplectic.StableMap.SectionDeriv
 
@@ -184,8 +185,7 @@ theorem sectionDeriv_movingSphereOperator {a : x.domain.V} (ha : a ∉ range x.d
   have hKD := StableMap.hasDerivAt_sectionInChart_sum_complexAntilinearPart
     (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
     (u := fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2)) (z := ⟨⟨a, ha⟩, z⟩) hγ
-    (fun w' ↦ ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-      (OnePoint ℂ)).almostComplexStructureAt w'.2).toLinearMap)
+    (fun w' ↦ (OnePoint.almostComplexStructure.almostComplexStructureAt w'.2).toLinearMap)
     (fun τ w' ↦ (σ.J (g τ)).toEndomorphism (v.u τ (x.domain.spherePoint w'.1.prop w'.2)))
     hJ t (fun _ ↦ 0) (fun α ↦ (hDα α).1) (fun α ↦ (hDα α).2)
   -- The operators are stated with `almostComplexStructureAt`, the lemma with `toEndomorphism`.

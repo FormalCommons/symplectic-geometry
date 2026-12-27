@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
@@ -435,7 +436,7 @@ normalization by any value `y₀`: they preserve the map of the sphere (Tau Ceti
 theorem finite_setOf_normalizationMap_eq_of_not_isTrivialComponent [I.Boundaryless]
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) {v : x.domain.V}
     (hv : v ∉ range x.domain.cylinders) {J : SmoothAlmostComplexStructure I M}
-    (hJ : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J
+    (hJ : IsPseudoholomorphic OnePoint.almostComplexStructure J
       (x.sphereMap hv)) (hvt : ¬x.IsTrivialComponent v) :
     {φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
         (x.domain.toTreeCurve.markingSumEmpty.specialPoints v) |
@@ -467,7 +468,7 @@ theorem finite_setOf_normalizationMap_eq [I.Boundaryless]
     (htriv : x.IsTrivialComponent v →
       2 < (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard)
     (hJ : ∀ hv : v ∉ range x.domain.cylinders, ∃ J : SmoothAlmostComplexStructure I M,
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J
+      IsPseudoholomorphic OnePoint.almostComplexStructure J
         (x.sphereMap hv)) :
     {φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
         (x.domain.toTreeCurve.markingSumEmpty.specialPoints v) |

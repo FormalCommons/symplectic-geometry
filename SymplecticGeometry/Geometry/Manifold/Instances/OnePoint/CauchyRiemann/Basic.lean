@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.LocalFrame
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Basic
@@ -71,7 +72,7 @@ functions of `L` are holomorphic, these readings agree on the overlap of the cha
 ## Notation
 
 * `𝒊`, scoped in `SymplecticGeometry`: the standard complex structure
-  `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)` of the sphere.
+  `OnePoint.almostComplexStructure` of the sphere.
 
 ## References
 
@@ -89,7 +90,7 @@ noncomputable section
 
 /-- The standard complex structure of the Riemann sphere. -/
 scoped[SymplecticGeometry] notation "𝒊" =>
-  SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)
+  OnePoint.almostComplexStructure
 
 open scoped SymplecticGeometry
 

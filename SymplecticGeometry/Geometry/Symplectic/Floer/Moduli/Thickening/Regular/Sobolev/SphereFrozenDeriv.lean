@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereFrozenTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.InhomogeneousLinearizedOperator
@@ -88,7 +89,7 @@ theorem isPointwiseTerm_complexAntilinearPart_spherePerturbation (e : α.E) :
     StableMap.Perturbation.IsPointwiseTerm J
       fun (z : Σ _ : {v // v ∉ range D.cylinders}, OnePoint ℂ) (y : M) ↦
         LinearMap.toContinuousLinearMap (complexAntilinearPart
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+          (OnePoint.almostComplexStructure.almostComplexStructureAt
             z.2).toLinearMap
           (J.almostComplexStructureAt y).toLinearMap
           (α.spherePerturbation h m e φ (fun _ ↦ y) z.1.prop z.2) :
@@ -108,7 +109,7 @@ def spherePullbackPerturbation :
     StableMap.Perturbation (fun _ : {v // v ∉ range D.cylinders} ↦ OnePoint ℂ) α.E J :=
   StableMap.Perturbation.ofPointwiseLinear (T := fun z y ↦
     (complexAntilinearPartContinuousLinearMap (V := ℂ) (W := E)
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z.2)
+        (OnePoint.almostComplexStructure.toEndomorphism z.2)
         (J.toEndomorphism y)).toLinearMap ∘ₗ LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ
       α.spherePerturbationLinearMap h m φ (fun _ ↦ y) z.1.prop z.2)
     fun e ↦ by
@@ -127,7 +128,7 @@ theorem spherePullbackPerturbation_toFun_apply
     (z : Σ _ : {v // v ∉ range D.cylinders}, OnePoint ℂ) (e : α.E) :
     (α.spherePullbackPerturbation h m J φ).toFun u z e = LinearMap.toContinuousLinearMap
       (complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+        (OnePoint.almostComplexStructure.almostComplexStructureAt
           z.2).toLinearMap
         (J.almostComplexStructureAt (u z)).toLinearMap
         (α.spherePerturbation h m e φ (fun _ ↦ u z) z.1.prop z.2)) := by
@@ -173,7 +174,7 @@ theorem sphereFrozenPerturbation_toFun_apply
     (z : Σ _ : {a // a ∉ range x.domain.cylinders}, OnePoint ℂ) (e : ∀ α : A, α.val.2.E) :
     (x.sphereFrozenPerturbation J).toFun u z e = ∑ α : A, LinearMap.toContinuousLinearMap
       (complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+        (OnePoint.almostComplexStructure.almostComplexStructureAt
           z.2).toLinearMap
         (J.almostComplexStructureAt (u z)).toLinearMap
         (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (e α) (x.φ α)
@@ -192,12 +193,11 @@ theorem delbar_add_sphereFrozenPerturbation_toFun (u : x.domain.punctured → M)
       (x.sphereFrozenPerturbation J).toFun
         (fun w ↦ u (x.domain.spherePoint w.1.prop w.2)) z e =
       LinearMap.toContinuousLinearMap
-        ((cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J
+        ((cauchyRiemannSection OnePoint.almostComplexStructure J
             (fun y ↦ u (x.domain.spherePoint z.1.prop y)) z.2 :
             TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u (x.domain.spherePoint z.1.prop z.2))) +
           ∑ α : A, complexAntilinearPart
-            ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-              (OnePoint ℂ)).almostComplexStructureAt z.2).toLinearMap
+            (OnePoint.almostComplexStructure.almostComplexStructureAt z.2).toLinearMap
             (J.almostComplexStructureAt (u (x.domain.spherePoint z.1.prop z.2))).toLinearMap
             (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (e α) (x.φ α) u
               z.1.prop z.2)) := by
@@ -219,15 +219,14 @@ theorem differentiableAt_sectionInChart_sphereFrozen (v : x.Variation) (z : OneP
       (v.u 0 (x.domain.spherePoint ha z))
       (fun τ w ↦ v.u τ (x.domain.spherePoint w.1.prop w.2))
       (fun τ w ↦ LinearMap.toContinuousLinearMap
-        ((cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        ((cauchyRiemannSection OnePoint.almostComplexStructure
             (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
             (fun y ↦ v.u τ (x.domain.spherePoint w.1.prop y)) w.2 :
             TangentSpace 𝓘(ℝ, ℂ) w.2 →ₗ[ℝ]
               TangentSpace I (v.u τ (x.domain.spherePoint w.1.prop w.2))) +
           ∑ α : A, complexAntilinearPart
-            ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-              (OnePoint ℂ)).almostComplexStructureAt w.2).toLinearMap
+            (OnePoint.almostComplexStructure.almostComplexStructureAt w.2).toLinearMap
             ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
                 (v.u τ (x.domain.spherePoint w.1.prop w.2))).toLinearMap
@@ -264,15 +263,14 @@ theorem sectionDeriv_sphereFrozen_eq (v : x.Variation) {f : C^∞⟮𝓘(ℝ, �
     StableMap.sectionDeriv (I := I) (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
       (fun τ w ↦ v.u τ (x.domain.spherePoint w.1.prop w.2))
       (fun τ w ↦ LinearMap.toContinuousLinearMap
-        ((cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        ((cauchyRiemannSection OnePoint.almostComplexStructure
             (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
             (fun y ↦ v.u τ (x.domain.spherePoint w.1.prop y)) w.2 :
             TangentSpace 𝓘(ℝ, ℂ) w.2 →ₗ[ℝ]
               TangentSpace I (v.u τ (x.domain.spherePoint w.1.prop w.2))) +
           ∑ α : A, complexAntilinearPart
-            ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-              (OnePoint ℂ)).almostComplexStructureAt w.2).toLinearMap
+            (OnePoint.almostComplexStructure.almostComplexStructureAt w.2).toLinearMap
             ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
                 (v.u τ (x.domain.spherePoint w.1.prop w.2))).toLinearMap
@@ -289,8 +287,7 @@ theorem sectionDeriv_sphereFrozen_eq (v : x.Variation) {f : C^∞⟮𝓘(ℝ, �
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
             (x.sphereFrozenTerm ha x.e) ξ z w))
         (∑ α : A, complexAntilinearPart
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-            (OnePoint ℂ)).almostComplexStructureAt z).toLinearMap
+          (OnePoint.almostComplexStructure.almostComplexStructureAt z).toLinearMap
           ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
             (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
               (x.u (x.domain.spherePoint ha z))).toLinearMap
@@ -311,13 +308,12 @@ theorem sectionDeriv_sphereFrozen_eq (v : x.Variation) {f : C^∞⟮𝓘(ℝ, �
       (x.sphereFrozenPerturbation J).toFun
         (fun w ↦ v.u τ (x.domain.spherePoint w.1.prop w.2)) w (v.e τ)) =
       fun τ w ↦ LinearMap.toContinuousLinearMap
-        ((cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J
+        ((cauchyRiemannSection OnePoint.almostComplexStructure J
             (fun y ↦ v.u τ (x.domain.spherePoint w.1.prop y)) w.2 :
             TangentSpace 𝓘(ℝ, ℂ) w.2 →ₗ[ℝ]
               TangentSpace I (v.u τ (x.domain.spherePoint w.1.prop w.2))) +
           ∑ α : A, complexAntilinearPart
-            ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-              (OnePoint ℂ)).almostComplexStructureAt w.2).toLinearMap
+            (OnePoint.almostComplexStructure.almostComplexStructureAt w.2).toLinearMap
             (J.almostComplexStructureAt (v.u τ (x.domain.spherePoint w.1.prop w.2))).toLinearMap
             (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (v.e τ α) (x.φ α)
               (v.u τ) w.1.prop w.2)) :=

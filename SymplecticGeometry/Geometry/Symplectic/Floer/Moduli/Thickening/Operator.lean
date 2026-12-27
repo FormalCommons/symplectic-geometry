@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
@@ -137,12 +138,12 @@ def sphereOperatorOfTerms (u : D.punctured → M) (ℓ : Fin (D.length + 1) → 
     (S : ι → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint ha z))) :
     TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (u (D.spherePoint ha z)) :=
   LinearMap.toContinuousLinearMap
-    ((cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    ((cauchyRiemannSection OnePoint.almostComplexStructure
         (σ.J ((ℓ (D.attachedIndex a)).curve (OnePoint.cylinderCoord (D.attachmentPoint a)).1))
         (fun z ↦ u (D.spherePoint ha z)) z :
         TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint ha z))) +
       ∑ α, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+        (OnePoint.almostComplexStructure.almostComplexStructureAt
           z).toLinearMap
         ((σ.J ((ℓ (D.attachedIndex a)).curve
           (OnePoint.cylinderCoord (D.attachmentPoint a)).1)).almostComplexStructureAt
@@ -154,13 +155,12 @@ theorem sphereOperatorOfTerms_def (u : D.punctured → M)
     (z : OnePoint ℂ)
     (S : ι → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint ha z))) :
     D.sphereOperatorOfTerms σ u ℓ ha z S = LinearMap.toContinuousLinearMap
-      ((cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      ((cauchyRiemannSection OnePoint.almostComplexStructure
           (σ.J ((ℓ (D.attachedIndex a)).curve (OnePoint.cylinderCoord (D.attachmentPoint a)).1))
           (fun z ↦ u (D.spherePoint ha z)) z :
           TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint ha z))) +
         ∑ α, complexAntilinearPart
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-            (OnePoint ℂ)).almostComplexStructureAt z).toLinearMap
+          (OnePoint.almostComplexStructure.almostComplexStructureAt z).toLinearMap
           ((σ.J ((ℓ (D.attachedIndex a)).curve
             (OnePoint.cylinderCoord (D.attachmentPoint a)).1)).almostComplexStructureAt
               (u (D.spherePoint ha z))).toLinearMap
@@ -184,7 +184,7 @@ theorem sphereOperatorOfTerms_of_forall_eq_zero (u : D.punctured → M)
     {S : ι → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint ha z))}
     (hS : ∀ α, S α = 0) :
     D.sphereOperatorOfTerms σ u ℓ ha z S =
-      cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      cauchyRiemannSection OnePoint.almostComplexStructure
         (σ.J ((ℓ (D.attachedIndex a)).curve (OnePoint.cylinderCoord (D.attachmentPoint a)).1))
         (fun z ↦ u (D.spherePoint ha z)) z := by
   ext v
@@ -198,7 +198,7 @@ theorem sphereOperatorOfTerms_of_isEmpty [IsEmpty ι] (u : D.punctured → M)
     (z : OnePoint ℂ)
     (S : ι → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint ha z))) :
     D.sphereOperatorOfTerms σ u ℓ ha z S =
-      cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      cauchyRiemannSection OnePoint.almostComplexStructure
         (σ.J ((ℓ (D.attachedIndex a)).curve (OnePoint.cylinderCoord (D.attachmentPoint a)).1))
         (fun z ↦ u (D.spherePoint ha z)) z :=
   D.sphereOperatorOfTerms_of_forall_eq_zero σ u ℓ ha z isEmptyElim
@@ -212,7 +212,7 @@ theorem sphereOperatorOfTerms_sub (u : D.punctured → M)
     (S S' : ι → TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint ha z))) :
     D.sphereOperatorOfTerms σ u ℓ ha z S - D.sphereOperatorOfTerms σ u ℓ ha z S' =
       LinearMap.toContinuousLinearMap (∑ α, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+        (OnePoint.almostComplexStructure.almostComplexStructureAt
           z).toLinearMap
         ((σ.J ((ℓ (D.attachedIndex a)).curve
           (OnePoint.cylinderCoord (D.attachmentPoint a)).1)).almostComplexStructureAt
@@ -239,7 +239,7 @@ theorem sphereOperatorOfTerms_eq_smul (u : D.punctured → M)
             (u (D.spherePoint ha z)) ∘L
           (mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ u (D.spherePoint ha y)) z +
             ∑ α, LinearMap.toContinuousLinearMap (S α)) ∘L
-          (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z) := by
+          OnePoint.almostComplexStructure.toEndomorphism z) := by
   ext v
   simp [sphereOperatorOfTerms_def, cauchyRiemannSection_def, complexAntilinearPart_apply,
     SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap, map_sum, smul_add,

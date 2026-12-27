@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.Kernel
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.RatioMap
@@ -352,7 +353,7 @@ theorem bijective_uniformizingMap (J : 𝒥) : Function.Bijective (uniformizingM
 /-- **`σ(J)` is pseudoholomorphic** from `J` to the complex structure `i` of the Riemann sphere:
 its derivative intertwines `J` and `i`. -/
 theorem isPseudoholomorphic_uniformizingMap (J : 𝒥) :
-    IsPseudoholomorphic J.val (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    IsPseudoholomorphic J.val OnePoint.almostComplexStructure
       (uniformizingMap J) := by
   have hi := OnePoint.compatible_fubiniStudyForm.tames
   obtain ⟨hs, hs', h₀⟩ := chosenSection_spec J (0 : ℂ)
@@ -389,7 +390,7 @@ private noncomputable def uniformizingDiffeomorphAux (J : 𝒥) :
   (isLocalDiffeomorph_uniformizingMap J).diffeomorphOfBijective (bijective_uniformizingMap J)
 
 private theorem pullback_uniformizingDiffeomorphAux (J : 𝒥) :
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).pullback
+    OnePoint.almostComplexStructure.pullback
       (uniformizingDiffeomorphAux J) = J.val := by
   rw [← SmoothAlmostComplexStructure.localPullback_eq_pullback, eq_comm,
     SmoothAlmostComplexStructure.eq_localPullback_iff_isPseudoholomorphic,
@@ -416,7 +417,7 @@ theorem coe_uniformizingDiffeomorph (J : 𝒥) :
 /-- **`σ(J)` pulls `i` back to `J`**: `σ(J)^* i = J`. -/
 @[simp]
 theorem pullback_uniformizingDiffeomorph (J : 𝒥) :
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).pullback
+    OnePoint.almostComplexStructure.pullback
       (uniformizingDiffeomorph J) = J.val := by
   rw [uniformizingDiffeomorph, Subgroup.coe_mk, pullback_uniformizingDiffeomorphAux]
 
@@ -433,7 +434,7 @@ diffeomorphism `σ(J)` exactly when it pulls the complex structure `i` back to `
 theorem eq_uniformizingDiffeomorph_iff (J : 𝒥)
     {φ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ((⊤ : ℕ∞) : ℕ∞ω)} :
     φ = uniformizingDiffeomorph J ↔
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).pullback φ = J.val ∧
+      OnePoint.almostComplexStructure.pullback φ = J.val ∧
         φ (0 : ℂ) = (0 : ℂ) ∧ φ (1 : ℂ) = (1 : ℂ) ∧ φ ∞ = (∞ : OnePoint ℂ) := by
   refine ⟨?_, fun ⟨hJ, h0, h1, hinf⟩ ↦ ?_⟩
   · rintro rfl

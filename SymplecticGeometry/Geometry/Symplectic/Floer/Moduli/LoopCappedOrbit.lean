@@ -1118,6 +1118,22 @@ theorem frameConleyZehnderIndex_trans {W W' : Type*} [NormedAddCommGroup W] [Nor
   rw [frameConleyZehnderIndex_def, frameConleyZehnderIndex_def]
   exact SmoothTwoForm.frameConleyZehnderIndex_trans hχ e he _ _
 
+omit [SigmaCompactSpace M] in
+/-- Two symplectic frames along a periodic solution that agree at every time give the same
+Conley–Zehnder index. -/
+theorem frameConleyZehnderIndex_congr {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [FiniteDimensional ℝ W] {ω₀ : SymplecticForm W}
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    {χ χ' : ∀ t : unitInterval, W ≃L[ℝ] TangentSpace I (periodicSolutionLoop x (t : ℝ))}
+    (hχ : SmoothTwoForm.IsSymplecticFrame ω ω₀
+      (fun t : unitInterval ↦ periodicSolutionLoop x (t : ℝ)) χ)
+    (hχ' : SmoothTwoForm.IsSymplecticFrame ω ω₀
+      (fun t : unitInterval ↦ periodicSolutionLoop x (t : ℝ)) χ')
+    (h : ∀ t v, χ t v = χ' t v) :
+    frameConleyZehnderIndex hX hω hH ω₀ x hχ = frameConleyZehnderIndex hX hω hH ω₀ x hχ' := by
+  obtain rfl : χ = χ' := funext fun t ↦ ContinuousLinearEquiv.ext (funext (h t))
+  rfl
+
 /-- **The cylinder-change law.** Let `u`, `u'` be smooth cylinders from the loop of a periodic
 solution `x` to the reference loop `R.point c`, restricting to the cylinders `w`, `w'` on the unit
 square. Then the Conley–Zehnder index of `x` through `u'` is its index through `u` minus twice the
