@@ -62,9 +62,9 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
 variable (g) in
 /-- **The chart of the ends at a broken trajectory.** Data at a broken trajectory from `x` to `y`
-with critical points `c : Fin (k + 2) → M` (`c 0 = x`), with `n + 1 = bs.toNat + k + be.toNat`
+with critical points `c : Fin (k + 2) → M`, with `n + 1 = bs.toNat + k + be.toNat`
 boxes, for levels `lv`:
-* box data `D`, a gluing tower `ht` through the `n + 1` boxes of `D` along points `xp j`, with
+* box data `D`, a gluing tower through the `n + 1` boxes of `D` along points `xp j`, with
   radii `r`, and a homeomorphism `e` from the cube `[0, a] ^ k × (S × K)` onto the chains of the
   ends of the data of `D` with the fields `ρ₀`, `r`, `T` of the tower, which is a chart of the
   chains of the ends (`BoxChainData.IsBrokenEndChainsChart`), with `0 < a`, `S` and `K`
@@ -78,8 +78,8 @@ boxes, for levels `lv`:
   `BoxChainData.IsBrokenEndChainsChart.exists_cornerCoords` takes;
 * radii `R j > r j` on which box `j ≤ n` lies in the target of its chart and reads the invariant
   sets on its factors and conversely, and the equal-time estimates at the radii `r j`;
-* the critical point of box `bs.toNat + j` is `c j.succ`, and the ends of the record are `x`
-  and `y`. -/
+* the critical point of box `bs.toNat + j` is `c j.succ.castSucc`, and the ends of the record
+  are `x` and `y`. -/
 structure BrokenTrajectoryChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (bs be : Bool) {n k : ℕ}
     (hk : n + 1 = bs.toNat + k + be.toNat) {I : Type*} (lv : I → ℝ) (x y : M)
     (c : Fin (k + 2) → M) where
