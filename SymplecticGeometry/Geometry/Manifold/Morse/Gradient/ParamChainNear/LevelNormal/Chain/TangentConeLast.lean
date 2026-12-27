@@ -121,8 +121,7 @@ theorem exists_forall_infDist_sub_tangentConeAt_lastLevelNormalCoord_le
     {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
     (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
     (hU : (D.B n).UnstableSetOnFactor (r n))
-    (hU' : ∀ y ∈ closedBall (0 : (D.B n).unstable) (r n),
-      (D.B n).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
+    (hU' : (D.B n).UnstableFactorInUnstableSet (r n))
     {z₀ : (D.B n).unstable} (hz₀ : ‖z₀‖ < r n) (σ : M → ℝ) {t₁ : ℝ}
     (hi : lv i = f (negGradientFlow g hf t₁ ((D.B n).read (0, z₀))))
     {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}

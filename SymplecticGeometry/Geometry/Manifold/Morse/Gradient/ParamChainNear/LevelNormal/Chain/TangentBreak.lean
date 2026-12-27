@@ -150,15 +150,13 @@ theorem exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le
       (closedBall (0 : (D.B j).stable) R₁ ×ˢ closedBall (0 : (D.B j).unstable) R₁)
       (D.B j).q.target)
     (hU : (D.B j).UnstableSetOnFactor R₁)
-    (hU' : ∀ y ∈ closedBall (0 : (D.B j).unstable) R₁,
-      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    (hU' : (D.B j).UnstableFactorInUnstableSet R₁)
     (hR₁' : r (j + 1) < R₁')
     (hread' : MapsTo (D.B (j + 1)).addL
       (closedBall (0 : (D.B (j + 1)).stable) R₁' ×ˢ closedBall (0 : (D.B (j + 1)).unstable) R₁')
       (D.B (j + 1)).q.target)
     (hS : (D.B (j + 1)).StableSetOnFactor R₁')
-    (hS' : ∀ y ∈ closedBall (0 : (D.B (j + 1)).stable) R₁',
-      (D.B (j + 1)).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)))
+    (hS' : (D.B (j + 1)).StableFactorInStableSet R₁')
     {δ : ℝ} (hδ : 0 < δ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ C : ℝ, 0 ≤ C ∧ ∃ U ∈ 𝓝 q₀, ∀ q ∈ U, ∀ q' ∈ U,
@@ -277,11 +275,9 @@ theorem exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le
       (closedBall (0 : (D.B j).stable) (R j) ×ˢ closedBall (0 : (D.B j).unstable) (R j))
       (D.B j).q.target)
     (hU : ∀ j < n, (D.B j).UnstableSetOnFactor (R j))
-    (hU' : ∀ j < n, ∀ y ∈ closedBall (0 : (D.B j).unstable) (R j),
-      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    (hU' : ∀ j < n, (D.B j).UnstableFactorInUnstableSet (R j))
     (hS : ∀ j < n, (D.B (j + 1)).StableSetOnFactor (R (j + 1)))
-    (hS' : ∀ j < n, ∀ y ∈ closedBall (0 : (D.B (j + 1)).stable) (R (j + 1)),
-      (D.B (j + 1)).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)))
+    (hS' : ∀ j < n, (D.B (j + 1)).StableFactorInStableSet (R (j + 1)))
     {δ : ℝ} (hδ : 0 < δ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ C : ℝ, 0 ≤ C ∧ ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2,

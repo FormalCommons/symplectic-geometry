@@ -122,8 +122,7 @@ theorem exists_forall_infDist_sub_tangentConeAt_firstLevelNormalCoord_le
       (closedBall (0 : (D.B 0).stable) r₁ ×ˢ closedBall (0 : (D.B 0).unstable) r₁)
       (D.B 0).q.target)
     (hS : (D.B 0).StableSetOnFactor r₁)
-    (hS' : ∀ y ∈ closedBall (0 : (D.B 0).stable) r₁,
-      (D.B 0).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c 1))
+    (hS' : (D.B 0).StableFactorInStableSet r₁)
     {x₀ : (D.B 0).stable} (hx₀ : ‖x₀‖ < r₁)
     {t₀ : ℝ} (hi : lv i = f (negGradientFlow g hf (-t₀) ((D.B 0).read (x₀, 0))))
     {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}

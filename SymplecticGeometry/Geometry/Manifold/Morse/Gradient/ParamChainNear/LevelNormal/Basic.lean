@@ -154,13 +154,11 @@ theorem preimage_unstableSet_inter_stableSet_inter_eventuallyEq_levelNormalCoord
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hU : B.UnstableSetOnFactor r₁)
-    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
-      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    (hU' : B.UnstableFactorInUnstableSet r₁)
     (hread' : MapsTo B'.addL (closedBall (0 : B'.stable) r₁' ×ˢ closedBall (0 : B'.unstable) r₁')
       B'.q.target)
     (hS : B'.StableSetOnFactor r₁')
-    (hS' : ∀ x ∈ closedBall (0 : B'.stable) r₁',
-      B'.read (x, 0) ∈ (negGradientFlow g hf).stableSet c')
+    (hS' : B'.StableFactorInStableSet r₁')
     {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) {x₀ : B'.stable} (hx₀ : ‖x₀‖ < r₁') {t t' : ℝ} {z : M}
     (hz : negGradientFlow g hf t (B.read (0, y₀)) = z)
     (hz' : negGradientFlow g hf (-t') (B'.read (x₀, 0)) = z) (b : ℝ) (h h' : M → ℝ) :
@@ -235,13 +233,11 @@ theorem range_fderiv_levelNormalCoord (hms : IsMorseSmaleGradient g f)
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hU : B.UnstableSetOnFactor r₁)
-    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
-      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    (hU' : B.UnstableFactorInUnstableSet r₁)
     (hread' : MapsTo B'.addL (closedBall (0 : B'.stable) r₁' ×ˢ closedBall (0 : B'.unstable) r₁')
       B'.q.target)
     (hS : B'.StableSetOnFactor r₁')
-    (hS' : ∀ x ∈ closedBall (0 : B'.stable) r₁',
-      B'.read (x, 0) ∈ (negGradientFlow g hf).stableSet c')
+    (hS' : B'.StableFactorInStableSet r₁')
     {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) {x₀ : B'.stable} (hx₀ : ‖x₀‖ < r₁') {t t' : ℝ} {z : M}
     (hz : negGradientFlow g hf t (B.read (0, y₀)) = z)
     (hz' : negGradientFlow g hf (-t') (B'.read (x₀, 0)) = z) (b : ℝ) (h h' : M → ℝ) :
@@ -293,13 +289,11 @@ theorem exists_infDist_sub_tangentConeAt_levelNormalCoord_le (hms : IsMorseSmale
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hU : B.UnstableSetOnFactor r₁)
-    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
-      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    (hU' : B.UnstableFactorInUnstableSet r₁)
     (hread' : MapsTo B'.addL (closedBall (0 : B'.stable) r₁' ×ˢ closedBall (0 : B'.unstable) r₁')
       B'.q.target)
     (hS : B'.StableSetOnFactor r₁')
-    (hS' : ∀ x ∈ closedBall (0 : B'.stable) r₁',
-      B'.read (x, 0) ∈ (negGradientFlow g hf).stableSet c')
+    (hS' : B'.StableFactorInStableSet r₁')
     {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) {x₀ : B'.stable} (hx₀ : ‖x₀‖ < r₁') {t t' : ℝ} {z : M}
     (hz : negGradientFlow g hf t (B.read (0, y₀)) = z)
     (hz' : negGradientFlow g hf (-t') (B'.read (x₀, 0)) = z) {b : ℝ} (hb : f z = b)

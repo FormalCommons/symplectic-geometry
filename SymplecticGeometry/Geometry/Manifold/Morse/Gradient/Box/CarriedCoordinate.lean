@@ -198,8 +198,7 @@ theorem readStable_flowTransition_extChartAt_symm_eventuallyEq
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hU : B.UnstableSetOnFactor r₁)
-    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
-      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    (hU' : B.UnstableFactorInUnstableSet r₁)
     {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) {t : ℝ} {z : M}
     (hz : negGradientFlow g hf t (B.read (0, y₀)) = z) (h : M → ℝ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -240,8 +239,7 @@ theorem readUnstable_flowTransition_extChartAt_symm_eventuallyEq
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hS : B.StableSetOnFactor r₁)
-    (hS' : ∀ x ∈ closedBall (0 : B.stable) r₁,
-      B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c)
+    (hS' : B.StableFactorInStableSet r₁)
     {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) {t : ℝ} {z : M}
     (hz : negGradientFlow g hf (-t) (B.read (x₀, 0)) = z) (h : M → ℝ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -390,8 +388,7 @@ theorem surjective_fderiv_readStable_flowTransition_extChartAt_symm
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hU : B.UnstableSetOnFactor r₁)
-    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
-      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    (hU' : B.UnstableFactorInUnstableSet r₁)
     {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) {t : ℝ} {z : M}
     (hz : negGradientFlow g hf t (B.read (0, y₀)) = z) (h : M → ℝ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -458,8 +455,7 @@ theorem surjective_fderiv_readUnstable_flowTransition_extChartAt_symm
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hS : B.StableSetOnFactor r₁)
-    (hS' : ∀ x ∈ closedBall (0 : B.stable) r₁,
-      B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c)
+    (hS' : B.StableFactorInStableSet r₁)
     {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) {t : ℝ} {z : M}
     (hz : negGradientFlow g hf (-t) (B.read (x₀, 0)) = z) (h : M → ℝ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -491,8 +487,7 @@ theorem ker_fderiv_readStable_flowTransition_extChartAt_symm
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hU : B.UnstableSetOnFactor r₁)
-    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
-      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    (hU' : B.UnstableFactorInUnstableSet r₁)
     {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) {t : ℝ} {z : M}
     (hz : negGradientFlow g hf t (B.read (0, y₀)) = z) (h : M → ℝ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -522,8 +517,7 @@ theorem ker_fderiv_readUnstable_flowTransition_extChartAt_symm
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hS : B.StableSetOnFactor r₁)
-    (hS' : ∀ x ∈ closedBall (0 : B.stable) r₁,
-      B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c)
+    (hS' : B.StableFactorInStableSet r₁)
     {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) {t : ℝ} {z : M}
     (hz : negGradientFlow g hf (-t) (B.read (x₀, 0)) = z) (h : M → ℝ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
