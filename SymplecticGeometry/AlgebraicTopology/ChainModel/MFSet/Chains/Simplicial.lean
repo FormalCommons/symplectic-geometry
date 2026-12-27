@@ -201,16 +201,6 @@ theorem simplicial_faceCoeff_stdSimplexOrientation {n : ℕ} {V : (PLCell.simple
     (PLCell.stdSimplex_incidence _ hdim hv hW)).trans ?_
   rw [map_zsmul, simplicial_faceOrientationEquiv_stdSimplexOrientation, hcard]
 
-/-- The transport of orientations along the isomorphism `eqToHom` between cells of the standard
-simplicial MF-set keeps the standard generator of the top stratum. -/
-theorem orientationEquiv_eqToHom_simplicial_stdSimplexOrientation {a b : ULift.{u} ℕ}
-    (h : a = b) :
-    PLCell.Iso.orientationEquiv (eqToHom (congrArg simplicial.cell h)) (OrderIso.map_top _)
-        (PLCell.stdSimplexOrientation (⊤ : (PLCell.simplex.{u} a.down).Idx)) =
-      PLCell.stdSimplexOrientation (⊤ : (PLCell.simplex.{u} b.down).Idx) := by
-  subst h
-  rw [eqToHom_refl, PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply]
-
 /-- **The face coefficients of the standard simplicial MF-set in consecutive degrees.** For
 `i : Fin (n + 2)` and the face `V` of the standard `(n + 1)`-simplex opposite to the vertex `i`,
 the face coefficient of `simplicial` at `V`, read in the orientation module of the standard
@@ -224,7 +214,7 @@ theorem orientationEquiv_eqToHom_simplicial_faceCoeff_stdSimplexOrientation {n :
         (simplicial.faceCoeff ⟨n + 1⟩ V hdim (PLCell.stdSimplexOrientation ⊤)) =
       (-1 : ℤ) ^ (i : ℕ) • PLCell.stdSimplexOrientation (⊤ : (PLCell.simplex.{u} n).Idx) := by
   rw [simplicial_faceCoeff_stdSimplexOrientation hV hdim, map_zsmul,
-    orientationEquiv_eqToHom_simplicial_stdSimplexOrientation h]
+    PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation (congrArg ULift.down h)]
 
 /-! ### The chains of the standard simplicial MF-set are the singular chains -/
 
@@ -385,8 +375,8 @@ theorem chainsLof_zsmul_stdSimplexOrientation_of_idx_eq {m : ℕ}
       k • chainsLof R g' (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
   rw [chainsLof_eq_of_idx_eq hidx hmap, LinearMap.comp_apply, LinearMap.baseChange_tmul,
     LinearEquiv.coe_toLinearMap, LinearEquiv.map_smul,
-    orientationEquiv_eqToHom_simplicial_stdSimplexOrientation hidx, TensorProduct.tmul_smul,
-    LinearMap.map_smul_of_tower]
+    PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation (congrArg ULift.down hidx),
+    TensorProduct.tmul_smul, LinearMap.map_smul_of_tower]
 
 /-- **The faces of the generator of a singular simplex are the generators of its faces.** For
 `i : Fin (n + 2)`, the summand of the face of the generator of `σ` at the face of the standard
