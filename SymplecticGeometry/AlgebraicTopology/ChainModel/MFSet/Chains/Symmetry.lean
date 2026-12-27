@@ -95,15 +95,12 @@ private theorem intChainsMap_intChainsPushforward_intChainsCross_tmul {p q n : �
   rw [intChainsCross_tmul, intChainsCross_tmul]
   refine (congrArg _ (intChainsPushforward_intChainsLof _ _ _)).trans
     ((intChainsMap_intChainsLof _ _ _).trans
-      ((intChainsLof_eq_of_eq (Generator.postcomp_prodSwap_pushforward_prodComm h g g') _).trans
-        ?_))
+      ((intChainsLof_congr (Generator.postcomp_prodSwap_pushforward_prodComm h g g')
+        HEq.rfl).trans ?_))
   refine Eq.trans (congrArg _ ?_) (map_zsmul ((Y'.prod Y).intChainsLof _) _ _)
-  -- The transport along the `eqToHom` of the equal generators is the identity; the isomorphism of
-  -- cells of `prodComm Y Y'` at `(g.idx, g'.idx)` is `PLCell.prodComm` (`prodComm_hom_iso`), which
-  -- carries the Koszul sign of the dimensions of the top strata, `p` and `q`.
-  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr (eqToHom_refl _ _) _
-    (PLCell.Iso.idxIso _).map_top) _).trans ?_
-  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_id _ _) _).trans ?_
+  -- The isomorphism of cells of `prodComm Y Y'` at `(g.idx, g'.idx)` is `PLCell.prodComm`
+  -- (`prodComm_hom_iso`), which carries the Koszul sign of the dimensions of the top strata, `p`
+  -- and `q`.
   refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr (prodComm_hom_iso Y Y' _) _
     (PLCell.prodComm_idxIso_apply_mk ⊤ ⊤)) _).trans ?_
   exact (PLCell.orientationEquiv_prodComm_orientationProd_tmul (⊤ : (Y.cell g.idx).Idx)
