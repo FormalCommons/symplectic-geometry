@@ -157,7 +157,7 @@ theorem exists_pos_forall_eventually_sphericalClass_sphereMap_eq_sum
     he.continuous he_inj V hτ (fun z ↦ equivRealProdCLM.symm z) L.affine.bubblingZ
     (fun z ↦ equivRealProdCLM.symm z) L.atInfty.bubblingZ
     equivRealProdCLM.symm.injective.injOn equivRealProdCLM.symm.injective.injOn
-    fun _ hi _ hj ↦ SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ hL hi hj
+    fun _ hi _ hj ↦ SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ hi hj
   -- The trees at the bubbling points of both charts.
   choose SA hbalA _hstabA hattA hrootA fA hfA hrA hwA using
     fun z : L.affine.bubblingZ ↦ hT.exists_affine z.val z.property

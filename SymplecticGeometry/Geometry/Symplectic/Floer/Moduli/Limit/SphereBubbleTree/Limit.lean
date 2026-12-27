@@ -659,21 +659,23 @@ theorem equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ {z : ℝ × ℝ}
     (ne_of_mem_of_not_mem (ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz) hL)
 
 variable {L} in
-/-- If `L` does not bubble at `∞`, a bubbling point of its affine chart differs from the point of
-the Riemann sphere that `invChart.symm` gives to a bubbling point of its chart at `∞`: the
-inversion maps the punctured disc of radius `L.r⁻¹` outside the closed disc of radius `L.r`
-(`TauCeti.mapsTo_inv_ball_diff_singleton_compl_closedBall`). -/
-theorem coe_ne_invChart_symm_of_mem_bubblingZ (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) {z z' : ℝ × ℝ}
+/-- A bubbling point of the affine chart of `L` differs from the point of the Riemann sphere that
+`invChart.symm` gives to a bubbling point of its chart at `∞`: the inversion maps the punctured
+disc of radius `L.r⁻¹` outside the closed disc of radius `L.r`
+(`TauCeti.mapsTo_inv_ball_diff_singleton_compl_closedBall`), and `invChart.symm 0` is `∞`. -/
+theorem coe_ne_invChart_symm_of_mem_bubblingZ {z z' : ℝ × ℝ}
     (hz : z ∈ L.affine.bubblingZ) (hz' : z' ∈ L.atInfty.bubblingZ) :
     ((equivRealProdCLM.symm z : ℂ) : OnePoint ℂ) ≠ invChart.symm (equivRealProdCLM.symm z') := by
   intro h
-  have h0 := equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL hz'
+  by_cases h0 : equivRealProdCLM.symm z' = 0
+  · rw [h0, invChart_symm_zero] at h
+    exact OnePoint.coe_ne_infty _ h
   rw [invChart_symm_of_ne_zero h0] at h
   have h' : (equivRealProdCLM.symm z')⁻¹ ∈ closedBall (0 : ℂ) L.r := by
     rw [← OnePoint.coe_injective h]
-    exact mem_closedBall_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz).le
+    exact ball_subset_closedBall (ChartBubbleTreeLimit.mem_ball_of_mem_bubblingZ hz)
   exact mapsTo_inv_ball_diff_singleton_compl_closedBall L.r
-    ⟨mem_ball_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz'), h0⟩ h'
+    ⟨ChartBubbleTreeLimit.mem_ball_of_mem_bubblingZ hz', h0⟩ h'
 
 end SphereBubbleTreeLimit
 
