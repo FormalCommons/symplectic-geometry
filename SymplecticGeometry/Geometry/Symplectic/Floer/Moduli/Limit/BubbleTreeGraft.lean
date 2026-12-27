@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
 
 /-!
 # Grafting rooted trees of bubble levels onto the levels of another
@@ -485,7 +486,7 @@ theorem two_le_natCard_graft_of_graftSphere_eq {u : T.ι → OnePoint ℂ → M}
     {v : (k : κ) → (S k).ι → OnePoint ℂ → M} (x : (T.graft site pt S hpt hw).ι)
     (hT : ∀ a, T.graftInl site pt S hpt hw a = x → (∀ z z', u a z = u a z') →
       2 ≤ Nat.card {b // T.parent b = some a})
-    (hS : ∀ k j, (∀ z z', v k j z = v k j z') → 2 ≤ Nat.card {b // (S k).parent b = some j})
+    (hS : ∀ k, (S k).IsStable (v k))
     (hx : ∀ z z', graftSphere u v x z = graftSphere u v x z') :
     2 ≤ Nat.card {b // (T.graft site pt S hpt hw).parent b = some x} := by
   induction x using graft_induction with
@@ -493,7 +494,7 @@ theorem two_le_natCard_graft_of_graftSphere_eq {u : T.ι → OnePoint ℂ → M}
     exact (hT a rfl (by simpa using hx)).trans
       (natCard_parent_eq_some_le_natCard_graft T site pt S hpt hw a)
   | inr k j =>
-    exact (hS k j (by simpa using hx)).trans
+    exact ((hS k).two_le_natCard j (by simpa using hx)).trans
       (natCard_parent_eq_some_le_natCard_graft_inr T site pt S hpt hw k j)
 
 /-- **A property of every sphere passes to the spheres of the grafted tree**: if it holds for
@@ -545,7 +546,7 @@ grafted tree. -/
 theorem two_le_natCard_graft_single_of_graftSphere_eq {M : Type*} {pt : κ → ℝ × ℝ}
     {S : (k : κ) → BubbleLevelTree (pt k)} (hκ : 2 ≤ Nat.card κ) (hpt : pt.Injective)
     {u : (single w₀).ι → OnePoint ℂ → M} {v : (k : κ) → (S k).ι → OnePoint ℂ → M}
-    (hS : ∀ k j, (∀ z z', v k j z = v k j z') → 2 ≤ Nat.card {b // (S k).parent b = some j})
+    (hS : ∀ k, (S k).IsStable (v k))
     (x : ((single w₀).graft (fun _ ↦ ()) pt S (fun _ _ _ h ↦ hpt h)
       (fun _ _ h ↦ nomatch h)).ι)
     (hx : ∀ z z', graftSphere u v x z = graftSphere u v x z') :
@@ -554,7 +555,7 @@ theorem two_le_natCard_graft_single_of_graftSphere_eq {M : Type*} {pt : κ → �
   induction x using graft_induction with
   | inl a => exact two_le_natCard_graft_single_parent_eq_some hκ hpt
   | inr k j =>
-    exact (hS k j (by simpa using hx)).trans
+    exact ((hS k).two_le_natCard j (by simpa using hx)).trans
       (natCard_parent_eq_some_le_natCard_graft_inr _ _ _ _ _ _ k j)
 
 end SymplecticGeometry.Floer.BubbleLevelTree

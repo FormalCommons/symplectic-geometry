@@ -259,12 +259,12 @@ private noncomputable def frontierHomeomorph :
       f.halfSpaceModelWithCorners hf x ∈ frontier (range (f.halfSpaceModelWithCorners hf))} ≃ₜ
       LinearMap.ker (f : E →ₗ[ℝ] ℝ) where
   toFun x := ⟨x.val.val, (f.halfSpaceModelWithCorners_mem_frontier_range_iff hf _).1 x.property⟩
-  invFun y := ⟨⟨y, (LinearMap.mem_ker.1 y.property).ge⟩,
+  invFun y := ⟨kerToHalfSpace y,
     (f.halfSpaceModelWithCorners_mem_frontier_range_iff hf _).2 (LinearMap.mem_ker.1 y.property)⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
+  left_inv _ := Subtype.ext <| Subtype.ext <| coe_kerToHalfSpace _
+  right_inv y := Subtype.ext <| coe_kerToHalfSpace y
   continuous_toFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
-  continuous_invFun := (continuous_subtypeVal.subtype_mk _).subtype_mk _
+  continuous_invFun := continuous_kerToHalfSpace.subtype_mk _
 
 /-- The identification of the frontier points of the half-space with `ker f` keeps each point. -/
 private theorem coe_frontierHomeomorph_apply

@@ -29,9 +29,9 @@ of `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children`
 
 ## Main results
 
-* `SymplecticGeometry.Floer.BubbleLevelTree.exists_isAttached_sum_eq_of_isLevelData_isNeckData`:
-  trees hung on the levels and in the necks of a tree that is stable away from its root, with the
-  root contracted when it is not stable.
+* `BubbleLevelTree.exists_isStableAttached_sum_eq_of_isLevelData_isNeckData` (in the namespace
+  `SymplecticGeometry.Floer`): trees hung on the levels and in the necks of a tree that is stable
+  away from its root, with the root contracted when it is not stable.
 
 ## References
 
@@ -65,14 +65,14 @@ Then there is a tree `R` of attached spheres `U` whose root sphere takes at `∞
 whose spheres is constant, a sphere of `T`, of some `S b` or of some `N a`, and over whose spheres
 a function `f` that vanishes on constant maps adds up to its sum over the spheres of `T`, of the
 `S b` and of the `N a`. -/
-theorem exists_isAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [Fintype s] [Fintype t]
-    (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u)
+theorem exists_isStableAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [Fintype s]
+    [Fintype t] (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u)
     (hstab : ∀ a, a ≠ T.root → (∀ z z', u a z = u a z') →
       2 ≤ Nat.card {c // T.parent c = Option.some a})
     (hne : ∃ a, a ≠ T.root) (l : s → T.ι) {y : s → ℕ → ℝ × ℝ} {q : s → ℝ × ℝ}
     {S : s → BubbleLevelTree 0} {V : ∀ b, (S b).ι → OnePoint ℂ → M}
     (hV : ∀ b, (S b).IsAttached (V b)) (hl : T.IsLevelData u l y q fun b ↦ V b (S b).root ∞)
-    (hVS : ∀ b j, (∀ z z', V b j z = V b j z') → 2 ≤ Nat.card {r // (S b).parent r = Option.some j})
+    (hVS : ∀ b, (S b).IsStable (V b))
     (n : t → T.ι) {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ} (hn : T.IsNeckData n p z)
     (hnr : ∀ a, n a ≠ T.root) {w₁ : ℝ × ℝ} {N : t → BubbleLevelTree w₁}
     {W : ∀ a, (N a).ι → OnePoint ℂ → M}
@@ -83,7 +83,7 @@ theorem exists_isAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [Fintype
       HasSphereSum U fun f ↦ ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) + ∑ a, ∑ k, f (W a k) := by
   classical
   have hW a := (hN a).isAttached
-  have hWS a := (hN a).two_le_natCard
+  have hWS a := (hN a).isStable
   obtain ⟨-, -, R, U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hneck⟩ :=
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T hu l hV hl n hn
   obtain ⟨k1, -, k3, kU, k4⟩ := hneck N hW fun a ↦ (hN a).apply_root_infty

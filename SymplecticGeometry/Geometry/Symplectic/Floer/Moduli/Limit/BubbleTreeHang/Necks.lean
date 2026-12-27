@@ -176,10 +176,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
             (∀ r k hk, 2 ≤ Nat.card {x //
               (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).parent x =
                 some (R.spliceAllNeckTreesNeck (ιT ∘ n) hleaf N r k hk)}) ∧
-            ((∀ b j, (∀ z z', V b j z = V b j z') →
-                2 ≤ Nat.card {r // (S b).parent r = some j}) →
-              (∀ a k, (∀ z z', W a k z = W a k z') →
-                2 ≤ Nat.card {x // (N a).parent x = some k}) →
+            ((∀ b, (S b).IsStable (V b)) → (∀ a, (N a).IsStable (W a)) →
               ∀ x, (∀ a, R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιT a) = x →
                 (∀ z z', u a z = u a z') → 2 ≤ Nat.card {r // T.parent r = some a}) →
               (∀ z z',
