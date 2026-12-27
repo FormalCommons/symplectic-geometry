@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster

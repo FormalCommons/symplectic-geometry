@@ -173,6 +173,8 @@ the previous paragraph.
   special points.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_ne_of_isBetween`: projections onto a
   component between two marks are distinct.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_fst_ne`: distinct marks project to
+  distinct points of the component of the first.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_compl_pointToward`: for four marks, there
   is a component onto which the projections of the first three are pairwise distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`: for two components
@@ -1122,6 +1124,14 @@ theorem pointToward_ne_of_isBetween {v : C.V} {i j : L} (hij : i ≠ j)
     exact (hv.crosses_of_crosses_right
       ((pointToward_eq_flagPoint_iff hev).1 h.symm)).not_crosses_rev
       (hv.crosses_of_crosses_left (SerreGraph.crosses_rev.2 he))
+
+/-- **Distinct marks project to distinct points of the component of the first.** For distinct
+labels `i` and `j`, the projection of the mark of `j` onto the component of the mark of `i` is not
+the position of that mark. -/
+theorem pointToward_fst_ne {i j : L} (hij : i ≠ j) :
+    C.pointToward (C.marking.point i).1 i ≠ C.pointToward (C.marking.point i).1 j :=
+  pointToward_ne_of_isBetween hij
+    (SerreGraph.isBetween_left (C.isTree.nonempty_path (C.marking.point i).1 _))
 
 /-- **Projections onto a median of three marks are distinct.** If the component `m` lies between
 the components of the marks of each two of the labels of `q`, the marks of `q` project onto `m` to
