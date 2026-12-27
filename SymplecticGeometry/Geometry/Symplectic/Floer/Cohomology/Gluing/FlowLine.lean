@@ -444,6 +444,11 @@ theorem moveOffGlue_def (c : Fin (n + 1) → ℝ) (R : ℝ) :
         (ℓ₂.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then 0 else c i) R :=
   (rfl)
 
+/-- Moving the glued line by `c = 0` gives the glued line. -/
+@[simp]
+theorem moveOffGlue_zero (R : ℝ) : moveOffGlue ℓ₁ ℓ₂ 0 R = glue ℓ₁ ℓ₂ R := by
+  simp [moveOffGlue_def, ← Pi.zero_def]
+
 variable {ℓ₁ ℓ₂} {c : Fin (n + 1) → ℝ}
 
 /-- For `c` nonnegative with sum less than `1`, the line `ℓ₁` moved by the weights of `c` at

@@ -70,7 +70,10 @@ nonnegative weights of sum one (`simplexCoordsToBary_nonneg`,
 `sum_simplexCoordsToBary`, `baryToSimplexCoords_mem_orderPolytope`). Normalizing the squares
 of the coordinates of a nonzero `z : Fin (n + 1) → ℝ` gives such weights, so the simplex is the
 image of a compact set by a map defined and smooth on an open neighbourhood of that set
-(`exists_contDiffOn_mapsTo_surjOn_orderPolytope`).
+(`exists_contDiffOn_mapsTo_surjOn_orderPolytope`). A point `x` moves by barycentric weights `c`
+to `moveOffPoint x c`, whose barycentric coordinates are those of `x` scaled by `1 - ∑ c`, plus
+`c` (`simplexCoordsToBary_moveOffPoint`); for `x` in the simplex and `c` nonnegative with sum at
+most `1` it stays in the simplex (`moveOffPoint_mem_orderPolytope`).
 
 So the simplex is the convex hull of its vertices (`convexHull_range_simplexVertex`), and the
 barycentric coordinates give a homeomorphism `orderPolytopeHomeomorphStdSimplex n` with Mathlib's
@@ -425,8 +428,9 @@ theorem baryToSimplexCoords_mem_orderPolytope {n : ℕ} {y : Fin (n + 1) → ℝ
     baryToSimplexCoords n y ∈ orderPolytope (Fin n) :=
   baryToSimplexCoords_mem_orderPolytope_of_sum_le hy₀ hy₁.le
 
-/-- The point of the simplex with barycentric coordinates `(1 - ∑ c) • λ + c`, where `λ` are the
-barycentric coordinates of `x`. -/
+/-- The point with barycentric coordinates `(1 - ∑ c) • λ + c`, where `λ` are the barycentric
+coordinates of `x`. It lies in the simplex when `x` does and `c` is nonnegative with sum at most
+`1` (`moveOffPoint_mem_orderPolytope`). -/
 noncomputable def moveOffPoint {n : ℕ} (x : Fin n → ℝ) (c : Fin (n + 1) → ℝ) : Fin n → ℝ :=
   baryToSimplexCoords n ((1 - ∑ i, c i) • simplexCoordsToBary n x + c)
 
