@@ -42,6 +42,13 @@ one family of parameters then carries the data of every cylinder of every trajec
 * `Floer.JHSimplex.cylinderJ_eq_of_eq`, `Floer.JHSimplex.cylinderKt_eq_of_eq`: if `φ p` is the
   point `ℓ c` of a flow line `ℓ`, the data at `p` read at `(s, t)` are those along `ℓ` at
   `(c + s, t)`.
+* `Floer.Trajectory.cylinderMap_const_add_eq_comp`: the shifted map
+  `(s, t) ↦ x.cylinderMap i (c + s, t)` of a cylinder is the cylinder map composed with the
+  translation by `(c, 0)`; with `Floer.JHSimplex.flowLineHamiltonian_const_add_eq_comp`, the same
+  for the Hamiltonian along its flow line, and Tau Ceti's
+  `TauCeti.SmoothTwoForm.floerEnergyDensity_comp_add_right`, this gives
+  `Floer.Trajectory.floerEnergyDensity_cylinderMap_comp_add`: the energy density of the shifted
+  map is that of the cylinder composed with the translation.
 * `Floer.Trajectory.isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt`: if `φ r` is the
   point at time `c` of the flow line of the cylinder `i` of a trajectory, then the shifted map
   `(s, t) ↦ x.cylinderMap i (c + s, t)` solves the Floer equation for the data at `r`, written as
@@ -362,6 +369,28 @@ variable {σ : JHSimplex ω n}
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
   (x : Trajectory σ γx γy β)
 
+/-- The shifted map `(s, t) ↦ x.cylinderMap i (c + s, t)` of a cylinder of a trajectory is the
+cylinder map composed with the translation by `(c, 0)`. -/
+theorem cylinderMap_const_add_eq_comp (i : Fin (x.domain.length + 1)) (c : ℝ) :
+    (fun w : ℝ × ℝ ↦ x.cylinderMap i (c + w.1, w.2)) = x.cylinderMap i ∘ (· + (c, 0)) := by
+  funext w
+  rw [comp_apply]
+  congr 1
+  ext <;> simp [add_comm]
+
+/-- The energy density of the shifted map `(s, t) ↦ x.cylinderMap i (c + s, t)` of a cylinder of a
+trajectory, for the Hamiltonian along the shifted flow line, is the energy density of the cylinder
+composed with the translation by `(c, 0)`. -/
+theorem floerEnergyDensity_cylinderMap_comp_add (i : Fin (x.domain.length + 1)) (c : ℝ) :
+    ω.floerEnergyDensity (fun _ _ ↦ 0)
+        (fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (c + w.1, w.2))
+        (fun w ↦ x.cylinderMap i (c + w.1, w.2)) =
+      ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+        (x.cylinderMap i) ∘ (· + (c, 0)) := by
+  rw [x.cylinderMap_const_add_eq_comp, σ.flowLineHamiltonian_const_add_eq_comp]
+  funext w
+  exact ω.floerEnergyDensity_comp_add_right (fun _ _ ↦ 0) _ _ (c, 0) w
+
 /-- **The energy densities of the shifted cylinders are continuous.** For a cylinder `i` of a
 trajectory `x`, a real `c` and any parameter `r`, the energy density of the shifted map
 `(s, t) ↦ x.cylinderMap i (c + s, t)` with the perturbation `σ.cylinderKt φ r dt` is
@@ -385,20 +414,18 @@ theorem isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt (φ : P → ord
       (σ.cylinderJ φ r z (x.cylinderMap i (c + z.1, z.2)))
       (ω.perturbedMFDeriv (fun _ _ ↦ 0) (σ.cylinderKt φ r)
         (fun w ↦ x.cylinderMap i (c + w.1, w.2)) z).toLinearMap := by
-  have hshift (w : ℝ × ℝ) : (c + w.1, w.2) = w + (c, 0) := by
-    rw [Prod.ext_iff, Prod.fst_add, Prod.snd_add, add_zero, add_comm]
-    exact ⟨rfl, rfl⟩
+  have hK : σ.cylinderKt φ r = σ.flowLineHamiltonian (x.flowLine i) ∘ (· + (c, 0)) := by
+    rw [← σ.flowLineHamiltonian_const_add_eq_comp]
+    exact funext (JHSimplex.cylinderKt_eq_of_eq σ φ h)
+  have hz : (c + z.1, z.2) = z + (c, 0) := by ext <;> simp [add_comm]
+  have hc : (z + (c, 0)).1 = c + z.1 := by simp [add_comm]
   have hF := x.isComplexLinearMap_perturbedMFDeriv_cylinderMap i (z + (c, 0))
-  have hK : σ.cylinderKt φ r = fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (w + (c, 0)) :=
-    funext fun w ↦ by rw [JHSimplex.cylinderKt_eq_of_eq σ φ h, hshift]
-  have hu' : (fun w ↦ x.cylinderMap i (c + w.1, w.2)) = fun w ↦ x.cylinderMap i (w + (c, 0)) :=
-    funext fun w ↦ by rw [hshift]
+  rw [hc] at hF
+  rw [JHSimplex.cylinderJ_eq_of_eq σ φ h, hK, x.cylinderMap_const_add_eq_comp, comp_def, comp_def]
   have e := ω.perturbedMFDeriv_comp_add_right (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
     (x.cylinderMap i) (c, 0) z
-  beta_reduce at e
-  rw [JHSimplex.cylinderJ_eq_of_eq σ φ h, hK, hu', e, hshift z]
-  have hc : (z + (c, 0)).1 = c + z.1 := by rw [Prod.fst_add, add_comm]
-  rwa [hc] at hF
+  beta_reduce at e ⊢
+  rwa [e, hz]
 
 /-- **The parameter of a shifted cylinder.** If `φ` sends a set `C` of parameters onto the
 simplex, then for a cylinder `i` of a trajectory `x` and a real `c` some `r ∈ C` has `φ r` equal

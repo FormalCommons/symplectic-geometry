@@ -31,10 +31,10 @@ the energy of `v` over the strip plus the masses is at most `E₀`.
 
 * `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`,
   in the namespace `SymplecticGeometry.Floer.Trajectory`: the theorem above.
-* `SymplecticGeometry.Floer.Trajectory.floerEnergyDensity_cylinderMap_comp_add` and
-  `SymplecticGeometry.Floer.Trajectory.setIntegral_floerEnergyDensity_cylinderMap_comp_add`: the
-  energy density of a shifted cylinder is that of the cylinder composed with a translation, so its
-  energy over `S × T` is that of the cylinder over `(c + S) × T`.
+* `SymplecticGeometry.Floer.Trajectory.setIntegral_floerEnergyDensity_cylinderMap_comp_add`: the
+  energy of a shifted cylinder over `S × T` is that of the cylinder over `(c + S) × T`, since its
+  energy density is that of the cylinder composed with a translation
+  (`SymplecticGeometry.Floer.Trajectory.floerEnergyDensity_cylinderMap_comp_add`).
 
 ## Proof
 
@@ -78,25 +78,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1} {F : Type*}
       [NormedAddCommGroup F] [NormedSpace ℝ F]
   {e : M → F}
-
-omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
-/-- The energy density of the shifted map `(s, t) ↦ x.cylinderMap i (c + s, t)` of a cylinder of a
-trajectory, for the Hamiltonian along the shifted flow line, is the energy density of the cylinder
-composed with the translation by `(c, 0)`. -/
-theorem floerEnergyDensity_cylinderMap_comp_add
-    {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-    {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-    (x : Trajectory σ γx γy β) (i : Fin (x.domain.length + 1)) (c : ℝ) :
-    ω.floerEnergyDensity (fun _ _ ↦ 0)
-        (fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (c + w.1, w.2))
-        (fun w ↦ x.cylinderMap i (c + w.1, w.2)) =
-      ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-        (x.cylinderMap i) ∘ (· + (c, 0)) := by
-  have hshift (w : ℝ × ℝ) : (c + w.1, w.2) = w + (c, 0) := by
-    ext <;> simp [add_comm]
-  funext w
-  simp only [hshift, comp_apply]
-  exact ω.floerEnergyDensity_comp_add_right (fun _ _ ↦ 0) _ _ (c, 0) w
 
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
 /-- The energy of the shifted map `(s, t) ↦ x.cylinderMap i (c + s, t)` of a cylinder of a
