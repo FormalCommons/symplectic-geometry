@@ -40,6 +40,9 @@ limits.
 * `TauCeti.SmoothTwoForm.BubbleTreeSpheres.eventually_forall_dist_lt_of_isAttached`: for an
   attached tree, bounds on the root neck and on the neck below each level combine into one bound,
   with the sphere of each level at `∞` as the target below it.
+* `TauCeti.SmoothTwoForm.BubbleTreeSpheres.eventually_forall_dist_lt_sphere_of_forall_neck`: for
+  a tree whose root has centres `0` and scales `1`, a combined bound of that form gives the three
+  bounds at each level.
 
 ## Proof
 
@@ -51,6 +54,10 @@ which is mapped near the sphere's value at `∞`, and the map of the level tends
 infinity (field `tendsto_cocompact`). The annulus about `pₖ` lies in the neck for large `k`, since
 eventually `cₖ` is close to `pₖ` and `κₖ C` is small, both at the scale `T.ε i k`
 (`TauCeti.SmoothTwoForm.IsBubbleLevel.eventually_norm_sub_lt_and_mul_lt`).
+
+For `eventually_forall_dist_lt_sphere_of_forall_neck`, the neck of the root is the neck above
+it, and the neck of any other level is the neck below it in its parent, whose rescaling gives the
+centres and scales at which the level is found.
 
 ## References
 
@@ -218,6 +225,44 @@ theorem eventually_forall_dist_lt_of_isAttached (hTa : T.IsAttached T.sphere)
   filter_upwards [hρr, eventually_all.2 fun a ↦ eventually_all.2 fun b ↦ hρc a b] with C hCr hCc
   filter_upwards [hCr, eventually_all.2 fun a ↦ eventually_all.2 fun b ↦ hCc a b] with k hkr hkc
   exact ⟨hkr, fun a b hab ↦ hkc a b hab⟩
+
+/-- **The maps near a level of a tree are close to its sphere, from the neck bounds.** Let `T` be
+a tree of spheres of maps `u k` whose root is found with centres `0` and scales `1` at the point
+`w₀`, `e` continuous, and `i` a level of `T` whose scales `T.ε i k` are eventually positive.
+Suppose that, for every `ε > 0`, the neck bounds hold in the form that
+`eventually_forall_dist_lt_of_isAttached` concludes, for the maps `e ∘ u k` and the point `w₀`:
+on the neck above the root, with the sphere of the root at `∞` as target, and on the neck below
+each level `b` with parent `a`, with the sphere of `b` at `∞` as target. Then the three bounds of
+`eventually_forall_dist_lt_sphere_of_neck` hold at `i`. -/
+theorem eventually_forall_dist_lt_sphere_of_forall_neck
+    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P (fun _ ↦ 0) (fun _ ↦ 1) w₀ m) (he : Continuous e)
+    (i : T.ι) (hpos : ∀ᶠ k in atTop, 0 < T.ε i k)
+    (hneck : ∀ ⦃ε : ℝ⦄, 0 < ε → ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ C in atTop, ∀ᶠ k in atTop,
+      (∀ y, dist y w₀ ≤ ρ → C ≤ ‖T.levelCoord T.root k y‖ →
+        dist (e (u k y)) (e (T.sphere T.root ∞)) < ε) ∧
+      ∀ ⦃a b : T.ι⦄, T.parent b = Option.some a → ∀ y,
+        dist (T.levelCoord a k y) (T.w b) ≤ ρ → C ≤ ‖T.levelCoord b k y‖ →
+        dist (e (u k y)) (e (T.sphere b ∞)) < ε)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ ρ in 𝓝[>] 0, ∀ ρ' > 0, ∀ᶠ k in atTop,
+      (∀ y, dist (T.levelRescale i k y) (T.s i k + T.ε i k • T.w i) ≤ T.ε i k * ρ →
+        (∀ j, T.parent j = Option.some i → ρ' ≤ dist y (T.w j)) →
+        dist (e (u k (T.levelRescale i k y)))
+          (e (T.sphere i (equivRealProdCLM.symm y))) < ε) ∧
+      (∀ x, T.ε i k * ρ / 2 ≤ dist x (T.s i k + T.ε i k • T.w i) →
+        dist x (T.s i k + T.ε i k • T.w i) ≤ T.ε i k * ρ →
+        dist (e (u k x)) (e (T.sphere i ∞)) < ε) ∧
+      ∀ y, T.ε i k * ρ / 2 ≤ dist (T.levelRescale i k y) (T.s i k + T.ε i k • T.w i) →
+        dist (e (T.sphere i (equivRealProdCLM.symm y))) (e (T.sphere i ∞)) < ε := by
+  refine T.eventually_forall_dist_lt_sphere_of_neck he i hpos (fun ε hε ↦ ?_) hε
+  -- The neck of `i` is the root neck, or the neck below `i` in its parent.
+  refine (hneck hε).mono fun ρ hρ ↦ hρ.mono fun C hC ↦ hC.mono fun k hk y hy hyC ↦ ?_
+  rcases hpar : T.parent i with _ | i'
+  · obtain rfl := (T.parent_eq_none_iff i).1 hpar
+    exact hk.1 y (by simpa using hy) hyC
+  · refine hk.2 hpar y ?_ hyC
+    rwa [T.ε_eq_of_parent_eq_some hpar, T.s_eq_of_parent_eq_some hpar,
+      ← BubbleTreeLevels.levelCoord_def] at hy
 
 end TauCeti.SmoothTwoForm.BubbleTreeSpheres
 
