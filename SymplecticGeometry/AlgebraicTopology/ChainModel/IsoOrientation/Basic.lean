@@ -41,11 +41,11 @@ are `s` and `f.idxIso (e.idxIso s)` only after unfolding.
 
 The section on maps of vertices treats an isomorphism of cells that a map of vertices
 `φ : X.triangulation.ι ↪ Y.triangulation.ι` realizes through the triangulations: the barycentric
-coordinates of `e x` are those of `x` pushed forward along `φ`. Then `φ` is a simplicial map
-(`SymplecticGeometry.PLCell.Iso.vertexSimplicialMap`) that maps the subcomplex of each stratum
-`s`, and its boundary subcomplex, into those of `e.idxIso s`, and the transport along `e` is the
-map of relative top cycles of `φ`. The proof compares the two sides in singular homology: under
-the identifications `SymplecticGeometry.PLCell.realizationPolyhedronPairIso` of the pairs of
+coordinates of `e x` are those of `x` pushed forward along `φ`. Then the simplicial map of `φ`
+(`SymplecticGeometry.OrderedTriangulation.Realizes.simplicialMap`) maps the subcomplex of each
+stratum `s`, and its boundary subcomplex, into those of `e.idxIso s`, and the transport along `e`
+is the map of relative top cycles of `φ`. The proof compares the two sides in singular homology:
+under the identifications `SymplecticGeometry.PLCell.realizationPolyhedronPairIso` of the pairs of
 closed strata with pairs of polyhedra, the map of pairs of `e` is the map of pairs of polyhedra of
 `φ`. Under the identifications with singular homology, such a map of pairs of closed strata acts
 as the map of relative top cycles of the simplicial map that realizes it
@@ -330,7 +330,7 @@ private theorem realizationPolyhedronPairIso_hom_comp_closedStratumPairHom {s : 
     coe_realizationPolyhedronPairMap_fst_apply, OrderedTriangulation.coord_apply,
     OrderedTriangulation.realizes_iff.mp hφ,
     Homeomorph.symm_apply_apply, OrderedTriangulation.coord_e_apply,
-    SimplicialMap.realizationMap_val, coe_vertexSimplicialMap]
+    SimplicialMap.realizationMap_val, OrderedTriangulation.Realizes.coe_simplicialMap]
 
 /-- **Transport of orientation modules along a map of vertices.** If a map of vertices `φ`
 realizes `e`, then for `e.idxIso s = t` the transport of orientation modules along `e` is the map
@@ -360,10 +360,10 @@ theorem toFinsetFinsupp_orientationEquiv_apply {s : X.Idx} {t : Y.Idx}
         (OrderedSimplicialChain.toFinsetFinsupp ℤ (X.dim s) z.val) := by
   have ht : Y.dim t = X.dim s := by rw [← h, dim_idxIso]
   rw [orientationEquiv_apply_eq_relativeTopCyclesMap e hφ h ht, toFinsetFinsupp_val_ofEq_cast ht]
-  refine (toFinsetFinsupp_relativeTopCyclesMap_apply (f := vertexSimplicialMap e hφ)
-    (by rwa [coe_vertexSimplicialMap]) _ _ _).trans ?_
-  rw [coe_vertexSimplicialMap, funext fun σ ↦ (Finset.map_eq_image φ σ).symm,
-    LinearEquiv.coe_ofEq_apply]
+  refine (toFinsetFinsupp_relativeTopCyclesMap_apply (f := hφ.simplicialMap)
+    (by rwa [OrderedTriangulation.Realizes.coe_simplicialMap]) _ _ _).trans ?_
+  rw [OrderedTriangulation.Realizes.coe_simplicialMap,
+    funext fun σ ↦ (Finset.map_eq_image φ σ).symm, LinearEquiv.coe_ofEq_apply]
 
 end VertexMap
 

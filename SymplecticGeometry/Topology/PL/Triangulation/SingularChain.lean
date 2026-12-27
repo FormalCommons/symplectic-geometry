@@ -145,7 +145,7 @@ theorem Realizes.singularChains_map_affineSingularChainLinearMap (hf : s.Realize
           (affineSingularChainLinearMap s.K R n y)) =
       (((singularChains R).map (TopCat.ofHom t.e.toContinuousMap)).f n).hom
         (affineSingularChainLinearMap t.K R n
-          (OrderedSimplicialChain.map R (SimplicialMap.ofMapLE g hf.map_le) n y)) := by
+          (OrderedSimplicialChain.map R hf.simplicialMap n y)) := by
   -- The composite of the maps of singular chains of `s.e` and `f` is that of
   -- `Realizes.comp_e_eq_e_comp_realizationMap`, stated on all singular chains of the realization.
   have h : ∀ w : ((singularChains R).obj (TopCat.of s.K.Realization)).X n,
@@ -153,7 +153,7 @@ theorem Realizes.singularChains_map_affineSingularChainLinearMap (hf : s.Realize
           ((((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n).hom w) =
         (((singularChains R).map (TopCat.ofHom t.e.toContinuousMap)).f n).hom
           ((((singularChains R).map
-            (TopCat.ofHom (SimplicialMap.ofMapLE g hf.map_le).realizationMap)).f n).hom w) :=
+            (TopCat.ofHom hf.simplicialMap.realizationMap)).f n).hom w) :=
     fun w ↦ by
       have hw := congrArg (fun φ ↦ (((singularChains R).map (TopCat.ofHom φ)).f n).hom w)
         hf.comp_e_eq_e_comp_realizationMap
@@ -161,7 +161,7 @@ theorem Realizes.singularChains_map_affineSingularChainLinearMap (hf : s.Realize
         ModuleCat.hom_comp, LinearMap.comp_apply] using hw
   refine (h _).trans (congrArg _ ?_)
   exact singularChains_map_realizationMap_affineSingularChainLinearMap _ y
-    (by simpa only [SimplicialMap.coe_ofMapLE] using hy)
+    (by rwa [Realizes.coe_simplicialMap])
 
 end Realizes
 
