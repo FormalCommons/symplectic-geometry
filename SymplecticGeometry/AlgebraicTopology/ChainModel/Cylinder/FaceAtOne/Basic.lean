@@ -352,6 +352,16 @@ theorem mem_coe_cylinderFaceAtOneIso_idxIso_apply_iff
   rw [coe_cylinderFaceAtOneIso_idxIso_apply ht]
   exact Finset.mem_preimage
 
+/-- The map of indices of `cylinderFaceAtOneIso σ` sends a stratum `τ × {1}` of the face at
+`σ × {1}` to a set with as many vertices as `τ`. -/
+theorem card_coe_cylinderFaceAtOneIso_idxIso_apply
+    {t : (X.cylinder.face (atOne σ : X.CylinderIdx)).Idx} {τ : Face X.triangulation.K}
+    (ht : t.val = atOne τ) :
+    ((cylinderFaceAtOneIso σ).idxIso t).val.card = τ.val.card := by
+  have hτ : τ.val ⊆ σ.val := face_le_iff.mp (atOne_le_atOne_iff.mp (ht ▸ t.property))
+  rw [coe_cylinderFaceAtOneIso_idxIso_apply ht, Finset.card_preimage,
+    Finset.filter_true_of_mem fun a ha => ⟨⟨a, hτ ha⟩, rfl⟩]
+
 /-- The identifications of the faces of the cylinder at the end `X × {1}` with standard simplices
 are compatible with faces of faces: for a stratum `t = τ × {1}` of the face at `σ × {1}`, the face
 at `t` of `cylinderFaceAtOneIso σ`, followed by `stdSimplexFaceIso` at the image of `t` and the

@@ -27,7 +27,9 @@ node toward `a ν` are those of `a ν` at the point of the child, and these tend
 tree, under a constant root level when there are at least two. The tree of `Merge.lean` is left
 out when it is a single constant level, on which every function that vanishes on constant maps
 sums to `0`. If nothing is then left, the sum of such a function over a tree of spheres of `L`
-and over the trees of the children is `0`.
+and over the trees of the children is `0`. As in `Forest.lean`, this is stated as
+`SymplecticGeometry.Floer.HasSphereSum` over the empty family (`SphereSum.lean`), with the same
+right-hand side as the identity of the first case.
 
 The theorem states only these sums of functions that vanish on constant maps. The energy is one
 (`SmoothTwoForm.energy_const`), and its sum over the tree of spheres of `L` is `L.totalEnergy`,
@@ -131,7 +133,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
           (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
             (σ.J L.b₀) (U X)) ∧
           HasSphereSum.{u} U fun f ↦ ∑ c, f (u c) + ∑ k, ∑ j, f (V k j)) ∨
-          HasSphereSum.{u} (Sum.elim u (Sigma.uncurry V)) fun _ ↦ 0) := by
+          HasSphereSum.{u} (Empty.elim : Empty → OnePoint ℂ → M)
+            fun f ↦ ∑ c, f (u c) + ∑ k, ∑ j, f (V k j)) := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_children σ
     (γx := γx) (γy := γy) (β := β) he he_inj
@@ -173,10 +176,11 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
     let S' : Option {k // k ∉ s} → BubbleLevelTree 0 := fun i ↦ i.elim R fun k ↦ S k
     let V' : ∀ i, (S' i).ι → OnePoint ℂ → M :=
       fun i ↦ @Option.rec _ (fun i ↦ (S' i).ι → OnePoint ℂ → M) U (fun k ↦ V k) i
-    obtain ⟨R', U', hroot', hUA', hstab', hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum S'
-      (V := V') (L.w₀ ∞) (fun i ↦ by cases i with | none => exact hUA | some k => exact hV k)
-      (fun i ↦ by cases i with | none => exact hUinf | some k => exact hvinf k k.property)
-      (fun i ↦ by cases i with | none => exact hex | some k => exact hVS k)
+    obtain ⟨R', U', ⟨hUA', hroot', hstab'⟩, hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum S'
+      (V := V') (L.w₀ ∞) fun i ↦ by
+        cases i with
+        | none => exact ⟨hUA, hUinf, hex⟩
+        | some k => exact ⟨hV k, hvinf k k.property, hVS k⟩
     have hreg' (X : R'.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧
         IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
           (σ.J L.b₀) (U' X) := by
@@ -202,9 +206,9 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
       rw [← Finset.sum_add_sum_compl s, ← add_assoc, ← hTsum.sum_eq f hf, hU0.sum_eq f hf,
         zero_add]
     by_cases hne : Nonempty {k // k ∉ s}
-    · obtain ⟨R', U', hroot', hUA', hstab', hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum
-        (fun k : {k // k ∉ s} ↦ S k) (V := fun k ↦ V k) (L.w₀ ∞) (fun k ↦ hV k)
-        (fun k ↦ hvinf k k.property) (fun k ↦ hVS k)
+    · obtain ⟨R', U', ⟨hUA', hroot', hstab'⟩, hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum
+        (fun k : {k // k ∉ s} ↦ S k) (V := fun k ↦ V k) (L.w₀ ∞)
+        fun k ↦ ⟨hV k, hvinf k k.property, hVS k⟩
       have hreg' (X : R'.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧
           IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
             (σ.J L.b₀) (U' X) := by
@@ -218,8 +222,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
     · -- Every child is in `s`, so the total is `0`.
       have hs : sᶜ = ∅ := Finset.eq_empty_of_forall_notMem fun k hk ↦
         hne ⟨⟨k, Finset.mem_compl.1 hk⟩⟩
-      exact ⟨φ, hφ, .inr <| hasSphereSum_iff.2 fun f hf ↦ by
-        rw [htot.sum_eq f hf, hs, Finset.sum_empty]⟩
+      exact ⟨φ, hφ, .inr <| hasSphereSum_iff_of_isEmpty.2 fun f hf ↦ by
+        rw [hasSphereSum_sumElim_iff.1 htot f hf, hs, Finset.sum_empty]⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

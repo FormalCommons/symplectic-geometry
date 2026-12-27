@@ -42,6 +42,9 @@ it is the conclusion of
 * `BoxChainData.IsGluingTower.readStable_snd_snd_snd_eq_zero_of_isBrokenEndChainsChart`:
   at a box with box parameter `0`, the exit point of a chain of a chart of the chains of the
   ends has stable reading `0`.
+* `IsGluingTower.readUnstable_entrance_eq_zero_and_readStable_exit_eq_zero`:
+  at a box with box parameter `0`, a chain of a chart of the chains of the ends enters with
+  unstable reading `0` and leaves with stable reading `0`.
 * `BoxChainData.IsGluingTower.exists_norm_readUnstable_sub_add_norm_readStable_sub_le`:
   the equal-time boundary estimate, box by box, for the chains of a chart of the chains of the
   ends with the same box parameters.
@@ -104,6 +107,28 @@ theorem readStable_snd_snd_snd_eq_zero_of_isBrokenEndChainsChart
   rw [hpiece]
   exact (D.B j).readStable_read ((D.B j).addL_zero_left_mem_target
     (ht.mapsTo_addL (Nat.le_of_lt_succ j.isLt)) (mem_closedBall_zero_iff.1 hy))
+
+/-- **A box with parameter `0` carries broken pairs.** Let `P` be a chart of the
+induction through the first `k + 1` boxes (`BoxChainData.IsGluingTower`) over a base set `S₀` in
+the closed ball of radius `D.r 0`, with the entrance disc `Γ 0 = D.baseDisc` at box `0`, and let
+`e` be a chart of the chains of the ends (`BoxChainData.IsBrokenEndChainsChart`) for the data of
+the tower. At every box `j ≤ k` where the padded box parameters of `q` vanish, the entrance
+point of box `j` of the chain `e q` has unstable reading `0` and its exit point has stable
+reading `0` in box `j`. This holds at every box whose parameter is fixed at `0` by `bs` and
+`be` (`j ∉ [bs.toNat, bs.toNat + l)`, by `Fin.padEnds_apply_of_notMem_Ico`). -/
+theorem readUnstable_entrance_eq_zero_and_readStable_exit_eq_zero
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) (hΓ : Γ 0 = D.baseDisc)
+    (hS₀ : S₀ ⊆ closedBall 0 (D.r 0))
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a xs ye e)
+    (q : ((univ.pi fun _ : Fin l ↦ Icc 0 a') ×ˢ (S ×ˢ K) : Set _)) {j : Fin (k + 1)}
+    (hj : Fin.padEnds (Nat.le.intro hk.symm) q.val.1 j = 0) :
+    (D.B j).readUnstable ((e q : Chains M (k + 1)).2.2 j).1 = 0 ∧
+      (D.B j).readStable ((e q : Chains M (k + 1)).2.2 j).2 = 0 := by
+  obtain ⟨-, hpar, -, -⟩ := isPadEndsChart_def.1 he.isPadEndsChart q
+  have hq0 : (e q : Chains M (k + 1)).2.1 j = 0 := by rw [hpar]; exact hj
+  exact ⟨ht.readUnstable_snd_snd_fst_eq_zero_of_isBrokenEndChainsChart hΓ hS₀ he q hq0,
+    ht.readStable_snd_snd_snd_eq_zero_of_isBrokenEndChainsChart he q hq0⟩
 
 /-- **The equal-time boundary estimate for the chains of the ends, box by box.** Let `P` be a
 chart of the induction through the first `k + 1` boxes (`BoxChainData.IsGluingTower`) over a
@@ -168,14 +193,10 @@ theorem exists_norm_readUnstable_sub_add_norm_readStable_sub_le
           ‖(D.B j).readUnstable ((e q : Chains M (k + 1)).2.2 j).2 -
             (D.B j).readUnstable ((e q' : Chains M (k + 1)).2.2 j).2‖) := by
     intro q q' hqq' h0
-    obtain ⟨-, hpar, -, -⟩ := isPadEndsChart_def.1 he.isPadEndsChart q
-    obtain ⟨-, hpar', -, -⟩ := isPadEndsChart_def.1 he.isPadEndsChart q'
-    have hq0 : (e q : Chains M (k + 1)).2.1 j = 0 := by rw [hpar]; exact h0
-    have hq0' : (e q' : Chains M (k + 1)).2.1 j = 0 := by rw [hpar', ← hqq']; exact h0
-    rw [ht.readUnstable_snd_snd_fst_eq_zero_of_isBrokenEndChainsChart hΓ hS₀ he q hq0,
-      ht.readUnstable_snd_snd_fst_eq_zero_of_isBrokenEndChainsChart hΓ hS₀ he q' hq0',
-      ht.readStable_snd_snd_snd_eq_zero_of_isBrokenEndChainsChart he q hq0,
-      ht.readStable_snd_snd_snd_eq_zero_of_isBrokenEndChainsChart he q' hq0']
+    obtain ⟨hu, hs⟩ := ht.readUnstable_entrance_eq_zero_and_readStable_exit_eq_zero hΓ hS₀ he q h0
+    obtain ⟨hu', hs'⟩ :=
+      ht.readUnstable_entrance_eq_zero_and_readStable_exit_eq_zero hΓ hS₀ he q' (hqq' ▸ h0)
+    rw [hu, hu', hs, hs']
     simp only [sub_self, norm_zero, add_zero]
     positivity
   by_cases hfree : (j : ℕ) ∈ Ico bs.toNat (bs.toNat + l)
