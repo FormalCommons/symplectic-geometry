@@ -184,6 +184,8 @@ theorem face_prism_atZero_top {n : ℕ} (g : simplicial.{u}.Generator X n)
       (g.pushforward stdCylι₀).faceAt ⊤ (g.pushforward stdCylι₀).dim_top :=
   -- Both faces have the index `zero (⊤.card - 1)`, by definition. The goal is not type-correct
   -- at the transparency of `rw`, since `x` lies in the cell of either index; hence `erw`.
+  -- Instance search does not find `IsIso` for the factors, read in the cells of the cylinder
+  -- MF-set, so the instances of `IsIso.inv_comp` are given: every map of cells is invertible.
   Generator.ext rfl fun x => by
     erw [eqToHom_refl, CategoryTheory.id_apply, face_map_apply, faceAt_map_apply,
       pushforward_map_apply, prism_map_apply,
@@ -226,7 +228,8 @@ theorem face_prism_interval {n : ℕ} (g : simplicial.{u}.Generator X (n + 1))
     (hV : (simplicial.{u}.cell g.idx).dim ⊤ = (simplicial.{u}.cell g.idx).dim V + 1) :
     g.prism.face (interval V) (cylinder_dim_interval_eq_add_one hV) = (g.face V hV).prism :=
   -- Both prisms have the index `cyl (V.card - 1)`, by definition. As in `face_prism_atZero_top`,
-  -- `x` lies in the cell of either index, so the goal is rewritten with `erw`.
+  -- `x` lies in the cell of either index, so the goal is rewritten with `erw`, and the instances
+  -- of `IsIso.inv_comp` are given.
   Generator.ext rfl fun x => by
     erw [eqToHom_refl, CategoryTheory.id_apply, face_map_apply, prism_map_apply, prism_map_apply,
       face_map_apply _ _ hV, triangulationCylinder_simplicialTriangulation_faceIso_cyl_interval,
