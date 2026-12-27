@@ -25,7 +25,10 @@ is a spherical class: that of the doubled disc `SymplecticGeometry.doubledDisc` 
 with `c'` on the disc and `c` on its image under the inversion in the circle
 (`SymplecticGeometry.cubePairHomologyClass_eq_sphericalClass_doubledDisc`). Equivalently it is
 minus the spherical class of the doubled disc of `f` and `f'`
-(`SymplecticGeometry.cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc`).
+(`SymplecticGeometry.cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc`). For squares that
+agree off finitely many pairwise disjoint closed discs, the class is the sum of the spherical
+classes of the doubled discs
+(`SymplecticGeometry.cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc`).
 
 **Proof.** Extend `c` and `c'` to maps `F F' : ℂ → X` through the clamp of `ℂ` onto the closed
 square (`SymplecticGeometry.projUnitSquare`); they agree off the disc. Let `v` be the doubled
@@ -44,7 +47,9 @@ image under `v` of the class of `(j ∘ ·, ι ∘ ·)` in the Riemann sphere. T
 (`SymplecticGeometry.cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass`),
 whose image under `v` is the spherical class of `v`
 (`SymplecticGeometry.coe_sphericalClass_eq_mapFundamentalClass`). Exchanging the two squares gives
-the form with `c'` on the disc.
+the form with `c'` on the disc. For finitely many discs, change `c` into `c'` one disc at a
+time, and add up the classes of the consecutive pairs
+(`SymplecticGeometry.cubePairHomologyClass_add_cubePairHomologyClass`).
 
 **Sign.** The square `(s, t) ↦ s + t i` preserves the orientation and the inversion reverses it,
 so in the doubled disc of `f` and `f'` the square `c'` carries the opposite orientation. Even so,
@@ -59,6 +64,9 @@ disc.
   `(c, c')` is minus the spherical class of the doubled disc with `c` on the disc.
 * `SymplecticGeometry.cubePairHomologyClass_eq_sphericalClass_doubledDisc`: it is the spherical
   class of the doubled disc with `c'` on the disc.
+* `SymplecticGeometry.cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc`: for squares that
+  agree off finitely many disjoint discs, the class is the sum of the spherical classes of the
+  doubled discs, each with `c'` on its disc.
 
 ## References
 
@@ -308,6 +316,102 @@ theorem cubePairHomologyClass_eq_sphericalClass_doubledDisc {c c' : SingularCube
   refine neg_injective ((cubePairHomologyClass_swap _).symm.trans ?_)
   exact cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc hr hD (fun v hv ↦ (h v hv).symm)
     hf' hf hff'.symm hc' hc
+
+/-! ### Finitely many discs -/
+
+open scoped Classical in
+/-- The square that is `c'` over the closed disc `closedBall z r` and `c` off it. -/
+private def replaceOnDisc (c c' : SingularCube X 2) (z : ℂ) (r : ℝ)
+    (h : ∀ v, complexUnitSquare v ∈ sphere z r → c' v = c v) : SingularCube X 2 :=
+  ⟨fun v ↦ if complexUnitSquare v ∈ closedBall z r then c' v else c v,
+    Continuous.if (fun v hv ↦ h v (frontier_closedBall_subset_sphere
+      (complexUnitSquare.continuous.frontier_preimage_subset _ hv)))
+      c'.continuous c.continuous⟩
+
+private theorem replaceOnDisc_of_mem {c c' : SingularCube X 2} {z : ℂ} {r : ℝ}
+    {h : ∀ v, complexUnitSquare v ∈ sphere z r → c' v = c v} {v : I^(Fin 2)}
+    (hv : complexUnitSquare v ∈ closedBall z r) : replaceOnDisc c c' z r h v = c' v := by
+  simp only [replaceOnDisc, ContinuousMap.coe_mk, hv, ↓reduceIte]
+
+private theorem replaceOnDisc_of_notMem {c c' : SingularCube X 2} {z : ℂ} {r : ℝ}
+    {h : ∀ v, complexUnitSquare v ∈ sphere z r → c' v = c v} {v : I^(Fin 2)}
+    (hv : complexUnitSquare v ∉ closedBall z r) : replaceOnDisc c c' z r h v = c v := by
+  simp only [replaceOnDisc, ContinuousMap.coe_mk, hv, ↓reduceIte]
+
+private theorem cubePairHomologyClass_eq_sum_aux {ι : Type*} {z : ι → ℂ}
+    {r : ι → ℝ} (hr : ∀ i, 0 < r i) (hD : ∀ i, closedBall (z i) (r i) ⊆ openSquare)
+    (hdisj : Pairwise fun i j ↦ Disjoint (closedBall (z i) (r i)) (closedBall (z j) (r j)))
+    {f f' : ι → ℂ → X} (hf : ∀ i, ContinuousOn (f i) (closedBall (z i) (r i)))
+    (hf' : ∀ i, ContinuousOn (f' i) (closedBall (z i) (r i)))
+    (hff' : ∀ i, EqOn (f i) (f' i) (sphere (z i) (r i))) {c' : SingularCube X 2}
+    (hc' : ∀ i v, complexUnitSquare v ∈ closedBall (z i) (r i) →
+      c' v = f' i (complexUnitSquare v))
+    (s : Finset ι) : ∀ (c : SingularCube X 2)
+    (h : ∀ v, (∀ i ∈ s, complexUnitSquare v ∉ closedBall (z i) (r i)) → c v = c' v)
+    (_ : ∀ i ∈ s, ∀ v, complexUnitSquare v ∈ closedBall (z i) (r i) →
+      c v = f i (complexUnitSquare v)),
+    cubePairHomologyClass c c' (fun w hw ↦ h w fun i _ h' ↦
+        complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem (hD i) h') hw rfl) =
+      ∑ i ∈ s, (sphericalClass
+        (doubledDisc (z i) (hr i) (f' i) (f i) (hf' i) (hf i) (hff' i).symm) : _) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    intro c h _
+    obtain rfl : c = c' := ContinuousMap.ext fun v ↦ h v (by simp)
+    simp
+  | insert j s hj ih =>
+    intro c h hc
+    have hS : ∀ v, complexUnitSquare v ∈ sphere (z j) (r j) → c' v = c v := fun v hv ↦ by
+      have hv' := sphere_subset_closedBall hv
+      rw [hc' j v hv', hc j (Finset.mem_insert_self j s) v hv', hff' j hv]
+    have h₁ : ∀ v, (∀ i ∈ s, complexUnitSquare v ∉ closedBall (z i) (r i)) →
+        replaceOnDisc c c' (z j) (r j) hS v = c' v := fun v hv ↦ by
+      by_cases hvj : complexUnitSquare v ∈ closedBall (z j) (r j)
+      · exact replaceOnDisc_of_mem hvj
+      · rw [replaceOnDisc_of_notMem hvj]
+        exact h v fun i hi ↦ by
+          rcases Finset.mem_insert.1 hi with rfl | hi
+          · exact hvj
+          · exact hv i hi
+    have hc₁ : ∀ i ∈ s, ∀ v, complexUnitSquare v ∈ closedBall (z i) (r i) →
+        replaceOnDisc c c' (z j) (r j) hS v = f i (complexUnitSquare v) := fun i hi v hv ↦ by
+      have hij : i ≠ j := fun hij ↦ hj (hij ▸ hi)
+      rw [replaceOnDisc_of_notMem fun hvj ↦ (hdisj hij).ne_of_mem hv hvj rfl]
+      exact hc i (Finset.mem_insert_of_mem hi) v hv
+    have hdisc := cubePairHomologyClass_eq_sphericalClass_doubledDisc
+      (c' := replaceOnDisc c c' (z j) (r j) hS) (hr j) (hD j)
+      (fun v hv ↦ (replaceOnDisc_of_notMem hv).symm) (hf j) (hf' j) (hff' j)
+      (hc j (Finset.mem_insert_self j s)) fun v hv ↦ by rw [replaceOnDisc_of_mem hv, hc' j v hv]
+    rw [Finset.sum_insert hj, AddMemClass.coe_add, ← hdisc, ← ih _ h₁ hc₁]
+    exact (cubePairHomologyClass_add_cubePairHomologyClass _ _).symm
+
+/-- **Two squares that agree off finitely many disjoint discs differ by the sum of the classes of
+the doubled discs.** Read `I²` as the unit square of `ℂ` through `(s, t) ↦ s + t i`. Let
+`c c' : SingularCube X 2` agree off a finite family of pairwise disjoint closed discs
+`closedBall (z i) (r i)`, with `0 < r i`, that lie in the open unit square, and let
+`f i, f' i : ℂ → X` be continuous on the disc `i` with `c v = f i (s + t i)` and
+`c' v = f' i (s + t i)` at the points `v = (s, t)` over it. Then the class in `H₂(X; ℤ)` of the
+cycle `orderedChain c - orderedChain c'` is the sum over `i` of the spherical classes of the
+doubled discs with `f' i` on the disc and `f i` on its image under the inversion in the circle. -/
+theorem cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc {ι : Type*} [Fintype ι]
+    {c c' : SingularCube X 2} {z : ι → ℂ} {r : ι → ℝ} (hr : ∀ i, 0 < r i)
+    (hD : ∀ i, closedBall (z i) (r i) ⊆ openSquare)
+    (hdisj : Pairwise fun i j ↦ Disjoint (closedBall (z i) (r i)) (closedBall (z j) (r j)))
+    (h : ∀ v, (∀ i, complexUnitSquare v ∉ closedBall (z i) (r i)) → c v = c' v)
+    {f f' : ι → ℂ → X} (hf : ∀ i, ContinuousOn (f i) (closedBall (z i) (r i)))
+    (hf' : ∀ i, ContinuousOn (f' i) (closedBall (z i) (r i)))
+    (hff' : ∀ i, EqOn (f i) (f' i) (sphere (z i) (r i)))
+    (hc : ∀ i v, complexUnitSquare v ∈ closedBall (z i) (r i) → c v = f i (complexUnitSquare v))
+    (hc' : ∀ i v, complexUnitSquare v ∈ closedBall (z i) (r i) →
+      c' v = f' i (complexUnitSquare v)) :
+    cubePairHomologyClass c c' (fun w hw ↦ h w fun i h' ↦
+        complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem (hD i) h') hw rfl) =
+      (∑ i, sphericalClass
+        (doubledDisc (z i) (hr i) (f' i) (f i) (hf' i) (hf i) (hff' i).symm) : _) := by
+  classical
+  exact cubePairHomologyClass_eq_sum_aux hr hD hdisj hf hf' hff' hc' Finset.univ c
+    (fun v hv ↦ h v fun i ↦ hv i (Finset.mem_univ i)) fun i _ ↦ hc i
 
 end SymplecticGeometry
 
