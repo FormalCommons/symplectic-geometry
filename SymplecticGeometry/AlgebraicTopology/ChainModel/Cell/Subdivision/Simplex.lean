@@ -168,12 +168,11 @@ the coordinate space `ULift (Fin (n + 1)) → ℝ`, has the weights of Tau Ceti'
 theorem simplexFlagVertex_val (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
     Geometry.SimplicialComplex.Vertex.val (simplexFlagVertex.{u} π k) =
       fun i => (TauCeti.BarycentricSubdivision.vertex π k).weights i.down := by
-  rw [simplexFlagVertex_def, simplexFlagFace_def, ← flagVertex_def, flagVertex_val]
   funext ⟨i⟩
-  have h := Convexity.StdSimplex.weights_map_apply_of_injective
-    (Finset.univ.orderEmbOfFin card_univ_simplex.{u}).injective
-    (TauCeti.BarycentricSubdivision.vertex π k) i
-  rwa [Finset.orderEmbOfFin_univ_ulift] at h
+  rw [simplexFlagVertex, flagVertex_val, Convexity.StdSimplex.weights_map,
+    ← Finset.orderEmbOfFin_univ_ulift card_univ_simplex i,
+    Finsupp.mapDomain_apply_of_injective (Finset.orderEmbOfFin _ _).injective,
+    Finset.orderEmbOfFin_univ_ulift]
 
 /-- The **simplex of a flag** of the subdivided standard simplex: the set of the vertices of
 `(simplex n).subdivision` at the barycenters of the faces `π '' {k, …, n}`, `k = 0, …, n`. It is
@@ -244,23 +243,27 @@ theorem exists_simplexFlag_eq {σ : Finset (simplex.{u} n).subdivision.triangula
 
 /-- The **cell of a flag**: the `n`-cell of the triangulating complex of the subdivided standard
 `n`-simplex whose vertices are the barycenters `simplexFlagVertex π k` of the faces
-`π '' {k, …, n}`, `k = 0, …, n`. -/
+`π '' {k, …, n}`, `k = 0, …, n`. It is the cell `flagCell` of the flag of the top simplex. -/
 def simplexFlagCell (π : Equiv.Perm (Fin (n + 1))) :
     RealizationCell (simplex.{u} n).subdivision.triangulation.K n :=
-  ⟨⟨simplexFlag π, simplexFlag_mem_triangulation_K π⟩, card_simplexFlag π⟩
+  flagCell univ_mem_simplex_triangulation_K card_univ_simplex π
+
+theorem simplexFlagCell_def (π : Equiv.Perm (Fin (n + 1))) :
+    simplexFlagCell.{u} π = flagCell univ_mem_simplex_triangulation_K card_univ_simplex π :=
+  (rfl)
 
 /-- The vertex set of the cell of a flag is `simplexFlag π`. -/
 @[simp]
 theorem simplexFlagCell_val (π : Equiv.Perm (Fin (n + 1))) :
     (simplexFlagCell.{u} π).val.val = simplexFlag π :=
-  (rfl)
+  flagCell_val _ _ π
 
 /-- The `k`-th vertex of the cell of a flag, in increasing order, is `simplexFlagVertex π k`, the
 barycenter of `π '' {k, …, n}`. -/
 @[simp]
 theorem vertexEmbedding_simplexFlagCell (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
     (simplexFlagCell.{u} π).vertexEmbedding k = simplexFlagVertex π k :=
-  (congrFun (RealizationCell.coe_vertexEmbedding _) k).trans (orderEmbOfFin_simplexFlag π k)
+  vertexEmbedding_flagCell _ _ π k
 
 end PLCell
 

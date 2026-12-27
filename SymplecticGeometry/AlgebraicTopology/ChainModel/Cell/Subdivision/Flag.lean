@@ -35,6 +35,13 @@ a top simplex `σ` of the subcomplex of `s` of `X` and a permutation
 decrease, and pulled back along `σ.orderEmbOfFin` they are the images of the final segments of
 `Fin (X.dim s + 1)` under a permutation (`Finset.exists_equiv_map_Ici_eq_of_strictAnti`).
 
+As a point of the coordinate space of the triangulation of `X`, the `k`-th vertex of a flag has
+the weights of Tau Ceti's `TauCeti.BarycentricSubdivision.vertex π k`, pushed forward along the
+vertices of `σ` (`SymplecticGeometry.PLCell.flagVertex_val`). So the flag simplex, as the `d`-cell
+`SymplecticGeometry.PLCell.flagCell hσ hσc π` of the subdivision with its vertices in increasing
+order, is the simplex of the barycentric subdivision of `σ` that Tau Ceti's
+`TauCeti.singularSubdivisionX` attaches to `π`.
+
 `SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Simplex` reads these results
 off for the top simplex of the standard simplex (`SymplecticGeometry.PLCell.simplexFlag`).
 
@@ -45,6 +52,8 @@ off for the top simplex of the standard simplex (`SymplecticGeometry.PLCell.simp
   vertices of indices `π k, …, π d`.
 * `SymplecticGeometry.PLCell.flagSimplex hσ hσc π`: the set of these vertices for
   `k = 0, …, d`.
+* `SymplecticGeometry.PLCell.flagCell hσ hσc π`: the flag simplex as a `d`-cell of the
+  triangulating complex of the subdivision.
 
 ## Main results
 
@@ -72,6 +81,9 @@ off for the top simplex of the standard simplex (`SymplecticGeometry.PLCell.simp
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.7][Pardon2016]
   (numbered as in arXiv:1309.2370v6)
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §2.1, the barycentric
+  subdivision of simplices in the proof of Proposition 2.21.
 -/
 
 public section
@@ -303,6 +315,28 @@ theorem exists_flagSimplex_eq {s : X.Idx} {τ : Finset X.subdivision.triangulati
   obtain ⟨σ, hσ, hσc, π, rfl⟩ := exists_flagSimplex_eq_of_card_le hK hτc fun v hv =>
     (X.isPseudomanifold s).isPure.card_le (hτs v hv)
   exact ⟨σ, (flagSimplex_mem_subdivision_subcomplex_iff hσ hσc π).mp hτ, hσc, π, rfl⟩
+
+/-! ### The cell of a flag -/
+
+/-- The **cell of a flag**: the flag simplex of `(σ, π)` as a `d`-cell of the triangulating
+complex of `X.subdivision`. -/
+def flagCell (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
+    (π : Equiv.Perm (Fin (d + 1))) : RealizationCell X.subdivision.triangulation.K d :=
+  ⟨⟨flagSimplex hσ hσc π, flagSimplex_mem_triangulation_K hσ hσc π⟩, card_flagSimplex hσ hσc π⟩
+
+/-- The vertex set of the cell of a flag is the flag simplex. -/
+@[simp]
+theorem flagCell_val (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
+    (π : Equiv.Perm (Fin (d + 1))) : (flagCell hσ hσc π).val.val = flagSimplex hσ hσc π :=
+  (rfl)
+
+/-- The `k`-th vertex of the cell of a flag, in increasing order, is `flagVertex hσ hσc π k`. -/
+@[simp]
+theorem vertexEmbedding_flagCell (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
+    (π : Equiv.Perm (Fin (d + 1))) (k : Fin (d + 1)) :
+    (flagCell hσ hσc π).vertexEmbedding k = flagVertex hσ hσc π k :=
+  (congrFun (RealizationCell.coe_vertexEmbedding _) k).trans
+    (orderEmbOfFin_flagSimplex hσ hσc π k)
 
 end PLCell
 
