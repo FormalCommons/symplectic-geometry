@@ -30,12 +30,12 @@ proofs of Tau Ceti's cubical versions, `TopPair.cyclesMap_cubicalCycleOfCube` an
 `TauCeti.homologyMap_cubeBoundaryPairHom_cubeBoundaryPairCycle`.
 
 For two cubes `c c'` that agree on the boundary of the cube, the difference of their ordered
-triangulations is a cycle
+triangulations is a cycle `SymplecticGeometry.cubePairCycle`
 (`TauCeti.SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary`,
 in `SymplecticGeometry/AlgebraicTopology/Singular/Cubical/CubePair.lean`). If `c` sends the
 boundary into the subspace of a pair and `c'` lies in that subspace, the class of this cycle maps
 to the relative class of `c`
-(`TopPair.singularHomologyπ_moduleCatKerHomologyClass_orderedChain_sub`).
+(`TopPair.singularHomologyπ_moduleCatKerHomologyClass_cubePairCycle`).
 -/
 
 public section
@@ -112,14 +112,12 @@ where `c` sends the boundary into the subspace and `c'` takes all its values the
 `H(X) → H(X, A)` sends the class of the cycle `orderedChain c - orderedChain c'` to the class of
 the relative cycle `TopPair.orderedCycleOfCube` of `c`: the chain of `c'` vanishes in relative
 chains. -/
-theorem singularHomologyπ_moduleCatKerHomologyClass_orderedChain_sub {P : TopPair.{u}} {m : ℕ}
+theorem singularHomologyπ_moduleCatKerHomologyClass_cubePairCycle {P : TopPair.{u}} {m : ℕ}
     {c c' : SingularCube P.fst (m + 1)} (h : EqOn c c' (Cube.boundary (Fin (m + 1))))
     (hc : MapsTo c (Cube.boundary (Fin (m + 1))) (range P.map)) (hc' : range c' ⊆ range P.map) :
     (P.singularHomologyπ (ModuleCat.of k k) (m + 1)).hom
         (((singularChains k).obj P.fst).moduleCatKerHomologyClass (by simp)
-          ⟨(SingularCube.orderedChain c (ModuleCat.of k k)).hom 1 -
-            (SingularCube.orderedChain c' (ModuleCat.of k k)).hom 1,
-            SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary h⟩) =
+          (SymplecticGeometry.cubePairCycle k c c' h)) =
       (P.singularChainComplex (ModuleCat.of k k)).homologyπ (m + 1)
         (orderedCycleOfCube k c hc) := by
   -- `TopPair.singularHomologyπ` is the map on homology of the quotient map of chains, which
@@ -129,6 +127,7 @@ theorem singularHomologyπ_moduleCatKerHomologyClass_orderedChain_sub {P : TopPa
   congr 1
   apply HomologicalComplex.moduleCat_iCycles_injective
   rw [HomologicalComplex.iCycles_moduleCatCyclesMk, iCycles_orderedCycleOfCube]
+  simp only [SymplecticGeometry.coe_cubePairCycle]
   have hb := orderedChainOfCube_eq_zero (k := k) hc'
   rw [orderedChainOfCube_def, singularRelπ_eq] at hb ⊢
   exact (map_sub _ _ _).trans ((congrArg (_ - ·) hb).trans (sub_zero _))
