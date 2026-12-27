@@ -638,6 +638,16 @@ theorem singularToSimplicialIntChains_simplexChain {n : ℕ} (σ : (TopCat.toSSe
   rw [singularToSimplicialChains_simplexChain, chainsLof_tmul, LinearMap.liftBaseChange_tmul,
     LinearMap.id_apply, ULift.smul_def]
 
+/-- The image of a singular simplex `σ` with coefficient `a` in `ULift ℤ`, tensored with `r`, is
+the image under `SymplecticGeometry.MFSet.singularToSimplicialChains` of `σ` with the coefficient
+`a * r` in a commutative ring `R`. -/
+theorem tmul_singularToSimplicialIntChains_simplexChain (R : Type u) [CommRing R] {n : ℕ}
+    (σ : (TopCat.toSSet.obj K) _⦋n⦌) (a : ULift.{u} ℤ) (r : R) :
+    r ⊗ₜ[ℤ] singularToSimplicialIntChains K n (simplexChain σ a) =
+      (singularToSimplicialChains K R n).hom (simplexChain σ ((a.down : R) * r)) := by
+  rw [singularToSimplicialIntChains_simplexChain, singularToSimplicialChains_simplexChain,
+    TensorProduct.tmul_smul, chainsLof_tmul, TensorProduct.smul_tmul', zsmul_eq_mul]
+
 variable (K) in
 /-- The map `singularToSimplicialIntChains` commutes with the differentials, as
 `SymplecticGeometry.MFSet.singularToSimplicialChains` does. -/
