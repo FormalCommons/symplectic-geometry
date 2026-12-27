@@ -902,7 +902,7 @@ theorem chartOrientationSheaf_shortExact (I : Finset A) :
     (fun x hx ↦ by
       obtain ⟨v, rfl⟩ : x ∈ Set.range (𝒜.footprintBoundaryInclusion I) := by
         rw [range_footprintBoundaryInclusion]
-        exact not_not.1 (Set.mem_compl_iff _ _ |>.1 hx)
+        exact notMem_compl_iff.1 hx
       exact 𝒜.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap k I v)
     (fun _ hx ↦ 𝒜.isZero_stalk_pushforward_footprintBoundaryInclusion I _
       (Set.notMem_compl_iff.1 hx))
