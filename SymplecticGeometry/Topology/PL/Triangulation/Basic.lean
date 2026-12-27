@@ -141,9 +141,8 @@ from the second.
 
 The standard simplex `stdSimplex`, `isTriangulable`, `coord` and `PLHomeomorph` with their
 API are not taken from Tau Ceti, nor are `Realizes` and `IsVertexRealized` with their API,
-`isPLMap_iff_isPLOn_extend`,
-`isPLMap_const`, `PLHomeomorph.ofVertexEquiv`, `reorder` with its API and
-`isPLMap_of_locally`.
+`isPLMap_iff_isPLOn_extend`, `isPLMap_const`, `PLHomeomorph.ofVertexEquiv`, `reorder` with its
+API and `isPLMap_of_locally`.
 
 ## References
 
