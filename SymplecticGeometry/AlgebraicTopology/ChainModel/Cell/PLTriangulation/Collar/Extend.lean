@@ -142,27 +142,6 @@ theorem IsCollared.exists_triangulation_extending {X : PLCell.{u}} (hX : X.IsCol
     T'.eq_lowerSetSubcomplex _ hP (X.boundary_eq_preimage_lowerSet_Iio.symm.trans hA)
   exact ⟨T', F, hK, hF, hS, hfull⟩
 
-/-- The coordinates in `B` of a point `x` of the face of `Q` at `s` that lies on the boundary are
-its coordinates in that face, pushed forward along the inclusion `j` of the vertices of the face
-into those of the boundary subcomplex and then along `F`, where `F` realizes the identity from
-the restriction of `Q` to the boundary to `B`. -/
-private theorem e_symm_val_eq_mapDomain_face {X : PLCell.{u}} {Q : X.PLTriangulation}
-    {B : X.BoundaryPLTriangulation}
-    {F : (Q.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices → B.triangulation.ι}
-    (hF : (Q.restrictBoundary (Q.lowerSetSubcomplex_le _)
-      Q.boundary_eq_image_lowerSetSubcomplex).triangulation.Realizes B.triangulation F id)
-    {s : X.Idx}
-    {j : (Q.toPLCell.face s).triangulation.ι → (Q.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices}
-    (hj : Subtype.val ∘ j = Q.toPLCell.faceVertexEmb s) (x : Q.toPLCell.face s)
-    (hx : x.val ∈ X.boundary) :
-    (B.triangulation.e.symm ⟨x.val, hx⟩).val =
-      Finsupp.mapDomain (F ∘ j) ((Q.toPLCell.face s).triangulation.e.symm x).val := by
-  rw [Finsupp.mapDomain_comp]
-  refine (realizes_iff.mp hF ⟨x.val, hx⟩).trans (congrArg (Finsupp.mapDomain F) ?_)
-  refine Finsupp.mapDomain_injective Subtype.val_injective ?_
-  rw [← Finsupp.mapDomain_comp, hj, PLCell.face_e_symm_val]
-  exact Q.triangulation.restrict_e_symm_val _ Q.boundary_eq_image_lowerSetSubcomplex _
-
 /-- **A collared cell has a chain-stratified triangulation that restricts to given triangulations
 of its proper faces.** Let `X` be a collared cell, `T t` a PL triangulation of the face of `X`
 at each stratum `t`, and `B` a chain-stratified PL triangulation of the boundary of `X` that
@@ -196,34 +175,31 @@ theorem IsCollared.exists_isChainStratified_realizes_face {X : PLCell.{u}} (hX :
   obtain ⟨ρ, -, hρ⟩ :=
     hBT.exists_e_symm_val_eq_mapDomain (t := s) (LowerSet.mem_Iio_iff.mpr hs)
   -- The vertices of the face of `Q` at `s` are vertices of the boundary subcomplex.
-  have hsub : ∀ v : (Q.toPLCell.face s).triangulation.ι,
-      Q.toPLCell.faceVertexEmb s v ∈ (Q.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices :=
-    fun v => by
-      rw [faceVertexEmb_apply]
-      exact PreAbstractSimplicialComplex.vertices_mono
-        (Q.subcomplex_le_lowerSetSubcomplex (LowerSet.mem_Iio_iff.mpr hs)) v.property
-  let j :
-      (Q.toPLCell.face s).triangulation.ι → (Q.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices :=
-    fun v => ⟨Q.toPLCell.faceVertexEmb s v, hsub v⟩
-  have hj : Subtype.val ∘ j = Q.toPLCell.faceVertexEmb s := rfl
+  have hV : (Q.toPLCell.subcomplex s).vertices ⊆
+      (Q.lowerSetSubcomplex (LowerSet.Iio ⊤)).vertices :=
+    PreAbstractSimplicialComplex.vertices_mono
+      (Q.subcomplex_le_lowerSetSubcomplex (LowerSet.mem_Iio_iff.mpr hs))
   have hbd : ∀ x : Q.toPLCell.face s, x.val ∈ X.boundary := fun x => by
     rw [X.boundary_eq_preimage_lowerSet_Iio]
     exact lt_of_le_of_lt x.property hs
   -- The coordinates of a point of the face in `T s`, pushed into `B` along `ρ`, are its
-  -- coordinates in the face of `Q`, pushed into `B` along `j` and `F`.
+  -- coordinates in the face of `Q`, pushed into `B` along the inclusion of vertices and `F`.
   obtain ⟨g, hginj, -, hgr⟩ := exists_realizes_of_mapDomain_eq (f := φ)
-    (t := (T s).toPLCell.triangulation) (a := F.toEquiv ∘ j)
+    (t := (T s).toPLCell.triangulation) (a := F.toEquiv ∘ Set.inclusion hV)
     (b := fun v => (ρ v).val)
-    (F.injective.comp fun v w h => (Q.toPLCell.faceVertexEmb s).injective (congrArg Subtype.val h))
+    (F.injective.comp (Set.inclusion_injective hV))
     (Subtype.val_injective.comp ρ.injective) fun x => by
       refine (hρ (φ x) (X.boundaryPLHomeomorphLowerSetIio ⟨x.val, hbd x⟩)
         (by rw [coe_boundaryPLHomeomorphLowerSetIio_apply, hφ])).symm.trans ?_
       rw [StratifiedPLTriangulation.map_triangulation_e_symm_apply,
         PLHomeomorph.symm_apply_apply]
-      exact e_symm_val_eq_mapDomain_face ((PLHomeomorph.coe_ofVertexEquiv_eq_iff
+      exact realizes_iff.mp (((PLHomeomorph.coe_ofVertexEquiv_eq_iff
         (s := (Q.restrictBoundary (Q.lowerSetSubcomplex_le _)
           Q.boundary_eq_image_lowerSetSubcomplex).triangulation)
-        (t := B.triangulation) F.toEquiv hK).mp hF) hj x (hbd x)
+        (t := B.triangulation) F.toEquiv hK).mp hF).comp
+          (Q.triangulation.realizes_restrict_inclusion (Q.toPLCell.subcomplex_le s) _
+            (Q.toPLCell.preimage_Iic s) Q.boundary_eq_image_lowerSetSubcomplex hV
+            fun x hx => hbd ⟨x, hx⟩)) x
   exact ⟨Equiv.ofBijective g ⟨hginj, Iso.vertexMap_surjective φ (φ := ⟨g, hginj⟩) hgr⟩, hgr⟩
 
 end PLCell

@@ -468,8 +468,9 @@ theorem Realizes.of_comp {s : OrderedTriangulation M} {t : OrderedTriangulation 
 theorem Realizes.symm {s : OrderedTriangulation M} {t : OrderedTriangulation N} {e : s.ι ≃ t.ι}
     {f : M → N} {f' : N → M} (hf : s.Realizes t e f) (hf' : Function.RightInverse f' f) :
     t.Realizes s e.symm f' :=
-  realizes_iff.mpr fun y => by
-    simp [(hf' y ▸ realizes_iff.mp hf (f' y) :), ← Finsupp.mapDomain_comp]
+  Realizes.of_comp e.injective hf <| by
+    rw [e.self_comp_symm, hf'.comp_eq_id]
+    exact realizes_id t
 
 /-- A map of vertices realizes at most one map of spaces. -/
 theorem Realizes.eq {s : OrderedTriangulation M} {t : OrderedTriangulation N} {g : s.ι → t.ι}
