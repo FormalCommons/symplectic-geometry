@@ -127,9 +127,8 @@ theorem
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of C))
             (subset_compl_singleton_iff.2
               (show y ∉ Kᶜ ∪ (f'.halfSpaceModelWithCorners hf').boundary C from
-                fun hy' ↦ ((mem_union _ _ _).1 hy').elim (· hyK)
-                  (disjoint_left.1 (f'.halfSpaceModelWithCorners hf').disjoint_interior_boundary
-                    hyC))))
+                (f'.halfSpaceModelWithCorners hf').notMem_compl_union_boundary_of_mem_interior
+                  hyK hyC)))
             (ModuleCat.of k k) (n' + 1) α =
           ((orientationSheafStalkIsoOfMemInterior k C (f'.halfSpaceModelWithCorners hf')
               ⟨y, hyC⟩).hom ≫
@@ -170,7 +169,7 @@ theorem
           (𝟙 (TopCat.of ((f'.halfSpaceModelWithCorners hf').boundary C)))
           (subset_compl_singleton_iff.2
             (show z ∉ (((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅ from
-              fun hz' ↦ hz'.elim (· (mem_of_mem_nhds hKz : (z : C) ∈ K)) id)))
+              notMem_compl_union (mem_of_mem_nhds hKz : (z : C) ∈ K) (notMem_empty _))))
           (ModuleCat.of k k) n' γ := by
   let := h.chartedSpace
   have hzV : (z : C) ∈ (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj U :=
@@ -211,7 +210,7 @@ theorem
     (subset_union_left (s := Kᶜ) (t := (f'.halfSpaceModelWithCorners hf').boundary C)) α
     (B' := (((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅) γ
     subset_union_right (fun _ hy ↦ hy.elim id False.elim) hγ hsα z hzV
-    (fun hz' ↦ hz'.elim (· (mem_of_mem_nhds hKz : (z : C) ∈ K)) id)
+    (notMem_compl_union (mem_of_mem_nhds hKz : (z : C) ∈ K) (notMem_empty _))
     (Filter.mem_of_superset hKz fun y hy hyP ↦ hyP.elim (absurd hy) id)
     (Filter.mem_of_superset hKz fun y hy hyQ ↦ absurd hy hyQ)
   refine Eq.trans ?_ hG

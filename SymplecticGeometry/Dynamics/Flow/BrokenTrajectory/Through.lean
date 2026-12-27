@@ -1,0 +1,263 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Level
+public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space
+public import TauCeti.Dynamics.Flow.LevelCrossing
+import SymplecticGeometry.Dynamics.Flow.Stable
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
+import TauCeti.Data.Fin.Basic
+import TauCeti.Topology.Closure
+
+/-!
+# The broken trajectory through given points of the strata
+
+Let `φ` be a flow of `ℝ` and `f` a continuous function that decreases strictly along the orbit of
+each point that `φ` moves. Let `x 0, …, x (k + 1)` be rest points of `φ`, consecutive ones
+distinct, and let `z s` lie on a trajectory from `x s` to `x (s + 1)` for each `s`. These data are
+a broken trajectory from `x 0` to `x (k + 1)`, and `Flow.brokenRecordThrough φ f c x z` is its
+record on the levels of `c`: on a level strictly between `f (x (s + 1))` and `f (x s)`, it is the
+point where the orbit of `z s` crosses that level (`Flow.levelCrossingTime`).
+
+When no level of `c` is a value `f (x j)`, this record lies in the space of broken trajectories
+from `x 0` to `x (k + 1)` (`Flow.brokenRecordThrough_mem_brokenTrajectorySpace`); on levels dense
+between the ends, its point on the level of `z s` is `z s` and its point on the level of `x j` is
+`x j`. It depends continuously on `z` on the product of the sets `Wᵘ(x s) ∩ Wˢ(x (s + 1))`
+(`Flow.continuousOn_brokenRecordThrough`), and a point of the space whose points on some levels
+`b s` lie in these sets is the record through those points
+(`Flow.eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem`): through each of them, the
+broken trajectory follows a trajectory from `x s` to `x (s + 1)` all the way between their levels.
+
+The record is the concatenation, as in `Flow.brokenTrajectorySpaceConcat`, of the records of the
+`k + 1` unbroken trajectories through the `z s`, written at once rather than by iterating the
+concatenation. For the flow of an adapted pseudo-gradient, Tau Ceti has the case of one piece:
+`TauCeti.IsAdaptedPseudoGradient.levelPoint` is the point where an orbit crosses a level, and the
+inverse of `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.morseBrokenTrajectorySpaceEquivSlice`,
+for index difference one, and that of
+`TauCeti.IsAdaptedPseudoGradient.exists_homeomorph_morseTrajectoryRecords` record the trajectory
+through a point of a level slice, as `Flow.brokenRecordThrough` does for `k = 0`. The continuity
+in the points follows the proof of the latter.
+
+## Main declarations
+
+In the namespace `Flow`:
+
+* `brokenRecordThrough`: the record of the broken trajectory through the points `z s`.
+* `brokenRecordThrough_apply_of_mem_Ioo`: its value on a level crossed by the orbit of `z s`.
+* `brokenRecordThrough_mem_brokenTrajectorySpace`: it lies in the space of broken trajectories.
+* `brokenTrajectoryLevelPoint_brokenRecordThrough`,
+  `brokenTrajectoryLevelPoint_brokenRecordThrough_value_point`,
+  `brokenTrajectoryLevelPoint_brokenRecordThrough_value_rest`: its points on the levels of the
+  points of the broken trajectory.
+* `continuousOn_brokenRecordThrough`: it is continuous in the points `z s`.
+* `eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem`: a point of the space whose points on
+  levels `b s` lie on trajectories from `x s` to `x (s + 1)` is the record through them.
+
+## References
+
+* [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Chapter 3.
+* [K. Wehrheim, *Smooth structures on Morse trajectory spaces, featuring finite ends and
+  associative gluing*][Wehrheim2012], §2.1 (broken trajectories).
+-/
+
+public section
+
+open Set
+
+namespace Flow
+
+variable {M : Type*} [TopologicalSpace M] {φ : Flow ℝ M} {f : M → ℝ} {ι : Type*} {c : ι → ℝ}
+  {k : ℕ} {x : Fin (k + 2) → M} {z : Fin (k + 1) → M}
+
+open Classical in
+variable (φ f c) in
+/-- **The record of the broken trajectory through the points `z s`** of the chain `x`, on the
+levels of `c` strictly between `f (x (k + 1))` and `f (x 0)`: on a level strictly between
+`f (x (s + 1))` and `f (x s)` it is the point where the orbit of `z s` crosses that level, and on
+the other levels, which no broken trajectory through `x` records, it is `x 0`. -/
+noncomputable def brokenRecordThrough (x : Fin (k + 2) → M) (z : Fin (k + 1) → M) :
+    c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0)) → M := fun i ↦
+  if h : ∃ s : Fin (k + 1), c i ∈ Ioo (f (x s.succ)) (f (x s.castSucc)) then
+    φ (levelCrossingTime φ f (c i) (z h.choose)) (z h.choose)
+  else x 0
+
+open Classical in
+/-- The value of the record through the points `z s` on a level, by its definition. -/
+theorem brokenRecordThrough_def (i : c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))) :
+    brokenRecordThrough φ f c x z i =
+      if h : ∃ s : Fin (k + 1), c i ∈ Ioo (f (x s.succ)) (f (x s.castSucc)) then
+        φ (levelCrossingTime φ f (c i) (z h.choose)) (z h.choose)
+      else x 0 :=
+  (rfl)
+
+/-- **The record through the points `z s` on a level crossed by the orbit of `z s`**: when
+`j ↦ f (x j)` is antitone, its value on a level strictly between `f (x (s + 1))` and `f (x s)` is
+the point where the orbit of `z s` crosses that level. -/
+theorem brokenRecordThrough_apply_of_mem_Ioo (hx : Antitone fun j ↦ f (x j))
+    {i : c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))} {s : Fin (k + 1)}
+    (hs : c i ∈ Ioo (f (x s.succ)) (f (x s.castSucc))) :
+    brokenRecordThrough φ f c x z i = φ (levelCrossingTime φ f (c i) (z s)) (z s) := by
+  have h : ∃ s : Fin (k + 1), c i ∈ Ioo (f (x s.succ)) (f (x s.castSucc)) := ⟨s, hs⟩
+  obtain rfl : h.choose = s :=
+    hx.eq_of_mem_Ioo_of_mem_Icc_fin h.choose_spec (Ioo_subset_Icc_self hs)
+  simp only [brokenRecordThrough_def, h, ↓reduceDIte]
+
+variable [T1Space M] (hf : Continuous f)
+  (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
+  (hxne : ∀ s : Fin (k + 1), x s.castSucc ≠ x s.succ)
+include hf hstrict hxne
+
+omit [T1Space M] hxne in
+/-- **The points of the record through the points `z s` lie on their orbits.** If no level of `c`
+is a value `f (x j)`, the value of the record on each level lies on that level and on the orbit
+of some `z s`. -/
+theorem apply_brokenRecordThrough_and_exists
+    (hz : ∀ s, z s ∈ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ))
+    (hc : ∀ i j, c i ≠ f (x j)) (i : c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))) :
+    f (brokenRecordThrough φ f c x z i) = c i ∧
+      ∃ s t, φ t (z s) = brokenRecordThrough φ f c x z i := by
+  have hx := antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hz
+  obtain ⟨s, hs⟩ := Fin.exists_succ_lt_lt_castSucc (g := fun j ↦ f (x j))
+    (fun j ↦ (hc i j).symm) i.property.2 i.property.1
+  rw [brokenRecordThrough_apply_of_mem_Ioo hx hs]
+  exact ⟨apply_flow_levelCrossingTime (exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
+    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt (hz s) ⟨hs.1, hs.2⟩),
+    s, _, rfl⟩
+
+/-- **The record through points of the strata lies in the space of broken trajectories.** Let
+`x 0, …, x (k + 1)` be rest points, consecutive ones distinct, and `z s` a point of a trajectory
+from `x s` to `x (s + 1)` for each `s`. If no level of `c` is a value `f (x j)`, the record
+through the points `z s` lies in the space of broken trajectories from `x 0` to `x (k + 1)` on the
+levels of `c`. -/
+theorem brokenRecordThrough_mem_brokenTrajectorySpace (hxc : ∀ j t, φ t (x j) = x j)
+    (hz : ∀ s, z s ∈ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ))
+    (hc : ∀ i j, c i ≠ f (x j)) :
+    brokenRecordThrough φ f c x z ∈ φ.brokenTrajectorySpace f c (x 0) (x (Fin.last (k + 1))) := by
+  refine mem_brokenTrajectorySpace.2 ⟨fun h ↦ ?_, mem_brokenTrajectoryRecords.2
+    ⟨k + 1, x, z, rfl, rfl, hxc, hxne, hz,
+      apply_brokenRecordThrough_and_exists hf hstrict hz hc⟩⟩
+  have hlt := strictAnti_apply_of_chain_of_strictAnti hf hstrict hxne hz
+    (Fin.last_pos (n := k))
+  exact hlt.ne (congrArg f h).symm
+
+omit [T1Space M] in
+/-- **The points of the record through points of the strata on the levels of its points.** On
+levels `c` dense between `f (x (k + 1))` and `f (x 0)`, none of which is a value `f (x j)`, the
+point of the record through the points `z s` on the level of a rest point `x j`, or of a point of
+the orbit of some `z s`, is that point. -/
+theorem brokenTrajectoryLevelPoint_brokenRecordThrough [T2Space M]
+    (hdense : Ioo (f (x (Fin.last (k + 1)))) (f (x 0)) ⊆ closure (range c))
+    (hxc : ∀ j t, φ t (x j) = x j)
+    (hz : ∀ s, z s ∈ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ))
+    (hc : ∀ i j, c i ≠ f (x j)) {m : M} (hm : (∃ l, x l = m) ∨ ∃ s t, φ t (z s) = m) :
+    φ.brokenTrajectoryLevelPoint f (x 0) (x (Fin.last (k + 1)))
+      ((c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))).domRestrict c)
+      (brokenRecordThrough φ f c x z) (f m) = m :=
+  brokenTrajectoryLevelPoint_eq hf hstrict
+    (TauCeti.subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) rfl rfl hxc hxne hz
+    (apply_brokenRecordThrough_and_exists hf hstrict hz hc) hm
+
+omit [T1Space M] in
+/-- The point of the record through the points `z s` on the level of `z s` is `z s`, for levels
+dense between the ends none of which is a value `f (x j)`. -/
+theorem brokenTrajectoryLevelPoint_brokenRecordThrough_value_point [T2Space M]
+    (hdense : Ioo (f (x (Fin.last (k + 1)))) (f (x 0)) ⊆ closure (range c))
+    (hxc : ∀ j t, φ t (x j) = x j)
+    (hz : ∀ s, z s ∈ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ))
+    (hc : ∀ i j, c i ≠ f (x j)) (s : Fin (k + 1)) :
+    φ.brokenTrajectoryLevelPoint f (x 0) (x (Fin.last (k + 1)))
+      ((c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))).domRestrict c)
+      (brokenRecordThrough φ f c x z) (f (z s)) = z s :=
+  brokenTrajectoryLevelPoint_brokenRecordThrough hf hstrict hxne hdense hxc hz hc
+    (Or.inr ⟨s, 0, φ.map_zero_apply _⟩)
+
+omit [T1Space M] in
+/-- The point of the record through the points `z s` on the level of a rest point `x j` of the
+chain is `x j`, for levels dense between the ends none of which is a value `f (x j)`. -/
+theorem brokenTrajectoryLevelPoint_brokenRecordThrough_value_rest [T2Space M]
+    (hdense : Ioo (f (x (Fin.last (k + 1)))) (f (x 0)) ⊆ closure (range c))
+    (hxc : ∀ j t, φ t (x j) = x j)
+    (hz : ∀ s, z s ∈ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ))
+    (hc : ∀ i j, c i ≠ f (x j)) (j : Fin (k + 2)) :
+    φ.brokenTrajectoryLevelPoint f (x 0) (x (Fin.last (k + 1)))
+      ((c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))).domRestrict c)
+      (brokenRecordThrough φ f c x z) (f (x j)) = x j :=
+  brokenTrajectoryLevelPoint_brokenRecordThrough hf hstrict hxne hdense hxc hz hc
+    (Or.inl ⟨j, rfl⟩)
+
+/-- **The record through points of the strata is continuous in the points.** For a continuous
+`f` that decreases strictly along each orbit that `φ` moves, and a chain `x` whose consecutive
+points are distinct, the record through the points `z s` is a continuous function of `z` on the
+product of the sets `Wᵘ(x s) ∩ Wˢ(x (s + 1))`. -/
+theorem continuousOn_brokenRecordThrough :
+    ContinuousOn (brokenRecordThrough φ f c x)
+      (univ.pi fun s ↦ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ)) := by
+  refine continuousOn_pi.2 fun i ↦ ?_
+  by_cases h : ∃ s : Fin (k + 1), c i ∈ Ioo (f (x s.succ)) (f (x s.castSucc))
+  swap
+  · simp only [brokenRecordThrough_def, h, ↓reduceDIte]
+    exact continuousOn_const
+  obtain ⟨s, hs⟩ := h
+  -- On the product, the value is the point where the orbit of `z s` crosses the level `c i`.
+  refine (ContinuousOn.congr (f := fun z : Fin (k + 1) → M ↦
+    φ (levelCrossingTime φ f (c i) (z s)) (z s)) ?_ fun z hz ↦
+      brokenRecordThrough_apply_of_mem_Ioo (antitone_apply_of_chain hf
+        (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) fun s ↦ hz s (mem_univ s)) hs)
+  have hmaps : MapsTo (fun z : Fin (k + 1) → M ↦ z s)
+      (univ.pi fun s ↦ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ))
+      (φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ)) := fun z hz ↦ hz s (mem_univ s)
+  have hτ : ContinuousOn (levelCrossingTime φ f (c i))
+      (φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ)) :=
+    continuousOn_levelCrossingTime (isInvariant_unstableSet_inter_stableSet φ _ _)
+      hf.continuousOn
+      (fun _ hy ↦ strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict (hxne s) hy)
+      fun _ hy ↦ exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
+        (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt hy ⟨hs.1, hs.2⟩
+  have hev : ContinuousOn (fun z : Fin (k + 1) → M ↦ z s)
+      (univ.pi fun s ↦ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ)) :=
+    (continuous_apply s).continuousOn
+  exact φ.cont'.comp_continuousOn ((hτ.comp hev hmaps).prodMk hev)
+
+omit [T1Space M] in
+/-- **A broken trajectory through points of the strata is the record through them.** Let `w` be
+a point of the space of broken trajectories from `x 0` to `x (k + 1)` on levels `c` dense between
+`f (x (k + 1))` and `f (x 0)`, none of which is a value `f (x j)`, and let its point on the level
+`b s` lie on a trajectory from `x s` to `x (s + 1)` for each `s`. Then `w` is the record through
+these points: between the levels of `x (s + 1)` and `x s`, the broken trajectory follows the
+trajectory through its point on the level `b s`. -/
+theorem eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem [T2Space M]
+    (hdense : Ioo (f (x (Fin.last (k + 1)))) (f (x 0)) ⊆ closure (range c))
+    (hc : ∀ i j, c i ≠ f (x j)) {w : c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0)) → M}
+    (hw : w ∈ φ.brokenTrajectorySpace f c (x 0) (x (Fin.last (k + 1)))) {b : Fin (k + 1) → ℝ}
+    (hb : ∀ s, φ.brokenTrajectoryLevelPoint f (x 0) (x (Fin.last (k + 1)))
+      ((c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))).domRestrict c) w (b s) ∈
+        φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ)) :
+    w = brokenRecordThrough φ f c x fun s ↦ φ.brokenTrajectoryLevelPoint f (x 0)
+      (x (Fin.last (k + 1))) ((c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))).domRestrict c) w
+        (b s) := by
+  set L := φ.brokenTrajectoryLevelPoint f (x 0) (x (Fin.last (k + 1)))
+    ((c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))).domRestrict c) w
+  have hdense' := TauCeti.subset_closure_range_domRestrict_preimage isOpen_Ioo hdense
+  have hx := antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hb
+  have hw' := (mem_brokenTrajectorySpace.1 hw).2
+  funext i
+  obtain ⟨s, hs⟩ := Fin.exists_succ_lt_lt_castSucc (g := fun j ↦ f (x j))
+    (fun j ↦ (hc i j).symm) i.property.2 i.property.1
+  rw [brokenRecordThrough_apply_of_mem_Ioo hx hs]
+  -- The broken trajectory contains the orbit of its point on the level `b s`, which crosses
+  -- the level `c i`.
+  have hex := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
+    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt (hb s) ⟨hs.1, hs.2⟩
+  have h := brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense' hw'
+    (exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne (hb s) (hxne s))
+    (levelCrossingTime φ f (c i) (L (b s)))
+  rw [apply_flow_levelCrossingTime hex] at h
+  exact (brokenTrajectoryLevelPoint_apply_level hf hstrict hdense' hw' i).symm.trans h
+
+end Flow
+
+end

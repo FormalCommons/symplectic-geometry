@@ -433,11 +433,12 @@ theorem cylinderHomologyClass_def (w w' : Homotopy x y) :
 class of the two cylinders is the class of their pair of squares. -/
 theorem cylinderHomologyClass_eq_cubePairHomologyClass {w w' : Homotopy x y}
     (h : Set.EqOn w.cylinderSquare w'.cylinderSquare (Cube.boundary (Fin 2))) :
-    w.cylinderHomologyClass w' = cubePairHomologyClass w.cylinderSquare w'.cylinderSquare h := by
+    w.cylinderHomologyClass w' =
+      cubePairHomologyClass ℤ (Y := TopCat.of X) w.cylinderSquare w'.cylinderSquare h := by
   rw [cylinderHomologyClass_def, cubePairHomologyClass_def]
   congr 2
   refine Subtype.ext ?_
-  rw [coe_cylinderCycle, coe_cubePairCycle, cylinderChain_def, cylinderChain_def]
+  rw [coe_cylinderCycle, SingularCube.coe_pairCycle, cylinderChain_def, cylinderChain_def]
   -- The two sides differ only in the degree, written `2` on the left and `1 + 1` on the right.
   rfl
 
