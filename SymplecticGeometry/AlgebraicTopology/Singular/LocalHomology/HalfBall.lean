@@ -106,11 +106,11 @@ theorem isIso_localHomologyRestriction_subtype_symm_image_closedBall_halfSpace
   have hr : 0 < r := hs.trans_lt hsr
   have hqr : (q : M) ∈ φ.source ∩ φ ⁻¹' ball (φ q) r := ⟨hq, mem_ball_self hr⟩
   have hsb : closedBall (φ q) s ⊆ ball (φ q) r := closedBall_subset_ball hsr
-  set ψ := φ.halfBallKerChart hqφ hN q v hv
+  set ψ := φ.halfBallKerChart hN q v hv
   have hqψ : q ∈ ψ.source := by rwa [φ.halfBallKerChart_source]
   have hKt : closedBall (ψ q) s ⊆ ψ.target := fun z hz ↦ by
-    rw [mem_closedBall, Subtype.dist_eq, φ.coe_halfBallKerChart_apply hqφ hN q hv hqr] at hz
-    rw [φ.halfBallKerChart_target, mem_preimage, mem_ball]
+    rw [mem_closedBall, Subtype.dist_eq, φ.coe_halfBallKerChart_apply hN q hv hqr] at hz
+    rw [φ.halfBallKerChart_target hqφ, mem_preimage, mem_ball]
     exact hz.trans_lt hsr
   have key : ∀ {S T : Set N} (h : S ⊆ T), S = {q} → T = ψ.symm '' closedBall (ψ q) s →
       IsIso (localHomologyRestriction R h k) := by
