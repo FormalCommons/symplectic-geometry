@@ -5,9 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.ConleyZehnder.Propagator
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Exponent
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Frame
-import SymplecticGeometry.Geometry.Symplectic.ConleyZehnder.Propagator
+public import TauCeti.Topology.Instances.AddCircle.Coe
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Continuous
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Basic
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
@@ -68,6 +69,16 @@ open TauCeti Filter Topology Set
 open scoped ENNReal InnerProductSpace
 
 namespace SymplecticGeometry
+
+/-- The propagator of a loop of infinitesimally symplectic maps for `Im ⟪·, ·⟫` preserves it. -/
+theorem imInnerSymplecticForm_dysonSeriesLeftPath {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] [FiniteDimensional ℝ F]
+    {T : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
+    (hT : ∀ θ v w, (⟪T θ v, w⟫_ℂ).im + (⟪v, T θ w⟫_ℂ).im = 0) (t : unitInterval) (u v : F) :
+    imInnerSymplecticForm F (dysonSeriesLeftPath (AddCircle.continuous_comp_coe T) t u)
+        (dysonSeriesLeftPath (AddCircle.continuous_comp_coe T) t v) = imInnerSymplecticForm F u v :=
+  apply_dysonSeriesLeftPath_apply _ (fun r u w ↦ by
+    simpa only [imInnerSymplecticForm_apply] using hT r u w) t u v
 
 namespace Floer
 
@@ -160,8 +171,11 @@ theorem weightedCoeff_apply_eq_weightedLoop {κ : ℝ → ℝ} (hκ : Continuous
   simp only [Prod.fst_add, Prod.snd_add, add_zero, zero_add]
   abel
 
-/-- The weighted path of loops differs from a shifted limit loop by `i (W - W₀)` on values. -/
-private theorem norm_weightedLoopCoeff_sub_le {κ : ℝ → ℝ} {z : ℝ × ℝ} {T : F →L[ℝ] F}
+/-- **The weighted loop operator near a shifted loop.** Let `D` be a field on jets with
+`D (a, 0, 0) = -i T a`, and `κ'(z.1) = e`. Then the weighted loop operator at `z` minus
+`T - e i` is `a ↦ i (Φ.frameCoeff z - D) (a, 0, 0)`, so its norm is at most that of
+`Φ.frameCoeff z - D`. -/
+theorem norm_weightedLoopCoeff_sub_le {κ : ℝ → ℝ} {z : ℝ × ℝ} {T : F →L[ℝ] F}
     {D : F × F × F →L[ℝ] F} {e : ℝ}
     (hD : ∀ a, D (a, 0, 0) = -(Complex.I • T a)) (he : deriv κ z.1 = e) :
     ‖Φ.weightedLoopCoeff κ z - (T - e • Complex.I • ContinuousLinearMap.id ℝ F)‖ ≤
@@ -178,9 +192,10 @@ private theorem norm_weightedLoopCoeff_sub_le {κ : ℝ → ℝ} {z : ℝ × ℝ
   rw [hId, norm_smul, Complex.norm_I, one_mul, ← hv]
   exact (Φ.frameCoeff z - D).le_opNorm _
 
-/-- Uniform convergence on `[0, 1]` of `1`-periodic maps of `t` is uniform convergence on the
-circle. -/
-private theorem tendsto_weightedLoop_of_forall {κ : ℝ → ℝ} (hκ : Continuous (deriv κ))
+/-- **Convergence of the weighted path of loops.** If the weighted loop operators at `(s, t)`
+tend to `T t` uniformly for `t ∈ [0, 1]`, then the weighted loops tend to `T` uniformly on the
+circle, since they have period one in `t`. -/
+theorem tendsto_weightedLoop_of_forall {κ : ℝ → ℝ} (hκ : Continuous (deriv κ))
     {l : Filter ℝ} {T : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     (h : ∀ ε > 0, ∀ᶠ s in l, ∀ t ∈ Icc (0 : ℝ) 1, ‖Φ.weightedLoopCoeff κ (s, t) - T t‖ < ε) :
     Tendsto (Φ.weightedLoop hκ) l (𝓝 T) := by
@@ -233,20 +248,8 @@ theorem tendsto_weightedLoop_atBot [FiniteDimensional ℝ F] {κ : ℝ → ℝ} 
   · simp [Floer.stationaryJetCoeff_apply, AlmostComplexStructure.ofComplexModule_apply]
   · have hst := hs t ht
     rwa [dist_comm, dist_eq_norm (E := F × F × F →L[ℝ] F)] at hst
-end CylinderFrame
 
-/-- The propagator of a loop of infinitesimally symplectic maps for `Im ⟪·, ·⟫` preserves it. -/
-private theorem imInnerSymplecticForm_dysonSeriesLeftPath [FiniteDimensional ℝ F]
-    {T : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
-    (hT : ∀ θ v w, (⟪T θ v, w⟫_ℂ).im + (⟪v, T θ w⟫_ℂ).im = 0) (t : unitInterval) (u v : F) :
-    imInnerSymplecticForm F (dysonSeriesLeftPath (AddCircle.continuous_comp_coe T) t u)
-        (dysonSeriesLeftPath (AddCircle.continuous_comp_coe T) t v) = imInnerSymplecticForm F u v :=
-  apply_dysonSeriesLeftPath_apply _ (fun r u w ↦ by
-    simpa only [imInnerSymplecticForm_apply] using hT r u w) t u v
-
-namespace CylinderFrame
-
-variable {i : Fin (x.domain.length + 1)} [FiniteDimensional ℝ F] (Φ : x.CylinderFrame i F)
+variable [FiniteDimensional ℝ F]
 
 /-- At `+∞`, the propagators of the limit loop shifted by `δ` and of the limit loop itself have
 the same Conley–Zehnder index when every shift in `[0, δ]` is nondegenerate. -/
@@ -300,6 +303,7 @@ private theorem conleyZehnderIndex_shiftedLimitLoopAtBot {δ : ℝ} (hδ : 0 ≤
   · rw [dysonSeriesLeftPath_apply, hshift, neg_neg]
   · rw [dysonSeriesLeftPath_apply, zero_smul]
     simp only [sub_zero]
+
 /-- **The index of the weighted cylinder operator.** Let `Φ i` be frames along the cylinders of a
 thickened Floer trajectory and `κ` an admissible weight. Let `ā` be a capped solution whose
 solution, with its vertex, is the orbit `x.orbit i.castSucc` of the end `-∞` of the cylinder `i`,
