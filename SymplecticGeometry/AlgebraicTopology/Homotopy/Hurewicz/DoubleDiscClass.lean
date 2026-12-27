@@ -252,6 +252,63 @@ private theorem doubledDisc_discInv {z : ℂ} {r : ℝ} (hr : 0 < r) {F F' : ℂ
 
 /-! ### The class -/
 
+omit [TopologicalSpace X] in
+/-- The extension of a square to `ℂ` through `e⁻¹` and the clamp gives back the square on
+`e ∘ (s, t) ↦ s + t i`. -/
+private theorem comp_projUnitSquare_symm_apply (e : ℂ ≃ₜ ℂ) (c : (I^(Fin 2)) → X)
+    (w : I^(Fin 2)) : (c ∘ projUnitSquare ∘ e.symm) (e (complexUnitSquare w)) = c w := by
+  rw [Function.comp_apply, Function.comp_apply, Homeomorph.symm_apply_apply,
+    projUnitSquare_complexUnitSquare]
+
+/-- The boundary of the square `e ∘ (s, t) ↦ s + t i` stays off a closed disc whose preimage
+under `e` lies in the open unit square. -/
+private theorem lt_dist_of_mem_boundary (e : ℂ ≃ₜ ℂ) {z : ℂ} {r : ℝ}
+    (hD : e ⁻¹' closedBall z r ⊆ openSquare) {w : I^(Fin 2)} (hw : w ∈ Cube.boundary (Fin 2)) :
+    r < dist (e (complexUnitSquare w)) z :=
+  not_le.1 fun h' ↦ complexUnitSquare_ne_of_mem_boundary
+    (mem_of_subset_of_mem hD (mem_closedBall.2 h')) hw rfl
+
+/-- The class of the end pair of the deformation: under `v ∘ Φ`, where `Φ` extends `e` to the
+Riemann sphere, the pair of `I² → ℂ → OnePoint ℂ` and of `Φ⁻¹ ∘ ι ∘ e ∘ (s, t) ↦ s + t i` has
+class minus the spherical class of `v`. -/
+private theorem cubePairHomologyClass_comp_discInv (e : ℂ ≃ₜ ℂ)
+    (he : e.onePointCongr.toContinuousMap.Homotopic (ContinuousMap.id _))
+    {z : ℂ} {r : ℝ} (hr : 0 < r) (hD : e ⁻¹' closedBall z r ⊆ openSquare) (v : C(OnePoint ℂ, X))
+    (hb : EqOn ((v.comp e.onePointCongr.toContinuousMap).comp
+        ((coeContinuousMap ℂ).comp complexUnitSquare))
+      ((v.comp e.onePointCongr.toContinuousMap).comp
+        ((e.onePointCongr.symm.toContinuousMap.comp (discInv z hr)).comp
+          (e.toContinuousMap.comp complexUnitSquare))) (Cube.boundary (Fin 2))) :
+    cubePairHomologyClass _ _ hb = -(sphericalClass v : _) := by
+  set Φ := e.onePointCongr
+  have hΦ : ∀ p : ℂ, Φ p = (e p : OnePoint ℂ) := fun p ↦ by
+    simp only [Φ, Homeomorph.onePointCongr_apply, map_some]
+  set β : SingularCube (OnePoint ℂ) 2 :=
+    (Φ.symm.toContinuousMap.comp (discInv z hr)).comp (e.toContinuousMap.comp complexUnitSquare)
+  have hβ : EqOn ((coeContinuousMap ℂ).comp complexUnitSquare) β (Cube.boundary (Fin 2)) :=
+    fun w hw ↦ by
+      rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, ContinuousMap.comp_apply,
+        coeContinuousMap_apply, Homeomorph.coe_toContinuousMap, discInv_apply,
+        ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
+        ite_eq_right (lt_dist_of_mem_boundary e hD hw).not_ge, eq_comm,
+        Homeomorph.symm_apply_eq, hΦ]
+  have hz : e.symm z ∈ openSquare := mem_of_subset_of_mem hD (by
+    rw [mem_preimage, Homeomorph.apply_symm_apply]
+    exact mem_closedBall_self hr.le)
+  have hβz : ((e.symm z : ℂ) : OnePoint ℂ) ∉ range β := by
+    rintro ⟨w, hw⟩
+    rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
+      Homeomorph.symm_apply_eq, hΦ, Homeomorph.apply_symm_apply] at hw
+    exact discInv_ne_center z hr _ hw
+  rw [← singularHomologyMap_cubePairHomologyClass (v.comp Φ.toContinuousMap) hβ,
+    cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass hβ hz hβz,
+    map_neg, ← sphericalClass_comp_of_homotopic_id v he,
+    coe_sphericalClass_eq_mapFundamentalClass,
+    HomologicalOrientation.mapFundamentalClass_def, complexFundamentalClass_def]
+  exact congrArg Neg.neg (ConcreteCategory.congr_hom
+    (((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).map uliftIntIso.hom).naturality
+      (TopCat.ofHom (v.comp Φ.toContinuousMap))) _).symm
+
 /-- The main computation, for squares read through `e ∘ (s, t) ↦ s + t i`, where `e` is a
 homeomorphism of `ℂ` whose extension to the Riemann sphere is homotopic to the identity, and for
 the extensions `F F'` of the two squares to `ℂ` through `e⁻¹` and the clamp onto the unit
@@ -281,21 +338,14 @@ private theorem cubePairHomologyClass_eq_neg_aux (e : ℂ ≃ₜ ℂ)
   set sq : C(I^(Fin 2), ℂ) := e.toContinuousMap.comp complexUnitSquare
   have hsq₀ : ∀ w, sq w = e (complexUnitSquare w) := fun _ ↦ rfl
   have hsq : ∀ w, F (sq w) = c w := fun w ↦ by
-    simp only [F, Function.comp_apply, hsq₀, Homeomorph.symm_apply_apply]
-    rw [projUnitSquare_complexUnitSquare]
+    rw [hsq₀]; exact comp_projUnitSquare_symm_apply e c w
   have hsq' : ∀ w, F' (sq w) = c' w := fun w ↦ by
-    simp only [F', Function.comp_apply, hsq₀, Homeomorph.symm_apply_apply]
-    rw [projUnitSquare_complexUnitSquare]
+    rw [hsq₀]; exact comp_projUnitSquare_symm_apply e c' w
   -- `F` and `F'` agree off the closed disc, which the boundary of the square stays off.
   have hoff : ∀ p, r < dist p z → F p = F' p := fun p hp ↦
     h _ (complexUnitSquare_projUnitSquare_notMem hD (by
       rw [mem_preimage, Homeomorph.apply_symm_apply]
       exact fun h' ↦ (mem_closedBall.1 h').not_gt hp))
-  have hbd : ∀ w ∈ Cube.boundary (Fin 2), r < dist (sq w) z := fun w hw ↦
-    not_le.1 fun h' ↦ complexUnitSquare_ne_of_mem_boundary
-      (mem_of_subset_of_mem hD (mem_closedBall.2 h')) hw rfl
-  -- The second square of the end pair, pulled back to the Riemann sphere through `Φ`.
-  set β : SingularCube (OnePoint ℂ) 2 := (Φ.symm.toContinuousMap.comp (discInv z hr)).comp sq
   -- Both squares are deformed off the disc, along the segment to the inverse point.
   let H : ContinuousMap.Homotopy c ((v.comp Φ.toContinuousMap).comp
       ((coeContinuousMap ℂ).comp complexUnitSquare)) :=
@@ -307,39 +357,20 @@ private theorem cubePairHomologyClass_eq_neg_aux (e : ℂ ≃ₜ ℂ)
       fun w ↦ by
         simp only [glue_one, ContinuousMap.comp_apply, coeContinuousMap_apply,
           Homeomorph.coe_toContinuousMap]
-        rw [hΦ, doubledDisc_coe]
-        rfl
-  let H' : ContinuousMap.Homotopy c' ((v.comp Φ.toContinuousMap).comp β) :=
+        rw [hΦ, doubledDisc_coe, hsq₀]
+  let H' : ContinuousMap.Homotopy c' ((v.comp Φ.toContinuousMap).comp
+      ((Φ.symm.toContinuousMap.comp (discInv z hr)).comp sq)) :=
     glueHomotopy hr hF' hF' (eqOn_refl F' _) sq (fun w ↦ by rw [glue_zero, ite_self, hsq'])
       fun w ↦ by
-        simp only [glue_one, β, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
+        simp only [glue_one, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
           Homeomorph.apply_symm_apply]
         rw [doubledDisc_discInv]
   have hbdry : ∀ t, EqOn (H.curry t) (H'.curry t) (Cube.boundary (Fin 2)) := fun t w hw ↦ by
     simp only [H, H', glueHomotopy_curry]
-    rw [glue_of_lt z _ _ t (hbd w hw), glue_of_lt z _ _ t (hbd w hw)]
-  have hβ : EqOn ((coeContinuousMap ℂ).comp complexUnitSquare) β (Cube.boundary (Fin 2)) :=
-    fun w hw ↦ by
-      rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, ContinuousMap.comp_apply,
-        coeContinuousMap_apply, Homeomorph.coe_toContinuousMap, discInv_apply,
-        ite_eq_right (hbd w hw).not_ge, eq_comm, Homeomorph.symm_apply_eq, hΦ, hsq₀]
-  have hz : e.symm z ∈ openSquare := mem_of_subset_of_mem hD (by
-    rw [mem_preimage, Homeomorph.apply_symm_apply]
-    exact mem_closedBall_self hr.le)
-  have hβz : ((e.symm z : ℂ) : OnePoint ℂ) ∉ range β := by
-    rintro ⟨w, hw⟩
-    rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
-      Homeomorph.symm_apply_eq, hΦ, Homeomorph.apply_symm_apply] at hw
-    exact discInv_ne_center z hr _ hw
-  rw [cubePairHomologyClass_eq_of_homotopy H H' hbdry,
-    ← singularHomologyMap_cubePairHomologyClass (v.comp Φ.toContinuousMap) hβ,
-    cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass hβ hz hβz,
-    map_neg, ← sphericalClass_comp_of_homotopic_id v he,
-    coe_sphericalClass_eq_mapFundamentalClass,
-    HomologicalOrientation.mapFundamentalClass_def, complexFundamentalClass_def]
-  exact congrArg Neg.neg (ConcreteCategory.congr_hom
-    (((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).map uliftIntIso.hom).naturality
-      (TopCat.ofHom (v.comp Φ.toContinuousMap))) _).symm
+    rw [hsq₀, glue_of_lt z _ _ t (lt_dist_of_mem_boundary e hD hw),
+      glue_of_lt z _ _ t (lt_dist_of_mem_boundary e hD hw)]
+  rw [cubePairHomologyClass_eq_of_homotopy H H' hbdry]
+  exact cubePairHomologyClass_comp_discInv e he hr hD v _
 
 /-- **Two squares read through a rectangle that agree off a disc differ by minus the class of the
 doubled disc.** Read `I²` as the rectangle `u + [0, L] × [0, 1]` of `ℂ`, for `L > 0`, through
