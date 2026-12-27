@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Transit
+public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Through
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.SuperlevelExit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainDiscs
@@ -88,6 +89,10 @@ since `f` drops strictly along the broken trajectory, so that its ends differ.
   the point on the level of `z` of the broken trajectory recorded by the broken chain is `z`, for
   every point `z` of the orbits of the broken chain or critical point of its boxes with
   `f z ∈ [f q, f p]`.
+* `BoxChainData.IsGluingTower.chainLevelPoints_eq_brokenRecordThrough`: when each point `z i` of
+  a broken trajectory through a chain of critical points `c` lies on an orbit of the broken chain
+  or is a critical point of its boxes, the points of the broken chain on the levels `lv` are the
+  record `Flow.brokenRecordThrough` through the `z i`.
 * `BoxChainData.IsGluingTower.`
   `brokenTrajectoryLevelPoint_chainLevelPoints_mem_unstableSet_inter_stableSet`: where an orbit of
   the broken chain in `Wᵘ(c₁) ∩ Wˢ(c₂)` crosses a level strictly between `f c₂` and `f c₁`, the
@@ -595,6 +600,37 @@ theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq
     · exact Or.inr (Or.inl ⟨⟨j, hj⟩, hz⟩)
     · exact Or.inr (Or.inr (Or.inl hz))
     · exact Or.inr (Or.inr (Or.inr ⟨⟨j, by omega⟩, rfl⟩))
+
+/-- **The broken chain records the broken trajectory through points of its orbits.** Let the
+broken chain `P (0, s, v₀)` of the tower record a broken trajectory from `c 0` to `c (k + 1)` on
+the levels `lv` (`BoxChainData.IsGluingTower.IsBrokenChainRecord`), where `c` is a chain of
+distinct consecutive critical points and `z i ∈ Wᵘ(c i) ∩ Wˢ(c (i + 1))`. If each `z i` lies on
+an orbit of the broken chain or is a critical point of its boxes, then the points of the broken
+chain on the levels `lv` are the record `Flow.brokenRecordThrough` of the broken trajectory
+through the points `z`. -/
+theorem IsGluingTower.chainLevelPoints_eq_brokenRecordThrough
+    {ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀} {y₀ : (D.B 0).stable} {s : Y}
+    {v₀ : (D.B n).unstable} {k : ℕ} {c : Fin (k + 2) → M} {z : Fin (k + 1) → M}
+    (hb : ht.IsBrokenChainRecord y₀ s v₀ lv (c 0) (c (Fin.last (k + 1))))
+    (hcc : ∀ i : Fin (k + 1), c i.castSucc ≠ c i.succ)
+    (hz : ∀ i : Fin (k + 1), z i ∈ (negGradientFlow g hf).unstableSet (c i.castSucc) ∩
+      (negGradientFlow g hf).stableSet (c i.succ))
+    (horb : ∀ i, z i ∈ (negGradientFlow g hf).orbit ((D.B 0).read (y₀, 0)) ∨
+      (∃ j < n, z i ∈ (negGradientFlow g hf).orbit (x j)) ∨
+      z i ∈ (negGradientFlow g hf).orbit ((D.B n).read (0, v₀)) ∨ ∃ j ≤ n, D.c (j + 1) = z i) :
+    D.chainLevelPoints (P (0, s, v₀)) lv (f (c (Fin.last (k + 1)))) (f (c 0)) =
+      Flow.brokenRecordThrough (negGradientFlow g hf) f lv c z := by
+  have hL := fun i ↦ IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb (horb i)
+    (Flow.value_mem_Icc_of_chain hf.continuous (antitone_negGradientFlow g hf) hz
+      (Or.inr ⟨i, 0, Flow.map_zero_apply _ _⟩))
+  have hcrit : ∀ j, c j ∈ criticalPoints 𝓘(ℝ, E) f := Fin.cases
+    (mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf (hz 0).1)
+    fun i ↦ mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf (hz i).2
+  have hrec := Flow.eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem (x := c)
+    hf.continuous (fun _ ↦ strictAnti_negGradientFlow g hf) hcc hb.dense
+    (fun i j ↦ (hb.lv_ne i _ (hcrit j)).symm) hb.mem_brokenTrajectorySpace
+    (b := fun i ↦ f (z i)) fun i ↦ by rw [hL i]; exact hz i
+  simpa only [hL] using hrec
 
 /-- **The recorded broken trajectory lies in the stratum of an orbit of the broken chain.** Let
 the broken chain `P (0, s, v₀)` of the tower record a broken trajectory from `p` to `q` on the
