@@ -20,7 +20,7 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Fundamenta
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.FundamentalChain
 
 /-!
-# The chain map from the chains of a triangulated MF-set to simplicial chains
+# The chain map from the chains of a triangulated MF-set to simplicial chains, and its cylinder
 
 Let `τ` be a triangulation of an MF-set `Y` (`SymplecticGeometry.MFSet.Triangulation`) that is
 ordered (`SymplecticGeometry.MFSet.Triangulation.IsOrdered`). This file builds the chain map
@@ -63,6 +63,27 @@ coefficient of `Y` being the incidence map read through the face identification.
 over a commutative ring `R` is the base change of the map over `ℤ`, as for
 `SymplecticGeometry.MFSet.chainsPushforward`.
 
+The chain map is homotopic, after the inclusion of the standard simplicial MF-set at the end `1`
+of the cylinder MF-set `SymplecticGeometry.MFSet.triangulationCylinder τ hτ`, to the inclusion of
+`Y` at its end `0`. Towards that homotopy, a generator `g` of degree `n` of `Y` has a **cylinder
+generator** `SymplecticGeometry.MFSet.Triangulation.cylinderGenerator` of degree `n + 1` of the
+cylinder MF-set: the cylinder `cyl g.idx` on the triangulated cell `τ.cell g.idx`, with the map
+of `g` after the first projection. On orientations, `z` goes to `w × [0, 1]`
+(`PLCell.orientationCylinderInterval ⊤`) for `w` the transport of `z` along `τ.cellIso g.idx`.
+This is `SymplecticGeometry.MFSet.Generator.prism` of
+`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplicialCylinder` for an arbitrary
+ordered triangulation in place of the standard one, and its faces are computed as there. Its face
+at the end `⊤ × {0}` is the image of `g` at the end `0`, with the sign `(-1) ^ (n + 1)` of the
+incidence `PLCell.orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero`, read through
+`τ.cellIso`
+(`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_atZero_top`).
+Its face at `s × Δ¹`, for `s` of codimension one, is the cylinder generator of the face of `g` at
+`s`, with no sign: the incidence of the cylinder along the interval is that of the cell
+(`PLCell.orientationEquiv_cylinderFaceIntervalIso_incidence_cylinder`), carried along the cylinder
+of `τ.faceIso` (`PLCell.Iso.orientationEquiv_cylinder_orientationCylinderInterval`), and the
+incidence of the triangulated cell is the face coefficient of `Y`, as for the chain map
+(`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_interval`).
+
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.fundamentalSimplicialChain`: the fundamental chain of a stratum of a
@@ -72,6 +93,8 @@ over a commutative ring `R` is the base change of the map over `ℤ`, as for
   degree and as a map of complexes.
 * `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial`: the chain map with coefficients in
   a commutative ring.
+* `SymplecticGeometry.MFSet.Triangulation.cylinderGenerator`: the cylinder generator of a
+  generator, in the cylinder MF-set of `τ`.
 
 ## Main results
 
@@ -84,6 +107,14 @@ over a commutative ring `R` is the base change of the map over `ℤ`, as for
   over `ℤ` commutes with the differentials for an ordered triangulation.
 * `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_f_chainsLof_tmul`: the chain map on
   the summand of a generator.
+* `SymplecticGeometry.MFSet.Triangulation.face_cylinderGenerator_atZero_top`,
+  `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atZero_top`,
+  `SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_atZero_top`: the face
+  of the cylinder generator at the end `0`, its coefficient, and both together as a chain.
+* `SymplecticGeometry.MFSet.Triangulation.face_cylinderGenerator_interval`,
+  `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_interval`,
+  `SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_interval`: the same
+  along the interval.
 
 ## References
 
@@ -462,15 +493,6 @@ theorem cylinderGenerator_map_apply {n : ℕ} (g : Y.Generator X n) (p : (τ.cel
     (τ.cylinderGenerator hτ g).map p = τ.generatorMap g p.1 :=
   (rfl)
 
-/-- The inverse of the face identification `τ.faceIso i s` maps a point of the triangulated cell
-of `Y.faceIdx i s` as the inverse of the face identification of `Y` does. -/
-theorem coe_inv_faceIso_apply (i : Y.ι) (s : (Y.cell i).Idx) (x : τ.cell (Y.faceIdx i s)) :
-    (inv (τ.faceIso i s) x).val = (inv (Y.faceIso i s) x).val := by
-  have h := τ.faceIso_apply_coe i s (inv (τ.faceIso i s) x)
-  rw [IsIso.inv_hom_id_apply] at h
-  exact congrArg Subtype.val ((IsIso.hom_inv_id_apply (Y.faceIso i s) _).symm.trans
-    (congrArg (inv (Y.faceIso i s)) h.symm))
-
 /-- The face of the cylinder generator of `g` at the end `0`, the stratum `⊤ × {0}`, is the face
 at the greatest stratum of the image of `g` under the inclusion `triangulationCylinderι₀` of the
 end `0`. -/
@@ -492,7 +514,7 @@ theorem face_cylinderGenerator_atZero_top {n : ℕ} (g : Y.Generator X n)
       PLCell.PLTriangulation.isoToPLCell_apply,
       τ.generatorMap_apply, triangulationCylinderι₀_iso, IsIso.inv_id, CategoryTheory.id_apply,
       triangulationCylinder_faceIso_zero]
-    exact congrArg g.map (τ.coe_inv_faceIso_apply g.idx ⊤ _)
+    exact congrArg g.map (τ.inv_faceIso_apply_coe g.idx ⊤ _)
 
 /-- The coefficient of the face of the cylinder `cyl i` at the end `0`, on the orientation
 `w × [0, 1]` given by `PLCell.orientationCylinderInterval ⊤`, for `w` the transport of an
@@ -519,7 +541,8 @@ theorem faceCoeff_cyl_atZero_top (i : Y.ι)
     ?_
   refine (LinearEquiv.map_smul _ _ _).trans ?_
   refine congrArg₂ (· • ·) rfl ((τ.orientationEquiv_faceIso_comp_inv_cellIso i ⊤ _).trans ?_)
-  refine Eq.trans ?_ (faceOrientationEquiv_apply (Y := triangulationCylinder τ hτ) (zero i) ⊤ z).symm
+  refine Eq.trans ?_
+    (faceOrientationEquiv_apply (Y := triangulationCylinder τ hτ) (zero i) ⊤ z).symm
   exact congrArg _ (congrArg _ (τ.orientationEquiv_inv_cellIso_cellIso i _ z))
 
 /-- **The face of the cylinder generator at the end `0`.** The face of the cylinder generator of a
