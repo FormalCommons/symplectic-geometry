@@ -18,8 +18,14 @@ import Mathlib.Analysis.LocallyConvex.HahnBanach
 
 A chart `q` that flattens a set `A` onto a submodule `L` with a closed complement induces a chart
 of the subspace `A` with values in `L` (`TauCeti.IsSliceChart.submoduleChart`): it reads `q`
-through a continuous projection onto `L`, which changes nothing on `A`. Tau Ceti has this for the
-zero slice of a product (`TauCeti.IsSliceChart.subtypeChart`).
+through a continuous projection onto `L`, which changes nothing on `A`. The chart and its API are
+adapted from Tau Ceti's `TauCeti.IsSliceChart.subtypeChart` and its lemmas in
+`TauCeti/Geometry/Manifold/LocallyFlat/Basic.lean`, generalized from the zero slice of a product
+to a submodule with a closed complement: `TauCeti.IsSliceChart.symm_coe_mem` adapts
+`TauCeti.IsSliceChart.symm_mk_zero_mem`, the private step `coe_choose_apply` adapts
+`TauCeti.IsSliceChart.mk_fst_zero_eq`, and the source, target and evaluation lemmas of
+`submoduleChart` adapt `subtypeChart_source`, `subtypeChart_target`, `subtypeChart_mk_zero_eq` and
+`coe_subtypeChart_symm_apply`.
 
 Let `A` be a set in a boundaryless manifold `M` whose model is a finite-dimensional space `E`,
 and let a chart `q` of the maximal atlas flatten `A` onto a subspace `L` near a point `z ∈ A`. A
@@ -96,6 +102,7 @@ theorem submoduleChart_target : (hs.submoduleChart hL).target = Subtype.val ⁻�
   apply OpenPartialHomeomorph.subtypeCoord_target
 
 /-- On the source of the slice chart, `submoduleChart` reads the slice chart. -/
+@[simp]
 theorem coe_submoduleChart_apply {x : A} (hx : (x : X) ∈ q.source) :
     (hs.submoduleChart hL x : E) = q x := by
   replace hx : x ∈ (hs.submoduleChart hL).source := by rw [submoduleChart_source]; exact hx
@@ -104,6 +111,7 @@ theorem coe_submoduleChart_apply {x : A} (hx : (x : X) ∈ q.source) :
 
 /-- On the target of the slice chart, the inverse of `submoduleChart` is that of the slice
 chart. -/
+@[simp]
 theorem coe_submoduleChart_symm_apply {l : L} (hl : (l : E) ∈ q.target) :
     ((hs.submoduleChart hL).symm l : X) = q.symm l := by
   unfold submoduleChart
