@@ -506,7 +506,7 @@ theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
     (P : (j : Y.ι) → (Y.cell j).PLTriangulation) (i : Y.ι)
     (hP : ∀ s < ⊤, (P (Y.faceIdx i s)).IsChainStratified)
     (hv : ∀ s < ⊤, ∀ u < ⊤,
-      PLCell.Iso.IsVertexRealized ((P (Y.faceIdx i s)).toPLCell.face u).triangulation
+      OrderedTriangulation.IsVertexRealized ((P (Y.faceIdx i s)).toPLCell.face u).triangulation
         (P (Y.faceIdx (Y.faceIdx i s) u)).toPLCell.triangulation
         (triangulatedFaceIso u (P (Y.faceIdx i s)) (P (Y.faceIdx (Y.faceIdx i s) u)))) :
     ∃ B : (Y.cell i).BoundaryPLTriangulation, B.IsChainStratified ∧
@@ -518,8 +518,8 @@ theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
   set φ := Y.faceIso i s
   set Q := P (Y.faceIdx i s)
   obtain ⟨u, rfl⟩ := (PLCell.Iso.idxIso (inv φ)).surjective t
-  simp only [PLCell.PLTriangulation.compatibleOnFace_iff, PLCell.Iso.isVertexRealized_def,
-    OrderedTriangulation.realizes_iff]
+  simp only [PLCell.PLTriangulation.compatibleOnFace_iff,
+    OrderedTriangulation.isVertexRealized_def, OrderedTriangulation.realizes_iff]
   rw [PLCell.PLTriangulation.map_face]
   set t' := PLCell.Iso.idxIso (inv φ) u
   set u' := PLCell.Iso.idxIso φ t'
@@ -528,7 +528,7 @@ theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
   have hu' : u' < ⊤ := by
     rw [← (PLCell.Iso.idxIso φ).map_top]
     exact (PLCell.Iso.idxIso φ).lt_iff_lt.mpr ht
-  obtain ⟨eu, heu⟩ := PLCell.Iso.isVertexRealized_def.mp (hv s hs u' hu')
+  obtain ⟨eu, heu⟩ := OrderedTriangulation.isVertexRealized_def.mp (hv s hs u' hu')
   -- By `map_face`, the face at `t'` of the transport of `Q` is the transport of `Q.face u`, on the
   -- same vertices. The face identifications of `Y` are realized at `u'`, which equals `u`.
   -- The vertices of the faces of `Q` at two equal strata.
@@ -542,7 +542,7 @@ theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
     obtain rfl : z₁ = z₂ := Subtype.ext h
     simp
   obtain ⟨d, hd⟩ := hface _ _ huu
-  obtain ⟨c, hc⟩ := PLCell.Iso.isVertexRealized_def.mp
+  obtain ⟨c, hc⟩ := OrderedTriangulation.isVertexRealized_def.mp
     (PLCell.Iso.isVertexRealized_eqToHom Y.cell (fun j => (P j).triangulation)
       (Y.faceIdx_faceIdx i s t'))
   -- `Q.face u` has, by definition (`PLTriangulation.face`), the triangulation of the face of the
@@ -589,17 +589,17 @@ theorem exists_isChainStratified_realizes_faceIso_of_isCollared
     (P : (j : Y.ι) → (Y.cell j).PLTriangulation) (i : Y.ι) (hX : (Y.cell i).IsCollared)
     (hP : ∀ s < ⊤, (P (Y.faceIdx i s)).IsChainStratified)
     (hv : ∀ s < ⊤, ∀ u < ⊤,
-      PLCell.Iso.IsVertexRealized ((P (Y.faceIdx i s)).toPLCell.face u).triangulation
+      OrderedTriangulation.IsVertexRealized ((P (Y.faceIdx i s)).toPLCell.face u).triangulation
         (P (Y.faceIdx (Y.faceIdx i s) u)).toPLCell.triangulation
         (triangulatedFaceIso u (P (Y.faceIdx i s)) (P (Y.faceIdx (Y.faceIdx i s) u)))) :
     ∃ Q : (Y.cell i).PLTriangulation, Q.IsChainStratified ∧ ∀ s < ⊤,
-      PLCell.Iso.IsVertexRealized (Q.toPLCell.face s).triangulation
+      OrderedTriangulation.IsVertexRealized (Q.toPLCell.face s).triangulation
         (P (Y.faceIdx i s)).toPLCell.triangulation
         (triangulatedFaceIso s Q (P (Y.faceIdx i s))) := by
   obtain ⟨B, hB, hBT⟩ := exists_isChainStratified_boundaryPLTriangulation_restrictsTo P i hP hv
   obtain ⟨Q, hQ, hQT⟩ := hX.exists_isChainStratified_isVertexRealized_face _ B hB hBT
   refine ⟨Q, hQ, fun s hs => ?_⟩
-  obtain ⟨e, he⟩ := PLCell.Iso.isVertexRealized_def.mp (hQT s hs)
+  obtain ⟨e, he⟩ := OrderedTriangulation.isVertexRealized_def.mp (hQT s hs)
   refine .of_realizes e <| OrderedTriangulation.realizes_iff.mpr fun x => ?_
   refine ((P (Y.faceIdx i s)).e_symm_map_apply_val (inv (Y.faceIso i s)) _).symm.trans
     (Eq.trans ?_ (OrderedTriangulation.realizes_iff.mp he x))
@@ -620,7 +620,7 @@ variable {X : MFSet.{u}}
 (`MFSet.triangulatedFaceIso`), is realized by an equivalence of vertices. -/
 private def IsRealizedFace {i : Y.ι} (s : (Y.cell i).Idx) (S : (Y.cell i).PLTriangulation)
     (T : (Y.cell (Y.faceIdx i s)).PLTriangulation) : Prop :=
-  PLCell.Iso.IsVertexRealized (S.toPLCell.face s).triangulation T.toPLCell.triangulation
+  (S.toPLCell.face s).triangulation.IsVertexRealized T.toPLCell.triangulation
     (triangulatedFaceIso s S T)
 
 /-- The face identification at the greatest stratum is realized for every choice of PL
@@ -628,18 +628,15 @@ triangulations: it is the identity on points, and the vertices of the face at `�
 the cell (`PLCell.faceTopVertexEquiv`). -/
 private theorem isRealizedFace_top (P : (j : Y.ι) → (Y.cell j).PLTriangulation) (i : Y.ι) :
     IsRealizedFace ⊤ (P i) (P (Y.faceIdx i ⊤)) := by
-  obtain ⟨c, hc⟩ := PLCell.Iso.isVertexRealized_def.mp
-    (PLCell.Iso.isVertexRealized_eqToHom Y.cell (fun j => (P j).triangulation)
-      (Y.faceIdx_top i).symm)
   have hfun : ⇑(triangulatedFaceIso ⊤ (P i) (P (Y.faceIdx i ⊤))) =
       ⇑(eqToHom (congrArg Y.cell (Y.faceIdx_top i).symm)) ∘ ⇑(P i).toPLCell.faceTopIso := by
     funext x
     rw [Function.comp_apply, PLCell.coe_faceTopIso, triangulatedFaceIso_apply, Y.faceIso_top]
     exact (ConcreteCategory.comp_apply (Y.cell i).faceTopIso _ _).trans
       (by rw [PLCell.coe_faceTopIso])
-  refine .of_realizes ((P i).toPLCell.faceTopVertexEquiv.trans c) ?_
-  rw [hfun, Equiv.coe_trans]
-  exact hc.comp (P i).toPLCell.realizes_faceTopVertexEquiv
+  rw [IsRealizedFace, hfun]
+  exact (PLCell.Iso.isVertexRealized_eqToHom Y.cell (fun j => (P j).triangulation)
+    (Y.faceIdx_top i).symm).comp (.of_realizes _ (P i).toPLCell.realizes_faceTopVertexEquiv)
 
 /-- If the PL triangulations `P` at the image of a morphism `f : X ⟶ Y` are carried along
 `f.iso` from those of a triangulation `σ` of `X`, the face identifications of `Y` at these
@@ -653,45 +650,33 @@ private theorem isRealizedFace_map (f : X ⟶ Y) (σ : X.Triangulation)
   obtain ⟨s', rfl⟩ := (f.iso n).idxIso.surjective s
   -- The face identification of `X` at `s'`, carried along `f.iso`, is realized between the
   -- transported triangulations.
-  have H : ∃ e : ((P (f.map n)).toPLCell.face ((f.iso n).idxIso s')).triangulation.ι ≃
-        (P (f.map (X.faceIdx n s'))).triangulation.ι,
-      ((P (f.map n)).toPLCell.face ((f.iso n).idxIso s')).triangulation.Realizes
-        (P (f.map (X.faceIdx n s'))).triangulation e
-        fun y : (Y.cell (f.map n)).face ((f.iso n).idxIso s') =>
-          f.iso (X.faceIdx n s') (X.faceIso n s' (inv ((f.iso n).face s') y)) := by
+  have H : ((P (f.map n)).toPLCell.face ((f.iso n).idxIso s')).triangulation.IsVertexRealized
+      (P (f.map (X.faceIdx n s'))).triangulation
+      (⇑(f.iso (X.faceIdx n s')) ∘ ⇑(σ.faceIso n s') ∘ ⇑(inv ((f.iso n).face s'))) := by
     rw [hP n, hP (X.faceIdx n s')]
-    obtain ⟨d, hd⟩ := PLCell.Iso.isVertexRealized_def.mp
-      ((σ.plTriangulation n).isVertexRealized_face_map (f.iso n) s')
-    obtain ⟨d', hd'⟩ := PLCell.Iso.isVertexRealized_def.mp
-      ((σ.plTriangulation (X.faceIdx n s')).isVertexRealized_map (f.iso (X.faceIdx n s')))
-    have hfun : (fun y : (Y.cell (f.map n)).face ((f.iso n).idxIso s') =>
-          f.iso (X.faceIdx n s') (X.faceIso n s' (inv ((f.iso n).face s') y))) =
-        ⇑(f.iso (X.faceIdx n s')) ∘ ⇑(σ.faceIso n s') ∘ ⇑(inv ((f.iso n).face s')) :=
-      funext fun y => congrArg (f.iso (X.faceIdx n s')) (σ.faceIso_apply_coe n s' _).symm
-    rw [hfun]
-    -- `hd` is stated for the triangulation of `PLTriangulation.face`, and `σ.realizes_faceIso`
-    -- for that of the face of `PLTriangulation.toPLCell`: these are equal by the exposed
-    -- definition of `PLTriangulation.face`, which `exact` unfolds.
-    exact ⟨(d.symm.trans (σ.vertexEquiv n s')).trans d', hd'.comp ((σ.realizes_faceIso n s').comp
-      (hd.symm fun y => IsIso.inv_hom_id_apply ((f.iso n).face s') y))⟩
-  obtain ⟨e, he⟩ := H
-  obtain ⟨c, hc⟩ := PLCell.Iso.isVertexRealized_def.mp
-    (PLCell.Iso.isVertexRealized_eqToHom Y.cell (fun j => (P j).triangulation) (f.map_faceIdx n s'))
-  refine .of_realizes (e.trans c) ?_
+    -- `isVertexRealized_face_map` is stated for the triangulation of `PLTriangulation.face`, and
+    -- `σ.realizes_faceIso` for that of the face of `PLTriangulation.toPLCell`: these are equal by
+    -- the exposed definition of `PLTriangulation.face`, which `exact` unfolds.
+    exact ((σ.plTriangulation (X.faceIdx n s')).isVertexRealized_map _).comp
+      ((OrderedTriangulation.IsVertexRealized.of_realizes _ (σ.realizes_faceIso n s')).comp
+        (((σ.plTriangulation n).isVertexRealized_face_map (f.iso n) s').symm
+          fun y => IsIso.inv_hom_id_apply ((f.iso n).face s') y))
   have hfun : ⇑(triangulatedFaceIso ((f.iso n).idxIso s') (P (f.map n))
         (P (Y.faceIdx (f.map n) ((f.iso n).idxIso s')))) =
       ⇑(eqToHom (congrArg Y.cell (f.map_faceIdx n s'))) ∘
-        fun y : (Y.cell (f.map n)).face ((f.iso n).idxIso s') =>
-          f.iso (X.faceIdx n s') (X.faceIso n s' (inv ((f.iso n).face s') y)) := by
+        (⇑(f.iso (X.faceIdx n s')) ∘ ⇑(σ.faceIso n s') ∘ ⇑(inv ((f.iso n).face s'))) := by
     funext x
     set y : (Y.cell (f.map n)).face ((f.iso n).idxIso s') := ⟨x.val, x.property⟩
     have hx := ConcreteCategory.congr_hom (f.inv_face_comp_faceIso n s' =≫
       (f.iso (X.faceIdx n s') ≫ eqToHom (congrArg Y.cell (f.map_faceIdx n s')))) y
     simp only [Category.assoc, IsIso.inv_hom_id_assoc, eqToHom_trans, eqToHom_refl,
       Category.comp_id, ConcreteCategory.comp_apply] at hx
-    exact (triangulatedFaceIso_apply _ _ _ x).trans hx.symm
-  rw [hfun, Equiv.coe_trans]
-  exact hc.comp he
+    refine (triangulatedFaceIso_apply _ _ _ x).trans (hx.symm.trans ?_)
+    exact congrArg (fun a => eqToHom (congrArg Y.cell (f.map_faceIdx n s'))
+      (f.iso (X.faceIdx n s') a)) (σ.faceIso_apply_coe n s' _).symm
+  rw [IsRealizedFace, hfun]
+  exact (PLCell.Iso.isVertexRealized_eqToHom Y.cell (fun j => (P j).triangulation)
+    (f.map_faceIdx n s')).comp H
 
 variable (f : X ⟶ Y) (hf : Function.Injective f.map) (σ : X.Triangulation)
   (hY : Y.HasCollaredCells)
@@ -823,7 +808,7 @@ theorem HasCollaredCells.exists_triangulation (hY : Y.HasCollaredCells)
     refine ⟨h1, fun s => ?_⟩
     rw [hP j s]
     exact h2 s
-  choose e he using fun i s => PLCell.Iso.isVertexRealized_def.mp ((hgood i).2 s)
+  choose e he using fun i s => OrderedTriangulation.isVertexRealized_def.mp ((hgood i).2 s)
   exact ⟨⟨P, e, he⟩,
     fun i => (hgood i).1, fun n => stage_map hf σ hY _ n⟩
 
@@ -884,14 +869,14 @@ subdivision of the standard `n`-simplex to those of the cell of `τ` at `f.map n
 `τ` at `f.map n` is triangulated as the barycentric subdivision of the standard `n`-simplex,
 carried by `f.iso n`. -/
 def Triangulation.IsSubdividedOn (τ : Y.Triangulation) (f : simplicial.{u} ⟶ Y) : Prop :=
-  ∀ n : ℕ, PLCell.Iso.IsVertexRealized (PLCell.simplex.{u} n).subdivision.triangulation
+  ∀ n : ℕ, OrderedTriangulation.IsVertexRealized (PLCell.simplex.{u} n).subdivision.triangulation
     (τ.cell (f.map ⟨n⟩)).triangulation
     (inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫ τ.cellIso (f.map ⟨n⟩))
 
 /-- The condition `SymplecticGeometry.MFSet.Triangulation.IsSubdividedOn`, written out. -/
 theorem Triangulation.isSubdividedOn_iff (τ : Y.Triangulation) (f : simplicial.{u} ⟶ Y) :
     τ.IsSubdividedOn f ↔ ∀ n : ℕ,
-      PLCell.Iso.IsVertexRealized (PLCell.simplex.{u} n).subdivision.triangulation
+      OrderedTriangulation.IsVertexRealized (PLCell.simplex.{u} n).subdivision.triangulation
         (τ.cell (f.map ⟨n⟩)).triangulation
         (inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫ τ.cellIso (f.map ⟨n⟩)) :=
   Iff.rfl

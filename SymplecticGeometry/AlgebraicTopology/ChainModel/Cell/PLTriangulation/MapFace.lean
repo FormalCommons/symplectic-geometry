@@ -82,12 +82,12 @@ theorem map_face (f : X ⟶ Y) (s : X.Idx) :
 
 /-- **Transport keeps barycentric coordinates on faces.** For an isomorphism of cells
 `f : X ⟶ Y`, the face `PLCell.Iso.face f s` of `f` is realized by an equivalence of vertices
-(`PLCell.Iso.IsVertexRealized`) from the restriction of `T` to the face at `s` to the
+(`OrderedTriangulation.IsVertexRealized`) from the restriction of `T` to the face at `s` to the
 restriction of `T.map f` to the face at `f.idxIso s`. By `map_face` the latter restriction is
 the transport of the former along `PLCell.Iso.face f s`, to which `isVertexRealized_map`
 applies. -/
 theorem isVertexRealized_face_map (f : X ⟶ Y) (s : X.Idx) :
-    Iso.IsVertexRealized (T.face s).triangulation ((T.map f).face (Iso.idxIso f s)).triangulation
+    (T.face s).triangulation.IsVertexRealized ((T.map f).face (Iso.idxIso f s)).triangulation
       (Iso.face f s) := by
   rw [map_face]
   exact (T.face s).isVertexRealized_map (Iso.face f s)
