@@ -425,6 +425,44 @@ theorem baryToSimplexCoords_mem_orderPolytope {n : ℕ} {y : Fin (n + 1) → ℝ
     baryToSimplexCoords n y ∈ orderPolytope (Fin n) :=
   baryToSimplexCoords_mem_orderPolytope_of_sum_le hy₀ hy₁.le
 
+/-- The point of the simplex with barycentric coordinates `(1 - ∑ c) • λ + c`, where `λ` are the
+barycentric coordinates of `x`. -/
+noncomputable def moveOffPoint {n : ℕ} (x : Fin n → ℝ) (c : Fin (n + 1) → ℝ) : Fin n → ℝ :=
+  baryToSimplexCoords n ((1 - ∑ i, c i) • simplexCoordsToBary n x + c)
+
+theorem moveOffPoint_def {n : ℕ} (x : Fin n → ℝ) (c : Fin (n + 1) → ℝ) :
+    moveOffPoint x c = baryToSimplexCoords n ((1 - ∑ i, c i) • simplexCoordsToBary n x + c) :=
+  (rfl)
+
+/-- In the coordinates of the simplex, `moveOffPoint x c` is `(1 - ∑ c) • x` plus the point with
+barycentric coordinates `c` in the linear extension `baryToSimplexCoords`. -/
+theorem moveOffPoint_eq {n : ℕ} (x : Fin n → ℝ) (c : Fin (n + 1) → ℝ) :
+    moveOffPoint x c = (1 - ∑ i, c i) • x + baryToSimplexCoords n c := by
+  rw [moveOffPoint_def, map_add, map_smul, baryToSimplexCoords_simplexCoordsToBary]
+
+@[simp]
+theorem moveOffPoint_zero {n : ℕ} (x : Fin n → ℝ) : moveOffPoint x 0 = x := by
+  simp [moveOffPoint_eq]
+
+/-- The barycentric coordinates of `moveOffPoint x c` are `(1 - ∑ c) • λ + c`. -/
+theorem simplexCoordsToBary_moveOffPoint {n : ℕ} (x : Fin n → ℝ) (c : Fin (n + 1) → ℝ) :
+    simplexCoordsToBary n (moveOffPoint x c) = (1 - ∑ i, c i) • simplexCoordsToBary n x + c := by
+  rw [moveOffPoint_def, simplexCoordsToBary_baryToSimplexCoords]
+  simp [Finset.sum_add_distrib, ← Finset.mul_sum, sum_simplexCoordsToBary]
+
+/-- A point of the simplex moved by nonnegative barycentric coordinates `c` with sum at most `1`
+stays in the simplex. -/
+theorem moveOffPoint_mem_orderPolytope {n : ℕ} {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
+    {c : Fin (n + 1) → ℝ} (hc₀ : ∀ i, 0 ≤ c i) (hc₁ : ∑ i, c i ≤ 1) :
+    moveOffPoint x c ∈ orderPolytope (Fin n) := by
+  refine baryToSimplexCoords_mem_orderPolytope (fun i ↦ ?_) ?_
+  · have := simplexCoordsToBary_nonneg hx i
+    have := hc₀ i
+    have : 0 ≤ 1 - ∑ i, c i := sub_nonneg.2 hc₁
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    positivity
+  · simp [Finset.sum_add_distrib, ← Finset.mul_sum, sum_simplexCoordsToBary]
+
 theorem simplexCoordsToBary_injective (n : ℕ) : Function.Injective (simplexCoordsToBary n) :=
   Function.LeftInverse.injective (baryToSimplexCoords_simplexCoordsToBary n)
 

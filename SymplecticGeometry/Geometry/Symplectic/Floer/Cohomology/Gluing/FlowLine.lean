@@ -48,15 +48,26 @@ barycentric coordinates `(1 - ∑ c) • λ + c`, with `λ` those of `ℓ 0`
 (`Floer.SimplexFlowLine.simplexCoordsToBary_moveOff_apply_zero`). At a vertex `v` that the
 barycentric coordinates of `ℓ 0` miss, the moved line has the coordinate `c v`
 (`Floer.SimplexFlowLine.simplexCoordsToBary_moveOff_apply_zero_of_eq_zero`); `c = 0` keeps the
-line (`Floer.SimplexFlowLine.moveOff_zero`). The statements on the neck above are about the glued
-line itself: a coordinate that the moved line makes positive at time `0` is multiplied by
-`exp (π² R)` in `tan (π x / 2)` at time `-R`, so for `moveOff (glue ℓ₁ ℓ₂ R) c` they need a bound
-on `c` in terms of `exp (-π² R)`, which this file does not treat.
+line (`Floer.SimplexFlowLine.moveOff_zero`). For `c` of sum less than `1`, weights at vertices at
+or above the end vertex keep the end vertex (`Floer.SimplexFlowLine.endVertex_moveOff`), and
+weights at vertices at or below the start vertex keep the start vertex
+(`Floer.SimplexFlowLine.startVertex_moveOff`).
+
+The glued line moved off its face, `Floer.SimplexFlowLine.moveOffGlue ℓ₁ ℓ₂ c R`, therefore moves
+before it glues: the weights of `c` at the vertices `≥ b` move `ℓ₁`, the others move `ℓ₂`, and
+the two moved lines, which still meet at `b`, are glued with neck length `R`. The statements on the
+neck then hold for every `c` (`Floer.SimplexFlowLine.tendsto_moveOffGlue_neck`,
+`Floer.SimplexFlowLine.eventually_J_moveOffGlue_eq_vertexJ`,
+`Floer.SimplexFlowLine.eventually_H_moveOffGlue_eq_vertexH`). Moving the glued line
+`glue ℓ₁ ℓ₂ R` itself would not do: a coordinate that the move makes positive at time `0` is
+multiplied by `exp (π² R)` in `tan (π x / 2)` at time `-R`, so the neck statements would need a
+bound on `c` in terms of `exp (-π² R)`.
 
 ## Main definitions
 
 * `Floer.SimplexFlowLine.glue ℓ₁ ℓ₂ R`: the line glued from `ℓ₁` and `ℓ₂` with neck length `R`.
 * `Floer.SimplexFlowLine.moveOff ℓ c`: the line `ℓ` moved off its face by `c`.
+* `Floer.SimplexFlowLine.moveOffGlue ℓ₁ ℓ₂ c R`: the glued line moved off its face by `c`.
 
 ## Main results
 
@@ -64,6 +75,8 @@ on `c` in terms of `exp (-π² R)`, which this file does not treat.
   vertex.
 * `Floer.SimplexFlowLine.eventually_J_glue_eq_vertexJ`: on the neck, the almost complex
   structure along the glued line is that of the common vertex.
+* `Floer.SimplexFlowLine.eventually_J_moveOffGlue_eq_vertexJ`: the same for the glued line moved
+  off its face.
 
 ## References
 
@@ -143,9 +156,22 @@ noncomputable def glue (R : ℝ) : SimplexFlowLine n :=
   if h : gluePoint ℓ₁ ℓ₂ R ∈ orderPolytope (Fin n) then through _ h
   else through _ (simplexVertex_mem n ℓ₁.endVertex)
 
+open Classical in
+theorem glue_def (R : ℝ) :
+    glue ℓ₁ ℓ₂ R =
+      if h : gluePoint ℓ₁ ℓ₂ R ∈ orderPolytope (Fin n) then through _ h
+      else through _ (simplexVertex_mem n ℓ₁.endVertex) :=
+  (rfl)
+
 theorem glue_of_mem {R : ℝ} (h : gluePoint ℓ₁ ℓ₂ R ∈ orderPolytope (Fin n)) :
     glue ℓ₁ ℓ₂ R = through _ h := by
-  rw [glue, dite_eq_left h]
+  rw [glue_def, dite_eq_left h]
+
+/-- Off the neck lengths where the glued point lies in the simplex, the glued line is the
+constant line at the end vertex of `ℓ₁`. -/
+theorem glue_of_notMem {R : ℝ} (h : gluePoint ℓ₁ ℓ₂ R ∉ orderPolytope (Fin n)) :
+    glue ℓ₁ ℓ₂ R = through _ (simplexVertex_mem n ℓ₁.endVertex) := by
+  rw [glue_def, dite_eq_right h]
 
 /-- The coordinates `k < n - b` of the glued line at time `s` are those of `ℓ₁` at `s + R`. -/
 theorem glue_apply_of_lt {R : ℝ} (h : gluePoint ℓ₁ ℓ₂ R ∈ orderPolytope (Fin n)) (s : ℝ)
@@ -302,44 +328,6 @@ end Glue
 
 section MoveOff
 
-/-- The point of the simplex with barycentric coordinates `(1 - ∑ c) • λ + c`, where `λ` are the
-barycentric coordinates of `x`. -/
-noncomputable def moveOffPoint (x : Fin n → ℝ) (c : Fin (n + 1) → ℝ) : Fin n → ℝ :=
-  baryToSimplexCoords n ((1 - ∑ i, c i) • simplexCoordsToBary n x + c)
-
-theorem moveOffPoint_def (x : Fin n → ℝ) (c : Fin (n + 1) → ℝ) :
-    moveOffPoint x c = baryToSimplexCoords n ((1 - ∑ i, c i) • simplexCoordsToBary n x + c) :=
-  (rfl)
-
-/-- In the coordinates of the simplex, the moved point is `(1 - ∑ c) • x` plus the point with
-barycentric coordinates `c` in the linear extension `baryToSimplexCoords`. -/
-theorem moveOffPoint_eq (x : Fin n → ℝ) (c : Fin (n + 1) → ℝ) :
-    moveOffPoint x c = (1 - ∑ i, c i) • x + baryToSimplexCoords n c := by
-  rw [moveOffPoint_def, map_add, map_smul, baryToSimplexCoords_simplexCoordsToBary]
-
-@[simp]
-theorem moveOffPoint_zero (x : Fin n → ℝ) : moveOffPoint x 0 = x := by
-  simp [moveOffPoint_eq]
-
-/-- The barycentric coordinates of the moved point are `(1 - ∑ c) • λ + c`. -/
-theorem simplexCoordsToBary_moveOffPoint (x : Fin n → ℝ) (c : Fin (n + 1) → ℝ) :
-    simplexCoordsToBary n (moveOffPoint x c) = (1 - ∑ i, c i) • simplexCoordsToBary n x + c := by
-  rw [moveOffPoint_def, simplexCoordsToBary_baryToSimplexCoords]
-  simp [Finset.sum_add_distrib, ← Finset.mul_sum, sum_simplexCoordsToBary]
-
-/-- A point of the simplex moved by nonnegative barycentric coordinates `c` with sum at most `1`
-stays in the simplex. -/
-theorem moveOffPoint_mem_orderPolytope {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
-    {c : Fin (n + 1) → ℝ} (hc₀ : ∀ i, 0 ≤ c i) (hc₁ : ∑ i, c i ≤ 1) :
-    moveOffPoint x c ∈ orderPolytope (Fin n) := by
-  refine baryToSimplexCoords_mem_orderPolytope (fun i ↦ ?_) ?_
-  · have := simplexCoordsToBary_nonneg hx i
-    have := hc₀ i
-    have : 0 ≤ 1 - ∑ i, c i := sub_nonneg.2 hc₁
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    positivity
-  · simp [Finset.sum_add_distrib, ← Finset.mul_sum, sum_simplexCoordsToBary]
-
 open Classical in
 /-- The flow line `ℓ` **moved off its face** by barycentric coordinates `c`: the line through
 `moveOffPoint (ℓ 0) c`, whose barycentric coordinates are `(1 - ∑ c) • λ + c` with `λ` those of
@@ -348,9 +336,18 @@ open Classical in
 noncomputable def moveOff (ℓ : SimplexFlowLine n) (c : Fin (n + 1) → ℝ) : SimplexFlowLine n :=
   if h : moveOffPoint (ℓ 0) c ∈ orderPolytope (Fin n) then through _ h else ℓ
 
+open Classical in
+theorem moveOff_def (ℓ : SimplexFlowLine n) (c : Fin (n + 1) → ℝ) :
+    ℓ.moveOff c = if h : moveOffPoint (ℓ 0) c ∈ orderPolytope (Fin n) then through _ h else ℓ :=
+  (rfl)
+
 theorem moveOff_of_mem (ℓ : SimplexFlowLine n) {c : Fin (n + 1) → ℝ}
     (h : moveOffPoint (ℓ 0) c ∈ orderPolytope (Fin n)) : ℓ.moveOff c = through _ h := by
-  rw [moveOff, dite_eq_left h]
+  rw [moveOff_def, dite_eq_left h]
+
+theorem moveOff_of_notMem (ℓ : SimplexFlowLine n) {c : Fin (n + 1) → ℝ}
+    (h : moveOffPoint (ℓ 0) c ∉ orderPolytope (Fin n)) : ℓ.moveOff c = ℓ := by
+  rw [moveOff_def, dite_eq_right h]
 
 theorem moveOff_apply_zero (ℓ : SimplexFlowLine n) {c : Fin (n + 1) → ℝ} (hc₀ : ∀ i, 0 ≤ c i)
     (hc₁ : ∑ i, c i ≤ 1) : ℓ.moveOff c 0 = moveOffPoint (ℓ 0) c := by
@@ -379,7 +376,141 @@ theorem simplexCoordsToBary_moveOff_apply_zero_of_eq_zero (ℓ : SimplexFlowLine
   rw [ℓ.simplexCoordsToBary_moveOff_apply_zero hc₀ hc₁]
   simp [hv]
 
+/-- The coordinate `k` of the moved line at time `0` is `(1 - ∑ c) x_k` plus the sum of the
+`c i` with `n ≤ i + k`, where `x = ℓ 0`. -/
+theorem moveOff_apply_zero_apply (ℓ : SimplexFlowLine n) {c : Fin (n + 1) → ℝ}
+    (hc₀ : ∀ i, 0 ≤ c i) (hc₁ : ∑ i, c i ≤ 1) (k : Fin n) :
+    ℓ.moveOff c 0 k =
+      (1 - ∑ i, c i) * ℓ 0 k + ∑ i : Fin (n + 1) with n ≤ i.val + k.val, c i := by
+  rw [ℓ.moveOff_apply_zero hc₀ hc₁, moveOffPoint_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+    baryToSimplexCoords_apply]
+
+/-- Moving a line by weights of sum less than `1` at the vertices at or above its end vertex
+keeps its end vertex. -/
+theorem endVertex_moveOff (ℓ : SimplexFlowLine n) {c : Fin (n + 1) → ℝ} (hc₀ : ∀ i, 0 ≤ c i)
+    (hc₁ : ∑ i, c i < 1) (hc : ∀ i, i < ℓ.endVertex → c i = 0) :
+    (ℓ.moveOff c).endVertex = ℓ.endVertex := by
+  refine endVertex_eq_endVertex_iff.2 fun k ↦ ?_
+  rw [ℓ.moveOff_apply_zero_apply hc₀ hc₁.le, ← sum_filter_add_sum_filter_not univ
+    (fun i : Fin (n + 1) ↦ n ≤ i.val + k.val) c]
+  have hT : 0 ≤ ∑ i : Fin (n + 1) with ¬n ≤ i.val + k.val, c i := sum_nonneg fun i _ ↦ hc₀ i
+  have hx := ℓ.apply_mem_Icc 0 k
+  refine ⟨fun h ↦ le_antisymm hx.2 (not_lt.1 fun hlt ↦ ?_), fun h ↦ ?_⟩
+  · rw [← sum_filter_add_sum_filter_not univ (fun i : Fin (n + 1) ↦ n ≤ i.val + k.val) c] at hc₁
+    nlinarith [mul_pos (sub_pos.2 hc₁) (sub_pos.2 hlt)]
+  · have hk := (ℓ.apply_eq_one_iff_le_endVertex_add 0 k).1 h
+    rw [sum_eq_zero (s := filter (fun i : Fin (n + 1) ↦ ¬n ≤ i.val + k.val) univ)
+      fun i hi ↦ hc i (Fin.lt_def.2 (by rw [mem_filter] at hi; omega)), h]
+    ring
+
+/-- Moving a line by weights of sum less than `1` at the vertices at or below its start vertex
+keeps its start vertex. -/
+theorem startVertex_moveOff (ℓ : SimplexFlowLine n) {c : Fin (n + 1) → ℝ} (hc₀ : ∀ i, 0 ≤ c i)
+    (hc₁ : ∑ i, c i < 1) (hc : ∀ i, ℓ.startVertex < i → c i = 0) :
+    (ℓ.moveOff c).startVertex = ℓ.startVertex := by
+  refine startVertex_eq_startVertex_iff.2 fun k ↦ ?_
+  rw [ℓ.moveOff_apply_zero_apply hc₀ hc₁.le]
+  have hS : 0 ≤ ∑ i : Fin (n + 1) with n ≤ i.val + k.val, c i := sum_nonneg fun i _ ↦ hc₀ i
+  have hx := ℓ.apply_mem_Icc 0 k
+  refine ⟨fun h ↦ lt_of_le_of_ne hx.1 fun h0 ↦ ?_, fun h ↦ ?_⟩
+  · have hk : ¬n ≤ ℓ.startVertex + k := by
+      rw [← ℓ.apply_pos_iff_le_startVertex_add 0 k, ← h0]
+      exact lt_irrefl 0
+    rw [← h0, mul_zero, zero_add, sum_eq_zero fun i hi ↦
+      hc i (Fin.lt_def.2 (by rw [mem_filter] at hi; omega))] at h
+    exact lt_irrefl 0 h
+  · nlinarith [mul_pos (sub_pos.2 hc₁) h]
+
 end MoveOff
+
+/-! ### The glued line moved off its face -/
+
+section MoveOffGlue
+
+variable (ℓ₁ ℓ₂ : SimplexFlowLine n)
+
+/-- The glued line with neck length `R` **moved off its face** by barycentric coordinates `c`:
+the weights of `c` at the vertices at or above the common vertex `b = ℓ₁.endVertex` move `ℓ₁`,
+the others move `ℓ₂`, and the two moved lines are glued. For `c` nonnegative with sum less than
+`1`, the moved lines still meet at `b` (`endVertex_moveOff_eq_startVertex_moveOff`), so the
+statements on the neck hold for every such `c` (`tendsto_moveOffGlue_neck`). -/
+noncomputable def moveOffGlue (c : Fin (n + 1) → ℝ) (R : ℝ) : SimplexFlowLine n :=
+  glue (ℓ₁.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then c i else 0)
+    (ℓ₂.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then 0 else c i) R
+
+theorem moveOffGlue_def (c : Fin (n + 1) → ℝ) (R : ℝ) :
+    moveOffGlue ℓ₁ ℓ₂ c R =
+      glue (ℓ₁.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then c i else 0)
+        (ℓ₂.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then 0 else c i) R :=
+  (rfl)
+
+variable {ℓ₁ ℓ₂} {c : Fin (n + 1) → ℝ}
+
+/-- For `c` nonnegative with sum less than `1`, the line `ℓ₁` moved by the weights of `c` at
+the vertices at or above `b = ℓ₁.endVertex` still ends at `b`. -/
+theorem endVertex_moveOff_ite (hc₀ : ∀ i, 0 ≤ c i) (hc₁ : ∑ i, c i < 1) :
+    (ℓ₁.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then c i else 0).endVertex = ℓ₁.endVertex :=
+  ℓ₁.endVertex_moveOff (fun i ↦ by split_ifs <;> simp [hc₀ i])
+    ((sum_le_sum fun i _ ↦ by split_ifs <;> simp [hc₀ i]).trans_lt hc₁)
+    fun i hi ↦ ite_eq_right (not_le.2 hi)
+
+/-- For `c` nonnegative with sum less than `1`, the two lines that `moveOffGlue` glues still meet
+at the common vertex of `ℓ₁` and `ℓ₂`. -/
+theorem endVertex_moveOff_eq_startVertex_moveOff (hb : ℓ₁.endVertex = ℓ₂.startVertex)
+    (hc₀ : ∀ i, 0 ≤ c i) (hc₁ : ∑ i, c i < 1) :
+    (ℓ₁.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then c i else 0).endVertex =
+      (ℓ₂.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then 0 else c i).startVertex := by
+  rw [endVertex_moveOff_ite hc₀ hc₁, ℓ₂.startVertex_moveOff
+    (fun i ↦ by split_ifs <;> simp [hc₀ i])
+    ((sum_le_sum fun i _ ↦ by split_ifs <;> simp [hc₀ i]).trans_lt hc₁)
+    fun i hi ↦ ite_eq_left (hb ▸ hi.le), hb]
+
+/-- **The moved glued line on the neck.** For `c` nonnegative with sum less than `1`, at the
+times `s` of the moved glued line with neck length `R`, as `R + s` and `R - s` both tend to
+`∞`, the line tends to the common vertex of `ℓ₁` and `ℓ₂`. -/
+theorem tendsto_moveOffGlue_neck (hb : ℓ₁.endVertex = ℓ₂.startVertex) (hc₀ : ∀ i, 0 ≤ c i)
+    (hc₁ : ∑ i, c i < 1) :
+    Tendsto (fun p : ℝ × ℝ ↦ moveOffGlue ℓ₁ ℓ₂ c p.1 p.2)
+      (comap (fun p : ℝ × ℝ ↦ (p.1 + p.2, p.1 - p.2)) (atTop ×ˢ atTop))
+      (𝓝 (simplexVertex n ℓ₁.endVertex)) := by
+  have := tendsto_glue_neck (endVertex_moveOff_eq_startVertex_moveOff hb hc₀ hc₁)
+  simp_rw [endVertex_moveOff_ite hc₀ hc₁] at this
+  simp_rw [moveOffGlue_def]
+  exact this
+
+/-- On the neck, the moved glued line as a curve in the simplex tends to the common vertex. -/
+theorem tendsto_curve_moveOffGlue_neck (hb : ℓ₁.endVertex = ℓ₂.startVertex)
+    (hc₀ : ∀ i, 0 ≤ c i) (hc₁ : ∑ i, c i < 1) :
+    Tendsto (fun p : ℝ × ℝ ↦ (moveOffGlue ℓ₁ ℓ₂ c p.1).curve p.2)
+      (comap (fun p : ℝ × ℝ ↦ (p.1 + p.2, p.1 - p.2)) (atTop ×ˢ atTop))
+      (𝓝 (simplexVertexPt n ℓ₁.endVertex)) :=
+  tendsto_subtype_rng.2 (by simpa only [coe_curve_apply] using tendsto_moveOffGlue_neck hb hc₀ hc₁)
+
+variable {E HM M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace HM] {I : ModelWithCorners ℝ E HM} [TopologicalSpace M] [ChartedSpace HM M]
+  [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M}
+
+/-- **The almost complex structure on the neck of the moved glued line.** For `c` nonnegative with
+sum less than `1`, as `R + s` and `R - s` both tend to `∞`, the almost complex structure of a
+family `σ` over the simplex at time `s` of the moved glued line with neck length `R` is eventually
+that of the common vertex of `ℓ₁` and `ℓ₂`. -/
+theorem eventually_J_moveOffGlue_eq_vertexJ (σ : JHSimplex ω n)
+    (hb : ℓ₁.endVertex = ℓ₂.startVertex) (hc₀ : ∀ i, 0 ≤ c i) (hc₁ : ∑ i, c i < 1) :
+    ∀ᶠ p in comap (fun p : ℝ × ℝ ↦ (p.1 + p.2, p.1 - p.2)) (atTop ×ˢ atTop),
+      σ.J ((moveOffGlue ℓ₁ ℓ₂ c p.1).curve p.2) = σ.vertexJ ℓ₁.endVertex :=
+  σ.eventually_J_eq_vertexJ_of_tendsto (tendsto_curve_moveOffGlue_neck hb hc₀ hc₁)
+
+/-- **The Hamiltonian on the neck of the moved glued line.** For `c` nonnegative with sum less
+than `1`, as `R + s` and `R - s` both tend to `∞`, the Hamiltonian of a family `σ` over the
+simplex at time `s` of the moved glued line with neck length `R` is eventually that of the common
+vertex of `ℓ₁` and `ℓ₂`. -/
+theorem eventually_H_moveOffGlue_eq_vertexH (σ : JHSimplex ω n)
+    (hb : ℓ₁.endVertex = ℓ₂.startVertex) (hc₀ : ∀ i, 0 ≤ c i) (hc₁ : ∑ i, c i < 1) :
+    ∀ᶠ p in comap (fun p : ℝ × ℝ ↦ (p.1 + p.2, p.1 - p.2)) (atTop ×ˢ atTop),
+      σ.H ((moveOffGlue ℓ₁ ℓ₂ c p.1).curve p.2) = σ.vertexH ℓ₁.endVertex :=
+  σ.eventually_H_eq_vertexH_of_tendsto (tendsto_curve_moveOffGlue_neck hb hc₀ hc₁)
+
+end MoveOffGlue
 
 end SimplexFlowLine
 
