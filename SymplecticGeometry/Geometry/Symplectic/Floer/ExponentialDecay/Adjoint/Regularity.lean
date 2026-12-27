@@ -5,14 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Basic
+public import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint
 public import TauCeti.Analysis.Sobolev.Cylinder
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnnihilatorRepresentative
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Bounded
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Equation
-import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Representative
 
 /-!
 # Regularity of square-integrable annihilators on the cylinder
@@ -24,7 +24,7 @@ part `b + i c` and zero-order part `B z = a z ∘ inl` of class `C¹` and bounde
 `η ∈ L²` of the strip that annihilates `D ξ`, for the pairing `∫ Re ⟪·, ·⟫` over the strip and
 every test section `ξ` of the cylinder, has a representative `η₀` that is `C¹`, of period one in
 `t`, bounded, and such that `η₀ ∘ ρ`, with `ρ (s, t) = (-s, t)`, solves the equation of the
-reflected adjoint field `SymplecticGeometry.Floer.reflectedAdjointCoeff a` at every point.
+reflected adjoint field `TauCeti.CylinderSobolev.reflectedAdjointCoeff a` at every point.
 
 ## Main results
 
@@ -34,7 +34,7 @@ reflected adjoint field `SymplecticGeometry.Floer.reflectedAdjointCoeff a` at ev
 ## Proof
 
 The three steps are separate results of the library:
-`SymplecticGeometry.Floer.exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero`
+`TauCeti.CylinderSobolev.exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero`
 gives a `C¹` representative of period one in `t`;
 `SymplecticGeometry.Floer.reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero_of_forall_testSection`
 shows that its reflection solves the reflected adjoint equation; and
@@ -58,7 +58,9 @@ public section
 open Complex MeasureTheory Set TauCeti
 open ContinuousLinearMap (inl)
 open TauCeti.StripSobolev (jet stripMeasure)
-open TauCeti.CylinderSobolev (testSection)
+open TauCeti.CylinderSobolev (testSection reflectedAdjointCoeff reflectedAdjointCoeff_apply
+  continuous_reflectedAdjointCoeff
+  exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero)
 open scoped NNReal
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]

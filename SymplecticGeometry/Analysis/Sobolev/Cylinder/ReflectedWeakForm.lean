@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Basic
+public import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint
 public import TauCeti.Analysis.Sobolev.Cylinder
 public import TauCeti.Analysis.Sobolev.JetOperator
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
@@ -23,16 +23,16 @@ operator is `D = ∂ₛ + i ∂ₜ + B`. Let `x = (ξ, ξ_s, ξ_t)` be an elemen
 `W^{1,p}` of the cylinder with `D x = 0`, that is, `TauCeti.jetOperator p stripMeasure a x = 0`.
 
 This file shows that the value `ξ`, reflected to `y (s, t) = ξ (-s, t)`, is a weak annihilator of
-the reflected adjoint field `SymplecticGeometry.Floer.reflectedAdjointCoeff a`: for every test
+the reflected adjoint field `TauCeti.CylinderSobolev.reflectedAdjointCoeff a`: for every test
 section `ζ` of the cylinder, `∫ Re ⟪y, a† (jet ζ)⟫ = 0` over the strip. Together with
 `y ∈ Lᵖ` (`TauCeti.StripSobolev.memLp_fst_apply_neg_fst`), this is the hypothesis of
-`SymplecticGeometry.Floer.exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero`
+`TauCeti.CylinderSobolev.exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero`
 (for `1 < p < ∞`, when `a` has period one in `t` and `B` is smooth), which then gives `y`, hence
 `ξ`, a smooth periodic representative.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.integral_re_inner_reflectedAdjointCoeff_eq_zero_of_jetOperator_eq_zero`:
+* `TauCeti.CylinderSobolev.integral_re_inner_reflectedAdjointCoeff_eq_zero_of_jetOperator_eq_zero`:
   the reflected value of a kernel element in `W^{1,p}` annihilates the reflected adjoint field.
 
 ## Proof
@@ -65,7 +65,7 @@ open TauCeti.StripSobolev (jet jet_apply stripMeasure)
 open TauCeti.CylinderSobolev (testSection)
 open scoped ENNReal
 
-namespace SymplecticGeometry.Floer
+namespace TauCeti.CylinderSobolev
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
@@ -111,7 +111,7 @@ be an essentially bounded coefficient field on jets `(v, b, c)` of maps `ℝ × 
 principal part `a z (0, b, c) = b + i c`, and let `x ∈ W^{1,p}` of the cylinder satisfy
 `TauCeti.jetOperator p stripMeasure a x = 0`. Then the reflected value
 `y (s, t) = (x (-s, t)).1` satisfies `∫ Re ⟪y, a† (jet ζ)⟫ = 0` over the strip for every test
-section `ζ` of the cylinder, where `a† = SymplecticGeometry.Floer.reflectedAdjointCoeff a`. -/
+section `ζ` of the cylinder, where `a† = TauCeti.CylinderSobolev.reflectedAdjointCoeff a`. -/
 theorem integral_re_inner_reflectedAdjointCoeff_eq_zero_of_jetOperator_eq_zero
     {a : ℝ × ℝ → F × F × F →L[ℝ] F} (ha : ∀ z b c, a z (0, b, c) = b + I • c)
     (haL : MemLp a ⊤ stripMeasure) {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -172,6 +172,6 @@ theorem integral_re_inner_reflectedAdjointCoeff_eq_zero_of_jetOperator_eq_zero
   rw [hsum, integral_sub hA h₁, hs, ht, integral_eq_zero_of_ae (hax.mono fun z hz ↦ by simp [hz])]
   simp
 
-end SymplecticGeometry.Floer
+end TauCeti.CylinderSobolev
 
 end

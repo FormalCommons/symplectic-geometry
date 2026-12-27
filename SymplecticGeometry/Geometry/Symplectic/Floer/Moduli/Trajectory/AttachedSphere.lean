@@ -73,7 +73,6 @@ theorem joined_sphereMap_loop {v : x.domain.V} (hv : v ∉ range x.domain.cylind
     Joined (x.sphereMap hv z) (x.loop (x.domain.attachedIndex v).castSucc 0) := by
   rw [sphereMap_apply]
   refine ((x.domain.joined_spherePoint_cylinderPoint hv z 0).map x.continuous_u).trans ?_
-  rw [← cylinderMap_apply]
   exact x.joined_cylinderMap_loop _ 0
 
 /-- **The spheres attached to a cylinder give a torus class.** The class `attachedSphereClass i`
