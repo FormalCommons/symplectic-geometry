@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
-import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
 
 /-!
 # The gluing through several boxes: the tangent cone of the level slice before box `0`
@@ -29,7 +28,7 @@ coordinates `SymplecticGeometry.NegGradientBoxChart.firstLevelNormalCoord` of th
 and `R q'`, plus `δ ‖R q - R q'‖`, uniformly for small box parameters and the other parameters
 near those of `q₀`.
 
-This is `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_firstLevelNormalCoord_le`
+This is `NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_firstLevelNormalCoord_le`
 (`ParamChainNear/LevelNormal/End.lean`) for box `D.B 0`, which holds on a neighbourhood `V` of the
 point of `z₀`. The point `z₀` lies in `W^u(xs)`, since the chart's chains start there
 (`BoxChainData.IsBrokenEndChainsChart.ends`) and follow the flow into box `0`, and in `W^s(D.c 1)`,
@@ -202,14 +201,12 @@ theorem exists_forall_infDist_sub_mtangentConeAt_firstLevelNormalCoord_le
     ((congrArg f (eq_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf
       ⟨hxc ▸ hza, hzs⟩)).symm.trans hi.symm)
   -- The bound of the box chart `D.B 0` on a neighbourhood `V` of the point of `z₀`.
-  obtain ⟨C, hC, V, hV, hCV⟩ := (D.B 0).exists_infDist_sub_tangentConeAt_firstLevelNormalCoord_le
+  obtain ⟨C, hC, V, hV, hCV⟩ := (D.B 0).exists_infDist_sub_mtangentConeAt_firstLevelNormalCoord_le
     hac hxs hind hread hS hS' hx₀ rfl hza hi.symm σ hδ
   -- The points on the level tend to `z₀`, so their chart images eventually lie in `V`.
   have hR := ht.tendsto_chainLevelPoints_of_entrance hΦ hcrit he hec hlv hi hq₀
   obtain ⟨a₁, ha₁, N, hN, hqN⟩ := (((continuousAt_extChartAt z₀).tendsto.comp hR).eventually_mem
     hV).exists_forall_le_of_nhds_subtype (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
-  -- The tangent cone of Tau Ceti is that of the chart preimage, in which the lemma is stated.
-  simp only [mtangentConeAt_eq_tangentConeAt_preimage]
   exact ⟨C, hC, a₁, ha₁, N, hN, fun q q' hqτ hqN' hq'τ hq'N ↦
     hCV _ (hqN q hqτ hqN') _ (hqN q' hq'τ hq'N)⟩
 

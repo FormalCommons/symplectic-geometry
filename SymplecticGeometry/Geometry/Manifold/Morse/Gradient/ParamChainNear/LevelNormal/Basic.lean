@@ -7,9 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.CarriedCoordinate
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
-public import Mathlib.Analysis.Calculus.TangentCone.Defs
+public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import SymplecticGeometry.Analysis.Calculus.TangentCone.LevelSet
+import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
 
 /-!
 # The gluing through several boxes: normal coordinates of a level slice
@@ -31,7 +32,7 @@ at the point of `z`, has there a strict derivative which is onto, and that near 
 zero set is the level slice `W^u(c) ∩ W^s(c') ∩ {f = b}` read in the chart. These are the
 hypotheses of `HasStrictFDerivAt.exists_infDist_sub_tangentConeAt_le`
 (`Analysis/Calculus/TangentCone/LevelSet.lean`), and
-`NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le` applies it.
+`NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_levelNormalCoord_le` applies it.
 
 For data `D : SymplecticGeometry.BoxChainData`, box `j` sits at `D.c (j + 1)`, so the boxes
 `D.B j` and `D.B (j + 1)` give, for each `j`, the normal coordinates of the level between them on
@@ -74,7 +75,7 @@ points near `z` are bounded by a constant times the difference of the points rea
   near that point, its zero set is the level slice read in the chart.
 * `NegGradientBoxChart.hasStrictFDerivAt_levelNormalCoord`: it has a strict derivative there.
 * `NegGradientBoxChart.range_fderiv_levelNormalCoord`: that derivative is onto.
-* `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`: the bound of
+* `NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_levelNormalCoord_le`: the bound of
   `HasStrictFDerivAt.exists_infDist_sub_tangentConeAt_le` for the level slice.
 * `NegGradientBoxChart.contDiffAt_levelBoxCoord`: the carried box coordinates are `C¹` at the
   point of `z`.
@@ -276,13 +277,13 @@ be Morse–Smale, and `c ≠ c'` nondegenerate critical points of `f`. Under the
 `NegGradientBoxChart.preimage_unstableSet_inter_stableSet_inter_eventuallyEq_levelNormalCoord`,
 with `f z = b`, for every `δ > 0` there are `C ≥ 0` and a neighbourhood `V` of the point of `z` in
 the extended chart at `z` such that for all `p, p' ∈ V`, the distance of `p - p'` to the tangent
-cone at the point of `z` of the level slice `W^u(c) ∩ W^s(c') ∩ {f = b}` read in the chart is at
-most `C * ‖N p - N p'‖ + δ * ‖p - p'‖`, where `N = B.levelNormalCoord B' h h' t t' z b`.
+cone `mtangentConeAt` at `z` of the level slice `W^u(c) ∩ W^s(c') ∩ {f = b}` is at most
+`C * ‖N p - N p'‖ + δ * ‖p - p'‖`, where `N = B.levelNormalCoord B' h h' t t' z b`.
 
 The balls of the boxes, and `‖y₀‖` and `‖x₀‖`, are measured in the norms that the given
 `RiemannianBundle` instance puts on the tangent spaces at `c` and `c'`; the transitions in `N`,
 its derivative and the norm in `‖N p - N p'‖` are those of `g`. -/
-theorem exists_infDist_sub_tangentConeAt_levelNormalCoord_le (hms : IsMorseSmaleGradient g f)
+theorem exists_infDist_sub_mtangentConeAt_levelNormalCoord_le (hms : IsMorseSmaleGradient g f)
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
     (hc' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c') (hcc' : c ≠ c')
     [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {r₁ r₁' : ℝ}
@@ -300,9 +301,9 @@ theorem exists_infDist_sub_tangentConeAt_levelNormalCoord_le (hms : IsMorseSmale
     (h h' : M → ℝ) {δ : ℝ} (hδ : 0 < δ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ C : ℝ, 0 ≤ C ∧ ∃ V ∈ 𝓝 (extChartAt 𝓘(ℝ, E) z z), ∀ p ∈ V, ∀ p' ∈ V,
-      infDist (p - p') (tangentConeAt ℝ ((extChartAt 𝓘(ℝ, E) z).symm ⁻¹'
+      infDist (p - p') (mtangentConeAt 𝓘(ℝ, E)
           ((negGradientFlow g hf).unstableSet c ∩ (negGradientFlow g hf).stableSet c' ∩
-            f ⁻¹' {b})) (extChartAt 𝓘(ℝ, E) z z)) ≤
+            f ⁻¹' {b}) z) ≤
         C * ‖B.levelNormalCoord B' h h' t t' z b p - B.levelNormalCoord B' h h' t t' z b p'‖ +
           δ * ‖p - p'‖ := by
   have hy₀t : B.addL (0, y₀) ∈ B.q.target :=
@@ -316,6 +317,7 @@ theorem exists_infDist_sub_tangentConeAt_levelNormalCoord_le (hms : IsMorseSmale
   rw [← B.levelNormalCoord_self B' hy₀t hx₀t hz hz' hb h h'] at hzero
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hN := B.hasStrictFDerivAt_levelNormalCoord B' hy₀t hx₀t hz hz' b h h'
+  rw [mtangentConeAt_eq_tangentConeAt_preimage]
   exact hN.exists_infDist_sub_tangentConeAt_le hrange
     (ContinuousLinearMap.ker_closedComplemented_of_finiteDimensional_range _) hzero hδ
 
