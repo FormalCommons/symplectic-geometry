@@ -15,8 +15,8 @@ import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
 # Changing a cylinder with asymptotic ends on discs
 
 Read `ℝ × ℝ` as `ℂ`, the first coordinate `s` as the real part and the loop coordinate `t` as the
-imaginary part. Let `w w' : ℝ × ℝ → X` be two cylinders of period one in `t` whose loops converge
-to the same loops `x` and `y` as `s → ∓∞`, so that both have a class
+imaginary part. Let `w w' : ℝ × ℝ → X` be two cylinders, `1`-periodic in `t`, that tend to the
+same loops `x` and `y` as `s → ∓∞`, so that both have a class
 `SymplecticGeometry.CylinderClass.ofAsymptotic` from `x` to `y`. If they agree off finitely many
 pairwise disjoint closed discs `closedBall (z i) (r i)` that lie in one open period strip
 `c < im < c + 1`, their classes differ by the sum of the spherical classes of the doubled discs,
@@ -178,8 +178,8 @@ private theorem cylinderHomologyClass_cylinderSegmentHomotopy_eq_sum_sphericalCl
 
 /-- **Changing a cylinder with asymptotic ends on finitely many disjoint discs shifts its class by
 the sum of the classes of the doubled discs.** Read `ℝ × ℝ` as `ℂ` through `(s, t) ↦ s + t i`. Let
-`w w' : ℝ × ℝ → X` be continuous cylinders of period one in `t` whose loops converge to the loops
-of `x` as `s → -∞` and of `y` as `s → +∞`. Let them agree off a finite family of pairwise disjoint
+`w w' : ℝ × ℝ → X` be continuous cylinders, `1`-periodic in `t`, that tend to the loop of `x` as
+`s → -∞` and to the loop of `y` as `s → +∞`. Let them agree off a finite family of pairwise disjoint
 closed discs `closedBall (z i) (r i)`, with `0 < r i`, that lie in one open strip
 `c < im < c + 1`, and let `w = f i` and `w' = f' i` over the disc `i`. Then the difference of
 their classes `ofAsymptotic` is the sum over `i` of the spherical classes of the doubled discs
