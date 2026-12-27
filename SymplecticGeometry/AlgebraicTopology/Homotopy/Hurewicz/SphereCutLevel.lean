@@ -279,67 +279,19 @@ theorem exists_pos_sphericalClass_sphereCutDisc_spherePinch_eq_add_sum [CompactS
     have := hwG j hj y' h₁ h₂
     rwa [hGw y' (hin j hj y' h₂), hAinv] at this
   refine ⟨hw, hwj, ?_⟩
-  -- the cutting formula, with the radii and values extended off `s`
+  -- the cutting formula for the pinched `G`, along the middle circles of the annuli
   set PG := spherePinchFinset h G ζ ρ₁ ρ₂ (fun j => V (ζ j)) s hwG hd
-  set mj : ι → ℝ := fun j => (ρ₁ j + ρ₂ j) / 2
-  set r' : ι → ℝ := fun j => if j ∈ s then mj j else 0
-  set c' : ι → X := fun j => if j ∈ s then V (ζ j) else PG (ζ j)
-  have h' : ∀ j, ∀ y ∈ sphere (ζ j) (r' j), PG y = c' j := by
-    intro j y hy
-    by_cases hj : j ∈ s
-    · simp only [r', c', hj, ite_true] at hy ⊢
-      exact spherePinchFinset_apply_coe_of_mem_sphere h G hwG hd hj (hρ j hj).2.1 hy
-    · simp only [r', c', hj, ite_false, sphere_zero, mem_singleton_iff] at hy ⊢
-      rw [hy]
-  have hr' : ∀ j, 0 ≤ r' j := fun j => by
-    by_cases hj : j ∈ s
-    · simp only [r', mj, hj, ite_true]; linarith [(hρ j hj).1, (hρ j hj).2.1]
-    · simp [r', hj]
-  have hmj : ∀ j ∈ s, mj j ≤ ρ₂ j := fun j hj => by
-    simp only [mj]; linarith [(hρ j hj).2.1]
-  have hd' : (s : Set ι).PairwiseDisjoint fun j => closedBall (ζ j) (r' j) :=
-    hd.mono_on fun j hj => by
-      simp only [r', Finset.mem_coe.1 hj, ite_true]
-      exact closedBall_subset_closedBall (hmj j hj)
-  have hcut := sphericalClass_eq_sphereCutOuterFinset_add_sum PG s h' hr' hd'
-  have hout : sphereCutOuterFinset PG ζ r' c' s (fun j _ => h' j) hd' =
-      sphereCutOuterFinset PG ζ mj (fun j => V (ζ j)) s
-        (fun _ hj _ hy => spherePinchFinset_apply_coe_of_mem_sphere h G hwG hd hj
-          (hρ _ hj).2.1 hy)
-        (hd.mono_on fun j hj => closedBall_subset_closedBall (hmj j hj)) := by
-    ext q
-    induction q using OnePoint.rec with
-    | infty => simp
-    | coe y =>
-      by_cases hy : ∃ j ∈ s, y ∈ ball (ζ j) (mj j)
-      · obtain ⟨j, hj, hyj⟩ := hy
-        rw [sphereCutOuterFinset_apply_coe_of_mem_ball _ _ _ hj hyj,
-          sphereCutOuterFinset_apply_coe_of_mem_ball _ _ _ hj (by simpa [r', hj] using hyj)]
-        simp [c', hj]
-      · push Not at hy
-        rw [sphereCutOuterFinset_apply_coe_of_notMem_ball _ _ _ hy,
-          sphereCutOuterFinset_apply_coe_of_notMem_ball _ _ _ fun j hj => by
-            simpa [r', hj] using hy j hj]
-  rw [hout, hclass] at hcut
+  have hcut := sphericalClass_eq_sphereCutOuterFinset_add_sum PG (z := ζ)
+    (r := fun j => (ρ₁ j + ρ₂ j) / 2) (c := fun j => V (ζ j)) s
+    (fun _ hj _ hy => spherePinchFinset_apply_coe_of_mem_sphere h G hwG hd hj (hρ _ hj).2.1 hy)
+    (fun j hj => by linarith [(hρ j hj).1, (hρ j hj).2.1])
+    (hd.mono_on fun j hj => closedBall_subset_closedBall (by linarith [(hρ j hj).2.1]))
+  rw [hclass, ← Finset.univ_eq_attach] at hcut
   -- each disc piece of `PG` is a disc piece of the pinched `w`
-  have hdisc : ∀ j : s,
-      sphericalClass (sphereCutDisc PG (ζ j) (r' j) (c' j) (hr' j) (h' j)) =
-        sphericalClass (sphereCutDisc
-          (spherePinch h w (a + κ * ζ j) (κ * ρ₁ j) (κ * ρ₂ j) (V (ζ j)) (hwj j j.property))
-          (a + κ * ζ j) ((κ * ρ₁ j + κ * ρ₂ j) / 2) (V (ζ j))
-          (by nlinarith [(hρ j j.property).1, (hρ j j.property).2.1]) fun _ hy =>
-            spherePinch_apply_coe_of_mem_sphere h w _
-              (mul_lt_mul_of_pos_left (hρ j j.property).2.1 hκ) hy) := by
-    rintro ⟨j, hj⟩
-    have hr'j : r' j = mj j := by simp [r', hj]
-    have hc'j : c' j = V (ζ j) := by simp [c', hj]
-    rw [sphereCutDisc_congr_radius PG (h' j) (by linarith [(hρ j hj).1, (hρ j hj).2.1])
-      (fun _ hy => spherePinchFinset_apply_coe_of_mem_sphere h G hwG hd hj (hρ j hj).2.1 hy)
-      hr'j hc'j]
-    exact congrArg sphericalClass (sphereCutDisc_spherePinchFinset_eq h w a hκ hwG hd hj
-      (hρ j hj).1 (hρ j hj).2.1 (fun y hy => hGw y (hin j hj y hy)) (hwj j hj))
-  rw [← hGD, ← sphericalClass_spherePinchFinset h G hwG hd, hcut,
-    ← Finset.sum_coe_sort s, Fintype.sum_congr _ _ hdisc]
+  rw [← hGD, ← sphericalClass_spherePinchFinset h G hwG hd, hcut]
+  refine congrArg _ (Fintype.sum_congr _ _ fun j => congrArg sphericalClass ?_)
+  exact sphereCutDisc_spherePinchFinset_eq h w a hκ hwG hd j.property (hρ j j.property).1
+    (hρ j j.property).2.1 (fun y hy => hGw y (hin j j.property y hy)) (hwj j j.property)
 
 end SymplecticGeometry
 
