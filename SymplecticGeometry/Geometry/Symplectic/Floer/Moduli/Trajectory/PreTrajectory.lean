@@ -96,7 +96,8 @@ that does not use the equations serves both.
   cylinder `i` converges, jointly in `t`, to the orbit `x.orbit i.succ` at `s → ∞` and to
   `x.orbit i.castSucc` at `s → -∞`, at every real time `t`.
 * `SymplecticGeometry.Floer.PreTrajectory.val_vsub_chain_cylinderClass`: `β` is the concatenation
-  of the classes of the cylinders, translated by the classes of the attached spheres.
+  of the classes of the cylinders, translated by minus the spherical classes of the attached
+  spheres.
 * `SymplecticGeometry.Floer.PreTrajectory.continuous_map`: the map `w` is continuous.
 * `SymplecticGeometry.Floer.TrajectoryDomain.continuous_prod_simplexCoord`: the simplex
   coordinate of flow lines that depend jointly continuously on a parameter of a locally compact
@@ -276,14 +277,14 @@ such that
 * on the cylinder `i`, the loops `t ↦ u (D.cylinderPoint i (s, t))` converge, jointly in `t`, to
   the loop of `γ i` as `s → -∞` and to that of `γ (i + 1)` as `s → +∞`, so that the cylinder has
   a class `CylinderClass.ofAsymptotic` from the loop of `γ i` to that of `γ (i + 1)`;
-* `β` is the concatenation of these classes (`CylinderClass.chain`) translated by the classes of
-  all the spheres: the difference of the two classes, read in `H₂(M; ℤ)`, is minus the sum of
-  the spherical classes `sphericalClass` of the spheres. The spherical class of a sphere `v` is
-  the class `v_*[S²]` of the fundamental class of the complex orientation of the Riemann sphere
-  (`coe_sphericalClass_eq_mapFundamentalClass`): it carries no sign of its own, and the sign comes
-  from two orientation conventions. On the difference of two classes of cylinders, a closed
-  two-form takes the difference of its integrals over the cylinders, oriented by the coordinates
-  `(s, t)` with the homotopy parameter first
+* `β` is the concatenation of these classes (`CylinderClass.chain`) translated by minus the
+  spherical classes of all the spheres: the difference of the two classes, read in `H₂(M; ℤ)`,
+  is minus the sum of the spherical classes `sphericalClass` of the spheres. The spherical class
+  of a sphere `v` is the class `v_*[S²]` of the fundamental class of the complex orientation of
+  the Riemann sphere (`coe_sphericalClass_eq_mapFundamentalClass`): it carries no sign of its
+  own, and the sign comes from two orientation conventions. On the difference of two classes of
+  cylinders, a closed two-form takes the difference of its integrals over the cylinders, oriented
+  by the coordinates `(s, t)` with the homotopy parameter first
   (`ContinuousMap.Homotopy.closedFormHomologyPeriod_cylinderHomologyClass`); since
   `(s, t) ↦ exp (2π (s + i t))` is holomorphic, this is the complex orientation of the cylinder.
   On `v_*[S²]`, a closed two-form takes minus its integral over the sphere with the complex
@@ -292,16 +293,17 @@ such that
   (`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`, and
   `TauCeti.closedFormHomologyPeriod_hurewiczIntHom` on Hurewicz classes). So a sphere glued with
   its complex orientation to a cylinder with its complex orientation changes the class of the
-  cylinder by minus its spherical class. With this sign, the area of `β` is the sum of the areas
-  of the cylinders and of the energies of the spheres
-  (`Trajectory.energy_eq_area_add_integral_sub_integral_sub_sum_integral`), and the Chern
+  cylinder by minus its spherical class. With this sign, for a Floer trajectory, the area of `β`
+  is the sum of the areas of the cylinders and of the energies of its spheres
+  (`Trajectory.sphereEnergy_eq_neg_closedFormSingularHomologyPeriod`), which gives the energy
+  identity `Trajectory.energy_eq_area_add_integral_sub_integral_sub_sum_integral`; and the Chern
   homomorphism of `ω` takes on the difference the sum of the first Chern numbers of the spheres
   for their complex orientation
   (`TauCeti.SmoothTwoForm.IsNondegenerate.chernHomologyHom_sphericalClass`), the numbers `c₁` in
   the index `dim M + 2 c₁` of the Cauchy–Riemann operator of a sphere. Since the translation by a
   torus class commutes with concatenation, this says that `β` is the concatenation of the classes
   of the cylinders, each translated by minus the spherical classes of the spheres attached to it
-  (`val_vsub_chain_cylinderClass`). -/
+  (`PreTrajectory.val_vsub_chain_cylinderClass`). -/
 @[ext]
 structure PreTrajectory (σ : JHSimplex ω n)
     (γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1)
