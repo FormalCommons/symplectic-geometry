@@ -18,10 +18,12 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 For a point `p : ι → ℝ`, `faceDirections p` is the space of the vectors `v : ι → ℝ` that vanish
 on each coordinate where `p` is `0` or `1`, and take equal values on any two coordinates where
-`p` takes equal values. When `p` lies in Tau Ceti's order polytope `TauCeti.orderPolytope ι`,
-these are the directions of the smallest face of the polytope that contains `p`: a curve in the
-polytope through `p` has its velocity there (`HasDerivAt.apply_eq_zero_of_mem_orderPolytope`,
-`HasDerivAt.apply_eq_apply_of_mem_orderPolytope`).
+`p` takes equal values. When `ι` is linearly ordered, such as `Fin n`, and `p` lies in Tau Ceti's
+order polytope `TauCeti.orderPolytope ι`, these are the directions of the smallest face of the
+polytope that contains `p`: a curve in the polytope through `p` has its velocity there
+(`HasDerivAt.apply_eq_zero_of_mem_orderPolytope`, `HasDerivAt.apply_eq_apply_of_mem_orderPolytope`).
+For other orders this fails: the face ties only coordinates that are comparable, while
+`faceDirections p` ties any two with equal values.
 
 If every coordinate of `p` lies in `[0, 1]`, such a vector is determined by its values on the
 coordinates of `p` in `(0, 1)`, one value for each distinct value of `p` there, and these values
@@ -49,9 +51,9 @@ namespace SymplecticGeometry
 
 variable {ι : Type*}
 
-/-- The directions of the smallest face of the order polytope that contains `p`: the vectors
-`v` that vanish on each coordinate where `p` is `0` or `1`, and take equal values on any two
-coordinates where `p` takes equal values. -/
+/-- The vectors `v` that vanish on each coordinate where `p` is `0` or `1`, and take equal values
+on any two coordinates where `p` takes equal values. For a linearly ordered `ι` and `p` in the
+order polytope, these are the directions of the smallest face of the polytope that contains `p`. -/
 def faceDirections (p : ι → ℝ) : Submodule ℝ (ι → ℝ) where
   carrier := {v | (∀ k, p k = 0 ∨ p k = 1 → v k = 0) ∧ ∀ j k, p j = p k → v j = v k}
   add_mem' ha hb :=

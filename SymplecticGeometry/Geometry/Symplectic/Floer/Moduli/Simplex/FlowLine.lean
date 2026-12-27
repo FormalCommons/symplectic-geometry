@@ -941,19 +941,29 @@ theorem integral_abs_deriv_apply (ℓ : SimplexFlowLine n) (j : Fin n) :
     (tendsto_pi_nhds.1 ℓ.tendsto_atTop j), neg_sub]
 
 /-- Along a chain of flow lines from the vertex `a` to the vertex `b`, each starting where the one
+before ends, the changes of a function of the vertices from the start to the end of each line add
+up to its change from `a` to `b`. -/
+theorem sum_sub_vertex {G : Type*} [AddCommGroup G] (f : Fin (n + 1) → G) {k : ℕ}
+    (ℓ : Fin (k + 1) → SimplexFlowLine n) {a b : Fin (n + 1)} (h₀ : (ℓ 0).startVertex = a)
+    (hsucc : ∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex)
+    (hlast : (ℓ (Fin.last k)).endVertex = b) :
+    ∑ i, (f (ℓ i).startVertex - f (ℓ i).endVertex) = f a - f b := by
+  induction k generalizing a with
+  | zero => rw [Fin.sum_univ_one, h₀, ← hlast, Fin.last_zero]
+  | succ k ih =>
+    rw [Fin.sum_univ_succ, ih (fun i ↦ ℓ i.succ) rfl (fun i ↦ hsucc i.succ) hlast, h₀, hsucc 0,
+      Fin.castSucc_zero]
+    abel
+
+/-- Along a chain of flow lines from the vertex `a` to the vertex `b`, each starting where the one
 before ends, the total variations of a coordinate add up to its change from `a` to `b`. -/
 theorem sum_integral_abs_deriv_apply {k : ℕ} (ℓ : Fin (k + 1) → SimplexFlowLine n)
     {a b : Fin (n + 1)} (h₀ : (ℓ 0).startVertex = a)
     (hsucc : ∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex)
     (hlast : (ℓ (Fin.last k)).endVertex = b) (j : Fin n) :
     ∑ i, ∫ s, |deriv (fun s ↦ ℓ i s j) s| = simplexVertex n a j - simplexVertex n b j := by
-  induction k generalizing a with
-  | zero =>
-    rw [Fin.sum_univ_one, integral_abs_deriv_apply, h₀, ← hlast, Fin.last_zero]
-  | succ k ih =>
-    rw [Fin.sum_univ_succ, ih (fun i ↦ ℓ i.succ) rfl (fun i ↦ hsucc i.succ) hlast,
-      integral_abs_deriv_apply, h₀, hsucc 0]
-    simp
+  simp only [integral_abs_deriv_apply]
+  exact sum_sub_vertex (fun v ↦ simplexVertex n v j) ℓ h₀ hsucc hlast
 
 /-- If a chain of flow lines starts at the vertex `n` and ends at the vertex `0`, each line starting
 where the one before ends, the total variations of each coordinate add up to `1`. -/
@@ -991,23 +1001,12 @@ theorem sum_card_filter_apply_mem_Ioo {k : ℕ} (ℓ : Fin (k + 1) → SimplexFl
     (hsucc : ∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex)
     (hlast : (ℓ (Fin.last k)).endVertex = 0) (s : Fin (k + 1) → ℝ) :
     ∑ i, #{j | ℓ i (s i) j ∈ Ioo (0 : ℝ) 1} = n := by
-  suffices h : ∀ {k : ℕ} (ℓ : Fin (k + 1) → SimplexFlowLine n) (s : Fin (k + 1) → ℝ),
-      (∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex) →
-      (ℓ (Fin.last k)).endVertex = 0 →
-      ∑ i, #{j | ℓ i (s i) j ∈ Ioo (0 : ℝ) 1} = ((ℓ 0).startVertex : ℕ) by
-    rw [h ℓ s hsucc hlast, h₀, Fin.val_last]
-  intro k
-  induction k with
-  | zero =>
-    intro ℓ s _ hlast
-    rw [Fin.sum_univ_one, card_filter_apply_mem_Ioo, ← Fin.last_zero, hlast, Fin.val_zero,
-      Nat.sub_zero]
-  | succ k ih =>
-    intro ℓ s hsucc hlast
-    have h := ih (fun i ↦ ℓ i.succ) (fun i ↦ s i.succ) (fun i ↦ hsucc i.succ) hlast
-    have hle := Fin.le_iff_val_le_val.1 (ℓ 0).endVertex_le_startVertex
-    rw [Fin.sum_univ_succ, h, card_filter_apply_mem_Ioo, hsucc 0, Fin.castSucc_zero]
-    omega
+  have h := sum_sub_vertex (fun v ↦ ((v : ℕ) : ℤ)) ℓ h₀ hsucc hlast
+  rw [Fin.val_last, Fin.val_zero, Nat.cast_zero, sub_zero] at h
+  rw [← Int.natCast_inj, Nat.cast_sum, ← h]
+  refine sum_congr rfl fun i _ ↦ ?_
+  rw [card_filter_apply_mem_Ioo,
+    Nat.cast_sub (Fin.le_iff_val_le_val.1 (ℓ i).endVertex_le_startVertex)]
 
 /-- A point of a flow line takes at most as many distinct values strictly between `0` and `1` as
 the difference of the start and end vertices of the line. -/
