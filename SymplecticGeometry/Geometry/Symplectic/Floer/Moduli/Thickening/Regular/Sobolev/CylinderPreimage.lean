@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Realization
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.ContinuousValue
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetInhomogeneous
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Coeff
 
@@ -127,7 +128,7 @@ theorem IsAdmissibleWeight.tendsto_weightedEvalL [CompleteSpace F]
       (𝓝ˢ (range (Bundle.zeroSection E (TangentSpace I)))) := by
   simp only [CylinderFrame.weightedEvalL_apply]
   exact (Φ i).tendsto_totalSpace_mk_apply_zero (h.tendsto_exp_neg_smul_continuousValue hp hpt ζ)
-    fun z ↦ by rw [CylinderSobolev.continuousValue_add_one hp hpt]
+    fun z ↦ by rw [CylinderSobolev.continuousValue_apply_add_one]
 
 variable [CompleteSpace F]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]

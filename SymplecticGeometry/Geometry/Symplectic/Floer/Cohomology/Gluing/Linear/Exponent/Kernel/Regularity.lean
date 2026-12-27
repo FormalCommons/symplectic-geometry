@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.ContinuousValue
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetInhomogeneous
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
 import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
@@ -144,7 +145,7 @@ theorem exists_pos_decay_of_weightedOperatorL_eq_zero (hr : 2 < r) (hrt : r ≠ 
   have hξ : ContDiff ℝ 1 ξ :=
     ((Φ i).contDiff_continuousValue_of_weightedOperatorL_eq_zero hκ' hL hr hrt hζ).of_le
       (by norm_num)
-  have hper : ∀ s t, ξ (s, t + 1) = ξ (s, t) := continuousValue_add_one hr hrt ζ
+  have hper : ∀ s t, ξ (s, t + 1) = ξ (s, t) := continuousValue_apply_add_one ζ
   have hM (z : ℝ × ℝ) : ‖ξ z‖ ≤ ‖ξ‖ := ξ.norm_coe_le_norm z
   have h0 (z : ℝ × ℝ) : (Φ i).weightedCoeff κ z (jet ξ z) = 0 :=
     (Φ i).weightedCoeff_jet_continuousValue_eq_zero hκ' hL hr hrt hζ z
@@ -179,7 +180,7 @@ theorem exists_mem_H1_of_weightedOperatorL_eq_zero (hr : 2 < r) (hrt : r ≠ ∞
   obtain ⟨μ, -, hdec⟩ := hκ.exists_pos_decay_of_weightedOperatorL_eq_zero (i := i) hr hrt
   have hj : MemLp (jet ξ) 2 stripMeasure := (hdec hζ).2 2 two_ne_zero ENNReal.ofNat_ne_top
   refine ⟨⟨hj.toLp _, toLp_jet_mem_W1p ENNReal.ofNat_ne_top (hξ.of_le (by norm_num))
-    (continuousValue_add_one hr hrt ζ) hj⟩, ?_, hj.coeFn_toLp, ?_⟩
+    (continuousValue_apply_add_one ζ) hj⟩, ?_, hj.coeFn_toLp, ?_⟩
   · refine Lp.ext (((Φ i).coeFn_weightedOperatorL hL 2 _).trans ?_)
     filter_upwards [hj.coeFn_toLp, Lp.coeFn_zero F 2 stripMeasure] with z hz h0
     rw [h0, Pi.zero_apply, hz]
