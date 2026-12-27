@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Trans
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Trans.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceFootprint
 public import SymplecticGeometry.Topology.ImplicitAtlas.SplitSliceIso
 
