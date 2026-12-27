@@ -643,8 +643,8 @@ theorem triangulationCylinder_faceIso_cyl_atZero (i : Y.ι) (s : (τ.cell i).Idx
 
 /-- In `triangulationCylinder τ hτ`, the inverse of the face identification of the cylinder of `i`
 at `s × {0}` maps a point `x` of the cell of `zero (Y.faceIdx i s)` to the point `(y, 0)` of the
-cylinder, where `y` is the image of `x` under the inverse of the face identification
-`τ.faceIso i s`. -/
+cylinder, where `y` is the image of `x` under `τ.cellIso (Y.faceIdx i s)` followed by the inverse
+of the face identification `τ.faceIso i s`. -/
 theorem triangulationCylinder_inv_faceIso_cyl_atZero_apply (i : Y.ι) (s : (τ.cell i).Idx)
     (x : (triangulationCylinder τ hτ).cell
       ((triangulationCylinder τ hτ).faceIdx (cyl i) (atZero s : (τ.cell i).CylinderIdx))) :
