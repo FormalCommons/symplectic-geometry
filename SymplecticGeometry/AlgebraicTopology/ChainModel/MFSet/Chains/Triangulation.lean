@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Triangulation
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.FundamentalChain
 
@@ -185,6 +186,99 @@ theorem intDifferential_fundamentalSimplicialChain (P : PLCell.{u}) (ρ : C(P, X
   rfl
 
 end FundamentalChain
+
+/-- For an isomorphism of cells `e : P ⟶ Q` and an isomorphism `F` of their faces at `s` and at
+`s' = e.idxIso s` that maps points as `e` does, transporting an orientation of the face along `F`
+and reading it in `Q` is reading it in `P` and transporting it along `e`. -/
+private theorem faceOrientationEquiv_orientationEquiv_of_val {P Q : PLCell.{u}} (e : P ⟶ Q)
+    {s : P.Idx} {s' : Q.Idx} (hs : e.idxIso s = s') (F : P.face s ⟶ Q.face s')
+    (hF : ∀ x, (F x).val = e x.val) (w : (P.face s).orientation ⊤) :
+    Q.faceOrientationEquiv s' ⊤ (F.orientationEquiv (PLCell.Iso.idxIso F).map_top w) =
+      e.orientationEquiv hs (P.faceOrientationEquiv s ⊤ w) := by
+  subst hs
+  obtain rfl : F = PLCell.Iso.face e s := ConcreteCategory.hom_ext _ _ fun x =>
+    Subtype.ext ((hF x).trans (PLCell.Iso.face_apply_coe e s x).symm)
+  exact PLCell.Iso.faceOrientationEquiv_orientationEquiv_face e s _ rfl w
+
+namespace Triangulation
+
+variable {Y : MFSet.{u}} (τ : Y.Triangulation) {X : Type v} [TopologicalSpace X]
+
+/-- The strata of the triangulated cell `τ.cell i` have the dimensions of those of `Y.cell i`. -/
+theorem dim_cell (i : Y.ι) (s : (Y.cell i).Idx) : (τ.cell i).dim s = (Y.cell i).dim s :=
+  by simp
+
+/-- The map of a generator of the chains of `Y`, read on the triangulated cell of its index. -/
+def generatorMap {n : ℕ} (g : Y.Generator X n) : C(τ.cell g.idx, X) :=
+  g.map.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (τ.cellIso g.idx)))⟩
+
+theorem generatorMap_apply {n : ℕ} (g : Y.Generator X n) (x : τ.cell g.idx) :
+    τ.generatorMap g x = g.map x := by
+  rw [generatorMap, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
+  exact congrArg g.map (PLCell.PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation g.idx) x)
+
+open scoped Classical in
+/-- The map from the chains over `ℤ` of degree `n` of a triangulated MF-set to those of the
+standard simplicial MF-set: the summand of a generator `g` goes to the fundamental simplicial chain
+of the top stratum of the triangulated cell `τ.cell g.idx` along the map of `g`, with the
+orientation transported along `τ.cellIso g.idx`. -/
+def intChainsToSimplicial (n : ℕ) : Y.intChains X n →ₗ[ℤ] simplicial.{u}.intChains X n :=
+  DirectSum.toModule ℤ (Y.Generator X n) _ fun g =>
+    fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
+        ((τ.dim_cell g.idx ⊤).trans g.dim_top) ∘ₗ
+      (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top).toLinearMap
+
+/-- The map `intChainsToSimplicial` on the summand of a generator. -/
+@[simp]
+theorem intChainsToSimplicial_intChainsLof {n : ℕ} (g : Y.Generator X n)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    τ.intChainsToSimplicial n (Y.intChainsLof g z) =
+      fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
+        ((τ.dim_cell g.idx ⊤).trans g.dim_top)
+        (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
+  classical
+  rw [intChainsToSimplicial, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
+    LinearEquiv.coe_toLinearMap]
+
+/-- The inverse of `τ.cellIso i` keeps the strata. -/
+private theorem idxIso_inv_cellIso (i : Y.ι) (s : (Y.cell i).Idx) :
+    PLCell.Iso.idxIso (inv (τ.cellIso i)) s = s := by
+  rw [PLCell.inv_idxIso, PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.symm_refl]
+  rfl
+
+/-- The orientation that the fundamental chain of the face of `τ.cell i` at a stratum `s` of
+codimension one carries, transported along the face identification `τ.faceIso i s`, is the
+transport along `τ.cellIso` of the face coefficient of `Y` at `s`. -/
+private theorem orientationEquiv_faceIso_incidence (i : Y.ι) (s : (Y.cell i).Idx)
+    (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) (hsl : s < ⊤)
+    (hs' : (τ.cell i).dim ⊤ = (τ.cell i).dim s + 1) (z : (Y.cell i).orientation ⊤) :
+    (τ.faceIso i s).orientationEquiv (PLCell.Iso.idxIso _).map_top
+        (((τ.cell i).faceOrientationEquiv s ⊤).symm ((τ.cell i).incidence hsl hs'
+          ((τ.cellIso i).orientationEquiv (PLCell.Iso.idxIso _).map_top z))) =
+      (τ.cellIso (Y.faceIdx i s)).orientationEquiv (PLCell.Iso.idxIso _).map_top
+        (Y.faceCoeff i s hs z) := by
+  rw [faceCoeff_apply i s hs hsl,
+    PLCell.Iso.orientationEquiv_congr (τ.faceIso_def i s) _ (PLCell.Iso.idxIso _).map_top,
+    PLCell.Iso.orientationEquiv_comp _ _ (PLCell.Iso.idxIso _).map_top
+      (PLCell.Iso.idxIso _).map_top,
+    PLCell.Iso.orientationEquiv_comp _ _ (PLCell.Iso.idxIso _).map_top
+      (PLCell.Iso.idxIso _).map_top,
+    LinearEquiv.trans_apply, LinearEquiv.trans_apply]
+  refine congrArg _ (congrArg _ ?_)
+  refine (LinearEquiv.eq_symm_apply _).mpr ((faceOrientationEquiv_orientationEquiv_of_val
+    (inv (τ.cellIso i)) (τ.idxIso_inv_cellIso i s) _ (fun x => by
+      rw [PLCell.PLTriangulation.toPLCellFaceIso_apply_coe]
+      exact (PLCell.PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation i) x.val).symm)
+    _).trans ?_)
+  refine (congrArg _ (LinearEquiv.apply_symm_apply _ _)).trans ?_
+  rw [PLCell.Iso.orientationEquiv_incidence _ (τ.idxIso_inv_cellIso i s)
+      (PLCell.Iso.idxIso _).map_top hsl hs' hsl hs,
+    PLCell.Iso.orientationEquiv_comp_apply,
+    PLCell.Iso.orientationEquiv_congr (IsIso.hom_inv_id (τ.cellIso i)) _
+      (PLCell.Iso.idxIso _).map_top,
+    PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply]
+
+end Triangulation
 
 end MFSet
 
