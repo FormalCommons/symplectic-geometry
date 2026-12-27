@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Basic
 
 /-!
 # Coproducts of MF-sets
@@ -18,7 +18,8 @@ cells, face indices and face identifications of `Y a`. It has the inclusions
 `SymplecticGeometry.MFSet.sigmaDesc` given by a morphism out of each summand. These form a
 colimit cofan, `SymplecticGeometry.MFSet.isColimitSigmaCofan`, so the category of MF-sets has
 coproducts indexed by `Type u`. The coproduct `SymplecticGeometry.MFSet.sigmaMap` of a family of
-morphisms is injective on indices when each of them is. An MF-set without indices, such as the
+morphisms is injective on indices when each of them is, and so is the morphism `sigmaDesc g` when
+each `g a` is and their images are disjoint. An MF-set without indices, such as the
 coproduct of the empty family, is initial.
 
 ## Main definitions
@@ -37,6 +38,8 @@ coproduct of the empty family, is initial.
   the instance `SymplecticGeometry.MFSet.instHasCoproducts`.
 * `SymplecticGeometry.MFSet.sigmaι_sigmaMap`: the coproduct of morphisms restricts to each of
   them on the summands.
+* `SymplecticGeometry.MFSet.sigmaDesc_injective`: the morphism out of the coproduct given by
+  morphisms injective on indices with disjoint images is injective on indices.
 * `SymplecticGeometry.MFSet.sigmaMap_injective`: a coproduct of morphisms injective on indices is
   injective on indices.
 * `SymplecticGeometry.MFSet.isInitialOfIsEmpty`: an MF-set without indices is initial, with
@@ -132,6 +135,15 @@ theorem sigmaDesc_map (g : ∀ a, Y a ⟶ Z) (i : (sigma Y).ι) :
 theorem sigmaDesc_iso (g : ∀ a, Y a ⟶ Z) (i : (sigma Y).ι) :
     (sigmaDesc g).iso i = (g i.1).iso i.2 :=
   (rfl)
+
+/-- The morphism out of the coproduct of MF-sets given by morphisms `g a` out of the summands is
+injective on indices when each `g a` is and indices of distinct summands have distinct images. -/
+theorem sigmaDesc_injective {g : ∀ a, Y a ⟶ Z} (hg : ∀ a, Function.Injective (g a).map)
+    (hd : Pairwise fun a b => ∀ i j, (g a).map i ≠ (g b).map j) :
+    Function.Injective (sigmaDesc g).map := by
+  rintro ⟨a, i⟩ ⟨b, j⟩ h
+  obtain rfl : a = b := by_contra fun hab => hd hab i j h
+  exact congrArg (Sigma.mk a) (hg a h)
 
 /-- The morphism out of the coproduct given by morphisms out of the summands restricts to each of
 them. -/

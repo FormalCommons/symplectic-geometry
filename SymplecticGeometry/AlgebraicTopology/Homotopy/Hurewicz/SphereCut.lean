@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Compactification.OnePoint.Basic
+import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.DoubleDisc
 import SymplecticGeometry.Topology.Compactification.OnePoint.Basic
 
 /-!
@@ -21,8 +22,13 @@ the circle `Metric.sphere z r`. Cutting the sphere along that circle gives two s
   disc `Metric.closedBall z r` through the affine map `y ↦ z + r * y` from the closed unit disc,
   and is `c` outside the unit disc and at `∞`.
 
-Both are continuous because `w` takes the value `c` on the circle where the pieces meet. The
-constancy hypothesis is `∀ y ∈ Metric.sphere z r, w y = c`; the outer map of a disc that is
+Both are continuous because `w` takes the value `c` on the circle where the pieces meet. The disc
+map is the doubled disc `SymplecticGeometry.doubledDisc` of `y ↦ w (z + r * y)` and the constant
+`c` on the closed unit disc, and its value lemmas are those of the doubled disc. The outer map is
+not of that form, since `w` composed with the inversion in the circle need not be continuous at
+the centre of the disc, so it is glued directly.
+
+The constancy hypothesis is `∀ y ∈ Metric.sphere z r, w y = c`; the outer map of a disc that is
 disjoint from a second circle still satisfies it on that circle, with the same value. So the
 maps can be formed again for a second disc after cutting along a first.
 
@@ -96,73 +102,42 @@ theorem sphereCutOuter_apply_infty : sphereCutOuter w z r c h ∞ = w ∞ := by
   rintro ⟨x, -, hx⟩
   exact coe_ne_infty x hx
 
-open scoped Classical in
 /-- The disc map of `w` along the circle `sphere z r`, on which `w` takes the value `c`: it is
-`y ↦ w (z + r * y)` on the closed unit disc of `ℂ`, and `c` outside it and at `∞`. -/
+`y ↦ w (z + r * y)` on the closed unit disc of `ℂ`, and `c` outside it and at `∞`. It is the
+doubled disc (`SymplecticGeometry.doubledDisc`) of `y ↦ w (z + r * y)` and the constant `c` on the
+closed unit disc. -/
 def sphereCutDisc (w : C(OnePoint ℂ, X)) (z : ℂ) (r : ℝ) (c : X) (hr : 0 ≤ r)
-    (h : ∀ y ∈ sphere z r, w y = c) : C(OnePoint ℂ, X) where
-  toFun p := if p ∈ ((↑) : ℂ → OnePoint ℂ) '' ball 0 1
-    then p.elim c (fun y => w ↑(z + r * y)) else c
-  continuous_toFun := by
-    refine continuous_if (fun p hp => ?_) ?_ continuousOn_const
-    · obtain ⟨y, hy, rfl⟩ := (frontier_image_coe isBounded_ball.isCompact_closure).subset hp
-      refine h _ ?_
-      have := mem_sphere_zero_iff_norm.1 (frontier_ball_subset_sphere hy)
-      simp [Complex.norm_real, this, abs_of_nonneg hr]
-    · refine ContinuousOn.mono (s := range ((↑) : ℂ → OnePoint ℂ)) ?_ <|
-        (closure_minimal (image_mono ball_subset_closedBall)
-          (isClosed_image_coe.2 ⟨isClosed_closedBall, isCompact_closedBall 0 1⟩)).trans
-          (image_subset_range _ _)
-      rintro _ ⟨y, rfl⟩
-      refine (continuousAt_coe.2 ?_).continuousWithinAt
-      exact (by fun_prop : Continuous fun y : ℂ => w ↑(z + r * y)).continuousAt
+    (h : ∀ y ∈ sphere z r, w y = c) : C(OnePoint ℂ, X) :=
+  doubledDisc 0 one_pos (fun y => w ↑(z + r * y)) (fun _ => c)
+    (w.continuous.comp (continuous_coe.comp (by fun_prop))).continuousOn continuousOn_const
+    fun y hy => h _ <| by
+      simp [Complex.norm_real, mem_sphere_zero_iff_norm.1 hy, abs_of_nonneg hr]
 
 variable {hr : 0 ≤ r}
-
-open scoped Classical in
-theorem sphereCutDisc_apply (p : OnePoint ℂ) :
-    sphereCutDisc w z r c hr h p =
-      if p ∈ ((↑) : ℂ → OnePoint ℂ) '' ball 0 1 then p.elim c (fun y => w ↑(z + r * y))
-      else c :=
-  (rfl)
 
 @[simp]
 theorem sphereCutDisc_apply_coe_of_norm_le_one {y : ℂ} (hy : ‖y‖ ≤ 1) :
     sphereCutDisc w z r c hr h y = w ↑(z + r * y) := by
-  rw [sphereCutDisc_apply]
-  rcases hy.lt_or_eq with hy | hy
-  · rw [ite_eq_left (mem_image_of_mem _ (mem_ball_zero_iff.2 hy))]
-    exact elim_some _ _ _
-  · rw [ite_eq_right]
-    · refine (h _ ?_).symm
-      simp [Complex.norm_real, hy, abs_of_nonneg hr]
-    · rintro ⟨x, hx, hxy⟩
-      rw [coe_injective hxy, mem_ball_zero_iff] at hx
-      exact hx.ne hy
-
-@[simp]
-theorem sphereCutDisc_apply_coe_of_one_lt_norm {y : ℂ} (hy : 1 < ‖y‖) :
-    sphereCutDisc w z r c hr h y = c := by
-  rw [sphereCutDisc_apply, ite_eq_right]
-  rintro ⟨x, hx, hxy⟩
-  rw [coe_injective hxy, mem_ball_zero_iff] at hx
-  exact hx.not_gt hy
+  rw [sphereCutDisc]
+  exact doubledDisc_coe_of_mem_closedBall _ _ _ _ _ (mem_closedBall_zero_iff.2 hy)
 
 /-- The disc map is `c` on and outside the unit circle. On the circle, `w` takes the value `c`
 at `z + r * y`. -/
 -- Not `@[simp]`: on the unit circle `sphereCutDisc_apply_coe_of_norm_le_one` applies too.
 theorem sphereCutDisc_apply_coe_of_one_le_norm {y : ℂ} (hy : 1 ≤ ‖y‖) :
     sphereCutDisc w z r c hr h y = c := by
-  rcases hy.lt_or_eq with hy | hy
-  · exact sphereCutDisc_apply_coe_of_one_lt_norm _ _ hy
-  · rw [sphereCutDisc_apply_coe_of_norm_le_one _ _ hy.ge]
-    refine h _ ?_
-    simp [Complex.norm_real, ← hy, abs_of_nonneg hr]
+  rw [sphereCutDisc]
+  exact doubledDisc_coe_of_notMem_ball _ _ _ _ _ fun hy' => (mem_ball_zero_iff.1 hy').not_ge hy
+
+@[simp]
+theorem sphereCutDisc_apply_coe_of_one_lt_norm {y : ℂ} (hy : 1 < ‖y‖) :
+    sphereCutDisc w z r c hr h y = c :=
+  sphereCutDisc_apply_coe_of_one_le_norm _ _ hy.le
 
 @[simp]
 theorem sphereCutDisc_apply_infty : sphereCutDisc w z r c hr h ∞ = c := by
-  rw [sphereCutDisc_apply]
-  split_ifs <;> simp
+  rw [sphereCutDisc]
+  exact doubledDisc_infty _ _ _ _ _
 
 open scoped Classical in
 /-- The disc map read through the affine map `y ↦ (y - z) / r` is `w` on the closed disc
