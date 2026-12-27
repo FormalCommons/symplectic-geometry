@@ -44,7 +44,9 @@ by a map of vertices that is increasing on simplices
 (`PLCell.singularChains_map_val_fundamentalSingularChain`). It is also a finite sum over the cells
 `c` of the triangulating complex of `P` of the dimension of `t`: the coefficient of `c` in the
 fundamental chain of `z` times the generator `SymplecticGeometry.MFSet.cellGenerator P ρ c`,
-whose map is the affine map of `c` followed by the triangulation homeomorphism and `ρ`.
+whose map is the affine map of `c` followed by the triangulation homeomorphism and `ρ`. That map
+is also `ρ` of the first coordinate on the face of the cylinder of `P` at `c × {1}`, read on the
+standard simplex through `PLCell.cylinderFaceAtOneIso` and `PLCell.stdSimplexIsoSimplex`.
 
 The map `SymplecticGeometry.MFSet.Triangulation.intChainsToSimplicial` sends the summand of a
 generator to such a chain, of the top stratum of `τ.cell i`. It commutes with the differentials
@@ -80,8 +82,10 @@ over a commutative ring `R` is the base change of the map over `ℤ`, as for
   chains are carried by isomorphisms of cells and by inclusions of faces, and their boundary is
   given by the incidence maps.
 * `SymplecticGeometry.MFSet.fundamentalSimplicialChain_eq_finsum`,
-  `SymplecticGeometry.MFSet.cellGenerator_map_apply`: the fundamental simplicial chain as a sum
-  over the cells of the triangulating complex, and the map of the generator of a cell on points.
+  `SymplecticGeometry.MFSet.cellGenerator_map_apply`,
+  `SymplecticGeometry.MFSet.cellGenerator_map_apply_eq_fst`: the fundamental simplicial chain as a
+  sum over the cells of the triangulating complex, and the map of the generator of a cell on
+  points, also read on the face of the cylinder at the cell.
 * `SymplecticGeometry.MFSet.Triangulation.intDifferential_comp_intChainsToSimplicial`: the map
   over `ℤ` commutes with the differentials for an ordered triangulation.
 * `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_f_chainsLof_tmul`: the chain map on
@@ -232,6 +236,28 @@ theorem cellGenerator_map (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
       ((ρ.comp P.triangulation.e.toContinuousMap).comp c.affineSimplexMap).comp
         ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).toContinuousMap :=
   ContinuousMap.ext fun x => cellGenerator_map_apply P ρ c x
+
+/-- The map of the generator of a cell `c` along `ρ` on a point `x` of the standard `n`-simplex
+is `ρ` of the first coordinate of the point of the face of the cylinder of `P` at `c × {1}` that
+corresponds to `x`, through `PLCell.cylinderFaceAtOneIso` and the increasing identification
+`PLCell.stdSimplexIsoSimplex` of the standard simplex on the vertices of `c` with the standard
+`n`-simplex. -/
+theorem cellGenerator_map_apply_eq_fst (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
+    (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n)
+    (h : Fintype.card c.val.val = n + 1) (x : PLCell.simplex.{u} n) :
+    (cellGenerator P ρ c).map x =
+      ρ (inv (PLCell.cylinderFaceAtOneIso c.val ≫ PLCell.stdSimplexIsoSimplex h) x).val.1 := by
+  rw [cellGenerator_map_apply]
+  refine congrArg ρ (P.triangulation.e.symm.injective (Subtype.ext ?_))
+  rw [Homeomorph.symm_apply_apply, c.affineSimplexMap_apply_val, IsIso.inv_comp,
+    ConcreteCategory.comp_apply, PLCell.e_symm_fst_inv_cylinderFaceAtOneIso_apply,
+    PLCell.coe_inv_stdSimplexIsoSimplex_apply, PLCell.down_simplexHomeomorphToTop_apply,
+    Convexity.StdSimplex.weights_map, Convexity.StdSimplex.weights_map,
+    Convexity.StdSimplex.weights_map, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
+  congr 1
+  funext i
+  rw [Function.comp_apply, Function.comp_apply, c.coe_vertexEmbedding,
+    PLCell.coe_stdSimplexEnum_apply h i]
 
 /-- **The fundamental simplicial chain as a sum over the top simplices.** The fundamental
 simplicial chain of `z` along `ρ` is the sum, over the cells `c` of dimension `n` of the
