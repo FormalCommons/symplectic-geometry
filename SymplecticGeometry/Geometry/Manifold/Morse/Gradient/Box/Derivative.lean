@@ -305,11 +305,11 @@ theorem exists_forall_mapsConeGraphs
   intro σ hσ
   obtain ⟨Φ, hsum, -, -, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc
     hind hind' B
-  obtain ⟨_, _, _, L, _, _, _, _, hσL, _, _, hev⟩ := hfwd σ hσ
+  obtain ⟨_, _, _, L, _, _, hσL, hev⟩ := hfwd σ hσ
   refine ⟨L, hσL, ?_⟩
   filter_upwards [hsum, hev] with δ hδ hδ' t ht x hxq hxt
   exact B.mapsConeGraphs_of_flowBoxEstimates ht hxq
-    (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.1 hxt
+    (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.flowBoxEstimates hxt
 
 /-- **Along the stable axis, the derivative of a long time map keeps graphs of every slope
 `R ≥ L`.** Let `c` be a nondegenerate critical point of a `C²` function `f` whose Morse index is
@@ -339,11 +339,11 @@ theorem exists_forall_mapsConeGraphs_of_readUnstable_eq_zero
   intro σ hσ
   obtain ⟨Φ, hsum, -, -, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc
     hind hind' B
-  obtain ⟨_, _, _, L, _, _, _, _, hσL, _, _, hev⟩ := hfwd σ hσ
+  obtain ⟨_, _, _, L, _, _, hσL, hev⟩ := hfwd σ hσ
   refine ⟨L, hσL, ?_⟩
   filter_upwards [hsum, hev] with δ hδ hδ' R hLR t ht x hxq hxt
   exact B.mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero hLR ht hxq
-    (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.1 hxt
+    (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.flowBoxEstimates hxt
 
 end NegGradientBoxChart
 

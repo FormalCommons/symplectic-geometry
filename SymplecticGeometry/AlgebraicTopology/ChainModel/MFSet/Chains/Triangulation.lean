@@ -20,6 +20,7 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Orientation
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.FundamentalChain
+import TauCeti.Algebra.Homology.Homotopy
 
 /-!
 # The chain map from the chains of a triangulated MF-set to simplicial chains, and its cylinder
@@ -105,6 +106,23 @@ a sum over the same cells by `SymplecticGeometry.MFSet.fundamentalSimplicialChai
 is the case of `SymplecticGeometry.MFSet.intChainsLof_face_prism_atOne` for an arbitrary ordered
 triangulation, where the end `1` has several faces in place of one.
 
+These faces together make up the boundary of the cylinder generator, since the strata of
+codimension one of the cylinder on a cell are `⊤ × {0}`, the `σ × {1}` and the `s × Δ¹`
+(`PLCell.finsum_codimOne_cylinder`). The **cylinder map**
+`SymplecticGeometry.MFSet.Triangulation.intChainsCylinder` `P` sends the summand of a generator to
+that of its cylinder generator, through the map of orientations above, and satisfies
+`∂ ∘ P = (-1) ^ n • (ι₁ ∘ T - ι₀) + P ∘ ∂` in degree `n`, without the last term for `n = 0`
+(`SymplecticGeometry.MFSet.Triangulation.intDifferential_comp_intChainsCylinder`), where `T` is
+`intChainsToSimplicial` and `ι₀`, `ι₁` are the maps of chains induced by the inclusions of the
+two ends. So the maps `(-1) ^ n • P` form a chain homotopy from `T` followed by `ι₁` to `ι₀`,
+in Mathlib's convention
+(`SymplecticGeometry.MFSet.Triangulation.intChainComplexCylinderHomotopy`), and its base change
+gives the same over any commutative ring
+(`SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy`). It follows the prism homotopy
+`SymplecticGeometry.MFSet.intChainComplexPrismHomotopy` of the standard triangulation, with the
+null-homotopy over `ℤ` built by Tau Ceti's `Homotopy.mkChainComplex` and the one over `R` by
+`ModuleCat.baseChange`.
+
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.fundamentalSimplicialChain`: the fundamental chain of a stratum of a
@@ -118,6 +136,12 @@ triangulation, where the end `1` has several faces in place of one.
   a commutative ring.
 * `SymplecticGeometry.MFSet.Triangulation.cylinderGenerator`: the cylinder generator of a
   generator, in the cylinder MF-set of `τ`.
+* `SymplecticGeometry.MFSet.Triangulation.intChainsCylinder`: the cylinder map of chains over
+  `ℤ`.
+* `SymplecticGeometry.MFSet.Triangulation.intChainComplexCylinderHomotopy`,
+  `SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy`: the homotopy from the chain
+  map followed by the pushforward along the end `1` to the pushforward along the end `0`, over
+  `ℤ` and over a commutative ring.
 
 ## Main results
 
@@ -149,6 +173,12 @@ triangulation, where the end `1` has several faces in place of one.
   a stratum `c × {1}` of the end `1`.
 * `SymplecticGeometry.MFSet.Triangulation.finsum_intChainsLof_face_cylinderGenerator_atOne`: the
   sum of the faces at the end `1` is `(-1) ^ n` times the image at the end `1` of the chain map.
+* `SymplecticGeometry.MFSet.Triangulation.intDifferential_comp_intChainsCylinder`,
+  `SymplecticGeometry.MFSet.Triangulation.intDifferential_comp_intChainsCylinder_zero`: the
+  boundary of the cylinder map.
+* `SymplecticGeometry.MFSet.Triangulation.intChainComplexCylinderHomotopy_hom_intChainsLof`,
+  `SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy_hom_chainsLof_tmul`: the
+  homotopy on the summand of a generator, over `ℤ` and over a commutative ring.
 
 ## References
 
@@ -935,17 +965,264 @@ theorem finsum_intChainsLof_face_cylinderGenerator_atOne {n : ℕ} (g : Y.Genera
       (-1 : ℤ) ^ n • intChainsPushforward (triangulationCylinderι₁ τ hτ) n
         (τ.intChainsToSimplicial n (Y.intChainsLof g z)) := by
   have hn : (τ.cell g.idx).dim ⊤ = n := (PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top
-  let e : {σ : TauCeti.SetLike.Face (τ.cell g.idx).triangulation.K //
-      (τ.cell g.idx).cylinder.dim ⊤ =
-        (τ.cell g.idx).cylinder.dim (atOne σ : (τ.cell g.idx).CylinderIdx) + 1} ≃
-      AbstractSimplicialComplex.RealizationCell (τ.cell g.idx).triangulation.K n :=
-    Equiv.subtypeEquivRight fun σ =>
-      ((τ.cell g.idx).cylinder_dim_top_eq_dim_atOne_add_one_iff σ).trans (by rw [hn])
+  let e := (τ.cell g.idx).codimOneAtOneCylinderEquiv.trans
+    (Equiv.subtypeEquivRight fun σ => by rw [hn] :
+      AbstractSimplicialComplex.RealizationCell (τ.cell g.idx).triangulation.K
+          ((τ.cell g.idx).dim ⊤) ≃
+        AbstractSimplicialComplex.RealizationCell (τ.cell g.idx).triangulation.K n)
   rw [intChainsToSimplicial_intChainsLof, fundamentalSimplicialChain_eq_finsum,
     map_finsum _ (Set.toFinite _), smul_finsum' _ (Set.toFinite _), ← finsum_comp_equiv e]
   refine finsum_congr fun σ => ?_
   refine (τ.intChainsLof_face_cylinderGenerator_atOne hτ g (e σ) σ.prop _).trans ?_
   rw [map_zsmul, smul_smul, PLCell.toFinsetFinsupp_fundamentalChain]
+
+/-! ### The cylinder map and its boundary -/
+
+variable (X) in
+open scoped Classical in
+/-- The **cylinder map** of chains over `ℤ`, from degree `n` of a triangulated MF-set to degree
+`n + 1` of its cylinder MF-set `triangulationCylinder τ hτ`: it sends the summand of a generator
+`g` to that of its cylinder generator, through the transport of orientations along
+`τ.cellIso g.idx` followed by `PLCell.orientationCylinderInterval ⊤`, `w ↦ w × [0, 1]`. -/
+def intChainsCylinder (n : ℕ) :
+    Y.intChains X n →ₗ[ℤ] (triangulationCylinder τ hτ).intChains X (n + 1) :=
+  DirectSum.toModule ℤ (Y.Generator X n) _ fun g =>
+    (triangulationCylinder τ hτ).intChainsLof (τ.cylinderGenerator hτ g) ∘ₗ
+      ((τ.cell g.idx).orientationCylinderInterval ⊤).toLinearMap ∘ₗ
+      ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top).toLinearMap
+
+variable (X) in
+open scoped Classical in
+/-- The cylinder map is the map out of the direct sum that sends the summand of each generator `g`
+to that of its cylinder generator, through the transport of orientations along `τ.cellIso g.idx`
+followed by `PLCell.orientationCylinderInterval ⊤`. -/
+theorem intChainsCylinder_def (n : ℕ) :
+    τ.intChainsCylinder X hτ n =
+      DirectSum.toModule ℤ (Y.Generator X n) _ fun g =>
+        (triangulationCylinder τ hτ).intChainsLof (τ.cylinderGenerator hτ g) ∘ₗ
+          ((τ.cell g.idx).orientationCylinderInterval ⊤).toLinearMap ∘ₗ
+          ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top).toLinearMap :=
+  (rfl)
+
+/-- The cylinder map on the summand of a generator `g`: the summand of its cylinder generator, on
+the orientation `w × [0, 1]`, for `w` the transport of `z` along `τ.cellIso g.idx`. -/
+@[simp]
+theorem intChainsCylinder_intChainsLof {n : ℕ} (g : Y.Generator X n)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    τ.intChainsCylinder X hτ n (Y.intChainsLof g z) =
+      (triangulationCylinder τ hτ).intChainsLof (τ.cylinderGenerator hτ g)
+        ((τ.cell g.idx).orientationCylinderInterval ⊤
+          ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z)) := by
+  classical
+  rw [intChainsCylinder_def, intChainsLof_def, DirectSum.toModule_lof]
+  -- The summand of the cylinder generator is the orientation module of `interval ⊤` only up to
+  -- unfolding the cylinder MF-set, so `LinearMap.comp_apply` is applied as a term.
+  exact LinearMap.comp_apply ..
+
+/-- The boundary of the cylinder generator of a generator `g` of degree `n`, on the orientation
+`w × [0, 1]` for `w` the transport of `z` along `τ.cellIso g.idx`: `(-1) ^ n` times the
+difference of the image under `triangulationCylinderι₁` of the image of `g` on `z` under
+`intChainsToSimplicial` and the image of `g` on `z` under `triangulationCylinderι₀`, plus the sum,
+over the strata `s` of codimension one of the cell of `g`, of the faces of the cylinder generator
+at `s × Δ¹` on the coefficients of those faces. -/
+theorem intDifferential_intChainsLof_cylinderGenerator {n : ℕ} (g : Y.Generator X n)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    (triangulationCylinder τ hτ).intDifferential X n
+        ((triangulationCylinder τ hτ).intChainsLof (τ.cylinderGenerator hτ g)
+          ((τ.cell g.idx).orientationCylinderInterval ⊤
+            ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z))) =
+      (-1 : ℤ) ^ n • (intChainsPushforward (triangulationCylinderι₁ τ hτ) n
+          (τ.intChainsToSimplicial n (Y.intChainsLof g z)) -
+        intChainsPushforward (triangulationCylinderι₀ τ hτ) n (Y.intChainsLof g z)) +
+      ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
+        (triangulationCylinder τ hτ).intChainsLof
+          ((τ.cylinderGenerator hτ g).face (interval s.val)
+            (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell g.idx) s.property))
+          ((triangulationCylinder τ hτ).faceCoeff (τ.cylinderGenerator hτ g).idx (interval s.val)
+            (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell g.idx) s.property)
+            ((τ.cell g.idx).orientationCylinderInterval ⊤
+              ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z))) := by
+  refine (intDifferential_intChainsLof _ _).trans
+    ((PLCell.finsum_codimOne_cylinder (τ.cell g.idx) _).trans ?_)
+  refine congrArg₂ (· + ·) ?_ rfl
+  refine (congrArg₂ (· + ·) (τ.intChainsLof_face_cylinderGenerator_atZero_top hτ g _ z)
+    (τ.finsum_intChainsLof_face_cylinderGenerator_atOne hτ g z)).trans ?_
+  rw [intChainsPushforward_intChainsLof (triangulationCylinderι₀ τ hτ), pow_succ, mul_neg_one,
+    neg_smul, smul_sub]
+  abel
+
+variable (X) in
+/-- **The boundary of the cylinder map in degree `0`.** The differential of the cylinder MF-set
+after the cylinder map, from the chains of degree `0` of `Y`, is the difference of
+`intChainsToSimplicial` followed by the map of chains induced by `triangulationCylinderι₁` and the
+map of chains induced by `triangulationCylinderι₀`: `∂ ∘ P = ι₁ ∘ T - ι₀`. -/
+theorem intDifferential_comp_intChainsCylinder_zero :
+    (triangulationCylinder τ hτ).intDifferential X 0 ∘ₗ τ.intChainsCylinder X hτ 0 =
+      intChainsPushforward (triangulationCylinderι₁ τ hτ) 0 ∘ₗ τ.intChainsToSimplicial 0 -
+        intChainsPushforward (triangulationCylinderι₀ τ hτ) 0 := by
+  refine intChains_hom_ext fun g => LinearMap.ext fun z => ?_
+  have hn : (Y.cell g.idx).dim ⊤ = 0 := g.dim_top
+  -- A cell of dimension `0` has no stratum of codimension one.
+  have : IsEmpty {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} :=
+    ⟨fun s => by have := s.property; omega⟩
+  simp only [LinearMap.comp_apply, LinearMap.sub_apply]
+  rw [intChainsCylinder_intChainsLof, intDifferential_intChainsLof_cylinderGenerator, pow_zero,
+    one_smul, finsum_of_isEmpty, add_zero]
+
+/-- The boundary of the cylinder map in degree `0`, on a chain `x`:
+`∂ (P x) = ι₁ (T x) - ι₀ x`. -/
+theorem intDifferential_intChainsCylinder_zero (x : Y.intChains X 0) :
+    (triangulationCylinder τ hτ).intDifferential X 0 (τ.intChainsCylinder X hτ 0 x) =
+      intChainsPushforward (triangulationCylinderι₁ τ hτ) 0 (τ.intChainsToSimplicial 0 x) -
+        intChainsPushforward (triangulationCylinderι₀ τ hτ) 0 x :=
+  LinearMap.congr_fun (τ.intDifferential_comp_intChainsCylinder_zero X hτ) x
+
+variable (X) in
+/-- **The boundary of the cylinder map.** The differential of the cylinder MF-set after the
+cylinder map, from the chains of degree `n + 1` of `Y`, is `(-1) ^ (n + 1)` times the difference
+of `intChainsToSimplicial` followed by the map of chains induced by `triangulationCylinderι₁` and
+the map of chains induced by `triangulationCylinderι₀`, plus the cylinder map after the
+differential: `∂ ∘ P = (-1) ^ (n + 1) • (ι₁ ∘ T - ι₀) + P ∘ ∂`. -/
+theorem intDifferential_comp_intChainsCylinder (n : ℕ) :
+    (triangulationCylinder τ hτ).intDifferential X (n + 1) ∘ₗ τ.intChainsCylinder X hτ (n + 1) =
+      (-1 : ℤ) ^ (n + 1) •
+          (intChainsPushforward (triangulationCylinderι₁ τ hτ) (n + 1) ∘ₗ
+              τ.intChainsToSimplicial (n + 1) -
+            intChainsPushforward (triangulationCylinderι₀ τ hτ) (n + 1)) +
+        τ.intChainsCylinder X hτ n ∘ₗ Y.intDifferential X n := by
+  refine intChains_hom_ext fun g => LinearMap.ext fun z => ?_
+  simp only [LinearMap.comp_apply, LinearMap.add_apply, LinearMap.smul_apply,
+    LinearMap.sub_apply]
+  rw [intChainsCylinder_intChainsLof, intDifferential_intChainsLof_cylinderGenerator,
+    intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
+  refine congrArg _ (finsum_congr fun s => ?_)
+  exact (τ.intChainsLof_face_cylinderGenerator_interval hτ g s.val s.property z).trans
+    (τ.intChainsCylinder_intChainsLof hτ _ _).symm
+
+/-- The boundary of the cylinder map, on a chain `x` of degree `n + 1`:
+`∂ (P x) = (-1) ^ (n + 1) (ι₁ (T x) - ι₀ x) + P (∂ x)`. -/
+theorem intDifferential_intChainsCylinder {n : ℕ} (x : Y.intChains X (n + 1)) :
+    (triangulationCylinder τ hτ).intDifferential X (n + 1) (τ.intChainsCylinder X hτ (n + 1) x) =
+      (-1 : ℤ) ^ (n + 1) •
+          (intChainsPushforward (triangulationCylinderι₁ τ hτ) (n + 1)
+              (τ.intChainsToSimplicial (n + 1) x) -
+            intChainsPushforward (triangulationCylinderι₀ τ hτ) (n + 1) x) +
+        τ.intChainsCylinder X hτ n (Y.intDifferential X n x) :=
+  LinearMap.congr_fun (τ.intDifferential_comp_intChainsCylinder X hτ n) x
+
+/-! ### The cylinder homotopy -/
+
+variable (X) in
+/-- **The cylinder homotopy over `ℤ`.** For an ordered triangulation `τ` of `Y`, the chain
+homotopy, on the chains over `ℤ` of `Y`, from `intChainComplexToSimplicial` followed by the
+pushforward along the inclusion `triangulationCylinderι₁` of the end `1` of the cylinder MF-set,
+to the pushforward along the inclusion `triangulationCylinderι₀` of the end `0`. From degree `n`
+to degree `n + 1` it is `(-1) ^ n` times the cylinder map
+`SymplecticGeometry.MFSet.Triangulation.intChainsCylinder`. -/
+def intChainComplexCylinderHomotopy :
+    Homotopy (τ.intChainComplexToSimplicial X hτ ≫
+        intChainComplexPushforward X (triangulationCylinderι₁ τ hτ))
+      (intChainComplexPushforward X (triangulationCylinderι₀ τ hτ)) :=
+  Homotopy.equivSubZero.symm <|
+    Homotopy.mkChainComplex _
+      (fun n => ModuleCat.ofHom ((-1 : ℤ) ^ n • τ.intChainsCylinder X hτ n))
+      (by
+        rw [intChainComplex_d, HomologicalComplex.sub_f_apply, HomologicalComplex.comp_f,
+          intChainComplexToSimplicial_f, intChainComplexPushforward_f,
+          intChainComplexPushforward_f]
+        refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+        simp only [ModuleCat.hom_sub, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
+          LinearMap.sub_apply, LinearMap.comp_apply, pow_zero, one_smul,
+          intDifferential_intChainsCylinder_zero])
+      (fun n => by
+        rw [intChainComplex_d, intChainComplex_d, HomologicalComplex.sub_f_apply,
+          HomologicalComplex.comp_f, intChainComplexToSimplicial_f, intChainComplexPushforward_f,
+          intChainComplexPushforward_f]
+        refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+        simp only [ModuleCat.hom_sub, ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
+          LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.smul_apply,
+          LinearMap.map_smul, intDifferential_intChainsCylinder]
+        rw [smul_add, smul_smul, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_smul,
+          pow_succ, mul_neg_one]
+        module)
+
+variable (X) in
+/-- The cylinder homotopy over `ℤ` from degree `n` to degree `n + 1` is `(-1) ^ n` times the
+cylinder map. -/
+theorem intChainComplexCylinderHomotopy_hom (n : ℕ) :
+    (τ.intChainComplexCylinderHomotopy X hτ).hom n (n + 1) =
+      ModuleCat.ofHom ((-1 : ℤ) ^ n • τ.intChainsCylinder X hτ n) := by
+  simp only [intChainComplexCylinderHomotopy, Homotopy.equivSubZero, Equiv.coe_fn_symm_mk,
+    Homotopy.mkChainComplex_hom_succ]
+
+/-- The cylinder homotopy over `ℤ` on the summand of a generator `g` of degree `n`: `(-1) ^ n`
+times the summand of the cylinder generator of `g`, on the orientation `w × [0, 1]`, for `w` the
+transport of `z` along `τ.cellIso g.idx`. -/
+@[simp]
+theorem intChainComplexCylinderHomotopy_hom_intChainsLof {n : ℕ} (g : Y.Generator X n)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    ((τ.intChainComplexCylinderHomotopy X hτ).hom n (n + 1)).hom (Y.intChainsLof g z) =
+      (-1 : ℤ) ^ n • (triangulationCylinder τ hτ).intChainsLof (τ.cylinderGenerator hτ g)
+        ((τ.cell g.idx).orientationCylinderInterval ⊤
+          ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z)) := by
+  rw [intChainComplexCylinderHomotopy_hom, ModuleCat.hom_ofHom, LinearMap.smul_apply,
+    intChainsCylinder_intChainsLof]
+
+section Chains
+
+variable (X) in
+/-- **The cylinder homotopy over `R`.** For an ordered triangulation `τ` of `Y`, the chain
+homotopy, on the chains over a commutative ring `R` of `Y`, from `chainsToSimplicial` followed by
+the pushforward along `triangulationCylinderι₁` to the pushforward along
+`triangulationCylinderι₀`: the base change of
+`SymplecticGeometry.MFSet.Triangulation.intChainComplexCylinderHomotopy`, its image under
+`ModuleCat.baseChange`. -/
+def chainsCylinderHomotopy :
+    Homotopy (τ.chainsToSimplicial X R hτ ≫ chainsPushforward X R (triangulationCylinderι₁ τ hτ))
+      (chainsPushforward X R (triangulationCylinderι₀ τ hτ)) where
+  hom i j :=
+    ((ModuleCat.baseChange ℤ R).mapHomotopy (τ.intChainComplexCylinderHomotopy X hτ)).hom i j
+  zero i j hij :=
+    ((ModuleCat.baseChange ℤ R).mapHomotopy (τ.intChainComplexCylinderHomotopy X hτ)).zero i j hij
+  comm i :=
+    -- The chains over `R` and the maps between them are the images of those over `ℤ` under the
+    -- base change, by definition, so the composite is matched with `Functor.map_comp`.
+    Eq.trans (by
+        rw [HomologicalComplex.comp_f]
+        exact ((ModuleCat.baseChange ℤ R).map_comp _ _).symm)
+      (((ModuleCat.baseChange ℤ R).mapHomotopy (τ.intChainComplexCylinderHomotopy X hτ)).comm i)
+
+variable (X) in
+/-- The cylinder homotopy over `R` is, in each pair of degrees, the base change of the cylinder
+homotopy over `ℤ`. -/
+@[simp]
+theorem chainsCylinderHomotopy_hom (i j : ℕ) :
+    (τ.chainsCylinderHomotopy X R hτ).hom i j =
+      ModuleCat.ofHom (((τ.intChainComplexCylinderHomotopy X hτ).hom i j).hom.baseChange R) :=
+  (rfl)
+
+/-- The cylinder homotopy over `R` from degree `n` to degree `n + 1` on an element `x` is the
+base change of `(-1) ^ n` times the cylinder map at `x`. -/
+theorem chainsCylinderHomotopy_hom_apply (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
+    ((τ.chainsCylinderHomotopy X R hτ).hom n (n + 1)).hom x =
+      ((-1 : ℤ) ^ n • τ.intChainsCylinder X hτ n).baseChange R x := by
+  rw [chainsCylinderHomotopy_hom, intChainComplexCylinderHomotopy_hom, ModuleCat.hom_ofHom,
+    ModuleCat.hom_ofHom]
+
+/-- **The cylinder homotopy over `R` on the summand of a generator.** It sends `r ⊗ z` in the
+summand of a generator `g` of degree `n` to `(-1) ^ n` times `r` tensor the summand of the
+cylinder generator of `g` on the orientation `w × [0, 1]`, for `w` the transport of `z` along
+`τ.cellIso g.idx`. -/
+theorem chainsCylinderHomotopy_hom_chainsLof_tmul {n : ℕ} (g : Y.Generator X n) (r : R)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    ((τ.chainsCylinderHomotopy X R hτ).hom n (n + 1)).hom (chainsLof R g (r ⊗ₜ z)) =
+      (-1 : ℤ) ^ n • (r ⊗ₜ (triangulationCylinder τ hτ).intChainsLof (τ.cylinderGenerator hτ g)
+        ((τ.cell g.idx).orientationCylinderInterval ⊤
+          ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z))) := by
+  rw [chainsCylinderHomotopy_hom_apply, chainsLof_tmul, LinearMap.baseChange_tmul,
+    LinearMap.smul_apply, intChainsCylinder_intChainsLof, TensorProduct.tmul_smul]
+
+end Chains
 
 end Cylinder
 
