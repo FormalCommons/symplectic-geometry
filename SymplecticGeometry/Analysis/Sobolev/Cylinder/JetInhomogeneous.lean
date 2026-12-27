@@ -60,7 +60,7 @@ public section
 
 open Complex MeasureTheory TauCeti
 open ContinuousLinearMap (inl)
-open TauCeti.StripSobolev (jet jet_apply continuous_jet stripMeasure)
+open TauCeti.StripSobolev (jet continuous_jet stripMeasure)
 open scoped ENNReal NNReal
 
 namespace TauCeti.CylinderSobolev
