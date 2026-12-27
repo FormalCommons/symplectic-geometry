@@ -263,7 +263,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
       (fun b j ⟨a, ha⟩ ↦ hH.inr_ne_inl b j (nt a) ha.symm) fun b ↦ by
         rw [hH.root_eq]
         exact hH.inr_ne_inl b _ _
-  · exact k4 f hf
+  · exact k4.sum_eq f hf
   · -- Each sphere of the new tree is constant, one of `T` or one of the trees of `s` or `t`.
     obtain ⟨m, h⟩ | ⟨c, h⟩ | ⟨b, j, h⟩ | ⟨a, k, h⟩ := kU X
     exacts [(congrArg P h).mpr (hPc m), (congrArg P h).mpr (hPu c), (congrArg P h).mpr (hPV _ j),

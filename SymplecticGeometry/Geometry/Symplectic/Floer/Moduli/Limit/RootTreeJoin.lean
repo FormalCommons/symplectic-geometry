@@ -155,7 +155,7 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
     obtain h | ⟨a, j, h⟩ := hUV X <;> rw [h]
     exacts [hQ _, hVQ a j]
   · -- Every sum over the joined tree is the sum of the sums over the trees of the components.
-    rw [hUf f hf, hsum f hf]
+    rw [hUf.sum_eq f hf, hsum f hf]
     exact Finset.sum_congr rfl fun a _ ↦ hVsum a f hf
 
 end Trajectory

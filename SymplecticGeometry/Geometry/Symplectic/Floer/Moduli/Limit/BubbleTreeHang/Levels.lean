@@ -107,8 +107,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
           2 ≤ Nat.card {r // T.parent r = some a}) →
           (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
       (∀ x, (∃ m, U x = fun _ ↦ m) ∨ (∃ a, U x = u a) ∨ ∃ b j, U x = V b j) ∧
-      ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
-        ∑ x, f (U x) = ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
+      HasSphereSum U fun f ↦ ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
   classical
   induction hn : Fintype.card s using Nat.strong_induction_on
     generalizing s T u l y q S V with
@@ -122,7 +121,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
         eq_of_inr_eq := fun b ↦ isEmptyElim b
         isAttached := hu },
       fun b ↦ isEmptyElim b, fun a p hp ↦ ?_, fun _ x hT ↦ hT x rfl,
-      fun x ↦ .inr (.inl ⟨x, rfl⟩), fun f _ ↦ by simp⟩
+      fun x ↦ .inr (.inl ⟨x, rfl⟩), hasSphereSum_iff.2 fun f _ ↦ by simp⟩
     simp at hp
   obtain ⟨b₀⟩ := hs
   obtain ⟨a₀, ha₀⟩ : ∃ a, l b₀ = a := ⟨_, rfl⟩
@@ -149,7 +148,8 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
       (range_subset_iff.2 fun b ↦ ⟨l b, mem_range_self _, rfl⟩) hS₁ hS₂, fun b hb ↦ ?_,
     fun a p hp ↦ ?_,
     fun hS x hT ↦ g11 (fun b ↦ hS b) x fun a₁ ha₁ ↦ h11 (fun b ↦ hS b) a₁ fun a ha ↦
-      hT a (by rw [Embedding.trans_apply, ha, ha₁]), fun x ↦ ?_, fun f hf ↦ ?_⟩
+      hT a (by rw [Embedding.trans_apply, ha, ha₁]), fun x ↦ ?_,
+    hasSphereSum_iff.2 fun f hf ↦ ?_⟩
   · by_cases h : l b = a₀
     · obtain ⟨e1, e2⟩ := h9 ⟨b, h⟩ fun b' hb' ↦ Subtype.ext (hb b' (b'.property.trans h.symm) hb')
       rw [hS₁ b h, G.inl.parent_eq, e1, G.inl.w_eq, e2, Option.map_some, h]
@@ -182,7 +182,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
       exacts [.inl ⟨m, h.trans h'⟩, .inr (.inl ⟨a, h.trans h'⟩),
         .inr (.inr ⟨b, j, h.trans h'⟩)]
     · exact .inr (.inr ⟨b, j, h⟩)
-  · rw [g12 f hf, h12 f hf, add_assoc,
+  · rw [g12.sum_eq f hf, h12.sum_eq f hf, add_assoc,
       Fintype.sum_subtype_add_sum_subtype (fun b ↦ l b = a₀) fun b ↦ ∑ j, f (V b j)]
 
 end SymplecticGeometry.Floer.BubbleLevelTree
