@@ -122,7 +122,7 @@ theorem coe_mem_footprint_of_mem_footprint_boundaryAtlas (I : Finset A)
     (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I) :
     ((y : bd) : X) ∈ 𝒜.footprint I := by
   exact (Set.ext_iff.1 (𝒜.footprint_boundaryAtlas I) _).1 (by
-    simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using y.property)
+    simpa only [ImplicitAtlas.footprint_toImplicitAtlasWithBoundary] using y.property)
 
 /-- **The inclusion `i_I : ∂V_I → V_I`** of the regular footprint of the boundary atlas at `I`,
 a subset of `∂X`, into the regular footprint of `𝒜`, sending a point to itself in `X`. -/
@@ -145,7 +145,7 @@ theorem regLocusBoundaryAtlasInclusion_mem_regZeroSet (I : Finset A)
     𝒜.regLocusBoundaryAtlasInclusion I z ∈ 𝒜.regZeroSet I := by
   rw [ImplicitAtlas.Core.mem_regZeroSet, coe_regLocusBoundaryAtlasInclusion_apply]
   refine 𝒜.mem_kuranishiZeroSet_boundaryAtlas.1 ?_
-  simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using
+  simpa only [ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary] using
     (ImplicitAtlas.Core.mem_regZeroSet _).1 z.property
 
 /-- **The inclusion `j'_I : Z^∂_I → Z_I`** of the regular zero set of the boundary atlas at `I`
@@ -241,7 +241,7 @@ theorem range_footprintBoundaryInclusion (I : Finset A) :
   refine Set.Subset.antisymm ?_ fun x hx ↦ ⟨⟨⟨x, hx⟩, ?_⟩, rfl⟩
   · rintro _ ⟨y, rfl⟩
     exact (y : bd).property
-  · simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using
+  · simpa only [ImplicitAtlas.footprint_toImplicitAtlasWithBoundary] using
       (Set.ext_iff.1 (𝒜.footprint_boundaryAtlas I) ⟨x, hx⟩).2 x.property
 
 /-- The range of the inclusion `i_I : ∂V_I → V_I` is closed in `V_I`, the boundary `∂X` being
