@@ -1495,9 +1495,10 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
      `δ₀` bounds `r₀`. Each `∀ᶠ δ in 𝓝[>] 0` of these clauses holds on
      an interval `(0, r₁)`, and `r₀` is below all of them.
    - `Morse/Gradient/ParamChainSetup.lean` (the boxes along `γ`, about
-     350 lines). `BoxChainData.exists_isBrokenEndChainsSetup`: for
-     `IsMorseSmaleGradient g f`, `γ` as above and `0 < n + 1` (that is,
-     not the case of point 4), there are `D`, `Γ`, `ρ`, `ρ'`, points
+     350 lines). `BoxChainData.exists_isBrokenTrajectorySetup`: for
+     `IsMorseSmaleGradient g f`, `IsMorse 𝓘(ℝ, E) f`, `γ` as above and
+     `n + 1 = bs.toNat + k + be.toNat` (which leaves out the case of
+     point 4), there are `D`, `Γ`, `ρ`, `ρ'`, points
      `xp : ℕ → M`, `y₀` and `H₀` with
      `D.IsBrokenEndChainsSetup Γ bs be n ρ ρ' xp y₀ x H₀ y`,
      `D.c (j + 1) = c (j + 1 - bs.toNat)` for `j ≤ n`, and the

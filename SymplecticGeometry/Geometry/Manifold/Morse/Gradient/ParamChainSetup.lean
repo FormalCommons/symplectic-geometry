@@ -104,10 +104,10 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f}
 
 /-- **The critical points of a broken trajectory that get a box are saddles.** Let `f` be a Morse
 function whose negative gradient is Morse–Smale, and `c 0, …, c (k + 1)` a chain of points,
-consecutive ones distinct, joined by trajectories `z s` from `c s` to `c (s + 1)`. Then each
-`c i` is a nondegenerate critical point, and its index is neither `0` nor `finrank ℝ E` as soon
-as it is not the start or the start is not a maximum, and it is not the end or the end is not a
-minimum. -/
+consecutive ones distinct, joined by trajectories `z s` from `c s` to `c (s + 1)`. Let `c i`
+be a point of the chain that is the start only if the index of the start is less than
+`finrank ℝ E`, and the end only if the index of the end is positive. Then `c i` is a
+nondegenerate critical point whose index is neither `0` nor `finrank ℝ E`. -/
 theorem manifoldMorseIndex_pos_and_lt_of_chain (h : IsMorseSmaleGradient g f)
     (hmorse : IsMorse 𝓘(ℝ, E) f) {k : ℕ} {c : Fin (k + 2) → M} {z : Fin (k + 1) → M}
     (hcc : ∀ j : Fin (k + 1), c j.castSucc ≠ c j.succ)
