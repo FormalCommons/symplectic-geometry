@@ -100,9 +100,7 @@ theorem exists_isCompact_isIso_singularHomologyMap_boundary
   obtain ⟨D, c, hzD, hc, hDB, -, -, -, -, hDo, hcW, hcB⟩ :=
     exists_isCollar_boundary_of_mem_nhds M hf hn z hW
   -- `D` is open in `∂M`, so it is locally compact and a neighbourhood in `∂M` of its points.
-  have hDe : IsOpenEmbedding (inclusion hDB) :=
-    ⟨IsEmbedding.inclusion hDB, by rw [range_inclusion]; exact hDo⟩
-  have := hDe.locallyCompactSpace
+  have := (IsOpenEmbedding.inclusion hDB hDo).locallyCompactSpace
   have hLB : ∀ m : D, D ∈ 𝓝[(f.halfSpaceModelWithCorners hf).boundary M] (m : M) :=
     fun m ↦ preimage_coe_mem_nhds_subtype.1 (hDo.mem_nhds (x := ⟨m, hDB m.property⟩) m.property)
   obtain ⟨L, hL, hLz⟩ := exists_compact_mem_nhds (⟨z.val, hzD⟩ : D)
