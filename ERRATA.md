@@ -3190,7 +3190,7 @@ Palais1960.
   bundles, so nontrivial ones must occur: for instance the pullback of
   the Hopf bundle $S^3\to S^2$ over the $2$-sphere with one stratum, along
   a PL map that classifies it. The design's circle cells,
-  `SymplecticGeometry.CircleCell` (planned in #17584), are a `PLCell` $N$
+  `SymplecticGeometry.CircleCell` (in `ChainModel/CircleMFSet/Cell.lean`), are a `PLCell` $N$
   with a continuous map $g:N\to(ES^1)_\mathcal Y$, whose total cell is the
   product $N\times S^1$ with the map $(n,u)\mapsto u\cdot g(n)$: always a
   trivial bundle, with the section $g$. `CircleMFSet.IsSaturated`
