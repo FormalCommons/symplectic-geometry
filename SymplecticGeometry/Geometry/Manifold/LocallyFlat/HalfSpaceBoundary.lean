@@ -27,11 +27,12 @@ an open partial homeomorphism
 
 with source the points of `∂T` in the source of `e`, sending `y` to `((e y).1, (e y).2)`
 (`SymplecticGeometry.IsNormalSliceChart.coe_boundaryChart_apply_snd`). It is built by Tau Ceti's
-`OpenPartialHomeomorph.subtypeCoord`, with the projection `ContinuousLinearMap.projKerAlong` onto
-`ker f'` as the retraction onto the slice `F × ker f'` of `F × {x | 0 ≤ f' x}`. The construction
-follows Tau Ceti's `OpenPartialHomeomorph.hyperplaneChart` and the library's
-`OpenPartialHomeomorph.halfBallKerChart`, which restrict a chart with values in a half-space in
-the same way to the points that it sends to the bounding hyperplane.
+`OpenPartialHomeomorph.subtypeCoord`, with the inclusion `ContinuousLinearMap.kerToHalfSpace` of
+`ker f'` into `{x | 0 ≤ f' x}` as the parametrization of the slice, and the projection
+`ContinuousLinearMap.projKerAlong` onto `ker f'` as the retraction onto the slice `F × ker f'` of
+`F × {x | 0 ≤ f' x}`. The construction follows Tau Ceti's `OpenPartialHomeomorph.hyperplaneChart`
+and the library's `OpenPartialHomeomorph.halfBallKerChart`, which restrict a chart with values in
+a half-space in the same way to the points that it sends to the bounding hyperplane.
 
 With `∂T` charted on `ker f` (`ContinuousLinearMap.halfSpaceBoundaryChartedSpace`), the restricted
 chart is a normal slice chart of the slice `S = {x : ∂T | ↑x ∈ C}` of `∂T` for the restriction of
@@ -66,49 +67,6 @@ namespace SymplecticGeometry
 
 namespace IsNormalSliceChart
 
-section Retract
-
-variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] {f' : StrongDual ℝ E'}
-  {hf' : f' ≠ 0} {F : Type*}
-
-/-- The inclusion of `F × ker f'` into `F × {x | 0 ≤ f' x}`, the parametrization of the slice
-through which `IsNormalSliceChart.boundaryChart` restricts `e`. -/
-private def boundaryIncl (z : F × LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) : F × {x : E' | 0 ≤ f' x} :=
-  (z.1, ⟨z.2, (LinearMap.mem_ker.1 z.2.property).ge⟩)
-
-/-- The retraction of `F × {x | 0 ≤ f' x}` onto `F × ker f'` by the projection onto `ker f'`
-along a vector on which `f'` does not vanish. -/
-private noncomputable def boundaryRetract (hf' : f' ≠ 0) (w : F × {x : E' | 0 ≤ f' x}) :
-    F × LinearMap.ker (f' : E' →ₗ[ℝ] ℝ) :=
-  (w.1, f'.projKerAlong (DFunLike.ne_iff.1 hf').choose (DFunLike.ne_iff.1 hf').choose_spec w.2)
-
-private theorem boundaryRetract_boundaryIncl (z : F × LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) :
-    boundaryRetract hf' (boundaryIncl z) = z :=
-  Prod.ext rfl (f'.projKerAlong_apply_idem _ _ z.2)
-
-private theorem leftInvOn_boundaryRetract (s : Set (F × {x : E' | 0 ≤ f' x})) :
-    LeftInvOn (boundaryRetract hf') boundaryIncl (boundaryIncl ⁻¹' s) :=
-  fun z _ ↦ boundaryRetract_boundaryIncl z
-
-private theorem boundaryIncl_boundaryRetract {w : F × {x : E' | 0 ≤ f' x}} (hw : f' w.2 = 0) :
-    boundaryIncl (boundaryRetract hf' w) = w := by
-  have := boundaryRetract_boundaryIncl (hf' := hf') (w.1, ⟨w.2, hw⟩)
-  exact Prod.ext rfl (Subtype.ext (congrArg (fun z ↦ (z.2 : E')) this))
-
-variable [TopologicalSpace F]
-
-private theorem continuous_boundaryIncl :
-    Continuous (boundaryIncl : F × LinearMap.ker (f' : E' →ₗ[ℝ] ℝ) → _) := by
-  unfold boundaryIncl
-  fun_prop
-
-private theorem continuous_boundaryRetract :
-    Continuous (boundaryRetract hf' : F × {x : E' | 0 ≤ f' x} → _) := by
-  unfold boundaryRetract
-  fun_prop
-
-end Retract
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : StrongDual ℝ E} {hf : f ≠ 0}
   {T : Type*} [TopologicalSpace T] [ChartedSpace {x : E | 0 ≤ f x} T]
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] {f' : StrongDual ℝ E'} {hf' : f' ≠ 0}
@@ -127,17 +85,21 @@ theorem mem_boundary_iff_apply_snd_eq_zero {y : T} (hy : y ∈ e.source) :
     f'.coe_halfSpaceModelWithCorners, mem_ofPred_eq, not_lt]
   exact ⟨fun h ↦ le_antisymm h (e y).2.property, fun h ↦ h.le⟩
 
-private theorem symm_boundaryIncl_mem_boundary {z : F × LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)}
-    (hz : boundaryIncl z ∈ e.target) :
-    e.symm (boundaryIncl z) ∈ (f.halfSpaceModelWithCorners hf).boundary T := by
+private theorem symm_kerToHalfSpace_mem_boundary {z : F × LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)}
+    (hz : Prod.map id ContinuousLinearMap.kerToHalfSpace z ∈ e.target) :
+    e.symm (Prod.map id ContinuousLinearMap.kerToHalfSpace z) ∈
+      (f.halfSpaceModelWithCorners hf).boundary T := by
   refine (he.mem_boundary_iff_apply_snd_eq_zero (e.map_target hz)).2 ?_
-  rw [e.right_inv hz]
+  rw [e.right_inv hz, Prod.map_snd, ContinuousLinearMap.coe_kerToHalfSpace]
   exact LinearMap.mem_ker.1 z.2.property
 
-private theorem boundaryIncl_boundaryRetract_apply {y : T} (hy : y ∈ e.source)
+private theorem kerToHalfSpace_projKerAlong_apply {y : T} (hy : y ∈ e.source)
     (hyb : y ∈ (f.halfSpaceModelWithCorners hf).boundary T) :
-    boundaryIncl (boundaryRetract hf' (e y)) = e y :=
-  boundaryIncl_boundaryRetract ((he.mem_boundary_iff_apply_snd_eq_zero hy).1 hyb)
+    Prod.map id ContinuousLinearMap.kerToHalfSpace
+      (Prod.map id (fun x : {x : E' | 0 ≤ f' x} ↦ f'.projKerAlong
+        (DFunLike.ne_iff.1 hf').choose (DFunLike.ne_iff.1 hf').choose_spec x) (e y)) = e y :=
+  Prod.ext rfl (ContinuousLinearMap.kerToHalfSpace_projKerAlong _
+    ((he.mem_boundary_iff_apply_snd_eq_zero hy).1 hyb))
 
 /-- **A normal slice chart restricted to the boundary.** For a normal slice chart
 `e : T → F × {x | 0 ≤ f' x}` for half-space models, the open partial homeomorphism
@@ -147,10 +109,14 @@ lies in `ker f'` (`IsNormalSliceChart.mem_boundary_iff_apply_snd_eq_zero`). -/
 noncomputable def boundaryChart [Nonempty ((f.halfSpaceModelWithCorners hf).boundary T)] :
     OpenPartialHomeomorph ((f.halfSpaceModelWithCorners hf).boundary T)
       (F × LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) :=
-  e.subtypeCoord _ inferInstance boundaryIncl (boundaryRetract hf')
-    he.symm_boundaryIncl_mem_boundary he.boundaryIncl_boundaryRetract_apply
-    (leftInvOn_boundaryRetract _) continuous_boundaryIncl
-    continuous_boundaryRetract.continuousOn
+  e.subtypeCoord _ inferInstance (Prod.map id ContinuousLinearMap.kerToHalfSpace)
+    (Prod.map id fun x : {x : E' | 0 ≤ f' x} ↦ f'.projKerAlong
+      (DFunLike.ne_iff.1 hf').choose (DFunLike.ne_iff.1 hf').choose_spec x)
+    he.symm_kerToHalfSpace_mem_boundary he.kerToHalfSpace_projKerAlong_apply
+    ((Function.LeftInverse.prodMap (fun _ ↦ rfl)
+      (ContinuousLinearMap.leftInverse_projKerAlong_kerToHalfSpace _)).leftInvOn _)
+    (continuous_id.prodMap ContinuousLinearMap.continuous_kerToHalfSpace)
+    (continuous_id.prodMap (by fun_prop)).continuousOn
 
 variable [Nonempty ((f.halfSpaceModelWithCorners hf).boundary T)]
 
@@ -163,33 +129,43 @@ theorem boundaryChart_source : he.boundaryChart.source = Subtype.val ⁻¹' e.so
 /-- The target of the restriction of a normal slice chart to the boundary is the set of pairs
 `(u, z)` of `F × ker f'` with `(u, z)` in the target of the chart. -/
 theorem boundaryChart_target :
-    he.boundaryChart.target =
-      {z : F × LinearMap.ker (f' : E' →ₗ[ℝ] ℝ) |
-        (z.1, (⟨z.2, (LinearMap.mem_ker.1 z.2.property).ge⟩ : {x : E' | 0 ≤ f' x})) ∈
-          e.target} :=
-  by rw [boundaryChart, OpenPartialHomeomorph.subtypeCoord_target]; rfl
+    he.boundaryChart.target = Prod.map id ContinuousLinearMap.kerToHalfSpace ⁻¹' e.target :=
+  by rw [boundaryChart, OpenPartialHomeomorph.subtypeCoord_target]
 
 /-- The first coordinate of the restriction of a normal slice chart to the boundary is that of
 the chart. -/
 @[simp]
 theorem boundaryChart_apply_fst (y : (f.halfSpaceModelWithCorners hf).boundary T) :
-    (he.boundaryChart y).1 = (e y).1 :=
-  by rw [boundaryChart, OpenPartialHomeomorph.subtypeCoord_apply]; rfl
+    (he.boundaryChart y).1 = (e y).1 := by
+  rw [boundaryChart, OpenPartialHomeomorph.subtypeCoord_apply, Prod.map_fst, id_eq]
+
+/-- On its source, the restriction of a normal slice chart to the boundary, followed by the
+inclusion of `F × ker f'` into `F × {x | 0 ≤ f' x}`, is the chart. -/
+theorem prodMap_kerToHalfSpace_boundaryChart_apply
+    {y : (f.halfSpaceModelWithCorners hf).boundary T} (hy : (y : T) ∈ e.source) :
+    Prod.map id ContinuousLinearMap.kerToHalfSpace (he.boundaryChart y) = e y := by
+  have hy' : y ∈ he.boundaryChart.source := by rwa [boundaryChart_source]
+  rw [boundaryChart] at hy' ⊢
+  exact OpenPartialHomeomorph.subtypeCoord_parametrization_apply _ _ _ _ _ _ _ _ _ _ hy'
+
+/-- On its source, the second coordinate of the restriction of a normal slice chart to the
+boundary, as a point of the half-space `{x | 0 ≤ f' x}`, is that of the chart. -/
+theorem kerToHalfSpace_boundaryChart_apply_snd {y : (f.halfSpaceModelWithCorners hf).boundary T}
+    (hy : (y : T) ∈ e.source) :
+    ContinuousLinearMap.kerToHalfSpace (he.boundaryChart y).2 = (e y).2 := by
+  rw [← he.prodMap_kerToHalfSpace_boundaryChart_apply hy, Prod.map_snd]
 
 /-- On its source, the second coordinate of the restriction of a normal slice chart to the
 boundary is, as a point of `E'`, that of the chart. -/
 theorem coe_boundaryChart_apply_snd {y : (f.halfSpaceModelWithCorners hf).boundary T}
     (hy : (y : T) ∈ e.source) : ((he.boundaryChart y).2 : E') = (e y).2 := by
-  rw [boundaryChart, OpenPartialHomeomorph.subtypeCoord_apply]
-  exact congrArg (fun w : F × {x : E' | 0 ≤ f' x} ↦ (w.2 : E'))
-    (boundaryIncl_boundaryRetract ((he.mem_boundary_iff_apply_snd_eq_zero hy).1 y.property))
+  rw [← he.kerToHalfSpace_boundaryChart_apply_snd hy, ContinuousLinearMap.coe_kerToHalfSpace]
 
 /-- On its target, the inverse of the restriction of a normal slice chart to the boundary is the
-inverse of the chart. -/
+inverse of the chart, read through the inclusion of `F × ker f'` into `F × {x | 0 ≤ f' x}`. -/
 theorem coe_boundaryChart_symm_apply {z : F × LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)}
     (hz : z ∈ he.boundaryChart.target) :
-    (he.boundaryChart.symm z : T) =
-      e.symm (z.1, ⟨z.2, (LinearMap.mem_ker.1 z.2.property).ge⟩) := by
+    (he.boundaryChart.symm z : T) = e.symm (Prod.map id ContinuousLinearMap.kerToHalfSpace z) := by
   rw [boundaryChart_target] at hz
   rw [boundaryChart]
   exact OpenPartialHomeomorph.coe_subtypeCoord_symm_apply _ _ _ _ _ _ _ _ _ _ hz
@@ -232,9 +208,8 @@ theorem mem_productChartWithBoundary_boundaryChart_source_iff
   rw [mem_productChartWithBoundary_source_iff, mem_productChartWithBoundary_source_iff,
     boundaryChart_source, mem_preimage, h.coe_coe_boundarySliceHomeomorph_apply]
   refine and_congr_right fun hs ↦ ?_
-  rw [boundaryChart_target, mem_ofPred_eq]
-  convert Iff.rfl using 3
-  exact Subtype.ext (he.coe_boundaryChart_apply_snd hs).symm
+  rw [boundaryChart_target, mem_preimage, Prod.map_apply, id_eq,
+    he.kerToHalfSpace_boundaryChart_apply_snd hs]
 
 /-- **The product chart of the restricted chart.** For the restriction
 `IsNormalSliceChart.boundaryChart` of `e` to the boundary, a normal slice chart of the boundary
@@ -253,9 +228,8 @@ theorem coe_productChartWithBoundary_boundaryChart_apply
   have hp' := hp
   rw [mem_productChartWithBoundary_source_iff, boundaryChart_source, mem_preimage] at hp'
   rw [productChartWithBoundary_apply, productChartWithBoundary_apply,
-    he.coe_boundaryChart_symm_apply hp'.2, h.coe_coe_boundarySliceHomeomorph_apply]
-  congr 2
-  exact Subtype.ext (he.coe_boundaryChart_apply_snd hp'.1)
+    he.coe_boundaryChart_symm_apply hp'.2, h.coe_coe_boundarySliceHomeomorph_apply,
+    Prod.map_apply, id_eq, he.kerToHalfSpace_boundaryChart_apply_snd hp'.1]
 
 end IsNormalSliceChart
 
