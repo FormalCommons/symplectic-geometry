@@ -14,7 +14,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Orie
 # Compact collar neighbourhoods of a boundary point
 
 Let `M` be a Hausdorff space charted on the half-space `{x | 0 ≤ f x}` of a nonzero functional `f`
-on a real vector space of dimension `n + 1`, with the half-space model
+on an `(n + 1)`-dimensional real vector space `E`, with the half-space model
 `I = f.halfSpaceModelWithCorners hf`, and let `z` be a point of `∂M = I.boundary M`. This file
 shows that every neighbourhood `W` of `z` contains a compact neighbourhood `K` of `z` for which
 the inclusion of pairs
