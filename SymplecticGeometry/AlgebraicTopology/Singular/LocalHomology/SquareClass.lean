@@ -12,6 +12,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import TauCeti.Geometry.Manifold.Complex.FundamentalClass
 public import SymplecticGeometry.Topology.Homotopy.CubeToSphere
 import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
+import SymplecticGeometry.Geometry.Manifold.Complex.FundamentalClass
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coefficients
 import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 
@@ -55,7 +56,7 @@ homotopy, which misses `p` on the boundary of the square; this follows the proof
 `singularHomologyMap_cubeBoundaryPairToComplZero_eq_cubeCentredMap` of
 `TauCeti.AlgebraicTopology.Singular.LocalHomology.Cubical.Cube`. The affine map is a holomorphic
 diffeomorphism, so it carries the local orientation at `0` to the one at `p`
-(`TauCeti.comap_complexHomologicalOrientation`).
+(`Diffeomorph.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation`).
 
 ## Main definitions
 
@@ -161,6 +162,7 @@ with the first coordinate as the real part. -/
 def complexUnitSquare : SingularCube (TopCat.of ℂ) 2 :=
   ⟨fun v ↦ ((v 0 : ℝ) : ℂ) + ((v 1 : ℝ) : ℂ) * Complex.I, by fun_prop⟩
 
+@[simp]
 theorem complexUnitSquare_apply (v : I^(Fin 2)) :
     complexUnitSquare v = ((v 0 : ℝ) : ℂ) + ((v 1 : ℝ) : ℂ) * Complex.I :=
   (rfl)
@@ -202,30 +204,6 @@ private theorem mapsTo_halfAdd (p : ℂ) :
   apply hz
   have : z / 2 + p = p := (halfAdd_apply p z).symm.trans h
   simpa using this
-
-/-- The map of pairs `z ↦ z / 2 + p` from `(ℂ, ℂ ∖ {0})` to `(ℂ, ℂ ∖ {p})` carries the local
-orientation of `ℂ` at `0` to the one at `p`: it is a holomorphic diffeomorphism. -/
-private theorem singularHomologyMap_halfAdd_complexHomologicalOrientation (p : ℂ) :
-    TopPair.singularHomologyMap (TopPair.ofSubsetMap _ (mapsTo_halfAdd p))
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) 2 (complexHomologicalOrientation ℂ 0).val =
-      (complexHomologicalOrientation ℂ p).val := by
-  have hj := (halfAdd p).toHomeomorph.isOpenEmbedding
-  have h := congrArg Subtype.val (HomologicalOrientation.localOrientationEquiv_comap_apply
-    (complexHomologicalOrientation ℂ) hj 0)
-  rw [comap_complexHomologicalOrientation hj (halfAdd p).isLocalDiffeomorph,
-    Topology.IsOpenEmbedding.coe_localOrientationEquiv, localHomologyIsoOfIsOpenEmbedding_hom,
-    localHomologyMap_def] at h
-  -- `h` is stated at the image `halfAdd p 0` of the origin, which is `p` only propositionally;
-  -- generalize that point.
-  have key : ∀ (z : ℂ) (_ : (halfAdd p).toHomeomorph 0 = z)
-      (hm : MapsTo (TopCat.ofHom (halfAdd p).toHomeomorph.toContinuousMap :
-        TopCat.of ℂ ⟶ TopCat.of ℂ) ({0}ᶜ : Set ℂ) ({z}ᶜ : Set ℂ)),
-      TopPair.singularHomologyMap (TopPair.ofSubsetMap _ hm)
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) 2 (complexHomologicalOrientation ℂ 0).val =
-      (complexHomologicalOrientation ℂ z).val := by
-    rintro z rfl _
-    exact h
-  exact key p (by simp [halfAdd_apply]) (mapsTo_halfAdd p)
 
 /-- On the cube pair, the square `y ↦ y₀ + y₁ i`, read in `(ℂ, ℂ ∖ {p})`, and the composite of
 `squareToComplZero` with `z ↦ z / 2 + p` induce the same map on relative homology: the
@@ -298,7 +276,8 @@ theorem homologyπ_orderedCycleOfCube_complexUnitSquare {p : ℂ} (hp : p ∈ op
     ← complexHomologicalOrientation_complex_zero, ← ConcreteCategory.comp_apply,
     ← TopPair.singularHomologyMap_comp_uliftIntSingularHomologyIso_hom,
     ConcreteCategory.comp_apply, map_neg,
-    singularHomologyMap_halfAdd_complexHomologicalOrientation]
+    Diffeomorph.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation (halfAdd p)
+      (by simp [halfAdd_apply])]
 
 end SymplecticGeometry
 
