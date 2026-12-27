@@ -37,12 +37,10 @@ carries the class of the sphere of `i` and of the disc pieces about its children
 
 ## Proof
 
-The bounds hold for a level of any tree of spheres whose neck has a small image
-(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.eventually_forall_dist_lt_sphere_of_neck`, in
-`BubbleTreeLevel/Uniform.lean`). The neck bounds of
-`exists_pos_forall_eventually_forall_dist_lt_of_chartBubbleTreeLimit` give that hypothesis: the
-bound on the neck above the root at the root, and the bound on the neck below the parent at any
-other level, where the place of the level is the parent's image of `T.w i`.
+The neck bounds of `exists_pos_forall_eventually_forall_dist_lt_of_chartBubbleTreeLimit` give
+the three bounds at each level of a tree whose root has centres `0` and scales `1`
+(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.eventually_forall_dist_lt_sphere_of_forall_neck`, in
+`BubbleTreeLevel/Uniform.lean`).
 
 ## References
 
@@ -120,17 +118,8 @@ theorem exists_pos_forall_eventually_forall_dist_lt_sphere_level
   obtain ⟨δ₀, hδ₀, h⟩ :=
     exists_pos_forall_eventually_forall_dist_lt_of_chartBubbleTreeLimit σ he he_inj J₀
   refine ⟨δ₀, hδ₀, fun γx γy β x a g hg c hc δ η v₀ ρ₀ L hη z hz T hT hTa i ε hε ↦ ?_⟩
-  refine T.eventually_forall_dist_lt_sphere_of_neck he.continuous i (T.prop i).eventually_pos
-    (fun ε hε ↦ ?_) hε
-  -- The neck of `i` is the root neck, or the neck below `i` in its parent.
-  refine (h hg hc L hη hz T hT hTa hε).mono fun ρ hρ ↦ hρ.mono fun C hC ↦
-    hC.mono fun k hk y hy hyC ↦ ?_
-  rcases hpar : T.parent i with _ | i'
-  · obtain rfl := (T.parent_eq_none_iff i).1 hpar
-    exact hk.1 y (by simpa using hy) hyC
-  · refine hk.2 hpar y ?_ hyC
-    rwa [T.ε_eq_of_parent_eq_some hpar, T.s_eq_of_parent_eq_some hpar,
-      ← SmoothTwoForm.BubbleTreeLevels.levelCoord_def] at hy
+  exact T.eventually_forall_dist_lt_sphere_of_forall_neck he.continuous i
+    (T.prop i).eventually_pos (fun ε hε ↦ h hg hc L hη hz T hT hTa hε) hε
 
 end SymplecticGeometry.Floer.Trajectory
 

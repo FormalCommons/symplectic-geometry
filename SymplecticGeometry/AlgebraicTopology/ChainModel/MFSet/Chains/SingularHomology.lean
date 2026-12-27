@@ -37,7 +37,10 @@ relative singular homology of `P` (`SymplecticGeometry.MFSet.IsSaturated.relHomo
 naturally in maps of pairs. The pushforward of relative chains along `f` is a quasi-isomorphism
 (`SymplecticGeometry.MFSet.IsSaturated.quasiIso_relChainsPushforward`) by the five lemma for
 relative chains, `SymplecticGeometry.MFSet.quasiIso_relChainsPushforward`, which rests on
-Mathlib's `HomologicalComplex.HomologySequence.quasiIso_τ₃`.
+Mathlib's `HomologicalComplex.HomologySequence.quasiIso_τ₃`. Two such pushforwards are chain
+homotopic (`SymplecticGeometry.MFSet.IsSaturated.nonempty_homotopy_relChainsPushforward`), so this
+isomorphism does not depend on the choice of `f` either
+(`SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular_inv_app`).
 
 This is the library's form of [Pardon2016, Lemma 8.7.7]. Its saturation
 `SymplecticGeometry.MFSet.IsSaturated` is not comparable with Pardon's, since the library's cells
@@ -59,6 +62,8 @@ Pardon's PL manifolds with cells* of `ERRATA.md`.
   the pair.
 * `SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular`: for `Y` saturated, the natural
   isomorphism between the homology of the relative chains of `Y` and relative singular homology.
+* `SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular_inv_app`: its inverse at a pair is
+  induced by the pushforward of relative chains along any morphism `simplicial ⟶ Y`.
 
 ## References
 
@@ -260,6 +265,26 @@ theorem relChainsHomologyNatTrans_app (f : simplicial.{u} ⟶ Y) (n : ℕ) (P : 
 
 variable {R}
 
+/-- For a saturated MF-set `Y` and a pair `P`, the maps on homology induced by the pushforwards
+of relative chains along two morphisms `f g : simplicial ⟶ Y` agree, since the pushforwards are
+chain homotopic. -/
+theorem IsSaturated.homologyMap_relChainsPushforward_eq (hY : Y.IsSaturated)
+    (f g : simplicial.{u} ⟶ Y) (P : TopPair.{u}) (n : ℕ) :
+    HomologicalComplex.homologyMap (relChainsPushforward P R f) n =
+      HomologicalComplex.homologyMap (relChainsPushforward P R g) n :=
+  (hY.nonempty_homotopy_relChainsPushforward R f g P).some.homologyMap_eq n
+
+/-- For a saturated MF-set `Y`, the natural transformation
+`SymplecticGeometry.MFSet.relChainsHomologyNatTrans` does not depend on the morphism
+`simplicial ⟶ Y`. -/
+theorem IsSaturated.relChainsHomologyNatTrans_eq (hY : Y.IsSaturated) (f g : simplicial.{u} ⟶ Y)
+    (n : ℕ) : relChainsHomologyNatTrans R f n = relChainsHomologyNatTrans R g n := by
+  ext P : 2
+  rw [relChainsHomologyNatTrans_app, relChainsHomologyNatTrans_app,
+    HomologicalComplex.homologyMap_comp, HomologicalComplex.homologyMap_comp,
+    HomologicalComplex.homologyMap_comp, HomologicalComplex.homologyMap_comp,
+    hY.homologyMap_relChainsPushforward_eq f g]
+
 /-- For a saturated MF-set `Y`, the natural transformation
 `SymplecticGeometry.MFSet.relChainsHomologyNatTrans` is an isomorphism, since the pushforward of
 relative chains from the standard simplicial MF-set is a quasi-isomorphism. -/
@@ -276,9 +301,8 @@ variable (R) in
 saturated MF-set `Y`, a commutative ring `R` and `n : ℕ`, the isomorphism, natural in the pair
 `P`, between the homology in degree `n` of the relative chains `Y.relChains P R` and the relative
 singular homology of `P` in degree `n` with coefficients in `R`. Its inverse is induced by the
-pushforward of relative chains along a morphism `simplicial ⟶ Y`, the one chosen by
-`SymplecticGeometry.MFSet.IsSaturated.nonempty_simplicial_hom`
-(`SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular_inv`).
+pushforward of relative chains along a morphism `simplicial ⟶ Y`, and does not depend on that
+morphism (`SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular_inv_app`).
 
 This is the library's form of the relative version of [Pardon2016, Lemma 8.7.7], for the
 saturation `SymplecticGeometry.MFSet.IsSaturated` of this library, which is not comparable with
@@ -291,13 +315,26 @@ def IsSaturated.relHomologyIsoSingular (hY : Y.IsSaturated) (n : ℕ) :
   have := hY.isIso_relChainsHomologyNatTrans (R := R) hY.nonempty_simplicial_hom.some n
   (asIso (relChainsHomologyNatTrans R hY.nonempty_simplicial_hom.some n)).symm
 
-/-- The inverse of `SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular` is
-`SymplecticGeometry.MFSet.relChainsHomologyNatTrans` of the morphism `simplicial ⟶ Y` chosen in
-its definition. -/
-theorem IsSaturated.relHomologyIsoSingular_inv (hY : Y.IsSaturated) (n : ℕ) :
-    (hY.relHomologyIsoSingular R n).inv =
-      relChainsHomologyNatTrans R hY.nonempty_simplicial_hom.some n := by
+/-- **The isomorphism `relHomologyIsoSingular` does not depend on the choice of a morphism.** For
+a saturated MF-set `Y` and every morphism `f : simplicial ⟶ Y`, the inverse of
+`SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular` is
+`SymplecticGeometry.MFSet.relChainsHomologyNatTrans` of `f`. -/
+theorem IsSaturated.relHomologyIsoSingular_inv (hY : Y.IsSaturated) (f : simplicial.{u} ⟶ Y)
+    (n : ℕ) : (hY.relHomologyIsoSingular R n).inv = relChainsHomologyNatTrans R f n := by
   rw [relHomologyIsoSingular, Iso.symm_inv, asIso_hom]
+  exact hY.relChainsHomologyNatTrans_eq _ f n
+
+/-- For a saturated MF-set `Y` and every morphism `f : simplicial ⟶ Y`, the component at a pair
+`P` of the inverse of `SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular` is the map on
+homology of the pushforward of relative chains along `f`, after the identification of the
+relative singular chains with the relative chains of the standard simplicial MF-set. -/
+theorem IsSaturated.relHomologyIsoSingular_inv_app (hY : Y.IsSaturated) (f : simplicial.{u} ⟶ Y)
+    (n : ℕ) (P : TopPair.{u}) :
+    (hY.relHomologyIsoSingular R n).inv.app P =
+      HomologicalComplex.homologyMap
+        (eqToHom (TopPair.singularChainComplexFunctor_obj_obj P (ModuleCat.of R R)) ≫
+          (simplicialRelChainsIso R P).inv ≫ relChainsPushforward P R f) n := by
+  rw [hY.relHomologyIsoSingular_inv f, relChainsHomologyNatTrans_app]
 
 /-- **Naturality of `relHomologyIsoSingular` in the pair**: for a map of pairs `φ : P ⟶ P'`, the
 isomorphism commutes with the maps on homology induced by `φ` on the relative chains of `Y` and on
