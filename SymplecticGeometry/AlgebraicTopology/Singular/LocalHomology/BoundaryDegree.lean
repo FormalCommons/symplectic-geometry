@@ -11,7 +11,7 @@ public import SymplecticGeometry.Analysis.Complex.RadialProjection
 public import TauCeti.AlgebraicTopology.Singular.Circle
 public import TauCeti.Topology.Circle.Loop
 public import TauCeti.Topology.Circle.Degree
-import SymplecticGeometry.AlgebraicTopology.Singular.CircleMap
+import SymplecticGeometry.AlgebraicTopology.Singular.Circle.Map
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Complex
 
 /-!

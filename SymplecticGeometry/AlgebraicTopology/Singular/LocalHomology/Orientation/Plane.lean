@@ -9,7 +9,7 @@ public import SymplecticGeometry.Analysis.Complex.RadialProjection
 public import TauCeti.AlgebraicTopology.Singular.Circle
 public import Mathlib.LinearAlgebra.Complex.Orientation
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Chart
-import SymplecticGeometry.AlgebraicTopology.Singular.Circle
+import SymplecticGeometry.AlgebraicTopology.Singular.Circle.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.ReducedRelative
 
 /-!
