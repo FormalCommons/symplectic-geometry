@@ -153,7 +153,8 @@ theorem ReadsFlow.forall_Φ_mem_box (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr 
   obtain ⟨w, hw, hflw⟩ := hflow u hu
   rw [(D.B j).injOn_read (s := (D.B j).addL ⁻¹' (D.B j).q.target) (fun _ h ↦ h)
     (hshort u ⟨h.le, le_rfl⟩).2 (hread hw)
-    ((D.readsFlow_def.1 hΦ j u z hu.1 horbit).symm.trans hflw)]
+    (((D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq (t := u) (y := z) hu.1 horbit).symm.trans
+      hflw)]
   exact hw
 
 /-- **Box `j` reads the orbit of a point as the flow on `M`, wherever that flow stays in the
@@ -172,7 +173,7 @@ theorem ReadsFlow.read_Φ_eq_negGradientFlow (hΦ : D.ReadsFlow) {j : ℕ} {r : 
         negGradientFlow g hf s ((D.B j).read z) = (D.B j).read w) :
     (D.B j).read (D.Φ j t z) = negGradientFlow g hf t ((D.B j).read z) := by
   have hmem := hΦ.forall_Φ_mem_box hr hbox hread hz hflow
-  refine (D.readsFlow_def.1 hΦ j t z ht fun u hu ↦ ?_).symm
+  refine ((D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq (t := t) (y := z) ht fun u hu ↦ ?_).symm
   exact closedBall_prod_closedBall_subset_of_le hr.le (hmem u hu)
 
 /-- **A passage of the flow on `M` between two points of a small box is an orbit of the box

@@ -444,7 +444,8 @@ theorem mk_negGradientFlow_snd_mem_segmentPieces_add (hΦ : D.ReadsFlow) {j : �
     (q.1, negGradientFlow g hf t q.2) ∈ D.segmentPieces j γ' univ (s + t) := by
   obtain ⟨w, hw, hseg₀, -, rfl⟩ := D.mem_segmentPieces.1 hq
   refine D.mem_segmentPieces.2 ⟨w, hw, hseg w hw rfl, mem_univ _, ?_⟩
-  rw [← D.readsFlow_def.1 hΦ j _ _ hs hseg₀, ← D.readsFlow_def.1 hΦ j _ _ hst (hseg w hw rfl),
+  rw [← (D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq hs hseg₀,
+    ← (D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq hst (hseg w hw rfl),
     add_comm s t, Flow.map_add]
 
 /-- **Moving the exit of a piece back along its orbit.** Let each `Φ j` read the flow in box `j`
@@ -465,7 +466,8 @@ theorem mk_negGradientFlow_snd_mem_segmentPieces_add_of_nonpos (hΦ : D.ReadsFlo
       D.Φ j u (γ' w, w) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) :=
     fun u hu ↦ hseg u ⟨hu.1, by linarith [hu.2]⟩
   refine D.mem_segmentPieces.2 ⟨w, hw, hseg', mem_univ _, ?_⟩
-  rw [← D.readsFlow_def.1 hΦ j _ _ hs hseg, ← D.readsFlow_def.1 hΦ j _ _ hst hseg',
+  rw [← (D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq hs hseg,
+    ← (D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq hst hseg',
     ← Flow.map_add, add_comm t]
 
 /-- **A parametrization of chains by a corner cube.** The map `P` parametrizes the set `G` of
