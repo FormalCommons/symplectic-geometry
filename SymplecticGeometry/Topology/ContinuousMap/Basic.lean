@@ -45,8 +45,7 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   `ContinuousMap.subtypeVal_comp_restrictMapsTo`: followed by the inclusion of `t`, it is the
   inclusion of `s` followed by `f`. For `f` a homeomorphism and `s` the whole preimage of
   `t`, it is the continuous map underlying `Homeomorph.subtype`
-  (`IsHomeomorph.restrictMapsTo_eq_toContinuousMap_subtype`), so a homeomorphism
-  (`IsHomeomorph.isHomeomorph_restrictMapsTo`).
+  (`IsHomeomorph.restrictMapsTo_eq_toContinuousMap_subtype`).
 * `ContinuousMap.preimage_id_prodMap_singleton_subset`: if `f` sends only `x` to `y`, then
   `id × f` sends only `(a, x)` to `(a, y)`.
 
@@ -181,14 +180,6 @@ theorem _root_.IsHomeomorph.restrictMapsTo_eq_toContinuousMap_subtype {f : C(α,
     f.restrictMapsTo h =
       ((hf.homeomorph f).subtype fun x ↦ ⟨fun hx ↦ h hx, fun hx ↦ ht hx⟩).toContinuousMap :=
   ext fun x ↦ Subtype.ext (by simp)
-
-/-- The restriction of a continuous map `f` that is a homeomorphism, from a set `s` to a set `t`
-whose whole preimage is `s`, is a homeomorphism. -/
-theorem _root_.IsHomeomorph.isHomeomorph_restrictMapsTo {f : C(α, β)} (hf : IsHomeomorph f)
-    {s : Set α} {t : Set β} (h : Set.MapsTo f s t) (ht : f ⁻¹' t ⊆ s) :
-    IsHomeomorph (f.restrictMapsTo h) := by
-  rw [hf.restrictMapsTo_eq_toContinuousMap_subtype h ht, Homeomorph.coe_toContinuousMap]
-  exact Homeomorph.isHomeomorph _
 
 section Opens
 
