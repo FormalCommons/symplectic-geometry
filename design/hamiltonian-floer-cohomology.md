@@ -2181,10 +2181,22 @@ it (`glueIncl`), marks and attachment points included. The glued flow lines
 of the line `j` to the end vertex of the line `j + 1` on which, at
 time `0`, `tan (π x_k / 2)` is that of the line `j` times $e^{-\pi^2R}$ on the
 coordinates that it moves, and that of the line `j + 1` times
-$e^{\pi^2R}$ on those that the line `j + 1` moves, moved off the face
-by `c`. Near the neck it stays near the common vertex, where `σ.J` and the Hamiltonian are those of
-the vertex (`JHSimplex.eventually_J_eq_vertexJ_of_tendsto`), so on the
-neck the equation is the cylindrical one of the vertex.
+$e^{\pi^2R}$ on those that the line `j + 1` moves
+(`SimplexFlowLine.glue`). The coordinates `c` move the two lines off
+their faces before they are glued, not the glued line afterwards
+(`SimplexFlowLine.moveOffGlue`): the weights of `c` at the vertices at
+or above the common vertex move the line `j`, the others move the line
+`j + 1` (`SimplexFlowLine.moveOff`), and the moved lines still meet at
+that vertex. For every `c ≥ 0` of sum less than `1`, the moved glued
+line then tends to the common vertex on the neck, as `R + s` and `R - s`
+tend to `∞`, so that `σ.J` and the Hamiltonian there are those of the
+vertex (`SimplexFlowLine.eventually_J_moveOffGlue_eq_vertexJ`,
+`SimplexFlowLine.eventually_H_moveOffGlue_eq_vertexH`), and on the neck
+the equation is the cylindrical one of the vertex. Moving the glued
+line itself would not do: a weight at a vertex above its start vertex
+makes coordinates positive at time `0` that `tan (π x / 2)` multiplies
+by $e^{\pi^2(R-T)}$ at time `-(R - T)`, for a fixed `T`, so the neck would need `c`
+small against $e^{-\pi^2R}$. The pregluing uses `moveOffGlue`.
 
 **The chart points of the glued segments.** A glued thickened trajectory
 needs, for each datum `α`, the point `b α` and the isomorphism `φ α` of

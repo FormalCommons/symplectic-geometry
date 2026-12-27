@@ -26,7 +26,9 @@ zero sets of `𝒜'` into those of `𝒜` (`regLocusBoundaryAtlasInclusion`,
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusSlice_boundaryAtlas`: the slice of `𝒜'` is the
   preimage of `C` under `j_J`; read through `regLocusBoundaryHomeomorph`, it is the boundary
   slice `{x : ∂X_J^reg | ↑x ∈ C}`
-  (`TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryHomeomorph_preimage_regLocusSlice`).
+  (`TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryHomeomorph_preimage_regLocusSlice`). Where
+  `regLocusDim I = 0` it is empty
+  (`TauCeti.ImplicitAtlasWithBoundary.isEmpty_regLocusSlice_boundaryAtlas_of_eq_zero`).
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceBoundaryAtlasInclusion`: the inclusion of the
   slice of `𝒜'` into `C`, a topological embedding, which commutes with the footprint maps
   (`regLocusSliceFootprint_comp_regLocusSliceBoundaryAtlasInclusion`).
@@ -128,6 +130,15 @@ theorem regLocusBoundaryHomeomorph_preimage_regLocusSlice {I J : Finset A} (h : 
     regLocusBoundaryAtlasInclusion_regLocusBoundaryHomeomorph_apply]
   -- what is left is membership in a set-builder set, true by definition
   exact Iff.rfl
+
+/-- Where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`, the slice of the boundary atlas over its
+regular locus at `I` is empty, as that regular locus is
+(`isEmpty_regLocus_boundaryAtlas_of_eq_zero`) and the footprint map of the slice lands in it. -/
+theorem isEmpty_regLocusSlice_boundaryAtlas_of_eq_zero {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0) :
+    IsEmpty (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h) :=
+  have := 𝒜.isEmpty_regLocus_boundaryAtlas_of_eq_zero I hf
+  Function.isEmpty (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h)
 
 /-- **The inclusion of the slices.** For `I ⊆ J`, the inclusion `j_J`, restricted to the slice of
 the boundary atlas, as a continuous map into the slice `regLocusSlice h ⊆ X_J^reg` of `𝒜`
