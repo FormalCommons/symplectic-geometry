@@ -378,9 +378,7 @@ private theorem exists_isSmoothCylinder_frameConleyZehnderIndex_eq {W : Type*}
     rw [unitInterval.symm_zero]
     exact hχr.apply_one t e
   refine ⟨v, hv, w', hw', χ', hχ', hχ'₁, hc, ?_, ?_⟩
-  · exact (frameConleyZehnderIndex_def ..).trans
-      ((SmoothTwoForm.frameConleyZehnderIndex_reparam _ _ _ continuous_id rfl rfl _ _ _ hχ'₀
-        fun _ _ ↦ rfl).trans (frameConleyZehnderIndex_def ..).symm)
+  · exact frameConleyZehnderIndex_congr _ _ _ _ _ _ hχ'₀
   · -- `w`, read on the plane, and `v` agree along `s = 0` and lie in one class.
     let u : ℝ × ℝ → M := fun p ↦ w (Set.projIcc 0 1 zero_le_one p.1, (p.2 : AddCircle (1 : ℝ)))
     have hχu : SmoothTwoForm.IsSymplecticFrame ω ω₀
