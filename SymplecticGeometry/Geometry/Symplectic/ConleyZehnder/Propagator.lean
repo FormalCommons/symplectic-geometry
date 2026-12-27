@@ -20,7 +20,10 @@ with the propagator is `1` at time zero, and its value at time one has no eigenv
 index is an integer (`IsNondegenerateDysonSeriesLeft.exists_int_conleyZehnderIndex_eq`).
 
 For a continuous `S`, the propagator on `[0, 1]` is itself such a path, from the identity to the
-time-one map (`dysonSeriesLeftPath`).
+time-one map (`dysonSeriesLeftPath`), and for a path `S` of infinitesimally symplectic
+operators it preserves `ω` (`apply_dysonSeriesLeftPath_apply`). Tau Ceti keeps the case of a loop
+shifted by a multiple of `i` private, as `TauCeti.Floer.shiftPropagator`
+(`TauCeti/Geometry/Symplectic/Floer/AsymptoticOperator/ContinuousPath.lean`).
 -/
 
 public section

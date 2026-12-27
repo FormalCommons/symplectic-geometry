@@ -21,7 +21,7 @@ import TauCeti.Geometry.Symplectic.Floer.Sobolev.PathOfLoops
 Let `Φ i : x.CylinderFrame i F` be frames along the cylinders of a thickened Floer trajectory and
 `κ` an admissible weight of rate `δ` (`ThickenedTrajectory.IsAdmissibleWeight`). This file
 computes the index of the weighted operator `(Φ i).weightedOperatorL κ r` of the cylinder `i`,
-the operator of the field `Φ.frameCoeff - κ' • fst`, on `W1p F r` for `2 < r < ∞`: it is
+the operator of the field `Φ.frameCoeff - κ' • fst`, on `W1p F r` for `2 ≤ r < ∞`: it is
 `gr ā - gr b̄`, for `ā` a capped solution at the end `-∞` of the cylinder and `b̄` the one at
 `+∞` whose capping is that of `ā` followed by the class of the cylinder.
 
@@ -99,15 +99,18 @@ noncomputable def weightedLoopCoeff (κ : ℝ → ℝ) (z : ℝ × ℝ) : F →L
   (Complex.I • ContinuousLinearMap.id ℝ F) ∘L
     (Φ.weightedCoeff κ z ∘L ContinuousLinearMap.inl ℝ F (F × F))
 
+/-- The value of `weightedLoopCoeff` on a vector. -/
 theorem weightedLoopCoeff_apply (κ : ℝ → ℝ) (z : ℝ × ℝ) (a : F) :
     Φ.weightedLoopCoeff κ z a = Complex.I • Φ.weightedCoeff κ z (a, 0, 0) :=
   (rfl)
 
+/-- `weightedLoopCoeff` has period one in `t`, as the weighted field has. -/
 theorem weightedLoopCoeff_add_one (κ : ℝ → ℝ) (s t : ℝ) :
     Φ.weightedLoopCoeff κ (s, t + 1) = Φ.weightedLoopCoeff κ (s, t) := by
   ext a
   simp only [weightedLoopCoeff_apply, weightedCoeff_add_one]
 
+/-- `weightedLoopCoeff` is continuous for a weight with continuous derivative. -/
 theorem continuous_weightedLoopCoeff {κ : ℝ → ℝ} (hκ : Continuous (deriv κ)) :
     Continuous (Φ.weightedLoopCoeff κ) := by
   have := Φ.finiteDimensional
@@ -126,6 +129,7 @@ noncomputable def weightedLoop {κ : ℝ → ℝ} (hκ : Continuous (deriv κ)) 
     (fun t ↦ Φ.weightedLoopCoeff_add_one κ s t)
     ((Φ.continuous_weightedLoopCoeff hκ).comp (continuous_const.prodMk continuous_id))
 
+/-- The loop `weightedLoop hκ s` at the class of `t` is `weightedLoopCoeff κ (s, t)`. -/
 @[simp]
 theorem weightedLoop_coe {κ : ℝ → ℝ} (hκ : Continuous (deriv κ)) (s t : ℝ) :
     Φ.weightedLoop hκ s t = Φ.weightedLoopCoeff κ (s, t) :=
