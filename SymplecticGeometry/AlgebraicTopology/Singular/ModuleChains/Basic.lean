@@ -28,10 +28,6 @@ two equations that let proofs pass between the groups by rewriting:
 
 The first is Tau Ceti's `TauCeti.eqToHom_apply_heq` for this equation, read as an equation.
 
-For a morphism `f : X ⟶ Y` of `TopCat` that need not be `TopCat.ofHom` of a continuous map,
-`TauCeti.singularHomologyFunctor_map_hom_eqToHom_apply` gives the map of the functor along `f`
-on the classes moved by `eqToHom`: it is `HomologicalComplex.homologyMap` of the chain map of `f`.
-
 The file also defines the class map on which the library builds its classes of singular cycles:
 
 * `SymplecticGeometry.singularKerHomologyClass k X n`: the `k`-linear map that sends an element of
@@ -63,22 +59,6 @@ theorem eqToHom_singularHomologyFunctor_obj_obj_symm_apply (X : TopCat.{u}) (i :
     (c : ((singularChains k).obj X).homology i) :
     (eqToHom (singularHomologyFunctor_obj_obj k X i).symm).hom c = c :=
   eq_of_heq (eqToHom_apply_heq _ c)
-
-/-- The map of the singular homology functor along a morphism `f : X ⟶ Y` sends the class `c` of
-`((singularChains k).obj X).homology i`, moved into the group of the functor by `eqToHom`, to the
-class `HomologicalComplex.homologyMap ((singularChains k).map f) i c`, moved likewise. -/
-theorem singularHomologyFunctor_map_hom_eqToHom_apply {X Y : TopCat.{u}} (f : X ⟶ Y) (i : ℕ)
-    (c : ((singularChains k).obj X).homology i) :
-    (((singularHomologyFunctor (ModuleCat.{u} k) i).obj (ModuleCat.of k k)).map f).hom
-        ((eqToHom (singularHomologyFunctor_obj_obj k X i).symm).hom c) =
-      (eqToHom (singularHomologyFunctor_obj_obj k Y i).symm).hom
-        ((HomologicalComplex.homologyMap ((singularChains k).map f) i).hom c) := by
-  rw [eqToHom_singularHomologyFunctor_obj_obj_symm_apply,
-    eqToHom_singularHomologyFunctor_obj_obj_symm_apply]
-  -- Once both `eqToHom`s are gone, the two sides agree by the definition of the functor's map:
-  -- Tau Ceti states this equation only for `TopCat.ofHom` of a continuous map
-  -- (`ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_map`).
-  rfl
 
 end TauCeti
 
@@ -184,9 +164,12 @@ theorem singularHomologyFunctor_map_singularKerHomologyClass {Y : TopCat.{u}} (f
         ⟨((singularChains k).map f).f (n + 1) z,
           HomologicalComplex.Hom.d_apply_eq_zero_of_d_apply_eq_zero _ _ _ _
             (LinearMap.mem_ker.1 z.property)⟩ := by
-  rw [singularKerHomologyClass_def, singularKerHomologyClass_def, LinearMap.comp_apply,
-    LinearMap.comp_apply, singularHomologyFunctor_map_hom_eqToHom_apply,
-    HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
+  rw [singularKerHomologyClass_apply, singularKerHomologyClass_apply,
+    ← HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
+  -- `rw` cannot use Tau Ceti's equation here: the functor's map and `homologyMap` have types
+  -- that agree only up to unfolding, so the rewritten goal would not be type-correct.
+  exact congrArg (fun φ => ModuleCat.Hom.hom φ _)
+    (singularHomologyFunctor_obj_map_eq_homologyMap (ModuleCat.of k k) (n + 1) f)
 
 end SymplecticGeometry
 
