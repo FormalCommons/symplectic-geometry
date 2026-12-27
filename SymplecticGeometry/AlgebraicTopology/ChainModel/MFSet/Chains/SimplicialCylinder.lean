@@ -177,9 +177,8 @@ theorem face_prism_atOne_univ {n : ℕ} (g : simplicial.{u}.Generator X n)
       rw [triangulationCylinder_simplicialTriangulation_faceIso_cyl_atOne]
       exact fst_inv_cylinderFaceAtOneSimplexIso_apply _ x
     refine hL.trans ?_
-    rw [triangulationCylinderι₁_iso]
     exact (coe_inv_simplexFaceIso_apply ⊤ x).symm.trans
-      ((ConcreteCategory.congr_hom IsIso.inv_id _).trans (CategoryTheory.id_apply _)).symm
+      (inv_triangulationCylinderι₁_iso_apply _ _ _ _).symm
 
 end Generator
 

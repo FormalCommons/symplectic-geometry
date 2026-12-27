@@ -863,13 +863,11 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : Y.Generator X n)
         refine (Generator.pushforward_map_apply (triangulationCylinderι₁ τ hτ)
           (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c) y).trans ?_
         refine (congrArg (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c).map
-          (?_ : _ = y)).trans ?_
-        · rw [triangulationCylinderι₁_iso]
-          exact (ConcreteCategory.congr_hom IsIso.inv_id y).trans (CategoryTheory.id_apply y)
+          (inv_triangulationCylinderι₁_iso_apply τ hτ _ y)).trans ?_
         rw [cellGenerator_map_apply_eq_fst, IsIso.inv_comp, CategoryTheory.comp_apply]
       refine (Generator.face_map_apply (τ.cylinderGenerator hτ g) (atOne c.val) hs x).trans ?_
       refine (congrArg (fun p => τ.generatorMap g p.1)
-        (triangulationCylinder_inv_faceIso_cyl_atOne_apply τ hτ g.idx c.val x)).trans ?_
+        (triangulationCylinder_inv_faceIso_cyl_atOne_apply_coe τ hτ g.idx c.val x)).trans ?_
       refine Eq.trans ?_ (h _).symm
       exact congrArg (fun y => τ.generatorMap g (inv (PLCell.cylinderFaceAtOneIso c.val) y).val.1)
         (PLCell.inv_stdSimplexIsoSimplex_apply_eqToHom _ (by have := c.prop; omega) hc x)
