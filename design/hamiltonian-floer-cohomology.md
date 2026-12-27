@@ -2104,9 +2104,9 @@ moving marks below. Below, `x : Floer.ThickenedTrajectory σ p q β h 𝔰 A`
 is the base point, with `Subsingleton (Aut x)`, every chart of `A`
 satisfying `CurveChart.IsGluingChart`, and `x.sobolevL w Φ hf 𝒜 κ r` onto
 modulo the directions `ė` of a subset `A' ⊆ A` (Pardon's `E / E'`); that
-is the hypothesis that `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`
-of *Floer trajectories* (`Regular/Sobolev/`) gives at a point of the
-regular locus of `A'`.
+is what `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`,
+planned in `Regular/Sobolev/` of *Floer trajectories*, is to give at a
+point of the regular locus of `A'`.
 
 **What is glued, and over which stratum.** The glued trajectories have the
 same type, the same stratum `𝔰` and the same set `A` as `x`: a
@@ -2150,11 +2150,11 @@ puts them side by side, but with the neck; points off the necks descend to
 it (`glueIncl`), marks and attachment points included. The glued flow lines
 (`Gluing/FlowLine.lean`) are Pardon's $\ell_{\alpha,w}$, written with
 `SimplexFlowLine.tan_pi_mul_apply_div_two`: the line from the start vertex
-of the line `j` to the end vertex of the line `j + 1` on which
-`tan (π x_k / 2)` is that of the line `j` times $e^{\pi^2R}$ on the
+of the line `j` to the end vertex of the line `j + 1` on which, at
+time `0`, `tan (π x_k / 2)` is that of the line `j` times $e^{-\pi^2R}$ on the
 coordinates that it moves, and that of the line `j + 1` times
-$e^{-\pi^2R}$ on the others, moved off the face by `c`. Near the neck it
-stays near the common vertex, where `σ.J` and the Hamiltonian are those of
+$e^{\pi^2R}$ on those that the line `j + 1` moves, moved off the face
+by `c`. Near the neck it stays near the common vertex, where `σ.J` and the Hamiltonian are those of
 the vertex (`JHSimplex.eventually_J_eq_vertexJ_of_tendsto`), so on the
 neck the equation is the cylindrical one of the vertex.
 
