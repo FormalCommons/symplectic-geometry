@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Loop
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereComparison
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
 public import TauCeti.Analysis.Sobolev.Cylinder.W1p
 public import TauCeti.Analysis.Sobolev.JetOperator
@@ -105,9 +106,10 @@ two pieces on each cylinder and on each sphere.
   `StableMap.LinearizationSplitting.pointEvalL` for a splitting at a stable map.
 * `ThickenedTrajectory.sobolevL w Φ hf 𝒜 κ p`: the weighted realization of the linearization,
   from `sobolevDomain Φ 𝒜 κ p` to the product of `Lp F p stripMeasure` over the cylinders and of
-  `zeroOneSobolevSections (𝒜 a) volume p 0` over the spheres: on each cylinder
-  `weightedOperatorL` plus `weightedFiniteTermL`, on each sphere `sphereSobolevSuccL` plus
-  `sphereSobolevK`, the terms of finite rank taken at `sobolevPointEvalL` (`sobolevL_apply`). It
+  `zeroOneSobolevSections (𝒜 a) volume p 0` over the spheres: its elliptic parts,
+  `weightedOperatorL` on each cylinder and `sphereSobolevSuccL` on each sphere, plus its terms of
+  finite rank `ThickenedTrajectory.sobolevFiniteTermL`, which gathers `weightedFiniteTermL` and
+  `sphereSobolevK` taken at `sobolevPointEvalL` (`sobolevL_apply_eq_add`, `sobolevL_apply`). It
   follows `StableMap.LinearizationSplitting.sobolevL`.
 
 ## Main results
@@ -1332,12 +1334,41 @@ theorem sobolevPointEvalL_eq_mapVariation (v : x.Variation)
   rw [sobolevEvalL_eq_mapVariation v hζ hξ c ė hz,
     show (⟨_, hz⟩ : x.domain.punctured) = z.val from Subtype.ext (Quotient.out_eq _)]
 
+/-- The terms of finite rank of the weighted realization `sobolevL w Φ hf 𝒜 κ p`: on the cylinder
+`i`, `CylinderFrame.weightedFiniteTermL w (Φ i) κ p`, and on the sphere `a`,
+`sphereSobolevK (hf a) (𝒜 a) p w`, both taken at the values `sobolevPointEvalL Φ 𝒜 κ p u` of `u`
+at the extra marks, its flow-line directions and its obstruction directions. -/
+def sobolevFiniteTermL :
+    sobolevDomain Φ 𝒜 κ p →L[ℝ]
+      (∀ _ : Fin (x.domain.length + 1), Lp F p StripSobolev.stripMeasure) ×
+        (∀ a, zeroOneSobolevSections (𝒜 a) volume p 0) :=
+  ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
+    (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)) ∘L
+      (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL)
+
+variable {Φ κ p} in
+theorem sobolevFiniteTermL_def :
+    sobolevFiniteTermL w Φ hf 𝒜 κ p =
+      ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
+        (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)) ∘L
+          (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL) :=
+  (rfl)
+
+variable {Φ κ p} in
+@[simp]
+theorem sobolevFiniteTermL_apply (u : sobolevDomain Φ 𝒜 κ p) :
+    sobolevFiniteTermL w Φ hf 𝒜 κ p u =
+      (fun i ↦ (Φ i).weightedFiniteTermL w κ p (sobolevPointEvalL Φ 𝒜 κ p u),
+        fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w (sobolevPointEvalL Φ 𝒜 κ p u)) :=
+  (rfl)
+
 /-- **The weighted realization of the linearization** of a thickened trajectory `x`, for frames
 `Φ i` along the cylinders, smooth maps `f a` that agree with `x.u` on the spheres `a` (`hf`),
 finite bundle atlases `𝒜 a` and a weight `κ`: the continuous linear map from
 `sobolevDomain Φ 𝒜 κ p` to the product of `Lp F p stripMeasure` over the cylinders and of the
-Sobolev `(0,1)`-forms `zeroOneSobolevSections (𝒜 a) volume p 0` over the spheres, that sends
-`u = (ζ, ξ, c, ė)`
+Sobolev `(0,1)`-forms `zeroOneSobolevSections (𝒜 a) volume p 0` over the spheres that sends
+`u = (ζ, ξ, c, ė)` to its elliptic parts plus its terms of finite rank `sobolevFiniteTermL`
+(`sobolevL_apply_eq_add`):
 
 * on the cylinder `i`, to `CylinderFrame.weightedOperatorL (Φ i) κ p (ζ i)` plus
   `CylinderFrame.weightedFiniteTermL w (Φ i) κ p Q`: the operator of
@@ -1352,15 +1383,23 @@ def sobolevL :
     sobolevDomain Φ 𝒜 κ p →L[ℝ]
       (∀ _ : Fin (x.domain.length + 1), Lp F p StripSobolev.stripMeasure) ×
         (∀ a, zeroOneSobolevSections (𝒜 a) volume p 0) :=
-  ((ContinuousLinearMap.pi fun i ↦
-      (Φ i).weightedOperatorL κ p ∘L
-          (ContinuousLinearMap.proj i ∘L ContinuousLinearMap.fst ℝ _ _) +
-        (Φ i).weightedFiniteTermL w κ p ∘L sobolevPointEvalL Φ 𝒜 κ p).prod
-    (ContinuousLinearMap.pi fun a ↦
-      sphereSobolevSuccL (hf a) (𝒜 a) p 0 ∘L (ContinuousLinearMap.proj a ∘L
-        (ContinuousLinearMap.fst ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _)) +
-        sphereSobolevK (hf a) (𝒜 a) p w ∘L sobolevPointEvalL Φ 𝒜 κ p)) ∘L
-    (sobolevDomain Φ 𝒜 κ p).subtypeL
+  ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedOperatorL κ p ∘L
+        (ContinuousLinearMap.proj i ∘L ContinuousLinearMap.fst ℝ _ _)).prod
+      (ContinuousLinearMap.pi fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) p 0 ∘L
+        (ContinuousLinearMap.proj a ∘L
+          (ContinuousLinearMap.fst ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _))) ∘L
+    (sobolevDomain Φ 𝒜 κ p).subtypeL) + sobolevFiniteTermL w Φ hf 𝒜 κ p
+
+variable {Φ κ p} in
+/-- The weighted realization sends `u = (ζ, ξ, c, ė)` to its elliptic parts
+`(Φ i).weightedOperatorL κ p (ζ i)` on the cylinders and `sphereSobolevSuccL (hf a) (𝒜 a) p 0 (ξ a)`
+on the spheres, plus its terms of finite rank `sobolevFiniteTermL w Φ hf 𝒜 κ p u`. -/
+theorem sobolevL_apply_eq_add (u : sobolevDomain Φ 𝒜 κ p) :
+    sobolevL w Φ hf 𝒜 κ p u =
+      ((fun i ↦ (Φ i).weightedOperatorL κ p ((u : SobolevProduct F 𝒜 p).1 i)),
+        fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) p 0 ((u : SobolevProduct F 𝒜 p).2.1 a)) +
+        sobolevFiniteTermL w Φ hf 𝒜 κ p u :=
+  (rfl)
 
 /-- On the cylinder `i`, the weighted realization sends `u = (ζ, ξ, c, ė)` to the elliptic part
 `weightedOperatorL` on `ζ i` plus the term of finite rank `weightedFiniteTermL` of the values at
@@ -1372,8 +1411,8 @@ theorem sobolevL_apply (u : sobolevDomain Φ 𝒜 κ p) :
       (fun i ↦ (Φ i).weightedOperatorL κ p (u.val.1 i) +
         (Φ i).weightedFiniteTermL w κ p (sobolevPointEvalL Φ 𝒜 κ p u),
       fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) p 0 (u.val.2.1 a) +
-        sphereSobolevK (hf a) (𝒜 a) p w (sobolevPointEvalL Φ 𝒜 κ p u)) :=
-  (rfl)
+        sphereSobolevK (hf a) (𝒜 a) p w (sobolevPointEvalL Φ 𝒜 κ p u)) := by
+  rw [sobolevL_apply_eq_add, sobolevFiniteTermL_apply, Prod.mk_add_mk, Pi.add_def, Pi.add_def]
 
 /-- **The weighted realization on a variation.** Let `κ` be an admissible weight of rate `δ`,
 `2 < p < ∞`, and `v` a variation of `x` whose cylinder linearizations vanish for `|z.1|` large
