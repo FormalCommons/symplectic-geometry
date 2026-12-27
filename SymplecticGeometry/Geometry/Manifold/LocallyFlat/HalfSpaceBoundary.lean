@@ -239,6 +239,37 @@ theorem coe_productChartWithBoundary_boundaryChart_apply
 
 omit [Nonempty ((f.halfSpaceModelWithCorners hf).boundary T)] [FiniteDimensional ℝ E]
   [Nonempty {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}] in
+/-- A point `x` of the boundary slice `S` with `φ x ∈ K`, for the homeomorphism
+`φ = IsNormalCoordinate.boundarySliceHomeomorph : S ≃ₜ ∂C` and the charts
+`IsNormalCoordinate.chartedSpace` of `C`, lies in the source of `e` when `D ×ˢ K` lies in the
+source of the product chart up to the boundary of `e` for some `D ∋ 0`. This is the boundary
+slice form of `IsNormalSliceChart.coe_mem_source_of_prod_subset`. -/
+theorem coe_coe_mem_source_of_prod_subset {D : Set F} {K : Set C}
+    (hDK : D ×ˢ K ⊆ he.productChartWithBoundary.source) (h0 : (0 : F) ∈ D)
+    (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
+    (hxK : letI := h.chartedSpace; (h.boundarySliceHomeomorph x : C) ∈ K) :
+    ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ e.source := by
+  let := h.chartedSpace
+  rw [← h.coe_coe_boundarySliceHomeomorph_apply x]
+  exact he.coe_mem_source_of_prod_subset hDK h0 hxK
+
+omit [FiniteDimensional ℝ E]
+  [Nonempty {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}] in
+/-- A point `x` of the boundary slice `S` with `φ x ∈ K`, for the homeomorphism
+`φ = IsNormalCoordinate.boundarySliceHomeomorph : S ≃ₜ ∂C` and the charts
+`IsNormalCoordinate.chartedSpace` of `C`, lies in the source of the restricted chart
+`IsNormalSliceChart.boundaryChart` when `D ×ˢ K` lies in the source of the product chart up to
+the boundary of `e` for some `D ∋ 0`. -/
+theorem mem_boundaryChart_source_of_prod_subset {D : Set F} {K : Set C}
+    (hDK : D ×ˢ K ⊆ he.productChartWithBoundary.source) (h0 : (0 : F) ∈ D)
+    (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
+    (hxK : letI := h.chartedSpace; (h.boundarySliceHomeomorph x : C) ∈ K) :
+    (x : (f.halfSpaceModelWithCorners hf).boundary T) ∈ he.boundaryChart.source := by
+  rw [boundaryChart_source]
+  exact he.coe_coe_mem_source_of_prod_subset h hDK h0 x hxK
+
+omit [Nonempty ((f.halfSpaceModelWithCorners hf).boundary T)] [FiniteDimensional ℝ E]
+  [Nonempty {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}] in
 /-- The product chart up to the boundary of `e` sends `(0, φ x)` to `x`, for a point `x` of the
 boundary slice `S` in the source of `e`, the homeomorphism
 `φ = IsNormalCoordinate.boundarySliceHomeomorph : S ≃ₜ ∂C` and the charts
