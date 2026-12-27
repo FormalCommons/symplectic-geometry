@@ -98,9 +98,6 @@ on dimension.
   `SymplecticGeometry.MFSet.triangulationCylinderι₁_map_injective`,
   `SymplecticGeometry.MFSet.triangulationCylinderι₀_map_ne_triangulationCylinderι₁_map`: the two
   inclusions are injective on indices, with disjoint images.
-* `SymplecticGeometry.MFSet.sigmaι_false_sigmaDesc_triangulationCylinderEndsι`,
-  `SymplecticGeometry.MFSet.sigmaι_true_sigmaDesc_triangulationCylinderEndsι`: the morphism from
-  the coproduct of the two ends given by the two inclusions restricts to each of them.
 * `SymplecticGeometry.MFSet.sigmaDesc_triangulationCylinderEndsι_injective`: the morphism from the
   coproduct of the two ends given by the two inclusions is injective on indices.
 * `SymplecticGeometry.MFSet.hasCollaredCells_triangulationCylinder`: the cylinder MF-set of a
@@ -748,22 +745,6 @@ theorem triangulationCylinderEndsι_false :
 theorem triangulationCylinderEndsι_true :
     triangulationCylinderEndsι τ hτ ⟨true⟩ = triangulationCylinderι₁ τ hτ :=
   (rfl)
-
-/-- The morphism out of the coproduct of the two ends given by the two inclusions restricts to
-`triangulationCylinderι₀` on `Y`. -/
-@[reassoc]
-theorem sigmaι_false_sigmaDesc_triangulationCylinderEndsι :
-    sigmaι (triangulationCylinderEnds Y) ⟨false⟩ ≫ sigmaDesc (triangulationCylinderEndsι τ hτ) =
-      triangulationCylinderι₀ τ hτ :=
-  sigmaι_sigmaDesc _ _
-
-/-- The morphism out of the coproduct of the two ends given by the two inclusions restricts to
-`triangulationCylinderι₁` on the standard simplicial MF-set. -/
-@[reassoc]
-theorem sigmaι_true_sigmaDesc_triangulationCylinderEndsι :
-    sigmaι (triangulationCylinderEnds Y) ⟨true⟩ ≫ sigmaDesc (triangulationCylinderEndsι τ hτ) =
-      triangulationCylinderι₁ τ hτ :=
-  sigmaι_sigmaDesc _ _
 
 /-- The morphism into `triangulationCylinder τ hτ` from the coproduct of its two ends, `Y` and the
 standard simplicial MF-set, given by the two inclusions, is injective on indices. -/
