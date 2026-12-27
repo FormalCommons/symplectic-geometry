@@ -528,7 +528,7 @@ records.
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
 | `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates; the model circle is in `Topology/PL/Triangulation/Circle.lean`; products and their associators, and the subtraction of the circle, are in `Topology/PL/Triangulation/Prod.lean` |
 | `AlgebraicTopology/ChainModel/Cell/Basic.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, cylinders, the model circle, fundamental chains; collared cells and the extension of triangulations over them are in `AlgebraicTopology/ChainModel/Cell/Collar.lean`; products of cells, their symmetry and associator, and the faces of products are in `AlgebraicTopology/ChainModel/Cell/Prod/Basic.lean` |
-| `AlgebraicTopology/ChainModel/MFSet/Basic.lean` | MF-sets, their products, chains $C^\mathcal Y_\bullet$, saturation, comparison with singular homology (Lemma 8.7.7) |
+| `AlgebraicTopology/ChainModel/MFSet/` | MF-sets, their products, chains $C^\mathcal Y_\bullet$, saturation, comparison with singular homology (Lemma 8.7.7) |
 | `AlgebraicTopology/ChainModel/CircleMFSet.lean` | $S^1$-cells, $S^1$-MF-sets, their products (including two equivariant factors), equivariant chains, saturation, comparison with equivariant homology and the transfer (Lemma 8.7.10) |
 | `AlgebraicTopology/FlowCategory/ChainModel.lean` | flow modules of MF-sets and $S^1$-MF-sets over a flow category diagram, and their construction by induction (Proposition 8.7.11) |
 | `AlgebraicTopology/FlowCategory/Circle/Partition.lean` | the doubled atlas of a partition into closed invariant parts, and the invariance of $\mathbb H$ under it |
@@ -733,8 +733,11 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
 - `MFSet`: an index set with a `PLCell` for each index and
   strictly transitive face identifications; morphisms; the symmetric
   monoidal product, with the associators and symmetries of cells of
-  Decision 3; the standard simplicial MF-set; colimits along
-  injections (Pardon's existence argument for boundary colimits).
+  Decision 3; the standard simplicial MF-set (in
+  `ChainModel/MFSet/Simplicial.lean`); colimits along injections (in
+  `ChainModel/MFSet/FilteredColimit.lean` and
+  `ChainModel/MFSet/Pushout.lean`; Pardon's existence argument for
+  boundary colimits).
 - `MFSet.chains Y X R : ChainComplex (ModuleCat R) ℕ` (in
   `ChainModel/MFSet/Chains/Basic.lean`), in degree `n` the
   direct sum, over the pairs of an index of `Y` whose cell has a top
