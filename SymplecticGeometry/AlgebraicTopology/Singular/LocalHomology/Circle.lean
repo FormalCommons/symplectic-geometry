@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicTopology.Singular.Circle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-import SymplecticGeometry.AlgebraicTopology.Singular.Circle
+import SymplecticGeometry.AlgebraicTopology.Singular.Circle.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.One
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.AddCircle
 import TauCeti.Geometry.Manifold.Degree.Homological

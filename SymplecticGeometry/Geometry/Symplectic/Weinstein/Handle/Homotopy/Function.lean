@@ -504,7 +504,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
     have hxW := hβW hx
     have hfc : x ∈ criticalPoints 𝓘(ℝ, E) f :=
       ((hGgl t).criticalPoints_eq hW.isGradientLike).subset hxc
-    exact ⟨hfc, hGeq t (.inr ⟨hxW.2.1, hxW.1.1.2.resolve_left (not_not.2 hfc)⟩)⟩
+    exact ⟨hfc, hGeq t (.inr ⟨hxW.2.1, hxW.1.1.2.resolve_left (notMem_compl_iff.2 hfc)⟩)⟩
   have hGs : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞)
       (fun q : unitInterval × M ↦ G q.1 q.2) :=
     (hf.comp contMDiff_snd).add ((contMDiff_subtypeVal_Icc.comp contMDiff_fst).mul

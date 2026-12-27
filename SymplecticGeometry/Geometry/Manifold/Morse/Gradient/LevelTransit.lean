@@ -197,8 +197,8 @@ theorem eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPair
     (fun p hp ↦ B.addL_zero_right_mem_target hδt (mem_closedBall_zero_iff.1 (hγr p hp h0ρ₀)))
     (fun p hp ↦ B.addL_zero_left_mem_target hδt (mem_closedBall_zero_iff.1 (hηr p hp h0ρ₀')))
     hin hout
-  obtain ⟨T₀, hT₀⟩ := exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs hΦ hcont hΦs
-    hΦ₁ hk hm hmL hL hρ₀ hρ₀δ S' ρ₀' hKu hKs ℓ ℓ' C hρ hθ
+  obtain ⟨T₀, hT₀⟩ := exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs hΦ hcont
+    ⟨hk, hm, hmL, hL, hΦs, hΦ₁⟩ hρ₀ hρ₀δ S' ρ₀' hKu hKs ℓ ℓ' C hρ hθ
   refine ⟨T₀, fun p hp s hs t ht x hx y hy ↦ ?_⟩
   exact hT₀ (γ p) (hγ p hp) (hγr p hp) (η p) (hη p hp) (hC p hp).1 (hC p hp).2 s hs t ht x hx y hy
 
