@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 
@@ -220,8 +221,7 @@ theorem pointToward_moveSpecialPoints {v : C.V} {i : L} {q : C.Flag × Bool ⊕ 
   obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (Ne.symm hi)
   have he₀ := C.marking.specialPoint_inl e
   obtain rfl : q = .inl e := C.marking.eq_of_specialPoint_snd_eq
-    ((congrArg Sigma.fst hq).trans (hs.symm.trans ((serreGraph_src e).trans
-      (congrArg Sigma.fst he₀.symm))))
+    ((congrArg Sigma.fst hq).trans (hs.symm.trans (C.marking.fst_specialPoint_inl e).symm))
     (((congrArg Sigma.snd hq).trans (pointToward_eq_flagPoint hs he)).trans
       (congrArg Sigma.snd he₀.symm))
   have hs' : (serreGraph (C.moveSpecialPoints x hx).data).src e = v :=
