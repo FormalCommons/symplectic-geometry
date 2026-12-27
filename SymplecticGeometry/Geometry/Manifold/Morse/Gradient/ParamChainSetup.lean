@@ -324,8 +324,8 @@ theorem exists_isBrokenTrajectorySetup (hMS : IsMorseSmaleGradient g f)
       read_mem_unstableSet_zero := (hsr 0).unstableFactorInUnstableSet
       isBoxFlow_zero := (hsr 0).isBoxFlow
       estimates_zero := by
-        obtain ⟨σ, κ, θ, ε, L, hκ, hθ, h₁, h₂, hall⟩ := hest₀ 0
-        exact ⟨σ, κ, θ, ε, L, (hall _ (hr 0)).1, (hall _ (hr 0)).2, hκ, hθ, h₁, h₂⟩
+        obtain ⟨σ, κ, θ, ε, L, hall⟩ := hest₀ 0
+        exact ⟨σ, κ, θ, ε, L, hall _ (hr 0)⟩
       x_mem_unstableSet := fun j hj ↦ by
         simp only [D, xp, (hidx j hj).1]
         exact (hz (sg j)).1
