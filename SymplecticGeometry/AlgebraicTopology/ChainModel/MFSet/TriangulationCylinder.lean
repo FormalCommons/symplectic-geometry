@@ -708,9 +708,7 @@ is the identity. -/
 theorem orientationEquiv_triangulationCylinderι₀_iso_apply (i : Y.ι) (s : (Y.cell i).Idx)
     (h : ((triangulationCylinderι₀ τ hτ).iso i).idxIso s = s) (z : (Y.cell i).orientation s) :
     Iso.orientationEquiv ((triangulationCylinderι₀ τ hτ).iso i) h z = z :=
-  -- `h` is also a proof for `𝟙`, as the isomorphism of cells is `𝟙` by definition.
-  (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (triangulationCylinderι₀_iso τ hτ i) h h)
-    z).trans (LinearEquiv.congr_fun (Iso.orientationEquiv_id s h) z)
+  LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (triangulationCylinderι₀_iso τ hτ i) h) z
 
 /-- The transport of orientations along the isomorphism of cells of the inclusion at the end `1`
 is the identity. -/
@@ -718,8 +716,7 @@ theorem orientationEquiv_triangulationCylinderι₁_iso_apply (n : ULift.{u} ℕ
     (s : (simplex.{u} n.down).Idx) (h : ((triangulationCylinderι₁ τ hτ).iso n).idxIso s = s)
     (z : (simplex.{u} n.down).orientation s) :
     Iso.orientationEquiv ((triangulationCylinderι₁ τ hτ).iso n) h z = z :=
-  (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (triangulationCylinderι₁_iso τ hτ n) h h)
-    z).trans (LinearEquiv.congr_fun (Iso.orientationEquiv_id s h) z)
+  LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (triangulationCylinderι₁_iso τ hτ n) h) z
 
 /-- The inclusion of `Y` at the end `0` is injective on indices. -/
 theorem triangulationCylinderι₀_map_injective :
