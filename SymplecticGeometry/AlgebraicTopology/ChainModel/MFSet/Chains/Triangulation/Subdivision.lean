@@ -212,6 +212,51 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward {n : ℕ}
     (hm.trans (congrArg (fun s => singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) s n
       (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))) hid)))
 
+/-- **On the simplicial MF-set, the chain map of a subdivided triangulation is the square of the
+singular barycentric subdivision.** Let `f : MFSet.simplicial ⟶ Y`, and let `τ` be a triangulation
+of `Y` such that for each `n` the inverse of `PLCell.subdivisionIso (PLCell.simplex n)`, followed by
+`f.iso n` and the isomorphism of `τ` at `f.map n`, is realized by an equivalence of vertices, as
+`SymplecticGeometry.MFSet.IsSaturated.exists_triangulation` gives. Then the pushforward along `f`
+followed by `chainsToSimplicial` of the subdivision of `τ` is, through the isomorphism
+`simplicialChainsIso` of the chains of `MFSet.simplicial` with the singular chains, Tau Ceti's
+barycentric subdivision `TauCeti.singularSubdivisionChainMap` applied twice.
+
+In [Pardon2016, Lemma 8.7.7] this composite is the identity; here the triangulations are ordered
+by a subdivision and carry a subdivided standard simplex on the image of `f`, so the identity
+becomes two barycentric subdivisions. The MF-set, the space and the ring are in one universe, as
+`simplicialChainsIso` requires. -/
+theorem chainsPushforward_comp_chainsToSimplicial_subdivision
+    (hf : ∀ n : ℕ, ∃ e : (PLCell.simplex.{u} n).subdivision.triangulation.ι ≃
+        (τ.cell (f.map ⟨n⟩)).triangulation.ι,
+      (PLCell.simplex.{u} n).subdivision.triangulation.Realizes
+        (τ.cell (f.map ⟨n⟩)).triangulation e
+        (inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫ τ.cellIso (f.map ⟨n⟩)))
+    (X : TopCat.{u}) (R : Type u) [CommRing R] :
+    chainsPushforward X R f ≫ τ.subdivision.chainsToSimplicial X R τ.isOrdered_subdivision =
+      (simplicialChainsIso X R).hom ≫ singularSubdivisionChainMap (ModuleCat.of R R) X ≫
+        singularSubdivisionChainMap (ModuleCat.of R R) X ≫ (simplicialChainsIso X R).inv := by
+  rw [← Iso.inv_comp_eq]
+  ext k : 1
+  refine ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => ?_)
+  obtain ⟨e, he⟩ := hf k
+  have hR : (singularSubdivisionChainMap (ModuleCat.of R R) X ≫
+      singularSubdivisionChainMap (ModuleCat.of R R) X ≫ (simplicialChainsIso X R).inv).f k =
+      singularSubdivisionX (ModuleCat.of R R) X k ≫ singularSubdivisionX (ModuleCat.of R R) X k ≫
+        singularToSimplicialChains X R k := by
+    erw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, simplicialChainsIso_inv_f]
+    simp only [singularSubdivisionChainMap_f]
+  erw [hR]
+  simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
+    simplicialChainsIso_inv_f]
+  rw [singularToSimplicialChains_simplexChain, chainsLof_tmul, chainsPushforward_f_apply,
+    LinearMap.baseChange_tmul, chainsToSimplicial_f, ModuleCat.hom_ofHom, LinearMap.baseChange_tmul,
+    intChainsToSimplicial_subdivision_intChainsPushforward τ f e he,
+    tmul_singularToSimplicialIntChains_singularChain, singularChain_subdivision,
+    singularChain_subdivision_simplex]
+  -- Both sides are the singular simplex `σ`, subdivided twice and read in `simplicial`, as
+  -- composites of morphisms of modules applied to an element.
+  rfl
+
 end Triangulation
 
 end MFSet
