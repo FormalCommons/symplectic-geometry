@@ -250,8 +250,7 @@ theorem productChartWithBoundaryCross_comp_ofSubsetMap_id {r : ℝ} (hr : 0 ≤ 
             (compl_subset_compl.2 (singleton_subset_iff.2 hu))) (ModuleCat.of k k) p) ⊗ₘ
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of C))
           (subset_compl_singleton_iff.2
-            (show d ∉ Kᶜ ∪ I'.boundary C from
-              fun hd' ↦ ((mem_union _ _ _).1 hd').elim (· hd) hdB)))
+            (I'.notMem_compl_union_boundary hd hdB)))
           (ModuleCat.of k k) q) ≫
         localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom u d p q n hpq ≫
         (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
@@ -589,8 +588,7 @@ theorem productChartWithBoundaryCross_comp_ofSubsetMap_id_eq_localHomologyProduc
           (ModuleCat.of k k) (finrank ℝ E) =
       (_ ◁ TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of C))
           (subset_compl_singleton_iff.2
-            (show x ∉ Kᶜ ∪ I'.boundary C from fun hx' ↦ ((mem_union _ _ _).1 hx').elim (· hxK)
-              (h.notMem_boundary_of_coe_mem_interior hxT))))
+            (I'.notMem_compl_union_boundary hxK (h.notMem_boundary_of_coe_mem_interior hxT))))
           (ModuleCat.of k k) (finrank ℝ E')) ≫
         localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom (0 : F) x (finrank ℝ F)
           (finrank ℝ E') _ rfl ≫
