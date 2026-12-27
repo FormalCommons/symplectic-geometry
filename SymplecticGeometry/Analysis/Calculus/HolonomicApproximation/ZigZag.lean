@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.Basic
 import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Analysis.Normed.Operator.Pi
+import SymplecticGeometry.Analysis.Normed.Operator.Prod.OpNormComp
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Order.Monotone.Basic
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
@@ -156,9 +157,7 @@ private theorem norm_transverse_le (j : Fin k) {σ r : ℝ} (hσ : |σ| = 1) (hr
       (ContinuousLinearMap.snd ℝ (Fin m → ℝ) (Fin k → ℝ)))‖ ≤ 1 / r := by
   have hcomp : ‖(ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin k ↦ ℝ) j).comp
       (ContinuousLinearMap.snd ℝ (Fin m → ℝ) (Fin k → ℝ))‖ ≤ 1 :=
-    (ContinuousLinearMap.opNorm_comp_le _ _).trans
-      ((mul_le_mul (ContinuousLinearMap.norm_proj_le j) (ContinuousLinearMap.norm_snd_le ..)
-        (norm_nonneg _) zero_le_one).trans_eq (one_mul 1))
+    (ContinuousLinearMap.opNorm_comp_snd_le _).trans (ContinuousLinearMap.norm_proj_le j)
   have hσr : ‖-(σ / r)‖ = 1 / r := by
     rw [norm_neg, norm_div, Real.norm_eq_abs, hσ, Real.norm_of_nonneg hr.le]
   rw [norm_smul, hσr]
@@ -640,8 +639,7 @@ private theorem zigzag_taylor_fderiv_estimate (i₀ : Fin m) {F : Type*} [Normed
   rw [hΓ.fderiv, hQp, ← hG'] at h₁
   have hΓn : ‖(fderiv ℝ (fun u : Fin m → ℝ ↦ G (Function.update u i₀ s, 0)) x.1).comp
       (ContinuousLinearMap.fst ℝ (Fin m → ℝ) (Fin k → ℝ))‖ ≤ MH :=
-    (ContinuousLinearMap.opNorm_comp_le _ _).trans
-      ((mul_le_of_le_one_right (norm_nonneg _) (ContinuousLinearMap.norm_fst_le ..)).trans hMH)
+    (ContinuousLinearMap.opNorm_comp_fst_le _).trans hMH
   have h₃ := h₁.trans ((mul_le_mul hΓn hxr (norm_nonneg _) hMH0).trans hrH)
   refine (norm_sub_le_norm_sub_add_norm_sub _ (G' (Function.update x.1 i₀ s, 0)) _).trans ?_
   linarith
