@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.PointValues
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
+import TauCeti.LinearAlgebra.Dimension.Pi
 
 /-!
 # The node conditions of the weighted domain are independent
@@ -83,8 +84,7 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimension
 /-- **The node differences are onto.** For `2 < p`, every family of vectors of `E`, one for each
 node of the punctured domain, is the family of differences
 `ThickenedTrajectory.sobolevNodeDiffL Φ 𝒜 κ p` of the values at the two points of each node of
-some element of the product of the weighted spaces; it can be taken to vanish on the cylinders,
-on the directions of the flow lines and on the directions of the obstruction spaces. -/
+some element of the product of the weighted spaces. -/
 theorem sobolevNodeDiffL_surjective : Function.Surjective (sobolevNodeDiffL Φ 𝒜 κ p) := by
   classical
   intro y
@@ -165,12 +165,10 @@ theorem sobolevNodeDiffL_surjective : Function.Surjective (sobolevNodeDiffL Φ �
 the domain: they are onto (`sobolevNodeDiffL_surjective`), and there is one node of the punctured
 domain for each sphere (`TrajectoryDomain.parentFlagEquiv`). -/
 theorem finrank_range_sobolevNodeDiffL :
-    finrank ℝ (LinearMap.range (sobolevNodeDiffL Φ 𝒜 κ p).toLinearMap) =
+    finrank ℝ (sobolevNodeDiffL Φ 𝒜 κ p).range =
       finrank ℝ E * Nat.card {a : x.domain.V // a ∉ range x.domain.cylinders} := by
-  classical
   rw [LinearMap.range_eq_top.2 (sobolevNodeDiffL_surjective Φ 𝒜 κ p), finrank_top,
-    Module.finrank_pi_fintype, Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_comm,
-    Nat.card_congr x.domain.parentFlagEquiv, Nat.card_eq_fintype_card]
+    Module.finrank_fun_eq_nat_card_mul, Nat.card_congr x.domain.parentFlagEquiv.symm, mul_comm]
 
 end ThickenedTrajectory
 

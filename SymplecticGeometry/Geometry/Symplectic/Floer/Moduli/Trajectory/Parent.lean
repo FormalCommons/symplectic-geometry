@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Bas
 public import TauCeti.Combinatorics.DepthFirstForest.Basic
 public import TauCeti.Combinatorics.Graph.Serre.Degree
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
@@ -71,6 +72,9 @@ sphere component reaches `none` within as many steps as there are sphere compone
   are defined
   (`SymplecticGeometry.Floer.TrajectoryDomain.injOn_affineChart_of_apply_eq_flagPointToward`,
   `SymplecticGeometry.Floer.TrajectoryDomain.injOn_invChart_of_apply_eq_flagPointToward`).
+* `SymplecticGeometry.Floer.TrajectoryDomain.eq_parentDart_or_exists_parentDart_eq_rev`: a
+  branch out of a component that is not a cylinder is its branch towards its attached cylinder, or
+  the reverse of another component's branch towards its attached cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.eq_parentDart_of_forall_parent_ne` and
   `SymplecticGeometry.Floer.TrajectoryDomain.degree_le_one_of_forall_parent_ne`: a component that
   is no component's parent has only the branch towards its attached cylinder, so its degree in the
@@ -396,36 +400,40 @@ theorem iterate_bind_parent_eq_none (v : {v // v ∉ range D.cylinders}) {n : �
 
 /-! ### Leaves of the forest of sphere components -/
 
+/-- **A branch out of a sphere component goes towards the cylinders, or comes from them.** A
+branch `e` of the dual tree out of a component that is not a cylinder is either the branch from
+its source towards its attached cylinder, or the reverse of the branch from some component
+towards its attached cylinder. -/
+theorem eq_parentDart_or_exists_parentDart_eq_rev {e : (serreGraph D.data).E}
+    (hs : (serreGraph D.data).src e ∉ range D.cylinders) :
+    e = D.parentDart ⟨_, hs⟩ ∨ ∃ v, D.parentDart v = (serreGraph D.data).rev e := by
+  rcases D.isTree.isAcyclic.crosses_or_crosses
+      (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
+      (D.isTree.nonempty_path _ (D.attachedCylinder ((serreGraph D.data).src e))) with h | h
+  · exact .inl (eq_parentDart_of_isBetween rfl h.isBetween_tgt)
+  -- Otherwise the source of `e` lies between its target and their common attached cylinder, so
+  -- the target is not a cylinder, and the reverse of `e` is its branch towards the cylinders.
+  have hb := h.isBetween_src.symm
+  have hce := D.attachedCylinder_tgt hs
+  have ht : (serreGraph D.data).tgt e ∉ range D.cylinders := fun ht ↦ by
+    rw [D.attachedCylinder_eq_self_iff.2 ht] at hce
+    rw [← hce, SerreGraph.isBetween_self_iff] at hb
+    exact hs (hb ▸ ht)
+  refine .inr ⟨⟨_, ht⟩, (eq_parentDart_of_isBetween (SerreGraph.src_rev _ _) ?_).symm⟩
+  rw [SerreGraph.tgt_rev, hce]
+  exact hb
+
 /-- **The one branch out of a leaf.** If a component `w` that is not a cylinder is the parent of
 no component, every branch of the dual tree out of `w` is the branch towards its attached
 cylinder. -/
 theorem eq_parentDart_of_forall_parent_ne {w : {v // v ∉ range D.cylinders}}
     (hw : ∀ u, D.parent u ≠ some w) {e : (serreGraph D.data).E}
     (he : (serreGraph D.data).src e = w.val) : e = D.parentDart w := by
-  have hp : (serreGraph D.data).Crosses w.val (D.attachedCylinder w) (D.parentDart w) := by
-    rw [parentDart_def]
-    exact TreeCurve.crosses_dartToward _
-  by_cases hc : (serreGraph D.data).Crosses w.val ((serreGraph D.data).tgt e) (D.parentDart w)
-  · rw [← he] at hc
-    exact ((D.isTree.isAcyclic.crosses_src_tgt_iff e).1 hc).symm
-  -- Otherwise `w` lies between its attached cylinder and the target of `e`, which is then a
-  -- sphere component whose parent is `w`.
-  have hb := (D.isTree.isAcyclic.isBetween_iff_not_crosses (src_parentDart w) hp
-    (D.isTree.nonempty_path _ _)).2 hc
-  have hct := D.attachedCylinder_tgt (e := e) (he ▸ w.property)
-  rw [he] at hct
-  have ht : (serreGraph D.data).tgt e ∉ range D.cylinders := fun ht ↦ by
-    rw [D.attachedCylinder_eq_self_iff.2 ht] at hct
-    rw [← hct] at hb
-    have hw' := (SerreGraph.isBetween_self_iff (Γ := serreGraph D.data)).1 hb
-    rw [hct] at hw'
-    exact D.ne_attachedCylinder w.property hw'
-  refine (hw ⟨_, ht⟩ (parent_eq_some_iff_exists.2
-    ⟨⟨(serreGraph D.data).rev e, ?_, ?_⟩, ?_⟩)).elim
-  · rw [SerreGraph.src_rev]
-  · rw [SerreGraph.tgt_rev, he]
-  · rw [hct]
-    exact hb.symm
+  rcases eq_parentDart_or_exists_parentDart_eq_rev (he ▸ w.property) with h | ⟨v, hv⟩
+  · exact h.trans (congrArg D.parentDart (Subtype.ext he))
+  -- Otherwise the target of `e` is a sphere component whose parent is `w`.
+  refine (hw v (parent_eq_some_iff.2 ?_)).elim
+  rw [hv, SerreGraph.tgt_rev, he]
 
 /-- **A leaf has degree at most one.** If a component `w` that is not a cylinder is the parent of
 no component, its degree in the dual tree is at most one. -/
@@ -460,35 +468,21 @@ theorem exists_parentDart_eq_of_mem_punctured {p : D.Flag × Bool}
   let q : (serreGraph D.data).E := p
   have hc : D.attachedCylinder ((serreGraph D.data).tgt p) =
       D.attachedCylinder ((serreGraph D.data).src p) := D.attachedCylinder_flagPoint_not hp
-  -- A branch out of a component that is not a cylinder, whose two ends are attached to the same
-  -- cylinder, or its reverse, is a branch towards the cylinders.
+  -- A branch out of a component that is not a cylinder, or its reverse, is a branch towards the
+  -- cylinders.
   have key : ∀ e : (serreGraph D.data).E, (serreGraph D.data).src e ∉ range D.cylinders →
-      D.attachedCylinder ((serreGraph D.data).tgt e) =
-        D.attachedCylinder ((serreGraph D.data).src e) →
-      ∃ v, D.parentDart v = e ∨ D.parentDart v = (serreGraph D.data).rev e := by
-    intro e hs hce
-    rcases D.isTree.isAcyclic.crosses_or_crosses
-        (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
-        (D.isTree.nonempty_path _ (D.attachedCylinder ((serreGraph D.data).src e))) with h | h
-    · exact ⟨⟨_, hs⟩, .inl (eq_parentDart_of_isBetween rfl h.isBetween_tgt).symm⟩
-    · have hb := h.isBetween_src.symm
-      have ht : (serreGraph D.data).tgt e ∉ range D.cylinders := fun ht ↦ by
-        rw [D.attachedCylinder_eq_self_iff.2 ht] at hce
-        rw [← hce, SerreGraph.isBetween_self_iff] at hb
-        exact hs (hb ▸ ht)
-      refine ⟨⟨_, ht⟩, .inr (eq_parentDart_of_isBetween (SerreGraph.src_rev _ _) ?_).symm⟩
-      rw [SerreGraph.tgt_rev, hce]
-      exact hb
+      ∃ v, D.parentDart v = e ∨ D.parentDart v = (serreGraph D.data).rev e := fun e hs ↦
+    (eq_parentDart_or_exists_parentDart_eq_rev hs).elim (fun h ↦ ⟨_, .inl h.symm⟩)
+      fun ⟨v, hv⟩ ↦ ⟨v, .inr hv⟩
   by_cases hs : (serreGraph D.data).src p ∈ range D.cylinders
   · -- Then the other side is not a cylinder, and the reverse branch is the one to look at.
     have ht : (serreGraph D.data).tgt p ∉ range D.cylinders := fun ht ↦
       D.isTree.isAcyclic.src_ne_tgt p (by
         rw [← D.attachedCylinder_eq_self_iff.2 hs, ← D.attachedCylinder_eq_self_iff.2 ht, hc])
     obtain ⟨v, hv⟩ := key ((serreGraph D.data).rev p) (by rwa [SerreGraph.src_rev (e := q)])
-      (by rw [SerreGraph.tgt_rev (e := q)]; exact hc.symm)
     rw [SerreGraph.rev_rev (e := q)] at hv
     exact ⟨v, hv.symm⟩
-  · exact key p hs hc
+  · exact key p hs
 
 variable (D) in
 /-- **The nodes of the punctured domain are the branches towards the cylinders.** Sending a
@@ -509,14 +503,9 @@ def parentFlagEquiv : {v // v ∉ range D.cylinders} ≃
       rw [Sigma.eta, e] at h
       rwa [mk_flagPoint]⟩)
     ⟨fun v w h ↦ by
-      have h : (D.parentDart v).1 = (D.parentDart w).1 := congrArg Subtype.val h
-      by_cases hb : (D.parentDart v).2 = (D.parentDart w).2
-      · exact Subtype.ext ((src_parentDart v).symm.trans
-          ((congrArg _ (Prod.ext h hb)).trans (src_parentDart w)))
-      · refine (parentDart_ne_rev_parentDart v w (Prod.ext h.symm ?_)).elim
-        rw [show (serreGraph D.data).rev (D.parentDart v) = _ from serreGraph_rev (D.parentDart v)]
-        revert hb
-        cases (D.parentDart v).2 <;> cases (D.parentDart w).2 <;> simp,
+      rcases serreGraph_eq_or_eq_rev_of_fst_eq (congrArg Subtype.val h) with h | h
+      · exact Subtype.ext ((src_parentDart v).symm.trans ((congrArg _ h).trans (src_parentDart w)))
+      · exact (parentDart_ne_rev_parentDart w v h).elim,
     fun f ↦ by
       obtain ⟨v, hv⟩ := D.exists_parentDart_eq_of_mem_punctured f.property
       exact ⟨v, Subtype.ext (hv.elim (congrArg Prod.fst) (congrArg Prod.fst))⟩⟩
