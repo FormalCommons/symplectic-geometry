@@ -9,11 +9,13 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryDa
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPoint
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.End
+import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.First
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.Free
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.Last
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BoxEstimate
+import SymplecticGeometry.Logic.Basic
 
 /-!
 # The gluing through several boxes: the normal coordinates at the levels by the box estimate
@@ -59,7 +61,7 @@ exactly when `bs = false`, and the level after box `n` exactly when `be = false`
 coordinates at every level differ by at most `ε c` for every `c` that bounds the distances of the
 points of the two chains on all levels. Its proof runs through each box: the readings of the
 entrance and exit points that the box estimate bounds vanish at a box whose parameter is fixed
-(`IsGluingTower.readUnstable_entrance_eq_zero_and_readStable_exit_eq_zero_of_notMem_Ico`),
+(`IsGluingTower.readUnstable_entrance_eq_zero_and_readStable_exit_eq_zero`),
 and at a box with a free parameter they are at most `θ` times the other two readings, which the
 points on the levels next to the box bound by `L c`
 (`IsGluingTower.exists_forall_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le`,
@@ -408,6 +410,7 @@ theorem exists_forall_norm_lastLevelNormalCoord_sub_le
     (fun l _ ↦ ⟨(q.property.1 l (mem_univ l)).1, (hqτ l).trans (min_le_right _ _)⟩)
     hqN.2 hq'N.2)) ?_
   positivity
+
 /-- A step of `BoxChainData.IsGluingTower.exists_forall_norm_levelNormalCoords_sub_le`: in its
 setting, the free coordinates of every box with a free parameter, the stable reading of the
 entrance point and the unstable reading of the exit point, vary by at most `L c` between two
@@ -497,72 +500,38 @@ private theorem exists_forall_norm_readStable_entrance_sub_le_and_readUnstable_e
   obtain ⟨L₁, hL₁, a₂, ha₂, N₂, hN₂, hfree⟩ :=
     ht.exists_forall_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le hΦ hcrit hb he
       hec hlv hℓH hℓ0 hℓ hv hPk hi hq₀τ hq₀
-  choose Lₛ hLₛ aₛ haₛ Nₛ hNₛ hfreeₛ using fun hbs : bs = false ↦
+  obtain ⟨Lₛ, hLₛ, hₛ⟩ := exists_and_imp_of_imp (fun hbs : bs = false ↦
     ht.exists_forall_norm_readStable_entrance_zero_sub_le hΦ hcrit he hec (hfirst hbs).1
       (hfirst hbs).2.1 (hfirst hbs).2.2.1 (hfirst hbs).2.2.2.1 (hfirst hbs).2.2.2.2.1 hq₀τ
-      (hfirst hbs).2.2.2.2.2.1 (hfirst hbs).2.2.2.2.2.2
-  choose Lₑ hLₑ aₑ haₑ Nₑ hNₑ hfreeₑ using fun hbe : be = false ↦
+      (hfirst hbs).2.2.2.2.2.1 (hfirst hbs).2.2.2.2.2.2) le_rfl
+  obtain ⟨aₛ, haₛ, hₛ⟩ := exists_and_imp_of_imp hₛ one_pos
+  obtain ⟨Nₛ, hNₛ, hfreeₛ⟩ := exists_and_imp_of_imp hₛ univ_mem
+  obtain ⟨Lₑ, hLₑ, hₑ⟩ := exists_and_imp_of_imp (fun hbe : be = false ↦
     ht.exists_forall_norm_readUnstable_exit_last_sub_le hΦ hcrit he hec (hlast hbe).1
       (hlast hbe).2.1 (hlast hbe).2.2.1 (hlast hbe).2.2.2.1 (hlast hbe).2.2.2.2.1 hq₀τ
-      (hlast hbe).2.2.2.2.2.1 (hlast hbe).2.2.2.2.2.2
-  -- One constant for all of them.
-  have hLₛ' : 0 ≤ if hbs : bs = false then Lₛ hbs else 0 := by
-    split_ifs with hbs
-    exacts [hLₛ hbs, le_rfl]
-  have hLₑ' : 0 ≤ if hbe : be = false then Lₑ hbe else 0 := by
-    split_ifs with hbe
-    exacts [hLₑ hbe, le_rfl]
-  set L := L₁ + (if hbs : bs = false then Lₛ hbs else 0) + (if hbe : be = false then Lₑ hbe else 0)
+      (hlast hbe).2.2.2.2.2.1 (hlast hbe).2.2.2.2.2.2) le_rfl
+  obtain ⟨aₑ, haₑ, hₑ⟩ := exists_and_imp_of_imp hₑ one_pos
+  obtain ⟨Nₑ, hNₑ, hfreeₑ⟩ := exists_and_imp_of_imp hₑ univ_mem
+  -- One constant for all of them, the smallest bound on the box parameters and the intersection
+  -- of the neighbourhoods.
+  set L := L₁ + Lₛ + Lₑ
+  have hL : 0 ≤ L := by positivity
   have hL₁L : L₁ ≤ L := by linarith
-  have hLₛL : ∀ hbs : bs = false, Lₛ hbs ≤ L := fun hbs ↦ by
-    have h : (if h : bs = false then Lₛ h else 0) = Lₛ hbs := by simp [hbs]
-    linarith
-  have hLₑL : ∀ hbe : be = false, Lₑ hbe ≤ L := fun hbe ↦ by
-    have h : (if h : be = false then Lₑ h else 0) = Lₑ hbe := by simp [hbe]
-    linarith
-  have hL : 0 ≤ L := hL₁.trans hL₁L
-  -- The smallest bound on the box parameters and the intersection of the neighbourhoods.
-  set aₗ := if hbs : bs = false then aₛ hbs else 1
-  set aᵣ := if hbe : be = false then aₑ hbe else 1
-  have haₗ : 0 < aₗ := by
-    simp only [aₗ]
-    split_ifs with hbs
-    exacts [haₛ hbs, one_pos]
-  have haᵣ : 0 < aᵣ := by
-    simp only [aᵣ]
-    split_ifs with hbe
-    exacts [haₑ hbe, one_pos]
-  set Nₗ := if hbs : bs = false then Nₛ hbs else univ
-  set Nᵣ := if hbe : be = false then Nₑ hbe else univ
-  have hNₗ : Nₗ ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2 := by
-    simp only [Nₗ]
-    split_ifs with hbs
-    exacts [hNₛ hbs, univ_mem]
-  have hNᵣ : Nᵣ ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2 := by
-    simp only [Nᵣ]
-    split_ifs with hbe
-    exacts [hNₑ hbe, univ_mem]
-  have h₂ : min a₂ (min aₗ aᵣ) ≤ a₂ := min_le_left _ _
-  have hₛ : ∀ hbs : bs = false, min a₂ (min aₗ aᵣ) ≤ aₛ hbs := fun hbs ↦ by
-    have h : min a₂ (min aₗ aᵣ) ≤ aₗ := (min_le_right _ _).trans (min_le_left _ _)
-    simpa only [aₗ, hbs, dite_true] using h
-  have hₑ : ∀ hbe : be = false, min a₂ (min aₗ aᵣ) ≤ aₑ hbe := fun hbe ↦ by
-    have h : min a₂ (min aₗ aᵣ) ≤ aᵣ := (min_le_right _ _).trans (min_le_right _ _)
-    simpa only [aᵣ, hbe, dite_true] using h
-  have nₛ : ∀ hbs : bs = false, N₂ ∩ (Nₗ ∩ Nᵣ) ⊆ Nₛ hbs := fun hbs p hp ↦ by
-    simpa only [Nₗ, hbs, dite_true] using hp.2.1
-  have nₑ : ∀ hbe : be = false, N₂ ∩ (Nₗ ∩ Nᵣ) ⊆ Nₑ hbe := fun hbe p hp ↦ by
-    simpa only [Nᵣ, hbe, dite_true] using hp.2.2
-  refine ⟨L, hL, min a₂ (min aₗ aᵣ), by positivity, N₂ ∩ (Nₗ ∩ Nᵣ),
-    inter_mem hN₂ (inter_mem hNₗ hNᵣ), fun q q' hqτ hqN hq'τ hq'N c hc hcₛ hcₑ m hm ↦ ⟨?_, ?_⟩⟩
+  have hLₛL : Lₛ ≤ L := by linarith
+  have hLₑL : Lₑ ≤ L := by linarith
+  set a₁ := min a₂ (min aₛ aₑ)
+  have h₂ : a₁ ≤ a₂ := min_le_left _ _
+  have hₛ : a₁ ≤ aₛ := (min_le_right _ _).trans (min_le_left _ _)
+  have hₑ : a₁ ≤ aₑ := (min_le_right _ _).trans (min_le_right _ _)
+  refine ⟨L, hL, a₁, lt_min ha₂ (lt_min haₛ haₑ), N₂ ∩ (Nₛ ∩ Nₑ),
+    inter_mem hN₂ (inter_mem hNₛ hNₑ), fun q q' hqτ hqN hq'τ hq'N c hc hcₛ hcₑ m hm ↦ ⟨?_, ?_⟩⟩
   · -- The stable reading of the entrance point, against the level before the box.
     obtain ⟨_ | j, hjn⟩ := m
     · have hbs : bs = false := by
         simp only [mem_Ico] at hm
         exact Bool.toNat_eq_zero.1 (by omega)
-      exact (hfreeₛ hbs q q' (fun l ↦ (hqτ l).trans (hₛ hbs)) (nₛ hbs hqN)
-        (fun l ↦ (hq'τ l).trans (hₛ hbs)) (nₛ hbs hq'N)).trans
-        (mul_le_mul (hLₛL hbs) (hcₛ hbs) (norm_nonneg _) hL)
+      exact (hfreeₛ hbs q q' (fun l ↦ (hqτ l).trans hₛ) hqN.2.1 (fun l ↦ (hq'τ l).trans hₛ)
+        hq'N.2.1).trans (mul_le_mul hLₛL (hcₛ hbs) (norm_nonneg _) hL)
     · exact (hfree q q' (fun l ↦ (hqτ l).trans h₂) hqN.1 (fun l ↦ (hq'τ l).trans h₂)
         hq'N.1 j (by omega)).2.trans (mul_le_mul hL₁L (hc j (by omega)) (norm_nonneg _) hL)
   · -- The unstable reading of the exit point, against the level after the box.
@@ -573,9 +542,8 @@ private theorem exists_forall_norm_readStable_entrance_sub_le_and_readUnstable_e
         simp only [mem_Ico] at hm
         exact Bool.toNat_eq_zero.1 (by omega)
       obtain rfl : m = Fin.last n := Fin.ext (by simp only [Fin.val_last]; omega)
-      exact (hfreeₑ hbe q q' (fun l ↦ (hqτ l).trans (hₑ hbe)) (nₑ hbe hqN)
-        (fun l ↦ (hq'τ l).trans (hₑ hbe)) (nₑ hbe hq'N)).trans
-        (mul_le_mul (hLₑL hbe) (hcₑ hbe) (norm_nonneg _) hL)
+      exact (hfreeₑ hbe q q' (fun l ↦ (hqτ l).trans hₑ) hqN.2.2 (fun l ↦ (hq'τ l).trans hₑ)
+        hq'N.2.2).trans (mul_le_mul hLₑL (hcₑ hbe) (norm_nonneg _) hL)
 
 /-- A step of `BoxChainData.IsGluingTower.exists_forall_norm_levelNormalCoords_sub_le`: in its
 setting, the other two readings of every box, the unstable reading of the entrance point and the
@@ -707,9 +675,11 @@ private theorem exists_forall_norm_readUnstable_entrance_sub_le_and_readStable_e
       (le_add_of_nonneg_left (norm_nonneg _)).trans (h.trans hθc)⟩
   · -- A fixed parameter: the two readings vanish.
     obtain ⟨h₁, h₂⟩ :=
-      ht.readUnstable_entrance_eq_zero_and_readStable_exit_eq_zero_of_notMem_Ico hΓ hS₀ he hm q
+      ht.readUnstable_entrance_eq_zero_and_readStable_exit_eq_zero hΓ hS₀ he q
+        (Fin.padEnds_apply_of_notMem_Ico _ hm)
     obtain ⟨h₁', h₂'⟩ :=
-      ht.readUnstable_entrance_eq_zero_and_readStable_exit_eq_zero_of_notMem_Ico hΓ hS₀ he hm q'
+      ht.readUnstable_entrance_eq_zero_and_readStable_exit_eq_zero hΓ hS₀ he q'
+        (Fin.padEnds_apply_of_notMem_Ico _ hm)
     simp only [h₁, h₁', h₂, h₂', sub_self, norm_zero]
     exact ⟨by positivity, by positivity⟩
 
@@ -859,70 +829,41 @@ theorem exists_forall_norm_levelNormalCoords_sub_le
   obtain ⟨a₂, ha₂, N₂, hN₂, hread⟩ :=
     exists_forall_norm_readUnstable_entrance_sub_le_and_readStable_exit_sub_le ht hg hΓ hS₀ hΦ
       hcrit hb he hec hlv hℓH hℓ0 hℓ hv hPk hi hq₀τ hq₀ hfirst hlast hest hε
-  -- Near `q₀`, the normal coordinates are readings of exit and entrance points.
-  obtain ⟨a₃, ha₃, N₃, hN₃, hchain⟩ := ht.exists_forall_levelNormalCoord_chainLevelPoints_eq hΦ
-    hcrit he hec hlv hℓH hℓ0 hℓ hv hPk hi hq₀τ hq₀
-  choose aₛ haₛ Nₛ hNₛ hchainₛ using fun hbs : bs = false ↦
-    ht.exists_forall_firstLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec (hfirst hbs).1
-      (hfirst hbs).2.2.1 (hfirst hbs).2.2.2.1 (hfirst hbs).2.2.2.2.1 hq₀τ
-      (hfirst hbs).2.2.2.2.2.1 (hfirst hbs).2.2.2.2.2.2
-  choose aₑ haₑ Nₑ hNₑ hchainₑ using fun hbe : be = false ↦
-    ht.exists_forall_lastLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec (hlast hbe).1
-      (hlast hbe).2.2.1 (hlast hbe).2.2.2.1 (hlast hbe).2.2.2.2.1 hq₀τ
-      (hlast hbe).2.2.2.2.2.1 (hlast hbe).2.2.2.2.2.2
-  -- The smallest bound on the box parameters and the intersection of the neighbourhoods.
-  set aₗ := if hbs : bs = false then aₛ hbs else 1
-  set aᵣ := if hbe : be = false then aₑ hbe else 1
-  have haₗ : 0 < aₗ := by
-    simp only [aₗ]
-    split_ifs with hbs
-    exacts [haₛ hbs, one_pos]
-  have haᵣ : 0 < aᵣ := by
-    simp only [aᵣ]
-    split_ifs with hbe
-    exacts [haₑ hbe, one_pos]
-  set Nₗ := if hbs : bs = false then Nₛ hbs else univ
-  set Nᵣ := if hbe : be = false then Nₑ hbe else univ
-  have hNₗ : Nₗ ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2 := by
-    simp only [Nₗ]
-    split_ifs with hbs
-    exacts [hNₛ hbs, univ_mem]
-  have hNᵣ : Nᵣ ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2 := by
-    simp only [Nᵣ]
-    split_ifs with hbe
-    exacts [hNₑ hbe, univ_mem]
-  set a₁ := min (min a₂ a₃) (min aₗ aᵣ)
-  have hₛ : ∀ hbs : bs = false, a₁ ≤ aₛ hbs := fun hbs ↦ by
-    have h : a₁ ≤ aₗ := (min_le_right _ _).trans (min_le_left _ _)
-    simpa only [aₗ, hbs, dite_true] using h
-  have hₑ : ∀ hbe : be = false, a₁ ≤ aₑ hbe := fun hbe ↦ by
-    have h : a₁ ≤ aᵣ := (min_le_right _ _).trans (min_le_right _ _)
-    simpa only [aᵣ, hbe, dite_true] using h
-  have nₛ : ∀ hbs : bs = false, (N₂ ∩ N₃) ∩ (Nₗ ∩ Nᵣ) ⊆ Nₛ hbs := fun hbs p hp ↦ by
-    simpa only [Nₗ, hbs, dite_true] using hp.2.1
-  have nₑ : ∀ hbe : be = false, (N₂ ∩ N₃) ∩ (Nₗ ∩ Nᵣ) ⊆ Nₑ hbe := fun hbe p hp ↦ by
-    simpa only [Nᵣ, hbe, dite_true] using hp.2.2
-  refine ⟨a₁, by positivity, (N₂ ∩ N₃) ∩ (Nₗ ∩ Nᵣ),
-    inter_mem (inter_mem hN₂ hN₃) (inter_mem hNₗ hNᵣ),
+  -- Near `q₀`, the normal coordinates at every level are readings of exit and entrance points.
+  have hev := (eventually_all.2 fun j : Fin n ↦
+    ht.eventually_levelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec (hlv j j.isLt) j.isLt
+      (hℓH j j.isLt) (hℓ0 j j.isLt) (hℓ j j.isLt) (hv j j.isLt) (hPk j j.isLt) (hi j j.isLt)
+      (hq₀ j j.isLt)).and <|
+    (eventually_imp_distrib_left.2 fun hbs ↦
+      ht.eventually_firstLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec (hfirst hbs).1
+        (hfirst hbs).2.2.1 (hfirst hbs).2.2.2.1 (hfirst hbs).2.2.2.2.1 (hfirst hbs).2.2.2.2.2.1
+        (hfirst hbs).2.2.2.2.2.2).and <|
+    eventually_imp_distrib_left.2 fun hbe ↦
+      ht.eventually_lastLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec (hlast hbe).1
+        (hlast hbe).2.2.1 (hlast hbe).2.2.2.1 (hlast hbe).2.2.2.2.1 (hlast hbe).2.2.2.2.2.1
+        (hlast hbe).2.2.2.2.2.2
+  obtain ⟨a₃, ha₃, N₃, hN₃, hchain⟩ :=
+    hev.exists_forall_le_of_nhds_subtype (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
+  refine ⟨min a₂ a₃, lt_min ha₂ ha₃, N₂ ∩ N₃, inter_mem hN₂ hN₃,
     fun q q' hqq' hqτ hqN hq'N c hc hcₛ hcₑ ↦ ?_⟩
-  have hq'τ : ∀ l, (q' : (Fin k → ℝ) × Y × (D.B n).unstable).1 l ≤ a₁ := fun l ↦ hqq' ▸ hqτ l
-  have h₃ : a₁ ≤ a₃ := (min_le_left _ _).trans (min_le_right _ _)
-  have key := hread q q' hqq' (fun l ↦ (hqτ l).trans ((min_le_left _ _).trans (min_le_left _ _)))
-    hqN.1.1 hq'N.1.1 c hc hcₛ hcₑ
+  have hq₃ := hchain q (fun l ↦ (hqτ l).trans (min_le_right _ _)) hqN.2
+  have hq'₃ := hchain q' (fun l ↦ hqq' ▸ (hqτ l).trans (min_le_right _ _)) hq'N.2
+  have key := hread q q' hqq' (fun l ↦ (hqτ l).trans (min_le_left _ _)) hqN.1 hq'N.1 c hc hcₛ
+    hcₑ
   have hc0 : 0 ≤ ε * c := (norm_nonneg _).trans (key 0).1
   -- Near `q₀`, the normal coordinates are these readings and `0`.
   refine ⟨fun j hj ↦ ?_, fun hbs ↦ ?_, fun hbe ↦ ?_⟩
-  · obtain ⟨-, -, hNq⟩ := hchain q (fun l ↦ (hqτ l).trans h₃) hqN.1.2 j hj
-    obtain ⟨-, -, hNq'⟩ := hchain q' (fun l ↦ (hq'τ l).trans h₃) hq'N.1.2 j hj
+  · obtain ⟨-, -, hNq⟩ := hq₃.1 ⟨j, hj⟩
+    obtain ⟨-, -, hNq'⟩ := hq'₃.1 ⟨j, hj⟩
     rw [hNq, hNq', Prod.mk_sub_mk, Prod.mk_sub_mk, sub_zero, Prod.norm_def, Prod.norm_def,
       norm_zero]
     exact max_le (max_le (key ⟨j, by omega⟩).2 (key ⟨j + 1, by omega⟩).1) hc0
-  · obtain ⟨-, hNq⟩ := hchainₛ hbs q (fun l ↦ (hqτ l).trans (hₛ hbs)) (nₛ hbs hqN)
-    obtain ⟨-, hNq'⟩ := hchainₛ hbs q' (fun l ↦ (hq'τ l).trans (hₛ hbs)) (nₛ hbs hq'N)
+  · obtain ⟨-, hNq⟩ := hq₃.2.1 hbs
+    obtain ⟨-, hNq'⟩ := hq'₃.2.1 hbs
     rw [hNq, hNq', Prod.mk_sub_mk, sub_zero, Prod.norm_def, norm_zero]
     exact max_le (key 0).1 hc0
-  · obtain ⟨-, hNq⟩ := hchainₑ hbe q (fun l ↦ (hqτ l).trans (hₑ hbe)) (nₑ hbe hqN)
-    obtain ⟨-, hNq'⟩ := hchainₑ hbe q' (fun l ↦ (hq'τ l).trans (hₑ hbe)) (nₑ hbe hq'N)
+  · obtain ⟨-, hNq⟩ := hq₃.2.2 hbe
+    obtain ⟨-, hNq'⟩ := hq'₃.2.2 hbe
     rw [hNq, hNq', Prod.mk_sub_mk, sub_zero, Prod.norm_def, norm_zero]
     exact max_le (key (Fin.last n)).2 hc0
 
