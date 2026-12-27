@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Topology.Homotopy.Homotopic.Homotopy
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
-import Mathlib.Analysis.Convex.Contractible
+import TauCeti.Topology.UnitInterval.Contractible
 
 /-!
 # A square of homotopies
@@ -20,10 +20,10 @@ coordinate fixed at `0` and at `1`, it gives two homotopies `C₀` from `f₀` t
 around the other three sides of the square.
 
 The proof composes `K` with a homotopy of paths in the square `I × I`, from its left side to the
-path along its three other sides. Such a homotopy exists since `I × I` is convex, hence
-contractible and simply connected (Mathlib's `Convex.contractibleSpace` and
-`SimplyConnectedSpace.paths_homotopic`). This is the free version, with a parameter in `X`, of the
-fact that a square in a space commutes in its fundamental groupoid.
+path along its three other sides. Such a homotopy exists since `I` is contractible (Tau
+Ceti's instance `unitInterval.contractibleSpace`), so that `I × I` is simply connected
+(Mathlib's `SimplyConnectedSpace.paths_homotopic`). This is the free version, with a parameter
+in `X`, of the fact that a square in a space commutes in its fundamental groupoid.
 
 ## Main results
 
@@ -54,7 +54,6 @@ theorem homotopic_trans_trans_symm_of_continuous {F : Homotopy f₀ f₁} {F' : 
     (hF : ∀ t x, K (0, t, x) = F (t, x)) (hF' : ∀ t x, K (1, t, x) = F' (t, x))
     (hC₀ : ∀ r x, K (r, 0, x) = C₀ (r, x)) (hC₁ : ∀ r x, K (r, 1, x) = C₁ (r, x)) :
     F.Homotopic (C₀.trans (F'.trans C₁.symm)) := by
-  have : ContractibleSpace I := (convex_Icc (0 : ℝ) 1).contractibleSpace ⟨0, by simp⟩
   obtain ⟨Φ⟩ := SimplyConnectedSpace.paths_homotopic
     ((Path.refl (0 : I)).prod Path.id) threeSides
   refine Homotopic.of_continuous (fun p ↦ K ((Φ (p.2.1, p.1)).1, (Φ (p.2.1, p.1)).2, p.2.2))

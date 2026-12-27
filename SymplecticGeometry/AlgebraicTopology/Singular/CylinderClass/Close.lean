@@ -34,6 +34,8 @@ a square whose sides are `w`, `w'` and the cylinders along the connecting paths 
 So `w` is homotopic relative to its ends to the path around the three other sides
 (`ContinuousMap.Homotopy.homotopic_trans_trans_symm_of_continuous`), and its class is the class
 from `a` to `x`, then the class of `w'`, then the reverse of the class from `b` to `y`.
+When `a = x` and `b = y`, the two outer classes are trivial, and the file proves the case of
+equal ends, `SymplecticGeometry.CylinderClass.mk_eq_mk_of_isEquiconnecting`, this way.
 
 ## Main results
 
@@ -58,18 +60,6 @@ namespace SymplecticGeometry
 namespace CylinderClass
 
 variable {X : Type} [TopologicalSpace X] {x y : C(AddCircle (1 : ℝ), X)}
-
-/-- Two cylinders from `x` to `y` whose pairs of values `(w p, w' p)` all lie in the domain `W` of
-an equiconnecting map have one class: the connecting paths give a homotopy between them that is
-fixed on their common ends. -/
-theorem mk_eq_mk_of_isEquiconnecting {W : Set (X × X)} {l : X × X → I → X}
-    (h : TauCeti.IsEquiconnecting W l) {w w' : ContinuousMap.Homotopy x y}
-    (hww' : ∀ p, (w p, w' p) ∈ W) : mk w = mk w' := by
-  refine mk_eq_mk_of_homotopic <| ContinuousMap.Homotopy.homotopic_def.2 <|
-    (h.homotopicRel hww').mono ?_
-  rintro ⟨t, z⟩ ⟨ht, -⟩
-  rcases ht with rfl | rfl <;> simp
-
 
 /-! ### The class along the connecting paths between close loops -/
 
@@ -116,6 +106,17 @@ theorem mk_eq_ofEquiconnecting_trans {W : Set (X × X)} {l : X × X → I → X}
       (h.continuous_comp (by fun_prop) (by fun_prop) (by fun_prop) fun q ↦ hww' _)
       (fun t θ ↦ h.apply_zero _ (hww' _)) (fun t θ ↦ h.apply_one _ (hww' _))
       (fun r θ ↦ ?_) (fun r θ ↦ ?_) <;> simp
+
+/-- Two cylinders from `x` to `y` whose pairs of values `(w p, w' p)` all lie in the domain `W` of
+an equiconnecting map have one class. This is the case of equal ends of
+`SymplecticGeometry.CylinderClass.mk_eq_ofEquiconnecting_trans`, where both classes along the
+connecting paths are trivial. -/
+theorem mk_eq_mk_of_isEquiconnecting {W : Set (X × X)} {l : X × X → I → X}
+    (h : TauCeti.IsEquiconnecting W l) {w w' : ContinuousMap.Homotopy x y}
+    (hww' : ∀ p, (w p, w' p) ∈ W) : mk w = mk w' := by
+  simpa using mk_eq_ofEquiconnecting_trans h w w' hww' (fun _ ↦ h.mk_self_mem _)
+    (fun _ ↦ h.mk_self_mem _)
+
 variable [CompactSpace X] [TauCeti.LocallyEquiconnectedSpace X] {F : Type*} [MetricSpace F]
   {e : X → F}
 
