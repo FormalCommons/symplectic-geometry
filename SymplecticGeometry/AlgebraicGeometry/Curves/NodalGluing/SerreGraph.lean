@@ -16,8 +16,9 @@ that Tau Ceti's file `TauCeti/AlgebraicGeometry/Curves/NodalGluing/SerreGraph.le
 have yet: the target of a half-edge (`TauCeti.NodalGluing.serreGraph_tgt`), beside Tau Ceti's
 `TauCeti.NodalGluing.serreGraph_src`; the node of the reverse of a half-edge
 (`TauCeti.NodalGluing.serreGraph_rev_fst`), so that the half-edges over a set of nodes are closed
-under reversal (`TauCeti.NodalGluing.rev_mem_setOf_fst_mem`), and the fact that two
-half-edges over the same node are equal or reverses of each other
+under reversal (`TauCeti.NodalGluing.rev_mem_setOf_fst_mem`); the component of the special point
+of a branch as the source of its half-edge (`TauCeti.NodalGluing.Marking.fst_specialPoint_inl`);
+the fact that two half-edges over the same node are equal or reverses of each other
 (`TauCeti.NodalGluing.serreGraph_eq_or_eq_rev_of_fst_eq`); the two ends of a half-edge `(f, b)`
 as the components `d.fst f` and `d.snd f` of its node
 (`TauCeti.NodalGluing.serreGraph_src_false` and its three siblings), stated as Tau Ceti's
@@ -53,6 +54,11 @@ theorem rev_mem_setOf_fst_mem (S : Set Flag) :
     ∀ e ∈ {e : (serreGraph d).E | e.1 ∈ S},
       (serreGraph d).rev e ∈ {e : (serreGraph d).E | e.1 ∈ S} :=
   fun e he ↦ by rwa [Set.mem_ofPred_eq, serreGraph_rev_fst]
+
+/-- The special point of a branch `e` lies on the source of `e` in the Serre graph. -/
+theorem Marking.fst_specialPoint_inl {L : Type*} (m : Marking d L) (e : (serreGraph d).E) :
+    (m.specialPoint (.inl e)).1 = (serreGraph d).src e :=
+  (congrArg Sigma.fst (m.specialPoint_inl e)).trans (serreGraph_src e).symm
 
 /-- Two half-edges of the Serre graph over the same node are equal or reverses of each other. -/
 theorem serreGraph_eq_or_eq_rev_of_fst_eq {e e' : (serreGraph d).E} (h : e.1 = e'.1) :
