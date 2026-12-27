@@ -80,6 +80,8 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 * `SymplecticGeometry.MFSet.intChainComplexD`: the differential of the complex of chains over `ℤ`,
   between any two degrees.
 * `SymplecticGeometry.MFSet.intChainComplex`: the complex of `ℤ`-modules of chains.
+* `SymplecticGeometry.MFSet.intChainComplexHom`: the map of complexes of chains over `ℤ` given by
+  linear maps of chains that commute with the differentials.
 * `SymplecticGeometry.MFSet.chains`: the complex of chains with coefficients in a commutative
   ring `R`.
 * `SymplecticGeometry.MFSet.chainsLof`: the inclusion over `R` of the summand of a generator.
@@ -780,6 +782,33 @@ theorem intChainComplex_X (n : ℕ) :
 theorem intChainComplex_d (n : ℕ) :
     (Y.intChainComplex X).d (n + 1) n = ModuleCat.ofHom (Y.intDifferential X n) :=
   intChainComplexD_succ n
+
+section Hom
+
+variable {Z : MFSet.{u}} {X' : Type v} [TopologicalSpace X']
+
+/-- The map of complexes of chains over `ℤ` given in each degree `n` by a linear map
+`φ n : Y.intChains X n →ₗ[ℤ] Z.intChains X' n` that commutes with the differentials
+`SymplecticGeometry.MFSet.intDifferential`. Its body is exposed, so that the maps of complexes
+defined with it, and their base change to a ring `R`, are `ModuleCat.ofHom (φ n)` in degree `n` by
+definition in other files too. -/
+@[expose]
+def intChainComplexHom (φ : ∀ n, Y.intChains X n →ₗ[ℤ] Z.intChains X' n)
+    (hφ : ∀ n, Z.intDifferential X' n ∘ₗ φ (n + 1) = φ n ∘ₗ Y.intDifferential X n) :
+    Y.intChainComplex X ⟶ Z.intChainComplex X' :=
+  ChainComplex.ofHom (fun n => ModuleCat.ofHom (φ n)) fun n => by
+    rw [intChainComplex_d, intChainComplex_d, ← ModuleCat.ofHom_comp, ← ModuleCat.ofHom_comp,
+      hφ]
+
+/-- The map of complexes `SymplecticGeometry.MFSet.intChainComplexHom` is, in degree `n`, the
+linear map `φ n`. -/
+@[simp]
+theorem intChainComplexHom_f (φ : ∀ n, Y.intChains X n →ₗ[ℤ] Z.intChains X' n)
+    (hφ : ∀ n, Z.intDifferential X' n ∘ₗ φ (n + 1) = φ n ∘ₗ Y.intDifferential X n) (n : ℕ) :
+    (intChainComplexHom φ hφ).f n = ModuleCat.ofHom (φ n) :=
+  (rfl)
+
+end Hom
 
 /-- The differential of the complex of chains on the summand of a generator `g`: the sum, over the
 strata `s` of codimension one of its cell, of the inclusions of the summands of the faces of `g`

@@ -191,18 +191,14 @@ variable {X' X'' : Type v} [TopologicalSpace X'] [TopologicalSpace X'']
 variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by a continuous map `f : X → X'`. -/
 def intChainComplexMap (f : C(X, X')) : Y.intChainComplex X ⟶ Y.intChainComplex X' :=
-  ChainComplex.ofHom (fun n => ModuleCat.ofHom (Y.intChainsMap f n)) fun n => by
-    rw [intChainComplex_d, intChainComplex_d]
-    exact (ModuleCat.ofHom_comp _ _).symm.trans <|
-      (congrArg ModuleCat.ofHom (intDifferential_comp_intChainsMap f n)).trans
-        (ModuleCat.ofHom_comp _ _)
+  intChainComplexHom (Y.intChainsMap f) (intDifferential_comp_intChainsMap f)
 
 /-- The map of complexes of chains over `ℤ` induced by `f` is, in degree `n`,
 `SymplecticGeometry.MFSet.intChainsMap`. -/
 @[simp]
 theorem intChainComplexMap_f (f : C(X, X')) (n : ℕ) :
     (Y.intChainComplexMap f).f n = ModuleCat.ofHom (Y.intChainsMap f n) :=
-  (rfl)
+  intChainComplexHom_f _ _ n
 
 variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by the identity is the identity. -/

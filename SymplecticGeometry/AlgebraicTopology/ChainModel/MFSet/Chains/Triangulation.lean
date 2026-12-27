@@ -334,18 +334,14 @@ variable (X) in
 triangulation, to the standard simplicial MF-set: in degree `n`, `intChainsToSimplicial`. -/
 def intChainComplexToSimplicial (hτ : τ.IsOrdered) :
     Y.intChainComplex X ⟶ simplicial.{u}.intChainComplex X :=
-  ChainComplex.ofHom (fun n => ModuleCat.ofHom (τ.intChainsToSimplicial n)) fun n => by
-    rw [intChainComplex_d, intChainComplex_d]
-    exact (ModuleCat.ofHom_comp _ _).symm.trans <|
-      (congrArg ModuleCat.ofHom (τ.intDifferential_comp_intChainsToSimplicial hτ n)).trans
-        (ModuleCat.ofHom_comp _ _)
+  intChainComplexHom τ.intChainsToSimplicial (τ.intDifferential_comp_intChainsToSimplicial hτ)
 
 /-- The map of complexes `intChainComplexToSimplicial` is, in degree `n`,
 `intChainsToSimplicial`. -/
 @[simp]
 theorem intChainComplexToSimplicial_f (hτ : τ.IsOrdered) (n : ℕ) :
     (τ.intChainComplexToSimplicial X hτ).f n = ModuleCat.ofHom (τ.intChainsToSimplicial n) :=
-  (rfl)
+  intChainComplexHom_f _ _ n
 
 variable (R : Type w) [CommRing R]
 
