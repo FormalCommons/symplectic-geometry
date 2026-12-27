@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.CylinderClass
@@ -175,13 +176,13 @@ structure and orientation of the Riemann sphere. -/
 def sphereEnergy {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) : ℝ :=
   ω.energy (σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
       (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1))
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    OnePoint.almostComplexStructure
     (complexCurveOrientation ℂ (OnePoint ℂ)) (x.sphereMap hv)
 
 theorem sphereEnergy_def {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
     x.sphereEnergy hv = ω.energy (σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1))
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      OnePoint.almostComplexStructure
       (complexCurveOrientation ℂ (OnePoint ℂ)) (x.sphereMap hv) :=
   (rfl)
 

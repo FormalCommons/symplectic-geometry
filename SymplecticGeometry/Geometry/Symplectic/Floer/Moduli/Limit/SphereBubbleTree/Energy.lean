@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Basic
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
@@ -124,7 +125,7 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
     (hp : Tendsto p atTop (𝓝 p₀))
     {w : ℕ → OnePoint ℂ → M} (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
     (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (φ (p k))) (w k))
+      OnePoint.almostComplexStructure (σ.J (φ (p k))) (w k))
     {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
     {V : Set (ℝ × ℝ)} (hV : IsOpen V) {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
     (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z))
@@ -201,7 +202,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_and_eq_sum_energy_on
     {b : ℕ → orderPolytope (Fin n)} {b₀ : orderPolytope (Fin n)} (hb : Tendsto b atTop (𝓝 b₀))
     {w : ℕ → OnePoint ℂ → M} (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
     (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
+      OnePoint.almostComplexStructure (σ.J (b k)) (w k))
     {V V' : Set (ℝ × ℝ)} (hV : IsOpen V) (hV' : IsOpen V') {Z Z' : Finset (ℝ × ℝ)}
     {v v' : ℝ × ℝ → M} {m m' : ℝ × ℝ → ℝ}
     (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z))
@@ -239,7 +240,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_and_eq_sum_energy_on
   replace hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U := hφ.of_le (by simp)
   obtain ⟨p, p₀, ψ₀, hpC, hφp, -, hψ₀, hp₀, -⟩ := hφC b
   have hhol' (k : ℕ) : IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (φ (p (ψ₀ k))))
+      OnePoint.almostComplexStructure (σ.J (φ (p (ψ₀ k))))
       (w (ψ₀ k)) := by
     rw [hφp]
     exact hhol _
@@ -297,8 +298,8 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_and_eq_sum_energy_sp
     {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)} {v : ∀ k, (x k).domain.V}
     (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
     {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
-    (hg : ∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g k))
+    (hg : ∀ k, IsPseudoholomorphic OnePoint.almostComplexStructure
+      OnePoint.almostComplexStructure (g k))
     {b₀ : orderPolytope (Fin n)}
     (hb : Tendsto (fun k ↦ ((x k).flowLine ((x k).domain.attachedIndex (v k))).curve
       (OnePoint.cylinderCoord ((x k).domain.attachmentPoint (v k))).1) atTop (𝓝 b₀))

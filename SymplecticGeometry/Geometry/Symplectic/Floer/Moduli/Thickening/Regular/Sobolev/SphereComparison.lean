@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereFiniteTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereStructureSplit
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Linearization
@@ -162,7 +163,7 @@ Riemann sphere at `z` and for `J_a` at `x.u (spherePoint ha z)`. -/
 theorem isComplexAntilinear_sphereSplittingTerm (z : OnePoint ℂ)
     (Q : x.FiniteDirections) :
     IsComplexAntilinear
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+      (OnePoint.almostComplexStructure.almostComplexStructureAt
         z).toLinearMap
       ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
@@ -243,7 +244,7 @@ of the frozen term `x.sphereFrozenTerm ha x.e`, for the structure `J_a`, is a re
 operator on `J_a.pullbackComplexStructure f`, with model fibre `G`. -/
 theorem isRealCauchyRiemannOperator_sphereFrozenTerm
     {f : C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯} (hf : ∀ y, f y = x.u (x.domain.spherePoint ha y)) :
-    IsRealCauchyRiemannOperator G (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    IsRealCauchyRiemannOperator G OnePoint.almostComplexStructure
       (inhomogeneousLinearizedCauchyRiemannOperator f
         (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
@@ -302,7 +303,7 @@ theorem isZeroOneForm_sphereSplittingForm
     {f : C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯} (hf : ∀ y, f y = x.u (x.domain.spherePoint ha y))
     (Q : x.FiniteDirections)
     (y : OnePoint ℂ) :
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).IsZeroOneForm
+    OnePoint.almostComplexStructure.IsZeroOneForm
       (x.sphereSplittingForm w G hf Q y) :=
   (SmoothAlmostComplexStructure.isZeroOneForm_pullbackFormSectionₗ_apply_iff _ Q y).2
     (hf y ▸ x.isComplexAntilinear_sphereSplittingTerm w ha y Q)

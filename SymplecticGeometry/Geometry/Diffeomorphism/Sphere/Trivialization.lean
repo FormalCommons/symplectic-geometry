@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Uniformization
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import TauCeti.Topology.Homotopy.HurewiczFibration.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Geometry.Diffeomorphism.Inversion
@@ -208,7 +209,7 @@ theorem exists_continuous_section_homeomorph_prod_mobiusSubgroup :
       (∀ J, complexStructureMap (uniformizingDiffeomorph J) = J) ∧
       (∀ (J : 𝒥) (φ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ((⊤ : ℕ∞) : ℕ∞ω)),
         φ = uniformizingDiffeomorph J ↔
-          (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).pullback φ = J.val ∧
+          OnePoint.almostComplexStructure.pullback φ = J.val ∧
             φ (0 : ℂ) = (0 : ℂ) ∧ φ (1 : ℂ) = (1 : ℂ) ∧ φ ∞ = (∞ : OnePoint ℂ)) ∧
       (∀ (g : mobiusSubgroup) (φ : diffPlus),
         complexStructureMap (Subgroup.inclusion mobiusSubgroup_le_diffPlus g * φ) =

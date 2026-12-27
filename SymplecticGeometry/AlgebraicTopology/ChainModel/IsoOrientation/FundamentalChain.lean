@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedChainFinset
+import SymplecticGeometry.Topology.PL.Triangulation.SingularChain
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-!
@@ -25,14 +26,12 @@ degree `Y.dim t` to the equal degree `X.dim s`.
 
 The homology classes of the two chains already correspond
 (`SymplecticGeometry.PLCell.Iso.orientationEquivSingularHomology_orientationEquiv`); here the
-chains themselves agree. The proof has three steps.
+chains themselves agree. The proof has two steps.
 
-* Composed with the triangulation homeomorphism of `X`, the map `e` is the realization of the
-  simplicial map of `φ` followed by the triangulation homeomorphism of `Y`: this is what it means
-  for `φ` to realize `e`.
-* The realization of a simplicial map strictly increasing on the cells of a chain carries its
-  affine singular chain to the affine singular chain of its image
-  (`TauCeti.singularChains_map_realizationMap_affineSingularChainLinearMap`).
+* A continuous map realized by a map of vertices that is strictly increasing on the cells of a
+  chain carries the singular chain of that chain to the singular chain of its image under the
+  chain map of the vertex map
+  (`OrderedTriangulation.Realizes.singularChains_map_affineSingularChainLinearMap`).
 * The image of the fundamental chain of `z` under the chain map of `φ` is the fundamental chain of
   the transport of `z`. Both are determined by their functions on finite sets of vertices, and
   there the transport moves each face `σ` to `σ.map φ`
@@ -72,20 +71,6 @@ variable {X Y : PLCell.{u}} (e : X ⟶ Y) {φ : X.triangulation.ι ↪ Y.triangu
 
 include hφ
 
-/-- The triangulation homeomorphism of `X` followed by `e` is the realization of the simplicial
-map of `φ` followed by the triangulation homeomorphism of `Y`. -/
-private theorem triangulation_e_comp_eq_realizationMap_comp :
-    TopCat.ofHom X.triangulation.e.toContinuousMap ≫
-        TopCat.ofHom ⟨ConcreteCategory.hom e, map_continuous _⟩ =
-      TopCat.ofHom (vertexSimplicialMap e hφ).realizationMap ≫
-        TopCat.ofHom Y.triangulation.e.toContinuousMap := by
-  ext y
-  refine Y.triangulation.e.symm.injective (Subtype.ext ?_)
-  simp only [TopCat.hom_comp, TopCat.hom_ofHom, ContinuousMap.comp_apply,
-    Homeomorph.coe_toContinuousMap, ContinuousMap.coe_mk, Homeomorph.symm_apply_apply,
-    SimplicialMap.realizationMap_val, coe_vertexSimplicialMap]
-  exact OrderedTriangulation.realizes_iff_forall_realization.mp hφ y
-
 /-- **Isomorphisms of cells carry fundamental singular chains.** Let a map of vertices `φ` realize
 the isomorphism of cells `e`, let `e.idxIso s = t`, and let `φ` be strictly increasing on each
 face of the subcomplex of `s`. Then the map of singular chains of `e` sends the fundamental
@@ -102,18 +87,17 @@ theorem singularChains_map_fundamentalSingularChain {s : X.Idx} {t : Y.Idx}
         (Y.fundamentalSingularChain t (e.orientationEquiv h z)) := by
   have ht : Y.dim t = X.dim s := by rw [← h, dim_idxIso]
   have hsupp : ∀ c ∈ (X.fundamentalChain s z).support,
-      StrictMonoOn (vertexSimplicialMap e hφ) (↑c.val.val : Set X.triangulation.ι) :=
-    fun c hc ↦ by
-      rw [coe_vertexSimplicialMap]
-      exact hmono _ (mem_supportedOn_iff.mp (X.fundamentalChain_mem_supportedOn s z) c hc)
+      StrictMonoOn φ (↑c.val.val : Set X.triangulation.ι) :=
+    fun c hc ↦ hmono _ (mem_supportedOn_iff.mp (X.fundamentalChain_mem_supportedOn s z) c hc)
   -- The chain map of `φ` carries the fundamental chain of `z` to that of its transport.
-  have hchain : map ℤ (vertexSimplicialMap e hφ) (X.dim s) (X.fundamentalChain s z) =
+  have hchain : map ℤ (SimplicialMap.ofMapLE φ hφ.map_le) (X.dim s) (X.fundamentalChain s z) =
       LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain Y.triangulation.K ℤ) ht
         (Y.fundamentalChain t (e.orientationEquiv h z)) := by
     refine toFinsetFinsupp_injective ?_
-    rw [toFinsetFinsupp_map_of_forall_mem_support_strictMonoOn _ _ hsupp,
+    rw [toFinsetFinsupp_map_of_forall_mem_support_strictMonoOn _ _
+        (by simpa only [SimplicialMap.coe_ofMapLE] using hsupp),
       toFinsetFinsupp_fundamentalChain, toFinsetFinsupp_cast, toFinsetFinsupp_fundamentalChain,
-      toFinsetFinsupp_orientationEquiv_apply e hφ hmono h, coe_vertexSimplicialMap]
+      toFinsetFinsupp_orientationEquiv_apply e hφ hmono h, SimplicialMap.coe_ofMapLE]
     congr 1
     funext σ
     exact (Finset.map_eq_image φ σ).symm
@@ -132,29 +116,11 @@ theorem singularChains_map_fundamentalSingularChain {s : X.Idx} {t : Y.Idx}
     rintro m n rfl y
     rw [HomologicalComplex.XIsoOfEq_rfl, CategoryTheory.Iso.refl_hom, ModuleCat.hom_id,
       LinearMap.id_apply, LinearEquiv.cast_refl_apply]
-  -- By `triangulation_e_comp_eq_realizationMap_comp`, the map of singular chains of the
-  -- triangulation homeomorphism of `X` followed by `e` is that of the realization of `φ`
-  -- followed by the triangulation homeomorphism of `Y`.
-  have hmap : ∀ w : ((singularChains (ULift.{u} ℤ)).obj
-      (TopCat.of (Realization X.triangulation.K))).X (X.dim s),
-      (((singularChains (ULift.{u} ℤ)).map
-          (TopCat.ofHom ⟨ConcreteCategory.hom e, map_continuous _⟩)).f (X.dim s)).hom
-        ((((singularChains (ULift.{u} ℤ)).map
-          (TopCat.ofHom X.triangulation.e.toContinuousMap)).f (X.dim s)).hom w) =
-      (((singularChains (ULift.{u} ℤ)).map
-          (TopCat.ofHom Y.triangulation.e.toContinuousMap)).f (X.dim s)).hom
-        ((((singularChains (ULift.{u} ℤ)).map
-          (TopCat.ofHom (vertexSimplicialMap e hφ).realizationMap)).f (X.dim s)).hom w) := by
-    intro w
-    have hw := congrArg (fun g ↦ (((singularChains (ULift.{u} ℤ)).map g).f (X.dim s)).hom w)
-      (triangulation_e_comp_eq_realizationMap_comp e hφ)
-    simpa only [Functor.map_comp, HomologicalComplex.comp_f, ModuleCat.hom_comp,
-      LinearMap.comp_apply] using hw
   rw [fundamentalSingularChain_apply, fundamentalSingularChain_apply, hdeg ht]
-  refine (hmap _).trans ?_
-  rw [singularChains_map_realizationMap_affineSingularChainLinearMap _ _
-      fun c hc ↦ hsupp c (Finsupp.support_mapRange hc),
-    map_mapRange, hchain, ← mapRange_cast]
+  refine (hφ.singularChains_map_affineSingularChainLinearMap
+    (f := ⟨ConcreteCategory.hom e, map_continuous _⟩) _
+    fun c hc ↦ hsupp c (Finsupp.support_mapRange hc)).trans ?_
+  rw [map_mapRange, hchain, ← mapRange_cast]
 
 end Iso
 

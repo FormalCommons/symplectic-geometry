@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeGraft
@@ -265,7 +266,7 @@ structure IsBubbleLevelTreeOf (L : SphereBubbleTreeLimit e δ η x v g) (T : Bub
   contMDiff (a : T.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (u a)
   /-- The spheres are pseudoholomorphic for `σ.J L.b₀`. -/
   isPseudoholomorphic (a : T.ι) :
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    IsPseudoholomorphic OnePoint.almostComplexStructure
       (σ.J L.b₀) (u a)
   /-- The spheres are attached. -/
   isAttached : T.IsAttached u
@@ -275,7 +276,7 @@ structure IsBubbleLevelTreeOf (L : SphereBubbleTreeLimit e δ η x v g) (T : Bub
   /-- The energies of the spheres sum to the energy of the limit sphere plus the masses of the
   bubbling points of both charts. -/
   sum_energy : ∑ a, ω.energy (σ.J L.b₀)
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      OnePoint.almostComplexStructure
       (complexCurveOrientation ℂ (OnePoint ℂ)) (u a) = L.totalEnergy
   /-- Every child of the root is found at a bubbling point of the affine chart in the disc of
   radius `L.r`, or at `1 / z` for a bubbling point `z` of the chart at `∞` in the disc of radius

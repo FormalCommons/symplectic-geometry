@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.AllChildren
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.SimplexPoint
@@ -119,8 +120,8 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
       ∀ ⦃g : ℕ → Fin k → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
       (∀ ν a, g ν a ∞ =
           (flagPoint (x ν).domain.data ((x ν).domain.parentDart (f ν a))).2 ∧
-        IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g ν a)) →
+        IsPseudoholomorphic OnePoint.almostComplexStructure
+          OnePoint.almostComplexStructure (g ν a)) →
       ∀ ⦃δ : ℝ⦄ ⦃η : Fin k → ℝ⦄ (L : ∀ a, SphereBubbleTreeLimit (γx := fun _ ↦ γx)
         (γy := fun _ ↦ γy) (β := fun _ ↦ β) e δ (η a) x (fun ν ↦ f ν a) (fun ν ↦ g ν a)),
       (∀ a, η a < δ₀ (L a).b₀) → (∀ a, (0 : ℝ × ℝ) ∉ (L a).atInfty.Z) →
@@ -212,7 +213,7 @@ theorem sum_isAncestor_sum_energy_eq_sum_totalEnergy {e : M → F} {x : ℕ → 
     {T : Fin k → BubbleLevelTree 0} {u : ∀ d, (T d).ι → OnePoint ℂ → M}
     (hTu : ∀ d, (L d).IsBubbleLevelTreeOf (T d) (u d)) (a : Fin k) :
     ∑ d with IsAncestor p a d, ∑ c, ω.energy (σ.J (L a).b₀)
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) (u d c) =
       ∑ d with IsAncestor p a d, (L d).totalEnergy := by
   refine Finset.sum_congr rfl fun d hd ↦ ?_

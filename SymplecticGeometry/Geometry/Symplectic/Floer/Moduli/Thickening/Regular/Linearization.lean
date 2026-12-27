@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
@@ -272,7 +273,7 @@ def IsRegularAt : Prop :=
       fun y : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
         (⟨x.u (x.domain.spherePoint a.prop y.proj), ζ a y.proj y.snd⟩ : TangentBundle I M)) →
     (∀ a z, IsComplexAntilinear
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+      (OnePoint.almostComplexStructure.almostComplexStructureAt
         z).toLinearMap
       ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).almostComplexStructureAt
@@ -297,7 +298,7 @@ theorem isRegularAt_iff : x.IsRegularAt w ↔
         fun y : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
           (⟨x.u (x.domain.spherePoint a.prop y.proj), ζ a y.proj y.snd⟩ : TangentBundle I M)) →
       (∀ a z, IsComplexAntilinear
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+        (OnePoint.almostComplexStructure.almostComplexStructureAt
           z).toLinearMap
         ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).almostComplexStructureAt

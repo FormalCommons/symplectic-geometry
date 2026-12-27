@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.RelativeHomology
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 
 /-!
 # A relative class giving the germs of a section of the orientation sheaf
@@ -36,6 +37,17 @@ point `z ∈ U` inside a given neighbourhood of `z`
 at a boundary point `z`. Pardon defines the boundary map of orientation sheaves through the
 pair `(M, ∂M)`; on the compact set `K` it is read through the triple `(M, (M ∖ K) ∪ ∂M, M ∖ K)`.
 
+The class propagates the comparison of germs with a class `θ ∈ H_(n+1)(M, P; k)`: if `S ⊆ U` is
+compact, misses `∂M` and `P`, and `H_(n+1)(M, M ∖ S; k)` maps injectively to the local homology
+at a point of `S`, then the germs of `s` at the points of `S` are the restrictions of `θ` as soon
+as this holds at that point
+(`SymplecticGeometry.germ_orientationSheaf_eq_of_injective_localHomologyRestriction`). Both `θ`
+and the class above map to `H_(n+1)(M, M ∖ S; k)`, and their difference vanishes there since it
+vanishes at that point. The injectivity holds at `x` when `S` is the image under the inverse of a
+chart `φ` of a compact set star-convex about `φ x`, by Tau Ceti's
+`TauCeti.isIso_localHomologyRestriction_symm_image`
+(`SymplecticGeometry.germ_orientationSheaf_eq_of_starConvex_symm_image`).
+
 ## Main results
 
 * `SymplecticGeometry.exists_singularHomology_eq_germ_orientationSheaf`: for a compact `K ⊆ U`,
@@ -43,9 +55,17 @@ pair `(M, ∂M)`; on the compact set `K` it is read through the triple `(M, (M �
   `K`.
 * `SymplecticGeometry.exists_isCompact_singularHomology_eq_germ_orientationSheaf`: its form for
   the half-space model, with `K` a compact neighbourhood of a point inside a neighbourhood of it.
+* `SymplecticGeometry.germ_orientationSheaf_eq_of_injective_localHomologyRestriction` and
+  `SymplecticGeometry.germ_orientationSheaf_eq_of_starConvex_symm_image`: along a compact set
+  whose homology maps injectively to the local homology at one of its points, such as a compact
+  set in a chart star-convex about that point, the germs of `s` are the restrictions of a class at
+  every point once they are at that one.
 
 ## References
 
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.3, Lemma 3.27 (classes over a
+  compact set are detected at its points; the propagation here needs only that the restriction
+  to one point is injective, not the lemma itself).
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Definition A.6.2 (the orientation sheaf of a manifold
   with boundary and its boundary map, through the connecting map of the pair `(M, ∂M)`, on a
@@ -136,6 +156,93 @@ theorem exists_singularHomology_eq_germ_orientationSheaf (hE : Module.finrank �
   refine whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ ?_)))
   exact relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap_of_eq (ModuleCat.of k k)
     n hLK hL (Compacts.coeOrderHom_singleton x.val) _
+
+/-- **Germs of a section agree with restrictions of a class along a compact set.** In the
+setting of `exists_singularHomology_eq_germ_orientationSheaf`, let `θ ∈ H_(n+1)(M, P; k)` and let
+`S ⊆ U` be a compact set disjoint from `∂M` and from `P`, and `x ∈ S` an interior point such that
+the restriction `H_(n+1)(M, M ∖ S; k) ⟶ H_(n+1)(M, M ∖ x; k)` is injective. If the germ of `s` at
+`x`, read through `orientationSheafStalkIsoOfMemInterior`, is the image of `θ` in
+`H_(n+1)(M, M ∖ x; k)`, then the same holds at every interior point `y ∈ S`. -/
+theorem germ_orientationSheaf_eq_of_injective_localHomologyRestriction
+    (hE : Module.finrank ℝ E = n + 1)
+    (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) {U : Opens M}
+    (s : (orientationSheaf k M I).presheaf.obj (op U)) {P : Set M}
+    (θ : ↑((TopPair.ofSubset (X := TopCat.of M) P).singularHomology (ModuleCat.of k k) (n + 1)))
+    {S : Set M} (hS : IsCompact S) (hSU : S ⊆ U) (hSB : Disjoint S ((𝓡∂ (n + 1)).boundary M))
+    (hSP : Disjoint S P) {x : I.interior M} (hxS : x.val ∈ S)
+    (hinj : Function.Injective
+      (localHomologyRestriction (ModuleCat.of k k) (singleton_subset_iff.2 hxS) (n + 1)))
+    (hx : ((orientationSheaf k M I).presheaf.germ U x.val (hSU hxS) ≫
+        (orientationSheafStalkIsoOfMemInterior k M I x).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set M)) hE)) s =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
+        (subset_compl_singleton_iff.2 fun h ↦ hSP.notMem_of_mem_left hxS h))
+        (ModuleCat.of k k) (n + 1) θ)
+    {y : I.interior M} (hyS : y.val ∈ S) :
+    ((orientationSheaf k M I).presheaf.germ U y.val (hSU hyS) ≫
+        (orientationSheafStalkIsoOfMemInterior k M I y).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({y.val} : Set M)) hE)) s =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
+        (subset_compl_singleton_iff.2 fun h ↦ hSP.notMem_of_mem_left hyS h))
+        (ModuleCat.of k k) (n + 1) θ := by
+  obtain ⟨α, hα⟩ := exists_singularHomology_eq_germ_orientationSheaf k hE hI s hS hSU
+  have hA : Sᶜ ∪ (𝓡∂ (n + 1)).boundary M ⊆ Sᶜ :=
+    union_subset subset_rfl hSB.symm.subset_compl_right
+  have hP : P ⊆ Sᶜ := hSP.symm.subset_compl_right
+  have hnot {z : M} (hz : z ∈ S) : z ∉ Sᶜ ∪ (𝓡∂ (n + 1)).boundary M := fun h ↦
+    h.elim (fun h ↦ h hz) (fun h ↦ hSB.notMem_of_mem_left hz h)
+  have hd : TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) hA)
+      (ModuleCat.of k k) (n + 1) α =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) hP)
+        (ModuleCat.of k k) (n + 1) θ := by
+    refine hinj ?_
+    rw [singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction_apply,
+      singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction_apply, ← hx]
+    exact (hα x (hSU hxS) (hnot hxS)).symm
+  rw [hα y (hSU hyS) (hnot hyS)]
+  have hy := congrArg (localHomologyRestriction (ModuleCat.of k k)
+    (singleton_subset_iff.2 hyS) (n + 1)) hd
+  rwa [singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction_apply,
+    singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction_apply] at hy
+
+/-- **Germs of a section agree with restrictions of a class along a star-convex set in a
+chart.** In the setting of `exists_singularHomology_eq_germ_orientationSheaf`, let
+`θ ∈ H_(n+1)(M, P; k)`, `φ : M → F` an open partial homeomorphism to a real normed space and
+`L ⊆ φ.target` a compact set whose image `S = φ.symm '' L` lies in `U` and is disjoint from `∂M`
+and from `P`. If `x ∈ S` is an interior point, `L` is star-convex about `φ x`, and the germ of `s`
+at `x`, read through `orientationSheafStalkIsoOfMemInterior`, is the image of `θ` in
+`H_(n+1)(M, M ∖ x; k)`, then the same holds at every interior point `y ∈ S`. -/
+theorem germ_orientationSheaf_eq_of_starConvex_symm_image
+    {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] (hE : Module.finrank ℝ E = n + 1)
+    (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) {U : Opens M}
+    (s : (orientationSheaf k M I).presheaf.obj (op U)) {P : Set M}
+    (θ : ↑((TopPair.ofSubset (X := TopCat.of M) P).singularHomology (ModuleCat.of k k) (n + 1)))
+    (φ : OpenPartialHomeomorph M F) {L : Set F} (hLc : IsCompact L)
+    (hLφ : L ⊆ φ.target) (hSU : φ.symm '' L ⊆ U)
+    (hSB : Disjoint (φ.symm '' L) ((𝓡∂ (n + 1)).boundary M)) (hSP : Disjoint (φ.symm '' L) P)
+    {x : I.interior M} (hxS : x.val ∈ φ.symm '' L) (hL : StarConvex ℝ (φ x.val) L)
+    (hx : ((orientationSheaf k M I).presheaf.germ U x.val (hSU hxS) ≫
+        (orientationSheafStalkIsoOfMemInterior k M I x).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set M)) hE)) s =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
+        (subset_compl_singleton_iff.2 fun h ↦ hSP.notMem_of_mem_left hxS h))
+        (ModuleCat.of k k) (n + 1) θ)
+    {y : I.interior M} (hyS : y.val ∈ φ.symm '' L) :
+    ((orientationSheaf k M I).presheaf.germ U y.val (hSU hyS) ≫
+        (orientationSheafStalkIsoOfMemInterior k M I y).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({y.val} : Set M)) hE)) s =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
+        (subset_compl_singleton_iff.2 fun h ↦ hSP.notMem_of_mem_left hyS h))
+        (ModuleCat.of k k) (n + 1) θ := by
+  have hx' : x.val ∈ φ.source ∧ φ x.val ∈ L := by
+    obtain ⟨w, hwL, hw⟩ := id hxS
+    rw [← hw, φ.right_inv (hLφ hwL)]
+    exact ⟨φ.map_target (hLφ hwL), hwL⟩
+  have := isIso_localHomologyRestriction_symm_image (ModuleCat.of k k) φ hL hLc hLφ hx'.1 hx'.2
+    (n + 1)
+  exact germ_orientationSheaf_eq_of_injective_localHomologyRestriction k hE hI s θ
+    (hLc.image_of_continuousOn (φ.continuousOn_symm.mono hLφ)) hSU hSB hSP hxS
+    ((ModuleCat.mono_iff_injective _).1 inferInstance) hx hyS
 
 end EuclideanHalfSpace
 
