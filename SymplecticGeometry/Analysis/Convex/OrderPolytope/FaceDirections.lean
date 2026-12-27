@@ -22,8 +22,9 @@ on each coordinate where `p` is `0` or `1`, and take equal values on any two coo
 order polytope `TauCeti.orderPolytope ι`, these are the directions of the smallest face of the
 polytope that contains `p`: a curve in the polytope through `p` has its velocity there
 (`HasDerivAt.apply_eq_zero_of_mem_orderPolytope`, `HasDerivAt.apply_eq_apply_of_mem_orderPolytope`).
-For other orders this fails: the face ties only coordinates that are comparable, while
-`faceDirections p` ties any two with equal values.
+For other orders this can fail: the face ties two coordinates of equal value only when a chain
+of coordinates with that value, each comparable to the next, joins them, while `faceDirections p`
+ties any two with equal values. For an antichain and `p` constant in `(0, 1)`, the face is larger.
 
 If every coordinate of `p` lies in `[0, 1]`, such a vector is determined by its values on the
 coordinates of `p` in `(0, 1)`, one value for each distinct value of `p` there, and these values
