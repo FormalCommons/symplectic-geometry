@@ -75,7 +75,8 @@ These are standard facts on manifolds with boundary.
 public section
 
 open Set Metric Topology
-open ContinuousLinearMap (kerToHalfSpace coe_kerToHalfSpace continuous_kerToHalfSpace)
+open ContinuousLinearMap (kerToHalfSpace coe_kerToHalfSpace continuous_kerToHalfSpace
+  kerToHalfSpace_projKerAlong leftInverse_projKerAlong_kerToHalfSpace)
 
 /-! ### Half-balls of a chart to a half-space -/
 
@@ -191,7 +192,7 @@ private theorem kerToHalfSpace_projKerAlong_of_mem {N : Set M}
     kerToHalfSpace (f.projKerAlong v hv (φ.trans (ofSet (ball c r) isOpen_ball) y)) =
       φ.trans (ofSet (ball c r) isOpen_ball) y := by
   rw [trans_ofSet_ball_source] at hy
-  exact ContinuousLinearMap.kerToHalfSpace_projKerAlong hv (by simpa using (hN y hy).1 hyN)
+  exact kerToHalfSpace_projKerAlong hv (by simpa using (hN y hy).1 hyN)
 
 /-- **The boundary trace of a half-ball, as a chart to the hyperplane.** Let
 `φ : M → {x | 0 ≤ f x}` be a chart with `ball c r` in its target, and let `N ⊆ M` be a set whose
@@ -205,7 +206,7 @@ noncomputable def halfBallKerChart (hcφ : ball c r ⊆ φ.target) {N : Set M}
   (φ.trans (ofSet (ball c r) isOpen_ball)).subtypeCoord N ⟨x⟩ kerToHalfSpace
     (fun x ↦ f.projKerAlong v hv x) (symm_kerToHalfSpace_mem hcφ hN)
     (kerToHalfSpace_projKerAlong_of_mem hN hv)
-    (fun z _ ↦ ContinuousLinearMap.leftInverse_projKerAlong_kerToHalfSpace hv z)
+    (fun z _ ↦ leftInverse_projKerAlong_kerToHalfSpace hv z)
     continuous_kerToHalfSpace
     ((f.projKerAlong v hv).continuous.comp continuous_subtypeVal).continuousOn
 
@@ -240,20 +241,19 @@ theorem halfBallKerChart_apply (y : N) :
 /-- On its source, `φ.halfBallKerChart` agrees with `φ`. -/
 theorem coe_halfBallKerChart_apply {y : N} (hy : (y : M) ∈ φ.source ∩ φ ⁻¹' ball c r) :
     (φ.halfBallKerChart hcφ hN x v hv y : E) = φ y := by
-  rw [halfBallKerChart_apply, ContinuousLinearMap.coe_projKerAlong_apply, (hN y hy).1 y.property,
-    zero_div, zero_smul, sub_zero]
+  rw [halfBallKerChart_apply, ← coe_kerToHalfSpace,
+    kerToHalfSpace_projKerAlong hv ((hN y hy).1 y.property)]
 
 /-- On its target, the inverse of `φ.halfBallKerChart` is the inverse of `φ`. -/
 theorem coe_halfBallKerChart_symm_apply {z : LinearMap.ker (f : E →ₗ[ℝ] ℝ)}
     (hz : (z : E) ∈ ball (c : E) r) :
     ((φ.halfBallKerChart hcφ hN x v hv).symm z : M) =
-      φ.symm ⟨z, (LinearMap.mem_ker.1 z.property).ge⟩ := by
+      φ.symm (kerToHalfSpace z) := by
   have hz' : kerToHalfSpace z ∈ (φ.trans (ofSet (ball c r) isOpen_ball)).target := by
     rw [trans_ofSet_ball_target φ hcφ, mem_ball, Subtype.dist_eq, coe_kerToHalfSpace]
     exact hz
   unfold halfBallKerChart
-  exact (coe_subtypeCoord_symm_apply (hz := hz') ..).trans (by
-    simpa using congrArg φ.symm (Subtype.ext (coe_kerToHalfSpace z)))
+  exact (coe_subtypeCoord_symm_apply (hz := hz') ..).trans (by simp)
 
 /-- In `φ.halfBallKerChart`, the trace on `N` of the preimage under `φ` of a closed ball about
 the image of a point `q` of `N` in the half-ball, inside `ball c r`, is the closed ball of `ker f`
@@ -270,13 +270,12 @@ theorem halfBallKerChart_symm_image_closedBall {q : N}
   ext y
   constructor
   · rintro ⟨z, hz, rfl⟩
-    have hzs : (⟨z, (LinearMap.mem_ker.1 z.property).ge⟩ : {x : E | 0 ≤ f x}) ∈
-        closedBall (φ q) s := by
-      rw [mem_closedBall, Subtype.dist_eq, ← hdist hq]
+    have hzs : kerToHalfSpace z ∈ closedBall (φ q) s := by
+      rw [mem_closedBall, Subtype.dist_eq, coe_kerToHalfSpace, ← hdist hq]
       exact hz
     have hzc : (z : E) ∈ ball (c : E) r := by
       have := hs hzs
-      rwa [mem_ball, Subtype.dist_eq] at this
+      rwa [mem_ball, Subtype.dist_eq, coe_kerToHalfSpace] at this
     exact ⟨_, hzs, (coe_halfBallKerChart_symm_apply φ hcφ hN x hv hzc).symm⟩
   · rintro ⟨w, hw, hwy⟩
     have hwc := hs hw
