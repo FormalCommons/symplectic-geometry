@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Compose
-import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 
 /-!
 # Sections of a twisted pullback given by linear maps into sections
@@ -55,21 +54,19 @@ variable {k : Type u} [CommRing k] {X Y : TopCat.{u}} (f : X ⟶ Y) (G : Y.Sheaf
 `t : L ⟶ G(U)`: the linear map `L ⟶ (f^* G)(f⁻¹ U)` that is `t` followed by the component over
 `U` of the unit `G ⟶ f_* f^* G`. -/
 noncomputable def ihomPullbackSection (t : L ⟶ G.presheaf.obj (op U)) :
-    ToType (((sheafCompose _ (ihom L)).obj ((pullback (ModuleCat.{u} k) f).obj G)).obj.obj
-      (op ((Opens.map f).obj U))) :=
+    L ⟶ ((pullback (ModuleCat.{u} k) f).obj G).presheaf.obj (op ((Opens.map f).obj U)) :=
   t ≫ (pullbackPushforwardUnit f G).app (op U)
 
-/-- The definition of `ihomPullbackSection`, as a morphism out of `L`. -/
+/-- The definition of `ihomPullbackSection`. -/
 theorem ihomPullbackSection_def (t : L ⟶ G.presheaf.obj (op U)) :
-    (ihomPullbackSection f G t : L ⟶ ((pullback (ModuleCat.{u} k) f).obj G).presheaf.obj
-      (op ((Opens.map f).obj U))) = t ≫ (pullbackPushforwardUnit f G).app (op U) :=
+    ihomPullbackSection f G t = t ≫ (pullbackPushforwardUnit f G).app (op U) :=
   (rfl)
 
 /-- The section `ihomPullbackSection f G t` of `Hom(L, f^* G)` sends `l : L` to the image of
 `t l` under the unit `G ⟶ f_* f^* G` over `U`. -/
+@[simp]
 theorem ihomPullbackSection_apply (t : L ⟶ G.presheaf.obj (op U)) (l : L) :
-    (ihomPullbackSection f G t : L ⟶ ((pullback (ModuleCat.{u} k) f).obj G).presheaf.obj
-      (op ((Opens.map f).obj U))).hom l = (pullbackPushforwardUnit f G).app (op U) (t l) := by
+    ihomPullbackSection f G t l = (pullbackPushforwardUnit f G).app (op U) (t l) := by
   rw [ihomPullbackSection_def, ConcreteCategory.comp_apply]
 
 variable (y : X) [PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L)]
