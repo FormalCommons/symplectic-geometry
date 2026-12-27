@@ -193,8 +193,11 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     congr 1
     exact Finset.sum_congr rfl fun b _ ↦ (hVφ b φ hφ).symm
   rcases hres with ⟨R, U, hUA, hroot, hstab, hUs, hUJ, hUφ⟩ | hφ0
-  · exact .inl ⟨R, U, hUA, hroot, hstab, hUs, hUJ, fun φ hφ ↦ by rw [hUφ φ hφ, hsumφ φ hφ]⟩
-  · exact .inr fun φ hφ ↦ by rw [hsumφ φ hφ]; exact hφ0 φ hφ
+  · exact .inl ⟨R, U, hUA, hroot, hstab, hUs, hUJ, fun φ hφ ↦ by rw [hUφ.sum_eq φ hφ, hsumφ φ hφ]⟩
+  · refine .inr fun φ hφ ↦ ?_
+    have h0 := hφ0.sum_eq φ hφ
+    simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Fintype.sum_sigma] at h0
+    rw [hsumφ φ hφ, h0]
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in

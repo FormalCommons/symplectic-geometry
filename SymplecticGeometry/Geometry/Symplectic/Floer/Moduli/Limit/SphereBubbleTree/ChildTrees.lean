@@ -214,13 +214,10 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
                   (S k) (V k) (ι k)) ∧
               ∀ k : {k // k ∈ s ∨ k ∈ t},
                 ι k (S k).root ≠ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root) ∧
-            (∀ {β : Type u} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
-              (∀ m, f (fun _ ↦ m) = 0) →
-              ∑ X : (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).ι,
-                  f (replaceLeavesSphere
-                    (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
-                    (fun a : t ↦ V a) X) =
-                ∑ c, f (u c) + ∑ b : s, ∑ j, f (V b j) + ∑ a : t, ∑ k, f (V a k)) ∧
+            HasSphereSum.{u} (ι := (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).ι)
+              (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
+                (fun a : t ↦ V a))
+              (fun f ↦ ∑ c, f (u c) + ∑ b : s, ∑ j, f (V b j) + ∑ a : t, ∑ k, f (V a k)) ∧
             ∀ P : (OnePoint ℂ → M) → Prop, (∀ m, P fun _ ↦ m) → (∀ c, P (u c)) →
               (∀ k j, P (V k j)) →
               ∀ X : (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).ι,
@@ -254,7 +251,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
     Finset.disjoint_coe.1 hD.disjoint,
     fun k hs ht ↦ hD.tendsto_infty k (Finset.mem_coe.not.2 hs) (Finset.mem_coe.not.2 ht),
     l, q, hVr' ▸ hl, nt, mt, hnm, hvn, hn, ψ, hψ, R, U, ιT, ιS, hH, h9,
-    h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, ?_, fun f hf ↦ ?_,
+    h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, ?_, k4,
     fun P hPc hPu hPV X ↦ ?_⟩
   · refine k3 (fun b ↦ hVS b) (fun a ↦ hVS a) X fun c hc ↦ huS c ?_
     rintro rfl
@@ -263,7 +260,6 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
       (fun b j ⟨a, ha⟩ ↦ hH.inr_ne_inl b j (nt a) ha.symm) fun b ↦ by
         rw [hH.root_eq]
         exact hH.inr_ne_inl b _ _
-  · exact k4.sum_eq f hf
   · -- Each sphere of the new tree is constant, one of `T` or one of the trees of `s` or `t`.
     obtain ⟨m, h⟩ | ⟨c, h⟩ | ⟨b, j, h⟩ | ⟨a, k, h⟩ := kU X
     exacts [(congrArg P h).mpr (hPc m), (congrArg P h).mpr (hPu c), (congrArg P h).mpr (hPV _ j),

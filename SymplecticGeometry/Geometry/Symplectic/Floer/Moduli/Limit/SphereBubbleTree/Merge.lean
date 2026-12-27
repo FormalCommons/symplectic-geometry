@@ -78,6 +78,8 @@ open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
 
 namespace SymplecticGeometry.Floer.Trajectory
 
+universe u
+
 open Metric TauCeti NodalGluing BubbleLevelTree
 open scoped Manifold TauCeti.ComplexManifold
 
@@ -158,9 +160,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
             (∀ c, c = R.root) ∧ U R.root = L.w₀ ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧
           (∃ ι : ∀ k : {k // k ∈ s}, (S k).ι ↪ R.ι,
             ∀ k : {k // k ∈ s}, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k)) ∧
-          ∀ {γ : Type*} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ),
-            (∀ m, f (fun _ ↦ m) = 0) →
-            ∑ X, f (U X) = ∑ c, f (u c) + ∑ k ∈ s, ∑ j, f (V k j) := by
+          HasSphereSum.{u} U fun f ↦ ∑ c, f (u c) + ∑ k ∈ s, ∑ j, f (V k j) := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees σ
     (γx := γx) (γy := γy) (β := β) he he_inj
@@ -180,13 +180,11 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       (fun a : t ↦ V a) (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root = L.w₀ := by
     rw [hroot, replaceLeavesSphere_spliceAllNeckTreesInl, hH.inl.sphere_eq, hTu.sphere_root]
   -- The sums of a function that vanishes on constant maps, with the children of `s ∪ t`.
-  have hsumF {γ : Type _} [AddCommMonoid γ] (G : (OnePoint ℂ → M) → γ)
-      (hG : ∀ m, G (fun _ ↦ m) = 0) :
-      ∑ X : (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).ι,
-          G (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
-            (fun a : t ↦ V a) X) =
-        ∑ c, G (u c) + ∑ k ∈ s ∪ t, ∑ j, G (V k j) := by
-    rw [hsum G hG, ← Finset.sum_subtype s (p := (· ∈ s)) (fun _ ↦ Iff.rfl)
+  have hsumF : HasSphereSum.{u} (ι := (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).ι)
+      (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
+        (fun a : t ↦ V a))
+      fun G ↦ ∑ c, G (u c) + ∑ k ∈ s ∪ t, ∑ j, G (V k j) := hasSphereSum_iff.2 fun G hG ↦ by
+    rw [hsum.sum_eq G hG, ← Finset.sum_subtype s (p := (· ∈ s)) (fun _ ↦ Iff.rfl)
       fun k ↦ ∑ j, G (V k j), ← Finset.sum_subtype t (p := (· ∈ t)) (fun _ ↦ Iff.rfl)
       fun k ↦ ∑ j, G (V k j), add_assoc, ← Finset.sum_union hst]
   -- Smoothness and pseudoholomorphy hold for constant maps, so they pass to the new tree.
@@ -208,7 +206,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       exists_embedding_comp_eq hf hrange hpar hw' (hι k) (hιr k)
     refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', T', _, ?_, fun X ↦ (hP (f X)).1,
       fun X ↦ (hP (f X)).2, hatt', .inl hstab', ⟨fun k ↦ ι' (mem k), fun k ↦ hι' (mem k)⟩,
-      fun G hG ↦ by rw [hsum''.sum_eq _ hG, hsumF _ hG]⟩
+      hsum''.trans hsumF⟩
     · rcases hroot' with h | h
       · exact .inl (by rw [h, hW0])
       · -- The root was erased, so its sphere `L.w₀` is constant.
