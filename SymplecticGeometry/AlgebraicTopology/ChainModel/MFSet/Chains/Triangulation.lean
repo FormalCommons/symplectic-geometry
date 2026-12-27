@@ -20,6 +20,7 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Orientation
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.FundamentalChain
+import SymplecticGeometry.Data.Finset.Sort
 import TauCeti.Algebra.Homology.Homotopy
 
 /-!
@@ -409,15 +410,8 @@ theorem cellGenerator_simplex {n : ℕ} (ρ : C(PLCell.simplex.{u} n, X))
     (c : AbstractSimplicialComplex.RealizationCell (PLCell.simplex.{u} n).triangulation.K n) :
     cellGenerator (PLCell.simplex.{u} n) ρ c = ⟨⟨n⟩, PLCell.simplex_dim_top, ρ⟩ := by
   -- The vertices of `c` are all the vertices, enumerated in increasing order by `ULift.up`.
-  have hc : c.val.val = Finset.univ (α := ULift.{u} (Fin (n + 1))) :=
-    Finset.eq_univ_of_card (α := ULift.{u} (Fin (n + 1))) c.val.val
-      (c.property.trans (by rw [Fintype.card_ulift, Fintype.card_fin]))
-  have hup := Finset.orderEmbOfFin_unique c.property
-    (f := fun i : Fin (n + 1) => (⟨i⟩ : ULift.{u} (Fin (n + 1))))
-    (fun i => by rw [hc]; exact Finset.mem_univ (α := ULift.{u} (Fin (n + 1))) _)
-    (fun _ _ h => h)
   have he : (fun i : ULift.{u} (Fin (n + 1)) => c.vertexEmbedding i.down) = id :=
-    funext fun i => (c.coe_vertexEmbedding ▸ congrFun hup i.down).symm
+    funext fun i => c.coe_vertexEmbedding ▸ Finset.orderEmbOfFin_univ_ulift c.property i.down
   refine Generator.ext rfl fun x => ?_
   rw [eqToHom_refl, CategoryTheory.id_apply, cellGenerator_map_apply]
   refine congrArg ρ ((PLCell.simplex.{u} n).triangulation.e.symm.injective (Subtype.ext ?_))
