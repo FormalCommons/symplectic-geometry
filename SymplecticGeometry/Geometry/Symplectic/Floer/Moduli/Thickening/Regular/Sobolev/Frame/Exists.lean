@@ -35,7 +35,8 @@ The frame is put together from the steps of the folder:
 ## Main results
 
 * `Floer.ThickenedTrajectory.exists_cylinderFrame`: every cylinder of a thickened trajectory
-  carries a frame.
+  carries a frame; `Floer.ThickenedTrajectory.nonempty_cylinderFrame_euclideanSpace`: one read
+  in `ℂⁿ`, with `2n = dim_ℝ T M`.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -95,6 +96,14 @@ theorem exists_cylinderFrame (hdim : Module.finrank ℝ E = 2 * Module.finrank �
     exists_tendsto_atTop' :=
       exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization_atTop e h₁ hρ₁'
         hG₁inv hG₁sm hG₁per hG₁J hG₁ }⟩
+
+/-- **Every cylinder carries a frame read in `ℂⁿ`**, for `2n = dim_ℝ T M`: the model space of `M`
+has even dimension since `ω` is nondegenerate (Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.two_mul_finrank_euclideanSpace`), so
+`exists_cylinderFrame` applies. -/
+theorem nonempty_cylinderFrame_euclideanSpace :
+    Nonempty (x.CylinderFrame i (EuclideanSpace ℂ (Fin (Module.finrank ℝ E / 2)))) :=
+  x.exists_cylinderFrame i (hω.isNondegenerate.two_mul_finrank_euclideanSpace (x.cylinderMap i 0))
 
 end SymplecticGeometry.Floer.ThickenedTrajectory
 
