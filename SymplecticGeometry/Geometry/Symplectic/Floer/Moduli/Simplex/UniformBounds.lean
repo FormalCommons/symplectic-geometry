@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
@@ -88,19 +89,19 @@ energy quantum for `σ` if, for every point `b` of the simplex, every smooth sph
 def IsSphereEnergyQuantum (σ : JHSimplex ω n) (ħ : ℝ) : Prop :=
   ∀ (b : orderPolytope (Fin n)) (u : OnePoint ℂ → M),
     ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u →
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    IsPseudoholomorphic OnePoint.almostComplexStructure
         (σ.J b) u →
       (¬ ∀ z z', u z = u z') →
-        ħ ≤ ω.energy (σ.J b) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        ħ ≤ ω.energy (σ.J b) OnePoint.almostComplexStructure
           (complexCurveOrientation ℂ (OnePoint ℂ)) u
 
 theorem isSphereEnergyQuantum_iff (σ : JHSimplex ω n) (ħ : ℝ) :
     σ.IsSphereEnergyQuantum ħ ↔ ∀ (b : orderPolytope (Fin n)) (u : OnePoint ℂ → M),
       ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u →
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      IsPseudoholomorphic OnePoint.almostComplexStructure
           (σ.J b) u →
         (¬ ∀ z z', u z = u z') →
-          ħ ≤ ω.energy (σ.J b) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          ħ ≤ ω.energy (σ.J b) OnePoint.almostComplexStructure
             (complexCurveOrientation ℂ (OnePoint ℂ)) u :=
   Iff.rfl
 

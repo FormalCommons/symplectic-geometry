@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Basic
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
@@ -119,7 +120,7 @@ theorem exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (σ : JHSimpl
     ∃ δ₀ > 0, ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄,
       (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k)) →
       (∀ k, IsPseudoholomorphic
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k)) →
+        OnePoint.almostComplexStructure (σ.J (b k)) (w k)) →
       ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
       ∀ ⦃V : Set (ℝ × ℝ)⦄, IsOpen V → ∀ ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃m : ℝ × ℝ → ℝ⦄,
       IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z) →
@@ -181,7 +182,7 @@ theorem exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint (σ 
     ∃ δ₀ > 0, ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄,
       (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k)) →
       (∀ k, IsPseudoholomorphic
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k)) →
+        OnePoint.almostComplexStructure (σ.J (b k)) (w k)) →
       ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
       ∀ ⦃χ : ℕ → ℕ⦄ ⦃z : ℝ × ℝ⦄, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R →
       ∀ ⦃η δ m : ℝ⦄,
@@ -216,7 +217,7 @@ theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
     {b : ℕ → orderPolytope (Fin n)} {b₀ : orderPolytope (Fin n)} (hb : Tendsto b atTop (𝓝 b₀))
     {w : ℕ → OnePoint ℂ → M} (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
     (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
+      OnePoint.almostComplexStructure (σ.J (b k)) (w k))
     {V V' : Set (ℝ × ℝ)} (hV : IsOpen V) (hV' : IsOpen V') {Z Z' : Finset (ℝ × ℝ)}
     {v v' : ℝ × ℝ → M} {m m' : ℝ × ℝ → ℝ}
     (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z))

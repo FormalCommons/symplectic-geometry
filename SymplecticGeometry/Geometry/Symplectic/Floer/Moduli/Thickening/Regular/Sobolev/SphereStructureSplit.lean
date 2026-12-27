@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.StructureDeriv
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereChartContinuity
@@ -122,7 +123,7 @@ def sphereStructureTerm (z : OnePoint ℂ) :
       TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint ha z)) :=
   (2⁻¹ : ℝ) • ContinuousLinearMap.precomp E
       (x.sphereDiffRegTerms w ha z ∘L
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z) ∘L
+        OnePoint.almostComplexStructure.toEndomorphism z) ∘L
     σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
       (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0)
 
@@ -130,7 +131,7 @@ theorem sphereStructureTerm_def (z : OnePoint ℂ) :
     x.sphereStructureTerm w ha z =
       (2⁻¹ : ℝ) • ContinuousLinearMap.precomp E
           (x.sphereDiffRegTerms w ha z ∘L
-            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z) ∘L
+            OnePoint.almostComplexStructure.toEndomorphism z) ∘L
         σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
           (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0) :=
   (rfl)
@@ -141,7 +142,7 @@ theorem sphereStructureTerm_apply (z : OnePoint ℂ) (ċ : Fin n → ℝ) :
       (2⁻¹ : ℝ) • (σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
           (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0) ċ ∘L
         x.sphereDiffRegTerms w ha z ∘L
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z) :=
+        OnePoint.almostComplexStructure.toEndomorphism z) :=
   (rfl)
 
 theorem sphereStructureTerm_apply_apply (z : OnePoint ℂ) (ċ : Fin n → ℝ)
@@ -150,7 +151,7 @@ theorem sphereStructureTerm_apply_apply (z : OnePoint ℂ) (ċ : Fin n → ℝ)
       (2⁻¹ : ℝ) • (σ.flowStructureDeriv (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
         (x.u (x.domain.spherePoint ha z)) (x.flowLine (x.domain.attachedIndex a) 0) ċ
         (x.sphereDiffRegTerms w ha z
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z t)) :
+          (OnePoint.almostComplexStructure.toEndomorphism z t)) :
         E) :=
   (rfl)
 
@@ -160,7 +161,7 @@ attachment, at `x.u (x.domain.spherePoint ha z)`: its antilinear part is the thi
 `x`, which vanishes (`sphereOperator_self`). -/
 theorem isComplexLinear_sphereDiffRegTerms (z : OnePoint ℂ) :
     IsComplexLinear
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z :
+      (OnePoint.almostComplexStructure.toEndomorphism z :
         TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z)
       ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).toEndomorphism
@@ -218,9 +219,9 @@ theorem contMDiff_sphereStructureTerm_tangentBundle (ċ : Fin n → ℝ) :
   -- tangent bundle.
   have hj : ContMDiff 𝓘(ℝ, ℂ).tangent 𝓘(ℝ, ℂ).tangent (⊤ : ℕ∞)
       fun v : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
-        (⟨v.proj, (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism
+        (⟨v.proj, OnePoint.almostComplexStructure.toEndomorphism
           v.proj v.snd⟩ : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ)) :=
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).contMDiff_apply contMDiff_id
+    OnePoint.almostComplexStructure.contMDiff_apply contMDiff_id
   refine ((contMDiff_const (c := (2⁻¹ : ℝ))).smul_totalSpace
     ((σ.contMDiff_flowStructureDeriv_tangentBundle
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
@@ -237,7 +238,7 @@ the sphere at `z` to the structure of the flow line `i` of `x` at the point of a
 `x.u (x.domain.spherePoint ha z)`. -/
 theorem isComplexAntilinear_sphereStructureTerm (z : OnePoint ℂ) (ċ : Fin n → ℝ) :
     IsComplexAntilinear
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z :
+      (OnePoint.almostComplexStructure.toEndomorphism z :
         TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z)
       ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).toEndomorphism
@@ -293,7 +294,7 @@ theorem sphereLinearization_eq_sectionDeriv_add (z : OnePoint ℂ) :
         (x.sphereStructureTerm w ha z (deriv v.χ 0 (x.domain.attachedIndex a))) := by
   set i := x.domain.attachedIndex a
   set s₀ := (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1
-  set jz := (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z
+  set jz := OnePoint.almostComplexStructure.toEndomorphism z
   have hu : MDifferentiableAt 𝓘(ℝ) I (fun τ ↦ v.u τ (x.domain.spherePoint ha z)) 0 :=
     (v.isSmoothFamily_sphere.contMDiff_apply_left ⟨⟨a, ha⟩, z⟩).mdifferentiableAt (by simp)
   have key := StableMap.sectionDeriv_eq_sectionDeriv_add_smul_mfderiv_comp (I := I)

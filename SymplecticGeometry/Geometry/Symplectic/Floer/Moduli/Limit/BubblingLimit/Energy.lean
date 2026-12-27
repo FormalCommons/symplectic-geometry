@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
@@ -86,11 +87,11 @@ the Riemann sphere. -/
 theorem sphereEnergy_toTrajectory (x : (i : Fin (L.k + 1)) × L.Z i) (a : (L.tree x).ι) :
     L.toTrajectory.sphereEnergy (L.componentEquiv_inr_notMem_range_cylinders x a) =
       ω.energy (σ.J ((L.flowLine x.1).curve x.2.val.1))
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) (L.sphere x a) :=
   (Trajectory.sphereEnergy_def _ _).trans <|
     congrArg₂ (fun J (u : OnePoint ℂ → M) ↦ ω.energy (σ.J J)
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) u)
       (L.curve_flowLine_attachedIndex_componentEquiv_inr x a)
       (L.coe_sphereMap_toPreTrajectory x a)
@@ -105,7 +106,7 @@ theorem energy_toTrajectory :
       (∑ i, ∫ z in univ ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
           (σ.flowLineHamiltonian (L.flowLine i)) (L.cylinderMap i) z) +
         ∑ x, ∑ a, ω.energy (σ.J ((L.flowLine x.1).curve x.2.val.1))
-          (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          OnePoint.almostComplexStructure
           (complexCurveOrientation ℂ (OnePoint ℂ)) (L.sphere x a) := by
   rw [Trajectory.energy_def]
   congr 1

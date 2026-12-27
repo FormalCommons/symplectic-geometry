@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbling
@@ -172,7 +173,7 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
     (hp : Tendsto p atTop (𝓝 p₀))
     {w : ℕ → OnePoint ℂ → M} (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
     (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (φ (p k))) (w k))
+      OnePoint.almostComplexStructure (σ.J (φ (p k))) (w k))
     {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
     {V : Set (ℝ × ℝ)} (hV : IsOpen V) {Z : Finset (ℝ × ℝ)} {m : ℝ × ℝ → ℝ}
     {w₀ : OnePoint ℂ → M} (hw₀ : Continuous w₀)
@@ -257,7 +258,7 @@ theorem exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint
     {b : ℕ → orderPolytope (Fin n)} {b₀ : orderPolytope (Fin n)} (hb : Tendsto b atTop (𝓝 b₀))
     {w : ℕ → OnePoint ℂ → M} (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
     (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
+      OnePoint.almostComplexStructure (σ.J (b k)) (w k))
     {V V' : Set (ℝ × ℝ)} (hV : IsOpen V) (hV' : IsOpen V') {Z Z' : Finset (ℝ × ℝ)}
     {m m' : ℝ × ℝ → ℝ} {w₀ : OnePoint ℂ → M} (hw₀ : Continuous w₀)
     (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
@@ -294,7 +295,7 @@ theorem exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint
   replace hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U := hφ.of_le (by simp)
   obtain ⟨p, p₀, ψ₀, hpC, hφp, -, hψ₀, hp₀, -⟩ := hφC b
   have hhol' (k : ℕ) : IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (φ (p (ψ₀ k))))
+      OnePoint.almostComplexStructure (σ.J (φ (p (ψ₀ k))))
       (w (ψ₀ k)) := by
     rw [hφp]
     exact hhol _
@@ -550,7 +551,7 @@ structure SphereBubbleTreeLimit (e : M → F) (δ η : ℝ)
   contMDiff : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w₀
   /-- The limit sphere is pseudoholomorphic for `σ.J b₀`. -/
   isPseudoholomorphic :
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    IsPseudoholomorphic OnePoint.almostComplexStructure
       (σ.J b₀) w₀
   /-- The point of the simplex at the attachment point tends to `b₀`. -/
   tendsto_curve : Tendsto (fun k ↦ ((x k).flowLine ((x k).domain.attachedIndex (v k))).curve
@@ -565,7 +566,7 @@ structure SphereBubbleTreeLimit (e : M → F) (δ η : ℝ)
   /-- The energies converge to the energy of the limit sphere plus the masses
   (`SphereBubbleTreeLimit.totalEnergy`, by `tendsto_sphereEnergy_totalEnergy`). -/
   tendsto_sphereEnergy : Tendsto (fun k ↦ (x k).sphereEnergy (v k).property) atTop
-    (𝓝 (ω.energy (σ.J b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (𝓝 (ω.energy (σ.J b₀) OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) w₀ +
       ((∑ z ∈ affine.Z, affine.m z) + ∑ z ∈ atInfty.Z, atInfty.m z)))
 
@@ -619,12 +620,12 @@ theorem compStrictMono_atInfty : (L.compStrictMono hχ).atInfty = L.atInfty.comp
 plus the masses of the bubbling points of both charts. The energies of the components converge to
 it (`tendsto_sphereEnergy_totalEnergy`). -/
 noncomputable def totalEnergy : ℝ :=
-  ω.energy (σ.J L.b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+  ω.energy (σ.J L.b₀) OnePoint.almostComplexStructure
       (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
     ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z)
 
 theorem totalEnergy_def : L.totalEnergy =
-    ω.energy (σ.J L.b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    ω.energy (σ.J L.b₀) OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) L.w₀ +
       ((∑ z ∈ L.affine.Z, L.affine.m z) + ∑ z ∈ L.atInfty.Z, L.atInfty.m z) :=
   (rfl)
@@ -686,8 +687,8 @@ theorem exists_pos_forall_exists_forall_le_exists_strictMono_sphereBubbleTreeLim
       ⦃x : ∀ k, Trajectory σ (γx k) (γy k) (β k)⦄
       (v : ∀ k, {v // v ∉ range (x k).domain.cylinders})
       ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄ ⦃E₀ : ℝ⦄,
-      (∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g k)) →
+      (∀ k, IsPseudoholomorphic OnePoint.almostComplexStructure
+        OnePoint.almostComplexStructure (g k)) →
       (∀ k, (x k).energy ≤ E₀) →
       ∃ (b₀ : orderPolytope (Fin n)) (r : ℝ) (w₀ : OnePoint ℂ → M) (Z Z' : Finset (ℝ × ℝ))
         (m m' : ℝ × ℝ → ℝ), ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ →
