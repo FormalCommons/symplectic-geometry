@@ -206,6 +206,12 @@ the identity. -/
 abbrev cellIso (i : Y.ι) : Y.cell i ⟶ τ.cell i :=
   (τ.plTriangulation i).isoToPLCell
 
+/-- The inverse of `τ.cellIso i` keeps the strata. -/
+theorem inv_cellIso_idxIso_apply (i : Y.ι) (s : (Y.cell i).Idx) :
+    PLCell.Iso.idxIso (inv (τ.cellIso i)) s = s := by
+  rw [PLCell.PLTriangulation.inv_isoToPLCell_idxIso]
+  exact OrderIso.refl_apply (α := (Y.cell i).Idx) s
+
 /-- The face identification `Y.faceIso i s`, read between the triangulated cells of `τ`. The
 field `realizes_faceIso` of `τ` says that `τ.vertexEquiv i s` realizes it
 (`OrderedTriangulation.Realizes`), as `PLCell.Iso.cylinder` asks. -/

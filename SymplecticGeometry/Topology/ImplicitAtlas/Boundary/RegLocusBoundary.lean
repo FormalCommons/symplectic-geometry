@@ -35,6 +35,13 @@ the orientation sheaf of `X_I^reg` (Pardon, Definition A.6.2) are read in the lo
   of `Γ_I`, the restriction to the manifold boundary
   (`Homeomorph.restrictModelWithCornersBoundary`) of the action on `X_I^reg`, and the action
   of the boundary atlas on `∂X_I`.
+* `TauCeti.ImplicitAtlas.regLocus_toImplicitAtlasWithBoundary`: an implicit atlas, seen as an
+  implicit atlas with empty boundary, has the same regular loci; likewise its footprints and its
+  Kuranishi maps (`TauCeti.ImplicitAtlas.footprint_toImplicitAtlasWithBoundary`,
+  `TauCeti.ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary`).
+* `TauCeti.ImplicitAtlasWithBoundary.regLocus_toImplicitAtlasWithBoundary_boundaryAtlas`: the
+  regular locus at `I` of the boundary atlas, seen as an implicit atlas with empty boundary, is the
+  set of points of `∂X_I` in `X_I^reg`.
 
 ## References
 
@@ -48,6 +55,36 @@ public section
 open Set Topology
 
 universe w
+
+namespace TauCeti.ImplicitAtlas
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {d : ℤ}
+  (𝒜 : ImplicitAtlas Γ E ρ T act X d)
+
+/-- An implicit atlas, seen as an implicit atlas with empty boundary, has the same Kuranishi
+maps. -/
+theorem kuranishi_toImplicitAtlasWithBoundary :
+    𝒜.toImplicitAtlasWithBoundary.kuranishi = 𝒜.kuranishi := by
+  rw [toCore_toImplicitAtlasWithBoundary]
+
+/-- An implicit atlas, seen as an implicit atlas with empty boundary, has the same regular
+loci. -/
+theorem regLocus_toImplicitAtlasWithBoundary (I : Finset A) :
+    𝒜.toImplicitAtlasWithBoundary.regLocus I = 𝒜.regLocus I := by
+  rw [toCore_toImplicitAtlasWithBoundary]
+
+/-- An implicit atlas, seen as an implicit atlas with empty boundary, has the same regular
+footprints. -/
+theorem footprint_toImplicitAtlasWithBoundary (I : Finset A) :
+    𝒜.toImplicitAtlasWithBoundary.footprint I = 𝒜.footprint I := by
+  rw [toCore_toImplicitAtlasWithBoundary]
+
+end TauCeti.ImplicitAtlas
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
@@ -118,6 +155,13 @@ theorem regLocusBoundaryInclusion_act (I : Finset A) (g : (α : I) → Γ α)
         (𝒜.regLocusBoundaryInclusion I x) := by
   ext
   simp
+
+
+/-- The regular locus at `I` of the boundary atlas, seen as an implicit atlas with boundary, is
+the set of points of `∂T_I` that lie in the regular locus `X_I^reg` of `𝒜`. -/
+theorem regLocus_toImplicitAtlasWithBoundary_boundaryAtlas (I : Finset A) :
+    𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I = Subtype.val ⁻¹' 𝒜.regLocus I := by
+  rw [ImplicitAtlas.regLocus_toImplicitAtlasWithBoundary, regLocus_boundaryAtlas]
 
 end TauCeti.ImplicitAtlasWithBoundary
 

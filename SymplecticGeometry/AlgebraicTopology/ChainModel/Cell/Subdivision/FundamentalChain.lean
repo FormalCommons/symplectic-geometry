@@ -37,7 +37,8 @@ The vertices of the flag simplex, in increasing order, are the images of the wei
 `TauCeti.BarycentricSubdivision.vertex π k` under extension by zero along the vertices of `σ`
 (`PLCell.orderEmbOfFin_flagSimplex`, `PLCell.flagVertex_val`), an injective linear map, so the
 sign is `sign π` (`TauCeti.BarycentricSubdivision.simplexSign_weights_vertex_single`, read
-through that map with `SymplecticGeometry.simplexSign_map`). Elsewhere the chain vanishes. A
+through that map with `SymplecticGeometry.simplexSign_map`). Elsewhere the chain vanishes
+(`PLCell.toFinsetFinsupp_fundamentalChain_apply_eq_zero`, for the subdivided cell). A
 stratum of dimension `0` is a single vertex, and there
 `OrderedTriangulation.Retriangulation.toFinsetFinsupp_fundamentalChain_of_dim_eq_zero` gives the
 chain.
@@ -46,8 +47,7 @@ chain.
 
 * `SymplecticGeometry.PLCell.simplexSign_flagSimplex`: the sign comparing the vertices of the flag
   simplex of `(σ, π)`, in increasing order, with the standard basis vectors of the vertices of `σ`
-  is `sign π`; `SymplecticGeometry.PLCell.simplexSign_simplexFlag` is the case of the standard
-  simplex.
+  is `sign π`.
 * `PLCell.toFinsetFinsupp_subdivisionRetriangulation_fundamentalChain_flagSimplex`:
   the coefficient of the flag simplex of `(σ, π)` in the fundamental chain of `z` for
   `X.subdivisionRetriangulation` is `sign π` times the coefficient of `σ` in `z`.
@@ -58,7 +58,11 @@ chain.
   `SymplecticGeometry.PLCell.toFinsetFinsupp_subdivision_fundamentalChain_orientationEquiv`: the
   coefficient at the flag simplex of `(σ, π)` of the fundamental chain of `s` in `X.subdivision`,
   at `z` carried along `subdivisionIso`, is `sign π` times the coefficient of `σ` in `z`, and that
-  chain is the sum of these terms.
+  chain is the sum of these terms;
+  `SymplecticGeometry.PLCell.cast_subdivision_fundamentalChain_orientationEquiv` writes that chain,
+  moved to the degree `X.dim s`, as an ordered chain: the sum over the cells `c` of the
+  fundamental chain of `z` and the permutations `π` of `sign π` times the coefficient of `c`
+  at the cell of the flag `(c, π)`.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_subdivisionRetriangulation_fundamentalChain` and
   `SymplecticGeometry.PLCell.toFinsetFinsupp_subdivision_fundamentalChain`: for the top stratum of
   the standard simplex and its standard orientation, both chains are
@@ -243,32 +247,43 @@ theorem toFinsetFinsupp_subdivision_fundamentalChain_orientationEquiv (X : PLCel
         exact ⟨(flagSimplex_mem_subdivision_subcomplex_iff _ _ π').mpr
           (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ'.property).1,
           card_flagSimplex _ _ π'⟩)]
-    by_cases h1 : t ∈ X.subdivision.subcomplex s
-    · exact Finsupp.notMem_support_iff.mp fun hs =>
-        ht ⟨h1, card_of_mem_support_toFinsetFinsupp _ hs⟩
-    · rw [subdivision_fundamentalChain_orientationEquiv]
-      exact OrderedTriangulation.Retriangulation.toFinsetFinsupp_fundamentalChain_apply_of_notMem
-        _ s z h1
+    exact toFinsetFinsupp_fundamentalChain_apply_eq_zero _ ht
+
+/-- **The fundamental chain of a subdivided stratum, as an ordered chain.** The fundamental chain
+of a stratum `s` of `X.subdivision`, at an orientation `z` of `s` carried along `subdivisionIso`
+and moved to the degree `X.dim s`, gives the cell of each flag `(c, π)` of a
+cell `c` of the fundamental chain of `z` the coefficient `sign π` times that of `c`. -/
+theorem cast_subdivision_fundamentalChain_orientationEquiv (X : PLCell.{u}) (s : X.Idx)
+    (z : X.orientation s) :
+    LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.subdivision.triangulation.K ℤ)
+      (subdivision_dim X s) (X.subdivision.fundamentalChain s
+        (X.subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ s) z)) =
+      (X.fundamentalChain s z).sum fun c a => ∑ π : Equiv.Perm (Fin (X.dim s + 1)),
+        Finsupp.single (flagCell c.val.property c.property π) (Equiv.Perm.sign π * a) := by
+  classical
+  refine toFinsetFinsupp_injective ?_
+  rw [toFinsetFinsupp_cast, toFinsetFinsupp_subdivision_fundamentalChain_orientationEquiv,
+    map_finsuppSum, Finsupp.sum]
+  simp only [map_sum, toFinsetFinsupp_single, flagCell_val]
+  -- The faces in the support of `z` are the vertex sets of the cells in the support of its
+  -- fundamental chain.
+  refine Finset.sum_bij' (fun σ _ => ⟨⟨σ.val, X.subcomplex_le s
+      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ.property).1⟩,
+      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ.property).2⟩)
+    (fun c hc => ⟨c.val.val, ?_⟩) (fun σ _ => ?_) (fun c _ => Finset.mem_attach _ _)
+    (fun σ _ => rfl) (fun c _ => rfl) (fun σ _ => ?_)
+  · rwa [Finsupp.mem_support_iff, ← toFinsetFinsupp_apply_val, toFinsetFinsupp_fundamentalChain,
+      ← Finsupp.mem_support_iff] at hc
+  · rw [Finsupp.mem_support_iff, ← toFinsetFinsupp_apply_val, toFinsetFinsupp_fundamentalChain,
+      ← Finsupp.mem_support_iff]
+    exact σ.property
+  · rw [← toFinsetFinsupp_apply_val, toFinsetFinsupp_fundamentalChain]
 
 end Flag
 
 /-! ### The subdivided standard simplex -/
 
 variable {n : ℕ}
-
-/-- **The sign of a top simplex of the subdivided standard simplex.** The sign comparing the
-vertices of `simplexFlag π`, in increasing order, with the standard basis vectors
-`Pi.single (ULift.up i) 1` of the coordinate space of the standard simplex is the sign of
-`π`. -/
-theorem simplexSign_simplexFlag (π : Equiv.Perm (Fin (n + 1))) :
-    simplexSign ℝ (fun k => ((simplexFlag.{u} π).orderEmbOfFin (card_simplexFlag π) k).val)
-      (fun i => (Pi.single (ULift.up.{u} i : (simplex.{u} n).triangulation.ι) 1 :
-        (simplex.{u} n).triangulation.ι → ℝ)) = Equiv.Perm.sign π := by
-  have hu : ⇑((Finset.univ : Finset (ULift.{u} (Fin (n + 1)))).orderEmbOfFin
-      card_univ_simplex) = ULift.up := funext (Finset.orderEmbOfFin_univ_ulift _)
-  have h := simplexSign_flagSimplex univ_mem_simplex_triangulation_K card_univ_simplex.{u} π
-  rw [hu] at h
-  simpa only [← simplexFlag_def] using h
 
 /-- Distinct permutations give distinct top simplices, so the sum over `π'` of `sign π'` at
 `simplexFlag π'` takes the value `sign π` at `simplexFlag π`. -/
@@ -304,11 +319,10 @@ theorem toFinsetFinsupp_subdivisionRetriangulation_fundamentalChain (n : ℕ) :
   · rw [sum_apply, Finset.sum_eq_zero fun π _ =>
       Finsupp.single_eq_of_ne fun (h : t = simplexFlag π) =>
         ht (h ▸ ⟨simplexFlag_mem_subcomplex π, card_simplexFlag π⟩)]
-    by_cases h1 : t ∈ (simplex.{u} n).subdivision.subcomplex ⊤
-    · refine Finsupp.notMem_support_iff.mp fun hs => ht ⟨h1, ?_⟩
-      have := card_of_mem_support_toFinsetFinsupp _ hs
-      rwa [simplex_dim_top] at this
-    · exact toFinsetFinsupp_fundamentalChain_apply_of_notMem _ ⊤ _ h1
+    rw [← subdivision_fundamentalChain_orientationEquiv]
+    -- The degree `(simplex n).dim ⊤` is `(simplex n).subdivision.dim ⊤` by `subdivision_dim`.
+    exact toFinsetFinsupp_fundamentalChain_apply_eq_zero _
+      (by rwa [subdivision_dim, simplex_dim_top])
 
 /-- **The fundamental chain of the subdivided standard simplex.** The fundamental chain of the top
 stratum of the barycentric subdivision `(simplex n).subdivision` of the standard `n`-simplex, at

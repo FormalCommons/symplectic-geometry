@@ -120,7 +120,7 @@ theorem halfSpaceFunctionalOrZero_regLocusDim_ne_zero (I : Finset A)
     halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0 := by
   let := 𝒜.regLocusChartedSpace I
   have hy : (y : 𝒜.boundary I) ∈ 𝒜.boundaryAtlas.regLocus I := by
-    simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using y.property
+    simpa only [ImplicitAtlas.regLocus_toImplicitAtlasWithBoundary] using y.property
   obtain ⟨x, -⟩ := (𝒜.range_regLocusBoundaryInclusion I).symm ▸ hy
   exact halfSpaceFunctionalOrZero_ne_zero_iff.2
     (ne_zero_of_mem_boundary_modelWithCornersHalfSpaceOrSelf x.property)
@@ -139,7 +139,7 @@ def regLocusBoundaryHomeomorph (I : Finset A)
   (Homeomorph.setCongr (𝒜.boundary_halfSpaceModelWithCorners_regLocus I hf)).trans
     ((𝒜.isOpenEmbedding_regLocusBoundaryInclusion I).isEmbedding.toHomeomorph.trans
       (Homeomorph.setCongr ((𝒜.range_regLocusBoundaryInclusion I).trans
-        (by rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary]))))
+        (𝒜.boundaryAtlas.regLocus_toImplicitAtlasWithBoundary I).symm)))
 
 theorem regLocusBoundaryHomeomorph_def (I : Finset A)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
@@ -148,7 +148,7 @@ theorem regLocusBoundaryHomeomorph_def (I : Finset A)
       (Homeomorph.setCongr (𝒜.boundary_halfSpaceModelWithCorners_regLocus I hf)).trans
         ((𝒜.isOpenEmbedding_regLocusBoundaryInclusion I).isEmbedding.toHomeomorph.trans
           (Homeomorph.setCongr ((𝒜.range_regLocusBoundaryInclusion I).trans
-            (by rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary])))) :=
+            (𝒜.boundaryAtlas.regLocus_toImplicitAtlasWithBoundary I).symm))) :=
   (rfl)
 
 /-- The homeomorphism `regLocusBoundaryHomeomorph` sends a point to itself. -/

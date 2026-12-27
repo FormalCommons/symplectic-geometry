@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.CodimOne
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne.Simplex
+import SymplecticGeometry.Data.Finset.Sort
 
 /-!
 # The cylinder on a standard simplex
@@ -106,13 +107,6 @@ open CylinderIdx
 
 variable {n : ℕ}
 
-/-- The number of vertices of a face of the triangulation of the standard simplex, as the number
-of vertices of a standard simplex. -/
-theorem card_face_simplex_eq (σ : Face (simplex.{u} n).triangulation.K) :
-    σ.val.card = σ.val.card - 1 + 1 :=
-  (Nat.sub_one_add_one (Finset.card_ne_zero.mpr
-    (TauCeti.AbstractSimplicialComplex.mem_top_iff.mp σ.property))).symm
-
 /-- On the cylinder on the standard `n`-simplex, the only face `σ` of the triangulation for which
 the stratum `σ × {1}` has codimension one is the set of all vertices. -/
 theorem coe_eq_univ_of_cylinder_dim_top_eq_dim_atOne_add_one
@@ -120,7 +114,7 @@ theorem coe_eq_univ_of_cylinder_dim_top_eq_dim_atOne_add_one
     (h : (simplex.{u} n).cylinder.dim ⊤ =
       (simplex.{u} n).cylinder.dim (atOne σ : (simplex.{u} n).CylinderIdx) + 1) :
     σ.val = (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) :=
-  coe_eq_univ_of_card_face_simplex_eq
+  Finset.eq_univ_of_card_ulift_fin
     (((simplex.{u} n).cylinder_dim_top_eq_dim_atOne_add_one_iff σ).mp h |>.trans
       (by rw [simplex_dim_top]))
 
@@ -130,13 +124,12 @@ instance uniqueCylinderCodimOneAtOneSimplex :
     Unique {σ : Face (simplex.{u} n).triangulation.K //
       (simplex.{u} n).cylinder.dim ⊤ =
         (simplex.{u} n).cylinder.dim (atOne σ : (simplex.{u} n).CylinderIdx) + 1} where
-  default := ⟨⟨(Finset.univ : Finset (ULift.{u} (Fin (n + 1)))),
-      by exact TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr Finset.univ_nonempty⟩,
+  default := ⟨⟨_, univ_mem_simplex_triangulation_K⟩,
+    -- By tactic: the body of an instance is exposed, and `Cylinder.CodimOne` is imported privately.
     by
       refine ((simplex.{u} n).cylinder_dim_top_eq_dim_atOne_add_one_iff _).mpr ?_
       rw [simplex_dim_top]
-      exact (Finset.card_univ (α := ULift.{u} (Fin (n + 1)))).trans
-        (by rw [Fintype.card_ulift, Fintype.card_fin])⟩
+      exact card_univ_simplex⟩
   uniq σ := Subtype.ext (Subtype.ext
     (coe_eq_univ_of_cylinder_dim_top_eq_dim_atOne_add_one σ.property))
 
