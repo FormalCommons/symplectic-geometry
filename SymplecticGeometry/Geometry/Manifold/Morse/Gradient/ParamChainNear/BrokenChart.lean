@@ -169,8 +169,6 @@ structure BrokenTrajectoryChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (bs 
   ρ₀_pos : 0 < D.ρ₀ 0
   ρ₀_le : D.ρ₀ 0 ≤ D.r 0
   nondegenerate : ∀ j ≤ n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1))
-  stableSetOnFactor : ∀ j ≤ n, (D.B j).StableSetOnFactor (r j)
-  unstableSetOnFactor : ∀ j ≤ n, (D.B j).UnstableSetOnFactor (r j)
   v₀_eq : be = true → v₀ = 0
   K_eq : be = true → K = {0}
   exists_K_eq : be = false →
@@ -198,6 +196,22 @@ structure BrokenTrajectoryChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (bs 
   cond_end : cond be (D.c (n + 1)) y = y
 
 attribute [instance] BrokenTrajectoryChart.instY BrokenTrajectoryChart.instX
+
+/-- Each box `j ≤ n` of the data of a `BrokenTrajectoryChart` reads the stable set on its
+stable factor at the tower radius `r j`. -/
+theorem BrokenTrajectoryChart.stableSetOnFactor {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {bs be : Bool}
+    {n k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {I : Type*} {lv : I → ℝ} {x y : M}
+    {c : Fin (k + 2) → M} (C : BrokenTrajectoryChart g hf bs be hk lv x y c) :
+    ∀ j ≤ n, (C.D.B j).StableSetOnFactor (C.r j) :=
+  fun j hj ↦ (C.stableSetOnFactor_R j hj).mono (C.r_lt j hj).le
+
+/-- Each box `j ≤ n` of the data of a `BrokenTrajectoryChart` reads the unstable set on its
+unstable factor at the tower radius `r j`. -/
+theorem BrokenTrajectoryChart.unstableSetOnFactor {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f}
+    {bs be : Bool} {n k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {I : Type*} {lv : I → ℝ}
+    {x y : M} {c : Fin (k + 2) → M} (C : BrokenTrajectoryChart g hf bs be hk lv x y c) :
+    ∀ j ≤ n, (C.D.B j).UnstableSetOnFactor (C.r j) :=
+  fun j hj ↦ (C.unstableSetOnFactor_R j hj).mono (C.r_lt j hj).le
 
 /-- **The chart of the ends at a broken trajectory exists.** Let `f` be a Morse function whose
 negative gradient for `g` is Morse–Smale, with the Riemannian structure of `g`, and let a broken
@@ -253,7 +267,7 @@ theorem IsMorseSmaleGradient.nonempty_brokenTrajectoryChart (hMS : IsMorseSmaleG
     convert hcf (Fin.last k) using 3 <;> ext <;> simp [hbe] at hk ⊢
     omega
   obtain ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, _, S, ι, b, G, P, X, _, A, m, μ, γ, h, T₀, a, K, hρ₁,
-      hρ₁le, ht, hΓ', -, hy₀S₀, hS₀r, hS₀t, hS₀f, hbr, hfac, ha, hSc, hKc, hK0, hKz, e, he,
+      hρ₁le, ht, hΓ', -, hy₀S₀, hS₀r, hS₀t, hS₀f, hbr, -, ha, hSc, hKc, hK0, hKz, e, he,
       heq⟩ :=
     D.exists_homeomorph_brokenEndChains_isBrokenChainRecord hMS bs be hk hD
       (by rwa [hstart, hend]) (by rwa [hstart, hend])
@@ -300,8 +314,6 @@ theorem IsMorseSmaleGradient.nonempty_brokenTrajectoryChart (hMS : IsMorseSmaleG
     ρ₀_pos := by simpa using hρ₁
     ρ₀_le := by simpa using hρ₁le.trans hD.ρ₀_le
     nondegenerate := hset.nondegenerate
-    stableSetOnFactor := fun j hj ↦ (hfac j hj).1
-    unstableSetOnFactor := fun j hj ↦ (hfac j hj).2
     v₀_eq := hv₀
     K_eq := fun hbe ↦ (hK0 hbe).1
     exists_K_eq := hK
