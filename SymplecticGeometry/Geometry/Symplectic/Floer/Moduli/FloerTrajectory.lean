@@ -33,8 +33,8 @@ the Floer equation for the data of `σ` at the point `ℓ i s` of its flow line 
 `TauCeti.SmoothTwoForm.floerOperator`), and converges to the loops of `γ i` and `γ (i + 1)` at its
 two ends. On the other components it is a smooth pseudoholomorphic sphere (Tau Ceti's
 `TauCeti.IsPseudoholomorphic`) for the almost complex structure at the point of attachment. The
-classes of cylinders of the cylinders, concatenated along the chain, with the spherical classes
-`SymplecticGeometry.sphericalClass` of the spheres added, give `β`.
+classes of cylinders of the cylinders, concatenated along the chain and translated by minus the
+spherical classes `SymplecticGeometry.sphericalClass` of the spheres, give `β`.
 
 A trajectory is a pre-trajectory `SymplecticGeometry.Floer.PreTrajectory σ γx γy β` that satisfies
 the two equations, and `SymplecticGeometry.Floer.Trajectory` extends that structure. The maps of
