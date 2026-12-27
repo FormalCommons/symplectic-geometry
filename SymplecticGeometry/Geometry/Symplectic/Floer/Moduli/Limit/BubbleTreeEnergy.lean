@@ -706,8 +706,8 @@ theorem BubbleTreeSpheres.two_le_natCard_of_sphere_eq
 at least two bubbling points (`BubbleTreeLevels.IsStable`), then each level whose sphere is
 constant has at least two children, so the spheres of `T` are stable on its tree of levels
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsStable`). With the tree
-`T.toBubbleLevelTree.recenter 0`, whose levels and parent map are those of `T`, this is the field
-`isStable` of `SymplecticGeometry.Floer.BubblingLimit`. -/
+`T.toBubbleLevelTree.recenter 0`, whose levels and parent map are those of `T`, this is the clause
+`isStable` of the field `isStablePseudoholomorphic` of `SymplecticGeometry.Floer.BubblingLimit`. -/
 theorem BubbleTreeSpheres.isStable_sphere
     {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ}
     (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (hT : T.toBubbleTreeLevels.IsStable) :
