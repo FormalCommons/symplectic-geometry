@@ -45,11 +45,12 @@ is near `c` there; so `G` is close to `V` off the discs `ball (ζ j) (ρ₁ j)`.
 `SymplecticGeometry.exists_pos_sphericalClass_sphereCutOuterFinset_spherePinchFinset` the outer
 piece of `G`, pinched and cut along the circles about the points `ζ j`, has the class of `V`, and
 the cutting formula `SymplecticGeometry.sphericalClass_eq_sphereCutOuterFinset_add_sum` adds the
-disc pieces of the pinched `G`. Each of them depends only on the values on its closed disc
-(`SymplecticGeometry.sphereCutDisc_congr`), where the pinched `G` is the pinched `w` read through
-`A`, by the invariance of the tent functions of annuli under `A`
-(`SymplecticGeometry.annulusBump_apply_coe_add_smul`); so it is the disc piece of the pinched `w`
-about `A (ζ j)` (`SymplecticGeometry.sphereCutDisc_comp_onePointAffineHomeomorph`).
+disc pieces of the pinched `G`. Each of them is the disc piece of `G` pinched on its own annulus
+alone (`SymplecticGeometry.sphereCutDisc_spherePinchFinset`), which depends only on `G` on the
+closed disc of that annulus (`SymplecticGeometry.sphereCutDisc_spherePinch_congr`). There `G` is
+`w` read through `A`, and pinching commutes with `A`
+(`SymplecticGeometry.spherePinch_comp_onePointAffineHomeomorph`); so it is the disc piece of the
+pinched `w` about `A (ζ j)` (`SymplecticGeometry.sphereCutDisc_comp_onePointAffineHomeomorph`).
 
 ## Main results
 
@@ -90,54 +91,35 @@ private theorem sphereCutDisc_spherePinchFinset_eq (h : TauCeti.IsEquiconnecting
       sphereCutDisc (spherePinch h w (a + κ * ζ j) (κ * ρ₁ j) (κ * ρ₂ j) (c j) hw) (a + κ * ζ j)
         ((κ * ρ₁ j + κ * ρ₂ j) / 2) (c j) (by nlinarith) fun _ hy =>
           spherePinch_apply_coe_of_mem_sphere h w hw (mul_lt_mul_of_pos_left hρ hκ) hy := by
-  set PG := spherePinchFinset h G ζ ρ₁ ρ₂ c s hG hd
-  set Pj := spherePinch h w (a + κ * ζ j) (κ * ρ₁ j) (κ * ρ₂ j) (c j) hw
   set A := onePointAffineHomeomorph a hκ.ne'
   have hm0 : 0 ≤ (ρ₁ j + ρ₂ j) / 2 := by linarith
   have hm : (ρ₁ j + ρ₂ j) / 2 ≤ ρ₂ j := by linarith
   have hA : ∀ y : ℂ, A y = ↑(a + κ * y) := fun y => by
     simp [A, Complex.real_smul]
-  have hnormA : ∀ y z : ℂ, ‖a + κ * y - (a + κ * z)‖ = κ * ‖y - z‖ := fun y z => by
-    rw [show a + κ * y - (a + κ * z) = κ * (y - z) by ring, norm_mul, Complex.norm_real,
-      Real.norm_of_nonneg hκ.le]
-  have hPj : ∀ y ∈ sphere (ζ j) ((ρ₁ j + ρ₂ j) / 2), Pj.comp A.toContinuousMap y = c j := by
-    intro y hy
-    rw [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap, hA]
-    refine spherePinch_apply_coe_of_mem_sphere h w _ (mul_lt_mul_of_pos_left hρ hκ) ?_
-    rw [mem_sphere_iff_norm, hnormA, mem_sphere_iff_norm.1 hy]
-    ring
-  -- on the closed disc, `PG` is `Pj` read through `A`
-  have hagree : ∀ y ∈ closedBall (ζ j) ((ρ₁ j + ρ₂ j) / 2),
-      Pj.comp A.toContinuousMap y = PG y := by
-    intro y hy
-    have hy₂ : ‖y - ζ j‖ ≤ ρ₂ j := (mem_closedBall_iff_norm.1 hy).trans hm
-    rw [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap, hA]
-    by_cases hy₁ : ρ₁ j ≤ ‖y - ζ j‖
-    · rw [spherePinchFinset_apply_coe_of_le_of_le h G hG hd hj hy₁ hy₂,
-        spherePinch_apply_coe_of_le_of_le h w _
-          (by rw [hnormA]; exact mul_le_mul_of_nonneg_left hy₁ hκ.le)
-          (by rw [hnormA]; exact mul_le_mul_of_nonneg_left hy₂ hκ.le), hGw y hy₂]
-      have hb := annulusBump_apply_coe_add_smul a (ζ j) y hκ (ρ₁ j) (ρ₂ j)
-      rw [Complex.real_smul, Complex.real_smul] at hb
-      rw [hb]
-    · push Not at hy₁
-      have hoff : ∀ i ∈ s, ‖y - ζ i‖ ≤ ρ₁ i ∨ ρ₂ i ≤ ‖y - ζ i‖ := fun i hi => by
-        by_cases hij : i = j
-        · subst hij; exact Or.inl hy₁.le
-        · have := (hd (Finset.mem_coe.2 hi) (Finset.mem_coe.2 hj) hij).notMem_of_mem_right
-            (mem_closedBall_iff_norm.2 hy₂)
-          rw [mem_closedBall_iff_norm, not_le] at this
-          exact Or.inr this.le
-      rw [spherePinchFinset_apply_coe_of_le_or_le h G hG hd hoff,
-        spherePinch_apply_coe_of_le_or_le h w _
-          (Or.inl (by rw [hnormA]; exact mul_le_mul_of_nonneg_left hy₁.le hκ.le)), hGw y hy₂]
-  rw [← sphereCutDisc_congr PG _ hPj hagree,
-    sphereCutDisc_comp_onePointAffineHomeomorph Pj a (ζ j) hκ hm0 hPj (mul_nonneg hκ.le hm0)
-      fun y hy => by
-        refine spherePinch_apply_coe_of_mem_sphere h w _ (mul_lt_mul_of_pos_left hρ hκ) ?_
-        rw [mem_sphere_iff_norm, mem_sphere_iff_norm.1 hy]
-        ring]
-  exact sphereCutDisc_congr_radius _ _ _ _ (by ring) rfl
+  -- on the closed disc of the annulus `j`, `G` is `w` read through `A`
+  have hGA : ∀ y ∈ closedBall (ζ j) (ρ₂ j), G y = w.comp A.toContinuousMap y := fun y hy => by
+    rw [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap, hA,
+      hGw y (mem_closedBall_iff_norm.1 hy)]
+  have hwA : ∀ y : ℂ, ρ₁ j ≤ ‖y - ζ j‖ → ‖y - ζ j‖ ≤ ρ₂ j →
+      (w.comp A.toContinuousMap y, c j) ∈ W := fun y hy₁ hy₂ =>
+    (hGA y (mem_closedBall_iff_norm.2 hy₂)) ▸ hG j hj y hy₁ hy₂
+  have hw' : ∀ y : ℂ, κ * ρ₁ j ≤ ‖y - (a + κ • ζ j)‖ → ‖y - (a + κ • ζ j)‖ ≤ κ * ρ₂ j →
+      (w y, c j) ∈ W := by
+    simpa only [Complex.real_smul] using hw
+  have hcomp := spherePinch_comp_onePointAffineHomeomorph h w a (ζ j) hκ hwA hw'
+  simp only [Complex.real_smul] at hcomp
+  have hmid : ∀ y ∈ sphere (ζ j) ((ρ₁ j + ρ₂ j) / 2),
+      spherePinch h (w.comp A.toContinuousMap) (ζ j) (ρ₁ j) (ρ₂ j) (c j) hwA y = c j :=
+    fun _ hy => spherePinch_apply_coe_of_mem_sphere h _ hwA hρ hy
+  rw [sphereCutDisc_spherePinchFinset h G hG hd hj hm0 hm _
+      fun _ hy => spherePinch_apply_coe_of_mem_sphere h G (hG j hj) hρ hy,
+    sphereCutDisc_spherePinch_congr h hwA (hG j hj) hGA hm0 hm hmid]
+  rw [sphereCutDisc_congr_radius (r := (κ * ρ₁ j + κ * ρ₂ j) / 2) _ _ (mul_nonneg hκ.le hm0)
+    (fun y hy => spherePinch_apply_coe_of_mem_sphere h w hw (mul_lt_mul_of_pos_left hρ hκ)
+      (by rw [mem_sphere_iff_norm, mem_sphere_iff_norm.1 hy]; ring)) (by ring) rfl]
+  exact (sphereCutDisc_congr _ (fun y hy => (DFunLike.congr_fun hcomp ↑y).symm.trans (hmid y hy))
+    _ fun y _ => DFunLike.congr_fun hcomp ↑y).trans
+    (sphereCutDisc_comp_onePointAffineHomeomorph _ a (ζ j) hκ hm0 _ _ _)
 
 /-- **The disc piece of a sphere whose rescaled reading is close to a sphere `V`.** Let `X` be
 compact, `l` an equiconnecting map of `X` on `W`, `e : X → F` a continuous injective map into a
