@@ -10,14 +10,17 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.RiemannSphere
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
+import SymplecticGeometry.Topology.ContinuousMap.Defs
 
 /-!
 # The Chern homomorphism on the spherical class of a map of the Riemann sphere
 
 Let `σ` be a nondegenerate smooth two-form on a manifold `M`, `J` an almost complex structure
-tamed by `σ`, and `v : OnePoint ℂ → M` a continuous map. This file computes the Chern
-homomorphism `TauCeti.SmoothTwoForm.IsNondegenerate.chernHomologyHom` of `σ` on the spherical
-class `SymplecticGeometry.sphericalClass v` as a first Chern number over the Riemann sphere:
+tamed by `σ`, and `v : OnePoint ℂ → M` a continuous map, an element of any type of continuous
+maps, such as a smooth map. This file computes the Chern homomorphism
+`TauCeti.SmoothTwoForm.IsNondegenerate.chernHomologyHom` of `σ` on the spherical class
+`SymplecticGeometry.sphericalClass (ContinuousMap.ofClass v)` as a first Chern number over the
+Riemann sphere:
 
 * `IsNondegenerate.chernHomologyHom_sphericalClass`: it is minus the first Chern number
   `SymplecticGeometry.Bundle.chernNumber`, for the complex orientation of `OnePoint ℂ`, of the
@@ -55,16 +58,16 @@ variable {E : Type} {H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fini
 
 /-- **The Chern homomorphism on the spherical class of a map of the Riemann sphere.** For a
 nondegenerate two-form `σ`, an almost complex structure `J` tamed by `σ` and a continuous map
-`v : OnePoint ℂ → M`, the Chern homomorphism of `σ` on the spherical class of `v` is minus the
-first Chern number of `v^*(TM, J)`, as a complex bundle over the Riemann sphere with its complex
-orientation.
+`v : OnePoint ℂ → M`, an element of any type `K` of continuous maps, the Chern homomorphism of
+`σ` on the spherical class of `v` is minus the first Chern number of `v^*(TM, J)`, as a complex
+bundle over the Riemann sphere with its complex orientation.
 
 The minus sign is that of `IsNondegenerate.chernHomologyHom_hurewiczIntHom`: the Chern
 homomorphism is minus Tau Ceti's first Chern number on Hurewicz classes. -/
 theorem IsNondegenerate.chernHomologyHom_sphericalClass {σ : SmoothTwoForm I M}
     (h : σ.IsNondegenerate) {J : SmoothAlmostComplexStructure I M} (hJ : σ.Tames J)
-    (v : C(OnePoint ℂ, M)) :
-    h.chernHomologyHom G (sphericalClass v : _) =
+    {K : Type*} [FunLike K (OnePoint ℂ) M] [ContinuousMapClass K (OnePoint ℂ) M] (v : K) :
+    h.chernHomologyHom G (sphericalClass (ContinuousMap.ofClass v) : _) =
       -Bundle.chernNumber (complexHomologicalOrientation (OnePoint ℂ))
         Complex.finrank_real_complex G (J.pullbackComplexStructure v).Fiber := by
   rw [coe_sphericalClass, h.chernHomologyHom_hurewiczIntHom G,
@@ -72,7 +75,7 @@ theorem IsNondegenerate.chernHomologyHom_sphericalClass {σ : SmoothTwoForm I M}
     ← Bundle.chernNumber_pullback_eq_clutchingNumberHom, Bundle.chernNumber_def,
     Bundle.chernNumber_def, SmoothAlmostComplexStructure.pullbackComplexStructure_def,
     Bundle.ContinuousComplexStructure.firstChernClass_pullback,
-    Bundle.firstChernClass_pullback_coe]
+    Bundle.firstChernClass_pullback_coe, ContinuousMap.ofClass_eq_self]
 
 end TauCeti.SmoothTwoForm
 

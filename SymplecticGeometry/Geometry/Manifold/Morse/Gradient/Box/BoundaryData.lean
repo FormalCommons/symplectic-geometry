@@ -160,10 +160,10 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le_comp_negGradientFlow
   obtain ⟨Φ, hread₁, hread, hflow, hfwd, hbwd⟩ :=
     exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc hind hind' B
   -- Slope bounds at least `1` for the flow and for the reversed flow, so that `1 ≤ L * L'`.
-  obtain ⟨k, m, ε, L, T, -, hk, hm, hL, hmL, hkL, hev⟩ := hfwd 1 one_pos
-  obtain ⟨k', m', ε', L', S, -, hk', hm', hL', hmL', hkL', hev'⟩ := hbwd 1 one_pos
+  obtain ⟨k, m, ε, L, T, -, hL, hev⟩ := hfwd 1 one_pos
+  obtain ⟨k', m', ε', L', S, -, hL', hev'⟩ := hbwd 1 one_pos
   -- One small box `δ₀`, independent of `θ`, on which all the estimates hold.
-  obtain ⟨δ₀, ⟨⟨hΦ, hΦs, hΦ₁⟩, hΨs, hΨ₁⟩, hδ₀⟩ :=
+  obtain ⟨δ₀, ⟨⟨hΦ, hk, hm, hmL, hkL, hΦs, hΦ₁⟩, hk', hm', hmL', hkL', hΨs, hΨ₁⟩, hδ₀⟩ :=
     (((hflow.and hev).and hev').and self_mem_nhdsWithin).exists
   refine ⟨Φ, hread₁, hread, hflow, δ₀, hδ₀, fun θ hθ ↦ ?_⟩
   obtain ⟨T₀, hT₀⟩ := exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le hΦ.toIsBoxLocalFlow

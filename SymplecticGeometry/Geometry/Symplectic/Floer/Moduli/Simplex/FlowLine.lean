@@ -77,6 +77,14 @@ these drops add up to `1` in every coordinate.
   `j` of the start vertex and of the end vertex;
   `Floer.SimplexFlowLine.sum_integral_abs_deriv_apply_eq_one`: over a chain of flow lines that
   starts at the vertex `n` and ends at the vertex `0`, these integrals add up to `1`.
+* `Floer.SimplexFlowLine.card_filter_apply_mem_Ioo`: the coordinates of a point of a line in
+  `(0, 1)` number the difference of its start and end vertices, so that they number `n` in all
+  over a chain of flow lines that starts at the vertex `n` and ends at the vertex `0`
+  (`Floer.SimplexFlowLine.sum_card_filter_apply_mem_Ioo`); they take that many distinct
+  values exactly when no two of them are equal
+  (`Floer.SimplexFlowLine.card_image_filter_apply_mem_Ioo_eq_iff`), which fails on the line
+  through the point with all coordinates `1 / 2`
+  (`Floer.SimplexFlowLine.card_image_filter_through_half_apply_mem_Ioo`).
 
 ## References
 
@@ -933,19 +941,29 @@ theorem integral_abs_deriv_apply (ℓ : SimplexFlowLine n) (j : Fin n) :
     (tendsto_pi_nhds.1 ℓ.tendsto_atTop j), neg_sub]
 
 /-- Along a chain of flow lines from the vertex `a` to the vertex `b`, each starting where the one
+before ends, the changes of a function of the vertices from the start to the end of each line add
+up to its change from `a` to `b`. -/
+theorem sum_sub_vertex {G : Type*} [AddCommGroup G] (f : Fin (n + 1) → G) {k : ℕ}
+    (ℓ : Fin (k + 1) → SimplexFlowLine n) {a b : Fin (n + 1)} (h₀ : (ℓ 0).startVertex = a)
+    (hsucc : ∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex)
+    (hlast : (ℓ (Fin.last k)).endVertex = b) :
+    ∑ i, (f (ℓ i).startVertex - f (ℓ i).endVertex) = f a - f b := by
+  induction k generalizing a with
+  | zero => rw [Fin.sum_univ_one, h₀, ← hlast, Fin.last_zero]
+  | succ k ih =>
+    rw [Fin.sum_univ_succ, ih (fun i ↦ ℓ i.succ) rfl (fun i ↦ hsucc i.succ) hlast, h₀, hsucc 0,
+      Fin.castSucc_zero]
+    abel
+
+/-- Along a chain of flow lines from the vertex `a` to the vertex `b`, each starting where the one
 before ends, the total variations of a coordinate add up to its change from `a` to `b`. -/
 theorem sum_integral_abs_deriv_apply {k : ℕ} (ℓ : Fin (k + 1) → SimplexFlowLine n)
     {a b : Fin (n + 1)} (h₀ : (ℓ 0).startVertex = a)
     (hsucc : ∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex)
     (hlast : (ℓ (Fin.last k)).endVertex = b) (j : Fin n) :
     ∑ i, ∫ s, |deriv (fun s ↦ ℓ i s j) s| = simplexVertex n a j - simplexVertex n b j := by
-  induction k generalizing a with
-  | zero =>
-    rw [Fin.sum_univ_one, integral_abs_deriv_apply, h₀, ← hlast, Fin.last_zero]
-  | succ k ih =>
-    rw [Fin.sum_univ_succ, ih (fun i ↦ ℓ i.succ) rfl (fun i ↦ hsucc i.succ) hlast,
-      integral_abs_deriv_apply, h₀, hsucc 0]
-    simp
+  simp only [integral_abs_deriv_apply]
+  exact sum_sub_vertex (fun v ↦ simplexVertex n v j) ℓ h₀ hsucc hlast
 
 /-- If a chain of flow lines starts at the vertex `n` and ends at the vertex `0`, each line starting
 where the one before ends, the total variations of each coordinate add up to `1`. -/
@@ -957,6 +975,79 @@ theorem sum_integral_abs_deriv_apply_eq_one {k : ℕ} (ℓ : Fin (k + 1) → Sim
   simp [sum_integral_abs_deriv_apply ℓ h₀ hsucc hlast, simplexVertex_last, simplexVertex_zero]
 
 end Coordinate
+
+/-! #### The moving coordinates of a flow line -/
+
+section Moving
+
+/-- The coordinates of a point of a flow line that lie strictly between `0` and `1`, which are
+the coordinates that move along the line, number the difference of its start and end vertices. -/
+theorem card_filter_apply_mem_Ioo (ℓ : SimplexFlowLine n) (s : ℝ) :
+    #{k | ℓ s k ∈ Ioo (0 : ℝ) 1} = (ℓ.startVertex : ℕ) - ℓ.endVertex := by
+  have h : #{k | 0 < ℓ s k} = #{k | ℓ s k ∈ Ioo (0 : ℝ) 1} + #{k | ℓ s k = 1} := by
+    rw [← card_union_of_disjoint (disjoint_filter.2 fun k _ h h' ↦ h.2.ne h'), ← filter_or]
+    refine congrArg card (filter_congr fun k _ ↦ ?_)
+    rcases (ℓ.apply_mem_Icc s k).2.lt_or_eq with h | h
+    · simp [h, h.ne]
+    · simp [h]
+  rw [val_startVertex ℓ s, val_endVertex ℓ s]
+  omega
+
+/-- If a chain of flow lines starts at the vertex `n` and ends at the vertex `0`, each line starting
+where the one before ends, then the coordinates strictly between `0` and `1` of a point of each
+line number `n` in all. -/
+theorem sum_card_filter_apply_mem_Ioo {k : ℕ} (ℓ : Fin (k + 1) → SimplexFlowLine n)
+    (h₀ : (ℓ 0).startVertex = Fin.last n)
+    (hsucc : ∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex)
+    (hlast : (ℓ (Fin.last k)).endVertex = 0) (s : Fin (k + 1) → ℝ) :
+    ∑ i, #{j | ℓ i (s i) j ∈ Ioo (0 : ℝ) 1} = n := by
+  have h := sum_sub_vertex (fun v ↦ ((v : ℕ) : ℤ)) ℓ h₀ hsucc hlast
+  rw [Fin.val_last, Fin.val_zero, Nat.cast_zero, sub_zero] at h
+  rw [← Int.natCast_inj, Nat.cast_sum, ← h]
+  refine sum_congr rfl fun i _ ↦ ?_
+  rw [card_filter_apply_mem_Ioo,
+    Nat.cast_sub (Fin.le_iff_val_le_val.1 (ℓ i).endVertex_le_startVertex)]
+
+/-- A point of a flow line takes at most as many distinct values strictly between `0` and `1` as
+the difference of the start and end vertices of the line. -/
+theorem card_image_filter_apply_mem_Ioo_le (ℓ : SimplexFlowLine n) (s : ℝ) :
+    #(({k | ℓ s k ∈ Ioo (0 : ℝ) 1} : Finset (Fin n)).image (ℓ s)) ≤
+      (ℓ.startVertex : ℕ) - ℓ.endVertex :=
+  card_image_le.trans_eq (ℓ.card_filter_apply_mem_Ioo s)
+
+/-- A point of a flow line takes as many distinct values strictly between `0` and `1` as the
+difference of the start and end vertices of the line exactly when no two of its coordinates in
+`(0, 1)` are equal. -/
+theorem card_image_filter_apply_mem_Ioo_eq_iff (ℓ : SimplexFlowLine n) (s : ℝ) :
+    #(({k | ℓ s k ∈ Ioo (0 : ℝ) 1} : Finset (Fin n)).image (ℓ s)) =
+        (ℓ.startVertex : ℕ) - ℓ.endVertex ↔
+      Set.InjOn (ℓ s) {k | ℓ s k ∈ Ioo (0 : ℝ) 1} := by
+  rw [← ℓ.card_filter_apply_mem_Ioo s, card_image_iff, coe_filter]
+  simp
+
+/-- For `0 < n`, the flow line through the point of the simplex all of whose coordinates are
+`1 / 2` runs from the vertex `n` to the vertex `0`, but each of its points takes a single value
+strictly between `0` and `1`: the coordinates stay equal along the line. -/
+theorem card_image_filter_through_half_apply_mem_Ioo (hn : 0 < n) (s : ℝ) :
+    let ℓ := through (fun _ : Fin n ↦ (1 / 2 : ℝ)) (const_mem_orderPolytope (by norm_num))
+    ℓ.startVertex = Fin.last n ∧ ℓ.endVertex = 0 ∧
+      #(({k | ℓ s k ∈ Ioo (0 : ℝ) 1} : Finset (Fin n)).image (ℓ s)) = 1 := by
+  intro ℓ
+  have hs : ℓ.startVertex = Fin.last n := Fin.ext <| by
+    simp [ℓ, val_startVertex _ 0]
+  have he : ℓ.endVertex = 0 := Fin.ext <| by
+    rw [val_endVertex _ 0]
+    norm_num [ℓ]
+  refine ⟨hs, he, ?_⟩
+  have h := ℓ.card_filter_apply_mem_Ioo s
+  rw [hs, he, Fin.val_last, Fin.val_zero, Nat.sub_zero] at h
+  have hne : ({k | ℓ s k ∈ Ioo (0 : ℝ) 1} : Finset (Fin n)) = Finset.univ :=
+    eq_univ_of_card _ (h.trans (Fintype.card_fin n).symm)
+  rw [hne, card_eq_one]
+  exact ⟨ℓ s ⟨0, hn⟩, eq_singleton_iff_unique_mem.2 ⟨mem_image_of_mem _ (Finset.mem_univ _),
+    fun r hr ↦ by obtain ⟨k, -, rfl⟩ := mem_image.1 hr; simp [ℓ]⟩⟩
+
+end Moving
 
 end SimplexFlowLine
 
