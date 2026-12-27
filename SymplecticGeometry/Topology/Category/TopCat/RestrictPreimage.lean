@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Category.TopCat.Basic
+public import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # Restriction of morphisms of `TopCat` to subsets
@@ -17,7 +18,10 @@ inclusion of `A`, it is the inclusion of `B` followed by `f`. The restriction of
 the inclusion `ContinuousMap.inclusion`, restrictions compose along composites of maps, and they
 commute with inclusions of subsets on both sides. The inclusion of a subset, as a morphism of
 `TopCat`, is injective (`TopCat.injective_ofHom_subtypeVal`) and inducing
-(`TopCat.isInducing_ofHom_subtypeVal`).
+(`TopCat.isInducing_ofHom_subtypeVal`). For a continuous map `f` that maps `s` into `t`, its
+restriction `ContinuousMap.restrictMapsTo`, followed by the inclusion of `t`, is the inclusion of
+`s` followed by `f`, as morphisms of `TopCat`
+(`TopCat.ofHom_restrictMapsTo_comp_ofHom_subtypeVal`).
 -/
 
 public section
@@ -39,6 +43,16 @@ inducing. -/
 lemma isInducing_ofHom_subtypeVal {Y : Type u} [TopologicalSpace Y] (A : Set Y) :
     Topology.IsInducing (ofHom (ContinuousMap.subtypeVal A)) :=
   Topology.IsInducing.subtypeVal
+
+/-- For a continuous map `f` that maps `s` into `t`, its restriction
+`ContinuousMap.restrictMapsTo` from `s` to `t`, followed by the inclusion of `t`, is the inclusion
+of `s` followed by `f`, as morphisms of `TopCat`. -/
+@[reassoc]
+lemma ofHom_restrictMapsTo_comp_ofHom_subtypeVal {X Y : Type u} [TopologicalSpace X]
+    [TopologicalSpace Y] (f : C(X, Y)) {s : Set X} {t : Set Y} (h : Set.MapsTo f s t) :
+    ofHom (f.restrictMapsTo h) ≫ ofHom (ContinuousMap.subtypeVal t) =
+      ofHom (ContinuousMap.subtypeVal s) ≫ ofHom f := by
+  rw [← ofHom_comp, ← ofHom_comp, ContinuousMap.subtypeVal_comp_restrictMapsTo]
 
 variable {X Y : TopCat.{u}}
 
