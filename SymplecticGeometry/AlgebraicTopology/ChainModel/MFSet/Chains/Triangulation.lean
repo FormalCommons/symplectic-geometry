@@ -69,7 +69,11 @@ vertices `τ.vertexEquiv i s`, which is increasing on simplices as `τ` is order
 of the face carries it to the fundamental chain of `s`; and the orientations agree, the face
 coefficient of `Y` being the incidence map read through the face identification. The chain map
 over a commutative ring `R` is the base change of the map over `ℤ`, as for
-`SymplecticGeometry.MFSet.chainsPushforward`.
+`SymplecticGeometry.MFSet.chainsPushforward`. For the standard triangulation of the standard
+simplicial MF-set, the chain map is the identity
+(`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_simplicialTriangulation`): the
+triangulation of the standard simplex has one cell of top dimension, with coefficient `1` in the
+standard generator, and its generator along the map of a generator `g` is `g` itself.
 
 The chain map is homotopic, after the inclusion of the standard simplicial MF-set at the end `1`
 of the cylinder MF-set `SymplecticGeometry.MFSet.triangulationCylinder τ hτ`, to the inclusion of
@@ -159,6 +163,14 @@ null-homotopy over `ℤ` built by Tau Ceti's `Homotopy.mkChainComplex` and the o
   over `ℤ` commutes with the differentials for an ordered triangulation.
 * `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_f_chainsLof_tmul`: the chain map on
   the summand of a generator.
+* `SymplecticGeometry.MFSet.cellGenerator_simplex`,
+  `SymplecticGeometry.MFSet.fundamentalSimplicialChain_simplex_top`: on the standard simplex, the
+  generator of its one cell of top dimension along `ρ` is the generator of map `ρ`, and the
+  fundamental simplicial chain of the top stratum is the summand of that generator.
+* `SymplecticGeometry.MFSet.Triangulation.intChainsToSimplicial_simplicialTriangulation`,
+  `SymplecticGeometry.MFSet.Triangulation.intChainComplexToSimplicial_simplicialTriangulation`,
+  `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_simplicialTriangulation`: for the
+  standard triangulation of the standard simplicial MF-set, the chain map is the identity.
 * `SymplecticGeometry.MFSet.Triangulation.face_cylinderGenerator_atZero_top`,
   `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atZero_top`,
   `SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_atZero_top`: the face
@@ -394,7 +406,71 @@ theorem fundamentalSimplicialChain_eq_finsum (P : PLCell.{u}) (ρ : C(P, X)) (t 
     rintro h0
     exact hc (by simp only [h0, zero_smul])
 
+/-- The generator of a cell `c` of dimension `n` of the triangulation of the standard `n`-simplex
+along `ρ` is the generator with the index `n` and the map `ρ`: `c` is the simplex of all vertices,
+whose affine map, read through `PLCell.simplexHomeomorphToTop` and the triangulation
+homeomorphism, is the identity. -/
+theorem cellGenerator_simplex {n : ℕ} (ρ : C(PLCell.simplex.{u} n, X))
+    (c : AbstractSimplicialComplex.RealizationCell (PLCell.simplex.{u} n).triangulation.K n) :
+    cellGenerator (PLCell.simplex.{u} n) ρ c = ⟨⟨n⟩, PLCell.simplex_dim_top, ρ⟩ := by
+  -- The vertices of `c` are all the vertices, enumerated in increasing order by `ULift.up`.
+  have hc : c.val.val = Finset.univ (α := ULift.{u} (Fin (n + 1))) :=
+    Finset.eq_univ_of_card (α := ULift.{u} (Fin (n + 1))) c.val.val
+      (c.property.trans (by rw [Fintype.card_ulift, Fintype.card_fin]))
+  have hup := Finset.orderEmbOfFin_unique c.property
+    (f := fun i : Fin (n + 1) => (⟨i⟩ : ULift.{u} (Fin (n + 1))))
+    (fun i => by rw [hc]; exact Finset.mem_univ (α := ULift.{u} (Fin (n + 1))) _)
+    (fun _ _ h => h)
+  have he : (fun i : ULift.{u} (Fin (n + 1)) => c.vertexEmbedding i.down) = id :=
+    funext fun i => (c.coe_vertexEmbedding ▸ congrFun hup i.down).symm
+  refine Generator.ext rfl fun x => ?_
+  rw [eqToHom_refl, CategoryTheory.id_apply, cellGenerator_map_apply]
+  refine congrArg ρ ((PLCell.simplex.{u} n).triangulation.e.symm.injective (Subtype.ext ?_))
+  rw [Homeomorph.symm_apply_apply, c.affineSimplexMap_apply_val,
+    PLCell.coe_simplex_triangulation_e_symm_apply, PLCell.down_simplexHomeomorphToTop_apply,
+    Convexity.StdSimplex.map_map]
+  exact congrArg Convexity.StdSimplex.weights
+    ((congrArg (Convexity.StdSimplex.map · x) he).trans (Convexity.StdSimplex.map_id x))
+
+/-- **The fundamental simplicial chain of the standard simplex.** The fundamental simplicial chain
+of the greatest stratum of the standard `n`-simplex along `ρ` is the summand of the generator with
+the index `n` and the map `ρ`. -/
+theorem fundamentalSimplicialChain_simplex_top {n : ℕ} (ρ : C(PLCell.simplex.{u} n, X))
+    (h : (PLCell.simplex.{u} n).dim ⊤ = n) :
+    fundamentalSimplicialChain (PLCell.simplex.{u} n) ρ ⊤ h =
+      simplicial.intChainsLof ⟨⟨n⟩, h, ρ⟩ := by
+  -- The standard generator spans the orientations of the top stratum.
+  refine LinearMap.ext_on
+    (PLCell.span_stdSimplexOrientation (V := (⊤ : (PLCell.simplex.{u} n).Idx))) fun _ hx => ?_
+  rw [Set.mem_singleton_iff.mp hx]
+  -- The only cell of dimension `n` of the triangulation is the simplex of all vertices.
+  let c₀ : AbstractSimplicialComplex.RealizationCell (PLCell.simplex.{u} n).triangulation.K n :=
+    ⟨(PLCell.stdSimplexIdxOrderIso (ULift.{u} (Fin (n + 1)))).symm ⊤, by
+      rw [PLCell.coe_stdSimplexIdxOrderIso_symm_apply]
+      exact (Finset.card_univ (α := ULift.{u} (Fin (n + 1)))).trans
+        (by rw [Fintype.card_ulift, Fintype.card_fin])⟩
+  have hc₀ : c₀.val.val = (⊤ : (PLCell.simplex.{u} n).Idx).val :=
+    PLCell.coe_stdSimplexIdxOrderIso_symm_apply _
+  rw [fundamentalSimplicialChain_eq_finsum, finsum_eq_single _ c₀ fun c hc => ?_,
+    PLCell.toFinsetFinsupp_fundamentalChain, PLCell.toFinsetFinsupp_stdSimplexOrientation_simplex]
+  · rw [hc₀, Finsupp.single_eq_same, one_smul]
+    exact intChainsLof_congr (cellGenerator_simplex ρ c₀) HEq.rfl
+  · rw [PLCell.toFinsetFinsupp_fundamentalChain,
+      PLCell.toFinsetFinsupp_stdSimplexOrientation_simplex,
+      Finsupp.single_eq_of_ne' fun h' =>
+        hc (AbstractSimplicialComplex.RealizationCell.ext (hc₀.trans h').symm),
+      zero_smul]
+
 end FundamentalChain
+
+/-- The transport of orientations along the isomorphism `simplicialTriangulation.cellIso n` from
+the standard simplex to itself is the identity. -/
+theorem orientationEquiv_simplicialTriangulation_cellIso_apply (n : simplicial.{u}.ι)
+    (s : (PLCell.simplex.{u} n.down).Idx) (h : (simplicialTriangulation.cellIso n).idxIso s = s)
+    (z : (PLCell.simplex.{u} n.down).orientation s) :
+    PLCell.Iso.orientationEquiv (simplicialTriangulation.cellIso n) h z = z :=
+  LinearEquiv.congr_fun
+    (PLCell.Iso.orientationEquiv_of_eq_id (simplicialTriangulation_cellIso n) h) z
 
 /-- For an isomorphism of cells `e : P ⟶ Q` and an isomorphism `F` of their faces at `s` and at
 `s' = e.idxIso s` that maps points as `e` does, transporting an orientation of the face along `F`
@@ -623,6 +699,54 @@ theorem chainsToSimplicial_f_chainsLof_tmul (hτ : τ.IsOrdered) {n : ℕ} (g : 
   rw [chainsToSimplicial_f, ModuleCat.hom_ofHom, chainsLof_tmul, LinearMap.baseChange_tmul,
     intChainsToSimplicial_intChainsLof]
 
+/-- **The chain map of the standard triangulation on the summand of a generator.** For the
+standard triangulation of the standard simplicial MF-set, `intChainsToSimplicial` sends the summand
+of a generator `g` on `z` to itself. -/
+theorem intChainsToSimplicial_simplicialTriangulation_intChainsLof {n : ℕ}
+    (g : simplicial.{u}.Generator X n) (z : (simplicial.{u}.cell g.idx).orientation ⊤) :
+    simplicialTriangulation.intChainsToSimplicial n (simplicial.intChainsLof g z) =
+      simplicial.intChainsLof g z := by
+  obtain ⟨⟨k⟩, hk, σ⟩ := g
+  obtain rfl : k = n := PLCell.simplex_dim_top.symm.trans hk
+  rw [intChainsToSimplicial_intChainsLof, orientationEquiv_simplicialTriangulation_cellIso_apply]
+  refine (LinearMap.congr_fun (fundamentalSimplicialChain_simplex_top _ _) z).trans ?_
+  -- The map of the generator, read on the triangulated cell, is `σ`.
+  have hσ : simplicialTriangulation.generatorMap ⟨⟨k⟩, hk, σ⟩ = σ :=
+    ContinuousMap.ext fun x => simplicialTriangulation.generatorMap_apply _ x
+  rw [hσ]
+
+variable (X) in
+/-- **The chain map of the standard triangulation is the identity**, in each degree over `ℤ`. -/
+@[simp]
+theorem intChainsToSimplicial_simplicialTriangulation (n : ℕ) :
+    simplicialTriangulation.{u}.intChainsToSimplicial (X := X) n = LinearMap.id :=
+  intChains_hom_ext fun g => LinearMap.ext fun z =>
+    intChainsToSimplicial_simplicialTriangulation_intChainsLof g z
+
+variable (X) in
+/-- **The map of complexes of the standard triangulation is the identity** over `ℤ`. -/
+@[simp]
+theorem intChainComplexToSimplicial_simplicialTriangulation :
+    simplicialTriangulation.{u}.intChainComplexToSimplicial X isOrdered_simplicialTriangulation =
+      𝟙 _ := by
+  ext n : 1
+  rw [intChainComplexToSimplicial_f, intChainsToSimplicial_simplicialTriangulation,
+    HomologicalComplex.id_f]
+  exact ModuleCat.ofHom_id
+
+variable (X) in
+/-- **The chain map of the standard triangulation is the identity**: for the standard
+triangulation of the standard simplicial MF-set, `chainsToSimplicial` is the identity of its
+chains with coefficients in `R`. -/
+@[simp]
+theorem chainsToSimplicial_simplicialTriangulation :
+    simplicialTriangulation.{u}.chainsToSimplicial X R isOrdered_simplicialTriangulation =
+      𝟙 _ := by
+  ext n : 1
+  rw [chainsToSimplicial_f, intChainsToSimplicial_simplicialTriangulation, LinearMap.baseChange_id,
+    HomologicalComplex.id_f]
+  exact ModuleCat.ofHom_id
+
 /-! ### The cylinder generator of a generator -/
 
 section Cylinder
@@ -676,22 +800,24 @@ theorem face_cylinderGenerator_atZero_top {n : ℕ} (g : Y.Generator X n)
     (τ.cylinderGenerator hτ g).face (atZero ⊤) hs =
       (g.pushforward (triangulationCylinderι₀ τ hτ)).faceAt ⊤
         (g.pushforward (triangulationCylinderι₀ τ hτ)).dim_top :=
-  -- Both faces have the index `zero (Y.faceIdx g.idx ⊤)`, by definition. The goal is not
-  -- type-correct at the transparency of `rw`, since `x` lies in the cell of either index; hence
-  -- `erw`. Instance search does not find `IsIso` for the factors, read in the cells of the
-  -- cylinder MF-set, so the instances of `IsIso.inv_comp` are given.
-  Generator.ext rfl fun x => by
-    erw [eqToHom_refl, CategoryTheory.id_apply, Generator.face_map_apply,
-      Generator.faceAt_map_apply, Generator.pushforward_map_apply, cylinderGenerator_map_apply,
-      triangulationCylinder_faceIso_cyl_atZero,
-      @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
-      @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
-      CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-      PLCell.inv_cylinderFaceAtZeroIso_apply_coe, PLCell.fst_cylinderAtZero, IsIso.inv_inv,
-      PLCell.PLTriangulation.isoToPLCell_apply,
-      τ.generatorMap_apply, triangulationCylinderι₀_iso, IsIso.inv_id, CategoryTheory.id_apply,
-      triangulationCylinder_faceIso_zero]
-    exact congrArg g.map (τ.inv_faceIso_apply_coe g.idx ⊤ _)
+  -- Both faces have the index `zero (Y.faceIdx g.idx ⊤)`, by definition, and `x` is given the
+  -- type of the cell of the face of `cyl g.idx`. The goal is not type-correct at the transparency
+  -- of `rw`, since `x` is read in the cell of either index; so the face maps are unfolded by term
+  -- steps with explicit arguments, and `rw` takes over once both sides are maps of `g`.
+  Generator.ext rfl fun (x : (triangulationCylinder τ hτ).cell
+      ((triangulationCylinder τ hτ).faceIdx (cyl g.idx) (atZero ⊤))) => by
+    refine (Generator.face_map_apply (τ.cylinderGenerator hτ g) (atZero ⊤) hs x).trans ?_
+    refine Eq.trans ?_ ((Generator.faceAt_map_apply (g.pushforward (triangulationCylinderι₀ τ hτ))
+      ⊤ _ x).symm.trans (congrArg _ (CategoryTheory.id_apply x).symm))
+    refine (congrArg (fun p => τ.generatorMap g p.1)
+      (triangulationCylinder_inv_faceIso_cyl_atZero_apply τ hτ g.idx ⊤ x)).trans ?_
+    rw [PLCell.fst_cylinderAtZero, τ.generatorMap_apply, Generator.pushforward_map_apply,
+      inv_triangulationCylinderι₀_iso_apply, τ.inv_faceIso_apply_coe,
+      PLCell.PLTriangulation.isoToPLCell_apply]
+    -- The face identification of `zero g.idx` at `⊤` is `Y.faceIso g.idx ⊤`
+    -- (`triangulationCylinder_faceIso_zero`, which holds by `rfl`), but `rw` cannot use it: `x`
+    -- lies in the cell of the face of `cyl g.idx`, so the motive is not type-correct.
+    rfl
 
 /-- The coefficient of the face of the cylinder `cyl i` at the end `0`, on the orientation
 `w × [0, 1]` given by `PLCell.orientationCylinderInterval ⊤`, for `w` the transport of an
@@ -849,22 +975,30 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : Y.Generator X n)
     (τ.cylinderGenerator hτ g).face (atOne c.val) hs =
       (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c).pushforward
         (triangulationCylinderι₁ τ hτ) :=
-  -- The two indices are `one (c.card - 1)` and `one n`, equal since `c` has `n + 1` vertices. As
-  -- at the end `0`, the goal is rewritten with `erw`, and the instances of `IsIso.inv_comp` are
-  -- given.
+  -- The two indices are `one (c.card - 1)` and `one n`, equal since `c` has `n + 1` vertices. The
+  -- point `x` is read in the face of `cyl g.idx` at `c × {1}`. The goal is not type-correct at the
+  -- transparency of `rw`, since the cell of the face is the standard simplex only by unfolding;
+  -- so the steps are terms, and `h` computes the right side on the standard `n`-simplex.
   Generator.ext (congrArg one (by have := c.prop; rw [cellGenerator_idx]; dsimp only; omega))
-    fun x => by
-      erw [Generator.face_map_apply, Generator.pushforward_map_apply, cylinderGenerator_map_apply,
-        triangulationCylinder_faceIso_cyl_atOne, triangulationCylinderι₁_iso, IsIso.inv_id,
-        CategoryTheory.id_apply, cellGenerator_map_apply_eq_fst,
-        @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
-        @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
-        CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-        PLCell.inv_stdSimplexIsoSimplex_apply_eqToHom _ (by have := c.prop; omega)
-          ((Fintype.card_coe _).trans c.prop) x]
-      -- The two sides differ only in the proof, left to unification above, of the equality of
-      -- cells along which `eqToHom` is taken.
-      rfl
+    fun (x : (triangulationCylinder τ hτ).cell
+        ((triangulationCylinder τ hτ).faceIdx (cyl g.idx) (atOne c.val))) => by
+      have hc : Fintype.card c.val.val = n + 1 := (Fintype.card_coe _).trans c.prop
+      have h (y : PLCell.simplex.{u} n) :
+          ((cellGenerator (τ.cell g.idx) (τ.generatorMap g) c).pushforward
+            (triangulationCylinderι₁ τ hτ)).map y = τ.generatorMap g
+              (inv (PLCell.cylinderFaceAtOneIso c.val)
+                (inv (PLCell.stdSimplexIsoSimplex hc) y)).val.1 := by
+        refine (Generator.pushforward_map_apply (triangulationCylinderι₁ τ hτ)
+          (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c) y).trans ?_
+        refine (congrArg (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c).map
+          (inv_triangulationCylinderι₁_iso_apply τ hτ _ y)).trans ?_
+        rw [cellGenerator_map_apply_eq_fst, IsIso.inv_comp, CategoryTheory.comp_apply]
+      refine (Generator.face_map_apply (τ.cylinderGenerator hτ g) (atOne c.val) hs x).trans ?_
+      refine (congrArg (fun p => τ.generatorMap g p.1)
+        (triangulationCylinder_inv_faceIso_cyl_atOne_apply_coe τ hτ g.idx c.val x)).trans ?_
+      refine Eq.trans ?_ (h _).symm
+      exact congrArg (fun y => τ.generatorMap g (inv (PLCell.cylinderFaceAtOneIso c.val) y).val.1)
+        (PLCell.inv_stdSimplexIsoSimplex_apply_eqToHom _ (by have := c.prop; omega) hc x)
 
 /-- The coefficient of the face of the cylinder generator of `g` at the stratum `σ × {1}`, on the
 orientation `w × [0, 1]` given by `PLCell.orientationCylinderInterval ⊤`, is `(-1) ^ d` times the

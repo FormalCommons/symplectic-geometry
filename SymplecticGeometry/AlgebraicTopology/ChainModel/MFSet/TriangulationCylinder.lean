@@ -654,6 +654,20 @@ theorem triangulationCylinder_faceIso_cyl_atZero (i : Y.ι) (s : (τ.cell i).Idx
       (τ.cell i).cylinderFaceAtZeroIso s ≫ τ.faceIso i s ≫ inv (τ.cellIso (Y.faceIdx i s)) :=
   (rfl)
 
+/-- In `triangulationCylinder τ hτ`, the inverse of the face identification of the cylinder of `i`
+at `s × {0}` maps a point `x` of the cell of `zero (Y.faceIdx i s)` to the point `(y, 0)` of the
+cylinder, where `y` is the image of `x` under `τ.cellIso (Y.faceIdx i s)` followed by the inverse
+of the face identification `τ.faceIso i s`. -/
+theorem triangulationCylinder_inv_faceIso_cyl_atZero_apply (i : Y.ι) (s : (τ.cell i).Idx)
+    (x : (triangulationCylinder τ hτ).cell
+      ((triangulationCylinder τ hτ).faceIdx (cyl i) (atZero s : (τ.cell i).CylinderIdx))) :
+    (inv ((triangulationCylinder τ hτ).faceIso (cyl i) (atZero s : (τ.cell i).CylinderIdx))
+      x).val =
+      (τ.cell i).cylinderAtZero (inv (τ.faceIso i s) (τ.cellIso (Y.faceIdx i s) x)).val := by
+  simp only [triangulationCylinder_faceIso_cyl_atZero, IsIso.inv_comp, IsIso.inv_inv,
+    CategoryTheory.comp_apply]
+  exact PLCell.inv_cylinderFaceAtZeroIso_apply_coe _
+
 /-- In `triangulationCylinder τ hτ`, the face of the cylinder of `i` at `σ × {1}` is identified
 with the standard simplex of dimension `σ.card - 1` by `PLCell.cylinderFaceAtOneIso σ`, followed
 by the increasing identification `PLCell.stdSimplexIsoSimplex`. -/
@@ -663,6 +677,20 @@ theorem triangulationCylinder_faceIso_cyl_atOne (i : Y.ι) (σ : Face (τ.cell i
       cylinderFaceAtOneIso σ ≫
         stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one σ) :=
   (rfl)
+
+/-- In `triangulationCylinder τ hτ`, the inverse of the identification of the face of the cylinder
+of `i` at `σ × {1}` sends a point `x` of the standard simplex of dimension `σ.card - 1` to the
+point of the cylinder on `τ.cell i` given by the inverses of the increasing identification
+`PLCell.stdSimplexIsoSimplex` and of `PLCell.cylinderFaceAtOneIso σ`. -/
+theorem triangulationCylinder_inv_faceIso_cyl_atOne_apply_coe (i : Y.ι)
+    (σ : Face (τ.cell i).triangulation.K)
+    (x : (triangulationCylinder τ hτ).cell
+      ((triangulationCylinder τ hτ).faceIdx (cyl i) (atOne σ : (τ.cell i).CylinderIdx))) :
+    (inv ((triangulationCylinder τ hτ).faceIso (cyl i) (atOne σ : (τ.cell i).CylinderIdx))
+      x).val = (inv (cylinderFaceAtOneIso σ)
+        (inv (stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one σ))
+          (x : simplex.{u} (σ.val.card - 1)))).val := by
+  simp only [triangulationCylinder_faceIso_cyl_atOne, IsIso.inv_comp, CategoryTheory.comp_apply]
 
 /-- In `triangulationCylinder τ hτ`, the face of the standard `n`-simplex at `V` is identified
 with the standard simplex of dimension `V.card - 1` by `PLCell.simplexFaceIso n V`. -/
@@ -704,6 +732,16 @@ theorem triangulationCylinderι₀_iso (i : Y.ι) :
     (triangulationCylinderι₀ τ hτ).iso i = 𝟙 (Y.cell i) :=
   (rfl)
 
+/-- The inverse of the isomorphism of cells of the inclusion at the end `0` fixes each point. -/
+theorem inv_triangulationCylinderι₀_iso_apply (i : Y.ι)
+    (x : (triangulationCylinder τ hτ).cell ((triangulationCylinderι₀ τ hτ).map i)) :
+    inv ((triangulationCylinderι₀ τ hτ).iso i) x = (x : Y.cell i) := by
+  -- The cell of `zero i` is `Y.cell i` by definition, and the isomorphism is its identity; read in
+  -- these types, `IsIso.inv_id` applies.
+  change ConcreteCategory.hom (inv (𝟙 (Y.cell i))) x = x
+  rw [IsIso.inv_id]
+  exact CategoryTheory.id_apply x
+
 /-- The inclusion at the end `1` sends `n` to `one n`. -/
 @[simp]
 theorem triangulationCylinderι₁_map (n : ULift.{u} ℕ) :
@@ -730,6 +768,13 @@ theorem orientationEquiv_triangulationCylinderι₁_iso_apply (n : ULift.{u} ℕ
     (z : (simplex.{u} n.down).orientation s) :
     Iso.orientationEquiv ((triangulationCylinderι₁ τ hτ).iso n) h z = z :=
   LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (triangulationCylinderι₁_iso τ hτ n) h) z
+
+/-- The inverse of the isomorphism of cells of the inclusion at the end `1` fixes each point. -/
+theorem inv_triangulationCylinderι₁_iso_apply (n : ULift.{u} ℕ)
+    (x : (triangulationCylinder τ hτ).cell ((triangulationCylinderι₁ τ hτ).map n)) :
+    inv ((triangulationCylinderι₁ τ hτ).iso n) x = (x : simplex.{u} n.down) := by
+  rw [triangulationCylinderι₁_iso]
+  exact (ConcreteCategory.congr_hom IsIso.inv_id x).trans (CategoryTheory.id_apply x)
 
 /-- The inclusion of `Y` at the end `0` is injective on indices. -/
 theorem triangulationCylinderι₀_map_injective :

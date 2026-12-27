@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Level
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space
 public import TauCeti.Dynamics.Flow.LevelCrossing
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Data.Fin.Basic
@@ -124,8 +125,8 @@ theorem apply_brokenRecordThrough_and_exists
   obtain ⟨s, hs⟩ := Fin.exists_succ_lt_lt_castSucc (g := fun j ↦ f (x j))
     (fun j ↦ (hc i j).symm) i.property.2 i.property.1
   rw [brokenRecordThrough_apply_of_mem_Ioo hx hs]
-  exact ⟨apply_flow_levelCrossingTime (exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt (hz s) ⟨hs.1, hs.2⟩),
+  exact ⟨apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
+    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt (hz s) ⟨hs.1, hs.2⟩,
     s, _, rfl⟩
 
 /-- **The record through points of the strata lies in the space of broken trajectories.** Let
@@ -250,12 +251,11 @@ theorem eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem [T2Space M]
   rw [brokenRecordThrough_apply_of_mem_Ioo hx hs]
   -- The broken trajectory contains the orbit of its point on the level `b s`, which crosses
   -- the level `c i`.
-  have hex := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt (hb s) ⟨hs.1, hs.2⟩
   have h := brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense' hw'
     (exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne (hb s) (hxne s))
     (levelCrossingTime φ f (c i) (L (b s)))
-  rw [apply_flow_levelCrossingTime hex] at h
+  rw [apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
+    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt (hb s) ⟨hs.1, hs.2⟩] at h
   exact (brokenTrajectoryLevelPoint_apply_level hf hstrict hdense' hw' i).symm.trans h
 
 end Flow

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Level
 public import TauCeti.Dynamics.Flow.ExitTime
 public import TauCeti.Dynamics.Flow.LevelCrossing
 import Mathlib.Topology.Order.IntermediateValue
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Dynamics.Flow.SuperlevelExit
 
@@ -128,10 +129,10 @@ theorem brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime
     φ.brokenTrajectoryTransitTime f p r c w a b =
       ENNReal.ofReal (levelCrossingTime φ f b z - levelCrossingTime φ f a z) := by
   have hcont : Continuous fun t ↦ f (φ t z) := hf.comp (φ.continuous_eval_const _)
-  have hτa := apply_flow_levelCrossingTime (exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    hcont hf.continuousAt hf.continuousAt hz ⟨ha.1, ha.2⟩)
-  have hτb := apply_flow_levelCrossingTime (exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    hcont hf.continuousAt hf.continuousAt hz ⟨hb.1, hb.2⟩)
+  have hτa := apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet hcont
+    hf.continuousAt hf.continuousAt hz ⟨ha.1, ha.2⟩
+  have hτb := apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet hcont
+    hf.continuousAt hf.continuousAt hz ⟨hb.1, hb.2⟩
   -- the orbit of `z` meets two distinct levels, so `φ` moves `z`
   have hzs : StrictAnti fun t ↦ f (φ t z) := hstrict z (by
     by_contra! h
