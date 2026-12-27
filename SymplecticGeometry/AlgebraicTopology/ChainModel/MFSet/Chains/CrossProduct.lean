@@ -317,20 +317,13 @@ theorem intChainsPushforward_comp_intChainsCross {Z Z' : MFSet.{u}} (f : Y ⟶ Z
     intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof, intChainsCross_tmul]
   -- `rw` cannot reach the left side, whose orientation lies in the module of the product cell only
   -- up to unfolding; the generators of the two sides agree by `Generator.pushforward_prod`.
-  refine (intChainsPushforward_intChainsLof _ _ _).trans <|
-    (intChainsLof_eq_of_eq
-      (congrArg (Generator.cast h) (Generator.pushforward_prod f f' g g')) _).trans
-      (congrArg _ ?_)
   -- The isomorphism of cells of `prodMap f f'` is the product of those of `f` and `f'`.
-  have he : ((prodMap f f').iso (g.idx, g'.idx) ≫
-      eqToHom rfl :
-        (Y.prod Y').cell (g.idx, g'.idx) ⟶ (Z.prod Z').cell (f.map g.idx, f'.map g'.idx)) =
-      (f.iso g.idx).prod (f'.iso g'.idx) :=
-    (congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)
-  exact ((PLCell.Iso.orientationEquiv_comp_apply _ _ _ _ _).trans
-    (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr he _ (OrderIso.map_top _)) _)).trans
-    (PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ (OrderIso.map_top _)
-      (OrderIso.map_top _) z w)
+  exact (intChainsPushforward_intChainsLof _ _ _).trans <|
+    intChainsLof_congr (congrArg (Generator.cast h) (Generator.pushforward_prod f f' g g'))
+      (heq_of_eq ((LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
+        (prodMap_iso f f' (g.idx, g'.idx)) _ (OrderIso.map_top _)) _).trans
+        (PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ (OrderIso.map_top _)
+          (OrderIso.map_top _) z w)))
 
 /-! ### Naturality in continuous maps -/
 
