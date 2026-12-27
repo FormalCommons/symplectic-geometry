@@ -223,10 +223,8 @@ index. -/
 @[simp]
 theorem toPLCellFaceIso_idxIso_apply_coe (t : (T.toPLCell.face s).Idx) :
     (Iso.idxIso (T.toPLCellFaceIso s) t).val = t.val := by
-  rw [toPLCellFaceIso_def, inv_isoToPLCell_idxIso]
-  -- `rw [OrderIso.refl_apply]` fails: `t` has the type `(T.toPLCell.face s).Idx`, which is
-  -- `(X.face s).Idx` only by unfolding the definitions of `face` and `toPLCell`.
-  exact congrArg Subtype.val (OrderIso.refl_apply (α := (X.face s).Idx) t)
+  rw [toPLCellFaceIso_def]
+  exact congrArg Subtype.val ((T.face s).inv_isoToPLCell_idxIso_apply t)
 
 /-! ### Chain-stratified triangulations -/
 
