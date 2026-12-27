@@ -66,11 +66,8 @@ theorem kuranishiSdiff_boundaryAtlas_comp_regLocusBoundaryHomeomorph (I J : Fins
       (fun y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus J ↦
         kuranishiSdiff 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.kuranishi I J y) ∘
         𝒜.regLocusBoundaryHomeomorph J hf := by
-  funext x
-  simp only [Function.comp_apply, ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary]
-  funext α
-  rw [kuranishiSdiff_apply, kuranishiSdiff_apply, kuranishi_boundaryAtlas,
-    coe_regLocusBoundaryHomeomorph_apply]
+  funext x α
+  simp
 
 end TauCeti.ImplicitAtlasWithBoundary
 
