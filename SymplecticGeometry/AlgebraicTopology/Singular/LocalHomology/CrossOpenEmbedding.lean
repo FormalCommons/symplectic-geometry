@@ -247,7 +247,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_ofSubsetMap_id [T1
             (x := ⟨(x, y), mem_of_subset_of_mem hPQW (mk_mem_prod hx hy)⟩) ⟨hx, hy⟩ hyB)))
           (R ⊗ S) n =
       (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of X))
-          (subset_compl_singleton_iff.2 (show x ∉ Pᶜ from fun hx' ↦ hx' hx))) R p ⊗ₘ
+          (subset_compl_singleton_iff.2 (notMem_compl_iff.2 hx))) R p ⊗ₘ
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of Y))
           (subset_compl_singleton_iff.2
             (notMem_compl_union (t := B) hy hyB))) S q) ≫
@@ -272,7 +272,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_ofSubsetMap_id [T1
   rw [← Iso.comp_inv_eq, Category.assoc, eq_comm, ← Iso.inv_comp_eq] at h₁
   -- The restrictions at `x` and `y`, moved past the cross product by its naturality.
   have hn := TopCat.singularHomologyCrossRelPair_naturality (TopCat.of X) (TopCat.of Y) Pᶜ
-    (Qᶜ ∪ B) R S p q n h (𝟙 _) (subset_compl_singleton_iff.2 (show x ∉ Pᶜ from fun hx' ↦ hx' hx))
+    (Qᶜ ∪ B) R S p q n h (𝟙 _) (subset_compl_singleton_iff.2 (notMem_compl_iff.2 hx))
     (𝟙 _) (subset_compl_singleton_iff.2 (notMem_compl_union (t := B) hy hyB))
   rw [singularHomologyCrossComplUnionOfIsOpenEmbedding_def, reassoc_of% hn]
   simp only [Category.assoc]
@@ -318,7 +318,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_restrictProdSubtype_com
       (TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
         (subset_union_left (s := K'ᶜ) (t := B'))
         (TopCat.ofHom (ContinuousMap.subtypeVal B')) (fun b ↦ mem_union_right _ b.property)
-        (S := (((↑) : B' → N) ⁻¹' K')ᶜ ∪ ∅) (fun _ hb ↦ hb.elim id False.elim))
+        (S := (((↑) : B' → N) ⁻¹' K')ᶜ ∪ ∅) (union_empty _).subset)
         (R ⊗ S) n :) =
     TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of B) Pᶜ
         ((((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) R S p q n h ≫
@@ -329,7 +329,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_restrictProdSubtype_com
         (fun _ ↦ mem_union_right _ (Subtype.prop _))
         ((show MapsTo (Prod.map id ((↑) : B → Y))
             ((P ×ˢ (((↑) : B → Y) ⁻¹' Q))ᶜ ∪ Prod.snd ⁻¹' ∅) (P ×ˢ Q)ᶜ from
-            fun _ hz ↦ hz.elim id False.elim).comp
+            (union_empty _).subset).comp
           (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_union_prod P _ ∅)))
         (R ⊗ S) n ≫
       (singularHomologyInnerPairComplUnionIsoOfIsOpenEmbedding (R ⊗ S)
@@ -344,7 +344,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_restrictProdSubtype_com
     (subset_union_left (s := (P ×ˢ Q)ᶜ) (t := Prod.snd ⁻¹' B))
     (TopCat.ofHom ((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)))
     (S := (P ×ˢ (((↑) : B → Y) ⁻¹' Q))ᶜ ∪ Prod.snd ⁻¹' ∅)
-    (fun _ ↦ mem_union_right _ (Subtype.prop _)) (fun _ hz ↦ hz.elim id False.elim)
+    (fun _ ↦ mem_union_right _ (Subtype.prop _)) (union_empty _).subset
   -- `ρ`: the inclusion of the restricted open set into the inner pair of the triple of `W`.
   let ρ := TopTriple.ofSubsetInnerPairMap
     (subset_union_left (s := (((↑) : W → X × Y) ⁻¹' (P ×ˢ Q))ᶜ)
@@ -355,7 +355,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_restrictProdSubtype_com
       (P ×ˢ (((↑) : B → Y) ⁻¹' Q)))ᶜ ∪
         ((↑) : (ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B) ⁻¹' W → X × B) ⁻¹'
           (Prod.snd ⁻¹' ∅))
-    (fun z ↦ mem_union_right _ z.val.snd.property) (fun _ hz ↦ hz.elim id False.elim)
+    (fun z ↦ mem_union_right _ z.val.snd.property) (union_empty _).subset
   -- Two identities of maps of pairs, from the composition lemmas of maps into inner pairs.
   have h₂ : TopPair.ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal
         ((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B) ⁻¹' W)))
@@ -391,7 +391,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_restrictProdSubtype_com
       TopTriple.ofSubsetInnerPairMap
         (subset_union_left (s := K'ᶜ) (t := B'))
         (TopCat.ofHom (ContinuousMap.subtypeVal B')) (fun b ↦ mem_union_right _ b.property)
-        (S := (((↑) : B' → N) ⁻¹' K')ᶜ ∪ ∅) (fun _ hb ↦ hb.elim id False.elim) =
+        (S := (((↑) : B' → N) ⁻¹' K')ᶜ ∪ ∅) (union_empty _).subset =
       ρ ≫ TopTriple.innerPair.map (TopTriple.ofSubsetMap _ _ (TopCat.ofHom j)
         (mapsTo_compl_union_of_preimage_eq hK' hB)
         (mapsTo_compl_of_preimage_subset hK'.subset)) := by
@@ -412,7 +412,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_restrictProdSubtype_com
     (fun _ ↦ mem_union_right _ (Subtype.prop _))
     (show MapsTo (Prod.map id ((↑) : B → Y))
       ((P ×ˢ (((↑) : B → Y) ⁻¹' Q))ᶜ ∪ Prod.snd ⁻¹' ∅) (P ×ˢ Q)ᶜ from
-      fun _ hz ↦ hz.elim id False.elim)).symm
+      (union_empty _).subset)).symm
   rw [h₁, TopPair.singularHomologyMap_comp, Category.assoc]
   refine congrArg (_ ≫ ·) ?_
   -- Move the inverse excision along the inclusion of the restricted open set to the other side.
@@ -456,7 +456,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδ
     (hγ : γ ≫ TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
         (subset_union_left (s := Qᶜ) (t := B)) (TopCat.ofHom (ContinuousMap.subtypeVal B))
         (fun y ↦ mem_union_right _ y.property)
-        (fun _ (hy : _ ∈ (((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) ↦ hy.elim id False.elim)) S q' =
+        fun _ hy ↦ (union_empty _).subset hy) S q' =
       b ≫ TopTriple.singularHomologyδOfSubset S (X := TopCat.of Y)
         (subset_union_left (s := Qᶜ) (t := B)) q q' hq) :
     (localHomology R P p ◁ b) ≫
@@ -478,7 +478,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδ
         (TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
           (subset_union_left (s := K'ᶜ) (t := B'))
           (TopCat.ofHom (ContinuousMap.subtypeVal B')) (fun b ↦ mem_union_right _ b.property)
-          (S := (((↑) : B' → N) ⁻¹' K')ᶜ ∪ ∅) (fun _ hb ↦ hb.elim id False.elim))
+          (S := (((↑) : B' → N) ⁻¹' K')ᶜ ∪ ∅) (union_empty _).subset)
           (R ⊗ S) n' :)) := by
   have : (tensorLeft (((TopPair.ofSubset (X := TopCat.of X) Pᶜ).singularChainComplex R).cycles
       p)).PreservesEpimorphisms :=
@@ -501,14 +501,14 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδ
   have hE₁ := TopTriple.ofSubsetInnerPairMap_comp_ofSubsetPreimageValIso_inv
     (subset_union_left (s := Qᶜ) (t := B)) (TopCat.ofHom (ContinuousMap.subtypeVal B))
     (fun y ↦ mem_union_right _ y.property)
-    (fun _ (hy : _ ∈ (((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) ↦ hy.elim id False.elim)
+    fun _ (hy : _ ∈ (((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) ↦ (union_empty _).subset hy
   have hid : MapsTo (𝟙 (TopCat.of X)) Pᶜ Pᶜ := fun _ hx ↦ hx
   have hm : MapsTo (TopCat.ofHom ⟨Set.codRestrict (TopCat.ofHom (ContinuousMap.subtypeVal B))
       (Qᶜ ∪ B) (fun y ↦ mem_union_right _ y.property),
         (TopCat.ofHom (ContinuousMap.subtypeVal B)).hom.continuous.codRestrict _⟩ :
           TopCat.of B ⟶ TopCat.of (Qᶜ ∪ B : Set Y))
       ((((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) (Subtype.val ⁻¹' Qᶜ) :=
-    fun _ hy ↦ hy.elim id False.elim
+    (union_empty _).subset
   -- The maps of pairs on `X × B` into the inner pair of the triple of `X × Y` agree.
   have hE₂ : TopPair.ofSubsetMap (𝟙 (TopCat.of X) ⊗ₘ _)
         (TopCat.mapsTo_tensorHom_preimage_union (A := Pᶜ) (A' := Pᶜ) _ _ hid hm) ≫
@@ -524,7 +524,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδ
         (fun _ ↦ mem_union_right _ (Subtype.prop _))
         ((show MapsTo (Prod.map id ((↑) : B → Y))
             ((P ×ˢ (((↑) : B → Y) ⁻¹' Q))ᶜ ∪ Prod.snd ⁻¹' ∅) (P ×ˢ Q)ᶜ from
-            fun _ hz ↦ hz.elim id False.elim).comp
+            (union_empty _).subset).comp
           (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_union_prod P _ ∅)) := by
     refine TopPair.hom_ext_of_fst _ ?_
     ext z
@@ -567,7 +567,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδ
           (fun _ ↦ mem_union_right _ (Subtype.prop _))
           ((show MapsTo (Prod.map id ((↑) : B → Y))
               ((P ×ˢ (((↑) : B → Y) ⁻¹' Q))ᶜ ∪ Prod.snd ⁻¹' ∅) (P ×ˢ Q)ᶜ from
-              fun _ hz ↦ hz.elim id False.elim).comp
+              (union_empty _).subset).comp
             (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_union_prod P _ ∅)))
           (R ⊗ S) n') := by
     rw [← hδ, TopCat.singularHomologyCrossRelPair_comp_singularHomologyδOfSubset_assoc
@@ -616,13 +616,13 @@ theorem
     (hγ : TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
         (subset_union_left (s := Qᶜ) (t := B)) (TopCat.ofHom (ContinuousMap.subtypeVal B))
         (fun y ↦ mem_union_right _ y.property)
-        (fun _ (hy : _ ∈ (((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) ↦ hy.elim id False.elim)) S q' γ =
+        fun _ hy ↦ (union_empty _).subset hy) S q' γ =
       TopTriple.singularHomologyδOfSubset S (X := TopCat.of Y)
         (subset_union_left (s := Qᶜ) (t := B)) q q' hq b) :
     TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
           (subset_union_left (s := K'ᶜ) (t := B'))
           (TopCat.ofHom (ContinuousMap.subtypeVal B')) (fun b ↦ mem_union_right _ b.property)
-          (S := (((↑) : B' → N) ⁻¹' K')ᶜ ∪ ∅) (fun _ hb ↦ hb.elim id False.elim)) (R ⊗ S) n'
+          (S := (((↑) : B' → N) ⁻¹' K')ᶜ ∪ ∅) (union_empty _).subset) (R ⊗ S) n'
         (singularHomologyCrossComplUnionOfIsOpenEmbedding R S
           (hW.preimage ((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).continuous)
           (j.restrictProdSubtype hB) (j.isOpenEmbedding_restrictProdSubtype hB hj)
@@ -640,7 +640,7 @@ theorem
       TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
         (subset_union_left (s := Qᶜ) (t := B)) (TopCat.ofHom (ContinuousMap.subtypeVal B))
         (fun y ↦ mem_union_right _ y.property)
-        (fun _ (hy : _ ∈ (((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) ↦ hy.elim id False.elim)) S q' =
+        fun _ hy ↦ (union_empty _).subset hy) S q' =
       ModuleCat.ofHom (LinearMap.toSpanSingleton k _ b) ≫
         TopTriple.singularHomologyδOfSubset S (X := TopCat.of Y)
           (subset_union_left (s := Qᶜ) (t := B)) q q' hq := by

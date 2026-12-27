@@ -508,7 +508,7 @@ theorem singularHomologyMap_ofSubsetInnerPairMap_productChartWithBoundaryCrossBo
         (subset_union_left (s := Kᶜ) (t := I'.boundary C))
         (TopCat.ofHom (ContinuousMap.subtypeVal (I'.boundary C)))
         (fun y ↦ mem_union_right _ y.property)
-        (fun _ (hy : _ ∈ (((↑) : I'.boundary C → C) ⁻¹' K)ᶜ ∪ ∅) ↦ hy.elim id False.elim))
+        fun _ hy ↦ (union_empty _).subset hy)
         (ModuleCat.of k k) q' γ =
       TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of C)
         (subset_union_left (s := Kᶜ) (t := I'.boundary C)) q q' hq α) :
@@ -519,7 +519,7 @@ theorem singularHomologyMap_ofSubsetInnerPairMap_productChartWithBoundaryCrossBo
         (fun b ↦ mem_union_right _ b.property)
         (S := (((↑) : I.boundary T → T) ⁻¹'
           (he.productChartWithBoundary '' (closedBall 0 r ×ˢ K)))ᶜ ∪ ∅)
-        (fun _ hb ↦ hb.elim id False.elim)) (ModuleCat.of k k) n'
+        (union_empty _).subset) (ModuleCat.of k k) n'
       (productChartWithBoundaryCrossBoundary k h he hr hK hDK p q' n' hpq' (a ⊗ₜ γ)) =
       ((-1 : ℤ) ^ p) • TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of T)
         (subset_union_left (s := (he.productChartWithBoundary '' (closedBall 0 r ×ˢ K))ᶜ)
