@@ -207,8 +207,9 @@ private theorem e_symm_fst_eq_mapDomain_weights_cylinderFaceAtOneHomeomorph
         ((X.cylinder.face (atOne σ : X.CylinderIdx)).triangulation.e.symm x).val :=
     (OrderedTriangulation.coe_stdSimplex_e_symm_apply _).symm.trans
       (OrderedTriangulation.realizes_iff.mp (realizes_cylinderFaceAtOneHomeomorph σ) x)
-  rw [h, ← Finsupp.mapDomain_comp, cylinder_e_symm_fst_val x.val, ← face_e_symm_val x,
-    ← Finsupp.mapDomain_comp]
+  refine (OrderedTriangulation.realizes_iff.mp
+    ((OrderedTriangulation.realizes_fst _ _).comp realizes_faceVertexEmb) x).trans ?_
+  rw [h, ← Finsupp.mapDomain_comp]
   -- Both composites of vertex maps send `(a, 1)` to `a`.
   congr 1
   funext v

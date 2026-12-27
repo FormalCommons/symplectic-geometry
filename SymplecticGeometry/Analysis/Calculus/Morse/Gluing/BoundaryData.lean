@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.OrbitDifference
 import SymplecticGeometry.Analysis.Normed.Group.Prod
+import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # Boundary data in one box
@@ -30,6 +31,11 @@ with a constant as small as wanted. Then, when the time-`h` maps, `0 ≤ h ≤ 1
 times `t` and `t'`, with the term `|t - t'|` added to the data. This is the estimate of the
 orbit segments through the box in their boundary data.
 
+## Main definitions
+
+* `SymplecticGeometry.HasEqualTimeBoxEstimate`: a map `Φ` has the equal-time boundary estimate
+  on the box of radius `r`, with factor `θ`, from the time `T₀` on.
+
 ## Main results
 
 * `SymplecticGeometry.exists_forall_norm_snd_sub_le_of_forall_flow_mem`: for every `θ > 0` there
@@ -37,7 +43,8 @@ orbit segments through the box in their boundary data.
   and `q`, `‖p.2 - q.2‖ ≤ θ (‖p.1 - q.1‖ + ‖(Φ t p).2 - (Φ t q).2‖)`.
 * `SymplecticGeometry.exists_forall_norm_fst_flow_sub_le_of_forall_flow_mem`: the same for
   `‖(Φ t p).1 - (Φ t q).1‖`, at the exit.
-* `SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le`: the sum of the two.
+* `SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le`: the sum of the two,
+  stated as `SymplecticGeometry.HasEqualTimeBoxEstimate`.
 * `SymplecticGeometry.exists_forall_norm_sub_le_of_flow_mem_box`: for transit times `t, t' ≥ T₀`,
   `‖p.2 - p'.2‖ + ‖(Φ t p).1 - (Φ t' p').1‖ ≤
   θ (‖p.1 - p'.1‖ + ‖(Φ t p).2 - (Φ t' p').2‖ + |t - t'|)`.
@@ -221,13 +228,55 @@ theorem exists_forall_norm_fst_flow_sub_le_of_forall_flow_mem
   simp only [Prod.swap_swap, Prod.fst_swap, Prod.snd_swap, hpr, hqr] at h
   rwa [add_comm (‖p.1 - q.1‖)]
 
+/-- A map `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` has the **equal-time boundary estimate** on the box
+`‖x‖, ‖y‖ ≤ r`, with factor `θ`, from the time `T₀` on, if for every `t ≥ T₀` and all points `p`,
+`q` of the box whose orbits under `Φ` stay in the box over `[0, t]`,
+`‖p.2 - q.2‖ + ‖(Φ t p).1 - (Φ t q).1‖ ≤ θ (‖p.1 - q.1‖ + ‖(Φ t p).2 - (Φ t q).2‖)`: the stable
+coordinate at the entrance and the unstable one at the exit control the other two. -/
+def HasEqualTimeBoxEstimate (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r θ T₀ : ℝ) : Prop :=
+  ∀ t ≥ T₀, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+    ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+    (∀ u ∈ Icc 0 t, Φ u p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
+    (∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
+      ‖p.2 - q.2‖ + ‖(Φ t p).1 - (Φ t q).1‖ ≤ θ * (‖p.1 - q.1‖ + ‖(Φ t p).2 - (Φ t q).2‖)
+
+theorem hasEqualTimeBoxEstimate_def {θ T₀ : ℝ} :
+    HasEqualTimeBoxEstimate Φ r θ T₀ ↔
+      ∀ t ≥ T₀, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+        (∀ u ∈ Icc 0 t, Φ u p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
+        (∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
+          ‖p.2 - q.2‖ + ‖(Φ t p).1 - (Φ t q).1‖ ≤
+            θ * (‖p.1 - q.1‖ + ‖(Φ t p).2 - (Φ t q).2‖) :=
+  Iff.rfl
+
+/-- The equal-time boundary estimate still holds with a larger factor and from a later time on. -/
+theorem HasEqualTimeBoxEstimate.mono {θ θ' T₀ T₁ : ℝ} (h : HasEqualTimeBoxEstimate Φ r θ T₀)
+    (hθ : θ ≤ θ') (hT : T₀ ≤ T₁) : HasEqualTimeBoxEstimate Φ r θ' T₁ :=
+  hasEqualTimeBoxEstimate_def.2 fun t ht p hp q hq hpt hqt ↦
+    (hasEqualTimeBoxEstimate_def.1 h t (hT.trans ht) p hp q hq hpt hqt).trans
+      (mul_le_mul_of_nonneg_right hθ (by positivity))
+
+/-- The equal-time boundary estimate on a box holds on every smaller box, since an orbit segment
+in the smaller box stays in the larger one. -/
+theorem HasEqualTimeBoxEstimate.anti {r' θ T₀ : ℝ} (h : HasEqualTimeBoxEstimate Φ r θ T₀)
+    (hr : r' ≤ r) : HasEqualTimeBoxEstimate Φ r' θ T₀ := by
+  have hsub : closedBall (0 : Eₛ) r' ×ˢ closedBall (0 : Eᵤ) r' ⊆
+      closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    closedBall_prod_closedBall_subset_of_le hr
+  exact hasEqualTimeBoxEstimate_def.2 fun t ht p hp q hq hpt hqt ↦
+    hasEqualTimeBoxEstimate_def.1 h t ht p (hsub hp) q (hsub hq) (fun u hu ↦ hsub (hpt u hu))
+      fun u hu ↦ hsub (hqt u hu)
+
 /-- **The boundary estimate in one box at equal transit times.** Let `Φ` be a flow on the box
 `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` over the times `[-1, 1]` whose time-`s` maps, `0 < s ≤ 1`, keep the
 unstable cone `‖Δx‖ ≤ S ‖Δy‖` and whose time-one map has the box and slab estimates with
 `k < 1 < m`, `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S`; and the same for the reversed flow
 `t ↦ Φ (-t)`, conjugated by `Prod.swap`, with the constants `S'`, `k'`, `m'`, `ε'`, `B'`, where
-`1 ≤ S S'`. Then for every `θ > 0` there is `T₀` such that, for every `t ≥ T₀` and all points
-`p`, `q` of the box whose orbit segments over `[0, t]` stay in the box,
+`1 ≤ S S'`. Then for every `θ > 0` there is `T₀` such that `Φ` has the equal-time boundary
+estimate on the box with factor `θ` from the time `T₀` on
+(`SymplecticGeometry.HasEqualTimeBoxEstimate`): for every `t ≥ T₀` and all points `p`, `q` of
+the box whose orbit segments over `[0, t]` stay in the box,
 `‖p.2 - q.2‖ + ‖(Φ t p).1 - (Φ t q).1‖ ≤ θ (‖p.1 - q.1‖ + ‖(Φ t p).2 - (Φ t q).2‖)`: the stable
 coordinate at the entrance and the unstable one at the exit control the other two. -/
 theorem exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le
@@ -242,17 +291,12 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le
     {m' : ℝ≥0} (hk' : k' < 1) (hm' : 1 < m')
     (hmS' : m' + ε' * (1 + S') ≤ ‖(B'.symm : Eₛ →L[ℝ] Eₛ)‖₊⁻¹) (hS' : k' * S' + ε' ≤ m' * S')
     (hSS : 1 ≤ S * S') {θ : ℝ≥0} (hθ : 0 < θ) :
-    ∃ T₀ : ℝ, ∀ t ≥ T₀, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      (∀ u ∈ Icc 0 t, Φ u p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
-      (∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
-        ‖p.2 - q.2‖ + ‖(Φ t p).1 - (Φ t q).1‖ ≤
-          θ * (‖p.1 - q.1‖ + ‖(Φ t p).2 - (Φ t q).2‖) := by
+    ∃ T₀ : ℝ, HasEqualTimeBoxEstimate Φ r θ T₀ := by
   obtain ⟨T₁, hT₁⟩ := exists_forall_norm_snd_sub_le_of_forall_flow_mem hΦ hΦs hΦ₁ hk hm hmS hS
     hΨs hΨ₁ hk' hm' hmS' hS' hSS (half_pos hθ)
   obtain ⟨T₂, hT₂⟩ := exists_forall_norm_fst_flow_sub_le_of_forall_flow_mem hΦ hΦs hΦ₁ hk hm hmS
     hS hΨs hΨ₁ hk' hm' hmS' hS' hSS (half_pos hθ)
-  refine ⟨max T₁ T₂, fun t ht p hp q hq hpt hqt ↦ ?_⟩
+  refine ⟨max T₁ T₂, hasEqualTimeBoxEstimate_def.2 fun t ht p hp q hq hpt hqt ↦ ?_⟩
   have h₁ := hT₁ t (le_trans (le_max_left _ _) ht) p hp q hq hpt hqt
   have h₂ := hT₂ t (le_trans (le_max_right _ _) ht) p hp q hq hpt hqt
   have : ((θ / 2 : ℝ≥0) : ℝ) = θ / 2 := by rw [NNReal.coe_div, NNReal.coe_ofNat]
@@ -349,7 +393,7 @@ theorem exists_forall_norm_sub_le_of_flow_mem_box
     have hu := hKu q' hq' _ hd'
     have hs := hKs q' hq' _ hd'
     rw [← he] at hu hs
-    have heq := hT₁ t hT₁t p hp p' hp' hpt hp't'
+    have heq := hasEqualTimeBoxEstimate_def.1 hT₁ t hT₁t p hp p' hp' hpt hp't'
     have hq'1 : ‖q'.1‖ ≤ θ₁ := by linarith [norm_nonneg p'.2]
     have h₁ : ‖(Φ t p).1 - (Φ t' p').1‖ ≤ ‖(Φ t p).1 - q'.1‖ + K * (t' - t) * ‖q'.1‖ := by
       rw [norm_sub_rev (Φ t' p').1] at hs

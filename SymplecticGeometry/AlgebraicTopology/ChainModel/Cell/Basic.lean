@@ -513,7 +513,7 @@ theorem isStratification_face :
 /-- The inclusion of the face of `X` at `s` into `X` is piecewise linear. -/
 theorem isPLMap_face_val :
     (X.face s).triangulation.IsPLMap X.triangulation (Subtype.val : X.face s → X) :=
-  X.triangulation.isPLMap_restrict_val (X.subcomplex_le s) (X.preimage_Iic s)
+  realizes_faceVertexEmb.isPLMap
 
 /-- A map into the face of `X` at `s` is piecewise linear exactly when its composite with the
 inclusion of the face into `X` is piecewise linear. -/
@@ -784,6 +784,21 @@ theorem strictMono_faceFaceVertexEmb (X : PLCell.{u}) (s : X.Idx) (t : (X.face s
     ← Function.Embedding.trans_apply, faceFaceVertexEmb_trans_faceVertexEmb]
   exact (strictMono_faceVertexEmb.comp strictMono_faceVertexEmb) hab
 
+/-- The map of vertices `faceFaceVertexEmb` realizes the map from the face at `t` of the face of
+`X` at `s` to the face of `X` at `t.val` that forgets that a point lies in the closed stratum of
+`s`. It is the map of points of `faceFaceIso`, and gives both its `isPLMap` field and
+`realizes_faceFaceIso`. -/
+private theorem realizes_faceFaceIsoFun (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
+    ((X.face s).face t).triangulation.Realizes (X.face t.val).triangulation
+      (X.faceFaceVertexEmb s t)
+      (fun x => (⟨x.val.val, face_stratum_le_iff.mp x.property⟩ : X.face t.val)) := by
+  refine OrderedTriangulation.Realizes.of_comp (X.faceVertexEmb t.val).injective
+    realizes_faceVertexEmb ?_
+  rw [← Function.Embedding.coe_trans, faceFaceVertexEmb_trans_faceVertexEmb,
+    Function.Embedding.coe_trans]
+  -- Read in `X`, the map is the inclusion of the face at `t` of the face at `s`.
+  exact realizes_faceVertexEmb.comp realizes_faceVertexEmb
+
 /-- The face at `t` of the face of `X` at `s` is isomorphic to the face of `X` at `t`: the map of
 points forgets that a point lies in the closed stratum of `s`, and the map of indices identifies
 the indices below `t` in `Set.Iic s` with those below `t` in `X.Idx`. -/
@@ -797,17 +812,7 @@ def faceFaceIso (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
           right_inv _ := rfl
           continuous_toFun := by fun_prop
           continuous_invFun := by fun_prop }
-      isPLMap := by
-        refine (OrderedTriangulation.realizes_iff_forall_realization
-          (g := X.faceFaceVertexEmb s t)).mpr (fun y => ?_) |>.isPLMap
-        apply Finsupp.mapDomain_injective (X.faceVertexEmb t.val).injective
-        -- Both sides are the coordinates of the point in `X`, read through the two faces.
-        have h₁ := face_e_symm_val (X := X) (s := s) (((X.face s).face t).triangulation.e y).val
-        have h₂ := symm_face_e_val (X := X.face s) (s := t) y
-        refine (face_e_symm_val _).trans <| h₁.symm.trans <| (congrArg _ h₂).trans ?_
-        rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
-        -- Both composites of vertex maps send a vertex to itself as a vertex of `X`.
-        rfl }
+      isPLMap := (realizes_faceFaceIsoFun X s t).isPLMap }
   idxIso :=
     { toFun u := ⟨u.val.val, u.property⟩
       invFun u := ⟨⟨u.val, u.property.trans t.property⟩, u.property⟩
@@ -827,14 +832,8 @@ face of `X` at `s` to the face of `X` at `t.val`: the barycentric coordinates of
 point are those of the point, pushed forward along `faceFaceVertexEmb`. -/
 theorem realizes_faceFaceIso (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
     ((X.face s).face t).triangulation.Realizes (X.face t.val).triangulation
-      (X.faceFaceVertexEmb s t) (X.faceFaceIso s t) := by
-  refine OrderedTriangulation.Realizes.of_comp (X.faceVertexEmb t.val).injective
-    realizes_faceVertexEmb ?_
-  have h : Subtype.val ∘ X.faceFaceIso s t = Subtype.val ∘ Subtype.val :=
-    funext (X.faceFaceIso_apply_coe s t)
-  rw [← Function.Embedding.coe_trans, faceFaceVertexEmb_trans_faceVertexEmb,
-    Function.Embedding.coe_trans]
-  exact h ▸ realizes_faceVertexEmb.comp realizes_faceVertexEmb
+      (X.faceFaceVertexEmb s t) (X.faceFaceIso s t) :=
+  realizes_faceFaceIsoFun X s t
 
 /-- The inverse of the isomorphism from a face of a face of `X` to a face of `X` maps a point
 to itself. -/
