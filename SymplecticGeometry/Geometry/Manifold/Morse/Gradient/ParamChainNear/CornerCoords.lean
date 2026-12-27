@@ -5,10 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Chart
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Level
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Chart
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRestPoints
 
@@ -81,6 +81,10 @@ of its critical point at a point that the flow moves
   `param_eq_zero_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`: a chain of the chart whose
   record passes through the critical point of a box, strictly between the levels of the ends, has
   box parameter `0` there.
+* `SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart.`
+  `param_eq_zero_iff_brokenTrajectoryLevelPoint_chainLevelPoints_eq`: the faces of the chart on
+  records; the coordinate `j` of `q` is `0` if and only if the record of `e q` passes through the
+  critical point `D.c (bs.toNat + j + 1)` of box `bs.toNat + j`.
 * `SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart.exists_cornerCoords`: the corner
   coordinates near the recorded broken trajectory `u₀`. The map `L` sending `q` to the record of
   `e q` is a homeomorphism of the cube onto a neighbourhood of `u₀`
@@ -450,6 +454,69 @@ theorem IsBrokenEndChainsChart.param_eq_zero_of_brokenTrajectoryLevelPoint_chain
       (ht.mem_paramChains_of_isBrokenEndChainsChart he q))
     (fun j ↦ hcrit j (by omega)) hne hdense hlv hanti hxs hye hfj hc
 
+/-- **The faces of a chart of the chains of the ends, read on records.** Let `e` be a chart of the
+chains of the ends over the tower `ht`, with `xs' = cond bs (D.c 1) xs` and
+`ye' = cond be (D.c (n + 1)) ye`, under the hypotheses `hxs`, `hye` on the ends and `hb` on the
+broken chain `P (0, s, v₀)` of
+`BoxChainData.IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin`. Then the
+coordinate `j : Fin k` of a point `q` of the cube is `0` if and only if the broken trajectory
+recorded by the points of `e q` on the levels `lv` has the critical point `D.c (bs.toNat + j + 1)`
+as its point on the level of that critical point. The coordinate `j` is the box parameter of box
+`bs.toNat + j`, and the two directions are
+`IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_c_eq` and
+`IsBrokenEndChainsChart.param_eq_zero_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`.
+-/
+theorem IsBrokenEndChainsChart.param_eq_zero_iff_brokenTrajectoryLevelPoint_chainLevelPoints_eq
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀)
+    {bs be : Bool} {k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ}
+    {K : Set (D.B n).unstable} {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (hΦ : D.ReadsFlow)
+    (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
+    {y₀ : (D.B 0).stable} {s : Y} {v₀ : (D.B n).unstable}
+    (hb : ht.IsBrokenChainRecord y₀ s v₀ lv (cond bs (D.c 1) xs) (cond be (D.c (n + 1)) ye))
+    (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) (j : Fin k) :
+    (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 j = 0 ↔
+      (negGradientFlow g hf).brokenTrajectoryLevelPoint f (cond bs (D.c 1) xs)
+        (cond be (D.c (n + 1)) ye)
+        ((lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))).domRestrict lv)
+        (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+          (f (cond bs (D.c 1) xs)))
+        (f (D.c (bs.toNat + j + 1))) = D.c (bs.toNat + j + 1) := by
+  have hcrit := hb.c_mem_criticalPoints
+  have hne : cond bs (D.c 1) xs ≠ cond be (D.c (n + 1)) ye :=
+    (Flow.mem_brokenTrajectorySpace.1 hb.mem_brokenTrajectorySpace).1
+  have hpar : (e q : Chains M (n + 1)).2.1 (Fin.castLE (Nat.le.intro hk.symm)
+      (Fin.natAdd bs.toNat j)) = (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 j := by
+    rw [(isPadEndsChart_def.1 he.isPadEndsChart q).2.1, Fin.padEnds_natAdd]
+  -- The critical point of box `bs + j` lies strictly between the levels of the ends.
+  have hfj : f (D.c ((Fin.castLE (Nat.le.intro hk.symm) (Fin.natAdd bs.toNat j) : ℕ) + 1)) ∈
+      Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) := by
+    set i : Fin (n + 1) := Fin.castLE (Nat.le.intro hk.symm) (Fin.natAdd bs.toNat j) with hi
+    have hbi : bs.toNat ≤ i := by simp [hi]
+    have hie : (i : ℕ) + be.toNat ≤ n := by simp [hi]; omega
+    constructor
+    · cases be with
+      | false => simpa using (hye rfl).trans_le (hb.strictAnti_c.antitone (Fin.le_last i))
+      | true =>
+        simpa using hb.strictAnti_c
+          (by rw [Fin.lt_def, Fin.val_last]; simp at hie; omega : i < Fin.last n)
+    · cases bs with
+      | false => simpa using (hb.strictAnti_c.antitone (Fin.zero_le i)).trans_lt (hxs rfl)
+      | true =>
+        simpa using hb.strictAnti_c (by rw [Fin.lt_def, Fin.val_zero]; simp at hbi; omega : 0 < i)
+  rw [← hpar]
+  constructor
+  · intro h0
+    simpa using he.brokenTrajectoryLevelPoint_chainLevelPoints_c_eq ht hΦ hcrit hne hb.dense
+      hb.lv_ne q h0 (Ioo_subset_Icc_self hfj)
+  · intro hc
+    exact he.param_eq_zero_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq ht hΦ hcrit hne
+      hb.dense hb.lv_ne hb.strictAnti_c hxs hye q hfj (by simpa using hc)
+
 /-- **The corner coordinates on the broken trajectories near a broken one.** Under the hypotheses
 of `BoxChainData.IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin`, with
 `xs' = cond bs (D.c 1) xs` and `ye' = cond be (D.c (n + 1)) ye`, let
@@ -539,46 +606,6 @@ theorem IsBrokenEndChainsChart.exists_cornerCoords
       else 0, fun j u hu ↦ by simp [hu]⟩
   have hτL : ∀ q j, τ j (L q) = (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 j := fun q j ↦ by
     rw [hτ j _ ⟨q, rfl⟩, hemb.isEmbedding.toHomeomorph_symm_apply]
-  -- The critical points of the boxes of the cube lie strictly between the levels of the ends.
-  have hcrit := hb.c_mem_criticalPoints
-  have hne : cond bs (D.c 1) xs ≠ cond be (D.c (n + 1)) ye :=
-    (Flow.mem_brokenTrajectorySpace.1 hb.mem_brokenTrajectorySpace).1
-  have hup : ∀ i : Fin (n + 1), bs.toNat ≤ i → f (D.c (i + 1)) < f (cond bs (D.c 1) xs) := by
-    intro i hi
-    cases bs with
-    | false => simpa using (hb.strictAnti_c.antitone (Fin.zero_le i)).trans_lt (hxs rfl)
-    | true =>
-      simpa using hb.strictAnti_c (by rw [Fin.lt_def, Fin.val_zero]; simp at hi; omega : 0 < i)
-  have hlow : ∀ i : Fin (n + 1), (i : ℕ) + be.toNat ≤ n →
-      f (cond be (D.c (n + 1)) ye) < f (D.c (i + 1)) := by
-    intro i hi
-    cases be with
-    | false => simpa using (hye rfl).trans_le (hb.strictAnti_c.antitone (Fin.le_last i))
-    | true =>
-      simpa using hb.strictAnti_c
-        (by rw [Fin.lt_def, Fin.val_last]; simp at hi; omega : i < Fin.last n)
-  -- The coordinate `j` of the cube vanishes exactly where the record breaks at box `bs + j`.
-  have hface : ∀ (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) (j : Fin k),
-      (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 j = 0 ↔
-      (negGradientFlow g hf).brokenTrajectoryLevelPoint f (cond bs (D.c 1) xs)
-        (cond be (D.c (n + 1)) ye)
-        ((lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))).domRestrict lv)
-        (L q) (f (D.c (bs.toNat + j + 1))) = D.c (bs.toNat + j + 1) := by
-    intro q j
-    have hpar : (e q : Chains M (n + 1)).2.1 (Fin.castLE (Nat.le.intro hk.symm)
-        (Fin.natAdd bs.toNat j)) = (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 j := by
-      rw [(isPadEndsChart_def.1 he.isPadEndsChart q).2.1, Fin.padEnds_natAdd]
-    have hfj : f (D.c ((Fin.castLE (Nat.le.intro hk.symm) (Fin.natAdd bs.toNat j) : ℕ) + 1)) ∈
-        Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) :=
-      ⟨hlow _ (by simp; omega), hup _ (by simp)⟩
-    rw [← hpar]
-    constructor
-    · intro h0
-      simpa using he.brokenTrajectoryLevelPoint_chainLevelPoints_c_eq ht hΦ hcrit hne hb.dense
-        hb.lv_ne q h0 (Ioo_subset_Icc_self hfj)
-    · intro hc
-      exact he.param_eq_zero_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq ht hΦ hcrit hne
-        hb.dense hb.lv_ne hb.strictAnti_c hxs hye q hfj (by simpa using hc)
   refine ⟨range L, hnhds, hsub, τ, hτL, fun j ↦ ?_, ?_, fun j ↦ ?_, ?_⟩
   · rw [continuousOn_iff_continuous_domRestrict]
     have : (range L).domRestrict (τ j) = fun u ↦
@@ -591,13 +618,17 @@ theorem IsBrokenEndChainsChart.exists_cornerCoords
     exact q.property.1 j (mem_univ j)
   · -- The broken trajectory `u₀` is `L q₀` for some `q₀`, and it breaks at every box.
     obtain ⟨q₀, hq₀⟩ := mem_of_mem_nhdsWithin hb.mem_brokenTrajectorySpace hnhds
-    rw [← hq₀, hτL, hface, hq₀]
+    rw [← hq₀, hτL,
+      he.param_eq_zero_iff_brokenTrajectoryLevelPoint_chainLevelPoints_eq ht hΦ hxs hye hb]
+    -- `hq₀` with the local definition `L` unfolded.
+    rw [show D.chainLevelPoints (e q₀ : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+      (f (cond bs (D.c 1) xs)) = _ from hq₀]
     exact IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb
       (Or.inr (Or.inr (Or.inr ⟨bs.toNat + j, by omega, rfl⟩)))
       ⟨hb.le_c ⟨bs.toNat + j, by omega⟩, hb.c_le ⟨bs.toNat + j, by omega⟩⟩
   · rintro j _ ⟨q, rfl⟩
     rw [hτL]
-    exact hface q j
+    exact he.param_eq_zero_iff_brokenTrajectoryLevelPoint_chainLevelPoints_eq ht hΦ hxs hye hb q j
 
 end GluingTower
 
