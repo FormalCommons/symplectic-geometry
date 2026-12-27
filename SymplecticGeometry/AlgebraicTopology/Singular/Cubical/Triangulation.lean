@@ -27,6 +27,13 @@ in maps of pairs (`TopPair.cyclesMap_orderedCycleOfCube`), so the map of pairs
 (`TauCeti.singularHomologyMap_cubeBoundaryPairHom_coordinateCubeClass`). These two follow the
 proofs of Tau Ceti's cubical versions, `TopPair.cyclesMap_cubicalCycleOfCube` and
 `TauCeti.homologyMap_cubeBoundaryPairHom_cubeBoundaryPairCycle`.
+
+Two cubes `c c'` that agree on the boundary of the cube have the same faces, so by Tau Ceti's
+`TauCeti.SingularCube.orderedChain_boundary` the difference of their ordered triangulations is a
+cycle (`TauCeti.SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary`). If `c` sends the
+boundary into the subspace of a pair and `c'` lies in that subspace, the class of this cycle maps
+to the relative class of `c`
+(`TopPair.singularHomologyπ_moduleCatKerHomologyClass_orderedChain_sub`).
 -/
 
 public section
@@ -69,6 +76,45 @@ theorem orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate {c : SingularCub
     NormalizedCubicalChain.ofCube_eq_zero (R := k) hc, add_zero] at h
   exact h
 
+namespace SingularCube
+
+variable {C : Type*} [Category C] [Preadditive C] [Limits.HasCoproducts.{u} C]
+
+/-- Two cubes that agree on the boundary of the cube have the same faces. -/
+theorem face_eq_face_of_eqOn_boundary {c c' : SingularCube X (n + 1)}
+    (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) (i : Fin (n + 1)) {t : unitInterval}
+    (ht : t = 0 ∨ t = 1) : face i t c = face i t c' := by
+  ext x
+  rw [face_apply, face_apply]
+  exact h ⟨i, by simpa using ht⟩
+
+/-- **Two cubes that agree on the boundary triangulate to a cycle**: if `c = c'` on the boundary of
+the cube, the difference of their ordered triangulations `TauCeti.SingularCube.orderedChain` is
+killed by the boundary map, in every coefficient object. -/
+theorem orderedChain_sub_orderedChain_comp_d_of_eqOn_boundary {c c' : SingularCube X (n + 1)}
+    (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) (M : C) :
+    (orderedChain c M - orderedChain c' M) ≫ ((TopCat.toSSet.obj X).chainComplex M).d (n + 1) n =
+      0 := by
+  rw [Preadditive.sub_comp, orderedChain_boundary, orderedChain_boundary, sub_eq_zero]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [face_eq_face_of_eqOn_boundary h i (.inr rfl), face_eq_face_of_eqOn_boundary h i (.inl rfl)]
+
+/-- If `c = c'` on the boundary of the cube, the difference of their ordered triangulations with
+coefficients in a ring `k` is a singular cycle. -/
+theorem d_orderedChain_sub_orderedChain_of_eqOn_boundary {c c' : SingularCube X (n + 1)}
+    (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
+    ((singularChains k).obj X).d (n + 1) n ((orderedChain c (ModuleCat.of k k)).hom 1 -
+      (orderedChain c' (ModuleCat.of k k)).hom 1) = 0 := by
+  have h' := ConcreteCategory.congr_hom
+    (orderedChain_sub_orderedChain_comp_d_of_eqOn_boundary h (ModuleCat.of k k)) (1 : k)
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_sub, LinearMap.comp_apply, LinearMap.sub_apply,
+    ModuleCat.hom_zero, LinearMap.zero_apply] at h'
+  -- `singularChains k` is the chain complex of `TopCat.toSSet` with coefficients `k`, by
+  -- definition.
+  exact h'
+
+end SingularCube
+
 end TauCeti
 
 namespace TopPair
@@ -97,6 +143,32 @@ theorem cyclesMap_orderedCycleOfCube {P P' : TopPair.{u}} (f : P ⟶ P') {m : �
   -- `h` states the map of ambient chains as `(singularChains k).map`, the goal as
   -- `SSet.chainComplexMap (TopCat.toSSet.map _)`; the two are the same chain map by definition.
   exact h.symm
+
+/-- Let `c` and `c'` be cubes of the ambient space of `P` that agree on the boundary of the cube,
+where `c` sends the boundary into the subspace and `c'` takes all its values there. The map
+`H(X) → H(X, A)` sends the class of the cycle `orderedChain c - orderedChain c'` to the class of
+the relative cycle `TopPair.orderedCycleOfCube` of `c`: the chain of `c'` vanishes in relative
+chains. -/
+theorem singularHomologyπ_moduleCatKerHomologyClass_orderedChain_sub {P : TopPair.{u}} {m : ℕ}
+    {c c' : SingularCube P.fst (m + 1)} (h : EqOn c c' (Cube.boundary (Fin (m + 1))))
+    (hc : MapsTo c (Cube.boundary (Fin (m + 1))) (range P.map)) (hc' : range c' ⊆ range P.map) :
+    (P.singularHomologyπ (ModuleCat.of k k) (m + 1)).hom
+        (((singularChains k).obj P.fst).moduleCatKerHomologyClass (by simp)
+          ⟨(SingularCube.orderedChain c (ModuleCat.of k k)).hom 1 -
+            (SingularCube.orderedChain c' (ModuleCat.of k k)).hom 1,
+            SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary h⟩) =
+      (P.singularChainComplex (ModuleCat.of k k)).homologyπ (m + 1)
+        (orderedCycleOfCube k c hc) := by
+  -- `TopPair.singularHomologyπ` is the map on homology of the quotient map of chains, which
+  -- `rw` does not see through the abbreviation.
+  erw [HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
+  rw [HomologicalComplex.moduleCatKerHomologyClass_apply]
+  congr 1
+  apply HomologicalComplex.moduleCat_iCycles_injective
+  rw [HomologicalComplex.iCycles_moduleCatCyclesMk, iCycles_orderedCycleOfCube]
+  have hb := orderedChainOfCube_eq_zero (k := k) hc'
+  rw [orderedChainOfCube_def, singularRelπ_eq] at hb ⊢
+  exact (map_sub _ _ _).trans ((congrArg (_ - ·) hb).trans (sub_zero _))
 
 end TopPair
 
