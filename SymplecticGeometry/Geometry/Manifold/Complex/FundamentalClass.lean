@@ -156,11 +156,11 @@ theorem singularHomologyMap_ofSubsetMap_complexHomologicalOrientation
     TopPair.singularHomologyMap (TopPair.ofSubsetMap _ hm)
         (ModuleCat.of ℤ (ULift.{0} ℤ)) 2 (complexHomologicalOrientation M x).val =
       (complexHomologicalOrientation N y).val := by
-  have hxy' : f ⁻¹' {y} ⊆ {x} := fun _ hz ↦ by_contra fun hne ↦ hm hne hz
+  have hpre : f ⁻¹' {y} ⊆ {x} := fun _ hz ↦ by_contra fun hne ↦ hm hne hz
   have h := ((complexHomologicalOrientation M).localIndex_eq_iff_of_preimage_subset
-    (complexHomologicalOrientation N) Complex.finrank_real_complex f hxy hxy').1
+    (complexHomologicalOrientation N) Complex.finrank_real_complex f hxy hpre).1
       hf.localIndex_complexHomologicalOrientation_eq_one
-  rw [← localHomologyMap_def _ _ hxy', h, one_smul]
+  rw [← localHomologyMap_def _ _ hpre, h, one_smul]
 
 end IsLocalDiffeomorphAt
 
