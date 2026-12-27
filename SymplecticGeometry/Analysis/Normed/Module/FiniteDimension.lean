@@ -22,6 +22,8 @@ continuous at `x` by Mathlib's `continuousAt_clm_apply`, and applies it by
 
 An injective linear map out of a finite-dimensional normed space over a complete field is
 antilipschitz (`LinearMap.injective_iff_antilipschitz`), so `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
+Restricted to a submodule that meets its kernel only in `0`, any linear map is injective, so it is
+bounded below on that submodule.
 This file makes the constant uniform along a family: if `L : X → E →L[𝕜] F` is continuous on a
 compact set `K` and each `L x`, `x ∈ K`, is injective, then one constant works for every
 `x ∈ K`. Applied to the frame maps
@@ -34,6 +36,8 @@ independent at every point of `K`, this bounds the coordinates in the frame unif
   `e` are.
 * `LinearMap.exists_norm_le_mul_norm_apply`: an injective linear map `f` out of a
   finite-dimensional space satisfies `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
+* `LinearMap.exists_mul_norm_le_of_ker_inf_eq_bot`: a linear map whose kernel meets a submodule
+  `T` only in `0` satisfies `C * ‖u‖ ≤ ‖f u‖` for some `C > 0` and every `u ∈ T`.
 * `IsCompact.exists_norm_le_mul_norm_apply_of_continuousOn`: there is `C > 0` with
   `‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and every `v : E`.
 * `IsCompact.exists_antilipschitzWith_of_continuousOn`: there is `C > 0` such that every `L x`,
@@ -81,6 +85,15 @@ theorem exists_norm_le_mul_norm_apply (f : E →ₗ[𝕜] F) (hf : Function.Inje
     ∃ C > 0, ∀ v, ‖v‖ ≤ C * ‖f v‖ := by
   obtain ⟨C, hC, h⟩ := f.injective_iff_antilipschitz.mp hf
   exact ⟨C, NNReal.coe_pos.2 hC, ZeroHomClass.bound_of_antilipschitz f h⟩
+
+/-- A linear map `f` out of a finite-dimensional normed space over a complete field whose kernel
+meets a submodule `T` only in `0` is bounded below on `T`: there is `C > 0` with
+`C * ‖u‖ ≤ ‖f u‖` for every `u ∈ T`. -/
+theorem exists_mul_norm_le_of_ker_inf_eq_bot (f : E →ₗ[𝕜] F) {T : Submodule 𝕜 E}
+    (h : ker f ⊓ T = ⊥) : ∃ C > 0, ∀ u ∈ T, C * ‖u‖ ≤ ‖f u‖ := by
+  obtain ⟨K, hK, h⟩ := (f.domRestrict T).exists_norm_le_mul_norm_apply
+    (injective_domRestrict_iff.2 (disjoint_iff.2 (by rwa [inf_comm])))
+  exact ⟨K⁻¹, inv_pos.2 hK, fun u hu ↦ (inv_mul_le_iff₀ hK).2 (h ⟨u, hu⟩)⟩
 
 end LinearMap
 
