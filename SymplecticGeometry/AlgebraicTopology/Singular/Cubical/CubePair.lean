@@ -19,8 +19,10 @@ Two singular cubes `c c' : SingularCube X (n + 1)` that agree on the boundary
 triangulations `TauCeti.SingularCube.orderedChain`, with coefficients in any object, is killed
 by the boundary map
 (`TauCeti.SingularCube.orderedChain_sub_orderedChain_comp_d_of_eqOn_boundary`), by Tau Ceti's
-`TauCeti.SingularCube.orderedChain_boundary`. For two squares (`n = 1`) this is the cycle of the
-sphere glued from the two discs along their common boundary.
+`TauCeti.SingularCube.orderedChain_boundary`. With coefficients in a ring, the difference of the
+two chains is then a cycle
+(`TauCeti.SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary`). For two squares
+(`n = 1`) this is the cycle of the sphere glued from the two discs along their common boundary.
 
 * `SymplecticGeometry.cubePairCycle c c' h`: that cycle with integral coefficients, as an
   element of the kernel of the boundary map;
@@ -103,6 +105,20 @@ theorem orderedChain_sub_orderedChain_comp_d_of_eqOn_boundary {c c' : SingularCu
   simp only [face_eq_face_of_eqOn_boundary h _ (Or.inl rfl),
     face_eq_face_of_eqOn_boundary h _ (Or.inr rfl)]
 
+/-- If `c` and `c'` agree on `Cube.boundary (Fin (n + 1))`, the difference of their ordered
+triangulations with coefficients in a ring `k` is a singular cycle. -/
+theorem d_orderedChain_sub_orderedChain_of_eqOn_boundary {k : Type w} [Ring k]
+    {c c' : SingularCube Y (n + 1)} (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
+    ((singularChains k).obj Y).d (n + 1) n ((orderedChain c (ModuleCat.of k k)).hom 1 -
+      (orderedChain c' (ModuleCat.of k k)).hom 1) = 0 := by
+  have h' := ConcreteCategory.congr_hom
+    (orderedChain_sub_orderedChain_comp_d_of_eqOn_boundary h (ModuleCat.of k k)) (1 : k)
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_sub, LinearMap.comp_apply, LinearMap.sub_apply,
+    ModuleCat.hom_zero, LinearMap.zero_apply] at h'
+  -- `singularChains k` is the chain complex of `TopCat.toSSet` with coefficients `k`, by
+  -- definition.
+  exact h'
+
 /-- **The boundary of the difference of two families of cubes that agree on the boundary at each
 time**: if the members `face 0 t K` and `face 0 t K'` agree on the boundary for every `t`, then,
 with coefficients in any object `M`, the boundary of `orderedChain K' M - orderedChain K M` is
@@ -133,16 +149,8 @@ boundary, with integral coefficients, as an element of the kernel of the boundar
 def cubePairCycle (c c' : SingularCube X (n + 1)) (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
     LinearMap.ker (((singularChains ℤ).obj (TopCat.of X)).d (n + 1) n).hom :=
   ⟨(SingularCube.orderedChain (X := TopCat.of X) c (ModuleCat.of ℤ ℤ)).hom 1 -
-      (SingularCube.orderedChain (X := TopCat.of X) c' (ModuleCat.of ℤ ℤ)).hom 1, by
-    have h' := ConcreteCategory.congr_hom
-      (SingularCube.orderedChain_sub_orderedChain_comp_d_of_eqOn_boundary (Y := TopCat.of X) h
-        (ModuleCat.of ℤ ℤ))
-      (1 : ℤ)
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_sub, LinearMap.comp_apply, LinearMap.sub_apply,
-      ModuleCat.hom_zero, LinearMap.zero_apply] at h'
-    -- `singularChains ℤ` is the chain complex of `TopCat.toSSet` with coefficients `ℤ`, by
-    -- definition.
-    exact h'⟩
+      (SingularCube.orderedChain (X := TopCat.of X) c' (ModuleCat.of ℤ ℤ)).hom 1,
+    SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary (Y := TopCat.of X) h⟩
 
 @[simp]
 theorem coe_cubePairCycle (c c' : SingularCube X (n + 1))
