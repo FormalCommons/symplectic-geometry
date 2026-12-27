@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 
 /-!
-# Global sections with a prescribed value and derivative
+# Global sections with prescribed values and derivative
 
 Tau Ceti's `FiberBundle.contMDiffExtend` gives a global smooth section of a vector bundle through
 any vector. This file adds sections whose derivative at the base point is also partly prescribed.
@@ -27,10 +27,18 @@ function with differential `ξ` at `q` (`SmoothBumpFunction.bumpCovector`); Tau 
 `Bundle.Trivialization.exists_contMDiffSection_snd_eventuallyEq` gives a global section with
 this coordinate.
 
+The values of a `C^n` section, `n ≤ ∞`, at the points of a finite set can also be prescribed
+independently (`ContMDiffSection.exists_forall_apply_eq_of_finite`): add up, over the points,
+sections through the prescribed vectors from Tau Ceti's
+`ContMDiffSection.exists_apply_eq_isCompact_tsupport_subset`, each supported away from the other
+points.
+
 ## Main results
 
 * `ContMDiffSection.exists_mfderiv_eq`: smooth sections of a vector bundle with a prescribed value
   and a prescribed derivative of the form `u ↦ ξ u • b` at a point.
+* `ContMDiffSection.exists_forall_apply_eq_of_finite`: `C^n` sections with prescribed values at
+  the points of a finite set.
 -/
 
 public section
@@ -41,6 +49,8 @@ open Bundle Filter
 open scoped Manifold Topology ContDiff
 
 namespace ContMDiffSection
+
+section Derivative
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
@@ -83,6 +93,40 @@ theorem exists_mfderiv_eq (q : M) (p : V q) (ξ : E →L[ℝ] ℝ) (b : F) :
     exact ContinuousLinearMap.smulRight_apply (M₁ := E) (c := ξ) (f := b) (x := u)
   rw [← hev.mvfderiv_eq] at hd
   exact Prod.ext rfl hd
+
+end Derivative
+
+section FiniteSet
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
+  [ChartedSpace H M] [T2Space M] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {n : ℕ∞ω} [ENat.LEInfty n] [IsManifold I n M] {V : M → Type*}
+  [TopologicalSpace (TotalSpace F V)] [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)]
+  [∀ x, TopologicalSpace (V x)] [FiberBundle F V] [VectorBundle ℝ F V]
+  [ContMDiffVectorBundle n F V I]
+
+/-- **Sections with prescribed values at finitely many points.** In a `C^n` real vector bundle
+`V`, `n ≤ ∞`, over a Hausdorff `C^n` manifold with finite-dimensional model, the values of a
+`C^n` section at the points of a finite set `S` can be prescribed independently: for every
+choice of vectors `v x ∈ V x` there is a `C^n` section `s` with `s x = v x` for each `x ∈ S`. -/
+theorem exists_forall_apply_eq_of_finite {S : Set M} (hS : S.Finite) (v : ∀ x, V x) :
+    ∃ s : Cₛ^n⟮I; F, V⟯, ∀ x ∈ S, s x = v x := by
+  classical
+  -- Through each `v x`, a section supported away from the other points of `S`.
+  have hU (x : S) : (S \ {(x : M)})ᶜ ∈ 𝓝 (x : M) :=
+    (hS.subset Set.sdiff_subset).isClosed.isOpen_compl.mem_nhds (by simp)
+  choose t htv _ htU using fun x : S ↦
+    exists_apply_eq_isCompact_tsupport_subset (I := I) (F := F) (n := n) (x : M) (v x) (hU x)
+  have := hS.fintype
+  refine ⟨∑ x : S, t x, fun x hx ↦ ?_⟩
+  rw [coe_sum, Finset.sum_apply, Finset.sum_eq_single_of_mem ⟨x, hx⟩ (Finset.mem_univ _)]
+  · exact htv _
+  · intro y _ hyx
+    refine (t y).eq_zero_of_notMem_tsupport fun hx' ↦ htU y hx' ⟨hx, ?_⟩
+    exact fun h ↦ hyx (Subtype.ext h.symm)
+
+end FiniteSet
 
 end ContMDiffSection
 
