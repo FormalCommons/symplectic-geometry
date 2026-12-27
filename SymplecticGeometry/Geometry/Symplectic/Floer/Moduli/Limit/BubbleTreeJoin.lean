@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Basic
 
@@ -67,15 +68,16 @@ the trees `S k`, such that:
   `k` of the sums over the spheres of `S k`. -/
 theorem exists_join_const_root (w₀ : ℝ × ℝ) {κ : Type} [Fintype κ] (hκ : 2 ≤ Nat.card κ)
     (S : κ → BubbleLevelTree 0) {V : ∀ k, (S k).ι → OnePoint ℂ → M} (m : M)
-    (hV : ∀ k, (S k).IsAttached (V k)) (hVm : ∀ k, V k (S k).root ∞ = m)
-    (hstab : ∀ k j, (∀ z z', V k j z = V k j z') →
-      2 ≤ Nat.card {r // (S k).parent r = some j}) :
+    (hS : ∀ k, (S k).IsStableAttached (V k) m) :
     ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M) (ι : ∀ k, (S k).ι ↪ R.ι),
       U R.root = (fun _ ↦ m) ∧ R.IsAttached U ∧
       (∀ x, (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
       (∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k)) ∧
       (∀ x, U x = (fun _ ↦ m) ∨ ∃ k j, U x = V k j) ∧
       HasSphereSum U fun F ↦ ∑ k, ∑ j, F (V k j) := by
+  have hV k := (hS k).isAttached
+  have hVm k := (hS k).apply_root_infty
+  have hstab k := (hS k).two_le_natCard
   -- The trees hang at pairwise distinct points of the real axis.
   let q : κ → ℝ × ℝ := fun k ↦ (((Fintype.equivFin κ k : ℕ) : ℝ), 0)
   have hq : Injective q := fun k k' h ↦ (Fintype.equivFin κ).injective
@@ -124,21 +126,17 @@ the sums over the spheres of `S k`. If `κ` has one element `k`, this is `S k` i
 it is `exists_join_const_root`. -/
 theorem exists_isAttached_sum_eq_sum_sum {κ : Type} [Fintype κ] [Nonempty κ]
     (S : κ → BubbleLevelTree 0) {V : ∀ k, (S k).ι → OnePoint ℂ → M} (m : M)
-    (hV : ∀ k, (S k).IsAttached (V k)) (hVm : ∀ k, V k (S k).root ∞ = m)
-    (hstab : ∀ k j, (∀ z z', V k j z = V k j z') →
-      2 ≤ Nat.card {r // (S k).parent r = some j}) :
+    (hS : ∀ k, (S k).IsStableAttached (V k) m) :
     ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-      U R.root ∞ = m ∧ R.IsAttached U ∧
-      (∀ x, (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
-      (∀ x, U x = (fun _ ↦ m) ∨ ∃ k j, U x = V k j) ∧
+      R.IsStableAttached U m ∧ (∀ x, U x = (fun _ ↦ m) ∨ ∃ k j, U x = V k j) ∧
       HasSphereSum U fun F ↦ ∑ k, ∑ j, F (V k j) := by
   obtain ⟨k₀⟩ := ‹Nonempty κ›
   by_cases hκ : 2 ≤ Nat.card κ
-  · obtain ⟨R, U, -, hU, hUA, hUS, -, hUV, hF⟩ := exists_join_const_root 0 hκ S m hV hVm hstab
-    exact ⟨R, U, by rw [hU], hUA, hUS, hUV, hF⟩
+  · obtain ⟨R, U, -, hU, hUA, hUS, -, hUV, hF⟩ := exists_join_const_root 0 hκ S m hS
+    exact ⟨R, U, ⟨hUA, by rw [hU], hUS⟩, hUV, hF⟩
   · -- A single tree is taken as it is.
     have : Subsingleton κ := Finite.card_le_one_iff_subsingleton.1 (by omega)
-    exact ⟨S k₀, V k₀, hVm k₀, hV k₀, hstab k₀, fun j ↦ .inr ⟨k₀, j, rfl⟩,
+    exact ⟨S k₀, V k₀, hS k₀, fun j ↦ .inr ⟨k₀, j, rfl⟩,
       hasSphereSum_iff.2 fun F _ ↦ (Fintype.sum_subsingleton (fun k ↦ ∑ j, F (V k j)) k₀).symm⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
