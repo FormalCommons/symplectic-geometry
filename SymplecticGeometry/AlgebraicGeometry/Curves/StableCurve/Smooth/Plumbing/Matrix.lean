@@ -47,7 +47,14 @@ a nonzero scalar `c f • 1` at their node `f`, the transition matrices compose 
 to a nonzero scalar (`TreeCurve.exists_transitionMatrix_mul_transitionMatrix`): rescaling the
 matrices of the branches `(f, true)` by `(c f)⁻¹` makes them invertible matrices inverse on
 reversed branches, to which Tau Ceti's
-`TauCeti.SerreGraph.SpanningTree.weight_path_mul_weight_path` applies. The
+`TauCeti.SerreGraph.SpanningTree.weight_path_mul_weight_path` applies. It is enough that this
+holds for the branches crossed by the path from `u` to `v`, with a nonzero scalar for each, for
+the transition matrices from `u` to `v` and back to multiply to a nonzero scalar
+(`TreeCurve.exists_transitionMatrix_mul_transitionMatrix_rev_of_crosses`, by induction along the
+path), and for the transition matrix from `u` to `v` times that from `v` to any `w` to be a
+nonzero multiple of that from `u` to `w`
+(`TreeCurve.exists_transitionMatrix_mul_transitionMatrix_of_crosses`, splitting the three at the
+median of `u`, `v` and `w`, `TauCeti.SerreGraph.IsTree.existsUnique_isBetween`). The
 vectors of one mark on two components then differ by the transition matrix between them, up to a
 nonzero scalar (`TreeCurve.exists_markVector_eq_smul_mulVec`). When instead every branch matrix
 has rank one, sending `u` to a nonzero multiple of `[u, y b] • y a`, for homogeneous coordinates
@@ -67,11 +74,14 @@ sits at `0`, and gluing parameters `τ f`, the branch matrix
 the Möbius map that identifies the points of coordinates `u` and `u'` with `u * u' = τ f`. Its
 determinant is `-τ f * (det (Z e) * det (Z e.rev))` (`TreeCurve.det_branchMatrix`), its product
 with the matrix of the reverse branch is `τ f * (det (Z e) * det (Z e.rev))` times the identity
-(`TreeCurve.branchMatrix_mul_branchMatrix_rev`), and at `τ f = 0` it has rank one, with image the
-line of `Z e *ᵥ ![0, 1]` (`TreeCurve.branchMatrix_mulVec_of_eq_zero`), so that the rank-one
-induction above applies (`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`): there the
-vectors of two marks with distinct projections onto a component are independent
-(`TreeCurve.det_markVector_branchMatrix_zero_ne_zero`).
+(`TreeCurve.branchMatrix_mul_branchMatrix_rev`), a scalar that depends only on the node
+(`TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node`), and at `τ f = 0` it has rank one,
+with image the line of `Z e *ᵥ ![0, 1]` (`TreeCurve.branchMatrix_mulVec_of_eq_zero`), so that the
+rank-one induction above applies (`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`): there
+the vectors of two marks with distinct projections onto a component are independent
+(`TreeCurve.det_markVector_branchMatrix_zero_ne_zero`), so each is nonzero
+(`TreeCurve.markVector_branchMatrix_zero_ne_zero`). The branch matrices depend continuously on
+`(Z, τ)` (`TreeCurve.continuous_branchMatrix`).
 
 The plumbing matrices are the case of affine coordinates `Z e = !![1, x (.inl e); 0, 1]`
 (`TreeCurve.branchMatrix_eq_plumbingMatrix`), for positions `x p` of the special points and gluing
@@ -400,6 +410,53 @@ theorem det_transitionMatrix_ne_zero (hM : ∀ e, (M e).det ≠ 0) (v w : C.V) :
     (C.transitionMatrix M v w).det ≠ 0 :=
   C.det_transitionMatrix_ne_zero_of_crosses fun e _ ↦ hM e
 
+/-- **The transition matrices there and back along a path.** If, for every branch `e` crossed by
+the path in the tree from `u` to `w`, the matrices of `e` and of its reverse multiply to a nonzero
+multiple of the identity, then so do the transition matrices from `u` to `w` and from `w` to
+`u`. -/
+theorem exists_transitionMatrix_mul_transitionMatrix_rev_of_crosses {u w : C.V}
+    (hM : ∀ e, (serreGraph C.data).Crosses u w e →
+      ∃ a : K, a ≠ 0 ∧ M e * M ((serreGraph C.data).rev e) = a • 1) :
+    ∃ a : K, a ≠ 0 ∧ C.transitionMatrix M u w * C.transitionMatrix M w u = a • 1 := by
+  refine SerreGraph.crosses_induction (motive := fun v ↦ ∃ a : K, a ≠ 0 ∧
+      C.transitionMatrix M v w * C.transitionMatrix M w v = a • 1)
+    (C.isTree.nonempty_path u w) ⟨1, one_ne_zero, by simp⟩ ?_
+  rintro e he ⟨a, ha, hae⟩
+  have hew : (serreGraph C.data).Crosses ((serreGraph C.data).src e) w e := he.crosses_src
+  obtain ⟨b, hb, hbe⟩ := hM e he
+  refine ⟨b * a, mul_ne_zero hb ha, ?_⟩
+  have hback : C.transitionMatrix M w ((serreGraph C.data).src e) =
+      C.transitionMatrix M w ((serreGraph C.data).tgt e) * M ((serreGraph C.data).rev e) := by
+    have hrev := C.transitionMatrix_src_tgt M ((serreGraph C.data).rev e)
+    rw [SerreGraph.src_rev, SerreGraph.tgt_rev] at hrev
+    rw [C.transitionMatrix_eq_mul_of_isBetween _ hew.isBetween_tgt.symm, hrev]
+  rw [C.transitionMatrix_eq_mul_of_crosses _ hew, hback]
+  calc _ = M e * (C.transitionMatrix M ((serreGraph C.data).tgt e) w *
+          C.transitionMatrix M w ((serreGraph C.data).tgt e)) * M ((serreGraph C.data).rev e) := by
+        simp only [Matrix.mul_assoc]
+    _ = _ := by
+      rw [hae, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hbe, smul_smul, mul_comm]
+
+/-- **The transition matrices compose up to a nonzero scalar past a path.** If, for every branch
+`e` crossed by the path in the tree from `u` to `v`, the matrices of `e` and of its reverse
+multiply to a nonzero multiple of the identity, then for every component `w` the transition
+matrix from `u` to `v` times that from `v` to `w` is a nonzero multiple of that from `u` to
+`w`. -/
+theorem exists_transitionMatrix_mul_transitionMatrix_of_crosses {u v : C.V}
+    (hM : ∀ e, (serreGraph C.data).Crosses u v e →
+      ∃ a : K, a ≠ 0 ∧ M e * M ((serreGraph C.data).rev e) = a • 1) (w : C.V) :
+    ∃ a : K, a ≠ 0 ∧
+      C.transitionMatrix M u v * C.transitionMatrix M v w = a • C.transitionMatrix M u w := by
+  -- Split all three at the median `m` of `u`, `v` and `w`, which lies on the path from `u` to
+  -- `v`.
+  obtain ⟨m, ⟨hum, hvm, huw⟩, -⟩ := C.isTree.existsUnique_isBetween u v w
+  obtain ⟨a, ha, hmv⟩ := C.exists_transitionMatrix_mul_transitionMatrix_rev_of_crosses
+    (u := m) (w := v) fun e he ↦ hM e (hum.crosses_of_crosses_right he)
+  refine ⟨a, ha, ?_⟩
+  rw [C.transitionMatrix_eq_mul_of_isBetween _ hum, C.transitionMatrix_eq_mul_of_isBetween _ hvm,
+    C.transitionMatrix_eq_mul_of_isBetween _ huw, Matrix.mul_assoc, ← Matrix.mul_assoc
+    (C.transitionMatrix M m v), hmv, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul]
+
 /-- If the matrices of a branch and of its reverse multiply to a nonzero scalar `c f` at their
 node `f`, every branch matrix has nonzero determinant. -/
 theorem det_ne_zero_of_mul_rev_eq_smul (hc : ∀ f, c f ≠ 0)
@@ -592,6 +649,28 @@ theorem branchMatrix_mul_branchMatrix_rev (Z : (serreGraph C.data).E → Matrix 
     Matrix.mul_adjugate, smul_smul]
   ring_nf
 
+/-- The product of the branch matrices of a branch and of its reverse is the scalar
+`τ f * ((Z (f, false)).det * (Z (f, true)).det)` of their node `f`, the same for both
+orientations of the node (`TreeCurve.branchMatrix_mul_branchMatrix_rev`). -/
+theorem branchMatrix_mul_branchMatrix_rev_eq_smul_node
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (τ : C.Flag → R)
+    (e : (serreGraph C.data).E) :
+    C.branchMatrix Z τ e * C.branchMatrix Z τ ((serreGraph C.data).rev e) =
+      (τ e.1 * ((Z (e.1, false)).det * (Z (e.1, true)).det)) • 1 := by
+  rw [C.branchMatrix_mul_branchMatrix_rev]
+  obtain ⟨f, b⟩ := e
+  rw [serreGraph_rev]
+  cases b
+  · rw [Bool.not_false]
+  · rw [Bool.not_true, mul_comm (Z (f, true)).det]
+
+/-- The branch matrices of the coordinate matrices `Z e * !![1, 0; 0, 1]` are those of `Z`. -/
+@[simp]
+theorem branchMatrix_mul_one_fin_two (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+    (τ : C.Flag → R) :
+    C.branchMatrix (fun e ↦ Z e * !![1, 0; 0, 1]) τ = C.branchMatrix Z τ := by
+  simp only [← Matrix.one_fin_two, Matrix.mul_one]
+
 /-- **At gluing parameter `0` a branch matrix has rank one**: it sends every vector `u` to
 `(adjugate (Z e') *ᵥ u) 0 • (Z e *ᵥ ![0, 1])`, a multiple of the coordinates `Z e *ᵥ ![0, 1]` of
 the point where the node sits, with `e'` the reverse of `e`. -/
@@ -758,6 +837,16 @@ theorem continuous_plumbingMatrix {R : Type*} [CommRing R] [TopologicalSpace R]
   simp only [plumbingMatrix_def]
   fun_prop
 
+/-- **The branch matrices depend continuously on the coordinate matrices and the gluing
+parameters.** -/
+theorem continuous_branchMatrix {R : Type*} [CommRing R] [TopologicalSpace R]
+    [IsTopologicalRing R] :
+    Continuous fun Zτ : ((serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) × (C.Flag → R) ↦
+      C.branchMatrix Zτ.1 Zτ.2 := by
+  refine continuous_pi fun e ↦ ?_
+  simp only [branchMatrix_def]
+  fun_prop
+
 end Matrix
 
 /-! ### Nonzero gluing parameters -/
@@ -821,6 +910,20 @@ theorem det_markVector_branchMatrix_zero_ne_zero
   have hab := hy a b ((congrArg Sigma.fst ha).trans (congrArg Sigma.fst hb).symm) hab
   subst hab
   exact eq_of_heq (Sigma.mk.inj (ha.symm.trans hb)).2
+
+/-- **At gluing parameters `0`, the vector of a mark is nonzero where another mark projects
+elsewhere.** With `y` as in `TreeCurve.det_markVector_branchMatrix_zero_ne_zero`, if the
+projections of the marks of `i` and `j` onto `v` are distinct, the vector of the mark of `i` on
+`v`, for the branch matrices with all gluing parameters `0`, is nonzero. -/
+theorem markVector_branchMatrix_zero_ne_zero
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) {v : C.V} {i j : L}
+    (h : C.pointToward v i ≠ C.pointToward v j) :
+    C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i ≠ 0 := fun h0 ↦
+  C.det_markVector_branchMatrix_zero_ne_zero y hy hZ h
+    (Matrix.det_eq_zero_of_row_eq_zero 0 fun k ↦ by simp [h0])
 
 /-- **The vectors of the marks at gluing parameters zero.** For positions `x` of the special
 points that are pairwise distinct on each component and all gluing parameters `0`, the vector of
