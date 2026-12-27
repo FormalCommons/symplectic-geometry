@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
 public import Mathlib.Analysis.Normed.Operator.NormedSpace
+public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Index
 import TauCeti.Analysis.Fredholm.Pi
 import TauCeti.Analysis.Fredholm.SemiFredholm
 
@@ -26,12 +27,17 @@ import TauCeti.Analysis.Fredholm.SemiFredholm
   finite codimension of `(∀ i, X i) × E`, `E` finite-dimensional, that is a finite product of
   Fredholm operators on the first factor plus an operator of finite rank, is Fredholm, for
   topological vector spaces.
+* `ContinuousLinearMap.index_fst`, `Submodule.index_subtypeL`: the projection `E × S → E` has
+  index `dim S`, and the inclusion of a submodule `P` of `E` has index `-dim (E ⧸ P)`.
+* `ContinuousLinearMap.IsFredholm.index_piMap`: the index of a finite product of Fredholm
+  operators is the sum of their indices.
 
 ## References
 
 The proof of `ContinuousLinearMap.isFredholm_fst` is the step of the proof of Tau Ceti's
 `ContinuousLinearMap.IsFredholm.coprod_of_finiteDimensional` that shows the projection is
-Fredholm, there for normed spaces, here for topological vector spaces. The proof of
+Fredholm, there for normed spaces, here for topological vector spaces. `Submodule.index_subtypeL`
+is a step of the proof of Tau Ceti's `ContinuousLinearMap.index_restrict`. The proof of
 `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add` follows the same proof: a composition
 of Fredholm operators, plus an operator of finite rank (Mathlib's
 `ContinuousLinearMap.IsFredholm.add_hasFiniteRange`), with Tau Ceti's
@@ -104,4 +110,35 @@ theorem isFredholm_of_apply_eq_piMap_fst_add {𝕜 ι E : Type*} {X Y : ι → T
   ext x i
   simp [hL]
 
+section Index
+
+variable {𝕜 : Type*} [Ring 𝕜] [Nontrivial 𝕜]
+
+/-- The projection `E × S → E` has index `dim S`: it is surjective, with kernel `0 × S`. -/
+theorem index_fst (E S : Type*) [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
+    [AddCommGroup S] [Module 𝕜 S] [TopologicalSpace S] :
+    (fst 𝕜 E S).index = Module.finrank 𝕜 S := by
+  rw [index_of_surjective _ Prod.fst_surjective, coe_fst, LinearMap.ker_fst,
+    (Submodule.sndEquiv 𝕜 E S).finrank_eq]
+
+/-- The index of a finite product of Fredholm operators is the sum of their indices. -/
+theorem IsFredholm.index_piMap {K ι : Type*} [NontriviallyNormedField K] [Fintype ι]
+    {E F : ι → Type*} [∀ i, AddCommGroup (E i)] [∀ i, Module K (E i)]
+    [∀ i, TopologicalSpace (E i)] [∀ i, AddCommGroup (F i)] [∀ i, Module K (F i)]
+    [∀ i, TopologicalSpace (F i)] {T : ∀ i, E i →L[K] F i} (hT : ∀ i, (T i).IsFredholm) :
+    (piMap T).index = ∑ i, (T i).index := by
+  have := fun i ↦ (hT i).finite_ker
+  have := fun i ↦ (hT i).finite_coker
+  exact ContinuousLinearMap.index_piMap T
+
+end Index
+
 end ContinuousLinearMap
+
+/-- The inclusion of a submodule `P` of `E` has index `-dim (E ⧸ P)`: it is injective, with
+range `P`. -/
+theorem Submodule.index_subtypeL {𝕜 E : Type*} [Ring 𝕜] [Nontrivial 𝕜] [AddCommGroup E]
+    [Module 𝕜 E] [TopologicalSpace E] (P : Submodule 𝕜 E) :
+    P.subtypeL.index = -(Module.finrank 𝕜 (E ⧸ P) : ℤ) := by
+  rw [ContinuousLinearMap.index_of_injective _ Subtype.val_injective,
+    toLinearMap_subtypeL, range_subtype]
