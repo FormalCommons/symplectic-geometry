@@ -38,10 +38,10 @@ linearization on smooth sections, with the surjectivity of `S.sobolevL`.
   `η u₀` reaches finitely many smooth `(0,1)`-forms that span a cokernel of the realization for
   the zero perturbation over some parameter space, then `(u₀, 0)` is a regular point of `η`.
 
-It first reads the variation of a smooth family through `u₀` in the bundles
-`V i = (f i)^*(TM, J)` on the components, as `sobolevL` reads sections:
-`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation` says that it
-is a smooth section of `V i`. The translations, in both directions, between smooth
+The variation of a smooth family with `u 0 = u₀`, read in the bundles `V i = (f i)^*(TM, J)` on
+the components as `sobolevL` reads sections, is a smooth section of `V i`, by
+`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation`
+(`StableMap/Linearization`). The translations, in both directions, between smooth
 `V i`-valued `(0,1)`-forms and the smooth antilinear sections along `u₀` that `IsRegularAt`
 reads, and between smooth sections of `V i` and of `TM` along `u₀`, are the general ones of
 `Manifold/AlmostComplex/PullbackFiber`.
@@ -61,12 +61,14 @@ where a closed range contains the dense set of Sobolev forms of smooth forms.
 The converse is the other half of the same proof, through smooth range regularity at order
 `k + 1`, the library's
 `TauCeti.IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection`
-(`Manifold/VectorBundle/Sobolev/CauchyRiemann/HigherOrder`).
+(`Manifold/VectorBundle/Sobolev/CauchyRiemann/HigherOrder`), used in its form
+`exists_contMDiffSection_of_sobolevSuccL_add_eq_ofContMDiffSection` (same namespace and file),
+where a smooth form is added to the realization.
 A smooth antilinear section along `u₀` is read on each component as a smooth `(0,1)`-form `σ i`
 with values in `V i`, and a preimage `(w, ė)` of their Sobolev forms is taken. On `C i`,
-`D i (w i)` is then the Sobolev form of the smooth form `σ i - K i (...)`, so `w i` is the
-Sobolev section of a smooth section, and these agree at the nodes since `w` lies in the node
-subspace. With `ė` they form a realized pair
+`D i (w i)` plus the Sobolev form of the smooth form `K i (...)` is then that of `σ i`, so
+`w i` is the Sobolev section of a smooth section, and these agree at the nodes since `w` lies
+in the node subspace. With `ė` they form a realized pair
 (`SymplecticGeometry.StableMap.isRealizedAt_of_contMDiff`), and along a family that realizes it
 the vertical linearization is `σ` by the identity of the splitting
 (`SymplecticGeometry.StableMap.LinearizationSplitting.exists_linearization_eq_of_sobolevL_eq`).
@@ -107,19 +109,6 @@ variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
   [Fact (Module.finrank ℝ E' = 2 * Module.finrank ℂ G)]
   {hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩}
-
-/-- **The variation as a smooth section of the pulled back bundle.** On the component `C i`, the
-variation of a smooth family `u` with `u 0 = u₀`, read in the bundle `(f i)^*(TM, J)` through the
-inverse of `fiberEquiv`, is a smooth section. -/
-theorem IsSmoothFamily.contMDiff_fiberEquiv_symm_variation {u : ℝ → (Σ i, C i) → M}
-    (hu : IsSmoothFamily I u) (hu0 : u 0 = u₀) (i : ι) :
-    ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, G)) ∞ fun y : C i ↦
-      TotalSpace.mk' G (E := (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber) y
-        (((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).symm
-          (variation I u ⟨i, y⟩)) := by
-  subst hu0
-  exact J.contMDiff_pullback_fiberEquiv_symm G (componentMap hu₀ i).contMDiff
-    ((hu.contMDiff_variation i).congr fun y ↦ by rw [componentMap_apply])
 
 section Sobolev
 
@@ -176,7 +165,8 @@ theorem surjective_sobolevL_of_isRegularAt [Finite ι] [Finite Flag]
           (componentMap hu₀ z.1) _).1 (hσ z.1 z.2))
     let ξ (i : ι) : Cₛ^((k + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); G,
         (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber⟯ :=
-      ⟨_, (hu.contMDiff_fiberEquiv_symm_variation hu0 i).of_le (by simp)⟩
+      ⟨_, (hu.contMDiff_fiberEquiv_symm_variation (componentMap hu₀ i) fun y ↦ by
+        rw [hu0, componentMap_apply]).of_le (by simp)⟩
     have hξ (i : ι) (y : C i) : (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
         (ξ i y) = variation I u ⟨i, y⟩ :=
       ContinuousLinearEquiv.apply_symm_apply _ _
@@ -189,8 +179,7 @@ theorem surjective_sobolevL_of_isRegularAt [Finite ι] [Finite Flag]
         -- As above, the reading is typed into `TangentSpace I (u₀ ⟨i, y⟩)`.
         exact (J.fiberEquivComp_apply _ _ _).symm) i, hw i]
   rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hclosed
-  rw [← range_eq_univ, ← hclosed.closure_eq]
-  exact eq_univ_of_univ_subset (hdense.closure_eq ▸ closure_mono hsub)
+  exact range_eq_univ.1 (hclosed.dense_iff.1 (hdense.mono hsub))
 
 /-- **Smooth preimages under the Sobolev realization.** On a σ-compact Hausdorff boundaryless
 manifold `M` modelled on a finite-dimensional space, let `u₀` take equal values at the two points
@@ -221,37 +210,27 @@ theorem exists_linearization_eq_of_sobolevL_eq [I.Boundaryless] [T2Space M] [Sig
   set q : (∀ x : S.point, TangentSpace I (u₀ x)) × E :=
     (fun z : S.point ↦ (sobolevEvalL A p k hkp (z : Σ i, C i) w : TangentSpace I (u₀ z)), ė)
     with hq
-  -- On each component, `D i (w i)` is the Sobolev form of the smooth form `σ i - K i q`, so by
-  -- smooth range regularity `w i` is the Sobolev section of a smooth section `ξ i`.
+  -- On each component, `D i (w i)` plus the Sobolev form of the smooth form `K i q` is that of
+  -- `σ i`, so by smooth range regularity `w i` is the Sobolev section of a smooth section `ξ i`.
   have hDw (i : ι) : ((S.isRealCauchyRiemannOperator i).sobolevSuccL (A i)
       (S.contMDiffCovariantDerivativeOn i) volume p k (w i) :
-        SobolevSection (A i).tangentHom volume p k) =
+        SobolevSection (A i).tangentHom volume p k) +
       SobolevSection.ofContMDiffSection (A i).tangentHom volume p k
-        ⟨⇑(σ i - S.K i q), (σ i - S.K i q).contMDiff.of_le (by simp)⟩ := by
-    have hi : ((S.isRealCauchyRiemannOperator i).sobolevSuccL (A i)
-        (S.contMDiffCovariantDerivativeOn i) volume p k (w i) :
-          SobolevSection (A i).tangentHom volume p k) +
-        SobolevSection.ofContMDiffSection (A i).tangentHom volume p k
-          (ContMDiffSection.ofLE (by simp) (S.K i q)) =
-        SobolevSection.ofContMDiffSection (A i).tangentHom volume p k
-          (ContMDiffSection.ofLE ENat.LEInfty.out (σ i)) := by
-      have hi := hx i
-      rwa [sobolevL_apply, Submodule.coe_add, coe_sobolevK] at hi
-    rw [eq_sub_of_add_eq hi, ← map_sub]
-    refine congrArg _ (ContMDiffSection.ext fun y ↦ ?_)
-    simp only [ContMDiffSection.coe_sub, ContMDiffSection.coe_ofLE, ContMDiffSection.coeFn_mk,
-      Pi.sub_apply]
+        (ContMDiffSection.ofLE (by simp) (S.K i q)) =
+      SobolevSection.ofContMDiffSection (A i).tangentHom volume p k
+        (ContMDiffSection.ofLE ENat.LEInfty.out (σ i)) := by
+    have hi := hx i
+    rwa [sobolevL_apply, Submodule.coe_add, coe_sobolevK] at hi
   choose ξ hξw hξD using fun i ↦
-    IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection
+    IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevSuccL_add_eq_ofContMDiffSection
       (A := A i) (hD := S.isRealCauchyRiemannOperator i)
-      (hDs := S.contMDiffCovariantDerivativeOn i) (p := p) (k := k) hp (η := σ i - S.K i q)
-      (hDw i)
+      (hDs := S.contMDiffCovariantDerivativeOn i) (p := p) (k := k) hp (hDw i)
   -- Read in `TM`, the `ξ i` are the values of `w`, so they agree at the nodes, and with `ė` they
   -- form a realized pair.
   have hval (z : Σ i, C i) : sobolevEvalL A p k hkp z w =
       (J.pullbackComplexStructure (componentMap hu₀ z.1)).fiberEquiv z.2 (ξ z.1 z.2) := by
     rw [sobolevEvalL_apply, hξw, SobolevSection.toSection_ofContMDiffSection,
-      SmoothAlmostComplexStructure.pullbackFiberEquivModel_apply, ContMDiffSection.coeFn_mk]
+      SmoothAlmostComplexStructure.pullbackFiberEquivModel_apply, ContMDiffSection.coe_ofLE]
   obtain ⟨u, e, hu0, he0, hu, he, hnu, hvar, hė⟩ := isRealizedAt_iff.1
     (isRealizedAt_of_contMDiff (p := (fun z ↦
         ((J.pullbackComplexStructure (componentMap hu₀ z.1)).fiberEquiv z.2 (ξ z.1 z.2) :
