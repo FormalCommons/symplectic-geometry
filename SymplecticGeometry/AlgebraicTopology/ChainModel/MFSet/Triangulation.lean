@@ -506,8 +506,8 @@ private theorem isRealizedFace_top (P : (j : Y.ι) → (Y.cell j).PLTriangulatio
     exact (ConcreteCategory.comp_apply (Y.cell i).faceTopIso _ _).trans
       (by rw [PLCell.coe_faceTopIso])
   refine ⟨(P i).toPLCell.faceTopVertexEquiv.trans c, ?_⟩
-  rw [hfun, Equiv.coe_trans, PLCell.coe_faceTopVertexEquiv]
-  exact hc.comp (P i).toPLCell.realizes_faceTopIso
+  rw [hfun, Equiv.coe_trans]
+  exact hc.comp (P i).toPLCell.realizes_faceTopVertexEquiv
 
 /-- If the PL triangulations `P` at the image of a morphism `f : X ⟶ Y` are carried along
 `f.iso` from those of a triangulation `σ` of `X`, the face identifications of `Y` at these
