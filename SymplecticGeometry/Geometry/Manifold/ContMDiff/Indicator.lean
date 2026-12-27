@@ -95,7 +95,7 @@ theorem ContMDiffOn.contMDiff_indicator_of_isClosed {f : M → F} {U K : Set M}
   contMDiff_of_contMDiffOn_union_of_isOpen (hf.congr fun _ hx ↦ indicator_of_mem hx f)
     (contMDiffOn_const.congr fun _ hx ↦ indicator_apply_eq_zero.2 fun hxU ↦
       Function.notMem_support.1 fun h ↦ absurd (hfK ⟨hxU, h⟩) hx)
-    (eq_univ_of_forall fun _ ↦ or_iff_not_imp_right.2 fun hx ↦ hKU (not_not.1 hx))
+    (eq_univ_of_forall fun _ ↦ or_iff_not_imp_right.2 fun hx ↦ hKU (notMem_compl_iff.1 hx))
     hU hK.isOpen_compl
 
 end Indicator

@@ -145,16 +145,13 @@ theorem exists_forall_lipschitzOnWith_of_image_closedBall_eq [CompleteSpace Eᵤ
     (hΦ : IsBoxSemiflow Φ r)
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
-    {S : ℝ≥0} (hΦs : FlowBoxEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦe : FlowSlabEstimates Φ r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {δ : ℝ≥0} (hδ : 0 < δ) :
     ∃ T : ℝ, ∀ g₀ : Eᵤ → Eₛ, LipschitzOnWith S g₀ (closedBall 0 ρ₀) →
       MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ t ≥ T, ∀ h₀ : Eᵤ → Eₛ,
         (fun z ↦ (h₀ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ t g₀ →
         LipschitzOnWith δ h₀ (closedBall 0 r) ∧ ∀ z ∈ closedBall (0 : Eᵤ) r, ‖h₀ z‖ ≤ δ := by
-  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont ⟨hk, hm, hmS, hS, hΦs, hΦ₁⟩
+  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦe
     hρ₀ hρ₀r hδ
   refine ⟨T, fun g₀ hg₀ hg₀r t ht h₀ hgraph ↦ ?_⟩
   obtain ⟨g, horb, hlip, hsup⟩ := hT g₀ hg₀ hg₀r t ht
@@ -180,10 +177,7 @@ theorem eventuallyFlatOn_of_image_closedBall_eq [CompleteSpace Eᵤ]
     (hΦ : IsBoxSemiflow Φ r)
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
-    {S : ℝ≥0} (hΦs : FlowBoxEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦe : FlowSlabEstimates Φ r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {P : Type*} {Q : Set P} {γ : P → Eᵤ → Eₛ}
     (hγ : ∀ p ∈ Q, LipschitzOnWith S (γ p) (closedBall 0 ρ₀))
     (hγr : ∀ p ∈ Q, MapsTo (γ p) (closedBall 0 ρ₀) (closedBall 0 r)) {T : ℝ}
@@ -194,8 +188,7 @@ theorem eventuallyFlatOn_of_image_closedBall_eq [CompleteSpace Eᵤ]
   refine eventuallyFlatOn_iff.2 fun δ hδ ↦ ?_
   -- At `τ = 0` the map `h p 0` vanishes; for `τ > 0` its graph over the ball is the set of
   -- exits, which is the graph of a flat map once `τ` is small.
-  obtain ⟨Tδ, hTδ⟩ := exists_forall_lipschitzOnWith_of_image_closedBall_eq hΦ hcont hΦs hΦ₁ hk hm
-    hmS hS hρ₀ hρ₀r hδ
+  obtain ⟨Tδ, hTδ⟩ := exists_forall_lipschitzOnWith_of_image_closedBall_eq hΦ hcont hΦe hρ₀ hρ₀r hδ
   filter_upwards [Ico_mem_nhdsGE (Real.exp_pos (-max Tδ T))] with τ hτ p hp
   rcases hτ.1.eq_or_lt with rfl | hτ0
   · rw [hh0 p hp]
@@ -267,10 +260,7 @@ theorem exists_forall_norm_sub_le_mul_of_image_closedBall_eq [CompleteSpace Eᵤ
     (hΦ : IsBoxSemiflow Φ r)
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
-    {S : ℝ≥0} (hΦs : FlowBoxEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦe : FlowSlabEstimates Φ r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {K : ℝ≥0}
     (hKu : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ∀ h ∈ Icc (0 : ℝ) 1,
       ‖(Φ h p).2 - p.2‖ ≤ K * h)
@@ -286,8 +276,7 @@ theorem exists_forall_norm_sub_le_mul_of_image_closedBall_eq [CompleteSpace Eᵤ
   -- Graphs of exits are `δ`-flat after a long transit, with `2 * K * δ ≤ η`.
   obtain ⟨δ, hδ, hKδ⟩ := exists_pos_mul_lt hη (2 * K)
   replace hKδ : 2 * K * (δ : ℝ) ≤ η := by exact_mod_cast hKδ.le
-  obtain ⟨T, hT⟩ := exists_forall_lipschitzOnWith_of_image_closedBall_eq hΦ hcont hΦs hΦ₁ hk hm
-    hmS hS hρ₀ hρ₀r hδ
+  obtain ⟨T, hT⟩ := exists_forall_lipschitzOnWith_of_image_closedBall_eq hΦ hcont hΦe hρ₀ hρ₀r hδ
   refine ⟨max T 0, fun g₀ hg₀ hg₀r t ht h hh h₀ h₁ hgraph₀ hgraph₁ z hz ↦ ?_⟩
   obtain ⟨hlip, hsup⟩ := hT g₀ hg₀ hg₀r t ((le_max_left _ _).trans ht) h₀ hgraph₀
   exact (norm_sub_le_of_image_closedBall_eq hΦ hρ₀r hKu hKs hg₀r
@@ -453,11 +442,7 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
     (hΦ : IsBoxSemiflow Φ r)
     (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
       (Icc 0 1 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
-    {S : ℝ≥0}
-    (hΦs : FlowBoxEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦe : FlowSlabEstimates Φ r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {P : Type*} [TopologicalSpace P] {Q : Set P}
     {γ : P → Eᵤ → Eₛ} (hγ : ∀ p ∈ Q, LipschitzOnWith S (γ p) (closedBall 0 ρ₀))
     (hγr : ∀ p ∈ Q, MapsTo (γ p) (closedBall 0 ρ₀) (closedBall 0 r))
@@ -485,7 +470,7 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
   have hr : 0 < r := hρ₀.trans_le hρ₀r
   -- The pair over `z` glues `γ p` with the exit disc `{(x, z)}`, indexed by `(p, z)`.
   obtain ⟨T, hT, F, hFc, hF, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
-    hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r (S' := 0) (by simp) hr (A := Q ×ˢ closedBall (0 : Eᵤ) r)
+    hΦe hρ₀ hρ₀r (S' := 0) (by simp) hr (A := Q ×ˢ closedBall (0 : Eᵤ) r)
     (g := fun q ↦ γ q.1) (h := fun q _ ↦ q.2) (fun q hq ↦ hγ q.1 hq.1)
     (fun q hq ↦ hγr q.1 hq.1) (fun _ _ ↦ LipschitzWith.const' _ |>.lipschitzOnWith)
     (fun q hq _ _ ↦ hq.2) (fun w hw ↦ (hγc w hw).comp continuousOn_fst fun _ hq ↦ hq.1)
@@ -523,8 +508,8 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
     intro τ hτ p hp w hw hseg
     have hy := hseg _ ⟨hlog τ hτ, le_rfl⟩
     obtain ⟨w', hw', hseg', hz', hFq⟩ := hpos τ hτ p hp _ hy.2
-    have hww : w' = w := eq_of_flow_eq_of_flow_eq hΦ hΦs.flowConeEstimates (S' := 0) (by simp)
-      (closedBall_subset_closedBall hρ₀r) (hγ p hp) (hγr p hp) (D' := univ)
+    have hww : w' = w := eq_of_flow_eq_of_flow_eq hΦ hΦe.flowBoxEstimates.flowConeEstimates
+      (S' := 0) (by simp) (closedBall_subset_closedBall hρ₀r) (hγ p hp) (hγr p hp) (D' := univ)
       (h₀ := fun _ ↦ (Φ (-Real.log τ) (γ p w, w)).2) (LipschitzWith.const' _).lipschitzOnWith
       (hlog τ hτ) hw' hw hseg' hseg (mem_univ _) (mem_univ _) (Prod.ext rfl hz') rfl
     subst hww
@@ -542,8 +527,8 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
   have hgraph : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ Q,
       (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p) := by
     intro τ hτ p hp
-    refine image_closedBall_eq_boxExits hΦ hΦs.flowConeEstimates hρ₀r (hγ p hp) (hγr p hp)
-      (hlog τ hτ) fun z hz ↦ ?_
+    refine image_closedBall_eq_boxExits hΦ hΦe.flowBoxEstimates.flowConeEstimates hρ₀r
+      (hγ p hp) (hγr p hp) (hlog τ hτ) fun z hz ↦ ?_
     obtain ⟨w, hw, hseg, -, hFq⟩ := hpos τ hτ p hp z hz
     refine mem_boxExits.2 ⟨w, hw, hseg, ?_⟩
     have h2 := (hpair (τ, p, z) ⟨Ioc_subset_Icc_self hτ, hp, hz⟩).2.2
@@ -552,8 +537,8 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
   have hh0 : ∀ p, h p 0 = 0 := fun p ↦ by ext; simp [h]
   refine ⟨T, hT, F, h, hFc, hpair, fun p hp z hz ↦ hF0 (p, z) ⟨hp, hz⟩, hh0,
     fun τ hτ p hp z hz ↦ ?_, hsurj,
-    ⟨eventuallyFlatOn_of_image_closedBall_eq hΦ (fun x hx ↦ hΦc.uncurry_right x hx) hΦs hΦ₁
-      hk hm hmS hS hρ₀ hρ₀r hγ hγr (fun p _ ↦ hh0 p) hgraph, hjoint, hgraph⟩⟩
+    ⟨eventuallyFlatOn_of_image_closedBall_eq hΦ (fun x hx ↦ hΦc.uncurry_right x hx) hΦe
+      hρ₀ hρ₀r hγ hγr (fun p _ ↦ hh0 p) hgraph, hjoint, hgraph⟩⟩
   obtain ⟨w, hw, hseg, -, hFq⟩ := hpos τ hτ p hp z hz
   exact ⟨w, hw, hseg, hFq⟩
 

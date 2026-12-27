@@ -761,17 +761,19 @@ theorem face_cylinderGenerator_interval {n : ℕ} (g : Y.Generator X (n + 1))
     (τ.cylinderGenerator hτ g).face (interval s)
         (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell g.idx) hs) =
       τ.cylinderGenerator hτ (g.face s hs) :=
-  -- Both generators have the index `cyl (Y.faceIdx g.idx s)`, by definition; as at the end `0`,
-  -- the goal is rewritten with `erw`, and the instances of `IsIso.inv_comp` are given.
+  -- Both generators have the index `cyl (Y.faceIdx g.idx s)`, by definition. The point `x` lies
+  -- in the cell of either index, and the face of a cell is a subtype only by unfolding, so the
+  -- goal is not type-correct at the transparency of `rw`; each step is applied as a term.
   Generator.ext rfl fun x => by
+    refine (Generator.face_map_apply (τ.cylinderGenerator hτ g) (interval s) _ x).trans ?_
+    refine (cylinderGenerator_map_apply τ hτ g _).trans ?_
+    refine (congrArg (τ.generatorMap g)
+      (triangulationCylinder_inv_faceIso_cyl_interval_apply_fst τ hτ g.idx s x)).trans ?_
+    refine Eq.trans ?_ (congrArg (τ.cylinderGenerator hτ (g.face s hs)).map
+      ((PLCell.eqToHom_apply _ x).trans (cast_eq _ x))).symm
+    refine Eq.trans ?_ (cylinderGenerator_map_apply τ hτ (g.face s hs) _).symm
     have h := ContinuousMap.congr_fun (τ.generatorMap_face_comp_faceIso g s hs)
       (inv (τ.faceIso g.idx s) x.1)
-    erw [eqToHom_refl, CategoryTheory.id_apply, Generator.face_map_apply,
-      cylinderGenerator_map_apply τ hτ, cylinderGenerator_map_apply τ hτ,
-      triangulationCylinder_faceIso_cyl_interval τ hτ,
-      @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
-      CategoryTheory.comp_apply, PLCell.inv_cylinderFaceIntervalIso_apply_coe,
-      PLCell.Iso.fst_inv_cylinder_apply]
     -- `h` applies continuous maps built with `ContinuousMap.mk`, whose cells agree with those
     -- of the goal only by unfolding, so it is used as a term.
     exact ((congrArg (τ.generatorMap (g.face s hs))
@@ -847,22 +849,30 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : Y.Generator X n)
     (τ.cylinderGenerator hτ g).face (atOne c.val) hs =
       (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c).pushforward
         (triangulationCylinderι₁ τ hτ) :=
-  -- The two indices are `one (c.card - 1)` and `one n`, equal since `c` has `n + 1` vertices. As
-  -- at the end `0`, the goal is rewritten with `erw`, and the instances of `IsIso.inv_comp` are
-  -- given.
+  -- The two indices are `one (c.card - 1)` and `one n`, equal since `c` has `n + 1` vertices. The
+  -- point `x` is read in the face of `cyl g.idx` at `c × {1}`. The goal is not type-correct at the
+  -- transparency of `rw`, since the cell of the face is the standard simplex only by unfolding;
+  -- so the steps are terms, and `h` computes the right side on the standard `n`-simplex.
   Generator.ext (congrArg one (by have := c.prop; rw [cellGenerator_idx]; dsimp only; omega))
-    fun x => by
-      erw [Generator.face_map_apply, Generator.pushforward_map_apply, cylinderGenerator_map_apply,
-        triangulationCylinder_faceIso_cyl_atOne, triangulationCylinderι₁_iso, IsIso.inv_id,
-        CategoryTheory.id_apply, cellGenerator_map_apply_eq_fst,
-        @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
-        @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
-        CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-        PLCell.inv_stdSimplexIsoSimplex_apply_eqToHom _ (by have := c.prop; omega)
-          ((Fintype.card_coe _).trans c.prop) x]
-      -- The two sides differ only in the proof, left to unification above, of the equality of
-      -- cells along which `eqToHom` is taken.
-      rfl
+    fun (x : (triangulationCylinder τ hτ).cell
+        ((triangulationCylinder τ hτ).faceIdx (cyl g.idx) (atOne c.val))) => by
+      have hc : Fintype.card c.val.val = n + 1 := (Fintype.card_coe _).trans c.prop
+      have h (y : PLCell.simplex.{u} n) :
+          ((cellGenerator (τ.cell g.idx) (τ.generatorMap g) c).pushforward
+            (triangulationCylinderι₁ τ hτ)).map y = τ.generatorMap g
+              (inv (PLCell.cylinderFaceAtOneIso c.val)
+                (inv (PLCell.stdSimplexIsoSimplex hc) y)).val.1 := by
+        refine (Generator.pushforward_map_apply (triangulationCylinderι₁ τ hτ)
+          (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c) y).trans ?_
+        refine (congrArg (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c).map
+          (inv_triangulationCylinderι₁_iso_apply τ hτ _ y)).trans ?_
+        rw [cellGenerator_map_apply_eq_fst, IsIso.inv_comp, CategoryTheory.comp_apply]
+      refine (Generator.face_map_apply (τ.cylinderGenerator hτ g) (atOne c.val) hs x).trans ?_
+      refine (congrArg (fun p => τ.generatorMap g p.1)
+        (triangulationCylinder_inv_faceIso_cyl_atOne_apply_coe τ hτ g.idx c.val x)).trans ?_
+      refine Eq.trans ?_ (h _).symm
+      exact congrArg (fun y => τ.generatorMap g (inv (PLCell.cylinderFaceAtOneIso c.val) y).val.1)
+        (PLCell.inv_stdSimplexIsoSimplex_apply_eqToHom _ (by have := c.prop; omega) hc x)
 
 /-- The coefficient of the face of the cylinder generator of `g` at the stratum `σ × {1}`, on the
 orientation `w × [0, 1]` given by `PLCell.orientationCylinderInterval ⊤`, is `(-1) ^ d` times the
