@@ -245,6 +245,7 @@ theorem projDiv_crossRatioNum_crossRatioDen (h3 : C.markVector M m w (q 3) ≠ 0
     (fun k ↦ equivProjectivization_ofHomogeneous (hv k)) (hne h01) (hne h02) (hne h12),
     crossRatioNum_def, crossRatioDen_def]
 
+omit [DecidableEq K] in
 /-- **The numerator and the denominator of the cross ratio of four marks do not vanish together**
 where the vectors of the marks of `q 0`, `q 1`, `q 2` on `w` are pairwise independent and that of
 `q 3` is nonzero: otherwise the point of the mark of `q 3` would be both that of `q 0` and that
@@ -254,6 +255,7 @@ theorem crossRatioNum_ne_zero_or_crossRatioDen_ne_zero (h3 : C.markVector M m w 
     (h02 : (of ![C.markVector M m w (q 0), C.markVector M m w (q 2)]).det ≠ 0)
     (h12 : (of ![C.markVector M m w (q 1), C.markVector M m w (q 2)]).det ≠ 0) :
     C.crossRatioNum M m w q ≠ 0 ∨ C.crossRatioDen M m w q ≠ 0 := by
+  classical
   have hv0 := C.markVector_ne_zero_of_det_ne_zero h3 h01 h02 0
   have hv1 := C.markVector_ne_zero_of_det_ne_zero h3 h01 h02 1
   have hv2 := C.markVector_ne_zero_of_det_ne_zero h3 h01 h02 2
@@ -700,20 +702,23 @@ omit [Fintype L] in
 theorem continuous_plumbingMatrix {R : Type*} [CommRing R] [TopologicalSpace R]
     [IsTopologicalRing R] :
     Continuous fun xt : (C.Flag × Bool ⊕ L → R) × (C.Flag → R) ↦ C.plumbingMatrix xt.1 xt.2 := by
-  refine continuous_pi fun e ↦ continuous_pi fun i ↦ continuous_pi fun j ↦ ?_
-  fin_cases i <;> fin_cases j <;> simp [plumbingMatrix_def] <;> fun_prop
+  refine continuous_pi fun e ↦ ?_
+  simp only [plumbingMatrix_def]
+  fun_prop
 
+omit [Fintype L] in
 /-- The plumbing matrices at the positions `stratumCoord C p + s p` depend continuously on the
 parameters `(s, t)`. -/
-theorem continuous_plumbingMatrix_stratumCoord_add :
+theorem continuous_plumbingMatrix_stratumCoord_add [Finite L] :
     Continuous fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦
       C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2 :=
   C.continuous_plumbingMatrix.comp (f := fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦
     ((fun p ↦ C.stratumCoord p + st.1 p), st.2)) (by fun_prop)
 
+omit [Fintype L] in
 /-- Near `(0, 0)`, the vectors of the marks of `q 0`, `q 1`, `q 2` on `plumbComponent C q` are
 pairwise independent, as their projections onto it are distinct. -/
-theorem eventually_det_markVector_plumbComponent_ne_zero (q : Fin 4 ↪ L) :
+theorem eventually_det_markVector_plumbComponent_ne_zero [Finite L] (q : Fin 4 ↪ L) :
     ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
       (of ![C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2)
           (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.plumbComponent q) (q 0),
