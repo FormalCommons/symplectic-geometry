@@ -96,11 +96,16 @@ For a splitting `S`, this file defines
   case `k = 0`); it is continuous since its domain is finite-dimensional;
 * `SymplecticGeometry.StableMap.LinearizationSplitting.pointEvalL`: the values of a family of
   Sobolev sections at the points of `S`, with the parameter direction;
+* `SymplecticGeometry.StableMap.LinearizationSplitting.sobolevFiniteTermL`: the part of finite
+  rank of the realization, `(w, ė) ↦ K i ((w x)_{x ∈ point}, ė)` on `C i`, the maps `sobolevK`
+  taken at `pointEvalL`;
 * `SymplecticGeometry.StableMap.LinearizationSplitting.sobolevL S A p k hkp`: the continuous linear
   map from `sobolevDomain` to the Sobolev `(0,1)`-forms of order `k` on the components that sends
   `(w, ė)` to `D i (w i) + K i ((w x)_{x ∈ point}, ė)` on `C i`, with `D i` acting through Tau
-  Ceti's `TauCeti.IsRealCauchyRiemannOperator.sobolevSuccL`
-  (`SymplecticGeometry.StableMap.LinearizationSplitting.sobolevL_apply`).
+  Ceti's `TauCeti.IsRealCauchyRiemannOperator.sobolevSuccL`: its elliptic part plus
+  `sobolevFiniteTermL`
+  (`SymplecticGeometry.StableMap.LinearizationSplitting.sobolevL_apply_eq_add`,
+  `SymplecticGeometry.StableMap.LinearizationSplitting.sobolevL_apply`).
 
 `SymplecticGeometry.StableMap.LinearizationSplitting.sobolevL_ofContMDiffSection`: on the Sobolev
 sections of `C^{k+1}` sections that read as the variation of a smooth family respecting the nodes,
@@ -415,24 +420,68 @@ theorem pointEvalL_apply (S : LinearizationSplitting G d η u₀ e₀ hu₀)
         x.2) :=
   (rfl)
 
+/-- The part of finite rank of the Sobolev realization of a splitting `S`: the continuous linear
+map that sends `(w, ė)` to `K i ((w x)_{x ∈ point}, ė)` on `C i`, with the values of `w` at the
+points those of its continuous representatives (`pointEvalL`) and the smooth forms of `K i` read
+as Sobolev forms (`sobolevK`). It factors through the finite-dimensional space
+`(∀ x : S.point, TangentSpace I (u₀ x)) × E`. -/
+def sobolevFiniteTermL (S : LinearizationSplitting G d η u₀ e₀ hu₀)
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
+    ((∀ i, SobolevSection (A i) volume p (k + 1)) × E) →L[ℝ]
+      ∀ i, zeroOneSobolevSections (A i) volume p k :=
+  (ContinuousLinearMap.pi fun i ↦ S.sobolevK A p k i) ∘L S.pointEvalL A p k hkp
+
+omit [∀ i, T2Space (C i)] in
+theorem sobolevFiniteTermL_def (S : LinearizationSplitting G d η u₀ e₀ hu₀)
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
+    S.sobolevFiniteTermL A p k hkp =
+      (ContinuousLinearMap.pi fun i ↦ S.sobolevK A p k i) ∘L S.pointEvalL A p k hkp :=
+  (rfl)
+
+omit [∀ i, T2Space (C i)] in
+@[simp]
+theorem sobolevFiniteTermL_apply (S : LinearizationSplitting G d η u₀ e₀ hu₀)
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) (x : (∀ i, SobolevSection (A i) volume p (k + 1)) × E)
+    (i : ι) :
+    S.sobolevFiniteTermL A p k hkp x i = S.sobolevK A p k i (S.pointEvalL A p k hkp x) :=
+  (rfl)
+
+omit [∀ i, T2Space (C i)] in
+/-- The part of finite rank of the Sobolev realization has finite rank. -/
+theorem hasFiniteRange_sobolevFiniteTermL (S : LinearizationSplitting G d η u₀ e₀ hu₀)
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
+    (S.sobolevFiniteTermL A p k hkp).toLinearMap.HasFiniteRange := by
+  rw [sobolevFiniteTermL_def]
+  exact LinearMap.HasFiniteRange.of_finite_dom.comp_right _
+
 /-- The Sobolev realization of the vertical linearization given by a splitting `S`: the continuous
 linear map from the node subspace of Sobolev sections of order `k + 1` to the Sobolev
 `(0,1)`-forms of order `k` on the components, that sends `(w, ė)` to
 `D i (w i) + K i ((w x)_{x ∈ point}, ė)` on `C i`. Here `D i` acts through its realization
-`TauCeti.IsRealCauchyRiemannOperator.sobolevSuccL`, the values of `w` at the points are those of
-its continuous representatives (`pointEvalL`), and the smooth forms of `K i` are read as Sobolev
-forms (`sobolevK`). -/
+`TauCeti.IsRealCauchyRiemannOperator.sobolevSuccL`, and the second term is the part of finite
+rank `sobolevFiniteTermL` (`sobolevL_apply_eq_add`). -/
 def sobolevL (S : LinearizationSplitting G d η u₀ e₀ hu₀) (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
     sobolevDomain E A p k d hkp →L[ℝ] ∀ i, zeroOneSobolevSections (A i) volume p k :=
-  (ContinuousLinearMap.pi fun i ↦
+  ((ContinuousLinearMap.pi fun i ↦
     ((S.isRealCauchyRiemannOperator i).sobolevSuccL (A i) (S.contMDiffCovariantDerivativeOn i)
         volume p k ∘L
         (ContinuousLinearMap.proj (R := ℝ) (φ := fun i ↦ SobolevSection (A i) volume p (k + 1)) i ∘L
           ContinuousLinearMap.fst ℝ _ E) :
         ((∀ i, SobolevSection (A i) volume p (k + 1)) × E) →L[ℝ]
-          zeroOneSobolevSections (A i) volume p k) +
-      S.sobolevK A p k i ∘L S.pointEvalL A p k hkp) ∘L
+          zeroOneSobolevSections (A i) volume p k)) +
+      S.sobolevFiniteTermL A p k hkp) ∘L
     (sobolevDomain E A p k d hkp).subtypeL
+
+/-- The Sobolev realization sends `(w, ė)` to the realization of `D i` at `w i` on each `C i`,
+plus its part of finite rank `sobolevFiniteTermL` at `(w, ė)`. -/
+theorem sobolevL_apply_eq_add (S : LinearizationSplitting G d η u₀ e₀ hu₀)
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) (x : sobolevDomain E A p k d hkp) :
+    S.sobolevL A p k hkp x =
+      (fun i ↦ (S.isRealCauchyRiemannOperator i).sobolevSuccL (A i)
+          (S.contMDiffCovariantDerivativeOn i) volume p k
+          ((x : (∀ i, SobolevSection (A i) volume p (k + 1)) × E).1 i)) +
+        S.sobolevFiniteTermL A p k hkp x :=
+  (rfl)
 
 /-- On `C i`, the Sobolev realization sends `(w, ė)` to the realization of `D i` at `w i` plus
 `K i` of the values of `w` at the points and of `ė`, read as a Sobolev form. -/
@@ -496,8 +545,8 @@ theorem isFredholm_sobolevL [Finite ι] [Finite Flag] (S : LinearizationSplittin
     (S.isRealCauchyRiemannOperator i) (S.contMDiffCovariantDerivativeOn i) hp hp_top k
   exact ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add
     (isClosed_sobolevDomain E A p k d hkp) hD
-    (K := (ContinuousLinearMap.pi fun i ↦ S.sobolevK A p k i) ∘L S.pointEvalL A p k hkp)
-    (LinearMap.HasFiniteRange.of_finite_dom.comp_right _) fun x i ↦ sobolevL_apply A p k S hkp x i
+    (S.hasFiniteRange_sobolevFiniteTermL A p k hkp) fun x i ↦
+      congrFun (S.sobolevL_apply_eq_add A p k hkp x) i
 
 /-- **Finitely many smooth forms supported away from a finite set span a cokernel.** For finitely
 many components and nodes, `2 < p < ∞` and a finite set `Z` of points of the normalization, there
