@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
-import Mathlib.Topology.Algebra.MvPolynomial
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 
 /-!
@@ -44,7 +44,19 @@ This file goes on from there:
   ratio of the vectors of the marks for the branch matrices does not vanish at gluing parameters
   `0` (`TreeCurve.crossRatioDen_branchMatrix_zero_ne_zero`), so it does not vanish for `(σ, τ)`
   near `0` (`TreeCurve.eventually_crossRatioDen_branchMatrix_ne_zero`), as
-  `TreeCurve.eventually_eval_plumbDen_ne_zero` shows for the plumbing matrices.
+  `TreeCurve.eventually_eval_plumbDen_ne_zero` shows for the plumbing matrices;
+* the moved branch matrices are continuous in `(σ, τ)`
+  (`TreeCurve.continuous_branchMatrix_moved`, by `TreeCurve.continuous_branchMatrix` of
+  `Smooth/Plumbing/Matrix.lean`), so the general statements of
+  `Smooth/Plumbing/CrossRatio.lean` apply to them with the parameters `((σ, τ), m)`, `m` being
+  homogeneous coordinates of the marks: near `((0, 0), m₀)`, for `m₀` the coordinates of the marks
+  in `y`, the cross ratios of the marks on the components `plumbComponent C q` are continuous
+  (`TreeCurve.eventually_continuousAt_projDiv_crossRatioNum_branchMatrix`), and for a stable tree
+  and invertible `Z` they lie in `moduliSet L`
+  (`TreeCurve.eventually_projDiv_crossRatioNum_branchMatrix_mem_moduliSet`), the parameters with
+  every `τ f ≠ 0` being dense, where the matrices of a branch and of its reverse multiply to a
+  nonzero scalar (`TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node` of
+  `Smooth/Plumbing/Matrix.lean`).
 
 The matrices `Z e` are parameters here: plain matrices, which are invertible exactly where the
 coordinates are Möbius maps.
@@ -192,14 +204,7 @@ theorem exists_markVector_branchMatrix_eq_smul_mulVec
   C.exists_markVector_eq_smul_mulVec
     (c := fun f ↦ τ f * ((Z (f, false)).det * (Z (f, true)).det))
     (fun f ↦ mul_ne_zero (hτ f) (mul_ne_zero (hZ _) (hZ _)))
-    (fun e ↦ by
-      rw [C.branchMatrix_mul_branchMatrix_rev]
-      obtain ⟨f, b⟩ := e
-      rw [serreGraph_rev]
-      cases b
-      · rw [Bool.not_false]
-      · rw [Bool.not_true, mul_comm (Z (f, true)).det])
-    m v w i
+    (C.branchMatrix_mul_branchMatrix_rev_eq_smul_node Z τ) m v w i
 
 /-- **The denominator of a finite cross ratio does not vanish at gluing parameters `0`.** Let `y`
 be homogeneous coordinates of the special points as in
@@ -334,7 +339,17 @@ end Field
 
 section CrossRatio
 
-open MvPolynomial Matrix
+open Matrix
+
+/-- **The moved branch matrices are continuous in the parameters**: for fixed coordinate
+matrices `Z`, the branch matrices of the moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and
+the gluing parameters `τ` depend continuously on `(σ, τ)`. -/
+theorem continuous_branchMatrix_moved {R : Type*} [CommRing R] [TopologicalSpace R]
+    [IsTopologicalRing R] (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) :
+    Continuous fun στ : ((serreGraph C.data).E → R) × (C.Flag → R) ↦
+      C.branchMatrix (fun e ↦ Z e * !![1, στ.1 e; 0, 1]) στ.2 :=
+  C.continuous_branchMatrix.comp (f := fun στ : ((serreGraph C.data).E → R) × (C.Flag → R) ↦
+    ((fun e ↦ Z e * !![1, στ.1 e; 0, 1]), στ.2)) (by fun_prop)
 
 /-- **The denominators of the cross ratios for the branch matrices do not vanish near `0`.** For
 coordinate matrices `Z` and homogeneous coordinates `m` of the marks, if the denominator of the
@@ -346,31 +361,14 @@ theorem eventually_crossRatioDen_branchMatrix_ne_zero
     {q : Fin 4 ↪ L} (h0 : C.crossRatioDen (C.branchMatrix Z 0) m w q ≠ 0) :
     ∀ᶠ στ : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ) in 𝓝 0,
       C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, στ.1 e; 0, 1]) στ.2) m w q ≠ 0 := by
-  -- The denominator is a polynomial in `(σ, τ)`, the marks entering as constants.
-  have h (στ : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) :
-      C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, στ.1 e; 0, 1]) στ.2) m w q =
-        eval (Sum.elim (Sum.elim στ.1 στ.2)
-          fun p : (serreGraph C.data).E × Fin 2 × Fin 2 ↦ Z p.1 p.2.1 p.2.2)
-          (C.crossRatioDen (C.branchMatrix C.branchCoordPoly (fun f ↦ X (.inl (.inr f))))
-            (fun j k ↦ MvPolynomial.C (m j k)) w q) := by
-    rw [← crossRatioDen_branchMatrix_eq_eval]
-    congr 1
-    ext j k
-    simp
+  have hM := C.continuous_branchMatrix_moved Z
   have hc : Continuous fun στ : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ) ↦
       C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, στ.1 e; 0, 1]) στ.2) m w q := by
-    simp only [h]
-    refine (MvPolynomial.continuous_eval _).comp (continuous_pi fun p ↦ ?_)
-    rcases p with (e | f) | p
-    · exact (continuous_apply e).comp continuous_fst
-    · exact (continuous_apply f).comp continuous_snd
-    · exact continuous_const
+    simp only [crossRatioDen_def]
+    exact (C.continuous_det_markVector hM continuous_const w _ _).mul
+      (C.continuous_det_markVector hM continuous_const w _ _)
   refine hc.continuousAt.eventually_ne ?_
-  have hZ : (fun e ↦ Z e * !![1, (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)).1 e; 0, 1]) =
-      Z := by
-    ext e : 1
-    rw [Prod.fst_zero, Pi.zero_apply, ← Matrix.one_fin_two, Matrix.mul_one]
-  rwa [hZ, Prod.snd_zero]
+  simpa only [Prod.fst_zero, Prod.snd_zero, Pi.zero_apply, branchMatrix_mul_one_fin_two] using h0
 
 /-- **Near `(σ, τ) = (0, 0)` the denominators of finite cross ratios do not vanish.** Let `y` be
 homogeneous coordinates of the special points as in
@@ -392,6 +390,123 @@ theorem eventually_crossRatioDen_branchMatrix_ne_zero_of_crossRatios_ne
     (C.crossRatioDen_branchMatrix_zero_ne_zero y hy hZ hq)
 
 end CrossRatio
+
+/-! ### Continuity and moduli-set membership of the cross ratios near `(0, 0, m₀)` -/
+
+section Moved
+
+open Matrix
+
+variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+  (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)
+  (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+    (Matrix.of ![y p, y q]).det = 0 → p = q)
+  (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
+
+include hy hZ in
+/-- **At gluing parameters `0`, the marks of a quadruple are in general position on its
+component.** Let `y` be homogeneous coordinates of the special points as in
+`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`. For the branch matrices with all gluing
+parameters `0`, the vector of the mark of `q 3` on `plumbComponent C q` is nonzero, and those of
+`q 0`, `q 1`, `q 2` are pairwise independent. -/
+theorem markVector_branchMatrix_zero_plumbComponent (q : Fin 4 ↪ L) :
+    C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q 3) ≠ 0 ∧
+      (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q 0),
+        C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q)
+          (q 1)]).det ≠ 0 ∧
+      (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q 0),
+        C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q)
+          (q 2)]).det ≠ 0 ∧
+      (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q 1),
+        C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q)
+          (q 2)]).det ≠ 0 := by
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  refine ⟨?_, C.det_markVector_branchMatrix_zero_ne_zero y hy hZ h01,
+    C.det_markVector_branchMatrix_zero_ne_zero y hy hZ h02,
+    C.det_markVector_branchMatrix_zero_ne_zero y hy hZ h12⟩
+  by_cases h30 :
+      C.pointToward (C.plumbComponent q) (q 3) = C.pointToward (C.plumbComponent q) (q 0)
+  · exact C.markVector_branchMatrix_zero_ne_zero y hy hZ (h30.trans_ne h01)
+  · exact C.markVector_branchMatrix_zero_ne_zero y hy hZ h30
+
+include hy hZ in
+/-- **The cross ratios for the moved branch matrices are continuous near `(0, 0, m₀)`.** Let `y`
+be homogeneous coordinates of the special points as in
+`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`. For the moved coordinate matrices
+`Z e * !![1, σ e; 0, 1]`, the gluing parameters `τ` and homogeneous coordinates `m` of the marks,
+the cross ratios of the vectors of the marks of the quadruples `q` on `plumbComponent C q` are
+continuous in `((σ, τ), m)` at every point near `((0, 0), m₀)`, where `m₀ j = y (.inr j)`. -/
+theorem eventually_continuousAt_projDiv_crossRatioNum_branchMatrix [Finite L] :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr j)),
+      ContinuousAt (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ) ↦
+        fun q : Fin 4 ↪ L ↦ (projDiv
+          ↑(C.crossRatioNum (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2
+            (C.plumbComponent q) q)
+          ↑(C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2
+            (C.plumbComponent q) q) : OnePoint ℂ)) p := by
+  have h0 := C.markVector_branchMatrix_zero_plumbComponent y hy hZ
+  refine C.eventually_continuousAt_projDiv_crossRatioNum
+    ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd C.plumbComponent
+    (fun q ↦ ?_) (fun q ↦ ?_)
+  all_goals simp only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
+    branchMatrix_mul_one_fin_two]
+  exacts [(h0 q).1, (h0 q).2]
+
+include hy hZ in
+/-- **The cross ratios for the moved branch matrices lie in the space of stable curves near
+`(0, 0, m₀)`.** Let `C` be stable, let the matrices `Z e` be invertible, and let `y` be
+homogeneous coordinates of the special points as in
+`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`. For the moved coordinate matrices
+`Z e * !![1, σ e; 0, 1]`, the gluing parameters `τ` and homogeneous coordinates `m` of the marks,
+the cross ratios of the vectors of the marks of the quadruples `q` on `plumbComponent C q` lie in
+`moduliSet L` for all `((σ, τ), m)` near `((0, 0), m₀)`, where `m₀ j = y (.inr j)`: they are
+limits of the cross ratios at parameters where no gluing parameter vanishes, which are those of
+configurations. -/
+theorem eventually_projDiv_crossRatioNum_branchMatrix_mem_moduliSet [Fintype L]
+    (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠ 0) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr j)),
+      (fun q : Fin 4 ↪ L ↦ projDiv
+        (C.crossRatioNum (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2
+          (C.plumbComponent q) q : ℂ)
+        (C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2
+          (C.plumbComponent q) q : ℂ)) ∈ moduliSet L := by
+  have h0 := C.markVector_branchMatrix_zero_plumbComponent y hy hZ
+  -- Parameters with no gluing parameter zero are dense.
+  have hD : Dense {p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ) |
+      ∀ f, p.1.2 f ≠ 0} := by
+    have h := ((dense_univ (X := (serreGraph C.data).E → ℂ)).prod
+      (dense_pi (ι := C.Flag) univ fun _ _ ↦ dense_compl_singleton (0 : ℂ))).prod
+      (dense_univ (X := L → Fin 2 → ℂ))
+    convert h using 1
+    ext p
+    simp
+  -- There the branch matrices of a branch and of its reverse multiply to a nonzero scalar.
+  have hM (p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ)) : p ∈ closure
+      {p' : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ) |
+        ∃ c : C.Flag → ℂ, (∀ f, c f ≠ 0) ∧ ∀ e,
+          C.branchMatrix (fun e ↦ Z e * !![1, p'.1.1 e; 0, 1]) p'.1.2 e *
+            C.branchMatrix (fun e ↦ Z e * !![1, p'.1.1 e; 0, 1]) p'.1.2
+              ((serreGraph C.data).rev e) = c e.1 • 1} := by
+    refine closure_mono (fun p' h ↦ ?_) (hD p)
+    have hdet' (e : (serreGraph C.data).E) : (Z e * !![1, p'.1.1 e; 0, 1]).det ≠ 0 := by
+      simpa [Matrix.det_mul, Matrix.det_fin_two_of] using hdet e
+    exact ⟨fun f ↦ p'.1.2 f * ((Z (f, false) * !![1, p'.1.1 (f, false); 0, 1]).det *
+        (Z (f, true) * !![1, p'.1.1 (f, true); 0, 1]).det),
+      fun f ↦ mul_ne_zero (h f) (mul_ne_zero (hdet' _) (hdet' _)),
+      C.branchMatrix_mul_branchMatrix_rev_eq_smul_node (fun e ↦ Z e * !![1, p'.1.1 e; 0, 1]) p'.1.2⟩
+  refine C.eventually_projDiv_crossRatioNum_mem_moduliSet (C.three_le_card_of_isStable hC)
+    ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd C.plumbComponent
+    (fun v i ↦ ?_) (fun q ↦ ?_) (fun i j hij ↦ ?_) (Eventually.of_forall hM)
+  all_goals simp only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
+    branchMatrix_mul_one_fin_two]
+  · obtain ⟨j, -, -, hj, -⟩ := exists_pointToward_ne_ne hC v (C.pointToward v i)
+    exact C.markVector_branchMatrix_zero_ne_zero y hy hZ (Ne.symm hj)
+  · exact (h0 q).2
+  · exact C.det_markVector_branchMatrix_zero_ne_zero y hy hZ (pointToward_ne_of_isBetween hij
+      (SerreGraph.isBetween_left
+        (C.isTree.nonempty_path (C.marking.point i).1 (C.marking.point j).1)))
+
+end Moved
 
 end TreeCurve
 
