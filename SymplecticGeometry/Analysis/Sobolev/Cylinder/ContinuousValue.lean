@@ -23,10 +23,18 @@ period one; where it is not, the extension is `0` (`LinearMap.extendOfNorm_eq_ze
 The bounded case follows the proof of `TauCeti.CylinderSobolev.continuousValue_add_one`, by
 density of the jets of test sections (`TauCeti.StripSobolev.jetClosure_induction`).
 
+The two cases are public lemmas, so that only this file needs to see the definition of
+`continuousValue`.
+
 ## Main results
 
-* `TauCeti.CylinderSobolev.continuousValue_periodic`: for every `p` with `1 ≤ p` and every
-  `x ∈ W^{1,p}`, the map `t ↦ continuousValue p x (s, t)` has period `1`.
+* `TauCeti.CylinderSobolev.continuousValue_toW1p_of_bound`: where the inclusion of test sections
+  is bounded, `continuousValue p` sends the jet of a test section to the test section.
+* `TauCeti.CylinderSobolev.continuousValue_eq_zero_of_not_bound`: where it is not,
+  `continuousValue p = 0`.
+* `TauCeti.CylinderSobolev.continuousValue_apply_add_one`: for every `p` with `1 ≤ p`, every
+  `x ∈ W^{1,p}` and all `s t`, `continuousValue p x (s, t + 1) = continuousValue p x (s, t)`.
+* `TauCeti.CylinderSobolev.continuousValue_periodic`: the same, as `Function.Periodic`.
 -/
 
 public section
@@ -39,28 +47,56 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V
   {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 
+/-- **The Sobolev embedding on test sections, for every exponent.** If the supremum norm of every
+test section is bounded by a constant times the `W^{1,p}` norm of its jet, then
+`continuousValue p` sends the jet of a test section to the test section, as a bounded continuous
+function. For `2 < p < ∞` the bound holds
+(`TauCeti.CylinderSobolev.exists_norm_testSectionToBCF_le`) and this is
+`TauCeti.CylinderSobolev.continuousValue_toW1p`. -/
+theorem continuousValue_toW1p_of_bound
+    (h : ∃ C : ℝ, ∀ ξ : testSection V, ‖testSectionToBCF ξ‖ ≤ C * ‖toW1p p ξ‖)
+    (ξ : testSection V) : continuousValue p (toW1p p ξ) = testSectionToBCF ξ :=
+  -- `continuousValue` is `testSectionToBCF.extendOfNorm (toW1p p)` by definition.
+  LinearMap.extendOfNorm_eq (StripSobolev.denseRange_toJetClosure p _) h ξ
+
+/-- If the supremum norm of every test section is bounded by a constant times the `W^{1,p}` norm
+of its jet, then `continuousValue p` sends the jet of a test section to the test section. -/
+theorem coe_continuousValue_toW1p_of_bound
+    (h : ∃ C : ℝ, ∀ ξ : testSection V, ‖testSectionToBCF ξ‖ ≤ C * ‖toW1p p ξ‖)
+    (ξ : testSection V) : ⇑(continuousValue p (toW1p p ξ)) = (ξ : ℝ × ℝ → V) := by
+  rw [continuousValue_toW1p_of_bound h, coe_testSectionToBCF]
+
+/-- If no constant bounds the supremum norm of every test section by a multiple of the `W^{1,p}`
+norm of its jet, then `continuousValue p` is `0`, by the convention of
+`LinearMap.extendOfNorm`. -/
+theorem continuousValue_eq_zero_of_not_bound
+    (h : ¬ ∃ C : ℝ, ∀ ξ : testSection V, ‖testSectionToBCF ξ‖ ≤ C * ‖toW1p p ξ‖) :
+    continuousValue p (V := V) = 0 :=
+  -- `continuousValue` is `testSectionToBCF.extendOfNorm (toW1p p)` by definition.
+  LinearMap.extendOfNorm_eq_zero h
+
 /-- **The image of the Sobolev embedding is a section of the cylinder, for every exponent.** For
-every `1 ≤ p ≤ ∞`, every `x ∈ W^{1,p}(ℝ × S¹, V)` and every `s`, the map
-`t ↦ continuousValue p x (s, t)` has period `1`. For `2 < p < ∞` this is
+every `1 ≤ p ≤ ∞`, every `x ∈ W^{1,p}(ℝ × S¹, V)` and all `s t`,
+`continuousValue p x (s, t + 1) = continuousValue p x (s, t)`. For `2 < p < ∞` this is
 `TauCeti.CylinderSobolev.continuousValue_add_one`. Where the inclusion of test sections is not
 bounded, `continuousValue p` is `0` by the convention of `LinearMap.extendOfNorm`. -/
-theorem continuousValue_periodic (x : W1p V p) (s : ℝ) :
-    Function.Periodic (fun t ↦ continuousValue p x (s, t)) 1 := by
-  intro t
+@[simp]
+theorem continuousValue_apply_add_one (x : W1p V p) (s t : ℝ) :
+    continuousValue p x (s, t + 1) = continuousValue p x (s, t) := by
   by_cases h : ∃ C : ℝ, ∀ ξ : testSection V, ‖testSectionToBCF ξ‖ ≤ C * ‖toW1p p ξ‖
-  · have hd : DenseRange (toW1p (V := V) p) := StripSobolev.denseRange_toJetClosure p _
-    -- `continuousValue` is `testSectionToBCF.extendOfNorm (toW1p p)` by definition.
-    have he (ξ : testSection V) : ⇑(continuousValue p (toW1p p ξ)) = (ξ : ℝ × ℝ → V) := by
-      have h' : continuousValue p (toW1p p ξ) = testSectionToBCF ξ :=
-        LinearMap.extendOfNorm_eq hd h ξ
-      rw [h', coe_testSectionToBCF]
-    refine StripSobolev.jetClosure_induction (isClosed_eq
+  · refine StripSobolev.jetClosure_induction (isClosed_eq
       (continuous_eval_const_continuousValue _) (continuous_eval_const_continuousValue _))
       (fun ξ ↦ ?_) x
-    simp only [he]
+    simp only [coe_continuousValue_toW1p_of_bound h]
     exact (mem_testSection_iff.1 ξ.property).2.1 s t
-  · have h0 : continuousValue p (V := V) = 0 := LinearMap.extendOfNorm_eq_zero h
-    simp [h0]
+  · simp [continuousValue_eq_zero_of_not_bound h]
+
+/-- For every `1 ≤ p ≤ ∞`, every `x ∈ W^{1,p}(ℝ × S¹, V)` and every `s`, the map
+`t ↦ continuousValue p x (s, t)` has period `1`
+(`TauCeti.CylinderSobolev.continuousValue_apply_add_one`). -/
+theorem continuousValue_periodic (x : W1p V p) (s : ℝ) :
+    Function.Periodic (fun t ↦ continuousValue p x (s, t)) 1 :=
+  continuousValue_apply_add_one x s
 
 end TauCeti.CylinderSobolev
 
