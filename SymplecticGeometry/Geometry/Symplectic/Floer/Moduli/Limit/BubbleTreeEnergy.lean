@@ -41,6 +41,9 @@ levels, and so of the energies `TauCeti.SmoothTwoForm.energy` of their spheres.
 
 In the namespace `TauCeti.SmoothTwoForm`:
 
+* `IsBubbleLevel.eventually_norm_sub_lt_and_mul_lt`: eventually, the composed centres of a level
+  are close to the point `sₙ + εₙ w₀` at which it is found, and its composed scales are small,
+  both at the scale `εₙ`.
 * `IsBubbleLevel.eq_integral_add_sum_of_tendsto`: that identity.
 * `BubbleTreeLevels`: a finite family of levels of the data, each with its mass and its parent
   in a tree, with exactly one child at each bubbling point of a level, so that each node of the
@@ -165,9 +168,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [Top
   {e : M → F} {u : ℕ → ℝ × ℝ → M} {s s' : ℕ → ℝ × ℝ} {ε ε' : ℕ → ℝ} {w₀ : ℝ × ℝ}
   {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {q : M} {m' : ℝ × ℝ → ℝ} {a : ℝ}
 
-/-- For `r > 0` and any `R`, eventually the composed centres `sₙ + εₙ s'ₙ` lie within `εₙ r / 2`
-of `sₙ + εₙ w₀`, and `κₙ R < εₙ r / 2`. -/
-private theorem IsBubbleLevel.eventually_norm_sub_lt_and_mul_lt
+/-- For a level found in the rescaling `(s, ε)` with eventually positive scales `εₙ`, any `R` and
+any `r > 0`, eventually the composed centres `sₙ + εₙ s'ₙ` lie within `εₙ r / 2` of
+`sₙ + εₙ w₀`, and the composed scales `κₙ = εₙ ε'ₙ` satisfy `κₙ R < εₙ r / 2`. -/
+theorem IsBubbleLevel.eventually_norm_sub_lt_and_mul_lt
     (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) (hε : ∀ᶠ n in atTop, 0 < ε n)
     (R : ℝ) {r : ℝ} (hr : 0 < r) :
     ∀ᶠ n in atTop,
