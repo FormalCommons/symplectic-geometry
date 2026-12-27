@@ -74,6 +74,10 @@ components are pseudoholomorphic for the structure of `σ` at the limit point of
 the component, which is that of the limit cylinder at `z`
 (`Trajectory.SphereBubbleTreeLimit.b₀_eq_curve_of_tendsto_sub`).
 
+These sums are stated through `SymplecticGeometry.Floer.HasSphereSum` (`SphereSum.lean`), and the
+statement that every such sum of a component is `0` is `HasSphereSum` over the empty family; the
+energies are read off them by `SymplecticGeometry.Floer.HasSphereSum.sum_energy`.
+
 ## Main results
 
 * `Trajectory.exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_eq_zero`:
@@ -220,8 +224,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
             (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
           m j z + ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
             ∑ d with IsAncestor p a d, (L d).totalEnergy ∧
-        ∀ {γ : Type} [AddCommMonoid γ] (φ : (OnePoint ℂ → M) → γ), (∀ m, φ (fun _ ↦ m) = 0) →
-          ∑ X, φ (U X) = ∑ X, φ ((T j z hz).sphere X) +
+        HasSphereSum.{0} U fun φ ↦ ∑ X, φ ((T j z hz).sphere X) +
             ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
               ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∧
       ((z.1, Int.fract z.2) ∉ Z j →
@@ -236,13 +239,12 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
             ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
               ∑ d with IsAncestor p a d, (L d).totalEnergy ∧
-          ∀ {γ : Type} [AddCommMonoid γ] (φ : (OnePoint ℂ → M) → γ), (∀ m, φ (fun _ ↦ m) = 0) →
-            ∑ X, φ (U X) = ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+          HasSphereSum.{0} U fun φ ↦ ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
               ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∨
         ∀ a, p a = none → i a = j → s₀ a = z.1 → t₀ a = z.2 →
           ∑ d with IsAncestor p a d, (L d).totalEnergy = 0 ∧
-          ∀ {γ : Type} [AddCommMonoid γ] (φ : (OnePoint ℂ → M) → γ), (∀ m, φ (fun _ ↦ m) = 0) →
-            ∑ d with IsAncestor p a d, ∑ c, φ (u d c) = 0) := by
+          HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
+            fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) := by
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   obtain ⟨δ₀, hδ₀, HF⟩ :=
     exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero σ (γx := γx) (γy := γy) (β := β)
@@ -303,10 +305,10 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       (q := fun a ↦ (L a).w₀ ∞) (fun a ↦ ((hL a).congr fun ν ↦ by rw [(hg ν a).1]))
       (g := fun a ν ↦ g ν a) (L := fun a ↦ L a)
       (Φ := fun a _ _ φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) (fun a ↦ hF₀ a)
-    refine ⟨R, U, hUA, hUr, hUS, hUs, hUJ, ?_, fun φ hφ ↦ ?_⟩
+    refine ⟨R, U, hUA, hUr, hUS, hUs, hUJ, ?_, hasSphereSum_iff.2 fun φ hφ ↦ ?_⟩
     · rw [hUsum, ← Finset.sum_coe_sort A D]
       exact congrArg _ (Finset.sum_congr rfl fun a _ ↦ hD a)
-    · rw [hUφ φ hφ]
+    · rw [hUφ.sum_eq φ hφ]
       exact congrArg _ (Finset.sum_coe_sort A fun a ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
   · -- At a point that does not bubble: join the trees under one root.
     -- Smoothness and pseudoholomorphy for the structure of the level at `z`.
@@ -318,10 +320,6 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       have h := hF₀ a
       rw [hb₀ a] at h
       exact h
-    have hE (w : M) : ω.energy (σ.J ((ℓ j).curve z.1))
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (complexCurveOrientation ℂ (OnePoint ℂ)) (fun _ ↦ w) = 0 :=
-      SmoothTwoForm.energy_const w
     rcases exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
         (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := x)
         (s := A) (v := fun a ν ↦ f ν a) (g := fun a ν ↦ g ν a) (fun a ↦ L a) (fun a ↦ hL0 a)
@@ -331,13 +329,14 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           ⟨R, U, h1, h2, h3, fun X ↦ ⟨h4 X, h5 X⟩, h7⟩) id) with
       ⟨R, U, hUA, hUr, hUS, hUQ, hUsum⟩ | h0
     · refine .inl ⟨R, U, hUA, hUr, hUS, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2, ?_,
-        fun φ hφ ↦ (hUsum φ hφ).trans
+        hasSphereSum_iff.2 fun φ hφ ↦ (hUsum.sum_eq φ hφ).trans
           (Finset.sum_coe_sort A fun a ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))⟩
-      rw [hUsum _ hE, ← Finset.sum_coe_sort A D]
+      rw [hUsum.sum_energy, ← Finset.sum_coe_sort A D]
       exact Finset.sum_congr rfl fun a _ ↦ hD a
     · exact .inr fun a ha hi hs₀ ht₀ ↦
         have ha' : a ∈ A := by simp [hA, ha, hi, hs₀, ht₀]
-        ⟨(hD ⟨a, ha'⟩).symm.trans (h0 ⟨a, ha'⟩ _ hE), h0 ⟨a, ha'⟩⟩
+        ⟨(hD ⟨a, ha'⟩).symm.trans
+          ((h0 ⟨a, ha'⟩).eq_zero_of_isEmpty _ SmoothTwoForm.energy_const), h0 ⟨a, ha'⟩⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
