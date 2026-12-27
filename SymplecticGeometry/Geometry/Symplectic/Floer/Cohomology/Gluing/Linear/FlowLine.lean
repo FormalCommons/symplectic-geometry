@@ -65,8 +65,9 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
 private noncomputable abbrev movingValues (i : Fin (x.domain.length + 1)) : Finset ℝ :=
   ({k | x.flowLine i 0 k ∈ Ioo (0 : ℝ) 1} : Finset (Fin n)).image (x.flowLine i 0)
 
-/-- The vector of `x.flowLineDirections` that takes, on each flow line `i`, the value `g i r` on
-the coordinates where the starting point is `r`, and `0` on those where it is `0` or `1`. -/
+/-- The linear map that sends `g` to the vector which, on each flow line `i`, takes the value
+`g i r` on the coordinates where the starting point is `r`, and `0` on the other coordinates. It
+is injective with range `x.flowLineDirections`. -/
 private noncomputable def ofMovingValues :
     (∀ i, x.movingValues i → ℝ) →ₗ[ℝ] Fin (x.domain.length + 1) → Fin n → ℝ where
   toFun g i k := Function.extend Subtype.val (g i) 0 (x.flowLine i 0 k)
