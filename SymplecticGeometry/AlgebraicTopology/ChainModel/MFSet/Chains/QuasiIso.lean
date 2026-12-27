@@ -87,12 +87,13 @@ def IsSaturated.chainsPushforwardHomotopyEquiv (hY : Y.IsSaturated) (f : simplic
   { hom := chainsPushforward X R f
     inv := τ.subdivision.chainsToSimplicial X R hτ
     homotopyHomInvId :=
-      (Homotopy.ofEq (τ.chainsPushforward_comp_chainsToSimplicial_subdivision f hf X R)).trans <|
-        ((Homotopy.refl _).comp ((S.symm.comp S.symm).comp (Homotopy.refl _))).trans <|
-          -- The identity in the middle is that of `(TopCat.toSSet.obj X).chainComplex`, which is
-          -- `(singularChains R).obj X` only by unfolding (`TauCeti.singularChains_obj`).
-          Homotopy.ofEq ((congrArg _ (Category.id_comp _)).trans
-            (simplicialChainsIso X R).hom_inv_id)
+      (Homotopy.ofEq (by
+        rw [τ.chainsPushforward_comp_chainsToSimplicial_subdivision f hf X R]
+        simp only [Category.assoc])).trans <|
+        (((S.symm.comp S.symm).compLeft
+          ((simplicialChainsIso X R).hom ≫ eqToHom (singularChains_obj R X))).compRight
+          (eqToHom (singularChains_obj R X).symm ≫ (simplicialChainsIso X R).inv)).trans <|
+          Homotopy.ofEq (by simp)
     homotopyInvHomId :=
       (Homotopy.ofEq (by rw [← hh.2, chainsPushforward_comp, Category.assoc])).trans <|
         ((τ.subdivision.chainsCylinderHomotopy X R hτ).compRight (chainsPushforward X R h)).trans <|
