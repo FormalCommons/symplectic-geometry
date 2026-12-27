@@ -5,14 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Grading
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.LoopCappedOrbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Fredholm
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Cylinder
+import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Grading
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Node
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Sphere
 
 /-!
-# The index of the linearized operator of a thickened Floer trajectory
+# The index theorem for thickened Floer trajectories
 
 Let `x` be a thickened Floer trajectory from the capped solution `q` at `s = -∞` to `p` at
 `s = +∞`, and `x.sobolevL w Φ hf 𝒜 κ r` the weighted realization of its linearized operator on
@@ -26,7 +27,7 @@ Let `x` be a thickened Floer trajectory from the capped solution `q` at `s = -�
 
 ## Proof
 
-The index is the sum of the indices of the pieces of the operator
+The index adds up over the pieces of the operator
 (`ThickenedTrajectory.IsAdmissibleWeight.index_sobolevL_eq_sum`): the weighted operators on the
 cylinders, the Cauchy–Riemann operators on the spheres, the flow-line and obstruction directions,
 minus the rank of the node differences. With `o` the capping of `x`, the cylinder `i` has index
@@ -49,7 +50,7 @@ with Pardon's text.
 
 public section
 
-open Set TauCeti Module
+open Set MeasureTheory TauCeti Module
 open scoped ENNReal Manifold
 
 namespace SymplecticGeometry
@@ -71,7 +72,10 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   {x : ThickenedTrajectory σ p q β h 𝔰 A}
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
-  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+
+open scoped ContDiff
+
+variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
   [Fact (finrank ℝ E = 2 * finrank ℂ G)]
   (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
   {Φ : ∀ i, x.CylinderFrame i F}
@@ -102,6 +106,9 @@ theorem index_sobolevL {δ : ℝ} (hκ : IsAdmissibleWeight Φ κ δ) (hr : r �
           (σ.contMDiff_vertexH 0) p +
         finrank ℝ x.flowLineDirections + ∑ α : A, finrank ℝ α.val.2.E := by
   have h2r : (2 : ℝ≥0∞) < r := Fact.out
+  -- `F` is finite-dimensional (`CylinderFrame.finiteDimensional_complex`).
+  have := (Φ 0).finiteDimensional_complex
+  have : FiniteDimensional ℝ F := .complexToReal F
   set o := x.isBrokenAtLeast.capping
   rw [hκ.index_sobolevL_eq_sum w hf 𝒜 hr, finrank_range_sobolevNodeDiffL,
     o.grading_sub_grading G]
@@ -109,7 +116,7 @@ theorem index_sobolevL {δ : ℝ} (hκ : IsAdmissibleWeight Φ κ δ) (hr : r �
       (o.sigmaSolution_orbit i.castSucc) (o.sigmaSolution_endOrbit i) (o.endOrbit_snd i),
     Finset.sum_congr rfl fun a _ ↦ index_sphereSobolevSuccL (hf a) (𝒜 a)
       (ENNReal.one_lt_two.trans h2r) hr 0]
-  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+  simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
     Nat.card_eq_fintype_card, nsmul_eq_mul, mul_neg, Finset.sum_neg_distrib]
   push_cast
   ring
