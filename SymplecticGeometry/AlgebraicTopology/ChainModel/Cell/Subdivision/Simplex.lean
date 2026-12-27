@@ -168,16 +168,11 @@ the coordinate space `ULift (Fin (n + 1)) → ℝ`, has the weights of Tau Ceti'
 theorem simplexFlagVertex_val (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
     Geometry.SimplicialComplex.Vertex.val (simplexFlagVertex.{u} π k) =
       fun i => (TauCeti.BarycentricSubdivision.vertex π k).weights i.down := by
-  classical
-  funext i
-  rw [simplexFlagVertex_def, subdivisionVertexEquiv_symm_apply_val, coordFaceBarycenter_apply,
-    TauCeti.BarycentricSubdivision.vertex_def, Convexity.StdSimplex.weights_subBarycenter,
-    card_simplexFlagFace, Finset.card_map, Fin.card_Ici]
-  by_cases h : k ≤ π.symm i.down
-  · rw [ite_eq_left (mem_simplexFlagFace_iff.mpr h)]
-    simp [Finsupp.single_apply, ← Equiv.symm_apply_eq, h]
-  · rw [ite_eq_right (mt mem_simplexFlagFace_iff.mp h)]
-    simp [Finsupp.single_apply, ← Equiv.symm_apply_eq, h]
+  funext ⟨i⟩
+  rw [simplexFlagVertex, flagVertex_val, Convexity.StdSimplex.weights_map,
+    ← Finset.orderEmbOfFin_univ_ulift card_univ_simplex i,
+    Finsupp.mapDomain_apply_of_injective (Finset.orderEmbOfFin _ _).injective,
+    Finset.orderEmbOfFin_univ_ulift]
 
 /-- The **simplex of a flag** of the subdivided standard simplex: the set of the vertices of
 `(simplex n).subdivision` at the barycenters of the faces `π '' {k, …, n}`, `k = 0, …, n`. It is
