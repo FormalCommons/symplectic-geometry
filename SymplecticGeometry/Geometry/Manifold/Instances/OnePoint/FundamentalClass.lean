@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.Complex.FundamentalClass
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import SymplecticGeometry.Geometry.Manifold.Complex.FundamentalClass
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.LocalDiffeomorph
 
 /-!
 # The inclusion of `ℂ` in the Riemann sphere and the canonical local orientations
@@ -14,15 +16,9 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 The inclusion `ℂ → OnePoint ℂ` defines, for each `p : ℂ`, a map of pairs
 `(ℂ, ℂ ∖ {p}) ⟶ (OnePoint ℂ, OnePoint ℂ ∖ {p})`. This file shows that the map it induces on `H₂`
 carries Tau Ceti's canonical local orientation `TauCeti.complexHomologicalOrientation` of `ℂ` at
-`p` to that of the Riemann sphere at `p`. Both are read in charts: the chart
-`OpenPartialHomeomorph.refl` of `ℂ` and the affine chart `OnePoint.affineChart` of the sphere, in
-which the inclusion is the identity, so that Tau Ceti's
-`OpenPartialHomeomorph.localHomologyMap_localOrientationOfOrientedChart` applies.
-
-The proof adapts Tau Ceti's private lemma
-`uliftIntSingularHomologyIso_hom_complexHomologicalOrientation_zero`
-(`TauCeti/Geometry/Manifold/Instances/OnePoint/FundamentalClass.lean`), which treats the point
-`p = 0` inside the proof of `TauCeti.uliftIntIso_complexFundamentalClass_eq`.
+`p` to that of the Riemann sphere at `p`. The inclusion is an open embedding and a local
+biholomorphism (`OnePoint.isLocalDiffeomorph_coe`), so this is a case of
+`Topology.IsOpenEmbedding.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation`.
 
 ## Main results
 
@@ -33,7 +29,7 @@ The proof adapts Tau Ceti's private lemma
 
 public section
 
-open AlgebraicTopology CategoryTheory OnePoint Set
+open OnePoint Set Topology
 
 namespace TauCeti
 
@@ -47,20 +43,9 @@ theorem singularHomologyMap_ofSubsetMap_coe_complexHomologicalOrientation (p : �
       ({(p : OnePoint ℂ)}ᶜ : Set (OnePoint ℂ))) :
     TopPair.singularHomologyMap (TopPair.ofSubsetMap _ hm)
         (ModuleCat.of ℤ (ULift.{0} ℤ)) 2 (complexHomologicalOrientation ℂ p).val =
-      (complexHomologicalOrientation (OnePoint ℂ) p).val := by
-  rw [complexHomologicalOrientation_apply_of_mem_maximalAtlas (k := 1)
-      (StructureGroupoid.id_mem_maximalAtlas _) (OpenPartialHomeomorph.mem_refl_source p),
-    complexHomologicalOrientation_apply_of_mem_maximalAtlas (k := 1) affineChart_mem_maximalAtlas
-      (by simp [affineChart_source])]
-  -- In the affine chart, the inclusion `ℂ → OnePoint ℂ` is the identity.
-  have h := OpenPartialHomeomorph.localHomologyMap_localOrientationOfOrientedChart
-    Complex.orientation Complex.finrank_real_complex ⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩
-    (OpenPartialHomeomorph.refl ℂ) affineChart (OpenPartialHomeomorph.mem_refl_source p)
-    (by simp [affineChart_source])
-    (Filter.Eventually.of_forall fun z ↦ affineChart_coe z) (fun _ h ↦ coe_injective h)
-  rw [← localHomologyMap_def (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩
-    (S := {p}) (T := {(p : OnePoint ℂ)}) (fun _ h ↦ coe_injective h) 2]
-  exact h
+      (complexHomologicalOrientation (OnePoint ℂ) p).val :=
+  isOpenEmbedding_coe.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation (k := 1)
+    isLocalDiffeomorph_coe rfl hm
 
 end TauCeti
 
