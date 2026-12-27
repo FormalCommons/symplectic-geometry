@@ -346,12 +346,12 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
   have hq := mem_univ q
   rw [← image_coe_closedBall_union_image_invChart_symm_closedBall hr] at hq
   rcases hq with ⟨w, hw, rfl⟩ | ⟨u, hu, rfl⟩
-  · have hw' : ‖equivRealProdCLM.symm (equivRealProdCLM w)‖ ≤ L.r := by
-      rwa [ContinuousLinearEquiv.symm_apply_apply, ← mem_closedBall_zero_iff]
+  · rw [mem_closedBall_zero_iff] at hw
+    have hw' : ‖equivRealProdCLM.symm (equivRealProdCLM w)‖ ≤ L.r := by
+      rwa [ContinuousLinearEquiv.symm_apply_apply]
     by_cases hwZ : equivRealProdCLM w ∈ L.affine.Z
     · exact .inr (.inl ⟨_, (ChartBubbleTreeLimit.mem_bubblingZ_iff_of_norm_le hw').2 hwZ,
         by rw [ContinuousLinearEquiv.symm_apply_apply]⟩)
-    rw [mem_closedBall_zero_iff] at hw
     refine .inr (.inr (.inr ⟨w, rfl,
       fun z hz h ↦ hwZ (h ▸ ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz), fun z hz h ↦ ?_,
       fun y hy ↦ L.tendsto_sphereMap_of_tendsto_coe he hy (by linarith [L.r_lt_two]) hwZ⟩))
@@ -364,8 +364,9 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
     linarith
   rcases eq_or_ne u 0 with rfl | hu0
   · exact .inl invChart_symm_zero
+  rw [mem_closedBall_zero_iff] at hu
   have hu' : ‖equivRealProdCLM.symm (equivRealProdCLM u)‖ ≤ L.r⁻¹ := by
-    rwa [ContinuousLinearEquiv.symm_apply_apply, ← mem_closedBall_zero_iff]
+    rwa [ContinuousLinearEquiv.symm_apply_apply]
   by_cases huZ : equivRealProdCLM u ∈ L.atInfty.Z
   · exact .inr (.inr (.inl ⟨_, (ChartBubbleTreeLimit.mem_bubblingZ_iff_of_norm_le hu').2 huZ,
       by rw [ContinuousLinearEquiv.symm_apply_apply]⟩))
@@ -377,14 +378,12 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
     -- `‖u⁻¹‖ ≥ L.r`.
     have hzr := ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz
     rw [h, ContinuousLinearEquiv.symm_apply_apply, norm_inv] at hzr
-    rw [mem_closedBall_zero_iff] at hu
     have := inv_anti₀ (norm_pos_iff.2 hu0) hu
     rw [inv_inv] at this
     linarith
   · rw [← inv_inj.1 (equivRealProdCLM.injective h), ContinuousLinearEquiv.apply_symm_apply]
     exact ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz
-  · rw [mem_closedBall_zero_iff] at hu
-    rw [← hui]
+  · rw [← hui]
     exact L.tendsto_sphereMap_of_tendsto_invChart_symm he (by rwa [hui])
       (by linarith [inv_lt_one_of_one_lt₀ L.one_lt_r]) huZ
 
