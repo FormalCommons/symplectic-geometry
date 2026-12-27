@@ -1837,8 +1837,9 @@ Theorem 10.3.5):
 ### `Geometry/Symplectic/Floer/Cohomology/Gluing/`
 
 The gluing proposition (Decision 2): for the finite sets of data
-`α : Floer.ThickeningDatum ω n` with `α.chart.HasUnfoldings` and
-`CurveChart.IsGluingChart α.chart` (Decision 11), conditions that every datum of
+`α : Floer.ThickeningDatum ω n` with `CurveChart.IsGluingChart α.chart`
+(Decision 11), which gives `α.chart.HasUnfoldings`
+(`CurveChart.IsGluingChart.hasUnfoldings`), a condition that every datum of
 `Floer.UnfoldableThickeningDatum 𝒞` meets under the hypothesis on `𝒞`;
 stated so, the folder does not use `Atlas.lean`: openness of the regular
 loci of the thickenings, the local form of $s_{J\setminus I}$ (locally, the second
