@@ -207,6 +207,13 @@ theorem mk_zero_mem_productChartWithBoundary_source_iff {d : C} :
   rw [he.mk_zero_snd_eq hd d.property]
   exact e.map_source hd
 
+/-- A point `x ∈ K` lies in the source of `e` when `D ×ˢ K` lies in the source of the product
+chart up to the boundary for some `D ∋ 0`. -/
+theorem coe_mem_source_of_prod_subset {D : Set F} {K : Set C}
+    (hDK : D ×ˢ K ⊆ he.productChartWithBoundary.source) (h0 : (0 : F) ∈ D) {x : C}
+    (hxK : x ∈ K) : (x : T) ∈ e.source :=
+  he.mk_zero_mem_productChartWithBoundary_source_iff.1 (hDK (mk_mem_prod h0 hxK))
+
 /-- The product chart up to the boundary maps the pairs `(u, d)` of its source with `d` in the
 manifold interior of `T` exactly onto the points of its target in the manifold interior of `T`:
 interiority is decided by the second coordinate of `e`, which the chart keeps. -/
@@ -728,16 +735,17 @@ theorem productChartWithBoundary_apply_notMem_compl_image_union_boundary {D : Se
   · exact hdB ((isImage_boundary_slice h he (hDK (mk_mem_prod hu hd))).1 ht).2
 
 include h in
-/-- A point `x ∈ K` of the slice in the source of `e` and in the manifold interior of `T` lies
-in the image `Ψ '' (D ×ˢ K)` under the product chart up to the boundary `Ψ`, for `D ∋ 0` with
-`D ×ˢ K` inside the source of `Ψ`, and off the manifold boundary of `T`. -/
+/-- A point `x ∈ K` of the slice in the manifold interior of `T` lies in the image
+`Ψ '' (D ×ˢ K)` under the product chart up to the boundary `Ψ`, for `D ∋ 0` with `D ×ˢ K` inside
+the source of `Ψ`, and off the manifold boundary of `T`. -/
 theorem coe_notMem_compl_image_productChartWithBoundary_union_boundary {D : Set F} {K : Set C}
     (hDK : D ×ˢ K ⊆ he.productChartWithBoundary.source) (h0 : (0 : F) ∈ D) {x : C}
-    (hxK : x ∈ K) (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T) :
+    (hxK : x ∈ K) (hxT : (x : T) ∈ I.interior T) :
     (x : T) ∉ (he.productChartWithBoundary '' (D ×ˢ K))ᶜ ∪ I.boundary T := by
   have := productChartWithBoundary_apply_notMem_compl_image_union_boundary h he hDK h0 hxK
     (h.notMem_boundary_of_coe_mem_interior hxT)
-  rwa [he.productChartWithBoundary_apply_zero hx] at this
+  rwa [he.productChartWithBoundary_apply_zero (he.coe_mem_source_of_prod_subset hDK h0 hxK)]
+    at this
 
 end IsNormalSliceChart
 

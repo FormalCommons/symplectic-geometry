@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Merge
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeJoin
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
@@ -108,8 +109,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
       (∀ ν, Injective (b · ν)) →
       (∀ k ν, (x ν).domain.parent (b k ν) = Option.some (a ν)) →
       ∀ ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
-      (∀ ν, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g ν)) →
+      (∀ ν, IsPseudoholomorphic OnePoint.almostComplexStructure
+        OnePoint.almostComplexStructure (g ν)) →
       ∀ ⦃g' : κ → ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
       (∀ k ν, g' k ν ∞ = (flagPoint (x ν).domain.data ((x ν).domain.parentDart (b k ν))).2) →
       ∀ ⦃v : κ → M⦄, (∀ k, Tendsto (fun ν ↦ (x ν).sphereMap (b k ν).property (g' k ν ∞)) atTop
@@ -156,7 +157,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
   -- whose spheres is constant or a sphere of a family of trees with smooth, pseudoholomorphic
   -- spheres.
   have hregC (m : M) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (fun _ : OnePoint ℂ ↦ m) ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      IsPseudoholomorphic OnePoint.almostComplexStructure
         (σ.J L.b₀) (fun _ : OnePoint ℂ ↦ m) :=
     ⟨contMDiff_const, isPseudoholomorphic_const _ _ m⟩
   -- The sum over the children outside `s`, as a sum over a subtype.
@@ -174,7 +175,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
         | none => exact ⟨hUA, hUinf, ⟨hex⟩⟩
         | some k => exact ⟨(hV k).isAttached, hvinf k k.property, (hV k).isStable⟩
     have hreg' (X : R'.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧
-        IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        IsPseudoholomorphic OnePoint.almostComplexStructure
           (σ.J L.b₀) (U' X) := by
       obtain h | ⟨i, j, h⟩ := hUV' X <;> rw [h]
       · exact hregC _
@@ -202,7 +203,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
         (fun k : {k // k ∉ s} ↦ S k) (V := fun k ↦ V k) (L.w₀ ∞)
         fun k ↦ ⟨(hV k).isAttached, hvinf k k.property, (hV k).isStable⟩
       have hreg' (X : R'.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧
-          IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          IsPseudoholomorphic OnePoint.almostComplexStructure
             (σ.J L.b₀) (U' X) := by
         obtain h | ⟨k, j, h⟩ := hUV' X <;> rw [h]
         exacts [hregC _, ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩]

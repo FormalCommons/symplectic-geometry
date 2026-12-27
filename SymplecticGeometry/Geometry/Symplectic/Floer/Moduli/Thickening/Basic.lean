@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Basic
 public import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 public import SymplecticGeometry.CategoryTheory.Groupoid.InducedWide
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Operator
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Perturbation
@@ -512,7 +513,7 @@ one. -/
 theorem isPseudoholomorphic_sphere_of_forall_notMem {v : x.domain.V}
     (hv : v ∉ range x.domain.cylinders)
     (hvs : ∀ α : A, v ∉ x.domain.segmentSet (x.start α) (x.stop α)) :
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    IsPseudoholomorphic OnePoint.almostComplexStructure
       (σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1))
       fun z ↦ x.u (x.domain.spherePoint hv z) := by
@@ -525,7 +526,7 @@ theorem isPseudoholomorphic_sphere_of_forall_notMem {v : x.domain.V}
 /-- For no data, the map is pseudoholomorphic on every sphere. -/
 theorem isPseudoholomorphic_sphere_of_eq_empty (hA : A = ∅) (v : x.domain.V)
     (hv : v ∉ range x.domain.cylinders) :
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    IsPseudoholomorphic OnePoint.almostComplexStructure
       (σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1))
       fun z ↦ x.u (x.domain.spherePoint hv z) :=

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.Linearization
@@ -115,7 +116,7 @@ private theorem sphereTarget_comp_mfderiv (f : x ⟶ y) {a : x.domain.V}
         ((TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff f.val.hom.domainIso).not.2 ha)
           V.proj), ζ V.proj V.snd⟩ : TangentBundle I M))
     (hl : ∀ z, IsComplexAntilinear
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+      (OnePoint.almostComplexStructure.almostComplexStructureAt
         z).toLinearMap
       ((σ.J ((y.flowLine (y.domain.attachedIndex (f.val.hom.domainIso.toIso.vertexEquiv a))).curve
         (OnePoint.cylinderCoord (y.domain.attachmentPoint
@@ -129,7 +130,7 @@ private theorem sphereTarget_comp_mfderiv (f : x ⟶ y) {a : x.domain.V}
           (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (f.val.hom.domainIso.toIso.componentDiffeomorph a) V.proj))
           V.snd⟩ : TangentBundle I M)) ∧
       ∀ z, IsComplexAntilinear
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+        (OnePoint.almostComplexStructure.almostComplexStructureAt
           z).toLinearMap
         ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.TendstoLocallyC1On
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
@@ -152,7 +153,7 @@ theorem IsNondegenerate.exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_fin
     (hW' : ∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
       W (invChart.symm (equivRealProdCLM.symm y)) = v' y) :
     ∃ w : OnePoint ℂ → M, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ w ∧
+      IsPseudoholomorphic OnePoint.almostComplexStructure J₀ w ∧
       (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
         w (equivRealProdCLM.symm y) = v y) ∧
       (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
@@ -274,9 +275,9 @@ theorem tendsto_energy_onePoint_of_tendstoLocallyUniformlyOn
     {w : ℕ → OnePoint ℂ → M} {w₀ : OnePoint ℂ → M}
     (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
     (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (J k) (w k))
+      OnePoint.almostComplexStructure (J k) (w k))
     (hw₀ : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w₀)
-    (hhol₀ : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (hhol₀ : IsPseudoholomorphic OnePoint.almostComplexStructure
       J₀ w₀)
     {r : ℝ} (hr1 : 2⁻¹ < r) (hr2 : r < 2) {Z Z' : Finset (ℝ × ℝ)} {m m' : ℝ × ℝ → ℝ}
     (hZr : ∀ z ∈ Z, ‖equivRealProdCLM.symm z‖ ≠ r)
@@ -308,9 +309,9 @@ theorem tendsto_energy_onePoint_of_tendstoLocallyUniformlyOn
           ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
             (fun y ↦ w₀ (invChart.symm (equivRealProdCLM.symm y))) y))) :
     Tendsto (fun k ↦ ω.energy (J k)
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) (w k)) atTop
-      (𝓝 (ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      (𝓝 (ω.energy J₀ OnePoint.almostComplexStructure
           (complexCurveOrientation ℂ (OnePoint ℂ)) w₀ +
         ((∑ z ∈ Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r, m z) +
           ∑ z ∈ Z' with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹, m' z))) := by
@@ -386,7 +387,7 @@ theorem exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_finset (σ : JHSimp
     (hW' : ∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
       W (invChart.symm (equivRealProdCLM.symm y)) = v' y) :
     ∃ w : OnePoint ℂ → M, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      IsPseudoholomorphic OnePoint.almostComplexStructure
         (σ.J b₀) w ∧
       (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
         w (equivRealProdCLM.symm y) = v y) ∧
@@ -503,8 +504,8 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
       ⦃x : ∀ k, Trajectory σ (γx k) (γy k) (β k)⦄
       ⦃v : ∀ k, (x k).domain.V⦄ (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
       ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄ ⦃E₀ : ℝ⦄,
-      (∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g k)) →
+      (∀ k, IsPseudoholomorphic OnePoint.almostComplexStructure
+        OnePoint.almostComplexStructure (g k)) →
       (∀ k, (x k).energy ≤ E₀) →
       ∃ (ψ : ℕ → ℕ) (b₀ : orderPolytope (Fin n)) (r : ℝ) (Z Z' : Finset (ℝ × ℝ))
         (m m' : ℝ × ℝ → ℝ) (w₀ : OnePoint ℂ → M),
@@ -518,7 +519,7 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
         (∀ z ∈ Z, ‖equivRealProdCLM.symm z‖ ≠ r) ∧ (∀ z ∈ Z', ‖equivRealProdCLM.symm z‖ ≠ r⁻¹) ∧
         -- The limit sphere.
         ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w₀ ∧
-        IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        IsPseudoholomorphic OnePoint.almostComplexStructure
           (σ.J b₀) w₀ ∧
         -- The convergence off the bubbling points in the affine chart.
         ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 (fun y ↦ w₀ (equivRealProdCLM.symm y))
@@ -573,7 +574,7 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
               ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
                 (fun y ↦ w₀ (invChart.symm (equivRealProdCLM.symm y))) y))) ∧
         Tendsto (fun k ↦ (x (ψ k)).sphereEnergy (hv (ψ k))) atTop
-          (𝓝 (ω.energy (σ.J b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          (𝓝 (ω.energy (σ.J b₀) OnePoint.almostComplexStructure
               (complexCurveOrientation ℂ (OnePoint ℂ)) w₀ +
             ((∑ z ∈ Z, m z) + ∑ z ∈ Z', m' z))) := by
   obtain ⟨δ, hδ, H⟩ := σ.exists_pos_forall_tendsto_onePoint_subseq_off_finset he he_inj

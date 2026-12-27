@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
@@ -664,11 +665,11 @@ structure BubbleTreeSpheres (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ
   contMDiff_sphere (i : ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (sphere i)
   /-- The sphere of a level is pseudoholomorphic for `J₀`. -/
   isPseudoholomorphic_sphere (i : ι) :
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀
+    IsPseudoholomorphic OnePoint.almostComplexStructure J₀
       (sphere i)
   /-- The mass is the sum of the energies of the spheres. -/
   eq_sum_energy : m = ∑ i, ω.energy J₀
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    OnePoint.almostComplexStructure
     (complexCurveOrientation ℂ (OnePoint ℂ)) (sphere i)
 
 attribute [simp] BubbleTreeSpheres.sphere_coe BubbleTreeSpheres.sphere_infty
@@ -679,7 +680,7 @@ level. -/
 theorem BubbleTreeSpheres.energy_sphere {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
     {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
     (i : T.ι) :
-    ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    ω.energy J₀ OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) (T.sphere i) =
       ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (T.v i) y := by
   simp only [floerEnergyDensity_zero]

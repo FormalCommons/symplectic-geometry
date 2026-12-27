@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreePseudoholomorphic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.ChildTrees
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Graft
@@ -132,8 +133,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       (∀ ν, Injective (b · ν)) →
       (∀ k ν, (x ν).domain.parent (b k ν) = Option.some (a ν)) →
       ∀ ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
-      (∀ ν, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g ν)) →
+      (∀ ν, IsPseudoholomorphic OnePoint.almostComplexStructure
+        OnePoint.almostComplexStructure (g ν)) →
       ∀ ⦃g' : κ → ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
       (∀ k ν, g' k ν ∞ = (flagPoint (x ν).domain.data ((x ν).domain.parentDart (b k ν))).2) →
       ∀ ⦃v : κ → M⦄, (∀ k, Tendsto (fun ν ↦ (x ν).sphereMap (b k ν).property (g' k ν ∞)) atTop
@@ -150,7 +151,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
         ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
           (U R.root = L.w₀ ∨ (∀ z z', L.w₀ z = L.w₀ z') ∧ U R.root ∞ = L.w₀ ∞) ∧
           (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-          (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          (∀ X, IsPseudoholomorphic OnePoint.almostComplexStructure
             (σ.J L.b₀) (U X)) ∧
           R.IsAttached U ∧
           ((∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∨
@@ -187,7 +188,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       fun k ↦ ∑ j, G (V k j), add_assoc, ← Finset.sum_union hst]
   -- Smoothness and pseudoholomorphy hold for constant maps, so they pass to the new tree.
   have hP := hreg (fun w ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧ IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J L.b₀) w)
+      OnePoint.almostComplexStructure (σ.J L.b₀) w)
     (fun m ↦ ⟨contMDiff_const, isPseudoholomorphic_const _ _ m⟩)
     (fun c ↦ ⟨hTu.contMDiff c, hTu.isPseudoholomorphic c⟩)
     fun k j ↦ ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩

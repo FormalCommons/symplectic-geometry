@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 
@@ -58,9 +59,9 @@ theorem energy_eq_area_sphericalClass {ω : SmoothTwoForm I M}
     (harea : ∀ y a, area (hurewiczIntHom M y 1 a) = sphereIntegralHom y hσ hdσ a)
     {J : SmoothAlmostComplexStructure I M} {u : C(OnePoint ℂ, M)}
     (hu : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u)
-    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (hhol : IsPseudoholomorphic OnePoint.almostComplexStructure
       J u) :
-    ω.energy J (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    ω.energy J OnePoint.almostComplexStructure
         (SymplecticGeometry.complexCurveOrientation ℂ (OnePoint ℂ)) u =
       area (SymplecticGeometry.sphericalClass u) := by
   -- Unfold: Tau Ceti's `energy_eq_sphereIntegral` is stated with

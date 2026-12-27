@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Forest
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointTree
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootTreeJoin
@@ -211,8 +212,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       ∀ ⦃g : ℕ → Fin k → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
       (∀ ν a, g ν a ∞ =
           (flagPoint (x (χ ν)).domain.data ((x (χ ν)).domain.parentDart (f (χ ν) a))).2 ∧
-        IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-          (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g ν a)) →
+        IsPseudoholomorphic OnePoint.almostComplexStructure
+          OnePoint.almostComplexStructure (g ν a)) →
       ∀ ⦃δ : ℝ⦄ ⦃η' : Fin k → ℝ⦄ (L : ∀ a, SphereBubbleTreeLimit (γx := fun _ ↦ γx)
         (γy := fun _ ↦ γy) (β := fun _ ↦ β) e δ (η' a) (fun ν ↦ x (χ ν)) (fun ν ↦ f (χ ν) a)
         (fun ν ↦ g ν a)),
@@ -230,7 +231,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U
           ((T j z hz).sphere (T j z hz).root ∞) ∧
         ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
-            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+            OnePoint.almostComplexStructure
             (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
           m j z + ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
             ∑ d with IsAncestor p a d, (L d).totalEnergy ∧
@@ -241,7 +242,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
           R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (v j z) ∧
           ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
-              (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+              OnePoint.almostComplexStructure
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
             ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
               ∑ d with IsAncestor p a d, (L d).totalEnergy ∧
@@ -295,7 +296,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   set D : Fin k → ℝ := fun a ↦ ∑ d with IsAncestor p a d, (L d).totalEnergy
   -- The energy summed over the fixed trees of a component and its descendants is `D a`.
   have hD (a : A) : ∑ d with IsAncestor p a d, ∑ c, ω.energy (σ.J ((ℓ j).curve z.1))
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      OnePoint.almostComplexStructure
       (complexCurveOrientation ℂ (OnePoint ℂ)) (u d c) = D a := by
     rw [← hb₀ a]
     exact sum_isAncestor_sum_energy_eq_sum_totalEnergy σ (fun ν ↦ hp (χ ν)) L hSu a
@@ -323,7 +324,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   · -- At a point that does not bubble: join the trees under one root.
     -- Smoothness and pseudoholomorphy for the structure of the level at `z`.
     set Q : (OnePoint ℂ → M) → Prop := fun u ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      IsPseudoholomorphic OnePoint.almostComplexStructure
         (σ.J ((ℓ j).curve z.1)) u
     have hQ (w : M) : Q fun _ ↦ w := ⟨contMDiff_const, isPseudoholomorphic_const _ _ w⟩
     have hS (a : A) := by

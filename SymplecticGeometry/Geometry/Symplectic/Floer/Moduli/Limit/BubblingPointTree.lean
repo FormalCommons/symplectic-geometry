@@ -208,10 +208,10 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       ∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
         R.IsStablePseudoholomorphic (σ.J (ℓ.curve z.1)) U (T.sphere T.root ∞) ∧
         ∑ X, ω.energy (σ.J (ℓ.curve z.1))
-            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+            OnePoint.almostComplexStructure
             (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
           m z + ∑ l, Φ l (ω.energy (σ.J (ℓ.curve z.1))
-            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+            OnePoint.almostComplexStructure
             (complexCurveOrientation ℂ (OnePoint ℂ))) ∧
         HasSphereSum U fun f ↦ ∑ X, f (T.sphere X) + ∑ l, Φ l f := by
   classical
@@ -261,7 +261,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
         (hV _).isStable⟩
   -- Each sphere of the new tree is constant, one of `T`, or one of the trees of the components.
   have hreg (X : R.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X) ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      IsPseudoholomorphic OnePoint.almostComplexStructure
         (σ.J (ℓ.curve z.1)) (U X) := by
     obtain ⟨w, h⟩ | ⟨a, h⟩ | ⟨b, k, h⟩ | ⟨a, k, h⟩ := hUV X <;> rw [h]
     · exact ⟨contMDiff_const, isPseudoholomorphic_const _ _ w⟩

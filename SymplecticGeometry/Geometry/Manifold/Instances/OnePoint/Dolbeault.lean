@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.ProjectiveLine.Cohomology
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Projectivization
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
@@ -48,7 +49,7 @@ namespace OnePoint
 /-- Mathlib's identification of the Riemann sphere with `ℂP¹`, `t ↦ [t : 1]` and `∞ ↦ [1 : 0]`,
 is pseudoholomorphic for the almost complex structures of the two complex manifolds. -/
 theorem isPseudoholomorphic_equivProjectivization :
-    IsPseudoholomorphic (ofComplexManifold ℂ (OnePoint ℂ))
+    IsPseudoholomorphic OnePoint.almostComplexStructure
       (ofComplexManifold (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ))) (equivProjectivization ℂ) :=
   isPseudoholomorphic_ofComplexManifold_iff.2
     (contMDiff_equivProjectivization.mdifferentiable (by simp))
@@ -57,7 +58,7 @@ theorem isPseudoholomorphic_equivProjectivization :
 for the almost complex structures of the two complex manifolds. -/
 theorem isPseudoholomorphic_equivProjectivization_symm :
     IsPseudoholomorphic (ofComplexManifold (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ)))
-      (ofComplexManifold ℂ (OnePoint ℂ)) (equivProjectivization ℂ).symm :=
+      OnePoint.almostComplexStructure (equivProjectivization ℂ).symm :=
   isPseudoholomorphic_ofComplexManifold_iff.2
     (contMDiff_equivProjectivization_symm.mdifferentiable (by simp))
 
@@ -72,10 +73,10 @@ structure of `OnePoint ℂ` and a complex Banach space `F`, every smooth section
 theorem exists_contMDiff_dbarFunction_eq
     (β : ContMDiffSection 𝓘(ℝ, ℂ) (ℂ →L[ℝ] F) ((⊤ : ℕ∞) : ℕ∞ω)
       (fun x : OnePoint ℂ ↦ TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] F))
-    (hβ : ∀ x, (ofComplexManifold ℂ (OnePoint ℂ)).IsZeroOneForm
+    (hβ : ∀ x, OnePoint.almostComplexStructure.IsZeroOneForm
       (V := Bundle.Trivial (OnePoint ℂ) F) (β x)) :
     ∃ f : OnePoint ℂ → F, ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, F) ((⊤ : ℕ∞) : ℕ∞ω) f ∧
-      ∀ x, (ofComplexManifold ℂ (OnePoint ℂ)).dbarFunction f x = β x := by
+      ∀ x, OnePoint.almostComplexStructure.dbarFunction f x = β x := by
   have hφ : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, Fin 1 → ℂ) ((⊤ : ℕ∞) : ℕ∞ω)
       (equivProjectivization ℂ) :=
     contMDiff_equivProjectivization_real.of_le le_top
@@ -83,12 +84,12 @@ theorem exists_contMDiff_dbarFunction_eq
       (equivProjectivization ℂ).symm :=
     contMDiff_equivProjectivization_symm_real.of_le le_top
   set α := SmoothForm.degreeOneEquiv.symm β
-  have hα : α.IsOfType (ofComplexManifold ℂ (OnePoint ℂ)) 0 1 :=
+  have hα : α.IsOfType OnePoint.almostComplexStructure 0 1 :=
     SmoothForm.isOfType_zero_one_degreeOneEquiv_symm_iff.2 hβ
   obtain ⟨g, hg⟩ := (hα.mpullback hψ isPseudoholomorphic_equivProjectivization_symm)
     |>.exists_delBar_eq_projectivization
   set f := SmoothForm.mpullback (equivProjectivization ℂ) hφ g
-  have hf : (ofComplexManifold ℂ (OnePoint ℂ)).delBar f = α := by
+  have hf : OnePoint.almostComplexStructure.delBar f = α := by
     rw [← mpullback_delBar _ hφ isPseudoholomorphic_equivProjectivization, hg,
       SmoothForm.mpullback_mpullback_of_comp_eq hφ hψ contMDiff_id contMDiff_id
         (funext (equivProjectivization ℂ).symm_apply_apply)]
