@@ -396,9 +396,8 @@ theorem univ_mem_simplex_triangulation_K {n : ℕ} :
     (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) ∈ (simplex.{u} n).triangulation.K :=
   TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr Finset.univ_nonempty
 
-/-- A face of the triangulation of the standard simplex is nonempty, so its number of vertices
-is one more than its number of vertices minus one: the number of vertices of the standard simplex
-of dimension `σ.card - 1`. -/
+/-- A face `σ` of the triangulation of the standard simplex is nonempty, so `σ.card` is
+`σ.card - 1 + 1`, the number of vertices of the standard simplex of dimension `σ.card - 1`. -/
 theorem card_face_simplex_eq {n : ℕ} (σ : TauCeti.SetLike.Face (simplex.{u} n).triangulation.K) :
     σ.val.card = σ.val.card - 1 + 1 :=
   (Nat.sub_one_add_one (Finset.card_ne_zero.mpr
