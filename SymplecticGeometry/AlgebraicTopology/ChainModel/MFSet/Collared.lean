@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.ObjectProperty.ClosedUnderIsomorphisms
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Attach
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.FilteredColimit
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Collar
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.SimplicialCylinder
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Collar

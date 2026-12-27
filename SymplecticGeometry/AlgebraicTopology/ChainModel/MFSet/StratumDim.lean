@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Simplicial
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoStratumDim
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Restrict
 import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim

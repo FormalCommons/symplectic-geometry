@@ -31,6 +31,10 @@ the energy of `v` over the strip plus the masses is at most `E₀`.
 
 * `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`,
   in the namespace `SymplecticGeometry.Floer.Trajectory`: the theorem above.
+* `SymplecticGeometry.Floer.Trajectory.floerEnergyDensity_cylinderMap_comp_add` and
+  `SymplecticGeometry.Floer.Trajectory.setIntegral_floerEnergyDensity_cylinderMap_comp_add`: the
+  energy density of a shifted cylinder is that of the cylinder composed with a translation, so its
+  energy over `S × T` is that of the cylinder over `(c + S) × T`.
 
 ## Proof
 
@@ -75,6 +79,44 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
       [NormedAddCommGroup F] [NormedSpace ℝ F]
   {e : M → F}
 
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- The energy density of the shifted map `(s, t) ↦ x.cylinderMap i (c + s, t)` of a cylinder of a
+trajectory, for the Hamiltonian along the shifted flow line, is the energy density of the cylinder
+composed with the translation by `(c, 0)`. -/
+theorem floerEnergyDensity_cylinderMap_comp_add
+    {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+    {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+    (x : Trajectory σ γx γy β) (i : Fin (x.domain.length + 1)) (c : ℝ) :
+    ω.floerEnergyDensity (fun _ _ ↦ 0)
+        (fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (c + w.1, w.2))
+        (fun w ↦ x.cylinderMap i (c + w.1, w.2)) =
+      ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+        (x.cylinderMap i) ∘ (· + (c, 0)) := by
+  have hshift (w : ℝ × ℝ) : (c + w.1, w.2) = w + (c, 0) := by
+    ext <;> simp [add_comm]
+  funext w
+  simp only [hshift, comp_apply]
+  exact ω.floerEnergyDensity_comp_add_right (fun _ _ ↦ 0) _ _ (c, 0) w
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- The energy of the shifted map `(s, t) ↦ x.cylinderMap i (c + s, t)` of a cylinder of a
+trajectory over `S × T` is the energy of the cylinder over `(c + S) × T`. -/
+theorem setIntegral_floerEnergyDensity_cylinderMap_comp_add
+    {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+    {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+    (x : Trajectory σ γx γy β) (i : Fin (x.domain.length + 1)) (c : ℝ) (S T : Set ℝ) :
+    ∫ w in S ×ˢ T, ω.floerEnergyDensity (fun _ _ ↦ 0)
+        (fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (c + w.1, w.2))
+        (fun w ↦ x.cylinderMap i (c + w.1, w.2)) w =
+      ∫ w in ((c + ·) '' S) ×ˢ T, ω.floerEnergyDensity (fun _ _ ↦ 0)
+        (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) w := by
+  have hS : (· + ((c, 0) : ℝ × ℝ)) ⁻¹' (((c + ·) '' S) ×ˢ T) = S ×ˢ T := by
+    ext w
+    simp [add_comm]
+  rw [x.floerEnergyDensity_cylinderMap_comp_add, ← hS, comp_def,
+    (measurePreserving_add_right (volume : Measure (ℝ × ℝ)) (c, 0)).setIntegral_preimage_emb
+      (measurableEmbedding_addRight (c, 0))]
+
 /-- The energy density of the shifted map `(s, t) ↦ x.cylinderMap i (c + s, t)` of a cylinder of a
 trajectory, for the Hamiltonian along the shifted flow line, is integrable over the strip
 `ℝ × [0, 1)`, and its integral there is at most the energy of the trajectory. -/
@@ -92,29 +134,20 @@ theorem integrableOn_floerEnergyDensity_cylinderMap_comp_add_and_setIntegral_le_
         (fun w ↦ x.cylinderMap i (c + w.1, w.2)) w ≤ x.energy := by
   set f := ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
     (x.cylinderMap i)
-  have hshift (w : ℝ × ℝ) : (c + w.1, w.2) = w + (c, 0) := by
-    ext <;> simp [add_comm]
-  have hf : ω.floerEnergyDensity (fun _ _ ↦ 0)
-      (fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (c + w.1, w.2))
-      (fun w ↦ x.cylinderMap i (c + w.1, w.2)) = f ∘ (· + (c, 0)) := by
-    funext w
-    simp only [hshift, comp_apply, f]
-    exact ω.floerEnergyDensity_comp_add_right (fun _ _ ↦ 0) _ _ (c, 0) w
   -- The strip is invariant under translations in `s`.
   have hS : (· + ((c, 0) : ℝ × ℝ)) ⁻¹' (univ ×ˢ Ico (0 : ℝ) 1) = univ ×ˢ Ico 0 1 := by
     ext w
     simp
-  have hmp := measurePreserving_add_right (volume : Measure (ℝ × ℝ)) (c, 0)
-  have hme := measurableEmbedding_addRight (G := ℝ × ℝ) (c, 0)
   have hint : IntegrableOn f (univ ×ˢ Icc 0 1) :=
     x.integrableOn_floerEnergyDensity_cylinderMap hω i
   have hint' : IntegrableOn f (univ ×ˢ Ico 0 1) :=
     hint.mono_set (prod_mono subset_rfl Ico_subset_Icc_self)
-  rw [hf]
   refine ⟨?_, ?_⟩
-  · rw [← hS]
-    exact (hmp.integrableOn_comp_preimage hme).2 hint'
-  · rw [← hS, comp_def, hmp.setIntegral_preimage_emb hme]
+  · rw [x.floerEnergyDensity_cylinderMap_comp_add, ← hS]
+    exact ((measurePreserving_add_right volume (c, 0)).integrableOn_comp_preimage
+      (measurableEmbedding_addRight (c, 0))).2 hint'
+  · rw [x.setIntegral_floerEnergyDensity_cylinderMap_comp_add,
+      image_univ_of_surjective (add_left_surjective c)]
     calc ∫ w in univ ×ˢ Ico 0 1, f w ≤ ∫ w in univ ×ˢ Icc 0 1, f w :=
           setIntegral_mono_set hint (.of_forall (x.floerEnergyDensity_cylinderMap_nonneg i))
             (.of_forall fun w hw ↦ prod_mono subset_rfl Ico_subset_Icc_self hw)
