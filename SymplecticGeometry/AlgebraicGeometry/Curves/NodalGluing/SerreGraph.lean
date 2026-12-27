@@ -15,13 +15,15 @@ Basic API for Tau Ceti's Serre graph `TauCeti.NodalGluing.serreGraph d` of flag-
 that Tau Ceti's file `TauCeti/AlgebraicGeometry/Curves/NodalGluing/SerreGraph.lean` does not
 have yet: the target of a half-edge (`TauCeti.NodalGluing.serreGraph_tgt`), beside Tau Ceti's
 `TauCeti.NodalGluing.serreGraph_src`; the node of the reverse of a half-edge
-(`TauCeti.NodalGluing.serreGraph_rev_fst`), and the fact that two half-edges over the same node
-are equal or reverses of each other (`TauCeti.NodalGluing.serreGraph_eq_or_eq_rev_of_fst_eq`); the
-two ends of a half-edge `(f, b)` as the components
-`d.fst f` and `d.snd f` of its node (`TauCeti.NodalGluing.serreGraph_src_false` and its three
-siblings), stated as Tau Ceti's `TauCeti.SerreGraph.ofParent_src_true` states the ends of a
-half-edge of `TauCeti.SerreGraph.ofParent`; when all components have the same type, the flag point
-of a half-edge as a point of its source
+(`TauCeti.NodalGluing.serreGraph_rev_fst`), so that the half-edges over a set of nodes are closed
+under reversal (`TauCeti.NodalGluing.rev_mem_setOf_fst_mem`), and the fact that two
+half-edges over the same node are equal or reverses of each other
+(`TauCeti.NodalGluing.serreGraph_eq_or_eq_rev_of_fst_eq`); the two ends of a half-edge `(f, b)`
+as the components `d.fst f` and `d.snd f` of its node
+(`TauCeti.NodalGluing.serreGraph_src_false` and its three siblings), stated as Tau Ceti's
+`TauCeti.SerreGraph.ofParent_src_true` states the ends of a half-edge of
+`TauCeti.SerreGraph.ofParent`; when all components have the same type, the flag point of a
+half-edge as a point of its source
 (`TauCeti.NodalGluing.flagPoint_eq_mk_of_serreGraph_src_eq`); the decidability of equality of
 half-edges when it is decidable for nodes, and their finiteness when there are finitely many
 nodes. Carrying flag-pair data along bijections of the components does not change its Serre
@@ -44,6 +46,13 @@ theorem serreGraph_tgt (p : Flag × Bool) : (serreGraph d).tgt p = (flagPoint d 
 @[simp]
 theorem serreGraph_rev_fst (e : (serreGraph d).E) : ((serreGraph d).rev e).1 = e.1 :=
   (rfl)
+
+variable (d) in
+/-- The half-edges of the Serre graph over the nodes of a set `S` form a reversal-closed set. -/
+theorem rev_mem_setOf_fst_mem (S : Set Flag) :
+    ∀ e ∈ {e : (serreGraph d).E | e.1 ∈ S},
+      (serreGraph d).rev e ∈ {e : (serreGraph d).E | e.1 ∈ S} :=
+  fun e he ↦ by rwa [Set.mem_ofPred_eq, serreGraph_rev_fst]
 
 /-- Two half-edges of the Serre graph over the same node are equal or reverses of each other. -/
 theorem serreGraph_eq_or_eq_rev_of_fst_eq {e e' : (serreGraph d).E} (h : e.1 = e'.1) :
