@@ -60,6 +60,9 @@ second where they enter the next one.
   set is read with velocity in the range of `P`.
 * `NegGradientBoxChart.deriv_comp_readStable_negGradientFlow_ne_zero_of_mem_stableSet`: the stable
   coordinate has nonzero velocity along an orbit in the stable set other than the rest point.
+* `SymplecticGeometry.NegGradientBoxChart.exists_ne_zero_read_mem_unstableSet`: an orbit from
+  `x ≠ c` to `c` passes through `B.read (y₀, 0)` for an arbitrarily small nonzero stable vector
+  `y₀`, at which the stable coordinate moves with nonzero velocity.
 * `NegGradientBoxChart.deriv_comp_unstableEquivKer_readUnstable_negGradientFlow_ne_zero`:
   the unstable coordinate, read in the kernel of `P`, has nonzero velocity along an orbit in the
   unstable set other than the rest point.
@@ -302,6 +305,34 @@ theorem deriv_comp_readStable_negGradientFlow_ne_zero_of_mem_stableSet {ρ : ℝ
   intro h0; apply hu
   simpa [Λ, hPu] using congrArg
     (fun v : B.stable ↦ tangentSpaceCastModel 𝓘(ℝ, E) c (v : TangentSpace 𝓘(ℝ, E) c)) h0
+
+/-- **A trajectory into `c` enters the box on its stable factor.** Let the chart of the box chart
+`B` at `c` read the points of the stable set of `c` in the closed ball of radius `R₀ > 0` in the
+range of `P`, and let `z` lie on a trajectory from `x ≠ c` to `c`. Then for every `δ > 0` there is
+a nonzero stable vector `y₀` with `‖y₀‖ < δ` whose point `B.read (y₀, 0)` lies on that trajectory
+(it is the image of `z` under the flow for some time), hence in the unstable set of `x`, and the
+stable coordinate along its orbit has nonzero velocity at time `0`. -/
+theorem exists_ne_zero_read_mem_unstableSet {R₀ : ℝ} (hR₀ : 0 < R₀)
+    (hS : ∀ w ∈ closedBall (0 : E) R₀,
+      B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c → w ∈ range B.P)
+    {x z : M} (hz : z ∈ (negGradientFlow g hf).unstableSet x ∩ (negGradientFlow g hf).stableSet c)
+    (hxc : x ≠ c) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ y₀ : B.stable, y₀ ≠ 0 ∧ ‖y₀‖ < δ ∧
+      (∃ t, negGradientFlow g hf t z = B.read (y₀, 0)) ∧
+      B.read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet x ∧
+      deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0 ≠ 0 := by
+  obtain ⟨t, hsrc, hq, -, hst, hread⟩ :=
+    (B.eventually_negGradientFlow_mem_box_of_tendsto hR₀ hS (Flow.mem_stableSet.1 hz.2) hδ).exists
+  have hxU : negGradientFlow g hf t z ∈ (negGradientFlow g hf).unstableSet x :=
+    (Flow.apply_mem_unstableSet_iff _ t).2 hz.1
+  -- The point is not `c`, which is fixed and so on no unstable set but its own.
+  have hne : negGradientFlow g hf t z ≠ c := fun h ↦
+    hxc (Flow.eq_of_mem_unstableSet (Flow.fixed_of_mem_stableSet hz.2) (h ▸ hxU)).symm
+  have hd := B.deriv_comp_readStable_negGradientFlow_ne_zero_of_mem_stableSet hS hsrc
+    (hq.trans_le (min_le_right _ _)) ((Flow.apply_mem_stableSet_iff _ t).2 hz.2) hne
+  rw [← hread] at hd hxU
+  refine ⟨_, fun h ↦ hne ?_, hst, ⟨t, hread.symm⟩, hxU, hd⟩
+  rw [← hread, h, Prod.mk_zero_zero, B.read_zero]
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **The unstable coordinate moves along an orbit in the unstable set.** Let every point `w` of

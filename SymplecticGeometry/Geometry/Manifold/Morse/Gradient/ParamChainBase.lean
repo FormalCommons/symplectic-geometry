@@ -164,8 +164,8 @@ theorem snd_snd_zero_fst_eq_read_of_mem_paramChains (hΓ : Γ 0 = D.baseDisc) {I
 
 /-- **The chart at box `0`.** Let box `0` read the flow (`BoxChainData.ReadsFlow`), read its box
 of radius `r 0` inside its chart, with the points of the stable factor in the stable set of
-`c 1` and those of the unstable factor in its unstable set, and let `Φ 0` have the box estimates
-of `BoxChainData.exists_continuousOn_mem_boxPieces_univ`. Let `S` be a compact set of stable
+`c 1` and those of the unstable factor in its unstable set, and let `Φ 0` have box and slab
+estimates (`SymplecticGeometry.FlowSlabEstimates`). Let `S` be a compact set of stable
 vectors of norm at most `r 0`, with `0 ∉ S`, and let the entrance disc of box `0` be
 `BoxChainData.baseDisc`.
 
@@ -188,12 +188,8 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     (hΦc : ContinuousOn (fun q : ℝ × ((D.B 0).stable × (D.B 0).unstable) ↦ D.Φ 0 q.1 q.2)
       (Icc 0 1 ×ˢ (closedBall (0 : (D.B 0).stable) (D.r 0) ×ˢ
         closedBall (0 : (D.B 0).unstable) (D.r 0))))
-    {σ : ℝ≥0} (hΦs : FlowBoxEstimates (D.Φ 0) (D.r 0) σ)
-    {k ε : ℝ≥0} {L : (D.B 0).unstable ≃L[ℝ] (D.B 0).unstable}
-    (hΦ₁ : SlabBoxEstimates (D.Φ 0 1) (D.r 0) k ε L)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmσ : m + ε * (1 + σ) ≤ ‖(L.symm : (D.B 0).unstable →L[ℝ] (D.B 0).unstable)‖₊⁻¹)
-    (hσ : k * σ + ε ≤ m * σ) (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
+    {σ k m ε : ℝ≥0} {L : (D.B 0).unstable ≃L[ℝ] (D.B 0).unstable}
+    (hΦs : FlowSlabEstimates (D.Φ 0) (D.r 0) σ k m ε L) (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
     (hS : (D.B 0).StableFactorInStableSet (D.r 0))
     (hU : (D.B 0).UnstableFactorInUnstableSet (D.r 0))
     {S : Set (D.B 0).stable} (hSc : IsCompact S) (hS0 : (0 : (D.B 0).stable) ∉ S)
@@ -209,7 +205,8 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       ∀ c ∈ D.paramChains Γ (Icc 0 (Real.exp (-T))) 1, (D.B 0).readStable (c.2.2 0).1 ∈ S →
         ∃ q ∈ paramCube (Icc 0 (Real.exp (-T))) S (D.r 0), P q = c := by
   obtain ⟨T, hT, F, h, w, hFc, -, hF, hw0, hh0, hsurj, hh⟩ :=
-    D.exists_continuousOn_mem_boxPieces_univ hread hΦb hΦc hΦs hΦ₁ hk hm hmσ hσ hρ₀ hρ₀r
+    D.exists_continuousOn_mem_boxPieces_univ hread hΦb hΦc hΦs.flowBoxEstimates
+      hΦs.slabBoxEstimates hΦs.κ_lt_one hΦs.one_lt_θ hΦs.add_mul_le hΦs.mul_add_le hρ₀ hρ₀r
       (A := S) (γ' := fun y _ ↦ y) (fun _ _ ↦ (LipschitzWith.const' _).lipschitzOnWith)
       (fun _ hy _ _ ↦ hSr hy) (fun _ _ ↦ continuousOn_id)
   set a := Real.exp (-T)

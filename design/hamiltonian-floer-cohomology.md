@@ -950,7 +950,8 @@ final theorem does not use them.
    Point 4 takes `S = {y₀}` for one vector `y₀`, unless `x` is a maximum.
    The text below writes `y₀` for a point of `S`. The
    hypotheses are those of `exists_continuousOn_mem_boxPieces_univ` at box
-   `0`, the hypotheses `hS`, `hU` and the injectivity of `read` of
+   `0`, with the estimates of `D.Φ 0` taken as one `FlowSlabEstimates`, the
+   hypotheses `hS`, `hU` and the injectivity of `read` of
    `eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces` at box
    `0`, and `D.ReadsFlow`. Apply `exists_continuousOn_mem_boxPieces_univ`
    with `X = (D.B 0).stable`, `A = S` and `γ' y = fun _ ↦ y` (Lipschitz
@@ -1495,20 +1496,25 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
      `δ₀` bounds `r₀`. Each `∀ᶠ δ in 𝓝[>] 0` of these clauses holds on
      an interval `(0, r₁)`, and `r₀` is below all of them.
    - `Morse/Gradient/ParamChainSetup.lean` (the boxes along `γ`, about
-     350 lines). `BoxChainData.exists_isBrokenEndChainsSetup`: for
-     `IsMorseSmaleGradient g f`, `γ` as above and `0 < n + 1` (that is,
-     not the case of point 4), there are `D`, `Γ`, `ρ`, `ρ'`, points
+     350 lines). `BoxChainData.exists_isBrokenTrajectorySetup`: for
+     `IsMorseSmaleGradient g f`, `IsMorse 𝓘(ℝ, E) f`, `γ` as above and
+     `n + 1 = bs.toNat + k + be.toNat` (which leaves out the case of
+     point 4), there are `D`, `Γ`, `ρ`, `ρ'`, points
      `xp : ℕ → M`, `y₀` and `H₀` with
      `D.IsBrokenEndChainsSetup Γ bs be n ρ ρ' xp y₀ x H₀ y`,
-     `D.c (j + 1) = c (j + 1 - bs.toNat)` for `j ≤ n`, and the
-     hypotheses that (b) and
+     `D.c (j + 1) = c (j + 1 - bs.toNat)` for `j ≤ n`,
+     `xp j = z (j + 1 - bs.toNat)` whenever `j + 1 - bs.toNat ≤ k`,
+     `bs = false → ∃ t, negGradientFlow g hf t (z 0) = (D.B 0).read (y₀, 0)`,
+     and the hypotheses that (b) and
      `IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin`
      ask beyond the setup: radii `R j` with `D.r j < R j`, the reading of
      the box of radius `R j` in the target and of the invariant sets on
      its factors (`hread`, `hU`, `hU'`, `hS`, `hS'` of
      `exists_injOn_levelCoords`), the equal-time estimate at every radius
-     at most `D.r j` (`hest`), the nondegeneracy of the `D.c (j + 1)`,
-     and `D.c (j + 1) ≠ D.c (j + 2)`. These extra facts form a structure
+     at most `D.r j` (`hest`), and the nondegeneracy of `D.c 1`
+     (`nondegenerate_zero`); that of the other `D.c (j + 1)` and
+     `D.c (j + 1) ≠ D.c (j + 2)` follow from the steps of the setup.
+     These extra facts form a structure
      `BoxChainData.IsBrokenTrajectorySetup` that extends
      `IsBrokenEndChainsSetup`, so that `Corners.lean` takes one
      hypothesis. The choices, in this order:

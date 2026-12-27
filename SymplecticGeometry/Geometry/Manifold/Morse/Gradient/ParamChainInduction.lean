@@ -1197,8 +1197,8 @@ the base set:
   box `0`, which reads its stable and unstable factors into the stable and unstable sets of
   `D.c 1`;
 * `Φ 0` is a flow on the box of radius `D.r 0` forward and backward in time, with box and slab
-  estimates for some constants that satisfy the inequalities of
-  `BoxChainData.exists_isParamChart_zero` (`SymplecticGeometry.FlowSlabEstimates`);
+  estimates for some constants (`SymplecticGeometry.FlowSlabEstimates`), as
+  `BoxChainData.exists_isParamChart_zero` asks;
 * for `j < n`, `x j` lies in the unstable set of `D.c (j + 1)` and its forward orbit tends to
   `D.c (j + 2)`;
 * `Γ 0` is the base disc `D.baseDisc`.
@@ -1342,9 +1342,9 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
   | zero =>
     have hread := hD.mapsTo_target_zero
     have hΦ₀ := hD.isBoxFlow_zero
-    obtain ⟨σ, κ, θ, ε, L, hκ, hθ, hθσ, hσ, hΦs, hΦ₁⟩ := hD.estimates_zero
+    obtain ⟨σ, κ, θ, ε, L, hΦs⟩ := hD.estimates_zero
     obtain ⟨T, hT, P, h, hP, hE, hbr, hcov⟩ := D.exists_isParamChart_zero hD.readsFlow hread
-      hΦ₀.isBoxSemiflow hΦ₀.continuousOn_Icc_zero_one hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r
+      hΦ₀.isBoxSemiflow hΦ₀.continuousOn_Icc_zero_one hΦs hρ₀ hρ₀r
       hD.read_mem_stableSet_zero hD.read_mem_unstableSet_zero hSc hS0 hSr hD.Γ_zero
     refine ⟨D.ρ₀, D.r, D.T, fun _ _ ↦ ⟨rfl, rfl, rfl⟩,
       fun j hj ↦ (Nat.le_zero.1 hj).symm ▸ hρ₀.trans_le hρ₀r, fun _ ↦ le_rfl,
