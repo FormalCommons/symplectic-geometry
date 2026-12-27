@@ -5,9 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Analysis.Sobolev.Circle.LinearODE.DeterminantLine
+public import SymplecticGeometry.Analysis.ODE.ReturnMap
 public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
-import SymplecticGeometry.Analysis.ODE.ReturnMap
 import SymplecticGeometry.Analysis.ODE.VariationOfConstants
 import SymplecticGeometry.Analysis.Sobolev.Circle.LinearODE.SpectralGap
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Eigenmode
@@ -87,8 +86,8 @@ one in `t`, bounded by `M` on `[s₀, ∞) × ℝ`, and `‖a z (jet ζ z)‖ �
 theorem exists_intervalIntegral_norm_sq_le_mul_exp_atTop
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ ν : ℝ} (hμ : 0 ≤ μ)
     (hμν : μ ≤ ν)
-    (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ S t - δ • I • ContinuousLinearMap.id ℝ F) 1) : F →ₗ[ℝ] F)) ≠ 0)
+    (hdet : ∀ δ ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ S t - δ • I • ContinuousLinearMap.id ℝ F) 1)
     {a : ℝ × ℝ → F × F × F →L[ℝ] F} (hper : ∀ s t, a (s, t + 1) = a (s, t))
     (ha : ∀ z b c, a z (0, b, c) = b + I • c)
     (hlim : TendstoUniformlyOn (fun s t ↦ a (s, t))
@@ -100,7 +99,7 @@ theorem exists_intervalIntegral_norm_sq_le_mul_exp_atTop
     ∃ C', ∀ s ≥ s₀, ∫ t in 0..1, ‖ζ (s, t)‖ ^ 2 ≤ C' * Real.exp (-2 * μ * s) := by
   obtain ⟨ι, b, e, lam, c, hc, hab⟩ :=
     exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_isNondegenerate 1 S hS le_rfl
-      hμ fun δ hδ ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 (hdet δ hδ)
+      hμ hdet
   have hηc := continuous_stationaryCylinderOperator_ofComplexModule (S := S) hζ
   have hηp := stationaryCylinderOperator_ofComplexModule_add_one (S := S) hζper
   obtain ⟨ε, -, hε, hεg⟩ := exists_eventually_norm_ofContinuousMap_slice_le
@@ -136,8 +135,8 @@ one in `t`, bounded by `M` on `(-∞, s₀] × ℝ`, and `‖a z (jet ζ z)‖ �
 theorem exists_intervalIntegral_norm_sq_le_mul_exp_atBot
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ ν : ℝ} (hμ : 0 ≤ μ)
     (hμν : μ ≤ ν)
-    (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ S t + δ • I • ContinuousLinearMap.id ℝ F) 1) : F →ₗ[ℝ] F)) ≠ 0)
+    (hdet : ∀ δ ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ S t + δ • I • ContinuousLinearMap.id ℝ F) 1)
     {a : ℝ × ℝ → F × F × F →L[ℝ] F} (hper : ∀ s t, a (s, t + 1) = a (s, t))
     (ha : ∀ z b c, a z (0, b, c) = b + I • c)
     (hlim : TendstoUniformlyOn (fun s t ↦ a (s, t))
@@ -149,7 +148,7 @@ theorem exists_intervalIntegral_norm_sq_le_mul_exp_atBot
     ∃ C', ∀ s ≤ s₀, ∫ t in 0..1, ‖ζ (s, t)‖ ^ 2 ≤ C' * Real.exp (2 * μ * s) := by
   obtain ⟨ι, b, e, lam, c, hc, hab⟩ :=
     exists_hilbertBasis_I_smul_loopOperator_eq_smul_of_forall_mem_Icc_add_isNondegenerate 1 S hS
-      hμ fun δ hδ ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 (hdet δ hδ)
+      hμ hdet
   have hηc := continuous_stationaryCylinderOperator_ofComplexModule (S := S) hζ
   have hηp := stationaryCylinderOperator_ofComplexModule_add_one (S := S) hζper
   obtain ⟨ε, -, hε, hεg⟩ := exists_eventually_norm_ofContinuousMap_slice_le

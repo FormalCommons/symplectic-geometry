@@ -1669,7 +1669,7 @@ solutions of the linear equation.
   `a z (0, b, c) = b + Complex.I • c`, tending uniformly in `t` as
   `s → ∞` to Tau Ceti's `Floer.stationaryJetCoeff` of an infinitesimally
   symplectic loop `T`; let `0 ≤ μ < λ`, with
-  `LinearMap.det (1 - dysonSeriesLeft (T - δ' • Complex.I) 1) ≠ 0` for
+  `IsNondegenerateDysonSeriesLeft (T - δ' • Complex.I) 1` for
   every `δ' ∈ Icc 0 μ`, that is, no eigenvalue of the asymptotic operator
   in `[0, μ]`. If `ζ` is smooth, of period one in `t`, tends to zero as
   `s → ∞` uniformly in `t`, and `‖a z (jet ζ z)‖ ≤ C exp (-λ s)` for
