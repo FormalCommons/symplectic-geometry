@@ -11,9 +11,10 @@ import Mathlib.Analysis.Normed.Operator.NormedSpace
 /-!
 # Operator norms of compositions with the maps of a product
 
-The inclusions `inl : E → E × G`, `inr : G → E × G` and the projection `fst : E × G → E` have
-operator norm at most `1` (Mathlib's `ContinuousLinearMap.norm_inl_le_one`,
-`ContinuousLinearMap.norm_inr_le_one` and `ContinuousLinearMap.norm_fst_le`). So composing a
+The inclusions `inl : E → E × G`, `inr : G → E × G` and the projections `fst : E × G → E`,
+`snd : E × G → G` have operator norm at most `1` (Mathlib's `ContinuousLinearMap.norm_inl_le_one`,
+`ContinuousLinearMap.norm_inr_le_one`, `ContinuousLinearMap.norm_fst_le` and
+`ContinuousLinearMap.norm_snd_le`). So composing a
 continuous linear map with one of them on the right does not increase its operator norm. A typical
 use is the zero-order part `f ∘ inl` of a map `f` on jets `(v, ∂ v)`.
 
@@ -22,6 +23,7 @@ use is the zero-order part `f ∘ inl` of a map `f` on jets `(v, ∂ v)`.
 * `ContinuousLinearMap.opNorm_comp_inl_le`: `‖f.comp (inl 𝕜 E G)‖ ≤ ‖f‖`.
 * `ContinuousLinearMap.opNorm_comp_inr_le`: `‖f.comp (inr 𝕜 E G)‖ ≤ ‖f‖`.
 * `ContinuousLinearMap.opNorm_comp_fst_le`: `‖g.comp (fst 𝕜 E G)‖ ≤ ‖g‖`.
+* `ContinuousLinearMap.opNorm_comp_snd_le`: `‖g.comp (snd 𝕜 E G)‖ ≤ ‖g‖`.
 -/
 
 public section
@@ -46,6 +48,11 @@ theorem opNorm_comp_inr_le (f : E × G →L[𝕜] H) : ‖f.comp (inr 𝕜 E G)�
 its operator norm. -/
 theorem opNorm_comp_fst_le (g : E →L[𝕜] H) : ‖g.comp (fst 𝕜 E G)‖ ≤ ‖g‖ :=
   (opNorm_comp_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) (norm_fst_le 𝕜 E G))
+
+/-- Precomposing a continuous linear map on `G` with the projection `E × G → G` does not increase
+its operator norm. -/
+theorem opNorm_comp_snd_le (g : G →L[𝕜] H) : ‖g.comp (snd 𝕜 E G)‖ ≤ ‖g‖ :=
+  (opNorm_comp_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) (norm_snd_le 𝕜 E G))
 
 end ContinuousLinearMap
 
