@@ -75,7 +75,7 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   {x : ThickenedTrajectory σ p q β h 𝔰 A}
-  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℝ F]
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
 
 namespace CylinderFrame
 
@@ -94,6 +94,7 @@ theorem exists_mem_W1p_of_weightedOperatorL_eq_zero
       (ζ : Lp (F × F × F) 2 stripMeasure) =ᵐ[stripMeasure] jet ζ₀ ∧
       ∃ ζᵣ : W1p F r, Φ.weightedOperatorL κ r ζᵣ = 0 ∧
         (ζᵣ : Lp (F × F × F) r stripMeasure) =ᵐ[stripMeasure] jet ζ₀ := by
+  have := Φ.finiteDimensional
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   obtain ⟨ζ₀, hζ₀, hper, hae, h0⟩ := exists_contDiff_periodic_ae_eq_jet_of_jetOperator_eq_zero
     (Φ.weightedCoeff_add_one κ) (Φ.weightedCoeff_apply_zero_fst κ) le_top
