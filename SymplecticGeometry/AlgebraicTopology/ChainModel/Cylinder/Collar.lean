@@ -38,9 +38,8 @@ The faces of the cylinder are, up to isomorphism, the cylinders `(X.face s).cyli
 (`SymplecticGeometry.PLCell.cylinderFaceAtZeroIso`), and standard simplices at the end `1`
 (`SymplecticGeometry.PLCell.cylinderFaceAtOneIso`). The faces of a collared cell are collared,
 and so are the standard simplices, so **the cylinder of a collared cell is collared**
-(`SymplecticGeometry.PLCell.IsCollared.cylinder`). In particular the cylinders of the standard
-simplices are collared (`SymplecticGeometry.PLCell.isCollared_cylinder_simplex`), as Pardon's
-proof of Lemma 8.7.7 [Pardon2016, §8.7] needs of the cylinders that it fills.
+(`SymplecticGeometry.PLCell.IsCollared.cylinder`), as Pardon's proof of Lemma 8.7.7
+[Pardon2016, §8.7] needs of the cylinders that it fills.
 
 ## Main definitions
 
@@ -54,8 +53,6 @@ proof of Lemma 8.7.7 [Pardon2016, §8.7] needs of the cylinders that it fills.
 * `SymplecticGeometry.PLCell.IsCollared.nonempty_boundaryCollar_cylinder`: the boundary of the
   cylinder of a collared cell has a collar.
 * `SymplecticGeometry.PLCell.IsCollared.cylinder`: the cylinder of a collared cell is collared.
-* `SymplecticGeometry.PLCell.isCollared_cylinder_simplex`: the cylinders of the standard
-  simplices are collared.
 
 ## References
 
@@ -154,10 +151,6 @@ theorem IsCollared.cylinder (h : X.IsCollared) : X.cylinder.IsCollared := by
   | atOne σ =>
     exact (Iso.nonempty_boundaryCollar_iff (cylinderFaceAtOneIso σ)).mpr
       (isCollared_stdSimplex _).nonempty_boundaryCollar
-
-/-- **The cylinders of the standard simplices are collared.** -/
-theorem isCollared_cylinder_simplex (n : ℕ) : (simplex.{u} n).cylinder.IsCollared :=
-  (isCollared_simplex n).cylinder
 
 end PLCell
 
