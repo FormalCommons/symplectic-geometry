@@ -25,9 +25,8 @@ endomorphism bundle, this complex bundle is a `Cⁿ` real vector bundle
 of the fibres is `Cⁿ` on total spaces in both directions
 (`TauCeti.Bundle.ContinuousComplexStructure.contMDiff_totalSpace_fiberEquiv` and
 `contMDiff_totalSpace_fiberEquiv_symm`). This file applies these to `J`, and derives the
-smoothness of two identifications that the library builds on them: along a pull-back, as in the
-proof of `SymplecticGeometry.Bundle.ContMDiffComplexStructure.continuous_pullbackFiberEquiv`
-with Tau Ceti's `Bundle.Pullback.contMDiff_iff`, and along an isomorphism that commutes with the
+smoothness of two identifications that the library builds on them: along a pull-back, with Tau
+Ceti's `Bundle.Pullback.contMDiff_iff`, and along an isomorphism that commutes with the
 complex structures.
 
 ## Main results

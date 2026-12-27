@@ -83,14 +83,13 @@ namespace PreTrajectory.Capping
 variable (o : x.Capping) (i : Fin (x.domain.length + 1))
 
 /-- **The class of the spheres attached to the cylinder `i`, as a torus class of `c`**: the
-spherical class `x.attachedSphereClass i` is a torus class of the loop at the start of the
-cylinder (`PreTrajectory.coe_attachedSphereClass_mem_torusClasses`), which lies in `c`. -/
+spherical class `x.attachedSphereClass i` is a torus class of `c`, which contains the loop at the
+start of the cylinder (`PreTrajectory.coe_attachedSphereClass_mem_torusClasses`). -/
 noncomputable def attachedTorusClass : torusClasses c :=
-  ⟨x.attachedSphereClass i, by
-    rw [← torusClasses_congr ((congrArg ZerothHomotopy.mk
+  ⟨x.attachedSphereClass i, x.coe_attachedSphereClass_mem_torusClasses i <|
+    (congrArg ZerothHomotopy.mk
       (x.loop_eq_periodicSolutionLoop (o.sigmaSolution_orbit i.castSucc))).trans
-        (o.orbit i.castSucc).2.fst.property)]
-    exact x.coe_attachedSphereClass_mem_torusClasses i⟩
+        (o.orbit i.castSucc).2.fst.property⟩
 
 /-- The homology class of `attachedTorusClass` is that of the spheres attached to the cylinder. -/
 @[simp]
