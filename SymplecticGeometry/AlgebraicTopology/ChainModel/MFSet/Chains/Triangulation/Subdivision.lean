@@ -14,8 +14,9 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Fundamen
 # The chain map of a subdivided triangulation on the simplicial MF-set
 
 Let `f : MFSet.simplicial ⟶ Y` be a morphism of MF-sets and `τ` a triangulation of `Y` that carries,
-on the cell of each `f.map n`, the barycentric subdivision of the standard `n`-simplex: the inverse
-of `PLCell.subdivisionIso (PLCell.simplex n)`, followed by `f.iso n` and the isomorphism of `τ`, is
+on the cell of each `f.map n`, the barycentric subdivision of the standard `n`-simplex
+(`SymplecticGeometry.MFSet.Triangulation.IsSubdividedOn`): the inverse of
+`PLCell.subdivisionIso (PLCell.simplex n)`, followed by `f.iso n` and the isomorphism of `τ`, is
 realized by an equivalence of vertices. `SymplecticGeometry.MFSet.IsSaturated.exists_triangulation`
 gives such a triangulation for a saturated MF-set. This file shows that, through the isomorphism
 `SymplecticGeometry.MFSet.simplicialChainsIso` of the chains of `MFSet.simplicial` with the
@@ -109,24 +110,20 @@ namespace Triangulation
 variable {Y : MFSet.{u}} (τ : Y.Triangulation) (f : simplicial.{u} ⟶ Y)
 
 /-- **The chain map of the subdivision on the image of a generator of the simplicial MF-set.** Let
-the equivalence of vertices `e` realize the inverse of `PLCell.subdivisionIso (PLCell.simplex n)`,
-followed by `f.iso n` and the isomorphism of `τ` at `f.map n`. Over `ℤ`, the image under the
+`τ` be subdivided on the image of `f` (`SymplecticGeometry.MFSet.Triangulation.IsSubdividedOn`).
+Over `ℤ`, the image under the
 pushforward along `f` and `intChainsToSimplicial` of the subdivision of `τ` of the summand of the
 generator of a singular simplex `σ`, at the standard orientation, is the affine chain of the twice
 subdivided standard simplex pushed forward along `σ`, with coefficients in `ULift ℤ`, read as a
 chain over `ℤ` of the standard simplicial MF-set. -/
-theorem intChainsToSimplicial_subdivision_intChainsPushforward {n : ℕ}
-    (e : (PLCell.simplex.{u} n).subdivision.triangulation.ι ≃
-      (τ.cell (f.map ⟨n⟩)).triangulation.ι)
-    (he : (PLCell.simplex.{u} n).subdivision.triangulation.Realizes
-      (τ.cell (f.map ⟨n⟩)).triangulation e
-      (inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫ τ.cellIso (f.map ⟨n⟩)))
+theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdividedOn f) {n : ℕ}
     {X : TopCat.{u}} (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
     τ.subdivision.intChainsToSimplicial n (intChainsPushforward f n
         (simplicial.intChainsLof (simplicialGenerator σ) (PLCell.stdSimplexOrientation ⊤))) =
       singularToSimplicialIntChains X n
         ((singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.toSSetObjEquiv _ σ) n
           (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))).hom 1) := by
+  obtain ⟨e, he⟩ := (isSubdividedOn_iff τ f).mp hf n
   set E := inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫ τ.cellIso (f.map ⟨n⟩)
   set ρ := τ.subdivision.generatorMap ((simplicialGenerator σ).pushforward f)
   have hs : (PLCell.simplex.{u} n).subdivision.subdivision.dim ⊤ = n :=
@@ -217,8 +214,8 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward {n : ℕ}
 
 /-- **On the simplicial MF-set, the chain map of a subdivided triangulation is the square of the
 singular barycentric subdivision.** Let `f : MFSet.simplicial ⟶ Y`, and let `τ` be a triangulation
-of `Y` such that for each `n` the inverse of `PLCell.subdivisionIso (PLCell.simplex n)`, followed by
-`f.iso n` and the isomorphism of `τ` at `f.map n`, is realized by an equivalence of vertices, as
+of `Y` that is subdivided on the image of `f`
+(`SymplecticGeometry.MFSet.Triangulation.IsSubdividedOn`), as
 `SymplecticGeometry.MFSet.IsSaturated.exists_triangulation` gives. Then the pushforward along `f`
 followed by `chainsToSimplicial` of the subdivision of `τ` is, through the isomorphism
 `simplicialChainsIso` of the chains of `MFSet.simplicial` with the singular chains, Tau Ceti's
@@ -229,19 +226,13 @@ by a subdivision and carry a subdivided standard simplex on the image of `f`, so
 becomes two barycentric subdivisions. The MF-set, the space and the ring are in one universe, as
 `simplicialChainsIso` requires. -/
 theorem chainsPushforward_comp_chainsToSimplicial_subdivision
-    (hf : ∀ n : ℕ, ∃ e : (PLCell.simplex.{u} n).subdivision.triangulation.ι ≃
-        (τ.cell (f.map ⟨n⟩)).triangulation.ι,
-      (PLCell.simplex.{u} n).subdivision.triangulation.Realizes
-        (τ.cell (f.map ⟨n⟩)).triangulation e
-        (inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫ τ.cellIso (f.map ⟨n⟩)))
-    (X : TopCat.{u}) (R : Type u) [CommRing R] :
+    (hf : τ.IsSubdividedOn f) (X : TopCat.{u}) (R : Type u) [CommRing R] :
     chainsPushforward X R f ≫ τ.subdivision.chainsToSimplicial X R τ.isOrdered_subdivision =
       (simplicialChainsIso X R).hom ≫ singularSubdivisionChainMap (ModuleCat.of R R) X ≫
         singularSubdivisionChainMap (ModuleCat.of R R) X ≫ (simplicialChainsIso X R).inv := by
   rw [← Iso.inv_comp_eq]
   ext k : 1
   refine ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => ?_)
-  obtain ⟨e, he⟩ := hf k
   have hR : (singularSubdivisionChainMap (ModuleCat.of R R) X ≫
       singularSubdivisionChainMap (ModuleCat.of R R) X ≫ (simplicialChainsIso X R).inv).f k =
       singularSubdivisionX (ModuleCat.of R R) X k ≫ singularSubdivisionX (ModuleCat.of R R) X k ≫
@@ -258,7 +249,7 @@ theorem chainsPushforward_comp_chainsToSimplicial_subdivision
     simplicialChainsIso_inv_f]
   rw [singularToSimplicialChains_simplexChain, chainsLof_tmul, chainsPushforward_f_apply,
     LinearMap.baseChange_tmul, chainsToSimplicial_f, ModuleCat.hom_ofHom, LinearMap.baseChange_tmul,
-    intChainsToSimplicial_subdivision_intChainsPushforward τ f e he,
+    intChainsToSimplicial_subdivision_intChainsPushforward τ f hf,
     tmul_singularToSimplicialIntChains_singularChain, singularChain_subdivision,
     singularChain_subdivision_simplex]
   -- Both sides are the singular simplex `σ`, subdivided twice and read in `simplicial`, as

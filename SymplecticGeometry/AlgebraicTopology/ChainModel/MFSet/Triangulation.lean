@@ -93,6 +93,9 @@ simplices, this is `SymplecticGeometry.MFSet.IsSaturated.exists_triangulation`: 
   them are strictly monotone on simplices.
 * `SymplecticGeometry.MFSet.Triangulation.subdivision`: the barycentric subdivision of a
   triangulation.
+* `SymplecticGeometry.MFSet.Triangulation.IsSubdividedOn`: on the cell of each `f.map n`, for
+  `f : MFSet.simplicial ⟶ Y`, the triangulation is the barycentric subdivision of the standard
+  `n`-simplex, carried by `f.iso n`.
 
 ## Main results
 
@@ -885,26 +888,42 @@ vertices that realize its face identifications are the order isomorphisms
 theorem isOrdered_simplicialTriangulation : simplicialTriangulation.{u}.IsOrdered :=
   fun _ V _ _ => (PLCell.simplexFaceVertexIso V).strictMono.strictMonoOn _
 
+/-- A triangulation `τ` of `Y` is subdivided on the image of `f : MFSet.simplicial ⟶ Y` if, for
+each `n`, the inverse of `PLCell.subdivisionIso (PLCell.simplex n)`, followed by `f.iso n` and the
+isomorphism of `τ` at `f.map n`, is realized by an equivalence from the vertices of the barycentric
+subdivision of the standard `n`-simplex to those of the cell of `τ` at `f.map n`. Then the cell of
+`τ` at `f.map n` is triangulated as the barycentric subdivision of the standard `n`-simplex,
+carried by `f.iso n`. -/
+def Triangulation.IsSubdividedOn (τ : Y.Triangulation) (f : simplicial.{u} ⟶ Y) : Prop :=
+  ∀ n : ℕ, ∃ e : (PLCell.simplex.{u} n).subdivision.triangulation.ι ≃
+      (τ.cell (f.map ⟨n⟩)).triangulation.ι,
+    (PLCell.simplex.{u} n).subdivision.triangulation.Realizes
+      (τ.cell (f.map ⟨n⟩)).triangulation e
+      (inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫ τ.cellIso (f.map ⟨n⟩))
+
+/-- The condition `SymplecticGeometry.MFSet.Triangulation.IsSubdividedOn`, written out. -/
+theorem Triangulation.isSubdividedOn_iff (τ : Y.Triangulation) (f : simplicial.{u} ⟶ Y) :
+    τ.IsSubdividedOn f ↔ ∀ n : ℕ, ∃ e : (PLCell.simplex.{u} n).subdivision.triangulation.ι ≃
+        (τ.cell (f.map ⟨n⟩)).triangulation.ι,
+      (PLCell.simplex.{u} n).subdivision.triangulation.Realizes
+        (τ.cell (f.map ⟨n⟩)).triangulation e
+        (inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫ τ.cellIso (f.map ⟨n⟩)) :=
+  Iff.rfl
+
 /-- **A saturated MF-set has a chain-stratified triangulation that is subdivided on the image of
 the simplicial MF-set.** For `Y` saturated and `f : MFSet.simplicial ⟶ Y`, there is a
-triangulation `τ` of `Y` whose PL triangulations are all chain-stratified, and such that for
-each `n` the inverse of `PLCell.subdivisionIso (PLCell.simplex n)`, followed by `f.iso n` and the
-isomorphism of `τ` at `f.map n`, is realized by an equivalence from the vertices of the
-barycentric subdivision of the standard `n`-simplex. These are the triangulations from which the
-proof of [Pardon2016, Lemma 8.7.7] followed here builds its cylinders; of saturation, only that
-the cells are collared is used. -/
+triangulation `τ` of `Y` whose PL triangulations are all chain-stratified and which is subdivided
+on the image of `f` (`SymplecticGeometry.MFSet.Triangulation.IsSubdividedOn`): the cell of each
+`f.map n` is triangulated as the barycentric subdivision of the standard `n`-simplex, through
+`f.iso n`. These are the triangulations from which the proof of [Pardon2016, Lemma 8.7.7]
+followed here builds its cylinders; of saturation, only that the cells are collared is used. -/
 theorem IsSaturated.exists_triangulation (hY : Y.IsSaturated) (f : simplicial.{u} ⟶ Y) :
     ∃ τ : Y.Triangulation, (∀ i, (τ.plTriangulation i).IsChainStratified) ∧
-      ∀ n : ℕ, ∃ e : (PLCell.simplex.{u} n).subdivision.triangulation.ι ≃
-          (τ.cell (f.map ⟨n⟩)).triangulation.ι,
-        (PLCell.simplex.{u} n).subdivision.triangulation.Realizes
-          (τ.cell (f.map ⟨n⟩)).triangulation e
-          (inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫
-            τ.cellIso (f.map ⟨n⟩)) := by
+      τ.IsSubdividedOn f := by
   obtain ⟨τ, hτ, hmap⟩ := hY.hasCollaredCells.exists_triangulation f
     (map_injective_of_simplicial f) simplicialTriangulation.subdivision
     fun n => PLCell.isChainStratified_subdivision _
-  refine ⟨τ, hτ, fun n => ?_⟩
+  refine ⟨τ, hτ, (Triangulation.isSubdividedOn_iff τ f).mpr fun n => ?_⟩
   -- `τ.cell` and `τ.cellIso` are read through `τ.plTriangulation`, which `hmap` rewrites.
   unfold Triangulation.cell Triangulation.cellIso
   rw [hmap]
