@@ -253,7 +253,7 @@ theorem IsMorseSmaleGradient.nonempty_brokenTrajectoryChart (hMS : IsMorseSmaleG
     convert hcf (Fin.last k) using 3 <;> ext <;> simp [hbe] at hk ⊢
     omega
   obtain ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, _, S, ι, b, G, P, X, _, A, m, μ, γ, h, T₀, a, K, hρ₁,
-      hρ₁le, ht, hΓ', hS₀c, hy₀S₀, hS₀r, hS₀t, hS₀f, hbr, hfac, ha, hSc, hKc, hK0, hKz, e, he,
+      hρ₁le, ht, hΓ', -, hy₀S₀, hS₀r, hS₀t, hS₀f, hbr, hfac, ha, hSc, hKc, hK0, hKz, e, he,
       heq⟩ :=
     D.exists_homeomorph_brokenEndChains_isBrokenChainRecord hMS bs be hk hD
       (by rwa [hstart, hend]) (by rwa [hstart, hend])
