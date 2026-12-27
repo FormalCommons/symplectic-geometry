@@ -42,8 +42,9 @@ bounded on the strip, since it is continuous and has uniform limits at both ends
 `TauCeti.exists_forall_norm_le_of_tendstoUniformlyOn`), and its limits are the stationary
 fields of the shifted limit loops of shift `δ`. Shifting those once more by `±δ' i` gives the
 shifted loops of `δ - δ' ∈ [0, δ]`, which are nondegenerate by admissibility
-(`CylinderFrame.det_shiftedLimitLoopAtTop_sub_smul_ne_zero`,
-`CylinderFrame.det_shiftedLimitLoopAtBot_add_smul_ne_zero`, with the shift `-δ'`), so the rate
+(`CylinderFrame.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop_sub_smul`,
+`CylinderFrame.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot_add_smul`, with the shift
+`-δ'`), so the rate
 `μ = δ` is allowed. The hypothesis on `H¹` gives the one on test sections: the jet of a test
 section is an element of `H¹`
 (Tau Ceti's `TauCeti.CylinderSobolev.toW1p`) on which the operator acts pointwise
@@ -122,14 +123,16 @@ theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_weightedCoeff
   exact exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero
     ((Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ)
     ((Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ) hκ.pos.le
-    (fun δ' hδ' ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 <| by
+    (fun δ' hδ' ↦ by
       simpa only [neg_smul, sub_neg_eq_add] using
-        (Φ i).det_shiftedLimitLoopAtTop_sub_smul_ne_zero (hκ.det_shiftedLimitLoopAtTop_ne_zero i)
-          (δ₂ := -δ') ⟨by linarith [hδ'.2], by linarith [hδ'.1]⟩)
-    (fun δ' hδ' ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 <| by
+        (Φ i).isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop_sub_smul
+          (hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i) (δ₂ := -δ')
+          ⟨by linarith [hδ'.2], by linarith [hδ'.1]⟩)
+    (fun δ' hδ' ↦ by
       simpa only [neg_smul, ← sub_eq_add_neg] using
-        (Φ i).det_shiftedLimitLoopAtBot_add_smul_ne_zero (hκ.det_shiftedLimitLoopAtBot_ne_zero i)
-          (δ₂ := -δ') ⟨by linarith [hδ'.2], by linarith [hδ'.1]⟩)
+        (Φ i).isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot_add_smul
+          (hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot i) (δ₂ := -δ')
+          ⟨by linarith [hδ'.2], by linarith [hδ'.1]⟩)
     ((Φ i).weightedCoeff_add_one κ) ((Φ i).weightedCoeff_apply_zero_fst κ)
     ((hcont.of_le (by norm_cast)).clm_comp contDiff_const) hBK hlimp hlimm hη h
 
