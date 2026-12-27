@@ -53,6 +53,8 @@ The presentation as a cokernel follows that of the relative singular chains in T
 * `SymplecticGeometry.MFSet.relChainsPushforward`,
   `SymplecticGeometry.MFSet.relChainsShortComplexPushforward`,
   `SymplecticGeometry.MFSet.relChainsPushforwardFunctor`: functoriality in morphisms of MF-sets.
+* `SymplecticGeometry.MFSet.relChainsPushforwardNatTrans`: the maps induced by a morphism of
+  MF-sets, as a natural transformation of functors of the pair.
 
 ## Main results
 
@@ -414,6 +416,15 @@ def relChainsPushforwardFunctor : MFSet.{u} ⥤ ChainComplex (ModuleCat.{max u v
   map f := relChainsPushforward P R f
   map_id Y := relChainsPushforward_id Y P R
   map_comp f f' := relChainsPushforward_comp P R f f'
+
+/-- The maps of relative chains induced by a morphism of MF-sets `f : Y ⟶ Z`, as a natural
+transformation of functors of the pair (`SymplecticGeometry.MFSet.relChainsFunctor`): its
+component at `P` is `SymplecticGeometry.MFSet.relChainsPushforward P R f`. -/
+@[expose, simps]
+def relChainsPushforwardNatTrans (f : Y ⟶ Z) :
+    (Y.relChainsFunctor R : TopPair.{v} ⥤ _) ⟶ Z.relChainsFunctor R where
+  app P := relChainsPushforward P R f
+  naturality _ _ φ := relChainsMap_comp_relChainsPushforward R f φ
 
 end Relative
 
