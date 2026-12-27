@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.ImInnerCorrection
 public import SymplecticGeometry.LinearAlgebra.Symplectic.TameUnitaryNormalization
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 public import TauCeti.Geometry.Symplectic.SymplecticTransport
 
@@ -54,7 +55,9 @@ proofs that it takes as arguments are propositions.
   (`TauCeti.SymplecticForm.Tames.unitaryNormalization_transport`).
 * `TauCeti.SymplecticForm.continuousWithinAt_symplecticNormalization`, with its `ContinuousOn`
   and `Continuous` forms: on a finite-dimensional real normed space, `Ψ` depends continuously on
-  `(ω, J, Φ)`. It combines the continuity of the unitary normalization
+  `(ω, Φ)`. The structure `J` needs no hypothesis: `Φ` determines it, and inverting a
+  continuous linear isomorphism is continuous (`contDiffAt_map_inverse`). It combines the
+  continuity of the unitary normalization
   (`TauCeti.SymplecticForm.continuousWithinAt_unitaryNormalization`), hence of the form `σ`
   (`TauCeti.SymplecticForm.continuousWithinAt_unitaryNormalizationForm`), with that of the
   correction (`SymplecticGeometry.continuousWithinAt_imInnerCorrection`).
@@ -256,16 +259,28 @@ theorem continuousWithinAt_unitaryNormalizationForm
 
 /-- **Continuity of the symplectic normalization in the data.** Let `Φ x : F ≃L[ℝ] V` intertwine
 multiplication by `i` with `J x` for every `x`. If the forms `ω x`, read as continuous bilinear
-maps, the endomorphisms `J x` and the maps `Φ x`, read in `F →L[ℝ] V`, are continuous within `s`
-at `x₀ ∈ s`, then so is the symplectic normalization `Tames.symplecticNormalization` of `Φ x` for
-the tame pair `(ω x, J x)`, read in `F →L[ℝ] V`. -/
+maps, and the maps `Φ x`, read in `F →L[ℝ] V`, are continuous within `s` at `x₀ ∈ s`, then so is
+the symplectic normalization `Tames.symplecticNormalization` of `Φ x` for the tame pair
+`(ω x, J x)`, read in `F →L[ℝ] V`. No continuity of `J` is assumed: `J x` is multiplication by `i`
+conjugated by `Φ x`, so it is continuous within `s` at `x₀` as `Φ x` and its inverse are. -/
 theorem continuousWithinAt_symplecticNormalization
     (hω : ContinuousWithinAt (fun x ↦ (ω x).toBilinForm.toContinuousBilinearMap) s x₀)
-    (hJ : ContinuousWithinAt (fun x ↦ (J x).toLinearMap.toContinuousLinearMap) s x₀)
     {Φ : X → F ≃L[ℝ] V} (hΦ : ∀ x v, Φ x (I • v) = J x (Φ x v))
     (hΦc : ContinuousWithinAt (fun x ↦ (Φ x : F →L[ℝ] V)) s x₀) (hx₀ : x₀ ∈ s) :
     ContinuousWithinAt
       (fun x ↦ ((hτ x).symplecticNormalization e (Φ x) (hΦ x) : F →L[ℝ] V)) s x₀ := by
+  -- `J x = Φ x ∘ (i • ·) ∘ (Φ x)⁻¹`, and inversion is continuous at the invertible map `Φ x₀`.
+  have hinv₀ : ContinuousAt ContinuousLinearMap.inverse (Φ x₀ : F →L[ℝ] V) :=
+    (contDiffAt_map_inverse (n := 0) (Φ x₀)).continuousAt
+  have hinv : ContinuousWithinAt (fun x ↦ ((Φ x).symm : V →L[ℝ] F)) s x₀ :=
+    (hinv₀.comp_continuousWithinAt (f := fun x ↦ (Φ x : F →L[ℝ] V)) hΦc).congr
+      (fun x _ ↦ (ContinuousLinearMap.inverse_equiv (Φ x)).symm)
+      (ContinuousLinearMap.inverse_equiv (Φ x₀)).symm
+  have hJ : ContinuousWithinAt (fun x ↦ (J x).toLinearMap.toContinuousLinearMap) s x₀ := by
+    refine (hΦc.clm_comp ((continuousWithinAt_const
+      (b := I • ContinuousLinearMap.id ℝ F)).clm_comp hinv)).congr (fun x _ ↦ ?_) ?_ <;>
+    · ext v
+      simp [hΦ]
   have hσ := continuousWithinAt_unitaryNormalizationForm hτ e hω hJ hΦc (Φ x₀).injective (hΦ x₀)
   have hB := continuousWithinAt_imInnerCorrection
     (fun x ↦ (hτ x).unitaryNormalizationForm_add_I_smul e (Φ x).injective (hΦ x)) hx₀ hσ
@@ -277,30 +292,26 @@ theorem continuousWithinAt_symplecticNormalization
 
 /-- **Continuity of the symplectic normalization in the data, on a set.** Let `Φ x : F ≃L[ℝ] V`
 intertwine multiplication by `i` with `J x` for every `x`. If the forms `ω x`, read as continuous
-bilinear maps, the endomorphisms `J x` and the maps `Φ x`, read in `F →L[ℝ] V`, are continuous on
-`s`, then so are the symplectic normalizations `Tames.symplecticNormalization` of the `Φ x`, read
-in `F →L[ℝ] V`. -/
+bilinear maps, and the maps `Φ x`, read in `F →L[ℝ] V`, are continuous on `s`, then so are the
+symplectic normalizations `Tames.symplecticNormalization` of the `Φ x`, read in `F →L[ℝ] V`. -/
 theorem continuousOn_symplecticNormalization
     (hω : ContinuousOn (fun x ↦ (ω x).toBilinForm.toContinuousBilinearMap) s)
-    (hJ : ContinuousOn (fun x ↦ (J x).toLinearMap.toContinuousLinearMap) s)
     {Φ : X → F ≃L[ℝ] V} (hΦ : ∀ x v, Φ x (I • v) = J x (Φ x v))
     (hΦc : ContinuousOn (fun x ↦ (Φ x : F →L[ℝ] V)) s) :
     ContinuousOn (fun x ↦ ((hτ x).symplecticNormalization e (Φ x) (hΦ x) : F →L[ℝ] V)) s :=
-  fun x hx ↦ continuousWithinAt_symplecticNormalization hτ e (hω x hx) (hJ x hx) hΦ (hΦc x hx) hx
+  fun x hx ↦ continuousWithinAt_symplecticNormalization hτ e (hω x hx) hΦ (hΦc x hx) hx
 
 /-- **Continuity of the symplectic normalization in the data.** Let `Φ x : F ≃L[ℝ] V` intertwine
 multiplication by `i` with `J x` for every `x`. If the forms `ω x`, read as continuous bilinear
-maps, the endomorphisms `J x` and the maps `Φ x`, read in `F →L[ℝ] V`, are continuous, then so
-are the symplectic normalizations `Tames.symplecticNormalization` of the `Φ x`, read in
-`F →L[ℝ] V`. -/
+maps, and the maps `Φ x`, read in `F →L[ℝ] V`, are continuous, then so are the symplectic
+normalizations `Tames.symplecticNormalization` of the `Φ x`, read in `F →L[ℝ] V`. -/
 theorem continuous_symplecticNormalization
     (hω : Continuous fun x ↦ (ω x).toBilinForm.toContinuousBilinearMap)
-    (hJ : Continuous fun x ↦ (J x).toLinearMap.toContinuousLinearMap)
     {Φ : X → F ≃L[ℝ] V} (hΦ : ∀ x v, Φ x (I • v) = J x (Φ x v))
     (hΦc : Continuous fun x ↦ (Φ x : F →L[ℝ] V)) :
     Continuous fun x ↦ ((hτ x).symplecticNormalization e (Φ x) (hΦ x) : F →L[ℝ] V) := by
-  rw [← continuousOn_univ] at hω hJ hΦc ⊢
-  exact continuousOn_symplecticNormalization hτ e hω hJ hΦ hΦc
+  rw [← continuousOn_univ] at hω hΦc ⊢
+  exact continuousOn_symplecticNormalization hτ e hω hΦ hΦc
 
 end TauCeti.SymplecticForm
 
