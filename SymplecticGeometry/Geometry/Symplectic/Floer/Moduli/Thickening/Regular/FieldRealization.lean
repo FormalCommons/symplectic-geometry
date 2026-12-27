@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.FlowLineDirections
 import SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic
 import SymplecticGeometry.Analysis.Convex.OrderPolytope.FaceDirections
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.CurveFamily
