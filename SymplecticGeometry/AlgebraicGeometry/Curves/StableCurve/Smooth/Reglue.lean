@@ -179,18 +179,22 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
 
 omit [Fintype K] [Fintype M] in
-/-- The map `((σ, τ), x) ↦ ((σ, τ), C.reglueMarks y x)`, which adds the fixed coordinates of the
-marks `inl k`, tends to `((0, 0), m₀)` at `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))` and
-`m₀ j = y (inr j)`. -/
-theorem tendsto_reglueMarks :
-    Tendsto (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
-        (p.1, C.reglueMarks y p.2))
+/-- The map `Prod.map id (C.reglueMarks y)`, which keeps the parameters `(σ, τ)` and adds the
+fixed coordinates of the marks `inl k`, is continuous. -/
+theorem continuous_prodMap_reglueMarks :
+    Continuous (Prod.map id (C.reglueMarks y) :
+      (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) → _) :=
+  continuous_id.prodMap (C.continuous_reglueMarks y)
+
+omit [Fintype K] [Fintype M] in
+/-- The map `Prod.map id (C.reglueMarks y)` tends to `((0, 0), m₀)` at `((0, 0), x₀)`, where
+`x₀ j = y (inr (inr j))` and `m₀ j = y (inr j)`. -/
+theorem tendsto_prodMap_reglueMarks :
+    Tendsto (Prod.map id (C.reglueMarks y) :
+        (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) → _)
       (𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))))
       (𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr j))) := by
-  have hc : Continuous (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
-      (M → Fin 2 → ℂ) ↦ (p.1, C.reglueMarks y p.2)) :=
-    continuous_fst.prodMk ((C.continuous_reglueMarks y).comp continuous_snd)
-  simpa [reglueMarks_self] using hc.tendsto
+  simpa [reglueMarks_self] using (C.continuous_prodMap_reglueMarks y).tendsto
     ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j)))
 
 include hy hZ in
@@ -203,7 +207,7 @@ theorem eventually_coe_reglueBase (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       (C.reglueBase hC y Z p.1.1 p.1.2 p.2 : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ) =
         C.reglueCrossRatios y Z p.1.1 p.1.2 p.2 := by
-  filter_upwards [C.tendsto_reglueMarks y
+  filter_upwards [(C.tendsto_prodMap_reglueMarks y).eventually
     (C.eventually_projDiv_crossRatioNum_branchMatrix_mem_moduliSet y hy hZ hC hdet)] with p hp
   exact C.coe_reglueBase_of_mem hC hp
 
@@ -217,17 +221,13 @@ theorem eventually_continuousAt_reglueBase (hC : C.IsStable) (hdet : ∀ e, (Z e
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       ContinuousAt (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
         C.reglueBase hC y Z p.1.1 p.1.2 p.2) p := by
-  have hg : Continuous (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
-      (M → Fin 2 → ℂ) ↦ (p.1, C.reglueMarks y p.2)) :=
-    continuous_fst.prodMk ((C.continuous_reglueMarks y).comp continuous_snd)
-  filter_upwards [C.tendsto_reglueMarks y
+  filter_upwards [(C.tendsto_prodMap_reglueMarks y).eventually
       (C.eventually_continuousAt_projDiv_crossRatioNum_branchMatrix y hy hZ),
     (C.eventually_coe_reglueBase y hy hZ hC hdet).eventually_nhds] with p hc hcoe
-  rw [Set.mem_preimage, Set.mem_ofPred_eq] at hc
   refine IsInducing.subtypeVal.continuousAt_iff.2
-    ((hc.comp (f := fun p ↦ (p.1, C.reglueMarks y p.2)) hg.continuousAt).congr ?_)
+    ((hc.comp (C.continuous_prodMap_reglueMarks y).continuousAt).congr ?_)
   filter_upwards [hcoe] with p' h
-  exact (h.trans (funext fun q ↦ C.reglueCrossRatios_def y Z _ _ _ q)).symm
+  exact h.symm
 
 end Near
 
