@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.Homeomorph.Lemmas
 public import Mathlib.Topology.Sets.Opens
 public import TauCeti.Topology.ContinuousMap.CodRestrict
 import SymplecticGeometry.Data.Set.Function
@@ -42,7 +43,10 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
 * `ContinuousMap.restrictMapsTo`: a continuous map `f` that maps `s` into `t`, restricted to a
   continuous map `C(s, t)` whose value at `x` is `f x` by definition, with
   `ContinuousMap.subtypeVal_comp_restrictMapsTo`: followed by the inclusion of `t`, it is the
-  inclusion of `s` followed by `f`.
+  inclusion of `s` followed by `f`. For `f` a homeomorphism and `s` the whole preimage of
+  `t`, it is the continuous map underlying `Homeomorph.subtype`
+  (`IsHomeomorph.restrictMapsTo_eq_toContinuousMap_subtype`), so a homeomorphism
+  (`IsHomeomorph.isHomeomorph_restrictMapsTo`).
 * `ContinuousMap.preimage_id_prodMap_singleton_subset`: if `f` sends only `x` to `y`, then
   `id × f` sends only `(a, x)` to `(a, y)`.
 
@@ -168,6 +172,23 @@ of `s` followed by `f`. -/
 theorem subtypeVal_comp_restrictMapsTo (f : C(α, β)) {s : Set α} {t : Set β}
     (h : Set.MapsTo f s t) : (subtypeVal t).comp (f.restrictMapsTo h) = f.comp (subtypeVal s) :=
   ext fun x ↦ coe_restrictMapsTo_apply f h x
+
+/-- For a continuous map `f` that is a homeomorphism and maps `s` into `t`, with `s` the whole
+preimage of `t`, the restriction of `f` from `s` to `t` is the continuous map underlying the
+restriction `Homeomorph.subtype` of the homeomorphism `hf.homeomorph f`. -/
+theorem _root_.IsHomeomorph.restrictMapsTo_eq_toContinuousMap_subtype {f : C(α, β)}
+    (hf : IsHomeomorph f) {s : Set α} {t : Set β} (h : Set.MapsTo f s t) (ht : f ⁻¹' t ⊆ s) :
+    f.restrictMapsTo h =
+      ((hf.homeomorph f).subtype fun x ↦ ⟨fun hx ↦ h hx, fun hx ↦ ht hx⟩).toContinuousMap :=
+  ext fun x ↦ Subtype.ext (by simp)
+
+/-- The restriction of a continuous map `f` that is a homeomorphism, from a set `s` to a set `t`
+whose whole preimage is `s`, is a homeomorphism. -/
+theorem _root_.IsHomeomorph.isHomeomorph_restrictMapsTo {f : C(α, β)} (hf : IsHomeomorph f)
+    {s : Set α} {t : Set β} (h : Set.MapsTo f s t) (ht : f ⁻¹' t ⊆ s) :
+    IsHomeomorph (f.restrictMapsTo h) := by
+  rw [hf.restrictMapsTo_eq_toContinuousMap_subtype h ht, Homeomorph.coe_toContinuousMap]
+  exact Homeomorph.isHomeomorph _
 
 section Opens
 
