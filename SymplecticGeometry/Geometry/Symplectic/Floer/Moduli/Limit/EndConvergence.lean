@@ -16,6 +16,7 @@ import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Calculus.PeriodicDeriv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
+import SymplecticGeometry.Algebra.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.C1TendstoInCharts
 import SymplecticGeometry.Topology.Algebra.Periodic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndGradient
@@ -315,8 +316,7 @@ theorem tendstoLoopC1_of_floer_of_tendsto_atTop
   filter_upwards [eventually_ge_atTop (max S a + r)] with s hs z hz
   rw [mem_ball, Prod.dist_eq, Real.dist_eq, Real.dist_eq, sub_zero, max_lt_iff, abs_lt,
     abs_lt] at hz
-  have heq : z + (s, 0) = (z.1 + s, z.2) := by ext <;> simp
-  rw [heq]
+  rw [← Prod.mk_fst_add_snd]
   refine ⟨⟨mem_Ioi.2 ?_, mem_univ _⟩, hS _ ?_ _ ⟨?_, ?_⟩⟩ <;>
     linarith [le_max_left S a, le_max_right S a, hz.1.1]
 
@@ -358,8 +358,7 @@ theorem tendstoLoopC1_of_floer_of_tendsto_atBot
   filter_upwards [eventually_le_atBot (min S a - r)] with s hs z hz
   rw [mem_ball, Prod.dist_eq, Real.dist_eq, Real.dist_eq, sub_zero, max_lt_iff, abs_lt,
     abs_lt] at hz
-  have heq : z + (s, 0) = (z.1 + s, z.2) := by ext <;> simp
-  rw [heq]
+  rw [← Prod.mk_fst_add_snd]
   refine ⟨⟨mem_Iio.2 ?_, mem_univ _⟩, hS _ ?_ _ ⟨?_, ?_⟩⟩ <;>
     linarith [min_le_left S a, min_le_right S a, hz.1.2]
 
