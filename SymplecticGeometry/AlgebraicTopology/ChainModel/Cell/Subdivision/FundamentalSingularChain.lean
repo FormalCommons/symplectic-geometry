@@ -69,41 +69,38 @@ namespace PLCell
 
 variable {n : ℕ}
 
-/-- The computation behind `fundamentalSingularChain_subdivision_simplex`, for an ordered chain in
-any degree `k = n` whose function on finite sets is the signed sum of the flags. -/
-private theorem XIsoOfEq_chainComplexMap_affineSingularChainLinearMap {k : ℕ} (h : k = n)
-    (x : OrderedSimplicialChain (simplex.{u} n).subdivision.triangulation.K ℤ k)
-    (hx : toFinsetFinsupp ℤ k x =
+/-- The computation behind `fundamentalSingularChain_subdivision_simplex`, for an ordered
+`n`-chain whose function on finite sets is the signed sum of the flags. -/
+private theorem chainComplexMap_affineSingularChainLinearMap
+    (x : OrderedSimplicialChain (simplex.{u} n).subdivision.triangulation.K ℤ n)
+    (hx : toFinsetFinsupp ℤ n x =
       ∑ π : Equiv.Perm (Fin (n + 1)), Finsupp.single (simplexFlag.{u} π) (Equiv.Perm.sign π : ℤ)) :
-    (((TopCat.toSSet.obj (simplexModel.{u} n)).chainComplex
-        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).XIsoOfEq h).hom.hom
-        (((SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom
-            (subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap))
-            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f k).hom
-          (((SSet.chainComplexMap (TopCat.toSSet.map
-              (TopCat.ofHom (simplex.{u} n).subdivision.triangulation.e.toContinuousMap))
-              (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f k).hom
-            (affineSingularChainLinearMap (simplex.{u} n).subdivision.triangulation.K
-              (ULift.{u} ℤ) k
-              (Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom
-                (map_zero _) x)))) =
+    ((SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom
+        (subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap))
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f n).hom
+      (((SSet.chainComplexMap (TopCat.toSSet.map
+          (TopCat.ofHom (simplex.{u} n).subdivision.triangulation.e.toContinuousMap))
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f n).hom
+        (affineSingularChainLinearMap (simplex.{u} n).subdivision.triangulation.K
+          (ULift.{u} ℤ) n
+          (Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom
+            (map_zero _) x))) =
       (singularSubdivisionX (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (simplexModel.{u} n) n).hom
         (((TopCat.toSSet.obj (simplexModel.{u} n)).ιChainComplex
           (R := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (idSimplex n)).hom 1) := by
-  subst h
-  have hx' : x = ∑ π : Equiv.Perm (Fin (k + 1)),
+  have hx' : x = ∑ π : Equiv.Perm (Fin (n + 1)),
       Finsupp.single (simplexFlagCell.{u} π) (Equiv.Perm.sign π : ℤ) := by
     refine toFinsetFinsupp_injective ?_
     rw [hx, map_sum]
     simp only [toFinsetFinsupp_single, simplexFlagCell_val]
   have hmap : Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom
-      (map_zero _) x = ∑ π : Equiv.Perm (Fin (k + 1)),
+      (map_zero _) x = ∑ π : Equiv.Perm (Fin (n + 1)),
         Finsupp.single (simplexFlagCell.{u} π) (ULift.up (Equiv.Perm.sign π : ℤ)) := by
     rw [hx', Finsupp.mapRange_finsetSum]
     simp only [Finsupp.mapRange_single]
     -- `ULift.ringEquiv.symm` is `ULift.up` by definition; Mathlib states no lemma for it.
     rfl
-  rw [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ModuleCat.hom_id, LinearMap.id_apply, hmap,
+  rw [hmap,
     ← LinearMap.comp_apply (ModuleCat.Hom.hom _) (ModuleCat.Hom.hom _), ← ModuleCat.hom_comp,
     ← HomologicalComplex.comp_f, ← Functor.map_comp, ← Functor.map_comp,
     ← LinearMap.comp_apply (ModuleCat.Hom.hom _) (ModuleCat.Hom.hom _), ← ModuleCat.hom_comp,
@@ -135,9 +132,27 @@ theorem fundamentalSingularChain_subdivision_simplex (n : ℕ) :
       (singularSubdivisionX (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (simplexModel.{u} n) n).hom
         (((TopCat.toSSet.obj (simplexModel.{u} n)).ιChainComplex
           (R := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (idSimplex n)).hom 1) := by
+  have h : (simplex.{u} n).subdivision.dim ⊤ = n := (subdivision_dim _ ⊤).trans simplex_dim_top
+  -- The degree move commutes with the maps of singular chains of the triangulation
+  -- homeomorphism and of `subdivisionSimplexHomeomorphToTop`.
+  have hnat := congrArg ModuleCat.Hom.hom (HomologicalComplex.XIsoOfEq_hom_naturality
+    ((singularChains (ULift.{u} ℤ)).map
+        (TopCat.ofHom (simplex.{u} n).subdivision.triangulation.e.toContinuousMap) ≫
+      (singularChains (ULift.{u} ℤ)).map
+        (TopCat.ofHom (subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap)) h)
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ModuleCat.hom_comp,
+    ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_comp] at hnat
   rw [fundamentalSingularChain_apply]
-  exact XIsoOfEq_chainComplexMap_affineSingularChainLinearMap _ _
-    (toFinsetFinsupp_subdivision_fundamentalChain n)
+  refine (LinearMap.congr_fun hnat _).trans ?_
+  -- On affine singular chains the degree move is the move of ordered chains.
+  refine (congrArg (fun v ↦ (((singularChains (ULift.{u} ℤ)).map
+      (TopCat.ofHom (subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap)).f n).hom
+      ((((singularChains (ULift.{u} ℤ)).map
+        (TopCat.ofHom (simplex.{u} n).subdivision.triangulation.e.toContinuousMap)).f n).hom v))
+    (XIsoOfEq_affineSingularChainLinearMap h _)).trans ?_
+  rw [← mapRange_cast]
+  exact chainComplexMap_affineSingularChainLinearMap _
+    ((toFinsetFinsupp_cast h _).trans (toFinsetFinsupp_subdivision_fundamentalChain n))
 
 end PLCell
 

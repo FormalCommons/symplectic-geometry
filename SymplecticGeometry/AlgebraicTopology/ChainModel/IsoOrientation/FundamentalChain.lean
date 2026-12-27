@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedChainFinset
-import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-!
 # Isomorphisms of cells carry fundamental singular chains
@@ -117,21 +116,6 @@ theorem singularChains_map_fundamentalSingularChain {s : X.Idx} {t : Y.Idx}
     congr 1
     funext σ
     exact (Finset.map_eq_image φ σ).symm
-  -- Moving an affine singular chain of `Y` to an equal degree is moving the ordered chain.
-  have hdeg : ∀ {m n : ℕ} (hmn : m = n)
-      (y : OrderedSimplicialChain Y.triangulation.K (ULift.{u} ℤ) m),
-      (((singularChains (ULift.{u} ℤ)).obj (TopCat.of Y)).XIsoOfEq hmn).hom.hom
-          ((((singularChains (ULift.{u} ℤ)).map
-            (TopCat.ofHom Y.triangulation.e.toContinuousMap)).f m).hom
-            (affineSingularChainLinearMap Y.triangulation.K (ULift.{u} ℤ) m y)) =
-        (((singularChains (ULift.{u} ℤ)).map
-            (TopCat.ofHom Y.triangulation.e.toContinuousMap)).f n).hom
-          (affineSingularChainLinearMap Y.triangulation.K (ULift.{u} ℤ) n
-            (LinearEquiv.cast (R := ULift.{u} ℤ)
-              (M := OrderedSimplicialChain Y.triangulation.K (ULift.{u} ℤ)) hmn y)) := by
-    rintro m n rfl y
-    rw [HomologicalComplex.XIsoOfEq_rfl, CategoryTheory.Iso.refl_hom, ModuleCat.hom_id,
-      LinearMap.id_apply, LinearEquiv.cast_refl_apply]
   -- By `triangulation_e_comp_eq_realizationMap_comp`, the map of singular chains of the
   -- triangulation homeomorphism of `X` followed by `e` is that of the realization of `φ`
   -- followed by the triangulation homeomorphism of `Y`.
@@ -150,11 +134,18 @@ theorem singularChains_map_fundamentalSingularChain {s : X.Idx} {t : Y.Idx}
       (triangulation_e_comp_eq_realizationMap_comp e hφ)
     simpa only [Functor.map_comp, HomologicalComplex.comp_f, ModuleCat.hom_comp,
       LinearMap.comp_apply] using hw
-  rw [fundamentalSingularChain_apply, fundamentalSingularChain_apply, hdeg ht]
+  rw [fundamentalSingularChain_apply, fundamentalSingularChain_apply]
   refine (hmap _).trans ?_
   rw [singularChains_map_realizationMap_affineSingularChainLinearMap _ _
       fun c hc ↦ hsupp c (Finsupp.support_mapRange hc),
-    map_mapRange, hchain, ← mapRange_cast]
+    map_mapRange, hchain, mapRange_cast]
+  -- The degree move commutes with the map of singular chains of the triangulation
+  -- homeomorphism of `Y`, and on affine singular chains it is the move of ordered chains.
+  have hnat := congrArg ModuleCat.Hom.hom (HomologicalComplex.XIsoOfEq_hom_naturality
+    ((singularChains (ULift.{u} ℤ)).map (TopCat.ofHom Y.triangulation.e.toContinuousMap)) ht)
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp] at hnat
+  refine Eq.trans ?_ (LinearMap.congr_fun hnat _).symm
+  exact congrArg _ (XIsoOfEq_affineSingularChainLinearMap ht _).symm
 
 end Iso
 

@@ -264,18 +264,6 @@ private theorem d_toSingularChain {k n : ℕ} (h : k = n + 1)
   -- restriction of scalars has the carrier of the singular chains.
   exact hd
 
-/-- Moving the singular chain of an ordered chain to an equal degree is moving the ordered
-chain. -/
-private theorem XIsoOfEq_toSingularChain {k n : ℕ} (h : k = n)
-    (y : OrderedSimplicialChain X.triangulation.K ℤ k) :
-    (((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).XIsoOfEq h).hom.hom
-        (toSingularChain k y) =
-      toSingularChain n
-        (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.triangulation.K ℤ) h y) := by
-  subst h
-  rw [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ModuleCat.hom_id, LinearMap.id_apply,
-    LinearEquiv.cast_refl_apply]
-
 variable (X) in
 /-- The **fundamental singular chain** of a stratum `s` of a cell `X`: the singular chain of `X`,
 with coefficients in `ULift ℤ`, of the fundamental chain of `z`: its image under the singular chain
@@ -318,10 +306,19 @@ theorem d_fundamentalSingularChain {s : X.Idx} {n : ℕ} (hn : X.dim s = n + 1)
             (X.incidence t.prop.1 (hn.trans (by rw [t.prop.2])) z)) := by
   classical
   let := Fintype.ofFinite {t // t < s ∧ X.dim t = n}
-  simp_rw [fundamentalSingularChain_eq_toSingularChain, XIsoOfEq_toSingularChain]
-  rw [finsum_eq_sum_of_fintype, ← map_sum, ← finsum_eq_sum_of_fintype,
-    ← boundary_fundamentalChain hn]
-  exact d_toSingularChain hn _
+  rw [fundamentalSingularChain_eq_toSingularChain, d_toSingularChain hn,
+    boundary_fundamentalChain hn, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, map_sum]
+  refine Finset.sum_congr rfl fun t _ ↦ ?_
+  rw [fundamentalSingularChain_apply, toSingularChain_apply, mapRange_cast, ModuleCat.comp_apply]
+  simp only [OrderedTriangulation.singularChainMap_f_eqToHom_apply]
+  -- The degree move commutes with the map of singular chains of the triangulation
+  -- homeomorphism, and on affine singular chains it is the move of ordered chains.
+  have hnat := congrArg ModuleCat.Hom.hom (HomologicalComplex.XIsoOfEq_hom_naturality
+    ((singularChains (ULift.{u} ℤ)).map (TopCat.ofHom X.triangulation.e.toContinuousMap))
+    t.prop.2)
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp] at hnat
+  refine Eq.trans ?_ (LinearMap.congr_fun hnat _).symm
+  exact congrArg _ (XIsoOfEq_affineSingularChainLinearMap t.prop.2 _).symm
 
 /-! ### The fundamental singular chain as a relative cycle of the closed stratum -/
 
