@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtZero
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex.Basic
 
 /-!
 # The faces of the cylinder on a standard simplex, and their faces

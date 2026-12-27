@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 import SymplecticGeometry.Topology.PL.Triangulation.Restrict.Prod
 

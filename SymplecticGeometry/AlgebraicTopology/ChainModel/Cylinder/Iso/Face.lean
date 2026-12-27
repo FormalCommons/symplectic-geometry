@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtZero
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Basic
 
 /-!
 # The faces of the cylinder of an isomorphism of cells

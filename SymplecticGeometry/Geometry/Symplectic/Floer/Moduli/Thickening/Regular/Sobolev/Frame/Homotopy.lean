@@ -11,12 +11,11 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 /-!
 # A symplectic frame along a cylinder closed up by its orbits
 
-Let `x` be a thickened Floer trajectory and `i` one of its cylinders. Its map, read on the square
-through `TauCeti.asymptoticLoopHomotopy` and closed up at `r = 0` and `r = 1` by the periodic
-orbits of its two ends, is a free homotopy of loops; read on the circle `AddCircle 1`, it is the
-homotopy `x.cylinderHomotopy i` from the loop `x.loop i.castSucc` to the loop `x.loop i.succ`.
-Its class is the class `x.cylinderClass i` of the cylinder, by definition
-(`PreTrajectory.mk_cylinderHomotopy`).
+Let `x` be a thickened Floer trajectory and `i` one of its cylinders. Its map, closed up at its two
+ends by the periodic orbits there, traces the homotopy `x.cylinderHomotopy i`
+(`SymplecticGeometry.Floer.PreTrajectory.cylinderHomotopy`, defined with the pre-trajectories) from
+the loop `x.loop i.castSucc` to the loop `x.loop i.succ`, whose class is the class
+`x.cylinderClass i` of the cylinder (`PreTrajectory.mk_cylinderHomotopy`).
 
 A frame `Φ : x.CylinderFrame i F`, normalized to a symplectic frame by
 `CylinderFrame.symplecticNormalization` and closed up by its limit frames at the two ends through
@@ -36,10 +35,8 @@ normalization is `Φ` itself, so it converges where `Φ` does
 
 ## Main definitions and results
 
-* `Floer.PreTrajectory.cylinderHomotopy`: the free homotopy of loops traced by a cylinder, closed
-  up by its orbits; `PreTrajectory.mk_cylinderHomotopy`: its class is the class of the cylinder.
-* `Floer.ThickenedTrajectory.CylinderFrame.homotopyFrame`: the symplectic frame along it built from
-  a frame along the cylinder.
+* `Floer.ThickenedTrajectory.CylinderFrame.homotopyFrame`: the symplectic frame along the
+  homotopy `x.cylinderHomotopy i` built from a frame along the cylinder.
 * `CylinderFrame.isSymplecticFrame_homotopyFrame`, `CylinderFrame.homotopyFrame_one_right`,
   `CylinderFrame.homotopyFrame_zero_left`, `CylinderFrame.homotopyFrame_one_left`: it is a
   symplectic frame, periodic on each loop, and the limit frames at the two ends.
@@ -62,50 +59,6 @@ namespace Floer
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I (⊤ : ℕ∞) M]
-
-namespace PreTrajectory
-
-variable [FiniteDimensional ℝ E] {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
-  (x : PreTrajectory σ γx γy β) (i : Fin (x.domain.length + 1))
-
-/-- **The free homotopy of loops traced by a cylinder, closed up by its orbits**: Tau Ceti's
-`TauCeti.asymptoticLoopHomotopy` of the map of the cylinder `i`, which runs through the loop of
-the cylinder at the height `log (r / (1 - r))` at the time `r ∈ (0, 1)`, read as a homotopy of
-maps from the circle `AddCircle 1`, from the loop `x.loop i.castSucc` to the loop
-`x.loop i.succ`. -/
-def cylinderHomotopy : ContinuousMap.Homotopy (x.loop i.castSucc) (x.loop i.succ) :=
-  ((asymptoticLoopHomotopy (x.continuous_cylinderMap i) (fun s ↦ (x.cylinderMap_one i s).symm)
-    (x.tendsto_cylinderMap_atBot i) (x.tendsto_cylinderMap_atTop i)).toAddCircleHomotopy 1).cast
-    (x.loop i.castSucc).toAddCircle_toLoop (x.loop i.succ).toAddCircle_toLoop
-
-theorem cylinderHomotopy_def :
-    x.cylinderHomotopy i =
-      ((asymptoticLoopHomotopy (x.continuous_cylinderMap i)
-        (fun s ↦ (x.cylinderMap_one i s).symm) (x.tendsto_cylinderMap_atBot i)
-        (x.tendsto_cylinderMap_atTop i)).toAddCircleHomotopy 1).cast
-        (x.loop i.castSucc).toAddCircle_toLoop (x.loop i.succ).toAddCircle_toLoop :=
-  (rfl)
-
-/-- **The class of the closed-up cylinder is the class of the cylinder.** -/
-@[simp]
-theorem mk_cylinderHomotopy : CylinderClass.mk (x.cylinderHomotopy i) = x.cylinderClass i := by
-  rw [cylinderHomotopy_def, cylinderClass_def, CylinderClass.ofAsymptotic_def]
-
-/-- At the time `r` and the point `t ∈ [0, 1]` of the circle, the closed-up cylinder is the orbit
-of the negative end at `t` for `r = 0`, that of the positive end for `r = 1`, and the map of the
-cylinder at `(log (r / (1 - r)), t)` otherwise (`SymplecticGeometry.asymptoticLoopMap`). -/
-theorem cylinderHomotopy_apply_coe (r t : unitInterval) :
-    x.cylinderHomotopy i (r, ((t : ℝ) : AddCircle (1 : ℝ))) =
-      asymptoticLoopMap (x.cylinderMap i) (x.loop i.castSucc).toLoop (x.loop i.succ).toLoop
-        (r, t) := by
-  rw [cylinderHomotopy_def, ContinuousMap.Homotopy.cast_apply, ← mul_one (t : ℝ),
-    ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_mul,
-    asymptoticLoopHomotopy_eq_asymptoticLoopMap]
-
-end PreTrajectory
 
 variable [FiniteDimensional ℝ E] {ω : SmoothTwoForm I M} {n : ℕ}
   [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
@@ -206,20 +159,16 @@ theorem homotopyFrame_of_mem_Ioo {r : unitInterval} (hr : (r : ℝ) ∈ Ioo 0 1)
 /-- The frame along the closed-up cylinder takes the same values at `t = 1` and at `t = 0`. -/
 theorem homotopyFrame_one_right (r : unitInterval) (v : F) :
     Φ.homotopyFrame e (r, 1) v = Φ.homotopyFrame e (r, 0) v := by
-  by_cases h₀ : (r : ℝ) = 0
-  · obtain rfl : r = 0 := Subtype.ext h₀
-    have h := Φ.isUnitaryLoopFrame_limitFrameAtBot.apply_add_one 0
+  rcases Set.eq_endpoints_or_mem_Ioo_of_mem_Icc (x := r)
+      ⟨unitInterval.nonneg', unitInterval.le_one'⟩ with rfl | rfl | hr
+  · have h := Φ.isUnitaryLoopFrame_limitFrameAtBot.apply_add_one 0
     rw [zero_add] at h
     rw [homotopyFrame_zero_left, homotopyFrame_zero_left]
     exact congrArg (fun A : F →L[ℝ] E ↦ A v) h
-  by_cases h₁ : (r : ℝ) = 1
-  · obtain rfl : r = 1 := Subtype.ext h₁
-    have h := Φ.isUnitaryLoopFrame_limitFrameAtTop.apply_add_one 0
+  · have h := Φ.isUnitaryLoopFrame_limitFrameAtTop.apply_add_one 0
     rw [zero_add] at h
     rw [homotopyFrame_one_left, homotopyFrame_one_left]
     exact congrArg (fun A : F →L[ℝ] E ↦ A v) h
-  have hr : (r : ℝ) ∈ Ioo 0 1 :=
-    ⟨lt_of_le_of_ne r.property.1 (Ne.symm h₀), lt_of_le_of_ne r.property.2 h₁⟩
   have h := Φ.symplecticNormalization_add_one e (Real.log (r / (1 - r))) 0
   rw [zero_add] at h
   rw [homotopyFrame_of_mem_Ioo _ _ hr, homotopyFrame_of_mem_Ioo _ _ hr]
@@ -292,18 +241,14 @@ theorem isSymplecticFrame_homotopyFrame :
           (fun t ↦ Φ.limitFrameAtBot t) (fun t ↦ Φ.limitFrameAtTop t) z w) =
           imInnerSymplecticForm F v w := by
       obtain ⟨r, t⟩ := z
-      by_cases h₀ : (r : ℝ) = 0
-      · obtain rfl : r = 0 := Subtype.ext h₀
-        simp only [asymptoticLoopMap_zero]
+      rcases Set.eq_endpoints_or_mem_Ioo_of_mem_Icc (x := r)
+          ⟨unitInterval.nonneg', unitInterval.le_one'⟩ with rfl | rfl | hr
+      · simp only [asymptoticLoopMap_zero]
         exact (ω.eval₂_congr_basePoint ((asymptoticLoopMap_zero t).trans (hγ₀ t)) _ _).trans
           (hB.eval₂_apply_apply t v w)
-      by_cases h₁ : (r : ℝ) = 1
-      · obtain rfl : r = 1 := Subtype.ext h₁
-        simp only [asymptoticLoopMap_one]
+      · simp only [asymptoticLoopMap_one]
         exact (ω.eval₂_congr_basePoint ((asymptoticLoopMap_one t).trans (hγ₁ t)) _ _).trans
           (hT.eval₂_apply_apply t v w)
-      have hr : (r : ℝ) ∈ Ioo 0 1 :=
-        ⟨lt_of_le_of_ne r.property.1 (Ne.symm h₀), lt_of_le_of_ne r.property.2 h₁⟩
       simp only [asymptoticLoopMap_of_mem_Ioo hr, normalizationCLM_apply]
       exact (ω.eval₂_congr_basePoint (asymptoticLoopMap_of_mem_Ioo hr t) _ _).trans
         (hN.apply_apply _ v w)
