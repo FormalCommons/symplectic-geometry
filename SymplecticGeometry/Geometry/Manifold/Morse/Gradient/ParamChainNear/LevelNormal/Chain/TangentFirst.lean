@@ -7,8 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPoint
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.End
+public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
+import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
 
 /-!
 # The gluing through several boxes: the tangent cone of the level slice before box `0`
@@ -42,7 +44,9 @@ parameters and a neighbourhood of the other parameters, as in
 
 ## Main results
 
-* `BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_firstLevelNormalCoord_le`:
+* `BoxChainData.IsGluingTower.negGradientFlow_entrance_mem_unstableSet_inter_stableSet`: the
+  trajectory through the entrance into box `0` lies in `W^u(xs) ∩ W^s(D.c 1)`.
+* `BoxChainData.IsGluingTower.exists_forall_infDist_sub_mtangentConeAt_firstLevelNormalCoord_le`:
   the bound above.
 
 ## References
@@ -82,6 +86,31 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf} {n 
 
 namespace IsGluingTower
 
+/-- **The trajectory through the entrance into box `0` lies in `W^u(xs) ∩ W^s(D.c 1)`.** Let the
+chains of a chart `e` of the chains of the ends over the tower start in the unstable set of `xs`
+(`bs = false`), and let the chain `e q₀` enter box `0` at `o = (D.B 0).read (x₀, 0)`, where
+`‖x₀‖ ≤ r₁` and box `0` reads the points of its stable factor in the ball of radius `r₁` in
+`W^s(D.c 1)`. Then every point `φ t o` of the trajectory through `o` lies in
+`W^u(xs) ∩ W^s(D.c 1)`. -/
+theorem negGradientFlow_entrance_mem_unstableSet_inter_stableSet
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (hbs : bs = false) {r₁ : ℝ} (hS' : (D.B 0).StableFactorInStableSet r₁)
+    {x₀ : (D.B 0).stable} (hx₀ : ‖x₀‖ ≤ r₁)
+    {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
+    (hq₀ : ((e q₀ : Chains M (n + 1)).2.2 0).1 = (D.B 0).read (x₀, 0)) (t : ℝ) :
+    negGradientFlow g hf t ((D.B 0).read (x₀, 0)) ∈
+      (negGradientFlow g hf).unstableSet xs ∩ (negGradientFlow g hf).stableSet (D.c 1) :=
+  -- The chain `e q₀` starts in `W^u(xs)` and follows the flow into box `0`; the point `o` of the
+  -- stable factor of box `0` lies in `W^s(D.c 1)`.
+  ⟨Flow.isInvariant_unstableSet _ xs t (hq₀ ▸ ((BoxChainData.followsFlow_of_mem_pieceChains _
+      (ht.mem_paramChains_of_isBrokenEndChainsChart he q₀)).entrance_zero_mem_iff
+        (Flow.isInvariant_unstableSet _ _)).2 ((he.ends _ (e q₀).property).1 hbs)),
+    Flow.isInvariant_stableSet _ _ t (hS'.read_mem (mem_closedBall_zero_iff.2 hx₀))⟩
+
 /-- **The tangent cone of the level slice before box `0`, for the chains of a chart of the
 ends.** Let `ht`, `D`, a continuous chart `e` of the chains of the ends and the regular level
 `lv i` be as in `BoxChainData.IsGluingTower.tendsto_chainLevelPoints_of_entrance`, with
@@ -106,7 +135,7 @@ radius is left free so that a strict bound `‖x₀‖ < r₁` can be had at a r
 than the one at which a broken chain gives `‖x₀‖ ≤ r 0`. The balls of the box and `‖x₀‖` are
 measured in the norm that the given `RiemannianBundle` instance puts on the tangent space at
 `D.c 1`; the transition in `ν` and the norm on its target are those of `g`. -/
-theorem exists_forall_infDist_sub_tangentConeAt_firstLevelNormalCoord_le
+theorem exists_forall_infDist_sub_mtangentConeAt_firstLevelNormalCoord_le
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
     {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
@@ -143,12 +172,10 @@ theorem exists_forall_infDist_sub_tangentConeAt_firstLevelNormalCoord_le
             extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-t₀) ((D.B 0).read (x₀, 0)))
               (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
                 (f (cond bs (D.c 1) xs)) i))
-          (tangentConeAt ℝ
-            ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-t₀) ((D.B 0).read (x₀, 0)))).symm ⁻¹'
-              ((negGradientFlow g hf).unstableSet xs ∩
-                (negGradientFlow g hf).stableSet (D.c 1) ∩ f ⁻¹' {lv i}))
-            (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-t₀) ((D.B 0).read (x₀, 0)))
-              (negGradientFlow g hf (-t₀) ((D.B 0).read (x₀, 0))))) ≤
+          (mtangentConeAt 𝓘(ℝ, E)
+            ((negGradientFlow g hf).unstableSet xs ∩
+              (negGradientFlow g hf).stableSet (D.c 1) ∩ f ⁻¹' {lv i})
+            (negGradientFlow g hf (-t₀) ((D.B 0).read (x₀, 0)))) ≤
         C * ‖(D.B 0).firstLevelNormalCoord σ t₀
               (negGradientFlow g hf (-t₀) ((D.B 0).read (x₀, 0))) (lv i)
               (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-t₀) ((D.B 0).read (x₀, 0)))
@@ -165,17 +192,11 @@ theorem exists_forall_infDist_sub_tangentConeAt_firstLevelNormalCoord_le
             extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-t₀) ((D.B 0).read (x₀, 0)))
               (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
                 (f (cond bs (D.c 1) xs)) i)‖ := by
+  -- The point `z₀` lies in `W^u(xs) ∩ W^s(D.c 1)`.
+  obtain ⟨hza, hzs⟩ :=
+    ht.negGradientFlow_entrance_mem_unstableSet_inter_stableSet he hbs hS' hx₀.le hq₀ (-t₀)
   set o := (D.B 0).read (x₀, 0)
   set z₀ := negGradientFlow g hf (-t₀) o
-  -- The chain `e q₀` starts in `W^u(xs)` and follows the flow into box `0`, so `z₀ ∈ W^u(xs)`.
-  have hfol := BoxChainData.followsFlow_of_mem_pieceChains _
-    (ht.mem_paramChains_of_isBrokenEndChainsChart he q₀)
-  have hza : z₀ ∈ (negGradientFlow g hf).unstableSet xs :=
-    Flow.isInvariant_unstableSet _ xs (-t₀) (hq₀ ▸ (hfol.entrance_zero_mem_iff
-      (Flow.isInvariant_unstableSet _ _)).2 ((he.ends _ (e q₀).property).1 hbs))
-  -- The point `o` of the stable factor of box `0`, and so `z₀`, lies in `W^s(D.c 1)`.
-  have hzs : z₀ ∈ (negGradientFlow g hf).stableSet (D.c 1) :=
-    Flow.isInvariant_stableSet _ _ (-t₀) (hS'.read_mem (mem_closedBall_zero_iff.2 hx₀.le))
   -- `xs ≠ D.c 1`, since otherwise `z₀ = D.c 1` would be a critical point on a regular level.
   have hac : xs ≠ D.c 1 := fun hxc ↦ hlv (D.c 1) (hcrit 0 (Nat.zero_le n))
     ((congrArg f (eq_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf
@@ -187,6 +208,8 @@ theorem exists_forall_infDist_sub_tangentConeAt_firstLevelNormalCoord_le
   have hR := ht.tendsto_chainLevelPoints_of_entrance hΦ hcrit he hec hlv hi hq₀
   obtain ⟨a₁, ha₁, N, hN, hqN⟩ := (((continuousAt_extChartAt z₀).tendsto.comp hR).eventually_mem
     hV).exists_forall_le_of_nhds_subtype (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
+  -- The tangent cone of Tau Ceti is that of the chart preimage, in which the lemma is stated.
+  simp only [mtangentConeAt_eq_tangentConeAt_preimage]
   exact ⟨C, hC, a₁, ha₁, N, hN, fun q q' hqτ hqN' hq'τ hq'N ↦
     hCV _ (hqN q hqτ hqN') _ (hqN q' hq'τ hq'N)⟩
 
