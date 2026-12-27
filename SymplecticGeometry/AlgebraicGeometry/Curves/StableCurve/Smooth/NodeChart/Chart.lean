@@ -270,7 +270,7 @@ theorem exists_isNodeChart_fiberHomeomorph_nodeOfFlag [hL : Fact (3 ≤ Fintype.
   · -- The nodes in `U` are the points where both node coordinates vanish.
     intro y hy
     have hyK := hUK hy
-    rw [Subtype.range_coe, Set.mem_compl_iff, not_not, Prod.smul_mk, Prod.mk_eq_zero,
+    rw [Subtype.range_coe, Set.notMem_compl_iff, Prod.smul_mk, Prod.mk_eq_zero,
       smul_eq_zero, smul_eq_zero]
     simp only [inv_eq_zero, hε.ne', false_or]
     constructor

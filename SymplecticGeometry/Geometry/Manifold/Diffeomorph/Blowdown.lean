@@ -157,7 +157,7 @@ theorem comp {β₁ : X₁ → M} {S₁ : Set X₁} {B₁ : Set M} {β₂ : X �
     have key (z : V₁) : (z : M) ∈ D ↔ (e₁.symm z : X₁) ∉ V₂ := by
       have hy : (e₁.symm z : X₁) ∉ S₁ := by
         rw [← mem_compl_iff, ← hU₁]; exact (e₁.symm z).property
-      rw [← SetLike.mem_coe (p := V₂), hV₂, mem_compl_iff, not_not, ← hmem _ hy, hf₁,
+      rw [← SetLike.mem_coe (p := V₂), hV₂, notMem_compl_iff, ← hmem _ hy, hf₁,
         Diffeomorph.apply_symm_apply]
     ext z
     refine ⟨fun hz ↦ ?_, ?_⟩
