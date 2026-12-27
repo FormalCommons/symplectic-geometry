@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.DoubleDisc
+public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.DoubleDisc.Basic
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.CubePair
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.SquareClass

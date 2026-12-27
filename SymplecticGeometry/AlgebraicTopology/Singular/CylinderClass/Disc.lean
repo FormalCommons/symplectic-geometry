@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.DoubleDiscClass
+public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.DoubleDisc.Class
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Torsor
 
 /-!
@@ -31,7 +31,7 @@ then the class of the two cylinders is the class of their pair of squares, by
 its reflection, so that `mk w = sphericalClass v +ᵥ mk w'` holds without a sign. With `w` on the
 disc the identity would need a minus sign; this comes from Tau Ceti's orientation convention for
 cubes, as explained in
-`SymplecticGeometry/AlgebraicTopology/Homotopy/Hurewicz/DoubleDiscClass.lean`.
+`SymplecticGeometry/AlgebraicTopology/Homotopy/Hurewicz/DoubleDisc/Class.lean`.
 
 ## Main results
 
