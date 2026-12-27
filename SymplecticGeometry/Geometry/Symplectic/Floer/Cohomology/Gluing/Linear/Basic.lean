@@ -39,13 +39,18 @@ node differences have rank `dim M` times the number of spheres
 (`ThickenedTrajectory.finrank_range_sobolevNodeDiffL`). The terms `dim M` cancel, and the
 cylinder and Chern terms add up to `gr q - gr p` (`PreTrajectory.Capping.grading_sub_grading`).
 
-The reference below is the one of the files this theorem assembles; this file was not compared
-with Pardon's text.
+The references below are those of the files this theorem assembles, each with the result it
+gives there; this file was not compared with their texts.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], §10.
+  pseudo-holomorphic curves*][Pardon2016], §10 (the operator, its splitting into pieces, and the
+  grading of capped orbits)
+* [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (the index of the operator
+  on a cylinder as a difference of Conley–Zehnder indices)
+* [D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*][McDuffSalamon2012],
+  Theorem C.1.10 (the Riemann–Roch theorem, for the operators on the spheres)
 -/
 
 public section
@@ -106,9 +111,7 @@ theorem index_sobolevL {δ : ℝ} (hκ : IsAdmissibleWeight Φ κ δ) (hr : r �
           (σ.contMDiff_vertexH 0) p +
         finrank ℝ x.flowLineDirections + ∑ α : A, finrank ℝ α.val.2.E := by
   have h2r : (2 : ℝ≥0∞) < r := Fact.out
-  -- `F` is finite-dimensional (`CylinderFrame.finiteDimensional_complex`).
-  have := (Φ 0).finiteDimensional_complex
-  have : FiniteDimensional ℝ F := .complexToReal F
+  have := (Φ 0).finiteDimensional
   set o := x.isBrokenAtLeast.capping
   rw [hκ.index_sobolevL_eq_sum w hf 𝒜 hr, finrank_range_sobolevNodeDiffL,
     o.grading_sub_grading G]
