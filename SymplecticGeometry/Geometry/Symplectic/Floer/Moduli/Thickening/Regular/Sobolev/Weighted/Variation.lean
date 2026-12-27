@@ -19,17 +19,19 @@ and `v` a variation of `x`. On the cylinder `i`, the cylinder component
 i z)`, together with the variation of `v` at the extra marks, to the weighted reading
 `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization.
 
-`ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL` (in
-`Weighted/Cylinder.lean`) proves this for the class `Variation.weightedCylinderVariation`, which
-exists only when the cylinder linearization of `v` vanishes near the ends. The statements here
-take `ζ` as given instead, so that they apply where that vanishing is what one wants to prove, as
-when `v` is built from a preimage under `sobolevL`.
+The first statement takes `ζ` as given, so that it applies where the vanishing of the cylinder
+linearization of `v` near the ends is what one wants to prove, as when `v` is built from a
+preimage under `sobolevL`. When that vanishing is known, the class
+`Variation.weightedCylinderVariation` of `Weighted/Cylinder.lean` exists and is such a `ζ`.
 
 ## Main results
 
 * `ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_ae_eq_jet`:
   the identity for any `ζ` that is almost everywhere the jet of the weighted reading of `v`, for
   `1 ≤ p ≤ ∞`.
+* `ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL`: the identity
+  for `ζ = v.weightedCylinderVariation`, for `1 ≤ p < ∞`, when the cylinder linearization of `v`
+  vanishes near the ends (`Variation.coeFn_weightedCylinderVariation`).
 * `ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_continuousValue`
   gives the identity for any `ζ` whose continuous representative is the weighted reading of `v`, for
   `2 < p < ∞`. Since that reading is smooth, `ζ` is then almost everywhere its jet, by
@@ -40,8 +42,7 @@ when `v` is built from a preimage under `sobolevL`.
 The jet of `e^{κ} η` is `e^{κ}` times the jet of `η` plus `κ' e^{κ} η` in the `∂ₛ` slot
 (`TauCeti.StripSobolev.jet_smul_fst`), which the weighted coefficient field cancels, and
 `CylinderFrame.frameCoeff_jet_toEquiv_symm_cylinderVariation`, which holds for every variation,
-reads the rest. The steps are those of
-`ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL`.
+reads the rest.
 
 ## References
 
@@ -115,6 +116,23 @@ theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_ae_eq_jet
     (Φ i).inverse_apply z (x.cylinderFiniteTerm w i z _)]
   simp only [Prod.fst_add, Prod.smul_fst, StripSobolev.jet_apply, smul_zero, add_zero]
   module
+
+/-- **The cylinder component of the weighted realization on a variation.** For an admissible
+weight `κ`, `1 ≤ p < ∞` and a variation `v` whose cylinder linearization on the cylinder `i`
+vanishes for `|z.1|` large, the elliptic part `weightedOperatorL` on the weighted cylinder
+variation plus the term of finite rank `weightedFiniteTermL` on the variation at the extra marks,
+`deriv v.χ 0` and `deriv v.e 0`, is almost everywhere the weighted reading
+`z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization. -/
+theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL
+    {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
+    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤) (v : x.Variation) (i : Fin (x.domain.length + 1))
+    (hv : ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderLinearization w v i z = 0) :
+    ⇑((Φ i).weightedOperatorL κ p (v.weightedCylinderVariation w h hp i hv) +
+        (Φ i).weightedFiniteTermL w κ p
+          ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0)) =ᵐ[stripMeasure]
+      fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderLinearization w v i z) :=
+  v.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_ae_eq_jet w h i _
+    (v.coeFn_weightedCylinderVariation w h hp i hv)
 
 /-- **The cylinder component of the weighted realization on a variation, for a class given by
 its continuous representative.** For an admissible weight `κ`, `2 < p < ∞`, a variation `v`, a
