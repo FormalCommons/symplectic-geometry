@@ -241,6 +241,11 @@ theorem spherePinchHomotopy_apply (q : I × OnePoint E) :
       else w q.2 :=
   h.pinchHomotopy_apply _ _ _ _ _ _ q
 
+/-- Off the open annulus, the homotopy from `w` to the pinched map stays at `w y` for all time. -/
+theorem spherePinchHomotopy_apply_coe_of_le_or_le (t : I) {y : E}
+    (hy : ‖y - z‖ ≤ ρ₁ ∨ ρ₂ ≤ ‖y - z‖) : spherePinchHomotopy h w hw (t, y) = w y :=
+  h.pinchHomotopy_apply_of_eq_zero _ _ _ _ _ _ t (annulusBump_apply_coe_of_le_or_le hy)
+
 /-- The pinched map is homotopic to `w`. -/
 theorem spherePinch_homotopic : (spherePinch h w z ρ₁ ρ₂ c hw).Homotopic w :=
   ⟨(spherePinchHomotopy h w hw).symm⟩

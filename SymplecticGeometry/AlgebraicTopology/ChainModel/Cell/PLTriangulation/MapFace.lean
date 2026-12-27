@@ -29,17 +29,17 @@ stated without a cast too: it follows from the equality of the two subcomplexes 
 restricting commutes with pushing forward along a homeomorphism
 (`SymplecticGeometry.OrderedTriangulation.map_restrict`).
 
-In coordinates: some equivalence of the vertices of the two restrictions realizes the face of `f`
-at `s` (`SymplecticGeometry.PLCell.PLTriangulation.exists_realizes_face_map`), since transport
-keeps barycentric coordinates.
+In coordinates: the face of `f` at `s` is realized by an equivalence of the vertices of the two
+restrictions (`SymplecticGeometry.PLCell.PLTriangulation.isVertexRealized_face_map`), since
+transport keeps barycentric coordinates.
 
 ## Main results
 
 * `SymplecticGeometry.PLCell.PLTriangulation.map_face`: the restriction to the face at
   `f.idxIso s` of the transport of `T` along `f` is the transport of the restriction of `T` to the
   face at `s` along the face of `f` at `s`.
-* `SymplecticGeometry.PLCell.PLTriangulation.exists_realizes_face_map`: an equivalence of
-  vertices realizes the face of `f` at `s` between the restrictions of `T` and of its transport.
+* `SymplecticGeometry.PLCell.PLTriangulation.isVertexRealized_face_map`: the face of `f` at `s`
+  is realized by an equivalence of vertices between the restrictions of `T` and of its transport.
 
 ## References
 
@@ -81,16 +81,16 @@ theorem map_face (f : X ⟶ Y) (s : X.Idx) :
   congr 1
 
 /-- **Transport keeps barycentric coordinates on faces.** For an isomorphism of cells
-`f : X ⟶ Y`, some equivalence of the vertices of the restriction of `T` to the face at `s` with
-those of the restriction of `T.map f` to the face at `f.idxIso s` realizes the face
-`PLCell.Iso.face f s` of `f`. By `map_face` the latter restriction is the transport of the former
-along `PLCell.Iso.face f s`, which `exists_realizes_map` realizes. -/
-theorem exists_realizes_face_map (f : X ⟶ Y) (s : X.Idx) :
-    ∃ d : (T.face s).triangulation.ι ≃ ((T.map f).face (Iso.idxIso f s)).triangulation.ι,
-      (T.face s).triangulation.Realizes ((T.map f).face (Iso.idxIso f s)).triangulation d
-        (Iso.face f s) := by
+`f : X ⟶ Y`, the face `PLCell.Iso.face f s` of `f` is realized by an equivalence of vertices
+(`PLCell.Iso.IsVertexRealized`) from the restriction of `T` to the face at `s` to the
+restriction of `T.map f` to the face at `f.idxIso s`. By `map_face` the latter restriction is
+the transport of the former along `PLCell.Iso.face f s`, to which `isVertexRealized_map`
+applies. -/
+theorem isVertexRealized_face_map (f : X ⟶ Y) (s : X.Idx) :
+    Iso.IsVertexRealized (T.face s).triangulation ((T.map f).face (Iso.idxIso f s)).triangulation
+      (Iso.face f s) := by
   rw [map_face]
-  exact (T.face s).exists_realizes_map (Iso.face f s)
+  exact (T.face s).isVertexRealized_map (Iso.face f s)
 
 end PLTriangulation
 
