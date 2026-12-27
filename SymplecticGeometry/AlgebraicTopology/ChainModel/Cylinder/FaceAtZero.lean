@@ -225,8 +225,7 @@ theorem realizes_cylinderFaceAtZeroIso (s : X.Idx) :
   have h : Prod.fst ∘ Subtype.val = Subtype.val ∘ X.cylinderFaceAtZeroIso s :=
     funext fun p ↦ (cylinderFaceAtZeroIso_apply_coe p).symm
   rw [faceVertexEmb_comp_cylinderFaceAtZeroVertexEmb]
-  exact h ▸ (OrderedTriangulation.realizes_iff (f := Prod.fst).mpr cylinder_e_symm_fst_val).comp
-    realizes_faceVertexEmb
+  exact h ▸ (OrderedTriangulation.realizes_fst _ _).comp realizes_faceVertexEmb
 
 /-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends
 the stratum `atZero t` to `t`. -/

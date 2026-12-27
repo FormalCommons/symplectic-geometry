@@ -12,8 +12,10 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.CylinderClass
 public import SymplecticGeometry.Geometry.Manifold.SmoothSingular.Period
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.ReferenceLoop
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient
+public import TauCeti.Analysis.ODE.FrameTrivialization
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Action.Basic
@@ -22,6 +24,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder.Cylinder
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Cylinder
+import SymplecticGeometry.Geometry.Manifold.Flow.LinearizedFlowAlong
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.CylinderIndex
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.CylinderTrans
@@ -82,6 +85,14 @@ is rounded before the grading is shown not to depend on the cylinder. The cylind
 `CylinderChernNumber.lean` shows that two cylinders change the index by twice the Chern
 homomorphism of the difference of their classes; this gives both that independence and the
 recapping law `grading_vadd`.
+
+The index `SymplecticGeometry.Floer.LoopCappedOrbit.frameConleyZehnderIndex` of a solution `x`
+read in a loop `ψ` of unitary frames along it can be computed from `ψ` alone: write
+`ψ t = Φ(t) ∘ Ψ t` with the linearized flow `Φ` along `x`; then it is the index of the
+propagator of the trivialized coefficient of `Ψ`
+(`LoopCappedOrbit.conleyZehnderIndex_eq_frameConleyZehnderIndex_of_isUnitaryLoopFrame`).
+This applies Tau Ceti's
+`TauCeti.SmoothTwoForm.frameConleyZehnderIndex_eq_conleyZehnderIndex_of_eq_dysonSeriesLeft`.
 
 Another choice `R'` of reference loops gives the same capped solutions up to a bijection
 `SymplecticGeometry.Floer.LoopCappedOrbit.changeReference δ`, for a class `δ` of cylinders from
@@ -185,6 +196,9 @@ the integral of `ω` over the cap (`SymplecticGeometry.CylinderClass.area_orbitC
   the period of `ω` on `h`.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.cylinderConleyZehnderIndex_eq_sub_of_mk`: two
   cylinders change the index by twice the Chern homomorphism of the difference of their classes.
+* `LoopCappedOrbit.conleyZehnderIndex_eq_frameConleyZehnderIndex_of_isUnitaryLoopFrame`:
+  the index of a solution read in a loop of unitary frames is the index of the propagator of the
+  trivialized coefficient of that loop relative to the linearized flow.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.grading_mk`: the grading computed on any smooth
   representative of the reversed capping.
 * `SymplecticGeometry.Floer.LoopCappedOrbit.grading_vadd`: a torus class `h` raises the grading by
@@ -1047,6 +1061,46 @@ theorem frameConleyZehnderIndex_def {W : Type*} [NormedAddCommGroup W] [NormedSp
           (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out)
           (hasMFDerivAt_periodicSolutionLoop_coe x) t) :=
   (rfl)
+
+omit [SigmaCompactSpace M] in
+/-- **The index of the trivialized loop of a unitary frame along an orbit.** Let `x` be a
+one-periodic solution of the Hamiltonian vector fields `X_{H_t} = ω.hamiltonianVectorField (-H_t)`
+of a symplectic form, and `ψ` a loop of unitary frames along `x`, written relative to the linearized
+flow `Φ_x(t)` of `x` as `ψ t = Φ_x(t) ∘ Ψ t`. Then the Conley–Zehnder index, for `Im ⟪·, ·⟫`, of
+any path of linear symplectic maps that agrees on `[0, 1]` with the propagator of the trivialized
+coefficient `-Ψ_t⁻¹ Ψ'_t` is the index of `x` read in the frame `ψ`. -/
+theorem conleyZehnderIndex_eq_frameConleyZehnderIndex_of_isUnitaryLoopFrame
+    {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℝ F]
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    {J : SmoothAlmostComplexStructure I M} {ψ : ℝ → F →L[ℝ] E}
+    (hψ : IsUnitaryLoopFrame ω J x.val ψ)
+    (hX₁ : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H p.1) p.2⟩ : TangentBundle I M)))
+    (hγ : ∀ u, HasMFDerivAt 𝓘(ℝ, ℝ) I x.val u
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (ω.hamiltonianVectorField (-H u) (x.val u))))
+    {A B : F →L[ℝ] F} (P : Path A B)
+    (hP : ∀ t u v, imInnerSymplecticForm F (P t u) (P t v) = imInnerSymplecticForm F u v)
+    (hPΨ : ∀ t : unitInterval, P t = dysonSeriesLeft (trivializedCoeff (fun t ↦
+      ((linearizedFlowAlong hX₁ hγ t).symm.toContinuousLinearMap ∘L ψ t : F →L[ℝ] E)) 0) t) :
+    (imInnerSymplecticForm F).conleyZehnderIndex P hP =
+      frameConleyZehnderIndex hX hω hH (imInnerSymplecticForm F) x
+        ((hψ.isSymplecticFrame.comp continuous_subtypeVal).congr fun _ ↦
+          periodicSolutionLoop_coe _ _) := by
+  set Ψ : ℝ → F →L[ℝ] E :=
+    fun t ↦ (linearizedFlowAlong hX₁ hγ t).symm.toContinuousLinearMap ∘L ψ t
+  have hΨv (t : ℝ) (v : F) : linearizedFlowAlong hX₁ hγ t (Ψ t v) = ψ t v :=
+    (linearizedFlowAlong hX₁ hγ t).apply_symm_apply (ψ t v)
+  refine Eq.trans ?_ (frameConleyZehnderIndex_def ..).symm
+  refine (SmoothTwoForm.frameConleyZehnderIndex_eq_conleyZehnderIndex_of_eq_dysonSeriesLeft _
+    (Ψ := Ψ) _ _ (fun v ↦ ?_)
+    (contDiff_linearizedFlowAlong_symm_comp hX₁ hγ (m := 1) (n := 2) le_rfl
+      (hX.of_le (by simp)) fun v ↦ (hψ.contMDiff v).of_le (by simp))
+    (fun t ↦ ContinuousLinearMap.isInvertible_equiv_comp.2 (hψ.isInvertible t))
+    (fun t v ↦ ?_) P hP fun t ↦ by rw [hPΨ, Pi.zero_def]).symm
+  · simp only [Set.Icc.coe_zero, linearizedFlowAlong_zero]
+  · refine ((hψ.isInvertible t).toContinuousLinearEquiv_apply v).trans ((hΨv t v).symm.trans ?_)
+    exact (linearizedFlowAlong_periodicSolutionLoop_coe_apply (hX.of_le ENat.LEInfty.out) x t
+      (Ψ t v)).symm
 
 omit [SigmaCompactSpace M] in
 /-- **Change of model.** Precomposing a symplectic frame along a periodic solution with a linear

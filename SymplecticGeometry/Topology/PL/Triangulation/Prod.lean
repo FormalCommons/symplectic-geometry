@@ -117,6 +117,8 @@ maps (`OrderedTriangulation.isPLMap_addCircle_sub`).
 
 ## Main results
 
+* `OrderedTriangulation.realizes_fst`, `OrderedTriangulation.realizes_snd`: the projections of a
+  product are realized by the projections of its vertices.
 * `OrderedTriangulation.isPLMap_fst`, `OrderedTriangulation.isPLMap_snd`: the projections of a
   product are piecewise linear.
 * `OrderedTriangulation.coord_prod_e_eq_marginals`: the coordinates of the two factors of a
@@ -237,6 +239,16 @@ theorem prod_e_symm_snd_val (p : M' × N') :
       Finsupp.mapDomain (fun q : s.ι ×ₗ t.ι => (ofLex q).2) ((s.prod t).e.symm p).val := by
   conv_lhs => rw [← (s.prod t).e.apply_symm_apply p]
   exact symm_prod_e_snd_val s t _
+
+/-- The first projection of the vertices realizes the first projection of `s.prod t`: the
+barycentric coordinates of `p.1` for `s` are the first marginal of those of `p`. -/
+theorem realizes_fst : (s.prod t).Realizes s (fun q : s.ι ×ₗ t.ι => (ofLex q).1) Prod.fst :=
+  realizes_iff.mpr (prod_e_symm_fst_val s t)
+
+/-- The second projection of the vertices realizes the second projection of `s.prod t`: the
+barycentric coordinates of `p.2` for `t` are the second marginal of those of `p`. -/
+theorem realizes_snd : (s.prod t).Realizes t (fun q : s.ι ×ₗ t.ι => (ofLex q).2) Prod.snd :=
+  realizes_iff.mpr (prod_e_symm_snd_val s t)
 
 /-- The first marginal on the coordinate space of `s.prod t`: it sums a vector over the second
 factor, sending `c` to `fun i => ∑ j, c (toLex (i, j))`. -/
@@ -410,11 +422,11 @@ theorem prod_e_symm_val_eq_of_marginals {x : M'} {y : N'} {c : (s.prod t).ι →
 
 /-- The first projection of a product of ordered triangulations is piecewise linear. -/
 theorem isPLMap_fst : (s.prod t).IsPLMap s Prod.fst :=
-  (realizes_iff_forall_realization.mpr (symm_prod_e_fst_val s t)).isPLMap
+  (realizes_fst s t).isPLMap
 
 /-- The second projection of a product of ordered triangulations is piecewise linear. -/
 theorem isPLMap_snd : (s.prod t).IsPLMap t Prod.snd :=
-  (realizes_iff_forall_realization.mpr (symm_prod_e_snd_val s t)).isPLMap
+  (realizes_snd s t).isPLMap
 
 end Product
 

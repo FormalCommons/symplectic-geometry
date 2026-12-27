@@ -38,8 +38,8 @@ so the solutions of the homogeneous weighted equation decay at some positive rat
 * `CylinderFrame.exists_eLpNorm_jet_le_mul_exp_atTop_of_weightedCoeff`,
   `CylinderFrame.exists_eLpNorm_jet_le_mul_exp_atBot_of_weightedCoeff`: the window `Lʳ` bounds
   on `jet ζ`.
-* `ThickenedTrajectory.IsAdmissibleWeight.exists_pos_det_shiftedLimitLoop_ne_zero`: an
-  admissible weight of rate `δ` keeps the shifted loops nondegenerate on some `[δ, δ + μ]`,
+* `IsAdmissibleWeight.exists_pos_isNondegenerateDysonSeriesLeft_shiftedLimitLoop`:
+  an admissible weight of rate `δ` keeps the shifted loops nondegenerate on some `[δ, δ + μ]`,
   `μ > 0`.
 * `ThickenedTrajectory.IsAdmissibleWeight.exists_pos_decay`: for an admissible weight, the
   solutions of the homogeneous weighted equation decay at both ends at one positive rate,
@@ -136,32 +136,26 @@ theorem tendstoUniformlyOn_weightedCoeff_atBot [FiniteDimensional ℝ F] {κ : �
 /-- If the shifted limit loops at `+∞` are nondegenerate for every shift in a set `s`, then so is
 the loop `Φ.shiftedLimitLoopAtTop δ₁ - δ₂ i` whenever `δ₁ + δ₂ ∈ s`, for `δ₂` of either sign:
 it is the shifted loop of `δ₁ + δ₂`. With `δ₂` ranging over an interval, this gives the
-nondegeneracy hypotheses of the decay statements of `Floer/ExponentialDecay/` through
-`isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero`. -/
-theorem det_shiftedLimitLoopAtTop_sub_smul_ne_zero {s : Set ℝ}
-    (hdet : ∀ δ' ∈ s, LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
+nondegeneracy hypotheses of the decay statements of `Floer/ExponentialDecay/`. -/
+theorem isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop_sub_smul {s : Set ℝ}
+    (hdet : ∀ δ' ∈ s, IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1)
     {δ₁ δ₂ : ℝ} (h : δ₁ + δ₂ ∈ s) :
-    LinearMap.det (1 - (↑(dysonSeriesLeft
+    IsNondegenerateDysonSeriesLeft
       (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ₁ t - δ₂ • Complex.I • ContinuousLinearMap.id ℝ F)
-        1) : F →ₗ[ℝ] F)) ≠ 0 := by
-  simpa only [shiftedLimitLoopAtTop_apply_sub_smul, ContinuousLinearMap.toLinearMap_sub,
-    ContinuousLinearMap.toLinearMap_one] using hdet _ h
+        1 := by
+  simpa only [shiftedLimitLoopAtTop_apply_sub_smul] using hdet _ h
 
 /-- If the shifted limit loops at `-∞` are nondegenerate for every shift in a set `s`, then so is
 the loop `Φ.shiftedLimitLoopAtBot δ₁ + δ₂ i` whenever `δ₁ + δ₂ ∈ s`, for `δ₂` of either sign:
 it is the shifted loop of `δ₁ + δ₂`. With `δ₂` ranging over an interval, this gives the
-nondegeneracy hypotheses of the decay statements of `Floer/ExponentialDecay/` through
-`isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero`. -/
-theorem det_shiftedLimitLoopAtBot_add_smul_ne_zero {s : Set ℝ}
-    (hdet : ∀ δ' ∈ s, LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
+nondegeneracy hypotheses of the decay statements of `Floer/ExponentialDecay/`. -/
+theorem isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot_add_smul {s : Set ℝ}
+    (hdet : ∀ δ' ∈ s, IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1)
     {δ₁ δ₂ : ℝ} (h : δ₁ + δ₂ ∈ s) :
-    LinearMap.det (1 - (↑(dysonSeriesLeft
+    IsNondegenerateDysonSeriesLeft
       (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ₁ t + δ₂ • Complex.I • ContinuousLinearMap.id ℝ F)
-        1) : F →ₗ[ℝ] F)) ≠ 0 := by
-  simpa only [shiftedLimitLoopAtBot_apply, add_smul, add_assoc,
-    ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one] using hdet _ h
+        1 := by
+  simpa only [shiftedLimitLoopAtBot_apply, add_smul, add_assoc] using hdet _ h
 
 /-- **Pointwise exponential decay for the weighted field at `+∞`.** Let `κ'` tend to `δ` at
 `+∞`, let `0 ≤ μ ≤ ν`, and let the shifted limit loops `Φ.shiftedLimitLoopAtTop δ'` be
@@ -170,8 +164,8 @@ nondegenerate for every `δ' ∈ [δ, δ + μ]`. If `ζ` is `C¹`, of period one
 `‖ζ z‖ ≤ C' e^{-μ s}` for `s ≥ s₀`. -/
 theorem exists_norm_le_mul_exp_atTop_of_weightedCoeff {κ : ℝ → ℝ} {δ μ ν : ℝ}
     (hκ : Tendsto (deriv κ) atTop (𝓝 δ)) (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
-    (hdet : ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
+    (hdet : ∀ δ' ∈ Icc δ (δ + μ), IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
     {s₀ K C : ℝ} (hM : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖ζ z‖ ≤ K)
     (hC : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖Φ.weightedCoeff κ z (jet ζ z)‖ ≤ C * Real.exp (-ν * z.1)) :
@@ -180,8 +174,8 @@ theorem exists_norm_le_mul_exp_atTop_of_weightedCoeff {κ : ℝ → ℝ} {δ μ 
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_norm_le_mul_exp_atTop
     (Φ.im_inner_shiftedLimitLoopAtTop_add_eq_zero δ) hμ hμν
-    (fun _ h ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2
-      (Φ.det_shiftedLimitLoopAtTop_sub_smul_ne_zero hdet ⟨by linarith [h.1], by linarith [h.2]⟩))
+    (fun _ h ↦ Φ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop_sub_smul hdet
+      ⟨by linarith [h.1], by linarith [h.2]⟩)
     (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atTop hκ) hζ hζper
     hM hC
@@ -193,8 +187,8 @@ nondegenerate for every `δ' ∈ [δ, δ + μ]`. If `ζ` is `C¹`, of period one
 `‖ζ z‖ ≤ C' e^{μ s}` for `s ≤ s₀`. -/
 theorem exists_norm_le_mul_exp_atBot_of_weightedCoeff {κ : ℝ → ℝ} {δ μ ν : ℝ}
     (hκ : Tendsto (deriv κ) atBot (𝓝 (-δ))) (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
-    (hdet : ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
+    (hdet : ∀ δ' ∈ Icc δ (δ + μ), IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
     {s₀ K C : ℝ} (hM : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ K)
     (hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖Φ.weightedCoeff κ z (jet ζ z)‖ ≤ C * Real.exp (ν * z.1)) :
@@ -203,8 +197,8 @@ theorem exists_norm_le_mul_exp_atBot_of_weightedCoeff {κ : ℝ → ℝ} {δ μ 
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_norm_le_mul_exp_atBot
     (Φ.im_inner_shiftedLimitLoopAtBot_add_eq_zero δ) hμ hμν
-    (fun _ h ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2
-      (Φ.det_shiftedLimitLoopAtBot_add_smul_ne_zero hdet ⟨by linarith [h.1], by linarith [h.2]⟩))
+    (fun _ h ↦ Φ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot_add_smul hdet
+      ⟨by linarith [h.1], by linarith [h.2]⟩)
     (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atBot hκ) hζ hζper
     hM hC
@@ -215,8 +209,8 @@ such that the `Lʳ` norm of `jet ζ` on the window `[s, s + 1] × [0, 1]` is at 
 `C_r e^{-μ s}` for every `s ≥ s₀`. -/
 theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_weightedCoeff {κ : ℝ → ℝ} {δ μ ν : ℝ}
     (hκ : Tendsto (deriv κ) atTop (𝓝 δ)) (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
-    (hdet : ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
+    (hdet : ∀ δ' ∈ Icc δ (δ + μ), IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
     {s₀ K C : ℝ} (hM : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖ζ z‖ ≤ K)
     (hC : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖Φ.weightedCoeff κ z (jet ζ z)‖ ≤ C * Real.exp (-ν * z.1))
@@ -227,8 +221,8 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_weightedCoeff {κ : ℝ → ℝ} 
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top
     (Φ.im_inner_shiftedLimitLoopAtTop_add_eq_zero δ) hμ hμν
-    (fun _ h ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2
-      (Φ.det_shiftedLimitLoopAtTop_sub_smul_ne_zero hdet ⟨by linarith [h.1], by linarith [h.2]⟩))
+    (fun _ h ↦ Φ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop_sub_smul hdet
+      ⟨by linarith [h.1], by linarith [h.2]⟩)
     (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atTop hκ) hζ hζper
     hM hC hr
@@ -239,8 +233,8 @@ such that the `Lʳ` norm of `jet ζ` on the window `[s, s + 1] × [0, 1]` is at 
 for every `s ≤ s₀ - 1`. -/
 theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_weightedCoeff {κ : ℝ → ℝ} {δ μ ν : ℝ}
     (hκ : Tendsto (deriv κ) atBot (𝓝 (-δ))) (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
-    (hdet : ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
+    (hdet : ∀ δ' ∈ Icc δ (δ + μ), IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
     {s₀ K C : ℝ} (hM : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ K)
     (hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖Φ.weightedCoeff κ z (jet ζ z)‖ ≤ C * Real.exp (ν * z.1))
@@ -251,8 +245,8 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_weightedCoeff {κ : ℝ → ℝ} 
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top
     (Φ.im_inner_shiftedLimitLoopAtBot_add_eq_zero δ) hμ hμν
-    (fun _ h ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2
-      (Φ.det_shiftedLimitLoopAtBot_add_smul_ne_zero hdet ⟨by linarith [h.1], by linarith [h.2]⟩))
+    (fun _ h ↦ Φ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot_add_smul hdet
+      ⟨by linarith [h.1], by linarith [h.2]⟩)
     (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.tendstoUniformlyOn_weightedCoeff_atBot hκ) hζ hζper
     hM hC hr
@@ -266,13 +260,14 @@ variable {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ}
 /-- **An admissible weight leaves room to decay.** For an admissible weight `κ` of rate `δ`
 there is `μ > 0` such that, on every cylinder `i`, the shifted limit loops of `Φ i` of every
 shift in `[δ, δ + μ]` are nondegenerate, at `-∞` and at `+∞`. -/
-theorem exists_pos_det_shiftedLimitLoop_ne_zero (h : IsAdmissibleWeight Φ κ δ) :
+theorem exists_pos_isNondegenerateDysonSeriesLeft_shiftedLimitLoop (h : IsAdmissibleWeight Φ κ δ) :
     ∃ μ > 0,
-      (∀ i, ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
-        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) ∧
-      (∀ i, ∀ δ' ∈ Icc δ (δ + μ), LinearMap.det ((1 - dysonSeriesLeft
-        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) := by
-  obtain ⟨μ, hμ, hbot, htop⟩ := h.exists_mem_Ioo_det_shiftedLimitLoop_ne_zero (lt_add_one δ)
+      (∀ i, ∀ δ' ∈ Icc δ (δ + μ), IsNondegenerateDysonSeriesLeft
+        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1) ∧
+      (∀ i, ∀ δ' ∈ Icc δ (δ + μ), IsNondegenerateDysonSeriesLeft
+        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1) := by
+  obtain ⟨μ, hμ, hbot, htop⟩ :=
+    h.exists_mem_Ioo_isNondegenerateDysonSeriesLeft_shiftedLimitLoop (lt_add_one δ)
   have hsub : ∀ δ' ∈ Icc δ (δ + (μ - δ)), δ' ∈ Icc 0 μ := fun δ' hδ' ↦
     ⟨h.pos.le.trans hδ'.1, by linarith [hδ'.2]⟩
   exact ⟨μ - δ, sub_pos.2 hμ.1, fun i δ' hδ' ↦ hbot i δ' (hsub δ' hδ'),
@@ -303,7 +298,7 @@ theorem exists_pos_decay (h : IsAdmissibleWeight Φ κ δ) :
         ∀ r : ℝ≥0∞, r ≠ ∞ → ∃ Cr : ℝ, ∀ s ≤ s₀ - 1,
           eLpNorm (jet ζ) r (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
             ENNReal.ofReal (Cr * Real.exp (μ * s))) := by
-  obtain ⟨μ, hμ, hbot, htop⟩ := h.exists_pos_det_shiftedLimitLoop_ne_zero
+  obtain ⟨μ, hμ, hbot, htop⟩ := h.exists_pos_isNondegenerateDysonSeriesLeft_shiftedLimitLoop
   have hκt := h.tendsto_deriv_atTop
   have hκb := h.tendsto_deriv_atBot
   refine ⟨μ, hμ, fun i ζ hζ hζper s₀ K hM h0 ↦ ?_, fun i ζ hζ hζper s₀ K hM h0 ↦ ?_⟩
