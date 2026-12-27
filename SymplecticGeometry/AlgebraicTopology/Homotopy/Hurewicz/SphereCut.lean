@@ -37,6 +37,7 @@ maps can be formed again for a second disc after cutting along a first.
   `SymplecticGeometry.sphereCutOuter_apply_coe_of_notMem_ball`,
   `SymplecticGeometry.sphereCutOuter_apply_infty`,
   `SymplecticGeometry.sphereCutDisc_apply_coe_of_norm_le_one`,
+  `SymplecticGeometry.sphereCutDisc_apply_coe_of_one_lt_norm`,
   `SymplecticGeometry.sphereCutDisc_apply_coe_of_one_le_norm`,
   `SymplecticGeometry.sphereCutDisc_apply_infty`.
 * `SymplecticGeometry.sphereCutDisc_apply_coe_div`: the disc map read through
@@ -140,13 +141,20 @@ theorem sphereCutDisc_apply_coe_of_norm_le_one {y : ℂ} (hy : ‖y‖ ≤ 1) :
       exact hx.ne hy
 
 @[simp]
+theorem sphereCutDisc_apply_coe_of_one_lt_norm {y : ℂ} (hy : 1 < ‖y‖) :
+    sphereCutDisc w z r c hr h y = c := by
+  rw [sphereCutDisc_apply, ite_eq_right]
+  rintro ⟨x, hx, hxy⟩
+  rw [coe_injective hxy, mem_ball_zero_iff] at hx
+  exact hx.not_gt hy
+
+/-- The disc map is `c` on and outside the unit circle. On the circle, `w` takes the value `c`
+at `z + r * y`. -/
+-- Not `@[simp]`: on the unit circle `sphereCutDisc_apply_coe_of_norm_le_one` applies too.
 theorem sphereCutDisc_apply_coe_of_one_le_norm {y : ℂ} (hy : 1 ≤ ‖y‖) :
     sphereCutDisc w z r c hr h y = c := by
   rcases hy.lt_or_eq with hy | hy
-  · rw [sphereCutDisc_apply, ite_eq_right]
-    rintro ⟨x, hx, hxy⟩
-    rw [coe_injective hxy, mem_ball_zero_iff] at hx
-    exact hx.not_gt hy
+  · exact sphereCutDisc_apply_coe_of_one_lt_norm _ _ hy
   · rw [sphereCutDisc_apply_coe_of_norm_le_one _ _ hy.ge]
     refine h _ ?_
     simp [Complex.norm_real, ← hy, abs_of_nonneg hr]
@@ -212,16 +220,12 @@ theorem sphereCutDisc_sphereCutOuter {hr' : 0 ≤ r'} (h' : ∀ y ∈ sphere z' 
   induction p with
   | infty => simp
   | coe y =>
-    rcases le_total ‖y‖ 1 with hy | hy
-    · rw [sphereCutDisc_apply_coe_of_norm_le_one _ _ hy,
-        sphereCutDisc_apply_coe_of_norm_le_one _ _ hy,
-        sphereCutOuter_apply_coe_of_notMem_ball]
-      refine hd.notMem_of_mem_right ?_
-      rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_real,
-        Real.norm_of_nonneg hr']
-      exact mul_le_of_le_one_right hr' hy
-    · rw [sphereCutDisc_apply_coe_of_one_le_norm _ _ hy,
-        sphereCutDisc_apply_coe_of_one_le_norm _ _ hy]
+    rcases le_or_gt ‖y‖ 1 with hy | hy
+    · have : z' + r' * y ∉ ball z r := hd.notMem_of_mem_right <| by
+        simpa [dist_eq_norm, Complex.norm_real, abs_of_nonneg hr'] using
+          mul_le_of_le_one_right hr' hy
+      simp [hy, this]
+    · simp [hy]
 
 end SymplecticGeometry
 
