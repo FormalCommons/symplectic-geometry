@@ -47,7 +47,8 @@ of `x` are read in a frame. This file defines these frames.
 * `CylinderFrame.limitFrameAtBot_eq`, `CylinderFrame.limitFrameAtTop_eq`: the limits are the
   only continuous loops to which the frame tends.
 * `CylinderFrame.finrank_real_eq`: a frame exists only when `dim_ℝ T M = 2 dim_ℂ F`; and
-  `CylinderFrame.finiteDimensional`: `F` is then finite-dimensional over `ℝ`.
+  `CylinderFrame.finiteDimensional`, `CylinderFrame.finiteDimensional_complex`: `F` is then
+  finite-dimensional over `ℝ` and over `ℂ`.
 * `CylinderFrame.contMDiff_totalSpace_mk_toEquiv_apply`: a frame is smooth into the tangent
   bundle jointly in the point and the vector.
 * `CylinderFrame.continuous_toEquiv_symm_apply`: a vector field along the cylinder that is
@@ -250,6 +251,12 @@ theorem finrank_real_eq (Φ : x.CylinderFrame i F) :
 frame is an isomorphism onto `E`. -/
 theorem finiteDimensional (Φ : x.CylinderFrame i F) : FiniteDimensional ℝ F :=
   (Φ.toEquiv 0).symm.toLinearEquiv.finiteDimensional
+
+/-- The space in which a frame is read is finite-dimensional over `ℂ`, since it is so over `ℝ`
+(`CylinderFrame.finiteDimensional`). -/
+theorem finiteDimensional_complex (Φ : x.CylinderFrame i F) : FiniteDimensional ℂ F :=
+  have := Φ.finiteDimensional
+  .of_restrictScalars_finite ℝ ℂ F
 
 /-- A frame is smooth as a map into the tangent bundle jointly in the point and the vector:
 `(z, v) ↦ (x.cylinderMap i z, Φ.toEquiv z v)` is smooth. -/

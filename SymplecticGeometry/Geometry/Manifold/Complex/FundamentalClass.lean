@@ -17,7 +17,9 @@ Complex conjugation reverses Tau Ceti's canonical homological orientation
 `Complex.conjCLE` has determinant `-1`. The file also gives a form of Tau Ceti's
 `TauCeti.comap_complexHomologicalOrientation`, which says that an open local biholomorphism of
 Riemann surfaces preserves their canonical orientations, for an open embedding between open sets
-of the two surfaces that acts as such a map.
+of the two surfaces that acts as such a map, and reads the same statement for a biholomorphism
+`φ` in local homology: the map of pairs `(M, M ∖ {x}) ⟶ (N, N ∖ {φ x})` carries one canonical
+local orientation to the other.
 
 The proof for `ℂ` compares two charts at a point `x`: the chart `OpenPartialHomeomorph.refl` and
 conjugation itself, seen as a chart. Tau Ceti's
@@ -41,6 +43,9 @@ where those have a positive one.
 * `TauCeti.comap_complexHomologicalOrientation_of_comp_eq`: an open embedding `U → V` between
   open sets of Riemann surfaces that acts as an open embedding `T` which is a `C^k` local
   biholomorphism preserves their canonical orientations.
+* `Diffeomorph.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation`: a biholomorphism
+  `φ : M → N` of Riemann surfaces carries the canonical local orientation of `M` at `x` to that
+  of `N` at `φ x`, through the map of pairs `(M, M ∖ {x}) ⟶ (N, N ∖ {φ x})`.
 * `SymplecticGeometry.complexManifoldHomologicalOrientation_eq_complexHomologicalOrientation`:
   on a Riemann surface, the library's homological orientation of a complex manifold of complex
   dimension `0 + 1` is Tau Ceti's `TauCeti.complexHomologicalOrientation`, so that Tau Ceti's
@@ -121,6 +126,34 @@ theorem comap_complexHomologicalOrientation_of_comp_eq
     comap_complexHomologicalOrientation hT hT']
 
 end TauCeti
+
+namespace Diffeomorph
+
+open TauCeti
+
+/-- A `C^k` biholomorphism `φ : M → N` of Riemann surfaces, for `k ≠ 0`, carries the canonical
+local orientation of `M` at `x` to that of `N` at `y = φ x`: the map of pairs
+`(M, M ∖ {x}) ⟶ (N, N ∖ {y})` that `φ` defines sends one to the other in `H₂`. -/
+theorem singularHomologyMap_ofSubsetMap_complexHomologicalOrientation
+    {M : Type} [TopologicalSpace M] [T2Space M] [ChartedSpace ℂ M] [IsManifold 𝓘(ℂ, ℂ) 1 M]
+    {N : Type} [TopologicalSpace N] [T2Space N] [ChartedSpace ℂ N] [IsManifold 𝓘(ℂ, ℂ) 1 N]
+    {k : WithTop ℕ∞} [NeZero k] (φ : M ≃ₘ^k⟮𝓘(ℂ, ℂ), 𝓘(ℂ, ℂ)⟯ N) {x : M} {y : N}
+    (hxy : φ x = y)
+    (hm : Set.MapsTo (TopCat.ofHom φ.toHomeomorph.toContinuousMap : TopCat.of M ⟶ TopCat.of N)
+      ({x}ᶜ : Set M) ({y}ᶜ : Set N)) :
+    TopPair.singularHomologyMap (TopPair.ofSubsetMap _ hm)
+        (ModuleCat.of ℤ (ULift.{0} ℤ)) 2 (complexHomologicalOrientation M x).val =
+      (complexHomologicalOrientation N y).val := by
+  subst hxy
+  have hj := φ.toHomeomorph.isOpenEmbedding
+  have h := congrArg Subtype.val (HomologicalOrientation.localOrientationEquiv_comap_apply
+    (complexHomologicalOrientation N) hj x)
+  rw [comap_complexHomologicalOrientation hj φ.isLocalDiffeomorph,
+    IsOpenEmbedding.coe_localOrientationEquiv, localHomologyIsoOfIsOpenEmbedding_hom,
+    localHomologyMap_def] at h
+  exact h
+
+end Diffeomorph
 
 namespace SymplecticGeometry
 

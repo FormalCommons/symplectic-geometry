@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Collar
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Basic
@@ -96,8 +96,6 @@ simplices, this is `SymplecticGeometry.MFSet.IsSaturated.exists_triangulation`: 
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.faceIso_faceIso_apply_of_eq`: the strict transitivity of the face
-  identifications of any MF-set, on points, with the indices of the faces given up to equality.
 * `SymplecticGeometry.MFSet.Triangulation.faceIso_apply_coe`: the face identifications of the
   triangulated cells map points as those of `Y` do.
 * `SymplecticGeometry.MFSet.Triangulation.faceIso_top`,
@@ -173,27 +171,6 @@ theorem triangulatedFaceIso_apply {i : Y.ι} (s : (Y.cell i).Idx) (S : (Y.cell i
     PLCell.PLTriangulation.isoToPLCell_apply]
   exact congrArg (ConcreteCategory.hom (Y.faceIso i s))
     (Subtype.ext (S.toPLCellFaceIso_apply_coe s x))
-
-/-- The strict transitivity of the face identifications of an MF-set, on points, with the indices
-of the faces given only up to equality: let `x` be a point of the face at `t` of the face at `s`
-of `Y.cell i`, `y` the point `Y.faceIso i s x` of the face at `u`, the image of `t`, and `z` the
-point `x` of the face at `w = t`. Then the identification at `u` maps `y` to the image of `z`
-under the identification at `w`, after the cast along the equality of indices. -/
-theorem faceIso_faceIso_apply_of_eq (Y : MFSet.{u}) {i : Y.ι} {s : (Y.cell i).Idx}
-    {t : ((Y.cell i).face s).Idx} (x : ((Y.cell i).face s).face t)
-    {u : (Y.cell (Y.faceIdx i s)).Idx} (hu : (Y.faceIso i s).idxIso t = u) {w : (Y.cell i).Idx}
-    (hw : t.val = w) (h : Y.faceIdx (Y.faceIdx i s) u = Y.faceIdx i w)
-    (y : (Y.cell (Y.faceIdx i s)).face u) (hy : y.val = Y.faceIso i s x.val)
-    (z : (Y.cell i).face w) (hz : z.val = x.val.val) :
-    eqToHom (congrArg Y.cell h) (Y.faceIso _ u y) = Y.faceIso i w z := by
-  subst hu hw
-  have hY := ConcreteCategory.congr_hom (Y.faceIso_faceIso i s t) x
-  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hY
-  obtain rfl : y = PLCell.Iso.face (Y.faceIso i s) t x :=
-    Subtype.ext (hy.trans (PLCell.Iso.face_apply_coe _ _ x).symm)
-  obtain rfl : z = (Y.cell i).faceFaceIso s t x :=
-    Subtype.ext (hz.trans ((Y.cell i).faceFaceIso_apply_coe s t x).symm)
-  exact hY
 
 /-- A **triangulation of an MF-set** `Y`: for each index `i`, a PL triangulation of the cell
 `Y.cell i`, and for each stratum `s` of it an equivalence of the vertices of the triangulation of
@@ -311,28 +288,14 @@ theorem faceIso_faceIso (i : Y.ι) (s : (Y.cell i).Idx) (t : ((τ.cell i).face s
   -- Read `t` and `x` in the face of `Y.cell i`, and apply the axiom of `Y` there.
   let t' : ((Y.cell i).face s).Idx := ⟨t.val, t.property⟩
   let x' : ((Y.cell i).face s).face t' := ⟨⟨x.val.val, x.val.property⟩, x.property⟩
-  have hY := ConcreteCategory.congr_hom (Y.faceIso_faceIso i s t') x'
-  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hY
   have hu : PLCell.Iso.idxIso (Y.faceIso i s) t' = PLCell.Iso.idxIso (τ.faceIso i s) t := by
     rw [faceIso_idxIso_apply]
     exact congrArg _ (Subtype.ext
       (PLCell.PLTriangulation.toPLCellFaceIso_idxIso_apply_coe _ _ t).symm)
-  -- The stratum `(τ.faceIso i s).idxIso t` enters the types, so it is generalized before the
-  -- comparison with `hY`.
-  have key : ∀ (u : (Y.cell (Y.faceIdx i s)).Idx) (_ : PLCell.Iso.idxIso (Y.faceIso i s) t' = u)
-      (h : Y.faceIdx (Y.faceIdx i s) u = Y.faceIdx i t.val) (y : (τ.cell (Y.faceIdx i s)).face u),
-      (y.val : Y.cell (Y.faceIdx i s)) = Y.faceIso i s x'.val →
-      (eqToHom (congrArg τ.cell h) (τ.faceIso _ u y) : Y.cell (Y.faceIdx i t.val)) =
-        Y.faceIso i t'.val ((Y.cell i).faceFaceIso s t' x') := by
-    rintro u rfl h y hy
-    rw [← hY, τ.eqToHom_cell_apply h, faceIso_apply_coe]
-    congr 2
-    exact Subtype.ext (hy.trans (PLCell.Iso.face_apply_coe _ _ x').symm)
-  refine (key _ hu (τ.faceIdx_faceIdx i s t) (PLCell.Iso.face (τ.faceIso i s) t x) ?_).trans ?_
+  rw [τ.eqToHom_cell_apply (τ.faceIdx_faceIdx i s t), faceIso_apply_coe, faceIso_apply_coe]
+  refine Y.faceIso_faceIso_apply_of_eq x' hu rfl (τ.faceIdx_faceIdx i s t) _ ?_ _ ?_
   · rw [PLCell.Iso.face_apply_coe, faceIso_apply_coe]
-  · rw [faceIso_apply_coe]
-    exact congrArg _ (Subtype.ext (((Y.cell i).faceFaceIso_apply_coe s t' x').trans
-      ((τ.cell i).faceFaceIso_apply_coe s t x).symm))
+  · exact (τ.cell i).faceFaceIso_apply_coe s t x
 
 /-! ### The face axioms for the cylinders of the face identifications
 
