@@ -46,9 +46,9 @@ for the boundary map of `T`.
 states the same reading without a collar, for any open `U` of `T` containing `x`: the linear
 map `Λ → (orientationSheaf k ∂T _)_x` is then `t`, followed by
 `SymplecticGeometry.orientationSheafBoundaryMap` of `T` on sections over `U` and by the germ at
-`x`. It takes a collar inside `U` (`SymplecticGeometry.exists_isCollar_boundary_of_mem_nhds`) and
-compares the two readings by
-`orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom`.
+`x`. Its proof starts as the collar form's does, and then identifies the germ at `x` followed by
+`SymplecticGeometry.orientationSheafStalkIso` with the boundary map followed by the germ, by
+`SymplecticGeometry.germ_orientationSheafStalkIso_hom`.
 
 ## References
 
@@ -223,9 +223,9 @@ under the map of local homology induced by `φ` of the class in `H_n(S, S ∖ x;
 `Λ → (orientationSheaf k ∂T _)_x` given by `t`, then `orientationSheafBoundaryMap` of `T` on
 sections over `U`, then the germ at `x`.
 
-This is `orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap` with a collar
-inside `U` (`exists_isCollar_boundary_of_mem_nhds`), read through
-`orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom`. -/
+No collar is needed: the stalk lemma
+`stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMap` ends in
+`orientationSheafStalkIso`, which `germ_orientationSheafStalkIso_hom` reads on germs. -/
 theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap'
     (hn : Module.finrank ℝ E = n + 1)
     (h : IsNormalCoordinate (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
@@ -288,20 +288,22 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
               ((Opens.map (TopCat.ofHom
                 (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary T)))).obj U)
               x hxU).hom)) := by
-  obtain ⟨D, c, hzD, hc, hDB, hD, hcI, hσU, -⟩ :=
-    exists_isCollar_boundary_of_mem_nhds hf hn (M := T)
-      (x : (f.halfSpaceModelWithCorners hf).boundary T) (U.isOpen.mem_nhds hxU)
-  refine (orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap k hf hn h hb
-    x s hc hDB hcI hD U hσU t hs).trans ?_
-  refine congrArg _ (congrArg _ (congrArg _ (congrArg ModuleCat.Hom.hom (whisker_eq t ?_))))
-  refine (cancel_mono ((orientationSheafStalkLocalHomologyIso k
-    ((f.halfSpaceModelWithCorners hf).boundary T) (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) x).hom ≫
-    eqToHom (congrArg (localHomology (ModuleCat.of k k) _)
-      (Module.Dual.finrank_ker_eq_of_ne_zero
-        (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn)))).1 ?_
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-  exact (orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom
-    k T hf hn hc hDB hcI ⟨_, hzD⟩ hD U hσU).symm
+  let := h.chartedSpace
+  let := hb.chartedSpace
+  refine (congrArg (orientationSheafStalkLocalHomologyIso k
+    ((f'.halfSpaceModelWithCorners hf').boundary C) (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+    (h.boundarySliceHomeomorph x)).hom.hom
+    (stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMap k hf hn h hb x
+      s)).trans ?_
+  refine (ConcreteCategory.comp_apply _ _ _).symm.trans ((ConcreteCategory.congr_hom
+    (orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom k
+      (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) h.boundarySliceHomeomorph.toContinuousMap
+      h.boundarySliceHomeomorph.isHomeomorph x) _).trans
+    ((ConcreteCategory.comp_apply _ _ _).trans ?_))
+  refine congrArg _ (congrArg _ (congrArg _ (congrArg ModuleCat.Hom.hom ?_)))
+  refine ((whisker_eq _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm).trans
+    ((eq_whisker hs _).trans ((Category.assoc _ _ _).trans ?_))
+  exact whisker_eq t (germ_orientationSheafStalkIso_hom k T hf hn U _ hxU)
 
 end IsNormalCoordinate
 
