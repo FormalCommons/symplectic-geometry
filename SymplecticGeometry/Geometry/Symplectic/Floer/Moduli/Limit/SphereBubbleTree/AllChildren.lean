@@ -173,10 +173,11 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
     let S' : Option {k // k ∉ s} → BubbleLevelTree 0 := fun i ↦ i.elim R fun k ↦ S k
     let V' : ∀ i, (S' i).ι → OnePoint ℂ → M :=
       fun i ↦ @Option.rec _ (fun i ↦ (S' i).ι → OnePoint ℂ → M) U (fun k ↦ V k) i
-    obtain ⟨R', U', hroot', hUA', hstab', hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum S'
-      (V := V') (L.w₀ ∞) (fun i ↦ by cases i with | none => exact hUA | some k => exact hV k)
-      (fun i ↦ by cases i with | none => exact hUinf | some k => exact hvinf k k.property)
-      (fun i ↦ by cases i with | none => exact hex | some k => exact hVS k)
+    obtain ⟨R', U', ⟨hUA', hroot', hstab'⟩, hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum S'
+      (V := V') (L.w₀ ∞) fun i ↦ by
+        cases i with
+        | none => exact ⟨hUA, hUinf, hex⟩
+        | some k => exact ⟨hV k, hvinf k k.property, hVS k⟩
     have hreg' (X : R'.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧
         IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
           (σ.J L.b₀) (U' X) := by
@@ -202,9 +203,9 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
       rw [← Finset.sum_add_sum_compl s, ← add_assoc, ← hTsum.sum_eq f hf, hU0.sum_eq f hf,
         zero_add]
     by_cases hne : Nonempty {k // k ∉ s}
-    · obtain ⟨R', U', hroot', hUA', hstab', hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum
-        (fun k : {k // k ∉ s} ↦ S k) (V := fun k ↦ V k) (L.w₀ ∞) (fun k ↦ hV k)
-        (fun k ↦ hvinf k k.property) (fun k ↦ hVS k)
+    · obtain ⟨R', U', ⟨hUA', hroot', hstab'⟩, hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum
+        (fun k : {k // k ∉ s} ↦ S k) (V := fun k ↦ V k) (L.w₀ ∞)
+        fun k ↦ ⟨hV k, hvinf k k.property, hVS k⟩
       have hreg' (X : R'.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧
           IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
             (σ.J L.b₀) (U' X) := by

@@ -343,8 +343,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         ((hw j).comp_tendsto hχ') rfl hz (Q := Q) hQ
         (D := fun a {B : Type} [AddCommMonoid B] φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
         (fun a ↦ (hS a).imp (fun ⟨R, U, h1, h2, h3, h4, h5, h7⟩ ↦
-          ⟨R, U, h1, h2, h3, fun X ↦ ⟨h4 X, h5 X⟩, h7⟩) id) with
-      ⟨R, U, hUA, hUr, hUS, hUQ, hUsum⟩ | h0
+          ⟨R, U, ⟨h1, h2, h3⟩, fun X ↦ ⟨h4 X, h5 X⟩, h7⟩) id) with
+      ⟨R, U, ⟨hUA, hUr, hUS⟩, hUQ, hUsum⟩ | h0
     · refine .inl ⟨R, U, hUA, hUr, hUS, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2, ?_,
         hasSphereSum_iff.2 fun φ hφ ↦ (hUsum.sum_eq φ hφ).trans
           (Finset.sum_coe_sort A fun a ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))⟩
