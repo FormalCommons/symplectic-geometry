@@ -12,9 +12,9 @@ public import SymplecticGeometry.Topology.Homotopy.Equiconnecting
 # Spheres that stay near a point
 
 The cutting lemma `SymplecticGeometry.sphericalClass_eq_sphereCutOuterFinset_add_sum` needs a
-sphere that is constant on a circle. This file collects what makes a sphere constant on a circle,
-or trivial, when it only stays close to a point, closeness being read through an equiconnecting
-map `l` of `X` on a neighbourhood `W` of the diagonal (Tau Ceti's `TauCeti.IsEquiconnecting`).
+sphere that is constant on a circle. This file is about spheres that only stay close to a point,
+closeness being read through an equiconnecting map `l` of `X` on a neighbourhood `W` of the
+diagonal (Tau Ceti's `TauCeti.IsEquiconnecting`). Such a sphere has spherical class `0`.
 
 ## Main results
 
