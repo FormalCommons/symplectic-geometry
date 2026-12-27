@@ -144,8 +144,6 @@ The construction has two steps.
 * `SymplecticGeometry.NegGradientBoxChart.ReadsFlowOn`: a map on the product of the two factors
   reads the negative gradient flow forward on the box of a given radius, along the orbits that
   stay in it; it does so in every smaller box (`NegGradientBoxChart.ReadsFlowOn.mono`).
-* `SymplecticGeometry.nonempty_negGradientBoxChart`: a `C³` function has a box chart at each of
-  its nondegenerate critical points.
 
 ## Implementation notes
 
@@ -379,7 +377,7 @@ the extended chart at `c`, such that for some radii `ρ, r > 0` and `‖z‖ ≤
 `q.symm z` stays in `q.symm '' closedBall 0 r` exactly when `z` lies in the range of `P`, and its
 backward orbit exactly when `P z = 0`. The constants and the radii are not part of the data. Such
 charts exist at every nondegenerate critical point of a `C³` function
-(`nonempty_negGradientBoxChart`). -/
+(`exists_negGradientBoxChart_readsInvariantSets`). -/
 @[ext]
 structure NegGradientBoxChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (c : M) where
   /-- The chart derivative of `-∇f` at `c`. -/
@@ -637,22 +635,31 @@ theorem eq_zero_of_read_eq_read_mk_zero
   congrArg Prod.snd <| B.injOn_read hs ⟨hy, hw⟩
     (Prod.mk_zero_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hz)) h
 
+/-- **Small boxes lie in every neighbourhood of `0`**: for a neighbourhood `s` of `0` in the
+model space and every small `δ > 0`, the map `B.addL`, `x ↦ x.1 + x.2`, maps the box
+`‖x.1‖, ‖x.2‖ ≤ δ` of `B.stable × B.unstable` into `s`, for the norms that a `RiemannianBundle`
+instance gives the stable and unstable spaces. -/
+theorem eventually_mapsTo_addL [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    {s : Set E} (hs : s ∈ 𝓝 0) :
+    ∀ᶠ δ in 𝓝[>] (0 : ℝ),
+      MapsTo B.addL (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) s := by
+  obtain ⟨r, hr, hrt⟩ := Metric.mem_nhds_iff.1
+    (B.addL.continuous.continuousAt.preimage_mem_nhds (by rwa [map_zero]))
+  filter_upwards [Ioo_mem_nhdsGT hr] with δ hδ x hx
+  refine hrt (mem_ball_zero_iff.2 ?_)
+  rw [Prod.norm_def]
+  exact (max_le (mem_closedBall_zero_iff.1 hx.1) (mem_closedBall_zero_iff.1 hx.2)).trans_lt hδ.2
+
 /-- **Small boxes lie in the target of a box chart**: for every small `δ > 0`, the map `B.addL`,
 `x ↦ x.1 + x.2`, maps the box `‖x.1‖, ‖x.2‖ ≤ δ` of `B.stable × B.unstable` into the target of
 the chart `B.q`, for the norms that a `RiemannianBundle` instance gives the stable and unstable
 spaces. -/
 theorem eventually_addL_mem_target [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] :
     ∀ᶠ δ in 𝓝[>] (0 : ℝ),
-      MapsTo B.addL (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) B.q.target := by
-  have h0 : B.addL 0 ∈ B.q.target := by
-    rw [map_zero, ← B.apply_self]
+      MapsTo B.addL (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) B.q.target :=
+  B.eventually_mapsTo_addL <| B.q.open_target.mem_nhds <| by
+    rw [← B.apply_self]
     exact B.q.map_source B.mem_source
-  obtain ⟨r, hr, hrt⟩ := Metric.mem_nhds_iff.1
-    (B.addL.continuous.continuousAt.preimage_mem_nhds (B.q.open_target.mem_nhds h0))
-  filter_upwards [Ioo_mem_nhdsGT hr] with δ hδ x hx
-  refine hrt (mem_ball_zero_iff.2 ?_)
-  rw [Prod.norm_def]
-  exact (max_le (mem_closedBall_zero_iff.1 hx.1) (mem_closedBall_zero_iff.1 hx.2)).trans_lt hδ.2
 
 /-- The reading `tangentSpaceCastModel` of the stable subspace of a box chart is the range of its
 projection `P`. -/
@@ -1415,25 +1422,6 @@ theorem UnstableSetOnFactor.fst_eq_zero {r : ℝ} (h : B.UnstableSetOnFactor r)
 end RiemannianBundle
 
 end NegGradientBoxChart
-
-/-- **Box charts exist.** A `C³` function `f` has a box chart, for the negative gradient flow of
-any smooth metric `g`, at each of its nondegenerate critical points. -/
-theorem nonempty_negGradientBoxChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {c : M}
-    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) :
-    Nonempty (NegGradientBoxChart g hf c) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  let A : E →L[ℝ] E :=
-    LinearMap.toContinuousLinearMap (vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c)
-  have hA : (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c :=
-    LinearMap.coe_toContinuousLinearMap _
-  obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
-    hc.exists_projection_exponential_bounds_neg_mgradient g hA
-  obtain ⟨q, hq, hcq, hqc, hqd, ρ, hρ, r, hρr, -, hPq⟩ :=
-    exists_mem_maximalAtlas_negGradientFlow_mem_iff g hf (n := 2) (by norm_num) hf₃ hc hA hP hAP
-      hα hs hu
-  exact ⟨⟨A, P, q, hA, hP, hAP, ⟨K, α, hα, hs, hu⟩, hq, hcq, hqc, hqd,
-    ⟨ρ, hρ, r, hρ.trans_le hρr, fun z hz ↦ ⟨(hPq z hz).1, (hPq z hz).2.1⟩⟩⟩⟩
 
 end SymplecticGeometry
 
