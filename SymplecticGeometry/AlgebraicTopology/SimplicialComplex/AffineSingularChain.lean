@@ -80,9 +80,10 @@ realization with the closed simplex of the cell (`realizationTopHomeomorphFace`)
   to that of the image cell.
 * `TauCeti.affineSingularChainMap`: the chain map from ordered simplicial chains to singular
   chains of the realization, with its value on a multiple of a single cell
-  (`TauCeti.affineSingularChainMap_f_single`), and its compatibility with moving chains to an
-  equal degree (`TauCeti.XIsoOfEq_affineSingularChainLinearMap`). Its target is the chain
-  complex of the singular simplicial set of `|K|`, which is `singularChains` by
+  (`TauCeti.affineSingularChainMap_f_single`), and its compatibility, followed by the singular
+  chains of a continuous map, with moving chains to an equal degree
+  (`TauCeti.XIsoOfEq_hom_singularChains_map_affineSingularChainLinearMap`). Its target is the
+  chain complex of the singular simplicial set of `|K|`, which is `singularChains` by
   `TauCeti.singularChains_obj` (in
   `SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex`).
 * `TauCeti.singularChains_map_realizationMap_affineSingularChainLinearMap`: the realization of a
@@ -257,20 +258,20 @@ theorem affineSingularChainLinearMap_single {n : ℕ} (c : RealizationCell K n) 
     smul_eq_mul, mul_one]
 
 variable {K R} in
-/-- Moving the affine singular chain of an ordered chain to an equal degree, by the isomorphism
-`HomologicalComplex.XIsoOfEq` of the singular chain complex, is taking the affine singular chain
-of the ordered chain moved to that degree by `LinearEquiv.cast`. -/
-theorem XIsoOfEq_affineSingularChainLinearMap {m n : ℕ} (h : m = n)
+/-- Moving to an equal degree, by the isomorphism `HomologicalComplex.XIsoOfEq` of the singular
+chain complex of a space `Y`, the image under a map `g : |K| ⟶ Y` of the affine singular chain of
+an ordered chain gives the image under `g` of the affine singular chain of the ordered chain moved
+to that degree by `LinearEquiv.cast`. -/
+theorem XIsoOfEq_hom_singularChains_map_affineSingularChainLinearMap {Y : TopCat.{u}}
+    (g : TopCat.of (Realization K) ⟶ Y) {m n : ℕ} (h : m = n)
     (y : OrderedSimplicialChain K R m) :
-    (((singularChains R).obj (TopCat.of (Realization K))).XIsoOfEq h).hom.hom
-        (affineSingularChainLinearMap K R m y) =
-      affineSingularChainLinearMap K R n
-        (LinearEquiv.cast (R := R) (M := OrderedSimplicialChain K R) h y) := by
+    (((singularChains R).obj Y).XIsoOfEq h).hom.hom
+        ((((singularChains R).map g).f m).hom (affineSingularChainLinearMap K R m y)) =
+      (((singularChains R).map g).f n).hom (affineSingularChainLinearMap K R n
+        (LinearEquiv.cast (R := R) (M := OrderedSimplicialChain K R) h y)) := by
   subst h
-  rw [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, LinearEquiv.cast_refl_apply]
-  -- `ModuleCat.hom_id` cannot be rewritten here: the affine chain lives in the chain complex of
-  -- the singular simplicial set, which is `singularChains` only by `TauCeti.singularChains_obj`.
-  exact ModuleCat.id_apply _ _
+  rw [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ModuleCat.hom_id, LinearMap.id_apply,
+    LinearEquiv.cast_refl_apply]
 
 /-- The affine singular chains commute with the boundaries: the singular boundary of the affine
 chain of an ordered chain is the affine chain of its ordered boundary. -/

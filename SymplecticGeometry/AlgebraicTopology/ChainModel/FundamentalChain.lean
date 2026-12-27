@@ -311,14 +311,9 @@ theorem d_fundamentalSingularChain {s : X.Idx} {n : ℕ} (hn : X.dim s = n + 1)
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   rw [fundamentalSingularChain_apply, toSingularChain_apply, mapRange_cast, ModuleCat.comp_apply]
   simp only [OrderedTriangulation.singularChainMap_f_eqToHom_apply]
-  -- The degree move commutes with the map of singular chains of the triangulation
-  -- homeomorphism, and on affine singular chains it is the move of ordered chains.
-  have hnat := congrArg ModuleCat.Hom.hom (HomologicalComplex.XIsoOfEq_hom_naturality
-    ((singularChains (ULift.{u} ℤ)).map (TopCat.ofHom X.triangulation.e.toContinuousMap))
-    t.prop.2)
-  rw [ModuleCat.hom_comp, ModuleCat.hom_comp] at hnat
-  refine Eq.trans ?_ (LinearMap.congr_fun hnat _).symm
-  exact congrArg _ (XIsoOfEq_affineSingularChainLinearMap t.prop.2 _).symm
+  -- Moving to an equal degree after the triangulation homeomorphism is moving the ordered
+  -- chain.
+  exact (XIsoOfEq_hom_singularChains_map_affineSingularChainLinearMap _ t.prop.2 _).symm
 
 /-! ### The fundamental singular chain as a relative cycle of the closed stratum -/
 

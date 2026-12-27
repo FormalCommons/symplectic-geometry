@@ -133,23 +133,14 @@ theorem fundamentalSingularChain_subdivision_simplex (n : ℕ) :
         (((TopCat.toSSet.obj (simplexModel.{u} n)).ιChainComplex
           (R := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (idSimplex n)).hom 1) := by
   have h : (simplex.{u} n).subdivision.dim ⊤ = n := (subdivision_dim _ ⊤).trans simplex_dim_top
-  -- The degree move commutes with the maps of singular chains of the triangulation
-  -- homeomorphism and of `subdivisionSimplexHomeomorphToTop`.
-  have hnat := congrArg ModuleCat.Hom.hom (HomologicalComplex.XIsoOfEq_hom_naturality
-    ((singularChains (ULift.{u} ℤ)).map
-        (TopCat.ofHom (simplex.{u} n).subdivision.triangulation.e.toContinuousMap) ≫
-      (singularChains (ULift.{u} ℤ)).map
-        (TopCat.ofHom (subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap)) h)
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ModuleCat.hom_comp,
-    ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_comp] at hnat
+  -- Moving to the degree `n` after both homeomorphisms is moving the ordered chain.
+  have hg := XIsoOfEq_hom_singularChains_map_affineSingularChainLinearMap (R := ULift.{u} ℤ)
+    (TopCat.ofHom (simplex.{u} n).subdivision.triangulation.e.toContinuousMap ≫
+      TopCat.ofHom (subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap) h
+  simp only [Functor.map_comp, HomologicalComplex.comp_f, ModuleCat.hom_comp,
+    LinearMap.coe_comp] at hg
   rw [fundamentalSingularChain_apply]
-  refine (LinearMap.congr_fun hnat _).trans ?_
-  -- On affine singular chains the degree move is the move of ordered chains.
-  refine (congrArg (fun v ↦ (((singularChains (ULift.{u} ℤ)).map
-      (TopCat.ofHom (subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap)).f n).hom
-      ((((singularChains (ULift.{u} ℤ)).map
-        (TopCat.ofHom (simplex.{u} n).subdivision.triangulation.e.toContinuousMap)).f n).hom v))
-    (XIsoOfEq_affineSingularChainLinearMap h _)).trans ?_
+  refine (hg _).trans ?_
   rw [← mapRange_cast]
   exact chainComplexMap_affineSingularChainLinearMap _
     ((toFinsetFinsupp_cast h _).trans (toFinsetFinsupp_subdivision_fundamentalChain n))

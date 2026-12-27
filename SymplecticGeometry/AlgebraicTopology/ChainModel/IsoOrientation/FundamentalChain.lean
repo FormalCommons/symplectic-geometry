@@ -139,13 +139,9 @@ theorem singularChains_map_fundamentalSingularChain {s : X.Idx} {t : Y.Idx}
   rw [singularChains_map_realizationMap_affineSingularChainLinearMap _ _
       fun c hc ↦ hsupp c (Finsupp.support_mapRange hc),
     map_mapRange, hchain, mapRange_cast]
-  -- The degree move commutes with the map of singular chains of the triangulation
-  -- homeomorphism of `Y`, and on affine singular chains it is the move of ordered chains.
-  have hnat := congrArg ModuleCat.Hom.hom (HomologicalComplex.XIsoOfEq_hom_naturality
-    ((singularChains (ULift.{u} ℤ)).map (TopCat.ofHom Y.triangulation.e.toContinuousMap)) ht)
-  rw [ModuleCat.hom_comp, ModuleCat.hom_comp] at hnat
-  refine Eq.trans ?_ (LinearMap.congr_fun hnat _).symm
-  exact congrArg _ (XIsoOfEq_affineSingularChainLinearMap ht _).symm
+  -- Moving to an equal degree after the triangulation homeomorphism of `Y` is moving the
+  -- ordered chain.
+  exact (XIsoOfEq_hom_singularChains_map_affineSingularChainLinearMap _ ht _).symm
 
 end Iso
 
