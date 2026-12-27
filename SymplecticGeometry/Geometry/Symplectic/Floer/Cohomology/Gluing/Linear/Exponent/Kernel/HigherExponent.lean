@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
 import SymplecticGeometry.Analysis.Normed.Operator.Prod.OpNormComp
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetKernel
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetLp
