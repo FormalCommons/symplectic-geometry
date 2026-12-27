@@ -19,11 +19,11 @@ source (Mathlib's `OpenPartialHomeomorph.isOpenEmbedding_restrict`). Indexing th
 open sets lets a construction that is made over each open set on which `f` is an open embedding
 be glued along it.
 
-The restriction `s.restrictPreimage f : f ⁻¹' s → s` of a local homeomorphism to the preimage of
-any set `s ⊆ Y` is a local homeomorphism (`IsLocalHomeomorph.restrictPreimage`), by Tau Ceti's
-`IsLocalHomeomorph.of_isEmbedding_of_range_eq`; `s` need not be open. More generally, the
-restriction `s → t` of a local homeomorphism that maps `s` into `t` is one when `s` contains the
-whole preimage of `t` (`IsLocalHomeomorph.mapsToRestrict`).
+The restriction `s → t` of a local homeomorphism that maps `s` into `t` is a local homeomorphism
+when `s` contains the whole preimage of `t` (`IsLocalHomeomorph.mapsToRestrict`), by Tau Ceti's
+`IsLocalHomeomorph.of_isEmbedding_of_range_eq`; neither set need be open. As a corollary, the
+restriction `s.restrictPreimage f : f ⁻¹' s → s` to the preimage of any set `s ⊆ Y` is a local
+homeomorphism (`IsLocalHomeomorph.restrictPreimage`).
 -/
 
 public section
@@ -41,13 +41,6 @@ theorem isOpenCover_isOpenEmbedding_comp_val (hf : IsLocalHomeomorph f) :
   obtain ⟨e, hx, rfl⟩ := hf x
   exact Opens.mem_iSup.2 ⟨⟨⟨e.source, e.open_source⟩, e.isOpenEmbedding_restrict⟩, hx⟩
 
-/-- The restriction `f ⁻¹' s → s` of a local homeomorphism `f : X → Y` to the preimage of a set
-`s ⊆ Y` is a local homeomorphism. -/
-protected theorem restrictPreimage (hf : IsLocalHomeomorph f) (s : Set Y) :
-    IsLocalHomeomorph (s.restrictPreimage f) :=
-  hf.of_isEmbedding_of_range_eq IsEmbedding.subtypeVal IsEmbedding.subtypeVal rfl <| by
-    rw [Subtype.range_val, Subtype.range_val]
-
 /-- The restriction `s → t` of a local homeomorphism `f : X → Y` that maps `s` into `t` is a
 local homeomorphism when `s` contains the whole preimage of `t`. -/
 theorem mapsToRestrict (hf : IsLocalHomeomorph f) {s : Set X} {t : Set Y} (h : Set.MapsTo f s t)
@@ -55,6 +48,12 @@ theorem mapsToRestrict (hf : IsLocalHomeomorph f) {s : Set X} {t : Set Y} (h : S
   hf.of_isEmbedding_of_range_eq IsEmbedding.subtypeVal IsEmbedding.subtypeVal rfl <| by
     rw [Subtype.range_val, Subtype.range_val]
     exact h.subset_preimage.antisymm hs
+
+/-- The restriction `f ⁻¹' s → s` of a local homeomorphism `f : X → Y` to the preimage of a set
+`s ⊆ Y` is a local homeomorphism. -/
+protected theorem restrictPreimage (hf : IsLocalHomeomorph f) (s : Set Y) :
+    IsLocalHomeomorph (s.restrictPreimage f) :=
+  hf.mapsToRestrict (Set.mapsTo_preimage f s) subset_rfl
 
 end IsLocalHomeomorph
 

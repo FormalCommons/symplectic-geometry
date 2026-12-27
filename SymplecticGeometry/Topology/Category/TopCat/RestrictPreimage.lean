@@ -12,16 +12,13 @@ public import SymplecticGeometry.Topology.ContinuousMap.Basic
 # Restriction of morphisms of `TopCat` to subsets
 
 A morphism `f : Y ⟶ X` of `TopCat` that maps a subset `B` of `Y` into a subset `A` of `X`
-restricts to a morphism `TopCat.restrictOfSubsetPreimage f h : TopCat.of B ⟶ TopCat.of A`: Mathlib's
-`ContinuousMap.restrictPreimage` after the inclusion of `B` into `f ⁻¹' A`. Followed by the
-inclusion of `A`, it is the inclusion of `B` followed by `f`. The restriction of the identity is
-the inclusion `ContinuousMap.inclusion`, restrictions compose along composites of maps, and they
-commute with inclusions of subsets on both sides. The inclusion of a subset, as a morphism of
-`TopCat`, is injective (`TopCat.injective_ofHom_subtypeVal`) and inducing
-(`TopCat.isInducing_ofHom_subtypeVal`). For a continuous map `f` that maps `s` into `t`, its
-restriction `ContinuousMap.restrictMapsTo`, followed by the inclusion of `t`, is the inclusion of
-`s` followed by `f`, as morphisms of `TopCat`
-(`TopCat.ofHom_restrictMapsTo_comp_ofHom_subtypeVal`).
+restricts to a morphism `TopCat.restrictOfSubsetPreimage f h : TopCat.of B ⟶ TopCat.of A`, the
+restriction `ContinuousMap.restrictMapsTo` of `f` (`TopCat.restrictOfSubsetPreimage_def`).
+Followed by the inclusion of `A`, it is the inclusion of `B` followed by `f`. The restriction of
+the identity is the inclusion `ContinuousMap.inclusion`, restrictions compose along composites
+of maps, and they commute with inclusions of subsets on both sides. The inclusion of a subset,
+as a morphism of `TopCat`, is injective (`TopCat.injective_ofHom_subtypeVal`) and inducing
+(`TopCat.isInducing_ofHom_subtypeVal`).
 -/
 
 public section
@@ -44,24 +41,28 @@ lemma isInducing_ofHom_subtypeVal {Y : Type u} [TopologicalSpace Y] (A : Set Y) 
     Topology.IsInducing (ofHom (ContinuousMap.subtypeVal A)) :=
   Topology.IsInducing.subtypeVal
 
-/-- For a continuous map `f` that maps `s` into `t`, its restriction
-`ContinuousMap.restrictMapsTo` from `s` to `t`, followed by the inclusion of `t`, is the inclusion
-of `s` followed by `f`, as morphisms of `TopCat`. -/
-@[reassoc]
-lemma ofHom_restrictMapsTo_comp_ofHom_subtypeVal {X Y : Type u} [TopologicalSpace X]
-    [TopologicalSpace Y] (f : C(X, Y)) {s : Set X} {t : Set Y} (h : Set.MapsTo f s t) :
-    ofHom (f.restrictMapsTo h) ≫ ofHom (ContinuousMap.subtypeVal t) =
-      ofHom (ContinuousMap.subtypeVal s) ≫ ofHom f := by
-  rw [← ofHom_comp, ← ofHom_comp, ContinuousMap.subtypeVal_comp_restrictMapsTo]
-
 variable {X Y : TopCat.{u}}
 
 /-- The restriction of a morphism `f : Y ⟶ X` to a subset `B` of `Y` that `f` maps into a
-subset `A` of `X`, as a morphism from `B` to `A`: Mathlib's `ContinuousMap.restrictPreimage`
-after the inclusion of `B` into the preimage of `A`. -/
+subset `A` of `X`, as a morphism from `B` to `A`: the restriction
+`ContinuousMap.restrictMapsTo` of `f`. -/
 @[expose] def restrictOfSubsetPreimage (f : Y ⟶ X) {A : Set X} {B : Set Y}
     (h : B ⊆ f ⁻¹' A) : TopCat.of ↥B ⟶ TopCat.of ↥A :=
-  ofHom ((f.hom.restrictPreimage A).comp (ContinuousMap.inclusion h))
+  ofHom (f.hom.restrictMapsTo (Set.mapsTo_iff_subset_preimage.2 h))
+
+/-- The restriction of `f` is `ContinuousMap.restrictMapsTo` of its underlying continuous map. -/
+lemma restrictOfSubsetPreimage_def (f : Y ⟶ X) {A : Set X} {B : Set Y} (h : B ⊆ f ⁻¹' A) :
+    restrictOfSubsetPreimage f h =
+      ofHom (f.hom.restrictMapsTo (Set.mapsTo_iff_subset_preimage.2 h)) :=
+  (rfl)
+
+/-- The restriction of a continuous map `f`, as a morphism of `TopCat`, is
+`ContinuousMap.restrictMapsTo` of `f`. -/
+lemma restrictOfSubsetPreimage_ofHom {X' Y' : Type u} [TopologicalSpace X'] [TopologicalSpace Y']
+    (f : C(Y', X')) {A : Set X'} {B : Set Y'} (h : B ⊆ f ⁻¹' A) :
+    restrictOfSubsetPreimage (ofHom f) h =
+      ofHom (f.restrictMapsTo (Set.mapsTo_iff_subset_preimage.2 h)) :=
+  (rfl)
 
 /-- The restriction of `f` sends a point of `B` to its image under `f`. -/
 -- The map is read in `C(B, A)` rather than `C(↑(TopCat.of B), ↑(TopCat.of A))`: `simp`
