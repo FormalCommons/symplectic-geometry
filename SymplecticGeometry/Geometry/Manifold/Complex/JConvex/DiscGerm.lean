@@ -152,7 +152,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_dCLiouvilleField_eq
   obtain ⟨φ₁, hφ₁W, hφ₁D⟩ := hι.exists_eq_comp_and_mvfderiv_toEndomorphism_eq_zero hD
     hιJ (hAo.preimage hιc) hhU hC.isClosed.isOpen_compl hKW
   have hφ₁C (y : M) (hy : y ∈ C) : (φ₁ : M → ℝ) =ᶠ[𝓝 y] φ₀ :=
-    (hφ₁W y (not_not.2 hy)).trans (hhA y (hCA hy))
+    (hφ₁W y (notMem_compl_iff.2 hy)).trans (hhA y (hCA hy))
   -- Step 3: local corrections at the points of the compact `K' = D \ ι⁻¹' (interior C)`.
   set K' : Set F := D \ ι ⁻¹' interior C
   have hK' : IsCompact K' := hD.diff (isOpen_interior.preimage hιc)
