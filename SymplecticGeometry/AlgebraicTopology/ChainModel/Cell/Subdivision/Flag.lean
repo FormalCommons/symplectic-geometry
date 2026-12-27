@@ -42,9 +42,6 @@ vertices of `σ` (`SymplecticGeometry.PLCell.flagVertex_val`). So the flag simpl
 order, is the simplex of the barycentric subdivision of `σ` that Tau Ceti's
 `TauCeti.singularSubdivisionX` attaches to `π`.
 
-`SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Simplex` reads these results
-off for the top simplex of the standard simplex (`SymplecticGeometry.PLCell.simplexFlag`).
-
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.flagVertex hσ hσc π k`: the vertex of the subdivision at the

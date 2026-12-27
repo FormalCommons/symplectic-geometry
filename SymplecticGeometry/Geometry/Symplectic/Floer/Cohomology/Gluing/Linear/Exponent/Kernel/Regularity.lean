@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
-import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetKernel
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetInhomogeneous
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
 import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.WeightedDecay
@@ -38,8 +38,9 @@ and so also lies in the kernel of the same operator on `H¹ = W^{1,2}`.
 
 The weighted coefficient field is smooth (`CylinderFrame.contDiff_weightedCoeff`) with
 principal part `∂ₛ + i ∂ₜ`, so `ξ` is smooth and solves the equation at every point
-(`TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_eq_zero`,
-`TauCeti.CylinderSobolev.apply_jet_continuousValue_eq_zero_of_jetOperator_eq_zero`). It is
+(`TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_ae_eq`,
+`TauCeti.CylinderSobolev.apply_jet_continuousValue_eq_of_jetOperator_ae_eq`, with right-hand side
+zero). It is
 bounded, being a bounded continuous function (the Sobolev embedding `W^{1,r} ⊂ C⁰_b`, `r > 2`), so
 the decay estimates of `Sobolev/WeightedDecay.lean` for the homogeneous equation, at the rate
 `μ > 0` that the admissible weight leaves free (`IsAdmissibleWeight.exists_pos_decay`), bound
@@ -98,10 +99,10 @@ theorem contDiff_continuousValue_of_weightedOperatorL_eq_zero
     {ζ : W1p F r} (hζ : Φ.weightedOperatorL κ r ζ = 0) :
     ContDiff ℝ (⊤ : ℕ∞) (continuousValue r ζ) := by
   have := Φ.finiteDimensional_complex
-  exact contDiff_continuousValue_of_jetOperator_eq_zero hr hrt (by norm_num)
+  exact contDiff_continuousValue_of_jetOperator_ae_eq (g := 0) hr hrt (by norm_num)
     ((Φ.contDiff_weightedCoeff hκ).clm_comp contDiff_const) (Φ.weightedCoeff_add_one κ)
-    (Φ.weightedCoeff_apply_zero_fst κ) (Φ.memLp_weightedCoeff hκC) ζ
-    (Φ.weightedOperatorL_apply κ r ζ ▸ hζ)
+    (Φ.weightedCoeff_apply_zero_fst κ) (Φ.memLp_weightedCoeff hκC) contDiff_const
+    (fun _ _ ↦ rfl) ζ ((Φ.weightedOperatorL_apply κ r ζ ▸ hζ) ▸ Lp.coeFn_zero _ _ _)
 
 /-- **Kernel elements of the weighted operator on `W^{1,r}` solve the equation pointwise.** Under
 the hypotheses of `contDiff_continuousValue_of_weightedOperatorL_eq_zero`, the jet of the
@@ -112,10 +113,10 @@ theorem weightedCoeff_jet_continuousValue_eq_zero
     {ζ : W1p F r} (hζ : Φ.weightedOperatorL κ r ζ = 0) (z : ℝ × ℝ) :
     Φ.weightedCoeff κ z (jet (continuousValue r ζ) z) = 0 := by
   have := Φ.finiteDimensional_complex
-  exact apply_jet_continuousValue_eq_zero_of_jetOperator_eq_zero hr hrt (ℓ := ⊤) (by norm_num)
+  exact apply_jet_continuousValue_eq_of_jetOperator_ae_eq (g := 0) hr hrt (ℓ := ⊤) (by norm_num)
     ((Φ.contDiff_weightedCoeff hκ).clm_comp contDiff_const) (Φ.weightedCoeff_add_one κ)
-    (Φ.weightedCoeff_apply_zero_fst κ) (Φ.memLp_weightedCoeff hκC) ζ
-    (Φ.weightedOperatorL_apply κ r ζ ▸ hζ) z
+    (Φ.weightedCoeff_apply_zero_fst κ) (Φ.memLp_weightedCoeff hκC) contDiff_const
+    (fun _ _ ↦ rfl) ζ ((Φ.weightedOperatorL_apply κ r ζ ▸ hζ) ▸ Lp.coeFn_zero _ _ _) z
 
 end CylinderFrame
 
