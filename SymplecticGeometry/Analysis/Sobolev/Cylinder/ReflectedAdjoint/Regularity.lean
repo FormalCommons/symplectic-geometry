@@ -5,14 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint
+public import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint.Basic
 public import TauCeti.Analysis.Sobolev.Cylinder
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnnihilatorRepresentative
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Bounded
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
-import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjointEquation
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint.Equation
 
 /-!
 # Regularity of square-integrable annihilators on the cylinder
@@ -58,9 +58,6 @@ public section
 open Complex MeasureTheory Set TauCeti
 open ContinuousLinearMap (inl)
 open TauCeti.StripSobolev (jet stripMeasure)
-open TauCeti.CylinderSobolev (testSection reflectedAdjointCoeff reflectedAdjointCoeff_apply
-  continuous_reflectedAdjointCoeff
-  exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero)
 open scoped NNReal
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
@@ -99,7 +96,7 @@ theorem exists_contDiff_bounded_reflectedAdjointCoeff_eq_zero_ae_eq
   have hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t) := fun s t ↦ hper₀ (-s) t
   have hζ₂ : MemLp ζ 2 stripMeasure :=
     (hη.ae_eq hηη₀).comp_measurePreserving StripSobolev.measurePreserving_neg_fst_strip
-  obtain ⟨C, hC⟩ := CylinderSobolev.exists_norm_le_of_memLp_of_jetCoeff_eq_zero
+  obtain ⟨C, hC⟩ := exists_norm_le_of_memLp_of_jetCoeff_eq_zero
     (continuous_reflectedAdjointCoeff hac) (reflectedAdjointCoeff_apply a)
     (fun z hz ↦ (LinearIsometryEquiv.norm_map _ _).trans_le
       (hBK _ (by simpa using hz))) hζ hζper hζ₂ fun z _ ↦ heq z

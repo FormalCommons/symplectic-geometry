@@ -9,7 +9,7 @@ public import SymplecticGeometry.Analysis.ODE.ReturnMap
 public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Stationary
 public import TauCeti.Analysis.Sobolev.Cylinder
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
-import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjointRegularity
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint.Regularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.PointwiseBound
 
 /-!
