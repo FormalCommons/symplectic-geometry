@@ -51,6 +51,9 @@ depend only on the barycentric supports.
 * `SymplecticGeometry.PLCell.Iso.cylinder_id`, `SymplecticGeometry.PLCell.Iso.cylinder_comp`,
   `SymplecticGeometry.PLCell.Iso.inv_cylinder`: the cylinder of the identity is the identity,
   that of a composite is the composite of the cylinders, and that of an inverse is the inverse.
+* `SymplecticGeometry.PLCell.Iso.cylinder_congr`: the cylinder of an isomorphism does not depend
+  on the equivalence of vertices that realizes it.
+* `SymplecticGeometry.PLCell.Iso.cylinder_eqToHom`: the cylinder of `eqToHom h` is `eqToHom`.
 
 ## References
 
@@ -286,6 +289,25 @@ example (p : Y.cylinder) : (inv (cylinder f e he) p).1 = inv f p.1 := by simp
 example (p : Y.cylinder) : (inv (cylinder f e he) p).2 = p.2 := by simp
 
 end Cylinder
+
+/-- The cylinder of an isomorphism of cells depends only on the isomorphism, and not on the
+equivalence of vertices that realizes it. (That equivalence is unique,
+`SymplecticGeometry.PLCell.Iso.vertexMap_unique`, but the cylinder does not need this.) -/
+theorem cylinder_congr {f g : X ⟶ Y} (h : f = g) (e : X.triangulation.ι ≃ Y.triangulation.ι)
+    (he : X.triangulation.Realizes Y.triangulation e f)
+    (e' : X.triangulation.ι ≃ Y.triangulation.ι)
+    (he' : X.triangulation.Realizes Y.triangulation e' g) :
+    cylinder f e he = cylinder g e' he' :=
+  ConcreteCategory.hom_ext _ _ fun p => by rw [cylinder_apply, cylinder_apply, h]
+
+/-- The cylinder of the isomorphism `eqToHom h` of cells given by an equality `h : X = Y`,
+realized by the cast of vertices along `h`, is the isomorphism `eqToHom` of the cylinders. -/
+theorem cylinder_eqToHom (h : X = Y) :
+    cylinder (eqToHom h) (Equiv.cast (congrArg (fun Z : PLCell.{u} => Z.triangulation.ι) h))
+        (by subst h; rw [eqToHom_refl, hom_id]; exact OrderedTriangulation.realizes_id _) =
+      eqToHom (congrArg PLCell.cylinder h) := by
+  subst h
+  exact (cylinder_congr rfl _ _ _ _).trans (cylinder_id X)
 
 end Iso
 

@@ -276,7 +276,7 @@ theorem contDiff_toEquiv_symm_apply {n : WithTop ℕ∞} (hn : n ≤ (⊤ : ℕ�
 coordinate readings in the trivialization of the tangent bundle at `x.u` of the point `z`. -/
 theorem differentiableAt_sectionCoord_fst (v : F) (z : ℝ × ℝ) :
     DifferentiableAt ℝ (sectionCoord ℝ (F := E) (V := TangentSpace I)
-      (fun s ↦ x.u (x.domain.cylinderPoint i (s, z.2))) (fun s ↦ Φ (s, z.2) v)
+      (fun s ↦ x.cylinderMap i (s, z.2)) (fun s ↦ Φ (s, z.2) v)
       (x.u (x.domain.cylinderPoint i z))) z.1 := by
   have h := ((Φ.contMDiff v).comp
     (contDiff_id.prodMk (contDiff_const (c := z.2))).contMDiff).mdifferentiableAt (x := z.1)
@@ -288,7 +288,7 @@ theorem differentiableAt_sectionCoord_fst (v : F) (z : ℝ × ℝ) :
 coordinate readings in the trivialization of the tangent bundle at `x.u` of the point `z`. -/
 theorem differentiableAt_sectionCoord_snd (v : F) (z : ℝ × ℝ) :
     DifferentiableAt ℝ (sectionCoord ℝ (F := E) (V := TangentSpace I)
-      (fun t ↦ x.u (x.domain.cylinderPoint i (z.1, t))) (fun t ↦ Φ (z.1, t) v)
+      (fun t ↦ x.cylinderMap i (z.1, t)) (fun t ↦ Φ (z.1, t) v)
       (x.u (x.domain.cylinderPoint i z))) z.2 := by
   have h := ((Φ.contMDiff v).comp
     ((contDiff_const (c := z.1)).prodMk contDiff_id).contMDiff).mdifferentiableAt (x := z.2)

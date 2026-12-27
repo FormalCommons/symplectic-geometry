@@ -76,7 +76,7 @@ theorem continuous_floerLinearization (Φ : x.CylinderFrame i F)
       (⟨x.u (x.domain.cylinderPoint i z),
         ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (fun w ↦ Φ w a) z⟩ :
+          (x.cylinderMap i) (fun w ↦ Φ w a) z⟩ :
         TangentBundle I M) :=
   (Φ.contMDiff_floerLinearization (k := 0) cov a).continuous
 

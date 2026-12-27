@@ -218,11 +218,11 @@ theorem cylinderMarkL_add_one (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)
     (i : Fin (x.domain.length + 1)) (s t : ℝ) :
     x.cylinderMarkL w i (s, t + 1) = x.cylinderMarkL w i (s, t) := by
   refine ContinuousLinearMap.ext fun P ↦ ?_
-  have hy : x.u (x.domain.cylinderPoint i (s, t + 1)) = x.u (x.domain.cylinderPoint i (s, t)) :=
-    x.cylinderMap_add_one i s t
-  rw [cylinderMarkL_apply, cylinderMarkL_apply]
+  have hy := x.cylinderMap_add_one i s t
+  rw [cylinderMarkL_apply, cylinderMarkL_apply, ← x.cylinderMap_apply i (s, t + 1),
+    ← x.cylinderMap_apply i (s, t)]
   simp only [TrajectoryDomain.segmentCylinderTerm_add_one]
-  generalize x.u (x.domain.cylinderPoint i (s, t + 1)) = y at hy ⊢
+  generalize x.cylinderMap i (s, t + 1) = y at hy ⊢
   subst hy
   rfl
 

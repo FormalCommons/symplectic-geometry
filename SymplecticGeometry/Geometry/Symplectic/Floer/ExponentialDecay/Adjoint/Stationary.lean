@@ -5,14 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint
+public import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
 
 /-!
 # The reflected adjoint of a stationary field and its limits at the ends
 
 The reflected adjoint `TauCeti.CylinderSobolev.reflectedAdjointCoeff a` of a coefficient field
-`a` on jets of maps `ℝ × ℝ → F` (`SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint`)
+`a` on jets of maps `ℝ × ℝ → F`
+(`SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint.Basic`)
 is the field of the formal adjoint of the operator of `a`, conjugated by the reflection
 `(s, t) ↦ (-s, t)`. This file treats the stationary fields of Floer theory: the stationary
 operator `∂ₛ + i ∂ₜ - i S_t` of a loop `S` that is infinitesimally symplectic for `Im ⟪·, ·⟫`

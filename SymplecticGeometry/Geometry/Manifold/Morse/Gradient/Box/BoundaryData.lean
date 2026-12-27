@@ -5,13 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.BoundaryData
 public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Algebra.Order.Archimedean.Basic
-import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.BoundaryData
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
-import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # The boundary estimate in a box chart of the negative gradient flow
@@ -90,34 +89,19 @@ variable {g} [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 `θ`, from the time `T₀` on, if the following holds for every map `Ψ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` that
 reads the negative gradient flow `φ` forward on that box (`NegGradientBoxChart.ReadsFlowOn`),
 that is, with `φ t (B.read y) = B.read (Ψ t y)` for `t ≥ 0` and every `y` whose orbit under `Ψ`
-stays in the box over `[0, t]`: for every `t ≥ T₀` and all points `y`, `y'` of the box whose
-orbits under `Ψ` stay in the box over `[0, t]`,
-`‖y.2 - y'.2‖ + ‖(Ψ t y).1 - (Ψ t y').1‖ ≤ θ (‖y.1 - y'.1‖ + ‖(Ψ t y).2 - (Ψ t y').2‖)`.
+stays in the box over `[0, t]`: `Ψ` has the equal-time boundary estimate on the box of radius
+`ρ` with factor `θ` from the time `T₀` on (`SymplecticGeometry.HasEqualTimeBoxEstimate`).
 
 The factors `Eₛ = B.stable` and `Eᵤ = B.unstable` are normed by the `RiemannianBundle` instance.
 -/
 def HasEqualTimeEstimate (ρ θ T₀ : ℝ) : Prop :=
   ∀ Ψ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
-    B.ReadsFlowOn ρ Ψ →
-    ∀ t ≥ T₀,
-      ∀ y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ,
-      ∀ y' ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ,
-      (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
-      (∀ u ∈ Icc 0 t, Ψ u y' ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
-        ‖y.2 - y'.2‖ + ‖(Ψ t y).1 - (Ψ t y').1‖ ≤
-          θ * (‖y.1 - y'.1‖ + ‖(Ψ t y).2 - (Ψ t y').2‖)
+    B.ReadsFlowOn ρ Ψ → HasEqualTimeBoxEstimate Ψ ρ θ T₀
 
 theorem hasEqualTimeEstimate_def {ρ θ T₀ : ℝ} :
     B.HasEqualTimeEstimate ρ θ T₀ ↔
       ∀ Ψ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
-        B.ReadsFlowOn ρ Ψ →
-        ∀ t ≥ T₀,
-          ∀ y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ,
-          ∀ y' ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ,
-          (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
-          (∀ u ∈ Icc 0 t, Ψ u y' ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
-            ‖y.2 - y'.2‖ + ‖(Ψ t y).1 - (Ψ t y').1‖ ≤
-              θ * (‖y.1 - y'.1‖ + ‖(Ψ t y).2 - (Ψ t y').2‖) :=
+        B.ReadsFlowOn ρ Ψ → HasEqualTimeBoxEstimate Ψ ρ θ T₀ :=
   Iff.rfl
 
 variable {B}
@@ -125,9 +109,7 @@ variable {B}
 /-- The equal-time boundary estimate still holds with a larger factor and from a later time on. -/
 theorem HasEqualTimeEstimate.mono {ρ θ θ' T₀ T₁ : ℝ} (h : B.HasEqualTimeEstimate ρ θ T₀)
     (hθ : θ ≤ θ') (hT : T₀ ≤ T₁) : B.HasEqualTimeEstimate ρ θ' T₁ :=
-  (hasEqualTimeEstimate_def B).2 fun Ψ hΨ t ht y hy y' hy' hyt hy't ↦
-    ((hasEqualTimeEstimate_def B).1 h Ψ hΨ t (hT.trans ht) y hy y' hy' hyt hy't).trans
-      (mul_le_mul_of_nonneg_right hθ (by positivity))
+  (hasEqualTimeEstimate_def B).2 fun Ψ hΨ ↦ ((hasEqualTimeEstimate_def B).1 h Ψ hΨ).mono hθ hT
 
 end HasEqualTimeEstimate
 
@@ -149,9 +131,10 @@ Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` that reads `φ` on ev
   `B.addL (Φ t x) = q (φ t (B.read x))`;
 * on every small box, `Φ` is a flow forward and backward in time (`SymplecticGeometry.IsBoxFlow`);
 
-and there is `δ₀ > 0` such that for every `θ > 0` there is `T₀` with the following property for
-every `δ ∈ (0, δ₀]`: for every `t ≥ T₀` and all points `p`, `q` of the box of radius `δ` whose
-orbit segments under `Φ` over `[0, t]` stay in that box,
+and there is `δ₀ > 0` such that for every `θ > 0` there is `T₀` such that for every
+`δ ∈ (0, δ₀]`, `Φ` has the equal-time boundary estimate on the box of radius `δ` with factor
+`θ` from the time `T₀` on (`SymplecticGeometry.HasEqualTimeBoxEstimate`): for every `t ≥ T₀`
+and all points `p`, `q` of that box whose orbit segments under `Φ` over `[0, t]` stay in it,
 `‖p.2 - q.2‖ + ‖(Φ t p).1 - (Φ t q).1‖ ≤ θ (‖p.1 - q.1‖ + ‖(Φ t p).2 - (Φ t q).2‖)`. By the
 second clause, these are the box coordinates of the points `φ t (B.read p)` and
 `φ t (B.read q)` of `M`. -/
@@ -171,13 +154,8 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le_comp_negGradientFlow
         negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
           B.addL (Φ t x) = B.q (negGradientFlow g hf t (B.read x))) ∧
       (∀ᶠ δ in 𝓝[>] 0, IsBoxFlow Φ δ) ∧
-      ∃ δ₀ > 0, ∀ θ : ℝ≥0, 0 < θ → ∃ T₀ : ℝ, ∀ δ ∈ Ioc 0 δ₀, ∀ t ≥ T₀,
-        ∀ p ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-        ∀ q ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-        (∀ u ∈ Icc 0 t, Φ u p ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
-        (∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
-          ‖p.2 - q.2‖ + ‖(Φ t p).1 - (Φ t q).1‖ ≤
-            θ * (‖p.1 - q.1‖ + ‖(Φ t p).2 - (Φ t q).2‖) := by
+      ∃ δ₀ > 0, ∀ θ : ℝ≥0, 0 < θ → ∃ T₀ : ℝ, ∀ δ ∈ Ioc 0 δ₀,
+        HasEqualTimeBoxEstimate Φ δ θ T₀ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨Φ, hread₁, hread, hflow, hfwd, hbwd⟩ :=
     exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc hind hind' B
@@ -191,12 +169,7 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le_comp_negGradientFlow
   obtain ⟨T₀, hT₀⟩ := exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le hΦ.toIsBoxLocalFlow
     hΦs.flowConeEstimates hΦ₁ hk hm hmL hkL hΨs.flowConeEstimates hΨ₁ hk' hm' hmL' hkL'
     (one_le_mul_of_one_le_of_one_le hL hL') hθ
-  -- An orbit segment in a box of radius `δ ≤ δ₀` stays in the box of radius `δ₀`.
-  refine ⟨T₀, fun δ hδ t ht p hp q hq hpt hqt ↦ ?_⟩
-  have hsub : closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ ⊆
-      closedBall (0 : B.stable) δ₀ ×ˢ closedBall (0 : B.unstable) δ₀ :=
-    closedBall_prod_closedBall_subset_of_le hδ.2
-  exact hT₀ t ht p (hsub hp) q (hsub hq) (fun u hu ↦ hsub (hpt u hu)) fun u hu ↦ hsub (hqt u hu)
+  exact ⟨T₀, fun δ hδ ↦ hT₀.anti hδ.2⟩
 
 variable {g} in
 /-- **The equal-time boundary estimate for any map that reads the flow in a box.** Let `c` be a
@@ -234,9 +207,10 @@ theorem NegGradientBoxChart.exists_hasEqualTimeEstimate
   refine ⟨min δ₀ δ₁, lt_min hδ₀ hδ₁, fun θ hθ ↦ ?_⟩
   obtain ⟨T₀, hT₀⟩ := hest θ hθ
   refine ⟨max T₀ 0, fun δ hδ ↦
-    (B.hasEqualTimeEstimate_def).2 fun Ψ hΨ t ht p hp q hq hpt hqt ↦ ?_⟩
+    (B.hasEqualTimeEstimate_def).2 fun Ψ hΨ ↦
+      hasEqualTimeBoxEstimate_def.2 fun t ht p hp q hq hpt hqt ↦ ?_⟩
   obtain ⟨⟨hδ₁, hδΦ⟩, hδt⟩ := hsub ⟨hδ.1, hδ.2.trans (min_le_right _ _)⟩
-  have hδT := hT₀ δ ⟨hδ.1, hδ.2.trans (min_le_left _ _)⟩
+  have hδT := hasEqualTimeBoxEstimate_def.1 (hT₀ δ ⟨hδ.1, hδ.2.trans (min_le_left _ _)⟩)
   -- Along an orbit of `Ψ` that stays in the box, `Φ` agrees with `Ψ`.
   have key : ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
       (∀ u ∈ Icc 0 t, Ψ u x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
@@ -339,7 +313,8 @@ theorem norm_readUnstable_sub_add_norm_readStable_sub_le {ρ θ T₀ t : ℝ}
     B.readStable_read (hread (h₂ 0 h0)), B.readUnstable_read (hread (h₂ 0 h0)),
     B.readStable_read (hread (hG₁' t htt)), B.readUnstable_read (hread (hG₁' t htt)),
     B.readStable_read (hread (hG₂ t htt)), B.readUnstable_read (hread (hG₂ t htt))]
-  exact (B.hasEqualTimeEstimate_def.1 hest) (fun u y ↦ Φ u (G y)) hΨ t hT _ (h₁ 0 h0) _ (h₂ 0 h0)
+  exact hasEqualTimeBoxEstimate_def.1
+    (B.hasEqualTimeEstimate_def.1 hest (fun u y ↦ Φ u (G y)) hΨ) t hT _ (h₁ 0 h0) _ (h₂ 0 h0)
     hG₁' hG₂
 
 end NegGradientBoxChart

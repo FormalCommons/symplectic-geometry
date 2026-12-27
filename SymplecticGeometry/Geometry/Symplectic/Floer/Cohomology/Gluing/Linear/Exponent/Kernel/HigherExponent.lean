@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
+import SymplecticGeometry.Analysis.Normed.Operator.Prod.OpNormComp
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetKernel
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetLp
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
@@ -103,8 +104,7 @@ theorem exists_mem_W1p_of_weightedOperatorL_eq_zero
   obtain ⟨K, hK⟩ := Φ.exists_norm_weightedCoeff_le hκC
   have hK₁ (z : ℝ × ℝ) :
       ‖(Φ.weightedCoeff κ z).comp (ContinuousLinearMap.inl ℝ F (F × F))‖ ≤ K :=
-    (ContinuousLinearMap.opNorm_comp_le _ _).trans <| (mul_le_of_le_one_right (norm_nonneg _)
-      (ContinuousLinearMap.norm_inl_le_one ℝ F (F × F))).trans (hK z)
+    (ContinuousLinearMap.opNorm_comp_inl_le _).trans (hK z)
   have hM (z : ℝ × ℝ) (v : F × F × F) : Φ.weightedCoeff κ z v =
       v.2.1 + Complex.I • v.2.2 + (Φ.weightedCoeff κ z).comp (ContinuousLinearMap.inl ℝ F (F × F))
         v.1 := by
