@@ -458,7 +458,7 @@ theorem subdivisionVertexEquiv_subdivisionVertexEquiv (v : X.subdivision.triangu
 theorem subdivisionRank_subdivisionVertexEquiv (v : X.subdivision.triangulation.ι) :
     Y.subdivisionRank (subdivisionVertexEquiv f e he v) = X.subdivisionRank v := by
   rw [subdivisionRank_def, subdivisionRank_def, subdivisionVertexEquiv_subdivisionVertexEquiv,
-    faceOrderIso_apply_val, Finset.card_map]
+    card_faceOrderIso_apply_val]
 
 /-- In coordinates, the equivalence `subdivisionVertexEquiv f e he` is the linear map
 `LinearEquiv.funCongrLeft` along `e`: the barycenter of a face `σ` goes to that of `e '' σ`. -/
