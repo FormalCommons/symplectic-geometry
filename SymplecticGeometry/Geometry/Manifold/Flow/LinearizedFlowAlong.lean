@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Basic
+public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Linearized
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
-import TauCeti.Geometry.Manifold.Flow.Periodic
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.MFDeriv
 
 /-!
@@ -48,6 +48,9 @@ bundle, with the isomorphisms `Φ(t)`.
   the linearized flow over one more period is the linearized flow composed with the derivative of
   the return map. It is Tau Ceti's
   `TauCeti.mfderiv_timeDependentFlowOf_add_period_apply_of_isFixedPt` read along the solution.
+* `TauCeti.linearizedFlowAlong_periodicSolutionLoop_coe_apply`: the linearized flow along the loop
+  `TauCeti.periodicSolutionLoop γ` of a periodic solution, read on the real line, is the
+  linearized flow along `γ`.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -144,6 +147,18 @@ theorem linearizedFlowAlong_add_period_apply {T : ℝ} (hper : Periodic X T) (h�
   rw [e] at h
   exact (linearizedFlowAlong_apply hX hγ (t + T) v).trans
     (h.trans (linearizedFlowAlong_apply hX hγ t _).symm)
+
+/-- **The linearized flow along the loop of a periodic solution.** The loop
+`periodicSolutionLoop γ` of a `T`-periodic solution `γ`, read on the real line, is `γ`, so the
+linearized flows along the two curves send a vector `v` at their common starting point to the same
+vector. -/
+theorem linearizedFlowAlong_periodicSolutionLoop_coe_apply {T : ℝ} (γ : periodicSolutions X T)
+    (t : ℝ) (v : TangentSpace I (periodicSolutionLoop γ (0 : ℝ))) :
+    (linearizedFlowAlong hX (hasMFDerivAt_periodicSolutionLoop_coe γ) t v : E) =
+      linearizedFlowAlong hX (mem_periodicSolutions.1 γ.property).1 t v :=
+  (linearizedFlowAlong_apply hX _ t v).trans
+    ((congrArg (fun y : M ↦ (mfderiv I I (timeDependentFlowOf X 0 t) y v : E))
+      (periodicSolutionLoop_coe γ 0)).trans (linearizedFlowAlong_apply hX _ t v).symm)
 
 end TauCeti
 
