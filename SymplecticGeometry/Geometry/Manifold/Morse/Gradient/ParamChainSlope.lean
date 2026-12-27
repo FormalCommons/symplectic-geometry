@@ -196,13 +196,8 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
         (∀ τ ∈ Icc 0 τ₃, ∀ p ∈ A, ∀ v ∈ closedBall z ε',
           ∃ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
             ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂, ν τ p s u = v) ∧
-        ∀ {S₁ : ℝ≥0}, L' ≤ S₁ → FlowBoxEstimates (D.Φ (k + 1)) r' S₁ →
-        ∀ {κ ε : ℝ≥0} {L : (D.B (k + 1)).unstable ≃L[ℝ] (D.B (k + 1)).unstable},
-          SlabBoxEstimates (D.Φ (k + 1) 1) r' κ ε L → κ < 1 →
-        ∀ {μ : ℝ≥0}, 1 < μ →
-          μ + ε * (1 + S₁) ≤
-            ‖(L.symm : (D.B (k + 1)).unstable →L[ℝ] (D.B (k + 1)).unstable)‖₊⁻¹ →
-          κ * S₁ + ε ≤ μ * S₁ →
+        ∀ {S₁ κ θ ε : ℝ≥0} {L : (D.B (k + 1)).unstable ≃L[ℝ] (D.B (k + 1)).unstable}, L' ≤ S₁ →
+          FlowSlabEstimates (D.Φ (k + 1)) r' S₁ κ θ ε L →
         ∃ T₁ : ℝ, 0 ≤ T₁ ∧
         ∃ h₁ : ℝ × X × V.comap (LinearMap.inl ℝ _ _) → ℝ → (D.B (k + 1)).unstable →
           (D.B (k + 1)).stable,
