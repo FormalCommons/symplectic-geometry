@@ -536,6 +536,7 @@ theorem pullback_neg_apply (J : ContMDiffComplexStructure I n F V) (f : K)
 
 /-- The continuous complex structure underlying the pull-back `J.pullback f hf` is the pull-back
 along `f` of the continuous complex structure underlying `J`. -/
+@[simp]
 theorem toContinuousComplexStructure_pullback (J : ContMDiffComplexStructure I n F V) (f : K)
     (hf : ContMDiff I' I n f) :
     (J.pullback f hf).toContinuousComplexStructure = J.toContinuousComplexStructure.pullback f :=
