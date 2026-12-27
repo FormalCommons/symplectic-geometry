@@ -206,6 +206,13 @@ theorem coe_toEquiv (z : ℝ × ℝ) : (Φ.toEquiv z : F →L[ℝ] E) = Φ z :=
 theorem toEquiv_apply (z : ℝ × ℝ) (v : F) : Φ.toEquiv z v = Φ z v :=
   (Φ.isInvertible z).toContinuousLinearEquiv_apply v
 
+/-- The value of a frame as an equivalence carries multiplication by `Complex.I` to the almost
+complex structure of the flow line of the cylinder. -/
+theorem toEquiv_apply_I_smul (z : ℝ × ℝ) (v : F) : Φ.toEquiv z (Complex.I • v) =
+    σ.J ((x.flowLine i).curve z.1) (x.cylinderMap i z) (Φ.toEquiv z v) := by
+  rw [toEquiv_apply, toEquiv_apply]
+  exact Φ.apply_I_smul z v
+
 /-- The value of a frame as a continuous linear equivalence has period one in `t`. -/
 @[simp]
 theorem toEquiv_add_one (s t : ℝ) : Φ.toEquiv (s, t + 1) = Φ.toEquiv (s, t) :=
