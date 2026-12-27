@@ -736,12 +736,13 @@ except `GluingChart.lean`.
   (Moduli (Option L)) (curveSmoothLocus L)`.
 - `Smooth/Remark.lean`: `remarkBase`, `remarkMove` (decision 16), their
   smoothness off the nodes and continuity through them.
-- `Smooth/Plumbing/Branch.lean`: the branch matrices of decision 16,
+- `Smooth/Plumbing/Branch.lean`: for the branch matrices of decision 16,
   `Z e * !![0, τ f; 1, 0] * adjugate (Z e.rev)` for matrices `Z e` of
   Möbius coordinates at the branches, the transition matrices and the
-  vectors of the marks computed with them, polynomial in the parameters,
-  and the rank-one statement at `τ f = 0`; `plumbingMatrix` is the case of
-  affine coordinates centred at the flag points.
+  vectors of the marks computed with them, polynomial in the parameters.
+  The branch matrices themselves, the rank-one statement at `τ f = 0`,
+  and `plumbingMatrix` as the case of affine coordinates centred at the
+  flag points are in `Smooth/Plumbing/Matrix.lean`.
 - `Smooth/Reglue.lean`: `reglueBase`, `reglueMove` (decision 16), their
   continuity in all parameters, their smoothness in the marks and the
   point on the plumbed domain off the nodes that stay, the plumbing
