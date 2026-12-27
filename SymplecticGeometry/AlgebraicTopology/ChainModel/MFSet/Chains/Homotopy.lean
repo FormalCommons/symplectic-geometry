@@ -151,6 +151,7 @@ simplicial MF-set, from the pushforward along the inclusion `triangulationCylind
 of the cylinder MF-set to the pushforward along the inclusion `triangulationCylinderι₀` of the
 end `0`. From degree `n` to degree `n + 1` it is `(-1) ^ n` times the prism map
 `SymplecticGeometry.MFSet.intChainsPrism`. -/
+-- The end `1` is written out with its universe, which keeps `u` the first universe parameter.
 def intChainComplexPrismHomotopy :
     Homotopy (intChainComplexPushforward X
         (triangulationCylinderι₁ simplicialTriangulation.{u} isOrdered_simplicialTriangulation))
@@ -192,6 +193,7 @@ variable (X R) in
 of the standard simplicial MF-set, from the pushforward along `triangulationCylinderι₁` to the
 pushforward along `triangulationCylinderι₀`: the base change of
 `SymplecticGeometry.MFSet.intChainComplexPrismHomotopy`, its image under `ModuleCat.baseChange`. -/
+-- The end `1` is written out with its universe, which keeps `u` the first universe parameter.
 def chainsPrismHomotopy :
     Homotopy (chainsPushforward X R
         (triangulationCylinderι₁ simplicialTriangulation.{u} isOrdered_simplicialTriangulation))
