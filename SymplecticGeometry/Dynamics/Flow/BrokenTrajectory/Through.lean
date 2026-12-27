@@ -34,10 +34,13 @@ broken trajectory follows a trajectory from `x s` to `x (s + 1)` all the way bet
 
 The record is the concatenation, as in `Flow.brokenTrajectorySpaceConcat`, of the records of the
 `k + 1` unbroken trajectories through the `z s`, written at once rather than by iterating the
-concatenation. For the flow of an adapted pseudo-gradient, Tau Ceti's
-`TauCeti.IsAdaptedPseudoGradient.levelPoint` is the point where an orbit crosses a level, and
-`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.morseBrokenTrajectorySpaceEquivSlice` identifies the
-unbroken trajectories with their points on one level, the case `k = 0` of the inverse map here.
+concatenation. For the flow of an adapted pseudo-gradient, Tau Ceti has the case of one piece:
+`TauCeti.IsAdaptedPseudoGradient.levelPoint` is the point where an orbit crosses a level, and the
+inverse of `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.morseBrokenTrajectorySpaceEquivSlice`,
+for index difference one, and that of
+`TauCeti.IsAdaptedPseudoGradient.exists_homeomorph_morseTrajectoryRecords` record the trajectory
+through a point of a level slice, as `Flow.brokenRecordThrough` does for `k = 0`. The continuity
+in the points follows the proof of the latter.
 
 ## Main declarations
 
@@ -63,7 +66,7 @@ In the namespace `Flow`:
 
 public section
 
-open Set Topology
+open Set
 
 namespace Flow
 
@@ -83,6 +86,7 @@ noncomputable def brokenRecordThrough (x : Fin (k + 2) → M) (z : Fin (k + 1) �
   else x 0
 
 open Classical in
+/-- The value of the record through the points `z s` on a level, by its definition. -/
 theorem brokenRecordThrough_def (i : c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))) :
     brokenRecordThrough φ f c x z i =
       if h : ∃ s : Fin (k + 1), c i ∈ Ioo (f (x s.succ)) (f (x s.castSucc)) then
@@ -102,16 +106,6 @@ theorem brokenRecordThrough_apply_of_mem_Ioo (hx : Antitone fun j ↦ f (x j))
     hx.eq_of_mem_Ioo_of_mem_Icc_fin h.choose_spec (Ioo_subset_Icc_self hs)
   simp only [brokenRecordThrough_def, h, ↓reduceDIte]
 
-omit [TopologicalSpace M] in
-/-- A level strictly between the values of the ends of a chain along which `f` decreases, and
-equal to none of its values, lies strictly between the values of the ends of one step. -/
-private theorem exists_mem_Ioo_step
-    (hc : ∀ i j, c i ≠ f (x j)) (i : c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))) :
-    ∃ s : Fin (k + 1), c i ∈ Ioo (f (x s.succ)) (f (x s.castSucc)) := by
-  obtain ⟨s, hs⟩ := Fin.exists_succ_lt_lt_castSucc (g := fun j ↦ f (x j))
-    (fun j ↦ (hc i j).symm) i.property.2 i.property.1
-  exact ⟨s, hs⟩
-
 variable [T1Space M] (hf : Continuous f)
   (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
   (hxne : ∀ s : Fin (k + 1), x s.castSucc ≠ x s.succ)
@@ -127,7 +121,8 @@ theorem apply_brokenRecordThrough_and_exists
     f (brokenRecordThrough φ f c x z i) = c i ∧
       ∃ s t, φ t (z s) = brokenRecordThrough φ f c x z i := by
   have hx := antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hz
-  obtain ⟨s, hs⟩ := exists_mem_Ioo_step hc i
+  obtain ⟨s, hs⟩ := Fin.exists_succ_lt_lt_castSucc (g := fun j ↦ f (x j))
+    (fun j ↦ (hc i j).symm) i.property.2 i.property.1
   rw [brokenRecordThrough_apply_of_mem_Ioo hx hs]
   exact ⟨apply_flow_levelCrossingTime (exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
     (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt (hz s) ⟨hs.1, hs.2⟩),
@@ -248,7 +243,8 @@ theorem eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem [T2Space M]
   have hx := antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hb
   have hw' := (mem_brokenTrajectorySpace.1 hw).2
   funext i
-  obtain ⟨s, hs⟩ := exists_mem_Ioo_step hc i
+  obtain ⟨s, hs⟩ := Fin.exists_succ_lt_lt_castSucc (g := fun j ↦ f (x j))
+    (fun j ↦ (hc i j).symm) i.property.2 i.property.1
   rw [brokenRecordThrough_apply_of_mem_Ioo hx hs]
   -- The broken trajectory contains the orbit of its point on the level `b s`, which crosses
   -- the level `c i`.
