@@ -17,8 +17,8 @@ An element `x = (ξ, ξ_s, ξ_t)` of `TauCeti.CylinderSobolev.W1p V p`, the spac
 cylinder `ℝ × S¹` represented on the strip `ℝ × [0, 1]`, whose value `ξ` agrees almost everywhere
 with a map `ζ₀ : ℝ × ℝ → V` that is `C¹` on the open strip, agrees almost everywhere with the
 classical jet `TauCeti.StripSobolev.jet ζ₀`, for every `1 ≤ p ≤ ∞` and without any Sobolev
-embedding. A `C¹` map of period one in `t` whose jet represents a solution of a first-order
-equation almost everywhere on the strip then solves it at every point.
+embedding. It also shows that if the jet of a `C¹` map, periodic in `t`, represents an almost
+everywhere solution of a first-order equation on the strip, then the map is a classical solution.
 
 ## Main results
 
