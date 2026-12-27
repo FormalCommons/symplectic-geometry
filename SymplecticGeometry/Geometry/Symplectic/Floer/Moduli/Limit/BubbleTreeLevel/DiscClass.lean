@@ -39,9 +39,6 @@ It is the step shared by the trees of the readings of sphere components
 
 In the namespace `TauCeti.SmoothTwoForm.BubbleTreeSpheres`:
 
-* `forall_dist_lt_equivRealProdCLM_symm_of_forall_dist_lt`: the three bounds at one level and
-  one step, read in `ℂ` for a map of the Riemann sphere that agrees with the maps on the disc of
-  the level.
 * `eventually_sphericalClass_sphereCutDisc_spherePinch_eq_sum`: the class of the disc piece
   about the root.
 
@@ -96,7 +93,7 @@ same three bounds for `w`, with the norm of `ℂ` in place of the sup norm of `�
 radius `ρ` and with the radius `ρ / 2` about the points of the children. These are the
 closeness hypotheses at `i` of
 `SymplecticGeometry.exists_pos_sphericalClass_sphereCutDisc_spherePinch_eq_sum`. -/
-theorem forall_dist_lt_equivRealProdCLM_symm_of_forall_dist_lt (i : T.ι)
+private theorem forall_dist_lt_equivRealProdCLM_symm_of_forall_dist_lt (i : T.ι)
     {w : C(OnePoint ℂ, M)} {k : ℕ} {ρ ρ' ε : ℝ}
     (hw : ∀ y ∈ closedBall (equivRealProdCLM.symm (T.s i k + T.ε i k • T.w i)) (T.ε i k * ρ),
       w y = u k (equivRealProdCLM y))
