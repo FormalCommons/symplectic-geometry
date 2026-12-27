@@ -335,27 +335,30 @@ section Complex
 variable (X) in
 /-- The map of complexes of chains over `ℤ` induced by a morphism of MF-sets `f : Y ⟶ Z`. -/
 def intChainComplexPushforward (f : Y ⟶ Z) : Y.intChainComplex X ⟶ Z.intChainComplex X :=
-  ChainComplex.ofHom (fun n => ModuleCat.ofHom (intChainsPushforward f n)) fun n => by
-    rw [intChainComplex_d, intChainComplex_d]
-    exact (ModuleCat.ofHom_comp _ _).symm.trans <|
-      (congrArg ModuleCat.ofHom (intDifferential_comp_intChainsPushforward f n)).trans
-        (ModuleCat.ofHom_comp _ _)
+  intChainComplexHom (intChainsPushforward f) (intDifferential_comp_intChainsPushforward f)
+
+variable (X) in
+/-- `SymplecticGeometry.MFSet.intChainComplexPushforward` unfolded. -/
+theorem intChainComplexPushforward_def (f : Y ⟶ Z) :
+    intChainComplexPushforward X f =
+      intChainComplexHom (intChainsPushforward f) (intDifferential_comp_intChainsPushforward f) :=
+  (rfl)
 
 /-- The map of complexes of chains over `ℤ` induced by `f` is, in degree `n`,
 `SymplecticGeometry.MFSet.intChainsPushforward`. -/
 @[simp]
 theorem intChainComplexPushforward_f (f : Y ⟶ Z) (n : ℕ) :
     (intChainComplexPushforward X f).f n = ModuleCat.ofHom (intChainsPushforward f n) :=
-  (rfl)
+  intChainComplexHom_f _ _ n
 
 variable (Y X) in
 /-- The map of complexes of chains over `ℤ` induced by the identity of an MF-set is the
 identity. -/
 @[simp]
 theorem intChainComplexPushforward_id : intChainComplexPushforward X (𝟙 Y) = 𝟙 _ := by
-  ext n : 1
-  rw [intChainComplexPushforward_f, HomologicalComplex.id_f, intChainsPushforward_id]
-  exact ModuleCat.ofHom_id
+  rw [intChainComplexPushforward_def, ← intChainComplexHom_id]
+  congr 1
+  exact funext (intChainsPushforward_id Y X)
 
 variable (X) in
 /-- The map of complexes of chains over `ℤ` induced by a composite of morphisms of MF-sets is the
@@ -363,10 +366,10 @@ composite of the maps of complexes. -/
 theorem intChainComplexPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) :
     intChainComplexPushforward X (f ≫ f') =
       intChainComplexPushforward X f ≫ intChainComplexPushforward X f' := by
-  ext n : 1
-  rw [intChainComplexPushforward_f, HomologicalComplex.comp_f, intChainComplexPushforward_f,
-    intChainComplexPushforward_f, intChainsPushforward_comp]
-  exact ModuleCat.ofHom_comp _ _
+  rw [intChainComplexPushforward_def, intChainComplexPushforward_def,
+    intChainComplexPushforward_def, intChainComplexHom_comp]
+  congr 1
+  exact funext (intChainsPushforward_comp f f')
 
 /-- The maps of complexes of chains over `ℤ` induced by a morphism of MF-sets and by a continuous
 map commute. -/
@@ -374,12 +377,10 @@ theorem intChainComplexMap_comp_intChainComplexPushforward {X' : Type v} [Topolo
     (f : Y ⟶ Z) (h : C(X, X')) :
     Y.intChainComplexMap h ≫ intChainComplexPushforward X' f =
       intChainComplexPushforward X f ≫ Z.intChainComplexMap h := by
-  ext n : 1
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, intChainComplexPushforward_f,
-    intChainComplexPushforward_f, intChainComplexMap_f, intChainComplexMap_f]
-  exact (ModuleCat.ofHom_comp _ _).symm.trans <|
-    (congrArg ModuleCat.ofHom (intChainsPushforward_comp_intChainsMap f h n)).trans
-      (ModuleCat.ofHom_comp _ _)
+  rw [intChainComplexMap_def, intChainComplexMap_def, intChainComplexPushforward_def,
+    intChainComplexPushforward_def, intChainComplexHom_comp, intChainComplexHom_comp]
+  congr 1
+  exact funext (intChainsPushforward_comp_intChainsMap f h)
 
 section Chains
 
@@ -411,8 +412,9 @@ variable (X R) in
 @[simp]
 theorem chainsPushforward_f (f : Y ⟶ Z) (n : ℕ) :
     (chainsPushforward X R f).f n =
-      ModuleCat.ofHom ((intChainsPushforward (X := X) f n).baseChange R) :=
-  (rfl)
+      ModuleCat.ofHom ((intChainsPushforward (X := X) f n).baseChange R) := by
+  rw [chainsPushforward_def, Functor.mapHomologicalComplex_map_f, intChainComplexPushforward_f,
+    ModuleCat.baseChange_map_ofHom]
 
 /-- The map of chains over `R` induced by a morphism of MF-sets `f` on an element `x` is the base
 change of the map of chains over `ℤ` at `x`. -/

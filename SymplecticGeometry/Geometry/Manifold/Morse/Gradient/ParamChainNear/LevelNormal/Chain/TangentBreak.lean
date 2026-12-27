@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPoint
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
+public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Analysis.Normed.Group.Pi
 
 /-!
@@ -28,7 +29,7 @@ level slice `W^u(D.c (j + 1)) ∩ W^s(D.c (j + 2)) ∩ {f = lv i}`, read in the 
 `C ‖N (R q) - N (R q')‖ + δ ‖R q - R q'‖`, for `q`, `q'` near `q₀`, and then, for all breaks at
 once, for box parameters at most some `a₁ > 0` and the other parameters near `w₀`.
 
-At one break this is `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`
+At one break this is `NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_levelNormalCoord_le`
 for the boxes `D.B j` and `D.B (j + 1)`, with the base points that the broken chain reads on the
 unstable factor of box `j` (`BoxChainData.IsGluingTower.exists_norm_lt_and_eq_read`) and on the
 stable factor of box `j + 1`
@@ -56,9 +57,9 @@ bound on the box parameters and a neighbourhood of `w₀`, as in the proof of
 
 ## Main results
 
-* `BoxChainData.IsGluingTower.exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le`: at one
+* `BoxChainData.IsGluingTower.exists_nhds_infDist_sub_mtangentConeAt_levelNormalCoord_le`: at one
   break, the bound for all `q`, `q'` in a neighbourhood of `q₀`.
-* `BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le`: the
+* `BoxChainData.IsGluingTower.exists_forall_infDist_sub_mtangentConeAt_levelNormalCoord_le`: the
   bound at every break, for box parameters at most some `a₁ > 0` and the other parameters in a
   neighbourhood of those of `q₀`.
 
@@ -111,7 +112,7 @@ as sections, are arbitrary;
 gradient of `f` for `g` be Morse–Smale, let `D.c (j + 1) ≠ D.c (j + 2)` be nondegenerate critical
 points, and let the boxes `j` and `j + 1` read their charts, and their
 unstable and stable sets on their factors, in the boxes of radii `R₁ ≥ r j` and `R₁' > r (j + 1)`,
-as in `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`. The first
+as in `NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_levelNormalCoord_le`. The first
 inequality may be an equality because the tower reads `w j` strictly inside the radius `r j`
 (`BoxChainData.IsGluingTower.exists_norm_lt_and_eq_read`); the second is strict because the
 tower gives the entrance into box `j + 1` only in the closed ball of radius `r (j + 1)`.
@@ -126,7 +127,7 @@ level slice `W^u(D.c (j + 1)) ∩ W^s(D.c (j + 2)) ∩ {f = lv i}` read in the c
 The radii of the tower and of the boxes are measured in the norms that the given
 `RiemannianBundle` instance puts on the tangent spaces; the normal coordinates, and the norm in
 `‖N (R q) - N (R q')‖`, are those of `g`. -/
-theorem exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le
+theorem exists_nhds_infDist_sub_mtangentConeAt_levelNormalCoord_le
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {y₀ : (D.B 0).stable} {s : Y}
     {v₀ : (D.B n).unstable} (hb : ht.IsBrokenChain y₀ s v₀) {xs ye : M}
@@ -165,11 +166,10 @@ theorem exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le
           extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ (w j))
             (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
               (f (cond bs (D.c 1) xs)) i))
-        (tangentConeAt ℝ ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ (w j))).symm ⁻¹'
+        (mtangentConeAt 𝓘(ℝ, E)
           ((negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
-            (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) ∩ f ⁻¹' {lv i}))
-          (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ (w j))
-            (negGradientFlow g hf t₁ (w j)))) ≤
+            (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) ∩ f ⁻¹' {lv i})
+          (negGradientFlow g hf t₁ (w j))) ≤
         C * ‖(D.B j).levelNormalCoord (D.B (j + 1))
               hEx hEnt t₁ (T (j + 1) - t₁)
               (negGradientFlow g hf t₁ (w j)) (lv i)
@@ -200,7 +200,7 @@ theorem exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le
   have hR := ht.tendsto_chainLevelPoints_of_exit hΦ hcrit he hec hlv hi hq₀
   -- The bound of the tangent-cone lemma at the boxes `j` and `j + 1`.
   obtain ⟨C, hC, V, hV, hCV⟩ :=
-    (D.B j).exists_infDist_sub_tangentConeAt_levelNormalCoord_le (D.B (j + 1)) hms hc hc' hcc'
+    (D.B j).exists_infDist_sub_mtangentConeAt_levelNormalCoord_le (D.B (j + 1)) hms hc hc' hcc'
       hread hU hU' hread' hS hS' hv₁R hy₁R (t := t₁) (t' := T (j + 1) - t₁) (z := z)
       (by rw [← hwj]) (by rw [← hent', ← Flow.map_add, neg_sub, sub_add_cancel]) hi.symm
       hEx hEnt hδ
@@ -210,7 +210,7 @@ theorem exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le
 
 /-- **The tangent cones of the level slices at every break.** Let `ht`, `D`, a continuous chart
 `e` of the chains of the ends and the broken chain `P (0, s, v₀)` be as in
-`IsGluingTower.exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le`, take at every break
+`IsGluingTower.exists_nhds_infDist_sub_mtangentConeAt_levelNormalCoord_le`, take at every break
 `j < n` a time `t j` such that `z j = φ (t j) (w j)` lies on the regular level `lv (i j)`, and
 functions `hEx j` and `hEnt j`, arbitrary, whose levels the normal coordinates use as sections, such
 as `hEnt j = ℓ j ∘ pr j ∘ (D.B (j + 1)).readStable` and `hEx j = hEnt j ∘ φ (T (j + 1))` for the
@@ -222,7 +222,7 @@ with `D.c (j + 1) ≠ D.c (j + 2)` for `j < n`, let every box `j ≤ n` read its
 radius `R j`, let every box `j < n` read its unstable set on its unstable factor in the ball of
 radius `R j ≥ r j`, and let every box `j + 1`, `j < n`, read its stable set on its stable factor
 in the ball of radius `R (j + 1) > r (j + 1)`, as in
-`NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`. Box `0` thus needs
+`NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_levelNormalCoord_le`. Box `0` thus needs
 no strict inequality, and box `n` no reading of its unstable set. For `R = D.r`, the setting
 `BoxChainData.IsBrokenEndChainsSetup` gives the readings of the charts and of the invariant sets
 (`BoxChainData.IsBrokenChainSetup.mapsTo_target`,
@@ -248,7 +248,7 @@ the tangent cone at the point of `z j` of the level slice
 The radii of the tower and of the boxes are measured in the norms that the given
 `RiemannianBundle` instance puts on the tangent spaces; the normal coordinates, and the norm in
 `‖N_j (R_j q) - N_j (R_j q')‖`, are those of `g`. -/
-theorem exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le
+theorem exists_forall_infDist_sub_mtangentConeAt_levelNormalCoord_le
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     {y₀ : (D.B 0).stable} {s : Y} {v₀ : (D.B n).unstable} (hb : ht.IsBrokenChain y₀ s v₀)
     {xs ye : M}
@@ -289,11 +289,10 @@ theorem exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le
           extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))
             (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
               (f (cond bs (D.c 1) xs)) (i j)))
-        (tangentConeAt ℝ ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))).symm ⁻¹'
+        (mtangentConeAt 𝓘(ℝ, E)
           ((negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
-            (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) ∩ f ⁻¹' {lv (i j)}))
-          (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))
-            (negGradientFlow g hf (t j) (w j)))) ≤
+            (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) ∩ f ⁻¹' {lv (i j)})
+          (negGradientFlow g hf (t j) (w j))) ≤
         C * ‖(D.B j).levelNormalCoord (D.B (j + 1))
               (hEx j) (hEnt j) (t j) (T (j + 1) - t j)
               (negGradientFlow g hf (t j) (w j)) (lv (i j))
@@ -319,7 +318,7 @@ theorem exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le
   obtain ⟨C, hC, a₁, ha₁, N, hN, hCN⟩ := exists_forall_le_of_forall_exists_nhds_subtype
     (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
     (fun j : Fin n ↦
-      ht.exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le hΦ hcrit hb he hec
+      ht.exists_nhds_infDist_sub_mtangentConeAt_levelNormalCoord_le hΦ hcrit hb he hec
         (hlv j j.isLt) j.isLt (hEx j) (hEnt j) (hi j j.isLt) (hq₀ j j.isLt) hms
         (hc j j.isLt.le) (hc (j + 1) j.isLt) (hcc' j j.isLt) (hrR j j.isLt)
         (hread j j.isLt.le) (hU j j.isLt) (hU' j j.isLt) (hrR' j j.isLt)

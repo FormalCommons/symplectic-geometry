@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPoint
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.End
+public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 
@@ -24,7 +25,7 @@ regular level `lv i` between the values of `f` at the ends.
 On that level, the slice `Σ = W^u(D.c (n + 1)) ∩ W^s(ye) ∩ {f = lv i}` is cut out near `z₁` by
 the normal coordinates `SymplecticGeometry.NegGradientBoxChart.lastLevelNormalCoord` of box `n`,
 which gives a bound on the distance to its tangent cone at `z₁`
-(`SymplecticGeometry.NegGradientBoxChart.exists_infDist_sub_tangentConeAt_lastLevelNormalCoord_le`,
+(`SymplecticGeometry.NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le`,
 `ParamChainNear/LevelNormal/End.lean`). This file reads that bound at the points `R q` of the
 chains `e q` on the level, for all `q` with small box parameters and other parameters near `w₀`.
 
@@ -42,7 +43,9 @@ box parameters and a neighbourhood of `w₀`, as in
 
 ## Main results
 
-* `BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_lastLevelNormalCoord_le`:
+* `BoxChainData.IsBrokenEndChainsChart.negGradientFlow_exit_mem_unstableSet_inter_stableSet`:
+  the trajectory through the exit from box `n` lies in `W^u(D.c (n + 1)) ∩ W^s(ye)`.
+* `BoxChainData.IsGluingTower.exists_forall_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le`:
   the bound on the distance to the tangent cone of the level slice after box `n`, at the points of
   the chains of `e` on that level.
 
@@ -81,6 +84,26 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf} {n 
   {T₀ : ℝ} {bs be : Bool} {k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ}
   {K : Set (D.B n).unstable}
 
+omit [TopologicalSpace Y] in
+/-- **The trajectory through the exit from box `n` lies in `W^u(D.c (n + 1)) ∩ W^s(ye)`.** Let the
+chains of a chart `e` of the chains of the ends end in the stable set of `ye` (`be = false`), and
+let the chain `e q₀` leave box `n` at `o = (D.B n).read (0, z₀)`, where `‖z₀‖ ≤ r₁` and box `n`
+reads the points of its unstable factor in the ball of radius `r₁` in `W^u(D.c (n + 1))`. Then every
+point `φ t o` of the trajectory through `o` lies in `W^u(D.c (n + 1)) ∩ W^s(ye)`. -/
+theorem IsBrokenEndChainsChart.negGradientFlow_exit_mem_unstableSet_inter_stableSet {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (hbe : be = false) {r₁ : ℝ} (hU' : (D.B n).UnstableFactorInUnstableSet r₁)
+    {z₀ : (D.B n).unstable} (hz₀ : ‖z₀‖ ≤ r₁)
+    {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
+    (hq₀ : ((e q₀ : Chains M (n + 1)).2.2 (Fin.last n)).2 = (D.B n).read (0, z₀)) (t : ℝ) :
+    negGradientFlow g hf t ((D.B n).read (0, z₀)) ∈
+      (negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩ (negGradientFlow g hf).stableSet ye :=
+  ⟨Flow.isInvariant_unstableSet _ _ t (hU'.read_mem (mem_closedBall_zero_iff.2 hz₀)),
+    Flow.isInvariant_stableSet _ _ t (hq₀ ▸ ((he.ends _ (e q₀).property).2 hbe))⟩
+
 namespace IsGluingTower
 
 /-- **The tangent cone of the level after box `n`, at the chains of the ends.** Let `ht`, `D` and
@@ -103,12 +126,12 @@ of the slice `W^u(D.c (n + 1)) ∩ W^s(ye) ∩ {f = lv i}` read in that chart is
 `Nₗ = (D.B n).lastLevelNormalCoord σ t₁ z₁ (lv i)`.
 
 The strict bound `‖z₀‖ < r n` is that of
-`NegGradientBoxChart.exists_infDist_sub_tangentConeAt_lastLevelNormalCoord_le`: the level slice
+`NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le`: the level slice
 is cut out by the normal coordinates only near a point inside the box. The radii, `‖z₀‖` and the
 hypotheses on the tower are measured in the norm that the given `RiemannianBundle` instance puts
 on the tangent spaces; the normal coordinates, and the norm in `‖Nₗ (R q) - Nₗ (R q')‖`, are
 those of `g`. -/
-theorem exists_forall_infDist_sub_tangentConeAt_lastLevelNormalCoord_le
+theorem exists_forall_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
     {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
@@ -142,12 +165,10 @@ theorem exists_forall_infDist_sub_tangentConeAt_lastLevelNormalCoord_le
             extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ ((D.B n).read (0, z₀)))
               (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
                 (f (cond bs (D.c 1) xs)) i))
-          (tangentConeAt ℝ
-            ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ ((D.B n).read (0, z₀)))).symm ⁻¹'
-              ((negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩
-                (negGradientFlow g hf).stableSet ye ∩ f ⁻¹' {lv i}))
-            (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ ((D.B n).read (0, z₀)))
-              (negGradientFlow g hf t₁ ((D.B n).read (0, z₀))))) ≤
+          (mtangentConeAt 𝓘(ℝ, E)
+            ((negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩
+              (negGradientFlow g hf).stableSet ye ∩ f ⁻¹' {lv i})
+            (negGradientFlow g hf t₁ ((D.B n).read (0, z₀)))) ≤
         C * ‖(D.B n).lastLevelNormalCoord σ t₁ (negGradientFlow g hf t₁ ((D.B n).read (0, z₀)))
               (lv i) (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ ((D.B n).read (0, z₀)))
                 (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
@@ -162,13 +183,10 @@ theorem exists_forall_infDist_sub_tangentConeAt_lastLevelNormalCoord_le
               extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ ((D.B n).read (0, z₀)))
                 (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
                   (f (cond bs (D.c 1) xs)) i)‖ := by
+  -- The point `z₁` lies in `W^u(D.c (n + 1))`, and in `W^s(ye)` since the chains end there.
+  obtain ⟨hzu, hzs⟩ := he.negGradientFlow_exit_mem_unstableSet_inter_stableSet hbe hU' hz₀.le hq₀ t₁
   set o₀ := (D.B n).read (0, z₀)
   set z₁ := negGradientFlow g hf t₁ o₀
-  -- The point `z₁` lies in `W^u(D.c (n + 1))`, and in `W^s(ye)` since the chains end there.
-  have hzu : z₁ ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)) :=
-    Flow.isInvariant_unstableSet _ _ t₁ (hU'.read_mem (mem_closedBall_zero_iff.2 hz₀.le))
-  have hzs : z₁ ∈ (negGradientFlow g hf).stableSet ye :=
-    Flow.isInvariant_stableSet _ _ t₁ (hq₀ ▸ ((he.ends _ (e q₀).property).2 hbe))
   -- It lies strictly above `f ye`, so not in `W^u(ye)`: the two ends differ.
   have hlt : f ye < f z₁ := by
     have := i.property.1
@@ -182,7 +200,7 @@ theorem exists_forall_infDist_sub_tangentConeAt_lastLevelNormalCoord_le
     exact lt_irrefl _ hlt
   -- The bound for box `n` near the point of `z₁`.
   obtain ⟨C, hC, V, hV, hCV⟩ :=
-    (D.B n).exists_infDist_sub_tangentConeAt_lastLevelNormalCoord_le hca hye hind
+    (D.B n).exists_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le hca hye hind
       (ht.mapsTo_addL le_rfl) hU hU' hz₀ rfl hzs hi.symm σ hδ
   -- The points of the chains on the level tend to `z₁`.
   have hR := ht.tendsto_chainLevelPoints_of_exit hΦ hcrit he hec hlv hi hq₀

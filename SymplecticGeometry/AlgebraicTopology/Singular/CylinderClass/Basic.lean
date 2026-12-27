@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Homotopy.Basic
 public import Mathlib.Topology.Homotopy.HomotopyGroup
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.LoopSpace.ParameterTorus
+public import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.CubePair
 public import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.Basic
 public import SymplecticGeometry.Topology.Homotopy.Curry
 public import TauCeti.Algebra.Homology.ModuleCat.Basic
@@ -427,6 +428,18 @@ cycle. -/
 theorem cylinderHomologyClass_def (w w' : Homotopy x y) :
     w.cylinderHomologyClass w' = singularKerHomologyClass ℤ (TopCat.of X) 1 (w.cylinderCycle w') :=
   (rfl)
+
+/-- When the squares of two cylinders `w w'` from `x` to `y` agree on the boundary of `I²`, the
+class of the two cylinders is the class of their pair of squares. -/
+theorem cylinderHomologyClass_eq_cubePairHomologyClass {w w' : Homotopy x y}
+    (h : Set.EqOn w.cylinderSquare w'.cylinderSquare (Cube.boundary (Fin 2))) :
+    w.cylinderHomologyClass w' = cubePairHomologyClass w.cylinderSquare w'.cylinderSquare h := by
+  rw [cylinderHomologyClass_def, cubePairHomologyClass_def]
+  congr 2
+  refine Subtype.ext ?_
+  rw [coe_cylinderCycle, coe_cubePairCycle, cylinderChain_def, cylinderChain_def]
+  -- The two sides differ only in the degree, written `2` on the left and `1 + 1` on the right.
+  rfl
 
 @[simp]
 theorem cylinderHomologyClass_self (w : Homotopy x y) : w.cylinderHomologyClass w = 0 := by

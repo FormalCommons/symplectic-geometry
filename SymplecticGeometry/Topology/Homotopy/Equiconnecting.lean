@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.MetricSpace.Defs
+public import SymplecticGeometry.Topology.Piecewise
 public import TauCeti.Topology.Homotopy.LocallyEquiconnected.Basic
 import Mathlib.Topology.Algebra.Algebra
+import SymplecticGeometry.Topology.Separation.Basic
 import SymplecticGeometry.Topology.UniformSpace.Compact
 
 /-!
@@ -27,12 +29,15 @@ applies to every compact Hausdorff boundaryless smooth manifold.
 
 The homotopy is the one of Tau Ceti's private `TauCeti.Floer.equiconnectingHomotopy` (in
 `TauCeti/Geometry/Symplectic/Floer/Cap/CloseHomotopy.lean`), there for free homotopies of loops,
-here for any two close maps.
+here for any two close maps. The proof that the set of good pairs is open in
+`TauCeti.IsEquiconnecting.exists_pos_forall_dist_lt_imp_mem_and_dist_apply_lt` adapts the one of
+Tau Ceti's `TauCeti.IsEquiconnecting.isOpen_inter_setOf_forall_mem`, with an open set that depends
+on the endpoint of the pair.
 
-The map pinched on finitely many sets is built as the library's
-`SymplecticGeometry.sphereCutOuterFinset` is: it chooses, at a point of some `K i`, the index of
-that set, and its continuity follows by induction on the family, adding one set at a time
-(`TauCeti.IsEquiconnecting.pinchFinset_insert`), each step being a single `pinch`.
+The map pinched on finitely many pairwise disjoint closed sets is `w` patched on them
+(`Set.finsetPatch`), with the connecting path towards `c i` on `K i`; it is continuous by
+`Set.continuous_finsetPatch`. Adding one set to the family pinches once more
+(`TauCeti.IsEquiconnecting.pinchFinset_insert`), so by induction it is homotopic to `w`.
 
 ## Main results
 
@@ -44,15 +49,15 @@ that set, and its continuity follows by induction on the family, adding one set 
 * `TauCeti.IsEquiconnecting.pinchFinset`: a map pinched at once on finitely many pairwise disjoint
   closed sets `K i`, towards a point `c i` on each, and
   `TauCeti.IsEquiconnecting.pinchFinset_homotopic`: it is homotopic to the map itself.
-* `TauCeti.LocallyEquiconnectedSpace.exists_homotopicRel`: a locally equiconnected space has an
-  open neighbourhood `W` of the diagonal such that `W`-close maps are homotopic relative to the
-  set where they agree.
 * `TauCeti.LocallyEquiconnectedSpace.exists_isEquiconnecting_of_dist_lt`: on a compact locally
   equiconnected space, an equiconnecting map whose domain contains the pairs of points that are
   `ε`-close in a metric read through a continuous injective map, for some `ε > 0`.
 * `TauCeti.LocallyEquiconnectedSpace.exists_pos_homotopicRel_of_dist_lt`: close maps are
   homotopic, with an `ε` in
   place of `W`, on a compact locally equiconnected space.
+* `TauCeti.IsEquiconnecting.exists_pos_forall_dist_lt_imp_mem_and_dist_apply_lt`: on a compact
+  space, the connecting paths between points that are `δ`-close in such a metric stay `ε`-close
+  to their endpoint.
 
 ## References
 
@@ -118,11 +123,7 @@ def pinch (h : IsEquiconnecting W l) (w : C(Y, X)) (c : X) (φ : C(Y, I)) (hK : 
   continuous_toFun := by
     refine continuous_if (fun y hy => ?_) ?_ w.continuous.continuousOn
     · rw [ofPred_mem_eq] at hy
-      have hφy : φ y = 0 := by
-        by_contra hne
-        exact hy.2 <| interior_maximal (fun y => hφ y)
-          (isOpen_ne_fun φ.continuous continuous_const) hne
-      rw [hφy]
+      rw [φ.continuous.apply_eq_of_mem_frontier (fun y hy => not_not.1 (mt (hφ y) hy)) hy]
       exact h.apply_zero _ (hw y (hK.frontier_subset hy))
     · rw [ofPred_mem_eq, hK.closure_eq]
       exact h.continuousOn_comp w.continuous.continuousOn continuousOn_const
@@ -187,95 +188,46 @@ noncomputable section
 
 variable {ι : Type*} {K : ι → Set Y} {s : Finset ι}
 
-open scoped Classical in
-/-- The function behind `pinchFinset`: at a point of `K i` for some `i ∈ s`, the point reached
-along the connecting path from `w y` to `c i` at the time `φ i y`; `w` elsewhere. -/
-private def pinchFinsetFun (l : X × X → I → X) (w : C(Y, X)) (c : ι → X) (φ : ι → C(Y, I))
-    (K : ι → Set Y) (s : Finset ι) (y : Y) : X :=
-  if hy : ∃ i ∈ s, y ∈ K i then l (w y, c hy.choose) (φ hy.choose y) else w y
-
-private theorem pinchFinsetFun_of_mem (w : C(Y, X)) (c : ι → X) (φ : ι → C(Y, I))
-    (hd : (s : Set ι).PairwiseDisjoint K) {i : ι} (hi : i ∈ s) {y : Y} (hy : y ∈ K i) :
-    pinchFinsetFun l w c φ K s y = l (w y, c i) (φ i y) := by
-  have hy' : ∃ i ∈ s, y ∈ K i := ⟨i, hi, hy⟩
-  rw [pinchFinsetFun, dite_eq_left hy',
-    hd.elim hy'.choose_spec.1 hi (not_disjoint_iff.2 ⟨y, hy'.choose_spec.2, hy⟩)]
-
-private theorem pinchFinsetFun_of_forall_notMem (w : C(Y, X)) (c : ι → X) (φ : ι → C(Y, I))
-    {y : Y} (hy : ∀ i ∈ s, y ∉ K i) : pinchFinsetFun l w c φ K s y = w y := by
-  rw [pinchFinsetFun, dite_eq_right]
-  rintro ⟨i, hi, hyi⟩
-  exact hy i hi hyi
-
-/-- Adding the set `K j`, `j ∉ s`, to the family pinches the map once more, on `K j`. -/
-private theorem pinchFinsetFun_insert [DecidableEq ι] (h : IsEquiconnecting W l) (w : C(Y, X))
-    (c : ι → X) (φ : ι → C(Y, I)) {j : ι} (hj : j ∉ s) (hK : IsClosed (K j))
-    (hφ : ∀ y, φ j y ≠ 0 → y ∈ K j) (hd : ((insert j s : Finset ι) : Set ι).PairwiseDisjoint K)
-    (g : C(Y, X)) (hg : ⇑g = pinchFinsetFun l w c φ K s) (hg' : ∀ y ∈ K j, (g y, c j) ∈ W) :
-    pinchFinsetFun l w c φ K (insert j s) = h.pinch g (c j) (φ j) hK hφ hg' := by
-  have hds := hd.subset (Finset.coe_subset.2 (Finset.subset_insert j s))
-  ext y
-  by_cases hyj : y ∈ K j
-  · rw [h.pinch_apply_of_mem _ _ _ _ _ _ hyj,
-      pinchFinsetFun_of_mem w c φ hd (Finset.mem_insert_self j s) hyj, hg,
-      pinchFinsetFun_of_forall_notMem w c φ fun i hi =>
-        (hd (by simp) (by simp [hi]) (ne_of_mem_of_not_mem hi hj).symm).notMem_of_mem_left hyj]
-  rw [h.pinch_apply, ite_eq_right hyj, hg]
-  by_cases hys : ∃ i ∈ s, y ∈ K i
-  · obtain ⟨i, hi, hyi⟩ := hys
-    rw [pinchFinsetFun_of_mem w c φ hd (Finset.mem_insert_of_mem hi) hyi,
-      pinchFinsetFun_of_mem w c φ hds hi hyi]
-  · push Not at hys
-    rw [pinchFinsetFun_of_forall_notMem w c φ (Finset.forall_mem_insert _ _ _ |>.2 ⟨hyj, hys⟩),
-      pinchFinsetFun_of_forall_notMem w c φ hys]
-
-private theorem continuous_pinchFinsetFun (h : IsEquiconnecting W l) (w : C(Y, X)) (c : ι → X)
-    (φ : ι → C(Y, I)) (hK : ∀ i ∈ s, IsClosed (K i)) (hφ : ∀ i ∈ s, ∀ y, φ i y ≠ 0 → y ∈ K i)
-    (hw : ∀ i ∈ s, ∀ y ∈ K i, (w y, c i) ∈ W) (hd : (s : Set ι).PairwiseDisjoint K) :
-    Continuous (pinchFinsetFun l w c φ K s) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    convert w.continuous using 1
-    ext y
-    exact pinchFinsetFun_of_forall_notMem w c φ (by simp)
-  | insert j s hj ih =>
-    let g : C(Y, X) := ⟨_, ih (fun i hi => hK i (Finset.mem_insert_of_mem hi))
-      (fun i hi => hφ i (Finset.mem_insert_of_mem hi))
-      (fun i hi => hw i (Finset.mem_insert_of_mem hi)) (hd.subset (by simp))⟩
-    have hg' : ∀ y ∈ K j, (g y, c j) ∈ W := fun y hy => by
-      rw [ContinuousMap.coe_mk, pinchFinsetFun_of_forall_notMem w c φ fun i hi =>
-        (hd (by simp) (by simp [hi]) (ne_of_mem_of_not_mem hi hj).symm).notMem_of_mem_left hy]
-      exact hw j (Finset.mem_insert_self j s) y hy
-    rw [pinchFinsetFun_insert h w c φ hj (hK j (Finset.mem_insert_self j s))
-      (hφ j (Finset.mem_insert_self j s)) hd g rfl hg']
-    exact (h.pinch g _ _ _ _ hg').continuous
-
 /-- The map `w : C(Y, X)` **pinched** at once on the closed sets `K i`, `i ∈ s`, which are
 pairwise disjoint: on `K i` it is `h.pinch w (c i) (φ i)`, the point reached along the connecting
 path from `w y` to `c i` at the time `φ i y`; off every `K i` it is `w y`. This needs
-`(w y, c i) ∈ W` on `K i`, and `φ i` to vanish off `K i`. -/
+`(w y, c i) ∈ W` on `K i`, and `φ i` to vanish off `K i`. It is `w` patched on the sets `K i`
+(`Set.finsetPatch`). -/
 def pinchFinset (h : IsEquiconnecting W l) (w : C(Y, X)) (c : ι → X) (φ : ι → C(Y, I))
     (hK : ∀ i ∈ s, IsClosed (K i)) (hφ : ∀ i ∈ s, ∀ y, φ i y ≠ 0 → y ∈ K i)
     (hw : ∀ i ∈ s, ∀ y ∈ K i, (w y, c i) ∈ W) (hd : (s : Set ι).PairwiseDisjoint K) :
     C(Y, X) where
-  toFun := pinchFinsetFun l w c φ K s
-  continuous_toFun := continuous_pinchFinsetFun h w c φ hK hφ hw hd
+  toFun := finsetPatch w K (fun i y => l (w y, c i) (φ i y)) s
+  continuous_toFun := by
+    refine continuous_finsetPatch w.continuous (fun i hi => ?_) (fun i hi y hy => ?_)
+      fun i hi j hj hij => by
+        rw [Function.onFun, (hK i hi).closure_eq, (hK j hj).closure_eq]
+        exact hd hi hj hij
+    · rw [(hK i hi).closure_eq]
+      exact h.continuousOn_comp w.continuous.continuousOn continuousOn_const
+        (φ i).continuous.continuousOn (hw i hi)
+    · rw [(φ i).continuous.apply_eq_of_mem_frontier (fun y hy => not_not.1 (mt (hφ i hi y) hy))
+        hy]
+      exact h.apply_zero _ (hw i hi y ((hK i hi).frontier_subset hy))
 
 variable (h : IsEquiconnecting W l) (w : C(Y, X)) (c : ι → X) (φ : ι → C(Y, I))
   (hK : ∀ i ∈ s, IsClosed (K i)) (hφ : ∀ i ∈ s, ∀ y, φ i y ≠ 0 → y ∈ K i)
   (hw : ∀ i ∈ s, ∀ y ∈ K i, (w y, c i) ∈ W) (hd : (s : Set ι).PairwiseDisjoint K)
 
+theorem coe_pinchFinset :
+    ⇑(h.pinchFinset w c φ hK hφ hw hd) = finsetPatch w K (fun i y => l (w y, c i) (φ i y)) s :=
+  (rfl)
+
 /-- On `K i`, `i ∈ s`, the map pinched on the family follows the connecting path from `w y` to
 `c i` for the time `φ i y`. -/
 theorem pinchFinset_apply_of_mem {i : ι} (hi : i ∈ s) {y : Y} (hy : y ∈ K i) :
-    h.pinchFinset w c φ hK hφ hw hd y = l (w y, c i) (φ i y) :=
-  pinchFinsetFun_of_mem w c φ hd hi hy
+    h.pinchFinset w c φ hK hφ hw hd y = l (w y, c i) (φ i y) := by
+  rw [coe_pinchFinset, finsetPatch_of_mem _ _ _ hd hi hy]
 
 /-- Off every `K i`, `i ∈ s`, the pinched map is `w`. -/
 theorem pinchFinset_apply_of_forall_notMem {y : Y} (hy : ∀ i ∈ s, y ∉ K i) :
-    h.pinchFinset w c φ hK hφ hw hd y = w y :=
-  pinchFinsetFun_of_forall_notMem w c φ hy
+    h.pinchFinset w c φ hK hφ hw hd y = w y := by
+  rw [coe_pinchFinset, finsetPatch_of_forall_notMem _ _ _ hy]
 
 /-- Where every `φ i`, `i ∈ s`, vanishes, the pinched map is `w`. -/
 theorem pinchFinset_apply_of_forall_eq_zero {y : Y} (hy : ∀ i ∈ s, φ i y = 0) :
@@ -327,8 +279,16 @@ theorem pinchFinset_insert [DecidableEq ι] {j : ι} (hj : j ∉ s)
           (fun i hi => hw' i (Finset.mem_insert_of_mem hi))
           (hd'.subset (Finset.coe_subset.2 (Finset.subset_insert j s))))
         (c j) (φ j) (hK' j (Finset.mem_insert_self j s)) (hφ' j (Finset.mem_insert_self j s))
-        (h.pinchFinset_mem_of_insert w c φ hj hK' hφ' hw' hd') :=
-  DFunLike.coe_injective <| pinchFinsetFun_insert h w c φ hj _ _ hd' _ rfl _
+        (h.pinchFinset_mem_of_insert w c φ hj hK' hφ' hw' hd') := by
+  classical
+  ext y
+  by_cases hy : y ∈ K j
+  · rw [h.pinch_apply_of_mem _ _ _ _ _ _ hy, pinchFinset_apply_of_forall_notMem _ _ _ _ _ _ _ _
+        fun i hi => (hd' (by simp) (by simp [hi])
+          (ne_of_mem_of_not_mem hi hj).symm).notMem_of_mem_left hy,
+      h.pinchFinset_apply_of_mem w c φ hK' hφ' hw' hd' (Finset.mem_insert_self j s) hy]
+  · rw [h.pinch_apply, ite_eq_right hy, coe_pinchFinset, finsetPatch_insert _ _ _ hd',
+      piecewise_eq_of_notMem _ _ _ hy, coe_pinchFinset]
 
 /-- The map pinched on the family is homotopic to `w`. -/
 theorem pinchFinset_homotopic : (h.pinchFinset w c φ hK hφ hw hd).Homotopic w := by
@@ -348,15 +308,6 @@ end IsEquiconnecting
 namespace LocallyEquiconnectedSpace
 
 variable [LocallyEquiconnectedSpace X]
-
-/-- **Close maps are homotopic.** A locally equiconnected space `X` has an open neighbourhood `W`
-of the diagonal of `X × X` such that any two continuous maps `f g : Y → X` with `(f y, g y) ∈ W`
-for every `y` are homotopic relative to the set where they agree. -/
-theorem exists_homotopicRel :
-    ∃ W : Set (X × X), IsOpen W ∧ diagonal X ⊆ W ∧ ∀ {Y : Type u} [TopologicalSpace Y]
-      (f g : C(Y, X)), (∀ y, (f y, g y) ∈ W) → f.HomotopicRel g {y | f y = g y} := by
-  obtain ⟨W, l, h⟩ := exists_isEquiconnecting (X := X)
-  exact ⟨W, h.isOpen, h.diagonal_subset, fun _ _ ↦ h.homotopicRel⟩
 
 /-- For a continuous injective map `e` of a compact locally equiconnected space `X` into a metric
 space, there are an equiconnecting map `l` of `X` on some `W` and an `ε > 0` such that `W`
@@ -384,6 +335,37 @@ theorem exists_pos_homotopicRel_of_dist_lt [CompactSpace X] [MetricSpace F] {e :
   exact ⟨ε, hε, fun f g hfg ↦ h.homotopicRel fun y ↦ hεW _ _ (hfg y)⟩
 
 end LocallyEquiconnectedSpace
+
+namespace IsEquiconnecting
+
+variable {W : Set (X × X)} {l : X × X → I → X}
+
+/-- **Connecting paths between close points stay close to their endpoint.** Let `l` be an
+equiconnecting map of a compact space `X` on `W`, and `e : X → F` a continuous injective map into
+a metric space. For every `ε > 0` there is `δ > 0` such that, whenever
+`dist (e a) (e b) < δ`, the pair `(a, b)` lies in `W` and
+`dist (e (l (a, b) t)) (e b) < ε` for every time `t`. -/
+theorem exists_pos_forall_dist_lt_imp_mem_and_dist_apply_lt [CompactSpace X] [MetricSpace F]
+    (h : IsEquiconnecting W l) {e : X → F} (he : Continuous e) (he' : Injective e) {ε : ℝ}
+    (hε : 0 < ε) :
+    ∃ δ > 0, ∀ a b, dist (e a) (e b) < δ → (a, b) ∈ W ∧ ∀ t, dist (e (l (a, b) t)) (e b) < ε := by
+  have hc : ContinuousOn (fun q : (X × X) × I ↦ dist (e (uncurry l q)) (e q.1.2)) (W ×ˢ univ) :=
+    continuous_dist.comp_continuousOn ((he.comp_continuousOn h.continuousOn).prodMk (by fun_prop))
+  have hO := hc.isOpen_inter_preimage (h.isOpen.prod isOpen_univ) (isOpen_Iio (a := ε))
+  set U := W ∩ {p : X × X | ∀ t, dist (e (l p t)) (e p.2) < ε}
+  have hU : IsOpen U := by
+    convert h.isOpen.inter (isOpen_forall_prodMk_mem continuous_id hO) using 1
+    ext p
+    simp +contextual [U, iff_def]
+  have hdiag : diagonal X ⊆ U := by
+    rintro ⟨x, y⟩ (hxy : x = y)
+    subst hxy
+    exact ⟨h.mk_self_mem x, fun t ↦ by simpa [h.apply_self] using hε⟩
+  obtain ⟨δ, hδ, hδU⟩ :=
+    exists_pos_forall_dist_lt_imp_mem_of_mem_nhdsSet (hU.mem_nhdsSet.2 hdiag) he he'
+  exact ⟨δ, hδ, fun a b hab ↦ hδU a b hab⟩
+
+end IsEquiconnecting
 
 end TauCeti
 
