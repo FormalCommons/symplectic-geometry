@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
@@ -104,7 +105,7 @@ theorem exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit (σ : JHSi
     ∃ δ₀ > 0, ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄,
       (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k)) →
       (∀ k, IsPseudoholomorphic
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k)) →
+        OnePoint.almostComplexStructure (σ.J (b k)) (w k)) →
       ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
       ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃δ η : ℝ⦄ ⦃v : ℂ → M⦄ ⦃ρ : ℝ⦄
         (L : ChartBubbleTreeLimit ω J₀ e δ η (fun k y ↦ w k (c (equivRealProdCLM.symm y))) v ρ),
@@ -160,7 +161,7 @@ theorem exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint (σ : JHSimp
     ∃ δ₀ > 0, ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄,
       (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k)) →
       (∀ k, IsPseudoholomorphic
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k)) →
+        OnePoint.almostComplexStructure (σ.J (b k)) (w k)) →
       ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
       ∀ ⦃η : ℝ⦄ ⦃z : ℝ × ℝ⦄ ⦃m : ℝ⦄, η < δ₀ → z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R →
       ∀ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
@@ -205,7 +206,7 @@ theorem exists_pos_forall_exists_bubbleTreeSpheres_tendsto_of_chartBubbleTreeLim
     ∃ δ₀ > 0, ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄,
       (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k)) →
       (∀ k, IsPseudoholomorphic
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k)) →
+        OnePoint.almostComplexStructure (σ.J (b k)) (w k)) →
       ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
       ∀ ⦃δ η : ℝ⦄ ⦃v : ℂ → M⦄ ⦃ρ : ℝ⦄
         (L : ChartBubbleTreeLimit ω J₀ e δ η (fun k y ↦ w k (c (equivRealProdCLM.symm y))) v ρ),
