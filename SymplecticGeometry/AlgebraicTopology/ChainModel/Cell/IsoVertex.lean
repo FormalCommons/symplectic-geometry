@@ -48,10 +48,17 @@ which `g` realizes. Its piecewise-linear homeomorphism is
 that an equivalence of vertices realizes is of this form
 (`SymplecticGeometry.PLCell.Iso.eq_ofVertexEquiv`).
 
+That an isomorphism of cells `f : X ⟶ Y` is realized by some equivalence of vertices, for given
+ordered triangulations of `X` and `Y` that need not be those of the cells, is the predicate
+`SymplecticGeometry.PLCell.Iso.IsVertexRealized`. It holds for identities and for the casts
+`eqToHom` between cells of a family at equal indices, and it is kept by composites and inverses.
+
 These facts concern only the cells and their triangulations, not orientations or homology.
 
 ## Main definitions
 
+* `SymplecticGeometry.PLCell.Iso.IsVertexRealized`: an isomorphism of cells is realized by an
+  equivalence of the vertices of given triangulations.
 * `SymplecticGeometry.PLCell.Iso.faceOrderIso`: the order isomorphism of the faces of the
   triangulating complexes given by an equivalence of vertices that realizes an isomorphism of
   cells.
@@ -376,6 +383,70 @@ theorem eq_ofVertexEquiv (f : X ⟶ Y) (hf : X.triangulation.Realizes Y.triangul
   ConcreteCategory.hom_ext _ _ <| congrFun <| hf.eq (realizes_ofVertexEquiv g h hg)
 
 end OfVertexEquiv
+
+section IsVertexRealized
+
+/-- An isomorphism of cells `f : X ⟶ Y` **is realized by an equivalence of vertices** for ordered
+triangulations `s` of `X` and `t` of `Y` when some equivalence `e : s.ι ≃ t.ι` realizes `f` in
+barycentric coordinates (`OrderedTriangulation.Realizes`): the barycentric coordinates of `f x`
+for `t` are those of `x` for `s`, carried along `e`. The triangulations need not be those of the
+cells, so that the predicate applies to PL triangulations of them. -/
+def IsVertexRealized (s : OrderedTriangulation X) (t : OrderedTriangulation Y) (f : X ⟶ Y) :
+    Prop :=
+  ∃ e : s.ι ≃ t.ι, s.Realizes t e f
+
+/-- The condition `PLCell.Iso.IsVertexRealized`, written out. -/
+theorem isVertexRealized_def {s : OrderedTriangulation X} {t : OrderedTriangulation Y}
+    {f : X ⟶ Y} : IsVertexRealized s t f ↔ ∃ e : s.ι ≃ t.ι, s.Realizes t e f :=
+  Iff.rfl
+
+/-- An isomorphism of cells that an equivalence of vertices realizes is realized by an
+equivalence of vertices. -/
+theorem IsVertexRealized.of_realizes {s : OrderedTriangulation X} {t : OrderedTriangulation Y}
+    {f : X ⟶ Y} (e : s.ι ≃ t.ι) (he : s.Realizes t e f) : IsVertexRealized s t f :=
+  ⟨e, he⟩
+
+/-- The identity of a cell is realized by the identity of the vertices of any triangulation. -/
+theorem IsVertexRealized.id (s : OrderedTriangulation X) : IsVertexRealized s s (𝟙 X) :=
+  ⟨Equiv.refl _, by
+    rw [Equiv.coe_refl, hom_id]
+    exact OrderedTriangulation.realizes_id s⟩
+
+/-- If `f : X ⟶ Y` is realized from `s` to `t` and `g : Y ⟶ Z` from `t` to `u` by equivalences of
+vertices, then `f ≫ g` is realized from `s` to `u`, by their composite. -/
+theorem IsVertexRealized.comp {s : OrderedTriangulation X} {t : OrderedTriangulation Y}
+    {u : OrderedTriangulation Z} {f : X ⟶ Y} {g : Y ⟶ Z} (hf : IsVertexRealized s t f)
+    (hg : IsVertexRealized t u g) : IsVertexRealized s u (f ≫ g) := by
+  obtain ⟨e, he⟩ := hf
+  obtain ⟨e', he'⟩ := hg
+  refine ⟨e.trans e', ?_⟩
+  rw [Equiv.coe_trans, ConcreteCategory.coe_comp]
+  exact he'.comp he
+
+/-- If `f` is realized from `s` to `t` by an equivalence of vertices, its inverse is realized
+from `t` to `s`, by the inverse equivalence. -/
+theorem IsVertexRealized.inv {s : OrderedTriangulation X} {t : OrderedTriangulation Y}
+    {f : X ⟶ Y} (hf : IsVertexRealized s t f) : IsVertexRealized t s (inv f) := by
+  obtain ⟨e, he⟩ := hf
+  exact ⟨e.symm, he.symm fun y => IsIso.inv_hom_id_apply f y⟩
+
+/-- The inverse of `f` is realized from `t` to `s` by an equivalence of vertices exactly when `f`
+is realized from `s` to `t`. -/
+theorem isVertexRealized_inv_iff {s : OrderedTriangulation X} {t : OrderedTriangulation Y}
+    {f : X ⟶ Y} : IsVertexRealized t s (inv f) ↔ IsVertexRealized s t f :=
+  ⟨fun h => by simpa using h.inv, IsVertexRealized.inv⟩
+
+/-- For a family of cells `F` with an ordered triangulation `P a` of each, the cast
+`eqToHom` between the cells at equal indices `a = b`, which is the identity of points, is realized
+by an equivalence of vertices from `P a` to `P b`. -/
+theorem isVertexRealized_eqToHom {α : Sort*} (F : α → PLCell.{u})
+    (P : (a : α) → OrderedTriangulation (F a)) {a b : α} (h : a = b) :
+    IsVertexRealized (P a) (P b) (eqToHom (congrArg F h)) := by
+  subst h
+  rw [eqToHom_refl]
+  exact IsVertexRealized.id _
+
+end IsVertexRealized
 
 end Iso
 
