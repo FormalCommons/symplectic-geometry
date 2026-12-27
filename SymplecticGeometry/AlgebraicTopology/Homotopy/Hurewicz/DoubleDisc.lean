@@ -34,6 +34,7 @@ copy of `g` enters the sphere with the opposite orientation.
 * `SymplecticGeometry.doubledDisc_coe_of_notMem_ball`: outside the open disc it is
   `p ↦ g (z + r ^ 2 / conj (p - z))`.
 * `SymplecticGeometry.doubledDisc_infty`: it sends `∞` to `g z`.
+* `SymplecticGeometry.doubledDisc_congr`: it depends only on `f` and `g` on the closed disc.
 * `SymplecticGeometry.doubledDisc_comp`: naturality under continuous maps `X → Y`.
 -/
 
@@ -119,6 +120,22 @@ theorem doubledDisc_coe_of_notMem_ball {p : ℂ} (hp : p ∉ ball z r) :
     rw [doubledDisc_coe_of_mem_closedBall z hr hf hg hfg (sphere_subset_closedBall hs),
       inversion_of_mem_sphere hs, hfg hs]
   · simp [doubledDisc_coe, h.not_ge]
+
+/-- The doubled disc depends only on the values of `f` and `g` on the closed disc
+`closedBall z r`. -/
+theorem doubledDisc_congr {f' g' : ℂ → X} (hf' : ContinuousOn f' (closedBall z r))
+    (hg' : ContinuousOn g' (closedBall z r)) (hfg' : EqOn f' g' (sphere z r))
+    (hff' : EqOn f f' (closedBall z r)) (hgg' : EqOn g g' (closedBall z r)) :
+    doubledDisc z hr f g hf hg hfg = doubledDisc z hr f' g' hf' hg' hfg' := by
+  ext x
+  induction x using OnePoint.rec with
+  | infty => simpa using hgg' (mem_closedBall_self hr.le)
+  | coe p =>
+    rw [doubledDisc_coe, doubledDisc_coe]
+    split_ifs with h
+    · exact hff' (mem_closedBall.2 h)
+    · have hpz : p ≠ z := fun hpz ↦ h (by rw [hpz, dist_self]; exact hr.le)
+      exact hgg' (mem_closedBall.2 ((dist_inversion_center_le_iff hr hpz).2 (not_le.1 h).le))
 
 /-- **Naturality of the doubled disc**: for `h : C(X, Y)`, the doubled disc of `h ∘ f` and
 `h ∘ g` is `h` composed with the doubled disc of `f` and `g`. -/

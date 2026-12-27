@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Homotopy.HomotopyGroup
 public import TauCeti.Algebra.Homology.ModuleCat.Basic
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.Chains
+import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.Basic
 import TauCeti.AlgebraicTopology.Singular.Cubical.Prism
 
 /-!
@@ -34,7 +35,9 @@ two chains is then a cycle
   a middle cube (`SymplecticGeometry.cubePairHomologyClass_add_cubePairHomologyClass`), changes
   sign when the two cubes are exchanged (`SymplecticGeometry.cubePairHomologyClass_swap`), and two
   pairs have the same class exactly when the differences of their chains differ by a boundary
-  (`SymplecticGeometry.cubePairHomologyClass_eq_cubePairHomologyClass_iff`).
+  (`SymplecticGeometry.cubePairHomologyClass_eq_cubePairHomologyClass_iff`). A map
+  `g : C(X, Y)` sends the class of `(c, c')` to that of `(g ∘ c, g ∘ c')`
+  (`SymplecticGeometry.singularHomologyMap_cubePairHomologyClass`).
 
 **Homotopy invariance.** Let `K K' : SingularCube X (n + 2)` be two families of cubes in their
 first coordinate whose members `face 0 t K` and `face 0 t K'` agree on the boundary for every
@@ -214,6 +217,29 @@ theorem cubePairHomologyClass_swap {c c' : SingularCube X (n + 1)}
     cubePairHomologyClass c' c h.symm = -cubePairHomologyClass c c' h := by
   rw [eq_neg_iff_add_eq_zero, cubePairHomologyClass_add_cubePairHomologyClass]
   exact cubePairHomologyClass_self c'
+
+/-- **The class of two cubes is natural**: a continuous map `g : C(X, Y)` sends the class of the
+pair `(c, c')` to the class of the pair `(g ∘ c, g ∘ c')`. -/
+theorem singularHomologyMap_cubePairHomologyClass {Y : Type} [TopologicalSpace Y] (g : C(X, Y))
+    {c c' : SingularCube X (n + 1)} (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
+    (((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) (n + 1)).obj
+        (ModuleCat.of ℤ ℤ)).map (TopCat.ofHom g)).hom (cubePairHomologyClass c c' h) =
+      cubePairHomologyClass (g.comp c) (g.comp c') (h.comp_left (g := g)) := by
+  rw [cubePairHomologyClass_def, cubePairHomologyClass_def,
+    eqToHom_singularHomologyFunctor_obj_obj_symm_apply,
+    ContinuousMap.singularHomologyFunctor_map_hom_apply,
+    HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
+  congr 2
+  refine Subtype.ext ?_
+  have hc := congrArg (fun φ ↦ φ.hom (1 : ℤ)) (SingularCube.orderedChain_naturality
+    (X := TopCat.of X) c (ModuleCat.of ℤ ℤ) (TopCat.ofHom g))
+  have hc' := congrArg (fun φ ↦ φ.hom (1 : ℤ)) (SingularCube.orderedChain_naturality
+    (X := TopCat.of X) c' (ModuleCat.of ℤ ℤ) (TopCat.ofHom g))
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hc hc'
+  simp only [coe_cubePairCycle]
+  -- `singularChains ℤ` is the chain complex of `TopCat.toSSet` with coefficients `ℤ`, by
+  -- definition.
+  exact (map_sub _ _ _).trans (congrArg₂ (· - ·) hc hc')
 
 /-- **Two pairs of cubes have the same class exactly when their chains differ by a boundary**:
 the class of `(c₀, c₀')` is that of `(c₁, c₁')` if and only if
