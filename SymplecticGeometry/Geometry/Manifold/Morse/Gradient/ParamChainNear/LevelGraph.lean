@@ -7,7 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryData
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
+public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Analysis.Normed.Group.Pi
+import SymplecticGeometry.Logic.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.Joint
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.TangentBreak
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.TangentFirst
@@ -35,15 +37,15 @@ The main result of this file says that the records `R_l` of the chains on all le
 a graph of small slope over the tangent cones of the strata: for every `δ > 0`, once the box
 parameters are at most some `a₁ > 0` and the other parameters lie near `w₀`, for two chains `e q`
 and `e q'` with the same box parameters and every `c` that bounds `‖R_l q - R_l q'‖` on all
-levels, the distance of `R_l q - R_l q'` to the tangent cone (`tangentConeAt`) of the chart image
-of `Σ_l` at the point of `z_l` is at most `δ c`, on every level. The constants do not depend on
+levels, the distance of `R_l q - R_l q'` to the tangent cone (`TauCeti.mtangentConeAt`) of `Σ_l`
+at `z_l` is at most `δ c`, on every level. The constants do not depend on
 the box parameters, and the statement covers chains broken at any number of boxes, `k = 0`
 included.
 
 The proof puts two halves together, level by level. The tangent-cone half
-(`BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le`,
-`BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_firstLevelNormalCoord_le` and
-`BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_lastLevelNormalCoord_le`),
+(`BoxChainData.IsGluingTower.exists_forall_infDist_sub_mtangentConeAt_levelNormalCoord_le`,
+`BoxChainData.IsGluingTower.exists_forall_infDist_sub_mtangentConeAt_firstLevelNormalCoord_le` and
+`BoxChainData.IsGluingTower.exists_forall_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le`),
 applied with `δ / 2`, bounds that distance by `C ‖N_l (R_l q) - N_l (R_l q')‖ + δ / 2 · c`, where
 `N_l` are the normal coordinates of the level. The normal-coordinate half
 (`BoxChainData.IsGluingTower.exists_forall_norm_levelNormalCoords_sub_le`), which comes from the
@@ -63,7 +65,7 @@ values of `φ_l` agree. Then the records agree on every level, and
 
 ## Main results
 
-* `BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_le`: the bound above on
+* `BoxChainData.IsGluingTower.exists_forall_infDist_sub_mtangentConeAt_le`: the bound above on
   every level.
 * `BoxChainData.IsBrokenEndChainsChart.exists_injOn_levelCoords`: the records on all levels, read
   through maps whose derivatives are bounded below on the tangent cones of the strata, are
@@ -115,7 +117,7 @@ estimate at every box with a free parameter, for every `θ > 0`, and with the me
 Riemannian structure. Let `g` be Morse–Smale, the critical points `D.c (j + 1)`, `j ≤ n`,
 nondegenerate, any two consecutive ones distinct, and the boxes read their charts and their
 invariant sets in balls of radii `R j` as in
-`BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le`. When
+`BoxChainData.IsGluingTower.exists_forall_infDist_sub_mtangentConeAt_levelNormalCoord_le`. When
 `bs = false`, let `xs` be a nondegenerate maximum and box `0` read its chart and the stable set
 of `D.c 1` in a ball of radius `r₁ > ‖yₛ‖`; when `be = false`, let `ye` be a nondegenerate minimum
 and box `n` read the unstable set of `D.c (n + 1)` in the ball of radius `r n > ‖zₑ‖`.
@@ -129,7 +131,7 @@ stratum of that level is at most `δ c`, on every level. The strata are
 `W^u(D.c (j + 1)) ∩ W^s(D.c (j + 2)) ∩ {f = lv (i j)}` at the break `j`,
 `W^u(xs) ∩ W^s(D.c 1) ∩ {f = lv iₛ}` before box `0` and
 `W^u(D.c (n + 1)) ∩ W^s(ye) ∩ {f = lv iₑ}` after box `n`. -/
-theorem exists_forall_infDist_sub_tangentConeAt_le
+theorem exists_forall_infDist_sub_mtangentConeAt_le
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀)
     (hg : ‹RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
     (hΓ : Γ 0 = D.baseDisc) (hS₀ : S₀ ⊆ closedBall 0 (D.r 0)) (hΦ : D.ReadsFlow)
@@ -238,11 +240,10 @@ theorem exists_forall_infDist_sub_tangentConeAt_le
               extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))
                 (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
                   (f (cond bs (D.c 1) xs)) (i j)))
-            (tangentConeAt ℝ ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))).symm ⁻¹'
+            (mtangentConeAt 𝓘(ℝ, E)
               ((negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
-                (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) ∩ f ⁻¹' {lv (i j)}))
-              (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))
-                (negGradientFlow g hf (t j) (w j)))) ≤ δ * c) ∧
+                (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) ∩ f ⁻¹' {lv (i j)})
+              (negGradientFlow g hf (t j) (w j))) ≤ δ * c) ∧
         (bs = false →
           infDist
               (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))
@@ -251,12 +252,10 @@ theorem exists_forall_infDist_sub_tangentConeAt_le
                 extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))
                   (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
                     (f (cond bs (D.c 1) xs)) iₛ))
-              (tangentConeAt ℝ
-                ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))).symm ⁻¹'
-                  ((negGradientFlow g hf).unstableSet xs ∩
-                    (negGradientFlow g hf).stableSet (D.c 1) ∩ f ⁻¹' {lv iₛ}))
-                (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))
-                  (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0))))) ≤ δ * c) ∧
+              (mtangentConeAt 𝓘(ℝ, E)
+                ((negGradientFlow g hf).unstableSet xs ∩
+                  (negGradientFlow g hf).stableSet (D.c 1) ∩ f ⁻¹' {lv iₛ})
+                (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))) ≤ δ * c) ∧
         (be = false →
           infDist
               (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))
@@ -265,42 +264,37 @@ theorem exists_forall_infDist_sub_tangentConeAt_le
                 extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))
                   (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
                     (f (cond bs (D.c 1) xs)) iₑ))
-              (tangentConeAt ℝ
-                ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))).symm ⁻¹'
-                  ((negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩
-                    (negGradientFlow g hf).stableSet ye ∩ f ⁻¹' {lv iₑ}))
-                (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))
-                  (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ))))) ≤ δ * c) := by
+              (mtangentConeAt 𝓘(ℝ, E)
+                ((negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩
+                  (negGradientFlow g hf).stableSet ye ∩ f ⁻¹' {lv iₑ})
+                (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))) ≤ δ * c) := by
   -- `hg` makes the instance that of `g`; the bounds used below take it as an instance.
   subst hg
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f :=
     fun j hj ↦ (hc j hj).mem_criticalPoints
-  -- A bound at an end level holds only when that level exists; when it does not, any constants
-  -- do, so the constants can be chosen before knowing which case holds.
-  have hcases : ∀ {p : Prop} {Q : ℝ → ℝ → Set (Y × (D.B n).unstable) → Prop},
-      (p → ∃ C : ℝ, 0 ≤ C ∧ ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2,
-        Q C a₁ N) →
-      ∃ C : ℝ, 0 ≤ C ∧ ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2,
-        p → Q C a₁ N := fun {p} _ hpQ ↦ by
-    by_cases hp : p
-    · obtain ⟨C, hC, a₁, ha₁, N, hN, hQ⟩ := hpQ hp; exact ⟨C, hC, a₁, ha₁, N, hN, fun _ ↦ hQ⟩
-    · exact ⟨0, le_rfl, 1, one_pos, univ, univ_mem, fun hp' ↦ absurd hp' hp⟩
-  -- The tangent-cone bounds with `δ / 2`: at the breaks, before box `0` and after box `n`.
+  -- The tangent-cone bounds with `δ / 2`: at the breaks, before box `0` and after box `n`. A
+  -- bound at an end level holds only when that level exists; when it does not, any constants do,
+  -- so the constants can be chosen before knowing which case holds (`exists_and_imp_of_imp`).
   obtain ⟨C₁, hC₁, a₁, ha₁, N₁, hN₁, hB⟩ :=
-    ht.exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le hΦ hb he hec hlv
+    ht.exists_forall_infDist_sub_mtangentConeAt_levelNormalCoord_le hΦ hb he hec hlv
       (fun j y ↦ ℓ j (pr j ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
       (fun j y ↦ ℓ j (pr j ((D.B (j + 1)).readStable y))) hi hq₀τ hq₀ hms hc hcc' hrR hrR'
       hread hU hU' hS hS' (half_pos hδ)
-  obtain ⟨C₂, hC₂, a₂, ha₂, N₂, hN₂, hF⟩ := hcases fun hbs : bs = false ↦
-    ht.exists_forall_infDist_sub_tangentConeAt_firstLevelNormalCoord_le hΦ hcrit he hec
+  obtain ⟨C₂, hC₂, hF⟩ := exists_and_imp_of_imp (fun hbs : bs = false ↦
+    ht.exists_forall_infDist_sub_mtangentConeAt_firstLevelNormalCoord_le hΦ hcrit he hec
       (hfirst hbs).1 hbs (hfirst' hbs).1 (hfirst' hbs).2.1 (hfirst' hbs).2.2.1
       (hfirst' hbs).2.2.2.1 (hfirst' hbs).2.2.2.2.1 (hfirst' hbs).2.2.2.2.2
-      (hfirst hbs).2.2.2.2.1 hq₀τ (hfirst hbs).2.2.2.2.2.1 σₛ (half_pos hδ)
-  obtain ⟨C₃, hC₃, a₃, ha₃, N₃, hN₃, hL⟩ := hcases fun hbe : be = false ↦
-    ht.exists_forall_infDist_sub_tangentConeAt_lastLevelNormalCoord_le hΦ hcrit he hec hbe
+      (hfirst hbs).2.2.2.2.1 hq₀τ (hfirst hbs).2.2.2.2.2.1 σₛ (half_pos hδ)) le_rfl
+  obtain ⟨a₂, ha₂, hF⟩ := exists_and_imp_of_imp hF one_pos
+  obtain ⟨N₂, hN₂, hF⟩ := exists_and_imp_of_imp hF univ_mem
+  obtain ⟨C₃, hC₃, hL⟩ := exists_and_imp_of_imp (fun hbe : be = false ↦
+    ht.exists_forall_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le hΦ hcrit he hec hbe
       (hlast' hbe).1 (hlast' hbe).2.1 (hlast hbe).1 (hlast' hbe).2.2.1 (hlast' hbe).2.2.2.1
-      (hlast' hbe).2.2.2.2 σₑ (hlast hbe).2.2.2.2.1 hq₀τ (hlast hbe).2.2.2.2.2.1 (half_pos hδ)
+      (hlast' hbe).2.2.2.2 σₑ (hlast hbe).2.2.2.2.1 hq₀τ (hlast hbe).2.2.2.2.2.1 (half_pos hδ))
+    le_rfl
+  obtain ⟨a₃, ha₃, hL⟩ := exists_and_imp_of_imp hL one_pos
+  obtain ⟨N₃, hN₃, hL⟩ := exists_and_imp_of_imp hL univ_mem
   -- The normal coordinates, with `ε = δ / (2 C + 1)` for the sum `C` of the three constants,
   -- so that `C ε ≤ δ / 2`.
   set C := C₁ + C₂ + C₃
@@ -415,8 +409,11 @@ private theorem mem_strata (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S 
     (be = false → negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)) ∈
       (negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩ (negGradientFlow g hf).stableSet ye ∩
         f ⁻¹' {lv iₑ}) := by
-  refine ⟨fun j hj ↦ ⟨⟨?_, ?_⟩, (hi j hj).symm⟩, fun hbs ↦ ⟨⟨?_, ?_⟩, (hfirst hbs).1.symm⟩,
-    fun hbe ↦ ⟨⟨?_, ?_⟩, (hlast hbe).1.symm⟩⟩
+  refine ⟨fun j hj ↦ ⟨⟨?_, ?_⟩, (hi j hj).symm⟩,
+    fun hbs ↦ ⟨ht.negGradientFlow_entrance_mem_unstableSet_inter_stableSet he hbs
+      (hfirst hbs).2.2.1 (hfirst hbs).2.2.2.le (hfirst hbs).2.1 (-tₛ), (hfirst hbs).1.symm⟩,
+    fun hbe ↦ ⟨he.negGradientFlow_exit_mem_unstableSet_inter_stableSet hbe (hlast hbe).2.2.1
+      (hlast hbe).2.2.2.le (hlast hbe).2.1 tₑ, (hlast hbe).1.symm⟩⟩
   · obtain ⟨v₁, hv₁, hwj⟩ := ht.exists_norm_lt_and_eq_read hj
     rw [hwj]
     exact Flow.isInvariant_unstableSet _ _ (t j)
@@ -425,21 +422,10 @@ private theorem mem_strata (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S 
     rw [← sub_add_cancel (t j) (T (j + 1)), Flow.map_add, hent]
     exact Flow.isInvariant_stableSet _ _ _
       ((hS' j hj).read_mem (mem_closedBall_zero_iff.2 (hy₁.trans (hrR' j hj).le)))
-  · have hfol := BoxChainData.followsFlow_of_mem_pieceChains _
-      (ht.mem_paramChains_of_isBrokenEndChainsChart he q₀)
-    exact Flow.isInvariant_unstableSet _ xs (-tₛ) ((hfirst hbs).2.1 ▸
-      (hfol.entrance_zero_mem_iff (Flow.isInvariant_unstableSet _ _)).2
-        ((he.ends _ (e q₀).property).1 hbs))
-  · exact Flow.isInvariant_stableSet _ _ (-tₛ) ((hfirst hbs).2.2.1.read_mem
-      (mem_closedBall_zero_iff.2 (hfirst hbs).2.2.2.le))
-  · exact Flow.isInvariant_unstableSet _ _ tₑ ((hlast hbe).2.2.1.read_mem
-      (mem_closedBall_zero_iff.2 (hlast hbe).2.2.2.le))
-  · exact Flow.isInvariant_stableSet _ _ tₑ
-      ((hlast hbe).2.1 ▸ ((he.ends _ (e q₀).property).2 hbe))
 
 /-- **The level coordinates are injective at fixed box parameters.** Let `ht`, `D`, the continuous
 chart `e` of the chains of the ends, the point `q₀ = (0, w₀)` of its cube, the levels and their
-data be as in `BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_le`, and as in
+data be as in `BoxChainData.IsGluingTower.exists_forall_infDist_sub_mtangentConeAt_le`, and as in
 `BoxChainData.IsGluingTower.exists_forall_eq_of_chainLevelPoints_eq`: `q ↦ e q` is injective as a
 map to the chains, `S₀` is a point when `bs`, and `K = {0}` when `be`. Write `z_l` for the point
 of `e q₀` on the level `l`, `Σ_l` for the stratum of that level, and `R_l q` for the point of the
@@ -533,35 +519,30 @@ theorem IsBrokenEndChainsChart.exists_injOn_levelCoords
     {φ : ∀ j, E → F j} {φ' : ∀ j, E →L[ℝ] F j}
     (hφ : ∀ j < n, HasStrictFDerivAt (φ j) (φ' j)
       (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j)) (negGradientFlow g hf (t j) (w j))))
-    (hφc : ∀ j < n, ∀ u ∈ tangentConeAt ℝ
-      ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))).symm ⁻¹'
-        ((negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
-          (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) ∩ f ⁻¹' {lv (i j)}))
-      (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j)) (negGradientFlow g hf (t j) (w j))),
+    (hφc : ∀ j < n, ∀ u ∈ mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
+        (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) ∩ f ⁻¹' {lv (i j)})
+      (negGradientFlow g hf (t j) (w j)),
       c * ‖u‖ ≤ ‖φ' j u‖)
     {Fₛ : Type*} [NormedAddCommGroup Fₛ] [NormedSpace ℝ Fₛ] {φₛ : E → Fₛ} {φₛ' : E →L[ℝ] Fₛ}
     (hφₛ : bs = false →
       HasStrictFDerivAt φₛ φₛ'
         (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))
           (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))) ∧
-      ∀ u ∈ tangentConeAt ℝ
-        ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))).symm ⁻¹'
-          ((negGradientFlow g hf).unstableSet xs ∩
-            (negGradientFlow g hf).stableSet (D.c 1) ∩ f ⁻¹' {lv iₛ}))
-        (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))
-          (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))),
+      ∀ u ∈ mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet xs ∩
+          (negGradientFlow g hf).stableSet (D.c 1) ∩ f ⁻¹' {lv iₛ})
+        (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0))),
         c * ‖u‖ ≤ ‖φₛ' u‖)
     {Fₑ : Type*} [NormedAddCommGroup Fₑ] [NormedSpace ℝ Fₑ] {φₑ : E → Fₑ} {φₑ' : E →L[ℝ] Fₑ}
     (hφₑ : be = false →
       HasStrictFDerivAt φₑ φₑ'
         (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))
           (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))) ∧
-      ∀ u ∈ tangentConeAt ℝ
-        ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))).symm ⁻¹'
-          ((negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩
-            (negGradientFlow g hf).stableSet ye ∩ f ⁻¹' {lv iₑ}))
-        (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))
-          (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))),
+      ∀ u ∈ mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩
+          (negGradientFlow g hf).stableSet ye ∩ f ⁻¹' {lv iₑ})
+        (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ))),
         c * ‖u‖ ≤ ‖φₑ' u‖) :
     ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2,
       ∀ q q' : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _),
@@ -599,30 +580,22 @@ theorem IsBrokenEndChainsChart.exists_injOn_levelCoords
       (hfirst' hbs).2.2.2.2.2⟩)
     (fun hbe ↦ ⟨(hlast hbe).2.2.2.2.1, (hlast hbe).2.2.2.2.2.1, (hlast' hbe).2.2.2.1,
       (hlast' hbe).2.2.2.2⟩)
-  -- For the model `𝓘(ℝ, E)`, the tangent cone of Tau Ceti is that of the chart image.
-  have hcone : ∀ (s : Set M) (z : M), TauCeti.mtangentConeAt 𝓘(ℝ, E) s z =
-      tangentConeAt ℝ ((extChartAt 𝓘(ℝ, E) z).symm ⁻¹' s) (extChartAt 𝓘(ℝ, E) z z) :=
-    fun s z ↦ by simp [TauCeti.mtangentConeAt_def]
   -- On each level, `δ > 0` and a neighbourhood of `q₀` on which `φ` separates the points on the
   -- level whose chart images differ by `δ`-close to the tangent cone of the stratum.
   choose! δb hδb Vb hVb hsepb using fun j (hj : j < n) ↦
     (hφ j hj).exists_eq_of_infDist_mtangentConeAt_le (ht.tendsto_chainLevelPoints_of_exit hΦ hcrit
-      he hec (hlv j hj) (hi j hj) (hq₀ j hj)) (hmb j hj) (hcone _ _ ▸ hφc j hj) hc₀
-  -- At an end level that does not exist, any `δ` and neighbourhood do.
-  have hopt : ∀ {p : Prop} {Q : ℝ → Set _ → Prop}, (p → ∃ δ > 0, ∃ V ∈ 𝓝 q₀, Q δ V) →
-      ∃ δ > 0, ∃ V ∈ 𝓝 q₀, p → Q δ V := fun {p} _ h ↦ by
-    by_cases hp : p
-    · obtain ⟨δ, hδ, V, hV, hQ⟩ := h hp; exact ⟨δ, hδ, V, hV, fun _ ↦ hQ⟩
-    · exact ⟨1, one_pos, univ, univ_mem, fun h ↦ absurd h hp⟩
-  obtain ⟨δₛ, hδₛ, Vₛ, hVₛ, hsepₛ⟩ := hopt fun hbs ↦
+      he hec (hlv j hj) (hi j hj) (hq₀ j hj)) (hmb j hj) (hφc j hj) hc₀
+  -- At an end level that does not exist, any `δ` and neighbourhood do (`exists_and_imp_of_imp`).
+  obtain ⟨δₛ, hδₛ, hsepₛ⟩ := exists_and_imp_of_imp (fun hbs ↦
     (hφₛ hbs).1.exists_eq_of_infDist_mtangentConeAt_le
       (ht.tendsto_chainLevelPoints_of_entrance hΦ hcrit he hec (hfirst hbs).1
-        (hfirst hbs).2.2.2.2.1 (hfirst hbs).2.2.2.2.2.1) (hms' hbs) (hcone _ _ ▸ (hφₛ hbs).2) hc₀
-  obtain ⟨δₑ, hδₑ, Vₑ, hVₑ, hsepₑ⟩ := hopt fun hbe ↦
+        (hfirst hbs).2.2.2.2.1 (hfirst hbs).2.2.2.2.2.1) (hms' hbs) (hφₛ hbs).2 hc₀) one_pos
+  obtain ⟨Vₛ, hVₛ, hsepₛ⟩ := exists_and_imp_of_imp hsepₛ univ_mem
+  obtain ⟨δₑ, hδₑ, hsepₑ⟩ := exists_and_imp_of_imp (fun hbe ↦
     (hφₑ hbe).1.exists_eq_of_infDist_mtangentConeAt_le
       (ht.tendsto_chainLevelPoints_of_exit hΦ hcrit he hec (hlast hbe).1
-        (hlast hbe).2.2.2.2.1 (hlast hbe).2.2.2.2.2.1) (hme hbe) (hcone _ _ ▸ (hφₑ hbe).2) hc₀
-  simp only [hcone] at hsepb hsepₛ hsepₑ
+        (hlast hbe).2.2.2.2.1 (hlast hbe).2.2.2.2.2.1) (hme hbe) (hφₑ hbe).2 hc₀) one_pos
+  obtain ⟨Vₑ, hVₑ, hsepₑ⟩ := exists_and_imp_of_imp hsepₑ univ_mem
   -- One `δ` for all levels.
   obtain ⟨δ, hδb', hδ⟩ : ∃ δ, ((∀ j < n, δ ≤ δb j) ∧ δ ≤ min δₛ δₑ) ∧ 0 < δ :=
     ((((eventually_all_finite (finite_lt_nat n)).2 fun j hj ↦ eventually_of_mem
@@ -634,7 +607,7 @@ theorem IsBrokenEndChainsChart.exists_injOn_levelCoords
   obtain ⟨a₂, ha₂, N₂, hN₂, hqN₂⟩ :=
     hV.exists_forall_le_of_nhds_subtype (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
   -- The slope bound with `δ`, and the recovery of the point of the cube from its level points.
-  obtain ⟨a₃, ha₃, N₃, hN₃, hslope⟩ := ht.exists_forall_infDist_sub_tangentConeAt_le hg hΓ hS₀ hΦ
+  obtain ⟨a₃, ha₃, N₃, hN₃, hslope⟩ := ht.exists_forall_infDist_sub_mtangentConeAt_le hg hΓ hS₀ hΦ
     hc hb he hec hlv hℓH hℓ0 hℓ hv hPk hi hq₀τ hq₀ hfirst hlast hest hms hcc' hrR hrR' hread hU
     hU' hS hS' hfirst' hlast' hδ
   obtain ⟨a₄, ha₄, N₄, hN₄, hrec⟩ := ht.exists_forall_eq_of_chainLevelPoints_eq hΓ hΦ hcrit hS₀'

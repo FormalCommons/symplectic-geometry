@@ -96,8 +96,9 @@ simplices, this is `SymplecticGeometry.MFSet.IsSaturated.exists_triangulation`: 
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.Triangulation.faceIso_apply_coe`: the face identifications of the
-  triangulated cells map points as those of `Y` do.
+* `SymplecticGeometry.MFSet.Triangulation.faceIso_apply_coe`,
+  `SymplecticGeometry.MFSet.Triangulation.inv_faceIso_apply_coe`: the face identifications of the
+  triangulated cells, and their inverses, map points as those of `Y` do.
 * `SymplecticGeometry.MFSet.Triangulation.faceIso_top`,
   `SymplecticGeometry.MFSet.Triangulation.faceIdx_faceIdx`,
   `SymplecticGeometry.MFSet.Triangulation.faceIso_faceIso`: the face identifications of the
@@ -216,6 +217,15 @@ do. -/
 theorem faceIso_apply_coe (i : Y.ι) (s : (Y.cell i).Idx) (x : (τ.cell i).face s) :
     (τ.faceIso i s x : Y.cell (Y.faceIdx i s)) = Y.faceIso i s ⟨x.val, x.property⟩ :=
   triangulatedFaceIso_apply s _ _ x
+
+/-- The inverse of the face identification `τ.faceIso i s` maps a point of the triangulated cell
+of `Y.faceIdx i s` as the inverse of the face identification of `Y` does. -/
+theorem inv_faceIso_apply_coe (i : Y.ι) (s : (Y.cell i).Idx) (x : τ.cell (Y.faceIdx i s)) :
+    (inv (τ.faceIso i s) x).val = (inv (Y.faceIso i s) x).val := by
+  have h := τ.faceIso_apply_coe i s (inv (τ.faceIso i s) x)
+  rw [IsIso.inv_hom_id_apply] at h
+  exact congrArg Subtype.val ((IsIso.hom_inv_id_apply (Y.faceIso i s) _).symm.trans
+    (congrArg (inv (Y.faceIso i s)) h.symm))
 
 /-- A triangulation of an MF-set is determined by its PL triangulations of the cells: the
 equivalences of vertices are then fixed, since only one map of vertices realizes a face

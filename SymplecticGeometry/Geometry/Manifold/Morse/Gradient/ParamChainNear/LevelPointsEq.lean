@@ -44,7 +44,7 @@ and the box parameters of `e q` are those of `q`. So `e q = e q'`, and the injec
 
 This is the injectivity of the level charts near a broken trajectory, in the gluing of broken
 gradient trajectories ([Wehrheim2012], §2), once the slope bound of
-`SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_le` has made
+`SymplecticGeometry.BoxChainData.IsGluingTower.exists_forall_infDist_sub_mtangentConeAt_le` has made
 the points on these levels agree.
 
 ## Main results
