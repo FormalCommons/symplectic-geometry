@@ -63,8 +63,10 @@ between an MF-set and the standard simplices appear in Pardon's proof of
   identifications of each kind of index.
 * `SymplecticGeometry.MFSet.faceIso_faceIso_apply_of_eq`: the strict transitivity of the face
   identifications of an MF-set, on points, with the indices of the faces given up to equality.
-* `SymplecticGeometry.PLCell.card_face_eq_card_sub_one_add_one`: a face of the triangulating
-  complex of a cell has `σ.card - 1 + 1` vertices.
+* `AbstractSimplicialComplex.fintypeCard_face_eq_card_sub_one_add_one`: a face of an abstract
+  simplicial complex has `σ.card - 1 + 1` vertices.
+* `SymplecticGeometry.PLCell.Iso.face_eq_eqToHom_comp_face`: the face of an isomorphism of cells
+  at a stratum, read at an equal stratum.
 
 ## References
 
@@ -83,16 +85,28 @@ namespace SymplecticGeometry
 
 universe u
 
-namespace PLCell
-
-/-- A face of the triangulating complex of a cell has `σ.card - 1 + 1` vertices, as a standard
-simplex of dimension `σ.card - 1` does. -/
-theorem card_face_eq_card_sub_one_add_one {X : PLCell.{u}} (σ : Face X.triangulation.K) :
-    Fintype.card σ.val = σ.val.card - 1 + 1 := by
+/-- A face of an abstract simplicial complex, which is nonempty, has `σ.card - 1 + 1` vertices,
+as a standard simplex of dimension `σ.card - 1` does. -/
+theorem _root_.AbstractSimplicialComplex.fintypeCard_face_eq_card_sub_one_add_one {ι : Type*}
+    {K : AbstractSimplicialComplex ι} (σ : Face K) : Fintype.card σ.val = σ.val.card - 1 + 1 := by
   rw [Fintype.card_coe, Nat.sub_one_add_one (Finset.card_ne_zero.mpr
-    (X.triangulation.K.isRelLowerSet_faces σ.property).1)]
+    (K.isRelLowerSet_faces σ.property).1)]
 
-end PLCell
+open AbstractSimplicialComplex (fintypeCard_face_eq_card_sub_one_add_one)
+
+namespace PLCell.Iso
+
+/-- For equal strata `p = q` of a cell `A`, the face at `p` of an isomorphism of cells
+`f : A ⟶ B` is its face at `q`, after the isomorphism `eqToHom` between the faces of `A` at `p`
+and at `q`, and before the isomorphism `eqToHom` between the faces of `B` at the images of `q`
+and of `p`. -/
+theorem face_eq_eqToHom_comp_face {A B : PLCell.{u}} (f : A ⟶ B) {p q : A.Idx} (h : p = q) :
+    face f p = eqToHom (congrArg A.face h) ≫ face f q ≫
+      eqToHom (congrArg B.face (congrArg f.idxIso h).symm) := by
+  subst h
+  simp
+
+end PLCell.Iso
 
 namespace MFSet
 
@@ -176,7 +190,7 @@ def faceIso : (i : TriangulationCylinderIdx Y) → (s : (cell τ i).Idx) →
   | cyl i, atZero s => (τ.cell i).cylinderFaceAtZeroIso s ≫ τ.faceIso i s ≫
       inv (τ.cellIso (Y.faceIdx i s))
   | cyl _, atOne σ => cylinderFaceAtOneIso σ ≫
-      stdSimplexIsoSimplex (card_face_eq_card_sub_one_add_one σ)
+      stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one σ)
   | one n, V => simplexFaceIso n V
 
 /-- The face of the cell of an index at its greatest stratum has that index. -/
@@ -289,13 +303,6 @@ private theorem faceIdx_faceIdx (i : TriangulationCylinderIdx Y) (s : (cell τ i
           (t := ⟨atOne ρ, hc⟩) rfl)
   · exact congrArg (fun k => one (k - 1)) (card_coe_simplexFaceIso_idxIso_apply s t)
 
-/-- The face at `p` of an isomorphism of cells, read at a stratum equal to `p`. -/
-private theorem face_eq_eqToHom {A B : PLCell.{u}} (f : A ⟶ B) {p q : A.Idx} (h : p = q) :
-    Iso.face f p = eqToHom (congrArg A.face h) ≫ Iso.face f q ≫
-      eqToHom (congrArg B.face (congrArg f.idxIso h).symm) := by
-  subst h
-  simp
-
 /-- The face identification of the cylinder of `i` at `s × Δ¹`. -/
 private theorem faceIso_cyl_interval (i : Y.ι) (s : (τ.cell i).Idx) :
     faceIso τ (cyl i) (interval s) = cylinderFaceIntervalIso (τ.cell i) s ≫
@@ -331,7 +338,7 @@ private theorem faceIso_faceIso_cyl_interval_interval (i : Y.ι) (s : (τ.cell i
         cylinderFaceIntervalIso_apply_snd, fst_cylinderFaceFaceIso_apply_coe,
         snd_cylinderFaceFaceIso_apply]
   simp only [faceIso_cyl_interval]
-  rw [Iso.face_comp, face_eq_eqToHom _ h2, reassoc_of% L]
+  rw [Iso.face_comp, Iso.face_eq_eqToHom_comp_face _ h2, reassoc_of% L]
   simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
   rw [Iso.cylinder_face_interval_comp_cylinderFaceIntervalIso_assoc]
   exact congrArg (fun g => _ ≫ _ ≫ _ ≫ g) (τ.cylinder_face_comp_cylinder_faceIso i s w)
@@ -350,7 +357,8 @@ private theorem faceIso_faceIso_cyl_interval_atOne (hτ : τ.IsOrdered) (i : Y.�
         Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)).face t ≫
         eqToHom (congrArg (τ.cell (Y.faceIdx i s)).cylinder.face
           (faceIso_cyl_interval_idxIso_atOne τ i t hc ht)) ≫
-        (cylinderFaceAtOneIso _ ≫ stdSimplexIsoSimplex (card_face_eq_card_sub_one_add_one _)) ≫
+        (cylinderFaceAtOneIso _ ≫
+          stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one _)) ≫
         eqToHom (congrArg simplex hm) =
       (τ.cell i).cylinder.faceFaceIso (interval s : (τ.cell i).CylinderIdx) t ≫
         eqToHom (congrArg (τ.cell i).cylinder.face ht) ≫ cylinderFaceAtOneIso ρ ≫
@@ -373,10 +381,10 @@ private theorem faceIso_faceIso_cyl_interval_atOne (hτ : τ.IsOrdered) (i : Y.�
     change c = atOne ρ at ht
     subst ht
     simpa using faceFaceIso_comp_cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex hc hρ hρ'
-  rw [Iso.face_comp, face_eq_eqToHom _ h2, L]
+  rw [Iso.face_comp, Iso.face_eq_eqToHom_comp_face _ h2, L]
   simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
   rw [stdSimplexIsoSimplex_comp_eqToHom _ hm
-      (by rw [← hm]; exact card_face_eq_card_sub_one_add_one _),
+      (by rw [← hm]; exact fintypeCard_face_eq_card_sub_one_add_one _),
     Iso.cylinder_face_atOne_comp_cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex _ _ _
       (τ.isOrdered_def.mp hτ i s ρ'.property) hρ']
 
@@ -496,7 +504,7 @@ private theorem faceIso_faceIso (hτ : τ.IsOrdered) (i : TriangulationCylinderI
         (m := ρ.val.card - 1) (by
           rw [Iso.faceOrderIso_apply_val, Finset.card_map,
             ← Finset.card_map ((τ.cell i).faceVertexEmb s), map_coe_facePreimage])
-        (card_face_eq_card_sub_one_add_one ρ)
+        (fintypeCard_face_eq_card_sub_one_add_one ρ)
       rw [eqToHom_refl, Category.id_comp] at L
       refine (congrArg (fun g => _ ≫ g ≫ _)
         ((comp_eqToHom_iff _ _ _).mp (eqToHom_naturality (faceIso τ _) h))).trans ?_
@@ -511,8 +519,8 @@ private theorem faceIso_faceIso (hτ : τ.IsOrdered) (i : TriangulationCylinderI
     · exact absurd hc not_interval_le_atOne
     · exact absurd hc not_atZero_le_atOne
     · have L := cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_face_comp_simplexFaceIso
-        (card_face_eq_card_sub_one_add_one σ) ⟨atOne ρ, hc⟩ rfl
-        (card_face_eq_card_sub_one_add_one ρ)
+        (fintypeCard_face_eq_card_sub_one_add_one σ) ⟨atOne ρ, hc⟩ rfl
+        (fintypeCard_face_eq_card_sub_one_add_one ρ)
       rw [eqToHom_refl, Category.id_comp] at L
       exact L
   · exact simplexFaceIso_face_comp_simplexFaceIso s t
@@ -639,7 +647,8 @@ by the increasing identification `PLCell.stdSimplexIsoSimplex`. -/
 @[simp]
 theorem triangulationCylinder_faceIso_cyl_atOne (i : Y.ι) (σ : Face (τ.cell i).triangulation.K) :
     (triangulationCylinder τ hτ).faceIso (cyl i) (atOne σ : (τ.cell i).CylinderIdx) =
-      cylinderFaceAtOneIso σ ≫ stdSimplexIsoSimplex (card_face_eq_card_sub_one_add_one σ) :=
+      cylinderFaceAtOneIso σ ≫
+        stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one σ) :=
   (rfl)
 
 /-- In `triangulationCylinder τ hτ`, the face of the standard `n`-simplex at `V` is identified
