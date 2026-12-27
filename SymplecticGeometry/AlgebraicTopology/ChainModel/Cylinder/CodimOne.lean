@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Basic
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Cell
 import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
 
 /-!
@@ -30,6 +31,8 @@ of `SymplecticGeometry.PLCell.finsum_codimOne_prod` for products of cells.
 
 * `SymplecticGeometry.PLCell.codimOneCylinderEquiv`: the strata of codimension one of the cylinder,
   as the end `⊤ × {0}`, the strata at the end `1` and the strata of codimension one of the cell.
+* `SymplecticGeometry.PLCell.codimOneAtOneCylinderEquiv`: the strata of codimension one of the
+  cylinder at the end `1`, as the cells of dimension `X.dim ⊤` of the triangulating complex.
 
 ## Main results
 
@@ -185,6 +188,33 @@ theorem finsum_codimOne_cylinder {M : Type*} [AddCommMonoid M]
     Fintype.sum_unique, add_assoc]
   simp only [codimOneCylinderEquiv_symm_inl, codimOneCylinderEquiv_symm_inr_inl,
     codimOneCylinderEquiv_symm_inr_inr]
+
+/-- The strata `σ × {1}` of codimension one of the cylinder are the cells of dimension `X.dim ⊤`
+of the triangulating complex: the faces `σ` with `X.dim ⊤ + 1` vertices. Both sides are subtypes
+of the faces of the triangulation, and the equivalence keeps the face. Its body is exposed so that
+the face of its value is `σ` by definition, as the uses of `σ.property` at that face need. -/
+@[expose]
+def codimOneAtOneCylinderEquiv :
+    {σ : Face X.triangulation.K //
+        X.cylinder.dim ⊤ = X.cylinder.dim (atOne σ : X.CylinderIdx) + 1} ≃
+      AbstractSimplicialComplex.RealizationCell X.triangulation.K (X.dim ⊤) :=
+  Equiv.subtypeEquivRight X.cylinder_dim_top_eq_dim_atOne_add_one_iff
+
+/-- The face of the cell given by `codimOneAtOneCylinderEquiv` is that of the stratum. -/
+@[simp]
+theorem coe_codimOneAtOneCylinderEquiv_apply
+    (σ : {σ : Face X.triangulation.K //
+      X.cylinder.dim ⊤ = X.cylinder.dim (atOne σ : X.CylinderIdx) + 1}) :
+    (X.codimOneAtOneCylinderEquiv σ).val = σ.val :=
+  (rfl)
+
+/-- The face of the stratum given by the inverse of `codimOneAtOneCylinderEquiv` is that of the
+cell. -/
+@[simp]
+theorem coe_codimOneAtOneCylinderEquiv_symm_apply
+    (c : AbstractSimplicialComplex.RealizationCell X.triangulation.K (X.dim ⊤)) :
+    (X.codimOneAtOneCylinderEquiv.symm c).val = c.val :=
+  (rfl)
 
 end PLCell
 
