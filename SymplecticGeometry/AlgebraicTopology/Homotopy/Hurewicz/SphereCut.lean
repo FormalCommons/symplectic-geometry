@@ -14,6 +14,7 @@ import SymplecticGeometry.Data.Set.Pairwise.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.Affine
 import SymplecticGeometry.Topology.Compactification.OnePoint.AnnulusCollapse
 import SymplecticGeometry.Topology.Compactification.OnePoint.Basic
+import TauCeti.Algebra.BigOperators.Group.Finset.Attach
 
 /-!
 # Cutting a sphere along a circle on which it is constant
@@ -463,13 +464,10 @@ theorem sphericalClass_eq_sphereCutOuterFinset_add_sum {X : Type} [TopologicalSp
       fun i hi => (hjs i hi).mono_right sphere_subset_closedBall
     rw [ih hs (fun i hi => hr i (Finset.mem_insert_of_mem hi)) hds,
       sphericalClass_eq_sphereCutOuter_add_sphereCutDisc _ hj' (hr j hjm),
-      sphereCutOuterFinset_insert w hj h hd, Finset.attach_insert,
-      Finset.sum_insert (by simpa using hj), Finset.sum_image,
+      sphereCutOuterFinset_insert w hj h hd, Finset.sum_attach_insert hj,
       sphereCutDisc_congr w (h j hjm) hj' fun y hy =>
         sphereCutOuterFinset_apply_coe_of_notMem_ball w hs hds fun i hi =>
           (hjs i hi).notMem_of_mem_right hy, add_assoc]
-    -- the inclusion of `s.attach` into `(insert j s).attach` is injective
-    exact fun x _ y _ e => Subtype.ext (by simpa using e)
 
 end Finset
 
