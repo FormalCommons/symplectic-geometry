@@ -42,6 +42,14 @@ for `φ` and
 `germ_orientationSheafStalkIso_hom_comp_orientationSheafStalkLocalHomologyIso_hom`
 for the boundary map of `T`.
 
+`IsNormalCoordinate.orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap'`
+states the same reading without a collar, for any open `U` of `T` containing `x`: the linear
+map `Λ → (orientationSheaf k ∂T _)_x` is then `t`, followed by
+`SymplecticGeometry.orientationSheafBoundaryMap` of `T` on sections over `U` and by the germ at
+`x`. It takes a collar inside `U` (`SymplecticGeometry.exists_isCollar_boundary_of_mem_nhds`) and
+compares the two readings by
+`orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -199,6 +207,101 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
         (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn)))).1 ?_
   refine (Category.assoc _ _ _).trans (L1.trans ?_)
   simp only [Category.assoc, Iso.inv_hom_id_assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+
+/-- **The boundary map of `T` carried to the boundary of a slice, in local homology, without a
+collar.** With `φ`, `S` and `Λ = k ⊗ o_F` as in `boundarySliceOrientationSheafMap`, let `x` be a
+point of `S` and `s` a germ at `φ x` of `Hom(Λ, i^* (orientationSheaf k T I))`; every point of
+`∂C` is such a point `φ x`. Let `U` be an open of `T` containing `x` and `t : Λ ⟶ 𝔬_T(U)` a
+linear map whose composite with the germ at `x` is the linear map `Λ → (𝔬_T)_x` of `s`, as in
+`orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap`. Then the stalk map
+at `φ x` of `boundarySliceOrientationSheafMap`, followed by `TopCat.Presheaf.stalkPushforwardIso`
+along `∂C → C` and by `orientationSheafStalkLocalHomologyIso` of `∂C`, sends `s` to the image
+under the map of local homology induced by `φ` of the class in `H_n(S, S ∖ x; k)`, through
+`orientationSheafStalkLocalHomologyIso` of `S`, of the element that
+`Module.Invertible.linearMapEquivOfEquivTensor`, through the normal factor
+`orientationSheafStalkEquiv` of the boundary slice at `x`, attaches to the linear map
+`Λ → (orientationSheaf k ∂T _)_x` given by `t`, then `orientationSheafBoundaryMap` of `T` on
+sections over `U`, then the germ at `x`.
+
+This is `orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap` with a collar
+inside `U` (`exists_isCollar_boundary_of_mem_nhds`), read through
+`orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom`. -/
+theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap'
+    (hn : Module.finrank ℝ E = n + 1)
+    (h : IsNormalCoordinate (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
+      ν C)
+    (hb : IsNormalCoordinate 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+      𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+      (fun x : (f.halfSpaceModelWithCorners hf).boundary T ↦ ν x)
+      {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
+    (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
+    (s : letI := h.chartedSpace
+      ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+              (orientationSheaf k T (f.halfSpaceModelWithCorners hf)))).obj
+        (h.boundarySliceHomeomorph x : C)))
+    (U : Opens T) (hxU : ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ U)
+    (t : ModuleCat.of k (k ⊗[ℤ] orientationModule F) ⟶
+      (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.obj (op U))
+    (hs : letI := h.chartedSpace
+      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+          (X := TopCat.of C) (h.boundarySliceHomeomorph x : C)
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+              (orientationSheaf k T (f.halfSpaceModelWithCorners hf))).presheaf).hom s ≫
+        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal C))
+          (orientationSheaf k T (f.halfSpaceModelWithCorners hf))
+          (h.boundarySliceHomeomorph x : C)).inv ≫
+        (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.stalkSpecializes
+          (specializes_of_eq (h.coe_coe_boundarySliceHomeomorph_apply x).symm) =
+      t ≫ (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.germ U _ hxU) :
+    letI := h.chartedSpace
+    letI := hb.chartedSpace
+    (orientationSheafStalkLocalHomologyIso k ((f'.halfSpaceModelWithCorners hf').boundary C)
+        (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) (h.boundarySliceHomeomorph x)).hom
+      ((TopCat.Presheaf.stalkPushforwardIso
+          (f := TopCat.ofHom
+            (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
+          Topology.IsInducing.subtypeVal
+          (orientationSheaf k ((f'.halfSpaceModelWithCorners hf').boundary C)
+            𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))).presheaf (h.boundarySliceHomeomorph x)).hom
+        ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C)
+            (h.boundarySliceHomeomorph x : C)).map
+          (boundarySliceOrientationSheafMap k hf hn h hb).hom s)) =
+    localHomologyMap (ModuleCat.of k k) h.boundarySliceHomeomorph.toContinuousMap
+        (S := {x}) (T := {h.boundarySliceHomeomorph x})
+        (fun _ hy ↦ h.boundarySliceHomeomorph.injective hy)
+        (Module.finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)))
+      ((orientationSheafStalkLocalHomologyIso k
+          {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}
+          (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) x).hom
+        (Module.Invertible.linearMapEquivOfEquivTensor
+          (hb.orientationSheafStalkEquiv k x
+            (by rw [ModelWithCorners.interior_eq_univ]; trivial)
+            (by rw [ModelWithCorners.interior_eq_univ]; trivial))
+          (t ≫ (orientationSheafBoundaryMap k T hf hn).hom.app (op U) ≫
+            (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
+              𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
+              ((Opens.map (TopCat.ofHom
+                (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary T)))).obj U)
+              x hxU).hom)) := by
+  obtain ⟨D, c, hzD, hc, hDB, hD, hcI, hσU, -⟩ :=
+    exists_isCollar_boundary_of_mem_nhds hf hn (M := T)
+      (x : (f.halfSpaceModelWithCorners hf).boundary T) (U.isOpen.mem_nhds hxU)
+  refine (orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap k hf hn h hb
+    x s hc hDB hcI hD U hσU t hs).trans ?_
+  refine congrArg _ (congrArg _ (congrArg _ (congrArg ModuleCat.Hom.hom (whisker_eq t ?_))))
+  refine (cancel_mono ((orientationSheafStalkLocalHomologyIso k
+    ((f.halfSpaceModelWithCorners hf).boundary T) (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) x).hom ≫
+    eqToHom (congrArg (localHomology (ModuleCat.of k k) _)
+      (Module.Dual.finrank_ker_eq_of_ne_zero
+        (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn)))).1 ?_
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+  exact (orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom
+    k T hf hn hc hDB hcI ⟨_, hzD⟩ hD U hσU).symm
 
 end IsNormalCoordinate
 
