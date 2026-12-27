@@ -82,11 +82,7 @@ generator** `SymplecticGeometry.MFSet.Triangulation.cylinderGenerator` of degree
 cylinder MF-set: the cylinder `cyl g.idx` on the triangulated cell `τ.cell g.idx`, with the map
 of `g` after the first projection. On orientations, `z` goes to `w × [0, 1]`
 (`PLCell.orientationCylinderInterval ⊤`) for `w` the transport of `z` along `τ.cellIso g.idx`.
-For the standard triangulation of the standard simplicial MF-set it is the prism
-`SymplecticGeometry.MFSet.Generator.prism` of
-`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplicialCylinder`, whose faces
-are derived from those below. Its face
-at the end `⊤ × {0}` is the image of `g` at the end `0`, with the sign `(-1) ^ (n + 1)` of the
+Its face at the end `⊤ × {0}` is the image of `g` at the end `0`, with the sign `(-1) ^ (n + 1)` of the
 incidence `PLCell.orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero`, read through
 `τ.cellIso`
 (`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_atZero_top`).
@@ -106,9 +102,7 @@ generator `SymplecticGeometry.MFSet.cellGenerator` of `c`, read through
 `PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`. Summed over `c`, these faces
 give `(-1) ^ n` times the image at the end `1` of the image of `g` under the chain map, written as
 a sum over the same cells by `SymplecticGeometry.MFSet.fundamentalSimplicialChain_eq_finsum`
-(`SymplecticGeometry.MFSet.Triangulation.finsum_intChainsLof_face_cylinderGenerator_atOne`). This
-is the case of `SymplecticGeometry.MFSet.intChainsLof_face_prism_atOne` for an arbitrary ordered
-triangulation, where the end `1` has several faces in place of one.
+(`SymplecticGeometry.MFSet.Triangulation.finsum_intChainsLof_face_cylinderGenerator_atOne`).
 
 These faces together make up the boundary of the cylinder generator, since the strata of
 codimension one of the cylinder on a cell are `⊤ × {0}`, the `σ × {1}` and the `s × Δ¹`
@@ -122,10 +116,11 @@ two ends. So the maps `(-1) ^ n • P` form a chain homotopy from `T` followed b
 in Mathlib's convention
 (`SymplecticGeometry.MFSet.Triangulation.intChainComplexCylinderHomotopy`), and its base change
 gives the same over any commutative ring
-(`SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy`). It follows the prism homotopy
-`SymplecticGeometry.MFSet.intChainComplexPrismHomotopy` of the standard triangulation, with the
-null-homotopy over `ℤ` built by Tau Ceti's `Homotopy.mkChainComplex` and the one over `R` by
-`ModuleCat.baseChange`.
+(`SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy`). The null-homotopy over `ℤ` is
+built by Tau Ceti's `Homotopy.mkChainComplex`, and the one over `R` by `ModuleCat.baseChange`.
+For the standard triangulation of the standard simplicial MF-set, whose chain map is the
+identity, this is a homotopy between the pushforwards along the two ends, the prism homotopy
+that `SymplecticGeometry.MFSet.IsSaturated.nonempty_homotopy_chainsPushforward` uses.
 
 ## Main definitions
 
