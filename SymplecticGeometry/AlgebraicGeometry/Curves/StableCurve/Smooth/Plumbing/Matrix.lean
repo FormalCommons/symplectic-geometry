@@ -34,6 +34,11 @@ at `∞`. Both commute with ring homomorphisms (`TreeCurve.map_transitionMatrix`
 the matrices of the branches on the path in the tree from `v` to the mark
 (`TreeCurve.markVector_congr_of_crosses`). If the matrix of one branch on the paths to two marks
 has rank one, their vectors are dependent (`TreeCurve.det_markVector_eq_zero_of_crosses`).
+When the branch matrices `M p` and the coordinates `m p` of the marks depend continuously on a
+parameter `p`, so do the transition matrices and the vectors of the marks
+(`TreeCurve.continuous_transitionMatrix`, `TreeCurve.continuous_markVector`); a vector of a
+mark, or a determinant of two of them, that is nonzero at `p₀` stays nonzero near `p₀`
+(`TreeCurve.eventually_markVector_ne_zero`, `TreeCurve.eventually_det_markVector_ne_zero`).
 
 Over a field, a transition matrix has nonzero determinant as soon as the matrix of every branch
 on its path does (`TreeCurve.det_transitionMatrix_ne_zero_of_crosses`), since its determinant is
@@ -71,7 +76,8 @@ The plumbing matrices are the case of affine coordinates `Z e = !![1, x (.inl e)
 parameters `t f`, one for each node, with the marks at `![x i, 1]`. The plumbing matrix
 `TreeCurve.plumbingMatrix C x t e` of a branch `e` over the node `f` is
 `!![a, t f - a * b; 1, -b]`, with `a` the position of the flag point of `e` and `b` that of its
-reverse: the matrix of `z ↦ a + t f / (z - b)`, of determinant `-t f`
+reverse: over a field, the matrix of `z ↦ a + t f / (z - b)`
+(`TreeCurve.plumbingMatrix_mulVec_eq_smul`), of determinant `-t f`
 (`TreeCurve.det_plumbingMatrix`), whose product with the matrix of the reverse branch is
 `t f • 1` (`TreeCurve.plumbingMatrix_mul_plumbingMatrix_rev`); these, and the facts at `t f = 0`
 below, follow from those of the branch matrices. So for nonzero gluing parameters
@@ -86,8 +92,9 @@ A plumbing matrix has rank one when the gluing parameter of its node vanishes: i
 parameters `0`, for positions distinct on each component, the vector of a mark on `v` is a nonzero
 multiple of `![x q, 1]` (`TreeCurve.exists_markVector_zero_eq_smul`). At `(s, t) = (0, 0)` it
 spans the line of `stratumChart C v • C.pointToward v i`
-(`TreeCurve.mk_markVector_stratumCoord_zero`), and, its entries being polynomial, it stays nonzero
-near `(0, 0)` (`TreeCurve.eventually_markVector_ne_zero`). There the vectors of two marks with
+(`TreeCurve.mk_markVector_stratumCoord_zero`), and, the plumbing matrices being continuous in
+`(s, t)` (`TreeCurve.continuous_plumbingMatrix`), it stays nonzero near `(0, 0)`
+(`TreeCurve.eventually_markVector_plumbingMatrix_ne_zero`). There the vectors of two marks with
 distinct projections onto `v` are independent
 (`TreeCurve.det_markVector_stratumCoord_zero_ne_zero`).
 
@@ -117,8 +124,9 @@ distinct projections onto `v` are independent
   `SymplecticGeometry.StableCurve.TreeCurve.markVector_eq_eval_comp`: for the plumbing matrices,
   the three are polynomial in the parameters.
 * `SymplecticGeometry.StableCurve.TreeCurve.mk_markVector_stratumCoord_zero`,
-  `SymplecticGeometry.StableCurve.TreeCurve.eventually_markVector_ne_zero`: at `(s, t) = (0, 0)`
-  the vector of a mark spans the line of its projection, and near `(0, 0)` it does not vanish.
+  `SymplecticGeometry.StableCurve.TreeCurve.eventually_markVector_plumbingMatrix_ne_zero`: at
+  `(s, t) = (0, 0)` the vector of a mark spans the line of its projection, and near `(0, 0)` it
+  does not vanish.
 
 ## References
 
@@ -310,6 +318,56 @@ theorem map_markVector (φ : R →+* S) (M : (serreGraph C.data).E → Matrix (F
 
 end Branch
 
+/-! ### Continuous families of branch matrices -/
+
+section Continuity
+
+open scoped Matrix
+
+variable {R : Type*} [CommRing R] [TopologicalSpace R] [IsTopologicalRing R] {P : Type*}
+  [TopologicalSpace P] {M : P → (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R}
+  {m : P → L → Fin 2 → R}
+
+/-- **Transition matrices depend continuously on continuous branch matrices.** -/
+theorem continuous_transitionMatrix (hM : Continuous M) (v w : C.V) :
+    Continuous fun p ↦ C.transitionMatrix (M p) v w := by
+  simp only [transitionMatrix_def]
+  exact Quiver.Path.continuous_weight
+    (fun {a b : (serreGraph C.data).V} (e : a ⟶ b) ↦ (continuous_apply e.val).comp hM) _
+
+/-- **The vectors of the marks depend continuously on continuous branch matrices and homogeneous
+coordinates of the marks.** -/
+theorem continuous_markVector (hM : Continuous M) (hm : Continuous m) (v : C.V) (i : L) :
+    Continuous fun p ↦ C.markVector (M p) (m p) v i := by
+  simp only [markVector_def]
+  exact (C.continuous_transitionMatrix hM v _).matrix_mulVec ((continuous_apply i).comp hm)
+
+/-- The determinant of the vectors of two marks depends continuously on continuous branch
+matrices and homogeneous coordinates of the marks. -/
+theorem continuous_det_markVector (hM : Continuous M) (hm : Continuous m) (v : C.V) (i j : L) :
+    Continuous fun p ↦
+      (Matrix.of ![C.markVector (M p) (m p) v i, C.markVector (M p) (m p) v j]).det := by
+  refine Continuous.matrix_det (continuous_matrix fun a b ↦ ?_)
+  fin_cases a <;> exact (continuous_apply b).comp (C.continuous_markVector hM hm v _)
+
+/-- Where the determinant of the vectors of two marks is nonzero at `p₀`, it is nonzero near
+`p₀`, for continuous branch matrices and homogeneous coordinates of the marks. -/
+theorem eventually_det_markVector_ne_zero [T1Space R] (hM : Continuous M) (hm : Continuous m)
+    {v : C.V} {i j : L} {p₀ : P}
+    (h : (Matrix.of ![C.markVector (M p₀) (m p₀) v i, C.markVector (M p₀) (m p₀) v j]).det ≠ 0) :
+    ∀ᶠ p in 𝓝 p₀,
+      (Matrix.of ![C.markVector (M p) (m p) v i, C.markVector (M p) (m p) v j]).det ≠ 0 :=
+  (C.continuous_det_markVector hM hm v i j).continuousAt.eventually_ne h
+
+/-- Where the vector of a mark is nonzero at `p₀`, it is nonzero near `p₀`, for continuous
+branch matrices and homogeneous coordinates of the marks. -/
+theorem eventually_markVector_ne_zero [T1Space R] (hM : Continuous M) (hm : Continuous m)
+    {v : C.V} {i : L} {p₀ : P} (h : C.markVector (M p₀) (m p₀) v i ≠ 0) :
+    ∀ᶠ p in 𝓝 p₀, C.markVector (M p) (m p) v i ≠ 0 :=
+  (C.continuous_markVector hM hm v i).continuousAt.eventually_ne h
+
+end Continuity
+
 /-! ### Branch matrices that compose up to scalars -/
 
 section Field
@@ -466,9 +524,8 @@ theorem exists_markVector_eq_smul_pointToward {M : (serreGraph C.data).E → Mat
   -- coordinates are independent.
   have hne : (Matrix.of ![y q, y (.inl ((serreGraph C.data).rev e))]).det ≠ 0 := by
     refine fun h ↦ pointToward_tgt_ne_flagPoint_rev he ?_
-    have hq' := hy _ _ ((congrArg Sigma.fst hq).trans <|
-      ((SerreGraph.src_rev _ e).symm.trans (serreGraph_src _)).trans
-        (congrArg Sigma.fst (C.marking.specialPoint_inl _).symm)) h
+    have hq' := hy _ _ (by
+      rw [congrArg Sigma.fst hq, Marking.fst_specialPoint_inl, SerreGraph.src_rev]) h
     rw [hq'] at hq
     exact (congrArg Sigma.snd hq).symm.trans (congrArg Sigma.snd (C.marking.specialPoint_inl _))
   refine ⟨.inl e, ?_, c * (d * (Matrix.of ![y q, y (.inl ((serreGraph C.data).rev e))]).det),
@@ -653,6 +710,19 @@ theorem plumbingMatrix_zero_mulVec (x : C.Flag × Bool ⊕ L → R) (e : (serreG
       (y - x (.inl ((serreGraph C.data).rev e))) • ![x (.inl e), 1] := by
   simp [C.plumbingMatrix_mulVec_of_eq_zero x (t := 0) (Pi.zero_apply _)]
 
+/-- **The plumbing matrix as a Möbius map.** Over a field, the plumbing matrix sends `![z, 1]` to
+`(z - b) • ![a + t f / (z - b), 1]` for `z ≠ b`, with `a` the position of the flag point of the
+branch `e` over the node `f` and `b` that of its reverse. -/
+theorem plumbingMatrix_mulVec_eq_smul {K : Type*} [Field K] (x : C.Flag × Bool ⊕ L → K)
+    (t : C.Flag → K) (e : (serreGraph C.data).E) {z : K}
+    (hz : z ≠ x (.inl ((serreGraph C.data).rev e))) :
+    C.plumbingMatrix x t e *ᵥ ![z, 1] = (z - x (.inl ((serreGraph C.data).rev e))) •
+      ![x (.inl e) + t e.1 / (z - x (.inl ((serreGraph C.data).rev e))), 1] := by
+  have hz' := sub_ne_zero.2 hz
+  ext k
+  fin_cases k <;> simp [plumbingMatrix_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;>
+    field_simp <;> ring
+
 /-- A ring homomorphism carries the plumbing matrix to the plumbing matrix of the images of the
 positions and of the gluing parameters. -/
 theorem map_plumbingMatrix (φ : R →+* S) (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
@@ -673,6 +743,14 @@ theorem map_markVector_plumbingMatrix (φ : R →+* S) (x : C.Flag × Bool ⊕ L
   congr 1
   ext j k
   fin_cases k <;> simp
+
+/-- **The plumbing matrices depend continuously on the positions and the gluing parameters.** -/
+theorem continuous_plumbingMatrix {R : Type*} [CommRing R] [TopologicalSpace R]
+    [IsTopologicalRing R] :
+    Continuous fun xt : (C.Flag × Bool ⊕ L → R) × (C.Flag → R) ↦ C.plumbingMatrix xt.1 xt.2 := by
+  refine continuous_pi fun e ↦ ?_
+  simp only [plumbingMatrix_def]
+  fun_prop
 
 end Matrix
 
@@ -839,25 +917,24 @@ theorem det_markVector_stratumCoord_zero_ne_zero {v : C.V} {i j : L}
     (C.mk_markVector_stratumCoord_zero v j).symm]
   exact (MulAction.injective _).ne h
 
-/-- **The vectors of the marks for the plumbing matrices are continuous in the parameters**, their
-entries being polynomials in `(s, t)` (`TreeCurve.markVector_eq_eval_comp`). -/
-theorem continuous_markVector (v : C.V) (i : L) :
+/-- The plumbing matrices at the positions `stratumCoord C p + s p` depend continuously on the
+parameters `(s, t)`. -/
+theorem continuous_plumbingMatrix_stratumCoord_add :
     Continuous fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦
-      C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2)
-        (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) v i := by
-  simp only [markVector_eq_eval_comp]
-  exact continuous_pi fun j ↦
-    (MvPolynomial.continuous_eval _).comp Homeomorph.sumArrowHomeomorphProdArrow.symm.continuous
+      C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2 :=
+  C.continuous_plumbingMatrix.comp (f := fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦
+    ((fun p ↦ C.stratumCoord p + st.1 p), st.2)) (by fun_prop)
 
 /-- **The vectors of the marks for the plumbing matrices do not vanish near `(s, t) = (0, 0)`**:
 for the positions `stratumCoord C p + s p` and the gluing parameters `t`, the vector of the mark
 of `i` on `v` is nonzero for all `(s, t)` in a neighbourhood of `0`. -/
-theorem eventually_markVector_ne_zero (v : C.V) (i : L) :
+theorem eventually_markVector_plumbingMatrix_ne_zero (v : C.V) (i : L) :
     ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
       C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2)
-        (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) v i ≠ 0 := by
-  refine (C.continuous_markVector v i).continuousAt.eventually_ne ?_
-  simpa using C.markVector_zero_ne_zero _ (fun _ _ ↦ C.eq_of_stratumCoord_eq) v i
+        (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) v i ≠ 0 :=
+  C.eventually_markVector_ne_zero C.continuous_plumbingMatrix_stratumCoord_add
+    (m := fun st j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (by fun_prop) (p₀ := 0)
+    (by simpa using C.markVector_zero_ne_zero _ (fun _ _ ↦ C.eq_of_stratumCoord_eq) v i)
 
 end Polynomial
 

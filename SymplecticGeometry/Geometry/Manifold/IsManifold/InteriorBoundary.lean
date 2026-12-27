@@ -105,9 +105,11 @@ chart of the maximal atlas.
   (`IsHomeomorph.isHomeomorph_restrictModelWithCornersInterior`).
   `IsHomeomorph.restrictModelWithCornersBoundary_isLocalHomeomorph` and
   `IsHomeomorph.isHomeomorph_restrictModelWithCornersBoundary` are the same for the boundaries.
-  All four are cases of `IsHomeomorph.restrictMapsTo_eq_toContinuousMap_subtype` and
-  `IsHomeomorph.mapsToRestrict`, since each of the two sets is the whole preimage of its
-  counterpart.
+  The two comparisons hold by definition, as in
+  `IsHomeomorph.restrictMapsTo_eq_toContinuousMap_subtype`, and are proved by `rfl`, so that
+  proofs about stalk maps along these restrictions may rely on it; the two homeomorphism
+  statements are cases of `IsHomeomorph.mapsToRestrict`, since each of the two sets is the whole
+  preimage of its counterpart.
 
 ## References
 
@@ -669,15 +671,12 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E E' H H' M N : Type*} [
 
 /-- For a continuous map `f` that is a homeomorphism, its restriction to the interiors as a local
 homeomorphism is the continuous map underlying the restriction to the interiors of the
-homeomorphism `hf.homeomorph f`. -/
+homeomorphism `hf.homeomorph f`. The two maps are equal by definition. -/
 theorem restrictModelWithCornersInterior_isLocalHomeomorph
     (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersInterior I I' hEE' =
-      ((hf.homeomorph f).restrictModelWithCornersInterior I I' hEE').toContinuousMap := by
-  rw [IsLocalHomeomorph.restrictModelWithCornersInterior_def,
-    Homeomorph.restrictModelWithCornersInterior_def]
-  exact hf.restrictMapsTo_eq_toContinuousMap_subtype _
-    (hf.isOpenEmbedding.isLocalHomeomorph.preimage_modelWithCorners_interior I I' hEE').subset
+      ((hf.homeomorph f).restrictModelWithCornersInterior I I' hEE').toContinuousMap :=
+  (rfl)
 
 /-- The restriction to the interiors of a continuous map that is a homeomorphism is a
 homeomorphism. -/
@@ -691,17 +690,13 @@ theorem isHomeomorph_restrictModelWithCornersInterior
 
 /-- For a continuous map `f` that is a homeomorphism, its restriction to the boundaries as a local
 homeomorphism is the continuous map underlying the restriction to the boundaries of the
-homeomorphism `hf.homeomorph f`. The two maps are equal by definition, as the lemmas of this proof
-are, and proofs about stalk maps along these restrictions, whose types depend on the map, rely on
-that. -/
+homeomorphism `hf.homeomorph f`. The two maps are equal by definition, and proofs about stalk maps
+along these restrictions, whose types depend on the map, rely on that. -/
 theorem restrictModelWithCornersBoundary_isLocalHomeomorph
     (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersBoundary I I' hEE' =
-      ((hf.homeomorph f).restrictModelWithCornersBoundary I I' hEE').toContinuousMap := by
-  rw [IsLocalHomeomorph.restrictModelWithCornersBoundary_def,
-    Homeomorph.restrictModelWithCornersBoundary_def]
-  exact hf.restrictMapsTo_eq_toContinuousMap_subtype _
-    (hf.isOpenEmbedding.isLocalHomeomorph.preimage_modelWithCorners_boundary I I' hEE').subset
+      ((hf.homeomorph f).restrictModelWithCornersBoundary I I' hEE').toContinuousMap :=
+  (rfl)
 
 /-- The restriction to the boundaries of a continuous map that is a homeomorphism is a
 homeomorphism. -/
