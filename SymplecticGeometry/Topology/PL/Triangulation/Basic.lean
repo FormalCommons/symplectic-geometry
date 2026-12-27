@@ -40,7 +40,8 @@ barycentric coordinates, `f` pushes the weights forward along `g`. Such realizat
 (`OrderedTriangulation.Realizes.comp`), the inverse of a realizing equivalence of vertices
 realizes each right inverse of the map (`OrderedTriangulation.Realizes.symm`), a map of
 vertices realizes at most one map of spaces (`OrderedTriangulation.Realizes.eq`), and a
-realizing map of vertices carries faces to faces (`OrderedTriangulation.Realizes.map_le`). A
+realizing map of vertices carries faces to faces (`OrderedTriangulation.Realizes.map_le`), so it
+is a simplicial map (`OrderedTriangulation.Realizes.simplicialMap`). A
 realized map is linear in barycentric coordinates, hence piecewise linear
 (`OrderedTriangulation.Realizes.isPLMap`). A map that is read as the realization of a simplicial
 map is realized by the map of vertices of the simplicial map
@@ -72,7 +73,7 @@ this makes piecewise linear, are in `SymplecticGeometry/Topology/PL/Triangulatio
 * `OrderedTriangulation.stdSimplex ι`: Mathlib's standard simplex on a nonempty finite linearly
   ordered type `ι`, triangulated by the full complex on `ι`.
 * `OrderedTriangulation.Realizes`: a map of vertices realizes a map of spaces in barycentric
-  coordinates.
+  coordinates, with its simplicial map `OrderedTriangulation.Realizes.simplicialMap`.
 * `OrderedTriangulation.IsPLMap`: piecewise-linear maps between triangulated spaces.
 * `OrderedTriangulation.PLHomeomorph`: piecewise-linear homeomorphisms, with `refl`, `symm` and
   `trans`, and `PLHomeomorph.ofVertexEquiv`, given by an equivalence of vertices, which takes
@@ -506,6 +507,21 @@ theorem Realizes.map_eq {s : OrderedTriangulation M} {t : OrderedTriangulation N
   rw [← t.e.symm_apply_apply y, ← hx, hf.support_e_symm_val]
   exact ⟨_, support_mem _ _, rfl⟩
 
+/-- The **simplicial map of a realization**: a map of vertices `g` that realizes a map of spaces
+carries faces to faces (`OrderedTriangulation.Realizes.map_le`), so it is a simplicial map from
+the triangulating complex of `s` to that of `t`. -/
+def Realizes.simplicialMap {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) :
+    PreAbstractSimplicialComplex.SimplicialMap s.K.toPreAbstractSimplicialComplex
+      t.K.toPreAbstractSimplicialComplex :=
+  PreAbstractSimplicialComplex.SimplicialMap.ofMapLE g hf.map_le
+
+/-- The simplicial map of a realization by `g` acts on vertices as `g`. -/
+@[simp]
+theorem Realizes.coe_simplicialMap {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) : ⇑hf.simplicialMap = g :=
+  PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE _ _
+
 /-! ### Piecewise-linear maps -/
 
 /-- A map `f : M → N` is **piecewise linear** for the ordered triangulations `s` of `M` and `t`
@@ -917,21 +933,29 @@ theorem realizes_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTria
     rw [hf, Homeomorph.symm_apply_apply,
       PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
 
+/-- If a map of vertices `g` realizes a map `f`, then `f` sends the point of `M` with
+barycentric coordinates `y` to the point of `N` whose coordinates are the image of `y` under the
+realization of the simplicial map of `g` (`OrderedTriangulation.Realizes.simplicialMap`). This is
+the converse of `OrderedTriangulation.realizes_of_realizationMap`. -/
+theorem Realizes.apply_e_eq_e_realizationMap {s : OrderedTriangulation M}
+    {t : OrderedTriangulation N} {g : s.ι → t.ι} {f : M → N} (hf : s.Realizes t g f)
+    (y : Realization s.K) : f (s.e y) = t.e (hf.simplicialMap.realizationMap y) := by
+  refine t.e.symm.injective (Subtype.ext ?_)
+  rw [Homeomorph.symm_apply_apply, PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
+    Realizes.coe_simplicialMap]
+  exact realizes_iff_forall_realization.mp hf y
+
 /-- **A realized map is the realization of its map of vertices.** If a map of vertices `g`
 realizes a continuous map `f`, then the triangulation homeomorphism of `s` followed by `f` is the
-realization of the simplicial map of `g` followed by the triangulation homeomorphism of `t`. This
-is the converse of `OrderedTriangulation.realizes_of_realizationMap`. -/
+realization of the simplicial map of `g` (`OrderedTriangulation.Realizes.simplicialMap`) followed
+by the triangulation homeomorphism of `t`. This is the converse of
+`OrderedTriangulation.realizes_of_realizationMap`. -/
 theorem Realizes.comp_e_eq_e_comp_realizationMap {s : OrderedTriangulation M}
     {t : OrderedTriangulation N} {g : s.ι → t.ι} {f : C(M, N)} (hf : s.Realizes t g f) :
     f.comp s.e.toContinuousMap =
       t.e.toContinuousMap.comp
-        (PreAbstractSimplicialComplex.SimplicialMap.ofMapLE g hf.map_le).realizationMap := by
-  ext y : 1
-  refine t.e.symm.injective (Subtype.ext ?_)
-  simp only [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
-    Homeomorph.symm_apply_apply, PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
-    PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE]
-  exact realizes_iff_forall_realization.mp hf y
+        hf.simplicialMap.realizationMap :=
+  ContinuousMap.ext hf.apply_e_eq_e_realizationMap
 
 namespace PLHomeomorph
 
