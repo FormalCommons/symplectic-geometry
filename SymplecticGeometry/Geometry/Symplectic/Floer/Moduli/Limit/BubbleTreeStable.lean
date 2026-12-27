@@ -59,7 +59,7 @@ structure IsStableAttached (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ
 theorem isStableAttached_iff {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {m : M} :
     R.IsStableAttached U m ↔ R.IsAttached U ∧ U R.root ∞ = m ∧
       ∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = some c} :=
-  ⟨fun h ↦ ⟨h.1, h.2, h.3⟩, fun h ↦ ⟨h.1, h.2.1, h.2.2⟩⟩
+  ⟨fun h ↦ ⟨h.isAttached, h.apply_root_infty, h.two_le_natCard⟩, fun h ↦ ⟨h.1, h.2.1, h.2.2⟩⟩
 
 /-- **Pinning the root does not change stability and attachment**: `U` is a stable attached tree
 of spheres with root value `m` on `R.recenter w₁` exactly when it is on `R`, since `recenter`
@@ -68,7 +68,7 @@ changes neither the root nor the parents, and attachment does not depend on the 
 @[simp]
 theorem isStableAttached_recenter_iff {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M}
     {m : M} (w₁ : ℝ × ℝ) : (R.recenter w₁).IsStableAttached U m ↔ R.IsStableAttached U m := by
-  simp only [isStableAttached_iff, isAttached_recenter_iff, recenter_root, recenter_parent]
+  simp only [isStableAttached_iff, isAttached_recenter_iff]
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
