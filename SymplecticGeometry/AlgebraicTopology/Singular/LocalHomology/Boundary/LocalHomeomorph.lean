@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
-public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.OpenEmbedding
 
 /-!
 # The boundary map of orientation sheaves under open embeddings
@@ -41,13 +40,8 @@ homology of the embeddings: at the interior point by
 the boundary by `orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSelf` and
 `TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding`.
 
-The proof of `TauCeti.IsCollar.collarSegment_embeddingCollar` adapts that of
-`TauCeti.IsCollar.collarSegment_homeomorphCollar`, its counterpart for homeomorphisms.
-
 ## Main results
 
-* `TauCeti.IsCollar.collarSegment_embeddingCollar`: the segment of the collar carried by an
-  embedding is the image of the segment of the collar.
 * `SymplecticGeometry.orientationSheafBoundaryMap_germ_isOpenEmbedding`: the boundary maps commute
   with `orientationSheafPullbackIsoOfIsLocalHomeomorph` for open embeddings, on germs at boundary
   points.
@@ -67,25 +61,6 @@ open CategoryTheory Opposite TopologicalSpace Set TauCeti Topology
 open scoped Manifold
 
 universe w
-
-namespace TauCeti.IsCollar
-
-variable {X X' : Type*} [TopologicalSpace X] [TopologicalSpace X'] {φ : X → X'}
-  (hφ : IsEmbedding φ) {D : Set X} (c : D × Ico (0 : ℝ) 1 → X)
-
-/-- The segment of the collar carried by an embedding `φ`, above `φ z`, is the image under `φ` of
-the segment of `c` above `z`. -/
-lemma collarSegment_embeddingCollar (z : D) :
-    collarSegment (embeddingCollar hφ c) (hφ.homeomorphImage D z) = φ '' collarSegment c z := by
-  ext x
-  simp only [mem_collarSegment_iff, embeddingCollar_image_apply, mem_image]
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨_, ⟨t, ht, rfl⟩, rfl⟩
-  · rintro ⟨_, ⟨t, ht, rfl⟩, rfl⟩
-    exact ⟨t, ht, rfl⟩
-
-end TauCeti.IsCollar
 
 namespace SymplecticGeometry
 
