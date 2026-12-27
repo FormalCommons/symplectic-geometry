@@ -615,9 +615,9 @@ theorem orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph
         (f.halfSpaceModelWithCorners hf) rfl).toContinuousMap (Homeomorph.isHomeomorph _) z
   -- term steps: `hB` is about the restriction of `he.homeomorph e` and `h` about that of `e` as
   -- a local homeomorphism, which agree by definition
-  -- (`IsHomeomorph.restrictModelWithCornersBoundary_isLocalHomeomorph` is proved by `rfl`, which
-  -- checks it there); `rw` along that equation builds ill-typed motives, the stalks depending on
-  -- the map
+  -- (`IsHomeomorph.restrictModelWithCornersBoundary_isLocalHomeomorph`, whose steps are proved
+  -- by `rfl`, which checks it there); `rw` along that equation builds ill-typed motives, the
+  -- stalks depending on the map
   exact (Iso.eq_comp_inv _).1
     (((Iso.inv_comp_eq _).1 ((whisker_eq _ hB).symm.trans h).symm).trans
       (Category.assoc _ _ _).symm)
