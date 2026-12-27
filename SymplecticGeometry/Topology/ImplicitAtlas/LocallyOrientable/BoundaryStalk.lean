@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import TauCeti.Topology.Homeomorph.Action
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.LocalHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.IntegralCoefficients
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusBoundary
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding

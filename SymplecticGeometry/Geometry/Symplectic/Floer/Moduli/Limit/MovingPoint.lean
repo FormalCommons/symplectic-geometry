@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
-import TauCeti.Analysis.Normed.Field.Inversion
 
 /-!
 # The limit along moving points, off the bubbling points
@@ -455,13 +454,10 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
     refine .inr (.inr (.inr ⟨w, rfl,
       fun z hz h ↦ hwZ (h ▸ ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz), fun z hz h ↦ ?_,
       fun y hy ↦ L.tendsto_sphereMap_of_tendsto_coe he hy (by linarith [L.r_lt_two]) hwZ⟩))
-    have h' : (equivRealProdCLM.symm z)⁻¹ = w := equivRealProdCLM.injective h
-    have : L.r < ‖w‖ := by
-      have := mapsTo_inv_ball_diff_singleton_compl_closedBall L.r
-        ⟨ChartBubbleTreeLimit.mem_ball_of_mem_bubblingZ hz,
-          equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL hz⟩
-      simpa only [h', mem_compl_iff, mem_closedBall_zero_iff, not_le] using this
-    linarith
+    refine coe_ne_invChart_symm_of_norm_le_of_norm_lt hw
+      (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz) ?_
+    rw [invChart_symm_of_ne_zero (equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL hz),
+      equivRealProdCLM.injective h]
   rcases eq_or_ne u 0 with rfl | hu0
   · exact .inl invChart_symm_zero
   rw [mem_closedBall_zero_iff] at hu

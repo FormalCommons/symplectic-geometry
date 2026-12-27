@@ -196,6 +196,18 @@ theorem pairwise_ne_pointToward_plumbComponent (q : Fin 4 ↪ L) :
       C.pointToward (C.plumbComponent q) (q 1) ≠ C.pointToward (C.plumbComponent q) (q 2) :=
   (C.exists_pairwise_ne_pointToward q).choose_spec
 
+omit [Fintype L] in
+/-- Where the cross ratio of the tree at a quadruple `q` is finite, the projections of the marks
+of `q 0` and `q 1`, and those of `q 2` and `q 3`, onto `plumbComponent C q` are distinct. -/
+theorem pointToward_plumbComponent_ne_of_crossRatios_ne {q : Fin 4 ↪ L}
+    (hq : C.crossRatios q ≠ ∞) :
+    C.pointToward (C.plumbComponent q) (q 0) ≠ C.pointToward (C.plumbComponent q) (q 1) ∧
+      C.pointToward (C.plumbComponent q) (q 2) ≠ C.pointToward (C.plumbComponent q) (q 3) := by
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  refine ⟨h01, fun h ↦ hq ?_⟩
+  rw [crossRatios_eq_crossRatio h01 h02 h12, OnePoint.crossRatio_eq_infty_iff, h]
+  exact Or.inr rfl
+
 /-- The vector of the mark of `q k` on `plumbComponent C q`, over the polynomial ring whose
 variables are the parameters `(s, t)`. -/
 def plumbVector (q : Fin 4 ↪ L) (k : Fin 4) :

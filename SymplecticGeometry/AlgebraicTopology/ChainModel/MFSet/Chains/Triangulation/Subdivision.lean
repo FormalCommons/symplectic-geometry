@@ -121,7 +121,7 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdiv
         (((eqToHom (singularChains_obj (ULift.{u} ℤ) X).symm).f n).hom
           ((singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.toSSetObjEquiv _ σ) n
             (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))).hom 1)) := by
-  obtain ⟨e, he⟩ := (isSubdividedOn_iff τ f).mp hf n
+  obtain ⟨e, he⟩ := PLCell.Iso.isVertexRealized_def.mp ((isSubdividedOn_iff τ f).mp hf n)
   set E := inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫ τ.cellIso (f.map ⟨n⟩)
   set ρ := τ.subdivision.generatorMap ((simplicialGenerator σ).pushforward f)
   have hs : (PLCell.simplex.{u} n).subdivision.subdivision.dim ⊤ = n :=
