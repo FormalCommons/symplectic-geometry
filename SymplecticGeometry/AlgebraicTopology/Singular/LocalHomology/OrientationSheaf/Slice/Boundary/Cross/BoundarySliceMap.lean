@@ -26,8 +26,8 @@ related to `α` by the connecting map of the triple `(C, (C ∖ K) ∪ ∂C, C �
 `SymplecticGeometry.IsNormalCoordinate.boundarySliceOrientationSheafMap` at a germ `s` at `φ x`
 given by `t`, read in the local homology `H_(dim ker f')(∂C, ∂C ∖ φ x; k)`, is
 `(-1) ^ dim F` times the restriction of `γ` to `φ x`
-(`orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap_eq_zsmul`, in the
-namespace `SymplecticGeometry.IsNormalSliceChart`).
+(`orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap_eq_neg_one_pow_smul`,
+in the namespace `SymplecticGeometry.IsNormalSliceChart`).
 
 The proof goes through the boundary map of `T`. For `u ∈ k ⊗ o_F`, the section `t u` has, at the
 interior points of `K'`, the germs of the carried cross product of `u` and `α`
@@ -47,8 +47,8 @@ concludes.
 
 ## Main results
 
-* `orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap_eq_zsmul` (in the
-  namespace `SymplecticGeometry.IsNormalSliceChart`): the boundary-slice map at `φ x` is
+* `orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap_eq_neg_one_pow_smul`
+  (in the namespace `SymplecticGeometry.IsNormalSliceChart`): the boundary-slice map at `φ x` is
   `(-1) ^ dim F` times the restriction of a boundary class `γ`.
 
 ## References
@@ -102,7 +102,8 @@ of `C`, to the class of the slice image of `t` there (as in
 stalk map at `φ x` of `IsNormalCoordinate.boundarySliceOrientationSheafMap`, followed by
 `TopCat.Presheaf.stalkPushforwardIso` along `∂C → C` and `orientationSheafStalkLocalHomologyIso`
 of `∂C`, sends `s` to `(-1) ^ dim F` times the restriction of `γ` to `φ x`. -/
-theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap_eq_zsmul
+theorem
+    orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap_eq_neg_one_pow_smul
     (hn : finrank ℝ E = n + 1)
     (hb : IsNormalCoordinate 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
       𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
