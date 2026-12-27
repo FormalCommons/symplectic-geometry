@@ -57,8 +57,9 @@ sign enters only where a sphere is glued to another surface:
 
 ## References
 
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.3 (fundamental classes) and
-  Section 4.2 (the Hurewicz map).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.1 (Proposition 2.21, small chains,
+  for `sphericalClass_add_eq_of_eqOn_swap`), Section 3.3 (fundamental classes) and Section 4.2
+  (the Hurewicz map).
 -/
 
 public section
