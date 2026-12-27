@@ -22,11 +22,16 @@ the image under this map of the coordinate cube class `TauCeti.coordinateCubeCla
 of the positive ordered triangulation `TauCeti.SingularCube.orderedChain` of the identity square:
 it is the **negative** of the generator of `H₂(ℂ, ℂ ∖ {0}; k)` selected by `Complex.orientation`.
 
-The sign comes from the cube: the coordinate cube class of `I²` is `(-1) ^ 3` times the selected
-generator of `H₂(I², ∂I²; k)` (`TauCeti.singularHomologyCubeBoundaryPairIso_inv_apply_one`),
-which the affine map carries to the standard generator of the Euclidean plane
+The map preserves orientation, so classically the image would be `+` the generator. The minus
+sign is Tau Ceti's orientation convention: in the plane, the local orientation it selects is minus
+the class of the positively oriented standard simplex
+(`TopPair.relClass_fullSimplex_eq_neg_euclideanSpace`; `ERRATA.md`, *Real first Chern classes are
+Chern–Weil de Rham classes*). In the proof it shows up as the factor `(-1) ^ 3` between the
+coordinate cube class of `I²` and the selected generator of `H₂(I², ∂I²; k)`
+(`TauCeti.singularHomologyCubeBoundaryPairIso_inv_apply_one`); the affine map carries that
+generator to the standard generator of the Euclidean plane
 (`singularHomologyCubeBoundaryPairIso_inv_comp_singularHomologyMap_cubeBoundaryPairToComplZero`),
-which in turn is the generator of `Complex.orientation` read in `ℂ`
+which is the generator of `Complex.orientation` read in `ℂ`
 (`TauCeti.localHomologyIso_complexOrientation_inv`). The pointwise description of the map follows
 the private lemma `ofSubsetMap_squareAffine` of Tau Ceti's
 `TauCeti.Geometry.Manifold.Instances.OnePoint.FundamentalClass`, and the change of coefficients
@@ -91,7 +96,10 @@ theorem squareToComplZero_fst_apply (y : (cubeBoundaryPair.{0} 2).fst) :
 the map of pairs `y ↦ (2 y₀ - 1) + (2 y₁ - 1) i` from `(I², ∂I²)` to `(ℂ, ℂ ∖ {0})` carries the
 coordinate cube class `TauCeti.coordinateCubeClass k 1`, the class of the positive ordered
 triangulation of the identity square, to the negative of the generator of `H₂(ℂ, ℂ ∖ {0}; k)`
-selected by `Complex.orientation`. -/
+selected by `Complex.orientation`. The map preserves orientation; the minus sign is Tau Ceti's
+orientation convention, under which the local orientation of the plane is minus the class of the
+positively oriented standard simplex (`TopPair.relClass_fullSimplex_eq_neg_euclideanSpace`; see
+`ERRATA.md`, *Real first Chern classes are Chern–Weil de Rham classes*). -/
 theorem singularHomologyMap_squareToComplZero_coordinateCubeClass (k : Type) [Ring k] :
     TopPair.singularHomologyMap squareToComplZero (ModuleCat.of k k) 2 (coordinateCubeClass k 1) =
       -(Complex.orientation.localHomologyIso (ModuleCat.of k k) Complex.finrank_real_complex).inv
