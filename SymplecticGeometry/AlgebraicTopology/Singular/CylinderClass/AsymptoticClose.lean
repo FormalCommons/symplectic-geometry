@@ -15,9 +15,9 @@ import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Close
 Let `w w' : ℝ × ℝ → X` be continuous cylinders, `w (s, 0) = w (s, 1)`, whose loops converge to
 the loop of the same `x` as `s → -∞` and of the same `y` as `s → +∞`, so that both have a class
 `SymplecticGeometry.CylinderClass.ofAsymptotic` from `x` to `y`. If the pairs of their values
-`(w q, w' q)` all lie in the domain `W` of an equiconnecting map `l` of `X` (Tau Ceti's
-`TauCeti.IsEquiconnecting`), they have one class. The cylinders are compared on the whole plane,
-ends included, without cutting them at finite heights.
+`(w (s, t), w' (s, t))` with `t ∈ [0, 1]` all lie in the domain `W` of an equiconnecting map `l` of
+`X` (Tau Ceti's `TauCeti.IsEquiconnecting`), they have one class. The cylinders are compared on the
+whole strip `ℝ × [0, 1]`, ends included, without cutting them at finite heights.
 
 The class `ofAsymptotic` is the class of the homotopy `asymptoticHomotopy` of maps from the
 circle (`SymplecticGeometry.CylinderClass.ofAsymptotic_def`). At an interior time that homotopy is
@@ -50,10 +50,11 @@ variable {X : Type} [TopologicalSpace X] {x y : C(AddCircle (1 : ℝ), X)} {w w'
 
 /-- **Close cylinders with asymptotic ends have one class.** Let `w w' : ℝ × ℝ → X` be continuous
 cylinders, `w (s, 0) = w (s, 1)` and the same for `w'`, whose loops both converge to the loop of
-`x` as `s → -∞` and to the loop of `y` as `s → +∞`. If every pair of values `(w q, w' q)` lies in
-the domain `W` of an equiconnecting map, then `w` and `w'` have the same class from `x` to `y`. -/
+`x` as `s → -∞` and to the loop of `y` as `s → +∞`. If every pair of values `(w (s, t), w' (s, t))`
+with `t ∈ [0, 1]` lies in the domain `W` of an equiconnecting map, then `w` and `w'` have the same
+class from `x` to `y`. -/
 theorem ofAsymptotic_eq_of_isEquiconnecting {W : Set (X × X)} {l : X × X → I → X}
-    (h : TauCeti.IsEquiconnecting W l) (hww' : ∀ q, (w q, w' q) ∈ W)
+    (h : TauCeti.IsEquiconnecting W l) (hww' : ∀ s (t : I), (w (s, t), w' (s, t)) ∈ W)
     (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1))
     (h₀ : ∀ t : I, Tendsto w (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t)))
     (h₁ : ∀ t : I, Tendsto w (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y.toLoop t)))
@@ -70,7 +71,7 @@ theorem ofAsymptotic_eq_of_isEquiconnecting {W : Set (X × X)} {l : X × X → I
   split_ifs
   · exact h.mk_self_mem _
   · exact h.mk_self_mem _
-  · exact hww' _
+  · exact hww' _ _
 
 variable [CompactSpace X] [TauCeti.LocallyEquiconnectedSpace X] {F : Type*} [MetricSpace F]
   {e : X → F}
@@ -79,7 +80,8 @@ variable [CompactSpace X] [TauCeti.LocallyEquiconnectedSpace X] {F : Type*} [Met
 a compact locally equiconnected space `X` into a metric space, there is `ε > 0` such that any two
 continuous cylinders `w w' : ℝ × ℝ → X`, `w (s, 0) = w (s, 1)` and the same for `w'`, whose loops
 both converge to the loop of `x` as `s → -∞` and to the loop of `y` as `s → +∞`, and with
-`dist (e (w q)) (e (w' q)) < ε` for every `q`, have the same class from `x` to `y`.
+`dist (e (w (s, t))) (e (w' (s, t))) < ε` for every `s` and every `t ∈ [0, 1]`, have the same class
+from `x` to `y`.
 
 Compact Hausdorff boundaryless smooth manifolds are locally equiconnected by Tau Ceti's
 `Manifold.locallyEquiconnectedSpace`. -/
@@ -91,12 +93,12 @@ theorem exists_pos_ofAsymptotic_eq_of_dist_lt (he : Continuous e) (he' : Injecti
       (hw' : Continuous w') (hloop' : ∀ s, w' (s, 0) = w' (s, 1))
       (h₀' : ∀ t : I, Tendsto w' (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t)))
       (h₁' : ∀ t : I, Tendsto w' (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y.toLoop t))),
-      (∀ q, dist (e (w q)) (e (w' q)) < ε) →
+      (∀ s (t : I), dist (e (w (s, t))) (e (w' (s, t))) < ε) →
         ofAsymptotic hw hloop h₀ h₁ = ofAsymptotic hw' hloop' h₀' h₁' := by
   obtain ⟨W, l, h, ε, hε, hεW⟩ :=
     TauCeti.LocallyEquiconnectedSpace.exists_isEquiconnecting_of_dist_lt he he'
   exact ⟨ε, hε, fun hw hloop h₀ h₁ hw' hloop' h₀' h₁' hww' ↦
-    ofAsymptotic_eq_of_isEquiconnecting h (fun q ↦ hεW _ _ (hww' q)) hw hloop h₀ h₁ hw' hloop'
+    ofAsymptotic_eq_of_isEquiconnecting h (fun s t ↦ hεW _ _ (hww' s t)) hw hloop h₀ h₁ hw' hloop'
       h₀' h₁'⟩
 
 end SymplecticGeometry.CylinderClass
