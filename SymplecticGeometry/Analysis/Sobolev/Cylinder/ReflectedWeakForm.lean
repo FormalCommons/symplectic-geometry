@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint
+public import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint.Basic
 public import TauCeti.Analysis.Sobolev.Cylinder
 public import TauCeti.Analysis.Sobolev.JetOperator
 import Mathlib.MeasureTheory.SpecificCodomains.Pi

@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint
+public import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint.Basic
 public import TauCeti.Analysis.Sobolev.Cylinder
 import TauCeti.Analysis.Sobolev.Cylinder.Periodization
 import TauCeti.Analysis.Calculus.LineDeriv.IntegrationByParts
@@ -26,11 +26,11 @@ adjoint `ContinuousLinearMap.realAdjoint` for `Re ⟪·, ·⟫`. After the refle
 
 ## Main results
 
-* `SymplecticGeometry.Floer.neg_fderiv_add_I_smul_fderiv_add_realAdjoint_eq_zero`: the formal
+* `TauCeti.CylinderSobolev.neg_fderiv_add_I_smul_fderiv_add_realAdjoint_eq_zero`: the formal
   adjoint equation `-∂ₛ η + i ∂ₜ η + Bᵀ η = 0` holds at every point.
-* `SymplecticGeometry.Floer.reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero`: the reflected form,
+* `TauCeti.CylinderSobolev.reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero`: the reflected form,
   `a† z (jet (η ∘ ρ) z) = 0` for every `z`.
-* `SymplecticGeometry.Floer.reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero_of_forall_testSection`:
+* `TauCeti.CylinderSobolev.reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero_of_forall_testSection`:
   the same for `a` and `η` of period one in `t`, when `η` annihilates `D ξ` over the strip for
   every test section `ξ` of the cylinder.
 
@@ -53,7 +53,7 @@ the stationary cylinder operator. Tau Ceti's
 `TauCeti.SymplecticForm.forall_integral_apply_floerLinearization_eq_zero_iff` runs the same
 argument for the Floer linearization. The formal adjoint is that of Appendix C.1 of
 McDuff–Salamon, which
-`SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint` cites.
+`SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint.Basic` cites.
 
 ## References
 
@@ -66,11 +66,10 @@ public section
 open Complex MeasureTheory TauCeti TauCeti.StripSobolev
 open scoped ContDiff
 open ContinuousLinearMap (inl realAdjoint re_inner_apply_realAdjoint)
-open TauCeti.CylinderSobolev (reflectedAdjointCoeff reflectedAdjointCoeff_apply)
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
-namespace SymplecticGeometry.Floer
+namespace TauCeti.CylinderSobolev
 
 variable {a : ℝ × ℝ → F × F × F →L[ℝ] F} {η : ℝ × ℝ → F}
 
@@ -222,17 +221,17 @@ theorem reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero_of_forall_testSection
     (hab : ∀ z b c, a z (0, b, c) = b + I • c) (ha : Continuous a)
     (hper : ∀ s t, a (s, t + 1) = a (s, t)) (hη : ContDiff ℝ 1 η)
     (hηper : ∀ s t, η (s, t + 1) = η (s, t))
-    (h : ∀ ξ ∈ CylinderSobolev.testSection F,
+    (h : ∀ ξ ∈ testSection F,
       ∫ z, (inner ℂ (η z) (a z (jet ξ z))).re ∂stripMeasure = 0) (z : ℝ × ℝ) :
     reflectedAdjointCoeff a z (jet (fun w ↦ η (-w.1, w.2)) z) = 0 := by
   let : InnerProductSpace ℝ F := InnerProductSpace.rclikeToReal ℂ F
   refine reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero hab ha hη (fun ξ hξ hξc ↦ ?_) z
-  have h' := CylinderSobolev.integral_inner_jet_eq_zero_of_forall_testSection ha hper
+  have h' := integral_inner_jet_eq_zero_of_forall_testSection ha hper
     hη.continuous.locallyIntegrable hηper
     (fun ξ hξ' ↦ by simpa only [real_inner_eq_re_inner, RCLike.re_to_complex] using h ξ hξ')
     (hξ.of_le (by simp)) hξc
   simpa only [real_inner_eq_re_inner, RCLike.re_to_complex] using h'
 
-end SymplecticGeometry.Floer
+end TauCeti.CylinderSobolev
 
 end
