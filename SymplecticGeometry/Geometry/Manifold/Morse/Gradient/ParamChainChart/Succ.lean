@@ -742,8 +742,7 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ} {ρ 
   obtain ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', hO', hρ⟩ := H r' hr' hread' hΦ' hΦc' hR O hO
   refine ⟨δ₁', hδ₁'.1, δ₂', hδ₂'.1, fun ρ₂ hρ₂ {S₁ κ θ ε L} hLS hest ↦ ?_⟩
   obtain ⟨τ₃, hτ₃, ε', hε', hcov, hrest⟩ := hρ ρ₂ hρ₂
-  obtain ⟨T₁, hT₁, h₁, hA₁, hh₁, hball, hP'⟩ := hrest hLS hest.flowBoxEstimates
-    hest.slabBoxEstimates hest.κ_lt_one hest.one_lt_θ hest.add_mul_le hest.mul_add_le
+  obtain ⟨T₁, hT₁, h₁, hA₁, hh₁, hball, hP'⟩ := hrest hLS hest
   have hρδ : ρ₂ ≤ δ₂ := (le_min_iff.1 hρ₂.2).1.trans hδ₂'.2
   -- The bound `a'` on the new box parameters.
   obtain ⟨a', ha', haa, ha3, haT₀, haT₁⟩ : ∃ a' > 0, a' ≤ a ∧ a' ≤ τ₃ ∧ a' ≤ Real.exp (-T₀) ∧
