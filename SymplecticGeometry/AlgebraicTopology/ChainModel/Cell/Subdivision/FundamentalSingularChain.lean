@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.SingularSimplex
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.Basic
 public import TauCeti.AlgebraicTopology.TopologicalSimplex
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.FundamentalChain
 
 /-!
@@ -43,7 +44,8 @@ through `PLCell.simplexHomeomorphToTop` (the homeomorphism
 the top stratum at its standard orientation: Tau Ceti's subdivision is natural in the space
 (`TauCeti.singularSubdivision`) and commutes with the identification of equal degrees, and the
 fundamental singular chain of the standard simplex itself, read in the topological simplex, is the
-identity simplex (`SymplecticGeometry.PLCell.fundamentalSingularChain_simplex_top`).
+identity simplex (`SymplecticGeometry.PLCell.fundamentalSingularChain_simplex_top`, in
+`SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.FundamentalChain`).
 
 Both sides live in the same chain complex: Tau Ceti's `singularChains (ULift ℤ)` of a space `X`
 is, by definition, the chain complex `(TopCat.toSSet.obj X).chainComplex` with coefficients in
@@ -56,8 +58,6 @@ is, by definition, the chain complex `(TopCat.toSSet.obj X).chainComplex` with c
 * `SymplecticGeometry.PLCell.singularSubdivisionX_chainComplexMap_affineSingularChainLinearMap`:
   for any ordered chain `y` of a cell, `TauCeti.singularSubdivisionX` of its affine singular chain
   is the affine singular chain of the flag-wise signed chain of `X.subdivision` built from `y`.
-* `SymplecticGeometry.PLCell.fundamentalSingularChain_simplex_top`: the fundamental singular
-  chain of the standard simplex, read in the topological simplex, is the identity simplex.
 * `SymplecticGeometry.PLCell.fundamentalSingularChain_subdivision_simplex`: the fundamental
   singular chain of the subdivided standard simplex, read in the topological simplex, is
   `TauCeti.singularSubdivisionX` of the identity simplex.
@@ -159,45 +159,6 @@ theorem fundamentalSingularChain_subdivision (X : PLCell.{u}) (s : X.Idx) (z : X
   exact singularSubdivisionX_chainComplexMap_affineSingularChainLinearMap X _
 
 /-! ### The subdivided standard simplex -/
-
-/-- **The fundamental singular chain of the standard simplex is the identity simplex.** The
-fundamental singular chain of the top stratum of the standard `n`-simplex at its standard
-orientation, pushed to Mathlib's topological simplex by `simplexHomeomorphToTop` and moved from
-the degree `(simplex n).dim ⊤` to the equal degree `n`, is the identity simplex
-`TauCeti.idSimplex n` with coefficient `1`. -/
-theorem fundamentalSingularChain_simplex_top (n : ℕ) :
-    (((singularChains (ULift.{u} ℤ)).obj (simplexModel.{u} n)).XIsoOfEq simplex_dim_top).hom.hom
-      ((((singularChains (ULift.{u} ℤ)).map
-          (TopCat.ofHom (simplexHomeomorphToTop.{u} n).toContinuousMap)).f _).hom
-        ((simplex.{u} n).fundamentalSingularChain ⊤ (stdSimplexOrientation ⊤))) =
-      ((TopCat.toSSet.obj (simplexModel.{u} n)).ιChainComplex
-          (R := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (idSimplex n)).hom 1 := by
-  -- The only `n`-cell of the triangulation is the simplex of all vertices.
-  let c₀ : RealizationCell (simplex.{u} n).triangulation.K n :=
-    ⟨(stdSimplexIdxOrderIso (ULift.{u} (Fin (n + 1)))).symm ⊤, by
-      rw [coe_stdSimplexIdxOrderIso_symm_apply]
-      exact card_univ_simplex⟩
-  have hc : LinearEquiv.cast (R := ℤ)
-      (M := OrderedSimplicialChain (simplex.{u} n).triangulation.K ℤ) simplex_dim_top
-      ((simplex.{u} n).fundamentalChain ⊤ (stdSimplexOrientation ⊤)) = Finsupp.single c₀ 1 := by
-    refine toFinsetFinsupp_injective ?_
-    rw [toFinsetFinsupp_cast, toFinsetFinsupp_fundamentalChain,
-      toFinsetFinsupp_stdSimplexOrientation_simplex, toFinsetFinsupp_single]
-    exact congrArg (Finsupp.single · 1) (coe_stdSimplexIdxOrderIso_symm_apply _).symm
-  -- Moving to the degree `n` after both homeomorphisms is moving the ordered chain.
-  have hg := XIsoOfEq_hom_singularChains_map_affineSingularChainLinearMap (R := ULift.{u} ℤ)
-    (TopCat.ofHom (simplex.{u} n).triangulation.e.toContinuousMap ≫
-      TopCat.ofHom (simplexHomeomorphToTop.{u} n).toContinuousMap) (simplex_dim_top (n := n))
-  rw [Functor.map_comp, HomologicalComplex.comp_f, ModuleCat.hom_comp] at hg
-  rw [fundamentalSingularChain_apply]
-  refine (hg _).trans ?_
-  rw [← mapRange_cast, hc, Finsupp.mapRange_single, affineSingularChainLinearMap_single,
-    ← Functor.map_comp, singularChainComplexFunctor_obj_map, map_one]
-  exact (ConcreteCategory.congr_hom (SSet.ι_chainComplexMap_f _ _ _
-      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) c₀.affineSingularSimplex) 1).trans
-    (congrArg (fun σ => ((TopCat.toSSet.obj (simplexModel.{u} n)).ιChainComplex
-      (R := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) σ).hom 1)
-      (toSSet_map_affineSingularSimplex_simplex c₀))
 
 /-- **The fundamental singular chain of the subdivided standard simplex is Tau Ceti's
 barycentric subdivision of the identity simplex.** The fundamental singular chain of the top

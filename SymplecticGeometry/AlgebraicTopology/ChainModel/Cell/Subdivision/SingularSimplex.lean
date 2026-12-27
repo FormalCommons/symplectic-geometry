@@ -8,8 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.ToTop
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Flag
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffineSingularChain
-public import TauCeti.AlgebraicTopology.TopologicalSimplex
-import SymplecticGeometry.Data.Finset.Sort
 import TauCeti.AlgebraicTopology.SimplicialSet.TopAdj
 
 /-!
@@ -39,10 +37,8 @@ and the `k`-th vertex of `flagCell hσ hσc π` has the coordinates of
 
 The inverse of `subdivisionIso` followed by `SymplecticGeometry.PLCell.simplexHomeomorphToTop` is
 the homeomorphism `SymplecticGeometry.PLCell.subdivisionSimplexHomeomorphToTop` of the subdivided
-standard `n`-simplex with Mathlib's topological simplex. Since `simplexHomeomorphToTop` keeps
-barycentric coordinates, the affine singular simplex of an `n`-cell of the standard `n`-simplex,
-carried to the topological simplex, is the identity simplex `TauCeti.idSimplex n`
-(`SymplecticGeometry.PLCell.toSSet_map_affineSingularSimplex_simplex`).
+standard `n`-simplex with Mathlib's topological simplex; it agrees with
+`simplexHomeomorphToTop` on points.
 
 ## Main definitions
 
@@ -57,9 +53,6 @@ carried to the topological simplex, is the identity simplex `TauCeti.idSimplex n
   `TauCeti.BarycentricSubdivision.vertex π`.
 * `SymplecticGeometry.PLCell.toSSet_map_affineSingularSimplex_flagCell`: the same for singular
   simplices.
-* `SymplecticGeometry.PLCell.toSSet_map_affineSingularSimplex_simplex`: the singular simplex of
-  an `n`-cell of the standard `n`-simplex, read in Mathlib's topological simplex, is the
-  identity simplex.
 
 ## References
 
@@ -75,18 +68,6 @@ noncomputable section
 open CategoryTheory Simplicial AbstractSimplicialComplex
 
 universe u
-
-namespace TauCeti
-
-/-- The identity simplex of the topological `n`-simplex, as a continuous map on the standard
-simplex, is the lift to `ULift`. -/
-@[simp]
-theorem toSSetObjEquiv_idSimplex (n : ℕ) :
-    (simplexModel.{u} n).toSSetObjEquiv _ (idSimplex n) = Homeomorph.ulift.symm.toContinuousMap :=
-  -- `TopCat.toSSetObjEquiv` is `TauCeti.TopCat.simplexMap` read on `ULift` by definition.
-  ContinuousMap.ext fun w => simplexMap_idSimplex n ⟨w⟩
-
-end TauCeti
 
 namespace SymplecticGeometry
 
@@ -194,34 +175,6 @@ theorem subdivisionSimplexHomeomorphToTop_symm_apply (y : SimplexCategory.toTop.
     (subdivisionSimplexHomeomorphToTop n).symm y = (simplexHomeomorphToTop n).symm y := by
   rw [Homeomorph.symm_apply_eq, subdivisionSimplexHomeomorphToTop_apply,
     Homeomorph.apply_symm_apply]
-
-/-- **The singular simplex of a top cell of the standard simplex is the identity simplex.** The
-affine singular simplex of an `n`-cell `c` of the triangulating complex of the standard
-`n`-simplex, pushed forward along the triangulation homeomorphism and then along
-`simplexHomeomorphToTop`, is the identity simplex `TauCeti.idSimplex n` of Mathlib's topological
-`n`-simplex: `c` has all the vertices, in increasing order. -/
-theorem toSSet_map_affineSingularSimplex_simplex
-    (c : RealizationCell (simplex.{u} n).triangulation.K n) :
-    (TopCat.toSSet.map (TopCat.ofHom (simplex.{u} n).triangulation.e.toContinuousMap ≫
-      TopCat.ofHom (simplexHomeomorphToTop.{u} n).toContinuousMap)).app _
-        c.affineSingularSimplex = TauCeti.idSimplex n := by
-  rw [← Equiv.apply_eq_iff_eq ((TauCeti.simplexModel.{u} n).toSSetObjEquiv _),
-    TauCeti.toSSetObjEquiv_idSimplex, TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app,
-    RealizationCell.toSSetObjEquiv_affineSingularSimplex]
-  refine ContinuousMap.ext fun w => ?_
-  simp only [ContinuousMap.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom,
-    Homeomorph.coe_toContinuousMap]
-  refine ULift.ext ?_
-  -- The right side is `ULift.up w` read in `simplexModel n`, whose `ULift.down` is `w` by
-  -- definition; stating it as `w` keeps the rewrites below type correct.
-  refine (?_ : _ = w)
-  refine Convexity.StdSimplex.ext (Finsupp.ext fun i => ?_)
-  have hi : c.vertexEmbedding i = ULift.up i :=
-    c.coe_vertexEmbedding ▸ Finset.orderEmbOfFin_univ_ulift c.property i
-  rw [weights_down_simplexHomeomorphToTop_apply, ← coe_simplex_triangulation_e_symm_apply,
-    Homeomorph.symm_apply_apply, RealizationCell.affineSimplexMap_apply_val,
-    Convexity.StdSimplex.weights_map, ← hi,
-    Finsupp.mapDomain_apply_of_injective c.vertexEmbedding.injective]
 
 end PLCell
 
