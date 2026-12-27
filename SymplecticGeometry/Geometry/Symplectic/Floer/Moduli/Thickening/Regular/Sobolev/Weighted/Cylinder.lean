@@ -454,8 +454,8 @@ theorem exp_smul_inverse_weightedEvalL (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact
     (ζ : CylinderSobolev.W1p F p) :
     Real.exp (κ z.1) • (Φ z).inverse (Φ.weightedEvalL κ p z ζ) =
       CylinderSobolev.continuousValue p ζ z := by
-  rw [weightedEvalL_apply, (Φ.isInvertible z).inverse_apply_self, smul_smul, ← Real.exp_add,
-    add_neg_cancel, Real.exp_zero, one_smul]
+  rw [weightedEvalL_apply, (Φ.isInvertible z).inverse_apply_self, Real.exp_neg,
+    smul_inv_smul₀ (Real.exp_ne_zero _)]
 
 /-- The weighted value of `ζ` at `z = (s, t)` is the vector `y` exactly when the continuous
 representative of `ζ` takes at `z` the weighted reading `e^{κ(s)} (Φ z)⁻¹ y` of `y`. -/
@@ -464,7 +464,7 @@ theorem weightedEvalL_eq_iff {κ : ℝ → ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)
     Φ.weightedEvalL κ p z ζ = y ↔
       CylinderSobolev.continuousValue p ζ z = Real.exp (κ z.1) • (Φ z).inverse y := by
   refine ⟨fun h ↦ h ▸ (Φ.exp_smul_inverse_weightedEvalL κ p z ζ).symm, fun h ↦ ?_⟩
-  rw [weightedEvalL_apply, h, smul_smul, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_smul,
+  rw [weightedEvalL_apply, h, Real.exp_neg, inv_smul_smul₀ (Real.exp_ne_zero _),
     (Φ.isInvertible z).self_apply_inverse]
 
 end CylinderFrame

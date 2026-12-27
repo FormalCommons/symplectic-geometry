@@ -199,8 +199,8 @@ theorem surjective_sobolevL_of_isRegularAt {δ : ℝ} (hκ : IsAdmissibleWeight 
     refine ⟨_, Prod.ext (funext fun i ↦ Lp.ext ((h₁ i).trans ?_))
       (funext fun a ↦ Subtype.ext ((h₂ a).trans (hy₂ a).symm))⟩
     refine (EventuallyEq.of_eq (funext fun z ↦ ?_)).trans (hg i).symm
-    rw [hv₁, ((Φ i).isInvertible z).inverse_apply_self, smul_smul, ← Real.exp_add,
-      add_neg_cancel, Real.exp_zero, one_smul]
+    rw [hv₁, ((Φ i).isInvertible z).inverse_apply_self, Real.exp_neg,
+      smul_inv_smul₀ (Real.exp_ne_zero _)]
   rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hclosed
   exact range_eq_univ.1 (hclosed.dense_iff.1 (hdense.mono hsub))
 

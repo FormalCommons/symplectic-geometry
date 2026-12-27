@@ -209,11 +209,8 @@ theorem continuous_cylinderLinearization_tangentBundle :
       ((Φ.contDiff_toEquiv_symm_cylinderVariation v).of_le (by simp)))).add
         (Φ.continuous_toEquiv_symm_apply
           (x.contMDiff_cylinderFiniteTerm_tangentBundle w i _).continuous)
-  refine (Φ.contMDiff_totalSpace_mk_toEquiv_apply.continuous.comp
-    (continuous_id.prodMk h)).congr fun z ↦ ?_
-  -- The base points `x.cylinderMap i z` and `x.u (x.domain.cylinderPoint i z)` agree by
-  -- definition, and so do the fibres `E` and `TangentSpace I _`.
-  exact congrArg (Bundle.TotalSpace.mk _) ((Φ.toEquiv z).apply_symm_apply _)
+  exact (Φ.continuous_totalSpace_mk_apply h).congr fun z ↦
+    congrArg (Bundle.TotalSpace.mk _) (Φ.apply_toEquiv_symm_apply z _)
 
 namespace CylinderFrame
 
