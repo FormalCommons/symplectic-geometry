@@ -733,7 +733,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
 - `MFSet`: an index set with a `PLCell` for each index and
   strictly transitive face identifications; morphisms; the symmetric
   monoidal product, with the associators and symmetries of cells of
-  Decision 3; the standard simplicial MF-set (in
+  Decision 3 (in `ChainModel/MFSet/Prod.lean` and
+  `ChainModel/MFSet/Monoidal.lean`); the standard simplicial MF-set (in
   `ChainModel/MFSet/Simplicial.lean`); colimits along injections (in
   `ChainModel/MFSet/FilteredColimit.lean` and
   `ChainModel/MFSet/Pushout.lean`; Pardon's existence argument for
