@@ -3152,8 +3152,8 @@ Palais1960.
   is saturated in this sense has a cell isomorphic to every `PLCell` with
   one stratum, such as the suspended torus above. So it is none of
   Pardon's MF-sets, and none of Pardon's saturated MF-sets is saturated in
-  the library's sense. Lemma 8.7.7 as the library will state it,
-  `MFSet.homologyIsoSingular` (planned in #24323), thus covers none of the
+  the library's sense. Lemma 8.7.7 as the library states it,
+  `MFSet.IsSaturated.homologyIsoSingular`, thus covers none of the
   MF-sets that Pardon's lemma covers. The same holds for the saturated
   $S^1$-MF-sets of the design (`CircleMFSet.IsSaturated`, planned), whose
   bases are of the wider class of collared cells, and Lemma 8.7.10. The milestones are not
@@ -3336,8 +3336,9 @@ Palais1960.
   standard model of a smoothed node, and regluings: the curve made from a
   fibre by moving its nodes along their branches, smoothing them in
   Möbius coordinates and moving its auxiliary marks is identified with a
-  nearby fibre, continuously in these parameters and smoothly in the
-  marks off the necks, which the source takes from the universal
+  nearby fibre, continuously in these parameters and, for fixed node
+  moves and gluing parameters `(σ, τ)`, smoothly in the marks and the
+  point off the nodes that stay, which the source takes from the universal
   property of the universal curve in its Appendix C, §C.1; the smoothness of
   `normalizationLift` off the flag points holds for every chart, by
   `SymplecticGeometry.CurveChart.contMDiffAt_normalizationLift`). `𝒞`
