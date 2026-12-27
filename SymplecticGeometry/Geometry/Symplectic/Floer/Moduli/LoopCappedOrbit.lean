@@ -1373,12 +1373,10 @@ theorem cylinderConleyZehnderIndex_rectangleTrans (hc : c.ContainsConst)
     (R.isSymplecticFrame c)).trans
       (hcap.conleyZehnderIndex_trans_eq_isSmoothBasedCap_conleyZehnderIndex
         hω.isNondegenerate hu hv huv hφ (R.frame_apply_eq_of_const c hc) hΦ hΦσ _ _ fun t v ↦ ?_)
-  -- `v` lies in the tangent space at `periodicSolutionLoop x 0`, while the linearized flow of the
-  -- orbit loop is stated at `x 0`, so its value lemma only matches up to that equality of points.
-  rw [linearizedFlowAlong_apply]
-  erw [orbitLinearizedFlow_apply]
-  exact congrArg (fun p : M ↦ mfderiv I I (timeDependentFlowOf _ 0 t) p v)
-    (periodicSolutionLoop_coe x.val 0)
+  -- Tau Ceti relates `orbitLinearizedFlow` to `linearizedFlowAlong` only through their value
+  -- lemmas. `Eq.symm (…)` rather than `.symm` lets the goal fix the orbit in the last one.
+  exact (linearizedFlowAlong_periodicSolutionLoop_coe_apply _ x.val t v).trans
+    ((linearizedFlowAlong_apply _ _ t v).trans (Eq.symm (orbitLinearizedFlow_apply _ _ t v)))
 
 /-- **The comparison with the disc-capped orbits preserves the grading.** If `c` contains a
 constant loop, the grading of a capped solution `p` of `c` is the grading
