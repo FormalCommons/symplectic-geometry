@@ -14,7 +14,7 @@ public import SymplecticGeometry.Algebra.Category.ModuleCat.BaseChange
 public import SymplecticGeometry.Algebra.DirectSum.Submodule
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.StratumDim
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face

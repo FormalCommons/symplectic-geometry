@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Pushout
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Restrict
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Sigma
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
