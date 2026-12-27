@@ -118,9 +118,10 @@ two ends. So the maps `(-1) ^ n • P` form a chain homotopy from `T` followed b
 in Mathlib's convention
 (`SymplecticGeometry.MFSet.Triangulation.intChainComplexCylinderHomotopy`), and its base change
 gives the same over any commutative ring
-(`SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy`). This homotopy is built as the
-prism homotopy `SymplecticGeometry.MFSet.intChainComplexPrismHomotopy` of the standard
-triangulation is, with `Homotopy.mkChainComplex` and `ModuleCat.baseChange`.
+(`SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy`). It follows the prism homotopy
+`SymplecticGeometry.MFSet.intChainComplexPrismHomotopy` of the standard triangulation, with the
+null-homotopy over `ℤ` built by Tau Ceti's `Homotopy.mkChainComplex` and the one over `R` by
+`ModuleCat.baseChange`.
 
 ## Main definitions
 
