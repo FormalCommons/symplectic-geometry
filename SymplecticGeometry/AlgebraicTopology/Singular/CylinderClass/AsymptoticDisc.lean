@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Chain
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Disc
 public import SymplecticGeometry.Topology.Homotopy.AsymptoticCylinderClass
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Reparam
@@ -17,9 +16,11 @@ import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
 Read `ℝ × ℝ` as `ℂ`, the first coordinate `s` as the real part and the loop coordinate `t` as the
 imaginary part. Let `w w' : ℝ × ℝ → X` be two cylinders, `1`-periodic in `t`, that tend to the
 same loops `x` and `y` as `s → ∓∞`, so that both have a class
-`SymplecticGeometry.CylinderClass.ofAsymptotic` from `x` to `y`. If they agree off finitely many
-pairwise disjoint closed discs `closedBall (z i) (r i)` that lie in one open period strip
-`c < im < c + 1`, their classes differ by the sum of the spherical classes of the doubled discs,
+`SymplecticGeometry.CylinderClass.ofAsymptotic` from `x` to `y`. Take finitely many pairwise
+disjoint closed discs `closedBall (z i) (r i)` in one open period strip `c < im < c + 1`, and
+suppose that `w` and `w'` agree at the points of the closed strip `c ≤ im ≤ c + 1` outside these
+discs; by periodicity they then agree outside the translates of the discs by `k i`, `k : ℤ`. Their
+classes differ by the sum of the spherical classes of the doubled discs,
 as in `SymplecticGeometry/AlgebraicTopology/Singular/CylinderClass/Disc.lean` for cylinders on
 `I × AddCircle 1`.
 
@@ -48,8 +49,6 @@ All in the namespace `SymplecticGeometry.CylinderClass`.
 * `coe_ofAsymptotic_vsub_ofAsymptotic_eq_sum_sphericalClass_doubledDisc`:
   changing a cylinder with asymptotic ends on finitely many disjoint discs of one period strip
   shifts its class by the sum of the spherical classes of the doubled discs.
-* `ofAsymptotic_eq_cast`: cylinders with the same values have the
-  same class, transported along equalities of their end loops.
 
 ## References
 
@@ -73,19 +72,6 @@ variable {X : Type} [TopologicalSpace X] {x y : C(AddCircle (1 : ℝ), X)} {w : 
   {hw : Continuous w} {hloop : ∀ s, w (s, 0) = w (s, 1)}
   {h₀ : ∀ t : I, Tendsto w (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t))}
   {h₁ : ∀ t : I, Tendsto w (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y.toLoop t))}
-
-/-- **The class depends only on the values of the cylinder**, with its end loops: if `w'` has the
-values of `w`, and its loops converge to loops `x'` and `y'` equal to `x` and `y`, then its class
-from `x'` to `y'` is the class of `w` transported along these equalities. -/
-theorem ofAsymptotic_eq_cast {w' : ℝ × ℝ → X} (h : ∀ q, w' q = w q)
-    {x' y' : C(AddCircle (1 : ℝ), X)} (hx : x = x') (hy : y = y') {hw' : Continuous w'}
-    {hloop' : ∀ s, w' (s, 0) = w' (s, 1)}
-    {h₀' : ∀ t : I, Tendsto w' (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x'.toLoop t))}
-    {h₁' : ∀ t : I, Tendsto w' (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y'.toLoop t))} :
-    ofAsymptotic hw' hloop' h₀' h₁' = (ofAsymptotic hw hloop h₀ h₁).cast hx hy := by
-  subst hx hy
-  obtain rfl : w' = w := funext h
-  exact (cast_rfl _).symm
 
 /-- The difference of two classes cut in three, whose first and last parts agree up to
 transport, is the class of the middle parts. -/
@@ -132,7 +118,8 @@ private theorem cylinderHomologyClass_cylinderSegmentHomotopy_eq_sum_sphericalCl
     {a b c : ℝ} (hab : a < b) {ι : Type*} [Fintype ι] {z : ι → ℂ} {r : ι → ℝ}
     (hr : ∀ i, 0 < r i) (hD : ∀ i, closedBall (z i) (r i) ⊆ Ioo a b ×ℂ Ioo c (c + 1))
     (hdisj : Pairwise fun i j ↦ Disjoint (closedBall (z i) (r i)) (closedBall (z j) (r j)))
-    (h : ∀ p : ℂ, (∀ i, p ∉ closedBall (z i) (r i)) → w (p.re, p.im) = w' (p.re, p.im))
+    (h : ∀ p : ℂ, p.im ∈ Icc c (c + 1) → (∀ i, p ∉ closedBall (z i) (r i)) →
+      w (p.re, p.im) = w' (p.re, p.im))
     {f f' : ι → ℂ → X} (hf : ∀ i, ContinuousOn (f i) (closedBall (z i) (r i)))
     (hf' : ∀ i, ContinuousOn (f' i) (closedBall (z i) (r i)))
     (hff' : ∀ i, EqOn (f i) (f' i) (sphere (z i) (r i)))
@@ -152,6 +139,9 @@ private theorem cylinderHomologyClass_cylinderSegmentHomotopy_eq_sum_sphericalCl
   rw [← ContinuousMap.Homotopy.cylinderHomologyClass_compContinuousMap_addRight _ _
     ((c : ℝ) : AddCircle (1 : ℝ))]
   have hL : 0 < b - a := sub_pos.2 hab
+  have hIm : ∀ v : I^(Fin 2), (complexRectangle ⟨a, c⟩ (b - a) v).im ∈ Icc c (c + 1) := fun v ↦ by
+    rw [complexRectangle_apply]
+    simpa using ⟨unitInterval.nonneg (v 1), unitInterval.le_one (v 1)⟩
   have hD' : ∀ i, closedBall (z i) (r i) ⊆
       Ioo (⟨a, c⟩ : ℂ).re ((⟨a, c⟩ : ℂ).re + (b - a)) ×ℂ
         Ioo (⟨a, c⟩ : ℂ).im ((⟨a, c⟩ : ℂ).im + 1) := by
@@ -160,13 +150,13 @@ private theorem cylinderHomologyClass_cylinderSegmentHomotopy_eq_sum_sphericalCl
     simp only [ContinuousMap.Homotopy.cylinderSquare_apply,
       ContinuousMap.Homotopy.compContinuousMap_apply, ContinuousMap.Homotopy.cast_apply,
       cylinderSegmentHomotopy_apply_addRight hper, cylinderSegmentHomotopy_apply_addRight hper']
-    exact h _ fun i hp ↦ complexRectangle_ne_of_mem_boundary _ hL (hD' i hp) hv rfl]
+    exact h _ (hIm v) fun i hp ↦ complexRectangle_ne_of_mem_boundary _ hL (hD' i hp) hv rfl]
   exact cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle hL hr hD' hdisj
     (fun v hv ↦ by
       simpa only [ContinuousMap.Homotopy.cylinderSquare_apply,
         ContinuousMap.Homotopy.compContinuousMap_apply, ContinuousMap.Homotopy.cast_apply,
         cylinderSegmentHomotopy_apply_addRight hper,
-        cylinderSegmentHomotopy_apply_addRight hper'] using h _ hv) hf hf' hff'
+        cylinderSegmentHomotopy_apply_addRight hper'] using h _ (hIm v) hv) hf hf' hff'
     (fun i v hv ↦ by
       simpa only [ContinuousMap.Homotopy.cylinderSquare_apply,
         ContinuousMap.Homotopy.compContinuousMap_apply,
@@ -179,9 +169,10 @@ private theorem cylinderHomologyClass_cylinderSegmentHomotopy_eq_sum_sphericalCl
 /-- **Changing a cylinder with asymptotic ends on finitely many disjoint discs shifts its class by
 the sum of the classes of the doubled discs.** Read `ℝ × ℝ` as `ℂ` through `(s, t) ↦ s + t i`. Let
 `w w' : ℝ × ℝ → X` be continuous cylinders, `1`-periodic in `t`, that tend to the loop of `x` as
-`s → -∞` and to the loop of `y` as `s → +∞`. Let them agree off a finite family of pairwise disjoint
-closed discs `closedBall (z i) (r i)`, with `0 < r i`, that lie in one open strip
-`c < im < c + 1`, and let `w = f i` and `w' = f' i` over the disc `i`. Then the difference of
+`s → -∞` and to the loop of `y` as `s → +∞`. Let `closedBall (z i) (r i)`, with `0 < r i`, be a
+finite family of pairwise disjoint closed discs in one open strip `c < im < c + 1`. Let `w` and
+`w'` agree at each point of the closed strip `c ≤ im ≤ c + 1` that lies in none of these discs,
+and let `w = f i` and `w' = f' i` over the disc `i`. Then the difference of
 their classes `ofAsymptotic` is the sum over `i` of the spherical classes of the doubled discs
 with `f' i` on the disc and `f i` on its image under the inversion in the circle. -/
 theorem coe_ofAsymptotic_vsub_ofAsymptotic_eq_sum_sphericalClass_doubledDisc {w' : ℝ × ℝ → X}
@@ -192,7 +183,8 @@ theorem coe_ofAsymptotic_vsub_ofAsymptotic_eq_sum_sphericalClass_doubledDisc {w'
     {ι : Type*} [Fintype ι] {z : ι → ℂ} {r : ι → ℝ} (hr : ∀ i, 0 < r i) {c : ℝ}
     (hD : ∀ i, closedBall (z i) (r i) ⊆ Complex.im ⁻¹' Ioo c (c + 1))
     (hdisj : Pairwise fun i j ↦ Disjoint (closedBall (z i) (r i)) (closedBall (z j) (r j)))
-    (h : ∀ p : ℂ, (∀ i, p ∉ closedBall (z i) (r i)) → w (p.re, p.im) = w' (p.re, p.im))
+    (h : ∀ p : ℂ, p.im ∈ Icc c (c + 1) → (∀ i, p ∉ closedBall (z i) (r i)) →
+      w (p.re, p.im) = w' (p.re, p.im))
     {f f' : ι → ℂ → X} (hf : ∀ i, ContinuousOn (f i) (closedBall (z i) (r i)))
     (hf' : ∀ i, ContinuousOn (f' i) (closedBall (z i) (r i)))
     (hff' : ∀ i, EqOn (f i) (f' i) (sphere (z i) (r i)))
@@ -218,10 +210,18 @@ theorem coe_ofAsymptotic_vsub_ofAsymptotic_eq_sum_sphericalClass_doubledDisc {w'
     linarith
   have hab : -R < R := by linarith
   -- Off the strip `-R < s < R`, the two cylinders agree.
-  have hout : ∀ q : ℝ × ℝ, q.1 ≤ -R ∨ R ≤ q.1 → w q = w' q := fun q hq ↦ by
-    simpa using h ⟨q.1, q.2⟩ fun i hp ↦ by
-      have := abs_lt.1 (hR i _ hp)
-      rcases hq with hq | hq <;> simp only at this <;> linarith
+  have hout : ∀ q : ℝ × ℝ, q.1 ≤ -R ∨ R ≤ q.1 → w q = w' q := by
+    rintro ⟨s, t⟩ hq
+    -- Move the point into the period strip `c ≤ im ≤ c + 1` of the discs.
+    have e : w (s, t - toIcoDiv one_pos c t • 1) = w (s, t) :=
+      Function.Periodic.sub_zsmul_eq (f := fun t ↦ w (s, t)) (hper s) _
+    have e' : w' (s, t - toIcoDiv one_pos c t • 1) = w' (s, t) :=
+      Function.Periodic.sub_zsmul_eq (f := fun t ↦ w' (s, t)) (hper' s) _
+    rw [← e, ← e', self_sub_toIcoDiv_zsmul]
+    simpa using h ⟨s, toIcoMod one_pos c t⟩ (Ico_subset_Icc_self (toIcoMod_mem_Ico _ _ _))
+      fun i hp ↦ by
+        have := abs_lt.1 (hR i _ hp)
+        rcases hq with hq | hq <;> simp only at this hq <;> linarith
   -- Cut both cylinders at `-R` and at `R`.
   have hwR : Continuous fun q : ℝ × ℝ ↦ w (max q.1 (-R), q.2) := by fun_prop
   have hwR' : Continuous fun q : ℝ × ℝ ↦ w' (max q.1 (-R), q.2) := by fun_prop
@@ -238,13 +238,14 @@ theorem coe_ofAsymptotic_vsub_ofAsymptotic_eq_sum_sphericalClass_doubledDisc {w'
   refine (coe_trans_trans_vsub_trans_trans (u := cylinderSegmentHomotopy hw hloop (-R) R)
     (u' := cylinderSegmentHomotopy hw' hloop' (-R) R) (ea := ea) (eb := eb) (hm := hm)
     (hm' := hm') _ _ _ _ _ _ ?_ ?_ ?_ ?_).trans ?_
-  · exact ofAsymptotic_eq_cast (fun q ↦ (hout _ (Or.inl (min_le_right _ _))).symm) rfl _
-  · exact ofAsymptotic_eq_cast
+  · exact ofAsymptotic_eq_cast _ _ _ _
+      (fun q ↦ (hout _ (Or.inl (min_le_right _ _))).symm) rfl _
+  · exact ofAsymptotic_eq_cast _ _ _ _
       (fun q ↦ (hout _ (Or.inr ((le_max_right _ _).trans (le_max_left _ _)))).symm) _ rfl
   · rw [← ofAsymptotic_clamp_eq_mk hw hloop hab]
-    exact ofAsymptotic_eq_cast (fun q ↦ rfl) rfl _
+    exact ofAsymptotic_eq_cast _ _ _ _ (fun q ↦ rfl) rfl _
   · rw [← ofAsymptotic_clamp_eq_mk hw' hloop' hab]
-    exact ofAsymptotic_eq_cast (fun q ↦ rfl) rfl _
+    exact ofAsymptotic_eq_cast _ _ _ _ (fun q ↦ rfl) rfl _
   have hD' : ∀ i, closedBall (z i) (r i) ⊆ Ioo (-R) R ×ℂ Ioo c (c + 1) := fun i p hp ↦
     ⟨abs_lt.1 (hR i p hp), hD i hp⟩
   exact cylinderHomologyClass_cylinderSegmentHomotopy_eq_sum_sphericalClass hper hper' hab hr hD'
