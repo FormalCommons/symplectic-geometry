@@ -35,7 +35,7 @@ triangulations is a cycle `SymplecticGeometry.cubePairCycle`
 in `SymplecticGeometry/AlgebraicTopology/Singular/Cubical/CubePair.lean`). If `c` sends the
 boundary into the subspace of a pair and `c'` lies in that subspace, the class of this cycle maps
 to the relative class of `c`
-(`TopPair.singularHomologyπ_moduleCatKerHomologyClass_orderedChain_sub`).
+(`TopPair.singularHomologyπ_moduleCatKerHomologyClass_cubePairCycle`).
 -/
 
 public section
@@ -112,7 +112,7 @@ where `c` sends the boundary into the subspace and `c'` takes all its values the
 `H(X) → H(X, A)` sends the class of the cycle `orderedChain c - orderedChain c'` to the class of
 the relative cycle `TopPair.orderedCycleOfCube` of `c`: the chain of `c'` vanishes in relative
 chains. -/
-theorem singularHomologyπ_moduleCatKerHomologyClass_orderedChain_sub {P : TopPair.{u}} {m : ℕ}
+theorem singularHomologyπ_moduleCatKerHomologyClass_cubePairCycle {P : TopPair.{u}} {m : ℕ}
     {c c' : SingularCube P.fst (m + 1)} (h : EqOn c c' (Cube.boundary (Fin (m + 1))))
     (hc : MapsTo c (Cube.boundary (Fin (m + 1))) (range P.map)) (hc' : range c' ⊆ range P.map) :
     (P.singularHomologyπ (ModuleCat.of k k) (m + 1)).hom

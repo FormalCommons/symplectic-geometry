@@ -28,7 +28,7 @@ class of the complex orientation of the sphere
 A class of `H₂(OnePoint ℂ; ℤ)` is determined by its image in the local homology at `p`
 (`TauCeti.singularHomologyToLocalHomology_injective`). There the fundamental class is the local
 orientation of the complex structure, the chain of `β` vanishes since `β` lies in
-`OnePoint ℂ ∖ {p}` (`TopPair.singularHomologyπ_moduleCatKerHomologyClass_orderedChain_sub`), and
+`OnePoint ℂ ∖ {p}` (`TopPair.singularHomologyπ_moduleCatKerHomologyClass_cubePairCycle`), and
 the chain of `α` is the image under the inclusion `ℂ → OnePoint ℂ` of the
 class of `complexUnitSquare` in `H₂(ℂ, ℂ ∖ {p})`, which is minus the local orientation of `ℂ` at
 `p` (`SymplecticGeometry.homologyπ_orderedCycleOfCube_complexUnitSquare`). The inclusion carries
@@ -112,7 +112,7 @@ theorem cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalCl
           (TopCat.of (OnePoint ℂ))).hom (complexFundamentalClass (OnePoint ℂ))) =
         -(TopPair.uliftIntSingularHomologyIso P 2).hom (o p).val :=
     (map_neg _ _).trans (congrArg _ hF)
-  refine (TopPair.singularHomologyπ_moduleCatKerHomologyClass_orderedChain_sub (m := 1) hβ hα
+  refine (TopPair.singularHomologyπ_moduleCatKerHomologyClass_cubePairCycle (m := 1) hβ hα
     hβ').trans (Eq.trans ?_ hR.symm)
   -- The square `α` is the image of `complexUnitSquare` under the inclusion of pairs.
   have he : (TopPair.Hom.fst (TopPair.ofSubsetMap (TopCat.ofHom j) hj)).hom.comp
