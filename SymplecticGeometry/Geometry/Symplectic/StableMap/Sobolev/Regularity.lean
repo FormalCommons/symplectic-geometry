@@ -41,7 +41,8 @@ linearization on smooth sections, with the surjectivity of `S.sobolevL`.
 It first reads the variation of a smooth family through `u₀` in the bundles
 `V i = (f i)^*(TM, J)` on the components, as `sobolevL` reads sections:
 `SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation` says that it
-is a smooth section of `V i`. The translations, in both directions, between smooth
+is a smooth section of `V i`, and more generally of `f^*(TM, J)` for any smooth `f` on `C i` that
+agrees with `u 0` there. The translations, in both directions, between smooth
 `V i`-valued `(0,1)`-forms and the smooth antilinear sections along `u₀` that `IsRegularAt`
 reads, and between smooth sections of `V i` and of `TM` along `u₀`, are the general ones of
 `Manifold/AlmostComplex/PullbackFiber`.
@@ -108,18 +109,18 @@ variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
   [Fact (Module.finrank ℝ E' = 2 * Module.finrank ℂ G)]
   {hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩}
 
-/-- **The variation as a smooth section of the pulled back bundle.** On the component `C i`, the
-variation of a smooth family `u` with `u 0 = u₀`, read in the bundle `(f i)^*(TM, J)` through the
-inverse of `fiberEquiv`, is a smooth section. -/
+/-- **The variation as a smooth section of the pulled back bundle.** Let `u` be a smooth family
+and `f` a smooth map on the component `C i` that agrees with `u 0` there. Then the variation of
+`u` on `C i`, read in the bundle `f^*(TM, J)` through the inverse of `fiberEquiv`, is a smooth
+section. -/
 theorem IsSmoothFamily.contMDiff_fiberEquiv_symm_variation {u : ℝ → (Σ i, C i) → M}
-    (hu : IsSmoothFamily I u) (hu0 : u 0 = u₀) (i : ι) :
+    (hu : IsSmoothFamily I u) {i : ι} (f : C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯)
+    (hf : ∀ y, f y = u 0 ⟨i, y⟩) :
     ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, G)) ∞ fun y : C i ↦
-      TotalSpace.mk' G (E := (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber) y
-        (((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).symm
-          (variation I u ⟨i, y⟩)) := by
-  subst hu0
-  exact J.contMDiff_pullback_fiberEquiv_symm G (componentMap hu₀ i).contMDiff
-    ((hu.contMDiff_variation i).congr fun y ↦ by rw [componentMap_apply])
+      TotalSpace.mk' G (E := (J.pullbackComplexStructure f).Fiber) y
+        (((J.pullbackComplexStructure f).fiberEquiv y).symm (variation I u ⟨i, y⟩)) :=
+  J.contMDiff_pullback_fiberEquiv_symm G f.contMDiff
+    ((hu.contMDiff_variation i).congr fun y ↦ by rw [hf])
 
 section Sobolev
 
@@ -176,7 +177,8 @@ theorem surjective_sobolevL_of_isRegularAt [Finite ι] [Finite Flag]
           (componentMap hu₀ z.1) _).1 (hσ z.1 z.2))
     let ξ (i : ι) : Cₛ^((k + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); G,
         (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber⟯ :=
-      ⟨_, (hu.contMDiff_fiberEquiv_symm_variation hu0 i).of_le (by simp)⟩
+      ⟨_, (hu.contMDiff_fiberEquiv_symm_variation (componentMap hu₀ i) fun y ↦ by
+        rw [hu0, componentMap_apply]).of_le (by simp)⟩
     have hξ (i : ι) (y : C i) : (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
         (ξ i y) = variation I u ⟨i, y⟩ :=
       ContinuousLinearEquiv.apply_symm_apply _ _
@@ -189,8 +191,7 @@ theorem surjective_sobolevL_of_isRegularAt [Finite ι] [Finite Flag]
         -- As above, the reading is typed into `TangentSpace I (u₀ ⟨i, y⟩)`.
         exact (J.fiberEquivComp_apply _ _ _).symm) i, hw i]
   rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hclosed
-  rw [← range_eq_univ, ← hclosed.closure_eq]
-  exact eq_univ_of_univ_subset (hdense.closure_eq ▸ closure_mono hsub)
+  exact range_eq_univ.1 (hclosed.dense_iff.1 (hdense.mono hsub))
 
 /-- **Smooth preimages under the Sobolev realization.** On a σ-compact Hausdorff boundaryless
 manifold `M` modelled on a finite-dimensional space, let `u₀` take equal values at the two points
