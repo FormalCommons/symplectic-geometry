@@ -160,7 +160,8 @@ descendants `d`, of the sums of `φ` over the spheres `u d`:
   `∑ a ∈ A, D a`;
 * if `z ∈ Z j`, there is a tree rooted at `z` of attached, smooth,
   `σ.J ((ℓ j).curve z.1)`-holomorphic spheres, whose root sphere takes at `∞` the value of the root
-  sphere of `T j z` there, on which every level with a constant sphere has at least two children,
+  sphere of `T j z` there, on which every level with a constant sphere has at least two children
+  (`BubbleLevelTree.IsStablePseudoholomorphic`),
   whose energies add up to `m j z + ∑ a ∈ A, D a`, and such that, for every `φ` that vanishes on
   constant maps, the sum of `φ` over its spheres is the sum of `φ` over the spheres of `T j z`
   plus `Σ φ`;
@@ -227,11 +228,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (𝓝 (∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
           ∑ d with IsAncestor p a d, (L d).totalEnergy)) ∧
       (∀ hz : z ∈ Z j, ∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
-        R.IsAttached U ∧ U R.root ∞ = (T j z hz).sphere (T j z hz).root ∞ ∧
-        (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-        (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-        (∀ X, IsPseudoholomorphic OnePoint.almostComplexStructure
-          (σ.J ((ℓ j).curve z.1)) (U X)) ∧
+        R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U
+          ((T j z hz).sphere (T j z hz).root ∞) ∧
         ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
             OnePoint.almostComplexStructure
             (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
@@ -242,11 +240,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
               ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∧
       ((z.1, Int.fract z.2) ∉ Z j →
         (∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
-          R.IsAttached U ∧ U R.root ∞ = v j z ∧
-          (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-          (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-          (∀ X, IsPseudoholomorphic OnePoint.almostComplexStructure
-            (σ.J ((ℓ j).curve z.1)) (U X)) ∧
+          R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (v j z) ∧
           ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
               OnePoint.almostComplexStructure
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
@@ -312,7 +306,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   · -- At a bubbling point: hang the trees on the tree of the limit cylinder at `z`.
     choose y hy hyz using fun a : A ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht a)
     obtain ⟨hTb, hTs, hTa⟩ := hT j z hz
-    obtain ⟨R, U, hUA, hUr, hUS, hUs, hUJ, hUsum, hUφ⟩ := HB j (hη j) hχ hz (T j z hz)
+    obtain ⟨R, U, hU, hUsum, hUφ⟩ := HB j (hη j) hχ hz (T j z hz)
       hTb hTs hTa (κ := A) (a := fun a ν ↦ f ν a)
       (fun ν ↦ (f ν).injective.comp Subtype.val_injective) hroot hidx
       (y := fun a ν ↦ ((OnePoint.cylinderCoord ((x ν).domain.attachmentPoint (f ν a))).1 - τ ν j,
@@ -321,9 +315,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       (q := fun a ↦ (L a).w₀ ∞) (fun a ↦ hL a)
       (g := fun a ν ↦ g ν a) (L := fun a ↦ L a)
       (Φ := fun a _ _ φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
-      fun a ↦ (hF₀ a).imp (fun ⟨R, U, h, hs⟩ ↦ ⟨R, U, h.isAttached, h.apply_root_infty,
-        h.isStable.two_le_natCard, h.contMDiff, h.isPseudoholomorphic, hs⟩) id
-    refine ⟨R, U, hUA, hUr, hUS, hUs, hUJ, ?_, hasSphereSum_iff.2 fun φ hφ ↦ ?_⟩
+      fun a ↦ hF₀ a
+    refine ⟨R, U, hU, ?_, hasSphereSum_iff.2 fun φ hφ ↦ ?_⟩
     · rw [hUsum, ← Finset.sum_coe_sort A D]
       exact congrArg _ (Finset.sum_congr rfl fun a _ ↦ hD a)
     · rw [hUφ.sum_eq φ hφ]
@@ -348,8 +341,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (fun a ↦ (hS a).imp (fun ⟨R, U, h, h7⟩ ↦
           ⟨R, U, h.toIsStableAttached, fun X ↦ ⟨h.contMDiff X, h.isPseudoholomorphic X⟩, h7⟩)
           id) with
-      ⟨R, U, ⟨hUA, hUr, ⟨hUS⟩⟩, hUQ, hUsum⟩ | h0
-    · refine .inl ⟨R, U, hUA, hUr, hUS, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2, ?_,
+      ⟨R, U, hU, hUQ, hUsum⟩ | h0
+    · refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_,
         hasSphereSum_iff.2 fun φ hφ ↦ (hUsum.sum_eq φ hφ).trans
           (Finset.sum_coe_sort A fun a ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))⟩
       rw [hUsum.sum_energy, ← Finset.sum_coe_sort A D]

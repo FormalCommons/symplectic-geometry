@@ -311,28 +311,14 @@ theorem faceIso_faceIso (i : Y.ι) (s : (Y.cell i).Idx) (t : ((τ.cell i).face s
   -- Read `t` and `x` in the face of `Y.cell i`, and apply the axiom of `Y` there.
   let t' : ((Y.cell i).face s).Idx := ⟨t.val, t.property⟩
   let x' : ((Y.cell i).face s).face t' := ⟨⟨x.val.val, x.val.property⟩, x.property⟩
-  have hY := ConcreteCategory.congr_hom (Y.faceIso_faceIso i s t') x'
-  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hY
   have hu : PLCell.Iso.idxIso (Y.faceIso i s) t' = PLCell.Iso.idxIso (τ.faceIso i s) t := by
     rw [faceIso_idxIso_apply]
     exact congrArg _ (Subtype.ext
       (PLCell.PLTriangulation.toPLCellFaceIso_idxIso_apply_coe _ _ t).symm)
-  -- The stratum `(τ.faceIso i s).idxIso t` enters the types, so it is generalized before the
-  -- comparison with `hY`.
-  have key : ∀ (u : (Y.cell (Y.faceIdx i s)).Idx) (_ : PLCell.Iso.idxIso (Y.faceIso i s) t' = u)
-      (h : Y.faceIdx (Y.faceIdx i s) u = Y.faceIdx i t.val) (y : (τ.cell (Y.faceIdx i s)).face u),
-      (y.val : Y.cell (Y.faceIdx i s)) = Y.faceIso i s x'.val →
-      (eqToHom (congrArg τ.cell h) (τ.faceIso _ u y) : Y.cell (Y.faceIdx i t.val)) =
-        Y.faceIso i t'.val ((Y.cell i).faceFaceIso s t' x') := by
-    rintro u rfl h y hy
-    rw [← hY, τ.eqToHom_cell_apply h, faceIso_apply_coe]
-    congr 2
-    exact Subtype.ext (hy.trans (PLCell.Iso.face_apply_coe _ _ x').symm)
-  refine (key _ hu (τ.faceIdx_faceIdx i s t) (PLCell.Iso.face (τ.faceIso i s) t x) ?_).trans ?_
+  rw [τ.eqToHom_cell_apply (τ.faceIdx_faceIdx i s t), faceIso_apply_coe, faceIso_apply_coe]
+  refine Y.faceIso_faceIso_apply_of_eq x' hu rfl (τ.faceIdx_faceIdx i s t) _ ?_ _ ?_
   · rw [PLCell.Iso.face_apply_coe, faceIso_apply_coe]
-  · rw [faceIso_apply_coe]
-    exact congrArg _ (Subtype.ext (((Y.cell i).faceFaceIso_apply_coe s t' x').trans
-      ((τ.cell i).faceFaceIso_apply_coe s t x).symm))
+  · exact (τ.cell i).faceFaceIso_apply_coe s t x
 
 /-! ### The face axioms for the cylinders of the face identifications
 

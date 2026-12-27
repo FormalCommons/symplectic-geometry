@@ -129,10 +129,10 @@ over `a` and its descendants `d`, of the total energies of the `L d`:
   level `j` at `z`, with mass `m j z`, such that `v j y` tends to the root sphere of `T` at `∞` as
   `y → z`, and a `BubbleLevelTree 0` of attached, smooth, `σ.J ((ℓ j).curve z.1)`-holomorphic
   spheres, whose root sphere takes that value at `∞`, on which every level with a constant sphere
-  has at least two children, whose energies add up to `m j z + ∑ a ∈ A, D a`, and over whose
-  spheres the sum of every function `φ` that vanishes on constant maps is its sum over the spheres
-  of `T` plus its sums over the spheres `u d` of the `a ∈ A` and their descendants `d`
-  (`HasSphereSum`);
+  has at least two children (`BubbleLevelTree.IsStablePseudoholomorphic`), whose energies add
+  up to `m j z + ∑ a ∈ A, D a`, and over whose spheres the sum of every function `φ` that
+  vanishes on constant maps is its sum over the spheres of `T` plus its sums over the spheres
+  `u d` of the `a ∈ A` and their descendants `d` (`HasSphereSum`);
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a `BubbleLevelTree 0`, whose root sphere
   takes the value `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, and over whose spheres
   the sum of every such `φ` is its sum over the spheres `u d` of the `a ∈ A` and their
@@ -200,11 +200,7 @@ theorem exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLev
             (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m j z),
           T.IsStable ∧ T.IsAttached T.sphere ∧ Tendsto (v j) (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) ∧
           ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-          R.IsAttached U ∧ U R.root ∞ = T.sphere T.root ∞ ∧
-          (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-          (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-          (∀ X, IsPseudoholomorphic OnePoint.almostComplexStructure
-            (σ.J ((ℓ j).curve z.1)) (U X)) ∧
+          R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (T.sphere T.root ∞) ∧
           ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
               OnePoint.almostComplexStructure
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
@@ -215,12 +211,7 @@ theorem exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLev
                 ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∧
         ((z.1, Int.fract z.2) ∉ Z j →
           (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-            R.IsAttached U ∧ U R.root ∞ = v j z ∧
-            (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-            (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-            (∀ X, IsPseudoholomorphic
-              OnePoint.almostComplexStructure
-              (σ.J ((ℓ j).curve z.1)) (U X)) ∧
+            R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (v j z) ∧
             ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
                 OnePoint.almostComplexStructure
                 (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
@@ -278,13 +269,12 @@ theorem exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLev
   obtain ⟨hEz, hB, hN⟩ := H j z
   -- The trees are pinned at `0`, which changes neither their levels nor their attachment.
   refine ⟨hEz, fun hz ↦ ?_, fun hz ↦ ?_⟩
-  · obtain ⟨R, U, hUA, hUr, hUS, hUs, hUJ, hUE, hUφ⟩ := hB hz
+  · obtain ⟨R, U, hU, hUE, hUφ⟩ := hB hz
     exact ⟨T j z hz, hTs j z hz, hTa j z hz, hTv j z hz, R.recenter 0, U,
-      (BubbleLevelTree.isAttached_recenter_iff ..).2 hUA, hUr, hUS, hUs, hUJ, hUE,
-      hUφ⟩
-  · exact (hN hz).imp_left fun ⟨R, U, hUA, hUr, hUS, hUs, hUJ, hUE, hUφ⟩ ↦
-      ⟨R.recenter 0, U, (BubbleLevelTree.isAttached_recenter_iff ..).2 hUA, hUr, hUS, hUs, hUJ,
-        hUE, hUφ⟩
+      (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE, hUφ⟩
+  · exact (hN hz).imp_left fun ⟨R, U, hU, hUE, hUφ⟩ ↦
+      ⟨R.recenter 0, U, (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE,
+        hUφ⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

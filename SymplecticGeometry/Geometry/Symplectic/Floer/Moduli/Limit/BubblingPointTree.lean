@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreePseudoholomorphic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointRootComponents
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.SimplexPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Contract
@@ -156,7 +156,8 @@ children, and over whose spheres every function `f` that vanishes on constant ma
 
 Then there is a tree rooted at `z` of attached, smooth, `σ.J (ℓ.curve z.1)`-holomorphic spheres,
 whose root sphere takes at `∞` the value of the root sphere of `T`, that is, the limit of `v` at
-`z`, on which every level with a constant sphere has at least two children, and whose energies add
+`z`, on which every level with a constant sphere has at least two children
+(`BubbleLevelTree.IsStablePseudoholomorphic`), and whose energies add
 up to `m z + ∑ l, Φ l En`, where `En` is the energy for `σ.J (ℓ.curve z.1)`. Moreover, for every
 function `f` on maps `OnePoint ℂ → M`, with values in an additive commutative monoid, that
 vanishes on constant maps, the sum of `f` over its spheres is the sum of `f` over the spheres of
@@ -202,19 +203,10 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
           (β := fun k ↦ β (χ k)) e δ (η' l) (fun k ↦ x (χ k)) (fun k ↦ a l (χ k)) (g l))
         ⦃Φ : κ → ∀ {γ : Type} [AddCommMonoid γ], ((OnePoint ℂ → M) → γ) → γ⦄,
       (∀ l, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-          R.IsAttached U ∧ U R.root ∞ = q l ∧
-          (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-          (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-          (∀ X, IsPseudoholomorphic OnePoint.almostComplexStructure
-            (σ.J (L l).b₀) (U X)) ∧
-          HasSphereSum U (Φ l)) ∨
+          R.IsStablePseudoholomorphic (σ.J (L l).b₀) U (q l) ∧ HasSphereSum U (Φ l)) ∨
         HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (Φ l)) →
       ∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
-        R.IsAttached U ∧ U R.root ∞ = T.sphere T.root ∞ ∧
-        (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-        (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-        (∀ X, IsPseudoholomorphic OnePoint.almostComplexStructure
-          (σ.J (ℓ.curve z.1)) (U X)) ∧
+        R.IsStablePseudoholomorphic (σ.J (ℓ.curve z.1)) U (T.sphere T.root ∞) ∧
         ∑ X, ω.energy (σ.J (ℓ.curve z.1))
             OnePoint.almostComplexStructure
             (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
@@ -235,20 +227,15 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     (L l).b₀_eq_curve_of_cylinderCoord_eq hχ.tendsto_atTop (hidx l) (hy l) (hyz l) hℓ
   -- The components that have a tree; the others add `0` to the sum.
   set P : κ → Prop := fun l ↦ ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-    R.IsAttached U ∧ U R.root ∞ = q l ∧
-    (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-    (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-    (∀ X, IsPseudoholomorphic OnePoint.almostComplexStructure
-      (σ.J (L l).b₀) (U X)) ∧
-    HasSphereSum U (Φ l)
-  choose S V hV hVr hVS hVs hVJ hVΦ using fun l : {l // P l} ↦ l.property
+    R.IsStablePseudoholomorphic (σ.J (L l).b₀) U (q l) ∧ HasSphereSum U (Φ l)
+  choose S V hV hVΦ using fun l : {l // P l} ↦ l.property
   let ιn : ↑t ⊕ ↑r → κ := Sum.elim (fun a ↦ a.val.val) fun a ↦ a.val
   -- The level data and the neck data of the components that have a tree.
   have hl := hj.comp_injective (f := fun b : {b : ↑s // P b.val.val} ↦ b.val)
     Subtype.val_injective
   have hVr' : (fun b : {b : ↑s // P b.val.val} ↦ q b.val.val.val) =
       fun b ↦ V ⟨_, b.property⟩ (S ⟨_, b.property⟩).root ∞ :=
-    funext fun b ↦ (hVr ⟨_, b.property⟩).symm
+    funext fun b ↦ (hV ⟨_, b.property⟩).apply_root_infty.symm
   rw [hVr'] at hl
   -- Every level of `T.addRoot z` but its root is stable, since `T` is.
   have hstabT : ∀ a, a ≠ (T.addRoot z).root →
@@ -261,7 +248,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUsum⟩ :=
     BubbleLevelTree.exists_isStableAttached_sum_eq_of_isLevelData_isNeckData (T.addRoot z)
       (BubbleLevelTree.isAttached_addRootSphere _ z hTa) hstabT
-      ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ hV _) hl (fun b ↦ ⟨hVS _⟩)
+      ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ (hV _).isAttached) hl
+      (fun b ↦ (hV _).isStable)
       _ (hneck.comp_injective (f := fun a : {a : ↑t ⊕ ↑r // P (ιn a)} ↦ a.val)
         Subtype.val_injective)
       (fun a h ↦ by
@@ -269,7 +257,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
         rw [h, BubbleLevelTree.parent_root] at this
         exact Option.some_ne_none _ this.symm)
       (N := fun a ↦ S ⟨_, a.property⟩) (W := fun a ↦ V ⟨_, a.property⟩)
-      fun a ↦ ⟨hV _, (hVr _).trans (hval a.val).symm, ⟨hVS _⟩⟩
+      fun a ↦ ⟨(hV _).isAttached, (hV _).apply_root_infty.trans (hval a.val).symm,
+        (hV _).isStable⟩
   -- Each sphere of the new tree is constant, one of `T`, or one of the trees of the components.
   have hreg (X : R.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X) ∧
       IsPseudoholomorphic OnePoint.almostComplexStructure
@@ -281,8 +270,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
         exact ⟨contMDiff_const, isPseudoholomorphic_const _ _ _⟩
       · rw [BubbleLevelTree.addRootSphere_addRootEmb]
         exact ⟨T.contMDiff_sphere b, T.isPseudoholomorphic_sphere b⟩
-    · exact ⟨hVs _ k, hb₀ _ ▸ hVJ _ k⟩
-    · exact ⟨hVs _ k, hb₀ _ ▸ hVJ _ k⟩
+    · exact ⟨(hV _).contMDiff k, hb₀ _ ▸ (hV _).isPseudoholomorphic k⟩
+    · exact ⟨(hV _).contMDiff k, hb₀ _ ▸ (hV _).isPseudoholomorphic k⟩
   -- A sum over the new tree of a function that vanishes on constant maps splits over the pieces.
   have hsum : HasSphereSum U fun f ↦ ∑ X, f (T.sphere X) + ∑ l, Φ l f := by
     refine hasSphereSum_iff.2 fun f hf ↦ ?_
@@ -291,8 +280,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     simp only [fun l ↦ (hVΦ l).sum_eq f hf]
     exact congrArg (_ + ·) (sum_subtype_add_sum_subtype_eq_sum hdisj hst
       fun l hl ↦ ((hS l).resolve_left hl).eq_zero_of_isEmpty f hf)
-  refine ⟨R, U, hUA, by rw [hUr, BubbleLevelTree.addRootSphere_root], hUS.two_le_natCard,
-    fun X ↦ (hreg X).1, fun X ↦ (hreg X).2, ?_, hsum⟩
+  refine ⟨R, U, ⟨⟨hUA, by rw [hUr, BubbleLevelTree.addRootSphere_root], hUS⟩,
+    fun X ↦ (hreg X).1, fun X ↦ (hreg X).2⟩, ?_, hsum⟩
   rw [hsum.sum_energy, ← T.eq_sum_energy]
 
 end Trajectory
