@@ -165,8 +165,8 @@ null-homotopy over `ℤ` built by Tau Ceti's `Homotopy.mkChainComplex` and the o
   the summand of a generator.
 * `SymplecticGeometry.MFSet.cellGenerator_simplex`,
   `SymplecticGeometry.MFSet.fundamentalSimplicialChain_simplex_top`: on the standard simplex, the
-  generator of its one cell of top dimension along `ρ` is the generator of map `ρ`, and so is the
-  fundamental simplicial chain of the standard generator of the top stratum.
+  generator of its one cell of top dimension along `ρ` is the generator of map `ρ`, and the
+  fundamental simplicial chain of the top stratum is the summand of that generator.
 * `SymplecticGeometry.MFSet.Triangulation.intChainsToSimplicial_simplicialTriangulation`,
   `SymplecticGeometry.MFSet.Triangulation.intChainComplexToSimplicial_simplicialTriangulation`,
   `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_simplicialTriangulation`: for the
@@ -433,12 +433,16 @@ theorem cellGenerator_simplex {n : ℕ} (ρ : C(PLCell.simplex.{u} n, X))
     ((congrArg (Convexity.StdSimplex.map · x) he).trans (Convexity.StdSimplex.map_id x))
 
 /-- **The fundamental simplicial chain of the standard simplex.** The fundamental simplicial chain
-of the greatest stratum of the standard `n`-simplex along `ρ`, on the standard generator, is the
-summand of the generator with the index `n` and the map `ρ`, on the standard generator. -/
+of the greatest stratum of the standard `n`-simplex along `ρ` is the summand of the generator with
+the index `n` and the map `ρ`. -/
 theorem fundamentalSimplicialChain_simplex_top {n : ℕ} (ρ : C(PLCell.simplex.{u} n, X))
     (h : (PLCell.simplex.{u} n).dim ⊤ = n) :
-    fundamentalSimplicialChain (PLCell.simplex.{u} n) ρ ⊤ h (PLCell.stdSimplexOrientation ⊤) =
-      simplicial.intChainsLof ⟨⟨n⟩, h, ρ⟩ (PLCell.stdSimplexOrientation ⊤) := by
+    fundamentalSimplicialChain (PLCell.simplex.{u} n) ρ ⊤ h =
+      simplicial.intChainsLof ⟨⟨n⟩, h, ρ⟩ := by
+  -- The standard generator spans the orientations of the top stratum.
+  refine LinearMap.ext_on
+    (PLCell.span_stdSimplexOrientation (V := (⊤ : (PLCell.simplex.{u} n).Idx))) fun _ hx => ?_
+  rw [Set.mem_singleton_iff.mp hx]
   -- The only cell of dimension `n` of the triangulation is the simplex of all vertices.
   let c₀ : AbstractSimplicialComplex.RealizationCell (PLCell.simplex.{u} n).triangulation.K n :=
     ⟨(PLCell.stdSimplexIdxOrderIso (ULift.{u} (Fin (n + 1)))).symm ⊤, by
@@ -704,11 +708,8 @@ theorem intChainsToSimplicial_simplicialTriangulation_intChainsLof {n : ℕ}
       simplicial.intChainsLof g z := by
   obtain ⟨⟨k⟩, hk, σ⟩ := g
   obtain rfl : k = n := PLCell.simplex_dim_top.symm.trans hk
-  obtain ⟨a, rfl⟩ :=
-    PLCell.exists_zsmul_stdSimplexOrientation_eq (V := (⊤ : (PLCell.simplex.{u} k).Idx)) z
-  rw [map_zsmul, map_zsmul, intChainsToSimplicial_intChainsLof,
-    orientationEquiv_simplicialTriangulation_cellIso_apply]
-  refine congrArg (a • ·) ((fundamentalSimplicialChain_simplex_top _ _).trans ?_)
+  rw [intChainsToSimplicial_intChainsLof, orientationEquiv_simplicialTriangulation_cellIso_apply]
+  refine (LinearMap.congr_fun (fundamentalSimplicialChain_simplex_top _ _) z).trans ?_
   -- The map of the generator, read on the triangulated cell, is `σ`.
   have hσ : simplicialTriangulation.generatorMap ⟨⟨k⟩, hk, σ⟩ = σ :=
     ContinuousMap.ext fun x => simplicialTriangulation.generatorMap_apply _ x
