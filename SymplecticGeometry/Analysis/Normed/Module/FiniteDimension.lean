@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Data.Fintype.Order
 import TauCeti.Analysis.Normed.Operator.MethodOfContinuity
+import TauCeti.Data.Fintype.Lattice
 
 /-!
 # Families of linear maps on a finite-dimensional space
@@ -107,12 +107,9 @@ theorem exists_mul_norm_le_of_forall_ker_inf_eq_bot {ι : Type*} [Finite ι] {G 
     {T : ι → Submodule 𝕜 E} (h : ∀ i, ker (f i) ⊓ T i = ⊥) :
     ∃ C > 0, ∀ i, ∀ u ∈ T i, C * ‖u‖ ≤ ‖f i u‖ := by
   choose C hC0 hC using fun i ↦ (f i).exists_mul_norm_le_of_ker_inf_eq_bot (h i)
-  obtain ⟨M, hM⟩ := Finite.exists_le fun i ↦ (C i)⁻¹
-  have hM1 : 0 < max M 1 := lt_max_of_lt_right one_pos
-  refine ⟨(max M 1)⁻¹, inv_pos.2 hM1, fun i u hu ↦ le_trans ?_ (hC i u hu)⟩
-  refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg u)
-  rw [inv_le_comm₀ hM1 (hC0 i)]
-  exact (hM i).trans (le_max_left _ _)
+  obtain ⟨c, hc, hcC⟩ := TauCeti.Finite.exists_pos_forall_le_of_pos C
+  exact ⟨c, hc, fun i u hu ↦
+    (mul_le_mul_of_nonneg_right (hcC i (hC0 i)) (norm_nonneg u)).trans (hC i u hu)⟩
 
 end LinearMap
 

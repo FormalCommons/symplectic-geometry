@@ -18,7 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelG
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import SymplecticGeometry.Geometry.Manifold.TangentCone.LocalHomeomorph
-import SymplecticGeometry.Topology.Compactness.Compact
+import SymplecticGeometry.Topology.Compactness.LocallyCompact
 import SymplecticGeometry.Topology.Constructions.Pi
 
 /-!
