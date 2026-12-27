@@ -1091,7 +1091,7 @@ issues, in an order where each issue's blockers come before it.
    `o : HomologicalOrientation M E 2`, and `f : N → X` collared with image
    `∂X`, the complement of `ι(M)`. The topological files are kept apart
    from the smooth ones, so that no Topology file imports Geometry:
-   - `AlgebraicTopology/Singular/CircleMap.lean`, needed by
+   - `AlgebraicTopology/Singular/Circle/Map.lean`, needed by
      `BoundaryDegree.lean`: maps `Y → Circle` act additively on first
      homology, `(u * v)_* = u_* + v_*`
      (`ContinuousMap.singularHomologyFunctor_map_mul`), a self-map of the
@@ -1099,12 +1099,12 @@ issues, in an order where each issue's blockers come before it.
      of a free loop `ℓ` to the degree of `u ∘ ℓ`
      (`ContinuousMap.singularHomologyOneIso_hom_map_map_inv_one`). These give
      `boundaryDegree_mul` and `boundaryDegree_eq_sum_degree`.
-   - `AlgebraicTopology/Singular/Circle.lean`, used by
+   - `AlgebraicTopology/Singular/Circle/Basic.lean`, used by
      `Complex.lean`:
      `Circle.singularHomologyOneIso_inv_eq_complexOrientation`, the
      generator of `Circle.singularHomologyOneIso` is the one of the unit
      circle of `ℂ` selected by `Complex.orientation`.
-   - `AlgebraicTopology/Singular/Path.lean`, used by `Circle.lean`: the
+   - `AlgebraicTopology/Singular/Path.lean`, used by `Circle/Basic.lean`: the
      singular `1`-simplex of a closed path has equal faces
      (`TauCeti.TopCat.δ_zero_simplex₁_eq_δ_one_simplex₁`), and with any
      coefficients the boundary of `SymplecticGeometry.TopCat.transSimplex γ δ`
