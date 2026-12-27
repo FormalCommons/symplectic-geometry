@@ -274,7 +274,7 @@ theorem coe_notMem_compl_preimage_image_productChartWithBoundary_union_empty {D 
       (((↑) : (f.halfSpaceModelWithCorners hf).boundary T → T) ⁻¹'
         (he.productChartWithBoundary '' (D ×ˢ K)))ᶜ ∪ ∅ := by
   let := h.chartedSpace
-  rw [union_empty, mem_compl_iff, not_not, mem_preimage,
+  rw [union_empty, notMem_compl_iff, mem_preimage,
     ← he.productChartWithBoundary_apply_zero_boundarySliceHomeomorph h x hx]
   exact mem_image_of_mem _ (mk_mem_prod h0 hxK)
 
