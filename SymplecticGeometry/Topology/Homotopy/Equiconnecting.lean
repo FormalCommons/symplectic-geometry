@@ -47,7 +47,11 @@ that set, and its continuity follows by induction on the family, adding one set 
 * `TauCeti.LocallyEquiconnectedSpace.exists_homotopicRel`: a locally equiconnected space has an
   open neighbourhood `W` of the diagonal such that `W`-close maps are homotopic relative to the
   set where they agree.
-* `TauCeti.LocallyEquiconnectedSpace.exists_pos_homotopicRel_of_dist_lt`: the same with an `ε` in
+* `TauCeti.LocallyEquiconnectedSpace.exists_isEquiconnecting_of_dist_lt`: on a compact locally
+  equiconnected space, an equiconnecting map whose domain contains the pairs of points that are
+  `ε`-close in a metric read through a continuous injective map, for some `ε > 0`.
+* `TauCeti.LocallyEquiconnectedSpace.exists_pos_homotopicRel_of_dist_lt`: close maps are
+  homotopic, with an `ε` in
   place of `W`, on a compact locally equiconnected space.
 
 ## References
@@ -354,6 +358,17 @@ theorem exists_homotopicRel :
   obtain ⟨W, l, h⟩ := exists_isEquiconnecting (X := X)
   exact ⟨W, h.isOpen, h.diagonal_subset, fun _ _ ↦ h.homotopicRel⟩
 
+/-- For a continuous injective map `e` of a compact locally equiconnected space `X` into a metric
+space, there are an equiconnecting map `l` of `X` on some `W` and an `ε > 0` such that `W`
+contains every pair `(a, b)` with `dist (e a) (e b) < ε`. -/
+theorem exists_isEquiconnecting_of_dist_lt [CompactSpace X] [MetricSpace F] {e : X → F}
+    (he : Continuous e) (he' : Injective e) :
+    ∃ (W : Set (X × X)) (l : X × X → I → X), IsEquiconnecting W l ∧
+      ∃ ε > 0, ∀ a b, dist (e a) (e b) < ε → (a, b) ∈ W := by
+  obtain ⟨W, l, h⟩ := exists_isEquiconnecting (X := X)
+  exact ⟨W, l, h, exists_pos_forall_dist_lt_imp_mem_of_mem_nhdsSet
+    (h.isOpen.mem_nhdsSet.2 h.diagonal_subset) he he'⟩
+
 /-- **Uniformly close maps into a compact locally equiconnected space are homotopic.** For a
 continuous injective map `e` of a compact locally equiconnected space `X` into a metric space,
 there is `ε > 0` such that any two continuous maps `f g : Y → X` with
@@ -365,10 +380,8 @@ theorem exists_pos_homotopicRel_of_dist_lt [CompactSpace X] [MetricSpace F] {e :
     (he : Continuous e) (he' : Injective e) :
     ∃ ε > 0, ∀ {Y : Type u} [TopologicalSpace Y] (f g : C(Y, X)),
       (∀ y, dist (e (f y)) (e (g y)) < ε) → f.HomotopicRel g {y | f y = g y} := by
-  obtain ⟨W, hW, hdiag, hclose⟩ := exists_homotopicRel (X := X)
-  obtain ⟨ε, hε, hεW⟩ :=
-    exists_pos_forall_dist_lt_imp_mem_of_mem_nhdsSet (hW.mem_nhdsSet.2 hdiag) he he'
-  exact ⟨ε, hε, fun f g hfg ↦ hclose f g fun y ↦ hεW _ _ (hfg y)⟩
+  obtain ⟨W, l, h, ε, hε, hεW⟩ := exists_isEquiconnecting_of_dist_lt he he'
+  exact ⟨ε, hε, fun f g hfg ↦ h.homotopicRel fun y ↦ hεW _ _ (hfg y)⟩
 
 end LocallyEquiconnectedSpace
 

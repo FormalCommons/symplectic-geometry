@@ -89,14 +89,15 @@ theorem singularChains_map_fundamentalSingularChain {s : X.Idx} {t : Y.Idx}
       StrictMonoOn φ (↑c.val.val : Set X.triangulation.ι) :=
     fun c hc ↦ hmono _ (mem_supportedOn_iff.mp (X.fundamentalChain_mem_supportedOn s z) c hc)
   -- The chain map of `φ` carries the fundamental chain of `z` to that of its transport.
-  have hchain : map ℤ (SimplicialMap.ofMapLE φ hφ.map_le) (X.dim s) (X.fundamentalChain s z) =
+  have hchain : map ℤ hφ.simplicialMap (X.dim s) (X.fundamentalChain s z) =
       LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain Y.triangulation.K ℤ) ht
         (Y.fundamentalChain t (e.orientationEquiv h z)) := by
     refine toFinsetFinsupp_injective ?_
     rw [toFinsetFinsupp_map_of_forall_mem_support_strictMonoOn _ _
-        (by simpa only [SimplicialMap.coe_ofMapLE] using hsupp),
+        (by rwa [OrderedTriangulation.Realizes.coe_simplicialMap]),
       toFinsetFinsupp_fundamentalChain, toFinsetFinsupp_cast, toFinsetFinsupp_fundamentalChain,
-      toFinsetFinsupp_orientationEquiv_apply e hφ hmono h, SimplicialMap.coe_ofMapLE]
+      toFinsetFinsupp_orientationEquiv_apply e hφ hmono h,
+      OrderedTriangulation.Realizes.coe_simplicialMap]
     congr 1
     funext σ
     exact (Finset.map_eq_image φ σ).symm
