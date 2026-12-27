@@ -83,6 +83,10 @@ chart of the maximal atlas.
   `IsLocalHomeomorph.of_isEmbedding_of_range_eq`).
   `IsLocalHomeomorph.ofHom_restrictModelWithCornersInterior_comp_subtypeVal` says that this
   restriction commutes with the inclusions of the interiors, as morphisms of `TopCat`.
+* `IsLocalHomeomorph.restrictModelWithCornersBoundary`: in the same way, such a local
+  homeomorphism restricts to a continuous map of the boundaries, which is a local homeomorphism
+  (`IsLocalHomeomorph.isLocalHomeomorph_restrictModelWithCornersBoundary`), with the square
+  `IsLocalHomeomorph.ofHom_restrictModelWithCornersBoundary_comp_subtypeVal`.
 * `Homeomorph.restrictModelWithCornersInterior`: such a homeomorphism restricts to a homeomorphism
   of the interiors. This adapts Tau Ceti's `Homeomorph.restrictInterior`, for a single model, to
   two models; the proofs of its lemmas follow those of `Homeomorph.restrictInterior_refl`,
@@ -92,6 +96,8 @@ chart of the maximal atlas.
 * `IsHomeomorph.restrictModelWithCornersInterior_isLocalHomeomorph`: for a continuous map that is
   a homeomorphism, the two restrictions to the interiors agree, so the first is a homeomorphism
   (`IsHomeomorph.isHomeomorph_restrictModelWithCornersInterior`).
+  `IsHomeomorph.restrictModelWithCornersBoundary_isLocalHomeomorph` and
+  `IsHomeomorph.isHomeomorph_restrictModelWithCornersBoundary` are the same for the boundaries.
 
 ## References
 
@@ -413,6 +419,31 @@ theorem isLocalHomeomorph_restrictModelWithCornersInterior {f : C(M, N)}
   hf.of_isEmbedding_of_range_eq IsEmbedding.subtypeVal IsEmbedding.subtypeVal rfl <| by
     rw [Subtype.range_val, Subtype.range_val, hf.preimage_modelWithCorners_interior I I' hEE']
 
+/-- The restriction `I.boundary M → I'.boundary N` of a continuous local homeomorphism
+`f : M → N` between spaces charted with corners on finite-dimensional spaces of the same
+dimension, with models `I` and `I'`: by `IsLocalHomeomorph.mem_modelWithCorners_boundary_iff`,
+`f` maps the boundary of `M` into the boundary of `N`. Its body is exposed so that the image of a
+point `x` is `f x` by definition, for statements that need it to be well typed. -/
+@[expose] def restrictModelWithCornersBoundary {f : C(M, N)} (hf : IsLocalHomeomorph f)
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') : C(I.boundary M, I'.boundary N) where
+  toFun x := ⟨f x, (hf.mem_modelWithCorners_boundary_iff I I' hEE' x).2 x.property⟩
+  continuous_toFun := (f.continuous.comp continuous_subtypeVal).subtype_mk _
+
+/-- The restriction to the boundaries has the same values as the local homeomorphism. -/
+@[simp]
+theorem coe_restrictModelWithCornersBoundary_apply {f : C(M, N)} (hf : IsLocalHomeomorph f)
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') (x : I.boundary M) :
+    (hf.restrictModelWithCornersBoundary I I' hEE' x : N) = f x :=
+  (rfl)
+
+/-- The restriction `I.boundary M → I'.boundary N` of a local homeomorphism is a local
+homeomorphism, since the boundary of `M` is the whole preimage of the boundary of `N`. -/
+theorem isLocalHomeomorph_restrictModelWithCornersBoundary {f : C(M, N)}
+    (hf : IsLocalHomeomorph f) (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    IsLocalHomeomorph (hf.restrictModelWithCornersBoundary I I' hEE') :=
+  hf.of_isEmbedding_of_range_eq IsEmbedding.subtypeVal IsEmbedding.subtypeVal rfl <| by
+    rw [Subtype.range_val, Subtype.range_val, hf.preimage_modelWithCorners_boundary I I' hEE']
+
 end
 
 open CategoryTheory in
@@ -426,6 +457,19 @@ theorem ofHom_restrictModelWithCornersInterior_comp_subtypeVal {M N : Type u}
     TopCat.ofHom (hf.restrictModelWithCornersInterior I I' hEE') ≫
         TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N)) =
       TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)) ≫ TopCat.ofHom f :=
+  rfl
+
+open CategoryTheory in
+/-- For a continuous map `f : M → N` that is a local homeomorphism between spaces charted with
+corners on finite-dimensional spaces of the same dimension, the restriction of `f` to the
+boundaries followed by the inclusion `ContinuousMap.subtypeVal` of the boundary of `N` is the
+inclusion of the boundary of `M` followed by `f`, as morphisms of topological spaces. -/
+theorem ofHom_restrictModelWithCornersBoundary_comp_subtypeVal {M N : Type u}
+    [TopologicalSpace M] [TopologicalSpace N] [ChartedSpace H M] [ChartedSpace H' N]
+    {f : C(M, N)} (hf : IsLocalHomeomorph f) (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    TopCat.ofHom (hf.restrictModelWithCornersBoundary I I' hEE') ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal (I'.boundary N)) =
+      TopCat.ofHom (ContinuousMap.subtypeVal (I.boundary M)) ≫ TopCat.ofHom f :=
   rfl
 
 end IsLocalHomeomorph
@@ -601,6 +645,27 @@ theorem isHomeomorph_restrictModelWithCornersInterior
     IsHomeomorph
       (hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersInterior I I' hEE') := by
   rw [hf.restrictModelWithCornersInterior_isLocalHomeomorph I I' hEE',
+    Homeomorph.coe_toContinuousMap]
+  exact Homeomorph.isHomeomorph _
+
+/-- For a continuous map `f` that is a homeomorphism, its restriction to the boundaries as a local
+homeomorphism is the continuous map underlying the restriction to the boundaries of the
+homeomorphism `hf.homeomorph f`. -/
+@[simp]
+theorem restrictModelWithCornersBoundary_isLocalHomeomorph
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersBoundary I I' hEE' =
+      ((hf.homeomorph f).restrictModelWithCornersBoundary I I' hEE').toContinuousMap := by
+  ext x
+  simp
+
+/-- The restriction to the boundaries of a continuous map that is a homeomorphism is a
+homeomorphism. -/
+theorem isHomeomorph_restrictModelWithCornersBoundary
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    IsHomeomorph
+      (hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersBoundary I I' hEE') := by
+  rw [hf.restrictModelWithCornersBoundary_isLocalHomeomorph I I' hEE',
     Homeomorph.coe_toContinuousMap]
   exact Homeomorph.isHomeomorph _
 
