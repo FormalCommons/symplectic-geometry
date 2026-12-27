@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingDomain
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
@@ -42,7 +42,8 @@ it, and the conditions that tie them together:
 * the classes: `β` is the concatenation of the classes of cylinders of the levels
   (`SymplecticGeometry.CylinderClass.ofAsymptotic`) translated by minus the spherical classes of
   all the spheres, as in the field `PreTrajectory.vsub_chain_ofAsymptotic`;
-* stability: a level of a tree whose sphere is constant has at least two children, as
+* stability: a level of a tree whose sphere is constant has at least two children
+  (`SymplecticGeometry.Floer.BubbleLevelTree.IsStable`), as
   `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced.isStable` gives for the
   ghost levels; and a level of the chain whose flow line is constant and whose cylinder map does
   not depend on `s` carries at least one tree. They are
@@ -225,8 +226,8 @@ structure BubblingLimit (σ : JHSimplex ω n)
         (congrArg (fun o ↦ periodicSolutionLoop o.2) orbit_zero)
         (congrArg (fun o ↦ periodicSolutionLoop o.2) orbit_last)).val =
       -(∑ x, ∑ a, sphericalClass ⟨sphere x a, (contMDiff_sphere x a).continuous⟩).val
-  two_le_natCard_of_sphere_eq (x : (i : Fin (k + 1)) × Z i) (a : (tree x).ι) :
-    (∀ z z', sphere x a z = sphere x a z') → 2 ≤ Nat.card {b // (tree x).parent b = some a}
+  /-- Every level of a tree whose sphere is constant has at least two children. -/
+  isStable (x : (i : Fin (k + 1)) × Z i) : (tree x).IsStable (sphere x)
   nonempty_of_cylinderMap_eq (i : Fin (k + 1)) :
     (∀ s s', flowLine i s = flowLine i s') →
       (∀ s s' t, cylinderMap i (s, t) = cylinderMap i (s', t)) → (Z i).Nonempty
