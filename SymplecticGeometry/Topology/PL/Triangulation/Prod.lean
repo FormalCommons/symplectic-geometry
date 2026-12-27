@@ -104,7 +104,7 @@ The pair of the two coordinate maps is piecewise linear by Tau Ceti's `TauCeti.I
 Subtraction on the triangulated circle `OrderedTriangulation.addCircle` of `Circle.lean` is
 piecewise linear from the product triangulation: near a point, each factor is read through an
 affine lift of barycentric coordinates to `ℝ`, so the difference lifts to a difference of affine
-maps (`OrderedTriangulation.isPLMap_addCircle_sub`).
+maps (`OrderedTriangulation.isPLMap_addCircle_sub`). Negation and addition follow from it.
 
 ## Main definitions
 
@@ -149,8 +149,9 @@ maps (`OrderedTriangulation.isPLMap_addCircle_sub`).
   isomorphisms.
 * `OrderedTriangulation.PLHomeomorph.prod`: the product of two piecewise-linear homeomorphisms,
   on `Homeomorph.prodCongr`, with `coe_prod`, `prod_symm`, `prod_trans` and `refl_prod_refl`.
-* `OrderedTriangulation.isPLMap_addCircle_sub`: subtraction on the circle is piecewise linear
-  for the product triangulation.
+* `OrderedTriangulation.isPLMap_addCircle_sub`, `OrderedTriangulation.isPLMap_addCircle_neg`,
+  `OrderedTriangulation.isPLMap_addCircle_add`: subtraction, negation and addition on the circle
+  are piecewise linear.
 
 ## References
 
@@ -938,7 +939,7 @@ theorem isSubdivision_map_marginalFst
 
 end StdSimplexOne
 
-/-! ### Subtraction on the triangulated circle -/
+/-! ### Subtraction, negation and addition on the triangulated circle -/
 
 /-- Subtraction on the triangulated circle is piecewise linear for the product triangulation. -/
 theorem isPLMap_addCircle_sub :
@@ -970,6 +971,18 @@ theorem isPLMap_addCircle_sub :
     dsimp only
     rw [h₁, h₂, AddCircle.coe_sub, coe_addCircleLift_coord hp₁,
       coe_addCircleLift_coord hp₂]
+
+/-- Negation on the triangulated circle is piecewise linear: it is `v ↦ 0 - v`. -/
+theorem isPLMap_addCircle_neg : addCircle.IsPLMap addCircle fun v : AddCircle (1 : ℝ) => -v := by
+  simpa only [Function.comp_def, zero_sub, id_eq] using
+    isPLMap_addCircle_sub.comp ((isPLMap_const addCircle addCircle 0).prodMk (isPLMap_id _))
+
+/-- Addition on the triangulated circle is piecewise linear for the product triangulation: it is
+`(u, v) ↦ u - (-v)`. -/
+theorem isPLMap_addCircle_add :
+    (addCircle.prod addCircle).IsPLMap addCircle fun p => p.1 + p.2 := by
+  simpa only [Function.comp_def, sub_neg_eq_add] using isPLMap_addCircle_sub.comp
+    ((isPLMap_fst addCircle addCircle).prodMk (isPLMap_addCircle_neg.comp (isPLMap_snd _ _)))
 
 end OrderedTriangulation
 
