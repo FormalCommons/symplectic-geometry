@@ -48,6 +48,15 @@ such spaces, `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` identif
 `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEq` does. It is equivariant for actions
 that `φ` intertwines (`SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`).
 
+After `TopCat.Sheaf.pullbackInvIsoPushforwardHom`, the transport
+`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEq` along `φ` is the isomorphism of
+`SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` along `φ⁻¹`
+(`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom`): moving
+the change of charts past the transport with
+`SymplecticGeometry.pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`
+reduces it to the case of one model on each side,
+`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`.
+
 For homeomorphisms `φ : M' ≃ₜ M` and `χ : N' ≃ₜ N` and local homeomorphisms `ψ : M → N` and
 `ψ' : M' → N'` with `ψ ∘ φ = χ ∘ ψ'`, the isomorphisms of
 `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` along `φ` and `χ` and those of
@@ -76,6 +85,8 @@ along the common composite.
   homeomorphism between spaces charted on models of the same dimension.
 * `orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`:
   these isomorphisms and those along local homeomorphisms commute around a commutative square.
+* `pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom`: the
+  transport along `φ` across models of the same dimension is the pullback isomorphism along `φ⁻¹`.
 
 ## References
 
@@ -311,6 +322,60 @@ theorem isHom_orientationSheafPullbackIsoOfFinrankEq_hom {G G' : Type*} [Group G
   exact (isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k I₂ I₂ σ ρ π φ.toContinuousMap
     φ.isLocalHomeomorph hφσ).comp (isHom_eqToHom_orientationSheafEquivariantStructure k I₂ I₁
       hE.symm (φ.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE).symm σ)
+
+/-- **Across models of the same dimension, the transport along a homeomorphism is the pullback
+along its inverse.** Let `M` be charted with `I₁` on `E₁` and `N` with `I₂` on `E₂`, of the same
+finite dimension, and let `φ : M ≃ₜ N` be a homeomorphism. The identification
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom` of the pullback along `φ⁻¹` of `𝔬_M` with its
+pushforward along `φ`, followed by the transport `φ_* 𝔬_M ≅ 𝔬_N` of
+`orientationSheafPushforwardIsoOfFinrankEq`, is the isomorphism `(φ⁻¹)^* 𝔬_M ≅ 𝔬_N` of
+`orientationSheafPullbackIsoOfFinrankEq` for `φ⁻¹`, `𝔬_M` and `𝔬_N` the orientation sheaves. -/
+theorem pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N) :
+    (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
+          (orientationSheaf k M I₁) ≫
+        (orientationSheafPushforwardIsoOfFinrankEq k I₁ I₂ hE φ.toContinuousMap
+          φ.isHomeomorph).hom =
+      (orientationSheafPullbackIsoOfFinrankEq k I₂ I₁ hE.symm φ.symm).hom := by
+  -- the charts of `N` pulled back to `M`, as in the transport, and those of `M` pushed to `N`,
+  -- as in the pullback along `φ⁻¹`
+  let : ChartedSpace H₂ M :=
+    (IsHomeomorph.homeomorph φ.toContinuousMap φ.isHomeomorph).symm.chartedSpace
+  let : ChartedSpace H₁ N := φ.symm.symm.chartedSpace
+  have hM := (IsHomeomorph.homeomorph φ.toContinuousMap φ.isHomeomorph)
+    |>.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE
+  have hN := φ.symm.modelWithCornersInterior_eq_symm_chartedSpace I₂ I₁ hE.symm
+  rw [orientationSheafPullbackIsoOfFinrankEq_def, Iso.trans_hom, eqToIso.hom]
+  -- `erw`: the transport is stated for `φ.isHomeomorph`, whose type names the coercion of `φ`
+  -- and not that of `φ.toContinuousMap`, so the two agree only by unfolding
+  erw [orientationSheafPushforwardIsoOfFinrankEq_def k I₁ I₂ hE φ.toContinuousMap φ.isHomeomorph,
+    Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom,
+    pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom k I₁ I₂ I₁ I₂
+      hE hM hN.symm, ← Category.assoc,
+    pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom]
+  -- `rfl`: the two sides agree up to the same coercions, in the proofs that `φ⁻¹` is a local
+  -- homeomorphism
+  rfl
+
+/-- `pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom`
+followed by a morphism `h` out of `𝔬_N`, with the composite on the left associated to the right.
+It is stated by hand: the two morphisms on the left compose only after unfolding coercions, so the
+lemma that `@[reassoc]` makes keeps them associated to the left, and `rw` does not find it in a
+right-associated goal. -/
+theorem
+    pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom_assoc
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N)
+    {Z : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of N)} (h : orientationSheaf k N I₂ ⟶ Z) :
+    (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
+          (orientationSheaf k M I₁) ≫
+        (orientationSheafPushforwardIsoOfFinrankEq k I₁ I₂ hE φ.toContinuousMap
+          φ.isHomeomorph).hom ≫ h =
+      (orientationSheafPullbackIsoOfFinrankEq k I₂ I₁ hE.symm φ.symm).hom ≫ h :=
+  (Category.assoc _ _ _).symm.trans <| congrArg (· ≫ h) <|
+    pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom k I₁ I₂
+      hE φ
 
 end Pullback
 
