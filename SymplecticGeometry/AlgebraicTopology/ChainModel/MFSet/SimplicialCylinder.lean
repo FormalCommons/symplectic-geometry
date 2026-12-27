@@ -20,8 +20,8 @@ simplicial MF-set `SymplecticGeometry.MFSet.simplicial` is ordered
 reads the face identifications of the cylinders in this case through the standard simplices:
 they are `PLCell.cylinderFaceAtZeroSimplexIso V` at `V × {0}`,
 `PLCell.cylinderFaceAtOneSimplexIso σ` at `σ × {1}` and `PLCell.cylinderFaceIntervalSimplexIso V`
-at `V × Δ¹`. These are the forms in which the chains of this MF-set use them. Such cylinders
-between the simplices at the two ends appear in Pardon's proof of [Pardon2016, Lemma 8.7.7].
+at `V × Δ¹`. Such cylinders between the simplices at the two ends appear
+in Pardon's proof of [Pardon2016, Lemma 8.7.7].
 
 ## Main results
 

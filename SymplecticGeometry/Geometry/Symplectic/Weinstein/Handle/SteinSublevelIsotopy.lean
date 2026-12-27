@@ -202,7 +202,7 @@ private theorem IsWeinsteinStructure.exists_homotopy_preimage_Iic_eq_zero
   · obtain ⟨h₁, h₂, h₃⟩ := hWdata t x hx.2
     rw [h₁, h₂, h₃]
     exact hgU t x hx.1
-  · rw [mem_union, not_or, mem_compl_iff, not_not] at hx
+  · rw [mem_union, not_or, notMem_compl_iff] at hx
     obtain ⟨h₁, h₂, h₃⟩ := hWdata t x hx.2
     rw [h₁, h₂, h₃]
     exact hgK t x hx.1
