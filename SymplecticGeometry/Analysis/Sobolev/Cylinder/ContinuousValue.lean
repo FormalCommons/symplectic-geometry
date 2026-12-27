@@ -80,6 +80,7 @@ every `1 ≤ p ≤ ∞`, every `x ∈ W^{1,p}(ℝ × S¹, V)` and all `s t`,
 `continuousValue p x (s, t + 1) = continuousValue p x (s, t)`. For `2 < p < ∞` this is
 `TauCeti.CylinderSobolev.continuousValue_add_one`. Where the inclusion of test sections is not
 bounded, `continuousValue p` is `0` by the convention of `LinearMap.extendOfNorm`. -/
+@[simp]
 theorem continuousValue_apply_add_one (x : W1p V p) (s t : ℝ) :
     continuousValue p x (s, t + 1) = continuousValue p x (s, t) := by
   by_cases h : ∃ C : ℝ, ∀ ξ : testSection V, ‖testSectionToBCF ξ‖ ≤ C * ‖toW1p p ξ‖
