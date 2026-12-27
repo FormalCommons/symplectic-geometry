@@ -106,33 +106,16 @@ the Chern homomorphism of `ω` is minus Tau Ceti's first Chern number
 theorem index_sphereSobolevSuccL (hr : 1 < r) (hrt : r ≠ ⊤) (k : ℕ) :
     ((sphereSobolevSuccL hf 𝒜 r k).index : ℤ) = Module.finrank ℝ E -
       2 * hω.isNondegenerate.chernHomologyHom G (sphericalClass (x.sphereMap ha) : _) := by
-  -- The sphere `x.sphereMap ha` and the smooth map `f` are the same map, so the bundles that
-  -- they pull back have the same first Chern class (`firstChernClass_pullback`).
-  have hc : Bundle.chernNumber (complexHomologicalOrientation (OnePoint ℂ))
-      Complex.finrank_real_complex G
-        ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
-            (x.sphereMap ha)).Fiber =
-      Bundle.chernNumber (complexHomologicalOrientation (OnePoint ℂ))
-        Complex.finrank_real_complex G
-        ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure
-            f).Fiber := by
-    have hf' : ContinuousMap.ofClass (x.sphereMap ha) = ContinuousMap.ofClass f :=
-      ContinuousMap.ext fun y ↦ by
-        rw [ContinuousMap.coe_ofClass, ContinuousMap.coe_ofClass, PreTrajectory.sphereMap_apply,
-          hf]
-    rw [Bundle.chernNumber_def, Bundle.chernNumber_def,
-      SmoothAlmostComplexStructure.pullbackComplexStructure_def,
-      SmoothAlmostComplexStructure.pullbackComplexStructure_def,
-      Bundle.ContinuousComplexStructure.firstChernClass_pullback,
-      Bundle.ContinuousComplexStructure.firstChernClass_pullback, hf']
-  have hχ : eulerChar (OnePoint ℂ) = 2 := by
-    rw [eulerChar_onePoint, Complex.finrank_real_complex]
-    norm_num
+  -- The sphere `x.sphereMap ha` is the smooth map `f`, seen as a continuous map.
+  have hf' : x.sphereMap ha = ContinuousMap.ofClass f :=
+    ContinuousMap.ext fun y ↦ by rw [ContinuousMap.coe_ofClass, PreTrajectory.sphereMap_apply, hf]
+  have hχ : eulerChar (OnePoint ℂ) = 2 := by simp [Complex.finrank_real_complex]
   rw [sphereSobolevSuccL_def, IsRealCauchyRiemannOperator.index_sobolevSuccL 𝒜 _ _ hr hrt,
     IsRealCauchyRiemannOperator.index_sobolevL_eq_two_mul_finrank_add_of_eulerChar_eq_two 𝒜 _ _
-      hχ hr hrt, hω.isNondegenerate.chernHomologyHom_sphericalClass G (σ.tames _), hc,
+      hχ hr hrt, hf',
+    hω.isNondegenerate.chernHomologyHom_sphericalClass G
+      (σ.tames ((x.flowLine (x.domain.attachedIndex a)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)) f,
     Bundle.chernNumber_def, (Fact.out : Module.finrank ℝ E = 2 * Module.finrank ℂ G)]
   push_cast
   ring
