@@ -31,8 +31,11 @@ marks and the flag points of the nodes with `t f = 0`, go to pairwise distinct p
 They make up the smoothed tree `TreeCurve.smoothing C x t h hx : TreeCurve L`. Its components are
 the classes (`TreeCurve.smoothingComponentEquiv`), its nodes are the nodes with `t f = 0`
 (`TreeCurve.smoothingNodeEquiv`), joining the classes of their ends, and its marks are those of
-`C`, each at its point above. Its Serre graph is the collapse of that of `C` along the nodes with
-`t f ≠ 0`, a tree by `TauCeti.NodalGluing.isTree_serreGraph_contractNodes`.
+`C`, each at its point above. Its Serre graph is that of `C.data.contractNodes {f | t f ≠ 0}`,
+the collapse of that of `C` along the nodes with `t f ≠ 0` (`TreeCurve.serreGraph_smoothing`,
+since a Serre graph depends only on the ends of the nodes,
+`TauCeti.NodalGluing.FlagPairData.serreGraph_congr`), a tree by
+`TauCeti.NodalGluing.isTree_serreGraph_contractNodes`.
 
 The choice of the base component matters only up to a Möbius transformation. If `u` and `v` lie
 in one class, the transition matrix from `u` to `v` times that from `v` to any component `w` is
@@ -41,13 +44,10 @@ a nonzero multiple of that from `u` to `w`
 `TreeCurve.exists_transitionMatrix_mul_transitionMatrix` says on the whole tree when every gluing
 parameter is nonzero; so the projective images agree
 (`TreeCurve.ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq`). The path between
-two components of a class crosses only nodes with nonzero gluing parameter, and induction along it
-(`TauCeti.SerreGraph.crosses_induction`), splitting off its first branch
-(`TreeCurve.transitionMatrix_eq_mul_of_crosses`) and using
-`TreeCurve.plumbingMatrix_mul_plumbingMatrix_rev` there, shows that the transition matrices from
-`u` to `v` and back multiply to a nonzero scalar. The general case splits the three transition
-matrices at the median of `u`, `v` and `w` (`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`),
-which lies in the class of `v`.
+two components of a class crosses only nodes with nonzero gluing parameter, where the plumbing
+matrices of a branch and of its reverse multiply to `t f • 1`
+(`TreeCurve.plumbingMatrix_mul_plumbingMatrix_rev`), so this is
+`TreeCurve.exists_transitionMatrix_mul_transitionMatrix_of_crosses` of `Plumbing/Matrix.lean`.
 
 ## Main definitions
 
@@ -62,9 +62,11 @@ which lies in the class of `v`.
 
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingPoint_ne`: the surviving special points of
   one class have distinct positions.
-* `SymplecticGeometry.StableCurve.TreeCurve.smoothing_specialPoint`,
-  `SymplecticGeometry.StableCurve.TreeCurve.smoothing_specialPoints`: the special points of the
+* `SymplecticGeometry.StableCurve.TreeCurve.specialPoint_smoothing`,
+  `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_smoothing`: the special points of the
   smoothed tree, and those of each of its components.
+* `SymplecticGeometry.StableCurve.TreeCurve.serreGraph_smoothing`: the Serre graph of the
+  smoothed tree is that of the contraction of `C` at the nodes with nonzero gluing parameter.
 * `TreeCurve.exists_transitionMatrix_mul_transitionMatrix_of_contractClass_eq`,
   `TreeCurve.ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq`: within a class,
   the transition matrices of the plumbing matrices compose up to a nonzero scalar.
@@ -94,37 +96,6 @@ section Class
 variable {C} {K : Type*} [Field K] {x : C.Flag × Bool ⊕ L → K} {t : C.Flag → K}
   {S : Set C.Flag}
 
-/-- Within a class of the curve smoothed at `S`, where the gluing parameters of the nodes of `S`
-do not vanish, the transition matrices of the plumbing matrices there and back multiply to a
-nonzero multiple of the identity. -/
-theorem exists_transitionMatrix_mul_transitionMatrix_rev_of_contractClass_eq
-    (ht : ∀ f ∈ S, t f ≠ 0) {u w : C.V} (h : C.data.contractClass S u = C.data.contractClass S w) :
-    ∃ a : K, a ≠ 0 ∧ C.transitionMatrix (C.plumbingMatrix x t) u w *
-      C.transitionMatrix (C.plumbingMatrix x t) w u = a • 1 := by
-  rw [FlagPairData.contractClass_eq_iff C.isTree] at h
-  refine SerreGraph.crosses_induction (motive := fun v ↦ ∃ a : K, a ≠ 0 ∧
-      C.transitionMatrix (C.plumbingMatrix x t) v w *
-        C.transitionMatrix (C.plumbingMatrix x t) w v = a • 1)
-    (C.isTree.nonempty_path u w) ⟨1, one_ne_zero, by simp⟩ ?_
-  rintro e he ⟨a, ha, hae⟩
-  have hew : (serreGraph C.data).Crosses ((serreGraph C.data).src e) w e :=
-    he.crosses_src
-  refine ⟨t e.1 * a, mul_ne_zero (ht _ (h e he)) ha, ?_⟩
-  have hback : C.transitionMatrix (C.plumbingMatrix x t) w ((serreGraph C.data).src e) =
-      C.transitionMatrix (C.plumbingMatrix x t) w ((serreGraph C.data).tgt e) *
-        C.plumbingMatrix x t ((serreGraph C.data).rev e) := by
-    have hrev := C.transitionMatrix_src_tgt (C.plumbingMatrix x t) ((serreGraph C.data).rev e)
-    rw [SerreGraph.src_rev, SerreGraph.tgt_rev] at hrev
-    rw [C.transitionMatrix_eq_mul_of_isBetween _ hew.isBetween_tgt.symm, hrev]
-  rw [C.transitionMatrix_eq_mul_of_crosses _ hew, hback]
-  calc _ = C.plumbingMatrix x t e * (C.transitionMatrix (C.plumbingMatrix x t)
-          ((serreGraph C.data).tgt e) w * C.transitionMatrix (C.plumbingMatrix x t) w
-            ((serreGraph C.data).tgt e)) * C.plumbingMatrix x t ((serreGraph C.data).rev e) := by
-        simp only [Matrix.mul_assoc]
-    _ = _ := by
-      rw [hae, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul,
-        plumbingMatrix_mul_plumbingMatrix_rev, smul_smul, mul_comm]
-
 /-- **The transition matrices within a class compose up to a nonzero scalar.** If the gluing
 parameters of the nodes of `S` do not vanish and the components `u` and `v` lie in one class of
 the curve smoothed at `S`, then for every component `w` the transition matrix of the plumbing
@@ -135,20 +106,11 @@ theorem exists_transitionMatrix_mul_transitionMatrix_of_contractClass_eq
     (huv : C.data.contractClass S u = C.data.contractClass S v) (w : C.V) :
     ∃ a : K, a ≠ 0 ∧ C.transitionMatrix (C.plumbingMatrix x t) u v *
       C.transitionMatrix (C.plumbingMatrix x t) v w =
-        a • C.transitionMatrix (C.plumbingMatrix x t) u w := by
-  -- Split all three at the median `m` of `u`, `v` and `w`, which lies in the class of `v`.
-  obtain ⟨m, ⟨hum, hvm, huw⟩, -⟩ := C.isTree.existsUnique_isBetween u v w
-  rw [FlagPairData.contractClass_eq_iff C.isTree] at huv
-  have hm : C.data.contractClass S m = C.data.contractClass S v :=
-    (FlagPairData.contractClass_eq_iff C.isTree).2 fun e he ↦
-      huv e (hum.crosses_of_crosses_right he)
-  obtain ⟨a, ha, hmv⟩ := exists_transitionMatrix_mul_transitionMatrix_rev_of_contractClass_eq
-    (x := x) ht hm
-  refine ⟨a, ha, ?_⟩
-  rw [C.transitionMatrix_eq_mul_of_isBetween _ hum, C.transitionMatrix_eq_mul_of_isBetween _ hvm,
-    C.transitionMatrix_eq_mul_of_isBetween _ huw, Matrix.mul_assoc, ← Matrix.mul_assoc
-    (C.transitionMatrix (C.plumbingMatrix x t) m v), hmv, Matrix.smul_mul, Matrix.one_mul,
-    Matrix.mul_smul]
+        a • C.transitionMatrix (C.plumbingMatrix x t) u w :=
+  C.exists_transitionMatrix_mul_transitionMatrix_of_crosses (M := C.plumbingMatrix x t)
+    (fun e he ↦
+      ⟨t e.1, ht _ ((FlagPairData.contractClass_eq_iff C.isTree).1 huv e he),
+        C.plumbingMatrix_mul_plumbingMatrix_rev x t e⟩) w
 
 open scoped Matrix in
 /-- **Changing the coordinate within a class.** If the gluing parameters of the nodes of `S` do
@@ -282,10 +244,16 @@ noncomputable def smoothing : TreeCurve L where
           (eq_of_heq (Sigma.ext_iff.1 hf').2) }
   isTree := by
     convert isTree_serreGraph_contractNodes (S := {f | t f ≠ 0}) C.isTree using 1
-    simp only [serreGraph]
-    congr 1
-    funext e
-    obtain ⟨f, _ | _⟩ := e <;> simp [fstPoint_def, sndPoint_def]
+    exact FlagPairData.serreGraph_congr (fun f ↦ (FlagPairData.fst_contractNodes _ _ f).symm)
+      (fun f ↦ (FlagPairData.snd_contractNodes _ _ f).symm)
+
+/-- **The Serre graph of the smoothed tree is the contraction** of that of `C` at the nodes with
+nonzero gluing parameter: the Serre graph of `C.data.contractNodes {f | t f ≠ 0}`, which is the
+collapse of that of `C` along these nodes (`TauCeti.NodalGluing.serreGraphContractNodesIso`). -/
+theorem serreGraph_smoothing :
+    serreGraph (C.smoothing x t h hx).data = serreGraph (C.data.contractNodes {f | t f ≠ 0}) :=
+  FlagPairData.serreGraph_congr (fun f ↦ (FlagPairData.fst_contractNodes _ _ f).symm)
+    (fun f ↦ (FlagPairData.snd_contractNodes _ _ f).symm)
 
 /-- **The components of the smoothed tree are the classes** of components of `C` joined by
 nodes with nonzero gluing parameter. -/
@@ -314,7 +282,7 @@ theorem smoothingComponentEquiv_snd (f : (C.smoothing x t h hx).Flag) :
 /-- The first flag point of a node of the smoothed tree sits at the position of its first flag
 point in `C` on the class. -/
 @[simp]
-theorem smoothing_fstPt (f : (C.smoothing x t h hx).Flag) :
+theorem fstPt_smoothing (f : (C.smoothing x t h hx).Flag) :
     (C.smoothing x t h hx).data.fstPt f =
       C.smoothingPoint x t (.inl ((C.smoothingNodeEquiv x t h hx f : C.Flag), false)) :=
   (rfl)
@@ -322,21 +290,21 @@ theorem smoothing_fstPt (f : (C.smoothing x t h hx).Flag) :
 /-- The second flag point of a node of the smoothed tree sits at the position of its second flag
 point in `C` on the class. -/
 @[simp]
-theorem smoothing_sndPt (f : (C.smoothing x t h hx).Flag) :
+theorem sndPt_smoothing (f : (C.smoothing x t h hx).Flag) :
     (C.smoothing x t h hx).data.sndPt f =
       C.smoothingPoint x t (.inl ((C.smoothingNodeEquiv x t h hx f : C.Flag), true)) :=
   (rfl)
 
 /-- The mark of a label on the smoothed tree lies on the class of its component in `C`. -/
 @[simp]
-theorem smoothingComponentEquiv_point_fst (l : L) :
+theorem smoothingComponentEquiv_fst_marking_point_smoothing (l : L) :
     C.smoothingComponentEquiv x t h hx ((C.smoothing x t h hx).marking.point l).1 =
       C.data.contractClass _ (C.marking.point l).1 :=
   (rfl)
 
 /-- The mark of a label on the smoothed tree sits at its position on the class. -/
 @[simp]
-theorem smoothing_point_snd (l : L) :
+theorem snd_marking_point_smoothing (l : L) :
     ((C.smoothing x t h hx).marking.point l).2 = C.smoothingPoint x t (.inr l) :=
   (rfl)
 
@@ -360,7 +328,7 @@ theorem smoothingSpecialPointIndex_inr (l : L) :
 /-- **The special points of the smoothed tree.** The special point of a branch or a label of the
 smoothed tree lies on the class of the component of the corresponding special point of `C`, at
 the position of that special point on the class. -/
-theorem smoothing_specialPoint (p : (C.smoothing x t h hx).Flag × Bool ⊕ L) :
+theorem specialPoint_smoothing (p : (C.smoothing x t h hx).Flag × Bool ⊕ L) :
     (C.smoothing x t h hx).marking.specialPoint p =
       ⟨(C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _
           (C.marking.specialPoint (C.smoothingSpecialPointIndex x t h hx p)).1),
@@ -369,17 +337,18 @@ theorem smoothing_specialPoint (p : (C.smoothing x t h hx).Flag × Bool ⊕ L) :
   · simp [fstPoint_def, Equiv.eq_symm_apply]
   · simp [sndPoint_def, Equiv.eq_symm_apply]
   · rw [Marking.specialPoint_inr]
-    exact Sigma.ext (by simp [Equiv.eq_symm_apply]) (heq_of_eq (C.smoothing_point_snd x t h hx l))
+    exact Sigma.ext (by simp [Equiv.eq_symm_apply])
+      (heq_of_eq (C.snd_marking_point_smoothing x t h hx l))
 
 /-- **The special points of a class of the smoothed tree** are the positions of the special points
 of `C` on components of the class, other than the flag points of the nodes with nonzero gluing
 parameter. -/
-theorem smoothing_specialPoints (c : (C.smoothing x t h hx).V) :
+theorem specialPoints_smoothing (c : (C.smoothing x t h hx).V) :
     (C.smoothing x t h hx).marking.specialPoints c = C.smoothingPoint x t ''
       {p | C.data.contractClass _ (C.marking.specialPoint p).1 =
         C.smoothingComponentEquiv x t h hx c ∧ ∀ e, p = .inl e → t e.1 = 0} := by
   ext z
-  simp only [Marking.mem_specialPoints_iff_exists_specialPoint, smoothing_specialPoint,
+  simp only [Marking.mem_specialPoints_iff_exists_specialPoint, specialPoint_smoothing,
     Set.mem_image, Set.mem_ofPred_eq, Equiv.symm_apply_eq]
   constructor
   · rintro ⟨p, hp, rfl⟩
