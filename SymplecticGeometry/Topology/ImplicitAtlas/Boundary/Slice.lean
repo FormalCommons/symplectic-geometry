@@ -70,7 +70,7 @@ theorem coe_footprintMap_toImplicitAtlasWithBoundary_boundaryAtlas {I J : Finset
     (y : kuranishiZeroSet 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.kuranishi I J) :
     (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintMap h y : T I) =
       𝒜.footprintMap h ⟨y.val, 𝒜.mem_kuranishiZeroSet_boundaryAtlas.1 (by
-        simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using y.property)⟩ := by
+        simpa only [ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary] using y.property)⟩ := by
   -- `ImplicitAtlas.toImplicitAtlasWithBoundary` is not exposed, so `coe_footprintMap_boundaryAtlas`
   -- does not apply to `y` as it is, and `rw` cannot rewrite the core under the dependent pair:
   -- the claim is proved for any core equal to that of `𝒜.boundaryAtlas`
@@ -95,11 +95,11 @@ theorem mem_regLocusSlice_boundaryAtlas_iff {I J : Finset A} {h : I ⊆ J}
   constructor
   · rintro ⟨hy, hreg⟩
     refine ⟨𝒜.mem_kuranishiZeroSet_boundaryAtlas.1 (by
-      simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using hy), ?_⟩
+      simpa only [ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary] using hy), ?_⟩
     rwa [regLocus_toImplicitAtlasWithBoundary_boundaryAtlas, mem_preimage,
       coe_footprintMap_toImplicitAtlasWithBoundary_boundaryAtlas] at hreg
   · rintro ⟨hy, hreg⟩
-    refine ⟨by simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using
+    refine ⟨by simpa only [ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary] using
       𝒜.mem_kuranishiZeroSet_boundaryAtlas.2 hy, ?_⟩
     rwa [regLocus_toImplicitAtlasWithBoundary_boundaryAtlas, mem_preimage,
       coe_footprintMap_toImplicitAtlasWithBoundary_boundaryAtlas]
