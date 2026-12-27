@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.MarkVelocity
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereFrozenDeriv
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
@@ -128,7 +129,7 @@ def sphereFiniteTerm (z : OnePoint ℂ) :
     x.FiniteDirections →L[ℝ] ℂ →L[ℝ] E :=
   LinearMap.toContinuousLinearMap <|
   (complexAntilinearPartContinuousLinearMap (V := ℂ) (W := E)
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).toEndomorphism z)
+      (OnePoint.almostComplexStructure.toEndomorphism z)
       ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).toEndomorphism
           (x.u (x.domain.spherePoint ha z)))).toLinearMap ∘ₗ
@@ -141,7 +142,7 @@ the directions `markVelocity x α (vs, ċ)`. -/
 theorem sphereFiniteTerm_apply (z : OnePoint ℂ)
     (Q : x.FiniteDirections) :
     x.sphereFiniteTerm w ha z Q = LinearMap.toContinuousLinearMap (complexAntilinearPart
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+      (OnePoint.almostComplexStructure.almostComplexStructureAt
         z).toLinearMap
       ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
@@ -167,7 +168,7 @@ theorem sphereFiniteTerm_apply_apply (z : OnePoint ℂ)
     (Q : x.FiniteDirections)
     (ζ : TangentSpace 𝓘(ℝ, ℂ) z) :
     x.sphereFiniteTerm w ha z Q ζ = complexAntilinearPart
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+      (OnePoint.almostComplexStructure.almostComplexStructureAt
         z).toLinearMap
       ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
@@ -199,7 +200,7 @@ theorem contMDiff_sphereFiniteTerm
         (x.markVelocity α Q.1) a)).congr fun p ↦ ?_
     simp only [LinearMap.sum_apply, LinearMap.add_apply]
   refine ((contMDiff_complexAntilinearPart_tangentBundle
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    OnePoint.almostComplexStructure
     (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
     (fun z q ↦ ∑ α : A, (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (Q.2 α)
@@ -217,7 +218,7 @@ sphere at `z` and for `J_a` at `x.u (spherePoint ha z)`. -/
 theorem isComplexAntilinear_sphereFiniteTerm (z : OnePoint ℂ)
     (Q : x.FiniteDirections) :
     IsComplexAntilinear
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+      (OnePoint.almostComplexStructure.almostComplexStructureAt
         z).toLinearMap
       ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt

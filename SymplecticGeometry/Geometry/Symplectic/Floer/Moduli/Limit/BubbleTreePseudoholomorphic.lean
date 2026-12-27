@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
@@ -64,13 +65,13 @@ structure IsStablePseudoholomorphic (R : BubbleLevelTree w₀) (J : SmoothAlmost
   contMDiff (X : R.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)
   /-- The spheres are `J`-holomorphic. -/
   isPseudoholomorphic (X : R.ι) :
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J (U X)
+    IsPseudoholomorphic OnePoint.almostComplexStructure J (U X)
 
 theorem isStablePseudoholomorphic_iff {R : BubbleLevelTree w₀}
     {J : SmoothAlmostComplexStructure I M} {U : R.ι → OnePoint ℂ → M} {m : M} :
     R.IsStablePseudoholomorphic J U m ↔ R.IsStableAttached U m ∧
       ∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X) ∧
-        IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J
+        IsPseudoholomorphic OnePoint.almostComplexStructure J
           (U X) :=
   ⟨fun h ↦ ⟨h.toIsStableAttached, fun X ↦ ⟨h.contMDiff X, h.isPseudoholomorphic X⟩⟩,
     fun h ↦ ⟨h.1, fun X ↦ (h.2 X).1, fun X ↦ (h.2 X).2⟩⟩

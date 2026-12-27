@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingDomain
@@ -212,7 +213,7 @@ structure BubblingLimit (σ : JHSimplex ω n)
   contMDiff_sphere (x : (i : Fin (k + 1)) × Z i) (a : (tree x).ι) :
     ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (sphere x a)
   isPseudoholomorphic_sphere (x : (i : Fin (k + 1)) × Z i) (a : (tree x).ι) :
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    IsPseudoholomorphic OnePoint.almostComplexStructure
       (σ.J ((flowLine x.1).curve x.2.val.1)) (sphere x a)
   isAttached_sphere (x : (i : Fin (k + 1)) × Z i) : (tree x).IsAttached (sphere x)
   sphere_root_infty (x : (i : Fin (k + 1)) × Z i) (t : ℝ) :

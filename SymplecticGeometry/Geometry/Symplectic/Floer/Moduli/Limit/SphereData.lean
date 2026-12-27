@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
@@ -190,7 +191,7 @@ theorem eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
     (σ : JHSimplex ω n) {b : ℕ → orderPolytope (Fin n)} {w : ℕ → OnePoint ℂ → M}
     (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
     (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
+      OnePoint.almostComplexStructure (σ.J (b k)) (w k))
     {φ : P → orderPolytope (Fin n)} {p : ℕ → P} (hφp : ∀ k, φ (p k) = b k)
     {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
     (U : Set (ℝ × ℝ)) :
@@ -241,7 +242,7 @@ theorem exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_onePo
       ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄,
       (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k)) →
       (∀ k, IsPseudoholomorphic
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k)) →
+        OnePoint.almostComplexStructure (σ.J (b k)) (w k)) →
       ∀ ⦃c : ℂ → OnePoint ℂ⦄, (∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) →
       ∃ p : ℕ → Fin (n + 1) → ℝ, (∀ k, p k ∈ C) ∧ (∀ k, φ (p k) = b k) ∧
         (∀ᶠ k in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointRootComponents
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.SimplexPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Contract
@@ -204,7 +205,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
           R.IsAttached U ∧ U R.root ∞ = q l ∧
           (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
           (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-          (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          (∀ X, IsPseudoholomorphic OnePoint.almostComplexStructure
             (σ.J (L l).b₀) (U X)) ∧
           HasSphereSum U (Φ l)) ∨
         HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (Φ l)) →
@@ -212,13 +213,13 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
         R.IsAttached U ∧ U R.root ∞ = T.sphere T.root ∞ ∧
         (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
         (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-        (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        (∀ X, IsPseudoholomorphic OnePoint.almostComplexStructure
           (σ.J (ℓ.curve z.1)) (U X)) ∧
         ∑ X, ω.energy (σ.J (ℓ.curve z.1))
-            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+            OnePoint.almostComplexStructure
             (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
           m z + ∑ l, Φ l (ω.energy (σ.J (ℓ.curve z.1))
-            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+            OnePoint.almostComplexStructure
             (complexCurveOrientation ℂ (OnePoint ℂ))) ∧
         HasSphereSum U fun f ↦ ∑ X, f (T.sphere X) + ∑ l, Φ l f := by
   classical
@@ -237,7 +238,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     R.IsAttached U ∧ U R.root ∞ = q l ∧
     (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
     (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-    (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (∀ X, IsPseudoholomorphic OnePoint.almostComplexStructure
       (σ.J (L l).b₀) (U X)) ∧
     HasSphereSum U (Φ l)
   choose S V hV hVr hVS hVs hVJ hVΦ using fun l : {l // P l} ↦ l.property
@@ -271,7 +272,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       fun a ↦ ⟨hV _, (hVr _).trans (hval a.val).symm, ⟨hVS _⟩⟩
   -- Each sphere of the new tree is constant, one of `T`, or one of the trees of the components.
   have hreg (X : R.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X) ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      IsPseudoholomorphic OnePoint.almostComplexStructure
         (σ.J (ℓ.curve z.1)) (U X) := by
     obtain ⟨w, h⟩ | ⟨a, h⟩ | ⟨b, k, h⟩ | ⟨a, k, h⟩ := hUV X <;> rw [h]
     · exact ⟨contMDiff_const, isPseudoholomorphic_const _ _ w⟩

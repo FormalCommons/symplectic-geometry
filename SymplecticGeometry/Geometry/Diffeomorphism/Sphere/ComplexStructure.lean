@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Cayley.Path
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Topology
@@ -20,7 +21,7 @@ import SymplecticGeometry.LinearAlgebra.Complex.Orientation
 
 Let `S²` be the Riemann sphere `OnePoint ℂ`, seen as a real surface over the model `𝓘(ℝ, ℂ)`,
 let `i` be the almost complex structure of the complex manifold `OnePoint ℂ`
-(`TauCeti.SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)`), and let `ω_FS` be the
+(`OnePoint.almostComplexStructure`), and let `ω_FS` be the
 Fubini–Study form `OnePoint.fubiniStudyForm`, which is compatible with `i`
 (`OnePoint.compatible_fubiniStudyForm`). The space `𝒥` of smooth almost complex structures on `S²`
 tamed by `ω_FS` is the subtype `{J // OnePoint.fubiniStudyForm.Tames J}`; in this file `𝒥` is a
@@ -112,13 +113,13 @@ theorem diffPlus_eq_orientationPreservingSubgroup_complexCurveOrientation :
 /-- The almost complex structure of the complex manifold `OnePoint ℂ`, as a structure tamed by the
 Fubini–Study form. -/
 noncomputable def tameOfComplexManifold : 𝒥 :=
-  ⟨SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ),
+  ⟨OnePoint.almostComplexStructure,
     OnePoint.compatible_fubiniStudyForm.tames⟩
 
 @[simp]
 theorem coe_tameOfComplexManifold :
     (tameOfComplexManifold : SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ)) =
-      SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ) :=
+      OnePoint.almostComplexStructure :=
   (rfl)
 
 /-- A diffeomorphism `φ` of the Riemann sphere preserves the orientation of the complex manifold
@@ -126,7 +127,7 @@ at every point exactly when the Fubini–Study form tames the pull-back `φ^* i`
 structure `i`. -/
 theorem mem_diffPlus_iff_tames_pullback {φ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞} :
     φ ∈ diffPlus ↔ OnePoint.fubiniStudyForm.Tames
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).pullback φ) := by
+      (OnePoint.almostComplexStructure.pullback φ) := by
   have hn : (∞ : ℕ∞ω) ≠ 0 := by simp
   simp only [mem_diffPlus_iff, SmoothTwoForm.tames_iff, SmoothAlmostComplexStructure.pullback_apply,
     SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold,
@@ -141,13 +142,13 @@ theorem mem_diffPlus_iff_tames_pullback {φ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePo
 /-- The map `Diff⁺(S²) → 𝒥` that sends `φ` to the pull-back `φ^* i` of the complex structure `i`
 of the Riemann sphere. -/
 noncomputable def complexStructureMap (φ : diffPlus) : 𝒥 :=
-  ⟨(SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).pullback φ,
+  ⟨OnePoint.almostComplexStructure.pullback φ,
     mem_diffPlus_iff_tames_pullback.1 φ.property⟩
 
 @[simp]
 theorem coe_complexStructureMap (φ : diffPlus) :
     (complexStructureMap φ : SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ)) =
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).pullback φ :=
+      OnePoint.almostComplexStructure.pullback φ :=
   (rfl)
 
 /-- The identity pulls `i` back to itself. -/

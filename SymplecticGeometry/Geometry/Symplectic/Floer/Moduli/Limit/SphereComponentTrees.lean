@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Levels
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Forest
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
@@ -180,8 +181,8 @@ theorem exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLev
         -- The reparametrizations: `∞` goes to the node toward the parent.
         (∀ ν a, g ν a ∞ =
             (flagPoint (x (ψ ν)).domain.data ((x (ψ ν)).domain.parentDart (f ν a))).2 ∧
-          IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g ν a)) ∧
+          IsPseudoholomorphic OnePoint.almostComplexStructure
+            OnePoint.almostComplexStructure (g ν a)) ∧
         -- The limits of the components, which do not bubble at `∞`, and their trees.
         (∀ a, 0 < η a ∧ (0 : ℝ × ℝ) ∉ (L a).atInfty.Z ∧
           Tendsto (fun ν ↦ (x (ψ ν)).sphereMap (f ν a).property (g ν a ∞)) atTop
@@ -202,10 +203,10 @@ theorem exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLev
           R.IsAttached U ∧ U R.root ∞ = T.sphere T.root ∞ ∧
           (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
           (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-          (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          (∀ X, IsPseudoholomorphic OnePoint.almostComplexStructure
             (σ.J ((ℓ j).curve z.1)) (U X)) ∧
           ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
-              (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+              OnePoint.almostComplexStructure
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
             m j z + ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
               ∑ d with IsAncestor p a d, (L d).totalEnergy ∧
@@ -218,10 +219,10 @@ theorem exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLev
             (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
             (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
             (∀ X, IsPseudoholomorphic
-              (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+              OnePoint.almostComplexStructure
               (σ.J ((ℓ j).curve z.1)) (U X)) ∧
             ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
-                (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+                OnePoint.almostComplexStructure
                 (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
               ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
                 ∑ d with IsAncestor p a d, (L d).totalEnergy ∧
