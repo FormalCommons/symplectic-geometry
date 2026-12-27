@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
-import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.TransitTime
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelTransit
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
@@ -274,8 +273,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   -- The two estimates of the time between the levels, for `Φ` and this box.
   have hδlev' := hδlev Φ (fun s hs x hx ↦ hδsum s ⟨by linarith [hs.1], hs.2⟩ x hx)
     hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦe ρ₀ hρ₀ hρ₀δ
-  have hδcorr' := hδcorr Φ hΦ hΦe.slabBoxEstimates.toBoxEstimates hΦe.κ_lt_one hΦe.one_lt_θ
-    (add_le_of_add_mul_one_add_le hΦe.add_mul_le) L ρ₀ hρ₀ hρ₀δ
+  have hδcorr' :=
+    hδcorr Φ hΦ hΦe.boxEstimates hΦe.κ_lt_one hΦe.one_lt_θ hΦe.add_le L ρ₀ hρ₀ hρ₀δ
   refine ⟨T₀, hT₀, h, hE, h0,
     fun p hp τ hτ z hz ↦ ?_,
     fun S' ρ₀' hρ₀' η hη hηr hηc hQ a a' hin hout ↦
