@@ -13,7 +13,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelN
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.First
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.Last
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainStages
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transition
 import SymplecticGeometry.Topology.MetricSpace.Lipschitz
 
 /-!
@@ -68,10 +67,6 @@ point of `z`, has the same Lipschitz bound in that chart image near `q₀`.
 
 ## Main results
 
-* `IsGluingTower.tendsto_chainLevelPoints_of_exit` and
-  `IsGluingTower.tendsto_chainLevelPoints_of_entrance`: if `e q₀` leaves (enters) a box at `o`
-  and `φ t₁ o` lies on a regular level, the point of `e q` on that level tends to `φ t₁ o` as `q`
-  tends to `q₀`.
 * `IsGluingTower.exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le`:
   at one break, the bound for all `q`, `q'` in a neighbourhood of `q₀`.
 * `IsGluingTower.exists_forall_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le`:
@@ -119,76 +114,6 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf} {n 
   {K : Set (D.B n).unstable}
 
 namespace IsGluingTower
-
-/-- **The level points of a chart of the chains of the ends near a point, against an exit
-point.** Let `ht`, `D`, a continuous chart `e` of the chains of the ends and the regular level
-`lv i` be as in `BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition_of_exit`,
-let `j` be a box of the tower, `o` a point and `t₁` a time with `lv i = f (φ t₁ o)`, and let
-`q₀` be a point at which the chain `e q₀` leaves box `j` at `o`. Then the point of `e q` on the
-level `lv i` tends to `φ t₁ o` as `q` tends to `q₀`.
-
-At a break `j < n` take `o = w j`; after the last box take `j = Fin.last n`. -/
-theorem tendsto_chainLevelPoints_of_exit
-    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
-    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
-    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
-      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
-    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
-      a₀ xs ye e)
-    (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
-    {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
-    (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) {j : Fin (n + 1)} {o : M} {t₁ : ℝ}
-    (hi : lv i = f (negGradientFlow g hf t₁ o))
-    {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
-    (hq₀ : ((e q₀ : Chains M (n + 1)).2.2 j).2 = o) :
-    Tendsto (fun q ↦ D.chainLevelPoints (e q : Chains M (n + 1)) lv
-      (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) (𝓝 q₀)
-      (𝓝 (negGradientFlow g hf t₁ o)) := by
-  obtain ⟨U, hU, hUR⟩ :=
-    ht.exists_chainLevelPoints_eq_flowTransition_of_exit hΦ hcrit he hlv j o hi
-  -- Near `q₀` the exit point from box `j` lies in `U`, where the level point is its transition.
-  have hp : Continuous fun q ↦ ((e q : Chains M (n + 1)).2.2 j).2 :=
-    Chains.continuous_exit hec.subtypeVal _
-  have hpU : ∀ᶠ q in 𝓝 q₀, ((e q : Chains M (n + 1)).2.2 j).2 ∈ U :=
-    hp.continuousAt.preimage_mem_nhds (hq₀ ▸ hU)
-  exact ((tendsto_flowTransition_neg_mgradient g hf f rfl).comp (hq₀ ▸ hp.tendsto q₀)).congr'
-    (hpU.mono fun q hq ↦ (hUR q hq).2.symm)
-
-/-- **The level points of a chart of the chains of the ends near a point, against an entrance
-point.** Let `ht`, `D`, a continuous chart `e` of the chains of the ends and the regular level
-`lv i` be as in
-`BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition_of_entrance`, let `j` be a
-box of the tower, `o` a point and `t₁` a time with `lv i = f (φ t₁ o)`, and let `q₀` be a point
-at which the chain `e q₀` enters box `j` at `o`. Then the point of `e q` on the level `lv i`
-tends to `φ t₁ o` as `q` tends to `q₀`.
-
-Before box `0` take `j = 0` and `t₁ = -t₀`. -/
-theorem tendsto_chainLevelPoints_of_entrance
-    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
-    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
-    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
-      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
-    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
-      a₀ xs ye e)
-    (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
-    {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
-    (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i) {j : Fin (n + 1)} {o : M} {t₁ : ℝ}
-    (hi : lv i = f (negGradientFlow g hf t₁ o))
-    {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
-    (hq₀ : ((e q₀ : Chains M (n + 1)).2.2 j).1 = o) :
-    Tendsto (fun q ↦ D.chainLevelPoints (e q : Chains M (n + 1)) lv
-      (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) (𝓝 q₀)
-      (𝓝 (negGradientFlow g hf t₁ o)) := by
-  obtain ⟨U, hU, hUR⟩ :=
-    ht.exists_chainLevelPoints_eq_flowTransition_of_entrance hΦ hcrit he hlv j o hi
-  -- Near `q₀` the entrance point into box `j` lies in `U`, where the level point is its
-  -- transition.
-  have hp : Continuous fun q ↦ ((e q : Chains M (n + 1)).2.2 j).1 :=
-    Chains.continuous_entrance hec.subtypeVal _
-  have hpU : ∀ᶠ q in 𝓝 q₀, ((e q : Chains M (n + 1)).2.2 j).1 ∈ U :=
-    hp.continuousAt.preimage_mem_nhds (hq₀ ▸ hU)
-  exact ((tendsto_flowTransition_neg_mgradient g hf f rfl).comp (hq₀ ▸ hp.tendsto q₀)).congr'
-    (hpU.mono fun q hq ↦ (hUR q hq).2.symm)
 
 /-- **The free box coordinates of the chains of the ends at a break, near a point.** Let `ht`,
 `D`, a continuous chart `e` of the chains of the ends, `lv i`, `j < n`, `pr`, `H`, `ℓ` and `t₁` be
