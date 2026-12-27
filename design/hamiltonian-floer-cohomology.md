@@ -1457,26 +1457,27 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
 
 1. *The data at `γ`.* Two new files.
    - `Morse/Gradient/Box/Setup.lean` (one box, about 200 lines).
-     `nonempty_negGradientBoxChart` forgets the reading of the stable and
-     unstable *sets* that
+     The reading of the stable and unstable *sets* that
      `exists_mem_maximalAtlas_negGradientFlow_mem_iff` gives (its last
-     two clauses), and `IsSaddlePair` asks for it
+     two clauses) is what `IsSaddlePair` asks for
      (`NegGradientBoxChart.ReadsInvariantSets`). So the file first states
      `exists_negGradientBoxChart_readsInvariantSets`: at a nondegenerate
      critical point `c` of a `C³` function there are a box chart `B` and
      `R₀ > 0` with `closedBall 0 R₀ ⊆ B.q.target` on which
      `B.q.symm w ∈ W^s(c) ↔ w ∈ range B.P` and
-     `B.q.symm w ∈ W^u(c) ↔ B.P w = 0`; the proof is that of
+     `B.q.symm w ∈ W^u(c) ↔ B.P w = 0`, that is
+     `B.ReadsInvariantSets B R₀ R₀`; it replaces the former
      `nonempty_negGradientBoxChart`, keeping those clauses. Then
      `NegGradientBoxChart.exists_boxSetup`: for such `B` and `R₀`, and
      `0 < ind c < finrank ℝ E`, there are `Φ` and `r₀ > 0` such that for
-     every `r ∈ (0, r₀]`: `B.addL` maps the box of radius `r` into
-     `closedBall 0 R₀`; `B.ReadsFlowOn r Φ`; `IsBoxFlow Φ r`;
+     every `r ∈ (0, r₀]`, `B.IsBoxSetup R₀ Φ r`: `B.addL` maps the box of
+     radius `r` into `closedBall 0 R₀`; `B.ReadsFlowOn r Φ`; `IsBoxFlow Φ r`;
      `StableSetOnFactor r`, `UnstableSetOnFactor r`,
-     `StableFactorInStableSet r`, `UnstableFactorInUnstableSet r`; box
-     and slab estimates at radius `r` for one set of constants of the
-     form of `IsBrokenChainSetup.estimates_zero`; and, for every
-     `θ > 0`, a time `T₁` with `B.HasEqualTimeEstimate r θ T₁`. Besides,
+     `StableFactorInStableSet r`, `UnstableFactorInUnstableSet r`; and,
+     for every `θ > 0`, a time `T₁` with `B.HasEqualTimeEstimate r θ T₁`;
+     besides, box and slab estimates at every such radius `r` for one
+     set of constants of the form of `IsBrokenChainSetup.estimates_zero`,
+     and
      the estimates clause of `IsBrokenChainStep` holds for `Φ` as it
      stands. Sources: `Φ`, its two reading clauses, `IsBoxFlow` and both
      families of estimates are the clauses of
@@ -1484,7 +1485,9 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
      already bundles what `exists_isBoxRead` and
      `exists_box_estimates_comp_negGradientFlow_one_comp_symm` give, so
      these two are not applied separately; `ReadsFlowOn` is its second
-     clause for `t ≥ 0`; the four factor readings come from the ball
+     clause for `t ≥ 0`, once `Φ` is the identity off the box of radius
+     `r₀`, since `ReadsFlowOn` also reads orbits from points off the box;
+     the four factor readings come from the ball
      readings, by `stableSetOnFactor_of_mapsTo`,
      `unstableSetOnFactor_of_mapsTo` and, for the converse inclusions,
      `B.addL (x, 0) ∈ range B.P`; the equal-time estimate is
@@ -1587,7 +1590,7 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
    $\gamma(b_s)$.
 3. *The hypotheses of (b) and (c)*, from the condition of *Level charts*
    (`Morse/Gradient/ParamChainNear/LevelCoords.lean`, about 350 lines,
-   and `Morse/Gradient/BrokenTrajectory/Stratum.lean`, about 250
+   and `Dynamics/Flow/BrokenTrajectory/Through.lean`, about 250
    lines). In Lean the condition is, for each `s`, with
    $z_s=\gamma(b_s)$, $\Sigma_s=W^u(c_s)\cap W^s(c_{s+1})\cap\{f=b_s\}$
    and $T_s$ the span of `mtangentConeAt 𝓘(ℝ, E) Σ_s z_s`: a map
@@ -1634,8 +1637,8 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
      `S ×ˢ K`, inside the `N` of (b), on which $F_0$ is injective (by (b)
      at `τ = 0`) and with $F_0(W)$ a neighbourhood of $F_0(w_0)$. For
      the second part:
-     - `Stratum.lean` defines the record through points of the strata,
-       `negGradientBrokenRecordThrough c p`, for `p s` in
+     - `Through.lean` defines the record through points of the strata,
+       `Flow.brokenRecordThrough φ f lv c p`, for `p s` in
        $W^u(c_s)\cap W^s(c_{s+1})$: on a level of `lv` between
        $f(c_{s+1})$ and $f(c_s)$, the point of the orbit of `p s` on it,
        by `Flow.levelCrossingTime`. Its lemmas: it lies in
@@ -1644,7 +1647,7 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
        of the sets $W^u(c_s)\cap W^s(c_{s+1})$
        (`Flow.continuousOn_levelCrossingTime`, coordinate by
        coordinate in the product topology of records); and
-       `eq_negGradientBrokenRecordThrough_of_brokenTrajectoryLevelPoint_mem`:
+       `Flow.eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem`:
        a record of the space whose level points on the $b_s$ lie in
        the $W^u(c_s)\cap W^s(c_{s+1})$ is the record through them, as
        the component of a broken trajectory through such a point runs
@@ -1673,10 +1676,10 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
    The records whose level point on $b_0$ lies in $\Sigma_0$ form an open
    neighbourhood of `γ` (continuity of the level point), and each is the
    record through that point
-   (`eq_negGradientBrokenRecordThrough_of_brokenTrajectoryLevelPoint_mem`
+   (`Flow.eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem`
    with one piece). So $\gamma'\mapsto\gamma'(b_0)$ is a homeomorphism
    from it onto $\Sigma_0$, with inverse
-   `negGradientBrokenRecordThrough` (Tau Ceti's
+   `Flow.brokenRecordThrough` (Tau Ceti's
    `Flow.levelSliceHomeomorph` is the same map between two levels). With
    `exists_openPartialHomeomorph_levelCoord`, which here reads
    $\varphi_0$ as a chart of the level, `Corners.lean` takes for `Λ` the
@@ -1696,7 +1699,7 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
    1. one box (`Box/Setup.lean`, point 1), about 200 lines;
    2. the setup along `γ` (`ParamChainSetup.lean`, point 1), about 350
       lines, blocked by 1;
-   3. the record through points of the strata (`Stratum.lean`, point 3),
+   3. the record through points of the strata (`Through.lean`, point 3),
       about 250 lines, which can start at once;
    4. the corner coordinates and level points
       (`ParamChainNear/CornerCoords.lean`, point 2), about 250 lines,

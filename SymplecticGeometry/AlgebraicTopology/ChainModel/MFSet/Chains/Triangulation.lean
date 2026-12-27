@@ -75,9 +75,10 @@ generator** `SymplecticGeometry.MFSet.Triangulation.cylinderGenerator` of degree
 cylinder MF-set: the cylinder `cyl g.idx` on the triangulated cell `τ.cell g.idx`, with the map
 of `g` after the first projection. On orientations, `z` goes to `w × [0, 1]`
 (`PLCell.orientationCylinderInterval ⊤`) for `w` the transport of `z` along `τ.cellIso g.idx`.
-This is `SymplecticGeometry.MFSet.Generator.prism` of
-`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplicialCylinder` for an arbitrary
-ordered triangulation in place of the standard one, and its faces are computed as there. Its face
+For the standard triangulation of the standard simplicial MF-set it is the prism
+`SymplecticGeometry.MFSet.Generator.prism` of
+`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplicialCylinder`, whose faces
+are derived from those below. Its face
 at the end `⊤ × {0}` is the image of `g` at the end `0`, with the sign `(-1) ^ (n + 1)` of the
 incidence `PLCell.orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero`, read through
 `τ.cellIso`
@@ -694,20 +695,12 @@ theorem intChainsLof_face_cylinderGenerator_atZero_top {n : ℕ} (g : Y.Generato
         (g.pushforward (triangulationCylinderι₀ τ hτ))
         (PLCell.Iso.orientationEquiv ((triangulationCylinderι₀ τ hτ).iso g.idx)
           (PLCell.Iso.idxIso _).map_top z) := by
-  have hι : PLCell.Iso.orientationEquiv ((triangulationCylinderι₀ τ hτ).iso g.idx)
-      (PLCell.Iso.idxIso _).map_top z = z :=
-    (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-      (triangulationCylinderι₀_iso τ hτ g.idx) _ (PLCell.Iso.idxIso _).map_top) z).trans
-      (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_id _ _) z)
-  refine (intChainsLof_eq_of_eq (τ.face_cylinderGenerator_atZero_top hτ g hs) _).trans ?_
-  refine (congrArg _ ((LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-    (eqToHom_refl _ _) _ (PLCell.Iso.idxIso _).map_top) _).trans
-      (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_id _ _) _))).trans ?_
+  refine (intChainsLof_congr (τ.face_cylinderGenerator_atZero_top hτ g hs) HEq.rfl).trans ?_
   refine (congrArg _ (τ.faceCoeff_cyl_atZero_top hτ g.idx hs z)).trans ?_
   refine (map_zsmul _ _ _).trans ?_
   exact congrArg₂ (· • ·) (by rw [g.dim_top])
     ((intChainsLof_faceAt_top (g.pushforward (triangulationCylinderι₀ τ hτ)) _ z).trans
-      (congrArg _ hι.symm))
+      (congrArg _ (orientationEquiv_triangulationCylinderι₀_iso_apply τ hτ g.idx ⊤ _ z).symm))
 
 /-- The face of the cylinder generator of a generator `g` of degree `n + 1` at the stratum
 `s × Δ¹` of the cylinder, for a stratum `s` of codimension one of the cell of `g`, is the cylinder
@@ -787,13 +780,9 @@ theorem intChainsLof_face_cylinderGenerator_interval {n : ℕ} (g : Y.Generator 
       (triangulationCylinder τ hτ).intChainsLof (τ.cylinderGenerator hτ (g.face s hs))
         ((τ.cell (Y.faceIdx g.idx s)).orientationCylinderInterval ⊤
           ((τ.cellIso (Y.faceIdx g.idx s)).orientationEquiv (PLCell.Iso.idxIso _).map_top
-            (Y.faceCoeff g.idx s hs z))) := by
-  refine (intChainsLof_eq_of_eq (τ.face_cylinderGenerator_interval hτ g s hs) _).trans
-    (congrArg _ ?_)
-  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr (eqToHom_refl _ _) _
-    (PLCell.Iso.idxIso _).map_top) _).trans
-      ((LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_id _ _) _).trans ?_)
-  exact τ.faceCoeff_cyl_interval hτ g.idx s hs z
+            (Y.faceCoeff g.idx s hs z))) :=
+  (intChainsLof_congr (τ.face_cylinderGenerator_interval hτ g s hs) HEq.rfl).trans
+    (congrArg _ (τ.faceCoeff_cyl_interval hτ g.idx s hs z))
 
 end Cylinder
 

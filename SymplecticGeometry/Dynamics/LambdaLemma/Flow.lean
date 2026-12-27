@@ -156,6 +156,16 @@ theorem FlowBoxEstimates.mono [NormedSpace ℝ Eᵤ] {S : ℝ≥0} {r' : ℝ}
     obtain ⟨k, m, ε, B, hk, hm, hmS, hkS, hF⟩ := hΦs.exists_boxEstimates s hs
     exact ⟨k, m, ε, B, hk, hm, hmS, hkS, hF.mono hr⟩
 
+/-- The conditions of `SymplecticGeometry.FlowBoxEstimates` depend only on the values of the
+time maps on the box. -/
+theorem FlowBoxEstimates.congr [NormedSpace ℝ Eᵤ] {S : ℝ≥0} {Ψ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ}
+    (hΦs : FlowBoxEstimates Φ r S)
+    (h : ∀ t, EqOn (Φ t) (Ψ t) (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)) :
+    FlowBoxEstimates Ψ r S where
+  exists_boxEstimates s hs := by
+    obtain ⟨k, m, ε, B, hk, hm, hmS, hkS, hF⟩ := hΦs.exists_boxEstimates s hs
+    exact ⟨k, m, ε, B, hk, hm, hmS, hkS, hF.congr (h s)⟩
+
 /-- Under `SymplecticGeometry.FlowConeEstimates`, the time-`v` maps, `0 < v ≤ 1`, keep the stable
 axis `y = 0` on the box. -/
 theorem FlowConeEstimates.snd_apply_eq_zero [NormedSpace ℝ Eᵤ] {S : ℝ≥0}
