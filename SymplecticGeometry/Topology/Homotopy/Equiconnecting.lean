@@ -46,9 +46,6 @@ The map pinched on finitely many pairwise disjoint closed sets is `w` patched on
 * `TauCeti.IsEquiconnecting.pinchFinset`: a map pinched at once on finitely many pairwise disjoint
   closed sets `K i`, towards a point `c i` on each, and
   `TauCeti.IsEquiconnecting.pinchFinset_homotopic`: it is homotopic to the map itself.
-* `TauCeti.LocallyEquiconnectedSpace.exists_homotopicRel`: a locally equiconnected space has an
-  open neighbourhood `W` of the diagonal such that `W`-close maps are homotopic relative to the
-  set where they agree.
 * `TauCeti.LocallyEquiconnectedSpace.exists_isEquiconnecting_of_dist_lt`: on a compact locally
   equiconnected space, an equiconnecting map whose domain contains the pairs of points that are
   `ε`-close in a metric read through a continuous injective map, for some `ε > 0`.
@@ -305,15 +302,6 @@ end IsEquiconnecting
 namespace LocallyEquiconnectedSpace
 
 variable [LocallyEquiconnectedSpace X]
-
-/-- **Close maps are homotopic.** A locally equiconnected space `X` has an open neighbourhood `W`
-of the diagonal of `X × X` such that any two continuous maps `f g : Y → X` with `(f y, g y) ∈ W`
-for every `y` are homotopic relative to the set where they agree. -/
-theorem exists_homotopicRel :
-    ∃ W : Set (X × X), IsOpen W ∧ diagonal X ⊆ W ∧ ∀ {Y : Type u} [TopologicalSpace Y]
-      (f g : C(Y, X)), (∀ y, (f y, g y) ∈ W) → f.HomotopicRel g {y | f y = g y} := by
-  obtain ⟨W, l, h⟩ := exists_isEquiconnecting (X := X)
-  exact ⟨W, h.isOpen, h.diagonal_subset, fun _ _ ↦ h.homotopicRel⟩
 
 /-- For a continuous injective map `e` of a compact locally equiconnected space `X` into a metric
 space, there are an equiconnecting map `l` of `X` on some `W` and an `ε > 0` such that `W`
