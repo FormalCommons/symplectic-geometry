@@ -279,7 +279,7 @@ private theorem cubePairHomologyClass_comp_discInv (e : ℂ ≃ₜ ℂ)
       ((v.comp e.onePointCongr.toContinuousMap).comp
         ((e.onePointCongr.symm.toContinuousMap.comp (discInv z hr)).comp
           (e.toContinuousMap.comp complexUnitSquare))) (Cube.boundary (Fin 2))) :
-    cubePairHomologyClass _ _ hb = -(sphericalClass v : _) := by
+    cubePairHomologyClass ℤ (Y := TopCat.of X) _ _ hb = -(sphericalClass v : _) := by
   set Φ := e.onePointCongr
   have hΦ : ∀ p : ℂ, Φ p = (e p : OnePoint ℂ) := fun p ↦ by
     simp only [Φ, Homeomorph.onePointCongr_apply, map_some]
@@ -300,7 +300,8 @@ private theorem cubePairHomologyClass_comp_discInv (e : ℂ ≃ₜ ℂ)
     rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
       Homeomorph.symm_apply_eq, hΦ, Homeomorph.apply_symm_apply] at hw
     exact discInv_ne_center z hr _ hw
-  rw [← singularHomologyMap_cubePairHomologyClass (v.comp Φ.toContinuousMap) hβ,
+  rw [← singularHomologyMap_cubePairHomologyClass ℤ (Y := TopCat.of (OnePoint ℂ))
+      (Z := TopCat.of X) (v.comp Φ.toContinuousMap) hβ,
     cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass hβ hz hβz,
     map_neg, ← sphericalClass_comp_of_homotopic_id v he,
     coe_sphericalClass_eq_mapFundamentalClass,
@@ -320,7 +321,7 @@ private theorem cubePairHomologyClass_eq_neg_aux (e : ℂ ≃ₜ ℂ)
     (h : ∀ v, e (complexUnitSquare v) ∉ closedBall z r → c v = c' v)
     (hb : EqOn c c' (Cube.boundary (Fin 2)))
     (hFF' : EqOn (c ∘ projUnitSquare ∘ e.symm) (c' ∘ projUnitSquare ∘ e.symm) (sphere z r)) :
-    cubePairHomologyClass c c' hb =
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' hb =
       -(sphericalClass (doubledDisc z hr (c ∘ projUnitSquare ∘ e.symm)
         (c' ∘ projUnitSquare ∘ e.symm)
         (c.continuous.comp (continuous_projUnitSquare.comp e.symm.continuous)).continuousOn
@@ -369,7 +370,7 @@ private theorem cubePairHomologyClass_eq_neg_aux (e : ℂ ≃ₜ ℂ)
     simp only [H, H', glueHomotopy_curry]
     rw [hsq₀, glue_of_lt z _ _ t (lt_dist_of_mem_boundary e hD hw),
       glue_of_lt z _ _ t (lt_dist_of_mem_boundary e hD hw)]
-  rw [cubePairHomologyClass_eq_of_homotopy H H' hbdry]
+  rw [cubePairHomologyClass_eq_of_homotopy ℤ H H' hbdry]
   exact cubePairHomologyClass_comp_discInv e he hr hD v _
 
 /-- **Two squares read through a rectangle that agree off a disc differ by minus the class of the
@@ -388,7 +389,7 @@ theorem cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc_complexRectangle
     (hff' : EqOn f f' (sphere z r))
     (hc : ∀ v, complexRectangle u L v ∈ closedBall z r → c v = f (complexRectangle u L v))
     (hc' : ∀ v, complexRectangle u L v ∈ closedBall z r → c' v = f' (complexRectangle u L v)) :
-    cubePairHomologyClass c c' (fun w hw ↦ h w fun h' ↦
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
         complexRectangle_ne_of_mem_boundary u hL (hD h') hw rfl) =
       -(sphericalClass (doubledDisc z hr f f' hf hf' hff') : _) := by
   set e := complexReStretch u hL.ne'
@@ -430,10 +431,10 @@ theorem cubePairHomologyClass_eq_sphericalClass_doubledDisc_complexRectangle
     (hff' : EqOn f f' (sphere z r))
     (hc : ∀ v, complexRectangle u L v ∈ closedBall z r → c v = f (complexRectangle u L v))
     (hc' : ∀ v, complexRectangle u L v ∈ closedBall z r → c' v = f' (complexRectangle u L v)) :
-    cubePairHomologyClass c c' (fun w hw ↦ h w fun h' ↦
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
         complexRectangle_ne_of_mem_boundary u hL (hD h') hw rfl) =
       (sphericalClass (doubledDisc z hr f' f hf' hf hff'.symm) : _) := by
-  refine neg_injective ((cubePairHomologyClass_swap _).symm.trans ?_)
+  refine neg_injective ((cubePairHomologyClass_swap ℤ _).symm.trans ?_)
   exact cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc_complexRectangle hL hr hD
     (fun v hv ↦ (h v hv).symm) hf' hf hff'.symm hc' hc
 
@@ -453,7 +454,7 @@ theorem cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc {c c' : Singular
     (hff' : EqOn f f' (sphere z r))
     (hc : ∀ v, complexUnitSquare v ∈ closedBall z r → c v = f (complexUnitSquare v))
     (hc' : ∀ v, complexUnitSquare v ∈ closedBall z r → c' v = f' (complexUnitSquare v)) :
-    cubePairHomologyClass c c' (fun w hw ↦ h w fun h' ↦
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
         complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem hD h') hw rfl) =
       -(sphericalClass (doubledDisc z hr f f' hf hf' hff') : _) := by
   rw [← complexRectangle_zero_one] at h hc hc'
@@ -474,7 +475,7 @@ theorem cubePairHomologyClass_eq_sphericalClass_doubledDisc {c c' : SingularCube
     (hff' : EqOn f f' (sphere z r))
     (hc : ∀ v, complexUnitSquare v ∈ closedBall z r → c v = f (complexUnitSquare v))
     (hc' : ∀ v, complexUnitSquare v ∈ closedBall z r → c' v = f' (complexUnitSquare v)) :
-    cubePairHomologyClass c c' (fun w hw ↦ h w fun h' ↦
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
         complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem hD h') hw rfl) =
       (sphericalClass (doubledDisc z hr f' f hf' hf hff'.symm) : _) := by
   rw [← complexRectangle_zero_one] at h hc hc'
@@ -516,7 +517,7 @@ private theorem cubePairHomologyClass_eq_sum_aux {u : ℂ} {L : ℝ} (hL : 0 < L
     (h : ∀ v, (∀ i ∈ s, complexRectangle u L v ∉ closedBall (z i) (r i)) → c v = c' v)
     (_ : ∀ i ∈ s, ∀ v, complexRectangle u L v ∈ closedBall (z i) (r i) →
       c v = f i (complexRectangle u L v)),
-    cubePairHomologyClass c c' (fun w hw ↦ h w fun i _ h' ↦
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun i _ h' ↦
         complexRectangle_ne_of_mem_boundary u hL (hD i h') hw rfl) =
       ∑ i ∈ s, (sphericalClass
         (doubledDisc (z i) (hr i) (f' i) (f i) (hf' i) (hf i) (hff' i).symm) : _) := by
@@ -551,7 +552,7 @@ private theorem cubePairHomologyClass_eq_sum_aux {u : ℂ} {L : ℝ} (hL : 0 < L
       (fun v hv ↦ (replaceOnDisc_of_notMem hv).symm) (hf j) (hf' j) (hff' j)
       (hc j (Finset.mem_insert_self j s)) fun v hv ↦ by rw [replaceOnDisc_of_mem hv, hc' j v hv]
     rw [Finset.sum_insert hj, AddMemClass.coe_add, ← hdisc, ← ih _ h₁ hc₁]
-    exact (cubePairHomologyClass_add_cubePairHomologyClass _ _).symm
+    exact (cubePairHomologyClass_add_cubePairHomologyClass ℤ _ _).symm
 
 /-- **Two squares read through a rectangle that agree off finitely many disjoint discs differ by
 the sum of the classes of the doubled discs.** Read `I²` as the rectangle `u + [0, L] × [0, 1]`
@@ -575,7 +576,7 @@ theorem cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle
       c v = f i (complexRectangle u L v))
     (hc' : ∀ i v, complexRectangle u L v ∈ closedBall (z i) (r i) →
       c' v = f' i (complexRectangle u L v)) :
-    cubePairHomologyClass c c' (fun w hw ↦ h w fun i h' ↦
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun i h' ↦
         complexRectangle_ne_of_mem_boundary u hL (hD i h') hw rfl) =
       (∑ i, sphericalClass
         (doubledDisc (z i) (hr i) (f' i) (f i) (hf' i) (hf i) (hff' i).symm) : _) := by
@@ -602,7 +603,7 @@ theorem cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc {ι : Type*} [Fi
     (hc : ∀ i v, complexUnitSquare v ∈ closedBall (z i) (r i) → c v = f i (complexUnitSquare v))
     (hc' : ∀ i v, complexUnitSquare v ∈ closedBall (z i) (r i) →
       c' v = f' i (complexUnitSquare v)) :
-    cubePairHomologyClass c c' (fun w hw ↦ h w fun i h' ↦
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun i h' ↦
         complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem (hD i) h') hw rfl) =
       (∑ i, sphericalClass
         (doubledDisc (z i) (hr i) (f' i) (f i) (hf' i) (hf i) (hff' i).symm) : _) := by
