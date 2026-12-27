@@ -29,7 +29,6 @@ import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedAbs
 import TauCeti.Analysis.Normed.Group.Basic
 import TauCeti.Analysis.Sobolev.Cylinder.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.SmoothCokernel
-import TauCeti.Geometry.Symplectic.Floer.AsymptoticOperator
 
 /-!
 # Admissible weights and the weighted realization of a thickened Floer trajectory
