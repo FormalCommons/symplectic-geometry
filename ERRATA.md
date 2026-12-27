@@ -3336,8 +3336,9 @@ Palais1960.
   standard model of a smoothed node, and regluings: the curve made from a
   fibre by moving its nodes along their branches, smoothing them in
   Möbius coordinates and moving its auxiliary marks is identified with a
-  nearby fibre, continuously in these parameters and smoothly in the
-  marks off the necks, which the source takes from the universal
+  nearby fibre, continuously in these parameters and, for fixed node
+  moves and gluing parameters `(σ, τ)`, smoothly in the marks and the
+  point off the nodes that stay, which the source takes from the universal
   property of the universal curve in its Appendix C, §C.1; the smoothness of
   `normalizationLift` off the flag points holds for every chart, by
   `SymplecticGeometry.CurveChart.contMDiffAt_normalizationLift`). `𝒞`
