@@ -296,10 +296,8 @@ theorem sobolevEvalL_eq_mapVariation (v : x.Variation)
     sobolevEvalL Φ 𝒜 κ p z (ζ, ξ, c, ė) = v.mapVariation ⟨_, hz⟩ := by
   obtain ⟨b, y⟩ := z
   by_cases hb : b ∈ range x.domain.cylinders
-  · rw [sobolevEvalL_apply_of_mem_range Φ 𝒜 κ p hb]
-    simp only [hζ, smul_smul, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_smul]
-    refine (((Φ _).isInvertible _).self_apply_inverse _).trans ?_
-    rw [Variation.cylinderVariation_def]
+  · rw [sobolevEvalL_apply_of_mem_range Φ 𝒜 κ p hb, ← CylinderFrame.weightedEvalL_apply,
+      (Φ _).weightedEvalL_eq_iff.2 (hζ _ _), Variation.cylinderVariation_def]
     -- The point of the cylinder with the coordinates of `y` is the class of `y`.
     obtain ⟨j, rfl⟩ := hb
     obtain ⟨q, hq⟩ := x.domain.exists_cylinderPoint_eq hz

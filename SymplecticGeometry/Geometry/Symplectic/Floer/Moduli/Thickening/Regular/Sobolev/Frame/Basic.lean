@@ -326,6 +326,15 @@ theorem contMDiff_totalSpace_mk_apply {v : ℝ × ℝ → F} (hv : ContDiff ℝ 
   (Φ.contMDiff_totalSpace_mk_toEquiv_apply.comp (contMDiff_id.prodMk hv.contMDiff)).congr
     fun z ↦ by rw [Function.comp_apply, toEquiv_apply, x.cylinderMap_apply, id_eq]
 
+/-- **A frame turns continuous coordinates into continuous vector fields.** For a continuous map
+`v : ℝ × ℝ → F`, the vector field `z ↦ Φ z (v z)` along the cylinder is continuous as a map into
+the tangent bundle. -/
+theorem continuous_totalSpace_mk_apply {v : ℝ × ℝ → F} (hv : Continuous v) :
+    Continuous
+      fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z (v z)⟩ : TangentBundle I M) :=
+  (Φ.contMDiff_totalSpace_mk_toEquiv_apply.continuous.comp (continuous_id.prodMk hv)).congr
+    fun z ↦ by rw [Function.comp_apply, toEquiv_apply, x.cylinderMap_apply, id_eq]
+
 /-- Along the line of fixed `t` through `z`, a frame applied to a fixed vector has differentiable
 coordinate readings in the trivialization of the tangent bundle at `x.u` of the point `z`. -/
 theorem differentiableAt_sectionCoord_fst (v : F) (z : ℝ × ℝ) :

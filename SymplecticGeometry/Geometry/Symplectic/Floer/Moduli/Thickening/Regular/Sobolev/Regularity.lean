@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.RegLocus
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Fredholm
 import SymplecticGeometry.Analysis.Sobolev.Strip.PeriodicDensity
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
@@ -34,6 +35,14 @@ reach smooth targets, with the surjectivity of the weighted Sobolev realization
   regular, then `x.sobolevL w Φ hf 𝒜 κ p` is onto.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.isRegularAt_of_surjective_sobolevL`: conversely,
   if `x.sobolevL w Φ hf 𝒜 κ p` is onto, then `x` is regular.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.isRegularAt_iff_surjective_sobolevL`: the two
+  directions together.
+* `SymplecticGeometry.Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`: the class of
+  a stable `x` lies in the regular locus exactly when its automorphism group is trivial and
+  `x.sobolevL w Φ hf 𝒜 κ r` is onto for some family `w` of unfoldings. It follows from the
+  equivalence and `SymplecticGeometry.Floer.thickenedModuli.mk_mem_regLocus_iff`, as
+  `SymplecticGeometry.StableMap.mk_mem_regLocus_iff_surjective_sobolevL`
+  (`StableMap/Sobolev/Thickening`) does for stable maps.
 
 The range of `sobolevL` is closed, since `sobolevL` is Fredholm
 (`SymplecticGeometry.Floer.ThickenedTrajectory.isFredholm_sobolevL`). Take on each cylinder `i` a
@@ -78,7 +87,8 @@ for stable maps.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], proof of Lemma 9.2.9.
+  pseudo-holomorphic curves*][Pardon2016], proof of Lemma 9.2.9, and the paragraph after
+  Definition 10.3.2 (the regular locus of the thickened moduli spaces of Floer trajectories).
 -/
 
 public section
@@ -199,9 +209,8 @@ theorem surjective_sobolevL_of_isRegularAt {δ : ℝ} (hκ : IsAdmissibleWeight 
     refine ⟨_, Prod.ext (funext fun i ↦ Lp.ext ((h₁ i).trans ?_))
       (funext fun a ↦ Subtype.ext ((h₂ a).trans (hy₂ a).symm))⟩
     refine (EventuallyEq.of_eq (funext fun z ↦ ?_)).trans (hg i).symm
-    rw [hv₁, (Φ i).inverse_apply, ← CylinderFrame.toEquiv_apply,
-      ContinuousLinearEquiv.symm_apply_apply, smul_smul, ← Real.exp_add, add_neg_cancel,
-      Real.exp_zero, one_smul]
+    rw [hv₁, ((Φ i).isInvertible z).inverse_apply_self, Real.exp_neg,
+      smul_inv_smul₀ (Real.exp_ne_zero _)]
   rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hclosed
   exact range_eq_univ.1 (hclosed.dense_iff.1 (hdense.mono hsub))
 
@@ -236,7 +245,7 @@ private theorem cylinderLinearization_eq_of_sobolevL_fst_ae_eq {δ : ℝ}
   have hD := CylinderSobolev.eq_zero_of_ae_eq_zero
     (ξ := fun z ↦ ((Φ i).toEquiv z).symm (x.cylinderLinearization w v i z) -
       ((Φ i).toEquiv z).symm (η z))
-    (((Φ i).continuous_toEquiv_symm_cylinderLinearization v w).sub
+    (((Φ i).continuous_toEquiv_symm_cylinderLinearization w v).sub
       ((Φ i).continuous_toEquiv_symm_apply hηs.continuous))
     (fun s t ↦ by
       rw [(Φ i).toEquiv_symm_cylinderLinearization_add_one, (Φ i).toEquiv_add_one, hηper (s, t)])
@@ -375,16 +384,71 @@ theorem isRegularAt_of_surjective_sobolevL {δ : ℝ} (hκ : IsAdmissibleWeight 
   refine ⟨v, fun i z ↦ ?_, fun a y ↦ ?_⟩
   · exact cylinderLinearization_eq_of_sobolevL_fst_ae_eq w hf 𝒜 hκ hp u v hQ i
       (funext fun z ↦ by
-        rw [Variation.cylinderVariation_def, hvV, hVcyl, CylinderFrame.weightedEvalL_apply,
-          (Φ i).inverse_apply, ← CylinderFrame.toEquiv_apply,
-          ContinuousLinearEquiv.symm_apply_apply, smul_smul, ← Real.exp_add, add_neg_cancel,
-          Real.exp_zero, one_smul])
+        rw [Variation.cylinderVariation_def, hvV, hVcyl, (Φ i).exp_smul_inverse_weightedEvalL])
       (hηs i) (hηper i) (hu₁ i) z
   · exact sphereLinearization_eq_of_sobolevL_snd_eq w hf 𝒜 u v hQ a
       (fun y ↦ by rw [← hVsph, ← hvV, Variation.mapVariation_apply, StableMap.variation_apply])
       _ (hDξ a) y
 
+/-- **Regularity is the surjectivity of the weighted realization.** For an admissible weight `κ`
+of rate `δ` and `2 < p < ∞`, the thickened trajectory `x` is regular for the unfoldings `w`
+exactly when its weighted Sobolev realization `x.sobolevL w Φ hf 𝒜 κ p` is surjective.
+
+This is the equivalence in Pardon's proof of Lemma 9.2.9, for Floer trajectories with the weight
+`e^{κ}` on the cylinders, as `StableMap.LinearizationSplitting.isRegularAt_iff_surjective_sobolevL`
+is for stable maps. -/
+theorem isRegularAt_iff_surjective_sobolevL {δ : ℝ} (hκ : IsAdmissibleWeight Φ κ δ)
+    (hp : p ≠ ⊤) : x.IsRegularAt w ↔ Function.Surjective (sobolevL w Φ hf 𝒜 κ p) :=
+  ⟨surjective_sobolevL_of_isRegularAt w hf 𝒜 hκ hp,
+    isRegularAt_of_surjective_sobolevL w hf 𝒜 hκ hp⟩
+
 end ThickenedTrajectory
+
+namespace thickenedModuli
+
+open ThickenedTrajectory
+
+variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
+  {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
+  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
+  (x : ThickenedTrajectory σ p q β h 𝔰 A)
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+
+open scoped ContDiff ENNReal Manifold TauCeti.ComplexManifold VectorBundle.ComplexToReal
+
+variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+  [Fact (Module.finrank ℝ E = 2 * Module.finrank ℂ G)]
+  {Φ : ∀ i, x.CylinderFrame i F}
+  {f : ∀ _ : {a : x.domain.V // a ∉ range x.domain.cylinders}, C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯}
+  (hf : ∀ a y, f a y = x.u (x.domain.spherePoint a.property y))
+  (𝒜 : ∀ a, FiniteBundleAtlas ℂ (OnePoint ℂ) G
+    ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
+        (f a)).Fiber)
+  {κ : ℝ → ℝ} {r : ℝ≥0∞} [Fact (1 ≤ r)] [Fact (2 < r)]
+
+/-- **The regular locus is the weighted Sobolev surjectivity condition.** Let `x` be a stable
+thickened trajectory, `Φ` frames along its cylinders, `f a` smooth maps that agree with `x.u` on
+the spheres (`hf`), `𝒜 a` finite bundle atlases of the pulled back bundles along the `f a`, `κ`
+an admissible weight of rate `δ` and `2 < r < ∞`. The class of `x` is in the regular locus
+exactly when the automorphism group of `x` is trivial and, for some family `w` of unfoldings of
+the charts at the points `x.b α`, the weighted Sobolev realization `x.sobolevL w Φ hf 𝒜 κ r`,
+from weighted `W^{1,r}` to weighted `L^r` on the cylinders, is surjective. This is the condition
+of [Pardon2016], the paragraph after Definition 10.3.2, in order one with an exponent `r > 2`,
+where Pardon uses weighted `W^{k,2}`. -/
+theorem mk_mem_regLocus_iff_surjective_sobolevL (hx : x.IsStable) {δ : ℝ}
+    (hκ : IsAdmissibleWeight Φ κ δ) (hr : r ≠ ⊤) :
+    CategoryTheory.ObjectProperty.IsoClasses.mk x hx ∈ regLocus σ p q β h 𝔰 A ↔
+      Subsingleton (CategoryTheory.Aut x) ∧
+        ∃ w : ∀ α : A, α.val.2.chart.Unfolding (x.b α),
+          Function.Surjective (sobolevL w Φ hf 𝒜 κ r) := by
+  rw [mk_mem_regLocus_iff]
+  exact and_congr_right fun _ ↦ exists_congr fun w ↦
+    isRegularAt_iff_surjective_sobolevL w hf 𝒜 hκ hr
+
+end thickenedModuli
 
 end Floer
 
