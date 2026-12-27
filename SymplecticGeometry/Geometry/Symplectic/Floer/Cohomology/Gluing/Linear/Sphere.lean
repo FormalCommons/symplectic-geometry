@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Realization
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SphereChernNumber

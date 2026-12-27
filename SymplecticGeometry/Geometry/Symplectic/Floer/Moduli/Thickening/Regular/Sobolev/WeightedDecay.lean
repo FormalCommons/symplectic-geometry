@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
 public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.PointwiseBound
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Window
