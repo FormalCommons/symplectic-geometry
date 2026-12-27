@@ -19,6 +19,7 @@ import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
 import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.Flow.Velocity
 
 /-!
 # The stable set of a critical point in the lower level of a cobordism
@@ -740,9 +741,8 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
         ((isOpen_extChartAt_source p).mem_nhds (hzeq ▸ hLW (hus u).le).2)).mdifferentiableAt
         one_ne_zero
     have hw : mvfderiv 𝓘(ℝ, E) h (σ u) (X (σ u)) ≠ 0 := by
-      have hcurve := hW.hasDerivAt_comp_flow (g := h) (t := 0) (by rwa [Flow.map_zero_apply])
-      rw [Flow.map_zero_apply] at hcurve
-      exact hd.unique hcurve ▸ hd0.ne
+      exact hd.unique (Flow.hasDerivAt_comp_zero_of_isMIntegralCurve
+        (hW.isMIntegralCurve_flow (σ u)) hhd) ▸ hd0.ne
     rintro ⟨v, hv⟩
     exact hw (hv ▸ TauCeti.mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const (K := 𝓘(ℝ))
       (.of_forall hc) v)
