@@ -7,9 +7,9 @@ module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.ImInnerCorrection
 public import SymplecticGeometry.LinearAlgebra.Symplectic.TameUnitaryNormalization
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 public import TauCeti.Geometry.Symplectic.SymplecticTransport
+import TauCeti.Analysis.Normed.Module.ContinuousInverse
 
 /-!
 # The symplectic frame of a complex frame of a tame structure
@@ -56,7 +56,8 @@ proofs that it takes as arguments are propositions.
 * `TauCeti.SymplecticForm.continuousWithinAt_symplecticNormalization`, with its `ContinuousOn`
   and `Continuous` forms: on a finite-dimensional real normed space, `Ψ` depends continuously on
   `(ω, Φ)`. The structure `J` needs no hypothesis: `Φ` determines it, and inverting a
-  continuous linear isomorphism is continuous (`contDiffAt_map_inverse`). It combines the
+  continuous linear isomorphism is continuous
+  (`ContinuousWithinAt.continuousLinearEquiv_symm`). It combines the
   continuity of the unitary normalization
   (`TauCeti.SymplecticForm.continuousWithinAt_unitaryNormalization`), hence of the form `σ`
   (`TauCeti.SymplecticForm.continuousWithinAt_unitaryNormalizationForm`), with that of the
@@ -269,16 +270,11 @@ theorem continuousWithinAt_symplecticNormalization
     (hΦc : ContinuousWithinAt (fun x ↦ (Φ x : F →L[ℝ] V)) s x₀) (hx₀ : x₀ ∈ s) :
     ContinuousWithinAt
       (fun x ↦ ((hτ x).symplecticNormalization e (Φ x) (hΦ x) : F →L[ℝ] V)) s x₀ := by
-  -- `J x = Φ x ∘ (i • ·) ∘ (Φ x)⁻¹`, and inversion is continuous at the invertible map `Φ x₀`.
-  have hinv₀ : ContinuousAt ContinuousLinearMap.inverse (Φ x₀ : F →L[ℝ] V) :=
-    (contDiffAt_map_inverse (n := 0) (Φ x₀)).continuousAt
-  have hinv : ContinuousWithinAt (fun x ↦ ((Φ x).symm : V →L[ℝ] F)) s x₀ :=
-    (hinv₀.comp_continuousWithinAt (f := fun x ↦ (Φ x : F →L[ℝ] V)) hΦc).congr
-      (fun x _ ↦ (ContinuousLinearMap.inverse_equiv (Φ x)).symm)
-      (ContinuousLinearMap.inverse_equiv (Φ x₀)).symm
+  -- `J x = Φ x ∘ (i • ·) ∘ (Φ x)⁻¹`, and `x ↦ (Φ x)⁻¹` is continuous within `s` at `x₀`
+  -- (`ContinuousWithinAt.continuousLinearEquiv_symm`).
   have hJ : ContinuousWithinAt (fun x ↦ (J x).toLinearMap.toContinuousLinearMap) s x₀ := by
-    refine (hΦc.clm_comp ((continuousWithinAt_const
-      (b := I • ContinuousLinearMap.id ℝ F)).clm_comp hinv)).congr (fun x _ ↦ ?_) ?_ <;>
+    refine (hΦc.clm_comp ((continuousWithinAt_const (b := I • ContinuousLinearMap.id ℝ F)).clm_comp
+      hΦc.continuousLinearEquiv_symm)).congr (fun x _ ↦ ?_) ?_ <;>
     · ext v
       simp [hΦ]
   have hσ := continuousWithinAt_unitaryNormalizationForm hτ e hω hJ hΦc (Φ x₀).injective (hΦ x₀)
