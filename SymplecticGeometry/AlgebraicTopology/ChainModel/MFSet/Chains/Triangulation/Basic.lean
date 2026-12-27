@@ -442,7 +442,7 @@ theorem orientationEquiv_faceIso_comp_inv_cellIso (i : Y.ι) (s : (Y.cell i).Idx
         (PLCell.Iso.idxIso _).map_top (((τ.cell i).faceOrientationEquiv s ⊤).symm w) =
       (Y.faceIso i s).orientationEquiv (PLCell.Iso.idxIso _).map_top
         (((Y.cell i).faceOrientationEquiv s ⊤).symm
-          ((inv (τ.cellIso i)).orientationEquiv (τ.idxIso_inv_cellIso i s) w)) := by
+          ((inv (τ.cellIso i)).orientationEquiv (τ.inv_cellIso_idxIso_apply i s) w)) := by
   have he : τ.faceIso i s ≫ inv (τ.cellIso (Y.faceIdx i s)) =
       (τ.plTriangulation i).toPLCellFaceIso s ≫ Y.faceIso i s := by
     rw [τ.faceIso_def, Category.assoc, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
@@ -451,7 +451,7 @@ theorem orientationEquiv_faceIso_comp_inv_cellIso (i : Y.ι) (s : (Y.cell i).Idx
       (PLCell.Iso.idxIso _).map_top, LinearEquiv.trans_apply]
   refine congrArg _ ((LinearEquiv.eq_symm_apply _).mpr ?_)
   refine (faceOrientationEquiv_orientationEquiv_of_val (inv (τ.cellIso i))
-    (τ.idxIso_inv_cellIso i s) _ (fun x => by
+    (τ.inv_cellIso_idxIso_apply i s) _ (fun x => by
       rw [PLCell.PLTriangulation.toPLCellFaceIso_apply_coe]
       exact (PLCell.PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation i) x.val).symm)
     _).trans ?_
@@ -476,7 +476,7 @@ theorem orientationEquiv_faceIso_incidence (i : Y.ι) (s : (Y.cell i).Idx)
     PLCell.Iso.orientationEquiv_comp _ _ (PLCell.Iso.idxIso _).map_top
       (PLCell.Iso.idxIso _).map_top,
     LinearEquiv.trans_apply, τ.orientationEquiv_faceIso_comp_inv_cellIso,
-    PLCell.Iso.orientationEquiv_incidence _ (τ.idxIso_inv_cellIso i s)
+    PLCell.Iso.orientationEquiv_incidence _ (τ.inv_cellIso_idxIso_apply i s)
       (PLCell.Iso.idxIso _).map_top hsl hs' hsl hs,
     PLCell.Iso.orientationEquiv_inv _ (PLCell.Iso.idxIso _).map_top, LinearEquiv.symm_apply_apply]
 

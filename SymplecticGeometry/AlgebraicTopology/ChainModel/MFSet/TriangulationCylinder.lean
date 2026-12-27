@@ -216,7 +216,7 @@ private theorem faceIso_cyl_atZero_idxIso (i : Y.ι) (s : (τ.cell i).Idx)
     (faceIso τ (cyl i) (atZero s)).idxIso t =
       (τ.faceIso i s).idxIso (((τ.cell i).cylinderFaceAtZeroIso s).idxIso t) := by
   rw [faceIso, comp_idxIso, comp_idxIso, OrderIso.trans_apply, OrderIso.trans_apply,
-    PLTriangulation.idxIso_inv_isoToPLCell]
+    PLTriangulation.inv_isoToPLCell_idxIso]
   rfl
 
 /-- The map of strata of the face identification at `s × Δ¹` of the cylinder of `i` is that of
