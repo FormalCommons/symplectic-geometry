@@ -207,8 +207,7 @@ theorem toFinsetFinsupp_subdivisionRetriangulation_fundamentalChain (n : ℕ) :
       rw [toFinsetFinsupp_fundamentalChain_apply_of_convexHull_subset r simplex_dim_top _ ht.1
         ht.2 hσ hσc (convexHull_simplexFlag_subset π)]
       have hu : ⇑((Finset.univ : Finset (ULift.{u} (Fin (m + 2)))).orderEmbOfFin hσc) =
-          ULift.up := (Finset.orderEmbOfFin_unique hσc (fun _ => Finset.mem_univ _)
-            fun _ _ h => ULift.down_lt.mp h).symm
+          ULift.up := funext (Finset.orderEmbOfFin_univ_ulift hσc)
       rw [toFinsetFinsupp_stdSimplexOrientation_simplex, coe_top_simplex, Finsupp.single_eq_same,
         one_mul, hu, simplexSign_simplexFlag]
     · rw [sum_apply, Finset.sum_eq_zero fun π _ =>

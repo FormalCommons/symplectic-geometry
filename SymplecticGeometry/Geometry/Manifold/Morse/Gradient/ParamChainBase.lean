@@ -205,8 +205,7 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       ∀ c ∈ D.paramChains Γ (Icc 0 (Real.exp (-T))) 1, (D.B 0).readStable (c.2.2 0).1 ∈ S →
         ∃ q ∈ paramCube (Icc 0 (Real.exp (-T))) S (D.r 0), P q = c := by
   obtain ⟨T, hT, F, h, w, hFc, -, hF, hw0, hh0, hsurj, hh⟩ :=
-    D.exists_continuousOn_mem_boxPieces_univ hread hΦb hΦc hΦs.flowBoxEstimates
-      hΦs.slabBoxEstimates hΦs.κ_lt_one hΦs.one_lt_θ hΦs.add_mul_le hΦs.mul_add_le hρ₀ hρ₀r
+    D.exists_continuousOn_mem_boxPieces_univ hread hΦb hΦc hΦs hρ₀ hρ₀r
       (A := S) (γ' := fun y _ ↦ y) (fun _ _ ↦ (LipschitzWith.const' _).lipschitzOnWith)
       (fun _ hy _ _ ↦ hSr hy) (fun _ _ ↦ continuousOn_id)
   set a := Real.exp (-T)

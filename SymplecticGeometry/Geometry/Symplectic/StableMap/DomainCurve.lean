@@ -618,8 +618,7 @@ smooth locus of the family exactly when `z` is not a flag point. -/
 theorem fibreHomeomorph_mk_mem_smoothLocus_iff (b : c.B) (z : Σ i, (c.fibre b).X i) :
     (c.fibreHomeomorph b (Quotient.mk _ z) : c.X) ∈ c.family.smoothLocus ↔
       z ∉ flagPointSet (c.fibre b).data := by
-  rw [← c.fibreHomeomorph_mk_mem_nodes_iff, NodalCurveFamily.nodes_def, Set.mem_compl_iff,
-    not_not]
+  rw [← c.fibreHomeomorph_mk_mem_nodes_iff, NodalCurveFamily.nodes_def, Set.notMem_compl_iff]
 
 /-- **The nodes of a fibre are the nodes of the flags.** For `b₀ : c.B` and an enumeration
 `e : Fin k ≃ (c.fibre b₀).Flag` of the flags of the curve over `b₀`, the map sending `j` to the

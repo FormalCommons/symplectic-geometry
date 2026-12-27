@@ -1029,9 +1029,10 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
     solutions `Σ v, LoopCappedOrbit R (σ.vertexH v) c` at the punctures
     whose solutions are the orbits there, with `q` at the first and `p` at
     the last, and the capping at the end of each cylinder the one at its
-    start followed by `PreTrajectory.cylinderClass` of the cylinder, with
-    the classes of the attached spheres added. It is unique, and the cut pairs of `𝔰` are among its
-    capped orbits;
+    start followed by `PreTrajectory.cylinderClass` of the cylinder,
+    translated by minus the spherical classes of the attached spheres
+    (`Capping.val_vsub_trans_cylinderClass`). It is unique, and the cut
+    pairs of `𝔰` are among its capped orbits;
   - for each `α`, punctures `start α < stop α` in
     `Fin (domain.length + 2)` at which the capped orbits of the capping take
     the two ends of the place of `α` (read through `trajectoryTriple`). Then

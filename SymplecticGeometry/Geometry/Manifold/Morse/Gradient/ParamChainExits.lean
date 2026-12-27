@@ -1053,7 +1053,7 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
     fun τ hτ p hp v hv ↦ (hcov τ ⟨hτ.1, hτ.2.trans (min_le_right _ _)⟩ p hp v hv).imp
       fun _ ⟨hs, u, hu, h⟩ ↦ ⟨closedBall_subset_closedBall (min_le_right _ _) hs, u,
         closedBall_subset_closedBall (min_le_right _ _) hu, h⟩,
-    fun {S₁ κ θ ε L} hLS ⟨hκ, hθ, hθS, hS, hΦs, hΦ₁⟩ ↦ ?_⟩
+    fun {S₁ κ θ ε L} hLS hΦs ↦ ?_⟩
   -- Box `k + 1` gets the entrance radius `ρ₂`, the radius `r'` and the time `T`, which the chains
   -- through `k + 1` boxes do not see.
   set D' := D.updateBox (k + 1) ρ₂ r' T
@@ -1061,7 +1061,7 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
   have hr : D'.r (k + 1) = r' := D.r_updateBox_self _ _ _ _
   have hrk : D'.r k = D.r k := D.r_updateBox_of_ne (by omega) _ _ _
   have hT : D'.T (k + 1) = T := D.T_updateBox_self _ _ _ _
-  simp only [← hr] at hread' hΦ' hΦc' hΦs hΦ₁ hρ₂ hball ⊢
+  simp only [← hr] at hread' hΦ' hΦc' hΦs hρ₂ hball ⊢
   simp only [← hrk] at hPc hPh ⊢
   simp only [← hrk, ← hT] at hν
   obtain ⟨hγL, hγr, hγc⟩ := hball _ (le_min_iff.1 hρ₂.2).1
@@ -1069,7 +1069,7 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
   -- The pieces of box `k + 1` along these discs, with free exit.
   obtain ⟨T₁, hT₁, F₁, h₁, w₁, hF₁c, hw₁c, hF₁, -, -, -, hh₁⟩ :=
     D'.exists_continuousOn_mem_boxPieces_univ (j := k + 1) hread' hΦ' hΦc'
-      hΦs hΦ₁ hκ hθ hθS hS (hρ₂.1.trans_eq hD.symm) (hD.le.trans (le_min_iff.1 hρ₂.2).2)
+      hΦs (hρ₂.1.trans_eq hD.symm) (hD.le.trans (le_min_iff.1 hρ₂.2).2)
       (A := Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') (γ' := fun q ↦ Γ' q.1 q.2.1 q.2.2)
       (fun q hq ↦ (hγL q hq).weaken hLS) (fun q hq ↦ (hγr q hq).mono_right
         (sdiff_subset.trans ball_subset_closedBall))
