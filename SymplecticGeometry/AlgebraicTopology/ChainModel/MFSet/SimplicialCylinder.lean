@@ -78,14 +78,10 @@ theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_atOne (n : sim
     (triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation).faceIso
         (cyl n) (atOne σ : (simplex.{u} n.down).CylinderIdx) =
       cylinderFaceAtOneSimplexIso σ := by
-  refine (triangulationCylinder_faceIso_cyl_atOne simplicialTriangulation
-    isOrdered_simplicialTriangulation n σ).trans ?_
-  rw [cylinderFaceAtOneSimplexIso_def]
-  refine congrArg (cylinderFaceAtOneIso σ ≫ ·) ((@stdSimplexIsoSimplex_def _ _ _ _
-    (AbstractSimplicialComplex.instNonemptyCoeSortFace _ σ) _).trans ?_)
-  -- Two order isomorphisms from `ULift (Fin _)` onto the vertices of `σ` agree.
-  congr 2
-  exact Subsingleton.elim _ _
+  -- Both sides are `cylinderFaceAtOneIso σ ≫ stdSimplexIsoSimplex _`, for two proofs of the same
+  -- count of the vertices of `σ`.
+  exact (triangulationCylinder_faceIso_cyl_atOne simplicialTriangulation
+    isOrdered_simplicialTriangulation n σ).trans (cylinderFaceAtOneSimplexIso_def σ).symm
 
 /-- In the cylinder MF-set of the standard triangulation of the standard simplices, the face of
 the cylinder on the standard `n`-simplex at `V × Δ¹` is identified with the cylinder on the
