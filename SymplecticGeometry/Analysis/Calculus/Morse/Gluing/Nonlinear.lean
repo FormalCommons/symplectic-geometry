@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
-import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 import SymplecticGeometry.Topology.EMetricSpace.Lipschitz
 import Mathlib.Analysis.Normed.Module.FiniteDimension
@@ -455,7 +454,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
   have hTA : Ici T ×ˢ A ⊆ Ici 0 ×ˢ A := prod_mono (Ici_subset_Ici.2 (le_max_right _ _)) le_rfl
   have hVc : ContinuousOn V (Ici T ×ˢ A) :=
     continuousOn_of_forall_flow_mem_box_and_flow_mem_graph hΦ hΦc
-      hΦe.flowBoxEstimates.flowConeEstimates hSS' hρ₀r hg hgr hh hgc hhc hTA hV
+      hΦe.flowConeEstimates hSS' hρ₀r hg hgr hh hgc hhc hTA hV
   let G : ℝ × P → (Eₛ × Eᵤ) × (Eₛ × Eᵤ) := fun q ↦
     ((g q.2 (V q), V q), Φ q.1 (g q.2 (V q), V q))
   have hGc : ContinuousOn G (Ici T ×ˢ A) := by
@@ -478,8 +477,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
     (hg0.prodMk continuousOn_const).prodMk (continuousOn_const.prodMk hh0)
   refine ⟨T, le_max_right _ _, _, hGc.ite_neg_log hbk fun p hp ↦
     tendsto_atTop_of_forall_flow_mem_box_and_flow_mem_graph hΦ
-      hΦe.slabBoxEstimates.toBoxEstimates hΦe.κ_lt_one hΦe.one_lt_θ
-      (add_le_of_add_mul_one_add_le hΦe.add_mul_le) hρ₀r hg hgr hh
+      hΦe.boxEstimates hΦe.κ_lt_one hΦe.one_lt_θ hΦe.add_le hρ₀r hg hgr hh
       hg0 hh0 hV hp,
     fun τ hτ p hp ↦ ?_, fun p _ ↦ by simp⟩
   obtain ⟨hw, hseg, z, hz, heq⟩ := hV (-Real.log τ, p)
@@ -647,7 +645,7 @@ private theorem exists_image_eq_closure_biUnion_boxGluingPairs [FiniteDimensiona
         ⟨Real.exp_pos _, Real.exp_le_exp.2 (neg_le_neg ht)⟩
       obtain ⟨_, rfl, w', hw', hseg', z', hz', heq', hF⟩ := mem_boxGluingPairs.1 (hs _ hτ p hp)
       rw [Real.log_exp, neg_neg] at hseg' heq'
-      obtain rfl := eq_of_flow_eq_of_flow_eq hΦ hΦe.flowBoxEstimates.flowConeEstimates hSS'
+      obtain rfl := eq_of_flow_eq_of_flow_eq hΦ hΦe.flowConeEstimates hSS'
         (closedBall_subset_closedBall hρ₀r) (hg p hp) (hgr p hp) (hh p hp)
         ((hT₀.trans hT).trans ht) hw' hw hseg' hseg hz' hz heq' heq
       obtain rfl : z' = z := congrArg Prod.fst (heq'.symm.trans heq)
@@ -743,7 +741,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
   have hz0 : (0 : Eₛ) ∈ closedBall 0 ρ₀' := mem_closedBall_self hρ₀'.le
   have hlog : ∀ τ ∈ Ioc 0 (Real.exp (-T)), 0 ≤ -Real.log τ := fun τ hτ ↦
     hT0.trans (Real.le_neg_log_of_le_exp_neg hτ.1 hτ.2)
-  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := add_le_of_add_mul_one_add_le hΦe.add_mul_le
+  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := hΦe.add_le
   -- Two glued pairs that are equal come from the same parameter, by `hinj`, and then from the
   -- same transit time.
   have hgg : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ τ' ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ p' ∈ A,
@@ -757,7 +755,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
     obtain ⟨⟨hgw, rfl⟩, rfl, hhz⟩ := hFq'
     have hpp := hinj p hp p' hp' w hw z hz hgw hhz
     subst hpp
-    have ht := eq_of_mem_boxGluingPairs_singleton hΦ hΦe.slabBoxEstimates.toBoxEstimates
+    have ht := eq_of_mem_boxGluingPairs_singleton hΦ hΦe.boxEstimates
       hΦe.κ_lt_one hΦe.one_lt_θ hmε hρ₀r (hgr p hp) (hh0 p hp) (hlog τ hτ) (hlog τ' hτ')
       (hs τ hτ p hp) (hFq ▸ hs τ' hτ' p hp)
     rw [Real.log_injOn_pos hτ.1 hτ'.1 (neg_inj.1 ht)]
@@ -769,10 +767,10 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
       obtain rfl := hinj p hp p' hp' 0 hw0 0 hz0 hFq.1.1 hFq.2.2
       rfl
     · exact absurd (hFq.symm.trans (hF0 p hp)) (ne_of_mem_boxGluingPairs hΦ
-        hΦe.flowBoxEstimates.flowConeEstimates hρ₀r (singleton_subset_iff.2 (hlog τ' ⟨hτ0', hτ'.2⟩))
+        hΦe.flowConeEstimates hρ₀r (singleton_subset_iff.2 (hlog τ' ⟨hτ0', hτ'.2⟩))
         (hgr p' hp') (hh0 p' hp') (hs τ' ⟨hτ0', hτ'.2⟩ p' hp') _ _)
     · exact absurd (hFq.trans (hF0 p' hp')) (ne_of_mem_boxGluingPairs hΦ
-        hΦe.flowBoxEstimates.flowConeEstimates hρ₀r (singleton_subset_iff.2 (hlog τ ⟨hτ0, hτ.2⟩))
+        hΦe.flowConeEstimates hρ₀r (singleton_subset_iff.2 (hlog τ ⟨hτ0, hτ.2⟩))
         (hgr p hp) (hh0 p hp) (hs τ ⟨hτ0, hτ.2⟩ p hp) _ _)
     · exact hgg τ ⟨hτ0, hτ.2⟩ τ' ⟨hτ0', hτ'.2⟩ p hp p' hp' hFq
   -- `F` is a homeomorphism from `D` onto the closure of `F '' D`, which is `K` since `F '' D = K`.

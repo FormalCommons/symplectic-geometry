@@ -129,8 +129,8 @@ their constants (`SymplecticGeometry.FlowSlabEstimates`).
 
 Let `0 < ρ₀ ≤ δ` and `0 < ρ₀'`, let `Q` be a compact set of a topological space, and for `p ∈ Q`
 let `γ p` be an `L`-Lipschitz map on the ball of radius `ρ₀` of `Eᵤ` and `η p` an `S'`-Lipschitz
-map on the ball of radius `ρ₀'` of `Eₛ`, both with values in the ball of radius `δ` and
-continuous in `p` at each point: the entrance disc `{(γ p w, w)}` and the exit disc
+map on the ball of radius `ρ₀'` of `Eₛ`, both with values in the ball of radius `δ`, with
+`γ p 0` and `η p 0` continuous in `p`: the entrance disc `{(γ p w, w)}` and the exit disc
 `{(z, η p z)}`. Let `a` and `a'` be levels such that, for every `p ∈ Q`, the ends
 `B.read (γ p 0, 0)` and `B.read (0, η p 0)` of the broken pair are not critical points of `f` and
 their orbits meet the level `{f = a}` and the level `{f = a'}` respectively, and write
@@ -156,10 +156,10 @@ theorem eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPair
         (η : X → B.stable → B.unstable), IsCompact Q →
         (∀ p ∈ Q, LipschitzOnWith L (γ p) (closedBall 0 ρ₀)) →
         (∀ p ∈ Q, MapsTo (γ p) (closedBall 0 ρ₀) (closedBall 0 δ)) →
-        (∀ w ∈ closedBall (0 : B.unstable) ρ₀, ContinuousOn (fun p ↦ γ p w) Q) →
+        ContinuousOn (fun p ↦ γ p 0) Q →
         (∀ p ∈ Q, LipschitzOnWith S' (η p) (closedBall 0 ρ₀')) →
         (∀ p ∈ Q, MapsTo (η p) (closedBall 0 ρ₀') (closedBall 0 δ)) →
-        (∀ z ∈ closedBall (0 : B.stable) ρ₀', ContinuousOn (fun p ↦ η p z) Q) →
+        ContinuousOn (fun p ↦ η p 0) Q →
         ∀ a a' : ℝ,
         (∀ p ∈ Q, B.read (γ p 0, 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
           ∃ u, f (negGradientFlow g hf u (B.read (γ p 0, 0))) = a) →
@@ -189,7 +189,7 @@ theorem eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPair
   have h0ρ₀ : (0 : B.unstable) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le
   have h0ρ₀' : (0 : B.stable) ∈ closedBall 0 ρ₀' := mem_closedBall_self hρ₀'.le
   obtain ⟨C, ρ, hρ, hC⟩ := B.exists_forall_lipschitzOnWith_levelCrossingTimes
-    a a' X Q (γ · 0) (η · 0) hQ (hγc 0 h0ρ₀) (hηc 0 h0ρ₀')
+    a a' X Q (γ · 0) (η · 0) hQ hγc hηc
     (fun p hp ↦ B.addL_zero_right_mem_target hδt (mem_closedBall_zero_iff.1 (hγr p hp h0ρ₀)))
     (fun p hp ↦ B.addL_zero_left_mem_target hδt (mem_closedBall_zero_iff.1 (hηr p hp h0ρ₀')))
     hin hout

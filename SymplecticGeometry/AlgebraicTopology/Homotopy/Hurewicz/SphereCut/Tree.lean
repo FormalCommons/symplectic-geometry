@@ -41,8 +41,8 @@ classes of the descendants of `i`: the step for one level writes it as `spherica
 the classes of the disc pieces about the points `a i + κ i * ζ j` of the children, which are the
 disc pieces of the children at their own annuli, and a sum over the descendants of `i` splits
 child by child (`SymplecticGeometry.sum_isAncestor_eq_add_sum_sum`). Every index descends from
-the root, since it has an ancestor without a parent
-(`SymplecticGeometry.exists_isAncestor_parent_eq_none`). The radius
+the root, the only index without a parent
+(`SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq`). The radius
 `ρ₀` is the least of the radii that the step gives at the levels and of a `δ > 0` below half the
 least distance between distinct points `ζ i` (`TauCeti.exists_pos_closedBall_subset_and_lt_dist`),
 so that the closed discs of the children are disjoint, and `ε` is the least of the levels' `ε`.
@@ -177,10 +177,7 @@ theorem exists_pos_sphericalClass_sphereCutDisc_spherePinch_eq_sum [CompactSpace
   obtain ⟨hw, -, -⟩ := step r
   refine ⟨hw, ?_⟩
   rw [key r _ _ _ _ hw (half_lt_self (mul_pos ht hρ)) (by linarith [mul_pos ht hρ]) rfl rfl rfl rfl,
-    Finset.filter_true_of_mem fun k _ => ?_]
-  -- every index lies below the root
-  obtain ⟨r', hr', hr'k⟩ := exists_isAncestor_parent_eq_none hwf k
-  rwa [← hroot r' hr']
+    Finset.filter_true_of_mem fun k _ => isAncestor_of_forall_parent_eq_none_imp_eq hwf hroot k]
 
 end SymplecticGeometry
 

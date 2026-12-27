@@ -59,6 +59,13 @@ nondegenerate for every shift in `[0, δ]`, these indices are those of the unshi
 their difference with `gr ā - gr b̄`. This takes the weight off at the level of the asymptotic
 loops, rather than by a homotopy of Fredholm operators.
 
+## The model space
+
+Unlike `Gluing/Linear/Grading.lean` and `Moduli/Thickening/Stratum.lean`, which allow any model
+space `H`, this file takes `I : ModelWithCorners ℝ E E`: its statements are about the thickened
+trajectories of `Moduli/Thickening/Basic.lean` (`ThickenedTrajectory`), which are defined only over
+such a model. So they apply to what `Grading.lean` gives only when `H = E`.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 2 (the index of the operator
