@@ -190,9 +190,10 @@ trajectories of type `(σ, γx, γy, β)` with levels `j : Fin N`, the level `j`
 * two levels on one cylinder drift apart: for `j ≠ l` and every `R`, eventually, if
   `c ν j = c ν l` then `R < |τ ν j - τ ν l|`;
 * on the level `j`, the energy densities of the shifted cylinders
-  `(s, t) ↦ (x ν).cylinderMap (c ν j) (τ ν j + s, t)` converge to the energy density of `v j`,
-  which has period one in `t` and is integrable over the strip `ℝ × [0, 1)`, locally uniformly off
-  the translates of a finite set `Z j ⊆ ℝ × [0, 1)`;
+  `(s, t) ↦ (x ν).cylinderMap (c ν j) (τ ν j + s, t)` converge to the energy density of `v j`
+  over the flow line `ℓ j`, locally uniformly off the translates of a finite set
+  `Z j ⊆ ℝ × [0, 1)`, where `v j` has period one in `t` and its energy density is integrable over
+  the strip `ℝ × [0, 1)`;
 * at every `z ∈ Z j`, for small `ε > 0`, the energies of the shifted cylinders over the ball
   `B_ε(z)` tend to `m j z` plus the energy of `v j` over `B_ε(z) \ {z}`.
 
