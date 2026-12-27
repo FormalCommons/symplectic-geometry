@@ -170,6 +170,15 @@ theorem levelRescale_def (i : T.ι) (n : ℕ) (y : ℝ × ℝ) :
     T.levelRescale i n y = T.s i n + T.ε i n • T.s' i n + (T.ε i n * T.ε' i n) • y :=
   (rfl)
 
+/-- The rescaling of a level read in `ℂ`: with composed centre
+`cₙ = T.s i n + T.ε i n • T.s' i n` and composed scale `κₙ = T.ε i n * T.ε' i n`, the point
+`cₙ + κₙ • y` of the plane is `cₙ + κₙ * y` in `ℂ`. -/
+theorem equivRealProdCLM_symm_levelRescale (i : T.ι) (n : ℕ) (y : ℝ × ℝ) :
+    equivRealProdCLM.symm (T.levelRescale i n y) =
+      equivRealProdCLM.symm (T.s i n + T.ε i n • T.s' i n) +
+        ((T.ε i n * T.ε' i n : ℝ) : ℂ) * equivRealProdCLM.symm y := by
+  rw [levelRescale_def, map_add, _root_.map_smul, Complex.real_smul]
+
 /-- Along a subsequence `χ`, the rescaling of a level at step `n` is the rescaling of `T` at step
 `χ n`. -/
 @[simp]
@@ -237,6 +246,33 @@ have distinct readings at the level. -/
 theorem eventually_injective_levelCoord {i : T.ι} (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) :
     ∀ᶠ n in atTop, Function.Injective (T.levelCoord i n) :=
   (T.eventually_ε_mul_ε'_ne_zero hε).mono fun _ ↦ T.levelCoord_injective
+
+/-- **Small discs about the rescaled points of a level.** If the scales `T.ε i n` of a level `i`
+are eventually positive, then for every `ρ > 0` and every index `j`, eventually the closed disc of
+`ℂ` of radius `κₙ ρ`, `κₙ = T.ε i n * T.ε' i n`, about the rescaling of `T.w j` at the level lies
+in the closed disc of radius `T.ε i n * ρ / 2` about `T.s i n + T.ε i n • T.w i`, both centres
+read in `ℂ`. This holds since the centres `T.s' i n` of the level tend to `T.w i` and its scales
+`T.ε' i n` tend to `0`. -/
+theorem eventually_closedBall_levelRescale_subset (i j : T.ι) (hε : ∀ᶠ n in atTop, 0 < T.ε i n)
+    {ρ : ℝ} (hρ : 0 < ρ) :
+    ∀ᶠ n in atTop, closedBall (equivRealProdCLM.symm (T.levelRescale i n (T.w j)))
+        (T.ε i n * T.ε' i n * ρ) ⊆
+      closedBall (equivRealProdCLM.symm (T.s i n + T.ε i n • T.w i)) (T.ε i n * ρ / 2) := by
+  have h₁ := (T.isBubbleLevel i).tendsto_center
+  have h₂ := tendsto_nhds_of_tendsto_nhdsWithin (T.isBubbleLevel i).tendsto_scale
+  have h₃ : Tendsto (fun n ↦ T.ε' i n * ρ +
+      ‖equivRealProdCLM.symm (T.s' i n - T.w i + T.ε' i n • T.w j)‖) atTop
+      (𝓝 (0 * ρ + ‖equivRealProdCLM.symm (T.w i - T.w i + (0 : ℝ) • T.w j)‖)) :=
+    (h₂.mul_const ρ).add (((equivRealProdCLM.symm.continuous.tendsto _).comp
+      ((h₁.sub_const _).add (h₂.smul_const _))).norm)
+  simp only [zero_mul, sub_self, zero_smul, add_zero, map_zero, norm_zero] at h₃
+  filter_upwards [hε, h₃.eventually (gt_mem_nhds (half_pos hρ))] with n hεn hn
+  refine closedBall_subset_closedBall' ?_
+  rw [dist_eq_norm, ← map_sub,
+    show T.levelRescale i n (T.w j) - (T.s i n + T.ε i n • T.w i) =
+      T.ε i n • (T.s' i n - T.w i + T.ε' i n • T.w j) by rw [levelRescale_def]; module,
+    _root_.map_smul, norm_smul, Real.norm_of_nonneg hεn.le]
+  nlinarith
 
 /-- If the scales `T.ε i n` of a level are eventually nonzero, then eventually the reading at the
 level of the finite points of the Riemann sphere, through the affine chart, is injective. -/

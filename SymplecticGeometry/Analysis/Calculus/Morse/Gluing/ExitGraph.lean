@@ -508,7 +508,7 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
     intro τ hτ p hp w hw hseg
     have hy := hseg _ ⟨hlog τ hτ, le_rfl⟩
     obtain ⟨w', hw', hseg', hz', hFq⟩ := hpos τ hτ p hp _ hy.2
-    have hww : w' = w := eq_of_flow_eq_of_flow_eq hΦ hΦe.flowBoxEstimates.flowConeEstimates
+    have hww : w' = w := eq_of_flow_eq_of_flow_eq hΦ hΦe.flowConeEstimates
       (S' := 0) (by simp) (closedBall_subset_closedBall hρ₀r) (hγ p hp) (hγr p hp) (D' := univ)
       (h₀ := fun _ ↦ (Φ (-Real.log τ) (γ p w, w)).2) (LipschitzWith.const' _).lipschitzOnWith
       (hlog τ hτ) hw' hw hseg' hseg (mem_univ _) (mem_univ _) (Prod.ext rfl hz') rfl
@@ -527,7 +527,7 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
   have hgraph : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ Q,
       (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p) := by
     intro τ hτ p hp
-    refine image_closedBall_eq_boxExits hΦ hΦe.flowBoxEstimates.flowConeEstimates hρ₀r
+    refine image_closedBall_eq_boxExits hΦ hΦe.flowConeEstimates hρ₀r
       (hγ p hp) (hγr p hp) (hlog τ hτ) fun z hz ↦ ?_
     obtain ⟨w, hw, hseg, -, hFq⟩ := hpos τ hτ p hp z hz
     refine mem_boxExits.2 ⟨w, hw, hseg, ?_⟩
