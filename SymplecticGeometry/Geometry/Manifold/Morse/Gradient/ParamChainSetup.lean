@@ -165,7 +165,153 @@ theorem exists_isBrokenTrajectorySetup (hMS : IsMorseSmaleGradient g f)
       D.IsBrokenTrajectorySetup Γ bs be n ρ ρ' xp y₀ x H₀ y R ∧
       ∀ j (hj : j ≤ n), D.c (j + 1) = c ⟨j + 1 - bs.toNat, by
         have := Bool.toNat_le bs; have := Bool.toNat_le be; omega⟩ := by
-  sorry
+  classical
+  subst hg
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hbs₁ := Bool.toNat_le bs
+  have hbe₁ := Bool.toNat_le be
+  -- The critical point of box `j - 1`, for every `j`: `c (j - bs.toNat)`, stopped at the last
+  -- box.
+  let idx : ℕ → Fin (k + 2) := fun i ↦
+    ⟨min (i - bs.toNat) (k + be.toNat), (min_le_right _ _).trans_lt (by omega)⟩
+  -- The segment that follows box `j`.
+  let sg : ℕ → Fin (k + 1) := fun j ↦ ⟨min (j + 1 - bs.toNat) k, by omega⟩
+  have hidx : ∀ j < n, idx (j + 1) = (sg j).castSucc ∧ idx (j + 1 + 1) = (sg j).succ :=
+    fun j hj ↦ ⟨Fin.ext (by simp only [idx, sg, Fin.val_castSucc]; omega),
+      Fin.ext (by simp only [idx, sg, Fin.val_succ]; omega)⟩
+  have hsad : ∀ j, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (c (idx (j + 1))) ∧
+      0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (idx (j + 1))) ∧
+      manifoldMorseIndex 𝓘(ℝ, E) f (c (idx (j + 1))) < Module.finrank ℝ E := fun j ↦
+    hMS.manifoldMorseIndex_pos_and_lt_of_chain hmorse hcc hz _
+      (fun h ↦ by
+        rw [hc₀]
+        refine hbs.1 ?_
+        have := congrArg Fin.val h
+        simp only [idx, Fin.val_zero] at this
+        cases bs <;> simp_all)
+      (fun h ↦ by
+        rw [hcl]
+        refine hbe.1 ?_
+        have := congrArg Fin.val h
+        simp only [idx, Fin.val_last] at this
+        cases be <;> simp_all; omega)
+  -- Step 1: the box charts and the data of each box.
+  have hbox : ∀ j : ℕ, ∃ (B : NegGradientBoxChart g hf (c (idx (j + 1)))) (R₀ : ℝ),
+      0 < R₀ ∧ B.ReadsInvariantSets B R₀ R₀ := fun j ↦
+    exists_negGradientBoxChart_readsInvariantSets g hf (hMS.contMDiff.of_le (by norm_num))
+      (hsad j).1
+  choose B R₀ hR₀ hB using hbox
+  have hset := fun j ↦ (B j).exists_boxSetup (hsad j).1 (hsad j).2.1 (hsad j).2.2 (hR₀ j) (hB j)
+  choose Φ r₀ hr₀ hsetup hest₀ hest using hset
+  -- Steps 2 and 5: the data `D`, with `D.r j = r₀ j / 2`, `D.ρ₀ = D.r`, and every field that the
+  -- induction replaces or does not read set to `0`.
+  let D : BoxChainData g hf :=
+    { c := fun i ↦ c (idx i), B := B, Φ := Φ, r := fun j ↦ r₀ j / 2, ρ₀ := fun j ↦ r₀ j / 2,
+      ρ₀' := 0, γ := fun _ _ ↦ 0, η := fun _ _ ↦ 0, T := 0 }
+  let Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable :=
+    fun j ↦ match j with
+      | 0 => D.baseDisc
+      | _ + 1 => fun _ _ _ _ _ ↦ 0
+  have hr : ∀ j, D.r j ∈ Ioc 0 (r₀ j) := fun j ↦
+    ⟨half_pos (hr₀ j), half_le_self (hr₀ j).le⟩
+  have hsr : ∀ j, (B j).IsBoxSetup (R₀ j) (Φ j) (D.r j) := fun j ↦ hsetup j _ (hr j)
+  have hsR : ∀ j, (B j).IsBoxSetup (R₀ j) (Φ j) (r₀ j) := fun j ↦ hsetup j _ ⟨hr₀ j, le_rfl⟩
+  have htarget : ∀ j, ∀ r ∈ Ioc 0 (r₀ j), MapsTo (B j).addL
+      (closedBall (0 : (B j).stable) r ×ˢ closedBall (0 : (B j).unstable) r) (B j).q.target :=
+    fun j r hr' ↦ ((hsetup j r hr').mapsTo_closedBall).mono_right (hB j).closedBall_ρ_subset
+  have hcrit : ∀ j, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (j + 1)) = 0 := fun j ↦
+    mem_criticalPoints_iff_mfderiv_eq_zero.1 (hsad j).1.mem_criticalPoints
+  have hcne : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1) := fun j hj ↦ by
+    simp only [D, (hidx j hj).1, (hidx j hj).2]
+    exact hcc (sg j)
+  have hstep : ∀ j < n, D.IsBrokenChainStep j (R₀ j) (R₀ (j + 1)) := fun j hj ↦
+    { closedBall_ρ_subset := (hB j).closedBall_ρ_subset
+      mem_unstableSet_iff := (hB j).mem_unstableSet_iff
+      closedBall_ρ'_subset := (hB (j + 1)).closedBall_ρ'_subset
+      mem_stableSet_iff := (hB (j + 1)).mem_stableSet_iff
+      mfderiv_eq_zero := hcrit j
+      mfderiv_eq_zero' := hcrit (j + 1)
+      nondegenerate' := (hsad (j + 1)).1
+      index_pos' := (hsad (j + 1)).2.1
+      index_lt' := (hsad (j + 1)).2.2
+      ρ'_pos := hR₀ (j + 1)
+      c_ne := hcne j hj
+      r_pos := (hr (j + 1)).1
+      mapsTo_target := htarget (j + 1) _ (hr (j + 1))
+      read_mem_stableSet := (hsr (j + 1)).stableFactorInStableSet
+      read_mem_unstableSet := (hsr (j + 1)).unstableFactorInUnstableSet
+      isBoxFlow := by
+        filter_upwards [Ioc_mem_nhdsGT (hr₀ (j + 1))] with δ hδ
+        exact (hsetup (j + 1) δ hδ).isBoxFlow
+      estimates := hest (j + 1) }
+  -- Step 3: the points between the boxes.
+  let xp : ℕ → M := fun j ↦ z (sg j)
+  -- Step 4: the stable vector `y₀` and the slice `H₀` at the start.
+  obtain ⟨y₀, H₀, hy₀, hy₀r, hmax, hslice⟩ : ∃ (y₀ : (D.B 0).stable)
+      (H₀ : Submodule ℝ (D.B 0).stable), y₀ ≠ 0 ∧ ‖y₀‖ < D.r 0 ∧
+      (bs = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f x ∧
+        manifoldMorseIndex 𝓘(ℝ, E) f x = Module.finrank ℝ E ∧
+        (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
+        (D.B 0).read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet x) ∧
+      (bs = false →
+        deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠
+          0 ∧
+        IsCompl (ℝ ∙ deriv (fun t ↦
+          (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀) := by
+    sorry
+  -- Step 6: the end at a minimum.
+  have hmin : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f y ∧
+      manifoldMorseIndex 𝓘(ℝ, E) f y = 0 ∧
+      xp n ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) ∧
+      Tendsto (fun t ↦ negGradientFlow g hf t (xp n)) atTop (𝓝 y) ∧ 0 < R₀ n ∧
+      (∀ w ∈ closedBall (0 : E) (R₀ n),
+        (D.B n).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) →
+          (D.B n).P w = 0) ∧ D.c (n + 1) ≠ y := by
+    sorry
+  refine ⟨D, Γ, R₀, fun j ↦ R₀ (j + 1), xp, y₀, H₀, r₀,
+    { mfderiv_eq_zero_zero := hcrit 0
+      ρ_pos := fun j _ ↦ hR₀ j
+      step := hstep
+      readsFlow := D.readsFlow_def.2 fun j ↦ (hsr j).readsFlowOn
+      mapsTo_target_zero := htarget 0 _ (hr 0)
+      read_mem_stableSet_zero := (hsr 0).stableFactorInStableSet
+      read_mem_unstableSet_zero := (hsr 0).unstableFactorInUnstableSet
+      isBoxFlow_zero := (hsr 0).isBoxFlow
+      estimates_zero := by
+        obtain ⟨σ, κ, θ, ε, L, hκ, hθ, h₁, h₂, hall⟩ := hest₀ 0
+        exact ⟨σ, κ, θ, ε, L, (hall _ (hr 0)).1, (hall _ (hr 0)).2, hκ, hθ, h₁, h₂⟩
+      x_mem_unstableSet := fun j hj ↦ by
+        simp only [D, xp, (hidx j hj).1]
+        exact (hz (sg j)).1
+      tendsto_x := fun j hj ↦ by
+        have := Flow.mem_stableSet.1 (hz (sg j)).2
+        rwa [← (hidx j hj).2] at this
+      Γ_zero := rfl
+      mapsTo_ρ := fun j _ ↦ (hsr j).mapsTo_closedBall
+      mapsTo_ρ' := fun j _ ↦ (hsr (j + 1)).mapsTo_closedBall
+      mapsTo_ρ_last := fun _ ↦ (hsr n).mapsTo_closedBall
+      stableSetOnFactor_zero := (hsr 0).stableSetOnFactor
+      unstableSetOnFactor_last := fun _ ↦ (hsr n).unstableSetOnFactor
+      ρ₀_pos := (hr 0).1
+      ρ₀_le := le_rfl
+      y₀_ne_zero := hy₀
+      norm_y₀_lt := hy₀r
+      maximum_start := hmax
+      slice_start := hslice
+      minimum_end := hmin
+      r_lt := fun j _ ↦ half_lt_self (hr₀ j)
+      mapsTo_target := fun j _ ↦ htarget j _ ⟨hr₀ j, le_rfl⟩
+      stableSetOnFactor := fun j _ ↦ (hsR j).stableSetOnFactor
+      unstableSetOnFactor := fun j _ ↦ (hsR j).unstableSetOnFactor
+      stableFactorInStableSet := fun j _ ↦ (hsR j).stableFactorInStableSet
+      unstableFactorInUnstableSet := fun j _ ↦ (hsR j).unstableFactorInUnstableSet
+      hasEqualTimeEstimate := fun j _ r hr' ↦
+        (hsetup j r ⟨hr'.1, hr'.2.trans (hr j).2⟩).exists_hasEqualTimeEstimate
+      nondegenerate := fun j _ ↦ (hsad j).1
+      c_ne := hcne }, fun j hj ↦ ?_⟩
+  simp only [D, idx]
+  congr 1
+  exact Fin.ext (by simp only; omega)
 
 end BoxChainData
 
