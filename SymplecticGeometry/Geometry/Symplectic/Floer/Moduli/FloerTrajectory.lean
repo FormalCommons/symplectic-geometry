@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Isotropy
@@ -159,7 +160,7 @@ structure Trajectory (σ : JHSimplex ω n)
     (σ.flowLineHamiltonian (flowLine i))
     (fun z ↦ u (domain.cylinderPoint i z)) z = 0
   isPseudoholomorphic_sphere : ∀ v (hv : v ∉ range domain.cylinders),
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    IsPseudoholomorphic OnePoint.almostComplexStructure
       (σ.J ((flowLine (domain.attachedIndex v)).curve
         (OnePoint.cylinderCoord (domain.attachmentPoint v)).1))
       fun z ↦ u (domain.spherePoint hv z)
@@ -190,7 +191,7 @@ theorem isComplexLinearMap_perturbedMFDeriv_cylinderMap (i : Fin (x.domain.lengt
 pseudoholomorphic for `J` at the point `ℓ i s`, for the cylinder `i` to which `v` is attached and
 the first coordinate `s` of its point of attachment. -/
 theorem isPseudoholomorphic_sphereMap {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    IsPseudoholomorphic OnePoint.almostComplexStructure
       (σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1)) (x.sphereMap hv) := by
   rw [PreTrajectory.sphereMap_def, ContinuousMap.coe_mk]

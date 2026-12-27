@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbling
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereLevel
@@ -168,8 +169,8 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
         -- The reparametrizations: `∞` goes to the node toward the parent.
         (∀ ν a, g ν a ∞ =
             (flagPoint (x (φ ν)).domain.data ((x (φ ν)).domain.parentDart (f ν a))).2 ∧
-          IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g ν a)) ∧
+          IsPseudoholomorphic OnePoint.almostComplexStructure
+            OnePoint.almostComplexStructure (g ν a)) ∧
         -- The points toward the other components, read through the reparametrizations.
         (∀ a b, Tendsto (fun ν ↦ (g ν a).symm
           ((x (φ ν)).domain.flagPointToward (f ν a) (f ν b))) atTop (𝓝 (ζ a b))) ∧
@@ -192,8 +193,8 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
   have hmob (q : OnePoint ℂ) {w : OnePoint ℂ → M} (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w) :
       ∃ g : OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ,
       g ∞ = q ∧ IsPseudoholomorphic
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) g ∧
+        OnePoint.almostComplexStructure
+        OnePoint.almostComplexStructure g ∧
       ∫ y in ball (0 : ℝ × ℝ) 1, |ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
         (fun y ↦ w (g (invChart.symm (equivRealProdCLM.symm y)))) y| < δ / 2 := by
     obtain ⟨A, hA, -⟩ := exists_diffeomorphSmul_GL_infty_eq_and_isPseudoholomorphic q

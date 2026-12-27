@@ -174,13 +174,9 @@ theorem exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le
     hℓ hv hPk hi
   -- The broken chain reads `w j` on the unstable factor of box `j`, and its image at the
   -- entrance of box `j + 1` on the stable factor of that box, inside the boxes of the charts.
-  obtain ⟨v₁, hv₁, hexit⟩ := hb.exists_exit_eq_read ⟨j, by omega⟩
-  have hwj : w j = (D.B j).read (0, v₁) := (hb.exit_eq ⟨j, hj⟩).symm.trans hexit
-  obtain ⟨y₁, hy₁, hentr⟩ := hb.exists_entrance_succ_eq_read (k := j) (by omega)
-  have hent' : negGradientFlow g hf (T (j + 1)) (w j) = (D.B (j + 1)).read (y₁, 0) :=
-    (hb.entrance_succ_eq ⟨j, hj⟩).symm.trans hentr
-  have hy := (D.B j).addL_zero_left_mem_target (ht.mapsTo_addL hj.le)
-    (mem_closedBall_zero_iff.1 hv₁)
+  obtain ⟨v₁, hv₁, hwj⟩ := ht.exists_norm_lt_and_eq_read hj
+  obtain ⟨y₁, hy₁, hent'⟩ := hb.exists_negGradientFlow_w_eq_read hj
+  have hy := (D.B j).addL_zero_left_mem_target (ht.mapsTo_addL hj.le) hv₁.le
   have hy' := (D.B (j + 1)).addL_zero_right_mem_target
     (ht.mapsTo_addL (j := j + 1) (by omega)) hy₁
   -- Near `q₀` the exit point from box `j` lies in `U`, and the point on the level tends to `z`.
@@ -294,24 +290,18 @@ theorem exists_forall_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_
           extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))
             (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
               (f (cond bs (D.c 1) xs)) (i j))‖ := by
-  -- At every break, a constant and a neighbourhood of `q₀`.
-  choose L hL U hU hLU using fun j : Fin n ↦
-    ht.exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le hΦ hcrit hb he
-      hec (hlv j j.isLt) j.isLt (hℓH j j.isLt) (hℓ0 j j.isLt) (hℓ j j.isLt) (hv j j.isLt)
-      (hPk j j.isLt) (hi j j.isLt) (hq₀ j j.isLt)
-  -- The neighbourhoods meet in a neighbourhood of `q₀`, which contains the points with small
-  -- box parameters and the other parameters near those of `q₀`.
-  obtain ⟨a₁, ha₁, N, hN, hqN⟩ := (show ∀ᶠ q in 𝓝 q₀, q ∈ ⋂ j, U j from
-    iInter_mem.2 hU).exists_forall_le_of_nhds_subtype (fun _ hq l ↦ (hq.1 l (mem_univ l)).1)
-    hq₀τ
-  refine ⟨∑ j, L j, Finset.sum_nonneg fun j _ ↦ hL j, a₁, ha₁, N, hN,
-    fun q q' hqτ hqN' hq'τ hq'N j hj ↦ ?_⟩
-  have hLj : L ⟨j, hj⟩ ≤ ∑ j, L j :=
-    Finset.single_le_sum (fun j _ ↦ hL j) (Finset.mem_univ _)
-  obtain ⟨h₁, h₂⟩ := hLU ⟨j, hj⟩ q (mem_iInter.1 (hqN q hqτ hqN') _) q'
-    (mem_iInter.1 (hqN q' hq'τ hq'N) _)
-  exact ⟨h₁.trans (mul_le_mul_of_nonneg_right hLj (norm_nonneg _)),
-    h₂.trans (mul_le_mul_of_nonneg_right hLj (norm_nonneg _))⟩
+  -- At every break, a constant and a neighbourhood of `q₀`; one constant for all breaks, the
+  -- points with small box parameters and the other parameters near those of `q₀`.
+  obtain ⟨L, hL, a₁, ha₁, N, hN, hLN⟩ := exists_forall_le_of_forall_exists_nhds_subtype
+    (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
+    (fun j : Fin n ↦
+      ht.exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le hΦ hcrit hb he
+        hec (hlv j j.isLt) j.isLt (hℓH j j.isLt) (hℓ0 j j.isLt) (hℓ j j.isLt) (hv j j.isLt)
+        (hPk j j.isLt) (hi j j.isLt) (hq₀ j j.isLt))
+    (fun _ _ _ _ _ hLL' h ↦ ⟨h.1.trans (mul_le_mul_of_nonneg_right hLL' (norm_nonneg _)),
+      h.2.trans (mul_le_mul_of_nonneg_right hLL' (norm_nonneg _))⟩)
+  exact ⟨L, hL, a₁, ha₁, N, hN, fun q q' hqτ hqN' hq'τ hq'N j hj ↦
+    hLN q q' hqτ hqN' hq'τ hq'N ⟨j, hj⟩⟩
 
 /-- **The free box coordinate of the chains of the ends at the first level.** Let `ht`, `D`, a
 continuous chart `e` of the chains of the ends, the regular level `lv i`, a section `σ`, `t₀` and

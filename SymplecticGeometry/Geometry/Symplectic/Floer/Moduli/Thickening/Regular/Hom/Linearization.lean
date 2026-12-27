@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.Variation
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.MarkTerm
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.StableMap.NodalIso
@@ -201,7 +202,7 @@ theorem sphereOperator_comp_puncturedHomeomorph (f : x ⟶ y)
   set ε := f.val.hom.domainIso
   set φ := ε.toIso.componentDiffeomorph a
   set ha' := mt (TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff ε).1 ha
-  set j := SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)
+  set j := OnePoint.almostComplexStructure
   have hJ := PreTrajectory.Iso.curve_attachmentPoint_vertexEquiv f.val.hom hℓ ha
   have hu : (fun z ↦ (u ∘ TrajectoryDomain.puncturedHomeomorph ε) (x.domain.spherePoint ha z)) =
       (fun z ↦ u (y.domain.spherePoint ha' z)) ∘ φ :=

@@ -21,6 +21,7 @@ import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Topology.Constructions.Basic
+import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 import TauCeti.Topology.Homeomorph.ULift
 
 /-!
@@ -53,6 +54,18 @@ the structure and its chart lemmas adapt that definition and its lemmas
 The inclusion of the hyperplane `ker f` into the half-space is
 `ContinuousLinearMap.kerToHalfSpace`, and the projection `projKerAlong` is a left inverse of it
 (`ContinuousLinearMap.leftInverse_projKerAlong_kerToHalfSpace`).
+
+A chart `e` of a space `M` with values in `F × {x | 0 ≤ f x}` restricts to a chart
+`OpenPartialHomeomorph.kerChart` of a set `s ⊆ M` with values in `F × ker f`, when the points of
+`s` in the source of `e` are those whose second coordinate lies on the hyperplane `f = 0`. It
+reads a point through `e` and projects the second coordinate onto `ker f` along a vector on which
+`f` does not vanish. The construction and its lemmas `OpenPartialHomeomorph.kerChart_source`,
+`OpenPartialHomeomorph.kerChart_target`, `OpenPartialHomeomorph.kerChart_apply` and
+`OpenPartialHomeomorph.coe_kerChart_symm_apply` adapt Tau Ceti's
+`OpenPartialHomeomorph.hyperplaneChart` and its lemmas, made for
+`EuclideanHalfSpace (n + 1) × F`, to the half-space of a functional: both are Tau Ceti's
+`OpenPartialHomeomorph.subtypeCoord`, here with `ContinuousLinearMap.kerToHalfSpace` and
+`ContinuousLinearMap.projKerAlong` in place of the boundary parametrization and projection.
 
 The construction follows Tau Ceti's `TauCeti.modelWithCornersHalfSpace`, the half-space of
 `E × ℝ` cut out by the last coordinate, which is the case `f = ContinuousLinearMap.snd`; the
@@ -366,6 +379,88 @@ example (p q : (f.halfSpaceModelWithCorners hf).boundary {x : E | 0 ≤ f x}) :
 end Boundary
 
 end ContinuousLinearMap
+
+/-! ### Restricting a chart to the points it sends to the hyperplane -/
+
+namespace OpenPartialHomeomorph
+
+open ContinuousLinearMap (kerToHalfSpace)
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : StrongDual ℝ E}
+  {M : Type*} [TopologicalSpace M] {F : Type*} [TopologicalSpace F]
+  {e : OpenPartialHomeomorph M (F × {x : E | 0 ≤ f x})} {s : Set M}
+
+/-- Points of the target of `e` on the hyperplane `F × ker f` come from `s`. -/
+private theorem symm_prodMap_kerToHalfSpace_mem (he : ∀ w ∈ e.source, w ∈ s ↔ f (e w).2 = 0)
+    {z : F × LinearMap.ker (f : E →ₗ[ℝ] ℝ)} (hz : Prod.map id kerToHalfSpace z ∈ e.target) :
+    e.symm (Prod.map id kerToHalfSpace z) ∈ s :=
+  (he _ (e.map_target hz)).2 <| by
+    rw [e.right_inv hz, Prod.map_snd, ContinuousLinearMap.coe_kerToHalfSpace]
+    exact LinearMap.mem_ker.1 z.2.property
+
+/-- Points of `s` in the source of `e` are not moved by the projection onto `F × ker f`. -/
+private theorem prodMap_kerToHalfSpace_projKerAlong (he : ∀ w ∈ e.source, w ∈ s ↔ f (e w).2 = 0)
+    {v : E} (hv : f v ≠ 0) {w : M} (hw : w ∈ e.source) (hws : w ∈ s) :
+    Prod.map id kerToHalfSpace
+      (Prod.map id (fun y : {x : E | 0 ≤ f x} ↦ f.projKerAlong v hv y) (e w)) = e w :=
+  Prod.ext rfl (ContinuousLinearMap.kerToHalfSpace_projKerAlong hv ((he w hw).1 hws))
+
+variable (e) in
+/-- **A chart to a half-space, restricted to the hyperplane.** A chart `e` with values in
+`F × {x | 0 ≤ f x}` restricts to a chart of a set `s` with values in `F × ker f` when, on the
+source of `e`, a point lies in `s` exactly when `f` vanishes at its second coordinate: read a point
+of `s` through `e` and project its second coordinate to `ker f` along a vector `v` with
+`f v ≠ 0`, which does not move it. The point `x` only witnesses that `s` is nonempty. -/
+noncomputable def kerChart (he : ∀ w ∈ e.source, w ∈ s ↔ f (e w).2 = 0) (x : s) (v : E)
+    (hv : f v ≠ 0) : OpenPartialHomeomorph s (F × LinearMap.ker (f : E →ₗ[ℝ] ℝ)) :=
+  e.subtypeCoord s ⟨x⟩ (Prod.map id kerToHalfSpace)
+    (Prod.map id fun y : {x : E | 0 ≤ f x} ↦ f.projKerAlong v hv y)
+    (symm_prodMap_kerToHalfSpace_mem he) (prodMap_kerToHalfSpace_projKerAlong he hv)
+    ((Function.LeftInverse.prodMap (fun _ ↦ rfl)
+      (ContinuousLinearMap.leftInverse_projKerAlong_kerToHalfSpace hv)).leftInvOn _)
+    (continuous_id.prodMap ContinuousLinearMap.continuous_kerToHalfSpace)
+    (continuous_id.prodMap (by fun_prop)).continuousOn
+
+variable (he : ∀ w ∈ e.source, w ∈ s ↔ f (e w).2 = 0) (x : s) (v : E) (hv : f v ≠ 0)
+
+/-- The source of `e.kerChart` is the part of `s` in the source of `e`. -/
+@[simp]
+theorem kerChart_source : (e.kerChart he x v hv).source = Subtype.val ⁻¹' e.source := by
+  unfold kerChart
+  exact subtypeCoord_source ..
+
+/-- The target of `e.kerChart` is the part of `F × ker f` in the target of `e`. -/
+@[simp]
+theorem kerChart_target :
+    (e.kerChart he x v hv).target = Prod.map id kerToHalfSpace ⁻¹' e.target := by
+  unfold kerChart
+  exact subtypeCoord_target ..
+
+/-- `e.kerChart` reads a point through `e` and projects its second coordinate to `ker f`
+along `v`. -/
+@[simp]
+theorem kerChart_apply (w : s) :
+    e.kerChart he x v hv w =
+      Prod.map id (fun y : {x : E | 0 ≤ f x} ↦ f.projKerAlong v hv y) (e w) := by
+  unfold kerChart
+  exact subtypeCoord_apply ..
+
+/-- On its source, `e.kerChart` followed by the inclusion of `F × ker f` into
+`F × {x | 0 ≤ f x}` is `e`. -/
+theorem prodMap_kerToHalfSpace_kerChart_apply {w : s} (hw : (w : M) ∈ e.source) :
+    Prod.map id kerToHalfSpace (e.kerChart he x v hv w) = e w := by
+  rw [kerChart_apply]
+  exact prodMap_kerToHalfSpace_projKerAlong he hv hw w.property
+
+/-- On its target, the inverse of `e.kerChart` is the inverse of `e` on the included point. -/
+theorem coe_kerChart_symm_apply {z : F × LinearMap.ker (f : E →ₗ[ℝ] ℝ)}
+    (hz : Prod.map id kerToHalfSpace z ∈ e.target) :
+    ((e.kerChart he x v hv).symm z : M) = e.symm (Prod.map id kerToHalfSpace z) := by
+  unfold kerChart
+  exact coe_subtypeCoord_symm_apply _ _ _ _ _ (symm_prodMap_kerToHalfSpace_mem he)
+    (prodMap_kerToHalfSpace_projKerAlong he hv) _ _ _ hz
+
+end OpenPartialHomeomorph
 
 namespace SymplecticGeometry
 

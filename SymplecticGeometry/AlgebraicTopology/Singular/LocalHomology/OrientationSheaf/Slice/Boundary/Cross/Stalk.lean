@@ -328,7 +328,7 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBound
     ⟨(x : (f.halfSpaceModelWithCorners hf).boundary T), hxT⟩, ConcreteCategory.comp_apply, hs,
     ConcreteCategory.congr_hom
     (productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomologyProductChartIso k
-      h he hr hK hDK x hxK hx)]
+      h he hr hK hDK x hxK)]
   simp only [ConcreteCategory.comp_apply, Iso.hom_inv_id_apply,
     ModuleCat.MonoidalCategory.whiskerLeft_apply]
   rw [hγ]
