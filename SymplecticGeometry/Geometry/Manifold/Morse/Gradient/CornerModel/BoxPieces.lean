@@ -322,13 +322,9 @@ theorem exists_continuousOn_mem_boxPieces {j : ℕ}
     (hΦc : ContinuousOn (fun q : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j q.1 q.2)
       (Icc 0 1 ×ˢ (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
         closedBall (0 : (D.B j).unstable) (D.r j))))
-    {S : ℝ≥0} (hΦs : FlowBoxEstimates (D.Φ j) (D.r j) S)
-    {k ε : ℝ≥0} {L : (D.B j).unstable ≃L[ℝ] (D.B j).unstable}
-    (hΦ₁ : SlabBoxEstimates (D.Φ j 1) (D.r j) k ε L)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(L.symm : (D.B j).unstable →L[ℝ] (D.B j).unstable)‖₊⁻¹)
-    (hS : k * S + ε ≤ m * S) (hρ₀ : 0 < D.ρ₀ j) (hρ₀r : D.ρ₀ j ≤ D.r j) {S' : ℝ≥0}
-    (hSS' : S * S' < 1) (hρ₀' : 0 < D.ρ₀' j) {X : Type*} [TopologicalSpace X] {A : Set X}
+    {S k m ε : ℝ≥0} {L : (D.B j).unstable ≃L[ℝ] (D.B j).unstable}
+    (hΦs : FlowSlabEstimates (D.Φ j) (D.r j) S k m ε L) (hρ₀ : 0 < D.ρ₀ j) (hρ₀r : D.ρ₀ j ≤ D.r j)
+    {S' : ℝ≥0} (hSS' : S * S' < 1) (hρ₀' : 0 < D.ρ₀' j) {X : Type*} [TopologicalSpace X] {A : Set X}
     {γ' : X → (D.B j).unstable → (D.B j).stable}
     (hγ : ∀ p ∈ A, LipschitzOnWith S (γ' p) (closedBall 0 (D.ρ₀ j)))
     (hγr : ∀ p ∈ A, MapsTo (γ' p) (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
@@ -340,7 +336,7 @@ theorem exists_continuousOn_mem_boxPieces {j : ℕ}
       ∀ τ ∈ Icc 0 (Real.exp (-T)), ∀ p ∈ A, F (τ, p) ∈ D.boxPieces j (γ' p) (D.exitGraph j) τ := by
   set box := closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)
   obtain ⟨T, hT, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
-    ⟨hk, hm, hmS, hS, hΦs, hΦ₁⟩ hρ₀ hρ₀r hSS' hρ₀' (h := fun _ ↦ D.η j) hγ hγr (fun _ _ ↦ hη)
+    hΦs hρ₀ hρ₀r hSS' hρ₀' (h := fun _ ↦ D.η j) hγ hγr (fun _ _ ↦ hη)
     (fun _ _ ↦ hηr) hγc (fun _ _ ↦ continuousOn_const)
   have hT1 : Real.exp (-T) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 hT)
   set I := Icc 0 (Real.exp (-T)) ×ˢ A
@@ -409,12 +405,8 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     (hΦc : ContinuousOn (fun q : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j q.1 q.2)
       (Icc 0 1 ×ˢ (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
         closedBall (0 : (D.B j).unstable) (D.r j))))
-    {S : ℝ≥0} (hΦs : FlowBoxEstimates (D.Φ j) (D.r j) S)
-    {k ε : ℝ≥0} {L : (D.B j).unstable ≃L[ℝ] (D.B j).unstable}
-    (hΦ₁ : SlabBoxEstimates (D.Φ j 1) (D.r j) k ε L)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(L.symm : (D.B j).unstable →L[ℝ] (D.B j).unstable)‖₊⁻¹)
-    (hS : k * S + ε ≤ m * S) (hρ₀ : 0 < D.ρ₀ j) (hρ₀r : D.ρ₀ j ≤ D.r j)
+    {S k m ε : ℝ≥0} {L : (D.B j).unstable ≃L[ℝ] (D.B j).unstable}
+    (hΦs : FlowSlabEstimates (D.Φ j) (D.r j) S k m ε L) (hρ₀ : 0 < D.ρ₀ j) (hρ₀r : D.ρ₀ j ≤ D.r j)
     {X : Type*} [TopologicalSpace X] {A : Set X} {γ' : X → (D.B j).unstable → (D.B j).stable}
     (hγ : ∀ p ∈ A, LipschitzOnWith S (γ' p) (closedBall 0 (D.ρ₀ j)))
     (hγr : ∀ p ∈ A, MapsTo (γ' p) (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
@@ -435,7 +427,7 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
         ∃ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), q = F (τ, p, v)) ∧
       IsBoxExitGraphs (D.Φ j) (D.r j) (D.ρ₀ j) T γ' A h := by
   obtain ⟨T, hT, F, h, hFc, hpair, hF0, hh0, hFpos, hsurj, hexit⟩ :=
-    exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc ⟨hk, hm, hmS, hS, hΦs, hΦ₁⟩ hρ₀ hρ₀r
+    exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc hΦs hρ₀ hρ₀r
       hγ hγr hγc
   have hrc := (D.B j).continuousOn_read hread
   -- The entrance coordinate is the unstable component of the first point in box coordinates.
