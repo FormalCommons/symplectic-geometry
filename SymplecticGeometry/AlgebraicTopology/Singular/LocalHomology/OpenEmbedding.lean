@@ -353,8 +353,7 @@ lemma singularHomologyComplUnionIsoOfIsOpenEmbedding_hom_comp_ofSubsetMap_id
           (subset_compl_singleton_iff.2 (apply_notMem_compl_union_of_preimage_eq h hB hxS hxB)))
           R k =
       TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
-          (subset_compl_singleton_iff.2 (show x ∉ Sᶜ ∪ B from
-            fun hx ↦ hx.elim (· hxS) hxB))) R k ≫
+          (subset_compl_singleton_iff.2 (notMem_compl_union hxS hxB))) R k ≫
         (localHomologyIsoOfIsOpenEmbedding R hj x k).hom := by
   rw [singularHomologyComplUnionIsoOfIsOpenEmbedding_hom]
   exact singularHomologyMap_ofSubsetMap_comp_singularHomologyMap_ofSubsetMap_id R j hj _

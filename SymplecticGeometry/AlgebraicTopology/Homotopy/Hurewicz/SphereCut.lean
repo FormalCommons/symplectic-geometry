@@ -14,6 +14,7 @@ import SymplecticGeometry.Data.Set.Pairwise.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.Affine
 import SymplecticGeometry.Topology.Compactification.OnePoint.AnnulusCollapse
 import SymplecticGeometry.Topology.Compactification.OnePoint.Basic
+import TauCeti.Algebra.BigOperators.Group.Finset.Attach
 
 /-!
 # Cutting a sphere along a circle on which it is constant
@@ -68,8 +69,8 @@ maps can be formed again for a second disc after cutting along a first.
 * `SymplecticGeometry.sphereCutOuterFinset_insert`: adding a disc to the family cuts the outer
   map once more along its circle.
 * `SymplecticGeometry.sphericalClass_eq_sphereCutOuterFinset_add_sum`: for a finite family of
-  discs with pairwise disjoint closures, `[w] = [w_out] + ∑ i, [w_i]`. It follows from the case of
-  one disc by induction on the family.
+  discs with pairwise disjoint closures, `[w] = [w_out] + ∑ i, [w_i]`, with hypotheses only on
+  the discs of the family. It follows from the case of one disc by induction on the family.
 
 ## The additivity of the spherical class
 
@@ -446,17 +447,18 @@ theorem sphereCutOuterFinset_insert [DecidableEq ι] {j : ι} (hj : j ∉ s)
   rfl
 
 /-- **Additivity of the spherical class under cuts along finitely many circles.** Let the closed
-discs `closedBall (z i) (r i)`, `i ∈ s`, be pairwise disjoint. Assume, for every index `i` and not
-only for `i ∈ s`, that `r i ≥ 0` and that `w` takes the value `c i` on the circle
-`sphere (z i) (r i)`. Then the spherical class of `w` is the sum of that of the outer map and of
-those of the disc maps: `[w] = [w_out] + ∑ i ∈ s, [w_i]`. For a `Fintype` family, take
-`s = Finset.univ`. -/
+discs `closedBall (z i) (r i)`, `i ∈ s`, be pairwise disjoint, and for each `i ∈ s` let
+`r i ≥ 0` and let `w` take the value `c i` on the circle `sphere (z i) (r i)`. Then the spherical
+class of `w` is the sum of that of the outer map and of those of the disc maps:
+`[w] = [w_out] + ∑ i ∈ s, [w_i]`. Nothing is assumed of the indices outside `s`, so the sum runs
+over `s.attach`. -/
 theorem sphericalClass_eq_sphereCutOuterFinset_add_sum {X : Type} [TopologicalSpace X]
     (w : C(OnePoint ℂ, X)) {z : ι → ℂ} {r : ι → ℝ} {c : ι → X} (s : Finset ι)
-    (h : ∀ i, ∀ y ∈ sphere (z i) (r i), w y = c i) (hr : ∀ i, 0 ≤ r i)
+    (h : ∀ i ∈ s, ∀ y ∈ sphere (z i) (r i), w y = c i) (hr : ∀ i ∈ s, 0 ≤ r i)
     (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (r i)) :
-    sphericalClass w = sphericalClass (sphereCutOuterFinset w z r c s (fun i _ => h i) hd) +
-      ∑ i ∈ s, sphericalClass (sphereCutDisc w (z i) (r i) (c i) (hr i) (h i)) := by
+    sphericalClass w = sphericalClass (sphereCutOuterFinset w z r c s h hd) +
+      ∑ i ∈ s.attach, sphericalClass
+        (sphereCutDisc w (z i) (r i) (c i) (hr i i.property) (h i i.property)) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
@@ -464,12 +466,16 @@ theorem sphericalClass_eq_sphereCutOuterFinset_add_sum {X : Type} [TopologicalSp
     have hds := hd.subset (Finset.coe_subset.2 (Finset.subset_insert j s))
     have hjs : ∀ i ∈ s, Disjoint (ball (z i) (r i)) (closedBall (z j) (r j)) := fun i hi =>
       (hd (by simp [hi]) (by simp) (ne_of_mem_of_not_mem hi hj)).mono_left ball_subset_closedBall
-    have hj' := sphereCutOuterFinset_apply_coe_of_mem_sphere w (fun i _ => h i) hds (h j)
+    have hjm := Finset.mem_insert_self j s
+    have hs : ∀ i ∈ s, ∀ y ∈ sphere (z i) (r i), w y = c i := fun i hi =>
+      h i (Finset.mem_insert_of_mem hi)
+    have hj' := sphereCutOuterFinset_apply_coe_of_mem_sphere w hs hds (h j hjm)
       fun i hi => (hjs i hi).mono_right sphere_subset_closedBall
-    rw [ih hds, sphericalClass_eq_sphereCutOuter_add_sphereCutDisc _ hj' (hr j),
-      sphereCutOuterFinset_insert w hj (fun i _ => h i) hd, Finset.sum_insert hj,
-      sphereCutDisc_congr w (h j) hj' fun y hy =>
-        sphereCutOuterFinset_apply_coe_of_notMem_ball w _ hds fun i hi =>
+    rw [ih hs (fun i hi => hr i (Finset.mem_insert_of_mem hi)) hds,
+      sphericalClass_eq_sphereCutOuter_add_sphereCutDisc _ hj' (hr j hjm),
+      sphereCutOuterFinset_insert w hj h hd, Finset.sum_attach_insert hj,
+      sphereCutDisc_congr w (h j hjm) hj' fun y hy =>
+        sphereCutOuterFinset_apply_coe_of_notMem_ball w hs hds fun i hi =>
           (hjs i hi).notMem_of_mem_right hy, add_assoc]
 
 end Finset

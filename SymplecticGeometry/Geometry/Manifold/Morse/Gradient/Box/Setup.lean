@@ -40,7 +40,7 @@ that start in a small box. `NegGradientBoxChart.ReadsFlowOn` also asks it of poi
 the box whose image `Φ 0 y` lies in it, so the map is replaced by the identity outside the box of
 radius `r₀`. This changes none of its values on the boxes of radius at most `r₀`, and the
 predicates on them only read those values (`SymplecticGeometry.IsBoxFlow.congr`,
-`SymplecticGeometry.FlowBoxEstimates.congr`, `SymplecticGeometry.SlabBoxEstimates.congr`).
+`SymplecticGeometry.FlowSlabEstimates.congr`).
 
 ## Main definitions
 
@@ -154,7 +154,7 @@ that reads the stable and unstable sets of `c` on the closed ball of radius `R�
 * for every slope bound `σ > 0` there are constants `κ < 1 < θ`, `ε` and a slope bound `S₁ ≥ σ`,
   and `L : Eᵤ ≃L[ℝ] Eᵤ`, with `θ + ε (1 + S₁) ≤ ‖L⁻¹‖₊⁻¹` and `κ S₁ + ε ≤ θ S₁`, such that on
   every small box `Φ` has the box estimates with slope bound `S₁` and `Φ 1` the slab estimates
-  with `κ`, `ε` and `L`. -/
+  with `κ`, `ε` and `L`. These are the estimates of `SymplecticGeometry.FlowSlabEstimates`. -/
 theorem NegGradientBoxChart.exists_boxSetup {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c)
@@ -163,14 +163,10 @@ theorem NegGradientBoxChart.exists_boxSetup {hf : ContMDiff 𝓘(ℝ, E) 𝓘(�
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable, ∃ r₀ > 0,
       (∀ r ∈ Ioc 0 r₀, B.IsBoxSetup R₀ Φ r) ∧
-      (∃ (σ κ θ ε : ℝ≥0) (L : B.unstable ≃L[ℝ] B.unstable), κ < 1 ∧ 1 < θ ∧
-        θ + ε * (1 + σ) ≤ ‖(L.symm : B.unstable →L[ℝ] B.unstable)‖₊⁻¹ ∧ κ * σ + ε ≤ θ * σ ∧
-        ∀ r ∈ Ioc 0 r₀, FlowBoxEstimates Φ r σ ∧ SlabBoxEstimates (Φ 1) r κ ε L) ∧
+      (∃ (σ κ θ ε : ℝ≥0) (L : B.unstable ≃L[ℝ] B.unstable),
+        ∀ r ∈ Ioc 0 r₀, FlowSlabEstimates Φ r σ κ θ ε L) ∧
       ∀ σ : ℝ≥0, 0 < σ → ∃ (κ θ ε S₁ : ℝ≥0) (L : B.unstable ≃L[ℝ] B.unstable),
-        κ < 1 ∧ 1 < θ ∧ σ ≤ S₁ ∧
-        θ + ε * (1 + S₁) ≤ ‖(L.symm : B.unstable →L[ℝ] B.unstable)‖₊⁻¹ ∧
-        κ * S₁ + ε ≤ θ * S₁ ∧
-        ∀ᶠ δ in 𝓝[>] 0, FlowBoxEstimates Φ δ S₁ ∧ SlabBoxEstimates (Φ 1) δ κ ε L := by
+        σ ≤ S₁ ∧ ∀ᶠ δ in 𝓝[>] 0, FlowSlabEstimates Φ δ S₁ κ θ ε L := by
   classical
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨Φ, -, hread, hflow, hfwd, -⟩ :=
@@ -192,8 +188,7 @@ theorem NegGradientBoxChart.exists_boxSetup {hf : ContMDiff 𝓘(ℝ, E) 𝓘(�
     fun r hr t y hy ↦ by
       simp only [Ψ, closedBall_prod_closedBall_subset_of_le hr hy, ↓reduceIte]
   have hΦ₀ : IsBoxFlow Φ r₀ := (hsub (hsub₀ r₀ ⟨hr₀, le_rfl⟩)).1.1.2
-  refine ⟨Ψ, r₀, hr₀, fun r hr ↦ ?_, ⟨σ, κ, θ, ε, L, hκ, hθ, hθσ, hκσ, fun r hr ↦ ?_⟩,
-    fun σ' hσ' ↦ ?_⟩
+  refine ⟨Ψ, r₀, hr₀, fun r hr ↦ ?_, ⟨σ, κ, θ, ε, L, fun r hr ↦ ?_⟩, fun σ' hσ' ↦ ?_⟩
   · obtain ⟨⟨⟨hreadr, hflowr⟩, -⟩, hmaps⟩ := hsub (hsub₀ r hr)
     refine ⟨hmaps, (B.readsFlowOn_def r Ψ).2 fun t y ht hy ↦ ?_, hflowr.congr (hΨ r hr.2),
       hB.stableSetOnFactor hmaps, hB.unstableSetOnFactor hmaps,
@@ -216,11 +211,12 @@ theorem NegGradientBoxChart.exists_boxSetup {hf : ContMDiff 𝓘(ℝ, E) 𝓘(�
     · obtain ⟨T₁, hT₁⟩ := hest θ' hθ'
       exact ⟨T₁, hT₁ r ⟨hr.1, hr.2.trans (min_le_right _ _)⟩⟩
   · obtain ⟨⟨-, hσr⟩, -⟩ := hsub (hsub₀ r hr)
-    exact ⟨hσr.1.congr (hΨ r hr.2), hσr.2.congr (hΨ r hr.2 1)⟩
+    exact (⟨hκ, hθ, hθσ, hκσ, hσr.1, hσr.2⟩ : FlowSlabEstimates Φ r σ κ θ ε L).congr (hΨ r hr.2)
   · obtain ⟨κ', θ', ε', S₁, L', -, hκ', hθ', hσS, hθS, hκS, hev'⟩ := hfwd σ' hσ'
-    refine ⟨κ', θ', ε', S₁, L', hκ', hθ', hσS, hθS, hκS, ?_⟩
+    refine ⟨κ', θ', ε', S₁, L', hσS, ?_⟩
     filter_upwards [hev', Ioo_mem_nhdsGT hr₀] with δ h hδ
-    exact ⟨h.1.congr (hΨ δ hδ.2.le), h.2.congr (hΨ δ hδ.2.le 1)⟩
+    exact (⟨hκ', hθ', hθS, hκS, h.1, h.2⟩ : FlowSlabEstimates Φ δ S₁ κ' θ' ε' L').congr
+      (hΨ δ hδ.2.le)
 
 end SymplecticGeometry
 
