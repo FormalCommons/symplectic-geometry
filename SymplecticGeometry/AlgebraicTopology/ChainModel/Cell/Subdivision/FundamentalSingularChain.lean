@@ -28,11 +28,11 @@ identity simplex `TauCeti.idSimplex n`
 (`SymplecticGeometry.PLCell.fundamentalSingularChain_subdivision_simplex`).
 
 Both sides are computed coefficient by coefficient. The fundamental chain of the top stratum is
-`∑ π, sign π` times the cell of the flag `PLCell.simplexFlagCell π`
+`∑ π, sign π` times the cell of the flag `PLCell.flagCell (simplexCell n) π`
 (`PLCell.toFinsetFinsupp_subdivision_fundamentalChain`); the affine singular simplex of that cell,
 carried to the topological simplex, is the singular simplex that
 `TauCeti.ιChainComplex_singularSubdivisionX` attaches to `π` and the identity simplex
-(`PLCell.toSSet_map_affineSingularSimplex_simplexFlagCell`); and Tau Ceti's subdivision gives
+(`PLCell.toSSet_map_affineSingularSimplex_flagCell_simplexCell`); and Tau Ceti's subdivision gives
 that simplex the coefficient `sign π` too. In particular no sign from the orientation
 conventions appears.
 
@@ -74,7 +74,8 @@ variable {n : ℕ}
 private theorem chainComplexMap_affineSingularChainLinearMap
     (x : OrderedSimplicialChain (simplex.{u} n).subdivision.triangulation.K ℤ n)
     (hx : toFinsetFinsupp ℤ n x =
-      ∑ π : Equiv.Perm (Fin (n + 1)), Finsupp.single (simplexFlag.{u} π) (Equiv.Perm.sign π : ℤ)) :
+      ∑ π : Equiv.Perm (Fin (n + 1)),
+        Finsupp.single (flag (simplexCell.{u} n) π) (Equiv.Perm.sign π : ℤ)) :
     ((SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom
         (subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap))
         (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f n).hom
@@ -89,13 +90,13 @@ private theorem chainComplexMap_affineSingularChainLinearMap
         (((TopCat.toSSet.obj (simplexModel.{u} n)).ιChainComplex
           (R := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (idSimplex n)).hom 1) := by
   have hx' : x = ∑ π : Equiv.Perm (Fin (n + 1)),
-      Finsupp.single (simplexFlagCell.{u} π) (Equiv.Perm.sign π : ℤ) := by
+      Finsupp.single (flagCell (simplexCell.{u} n) π) (Equiv.Perm.sign π : ℤ) := by
     refine toFinsetFinsupp_injective ?_
     rw [hx, map_sum]
-    simp only [toFinsetFinsupp_single, simplexFlagCell_val]
+    simp only [toFinsetFinsupp_single, flagCell_val]
   have hmap : Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom
       (map_zero _) x = ∑ π : Equiv.Perm (Fin (n + 1)),
-        Finsupp.single (simplexFlagCell.{u} π) (ULift.up (Equiv.Perm.sign π : ℤ)) := by
+        Finsupp.single (flagCell (simplexCell.{u} n) π) (ULift.up (Equiv.Perm.sign π : ℤ)) := by
     rw [hx', Finsupp.mapRange_finsetSum]
     simp only [Finsupp.mapRange_single]
     -- `ULift.ringEquiv.symm` is `ULift.up` by definition; Mathlib states no lemma for it.
@@ -111,7 +112,7 @@ private theorem chainComplexMap_affineSingularChainLinearMap
     (ModuleCat.Hom.hom _), ← ModuleCat.hom_comp, SSet.ι_chainComplexMap_f]
   have hz : (ULift.up (Equiv.Perm.sign π : ℤ) : ULift.{u} ℤ) = (Equiv.Perm.sign π : ℤ) • 1 :=
     ULift.ext (by simp)
-  rw [toSSet_map_affineSingularSimplex_simplexFlagCell π, hz, map_zsmul, Units.smul_def,
+  rw [toSSet_map_affineSingularSimplex_flagCell_simplexCell π, hz, map_zsmul, Units.smul_def,
     ModuleCat.hom_zsmul, LinearMap.smul_apply]
 
 /-- **The fundamental singular chain of the subdivided standard simplex is Tau Ceti's

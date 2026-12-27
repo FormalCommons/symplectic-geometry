@@ -42,6 +42,7 @@ subdivision of `c` that Tau Ceti's `TauCeti.singularSubdivisionX` attaches to `�
 
 * `SymplecticGeometry.PLCell.flag_mem_triangulation_K`, `SymplecticGeometry.PLCell.card_flag`:
   `flag c π` is a simplex of the subdivision with `m + 1` vertices.
+* `SymplecticGeometry.PLCell.flag_injective`: distinct permutations give distinct simplices.
 * `SymplecticGeometry.PLCell.vertexEmbedding_flagCell`: the `k`-th vertex of `flagCell c π` in
   increasing order is `flagVertex c π k`.
 * `SymplecticGeometry.PLCell.flagVertex_val`: the coordinates of `flagVertex c π k` are the
@@ -212,6 +213,20 @@ theorem orderEmbOfFin_flag (c : RealizationCell X.triangulation.K m)
     (flag c π).orderEmbOfFin (card_flag c π) k = flagVertex c π k :=
   congrFun (Finset.orderEmbOfFin_unique (card_flag c π)
     (fun k => mem_flag_iff.mpr ⟨k, rfl⟩) (strictMono_flagVertex c π)).symm k
+
+/-- **Distinct permutations give distinct simplices of flags** of `c`. -/
+theorem flag_injective (c : RealizationCell X.triangulation.K m) : Function.Injective (flag c) := by
+  intro π π' h
+  have hv : ∀ k, flagFace c π k = flagFace c π' k := fun k => by
+    rw [← subdivisionVertexEquiv_flagVertex, ← subdivisionVertexEquiv_flagVertex,
+      ← orderEmbOfFin_flag, ← orderEmbOfFin_flag]
+    simp_rw [h]
+  have hs : π.symm = π'.symm := Equiv.ext fun j => by
+    have hj := fun k => congrArg (fun σ : Face X.triangulation.K =>
+      c.vertexEmbedding j ∈ σ.val) (hv k)
+    simp only [vertexEmbedding_mem_flagFace_iff, eq_iff_iff] at hj
+    exact le_antisymm ((hj _).mp le_rfl) ((hj _).mpr le_rfl)
+  exact Equiv.symm_bijective.injective hs
 
 /-- The **cell of a flag** of `c`: the `m`-cell of the triangulating complex of `X.subdivision`
 whose vertices are the barycenters `flagVertex c π k` of the faces `flagFace c π k`,
