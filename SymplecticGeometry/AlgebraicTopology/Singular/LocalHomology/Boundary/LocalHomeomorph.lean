@@ -7,9 +7,12 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
+public import SymplecticGeometry.Topology.Sheaves.BaseChange
+import SymplecticGeometry.Topology.IsLocalHomeomorph
+import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 
 /-!
-# The boundary map of orientation sheaves under open embeddings
+# The boundary map of orientation sheaves under local homeomorphisms
 
 Let `M` and `M'` be Hausdorff spaces charted on the same half-space `{x | 0 ≤ f x}` of a nonzero
 functional `f` on a space `E` of dimension `n + 1`, with the half-space model
@@ -40,11 +43,37 @@ homology of the embeddings: at the interior point by
 the boundary by `orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSelf` and
 `TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding`.
 
+Read on stalks, through `SymplecticGeometry.orientationSheafStalkIso` at `z` and at `φ z`, this
+says that `orientationSheafStalkIso` is natural under open embeddings.
+The same holds for a local homeomorphism `φ`, which need not be injective
+(`SymplecticGeometry.orientationSheafStalkIso_hom_naturality`): near `z`, `φ` is an open embedding
+on an open set `U` (`IsLocalHomeomorph.isOpenCover_isOpenEmbedding_comp_val`), with inclusion
+`j : U → M`. The statement for the open embeddings `j` and `φ ∘ j`, and the composition laws
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp` for `φ ∘ j` and for its
+restriction `∂φ ∘ ∂j` to the boundaries, read on stalks by
+`TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_trans`,
+give it for `φ` at `z = j z'`.
+
+As morphisms of sheaves on `M`, from `φ^* 𝔬_M'` to `i_* 𝔬_∂M`, `i` the inclusion of `∂M`, the
+isomorphism for `φ` followed by the boundary map of `M` is then `φ^*` of the boundary map of `M'`,
+followed by the base change morphism `TopCat.Sheaf.pullbackPushforwardBaseChange` of the square
+`i' ∘ ∂φ = φ ∘ i` and by `i_*` of the isomorphism for `∂φ`
+(`orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_orientationSheafBoundaryMap`).
+Both sides map into a pushforward along `i`, so they agree once their stalk maps at the points of
+`∂M` do (`TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map`); there the base change morphism
+is the identity on germs (`TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app`), and
+the stalk form above gives the rest.
+
 ## Main results
 
 * `SymplecticGeometry.orientationSheafBoundaryMap_germ_isOpenEmbedding`: the boundary maps commute
   with `orientationSheafPullbackIsoOfIsLocalHomeomorph` for open embeddings, on germs at boundary
   points.
+* `SymplecticGeometry.orientationSheafStalkIso_hom_naturality`: `orientationSheafStalkIso` is
+  natural under local homeomorphisms.
+* `orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_orientationSheafBoundaryMap`:
+  the boundary maps commute with `orientationSheafPullbackIsoOfIsLocalHomeomorph` for local
+  homeomorphisms, as morphisms of sheaves.
 
 ## References
 
@@ -207,6 +236,200 @@ theorem orientationSheafBoundaryMap_germ_isOpenEmbedding (hn : Module.finrank �
   refine ((reassoc_of% hU) _).trans ?_
   refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ hS)).symm
   exact hG'.symm
+
+/-- **`orientationSheafStalkIso` is natural under open embeddings.** Let `φ : M → M'` be an open
+embedding of Hausdorff spaces charted on the same half-space, `∂φ : ∂M → ∂M'` its restriction to
+the boundaries, and `z` a boundary point of `M`. Then two maps from the stalk of the orientation
+sheaf of `M'` at `φ z` to the stalk at `z` of the orientation sheaf of `∂M` agree:
+`orientationSheafStalkIso` at `φ z`, followed by `TopCat.Sheaf.stalkPullbackIso` for `∂φ` and the
+stalk map of `orientationSheafPullbackIsoOfIsLocalHomeomorph` for `∂φ`; and
+`TopCat.Sheaf.stalkPullbackIso` for `φ` with the stalk map of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph` for `φ`, followed by `orientationSheafStalkIso`
+at `z`. It is `orientationSheafBoundaryMap_germ_isOpenEmbedding` read on stalks. -/
+private theorem orientationSheafStalkIso_hom_naturality_of_isOpenEmbedding
+    (hn : Module.finrank ℝ E = n + 1) (φ : C(M, M')) (hφ : IsOpenEmbedding φ)
+    (z : (f.halfSpaceModelWithCorners hf).boundary M) :
+    (orientationSheafStalkIso k M' hf hn
+        (hφ.isLocalHomeomorph.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+          (f.halfSpaceModelWithCorners hf) rfl z)).hom ≫
+      (TopCat.Sheaf.stalkPullbackIso _
+        (TopCat.ofHom (hφ.isLocalHomeomorph.restrictModelWithCornersBoundary
+          (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl))
+        (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M')
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) z).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
+          (X := TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M)) z).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+          (hφ.isLocalHomeomorph.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+            (f.halfSpaceModelWithCorners hf) rfl)
+          (hφ.isLocalHomeomorph.isLocalHomeomorph_restrictModelWithCornersBoundary
+            (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl)).hom.hom =
+    (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom φ)
+        (orientationSheaf k M' (f.halfSpaceModelWithCorners hf)) (z : M)).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of M) (z : M)).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k (f.halfSpaceModelWithCorners hf)
+          (f.halfSpaceModelWithCorners hf) φ hφ.isLocalHomeomorph).hom.hom ≫
+      (orientationSheafStalkIso k M hf hn z).hom := by
+  refine TopCat.Presheaf.stalk_hom_ext
+    (orientationSheaf k M' (f.halfSpaceModelWithCorners hf)).presheaf fun V hz ↦ ?_
+  refine ((Category.assoc _ _ _).symm.trans ((eq_whisker
+    (germ_orientationSheafStalkIso_hom k M' hf hn V _ hz) _).trans (Category.assoc _ _ _))).trans ?_
+  refine (orientationSheafBoundaryMap_germ_isOpenEmbedding k hf hn φ hφ V z hz).symm.trans ?_
+  refine Eq.trans ?_ (TopCat.Sheaf.germ_stalkPullbackIso_hom_assoc (TopCat.ofHom φ)
+    (orientationSheaf k M' (f.halfSpaceModelWithCorners hf)) (z : M) V hz _).symm
+  refine whisker_eq _ (Eq.trans ?_ (TopCat.Presheaf.stalkFunctor_map_germ_assoc
+    ((Opens.map (TopCat.ofHom φ)).obj V) (z : M) (Opens.mem_map.2 hz)
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k (f.halfSpaceModelWithCorners hf)
+      (f.halfSpaceModelWithCorners hf) φ hφ.isLocalHomeomorph).hom.hom _).symm)
+  exact whisker_eq _ (germ_orientationSheafStalkIso_hom k M hf hn _ z _).symm
+
+/-- **`orientationSheafStalkIso` is natural under local homeomorphisms.** Let `φ : M → M'` be a
+local homeomorphism of Hausdorff spaces charted on the same half-space, which need not be
+injective, `∂φ : ∂M → ∂M'` its restriction to the boundaries, and `z` a boundary point of `M`.
+Then two maps from the stalk of the orientation sheaf of `M'` at `φ z` to the stalk at `z` of the
+orientation sheaf of `∂M` agree: `orientationSheafStalkIso` at `φ z`, followed by
+`TopCat.Sheaf.stalkPullbackIso` for `∂φ` and the stalk map of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph` for `∂φ`; and `TopCat.Sheaf.stalkPullbackIso`
+for `φ` with the stalk map of `orientationSheafPullbackIsoOfIsLocalHomeomorph` for `φ`, followed
+by `orientationSheafStalkIso` at `z`. -/
+@[reassoc]
+theorem orientationSheafStalkIso_hom_naturality
+    (hn : Module.finrank ℝ E = n + 1) (φ : C(M, M')) (hφ : IsLocalHomeomorph φ)
+    (z : (f.halfSpaceModelWithCorners hf).boundary M) :
+    (orientationSheafStalkIso k M' hf hn
+        (hφ.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+          (f.halfSpaceModelWithCorners hf) rfl z)).hom ≫
+      (TopCat.Sheaf.stalkPullbackIso _
+        (TopCat.ofHom (hφ.restrictModelWithCornersBoundary
+          (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl))
+        (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M')
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) z).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
+          (X := TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M)) z).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+          (hφ.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+            (f.halfSpaceModelWithCorners hf) rfl)
+          (hφ.isLocalHomeomorph_restrictModelWithCornersBoundary
+            (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl)).hom.hom =
+    (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom φ)
+        (orientationSheaf k M' (f.halfSpaceModelWithCorners hf)) (z : M)).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of M) (z : M)).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k (f.halfSpaceModelWithCorners hf)
+          (f.halfSpaceModelWithCorners hf) φ hφ).hom.hom ≫
+      (orientationSheafStalkIso k M hf hn z).hom := by
+  let I := f.halfSpaceModelWithCorners hf
+  let J := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+  -- an open set `U ∋ z` on which `φ` is an open embedding, with its inclusion `j`
+  obtain ⟨⟨U, hU⟩, hzU⟩ := hφ.isOpenCover_isOpenEmbedding_comp_val.exists_mem (z : M)
+  let j : C(U, M) := ⟨Subtype.val, continuous_subtypeVal⟩
+  have hj : IsOpenEmbedding j := U.isOpen.isOpenEmbedding_subtypeVal
+  have hψ : IsOpenEmbedding (φ.comp j) := hU
+  have hjl := hj.isLocalHomeomorph
+  let z' : I.boundary U :=
+    ⟨⟨z, hzU⟩, (hjl.mem_modelWithCorners_boundary_iff I I rfl ⟨z, hzU⟩).1 z.property⟩
+  let φB := hφ.restrictModelWithCornersBoundary I I rfl
+  have hφB := hφ.isLocalHomeomorph_restrictModelWithCornersBoundary I I rfl
+  let jB := hjl.restrictModelWithCornersBoundary I I rfl
+  have hjB := hjl.isLocalHomeomorph_restrictModelWithCornersBoundary I I rfl
+  -- the composition laws, for `φ ∘ j` and for its restriction `∂φ ∘ ∂j` to the boundaries
+  have hM :=
+    TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_trans
+      j φ _ (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I φ hφ)
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I j hjl) (z' : U)
+  rw [← orientationSheafPullbackIsoOfIsLocalHomeomorph_comp k I I I j φ hjl hφ] at hM
+  have hB :=
+    TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_trans
+      jB φB _ (orientationSheafPullbackIsoOfIsLocalHomeomorph k J J φB hφB)
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k J J jB hjB) z'
+  rw [← orientationSheafPullbackIsoOfIsLocalHomeomorph_comp k J J J jB φB hjB hφB] at hB
+  have h1 := orientationSheafStalkIso_hom_naturality_of_isOpenEmbedding k hf hn (φ.comp j) hψ z'
+  have h2 := orientationSheafStalkIso_hom_naturality_of_isOpenEmbedding k hf hn j hj z'
+  -- cancel the isomorphism of stalks that `∂j` gives at `z'`
+  refine (cancel_mono ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom jB)
+    (orientationSheaf k (I.boundary M) J) z').hom ≫
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (I.boundary U)) z').map
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k J J jB hjB).hom.hom)).1 ?_
+  refine (whisker_eq _ hB.symm).trans ?_
+  refine h1.trans ?_
+  refine (eq_whisker hM _).trans ?_
+  simp only [Category.assoc]
+  exact whisker_eq _ (whisker_eq _ h2.symm)
+
+/-- **The boundary map of the orientation sheaf commutes with local homeomorphisms.** Let
+`φ : M → M'` be a local homeomorphism of Hausdorff spaces charted on the same half-space
+`{x | 0 ≤ f x}`, `∂φ : ∂M → ∂M'` its restriction to the boundaries
+(`IsLocalHomeomorph.restrictModelWithCornersBoundary`), and `i : ∂M → M`, `i' : ∂M' → M'` the
+inclusions, so that `i' ∘ ∂φ = φ ∘ i`. As morphisms of sheaves on `M` from `φ^* 𝔬_M'` to
+`i_* 𝔬_∂M`, the isomorphism `φ^* 𝔬_M' ≅ 𝔬_M` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`
+followed by the boundary map `orientationSheafBoundaryMap` of `M` equals `φ^*` of the boundary
+map of `M'`, followed by the base change morphism `φ^* i'_* ⟶ i_* (∂φ)^*` of that square
+(`TopCat.Sheaf.pullbackPushforwardBaseChange`) and by `i_*` of the isomorphism
+`(∂φ)^* 𝔬_∂M' ≅ 𝔬_∂M`. There is no sign. -/
+@[reassoc]
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_orientationSheafBoundaryMap
+    (hn : Module.finrank ℝ E = n + 1) (φ : C(M, M')) (hφ : IsLocalHomeomorph φ) :
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k (f.halfSpaceModelWithCorners hf)
+        (f.halfSpaceModelWithCorners hf) φ hφ).hom ≫ orientationSheafBoundaryMap k M hf hn =
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ)).map
+          (orientationSheafBoundaryMap k M' hf hn) ≫
+        (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+          (hφ.ofHom_restrictModelWithCornersBoundary_comp_subtypeVal
+            (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl)).app
+          (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M')
+            𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) ≫
+        (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+            (TopCat.ofHom
+              (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))).map
+          (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+            𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+            (hφ.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+              (f.halfSpaceModelWithCorners hf) rfl)
+            (hφ.isLocalHomeomorph_restrictModelWithCornersBoundary
+              (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl)).hom := by
+  let I := f.halfSpaceModelWithCorners hf
+  let J := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+  refine TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map fun x ↦ ?_
+  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+  refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom φ)
+    (orientationSheaf k M' I) (x : M)).hom).1 ?_
+  refine (cancel_mono (TopCat.Presheaf.stalkPushforwardIso
+    (f := TopCat.ofHom (ContinuousMap.subtypeVal (I.boundary M))) Topology.IsInducing.subtypeVal
+    (orientationSheaf k (I.boundary M) J).presheaf x).hom).1 ?_
+  -- the left side, through `orientationSheafStalkIso` at `x` and the naturality above
+  refine (whisker_eq _ (whisker_eq _ (orientationSheafStalkIso_hom k M hf hn x).symm)).trans ?_
+  refine (orientationSheafStalkIso_hom_naturality k hf hn φ hφ x).symm.trans ?_
+  -- the right side: move the boundary map of `M'` to the stalk at `φ x`
+  refine Eq.trans ?_ (Category.assoc _ _ _).symm
+  refine Eq.trans ?_ (whisker_eq _ (Category.assoc _ _ _).symm)
+  refine Eq.trans ?_ (TopCat.Sheaf.stalkPullbackIso_hom_naturality_assoc (TopCat.ofHom φ)
+    (orientationSheafBoundaryMap k M' hf hn) (x : M) _)
+  have hN := TopCat.Presheaf.stalkPushforward_naturality (C := ModuleCat.{w} k)
+    (f := TopCat.ofHom (ContinuousMap.subtypeVal (I.boundary M)))
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k J J
+      (hφ.restrictModelWithCornersBoundary I I rfl)
+      (hφ.isLocalHomeomorph_restrictModelWithCornersBoundary I I rfl)).hom.hom x
+  have hC := TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app (ModuleCat.{w} k)
+    (hφ.ofHom_restrictModelWithCornersBoundary_comp_subtypeVal I I rfl)
+    (orientationSheaf k (I.boundary M') J) x
+  have hC₀ := (Category.assoc _ _ _).trans hC
+  have hC' := (Iso.comp_inv_eq _).1 hC₀
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _).symm))
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _
+    ((whisker_eq _ (TopCat.Presheaf.stalkPushforwardIso_hom _ _ _)).trans hN).symm)))
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _)))
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (eq_whisker hC'.symm _)))
+  have hS := stalkFunctor_map_orientationSheafBoundaryMap_comp_stalkSpecializes k M' hf hn
+    (hφ.restrictModelWithCornersBoundary I I rfl x) (φ x) (specializes_refl _)
+  have hr : (orientationSheaf k M' (f.halfSpaceModelWithCorners hf)).presheaf.stalkSpecializes
+      (specializes_refl _ : ((hφ.restrictModelWithCornersBoundary I I rfl x : M') ⤳ φ x)) = 𝟙 _ :=
+    TopCat.Presheaf.stalkSpecializes_refl _ _
+  replace hS := hS.trans ((eq_whisker hr _).trans (Category.id_comp _))
+  simp only [Category.assoc]
+  refine (eq_whisker hS.symm _).trans ?_
+  refine Eq.trans ?_ (whisker_eq _ (Iso.hom_inv_id_assoc _ _).symm)
+  exact Category.assoc _ _ _
 
 end SymplecticGeometry
 
