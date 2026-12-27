@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.CubePair
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.SquareClass
+public import SymplecticGeometry.Topology.Compactification.OnePoint.Basic
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.Basic
@@ -73,18 +74,16 @@ sign is Tau Ceti's orientation convention, as in
 `SymplecticGeometry.homologyπ_orderedCycleOfCube_complexUnitSquare`. -/
 theorem cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass
     {β : SingularCube (OnePoint ℂ) 2}
-    (hβ : EqOn ((⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩ : C(ℂ, OnePoint ℂ)).comp
-      complexUnitSquare) β (Cube.boundary (Fin 2)))
+    (hβ : EqOn ((coeContinuousMap ℂ).comp complexUnitSquare) β (Cube.boundary (Fin 2)))
     {p : ℂ} (hp : p ∈ openSquare) (hβp : (p : OnePoint ℂ) ∉ range β) :
-    cubePairHomologyClass ((⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩ : C(ℂ, OnePoint ℂ)).comp
-        complexUnitSquare) β hβ =
+    cubePairHomologyClass ((coeContinuousMap ℂ).comp complexUnitSquare) β hβ =
       -(((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).map uliftIntIso.hom).app
           (TopCat.of (OnePoint ℂ))).hom (complexFundamentalClass (OnePoint ℂ)) := by
-  set j : C(ℂ, OnePoint ℂ) := ⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩
+  set j := coeContinuousMap ℂ
   set o := complexHomologicalOrientation (OnePoint ℂ)
   set P := TopPair.ofSubset ({(p : OnePoint ℂ)}ᶜ : Set (TopCat.of (OnePoint ℂ)))
   have hj : MapsTo (TopCat.ofHom j : TopCat.of ℂ ⟶ TopCat.of (OnePoint ℂ)) ({p}ᶜ : Set ℂ)
-      ({(p : OnePoint ℂ)}ᶜ : Set (OnePoint ℂ)) := fun _ hz h ↦ hz (coe_injective h)
+      ({(p : OnePoint ℂ)}ᶜ : Set (OnePoint ℂ)) := fun _ hz h ↦ hz (by simpa [j] using h)
   -- The fundamental class restricts at `p` to the local orientation `o p`.
   have hF : P.singularHomologyπ (ModuleCat.of ℤ ℤ) 2
       ((((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).map uliftIntIso.hom).app
@@ -97,7 +96,7 @@ theorem cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalCl
       HomologicalOrientation.singularHomologyToLocalHomology_fundamentalClass]
   have hα : MapsTo (j.comp complexUnitSquare) (Cube.boundary (Fin 2)) (range P.map) := by
     rw [TopPair.range_ofSubset_map]
-    exact fun v hv h ↦ complexUnitSquare_ne_of_mem_boundary hp hv (coe_injective h)
+    exact fun v hv h ↦ complexUnitSquare_ne_of_mem_boundary hp hv (by simpa [j] using h)
   have hβ' : range β ⊆ range P.map := by
     rw [TopPair.range_ofSubset_map]
     rintro _ ⟨v, rfl⟩ h
