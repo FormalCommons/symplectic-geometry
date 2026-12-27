@@ -173,7 +173,7 @@ theorem sphereCutDisc_apply_coe_div (hr' : 0 < r) (y : ℂ) :
 variable {z' : ℂ} {r' : ℝ} {c' : X}
 
 /-- If the circle `sphere z' r'` does not meet the open disc `ball z r`, the outer map of `w`
-along `sphere z r` takes on `sphere z' r'` the same values as `w`. -/
+along `sphere z r` takes the value `c'` on `sphere z' r'`, as `w` does. -/
 theorem sphereCutOuter_apply_coe_of_mem_sphere (h' : ∀ y ∈ sphere z' r', w y = c')
     (hd : Disjoint (ball z r) (sphere z' r')) :
     ∀ y ∈ sphere z' r', sphereCutOuter w z r c h y = c' := fun y hy => by
