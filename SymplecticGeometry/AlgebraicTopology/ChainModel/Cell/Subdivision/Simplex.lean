@@ -24,8 +24,9 @@ These are the flag simplices of
 `Finset.univ` of the standard simplex: `simplexFlag π` and `simplexFlagCell π` are defined as
 `PLCell.flagSimplex` and `PLCell.flagCell` of `Finset.univ` and `π`, and every result here is
 read off the general one there. The faces, the vertices and the order of the vertices of a flag of
-the standard simplex are those of the general flag API, `PLCell.flagFace`, `PLCell.flagVertex`
-and `PLCell.orderEmbOfFin_flagSimplex`, at `Finset.univ`.
+the standard simplex are those of the general flag API,
+`AbstractSimplicialComplex.flagFace`, `PLCell.flagVertex` and `PLCell.orderEmbOfFin_flagSimplex`,
+at `Finset.univ`.
 
 ## Main definitions
 
