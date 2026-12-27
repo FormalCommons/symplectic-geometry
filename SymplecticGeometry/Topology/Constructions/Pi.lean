@@ -8,14 +8,16 @@ module
 public import Mathlib.Topology.NhdsWithin
 
 /-!
-# Images of neighbourhoods under finite products of maps
+# Neighbourhoods under finite products of maps
 
-Let `G i : X i → Y i` be finitely many maps, each of which sends every neighbourhood of a point
-`x i` within a set `s i` onto a neighbourhood of `G i (x i)`. Then the product map
-`y ↦ (G i (y i))_i` sends every neighbourhood of `x` within the box `univ.pi s` onto a
-neighbourhood of `(G i (x i))_i` (`image_pi_mem_nhds_of_forall_image_mem_nhds`). For instance,
-a product of local homeomorphisms of the subspaces `s i` maps neighbourhoods within the product of
-the `s i` onto neighbourhoods.
+Let `G i : X i → Y i` be finitely many maps such that the image under `G i` of the filter of
+neighbourhoods of a point `x i` within a set `s i` is finer than the neighbourhoods of `G i (x i)`:
+each neighbourhood of `x i` within `s i` is mapped onto a neighbourhood of `G i (x i)`. Then the
+product map `Pi.map G` has the same property at `x` within the box `univ.pi s`
+(`nhds_piMap_le_map_nhdsWithin_univ_pi`). For instance, a product of local homeomorphisms of the
+subspaces `s i` maps neighbourhoods within the product of the `s i` onto neighbourhoods. The proof
+is `Filter.map_piMap_pi_finite`; the statement is the analogue for neighbourhoods within a set of
+`IsOpenMap.piMap`.
 -/
 
 public section
@@ -23,23 +25,15 @@ public section
 open Set Filter
 open scoped Topology
 
-/-- Let `ι` be finite, and let each `G i : X i → Y i` send every neighbourhood of `x i` within
-`s i` onto a neighbourhood of `G i (x i)`. Then the product map `y ↦ (G i (y i))_i` sends every
-neighbourhood of `x` within `univ.pi s` onto a neighbourhood of `(G i (x i))_i`. -/
-theorem image_pi_mem_nhds_of_forall_image_mem_nhds {ι : Type*} [Finite ι] {X Y : ι → Type*}
+/-- Let `ι` be finite, and for each `i` let the image under `G i : X i → Y i` of the
+neighbourhoods of `x i` within `s i` be finer than the neighbourhoods of `G i (x i)`. Then the
+image under `Pi.map G` of the neighbourhoods of `x` within `univ.pi s` is finer than the
+neighbourhoods of `Pi.map G x`. -/
+theorem nhds_piMap_le_map_nhdsWithin_univ_pi {ι : Type*} [Finite ι] {X Y : ι → Type*}
     [∀ i, TopologicalSpace (X i)] [∀ i, TopologicalSpace (Y i)] {s : ∀ i, Set (X i)}
-    {x : ∀ i, X i} {G : ∀ i, X i → Y i}
-    (hG : ∀ i, ∀ V ∈ 𝓝[s i] x i, G i '' V ∈ 𝓝 (G i (x i))) {V : Set (∀ i, X i)}
-    (hV : V ∈ 𝓝[univ.pi s] x) :
-    (fun y i ↦ G i (y i)) '' V ∈ 𝓝 fun i ↦ G i (x i) := by
-  rw [nhdsWithin_pi_univ_eq] at hV
-  -- `nhdsWithin_pi_univ_eq` states the filter as an infimum of comaps, which is `Filter.pi`
-  change V ∈ Filter.pi (fun i ↦ 𝓝[s i] x i) at hV
-  rw [Filter.mem_pi'] at hV
-  obtain ⟨I, t, ht, hsub⟩ := hV
-  refine mem_of_superset (set_pi_mem_nhds finite_univ fun i _ ↦ hG i (t i) (ht i)) ?_
-  intro y hy
-  choose x' hx' hGx' using fun i ↦ hy i (mem_univ i)
-  exact ⟨x', hsub fun i _ ↦ hx' i, funext hGx'⟩
+    {x : ∀ i, X i} {G : ∀ i, X i → Y i} (hG : ∀ i, 𝓝 (G i (x i)) ≤ map (G i) (𝓝[s i] x i)) :
+    𝓝 (Pi.map G x) ≤ map (Pi.map G) (𝓝[univ.pi s] x) := by
+  rw [nhds_pi, nhdsWithin_pi_univ_eq, ← Filter.pi, map_piMap_pi_finite]
+  exact Filter.pi_mono hG
 
 end

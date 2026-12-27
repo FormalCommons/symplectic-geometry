@@ -84,7 +84,7 @@ flattened by the slice chart of
 `SymplecticGeometry.IsMorseSmaleGradient.exists_isSliceChart_unstableSet_inter_stableSet_level`,
 so `φ s` read in the extended chart at `z s` is a local homeomorphism of it near `z s`
 (`TauCeti.IsSliceChart.image_mem_nhds_of_mem_nhdsWithin`), and the product of these finitely many
-maps is open within the product of the strata (`image_pi_mem_nhds_of_forall_image_mem_nhds`).
+maps is open within the product of the strata (`nhds_piMap_le_map_nhdsWithin_univ_pi`).
 
 ## Main results
 
@@ -585,8 +585,9 @@ theorem IsBrokenEndChainsChart.chainLevelPoints_sumElim_inr_image_mem_nhdsWithin
 `BoxChainData.IsBrokenEndChainsChart.chainLevelPoints_sumElim_inr_image_mem_nhdsWithin` hold, with
 `xs' = cond bs (D.c 1) xs`, `ye' = cond be (D.c (n + 1)) ye`, the critical points
 `c : Fin (k + 2) → M` and the chart levels `b : Fin (k + 1) → ℝ`, and let `z l` be the point of
-`e q₀` on the level `b l`. Let the negative gradient of `f` be Morse–Smale and every `c i` a
-nondegenerate critical point, and write `Σ_l = Wᵘ(c l) ∩ Wˢ(c (l + 1)) ∩ f ⁻¹' {b l}` for the
+`e q₀` on the level `b l`. Let the negative gradient of `f` be Morse–Smale, and let `xs` (when
+`bs = false`) and `ye` (when `be = false`) be nondegenerate critical points, so that every `c i`
+is one. Write `Σ_l = Wᵘ(c l) ∩ Wˢ(c (l + 1)) ∩ f ⁻¹' {b l}` for the
 stratum of the level `b l`. For each `l`, let `φ l : E → ℝ^(d l)` be `C¹` at the chart point
 `extChartAt 𝓘(ℝ, E) (z l) (z l)`, with derivative there injective on the tangent space of `Σ_l` at
 `z l` (the span of `TauCeti.mtangentConeAt`), and `d l + ind (c (l + 1)) + 1 = ind (c l)`, so that
@@ -647,7 +648,8 @@ theorem IsBrokenEndChainsChart.image_jointLevelCoords_zero_mem_nhds
     (hz : ∀ l, z l = D.chainLevelPoints (e q₀ : Chains M (n + 1)) (Sum.elim lv b)
       (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⟨.inr l, hbI l⟩)
     (hms : IsMorseSmaleGradient g f)
-    (hcnd : ∀ i, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (c i))
+    (hxsnd : bs = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f xs)
+    (hyend : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f ye)
     {d : Fin (k + 1) → ℕ} {φ : ∀ l, E → EuclideanSpace ℝ (Fin (d l))}
     (hφ : ∀ l, ContDiffAt ℝ 1 (φ l) (extChartAt 𝓘(ℝ, E) (z l) (z l)))
     (hker : ∀ l, (fderiv ℝ (φ l) (extChartAt 𝓘(ℝ, E) (z l) (z l))).ker ⊓
@@ -663,6 +665,27 @@ theorem IsBrokenEndChainsChart.image_jointLevelCoords_zero_mem_nhds
         {q | (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 = 0 ∧
           (q : (Fin k → ℝ) × Y × (D.B n).unstable).2 ∈ U} ∈
       𝓝 fun l ↦ φ l (extChartAt 𝓘(ℝ, E) (z l) (z l)) := by
+  -- Every `c i` is nondegenerate: the ends by `hxsnd` and `hyend`, the others by `hnd`.
+  have hcnd (i : Fin (k + 2)) : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (c i) := by
+    by_cases hi₀ : i = 0 ∧ bs = false
+    · obtain ⟨rfl, hbs⟩ := hi₀
+      rw [hc₀, hbs]
+      exact hxsnd hbs
+    by_cases hil : i = Fin.last (k + 1) ∧ be = false
+    · obtain ⟨rfl, hbe⟩ := hil
+      rw [hcl, hbe]
+      exact hyend hbe
+    rw [eq_c_of_ne_zero_of_ne_last hk hc₀ hcl hcj i
+      (or_iff_not_imp_right.2 fun h h0 ↦ hi₀ ⟨h0, Bool.eq_false_iff.2 h⟩)
+      (or_iff_not_imp_right.2 fun h hl ↦ hil ⟨hl, Bool.eq_false_iff.2 h⟩)]
+    have h0 : bs.toNat = 0 → (i : ℕ) ≠ 0 := fun hb h ↦ hi₀ ⟨Fin.ext h, by simpa using hb⟩
+    have hl : be.toNat = 0 → (i : ℕ) ≠ k + 1 := fun hb h ↦
+      hil ⟨Fin.ext (by simp [h]), by simpa using hb⟩
+    have := i.isLt
+    have := be.toNat_le
+    obtain ⟨j, hj⟩ : ∃ j, bs.toNat + (i : ℕ) = j + 1 := ⟨bs.toNat + i - 1, by omega⟩
+    rw [hj]
+    exact hnd j (by omega)
   have hzS (l : Fin (k + 1)) : z l ∈ (negGradientFlow g hf).unstableSet (c l.castSucc) ∩
       (negGradientFlow g hf).stableSet (c l.succ) ∩ f ⁻¹' {b l} :=
     hz l ▸ he.chainLevelPoints_sumElim_inr_mem_unstableSet_inter_stableSet ht hΦ hb hbI hbc hc₀
@@ -699,9 +722,10 @@ theorem IsBrokenEndChainsChart.image_jointLevelCoords_zero_mem_nhds
     hye hb hisol he₀ hΓ hy₀ hS₀y₀ hS₀r hH₀ hS₀ hΦ hρ₀ hρ₀r hnd hSt hUn hv₀ hK0 hK hbI hbc hc₀ hcl
     hcj hbs hq₀ hU
   rw [← funext hz] at hN
-  have himg := image_pi_mem_nhds_of_forall_image_mem_nhds
+  have himg := nhds_piMap_le_map_nhdsWithin_univ_pi
     (Y := fun l ↦ EuclideanSpace ℝ (Fin (d l)))
-    (G := fun l x ↦ φ l (extChartAt 𝓘(ℝ, E) (z l) x)) hloc hN
+    (G := fun l x ↦ φ l (extChartAt 𝓘(ℝ, E) (z l) x))
+    (fun l V hV ↦ mem_of_superset (hloc l _ hV) (image_preimage_subset _ _)) (image_mem_map hN)
   rwa [image_image] at himg
 
 end BoxChainData
