@@ -419,11 +419,11 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id {r : ℝ} (hr 
                 ⟨(u, d), hDK (mk_mem_prod hu hd)⟩ ∉
               (((↑) : I.boundary T → T) ⁻¹'
                 (he.productChartWithBoundary '' (closedBall 0 r ×ˢ K)))ᶜ ∪ ∅ from
-              fun hb ↦ hb.elim (fun hb ↦ hb ⟨(u, d), mk_mem_prod hu hd,
+              notMem_compl_union ⟨(u, d), mk_mem_prod hu hd,
                 ((ContinuousMap.coe_restrictProdSubtype_apply _
                   (sourceRestrict_preimage_boundary_productChartWithBoundary h he)
                   ⟨(u, d), hDK (mk_mem_prod hu hd)⟩).trans
-                  (OpenPartialHomeomorph.sourceRestrict_apply _ _)).symm⟩) id)))
+                  (OpenPartialHomeomorph.sourceRestrict_apply _ _)).symm⟩ (notMem_empty _))))
           (ModuleCat.of k k) n =
       ((inv (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of F))
           (compl_subset_compl.2 (singleton_subset_iff.2 (mem_closedBall_self hr))))

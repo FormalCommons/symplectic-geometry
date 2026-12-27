@@ -147,9 +147,8 @@ theorem
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of C))
             (subset_compl_singleton_iff.2
               (show y ∉ Kᶜ ∪ (f'.halfSpaceModelWithCorners hf').boundary C from
-                fun hy' ↦ ((mem_union _ _ _).1 hy').elim (· hyK)
-                  (disjoint_left.1 (f'.halfSpaceModelWithCorners hf').disjoint_interior_boundary
-                    hyC))))
+                (f'.halfSpaceModelWithCorners hf').notMem_compl_union_boundary_of_mem_interior
+                  hyK hyC)))
             (ModuleCat.of k k) (finrank ℝ E') α =
           (orientationSheafStalkIsoOfMemInterior k C (f'.halfSpaceModelWithCorners hf')
               ⟨y, hyC⟩).hom
@@ -224,7 +223,7 @@ theorem
     (subset_compl_singleton_iff.2
       (show h.boundarySliceHomeomorph x ∉
           (((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅ from
-        fun hx' ↦ hx'.elim (· hxK) id)))
+        notMem_compl_union hxK (notMem_empty _))))
     (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) γ
   set g := (orientationSheafStalkLocalHomologyIso k
     {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}
