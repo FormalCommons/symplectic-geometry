@@ -28,7 +28,8 @@ half-edge as a point of its source
 (`TauCeti.NodalGluing.flagPoint_eq_mk_of_serreGraph_src_eq`); the decidability of equality of
 half-edges when it is decidable for nodes, and their finiteness when there are finitely many
 nodes. Carrying flag-pair data along bijections of the components does not change its Serre
-graph (`TauCeti.NodalGluing.FlagPairData.serreGraph_mapComponents`).
+graph (`TauCeti.NodalGluing.FlagPairData.serreGraph_mapComponents`), nor does changing its points
+while keeping the ends of its nodes (`TauCeti.NodalGluing.FlagPairData.serreGraph_congr`).
 -/
 
 public section
@@ -128,6 +129,19 @@ the flag points stay on the same components. -/
 theorem FlagPairData.serreGraph_mapComponents {Y : ι → Type*} (d : FlagPairData ι Flag X)
     (e : ∀ i, X i ≃ Y i) : serreGraph (d.mapComponents e) = serreGraph d := by
   simp only [serreGraph, FlagPairData.flagPoint_mapComponents]
+
+/-- The Serre graph of flag-pair data depends only on the ends of its nodes: two flag-pair data on
+the same components and nodes, with the same first and second ends of each node, have the same
+Serre graph, whatever their points. -/
+theorem FlagPairData.serreGraph_congr {Y : ι → Type*} {d : FlagPairData ι Flag X}
+    {d' : FlagPairData ι Flag Y} (hfst : ∀ f, d.fst f = d'.fst f)
+    (hsnd : ∀ f, d.snd f = d'.snd f) : serreGraph d = serreGraph d' := by
+  simp only [serreGraph]
+  congr 1
+  funext ⟨f, b⟩
+  cases b
+  · rw [fst_flagPoint_false, fst_flagPoint_false, hfst]
+  · rw [fst_flagPoint_true, fst_flagPoint_true, hsnd]
 
 end TauCeti.NodalGluing
 
