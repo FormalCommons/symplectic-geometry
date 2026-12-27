@@ -120,24 +120,19 @@ variable {X : Type} [TopologicalSpace X] {W : Set (X × X)} {l : X × X → I �
 
 /-- Where a sphere is `δ`-close to `c i` on the closed ball of radius `ρ₂ i`, the sphere pinched
 on the annuli stays `ε`-close to `c i`, when connecting paths between `δ`-close points stay
-`ε`-close to their endpoint and `y` lies outside the closed balls of the other indices. -/
+`ε`-close to their endpoint. -/
 private theorem dist_spherePinchFinset_lt (h : TauCeti.IsEquiconnecting W l) {δ ε : ℝ}
     (hδ : ∀ a b, dist (e a) (e b) < δ → (a, b) ∈ W ∧ ∀ t, dist (e (l (a, b) t)) (e b) < ε)
     (w : C(OnePoint ℂ, X))
     (hw : ∀ i ∈ s, ∀ y : ℂ, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
     (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) {i : ι} (hi : i ∈ s)
-    {y : ℂ} (hy : ‖y - z i‖ ≤ ρ₂ i) (hfar : ∀ j ∈ s, j ≠ i → ρ₂ j < ‖y - z j‖)
-    (hwy : dist (e (w y)) (e (c i)) < δ) :
+    {y : ℂ} (hy : ‖y - z i‖ ≤ ρ₂ i) (hwy : dist (e (w y)) (e (c i)) < δ) :
     dist (e (spherePinchFinset h w z ρ₁ ρ₂ c s hw hd y)) (e (c i)) < ε := by
+  rw [spherePinchFinset_apply_coe_of_mem_closedBall h w hw hd hi (mem_closedBall_iff_norm.2 hy)]
   rcases le_or_gt (ρ₁ i) ‖y - z i‖ with h₁ | h₁
-  · rw [spherePinchFinset_apply_coe_of_le_of_le h w hw hd hi h₁ hy]
+  · rw [spherePinch_apply_coe_of_le_of_le h w _ h₁ hy]
     exact (hδ _ _ hwy).2 _
-  · have hoff : ∀ j ∈ s, ‖y - z j‖ ≤ ρ₁ j ∨ ρ₂ j ≤ ‖y - z j‖ := fun j hj => by
-      by_cases hji : j = i
-      · subst hji
-        exact Or.inl h₁.le
-      · exact Or.inr (hfar j hj hji).le
-    rw [spherePinchFinset_apply_coe_of_le_or_le h w hw hd hoff]
+  · rw [spherePinch_apply_coe_of_le_or_le h w _ (Or.inl h₁.le)]
     have := (hδ _ _ hwy).2 0
     rwa [h.apply_zero _ (hδ _ _ hwy).1] at this
 
@@ -185,12 +180,8 @@ theorem exists_pos_dist_spherePinchFinset_lt [CompactSpace X] (h : TauCeti.IsEqu
       (hρV i hi y (hy.trans (hρ i hi))).trans_le (min_le_left _ _)]
   have hw : ∀ i ∈ s, ∀ y : ℂ, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, V (z i)) ∈ W :=
     fun i hi y hy₁ hy₂ => (hδl _ _ (hw₀ i hi y hy₂ (hann i hi y hy₁ hy₂))).1
-  refine ⟨hw, fun i hi y hy hwy =>
-    dist_spherePinchFinset_lt h hδl w hw hd hi hy (fun j hj hji => ?_) (hw₀ i hi y hy hwy)⟩
-  -- a point of a closed disc of the family lies outside the closed discs of the other indices
-  have := (hd (Finset.mem_coe.2 hj) (Finset.mem_coe.2 hi) hji).notMem_of_mem_right
-    (mem_closedBall_iff_norm.2 hy)
-  rwa [mem_closedBall_iff_norm, not_le] at this
+  exact ⟨hw, fun i hi y hy hwy =>
+    dist_spherePinchFinset_lt h hδl w hw hd hi hy (hw₀ i hi y hy hwy)⟩
 
 /-- **The outer piece of a pinched and cut sphere near a sphere `V`.** Let `X` be compact, `l` an
 equiconnecting map of `X` on `W`, `e : X → F` a continuous injective map into a metric space, `V`
