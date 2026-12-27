@@ -390,9 +390,10 @@ Hamiltonian has only contractible one-periodic orbits.
       branches, smoothing them as `z w = τ` in those coordinates and
       moving the auxiliary marks has a point of the base and an
       identification with the fibre over it, continuous in all
-      parameters, nodes included, smooth for fixed gluing parameters in
-      the marks and the point off the nodes that stay, and an unfolding
-      when nothing is moved or smoothed. The chart points of
+      parameters, nodes included, smooth, for fixed node moves and
+      gluing parameters `(σ, τ)`, in the marks and the point off the
+      nodes that stay, and an unfolding when nothing is moved or
+      smoothed. The chart points of
       the glued trajectories (`Gluing/ChartPoint.lean`) are read from
       them. The smoothness off the flag points of the
       lift of each fibre's normalization (`CurveChart.normalizationLift`)
@@ -2195,14 +2196,13 @@ gluing coordinates are not used by this building issue. Neither gives them
 when nodes of the segment are smoothed, and a `CurveChart` does not ask
 `classify` to be open. So the building issue needs a further clause of the
 gluing condition, the regluing clause of #28410: near each fibre, the
-curve smoothed at its nodes by `z z' = τ` in fixed coordinates, with its
-marks moved, has a point of the base and an arrow onto its fibre,
-continuous in all parameters and, for fixed gluing parameters, smooth
-in the marks and the point off the nodes that stay, equal to a remarking
-at `τ = 0`.
-Decision 11 makes such a clause a change of the
-design, with its argument for the universal curves (the cross ratios of
-the smoothed curve are rational in the plumbing coordinates); #28410
+curve with its nodes moved along their branches by `σ`, smoothed at them
+by `z z' = τ` in fixed coordinates, and with its marks moved, has a point
+of the base and an arrow onto its fibre, continuous in all parameters
+and, for fixed `(σ, τ)`, smooth in the marks and the point off the nodes
+that stay, and an unfolding at `σ = 0`, `τ = 0`. Decision 11 makes such
+a clause a change of the design, with its argument for the universal
+curves (the cross ratios of the smoothed curve are rational in the plumbing coordinates); #28410
 proposes it, and the issue of `Gluing/ChartPoint.lean` waits for it.
 `Gluing/ChartPoint.lean` then gives `b α`, `φ α` and the perturbation
 terms `ThickeningDatum.cylinderPerturbation` and
