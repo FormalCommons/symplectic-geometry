@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.Circle
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
-import SymplecticGeometry.AlgebraicTopology.Singular.CircleMap
+import SymplecticGeometry.AlgebraicTopology.Singular.Circle.Map
 import SymplecticGeometry.AlgebraicTopology.Singular.DiscreteProd
 
 /-!
