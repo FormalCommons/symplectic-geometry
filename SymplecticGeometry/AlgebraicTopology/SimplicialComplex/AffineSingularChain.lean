@@ -74,11 +74,17 @@ realization with the closed simplex of the cell (`realizationTopHomeomorphFace`)
   simplex of the realization.
 * `AbstractSimplicialComplex.RealizationCell.δ_affineSingularSimplex`: its `j`-th face is the
   affine singular simplex of `c.face j`.
+* `AbstractSimplicialComplex.RealizationCell.toSSet_map_realizationMap_affineSingularSimplex`: the
+  realization of a simplicial map strictly increasing on a cell sends its affine singular simplex
+  to that of the image cell.
 * `TauCeti.affineSingularChainMap`: the chain map from ordered simplicial chains to singular
   chains of the realization, with its value on a multiple of a single cell
   (`TauCeti.affineSingularChainMap_f_single`). Its target is the chain complex of the singular
   simplicial set of `|K|`, which is `singularChains` by `TauCeti.singularChains_obj` (in
   `SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex`).
+* `TauCeti.singularChains_map_realizationMap_affineSingularChainLinearMap`: the realization of a
+  simplicial map strictly increasing on the cells of a chain sends its affine singular chain to
+  the affine singular chain of its image under the chain map of the simplicial map.
 * `AbstractSimplicialComplex.RealizationCell.affineSingularSimplexOn`: the affine singular simplex
   of a cell in a subspace `S` of `|K|` that contains its closed simplex, with its face formula
   `AbstractSimplicialComplex.RealizationCell.δ_affineSingularSimplexOn` and its images under the
@@ -204,6 +210,21 @@ theorem δ_affineSingularSimplex (c : RealizationCell K (n + 1)) (j : Fin (n + 2
       (c.face j).affineSingularSimplex :=
   TauCeti.TopCat.δ_toSSetObjEquiv_symm_eq _ j _ (c.affineSimplexMap_map_succAbove j)
 
+variable {κ : Type u} [LinearOrder κ] {L : AbstractSimplicialComplex κ} in
+/-- The realization of a simplicial map `f` strictly increasing on a cell `c` sends the affine
+singular simplex of `c` to the affine singular simplex of the image cell. -/
+theorem toSSet_map_realizationMap_affineSingularSimplex
+    (f : PreAbstractSimplicialComplex.SimplicialMap K.toPreAbstractSimplicialComplex
+      L.toPreAbstractSimplicialComplex)
+    (c : RealizationCell K n) (hf : StrictMonoOn f (↑c.val.val : Set ι)) :
+    (TopCat.toSSet.map (TopCat.ofHom f.realizationMap)).app _ c.affineSingularSimplex =
+      (c.map f hf.injOn).affineSingularSimplex := by
+  rw [affineSingularSimplex_def, affineSingularSimplex_def,
+    TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm]
+  congr 1
+  ext1 w
+  exact f.realizationMap_affineSimplexMap c hf w
+
 end AbstractSimplicialComplex.RealizationCell
 
 namespace TauCeti
@@ -302,6 +323,28 @@ example {n : ℕ} (c : RealizationCell K n) (a : R) :
       ((TopCat.toSSet.obj (TopCat.of (Realization K))).ιChainComplex
         (R := ModuleCat.of R R) c.affineSingularSimplex).hom a := by
   simp
+
+variable {K R} in
+/-- **Naturality of the affine singular chains.** Let `f` be a simplicial map that is strictly
+increasing on every cell in the support of an ordered chain `y`. Then the map of singular chains
+of the realization of `f` sends the affine singular chain of `y` to the affine singular chain of
+the image of `y` under the chain map of `f`. -/
+theorem singularChains_map_realizationMap_affineSingularChainLinearMap {κ : Type u}
+    [LinearOrder κ] {L : _root_.AbstractSimplicialComplex κ}
+    (f : PreAbstractSimplicialComplex.SimplicialMap K.toPreAbstractSimplicialComplex
+      L.toPreAbstractSimplicialComplex)
+    {n : ℕ} (y : OrderedSimplicialChain K R n)
+    (hf : ∀ c ∈ y.support, StrictMonoOn f (↑c.val.val : Set ι)) :
+    (((singularChains R).map (TopCat.ofHom f.realizationMap)).f n).hom
+        (affineSingularChainLinearMap K R n y) =
+      affineSingularChainLinearMap L R n (OrderedSimplicialChain.map R f n y) := by
+  rw [← y.sum_single, Finsupp.sum, map_sum, map_sum, map_sum]
+  refine (map_sum (((singularChains R).map (TopCat.ofHom f.realizationMap)).f n).hom _ _).trans
+    (Finset.sum_congr rfl fun c hc ↦ ?_)
+  rw [OrderedSimplicialChain.map_single_of_strictMonoOn f c (hf c hc),
+    affineSingularChainLinearMap_single, affineSingularChainLinearMap_single,
+    ← RealizationCell.toSSet_map_realizationMap_affineSingularSimplex f c (hf c hc)]
+  exact singularChains_map_f_simplexChain _ _ _
 
 end TauCeti
 
