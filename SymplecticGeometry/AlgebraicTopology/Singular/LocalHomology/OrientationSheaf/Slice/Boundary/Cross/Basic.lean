@@ -419,11 +419,11 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id {r : ℝ} (hr 
                 ⟨(u, d), hDK (mk_mem_prod hu hd)⟩ ∉
               (((↑) : I.boundary T → T) ⁻¹'
                 (he.productChartWithBoundary '' (closedBall 0 r ×ˢ K)))ᶜ ∪ ∅ from
-              fun hb ↦ hb.elim (fun hb ↦ hb ⟨(u, d), mk_mem_prod hu hd,
+              notMem_compl_union ⟨(u, d), mk_mem_prod hu hd,
                 ((ContinuousMap.coe_restrictProdSubtype_apply _
                   (sourceRestrict_preimage_boundary_productChartWithBoundary h he)
                   ⟨(u, d), hDK (mk_mem_prod hu hd)⟩).trans
-                  (OpenPartialHomeomorph.sourceRestrict_apply _ _)).symm⟩) id)))
+                  (OpenPartialHomeomorph.sourceRestrict_apply _ _)).symm⟩ (notMem_empty _))))
           (ModuleCat.of k k) n =
       ((inv (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of F))
           (compl_subset_compl.2 (singleton_subset_iff.2 (mem_closedBall_self hr))))
@@ -433,7 +433,7 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id {r : ℝ} (hr 
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of (I'.boundary C)))
           (subset_compl_singleton_iff.2
             (show d ∉ (((↑) : I'.boundary C → C) ⁻¹' K)ᶜ ∪ ∅ from
-              fun hd' ↦ hd'.elim (· hd) id)))
+              notMem_compl_union hd (notMem_empty _))))
           (ModuleCat.of k k) q) ≫
         localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom u d p q n hpq ≫
         (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
@@ -695,7 +695,7 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomolo
           (subset_compl_singleton_iff.2
             (show h.boundarySliceHomeomorph x ∉
                 (((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅ from
-              fun hx' ↦ hx'.elim (· hxK) id)))
+              notMem_compl_union hxK (notMem_empty _))))
           (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)))) ≫
         localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom (0 : F)
           (h.boundarySliceHomeomorph x) (finrank ℝ F)
