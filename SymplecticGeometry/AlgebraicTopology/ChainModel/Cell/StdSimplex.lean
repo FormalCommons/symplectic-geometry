@@ -62,6 +62,8 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
   dimension `n`.
 * `SymplecticGeometry.PLCell.simplex_card_sub_one_le`,
   `SymplecticGeometry.PLCell.simplex_card_sub_one_lt`: the other strata have smaller dimension.
+* `SymplecticGeometry.PLCell.coe_eq_univ_of_card_face_simplex_eq`: the only face of the
+  triangulation of the standard `n`-simplex with `n + 1` vertices is the set of all vertices.
 * `SymplecticGeometry.PLCell.coe_stdSimplexCongr`,
   `SymplecticGeometry.PLCell.coe_coe_stdSimplexCongr_idxIso_apply`: the maps of points and of
   indices of `stdSimplexCongr`.
@@ -379,6 +381,14 @@ theorem simplex_card_sub_one_lt {n : ℕ} {V : (simplex.{u} n).Idx} (hV : V ≠ 
   rw [Fintype.card_ulift, Fintype.card_fin] at this
   have := V.property.card_pos
   omega
+
+/-- **The top face of the triangulation of the standard `n`-simplex is unique.** A face of the
+triangulation of the standard `n`-simplex with `n + 1` vertices is the set of all vertices. -/
+theorem coe_eq_univ_of_card_face_simplex_eq {n : ℕ}
+    {σ : TauCeti.SetLike.Face (simplex.{u} n).triangulation.K} (h : σ.val.card = n + 1) :
+    σ.val = (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) :=
+  Finset.eq_univ_of_card (α := ULift.{u} (Fin (n + 1))) σ.val
+    (by rw [h, Fintype.card_ulift, Fintype.card_fin])
 
 /-- The face of the triangulation of the standard `n`-simplex that corresponds to the top stratum,
 the set of all vertices, has `n + 1` vertices. -/

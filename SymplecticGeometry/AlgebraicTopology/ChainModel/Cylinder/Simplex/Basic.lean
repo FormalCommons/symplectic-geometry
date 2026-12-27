@@ -63,8 +63,6 @@ the positions in `V` of the vertices of `σ`
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.coe_eq_univ_of_card_face_simplex_eq`: the only face of the
-  triangulation of the standard `n`-simplex with `n + 1` vertices is the set of all vertices.
 * `SymplecticGeometry.PLCell.coe_eq_univ_of_cylinder_dim_top_eq_dim_atOne_add_one`,
   `SymplecticGeometry.PLCell.uniqueCylinderCodimOneAtOneSimplex`: the only stratum `σ × {1}` of
   codimension one of the cylinder on the standard simplex is that of the set of all vertices.
@@ -114,13 +112,6 @@ theorem card_face_simplex_eq (σ : Face (simplex.{u} n).triangulation.K) :
     σ.val.card = σ.val.card - 1 + 1 :=
   (Nat.sub_one_add_one (Finset.card_ne_zero.mpr
     (TauCeti.AbstractSimplicialComplex.mem_top_iff.mp σ.property))).symm
-
-/-- **The top face of the triangulation of the standard `n`-simplex is unique.** A face of the
-triangulation of the standard `n`-simplex with `n + 1` vertices is the set of all vertices. -/
-theorem coe_eq_univ_of_card_face_simplex_eq {σ : Face (simplex.{u} n).triangulation.K}
-    (h : σ.val.card = n + 1) : σ.val = (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) :=
-  Finset.eq_univ_of_card (α := ULift.{u} (Fin (n + 1))) σ.val
-    (by rw [h, Fintype.card_ulift, Fintype.card_fin])
 
 /-- On the cylinder on the standard `n`-simplex, the only face `σ` of the triangulation for which
 the stratum `σ × {1}` has codimension one is the set of all vertices. -/
