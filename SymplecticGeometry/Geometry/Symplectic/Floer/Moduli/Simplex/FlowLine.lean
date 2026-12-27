@@ -77,6 +77,12 @@ these drops add up to `1` in every coordinate.
   `j` of the start vertex and of the end vertex;
   `Floer.SimplexFlowLine.sum_integral_abs_deriv_apply_eq_one`: over a chain of flow lines that
   starts at the vertex `n` and ends at the vertex `0`, these integrals add up to `1`.
+* `Floer.SimplexFlowLine.card_filter_apply_mem_Ioo`: the coordinates of a point of a line in
+  `(0, 1)` number the difference of its start and end vertices; they take that many distinct
+  values exactly when no two of them are equal
+  (`Floer.SimplexFlowLine.card_image_filter_apply_mem_Ioo_eq_iff`), which fails on the line
+  through the point with all coordinates `1 / 2`
+  (`Floer.SimplexFlowLine.card_image_filter_through_half_apply_mem_Ioo`).
 
 ## References
 
@@ -1013,21 +1019,6 @@ theorem card_image_filter_through_half_apply_mem_Ioo (hn : 0 < n) (s : ℝ) :
   rw [hne, card_eq_one]
   exact ⟨ℓ s ⟨0, hn⟩, eq_singleton_iff_unique_mem.2 ⟨mem_image_of_mem _ (Finset.mem_univ _),
     fun r hr ↦ by obtain ⟨k, -, rfl⟩ := mem_image.1 hr; simp [ℓ]⟩⟩
-
-/-- Along a chain of flow lines from the vertex `a` to the vertex `b`, each line starting where
-the one before ends, the differences of the start and end vertices of the lines add up to
-`a - b`. -/
-theorem sum_startVertex_sub_endVertex {k : ℕ} (ℓ : Fin (k + 1) → SimplexFlowLine n)
-    {a b : Fin (n + 1)} (h₀ : (ℓ 0).startVertex = a)
-    (hsucc : ∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex)
-    (hlast : (ℓ (Fin.last k)).endVertex = b) :
-    ∑ i, (((ℓ i).startVertex : ℕ) - ((ℓ i).endVertex : ℕ) : ℤ) = (a : ℕ) - (b : ℕ) := by
-  induction k generalizing a with
-  | zero =>
-    rw [Fin.sum_univ_one, h₀, ← hlast, Fin.last_zero]
-  | succ k ih =>
-    rw [Fin.sum_univ_succ, ih (fun i ↦ ℓ i.succ) rfl (fun i ↦ hsucc i.succ) hlast, h₀, hsucc 0]
-    simp
 
 end Moving
 

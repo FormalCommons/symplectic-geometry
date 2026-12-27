@@ -139,16 +139,16 @@ all: on each line they number the difference of its vertices, and the lines run 
 the vertex `n` to the vertex `0`. -/
 theorem sum_card_filter_flowLine_apply_mem_Ioo :
     ∑ i, #({k | x.flowLine i 0 k ∈ Ioo (0 : ℝ) 1} : Finset (Fin n)) = n := by
-  have h := SimplexFlowLine.sum_startVertex_sub_endVertex x.flowLine x.startVertex_flowLine_zero
-    x.startVertex_flowLine_succ x.endVertex_flowLine_last
   have key (i) : (#({k | x.flowLine i 0 k ∈ Ioo (0 : ℝ) 1} : Finset (Fin n)) : ℤ) =
-      ((x.flowLine i).startVertex : ℕ) - ((x.flowLine i).endVertex : ℕ) := by
+      ((x.orbit i.castSucc).1 : ℕ) - ((x.orbit i.succ).1 : ℕ) := by
     rw [SimplexFlowLine.card_filter_apply_mem_Ioo,
-      Nat.cast_sub (Fin.le_iff_val_le_val.1 (x.flowLine i).endVertex_le_startVertex)]
+      Nat.cast_sub (Fin.le_iff_val_le_val.1 (x.flowLine i).endVertex_le_startVertex),
+      x.fst_orbit_castSucc, x.fst_orbit_succ]
   apply Nat.cast_injective (R := ℤ)
   push_cast
-  rw [Finset.sum_congr rfl fun i _ ↦ key i, h, Fin.val_last, Fin.val_zero, Nat.cast_zero,
-    sub_zero]
+  rw [Finset.sum_congr rfl fun i _ ↦ key i]
+  refine (Fin.sum_univ_castSucc_sub_succ fun j ↦ (((x.orbit j).1 : ℕ) : ℤ)).trans ?_
+  simp [x.orbit_zero, x.orbit_last]
 
 /-- The flow-line directions of a thickened trajectory over an `n`-simplex have dimension at
 most `n`. -/
