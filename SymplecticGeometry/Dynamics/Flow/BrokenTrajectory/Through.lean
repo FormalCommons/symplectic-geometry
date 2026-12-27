@@ -189,10 +189,11 @@ theorem brokenTrajectoryLevelPoint_brokenRecordThrough_value_rest [T2Space M]
   brokenTrajectoryLevelPoint_brokenRecordThrough hf hstrict hxne hdense hxc hz hc
     (Or.inl ⟨j, rfl⟩)
 
-/-- **The record through points of the strata is continuous in the points.** When `j ↦ f (x j)`
-is antitone, the record through the points `z s` is a continuous function of `z` on the product
-of the sets `Wᵘ(x s) ∩ Wˢ(x (s + 1))`. -/
-theorem continuousOn_brokenRecordThrough (hx : Antitone fun j ↦ f (x j)) :
+/-- **The record through points of the strata is continuous in the points.** For a continuous
+`f` that decreases strictly along each orbit that `φ` moves, and a chain `x` whose consecutive
+points are distinct, the record through the points `z s` is a continuous function of `z` on the
+product of the sets `Wᵘ(x s) ∩ Wˢ(x (s + 1))`. -/
+theorem continuousOn_brokenRecordThrough :
     ContinuousOn (brokenRecordThrough φ f c x)
       (univ.pi fun s ↦ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ)) := by
   refine continuousOn_pi.2 fun i ↦ ?_
@@ -203,8 +204,9 @@ theorem continuousOn_brokenRecordThrough (hx : Antitone fun j ↦ f (x j)) :
   obtain ⟨s, hs⟩ := h
   -- On the product, the value is the point where the orbit of `z s` crosses the level `c i`.
   refine (ContinuousOn.congr (f := fun z : Fin (k + 1) → M ↦
-    φ (levelCrossingTime φ f (c i) (z s)) (z s)) ?_ fun z _ ↦
-      brokenRecordThrough_apply_of_mem_Ioo hx hs)
+    φ (levelCrossingTime φ f (c i) (z s)) (z s)) ?_ fun z hz ↦
+      brokenRecordThrough_apply_of_mem_Ioo (antitone_apply_of_chain hf
+        (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) fun s ↦ hz s (mem_univ s)) hs)
   have hmaps : MapsTo (fun z : Fin (k + 1) → M ↦ z s)
       (univ.pi fun s ↦ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ))
       (φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ)) := fun z hz ↦ hz s (mem_univ s)
