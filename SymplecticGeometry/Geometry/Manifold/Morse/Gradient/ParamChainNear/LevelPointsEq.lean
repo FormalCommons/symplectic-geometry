@@ -7,11 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPoint
 import SymplecticGeometry.Analysis.Normed.Group.Pi
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transition
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.First
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.Last
 
 /-!
-# The gluing through several boxes: equal points on finitely many levels give the same chain
+# The gluing through several boxes: equal points on finitely many levels give the same point
 
 Let `φ = SymplecticGeometry.negGradientFlow g hf` be the negative gradient flow of `f`, let `ht`
 be a tower of charts through `n + 1` boxes (`SymplecticGeometry.BoxChainData.IsGluingTower`) with
@@ -33,13 +33,14 @@ the level of the break `j`
 end that is not a box, the entrance point into box `0`, or the exit point from box `n`, lies on a
 transverse section `σ`, and the reverse transition to that section carries the point on the end
 level back to it
-(`eventually_eq_flowTransition_neg_mgradient_and_mem_extChartAt_source`).
+(`BoxChainData.IsGluingTower.eventually_firstLevelNormalCoord_chainLevelPoints_eq`,
+`BoxChainData.IsGluingTower.eventually_lastLevelNormalCoord_chainLevelPoints_eq`).
 At an end that is a box, all chains of the chart share that point
 (`BoxChainData.IsGluingTower.fst_eq_and_snd_snd_zero_fst_eq_of_isBrokenEndChainsChart`,
 `BoxChainData.IsGluingTower.snd_last_snd_eq_c_of_isBrokenEndChainsChart`). The
 first point of a chain is carried to its entrance point into box `0` by the flow, so it agrees too,
-and the box parameters of `e q` are those of `q`. So `e q = e q'`, and the uniqueness of the
-partners of the chart, for the times `0`, gives `q = q'`.
+and the box parameters of `e q` are those of `q`. So `e q = e q'`, and the injectivity of
+`q ↦ e q` gives `q = q'`.
 
 This is the injectivity of the level charts near a broken trajectory, in the gluing of broken
 gradient trajectories ([Wehrheim2012], §2), once the slope bound of
@@ -90,13 +91,13 @@ namespace IsGluingTower
 
 /-- **Equal points on finitely many levels give the same point of the cube.** Let `ht` be a chart
 of the induction through `n + 1` boxes (`BoxChainData.IsGluingTower`) over the base set `S₀`,
-with exit points `w`, radii `r`, transition times `T` and chart `P`, for the data `D'` of `D`
-with the fields `ρ₀`, `r` and `T`, with the entrance disc `Γ 0 = D.baseDisc` at box `0`, where the
-maps `Φ j` of `D` read the flow in their boxes and the boxes sit at critical points. Let `e` be a
-continuous chart of the chains of the ends `D'.brokenEndChains G bs be a K`
-(`BoxChainData.IsBrokenEndChainsChart`), with `S₀ = {y₀}` if `bs` and `K = {0}` if `be`, whose
-partners are unique as in `BoxChainData.IsGluingTower.eq_of_chainLevelPoints_eq`, and let
-`q₀ = (0, w₀)` be a point of its cube whose chain leaves box `j` at `w j` for every `j < n`.
+with exit points `w`, radii `r`, transition times `T` and chart `P`, for the data
+`D' = { D with ρ₀ := ρ₀, r := r, T := T }`, with the entrance disc `Γ 0 = D.baseDisc` at box
+`0`, where the maps `Φ j` of `D` read the flow in their boxes and the boxes sit at critical
+points. Let `e` be a continuous chart of the chains of the ends `D'.brokenEndChains G bs be a K`
+(`BoxChainData.IsBrokenEndChainsChart`), with `S₀ = {y₀}` if `bs` and `K = {0}` if `be`, such
+that `q ↦ e q` is injective as a map to the chains, and let `q₀ = (0, w₀)` be a point of its cube
+whose chain leaves box `j` at `w j` for every `j < n`.
 
 At each break `j < n`, let `pr j`, `H j`, `ℓ j` be section data with the properties assumed by
 `BoxChainData.IsGluingTower.exists_chainLevelPoints_eq_flowTransition`, and let `lv (i j)` be a
@@ -120,10 +121,7 @@ theorem exists_forall_eq_of_chainLevelPoints_eq
     (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
       a₀ xs ye e)
     (hec : Continuous e)
-    (huniq : ∀ q q' (t : ℕ → ℝ), (bs = true → t 0 = 0) → (be = true → t (n + 1) = 0) →
-      (e q' : Chains M (n + 1)) =
-        (negGradientFlow g hf (t 0) (e q : Chains M (n + 1)).1,
-          ((e q : Chains M (n + 1)).flowMove (negGradientFlow g hf) t).2) → q' = q)
+    (hinj : Function.Injective fun q ↦ (e q : Chains M (n + 1)))
     {ι : Type*} {lv : ι → ℝ}
     {i : ℕ → lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
     (hlv : ∀ j < n, ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv (i j))
@@ -187,14 +185,6 @@ theorem exists_forall_eq_of_chainLevelPoints_eq
   set L := fun (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) ↦
     D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
       (f (cond bs (D.c 1) xs))
-  -- The entrance and exit points of `e q` depend continuously on `q`.
-  have hcont : Continuous fun q ↦ (e q : Chains M (n + 1)) := continuous_subtypeVal.comp hec
-  have hentc (j : Fin (n + 1)) : Continuous fun q ↦ ((e q : Chains M (n + 1)).2.2 j).1 :=
-    continuous_fst.comp ((continuous_apply j).comp (continuous_snd.comp
-      (continuous_snd.comp hcont)))
-  have hexc (j : Fin (n + 1)) : Continuous fun q ↦ ((e q : Chains M (n + 1)).2.2 j).2 :=
-    continuous_snd.comp ((continuous_apply j).comp (continuous_snd.comp
-      (continuous_snd.comp hcont)))
   -- At a break `j < n`, near `q₀`, the exit point from box `j` and the entrance point into box
   -- `j + 1` are fixed functions (transitions) of the point on the level of the break.
   have hbreak : ∀ j : Fin n, ∃ F F' : M → M, ∀ᶠ q in 𝓝 q₀,
@@ -203,7 +193,8 @@ theorem exists_forall_eq_of_chainLevelPoints_eq
     obtain ⟨U, hU, hUq⟩ := ht.exists_chainLevelPoints_eq_flowTransition hΦ hcrit he (hlv j hj) hj
       (hℓH j hj) (hℓ0 j hj) (hℓ j hj) (hv j hj) (hPk j hj) (hi j hj)
     have hq : ∀ᶠ q in 𝓝 q₀, ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 ∈ U :=
-      ((hexc ⟨j, by omega⟩).tendsto q₀).eventually (by rwa [hq₀ j hj])
+      ((Chains.continuous_exit hec.subtypeVal ⟨j, by omega⟩).tendsto q₀).eventually
+        (by rwa [hq₀ j hj])
     exact ⟨_, _, hq.mono fun q hq ↦ (hUq q hq).2.2⟩
   -- Before box `0`, when the start is not a box, near `q₀`, the entrance point into box `0` is
   -- the reverse transition to the section `σₛ` of the point on the level `lv iₛ`.
@@ -211,15 +202,8 @@ theorem exists_forall_eq_of_chainLevelPoints_eq
       ((e q : Chains M (n + 1)).2.2 0).1 = F (L q iₛ) := by
     by_cases hbs : bs = false
     · obtain ⟨hlvₛ, hσ, hσv, hiₛ, hq₀ₛ, hpσ⟩ := hfirst hbs
-      obtain ⟨U, hU, hUq⟩ := ht.exists_chainLevelPoints_eq_flowTransition_of_entrance hΦ hcrit he
-        hlvₛ 0 _ hiₛ
-      have hp : Tendsto (fun q ↦ ((e q : Chains M (n + 1)).2.2 0).1) (𝓝 q₀)
-          (𝓝 ((D.B 0).read (yₛ, 0))) := by
-        rw [← hq₀ₛ]
-        exact (hentc 0).tendsto q₀
-      obtain hR := (hp.eventually hU).mono fun q hq ↦ (hUq q hq).2
-      exact ⟨_, (eventually_eq_flowTransition_neg_mgradient_and_mem_extChartAt_source g hf hp
-        hσ hσv (fun hz ↦ hlvₛ _ hz hiₛ.symm) hR hpσ).mono fun q hq _ ↦ hq.1⟩
+      exact ⟨_, (ht.eventually_firstLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec hlvₛ hσ
+        hσv hiₛ hq₀ₛ hpσ).mono fun q hq _ ↦ hq.1⟩
     · exact ⟨id, Eventually.of_forall fun _ h ↦ absurd h hbs⟩
   -- After box `n`, when the end is not a box, near `q₀`, the exit point from box `n` is the
   -- reverse transition to the section `σₑ` of the point on the level `lv iₑ`.
@@ -227,15 +211,8 @@ theorem exists_forall_eq_of_chainLevelPoints_eq
       ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2 = F (L q iₑ) := by
     by_cases hbe : be = false
     · obtain ⟨hlvₑ, hσ, hσv, hiₑ, hq₀ₑ, hpσ⟩ := hlast hbe
-      obtain ⟨U, hU, hUq⟩ := ht.exists_chainLevelPoints_eq_flowTransition_of_exit hΦ hcrit he
-        hlvₑ (Fin.last n) _ hiₑ
-      have hp : Tendsto (fun q ↦ ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2) (𝓝 q₀)
-          (𝓝 ((D.B n).read (0, zₑ))) := by
-        rw [← hq₀ₑ]
-        exact (hexc (Fin.last n)).tendsto q₀
-      obtain hR := (hp.eventually hU).mono fun q hq ↦ (hUq q hq).2
-      exact ⟨_, (eventually_eq_flowTransition_neg_mgradient_and_mem_extChartAt_source g hf hp
-        hσ hσv (fun hz ↦ hlvₑ _ hz hiₑ.symm) hR hpσ).mono fun q hq _ ↦ hq.1⟩
+      exact ⟨_, (ht.eventually_lastLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec hlvₑ hσ
+        hσv hiₑ hq₀ₑ hpσ).mono fun q hq _ ↦ hq.1⟩
     · exact ⟨id, Eventually.of_forall fun _ h ↦ absurd h hbe⟩
   -- All of this holds for the box parameters at most some `a₁` and the other parameters in a
   -- neighbourhood `N` of `w₀`.
@@ -284,9 +261,7 @@ theorem exists_forall_eq_of_chainLevelPoints_eq
   have hpar : (e q' : Chains M (n + 1)).2.1 = (e q : Chains M (n + 1)).2.1 := by
     rw [(isPadEndsChart_def.1 he.isPadEndsChart q').2.1,
       (isPadEndsChart_def.1 he.isPadEndsChart q).2.1, hqq']
-  refine (huniq q q' 0 (fun _ ↦ rfl) (fun _ ↦ rfl) ?_).symm
-  rw [Pi.zero_apply, Flow.map_zero_apply, Chains.flowMove_zero]
-  exact Prod.ext hfst (Prod.ext hpar (funext fun j ↦ Prod.ext (hent j) (hexit j)))
+  exact hinj (Prod.ext hfst (Prod.ext hpar (funext fun j ↦ Prod.ext (hent j) (hexit j)))).symm
 
 end IsGluingTower
 
