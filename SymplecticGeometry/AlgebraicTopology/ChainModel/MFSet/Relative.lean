@@ -52,6 +52,8 @@ The presentation as a cokernel follows that of the relative singular chains in T
 * `SymplecticGeometry.MFSet.relChainsπ`: the projection from the chains on the space to the
   relative chains.
 * `SymplecticGeometry.MFSet.relChainsShortComplex`: the short complex of chains of a pair.
+* `SymplecticGeometry.MFSet.isColimitRelChainsCokernelCoforkX`: in each degree, the relative
+  chains are the cokernel of the chains on the subspace.
 * `SymplecticGeometry.MFSet.relChainsMap`, `SymplecticGeometry.MFSet.relChainsShortComplexMap`,
   `SymplecticGeometry.MFSet.relChainsFunctor`: functoriality in maps of pairs.
 * `SymplecticGeometry.MFSet.relChainsPushforward`,
@@ -279,6 +281,20 @@ inclusion of the pair. -/
 def isColimitRelChainsCokernelCofork :
     IsColimit (CokernelCofork.ofπ _ (Y.chainsPairMap_relChainsπ P R)) :=
   cokernelIsCokernel _
+
+/-- In each degree, the composite of the map of chains induced by the inclusion of a pair and the
+projection to the relative chains vanishes. -/
+@[reassoc]
+theorem chainsPairMap_f_relChainsπ_f (i : ℕ) :
+    (Y.chainsPairMap P R).f i ≫ (Y.relChainsπ P R).f i = 0 := by
+  rw [← HomologicalComplex.comp_f, chainsPairMap_relChainsπ, HomologicalComplex.zero_f]
+
+/-- In each degree, the projection to the relative chains is a cokernel of the map of chains
+induced by the inclusion of the pair: cokernels of complexes are computed degreewise. -/
+def isColimitRelChainsCokernelCoforkX (i : ℕ) :
+    IsColimit (CokernelCofork.ofπ _ (Y.chainsPairMap_f_relChainsπ_f P R i)) :=
+  CokernelCofork.mapIsColimit _ (Y.isColimitRelChainsCokernelCofork P R)
+    (HomologicalComplex.eval _ _ i)
 
 /-- The **short complex of chains of a pair**: the chains on the subspace, on the space, and the
 relative chains. -/

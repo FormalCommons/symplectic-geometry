@@ -1517,7 +1517,7 @@ solutions of the linear equation.
   - the operator norm of `x.cylinderFiniteTerm w i z` depends on the
     chart that `ChartedSpace E M` picks at `x.u (cylinderPoint i z)`, and
     rescaling those charts along a sequence of points makes it unbounded,
-    so it is read in a frame, in `Weighted.lean`.
+    so it is read in a frame, in `Weighted/Cylinder.lean`.
 - `SphereComparison.lean`: `x.sphereLinearization_eq_add`, on each
   sphere the derivative at the fixed structure `J_a` is a smooth real
   Cauchy–Riemann operator on `(J_a).pullbackComplexStructure (x.u on a)`
@@ -1679,7 +1679,7 @@ solutions of the linear equation.
   `[s, s + 1] × [0, 1]` is at most `C_p exp (-μ s)`. The same holds at
   `-∞` with `T + δ' • Complex.I` and `exp (μ s)`, by the reflection
   `s ↦ -s`. For `frameCoeff Φ` the loops are `Φ.limitLoopAtTop` and
-  `Φ.limitLoopAtBot`, as in `Weighted.lean`, and the convergence is
+  `Φ.limitLoopAtBot`, as in `Weighted/Basic.lean`, and the convergence is
   `CylinderFrame.tendsto_frameCoeff_atTop` and `_atBot`, uniform in `t`
   by compactness and period one. The conclusion bounds no derivative
   pointwise: a sup bound on `a (jet ζ)` does not give one, even for
@@ -1716,7 +1716,8 @@ solutions of the linear equation.
   Tau Ceti's `TauCeti.Geometry.Symplectic.Floer.ExponentialDecay` proves
   decay for the nonlinear equation by an action argument, which does not
   apply here.
-- `Weighted.lean`: `Floer.ThickenedTrajectory.IsAdmissibleWeight Φ κ δ`:
+- `Weighted/Basic.lean`, `Weighted/Cylinder.lean`, `Weighted/Realization.lean`:
+  `Floer.ThickenedTrajectory.IsAdmissibleWeight Φ κ δ`:
   `0 < δ`, `κ` as above; for every `δ' ∈ Icc 0 δ` the loops
   `S = Φ.limitLoopAtBot + δ' • Complex.I` and
   `S = Φ.limitLoopAtTop - δ' • Complex.I` have
@@ -1795,7 +1796,7 @@ Issues of the comparison, in build order:
    the ends (`Sobolev/EndDecay.lean`, which its route extends); split
    along the files of its route, in their order.
 5. `Sobolev/Decay.lean`. Waits for 3.
-6. `Sobolev/Weighted.lean`. Waits for 2 and 5.
+6. `Sobolev/Weighted/`. Waits for 2 and 5.
 7. `Sobolev/Fredholm.lean`. Waits for 6.
 8. `Sobolev/Regularity.lean`. Waits for 7 and for issue 8 of the regular
    locus (`Regular/RegLocus.lean`).
