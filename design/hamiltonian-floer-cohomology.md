@@ -1690,8 +1690,9 @@ of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
   for an admissible weight and `2 < r < ∞`, the weighted operator of the
   cylinder `i` (the operator of `Φ.frameCoeff - deriv κ • fst`) has the
   same index on `W1p F r` as on `H1 F`. The two kernels are equal:
-  a solution in `W1p F r` is smooth (Tau Ceti's
-  `contDiff_add_continuousValue_of_ae_eq_zero`) and decays exponentially,
+  a solution in `W1p F r` is smooth
+  (`TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_eq_zero`)
+  and decays exponentially,
   with its jet in `L²` on windows (`Sobolev/WeightedDecay.lean`, for the weighted
   field, the right-hand side zero and a small rate `μ > 0`), so it is in
   `H1 F`; one
