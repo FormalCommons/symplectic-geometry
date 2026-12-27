@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereComparison
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.FlowLineDirections
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber

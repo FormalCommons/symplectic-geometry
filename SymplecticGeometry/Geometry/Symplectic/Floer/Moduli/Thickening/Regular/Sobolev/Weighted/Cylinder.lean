@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Convex.OrderPolytope.FaceDirections
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Comparison
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Basic
@@ -14,7 +13,6 @@ public import TauCeti.Analysis.Sobolev.JetOperator
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
-import SymplecticGeometry.Analysis.Convex.OrderPolytope.Deriv
 import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Decay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.ContDiff
@@ -27,15 +25,12 @@ import TauCeti.Analysis.Sobolev.Cylinder.Regularity
 
 For an admissible weight `κ` (`Weighted/Basic.lean`) and frames `Φ i` along the cylinders of a
 thickened trajectory `x`, this file defines the two pieces of the weighted realization of the
-linearization on each cylinder, the weighted reading of a variation on each cylinder, the weighted
-value at a point, and the directions of the starting points of the flow lines. They are assembled
-into the weighted realization in `Weighted/Realization.lean`.
+linearization on each cylinder, the weighted reading of a variation on each cylinder, and the
+weighted value at a point. They are assembled into the weighted realization in
+`Weighted/Realization.lean`.
 
 ## Main definitions
 
-* `ThickenedTrajectory.flowLineDirections`: the directions of the starting points of the flow
-  lines that keep their coordinates equal to `0` or `1` fixed and their equal coordinates equal:
-  the product over the lines `i` of the spaces `faceDirections (x.flowLine i 0)`.
 * `CylinderFrame.weightedEvalL Φ κ p z`: the value `Φ z (e^{-κ(s)} ζ(z))` at the point `z = (s, t)`
   of the section that an element `ζ` of `W1p F p` represents in the weighted space.
 * `CylinderFrame.weightedCoeff Φ κ`: the coefficient field `z ↦ Φ.frameCoeff z - κ'(s) • fst`,
@@ -79,9 +74,6 @@ into the weighted realization in `Weighted/Realization.lean`.
   for a continuous weight the weighted finite term, as an operator-valued section, lies in every
   `Lᵖ`, since it vanishes for `|s|` large, and `weightedFiniteTermL` sends `Q` to the class of its
   value at `Q`.
-* `ThickenedTrajectory.Variation.deriv_χ_zero_mem_flowLineDirections`: the velocity of the
-  starting points of the flow lines of a variation lies in `flowLineDirections`, since these
-  points stay in the order polytope.
 
 ## Implementation notes
 
@@ -501,45 +493,6 @@ theorem weightedEvalL_apply (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)]
   simp [weightedEvalL]
 
 end CylinderFrame
-
-variable (x) in
-/-- **The directions of the starting points of the flow lines**: the vectors
-`c : Fin (x.domain.length + 1) → Fin n → ℝ` such that, for each flow line `i`, `c i` lies in
-`faceDirections (x.flowLine i 0)`: it vanishes on every coordinate where the starting point
-`x.flowLine i 0` is `0` or `1`, and takes equal values on any two coordinates where
-`x.flowLine i 0` takes equal values. These are the directions of the smallest face of the order
-polytope that contains `x.flowLine i 0`: a smooth curve in the order polytope through this point
-keeps such coordinates equal to `0`, to `1` and to each other to first order, since their
-differences have a fixed sign along it. -/
-def flowLineDirections : Submodule ℝ (Fin (x.domain.length + 1) → Fin n → ℝ) :=
-  Submodule.pi Set.univ fun i ↦ faceDirections (x.flowLine i 0)
-
-theorem flowLineDirections_def :
-    x.flowLineDirections = Submodule.pi Set.univ fun i ↦ faceDirections (x.flowLine i 0) :=
-  (rfl)
-
-theorem mem_flowLineDirections_iff {c : Fin (x.domain.length + 1) → Fin n → ℝ} :
-    c ∈ x.flowLineDirections ↔
-      ∀ i, (∀ j, x.flowLine i 0 j = 0 ∨ x.flowLine i 0 j = 1 → c i j = 0) ∧
-        ∀ j k, x.flowLine i 0 j = x.flowLine i 0 k → c i j = c i k := by
-  simp only [flowLineDirections_def, Submodule.mem_pi, Set.mem_univ, true_implies,
-    mem_faceDirections_iff]
-
-/-- **The flow-line directions of a variation.** For a variation `v`, the velocity
-`deriv v.χ 0` of the starting points of the flow lines lies in `x.flowLineDirections`: each
-`v.χ τ i` stays in the order polytope, so a coordinate equal to `0` or `1` at `τ = 0`, and the
-difference of two coordinates equal at `τ = 0`, have a local extremum at `τ = 0`, where their
-derivative vanishes. -/
-theorem Variation.deriv_χ_zero_mem_flowLineDirections (v : x.Variation) :
-    deriv v.χ 0 ∈ x.flowLineDirections := by
-  have hχ := v.hasDerivAt_χ_apply 0
-  have h₀ (i) : v.χ 0 i = x.flowLine i 0 := by simp
-  refine x.mem_flowLineDirections_iff.2 fun i ↦ ⟨fun j hj ↦ ?_, fun j k hjk ↦ ?_⟩
-  · exact (hχ i).apply_eq_zero_of_mem_orderPolytope (v.mem_orderPolytope · i) (h₀ i ▸ hj)
-  rcases le_total j k with hle | hle
-  · exact (hχ i).apply_eq_apply_of_mem_orderPolytope (v.mem_orderPolytope · i) hle (h₀ i ▸ hjk)
-  · exact ((hχ i).apply_eq_apply_of_mem_orderPolytope (v.mem_orderPolytope · i) hle
-      (h₀ i ▸ hjk.symm)).symm
 
 end ThickenedTrajectory
 
