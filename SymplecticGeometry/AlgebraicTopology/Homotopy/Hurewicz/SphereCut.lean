@@ -9,7 +9,6 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.DoubleDisc
-import SymplecticGeometry.AlgebraicTopology.Singular.EqOnCover
 import SymplecticGeometry.Topology.Compactification.OnePoint.Affine
 import SymplecticGeometry.Topology.Compactification.OnePoint.AnnulusCollapse
 import SymplecticGeometry.Topology.Compactification.OnePoint.Basic
@@ -58,9 +57,6 @@ maps can be formed again for a second disc after cutting along a first.
   constant on the other circle), `SymplecticGeometry.sphereCutOuter_comm` (the outer maps of the
   two discs commute) and `SymplecticGeometry.sphereCutDisc_sphereCutOuter` (cutting along the
   first disc does not change the disc map of the second).
-* `SymplecticGeometry.sphericalClass_add_eq_of_eqOn_swap`: if the Riemann sphere is covered by
-  open sets `U` and `V`, and maps `f₁ f₂ g₁ g₂` satisfy `f₁ = g₁`, `f₂ = g₂` on `U` and
-  `f₁ = g₂`, `f₂ = g₁` on `V`, then `[f₁] + [f₂] = [g₁] + [g₂]` for the spherical classes.
 * `SymplecticGeometry.sphericalClass_eq_sphereCutOuter_add_sphereCutDisc`: the spherical class
   of `w` is the sum of those of the outer map and the disc map.
 
@@ -73,9 +69,11 @@ and `c` off it. On `U = ball z (2 * r)` the maps `w ∘ s` and `w_in ∘ s` agre
 `w_out ∘ s = c`; on the complement `V` of `closedBall z (r / 2)`, with `∞`, `w ∘ s = w_out ∘ s`
 and `w_in ∘ s = c`. So the maps `w ∘ s`, `c`, `w_in ∘ s`, `w_out ∘ s` agree crosswise on the
 open cover `U ∪ V`, and `ContinuousMap.homologyMap_add_eq_of_eqOn_swap`, a form of the
-Mayer–Vietoris argument with small chains, gives `[w ∘ s] = [w_in ∘ s] + [w_out ∘ s]`. Both `s`
-and the affine map are homotopic to the identity, so they leave the classes unchanged
-(`SymplecticGeometry.sphericalClass_eq_of_homotopic`); in particular no orientation sign enters.
+Mayer–Vietoris argument with small chains, gives `[w ∘ s] = [w_in ∘ s] + [w_out ∘ s]`
+(`SymplecticGeometry.sphericalClass_add_eq_of_eqOn_swap`). Both `s` and the affine map are
+homotopic to the identity, so they leave the classes unchanged
+(`SymplecticGeometry.sphericalClass_comp_of_homotopic_id`); in particular no orientation sign
+enters.
 The case `r = 0` is trivial: the outer map is then `w` and the disc map is constant.
 
 ## References
@@ -243,30 +241,6 @@ theorem sphereCutDisc_sphereCutOuter {hr' : 0 ≤ r'} (h' : ∀ y ∈ sphere z' 
 
 /-! ### The spherical class of a sphere cut along a circle -/
 
-/-- **Spherical classes of maps that agree crosswise on an open cover.** Let the Riemann sphere be
-the union of open sets `U` and `V`, and let `f₁ f₂ g₁ g₂ : C(OnePoint ℂ, X)` satisfy `f₁ = g₁`,
-`f₂ = g₂` on `U` and `f₁ = g₂`, `f₂ = g₁` on `V`. Then the spherical classes satisfy
-`[f₁] + [f₂] = [g₁] + [g₂]`. -/
-theorem sphericalClass_add_eq_of_eqOn_swap {X : Type} [TopologicalSpace X] {U V : Set (OnePoint ℂ)}
-    (hU : IsOpen U) (hV : IsOpen V) (hUV : U ∪ V = univ) {f₁ f₂ g₁ g₂ : C(OnePoint ℂ, X)}
-    (h₁U : EqOn f₁ g₁ U) (h₂U : EqOn f₂ g₂ U) (h₁V : EqOn f₁ g₂ V) (h₂V : EqOn f₂ g₁ V) :
-    sphericalClass f₁ + sphericalClass f₂ = sphericalClass g₁ + sphericalClass g₂ := by
-  let F := (AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
-    (ModuleCat.of ℤ (ULift.{0} ℤ))
-  have H : F.map (TopCat.ofHom f₁) + F.map (TopCat.ofHom f₂) =
-      F.map (TopCat.ofHom g₁) + F.map (TopCat.ofHom g₂) := by
-    simp only [F, TauCeti.singularHomologyFunctor_obj_map]
-    exact ContinuousMap.homologyMap_add_eq_of_eqOn_swap _ hU hV hUV h₁U h₂U h₁V h₂V 2
-  ext1
-  simp only [AddSubgroup.coe_add, coe_sphericalClass_eq_mapFundamentalClass, ← map_add,
-    TauCeti.HomologicalOrientation.mapFundamentalClass_def]
-  congr 1
-  -- The fundamental class is typed in `SSet.homology`, which `LinearMap.add_apply` does not see
-  -- through, so the sum of the two maps is applied by `exact`.
-  exact congrArg (fun φ ↦ φ.hom
-    ((TauCeti.complexHomologicalOrientation (OnePoint ℂ)).fundamentalClass
-      Complex.finrank_real_complex)) H
-
 /-- The case `r > 0` of `sphericalClass_eq_sphereCutOuter_add_sphereCutDisc`. -/
 private theorem sphericalClass_eq_sphereCutOuter_add_sphereCutDisc_of_pos {X : Type}
     [TopologicalSpace X] (w : C(OnePoint ℂ, X)) {z : ℂ} {r : ℝ} {c : X}
@@ -285,9 +259,9 @@ private theorem sphericalClass_eq_sphereCutOuter_add_sphereCutDisc_of_pos {X : T
     simp only [wIn, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
       onePointAffineHomeomorph_symm_coe, this]
     exact sphereCutDisc_apply_coe_div w h hr y
-  have hwIn : sphericalClass wIn = sphericalClass wDisc := by
-    simpa using sphericalClass_eq_of_homotopic ((ContinuousMap.Homotopic.refl wDisc).comp
-      (homotopicRel_onePointAffineHomeomorph_symm z hr).homotopic)
+  have hwIn : sphericalClass wIn = sphericalClass wDisc :=
+    sphericalClass_comp_of_homotopic_id wDisc
+      (homotopicRel_onePointAffineHomeomorph_symm z hr).homotopic
   -- the values of `wOut` and `wIn` on the closed disc and off the open disc
   have hD : ∀ q ∈ ((↑) : ℂ → OnePoint ℂ) '' closedBall z r, wOut q = c ∧ wIn q = w q := by
     rintro _ ⟨y, hy, rfl⟩
@@ -308,9 +282,8 @@ private theorem sphericalClass_eq_sphereCutOuter_add_sphereCutDisc_of_pos {X : T
   have ha : 0 < r / 2 := half_pos hr
   have hab : r / 2 ≤ 2 * r := by linarith
   set s := onePointAnnulusCollapse z ha.le hr.le (ha.le.trans hab)
-  have hcomp : ∀ v : C(OnePoint ℂ, X), sphericalClass (v.comp s) = sphericalClass v := fun v => by
-    simpa using sphericalClass_eq_of_homotopic ((ContinuousMap.Homotopic.refl v).comp
-      (homotopicRel_onePointAnnulusCollapse ..).homotopic)
+  have hcomp : ∀ v : C(OnePoint ℂ, X), sphericalClass (v.comp s) = sphericalClass v := fun v =>
+    sphericalClass_comp_of_homotopic_id v (homotopicRel_onePointAnnulusCollapse ..).homotopic
   have hsU : MapsTo s ((↑) '' ball z (2 * r)) ((↑) '' closedBall z r) :=
     (mapsTo_onePointAnnulusCollapse_image_closedBall z _ _ _).mono_left
       (image_mono ball_subset_closedBall)
