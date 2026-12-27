@@ -147,9 +147,8 @@ theorem
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of C))
             (subset_compl_singleton_iff.2
               (show y ∉ Kᶜ ∪ (f'.halfSpaceModelWithCorners hf').boundary C from
-                fun hy' ↦ ((mem_union _ _ _).1 hy').elim (· hyK)
-                  (disjoint_left.1 (f'.halfSpaceModelWithCorners hf').disjoint_interior_boundary
-                    hyC))))
+                (f'.halfSpaceModelWithCorners hf').notMem_compl_union_boundary_of_mem_interior
+                  hyK hyC)))
             (ModuleCat.of k k) (finrank ℝ E') α =
           (orientationSheafStalkIsoOfMemInterior k C (f'.halfSpaceModelWithCorners hf')
               ⟨y, hyC⟩).hom
@@ -192,8 +191,8 @@ theorem
           (subset_compl_singleton_iff.2
             (show h.boundarySliceHomeomorph x ∉
                 (((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅ from
-              fun hx' ↦ hx'.elim (· (mem_of_mem_nhds hKx :
-                (h.boundarySliceHomeomorph x : C) ∈ K)) id)))
+              notMem_compl_union (mem_of_mem_nhds hKx :
+                (h.boundarySliceHomeomorph x : C) ∈ K) (notMem_empty _))))
           (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) γ := by
   let := h.chartedSpace
   let := hb.chartedSpace
@@ -224,7 +223,7 @@ theorem
     (subset_compl_singleton_iff.2
       (show h.boundarySliceHomeomorph x ∉
           (((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅ from
-        fun hx' ↦ hx'.elim (· hxK) id)))
+        notMem_compl_union hxK (notMem_empty _))))
     (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) γ
   set g := (orientationSheafStalkLocalHomologyIso k
     {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}
@@ -263,8 +262,8 @@ theorem
       subset_union_right (fun _ hy ↦ hy.elim id False.elim) hβ
       (fun y hyU hyP ↦ germ_orientationSheaf_eq_productChartWithBoundaryCross k h he hn hpq hr.le
         hK hDK hKU t u α hα y hyU hyP) x hxU
-      (fun hx' ↦ hx'.elim (· (mem_of_mem_nhds hK'x :
-        ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ K')) id)
+      (notMem_compl_union (mem_of_mem_nhds hK'x :
+        ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ K') (notMem_empty _))
       (Filter.mem_of_superset hK'x fun y hy hyP ↦ hyP.elim (absurd hy) id)
       (Filter.mem_of_superset hK'x fun y hy hyQ ↦ absurd hy hyQ)
     refine orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBoundary k h he hb
