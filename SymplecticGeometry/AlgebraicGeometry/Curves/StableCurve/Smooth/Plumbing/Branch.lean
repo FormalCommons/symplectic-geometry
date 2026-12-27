@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
-import Mathlib.Topology.Algebra.MvPolynomial
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
@@ -48,7 +47,8 @@ coordinates (`TreeCurve.branchMatrix_eq_plumbingMatrix`). This file goes on from
   near `0` (`TreeCurve.eventually_crossRatioDen_branchMatrix_ne_zero`), as
   `TreeCurve.eventually_eval_plumbDen_ne_zero` shows for the plumbing matrices;
 * the moved branch matrices are continuous in `(σ, τ)`
-  (`TreeCurve.continuous_branchMatrix_moved`), so the general statements of
+  (`TreeCurve.continuous_branchMatrix_moved`, by `TreeCurve.continuous_branchMatrix` of
+  `Smooth/Plumbing/Matrix.lean`), so the general statements of
   `Smooth/Plumbing/CrossRatio.lean` apply to them with the parameters `((σ, τ), m)`, `m` being
   homogeneous coordinates of the marks: near `((0, 0), m₀)`, for `m₀` the coordinates of the marks
   in `y`, the cross ratios of the marks on the components `plumbComponent C q` are continuous
@@ -56,7 +56,8 @@ coordinates (`TreeCurve.branchMatrix_eq_plumbingMatrix`). This file goes on from
   and invertible `Z` they lie in `moduliSet L`
   (`TreeCurve.eventually_projDiv_crossRatioNum_branchMatrix_mem_moduliSet`), the parameters with
   every `τ f ≠ 0` being dense, where the matrices of a branch and of its reverse multiply to a
-  nonzero scalar (`TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node`).
+  nonzero scalar (`TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node` of
+  `Smooth/Plumbing/Matrix.lean`).
 
 The matrices `Z e` are parameters here: plain matrices, which are invertible exactly where the
 coordinates are Möbius maps.
@@ -191,21 +192,6 @@ end Polynomial
 section Field
 
 variable {K : Type*} [Field K]
-
-/-- The product of the branch matrices of a branch and of its reverse is the scalar
-`τ f * ((Z (f, false)).det * (Z (f, true)).det)` of their node `f`, the same for both
-orientations of the node (`TreeCurve.branchMatrix_mul_branchMatrix_rev`). -/
-theorem branchMatrix_mul_branchMatrix_rev_eq_smul_node {R : Type*} [CommRing R]
-    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (τ : C.Flag → R)
-    (e : (serreGraph C.data).E) :
-    C.branchMatrix Z τ e * C.branchMatrix Z τ ((serreGraph C.data).rev e) =
-      (τ e.1 * ((Z (e.1, false)).det * (Z (e.1, true)).det)) • 1 := by
-  rw [C.branchMatrix_mul_branchMatrix_rev]
-  obtain ⟨f, b⟩ := e
-  rw [serreGraph_rev]
-  cases b
-  · rw [Bool.not_false]
-  · rw [Bool.not_true, mul_comm (Z (f, true)).det]
 
 /-- **For nonzero gluing parameters and invertible coordinate matrices, the vectors of a mark on
 two components correspond**: the vector of the mark of `i` on `v` for the branch matrices is a
@@ -390,7 +376,17 @@ end Field
 
 section CrossRatio
 
-open MvPolynomial Matrix
+open Matrix
+
+/-- **The moved branch matrices are continuous in the parameters**: for fixed coordinate
+matrices `Z`, the branch matrices of the moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and
+the gluing parameters `τ` depend continuously on `(σ, τ)`. -/
+theorem continuous_branchMatrix_moved {R : Type*} [CommRing R] [TopologicalSpace R]
+    [IsTopologicalRing R] (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) :
+    Continuous fun στ : ((serreGraph C.data).E → R) × (C.Flag → R) ↦
+      C.branchMatrix (fun e ↦ Z e * !![1, στ.1 e; 0, 1]) στ.2 :=
+  C.continuous_branchMatrix.comp (f := fun στ : ((serreGraph C.data).E → R) × (C.Flag → R) ↦
+    ((fun e ↦ Z e * !![1, στ.1 e; 0, 1]), στ.2)) (by fun_prop)
 
 /-- **The denominators of the cross ratios for the branch matrices do not vanish near `0`.** For
 coordinate matrices `Z` and homogeneous coordinates `m` of the marks, if the denominator of the
@@ -402,31 +398,14 @@ theorem eventually_crossRatioDen_branchMatrix_ne_zero
     {q : Fin 4 ↪ L} (h0 : C.crossRatioDen (C.branchMatrix Z 0) m w q ≠ 0) :
     ∀ᶠ στ : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ) in 𝓝 0,
       C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, στ.1 e; 0, 1]) στ.2) m w q ≠ 0 := by
-  -- The denominator is a polynomial in `(σ, τ)`, the marks entering as constants.
-  have h (στ : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) :
-      C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, στ.1 e; 0, 1]) στ.2) m w q =
-        eval (Sum.elim (Sum.elim στ.1 στ.2)
-          fun p : (serreGraph C.data).E × Fin 2 × Fin 2 ↦ Z p.1 p.2.1 p.2.2)
-          (C.crossRatioDen (C.branchMatrix C.branchCoordPoly (fun f ↦ X (.inl (.inr f))))
-            (fun j k ↦ MvPolynomial.C (m j k)) w q) := by
-    rw [← crossRatioDen_branchMatrix_eq_eval]
-    congr 1
-    ext j k
-    simp
+  have hM := C.continuous_branchMatrix_moved Z
   have hc : Continuous fun στ : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ) ↦
       C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, στ.1 e; 0, 1]) στ.2) m w q := by
-    simp only [h]
-    refine (MvPolynomial.continuous_eval _).comp (continuous_pi fun p ↦ ?_)
-    rcases p with (e | f) | p
-    · exact (continuous_apply e).comp continuous_fst
-    · exact (continuous_apply f).comp continuous_snd
-    · exact continuous_const
+    simp only [crossRatioDen_def]
+    exact (C.continuous_det_markVector hM continuous_const w _ _).mul
+      (C.continuous_det_markVector hM continuous_const w _ _)
   refine hc.continuousAt.eventually_ne ?_
-  have hZ : (fun e ↦ Z e * !![1, (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)).1 e; 0, 1]) =
-      Z := by
-    ext e : 1
-    rw [Prod.fst_zero, Pi.zero_apply, ← Matrix.one_fin_two, Matrix.mul_one]
-  rwa [hZ, Prod.snd_zero]
+  simpa only [Prod.fst_zero, Prod.snd_zero, Pi.zero_apply, branchMatrix_mul_one_fin_two] using h0
 
 /-- **Near `(σ, τ) = (0, 0)` the denominators of finite cross ratios do not vanish.** Let `y` be
 homogeneous coordinates of the special points as in
@@ -453,30 +432,7 @@ end CrossRatio
 
 section Moved
 
-open MvPolynomial Matrix
-
-/-- **The moved branch matrices are continuous in the parameters**: for fixed coordinate
-matrices `Z`, the branch matrices of the moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and
-the gluing parameters `τ` depend continuously on `(σ, τ)`. -/
-theorem continuous_branchMatrix_moved {R : Type*} [CommRing R] [TopologicalSpace R]
-    [IsTopologicalRing R] (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) :
-    Continuous fun στ : ((serreGraph C.data).E → R) × (C.Flag → R) ↦
-      C.branchMatrix (fun e ↦ Z e * !![1, στ.1 e; 0, 1]) στ.2 := by
-  refine continuous_pi fun e ↦ continuous_matrix fun i j ↦ ?_
-  simp only [branchMatrix_eq_map_eval, RingHom.mapMatrix_apply, Matrix.map_apply]
-  refine (MvPolynomial.continuous_eval _).comp (continuous_pi fun p ↦ ?_)
-  rcases p with (e | f) | p
-  · exact (continuous_apply e).comp continuous_fst
-  · exact (continuous_apply f).comp continuous_snd
-  · exact continuous_const
-
-/-- At `σ = 0`, the moved coordinate matrices are the matrices `Z e`, so their branch matrices
-are those of `Z`. -/
-theorem branchMatrix_moved_zero {R : Type*} [CommRing R]
-    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (τ : C.Flag → R) :
-    C.branchMatrix (fun e ↦ Z e * !![1, (0 : (serreGraph C.data).E → R) e; 0, 1]) τ =
-      C.branchMatrix Z τ := by
-  simp only [Pi.zero_apply, ← Matrix.one_fin_two, Matrix.mul_one]
+open Matrix
 
 variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)
@@ -529,7 +485,8 @@ theorem eventually_continuousAt_projDiv_crossRatioNum_branchMatrix [Finite L] :
   refine C.eventually_continuousAt_projDiv_crossRatioNum
     ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd C.plumbComponent
     (fun q ↦ ?_) (fun q ↦ ?_)
-  all_goals simp only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, branchMatrix_moved_zero]
+  all_goals simp only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
+    branchMatrix_mul_one_fin_two]
   exacts [(h0 q).1, (h0 q).2]
 
 include hy hZ in
@@ -577,7 +534,8 @@ theorem eventually_projDiv_crossRatioNum_branchMatrix_mem_moduliSet [Fintype L]
   refine C.eventually_projDiv_crossRatioNum_mem_moduliSet (C.three_le_card_of_isStable hC)
     ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd C.plumbComponent
     (fun v i ↦ ?_) (fun q ↦ ?_) (fun i j hij ↦ ?_) (Eventually.of_forall hM)
-  all_goals simp only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, branchMatrix_moved_zero]
+  all_goals simp only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
+    branchMatrix_mul_one_fin_two]
   · obtain ⟨j, -, -, hj, -⟩ := exists_pointToward_ne_ne hC v (C.pointToward v i)
     exact C.markVector_branchMatrix_zero_ne_zero y hy hZ (Ne.symm hj)
   · exact (h0 q).2

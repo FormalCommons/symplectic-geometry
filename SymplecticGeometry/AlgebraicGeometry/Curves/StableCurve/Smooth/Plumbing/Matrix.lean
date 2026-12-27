@@ -67,9 +67,11 @@ sits at `0`, and gluing parameters `τ f`, the branch matrix
 the Möbius map that identifies the points of coordinates `u` and `u'` with `u * u' = τ f`. Its
 determinant is `-τ f * (det (Z e) * det (Z e.rev))` (`TreeCurve.det_branchMatrix`), its product
 with the matrix of the reverse branch is `τ f * (det (Z e) * det (Z e.rev))` times the identity
-(`TreeCurve.branchMatrix_mul_branchMatrix_rev`), and at `τ f = 0` it has rank one, with image the
-line of `Z e *ᵥ ![0, 1]` (`TreeCurve.branchMatrix_mulVec_of_eq_zero`), so that the rank-one
-induction above applies (`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`).
+(`TreeCurve.branchMatrix_mul_branchMatrix_rev`), a scalar that depends only on the node
+(`TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node`), and at `τ f = 0` it has rank one,
+with image the line of `Z e *ᵥ ![0, 1]` (`TreeCurve.branchMatrix_mulVec_of_eq_zero`), so that the
+rank-one induction above applies (`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`). The
+branch matrices depend continuously on `(Z, τ)` (`TreeCurve.continuous_branchMatrix`).
 
 The plumbing matrices are the case of affine coordinates `Z e = !![1, x (.inl e); 0, 1]`
 (`TreeCurve.branchMatrix_eq_plumbingMatrix`), for positions `x p` of the special points and gluing
@@ -588,6 +590,28 @@ theorem branchMatrix_mul_branchMatrix_rev (Z : (serreGraph C.data).E → Matrix 
     Matrix.mul_adjugate, smul_smul]
   ring_nf
 
+/-- The product of the branch matrices of a branch and of its reverse is the scalar
+`τ f * ((Z (f, false)).det * (Z (f, true)).det)` of their node `f`, the same for both
+orientations of the node (`TreeCurve.branchMatrix_mul_branchMatrix_rev`). -/
+theorem branchMatrix_mul_branchMatrix_rev_eq_smul_node
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (τ : C.Flag → R)
+    (e : (serreGraph C.data).E) :
+    C.branchMatrix Z τ e * C.branchMatrix Z τ ((serreGraph C.data).rev e) =
+      (τ e.1 * ((Z (e.1, false)).det * (Z (e.1, true)).det)) • 1 := by
+  rw [C.branchMatrix_mul_branchMatrix_rev]
+  obtain ⟨f, b⟩ := e
+  rw [serreGraph_rev]
+  cases b
+  · rw [Bool.not_false]
+  · rw [Bool.not_true, mul_comm (Z (f, true)).det]
+
+/-- The branch matrices of the coordinate matrices `Z e * !![1, 0; 0, 1]` are those of `Z`. -/
+@[simp]
+theorem branchMatrix_mul_one_fin_two (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+    (τ : C.Flag → R) :
+    C.branchMatrix (fun e ↦ Z e * !![1, 0; 0, 1]) τ = C.branchMatrix Z τ := by
+  simp only [← Matrix.one_fin_two, Matrix.mul_one]
+
 /-- **At gluing parameter `0` a branch matrix has rank one**: it sends every vector `u` to
 `(adjugate (Z e') *ᵥ u) 0 • (Z e *ᵥ ![0, 1])`, a multiple of the coordinates `Z e *ᵥ ![0, 1]` of
 the point where the node sits, with `e'` the reverse of `e`. -/
@@ -750,6 +774,16 @@ theorem continuous_plumbingMatrix {R : Type*} [CommRing R] [TopologicalSpace R]
     Continuous fun xt : (C.Flag × Bool ⊕ L → R) × (C.Flag → R) ↦ C.plumbingMatrix xt.1 xt.2 := by
   refine continuous_pi fun e ↦ ?_
   simp only [plumbingMatrix_def]
+  fun_prop
+
+/-- **The branch matrices depend continuously on the coordinate matrices and the gluing
+parameters.** -/
+theorem continuous_branchMatrix {R : Type*} [CommRing R] [TopologicalSpace R]
+    [IsTopologicalRing R] :
+    Continuous fun Zτ : ((serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) × (C.Flag → R) ↦
+      C.branchMatrix Zτ.1 Zτ.2 := by
+  refine continuous_pi fun e ↦ ?_
+  simp only [branchMatrix_def]
   fun_prop
 
 end Matrix
