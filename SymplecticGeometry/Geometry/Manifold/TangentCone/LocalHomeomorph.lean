@@ -32,9 +32,12 @@ and let a chart `q` of the maximal atlas flatten `A` onto a subspace `L` near a 
 map `φ : E → F`, read in the extended chart at `z`, that has a strict derivative at the point of
 `z` which is injective on the tangent space of `A` at `z` (the span of `TauCeti.mtangentConeAt`),
 with `F` of the dimension of that tangent space, restricts to a local homeomorphism of `A`, as a
-subspace, at `z` (`TauCeti.IsSliceChart.exists_openPartialHomeomorph_comp_extChartAt`), so it
-sends neighbourhoods of `z` within `A` onto neighbourhoods
-(`TauCeti.IsSliceChart.image_mem_nhds_of_mem_nhdsWithin`).
+subspace, at `z` (`TauCeti.IsSliceChart.exists_openPartialHomeomorph_comp_extChartAt`).
+
+A map `g : M → F` that agrees with a partial homeomorphism of a subspace `A` on its source sends
+neighbourhoods of a point of that source within `A` onto neighbourhoods
+(`OpenPartialHomeomorph.image_mem_nhds_of_mem_nhdsWithin_of_eq`); this is how the local
+homeomorphism above is used.
 
 The proof parametrizes `A` near `z` by `L` through the inverse of `q`: in the chart at `z` this
 parametrization has the inverse of the derivative of the transition map as its strict derivative
@@ -52,8 +55,8 @@ with `TauCeti.IsSliceChart.submoduleChart`.
 ## Main results
 
 * `TauCeti.IsSliceChart.exists_openPartialHomeomorph_comp_extChartAt`: the local homeomorphism.
-* `TauCeti.IsSliceChart.image_mem_nhds_of_mem_nhdsWithin`: such a map sends neighbourhoods of `z`
-  within `A` onto neighbourhoods.
+* `OpenPartialHomeomorph.image_mem_nhds_of_mem_nhdsWithin_of_eq`: a map that agrees with a
+  partial homeomorphism of a subspace `A` sends neighbourhoods within `A` onto neighbourhoods.
 -/
 
 public section
@@ -219,29 +222,29 @@ theorem exists_openPartialHomeomorph_comp_extChartAt (hn : n ≠ 0)
     have : ψ (p x) = q x := by simp [ψ, p.left_inv hxp]
     simp only [← this, ψ.left_inv hx']
 
-/-- **A map injective on the tangent space is open within a slice-chart set.** Under the
-hypotheses of `TauCeti.IsSliceChart.exists_openPartialHomeomorph_comp_extChartAt`, the map
-`φ ∘ extChartAt 𝓘(𝕜, E) z` sends every neighbourhood of `z` within `A` onto a neighbourhood of
-`φ (extChartAt 𝓘(𝕜, E) z z)` in `F`. -/
-theorem image_mem_nhds_of_mem_nhdsWithin (hn : n ≠ 0)
-    (hq : q ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n M) (hs : IsSliceChart q (L : Set E) A)
-    (hzq : z ∈ q.source) (hzA : z ∈ A) {φ : E → F} {φ' : E →L[𝕜] F}
-    (hφ : HasStrictFDerivAt φ φ' (extChartAt 𝓘(𝕜, E) z z))
-    (hinj : InjOn φ' (Submodule.span 𝕜 (mtangentConeAt 𝓘(𝕜, E) A z) : Set E))
-    (hdim : Module.finrank 𝕜 (Submodule.span 𝕜 (mtangentConeAt 𝓘(𝕜, E) A z)) =
-      Module.finrank 𝕜 F) {V : Set M} (hV : V ∈ 𝓝[A] z) :
-    (fun x ↦ φ (extChartAt 𝓘(𝕜, E) z x)) '' V ∈ 𝓝 (φ (extChartAt 𝓘(𝕜, E) z z)) := by
-  obtain ⟨e, hze, he⟩ := hs.exists_openPartialHomeomorph_comp_extChartAt hn hq hzq hzA hφ hinj hdim
-  have hV' : Subtype.val ⁻¹' V ∩ e.source ∈ 𝓝 (⟨z, hzA⟩ : A) :=
-    Filter.inter_mem (preimage_coe_mem_nhds_subtype.2 hV) (e.open_source.mem_nhds hze)
-  have himg := e.image_mem_nhds hze hV'
-  rw [(he _ hze).2] at himg
-  refine Filter.mem_of_superset himg ?_
-  rintro _ ⟨x, hx, rfl⟩
-  exact ⟨x, hx.1, ((he x hx.2).2).symm⟩
-
 end IsSliceChart
 
 end TauCeti
+
+namespace OpenPartialHomeomorph
+
+variable {M F : Type*} [TopologicalSpace M] [TopologicalSpace F]
+
+/-- **A local homeomorphism of a subspace is open within it.** Let `e` be a partial homeomorphism
+from a subspace `A` of `M` to `F` that agrees on its source with a map `g : M → F`. If `z ∈ A` is
+in the source of `e`, then `g` sends every neighbourhood of `z` within `A` onto a neighbourhood
+of `g z`. -/
+theorem image_mem_nhds_of_mem_nhdsWithin_of_eq {A : Set M} {z : M} (hzA : z ∈ A)
+    (e : OpenPartialHomeomorph A F) {g : M → F} (hze : ⟨z, hzA⟩ ∈ e.source)
+    (he : ∀ w ∈ e.source, e w = g w) {V : Set M} (hV : V ∈ 𝓝[A] z) : g '' V ∈ 𝓝 (g z) := by
+  have hV' : Subtype.val ⁻¹' V ∩ e.source ∈ 𝓝 (⟨z, hzA⟩ : A) :=
+    Filter.inter_mem (preimage_coe_mem_nhds_subtype.2 hV) (e.open_source.mem_nhds hze)
+  have himg := e.image_mem_nhds hze hV'
+  rw [he _ hze] at himg
+  refine Filter.mem_of_superset himg ?_
+  rintro _ ⟨x, hx, rfl⟩
+  exact ⟨x, hx.1, (he x hx.2).symm⟩
+
+end OpenPartialHomeomorph
 
 end

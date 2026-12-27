@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Corner
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelGraph
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.Geometry.Manifold.TangentCone.LocalHomeomorph
 import SymplecticGeometry.Topology.Compactness.LocallyCompact
 import SymplecticGeometry.Topology.Constructions.Pi
 
@@ -723,13 +724,8 @@ theorem IsBrokenEndChainsChart.image_jointLevelCoords_zero_mem_nhds
       exact lt_irrefl _ (this.1.trans this.2)
     obtain ⟨ψ, hzψ, hψ⟩ := hms.exists_openPartialHomeomorph_comp_extChartAt_level hf (hcnd _)
       (hcnd _) hne (hzS l) (hφ l) (hker l) (hd l)
-    have hV' : Subtype.val ⁻¹' V ∩ ψ.source ∈ 𝓝 (⟨z l, hzS l⟩ : _) :=
-      inter_mem (preimage_coe_mem_nhds_subtype.2 hV) (ψ.open_source.mem_nhds hzψ)
-    have himg := ψ.image_mem_nhds hzψ hV'
-    rw [(hψ _ hzψ).2] at himg
-    refine mem_of_superset himg ?_
-    rintro _ ⟨x, hx, rfl⟩
-    exact ⟨x, hx.1, ((hψ x hx.2).2).symm⟩
+    exact ψ.image_mem_nhds_of_mem_nhdsWithin_of_eq (hzS l) hzψ
+      (g := fun x ↦ φ l (extChartAt 𝓘(ℝ, E) (z l) x)) (fun w hw ↦ (hψ w hw).2) hV
   have hN := he.chainLevelPoints_sumElim_inr_image_mem_nhdsWithin ht hec hes ha hSc hKc huniq hxs
     hye hb hisol he₀ hΓ hy₀ hS₀y₀ hS₀r hH₀ hS₀ hΦ hρ₀ hρ₀r hnd hSt hUn hv₀ hK0 hK hbI hbc hc₀ hcl
     hcj hbs hq₀ hU
