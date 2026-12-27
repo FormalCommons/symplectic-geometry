@@ -10,10 +10,10 @@ public import Mathlib.Data.Finset.Image
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Topology.Algebra.Ring.Real
 public import TauCeti.Combinatorics.PosetPolytope.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Topology.Order.OrderClosed
 import SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic
 
@@ -52,9 +52,9 @@ can be chosen freely. So the space has a basis indexed by the distinct values of
 
 * `SymplecticGeometry.finrank_faceDirections`: its dimension is the number of distinct values of
   `p` in `(0, 1)`.
-* `SymplecticGeometry.exists_pos_add_smul_mem_orderPolytope`: for `p` in the order polytope and
-  `c ∈ faceDirections p`, the points `p + t • c` with `|t|` small lie in the polytope and are `0`,
-  or `1`, on exactly the coordinates where `p` is.
+* `SymplecticGeometry.eventually_add_smul_mem_orderPolytope`: for `p` in the order polytope and
+  `c ∈ faceDirections p`, the points `p + t • c` with `t` near `0` lie in the polytope and are
+  `0`, or `1`, on exactly the coordinates where `p` is.
 -/
 
 public section
@@ -81,12 +81,12 @@ theorem mem_faceDirections_iff {p v : ι → ℝ} :
 
 open Filter Topology TauCeti in
 /-- **Short segments along a face direction stay in the face.** Let `p` be a point of the order
-polytope of a finite preorder `ι` and `c ∈ faceDirections p`. Then for every `t` small enough,
-`p + t • c` lies in the order polytope, and its coordinates that are `0`, or `1`, are exactly
-those of `p`. -/
-theorem exists_pos_add_smul_mem_orderPolytope [Preorder ι] [Finite ι] {p c : ι → ℝ}
+polytope of a finite preorder `ι` and `c ∈ faceDirections p`. Then for every `t` close enough to
+`0`, `p + t • c` lies in the order polytope, and its coordinates that are `0`, or `1`, are
+exactly those of `p`. -/
+theorem eventually_add_smul_mem_orderPolytope [Preorder ι] [Finite ι] {p c : ι → ℝ}
     (hp : p ∈ orderPolytope ι) (hc : c ∈ faceDirections p) :
-    ∃ ε > 0, ∀ t : ℝ, |t| < ε → p + t • c ∈ orderPolytope ι ∧
+    ∀ᶠ t in 𝓝 (0 : ℝ), p + t • c ∈ orderPolytope ι ∧
       ∀ k, (p k + t * c k = 0 ↔ p k = 0) ∧ (p k + t * c k = 1 ↔ p k = 1) := by
   have hcont : ∀ k, Continuous fun t : ℝ ↦ p k + t * c k := fun k ↦ by fun_prop
   -- The finitely many strict inequalities that `p` satisfies hold near `t = 0`.
@@ -103,9 +103,7 @@ theorem exists_pos_add_smul_mem_orderPolytope [Preorder ι] [Finite ι] {p c : �
       · filter_upwards [(hcont j).continuousAt.eventually_lt (hcont k).continuousAt
           (by simpa using hjk)] with t h _ using h
       · exact Eventually.of_forall fun _ h ↦ absurd h hjk
-  obtain ⟨ε, hε, h⟩ := Metric.eventually_nhds_iff.1 hev
-  refine ⟨ε, hε, fun t ht ↦ ?_⟩
-  obtain ⟨hIoo, hlt⟩ := h (by rwa [Real.dist_eq, sub_zero])
+  filter_upwards [hev] with t ⟨hIoo, hlt⟩
   -- Each coordinate is either kept, where `p` is `0` or `1`, or stays in `(0, 1)`.
   have hcoord : ∀ k, p k + t * c k = p k ∨
       p k ∈ Set.Ioo 0 1 ∧ p k + t * c k ∈ Set.Ioo 0 1 := fun k ↦ by
