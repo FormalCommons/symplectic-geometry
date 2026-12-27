@@ -757,7 +757,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   boundary of a collared cell into `Y` extends over its faces;
   `MFSet.exists_saturated_embedding`, for an MF-set whose cells are
   collared, such as the standard simplicial one; and
-  `MFSet.homologyIsoSingular` (Pardon, Lemma 8.7.7), canonical: it does
+  `MFSet.IsSaturated.homologyIsoSingular` (Pardon, Lemma 8.7.7; in
+  `ChainModel/MFSet/Chains/SingularHomology.lean`), canonical: it does
   not depend on the morphism from the simplicial MF-set. Its core, that
   the pushforward `MFSet.chainsPushforward` along a morphism
   `f : MFSet.simplicial ⟶ Y` into a saturated `Y` is a quasi-isomorphism,
@@ -986,7 +987,7 @@ The steps, in building order:
 
 The cylinders between two morphisms from `MFSet.simplicial` of #25275,
 #25294 and #25295 do not enter this route. They give the independence of
-the choice of `f` in `MFSet.homologyIsoSingular`.
+the choice of `f` in `MFSet.IsSaturated.homologyIsoSingular`.
 
 ### `AlgebraicTopology/ChainModel/CircleMFSet.lean`
 
