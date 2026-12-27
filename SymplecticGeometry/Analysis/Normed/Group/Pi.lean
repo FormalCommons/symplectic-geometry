@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Analysis.Normed.Group.Real
 import Mathlib.Topology.MetricSpace.Isometry
 import TauCeti.Data.Fin.Tuple.Basic
@@ -26,6 +27,11 @@ lemmas read off Mathlib's isometry `Fin.appendIsometry`. Last, on a set of pairs
 between two points, each monotone in its constant `C` and each holding with some `C ≥ 0` near
 such a point, one constant makes all of them hold for every `τ l ≤ a₁` and
 `w` near `w₀` (`exists_forall_le_of_forall_exists_nhds_subtype`).
+
+Finally, for finitely many vectors `v i`, if every bound `c` on all their norms puts each `v i`
+within `δ * c` of a set `C i`, and on each index a vector within `δ` times its norm of its set
+gives a statement `Q i` that makes it vanish, then `Q i` holds for every index: take the index
+where `‖v i‖` is largest (`Finset.forall_of_forall_infDist_le_mul`).
 -/
 
 public section
@@ -112,5 +118,24 @@ theorem exists_forall_le_of_forall_exists_nhds_subtype {ι κ Z : Type*} [Finite
       (Finset.single_le_sum (fun j _ ↦ hC j) (Finset.mem_univ j)) ?_⟩
   exact hCU j q (Set.mem_iInter.1 (hqN q hqτ hqN') j) q'
     (Set.mem_iInter.1 (hqN q' hq'τ hq'N) j)
+
+/-- **The largest of finitely many vectors.** Let `v i`, `i ∈ s`, be finitely many vectors and
+`C i` sets. Suppose that every bound `c` on all the norms `‖v i‖` puts each `v i` within `δ * c`
+of `C i`, and that on each index a vector within `δ * ‖v i‖` of `C i` gives a statement `Q i`
+which in turn makes `v i` vanish. Then `Q i` holds for every `i ∈ s`. -/
+theorem Finset.forall_of_forall_infDist_le_mul {ι E : Type*} [SeminormedAddCommGroup E]
+    {s : Finset ι} {v : ι → E} {C : ι → Set E} {Q : ι → Prop} {δ : ℝ}
+    (hslope : ∀ c : ℝ, (∀ i ∈ s, ‖v i‖ ≤ c) → ∀ i ∈ s, Metric.infDist (v i) (C i) ≤ δ * c)
+    (hQ : ∀ i ∈ s, Metric.infDist (v i) (C i) ≤ δ * ‖v i‖ → Q i)
+    (hQv : ∀ i ∈ s, Q i → v i = 0) : ∀ i ∈ s, Q i := by
+  rcases s.eq_empty_or_nonempty with rfl | hs
+  · simp
+  obtain ⟨i₀, hi₀, hmax⟩ := s.exists_max_image (fun i ↦ ‖v i‖) hs
+  have hd := hslope _ hmax
+  -- On the index where `‖v i‖` is largest, `Q` holds, so that vector vanishes, and then all do.
+  have h0 : ‖v i₀‖ = 0 := by rw [hQv i₀ hi₀ (hQ i₀ hi₀ (hd i₀ hi₀)), norm_zero]
+  intro i hi
+  have hvi : ‖v i‖ = ‖v i₀‖ := by rw [h0]; exact le_antisymm (h0 ▸ hmax i hi) (norm_nonneg _)
+  exact hQ i hi (hvi ▸ hd i hi)
 
 end
