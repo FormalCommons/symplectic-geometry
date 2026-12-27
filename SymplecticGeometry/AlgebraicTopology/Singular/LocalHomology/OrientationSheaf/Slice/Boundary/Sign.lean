@@ -87,28 +87,9 @@ variable {n n' : ℕ} (k : Type w) [CommRing k]
   {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   {ν : T → F} {C : Set T}
 
-omit [FiniteDimensional ℝ E] [T2Space T] [FiniteDimensional ℝ E'] [NormedSpace ℝ F]
-  [FiniteDimensional ℝ F] in
-/-- In a normal slice chart at a point `z` of the slice, the product of a closed ball about `0`
-and a neighbourhood of `z` in `C` lies in the source of the product chart up to the boundary,
-which sends it into a given open neighbourhood of `z`. -/
-private theorem exists_closedBall_prod_subset_inter_preimage
-    {e : OpenPartialHomeomorph T (F × {x : E' | 0 ≤ f' x})}
-    (he : IsNormalSliceChart (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
-      ν C e) [Nonempty C] {z : C} (hz : (z : T) ∈ e.source) {U : Set T} (hU : IsOpen U)
-    (hzU : (z : T) ∈ U) :
-    ∃ r : ℝ, 0 < r ∧ ∃ v ∈ 𝓝 z, closedBall (0 : F) r ×ˢ v ⊆
-      he.productChartWithBoundary.source ∩ he.productChartWithBoundary ⁻¹' U := by
-  obtain ⟨u, hu, v, hv, huv⟩ := mem_nhds_prod_iff.1
-    ((he.productChartWithBoundary.continuousOn.isOpen_inter_preimage
-      he.productChartWithBoundary.open_source hU).mem_nhds
-      ⟨he.mk_zero_mem_productChartWithBoundary_source_iff.2 hz, by
-        rw [mem_preimage, he.productChartWithBoundary_apply_zero hz]; exact hzU⟩)
-  obtain ⟨r, hr, hru⟩ := nhds_basis_closedBall.mem_iff.1 hu
-  exact ⟨r, hr, v, hv, fun p hp ↦ huv ⟨hru hp.1, hp.2⟩⟩
-
-/-- The step of `sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap` at a point
-`φ x` of `∂C`, for a germ `s` given by a linear map `t` into the sections over an open `U`. -/
+/-- The step of `sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap` at the point
+`h.boundarySliceHomeomorph x` of `∂C`, for a germ `s` given by a linear map `t` into the sections
+over an open `U`. -/
 private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
     (hn : finrank ℝ E = n + 1)
     (hn' : finrank ℝ E' = finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) + 1)
@@ -160,7 +141,7 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
   -- A normal slice chart at `z`, and a radius `r` and a neighbourhood `v` of `z` in `C` on which
   -- the product chart is defined and lands in `U`.
   obtain ⟨e, hze, he⟩ := isNormalCoordinate_iff.1 h _ (h.boundarySliceHomeomorph x : C).property
-  obtain ⟨r, hr, v, hv, hrv⟩ := exists_closedBall_prod_subset_inter_preimage he hze U.isOpen hzU
+  obtain ⟨r, hr, v, hv, hrv⟩ := he.exists_closedBall_prod_subset_inter_preimage hze U.isOpen hzU
   -- A compact neighbourhood `K ⊆ v ∩ i⁻¹ U` of `z` in `C` on which relative classes of
   -- `(C, (C ∖ K) ∪ ∂C)` have boundary classes.
   obtain ⟨K, hK, hKz, hKW, hγex⟩ := exists_isCompact_forall_exists_eq_singularHomologyδOfSubset
