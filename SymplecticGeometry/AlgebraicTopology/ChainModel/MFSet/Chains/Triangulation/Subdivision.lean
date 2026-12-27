@@ -85,6 +85,9 @@ theorem tmul_singularToSimplicialIntChains_singularChain {X : TopCat.{u}} (R : T
     r ⊗ₜ[ℤ] singularToSimplicialIntChains X k
         ((singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) σ k c).hom 1) =
       (singularToSimplicialChains X R k).hom ((singularChain (ModuleCat.of R R) σ k c).hom r) := by
+  -- `singularChain` lands in `(TopCat.toSSet.obj X).chainComplex`, while the maps to the chains
+  -- of `simplicial` start from `(singularChains _).obj X`. The two agree only by unfolding
+  -- (`TauCeti.singularChains_obj`), so `map_zero` and `map_add` need `erw` here.
   induction c using Finsupp.induction_linear with
   | zero =>
     simp only [map_zero, ModuleCat.hom_zero, LinearMap.zero_apply]
@@ -96,15 +99,10 @@ theorem tmul_singularToSimplicialIntChains_singularChain {X : TopCat.{u}} (R : T
     rw [TensorProduct.tmul_add, hc, hd]
   | single v a =>
     rw [singularChain_single, singularChain_single, ModuleCat.hom_zsmul, ModuleCat.hom_zsmul,
-      LinearMap.smul_apply, LinearMap.smul_apply]
-    erw [map_zsmul, map_zsmul]
-    rw [TensorProduct.tmul_smul]
-    refine congrArg (a • ·) ?_
-    -- The summand of a simplex at a coefficient is, by definition, the chain of the simplex.
-    change r ⊗ₜ[ℤ] singularToSimplicialIntChains X k (simplexChain _ 1) =
-      (singularToSimplicialChains X R k).hom (simplexChain _ r)
-    rw [singularToSimplicialIntChains_simplexChain, singularToSimplicialChains_simplexChain,
-      chainsLof_tmul, ULift.one_down, one_smul]
+      LinearMap.smul_apply, LinearMap.smul_apply, ← map_zsmul, ← map_zsmul]
+    refine (tmul_singularToSimplicialIntChains_simplexChain R _ _ r).trans ?_
+    exact congrArg (fun s => (singularToSimplicialChains X R k).hom (simplexChain _ s))
+      (by simp [zsmul_eq_mul])
 
 namespace Triangulation
 
@@ -248,8 +246,13 @@ theorem chainsPushforward_comp_chainsToSimplicial_subdivision
       singularSubdivisionChainMap (ModuleCat.of R R) X ≫ (simplicialChainsIso X R).inv).f k =
       singularSubdivisionX (ModuleCat.of R R) X k ≫ singularSubdivisionX (ModuleCat.of R R) X k ≫
         singularToSimplicialChains X R k := by
+    -- `singularSubdivisionChainMap` is a map of `(TopCat.toSSet.obj X).chainComplex`, and the
+    -- inverse of `simplicialChainsIso` starts from `(singularChains R).obj X`; the two complexes
+    -- agree only by unfolding (`TauCeti.singularChains_obj`), so `comp_f` needs `erw`.
     erw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, simplicialChainsIso_inv_f]
     simp only [singularSubdivisionChainMap_f]
+  -- The composite in the goal has the objects `(singularChains R).obj X` where `hR` has
+  -- `(TopCat.toSSet.obj X).chainComplex`, equal only by unfolding (`TauCeti.singularChains_obj`).
   erw [hR]
   simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
     simplicialChainsIso_inv_f]

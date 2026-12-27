@@ -45,6 +45,14 @@ directly in the same way, with the flags `PLCell.simplexFlagCell π` of the top 
 `PLCell.toSSet_map_affineSingularSimplex_simplexFlagCell`). In particular no sign from the
 orientation conventions appears.
 
+For the top stratum of the twice subdivided standard simplex `(simplex n).subdivision.subdivision`,
+read in the topological simplex in the same way, the fundamental singular chain is
+`TauCeti.singularSubdivisionX` applied twice to `TauCeti.idSimplex n`
+(`SymplecticGeometry.PLCell.fundamentalSingularChain_subdivision_subdivision_simplex`). This
+follows from `PLCell.fundamentalSingularChain_subdivision` for the cell `(simplex n).subdivision`,
+the naturality of Tau Ceti's subdivision `TauCeti.singularSubdivision` along the map to the
+topological simplex, and `PLCell.fundamentalSingularChain_subdivision_simplex`.
+
 Both sides live in the same chain complex: Tau Ceti's `singularChains (ULift ℤ)` of a space `X`
 is, by definition, the chain complex `(TopCat.toSSet.obj X).chainComplex` with coefficients in
 `ULift ℤ` on which `TauCeti.singularSubdivisionX` acts.
@@ -59,6 +67,9 @@ is, by definition, the chain complex `(TopCat.toSSet.obj X).chainComplex` with c
 * `SymplecticGeometry.PLCell.fundamentalSingularChain_subdivision_simplex`: the fundamental
   singular chain of the subdivided standard simplex, read in the topological simplex, is
   `TauCeti.singularSubdivisionX` of the identity simplex.
+* `SymplecticGeometry.PLCell.fundamentalSingularChain_subdivision_subdivision_simplex`: the
+  fundamental singular chain of the twice subdivided standard simplex, read in the topological
+  simplex, is `TauCeti.singularSubdivisionX` applied twice to the identity simplex.
 
 ## References
 
