@@ -16,7 +16,76 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Fundamen
 /-!
 # The chain map from the chains of a triangulated MF-set to simplicial chains
 
-TODO
+Let `τ` be a triangulation of an MF-set `Y` (`SymplecticGeometry.MFSet.Triangulation`) that is
+ordered (`SymplecticGeometry.MFSet.Triangulation.IsOrdered`). This file builds the chain map
+`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial` from the chains of `Y` on a space `X`
+to the chains of the standard simplicial MF-set `SymplecticGeometry.MFSet.simplicial` on `X`, the
+map `T` of Pardon's proof of [Pardon2016, Lemma 8.7.7]. A generator `(i, σ)` of `Y` goes to the
+pushforward along `σ` of the fundamental singular chain of the top stratum of the triangulated
+cell `τ.cell i`, with the orientation carried along the isomorphism `τ.cellIso i`, and each
+singular simplex of that chain is read as the generator of `simplicial` that it defines
+(`SymplecticGeometry.MFSet.simplicialGenerator`).
+
+The fundamental singular chain of a cell has coefficients in `ULift ℤ`, and the chains of an
+MF-set are built over `ℤ` and then base changed. So the map is first built over `ℤ`. A singular
+chain of a space `K` with coefficients in `ULift ℤ` is read as a chain over `ℤ` of `simplicial`
+on `K` by `SymplecticGeometry.MFSet.singularToSimplicialIntChains`, which is
+`SymplecticGeometry.MFSet.singularToSimplicialChains` with coefficients in `ULift ℤ`, followed by
+the multiplication `ULift ℤ ⊗[ℤ] M → M`; it commutes with the differentials and is natural in the
+space. For a cell `P`, a continuous map `ρ : P → X` and a stratum `t`, the **fundamental
+simplicial chain** `SymplecticGeometry.MFSet.fundamentalSimplicialChain P ρ t` is the image of the
+fundamental singular chain of `t` under this map, pushed forward along `ρ`. Its boundary is the
+sum of the fundamental simplicial chains of the strata of codimension one, with the incidence
+maps (`PLCell.d_fundamentalSingularChain`); it is carried along an isomorphism of cells realized
+by a map of vertices that is increasing on simplices
+(`PLCell.Iso.singularChains_map_fundamentalSingularChain`), and along the inclusion of a face
+(`PLCell.singularChains_map_val_fundamentalSingularChain`).
+
+The map `SymplecticGeometry.MFSet.Triangulation.intChainsToSimplicial` sends the summand of a
+generator to such a chain, of the top stratum of `τ.cell i`. It commutes with the differentials
+when `τ` is ordered
+(`SymplecticGeometry.MFSet.Triangulation.intDifferential_comp_intChainsToSimplicial`): the
+boundary of the fundamental chain of `τ.cell i` is a sum over its strata `s` of codimension one,
+and the face of the generator at `s` is sent to the fundamental chain of the top stratum of
+`τ.cell (Y.faceIdx i s)`. The face identification `τ.faceIso i s` carries the fundamental chain
+of the face of `τ.cell i` at `s` to the latter, since it is realized by the equivalence of
+vertices `τ.vertexEquiv i s`, which is increasing on simplices as `τ` is ordered; the inclusion
+of the face carries it to the fundamental chain of `s`; and the orientations agree, the face
+coefficient of `Y` being the incidence map read through the face identification. The chain map
+over a commutative ring `R` is the base change of the map over `ℤ`, as for
+`SymplecticGeometry.MFSet.chainsPushforward`.
+
+## Main definitions
+
+* `SymplecticGeometry.MFSet.singularToSimplicialIntChains`: singular chains with coefficients in
+  `ULift ℤ`, read as chains over `ℤ` of the standard simplicial MF-set.
+* `SymplecticGeometry.MFSet.fundamentalSimplicialChain`: the fundamental chain of a stratum of a
+  cell, pushed forward along a map to `X`, as a chain of the standard simplicial MF-set.
+* `SymplecticGeometry.MFSet.Triangulation.intChainsToSimplicial`,
+  `SymplecticGeometry.MFSet.Triangulation.intChainComplexToSimplicial`: the map over `ℤ`, in each
+  degree and as a map of complexes.
+* `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial`: the chain map with coefficients in
+  a commutative ring.
+
+## Main results
+
+* `SymplecticGeometry.MFSet.fundamentalSimplicialChain_comp_iso`,
+  `SymplecticGeometry.MFSet.fundamentalSimplicialChain_comp_val`,
+  `SymplecticGeometry.MFSet.intDifferential_fundamentalSimplicialChain`: fundamental simplicial
+  chains are carried by isomorphisms of cells and by inclusions of faces, and their boundary is
+  given by the incidence maps.
+* `SymplecticGeometry.MFSet.Triangulation.intDifferential_comp_intChainsToSimplicial`: the map
+  over `ℤ` commutes with the differentials for an ordered triangulation.
+* `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_f_chainsLof_tmul`: the chain map on
+  the summand of a generator.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7, proof of
+  Lemma 8.7.7 (numbered as in arXiv:1309.2370v6)
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], §2.1, the map from simplicial to singular
+  chains
 -/
 
 public section
@@ -95,6 +164,8 @@ theorem singularToSimplicialIntChains_map {L : TopCat.{u}} (f : K ⟶ L) {n : �
     simp only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe]
     rw [singularChains_map_f_simplexChain, singularToSimplicialIntChains_simplexChain,
       singularToSimplicialIntChains_simplexChain, map_zsmul, intChainsMap_intChainsLof]
+    -- This is `simplicialGenerator_postcomp`, which holds by `rfl`; `rw` cannot use it, since the
+    -- orientation module of the summand depends on the generator.
     rfl
   exact DFunLike.congr_fun this c
 
@@ -133,8 +204,7 @@ theorem intChainsMap_comp_singularToSimplicialIntChains {P Q : PLCell.{u}} (f : 
           ((((singularChains (ULift.{u} ℤ)).map (TopCat.ofHom f)).f m).hom c))) := by
   subst hmn
   simp only [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ModuleCat.hom_id, LinearMap.id_apply]
-  rw [singularToSimplicialIntChains_map, intChainsMap_comp, LinearMap.comp_apply]
-  rfl
+  rw [singularToSimplicialIntChains_map, intChainsMap_comp, LinearMap.comp_apply, TopCat.hom_ofHom]
 
 /-- **Isomorphisms of cells carry fundamental simplicial chains.** Let a map of vertices `φ`
 realize the isomorphism of cells `e : P ⟶ Q`, strictly increasing on each face of the subcomplex of
@@ -182,7 +252,7 @@ theorem intDifferential_fundamentalSimplicialChain (P : PLCell.{u}) (ρ : C(P, X
   rw [← ModuleCat.comp_apply, HomologicalComplex.XIsoOfEq_hom_comp_d,
     PLCell.d_fundamentalSingularChain hn, map_finsum _ (Set.toFinite _),
     map_finsum _ (Set.toFinite _)]
-  rfl
+  exact finsum_congr fun t => (fundamentalSimplicialChain_apply P ρ t.val t.prop.2 _).symm
 
 end FundamentalChain
 
@@ -243,7 +313,7 @@ theorem intChainsToSimplicial_intChainsLof {n : ℕ} (g : Y.Generator X n)
 private theorem idxIso_inv_cellIso (i : Y.ι) (s : (Y.cell i).Idx) :
     PLCell.Iso.idxIso (inv (τ.cellIso i)) s = s := by
   rw [PLCell.inv_idxIso, PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.symm_refl]
-  rfl
+  exact OrderIso.refl_apply (α := (Y.cell i).Idx) s
 
 /-- The orientation that the fundamental chain of the face of `τ.cell i` at a stratum `s` of
 codimension one carries, transported along the face identification `τ.faceIso i s`, is the
