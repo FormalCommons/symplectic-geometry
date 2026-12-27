@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.NeckUniform
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevelUniform
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel.Uniform
 
 /-!
 # The readings at a level of a tree of a sphere component's limit are close to its sphere
@@ -39,7 +39,7 @@ carries the class of the sphere of `i` and of the disc pieces about its children
 
 The bounds hold for a level of any tree of spheres whose neck has a small image
 (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.eventually_forall_dist_lt_sphere_of_neck`, in
-`BubbleTreeLevelUniform.lean`). The neck bounds of
+`BubbleTreeLevel/Uniform.lean`). The neck bounds of
 `exists_pos_forall_eventually_forall_dist_lt_of_chartBubbleTreeLimit` give that hypothesis: the
 bound on the neck above the root at the root, and the bound on the neck below the parent at any
 other level, where the place of the level is the parent's image of `T.w i`.

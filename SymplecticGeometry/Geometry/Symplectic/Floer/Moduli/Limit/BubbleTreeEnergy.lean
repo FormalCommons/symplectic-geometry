@@ -41,9 +41,6 @@ levels, and so of the energies `TauCeti.SmoothTwoForm.energy` of their spheres.
 
 In the namespace `TauCeti.SmoothTwoForm`:
 
-* `IsBubbleLevel.eventually_norm_sub_lt_and_mul_lt`: eventually, the composed centres of a level
-  are close to the point `sₙ + εₙ w₀` at which it is found, and its composed scales are small,
-  both at the scale `εₙ`.
 * `IsBubbleLevel.eq_integral_add_sum_of_tendsto`: that identity.
 * `BubbleTreeLevels`: a finite family of levels of the data, each with its mass and its parent
   in a tree, with exactly one child at each bubbling point of a level, so that each node of the
@@ -167,26 +164,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [Top
   {ω : SmoothTwoForm I M} {J₀ : SmoothAlmostComplexStructure I M} {Ks Kt : ℕ → ℝ × ℝ → M → ℝ}
   {e : M → F} {u : ℕ → ℝ × ℝ → M} {s s' : ℕ → ℝ × ℝ} {ε ε' : ℕ → ℝ} {w₀ : ℝ × ℝ}
   {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {q : M} {m' : ℝ × ℝ → ℝ} {a : ℝ}
-
-/-- For a level found in the rescaling `(s, ε)` with eventually positive scales `εₙ`, any `R` and
-any `r > 0`, eventually the composed centres `sₙ + εₙ s'ₙ` lie within `εₙ r / 2` of
-`sₙ + εₙ w₀`, and the composed scales `κₙ = εₙ ε'ₙ` satisfy `κₙ R < εₙ r / 2`. -/
-theorem IsBubbleLevel.eventually_norm_sub_lt_and_mul_lt
-    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) (hε : ∀ᶠ n in atTop, 0 < ε n)
-    (R : ℝ) {r : ℝ} (hr : 0 < r) :
-    ∀ᶠ n in atTop,
-      ‖s n + ε n • s' n - (s n + ε n • w₀)‖ < ε n * r / 2 ∧ ε n * ε' n * R < ε n * r / 2 := by
-  have hε'R : Tendsto (fun n ↦ ε' n * R) atTop (𝓝 0) := by
-    simpa using (tendsto_nhds_of_tendsto_nhdsWithin h.tendsto_scale).mul_const R
-  filter_upwards [hε, h.tendsto_center (ball_mem_nhds w₀ (half_pos hr)),
-    hε'R.eventually (gt_mem_nhds (half_pos hr))]
-    with n hεn (hs'n : dist _ _ < _) (hRn : ε' n * R < r / 2)
-  refine ⟨?_, ?_⟩
-  · rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hεn.le,
-      ← dist_eq_norm, mul_div_assoc]
-    exact mul_lt_mul_of_pos_left hs'n hεn
-  · rw [mul_assoc, mul_div_assoc]
-    exact mul_lt_mul_of_pos_left hRn hεn
 
 /-- **No energy is lost on the necks of a level.** Let `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a`
 be a level, found in the rescaling `(s, ε)` with eventually positive scales `εₙ`, and write
