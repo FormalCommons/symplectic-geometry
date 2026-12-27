@@ -5,12 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 import Mathlib.Analysis.LocallyConvex.HahnBanach
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
+import SymplecticGeometry.Geometry.Manifold.TangentCone.LocalHomeomorph
 import TauCeti.Dynamics.Flow.Stable
 import TauCeti.Geometry.Manifold.LinearSlice
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
@@ -57,6 +59,9 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 * `exists_isSliceChart_unstableSet_inter_stableSet_level` and
   `finrank_inf_ker_add_manifoldMorseIndex_add_one`: the slice chart of a level slice, and the
   dimension of its slice;
+* `exists_openPartialHomeomorph_comp_extChartAt_level`: a map to `ℝ^d`, read in the extended
+  chart at `z`, whose derivative is injective on the tangent space of the level slice, of
+  dimension `d`, is a local homeomorphism of the level slice near `z`;
 * `exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`: a nonempty level slice is a smooth
   manifold of dimension `ind a - ind b - 1`, smoothly embedded in `M`.
 
@@ -396,6 +401,44 @@ theorem finrank_inf_ker_add_manifoldMorseIndex_add_one
   have hW :=
     h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_add_manifoldMorseIndex hf ha hb hz
   omega
+
+/-- **A coordinate map on a stratum of a level is a local homeomorphism of it.** Let the negative
+gradient of `f` for `g` be Morse–Smale, let `a ≠ b` be nondegenerate critical points and let `z`
+lie in the stratum `Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c}`. Let `φ : E → ℝ^d` be `C¹` at the point
+`extChartAt 𝓘(ℝ, E) z z`, with derivative there injective on the tangent space of the stratum at
+`z` (the span of `TauCeti.mtangentConeAt`), and `d + ind b + 1 = ind a`, the dimension of that
+space. Then `φ` read in the extended chart at `z` is, near `z`, a local homeomorphism of the
+stratum: an `OpenPartialHomeomorph` of the stratum into `ℝ^d`, defined at `z`, whose source lies
+in the source of the extended chart and which agrees there with `φ ∘ extChartAt 𝓘(ℝ, E) z`. -/
+theorem exists_openPartialHomeomorph_comp_extChartAt_level
+    (h : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : ℝ}
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
+    (hb : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f b) (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      f ⁻¹' {c})
+    {d : ℕ} {φ : E → EuclideanSpace ℝ (Fin d)} (hφ : ContDiffAt ℝ 1 φ (extChartAt 𝓘(ℝ, E) z z))
+    (hker : (fderiv ℝ φ (extChartAt 𝓘(ℝ, E) z z)).ker ⊓
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+          f ⁻¹' {c}) z) = ⊥)
+    (hd : d + manifoldMorseIndex 𝓘(ℝ, E) f b + 1 = manifoldMorseIndex 𝓘(ℝ, E) f a) :
+    ∃ e : OpenPartialHomeomorph ((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ f ⁻¹' {c} : Set M) (EuclideanSpace ℝ (Fin d)),
+      ⟨z, hz⟩ ∈ e.source ∧ ∀ w ∈ e.source, (w : M) ∈ (extChartAt 𝓘(ℝ, E) z).source ∧
+        e w = φ (extChartAt 𝓘(ℝ, E) z w) := by
+  obtain ⟨q, hzq, hq, hsl⟩ := h.exists_isSliceChart_unstableSet_inter_stableSet_level hf ha hb
+    hab hz.1 hz.2
+  have hlevel : {w | f w = c} = f ⁻¹' {c} := by
+    ext
+    simp
+  rw [hlevel] at hsl
+  have hdim := h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hz.1
+  have hfin := hsl.finrank_span_mtangentConeAt (by simp) hq
+    (Submodule.isClosed_of_finiteDimensional _) hzq hz
+  exact hsl.exists_openPartialHomeomorph_comp_extChartAt (by simp) hq hzq hz
+    (hφ.hasStrictFDerivAt_fderiv one_ne_zero)
+    (LinearMap.injOn_of_disjoint_ker subset_rfl (disjoint_iff.2 (by rw [inf_comm]; exact hker)))
+    (by rw [hfin, finrank_euclideanSpace_fin]; omega)
 
 /-- **The level slice of a transverse intersection is a smooth submanifold.** Let the negative
 gradient of `f` for `g` be Morse–Smale, and `a ≠ b` nondegenerate critical points of `f`. If the
