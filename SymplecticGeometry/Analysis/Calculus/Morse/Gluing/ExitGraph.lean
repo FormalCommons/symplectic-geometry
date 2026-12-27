@@ -154,7 +154,8 @@ theorem exists_forall_lipschitzOnWith_of_image_closedBall_eq [CompleteSpace Eᵤ
       MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ t ≥ T, ∀ h₀ : Eᵤ → Eₛ,
         (fun z ↦ (h₀ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ t g₀ →
         LipschitzOnWith δ h₀ (closedBall 0 r) ∧ ∀ z ∈ closedBall (0 : Eᵤ) r, ‖h₀ z‖ ≤ δ := by
-  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hδ
+  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont ⟨hk, hm, hmS, hS, hΦs, hΦ₁⟩
+    hρ₀ hρ₀r hδ
   refine ⟨T, fun g₀ hg₀ hg₀r t ht h₀ hgraph ↦ ?_⟩
   obtain ⟨g, horb, hlip, hsup⟩ := hT g₀ hg₀ hg₀r t ht
   -- The graph of the λ-lemma lies in the graph of `h₀`, read with the factors swapped.

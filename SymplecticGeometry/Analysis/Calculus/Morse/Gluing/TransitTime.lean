@@ -262,7 +262,8 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
     rw [hδδr]
     nlinarith [hδr.le, mul_nonneg (by positivity : (0 : ℝ) ≤ 1 + S') hδr.le]
   -- The thresholds: the λ-lemma at `δ`, the growth `m ^ N`, and the limit at the broken pair.
-  obtain ⟨T₁, hT₁⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hδ
+  obtain ⟨T₁, hT₁⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont ⟨hk, hm, hmS, hS, hΦs, hΦ₁⟩
+    hρ₀ hρ₀r hδ
   obtain ⟨N, hN⟩ := pow_unbounded_of_one_lt ((1 + S) * (3 * K) / η) (by exact_mod_cast hm :
     (1 : ℝ) < m)
   obtain ⟨T₂, hT₂⟩ := exists_forall_mem_closedBall_of_mem_boxGluingPairs hΦ hΦ₁.toBoxEstimates
