@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Basic
+public import TauCeti.Geometry.Manifold.VectorBundle.Section.Module
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.LowerOrder
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.SmoothRange
 
@@ -32,6 +33,9 @@ In the namespace `TauCeti.IsRealCauchyRiemannOperator`:
 * `exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection` (smooth range regularity): for
   `1 < p`, a Sobolev section of order `k + 1` that the realization sends to the Sobolev one-form
   of a smooth form `η` is the Sobolev section of a smooth section `s` with `D s = η`.
+* `exists_contMDiffSection_of_sobolevSuccL_add_eq_ofContMDiffSection`: the same when the
+  realization plus the Sobolev one-form of a smooth form `κ` is that of `η`, now with
+  `D s = η - κ`; the converse of `coe_sobolevSuccL_ofContMDiffSection_add`.
 * `sobolevSuccL_congr_of_eq`: equal operators have equal realizations at order `k + 1`, whatever
   the proofs that they are smooth real Cauchy–Riemann operators.
 
@@ -157,6 +161,29 @@ theorem exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection (hp : 1 < 
   refine ⟨s, A.sectionChartData.toOrderOne_injective volume p k ?_, hsη⟩
   rw [hs, SobolevSection.toOrderOne_ofContMDiffSection]
   simp only [ContMDiffSection.coeFn_mk]
+
+include hD hDs in
+/-- **Smooth range regularity at order `k + 1`, with a smooth form added.** For `1 < p`, if the
+realization of `D` at order `k + 1` of a Sobolev section `w`, plus the Sobolev one-form of a smooth
+form `κ`, is the Sobolev one-form of a smooth form `η`, then `w` is the Sobolev section of a smooth
+section `s` with `D s = η - κ`. For smooth sections and forms this is the converse of
+`coe_sobolevSuccL_ofContMDiffSection_add`. -/
+theorem exists_contMDiffSection_of_sobolevSuccL_add_eq_ofContMDiffSection (hp : 1 < p)
+    {κ η : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] F, fun x : M ↦ TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] V x⟯}
+    {w : SobolevSection A volume p (k + 1)}
+    (hw : (hD.sobolevSuccL A hDs volume p k w : SobolevSection A.tangentHom volume p k) +
+        SobolevSection.ofContMDiffSection A.tangentHom volume p k
+          (ContMDiffSection.ofLE (by simp) κ) =
+      SobolevSection.ofContMDiffSection A.tangentHom volume p k
+        (ContMDiffSection.ofLE (by simp) η)) :
+    ∃ s : Cₛ^∞⟮𝓘(ℝ, ℂ); F, V⟯,
+      w = SobolevSection.ofContMDiffSection A volume p (k + 1)
+          (ContMDiffSection.ofLE (by simp) s) ∧
+        D s = ⇑(η - κ) := by
+  rw [← eq_sub_iff_add_eq, ← map_sub, ← map_sub, ContMDiffSection.ofLE_eq_mk] at hw
+  obtain ⟨s, hs, hsD⟩ :=
+    exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection A hD hDs (p := p) (k := k) hp hw
+  exact ⟨s, hs.trans (congrArg _ (ContMDiffSection.ofLE_eq_mk _ _).symm), hsD⟩
 
 /-- Equal operators have equal realizations at order `k + 1`; the proofs that they are smooth real
 Cauchy–Riemann operators do not matter. -/
