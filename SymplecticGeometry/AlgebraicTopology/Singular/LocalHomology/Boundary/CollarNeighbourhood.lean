@@ -55,8 +55,8 @@ points of positive depth of the collar lie in the interior of `M`.
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
-  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1: excision
-  (Theorem 2.20) and the long exact sequence of a triple.
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1: the long exact
+  sequence of a triple.
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Appendix A.6, Definition A.6.2: the boundary map
   through the connecting map of the triple `(M, (M ∖ K) ∪ ∂M, M ∖ K)`.
