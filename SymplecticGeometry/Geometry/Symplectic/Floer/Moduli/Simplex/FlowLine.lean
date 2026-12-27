@@ -79,7 +79,7 @@ these drops add up to `1` in every coordinate.
   starts at the vertex `n` and ends at the vertex `0`, these integrals add up to `1`.
 * `Floer.SimplexFlowLine.card_filter_apply_mem_Ioo`: the coordinates of a point of a line in
   `(0, 1)` number the difference of its start and end vertices, so that they number `n` in all
-  over a chain of flow lines from the vertex `n` to the vertex `0`
+  over a chain of flow lines that starts at the vertex `n` and ends at the vertex `0`
   (`Floer.SimplexFlowLine.sum_card_filter_apply_mem_Ioo`); they take that many distinct
   values exactly when no two of them are equal
   (`Floer.SimplexFlowLine.card_image_filter_apply_mem_Ioo_eq_iff`), which fails on the line
