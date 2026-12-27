@@ -11,10 +11,10 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.H
 /-!
 # Weighted preimages of smooth forms are smooth on the spheres
 
-Let `x` be a thickened Floer trajectory and `sobolevL w Φ hf 𝒜 κ p` its weighted realization,
-for `2 < p`. On a sphere `a` of the domain, the realization sends an element `u` of
-`sobolevDomain Φ 𝒜 κ p` to the elliptic part `sphereSobolevSuccL (hf a) (𝒜 a) p 0` of its section
-`ξ a`, plus the term of finite rank `sphereSobolevK` of `Q = sobolevPointEvalL Φ 𝒜 κ p u`. This
+Let `x` be a thickened Floer trajectory and `sobolevL w Φ hf 𝒜 κ r` its weighted realization,
+for `2 < r`. On a sphere `a` of the domain, the realization sends an element `u` of
+`sobolevDomain Φ 𝒜 κ r` to the elliptic part `sphereSobolevSuccL (hf a) (𝒜 a) r 0` of its section
+`ξ a`, plus the term of finite rank `sphereSobolevK` of `Q = sobolevPointEvalL Φ 𝒜 κ r u`. This
 file shows that if that image is the Sobolev form of a smooth one-form `η`, then `ξ a` is the
 Sobolev section of a smooth section `ξ₀` of `J_a.pullbackComplexStructure (f a)`, on which the
 linearized operator of the frozen term gives `η` minus the smooth form
@@ -81,49 +81,49 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimension
     ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
         (f a)).Fiber}
-  {κ : ℝ → ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (2 < p)]
+  {κ : ℝ → ℝ} {r : ℝ≥0∞} [Fact (1 ≤ r)] [Fact (2 < r)]
 
-/-- **Weighted preimages of smooth forms are smooth on a sphere.** Let `2 < p`, `u` an element of
-`sobolevDomain Φ 𝒜 κ p` and `a` a sphere of the domain of `x`. If the weighted realization
-`sobolevL w Φ hf 𝒜 κ p` sends `u`, on `a`, to the Sobolev form of a smooth one-form `η` with values
+/-- **Weighted preimages of smooth forms are smooth on a sphere.** Let `2 < r`, `u` an element of
+`sobolevDomain Φ 𝒜 κ r` and `a` a sphere of the domain of `x`. If the weighted realization
+`sobolevL w Φ hf 𝒜 κ r` sends `u`, on `a`, to the Sobolev form of a smooth one-form `η` with values
 in `J_a.pullbackComplexStructure (f a)`, then the section of `u` on `a` is the Sobolev section of
 a smooth section `ξ₀` of that bundle, and the linearized operator at `f a` of the inhomogeneous
 equation of the frozen term `x.sphereFrozenTerm a.property x.e` sends `ξ₀` to `η` minus the term
-of finite rank `x.sphereSplittingForm w G (hf a)` at `sobolevPointEvalL Φ 𝒜 κ p u`. -/
-theorem exists_contMDiffSection_of_sobolevL_snd_eq (u : sobolevDomain Φ 𝒜 κ p)
+of finite rank `x.sphereSplittingForm w G (hf a)` at `sobolevPointEvalL Φ 𝒜 κ r u`. -/
+theorem exists_contMDiffSection_of_sobolevL_snd_eq (u : sobolevDomain Φ 𝒜 κ r)
     (a : {a : x.domain.V // a ∉ range x.domain.cylinders})
     (η : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : OnePoint ℂ ↦ TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ]
       ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
           (f a)).Fiber y⟯)
-    (hu : ((sobolevL w Φ hf 𝒜 κ p u).2 a : SobolevSection (𝒜 a).tangentHom volume p 0) =
-      SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume p 0
+    (hu : ((sobolevL w Φ hf 𝒜 κ r u).2 a : SobolevSection (𝒜 a).tangentHom volume r 0) =
+      SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume r 0
         (ContMDiffSection.ofLE ENat.LEInfty.out η)) :
     ∃ ξ₀ : Cₛ^∞⟮𝓘(ℝ, ℂ); G,
         ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
             (f a)).Fiber⟯,
-      u.val.2.1 a = SobolevSection.ofContMDiffSection (𝒜 a) volume p 1
+      u.val.2.1 a = SobolevSection.ofContMDiffSection (𝒜 a) volume r 1
           (ContMDiffSection.ofLE ENat.LEInfty.out ξ₀) ∧
         inhomogeneousLinearizedCauchyRiemannOperator (f a)
             (σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1))
             (x.sphereFrozenTerm a.property x.e) ξ₀ =
-          ⇑(η - x.sphereSplittingForm w G (hf a) (sobolevPointEvalL Φ 𝒜 κ p u)) := by
-  set Q := sobolevPointEvalL Φ 𝒜 κ p u
+          ⇑(η - x.sphereSplittingForm w G (hf a) (sobolevPointEvalL Φ 𝒜 κ r u)) := by
+  set Q := sobolevPointEvalL Φ 𝒜 κ r u
   -- The term of finite rank is the Sobolev form of a smooth form, added to the elliptic part.
-  have hD : (sphereSobolevSuccL (hf a) (𝒜 a) p 0 (u.val.2.1 a) :
-        SobolevSection (𝒜 a).tangentHom volume p 0) +
-      SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume p 0
+  have hD : (sphereSobolevSuccL (hf a) (𝒜 a) r 0 (u.val.2.1 a) :
+        SobolevSection (𝒜 a).tangentHom volume r 0) +
+      SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume r 0
         (ContMDiffSection.ofLE (by simp) (x.sphereSplittingForm w G (hf a) Q)) =
-      SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume p 0
+      SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume r 0
         (ContMDiffSection.ofLE ENat.LEInfty.out η) := by
     rwa [sobolevL_apply, Submodule.coe_add, coe_sphereSobolevK] at hu
   rw [sphereSobolevSuccL_def] at hD
   exact
     IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevSuccL_add_eq_ofContMDiffSection
       (A := 𝒜 a) (hD := isRealCauchyRiemannOperator_sphereFrozenTerm G (hf a))
-      (hDs := contMDiffCovariantDerivativeOn_sphereFrozenTerm G (hf a)) (p := p) (k := 0)
+      (hDs := contMDiffCovariantDerivativeOn_sphereFrozenTerm G (hf a)) (p := r) (k := 0)
       (ENNReal.one_lt_two.trans Fact.out) hD
 
 end ThickenedTrajectory

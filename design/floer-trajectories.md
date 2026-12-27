@@ -1449,20 +1449,20 @@ solutions of the linear equation.
   frame is an argument of the theorem, as the bundle atlases of the
   spheres are for stable maps, and its existence is a lemma of its own.
 - **Exponent and order.** The spaces are of order one, as Tau Ceti's
-  cylinder spaces are, with an exponent $2<p<\infty$: then the sections
+  cylinder spaces are, with an exponent $2<r<\infty$: then the sections
   are continuous, so the domain can ask them to agree at the nodes
   between spheres and at the points of attachment of spheres to
-  cylinders, which order one and $p=2$ would not allow. The spheres take
+  cylinders, which order one and $r=2$ would not allow. The spheres take
   the spaces of the stable-map case for `k = 0`:
-  `TauCeti.SobolevSection (𝒜 a) volume p 1` and
-  `TauCeti.zeroOneSobolevSections (𝒜 a) volume p 0`, for finite bundle
+  `TauCeti.SobolevSection (𝒜 a) volume r 1` and
+  `TauCeti.zeroOneSobolevSections (𝒜 a) volume r 0`, for finite bundle
   atlases `𝒜 a` of the complex bundles
   `(J_a).pullbackComplexStructure (x.u on a)`, `J_a` the structure of the
   flow line at the point of attachment of `a`.
 - **The weight.** A smooth `κ : ℝ → ℝ` with `deriv κ s = -δ` for
   `s ≤ -R` and `deriv κ s = δ` for `s ≥ R`, so $e^{\kappa}$ is
   comparable to $e^{\delta|s|}$; a section `Φ η` is in the weighted space
-  when $\zeta=e^{\kappa}\eta$ is in `W1p F p`, and on `ζ` the operator is
+  when $\zeta=e^{\kappa}\eta$ is in `W1p F r`, and on `ζ` the operator is
   the frame coefficient field shifted by `-deriv κ s` on values. Following
   the approving review of #23419, `δ` is taken below the spectral gaps
   of the asymptotic operators at the orbits of the ends
@@ -1475,7 +1475,7 @@ solutions of the linear equation.
   and the directions of the vectors are `ė : ∀ α : A, α.val.2.E`; both
   are finite-dimensional.
   The domain is the closed subspace, of finite codimension, of
-  $\prod_i$ `W1p F p` $\times\prod_a$ `SobolevSection (𝒜 a) volume p 1`
+  $\prod_i$ `W1p F r` $\times\prod_a$ `SobolevSection (𝒜 a) volume r 1`
   $\times$ (directions `χ̇`) $\times$ (directions `ė`) of the elements whose
   sections agree at the nodes, the value on a cylinder at the point of
   attachment `z₀` being `Φ z₀ (exp (-κ z₀.1) • continuousValue ζ z₀)`.
@@ -1732,11 +1732,11 @@ solutions of the linear equation.
   finite term into every `Lᵖ` (`memLp_exp_smul_inverse_comp_cylinderFiniteTerm`).
   `exists_isAdmissibleWeight`: every `δ > 0` small enough is admissible,
   since the return maps depend continuously on `δ'` and are nondegenerate
-  at `δ' = 0`. Then `x.sobolevDomain Φ 𝒜 κ p`,
+  at `δ' = 0`. Then `x.sobolevDomain Φ 𝒜 κ r`,
   `isClosed_sobolevDomain`, the codomain
-  $\prod_i$ `Lp F p stripMeasure` $\times\prod_a$
-  `zeroOneSobolevSections (𝒜 a) volume p 0`, and
-  `x.sobolevL w Φ hf 𝒜 κ p : x.sobolevDomain Φ 𝒜 κ p →L[ℝ] …`, on the
+  $\prod_i$ `Lp F r stripMeasure` $\times\prod_a$
+  `zeroOneSobolevSections (𝒜 a) volume r 0`, and
+  `x.sobolevL w Φ hf 𝒜 κ r : x.sobolevDomain Φ 𝒜 κ r →L[ℝ] …`, on the
   cylinder `i` the operator of `frameCoeff Φ - deriv κ • fst` plus
   $e^{\kappa}\Phi^{-1}$ of the finite term, on the sphere `a` the
   `sobolevSuccL` of the Cauchy–Riemann operator plus the finite term;
@@ -1752,7 +1752,7 @@ solutions of the linear equation.
   window `L^p` bounds of `Decay.lean` at the rate `μ` sum against the
   weight.
 - `Fredholm.lean`: `x.isFredholm_sobolevL` for an admissible weight and
-  `2 < p < ∞`: on each cylinder from
+  `2 < r < ∞`: on each cylinder from
   `isFredholm_jetOperator_comp_subtypeL_of_isInvertible`, the models
   being invertible by
   `TauCeti.Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL`
@@ -1763,7 +1763,7 @@ solutions of the linear equation.
   `StableMap.LinearizationSplitting.isFredholm_sobolevL` does with the
   library's `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add`.
 - `Regularity.lean`: `x.isRegularAt_iff_surjective_sobolevL` for an
-  admissible weight and `2 < p < ∞`, and
+  admissible weight and `2 < r < ∞`, and
   `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`, from
   it and `mk_mem_regLocus_iff`. If `sobolevL` is onto, a weighted
   preimage of smooth targets of compact support is smooth
