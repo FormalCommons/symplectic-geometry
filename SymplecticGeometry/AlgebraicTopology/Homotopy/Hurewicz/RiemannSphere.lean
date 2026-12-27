@@ -45,6 +45,9 @@ sign enters only where a sphere is glued to another surface:
   `v_*[S²]` for the complex orientation.
 * `SymplecticGeometry.sphericalClass_const`: a constant map has class `0`.
 * `SymplecticGeometry.sphericalClass_comp`: naturality under continuous maps `X → Y`.
+* `SymplecticGeometry.sphericalClass_eq_of_homotopic`: freely homotopic maps have the same class.
+* `SymplecticGeometry.sphericalClass_comp_eq_degree_smul`: precomposing with a self-map of the
+  sphere multiplies the class by the degree of the self-map for the complex orientation.
 
 ## References
 
@@ -112,6 +115,29 @@ theorem sphericalClass_comp (f : C(X, Y)) (v : C(OnePoint ℂ, X)) :
   rw [coe_sphericalClass, coe_sphericalClassesMap, coe_sphericalClass]
   exact (congrArg (fun a ↦ hurewiczIntHom Y (f (v ∞)) 1 (Additive.ofMul a))
     (map_comp_apply f rfl v rfl _)).symm.trans (hurewiczIntHom_map f rfl _)
+
+/-- **Homotopy invariance of the spherical class**: freely homotopic maps from the Riemann sphere,
+with no base point fixed along the homotopy, have the same spherical class. -/
+theorem sphericalClass_eq_of_homotopic {v w : C(OnePoint ℂ, X)} (h : v.Homotopic w) :
+    sphericalClass v = sphericalClass w := by
+  ext1
+  rw [coe_sphericalClass_eq_mapFundamentalClass, coe_sphericalClass_eq_mapFundamentalClass,
+    HomologicalOrientation.mapFundamentalClass_eq_of_homotopic _ _ h]
+
+/-- **Precomposition multiplies the spherical class by the degree**: for a continuous self-map `f`
+of the Riemann sphere, the spherical class of `v ∘ f` is the degree of `f`, for the complex
+orientation, times the spherical class of `v`. -/
+theorem sphericalClass_comp_eq_degree_smul (v : C(OnePoint ℂ, X))
+    (f : C(OnePoint ℂ, OnePoint ℂ)) :
+    sphericalClass (v.comp f) =
+      (complexHomologicalOrientation (OnePoint ℂ)).degree
+        (complexHomologicalOrientation (OnePoint ℂ)) Complex.finrank_real_complex f •
+        sphericalClass v := by
+  ext1
+  rw [AddSubgroup.coe_zsmul, coe_sphericalClass_eq_mapFundamentalClass,
+    coe_sphericalClass_eq_mapFundamentalClass,
+    HomologicalOrientation.mapFundamentalClass_comp_eq_degree_smul _ _ _
+      Complex.finrank_real_complex, map_zsmul]
 
 end SymplecticGeometry
 

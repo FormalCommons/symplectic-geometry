@@ -96,6 +96,8 @@ simplices, this is `SymplecticGeometry.MFSet.IsSaturated.exists_triangulation`: 
 
 ## Main results
 
+* `SymplecticGeometry.MFSet.faceIso_faceIso_apply_of_eq`: the strict transitivity of the face
+  identifications of any MF-set, on points, with the indices of the faces given up to equality.
 * `SymplecticGeometry.MFSet.Triangulation.faceIso_apply_coe`: the face identifications of the
   triangulated cells map points as those of `Y` do.
 * `SymplecticGeometry.MFSet.Triangulation.faceIso_top`,
@@ -171,6 +173,27 @@ theorem triangulatedFaceIso_apply {i : Y.ι} (s : (Y.cell i).Idx) (S : (Y.cell i
     PLCell.PLTriangulation.isoToPLCell_apply]
   exact congrArg (ConcreteCategory.hom (Y.faceIso i s))
     (Subtype.ext (S.toPLCellFaceIso_apply_coe s x))
+
+/-- The strict transitivity of the face identifications of an MF-set, on points, with the indices
+of the faces given only up to equality: let `x` be a point of the face at `t` of the face at `s`
+of `Y.cell i`, `y` the point `Y.faceIso i s x` of the face at `u`, the image of `t`, and `z` the
+point `x` of the face at `w = t`. Then the identification at `u` maps `y` to the image of `z`
+under the identification at `w`, after the cast along the equality of indices. -/
+theorem faceIso_faceIso_apply_of_eq (Y : MFSet.{u}) {i : Y.ι} {s : (Y.cell i).Idx}
+    {t : ((Y.cell i).face s).Idx} (x : ((Y.cell i).face s).face t)
+    {u : (Y.cell (Y.faceIdx i s)).Idx} (hu : (Y.faceIso i s).idxIso t = u) {w : (Y.cell i).Idx}
+    (hw : t.val = w) (h : Y.faceIdx (Y.faceIdx i s) u = Y.faceIdx i w)
+    (y : (Y.cell (Y.faceIdx i s)).face u) (hy : y.val = Y.faceIso i s x.val)
+    (z : (Y.cell i).face w) (hz : z.val = x.val.val) :
+    eqToHom (congrArg Y.cell h) (Y.faceIso _ u y) = Y.faceIso i w z := by
+  subst hu hw
+  have hY := ConcreteCategory.congr_hom (Y.faceIso_faceIso i s t) x
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hY
+  obtain rfl : y = PLCell.Iso.face (Y.faceIso i s) t x :=
+    Subtype.ext (hy.trans (PLCell.Iso.face_apply_coe _ _ x).symm)
+  obtain rfl : z = (Y.cell i).faceFaceIso s t x :=
+    Subtype.ext (hz.trans ((Y.cell i).faceFaceIso_apply_coe s t x).symm)
+  exact hY
 
 /-- A **triangulation of an MF-set** `Y`: for each index `i`, a PL triangulation of the cell
 `Y.cell i`, and for each stratum `s` of it an equivalence of the vertices of the triangulation of

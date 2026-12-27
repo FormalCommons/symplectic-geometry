@@ -252,6 +252,11 @@ theorem faceOrderIso_symm_apply_val (τ : Face Y.triangulation.K) :
     ((faceOrderIso f e he).symm τ).val = τ.val.map e.symm.toEmbedding :=
   faceOrderIsoOfMapEq_symm_apply_val _ τ
 
+/-- The order isomorphism of faces given by `e` preserves the number of vertices of a face. -/
+theorem card_faceOrderIso_apply_val (σ : Face X.triangulation.K) :
+    (faceOrderIso f e he σ).val.card = σ.val.card := by
+  rw [faceOrderIso_apply_val, Finset.card_map]
+
 /-- The order isomorphism of faces given by `e` maps a face of the triangulating complex of `X`
 into the subcomplex of `f.idxIso s` exactly when the face lies in the subcomplex of `s`. -/
 theorem faceOrderIso_mem_subcomplex_iff (σ : Face X.triangulation.K) (s : X.Idx) :
