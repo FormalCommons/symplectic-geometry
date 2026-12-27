@@ -2132,9 +2132,9 @@ moving marks below. Below, `x : Floer.ThickenedTrajectory σ p q β h 𝔰 A`
 is the base point, with `Subsingleton (Aut x)`, every chart of `A`
 satisfying `CurveChart.IsGluingChart`, and `x.sobolevL w Φ hf 𝒜 κ r` onto
 modulo the directions `ė` of a subset `A' ⊆ A` (Pardon's `E / E'`); that
-is what `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`,
-planned in `Regular/Sobolev/` of *Floer trajectories*, is to give at a
-point of the regular locus of `A'`.
+is what `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`,
+proved in `Regular/Sobolev/Regularity.lean` of *Floer trajectories*,
+gives at a point of the regular locus of `A'`.
 
 **What is glued, and over which stratum.** The glued trajectories have the
 same type, the same stratum `𝔰` and the same set `A` as `x`: a
