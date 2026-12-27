@@ -119,29 +119,21 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
       ∀ ⦃y : κ → ℕ → OnePoint ℂ⦄,
       (∀ k, ∀ᶠ ν in atTop, g ν (y k ν) = (x ν).domain.flagPointToward (a ν) (b k ν)) →
       ∀ ⦃S : κ → BubbleLevelTree 0⦄ ⦃V : ∀ k, (S k).ι → OnePoint ℂ → M⦄,
-      (∀ k, (S k).IsAttached (V k)) → (∀ k, V k (S k).root ∞ = v k) →
-      (∀ k j, (∀ z z', V k j z = V k j z') → 2 ≤ Nat.card {r // (S k).parent r = Option.some j}) →
-      (∀ k j, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (V k j)) →
-      (∀ k j, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (σ.J L.b₀) (V k j)) →
+      (∀ k, (S k).IsStablePseudoholomorphic (σ.J L.b₀) (V k) (v k)) →
       ∀ ⦃T : BubbleLevelTree 0⦄ ⦃u : T.ι → OnePoint ℂ → M⦄, L.IsBubbleLevelTreeOf T u →
       ∃ φ : ℕ → ℕ, StrictMono φ ∧
         ((∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-          R.IsAttached U ∧ U R.root ∞ = L.w₀ ∞ ∧
-          (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-          (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-          (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (σ.J L.b₀) (U X)) ∧
+          R.IsStablePseudoholomorphic (σ.J L.b₀) U (L.w₀ ∞) ∧
           HasSphereSum.{u} U fun f ↦ ∑ c, f (u c) + ∑ k, ∑ j, f (V k j)) ∨
           HasSphereSum.{u} (Empty.elim : Empty → OnePoint ℂ → M)
             fun f ↦ ∑ c, f (u c) + ∑ k, ∑ j, f (V k j)) := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_children σ
     (γx := γx) (γy := γy) (β := β) he he_inj
-  refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV hVr hVS hVs hVJ
+  refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV
     T u hT ↦ ?_⟩
   obtain ⟨φ, hφ, s, hinf, R, U, hroot, hUs, hUJ, hUA, hstab, -, hTsum⟩ :=
-    H hb hab hg hg' hv L hη hL0 hy hV hVr hVS hVs hVJ hT
+    H hb hab hg hg' hv L hη hL0 hy hV hT
   -- The root sphere of the merged tree takes the value `L.w₀ ∞` at `∞`.
   have hUinf : U R.root ∞ = L.w₀ ∞ := by
     rcases hroot with h | h
@@ -155,7 +147,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
       (y := fun ν ↦ y k (φ ν)) (z := 0) (by rw [invChart_symm_zero]; exact hinf k hk)
       (by simp) (by rwa [map_zero])
     rw [invChart_symm_zero, SphereBubbleTreeLimit.compStrictMono_w₀] at hlim
-    rw [hVr k]
+    rw [(hV k).apply_root_infty]
     refine tendsto_nhds_unique ((hv k).comp hφ.tendsto_atTop) (hlim.congr' ?_)
     filter_upwards [hφ.tendsto_atTop.eventually (hy k)] with ν hν
     simp only [comp_apply]
@@ -176,11 +168,11 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
     let S' : Option {k // k ∉ s} → BubbleLevelTree 0 := fun i ↦ i.elim R fun k ↦ S k
     let V' : ∀ i, (S' i).ι → OnePoint ℂ → M :=
       fun i ↦ @Option.rec _ (fun i ↦ (S' i).ι → OnePoint ℂ → M) U (fun k ↦ V k) i
-    obtain ⟨R', U', ⟨hUA', hroot', hstab'⟩, hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum S'
+    obtain ⟨R', U', hR', hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum S'
       (V := V') (L.w₀ ∞) fun i ↦ by
         cases i with
         | none => exact ⟨hUA, hUinf, hex⟩
-        | some k => exact ⟨hV k, hvinf k k.property, hVS k⟩
+        | some k => exact ⟨(hV k).isAttached, hvinf k k.property, (hV k).two_le_natCard⟩
     have hreg' (X : R'.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧
         IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
           (σ.J L.b₀) (U' X) := by
@@ -188,10 +180,10 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
       · exact hregC _
       · cases i with
         | none => exact ⟨hUs j, hUJ j⟩
-        | some k => exact ⟨hVs k j, hVJ k j⟩
+        | some k => exact ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩
     -- A sum over the spheres of the joined tree splits into the merged tree and the other trees.
-    refine ⟨φ, hφ, .inl ⟨R', U', hUA', hroot', hstab', fun X ↦ (hreg' X).1,
-      fun X ↦ (hreg' X).2, hasSphereSum_iff.2 fun f hf ↦ ?_⟩⟩
+    refine ⟨φ, hφ, .inl ⟨R', U', isStablePseudoholomorphic_iff.2 ⟨hR', hreg'⟩,
+      hasSphereSum_iff.2 fun f hf ↦ ?_⟩⟩
     rw [hsum'.sum_eq f hf, Fintype.sum_option]
     -- `V'` is defined by cases, and reduces to `U` and `V k` on `none` and `some k`.
     change ∑ X, f (U X) + ∑ k : {k // k ∉ s}, ∑ j, f (V k j) = _
@@ -206,16 +198,15 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
       rw [← Finset.sum_add_sum_compl s, ← add_assoc, ← hTsum.sum_eq f hf, hU0.sum_eq f hf,
         zero_add]
     by_cases hne : Nonempty {k // k ∉ s}
-    · obtain ⟨R', U', ⟨hUA', hroot', hstab'⟩, hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum
+    · obtain ⟨R', U', hR', hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum
         (fun k : {k // k ∉ s} ↦ S k) (V := fun k ↦ V k) (L.w₀ ∞)
-        fun k ↦ ⟨hV k, hvinf k k.property, hVS k⟩
+        fun k ↦ ⟨(hV k).isAttached, hvinf k k.property, (hV k).two_le_natCard⟩
       have hreg' (X : R'.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧
           IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
             (σ.J L.b₀) (U' X) := by
         obtain h | ⟨k, j, h⟩ := hUV' X <;> rw [h]
-        exacts [hregC _, ⟨hVs k j, hVJ k j⟩]
-      exact ⟨φ, hφ, .inl ⟨R', U', hUA', hroot', hstab', fun X ↦ (hreg' X).1,
-        fun X ↦ (hreg' X).2,
+        exacts [hregC _, ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩]
+      exact ⟨φ, hφ, .inl ⟨R', U', isStablePseudoholomorphic_iff.2 ⟨hR', hreg'⟩,
         hasSphereSum_iff.2 fun f hf ↦ by
           rw [hasSphereSum_sumElim_iff.1 htot f hf, hsum'.sum_eq f hf,
             hcompl fun k ↦ ∑ j, f (V k j)]⟩⟩

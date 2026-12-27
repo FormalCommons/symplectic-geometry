@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreePseudoholomorphic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.ChildTrees
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Graft
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeContraction
@@ -142,11 +143,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       ∀ ⦃y : κ → ℕ → OnePoint ℂ⦄,
       (∀ k, ∀ᶠ ν in atTop, g ν (y k ν) = (x ν).domain.flagPointToward (a ν) (b k ν)) →
       ∀ ⦃S : κ → BubbleLevelTree 0⦄ ⦃V : ∀ k, (S k).ι → OnePoint ℂ → M⦄,
-      (∀ k, (S k).IsAttached (V k)) → (∀ k, V k (S k).root ∞ = v k) →
-      (∀ k j, (∀ z z', V k j z = V k j z') → 2 ≤ Nat.card {r // (S k).parent r = Option.some j}) →
-      (∀ k j, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (V k j)) →
-      (∀ k j, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-        (σ.J L.b₀) (V k j)) →
+      (∀ k, (S k).IsStablePseudoholomorphic (σ.J L.b₀) (V k) (v k)) →
       ∀ ⦃T : BubbleLevelTree 0⦄ ⦃u : T.ι → OnePoint ℂ → M⦄, L.IsBubbleLevelTreeOf T u →
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ s : Finset κ,
         (∀ k ∉ s, Tendsto (fun ν ↦ y k (φ ν)) atTop (𝓝 ∞)) ∧
@@ -164,7 +161,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees σ
     (γx := γx) (γy := γy) (β := β) he he_inj
-  refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV hVr hVS hVs hVJ
+  refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV
     T u hTu ↦ ?_⟩
   choose SA hSAb _ hSAa _ fA hfA hrA hwA using
     fun z : L.affine.bubblingZ ↦ hTu.exists_affine z.val z.property
@@ -174,7 +171,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
       hstab, ⟨ι, hι, hιr⟩, hsum, hreg⟩ :=
     H hb hab hg hg' hv L hη hL0 T hTu.sphere_root hTu.isAttached hTu.two_le_natCard SA hSAb hSAa fA
-      hfA hrA hwA SB hSBb hSBa fB hfB hrB hwB hTu.w_of_parent_eq_some_root hy hV hVr hVS
+      hfA hrA hwA SB hSBb hSBa fB hfB hrB hwB hTu.w_of_parent_eq_some_root hy
+      fun k ↦ (hV k).toIsStableAttached
   -- The root sphere of the tree with the children placed is `L.w₀`.
   have hW0 : replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
       (fun a : t ↦ V a) (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root = L.w₀ := by
@@ -192,7 +190,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J L.b₀) w)
     (fun m ↦ ⟨contMDiff_const, isPseudoholomorphic_const _ _ m⟩)
     (fun c ↦ ⟨hTu.contMDiff c, hTu.isPseudoholomorphic c⟩)
-    fun k j ↦ ⟨hVs k j, hVJ k j⟩
+    fun k j ↦ ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩
   have hinf' (k : κ) (hk : k ∉ s ∪ t) : Tendsto (fun ν ↦ y k ((φ ∘ ψ) ν)) atTop (𝓝 ∞) :=
     (hinf k (Finset.notMem_union.1 hk).1 (Finset.notMem_union.1 hk).2).comp hψ.tendsto_atTop
   -- The children of `s ∪ t`, as they index the embeddings above.

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Children
 
 /-!
@@ -151,8 +152,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
       ∀ ⦃y : κ → ℕ → OnePoint ℂ⦄,
       (∀ k, ∀ᶠ ν in atTop, g ν (y k ν) = (x ν).domain.flagPointToward (a ν) (b k ν)) →
       ∀ ⦃S : κ → BubbleLevelTree 0⦄ ⦃V : ∀ k, (S k).ι → OnePoint ℂ → M⦄,
-      (∀ k, (S k).IsAttached (V k)) → (∀ k, V k (S k).root ∞ = v k) →
-      (∀ k j, (∀ z z', V k j z = V k j z') → 2 ≤ Nat.card {r // (S k).parent r = Option.some j}) →
+      (∀ k, (S k).IsStableAttached (V k) (v k)) →
       ∃ (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ),
         (∀ n y, Rd T.root n y = equivRealProdCLM (affineChart y)) ∧
         (∀ z i n y, Rd (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y))) ∧
@@ -228,7 +228,10 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_isLevelsAndNecks σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 T u hu huA huS SA hSAb hSAa
-    fA hfA hrA hwA SB hSBb hSBa fB hfB hrB hfBr hTr y hy S V hV hVr hVS ↦ ?_⟩
+    fA hfA hrA hwA SB hSBb hSBa fB hfB hrB hfBr hTr y hy S V hSV ↦ ?_⟩
+  have hV (k : κ) := (hSV k).isAttached
+  have hVr (k : κ) := (hSV k).apply_root_infty
+  have hVS (k : κ) := (hSV k).two_le_natCard
   obtain ⟨Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, φ, hφ, s, t, hD⟩ :=
     H hb hab hg hg' hv L hη hL0 T hu SA hSAb hSAa fA hfA hrA hwA SB hSBb hSBa fB hfB hrB hfBr hTr
       hy

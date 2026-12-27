@@ -129,11 +129,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
       ∃ (T : Fin k → BubbleLevelTree 0) (u : ∀ d, (T d).ι → OnePoint ℂ → M),
       (∀ d, (L d).IsBubbleLevelTreeOf (T d) (u d)) ∧
       ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-          R.IsAttached U ∧ U R.root ∞ = (L a).w₀ ∞ ∧
-          (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-          (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-          (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (σ.J (L a).b₀) (U X)) ∧
+          R.IsStablePseudoholomorphic (σ.J (L a).b₀) U ((L a).w₀ ∞) ∧
           HasSphereSum.{0} U fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∨
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
@@ -158,13 +154,9 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
   | _ a ih =>
   -- The children of `a` that have a tree.
   set P : Fin k → Prop := fun b ↦ ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-    R.IsAttached U ∧ U R.root ∞ = (L b).w₀ ∞ ∧
-    (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-    (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
-    (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (σ.J (L b).b₀) (U X)) ∧
+    R.IsStablePseudoholomorphic (σ.J (L b).b₀) U ((L b).w₀ ∞) ∧
     HasSphereSum.{0} U fun φ ↦ ∑ d with IsAncestor p b d, ∑ c, φ (u d c)
-  choose S V hV hVr hVS hVs hVJ hVφ using
+  choose S V hV hVφ using
     fun b : {b // p b = Option.some a ∧ P b} ↦ b.property.2
   obtain ⟨-, -, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
     (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (fun b ν ↦ hpar b.property.1)
@@ -172,8 +164,8 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     (fun b ν ↦ (hg ν b.val).1)
     (v := fun b ↦ (L b.val).w₀ ∞) (fun b ↦ hL b.val) (L a) (hη a) (hL0 a)
     (y := fun b ν ↦ (g ν a).symm ((x ν).domain.flagPointToward (f ν a) (f ν b.val)))
-    (fun b ↦ .of_forall fun ν ↦ (g ν a).apply_symm_apply _) hV hVr hVS hVs
-    (fun b j ↦ hb₀ b.property.1 ▸ hVJ b j) (hTu a)
+    (fun b ↦ .of_forall fun ν ↦ (g ν a).apply_symm_apply _)
+    (S := S) (V := V) (fun b ↦ hb₀ b.property.1 ▸ hV b) (hTu a)
   -- A sum over the descendants of `a`, child by child, where a child without a tree adds `0`.
   have hsplit {γ : Type} [AddCommMonoid γ] (G : Fin k → γ)
       (hG : ∀ b, p b = Option.some a → ¬P b → ∑ d with IsAncestor p b d, G d = 0) :
@@ -195,8 +187,8 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
       ((ih b hb).resolve_left hPb).eq_zero_of_isEmpty φ hφ]
     congr 1
     exact Finset.sum_congr rfl fun b _ ↦ (hVφ b).sum_eq φ hφ
-  rcases hres with ⟨R, U, hUA, hroot, hstab, hUs, hUJ, hUφ⟩ | hφ0
-  · exact .inl ⟨R, U, hUA, hroot, hstab, hUs, hUJ,
+  rcases hres with ⟨R, U, hRU, hUφ⟩ | hφ0
+  · exact .inl ⟨R, U, hRU,
       hasSphereSum_iff.2 fun φ hφ ↦
         (hUφ.sum_eq φ hφ).trans (hasSphereSum_sumElim_iff.1 hsumφ φ hφ)⟩
   · exact .inr <| hasSphereSum_iff_of_isEmpty.2 fun φ hφ ↦ by
