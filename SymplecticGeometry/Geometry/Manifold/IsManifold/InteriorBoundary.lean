@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.IsManifold.Interior.Connected
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import Mathlib.Topology.Category.TopCat.Basic
 public import Mathlib.Topology.IsLocalHomeomorph
+import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 import SymplecticGeometry.Topology.Homeomorph.Subtype.Univ
 import TauCeti.Geometry.Manifold.Boundary.Basic
@@ -39,9 +40,8 @@ chart of the maximal atlas.
   inclusion of the interior is a homeomorphism.
 * `ModelWithCorners.notMem_of_mem_interior_of_subset_boundary`: a point of the interior of `M`
   does not lie in a subset of the boundary.
-* `ModelWithCorners.notMem_compl_union_boundary`: a point of `K` off the boundary of `M` does not
-  lie in `Kᶜ ∪ ∂M`; `ModelWithCorners.notMem_compl_union_boundary_of_mem_interior` is its form for
-  a point of the interior.
+* `ModelWithCorners.notMem_compl_union_boundary_of_mem_interior`: a point of `K` in the interior
+  of `M` does not lie in `Kᶜ ∪ ∂M`.
 * `ModelWithCorners.interiorOpens`: the interior of `M` as an open subset, for a
   finite-dimensional model, with no smoothness. It is locally compact.
 * `ModelWithCorners.interiorUnionInteriorOpens`: for a finite-dimensional model and a set
@@ -138,15 +138,10 @@ theorem notMem_of_mem_interior_of_subset_boundary {N : Set M} {x : M} (hx : x �
     (hN : N ⊆ I.boundary M) : x ∉ N :=
   fun h ↦ Set.disjoint_left.1 I.disjoint_interior_boundary hx (hN h)
 
-/-- A point of `K` off the boundary of `M` does not lie in `Kᶜ ∪ ∂M`. -/
-theorem notMem_compl_union_boundary {K : Set M} {x : M} (hxK : x ∈ K)
-    (hx : x ∉ I.boundary M) : x ∉ Kᶜ ∪ I.boundary M :=
-  fun h ↦ h.elim (· hxK) hx
-
 /-- A point of `K` in the interior of `M` does not lie in `Kᶜ ∪ ∂M`. -/
 theorem notMem_compl_union_boundary_of_mem_interior {K : Set M} {x : M} (hxK : x ∈ K)
     (hx : x ∈ I.interior M) : x ∉ Kᶜ ∪ I.boundary M :=
-  I.notMem_compl_union_boundary hxK (Set.disjoint_left.1 I.disjoint_interior_boundary hx)
+  Set.notMem_compl_union hxK (Set.disjoint_left.1 I.disjoint_interior_boundary hx)
 
 /-- The interior of a connected `C¹` manifold is connected. -/
 theorem isConnected_interior [IsManifold I n M] [ConnectedSpace M]

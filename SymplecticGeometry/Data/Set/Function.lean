@@ -33,8 +33,9 @@ sequence of maps `f : ℕ → α → β` in which each `f (j + 1)` agrees with `
   into `Tᶜ`.
 * `Set.mapsTo_compl_union_of_preimage_eq`: if `S` and `B` are the preimages of `T` and `B'`, then
   `f` maps `Sᶜ ∪ B` into `Tᶜ ∪ B'`.
-* `Set.apply_notMem_compl_union_of_preimage_eq`: in the same setting, a point of `S` outside `B`
-  is sent outside `Tᶜ ∪ B'`.
+* `Set.notMem_compl_union`: a point of `s` outside `t` is outside `sᶜ ∪ t`.
+* `Set.apply_notMem_compl_union_of_preimage_eq`: in the setting of
+  `Set.mapsTo_compl_union_of_preimage_eq`, a point of `S` outside `B` is sent outside `Tᶜ ∪ B'`.
 
 * `Set.eqOn_of_eqOn_succ`: if the sets `S j` increase, every later map agrees with `f j` on `S j`.
 * `Set.mapsTo_Icc_compl_of_eqOn_succ`: if `f (j + 1)` agrees with `f j` on `(-∞, T j]` and maps
@@ -109,13 +110,18 @@ theorem mapsTo_compl_union_of_preimage_eq {α β : Type*} {f : α → β} {S B :
   rw [← hS, ← hB, ← preimage_compl, ← preimage_union]
   exact mapsTo_preimage _ _
 
+/-- A point of `s` that is not in `t` is not in `sᶜ ∪ t`. -/
+theorem notMem_compl_union {α : Type*} {s t : Set α} {x : α} (hs : x ∈ s) (ht : x ∉ t) :
+    x ∉ sᶜ ∪ t :=
+  fun h ↦ h.elim (· hs) ht
+
 /-- If `S` and `B` are the preimages under `f` of `T` and `B'`, then `f` sends a point of `S`
 outside `B` to a point outside `Tᶜ ∪ B'`. -/
 theorem apply_notMem_compl_union_of_preimage_eq {α β : Type*} {f : α → β} {S B : Set α}
     {T B' : Set β} (hS : f ⁻¹' T = S) (hB : f ⁻¹' B' = B) {x : α} (hxS : x ∈ S) (hxB : x ∉ B) :
     f x ∉ Tᶜ ∪ B' := by
   rw [← mem_preimage, preimage_union, preimage_compl, hS, hB]
-  exact fun hx ↦ hx.elim (· hxS) hxB
+  exact notMem_compl_union hxS hxB
 
 variable {α β : Type*} {f : ℕ → α → β}
 
