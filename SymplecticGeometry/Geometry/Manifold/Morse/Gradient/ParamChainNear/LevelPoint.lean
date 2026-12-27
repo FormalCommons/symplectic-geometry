@@ -326,7 +326,7 @@ theorem tendsto_chainLevelPoints_of_exit
       (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) (𝓝 q₀)
       (𝓝 (negGradientFlow g hf t₁ o)) :=
   ht.tendsto_chainLevelPoints_of_mem_chainOrbits hΦ hcrit he hec hlv
-    (D.orbit_exit_subset_chainOrbits _ j (hq₀ ▸ Flow.mem_orbit _ _ _)) hi.symm
+    (hq₀ ▸ D.negGradientFlow_exit_mem_chainOrbits _ j _) hi.symm
 
 /-- **The level points of a chart of the chains of the ends near a point, against an entrance
 point.** In the setting of
@@ -352,7 +352,7 @@ theorem tendsto_chainLevelPoints_of_entrance
       (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) (𝓝 q₀)
       (𝓝 (negGradientFlow g hf t₁ o)) :=
   ht.tendsto_chainLevelPoints_of_mem_chainOrbits hΦ hcrit he hec hlv
-    (D.orbit_entrance_subset_chainOrbits _ j (hq₀ ▸ Flow.mem_orbit _ _ _)) hi.symm
+    (hq₀ ▸ D.negGradientFlow_entrance_mem_chainOrbits _ j _) hi.symm
 
 end IsGluingTower
 

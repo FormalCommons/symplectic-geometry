@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
 public import SymplecticGeometry.CategoryTheory.Sites.Continuous
+public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.HalfSpaceBoundary
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 
@@ -25,9 +26,9 @@ Write `i : C → T`, `j_T : ∂T → T` and `j_C : ∂C → C` for the inclusion
 the integral orientation line of `F`, and `Hom(Λ, -)` for the twist
 `sheafCompose _ (ihom (ModuleCat.of k Λ))`.
 
-Assume that the restriction of `ν` to `∂T` is a normal coordinate of the slice
-`S = {x : ∂T | ↑x ∈ C}` of `∂T`, with `S` charted on `ker f'` by `chartedSpace`. This file defines
-the morphism of sheaves of `k`-modules on `C`
+The restriction of `ν` to `∂T` is a normal coordinate of the slice `S = {x : ∂T | ↑x ∈ C}` of
+`∂T` (`SymplecticGeometry.IsNormalCoordinate.boundary`), which charts `S` on `ker f'` by
+`chartedSpace`. This file defines the morphism of sheaves of `k`-modules on `C`
 
 `Hom(Λ, i^* (orientationSheaf k T I)) ⟶ (j_C)_* (orientationSheaf k ∂C 𝓘(ℝ, ker f'))`
 
@@ -109,23 +110,20 @@ variable {n : ℕ} (k : Type w) [CommRing k]
   {ν : T → F} {C : Set T}
 
 /-- **The boundary map of `T` carried to the boundary of a slice.** Let `ν : T → F` be a normal
-coordinate of `C ⊆ T`, with `T` and `C` charted on half-space models, and let the restriction
-`hb` of `ν` to `∂T` be a normal coordinate of the slice `S = {x : ∂T | ↑x ∈ C}` of `∂T`, with `S`
-charted on `ker f'`. This is the morphism of sheaves of `k`-modules on `C`, from the pullback of
+coordinate of `C ⊆ T`, with `T` and `C` charted on half-space models; its restriction to `∂T`
+is the normal coordinate `h.boundary` of the slice `S = {x : ∂T | ↑x ∈ C}` of `∂T`, which charts
+`S` on `ker f'`. This is the morphism of sheaves of `k`-modules on `C`, from the pullback of
 `orientationSheaf k T I` twisted by `Hom(k ⊗ o_F, -)` to the pushforward along `∂C → C` of the
 orientation sheaf of `∂C`, made of the twisted pullback of the boundary map
 `orientationSheafBoundaryMap` of `T`, the base change morphism of the square
 `subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp` with the twist moved past the
-pushforward, the pushforward of the slice isomorphism `sliceOrientationSheafIso` of `hb`, and the
-pushforward to `C` of the transport of orientation sheaves along `boundarySliceHomeomorph`
+pushforward, the pushforward of the slice isomorphism `sliceOrientationSheafIso` of
+`h.boundary`, and the pushforward to `C` of the transport of orientation sheaves along
+`boundarySliceHomeomorph`
 (`boundarySliceOrientationSheafMap_def`). -/
 def boundarySliceOrientationSheafMap (hn : Module.finrank ℝ E = n + 1)
     (h : IsNormalCoordinate (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
-      ν C)
-    (hb : IsNormalCoordinate 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-      𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
-      (fun x : (f.halfSpaceModelWithCorners hf).boundary T ↦ ν x)
-      {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}) :
+      ν C) :
     letI := h.chartedSpace
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
@@ -135,7 +133,7 @@ def boundarySliceOrientationSheafMap (hn : Module.finrank ℝ E = n + 1)
         (orientationSheaf k ((f'.halfSpaceModelWithCorners hf').boundary C)
           𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) :=
   letI := h.chartedSpace
-  letI := hb.chartedSpace
+  letI := h.boundary.chartedSpace
   (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).map
         (orientationSheafBoundaryMap k T hf hn)) ≫
@@ -156,7 +154,7 @@ def boundarySliceOrientationSheafMap (hn : Module.finrank ℝ E = n + 1)
         (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
           TopCat.ofHom (ContinuousMap.subtypeVal
             ((f'.halfSpaceModelWithCorners hf').boundary C)))).map
-      (hb.sliceOrientationSheafIso k).hom ≫
+      (h.boundary.sliceOrientationSheafIso k).hom ≫
     (TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k)
         (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap)
         (TopCat.ofHom (ContinuousMap.subtypeVal
@@ -175,14 +173,10 @@ pushforward of `sliceOrientationSheafIso` of the boundary slice, and the pushfor
 the transport along `boundarySliceHomeomorph`. -/
 theorem boundarySliceOrientationSheafMap_def (hn : Module.finrank ℝ E = n + 1)
     (h : IsNormalCoordinate (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
-      ν C)
-    (hb : IsNormalCoordinate 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-      𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
-      (fun x : (f.halfSpaceModelWithCorners hf).boundary T ↦ ν x)
-      {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}) :
-    boundarySliceOrientationSheafMap k hf hn h hb =
+      ν C) :
+    boundarySliceOrientationSheafMap k hf hn h =
       letI := h.chartedSpace
-      letI := hb.chartedSpace
+      letI := h.boundary.chartedSpace
       (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).map
             (orientationSheafBoundaryMap k T hf hn)) ≫
@@ -204,7 +198,7 @@ theorem boundarySliceOrientationSheafMap_def (hn : Module.finrank ℝ E = n + 1)
             (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
               TopCat.ofHom (ContinuousMap.subtypeVal
                 ((f'.halfSpaceModelWithCorners hf').boundary C)))).map
-          (hb.sliceOrientationSheafIso k).hom ≫
+          (h.boundary.sliceOrientationSheafIso k).hom ≫
         (TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k)
             (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap)
             (TopCat.ofHom (ContinuousMap.subtypeVal
