@@ -32,9 +32,9 @@ limit sphere that takes at `∞` the value of the limit of the parent at `q`
 (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_some` and
 `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_none`). So the
 constant maps at that value on the added levels, with the limit spheres of the components on the
-leaves, satisfy the stability condition, the field `isStable` of
-`SymplecticGeometry.Floer.BubblingLimit` at the added levels, and the added levels carry no
-energy.
+leaves, satisfy the stability condition, the clause `isStable` of the field
+`isStablePseudoholomorphic` of `SymplecticGeometry.Floer.BubblingLimit` at the added levels, and
+the added levels carry no energy.
 
 The points of distinct children of one component on it are distinct, and so are the coordinates
 of the attachment points of distinct roots on one cylinder

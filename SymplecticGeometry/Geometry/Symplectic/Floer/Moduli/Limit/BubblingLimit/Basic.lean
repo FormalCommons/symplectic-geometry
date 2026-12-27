@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreePseudoholomorphic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingDomain
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
@@ -38,7 +38,9 @@ it, and the conditions that tie them together:
   level `i` with the coordinate `s` of `p`. A child's sphere takes at `∞` the value of its
   parent's sphere at its bubbling point, the form in which
   `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_infty_eq`
-  gives it, and the sphere of the root takes at `∞` the value of the cylinder map at `p`;
+  gives it, and the sphere of the root takes at `∞` the value of the cylinder map at `p`. These
+  conditions on each tree, with its stability below, are one field, of the predicate
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsStablePseudoholomorphic`;
 * the classes: `β` is the concatenation of the classes of cylinders of the levels
   (`SymplecticGeometry.CylinderClass.ofAsymptotic`) translated by minus the spherical classes of
   all the spheres, as in the field `PreTrajectory.vsub_chain_ofAsymptotic`;
@@ -209,15 +211,13 @@ structure BubblingLimit (σ : JHSimplex ω n)
   tree (x : (i : Fin (k + 1)) × Z i) : BubbleLevelTree 0
   /-- The sphere of a level of a tree. -/
   sphere (x : (i : Fin (k + 1)) × Z i) : (tree x).ι → OnePoint ℂ → M
-  contMDiff_sphere (x : (i : Fin (k + 1)) × Z i) (a : (tree x).ι) :
-    ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (sphere x a)
-  isPseudoholomorphic_sphere (x : (i : Fin (k + 1)) × Z i) (a : (tree x).ι) :
-    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (σ.J ((flowLine x.1).curve x.2.val.1)) (sphere x a)
-  isAttached_sphere (x : (i : Fin (k + 1)) × Z i) : (tree x).IsAttached (sphere x)
-  sphere_root_infty (x : (i : Fin (k + 1)) × Z i) (t : ℝ) :
-    (t : AddCircle (1 : ℝ)) = x.2.val.2 →
-      sphere x (tree x).root ∞ = cylinderMap x.1 (x.2.val.1, t)
+  /-- The spheres of each tree form a stable attached tree of `J_{ℓ i s}`-holomorphic spheres,
+  with `s` the first coordinate of the point of attachment `x`, whose root takes at `∞` the value
+  of the map of the level at `x`, read through `Function.Periodic.lift` in the coordinate `t`. -/
+  isStablePseudoholomorphic (x : (i : Fin (k + 1)) × Z i) :
+    (tree x).IsStablePseudoholomorphic (σ.J ((flowLine x.1).curve x.2.val.1)) (sphere x)
+      (Function.Periodic.lift (f := fun t ↦ cylinderMap x.1 (x.2.val.1, t))
+        (fun t ↦ cylinderMap_add_one x.1 x.2.val.1 t) x.2.val.2)
   vsub_chain_ofAsymptotic :
     (β -ᵥ (CylinderClass.chain (fun j ↦ periodicSolutionLoop (orbit j).2) fun i ↦
         CylinderClass.ofAsymptotic (contMDiff_cylinderMap i).continuous
@@ -225,9 +225,8 @@ structure BubblingLimit (σ : JHSimplex ω n)
           (tendsto_atBot i) (tendsto_atTop i)).cast
         (congrArg (fun o ↦ periodicSolutionLoop o.2) orbit_zero)
         (congrArg (fun o ↦ periodicSolutionLoop o.2) orbit_last)).val =
-      -(∑ x, ∑ a, sphericalClass ⟨sphere x a, (contMDiff_sphere x a).continuous⟩).val
-  /-- Every level of a tree whose sphere is constant has at least two children. -/
-  isStable (x : (i : Fin (k + 1)) × Z i) : (tree x).IsStable (sphere x)
+      -(∑ x, ∑ a, sphericalClass
+        ⟨sphere x a, ((isStablePseudoholomorphic x).contMDiff a).continuous⟩).val
   nonempty_of_cylinderMap_eq (i : Fin (k + 1)) :
     (∀ s s', flowLine i s = flowLine i s') →
       (∀ s s' t, cylinderMap i (s, t) = cylinderMap i (s', t)) → (Z i).Nonempty
@@ -246,6 +245,16 @@ variable {σ : JHSimplex ω n}
 theorem cylinderMap_zero (i : Fin (L.k + 1)) (s : ℝ) :
     L.cylinderMap i (s, 0) = L.cylinderMap i (s, 1) := by
   simpa using (L.cylinderMap_add_one i s 0).symm
+
+/-- **The root sphere of a tree takes at `∞` the value of its level at the point of
+attachment**: for the tree at `x = ⟨i, p⟩` and every real `t` whose class in `ℝ/ℤ` is the
+second coordinate of `p`, the sphere of the root takes at `∞` the value of the map of the level
+`i` at `(s, t)`, with `s` the first coordinate of `p`. -/
+theorem sphere_root_infty (x : (i : Fin (L.k + 1)) × L.Z i) {t : ℝ}
+    (ht : (t : AddCircle (1 : ℝ)) = x.2.val.2) :
+    L.sphere x (L.tree x).root ∞ = L.cylinderMap x.1 (x.2.val.1, t) := by
+  rw [(L.isStablePseudoholomorphic x).apply_root_infty, ← ht]
+  exact Function.Periodic.lift_coe _ t
 
 /-- **The class of the level `i`**: the class of cylinders `CylinderClass.ofAsymptotic` of its map,
 from the loop of `γ i` to the loop of `γ (i + 1)`. -/
@@ -268,7 +277,8 @@ theorem val_vsub_chain_cylinderClass :
     (β -ᵥ (CylinderClass.chain (fun j ↦ periodicSolutionLoop (L.orbit j).2) L.cylinderClass).cast
         (congrArg (fun o ↦ periodicSolutionLoop o.2) L.orbit_zero)
         (congrArg (fun o ↦ periodicSolutionLoop o.2) L.orbit_last)).val =
-      -(∑ x, ∑ a, sphericalClass ⟨L.sphere x a, (L.contMDiff_sphere x a).continuous⟩).val := by
+      -(∑ x, ∑ a, sphericalClass
+        ⟨L.sphere x a, ((L.isStablePseudoholomorphic x).contMDiff a).continuous⟩).val := by
   rw [funext L.cylinderClass_def]
   exact L.vsub_chain_ofAsymptotic
 
@@ -310,7 +320,7 @@ theorem componentEquiv_inr_notMem_range_cylinders (x : (i : Fin (L.k + 1)) × L.
 
 /-- **A level of the tree at `⟨i, p⟩` is attached at the point of coordinates `p`** of the
 cylinder `i`: the cylindrical coordinates of its point of attachment are `p`. So the structure
-`J_{ℓ i s}` of the field `isPseudoholomorphic_sphere`, with `s` the first coordinate of `p`, is
+`J_{ℓ i s}` of the field `isStablePseudoholomorphic`, with `s` the first coordinate of `p`, is
 the one at which `Trajectory` asks the sphere of that component to be pseudoholomorphic. -/
 theorem cylinderCoord_attachmentPoint_componentEquiv_inr (x : (i : Fin (L.k + 1)) × L.Z i)
     (a : (L.tree x).ι) :
@@ -323,12 +333,12 @@ theorem cylinderCoord_attachmentPoint_componentEquiv_inr (x : (i : Fin (L.k + 1)
 
 /-- **The map of the tree of spheres at `x`** on its glued curve: the sphere `L.sphere x a` on
 the component of the level `a`. It is `BubbleLevelTree.lift` of the spheres, which agree at the
-nodes by the field `isAttached_sphere`. -/
+nodes by the field `isStablePseudoholomorphic`. -/
 def treeMap (x : (i : Fin (L.k + 1)) × L.Z i) : GluedCurve (L.tree x).nodeData → M :=
-  (L.tree x).lift (L.sphere x) (L.isAttached_sphere x)
+  (L.tree x).lift (L.sphere x) ((L.isStablePseudoholomorphic x).isAttached)
 
 theorem treeMap_def (x : (i : Fin (L.k + 1)) × L.Z i) :
-    L.treeMap x = (L.tree x).lift (L.sphere x) (L.isAttached_sphere x) :=
+    L.treeMap x = (L.tree x).lift (L.sphere x) ((L.isStablePseudoholomorphic x).isAttached) :=
   (rfl)
 
 /-- **The map of a tree of spheres reads as the sphere of each level.** -/
@@ -340,7 +350,8 @@ theorem treeMap_mk (x : (i : Fin (L.k + 1)) × L.Z i) (a : (L.tree x).ι) (z : O
 /-- **The map of a tree of spheres is continuous.** -/
 theorem continuous_treeMap (x : (i : Fin (L.k + 1)) × L.Z i) : Continuous (L.treeMap x) := by
   rw [treeMap_def]
-  exact BubbleLevelTree.continuous_lift _ _ fun a ↦ (L.contMDiff_sphere x a).continuous
+  exact BubbleLevelTree.continuous_lift _ _ fun a ↦
+    ((L.isStablePseudoholomorphic x).contMDiff a).continuous
 
 /-- The map of the tree at `x = ⟨i, (s, t)⟩` takes at its mark, the point `∞` of the root's
 sphere, the value of the map of the level `i` at `(s, t)`. -/
@@ -350,7 +361,7 @@ theorem treeMap_mk_marking_point_none (x : (i : Fin (L.k + 1)) × L.Z i) {s t : 
       L.cylinderMap x.1 (s, t) := by
   rw [BubbleLevelTree.marking_point_treeCurve, treeMap_mk,
     show s = x.2.val.1 from congrArg Prod.fst hst]
-  exact L.sphere_root_infty x t (congrArg Prod.snd hst)
+  exact L.sphere_root_infty x (congrArg Prod.snd hst)
 
 /-- At the mark of the tree at `x = ⟨i, (s, t)⟩`, the map of the tree takes the value at the point
 `(s, t)` of the cylinder `i` of the map `TrajectoryDomain.cylinderLift` of the maps of the levels
@@ -372,7 +383,7 @@ on the cylinder `i` (`map_cylinderPoint`), and the sphere of the level `a` of th
 the component of that level (`map_spherePoint`). It is glued by
 `TrajectoryDomain.chainAttachTreesLift` from the map `TrajectoryDomain.cylinderLift` of the maps
 of the levels on the chain and the maps `treeMap x` of the trees, which agree at the marks of the
-trees by the field `sphere_root_infty` (`treeMap_mk_marking_point_none_eq_cylinderLift`). -/
+trees by `sphere_root_infty` (`treeMap_mk_marking_point_none_eq_cylinderLift`). -/
 def map : L.domain.punctured → M :=
   TrajectoryDomain.chainAttachTreesLift L.Z (fun x ↦ (L.tree x).treeCurve)
     ((TrajectoryDomain.chain L.k).cylinderLift
@@ -467,7 +478,8 @@ theorem finsum_sphericalClass_map_spherePoint :
     (∑ᶠ (v) (hv : v ∉ range L.domain.cylinders),
         sphericalClass ⟨fun z ↦ L.map (L.domain.spherePoint hv z),
           L.continuous_map.comp (L.domain.continuous_spherePoint hv)⟩) =
-      ∑ x, ∑ a, sphericalClass ⟨L.sphere x a, (L.contMDiff_sphere x a).continuous⟩ := by
+      ∑ x, ∑ a, sphericalClass
+        ⟨L.sphere x a, ((L.isStablePseudoholomorphic x).contMDiff a).continuous⟩ := by
   rw [finsum_notMem_range_cylinders]
   refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun a _ ↦ ?_
   congr 1
@@ -496,7 +508,7 @@ at the punctures. -/
   contMDiff_sphere v hv := by
     obtain ⟨⟨x, a⟩, rfl⟩ := L.exists_componentEquiv_inr_eq hv
     simp_rw [map_spherePoint]
-    exact L.contMDiff_sphere x a
+    exact (L.isStablePseudoholomorphic x).contMDiff a
   tendsto_atBot i t := by
     simp_rw [map_cylinderPoint_cast]
     exact L.tendsto_atBot _ t
@@ -589,7 +601,7 @@ whose spheres are pseudoholomorphic for the structure `J_{ℓ i s}` at their poi
   isPseudoholomorphic_sphere v hv := by
     obtain ⟨⟨x, a⟩, rfl⟩ := L.exists_componentEquiv_inr_eq hv
     rw [curve_flowLine_attachedIndex_componentEquiv_inr]
-    convert L.isPseudoholomorphic_sphere x a using 1
+    convert (L.isStablePseudoholomorphic x).isPseudoholomorphic a using 1
     rw [← L.coe_sphereMap_toPreTrajectory x a]
     -- `sphereMap_apply` is used as a term, as in `coe_sphereMap_toPreTrajectory`
     exact funext fun z ↦ (PreTrajectory.sphereMap_apply L.toPreTrajectory hv z).symm
