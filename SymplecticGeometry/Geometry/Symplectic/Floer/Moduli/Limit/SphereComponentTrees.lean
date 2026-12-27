@@ -280,12 +280,10 @@ theorem exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLev
   · obtain ⟨R, U, hUA, hUr, hUS, hUs, hUJ, hUE, hUφ⟩ := hB hz
     exact ⟨T j z hz, hTs j z hz, hTa j z hz, hTv j z hz, R.recenter 0, U,
       (BubbleLevelTree.isAttached_recenter_iff ..).2 hUA, hUr, hUS, hUs, hUJ, hUE,
-      hasSphereSum_iff.2 fun φ hφ ↦ hUφ φ hφ⟩
-  · refine (hN hz).imp (fun ⟨R, U, hUA, hUr, hUS, hUs, hUJ, hUE, hUφ⟩ ↦
+      hUφ⟩
+  · exact (hN hz).imp_left fun ⟨R, U, hUA, hUr, hUS, hUs, hUJ, hUE, hUφ⟩ ↦
       ⟨R.recenter 0, U, (BubbleLevelTree.isAttached_recenter_iff ..).2 hUA, hUr, hUS, hUs, hUJ,
-        hUE, hasSphereSum_iff.2 fun φ hφ ↦ hUφ φ hφ⟩) fun h a ha hi hs ht ↦ ?_
-    obtain ⟨hD, hφ0⟩ := h a ha hi hs ht
-    exact ⟨hD, hasSphereSum_iff.2 fun φ hφ ↦ by simp [hφ0 φ hφ]⟩
+        hUE, hUφ⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
