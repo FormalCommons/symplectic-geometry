@@ -1858,11 +1858,18 @@ equivariant form for the modified thickenings of
   still among its solutions; the local model of `LocalModel.lean` takes
   them out. See *The index theorem of `Gluing/Linear/`* below.
 - `Gluing/Pregluing.lean`: pregluing of a broken
-  trajectory at its orbits, nodes and flow-line breaks, on a manifold,
-  with the thickening parameters, extending `Floer/Pregluing/`.
+  trajectory at its breaks and bubble nodes, with its flow lines, on a
+  manifold, with the thickening parameters, extending `Floer/Pregluing/`;
+  with `Gluing/Domain.lean`, `Gluing/FlowLine.lean` and
+  `Gluing/ChartPoint.lean` before it.
 - `Gluing/Newton.lean`: the correction to a solution and its uniqueness,
-  extending `TauCeti.SymplecticForm.exists_eventually_exists_mem_range_ae_floer_preglue_add`
-  (`Floer/Gluing.lean`).
+  by Tau Ceti's `TauCeti.exists_mem_range_norm_le_add_add_eq_zero`, of
+  which `TauCeti.SymplecticForm.exists_eventually_exists_mem_range_ae_floer_preglue_add`
+  (`Floer/Gluing.lean`) is the case of two cylinders in a vector space;
+  with `Gluing/Section.lean`, `Gluing/RightInverse.lean` and
+  `Gluing/Quadratic.lean` before it, and `Gluing/Map.lean` and
+  `Gluing/Surjectivity.lean` after it. See *Pregluing and the Newton
+  iteration of `Gluing/`* below.
 - `Gluing/LocalModel.lean`: the statement of the proposition for the
   atlas.
 - `Gluing/Equivariant.lean`: the equivariant proposition (Pardon,
@@ -2082,6 +2089,283 @@ building issue 6:
 3. `Cylinder.lean`. Waits for 1 and 2.
 4. `Basic.lean`. Waits for 3 and for `Sobolev/Fredholm.lean` (#24731).
 
+#### Pregluing and the Newton iteration of `Gluing/`
+
+Building issue 7 glues a regular thickened trajectory at its breaks and at
+its bubble nodes, and corrects the preglued map to a thickened trajectory.
+It follows Pardon's Appendix C [Pardon2016], read in the arXiv source of
+arXiv:1309.2370: the setup (§C.1), the pregluing (§C.3), the based section
+and its linearization (§C.5), the approximate right inverse (§C.7), the
+quadratic estimate (§C.8), the Newton–Picard iteration (§C.9), the gluing
+map (§C.10) and the surjectivity of gluing (§C.11). It differs from him in
+the function spaces (Tau Ceti's `W^{1,r}`, `2 < r < ∞`, in place of his
+`W^{k,2}` with `k ≥ 6`) and, as a consequence, in the treatment of the
+moving marks below. Below, `x : Floer.ThickenedTrajectory σ p q β h 𝔰 A`
+is the base point, with `Subsingleton (Aut x)`, every chart of `A`
+satisfying `CurveChart.IsGluingChart`, and `x.sobolevL w Φ hf 𝒜 κ r` onto
+modulo the directions `ė` of a subset `A' ⊆ A` (Pardon's `E / E'`); that
+is the hypothesis that `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`
+of *Floer trajectories* (`Regular/Sobolev/`) gives at a point of the
+regular locus of `A'`.
+
+**What is glued, and over which stratum.** The glued trajectories have the
+same type, the same stratum `𝔰` and the same set `A` as `x`: a
+trajectory broken at least as `𝔰` may have fewer breaks than `x`, so the
+type `Floer.ThickenedTrajectory σ p q β h 𝔰 A` already holds them, and no
+map between index sets is needed. As in Pardon's
+$\mathbb C^d\times(\mathbb R_{\ge0}^{k-1})^{\le\mathfrak s}$, a break of `x`
+whose capped orbit is a cut pair of `𝔰` is never glued, and the flow lines
+move only inside the face spanned by `𝔰.vertices`.
+
+**The gluing parameters.** `Floer.ThickenedTrajectory.GluingParam x`
+(`Gluing/Domain.lean`), a structure:
+
+- `a j ∈ [0, 1)` at each break `j : Fin x.domain.length` whose orbit is
+  not a cut pair of `𝔰`; `a j = 0` keeps the break, and `a j = e^{-2R}`
+  joins the cylinders `j` and `j + 1` with the shift `R` of Tau Ceti's
+  `TauCeti.Floer.preglue`: the glued cylinder is the cylinder `j`
+  translated by `R` for `s ≤ -1` and the cylinder `j + 1` translated by
+  `-R` for `s ≥ 1`, with no twist in `t` (Pardon's main necks, with his
+  `e^{-6S}` renormalized). These are the coordinates of the breaking
+  half of `[0,∞)^G` in `LocalModel.lean`;
+- `τ v ∈ ℂ` at each bubble node (a node not between consecutive
+  cylinders), small: the plumbing `z z' = τ v` in fixed circular
+  coordinates at the two branches, Möbius coordinates on a sphere and
+  `e^{2π(s + i t)}` recentred at the point of attachment on a cylinder
+  (Pardon's bubble necks). Plumbing two standard spheres, or a sphere
+  into a cylinder, in such coordinates gives again a standard sphere or a
+  cylinder with an explicit coordinate, so the glued domain is again a
+  `Floer.TrajectoryDomain`, with no uniformization;
+- `y`, the positions of the nodes and of the attachment points on the
+  components, in a slice transverse to the automorphisms of the
+  components, as Pardon's family `(j_y, A_y)`;
+- `c`, the coordinates of the faces of the simplex: for each flow line,
+  the barycentric coordinates in `[0, ε)` of the vertices of the face of
+  `𝔰` that its smallest face misses (Pardon's $\bar H^i\to H^i$). These
+  are the face half of `[0,∞)^G`.
+
+The glued domain `Floer.TrajectoryDomain.glue` (`Gluing/Domain.lean`)
+joins consecutive cylinders as `TrajectoryDomain.concat` (`Trajectory/Concat.lean`)
+puts them side by side, but with the neck; points off the necks descend to
+it (`glueIncl`), marks and attachment points included. The glued flow lines
+(`Gluing/FlowLine.lean`) are Pardon's $\ell_{\alpha,w}$, written with
+`SimplexFlowLine.tan_pi_mul_apply_div_two`: the line from the start vertex
+of the line `j` to the end vertex of the line `j + 1` on which
+`tan (π x_k / 2)` is that of the line `j` times $e^{\pi^2R}$ on the
+coordinates that it moves, and that of the line `j + 1` times
+$e^{-\pi^2R}$ on the others, moved off the face by `c`. Near the neck it
+stays near the common vertex, where `σ.J` and the Hamiltonian are those of
+the vertex (`JHSimplex.eventually_J_eq_vertexJ_of_tendsto`), so on the
+neck the equation is the cylindrical one of the vertex.
+
+**The chart points of the glued segments.** A glued thickened trajectory
+needs, for each datum `α`, the point `b α` and the isomorphism `φ α` of
+its glued marked segment onto a fibre of the chart. Pardon takes them from
+the universality of the universal curve (§C.1, on the linear map λ). Of
+`CurveChart.IsGluingChart`, the remarkings (`CurveChart.Remarking`, its
+`base` and `move`) give them when the marks move and the curve stays; the
+gluing coordinates are not used by this building issue. Neither gives them
+when nodes of the segment are smoothed, and a `CurveChart` does not ask
+`classify` to be open. So the building issue needs a further clause of the
+gluing condition, the regluing clause of #28410: near each fibre, the
+curve smoothed at its nodes by `z z' = τ` in fixed coordinates, with its
+marks moved, has a point of the base and an arrow onto its fibre,
+continuous in `τ` and smooth in the marks off the necks, equal to a
+remarking at `τ = 0`. Decision 11 makes such a clause a change of the
+design, with its argument for the universal curves (the cross ratios of
+the smoothed curve are rational in the plumbing coordinates); #28410
+proposes it, and the issue of `Gluing/ChartPoint.lean` waits for it.
+`Gluing/ChartPoint.lean` then gives `b α`, `φ α` and the perturbation
+terms `ThickeningDatum.cylinderPerturbation` and
+`ThickeningDatum.spherePerturbation` on the glued domain, as functions of
+the gluing parameters and of the positions of the marks.
+
+**The preglued map** (`Gluing/Pregluing.lean`).
+`Floer.ThickenedTrajectory.pregluedMap x g`, on the punctured glued
+domain, agrees with `x.u` off the necks.
+
+- On the neck of a break, it is read in one periodic family `κ` of Darboux
+  charts along the orbit of the break, for both cylinders: the data of
+  `Floer.IsLoopChartAtTop` for the cylinder `j` and of
+  `Floer.IsLoopChartAtBot` for the cylinder `j + 1`, with the same `κ`
+  (`Floer.exists_loopChart_floer_of_tendsto_orbit_atTop` takes `κ` as
+  given; its version at `-∞` is stated if it is still missing, and
+  `Floer.exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`
+  gives the decay). In the chart the orbit is `0`, so the map is
+  `κ (t, TauCeti.Floer.preglue 0 v_j v_{j+1} R (s, t))`. In the chart the
+  equation is a Floer equation in `F`
+  (`Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff_of_hasFDerivAt`), the
+  perturbation terms vanish near the ends
+  (`ThickenedTrajectory.eventually_forall_cylinderPerturbation_eq_zero_atTop`),
+  and the error is Tau Ceti's: `O(e^{-κ R})`
+  (`TauCeti.SymplecticForm.exists_eventually_norm_floerOperator_preglue_le_of_eqOn`),
+  and in `Lᵖ` (`exists_eventually_eLpNorm_floerOperator_preglue_le_of_floerOperator_eq_zero`).
+  This replaces Pardon's exponential map on the main necks by Tau Ceti's
+  linear pregluing in the chart.
+- On the neck of a bubble node, Pardon's flattening: in the extended chart
+  at the value of `x.u` at the node, the map times a cut-off on each
+  circular end, constant in the middle of the neck. Tau Ceti has no
+  pregluing at a node of spheres; the error estimate is Pardon's §C.6.
+
+The flow lines are the glued ones, the vectors `e α` are those of `x`.
+The preglued object is not a thickened trajectory: it solves no equation,
+and its divisors meet it near, not at, the descended marks. The theorem
+of the file is the error estimate,
+`Floer.ThickenedTrajectory.tendsto_norm_pregluingError`: the weighted
+`Lᵖ` norm of the left sides of `cylinderOperatorOfTerms_eq_zero` and
+`sphereOperatorOfTerms_eq_zero` at the preglued map tends to `0` as the
+gluing parameters tend to `0`.
+
+**The based section** (`Gluing/Section.lean`). The corrections are
+`exp_{u_g} ξ`, for Tau Ceti's exponential map
+`TauCeti.Manifold.riemannianExp` of a smooth metric
+(`TauCeti.nonempty_contMDiffRiemannianMetric`), smooth near the zero
+section (`TauCeti.Manifold.isOpen_setOfPred_mem_expDomain`,
+`TauCeti.Manifold.contMDiffOn_riemannianExp_tangentBundle`), as
+`exists_contMDiff_tangentBundle_curves` (`VectorBundle/Tangent/CurveFamily.lean`)
+already uses it. Since `t ↦ exp (t • ξ)` leaves `u` with velocity `ξ`
+(`TauCeti.Manifold.curveVelocity_riemannianExp_smul_zero`), it is a
+`Floer.ThickenedTrajectory.Variation` when `u` is a thickened trajectory,
+and the derivative of the section at `0` is `sobolevL` at `g = 0`. The
+values are carried back to `u_g` by the frames: the glued frames of the
+cylinders, which on a neck are `d κ_t` after the unitary loop frame of the
+chart, the same on both sides, and the bundle atlases on the spheres. The
+domain is the glued `sobolevDomain`, with the glued admissible weight
+(on a neck, `κ'` is `δ` on the side of the cylinder `j` and `-δ` on the
+other, as Pardon's weights on the necks), so that on each cylinder the
+weighted coefficient field is Tau Ceti's `TauCeti.gluedCoeff` of the two
+weighted coefficient fields `CylinderFrame.weightedCoeff`.
+
+The moving marks: in `W^{1,r}` the map is continuous, not `C¹`, so the
+points where it meets the divisors are not differentiable functions of
+`ξ`, which Pardon's `x^i(ξ)` needs (his `k ≥ 6`). The section therefore
+takes the displacements `μ` of the marks as finitely many unknowns and
+moves them by a family `ψ_μ` of diffeomorphisms of the glued domain,
+supported in small discs around the marks off the necks and smooth in
+`μ`: the unknown is `v = exp_{u_g} ξ`, the equation is that of
+`v ∘ ψ_μ⁻¹`, read on `v` with the complex structure and the Floer data
+pulled back by `ψ_μ` (coefficients smooth in `μ`), and the transversality
+is the equation `v (x_k) ∈` divisor at the fixed points `x_k`, a
+continuous function of `ξ` by point evaluation (`2 < r`). This is
+Pardon's device of the family `j_y` applied to the marks. The derivative
+in `μ`, solved with the derivative of the divisor equation by
+`Floer.IsTransverseAt.normalEquiv`, is `markCorrection`; so the derivative
+of the augmented section at `g = 0` is onto exactly when `sobolevL` is,
+with kernels identified (`Floer.ThickenedTrajectory.surjective_gluingSectionDeriv_iff`).
+
+**The uniform right inverse** (`Gluing/RightInverse.lean`).
+`Floer.ThickenedTrajectory.exists_rightInverse_gluingSectionDeriv`: for
+small gluing parameters the derivative `D_g` of the section at `0` has a
+right inverse `Q_g` with `‖Q_g‖ ≤ C`, `C` independent of `g`, whose range
+is the kernel of a fixed projection `L_g` onto the glued kernel, as
+Pardon's §C.7 asks (`im Q = ker L`). On a break it is Tau Ceti's linear
+gluing of Fredholm pieces,
+`TauCeti.CylinderSobolev.exists_forall_ge_exists_rightInverse_coprod_jetOperator_gluedCoeff_of_isFredholm`,
+applied to the weighted coefficient fields, with the sphere components,
+the node conditions, the finite-rank terms and the directions `ċ`, `ė`,
+`μ` as stabilizers, then a Neumann series for the difference between
+`D_g` and the glued operator, as in Tau Ceti's
+`TauCeti.SymplecticForm.eventually_exists_rightInverse_floerSobolevOperator_preglue_of_eventually_eq`.
+Tau Ceti's theorems are on `W^{1,2}`; the change of exponent is that of
+`Gluing/Linear/Exponent.lean`, which the building issue generalizes from
+one cylinder to the stabilized operator if needed. At a bubble node the
+neck is a long cylinder in the circular coordinates, and the same linear
+gluing applies to the Cauchy–Riemann operators read there; Tau Ceti has
+no such statement for spheres, and the file adapts the cylinder one,
+crediting it.
+
+**The quadratic estimate** (`Gluing/Quadratic.lean`).
+`Floer.ThickenedTrajectory.exists_norm_gluingRemainder_sub_le`: the
+remainder `N_g ζ = S_g ζ - S_g 0 - D_g ζ` satisfies
+`‖N_g ζ₁ - N_g ζ₂‖ ≤ (L / 2) (‖ζ₁‖ + ‖ζ₂‖) ‖ζ₁ - ζ₂‖` on a ball of radius
+independent of `g`, the hypothesis of Tau Ceti's
+`TauCeti.exists_mem_range_norm_le_add_add_eq_zero`. On the cylinders, in
+the frames, it is Tau Ceti's
+`TauCeti.SymplecticForm.exists_pos_forall_norm_floerRemainder_sub_le`
+(`Floer/QuadraticEstimate.lean`) for the data read in the charts, with the
+bound on `∂ₜ u_g` uniform in `g` that
+`TauCeti.SymplecticForm.exists_forall_norm_fderiv_preglue_apply_le` gives on
+the necks; on the spheres the same pointwise argument for the
+Cauchy–Riemann section, which Tau Ceti does not state.
+
+**The correction and its uniqueness** (`Gluing/Newton.lean`). For `κ` in
+the kernel `K` of the derivative at `g = 0`, let `κ_g` be its pregluing
+(`Floer.ThickenedTrajectory.kernelPreglue`), cut off on the necks as
+Pardon's $\kappa_\alpha$. The theorem, Pardon's Newton–Picard proposition (§C.9) in our
+spaces:
+
+`Floer.ThickenedTrajectory.existsUnique_gluingCorrection`: there are a
+neighbourhood `𝒰` of `0` in the gluing parameters, a neighbourhood `𝒱`
+of `0` in `K` and `c > 0` such that for `g ∈ 𝒰` and `κ ∈ 𝒱` there is
+exactly one `ζ ∈ κ_g + LinearMap.range Q_g` with `‖ζ‖ ≤ c` and
+`S_g ζ = 0`.
+
+It is Tau Ceti's `TauCeti.exists_norm_sub_le_add_add_eq_zero_and_sub_apply_eq`
+and `TauCeti.eq_of_add_add_eq_zero` (`Analysis/Normed/Operator/QuadraticCorrection/Basic.lean`)
+for the residual `S_g κ_g`, which tends to `0` by the error estimate and
+the quadratic estimate; continuity of `ζ` in `(g, κ)` is
+`TauCeti.exists_continuous_forall_add_add_eq_zero` of the same file, given
+the continuity of `S_g` and `Q_g` in `g` after the identification of the
+spaces for nearby `g` (Pardon's maps $f_i$, §C.10). Tau Ceti's
+`TauCeti.SymplecticForm.exists_eventually_exists_mem_range_ae_floer_preglue_add`
+is the case of two cylinders in a vector space; it is not applied, since
+it is stated for one cylinder of maps into `V` with an unweighted
+operator. The library's `existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt`
+is not used either: it asks the derivative to be bounded below, and `D_g`
+has the kernel `K`.
+
+`Floer.ThickenedTrajectory.glue x g κ : Floer.ThickenedTrajectory σ p q β h 𝔰 A`
+is `exp_{u_g} ζ` with the vectors `e α` moved by the `ė` of `ζ`, the
+marks moved by `μ` and the chart points of `Gluing/ChartPoint.lean`; the
+equations hold by `S_g ζ = 0` and elliptic regularity (the solution is
+smooth: Tau Ceti's `Floer/Sobolev/Regularity.lean` read in the charts).
+
+**The gluing map and its converse.** `Gluing/Map.lean`: the class of
+`x.glue g κ` lies in `regLocus` of `A'` (as in §C.10:
+`Q_g` is an approximate right inverse there), `x.glue 0 0` is isomorphic
+to `x`, and `(g, κ) ↦ ⟦x.glue g κ⟧` is continuous into `thickenedModuli`
+with its Gromov topology (`Thickening/GromovTopology.lean`; as Pardon's
+continuity of gluing in §C.10). `Gluing/Surjectivity.lean`:
+`Floer.ThickenedTrajectory.eventually_exists_glue_iso`: every class near
+`⟦x⟧` is the class of some `x.glue g κ` (Pardon's §C.11), from the neck
+estimate of `Floer.IsLoopChartAtTop` and Tau Ceti's
+`Floer/Pregluing/APriori.lean` and `Floer/Pregluing/Surjectivity.lean`
+(`exists_pos_eventually_norm_sub_add_norm_fderiv_sub_smulRight_le_of_neck`,
+`exists_pos_forall_eventually_exists_rightInverse_ae_eq_jet_sub_preglue`),
+read in the charts, and the uniqueness of `existsUnique_gluingCorrection`.
+Injectivity is not stated here: `K` contains the translations of the
+cylinders and the reparametrizations of the unstable spheres, which give
+isomorphic trajectories, and `LocalModel.lean` restricts `κ` to a slice
+(Pardon's points `p_i`, `p'_i` with the submanifolds `D`, `H`) and proves
+the map injective there, with the local model
+$[0,\infty)^G\times\mathbb R^N$. What `LocalModel.lean` uses from issue 7
+is exactly: `GluingParam`, `glue`, `existsUnique_gluingCorrection`, the
+three statements of `Gluing/Map.lean` and
+`eventually_exists_glue_iso`.
+
+The building issues of issue 7, in order; each waits for building issue
+6 (`Gluing/Linear/`), and each may be split again when it is opened:
+
+1. `Gluing/Domain.lean`: `GluingParam`, `TrajectoryDomain.glue`,
+   `glueIncl`. Waits for nothing more.
+2. `Gluing/FlowLine.lean`: the glued flow lines and the vertex data on
+   the necks. Waits for nothing more.
+3. `Gluing/ChartPoint.lean`: the chart points, isomorphisms and
+   perturbation terms of the glued segments. Waits for 1 and for
+   #28410.
+4. `Gluing/Pregluing.lean`: the preglued map and
+   `tendsto_norm_pregluingError`. Waits for 1, 2 and 3.
+5. `Gluing/Section.lean`: the based section, the mark displacements and
+   `surjective_gluingSectionDeriv_iff`. Waits for 4.
+6. `Gluing/RightInverse.lean`: the uniform right inverse. Waits for 5;
+   split again, breaks and bubble nodes.
+7. `Gluing/Quadratic.lean`: the uniform quadratic estimate. Waits for 5.
+8. `Gluing/Newton.lean`: `kernelPreglue`,
+   `existsUnique_gluingCorrection`, `glue`. Waits for 6 and 7.
+9. `Gluing/Map.lean`: regularity and continuity of the gluing map.
+   Waits for 8.
+10. `Gluing/Surjectivity.lean`: `eventually_exists_glue_iso`. Waits for 8.
+
 ### `Geometry/Symplectic/Floer/Cohomology/Orientation.lean`
 
 Decision 3. The isomorphism of the orientation sheaf of the regular locus
@@ -2300,7 +2584,7 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | see its section |
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
 | 6 | Linear theory of the gluing | `Gluing/Linear/` | P73 `Trajectory/` | 600 |
-| 7 | Pregluing and the Newton iteration | `Gluing/Pregluing.lean`, `Gluing/Newton.lean` | 6 | 900 |
+| 7 | Pregluing and the Newton iteration (split) | `Gluing/`, from `Domain.lean` to `Surjectivity.lean` | 6, the regluing clause of #28410 | see its section |
 | 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas.lean`, P72 `StableMap/GluingChart.lean` | 500 |
 | 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8, P72 `StableMap/GluingChart.lean` | 500 |
 | 10 | Coherent orientations | `Cohomology/Orientation.lean` | 6, 9, P70 `Orientation.lean` | 600 |
