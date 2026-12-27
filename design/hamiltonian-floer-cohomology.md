@@ -1719,29 +1719,16 @@ of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
   of the path `dysonSeriesLeft` of the limit loop `Φ.limitLoopAtTop` at
   $+\infty$ minus that of the limit loop at $-\infty$ is
   $\operatorname{gr}(\bar a_i)-\operatorname{gr}(\bar a_i+\beta_i)$.
-  The route: on the cylinder cut at $|s|=R'$, where the frame is unitary
-  at both ends, Tau Ceti's
-  `TauCeti.SmoothTwoForm.two_mul_cylinderClutchingNumber_add_frameConleyZehnderIndex_sub_eq_sub`
-  (`Geometry/Symplectic/Manifold/ConleyZehnder/RelativeChern.lean`) says
-  that the difference of the indices read in the end frames of a frame
-  complex linear over the whole cylinder is the difference read in any
-  unitary end frames plus twice the relative Chern number. For the end
-  frames of the two cappings (the frame of the reference loop carried
-  over $\bar a_i$, and over $\bar a_i+\beta_i$, as in `grading`) the
-  relative Chern number vanishes, since the second is the first carried
-  across the cylinder
-  (`TauCeti.IsSmoothCylinder.exists_unitary_isCylinderFrame`,
-  `Manifold/ConleyZehnder/Torus.lean`), and the indices read in them are
-  those of the gradings. These Tau Ceti lemmas take one structure on `M`,
-  compatible with `ω`, while `Φ` is complex linear for the structure of
-  the flow line, which depends on the point of the cylinder and is only
-  tame between the ends. So the issue first deforms these structures,
-  fixed at the ends of the cut cylinder, to compatible ones (tame
-  structures retract onto compatible ones), carrying `Φ` along, and then
-  to one structure; if that step is long, it is split off. The limit
-  loops have return maps conjugate to those of the orbits (the API of
-  `Sobolev/Frame/Basic.lean`), so for $R'$ large the indices at the cut
-  ends are those of the limit loops; the sign is that of *Signs* above.
+  The route: the cylinder closed up by its orbits,
+  `x.cylinderHomotopy i`, carries the symplectic frame `Φ.homotopyFrame e`
+  (`Sobolev/Frame/Homotopy.lean`), which is the limit frames at the ends, so
+  `LoopCappedOrbit.grading_sub_grading_of_homotopy` gives the gradings as
+  rounded indices of the orbits in the limit frames; these are the indices
+  of the limit loops
+  (`CylinderFrame.conleyZehnderIndex_eq_frameConleyZehnderIndex_limitFrameAtBot`,
+  `…AtTop`), integers since the limit loops are nondegenerate
+  (`TauCeti.SymplecticForm.exists_int_conleyZehnderIndex_eq_of_one`); the
+  sign is that of *Signs* above.
 - `Cylinder.lean`: `Floer.ThickenedTrajectory.CylinderFrame.index_jetOperator_frameCoeff`:
   for an admissible weight and `2 < r < ∞`, the index of the weighted
   operator of the cylinder `i` on `W1p F r` is
