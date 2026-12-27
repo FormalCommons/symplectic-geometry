@@ -57,6 +57,16 @@ tent functions. Adding an annulus to the family pinches the map once more on it
 spherical class. It is `c i` on the middle circle of the annulus `i`, which is what
 `SymplecticGeometry.sphericalClass_eq_sphereCutOuterFinset_add_sum` needs.
 
+## Closeness in a metric
+
+When `X` is compact and locally equiconnected, closeness can be measured instead by a metric
+read through a continuous injective map `e : X → F`: by
+`TauCeti.LocallyEquiconnectedSpace.exists_isEquiconnecting_of_dist_lt`, `X` has an
+equiconnecting map whose domain `W` contains the pairs of points with `ε`-close images under `e`,
+for some `ε > 0`, as in `TauCeti.LocallyEquiconnectedSpace.exists_pos_homotopicRel_of_dist_lt`.
+The results above for this `W` then give the same conclusions under the hypothesis
+`dist (e (w y)) (e c) < ε`, with one `ε` for all maps `w`, points and annuli.
+
 ## Main definitions
 
 * `SymplecticGeometry.annulusBump z ρ₁ ρ₂`: the tent function of the annulus, as a continuous map
@@ -80,6 +90,10 @@ spherical class. It is `c i` on the middle circle of the annulus `i`, which is w
   `SymplecticGeometry.spherePinchFinset_apply_infty` and
   `SymplecticGeometry.spherePinchFinset_apply_coe_of_mem_sphere`, and
   `SymplecticGeometry.sphericalClass_spherePinchFinset`: the same for a finite family of annuli.
+* `SymplecticGeometry.exists_pos_sphericalClass_eq_zero_of_dist_lt`,
+  `SymplecticGeometry.exists_pos_pinch_of_dist_lt` and
+  `SymplecticGeometry.exists_pos_pinchFinset_of_dist_lt`: the forms of these results with
+  closeness in a metric, on a compact locally equiconnected space.
 
 ## References
 
@@ -351,6 +365,83 @@ theorem sphericalClass_eq_zero_of_isEquiconnecting {X : Type} [TopologicalSpace 
   (sphericalClass_eq_of_homotopic
     (h.homotopicRel (g := ContinuousMap.const (OnePoint ℂ) c) hw).homotopic).trans
     (sphericalClass_const c)
+
+/-! ### Closeness in a metric -/
+
+
+section Metric
+
+variable {F : Type*} [CompactSpace X] [TauCeti.LocallyEquiconnectedSpace X] [MetricSpace F]
+  {e : X → F}
+
+/-- **A sphere that stays metrically near one point has spherical class `0`.** Let `X` be a
+compact locally equiconnected space and `e : X → F` a continuous injective map into a metric
+space. There is `ε > 0` such that every map `w` from the Riemann sphere to `X` with
+`dist (e (w p)) (e c) < ε` for every `p` has spherical class `0`. -/
+theorem exists_pos_sphericalClass_eq_zero_of_dist_lt {X : Type} [TopologicalSpace X]
+    [CompactSpace X] [TauCeti.LocallyEquiconnectedSpace X] {e : X → F} (he : Continuous e)
+    (he' : Function.Injective e) :
+    ∃ ε > 0, ∀ (w : C(OnePoint ℂ, X)) (c : X), (∀ p, dist (e (w p)) (e c) < ε) →
+      sphericalClass w = 0 := by
+  obtain ⟨W, l, h, ε, hε, hεW⟩ :=
+    TauCeti.LocallyEquiconnectedSpace.exists_isEquiconnecting_of_dist_lt he he'
+  exact ⟨ε, hε, fun w c hw => sphericalClass_eq_zero_of_isEquiconnecting h fun p => hεW _ _ (hw p)⟩
+
+/-- **Pinching a sphere on an annulus where it stays metrically near a point.** Let `X` be a
+compact locally equiconnected space and `e : X → F` a continuous injective map into a metric
+space. There is `ε > 0` with the following property. If `w : C(OnePoint E, X)` and `c : X` have
+`dist (e (w y)) (e c) < ε` on the closed annulus `ρ₁ ≤ ‖y - z‖ ≤ ρ₂`, then there is a map `w'`
+homotopic to `w` that agrees with `w` off the open annulus and at `∞`, and, for `ρ₁ < ρ₂`, is `c`
+on the middle circle `‖y - z‖ = (ρ₁ + ρ₂) / 2`. It is `SymplecticGeometry.spherePinch` for an
+equiconnecting map of `X` whose domain contains the `ε`-close pairs. For `E = ℂ`, the map `w'`
+has the spherical class of `w` (`SymplecticGeometry.sphericalClass_eq_of_homotopic`). -/
+theorem exists_pos_pinch_of_dist_lt (he : Continuous e) (he' : Function.Injective e) :
+    ∃ ε > 0, ∀ (w : C(OnePoint E, X)) (z : E) (ρ₁ ρ₂ : ℝ) (c : X),
+      (∀ y : E, ρ₁ ≤ ‖y - z‖ → ‖y - z‖ ≤ ρ₂ → dist (e (w y)) (e c) < ε) →
+      ∃ w' : C(OnePoint E, X), (∀ y : E, ‖y - z‖ ≤ ρ₁ ∨ ρ₂ ≤ ‖y - z‖ → w' y = w y) ∧
+        w' ∞ = w ∞ ∧ (ρ₁ < ρ₂ → ∀ y ∈ sphere z ((ρ₁ + ρ₂) / 2), w' y = c) ∧
+        w'.Homotopic w := by
+  obtain ⟨W, l, h, ε, hε, hεW⟩ :=
+    TauCeti.LocallyEquiconnectedSpace.exists_isEquiconnecting_of_dist_lt he he'
+  refine ⟨ε, hε, fun w z ρ₁ ρ₂ c hw => ?_⟩
+  have hw' : ∀ y : E, ρ₁ ≤ ‖y - z‖ → ‖y - z‖ ≤ ρ₂ → (w y, c) ∈ W :=
+    fun y hy₁ hy₂ => hεW _ _ (hw y hy₁ hy₂)
+  exact ⟨spherePinch h w z ρ₁ ρ₂ c hw', fun _ => spherePinch_apply_coe_of_le_or_le h w hw',
+    spherePinch_apply_infty h w hw', fun hρ _ => spherePinch_apply_coe_of_mem_sphere h w hw' hρ,
+    spherePinch_homotopic h w hw'⟩
+
+/-- **Pinching a sphere on finitely many annuli where it stays metrically near points.** Let `X`
+be a compact locally equiconnected space and `e : X → F` a continuous injective map into a metric
+space. There is `ε > 0` with the following property. Let `w : C(OnePoint E, X)`, and let the
+annuli `ρ₁ i ≤ ‖y - z i‖ ≤ ρ₂ i`, `i ∈ s`, have pairwise disjoint closed balls
+`closedBall (z i) (ρ₂ i)`, with `dist (e (w y)) (e (c i)) < ε` on the annulus `i`. Then there is
+a map `w'` homotopic to `w` that agrees with `w` off the open annuli and at `∞`, and, for
+`ρ₁ i < ρ₂ i`, is `c i` on the middle circle of the annulus `i`. It is
+`SymplecticGeometry.spherePinchFinset` for an equiconnecting map of `X` whose domain contains the
+`ε`-close pairs. For `E = ℂ`, the map `w'` has the spherical class of `w`
+(`SymplecticGeometry.sphericalClass_eq_of_homotopic`). -/
+theorem exists_pos_pinchFinset_of_dist_lt {ι : Type*} (he : Continuous e)
+    (he' : Function.Injective e) :
+    ∃ ε > 0, ∀ (w : C(OnePoint E, X)) (z : ι → E) (ρ₁ ρ₂ : ι → ℝ) (c : ι → X) (s : Finset ι),
+      (∀ i ∈ s, ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → dist (e (w y)) (e (c i)) < ε) →
+      (s : Set ι).PairwiseDisjoint (fun i => closedBall (z i) (ρ₂ i)) →
+      ∃ w' : C(OnePoint E, X),
+        (∀ y : E, (∀ i ∈ s, ‖y - z i‖ ≤ ρ₁ i ∨ ρ₂ i ≤ ‖y - z i‖) → w' y = w y) ∧
+        w' ∞ = w ∞ ∧
+        (∀ i ∈ s, ρ₁ i < ρ₂ i → ∀ y ∈ sphere (z i) ((ρ₁ i + ρ₂ i) / 2), w' y = c i) ∧
+        w'.Homotopic w := by
+  obtain ⟨W, l, h, ε, hε, hεW⟩ :=
+    TauCeti.LocallyEquiconnectedSpace.exists_isEquiconnecting_of_dist_lt he he'
+  refine ⟨ε, hε, fun w z ρ₁ ρ₂ c s hw hd => ?_⟩
+  have hw' : ∀ i ∈ s, ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W :=
+    fun i hi y hy₁ hy₂ => hεW _ _ (hw i hi y hy₁ hy₂)
+  exact ⟨spherePinchFinset h w z ρ₁ ρ₂ c s hw' hd,
+    fun _ => spherePinchFinset_apply_coe_of_le_or_le h w hw' hd,
+    spherePinchFinset_apply_infty h w hw' hd,
+    fun _ hi hρ _ => spherePinchFinset_apply_coe_of_mem_sphere h w hw' hd hi hρ,
+    spherePinchFinset_homotopic h w hw' hd⟩
+
+end Metric
 
 end SymplecticGeometry
 
