@@ -36,16 +36,9 @@ Both composites `(D, D ∖ L) ⟶ (Kᶜ ∪ B, Kᶜ)` agree, so the claim follow
 
 ## Main results
 
-* `TauCeti.CollarModel.isCompact_segments`: `L × [0, 1 / 2]` is compact when `L` is.
+* `TauCeti.IsCollar.isCompact_image_segments`: `K` is compact when `L` is.
 * `TauCeti.IsCollar.isIso_singularHomologyMap_ofSubsetInnerPairMap_compl_image_segments`: the
   inclusion `(B, B ∖ K) ⟶ (Kᶜ ∪ B, Kᶜ)` induces isomorphisms on singular homology.
-
-## Implementation notes
-
-The proof of `TauCeti.CollarModel.isCompact_segments` adapts that of Tau Ceti's private
-`TauCeti.CollarModel.isCompact_segment` (copied into
-`SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/Boundary/FundamentalClass.lean`) from
-a point to a compact set.
 
 ## References
 
@@ -64,25 +57,9 @@ universe w v u
 
 namespace TauCeti
 
-namespace CollarModel
-
-/-- The set `L × [0, 1 / 2]` of `B × [0, 1)` is compact when `L` is. -/
-lemma isCompact_segments {B : Type w} [TopologicalSpace B] {L : Set B} (hL : IsCompact L) :
-    IsCompact (segments L) := by
-  have hI : IsCompact (Iic half) := by
-    rw [IsEmbedding.subtypeVal.isCompact_iff, Set.image_subtype_val_Ico_Iic half]
-    exact isCompact_Icc (α := ℝ)
-  have hs : segments L = L ×ˢ Iic half := by
-    ext q
-    simp [← Subtype.coe_le_coe, coe_half]
-  rw [hs]
-  exact hL.prod hI
-
-end CollarModel
-
 namespace IsCollar
 
-open CollarModel (lower segments isCompact_segments)
+open CollarModel (lower segments isCompact_segments mem_lower_iff)
 
 variable {X : Type w} [TopologicalSpace X] {B D : Set X} {c : D × Ico (0 : ℝ) 1 → X}
   (hc : IsCollar (Subtype.val : D → X) c) (hcB : ∀ q, c q ∈ B → (q.2 : ℝ) = 0) {L : Set D}
@@ -94,6 +71,10 @@ lemma coe_mem_image_segments_iff (m : D) : (m : X) ∈ c '' segments L ↔ m ∈
   rw [← hc.apply_zero m, hc.isOpenEmbedding.injective.mem_set_image,
     CollarModel.mem_segments_iff]
   exact ⟨And.left, fun h ↦ ⟨h, by norm_num⟩⟩
+
+/-- The image `c (L × [0, 1 / 2])` is compact when `L` is. -/
+lemma isCompact_image_segments (hL : IsCompact L) : IsCompact (c '' segments L) :=
+  (isCompact_segments hL).image hc.isOpenEmbedding.continuous
 
 include hcB
 
@@ -111,12 +92,12 @@ omit [TopologicalSpace X] hc in
 private lemma mem_image_lower_of_mem_image_segments {x : X} (hxB : x ∈ B)
     (hxK : x ∈ c '' segments L) : x ∈ c '' lower D := by
   obtain ⟨q, -, rfl⟩ := hxK
-  exact mem_image_of_mem c (show (q.2 : ℝ) < 1 / 2 by rw [hcB q hxB]; norm_num)
+  exact mem_image_of_mem c (mem_lower_iff.2 (by rw [hcB q hxB]; norm_num))
 
-/-- The points of `B` in the lower half `c (D × [0, 1 / 2))` lie in `D`. -/
-lemma mem_range_of_mem_image_lower {x : X} (hxB : x ∈ B) (hxU : x ∈ c '' lower D) :
+/-- The points of `B` in the range of `c` lie in `D`. -/
+lemma mem_range_val_of_mem_range {x : X} (hxB : x ∈ B) (hxU : x ∈ range c) :
     x ∈ range (Subtype.val : D → X) := by
-  obtain ⟨q, -, rfl⟩ := hxU
+  obtain ⟨q, rfl⟩ := hxU
   exact hc.apply_mem_range_iff.2 (hcB q hxB)
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
@@ -134,8 +115,7 @@ private lemma isIso_singularHomologyMap_lowerOutsideImagePair_inclusion [T2Space
       (subset_union_left : (c '' segments L)ᶜ ⊆ (c '' segments L)ᶜ ∪ B)
       (ContinuousMap.inclusion hsub)
       fun _ (hx : _ ∈ c '' lower D ∩ (c '' segments L)ᶜ) ↦ inter_subset_right hx) R k) := by
-  have hK : IsClosed (c '' segments L) :=
-    ((isCompact_segments hL).image hc.isOpenEmbedding.continuous).isClosed
+  have hK : IsClosed (c '' segments L) := (hc.isCompact_image_segments hL).isClosed
   refine TopPair.isIso_singularHomologyMap_of_open_cover R _
     (by rw [TopPair.ofInclusionMap_fst]; exact IsEmbedding.inclusion hsub) ?_
     (fun b : Bool ↦ bif b then Subtype.val ⁻¹' collarPart c (1 / 2)
@@ -164,7 +144,8 @@ private lemma isIso_singularHomologyMap_lowerOutsideImagePair_inclusion [T2Space
       refine Or.inr fun (x : ↥((c '' segments L)ᶜ ∪ B)) hx ↦ ?_
       have hxU : (x : X) ∈ c '' lower D := mem_collarPart_iff.1 hx
       refine ⟨⟨x, hxU, ?_⟩, TopPair.ofInclusionMap_fst_apply _ _ _⟩
-      exact x.property.imp id fun hxB ↦ hc.mem_range_of_mem_image_lower hcB hxB hxU
+      exact x.property.imp id fun hxB ↦
+        hc.mem_range_val_of_mem_range hcB hxB (mem_range_of_mem_image _ _ hxU)
 
 omit hcB in
 /-- The inclusion of `(D, D ∖ L)` into `(B, B ∖ K)`, for `K = c (L × [0, 1 / 2])`, is an excision
@@ -175,8 +156,7 @@ private lemma isIso_singularHomologyMap_ofSubsetMap_inclusion [T2Space X]
     (hLK : MapsTo (TopCat.ofHom (ContinuousMap.inclusion hDB) : TopCat.of D ⟶ TopCat.of B)
       (Lᶜ : Set D) (((↑) : B → X) ⁻¹' (c '' segments L))ᶜ) (k : ℕ) :
     IsIso (TopPair.singularHomologyMap (TopPair.ofSubsetMap _ hLK) R k) := by
-  have hK : IsClosed (c '' segments L) :=
-    ((isCompact_segments hL).image hc.isOpenEmbedding.continuous).isClosed
+  have hK : IsClosed (c '' segments L) := (hc.isCompact_image_segments hL).isClosed
   refine TopPair.isIso_singularHomologyMap_of_open_cover R _
     (by rw [TopPair.ofSubsetMap_fst]; exact IsEmbedding.inclusion hDB) ?_
     (fun b : Bool ↦ bif b then interior (Subtype.val ⁻¹' D)
