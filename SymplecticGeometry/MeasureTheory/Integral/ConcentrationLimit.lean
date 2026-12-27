@@ -12,6 +12,7 @@ public import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 public import Mathlib.Topology.MetricSpace.Basic
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 import SymplecticGeometry.MeasureTheory.Integral.Bochner.UniformLimit
+import SymplecticGeometry.MeasureTheory.Measure.BubblingSet
 import SymplecticGeometry.MeasureTheory.Measure.Prod
 import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 import TauCeti.Topology.MetricSpace.SeparatedBalls
@@ -33,7 +34,7 @@ the limit after bubbling at finitely many points.
 
 For functions on `ℝ × ℝ` of period one in the second variable, such as the energy densities of
 maps on the cylinder `ℝ × S¹` lifted to the strip, the same holds over a rectangle
-`[-R, R] × [0, 1]` of the strip that contains the points of concentration in its interior in `s`,
+`[a₁, a₂] × [0, 1]` of the strip that contains the points of concentration in its interior in `s`,
 with the convergence given off the translates of `Z` by `{0} × ℤ`
 (`MeasureTheory.tendsto_setIntegral_Icc_prod_Icc_of_periodic`). No sign of the functions is
 needed.
@@ -48,12 +49,17 @@ uniform, so the integrals converge there
 (`TendstoLocallyUniformlyOn.tendsto_setIntegral_of_subset_isCompact`). On each ball the masses
 give the limit. Points have measure zero, so the punctures cost nothing.
 
-For the periodic version, points of `Z` may lie on the edge `t = 0` of the strip, where the lemma
-above does not apply. So first choose a height `b ∈ (0, 1)` that no point of `Z` has, and work
-on the open window `U = (-R, R) × (b - 1, b)`. Each point of `Z` has exactly one translate by
-`{0} × ℤ` in `U`, none on its boundary, and the ball integrals at that translate are those at the
+The periodic version adapts the proof of Tau Ceti's
+`TauCeti.exists_strictMono_tendsto_setIntegral_ball_and_setIntegral_add_sum_le_of_periodic`, which
+bounds the energy of nonnegative densities on a band `ℝ × (a, a + 1)` the same way. Points of `Z`
+may lie on the edge `t = 0` of the strip, where the lemma above does not apply. So work on an
+open window `U = (a₁, a₂) × (a, a + 1)` with `a ∈ (-1, 0)` that holds exactly one translate by
+`{0} × ℤ` of each point of `Z`, and in which the translates of `Z` are these points
+(`TauCeti.exists_Ioo_translate_of_subset_strip`, copied from Tau Ceti into
+`SymplecticGeometry/MeasureTheory/Measure/BubblingSet.lean`). No translate lies on the edges
+`t = a` and `t = a + 1` of the closure of `U`. The ball integrals at a translate are those at the
 point (Tau Ceti's `TauCeti.setIntegral_ball_add_of_periodic`). By periodicity, the integrals and
-the integrability over `U` are those over `[-R, R] × [0, 1)`
+the integrability over `U` are those over `[a₁, a₂] × [0, 1)`
 (`TauCeti.setIntegral_prod_Ico_eq_of_periodic`, `TauCeti.integrableOn_prod_Ico_iff_of_periodic`),
 since the boundaries of these rectangles have measure zero.
 
@@ -171,108 +177,99 @@ private lemma eventually_tendsto_setIntegral_ball_sub_one_of_periodic {f : ι �
     hball (hfper k) ε
   simpa only [hpunct, hball hgper, hballf] using hε
 
+/-- A step of `tendsto_setIntegral_Icc_prod_Icc_of_periodic`: for a function `h` of period one in
+the second variable, integrability on `[a₁, a₂] × [0, 1)` gives integrability on the open window
+`(a₁, a₂) × (a, a + 1)`, and both this window and `[a₁, a₂] × [0, 1]` carry the integral of `h`
+over `[a₁, a₂] × [0, 1)`. -/
+private lemma integrableOn_Ioo_prod_Ioo_and_setIntegral_eq_of_periodic {h : ℝ × ℝ → E}
+    {a₁ a₂ : ℝ} (hper : ∀ s t, h (s, t + 1) = h (s, t)) (a : ℝ) :
+    (IntegrableOn h (Icc a₁ a₂ ×ˢ Ico 0 1) → IntegrableOn h (Ioo a₁ a₂ ×ˢ Ioo a (a + 1))) ∧
+      ∫ y in Ioo a₁ a₂ ×ˢ Ioo a (a + 1), h y = ∫ y in Icc a₁ a₂ ×ˢ Ico 0 1, h y ∧
+      ∫ y in Icc a₁ a₂ ×ˢ Icc 0 1, h y = ∫ y in Icc a₁ a₂ ×ˢ Ico 0 1, h y := by
+  -- The boundaries of the rectangles are null.
+  have hUW : Ioo a₁ a₂ ×ˢ Ioo a (a + 1) =ᵐ[volume.prod volume] Icc a₁ a₂ ×ˢ Ico a (a + 1) :=
+    Measure.set_prod_ae_eq Ioo_ae_eq_Icc Ioo_ae_eq_Ico
+  rw [Measure.volume_eq_prod]
+  refine ⟨fun hh ↦
+    ((TauCeti.integrableOn_prod_Ico_iff_of_periodic one_pos hper a).2 hh).congr_set_ae hUW, ?_,
+    setIntegral_congr_set <|
+      Measure.set_prod_ae_eq (Ioo_ae_eq_Icc.symm.trans Ioo_ae_eq_Icc) Ico_ae_eq_Icc.symm⟩
+  rw [setIntegral_congr_set hUW]
+  exact TauCeti.setIntegral_prod_Ico_eq_of_periodic one_pos measurableSet_Icc hper a
+
 /-- **Concentration limits over a rectangle of the strip, for functions of period one in `t`.**
 Let `f k` and `g` be functions on `ℝ × ℝ` of period one in the second variable, and let `Z` be a
-finite subset of `(-R, R) × [0, 1)`. Let `f k` (eventually) and `g` be integrable on
-`[-R, R] × [0, 1)`, and let `f k` converge to `g`
+finite subset of `(a₁, a₂) × [0, 1)`. Let `f k` (eventually) and `g` be integrable on
+`[a₁, a₂] × [0, 1)`, and let `f k` converge to `g`
 locally uniformly off the translates of `Z` by `{0} × ℤ`, that is, on the points `y` with
 `(y.1, Int.fract y.2) ∉ Z`. If every point `z` of `Z` carries a mass `m z`, in that for every
 small `ε > 0` the integrals of `f k` over `ball z ε` converge to `m z` plus the integral of `g`
-over `ball z ε \ {z}`, then the integrals of `f k` over `[-R, R] × [0, 1]` converge to the
-integral of `g` over `[-R, R] × [0, 1)` plus the sum of the masses. -/
+over `ball z ε \ {z}`, then the integrals of `f k` over `[a₁, a₂] × [0, 1]` converge to the
+integral of `g` over `[a₁, a₂] × [0, 1)` plus the sum of the masses. -/
 theorem tendsto_setIntegral_Icc_prod_Icc_of_periodic {f : ι → ℝ × ℝ → E} {g m : ℝ × ℝ → E}
-    {Z : Finset (ℝ × ℝ)} {R : ℝ} (hfper : ∀ k s t, f k (s, t + 1) = f k (s, t))
-    (hgper : ∀ s t, g (s, t + 1) = g (s, t)) (hZ : (Z : Set (ℝ × ℝ)) ⊆ Ioo (-R) R ×ˢ Ico 0 1)
-    (hf : ∀ᶠ k in l, IntegrableOn (f k) (Icc (-R) R ×ˢ Ico 0 1))
-    (hg : IntegrableOn g (Icc (-R) R ×ˢ Ico 0 1))
+    {Z : Finset (ℝ × ℝ)} {a₁ a₂ : ℝ} (hfper : ∀ k s t, f k (s, t + 1) = f k (s, t))
+    (hgper : ∀ s t, g (s, t + 1) = g (s, t)) (hZ : (Z : Set (ℝ × ℝ)) ⊆ Ioo a₁ a₂ ×ˢ Ico 0 1)
+    (hf : ∀ᶠ k in l, IntegrableOn (f k) (Icc a₁ a₂ ×ˢ Ico 0 1))
+    (hg : IntegrableOn g (Icc a₁ a₂ ×ˢ Ico 0 1))
     (hlim : TendstoLocallyUniformlyOn f g l {y | (y.1, Int.fract y.2) ∉ Z})
     (hm : ∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε, f k y) l
       (𝓝 (m z + ∫ y in ball z ε \ {z}, g y))) :
-    Tendsto (fun k ↦ ∫ y in Icc (-R) R ×ˢ Icc 0 1, f k y) l
-      (𝓝 ((∫ y in Icc (-R) R ×ˢ Ico 0 1, g y) + ∑ z ∈ Z, m z)) := by
-  -- A height `b ∈ (0, 1)` that no point of `Z` has: the window `(b - 1, b)` in `t` has no point
-  -- of a translate of `Z` on its boundary.
-  obtain ⟨b, hb, hbZ⟩ := (Ioo_infinite (zero_lt_one' ℝ)).exists_notMem_finset (Z.image Prod.snd)
-  have hbZ' : ∀ z ∈ Z, z.2 ≠ b := fun z hz h ↦ hbZ (Finset.mem_image.2 ⟨z, hz, h⟩)
-  set U : Set (ℝ × ℝ) := Ioo (-R) R ×ˢ Ioo (b - 1) b
-  have hUW : U =ᵐ[volume.prod volume] Icc (-R) R ×ˢ Ico (b - 1) (b - 1 + 1) := by
-    rw [sub_add_cancel]
-    exact Measure.set_prod_ae_eq Ioo_ae_eq_Icc Ioo_ae_eq_Ico
-  -- Over the window, integrals and integrability are those over one period.
-  have hwin {h : ℝ × ℝ → E} (hper : ∀ s t, h (s, t + 1) = h (s, t)) :
-      ∫ y in U, h y = ∫ y in Icc (-R) R ×ˢ Ico 0 1, h y := by
-    rw [Measure.volume_eq_prod, setIntegral_congr_set hUW]
-    exact TauCeti.setIntegral_prod_Ico_eq_of_periodic one_pos measurableSet_Icc hper _
-  have hwinI {h : ℝ × ℝ → E} (hper : ∀ s t, h (s, t + 1) = h (s, t))
-      (hh : IntegrableOn h (Icc (-R) R ×ˢ Ico 0 1)) : IntegrableOn h U := by
-    rw [Measure.volume_eq_prod] at hh ⊢
-    exact ((TauCeti.integrableOn_prod_Ico_iff_of_periodic one_pos hper _).2 hh).congr_set_ae hUW
-  -- Each point of `Z` has exactly one translate in the window.
-  let sh : ℝ × ℝ → ℝ × ℝ := fun z ↦ if z.2 < b then z else (z.1, z.2 - 1)
-  let unsh : ℝ × ℝ → ℝ × ℝ := fun y ↦ if y.2 < 0 then (y.1, y.2 + 1) else y
-  have hshU : ∀ z ∈ Z, sh z ∈ U := fun z hz ↦ by
-    obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hZ hz
-    obtain ⟨hb0, hb1⟩ := hb
-    by_cases hzb : z.2 < b
-    · simp only [sh, hzb, ↓reduceIte]
-      exact ⟨⟨h1, h2⟩, by linarith, hzb⟩
-    · simp only [sh, hzb, ↓reduceIte]
-      have := lt_of_le_of_ne (not_lt.1 hzb) (hbZ' z hz).symm
-      exact ⟨⟨h1, h2⟩, show b - 1 < z.2 - 1 by linarith, show z.2 - 1 < b by linarith⟩
-  have hunsh : ∀ z ∈ Z, unsh (sh z) = z := fun z hz ↦ by
-    have h3 := (hZ hz).2.1
-    by_cases hzb : z.2 < b
-    · simp [sh, unsh, hzb, not_lt.2 h3]
-    · have : z.2 - 1 < 0 := by linarith [(hZ hz).2.2]
-      simp [sh, unsh, hzb, this]
-  set Z' := Z.image sh
-  have hclU : closure U ⊆ Icc (-R) R ×ˢ Icc (b - 1) b :=
+    Tendsto (fun k ↦ ∫ y in Icc a₁ a₂ ×ˢ Icc 0 1, f k y) l
+      (𝓝 ((∫ y in Icc a₁ a₂ ×ˢ Ico 0 1, g y) + ∑ z ∈ Z, m z)) := by
+  -- Work on an open window `U = (a₁, a₂) × (a, a + 1)` that holds one translate `τ z` of every
+  -- point of `Z`, and whose translates of `Z` are the points `τ z`.
+  obtain ⟨a, ⟨ha₁, ha₂⟩, τ, hτΩ, hτinj, hτ, hτZ⟩ :=
+    TauCeti.exists_Ioo_translate_of_subset_strip (hZ.trans (prod_mono (subset_univ _) le_rfl))
+  set U : Set (ℝ × ℝ) := Ioo a₁ a₂ ×ˢ Ioo a (a + 1)
+  have hwin {h : ℝ × ℝ → E} (hper : ∀ s t, h (s, t + 1) = h (s, t)) :=
+    integrableOn_Ioo_prod_Ioo_and_setIntegral_eq_of_periodic (a₁ := a₁) (a₂ := a₂) hper a
+  have hτU : ∀ z ∈ Z, τ z ∈ U := fun z hz ↦ by
+    refine ⟨?_, (hτΩ z hz).2⟩
+    rcases hτ z hz with h | h <;> rw [h]
+    exacts [(hZ hz).1, (hZ hz).1]
+  have hinv : ∀ z ∈ Z, invFunOn τ Z (τ z) = z := fun _ hz ↦ hτinj.leftInvOn_invFunOn hz
+  have hclU : closure U ⊆ Icc a₁ a₂ ×ˢ Icc a (a + 1) :=
     closure_minimal (prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self)
       (isClosed_Icc.prod isClosed_Icc)
-  -- Off the translates of `Z`, the closure of the window avoids `Z'`.
-  have hlim' : TendstoLocallyUniformlyOn f g l (closure U \ ↑Z') := by
+  -- No point of `Z` has height `a + 1`, since its translate would miss the window; so the edges
+  -- `t = a` and `t = a + 1` of the closure of `U` hold no translate of `Z`.
+  have hZa : ∀ z ∈ Z, z.2 ≠ a + 1 := fun z hz hza ↦ by
+    obtain ⟨h₁, h₂⟩ := (hτΩ z hz).2
+    rcases hτ z hz with h | h <;> simp only [h, hza] at h₁ h₂ <;> linarith
+  have hlim' : TendstoLocallyUniformlyOn f g l (closure U \ ↑(Z.image τ)) := by
     refine hlim.mono fun y ⟨hyU, hyZ'⟩ hyZ ↦ hyZ' ?_
-    obtain ⟨-, hy1, hy2⟩ := hclU hyU
-    obtain ⟨hb0, hb1⟩ := hb
-    refine Finset.mem_image.2 ⟨_, hyZ, ?_⟩
-    rcases le_or_gt 0 y.2 with h0 | h0
-    · have hfr : Int.fract y.2 = y.2 := Int.fract_eq_self.2 ⟨h0, by linarith⟩
-      have hlt : y.2 < b := lt_of_le_of_ne hy2 fun h ↦ hbZ' _ hyZ (by rw [hfr, h])
-      simp [sh, hfr, hlt]
-    · have hfr : Int.fract y.2 = y.2 + 1 := by
-        rw [← Int.fract_add_one, Int.fract_eq_self.2 ⟨by linarith, by linarith⟩]
-      have : ¬ y.2 + 1 < b := by linarith
-      simp [sh, hfr, this]
-  have hm' : ∀ z ∈ Z', z ∈ U → ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε, f k y) l
-      (𝓝 ((m ∘ unsh) z + ∫ y in ball z ε \ {z}, g y)) := by
-    intro z' hz' _
+    obtain ⟨-, hy₁, hy₂⟩ := hclU hyU
+    rw [Finset.coe_image]
+    refine hτZ y ⟨mem_univ _, lt_of_le_of_ne hy₁ fun h ↦ hZa _ hyZ ?_,
+      lt_of_le_of_ne hy₂ fun h ↦ hZa _ hyZ ?_⟩ hyZ <;> dsimp only
+    · rw [← h, ← Int.fract_add_one, Int.fract_eq_self.2 ⟨by linarith, by linarith⟩]
+    · rw [h, Int.fract_eq_self.2 ⟨by linarith, by linarith⟩]
+  -- The masses are carried to the translates.
+  have hm' : ∀ z ∈ Z.image τ, z ∈ U → ∀ᶠ ε in 𝓝[>] 0, Tendsto
+      (fun k ↦ ∫ y in ball z ε, f k y) l
+      (𝓝 ((m ∘ invFunOn τ Z) z + ∫ y in ball z ε \ {z}, g y)) := by
+    intro _ hz' _
     obtain ⟨z, hz, rfl⟩ := Finset.mem_image.1 hz'
-    rw [comp_apply, hunsh z hz]
-    by_cases hzb : z.2 < b
-    · simpa only [sh, hzb, ↓reduceIte] using hm z hz
-    · simpa only [sh, hzb, ↓reduceIte] using
-        eventually_tendsto_setIntegral_ball_sub_one_of_periodic hfper hgper (hm z hz)
+    rw [comp_apply, hinv z hz]
+    rcases hτ z hz with h | h <;> rw [h]
+    · exact hm z hz
+    · rw [← sub_eq_add_neg]
+      exact eventually_tendsto_setIntegral_ball_sub_one_of_periodic hfper hgper (hm z hz)
   have key := tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset (μ := volume)
     (isOpen_Ioo.prod isOpen_Ioo)
     ((isCompact_Icc.prod isCompact_Icc).of_isClosed_subset isClosed_closure hclU)
-    (fun z hz _ ↦ by obtain ⟨w, hw, rfl⟩ := Finset.mem_image.1 hz; exact hshU w hw)
-    (hf.mono fun k hk ↦ hwinI (hfper k) hk)
-    (hwinI hgper hg) hlim' hm'
-  have hfil [DecidablePred (· ∈ U)] : Z'.filter (· ∈ U) = Z' :=
+    (fun z hz _ ↦ by obtain ⟨w, hw, rfl⟩ := Finset.mem_image.1 hz; exact hτU w hw)
+    (hf.mono fun k hk ↦ (hwin (hfper k)).1 hk) ((hwin hgper).1 hg) hlim' hm'
+  have hfil [DecidablePred (· ∈ U)] : (Z.image τ).filter (· ∈ U) = Z.image τ :=
     Finset.filter_true_of_mem fun z hz ↦ by
       obtain ⟨w, hw, rfl⟩ := Finset.mem_image.1 hz
-      exact hshU w hw
-  rw [@hfil fun _ ↦ Classical.propDecidable _, Finset.sum_image fun x hx y hy h ↦ by
-    rw [← hunsh x hx, ← hunsh y hy, h]] at key
-  have hsum : ∑ z ∈ Z, (m ∘ unsh) (sh z) = ∑ z ∈ Z, m z :=
-    Finset.sum_congr rfl fun z hz ↦ by rw [comp_apply, hunsh z hz]
-  have hIcc : Icc (-R) R ×ˢ Icc (0 : ℝ) 1 =ᵐ[volume] Icc (-R) R ×ˢ Ico 0 1 := by
-    rw [Measure.volume_eq_prod]
-    exact Measure.set_prod_ae_eq (Ioo_ae_eq_Icc.symm.trans Ioo_ae_eq_Icc) Ico_ae_eq_Icc.symm
-  rw [hwin hgper, hsum] at key
+      exact hτU w hw
+  have hsum : ∑ z ∈ Z, (m ∘ invFunOn τ Z) (τ z) = ∑ z ∈ Z, m z :=
+    Finset.sum_congr rfl fun z hz ↦ by rw [comp_apply, hinv z hz]
+  rw [@hfil fun _ ↦ Classical.propDecidable _, Finset.sum_image fun x hx y hy h ↦ hτinj hx hy h,
+    hsum, (hwin hgper).2.1] at key
   refine key.congr' (Eventually.of_forall fun k ↦ ?_)
-  rw [hwin (hfper k)]
-  exact (setIntegral_congr_set hIcc).symm
+  exact (hwin (hfper k)).2.1.trans (hwin (hfper k)).2.2.symm
 
 end MeasureTheory
 
