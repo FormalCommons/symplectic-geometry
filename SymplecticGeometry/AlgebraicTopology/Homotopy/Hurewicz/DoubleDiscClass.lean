@@ -192,13 +192,6 @@ private theorem doubledDisc_discInv {z : ℂ} {r : ℝ} (hr : 0 < r) {F F' : ℂ
 
 /-! ### The class -/
 
-/-- The inclusion `ℂ → OnePoint ℂ`, in the form that
-`cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass` states. -/
-private abbrev coeMap : C(ℂ, OnePoint ℂ) := ⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩
-
-private theorem coeMap_apply (p : ℂ) : coeMap p = (p : OnePoint ℂ) :=
-  (rfl)
-
 /-- The main computation, for the extensions `F F'` of the two squares to `ℂ`. -/
 private theorem cubePairHomologyClass_eq_neg_aux {c c' : SingularCube X 2} {z : ℂ} {r : ℝ}
     (hr : 0 < r) (hD : closedBall z r ⊆ openSquare)
@@ -224,14 +217,14 @@ private theorem cubePairHomologyClass_eq_neg_aux {c c' : SingularCube X 2} {z : 
     not_le.1 fun h' ↦ complexUnitSquare_ne_of_mem_boundary
       (mem_of_subset_of_mem hD (mem_closedBall.2 h')) hw rfl
   -- Both squares are deformed off the disc, along the segment to the inverse point.
-  let H : ContinuousMap.Homotopy c (v.comp (coeMap.comp sq)) :=
+  let H : ContinuousMap.Homotopy c (v.comp ((coeContinuousMap ℂ).comp sq)) :=
     glueHomotopy hr hF hF' hFF' (fun w ↦ by
         rw [glue_zero]
         split_ifs with hw
         · exact hsq w
         · rw [← hoff _ (not_le.1 hw), hsq])
-      fun w ↦ by rw [glue_one, ContinuousMap.comp_apply, ContinuousMap.comp_apply, coeMap_apply,
-        doubledDisc_coe]
+      fun w ↦ by rw [glue_one, ContinuousMap.comp_apply, ContinuousMap.comp_apply,
+        coeContinuousMap_apply, doubledDisc_coe]
   let H' : ContinuousMap.Homotopy c' (v.comp ((discInv z hr).comp sq)) :=
     glueHomotopy hr hF' hF' (eqOn_refl F' _) (fun w ↦ by rw [glue_zero, ite_self, hsq'])
       fun w ↦ by rw [glue_one, ContinuousMap.comp_apply, ContinuousMap.comp_apply,
@@ -239,10 +232,10 @@ private theorem cubePairHomologyClass_eq_neg_aux {c c' : SingularCube X 2} {z : 
   have hbdry : ∀ t, EqOn (H.curry t) (H'.curry t) (Cube.boundary (Fin 2)) := fun t w hw ↦ by
     simp only [H, H', glueHomotopy_curry]
     rw [glue_of_lt z _ _ t (hbd w hw), glue_of_lt z _ _ t (hbd w hw)]
-  have hβ : EqOn (coeMap.comp sq) ((discInv z hr).comp sq) (Cube.boundary (Fin 2)) :=
-    fun w hw ↦ by
-      rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, coeMap_apply, discInv_apply,
-        ite_eq_right (hbd w hw).not_ge]
+  have hβ : EqOn ((coeContinuousMap ℂ).comp sq) ((discInv z hr).comp sq)
+      (Cube.boundary (Fin 2)) := fun w hw ↦ by
+    rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, coeContinuousMap_apply, discInv_apply,
+      ite_eq_right (hbd w hw).not_ge]
   have hβz : (z : OnePoint ℂ) ∉ range ((discInv z hr).comp sq) := by
     rintro ⟨w, hw⟩
     rw [ContinuousMap.comp_apply] at hw
