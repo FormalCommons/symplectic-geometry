@@ -15,7 +15,9 @@ Basic API for Tau Ceti's Serre graph `TauCeti.NodalGluing.serreGraph d` of flag-
 that Tau Ceti's file `TauCeti/AlgebraicGeometry/Curves/NodalGluing/SerreGraph.lean` does not
 have yet: the target of a half-edge (`TauCeti.NodalGluing.serreGraph_tgt`), beside Tau Ceti's
 `TauCeti.NodalGluing.serreGraph_src`; the node of the reverse of a half-edge
-(`TauCeti.NodalGluing.serreGraph_rev_fst`), and the fact that two half-edges over the same node
+(`TauCeti.NodalGluing.serreGraph_rev_fst`); the component of the special point of a
+branch as the source of its half-edge (`TauCeti.NodalGluing.Marking.fst_specialPoint_inl`);
+and the fact that two half-edges over the same node
 are equal or reverses of each other (`TauCeti.NodalGluing.serreGraph_eq_or_eq_rev_of_fst_eq`); the
 two ends of a half-edge `(f, b)` as the components
 `d.fst f` and `d.snd f` of its node (`TauCeti.NodalGluing.serreGraph_src_false` and its three
@@ -44,6 +46,11 @@ theorem serreGraph_tgt (p : Flag × Bool) : (serreGraph d).tgt p = (flagPoint d 
 @[simp]
 theorem serreGraph_rev_fst (e : (serreGraph d).E) : ((serreGraph d).rev e).1 = e.1 :=
   (rfl)
+
+/-- The special point of a branch `e` lies on the source of `e` in the Serre graph. -/
+theorem Marking.fst_specialPoint_inl {L : Type*} (m : Marking d L) (e : (serreGraph d).E) :
+    (m.specialPoint (.inl e)).1 = (serreGraph d).src e :=
+  (congrArg Sigma.fst (m.specialPoint_inl e)).trans (serreGraph_src e).symm
 
 /-- Two half-edges of the Serre graph over the same node are equal or reverses of each other. -/
 theorem serreGraph_eq_or_eq_rev_of_fst_eq {e e' : (serreGraph d).E} (h : e.1 = e'.1) :

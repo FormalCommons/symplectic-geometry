@@ -190,9 +190,7 @@ theorem exists_transitionMatrix_mulVec_eq_smul (h : C.NeckDiscs x t r)
     · exact he.not_crosses_rev (he.isBetween_tgt.crosses_of_crosses_right he₁)
   have hsrc : (C.marking.specialPoint (.inl e₁)).1 =
       (C.marking.specialPoint (.inl ((serreGraph C.data).rev e))).1 :=
-    (congrArg Sigma.fst (C.marking.specialPoint_inl _)).trans ((serreGraph_src e₁).symm.trans
-      (hs₁.trans ((SerreGraph.src_rev _ e).symm.trans ((serreGraph_src _).trans
-        (congrArg Sigma.fst (C.marking.specialPoint_inl _).symm)))))
+    by rw [Marking.fst_specialPoint_inl, Marking.fst_specialPoint_inl, SerreGraph.src_rev, hs₁]
   have hyz : r e.1 ≤ ‖y - x (.inl ((serreGraph C.data).rev e))‖ := by
     have hmem : y ∈ closedBall (x (.inl e₁)) (r e₁.1) := by
       rw [mem_closedBall, dist_eq_norm]
@@ -224,8 +222,7 @@ theorem exists_transitionMatrix_mulVec_eq_smul_of_specialPoint (h : C.NeckDiscs 
   refine h.exists_transitionMatrix_mulVec_eq_smul he he' ?_
   have hq : (C.marking.specialPoint p).1 =
       (C.marking.specialPoint (.inl ((serreGraph C.data).rev e'))).1 := by
-    exact hp.trans (((SerreGraph.src_rev _ e').symm.trans (serreGraph_src _)).trans
-      (congrArg Sigma.fst (C.marking.specialPoint_inl _).symm))
+    rw [Marking.fst_specialPoint_inl, SerreGraph.src_rev, hp]
   have := h.lt_norm_sub hq hpe
   rw [serreGraph_rev_fst] at this
   exact this.le

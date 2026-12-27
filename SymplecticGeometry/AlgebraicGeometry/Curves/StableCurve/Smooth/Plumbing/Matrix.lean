@@ -491,9 +491,8 @@ theorem exists_markVector_eq_smul_pointToward {M : (serreGraph C.data).E → Mat
   -- coordinates are independent.
   have hne : (Matrix.of ![y q, y (.inl ((serreGraph C.data).rev e))]).det ≠ 0 := by
     refine fun h ↦ pointToward_tgt_ne_flagPoint_rev he ?_
-    have hq' := hy _ _ ((congrArg Sigma.fst hq).trans <|
-      ((SerreGraph.src_rev _ e).symm.trans (serreGraph_src _)).trans
-        (congrArg Sigma.fst (C.marking.specialPoint_inl _).symm)) h
+    have hq' := hy _ _ (by
+      rw [congrArg Sigma.fst hq, Marking.fst_specialPoint_inl, SerreGraph.src_rev]) h
     rw [hq'] at hq
     exact (congrArg Sigma.snd hq).symm.trans (congrArg Sigma.snd (C.marking.specialPoint_inl _))
   refine ⟨.inl e, ?_, c * (d * (Matrix.of ![y q, y (.inl ((serreGraph C.data).rev e))]).det),
