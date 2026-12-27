@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 
 /-!
@@ -353,7 +354,7 @@ theorem exists_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ
     ∃ (T' : BubbleLevelTree w₀) (f : T'.ι → T.ι), Function.Injective f ∧
       (∀ a, (¬ ∀ z z', u a z = u a z') → a ∈ Set.range f) ∧
       T'.IsAttached (fun b ↦ u (f b)) ∧ u (f T'.root) ∞ = u T.root ∞ ∧
-      ∀ b, (∀ z z', u (f b) z = u (f b) z') → 2 ≤ Nat.card {c // T'.parent c = some b} := by
+      T'.IsStable (fun b ↦ u (f b)) := by
   induction hn : Nat.card T.ι using Nat.strong_induction_on generalizing T with
   | _ n ih => ?_
   by_cases hs : ∃ a, (∀ z z', u a z = u a z') ∧ Nat.card {c // T.parent c = some a} < 2
@@ -374,7 +375,7 @@ theorem exists_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ
     obtain ⟨b, hb⟩ := hrange (eraseEquiv.symm ⟨c, fun e ↦ hc' (e ▸ hc)⟩) (by simpa using hc')
     exact ⟨b, by simp [hb]⟩
   · push Not at hs
-    exact ⟨T, id, Function.injective_id, fun a _ ↦ ⟨a, rfl⟩, hu, rfl, hs⟩
+    exact ⟨T, id, Function.injective_id, fun a _ ↦ ⟨a, rfl⟩, hu, rfl, ⟨hs⟩⟩
 
 /-- **Erasing an unstable constant root.** Let `u` be attached spheres on a rooted tree of bubble
 levels `T` such that every level other than the root with a constant sphere has at least two
@@ -413,7 +414,7 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
         T.parent (f T'.root) = some T.root ∧ ∀ z z', u T.root z = u T.root z') ∧
       (∀ b, b ≠ T'.root → T'.w b = T.w (f b)) ∧
       T'.IsAttached (fun b ↦ u (f b)) ∧ u (f T'.root) ∞ = u T.root ∞ ∧
-      (∀ b, (∀ z z', u (f b) z = u (f b) z') → 2 ≤ Nat.card {c // T'.parent c = some b}) ∧
+      T'.IsStable (fun b ↦ u (f b)) ∧
       HasSphereSum (fun b ↦ u (f b)) fun F ↦ ∑ a, F (u a) := by
   by_cases hs : (∀ z z', u T.root z = u T.root z') ∧ Nat.card {c // T.parent c = some T.root} < 2
   · obtain ⟨hc, hlt⟩ := hs
@@ -428,7 +429,7 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
       fun a ha ↦ ⟨eraseEquiv.symm ⟨a, ha⟩, by simp⟩, fun h ↦ absurd (h hc) (by omega),
       fun _ _ ↦ erase_root_parent_eq_some_iff rfl,
       .inr ⟨by simp only [erase_root]; exact T.parent_eraseRoot_val_of_eq rfl, hc⟩, fun b hb ↦ ?_,
-      hu.erase hc, hu.erase_root_infty hc, fun b hb ↦ ?_, hasSphereSum_iff.2 fun F hF ↦ ?_⟩
+      hu.erase hc, hu.erase_root_infty hc, ⟨fun b hb ↦ ?_⟩, hasSphereSum_iff.2 fun F hF ↦ ?_⟩
     · have hn : T.parent (eraseEquiv b).val ≠ some T.root := fun h ↦ hb <|
         eq_erase_root_iff.2 (Subtype.ext (hsub h (T.parent_eraseRoot_val_of_eq rfl)))
       rw [erase_w, eraseW_apply, ite_eq_right hn]
@@ -443,7 +444,7 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
       rw [funext fun z ↦ hc z ∞]
       exact hF _
   · refine ⟨T, id, Function.injective_id, fun a _ ↦ ⟨a, rfl⟩, fun _ ↦ ⟨_, rfl⟩,
-      fun _ _ ↦ Iff.rfl, .inl rfl, fun _ _ ↦ rfl, hu, rfl, fun b hb ↦ ?_,
+      fun _ _ ↦ Iff.rfl, .inl rfl, fun _ _ ↦ rfl, hu, rfl, ⟨fun b hb ↦ ?_⟩,
       hasSphereSum_iff.2 fun _ _ ↦ rfl⟩
     by_cases hb' : b = T.root
     · subst hb'
