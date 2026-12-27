@@ -220,6 +220,15 @@ theorem sphereCutDisc_congr {w' : C(OnePoint ℂ, X)} (h' : ∀ y ∈ sphere z r
       simp [hy, hw _ this]
     · simp [hy]
 
+/-- The disc map along `sphere z r` depends on the radius and the value only through what they
+are: for `r = r'` and `c = c'` the two disc maps agree, whatever the proofs of `0 ≤ r'` and of
+`w = c'` on the circle. -/
+theorem sphereCutDisc_congr_radius {r' : ℝ} {c' : X} (hr' : 0 ≤ r')
+    (h' : ∀ y ∈ sphere z r', w y = c') (hrr : r = r') (hcc : c = c') :
+    sphereCutDisc w z r c hr h = sphereCutDisc w z r' c' hr' h' := by
+  subst hrr hcc
+  rfl
+
 /-! ### Two discs -/
 
 variable {z' : ℂ} {r' : ℝ} {c' : X}

@@ -22,10 +22,10 @@ in the boundary circle (`SymplecticGeometry.doubledDisc`).
 
 **Proof.** Off the discs, and so on the boundary of `I²`, the squares of `w` and `w'` agree, and
 then the class of the two cylinders is the class of their pair of squares, by
-`ContinuousMap.Homotopy.cylinderHomologyClass_eq_cubePairHomologyClass` in
+`ContinuousMap.Homotopy.cylinderHomologyClass_eq_pairHomologyClass` in
 `SymplecticGeometry/AlgebraicTopology/Singular/CylinderClass/Basic.lean`. The identity is then
-`SymplecticGeometry.cubePairHomologyClass_eq_sphericalClass_doubledDisc` for one disc, and
-`SymplecticGeometry.cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc` for finitely many.
+`SymplecticGeometry.pairHomologyClass_eq_sphericalClass_doubledDisc` for one disc, and
+`SymplecticGeometry.pairHomologyClass_eq_sum_sphericalClass_doubledDisc` for finitely many.
 
 **Sign.** The sphere of each disc carries `w'` on the disc, with the orientation of `ℂ`, and `w` on
 its reflection, so that `mk w = sphericalClass v +ᵥ mk w'` holds without a sign. With `w` on the
@@ -84,9 +84,9 @@ theorem coe_mk_vsub_mk_eq_sphericalClass_doubledDisc {w w' : ContinuousMap.Homot
       ((sphericalClass (doubledDisc z hr f' f hf' hf hff'.symm) : sphericalClasses X 1) :
         ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
           (ModuleCat.of ℤ ℤ)).obj (TopCat.of X)) := by
-  rw [coe_mk_vsub_mk, ContinuousMap.Homotopy.cylinderHomologyClass_eq_cubePairHomologyClass
+  rw [coe_mk_vsub_mk, ContinuousMap.Homotopy.cylinderHomologyClass_eq_pairHomologyClass
     fun v hv ↦ h v fun h' ↦ complexUnitSquare_ne_of_mem_boundary (hD h') hv rfl]
-  exact cubePairHomologyClass_eq_sphericalClass_doubledDisc hr hD h hf hf' hff' hw hw'
+  exact pairHomologyClass_eq_sphericalClass_doubledDisc hr hD h hf hf' hff' hw hw'
 
 /-- Under the hypotheses of
 `SymplecticGeometry.CylinderClass.coe_mk_vsub_mk_eq_sphericalClass_doubledDisc`, the spherical
@@ -152,9 +152,9 @@ theorem coe_mk_vsub_mk_eq_sum_sphericalClass_doubledDisc {ι : Type*} [Fintype �
           sphericalClasses X 1) :
         ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
           (ModuleCat.of ℤ ℤ)).obj (TopCat.of X)) := by
-  rw [coe_mk_vsub_mk, ContinuousMap.Homotopy.cylinderHomologyClass_eq_cubePairHomologyClass
+  rw [coe_mk_vsub_mk, ContinuousMap.Homotopy.cylinderHomologyClass_eq_pairHomologyClass
     fun v hv ↦ h v fun i h' ↦ complexUnitSquare_ne_of_mem_boundary (hD i h') hv rfl]
-  exact cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc hr hD hdisj h hf hf' hff' hw hw'
+  exact pairHomologyClass_eq_sum_sphericalClass_doubledDisc hr hD hdisj h hf hf' hff' hw hw'
 
 /-- Under the hypotheses of
 `SymplecticGeometry.CylinderClass.coe_mk_vsub_mk_eq_sum_sphericalClass_doubledDisc`, the sum of
