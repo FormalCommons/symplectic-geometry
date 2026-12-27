@@ -69,7 +69,7 @@ open scoped ENNReal NNReal InnerProductSpace
 
 namespace TauCeti
 
-variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
 
 /-- The formal adjoint of `∂s + J₀ᵀ ∂t - Sᵀ` is `-(∂s + J₀ ∂t + S)`: at every point `w`, it sends
 `φ` to `-firstOrderJetCoeff J₀ (S w)` applied to the jet `(φ w, ∂s φ w, ∂t φ w)`. -/
@@ -137,9 +137,10 @@ private theorem isWeakCRSolution_comp_translateChart_of_continuous {J₀ : V →
     (fun z ↦ ⟪g z, firstOrderJetCoeff J₀ (B z) (jet ψ z)⟫_ℝ)]
   exact hplane ψ hψ (φ.hasCompactSupport.comp_homeomorph _)
 
-/-- **The local estimate for the adjoint equation, uniformly in the zero-order term.** For `q > 1`
-and `K ≥ 0` there is a constant `C` such that, for every continuous `S : ℂ → (V →L[ℝ] V)` with
-`‖S‖ ≤ K`, every weak solution `ξ ∈ L^q_loc` of `∂s ξ + J₀ᵀ ∂t ξ + S ξ = 0` on `ℂ` satisfies
+/-- **The local estimate for the adjoint equation, uniformly in the zero-order term.** Let
+`J₀ : V →L[ℝ] V` satisfy `J₀² = -1`. For `q > 1` and `K ≥ 0` there is a constant `C` such that,
+for every continuous `S : ℂ → (V →L[ℝ] V)` with `‖S‖ ≤ K`, every weak solution `ξ ∈ L^q_loc` of
+`∂s ξ + J₀ᵀ ∂t ξ + S ξ = 0` on `ℂ` satisfies
 `‖ξ‖_{L²(U)} ≤ C ‖ξ‖_{Lᵠ(Ω)}` for `U = [-1, 1] × [0, 1]` and `Ω = (-2, 2) × (-1, 2)`. -/
 theorem exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le {J₀ : V →L[ℝ] V}
     (hJ₀ : J₀ * J₀ = -1) {q : ℝ≥0} (hq : 1 < q) (K : ℝ≥0) :
