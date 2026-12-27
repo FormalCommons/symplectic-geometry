@@ -111,11 +111,11 @@ variable {Y : MFSet.{u}} (τ : Y.Triangulation) (f : simplicial.{u} ⟶ Y)
 
 /-- **The chain map of the subdivision on the image of a generator of the simplicial MF-set.** Let
 `τ` be subdivided on the image of `f` (`SymplecticGeometry.MFSet.Triangulation.IsSubdividedOn`).
-Over `ℤ`, the image under the
-pushforward along `f` and `intChainsToSimplicial` of the subdivision of `τ` of the summand of the
-generator of a singular simplex `σ`, at the standard orientation, is the affine chain of the twice
-subdivided standard simplex pushed forward along `σ`, with coefficients in `ULift ℤ`, read as a
-chain over `ℤ` of the standard simplicial MF-set. -/
+Over `ℤ`, the image under the pushforward along `f` and `intChainsToSimplicial` of the
+subdivision of `τ` of the summand of the generator of a singular simplex `σ`, at the standard
+orientation, is the affine chain of the twice subdivided standard simplex pushed forward along
+`σ`, with coefficients in `ULift ℤ`, read as a chain over `ℤ` of the standard simplicial
+MF-set. -/
 theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdividedOn f) {n : ℕ}
     {X : TopCat.{u}} (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
     τ.subdivision.intChainsToSimplicial n (intChainsPushforward f n
