@@ -934,12 +934,13 @@ theorem intChainsLof_face_cylinderGenerator_atOne {n : ℕ} (g : Y.Generator X n
   rw [intChainsPushforward_intChainsLof,
     show ((-1 : ℤ) ^ (τ.cell g.idx).dim ⊤) = (-1) ^ n by rw [hn]]
   refine congrArg (_ • ·) ?_
-  refine (intChainsLof_eq_of_eq (τ.face_cylinderGenerator_atOne hτ g c hs) _).trans (congrArg _ ?_)
-  refine (orientationEquiv_eqToHom_simplicial_stdSimplexOrientation (a := ⟨_⟩) (b := ⟨n⟩)
-    (congrArg ULift.up (by have := c.prop; omega))).trans ?_
-  exact ((LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-    (triangulationCylinderι₁_iso τ hτ _) _ (PLCell.Iso.idxIso _).map_top) _).trans
-      (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_id _ _) _)).symm
+  -- The standard orientations of the standard simplices of dimensions `c.card - 1` and `n` are
+  -- heterogeneously equal, as `c` has `n + 1` vertices.
+  exact (intChainsLof_congr (τ.face_cylinderGenerator_atOne hτ g c hs)
+    (congr_arg_heq (fun k => (PLCell.stdSimplexOrientation ⊤ :
+      (PLCell.simplex.{u} k).orientation ⊤))
+      (by have := c.prop; rw [cellGenerator_idx]; dsimp only; omega))).trans
+    (congrArg _ (orientationEquiv_triangulationCylinderι₁_iso_apply τ hτ _ _ _ _).symm)
 
 /-- **The faces of the cylinder generator at the end `1`.** For a generator `g` of degree `n` and
 an orientation `z` of its cell, the sum, over the strata `σ × {1}` of codimension one of the

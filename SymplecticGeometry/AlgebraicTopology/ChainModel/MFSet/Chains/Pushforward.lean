@@ -252,16 +252,10 @@ variable (Y X) in
 theorem intChainsPushforward_id (n : ℕ) :
     intChainsPushforward (X := X) (𝟙 Y) n = LinearMap.id :=
   intChains_hom_ext (M := Y.intChains X n) fun g => LinearMap.ext fun z => by
-    rw [LinearMap.comp_apply, intChainsPushforward_intChainsLof, LinearMap.id_comp,
-      intChainsLof_eq_of_eq (Generator.pushforward_id g)]
+    rw [LinearMap.comp_apply, intChainsPushforward_intChainsLof, LinearMap.id_comp]
     -- The isomorphism of cells of `𝟙 Y` at `g.idx` is the identity.
-    have he : (Hom.iso (𝟙 Y) g.idx ≫
-        eqToHom (congrArg (fun g => Y.cell g.idx) (Generator.pushforward_id g)) :
-          Y.cell g.idx ⟶ Y.cell g.idx) = 𝟙 _ :=
-      (congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)
-    rw [PLCell.Iso.orientationEquiv_comp_apply,
-      PLCell.Iso.orientationEquiv_congr he _ (PLCell.Iso.idxIso _).map_top,
-      PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply]
+    exact intChainsLof_congr (Generator.pushforward_id g) (heq_of_eq (LinearEquiv.congr_fun
+      (PLCell.Iso.orientationEquiv_of_eq_id (id_iso Y g.idx) _) z))
 
 /-- The map of chains induced by a composite of morphisms of MF-sets is the composite of the
 maps of chains. -/
@@ -271,12 +265,10 @@ theorem intChainsPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) (n : ℕ) :
   intChains_hom_ext (M := W.intChains X n) fun g => LinearMap.ext fun z => by
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
       intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof,
-      intChainsPushforward_intChainsLof, PLCell.Iso.orientationEquiv_comp_apply,
-      intChainsLof_eq_of_eq (Generator.pushforward_pushforward f f' g).symm,
-      PLCell.Iso.orientationEquiv_comp_apply]
+      intChainsPushforward_intChainsLof, PLCell.Iso.orientationEquiv_comp_apply]
     -- The isomorphism of cells of `f ≫ f'` at `g.idx` is the composite of those of `f` and `f'`.
-    exact congrArg _ (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-      ((congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)) _ _) z)
+    exact intChainsLof_congr (Generator.pushforward_pushforward f f' g).symm (heq_of_eq
+      (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr (comp_iso f f' g.idx) _ _) z))
 
 /-- The maps of chains induced by a morphism of MF-sets commute with the differential, since the
 faces of the image of a generator are the images of its faces, with compatible coefficients
