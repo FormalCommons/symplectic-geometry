@@ -62,6 +62,8 @@ off for the top simplex of the standard simplex (`SymplecticGeometry.PLCell.simp
   vertices.
 * `SymplecticGeometry.PLCell.flagVertex_val`: the coordinates of `flagVertex hσ hσc π k` are the
   weights of `TauCeti.BarycentricSubdivision.vertex π k` pushed forward along the vertices of `σ`.
+* `SymplecticGeometry.PLCell.convexHull_flagSimplex_subset`: the vertices of the flag simplex lie
+  in the convex hull of the standard basis vectors of the vertices of `σ`.
 
 ## References
 
@@ -145,6 +147,28 @@ theorem mem_flagSimplex_iff {hσ : σ ∈ X.triangulation.K} {hσc : σ.card = d
     {π : Equiv.Perm (Fin (d + 1))} {v : X.subdivision.triangulation.ι} :
     v ∈ flagSimplex hσ hσc π ↔ ∃ k, flagVertex hσ hσc π k = v := by
   simp [flagSimplex_def]
+
+/-- The vertices of the flag simplex of `(σ, π)` lie in the convex hull of the standard basis
+vectors `Pi.single v 1` of the vertices `v` of `σ`. -/
+theorem convexHull_flagSimplex_subset (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
+    (π : Equiv.Perm (Fin (d + 1))) :
+    convexHull ℝ (((flagSimplex hσ hσc π).map ⟨Geometry.SimplicialComplex.Vertex.val,
+        Geometry.SimplicialComplex.Vertex.val_injective⟩ : Finset _) :
+          Set (X.triangulation.ι → ℝ)) ⊆
+      convexHull ℝ ((σ.map ⟨fun v => (Pi.single v 1 : X.triangulation.ι → ℝ),
+        Pi.single_left_injective one_ne_zero⟩ : Finset _) : Set (X.triangulation.ι → ℝ)) := by
+  -- The vertices of the flag simplex are the barycenters of the faces of the flag, which lie
+  -- in `σ`.
+  simp only [Finset.coe_map, Function.Embedding.coeFn_mk]
+  refine (convexHull_mono ?_).trans (convexHull_image_coordFaceBarycenter_subset
+    (ρ := Set.range (flagFace hσ hσc π)) (τ := ⟨σ, hσ⟩) ?_)
+  · rintro _ ⟨v, hv, rfl⟩
+    obtain ⟨k, rfl⟩ := mem_flagSimplex_iff.mp (Finset.mem_coe.mp hv)
+    exact ⟨flagFace hσ hσc π k, ⟨k, rfl⟩, by
+      rw [flagVertex_def]
+      exact (X.subdivisionVertexEquiv_symm_apply_val _).symm⟩
+  · rintro _ ⟨k, rfl⟩
+    exact face_le_iff.mpr (flagFace_subset hσ hσc π k)
 
 /-- The flag simplex has `d + 1` vertices. -/
 @[simp]

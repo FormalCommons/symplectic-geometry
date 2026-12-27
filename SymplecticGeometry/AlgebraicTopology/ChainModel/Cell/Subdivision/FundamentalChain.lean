@@ -87,7 +87,7 @@ namespace PLCell
 
 universe u
 
-/-! ### The sign and the position of a flag simplex -/
+/-! ### The coefficient of a flag simplex -/
 
 section Flag
 
@@ -119,28 +119,6 @@ theorem simplexSign_flagSimplex (hσ : σ ∈ X.triangulation.K) (hσc : σ.card
   rw [hv, hq, simplexSign_map _
       (Function.ExtendByZero.linearMap_injective ℝ (M := ℝ) (σ.orderEmbOfFin hσc).injective),
     BarycentricSubdivision.simplexSign_weights_vertex_single]
-
-/-- The vertices of the flag simplex of `(σ, π)` lie in the convex hull of the standard basis
-vectors `Pi.single v 1` of the vertices `v` of `σ`. -/
-theorem convexHull_flagSimplex_subset (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
-    (π : Equiv.Perm (Fin (d + 1))) :
-    convexHull ℝ (((flagSimplex hσ hσc π).map ⟨Geometry.SimplicialComplex.Vertex.val,
-        Geometry.SimplicialComplex.Vertex.val_injective⟩ : Finset _) :
-          Set (X.triangulation.ι → ℝ)) ⊆
-      convexHull ℝ ((σ.map ⟨fun v => (Pi.single v 1 : X.triangulation.ι → ℝ),
-        Pi.single_left_injective one_ne_zero⟩ : Finset _) : Set (X.triangulation.ι → ℝ)) := by
-  -- The vertices of the flag simplex are the barycenters of the faces of the flag, which lie
-  -- in `σ`.
-  simp only [Finset.coe_map, Function.Embedding.coeFn_mk]
-  refine (convexHull_mono ?_).trans (convexHull_image_coordFaceBarycenter_subset
-    (ρ := Set.range (flagFace hσ hσc π)) (τ := ⟨σ, hσ⟩) ?_)
-  · rintro _ ⟨v, hv, rfl⟩
-    obtain ⟨k, rfl⟩ := mem_flagSimplex_iff.mp (Finset.mem_coe.mp hv)
-    exact ⟨flagFace hσ hσc π k, ⟨k, rfl⟩, by
-      rw [flagVertex_def]
-      exact (X.subdivisionVertexEquiv_symm_apply_val _).symm⟩
-  · rintro _ ⟨k, rfl⟩
-    exact SetLike.face_le_iff.mpr (flagFace_subset hσ hσc π k)
 
 open OrderedTriangulation.Retriangulation in
 /-- **The coefficient of a flag simplex for the retriangulation by the barycentric
@@ -180,6 +158,97 @@ theorem toFinsetFinsupp_subdivisionRetriangulation_fundamentalChain_flagSimplex
     rw [toFinsetFinsupp_fundamentalChain_apply_of_convexHull_subset _ hd z
       ((flagSimplex_mem_subdivision_subcomplex_iff _ hσc π).mpr hσs) (card_flagSimplex _ hσc π)
       hσs hσc (convexHull_flagSimplex_subset _ hσc π), simplexSign_flagSimplex, mul_comm]
+
+/-! ### The fundamental chain of a subdivided stratum -/
+
+/-- The fundamental chain of a stratum `s` of the subdivided cell `X.subdivision`, at an orientation
+`z` of `s` in `X` carried along `subdivisionIso`, is the fundamental chain of `z` for the
+retriangulation `X.subdivisionRetriangulation` of `X` by its barycentric subdivision. -/
+theorem subdivision_fundamentalChain_orientationEquiv (X : PLCell.{u}) (s : X.Idx)
+    (z : X.orientation s) :
+    X.subdivision.fundamentalChain s
+        (X.subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ s) z) =
+      X.subdivisionRetriangulation.fundamentalChain s z := by
+  rw [OrderedTriangulation.Retriangulation.fundamentalChain_apply]
+  simp only [subdivisionIso_def]
+  -- `X.subdivision` is the cell triangulated by the retriangulation by definition
+  -- (`PLCell.subdivision_def`); a rewrite with it would change the types of the chains.
+  rfl
+
+/-- **The coefficient of a flag simplex in the fundamental chain of a subdivided stratum.** Let
+`z` be an orientation of a stratum `s` of a cell `X`, `σ` a face of the subcomplex of `s` with
+`X.dim s + 1` vertices, and `π` a permutation of `Fin (X.dim s + 1)`. The coefficient of the flag
+simplex of `(σ, π)` in the fundamental chain of `s` in `X.subdivision`, at `z` carried along
+`subdivisionIso`, is `sign π` times the coefficient of `σ` in `z`. -/
+theorem toFinsetFinsupp_subdivision_fundamentalChain_flagSimplex {s : X.Idx}
+    (z : X.orientation s) (hσs : σ ∈ X.subcomplex s) (hσc : σ.card = X.dim s + 1)
+    (π : Equiv.Perm (Fin (X.dim s + 1))) :
+    toFinsetFinsupp ℤ (X.subdivision.dim s)
+        (X.subdivision.fundamentalChain s
+          (X.subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ s) z))
+        (flagSimplex (X.subcomplex_le s hσs) hσc π) =
+      Equiv.Perm.sign π * toFinsetFinsupp ℤ (X.dim s) z.val σ := by
+  rw [subdivision_fundamentalChain_orientationEquiv]
+  -- The degree `X.subdivision.dim s` is `X.dim s` by `subdivision_dim`; a rewrite with it would
+  -- change the type of the chain, so the degrees are matched by `exact`.
+  exact toFinsetFinsupp_subdivisionRetriangulation_fundamentalChain_flagSimplex z rfl hσs hσc π
+
+/-- **The fundamental chain of a subdivided stratum.** Let `z` be an orientation of a stratum `s`
+of a cell `X`. As a function on finite sets of vertices, the fundamental chain of `s` in
+`X.subdivision`, at `z` carried along `subdivisionIso`, is the sum, over the faces `σ` in the
+support of `z` and the permutations `π` of `Fin (X.dim s + 1)`, of `sign π` times the coefficient
+of `σ` in `z` at the flag simplex of `(σ, π)`. The faces in the support of `z` are the faces of the
+subcomplex of `s` with `X.dim s + 1` vertices at which `z` does not vanish
+(`PLCell.mem_and_card_of_mem_support_toFinsetFinsupp_orientation`). -/
+theorem toFinsetFinsupp_subdivision_fundamentalChain_orientationEquiv (X : PLCell.{u})
+    (s : X.Idx) (z : X.orientation s) :
+    toFinsetFinsupp ℤ (X.subdivision.dim s)
+        (X.subdivision.fundamentalChain s
+          (X.subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ s) z)) =
+      ∑ σ ∈ (toFinsetFinsupp ℤ (X.dim s) z.val).support.attach,
+        ∑ π : Equiv.Perm (Fin (X.dim s + 1)),
+          Finsupp.single
+            (flagSimplex
+              (X.subcomplex_le s
+                (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ.property).1)
+              (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ.property).2 π)
+            (Equiv.Perm.sign π * toFinsetFinsupp ℤ (X.dim s) z.val σ) := by
+  classical
+  ext t
+  simp_rw [sum_apply]
+  by_cases ht : t ∈ X.subdivision.subcomplex s ∧ t.card = X.dim s + 1
+  · obtain ⟨σ, hσs, hσc, π, rfl⟩ := exists_flagSimplex_eq ht.1 ht.2
+    rw [toFinsetFinsupp_subdivision_fundamentalChain_flagSimplex z hσs hσc π]
+    -- Only the term of `(σ, π)` can be nonzero at the flag simplex of `(σ, π)`.
+    have hne : ∀ σ' : (toFinsetFinsupp ℤ (X.dim s) z.val).support, σ'.val ≠ σ →
+        ∑ π' : Equiv.Perm (Fin (X.dim s + 1)), Finsupp.single (flagSimplex
+          (X.subcomplex_le s
+            (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ'.property).1)
+          (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ'.property).2 π')
+          (Equiv.Perm.sign π' * toFinsetFinsupp ℤ (X.dim s) z.val σ')
+          (flagSimplex (X.subcomplex_le s hσs) hσc π) = 0 := fun σ' h =>
+      Finset.sum_eq_zero fun π' _ => Finsupp.single_eq_of_ne fun h' =>
+        h (flagSimplex_inj.mp h').1.symm
+    by_cases hσ : σ ∈ (toFinsetFinsupp ℤ (X.dim s) z.val).support
+    · rw [Finset.sum_eq_single ⟨σ, hσ⟩ (fun σ' _ h => hne σ' fun h' => h (Subtype.ext h'))
+          (fun h => absurd (Finset.mem_attach _ _) h),
+        Finset.sum_eq_single π (fun π' _ h => Finsupp.single_eq_of_ne fun h' =>
+          h (flagSimplex_inj.mp h').2.symm) (fun h => absurd (Finset.mem_univ π) h),
+        Finsupp.single_eq_same]
+    · rw [Finsupp.notMem_support_iff.mp hσ, mul_zero]
+      exact (Finset.sum_eq_zero fun σ' _ => hne σ' fun h => hσ (h ▸ σ'.property)).symm
+  · rw [Finset.sum_eq_zero fun σ' _ => Finset.sum_eq_zero fun π' _ =>
+      Finsupp.single_eq_of_ne fun h => ht (by
+        rw [h]
+        exact ⟨(flagSimplex_mem_subdivision_subcomplex_iff _ _ π').mpr
+          (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ'.property).1,
+          card_flagSimplex _ _ π'⟩)]
+    by_cases h1 : t ∈ X.subdivision.subcomplex s
+    · exact Finsupp.notMem_support_iff.mp fun hs =>
+        ht ⟨h1, card_of_mem_support_toFinsetFinsupp _ hs⟩
+    · rw [subdivision_fundamentalChain_orientationEquiv]
+      exact OrderedTriangulation.Retriangulation.toFinsetFinsupp_fundamentalChain_apply_of_notMem
+        _ s z h1
 
 end Flag
 
@@ -241,20 +310,6 @@ theorem toFinsetFinsupp_subdivisionRetriangulation_fundamentalChain (n : ℕ) :
       rwa [simplex_dim_top] at this
     · exact toFinsetFinsupp_fundamentalChain_apply_of_notMem _ ⊤ _ h1
 
-/-- The fundamental chain of a stratum `s` of the subdivided cell `X.subdivision`, at an orientation
-`z` of `s` in `X` carried along `subdivisionIso`, is the fundamental chain of `z` for the
-retriangulation `X.subdivisionRetriangulation` of `X` by its barycentric subdivision. -/
-theorem subdivision_fundamentalChain_orientationEquiv (X : PLCell.{u}) (s : X.Idx)
-    (z : X.orientation s) :
-    X.subdivision.fundamentalChain s
-        (X.subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ s) z) =
-      X.subdivisionRetriangulation.fundamentalChain s z := by
-  rw [OrderedTriangulation.Retriangulation.fundamentalChain_apply]
-  simp only [subdivisionIso_def]
-  -- `X.subdivision` is the cell triangulated by the retriangulation by definition
-  -- (`PLCell.subdivision_def`); a rewrite with it would change the types of the chains.
-  rfl
-
 /-- **The fundamental chain of the subdivided standard simplex.** The fundamental chain of the top
 stratum of the barycentric subdivision `(simplex n).subdivision` of the standard `n`-simplex, at
 the standard orientation carried along `subdivisionIso`, is, as a function on finite sets of
@@ -280,90 +335,6 @@ theorem toFinsetFinsupp_subdivision_fundamentalChain_simplexFlag (π : Equiv.Per
           ((simplex.{u} n).subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ ⊤)
             (stdSimplexOrientation ⊤))) (simplexFlag π) = Equiv.Perm.sign π := by
   rw [toFinsetFinsupp_subdivision_fundamentalChain, sum_single_simplexFlag_apply_simplexFlag]
-
-
-/-! ### The fundamental chain of a subdivided stratum -/
-
-section Flag
-
-variable {X : PLCell.{u}} {d : ℕ} {σ : Finset X.triangulation.ι}
-
-/-- **The coefficient of a flag simplex in the fundamental chain of a subdivided stratum.** Let
-`z` be an orientation of a stratum `s` of a cell `X`, `σ` a face of the subcomplex of `s` with
-`X.dim s + 1` vertices, and `π` a permutation of `Fin (X.dim s + 1)`. The coefficient of the flag
-simplex of `(σ, π)` in the fundamental chain of `s` in `X.subdivision`, at `z` carried along
-`subdivisionIso`, is `sign π` times the coefficient of `σ` in `z`. -/
-theorem toFinsetFinsupp_subdivision_fundamentalChain_flagSimplex {s : X.Idx}
-    (z : X.orientation s) (hσs : σ ∈ X.subcomplex s) (hσc : σ.card = X.dim s + 1)
-    (π : Equiv.Perm (Fin (X.dim s + 1))) :
-    toFinsetFinsupp ℤ (X.subdivision.dim s)
-        (X.subdivision.fundamentalChain s
-          (X.subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ s) z))
-        (flagSimplex (X.subcomplex_le s hσs) hσc π) =
-      Equiv.Perm.sign π * toFinsetFinsupp ℤ (X.dim s) z.val σ := by
-  rw [subdivision_fundamentalChain_orientationEquiv]
-  -- The degree `X.subdivision.dim s` is `X.dim s` by `subdivision_dim`; a rewrite with it would
-  -- change the type of the chain, so the degrees are matched by `exact`.
-  exact toFinsetFinsupp_subdivisionRetriangulation_fundamentalChain_flagSimplex z rfl hσs hσc π
-
-end Flag
-
-/-- **The fundamental chain of a subdivided stratum.** Let `z` be an orientation of a stratum `s`
-of a cell `X`. As a function on finite sets of vertices, the fundamental chain of `s` in
-`X.subdivision`, at `z` carried along `subdivisionIso`, is the sum, over the faces `σ` in the
-support of `z` and the permutations `π` of `Fin (X.dim s + 1)`, of `sign π` times the coefficient
-of `σ` in `z` at the flag simplex of `(σ, π)`. The faces in the support of `z` are the faces of the
-subcomplex of `s` with `X.dim s + 1` vertices at which `z` does not vanish
-(`PLCell.mem_and_card_of_mem_support_toFinsetFinsupp_orientation`). -/
-theorem toFinsetFinsupp_subdivision_fundamentalChain_orientationEquiv (X : PLCell.{u})
-    (s : X.Idx) (z : X.orientation s) :
-    toFinsetFinsupp ℤ (X.subdivision.dim s)
-        (X.subdivision.fundamentalChain s
-          (X.subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ s) z)) =
-      ∑ σ ∈ (toFinsetFinsupp ℤ (X.dim s) z.val).support.attach,
-        ∑ π : Equiv.Perm (Fin (X.dim s + 1)),
-          Finsupp.single
-            (flagSimplex
-              (X.subcomplex_le s
-                (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ.property).1)
-              (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ.property).2 π)
-            (Equiv.Perm.sign π * toFinsetFinsupp ℤ (X.dim s) z.val σ) := by
-  classical
-  ext t
-  simp_rw [sum_apply]
-  by_cases ht : t ∈ X.subdivision.subcomplex s ∧ t.card = X.dim s + 1
-  · obtain ⟨σ, hσs, hσc, π, rfl⟩ := exists_flagSimplex_eq ht.1 ht.2
-    rw [toFinsetFinsupp_subdivision_fundamentalChain_flagSimplex z hσs hσc π]
-    -- Only the term of `(σ, π)` can be nonzero at the flag simplex of `(σ, π)`.
-    have hne : ∀ σ' : (toFinsetFinsupp ℤ (X.dim s) z.val).support, σ'.val ≠ σ →
-        ∑ π' : Equiv.Perm (Fin (X.dim s + 1)), Finsupp.single (flagSimplex
-          (X.subcomplex_le s
-            (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ'.property).1)
-          (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ'.property).2 π')
-          (Equiv.Perm.sign π' * toFinsetFinsupp ℤ (X.dim s) z.val σ')
-          (flagSimplex (X.subcomplex_le s hσs) hσc π) = 0 := fun σ' h =>
-      Finset.sum_eq_zero fun π' _ => Finsupp.single_eq_of_ne fun h' =>
-        h (flagSimplex_inj.mp h').1.symm
-    by_cases hσ : σ ∈ (toFinsetFinsupp ℤ (X.dim s) z.val).support
-    · rw [Finset.sum_eq_single ⟨σ, hσ⟩ (fun σ' _ h => hne σ' fun h' => h (Subtype.ext h'))
-          (fun h => absurd (Finset.mem_attach _ _) h),
-        Finset.sum_eq_single π (fun π' _ h => Finsupp.single_eq_of_ne fun h' =>
-          h (flagSimplex_inj.mp h').2.symm) (fun h => absurd (Finset.mem_univ π) h),
-        Finsupp.single_eq_same]
-    · rw [Finsupp.notMem_support_iff.mp hσ, mul_zero]
-      exact (Finset.sum_eq_zero fun σ' _ => hne σ' fun h => hσ (h ▸ σ'.property)).symm
-  · rw [Finset.sum_eq_zero fun σ' _ => Finset.sum_eq_zero fun π' _ =>
-      Finsupp.single_eq_of_ne fun h => ht (by
-        rw [h]
-        exact ⟨(flagSimplex_mem_subdivision_subcomplex_iff _ _ π').mpr
-          (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ'.property).1,
-          card_flagSimplex _ _ π'⟩)]
-    by_cases h1 : t ∈ X.subdivision.subcomplex s
-    · exact Finsupp.notMem_support_iff.mp fun hs =>
-        ht ⟨h1, card_of_mem_support_toFinsetFinsupp _ hs⟩
-    · rw [subdivision_fundamentalChain_orientationEquiv]
-      exact OrderedTriangulation.Retriangulation.toFinsetFinsupp_fundamentalChain_apply_of_notMem
-        _ s z h1
 
 end PLCell
 
