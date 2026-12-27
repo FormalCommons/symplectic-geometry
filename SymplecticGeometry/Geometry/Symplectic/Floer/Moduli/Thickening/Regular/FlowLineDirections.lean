@@ -102,7 +102,6 @@ theorem Variation.deriv_χ_zero_mem_flowLineDirections (v : x.Variation) :
   · exact ((hχ i).apply_eq_apply_of_mem_orderPolytope (v.mem_orderPolytope · i) hle
       (h₀ i ▸ hjk.symm)).symm
 
-
 end ThickenedTrajectory
 
 end Floer
