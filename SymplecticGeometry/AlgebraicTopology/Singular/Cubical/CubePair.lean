@@ -25,11 +25,11 @@ two chains is then a cycle
 (`TauCeti.SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary`). For two squares
 (`n = 1`) this is the cycle of the sphere glued from the two discs along their common boundary.
 
-* `SymplecticGeometry.cubePairCycle c c' h`: that cycle with integral coefficients, as an
+* `SymplecticGeometry.cubePairCycle k c c' h`: that cycle with coefficients in a ring `k`, as an
   element of the kernel of the boundary map;
-* `SymplecticGeometry.cubePairHomologyClass c c' h`: its class in `H_{n+1}(X; ℤ)`, in the group of
-  `AlgebraicTopology.singularHomologyFunctor`, given by the class map
-  `SymplecticGeometry.singularKerHomologyClass` on which
+* `SymplecticGeometry.cubePairHomologyClass c c' h`: for `k = ℤ`, its class in
+  `H_{n+1}(X; ℤ)`, in the group of `AlgebraicTopology.singularHomologyFunctor`, given by the class
+  map `SymplecticGeometry.singularKerHomologyClass` on which
   `ContinuousMap.Homotopy.cylinderHomologyClass` is built too
   (`SymplecticGeometry.cubePairHomologyClass_def`). It vanishes for two equal cubes, adds up along
   a middle cube (`SymplecticGeometry.cubePairHomologyClass_add_cubePairHomologyClass`), changes
@@ -144,36 +144,42 @@ end TauCeti.SingularCube
 
 namespace SymplecticGeometry
 
-variable {X : Type} [TopologicalSpace X] {n : ℕ}
+section Cycle
+
+variable (k : Type w) [Ring k] {Y : TopCat.{w}} {n : ℕ}
 
 /-- The cycle `orderedChain c - orderedChain c'` of two singular cubes that agree on the
-boundary, with integral coefficients, as an element of the kernel of the boundary map. -/
-def cubePairCycle (c c' : SingularCube X (n + 1)) (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
-    LinearMap.ker (((singularChains ℤ).obj (TopCat.of X)).d (n + 1) n).hom :=
-  ⟨(SingularCube.orderedChain (X := TopCat.of X) c (ModuleCat.of ℤ ℤ)).hom 1 -
-      (SingularCube.orderedChain (X := TopCat.of X) c' (ModuleCat.of ℤ ℤ)).hom 1,
-    SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary (Y := TopCat.of X) h⟩
+boundary, with coefficients in a ring `k`, as an element of the kernel of the boundary map. -/
+def cubePairCycle (c c' : SingularCube Y (n + 1)) (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
+    LinearMap.ker (((singularChains k).obj Y).d (n + 1) n).hom :=
+  ⟨(SingularCube.orderedChain c (ModuleCat.of k k)).hom 1 -
+      (SingularCube.orderedChain c' (ModuleCat.of k k)).hom 1,
+    SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary h⟩
 
 @[simp]
-theorem coe_cubePairCycle (c c' : SingularCube X (n + 1))
+theorem coe_cubePairCycle (c c' : SingularCube Y (n + 1))
     (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
-    (cubePairCycle c c' h : ((singularChains ℤ).obj (TopCat.of X)).X (n + 1)) =
-      (SingularCube.orderedChain (X := TopCat.of X) c (ModuleCat.of ℤ ℤ)).hom 1 -
-        (SingularCube.orderedChain (X := TopCat.of X) c' (ModuleCat.of ℤ ℤ)).hom 1 :=
+    (cubePairCycle k c c' h : ((singularChains k).obj Y).X (n + 1)) =
+      (SingularCube.orderedChain c (ModuleCat.of k k)).hom 1 -
+        (SingularCube.orderedChain c' (ModuleCat.of k k)).hom 1 :=
   (rfl)
 
 /-- The cycle of a cube and itself is zero. -/
 @[simp]
-theorem cubePairCycle_self (c : SingularCube X (n + 1)) :
-    cubePairCycle c c (Set.eqOn_refl c _) = 0 :=
+theorem cubePairCycle_self (c : SingularCube Y (n + 1)) :
+    cubePairCycle k c c (Set.eqOn_refl c _) = 0 :=
   Subtype.ext (sub_self _)
 
 /-- The cycles of two pairs of cubes add up along the middle cube. -/
-theorem cubePairCycle_add_cubePairCycle {c c' c'' : SingularCube X (n + 1)}
+theorem cubePairCycle_add_cubePairCycle {c c' c'' : SingularCube Y (n + 1)}
     (h : EqOn c c' (Cube.boundary (Fin (n + 1))))
     (h' : EqOn c' c'' (Cube.boundary (Fin (n + 1)))) :
-    cubePairCycle c c' h + cubePairCycle c' c'' h' = cubePairCycle c c'' (h.trans h') :=
+    cubePairCycle k c c' h + cubePairCycle k c' c'' h' = cubePairCycle k c c'' (h.trans h') :=
   Subtype.ext (by simp only [Submodule.coe_add, coe_cubePairCycle]; abel)
+
+end Cycle
+
+variable {X : Type} [TopologicalSpace X] {n : ℕ}
 
 /-- The class in `H_{n+1}(X; ℤ)` of the cycle `orderedChain c - orderedChain c'` of two singular
 cubes that agree on the boundary, in the group of `singularHomologyFunctor`. -/
@@ -181,14 +187,14 @@ def cubePairHomologyClass (c c' : SingularCube X (n + 1))
     (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
     ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) (n + 1)).obj
       (ModuleCat.of ℤ ℤ)).obj (TopCat.of X) :=
-  singularKerHomologyClass ℤ (TopCat.of X) n (cubePairCycle c c' h)
+  singularKerHomologyClass ℤ (TopCat.of X) n (cubePairCycle ℤ (Y := TopCat.of X) c c' h)
 
 /-- The class of two cubes is the class `SymplecticGeometry.singularKerHomologyClass` of their
 cycle. -/
 theorem cubePairHomologyClass_def (c c' : SingularCube X (n + 1))
     (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
     cubePairHomologyClass c c' h =
-      singularKerHomologyClass ℤ (TopCat.of X) n (cubePairCycle c c' h) :=
+      singularKerHomologyClass ℤ (TopCat.of X) n (cubePairCycle ℤ (Y := TopCat.of X) c c' h) :=
   (rfl)
 
 @[simp]

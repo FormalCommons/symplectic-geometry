@@ -8,7 +8,10 @@ module
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 
 /-!
-# The one-point compactification of a compact space
+# The inclusion in the one-point compactification
+
+The inclusion of `X` in `OnePoint X`, as a continuous map, is `OnePoint.coeContinuousMap X`;
+Mathlib bundles only maps out of `OnePoint X`, such as `OnePoint.continuousMapMk`.
 
 The image of `X` in `OnePoint X` is closed exactly when `X` is compact
 (`OnePoint.isClosed_range_coe_iff`). So for compact `X` the point `∞` is isolated
@@ -19,6 +22,7 @@ closure is the image of its frontier (`OnePoint.frontier_image_coe`).
 
 ## Main results
 
+* `OnePoint.coeContinuousMap`: the inclusion `X → OnePoint X` as a continuous map.
 * `OnePoint.isClosed_range_coe_iff`: `range (↑)` is closed if and only if `X` is compact.
 * `OnePoint.isOpen_singleton_infty`: for compact `X`, `{∞}` is open.
 * `OnePoint.isClosedEmbedding_coe`: for compact `X`, `(↑) : X → OnePoint X` is a closed
@@ -35,6 +39,24 @@ open scoped OnePoint
 namespace OnePoint
 
 variable {X : Type*} [TopologicalSpace X]
+
+variable (X) in
+/-- The inclusion `x ↦ (x : OnePoint X)` of a topological space in its one-point compactification,
+as a continuous map. -/
+def coeContinuousMap : C(X, OnePoint X) :=
+  ⟨(↑), continuous_coe⟩
+
+variable (X) in
+theorem coeContinuousMap_def : coeContinuousMap X = ⟨(↑), continuous_coe⟩ :=
+  (rfl)
+
+/-- As a function, `OnePoint.coeContinuousMap X` is the coercion `X → OnePoint X`. -/
+@[simp]
+theorem coe_coeContinuousMap : ⇑(coeContinuousMap X) = ((↑) : X → OnePoint X) := by
+  rw [coeContinuousMap_def, ContinuousMap.coe_mk]
+
+theorem coeContinuousMap_apply (x : X) : coeContinuousMap X x = (x : OnePoint X) := by
+  simp
 
 /-- The image of `X` in its one-point compactification is closed if and only if `X` is
 compact. -/
