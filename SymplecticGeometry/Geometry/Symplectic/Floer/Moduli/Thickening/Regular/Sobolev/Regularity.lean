@@ -17,9 +17,9 @@ import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Density
 Let `x` be a thickened Floer trajectory, `Φ` frames along its cylinders, `κ` an admissible weight
 of rate `δ` (`SymplecticGeometry.Floer.ThickenedTrajectory.IsAdmissibleWeight`) and `2 < p < ∞`.
 This file compares the regularity of `x`
-(`SymplecticGeometry.Floer.ThickenedTrajectory.IsRegularAt`),
-which asks that the linearizations reach smooth targets, with the surjectivity of the weighted
-Sobolev realization `SymplecticGeometry.Floer.ThickenedTrajectory.sobolevL`.
+(`SymplecticGeometry.Floer.ThickenedTrajectory.IsRegularAt`), which asks that the linearizations
+reach smooth targets, with the surjectivity of the weighted Sobolev realization
+`SymplecticGeometry.Floer.ThickenedTrajectory.sobolevL`.
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.surjective_sobolevL_of_isRegularAt`: if `x` is
   regular, then `x.sobolevL w Φ hf 𝒜 κ p` is onto.
@@ -27,9 +27,9 @@ Sobolev realization `SymplecticGeometry.Floer.ThickenedTrajectory.sobolevL`.
 The range of `sobolevL` is closed, since `sobolevL` is Fredholm
 (`SymplecticGeometry.Floer.ThickenedTrajectory.isFredholm_sobolevL`). Take on each cylinder `i` a
 smooth map `g i : ℝ × ℝ → F`, of period one in `t` and zero for `|s|` large, and on each sphere `a`
-a smooth `(0,1)`-form `σ a` with values in the pulled back bundle. Then
-`z ↦ Φ i z (e^{-κ(s)} g i z)`
-and the forms `σ a`, read in `TM`, are targets as `IsRegularAt` asks for, so a variation `v` reaches
+a smooth `(0,1)`-form `σ a` with values in the pulled back bundle. Then the vector fields
+`z ↦ Φ i z (e^{-κ(s)} g i z)` and the forms `σ a`, read in `TM`, are targets as `IsRegularAt`
+asks for, so a variation `v` reaches
 them, and `SymplecticGeometry.Floer.ThickenedTrajectory.sobolevL_of_variation` sends the element of
 `sobolevDomain` that `v` defines to the classes of the `g i` and the Sobolev forms of the `σ a`.
 These classes are dense in the codomain: on the cylinders by
@@ -90,8 +90,9 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimension
 `κ` of rate `δ` and `2 < p < ∞`, if the thickened trajectory `x` is regular for the unfoldings `w`,
 then its weighted Sobolev realization `x.sobolevL w Φ hf 𝒜 κ p` is surjective.
 
-This is one direction of the equivalence in Pardon's proof of Lemma 9.2.9, which is stated there
-for stable maps; here the spaces on the cylinders carry the weight `e^{κ}`. -/
+The argument is that of Pardon's proof of Lemma 9.2.9, as for stable maps in
+`StableMap.LinearizationSplitting.surjective_sobolevL_of_isRegularAt`, with the weight `e^{κ}`
+on the cylinders. -/
 theorem surjective_sobolevL_of_isRegularAt {δ : ℝ} (hκ : IsAdmissibleWeight Φ κ δ) (hp : p ≠ ⊤)
     (hreg : x.IsRegularAt w) : Function.Surjective (sobolevL w Φ hf 𝒜 κ p) := by
   have hclosed := (isFredholm_sobolevL w hf 𝒜 hκ hp).isClosed_range
