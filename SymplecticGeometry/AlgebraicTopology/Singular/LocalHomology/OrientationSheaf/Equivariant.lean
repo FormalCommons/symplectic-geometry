@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphFinrank
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
@@ -56,7 +56,7 @@ For homeomorphisms `φ : M' ≃ₜ M` and `χ : N' ≃ₜ N` and local homeomorp
 Unfolding the isomorphisms along `φ` and `χ` to those of the pulled-back charts, and changing the
 models of `ψ'` with
 `pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq` of
-`OrientationSheaf/LocalHomeomorph.lean`, both sides become, by the composition law
+`OrientationSheaf/LocalHomeomorph/Corners.lean`, both sides become, by the composition law
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq`, the isomorphism
 along the common composite.
 

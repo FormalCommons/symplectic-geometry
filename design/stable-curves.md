@@ -614,8 +614,9 @@ are rational in them.
     structure of its components away from the ends, and takes the map of
     the glued curve onto a fibre of the universal curve, smooth in all
     these parameters; the clause asks continuity in `(σ, τ)` and
-    smoothness only in the marks, which is what `Gluing/ChartPoint.lean`
-    uses, though the formula of decision 16 gives more. At `σ = 0` and
+    smoothness in the marks and the point, which is what
+    `Gluing/ChartPoint.lean` and `Regluing.toUnfolding` use, though the
+    formula of decision 16 gives more. At `σ = 0` and
     `τ = 0` the regluing is an unfolding at
     `b₀` (`CurveChart.Regluing.toUnfolding`), as a remarking restricted to
     the fibre over `b₀` is (`Remarking.toUnfolding`), and
