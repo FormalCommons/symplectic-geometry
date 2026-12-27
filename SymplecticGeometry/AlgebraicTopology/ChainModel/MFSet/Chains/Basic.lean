@@ -789,10 +789,7 @@ variable {Z : MFSet.{u}} {X' : Type v} [TopologicalSpace X']
 
 /-- The map of complexes of chains over `ℤ` given in each degree `n` by a linear map
 `φ n : Y.intChains X n →ₗ[ℤ] Z.intChains X' n` that commutes with the differentials
-`SymplecticGeometry.MFSet.intDifferential`. Its body is exposed, so that the maps of complexes
-defined with it, and their base change to a ring `R`, are `ModuleCat.ofHom (φ n)` in degree `n` by
-definition in other files too. -/
-@[expose]
+`SymplecticGeometry.MFSet.intDifferential`. -/
 def intChainComplexHom (φ : ∀ n, Y.intChains X n →ₗ[ℤ] Z.intChains X' n)
     (hφ : ∀ n, Z.intDifferential X' n ∘ₗ φ (n + 1) = φ n ∘ₗ Y.intDifferential X n) :
     Y.intChainComplex X ⟶ Z.intChainComplex X' :=

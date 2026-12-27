@@ -370,8 +370,9 @@ variable (X) in
 @[simp]
 theorem chainsToSimplicial_f (hτ : τ.IsOrdered) (n : ℕ) :
     (τ.chainsToSimplicial X R hτ).f n =
-      ModuleCat.ofHom ((τ.intChainsToSimplicial (X := X) n).baseChange R) :=
-  (rfl)
+      ModuleCat.ofHom ((τ.intChainsToSimplicial (X := X) n).baseChange R) := by
+  rw [chainsToSimplicial_def, Functor.mapHomologicalComplex_map_f,
+    intChainComplexToSimplicial_f, ModuleCat.baseChange_map_ofHom]
 
 /-- **`chainsToSimplicial` on the summand of a generator**: it sends `r ⊗ z` in the summand of a
 generator `g` to `r` tensor the fundamental simplicial chain of the top stratum of

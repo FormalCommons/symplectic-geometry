@@ -407,8 +407,9 @@ variable (X R) in
 @[simp]
 theorem chainsPushforward_f (f : Y ⟶ Z) (n : ℕ) :
     (chainsPushforward X R f).f n =
-      ModuleCat.ofHom ((intChainsPushforward (X := X) f n).baseChange R) :=
-  (rfl)
+      ModuleCat.ofHom ((intChainsPushforward (X := X) f n).baseChange R) := by
+  rw [chainsPushforward_def, Functor.mapHomologicalComplex_map_f, intChainComplexPushforward_f,
+    ModuleCat.baseChange_map_ofHom]
 
 /-- The map of chains over `R` induced by a morphism of MF-sets `f` on an element `x` is the base
 change of the map of chains over `ℤ` at `x`. -/

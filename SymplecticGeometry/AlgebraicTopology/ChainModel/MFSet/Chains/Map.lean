@@ -247,8 +247,9 @@ variable (R) in
 `SymplecticGeometry.MFSet.intChainsMap`. -/
 @[simp]
 theorem chainsMap_f (f : C(X, X')) (n : ℕ) :
-    (chainsMap (Y := Y) R f).f n = ModuleCat.ofHom ((Y.intChainsMap f n).baseChange R) :=
-  (rfl)
+    (chainsMap (Y := Y) R f).f n = ModuleCat.ofHom ((Y.intChainsMap f n).baseChange R) := by
+  rw [chainsMap_def, Functor.mapHomologicalComplex_map_f, intChainComplexMap_f,
+    ModuleCat.baseChange_map_ofHom]
 
 /-- The map of chains over `R` induced by a continuous map `f` on an element `x` is the base
 change of the map of chains over `ℤ` at `x`. -/
