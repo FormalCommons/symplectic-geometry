@@ -30,10 +30,11 @@ The proof is that of the sphere step of the library's
 `SymplecticGeometry.StableMap.LinearizationSplitting.exists_linearization_eq_of_sobolevL_eq`
 (`StableMap/Sobolev/Regularity.lean`), with the sphere component of the weighted realization in
 place of a component of `StableMap.LinearizationSplitting.sobolevL`: by `sobolevL_apply` and
-`coe_sphereSobolevK` the term of finite rank moves to the right-hand side, where it is the Sobolev
-form of a smooth form, and the library's smooth range regularity
-`TauCeti.IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection`
-(`Manifold/VectorBundle/Sobolev/CauchyRiemann/HigherOrder`) applies to `sphereSobolevSuccL`
+`coe_sphereSobolevK` the term of finite rank is the Sobolev form of a smooth form added to the
+elliptic part, and the library's smooth range regularity in the form
+`exists_contMDiffSection_of_sobolevSuccL_add_eq_ofContMDiffSection` (namespace
+`TauCeti.IsRealCauchyRiemannOperator`, `Manifold/VectorBundle/Sobolev/CauchyRiemann/HigherOrder`)
+applies to `sphereSobolevSuccL`
 (`sphereSobolevSuccL_def`).
 
 ## References
@@ -110,30 +111,20 @@ theorem exists_contMDiffSection_of_sobolevL_snd_eq (u : sobolevDomain Φ 𝒜 κ
             (x.sphereFrozenTerm a.property x.e) ξ₀ =
           ⇑(η - x.sphereSplittingForm w G (hf a) (sobolevPointEvalL Φ 𝒜 κ p u)) := by
   set Q := sobolevPointEvalL Φ 𝒜 κ p u
-  -- The term of finite rank is the Sobolev form of a smooth form, so it moves to the right.
+  -- The term of finite rank is the Sobolev form of a smooth form, added to the elliptic part.
   have hD : (sphereSobolevSuccL (hf a) (𝒜 a) p 0 (u.val.2.1 a) :
-        SobolevSection (𝒜 a).tangentHom volume p 0) =
+        SobolevSection (𝒜 a).tangentHom volume p 0) +
       SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume p 0
-        ⟨⇑(η - x.sphereSplittingForm w G (hf a) Q),
-          (η - x.sphereSplittingForm w G (hf a) Q).contMDiff.of_le (by simp)⟩ := by
-    have hi : (sphereSobolevSuccL (hf a) (𝒜 a) p 0 (u.val.2.1 a) :
-          SobolevSection (𝒜 a).tangentHom volume p 0) +
-        SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume p 0
-          (ContMDiffSection.ofLE (by simp) (x.sphereSplittingForm w G (hf a) Q)) =
-        SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume p 0
-          (ContMDiffSection.ofLE ENat.LEInfty.out η) := by
-      rwa [sobolevL_apply, Submodule.coe_add, coe_sphereSobolevK] at hu
-    rw [eq_sub_of_add_eq hi, ← map_sub]
-    refine congrArg _ (ContMDiffSection.ext fun y ↦ ?_)
-    simp only [ContMDiffSection.coe_sub, ContMDiffSection.coe_ofLE, ContMDiffSection.coeFn_mk,
-      Pi.sub_apply]
+        (ContMDiffSection.ofLE (by simp) (x.sphereSplittingForm w G (hf a) Q)) =
+      SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume p 0
+        (ContMDiffSection.ofLE ENat.LEInfty.out η) := by
+    rwa [sobolevL_apply, Submodule.coe_add, coe_sphereSobolevK] at hu
   rw [sphereSobolevSuccL_def] at hD
-  obtain ⟨ξ₀, hξ₀, hDξ₀⟩ :=
-    IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection
+  exact
+    IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevSuccL_add_eq_ofContMDiffSection
       (A := 𝒜 a) (hD := isRealCauchyRiemannOperator_sphereFrozenTerm G (hf a))
       (hDs := contMDiffCovariantDerivativeOn_sphereFrozenTerm G (hf a)) (p := p) (k := 0)
       (ENNReal.one_lt_two.trans Fact.out) hD
-  exact ⟨ξ₀, hξ₀.trans (congrArg _ (ContMDiffSection.ofLE_eq_mk _ _).symm), hDξ₀⟩
 
 end ThickenedTrajectory
 

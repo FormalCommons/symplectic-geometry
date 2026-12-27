@@ -47,6 +47,14 @@ fundamental singular chain of the standard simplex itself, read in the topologic
 identity simplex (`SymplecticGeometry.PLCell.fundamentalSingularChain_simplex_top`, in
 `SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.FundamentalChain`).
 
+For the top stratum of the twice subdivided standard simplex `(simplex n).subdivision.subdivision`,
+read in the topological simplex in the same way, the fundamental singular chain is
+`TauCeti.singularSubdivisionX` applied twice to `TauCeti.idSimplex n`
+(`SymplecticGeometry.PLCell.fundamentalSingularChain_subdivision_subdivision_simplex`). This
+follows from `PLCell.fundamentalSingularChain_subdivision` for the cell `(simplex n).subdivision`,
+the naturality of Tau Ceti's subdivision `TauCeti.singularSubdivision` along the map to the
+topological simplex, and `PLCell.fundamentalSingularChain_subdivision_simplex`.
+
 Both sides live in the same chain complex: Tau Ceti's `singularChains (ULift ℤ)` of a space `X`
 is, by definition, the chain complex `(TopCat.toSSet.obj X).chainComplex` with coefficients in
 `ULift ℤ` on which `TauCeti.singularSubdivisionX` acts.
@@ -61,6 +69,9 @@ is, by definition, the chain complex `(TopCat.toSSet.obj X).chainComplex` with c
 * `SymplecticGeometry.PLCell.fundamentalSingularChain_subdivision_simplex`: the fundamental
   singular chain of the subdivided standard simplex, read in the topological simplex, is
   `TauCeti.singularSubdivisionX` of the identity simplex.
+* `SymplecticGeometry.PLCell.fundamentalSingularChain_subdivision_subdivision_simplex`: the
+  fundamental singular chain of the twice subdivided standard simplex, read in the topological
+  simplex, is `TauCeti.singularSubdivisionX` applied twice to the identity simplex.
 
 ## References
 
@@ -199,6 +210,76 @@ theorem fundamentalSingularChain_subdivision_simplex (n : ℕ) :
   -- which `exact` unfolds.
   exact (congrArg _ (ConcreteCategory.congr_hom hN _).symm).trans
     (ConcreteCategory.congr_hom hX _)
+
+/-! ### The twice subdivided standard simplex -/
+
+/-- **The fundamental singular chain of the twice subdivided standard simplex is Tau Ceti's
+barycentric subdivision applied twice to the identity simplex.** The fundamental singular chain of
+the top stratum of `(simplex n).subdivision.subdivision`, at the standard orientation carried
+along both isomorphisms `subdivisionIso`, pushed to Mathlib's topological simplex by the inverse of
+the second `subdivisionIso` followed by `subdivisionSimplexHomeomorphToTop`, and moved to the
+equal degree `n`, is `TauCeti.singularSubdivisionX` applied twice to the identity simplex
+`TauCeti.idSimplex n` with coefficient `1`. -/
+theorem fundamentalSingularChain_subdivision_subdivision_simplex (n : ℕ) :
+    (((singularChains (ULift.{u} ℤ)).obj (simplexModel.{u} n)).XIsoOfEq
+        ((subdivision_dim _ ⊤).trans ((subdivision_dim _ ⊤).trans simplex_dim_top))).hom.hom
+      ((((singularChains (ULift.{u} ℤ)).map
+          (TopCat.ofHom ((subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap.comp
+            (Iso.toPLHomeomorph
+              (inv (simplex.{u} n).subdivision.subdivisionIso)).toHomeomorph.toContinuousMap))).f
+          _).hom
+        ((simplex.{u} n).subdivision.subdivision.fundamentalSingularChain ⊤
+          ((simplex.{u} n).subdivision.subdivisionIso.orientationEquiv
+            (subdivisionIso_idxIso_apply _ ⊤)
+            ((simplex.{u} n).subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ ⊤)
+              (stdSimplexOrientation ⊤))))) =
+      (singularSubdivisionX (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (simplexModel.{u} n) n).hom
+        ((singularSubdivisionX (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
+            (simplexModel.{u} n) n).hom
+          (((TopCat.toSSet.obj (simplexModel.{u} n)).ιChainComplex
+            (R := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (idSimplex n)).hom 1)) := by
+  set T := (simplex.{u} n).subdivision
+  have h₁ : T.subdivision.dim ⊤ = T.dim ⊤ := subdivision_dim T ⊤
+  have h₂ : T.dim ⊤ = n := (subdivision_dim _ ⊤).trans simplex_dim_top
+  set z := (simplex.{u} n).subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ ⊤)
+    (stdSimplexOrientation ⊤)
+  set g := TopCat.ofHom (subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap
+  set ψ := TopCat.ofHom (Iso.toPLHomeomorph (inv T.subdivisionIso)).toHomeomorph.toContinuousMap
+  have hsub := fundamentalSingularChain_subdivision T ⊤ z
+  have hsim := fundamentalSingularChain_subdivision_simplex.{u} n
+  -- The naturality of the subdivision along `g`, in degree `T.dim ⊤`.
+  have hT : (((singularChains (ULift.{u} ℤ)).map g).f (T.dim ⊤)).hom
+      ((singularSubdivisionX (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ (T.dim ⊤)).hom
+        (T.fundamentalSingularChain ⊤ z)) =
+      (singularSubdivisionX (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ (T.dim ⊤)).hom
+        ((((singularChains (ULift.{u} ℤ)).map g).f (T.dim ⊤)).hom
+          (T.fundamentalSingularChain ⊤ z)) := by
+    have hn := HomologicalComplex.congr_hom
+      ((singularSubdivision (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).naturality g) (T.dim ⊤)
+    rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, singularSubdivision_app,
+      singularSubdivision_app, singularSubdivisionChainMap_f, singularSubdivisionChainMap_f] at hn
+    exact (congrArg (fun φ => ModuleCat.Hom.hom φ (T.fundamentalSingularChain ⊤ z)) hn).symm
+  have e₁ (y) := congrArg (fun φ => ModuleCat.Hom.hom φ y)
+    (HomologicalComplex.XIsoOfEq_hom_naturality ((singularChains (ULift.{u} ℤ)).map g) h₁)
+  have e₂ (y) :
+      ((((singularChains (ULift.{u} ℤ)).obj (simplexModel.{u} n)).XIsoOfEq h₂).hom).hom
+        ((singularSubdivisionX (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (simplexModel.{u} n)
+          (T.dim ⊤)).hom y) =
+      (singularSubdivisionX (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (simplexModel.{u} n)
+          n).hom ((((singularChains (ULift.{u} ℤ)).obj (simplexModel.{u} n)).XIsoOfEq h₂).hom.hom
+            y) := by
+    have h := HomologicalComplex.XIsoOfEq_hom_naturality
+      (K := (singularChains (ULift.{u} ℤ)).obj (simplexModel.{u} n))
+      (L := (singularChains (ULift.{u} ℤ)).obj (simplexModel.{u} n))
+      (singularSubdivisionChainMap (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
+        (simplexModel.{u} n)) h₂
+    rw [singularSubdivisionChainMap_f, singularSubdivisionChainMap_f] at h
+    exact congrArg (fun φ => ModuleCat.Hom.hom φ y) h
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at e₁
+  rw [TopCat.ofHom_comp, Functor.map_comp, HomologicalComplex.comp_f, ModuleCat.hom_comp,
+    LinearMap.comp_apply, ← HomologicalComplex.XIsoOfEq_hom_comp_XIsoOfEq_hom _ h₁ h₂,
+    ModuleCat.hom_comp, LinearMap.comp_apply, e₁, hsub, hT]
+  exact (e₂ _).trans (congrArg _ hsim)
 
 end PLCell
 

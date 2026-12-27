@@ -141,7 +141,7 @@ half-space, on germs at boundary points
 homeomorphism acts by the transport `orientationSheafPushforwardIsoOfIsHomeomorph`, on the side of
 `∂M` by the stalk isomorphisms `orientationSheafStalkIsoOfIsHomeomorph` of its restriction
 `∂M ≃ₜ ∂M'`. The proof takes a local collar `c` at `z` inside `e⁻¹ V` and the collar
-`TauCeti.IsCollar.homeomorphCollar e c` that `e` carries to `e z`, computes both germs in local
+`TauCeti.IsCollar.embeddingCollar` of `e '' D` that `e` carries, computes both germs in local
 homology with
 `orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom`, and
 compares them by the naturality of the collar suspension
@@ -741,25 +741,28 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
       (((Opens.map (TopCat.ofHom e)).obj V).isOpen.mem_nhds hz)
   set z' : D := ⟨z.val, hzD⟩
   -- The collar carried by `e`.
-  have hc' := IsCollar.isCollar_homeomorphCollar e' c hc
+  have hφ : Topology.IsEmbedding e' := e'.isEmbedding
+  have hc' := IsCollar.isCollar_embeddingCollar c e'.isOpenEmbedding hc
   have hDB' : e' '' D ⊆ (f.halfSpaceModelWithCorners hf).boundary M' := by
     rw [← heB] at hDB
     exact image_subset_iff.2 hDB
   have hcI' : ∀ x, 0 < (x.2 : ℝ) →
-      IsCollar.homeomorphCollar e' c x ∈ (f.halfSpaceModelWithCorners hf).interior M' :=
+      IsCollar.embeddingCollar hφ c x ∈ (f.halfSpaceModelWithCorners hf).interior M' :=
     fun x hx ↦ by
-      rw [IsCollar.homeomorphCollar_def, Function.comp_apply, Function.comp_apply, ← mem_preimage,
+      rw [IsCollar.embeddingCollar_def, Function.comp_apply, Function.comp_apply, ← mem_preimage,
         heI]
       exact hcI _ hx
   have hD' : e' '' D ∈
-      𝓝[(f.halfSpaceModelWithCorners hf).boundary M'] ((e'.image D z' : ↥(e' '' D)) : M') := by
+      𝓝[(f.halfSpaceModelWithCorners hf).boundary M'] 
+        ((hφ.homeomorphImage D z' : ↥(e' '' D)) : M') := by
     -- `show`: the point of `hD` is `z`, which is `z'` only after the projection `Subtype.val`
     -- of `⟨z, hzD⟩` reduces; `rw [← heB]` below needs it written as `z'`
     have h := Filter.image_mem_map (m := e') (show D ∈ 𝓝[_] (z' : M) from hD)
     rw [e'.isEmbedding.map_nhdsWithin_eq, ← heB, e'.image_preimage] at h
     exact h
-  have hσV : IsCollar.collarSegment (IsCollar.homeomorphCollar e' c) (e'.image D z') ⊆ V := by
-    rw [IsCollar.collarSegment_homeomorphCollar]
+  have hσV :
+      IsCollar.collarSegment (IsCollar.embeddingCollar hφ c) (hφ.homeomorphImage D z') ⊆ V := by
+    rw [IsCollar.collarSegment_embeddingCollar]
     exact image_subset_iff.2 hσU
   -- the germ lemmas at `z` and at `e z`
   have hG :=
@@ -767,7 +770,7 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
       k M hf hn hc hDB hcI z' hD _ hσU
   have hG' :=
     orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom
-      k M' hf hn hc' hDB' hcI' (e'.image D z') hD' V hσV
+      k M' hf hn hc' hDB' hcI' (hφ.homeomorphImage D z') hD' V hσV
   -- after `subst hK`, the `eqToHom` of the degree in `hG` and `hG'` is an identity
   simp only [eqToHom_refl, Category.comp_id] at hG hG'
   -- read both sides in `H_n(∂M', ∂M' ∖ e z)`
@@ -794,13 +797,13 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     (whisker_eq _ e1)))).trans ?_
   refine ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm.trans
     ((eq_whisker hG _).trans ?_)
-  have hKB' := hc'.inter_collarSegment_subset_of_disjoint (e'.image D z')
+  have hKB' := hc'.inter_collarSegment_subset_of_disjoint (hφ.homeomorphImage D z')
     (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI'
   have hN := IsCollar.localHomologyCollarSuspensionIso_inv_naturality hc z' hDB hKB hD hc'
-    (e'.image D z') hDB' hKB' hD' (ModuleCat.of k k) e
+    (hφ.homeomorphImage D z') hDB' hKB' hD' (ModuleCat.of k k) e
     (fun _ hx ↦ e'.injective
-      ((mem_singleton_iff.1 hx).trans (IsCollar.homeomorphCollar_image_apply e' c z' _)))
-    (IsCollar.collarSegment_homeomorphCollar e' c z' ▸ (e'.preimage_image _).subset)
+      ((mem_singleton_iff.1 hx).trans (IsCollar.embeddingCollar_image_apply hφ c z' _)))
+    (IsCollar.collarSegment_embeddingCollar hφ c z' ▸ (e'.preimage_image _).subset)
     eB.toContinuousMap (fun _ ↦ rfl)
     (fun _ hx ↦ eB.injective (Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hx))))
     (Module.finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
@@ -823,19 +826,20 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
         (orientationSheafStalkIsoOfMemInterior k M' _
           ⟨_, hcI' _ CollarModel.coe_half_pos⟩).hom ≫
         eqToHom (congrArg (localHomology (ModuleCat.of k k)
-          ({IsCollar.homeomorphCollar e' c (e'.image D z', CollarModel.half)} : Set M')) h) =
+          ({IsCollar.embeddingCollar hφ c (hφ.homeomorphImage D z', CollarModel.half)} :
+            Set M')) h) =
       (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ _ _ hpU ≫
         (orientationSheafStalkIsoOfMemInterior k M _ ⟨_, hpI⟩).hom ≫
         eqToHom (congrArg (localHomology (ModuleCat.of k k)
           ({c (z', CollarModel.half)} : Set M)) h) ≫
         localHomologyMap (ModuleCat.of k k) e (S := {c (z', CollarModel.half)})
-          (T := {IsCollar.homeomorphCollar e' c (e'.image D z', CollarModel.half)})
+          (T := {IsCollar.embeddingCollar hφ c (hφ.homeomorphImage D z', CollarModel.half)})
           (fun _ hx ↦ he.injective ((mem_singleton_iff.1 hx).trans
-            (IsCollar.homeomorphCollar_image_apply e' c z' _))) d := by
+            (IsCollar.embeddingCollar_image_apply hφ c z' _))) d := by
     rintro _ rfl
     simpa only [eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc] using
       orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap k _ _ e
-        he V ⟨_, hpI⟩ hpU _ (IsCollar.homeomorphCollar_image_apply e' c z' _).symm _ _
+        he V ⟨_, hpI⟩ hpU _ (IsCollar.embeddingCollar_image_apply hφ c z' _).symm _ _
   exact ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
       (whisker_eq _ (Category.assoc _ _ _))))).symm.trans
     ((eq_whisker (hP _ hn) _).trans
