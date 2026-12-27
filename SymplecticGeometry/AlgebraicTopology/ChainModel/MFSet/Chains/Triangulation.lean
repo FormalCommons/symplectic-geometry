@@ -211,6 +211,13 @@ theorem cellGenerator_def (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
         ρ :=
   (rfl)
 
+/-- The generator of a cell of dimension `n` has index `n`. -/
+@[simp]
+theorem cellGenerator_idx (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
+    (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n) :
+    (cellGenerator P ρ c).idx = ⟨n⟩ :=
+  (rfl)
+
 /-- The map of the generator of a cell `c` along `ρ` sends a point `x` of the standard
 `n`-simplex to `ρ (e y)`, where `y` is the point of the closed simplex of `c` whose barycentric
 coordinates at the vertices of `c`, in increasing order, are those of `x`, and `e` is the
@@ -244,9 +251,10 @@ corresponds to `x`, through `PLCell.cylinderFaceAtOneIso` and the increasing ide
 `n`-simplex. -/
 theorem cellGenerator_map_apply_eq_fst (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n)
-    (h : Fintype.card c.val.val = n + 1) (x : PLCell.simplex.{u} n) :
+    (x : PLCell.simplex.{u} n) :
     (cellGenerator P ρ c).map x =
-      ρ (inv (PLCell.cylinderFaceAtOneIso c.val ≫ PLCell.stdSimplexIsoSimplex h) x).val.1 := by
+      ρ (inv (PLCell.cylinderFaceAtOneIso c.val ≫
+        PLCell.stdSimplexIsoSimplex ((Fintype.card_coe _).trans c.prop)) x).val.1 := by
   rw [cellGenerator_map_apply]
   refine congrArg ρ (P.triangulation.e.symm.injective (Subtype.ext ?_))
   rw [Homeomorph.symm_apply_apply, c.affineSimplexMap_apply_val, IsIso.inv_comp,
@@ -257,7 +265,7 @@ theorem cellGenerator_map_apply_eq_fst (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
   congr 1
   funext i
   rw [Function.comp_apply, Function.comp_apply, c.coe_vertexEmbedding,
-    PLCell.coe_stdSimplexEnum_apply h i]
+    PLCell.coe_stdSimplexEnum_apply ((Fintype.card_coe _).trans c.prop) i]
 
 /-- **The fundamental simplicial chain as a sum over the top simplices.** The fundamental
 simplicial chain of `z` along `ρ` is the sum, over the cells `c` of dimension `n` of the
