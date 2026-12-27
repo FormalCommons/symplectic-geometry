@@ -57,7 +57,7 @@ rank factor through the finite-dimensional space `x.FiniteDirections`.
 * `ThickenedTrajectory.finrank_quotient_sobolevDomain`: the codimension of the domain is the rank
   of the node differences plus the codimension of `x.flowLineDirections`.
 * `ThickenedTrajectory.IsAdmissibleWeight.index_sobolevL_eq_sum`: the index of the weighted
-  realization is the sum of the indices of the elliptic parts, plus the dimensions of
+  realization adds up the indices of the elliptic parts, plus the dimensions of
   `x.flowLineDirections` and of the obstruction spaces, minus the rank of the node differences.
 
 ## Implementation notes
@@ -382,6 +382,7 @@ theorem IsAdmissibleWeight.index_sobolevL_eq_sum {δ : ℝ} (h : IsAdmissibleWei
     (R := ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
         (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)) ∘L
           (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL)) hK
+    -- After `sobolevL_apply` both sides agree by definition, as in `sobolevL_eq_add`.
     fun u ↦ by rw [sobolevL_apply]; rfl,
     finrank_quotient_sobolevDomain, Module.finrank_prod, Module.finrank_pi_fintype ℝ (ι := A)]
   push_cast
