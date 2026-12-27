@@ -30,19 +30,24 @@ once, for box parameters at most some `a₁ > 0` and the other parameters near `
 
 At one break this is `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`
 for the boxes `D.B j` and `D.B (j + 1)`, with the base points that the broken chain reads on the
-unstable factor of box `j` (`BoxChainData.IsGluingTower.IsBrokenChain.exists_exit_eq_read`) and
-on the stable factor of box `j + 1`
+unstable factor of box `j` (`BoxChainData.IsGluingTower.exists_norm_lt_and_eq_read`) and on the
+stable factor of box `j + 1`
 (`BoxChainData.IsGluingTower.IsBrokenChain.exists_entrance_succ_eq_read`), together with the
 limit of the level points at `q₀`
 (`BoxChainData.IsGluingTower.tendsto_chainLevelPoints_of_exit`), which puts `R q` in the
 neighbourhood that the lemma gives. That lemma wants these base points strictly inside the balls
-on which the boxes read their charts and their invariant sets, while the tower reads them in the
-closed balls of radius `r j`. So the boxes are asked to do so in balls of radii `R j > r j`; the
-setting `BoxChainData.IsBrokenEndChainsSetup` gives this for `R = D.r`
+on which the boxes read their charts and their invariant sets. On the exit side the tower gives
+this: the step from box `j` starts at an exit vector of norm less than `r j`, so box `j` may
+read in any ball of radius `R j ≥ r j`. On the entrance side the tower gives only the closed ball
+of radius `r (j + 1)`, so box `j + 1` is asked to read in a ball of radius `R (j + 1) > r (j + 1)`.
+The setting `BoxChainData.IsBrokenEndChainsSetup` gives these readings for `R = D.r`
 (`BoxChainData.IsBrokenChainSetup.mapsTo_target`,
 `BoxChainData.IsBrokenChainSetup.read_mem_stableSet`,
 `BoxChainData.IsBrokenChainSetup.read_mem_unstableSet` and
-`BoxChainData.stableSetOnFactor_and_unstableSetOnFactor`), once `r j < D.r j`.
+`BoxChainData.stableSetOnFactor_and_unstableSetOnFactor`), and `r j ≤ D.r j`
+(`BoxChainData.IsGluingTower.r_le`); the strict inequality `r (j + 1) < D.r (j + 1)` at the boxes
+after `0` is a hypothesis, which holds when the steps of the tower choose their radii below those
+of `D`.
 
 For all breaks, the constant is the sum of the constants of the finitely many breaks, and the
 neighbourhood of `q₀` the intersection of theirs, which
@@ -106,8 +111,11 @@ as sections, are arbitrary;
 `hEnt = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` and `hEx = hEnt ∘ φ (T (j + 1))`. Let the negative
 gradient of `f` for `g` be Morse–Smale, let `D.c (j + 1) ≠ D.c (j + 2)` be nondegenerate critical
 points, and let the boxes `j` and `j + 1` read their charts, and their
-unstable and stable sets on their factors, in the boxes of radii `R₁ > r j` and `R₁' > r (j + 1)`,
-as in `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`.
+unstable and stable sets on their factors, in the boxes of radii `R₁ ≥ r j` and `R₁' > r (j + 1)`,
+as in `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`. The first
+inequality may be an equality because the tower reads `w j` strictly inside the radius `r j`
+(`BoxChainData.IsGluingTower.exists_norm_lt_and_eq_read`); the second is strict because the
+tower gives the entrance into box `j + 1` only in the closed ball of radius `r (j + 1)`.
 
 Then for every `δ > 0` there are `C ≥ 0` and a neighbourhood `U` of `q₀` such that for all
 `q, q' ∈ U`, with `R q` and `R q'` the points of `e q` and `e q'` on the level `lv i` read in the
@@ -137,7 +145,7 @@ theorem exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le
     (hms : IsMorseSmaleGradient g f)
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1)))
     (hc' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1 + 1)))
-    (hcc' : D.c (j + 1) ≠ D.c (j + 1 + 1)) {R₁ R₁' : ℝ} (hR₁ : r j < R₁)
+    (hcc' : D.c (j + 1) ≠ D.c (j + 1 + 1)) {R₁ R₁' : ℝ} (hR₁ : r j ≤ R₁)
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) R₁ ×ˢ closedBall (0 : (D.B j).unstable) R₁)
       (D.B j).q.target)
@@ -187,12 +195,11 @@ theorem exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le
   -- The broken chain reads `w j` on the unstable factor of box `j`, and its image at the
   -- entrance of box `j + 1` on the stable factor of that box, strictly inside the balls of
   -- radii `R₁` and `R₁'`.
-  obtain ⟨v₁, hv₁, hexit⟩ := hb.exists_exit_eq_read ⟨j, by omega⟩
-  have hwj : w j = (D.B j).read (0, v₁) := (hb.exit_eq ⟨j, hj⟩).symm.trans hexit
+  obtain ⟨v₁, hv₁, hwj⟩ := ht.exists_norm_lt_and_eq_read hj
   obtain ⟨y₁, hy₁, hentr⟩ := hb.exists_entrance_succ_eq_read (k := j) (by omega)
   have hent' : negGradientFlow g hf (T (j + 1)) (w j) = (D.B (j + 1)).read (y₁, 0) :=
     (hb.entrance_succ_eq ⟨j, hj⟩).symm.trans hentr
-  have hv₁R : ‖v₁‖ < R₁ := (mem_closedBall_zero_iff.1 hv₁).trans_lt hR₁
+  have hv₁R : ‖v₁‖ < R₁ := hv₁.trans_le hR₁
   have hy₁R : ‖y₁‖ < R₁' := hy₁.trans_lt hR₁'
   -- The point on the level tends to `z`.
   have hR := ht.tendsto_chainLevelPoints_of_exit hΦ hcrit he hec hlv hi hq₀
@@ -216,13 +223,17 @@ section data of `BoxChainData.IsGluingTower.exists_forall_norm_levelNormalCoord_
 `q₀ = (0, w₀)` be a point of the cube of `e` with box parameters `0` whose chain leaves box `j` at
 `w j` for every `j < n`. Let the negative gradient of `f` for
 `g` be Morse–Smale, let the critical points `D.c (j + 1)` of the boxes `j ≤ n` be nondegenerate,
-with `D.c (j + 1) ≠ D.c (j + 2)` for `j < n`, and let every box `j ≤ n` read its chart, and its
-stable and unstable sets on their factors, in its box of radius `R j > r j`, as in
-`NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`. The setting
+with `D.c (j + 1) ≠ D.c (j + 2)` for `j < n`, let every box `j ≤ n` read its chart in its box of
+radius `R j`, let every box `j < n` read its unstable set on its unstable factor in the ball of
+radius `R j ≥ r j`, and let every box `j + 1`, `j < n`, read its stable set on its stable factor
+in the ball of radius `R (j + 1) > r (j + 1)`, as in
+`NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`. Box `0` thus needs
+no strict inequality, and box `n` no reading of its unstable set. The setting
 `BoxChainData.IsBrokenEndChainsSetup` gives all of this for `R = D.r`
-(`BoxChainData.stableSetOnFactor_and_unstableSetOnFactor`) except `r j < D.r j`; the strict
-inequality is needed because that lemma wants the base points of the broken chain, which the
-tower gives in the closed balls of radius `r j`, strictly inside those balls.
+(`BoxChainData.stableSetOnFactor_and_unstableSetOnFactor`, `BoxChainData.IsGluingTower.r_le`)
+except `r (j + 1) < D.r (j + 1)`; that strict inequality is needed because that lemma wants the
+entrance of the broken chain into box `j + 1`, which the tower gives in the closed ball of radius
+`r (j + 1)`, strictly inside the ball.
 
 Then for every `δ > 0` there are `C ≥ 0`, `a₁ > 0` and a neighbourhood `N` of `w₀` such that for
 all points `q = (τ, w')` and `q' = (τ', w'')` of the cube of `e` with `τ, τ' ∈ [0, a₁] ^ k` and
@@ -255,15 +266,17 @@ theorem exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le
     (hq₀ : ∀ j (hj : j < n), ((e q₀ : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 = w j)
     (hms : IsMorseSmaleGradient g f)
     (hc : ∀ j ≤ n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1)))
-    (hcc' : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1)) {R : ℕ → ℝ} (hrR : ∀ j ≤ n, r j < R j)
+    (hcc' : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1)) {R : ℕ → ℝ} (hrR : ∀ j < n, r j ≤ R j)
+    (hrR' : ∀ j < n, r (j + 1) < R (j + 1))
     (hread : ∀ j ≤ n, MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) (R j) ×ˢ closedBall (0 : (D.B j).unstable) (R j))
       (D.B j).q.target)
-    (hSU : ∀ j ≤ n, (D.B j).StableSetOnFactor (R j) ∧ (D.B j).UnstableSetOnFactor (R j))
-    (hU' : ∀ j ≤ n, ∀ y ∈ closedBall (0 : (D.B j).unstable) (R j),
+    (hU : ∀ j < n, (D.B j).UnstableSetOnFactor (R j))
+    (hU' : ∀ j < n, ∀ y ∈ closedBall (0 : (D.B j).unstable) (R j),
       (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
-    (hS' : ∀ j ≤ n, ∀ y ∈ closedBall (0 : (D.B j).stable) (R j),
-      (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
+    (hS : ∀ j < n, (D.B (j + 1)).StableSetOnFactor (R (j + 1)))
+    (hS' : ∀ j < n, ∀ y ∈ closedBall (0 : (D.B (j + 1)).stable) (R (j + 1)),
+      (D.B (j + 1)).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)))
     {δ : ℝ} (hδ : 0 < δ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ C : ℝ, 0 ≤ C ∧ ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2,
@@ -307,9 +320,9 @@ theorem exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le
   choose C hC U hU hCU using fun j : Fin n ↦
     ht.exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le hΦ hcrit hb he hec
       (hlv j j.isLt) j.isLt (hEx j) (hEnt j) (hi j j.isLt) (hq₀ j j.isLt) hms
-      (hc j j.isLt.le) (hc (j + 1) j.isLt) (hcc' j j.isLt) (hrR j j.isLt.le)
-      (hread j j.isLt.le) (hSU j j.isLt.le).2 (hU' j j.isLt.le) (hrR (j + 1) j.isLt)
-      (hread (j + 1) j.isLt) (hSU (j + 1) j.isLt).1 (hS' (j + 1) j.isLt) hδ
+      (hc j j.isLt.le) (hc (j + 1) j.isLt) (hcc' j j.isLt) (hrR j j.isLt)
+      (hread j j.isLt.le) (hU j j.isLt) (hU' j j.isLt) (hrR' j j.isLt)
+      (hread (j + 1) j.isLt) (hS j j.isLt) (hS' j j.isLt) hδ
   -- The sum of the constants, and the box parameters and other parameters for which `q` lies
   -- in every neighbourhood.
   have hUq : ∀ᶠ q in 𝓝 q₀, q ∈ ⋂ j, U j := iInter_mem.2 hU
