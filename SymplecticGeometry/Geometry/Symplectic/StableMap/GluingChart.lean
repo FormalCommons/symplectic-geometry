@@ -406,6 +406,7 @@ theorem disc_def (e : (c.fibre b₀).Flag × Bool) : ζ.disc e = ζ.pt e '' Metr
   (rfl)
 
 /-- The point with coordinate `w` at a branch lies in the disc there exactly when `‖w‖ ≤ 2`. -/
+@[simp]
 theorem pt_mem_disc_iff {e : (c.fibre b₀).Flag × Bool} {w : ℂ} :
     ζ.pt e w ∈ ζ.disc e ↔ ‖w‖ ≤ 2 := by
   rw [disc_def, (ζ.pt_injective e).mem_set_image, mem_closedBall_zero_iff]
@@ -416,6 +417,7 @@ theorem pt_mem_disc {e : (c.fibre b₀).Flag × Bool} {w : ℂ} (hw : ‖w‖ �
   ζ.pt_mem_disc_iff.2 hw
 
 /-- The flag point of a branch lies in the disc there. -/
+@[simp]
 theorem flagPoint_mem_disc (e : (c.fibre b₀).Flag × Bool) :
     flagPoint (c.fibre b₀).data e ∈ ζ.disc e := by
   rw [← ζ.pt_zero e]
