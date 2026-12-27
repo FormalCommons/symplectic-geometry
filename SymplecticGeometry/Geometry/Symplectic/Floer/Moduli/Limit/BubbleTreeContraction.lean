@@ -14,8 +14,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSu
 
 In a limit of pseudoholomorphic curves, a level of a bubble tree whose sphere is constant is a
 stable component of the limit domain only when it carries at least two children: with the node at
-`∞` to its parent, its sphere then has three special points. This is the condition of the field
-`isStable` of `SymplecticGeometry.Floer.BubblingLimit`. A tree of levels
+`∞` to its parent, its sphere then has three special points. This is the clause `isStable` of the
+field `isStablePseudoholomorphic` of `SymplecticGeometry.Floer.BubblingLimit`. A tree of levels
 built from limits of sphere components need not satisfy it, and this file removes the levels
 that break it.
 
@@ -344,8 +344,8 @@ rooted tree `T'` and an injective map `f` from its levels to those of `T` such t
   matches the levels of `T'` with a nonconstant sphere `u (f b)` one to one with those of `T`;
 * the spheres `u (f b)` are attached on `T'`;
 * the sphere of the root of `T'` takes at `∞` the value of the sphere of the root of `T`;
-* every level of `T'` with a constant sphere has at least two children, the condition of the field
-  `isStable` of `SymplecticGeometry.Floer.BubblingLimit`.
+* every level of `T'` with a constant sphere has at least two children, the clause `isStable` of
+  the field `isStablePseudoholomorphic` of `SymplecticGeometry.Floer.BubblingLimit`.
 
 The tree `T'` is obtained by taking out, one at a time, constant levels with at most one child
 (`erase`). -/
