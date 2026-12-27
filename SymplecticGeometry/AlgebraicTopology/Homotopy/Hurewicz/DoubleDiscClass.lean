@@ -10,8 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphe
 public import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.CubePair
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.SquareClass
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.SquarePairSphere
-import TauCeti.Geometry.Euclidean.Inversion
-import TauCeti.Topology.Compactification.OnePoint.UnitCircleInversion
+import SymplecticGeometry.Topology.Compactification.OnePoint.Inversion
 
 /-!
 # The class of two squares that agree off a disc
@@ -31,12 +30,12 @@ minus the spherical class of the doubled disc of `f` and `f'`
 **Proof.** Extend `c` and `c'` to maps `F F' : ℂ → X` by projecting `ℂ` onto the closed square;
 they agree off the disc. Let `v` be the doubled disc of `F` and `F'`, and let
 `ι : ℂ → OnePoint ℂ` be the inversion in the circle on the disc, sending `z` to `∞`, and the
-identity off it; on the disc it is Tau Ceti's `OnePoint.unitCircleInversion` conjugated by
-`w ↦ z + r w`, so it is continuous. Off the open disc, push the point `p` along the segment to
-its inverse in both squares, and keep `F` (resp. `F'`) on the disc. This homotopy keeps the two
-squares equal on the boundary of `I²`, and ends at `v ∘ j ∘ (s, t) ↦ s + t i` and
-`v ∘ ι ∘ (s, t) ↦ s + t i`, where `j` is the inclusion `ℂ → OnePoint ℂ`; so the two pairs have
-the same class
+identity off it; on the disc it is the inversion of the Riemann sphere in that circle
+(`SymplecticGeometry.onePointInversion`), so it is continuous. Off the open disc, push the point
+`p` along the segment (`AffineMap.lineMap`) to its inverse in both squares, and keep `F`
+(resp. `F'`) on the disc. This homotopy keeps the two squares equal on the boundary of `I²`, and
+ends at `v ∘ j ∘ (s, t) ↦ s + t i` and `v ∘ ι ∘ (s, t) ↦ s + t i`, where `j` is the inclusion
+`ℂ → OnePoint ℂ`; so the two pairs have the same class
 (`SymplecticGeometry.cubePairHomologyClass_eq_of_homotopy`). By naturality
 (`SymplecticGeometry.singularHomologyMap_cubePairHomologyClass`) the class of the end pair is the
 image under `v` of the class of `(j ∘ ·, ι ∘ ·)` in the Riemann sphere. The second square misses
@@ -128,80 +127,117 @@ private theorem complexUnitSquare_squareProj_notMem {D : Set ℂ} (hD : D ⊆ op
 
 /-! ### The deformation and the inversion of the disc -/
 
-/-- The point `p` pushed a time `t` along the segment from `p` to its inverse in the circle
+/-- At the time `t`, the map that is `A` on the closed disc `closedBall z r` and, off it, `B` at
+the point moved the fraction `t` of the way along the segment to its inverse in the circle
 `sphere z r`. -/
-private def pushInv (z : ℂ) (r : ℝ) (t : I) (p : ℂ) : ℂ :=
-  p + (t : ℂ) * (inversion z r p - p)
+private def glue (z : ℂ) (r : ℝ) (A B : ℂ → X) (x : I × ℂ) : X :=
+  if dist x.2 z ≤ r then A x.2 else B (AffineMap.lineMap x.2 (inversion z r x.2) (x.1 : ℝ))
 
-private theorem pushInv_zero (z : ℂ) (r : ℝ) (p : ℂ) : pushInv z r 0 p = p := by
-  simp [pushInv]
-
-private theorem pushInv_one (z : ℂ) (r : ℝ) (p : ℂ) : pushInv z r 1 p = inversion z r p := by
-  simp [pushInv]
-
-/-- `A` on the closed disc and `B` composed with the pushed point off it: continuous in the time
-and the point when `A` and `B` agree on the circle. -/
 private theorem continuous_glue {z : ℂ} {r : ℝ} (hr : 0 < r) {A B : ℂ → X} (hA : Continuous A)
-    (hB : Continuous B) (hAB : EqOn A B (sphere z r)) :
-    Continuous fun x : I × ℂ ↦ if dist x.2 z ≤ r then A x.2 else B (pushInv z r x.1 x.2) := by
+    (hB : Continuous B) (hAB : EqOn A B (sphere z r)) : Continuous (glue z r A B) := by
+  unfold glue
   refine continuous_if_le (by fun_prop) continuous_const (hA.comp continuous_snd).continuousOn
     ?_ ?_
   · rintro ⟨t, p⟩ hp
     have hpz : p ≠ z := dist_pos.1 (hr.trans_le hp)
-    refine (hB.continuousAt.comp ?_).continuousWithinAt
-    unfold pushInv
-    have hinv : ContinuousAt (fun x : I × ℂ ↦ inversion z r x.2) (t, p) :=
-      continuousAt_const.inversion continuousAt_const continuous_snd.continuousAt hpz
-    fun_prop
+    exact (hB.continuousAt.comp (continuousAt_snd.lineMap
+      (continuousAt_const.inversion continuousAt_const continuousAt_snd hpz)
+      (continuous_subtypeVal.comp continuous_fst).continuousAt)).continuousWithinAt
   · rintro ⟨t, p⟩ hp
     have hs : p ∈ sphere z r := mem_sphere.2 hp
-    simp only [pushInv, inversion_of_mem_sphere hs, sub_self, mul_zero, add_zero]
+    simp only [inversion_of_mem_sphere hs, AffineMap.lineMap_same_apply]
     exact hAB hs
 
-/-- The inversion in the circle `sphere z r` as a map from `ℂ` to the Riemann sphere, sending the
-centre to `∞`: Tau Ceti's inversion `OnePoint.unitCircleInversion` in the unit circle, conjugated
-by `w ↦ z + r w`. -/
-private def sphereInv (z : ℂ) {r : ℝ} (hr : r ≠ 0) : C(ℂ, OnePoint ℂ) :=
-  ⟨fun p ↦ OnePoint.map (fun w ↦ z + r * w) (unitCircleInversion ((p - z) / r : ℂ)),
-    (((Homeomorph.mulLeft₀ (r : ℂ) (Complex.ofReal_ne_zero.2 hr)).trans
-      (Homeomorph.addLeft z)).onePointCongr.continuous.comp
-      (unitCircleInversion.continuous.comp (continuous_coe.comp
-        (show Continuous fun p : ℂ ↦ (p - z) / r by fun_prop))) :)⟩
+omit [TopologicalSpace X] in
+private theorem glue_zero (z : ℂ) (r : ℝ) (A B : ℂ → X) (p : ℂ) :
+    glue z r A B (0, p) = if dist p z ≤ r then A p else B p := by
+  simp [glue]
 
-private theorem sphereInv_apply (z : ℂ) {r : ℝ} (hr : r ≠ 0) (p : ℂ) :
-    sphereInv z hr p =
-      OnePoint.map (fun w ↦ z + r * w) (unitCircleInversion ((p - z) / r : ℂ)) :=
+omit [TopologicalSpace X] in
+private theorem glue_one (z : ℂ) (r : ℝ) (A B : ℂ → X) (p : ℂ) :
+    glue z r A B (1, p) = if dist p z ≤ r then A p else B (inversion z r p) := by
+  simp [glue]
+
+omit [TopologicalSpace X] in
+private theorem glue_of_lt (z : ℂ) {r : ℝ} (A B : ℂ → X) (t : I) {p : ℂ} (hp : r < dist p z) :
+    glue z r A B (t, p) = B (AffineMap.lineMap p (inversion z r p) (t : ℝ)) := by
+  simp [glue, hp.not_ge]
+
+/-- The homotopy of squares `(t, w) ↦ glue z r A B (t, s + t i)`, from `c` to `e`. -/
+private def glueHomotopy {z : ℂ} {r : ℝ} (hr : 0 < r) {A B : ℂ → X} (hA : Continuous A)
+    (hB : Continuous B) (hAB : EqOn A B (sphere z r)) {c e : SingularCube X 2}
+    (h₀ : ∀ w, glue z r A B (0, complexUnitSquare w) = c w)
+    (h₁ : ∀ w, glue z r A B (1, complexUnitSquare w) = e w) : ContinuousMap.Homotopy c e where
+  toFun x := glue z r A B (x.1, complexUnitSquare x.2)
+  continuous_toFun := (continuous_glue hr hA hB hAB).comp
+    (continuous_fst.prodMk (complexUnitSquare.continuous.comp continuous_snd))
+  map_zero_left := h₀
+  map_one_left := h₁
+
+private theorem glueHomotopy_curry {z : ℂ} {r : ℝ} (hr : 0 < r) {A B : ℂ → X}
+    (hA : Continuous A) (hB : Continuous B) (hAB : EqOn A B (sphere z r)) {c e : SingularCube X 2}
+    (h₀ : ∀ w, glue z r A B (0, complexUnitSquare w) = c w)
+    (h₁ : ∀ w, glue z r A B (1, complexUnitSquare w) = e w) (t : I) (w : I^(Fin 2)) :
+    (glueHomotopy hr hA hB hAB h₀ h₁).curry t w = glue z r A B (t, complexUnitSquare w) :=
   (rfl)
-
-private theorem sphereInv_self (z : ℂ) {r : ℝ} (hr : r ≠ 0) : sphereInv z hr z = ∞ := by
-  rw [sphereInv_apply, sub_self, zero_div, unitCircleInversion_zero, map_infty]
-
-private theorem sphereInv_of_ne (z : ℂ) {r : ℝ} (hr : r ≠ 0) {p : ℂ} (hp : p ≠ z) :
-    sphereInv z hr p = ((inversion z r p : ℂ) : OnePoint ℂ) := by
-  have hpz : (p - z) / r ≠ 0 := div_ne_zero (sub_ne_zero.2 hp) (Complex.ofReal_ne_zero.2 hr)
-  have h := TauCeti.inversion_eq_conj_reciprocal z r p
-  rw [RCLike.ofReal_eq_complex_ofReal] at h
-  rw [sphereInv_apply, unitCircleInversion_coe hpz, map_some, h, map_div₀,
-    Complex.conj_ofReal, inv_div]
-  ring_nf
 
 /-- The map `ι : ℂ → OnePoint ℂ` that is the inversion in the circle `sphere z r` on the closed
 disc, with `z ↦ ∞`, and the inclusion off the disc. -/
 private def discInv (z : ℂ) {r : ℝ} (hr : 0 < r) : C(ℂ, OnePoint ℂ) :=
-  ⟨fun p ↦ if dist p z ≤ r then sphereInv z hr.ne' p else (p : OnePoint ℂ),
-    continuous_if_le (by fun_prop) continuous_const (sphereInv z hr.ne').continuous.continuousOn
+  ⟨fun p ↦ if dist p z ≤ r then onePointInversion z hr.ne' p else (p : OnePoint ℂ),
+    continuous_if_le (by fun_prop) continuous_const
+      ((onePointInversion z hr.ne').continuous.comp continuous_coe).continuousOn
       continuous_coe.continuousOn fun p hp ↦ by
         have hs : p ∈ sphere z r := mem_sphere.2 hp
-        rw [sphereInv_of_ne z hr.ne' (ne_of_mem_sphere hs hr.ne'), inversion_of_mem_sphere hs]⟩
+        rw [onePointInversion_coe_of_ne z hr.ne' (ne_of_mem_sphere hs hr.ne'),
+          inversion_of_mem_sphere hs]⟩
 
 private theorem discInv_apply (z : ℂ) {r : ℝ} (hr : 0 < r) (p : ℂ) :
-    discInv z hr p = if dist p z ≤ r then sphereInv z hr.ne' p else (p : OnePoint ℂ) :=
+    discInv z hr p = if dist p z ≤ r then onePointInversion z hr.ne' p else (p : OnePoint ℂ) :=
   (rfl)
+
+/-- The map `ι` never takes the value `z`. -/
+private theorem discInv_ne_center (z : ℂ) {r : ℝ} (hr : 0 < r) (p : ℂ) :
+    discInv z hr p ≠ z := by
+  rw [discInv_apply]
+  split_ifs with hp
+  · by_cases hpz : p = z
+    · rw [hpz, onePointInversion_coe_self]
+      exact infty_ne_coe z
+    · rw [onePointInversion_coe_of_ne z hr.ne' hpz, Ne, coe_eq_coe, inversion_eq_center hr.ne']
+      exact hpz
+  · rw [Ne, coe_eq_coe]
+    rintro rfl
+    exact hp (by rw [dist_self]; exact hr.le)
+
+/-- The doubled disc of `F` and `F'` after `ι` is `F'` on the closed disc and `F'` after the
+inversion off it. -/
+private theorem doubledDisc_discInv {z : ℂ} {r : ℝ} (hr : 0 < r) {F F' : ℂ → X}
+    (hF : ContinuousOn F (closedBall z r)) (hF' : ContinuousOn F' (closedBall z r))
+    (hFF' : EqOn F F' (sphere z r)) (p : ℂ) :
+    doubledDisc z hr F F' hF hF' hFF' (discInv z hr p) =
+      if dist p z ≤ r then F' p else F' (inversion z r p) := by
+  rw [discInv_apply]
+  split_ifs with hp
+  · by_cases hpz : p = z
+    · rw [hpz, onePointInversion_coe_self, doubledDisc_infty]
+    · rw [onePointInversion_coe_of_ne z hr.ne' hpz, doubledDisc_coe]
+      split_ifs with hq
+      · have hs : p ∈ sphere z r :=
+          mem_sphere.2 (le_antisymm hp ((dist_inversion_center_le_iff hr hpz).1 hq))
+        rw [inversion_of_mem_sphere hs]
+        exact hFF' hs
+      · rw [inversion_inversion z hr.ne']
+  · rw [doubledDisc_coe, ite_eq_right hp]
 
 /-! ### The class -/
 
-/-- The inclusion `ℂ → OnePoint ℂ`. -/
+/-- The inclusion `ℂ → OnePoint ℂ`, in the form that
+`cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass` states. -/
 private abbrev coeMap : C(ℂ, OnePoint ℂ) := ⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩
+
+private theorem coeMap_apply (p : ℂ) : coeMap p = (p : OnePoint ℂ) :=
+  (rfl)
 
 /-- The main computation, for the extensions `F F'` of the two squares to `ℂ`. -/
 private theorem cubePairHomologyClass_eq_neg_aux {c c' : SingularCube X 2} {z : ℂ} {r : ℝ}
@@ -217,74 +253,41 @@ private theorem cubePairHomologyClass_eq_neg_aux {c c' : SingularCube X 2} {z : 
   set F' : ℂ → X := c' ∘ squareProj
   have hF : Continuous F := c.continuous.comp continuous_squareProj
   have hF' : Continuous F' := c'.continuous.comp continuous_squareProj
-  -- `F` and `F'` agree off the closed disc.
+  set v := doubledDisc z hr F F' hF.continuousOn hF'.continuousOn hFF'
+  set sq : C(I^(Fin 2), ℂ) := complexUnitSquare
+  have hsq : ∀ w, F (sq w) = c w := fun w ↦ congrArg c (squareProj_complexUnitSquare w)
+  have hsq' : ∀ w, F' (sq w) = c' w := fun w ↦ congrArg c' (squareProj_complexUnitSquare w)
+  -- `F` and `F'` agree off the closed disc, which the boundary of the square stays off.
   have hoff : ∀ p, r < dist p z → F p = F' p := fun p hp ↦
     h _ (complexUnitSquare_squareProj_notMem hD (fun h' ↦ (mem_closedBall.1 h').not_gt hp))
-  set v := doubledDisc z hr F F' hF.continuousOn hF'.continuousOn hFF'
-  have hz : z ∈ openSquare := mem_of_subset_of_mem hD (mem_closedBall_self hr.le)
-  -- The boundary of the square stays off the closed disc.
-  have hbd : ∀ w ∈ Cube.boundary (Fin 2), r < dist (complexUnitSquare w) z := fun w hw ↦
+  have hbd : ∀ w ∈ Cube.boundary (Fin 2), r < dist (sq w) z := fun w hw ↦
     not_le.1 fun h' ↦ complexUnitSquare_ne_of_mem_boundary
       (mem_of_subset_of_mem hD (mem_closedBall.2 h')) hw rfl
-  set sq : C(I^(Fin 2), ℂ) := complexUnitSquare
-  let G : C(I × ℂ, X) := ⟨_, continuous_glue (z := z) hr hF hF' hFF'⟩
-  let G' : C(I × ℂ, X) := ⟨_, continuous_glue (z := z) hr hF' hF' fun _ _ ↦ rfl⟩
-  have hsq : ∀ w, F (sq w) = c w := fun w ↦
-    congrArg c (squareProj_complexUnitSquare w)
-  have hsq' : ∀ w, F' (sq w) = c' w := fun w ↦
-    congrArg c' (squareProj_complexUnitSquare w)
+  -- Both squares are deformed off the disc, along the segment to the inverse point.
   let H : ContinuousMap.Homotopy c (v.comp (coeMap.comp sq)) :=
-    { toContinuousMap := G.comp ((ContinuousMap.id I).prodMap sq)
-      map_zero_left := fun w ↦ by
-        change (if dist (sq w) z ≤ r then F (sq w) else F' (pushInv z r 0 (sq w))) = c w
-        rw [pushInv_zero]
+    glueHomotopy hr hF hF' hFF' (fun w ↦ by
+        rw [glue_zero]
         split_ifs with hw
         · exact hsq w
-        · rw [← hoff _ (not_le.1 hw)]; exact hsq w
-      map_one_left := fun w ↦ by
-        change (if dist (sq w) z ≤ r then F (sq w) else F' (pushInv z r 1 (sq w))) = v (sq w)
-        rw [pushInv_one, doubledDisc_coe] }
+        · rw [← hoff _ (not_le.1 hw), hsq])
+      fun w ↦ by rw [glue_one, ContinuousMap.comp_apply, ContinuousMap.comp_apply, coeMap_apply,
+        doubledDisc_coe]
   let H' : ContinuousMap.Homotopy c' (v.comp ((discInv z hr).comp sq)) :=
-    { toContinuousMap := G'.comp ((ContinuousMap.id I).prodMap sq)
-      map_zero_left := fun w ↦ by
-        change (if dist (sq w) z ≤ r then F' (sq w) else F' (pushInv z r 0 (sq w))) = c' w
-        rw [pushInv_zero, ite_self]
-        exact hsq' w
-      map_one_left := fun w ↦ by
-        change (if dist (sq w) z ≤ r then F' (sq w) else F' (pushInv z r 1 (sq w))) =
-          v (discInv z hr (sq w))
-        rw [pushInv_one, discInv_apply]
-        set p := sq w
-        split_ifs with hp
-        · by_cases hpz : p = z
-          · rw [hpz, sphereInv_self, doubledDisc_infty]
-          · rw [sphereInv_of_ne z hr.ne' hpz, doubledDisc_coe]
-            split_ifs with hq
-            · have hs : p ∈ sphere z r := mem_sphere.2
-                (le_antisymm hp ((dist_inversion_center_le_iff hr hpz).1 hq))
-              rw [inversion_of_mem_sphere hs]
-              exact (hFF' hs).symm
-            · rw [inversion_inversion z hr.ne']
-        · rw [doubledDisc_coe, ite_eq_right hp] }
+    glueHomotopy hr hF' hF' (eqOn_refl F' _) (fun w ↦ by rw [glue_zero, ite_self, hsq'])
+      fun w ↦ by rw [glue_one, ContinuousMap.comp_apply, ContinuousMap.comp_apply,
+        doubledDisc_discInv]
   have hbdry : ∀ t, EqOn (H.curry t) (H'.curry t) (Cube.boundary (Fin 2)) := fun t w hw ↦ by
-    change (if dist (sq w) z ≤ r then F (sq w) else F' (pushInv z r t (sq w))) =
-      (if dist (sq w) z ≤ r then F' (sq w) else F' (pushInv z r t (sq w)))
-    rw [ite_eq_right (hbd w hw).not_ge, ite_eq_right (hbd w hw).not_ge]
+    simp only [H, H', glueHomotopy_curry]
+    rw [glue_of_lt z _ _ t (hbd w hw), glue_of_lt z _ _ t (hbd w hw)]
   have hβ : EqOn (coeMap.comp sq) ((discInv z hr).comp sq) (Cube.boundary (Fin 2)) :=
     fun w hw ↦ by
-      change ((sq w : ℂ) : OnePoint ℂ) = discInv z hr (sq w)
-      rw [discInv_apply, ite_eq_right (hbd w hw).not_ge]
+      rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, coeMap_apply, discInv_apply,
+        ite_eq_right (hbd w hw).not_ge]
   have hβz : (z : OnePoint ℂ) ∉ range ((discInv z hr).comp sq) := by
     rintro ⟨w, hw⟩
-    change discInv z hr (sq w) = z at hw
-    rw [discInv_apply] at hw
-    split_ifs at hw with hp
-    · by_cases hpz : sq w = z
-      · rw [hpz, sphereInv_self] at hw
-        exact infty_ne_coe z hw
-      · rw [sphereInv_of_ne z hr.ne' hpz] at hw
-        exact hpz ((inversion_eq_center hr.ne').1 (coe_injective hw))
-    · exact hp (by rw [coe_injective hw, dist_self]; exact hr.le)
+    rw [ContinuousMap.comp_apply] at hw
+    exact discInv_ne_center z hr _ hw
+  have hz : z ∈ openSquare := mem_of_subset_of_mem hD (mem_closedBall_self hr.le)
   rw [cubePairHomologyClass_eq_of_homotopy H H' hbdry,
     ← singularHomologyMap_cubePairHomologyClass v hβ,
     cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass hβ hz hβz,
