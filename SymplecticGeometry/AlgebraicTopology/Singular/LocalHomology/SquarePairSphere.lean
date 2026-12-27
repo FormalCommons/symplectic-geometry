@@ -5,9 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
+public import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.CubePair
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.SquareClass
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FundamentalClass
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.TopHomology
@@ -18,11 +19,11 @@ import TauCeti.AlgebraicTopology.Singular.LocalHomology.TopHomology
 Write `α : I² → OnePoint ℂ` for the singular square `(s, t) ↦ s + t i`
 (`SymplecticGeometry.complexUnitSquare`) read in the Riemann sphere. If a singular square `β`
 agrees with `α` on the boundary of `I²`, the difference of the ordered triangulations
-`TauCeti.SingularCube.orderedChain` of `α` and `β` is a cycle
-(`TauCeti.SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary`). This file shows that
-when `β` misses a point `p` of the open unit square, the class of this cycle in
-`H₂(OnePoint ℂ; ℤ)` is **minus** the fundamental class of the complex orientation of the sphere
-(`SymplecticGeometry.homologyClass_orderedChain_sub_eq_neg_complexFundamentalClass`).
+`TauCeti.SingularCube.orderedChain` of `α` and `β` is a cycle, whose class in
+`H₂(OnePoint ℂ; ℤ)` is `SymplecticGeometry.cubePairHomologyClass α β`. This file shows that
+when `β` misses a point `p` of the open unit square, this class is **minus** the fundamental
+class of the complex orientation of the sphere
+(`SymplecticGeometry.cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass`).
 
 A class of `H₂(OnePoint ℂ; ℤ)` is determined by its image in the local homology at `p`
 (`TauCeti.singularHomologyToLocalHomology_injective`). There the fundamental class is the local
@@ -41,8 +42,8 @@ point `0`.
 
 ## Main results
 
-* `SymplecticGeometry.homologyClass_orderedChain_sub_eq_neg_complexFundamentalClass`: the class
-  of `orderedChain α - orderedChain β` is minus the fundamental class of the Riemann sphere.
+* `SymplecticGeometry.cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass`:
+  the class of the pair `(α, β)` is minus the fundamental class of the Riemann sphere.
 
 ## References
 
@@ -65,22 +66,18 @@ open TauCeti
 /-- **A square through `p` minus a square around `p` is minus the fundamental class.** Let
 `α : I² → OnePoint ℂ` be the square `(s, t) ↦ s + t i` read in the Riemann sphere, and let `β` be a
 singular square that agrees with `α` on the boundary of `I²` and misses a point `p` of the open
-unit square. Then the class in `H₂(OnePoint ℂ; ℤ)` of the cycle `orderedChain α - orderedChain β`
-is minus the fundamental class of the complex orientation of the Riemann sphere, read with
-coefficients `ℤ`. The square `α` preserves orientation; the minus sign is Tau Ceti's orientation
-convention, as in `SymplecticGeometry.homologyπ_orderedCycleOfCube_complexUnitSquare`. -/
-theorem homologyClass_orderedChain_sub_eq_neg_complexFundamentalClass
-    {β : SingularCube (TopCat.of (OnePoint ℂ)) 2}
+unit square. Then the class `cubePairHomologyClass α β hβ` in `H₂(OnePoint ℂ; ℤ)` of the cycle
+`orderedChain α - orderedChain β` is minus the fundamental class of the complex orientation of
+the Riemann sphere, read with coefficients `ℤ`. The square `α` preserves orientation; the minus
+sign is Tau Ceti's orientation convention, as in
+`SymplecticGeometry.homologyπ_orderedCycleOfCube_complexUnitSquare`. -/
+theorem cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass
+    {β : SingularCube (OnePoint ℂ) 2}
     (hβ : EqOn ((⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩ : C(ℂ, OnePoint ℂ)).comp
       complexUnitSquare) β (Cube.boundary (Fin 2)))
     {p : ℂ} (hp : p ∈ openSquare) (hβp : (p : OnePoint ℂ) ∉ range β) :
-    (eqToHom (singularHomologyFunctor_obj_obj ℤ (TopCat.of (OnePoint ℂ)) 2).symm).hom
-        (((singularChains ℤ).obj (TopCat.of (OnePoint ℂ))).moduleCatKerHomologyClass (by simp)
-          ⟨(SingularCube.orderedChain (X := TopCat.of (OnePoint ℂ))
-              ((⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩ : C(ℂ, OnePoint ℂ)).comp
-                complexUnitSquare) (ModuleCat.of ℤ ℤ)).hom 1 -
-            (SingularCube.orderedChain β (ModuleCat.of ℤ ℤ)).hom 1,
-            SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary hβ⟩) =
+    cubePairHomologyClass ((⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩ : C(ℂ, OnePoint ℂ)).comp
+        complexUnitSquare) β hβ =
       -(((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).map uliftIntIso.hom).app
           (TopCat.of (OnePoint ℂ))).hom (complexFundamentalClass (OnePoint ℂ)) := by
   set j : C(ℂ, OnePoint ℂ) := ⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩
@@ -105,7 +102,10 @@ theorem homologyClass_orderedChain_sub_eq_neg_complexFundamentalClass
     rw [TopPair.range_ofSubset_map]
     rintro _ ⟨v, rfl⟩ h
     exact hβp ⟨v, h⟩
-  rw [eqToHom_singularHomologyFunctor_obj_obj_symm_apply]
+  rw [cubePairHomologyClass_def, eqToHom_singularHomologyFunctor_obj_obj_symm_apply,
+    show cubePairCycle (j.comp complexUnitSquare) β hβ =
+      ⟨_, SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary hβ⟩ from
+      Subtype.ext (coe_cubePairCycle _ _ hβ)]
   refine singularHomologyToLocalHomology_injective (ModuleCat.of ℤ ℤ) (E := ℂ)
     Complex.finrank_real_complex (p : OnePoint ℂ) ?_
   refine (singularHomologyToLocalHomology_eq_singularHomologyπ _ _ _).trans
