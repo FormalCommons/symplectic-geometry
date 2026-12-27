@@ -98,14 +98,14 @@ Then there are `C ≥ 0`, `a₁ > 0` and a neighbourhood `N` of `w₀` such that
 `w', w'' ∈ N`, with `R q` and `R q'` the points of `e q` and `e q'` on the level `lv i` read in
 the extended chart at `z₀`, the distance of `R q - R q'` to the tangent cone at the point of `z₀`
 of the slice `W^u(xs) ∩ W^s(D.c 1) ∩ {f = lv i}` read in that chart is at most
-`C * ‖N (R q) - N (R q')‖ + δ * ‖R q - R q'‖`, where
-`N = (D.B 0).firstLevelNormalCoord σ t₀ z₀ (lv i)`.
+`C * ‖ν (R q) - ν (R q')‖ + δ * ‖R q - R q'‖`, where
+`ν = (D.B 0).firstLevelNormalCoord σ t₀ z₀ (lv i)`.
 
 The tower gives the first hypothesis on the box at `r₁ = r 0` (`IsGluingTower.mapsTo_addL`); the
 radius is left free so that a strict bound `‖x₀‖ < r₁` can be had at a radius slightly larger
 than the one at which a broken chain gives `‖x₀‖ ≤ r 0`. The balls of the box and `‖x₀‖` are
 measured in the norm that the given `RiemannianBundle` instance puts on the tangent space at
-`D.c 1`; the transition in `N` and the norm on its target are those of `g`. -/
+`D.c 1`; the transition in `ν` and the norm on its target are those of `g`. -/
 theorem exists_forall_infDist_sub_tangentConeAt_firstLevelNormalCoord_le
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
     (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {xs ye : M}
@@ -170,7 +170,7 @@ theorem exists_forall_infDist_sub_tangentConeAt_firstLevelNormalCoord_le
   set z₀ := negGradientFlow g hf (-t₀) o
   -- The chain `e q₀` starts in `W^u(xs)` and follows the flow into box `0`, so `z₀ ∈ W^u(xs)`.
   have hfol := BoxChainData.followsFlow_of_mem_pieceChains _
-    (ht.mem_paramChains_of_isPadEndsChart he.le_size he.subset_closedBall he.isPadEndsChart q₀)
+    (ht.mem_paramChains_of_isBrokenEndChainsChart he q₀)
   have hza : z₀ ∈ (negGradientFlow g hf).unstableSet xs :=
     Flow.isInvariant_unstableSet _ xs (-t₀) (hq₀ ▸ (hfol.entrance_zero_mem_iff
       (Flow.isInvariant_unstableSet _ _)).2 ((he.ends _ (e q₀).property).1 hbs))
