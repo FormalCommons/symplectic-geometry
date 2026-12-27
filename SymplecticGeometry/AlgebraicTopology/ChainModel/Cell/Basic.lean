@@ -430,6 +430,12 @@ theorem map_coe_facePreimage (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.su
     (facePreimage σ hσ).val.map (X.faceVertexEmb s) = σ :=
   (Finset.map_eq_image _ _).trans (Finset.image_preimage_of_bij _ _ (bijOn_faceVertexEmb hσ))
 
+/-- The face `facePreimage σ hσ` has as many vertices as `σ`. -/
+@[simp]
+theorem card_coe_facePreimage (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.subcomplex s) :
+    (facePreimage σ hσ).val.card = σ.card := by
+  rw [← Finset.card_map (X.faceVertexEmb s), map_coe_facePreimage]
+
 variable (X s) in
 /-- The faces of the triangulating complex of the face of `X` at `s` are the faces of the
 subcomplex of `s`: a face goes to its image under the inclusion of vertices, and a face of the
