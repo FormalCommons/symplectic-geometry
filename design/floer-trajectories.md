@@ -1551,7 +1551,7 @@ solutions of the linear equation.
   infinitesimally symplectic, whose return maps are conjugate to the
   derivatives of the return maps of the orbits, as in
   `CovariantLinearization/UnitaryFrame.lean`.
-- `Frame/Exists.lean`: `x.exists_cylinderFrame`. A complex-linear frame
+- `Frame/Exists.lean`: `x.nonempty_cylinderFrame`. A complex-linear frame
   along the loop `t ↦ x.u (x.domain.cylinderPoint i (0, t))`, which
   closes up because `GL(n, ℂ)` is connected; carried along the lines of
   fixed `t` by parallel transport, the linear equation `alongCurve`

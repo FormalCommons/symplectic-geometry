@@ -34,7 +34,7 @@ The frame is put together from the steps of the folder:
 
 ## Main results
 
-* `Floer.ThickenedTrajectory.exists_cylinderFrame`: every cylinder of a thickened trajectory
+* `Floer.ThickenedTrajectory.nonempty_cylinderFrame`: every cylinder of a thickened trajectory
   carries a frame; `Floer.ThickenedTrajectory.nonempty_cylinderFrame_euclideanSpace`: one read
   in `ℂⁿ`, with `2n = dim_ℝ T M`.
 
@@ -75,7 +75,7 @@ into the tangent bundle on each vector, of period one in `t`, complex linear for
 the flow line, symplectic for `Im ⟪·, ·⟫` near both ends, and tending in `C¹` at both ends to
 loops of unitary frames along the orbits. The equality of dimensions is necessary
 (`CylinderFrame.finrank_real_eq`). -/
-theorem exists_cylinderFrame (hdim : Module.finrank ℝ E = 2 * Module.finrank ℂ F) :
+theorem nonempty_cylinderFrame (hdim : Module.finrank ℝ E = 2 * Module.finrank ℂ F) :
     Nonempty (x.CylinderFrame i F) := by
   obtain ⟨Φ', hinv, hsm, hper, hI, ⟨ρ₁, ψ₁, κ₁, a₁, v₁, h₁, S₁, ρ₁', hρ₁', -, G₁, hG₁inv,
       hG₁sm, hG₁per, hG₁J, hG₁⟩, ⟨ρ₂, ψ₂, κ₂, a₂, v₂, h₂, S₂, ρ₂', hρ₂', -, G₂, hG₂inv, hG₂sm,
@@ -100,10 +100,10 @@ theorem exists_cylinderFrame (hdim : Module.finrank ℝ E = 2 * Module.finrank �
 /-- **Every cylinder carries a frame read in `ℂⁿ`**, for `2n = dim_ℝ T M`: the model space of `M`
 has even dimension since `ω` is nondegenerate (Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.two_mul_finrank_euclideanSpace`), so
-`exists_cylinderFrame` applies. -/
+`nonempty_cylinderFrame` applies. -/
 theorem nonempty_cylinderFrame_euclideanSpace :
     Nonempty (x.CylinderFrame i (EuclideanSpace ℂ (Fin (Module.finrank ℝ E / 2)))) :=
-  x.exists_cylinderFrame i (hω.isNondegenerate.two_mul_finrank_euclideanSpace (x.cylinderMap i 0))
+  x.nonempty_cylinderFrame i (hω.isNondegenerate.two_mul_finrank_euclideanSpace (x.cylinderMap i 0))
 
 end SymplecticGeometry.Floer.ThickenedTrajectory
 
