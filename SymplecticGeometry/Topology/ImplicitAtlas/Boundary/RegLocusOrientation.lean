@@ -34,7 +34,8 @@ Definition A.6.2) of the two, compatibly with the actions of `Γ_I`.
 * `TauCeti.ImplicitAtlasWithBoundary.interior_regLocus_boundaryAtlas`: it has no manifold boundary.
 * `TauCeti.ImplicitAtlasWithBoundary.halfSpaceFunctionalOrZero_regLocusDim_ne_zero`: the
   regular locus of the boundary atlas has points only where `regLocusDim I ≠ 0`, which gives the
-  hypothesis of the next item from a point.
+  hypothesis of the next item from a point; where `regLocusDim I = 0` it is empty
+  (`TauCeti.ImplicitAtlasWithBoundary.isEmpty_regLocus_boundaryAtlas_of_eq_zero`).
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryHomeomorph`: the homeomorphism of `∂X_I^reg`
   onto the regular locus of the boundary atlas, `x ↦ x`, from
   `TauCeti.ImplicitAtlasWithBoundary.isOpenEmbedding_regLocusBoundaryInclusion` and
@@ -125,6 +126,14 @@ theorem halfSpaceFunctionalOrZero_regLocusDim_ne_zero (I : Finset A)
   obtain ⟨x, -⟩ := (𝒜.range_regLocusBoundaryInclusion I).symm ▸ hy
   exact halfSpaceFunctionalOrZero_ne_zero_iff.2
     (ne_zero_of_mem_boundary_modelWithCornersHalfSpaceOrSelf x.property)
+
+/-- Where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`, that is where `regLocusDim I = 0`, the
+regular locus of the boundary atlas at `I` is empty
+(`halfSpaceFunctionalOrZero_regLocusDim_ne_zero`). -/
+theorem isEmpty_regLocus_boundaryAtlas_of_eq_zero (I : Finset A)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0) :
+    IsEmpty (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) :=
+  ⟨fun y ↦ 𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero I y hf⟩
 
 /-- **The boundary of `X_I^reg` is the regular locus of the boundary atlas.** Where
 `f = halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, the homeomorphism of the manifold
