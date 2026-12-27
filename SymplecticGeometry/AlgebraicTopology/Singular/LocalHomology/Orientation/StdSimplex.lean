@@ -15,7 +15,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Plane
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import SymplecticGeometry.LinearAlgebra.Complex.Orientation
-import SymplecticGeometry.AlgebraicTopology.Singular.Circle
+import SymplecticGeometry.AlgebraicTopology.Singular.Circle.Basic
 import SymplecticGeometry.Geometry.Convex.FullSimplex
 import TauCeti.Analysis.Complex.SlitPlane
 
