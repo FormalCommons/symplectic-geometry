@@ -279,7 +279,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   refine ⟨T₀, hT₀, h, hE, h0,
     fun p hp τ hτ z hz ↦ ?_,
     fun S' ρ₀' hρ₀' η hη hηr hηc hQ a a' hin hout ↦
-      ⟨hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout,
+      ⟨hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr
+        (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout,
       hδcorr' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr
         (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout⟩,
     fun S' hLS' ρ₀' hρ₀' η hη hηr hηc hQ hinj hη0 ↦
@@ -294,8 +295,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     rw [(hδ _ _ hw₀ (hseg _ ⟨ht, le_rfl⟩)).2, heq]
   · -- The level transit time as gluing coordinate: the corrected gluing parameter of
     -- `exists_homeomorph_mul_exp_neg`, corrected by the difference of the crossing times.
-    obtain ⟨T₂, hT₂⟩ := hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout (1 / 2)
-      (by norm_num)
+    obtain ⟨T₂, hT₂⟩ := hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr
+      (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout (1 / 2) (by norm_num)
     obtain ⟨T₃, R, hκc, hκR⟩ := hδcorr' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr
       (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout
     refine ⟨max T₂ T₃, fun T hT e he ↦ ?_⟩
