@@ -93,7 +93,7 @@ theorem zeroOrderCoeff_eq_of_isTorsionFree (htor : cov.IsTorsionFree)
   rw [cylinderFrozenDeriv_def, cylinderFrozenDeriv_def]
   exact ω.floerLinearization_add_eq_of_floerOperator_add_eq_zero htor htor'
     (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
-    (σ.flowLineHamiltonian (x.flowLine i)) (u := fun z' ↦ x.u (x.domain.cylinderPoint i z'))
+    (σ.flowLineHamiltonian (x.flowLine i)) (u := x.cylinderMap i)
     (fun w ↦ Φ w a) (z := z)
     ((hu.comp (contDiff_id.prodMk contDiff_const).contMDiff).mdifferentiableAt (by simp))
     ((hu.comp (contDiff_const.prodMk contDiff_id).contMDiff).mdifferentiableAt (by simp))

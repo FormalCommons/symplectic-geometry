@@ -164,15 +164,17 @@ theorem cylinderFrozenField_apply_cylinderPoint (e : ∀ α : A, α.val.2.E)
 /-- **The Floer operator of the flow line plus the frozen perturbation field vanishes at `x`.**
 At the point with coordinates `z` of the cylinder `i`, the Floer operator of `x.u` for the
 structure and the Hamiltonian of `x.flowLine i`, plus the frozen perturbation field of the vectors
-`x.e` at the point `x.u (x.domain.cylinderPoint i z)`, is zero: this is the perturbed Floer
-equation of `x` (`ThickenedTrajectory.cylinderOperatorOfTerms_eq_zero`). -/
+`x.e` at the point `x.cylinderMap i z`, is zero: this is the perturbed Floer equation of `x`
+(`ThickenedTrajectory.cylinderOperatorOfTerms_eq_zero`). -/
 theorem floerOperator_add_cylinderFrozenField_eq_zero :
     ω.floerOperator (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-        (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-        (fun z' ↦ x.u (x.domain.cylinderPoint i z')) z +
-      x.cylinderFrozenField i z x.e (x.u (x.domain.cylinderPoint i z)) = 0 := by
-  rw [cylinderFrozenField_apply_cylinderPoint, ← TrajectoryDomain.cylinderOperatorOfTerms_def]
-  exact x.cylinderOperatorOfTerms_eq_zero i z
+        (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) z +
+      x.cylinderFrozenField i z x.e (x.cylinderMap i z) = 0 := by
+  -- `h` is stated over `x.u (x.domain.cylinderPoint i z)`; the goal over `x.cylinderMap i`,
+  -- which is exposed and unfolds to it.
+  have h := x.cylinderOperatorOfTerms_eq_zero i z
+  rwa [TrajectoryDomain.cylinderOperatorOfTerms_def, ← cylinderFrozenField_apply_cylinderPoint]
+    at h
 
 /-- **The frozen perturbation field on a cylinder at the point of `x`, as a continuous linear
 map.** The map `e ↦ x.cylinderFrozenField i z e y` at `y = x.u (x.domain.cylinderPoint i z)`,

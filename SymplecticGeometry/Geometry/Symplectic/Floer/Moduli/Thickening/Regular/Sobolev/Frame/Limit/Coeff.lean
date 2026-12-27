@@ -236,7 +236,7 @@ theorem tendsto_zeroOrderCoeff {l : Filter ℝ} {v : Fin (n + 1)} {γ : ℝ → 
     (heq : ∀ᶠ s in l, ∀ t a, Φ.zeroOrderCoeff cov (s, t) a =
       (Φ.toEquiv (s, t)).symm
         (ω.floerLinearization cov (fun _ y ↦ (σ.vertexJ v).toEndomorphism y) (fun _ _ ↦ 0)
-          (fun w ↦ -σ.vertexH v w.2) (fun z' ↦ x.u (x.domain.cylinderPoint i z'))
+          (fun w ↦ -σ.vertexH v w.2) (x.cylinderMap i)
           (fun w ↦ Φ w a) (s, t)))
     {t₀ : ℝ} {T : F →L[ℝ] F}
     (hstat : ∀ a, ω.floerLinearization cov (fun _ y ↦ (σ.vertexJ v).toEndomorphism y)

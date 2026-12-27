@@ -251,7 +251,7 @@ private theorem floerPart_spec
           (v.floerPart i z) 0 =
         ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-          (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (v.cylinderVariation i) z := by
+          (x.cylinderMap i) (v.cylinderVariation i) z := by
   have hKs := (ω.contMDiff_hamiltonianVectorField_const 0 (n := 1)
     (v.u 0 (x.domain.cylinderPoint i z))).mdifferentiableAt (by simp)
   have hξ : (fun w ↦ curveVelocity I (fun a ↦ v.u a (x.domain.cylinderPoint i w)) 0) =
@@ -265,7 +265,7 @@ private theorem floerPart_spec
   unfold floerPart
   refine ⟨differentiableAt_sectionCoord _ _ (ω.mdifferentiableAt_floerOperator _ _ _ hu hJ hKs hKt)
     (FiberBundle.mem_baseSet_trivializationAt' _), ?_⟩
-  rw [ω.alongCurve_floerOperator cov htor _ _ _ hu hJ hKs hKt, hξ, v.u_zero]
+  rw [ω.alongCurve_floerOperator cov htor _ _ _ hu hJ hKs hKt, hξ, v.u_zero, ← x.cylinderMap_def]
 
 /-- The covariant derivative of the frozen perturbation part
 (`alongCurve_cylinderFrozen_variation`). -/
@@ -289,7 +289,7 @@ private theorem sectionLinearization_markPart :
 /-- The Floer part plus the frozen perturbation part vanishes at `0`. -/
 private theorem floerPart_add_frozenPart_zero : v.floerPart i z 0 + v.frozenPart i z 0 = 0 := by
   have h := x.floerOperator_add_cylinderFrozenField_eq_zero i z
-  rw [← v.u_zero, ← v.e_zero, cylinderFrozenField_apply_cylinderPoint] at h
+  rw [x.cylinderMap_def, ← v.u_zero, ← v.e_zero, cylinderFrozenField_apply_cylinderPoint] at h
   exact h
 
 end Variation
@@ -298,21 +298,24 @@ end Variation
 and a term of finite rank.** Let `v` be a variation of `x`, `i` a cylinder of its domain, `z` a
 point of it, and `cov` a torsion-free connection on `M`. Then `x.cylinderLinearization w v i z` is
 `ω.floerLinearization cov`, for the structure and the Hamiltonian of the flow line `x.flowLine i`,
-of the map `x.u` on the cylinder, applied to the cylinder variation `v.cylinderVariation i`, at
-`z`, plus `x.cylinderFrozenDeriv i z cov` applied to `v.cylinderVariation i z`, plus
-`x.cylinderFiniteTerm w i z` of the variation of the map at the extra marks, of `deriv v.χ 0` and
-of `deriv v.e 0`. -/
+of the map `x.cylinderMap i` of the cylinder, applied to the cylinder variation
+`v.cylinderVariation i`, at `z`, plus `x.cylinderFrozenDeriv i z cov` applied to
+`v.cylinderVariation i z`, plus `x.cylinderFiniteTerm w i z` of the variation of the map at the
+extra marks, of `deriv v.χ 0` and of `deriv v.e 0`. -/
 theorem cylinderLinearization_eq_floerLinearization_add (v : x.Variation)
     (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y)) (htor : cov.IsTorsionFree)
     (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     x.cylinderLinearization w v i z =
-      -- The term of finite rank is valued in `E`, which `+` does not identify with the tangent
-      -- space by itself, so the type of the last sum is given.
+      -- The term of finite rank is valued in `E`, and the first two terms in the tangent spaces
+      -- at `x.cylinderMap i z` and at `x.u (x.domain.cylinderPoint i z)`, which are `E` only by
+      -- definition, so the type of both sums is given.
       HAdd.hAdd (α := E) (β := E)
-        (ω.floerLinearization cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+        (HAdd.hAdd (α := E) (β := E)
+          (ω.floerLinearization cov
+            (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
             (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-            (fun z' ↦ x.u (x.domain.cylinderPoint i z')) (v.cylinderVariation i) z +
-          x.cylinderFrozenDeriv i z cov (v.cylinderVariation i z))
+            (x.cylinderMap i) (v.cylinderVariation i) z)
+          (x.cylinderFrozenDeriv i z cov (v.cylinderVariation i z)))
         (x.cylinderFiniteTerm w i z ((fun p ↦ v.mapVariation p, deriv v.χ 0), deriv v.e 0)) := by
   set γ : ℝ → M := fun τ ↦ v.u τ (x.domain.cylinderPoint i z)
   have hγ : MDifferentiableAt 𝓘(ℝ) I γ 0 :=
