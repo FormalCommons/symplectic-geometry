@@ -1689,8 +1689,11 @@ of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
   `Floer.ThickenedTrajectory.IsAdmissibleWeight.index_weightedOperatorL_eq`:
   for an admissible weight and `2 < r < ∞`, the weighted operator of the
   cylinder `i` (the operator of `Φ.frameCoeff - deriv κ • fst`) has the
-  same index on `W1p F r` as on `H1 F`. The two kernels are equal:
-  a solution in `W1p F r` is smooth
+  same index on `W1p F r` as on `H1 F`. The two kernels, subspaces of
+  different spaces, are linearly equivalent
+  (`IsAdmissibleWeight.weightedKerEquiv`, `Exponent/Kernel/Equiv.lean`),
+  each element going to the one equal to it almost everywhere: a
+  solution in `W1p F r` is smooth
   (`TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_eq_zero`)
   and decays exponentially,
   with its jet in `L²` on windows (`Sobolev/WeightedDecay.lean`, for the weighted
@@ -1699,13 +1702,17 @@ of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
   in `H1 F` is in `W1p F r` by the window-by-window estimates of
   `Analysis/Sobolev/Cylinder/LpEstimate.lean`. The two cokernels have the
   same dimension: an element of `L^{r'}`, $r'=r/(r-1)<2$, that annihilates
-  the range is square integrable, by the argument of Tau Ceti's
+  the range is square integrable
+  (`IsAdmissibleWeight.memLp_two_of_forall_integral_inner_weightedCoeff_eq_zero`,
+  `Exponent/AdjointDecay.lean`), by
+  `TauCeti.CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero`
+  (`Analysis/Sobolev/Cylinder/SquareIntegrable.lean`), which adapts the
+  proof of Tau Ceti's
   `TauCeti.CylinderSobolev.memLp_two_of_forall_integral_inner_firstOrderJetCoeff_eq_zero`
-  (`Analysis/Sobolev/Cylinder/Annihilator.lean`), there for coefficients
-  that depend on `t` only, here for coefficients that depend on `s` and
-  tend to such ones, the local estimate it uses allowing this; and the
+  from coefficients that depend on `t` only to bounded ones that also
+  depend on `s`, and whose module docstring credits that proof; and the
   converse inclusion holds since $L^2$ annihilators are smooth and
-  decay. The module docstring credits that proof.
+  decay.
 - `Frame.lean`:
   `Floer.ThickenedTrajectory.CylinderFrame.conleyZehnderIndex_limitLoop_sub`:
   the Conley–Zehnder index (`(imInnerSymplecticForm F).conleyZehnderIndex`)
