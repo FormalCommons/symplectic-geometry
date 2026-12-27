@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.DoubleDisc
+public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.DoubleDisc.Basic
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.CubePair
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.SquareClass
@@ -21,15 +21,15 @@ Read the unit square `I × I` as the square `[0, 1] × [0, 1]` of `ℂ` through 
 `closedBall z r` that lies in the open unit square, and let `f f' : ℂ → X` be continuous on the
 disc, with `c = f ∘ (s, t) ↦ s + t i` and `c' = f' ∘ (s, t) ↦ s + t i` over the disc. The two
 squares agree on the boundary of `I²`, so `orderedChain c - orderedChain c'` is a cycle, with class
-`SymplecticGeometry.cubePairHomologyClass c c'` in `H₂(X; ℤ)`. This file shows that this class
+`TauCeti.SingularCube.pairHomologyClass c c'` in `H₂(X; ℤ)`. This file shows that this class
 is a spherical class: that of the doubled disc `SymplecticGeometry.doubledDisc` of `f'` and `f`,
 with `c'` on the disc and `c` on its image under the inversion in the circle
-(`SymplecticGeometry.cubePairHomologyClass_eq_sphericalClass_doubledDisc`). Equivalently it is
+(`SymplecticGeometry.pairHomologyClass_eq_sphericalClass_doubledDisc`). Equivalently it is
 minus the spherical class of the doubled disc of `f` and `f'`
-(`SymplecticGeometry.cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc`). For squares that
+(`SymplecticGeometry.pairHomologyClass_eq_neg_sphericalClass_doubledDisc`). For squares that
 agree off finitely many pairwise disjoint closed discs, the class is the sum of the spherical
 classes of the doubled discs
-(`SymplecticGeometry.cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc`).
+(`SymplecticGeometry.pairHomologyClass_eq_sum_sphericalClass_doubledDisc`).
 
 The same holds, with the same signs, when `I × I` is read as the rectangle `u + [0, L] × [0, 1]`
 of `ℂ`, for `L > 0`, through `(s, t) ↦ u + L s + t i` (`SymplecticGeometry.complexRectangle`),
@@ -50,19 +50,19 @@ identity off it; on the disc it is the inversion of the Riemann sphere in that c
 (resp. `F'`) on the disc. This homotopy keeps the two squares equal on the boundary of `I²`, and
 ends at `v ∘ j ∘ A ∘ (s, t) ↦ s + t i` and `v ∘ ι ∘ A ∘ (s, t) ↦ s + t i`, where `j` is the
 inclusion `ℂ → OnePoint ℂ`; so the two pairs have the same class
-(`SymplecticGeometry.cubePairHomologyClass_eq_of_homotopy`). Write `Φ` for the extension of `A`
+(`TauCeti.SingularCube.pairHomologyClass_eq_of_homotopy`). Write `Φ` for the extension of `A`
 to the Riemann sphere, so that `j ∘ A = Φ ∘ j`. By naturality
-(`SymplecticGeometry.singularHomologyMap_cubePairHomologyClass`) the class of the end pair is the
+(`TauCeti.SingularCube.singularHomologyMap_pairHomologyClass`) the class of the end pair is the
 image under `v ∘ Φ` of the class of `(j ∘ ·, Φ⁻¹ ∘ ι ∘ A ∘ ·)` in the Riemann sphere. The second
 square misses `A⁻¹ z`, so that class is minus the fundamental class
-(`SymplecticGeometry.cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass`),
+(`SymplecticGeometry.pairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass`),
 whose image under `v ∘ Φ` is the spherical class of `v ∘ Φ`
 (`SymplecticGeometry.coe_sphericalClass_eq_mapFundamentalClass`). Since `Φ` is homotopic to the
 identity (`SymplecticGeometry.homotopicRel_onePointCongr_complexReStretch`), this is the
 spherical class of `v` (`SymplecticGeometry.sphericalClass_comp_of_homotopic_id`). Exchanging the
 two squares gives the form with `c'` on the disc. For finitely many discs, change `c` into `c'`
 one disc at a time, and add up the classes of the consecutive pairs
-(`SymplecticGeometry.cubePairHomologyClass_add_cubePairHomologyClass`).
+(`TauCeti.SingularCube.pairHomologyClass_add_pairHomologyClass`).
 
 **Sign.** The square `(s, t) ↦ s + t i` preserves the orientation and the inversion reverses it,
 so in the doubled disc of `f` and `f'` the square `c'` carries the opposite orientation. Even so,
@@ -73,16 +73,16 @@ disc.
 
 ## Main results
 
-* `SymplecticGeometry.cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc`: the class of
+* `SymplecticGeometry.pairHomologyClass_eq_neg_sphericalClass_doubledDisc`: the class of
   `(c, c')` is minus the spherical class of the doubled disc with `c` on the disc.
-* `SymplecticGeometry.cubePairHomologyClass_eq_sphericalClass_doubledDisc`: it is the spherical
+* `SymplecticGeometry.pairHomologyClass_eq_sphericalClass_doubledDisc`: it is the spherical
   class of the doubled disc with `c'` on the disc.
-* `SymplecticGeometry.cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc`: for squares that
+* `SymplecticGeometry.pairHomologyClass_eq_sum_sphericalClass_doubledDisc`: for squares that
   agree off finitely many disjoint discs, the class is the sum of the spherical classes of the
   doubled discs, each with `c'` on its disc.
-* `SymplecticGeometry.cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc_complexRectangle`,
-  `SymplecticGeometry.cubePairHomologyClass_eq_sphericalClass_doubledDisc_complexRectangle`,
-  `SymplecticGeometry.cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle`:
+* `SymplecticGeometry.pairHomologyClass_eq_neg_sphericalClass_doubledDisc_complexRectangle`,
+  `SymplecticGeometry.pairHomologyClass_eq_sphericalClass_doubledDisc_complexRectangle`,
+  `SymplecticGeometry.pairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle`:
   the same for squares read through the rectangle `(s, t) ↦ u + L s + t i`.
 
 ## References
@@ -271,7 +271,7 @@ private theorem lt_dist_of_mem_boundary (e : ℂ ≃ₜ ℂ) {z : ℂ} {r : ℝ}
 /-- The class of the end pair of the deformation: under `v ∘ Φ`, where `Φ` extends `e` to the
 Riemann sphere, the pair of `I² → ℂ → OnePoint ℂ` and of `Φ⁻¹ ∘ ι ∘ e ∘ (s, t) ↦ s + t i` has
 class minus the spherical class of `v`. -/
-private theorem cubePairHomologyClass_comp_discInv (e : ℂ ≃ₜ ℂ)
+private theorem pairHomologyClass_comp_discInv (e : ℂ ≃ₜ ℂ)
     (he : e.onePointCongr.toContinuousMap.Homotopic (ContinuousMap.id _))
     {z : ℂ} {r : ℝ} (hr : 0 < r) (hD : e ⁻¹' closedBall z r ⊆ openSquare) (v : C(OnePoint ℂ, X))
     (hb : EqOn ((v.comp e.onePointCongr.toContinuousMap).comp
@@ -279,7 +279,7 @@ private theorem cubePairHomologyClass_comp_discInv (e : ℂ ≃ₜ ℂ)
       ((v.comp e.onePointCongr.toContinuousMap).comp
         ((e.onePointCongr.symm.toContinuousMap.comp (discInv z hr)).comp
           (e.toContinuousMap.comp complexUnitSquare))) (Cube.boundary (Fin 2))) :
-    cubePairHomologyClass ℤ (Y := TopCat.of X) _ _ hb = -(sphericalClass v : _) := by
+    SingularCube.pairHomologyClass ℤ (Y := TopCat.of X) _ _ hb = -(sphericalClass v : _) := by
   set Φ := e.onePointCongr
   have hΦ : ∀ p : ℂ, Φ p = (e p : OnePoint ℂ) := fun p ↦ by
     simp only [Φ, Homeomorph.onePointCongr_apply, map_some]
@@ -300,9 +300,9 @@ private theorem cubePairHomologyClass_comp_discInv (e : ℂ ≃ₜ ℂ)
     rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
       Homeomorph.symm_apply_eq, hΦ, Homeomorph.apply_symm_apply] at hw
     exact discInv_ne_center z hr _ hw
-  rw [← singularHomologyMap_cubePairHomologyClass ℤ (Y := TopCat.of (OnePoint ℂ))
+  rw [← SingularCube.singularHomologyMap_pairHomologyClass ℤ (Y := TopCat.of (OnePoint ℂ))
       (Z := TopCat.of X) (v.comp Φ.toContinuousMap) hβ,
-    cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass hβ hz hβz,
+    pairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass hβ hz hβz,
     map_neg, ← sphericalClass_comp_of_homotopic_id v he,
     coe_sphericalClass_eq_mapFundamentalClass,
     HomologicalOrientation.mapFundamentalClass_def, complexFundamentalClass_def]
@@ -314,14 +314,14 @@ private theorem cubePairHomologyClass_comp_discInv (e : ℂ ≃ₜ ℂ)
 homeomorphism of `ℂ` whose extension to the Riemann sphere is homotopic to the identity, and for
 the extensions `F F'` of the two squares to `ℂ` through `e⁻¹` and the clamp onto the unit
 square. -/
-private theorem cubePairHomologyClass_eq_neg_aux (e : ℂ ≃ₜ ℂ)
+private theorem pairHomologyClass_eq_neg_aux (e : ℂ ≃ₜ ℂ)
     (he : e.onePointCongr.toContinuousMap.Homotopic (ContinuousMap.id _))
     {c c' : SingularCube X 2} {z : ℂ} {r : ℝ} (hr : 0 < r)
     (hD : e ⁻¹' closedBall z r ⊆ openSquare)
     (h : ∀ v, e (complexUnitSquare v) ∉ closedBall z r → c v = c' v)
     (hb : EqOn c c' (Cube.boundary (Fin 2)))
     (hFF' : EqOn (c ∘ projUnitSquare ∘ e.symm) (c' ∘ projUnitSquare ∘ e.symm) (sphere z r)) :
-    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' hb =
+    SingularCube.pairHomologyClass ℤ (Y := TopCat.of X) c c' hb =
       -(sphericalClass (doubledDisc z hr (c ∘ projUnitSquare ∘ e.symm)
         (c' ∘ projUnitSquare ∘ e.symm)
         (c.continuous.comp (continuous_projUnitSquare.comp e.symm.continuous)).continuousOn
@@ -370,8 +370,8 @@ private theorem cubePairHomologyClass_eq_neg_aux (e : ℂ ≃ₜ ℂ)
     simp only [H, H', glueHomotopy_curry]
     rw [hsq₀, glue_of_lt z _ _ t (lt_dist_of_mem_boundary e hD hw),
       glue_of_lt z _ _ t (lt_dist_of_mem_boundary e hD hw)]
-  rw [cubePairHomologyClass_eq_of_homotopy ℤ H H' hbdry]
-  exact cubePairHomologyClass_comp_discInv e he hr hD v _
+  rw [SingularCube.pairHomologyClass_eq_of_homotopy ℤ H H' hbdry]
+  exact pairHomologyClass_comp_discInv e he hr hD v _
 
 /-- **Two squares read through a rectangle that agree off a disc differ by minus the class of the
 doubled disc.** Read `I²` as the rectangle `u + [0, L] × [0, 1]` of `ℂ`, for `L > 0`, through
@@ -381,7 +381,7 @@ with `c v = f (u + L s + t i)` and `c' v = f' (u + L s + t i)` at the points `v 
 disc. Then the class in `H₂(X; ℤ)` of the cycle `orderedChain c - orderedChain c'` is minus the
 spherical class of the doubled disc with `f` on the disc and `f'` on its image under the
 inversion in the circle. -/
-theorem cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc_complexRectangle
+theorem pairHomologyClass_eq_neg_sphericalClass_doubledDisc_complexRectangle
     {c c' : SingularCube X 2} {u : ℂ} {L : ℝ} (hL : 0 < L) {z : ℂ} {r : ℝ} (hr : 0 < r)
     (hD : closedBall z r ⊆ Ioo u.re (u.re + L) ×ℂ Ioo u.im (u.im + 1))
     (h : ∀ v, complexRectangle u L v ∉ closedBall z r → c v = c' v)
@@ -389,7 +389,7 @@ theorem cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc_complexRectangle
     (hff' : EqOn f f' (sphere z r))
     (hc : ∀ v, complexRectangle u L v ∈ closedBall z r → c v = f (complexRectangle u L v))
     (hc' : ∀ v, complexRectangle u L v ∈ closedBall z r → c' v = f' (complexRectangle u L v)) :
-    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
+    SingularCube.pairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
         complexRectangle_ne_of_mem_boundary u hL (hD h') hw rfl) =
       -(sphericalClass (doubledDisc z hr f f' hf hf' hff') : _) := by
   set e := complexReStretch u hL.ne'
@@ -410,7 +410,7 @@ theorem cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc_complexRectangle
   have hFF' : EqOn (c ∘ projUnitSquare ∘ e.symm) (c' ∘ projUnitSquare ∘ e.symm) (sphere z r) :=
     fun p hp ↦ (hFf (sphere_subset_closedBall hp)).trans
       ((hff' hp).trans (hF'f' (sphere_subset_closedBall hp)).symm)
-  refine (cubePairHomologyClass_eq_neg_aux e
+  refine (pairHomologyClass_eq_neg_aux e
     (homotopicRel_onePointCongr_complexReStretch u hL).homotopic hr hD'
     (fun v hv ↦ h v (he v ▸ hv)) _ hFF').trans ?_
   rw [doubledDisc_congr z hr _ _ _ hf hf' hff' hFf hF'f']
@@ -423,7 +423,7 @@ with `c v = f (u + L s + t i)` and `c' v = f' (u + L s + t i)` at the points `v 
 disc. Then the class in `H₂(X; ℤ)` of the cycle `orderedChain c - orderedChain c'` is the
 spherical class of the doubled disc with `f'` on the disc and `f` on its image under the
 inversion in the circle. -/
-theorem cubePairHomologyClass_eq_sphericalClass_doubledDisc_complexRectangle
+theorem pairHomologyClass_eq_sphericalClass_doubledDisc_complexRectangle
     {c c' : SingularCube X 2} {u : ℂ} {L : ℝ} (hL : 0 < L) {z : ℂ} {r : ℝ} (hr : 0 < r)
     (hD : closedBall z r ⊆ Ioo u.re (u.re + L) ×ℂ Ioo u.im (u.im + 1))
     (h : ∀ v, complexRectangle u L v ∉ closedBall z r → c v = c' v)
@@ -431,11 +431,11 @@ theorem cubePairHomologyClass_eq_sphericalClass_doubledDisc_complexRectangle
     (hff' : EqOn f f' (sphere z r))
     (hc : ∀ v, complexRectangle u L v ∈ closedBall z r → c v = f (complexRectangle u L v))
     (hc' : ∀ v, complexRectangle u L v ∈ closedBall z r → c' v = f' (complexRectangle u L v)) :
-    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
+    SingularCube.pairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
         complexRectangle_ne_of_mem_boundary u hL (hD h') hw rfl) =
       (sphericalClass (doubledDisc z hr f' f hf' hf hff'.symm) : _) := by
-  refine neg_injective ((cubePairHomologyClass_swap ℤ _).symm.trans ?_)
-  exact cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc_complexRectangle hL hr hD
+  refine neg_injective ((SingularCube.pairHomologyClass_swap ℤ _).symm.trans ?_)
+  exact pairHomologyClass_eq_neg_sphericalClass_doubledDisc_complexRectangle hL hr hD
     (fun v hv ↦ (h v hv).symm) hf' hf hff'.symm hc' hc
 
 /-- **Two squares that agree off a disc differ by minus the class of the doubled disc.** Read
@@ -446,19 +446,19 @@ points `v = (s, t)` over the disc. Then the class in `H₂(X; ℤ)` of the cycle
 `orderedChain c - orderedChain c'` is minus the spherical class of the doubled disc with `f` on the
 disc and `f'` on its image under the inversion in the circle. The minus sign is Tau Ceti's
 orientation convention for cubes; with `c'` on the disc the sign disappears
-(`SymplecticGeometry.cubePairHomologyClass_eq_sphericalClass_doubledDisc`). -/
-theorem cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc {c c' : SingularCube X 2}
+(`SymplecticGeometry.pairHomologyClass_eq_sphericalClass_doubledDisc`). -/
+theorem pairHomologyClass_eq_neg_sphericalClass_doubledDisc {c c' : SingularCube X 2}
     {z : ℂ} {r : ℝ} (hr : 0 < r) (hD : closedBall z r ⊆ openSquare)
     (h : ∀ v, complexUnitSquare v ∉ closedBall z r → c v = c' v)
     {f f' : ℂ → X} (hf : ContinuousOn f (closedBall z r)) (hf' : ContinuousOn f' (closedBall z r))
     (hff' : EqOn f f' (sphere z r))
     (hc : ∀ v, complexUnitSquare v ∈ closedBall z r → c v = f (complexUnitSquare v))
     (hc' : ∀ v, complexUnitSquare v ∈ closedBall z r → c' v = f' (complexUnitSquare v)) :
-    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
+    SingularCube.pairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
         complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem hD h') hw rfl) =
       -(sphericalClass (doubledDisc z hr f f' hf hf' hff') : _) := by
   rw [← complexRectangle_zero_one] at h hc hc'
-  exact cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc_complexRectangle one_pos hr
+  exact pairHomologyClass_eq_neg_sphericalClass_doubledDisc_complexRectangle one_pos hr
     (by simpa [coe_openSquare] using hD) h hf hf' hff' hc hc'
 
 /-- **Two squares that agree off a disc differ by the class of the doubled disc.** Read `I²` as
@@ -468,18 +468,18 @@ closed disc `closedBall z r`, with `0 < r`, that lies in the open unit square, a
 points `v = (s, t)` over the disc. Then the class in `H₂(X; ℤ)` of the cycle
 `orderedChain c - orderedChain c'` is the spherical class of the doubled disc with `f'` on the
 disc and `f` on its image under the inversion in the circle. -/
-theorem cubePairHomologyClass_eq_sphericalClass_doubledDisc {c c' : SingularCube X 2}
+theorem pairHomologyClass_eq_sphericalClass_doubledDisc {c c' : SingularCube X 2}
     {z : ℂ} {r : ℝ} (hr : 0 < r) (hD : closedBall z r ⊆ openSquare)
     (h : ∀ v, complexUnitSquare v ∉ closedBall z r → c v = c' v)
     {f f' : ℂ → X} (hf : ContinuousOn f (closedBall z r)) (hf' : ContinuousOn f' (closedBall z r))
     (hff' : EqOn f f' (sphere z r))
     (hc : ∀ v, complexUnitSquare v ∈ closedBall z r → c v = f (complexUnitSquare v))
     (hc' : ∀ v, complexUnitSquare v ∈ closedBall z r → c' v = f' (complexUnitSquare v)) :
-    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
+    SingularCube.pairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
         complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem hD h') hw rfl) =
       (sphericalClass (doubledDisc z hr f' f hf' hf hff'.symm) : _) := by
   rw [← complexRectangle_zero_one] at h hc hc'
-  exact cubePairHomologyClass_eq_sphericalClass_doubledDisc_complexRectangle one_pos hr
+  exact pairHomologyClass_eq_sphericalClass_doubledDisc_complexRectangle one_pos hr
     (by simpa [coe_openSquare] using hD) h hf hf' hff' hc hc'
 
 /-! ### Finitely many discs -/
@@ -504,7 +504,7 @@ private theorem replaceOnDisc_of_notMem {sq : C(I^(Fin 2), ℂ)} {c c' : Singula
     (hv : sq v ∉ closedBall z r) : replaceOnDisc sq c c' z r h v = c v := by
   simp only [replaceOnDisc, ContinuousMap.coe_mk, hv, ↓reduceIte]
 
-private theorem cubePairHomologyClass_eq_sum_aux {u : ℂ} {L : ℝ} (hL : 0 < L) {ι : Type*}
+private theorem pairHomologyClass_eq_sum_aux {u : ℂ} {L : ℝ} (hL : 0 < L) {ι : Type*}
     {z : ι → ℂ} {r : ι → ℝ} (hr : ∀ i, 0 < r i)
     (hD : ∀ i, closedBall (z i) (r i) ⊆ Ioo u.re (u.re + L) ×ℂ Ioo u.im (u.im + 1))
     (hdisj : Pairwise fun i j ↦ Disjoint (closedBall (z i) (r i)) (closedBall (z j) (r j)))
@@ -517,7 +517,7 @@ private theorem cubePairHomologyClass_eq_sum_aux {u : ℂ} {L : ℝ} (hL : 0 < L
     (h : ∀ v, (∀ i ∈ s, complexRectangle u L v ∉ closedBall (z i) (r i)) → c v = c' v)
     (_ : ∀ i ∈ s, ∀ v, complexRectangle u L v ∈ closedBall (z i) (r i) →
       c v = f i (complexRectangle u L v)),
-    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun i _ h' ↦
+    SingularCube.pairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun i _ h' ↦
         complexRectangle_ne_of_mem_boundary u hL (hD i h') hw rfl) =
       ∑ i ∈ s, (sphericalClass
         (doubledDisc (z i) (hr i) (f' i) (f i) (hf' i) (hf i) (hff' i).symm) : _) := by
@@ -547,12 +547,12 @@ private theorem cubePairHomologyClass_eq_sum_aux {u : ℂ} {L : ℝ} (hL : 0 < L
       have hij : i ≠ j := fun hij ↦ hj (hij ▸ hi)
       rw [replaceOnDisc_of_notMem fun hvj ↦ (hdisj hij).ne_of_mem hv hvj rfl]
       exact hc i (Finset.mem_insert_of_mem hi) v hv
-    have hdisc := cubePairHomologyClass_eq_sphericalClass_doubledDisc_complexRectangle
+    have hdisc := pairHomologyClass_eq_sphericalClass_doubledDisc_complexRectangle
       (c' := replaceOnDisc (complexRectangle u L) c c' (z j) (r j) hS) hL (hr j) (hD j)
       (fun v hv ↦ (replaceOnDisc_of_notMem hv).symm) (hf j) (hf' j) (hff' j)
       (hc j (Finset.mem_insert_self j s)) fun v hv ↦ by rw [replaceOnDisc_of_mem hv, hc' j v hv]
     rw [Finset.sum_insert hj, AddMemClass.coe_add, ← hdisc, ← ih _ h₁ hc₁]
-    exact (cubePairHomologyClass_add_cubePairHomologyClass ℤ _ _).symm
+    exact (SingularCube.pairHomologyClass_add_pairHomologyClass ℤ _ _).symm
 
 /-- **Two squares read through a rectangle that agree off finitely many disjoint discs differ by
 the sum of the classes of the doubled discs.** Read `I²` as the rectangle `u + [0, L] × [0, 1]`
@@ -563,7 +563,7 @@ in the open rectangle, and let `f i, f' i : ℂ → X` be continuous on the disc
 Then the class in `H₂(X; ℤ)` of the cycle `orderedChain c - orderedChain c'` is the sum over `i`
 of the spherical classes of the doubled discs with `f' i` on the disc and `f i` on its image
 under the inversion in the circle. -/
-theorem cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle {ι : Type*}
+theorem pairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle {ι : Type*}
     [Fintype ι] {c c' : SingularCube X 2} {u : ℂ} {L : ℝ} (hL : 0 < L) {z : ι → ℂ} {r : ι → ℝ}
     (hr : ∀ i, 0 < r i)
     (hD : ∀ i, closedBall (z i) (r i) ⊆ Ioo u.re (u.re + L) ×ℂ Ioo u.im (u.im + 1))
@@ -576,12 +576,12 @@ theorem cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle
       c v = f i (complexRectangle u L v))
     (hc' : ∀ i v, complexRectangle u L v ∈ closedBall (z i) (r i) →
       c' v = f' i (complexRectangle u L v)) :
-    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun i h' ↦
+    SingularCube.pairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun i h' ↦
         complexRectangle_ne_of_mem_boundary u hL (hD i h') hw rfl) =
       (∑ i, sphericalClass
         (doubledDisc (z i) (hr i) (f' i) (f i) (hf' i) (hf i) (hff' i).symm) : _) := by
   classical
-  exact cubePairHomologyClass_eq_sum_aux hL hr hD hdisj hf hf' hff' hc' Finset.univ c
+  exact pairHomologyClass_eq_sum_aux hL hr hD hdisj hf hf' hff' hc' Finset.univ c
     (fun v hv ↦ h v fun i ↦ hv i (Finset.mem_univ i)) fun i _ ↦ hc i
 
 /-- **Two squares that agree off finitely many disjoint discs differ by the sum of the classes of
@@ -592,7 +592,7 @@ the doubled discs.** Read `I²` as the unit square of `ℂ` through `(s, t) ↦ 
 `c' v = f' i (s + t i)` at the points `v = (s, t)` over it. Then the class in `H₂(X; ℤ)` of the
 cycle `orderedChain c - orderedChain c'` is the sum over `i` of the spherical classes of the
 doubled discs with `f' i` on the disc and `f i` on its image under the inversion in the circle. -/
-theorem cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc {ι : Type*} [Fintype ι]
+theorem pairHomologyClass_eq_sum_sphericalClass_doubledDisc {ι : Type*} [Fintype ι]
     {c c' : SingularCube X 2} {z : ι → ℂ} {r : ι → ℝ} (hr : ∀ i, 0 < r i)
     (hD : ∀ i, closedBall (z i) (r i) ⊆ openSquare)
     (hdisj : Pairwise fun i j ↦ Disjoint (closedBall (z i) (r i)) (closedBall (z j) (r j)))
@@ -603,12 +603,12 @@ theorem cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc {ι : Type*} [Fi
     (hc : ∀ i v, complexUnitSquare v ∈ closedBall (z i) (r i) → c v = f i (complexUnitSquare v))
     (hc' : ∀ i v, complexUnitSquare v ∈ closedBall (z i) (r i) →
       c' v = f' i (complexUnitSquare v)) :
-    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun i h' ↦
+    SingularCube.pairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun i h' ↦
         complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem (hD i) h') hw rfl) =
       (∑ i, sphericalClass
         (doubledDisc (z i) (hr i) (f' i) (f i) (hf' i) (hf i) (hff' i).symm) : _) := by
   rw [← complexRectangle_zero_one] at h hc hc'
-  exact cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle one_pos hr
+  exact pairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle one_pos hr
     (fun i ↦ by simpa [coe_openSquare] using hD i) hdisj h hf hf' hff' hc hc'
 
 end SymplecticGeometry

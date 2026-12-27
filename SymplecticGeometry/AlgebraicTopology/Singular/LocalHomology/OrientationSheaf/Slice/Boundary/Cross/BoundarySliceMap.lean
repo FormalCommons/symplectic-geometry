@@ -165,8 +165,7 @@ theorem
         (subset_union_left (s := Kᶜ) (t := (f'.halfSpaceModelWithCorners hf').boundary C))
         (TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
         (fun y ↦ mem_union_right _ y.property)
-        (fun _ (hy : _ ∈ (((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅) ↦
-          hy.elim id False.elim))
+        (union_empty _).subset)
         (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) γ =
       TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of C)
         (subset_union_left (s := Kᶜ) (t := (f'.halfSpaceModelWithCorners hf').boundary C))
@@ -259,7 +258,7 @@ theorem
       (subset_union_left (s := K'ᶜ) (t := (f.halfSpaceModelWithCorners hf).boundary T))
       (productChartWithBoundaryCross k h he hr.le hK hDK p (finrank ℝ E') _ hpq (a ⊗ₜ α))
       (B' := (((↑) : (f.halfSpaceModelWithCorners hf).boundary T → T) ⁻¹' K')ᶜ ∪ ∅) _
-      subset_union_right (fun _ hy ↦ hy.elim id False.elim) hβ
+      subset_union_right (union_empty _).subset hβ
       (fun y hyU hyP ↦ germ_orientationSheaf_eq_productChartWithBoundaryCross k h he hn hpq hr.le
         hK hDK hKU t u α hα y hyU hyP) x hxU
       (notMem_compl_union (mem_of_mem_nhds hK'x :

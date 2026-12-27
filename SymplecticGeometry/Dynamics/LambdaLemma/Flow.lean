@@ -174,7 +174,8 @@ theorem FlowBoxEstimates.congr [NormedSpace ℝ Eᵤ] {S : ℝ≥0} {Ψ : ℝ �
 /-- The estimates of a flow `Φ` on the box `‖x‖, ‖y‖ ≤ r` with fixed constants: `κ < 1 < θ`,
 `θ + ε (1 + S) ≤ ‖L⁻¹‖₊⁻¹` and `κ S + ε ≤ θ S`, the time-`s` maps, `0 < s ≤ 1`, satisfy
 `SymplecticGeometry.FlowBoxEstimates` with slope bound `S`, and the time-one map satisfies
-`SymplecticGeometry.SlabBoxEstimates` with `κ`, `ε` and `L`. -/
+`SymplecticGeometry.SlabBoxEstimates` with `κ`, `ε` and `L`. These are the hypotheses on the
+flow of the continuous-time λ-lemma `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`. -/
 structure FlowSlabEstimates [NormedSpace ℝ Eᵤ] (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ)
     (S κ θ ε : ℝ≥0) (L : Eᵤ ≃L[ℝ] Eᵤ) : Prop where
   /-- The constant `κ` of the stable coordinate is less than one. -/
@@ -904,11 +905,11 @@ theorem IsBoxSemiflow.exists_mem_boxExits_and_flow_eq (hΦ : IsBoxSemiflow Φ r)
 `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` (with `k < 1 < m` and a slope bound
 `S`), and whose time-`s` maps, `0 < s ≤ 1`, satisfy the box estimates without the slab estimate
 (`SymplecticGeometry.BoxEstimates`), with constants `k' ≤ 1 < m'` and `ε'` that may depend on
-`s`, for the same `S`. Then for every `τ > 0`
-there is `T` such that, for every `S`-Lipschitz map `g₀` on the ball of radius `ρ₀` with values in
-the ball of radius `r` and every real `t ≥ T`, there is a `τ`-Lipschitz map `g` on the ball of
-radius `r`, with sup norm at most `τ`, each point `(g z, z)` of whose graph lies in
-`SymplecticGeometry.boxExits Φ r ρ₀ t g₀`: it is `Φ t` of a point of the graph of `g₀` whose
+`s`, for the same `S`: together, `SymplecticGeometry.FlowSlabEstimates Φ r S k m ε B`. Then for
+every `τ > 0` there is `T` such that, for every `S`-Lipschitz map `g₀` on the ball of radius
+`ρ₀` with values in the ball of radius `r` and every real `t ≥ T`, there is a `τ`-Lipschitz map
+`g` on the ball of radius `r`, with sup norm at most `τ`, each point `(g z, z)` of whose graph
+lies in `SymplecticGeometry.boxExits Φ r ρ₀ t g₀`: it is `Φ t` of a point of the graph of `g₀` whose
 orbit segment over `[0, t]` stays in the box.
 
 Compared with Tau Ceti's λ-lemma
@@ -919,18 +920,16 @@ theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace
     (hΦ : IsBoxSemiflow Φ r)
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
-    {S : ℝ≥0}
-    (hΦs : FlowBoxEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦe : FlowSlabEstimates Φ r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {τ : ℝ≥0} (hτ : 0 < τ) :
     ∃ T : ℝ, ∀ g₀ : Eᵤ → Eₛ, LipschitzOnWith S g₀ (closedBall 0 ρ₀) →
       MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ t ≥ T, ∃ g : Eᵤ → Eₛ,
         (∀ z ∈ closedBall (0 : Eᵤ) r, (g z, z) ∈ boxExits Φ r ρ₀ t g₀) ∧
         LipschitzOnWith τ g (closedBall 0 r) ∧ ∀ z ∈ closedBall (0 : Eᵤ) r, ‖g z‖ ≤ τ := by
   have hr : 0 ≤ r := hρ₀.le.trans hρ₀r
-  obtain ⟨N, hN⟩ := exists_forall_graphIter_lipschitzOnWith hΦ₁ hk hm hmS hS hρ₀ hρ₀r hτ
+  have hΦs := hΦe.flowBoxEstimates
+  obtain ⟨N, hN⟩ := exists_forall_graphIter_lipschitzOnWith hΦe.slabBoxEstimates hΦe.κ_lt_one
+    hΦe.one_lt_θ hΦe.add_mul_le hΦe.mul_add_le hρ₀ hρ₀r hτ
   refine ⟨N + 1, fun g₀ hg₀ hg₀r t ht ↦ ?_⟩
   -- Write `t = n + s` with `n ≥ N` a natural number and `0 < s ≤ 1`.
   have ht0 : 0 ≤ t := le_trans (by positivity) ht
@@ -981,9 +980,9 @@ of the two factors exchanged: its hypotheses say that the time-`(-s)` maps, `0 <
 axes, do not expand the coordinate in `Eᵤ` and strictly expand the one in `Eₛ`, and that `Φ (-1)`
 satisfies the hypotheses of the uniform λ-lemma at integer times in these roles. These estimates
 are stated for the map `p ↦ (Φ (-s) p.swap).swap` of `Eᵤ × Eₛ`, the conjugate of `Φ (-s)` by
-`Prod.swap`: as `SymplecticGeometry.BoxEstimates` for `0 < s ≤ 1`, and as
-`SymplecticGeometry.SlabBoxEstimates` for `s = 1`. Then for every `τ > 0` there is `T` such
-that, for every exit disc that is the graph `{(w, h₀ w)}` of an
+`Prod.swap`: as `SymplecticGeometry.FlowSlabEstimates` for the flow
+`t ↦ fun p ↦ (Φ (-t) p.swap).swap`, whose time-one map is `p ↦ (Φ (-1) p.swap).swap`. Then for every
+`τ > 0` there is `T` such that, for every exit disc that is the graph `{(w, h₀ w)}` of an
 `S`-Lipschitz map `h₀` over the ball of radius `ρ₀` of `Eₛ`, with values in the ball of radius `r`,
 and every real `t ≥ T`, there is a `τ`-Lipschitz map `g` on the ball of radius `r` of `Eₛ`, with
 sup norm at most `τ`, each point `(z, g z)` of whose graph is `Φ (-t)` of a point of the disc whose
@@ -993,12 +992,8 @@ theorem exists_forall_flow_neg_lipschitzOnWith [NormedSpace ℝ Eₛ] [CompleteS
     (hΦ : IsBoxSemiflow (fun t ↦ Φ (-t)) r)
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ (-t) x) (Icc 0 1))
-    {S : ℝ≥0}
-    (hΦs : FlowBoxEstimates (fun t (p : Eᵤ × Eₛ) ↦ (Φ (-t) p.swap).swap) r S)
-    {k ε : ℝ≥0} {B : Eₛ ≃L[ℝ] Eₛ}
-    (hΦ₁ : SlabBoxEstimates (fun p : Eᵤ × Eₛ ↦ (Φ (-1) p.swap).swap) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eₛ →L[ℝ] Eₛ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eₛ ≃L[ℝ] Eₛ}
+    (hΦe : FlowSlabEstimates (fun t (p : Eᵤ × Eₛ) ↦ (Φ (-t) p.swap).swap) r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {τ : ℝ≥0} (hτ : 0 < τ) :
     ∃ T : ℝ, ∀ h₀ : Eₛ → Eᵤ, LipschitzOnWith S h₀ (closedBall 0 ρ₀) →
       MapsTo h₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ t ≥ T, ∃ g : Eₛ → Eᵤ,
@@ -1010,8 +1005,7 @@ theorem exists_forall_flow_neg_lipschitzOnWith [NormedSpace ℝ Eₛ] [CompleteS
       p.swap ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := fun hp ↦ ⟨hp.2, hp.1⟩
   obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith (Φ := fun t p ↦ (Φ (-t) p.swap).swap)
     hΦ.swap
-    (fun x hx ↦ continuous_swap.comp_continuousOn (hcont x.swap (hsw hx))) hΦs hΦ₁ hk hm hmS hS
-    hρ₀ hρ₀r hτ
+    (fun x hx ↦ continuous_swap.comp_continuousOn (hcont x.swap (hsw hx))) hΦe hρ₀ hρ₀r hτ
   refine ⟨T, fun h₀ hh₀ hh₀r t ht ↦ ?_⟩
   obtain ⟨g, hg, hlip, hsup⟩ := hT h₀ hh₀ hh₀r t ht
   refine ⟨g, fun z hz ↦ ?_, hlip, hsup⟩

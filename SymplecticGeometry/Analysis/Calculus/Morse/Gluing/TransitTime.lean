@@ -230,10 +230,7 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
     (hΦ : IsBoxSemiflow Φ r)
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
-    {S : ℝ≥0} (hΦs : FlowBoxEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦe : FlowSlabEstimates Φ r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) (S' : ℝ≥0) (ρ₀' : ℝ) {K : ℝ≥0}
     (hKu : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ∀ h ∈ Icc (0 : ℝ) 1,
       ‖(Φ h p).2 - p.2‖ ≤ K * h)
@@ -245,7 +242,7 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
         LipschitzOnWith S' h₀ (closedBall 0 ρ₀') → ∀ s ≥ T₀, ∀ t ≥ T₀,
           ∀ x ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s} g₀ h₀, ∀ y ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t} g₀ h₀,
             ‖y.1 - x.1‖ ≤ η * |t - s| ∧ ‖y.2 - x.2‖ ≤ η * |t - s| := by
-  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := add_le_of_add_mul_one_add_le hmS
+  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := add_le_of_add_mul_one_add_le hΦe.add_mul_le
   -- The flatness `δ` of the graphs of exits: `δ * S' ≤ 1 / 2` and `(1 + S') * 4 * K * δ ≤ η`.
   set δr : ℝ := min (1 / (2 * (1 + S'))) (η / ((1 + S') * (4 * K + 1)))
   have hδr : 0 < δr := lt_min (by positivity) (by positivity)
@@ -262,11 +259,11 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
     rw [hδδr]
     nlinarith [hδr.le, mul_nonneg (by positivity : (0 : ℝ) ≤ 1 + S') hδr.le]
   -- The thresholds: the λ-lemma at `δ`, the growth `m ^ N`, and the limit at the broken pair.
-  obtain ⟨T₁, hT₁⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hδ
-  obtain ⟨N, hN⟩ := pow_unbounded_of_one_lt ((1 + S) * (3 * K) / η) (by exact_mod_cast hm :
-    (1 : ℝ) < m)
-  obtain ⟨T₂, hT₂⟩ := exists_forall_mem_closedBall_of_mem_boxGluingPairs hΦ hΦ₁.toBoxEstimates
-    hk hm hmε S S' hρ₀r ρ₀' (half_pos hη)
+  obtain ⟨T₁, hT₁⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦe hρ₀ hρ₀r hδ
+  obtain ⟨N, hN⟩ := pow_unbounded_of_one_lt ((1 + S) * (3 * K) / η)
+    (by exact_mod_cast hΦe.one_lt_θ : (1 : ℝ) < m)
+  obtain ⟨T₂, hT₂⟩ := exists_forall_mem_closedBall_of_mem_boxGluingPairs hΦ
+    hΦe.slabBoxEstimates.toBoxEstimates hΦe.κ_lt_one hΦe.one_lt_θ hmε S S' hρ₀r ρ₀' (half_pos hη)
   refine ⟨max (max T₁ T₂) N, fun g₀ hg₀ hg₀r h₀ hh₀ s hs t ht x hx y hy ↦ ?_⟩
   have hsT : T₁ ≤ s ∧ T₂ ≤ s ∧ (N : ℝ) ≤ s := by simp_all
   have htT : T₁ ≤ t ∧ T₂ ≤ t ∧ (N : ℝ) ≤ t := by simp_all
@@ -279,24 +276,27 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
   rcases le_or_gt (t - s) 1 with hts | hts
   · -- Short steps: the graph of exits at time `s`.
     obtain ⟨g, horb, hlip, hsup⟩ := hT₁ g₀ hg₀ hg₀r s hsT.1
-    have hgraph := image_closedBall_eq_boxExits hΦ hΦs.flowConeEstimates hρ₀r hg₀ hg₀r hs0 horb
+    have hgraph := image_closedBall_eq_boxExits hΦ hΦe.flowBoxEstimates.flowConeEstimates hρ₀r
+      hg₀ hg₀r hs0 horb
     have hexit : ∀ x ∈ boxExits Φ r ρ₀ s g₀, x.1 = g x.2 := by
       rw [← hgraph, forall_mem_image]
       exact fun _ _ ↦ rfl
     have hy' : y ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s + (t - s)} g₀ h₀ := by
       rwa [add_sub_cancel]
-    obtain ⟨hent, hex⟩ := norm_sub_le_of_mem_boxGluingPairs_add hΦ hΦs.flowConeEstimates
-      hΦ₁.toBoxEstimates hmS hS hρ₀r hKu hKs hg₀ hg₀r hh₀ hs0 hδS' hlip hsup hexit
+    obtain ⟨hent, hex⟩ := norm_sub_le_of_mem_boxGluingPairs_add hΦ
+      hΦe.flowBoxEstimates.flowConeEstimates hΦe.slabBoxEstimates.toBoxEstimates hΦe.add_mul_le
+      hΦe.mul_add_le hρ₀r hKu hKs hg₀ hg₀r hh₀ hs0 hδS' hlip hsup hexit
       ⟨sub_nonneg.2 hst, hts⟩ hx hy'
     have h0 : 0 ≤ t - s := sub_nonneg.2 hst
     refine ⟨?_, hex.trans ?_⟩
     · -- `(1 + S) * 3 * K ≤ η * m ^ N ≤ η * m ^ ⌊s⌋₊`.
       have hmN : (m : ℝ) ^ N ≤ m ^ ⌊s⌋₊ :=
-        pow_le_pow_right₀ (by exact_mod_cast hm.le) (Nat.le_floor hsT.2.2)
+        pow_le_pow_right₀ (by exact_mod_cast hΦe.one_lt_θ.le) (Nat.le_floor hsT.2.2)
       have hC : (1 + S) * (3 * K) ≤ η * m ^ ⌊s⌋₊ := by
         rw [div_lt_iff₀ hη] at hN
         nlinarith
-      have hpos : (0 : ℝ) < m ^ ⌊s⌋₊ := by positivity
+      have hpos : (0 : ℝ) < m ^ ⌊s⌋₊ :=
+        pow_pos (by exact_mod_cast zero_lt_one.trans hΦe.one_lt_θ) _
       refine le_of_mul_le_mul_left ?_ hpos
       calc (m : ℝ) ^ ⌊s⌋₊ * ‖y.1 - x.1‖ ≤ (1 + S) * (3 * K * (t - s)) := hent
         _ = (1 + S) * (3 * K) * (t - s) := by ring
@@ -333,10 +333,7 @@ theorem exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs [Complete
     (hΦ : IsBoxSemiflow Φ r)
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
-    {S : ℝ≥0} (hΦs : FlowBoxEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦe : FlowSlabEstimates Φ r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) (S' : ℝ≥0) (ρ₀' : ℝ) {K : ℝ≥0}
     (hKu : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ∀ h ∈ Icc (0 : ℝ) 1,
       ‖(Φ h p).2 - p.2‖ ≤ K * h)
@@ -350,7 +347,7 @@ theorem exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs [Complete
         LipschitzOnWith C ℓ' (closedBall (0, h₀ 0) ρ) → ∀ s ≥ T₀, ∀ t ≥ T₀,
           ∀ x ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s} g₀ h₀, ∀ y ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t} g₀ h₀,
             |(t + ℓ' y.2 - ℓ y.1) - (s + ℓ' x.2 - ℓ x.1) - (t - s)| ≤ θ * |t - s| := by
-  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := add_le_of_add_mul_one_add_le hmS
+  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := add_le_of_add_mul_one_add_le hΦe.add_mul_le
   -- The glued pairs move by at most `η * |t - s|`, with `2 * C * η ≤ θ`, and stay within `ρ` of
   -- the broken pair.
   set η : ℝ := θ / (2 * C + 1) with hη_def
@@ -358,10 +355,10 @@ theorem exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs [Complete
   have hCη : 2 * C * η ≤ θ := by
     rw [hη_def, mul_div_assoc', div_le_iff₀ (by positivity)]
     nlinarith
-  obtain ⟨T₁, hT₁⟩ := exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs hΦ hcont hΦs
-    hΦ₁ hk hm hmS hS hρ₀ hρ₀r S' ρ₀' hKu hKs hη
-  obtain ⟨T₂, hT₂⟩ := exists_forall_mem_closedBall_of_mem_boxGluingPairs hΦ hΦ₁.toBoxEstimates
-    hk hm hmε S S' hρ₀r ρ₀' hρ
+  obtain ⟨T₁, hT₁⟩ := exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs hΦ hcont hΦe
+    hρ₀ hρ₀r S' ρ₀' hKu hKs hη
+  obtain ⟨T₂, hT₂⟩ := exists_forall_mem_closedBall_of_mem_boxGluingPairs hΦ
+    hΦe.slabBoxEstimates.toBoxEstimates hΦe.κ_lt_one hΦe.one_lt_θ hmε S S' hρ₀r ρ₀' hρ
   refine ⟨max T₁ T₂, fun g₀ hg₀ hg₀r h₀ hh₀ hℓ hℓ' s hs t ht x hx y hy ↦ ?_⟩
   have hnear : ∀ u ≥ T₂, ∀ z ∈ boxGluingPairs Φ r ρ₀ ρ₀' {u} g₀ h₀,
       z.1 ∈ closedBall (g₀ 0, 0) ρ ∧ z.2 ∈ closedBall (0, h₀ 0) ρ := fun u hu z hz ↦

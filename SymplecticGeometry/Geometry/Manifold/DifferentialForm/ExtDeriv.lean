@@ -264,11 +264,11 @@ theorem RoughForm.exists_eq_sub_mextDeriv_and_eq_zero [IsManifold I ∞ M] {k : 
     ⟨_, rfl⟩
   have hB (z : M) (hz : z ∈ W₂) : B z = b z - mextDeriv c z := by
     by_cases hzO : z ∈ O'
-    · rw [hBdef, RoughForm.indicator_apply_of_notMem _ (show z ∉ O'ᶜ from not_not.2 hzO),
+    · rw [hBdef, RoughForm.indicator_apply_of_notMem _ (notMem_compl_iff.2 hzO),
         hcb z ⟨hz, hzO⟩, sub_self]
     · rw [hBdef, RoughForm.indicator_apply_of_mem _ (show z ∈ O'ᶜ from hzO), Pi.sub_apply]
   have hBO' (z : M) (hz : z ∈ O') : B z = 0 := by
-    rw [hBdef, RoughForm.indicator_apply_of_notMem _ (show z ∉ O'ᶜ from not_not.2 hz)]
+    rw [hBdef, RoughForm.indicator_apply_of_notMem _ (notMem_compl_iff.2 hz)]
   have hBW₂ (x : M) (hx : x ∈ W₂) : ∀ᶠ z in 𝓝 x, B z = (b - mextDeriv c) z := by
     filter_upwards [hW₂.mem_nhds hx] with z hz
     exact (hB z hz).trans (Pi.sub_apply _ _ _).symm

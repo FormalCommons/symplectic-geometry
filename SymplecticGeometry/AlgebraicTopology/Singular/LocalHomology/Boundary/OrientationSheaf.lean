@@ -539,7 +539,8 @@ omit [T2Space M] [FiniteDimensional ℝ E] in
 /-- **A local collar of the boundary inside a neighbourhood.** For a boundary point `z` of `M`
 and a neighbourhood `W` of `z` in `M`, there are a set `D ⊆ ∂M` containing `z`, a neighbourhood
 of `z` in `∂M`, and a collar `c` of `D` in `M` whose points `c (x, t)` with `t > 0` lie in the
-interior of `M`, whose collar segment at `z` lies in `W` and meets `∂M` only in `z`. -/
+interior of `M`, whose collar segment at `z` lies in `W` and meets `∂M` only in `z`. Moreover `D`
+is open in `∂M`, the range of `c` lies in `W`, and the points of `c` on `∂M` have depth `0`. -/
 theorem exists_isCollar_boundary_of_mem_nhds (hn : Module.finrank ℝ E = n + 1)
     (z : (f.halfSpaceModelWithCorners hf).boundary M) {W : Set M} (hW : W ∈ 𝓝 z.val) :
     ∃ (D : Set M) (c : D × Ico (0 : ℝ) 1 → M) (hzD : z.val ∈ D),
@@ -548,7 +549,9 @@ theorem exists_isCollar_boundary_of_mem_nhds (hn : Module.finrank ℝ E = n + 1)
       (∀ x, 0 < (x.2 : ℝ) → c x ∈ (f.halfSpaceModelWithCorners hf).interior M) ∧
       IsCollar.collarSegment c ⟨z.val, hzD⟩ ⊆ W ∧
       (f.halfSpaceModelWithCorners hf).boundary M ∩ IsCollar.collarSegment c ⟨z.val, hzD⟩ ⊆
-        {z.val} := by
+        {z.val} ∧
+      IsOpen (Subtype.val ⁻¹' D : Set ((f.halfSpaceModelWithCorners hf).boundary M)) ∧
+      range c ⊆ W ∧ ∀ q, c q ∈ (f.halfSpaceModelWithCorners hf).boundary M → (q.2 : ℝ) = 0 := by
   let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
   have hb := ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M
   obtain ⟨D, c, hDB, hzD, hDo, hc, hcW, hcB⟩ :=
@@ -566,7 +569,7 @@ theorem exists_isCollar_boundary_of_mem_nhds (hn : Module.finrank ℝ E = n + 1)
     preimage_coe_mem_nhds_subtype.1 (hDo.mem_nhds (show z ∈ Subtype.val ⁻¹' D from hzD)), hcI,
     (IsCollar.collarSegment_subset_range c _).trans hcW,
     hc.inter_collarSegment_subset_of_disjoint _
-      (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI⟩
+      (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI, hDo, hcW, hcB⟩
 
 /-- **The boundary map of the orientation sheaf is induced by the connecting map of a triple.**
 Let `Q ⊆ P` be subsets of `M`, `α ∈ H_(n+1)(M, P; k)`, and `β ∈ H_n(∂M, B'; k)` for a subset
@@ -626,7 +629,7 @@ theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
   set V := {x : M | x ∈ U ∧ (x ∈ P → x ∈ (f.halfSpaceModelWithCorners hf).boundary M) ∧
     (x ∈ Q → x ∈ (f.halfSpaceModelWithCorners hf).boundary M ∧ x ≠ z)}
   have hV : V ∈ 𝓝 z.val := Filter.Eventually.and (U.isOpen.mem_nhds hzU) (hP.and hQ)
-  obtain ⟨D, c, hzD, hc, hDB, hD, hcI, hσV, hBσ⟩ :=
+  obtain ⟨D, c, hzD, hc, hDB, hD, hcI, hσV, hBσ, -⟩ :=
     exists_isCollar_boundary_of_mem_nhds M hf hn z hV
   set z' : D := ⟨z.val, hzD⟩
   have hσU : IsCollar.collarSegment c z' ⊆ U := fun x hx ↦ (hσV hx).1
@@ -733,8 +736,9 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
       (f.halfSpaceModelWithCorners hf).boundary M :=
     e'.isLocalHomeomorph.preimage_modelWithCorners_boundary _ _ rfl
   -- A local collar of `∂M` at `z` inside `e⁻¹ V`.
-  obtain ⟨D, c, hzD, hc, hDB, hD, hcI, hσU, hKB⟩ := exists_isCollar_boundary_of_mem_nhds M hf hn z
-    (((Opens.map (TopCat.ofHom e)).obj V).isOpen.mem_nhds hz)
+  obtain ⟨D, c, hzD, hc, hDB, hD, hcI, hσU, hKB, -⟩ :=
+    exists_isCollar_boundary_of_mem_nhds M hf hn z
+      (((Opens.map (TopCat.ofHom e)).obj V).isOpen.mem_nhds hz)
   set z' : D := ⟨z.val, hzD⟩
   -- The collar carried by `e`.
   have hc' := IsCollar.isCollar_homeomorphCollar e' c hc

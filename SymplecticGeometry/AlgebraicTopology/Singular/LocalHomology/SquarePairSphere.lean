@@ -21,10 +21,10 @@ Write `α : I² → OnePoint ℂ` for the singular square `(s, t) ↦ s + t i`
 (`SymplecticGeometry.complexUnitSquare`) read in the Riemann sphere. If a singular square `β`
 agrees with `α` on the boundary of `I²`, the difference of the ordered triangulations
 `TauCeti.SingularCube.orderedChain` of `α` and `β` is a cycle, whose class in
-`H₂(OnePoint ℂ; ℤ)` is `SymplecticGeometry.cubePairHomologyClass α β`. This file shows that
+`H₂(OnePoint ℂ; ℤ)` is `TauCeti.SingularCube.pairHomologyClass α β`. This file shows that
 when `β` misses a point `p` of the open unit square, this class is **minus** the fundamental
 class of the complex orientation of the sphere
-(`SymplecticGeometry.cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass`).
+(`SymplecticGeometry.pairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass`).
 
 A class of `H₂(OnePoint ℂ; ℤ)` is determined by its image in the local homology at `p`
 (`TauCeti.singularHomologyToLocalHomology_injective`). There the fundamental class is the local
@@ -43,7 +43,7 @@ point `0`.
 
 ## Main results
 
-* `SymplecticGeometry.cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass`:
+* `SymplecticGeometry.pairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass`:
   the class of the pair `(α, β)` is minus the fundamental class of the Riemann sphere.
 
 ## References
@@ -67,16 +67,16 @@ open TauCeti
 /-- **A square through `p` minus a square around `p` is minus the fundamental class.** Let
 `α : I² → OnePoint ℂ` be the square `(s, t) ↦ s + t i` read in the Riemann sphere, and let `β` be a
 singular square that agrees with `α` on the boundary of `I²` and misses a point `p` of the open
-unit square. Then the class `cubePairHomologyClass α β hβ` in `H₂(OnePoint ℂ; ℤ)` of the cycle
-`orderedChain α - orderedChain β` is minus the fundamental class of the complex orientation of
-the Riemann sphere, read with coefficients `ℤ`. The square `α` preserves orientation; the minus
-sign is Tau Ceti's orientation convention, as in
+unit square. Then the class `SingularCube.pairHomologyClass α β hβ` in `H₂(OnePoint ℂ; ℤ)` of
+the cycle `orderedChain α - orderedChain β` is minus the fundamental class of the complex
+orientation of the Riemann sphere, read with coefficients `ℤ`. The square `α` preserves
+orientation; the minus sign is Tau Ceti's orientation convention, as in
 `SymplecticGeometry.homologyπ_orderedCycleOfCube_complexUnitSquare`. -/
-theorem cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass
+theorem pairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass
     {β : SingularCube (OnePoint ℂ) 2}
     (hβ : EqOn ((coeContinuousMap ℂ).comp complexUnitSquare) β (Cube.boundary (Fin 2)))
     {p : ℂ} (hp : p ∈ openSquare) (hβp : (p : OnePoint ℂ) ∉ range β) :
-    cubePairHomologyClass ℤ (Y := TopCat.of (OnePoint ℂ))
+    SingularCube.pairHomologyClass ℤ (Y := TopCat.of (OnePoint ℂ))
         ((coeContinuousMap ℂ).comp complexUnitSquare) β hβ =
       -(((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).map uliftIntIso.hom).app
           (TopCat.of (OnePoint ℂ))).hom (complexFundamentalClass (OnePoint ℂ)) := by
@@ -102,7 +102,7 @@ theorem cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalCl
     rw [TopPair.range_ofSubset_map]
     rintro _ ⟨v, rfl⟩ h
     exact hβp ⟨v, h⟩
-  rw [cubePairHomologyClass_def, singularKerHomologyClass_apply]
+  rw [SingularCube.pairHomologyClass_def, singularKerHomologyClass_apply]
   refine singularHomologyToLocalHomology_injective (ModuleCat.of ℤ ℤ) (E := ℂ)
     Complex.finrank_real_complex (p : OnePoint ℂ) ?_
   refine (singularHomologyToLocalHomology_eq_singularHomologyπ _ _ _).trans

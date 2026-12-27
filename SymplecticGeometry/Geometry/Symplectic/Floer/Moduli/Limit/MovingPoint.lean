@@ -159,6 +159,20 @@ theorem levelCoord_injective {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠
   rw [levelCoord_def, levelCoord_def] at h
   exact sub_left_injective (smul_right_injective _ (inv_ne_zero hn) h)
 
+/-- **The reading at a level inverts its rescaling.** At a step where the composed scale
+`κₙ = T.ε i n * T.ε' i n` of a level is not zero, the reading at the level of the point
+`cₙ + κₙ • y`, with `cₙ = T.s i n + T.ε i n • T.s' i n`, is `y`. -/
+theorem levelCoord_add_smul {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) (y : ℝ × ℝ) :
+    T.levelCoord i n (T.s i n + T.ε i n • T.s' i n + (T.ε i n * T.ε' i n) • y) = y := by
+  rw [levelCoord_def, add_sub_cancel_left, inv_smul_smul₀ hn]
+
+/-- **The rescaling of a level inverts the reading at the level.** At a step where the composed
+scale `κₙ = T.ε i n * T.ε' i n` of a level is not zero, every point `x` of the plane is
+`cₙ + κₙ • T.levelCoord i n x`, with `cₙ = T.s i n + T.ε i n • T.s' i n`. -/
+theorem add_smul_levelCoord {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) (x : ℝ × ℝ) :
+    T.s i n + T.ε i n • T.s' i n + (T.ε i n * T.ε' i n) • T.levelCoord i n x = x := by
+  rw [levelCoord_def, smul_inv_smul₀ hn, add_sub_cancel]
+
 /-- If the scales `T.ε i n` of a level are eventually nonzero, so are its composed scales
 `T.ε i n * T.ε' i n`, since the scales `T.ε' i n` of the level tend to `0⁺`. -/
 theorem eventually_ε_mul_ε'_ne_zero {i : T.ι} (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) :
@@ -228,9 +242,8 @@ theorem BubbleTreeSpheres.tendsto_apply_sphere
     (hy : Tendsto (fun n ↦ T.levelCoord i n (y n)) atTop (𝓝 q)) (hq : q ∉ T.Z i) :
     Tendsto (fun n ↦ u n (y n)) atTop (𝓝 (T.sphere i (equivRealProdCLM.symm q))) := by
   have hκ := T.eventually_ε_mul_ε'_ne_zero hε
-  simp only [BubbleTreeLevels.levelCoord_def] at hy
   simpa using ((T.isBubbleLevel i).tendsto_apply_add_smul he hy hq).congr' <| hκ.mono fun n h ↦ by
-    rw [smul_smul, mul_inv_cancel₀ h, one_smul, add_sub_cancel]
+    rw [BubbleTreeLevels.add_smul_levelCoord _ h]
 
 end BubbleTree
 

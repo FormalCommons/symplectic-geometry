@@ -189,11 +189,7 @@ theorem exists_forall_flow_mem_box_and_flow_mem_graph [CompleteSpace Eᵤ]
     (hΦ : IsBoxSemiflow Φ r)
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
-    {S : ℝ≥0}
-    (hΦs : FlowBoxEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦe : FlowSlabEstimates Φ r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) (S' : ℝ≥0) {ρ₀' : ℝ} (hρ₀' : 0 < ρ₀') :
     ∃ T : ℝ, ∀ g₀ : Eᵤ → Eₛ, LipschitzOnWith S g₀ (closedBall 0 ρ₀) →
       MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ h₀ : Eₛ → Eᵤ,
@@ -211,8 +207,8 @@ theorem exists_forall_flow_mem_box_and_flow_mem_graph [CompleteSpace Eᵤ]
     calc S' * τ ≤ S' * (S' + 1)⁻¹ := by gcongr; exact min_le_right _ _
       _ < (S' + 1) * (S' + 1)⁻¹ := by gcongr; exact lt_add_one _
       _ = 1 := mul_inv_cancel₀ (by positivity)
-  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦs hΦ₁ hk hm hmS hS hρ₀
-    hρ₀r hτ
+  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦe
+    hρ₀ hρ₀r hτ
   refine ⟨T, fun g₀ hg₀ hg₀r h₀ hh₀ hh₀r t ht ↦ ?_⟩
   obtain ⟨g, horb, hlip, hsup⟩ := hT g₀ hg₀ hg₀r t ht
   -- A point of the exit disc on the graph of `g` is a fixed point of the contraction `h₀ ∘ g`.
@@ -423,11 +419,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
     (hΦ : IsBoxSemiflow Φ r)
     (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
       (Icc 0 1 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
-    {S : ℝ≥0}
-    (hΦs : FlowBoxEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦe : FlowSlabEstimates Φ r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {S' : ℝ≥0} (hSS' : S * S' < 1) {ρ₀' : ℝ}
     (hρ₀' : 0 < ρ₀') {P : Type*} [TopologicalSpace P] {A : Set P} {g : P → Eᵤ → Eₛ}
     {h : P → Eₛ → Eᵤ} (hg : ∀ p ∈ A, LipschitzOnWith S (g p) (closedBall 0 ρ₀))
@@ -447,7 +439,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
   set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
   obtain ⟨T₀, hT₀⟩ := exists_forall_flow_mem_box_and_flow_mem_graph hΦ
     (fun x hx ↦ hΦc.uncurry_right x hx)
-    hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r S' hρ₀'
+    hΦe hρ₀ hρ₀r S' hρ₀'
   set T := max T₀ 0
   -- The solution of the gluing problem of transit time `q.1` for the member `q.2`, chosen where it
   -- exists, and the pair of points it gives.
@@ -463,7 +455,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
   have hTA : Ici T ×ˢ A ⊆ Ici 0 ×ˢ A := prod_mono (Ici_subset_Ici.2 (le_max_right _ _)) le_rfl
   have hVc : ContinuousOn V (Ici T ×ˢ A) :=
     continuousOn_of_forall_flow_mem_box_and_flow_mem_graph hΦ hΦc
-      hΦs.flowConeEstimates hSS' hρ₀r hg hgr hh hgc hhc hTA hV
+      hΦe.flowBoxEstimates.flowConeEstimates hSS' hρ₀r hg hgr hh hgc hhc hTA hV
   let G : ℝ × P → (Eₛ × Eᵤ) × (Eₛ × Eᵤ) := fun q ↦
     ((g q.2 (V q), V q), Φ q.1 (g q.2 (V q), V q))
   have hGc : ContinuousOn G (Ici T ×ˢ A) := by
@@ -485,8 +477,9 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
   have hbk : ContinuousOn (fun p ↦ ((g p 0, (0 : Eᵤ)), ((0 : Eₛ), h p 0))) A :=
     (hg0.prodMk continuousOn_const).prodMk (continuousOn_const.prodMk hh0)
   refine ⟨T, le_max_right _ _, _, hGc.ite_neg_log hbk fun p hp ↦
-    tendsto_atTop_of_forall_flow_mem_box_and_flow_mem_graph hΦ hΦ₁.toBoxEstimates hk hm
-      (add_le_of_add_mul_one_add_le hmS) hρ₀r hg hgr hh
+    tendsto_atTop_of_forall_flow_mem_box_and_flow_mem_graph hΦ
+      hΦe.slabBoxEstimates.toBoxEstimates hΦe.κ_lt_one hΦe.one_lt_θ
+      (add_le_of_add_mul_one_add_le hΦe.add_mul_le) hρ₀r hg hgr hh
       hg0 hh0 hV hp,
     fun τ hτ p hp ↦ ?_, fun p _ ↦ by simp⟩
   obtain ⟨hw, hseg, z, hz, heq⟩ := hV (-Real.log τ, p)
@@ -610,11 +603,7 @@ private theorem exists_image_eq_closure_biUnion_boxGluingPairs [FiniteDimensiona
     (hΦ : IsBoxSemiflow Φ r)
     (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
       (Icc 0 1 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
-    {S : ℝ≥0}
-    (hΦs : FlowBoxEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦe : FlowSlabEstimates Φ r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {S' : ℝ≥0} (hSS' : S * S' < 1) {ρ₀' : ℝ}
     (hρ₀' : 0 < ρ₀') {P : Type*} [TopologicalSpace P] {A : Set P} {g : P → Eᵤ → Eₛ}
     {h : P → Eₛ → Eᵤ} (hg : ∀ p ∈ A, LipschitzOnWith S (g p) (closedBall 0 ρ₀))
@@ -634,7 +623,7 @@ private theorem exists_image_eq_closure_biUnion_boxGluingPairs [FiniteDimensiona
         F (τ, p) ∈ boxGluingPairs Φ r ρ₀ ρ₀' {-Real.log τ} (g p) (h p)) ∧
       ∀ p ∈ A, F (0, p) = ((g p 0, 0), (0, h p 0)) := by
   obtain ⟨T₀, hT₀, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ
-    hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hSS' hρ₀' hg hgr hh hhr hgc hhc
+    hΦc hΦe hρ₀ hρ₀r hSS' hρ₀' hg hgr hh hhr hgc hhc
   refine ⟨T₀, fun T hT ↦ ⟨hT₀.trans hT, F, ?_⟩⟩
   have hTT : Real.exp (-T) ≤ Real.exp (-T₀) := Real.exp_le_exp.2 (neg_le_neg hT)
   have hc : ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A) :=
@@ -658,7 +647,7 @@ private theorem exists_image_eq_closure_biUnion_boxGluingPairs [FiniteDimensiona
         ⟨Real.exp_pos _, Real.exp_le_exp.2 (neg_le_neg ht)⟩
       obtain ⟨_, rfl, w', hw', hseg', z', hz', heq', hF⟩ := mem_boxGluingPairs.1 (hs _ hτ p hp)
       rw [Real.log_exp, neg_neg] at hseg' heq'
-      obtain rfl := eq_of_flow_eq_of_flow_eq hΦ hΦs.flowConeEstimates hSS'
+      obtain rfl := eq_of_flow_eq_of_flow_eq hΦ hΦe.flowBoxEstimates.flowConeEstimates hSS'
         (closedBall_subset_closedBall hρ₀r) (hg p hp) (hgr p hp) (hh p hp)
         ((hT₀.trans hT).trans ht) hw' hw hseg' hseg hz' hz heq' heq
       obtain rfl : z' = z := congrArg Prod.fst (heq'.symm.trans heq)
@@ -689,11 +678,7 @@ theorem closure_biUnion_boxGluingPairs [FiniteDimensional ℝ Eᵤ]
     (hΦ : IsBoxSemiflow Φ r)
     (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
       (Icc 0 1 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
-    {S : ℝ≥0}
-    (hΦs : FlowBoxEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦe : FlowSlabEstimates Φ r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {S' : ℝ≥0} (hSS' : S * S' < 1) {ρ₀' : ℝ}
     (hρ₀' : 0 < ρ₀') {P : Type*} [TopologicalSpace P] {A : Set P} {g : P → Eᵤ → Eₛ}
     {h : P → Eₛ → Eᵤ} (hg : ∀ p ∈ A, LipschitzOnWith S (g p) (closedBall 0 ρ₀))
@@ -706,7 +691,7 @@ theorem closure_biUnion_boxGluingPairs [FiniteDimensional ℝ Eᵤ]
       closure (⋃ p ∈ A, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T) (g p) (h p)) =
         (⋃ p ∈ A, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T) (g p) (h p)) ∪
           (fun p ↦ ((g p 0, 0), (0, h p 0))) '' A := by
-  obtain ⟨T₀, hT₀⟩ := exists_image_eq_closure_biUnion_boxGluingPairs hΦ hΦc hΦs hΦ₁ hk hm hmS hS
+  obtain ⟨T₀, hT₀⟩ := exists_image_eq_closure_biUnion_boxGluingPairs hΦ hΦc hΦe
     hρ₀ hρ₀r hSS' hρ₀' hg hgr hh hhr hgc hhc hA
   refine ⟨T₀, fun T hT ↦ ?_⟩
   obtain ⟨-, F, -, hcl, hun, -⟩ := hT₀ T hT
@@ -729,11 +714,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
     (hΦ : IsBoxSemiflow Φ r)
     (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
       (Icc 0 1 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
-    {S : ℝ≥0}
-    (hΦs : FlowBoxEstimates Φ r S)
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
-    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {S k m ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦe : FlowSlabEstimates Φ r S k m ε B)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {S' : ℝ≥0} (hSS' : S * S' < 1) {ρ₀' : ℝ}
     (hρ₀' : 0 < ρ₀') {P : Type*} [TopologicalSpace P] {A : Set P} {g : P → Eᵤ → Eₛ}
     {h : P → Eₛ → Eᵤ} (hg : ∀ p ∈ A, LipschitzOnWith S (g p) (closedBall 0 ρ₀))
@@ -752,7 +733,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
           (h (q : ℝ × P).2)) ∧
       ∀ p (hp : p ∈ A), (e ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩).val =
         ((g p 0, 0), (0, h p 0)) := by
-  obtain ⟨T₀, hT₀⟩ := exists_image_eq_closure_biUnion_boxGluingPairs hΦ hΦc hΦs hΦ₁ hk hm hmS hS
+  obtain ⟨T₀, hT₀⟩ := exists_image_eq_closure_biUnion_boxGluingPairs hΦ hΦc hΦe
     hρ₀ hρ₀r hSS' hρ₀' hg hgr hh hhr hgc hhc hA
   refine ⟨T₀, fun T hT ↦ ?_⟩
   obtain ⟨hT0, F, hF, hcl, -, hs, hF0⟩ := hT₀ T hT
@@ -762,7 +743,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
   have hz0 : (0 : Eₛ) ∈ closedBall 0 ρ₀' := mem_closedBall_self hρ₀'.le
   have hlog : ∀ τ ∈ Ioc 0 (Real.exp (-T)), 0 ≤ -Real.log τ := fun τ hτ ↦
     hT0.trans (Real.le_neg_log_of_le_exp_neg hτ.1 hτ.2)
-  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := add_le_of_add_mul_one_add_le hmS
+  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := add_le_of_add_mul_one_add_le hΦe.add_mul_le
   -- Two glued pairs that are equal come from the same parameter, by `hinj`, and then from the
   -- same transit time.
   have hgg : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ τ' ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ p' ∈ A,
@@ -776,8 +757,9 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
     obtain ⟨⟨hgw, rfl⟩, rfl, hhz⟩ := hFq'
     have hpp := hinj p hp p' hp' w hw z hz hgw hhz
     subst hpp
-    have ht := eq_of_mem_boxGluingPairs_singleton hΦ hΦ₁.toBoxEstimates hk hm hmε hρ₀r (hgr p hp)
-      (hh0 p hp) (hlog τ hτ) (hlog τ' hτ') (hs τ hτ p hp) (hFq ▸ hs τ' hτ' p hp)
+    have ht := eq_of_mem_boxGluingPairs_singleton hΦ hΦe.slabBoxEstimates.toBoxEstimates
+      hΦe.κ_lt_one hΦe.one_lt_θ hmε hρ₀r (hgr p hp) (hh0 p hp) (hlog τ hτ) (hlog τ' hτ')
+      (hs τ hτ p hp) (hFq ▸ hs τ' hτ' p hp)
     rw [Real.log_injOn_pos hτ.1 hτ'.1 (neg_inj.1 ht)]
   have hFi : InjOn F D := by
     rintro ⟨τ, p⟩ ⟨hτ, hp⟩ ⟨τ', p'⟩ ⟨hτ', hp'⟩ hFq
@@ -787,11 +769,11 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
       obtain rfl := hinj p hp p' hp' 0 hw0 0 hz0 hFq.1.1 hFq.2.2
       rfl
     · exact absurd (hFq.symm.trans (hF0 p hp)) (ne_of_mem_boxGluingPairs hΦ
-        hΦs.flowConeEstimates hρ₀r (singleton_subset_iff.2 (hlog τ' ⟨hτ0', hτ'.2⟩)) (hgr p' hp')
-        (hh0 p' hp') (hs τ' ⟨hτ0', hτ'.2⟩ p' hp') _ _)
+        hΦe.flowBoxEstimates.flowConeEstimates hρ₀r (singleton_subset_iff.2 (hlog τ' ⟨hτ0', hτ'.2⟩))
+        (hgr p' hp') (hh0 p' hp') (hs τ' ⟨hτ0', hτ'.2⟩ p' hp') _ _)
     · exact absurd (hFq.trans (hF0 p' hp')) (ne_of_mem_boxGluingPairs hΦ
-        hΦs.flowConeEstimates hρ₀r (singleton_subset_iff.2 (hlog τ ⟨hτ0, hτ.2⟩)) (hgr p hp)
-        (hh0 p hp) (hs τ ⟨hτ0, hτ.2⟩ p hp) _ _)
+        hΦe.flowBoxEstimates.flowConeEstimates hρ₀r (singleton_subset_iff.2 (hlog τ ⟨hτ0, hτ.2⟩))
+        (hgr p hp) (hh0 p hp) (hs τ ⟨hτ0, hτ.2⟩ p hp) _ _)
     · exact hgg τ ⟨hτ0, hτ.2⟩ τ' ⟨hτ0', hτ'.2⟩ p hp p' hp' hFq
   -- `F` is a homeomorphism from `D` onto the closure of `F '' D`, which is `K` since `F '' D = K`.
   have hK : K = closure (F '' D) := by

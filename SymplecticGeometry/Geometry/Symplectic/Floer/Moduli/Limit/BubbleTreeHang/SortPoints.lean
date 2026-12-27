@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Necks
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel.Basic
 
 /-!
 # Sorting points onto the levels and into the necks of a tree of levels
@@ -23,9 +23,9 @@ The sorting uses nothing of where the tree comes from: it serves both the childr
 component (`SphereBubbleTree/Children.lean`) and the root components at a bubbling point of a
 limit cylinder (`BubblingPointRootComponents.lean`). For a tree of levels `S` itself
 (`TauCeti.SmoothTwoForm.BubbleTreeLevels`), with points of the plane placed in it by
-`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` (`BubbleTreeLevel.lean`), the points
-in the neck above the root are set apart and the others sorted, read by the level coordinates of
-`S` with the centres `S.s'`.
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` (`BubbleTreeLevel/Basic.lean`), the
+points in the neck above the root are set apart and the others sorted, read by the level
+coordinates of `S` with the centres `S.s'`.
 
 ## Proof
 

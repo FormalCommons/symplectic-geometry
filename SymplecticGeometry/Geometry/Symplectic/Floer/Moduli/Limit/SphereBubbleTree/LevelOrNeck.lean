@@ -35,7 +35,7 @@ those put in a neck.
 
 The second case is a level datum at the root of `T`. In the third and fourth cases,
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.exists_level_or_neck`
-(`BubbleTreeLevel.lean`) gives the data in `SA z` or `SB z`. In the neck above the root of
+(`BubbleTreeLevel/Basic.lean`) gives the data in `SA z` or `SB z`. In the neck above the root of
 `SA z`, the affine readings tend to `zA z`, since the points tend to it and `affineChart` is
 continuous there. In the neck above the root of `SB z`, the readings in the chart at `∞` differ
 from the composed centres of the root, and the affine reading of a point is the inverse of its
