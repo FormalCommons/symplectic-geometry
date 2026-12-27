@@ -278,6 +278,67 @@ private theorem orientationEquiv_faceIso_incidence (i : Y.ι) (s : (Y.cell i).Id
       (PLCell.Iso.idxIso _).map_top,
     PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply]
 
+
+/-- The map of the face of a generator at `s`, read on the triangulated cell of its index, after
+the face identification `τ.faceIso`, is the map of the generator on the face at `s`. -/
+private theorem generatorMap_face_comp_faceIso {n : ℕ} (g : Y.Generator X (n + 1))
+    (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
+    (τ.generatorMap (g.face s hs)).comp
+        ⟨_, map_continuous (ConcreteCategory.hom (τ.faceIso g.idx s))⟩ =
+      (τ.generatorMap g).comp ⟨Subtype.val, continuous_subtypeVal⟩ := by
+  refine ContinuousMap.ext fun x => ?_
+  -- Both sides are applications of continuous maps built with `ContinuousMap.mk`, whose cells
+  -- `τ.cell (g.face s hs).idx` and `τ.cell (Y.faceIdx g.idx s)` agree only by unfolding.
+  show τ.generatorMap (g.face s hs) (τ.faceIso g.idx s x) = τ.generatorMap g x.val
+  refine (τ.generatorMap_apply _ _).trans ((Generator.face_map_apply g s hs _).trans ?_)
+  refine (congrArg g.map ?_).trans (τ.generatorMap_apply g x.val).symm
+  refine (congrArg (fun y => (inv (Y.faceIso g.idx s) y).val) (τ.faceIso_apply_coe g.idx s x)).trans
+    ?_
+  exact congrArg Subtype.val (IsIso.hom_inv_id_apply (Y.faceIso g.idx s) _)
+
+/-- The image of the face of a generator `g` at a stratum `s` of codimension one, with its face
+coefficient, is the fundamental simplicial chain of `s` along the map of `g`, with the incidence of
+the orientation of the top stratum. -/
+private theorem intChainsToSimplicial_face (hτ : τ.IsOrdered) {n : ℕ} (g : Y.Generator X (n + 1))
+    (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1)
+    (hsl : s < ⊤) (hs' : (τ.cell g.idx).dim ⊤ = (τ.cell g.idx).dim s + 1)
+    (hn : (τ.cell g.idx).dim s = n) (z : (Y.cell g.idx).orientation ⊤) :
+    τ.intChainsToSimplicial n (Y.intChainsLof (g.face s hs) (Y.faceCoeff g.idx s hs z)) =
+      fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) s hn
+        ((τ.cell g.idx).incidence hsl hs'
+          ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z)) := by
+  refine (τ.intChainsToSimplicial_intChainsLof (g.face s hs) _).trans ?_
+  refine (congrArg (fundamentalSimplicialChain _ _ _ _)
+    (τ.orientationEquiv_faceIso_incidence g.idx s hs hsl hs' z).symm).trans ?_
+  refine (fundamentalSimplicialChain_comp_iso (τ.faceIso g.idx s)
+    (φ := (τ.vertexEquiv g.idx s).toEmbedding) (τ.realizes_faceIso g.idx s)
+    (fun σ hσ => τ.isOrdered_def.mp hτ g.idx s (PLCell.subcomplex_le _ ⊤ hσ)) (PLCell.Iso.idxIso _).map_top
+    (τ.generatorMap (g.face s hs)) hn _ _).symm.trans ?_
+  refine (congrArg (fun ρ => fundamentalSimplicialChain _ ρ ⊤ hn _)
+    (τ.generatorMap_face_comp_faceIso g s hs)).trans ?_
+  refine (fundamentalSimplicialChain_comp_val (P := τ.cell g.idx) s ⊤ (τ.generatorMap g) hn hn
+    (((τ.cell g.idx).faceOrientationEquiv s ⊤).symm ((τ.cell g.idx).incidence hsl hs'
+      ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z)))).trans ?_
+  exact congrArg _ (LinearEquiv.apply_symm_apply _ _)
+
+/-- **`intChainsToSimplicial` commutes with the differentials**, for an ordered triangulation. -/
+theorem intDifferential_comp_intChainsToSimplicial (hτ : τ.IsOrdered) (n : ℕ) :
+    simplicial.intDifferential X n ∘ₗ τ.intChainsToSimplicial (n + 1) =
+      τ.intChainsToSimplicial n ∘ₗ Y.intDifferential X n := by
+  refine intChains_hom_ext fun g => LinearMap.ext fun z => ?_
+  have hdim : (Y.cell g.idx).dim ⊤ = n + 1 := g.dim_top
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    intChainsToSimplicial_intChainsLof, intDifferential_fundamentalSimplicialChain,
+    intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
+  let e : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} ≃
+      {t : (τ.cell g.idx).Idx // t < ⊤ ∧ (τ.cell g.idx).dim t = n} :=
+    { toFun := fun s => ⟨s.val, lt_top_iff_ne_top.mpr (by rintro h; have := s.prop; rw [h] at this; omega),
+        by rw [τ.dim_cell]; have := s.prop; omega⟩
+      invFun := fun t => ⟨t.val, by have := t.prop.2; rw [τ.dim_cell] at this; omega⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  refine (finsum_comp_equiv e).symm.trans (finsum_congr fun s => ?_)
+  exact (τ.intChainsToSimplicial_face hτ g s.val s.prop _ _ _ z).symm
 end Triangulation
 
 end MFSet
