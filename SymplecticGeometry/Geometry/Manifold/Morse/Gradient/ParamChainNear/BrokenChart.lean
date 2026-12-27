@@ -67,7 +67,7 @@ boxes, for levels `lv`:
 * box data `D`, a gluing tower through the `n + 1` boxes of `D` along points `xp j`, with
   radii `r`, and a homeomorphism `e` from the cube `[0, a] ^ k × (S × K)` onto the chains of the
   ends of the data of `D` with the fields `ρ₀`, `r`, `T` of the tower, which is a chart of the
-  chains of the ends (`BoxChainData.IsBrokenEndChainsChart`), with `0 < a`, `S` and `K`
+  chains of the ends (`BoxChainData.IsBrokenEndChainsChart`), with `0 < a` and `S`
   compact, and which meets no chain twice up to the flow along its pieces (`uniq`);
 * the chain `P (0, ι y₀, v₀)` broken along the trajectory, which records a broken trajectory on
   the levels `lv` from `cond bs (D.c 1) x` to `cond be (D.c (n + 1)) y`
@@ -152,12 +152,10 @@ structure BrokenTrajectoryChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (bs 
         ((e q : Chains M (n + 1)).flowMove (negGradientFlow g hf) t).2) → q' = q
   a_pos : 0 < a
   isCompact_S : IsCompact S
-  isCompact_K : IsCompact K
   isBrokenChainRecord :
     isGluingTower.IsBrokenChainRecord y₀ (ι y₀) v₀ lv (cond bs (D.c 1) x) (cond be (D.c (n + 1)) y)
   fst_entrance_eq : ((P (0, ι y₀, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0)
   Γ_zero : Γ 0 = D.baseDisc
-  y₀_mem : y₀ ∈ S₀
   S₀_eq : bs = true → S₀ = {y₀}
   S₀_subset : S₀ ⊆ closedBall 0 (D.r 0)
   slice_start : bs = false →
@@ -213,6 +211,28 @@ theorem BrokenTrajectoryChart.unstableSetOnFactor {hf : ContMDiff 𝓘(ℝ, E) �
     ∀ j ≤ n, (C.D.B j).UnstableSetOnFactor (C.r j) :=
   fun j hj ↦ (C.unstableSetOnFactor_R j hj).mono (C.r_lt j hj).le
 
+/-- The set `K` of exit vectors of a `BrokenTrajectoryChart` is compact: it is `{0}` if `be`, and
+a slice through `v₀` cut to a closed ball otherwise. -/
+theorem BrokenTrajectoryChart.isCompact_K {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {bs be : Bool}
+    {n k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {I : Type*} {lv : I → ℝ} {x y : M}
+    {c : Fin (k + 2) → M} (C : BrokenTrajectoryChart g hf bs be hk lv x y c) :
+    IsCompact C.K := by
+  cases be with
+  | true => rw [C.K_eq rfl]; exact isCompact_singleton
+  | false =>
+    obtain ⟨-, H, -, -, -, -, -, ε, -, hK⟩ := C.exists_K_eq rfl
+    rw [hK]
+    exact (C.D.B n).isCompact_setOf_unstableEquivKer_sub_mem_inter_closedBall H C.v₀ ε
+
+/-- The base set `S₀` of a `BrokenTrajectoryChart` contains `y₀`. -/
+theorem BrokenTrajectoryChart.y₀_mem {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {bs be : Bool}
+    {n k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {I : Type*} {lv : I → ℝ} {x y : M}
+    {c : Fin (k + 2) → M} (C : BrokenTrajectoryChart g hf bs be hk lv x y c) :
+    C.y₀ ∈ C.S₀ := by
+  rcases Bool.eq_false_or_eq_true bs with hbs | hbs
+  · rw [C.S₀_eq hbs]; exact mem_singleton C.y₀
+  · exact mem_of_mem_nhdsWithin (by simp) (C.S₀_mem_nhdsWithin hbs)
+
 /-- **The chart of the ends at a broken trajectory exists.** Let `f` be a Morse function whose
 negative gradient for `g` is Morse–Smale, with the Riemannian structure of `g`, and let a broken
 trajectory from `x` to `y` be given by critical points `c : Fin (k + 2) → M`, consecutive ones
@@ -267,10 +287,13 @@ theorem IsMorseSmaleGradient.nonempty_brokenTrajectoryChart (hMS : IsMorseSmaleG
     convert hcf (Fin.last k) using 3 <;> ext <;> simp [hbe] at hk ⊢
     omega
   obtain ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, _, S, ι, b, G, P, X, _, A, m, μ, γ, h, T₀, a, K, hρ₁,
-      hρ₁le, ht, hΓ', -, hy₀S₀, hS₀r, hS₀t, hS₀f, hbr, -, ha, hSc, hKc, hK0, hKz, e, he,
-      heq⟩ :=
+      hρ₁le, ht, hΓ', -, hS₀r, hS₀t, hS₀f, hbr, -, ha, hSc, hK0, hKz, e, he, heq⟩ :=
     D.exists_homeomorph_brokenEndChains_isBrokenChainRecord hMS bs be hk hD
       (by rwa [hstart, hend]) (by rwa [hstart, hend])
+  have hy₀S₀ : y₀ ∈ S₀ := by
+    rcases Bool.eq_false_or_eq_true bs with hbs | hbs
+    · rw [hS₀t hbs]; exact mem_singleton y₀
+    · exact mem_of_mem_nhdsWithin (by simp) (hS₀f hbs).2
   -- The exit vector of the broken chain: `0` if `be`, and the vector `z₀` on the last orbit
   -- otherwise.
   obtain ⟨v₀, hv₀, hv₀K, hK, hrec⟩ : ∃ v₀ : (D.B n).unstable, (be = true → v₀ = 0) ∧ v₀ ∈ K ∧
@@ -301,11 +324,9 @@ theorem IsMorseSmaleGradient.nonempty_brokenTrajectoryChart (hMS : IsMorseSmaleG
     uniq := heq
     a_pos := ha
     isCompact_S := hSc
-    isCompact_K := hKc
     isBrokenChainRecord := hrec
     fst_entrance_eq := ((hbr y₀ hy₀S₀).2 v₀ (he.subset_closedBall hv₀K)).2.1
     Γ_zero := hΓ'
-    y₀_mem := hy₀S₀
     S₀_eq := hS₀t
     S₀_subset := hS₀r
     slice_start := hD.slice_start
