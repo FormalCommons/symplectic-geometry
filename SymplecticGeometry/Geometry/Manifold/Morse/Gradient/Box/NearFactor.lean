@@ -19,9 +19,6 @@ into the unstable set (`NegGradientBoxChart.UnstableFactorInUnstableSet`), the u
 near such a point, the zero set of the stable coordinate. The same holds for the stable set near
 the open stable factor.
 
-These statements were in `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic`, which
-has reached the size limit of a file.
-
 ## Main declarations
 
 * `SymplecticGeometry.NegGradientBoxChart.eventually_exists_read_zero_eq_of_mem_unstableSet`:
