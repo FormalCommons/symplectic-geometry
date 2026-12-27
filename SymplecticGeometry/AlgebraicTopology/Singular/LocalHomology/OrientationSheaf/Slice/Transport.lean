@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
 import SymplecticGeometry.Topology.Sheaves.Compose
+import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom
 
 /-!
 # The slice isomorphism of sheaves under maps linear in the normal coordinate

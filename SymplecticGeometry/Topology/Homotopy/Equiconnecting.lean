@@ -29,7 +29,10 @@ applies to every compact Hausdorff boundaryless smooth manifold.
 
 The homotopy is the one of Tau Ceti's private `TauCeti.Floer.equiconnectingHomotopy` (in
 `TauCeti/Geometry/Symplectic/Floer/Cap/CloseHomotopy.lean`), there for free homotopies of loops,
-here for any two close maps.
+here for any two close maps. The proof that the set of good pairs is open in
+`TauCeti.IsEquiconnecting.exists_pos_forall_dist_lt_imp_mem_and_dist_apply_lt` adapts the one of
+Tau Ceti's `TauCeti.IsEquiconnecting.isOpen_inter_setOf_forall_mem`, with an open set that depends
+on the endpoint of the pair.
 
 The map pinched on finitely many pairwise disjoint closed sets is `w` patched on them
 (`Set.finsetPatch`), with the connecting path towards `c i` on `K i`; it is continuous by
@@ -46,15 +49,15 @@ The map pinched on finitely many pairwise disjoint closed sets is `w` patched on
 * `TauCeti.IsEquiconnecting.pinchFinset`: a map pinched at once on finitely many pairwise disjoint
   closed sets `K i`, towards a point `c i` on each, and
   `TauCeti.IsEquiconnecting.pinchFinset_homotopic`: it is homotopic to the map itself.
-* `TauCeti.LocallyEquiconnectedSpace.exists_homotopicRel`: a locally equiconnected space has an
-  open neighbourhood `W` of the diagonal such that `W`-close maps are homotopic relative to the
-  set where they agree.
 * `TauCeti.LocallyEquiconnectedSpace.exists_isEquiconnecting_of_dist_lt`: on a compact locally
   equiconnected space, an equiconnecting map whose domain contains the pairs of points that are
   `ε`-close in a metric read through a continuous injective map, for some `ε > 0`.
 * `TauCeti.LocallyEquiconnectedSpace.exists_pos_homotopicRel_of_dist_lt`: close maps are
   homotopic, with an `ε` in
   place of `W`, on a compact locally equiconnected space.
+* `TauCeti.IsEquiconnecting.exists_pos_forall_dist_lt_imp_mem_and_dist_apply_lt`: on a compact
+  space, the connecting paths between points that are `δ`-close in such a metric stay `ε`-close
+  to their endpoint.
 
 ## References
 
@@ -306,15 +309,6 @@ namespace LocallyEquiconnectedSpace
 
 variable [LocallyEquiconnectedSpace X]
 
-/-- **Close maps are homotopic.** A locally equiconnected space `X` has an open neighbourhood `W`
-of the diagonal of `X × X` such that any two continuous maps `f g : Y → X` with `(f y, g y) ∈ W`
-for every `y` are homotopic relative to the set where they agree. -/
-theorem exists_homotopicRel :
-    ∃ W : Set (X × X), IsOpen W ∧ diagonal X ⊆ W ∧ ∀ {Y : Type u} [TopologicalSpace Y]
-      (f g : C(Y, X)), (∀ y, (f y, g y) ∈ W) → f.HomotopicRel g {y | f y = g y} := by
-  obtain ⟨W, l, h⟩ := exists_isEquiconnecting (X := X)
-  exact ⟨W, h.isOpen, h.diagonal_subset, fun _ _ ↦ h.homotopicRel⟩
-
 /-- For a continuous injective map `e` of a compact locally equiconnected space `X` into a metric
 space, there are an equiconnecting map `l` of `X` on some `W` and an `ε > 0` such that `W`
 contains every pair `(a, b)` with `dist (e a) (e b) < ε`. -/
@@ -341,6 +335,37 @@ theorem exists_pos_homotopicRel_of_dist_lt [CompactSpace X] [MetricSpace F] {e :
   exact ⟨ε, hε, fun f g hfg ↦ h.homotopicRel fun y ↦ hεW _ _ (hfg y)⟩
 
 end LocallyEquiconnectedSpace
+
+namespace IsEquiconnecting
+
+variable {W : Set (X × X)} {l : X × X → I → X}
+
+/-- **Connecting paths between close points stay close to their endpoint.** Let `l` be an
+equiconnecting map of a compact space `X` on `W`, and `e : X → F` a continuous injective map into
+a metric space. For every `ε > 0` there is `δ > 0` such that, whenever
+`dist (e a) (e b) < δ`, the pair `(a, b)` lies in `W` and
+`dist (e (l (a, b) t)) (e b) < ε` for every time `t`. -/
+theorem exists_pos_forall_dist_lt_imp_mem_and_dist_apply_lt [CompactSpace X] [MetricSpace F]
+    (h : IsEquiconnecting W l) {e : X → F} (he : Continuous e) (he' : Injective e) {ε : ℝ}
+    (hε : 0 < ε) :
+    ∃ δ > 0, ∀ a b, dist (e a) (e b) < δ → (a, b) ∈ W ∧ ∀ t, dist (e (l (a, b) t)) (e b) < ε := by
+  have hc : ContinuousOn (fun q : (X × X) × I ↦ dist (e (uncurry l q)) (e q.1.2)) (W ×ˢ univ) :=
+    continuous_dist.comp_continuousOn ((he.comp_continuousOn h.continuousOn).prodMk (by fun_prop))
+  have hO := hc.isOpen_inter_preimage (h.isOpen.prod isOpen_univ) (isOpen_Iio (a := ε))
+  set U := W ∩ {p : X × X | ∀ t, dist (e (l p t)) (e p.2) < ε}
+  have hU : IsOpen U := by
+    convert h.isOpen.inter (isOpen_forall_prodMk_mem continuous_id hO) using 1
+    ext p
+    simp +contextual [U, iff_def]
+  have hdiag : diagonal X ⊆ U := by
+    rintro ⟨x, y⟩ (hxy : x = y)
+    subst hxy
+    exact ⟨h.mk_self_mem x, fun t ↦ by simpa [h.apply_self] using hε⟩
+  obtain ⟨δ, hδ, hδU⟩ :=
+    exists_pos_forall_dist_lt_imp_mem_of_mem_nhdsSet (hU.mem_nhdsSet.2 hdiag) he he'
+  exact ⟨δ, hδ, fun a b hab ↦ hδU a b hab⟩
+
+end IsEquiconnecting
 
 end TauCeti
 
