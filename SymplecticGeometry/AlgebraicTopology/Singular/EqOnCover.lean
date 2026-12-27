@@ -65,8 +65,8 @@ variable {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- Let `Y = U ∪ V` with `U` and `V` open, and let `f₁ f₂ g₁ g₂ : C(Y, X)` satisfy `f₁ = g₁`,
 `f₂ = g₂` on `U` and `f₁ = g₂`, `f₂ = g₁` on `V`. Then the maps they induce on singular homology
-satisfy `f₁_* + f₂_* = g₁_* + g₂_*`, in every degree `n` and with coefficients `R` in any preadditive
-category with coproducts and homology. -/
+satisfy `f₁_* + f₂_* = g₁_* + g₂_*`, in every degree `n` and with coefficients `R` in any
+preadditive category with coproducts and homology. -/
 theorem homologyMap_add_eq_of_eqOn_swap {U V : Set Y} (hU : IsOpen U) (hV : IsOpen V)
     (hUV : U ∪ V = Set.univ) {f₁ f₂ g₁ g₂ : C(Y, X)} (h₁U : Set.EqOn f₁ g₁ U)
     (h₂U : Set.EqOn f₂ g₂ U) (h₁V : Set.EqOn f₁ g₂ V) (h₂V : Set.EqOn f₂ g₁ V) (n : ℕ) :
