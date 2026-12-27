@@ -19,11 +19,8 @@ flag-pair data `C.data.contractNodes S` on them, whose Serre graph is a tree
 (`TauCeti.NodalGluing.isTree_serreGraph_contractNodes` applied to `C.isTree`).
 
 This file adds what a tree of spheres built on the classes needs beyond that general
-construction: finitely many classes with decidable equality, and the facts that hold because the
-Serre graph of `C` is a tree without being passed as a hypothesis. Smoothing no node leaves each
-component in a class of its own, whose base component is that component
-(`SymplecticGeometry.StableCurve.TreeCurve.contractBase_contractClass_empty`), and smoothing every
-node leaves a single class.
+construction: finitely many classes with decidable equality, and, since the Serre graph of `C` is
+connected, a single class when every node is smoothed.
 
 ## References
 
@@ -47,16 +44,9 @@ noncomputable instance : Fintype (C.data.ContractClass S) :=
 noncomputable instance : DecidableEq (C.data.ContractClass S) :=
   Classical.decEq _
 
-/-- Smoothing no node of a tree of spheres, the base component of the class of a component is
-that component. -/
-@[simp]
-theorem contractBase_contractClass_empty (v : C.V) :
-    C.data.contractBase ∅ (C.data.contractClass ∅ v) = v :=
-  NodalGluing.contractBase_contractClass_empty C.isTree.isAcyclic v
-
 /-- Smoothing every node of a tree of spheres leaves a single class. -/
 instance : Subsingleton (C.data.ContractClass Set.univ) :=
-  subsingleton_contractClass_univ ((serreGraph C.data).connected_iff.1 C.isTree.connected).2
+  ((serreGraph C.data).connected_iff.1 C.isTree.connected).2.subsingleton_collapse_univ _
 
 end TreeCurve
 

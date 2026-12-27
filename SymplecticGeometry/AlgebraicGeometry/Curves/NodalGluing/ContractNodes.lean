@@ -36,14 +36,14 @@ one, by Tau Ceti's `TauCeti.SerreGraph.IsTree.collapse`
 `TauCeti.NodalGluing.serreGraphContractBridgeIso` treats the contraction of one bridge.
 
 When the Serre graph of `d` is a tree, two components lie in the same class exactly when every
-node that the path between them crosses is in `S` (`TauCeti.NodalGluing.contractClass_eq_iff`).
+node that the path between them crosses is in `S`
+(`TauCeti.NodalGluing.FlagPairData.contractClass_eq_iff`).
 When it is a forest, between the classes of two components, the path in the graph of classes
 crosses a branch of a remaining node exactly when the path in `d` does
 (`TauCeti.NodalGluing.crosses_serreGraph_contractNodes_iff`): this is
 `TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`, carried along the isomorphism. Contracting no
-node of a forest leaves each component in a class of its own
-(`TauCeti.NodalGluing.FlagPairData.contractClassEquivOfEmpty`), and contracting every node of a
-preconnected graph leaves at most one class.
+node leaves each component in a class of its own
+(`TauCeti.NodalGluing.FlagPairData.contractClassEquivOfEmpty`).
 
 ## Main definitions
 
@@ -59,8 +59,8 @@ preconnected graph leaves at most one class.
 ## Main results
 
 * `TauCeti.NodalGluing.isTree_serreGraph_contractNodes`: contracting nodes of a tree leaves a tree.
-* `TauCeti.NodalGluing.contractClass_eq_iff`: in a tree, two components lie in the same class
-  exactly when every node crossed between them is in `S`.
+* `TauCeti.NodalGluing.FlagPairData.contractClass_eq_iff`: in a tree, two components lie in the
+  same class exactly when every node crossed between them is in `S`.
 * `TauCeti.NodalGluing.crosses_serreGraph_contractNodes_iff`: in a forest, the crossings of the
   remaining nodes.
 
@@ -238,13 +238,6 @@ theorem isTree_serreGraph_contractNodes (hT : (serreGraph d).IsTree) :
     (serreGraph (d.contractNodes S)).IsTree :=
   (serreGraphContractNodesIso d S).isTree_iff.1 (hT.collapse _ _)
 
-/-- **The components of a class.** If the Serre graph of `d` is a tree, two components lie in the
-same class exactly when every node crossed by the path between them is in `S`. -/
-theorem contractClass_eq_iff (hT : (serreGraph d).IsTree) {i j : ι} :
-    d.contractClass S i = d.contractClass S j ↔
-      ∀ e : (serreGraph d).E, (serreGraph d).Crosses i j e → e.1 ∈ S :=
-  hT.collapseVertex_eq_iff_forall_crosses
-
 /-- **The crossings of the remaining nodes.** If the Serre graph of `d` is a forest, the path in
 the graph of classes from the class of `i` to the class of `j` crosses the branch `(f, b)` of a
 remaining node exactly when the path in `d` from `i` to `j` crosses it. -/
@@ -255,7 +248,16 @@ theorem crosses_serreGraph_contractNodes_iff (hT : (serreGraph d).IsAcyclic) {i 
   ((serreGraphContractNodesIso d S).crosses_equivV_iff (a := d.contractClass S i)
     (b := d.contractClass S j) (e := ⟨(f.val, b), f.property⟩)).trans hT.crosses_collapse_iff
 
-/-! ### Contracting no node and every node -/
+namespace FlagPairData
+
+/-- **The components of a class.** If the Serre graph of `d` is a tree, two components lie in the
+same class exactly when every node crossed by the path between them is in `S`. -/
+theorem contractClass_eq_iff (hT : (serreGraph d).IsTree) {i j : ι} :
+    d.contractClass S i = d.contractClass S j ↔
+      ∀ e : (serreGraph d).E, (serreGraph d).Crosses i j e → e.1 ∈ S :=
+  hT.collapseVertex_eq_iff_forall_crosses
+
+/-! ### Contracting no node -/
 
 /-- Contracting the nodes of `S` in a forest merges no components exactly when `S` is empty. -/
 theorem contractClass_injective_iff (hT : (serreGraph d).IsAcyclic) :
@@ -264,27 +266,33 @@ theorem contractClass_injective_iff (hT : (serreGraph d).IsAcyclic) :
   simp only [Set.eq_empty_iff_forall_notMem, Set.mem_ofPred_eq]
   exact ⟨fun h f ↦ h (f, false), fun h e ↦ h e.1⟩
 
-variable (d) in
-/-- Contracting no node of a forest leaves each component in a class of its own. -/
-noncomputable def FlagPairData.contractClassEquivOfEmpty (hT : (serreGraph d).IsAcyclic) :
-    ι ≃ d.ContractClass ∅ :=
-  .ofBijective _ ⟨(contractClass_injective_iff hT).2 rfl, d.contractClass_surjective ∅⟩
+variable (d)
+
+/-- Contracting no node merges no components. -/
+theorem contractClass_empty_injective : Function.Injective (d.contractClass ∅) :=
+  (serreGraph d).collapseVertex_empty_injective _
+
+/-- Contracting no node leaves each component in a class of its own. -/
+noncomputable def contractClassEquivOfEmpty : ι ≃ d.ContractClass ∅ :=
+  .ofBijective _ ⟨d.contractClass_empty_injective, d.contractClass_surjective ∅⟩
 
 @[simp]
-theorem FlagPairData.contractClassEquivOfEmpty_apply (hT : (serreGraph d).IsAcyclic) (i : ι) :
-    d.contractClassEquivOfEmpty hT i = d.contractClass ∅ i :=
+theorem contractClassEquivOfEmpty_apply (i : ι) :
+    d.contractClassEquivOfEmpty i = d.contractClass ∅ i :=
   (rfl)
 
-/-- Contracting no node of a forest, the base component of the class of a component is that
-component. -/
-theorem contractBase_contractClass_empty (hT : (serreGraph d).IsAcyclic) (i : ι) :
-    d.contractBase ∅ (d.contractClass ∅ i) = i :=
-  (contractClass_injective_iff hT).2 rfl (d.contractClass_contractBase ∅ _)
+@[simp]
+theorem contractClassEquivOfEmpty_symm_contractClass (i : ι) :
+    d.contractClassEquivOfEmpty.symm (d.contractClass ∅ i) = i :=
+  d.contractClassEquivOfEmpty.symm_apply_eq.2 (d.contractClassEquivOfEmpty_apply i).symm
 
-/-- Contracting every node of a preconnected graph leaves at most one class. -/
-theorem subsingleton_contractClass_univ (hC : (serreGraph d).Preconnected) :
-    Subsingleton (d.ContractClass Set.univ) :=
-  hC.subsingleton_collapse_univ _
+/-- Contracting no node, the base component of the class of a component is that component. -/
+@[simp]
+theorem contractBase_contractClass_empty (i : ι) :
+    d.contractBase ∅ (d.contractClass ∅ i) = i :=
+  d.contractClass_empty_injective (d.contractClass_contractBase ∅ _)
+
+end FlagPairData
 
 end TauCeti.NodalGluing
 
