@@ -17,9 +17,9 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Corner
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelGraph
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
-import SymplecticGeometry.Geometry.Manifold.TangentCone.LocalHomeomorph
 import SymplecticGeometry.Topology.Compactness.LocallyCompact
 import SymplecticGeometry.Topology.Constructions.Pi
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.Subtype
 
 /-!
 # The gluing through several boxes: the level coordinates read on the chart levels

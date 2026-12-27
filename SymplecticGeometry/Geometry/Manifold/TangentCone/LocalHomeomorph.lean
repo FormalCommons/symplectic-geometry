@@ -34,11 +34,6 @@ map `φ : E → F`, read in the extended chart at `z`, that has a strict derivat
 with `F` of the dimension of that tangent space, restricts to a local homeomorphism of `A`, as a
 subspace, at `z` (`TauCeti.IsSliceChart.exists_openPartialHomeomorph_comp_extChartAt`).
 
-A map `g : M → F` that agrees with a partial homeomorphism of a subspace `A` on its source sends
-neighbourhoods of a point of that source within `A` onto neighbourhoods
-(`OpenPartialHomeomorph.image_mem_nhds_of_mem_nhdsWithin_of_eq`); this is how the local
-homeomorphism above is used.
-
 The proof parametrizes `A` near `z` by `L` through the inverse of `q`: in the chart at `z` this
 parametrization has the inverse of the derivative of the transition map as its strict derivative
 (`TauCeti.exists_hasStrictFDerivAt_symm_trans`, `OpenPartialHomeomorph.hasStrictFDerivAt_symm`),
@@ -55,8 +50,6 @@ with `TauCeti.IsSliceChart.submoduleChart`.
 ## Main results
 
 * `TauCeti.IsSliceChart.exists_openPartialHomeomorph_comp_extChartAt`: the local homeomorphism.
-* `OpenPartialHomeomorph.image_mem_nhds_of_mem_nhdsWithin_of_eq`: a map that agrees with a
-  partial homeomorphism of a subspace `A` sends neighbourhoods within `A` onto neighbourhoods.
 -/
 
 public section
@@ -225,26 +218,5 @@ theorem exists_openPartialHomeomorph_comp_extChartAt (hn : n ≠ 0)
 end IsSliceChart
 
 end TauCeti
-
-namespace OpenPartialHomeomorph
-
-variable {M F : Type*} [TopologicalSpace M] [TopologicalSpace F]
-
-/-- **A local homeomorphism of a subspace is open within it.** Let `e` be a partial homeomorphism
-from a subspace `A` of `M` to `F` that agrees on its source with a map `g : M → F`. If `z ∈ A` is
-in the source of `e`, then `g` sends every neighbourhood of `z` within `A` onto a neighbourhood
-of `g z`. -/
-theorem image_mem_nhds_of_mem_nhdsWithin_of_eq {A : Set M} {z : M} (hzA : z ∈ A)
-    (e : OpenPartialHomeomorph A F) {g : M → F} (hze : ⟨z, hzA⟩ ∈ e.source)
-    (he : ∀ w ∈ e.source, e w = g w) {V : Set M} (hV : V ∈ 𝓝[A] z) : g '' V ∈ 𝓝 (g z) := by
-  have hV' : Subtype.val ⁻¹' V ∩ e.source ∈ 𝓝 (⟨z, hzA⟩ : A) :=
-    Filter.inter_mem (preimage_coe_mem_nhds_subtype.2 hV) (e.open_source.mem_nhds hze)
-  have himg := e.image_mem_nhds hze hV'
-  rw [he _ hze] at himg
-  refine Filter.mem_of_superset himg ?_
-  rintro _ ⟨x, hx, rfl⟩
-  exact ⟨x, hx.1, (he x hx.2).symm⟩
-
-end OpenPartialHomeomorph
 
 end
