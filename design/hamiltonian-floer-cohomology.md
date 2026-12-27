@@ -2284,26 +2284,52 @@ with kernels identified (`Floer.ThickenedTrajectory.surjective_gluingSectionDeri
 small gluing parameters the derivative `D_g` of the section at `0` has a
 right inverse `Q_g` with `‖Q_g‖ ≤ C`, `C` independent of `g`, whose range
 is the kernel of a fixed projection `L_g` onto the glued kernel, as
-Pardon's §C.7 asks (`im Q = ker L`). On a break it is Tau Ceti's
+Pardon's §C.7 asks (`im Q = ker L`). On a break it rests on Tau Ceti's
 stabilized linear gluing on `W^{1,p}`, for every `1 ≤ p`,
 `TauCeti.StripSobolev.exists_forall_ge_exists_rightInverse_coprod_jetOperator_gluedCoeff`
-(`Analysis/Sobolev/Strip/Glued/Basic.lean`), with `p = r`, applied to
-the weighted coefficient fields. It takes the stabilizers `ι₁`, `ι₂` as
-given, so the sphere components, the node conditions, the finite-rank
-terms and the directions `ċ`, `ė`, `μ` enter as stabilizers. The
-difference between `D_g` and the glued operator is then absorbed by a
-Neumann series:
+(`Analysis/Sobolev/Strip/Glued/Basic.lean`), with `p = r`. That theorem
+asks both pieces to tend to one limit across the neck, which the
+weighted fields do not do: they tend to `M - δ • I` on one side and to
+`M + δ • I` on the other. It is therefore applied to the unweighted
+coefficient fields of the frames, whose ends agree, both being the
+limit operator of the common orbit in the unitary loop frame. It takes
+the stabilizers `ι₁`, `ι₂` as given, so the sphere components, the node
+conditions, the finite-rank terms and the directions `ċ`, `ė`, `μ`
+enter as stabilizers. The weighted fields differ from the unweighted
+ones by `κ' • I` with `|κ'| ≤ δ`, and
 `TauCeti.CylinderSobolev.exists_forall_ge_exists_rightInverse_coprod_jetOperator_gluedCoeff_of_ae_norm_sub_le`
-(`Analysis/Sobolev/Cylinder/Glued/Family.lean`) gives one neck length
-for every pair of coefficient fields within `δ` of the pieces, with the
-same stabilizers, and
+(`Analysis/Sobolev/Cylinder/Glued/Family.lean`), whose perturbed fields
+need not have matching ends, gives one neck length for every pair of
+fields within distance `ε` of the pieces, with the same stabilizers, as
+long as `ε (‖Q₁‖ + ‖Q₂‖) ≤ 1/8`, where `Q₁`, `Q₂` are right inverses of
+the unweighted stabilized pieces. These do not depend on the weight,
+and `IsAdmissibleWeight` holds for every smaller weight, since it asks
+nondegeneracy for every `δ' ∈ Icc 0 δ`; so the weight is shrunk until
+`2 δ (‖Q₁‖ + ‖Q₂‖) ≤ 1/8`. On the cylinders the coefficient field of
+`D_g` is the glued field of two fields that differ from the unweighted
+pieces by the weight and by a term that tends to `0` with the gluing
+parameters, so for small parameters the theorem applies with
+`ε = 2 δ`; its proof is the Neumann series that absorbs that
+difference. Tau Ceti's
 `TauCeti.SymplecticForm.eventually_exists_rightInverse_coprod_floerSobolevOperator_preglue_of_eventually_eq`
 (on `W^{1,q}`, `1 ≤ q`) is the same step for the Floer operator along a
-preglued map in a vector space. At a bubble node the neck is a long
-cylinder in the circular coordinates; the same abstract theorem covers
-any essentially bounded coefficient fields with matching ends, so it
-applies as it stands to the weighted Cauchy–Riemann coefficient fields
-read there.
+preglued map in a vector space.
+
+At a bubble node Tau Ceti's theorem does not apply: its pieces are
+operators on the whole cylinder, while a sphere has only a
+half-cylindrical end at the node; `W^{1,r}` with `2 < r` is not
+conformally invariant, so the sphere's norm is not the cylindrical one
+on the neck; and the unweighted limit operator in circular coordinates
+has the constants in its kernel, so the weight cannot be taken off as
+on a break, and the weighted ends differ by `2 δ`. Bubble necks
+therefore get their own linear gluing, which Tau Ceti does not state.
+It follows [Pardon2016] §C.7: the domain is cut into compact parts and
+cylindrical ends, the norms of the sphere and of the cylinder are
+compared on the neck, and an approximate right inverse is patched from
+the right inverses of the pieces by cutoffs on the neck. That patching
+follows the proof of
+`TauCeti.StripSobolev.exists_forall_ge_exists_rightInverse_coprod_jetOperator_gluedCoeff`,
+which the file credits by name.
 
 **The quadratic estimate** (`Gluing/Quadratic.lean`).
 `Floer.ThickenedTrajectory.exists_norm_gluingRemainder_sub_le`: the
@@ -2389,7 +2415,9 @@ The building issues of issue 7, in order; each waits for building issue
 5. `Gluing/Section.lean`: the based section, the mark displacements and
    `surjective_gluingSectionDeriv_iff`. Waits for 4.
 6. `Gluing/RightInverse.lean`: the uniform right inverse. Waits for 5;
-   split again, breaks and bubble nodes.
+   split again: breaks, from Tau Ceti's theorems on the unweighted
+   fields, and bubble nodes, with their own linear gluing after
+   [Pardon2016] §C.7 (see its section).
 7. `Gluing/Quadratic.lean`: the uniform quadratic estimate. Waits for 5.
 8. `Gluing/Newton.lean`: `kernelPreglue`,
    `existsUnique_gluingCorrection`, `glue`. Waits for 6 and 7.
