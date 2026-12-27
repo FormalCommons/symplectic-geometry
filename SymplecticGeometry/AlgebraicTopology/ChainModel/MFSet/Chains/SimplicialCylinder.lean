@@ -157,18 +157,28 @@ theorem face_prism_atOne_univ {n : ℕ} (g : simplicial.{u}.Generator X n)
         (atOne ⟨_, hV⟩ : (simplex.{u} g.idx.down).CylinderIdx) + 1) :
     g.prism.face (atOne ⟨_, hV⟩) hs =
       (g.pushforward stdCylι₁).faceAt ⊤ (g.pushforward stdCylι₁).dim_top :=
-  -- Both faces have the index `one (univ.card - 1)`, by definition. As in
-  -- `Triangulation.face_cylinderGenerator_atZero_top`, the goal is not type-correct at the
-  -- transparency of `rw`; hence `erw`.
-  Generator.ext rfl fun x => by
-    erw [eqToHom_refl, CategoryTheory.id_apply, face_map_apply, faceAt_map_apply,
-      pushforward_map_apply, Triangulation.cylinderGenerator_map_apply,
-      Triangulation.generatorMap_apply,
-      triangulationCylinder_simplicialTriangulation_faceIso_cyl_atOne,
-      fst_inv_cylinderFaceAtOneSimplexIso_apply, triangulationCylinderι₁_iso, IsIso.inv_id,
-      CategoryTheory.id_apply, triangulationCylinder_faceIso_one, coe_inv_simplexFaceIso_apply]
-    -- The two sides differ only in the cell, equal by definition, in which `x` is read.
-    rfl
+  -- Both faces have the index `one (univ.card - 1)`, by definition, and `x` is read in the face of
+  -- `cyl g.idx` at `univ × {1}`. As in `Triangulation.face_cylinderGenerator_atOne`, the goal is
+  -- not type-correct at the transparency of `rw`; so the steps are terms, and the first coordinate
+  -- of the point of the prism is computed in `hL`, whose statement is type-correct.
+  Generator.ext rfl fun (x : (stdCyl).cell
+      ((stdCyl).faceIdx (cyl g.idx) (atOne ⟨_, hV⟩ : (simplex.{u} g.idx.down).CylinderIdx))) => by
+    refine (face_map_apply g.prism (atOne ⟨_, hV⟩) hs x).trans ?_
+    refine Eq.trans ?_ (congrArg ((g.pushforward stdCylι₁).faceAt ⊤ _).map
+      ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (CategoryTheory.id_apply x))).symm
+    refine Eq.trans ?_ (faceAt_map_apply (g.pushforward stdCylι₁) ⊤ _ x).symm
+    refine (Triangulation.generatorMap_apply _ g _).trans ?_
+    refine Eq.trans ?_ (pushforward_map_apply stdCylι₁ g _).symm
+    refine congrArg g.map ?_
+    have hL : (inv ((stdCyl).faceIso (cyl g.idx)
+        (atOne ⟨_, hV⟩ : (simplex.{u} g.idx.down).CylinderIdx)) x).val.1 =
+          Convexity.StdSimplex.map
+            (simplexEnum ⟨_, TauCeti.AbstractSimplicialComplex.mem_top_iff.mp hV⟩) x := by
+      rw [triangulationCylinder_simplicialTriangulation_faceIso_cyl_atOne]
+      exact fst_inv_cylinderFaceAtOneSimplexIso_apply _ x
+    refine hL.trans ?_
+    exact (coe_inv_simplexFaceIso_apply ⊤ x).symm.trans
+      (inv_triangulationCylinderι₁_iso_apply _ _ _ _).symm
 
 end Generator
 
