@@ -231,7 +231,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
     fA hfA hrA hwA SB hSBb hSBa fB hfB hrB hfBr hTr y hy S V hSV ↦ ?_⟩
   have hV (k : κ) := (hSV k).isAttached
   have hVr (k : κ) := (hSV k).apply_root_infty
-  have hVS (k : κ) := (hSV k).two_le_natCard
+  have hVS (k : κ) := (hSV k).isStable.two_le_natCard
   obtain ⟨Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, φ, hφ, s, t, hD⟩ :=
     H hb hab hg hg' hv L hη hL0 T hu SA hSAb hSAa fA hfA hrA hwA SB hSBb hSBa fB hfB hrB hfBr hTr
       hy
@@ -256,7 +256,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
     l, q, hVr' ▸ hl, nt, mt, hnm, hvn, hn, ψ, hψ, R, U, ιT, ιS, hH, h9,
     h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, ?_, k4,
     fun P hPc hPu hPV X ↦ ?_⟩
-  · refine k3 (fun b ↦ hVS b) (fun a ↦ hVS a) X fun c hc ↦ huS c ?_
+  · refine k3 (fun b ↦ ⟨hVS b⟩) (fun a ↦ ⟨hVS a⟩) X fun c hc ↦ huS c ?_
     rintro rfl
     exact hX (hroot.trans hc).symm
   · exact exists_embedding_spliceAllNeckTrees U V ιS hH.inr

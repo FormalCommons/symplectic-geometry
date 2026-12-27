@@ -479,7 +479,7 @@ theorem two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq {u : T.ι → One
     {V : (a : s) → (S a).ι → OnePoint ℂ → M} (x : (T.replaceLeaves l hl hleaf S).ι)
     (hT : ∀ i (hi : i ∉ range l), T.replaceLeavesInl l hl hleaf S i hi = x →
       (∀ z z', u i z = u i z') → 2 ≤ Nat.card {b // T.parent b = some i})
-    (hS : ∀ a j, (∀ z z', V a j z = V a j z') → 2 ≤ Nat.card {b // (S a).parent b = some j})
+    (hS : ∀ a, (S a).IsStable (V a))
     (hx : ∀ z z', replaceLeavesSphere u V x z = replaceLeavesSphere u V x z') :
     2 ≤ Nat.card {b // (T.replaceLeaves l hl hleaf S).parent b = some x} := by
   induction x using replaceLeaves_induction with
@@ -487,7 +487,7 @@ theorem two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq {u : T.ι → One
     exact (hT i hi rfl (by simpa using hx)).trans
       (natCard_parent_eq_some_le_natCard_replaceLeaves_parent_eq_some_inl T l hl hleaf S i hi)
   | inr a j =>
-    exact (hS a j (by simpa using hx)).trans
+    exact ((hS a).two_le_natCard j (by simpa using hx)).trans
       (natCard_parent_eq_some_le_natCard_replaceLeaves_parent_eq_some_inr T l hl hleaf S a j)
 
 end Sphere

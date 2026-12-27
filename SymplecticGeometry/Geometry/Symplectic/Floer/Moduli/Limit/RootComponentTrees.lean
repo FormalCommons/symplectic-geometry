@@ -321,7 +321,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       (g := fun a ν ↦ g ν a) (L := fun a ↦ L a)
       (Φ := fun a _ _ φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
       fun a ↦ (hF₀ a).imp (fun ⟨R, U, h, hs⟩ ↦ ⟨R, U, h.isAttached, h.apply_root_infty,
-        h.two_le_natCard, h.contMDiff, h.isPseudoholomorphic, hs⟩) id
+        h.isStable.two_le_natCard, h.contMDiff, h.isPseudoholomorphic, hs⟩) id
     refine ⟨R, U, hUA, hUr, hUS, hUs, hUJ, ?_, hasSphereSum_iff.2 fun φ hφ ↦ ?_⟩
     · rw [hUsum, ← Finset.sum_coe_sort A D]
       exact congrArg _ (Finset.sum_congr rfl fun a _ ↦ hD a)
@@ -347,7 +347,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (fun a ↦ (hS a).imp (fun ⟨R, U, h, h7⟩ ↦
           ⟨R, U, h.toIsStableAttached, fun X ↦ ⟨h.contMDiff X, h.isPseudoholomorphic X⟩, h7⟩)
           id) with
-      ⟨R, U, ⟨hUA, hUr, hUS⟩, hUQ, hUsum⟩ | h0
+      ⟨R, U, ⟨hUA, hUr, ⟨hUS⟩⟩, hUQ, hUsum⟩ | h0
     · refine .inl ⟨R, U, hUA, hUr, hUS, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2, ?_,
         hasSphereSum_iff.2 fun φ hφ ↦ (hUsum.sum_eq φ hφ).trans
           (Finset.sum_coe_sort A fun a ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))⟩

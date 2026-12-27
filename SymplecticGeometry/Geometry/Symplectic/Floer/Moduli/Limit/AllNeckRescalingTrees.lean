@@ -201,8 +201,7 @@ theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ}
           (∀ j r hr, 2 ≤ Nat.card {x //
             (T.spliceAllNeckTrees n hleaf S).parent x =
               some (T.spliceAllNeckTreesNeck n hleaf S j r hr)}) ∧
-          ((∀ a k, (∀ z z', V a k z = V a k z') →
-              2 ≤ Nat.card {b // (S a).parent b = some k}) →
+          ((∀ a, (S a).IsStable (V a)) →
             ∀ x, (∀ i, T.spliceAllNeckTreesInl n hleaf S i = x → (∀ z z', u i z = u i z') →
               2 ≤ Nat.card {b // T.parent b = some i}) →
             (∀ z z',
