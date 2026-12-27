@@ -26,7 +26,7 @@ The proofs read the spherical class as `v_*[S²]` for the complex orientation
 `TauCeti.HomologicalOrientation.mapFundamentalClass_comp_eq_degree_smul`, its identification of
 the degree of a holomorphic map with its analytic degree
 (`TauCeti.RiemannSurface.FiniteHolomorphicMap.degree_complexHomologicalOrientation`), and
-`TauCeti.RiemannSurface.degree_eq_one_of_injOn`.
+`TauCeti.RiemannSurface.degree_eq_one_iff_injective`.
 
 ## Main results
 
@@ -78,8 +78,7 @@ theorem sphericalClass_comp_of_mdifferentiable_of_injective {g : C(OnePoint ℂ,
   have hf : (⟨f, f.holomorphic.continuous⟩ : C(OnePoint ℂ, OnePoint ℂ)) = g :=
     ContinuousMap.ext fun x ↦ by simp [f]
   have h1 : degree f = 1 :=
-    degree_eq_one_of_injOn f (x := ∞) (t := Set.univ) Filter.univ_mem
-      (fun _ _ _ _ h ↦ hinj (by simpa [f] using h)) fun _ h ↦ hinj (by simpa [f] using h)
+    (degree_eq_one_iff_injective f).2 (by simpa [f] using hinj)
   rw [sphericalClass_comp_eq_degree_smul, ← hf,
     FiniteHolomorphicMap.degree_complexHomologicalOrientation, h1, Nat.cast_one, one_smul]
 
