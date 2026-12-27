@@ -101,6 +101,7 @@ degree pass the connecting morphism of the triple of `Y` by
   identifications with singular homology, in any degree equal to the dimensions of the strata,
   the transport is the map of singular homology induced by the isomorphism of pairs.
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv_id`,
+  `SymplecticGeometry.PLCell.Iso.orientationEquiv_of_eq_id`,
   `SymplecticGeometry.PLCell.Iso.orientationEquiv_comp`,
   `SymplecticGeometry.PLCell.Iso.orientationEquiv_inv`: the transport along the identity is the
   identity, along a composite it is the composite, and along the inverse it is the inverse.
@@ -216,6 +217,14 @@ theorem orientationEquiv_id (s : X.Idx) (h : Iso.idxIso (𝟙 X) s = s) :
   rw [orientationEquivSingularHomology_orientationEquiv _ h rfl rfl]
   simp
 
+/-- The transport of orientation modules along an isomorphism of cells `e : X ⟶ X` that equals the
+identity is the identity. Unlike `orientationEquiv_id`, this applies where `e` is the identity
+only up to a proof, such as an `eqToHom` or an isomorphism that is `𝟙 X` by definition. -/
+theorem orientationEquiv_of_eq_id {e : X ⟶ X} (he : e = 𝟙 X) {s : X.Idx} (h : e.idxIso s = s) :
+    e.orientationEquiv h = LinearEquiv.refl ℤ (X.orientation s) := by
+  subst he
+  exact orientationEquiv_id s h
+
 /-- The transports of orientation modules along equal isomorphisms of cells agree. -/
 theorem orientationEquiv_congr {e e' : X ⟶ Y} (he : e = e') {s : X.Idx} {t : Y.Idx}
     (h : e.idxIso s = t) (h' : e'.idxIso s = t) :
@@ -252,15 +261,11 @@ inverse of the transport. -/
 theorem orientationEquiv_inv (e : X ⟶ Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t)
     (h' : Iso.idxIso (inv e) t = s) :
     Iso.orientationEquiv (inv e) h' = (e.orientationEquiv h).symm := by
-  have hid : ∀ (g : Y ⟶ Y), g = 𝟙 Y → ∀ hg : g.idxIso t = t,
-      g.orientationEquiv hg = LinearEquiv.refl ℤ (Y.orientation t) := by
-    rintro _ rfl hg
-    exact orientationEquiv_id t hg
   refine LinearEquiv.ext fun z ↦ ?_
   apply (e.orientationEquiv h).injective
   rw [LinearEquiv.apply_symm_apply, ← LinearEquiv.trans_apply,
     ← orientationEquiv_comp (inv e) e h' h (by rw [comp_idxIso, OrderIso.trans_apply, h', h]),
-    hid _ (IsIso.inv_hom_id e), LinearEquiv.refl_apply]
+    orientationEquiv_of_eq_id (IsIso.inv_hom_id e), LinearEquiv.refl_apply]
 
 /-- The inverse of the transport along `e` is the transport along `inv e`. This is the form of
 `orientationEquiv_inv` that `simp` uses. -/
