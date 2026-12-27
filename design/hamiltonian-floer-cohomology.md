@@ -1686,7 +1686,7 @@ of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
 **Files**, all in `Geometry/Symplectic/Floer/Cohomology/Gluing/Linear/`:
 
 - `Exponent.lean`:
-  `Floer.ThickenedTrajectory.CylinderFrame.index_jetOperator_frameCoeff_eq_of_two_lt`:
+  `Floer.ThickenedTrajectory.IsAdmissibleWeight.index_weightedOperatorL_eq`:
   for an admissible weight and `2 < r < ∞`, the weighted operator of the
   cylinder `i` (the operator of `Φ.frameCoeff - deriv κ • fst`) has the
   same index on `W1p F r` as on `H1 F`. The two kernels are equal:

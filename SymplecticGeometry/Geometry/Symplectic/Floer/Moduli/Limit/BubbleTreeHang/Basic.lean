@@ -618,16 +618,17 @@ theorem two_le_natCard_hang_of_hangSphere_eq {u : T.ι → OnePoint ℂ → M}
     (x : (T.hang i q hqw S P e hl hleaf).ι)
     (hT : ∀ a, T.hangInl i q hqw S P e hl hleaf a = x → (∀ z z', u a z = u a z') →
       2 ≤ Nat.card {r // T.parent r = some a})
-    (hS : ∀ b j, (∀ z z', V b j z = V b j z') → 2 ≤ Nat.card {r // (S b).parent r = some j})
+    (hS : ∀ b, (S b).IsStable (V b))
     (hx : ∀ z z', T.hangSphere i q hqw S P e hl hleaf u V x z =
       T.hangSphere i q hqw S P e hl hleaf u V x z') :
     2 ≤ Nat.card {r // (T.hang i q hqw S P e hl hleaf).parent r = some x} := by
   rw [hangSphere_def] at hx
   exact two_le_natCard_graft_of_graftSphere_eq x
     (fun a ha hc ↦ two_le_natCard_graft_of_graftSphere_eq a
-      (fun a' ha' ↦ hT a' (by rw [hangInl_apply, ha', ha])) (fun k j hj ↦ hS k.val j hj) hc)
-    (fun p j hj ↦ two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq j
-      (fun x hx _ _ ↦ hP p x hx) (fun b j hj ↦ hS b.val j hj) hj) hx
+      (fun a' ha' ↦ hT a' (by rw [hangInl_apply, ha', ha]))
+      (fun k ↦ (isStable_recenter_iff _).2 (hS k.val)) hc)
+    (fun p ↦ ⟨fun j hj ↦ two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq j
+      (fun x hx _ _ ↦ hP p x hx) (fun b ↦ hS b.val) hj⟩) hx
 
 /-- **A sum over the spheres of `hang`** of a function that vanishes on constant maps is the sum
 over the spheres of `T` plus the sums over those of the trees `S b`. It holds for any `Fintype`
@@ -778,7 +779,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
           (ε : P.ι → ℕ → ℝ), P.IsRescalingTree (fun (b : {b // q b = p}) ν ↦ y b ν) p φ e c ε ∧
           ∃ ιP, R.IsConstLevelsEmbedding U P e (ιT i) (u i (equivRealProdCLM.symm p : ℂ))
             (fun b ↦ ιS b (S b).root) ιP) ∧
-      ((∀ b j, (∀ z z', V b j z = V b j z') → 2 ≤ Nat.card {r // (S b).parent r = some j}) →
+      ((∀ b, (S b).IsStable (V b)) →
         ∀ x, (∀ a, ιT a = x → (∀ z z', u a z = u a z') →
           2 ≤ Nat.card {r // T.parent r = some a}) →
           (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧

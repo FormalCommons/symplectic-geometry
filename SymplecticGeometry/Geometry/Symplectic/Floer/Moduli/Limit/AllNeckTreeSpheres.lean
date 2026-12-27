@@ -133,7 +133,7 @@ theorem two_le_natCard_spliceAllNeckTrees_of_forall_eq
     (x : (T.spliceAllNeckTrees n hleaf S).ι)
     (hT : ∀ i, T.spliceAllNeckTreesInl n hleaf S i = x → (∀ z z', u i z = u i z') →
       2 ≤ Nat.card {b // T.parent b = some i})
-    (hS : ∀ a k, (∀ z z', V a k z = V a k z') → 2 ≤ Nat.card {b // (S a).parent b = some k})
+    (hS : ∀ a, (S a).IsStable (V a))
     (hx : ∀ z z', replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z =
       replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x z') :
     2 ≤ Nat.card {b // (T.spliceAllNeckTrees n hleaf S).parent b = some x} := by

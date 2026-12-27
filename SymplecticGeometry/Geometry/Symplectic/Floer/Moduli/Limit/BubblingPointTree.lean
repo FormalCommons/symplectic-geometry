@@ -35,7 +35,7 @@ sphere `T.sphere T.root ∞` above the root of `T`: on it, they lie in the neck 
 on that tree. The components without a tree, whose total energy is `0`, are left out of these
 data (`BubbleLevelTree.IsLevelData.comp_injective`, `BubbleLevelTree.IsNeckData.comp_injective`).
 
-`BubbleLevelTree.exists_isAttached_sum_eq_of_isLevelData_isNeckData`
+`BubbleLevelTree.exists_isStableAttached_sum_eq_of_isLevelData_isNeckData`
 (`BubbleTreeHang/Contract.lean`) then hangs the trees of the components on the levels and in the
 necks of `T.addRoot z`, as
 `Trajectory.exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees`
@@ -255,13 +255,13 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       2 ≤ Nat.card {c // (T.addRoot z).parent c = Option.some a} :=
     fun a ha hc ↦ BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq a
       (fun _ hi _ ↦ absurd (hi ▸ BubbleLevelTree.graft_root ..).symm ha)
-      (fun _ b hb ↦ T.two_le_natCard_of_sphere_eq b
-        (SmoothTwoForm.BubbleTreeLevels.isStable_iff.1 hTs b) hb)
+      (fun _ ↦ ⟨fun b hb ↦ T.two_le_natCard_of_sphere_eq b
+        (SmoothTwoForm.BubbleTreeLevels.isStable_iff.1 hTs b) hb⟩)
       (BubbleLevelTree.addRootSphere_def (T := T.toBubbleLevelTree) z T.sphere ▸ hc)
   obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUsum⟩ :=
-    BubbleLevelTree.exists_isAttached_sum_eq_of_isLevelData_isNeckData (T.addRoot z)
+    BubbleLevelTree.exists_isStableAttached_sum_eq_of_isLevelData_isNeckData (T.addRoot z)
       (BubbleLevelTree.isAttached_addRootSphere _ z hTa) hstabT
-      ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ hV _) hl (fun b ↦ hVS _)
+      ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ hV _) hl (fun b ↦ ⟨hVS _⟩)
       _ (hneck.comp_injective (f := fun a : {a : ↑t ⊕ ↑r // P (ιn a)} ↦ a.val)
         Subtype.val_injective)
       (fun a h ↦ by
@@ -269,7 +269,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
         rw [h, BubbleLevelTree.parent_root] at this
         exact Option.some_ne_none _ this.symm)
       (N := fun a ↦ S ⟨_, a.property⟩) (W := fun a ↦ V ⟨_, a.property⟩)
-      fun a ↦ ⟨hV _, (hVr _).trans (hval a.val).symm, hVS _⟩
+      fun a ↦ ⟨hV _, (hVr _).trans (hval a.val).symm, ⟨hVS _⟩⟩
   -- Each sphere of the new tree is constant, one of `T`, or one of the trees of the components.
   have hreg (X : R.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X) ∧
       IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
@@ -291,8 +291,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     simp only [fun l ↦ (hVΦ l).sum_eq f hf]
     exact congrArg (_ + ·) (sum_subtype_add_sum_subtype_eq_sum hdisj hst
       fun l hl ↦ ((hS l).resolve_left hl).eq_zero_of_isEmpty f hf)
-  refine ⟨R, U, hUA, by rw [hUr, BubbleLevelTree.addRootSphere_root], hUS, fun X ↦ (hreg X).1,
-    fun X ↦ (hreg X).2, ?_, hsum⟩
+  refine ⟨R, U, hUA, by rw [hUr, BubbleLevelTree.addRootSphere_root], hUS.two_le_natCard,
+    fun X ↦ (hreg X).1, fun X ↦ (hreg X).2, ?_, hsum⟩
   rw [hsum.sum_energy, ← T.eq_sum_energy]
 
 end Trajectory
