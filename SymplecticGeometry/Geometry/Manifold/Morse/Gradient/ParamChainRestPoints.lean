@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Basi
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLimits
 import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Dynamics.Flow.Stable
+import TauCeti.Dynamics.Flow.LevelCrossing
 import TauCeti.Topology.Closure
 
 /-!
@@ -81,6 +82,10 @@ parameter `0` is one of the rest points (`BoxChainData.range_eq_of_brokenTraject
   `brokenTrajectoryLevelPoint_chainLevelPoints_c_eq`: the broken trajectory recorded by a chain
   that runs along a broken trajectory passes through its moved points and through the critical
   points of its boxes of parameter `0`.
+* `SymplecticGeometry.BoxChainData.RunsAlongBroken.`
+  `param_eq_zero_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`: conversely, where the values
+  of `f` at the critical points of the boxes strictly decrease, a box whose critical point lies
+  strictly between the levels of the ends and on the recorded broken trajectory has parameter `0`.
 
 ## References
 
@@ -467,6 +472,52 @@ theorem RunsAlongBroken.brokenTrajectoryLevelPoint_chainLevelPoints_c_eq
         (f (D.c (j + 1))) = D.c (j + 1) :=
   hrun.brokenTrajectoryLevelPoint_chainLevelPoints_eq_of_mem_or_eq_c hΦ hT hcrit hne hdense hlv
     (Or.inr ⟨j, hj, rfl⟩) hfj
+
+/-- **A chain whose record passes through the critical point of a box breaks there.** Under the
+hypotheses of `BoxChainData.RunsAlongBroken.brokenTrajectoryLevelPoint_chainLevelPoints_eq`, let
+the values `f (D.c (i + 1))` strictly decrease in `i`, with `f (D.c 1) < f xs` if `bs` is false
+and `f ye < f (D.c (n + 1))` if `be` is false, and let `j` be a box with `f (D.c (j + 1))`
+strictly between `f ye'` and `f xs'`. If the point on the level `f (D.c (j + 1))` of the broken
+trajectory that the points of `c` on the levels `lv` record is `D.c (j + 1)`, then the box
+parameter of `c` at `j` is `0`. This is the converse of
+`BoxChainData.RunsAlongBroken.brokenTrajectoryLevelPoint_chainLevelPoints_c_eq`. -/
+theorem RunsAlongBroken.param_eq_zero_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq
+    {c : Chains M (n + 1)} {bs be : Bool} {xs ye : M}
+    (hrun : D.RunsAlongBroken c bs be xs ye) (hΦ : D.ReadsFlow) (hT : D.FollowsFlow c)
+    (hcrit : ∀ j : Fin (n + 1), D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hne : cond bs (D.c 1) xs ≠ cond be (D.c (n + 1)) ye)
+    (hdense : Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
+      ∀ m ∈ criticalPoints 𝓘(ℝ, E) f, f m ≠ lv i)
+    (hanti : StrictAnti fun i : Fin (n + 1) ↦ f (D.c (i + 1)))
+    (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
+    {j : Fin (n + 1)}
+    (hfj : f (D.c (j + 1)) ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
+    (hc : (negGradientFlow g hf).brokenTrajectoryLevelPoint f (cond bs (D.c 1) xs)
+        (cond be (D.c (n + 1)) ye)
+        ((lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))).domRestrict lv)
+        (D.chainLevelPoints c lv (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
+        (f (D.c (j + 1))) = D.c (j + 1)) :
+    c.2.1 j = 0 := by
+  set φ := negGradientFlow g hf
+  by_contra hj
+  -- Otherwise the entrance point into box `j` runs across the level of `D.c (j + 1)`, at a point
+  -- that the flow moves and through which the record passes.
+  obtain ⟨a, b, hb, ha, hab⟩ :=
+    D.exists_entrance_mem_unstableSet_inter_stableSet_of_ne_zero hΦ hT hrun hanti hxs hye hj
+  obtain ⟨t, ht⟩ := Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
+    (hf.continuous.comp (φ.continuous_eval_const _)) hf.continuous.continuousAt
+    hf.continuous.continuousAt hab ⟨hb, ha⟩
+  have hmove : ∃ s, φ s (φ t (c.2.2 j).1) ≠ φ t (c.2.2 j).1 :=
+    Flow.exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne
+      ⟨(Flow.apply_mem_unstableSet_iff φ t).2 hab.1, (Flow.apply_mem_stableSet_iff φ t).2 hab.2⟩
+      (by rintro rfl; exact lt_irrefl _ (hb.trans ha))
+  have hp := hrun.brokenTrajectoryLevelPoint_chainLevelPoints_eq hΦ hT hcrit hne hdense hlv
+    (D.isInvariant_chainOrbits hcrit t (D.entrance_mem_chainOrbits c j)) hmove (ht ▸ hfj)
+  rw [ht, hc] at hp
+  obtain ⟨s, hs⟩ := hmove
+  rw [← hp] at hs
+  exact hs (negGradientFlow_eq_self g hf (hcrit j) s)
 
 end RunsAlongBroken
 
