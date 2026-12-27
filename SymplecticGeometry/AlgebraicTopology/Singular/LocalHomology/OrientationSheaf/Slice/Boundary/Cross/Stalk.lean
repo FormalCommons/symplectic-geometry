@@ -36,8 +36,9 @@ product of `u` and `α`
 (`IsNormalSliceChart.orientationSheafStalkIsoOfMemInterior_germ_eq_productChartWithBoundaryCross`).
 
 For the boundary companion, let `T` and the slice `C` be charted on
-half-spaces, let `e` be a normal slice chart of `C`, and let `hb` say that the restriction of `ν`
-to `∂T` is a normal coordinate of the boundary slice `S = {x : ∂T | ↑x ∈ C}`, which
+half-spaces and let `e` be a normal slice chart of `C`. The restriction of `ν` to `∂T` is a
+normal coordinate of the boundary slice `S = {x : ∂T | ↑x ∈ C}`
+(`SymplecticGeometry.IsNormalCoordinate.boundary`), which
 `φ = SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph` identifies with `∂C`.
 
 `Slice/Boundary/Cross/Basic.lean` reads the boundary companion
@@ -49,14 +50,15 @@ stalks of orientation sheaves. Take `u ∈ k ⊗ o_F`, a class `γ` of `H_a(∂C
 restriction to `φ x` is the image under `φ` of the class of a germ `t` of the orientation sheaf of
 `S` at `x`, and a germ `s` of the orientation sheaf of `∂T` at `x` whose class is the image of
 `u ⊗ γ` (with `u` read as a class at the origin of `F`) under the companion followed by the
-restriction to `x`. Then the normal factor of the boundary slice on stalks,
-`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv` of `hb`, sends `s` to `u ⊗ t`
+restriction to `x`. Then the normal factor of the boundary slice on stalks, which is
+`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv` of that normal coordinate,
+sends `s` to `u ⊗ t`
 (`IsNormalSliceChart.orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBoundary`).
 This is the form in which
 `IsNormalCoordinate.orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap`
 (`Slice/Boundary/LocalHomology.lean`) takes its input.
 
-The proof replaces the normal factor of `hb` by the stalk isomorphism of the restricted chart
+The proof replaces that normal factor by the stalk isomorphism of the restricted chart
 (`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_eq`), applies the cross product
 with the orientation line on stalks, which is injective
 (`SymplecticGeometry.orientationLineCrossStalkEquiv`), and compares both sides there through
@@ -241,8 +243,8 @@ variable (k : Type w) [CommRing k]
     C e) [Nonempty C]
 
 /-- **The boundary companion of the carried cross product on stalks.** Let `T` and the slice `C`
-be charted on half-spaces, let `hb` say that the restriction of `ν` to `∂T` is a normal coordinate
-of the boundary slice `S = {x : ∂T | ↑x ∈ C}`, and let
+be charted on half-spaces, so that the restriction of `ν` to `∂T` is the normal coordinate
+`h.boundary` of the boundary slice `S = {x : ∂T | ↑x ∈ C}`, and let
 `φ = IsNormalCoordinate.boundarySliceHomeomorph`. In the setting of
 `productChartWithBoundaryCrossBoundary`, in the degrees `b = dim F`,
 `a = dim (ker f')` and `dim (ker f) = b + a`, let `x` be a point of `S` with `φ x ∈ K`.
@@ -252,12 +254,8 @@ and let `s` be a germ of the orientation sheaf of `∂T` at `x` whose class in
 `H_n(∂T, ∂T ∖ {x}; k)`, `n = dim (ker f)`, is the image of `u ⊗ γ`, with `u` read as a
 class at the origin of `F` (`TauCeti.baseChangeOrientationModuleLocalHomologyEquiv`), under
 `productChartWithBoundaryCrossBoundary` followed by the restriction to `x`. Then the normal factor
-`IsNormalCoordinate.orientationSheafStalkEquiv` of `hb` at `x` sends `s` to `u ⊗ t`. -/
+`IsNormalCoordinate.orientationSheafStalkEquiv` of `h.boundary` at `x` sends `s` to `u ⊗ t`. -/
 theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBoundary
-    (hb : IsNormalCoordinate 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-      𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
-      (fun x : (f.halfSpaceModelWithCorners hf).boundary T ↦ ν x)
-      {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
     {r : ℝ} (hr : 0 ≤ r) {K : Set C} (hK : IsCompact K)
     (hDK : closedBall (0 : F) r ×ˢ K ⊆ he.productChartWithBoundary.source)
     (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
@@ -267,11 +265,11 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBound
       ↑((TopPair.ofSubset (X := TopCat.of ((f'.halfSpaceModelWithCorners hf').boundary C))
         ((((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅)).singularHomology
           (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)))))
-    (t : letI := hb.chartedSpace
+    (t : letI := h.boundary.chartedSpace
       (orientationSheaf k {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}
         𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))).presheaf.stalk x)
     (hγ : letI := h.chartedSpace
-      letI := hb.chartedSpace
+      letI := h.boundary.chartedSpace
       TopPair.singularHomologyMap (TopPair.ofSubsetMap
           (𝟙 (TopCat.of ((f'.halfSpaceModelWithCorners hf').boundary C)))
           (subset_compl_singleton_iff.2
@@ -308,11 +306,11 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBound
                 (he.coe_coe_mem_source_of_prod_subset h hDK (mem_closedBall_self hr) x hxK))))
             (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ))))
           (baseChangeOrientationModuleLocalHomologyEquiv k F u ⊗ₜ γ)) :
-    letI := hb.chartedSpace
-    hb.orientationSheafStalkEquiv k x (by simp [ModelWithCorners.interior_eq_univ])
+    letI := h.boundary.chartedSpace
+    h.boundary.orientationSheafStalkEquiv k x (by simp [ModelWithCorners.interior_eq_univ])
         (by simp [ModelWithCorners.interior_eq_univ]) s = u ⊗ₜ t := by
   let := h.chartedSpace
-  let := hb.chartedSpace
+  let := h.boundary.chartedSpace
   have : Nonempty ((f.halfSpaceModelWithCorners hf).boundary T) := ⟨x⟩
   have : Nonempty {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C} := ⟨x⟩
   have hxs : (x : (f.halfSpaceModelWithCorners hf).boundary T) ∈ he.boundaryChart.source :=
@@ -324,7 +322,7 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBound
   have hxC : x ∈ (modelWithCornersSelf ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))).interior
       {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C} := by
     simp [ModelWithCorners.interior_eq_univ]
-  rw [hb.orientationSheafStalkEquiv_eq k he.isNormalSliceChart_boundaryChart x hxs hxT hxC]
+  rw [h.boundary.orientationSheafStalkEquiv_eq k he.isNormalSliceChart_boundaryChart x hxs hxT hxC]
   -- Compare both sides after the cross product with the orientation line.
   refine (orientationLineCrossStalkEquiv k F _ ⟨x, hxC⟩).injective ?_
   rw [orientationLineCrossStalkEquiv_apply, orientationLineCrossStalkEquiv_apply,

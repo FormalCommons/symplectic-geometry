@@ -12,7 +12,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSh
 # The boundary-slice map at a point of `∂C`, through a boundary class
 
 Let `T` and the slice `C ⊆ T` cut out by a normal coordinate `ν : T → F` be charted on
-half-spaces, let the restriction of `ν` to `∂T` be a normal coordinate of the boundary slice
+half-spaces, so that the restriction of `ν` to `∂T` is a normal coordinate of the boundary slice
 `S = {x : ∂T | ↑x ∈ C}`, and let `φ : S ≃ₜ ∂C` be
 `SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph`. Let `e` be a normal slice chart,
 `Ψ = SymplecticGeometry.IsNormalSliceChart.productChartWithBoundary`, `r > 0`, and `K ⊆ C` a
@@ -91,10 +91,6 @@ with the degree `d = dim E'` of `α` a variable, which the proof substitutes. -/
 private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
     {d : ℕ} (hd : finrank ℝ E' = d) (hd' : finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) + 1 = d)
     (hn : finrank ℝ E = n + 1)
-    (hb : IsNormalCoordinate 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-      𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
-      (fun x : (f.halfSpaceModelWithCorners hf).boundary T ↦ ν x)
-      {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
     {r : ℝ} (hr : 0 < r) {K : Set C} (hK : IsCompact K)
     (hDK : closedBall (0 : F) r ×ˢ K ⊆ he.productChartWithBoundary.source)
     (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
@@ -158,7 +154,7 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
         (subset_union_left (s := Kᶜ) (t := (f'.halfSpaceModelWithCorners hf').boundary C))
         d (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) hd' α) :
     letI := h.chartedSpace
-    letI := hb.chartedSpace
+    letI := h.boundary.chartedSpace
     (orientationSheafStalkLocalHomologyIso k ((f'.halfSpaceModelWithCorners hf').boundary C)
         (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) (h.boundarySliceHomeomorph x)).hom
       ((TopCat.Presheaf.stalkPushforwardIso
@@ -169,7 +165,7 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
             𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))).presheaf (h.boundarySliceHomeomorph x)).hom
         ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C)
             (h.boundarySliceHomeomorph x : C)).map
-          (IsNormalCoordinate.boundarySliceOrientationSheafMap k hf hn h hb).hom s)) =
+          (IsNormalCoordinate.boundarySliceOrientationSheafMap k hf hn h).hom s)) =
       ((-1 : ℤ) ^ finrank ℝ F) • TopPair.singularHomologyMap (TopPair.ofSubsetMap
           (𝟙 (TopCat.of ((f'.halfSpaceModelWithCorners hf').boundary C)))
           (subset_compl_singleton_iff.2
@@ -181,7 +177,7 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
   subst hd
   simp only [eqToHom_refl, Category.comp_id] at hα
   let := h.chartedSpace
-  let := hb.chartedSpace
+  let := h.boundary.chartedSpace
   have : Nonempty {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C} := ⟨x⟩
   have : Nonempty ((f.halfSpaceModelWithCorners hf).boundary T) := ⟨x⟩
   set K' := he.productChartWithBoundary '' (closedBall 0 r ×ˢ K)
@@ -225,7 +221,7 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
         (ModuleCat.id_apply _ _)).symm
   -- For each `u`, the normal factor of the germ at `x` of the boundary map of `t u`.
   have key (u : k ⊗[ℤ] orientationModule F) :
-      hb.orientationSheafStalkEquiv k x (by simp [ModelWithCorners.interior_eq_univ])
+      h.boundary.orientationSheafStalkEquiv k x (by simp [ModelWithCorners.interior_eq_univ])
         (by simp [ModelWithCorners.interior_eq_univ])
         ((t ≫ (orientationSheafBoundaryMap k T hf hn).hom.app (op U) ≫
           (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
@@ -252,7 +248,7 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
         ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ K') (notMem_empty _))
       (Filter.mem_of_superset hK'x fun y hy hyP ↦ hyP.elim (absurd hy) id)
       (Filter.mem_of_superset hK'x fun y hy hyQ ↦ absurd hy hyQ)
-    refine orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBoundary k h he hb
+    refine orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBoundary k h he
       hr.le hK hDK x hxK u (((-1 : ℤ) ^ p) • γ) (((-1 : ℤ) ^ p) • g) ?_ _ ?_
     · rw [map_zsmul, map_zsmul, map_zsmul, ← hγg]
     · have hmor := germ_orientationSheafStalkLocalHomologyIso_hom k
@@ -270,7 +266,8 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
       rw [ConcreteCategory.comp_apply, TensorProduct.tmul_smul, map_zsmul, map_zsmul, map_zsmul]
   -- So the element attached to the boundary map of `t` is `(-1) ^ p • g`.
   have hlin : Module.Invertible.linearMapEquivOfEquivTensor
-      (hb.orientationSheafStalkEquiv k x (by rw [ModelWithCorners.interior_eq_univ]; trivial)
+      (h.boundary.orientationSheafStalkEquiv k x
+        (by rw [ModelWithCorners.interior_eq_univ]; trivial)
         (by rw [ModelWithCorners.interior_eq_univ]; trivial))
       (t ≫ (orientationSheafBoundaryMap k T hf hn).hom.app (op U) ≫
         (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
@@ -283,11 +280,11 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
     rw [Module.Invertible.linearMapEquivOfEquivTensor_symm_apply, LinearEquiv.symm_apply_eq]
     exact (key u).symm
   rw [IsNormalCoordinate.orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap
-    k hf hn h hb x s U hxU t hs, hlin, map_zsmul, map_zsmul, ← hγg]
+    k hf hn h x s U hxU t hs, hlin, map_zsmul, map_zsmul, ← hγg]
 
 /-- **The boundary-slice map at a point of `∂C`, through a boundary class.** Let `T` and the slice
-`C` be charted on half-spaces, with `C` of dimension `n' + 1`, `hb` say that the restriction of
-`ν` to `∂T` is a normal coordinate of the boundary slice `S`,
+`C` be charted on half-spaces, with `C` of dimension `n' + 1`, so that the restriction of `ν` to
+`∂T` is a normal coordinate of the boundary slice `S`, and let
 `φ = IsNormalCoordinate.boundarySliceHomeomorph` and `Ψ = productChartWithBoundary`. Let `x ∈ S`,
 let `r > 0` and let `K` be a compact neighbourhood of `φ x` in `C` with `closedBall 0 r ×ˢ K` in
 the source of `Ψ`, and let `U` be an open of `T` containing `K' = Ψ '' (closedBall 0 r ×ˢ K)`,
@@ -311,10 +308,6 @@ both. -/
 theorem
     orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap_eq_neg_one_pow_smul
     (hn : finrank ℝ E = n + 1) (hn' : finrank ℝ E' = n' + 1)
-    (hb : IsNormalCoordinate 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-      𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
-      (fun x : (f.halfSpaceModelWithCorners hf).boundary T ↦ ν x)
-      {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
     {r : ℝ} (hr : 0 < r) {K : Set C} (hK : IsCompact K)
     (hDK : closedBall (0 : F) r ×ˢ K ⊆ he.productChartWithBoundary.source)
     (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
@@ -378,7 +371,7 @@ theorem
         (subset_union_left (s := Kᶜ) (t := (f'.halfSpaceModelWithCorners hf').boundary C))
         (n' + 1) n') α) :
     letI := h.chartedSpace
-    letI := hb.chartedSpace
+    letI := h.boundary.chartedSpace
     ((orientationSheafStalkLocalHomologyIso k ((f'.halfSpaceModelWithCorners hf').boundary C)
         (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) (h.boundarySliceHomeomorph x)).hom ≫
       eqToHom (congrArg (localHomology (ModuleCat.of k k) {h.boundarySliceHomeomorph x})
@@ -392,7 +385,7 @@ theorem
             𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))).presheaf (h.boundarySliceHomeomorph x)).hom
         ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C)
             (h.boundarySliceHomeomorph x : C)).map
-          (IsNormalCoordinate.boundarySliceOrientationSheafMap k hf hn h hb).hom s)) =
+          (IsNormalCoordinate.boundarySliceOrientationSheafMap k hf hn h).hom s)) =
       ((-1 : ℤ) ^ finrank ℝ F) • TopPair.singularHomologyMap (TopPair.ofSubsetMap
           (𝟙 (TopCat.of ((f'.halfSpaceModelWithCorners hf').boundary C)))
           (subset_compl_singleton_iff.2
@@ -405,7 +398,7 @@ theorem
     (Module.Dual.finrank_ker_eq_of_ne_zero
       (fun h ↦ hf' (ContinuousLinearMap.coe_injective h)) hn').symm
   simp only [eqToHom_refl, Category.comp_id]
-  exact stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree k h he hn' rfl hn hb hr
+  exact stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree k h he hn' rfl hn hr
     hK hDK x hKx hKU hxU t s hs α hα γ hγ
 
 end IsNormalSliceChart
