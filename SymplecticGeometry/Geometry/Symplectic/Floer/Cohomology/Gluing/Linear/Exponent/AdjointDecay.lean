@@ -122,7 +122,7 @@ theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_weightedCoeff
     ∃ η₀ : ℝ × ℝ → F, ContDiff ℝ 1 η₀ ∧ (∀ s t, η₀ (s, t + 1) = η₀ (s, t)) ∧
       η =ᵐ[stripMeasure] η₀ ∧ ∃ C : ℝ, ∀ z, ‖η₀ z‖ ≤ C * Real.exp (-δ * |z.1|) := by
   have := (Φ i).finiteDimensional
-  have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
+  have := (Φ i).finiteDimensional_complex
   have hlimp := (Φ i).tendstoUniformlyOn_weightedCoeff_atTop hκ.tendsto_deriv_atTop
   have hlimm := (Φ i).tendstoUniformlyOn_weightedCoeff_atBot hκ.tendsto_deriv_atBot
   have hcont := hκ.contDiff_weightedCoeff i
@@ -203,7 +203,7 @@ theorem memLp_two_of_forall_integral_inner_weightedCoeff_eq_zero
       ∫ z, (inner ℂ (η z) ((Φ i).weightedCoeff κ z (jet ξ z))).re ∂stripMeasure = 0) :
     MemLp η 2 stripMeasure := by
   have := (Φ i).finiteDimensional
-  have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
+  have := (Φ i).finiteDimensional_complex
   obtain ⟨K, hK⟩ := hκ.exists_norm_weightedCoeff_comp_inl_le i
   exact CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero
     ((Φ i).weightedCoeff_add_one κ) ((Φ i).weightedCoeff_apply_zero_fst κ)

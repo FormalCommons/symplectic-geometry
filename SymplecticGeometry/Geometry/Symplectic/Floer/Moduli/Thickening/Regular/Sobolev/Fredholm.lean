@@ -111,7 +111,7 @@ theorem stationaryJetCoeff_shiftedLimitLoopAtBot [FiniteDimensional ℝ F] (δ' 
         (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) z =
       Floer.stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
         (fun t : ℝ ↦ Φ.limitLoopAtBot t) z + δ' • ContinuousLinearMap.fst ℝ F (F × F) := by
-  have : FiniteDimensional ℂ F := Module.Finite.of_restrictScalars_finite ℝ ℂ F
+  have := Φ.finiteDimensional_complex
   refine ContinuousLinearMap.ext fun v ↦ ?_
   have h := Floer.stationaryJetCoeff_sub_smul_fst_apply (S := Φ.limitLoopAtBot)
     (lam := fun _ ↦ -δ') z v
@@ -131,7 +131,7 @@ theorem stationaryJetCoeff_shiftedLimitLoopAtTop [FiniteDimensional ℝ F] (δ' 
         (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) z =
       Floer.stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
         (fun t : ℝ ↦ Φ.limitLoopAtTop t) z - δ' • ContinuousLinearMap.fst ℝ F (F × F) := by
-  have : FiniteDimensional ℂ F := Module.Finite.of_restrictScalars_finite ℝ ℂ F
+  have := Φ.finiteDimensional_complex
   refine ContinuousLinearMap.ext fun v ↦ ?_
   rw [Floer.stationaryJetCoeff_sub_smul_fst_apply (S := Φ.limitLoopAtTop) (lam := fun _ ↦ δ'),
     Floer.stationaryJetCoeff_apply, AlmostComplexStructure.ofComplexModule_apply]
@@ -148,7 +148,7 @@ theorem IsAdmissibleWeight.isFredholm_weightedOperatorL {Φ : ∀ i, x.CylinderF
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : 2 ≤ p) (hpt : p ≠ ∞) :
     ((Φ i).weightedOperatorL κ p).IsFredholm := by
   have := (Φ i).finiteDimensional
-  have : FiniteDimensional ℂ F := Module.Finite.of_restrictScalars_finite ℝ ℂ F
+  have := (Φ i).finiteDimensional_complex
   have hδ : δ ∈ Icc 0 δ := ⟨h.pos.le, le_rfl⟩
   obtain ⟨C, hC⟩ := h.exists_norm_deriv_le
   obtain ⟨R₀, hR₀⟩ := h.exists_deriv_eq
