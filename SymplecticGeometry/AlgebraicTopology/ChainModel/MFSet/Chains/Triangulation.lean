@@ -761,17 +761,19 @@ theorem face_cylinderGenerator_interval {n : ℕ} (g : Y.Generator X (n + 1))
     (τ.cylinderGenerator hτ g).face (interval s)
         (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell g.idx) hs) =
       τ.cylinderGenerator hτ (g.face s hs) :=
-  -- Both generators have the index `cyl (Y.faceIdx g.idx s)`, by definition; as at the end `0`,
-  -- the goal is rewritten with `erw`, and the instances of `IsIso.inv_comp` are given.
+  -- Both generators have the index `cyl (Y.faceIdx g.idx s)`, by definition. The point `x` lies
+  -- in the cell of either index, and the face of a cell is a subtype only by unfolding, so the
+  -- goal is not type-correct at the transparency of `rw`; each step is applied as a term.
   Generator.ext rfl fun x => by
+    refine (Generator.face_map_apply (τ.cylinderGenerator hτ g) (interval s) _ x).trans ?_
+    refine (cylinderGenerator_map_apply τ hτ g _).trans ?_
+    refine (congrArg (τ.generatorMap g)
+      (triangulationCylinder_inv_faceIso_cyl_interval_apply_fst τ hτ g.idx s x)).trans ?_
+    refine Eq.trans ?_ (congrArg (τ.cylinderGenerator hτ (g.face s hs)).map
+      ((PLCell.eqToHom_apply _ x).trans (cast_eq _ x))).symm
+    refine Eq.trans ?_ (cylinderGenerator_map_apply τ hτ (g.face s hs) _).symm
     have h := ContinuousMap.congr_fun (τ.generatorMap_face_comp_faceIso g s hs)
       (inv (τ.faceIso g.idx s) x.1)
-    erw [eqToHom_refl, CategoryTheory.id_apply, Generator.face_map_apply,
-      cylinderGenerator_map_apply τ hτ, cylinderGenerator_map_apply τ hτ,
-      triangulationCylinder_faceIso_cyl_interval τ hτ,
-      @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
-      CategoryTheory.comp_apply, PLCell.inv_cylinderFaceIntervalIso_apply_coe,
-      PLCell.Iso.fst_inv_cylinder_apply]
     -- `h` applies continuous maps built with `ContinuousMap.mk`, whose cells agree with those
     -- of the goal only by unfolding, so it is used as a term.
     exact ((congrArg (τ.generatorMap (g.face s hs))
