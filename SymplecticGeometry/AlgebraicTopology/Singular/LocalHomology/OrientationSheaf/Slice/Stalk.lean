@@ -52,7 +52,7 @@ applying `SymplecticGeometry.orientationSheafStalkIsoOfMemInterior` on the secon
 `(k ⊗ o_F) ⊗ (orientationSheaf k M I)_x` and then the cross product with the orientation line is
 an isomorphism (`SymplecticGeometry.orientationLineCrossStalkEquiv`), and the slice isomorphism
 ends with its inverse. The proofs about the slice isomorphism in `Slice/Equivariant.lean`,
-`Slice/LocalHomeomorph.lean` and `Slice/TransStalk.lean` use its injectivity.
+`Slice/LocalHomeomorph.lean` and `Slice/Trans/Stalk.lean` use its injectivity.
 
 The source `W` of the product chart is the set of `(u, d)` with `d` an interior point of `T` in
 the source of `e` and `(u, (e d).2)` in the target of `e`, so its second coordinates lie in `C°`

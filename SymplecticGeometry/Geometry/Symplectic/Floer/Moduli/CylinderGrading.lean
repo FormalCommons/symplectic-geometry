@@ -15,12 +15,13 @@ import TauCeti.Geometry.Symplectic.WittExtension
 /-!
 # The gradings at the two ends of a cylinder with a symplectic frame
 
-Let `x` and `y` be one-periodic solutions of `X_{H_t} = ω.hamiltonianVectorField (-H_t)` whose
-loops lie in the class `c`, `β` a capping of `x` by a class of cylinders from the reference loop
-`R.point c`, and `v` a smooth cylinder from the loop of `x` to the loop of `y`
-(`TauCeti.IsSmoothCylinder`), which is a cylinder `w` on `[0, 1] × ℝ`. Let `χ` be a symplectic
-frame of the tangent bundle along `v` on the unit square, with any finite-dimensional symplectic
-model `(W, ω₀)`, periodic on every loop: `χ (s, 1) = χ (s, 0)`. Write `CZ_x` and `CZ_y` for the
+Let `x` be a one-periodic solution of `X_{H_t} = ω.hamiltonianVectorField (-H_t)` and `y` one of
+`X_{H'_t} = ω.hamiltonianVectorField (-H'_t)`, for two Hamiltonians `H` and `H'` that may differ,
+whose loops lie in the class `c`, `β` a capping of `x` by a class of cylinders from the reference
+loop `R.point c`, and `v` a smooth cylinder from the loop of `x` to the loop of `y`
+(`TauCeti.IsSmoothCylinder`), which is a cylinder `w` on `[0, 1] × ℝ`. Let `χ` be a symplectic frame
+of the tangent bundle along `v` on the unit square, with any finite-dimensional symplectic model
+`(W, ω₀)`, periodic on every loop: `χ (s, 1) = χ (s, 0)`. Write `CZ_x` and `CZ_y` for the
 Conley–Zehnder indices of `x` and `y` read in the frames `t ↦ χ (0, t)` and `t ↦ χ (1, t)` of the
 two ends (`SymplecticGeometry.Floer.LoopCappedOrbit.frameConleyZehnderIndex`, Tau Ceti's
 `TauCeti.SmoothTwoForm.frameConleyZehnderIndex` of their linearized flows).
@@ -29,8 +30,10 @@ This file shows that the indices of `x` and `y` through cylinders from their loo
 loop (`SymplecticGeometry.Floer.LoopCappedOrbit.cylinderConleyZehnderIndex`) that represent the
 reversed cappings `β.symm` and `(β.trans (CylinderClass.mk w)).symm` are `CZ_x + 2 m` and
 `CZ_y + 2 m` for one integer `m`. So the difference of the two indices is `CZ_y - CZ_x`, and the
-gradings of the capped solutions `⟨x, β⟩` and `⟨y, β.trans (CylinderClass.mk w)⟩` differ by
-`round CZ_y - round CZ_x`, with the grading `n - round (CZ)`.
+gradings of the capped solutions `⟨x, β⟩` of `H` and `⟨y, β.trans (CylinderClass.mk w)⟩` of `H'`
+differ by `round CZ_y - round CZ_x`, with the grading `n - round (CZ)`. Each index is computed
+from the linearized flow along its own solution, so nothing ties `H'` to `H`; with `H' = H` these
+are the statements for two solutions of one Hamiltonian.
 
 The proof takes for the cylinder of `y` the reversed `v` followed by the cylinder `u_x` of `x`, and
 a frame `χ_x` of `u_x` extending the frame of the reference loop. The index of `y` through the
@@ -91,11 +94,17 @@ variable {H : ℝ → M → ℝ} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
     (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H p.1) p.2⟩ : TangentBundle I M)))
   (hω : ω.IsSymplectic) (hH : ∀ t, ContMDiff I 𝓘(ℝ) 2 (H t))
 
+variable {H' : ℝ → M → ℝ}
+  (hX' : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
+    (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H' p.1) p.2⟩ : TangentBundle I M)))
+  (hH' : ∀ t, ContMDiff I 𝓘(ℝ) 2 (H' t))
+
 /-- The two indices of `exists_cylinderConleyZehnderIndex_eq_add`, for the cylinder of `y` glued
 from the reversed `v` and the cylinder `ux` of `x`, and a frame `χ` with the model of the
 reference frames. -/
 private theorem exists_cylinderConleyZehnderIndex_eq_add_aux
-    (x y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1) {v ux : ℝ × ℝ → M}
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H' t)) 1) {v ux : ℝ × ℝ → M}
     (hv : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
       (fun t : ℝ ↦ periodicSolutionLoop y t) v)
     (hv' : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop y t)
@@ -114,8 +123,8 @@ private theorem exists_cylinderConleyZehnderIndex_eq_add_aux
         frameConleyZehnderIndex hX hω hH
           (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) x
           ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ) + 2 * m ∧
-      cylinderConleyZehnderIndex R hX hω hH y (hv'.trans hux huv) =
-        frameConleyZehnderIndex hX hω hH
+      cylinderConleyZehnderIndex R hX' hω hH' y (hv'.trans hux huv) =
+        frameConleyZehnderIndex hX' hω hH'
           (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) y
           ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ) + 2 * m := by
   obtain ⟨χx, hχx⟩ :=
@@ -145,7 +154,7 @@ private theorem exists_cylinderConleyZehnderIndex_eq_add_aux
         -- The two sides lie in the tangent spaces at `v (0, t)` and at the point `t` of the loop
         -- of `x`, equal only definitionally, so `rw` leaves a goal for `rfl`.
         apply_one := fun t e ↦ by dsimp only; rw [unitInterval.symm_one]; rfl }
-    rw [cylinderConleyZehnderIndex_def, frameConleyZehnderIndex_def hX hω hH _ y
+    rw [cylinderConleyZehnderIndex_def, frameConleyZehnderIndex_def hX' hω hH' _ y
         ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ),
       hv'.conleyZehnderIndex_trans_of_isCylinderFrame hω.isNondegenerate hux huv
         (R.isSymplecticFrame c) (R.frame_zero c) hχx,
@@ -156,17 +165,18 @@ private theorem exists_cylinderConleyZehnderIndex_eq_add_aux
       (fun t e ↦ by rw [unitInterval.symm_zero]; rfl) fun _ _ ↦ rfl
 
 /-- **The indices at the two ends of a smooth cylinder with a symplectic frame.** Let `x`, `y` be
-periodic solutions, `β` a capping of `x`, `v` a smooth cylinder from the loop of `x` to the loop
-of `y` that is the cylinder `w` on `[0, 1] × ℝ`, and `χ` a symplectic frame along `v` on the unit
-square, with a finite-dimensional symplectic model `(W, ω₀)`, periodic on every loop. Then there
-is an integer `m` such that the Conley–Zehnder index of `x` through every smooth cylinder to the
-reference loop representing `β.symm` is `CZ_x + 2 m`, and that of `y` through every smooth
-cylinder to the reference loop representing `(β.trans (CylinderClass.mk w)).symm` is
-`CZ_y + 2 m`, where `CZ_x` and `CZ_y` are the indices of the linearized flows along `x` and `y`
-read in the frames `t ↦ χ (0, t)` and `t ↦ χ (1, t)`. -/
+periodic solutions of the Hamiltonians `H` and `H'`, `β` a capping of `x`, `v` a smooth cylinder
+from the loop of `x` to the loop of `y` that is the cylinder `w` on `[0, 1] × ℝ`, and `χ` a
+symplectic frame along `v` on the unit square, with a finite-dimensional symplectic model `(W, ω₀)`,
+periodic on every loop. Then there is an integer `m` such that the Conley–Zehnder index of `x`
+through every smooth cylinder to the reference loop representing `β.symm` is `CZ_x + 2 m`, and that
+of `y` through every smooth cylinder to the reference loop representing
+`(β.trans (CylinderClass.mk w)).symm` is `CZ_y + 2 m`, where `CZ_x` and `CZ_y` are the indices of
+the linearized flows along `x` and `y` read in the frames `t ↦ χ (0, t)` and `t ↦ χ (1, t)`. -/
 theorem exists_cylinderConleyZehnderIndex_eq_add {W : Type*} [NormedAddCommGroup W]
     [NormedSpace ℝ W] [FiniteDimensional ℝ W] {ω₀ : SymplecticForm W}
-    (x y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H' t)) 1)
     (β : CylinderClass (R.point c) (periodicSolutionLoop x)) {v : ℝ × ℝ → M}
     (hv : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
       (fun t : ℝ ↦ periodicSolutionLoop y t) v)
@@ -190,8 +200,8 @@ theorem exists_cylinderConleyZehnderIndex_eq_add {W : Type*} [NormedAddCommGroup
           {wy : ContinuousMap.Homotopy (periodicSolutionLoop y) (R.point c)},
           (∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → wy (s, t) = uy (s, t)) →
           CylinderClass.mk wy = (β.trans (CylinderClass.mk w)).symm →
-        cylinderConleyZehnderIndex R hX hω hH y huy =
-          frameConleyZehnderIndex hX hω hH ω₀ y
+        cylinderConleyZehnderIndex R hX' hω hH' y huy =
+          frameConleyZehnderIndex hX' hω hH' ω₀ y
               ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ) + 2 * m) := by
   -- Move the model of `χ` to that of the reference frames.
   obtain ⟨e, he⟩ := SymplecticForm.exists_isSymplectomorphism
@@ -215,15 +225,15 @@ theorem exists_cylinderConleyZehnderIndex_eq_add {W : Type*} [NormedAddCommGroup
     (w := w.symm) (u := v ∘ Prod.map (fun s ↦ 1 - s) id)
     (fun s t ↦ by simp [ContinuousMap.Homotopy.symm_apply, hw]) hwx
   rw [CylinderClass.mk_symm, hβx, ← CylinderClass.trans_symm_rev] at hβy
-  obtain ⟨m, hmx, hmy⟩ := exists_cylinderConleyZehnderIndex_eq_add_aux hX hω hH x y hv hv' hux
-    huv (hχ.trans e.toContinuousLinearEquiv he') fun s a ↦ hχ₁ s _
+  obtain ⟨m, hmx, hmy⟩ := exists_cylinderConleyZehnderIndex_eq_add_aux hX hω hH hX' hH' x y hv hv'
+    hux huv (hχ.trans e.toContinuousLinearEquiv he') fun s a ↦ hχ₁ s _
   refine ⟨m, fun hux' wx' hwx' hβx' ↦ ?_, fun huy wy' hwy' hβy' ↦ ?_⟩
   · rw [cylinderConleyZehnderIndex_eq_of_mk_eq hX hω hH x hux hux' (fun s t _ ↦ hwx s t) hwx'
       (hβx.trans hβx'.symm), hmx]
     exact congrArg (· + _) (frameConleyZehnderIndex_trans hX hω hH _ _ _ he')
-  · rw [cylinderConleyZehnderIndex_eq_of_mk_eq hX hω hH y (hv'.trans hux huv) huy
+  · rw [cylinderConleyZehnderIndex_eq_of_mk_eq hX' hω hH' y (hv'.trans hux huv) huy
       (fun s t _ ↦ hwy s t) hwy' (hβy.trans hβy'.symm), hmy]
-    exact congrArg (· + _) (frameConleyZehnderIndex_trans hX hω hH _ _ _ he')
+    exact congrArg (· + _) (frameConleyZehnderIndex_trans hX' hω hH' _ _ _ he')
 
 /-- **The difference of the indices at the two ends of a smooth cylinder with a symplectic
 frame.** In the setting of `exists_cylinderConleyZehnderIndex_eq_add`, let `ux`, `uy` be smooth
@@ -233,7 +243,8 @@ through `ux` is `CZ_y - CZ_x`, the difference of the indices of the linearized f
 and `x` read in the frames `t ↦ χ (1, t)` and `t ↦ χ (0, t)`. -/
 theorem cylinderConleyZehnderIndex_sub_cylinderConleyZehnderIndex {W : Type*}
     [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W] {ω₀ : SymplecticForm W}
-    (x y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H' t)) 1)
     (β : CylinderClass (R.point c) (periodicSolutionLoop x)) {v : ℝ × ℝ → M}
     (hv : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x t)
       (fun t : ℝ ↦ periodicSolutionLoop y t) v)
@@ -253,26 +264,30 @@ theorem cylinderConleyZehnderIndex_sub_cylinderConleyZehnderIndex {W : Type*}
     {wy : ContinuousMap.Homotopy (periodicSolutionLoop y) (R.point c)}
     (hwy : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → wy (s, t) = uy (s, t))
     (hβy : CylinderClass.mk wy = (β.trans (CylinderClass.mk w)).symm) :
-    cylinderConleyZehnderIndex R hX hω hH y huy - cylinderConleyZehnderIndex R hX hω hH x hux =
-      frameConleyZehnderIndex hX hω hH ω₀ y
+    cylinderConleyZehnderIndex R hX' hω hH' y huy - cylinderConleyZehnderIndex R hX hω hH x hux =
+      frameConleyZehnderIndex hX' hω hH' ω₀ y
         ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ) -
         frameConleyZehnderIndex hX hω hH ω₀ x
         ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ) := by
-  obtain ⟨m, hmx, hmy⟩ := exists_cylinderConleyZehnderIndex_eq_add hX hω hH x y β hv hw hχ hχ₁
+  obtain ⟨m, hmx, hmy⟩ :=
+    exists_cylinderConleyZehnderIndex_eq_add hX hω hH hX' hH' x y β hv hw hχ hχ₁
   rw [hmx hux hwx hβx, hmy huy hwy hβy]
   ring
 
 /-- **The gradings at the two ends of a smooth cylinder with a symplectic frame.** Let `x`, `y` be
-periodic solutions in the class `c`, `β` a capping of `x`, `v` a smooth cylinder from the loop of
-`x` to the loop of `y` that is the cylinder `w` on `[0, 1] × ℝ`, and `χ` a symplectic frame along
-`v` on the unit square, with a finite-dimensional symplectic model, periodic on every loop. Then
-the grading of `⟨x, β⟩` minus that of `⟨y, β.trans (CylinderClass.mk w)⟩` is
-`round CZ_y - round CZ_x`, where `CZ_x` and `CZ_y` are the Conley–Zehnder indices of the
-linearized flows along `x` and `y` read in the frames `t ↦ χ (0, t)` and `t ↦ χ (1, t)`. -/
+periodic solutions of the Hamiltonians `H` and `H'` in the class `c`, `β` a capping of `x`, `v` a
+smooth cylinder from the loop of `x` to the loop of `y` that is the cylinder `w` on `[0, 1] × ℝ`,
+and `χ` a symplectic frame along `v` on the unit square, with a finite-dimensional symplectic model,
+periodic on every loop. Then the grading of `⟨x, β⟩` minus that of
+`⟨y, β.trans (CylinderClass.mk w)⟩` is `round CZ_y - round CZ_x`, where `CZ_x` and `CZ_y` are the
+Conley–Zehnder indices of the linearized flows along `x` and `y` read in the frames `t ↦ χ (0, t)`
+and `t ↦ χ (1, t)`. -/
 theorem grading_sub_grading {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
     [FiniteDimensional ℝ W] {ω₀ : SymplecticForm W}
-    (x y : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
       ZerothHomotopy.mk (periodicSolutionLoop x) = c})
+    (y : {y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H' t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop y) = c})
     (β : CylinderClass (R.point c) (periodicSolutionLoop x.val)) {v : ℝ × ℝ → M}
     (hv : IsSmoothCylinder I (fun t : ℝ ↦ periodicSolutionLoop x.val t)
       (fun t : ℝ ↦ periodicSolutionLoop y.val t) v)
@@ -283,20 +298,20 @@ theorem grading_sub_grading {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ 
       (fun z : unitInterval × unitInterval ↦ v (z.1, z.2)) χ)
     (hχ₁ : ∀ (s : unitInterval) e, χ (s, 1) e = χ (s, 0) e) :
     grading hX hω hH (⟨x, β⟩ : LoopCappedOrbit R H c) -
-        grading hX hω hH (⟨y, β.trans (CylinderClass.mk w)⟩ : LoopCappedOrbit R H c) =
-      round (frameConleyZehnderIndex hX hω hH ω₀ y.val
+        grading hX' hω hH' (⟨y, β.trans (CylinderClass.mk w)⟩ : LoopCappedOrbit R H' c) =
+      round (frameConleyZehnderIndex hX' hω hH' ω₀ y.val
           ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ)) -
         round (frameConleyZehnderIndex hX hω hH ω₀ x.val
           ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ)) := by
   obtain ⟨m, hmx, hmy⟩ :=
-    exists_cylinderConleyZehnderIndex_eq_add hX hω hH x.val y.val β hv hw hχ hχ₁
+    exists_cylinderConleyZehnderIndex_eq_add hX hω hH hX' hH' x.val y.val β hv hw hχ hχ₁
   obtain ⟨ux, wx, hux, hwx, hβx⟩ := CylinderClass.exists_isSmoothCylinder
     (contMDiff_periodicSolutionLoop_coe hX x.val) (R.contMDiff_point_coe c) β.symm
   obtain ⟨uy, wy, huy, hwy, hβy⟩ := CylinderClass.exists_isSmoothCylinder
-    (contMDiff_periodicSolutionLoop_coe hX y.val) (R.contMDiff_point_coe c)
+    (contMDiff_periodicSolutionLoop_coe hX' y.val) (R.contMDiff_point_coe c)
     (β.trans (CylinderClass.mk w)).symm
   rw [grading_mk hX hω hH x β hux (fun s t _ ↦ hwx s t) hβx,
-    grading_mk hX hω hH y _ huy (fun s t _ ↦ hwy s t) hβy, hmx hux (fun s t _ ↦ hwx s t) hβx,
+    grading_mk hX' hω hH' y _ huy (fun s t _ ↦ hwy s t) hβy, hmx hux (fun s t _ ↦ hwx s t) hβx,
     hmy huy (fun s t _ ↦ hwy s t) hβy, ← Int.cast_ofNat, ← Int.cast_mul, round_add_intCast,
     round_add_intCast, sub_sub_sub_cancel_left]
   exact add_sub_add_right_eq_sub _ _ _
@@ -310,7 +325,8 @@ the unit square, periodic on every loop, in which the Conley–Zehnder indices o
 those read in `χ (0, ·)` and `χ (1, ·)`. -/
 private theorem exists_isSmoothCylinder_frameConleyZehnderIndex_eq {W : Type*}
     [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W] {ω₀ : SymplecticForm W}
-    (x y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H' t)) 1)
     (w : ContinuousMap.Homotopy (periodicSolutionLoop x) (periodicSolutionLoop y))
     {χ : ∀ z : unitInterval × unitInterval,
       W ≃L[ℝ] TangentSpace I (w (z.1, ((z.2 : ℝ) : AddCircle (1 : ℝ))))}
@@ -330,12 +346,12 @@ private theorem exists_isSmoothCylinder_frameConleyZehnderIndex_eq {W : Type*}
           ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_zero hχ') =
         frameConleyZehnderIndex hX hω hH ω₀ x
           ((hχ.comp (Continuous.prodMk_right 0)).congr fun _ ↦ (w.apply_zero _).symm) ∧
-      frameConleyZehnderIndex hX hω hH ω₀ y
+      frameConleyZehnderIndex hX' hω hH' ω₀ y
           ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ') =
-        frameConleyZehnderIndex hX hω hH ω₀ y
+        frameConleyZehnderIndex hX' hω hH' ω₀ y
           ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ (w.apply_one _).symm) := by
   obtain ⟨v, w', hv, hw', hc⟩ := CylinderClass.exists_isSmoothCylinder
-    (contMDiff_periodicSolutionLoop_coe hX x) (contMDiff_periodicSolutionLoop_coe hX y)
+    (contMDiff_periodicSolutionLoop_coe hX x) (contMDiff_periodicSolutionLoop_coe hX' y)
     (CylinderClass.mk w)
   have hvy (t : ℝ) : v (1, t) = periodicSolutionLoop y t := by
     simpa using (hw' 1 t).symm
@@ -377,16 +393,17 @@ private theorem exists_isSmoothCylinder_frameConleyZehnderIndex_eq {W : Type*}
         (fun t ↦ by simp [u]) _ _).trans (frameConleyZehnderIndex_def ..).symm)
 
 /-- **The indices at the two ends of a continuous cylinder with a symplectic frame.** Let `x`, `y`
-be periodic solutions, `β` a capping of `x`, `w` a continuous cylinder from the loop of `x` to the
-loop of `y`, and `χ` a symplectic frame along `w` on the unit square, continuous into the tangent
-bundle, with a finite-dimensional symplectic model `(W, ω₀)`, periodic on every loop. Let `ux`,
-`uy` be smooth cylinders from the loops of `x` and `y` to the reference loop representing `β.symm`
-and `(β.trans (CylinderClass.mk w)).symm`. Then the index of `y` through `uy` minus that of `x`
-through `ux` is `CZ_y - CZ_x`, the difference of the indices of the linearized flows along `y`
-and `x` read in the frames `t ↦ χ (1, t)` and `t ↦ χ (0, t)`. -/
+be periodic solutions of the Hamiltonians `H` and `H'`, `β` a capping of `x`, `w` a continuous
+cylinder from the loop of `x` to the loop of `y`, and `χ` a symplectic frame along `w` on the unit
+square, continuous into the tangent bundle, with a finite-dimensional symplectic model `(W, ω₀)`,
+periodic on every loop. Let `ux`, `uy` be smooth cylinders from the loops of `x` and `y` to the
+reference loop representing `β.symm` and `(β.trans (CylinderClass.mk w)).symm`. Then the index of
+`y` through `uy` minus that of `x` through `ux` is `CZ_y - CZ_x`, the difference of the indices of
+the linearized flows along `y` and `x` read in the frames `t ↦ χ (1, t)` and `t ↦ χ (0, t)`. -/
 theorem cylinderConleyZehnderIndex_sub_cylinderConleyZehnderIndex_of_homotopy {W : Type*}
     [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W] {ω₀ : SymplecticForm W}
-    (x y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H' t)) 1)
     (β : CylinderClass (R.point c) (periodicSolutionLoop x))
     (w : ContinuousMap.Homotopy (periodicSolutionLoop x) (periodicSolutionLoop y))
     {χ : ∀ z : unitInterval × unitInterval,
@@ -404,28 +421,31 @@ theorem cylinderConleyZehnderIndex_sub_cylinderConleyZehnderIndex_of_homotopy {W
     {wy : ContinuousMap.Homotopy (periodicSolutionLoop y) (R.point c)}
     (hwy : ∀ (s : unitInterval) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 → wy (s, t) = uy (s, t))
     (hβy : CylinderClass.mk wy = (β.trans (CylinderClass.mk w)).symm) :
-    cylinderConleyZehnderIndex R hX hω hH y huy - cylinderConleyZehnderIndex R hX hω hH x hux =
-      frameConleyZehnderIndex hX hω hH ω₀ y
+    cylinderConleyZehnderIndex R hX' hω hH' y huy - cylinderConleyZehnderIndex R hX hω hH x hux =
+      frameConleyZehnderIndex hX' hω hH' ω₀ y
         ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ (w.apply_one _).symm) -
         frameConleyZehnderIndex hX hω hH ω₀ x
         ((hχ.comp (Continuous.prodMk_right 0)).congr fun _ ↦ (w.apply_zero _).symm) := by
   obtain ⟨v, hv, w', hw', χ', hχ', hχ'₁, hc, hx, hy⟩ :=
-    exists_isSmoothCylinder_frameConleyZehnderIndex_eq hX hω hH x y w hχ hχ₁
+    exists_isSmoothCylinder_frameConleyZehnderIndex_eq hX hω hH hX' hH' x y w hχ hχ₁
   rw [← hx, ← hy]
-  exact cylinderConleyZehnderIndex_sub_cylinderConleyZehnderIndex hX hω hH x y β hv hw' hχ' hχ'₁
-    hux hwx hβx huy hwy (hβy.trans (by rw [hc]))
+  exact cylinderConleyZehnderIndex_sub_cylinderConleyZehnderIndex hX hω hH hX' hH' x y β hv hw' hχ'
+    hχ'₁ hux hwx hβx huy hwy (hβy.trans (by rw [hc]))
 
-/-- **The gradings at the two ends of a continuous cylinder with a symplectic frame.** Let `x`,
-`y` be periodic solutions in the class `c`, `β` a capping of `x`, `w` a continuous cylinder from
-the loop of `x` to the loop of `y`, and `χ` a symplectic frame along `w` on the unit square,
-continuous into the tangent bundle, with a finite-dimensional symplectic model, periodic on every
-loop. Then the grading of `⟨x, β⟩` minus that of `⟨y, β.trans (CylinderClass.mk w)⟩` is
-`round CZ_y - round CZ_x`, where `CZ_x` and `CZ_y` are the Conley–Zehnder indices of the
-linearized flows along `x` and `y` read in the frames `t ↦ χ (0, t)` and `t ↦ χ (1, t)`. -/
+/-- **The gradings at the two ends of a continuous cylinder with a symplectic frame.** Let `x`, `y`
+be periodic solutions of the Hamiltonians `H` and `H'` in the class `c`, `β` a capping of `x`, `w` a
+continuous cylinder from the loop of `x` to the loop of `y`, and `χ` a symplectic frame along `w` on
+the unit square, continuous into the tangent bundle, with a finite-dimensional symplectic model,
+periodic on every loop. Then the grading of `⟨x, β⟩` minus that of
+`⟨y, β.trans (CylinderClass.mk w)⟩` is `round CZ_y - round CZ_x`, where `CZ_x` and `CZ_y` are the
+Conley–Zehnder indices of the linearized flows along `x` and `y` read in the frames `t ↦ χ (0, t)`
+and `t ↦ χ (1, t)`. -/
 theorem grading_sub_grading_of_homotopy {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
     [FiniteDimensional ℝ W] {ω₀ : SymplecticForm W}
-    (x y : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
+    (x : {x : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1 //
       ZerothHomotopy.mk (periodicSolutionLoop x) = c})
+    (y : {y : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H' t)) 1 //
+      ZerothHomotopy.mk (periodicSolutionLoop y) = c})
     (β : CylinderClass (R.point c) (periodicSolutionLoop x.val))
     (w : ContinuousMap.Homotopy (periodicSolutionLoop x.val) (periodicSolutionLoop y.val))
     {χ : ∀ z : unitInterval × unitInterval,
@@ -434,15 +454,15 @@ theorem grading_sub_grading_of_homotopy {W : Type*} [NormedAddCommGroup W] [Norm
       (fun z : unitInterval × unitInterval ↦ w (z.1, ((z.2 : ℝ) : AddCircle (1 : ℝ)))) χ)
     (hχ₁ : ∀ (s : unitInterval) e, χ (s, 1) e = χ (s, 0) e) :
     grading hX hω hH (⟨x, β⟩ : LoopCappedOrbit R H c) -
-        grading hX hω hH (⟨y, β.trans (CylinderClass.mk w)⟩ : LoopCappedOrbit R H c) =
-      round (frameConleyZehnderIndex hX hω hH ω₀ y.val
+        grading hX' hω hH' (⟨y, β.trans (CylinderClass.mk w)⟩ : LoopCappedOrbit R H' c) =
+      round (frameConleyZehnderIndex hX' hω hH' ω₀ y.val
           ((hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ (w.apply_one _).symm)) -
         round (frameConleyZehnderIndex hX hω hH ω₀ x.val
           ((hχ.comp (Continuous.prodMk_right 0)).congr fun _ ↦ (w.apply_zero _).symm)) := by
   obtain ⟨v, hv, w', hw', χ', hχ', hχ'₁, hc, hx, hy⟩ :=
-    exists_isSmoothCylinder_frameConleyZehnderIndex_eq hX hω hH x.val y.val w hχ hχ₁
+    exists_isSmoothCylinder_frameConleyZehnderIndex_eq hX hω hH hX' hH' x.val y.val w hχ hχ₁
   rw [← hx, ← hy, ← hc]
-  exact grading_sub_grading hX hω hH x y β hv hw' hχ' hχ'₁
+  exact grading_sub_grading hX hω hH hX' hH' x y β hv hw' hχ' hχ'₁
 
 end SymplecticGeometry.Floer.LoopCappedOrbit
 
