@@ -289,7 +289,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   -- A sum over the new tree of a function that vanishes on constant maps splits over the pieces.
   have hsum {γ : Type} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ)
       (hf : ∀ m, f (fun _ ↦ m) = 0) : ∑ X, f (U X) = ∑ X, f (T.sphere X) + ∑ l, Φ l f := by
-    rw [hUsum f hf, BubbleLevelTree.sum_addRootSphere _ _ hf, add_assoc]
+    rw [hUsum.sum_eq f hf,
+      (BubbleLevelTree.hasSphereSum_addRootSphere _ _ _).sum_eq f hf, add_assoc]
     simp only [fun l ↦ hVΦ l f hf]
     exact congrArg (_ + ·) (sum_subtype_add_sum_subtype_eq_sum hdisj hst
       fun l hl ↦ ((hS l).resolve_left hl).2 f hf)
