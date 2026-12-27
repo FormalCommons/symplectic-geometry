@@ -245,8 +245,8 @@ be charted on half-spaces, let `hb` say that the restriction of `ν` to `∂T` i
 of the boundary slice `S = {x : ∂T | ↑x ∈ C}`, and let
 `φ = IsNormalCoordinate.boundarySliceHomeomorph`. In the setting of
 `productChartWithBoundaryCrossBoundary`, in the degrees `b = dim F`,
-`a = dim (ker f')` and `dim (ker f) = b + a`, let `x` be a point of `S` in the source of `e` with
-`φ x ∈ K`. Let `u ∈ k ⊗ o_F`, let `γ ∈ H_a(∂C, ∂C ∖ K; k)` restrict at `φ x` to the image under
+`a = dim (ker f')` and `dim (ker f) = b + a`, let `x` be a point of `S` with `φ x ∈ K`.
+Let `u ∈ k ⊗ o_F`, let `γ ∈ H_a(∂C, ∂C ∖ K; k)` restrict at `φ x` to the image under
 `φ` of the class in `H_a(S, S ∖ {x}; k)` of a germ `t` of the orientation sheaf of `S` at `x`,
 and let `s` be a germ of the orientation sheaf of `∂T` at `x` whose class in
 `H_n(∂T, ∂T ∖ {x}; k)`, `n = dim (ker f)`, is the image of `u ⊗ γ`, with `u` read as a
@@ -262,7 +262,6 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBound
     (hDK : closedBall (0 : F) r ×ˢ K ⊆ he.productChartWithBoundary.source)
     (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
     (hxK : letI := h.chartedSpace; (h.boundarySliceHomeomorph x : C) ∈ K)
-    (hx : ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ e.source)
     (u : k ⊗[ℤ] orientationModule F)
     (γ : letI := h.chartedSpace
       ↑((TopPair.ofSubset (X := TopCat.of ((f'.halfSpaceModelWithCorners hf').boundary C))
@@ -299,12 +298,14 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBound
             (finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
             (he.isNormalSliceChart_boundaryChart.finrank_eq_add
               (x := (x : (f.halfSpaceModelWithCorners hf).boundary T))
-              (by rwa [boundaryChart_source])).symm ≫
+              (he.mem_boundaryChart_source_of_prod_subset h hDK (mem_closedBall_self hr) x
+                hxK)).symm ≫
           TopPair.singularHomologyMap (TopPair.ofSubsetMap
             (𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary T)))
             (subset_compl_singleton_iff.2
               (he.coe_notMem_compl_preimage_image_productChartWithBoundary_union_empty h
-                (mem_closedBall_self hr) x hxK hx)))
+                (mem_closedBall_self hr) x hxK
+                (he.coe_coe_mem_source_of_prod_subset h hDK (mem_closedBall_self hr) x hxK))))
             (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ))))
           (baseChangeOrientationModuleLocalHomologyEquiv k F u ⊗ₜ γ)) :
     letI := hb.chartedSpace
@@ -314,8 +315,8 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBound
   let := hb.chartedSpace
   have : Nonempty ((f.halfSpaceModelWithCorners hf).boundary T) := ⟨x⟩
   have : Nonempty {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C} := ⟨x⟩
-  have hxs : (x : (f.halfSpaceModelWithCorners hf).boundary T) ∈ he.boundaryChart.source := by
-    rwa [boundaryChart_source]
+  have hxs : (x : (f.halfSpaceModelWithCorners hf).boundary T) ∈ he.boundaryChart.source :=
+    he.mem_boundaryChart_source_of_prod_subset h hDK (mem_closedBall_self hr) x hxK
   have hxT : (x : (f.halfSpaceModelWithCorners hf).boundary T) ∈
       (modelWithCornersSelf ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ))).interior
         ((f.halfSpaceModelWithCorners hf).boundary T) := by
