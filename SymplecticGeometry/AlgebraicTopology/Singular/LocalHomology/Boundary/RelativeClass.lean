@@ -189,8 +189,8 @@ theorem germ_orientationSheaf_eq_of_injective_localHomologyRestriction
   have hA : Sᶜ ∪ (𝓡∂ (n + 1)).boundary M ⊆ Sᶜ :=
     union_subset subset_rfl hSB.symm.subset_compl_right
   have hP : P ⊆ Sᶜ := hSP.symm.subset_compl_right
-  have hnot {z : M} (hz : z ∈ S) : z ∉ Sᶜ ∪ (𝓡∂ (n + 1)).boundary M := fun h ↦
-    h.elim (fun h ↦ h hz) (fun h ↦ hSB.notMem_of_mem_left hz h)
+  have hnot {z : M} (hz : z ∈ S) : z ∉ Sᶜ ∪ (𝓡∂ (n + 1)).boundary M :=
+    notMem_compl_union hz (hSB.notMem_of_mem_left hz)
   have hd : TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) hA)
       (ModuleCat.of k k) (n + 1) α =
       TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) hP)

@@ -277,7 +277,7 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBound
           (subset_compl_singleton_iff.2
             (show h.boundarySliceHomeomorph x ∉
                 (((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅ from
-              fun hx' ↦ hx'.elim (· hxK) id)))
+              notMem_compl_union hxK (notMem_empty _))))
           (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) γ =
         localHomologyMap (ModuleCat.of k k) h.boundarySliceHomeomorph.toContinuousMap
           (S := {x}) (T := {h.boundarySliceHomeomorph x})
