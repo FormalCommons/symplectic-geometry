@@ -20,6 +20,7 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Orientation
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.FundamentalChain
+import TauCeti.Algebra.Homology.Homotopy
 
 /-!
 # The chain map from the chains of a triangulated MF-set to simplicial chains, and its cylinder
@@ -119,7 +120,7 @@ in Mathlib's convention
 gives the same over any commutative ring
 (`SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy`). This homotopy is built as the
 prism homotopy `SymplecticGeometry.MFSet.intChainComplexPrismHomotopy` of the standard
-triangulation is, with `Homotopy.nullHomotopicMap'` and `ModuleCat.baseChange`.
+triangulation is, with `Homotopy.mkChainComplex` and `ModuleCat.baseChange`.
 
 ## Main definitions
 
@@ -989,6 +990,19 @@ def intChainsCylinder (n : ℕ) :
       ((τ.cell g.idx).orientationCylinderInterval ⊤).toLinearMap ∘ₗ
       ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top).toLinearMap
 
+variable (X) in
+open scoped Classical in
+/-- The cylinder map is the map out of the direct sum that sends the summand of each generator `g`
+to that of its cylinder generator, through the transport of orientations along `τ.cellIso g.idx`
+followed by `PLCell.orientationCylinderInterval ⊤`. -/
+theorem intChainsCylinder_def (n : ℕ) :
+    τ.intChainsCylinder X hτ n =
+      DirectSum.toModule ℤ (Y.Generator X n) _ fun g =>
+        (triangulationCylinder τ hτ).intChainsLof (τ.cylinderGenerator hτ g) ∘ₗ
+          ((τ.cell g.idx).orientationCylinderInterval ⊤).toLinearMap ∘ₗ
+          ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top).toLinearMap :=
+  (rfl)
+
 /-- The cylinder map on the summand of a generator `g`: the summand of its cylinder generator, on
 the orientation `w × [0, 1]`, for `w` the transport of `z` along `τ.cellIso g.idx`. -/
 @[simp]
@@ -999,7 +1013,7 @@ theorem intChainsCylinder_intChainsLof {n : ℕ} (g : Y.Generator X n)
         ((τ.cell g.idx).orientationCylinderInterval ⊤
           ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z)) := by
   classical
-  rw [intChainsCylinder, intChainsLof_def, DirectSum.toModule_lof]
+  rw [intChainsCylinder_def, intChainsLof_def, DirectSum.toModule_lof]
   -- The summand of the cylinder generator is the orientation module of `interval ⊤` only up to
   -- unfolding the cylinder MF-set, so `LinearMap.comp_apply` is applied as a term.
   exact LinearMap.comp_apply ..
@@ -1098,50 +1112,6 @@ theorem intDifferential_intChainsCylinder {n : ℕ} (x : Y.intChains X (n + 1)) 
 /-! ### The cylinder homotopy -/
 
 variable (X) in
-/-- The components of the cylinder homotopy: from degree `i` of the chains of `Y` to degree
-`j = i + 1` of the chains of the cylinder MF-set, the cylinder map times `(-1) ^ i`. -/
-private def cylinderHomotopyComponent (i j : ℕ) (hij : (ComplexShape.down ℕ).Rel j i) :
-    (Y.intChainComplex X).X i ⟶ ((triangulationCylinder τ hτ).intChainComplex X).X j :=
-  ModuleCat.ofHom ((-1 : ℤ) ^ i • τ.intChainsCylinder X hτ i) ≫
-    eqToHom (congrArg ((triangulationCylinder τ hτ).intChainComplex X).X hij)
-
-private theorem cylinderHomotopyComponent_succ (n : ℕ) :
-    τ.cylinderHomotopyComponent X hτ n (n + 1) rfl =
-      ModuleCat.ofHom ((-1 : ℤ) ^ n • τ.intChainsCylinder X hτ n) := by
-  rw [cylinderHomotopyComponent, eqToHom_refl, Category.comp_id]
-
-/-- The difference of `intChainComplexToSimplicial` followed by the pushforward along the end `1`
-and the pushforward along the end `0` is the null-homotopic map of the components
-`(-1) ^ i • P`. -/
-private theorem intChainComplexToSimplicial_comp_sub_eq_nullHomotopicMap' :
-    τ.intChainComplexToSimplicial X hτ ≫
-        intChainComplexPushforward X (triangulationCylinderι₁ τ hτ) -
-        intChainComplexPushforward X (triangulationCylinderι₀ τ hτ) =
-      Homotopy.nullHomotopicMap' (τ.cylinderHomotopyComponent X hτ) := by
-  ext n : 1
-  cases n with
-  | zero =>
-    rw [Homotopy.nullHomotopicMap'_f_of_not_rel_left (k₁ := 0 + 1) rfl (fun l h => by simp at h),
-      intChainComplex_d, HomologicalComplex.sub_f_apply, HomologicalComplex.comp_f,
-      intChainComplexToSimplicial_f, intChainComplexPushforward_f, intChainComplexPushforward_f,
-      cylinderHomotopyComponent_succ]
-    refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-    simp only [ModuleCat.hom_sub, ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.sub_apply,
-      LinearMap.comp_apply, pow_zero, one_smul, intDifferential_intChainsCylinder_zero]
-  | succ n =>
-    rw [Homotopy.nullHomotopicMap'_f (k₂ := n + 1 + 1) (k₀ := n) rfl rfl, intChainComplex_d,
-      intChainComplex_d, HomologicalComplex.sub_f_apply, HomologicalComplex.comp_f,
-      intChainComplexToSimplicial_f, intChainComplexPushforward_f, intChainComplexPushforward_f,
-      cylinderHomotopyComponent_succ, cylinderHomotopyComponent_succ]
-    refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-    simp only [ModuleCat.hom_sub, ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
-      LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.smul_apply,
-      LinearMap.map_smul, intDifferential_intChainsCylinder]
-    rw [smul_add, smul_smul, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_smul,
-      pow_succ, mul_neg_one]
-    module
-
-variable (X) in
 /-- **The cylinder homotopy over `ℤ`.** For an ordered triangulation `τ` of `Y`, the chain
 homotopy, on the chains over `ℤ` of `Y`, from `intChainComplexToSimplicial` followed by the
 pushforward along the inclusion `triangulationCylinderι₁` of the end `1` of the cylinder MF-set,
@@ -1153,8 +1123,27 @@ def intChainComplexCylinderHomotopy :
         intChainComplexPushforward X (triangulationCylinderι₁ τ hτ))
       (intChainComplexPushforward X (triangulationCylinderι₀ τ hτ)) :=
   Homotopy.equivSubZero.symm <|
-    (Homotopy.ofEq (τ.intChainComplexToSimplicial_comp_sub_eq_nullHomotopicMap' hτ)).trans
-      (Homotopy.nullHomotopy' _)
+    Homotopy.mkChainComplex _
+      (fun n => ModuleCat.ofHom ((-1 : ℤ) ^ n • τ.intChainsCylinder X hτ n))
+      (by
+        rw [intChainComplex_d, HomologicalComplex.sub_f_apply, HomologicalComplex.comp_f,
+          intChainComplexToSimplicial_f, intChainComplexPushforward_f,
+          intChainComplexPushforward_f]
+        refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+        simp only [ModuleCat.hom_sub, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
+          LinearMap.sub_apply, LinearMap.comp_apply, pow_zero, one_smul,
+          intDifferential_intChainsCylinder_zero])
+      (fun n => by
+        rw [intChainComplex_d, intChainComplex_d, HomologicalComplex.sub_f_apply,
+          HomologicalComplex.comp_f, intChainComplexToSimplicial_f, intChainComplexPushforward_f,
+          intChainComplexPushforward_f]
+        refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+        simp only [ModuleCat.hom_sub, ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
+          LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.smul_apply,
+          LinearMap.map_smul, intDifferential_intChainsCylinder]
+        rw [smul_add, smul_smul, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_smul,
+          pow_succ, mul_neg_one]
+        module)
 
 variable (X) in
 /-- The cylinder homotopy over `ℤ` from degree `n` to degree `n + 1` is `(-1) ^ n` times the
@@ -1163,10 +1152,7 @@ theorem intChainComplexCylinderHomotopy_hom (n : ℕ) :
     (τ.intChainComplexCylinderHomotopy X hτ).hom n (n + 1) =
       ModuleCat.ofHom ((-1 : ℤ) ^ n • τ.intChainsCylinder X hτ n) := by
   simp only [intChainComplexCylinderHomotopy, Homotopy.equivSubZero, Equiv.coe_fn_symm_mk,
-    Homotopy.trans_hom, Homotopy.ofEq_hom, Pi.zero_apply, zero_add]
-  rw [Homotopy.nullHomotopy'_hom,
-    dite_eq_left (show (ComplexShape.down ℕ).Rel (n + 1) n from rfl),
-    cylinderHomotopyComponent_succ]
+    Homotopy.mkChainComplex_hom_succ]
 
 /-- The cylinder homotopy over `ℤ` on the summand of a generator `g` of degree `n`: `(-1) ^ n`
 times the summand of the cylinder generator of `g`, on the orientation `w × [0, 1]`, for `w` the
@@ -1192,25 +1178,27 @@ the pushforward along `triangulationCylinderι₁` to the pushforward along
 `ModuleCat.baseChange`. -/
 def chainsCylinderHomotopy :
     Homotopy (τ.chainsToSimplicial X R hτ ≫ chainsPushforward X R (triangulationCylinderι₁ τ hτ))
-      (chainsPushforward X R (triangulationCylinderι₀ τ hτ)) :=
-  -- The chains over `R` and the maps between them are the images of those over `ℤ` under the
-  -- base change, by definition, so the composite is matched with `Functor.map_comp`.
-  (Homotopy.ofEq (Functor.map_comp _ _ _).symm).trans
-    ((ModuleCat.baseChange ℤ R).mapHomotopy (τ.intChainComplexCylinderHomotopy X hτ))
+      (chainsPushforward X R (triangulationCylinderι₀ τ hτ)) where
+  hom i j :=
+    ((ModuleCat.baseChange ℤ R).mapHomotopy (τ.intChainComplexCylinderHomotopy X hτ)).hom i j
+  zero i j hij :=
+    ((ModuleCat.baseChange ℤ R).mapHomotopy (τ.intChainComplexCylinderHomotopy X hτ)).zero i j hij
+  comm i :=
+    -- The chains over `R` and the maps between them are the images of those over `ℤ` under the
+    -- base change, by definition, so the composite is matched with `Functor.map_comp`.
+    Eq.trans (by
+        rw [HomologicalComplex.comp_f]
+        exact ((ModuleCat.baseChange ℤ R).map_comp _ _).symm)
+      (((ModuleCat.baseChange ℤ R).mapHomotopy (τ.intChainComplexCylinderHomotopy X hτ)).comm i)
 
 variable (X) in
 /-- The cylinder homotopy over `R` is, in each pair of degrees, the base change of the cylinder
 homotopy over `ℤ`. -/
+@[simp]
 theorem chainsCylinderHomotopy_hom (i j : ℕ) :
     (τ.chainsCylinderHomotopy X R hτ).hom i j =
-      ModuleCat.ofHom (((τ.intChainComplexCylinderHomotopy X hτ).hom i j).hom.baseChange R) := by
-  rw [← ModuleCat.baseChange_map_ofHom, ModuleCat.ofHom_hom]
-  -- The homotopy is the sum of the zero homotopy `Homotopy.ofEq` and the image of the homotopy
-  -- over `ℤ`, whose component is `(ModuleCat.baseChange ℤ R).map` of the one over `ℤ`
-  -- (`Functor.mapHomotopy_hom`). The composite in its type is matched with that of the chains
-  -- over `R` only by unfolding, so `Homotopy.trans_hom` does not rewrite it, and the sum is
-  -- closed as a term.
-  exact zero_add _
+      ModuleCat.ofHom (((τ.intChainComplexCylinderHomotopy X hτ).hom i j).hom.baseChange R) :=
+  (rfl)
 
 /-- The cylinder homotopy over `R` from degree `n` to degree `n + 1` on an element `x` is the
 base change of `(-1) ^ n` times the cylinder map at `x`. -/
