@@ -17,8 +17,8 @@ For a cell `X` and a face `σ` of its triangulating complex, the face of `X.cyli
 (`SymplecticGeometry.PLCell.cylinderFaceAtOneIso`), and the increasing identification
 `SymplecticGeometry.PLCell.stdSimplexIsoSimplex` reads that as the standard simplex
 `PLCell.simplex n`, for `σ` with `n + 1` vertices. This file shows that the composite
-`cylinderFaceAtOneIso σ ≫ stdSimplexIsoSimplex h` is compatible with the faces around it, as
-`SymplecticGeometry.PLCell.cylinderFaceAtOneSimplexIso` is for the standard simplex:
+`cylinderFaceAtOneIso σ ≫ stdSimplexIsoSimplex h` is compatible with the faces around it; for the
+standard simplex, the composite is `SymplecticGeometry.PLCell.cylinderFaceAtOneSimplexIso`:
 
 * its map of strata sends `τ × {1}` to a set of as many vertices as `τ`;
 * at a stratum `τ × {1}` of the face, its face followed by `PLCell.simplexFaceIso` is

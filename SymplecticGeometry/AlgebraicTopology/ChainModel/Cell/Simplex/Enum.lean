@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 
 /-!
 # The increasing identification of a standard simplex with `PLCell.simplex n`
@@ -17,23 +17,19 @@ enumeration `SymplecticGeometry.PLCell.stdSimplexEnum h : ULift (Fin (n + 1)) �
 (`SymplecticGeometry.PLCell.stdSimplexIsoSimplex h`): a point goes to the point with the same
 weights, listed in the increasing order of `κ`.
 
-These identifications are compatible with faces: the face at `V` of `stdSimplexIsoSimplex h`,
-followed by `PLCell.simplexFaceIso` at the image of `V` (and the isomorphism `eqToHom` between
-standard simplices of equal dimensions), is `PLCell.stdSimplexFaceIso V` followed by the
-increasing identification for `V`
-(`SymplecticGeometry.PLCell.stdSimplexIsoSimplex_face_comp_simplexFaceIso`). They are also
-compatible with strictly increasing bijections `e : κ ≃ κ'`: `stdSimplexCongr e` followed by the
-identification for `κ'` is the identification for `κ`
-(`SymplecticGeometry.PLCell.stdSimplexCongr_comp_stdSimplexIsoSimplex`). Both follow from the
-formula for the weights and the uniqueness of increasing enumerations
-(`SymplecticGeometry.PLCell.stdSimplexEnum_unique`), as for
-`SymplecticGeometry.PLCell.simplexFaceIso_face_comp_simplexFaceIso`, whose proof the first
-follows.
+For a finite set `s` of a linearly ordered type, the increasing enumeration of `s`, seen as a
+type, is Mathlib's `Finset.orderEmbOfFin`
+(`SymplecticGeometry.PLCell.coe_stdSimplexEnum_apply`). The identifications are compatible with
+strictly increasing bijections `e : κ ≃ κ'`: `stdSimplexCongr e` followed by the identification
+for `κ'` is the identification for `κ`
+(`SymplecticGeometry.PLCell.stdSimplexCongr_comp_stdSimplexIsoSimplex`), by the uniqueness of
+increasing enumerations (`SymplecticGeometry.PLCell.stdSimplexEnum_unique`).
 
-The face of the cylinder on a cell at `σ × {1}` is the standard simplex on `σ`
-(`SymplecticGeometry.PLCell.cylinderFaceAtOneIso`); the identifications here read it as a
-standard simplex of dimension `σ.card - 1`, as the standard simplices with their faces form an
-MF-set [Pardon2016, §8.7].
+The identifications of the faces of `PLCell.simplex n` with standard simplices,
+`SymplecticGeometry.PLCell.simplexFaceIso`, and of the faces of the cylinder on a cell at
+`σ × {1}`, `SymplecticGeometry.PLCell.cylinderFaceAtOneSimplexIso`, are built on
+`stdSimplexIsoSimplex`, as the standard simplices with their faces form an MF-set
+[Pardon2016, §8.7].
 
 ## Main definitions
 
@@ -45,8 +41,8 @@ MF-set [Pardon2016, §8.7].
 
 * `SymplecticGeometry.PLCell.weights_stdSimplexIsoSimplex_apply`: the weights of the image of a
   point are its weights, listed in the order of `κ`.
-* `SymplecticGeometry.PLCell.stdSimplexIsoSimplex_face_comp_simplexFaceIso`: compatibility with
-  faces.
+* `SymplecticGeometry.PLCell.coe_stdSimplexEnum_apply`: the increasing enumeration of a finite
+  set is `Finset.orderEmbOfFin`.
 * `SymplecticGeometry.PLCell.stdSimplexCongr_comp_stdSimplexIsoSimplex`: compatibility with
   strictly increasing bijections of vertices.
 
@@ -91,6 +87,17 @@ theorem stdSimplexEnum_unique (h : Fintype.card κ = n + 1) {f : ULift.{u} (Fin 
     ((Fintype.bijective_iff_injective_and_card f).mpr
       ⟨hf.injective, by rw [Fintype.card_ulift, Fintype.card_fin, h]⟩).surjective
   exact congrArg DFunLike.coe (Subsingleton.elim (hf.orderIsoOfSurjective f hs) (stdSimplexEnum h))
+
+/-- The increasing enumeration of a finite set `s` of `n + 1` elements of a linearly ordered type,
+seen as a type, is Mathlib's `Finset.orderEmbOfFin`. -/
+theorem coe_stdSimplexEnum_apply {α : Type u} [LinearOrder α] {s : Finset α}
+    (h : Fintype.card s = n + 1) (i : ULift.{u} (Fin (n + 1))) :
+    (stdSimplexEnum h i : α) = s.orderEmbOfFin ((Fintype.card_coe s).symm.trans h) i.down := by
+  have := stdSimplexEnum_unique h
+    (f := fun j => ⟨s.orderEmbOfFin ((Fintype.card_coe s).symm.trans h) j.down,
+      Finset.orderEmbOfFin_mem _ _ _⟩)
+    fun _ _ hij => (s.orderEmbOfFin _).strictMono (ULift.down_lt.mpr hij)
+  exact (congrArg Subtype.val (congrFun this i)).symm
 
 variable [Nonempty κ]
 
@@ -139,49 +146,24 @@ theorem card_coe_stdSimplexIsoSimplex_idxIso_apply (h : Fintype.card κ = n + 1)
     (V : (stdSimplex κ).Idx) : ((stdSimplexIsoSimplex h).idxIso V).val.card = V.val.card := by
   rw [coe_stdSimplexIsoSimplex_idxIso_apply, Finset.card_map]
 
-/-- The increasing enumeration of the image `U` of a stratum `V` of the standard simplex on `κ`
-under the increasing identification, followed by the increasing enumeration of `κ`, is the
-increasing enumeration of `V`, read through the cast of vertices along `U.card = V.card`. -/
-theorem stdSimplexEnum_simplexEnum_of_stdSimplexIsoSimplex_idxIso_eq
-    (h : Fintype.card κ = n + 1) (V : (stdSimplex κ).Idx) {U : (simplex.{u} n).Idx}
-    (hU : (stdSimplexIsoSimplex h).idxIso V = U) (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
-    stdSimplexEnum h (simplexEnum U
-        ⟨Fin.cast (by rw [← hU, card_coe_stdSimplexIsoSimplex_idxIso_apply]) i.down⟩) =
-      (stdSimplexEnum (stdSimplex_idx_card_eq V) i : κ) := by
-  -- Both sides are strictly increasing in `i` with values in `V`, so both are the increasing
-  -- enumeration of `V`.
-  have hmem : ∀ u : ULift.{u} (Fin (n + 1)), u ∈ U.val → stdSimplexEnum h u ∈ V.val := by
-    intro u hu
-    rw [← hU, coe_stdSimplexIsoSimplex_idxIso_apply] at hu
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hu
-    simpa using hj
-  have hcU : V.val.card - 1 + 1 = U.val.card - 1 + 1 := by
-    rw [← hU, card_coe_stdSimplexIsoSimplex_idxIso_apply]
-  have := stdSimplexEnum_unique (stdSimplex_idx_card_eq V)
-    (f := fun j => ⟨stdSimplexEnum h (simplexEnum U ⟨Fin.cast hcU j.down⟩),
-      hmem _ (simplexEnum_mem U _)⟩)
-    fun _ _ hij => (stdSimplexEnum h).strictMono ((simplexEnum U).strictMono
-      (ULift.up_lt.mpr (Fin.cast_strictMono hcU hij)))
-  exact congrArg Subtype.val (congrFun this i)
+/-- The inverse of the increasing identification of the standard simplex on `κ` with the standard
+`n`-simplex pushes the weights of a point forward along the increasing enumeration of `κ`. -/
+@[simp]
+theorem coe_inv_stdSimplexIsoSimplex_apply (h : Fintype.card κ = n + 1) (y : simplex.{u} n) :
+    (inv (stdSimplexIsoSimplex h) y : Convexity.StdSimplex ℝ κ) =
+      Convexity.StdSimplex.map (stdSimplexEnum h) y := by
+  rw [stdSimplexIsoSimplex_def, inv_stdSimplexCongr, coe_stdSimplexCongr, OrderIso.toEquiv_symm,
+    Equiv.symm_symm, OrderIso.coe_toEquiv]
 
-/-- The increasing identifications are compatible with faces: the face at `V` of the increasing
-identification of the standard simplex on `κ` with the standard `n`-simplex, followed by
-`simplexFaceIso` at the image of `V` (and the isomorphism `eqToHom` between standard simplices of
-equal dimensions), is `stdSimplexFaceIso V` followed by the increasing identification of the
-standard simplex on `V` with the standard simplex of dimension `V.card - 1`. -/
-theorem stdSimplexIsoSimplex_face_comp_simplexFaceIso (h : Fintype.card κ = n + 1)
-    (V : (stdSimplex κ).Idx) :
-    (stdSimplexIsoSimplex h).face V ≫ simplexFaceIso n ((stdSimplexIsoSimplex h).idxIso V) ≫
-      eqToHom (congrArg simplex
-        (congrArg (· - 1) (card_coe_stdSimplexIsoSimplex_idxIso_apply h V))) =
-      stdSimplexFaceIso V ≫ stdSimplexIsoSimplex (stdSimplex_idx_card_eq V) := by
-  refine ConcreteCategory.hom_ext _ _ fun x => ?_
-  refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
-  rw [comp_apply, comp_apply, weights_eqToHom_simplex_apply
-      (congrArg (· - 1) (card_coe_stdSimplexIsoSimplex_idxIso_apply h V)),
-    weights_simplexFaceIso_apply, Iso.face_apply_coe, weights_stdSimplexIsoSimplex_apply,
-    comp_apply, weights_stdSimplexIsoSimplex_apply, weights_stdSimplexFaceIso_apply,
-    stdSimplexEnum_simplexEnum_of_stdSimplexIsoSimplex_idxIso_eq h V rfl]
+/-- The inverse of the map of indices of the increasing identification sends a nonempty set of
+vertices of the standard `n`-simplex to its image under the increasing enumeration of `κ`. -/
+@[simp]
+theorem coe_stdSimplexIsoSimplex_idxIso_symm_apply (h : Fintype.card κ = n + 1)
+    (U : (simplex.{u} n).Idx) :
+    ((stdSimplexIsoSimplex h).idxIso.symm U).val =
+      U.val.map (stdSimplexEnum h).toEquiv.toEmbedding := by
+  rw [← inv_idxIso, stdSimplexIsoSimplex_def, inv_stdSimplexCongr,
+    coe_coe_stdSimplexCongr_idxIso_apply, OrderIso.toEquiv_symm, Equiv.symm_symm]
 
 /-- The increasing identifications are compatible with strictly increasing bijections of
 vertices: for `e : κ ≃ κ'` strictly increasing, the isomorphism of standard simplices along `e`,

@@ -9,7 +9,6 @@ public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.St
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChainComplex
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
 /-!
 # Ordered simplicial chains as functions on finite sets
@@ -42,9 +41,10 @@ finite sets, where no complex and no dimension is fixed.
 * `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_boundary`: with integer coefficients, it
   carries the boundary `TauCeti.OrderedSimplicialChain.boundary` to
   `TauCeti.IntervalDiagram.flagFaceSum`.
-* `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_map_of_strictMonoOn`: for a simplicial map that
-  is strictly increasing on every face, it carries the chain map to `Finsupp.mapDomain` of the
-  image of finite sets under the vertex map.
+* `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_map_of_forall_mem_support_strictMonoOn`,
+  `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_map_of_strictMonoOn`: for a simplicial map that
+  is strictly increasing on every cell in the support of a chain, or on every face, it carries the
+  chain map to `Finsupp.mapDomain` of the image of finite sets under the vertex map.
 * `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_map_inclusion`: in particular, the inclusion
   into a larger complex does not change the function of a chain.
 * `PreAbstractSimplicialComplex.mem_and_card_of_mem_support_toFinsetFinsupp`: for a pre-complex
@@ -218,6 +218,22 @@ theorem mem_and_card_of_mem_support_flagFaceSum {k : ℕ} (x : OrderedSimplicial
     rw [← toFinsetFinsupp_boundary] at hρ
     exact mem_range_toFinsetFinsupp_iff.1 (LinearMap.mem_range_self _ _) ρ hρ
 
+/-- For a simplicial map `f` that is strictly increasing on every cell in the support of a chain
+`z`, the function on finite sets of the image of `z` is that of `z` pushed forward along
+`Finset.image f`. -/
+theorem toFinsetFinsupp_map_of_forall_mem_support_strictMonoOn {κ : Type*} [LinearOrder κ]
+    {L : AbstractSimplicialComplex κ} {R : Type*} [Ring R]
+    (f : PreAbstractSimplicialComplex.SimplicialMap
+      K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex)
+    {n : ℕ} (z : OrderedSimplicialChain K R n)
+    (hf : ∀ c ∈ z.support, StrictMonoOn f (↑c.val.val : Set ι)) :
+    toFinsetFinsupp R n (map R f n z) =
+      Finsupp.mapDomain (Finset.image f) (toFinsetFinsupp R n z) := by
+  rw [← z.sum_single, Finsupp.sum, map_sum, map_sum, map_sum, Finsupp.mapDomain_finsetSum]
+  refine Finset.sum_congr rfl fun c hc ↦ ?_
+  rw [map_single_of_strictMonoOn f c (hf c hc), toFinsetFinsupp_single, toFinsetFinsupp_single,
+    Finsupp.mapDomain_single, RealizationCell.val_val_map]
+
 /-- For a simplicial map `f` that is strictly increasing on every face, the function on finite
 sets of the image of a chain is that of the chain pushed forward along `Finset.image f`: each
 coefficient moves to the image of its vertex set. -/
@@ -227,12 +243,8 @@ theorem toFinsetFinsupp_map_of_strictMonoOn {κ : Type*} [LinearOrder κ]
       K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex)
     (hf : ∀ σ ∈ K, StrictMonoOn f (↑σ : Set ι)) {n : ℕ} (z : OrderedSimplicialChain K R n) :
     toFinsetFinsupp R n (map R f n z) =
-      Finsupp.mapDomain (Finset.image f) (toFinsetFinsupp R n z) := by
-  simp only [map_eq_lmapDomain_of_strictMonoOn R f hf, toFinsetFinsupp_def,
-    Finsupp.lmapDomain_apply, ← Finsupp.mapDomain_comp]
-  congr 1
-  funext c
-  exact RealizationCell.val_val_map c f _
+      Finsupp.mapDomain (Finset.image f) (toFinsetFinsupp R n z) :=
+  toFinsetFinsupp_map_of_forall_mem_support_strictMonoOn f z fun c _ ↦ hf _ c.val.property
 
 /-- The inclusion of `K` into a larger complex `L` does not change the function on finite sets of
 a chain. -/
