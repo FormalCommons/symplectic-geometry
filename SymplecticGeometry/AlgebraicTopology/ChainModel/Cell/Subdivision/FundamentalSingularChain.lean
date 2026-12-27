@@ -28,7 +28,8 @@ fundamental singular chain of `z` in `X`
 Both sides are sums over the cells `c` of the fundamental chain of `z` and the permutations `π`.
 The fundamental chain of `s` in the subdivision gives the cell of the flag `(c, π)`
 (`PLCell.flagCell`) the coefficient `sign π` times that of `c`
-(`PLCell.toFinsetFinsupp_subdivision_fundamentalChain_orientationEquiv`); the affine singular
+(`PLCell.toFinsetFinsupp_subdivision_fundamentalChain_orientationEquiv`, written as an ordered
+chain in `PLCell.cast_subdivision_fundamentalChain_orientationEquiv`); the affine singular
 simplex of that cell, read in `X`, is the singular simplex of `c` composed with the affine simplex
 of `TauCeti.BarycentricSubdivision.vertex π` (`PLCell.toSSet_map_affineSingularSimplex_flagCell`);
 and Tau Ceti's subdivision gives exactly that simplex the coefficient `sign π`
@@ -52,6 +53,9 @@ is, by definition, the chain complex `(TopCat.toSSet.obj X).chainComplex` with c
 
 * `SymplecticGeometry.PLCell.fundamentalSingularChain_subdivision`: the fundamental singular chain
   of a subdivided cell, read in the cell, is `TauCeti.singularSubdivisionX` of the cell's.
+* `SymplecticGeometry.PLCell.singularSubdivisionX_chainComplexMap_affineSingularChainLinearMap`:
+  for any ordered chain `y` of a cell, `TauCeti.singularSubdivisionX` of its affine singular chain
+  is the affine singular chain of the flag-wise signed chain of `X.subdivision` built from `y`.
 * `SymplecticGeometry.PLCell.fundamentalSingularChain_subdivision_simplex`: the fundamental
   singular chain of the subdivided standard simplex, read in the topological simplex, is
   `TauCeti.singularSubdivisionX` of the identity simplex.
@@ -157,14 +161,15 @@ theorem fundamentalSingularChain_subdivision_simplex (n : ℕ) :
   exact chainComplexMap_affineSingularChainLinearMap _
     ((toFinsetFinsupp_cast h _).trans (toFinsetFinsupp_subdivision_fundamentalChain n))
 
-
 /-! ### Every cell -/
 
-/-- The computation behind `fundamentalSingularChain_subdivision`, for any ordered chain `y` of
-the triangulating complex of `X`: Tau Ceti's subdivision of the singular chain of `y` in `X` is
-the singular chain in `X` of the chain of `X.subdivision` that gives the cell of each flag
-`(c, π)` the coefficient `sign π` times that of `c` in `y`. -/
-private theorem singularSubdivisionX_chainComplexMap_affineSingularChainLinearMap (X : PLCell.{u})
+/-- **Tau Ceti's barycentric subdivision of an affine singular chain.** Let `y` be an ordered
+`d`-chain of the triangulating complex of a cell `X`. Tau Ceti's subdivision
+`TauCeti.singularSubdivisionX` of the affine singular chain of `y` in `X` is the affine singular
+chain, pushed to `X` along the triangulation of `X.subdivision` and the inverse of
+`subdivisionIso`, of the chain of `X.subdivision` that gives the cell of each flag `(c, π)`
+(`PLCell.flagCell`) the coefficient `sign π` times that of `c` in `y`. -/
+theorem singularSubdivisionX_chainComplexMap_affineSingularChainLinearMap (X : PLCell.{u})
     {d : ℕ} (y : OrderedSimplicialChain X.triangulation.K ℤ d) :
     ((SSet.chainComplexMap (TopCat.toSSet.map
         (TopCat.ofHom X.subdivision.triangulation.e.toContinuousMap ≫ TopCat.ofHom
@@ -203,35 +208,6 @@ private theorem singularSubdivisionX_chainComplexMap_affineSingularChainLinearMa
       RealizationCell.toSSetObjEquiv_affineSingularSimplex, ConcreteCategory.hom_ofHom,
       Units.smul_def, ModuleCat.hom_zsmul, LinearMap.smul_apply, ← map_zsmul, ← map_zsmul,
       smul_eq_mul]
-
-/-- The fundamental chain of a stratum `s` of `X.subdivision`, at an orientation `z` of `s` carried
-along `subdivisionIso` and moved to the degree `X.dim s`, gives the cell of each flag `(c, π)` of a
-cell `c` of the fundamental chain of `z` the coefficient `sign π` times that of `c`. -/
-private theorem cast_subdivision_fundamentalChain_orientationEquiv (X : PLCell.{u}) (s : X.Idx)
-    (z : X.orientation s) :
-    LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.subdivision.triangulation.K ℤ)
-      (subdivision_dim X s) (X.subdivision.fundamentalChain s
-        (X.subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ s) z)) =
-      (X.fundamentalChain s z).sum fun c a => ∑ π : Equiv.Perm (Fin (X.dim s + 1)),
-        Finsupp.single (flagCell c.val.property c.property π) (Equiv.Perm.sign π * a) := by
-  classical
-  refine toFinsetFinsupp_injective ?_
-  rw [toFinsetFinsupp_cast, toFinsetFinsupp_subdivision_fundamentalChain_orientationEquiv,
-    map_finsuppSum, Finsupp.sum]
-  simp only [map_sum, toFinsetFinsupp_single, flagCell_val]
-  -- The faces in the support of `z` are the vertex sets of the cells in the support of its
-  -- fundamental chain.
-  refine Finset.sum_bij' (fun σ _ => ⟨⟨σ.val, X.subcomplex_le s
-      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ.property).1⟩,
-      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ.property).2⟩)
-    (fun c hc => ⟨c.val.val, ?_⟩) (fun σ _ => ?_) (fun c _ => Finset.mem_attach _ _)
-    (fun σ _ => rfl) (fun c _ => rfl) (fun σ _ => ?_)
-  · rwa [Finsupp.mem_support_iff, ← toFinsetFinsupp_apply_val, toFinsetFinsupp_fundamentalChain,
-      ← Finsupp.mem_support_iff] at hc
-  · rw [Finsupp.mem_support_iff, ← toFinsetFinsupp_apply_val, toFinsetFinsupp_fundamentalChain,
-      ← Finsupp.mem_support_iff]
-    exact σ.property
-  · rw [← toFinsetFinsupp_apply_val, toFinsetFinsupp_fundamentalChain]
 
 /-- **The fundamental singular chain of a subdivided cell is Tau Ceti's barycentric subdivision
 of the cell's.** For a stratum `s` of a cell `X` and an orientation `z` of `s`, the fundamental

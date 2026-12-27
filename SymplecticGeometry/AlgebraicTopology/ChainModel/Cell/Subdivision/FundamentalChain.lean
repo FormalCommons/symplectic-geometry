@@ -58,7 +58,11 @@ chain.
   `SymplecticGeometry.PLCell.toFinsetFinsupp_subdivision_fundamentalChain_orientationEquiv`: the
   coefficient at the flag simplex of `(σ, π)` of the fundamental chain of `s` in `X.subdivision`,
   at `z` carried along `subdivisionIso`, is `sign π` times the coefficient of `σ` in `z`, and that
-  chain is the sum of these terms.
+  chain is the sum of these terms;
+  `SymplecticGeometry.PLCell.cast_subdivision_fundamentalChain_orientationEquiv` writes that chain,
+  moved to the degree `X.dim s`, as an ordered chain: the sum over the cells `c` of the
+  fundamental chain of `z` and the permutations `π` of `sign π` times the coefficient of `c`
+  at the cell of the flag `(c, π)`.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_subdivisionRetriangulation_fundamentalChain` and
   `SymplecticGeometry.PLCell.toFinsetFinsupp_subdivision_fundamentalChain`: for the top stratum of
   the standard simplex and its standard orientation, both chains are
@@ -249,6 +253,36 @@ theorem toFinsetFinsupp_subdivision_fundamentalChain_orientationEquiv (X : PLCel
     · rw [subdivision_fundamentalChain_orientationEquiv]
       exact OrderedTriangulation.Retriangulation.toFinsetFinsupp_fundamentalChain_apply_of_notMem
         _ s z h1
+
+/-- **The fundamental chain of a subdivided stratum, as an ordered chain.** The fundamental chain
+of a stratum `s` of `X.subdivision`, at an orientation `z` of `s` carried along `subdivisionIso`
+and moved to the degree `X.dim s`, gives the cell of each flag `(c, π)` of a
+cell `c` of the fundamental chain of `z` the coefficient `sign π` times that of `c`. -/
+theorem cast_subdivision_fundamentalChain_orientationEquiv (X : PLCell.{u}) (s : X.Idx)
+    (z : X.orientation s) :
+    LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.subdivision.triangulation.K ℤ)
+      (subdivision_dim X s) (X.subdivision.fundamentalChain s
+        (X.subdivisionIso.orientationEquiv (subdivisionIso_idxIso_apply _ s) z)) =
+      (X.fundamentalChain s z).sum fun c a => ∑ π : Equiv.Perm (Fin (X.dim s + 1)),
+        Finsupp.single (flagCell c.val.property c.property π) (Equiv.Perm.sign π * a) := by
+  classical
+  refine toFinsetFinsupp_injective ?_
+  rw [toFinsetFinsupp_cast, toFinsetFinsupp_subdivision_fundamentalChain_orientationEquiv,
+    map_finsuppSum, Finsupp.sum]
+  simp only [map_sum, toFinsetFinsupp_single, flagCell_val]
+  -- The faces in the support of `z` are the vertex sets of the cells in the support of its
+  -- fundamental chain.
+  refine Finset.sum_bij' (fun σ _ => ⟨⟨σ.val, X.subcomplex_le s
+      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ.property).1⟩,
+      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z σ.property).2⟩)
+    (fun c hc => ⟨c.val.val, ?_⟩) (fun σ _ => ?_) (fun c _ => Finset.mem_attach _ _)
+    (fun σ _ => rfl) (fun c _ => rfl) (fun σ _ => ?_)
+  · rwa [Finsupp.mem_support_iff, ← toFinsetFinsupp_apply_val, toFinsetFinsupp_fundamentalChain,
+      ← Finsupp.mem_support_iff] at hc
+  · rw [Finsupp.mem_support_iff, ← toFinsetFinsupp_apply_val, toFinsetFinsupp_fundamentalChain,
+      ← Finsupp.mem_support_iff]
+    exact σ.property
+  · rw [← toFinsetFinsupp_apply_val, toFinsetFinsupp_fundamentalChain]
 
 end Flag
 
