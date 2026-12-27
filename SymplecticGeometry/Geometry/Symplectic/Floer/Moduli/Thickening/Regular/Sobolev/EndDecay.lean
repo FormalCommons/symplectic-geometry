@@ -165,7 +165,7 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop
     (H := -σ.vertexH (x.orbit i.succ).1) hω
     (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
     (σ.compatible_vertexJ _)
-    (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (x.contMDiff_cylinder i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2
     (x.tendsto_cylinderMap_atTop_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) t₀
 
@@ -191,7 +191,7 @@ theorem exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atBot
     (H := -σ.vertexH (x.orbit i.castSucc).1) hω
     (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
     (σ.compatible_vertexJ _)
-    (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (x.contMDiff_cylinder i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2
     (x.tendsto_cylinderMap_atBot_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) t₀
 
@@ -212,7 +212,7 @@ theorem exists_loopChart_cylinderMap_atTop (hF : Module.finrank ℝ F = Module.f
     (H := -σ.vertexH (x.orbit i.succ).1) hω
     (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
     (σ.compatible_vertexJ _)
-    (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (x.contMDiff_cylinder i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2
     (x.tendsto_cylinderMap_atTop_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hF
 
@@ -231,7 +231,7 @@ theorem exists_loopChart_cylinderMap_atBot (hF : Module.finrank ℝ F = Module.f
     (H := -σ.vertexH (x.orbit i.castSucc).1) hω
     (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
     (σ.compatible_vertexJ _)
-    (x.contMDiff_cylinderMap i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (x.contMDiff_cylinder i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2
     (x.tendsto_cylinderMap_atBot_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hF
 

@@ -26,7 +26,9 @@ of pairs `(Y, S) ⟶ (A, B)`. A continuous map `f : X ⟶ Y` that sends `A` into
   the inner pair into the total pair, and
   `TauCeti.TopTriple.ofSubsetMap_comp_ofSubsetInnerPairMap` and
   `TauCeti.TopTriple.ofSubsetInnerPairMap_comp_innerPair_map_ofSubsetMap`, its composites with a
-  map of pairs before it and with a map of inner pairs after it.
+  map of pairs before it and with a map of inner pairs after it, and
+  `TauCeti.TopTriple.ofSubsetInnerPairMap_comp_ofSubsetPreimageValIso_inv`, which reads it in the
+  pair of the space `A` and the preimage of `B`.
 * `TauCeti.TopTriple.ofSubsetMap`: the map of triples `(X, A, B) ⟶ (Y, A', B')` given by a
   continuous map `X ⟶ Y`, with `TauCeti.TopTriple.homFst_ofSubsetMap`,
   `TauCeti.TopTriple.homSnd_ofSubsetMap_apply` and `TauCeti.TopTriple.homThd_ofSubsetMap_apply`,
@@ -99,6 +101,28 @@ lemma ofSubsetMap_comp_ofSubsetInnerPairMap {Z : TopCat.{u}} {T : Set Z} (k : Z 
     apply Subtype.ext
     rw [TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst, TopCat.comp_app,
       ofSubsetInnerPairMap_fst_apply, ofSubsetInnerPairMap_fst_apply, TopCat.comp_app]
+
+/-- Followed by the inverse of `TopPair.ofSubsetPreimageValIso h`, which reads the inner pair
+`(A, B)` as the pair of the space `A` and the preimage of `B`, the map
+`TopTriple.ofSubsetInnerPairMap h g hA hB` is the map of pairs from `(Y, S)` to that pair given by
+`g` with its values in `A`. -/
+@[reassoc]
+lemma ofSubsetInnerPairMap_comp_ofSubsetPreimageValIso_inv (g : Y ⟶ X) (hA : ∀ y, g y ∈ A)
+    (hB : Set.MapsTo g S B) :
+    ofSubsetInnerPairMap h g hA hB ≫ (TopPair.ofSubsetPreimageValIso h).inv =
+      TopPair.ofSubsetMap (TopCat.ofHom ⟨Set.codRestrict g A hA, g.hom.continuous.codRestrict hA⟩)
+        (fun _ hy ↦ hB hy) :=
+  TopPair.hom_ext_of_fst _ <| by
+    ext y
+    apply Subtype.ext
+    rw [TopPair.Hom.fst_comp, TopCat.comp_app, TopPair.ofSubsetPreimageValIso_inv_fst_apply]
+    -- Term-mode steps, not `rw`: the proofs that the maps take values in `A` and in the
+    -- subspaces are typed only up to unfolding the maps, so the evaluation lemmas do not match by
+    -- `rw`. The last step is `Set.val_codRestrict_apply`, through `TopCat.ofHom`.
+    refine (ofSubsetInnerPairMap_fst_apply h g hA hB y).trans ?_
+    exact (congrArg Subtype.val (TopPair.ofSubsetMap_fst_apply
+      (TopCat.ofHom ⟨Set.codRestrict g A hA, g.hom.continuous.codRestrict hA⟩) (fun _ hy ↦ hB hy)
+      y)).symm
 
 section OfSubsetMap
 
