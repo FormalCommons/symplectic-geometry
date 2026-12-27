@@ -1316,7 +1316,7 @@ in *The comparison with weighted Sobolev spaces*, below.
   `floerWeightedSobolevOperator`,
   `isFredholm_floerWeightedSobolevOperator_of_cylindrical_of_compatible`,
   `Sobolev/Regularity.lean`, `ExponentialDecay/`), so this comparison,
-  `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`, is in
+  `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`, is in
   `Regular/Sobolev/` and gets a design issue of its own, as `Sobolev/`
   did for stable maps. The atlas does not need it, but the covering
   axiom of *Hamiltonian Floer cohomology* does (its obstruction spaces
@@ -1386,7 +1386,7 @@ Issues of the regular locus, in build order:
 #### The comparison with weighted Sobolev spaces (`Thickening/Regular/Sobolev/`)
 
 This subsection is the design that issue 9 above asked for. It plans
-`Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`: a class
+`Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`: a class
 is in `regLocus` exactly when its automorphism group is trivial and, for
 some family of unfoldings `w`, a continuous linear map `x.sobolevL …`
 between weighted Sobolev spaces is onto. The form is that of
@@ -1764,7 +1764,7 @@ solutions of the linear equation.
   library's `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add`.
 - `Regularity.lean`: `x.isRegularAt_iff_surjective_sobolevL` for an
   admissible weight and `2 < p < ∞`, and
-  `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`, from
+  `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`, from
   it and `mk_mem_regLocus_iff`. If `sobolevL` is onto, a weighted
   preimage of smooth targets of compact support is smooth
   (`contDiff_add_continuousValue_of_ae_eq_zero` on the cylinders, the

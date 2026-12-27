@@ -48,7 +48,14 @@ a nonzero scalar `c f • 1` at their node `f`, the transition matrices compose 
 to a nonzero scalar (`TreeCurve.exists_transitionMatrix_mul_transitionMatrix`): rescaling the
 matrices of the branches `(f, true)` by `(c f)⁻¹` makes them invertible matrices inverse on
 reversed branches, to which Tau Ceti's
-`TauCeti.SerreGraph.SpanningTree.weight_path_mul_weight_path` applies. The
+`TauCeti.SerreGraph.SpanningTree.weight_path_mul_weight_path` applies. It is enough that this
+holds for the branches crossed by the path from `u` to `v`, with a nonzero scalar for each, for
+the transition matrices from `u` to `v` and back to multiply to a nonzero scalar
+(`TreeCurve.exists_transitionMatrix_mul_transitionMatrix_rev_of_crosses`, by induction along the
+path), and for the transition matrix from `u` to `v` times that from `v` to any `w` to be a
+nonzero multiple of that from `u` to `w`
+(`TreeCurve.exists_transitionMatrix_mul_transitionMatrix_of_crosses`, splitting the three at the
+median of `u`, `v` and `w`, `TauCeti.SerreGraph.IsTree.existsUnique_isBetween`). The
 vectors of one mark on two components then differ by the transition matrix between them, up to a
 nonzero scalar (`TreeCurve.exists_markVector_eq_smul_mulVec`). When instead every branch matrix
 has rank one, sending `u` to a nonzero multiple of `[u, y b] • y a`, for homogeneous coordinates
@@ -403,6 +410,53 @@ theorem det_transitionMatrix_ne_zero_of_crosses {v w : C.V}
 theorem det_transitionMatrix_ne_zero (hM : ∀ e, (M e).det ≠ 0) (v w : C.V) :
     (C.transitionMatrix M v w).det ≠ 0 :=
   C.det_transitionMatrix_ne_zero_of_crosses fun e _ ↦ hM e
+
+/-- **The transition matrices there and back along a path.** If, for every branch `e` crossed by
+the path in the tree from `u` to `w`, the matrices of `e` and of its reverse multiply to a nonzero
+multiple of the identity, then so do the transition matrices from `u` to `w` and from `w` to
+`u`. -/
+theorem exists_transitionMatrix_mul_transitionMatrix_rev_of_crosses {u w : C.V}
+    (hM : ∀ e, (serreGraph C.data).Crosses u w e →
+      ∃ a : K, a ≠ 0 ∧ M e * M ((serreGraph C.data).rev e) = a • 1) :
+    ∃ a : K, a ≠ 0 ∧ C.transitionMatrix M u w * C.transitionMatrix M w u = a • 1 := by
+  refine SerreGraph.crosses_induction (motive := fun v ↦ ∃ a : K, a ≠ 0 ∧
+      C.transitionMatrix M v w * C.transitionMatrix M w v = a • 1)
+    (C.isTree.nonempty_path u w) ⟨1, one_ne_zero, by simp⟩ ?_
+  rintro e he ⟨a, ha, hae⟩
+  have hew : (serreGraph C.data).Crosses ((serreGraph C.data).src e) w e := he.crosses_src
+  obtain ⟨b, hb, hbe⟩ := hM e he
+  refine ⟨b * a, mul_ne_zero hb ha, ?_⟩
+  have hback : C.transitionMatrix M w ((serreGraph C.data).src e) =
+      C.transitionMatrix M w ((serreGraph C.data).tgt e) * M ((serreGraph C.data).rev e) := by
+    have hrev := C.transitionMatrix_src_tgt M ((serreGraph C.data).rev e)
+    rw [SerreGraph.src_rev, SerreGraph.tgt_rev] at hrev
+    rw [C.transitionMatrix_eq_mul_of_isBetween _ hew.isBetween_tgt.symm, hrev]
+  rw [C.transitionMatrix_eq_mul_of_crosses _ hew, hback]
+  calc _ = M e * (C.transitionMatrix M ((serreGraph C.data).tgt e) w *
+          C.transitionMatrix M w ((serreGraph C.data).tgt e)) * M ((serreGraph C.data).rev e) := by
+        simp only [Matrix.mul_assoc]
+    _ = _ := by
+      rw [hae, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hbe, smul_smul, mul_comm]
+
+/-- **The transition matrices compose up to a nonzero scalar past a path.** If, for every branch
+`e` crossed by the path in the tree from `u` to `v`, the matrices of `e` and of its reverse
+multiply to a nonzero multiple of the identity, then for every component `w` the transition
+matrix from `u` to `v` times that from `v` to `w` is a nonzero multiple of that from `u` to
+`w`. -/
+theorem exists_transitionMatrix_mul_transitionMatrix_of_crosses {u v : C.V}
+    (hM : ∀ e, (serreGraph C.data).Crosses u v e →
+      ∃ a : K, a ≠ 0 ∧ M e * M ((serreGraph C.data).rev e) = a • 1) (w : C.V) :
+    ∃ a : K, a ≠ 0 ∧
+      C.transitionMatrix M u v * C.transitionMatrix M v w = a • C.transitionMatrix M u w := by
+  -- Split all three at the median `m` of `u`, `v` and `w`, which lies on the path from `u` to
+  -- `v`.
+  obtain ⟨m, ⟨hum, hvm, huw⟩, -⟩ := C.isTree.existsUnique_isBetween u v w
+  obtain ⟨a, ha, hmv⟩ := C.exists_transitionMatrix_mul_transitionMatrix_rev_of_crosses
+    (u := m) (w := v) fun e he ↦ hM e (hum.crosses_of_crosses_right he)
+  refine ⟨a, ha, ?_⟩
+  rw [C.transitionMatrix_eq_mul_of_isBetween _ hum, C.transitionMatrix_eq_mul_of_isBetween _ hvm,
+    C.transitionMatrix_eq_mul_of_isBetween _ huw, Matrix.mul_assoc, ← Matrix.mul_assoc
+    (C.transitionMatrix M m v), hmv, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul]
 
 /-- If the matrices of a branch and of its reverse multiply to a nonzero scalar `c f` at their
 node `f`, every branch matrix has nonzero determinant. -/
