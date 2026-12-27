@@ -104,6 +104,14 @@ left adjoints of `H.inv_*`, so it is enough that ours carries
 the unit of `H.inv^* ⊣ H.inv_*` to that of `H.hom_* ⊣ H.inv_*`, which reduces, on sections, to
 two restrictions of the sheaf between the same opens.
 
+For a commutative square `f' ≫ H.hom = H'.hom ≫ f` whose horizontal maps are isomorphisms
+`H : Y' ≅ Y` and `H' : X' ≅ X`, the isomorphism `H'.inv^* ≅ H'.hom_*` at `f'^* G` is the
+identification `H'.inv^* f'^* ≅ f^* H.inv^*` of the pullbacks along the two sides of the square
+`H'.inv ≫ f' = f ≫ H.inv`, followed by `f^*` of the isomorphism for `H` and by the base change
+morphism of the square. Both sides are compared on the stalks at the points `H'.hom x'`, where each
+factor has a description: all of them come down to the identifications
+`TopCat.Presheaf.stalkSpecializes` of the stalks of `G` at equal points.
+
 For two commutative squares pasted along `i`, `f' ≫ i = i' ≫ f` and `g' ≫ k = i ≫ g`, the base
 change morphism of the outer square `(f' ≫ g') ≫ k = i' ≫ (f ≫ g)` is that of the lower square,
 pulled back along `f`, followed by that of the upper square, up to the isomorphisms
@@ -189,6 +197,11 @@ unit of `f₁`, once the identifications of pushforwards along the two squares a
   for its action on stalks; `TopCat.Sheaf.pullbackInvIsoPushforwardHom_eq_sheafPullbackIso`
   identifies it with Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for any adjunction
   `Opens.map H.hom ⊣ Opens.map H.inv`, such as that of `Opens.mapMapIso H`.
+* `TopCat.Sheaf.pullbackInvIsoPushforwardHom_hom_app_pullback_obj`: for a commutative square whose
+  horizontal maps are isomorphisms of spaces, the isomorphism `H'.inv^* ≅ H'.hom_*` at
+  `f'^* G` through that for `H` and the base change morphism of the square, and
+  `TopCat.Sheaf.pullbackPushforwardBaseChangeIso_inv_app_eq_pullbackInvIsoPushforwardHom` for the
+  inverse of the base change isomorphism.
 * `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app`: the base change morphism of two pasted
   commutative squares is the composite of theirs.
 * `TopCat.Sheaf.pullbackPushforwardBaseChange_hcomp_app`: the same for two commutative squares
@@ -644,6 +657,102 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_
     (stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward F x)).trans (Category.comp_id _))
 
 end Iso
+
+section IsoSquare
+
+variable (H : Y' ≅ Y) (H' : X' ≅ X)
+
+/-- For a commutative square `f' ≫ H.hom = H'.hom ≫ f` whose horizontal maps are isomorphisms
+`H : Y' ≅ Y` and `H' : X' ≅ X` of topological spaces, and a sheaf `G` on `Y'`, the isomorphism
+`H'.inv^* f'^* G ≅ H'.hom_* f'^* G` of `TopCat.Sheaf.pullbackInvIsoPushforwardHom` for `H'` is
+the identification `H'.inv^* f'^* G ≅ (f ≫ H.inv)^* G ≅ f^* H.inv^* G` of
+`TopCat.Sheaf.pullbackCompIsoOfEq` for `H'.inv ≫ f' = f ≫ H.inv`, followed by the pullback along
+`f` of the isomorphism `H.inv^* G ≅ H.hom_* G` of `TopCat.Sheaf.pullbackInvIsoPushforwardHom` for
+`H`, and by the base change morphism `f^* H.hom_* G ⟶ H'.hom_* f'^* G` of the square. -/
+theorem pullbackInvIsoPushforwardHom_hom_app_pullback_obj (h : f' ≫ H.hom = H'.hom ≫ f)
+    (G : Y'.Sheaf A) :
+    (pullbackInvIsoPushforwardHom A H').hom.app ((pullback A f').obj G) =
+      (pullbackCompIsoOfEq A (f := H'.inv) (g := f') (h := f ≫ H.inv)
+          (CommSq.mk h.symm).horiz_inv.w).hom.app G ≫
+        (pullbackCompIsoOfEq A (f := f) (g := H.inv) rfl).inv.app G ≫
+        (pullback A f).map ((pullbackInvIsoPushforwardHom A H).hom.app G) ≫
+        (pullbackPushforwardBaseChange A h).app G := by
+  have hH' : IsHomeomorph H'.hom := (isIso_iff_isHomeomorph H'.hom).1 inferInstance
+  -- compare the maps on the stalks at `H'.hom x'`, read through `stalkPullbackIso` for `H'.inv`
+  -- and `f'` and through the comparison map `stalkPushforward` for `H'.hom`
+  refine hom_ext_pushforward_of_stalkFunctor_map fun x' ↦ ?_
+  rw [← cancel_epi (stalkPullbackIso _ H'.inv ((pullback A f').obj G) (H'.hom x')).hom]
+  apply (cancel_mono ((Presheaf.stalkPushforwardIso hH'.isInducing
+    ((pullback A f').obj G).presheaf x').hom ≫ (stalkPullbackIso _ f' G x').inv)).1
+  rw [Presheaf.stalkPushforwardIso_hom]
+  -- the stalks of the sheaf pushforwards are those of the presheaf pushforwards only by
+  -- unfolding, so the steps that compose with `stalkPushforward` are applied by `refine`
+  refine ((Category.assoc _ _ _).trans ((whisker_eq _ (Category.assoc _ _ _).symm).trans
+    ((Category.assoc _ _ _).symm.trans (eq_whisker
+      (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app A H'
+        ((pullback A f').obj G) x') _)))).trans ?_
+  refine Eq.trans ?_ (Category.assoc _ _ _).symm
+  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp, Functor.map_comp]
+  refine Eq.trans ?_ (whisker_eq _ (Category.assoc _ _ _)).symm
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _))).symm
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _)))).symm
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
+    (stalkFunctor_map_pullbackPushforwardBaseChange_app A h G x'))))).symm
+  rw [stalkPullbackIso_inv_naturality_assoc]
+  -- move the map of `pullbackInvIsoPushforwardHom A H` from the stalk at `f (H'.hom x')` to that
+  -- at the equal point `H.hom (f' x')`, where its description on stalks applies
+  have e₁ := Presheaf.stalkSpecializes_stalkFunctor_map
+    ((pullbackInvIsoPushforwardHom A H).hom.app G).hom
+    (specializes_of_eq (by rw [← ConcreteCategory.comp_apply, h, ConcreteCategory.comp_apply]) :
+      H.hom (f' x') ⤳ f (H'.hom x'))
+  have e₂ := (Iso.eq_inv_comp _).2
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app A H G (f' x'))
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
+    ((Category.assoc _ _ _).symm.trans ((eq_whisker e₁.symm _).trans
+      ((Category.assoc _ _ _).trans (whisker_eq _ e₂)))))))).symm
+  rw [stalkSpecializes_comp_stalkPullbackIso_inv]
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
+    ((Category.assoc _ _ _).symm.trans (eq_whisker
+      (stalkSpecializes_comp_stalkPullbackIso_inv H.inv G _) _)))))).symm
+  have e₃ := stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_inv_app_comp_stalkPullbackIso_inv
+    H'.inv f' f H.inv (CommSq.mk h.symm).horiz_inv.w rfl G (H'.hom x')
+  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc] at e₃
+  -- what is left are identifications of stalks of `G` at equal points
+  have e₄ : ∀ {a b : Y'} (p : a = b), eqToHom (congrArg G.presheaf.stalk p) =
+      G.presheaf.stalkSpecializes (specializes_of_eq p.symm) := by
+    rintro a b rfl
+    simp
+  simp only [Category.assoc, reassoc_of% e₃, Iso.hom_inv_id_assoc, Presheaf.stalkSpecializes_comp]
+  rw [e₄ (ConcreteCategory.congr_hom (CommSq.mk h.symm).horiz_inv.w (H'.hom x')),
+    Presheaf.stalkSpecializes_comp]
+
+/-- For a commutative square `f' ≫ H.hom = H'.hom ≫ f` whose horizontal maps are isomorphisms
+`H : Y' ≅ Y` and `H' : X' ≅ X` of topological spaces, and a sheaf `G` on `Y'`, the inverse
+`H'.hom_* f'^* G ⟶ f^* H.hom_* G` of the base change isomorphism of the square is the inverse of
+the isomorphism `H'.inv^* f'^* G ≅ H'.hom_* f'^* G` of
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom` for `H'`, followed by the identification
+`H'.inv^* f'^* G ≅ (f ≫ H.inv)^* G ≅ f^* H.inv^* G` of `TopCat.Sheaf.pullbackCompIsoOfEq` and by
+the pullback along `f` of the isomorphism `H.inv^* G ≅ H.hom_* G` of
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom` for `H`. -/
+theorem pullbackPushforwardBaseChangeIso_inv_app_eq_pullbackInvIsoPushforwardHom
+    (h : f' ≫ H.hom = H'.hom ≫ f) (hi : Topology.IsInducing H.hom)
+    (hi' : Topology.IsInducing H'.hom) (hi's : Function.Surjective H'.hom) (G : Y'.Sheaf A) :
+    (pullbackPushforwardBaseChangeIso A h hi hi' hi's).inv.app G =
+      (pullbackInvIsoPushforwardHom A H').inv.app ((pullback A f').obj G) ≫
+        (pullbackCompIsoOfEq A (f := H'.inv) (g := f') (h := f ≫ H.inv)
+          (CommSq.mk h.symm).horiz_inv.w).hom.app G ≫
+        (pullbackCompIsoOfEq A (f := f) (g := H.inv) rfl).inv.app G ≫
+        (pullback A f).map ((pullbackInvIsoPushforwardHom A H).hom.app G) := by
+  rw [← cancel_mono ((pullbackPushforwardBaseChangeIso A h hi hi' hi's).hom.app G),
+    Iso.inv_hom_id_app, pullbackPushforwardBaseChangeIso_hom, Category.assoc, Category.assoc,
+    Category.assoc, ← pullbackInvIsoPushforwardHom_hom_app_pullback_obj, Iso.inv_hom_id_app]
+  -- the two identities are those of one object, written once with the composite functor
+  -- `pullback A f' ⋙ pushforward A H'.hom`; `rw [Functor.comp_obj]` gives a motive that is not
+  -- type correct
+  rfl
+
+end IsoSquare
 
 variable {Z Z' : TopCat.{v}} {g' : Y' ⟶ Z'} {k : Z' ⟶ Z} {g : Y ⟶ Z}
 
