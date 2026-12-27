@@ -2132,7 +2132,7 @@ moving marks below. Below, `x : Floer.ThickenedTrajectory σ p q β h 𝔰 A`
 is the base point, with `Subsingleton (Aut x)`, every chart of `A`
 satisfying `CurveChart.IsGluingChart`, and `x.sobolevL w Φ hf 𝒜 κ r` onto
 modulo the directions `ė` of a subset `A' ⊆ A` (Pardon's `E / E'`); that
-is what `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`,
+is what `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`,
 planned in `Regular/Sobolev/` of *Floer trajectories*, is to give at a
 point of the regular locus of `A'`.
 

@@ -3938,12 +3938,10 @@ Palais1960.
   flow lines moving with fixed vertices and the marks of each datum
   moving with the map and the flow line as in the source. The two
   conditions are equivalent by elliptic regularity and exponential
-  decay at nondegenerate orbits. The design plans that theorem,
-  `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`, in
-  `Regular/Sobolev/`, whose own design comes first, since Tau Ceti's
-  Sobolev theory of the Floer operator is for maps into a vector space.
-  Until it is proved, the library's regular locus is not shown to be the
-  source's. That design (*The comparison with weighted Sobolev spaces*)
+  decay at nondegenerate orbits. The library proves that theorem,
+  `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`, in
+  `Regular/Sobolev/Regularity.lean`, for admissible weights. The design
+  of `Regular/Sobolev/` (*The comparison with weighted Sobolev spaces*)
   states the comparison in order one only, from weighted $W^{1,p}$ to
   weighted $L^p$ with $2<p<\infty$ and $\delta>0$ below the spectral gaps
   at the orbits and below the decay rates of the terms of finite rank,
