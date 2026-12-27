@@ -1247,8 +1247,8 @@ the transit time between two regular levels on either side of $c_j$
      `[0, a'] ^ k`, every `w, w'` in `W` and every `s`, the difference
      $R_s(\tau,w)-R_s(\tau,w')$ lies within
      $\delta\max_{s'}\lVert R_{s'}(\tau,w)-R_{s'}(\tau,w')\rVert$ of the
-     tangent cone (`tangentConeAt`) of the chart image of $\Sigma_s$ at
-     the image of $\gamma(b_s)$. The bound on the right is the joint one,
+     tangent cone (`TauCeti.mtangentConeAt`) of $\Sigma_s$ at
+     $\gamma(b_s)$. The bound on the right is the joint one,
      over all levels: for `k ≥ 1` the points on one level do not form a
      graph over $\Sigma_s$ by themselves, since at fixed `τ` the chains
      form a family of dimension $\sum_s d_s$; it is the record
@@ -1349,7 +1349,7 @@ the transit time between two regular levels on either side of $c_j$
      uniqueness the library has.
    - *All boxes at once* (a new file
      `Morse/Gradient/ParamChainNear/LevelGraph.lean`, theorem
-     `BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_le`,
+     `BoxChainData.IsGluingTower.exists_forall_infDist_sub_mtangentConeAt_le`,
      statement (a)). Both ends of each box lie on hypersurfaces that are
      fixed for that box, transverse to the flow and independent of `τ`.
      The entrance point into box `j + 1` lies on its slice of *The base
