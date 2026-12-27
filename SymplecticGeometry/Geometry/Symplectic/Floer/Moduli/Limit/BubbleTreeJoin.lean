@@ -34,8 +34,8 @@ pairwise distinct points, so that no tree of constant levels is needed where sev
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_join_const_root`: the trees `S k` joined under
   a new root level with the constant sphere `m`.
-* `SymplecticGeometry.Floer.BubbleLevelTree.exists_isAttached_sum_eq_sum_sum`: one tree made of
-  any nonempty such family; a family of one tree gives that tree.
+* `SymplecticGeometry.Floer.BubbleLevelTree.exists_isStableAttached_sum_eq_sum_sum`: one tree made
+  of any nonempty such family; a family of one tree gives that tree.
 
 ## References
 
@@ -71,13 +71,13 @@ theorem exists_join_const_root (w₀ : ℝ × ℝ) {κ : Type} [Fintype κ] (hκ
     (hS : ∀ k, (S k).IsStableAttached (V k) m) :
     ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M) (ι : ∀ k, (S k).ι ↪ R.ι),
       U R.root = (fun _ ↦ m) ∧ R.IsAttached U ∧
-      (∀ x, (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
+      R.IsStable U ∧
       (∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k)) ∧
       (∀ x, U x = (fun _ ↦ m) ∨ ∃ k j, U x = V k j) ∧
       HasSphereSum U fun F ↦ ∑ k, ∑ j, F (V k j) := by
   have hV k := (hS k).isAttached
   have hVm k := (hS k).apply_root_infty
-  have hstab k := (hS k).two_le_natCard
+  have hstab k := (hS k).isStable
   -- The trees hang at pairwise distinct points of the real axis.
   let q : κ → ℝ × ℝ := fun k ↦ (((Fintype.equivFin κ k : ℕ) : ℝ), 0)
   have hq : Injective q := fun k k' h ↦ (Fintype.equivFin κ).injective
@@ -94,7 +94,7 @@ theorem exists_join_const_root (w₀ : ℝ × ℝ) {κ : Type} [Fintype κ] (hκ
   have hleaf : ∀ p b r, (P p).parent r ≠ some (e p b) := fun p ↦ (hP p).elim
   have H := isHangEmbedding_hang (P := P) (e := e) (hl := hl) (hleaf := hleaf) (hqw := hqw)
     (isAttached_const (single w₀) m) hV hVm
-  refine ⟨_, _, _, ?_, H.isAttached, fun x hx ↦ ?_, H.inr, fun x ↦ ?_,
+  refine ⟨_, _, _, ?_, H.isAttached, ⟨fun x hx ↦ ?_⟩, H.inr, fun x ↦ ?_,
     hasSphereSum_iff.2 fun F hF ↦ ?_⟩
   · rw [H.root_eq]
     exact H.inl.sphere_eq ()
@@ -124,7 +124,7 @@ sphere of `R` is the constant map `m` or a sphere `V k j` of one of the trees `S
 over the spheres of `R` of a function `F` that vanishes on constant maps is the sum over `k` of
 the sums over the spheres of `S k`. If `κ` has one element `k`, this is `S k` itself; otherwise
 it is `exists_join_const_root`. -/
-theorem exists_isAttached_sum_eq_sum_sum {κ : Type} [Fintype κ] [Nonempty κ]
+theorem exists_isStableAttached_sum_eq_sum_sum {κ : Type} [Fintype κ] [Nonempty κ]
     (S : κ → BubbleLevelTree 0) {V : ∀ k, (S k).ι → OnePoint ℂ → M} (m : M)
     (hS : ∀ k, (S k).IsStableAttached (V k) m) :
     ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
