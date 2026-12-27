@@ -44,6 +44,10 @@ tree of `d` into `(L d).totalEnergy`.
 The trees and the energies are data of the limits, which do not change along a subsequence, so
 no further subsequence is needed.
 
+These identities are stated through `SymplecticGeometry.Floer.HasSphereSum` (`SphereSum.lean`),
+and the statement that all the sums over the descendants of a component are `0` is
+`HasSphereSum` over the empty family.
+
 ## Main results
 
 * `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`: a tree of spheres of
@@ -130,11 +134,9 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
           (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
           (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
             (σ.J (L a).b₀) (U X)) ∧
-          ∀ {β : Type} [AddCommMonoid β] (φ : (OnePoint ℂ → M) → β),
-            (∀ m, φ (fun _ ↦ m) = 0) →
-            ∑ X, φ (U X) = ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∨
-        ∀ {β : Type} [AddCommMonoid β] (φ : (OnePoint ℂ → M) → β),
-          (∀ m, φ (fun _ ↦ m) = 0) → ∑ d with IsAncestor p a d, ∑ c, φ (u d c) = 0 := by
+          HasSphereSum.{0} U fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∨
+        HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
+          fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hL ↦ ?_⟩
@@ -161,8 +163,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     (∀ X, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X)) ∧
     (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       (σ.J (L b).b₀) (U X)) ∧
-    ∀ {β : Type} [AddCommMonoid β] (φ : (OnePoint ℂ → M) → β),
-      (∀ m, φ (fun _ ↦ m) = 0) → ∑ X, φ (U X) = ∑ d with IsAncestor p b d, ∑ c, φ (u d c)
+    HasSphereSum.{0} U fun φ ↦ ∑ d with IsAncestor p b d, ∑ c, φ (u d c)
   choose S V hV hVr hVS hVs hVJ hVφ using
     fun b : {b // p b = Option.some a ∧ P b} ↦ b.property.2
   obtain ⟨-, -, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
@@ -185,16 +186,24 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
     by_contra hPb
     exact hne (hG b hb hPb)
-  have hsumφ {γ : Type} [AddCommMonoid γ] (φ : (OnePoint ℂ → M) → γ)
-      (hφ : ∀ m, φ (fun _ ↦ m) = 0) :
-      ∑ d with IsAncestor p a d, ∑ c, φ (u d c) =
-        ∑ c, φ (u a c) + ∑ b : {b // p b = Option.some a ∧ P b}, ∑ j, φ (V b j) := by
-    rw [hsplit (fun d ↦ ∑ c, φ (u d c)) fun b hb hPb ↦ (ih b hb).resolve_left hPb φ hφ]
+  -- The spheres of the fixed tree of `a` and of the trees of the children that have one.
+  let W : (T a).ι ⊕ (Σ b : {b // p b = Option.some a ∧ P b}, (S b).ι) → OnePoint ℂ → M :=
+    Sum.elim (u a) fun y ↦ V y.1 y.2
+  have hW {γ : Type} [AddCommMonoid γ] (φ : (OnePoint ℂ → M) → γ) :
+      ∑ x, φ (W x) = ∑ c, φ (u a c) + ∑ b, ∑ j, φ (V b j) := by
+    simp only [W, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Fintype.sum_sigma]
+  have hsumφ : HasSphereSum.{0} W fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
+    refine hasSphereSum_iff.2 fun φ hφ ↦ ?_
+    rw [hW, hsplit (fun d ↦ ∑ c, φ (u d c)) fun b hb hPb ↦
+      ((ih b hb).resolve_left hPb).eq_zero_of_isEmpty φ hφ]
     congr 1
-    exact Finset.sum_congr rfl fun b _ ↦ (hVφ b φ hφ).symm
+    exact Finset.sum_congr rfl fun b _ ↦ (hVφ b).sum_eq φ hφ
   rcases hres with ⟨R, U, hUA, hroot, hstab, hUs, hUJ, hUφ⟩ | hφ0
-  · exact .inl ⟨R, U, hUA, hroot, hstab, hUs, hUJ, fun φ hφ ↦ by rw [hUφ φ hφ, hsumφ φ hφ]⟩
-  · exact .inr fun φ hφ ↦ by rw [hsumφ φ hφ]; exact hφ0 φ hφ
+  · exact .inl ⟨R, U, hUA, hroot, hstab, hUs, hUJ,
+      (hasSphereSum_iff.2 fun φ hφ ↦ by rw [hUφ φ hφ, hW]).trans hsumφ⟩
+  · exact .inr <| hasSphereSum_iff_of_isEmpty.2 fun φ hφ ↦ by
+      rw [← hsumφ.sum_eq φ hφ, hW]
+      exact hφ0 φ hφ
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in
