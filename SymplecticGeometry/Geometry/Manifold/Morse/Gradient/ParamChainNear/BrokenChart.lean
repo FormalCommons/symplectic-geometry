@@ -224,7 +224,8 @@ theorem BrokenTrajectoryChart.unstableSetOnFactor {hf : ContMDiff 𝓘(ℝ, E) �
 a slice through `v₀` cut to a closed ball otherwise. -/
 theorem BrokenTrajectoryChart.isCompact_K {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {bs be : Bool}
     {n k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {I : Type*} {lv : I → ℝ} {x y : M}
-    {c : Fin (k + 2) → M} (C : BrokenTrajectoryChart g hf bs be hk lv x y c) :
+    {c : Fin (k + 2) → M} {z : Fin (k + 1) → M}
+    (C : BrokenTrajectoryChart g hf bs be hk lv x y c z) :
     IsCompact C.K := by
   cases be with
   | true => rw [C.K_eq rfl]; exact isCompact_singleton
@@ -236,7 +237,8 @@ theorem BrokenTrajectoryChart.isCompact_K {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ)
 /-- The base set `S₀` of a `BrokenTrajectoryChart` contains `y₀`. -/
 theorem BrokenTrajectoryChart.y₀_mem {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {bs be : Bool}
     {n k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {I : Type*} {lv : I → ℝ} {x y : M}
-    {c : Fin (k + 2) → M} (C : BrokenTrajectoryChart g hf bs be hk lv x y c) :
+    {c : Fin (k + 2) → M} {z : Fin (k + 1) → M}
+    (C : BrokenTrajectoryChart g hf bs be hk lv x y c z) :
     C.y₀ ∈ C.S₀ := by
   rcases Bool.eq_false_or_eq_true bs with hbs | hbs
   · rw [C.S₀_eq hbs]; exact mem_singleton C.y₀
