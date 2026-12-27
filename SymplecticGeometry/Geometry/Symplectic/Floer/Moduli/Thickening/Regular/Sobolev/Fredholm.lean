@@ -167,10 +167,12 @@ theorem IsAdmissibleWeight.isFredholm_weightedOperatorL {Φ : ∀ i, x.CylinderF
     (Floer.memLp_stationaryJetCoeff hJ htop.continuous)
     (Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL hbot
       ((Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ ·)
-      (h.det_shiftedLimitLoopAtBot_ne_zero i δ hδ) hp hpt)
+      (isNondegenerateDysonSeriesLeft_iff_det_ne_zero.1
+        (h.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot i δ hδ)) hp hpt)
     (Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL htop
       ((Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ ·)
-      (h.det_shiftedLimitLoopAtTop_ne_zero i δ hδ) hp hpt)
+      (isNondegenerateDysonSeriesLeft_iff_det_ne_zero.1
+        (h.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i δ hδ)) hp hpt)
     (Eventually.of_forall fun z a b ↦ ?_) (Eventually.of_forall fun z a b ↦ ?_)
     (fun ε hε ↦ ?_) (fun ε hε ↦ ?_)
   · simp [Floer.stationaryJetCoeff_apply, AlmostComplexStructure.ofComplexModule_apply]
