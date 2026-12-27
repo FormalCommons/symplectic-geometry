@@ -24,6 +24,12 @@ genus zero), but a chart in the sense of `CurveChart` need not: pulled back alon
 homeomorphism of its base whose inverse is not smooth, a chart is still a chart. So they are a
 condition on the chart, `CurveChart.IsGluingChart`.
 
+The file also gives the regluing of a chart at a point `b₀` of its base: in Möbius coordinates at
+the branches of the nodes of the curve over `b₀`, the nodes are moved along their branches and
+smoothed as `z w = τ`, the auxiliary marks are moved, and the plumbed curve is found as a fibre of
+the chart. Pardon glues the domains of maps in the same way, at the ends of their components,
+and maps the glued curve onto a fibre of the universal curve ([Pardon2016], Appendix C, §C.1).
+
 ## Main definitions
 
 * `SymplecticGeometry.CurveChart.Remarking c b₀`: a remarking of the chart at `b₀`: for the
@@ -32,6 +38,15 @@ condition on the chart, `CurveChart.IsGluingChart`.
   space, which carries the curve over `b` with its auxiliary marks moved to `y` onto the curve over
   `base (b, y)` by an arrow of curves; `base` and `move` are smooth off the nodes, `move` is
   continuous through them, and at `b₀` with its auxiliary marks `move` is the identity.
+* `SymplecticGeometry.CurveChart.BranchCoordinates c b₀`: Möbius coordinates at the branches of the
+  nodes of the curve over `b₀`, biholomorphisms from the Riemann sphere onto the components that
+  send `0` to the flag points, with disjoint discs of radius `2` free of marks.
+* `SymplecticGeometry.CurveChart.Regluing ζ`: a regluing of the chart in the coordinates `ζ`: for
+  parameters `(σ, τ, x)` that move the nodes, glue them and move the auxiliary marks, a base point
+  `base` and a map `glue` from the plumbed domain onto the fibre over it, which identifies exactly
+  the points that the plumbing relation relates; continuous in all parameters, smooth in the marks
+  and the point off the nodes that stay, and the map of the curve over `b₀` onto its fibre at
+  `(0, 0, x₀)`.
 * `SymplecticGeometry.CurveChart.IsGluingChart c`: the chart has a remarking at every point of its
   base, gluing coordinates near every fibre (node charts `SymplecticGeometry.IsNodeChart` at its
   nodes whose gluing parameters, with further smooth functions, have a bijective differential).
@@ -44,6 +59,13 @@ condition on the chart, `CurveChart.IsGluingChart`.
   fibre over `b`, is an unfolding at `b` (`SymplecticGeometry.CurveChart.Unfolding`), since the
   lift of the normalization of that fibre is smooth off the flag points
   (`SymplecticGeometry.CurveChart.contMDiffOn_normalizationLift_comp`).
+* `SymplecticGeometry.CurveChart.Regluing.base_center`: a regluing at `b₀` sends `(0, 0, x₀)` to
+  `b₀`.
+* `SymplecticGeometry.CurveChart.Regluing.toUnfolding`: at `σ = 0` and `τ = 0` a regluing at `b₀`
+  is an unfolding at `b₀`.
+* `SymplecticGeometry.CurveChart.regluingOfIsEmpty`: the regluing at a fibre without nodes in a
+  chart without auxiliary marks, and `SymplecticGeometry.nonempty_regluing_threePointedSphereChart`,
+  its instance for the chart of the thrice-marked sphere.
 * `SymplecticGeometry.CurveChart.IsGluingChart.hasUnfoldings`: a chart with the gluing condition
   has unfoldings.
 * `SymplecticGeometry.isGluingChart_threePointedSphereChart`: the chart of the thrice-marked
@@ -57,7 +79,7 @@ condition on the chart, `CurveChart.IsGluingChart`.
 * [D. McDuff, D. Salamon, *J-holomorphic Curves and Symplectic Topology*, 2nd ed.,
   AMS (2012)][McDuffSalamon2012], Appendix D.
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], §9.1.
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], §9.1 and Appendix C.
 -/
 
 public section
@@ -366,6 +388,7 @@ theorem pt_def (e : (c.fibre b₀).Flag × Bool) (w : ℂ) : ζ.pt e w = ⟨_, �
 theorem pt_zero (e : (c.fibre b₀).Flag × Bool) : ζ.pt e 0 = flagPoint (c.fibre b₀).data e :=
   ζ.mk_coord_zero e
 
+/-- The coordinate at a branch, read in the normalization, is continuous. -/
 theorem continuous_pt (e : (c.fibre b₀).Flag × Bool) : Continuous (ζ.pt e) :=
   continuous_sigmaMk.comp ((ζ.coord e).continuous.comp OnePoint.continuous_coe)
 
@@ -645,6 +668,8 @@ def toUnfolding : c.Unfolding b₀ where
       fun p ↦ ⟨R.mem_unfoldingU_iff.1 p.1.property, by simp⟩).congr
       fun p ↦ (R.fibreHomeomorph_iso _ _ _ _).symm
 
+/-- A position of the auxiliary marks is in the open set of `toUnfolding` exactly when, without
+moves and gluing, it gives a point of the open set of the regluing. -/
 @[simp]
 theorem mem_toUnfolding_U_iff {x : Fin r → Σ i, (c.fibre b₀).X i} :
     x ∈ R.toUnfolding.U ↔ ((0, 0, x) : ReglueParam c b₀) ∈ R.U :=
