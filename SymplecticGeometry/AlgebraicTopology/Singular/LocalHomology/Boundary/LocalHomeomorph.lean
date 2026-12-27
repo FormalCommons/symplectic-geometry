@@ -294,6 +294,7 @@ orientation sheaf of `∂M` agree: `orientationSheafStalkIso` at `φ z`, followe
 `orientationSheafPullbackIsoOfIsLocalHomeomorph` for `∂φ`; and `TopCat.Sheaf.stalkPullbackIso`
 for `φ` with the stalk map of `orientationSheafPullbackIsoOfIsLocalHomeomorph` for `φ`, followed
 by `orientationSheafStalkIso` at `z`. -/
+@[reassoc]
 theorem orientationSheafStalkIso_hom_naturality
     (hn : Module.finrank ℝ E = n + 1) (φ : C(M, M')) (hφ : IsLocalHomeomorph φ)
     (z : (f.halfSpaceModelWithCorners hf).boundary M) :
@@ -367,6 +368,7 @@ followed by the boundary map `orientationSheafBoundaryMap` of `M` equals `φ^*` 
 map of `M'`, followed by the base change morphism `φ^* i'_* ⟶ i_* (∂φ)^*` of that square
 (`TopCat.Sheaf.pullbackPushforwardBaseChange`) and by `i_*` of the isomorphism
 `(∂φ)^* 𝔬_∂M' ≅ 𝔬_∂M`. There is no sign. -/
+@[reassoc]
 theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_orientationSheafBoundaryMap
     (hn : Module.finrank ℝ E = n + 1) (φ : C(M, M')) (hφ : IsLocalHomeomorph φ) :
     (orientationSheafPullbackIsoOfIsLocalHomeomorph k (f.halfSpaceModelWithCorners hf)
