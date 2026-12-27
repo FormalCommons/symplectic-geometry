@@ -147,7 +147,7 @@ theorem orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross
       TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of T))
           (subset_compl_singleton_iff.2
             (coe_notMem_compl_image_productChartWithBoundary_union_boundary h he hDK
-              (mem_closedBall_self hr) hyK hy ((h.mem_interior_iff y).1 hyC))))
+              (mem_closedBall_self hr) hyK ((h.mem_interior_iff y).1 hyC))))
           (ModuleCat.of k k) (finrank ℝ E)
         (productChartWithBoundaryCross k h he hr hK hDK (finrank ℝ F) (finrank ℝ E')
           (finrank ℝ E) (he.finrank_eq_add hy).symm
@@ -160,7 +160,7 @@ theorem orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross
   rw [hs, LinearMap.lTensor_tmul, orientationLineCross_tmul] at hcross
   refine Eq.trans ?_ ((ConcreteCategory.comp_apply _ _ _).symm.trans (ConcreteCategory.congr_hom
     (productChartWithBoundaryCross_comp_ofSubsetMap_id_eq_localHomologyProductChartIso k h he hr
-      hK hDK hyK hy hyT) _).symm)
+      hK hDK hyK hyT) _).symm)
   simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.whiskerLeft_apply]
   rw [← localHomologyLinearCross_def, hα, hcross, Iso.inv_hom_id_apply,
     orientationSheafStalkIsoOfMemInterior_hom, localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal,
@@ -205,7 +205,7 @@ theorem orientationSheafStalkIsoOfMemInterior_germ_eq_productChartWithBoundaryCr
       TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of T))
           (subset_compl_singleton_iff.2
             (coe_notMem_compl_image_productChartWithBoundary_union_boundary h he hDK
-              (mem_closedBall_self hr) hyK hy ((h.mem_interior_iff y).1 hyC))))
+              (mem_closedBall_self hr) hyK ((h.mem_interior_iff y).1 hyC))))
           (ModuleCat.of k k) (finrank ℝ E)
         (productChartWithBoundaryCross k h he hr hK hDK (finrank ℝ F) (finrank ℝ E')
           (finrank ℝ E) (he.finrank_eq_add hy).symm
