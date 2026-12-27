@@ -53,8 +53,8 @@ can be chosen freely. So the space has a basis indexed by the distinct values of
 * `SymplecticGeometry.finrank_faceDirections`: its dimension is the number of distinct values of
   `p` in `(0, 1)`.
 * `SymplecticGeometry.exists_pos_add_smul_mem_orderPolytope`: for `p` in the order polytope and
-  `c ∈ faceDirections p`, the points `p + t • c` with `|t|` small lie in the polytope and keep the
-  coordinates of `p` that are `0` or `1`, and no others.
+  `c ∈ faceDirections p`, the points `p + t • c` with `|t|` small lie in the polytope and are `0`,
+  or `1`, on exactly the coordinates where `p` is.
 -/
 
 public section
