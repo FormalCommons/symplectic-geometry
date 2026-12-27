@@ -24,6 +24,12 @@ genus zero), but a chart in the sense of `CurveChart` need not: pulled back alon
 homeomorphism of its base whose inverse is not smooth, a chart is still a chart. So they are a
 condition on the chart, `CurveChart.IsGluingChart`.
 
+The file also gives the regluing of a chart at a point `b₀` of its base: in Möbius coordinates at
+the branches of the nodes of the curve over `b₀`, the nodes are moved along their branches and
+smoothed as `z w = τ`, the auxiliary marks are moved, and the plumbed curve is found as a fibre of
+the chart. Pardon glues the domains of maps in the same way, at the ends of their components,
+and maps the glued curve onto a fibre of the universal curve ([Pardon2016], Appendix C, §C.1).
+
 ## Main definitions
 
 * `SymplecticGeometry.CurveChart.Remarking c b₀`: a remarking of the chart at `b₀`: for the
@@ -32,6 +38,15 @@ condition on the chart, `CurveChart.IsGluingChart`.
   space, which carries the curve over `b` with its auxiliary marks moved to `y` onto the curve over
   `base (b, y)` by an arrow of curves; `base` and `move` are smooth off the nodes, `move` is
   continuous through them, and at `b₀` with its auxiliary marks `move` is the identity.
+* `SymplecticGeometry.CurveChart.BranchCoordinates c b₀`: Möbius coordinates at the branches of the
+  nodes of the curve over `b₀`, biholomorphisms from the Riemann sphere onto the components that
+  send `0` to the flag points, with disjoint discs of radius `2` free of marks.
+* `SymplecticGeometry.CurveChart.Regluing ζ`: a regluing of the chart in the coordinates `ζ`: for
+  parameters `(σ, τ, x)` that move the nodes, glue them and move the auxiliary marks, a base point
+  `base` and a map `glue` from the plumbed domain onto the fibre over it, which identifies exactly
+  the points that the plumbing relation relates; continuous in all parameters, smooth in the marks
+  and the point off the nodes that stay, and the map of the curve over `b₀` onto its fibre at
+  `(0, 0, x₀)`.
 * `SymplecticGeometry.CurveChart.IsGluingChart c`: the chart has a remarking at every point of its
   base, gluing coordinates near every fibre (node charts `SymplecticGeometry.IsNodeChart` at its
   nodes whose gluing parameters, with further smooth functions, have a bijective differential).
@@ -44,6 +59,13 @@ condition on the chart, `CurveChart.IsGluingChart`.
   fibre over `b`, is an unfolding at `b` (`SymplecticGeometry.CurveChart.Unfolding`), since the
   lift of the normalization of that fibre is smooth off the flag points
   (`SymplecticGeometry.CurveChart.contMDiffOn_normalizationLift_comp`).
+* `SymplecticGeometry.CurveChart.Regluing.base_center`: a regluing at `b₀` sends `(0, 0, x₀)` to
+  `b₀`.
+* `SymplecticGeometry.CurveChart.Regluing.toUnfolding`: at `σ = 0` and `τ = 0` a regluing at `b₀`
+  is an unfolding at `b₀`.
+* `SymplecticGeometry.CurveChart.regluingOfIsEmpty`: the regluing at a fibre without nodes in a
+  chart without auxiliary marks, and `SymplecticGeometry.nonempty_regluing_threePointedSphereChart`,
+  its instance for the chart of the thrice-marked sphere.
 * `SymplecticGeometry.CurveChart.IsGluingChart.hasUnfoldings`: a chart with the gluing condition
   has unfoldings.
 * `SymplecticGeometry.isGluingChart_threePointedSphereChart`: the chart of the thrice-marked
@@ -57,7 +79,7 @@ condition on the chart, `CurveChart.IsGluingChart`.
 * [D. McDuff, D. Salamon, *J-holomorphic Curves and Symplectic Topology*, 2nd ed.,
   AMS (2012)][McDuffSalamon2012], Appendix D.
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], §9.1.
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], §9.1 and Appendix C.
 -/
 
 public section
@@ -317,6 +339,417 @@ def remarkingOfIsEmpty {c : CurveChart g n 0} (b₀ : c.B) : c.Remarking b₀ wh
         (Iso.refl_apply (d := (c.fibre _).data) z))
   move_center _ _ := rfl
 
+/-! ### Möbius coordinates at the branches of the nodes -/
+
+/-- **Möbius coordinates at the branches of the nodes of the curve over `b₀`**: for each branch
+`e = (f, s)` of a node, that is each flag `f` of the curve over `b₀` and side `s`, a
+biholomorphism `coord e` from the Riemann sphere onto the component of the flag point
+`flagPoint (c.fibre b₀).data e`, which sends `0` to that flag point, such that the images of the
+closed disc of radius `2` about `0` under the coordinates are pairwise disjoint, and the image for
+`e` contains no mark and no flag point other than that of `e`. -/
+structure BranchCoordinates (b₀ : c.B) where
+  /-- The coordinate at the branch `e`, onto the component of its flag point. -/
+  coord : ∀ e : (c.fibre b₀).Flag × Bool,
+    OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ (c.fibre b₀).X (flagPoint (c.fibre b₀).data e).1
+  /-- The coordinate at the branch `e` sends `0` to the flag point of `e`. -/
+  mk_coord_zero : ∀ e, (⟨_, coord e ((0 : ℂ) : OnePoint ℂ)⟩ : Σ i, (c.fibre b₀).X i) =
+    flagPoint (c.fibre b₀).data e
+  /-- The images of the closed disc of radius `2` at different branches are disjoint. -/
+  pairwise_disjoint : Pairwise fun e e' ↦
+    Disjoint ((fun w : ℂ ↦ (⟨_, coord e w⟩ : Σ i, (c.fibre b₀).X i)) '' Metric.closedBall 0 2)
+      ((fun w : ℂ ↦ (⟨_, coord e' w⟩ : Σ i, (c.fibre b₀).X i)) '' Metric.closedBall 0 2)
+  /-- The image of the closed disc of radius `2` at a branch contains no mark. -/
+  point_notMem : ∀ k e, (c.fibre b₀).marking.point k ∉
+    (fun w : ℂ ↦ (⟨_, coord e w⟩ : Σ i, (c.fibre b₀).X i)) '' Metric.closedBall 0 2
+  /-- The image of the closed disc of radius `2` at a branch contains no other flag point. -/
+  flagPoint_notMem : ∀ e e', e' ≠ e → flagPoint (c.fibre b₀).data e' ∉
+    (fun w : ℂ ↦ (⟨_, coord e w⟩ : Σ i, (c.fibre b₀).X i)) '' Metric.closedBall 0 2
+
+/-- **The parameters of a regluing at `b₀`**: triples `(σ, τ, x)` of a complex number `σ e` for
+each branch `e` of a node of the curve over `b₀`, which moves the node on that branch, a complex
+number `τ f` for each flag `f`, the gluing parameter of its node, and a tuple `x` of points of the
+normalization, the auxiliary marks. -/
+abbrev ReglueParam (b₀ : c.B) : Type :=
+  ((c.fibre b₀).Flag × Bool → ℂ) × ((c.fibre b₀).Flag → ℂ) × (Fin r → Σ i, (c.fibre b₀).X i)
+
+namespace BranchCoordinates
+
+variable {c} {b₀ : c.B} (ζ : c.BranchCoordinates b₀)
+
+/-- The point of the normalization with coordinate `w` at the branch `e`. -/
+def pt (e : (c.fibre b₀).Flag × Bool) (w : ℂ) : Σ i, (c.fibre b₀).X i :=
+  ⟨_, ζ.coord e w⟩
+
+theorem pt_def (e : (c.fibre b₀).Flag × Bool) (w : ℂ) : ζ.pt e w = ⟨_, ζ.coord e w⟩ :=
+  (rfl)
+
+/-- Distinct coordinates at a branch give distinct points of the normalization. -/
+theorem pt_injective (e : (c.fibre b₀).Flag × Bool) : Function.Injective (ζ.pt e) := by
+  intro w w' h
+  rw [pt_def, pt_def, Sigma.mk.inj_iff] at h
+  exact OnePoint.coe_injective ((ζ.coord e).injective (eq_of_heq h.2))
+
+/-- The point with coordinate `0` at a branch is its flag point. -/
+@[simp]
+theorem pt_zero (e : (c.fibre b₀).Flag × Bool) : ζ.pt e 0 = flagPoint (c.fibre b₀).data e :=
+  ζ.mk_coord_zero e
+
+/-- The coordinate at a branch, read in the normalization, is continuous. -/
+theorem continuous_pt (e : (c.fibre b₀).Flag × Bool) : Continuous (ζ.pt e) :=
+  continuous_sigmaMk.comp ((ζ.coord e).continuous.comp OnePoint.continuous_coe)
+
+/-- The image of the closed disc of radius `2` about `0` at the branch `e`. -/
+def disc (e : (c.fibre b₀).Flag × Bool) : Set (Σ i, (c.fibre b₀).X i) :=
+  ζ.pt e '' Metric.closedBall 0 2
+
+theorem disc_def (e : (c.fibre b₀).Flag × Bool) : ζ.disc e = ζ.pt e '' Metric.closedBall 0 2 :=
+  (rfl)
+
+/-- The point with coordinate `w` at a branch lies in the disc there exactly when `‖w‖ ≤ 2`. -/
+@[simp]
+theorem pt_mem_disc_iff {e : (c.fibre b₀).Flag × Bool} {w : ℂ} :
+    ζ.pt e w ∈ ζ.disc e ↔ ‖w‖ ≤ 2 := by
+  rw [disc_def, (ζ.pt_injective e).mem_set_image, mem_closedBall_zero_iff]
+
+/-- The point with coordinate `w` at a branch lies in the disc there when `‖w‖ ≤ 2`. -/
+theorem pt_mem_disc {e : (c.fibre b₀).Flag × Bool} {w : ℂ} (hw : ‖w‖ ≤ 2) :
+    ζ.pt e w ∈ ζ.disc e :=
+  ζ.pt_mem_disc_iff.2 hw
+
+/-- The flag point of a branch lies in the disc there. -/
+@[simp]
+theorem flagPoint_mem_disc (e : (c.fibre b₀).Flag × Bool) :
+    flagPoint (c.fibre b₀).data e ∈ ζ.disc e := by
+  rw [← ζ.pt_zero e]
+  exact ζ.pt_mem_disc (by simp)
+
+/-- The discs at the branches are compact. -/
+theorem isCompact_disc (e : (c.fibre b₀).Flag × Bool) : IsCompact (ζ.disc e) :=
+  (isCompact_closedBall 0 2).image (ζ.continuous_pt e)
+
+/-- The discs at two different branches are disjoint. -/
+theorem disjoint_disc {e e' : (c.fibre b₀).Flag × Bool} (h : e ≠ e') :
+    Disjoint (ζ.disc e) (ζ.disc e') :=
+  ζ.pairwise_disjoint h
+
+/-- No mark lies in the disc at a branch. -/
+theorem point_notMem_disc (k : Fin n ⊕ Fin r) (e : (c.fibre b₀).Flag × Bool) :
+    (c.fibre b₀).marking.point k ∉ ζ.disc e :=
+  ζ.point_notMem k e
+
+/-- The disc at a branch contains no flag point other than that of the branch. -/
+theorem flagPoint_notMem_disc {e e' : (c.fibre b₀).Flag × Bool} (h : e' ≠ e) :
+    flagPoint (c.fibre b₀).data e' ∉ ζ.disc e :=
+  ζ.flagPoint_notMem e e' h
+
+/-- **The parameters of a regluing**: the triples `(σ, τ, x)` with `‖σ e‖ < 1` at every branch,
+`‖τ f‖ < 1` at every flag, and `x` a position of the auxiliary marks off the discs of radius `2`
+at the branches. -/
+def parameters : Set (ReglueParam c b₀) :=
+  {p | (∀ e, ‖p.1 e‖ < 1) ∧ (∀ f, ‖p.2.1 f‖ < 1) ∧
+    p.2.2 ∈ (c.fibre b₀).marking.auxiliaryPositions ∧ ∀ j e, p.2.2 j ∉ ζ.disc e}
+
+theorem mem_parameters_iff {p : ReglueParam c b₀} :
+    p ∈ ζ.parameters ↔ (∀ e, ‖p.1 e‖ < 1) ∧ (∀ f, ‖p.2.1 f‖ < 1) ∧
+      p.2.2 ∈ (c.fibre b₀).marking.auxiliaryPositions ∧ ∀ j e, p.2.2 j ∉ ζ.disc e :=
+  Iff.rfl
+
+/-- The present position of the auxiliary marks, with no move of the nodes and no gluing, is a
+parameter. -/
+theorem zero_zero_mem_parameters :
+    ((0, 0, (c.fibre b₀).marking.point ∘ Sum.inr) : ReglueParam c b₀) ∈ ζ.parameters :=
+  ⟨fun _ ↦ by simp, fun _ ↦ by simp,
+    (c.fibre b₀).marking.point_comp_inr_mem_auxiliaryPositions,
+    fun j e ↦ ζ.point_notMem_disc (.inr j) e⟩
+
+/-- **The plumbed domain** of the parameters `(σ, τ)`: the points of the normalization that lie
+in no core `pt e '' closedBall (σ e) ‖τ e.1‖` of a branch `e` whose node is glued, `τ e.1 ≠ 0`. -/
+def plumbedDomain (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ) :
+    Set (Σ i, (c.fibre b₀).X i) :=
+  {z | ∀ e, τ e.1 ≠ 0 → z ∉ ζ.pt e '' Metric.closedBall (σ e) ‖τ e.1‖}
+
+theorem mem_plumbedDomain_iff {σ : (c.fibre b₀).Flag × Bool → ℂ} {τ : (c.fibre b₀).Flag → ℂ}
+    {z : Σ i, (c.fibre b₀).X i} :
+    z ∈ ζ.plumbedDomain σ τ ↔ ∀ e, τ e.1 ≠ 0 → z ∉ ζ.pt e '' Metric.closedBall (σ e) ‖τ e.1‖ :=
+  Iff.rfl
+
+/-- Without gluing, the plumbed domain is the whole normalization. -/
+@[simp]
+theorem plumbedDomain_zero (σ : (c.fibre b₀).Flag × Bool → ℂ) : ζ.plumbedDomain σ 0 = .univ :=
+  Set.eq_univ_of_forall fun _ _ h ↦ (h rfl).elim
+
+/-- **The nodes that stay** at the parameters `(σ, τ)`: the moved points `pt e (σ e)` of the
+branches `e` whose node is not glued, `τ e.1 = 0`. -/
+def remainingNodes (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ) :
+    Set (Σ i, (c.fibre b₀).X i) :=
+  {z | ∃ e, τ e.1 = 0 ∧ z = ζ.pt e (σ e)}
+
+theorem mem_remainingNodes_iff {σ : (c.fibre b₀).Flag × Bool → ℂ} {τ : (c.fibre b₀).Flag → ℂ}
+    {z : Σ i, (c.fibre b₀).X i} :
+    z ∈ ζ.remainingNodes σ τ ↔ ∃ e, τ e.1 = 0 ∧ z = ζ.pt e (σ e) :=
+  Iff.rfl
+
+/-- Without moves and without gluing, the nodes that stay are at the flag points. -/
+@[simp]
+theorem remainingNodes_zero_zero : ζ.remainingNodes 0 0 = flagPointSet (c.fibre b₀).data := by
+  ext z
+  simp [mem_remainingNodes_iff, flagPointSet_eq_range, eq_comm]
+
+/-- **The plumbing relation** at the parameters `(σ, τ)`: it relates `pt e (σ e + u)` to
+`pt e' (σ e' + u')`, for a branch `e` and the other branch `e'` of its node, when `‖u‖ < 1`,
+`‖u'‖ < 1` and `u * u' = τ e.1`, with `u = u' = 0` when the node is not glued. -/
+def PlumbingRel (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ)
+    (z z' : Σ i, (c.fibre b₀).X i) : Prop :=
+  ∃ (e : (c.fibre b₀).Flag × Bool) (u u' : ℂ), ‖u‖ < 1 ∧ ‖u'‖ < 1 ∧ u * u' = τ e.1 ∧
+    (τ e.1 = 0 → u = 0 ∧ u' = 0) ∧ z = ζ.pt e (σ e + u) ∧
+      z' = ζ.pt (e.1, !e.2) (σ (e.1, !e.2) + u')
+
+theorem plumbingRel_def (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ)
+    (z z' : Σ i, (c.fibre b₀).X i) :
+    ζ.PlumbingRel σ τ z z' ↔ ∃ (e : (c.fibre b₀).Flag × Bool) (u u' : ℂ), ‖u‖ < 1 ∧ ‖u'‖ < 1 ∧
+      u * u' = τ e.1 ∧ (τ e.1 = 0 → u = 0 ∧ u' = 0) ∧ z = ζ.pt e (σ e + u) ∧
+        z' = ζ.pt (e.1, !e.2) (σ (e.1, !e.2) + u') :=
+  Iff.rfl
+
+/-- The plumbing relation is symmetric. -/
+theorem PlumbingRel.symm {σ : (c.fibre b₀).Flag × Bool → ℂ} {τ : (c.fibre b₀).Flag → ℂ}
+    {z z' : Σ i, (c.fibre b₀).X i} (h : ζ.PlumbingRel σ τ z z') : ζ.PlumbingRel σ τ z' z := by
+  obtain ⟨⟨f, s⟩, u, u', hu, hu', huu', h0, rfl, rfl⟩ := h
+  exact ⟨(f, !s), u', u, hu', hu, by rwa [mul_comm], fun h ↦ (h0 h).symm, rfl, by
+    simp only [Bool.not_not]⟩
+
+/-- Without a flag, the plumbing relation relates no points. -/
+theorem not_plumbingRel_of_isEmpty [IsEmpty (c.fibre b₀).Flag]
+    (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ)
+    (z z' : Σ i, (c.fibre b₀).X i) : ¬ ζ.PlumbingRel σ τ z z' :=
+  fun ⟨e, _⟩ ↦ isEmptyElim e.1
+
+end BranchCoordinates
+
+/-! ### Regluings -/
+
+/-- **A regluing of a chart at `b₀` in the Möbius coordinates `ζ`**: a way to move the nodes of
+the curve over `b₀` along their branches, to smooth them, and to move its auxiliary marks, and to
+find the resulting curve as a fibre of the chart.
+
+* `U` is an open set of parameters `p = (σ, τ, x)` (`BranchCoordinates.parameters`) around
+  `(0, 0, x₀)`, with `x₀` the auxiliary marks of the curve over `b₀`.
+* `base p` is the point of the base over which the plumbed curve lies: continuous in `p`, and
+  smooth in `x` for fixed `(σ, τ)`.
+* `glue p` maps the plumbed domain of `(σ, τ)` onto the fibre over `base p`, identifying two
+  distinct points exactly when the plumbing relation relates them, so that it is the map of the
+  plumbed curve onto that fibre; it sends the ordered marks and the points `x j` to the marks
+  over `base p`, and it is continuous in `(p, z)`, nodes included.
+* Off the nodes that stay, `glue p` is `incl ∘ glueLift p`, with `glueLift p` holomorphic into the
+  smooth locus, and smooth in `(x, z)` for fixed `(σ, τ)`.
+* At `(0, 0, x)`, `glue` is the map of glued curves of an arrow `iso x` from the curve over `b₀`
+  with its auxiliary marks moved to `x`, and at `(0, 0, x₀)` it is the map of the curve over
+  `b₀` onto its fibre; hence `base` is `b₀` there (`CurveChart.Regluing.base_center`).
+
+At `σ = 0` and `τ = 0` a regluing is an unfolding at `b₀` (`CurveChart.Regluing.toUnfolding`). -/
+structure Regluing {b₀ : c.B} (ζ : c.BranchCoordinates b₀) where
+  /-- The open set of parameters. -/
+  U : TopologicalSpace.Opens (ReglueParam c b₀)
+  /-- The points of `U` are parameters. -/
+  subset_parameters : (U : Set (ReglueParam c b₀)) ⊆ ζ.parameters
+  /-- No move of the nodes, no gluing and the present auxiliary marks are a point of `U`. -/
+  center_mem : ((0, 0, (c.fibre b₀).marking.point ∘ Sum.inr) : ReglueParam c b₀) ∈ U
+  /-- The base point of the plumbed curve. -/
+  base : ReglueParam c b₀ → c.B
+  /-- The base point depends continuously on the parameters. -/
+  continuousOn_base : ContinuousOn base U
+  /-- For fixed `(σ, τ)`, the base point depends smoothly on the auxiliary marks. -/
+  contMDiffOn_base : ∀ σ τ, ContMDiffOn (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+    𝓘(ℝ, CurveChartModel g n r) ∞ (fun x ↦ base (σ, τ, x)) {x | (σ, τ, x) ∈ U}
+  /-- The map of the plumbed domain onto the fibre over the base point. -/
+  glue : ReglueParam c b₀ → (Σ i, (c.fibre b₀).X i) → c.X
+  /-- On the plumbed domain, `glue p` takes values in the fibre over `base p`. -/
+  proj_glue : ∀ p ∈ U, ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, c.family.proj (glue p z) = base p
+  /-- The plumbed domain covers the fibre over `base p`. -/
+  exists_glue_eq : ∀ p ∈ U, ∀ y : c.X, c.family.proj y = base p →
+    ∃ z ∈ ζ.plumbedDomain p.1 p.2.1, glue p z = y
+  /-- On the plumbed domain, `glue p` identifies two distinct points exactly when the plumbing
+  relation relates them. -/
+  glue_eq_glue_iff : ∀ p ∈ U, ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, ∀ z' ∈ ζ.plumbedDomain p.1 p.2.1,
+    z ≠ z' → (glue p z = glue p z' ↔ ζ.PlumbingRel p.1 p.2.1 z z')
+  /-- The map `glue p` sends the ordered marks to the ordered marks over `base p`. -/
+  glue_point_inl : ∀ p ∈ U, ∀ a, glue p ((c.fibre b₀).marking.point (.inl a)) =
+    c.family.incl (c.markSection (.inl a) (base p))
+  /-- The map `glue p` sends the points `x j` to the auxiliary marks over `base p`. -/
+  glue_inr : ∀ p ∈ U, ∀ j, glue p (p.2.2 j) = c.family.incl (c.markSection (.inr j) (base p))
+  /-- The map `glue` is continuous in the parameters and the point of the plumbed domain, nodes
+  included. -/
+  continuousOn_glue : ContinuousOn (fun q : ReglueParam c b₀ × (Σ i, (c.fibre b₀).X i) ↦
+    glue q.1 q.2) {q | q.1 ∈ U ∧ q.2 ∈ ζ.plumbedDomain q.1.1 q.1.2.1}
+  /-- The map `glue` read on the smooth locus. -/
+  glueLift : ReglueParam c b₀ → (Σ i, (c.fibre b₀).X i) → c.Y
+  /-- Off the nodes that stay, `glue` is `glueLift`. -/
+  incl_glueLift : ∀ p ∈ U, ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, z ∉ ζ.remainingNodes p.1 p.2.1 →
+    c.family.incl (glueLift p z) = glue p z
+  /-- Off the nodes that stay, `glueLift p` is holomorphic: real differentiable, with values of
+  its differential in the vertical tangent space, where it is complex linear. -/
+  holomorphic_glueLift : ∀ p ∈ U, ∀ z ∈ ζ.plumbedDomain p.1 p.2.1,
+    z ∉ ζ.remainingNodes p.1 p.2.1 →
+    MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (glueLift p) z ∧
+      ∃ hv : ∀ v : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+          (glueLift p) z v ∈ c.family.verticalSpace (glueLift p z),
+        TauCeti.IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+          (c.family.verticalStructure (glueLift p z)).toLinearMap
+          (LinearMap.codRestrict _
+            (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+              (glueLift p) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv)
+  /-- For fixed `(σ, τ)`, `glueLift` is smooth in the auxiliary marks and the point, on the
+  plumbed domain off the nodes that stay. -/
+  contMDiffOn_glueLift : ∀ σ τ,
+    ContMDiffOn ((ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (fun q : (Fin r → Σ i, (c.fibre b₀).X i) × (Σ i, (c.fibre b₀).X i) ↦
+        glueLift (σ, τ, q.1) q.2)
+      {q | (σ, τ, q.1) ∈ U ∧ q.2 ∈ ζ.plumbedDomain σ τ ∧ q.2 ∉ ζ.remainingNodes σ τ}
+  /-- Without moves and gluing, the arrow from the curve over `b₀` with its auxiliary marks moved
+  to `x` to the curve over the base point. -/
+  iso : ∀ (x : Fin r → Σ i, (c.fibre b₀).X i) (hx : x ∈ (c.fibre b₀).marking.auxiliaryPositions),
+    ((0, 0, x) : ReglueParam c b₀) ∈ U →
+      ((c.fibre b₀).withAuxiliary x hx ⟶ c.fibre (base (0, 0, x)))
+  /-- On the glued curves, the arrow `iso x` is the map `glue (0, 0, x)`. -/
+  fibreHomeomorph_iso : ∀ (x : Fin r → Σ i, (c.fibre b₀).X i)
+    (hx : x ∈ (c.fibre b₀).marking.auxiliaryPositions) (hU : ((0, 0, x) : ReglueParam c b₀) ∈ U)
+    (z : Σ i, (c.fibre b₀).X i),
+    (c.fibreHomeomorph _ (Quotient.mk _ ((iso x hx hU).toIso z)) : c.X) = glue (0, 0, x) z
+  /-- Without moves and gluing, and at the present auxiliary marks, `glue` is the map of the curve
+  over `b₀` onto its fibre. -/
+  glue_center : ∀ z : Σ i, (c.fibre b₀).X i,
+    glue (0, 0, (c.fibre b₀).marking.point ∘ Sum.inr) z = c.fibreHomeomorph b₀ (Quotient.mk _ z)
+
+namespace Regluing
+
+variable {c} {b₀ : c.B} {ζ : c.BranchCoordinates b₀} (R : c.Regluing ζ)
+
+/-- **A regluing at `b₀` sends the parameters without moves and gluing, at the present auxiliary
+marks, to `b₀`.** There `glue` is the map of the curve over `b₀` onto its fibre, and it carries
+the plumbed domain into the fibre over the image of `base`. -/
+theorem base_center : R.base (0, 0, (c.fibre b₀).marking.point ∘ Sum.inr) = b₀ :=
+  c.eq_of_fibreHomeomorph _ fun z ↦ (R.fibreHomeomorph_iso _
+    (c.fibre b₀).marking.point_comp_inr_mem_auxiliaryPositions R.center_mem z).trans
+      (R.glue_center z)
+
+/-- The open set of positions `x` of the auxiliary marks with `(0, 0, x)` in the open set of a
+regluing. -/
+def unfoldingU : TopologicalSpace.Opens (Fin r → Σ i, (c.fibre b₀).X i) :=
+  ⟨(fun x ↦ ((0, 0, x) : ReglueParam c b₀)) ⁻¹' (R.U : Set (ReglueParam c b₀)),
+    R.U.isOpen.preimage (continuous_const.prodMk (continuous_const.prodMk continuous_id))⟩
+
+theorem mem_unfoldingU_iff {x : Fin r → Σ i, (c.fibre b₀).X i} :
+    x ∈ R.unfoldingU ↔ ((0, 0, x) : ReglueParam c b₀) ∈ R.U :=
+  Iff.rfl
+
+/-- A point of `unfoldingU` is a position of the auxiliary marks. -/
+theorem mem_auxiliaryPositions_of_mem_unfoldingU {x : Fin r → Σ i, (c.fibre b₀).X i}
+    (hx : x ∈ R.unfoldingU) : x ∈ (c.fibre b₀).marking.auxiliaryPositions :=
+  (R.subset_parameters hx).2.2.1
+
+/-- Off the flag points, `glue (0, 0, x)` is `glueLift (0, 0, x)` followed by the inclusion of the
+smooth locus. -/
+theorem incl_glueLift_zero_zero {x : Fin r → Σ i, (c.fibre b₀).X i}
+    (hx : ((0, 0, x) : ReglueParam c b₀) ∈ R.U) {z : Σ i, (c.fibre b₀).X i}
+    (hz : z ∉ flagPointSet (c.fibre b₀).data) :
+    c.family.incl (R.glueLift (0, 0, x) z) = R.glue (0, 0, x) z :=
+  R.incl_glueLift _ hx z (by simp) (by simpa using hz)
+
+/-- **At `σ = 0` and `τ = 0` a regluing at `b₀` is an unfolding at `b₀`**: its open set consists
+of the positions `x` of the auxiliary marks with `(0, 0, x)` in the open set of the regluing, and
+its base map and arrows are those of the regluing at `(0, 0, x)`. -/
+@[expose]
+def toUnfolding : c.Unfolding b₀ where
+  U := R.unfoldingU
+  subset_auxiliaryPositions _ hx := R.mem_auxiliaryPositions_of_mem_unfoldingU hx
+  center_mem := R.mem_unfoldingU_iff.2 R.center_mem
+  base x := R.base (0, 0, x.val)
+  contMDiff_base := (R.contMDiffOn_base 0 0).comp_contMDiff contMDiff_subtypeVal
+    fun x ↦ R.mem_unfoldingU_iff.1 x.property
+  iso x := R.iso x.val (R.mem_auxiliaryPositions_of_mem_unfoldingU x.property)
+    (R.mem_unfoldingU_iff.1 x.property)
+  pointOf_iso_center z := by
+    refine (c.pointOf_def _ z).trans ?_
+    exact (R.fibreHomeomorph_iso _ _ _ z).trans (R.glue_center z)
+  contMDiffOn_normalizationLift_iso := by
+    refine ((R.contMDiffOn_glueLift 0 0).comp
+      (contMDiff_subtypeVal.prodMap contMDiff_id).contMDiffOn
+      fun p (hp : p ∈ Set.univ ×ˢ _) ↦ ⟨R.mem_unfoldingU_iff.1 p.1.property, by simp,
+        by simpa using hp.2⟩).congr
+      fun p hp ↦ ?_
+    have hz : (R.iso p.1.val (R.mem_auxiliaryPositions_of_mem_unfoldingU p.1.property)
+        (R.mem_unfoldingU_iff.1 p.1.property)).toIso p.2 ∉ flagPointSet _ :=
+      (Iso.apply_mem_flagPointSet_iff _ _).not.mpr hp.2
+    refine c.family.isOpenEmbedding_incl.injective ?_
+    dsimp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, id_eq]
+    rw [c.incl_normalizationLift _ hz, R.fibreHomeomorph_iso,
+      R.incl_glueLift_zero_zero (R.mem_unfoldingU_iff.1 p.1.property) hp.2]
+  continuous_fibreHomeomorph_iso := by
+    refine (R.continuousOn_glue.comp_continuous
+      ((continuous_const.prodMk (continuous_const.prodMk
+        (continuous_subtypeVal.comp continuous_fst))).prodMk continuous_snd)
+      fun p ↦ ⟨R.mem_unfoldingU_iff.1 p.1.property, by simp⟩).congr
+      fun p ↦ (R.fibreHomeomorph_iso _ _ _ _).symm
+
+/-- A position of the auxiliary marks is in the open set of `toUnfolding` exactly when, without
+moves and gluing, it gives a point of the open set of the regluing. -/
+@[simp]
+theorem mem_toUnfolding_U_iff {x : Fin r → Σ i, (c.fibre b₀).X i} :
+    x ∈ R.toUnfolding.U ↔ ((0, 0, x) : ReglueParam c b₀) ∈ R.U :=
+  Iff.rfl
+
+/-- The base map of `toUnfolding` is that of the regluing without moves and gluing. -/
+@[simp]
+theorem toUnfolding_base (x : R.toUnfolding.U) : R.toUnfolding.base x = R.base (0, 0, x.val) :=
+  (rfl)
+
+/-- The arrows of `toUnfolding` are those of the regluing. -/
+theorem toUnfolding_iso (x : R.toUnfolding.U) :
+    R.toUnfolding.iso x =
+      R.iso x.val (R.mem_auxiliaryPositions_of_mem_unfoldingU x.property)
+    (R.mem_unfoldingU_iff.1 x.property) :=
+  (rfl)
+
+end Regluing
+
+/-- **A regluing at a fibre without nodes, in a chart without auxiliary marks**: there is no node
+to move or smooth and no mark to move, so the base point stays and `glue` is the map of the curve
+over `b₀` onto its fibre. -/
+def regluingOfIsEmpty {c : CurveChart g n 0} {b₀ : c.B} [IsEmpty (c.fibre b₀).Flag]
+    (ζ : c.BranchCoordinates b₀) : c.Regluing ζ where
+  U := ⊤
+  subset_parameters p _ := ⟨isEmptyElim, isEmptyElim,
+    Marking.mem_auxiliaryPositions_iff.2 ⟨fun j ↦ j.elim0, fun j ↦ j.elim0⟩, fun j ↦ j.elim0⟩
+  center_mem := trivial
+  base _ := b₀
+  continuousOn_base := continuousOn_const
+  contMDiffOn_base _ _ := contMDiffOn_const
+  glue _ z := c.fibreHomeomorph b₀ (Quotient.mk _ z)
+  proj_glue _ _ _ _ := c.family.proj_coe_fibre _
+  exists_glue_eq _ _ y hy := by
+    obtain ⟨q, hq⟩ := (c.fibreHomeomorph b₀).surjective
+      ⟨y, c.family.mem_fibre_iff.mpr hy⟩
+    obtain ⟨z, rfl⟩ := Quotient.exists_rep q
+    exact ⟨z, fun e ↦ isEmptyElim e.1, congrArg Subtype.val hq⟩
+  glue_eq_glue_iff _ _ z _ z' _ hzz' := iff_of_false
+    (fun h ↦ hzz' (c.eq_of_fibreHomeomorph_mk_eq (by simp [flagPointSet_eq_empty]) h))
+    (ζ.not_plumbingRel_of_isEmpty _ _ _ _)
+  glue_point_inl _ _ a := (c.incl_markSection _ _).symm
+  glue_inr _ _ j := j.elim0
+  continuousOn_glue := (continuous_subtypeVal.comp ((c.fibreHomeomorph b₀).continuous.comp
+    (continuous_quotient_mk'.comp continuous_snd))).continuousOn
+  glueLift _ := c.normalizationLift b₀
+  incl_glueLift _ _ z _ _ := c.incl_normalizationLift b₀ (by simp [flagPointSet_eq_empty])
+  holomorphic_glueLift _ _ z _ _ :=
+    (c.normalizationLift_spec b₀ (by simp [flagPointSet_eq_empty])).2
+  contMDiffOn_glueLift _ _ :=
+    (c.contMDiffOn_normalizationLift b₀).comp contMDiff_snd.contMDiffOn
+    fun _ _ ↦ by simp [flagPointSet_eq_empty]
+  iso x hx _ := (remarkingOfIsEmpty b₀).iso x hx trivial
+  fibreHomeomorph_iso x hx _ z := (remarkingOfIsEmpty b₀).fibreHomeomorph_iso x hx trivial z
+  glue_center _ := rfl
+
 end CurveChart
 
 /-! ### The chart of the thrice-marked sphere -/
@@ -332,6 +765,15 @@ theorem isGluingChart_threePointedSphereChart : threePointedSphereChart.IsGluing
     fun j ↦ j.elim0, 0, Set.univ, Filter.univ_mem, contMDiffOn_const,
     ⟨fun _ _ _ ↦ Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0)) _ _, fun _ ↦
       ⟨0, Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0) × (Fin 0 → ℂ)) _ _⟩⟩⟩
+
+/-- **The chart of the thrice-marked sphere has a regluing in all Möbius coordinates**: its fibre
+has no node and it has no auxiliary marks (`CurveChart.regluingOfIsEmpty`). -/
+theorem nonempty_regluing_threePointedSphereChart (b₀ : threePointedSphereChart.B)
+    (ζ : threePointedSphereChart.BranchCoordinates b₀) :
+    Nonempty (threePointedSphereChart.Regluing ζ) :=
+  haveI : IsEmpty (threePointedSphereChart.fibre b₀).Flag := by
+    rw [threePointedSphereChart_fibre]; infer_instance
+  ⟨CurveChart.regluingOfIsEmpty ζ⟩
 
 end SymplecticGeometry
 
