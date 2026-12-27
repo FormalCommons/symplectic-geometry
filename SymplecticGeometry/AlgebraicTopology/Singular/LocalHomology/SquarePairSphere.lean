@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulatio
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.SquareClass
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.Basic
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FundamentalClass
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.TopHomology
 
 /-!
@@ -31,18 +32,15 @@ the chain of `α` is the image under the inclusion `ℂ → OnePoint ℂ` of the
 class of `complexUnitSquare` in `H₂(ℂ, ℂ ∖ {p})`, which is minus the local orientation of `ℂ` at
 `p` (`SymplecticGeometry.homologyπ_orderedCycleOfCube_complexUnitSquare`). The inclusion carries
 the local orientation of `ℂ` at `p` to that of the sphere at `p`
-(`TauCeti.localHomologyMap_coe_complexHomologicalOrientation`), as both are read in the affine
-chart. The minus sign is Tau Ceti's orientation convention, as `SquareClass.lean` explains.
+(`TauCeti.singularHomologyMap_ofSubsetMap_coe_complexHomologicalOrientation`). The minus sign is
+Tau Ceti's orientation convention, as `SquareClass.lean` explains.
 
 The argument adapts the proof of Tau Ceti's `TauCeti.uliftIntIso_complexFundamentalClass_eq`,
 which compares the fundamental class of the sphere with the class of the standard sphere at the
-point `0`, and the comparison of local orientations adapts its private lemma
-`uliftIntSingularHomologyIso_hom_complexHomologicalOrientation_zero`, the case `p = 0`.
+point `0`.
 
 ## Main results
 
-* `TauCeti.localHomologyMap_coe_complexHomologicalOrientation`: the inclusion `ℂ → OnePoint ℂ`
-  carries the canonical local orientation of `ℂ` at `p` to that of the Riemann sphere at `p`.
 * `SymplecticGeometry.homologyClass_orderedChain_sub_eq_neg_complexFundamentalClass`: the class
   of `orderedChain α - orderedChain β` is minus the fundamental class of the Riemann sphere.
 
@@ -59,29 +57,6 @@ noncomputable section
 
 open AlgebraicTopology CategoryTheory OnePoint Set
 open scoped unitInterval
-
-namespace TauCeti
-
-/-- **The inclusion of `ℂ` in the Riemann sphere preserves the canonical local orientations.** The
-inclusion `ℂ → OnePoint ℂ` carries the canonical local orientation of `ℂ` at `p` to that of the
-Riemann sphere at `p`, through the map of local homology `H₂(ℂ, ℂ ∖ {p}) → H₂(S², S² ∖ {p})`. -/
-theorem localHomologyMap_coe_complexHomologicalOrientation (p : ℂ) :
-    localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩
-        (S := {p}) (T := {(p : OnePoint ℂ)}) (fun _ h ↦ coe_injective h) 2
-        (complexHomologicalOrientation ℂ p).val =
-      (complexHomologicalOrientation (OnePoint ℂ) p).val := by
-  rw [complexHomologicalOrientation_apply_of_mem_maximalAtlas (k := 1)
-      (StructureGroupoid.id_mem_maximalAtlas _) (OpenPartialHomeomorph.mem_refl_source p),
-    complexHomologicalOrientation_apply_of_mem_maximalAtlas (k := 1) affineChart_mem_maximalAtlas
-      (by simp [affineChart_source])]
-  -- In the affine chart, the inclusion `ℂ → OnePoint ℂ` is the identity.
-  exact OpenPartialHomeomorph.localHomologyMap_localOrientationOfOrientedChart Complex.orientation
-    Complex.finrank_real_complex ⟨((↑) : ℂ → OnePoint ℂ), continuous_coe⟩
-    (OpenPartialHomeomorph.refl ℂ) affineChart
-    (OpenPartialHomeomorph.mem_refl_source p) _
-    (Filter.Eventually.of_forall fun z ↦ affineChart_coe z) _
-
-end TauCeti
 
 namespace SymplecticGeometry
 
@@ -152,9 +127,6 @@ theorem homologyClass_orderedChain_sub_eq_neg_complexFundamentalClass
       TopPair.orderedCycleOfCube ℤ (j.comp complexUnitSquare) hα := by
     rw [TopPair.cyclesMap_orderedCycleOfCube _ _ _ (he ▸ hα)]
     congr 1
-  have hloc := localHomologyMap_coe_complexHomologicalOrientation p
-  -- `rw` does not match `localHomologyMap_def` against `hloc` up to reducible unfolding.
-  erw [localHomologyMap_def] at hloc
   refine (congrArg _ hcyc.symm).trans ?_
   rw [← ModuleCat.comp_apply, ← HomologicalComplex.homologyπ_naturality, ModuleCat.comp_apply]
   have hmap : HomologicalComplex.homologyMap ((TopPair.ofSubset ({p}ᶜ : Set (TopCat.of ℂ))
@@ -164,7 +136,8 @@ theorem homologyClass_orderedChain_sub_eq_neg_complexFundamentalClass
     rw [TopPair.singularHomologyMap, SSetPair.homologyMap]
   rw [hmap, homologyπ_orderedCycleOfCube_complexUnitSquare hp, ← ConcreteCategory.comp_apply,
     ← TopPair.singularHomologyMap_comp_uliftIntSingularHomologyIso_hom,
-    ConcreteCategory.comp_apply, map_neg, map_neg, hloc]
+    ConcreteCategory.comp_apply, map_neg, map_neg,
+    singularHomologyMap_ofSubsetMap_coe_complexHomologicalOrientation p hj]
 
 end SymplecticGeometry
 

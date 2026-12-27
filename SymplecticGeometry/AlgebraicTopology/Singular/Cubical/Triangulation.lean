@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.Coordinat
 import TauCeti.AlgebraicTopology.Singular.Cubical.Comparison.Relative.Cube.Pair
 
 /-!
-# The ordered triangulation of degenerate cycles and its naturality
+# Ordered triangulations: degenerate cycles, naturality, cubes agreeing on the boundary
 
 Tau Ceti's natural homotopy `TauCeti.orderedTriangulationHomotopy` relates the ordered
 triangulation `TauCeti.orderedTriangulationNatTrans` of raw cubical chains to the normalization
@@ -28,8 +28,10 @@ in maps of pairs (`TopPair.cyclesMap_orderedCycleOfCube`), so the map of pairs
 proofs of Tau Ceti's cubical versions, `TopPair.cyclesMap_cubicalCycleOfCube` and
 `TauCeti.homologyMap_cubeBoundaryPairHom_cubeBoundaryPairCycle`.
 
-Two cubes `c c'` that agree on the boundary of the cube have the same faces, so by Tau Ceti's
-`TauCeti.SingularCube.orderedChain_boundary` the difference of their ordered triangulations is a
+Two cubes `c c'` that agree on the boundary of the cube have the same faces
+(`TauCeti.SingularCube.face_eq_of_eqOn_boundary`), so by Tau Ceti's
+`TauCeti.SingularCube.orderedChain_boundary` their ordered triangulations have the same boundary
+(`TauCeti.SingularCube.orderedChain_comp_d_eq_of_eqOn_boundary`) and their difference is a
 cycle (`TauCeti.SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary`). If `c` sends the
 boundary into the subspace of a pair and `c'` lies in that subspace, the class of this cycle maps
 to the relative class of `c`
@@ -81,23 +83,23 @@ namespace SingularCube
 variable {C : Type*} [Category C] [Preadditive C] [Limits.HasCoproducts.{u} C]
 
 /-- Two cubes that agree on the boundary of the cube have the same faces. -/
-theorem face_eq_face_of_eqOn_boundary {c c' : SingularCube X (n + 1)}
+theorem face_eq_of_eqOn_boundary {c c' : SingularCube X (n + 1)}
     (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) (i : Fin (n + 1)) {t : unitInterval}
     (ht : t = 0 ∨ t = 1) : face i t c = face i t c' := by
   ext x
   rw [face_apply, face_apply]
   exact h ⟨i, by simpa using ht⟩
 
-/-- **Two cubes that agree on the boundary triangulate to a cycle**: if `c = c'` on the boundary of
-the cube, the difference of their ordered triangulations `TauCeti.SingularCube.orderedChain` is
-killed by the boundary map, in every coefficient object. -/
-theorem orderedChain_sub_orderedChain_comp_d_of_eqOn_boundary {c c' : SingularCube X (n + 1)}
+/-- **Two cubes that agree on the boundary have the same boundary**: if `c = c'` on the boundary
+of the cube, their ordered triangulations `TauCeti.SingularCube.orderedChain` have the same image
+under the boundary map, in every coefficient object. -/
+theorem orderedChain_comp_d_eq_of_eqOn_boundary {c c' : SingularCube X (n + 1)}
     (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) (M : C) :
-    (orderedChain c M - orderedChain c' M) ≫ ((TopCat.toSSet.obj X).chainComplex M).d (n + 1) n =
-      0 := by
-  rw [Preadditive.sub_comp, orderedChain_boundary, orderedChain_boundary, sub_eq_zero]
+    orderedChain c M ≫ ((TopCat.toSSet.obj X).chainComplex M).d (n + 1) n =
+      orderedChain c' M ≫ ((TopCat.toSSet.obj X).chainComplex M).d (n + 1) n := by
+  rw [orderedChain_boundary, orderedChain_boundary]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [face_eq_face_of_eqOn_boundary h i (.inr rfl), face_eq_face_of_eqOn_boundary h i (.inl rfl)]
+  rw [face_eq_of_eqOn_boundary h i (.inr rfl), face_eq_of_eqOn_boundary h i (.inl rfl)]
 
 /-- If `c = c'` on the boundary of the cube, the difference of their ordered triangulations with
 coefficients in a ring `k` is a singular cycle. -/
@@ -106,12 +108,11 @@ theorem d_orderedChain_sub_orderedChain_of_eqOn_boundary {c c' : SingularCube X 
     ((singularChains k).obj X).d (n + 1) n ((orderedChain c (ModuleCat.of k k)).hom 1 -
       (orderedChain c' (ModuleCat.of k k)).hom 1) = 0 := by
   have h' := ConcreteCategory.congr_hom
-    (orderedChain_sub_orderedChain_comp_d_of_eqOn_boundary h (ModuleCat.of k k)) (1 : k)
-  simp only [ModuleCat.hom_comp, ModuleCat.hom_sub, LinearMap.comp_apply, LinearMap.sub_apply,
-    ModuleCat.hom_zero, LinearMap.zero_apply] at h'
+    (orderedChain_comp_d_eq_of_eqOn_boundary h (ModuleCat.of k k)) (1 : k)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h'
   -- `singularChains k` is the chain complex of `TopCat.toSSet` with coefficients `k`, by
   -- definition.
-  exact h'
+  exact (map_sub _ _ _).trans (sub_eq_zero.2 h')
 
 end SingularCube
 
