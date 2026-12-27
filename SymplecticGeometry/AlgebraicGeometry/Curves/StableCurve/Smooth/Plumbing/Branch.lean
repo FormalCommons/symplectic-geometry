@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Topology.Constructions.Pi
 
@@ -285,10 +286,10 @@ theorem projDiv_crossRatioNum_branchMatrix_zero [DecidableEq K]
   -- The coordinates of the projections are nonzero, since `p 0` and `p 1` are distinct special
   -- points of `w`.
   have hy0 (k : Fin 4) : y (p k) ≠ 0 := by
-    intro h0
-    have hsame (l : Fin 4) : p k = p l := hy _ _ (by rw [hp k, hp l])
-      (Matrix.det_eq_zero_of_row_eq_zero 0 fun j ↦ by simp [h0])
-    exact hpt h01 (by rw [← hsame 0, ← hsame 1])
+    obtain ⟨l, hl⟩ : ∃ l, p k ≠ p l := by
+      by_contra! h
+      exact hpt h01 (by rw [← h 0, ← h 1])
+    exact Matrix.left_ne_zero_of_det_ne_zero (mt (hy _ _ (by rw [hp k, hp l])) hl)
   choose c hc hcv using hv
   have hv0 (k : Fin 4) : v k ≠ 0 := by
     rw [hcv k]
