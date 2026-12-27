@@ -485,6 +485,13 @@ theorem mem_bubblingZ_iff_of_norm_le (hz : ‖equivRealProdCLM.symm z‖ ≤ ρ)
   ⟨mem_Z_of_mem_bubblingZ, fun h ↦ mem_bubblingZ_iff.2 ⟨h, hz.lt_of_ne (L.norm_ne z h)⟩⟩
 
 omit [FiniteDimensional ℝ E] in
+/-- `mem_bubblingZ_iff_of_norm_le` for the point of `ℝ × ℝ` of a complex number `w` with
+`‖w‖ ≤ ρ`. -/
+theorem equivRealProdCLM_mem_bubblingZ_iff_of_norm_le {w : ℂ} (hw : ‖w‖ ≤ ρ) :
+    equivRealProdCLM w ∈ L.bubblingZ ↔ equivRealProdCLM w ∈ L.Z :=
+  mem_bubblingZ_iff_of_norm_le (by rwa [ContinuousLinearEquiv.symm_apply_apply])
+
+omit [FiniteDimensional ℝ E] in
 /-- The points of `L.bubblingZ` lie in the disc of radius `ρ`. -/
 theorem mem_ball_of_mem_bubblingZ (hz : z ∈ L.bubblingZ) :
     equivRealProdCLM.symm z ∈ ball (0 : ℂ) ρ :=

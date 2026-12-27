@@ -347,10 +347,9 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
   rw [← image_coe_closedBall_union_image_invChart_symm_closedBall hr] at hq
   rcases hq with ⟨w, hw, rfl⟩ | ⟨u, hu, rfl⟩
   · rw [mem_closedBall_zero_iff] at hw
-    have hw' : ‖equivRealProdCLM.symm (equivRealProdCLM w)‖ ≤ L.r := by
-      rwa [ContinuousLinearEquiv.symm_apply_apply]
     by_cases hwZ : equivRealProdCLM w ∈ L.affine.Z
-    · exact .inr (.inl ⟨_, (ChartBubbleTreeLimit.mem_bubblingZ_iff_of_norm_le hw').2 hwZ,
+    · exact .inr (.inl ⟨_,
+        (ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hw).2 hwZ,
         by rw [ContinuousLinearEquiv.symm_apply_apply]⟩)
     refine .inr (.inr (.inr ⟨w, rfl,
       fun z hz h ↦ hwZ (h ▸ ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz), fun z hz h ↦ ?_,
@@ -365,10 +364,9 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
   rcases eq_or_ne u 0 with rfl | hu0
   · exact .inl invChart_symm_zero
   rw [mem_closedBall_zero_iff] at hu
-  have hu' : ‖equivRealProdCLM.symm (equivRealProdCLM u)‖ ≤ L.r⁻¹ := by
-    rwa [ContinuousLinearEquiv.symm_apply_apply]
   by_cases huZ : equivRealProdCLM u ∈ L.atInfty.Z
-  · exact .inr (.inr (.inl ⟨_, (ChartBubbleTreeLimit.mem_bubblingZ_iff_of_norm_le hu').2 huZ,
+  · exact .inr (.inr (.inl ⟨_,
+      (ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hu).2 huZ,
       by rw [ContinuousLinearEquiv.symm_apply_apply]⟩))
   -- Off `∞`, the point `invChart.symm u` is the point `u⁻¹` of the affine chart.
   have hui : invChart.symm u = ((u⁻¹ : ℂ) : OnePoint ℂ) := invChart_symm_of_ne_zero hu0
