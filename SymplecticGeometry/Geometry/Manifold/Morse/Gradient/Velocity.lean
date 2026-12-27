@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
+import SymplecticGeometry.Geometry.Manifold.Flow.Velocity
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 
 /-!
@@ -15,14 +17,25 @@ import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 Let `f` be a `C²` function on a compact boundaryless manifold `M` modelled on a finite-dimensional
 real space `E`, with a smooth Riemannian metric `g`. This file relates the derivative of a map
 along `-∇f` to its velocity along the orbits of the negative gradient flow, and draws a few
-consequences; none of them involves a critical point or a chart centred at one.
+consequences, and reads `-∇f` in a chart of the maximal atlas; none of them involves a critical
+point or a chart centred at one.
 
 The derivative along `-∇f` of a map to a normed space, differentiable at a point `x`, is the
-velocity at time `0` of that map along the orbit of `x`. For a chart `q` of the maximal `C¹` atlas,
+velocity at time `0` of that map along the orbit of `x`
+(`Flow.mvfderiv_apply_eq_deriv_comp_of_isMIntegralCurve`, for any flow whose orbits are integral
+curves of a field). For a chart `q` of the maximal `C¹` atlas,
 this velocity is not `0` when `x` is not a critical point, since `-∇f x ≠ 0` and the derivative of
 `q` is injective; the same holds for `f` itself, whose derivative along `-∇f` is negative there.
 A map that vanishes at the points of an invariant set near a point of it has velocity `0` along
-the orbit of that point, which stays in the set, so its derivative there kills `-∇f`.
+the orbit of that point, which stays in the set, so its derivative there kills `-∇f`
+(`Flow.mfderiv_apply_eq_zero_of_isInvariant`).
+
+Read through a chart `q` of the maximal `C¹` atlas, an orbit moves with the coordinate field
+`VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f)` of `-∇f` in `q` while it
+stays in the source of `q`, by `HasMFDerivAt.hasDerivAt_comp_mpullback_symm_of_mem_maximalAtlas`
+(`SymplecticGeometry.Geometry.Manifold.VectorField.Chart`); for a chart of the maximal `C²`
+atlas that field is `C¹` on the target of `q`, by
+`ContMDiffAt.contDiffAt_mpullback_symm_of_mem_maximalAtlas`.
 
 For a map `ψ` to a finite-dimensional space that is `C¹` at `x` and moves along the orbit of `x`
 with nonzero velocity `v`, a complement `H` of the line through `v` is the kernel of a linear form
@@ -33,6 +46,10 @@ is `C¹` at `x` and moves with velocity `1` along the orbit.
 
 * `SymplecticGeometry.mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow`: the derivative of a
   map along `-∇f` is its velocity along the orbit.
+* `SymplecticGeometry.hasDerivAt_comp_negGradientFlow`: the orbits read through a chart `q` of the
+  maximal `C¹` atlas move with the coordinate field of `-∇f` in `q` in the source of `q`.
+* `SymplecticGeometry.contDiffAt_mpullback_symm_neg_mgradient`: in a chart of the maximal `C²`
+  atlas, that coordinate field is `C¹`.
 * `SymplecticGeometry.mfderiv_neg_mgradient_eq_zero_of_isInvariant`: a map that vanishes on an
   invariant set near a point of it has a derivative there that kills `-∇f`.
 * `SymplecticGeometry.deriv_comp_negGradientFlow_ne_zero`: a chart reads the orbit through a point
@@ -67,15 +84,25 @@ theorem mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow (hf : ContMDiff �
     mvfderiv 𝓘(ℝ, E) ψ x (-mgradient 𝓘(ℝ, E) f x) =
       deriv (fun t ↦ ψ (negGradientFlow g hf t x)) 0 := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hγ := isMIntegralCurve_negGradientFlow g hf x 0
-  beta_reduce at hγ
-  rw [Flow.map_zero_apply] at hγ
-  have h := Manifold.hasDerivAt_comp_curve (g := ψ) (γ := fun t ↦ negGradientFlow g hf t x)
-    (t := 0) (by rwa [Flow.map_zero_apply]) hγ
-  rw [Flow.map_zero_apply] at h
-  exact h.deriv.symm
+  exact Flow.mvfderiv_apply_eq_deriv_comp_of_isMIntegralCurve
+    (isMIntegralCurve_negGradientFlow g hf x) hψ
 
-open Filter Topology in
+/-- **The orbits of the negative gradient flow read in a chart.** Let `q` be a chart of the
+maximal `C¹` atlas. Whenever the negative gradient flow carries `x` into the source of `q` at
+time `s`, the orbit of `x` read through `q` has at `s` the velocity given by the coordinate field
+of `-∇f` in `q` at `q (negGradientFlow g hf s x)`. -/
+theorem hasDerivAt_comp_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {x : M}
+    {s : ℝ} (hs : negGradientFlow g hf s x ∈ q.source) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    HasDerivAt (fun s ↦ q (negGradientFlow g hf s x))
+      (mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f) (q (negGradientFlow g hf s x)))
+      s := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  exact HasMFDerivAt.hasDerivAt_comp_mpullback_symm_of_mem_maximalAtlas hq
+    (isMIntegralCurve_negGradientFlow g hf x s) hs
+
+open Topology in
 /-- **A map that vanishes on an invariant set near a point of it is constant along `-∇f`
 there.** Let `R` be a map from `M` to a normed space, differentiable at a point `p` of a set `s`
 that the negative gradient flow leaves invariant, and let `R` vanish at the points of `s` near
@@ -88,16 +115,8 @@ theorem mfderiv_neg_mgradient_eq_zero_of_isInvariant (hf : ContMDiff 𝓘(ℝ, E
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F) R p (-mgradient 𝓘(ℝ, E) f p) = 0 := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hcont : Tendsto (fun t ↦ negGradientFlow g hf t p) (𝓝 0) (𝓝 p) := by
-    simpa using ((negGradientFlow g hf).continuous continuous_id continuous_const).tendsto
-      (0 : ℝ)
-  have hev : (fun t ↦ R (negGradientFlow g hf t p)) =ᶠ[𝓝 0] fun _ ↦ 0 := by
-    filter_upwards [hcont.eventually hRs] with t ht
-    exact ht (hs t hp)
-  have h := mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf hR
-  rw [hev.deriv_eq, deriv_const, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-    NormedSpace.fromTangentSpace_apply] at h
-  exact h
+  exact Flow.mfderiv_apply_eq_zero_of_isInvariant (isMIntegralCurve_negGradientFlow g hf p) hR hs
+    hp hRs
 
 /-- **A chart reads the orbit through a point that is not critical with nonzero velocity.** Let
 `q` be a chart of the maximal `C¹` atlas of `M` and `x` a point of its source that is not a
@@ -156,6 +175,19 @@ theorem deriv_self_comp_negGradientFlow_ne_zero (hf : ContMDiff 𝓘(ℝ, E) �
     ((hf.contMDiffAt (x := x)).mdifferentiableAt two_ne_zero)]
   exact (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 fun h ↦
     hx (mem_criticalPoints.2 (mvfderiv_eq_zero_iff.1 h))).ne
+
+omit [CompactSpace M] [T2Space M] in
+/-- **The negative gradient field read in a chart is `C¹`.** For `f` of class `C²` and `q` a
+chart of the maximal `C²` atlas, the coordinate field of `-∇f` in `q` is `C¹` at every point of the
+target of `q`. -/
+theorem contDiffAt_mpullback_symm_neg_mgradient (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M) {z : E}
+    (hz : z ∈ q.target) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ContDiffAt ℝ 1 (mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f)) z := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  exact ((contMDiff_neg_mgradient_one hf) _).contDiffAt_mpullback_symm_of_mem_maximalAtlas
+    (by norm_num) hq hz
 
 end SymplecticGeometry
 
