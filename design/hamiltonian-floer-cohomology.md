@@ -1673,8 +1673,10 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
        `exists_isSliceChart_unstableSet_inter_stableSet_level`, the map
        $\varphi_s$ on the slice subspace has the invertible derivative
        above, and `HasStrictFDerivAt.toOpenPartialHomeomorph` gives a
-       local homeomorphism (`exists_openPartialHomeomorph_levelCoord`,
-       in `LevelCoords.lean`). Composing, $F_0(W)$ contains a product of
+       local homeomorphism
+       (`TauCeti.IsSliceChart.exists_openPartialHomeomorph_comp_extChartAt`,
+       in `Geometry/Manifold/TangentCone/LocalHomeomorph.lean`). Composing,
+       $F_0(W)$ contains a product of
        neighbourhoods of the $\varphi_s(z_s)$.
 4. *The case with no box.* When `x` is a maximum, `y` a minimum and
    `k = 0`, $\Sigma_0=W^u(x)\cap W^s(y)\cap\{f=b_0\}$ is open in the
@@ -1689,7 +1691,7 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
    from it onto $\Sigma_0$, with inverse
    `Flow.brokenRecordThrough` (Tau Ceti's
    `Flow.levelSliceHomeomorph` is the same map between two levels). With
-   `exists_openPartialHomeomorph_levelCoord`, which here reads
+   `TauCeti.IsSliceChart.exists_openPartialHomeomorph_comp_extChartAt`, which here reads
    $\varphi_0$ as a chart of the level, `Corners.lean` takes for `Λ` the
    record through the inverse of $\varphi_0$ at $\varphi_0(z_0)+\xi$ and
    applies `TauCeti.exists_homeomorph_cornerBall_of_injOn` with
