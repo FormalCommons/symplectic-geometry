@@ -7,9 +7,11 @@ module
 
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
+public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Topology.Category.TopPair
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
+import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
 /-!
 # Relative chains of an MF-set on a pair of spaces
@@ -33,7 +35,9 @@ The relative chains are functorial in maps of pairs (`SymplecticGeometry.MFSet.r
 and in morphisms of MF-sets (`SymplecticGeometry.MFSet.relChainsPushforward`), and these maps
 commute with each other and with the maps of the short exact sequence: they come from morphisms
 of short complexes (`SymplecticGeometry.MFSet.relChainsShortComplexMap`,
-`SymplecticGeometry.MFSet.relChainsShortComplexPushforward`).
+`SymplecticGeometry.MFSet.relChainsShortComplexPushforward`). By the five lemma, a morphism of
+MF-sets that induces quasi-isomorphisms of the chains on both spaces of a pair induces one of the
+relative chains (`SymplecticGeometry.MFSet.quasiIso_relChainsPushforward`).
 
 The presentation as a cokernel follows that of the relative singular chains in Tau Ceti's
 `TopPair.singularChainComplex` and Mathlib's `SSetPair.chainComplex`.
@@ -53,6 +57,8 @@ The presentation as a cokernel follows that of the relative singular chains in T
 * `SymplecticGeometry.MFSet.relChainsPushforward`,
   `SymplecticGeometry.MFSet.relChainsShortComplexPushforward`,
   `SymplecticGeometry.MFSet.relChainsPushforwardFunctor`: functoriality in morphisms of MF-sets.
+* `SymplecticGeometry.MFSet.relChainsPushforwardNatTrans`: the maps induced by a morphism of
+  MF-sets, as a natural transformation of functors of the pair.
 
 ## Main results
 
@@ -69,6 +75,7 @@ The presentation as a cokernel follows that of the relative singular chains in T
   `SymplecticGeometry.MFSet.relChainsPushforward_comp`,
   `SymplecticGeometry.MFSet.relChainsMap_comp_relChainsPushforward`: functoriality, and
   naturality of the maps induced by morphisms of MF-sets in maps of pairs.
+* `SymplecticGeometry.MFSet.quasiIso_relChainsPushforward`: the five lemma for relative chains.
 
 ## References
 
@@ -405,6 +412,16 @@ def relChainsShortComplexPushforward (f : Y ⟶ Z) :
   comm₂₃ := (relChainsπ_relChainsPushforward P R f).symm
 
 variable (P) in
+/-- **Five lemma for relative chains**: if a morphism of MF-sets `f : Y ⟶ Z` induces
+quasi-isomorphisms of the chains on both spaces of a pair `P`, then it induces a quasi-isomorphism
+of the relative chains on `P`. This is Mathlib's `HomologicalComplex.HomologySequence.quasiIso_τ₃`
+applied to `SymplecticGeometry.MFSet.relChainsShortComplexPushforward`. -/
+theorem quasiIso_relChainsPushforward (f : Y ⟶ Z) [QuasiIso (chainsPushforward P.fst R f)]
+    [QuasiIso (chainsPushforward P.snd R f)] : QuasiIso (relChainsPushforward P R f) :=
+  HomologicalComplex.HomologySequence.quasiIso_τ₃ (relChainsShortComplexPushforward P R f)
+    (Y.relChainsShortComplex_shortExact P R) (Z.relChainsShortComplex_shortExact P R) ‹_› ‹_›
+
+variable (P) in
 /-- The **relative chains over `R` on a pair, as a functor of the MF-set**: it sends an MF-set
 `Y` to `Y.relChains P R`, and a morphism of MF-sets `f` to
 `SymplecticGeometry.MFSet.relChainsPushforward P R f`. -/
@@ -414,6 +431,15 @@ def relChainsPushforwardFunctor : MFSet.{u} ⥤ ChainComplex (ModuleCat.{max u v
   map f := relChainsPushforward P R f
   map_id Y := relChainsPushforward_id Y P R
   map_comp f f' := relChainsPushforward_comp P R f f'
+
+/-- The maps of relative chains induced by a morphism of MF-sets `f : Y ⟶ Z`, as a natural
+transformation of functors of the pair (`SymplecticGeometry.MFSet.relChainsFunctor`): its
+component at `P` is `SymplecticGeometry.MFSet.relChainsPushforward P R f`. -/
+@[expose, simps]
+def relChainsPushforwardNatTrans (f : Y ⟶ Z) :
+    (Y.relChainsFunctor R : TopPair.{v} ⥤ _) ⟶ Z.relChainsFunctor R where
+  app P := relChainsPushforward P R f
+  naturality _ _ φ := relChainsMap_comp_relChainsPushforward R f φ
 
 end Relative
 
