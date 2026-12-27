@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Di
 public import SymplecticGeometry.Topology.Homotopy.AsymptoticCylinderClass
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.EndArea
 import TauCeti.Geometry.Symplectic.Hamiltonian.ContractibleAction.NearbyLoops
+import SymplecticGeometry.Topology.UnitInterval
 
 /-!
 # The areas of the ends of an asymptotic cylinder
@@ -165,28 +166,18 @@ theorem exists_mk_eq_symm_ofAsymptotic_min (hT : IsTube Φ R V U w (fun t ↦ x 
     rfl
   refine ⟨w', fun s t ↦ by rw [hw'_apply, hy], ?_⟩
   -- The clamped cylinder stays in the tube.
-  set A := ((asymptoticLoopHomotopy hv hloop h₀ h₁).toAddCircleHomotopy 1).cast
-    x.toAddCircle_toLoop y.toAddCircle_toLoop
+  set A := asymptoticHomotopy hv hloop h₀ h₁ with hA_def
   have hA (q : unitInterval × AddCircle (1 : ℝ)) : A q ∈ U ∧ dist (Φ (A q)) (Φ (x q.2)) < δ := by
     obtain ⟨r, θ⟩ := q
     obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
-    simp only [A, ContinuousMap.Homotopy.cast_apply, AddCircle.ofUnitInterval_apply,
-      ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_mul]
-    simp only [mul_one]
-    by_cases hr₀ : r = 0
-    · subst hr₀
-      simp only [ContinuousMap.HomotopyWith.apply_zero, Path.coe_toContinuousMap,
-        ContinuousMap.toLoop_apply, mul_one, dist_self]
+    dsimp only
+    rw [AddCircle.ofUnitInterval_apply, mul_one, hA_def, asymptoticHomotopy_apply_coe]
+    rcases unitInterval.eq_zero_or_eq_one_or_mem_Ioo r with rfl | rfl | hr
+    · rw [asymptoticLoopMap_zero, ContinuousMap.toLoop_apply, mul_one, dist_self]
       exact ⟨hT.mem_addCircle _, hT.pos⟩
-    by_cases hr₁ : r = 1
-    · subst hr₁
-      simp only [ContinuousMap.HomotopyWith.apply_one, Path.coe_toContinuousMap,
-        ContinuousMap.toLoop_apply, mul_one]
+    · rw [asymptoticLoopMap_one, ContinuousMap.toLoop_apply, mul_one]
       exact hT.close_addCircle le_rfl hy _
-    have hr : (r : ℝ) ∈ Ioo 0 1 :=
-      ⟨lt_of_le_of_ne r.property.1 fun h ↦ hr₀ (Subtype.ext h.symm),
-        lt_of_le_of_ne r.property.2 fun h ↦ hr₁ (Subtype.ext h)⟩
-    rw [asymptoticLoopHomotopy_apply_of_mem_Ioo _ _ _ _ hr]
+    rw [asymptoticLoopMap_of_mem_Ioo hr]
     exact hT.close _ (min_le_right _ _) _
   -- The straight cylinder is homotopic to the reversed clamped cylinder relative to its ends.
   have hhom : w'.Homotopic A.symm := by

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import SymplecticGeometry.Order.Filter.AtTopBot.Prod
 public import SymplecticGeometry.Topology.Homotopy.AddCircle
+public import SymplecticGeometry.Topology.Homotopy.AsymptoticLoopMap
 public import TauCeti.Topology.Homotopy.AsymptoticCylinder
 public import TauCeti.Topology.Homotopy.CylinderLoops
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cap.EndArea
@@ -39,12 +40,16 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   loops between any two loops whose circle maps are its ends; the two constructions are inverse
   (`ContinuousMap.Homotopy.toAddCircleHomotopy_toLoopHomotopy`,
   `ContinuousMap.Homotopy.toLoopHomotopy_toAddCircleHomotopy`).
-* `SymplecticGeometry.CylinderClass.ofAsymptotic`: for loops `x y : C(AddCircle 1, X)` and a
-  cylinder `w` whose loops converge, jointly with the angle, to the loop `x.toLoop` as `s → -∞`
-  and to `y.toLoop` as `s → +∞` (the hypotheses of `TauCeti.asymptoticLoopHomotopy`), the class
-  of the cylinder `toAddCircleHomotopy 1` of the free homotopy it traces, moved from
+* `SymplecticGeometry.CylinderClass.asymptoticHomotopy`: for loops `x y : C(AddCircle 1, X)` and
+  a cylinder `w` whose loops converge, jointly with the angle, to the loop `x.toLoop` as `s → -∞`
+  and to `y.toLoop` as `s → +∞` (the hypotheses of `TauCeti.asymptoticLoopHomotopy`), the
+  cylinder `toAddCircleHomotopy 1` of the free homotopy it traces, moved from
   `x.toLoop.toAddCircle 1` to `x` and from `y.toLoop.toAddCircle 1` to `y` by
-  `ContinuousMap.toAddCircle_toLoop`. A stationary cylinder gives `CylinderClass.refl x`
+  `ContinuousMap.toAddCircle_toLoop`. At the time `r` and the point `t ∈ [0, 1]` of the circle it
+  is the map of the square `SymplecticGeometry.asymptoticLoopMap w x.toLoop y.toLoop`
+  (`SymplecticGeometry.CylinderClass.asymptoticHomotopy_apply_coe`).
+* `SymplecticGeometry.CylinderClass.ofAsymptotic`: the class of that homotopy. A stationary
+  cylinder gives `CylinderClass.refl x`
   (`SymplecticGeometry.CylinderClass.ofAsymptotic_of_forall_eq`), by Tau Ceti's
   `TauCeti.asymptoticLoopHomotopy_eq_refl`, and translating a cylinder in `s` does not change its
   class (`SymplecticGeometry.CylinderClass.ofAsymptotic_comp_add`). For the latter, Tau Ceti's
@@ -97,6 +102,8 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   circle maps.
 * `ContinuousMap.Homotopy.toLoopHomotopy`: a homotopy of circle maps as a free homotopy of
   loops.
+* `SymplecticGeometry.CylinderClass.asymptoticHomotopy`: the homotopy of circle maps traced by a
+  cylinder with asymptotic loops.
 * `SymplecticGeometry.CylinderClass.ofAsymptotic`: the class of cylinders of a cylinder with
   asymptotic loops.
 * `SymplecticGeometry.cylinderLoopAt`: the loop of a cylinder at a height.
@@ -452,6 +459,42 @@ end SymplecticGeometry
 
 namespace SymplecticGeometry.CylinderClass
 
+section Homotopy
+
+variable {X : Type*} [TopologicalSpace X] {x y : C(AddCircle (1 : ℝ), X)} {w : ℝ × ℝ → X}
+  (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1))
+  (h₀ : ∀ t : I, Tendsto w (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t)))
+  (h₁ : ∀ t : I, Tendsto w (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y.toLoop t)))
+
+/-- **The homotopy traced by a cylinder with asymptotic loops.** Let `w : ℝ × ℝ → X` be a
+continuous cylinder, `w (s, 0) = w (s, 1)`, whose loops `t ↦ w (s, t)` converge, jointly with
+`t`, to the loop of `x` as `s → -∞` and to the loop of `y` as `s → +∞`. The free homotopy of loops
+that it traces, `TauCeti.asymptoticLoopHomotopy`, read as a homotopy of maps from the circle
+`AddCircle 1` from `x` to `y`: at the time `r` and the point `t ∈ [0, 1]` of the circle it is
+`x t` for `r = 0`, `y t` for `r = 1`, and `w (log (r / (1 - r)), t)` otherwise
+(`SymplecticGeometry.CylinderClass.asymptoticHomotopy_apply_coe`). -/
+def asymptoticHomotopy : ContinuousMap.Homotopy x y :=
+  ((TauCeti.asymptoticLoopHomotopy hw hloop h₀ h₁).toAddCircleHomotopy 1).cast
+    x.toAddCircle_toLoop y.toAddCircle_toLoop
+
+theorem asymptoticHomotopy_def :
+    asymptoticHomotopy hw hloop h₀ h₁ =
+      ((TauCeti.asymptoticLoopHomotopy hw hloop h₀ h₁).toAddCircleHomotopy 1).cast
+        x.toAddCircle_toLoop y.toAddCircle_toLoop :=
+  (rfl)
+
+/-- At the time `r` and the point `t ∈ [0, 1]` of the circle, the homotopy traced by `w` is the
+map of the square `SymplecticGeometry.asymptoticLoopMap` of `w` and of the loops of `x` and `y`:
+`x.toLoop t` for `r = 0`, `y.toLoop t` for `r = 1`, and `w (log (r / (1 - r)), t)` otherwise. -/
+theorem asymptoticHomotopy_apply_coe (r t : I) :
+    asymptoticHomotopy hw hloop h₀ h₁ (r, ((t : ℝ) : AddCircle (1 : ℝ))) =
+      asymptoticLoopMap w x.toLoop y.toLoop (r, t) := by
+  rw [asymptoticHomotopy_def, ContinuousMap.Homotopy.cast_apply, ← mul_one (t : ℝ),
+    ContinuousMap.HomotopyWith.toAddCircleHomotopy_apply_mul,
+    asymptoticLoopHomotopy_eq_asymptoticLoopMap]
+
+end Homotopy
+
 variable {X : Type} [TopologicalSpace X] {x y : C(AddCircle (1 : ℝ), X)} {w : ℝ × ℝ → X}
   (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1))
   (h₀ : ∀ t : I, Tendsto w (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t)))
@@ -461,15 +504,11 @@ variable {X : Type} [TopologicalSpace X] {x y : C(AddCircle (1 : ℝ), X)} {w : 
 continuous cylinder, `w (s, 0) = w (s, 1)`, whose loops `t ↦ w (s, t)` converge, jointly with
 `t`, to the loop of `x` as `s → -∞` and to the loop of `y` as `s → +∞`. Its class from `x` to `y`
 is the class of the free homotopy of loops that it traces, `TauCeti.asymptoticLoopHomotopy`, read
-as a homotopy of maps from the circle `AddCircle 1`. -/
+as a homotopy of maps from the circle `AddCircle 1` (`asymptoticHomotopy`). -/
 def ofAsymptotic : CylinderClass x y :=
-  mk (((TauCeti.asymptoticLoopHomotopy hw hloop h₀ h₁).toAddCircleHomotopy 1).cast
-    x.toAddCircle_toLoop y.toAddCircle_toLoop)
+  mk (asymptoticHomotopy hw hloop h₀ h₁)
 
-theorem ofAsymptotic_def :
-    ofAsymptotic hw hloop h₀ h₁ =
-      mk (((TauCeti.asymptoticLoopHomotopy hw hloop h₀ h₁).toAddCircleHomotopy 1).cast
-        x.toAddCircle_toLoop y.toAddCircle_toLoop) :=
+theorem ofAsymptotic_def : ofAsymptotic hw hloop h₀ h₁ = mk (asymptoticHomotopy hw hloop h₀ h₁) :=
   (rfl)
 
 /-- **The class depends only on the cylinder**: two cylinders with the same values have the same
@@ -488,7 +527,8 @@ theorem ofAsymptotic_of_forall_eq
     (h₁ : ∀ t : I, Tendsto w (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t)))
     (hx : ∀ s (t : I), w (s, t) = x.toLoop t) :
     ofAsymptotic hw hloop h₀ h₁ = refl x := by
-  rw [ofAsymptotic_def, TauCeti.asymptoticLoopHomotopy_eq_refl hw hloop h₀ h₁ hx,
+  rw [ofAsymptotic_def, asymptoticHomotopy_def,
+    TauCeti.asymptoticLoopHomotopy_eq_refl hw hloop h₀ h₁ hx,
     ContinuousMap.HomotopyWith.toAddCircleHomotopy_refl, ← mk_refl]
   congr 1
   ext q
@@ -516,7 +556,7 @@ theorem ofAsymptotic_comp_neg {hw' : Continuous fun q : ℝ × ℝ ↦ w (-q.1, 
     rw [ContinuousMap.HomotopyWith.symm_apply,
       TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo hw hloop h₀ h₁ hr', unitInterval.coe_symm_eq,
       sub_sub_cancel, ← Real.log_inv, inv_div]
-  rw [ofAsymptotic_def, ofAsymptotic_def, ← hG,
+  rw [ofAsymptotic_def, asymptoticHomotopy_def, ofAsymptotic_def, asymptoticHomotopy_def, ← hG,
     ContinuousMap.HomotopyWith.toAddCircleHomotopy_symm, ← mk_symm]
   refine congrArg mk (ContinuousMap.Homotopy.ext fun q ↦ ?_)
   simp only [ContinuousMap.Homotopy.cast_apply, ContinuousMap.Homotopy.symm_apply]
@@ -535,7 +575,7 @@ theorem ofAsymptotic_comp_add (a : ℝ) :
     (TauCeti.tendsto_cylinderLoops_of_forall_tendsto hw h₁) a
   rw [TauCeti.cylinderLoopHomotopy_eq_symm_asymptoticLoopHomotopy _ _ _ _ h₀' h₁',
     TauCeti.cylinderLoopHomotopy_eq_symm_asymptoticLoopHomotopy _ _ _ _ h₀ h₁] at h
-  rw [ofAsymptotic_def, ofAsymptotic_def]
+  rw [ofAsymptotic_def, asymptoticHomotopy_def, ofAsymptotic_def, asymptoticHomotopy_def]
   refine (mk_eq_mk_of_homotopic (ContinuousMap.Homotopy.Homotopic.of_reparam
     (fun s ↦ σ (r (σ s))) (by fun_prop) (by simp [hr₁]) (by simp [hr₀]) fun s θ ↦ ?_)).symm
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
@@ -571,7 +611,8 @@ theorem ofAsymptotic_eq_trans (b : ℝ) :
     (fun r t hr ↦ TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo hw hloop h₀ h₁ hr t)
     (fun r t hr ↦ TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo hw₀ hloop₀ h₀₀ h₀₁ hr t)
     (fun r t hr ↦ TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo hw₁ hloop₁ h₁₀ h₁₁ hr t)
-  rw [ofAsymptotic_def, ofAsymptotic_def, ofAsymptotic_def, ← mk_trans]
+  rw [ofAsymptotic_def, asymptoticHomotopy_def, ofAsymptotic_def, asymptoticHomotopy_def,
+    ofAsymptotic_def, asymptoticHomotopy_def, ← mk_trans]
   refine mk_eq_mk_of_homotopic (ContinuousMap.Homotopy.Homotopic.of_reparam ρ hρ hρ₀ hρ₁
     fun s θ ↦ ?_)
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
@@ -601,7 +642,7 @@ theorem ofAsymptotic_clamp_eq_mk {a b : ℝ} (hab : a < b) :
   set ρ := TauCeti.Floer.logitClamp hab
   have hρ₀ : ρ 0 = 0 := TauCeti.Floer.logitClamp_zero hab
   have hρ₁ : ρ 1 = 1 := TauCeti.Floer.logitClamp_one hab
-  rw [ofAsymptotic_def]
+  rw [ofAsymptotic_def, asymptoticHomotopy_def]
   refine (mk_eq_mk_of_homotopic (ContinuousMap.Homotopy.Homotopic.of_reparam ρ
     (TauCeti.Floer.continuous_logitClamp hab) hρ₀ hρ₁ fun s θ ↦ ?_)).symm
   rcases eq_or_ne (s : ℝ) 0 with hs | hs

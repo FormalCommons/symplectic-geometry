@@ -19,11 +19,24 @@ inside some `O i`, any two distinct ones meeting in a finite set
 The pieces are the images under `γ` of the intervals of a subdivision of `[0, 1]` subordinate to
 the cover, which Mathlib's `exists_monotone_Icc_subset_open_cover_unitInterval` gives. Two of
 them meet at most in the image of a common endpoint, since `γ` is injective.
+
+The file also splits a point of `[0, 1]` into the two endpoints and the open interval
+(`unitInterval.eq_zero_or_eq_one_or_mem_Ioo`).
 -/
 
 public section
 
 open Set unitInterval
+
+/-- A point of the unit interval is `0`, `1`, or lies in the open interval `(0, 1)`. -/
+theorem unitInterval.eq_zero_or_eq_one_or_mem_Ioo (r : I) :
+    r = 0 ∨ r = 1 ∨ (r : ℝ) ∈ Ioo 0 1 := by
+  rcases eq_or_ne r 0 with h₀ | h₀
+  · exact .inl h₀
+  rcases eq_or_ne r 1 with h₁ | h₁
+  · exact .inr (.inl h₁)
+  exact .inr (.inr ⟨lt_of_le_of_ne r.property.1 fun h ↦ h₀ (Subtype.ext h.symm),
+    lt_of_le_of_ne r.property.2 fun h ↦ h₁ (Subtype.ext h)⟩)
 
 /-- **An arc cut into short arcs subordinate to an open cover**: if `γ : unitInterval → X` is
 continuous and injective and open sets `O i` cover its range, that range is the union of a finite
