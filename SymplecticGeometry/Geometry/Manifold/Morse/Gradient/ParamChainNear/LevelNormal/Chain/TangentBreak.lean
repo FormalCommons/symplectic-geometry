@@ -96,13 +96,16 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf} {n 
 namespace IsGluingTower
 
 /-- **The tangent cone of the level slice at a break, near a point.** Let `ht`, `D`, a continuous
-chart `e` of the chains of the ends, the broken chain `P (0, s, v₀)`, `lv i`, `j < n`, `pr`, `H`,
-`ℓ` and `t₁` be as in
+chart `e` of the chains of the ends, the broken chain `P (0, s, v₀)`, the regular level `lv i`,
+`j < n` and `t₁` be as in
 `IsGluingTower.exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le`, so that
-`z = φ t₁ (w j)` lies on the level `lv i`, with `hEnt = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` and
-`hEx = hEnt ∘ φ (T (j + 1))`, and let `q₀` be a point at which the chain `e q₀` leaves box `j` at
-`w j`. Let the negative gradient of `f` for `g` be Morse–Smale, let `D.c (j + 1) ≠ D.c (j + 2)` be
-nondegenerate critical points, and let the boxes `j` and `j + 1` read their charts, and their
+`z = φ t₁ (w j)` lies on the level `lv i`, and let `q₀` be a point at which the chain `e q₀`
+leaves box `j` at `w j`. The functions `hEx` and `hEnt`, whose levels the normal coordinates use
+as sections, are arbitrary;
+`BoxChainData.IsGluingTower.exists_forall_levelNormalCoord_chainLevelPoints_eq` takes
+`hEnt = ℓ ∘ pr ∘ (D.B (j + 1)).readStable` and `hEx = hEnt ∘ φ (T (j + 1))`. Let the negative
+gradient of `f` for `g` be Morse–Smale, let `D.c (j + 1) ≠ D.c (j + 2)` be nondegenerate critical
+points, and let the boxes `j` and `j + 1` read their charts, and their
 unstable and stable sets on their factors, in the boxes of radii `R₁ > r j` and `R₁' > r (j + 1)`,
 as in `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`.
 
@@ -127,8 +130,7 @@ theorem exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le
     (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
     {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
     (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
-    {j : ℕ} (hj : j < n) {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    {pr : (D.B (j + 1)).stable → W} {ℓ : W →L[ℝ] ℝ}
+    {j : ℕ} (hj : j < n) (hEx hEnt : M → ℝ)
     {t₁ : ℝ} (hi : lv i = f (negGradientFlow g hf t₁ (w j)))
     {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
     (hq₀ : ((e q₀ : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 = w j)
@@ -164,15 +166,13 @@ theorem exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le
           (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ (w j))
             (negGradientFlow g hf t₁ (w j)))) ≤
         C * ‖(D.B j).levelNormalCoord (D.B (j + 1))
-              (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
-              (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y))) t₁ (T (j + 1) - t₁)
+              hEx hEnt t₁ (T (j + 1) - t₁)
               (negGradientFlow g hf t₁ (w j)) (lv i)
               (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ (w j))
                 (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
                   (f (cond bs (D.c 1) xs)) i)) -
             (D.B j).levelNormalCoord (D.B (j + 1))
-              (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
-              (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y))) t₁ (T (j + 1) - t₁)
+              hEx hEnt t₁ (T (j + 1) - t₁)
               (negGradientFlow g hf t₁ (w j)) (lv i)
               (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf t₁ (w j))
                 (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
@@ -201,19 +201,20 @@ theorem exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le
     (D.B j).exists_infDist_sub_tangentConeAt_levelNormalCoord_le (D.B (j + 1)) hms hc hc' hcc'
       hread hU hU' hread' hS hS' hv₁R hy₁R (t := t₁) (t' := T (j + 1) - t₁) (z := z)
       (by rw [← hwj]) (by rw [← hent', ← Flow.map_add, neg_sub, sub_add_cancel]) hi.symm
-      (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
-      (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y))) hδ
+      hEx hEnt hδ
   -- Near `q₀`, the point on the level lies in the neighbourhood that the lemma gives.
   exact ⟨C, hC, _, ((continuousAt_extChartAt z).tendsto.comp hR) hV,
     fun q hq q' hq' ↦ hCV _ hq _ hq'⟩
 
 /-- **The tangent cones of the level slices at every break.** Let `ht`, `D`, a continuous chart
 `e` of the chains of the ends and the broken chain `P (0, s, v₀)` be as in
-`IsGluingTower.exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le`, and take at every
-break `j < n` section data `pr j`, `ℓ j`, with `hEnt j = ℓ j ∘ pr j ∘ (D.B (j + 1)).readStable`
-and `hEx j = hEnt j ∘ φ (T (j + 1))`, and a time `t j` such that `z j = φ (t j) (w j)` lies on the
-regular level `lv (i j)`. Let `q₀ = (0, w₀)` be a point of the cube of `e` with box parameters
-`0` whose chain leaves box `j` at `w j` for every `j < n`. Let the negative gradient of `f` for
+`IsGluingTower.exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le`, take at every break
+`j < n` a time `t j` such that `z j = φ (t j) (w j)` lies on the regular level `lv (i j)`, and
+functions `hEx j` and `hEnt j`, arbitrary, whose levels the normal coordinates use as sections, such
+as `hEnt j = ℓ j ∘ pr j ∘ (D.B (j + 1)).readStable` and `hEx j = hEnt j ∘ φ (T (j + 1))` for the
+section data of `BoxChainData.IsGluingTower.exists_forall_norm_levelNormalCoord_sub_le`. Let
+`q₀ = (0, w₀)` be a point of the cube of `e` with box parameters `0` whose chain leaves box `j` at
+`w j` for every `j < n`. Let the negative gradient of `f` for
 `g` be Morse–Smale, let the critical points `D.c (j + 1)` of the boxes `j ≤ n` be nondegenerate,
 with `D.c (j + 1) ≠ D.c (j + 2)` for `j < n`, and let every box `j ≤ n` read its chart, and its
 stable and unstable sets on their factors, in its box of radius `R j > r j`, as in
@@ -247,8 +248,7 @@ theorem exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le
     (hec : Continuous e) {ι : Type*} {lv : ι → ℝ}
     {i : ℕ → lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
     (hlv : ∀ j < n, ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv (i j))
-    {W : ℕ → Type*} [∀ j, NormedAddCommGroup (W j)] [∀ j, NormedSpace ℝ (W j)]
-    {pr : ∀ j, (D.B (j + 1)).stable → W j} {ℓ : ∀ j, W j →L[ℝ] ℝ}
+    (hEx hEnt : ℕ → M → ℝ)
     {t : ℕ → ℝ} (hi : ∀ j < n, lv (i j) = f (negGradientFlow g hf (t j) (w j)))
     {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
     (hq₀τ : (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).1 = 0)
@@ -284,17 +284,13 @@ theorem exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le
           (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))
             (negGradientFlow g hf (t j) (w j)))) ≤
         C * ‖(D.B j).levelNormalCoord (D.B (j + 1))
-              (fun y ↦ ℓ j (pr j ((D.B (j + 1)).readStable
-                (negGradientFlow g hf (T (j + 1)) y))))
-              (fun y ↦ ℓ j (pr j ((D.B (j + 1)).readStable y))) (t j) (T (j + 1) - t j)
+              (hEx j) (hEnt j) (t j) (T (j + 1) - t j)
               (negGradientFlow g hf (t j) (w j)) (lv (i j))
               (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))
                 (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
                   (f (cond bs (D.c 1) xs)) (i j))) -
             (D.B j).levelNormalCoord (D.B (j + 1))
-              (fun y ↦ ℓ j (pr j ((D.B (j + 1)).readStable
-                (negGradientFlow g hf (T (j + 1)) y))))
-              (fun y ↦ ℓ j (pr j ((D.B (j + 1)).readStable y))) (t j) (T (j + 1) - t j)
+              (hEx j) (hEnt j) (t j) (T (j + 1) - t j)
               (negGradientFlow g hf (t j) (w j)) (lv (i j))
               (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))
                 (D.chainLevelPoints (e q' : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
@@ -310,7 +306,7 @@ theorem exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le
   -- The bound at every break, each with its own constant and neighbourhood of `q₀`.
   choose C hC U hU hCU using fun j : Fin n ↦
     ht.exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le hΦ hcrit hb he hec
-      (hlv j j.isLt) j.isLt (pr := pr j) (ℓ := ℓ j) (hi j j.isLt) (hq₀ j j.isLt) hms
+      (hlv j j.isLt) j.isLt (hEx j) (hEnt j) (hi j j.isLt) (hq₀ j j.isLt) hms
       (hc j j.isLt.le) (hc (j + 1) j.isLt) (hcc' j j.isLt) (hrR j j.isLt.le)
       (hread j j.isLt.le) (hSU j j.isLt.le).2 (hU' j j.isLt.le) (hrR (j + 1) j.isLt)
       (hread (j + 1) j.isLt) (hSU (j + 1) j.isLt).1 (hS' (j + 1) j.isLt) hδ
