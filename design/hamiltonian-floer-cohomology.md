@@ -1848,7 +1848,9 @@ equivariant form for the modified thickenings of
 - `Gluing/Linear/`: the index of the weighted realization `x.sobolevL`
   of the linearized operator of a thickened trajectory on a simplex, with
   weights below the spectral gaps of the asymptotic operators: the grading
-  difference plus the dimension of the simplex plus the dimensions of the
+  difference plus the dimension `finrank ℝ x.flowLineDirections` of the
+  faces that hold the flow lines (the dimension of the simplex when no line
+  has two equal coordinates in `(0, 1)`) plus the dimensions of the
   obstruction spaces. The curve is fixed in that operator, so the
   translations of the cylinders, which the flow spaces divide out, are
   still among its solutions; the local model of `LocalModel.lean` takes
@@ -1898,7 +1900,7 @@ theorem, not a second one for trajectories without spheres.
 **The statement.** `Floer.ThickenedTrajectory.index_sobolevL`, in
 `Gluing/Linear/Basic.lean`: for an admissible weight and `2 < r < ∞`,
 
-`((x.sobolevL w Φ hf 𝒜 κ r).index : ℤ) = q.grading - p.grading + n + ∑ α : I, finrank ℝ α.val.2.E`,
+`((x.sobolevL w Φ hf 𝒜 κ r).index : ℤ) = q.grading - p.grading + finrank ℝ x.flowLineDirections + ∑ α : I, finrank ℝ α.val.2.E`,
 
 with `grading` the plan's grading of `Moduli/Orbit.lean` (or of
 `LoopCappedOrbit.lean`, once trajectories are indexed by
@@ -1918,9 +1920,16 @@ $\bar y$). The terms come from the pieces of the domain:
   breaking punctures between cylinders give no condition: the orbits there
   are fixed, and the weighted sections tend to zero;
 - the directions `ċ i`: the dimension of the open face of `σ` that holds
-  the line `i`, the difference of its two vertices, so `n` in all, as
-  consecutive lines share a vertex and the chain starts at `0` and ends
-  at `n`;
+  the line `i`, the number of distinct values in `(0, 1)` of its
+  coordinates, since coordinates equal at one time stay equal along the
+  line; in all `finrank ℝ x.flowLineDirections`
+  (`ThickenedTrajectory.finrank_flowLineDirections`). This is at most `n`,
+  and is `n` exactly when no line has two equal coordinates in `(0, 1)`
+  (`ThickenedTrajectory.finrank_flowLineDirections_eq_iff`): then the line
+  `i` lies in the open face spanned by the vertices from its end vertex to
+  its start vertex, of dimension their difference, and these differences
+  add up to `n`, as consecutive lines share a vertex and the chain starts
+  at `0` and ends at `n`;
 - the directions `ė`: $\sum_\alpha\dim E_\alpha$;
 - the extra marks add nothing: the curve is fixed, the marks enter only
   through the values of the sections in the finite term, and their
@@ -1933,9 +1942,15 @@ adding a spherical class $A$ to a capping lowers the grading by
 $2c_1(A)$ (`grading_vadd`). The curve being fixed, a solution of the
 linearized equation may still move each cylinder along $s$ together with
 its line on the simplex; for an unbroken trajectory with no spheres and
-`I = ∅`, the flow space has dimension one less than the index,
-$\operatorname{gr}q-\operatorname{gr}p+n-1$. The count of the moduli of
-the curve, of the translations and of the marks is `LocalModel.lean`'s.
+`I = ∅`, the stratum of the trajectory has dimension one less than the
+index, $\operatorname{gr}q-\operatorname{gr}p$ plus `finrank ℝ x.flowLineDirections` minus one.
+The flow space has dimension $\operatorname{gr}q-\operatorname{gr}p+n-1$:
+the difference is the number of coinciding coordinates of the line, each
+of which gives a corner coordinate, as in the charts of
+`SmallHamiltonian/Corners.lean`, so the
+trajectory lies on a face of that codimension. The count of the moduli of
+the curve, of the translations, of the marks and of these corner
+coordinates is `LocalModel.lean`'s.
 
 **Signs.** Tau Ceti's index of a cylinder is
 $\mathrm{CZ}(\Psi_+)-\mathrm{CZ}(\Psi_-)$, its loops at $s=\pm\infty$,
@@ -2051,7 +2066,8 @@ of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
   on `ċ` and `ė`, plus terms of finite rank, as in the proof of
   `x.isFredholm_sobolevL`; the codimension of the node subspace is
   $\dim M$ times the number of spheres; the dimensions of the faces of the
-  lines add up to `n`; and the gradings add up along the chain of
+  lines add up to `finrank ℝ x.flowLineDirections`
+  (`finrank_flowLineDirections`); and the gradings add up along the chain of
   cylinders with `grading_vadd` for the spheres.
 
 The building issues of `Gluing/Linear/`, in order; together they are
