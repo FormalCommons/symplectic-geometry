@@ -33,7 +33,7 @@ from a preimage under `sobolevL`.
 * `ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_continuousValue`
   gives the identity for any `ζ` whose continuous representative is the weighted reading of `v`, for
   `2 < p < ∞`. Since that reading is smooth, `ζ` is then almost everywhere its jet, by
-  `TauCeti.CylinderSobolev.ae_eq_jet_continuousValue`.
+  `TauCeti.CylinderSobolev.ae_eq_jet_continuousValue_of_contDiffOn`.
 
 ## Proof
 
@@ -136,7 +136,7 @@ theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_continuousV
       fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderLinearization w v i z) := by
   refine v.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_ae_eq_jet w h i ζ ?_
   rw [← hζ]
-  refine CylinderSobolev.ae_eq_jet_continuousValue hp2 hp ζ ?_
+  refine CylinderSobolev.ae_eq_jet_continuousValue_of_contDiffOn hp2 hp ζ ?_
   rw [hζ]
   exact (((Φ i).contDiff_exp_smul_inverse h.contDiff
     (v.contMDiff_cylinderVariation i)).of_le (by norm_cast)).contDiffOn

@@ -185,7 +185,7 @@ theorem exists_mem_H1_of_weightedOperatorL_eq_zero (hr : 2 < r) (hrt : r ≠ ∞
     rw [h0, Pi.zero_apply, hz]
     exact (Φ i).weightedCoeff_jet_continuousValue_eq_zero hκ' hL hr hrt hζ z
   · exact hj.coeFn_toLp.trans
-      (ae_eq_jet_continuousValue hr hrt ζ (hξ.of_le (by norm_num)).contDiffOn).symm
+      (ae_eq_jet_continuousValue_of_contDiffOn hr hrt ζ (hξ.of_le (by norm_num)).contDiffOn).symm
 
 end IsAdmissibleWeight
 

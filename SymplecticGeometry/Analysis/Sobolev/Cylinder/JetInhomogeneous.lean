@@ -41,8 +41,8 @@ the constant complex structure `A z v = i v`, read as a real-linear map, and the
 zero `G z v = B z v - g z`, which is of class `Cˡ` jointly in `(z, v)`. That theorem gives the
 regularity. For the pointwise equation, the continuous representative `ξ` of `ζ` is of class `C¹`
 and periodic, and its jet agrees with `ζ` almost everywhere on the strip
-(`TauCeti.CylinderSobolev.ae_eq_jet_of_fst_ae_eq`), so it solves the equation at every point
-(`TauCeti.CylinderSobolev.apply_jet_eq_of_ae_eq_jet_of_jetOperator_ae_eq`).
+(`TauCeti.CylinderSobolev.ae_eq_jet_continuousValue_of_contDiffOn`), so it solves the equation
+at every point (`TauCeti.CylinderSobolev.apply_jet_eq_of_ae_eq_jet_of_jetOperator_ae_eq`).
 
 This is interior elliptic regularity for the Cauchy–Riemann operator with a term of order zero
 and a smooth right-hand side, as in Appendix B.4 of McDuff–Salamon; this file was not compared
@@ -113,7 +113,7 @@ theorem apply_jet_continuousValue_eq_of_jetOperator_ae_eq (hp : 2 < p) (hpt : p 
     (contDiff_continuousValue_of_jetOperator_ae_eq hp hpt hℓ hB haper ha haL hg hgper ζ hζ).of_le
       (by exact_mod_cast hℓ)
   have hξper := continuousValue_add_one hp hpt ζ
-  have hjet := ae_eq_jet_continuousValue hp hpt ζ hξ.contDiffOn
+  have hjet := ae_eq_jet_continuousValue_of_contDiffOn hp hpt ζ hξ.contDiffOn
   have hac : Continuous a := continuous_of_continuous_comp_inl_I_smul ha hB.continuous
   exact apply_jet_eq_of_ae_eq_jet_of_jetOperator_ae_eq hac haper haL hg.continuous hgper hζ hξ
     hξper hjet z
