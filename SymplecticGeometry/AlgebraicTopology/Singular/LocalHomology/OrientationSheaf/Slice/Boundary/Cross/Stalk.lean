@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Cross
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Cross.Basic
 
 /-!
 # The boundary companion of the carried cross product on stalks
@@ -15,7 +15,7 @@ half-spaces, let `e` be a normal slice chart of `C`, and let `hb` say that the r
 to `∂T` is a normal coordinate of the boundary slice `S = {x : ∂T | ↑x ∈ C}`, which
 `φ = SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph` identifies with `∂C`.
 
-`Slice/Boundary/Cross.lean` reads the boundary companion
+`Slice/Boundary/Cross/Basic.lean` reads the boundary companion
 `SymplecticGeometry.IsNormalSliceChart.productChartWithBoundaryCrossBoundary` of the carried cross
 product in the local homology of `∂T` at a point `x` of `S`, through the isomorphism
 `localHomologyProductChartIso` of the restricted chart
@@ -33,8 +33,8 @@ This is the form in which
 
 The proof replaces the normal factor of `hb` by the stalk isomorphism of the restricted chart
 (`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_eq`), applies the cross product
-with the orientation line, which is injective
-(`SymplecticGeometry.bijective_orientationLineCross`), and compares both sides there through
+with the orientation line on stalks, which is injective
+(`SymplecticGeometry.orientationLineCrossStalkEquiv`), and compares both sides there through
 `SymplecticGeometry.IsNormalSliceChart.orientationLineCross_map_orientationSheafStalkEquiv` and
 `productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomologyProductChartIso`; the
 map `id × φ⁻¹` is moved across the cross product by
@@ -164,39 +164,15 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBound
       {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C} := by
     simp [ModelWithCorners.interior_eq_univ]
   rw [hb.orientationSheafStalkEquiv_eq k he.isNormalSliceChart_boundaryChart x hxs hxT hxC]
-  have hinj : Function.Injective fun z ↦ orientationLineCross k F x _
-      ((orientationSheafStalkIsoOfMemInterior k _
-        𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) ⟨x, hxC⟩).hom.hom.lTensor
-          (k ⊗[ℤ] orientationModule F) z) :=
-    -- `LinearEquiv.lTensor` of `Iso.toLinearEquiv` is `LinearMap.lTensor` of the forward map.
-    (bijective_orientationLineCross k F x _).injective.comp
-      (LinearEquiv.lTensor (k ⊗[ℤ] orientationModule F)
-        (orientationSheafStalkIsoOfMemInterior k _ _ ⟨x, hxC⟩).toLinearEquiv).injective
   -- Compare both sides after the cross product with the orientation line.
-  refine hinj ?_
-  dsimp only
-  rw [he.isNormalSliceChart_boundaryChart.orientationLineCross_map_orientationSheafStalkEquiv k x
-    hxs hxT hxC s, LinearMap.lTensor_tmul, orientationLineCross_tmul]
-  rw [orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf k ⟨x, hxC⟩]
-  have hint : (orientationSheafInteriorStalkIso k ((f.halfSpaceModelWithCorners hf).boundary T)
-      𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-      ⟨(x : (f.halfSpaceModelWithCorners hf).boundary T), hxT⟩).hom s =
-      (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-        (ModelWithCorners.isOpenEmbedding_subtypeVal_interior
-          (I := modelWithCornersSelf ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
-          ((f.halfSpaceModelWithCorners hf).boundary T))
-        ⟨(x : (f.halfSpaceModelWithCorners hf).boundary T), hxT⟩
-        (finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)))).inv
-        ((orientationSheafStalkLocalHomologyIso k ((f.halfSpaceModelWithCorners hf).boundary T)
-          (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-          (x : (f.halfSpaceModelWithCorners hf).boundary T)).hom s) := by
-    rw [← orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf k
-        ⟨(x : (f.halfSpaceModelWithCorners hf).boundary T), hxT⟩,
-      orientationSheafStalkIsoOfMemInterior_hom,
-      ← localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal _
-        (ModelWithCorners.isOpenEmbedding_subtypeVal_interior _ _),
-      ConcreteCategory.comp_apply, Iso.hom_inv_id_apply]
-  rw [hint, hs, ConcreteCategory.congr_hom
+  refine (orientationLineCrossStalkEquiv k F _ ⟨x, hxC⟩).injective ?_
+  rw [orientationLineCrossStalkEquiv_apply, orientationLineCrossStalkEquiv_apply,
+    he.isNormalSliceChart_boundaryChart.orientationLineCross_map_orientationSheafStalkEquiv k x
+    hxs hxT hxC s, LinearMap.lTensor_tmul, orientationLineCross_tmul,
+    orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf k ⟨x, hxC⟩,
+    orientationSheafInteriorStalkIso_hom_modelWithCornersSelf k
+    ⟨(x : (f.halfSpaceModelWithCorners hf).boundary T), hxT⟩, ConcreteCategory.comp_apply, hs,
+    ConcreteCategory.congr_hom
     (productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomologyProductChartIso k
       h he hr hK hDK x hxK hx)]
   simp only [ConcreteCategory.comp_apply, Iso.hom_inv_id_apply,
