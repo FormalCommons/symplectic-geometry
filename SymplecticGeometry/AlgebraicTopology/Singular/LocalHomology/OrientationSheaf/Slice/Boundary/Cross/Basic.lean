@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.HalfSpaceBoundary
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Stalk
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Coefficients
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Basic
 
 /-!
@@ -280,13 +281,8 @@ theorem productChartWithBoundaryCross_comp_ofSubsetMap_id {r : ℝ} (hr : 0 ≤ 
         localHomologyRestriction _ hS n := by
     rw [localHomologyIsoOfIsOpenEmbedding_hom]
     exact (localHomologyMap_comp_localHomologyRestriction _ _ hS _ n).symm
-  rw [e₂, localHomologyRestriction_def]
-  refine (congrArg (productChartWithBoundaryCross k h he hr hK hDK p q n hpq ≫ ·)
-    (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) n)
-      (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq (g := 𝟙 (TopCat.of T))
-        (g' := 𝟙 (TopCat.of T)) h₁ (compl_subset_compl.2 hS) _
-        (Category.comp_id _)).symm)).trans ?_
-  rw [TopPair.singularHomologyMap_comp, productChartWithBoundaryCross_def]
+  rw [e₂, ← singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction _ h₁ hS,
+    productChartWithBoundaryCross_def]
   simp only [Category.assoc]
   rw [← TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc (R' := ModuleCat.of k k)]
   -- The chart-free reading at `w`.
@@ -621,12 +617,7 @@ theorem productChartWithBoundaryCross_comp_ofSubsetMap_id_eq_localHomologyProduc
       {he.productChartWithBoundary (0, x)}ᶜ := subset_compl_singleton_iff.2
     (productChartWithBoundary_apply_notMem_compl_image_union_boundary h he hDK h0 hxK hdB)
   -- Restriction to `x` is restriction to `Ψ (0, x)` followed by the change of point.
-  refine (congrArg (productChartWithBoundaryCross k h he hr hK hDK _ _ _ _ ≫ ·)
-    (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) (finrank ℝ E))
-      (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq (g := 𝟙 (TopCat.of T))
-        (g' := 𝟙 (TopCat.of T))
-        h₁ (compl_subset_compl.2 hS) _ (Category.comp_id _)).symm)).trans ?_
-  rw [TopPair.singularHomologyMap_comp, ← localHomologyRestriction_def _ hS,
+  rw [← singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction _ h₁ hS,
     productChartWithBoundaryCross_comp_ofSubsetMap_id_assoc k h he hr hK hDK h0 hxK hdB,
     IsIso.inv_hom_id, id_tensorHom, localHomologyMap_comp_localHomologyRestriction]
   refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_)
@@ -768,13 +759,7 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomolo
     exact subset_compl_singleton_iff.2
       (he.coe_notMem_compl_preimage_image_productChartWithBoundary_union_empty h h0 x hxK hx)
   -- Restriction to `x` is restriction to the image of `(0, φ x)` followed by the change of point.
-  refine (congrArg (productChartWithBoundaryCrossBoundary k h he hr hK hDK _ _ _ _ ≫ ·)
-    (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) _)
-      (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq
-        (g := 𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary T)))
-        (g' := 𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary T)))
-        h₁ (compl_subset_compl.2 hS) _ (Category.comp_id _)).symm)).trans ?_
-  rw [TopPair.singularHomologyMap_comp, ← localHomologyRestriction_def _ hS,
+  rw [← singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction _ h₁ hS,
     productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_assoc k h he hr hK hDK h0 hxK,
     IsIso.inv_hom_id, id_tensorHom]
   have hj : h.boundarySliceHomeomorph.symm.toContinuousMap ⁻¹' {x} ⊆
