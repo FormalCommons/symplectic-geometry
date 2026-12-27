@@ -14,7 +14,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.TransStalk
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Trans.Stalk
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LinearEquiv
 
 /-!
@@ -84,7 +84,7 @@ the stalk isomorphism of the first slice attaches to `l₁ ↦ f (c (l₁ ⊗ l�
 On stalks at a point of `C` in the manifold interior of `T`, the steps above follow the stalk
 isomorphisms of
 `SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_eq_fstSlice_sndSlice`
-(`OrientationSheaf/Slice/TransStalk.lean`), in the order `F₁`, `F₂`, slice. So
+(`OrientationSheaf/Slice/Trans/Stalk.lean`), in the order `F₁`, `F₂`, slice. So
 `SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_twoStepSliceOrientationSheafIso_hom`
 reads `twoStepSliceOrientationSheafIso` on such stalks through the stalk isomorphism
 `IsNormalCoordinate.orientationSheafStalkEquiv` of `ν` itself, as
