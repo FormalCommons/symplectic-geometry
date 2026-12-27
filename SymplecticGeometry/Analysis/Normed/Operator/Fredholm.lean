@@ -24,13 +24,12 @@ import TauCeti.Analysis.Fredholm.SemiFredholm
   finite-dimensional kernel, Fredholmness spreads from one member to all of them.
 * `ContinuousLinearMap.isFredholm_fst`: the projection `E × S → E` is Fredholm for
   finite-dimensional `S`.
-* `ContinuousLinearMap.isFredholm_of_apply_eq_comp_add`,
-  `ContinuousLinearMap.index_of_apply_eq_comp_add`: on a closed subspace `P` of finite
-  codimension of `E`, an operator `x ↦ D (q x) + R x`, with `q : E → X` and `D : X → Z` Fredholm
-  and `R` of finite rank, is Fredholm, of index `index D + index q - codim P`, for topological
-  vector spaces. `ContinuousLinearMap.eq_comp_comp_subtypeL_add_of_apply_eq` writes such an
-  operator as a composition plus the term of finite rank. The results on products below are
-  derived from these two.
+* `ContinuousLinearMap.isFredholm_of_apply_eq_add`, `ContinuousLinearMap.index_of_apply_eq_add`:
+  on a closed subspace `P` of finite codimension of `E`, an operator `x ↦ T x + R x`, with
+  `T : E → Z` Fredholm and `R` of finite rank, is Fredholm, of index `index T - codim P`, for
+  topological vector spaces. `ContinuousLinearMap.eq_comp_subtypeL_add_of_apply_eq` writes such
+  an operator as `T` composed with the inclusion of `P`, plus the term of finite rank. The
+  results on products below are derived from these two.
 * `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add`: an operator on a closed subspace of
   finite codimension of `(∀ i, X i) × E`, `E` finite-dimensional, that is a finite product of
   Fredholm operators on the first factor plus an operator of finite rank, is Fredholm.
@@ -54,15 +53,15 @@ The proof of `ContinuousLinearMap.isFredholm_fst` is the step of the proof of Ta
 `ContinuousLinearMap.IsFredholm.coprod_of_finiteDimensional` that shows the projection is
 Fredholm, there for normed spaces, here for topological vector spaces. `Submodule.index_subtypeL`
 is a step of the proof of Tau Ceti's `ContinuousLinearMap.index_restrict`. The proof of
-`ContinuousLinearMap.isFredholm_of_apply_eq_comp_add` follows the same proof: a composition of
+`ContinuousLinearMap.isFredholm_of_apply_eq_add` follows the same proof: a composition of
 Fredholm operators, plus an operator of finite rank (Mathlib's
 `ContinuousLinearMap.IsFredholm.add_hasFiniteRange`), with Mathlib's
 `Submodule.isFredholm_subtypeL` for the closed subspace, and
-`ContinuousLinearMap.index_of_apply_eq_comp_add` takes the index along the same decomposition,
+`ContinuousLinearMap.index_of_apply_eq_add` takes the index along the same decomposition,
 with Tau Ceti's `ContinuousLinearMap.index_add_of_hasFiniteRange` and
-`ContinuousLinearMap.index_comp`. The results on products apply them with Tau Ceti's
-`ContinuousLinearMap.IsFredholm.piMap`, `ContinuousLinearMap.IsFredholm.index_prodMap` and
-`ContinuousLinearMap.index_piMap`.
+`ContinuousLinearMap.index_comp`. The results on products apply them to compositions of
+Fredholm operators, with Tau Ceti's `ContinuousLinearMap.IsFredholm.piMap`,
+`ContinuousLinearMap.IsFredholm.index_prodMap` and `ContinuousLinearMap.index_piMap`.
 -/
 
 public section
@@ -118,47 +117,43 @@ theorem isFredholm_fst {𝕜 E S : Type*} [NontriviallyNormedField 𝕜]
 
 section Comp
 
-/-! ### Operators that factor through a Fredholm operator on a closed subspace
+/-! ### Operators on a closed subspace that restrict a Fredholm operator up to finite rank
 
-Throughout, `P` is a subspace of `E`, `q : E → X` and `D : X → Z` are operators, and `R` and `L`
-are operators on `P`. An operator `L` with `L x = D (q x) + R x` is the composition of `D`, `q`
-and the inclusion of `P`, plus `R`. From the Fredholm results on, all spaces are Hausdorff
-topological vector spaces over a complete field. -/
+Throughout, `P` is a subspace of `E`, `T : E → Z` is an operator, and `R` and `L` are operators
+on `P`. An operator `L` with `L x = T x + R x` is the composition of `T` with the inclusion of
+`P`, plus `R`. From the Fredholm results on, `E` and `Z` are Hausdorff topological vector spaces
+over a complete field. -/
 
-variable {K E X Z : Type*} [NontriviallyNormedField K]
+variable {K E Z : Type*} [NontriviallyNormedField K]
   [AddCommGroup E] [Module K E] [TopologicalSpace E]
-  [AddCommGroup X] [Module K X] [TopologicalSpace X]
   [AddCommGroup Z] [Module K Z] [TopologicalSpace Z] [IsTopologicalAddGroup Z]
-  {P : Submodule K E} {q : E →L[K] X} {D : X →L[K] Z} {R L : P →L[K] Z}
+  {P : Submodule K E} {T : E →L[K] Z} {R L : P →L[K] Z}
 
-/-- An operator `L` on `P` that sends `x` to `D (q x) + R x` is `D ∘ q ∘ P.subtypeL + R`. -/
-theorem eq_comp_comp_subtypeL_add_of_apply_eq (hL : ∀ x, L x = D (q x) + R x) :
-    L = D ∘L q ∘L P.subtypeL + R :=
+/-- An operator `L` on `P` that sends `x` to `T x + R x` is `T ∘ P.subtypeL + R`. -/
+theorem eq_comp_subtypeL_add_of_apply_eq (hL : ∀ x, L x = T x + R x) :
+    L = T ∘L P.subtypeL + R :=
   ext fun x ↦ by simp [hL]
 
 variable [CompleteSpace K] [IsTopologicalAddGroup E] [ContinuousSMul K E] [T2Space E]
-  [IsTopologicalAddGroup X] [ContinuousSMul K X] [T2Space X] [ContinuousSMul K Z] [T2Space Z]
+  [ContinuousSMul K Z] [T2Space Z]
 
-/-- Let `P` be a closed subspace of finite codimension of `E`, `q : E → X` and `D : X → Z`
-Fredholm operators, and `R` an operator of finite rank on `P`. An operator `L` on `P` that sends
-`x` to `D (q x) + R x` is Fredholm. -/
-theorem isFredholm_of_apply_eq_comp_add (hP : IsClosed (P : Set E)) [P.CoFG]
-    (hq : q.IsFredholm) (hD : D.IsFredholm) (hR : R.toLinearMap.HasFiniteRange)
-    (hL : ∀ x, L x = D (q x) + R x) :
+/-- Let `P` be a closed subspace of finite codimension of `E`, `T : E → Z` a Fredholm operator,
+and `R` an operator of finite rank on `P`. An operator `L` on `P` that sends `x` to `T x + R x`
+is Fredholm. -/
+theorem isFredholm_of_apply_eq_add (hP : IsClosed (P : Set E)) [P.CoFG]
+    (hT : T.IsFredholm) (hR : R.toLinearMap.HasFiniteRange) (hL : ∀ x, L x = T x + R x) :
     L.IsFredholm := by
-  rw [eq_comp_comp_subtypeL_add_of_apply_eq hL]
-  exact (hD.comp (hq.comp (Submodule.isFredholm_subtypeL hP))).add_hasFiniteRange hR
+  rw [eq_comp_subtypeL_add_of_apply_eq hL]
+  exact (hT.comp (Submodule.isFredholm_subtypeL hP)).add_hasFiniteRange hR
 
-/-- Under the hypotheses of `isFredholm_of_apply_eq_comp_add`, an operator `L` on `P` that sends
-`x` to `D (q x) + R x` has index `index D + index q - codim P`. -/
-theorem index_of_apply_eq_comp_add (hP : IsClosed (P : Set E)) [P.CoFG]
-    (hq : q.IsFredholm) (hD : D.IsFredholm) (hR : R.toLinearMap.HasFiniteRange)
-    (hL : ∀ x, L x = D (q x) + R x) :
-    L.index = D.index + q.index - Module.finrank K (E ⧸ P) := by
+/-- Under the hypotheses of `isFredholm_of_apply_eq_add`, an operator `L` on `P` that sends `x`
+to `T x + R x` has index `index T - codim P`. -/
+theorem index_of_apply_eq_add (hP : IsClosed (P : Set E)) [P.CoFG]
+    (hT : T.IsFredholm) (hR : R.toLinearMap.HasFiniteRange) (hL : ∀ x, L x = T x + R x) :
+    L.index = T.index - Module.finrank K (E ⧸ P) := by
   have hι := Submodule.isFredholm_subtypeL hP
-  rw [eq_comp_comp_subtypeL_add_of_apply_eq hL,
-    index_add_of_hasFiniteRange (hD.comp (hq.comp hι)) hR, index_comp hD (hq.comp hι),
-    index_comp hq hι, Submodule.index_subtypeL]
+  rw [eq_comp_subtypeL_add_of_apply_eq hL, index_add_of_hasFiniteRange (hT.comp hι) hR,
+    index_comp hT hι, Submodule.index_subtypeL]
   ring
 
 end Comp
@@ -180,7 +175,7 @@ theorem isFredholm_of_apply_eq_piMap_fst_add {𝕜 ι E : Type*} {X Y : ι → T
     {K : (∀ i, X i) × E →L[𝕜] ∀ i, Y i} (hK : K.toLinearMap.HasFiniteRange)
     {L : P →L[𝕜] ∀ i, Y i} (hL : ∀ x i, L x i = D i ((x : (∀ i, X i) × E).1 i) + K x i) :
     L.IsFredholm := by
-  refine isFredholm_of_apply_eq_comp_add hP isFredholm_fst (IsFredholm.piMap hD)
+  refine isFredholm_of_apply_eq_add hP ((IsFredholm.piMap hD).comp isFredholm_fst)
     (R := K ∘L P.subtypeL) (hK.comp_right P.subtype) fun x ↦ ?_
   ext i
   simp [hL]
@@ -245,8 +240,9 @@ theorem isFredholm_of_apply_eq_piMap_prodMap_piMap_add [CompleteSpace K] [Finite
     (hL : ∀ x, L x = ((fun i ↦ D i ((x : (∀ i, X i) × (∀ j, Y j) × S).1 i)),
       fun j ↦ D' j ((x : (∀ i, X i) × (∀ j, Y j) × S).2.1 j)) + R x) :
     L.IsFredholm :=
-  isFredholm_of_apply_eq_comp_add hP (IsFredholm.id.prodMap isFredholm_fst)
-    ((IsFredholm.piMap hD).prodMap (IsFredholm.piMap hD')) hR
+  isFredholm_of_apply_eq_add hP
+    (((IsFredholm.piMap hD).prodMap (IsFredholm.piMap hD')).comp
+      (IsFredholm.id.prodMap isFredholm_fst)) hR
     fun x ↦ by simp [hL, Prod.map, funext_iff]
 
 /-- Under the hypotheses of `isFredholm_of_apply_eq_piMap_prodMap_piMap_add`, an operator `L` on
@@ -260,9 +256,11 @@ theorem index_of_apply_eq_piMap_prodMap_piMap_add [CompleteSpace K] [Fintype ι]
       fun j ↦ D' j ((x : (∀ i, X i) × (∀ j, Y j) × S).2.1 j)) + R x) :
     L.index = ∑ i, (D i).index + ∑ j, (D' j).index + Module.finrank K S -
       Module.finrank K (((∀ i, X i) × (∀ j, Y j) × S) ⧸ P) := by
-  rw [index_of_apply_eq_comp_add hP (IsFredholm.id.prodMap isFredholm_fst)
-      ((IsFredholm.piMap hD).prodMap (IsFredholm.piMap hD')) hR
-      fun x ↦ by simp [hL, Prod.map, funext_iff],
+  have hD₀ := (IsFredholm.piMap hD).prodMap (IsFredholm.piMap hD')
+  have hq := (IsFredholm.id (𝕜 := K) (E := ∀ i, X i)).prodMap
+    (isFredholm_fst (𝕜 := K) (E := ∀ j, Y j) (S := S))
+  rw [index_of_apply_eq_add hP (hD₀.comp hq) hR fun x ↦ by simp [hL, Prod.map, funext_iff],
+    index_comp hD₀ hq,
     (IsFredholm.piMap hD).index_prodMap (IsFredholm.piMap hD'), IsFredholm.index_piMap hD,
     IsFredholm.index_piMap hD', IsFredholm.id.index_prodMap isFredholm_fst, index_id, index_fst]
   ring
