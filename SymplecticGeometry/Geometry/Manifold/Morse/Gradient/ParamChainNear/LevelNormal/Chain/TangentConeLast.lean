@@ -86,10 +86,10 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf} {n 
   {K : Set (D.B n).unstable}
 
 omit [TopologicalSpace Y] in
-/-- **The exit of a chain of the ends into its minimum lies on the stratum.** Let the chains of a
-chart `e` of the chains of the ends end in the stable set of `ye` (`be = false`), and let the
-chain `e q₀` leave box `n` at `o = (D.B n).read (0, z₀)`, where `‖z₀‖ ≤ r₁` and box `n` reads
-the points of its unstable factor in the ball of radius `r₁` in `W^u(D.c (n + 1))`. Then every
+/-- **The trajectory through the exit from box `n` lies in `W^u(D.c (n + 1)) ∩ W^s(ye)`.** Let the
+chains of a chart `e` of the chains of the ends end in the stable set of `ye` (`be = false`), and
+let the chain `e q₀` leave box `n` at `o = (D.B n).read (0, z₀)`, where `‖z₀‖ ≤ r₁` and box `n`
+reads the points of its unstable factor in the ball of radius `r₁` in `W^u(D.c (n + 1))`. Then every
 point `φ t o` of the trajectory through `o` lies in `W^u(D.c (n + 1)) ∩ W^s(ye)`. -/
 theorem IsBrokenEndChainsChart.negGradientFlow_exit_mem_unstableSet_inter_stableSet {xs ye : M}
     {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →

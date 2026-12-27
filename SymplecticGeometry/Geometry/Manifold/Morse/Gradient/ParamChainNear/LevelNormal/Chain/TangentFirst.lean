@@ -86,8 +86,8 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {D : BoxChainData g hf} {n 
 
 namespace IsGluingTower
 
-/-- **The entrance of a chain of the ends from its maximum lies on the stratum.** Let the chains
-of a chart `e` of the chains of the ends over the tower start in the unstable set of `xs`
+/-- **The trajectory through the entrance into box `0` lies in `W^u(xs) ∩ W^s(D.c 1)`.** Let the
+chains of a chart `e` of the chains of the ends over the tower start in the unstable set of `xs`
 (`bs = false`), and let the chain `e q₀` enter box `0` at `o = (D.B 0).read (x₀, 0)`, where
 `‖x₀‖ ≤ r₁` and box `0` reads the points of its stable factor in the ball of radius `r₁` in
 `W^s(D.c 1)`. Then every point `φ t o` of the trajectory through `o` lies in
