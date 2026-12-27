@@ -383,6 +383,12 @@ def pt (e : (c.fibre b₀).Flag × Bool) (w : ℂ) : Σ i, (c.fibre b₀).X i :=
 theorem pt_def (e : (c.fibre b₀).Flag × Bool) (w : ℂ) : ζ.pt e w = ⟨_, ζ.coord e w⟩ :=
   (rfl)
 
+/-- Distinct coordinates at a branch give distinct points of the normalization. -/
+theorem pt_injective (e : (c.fibre b₀).Flag × Bool) : Function.Injective (ζ.pt e) := by
+  intro w w' h
+  rw [pt_def, pt_def, Sigma.mk.inj_iff] at h
+  exact OnePoint.coe_injective ((ζ.coord e).injective (eq_of_heq h.2))
+
 /-- The point with coordinate `0` at a branch is its flag point. -/
 @[simp]
 theorem pt_zero (e : (c.fibre b₀).Flag × Bool) : ζ.pt e 0 = flagPoint (c.fibre b₀).data e :=
@@ -398,6 +404,22 @@ def disc (e : (c.fibre b₀).Flag × Bool) : Set (Σ i, (c.fibre b₀).X i) :=
 
 theorem disc_def (e : (c.fibre b₀).Flag × Bool) : ζ.disc e = ζ.pt e '' Metric.closedBall 0 2 :=
   (rfl)
+
+/-- The point with coordinate `w` at a branch lies in the disc there exactly when `‖w‖ ≤ 2`. -/
+theorem pt_mem_disc_iff {e : (c.fibre b₀).Flag × Bool} {w : ℂ} :
+    ζ.pt e w ∈ ζ.disc e ↔ ‖w‖ ≤ 2 := by
+  rw [disc_def, (ζ.pt_injective e).mem_set_image, mem_closedBall_zero_iff]
+
+/-- The point with coordinate `w` at a branch lies in the disc there when `‖w‖ ≤ 2`. -/
+theorem pt_mem_disc {e : (c.fibre b₀).Flag × Bool} {w : ℂ} (hw : ‖w‖ ≤ 2) :
+    ζ.pt e w ∈ ζ.disc e :=
+  ζ.pt_mem_disc_iff.2 hw
+
+/-- The flag point of a branch lies in the disc there. -/
+theorem flagPoint_mem_disc (e : (c.fibre b₀).Flag × Bool) :
+    flagPoint (c.fibre b₀).data e ∈ ζ.disc e := by
+  rw [← ζ.pt_zero e]
+  exact ζ.pt_mem_disc (by simp)
 
 /-- The discs at the branches are compact. -/
 theorem isCompact_disc (e : (c.fibre b₀).Flag × Bool) : IsCompact (ζ.disc e) :=
@@ -722,12 +744,8 @@ def regluingOfIsEmpty {c : CurveChart g n 0} {b₀ : c.B} [IsEmpty (c.fibre b₀
   contMDiffOn_glueLift _ _ :=
     (c.contMDiffOn_normalizationLift b₀).comp contMDiff_snd.contMDiffOn
     fun _ _ ↦ by simp [flagPointSet_eq_empty]
-  iso x hx _ := AuxiliaryIso.ofIsEmpty (Iso.refl 𝓘(ℂ) ∞ (c.fibre _).data) fun a ↦
-    (Iso.refl_apply (d := (c.fibre _).data) _).trans (Marking.point_withAuxiliary_inl _ x hx a)
-  fibreHomeomorph_iso x hx _ z := by
-    exact congrArg (fun w ↦ (c.fibreHomeomorph _ (Quotient.mk _ w) : c.X))
-      ((DFunLike.congr_fun (AuxiliaryIso.toIso_ofIsEmpty _ _) z).trans
-        (Iso.refl_apply (d := (c.fibre _).data) z))
+  iso x hx _ := (remarkingOfIsEmpty b₀).iso x hx trivial
+  fibreHomeomorph_iso x hx _ z := (remarkingOfIsEmpty b₀).fibreHomeomorph_iso x hx trivial z
   glue_center _ := rfl
 
 end CurveChart
