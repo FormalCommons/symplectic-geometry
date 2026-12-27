@@ -64,15 +64,19 @@ give is injective on indices.
 When the cells of `Y` are collared, so are those of `triangulationCylinder τ hτ`
 (`SymplecticGeometry.MFSet.hasCollaredCells_triangulationCylinder`): `τ.cellIso i` carries a
 collar of `Y.cell i` to `τ.cell i`, and the cylinder of a collared cell is collared
-(`SymplecticGeometry.PLCell.IsCollared.cylinder`). So if `Y` is saturated, the extension property
+(`SymplecticGeometry.PLCell.IsCollared.cylinder`). So if `Z` is saturated, the extension property
 `SymplecticGeometry.MFSet.IsSaturated.exists_comp_eq_of_injective`, applied along the morphism from
-the coproduct of the two ends, extends the morphism from that coproduct to `Y` given by `𝟙 Y` and
-any `f : MFSet.simplicial ⟶ Y`. This gives a morphism `triangulationCylinder τ hτ ⟶ Y` that is
-`𝟙 Y` at the end `0` and `f` at the end `1`
-(`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_retraction`), as
-`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_simplicialTriangulation_hom`
-does for the cylinder of `SymplecticGeometry.MFSet.simplicialTriangulation`. These are the
-cylinders of Pardon's proof of [Pardon2016, Lemma 8.7.7], built there by induction on dimension.
+the coproduct of the two ends, extends the morphism from that coproduct to `Z` given by any
+`f : Y ⟶ Z` and `g : MFSet.simplicial ⟶ Z`. This gives a morphism
+`triangulationCylinder τ hτ ⟶ Z` that is `f` at the end `0` and `g` at the end `1`
+(`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_hom`). For `Y` saturated and
+`f := 𝟙 Y` it is a retraction onto `Y`
+(`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_retraction`); for the cylinder
+of `SymplecticGeometry.MFSet.simplicialTriangulation` it joins two morphisms from
+`MFSet.simplicial`
+(`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_simplicialTriangulation_hom`).
+These are the cylinders of Pardon's proof of [Pardon2016, Lemma 8.7.7], built there by induction
+on dimension.
 
 ## Main definitions
 
@@ -94,13 +98,13 @@ cylinders of Pardon's proof of [Pardon2016, Lemma 8.7.7], built there by inducti
   `SymplecticGeometry.MFSet.triangulationCylinderι₁_map_injective`,
   `SymplecticGeometry.MFSet.triangulationCylinderι₀_map_ne_triangulationCylinderι₁_map`: the two
   inclusions are injective on indices, with disjoint images.
-* `SymplecticGeometry.MFSet.sigmaι_false_sigmaDesc_triangulationCylinderEndsι`,
-  `SymplecticGeometry.MFSet.sigmaι_true_sigmaDesc_triangulationCylinderEndsι`: the morphism from
-  the coproduct of the two ends given by the two inclusions restricts to each of them.
 * `SymplecticGeometry.MFSet.sigmaDesc_triangulationCylinderEndsι_injective`: the morphism from the
   coproduct of the two ends given by the two inclusions is injective on indices.
 * `SymplecticGeometry.MFSet.hasCollaredCells_triangulationCylinder`: the cylinder MF-set of a
   triangulation of an MF-set with collared cells has collared cells.
+* `SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_hom`: for `Y` with collared
+  cells, `Z` saturated, `f : Y ⟶ Z` and `g : MFSet.simplicial ⟶ Z`, a morphism
+  `triangulationCylinder τ hτ ⟶ Z` that is `f` at the end `0` and `g` at the end `1`.
 * `SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_retraction`: for `Y`
   saturated and `f : MFSet.simplicial ⟶ Y`, a morphism `triangulationCylinder τ hτ ⟶ Y` that is
   `𝟙 Y` at the end `0` and `f` at the end `1`.
@@ -742,22 +746,6 @@ theorem triangulationCylinderEndsι_true :
     triangulationCylinderEndsι τ hτ ⟨true⟩ = triangulationCylinderι₁ τ hτ :=
   (rfl)
 
-/-- The morphism out of the coproduct of the two ends given by the two inclusions restricts to
-`triangulationCylinderι₀` on `Y`. -/
-@[reassoc]
-theorem sigmaι_false_sigmaDesc_triangulationCylinderEndsι :
-    sigmaι (triangulationCylinderEnds Y) ⟨false⟩ ≫ sigmaDesc (triangulationCylinderEndsι τ hτ) =
-      triangulationCylinderι₀ τ hτ :=
-  sigmaι_sigmaDesc _ _
-
-/-- The morphism out of the coproduct of the two ends given by the two inclusions restricts to
-`triangulationCylinderι₁` on the standard simplicial MF-set. -/
-@[reassoc]
-theorem sigmaι_true_sigmaDesc_triangulationCylinderEndsι :
-    sigmaι (triangulationCylinderEnds Y) ⟨true⟩ ≫ sigmaDesc (triangulationCylinderEndsι τ hτ) =
-      triangulationCylinderι₁ τ hτ :=
-  sigmaι_sigmaDesc _ _
-
 /-- The morphism into `triangulationCylinder τ hτ` from the coproduct of its two ends, `Y` and the
 standard simplicial MF-set, given by the two inclusions, is injective on indices. -/
 theorem sigmaDesc_triangulationCylinderEndsι_injective :
@@ -778,23 +766,37 @@ theorem hasCollaredCells_triangulationCylinder (hY : Y.HasCollaredCells) :
     exact ((hY.isCollared_cell i).of_iso (τ.cellIso i)).cylinder
   | .one n => by rw [triangulationCylinder_cell_one]; exact PLCell.isCollared_simplex n
 
+/-- **Morphisms from the cylinder of an ordered triangulation into a saturated MF-set.** If the
+cells of `Y` are collared, `τ` is an ordered triangulation of `Y`, `Z` is saturated,
+`f : Y ⟶ Z` and `g : simplicial ⟶ Z`, there is `h : triangulationCylinder τ hτ ⟶ Z` with
+`triangulationCylinderι₀ τ hτ ≫ h = f` and `triangulationCylinderι₁ τ hτ ≫ h = g`. These are the
+cylinders of Pardon's proof of his Lemma 8.7.7 [Pardon2016, §8.7], built there by induction on
+dimension, here for the saturation `SymplecticGeometry.MFSet.IsSaturated` of this library, which
+is not Pardon's, and for its triangulations, which are simplicial complexes with ordered vertices
+where Pardon's are semisimplicial. -/
+theorem IsSaturated.exists_triangulationCylinder_hom {Z : MFSet.{u}} (hZ : Z.IsSaturated)
+    (hY : Y.HasCollaredCells) (f : Y ⟶ Z) (g : simplicial.{u} ⟶ Z) :
+    ∃ h : triangulationCylinder τ hτ ⟶ Z,
+      triangulationCylinderι₀ τ hτ ≫ h = f ∧ triangulationCylinderι₁ τ hτ ≫ h = g := by
+  obtain ⟨h, hh⟩ := hZ.exists_comp_eq_of_injective
+    (hasCollaredCells_triangulationCylinder τ hτ hY) _
+    (sigmaDesc_triangulationCylinderEndsι_injective τ hτ)
+    (sigmaDesc (Y := triangulationCylinderEnds Y) fun | ⟨false⟩ => f | ⟨true⟩ => g)
+  exact ⟨h, by simpa using sigmaι _ ⟨false⟩ ≫= hh, by simpa using sigmaι _ ⟨true⟩ ≫= hh⟩
+
 /-- **A saturated MF-set retracts the cylinder of an ordered triangulation onto itself and a
 morphism from the standard simplicial MF-set.** If `Y` is saturated, `τ` is an ordered
 triangulation of `Y` and `f : simplicial ⟶ Y`, there is `h : triangulationCylinder τ hτ ⟶ Y`
-with `triangulationCylinderι₀ τ hτ ≫ h = 𝟙 Y` and `triangulationCylinderι₁ τ hτ ≫ h = f`. These
-are the cylinders over the triangulated cells of `Y`, folded back into `Y`, of Pardon's proof of
-his Lemma 8.7.7 [Pardon2016, §8.7], here for the saturation `SymplecticGeometry.MFSet.IsSaturated`
-of this library, which is not Pardon's, and for its triangulations, which are simplicial
-complexes with ordered vertices where Pardon's are semisimplicial. -/
+with `triangulationCylinderι₀ τ hτ ≫ h = 𝟙 Y` and `triangulationCylinderι₁ τ hτ ≫ h = f`: the
+case `Z := Y` and `𝟙 Y` at the end `0` of
+`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_hom`. These are the cylinders
+over the triangulated cells of `Y`, folded back into `Y`, of Pardon's proof of his Lemma 8.7.7
+[Pardon2016, §8.7]. -/
 theorem IsSaturated.exists_triangulationCylinder_retraction (hY : Y.IsSaturated)
     (f : simplicial.{u} ⟶ Y) :
     ∃ h : triangulationCylinder τ hτ ⟶ Y,
-      triangulationCylinderι₀ τ hτ ≫ h = 𝟙 Y ∧ triangulationCylinderι₁ τ hτ ≫ h = f := by
-  obtain ⟨h, hh⟩ := hY.exists_comp_eq_of_injective
-    (hasCollaredCells_triangulationCylinder τ hτ hY.hasCollaredCells) _
-    (sigmaDesc_triangulationCylinderEndsι_injective τ hτ)
-    (sigmaDesc (Y := triangulationCylinderEnds Y) fun | ⟨false⟩ => 𝟙 Y | ⟨true⟩ => f)
-  exact ⟨h, by simpa using sigmaι _ ⟨false⟩ ≫= hh, by simpa using sigmaι _ ⟨true⟩ ≫= hh⟩
+      triangulationCylinderι₀ τ hτ ≫ h = 𝟙 Y ∧ triangulationCylinderι₁ τ hτ ≫ h = f :=
+  hY.exists_triangulationCylinder_hom τ hτ hY.hasCollaredCells (𝟙 Y) f
 
 end MFSet
 
