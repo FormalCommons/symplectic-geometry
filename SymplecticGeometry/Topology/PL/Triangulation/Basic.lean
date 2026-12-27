@@ -41,7 +41,9 @@ barycentric coordinates, `f` pushes the weights forward along `g`. Such realizat
 realizes each right inverse of the map (`OrderedTriangulation.Realizes.symm`), a map of
 vertices realizes at most one map of spaces (`OrderedTriangulation.Realizes.eq`), and a
 realizing map of vertices carries faces to faces (`OrderedTriangulation.Realizes.map_le`), so it
-is a simplicial map (`OrderedTriangulation.Realizes.simplicialMap`). A
+is a simplicial map (`OrderedTriangulation.Realizes.simplicialMap`). That some equivalence of
+vertices realizes a map is the predicate `OrderedTriangulation.IsVertexRealized`, which holds for
+identities and is kept by composites and by right inverses. A
 realized map is linear in barycentric coordinates, hence piecewise linear
 (`OrderedTriangulation.Realizes.isPLMap`). A map that is read as the realization of a simplicial
 map is realized by the map of vertices of the simplicial map
@@ -74,6 +76,8 @@ this makes piecewise linear, are in `SymplecticGeometry/Topology/PL/Triangulatio
   ordered type `ι`, triangulated by the full complex on `ι`.
 * `OrderedTriangulation.Realizes`: a map of vertices realizes a map of spaces in barycentric
   coordinates, with its simplicial map `OrderedTriangulation.Realizes.simplicialMap`.
+* `OrderedTriangulation.IsVertexRealized`: a map of spaces is realized by an equivalence of
+  vertices.
 * `OrderedTriangulation.IsPLMap`: piecewise-linear maps between triangulated spaces.
 * `OrderedTriangulation.PLHomeomorph`: piecewise-linear homeomorphisms, with `refl`, `symm` and
   `trans`, and `PLHomeomorph.ofVertexEquiv`, given by an equivalence of vertices, which takes
@@ -136,7 +140,8 @@ homeomorphism, the first taking its injectivity and image steps, and `IsPLMap.sy
 from the second.
 
 The standard simplex `stdSimplex`, `isTriangulable`, `coord` and `PLHomeomorph` with their
-API are not taken from Tau Ceti, nor are `Realizes` with its API, `isPLMap_iff_isPLOn_extend`,
+API are not taken from Tau Ceti, nor are `Realizes` and `IsVertexRealized` with their API,
+`isPLMap_iff_isPLOn_extend`,
 `isPLMap_const`, `PLHomeomorph.ofVertexEquiv`, `reorder` with its API and
 `isPLMap_of_locally`.
 
@@ -521,6 +526,46 @@ def Realizes.simplicialMap {s : OrderedTriangulation M} {t : OrderedTriangulatio
 theorem Realizes.coe_simplicialMap {s : OrderedTriangulation M} {t : OrderedTriangulation N}
     {f : M → N} {g : s.ι → t.ι} (hf : s.Realizes t g f) : ⇑hf.simplicialMap = g :=
   PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE _ _
+
+/-- A map of spaces `f : M → N` **is realized by an equivalence of vertices** for the ordered
+triangulations `s` of `M` and `t` of `N` when some equivalence `e : s.ι ≃ t.ι` realizes it
+(`OrderedTriangulation.Realizes`): the barycentric coordinates of `f x` for `t` are those of `x`
+for `s`, carried along `e`. -/
+def IsVertexRealized (s : OrderedTriangulation M) (t : OrderedTriangulation N) (f : M → N) :
+    Prop :=
+  ∃ e : s.ι ≃ t.ι, s.Realizes t e f
+
+/-- The defining condition of `OrderedTriangulation.IsVertexRealized`. -/
+theorem isVertexRealized_def {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} : s.IsVertexRealized t f ↔ ∃ e : s.ι ≃ t.ι, s.Realizes t e f :=
+  Iff.rfl
+
+/-- A map of spaces that an equivalence of vertices realizes is realized by an equivalence of
+vertices. -/
+theorem IsVertexRealized.of_realizes {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} (e : s.ι ≃ t.ι) (he : s.Realizes t e f) : s.IsVertexRealized t f :=
+  ⟨e, he⟩
+
+/-- The identity of a space is realized by the identity of the vertices of any triangulation. -/
+theorem isVertexRealized_id (s : OrderedTriangulation M) : s.IsVertexRealized s id :=
+  ⟨Equiv.refl _, realizes_id s⟩
+
+/-- If `f` is realized from `s` to `t` and `f'` from `t` to `u` by equivalences of vertices, then
+`f' ∘ f` is realized from `s` to `u`, by their composite. -/
+theorem IsVertexRealized.comp {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {u : OrderedTriangulation P} {f : M → N} {f' : N → P} (hf' : t.IsVertexRealized u f')
+    (hf : s.IsVertexRealized t f) : s.IsVertexRealized u (f' ∘ f) :=
+  let ⟨e, he⟩ := hf
+  let ⟨e', he'⟩ := hf'
+  ⟨e.trans e', by rw [Equiv.coe_trans]; exact he'.comp he⟩
+
+/-- If `f` is realized from `s` to `t` by an equivalence of vertices, every right inverse of `f`
+is realized from `t` to `s`, by the inverse equivalence. -/
+theorem IsVertexRealized.symm {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} {f' : N → M} (hf : s.IsVertexRealized t f) (hf' : Function.RightInverse f' f) :
+    t.IsVertexRealized s f' :=
+  let ⟨e, he⟩ := hf
+  ⟨e.symm, he.symm hf'⟩
 
 /-! ### Piecewise-linear maps -/
 
