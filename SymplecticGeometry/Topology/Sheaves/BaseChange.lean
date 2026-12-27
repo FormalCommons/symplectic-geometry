@@ -270,7 +270,7 @@ theorem homEquiv_map_comp_pullbackPushforwardBaseChange_app_comp (h : f' ≫ i =
 and the units of the adjunctions `i^* ⊣ i_*` and `i'^* ⊣ i'_*`: for a sheaf `G` on `Y`, the
 pullback along `f` of the unit `G ⟶ i_* i^* G`, followed by the base change morphism at `i^* G`,
 is the unit `f^* G ⟶ i'_* i'^* f^* G`, followed by the pushforward along `i'` of the
-identification `i'^* f^* G ≅ f'^* i^* G` of `TopCat.Sheaf.pullbackCompIsoOfComm`. -}
+identification `i'^* f^* G ≅ f'^* i^* G` of `TopCat.Sheaf.pullbackCompIsoOfComm`. -/
 @[reassoc]
 theorem pullback_map_pullbackPushforwardAdjunction_unit_app_comp_pullbackPushforwardBaseChange_app
     (h : f' ≫ i = i' ≫ f) (G : Y.Sheaf A) :
