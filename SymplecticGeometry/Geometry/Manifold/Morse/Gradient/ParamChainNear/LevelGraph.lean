@@ -171,11 +171,9 @@ theorem exists_forall_infDist_sub_tangentConeAt_le
       (closedBall (0 : (D.B j).stable) (R j) ×ˢ closedBall (0 : (D.B j).unstable) (R j))
       (D.B j).q.target)
     (hU : ∀ j < n, (D.B j).UnstableSetOnFactor (R j))
-    (hU' : ∀ j < n, ∀ y ∈ closedBall (0 : (D.B j).unstable) (R j),
-      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    (hU' : ∀ j < n, (D.B j).UnstableFactorInUnstableSet (R j))
     (hS : ∀ j < n, (D.B (j + 1)).StableSetOnFactor (R (j + 1)))
-    (hS' : ∀ j < n, ∀ y ∈ closedBall (0 : (D.B (j + 1)).stable) (R (j + 1)),
-      (D.B (j + 1)).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)))
+    (hS' : ∀ j < n, (D.B (j + 1)).StableFactorInStableSet (R (j + 1)))
     {r₁ : ℝ}
     (hfirst' : bs = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f xs ∧
       manifoldMorseIndex 𝓘(ℝ, E) f xs = Module.finrank ℝ E ∧
@@ -183,14 +181,12 @@ theorem exists_forall_infDist_sub_tangentConeAt_le
         (closedBall (0 : (D.B 0).stable) r₁ ×ˢ closedBall (0 : (D.B 0).unstable) r₁)
         (D.B 0).q.target ∧
       (D.B 0).StableSetOnFactor r₁ ∧
-      (∀ y ∈ closedBall (0 : (D.B 0).stable) r₁,
-        (D.B 0).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c 1)) ∧
+      (D.B 0).StableFactorInStableSet r₁ ∧
       ‖yₛ‖ < r₁)
     (hlast' : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f ye ∧
       manifoldMorseIndex 𝓘(ℝ, E) f ye = 0 ∧
       (D.B n).UnstableSetOnFactor (r n) ∧
-      (∀ y ∈ closedBall (0 : (D.B n).unstable) (r n),
-        (D.B n).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1))) ∧
+      (D.B n).UnstableFactorInUnstableSet (r n) ∧
       ‖zₑ‖ < r n)
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2,
