@@ -17,11 +17,13 @@ Two vertices `a` and `b` joined by a path have, at each distance `n` up to the d
 them, a vertex between them at distance `n` from `a`. In an acyclic graph, two such vertices at
 consecutive distances are the source and the target of a dart crossed from `a` to `b`; so the
 vertices between `a` and `b`, ordered by their distance from `a`, run along the path from `a` to
-`b`. The darts of the reduced path lie on every path from `a` to `b`, so in an acyclic graph, when
-`a` and `b` are joined by a path, the darts crossed from `a` to `b` are those through which every
-path from `a` to `b` passes. In a tree, the tree path from `a` to `w` therefore begins with any dart
-out of `a` that is crossed from `a` to `w`; and the tree path from `a` to `b` passes through each
-vertex between them, since the composite of the tree paths through it is as long as the distance.
+`b`. Since each dart crossed from `a` to `b` takes one step toward `b`, induction on the distance
+to `b` gives an induction principle along these darts. The darts of the reduced path lie on every
+path from `a` to `b`, so in an acyclic graph, when `a` and `b` are joined by a path, the darts
+crossed from `a` to `b` are those through which every path from `a` to `b` passes. In a tree, the
+tree path from `a` to `w` therefore begins with any dart out of `a` that is crossed from `a` to
+`w`; and the tree path from `a` to `b` passes through each vertex between them, since the
+composite of the tree paths through it is as long as the distance.
 
 Reduced paths between vertices of a convex set lift to the subgraph induced on the set, which
 keeps their distances (Tau Ceti's `TauCeti.SerreGraph.IsConvex.dist_induce`), so betweenness and
@@ -56,6 +58,8 @@ dart `e` is.
   at each distance from the first, up to the distance between them.
 * `TauCeti.SerreGraph.IsBetween.trans_left_right`: if `x` lies between `a` and `b`, and `m` between
   `a` and `x`, then `x` lies between `m` and `b`.
+* `TauCeti.SerreGraph.crosses_induction`: a property that holds at `b`, and passes from the target
+  to the source of each dart crossed from `a` to `b`, holds at `a`.
 * `TauCeti.SerreGraph.crosses_src_tgt`: a dart that is not a loop is crossed from its source to
   its target.
 * `TauCeti.SerreGraph.IsAcyclic.exists_crosses_of_dist_eq_succ`: in an acyclic graph, vertices
@@ -146,6 +150,24 @@ theorem Crosses.dist_src_eq {e : Γ.E} (h : Γ.Crosses a b e) :
   have := h.isBetween_src.dist_add_dist
   have := h.dist_tgt
   lia
+
+/-- **Induction along the darts crossed between two vertices.** Let `a` and `b` be joined by a
+path. A property of vertices that holds at `b`, and passes from the target to the source of every
+dart crossed from `a` to `b`, holds at `a`. -/
+@[elab_as_elim]
+theorem crosses_induction {motive : Γ.V → Prop} (hab : Nonempty (Γ.Path a b)) (right : motive b)
+    (step : ∀ e, Γ.Crosses a b e → motive (Γ.tgt e) → motive (Γ.src e)) : motive a := by
+  -- Strong induction on the distance to `b`, over the vertices between `a` and `b`.
+  suffices ∀ n x, Γ.IsBetween a x b → Γ.dist x b = n → motive x from
+    this _ a (isBetween_left hab) rfl
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  intro x hx hn
+  by_cases hxb : x = b
+  · exact hxb ▸ right
+  obtain ⟨e, he, rfl⟩ := exists_crosses_of_isBetween hx hxb
+  exact step e he (ih _ (by rw [← hn, he.dist_src_eq]; lia) _ he.isBetween_tgt rfl)
 
 /-- A dart that is not a loop is crossed from its source to its target. -/
 theorem crosses_src_tgt {e : Γ.E} (h : Γ.src e ≠ Γ.tgt e) : Γ.Crosses (Γ.src e) (Γ.tgt e) e := by

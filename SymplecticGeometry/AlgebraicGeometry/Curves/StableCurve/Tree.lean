@@ -913,30 +913,31 @@ theorem eq_of_forall_pointTowardPoint_eq {x y : GluedCurve C.data}
     (h : ∀ v, C.pointTowardPoint v x = C.pointTowardPoint v y) : x = y := by
   obtain ⟨⟨w, z⟩, rfl⟩ := Quotient.exists_rep x
   obtain ⟨⟨u, z'⟩, rfl⟩ := Quotient.exists_rep y
-  -- Strong induction on the distance in the tree from `w` to `u`.
-  induction hn : (serreGraph C.data).dist w u using Nat.strong_induction_on generalizing w z with
-  | _ n ih =>
-  by_cases hwu : w = u
-  · subst hwu
-    obtain rfl : z = z' := by simpa only [pointTowardPoint_mk_self] using h w
+  -- Induction along the path in the tree from `w` to `u`, for every point of the component.
+  revert z
+  refine SerreGraph.crosses_induction (C.isTree.nonempty_path w u) (fun z h ↦ ?_)
+    fun e he ih z h ↦ ?_
+  · obtain rfl : z = z' := by simpa only [pointTowardPoint_mk_self] using h u
     rfl
-  -- Otherwise `z` is the flag point of the branch `(f, b)` out of `w` toward `u`, so the point is
-  -- the node of `f`, which is also the image of the other point of that node, one step closer to
-  -- `u`.
-  obtain ⟨⟨f, b⟩, hs, he⟩ := exists_crosses_of_ne hwu
-  have hz : flagPoint C.data (f, b) = ⟨w, z⟩ := by
+  -- Otherwise `z` is the flag point of the branch `(f, b)` crossed toward `u`, so the point is the
+  -- node of `f`, which is also the image of the other point of that node, at the target of the
+  -- branch.
+  obtain ⟨f, b⟩ := e
+  replace he := he.crosses_src
+  -- Name the source as a component, of type `C.V`, so that the lemmas on components rewrite.
+  obtain ⟨s, hs⟩ : ∃ s : C.V, (serreGraph C.data).src (f, b) = s := ⟨_, rfl⟩
+  rw [hs] at h he ⊢
+  have hu : u ≠ s := fun hu ↦ SerreGraph.not_crosses_self _ _ (hu ▸ he)
+  have hz : flagPoint C.data (f, b) = ⟨s, z⟩ := by
     refine (flagPoint_eq_mk_of_serreGraph_src_eq hs).trans (congrArg _ ?_)
     rw [← flagPointToward_eq_flagPoint hs he]
-    simpa only [pointTowardPoint_mk_self, pointTowardPoint_mk_of_ne C (Ne.symm hwu)] using
-      (h w).symm
-  have hmk : (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data) =
+    simpa only [pointTowardPoint_mk_self, pointTowardPoint_mk_of_ne C hu] using (h s).symm
+  have hmk : (Quotient.mk _ ⟨s, z⟩ : GluedCurve C.data) =
       Quotient.mk _ (flagPoint C.data (f, !b)) := by
     rw [← hz, mk_flagPoint, mk_flagPoint]
-  have hd : (serreGraph C.data).dist (flagPoint C.data (f, !b)).1 u < n := by
-    rw [← hn, ← hs, he.dist_src_eq, serreGraph_tgt]
-    lia
   rw [hmk] at h ⊢
-  exact ih _ hd _ _ h rfl
+  rw [serreGraph_tgt] at ih
+  exact ih _ h
 
 /-- On the component of a mark, the projection of the mark is its position. -/
 theorem pointToward_of_fst_eq {v : C.V} {i : L} (h : (C.marking.point i).1 = v) :

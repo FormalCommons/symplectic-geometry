@@ -130,10 +130,10 @@ theorem e_symm_map_apply_val (f : X ⟶ Y) (x : X) :
   exact f.toPLHomeomorph.toHomeomorph.symm_apply_eq.mpr (congrFun f.coe_toPLHomeomorph x).symm
 
 /-- The transport of `T` along `f` keeps the vertices of `T`, so `f` is realized by an
-equivalence of vertices (`PLCell.Iso.IsVertexRealized`) from the triangulation of `T` to that
-of `T.map f`. -/
+equivalence of vertices (`OrderedTriangulation.IsVertexRealized`) from the triangulation of `T`
+to that of `T.map f`. -/
 theorem isVertexRealized_map (f : X ⟶ Y) :
-    Iso.IsVertexRealized T.triangulation (T.map f).triangulation f :=
+    T.triangulation.IsVertexRealized (T.map f).triangulation f :=
   .of_realizes (Equiv.refl _) <| OrderedTriangulation.realizes_iff.mpr fun x =>
     (T.e_symm_map_apply_val f x).trans Finsupp.mapDomain_id.symm
 
