@@ -24,7 +24,10 @@ at `x` of a section over an open `U ∋ x`. For a manifold without boundary, wit
 `𝓘(ℝ, E)`, this is the isomorphism `SymplecticGeometry.orientationSheafStalkLocalHomologyIso`
 that reads the stalk through `orientationSheafIso`
 (`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf`): both send a
-germ to the image of its component on `{x}` under the map of the inclusion `M° → M`.
+germ to the image of its component on `{x}` under the map of the inclusion `M° → M`. So there
+`orientationSheafInteriorStalkIso` is `orientationSheafStalkLocalHomologyIso` followed by the
+inverse of the excision isomorphism
+(`SymplecticGeometry.orientationSheafInteriorStalkIso_hom_modelWithCornersSelf`).
 
 Since the orientation sheaf is a pushforward from `M°`, two morphisms into it are equal once their
 maps on the stalks at the points of `M°` are (`SymplecticGeometry.orientationSheaf_hom_ext`).
@@ -339,6 +342,20 @@ theorem orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf
   -- the two sides differ only in how the inclusion `M° → M` is written and in the proofs of the
   -- equalities in `eqToHom`
   rfl
+
+/-- For a manifold `M` without boundary, charted on `E` with the model `𝓘(ℝ, E)`, the forward map
+of `orientationSheafInteriorStalkIso` at `x` is that of `orientationSheafStalkLocalHomologyIso`,
+to `Hₙ(M, M ∖ {x}; k)`, `n = dim E`, followed by the inverse of the isomorphism
+`localHomologyIsoOfIsOpenEmbedding` of the inclusion `M° → M`. -/
+theorem orientationSheafInteriorStalkIso_hom_modelWithCornersSelf
+    (x : 𝓘(ℝ, E).interior M) :
+    (orientationSheafInteriorStalkIso k M 𝓘(ℝ, E) x).hom =
+      (orientationSheafStalkLocalHomologyIso k M x.val).hom ≫
+        (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+          (𝓘(ℝ, E).isOpenEmbedding_subtypeVal_interior M) x (finrank ℝ E)).inv := by
+  rw [← orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf,
+    orientationSheafStalkIsoOfMemInterior, Iso.trans_hom, Category.assoc, Iso.hom_inv_id,
+    Category.comp_id]
 
 end Boundaryless
 
