@@ -8,6 +8,9 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Topology.Compactification.OnePoint.Basic
+public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
+public import TauCeti.Geometry.Manifold.Complex.Orientation
+public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 
 /-!
 # Sums over a family of spheres of functions that vanish on constant maps
@@ -21,7 +24,9 @@ vanishes on constant maps.
 This file names that statement. For a finite family of maps `U : ι → OnePoint ℂ → M` and a
 functional `D`, `SymplecticGeometry.Floer.HasSphereSum U D` says that every function `f` on maps
 `OnePoint ℂ → M`, with values in an additive commutative monoid, that vanishes on the constant
-maps has `∑ x, f (U x) = D f`.
+maps has `∑ x, f (U x) = D f`. Over the empty family, it says that `D f = 0` for every such `f`:
+this is how the constructions say that a piece carries nothing, such as a component of a limit
+that has no tree of spheres.
 
 ## Main definitions
 
@@ -35,6 +40,11 @@ maps has `∑ x, f (U x) = D f`.
   family of spheres.
 * `SymplecticGeometry.Floer.hasSphereSum_sumElim_iff`: a sum over one family of spheres together
   with several more families, indexed by `ι ⊕ Σ k, α k`, splits into the sums over each family.
+* `SymplecticGeometry.Floer.HasSphereSum.sum_energy`: the energies of the spheres add up to the
+  value of `D` at the energy, which vanishes on constant maps
+  (`TauCeti.SmoothTwoForm.energy_const`).
+* `SymplecticGeometry.Floer.hasSphereSum_iff_of_isEmpty`: over an empty family, the predicate says
+  that `D f = 0` for every function `f` that vanishes on constant maps.
 
 ## References
 
@@ -43,6 +53,8 @@ maps has `∑ x, f (U x) = D f`.
 -/
 
 public section
+
+open scoped Manifold TauCeti.ComplexManifold
 
 universe u
 
@@ -93,7 +105,36 @@ theorem trans [Fintype κ] {V : κ → OnePoint ℂ → M}
     (hUV : HasSphereSum.{u} U fun f ↦ ∑ y, f (V y)) (hV : HasSphereSum V D) : HasSphereSum U D :=
   fun f hf ↦ (hUV f hf).trans (hV f hf)
 
+/-- The energies of the spheres `U`, for any almost complex structures on `M` and on the sphere
+and any orientation of the sphere, add up to the value of `D` at the energy, since a constant map
+has energy zero. -/
+theorem sum_energy {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+    [IsManifold I (⊤ : ℕ∞) M] {D' : ∀ {β : Type} [AddCommMonoid β], ((OnePoint ℂ → M) → β) → β}
+    (h : HasSphereSum U D') (ω : TauCeti.SmoothTwoForm I M)
+    (J : TauCeti.SmoothAlmostComplexStructure I M)
+    (j : TauCeti.SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ))
+    (o : TauCeti.Manifold.Orientation 𝓘(ℝ, ℂ) (OnePoint ℂ) (Fin 2)) :
+    ∑ x, ω.energy J j o (U x) = D' (ω.energy J j o) :=
+  h.sum_eq _ TauCeti.SmoothTwoForm.energy_const
+
 end HasSphereSum
+
+/-- Over an empty family of spheres, `HasSphereSum U D` says that `D f = 0` for every function `f`
+that vanishes on constant maps. -/
+theorem hasSphereSum_iff_of_isEmpty [Fintype ι] [IsEmpty ι] {U : ι → OnePoint ℂ → M}
+    {D : ∀ {β : Type u} [AddCommMonoid β], ((OnePoint ℂ → M) → β) → β} :
+    HasSphereSum U D ↔ ∀ {β : Type u} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
+      (∀ m, f (fun _ ↦ m) = 0) → D f = 0 := by
+  simp only [hasSphereSum_iff, Finset.univ_eq_empty, Finset.sum_empty, eq_comm]
+
+/-- Over an empty family of spheres, `D f = 0` for every function `f` that vanishes on constant
+maps. -/
+theorem HasSphereSum.eq_zero_of_isEmpty [Fintype ι] [IsEmpty ι] {U : ι → OnePoint ℂ → M}
+    {D : ∀ {β : Type u} [AddCommMonoid β], ((OnePoint ℂ → M) → β) → β} (h : HasSphereSum U D)
+    {β : Type u} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β) (hf : ∀ m, f (fun _ ↦ m) = 0) :
+    D f = 0 :=
+  hasSphereSum_iff_of_isEmpty.1 h f hf
 
 end SymplecticGeometry.Floer
 

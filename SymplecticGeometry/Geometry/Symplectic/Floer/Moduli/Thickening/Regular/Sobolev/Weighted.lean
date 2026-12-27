@@ -26,11 +26,9 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.So
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Variation
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.NodeSubspace
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedAbs
-import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Analysis.Normed.Group.Basic
 import TauCeti.Analysis.Sobolev.Cylinder.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.SmoothCokernel
-import TauCeti.Geometry.Symplectic.Floer.AsymptoticOperator
 
 /-!
 # Admissible weights and the weighted realization of a thickened Floer trajectory
@@ -118,16 +116,16 @@ two pieces on each cylinder and on each sphere.
   loops stay infinitesimally symplectic, by
   `ContinuousLinearMap.im_inner_add_smul_I_smul_id_add_eq_zero`: adding a real multiple of
   `Complex.I • ContinuousLinearMap.id ℝ F` keeps a map infinitesimally symplectic.
-* `CylinderFrame.eventually_det_one_sub_dysonSeriesLeft_shiftedLimitLoopAtTop_ne_zero` and its
+* `CylinderFrame.eventually_isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop` and its
   version at `-∞`: the shifts whose loops have return maps without eigenvalue one form an open
-  set, by Tau Ceti's `TauCeti.Floer.eventually_det_one_sub_dysonSeriesLeft_sub_smul_ne_zero`
-  applied to the loop already shifted. Over the finitely many cylinders at once:
-  `ThickenedTrajectory.eventually_forall_det_shiftedLimitLoop_ne_zero`.
+  set, by `IsNondegenerateDysonSeriesLeft.eventually_sub_smul` applied to the loop already
+  shifted. Over the finitely many cylinders at once:
+  `ThickenedTrajectory.eventually_forall_isNondegenerateDysonSeriesLeft_shiftedLimitLoop`.
 * `ThickenedTrajectory.exists_isAdmissibleWeight`: every small enough `δ > 0` is the rate of an
   admissible weight. The shifted loops are nondegenerate near shift `0`, by the openness above.
   The weight is `δ * smoothedAbs 1`.
-* `ThickenedTrajectory.IsAdmissibleWeight.exists_mem_Ioo_det_shiftedLimitLoop_ne_zero`: the
-  nondegeneracy condition of an admissible weight of rate `δ` still holds for all shifts in
+* `IsAdmissibleWeight.exists_mem_Ioo_isNondegenerateDysonSeriesLeft_shiftedLimitLoop`:
+  the nondegeneracy condition of an admissible weight of rate `δ` still holds for all shifts in
   `[0, μ]`, for some `μ` in any given interval `(δ, ν)`.
 * `ThickenedTrajectory.IsAdmissibleWeight.exists_norm_deriv_le`: an admissible weight has
   bounded derivative, so that `CylinderFrame.memLp_weightedCoeff` applies to it: the weighted
@@ -140,8 +138,8 @@ two pieces on each cylinder and on each sphere.
   (`CylinderFrame.frameCoeff_jet_toEquiv_symm_cylinderVariation` and
   `exists_cylinderFiniteTerm_eq_zero`), so the window bounds of `Sobolev/Decay.lean` hold at
   a rate `μ > δ` at which the shifted loops stay nondegenerate
-  (`IsAdmissibleWeight.exists_mem_Ioo_det_shiftedLimitLoop_ne_zero`); they sum against the weight
-  (`TauCeti.StripSobolev.memLp_jet_exp_smul_of_eLpNorm_le`), and Tau Ceti's
+  (`IsAdmissibleWeight.exists_mem_Ioo_isNondegenerateDysonSeriesLeft_shiftedLimitLoop`); they sum
+  against the weight (`TauCeti.StripSobolev.memLp_jet_exp_smul_of_eLpNorm_le`), and Tau Ceti's
   `TauCeti.CylinderSobolev.toLp_jet_mem_W1p` gives the class in `W1p F p`.
 * `ThickenedTrajectory.Variation.coe_continuousValue_weightedCylinderVariation`: for `2 < p`, the
   continuous representative of the weighted cylinder variation is the weighted reading itself, by
@@ -317,40 +315,36 @@ theorem shiftedLimitLoopAtBot_apply_sub_smul (δ₁ δ : ℝ) (θ : AddCircle (1
 /-- **Nondegeneracy is open in the shift at `+∞`.** If the limit loop at `+∞` shifted by `δ₁`
 has a return map without eigenvalue one, then so has the loop shifted by every `δ'` close enough
 to `δ₁`, since the return map depends continuously on the shift. -/
-theorem eventually_det_one_sub_dysonSeriesLeft_shiftedLimitLoopAtTop_ne_zero {δ₁ : ℝ}
-    (h : LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ₁ t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :
-    ∀ᶠ δ' in 𝓝 δ₁, LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0 := by
+theorem eventually_isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop {δ₁ : ℝ}
+    (h : IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ₁ t) 1) :
+    ∀ᶠ δ' in 𝓝 δ₁, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1 := by
   have := Φ.finiteDimensional
-  have h₀ := TauCeti.Floer.eventually_det_one_sub_dysonSeriesLeft_sub_smul_ne_zero
-    ((Φ.shiftedLimitLoopAtTop δ₁).continuous.comp (AddCircle.continuous_mk' 1))
-    (continuous_const (y := AlmostComplexStructure.ofComplexModule F)) h
+  have := FiniteDimensional.completeSpace ℝ F
+  have h₀ := h.eventually_sub_smul (S := fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ₁ t)
+    (A := fun _ ↦ Complex.I • ContinuousLinearMap.id ℝ F)
+    ((Φ.shiftedLimitLoopAtTop δ₁).continuous.comp (AddCircle.continuous_mk' 1)) continuous_const
   have ht : Tendsto (fun δ' : ℝ ↦ δ' - δ₁) (𝓝 δ₁) (𝓝 0) := by
     simpa only [sub_self] using (continuous_sub_right δ₁).tendsto δ₁
   filter_upwards [ht.eventually h₀] with δ' hδ'
-  simpa only [Function.comp_apply, QuotientAddGroup.mk'_apply,
-    Complex.toContinuousLinearMap_ofComplexModule_eq_I_smul_id,
-    shiftedLimitLoopAtTop_apply_sub_smul, add_sub_cancel] using hδ'
+  simpa only [shiftedLimitLoopAtTop_apply_sub_smul, add_sub_cancel] using hδ'
 
 /-- **Nondegeneracy is open in the shift at `-∞`.** If the limit loop at `-∞` shifted by `δ₁`
 has a return map without eigenvalue one, then so has the loop shifted by every `δ'` close enough
 to `δ₁`, since the return map depends continuously on the shift. -/
-theorem eventually_det_one_sub_dysonSeriesLeft_shiftedLimitLoopAtBot_ne_zero {δ₁ : ℝ}
-    (h : LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ₁ t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :
-    ∀ᶠ δ' in 𝓝 δ₁, LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0 := by
+theorem eventually_isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot {δ₁ : ℝ}
+    (h : IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ₁ t) 1) :
+    ∀ᶠ δ' in 𝓝 δ₁, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1 := by
   have := Φ.finiteDimensional
-  have h₀ := TauCeti.Floer.eventually_det_one_sub_dysonSeriesLeft_sub_smul_ne_zero
-    ((Φ.shiftedLimitLoopAtBot δ₁).continuous.comp (AddCircle.continuous_mk' 1))
-    (continuous_const (y := AlmostComplexStructure.ofComplexModule F)) h
+  have := FiniteDimensional.completeSpace ℝ F
+  have h₀ := h.eventually_sub_smul (S := fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ₁ t)
+    (A := fun _ ↦ Complex.I • ContinuousLinearMap.id ℝ F)
+    ((Φ.shiftedLimitLoopAtBot δ₁).continuous.comp (AddCircle.continuous_mk' 1)) continuous_const
   have ht : Tendsto (fun δ' : ℝ ↦ δ₁ - δ') (𝓝 δ₁) (𝓝 0) := by
     simpa only [sub_self] using (continuous_sub_left δ₁).tendsto δ₁
   filter_upwards [ht.eventually h₀] with δ' hδ'
-  simpa only [Function.comp_apply, QuotientAddGroup.mk'_apply,
-    Complex.toContinuousLinearMap_ofComplexModule_eq_I_smul_id,
-    shiftedLimitLoopAtBot_apply_sub_smul, sub_sub_cancel] using hδ'
+  simpa only [shiftedLimitLoopAtBot_apply_sub_smul, sub_sub_cancel] using hδ'
 
 end CylinderFrame
 
@@ -358,19 +352,16 @@ end CylinderFrame
 the limit loops of `Φ i` shifted by `δ₁` have return maps without eigenvalue one, at `-∞` and at
 `+∞`, then so have the loops shifted by every `δ'` close enough to `δ₁`, there being finitely many
 cylinders. -/
-theorem eventually_forall_det_shiftedLimitLoop_ne_zero (Φ : ∀ i, x.CylinderFrame i F) {δ₁ : ℝ}
-    (hbot : ∀ i, LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ₁ t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0)
-    (htop : ∀ i, LinearMap.det ((1 - dysonSeriesLeft
-      (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ₁ t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :
+theorem eventually_forall_isNondegenerateDysonSeriesLeft_shiftedLimitLoop
+    (Φ : ∀ i, x.CylinderFrame i F) {δ₁ : ℝ}
+    (hbot : ∀ i, IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ₁ t) 1)
+    (htop : ∀ i, IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ₁ t) 1) :
     ∀ᶠ δ' in 𝓝 δ₁, ∀ i,
-      LinearMap.det ((1 - dysonSeriesLeft
-        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0 ∧
-      LinearMap.det ((1 - dysonSeriesLeft
-        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0 :=
+      IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1 ∧
+      IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1 :=
   eventually_all.2 fun i ↦
-    ((Φ i).eventually_det_one_sub_dysonSeriesLeft_shiftedLimitLoopAtBot_ne_zero (hbot i)).and
-      ((Φ i).eventually_det_one_sub_dysonSeriesLeft_shiftedLimitLoopAtTop_ne_zero (htop i))
+    ((Φ i).eventually_isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot (hbot i)).and
+      ((Φ i).eventually_isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop (htop i))
 
 variable (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
 
@@ -390,38 +381,35 @@ structure IsAdmissibleWeight (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ
   /-- The weight has slope `-δ` near `-∞` and `δ` near `+∞`. -/
   exists_deriv_eq : ∃ R : ℝ, ∀ s : ℝ, (s ≤ -R → deriv κ s = -δ) ∧ (R ≤ s → deriv κ s = δ)
   /-- The shifted limit loops at `-∞` have return maps without eigenvalue one. -/
-  det_shiftedLimitLoopAtBot_ne_zero : ∀ i, ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
-    (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0
+  isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot : ∀ i, ∀ δ' ∈ Icc 0 δ,
+    IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1
   /-- The shifted limit loops at `+∞` have return maps without eigenvalue one. -/
-  det_shiftedLimitLoopAtTop_ne_zero : ∀ i, ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
-    (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0
+  isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop : ∀ i, ∀ δ' ∈ Icc 0 δ,
+    IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1
 
 theorem isAdmissibleWeight_iff (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ) (δ : ℝ) :
     IsAdmissibleWeight Φ κ δ ↔ 0 < δ ∧ ContDiff ℝ (⊤ : ℕ∞) κ ∧
       (∃ R : ℝ, ∀ s : ℝ, (s ≤ -R → deriv κ s = -δ) ∧ (R ≤ s → deriv κ s = δ)) ∧
-      (∀ i, ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
-        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) ∧
-      (∀ i, ∀ δ' ∈ Icc 0 δ, LinearMap.det ((1 - dysonSeriesLeft
-        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) :=
-  ⟨fun h ↦ ⟨h.pos, h.contDiff, h.exists_deriv_eq, h.det_shiftedLimitLoopAtBot_ne_zero,
-    h.det_shiftedLimitLoopAtTop_ne_zero⟩,
+      (∀ i, ∀ δ' ∈ Icc 0 δ, IsNondegenerateDysonSeriesLeft
+        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1) ∧
+      (∀ i, ∀ δ' ∈ Icc 0 δ, IsNondegenerateDysonSeriesLeft
+        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1) :=
+  ⟨fun h ↦ ⟨h.pos, h.contDiff, h.exists_deriv_eq,
+    h.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot,
+    h.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop⟩,
     fun ⟨h₁, h₂, h₃, h₄, h₅⟩ ↦ ⟨h₁, h₂, h₃, h₄, h₅⟩⟩
 
 /-- **Small rates are admissible.** For frames `Φ i` along the cylinders, there is `δ₀ > 0` such
 that every `δ ∈ (0, δ₀)` is the rate of an admissible weight `κ`. -/
 theorem exists_isAdmissibleWeight (Φ : ∀ i, x.CylinderFrame i F) :
     ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀, ∃ κ : ℝ → ℝ, IsAdmissibleWeight Φ κ δ := by
-  have hev := eventually_forall_det_shiftedLimitLoop_ne_zero Φ (δ₁ := 0)
+  have hev := eventually_forall_isNondegenerateDysonSeriesLeft_shiftedLimitLoop Φ (δ₁ := 0)
     (fun i ↦ by
-      have := (Φ i).finiteDimensional
       simpa only [CylinderFrame.shiftedLimitLoopAtBot_zero] using
-        isNondegenerateDysonSeriesLeft_iff_det_ne_zero.1
-          (Φ i).isNondegenerateDysonSeriesLeft_limitLoopAtBot)
+        (Φ i).isNondegenerateDysonSeriesLeft_limitLoopAtBot)
     (fun i ↦ by
-      have := (Φ i).finiteDimensional
       simpa only [CylinderFrame.shiftedLimitLoopAtTop_zero] using
-        isNondegenerateDysonSeriesLeft_iff_det_ne_zero.1
-          (Φ i).isNondegenerateDysonSeriesLeft_limitLoopAtTop)
+        (Φ i).isNondegenerateDysonSeriesLeft_limitLoopAtTop)
   obtain ⟨δ₀, hδ₀, hball⟩ := Metric.eventually_nhds_iff.1 hev
   refine ⟨δ₀, hδ₀, fun δ hδ ↦ ⟨fun s ↦ δ * smoothedAbs 1 s, ?_⟩⟩
   have hsmall : ∀ δ' ∈ Icc 0 δ, dist δ' 0 < δ₀ := fun δ' hδ' ↦ by
@@ -438,28 +426,26 @@ theorem exists_isAdmissibleWeight (Φ : ∀ i, x.CylinderFrame i F) :
 /-- **Admissible weights leave a margin.** If `κ` is an admissible weight of rate `δ` and
 `δ < ν`, then the shifted limit loops of every frame `Φ i` have return maps without eigenvalue one
 for every shift `δ' ∈ [0, μ]`, for some `μ ∈ (δ, ν)`: nondegeneracy is open in the shift. -/
-theorem IsAdmissibleWeight.exists_mem_Ioo_det_shiftedLimitLoop_ne_zero
+theorem IsAdmissibleWeight.exists_mem_Ioo_isNondegenerateDysonSeriesLeft_shiftedLimitLoop
     {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ ν : ℝ} (h : IsAdmissibleWeight Φ κ δ)
     (hν : δ < ν) : ∃ μ ∈ Ioo δ ν,
-      (∀ i, ∀ δ' ∈ Icc 0 μ, LinearMap.det ((1 - dysonSeriesLeft
-        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) ∧
-      (∀ i, ∀ δ' ∈ Icc 0 μ, LinearMap.det ((1 - dysonSeriesLeft
-        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0) := by
+      (∀ i, ∀ δ' ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1) ∧
+      (∀ i, ∀ δ' ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1) := by
   have hδ : δ ∈ Icc 0 δ := ⟨h.pos.le, le_rfl⟩
-  have hev := eventually_forall_det_shiftedLimitLoop_ne_zero Φ
-    (fun i ↦ h.det_shiftedLimitLoopAtBot_ne_zero i δ hδ)
-    (fun i ↦ h.det_shiftedLimitLoopAtTop_ne_zero i δ hδ)
+  have hev := eventually_forall_isNondegenerateDysonSeriesLeft_shiftedLimitLoop Φ
+    (fun i ↦ h.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot i δ hδ)
+    (fun i ↦ h.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i δ hδ)
   obtain ⟨l, u, ⟨hl, hu⟩, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.1 hev
   obtain ⟨μ, hδμ, hμ⟩ := exists_between (lt_min hu hν)
   have hgood : ∀ i, ∀ δ' ∈ Icc 0 μ,
-      LinearMap.det ((1 - dysonSeriesLeft
-        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0 ∧
-      LinearMap.det ((1 - dysonSeriesLeft
-        (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1 : F →L[ℝ] F) : F →ₗ[ℝ] F) ≠ 0 := by
+      IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtBot δ' t) 1 ∧
+      IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ (Φ i).shiftedLimitLoopAtTop δ' t) 1 := by
     intro i δ' hδ'
     rcases le_or_gt δ' δ with hle | hlt
-    · exact ⟨h.det_shiftedLimitLoopAtBot_ne_zero i δ' ⟨hδ'.1, hle⟩,
-        h.det_shiftedLimitLoopAtTop_ne_zero i δ' ⟨hδ'.1, hle⟩⟩
+    · exact ⟨h.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot i δ' ⟨hδ'.1, hle⟩,
+        h.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i δ' ⟨hδ'.1, hle⟩⟩
     · exact hsub ⟨hl.trans hlt, hδ'.2.trans_lt (hμ.trans_le (min_le_left _ _))⟩ i
   exact ⟨μ, ⟨hδμ, hμ.trans_le (min_le_right _ _)⟩, fun i δ' hδ' ↦ (hgood i δ' hδ').1,
     fun i δ' hδ' ↦ (hgood i δ' hδ').2⟩
@@ -722,7 +708,7 @@ theorem Variation.cylinderVariation_mem_W1p {Φ : ∀ i, x.CylinderFrame i F} {�
     hR₁ z ((le_max_left _ _).trans ((le_max_left _ _).trans hz))
   -- Window bounds at a rate `μ > δ` at which the shifted loops are still nondegenerate.
   obtain ⟨μ, ⟨hδμ, -⟩, hdbot, hdtop⟩ :=
-    IsAdmissibleWeight.exists_mem_Ioo_det_shiftedLimitLoop_ne_zero h (lt_add_one δ)
+    h.exists_mem_Ioo_isNondegenerateDysonSeriesLeft_shiftedLimitLoop (lt_add_one δ)
   have hμ : 0 ≤ μ := h.pos.le.trans hδμ.le
   obtain ⟨C₀, hC₀⟩ := (Φ i).exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top hμ le_rfl
     (fun δ' hδ' ↦ by
