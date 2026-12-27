@@ -38,7 +38,7 @@ weighted value at a point. They are assembled into the weighted realization in
 * `CylinderFrame.weightedOperatorL Φ κ r`: the elliptic part of the weighted realization on the
   cylinder, Tau Ceti's `TauCeti.jetOperator` of `Φ.weightedCoeff κ` on `W1p F r`.
 * `CylinderFrame.weightedFiniteTermL w Φ κ r`: the term of finite rank of the weighted
-  realization on the cylinder, sending `Q` to the class in `Lᵖ` of
+  realization on the cylinder, sending `Q` to the class in `L^r` of
   `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)`, for a continuous weight `κ`.
 * `ThickenedTrajectory.Variation.weightedCylinderVariation`: for an admissible weight, the
   element of `W1p F r` that `Variation.cylinderVariation_mem_W1p` gives, the class of the jet of
@@ -253,9 +253,9 @@ theorem memLp_exp_smul_inverse_comp_cylinderFiniteTerm {κ : ℝ → ℝ} (hκ :
 open scoped Classical in
 /-- **The term of finite rank of the weighted realization on a cylinder.** For a continuous
 weight `κ`, the map sending a vector `Q` of the domain of `x.cylinderFiniteTerm w i` to the class
-in `Lᵖ` of the section `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)`
+in `L^r` of the section `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)`
 (`coeFn_weightedFiniteTermL`): the term of finite rank read in the frame, on the weighted section
-`ζ = e^{κ} η`. It evaluates at `Q`, through `ContinuousLinearMap.compLpL₂`, the class in `Lᵖ` of
+`ζ = e^{κ} η`. It evaluates at `Q`, through `ContinuousLinearMap.compLpL₂`, the class in `L^r` of
 the operator-valued section (`memLp_exp_smul_inverse_comp_cylinderFiniteTerm`). It is `0` by
 convention when `κ` is not continuous. -/
 def weightedFiniteTermL (κ : ℝ → ℝ) (r : ℝ≥0∞) [Fact (1 ≤ r)] :
@@ -314,7 +314,7 @@ open StripSobolev (jet stripMeasure) in
 `δ` for frames `Φ i` along the cylinders, and `1 ≤ r < ∞`. If the cylinder linearization
 `x.cylinderLinearization w v i z` of a variation `v` vanishes for `|z.1|` large, then the
 variation on the cylinder `i`, read in the frame and multiplied by the weight, the map
-`z ↦ e^{κ(z.1)} (Φ i z)⁻¹ (v.cylinderVariation i z)`, has its jet in `Lᵖ` of the strip, and
+`z ↦ e^{κ(z.1)} (Φ i z)⁻¹ (v.cylinderVariation i z)`, has its jet in `L^r` of the strip, and
 the class of that jet lies in `TauCeti.CylinderSobolev.W1p F r`. -/
 theorem Variation.cylinderVariation_mem_W1p {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
     {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) {r : ℝ≥0∞} [Fact (1 ≤ r)] (hr : r ≠ ⊤)
@@ -392,7 +392,7 @@ def Variation.weightedCylinderVariation {Φ : ∀ i, x.CylinderFrame i F} {κ : 
     CylinderSobolev.W1p F r :=
   ⟨_, (v.cylinderVariation_mem_W1p w h hr i hv).choose_spec⟩
 
-/-- The weighted cylinder variation is the class in `Lᵖ` of the jet of the weighted reading. -/
+/-- The weighted cylinder variation is the class in `L^r` of the jet of the weighted reading. -/
 theorem Variation.coe_weightedCylinderVariation {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
     {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) {r : ℝ≥0∞} [Fact (1 ≤ r)] (hr : r ≠ ⊤)
     (v : x.Variation) (i : Fin (x.domain.length + 1))

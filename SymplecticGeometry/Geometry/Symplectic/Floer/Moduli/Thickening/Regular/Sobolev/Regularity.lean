@@ -315,7 +315,7 @@ theorem isRegularAt_of_surjective_sobolevL {δ : ℝ} (hκ : IsAdmissibleWeight 
     (hsurj : Function.Surjective (sobolevL w Φ hf 𝒜 κ r)) : x.IsRegularAt w := by
   refine (x.isRegularAt_iff w).2 fun η ζ hηs hηper hηR hζs hζa ↦ ?_
   -- On each cylinder, the weighted reading `z ↦ e^{κ(s)} (Φ i z)⁻¹ (η i z)` of the target, which
-  -- is continuous and zero for `|s|` large, so lies in `Lᵖ`.
+  -- is continuous and zero for `|s|` large, so lies in `L^r`.
   have hgc (i) : Continuous fun z : ℝ × ℝ ↦ Real.exp (κ z.1) • (Φ i z).inverse (η i z) :=
     ((Φ i).contDiff_exp_smul_inverse hκ.contDiff (hηs i)).continuous
   have hgR (i) : ∃ R, ∀ z : ℝ × ℝ, R < |z.1| →

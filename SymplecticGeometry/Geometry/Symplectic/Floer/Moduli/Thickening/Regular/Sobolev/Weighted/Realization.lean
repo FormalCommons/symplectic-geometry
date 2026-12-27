@@ -666,7 +666,7 @@ through `fiberEquiv`. The element of `sobolevDomain Φ 𝒜 κ r` made of the we
 variations `Variation.weightedCylinderVariation`, the Sobolev sections of the `ξ a`, `deriv v.χ 0`
 and `deriv v.e 0` (`Variation.mem_sobolevDomain`) is sent by `sobolevL`
 
-* on the cylinder `i`, to the class in `Lᵖ` of the weighted reading
+* on the cylinder `i`, to the class in `L^r` of the weighted reading
   `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization;
 * on the sphere `a`, to the Sobolev section of order `0` of `η a`. -/
 theorem sobolevL_of_variation {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)

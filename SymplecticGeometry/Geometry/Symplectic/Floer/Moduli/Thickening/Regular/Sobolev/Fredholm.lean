@@ -152,7 +152,7 @@ end CylinderFrame
 open StripSobolev (stripMeasure) in
 /-- **The elliptic part on a cylinder is Fredholm.** For an admissible weight `κ` of rate `δ` and
 `2 ≤ r < ∞`, the operator `CylinderFrame.weightedOperatorL (Φ i) κ r` of the field
-`frameCoeff (Φ i) - κ' • fst`, from `W1p F r` to `Lᵖ` of the strip, is Fredholm. -/
+`frameCoeff (Φ i) - κ' • fst`, from `W1p F r` to `L^r` of the strip, is Fredholm. -/
 theorem IsAdmissibleWeight.isFredholm_weightedOperatorL {Φ : ∀ i, x.CylinderFrame i F}
     {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) (i : Fin (x.domain.length + 1))
     {r : ℝ≥0∞} [Fact (1 ≤ r)] (hr : 2 ≤ r) (hrt : r ≠ ∞) :
