@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryData
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Through
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.CornerCoords
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelGraph
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
@@ -57,6 +59,18 @@ broken chain that runs from `c s` to `c (s + 1)` (`BoxChainData.IsGluingTower.`
 orbit of a point `x j` of the induction, of the entrance point into box `0` or of the exit
 point from box `n`.
 
+Finally, the points of the broken chains on the chart levels fill out a neighbourhood of `z` in
+the product of the strata: for every neighbourhood `U` of `w₀`, the families of the points on the
+levels `b s` of the chains `e (0, w)`, `w ∈ U`, form a neighbourhood of `z` within that product
+(`BoxChainData.IsBrokenEndChainsChart.chainLevelPoints_sumElim_inr_image_mem_nhdsWithin`). For
+`p` in the product near `z`, the broken trajectory through the points `p s`
+(`Flow.brokenRecordThrough`) depends continuously on `p` and is the one recorded by `e q₀` at
+`p = z`, so it is recorded by a chain `e q` with `q` near `q₀`: sending `q` to the record of `e q`
+is a homeomorphism of the cube onto a neighbourhood of the record of `e q₀`
+(`BoxChainData.IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin`). That
+broken trajectory passes through every critical point of the chain, so the box parameters of `q`
+vanish, and its point on the level `b s` is `p s`.
+
 ## Main results
 
 * `BoxChainData.IsBrokenEndChainsChart.exists_injOn_jointLevelCoords`: the joint record of the
@@ -64,6 +78,9 @@ point from box `n`.
 * `BoxChainData.IsBrokenEndChainsChart.`
   `chainLevelPoints_sumElim_inr_mem_unstableSet_inter_stableSet`: the points `z s` of the broken
   chain lie in the strata of their levels.
+* `BoxChainData.IsBrokenEndChainsChart.chainLevelPoints_sumElim_inr_image_mem_nhdsWithin`: the
+  points on the chart levels of the chains at zero box parameters near `w₀` cover a
+  neighbourhood of `z` in the product of the strata.
 
 ## References
 
@@ -445,6 +462,178 @@ theorem IsBrokenEndChainsChart.chainLevelPoints_sumElim_inr_mem_unstableSet_inte
       exact hx.1
     · rw [succ_eq_c hk hc₀ hcl hcj hl]
       exact hx.2
+
+/-- A step of `IsBrokenEndChainsChart.chainLevelPoints_sumElim_inr_image_mem_nhdsWithin`, for a
+flow `φ` and a function `f` that decreases strictly along each orbit that `φ` moves. Let
+`p = c 0`, …, `q = c (k + 1)` be a chain with consecutive points distinct, `lv` levels dense
+between `f q` and `f p`, none of them a value of `f` at a rest point, and `L` an embedding of a
+space `Q` into the space of broken trajectories from `p` to `q`, whose range is a neighbourhood of
+`L q₀` there. Let `Z q' l` be the point of the broken trajectory `L q'` on the level `b l`, and let
+`Z q₀ l` lie in the stratum `Wᵘ(c l) ∩ Wˢ(c (l + 1)) ∩ f ⁻¹' {b l}`. Then for every neighbourhood
+`V` of `q₀`, the families `Z q'` for the `q' ∈ V` whose broken trajectory passes through every
+`c j` cover a neighbourhood of `Z q₀` in the product of the strata. -/
+private theorem image_mem_nhdsWithin_pi_of_isEmbedding {M : Type*} [TopologicalSpace M]
+    [T2Space M] {φ : _root_.Flow ℝ M} {f : M → ℝ} (hf : Continuous f)
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y)) {ι : Type*} {lv : ι → ℝ}
+    {k : ℕ} {c : Fin (k + 2) → M} {p q : M} (hc₀ : c 0 = p) (hcl : c (Fin.last (k + 1)) = q)
+    (hcne : ∀ l : Fin (k + 1), c l.castSucc ≠ c l.succ)
+    (hdense : Ioo (f q) (f p) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f q) (f p), ∀ y, (∀ t, φ t y = y) → lv i ≠ f y)
+    {Q : Type*} [TopologicalSpace Q] {L : Q → lv ⁻¹' Ioo (f q) (f p) → M}
+    (hL : Topology.IsEmbedding L) (hsub : ∀ q', L q' ∈ φ.brokenTrajectorySpace f lv p q)
+    {q₀ : Q} (hrange : range L ∈ 𝓝[φ.brokenTrajectorySpace f lv p q] L q₀)
+    {b : Fin (k + 1) → ℝ} {Z : Q → Fin (k + 1) → M}
+    (hZ : ∀ q' l, φ.brokenTrajectoryLevelPoint f p q ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv)
+      (L q') (b l) = Z q' l)
+    (hZ₀ : ∀ l, Z q₀ l ∈ φ.unstableSet (c l.castSucc) ∩ φ.stableSet (c l.succ) ∩ f ⁻¹' {b l})
+    {V : Set Q} (hV : V ∈ 𝓝 q₀) :
+    Z '' {q' ∈ V | ∀ j, φ.brokenTrajectoryLevelPoint f p q
+        ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) (L q') (f (c j)) = c j} ∈
+      𝓝[univ.pi fun l ↦ φ.unstableSet (c l.castSucc) ∩ φ.stableSet (c l.succ) ∩ f ⁻¹' {b l}]
+        Z q₀ := by
+  subst hc₀ hcl
+  -- The points of the chain are rest points, as ends of the trajectories through the `Z q₀ l`.
+  have hxc : ∀ j t, φ t (c j) = c j := fun j t ↦ by
+    rcases Fin.eq_castSucc_or_eq_last j with ⟨l, rfl⟩ | rfl
+    · exact Flow.fixed_of_mem_unstableSet (hZ₀ l).1.1 t
+    · simpa using Flow.fixed_of_mem_stableSet (hZ₀ (Fin.last k)).1.2 t
+  have hc : ∀ (i : lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0))) j, lv i ≠ f (c j) :=
+    fun i j ↦ hlv i _ (hxc j)
+  have hzS : Z q₀ ∈ univ.pi fun l ↦ φ.unstableSet (c l.castSucc) ∩ φ.stableSet (c l.succ) :=
+    mem_univ_pi.2 fun l ↦ (hZ₀ l).1
+  -- The record through `Z q₀` is `L q₀`.
+  have hR₀ : Flow.brokenRecordThrough φ f lv c (Z q₀) = L q₀ := by
+    have h := Flow.eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem hf hstrict hcne
+      hdense hc (hsub q₀) (b := b) fun l ↦ (hZ q₀ l).symm ▸ (hZ₀ l).1
+    simp only [hZ] at h
+    exact h.symm
+  -- The image of `V` is a neighbourhood of `L q₀` among the broken trajectories.
+  have hW : L '' V ∈ 𝓝[φ.brokenTrajectorySpace f lv (c 0) (c (Fin.last (k + 1)))] L q₀ := by
+    have h : L '' V ∈ 𝓝[range L] L q₀ := hL.map_nhds_eq q₀ ▸ image_mem_map hV
+    rw [← nhdsWithin_inter_of_mem hrange]
+    exact nhdsWithin_mono _ inter_subset_left h
+  -- So the records through the points near `Z q₀` lie in it.
+  have hpre : Flow.brokenRecordThrough φ f lv c ⁻¹' (L '' V) ∈
+      𝓝[univ.pi fun l ↦ φ.unstableSet (c l.castSucc) ∩ φ.stableSet (c l.succ)] Z q₀ := by
+    refine (Flow.continuousOn_brokenRecordThrough hf hstrict hcne _ hzS).preimage_mem_nhdsWithin'
+      (nhdsWithin_mono _ ?_ (hR₀ ▸ hW))
+    rintro _ ⟨z, hz, rfl⟩
+    exact Flow.brokenRecordThrough_mem_brokenTrajectorySpace hf hstrict hcne hxc
+      (fun l ↦ hz l (mem_univ l)) hc
+  filter_upwards [nhdsWithin_mono _ (pi_mono fun l _ ↦ inter_subset_left) hpre,
+    self_mem_nhdsWithin] with z ⟨q', hq'V, hq'⟩ hz
+  have hz' : ∀ l, z l ∈ φ.unstableSet (c l.castSucc) ∩ φ.stableSet (c l.succ) :=
+    fun l ↦ (hz l (mem_univ l)).1
+  -- The broken trajectory `L q'` is the record through `z`, which passes through the points of
+  -- the chain and has `z l` as its point on the level `b l = f (z l)`.
+  refine ⟨q', ⟨hq'V, fun j ↦ ?_⟩, funext fun l ↦ ?_⟩
+  · rw [hq']
+    exact Flow.brokenTrajectoryLevelPoint_brokenRecordThrough_value_rest hf hstrict hcne hdense
+      hxc hz' hc j
+  · have hfz : f (z l) = b l := (hz l (mem_univ l)).2
+    rw [← hZ, hq', ← hfz]
+    exact Flow.brokenTrajectoryLevelPoint_brokenRecordThrough_value_point hf hstrict hcne hdense
+      hxc hz' hc l
+
+/-- **The points of the broken chains on the chart levels cover a neighbourhood in the product
+of the strata.** Let the hypotheses of `BoxChainData.IsBrokenEndChainsChart.exists_cornerCoords`
+hold, with `xs' = cond bs (D.c 1) xs`, `ye' = cond be (D.c (n + 1)) ye`,
+`L q = D.chainLevelPoints (e q) lv (f ye') (f xs')` the broken trajectory recorded by the chain
+`e q`, and `u₀ = L` of the broken chain `P (0, s, v₀)`. Let `c : Fin (k + 2) → M` have
+`c 0 = xs'`, `c (Fin.last (k + 1)) = ye'` and `c (j + 1) = D.c (bs.toNat + j + 1)` for
+`j : Fin k`, and let `b : Fin (k + 1) → ℝ` be chart levels strictly between `f ye'` and `f xs'`,
+none of them a critical value of `f`, with `b l` strictly between `f (c (l + 1))` and `f (c l)`.
+Let `q₀` be a point of the cube with `L q₀ = u₀`, and write `z l` for the point of `e q₀` on the
+level `b l` (at `inr l` on the levels `Sum.elim lv b`).
+
+Then for every neighbourhood `U` of the component `w₀ ∈ S × K` of `q₀`, the families of the
+points of `e (0, w)` on the levels `b l`, over the points `(0, w)` of the cube with `w ∈ U`, form
+a neighbourhood of `z` within the product over `l` of the strata
+`Wᵘ(c l) ∩ Wˢ(c (l + 1)) ∩ f ⁻¹' {b l}`. -/
+theorem IsBrokenEndChainsChart.chainLevelPoints_sumElim_inr_image_mem_nhdsWithin
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (hec : Continuous e) (hes : Function.Surjective e) (ha : 0 < a) (hSc : IsCompact S)
+    (hKc : IsCompact K)
+    (huniq : ∀ q q' (t : ℕ → ℝ), (bs = true → t 0 = 0) → (be = true → t (n + 1) = 0) →
+      (e q' : Chains M (n + 1)) =
+        (negGradientFlow g hf (t 0) (e q : Chains M (n + 1)).1,
+          ((e q : Chains M (n + 1)).flowMove (negGradientFlow g hf) t).2) → q' = q)
+    (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
+    {ι : Type*} {lv : ι → ℝ} {y₀ : (D.B 0).stable} {s : Y} {v₀ : (D.B n).unstable}
+    (hb : ht.IsBrokenChainRecord y₀ s v₀ lv (cond bs (D.c 1) xs) (cond be (D.c (n + 1)) ye))
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (he₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0)) (hΓ : Γ 0 = D.baseDisc)
+    (hy₀ : y₀ ∈ S₀) (hS₀y₀ : bs = true → S₀ = {y₀}) (hS₀r : S₀ ⊆ Metric.closedBall 0 (D.r 0))
+    {H₀ : Submodule ℝ (D.B 0).stable}
+    (hH₀ : bs = false →
+      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
+      IsCompl (ℝ ∙ deriv (fun t ↦
+        (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀)
+    (hS₀ : bs = false → S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀)
+    (hΦ : D.ReadsFlow) (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
+    (hnd : ∀ j ≤ n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1)))
+    (hSt : ∀ j ≤ n, (D.B j).StableSetOnFactor (r j))
+    (hUn : ∀ j ≤ n, (D.B j).UnstableSetOnFactor (r j))
+    (hv₀ : be = true → v₀ = 0) (hK0 : be = true → K = {0})
+    (hK : be = false → ∃ (ρ : ℝ) (H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))),
+      (∀ v ∈ Metric.closedBall (0 : E) ρ, (D.B n).q.symm v ∈
+        Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) → (D.B n).P v = 0) ∧
+      ‖v₀‖ < r n ∧ ‖((D.B n).unstableEquivKer v₀ : E)‖ < ρ ∧ v₀ ≠ 0 ∧
+      IsCompl (ℝ ∙ deriv (fun t ↦ (D.B n).unstableEquivKer
+        ((D.B n).readUnstable (negGradientFlow g hf t ((D.B n).read (0, v₀))) - v₀)) 0) H ∧
+      ∃ ε > 0, K = {v | (D.B n).unstableEquivKer (v - v₀) ∈ H} ∩ Metric.closedBall v₀ ε)
+    {b : Fin (k + 1) → ℝ}
+    (hbI : ∀ l, b l ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
+    (hbc : ∀ l, ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ b l)
+    {c : Fin (k + 2) → M} (hc₀ : c 0 = cond bs (D.c 1) xs)
+    (hcl : c (Fin.last (k + 1)) = cond be (D.c (n + 1)) ye)
+    (hcj : ∀ j : Fin k, c j.succ.castSucc = D.c (bs.toNat + (j : ℕ) + 1))
+    (hbs : ∀ l, b l ∈ Ioo (f (c l.succ)) (f (c l.castSucc)))
+    {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
+    (hq₀ : D.chainLevelPoints (e q₀ : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+      (f (cond bs (D.c 1) xs)) = D.chainLevelPoints (P (0, s, v₀)) lv
+        (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
+    {U : Set (Y × (D.B n).unstable)} (hU : U ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2) :
+    (fun q l ↦ D.chainLevelPoints (e q : Chains M (n + 1)) (Sum.elim lv b)
+        (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⟨.inr l, hbI l⟩) ''
+        {q | (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 = 0 ∧
+          (q : (Fin k → ℝ) × Y × (D.B n).unstable).2 ∈ U} ∈
+      𝓝[univ.pi fun l ↦ (negGradientFlow g hf).unstableSet (c l.castSucc) ∩
+          (negGradientFlow g hf).stableSet (c l.succ) ∩ f ⁻¹' {b l}]
+        fun l ↦ D.chainLevelPoints (e q₀ : Chains M (n + 1)) (Sum.elim lv b)
+          (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⟨.inr l, hbI l⟩ := by
+  obtain ⟨hemb, hsub, hnhds⟩ :=
+    IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin he hec hes ha hSc
+      hKc huniq hxs hye hb hisol he₀ hΓ hy₀ hS₀y₀ hS₀r hH₀ hS₀ hΦ hρ₀ hρ₀r hnd hSt hUn hv₀ hK0 hK
+  have hne : cond bs (D.c 1) xs ≠ cond be (D.c (n + 1)) ye :=
+    (Flow.mem_brokenTrajectorySpace.1 hb.mem_brokenTrajectorySpace).1
+  refine mem_of_superset (image_mem_nhdsWithin_pi_of_isEmbedding hf.continuous
+    (fun y hy ↦ strictAnti_negGradientFlow g hf hy) hc₀ hcl
+    (fun l h ↦ ((hbs l).1.trans (hbs l).2).ne' (congrArg f h)) hb.dense
+    (fun i y hy ↦ (hb.lv_ne i y ((forall_negGradientFlow_eq_self_iff g hf).1 hy)).symm)
+    hemb.isEmbedding (fun q ↦ hsub ⟨q, rfl⟩) (hq₀ ▸ hnhds) (b := b)
+    (Z := fun q l ↦ D.chainLevelPoints (e q : Chains M (n + 1)) (Sum.elim lv b)
+      (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⟨.inr l, hbI l⟩) (fun q l ↦ ?_)
+    (fun l ↦ he.chainLevelPoints_sumElim_inr_mem_unstableSet_inter_stableSet ht hΦ hb hbI hbc
+      hc₀ hcl hcj hbs hq₀ l)
+    ((continuous_snd.comp continuous_subtypeVal).continuousAt.preimage_mem_nhds hU))
+    (image_mono ?_)
+  · -- The point of `L q` on the level `b l` is the point of `e q` there.
+    rw [chainLevelPoints_sumElim_inr]
+    exact he.brokenTrajectoryLevelPoint_chainLevelPoints_eq_chainLevelPoints ht hΦ
+      hb.c_mem_criticalPoints hne hb.dense hb.lv_ne q (hbI l) (hbc l)
+  · -- A point of the cube whose broken trajectory passes through every `c j` has box
+    -- parameters `0`.
+    rintro q ⟨hqU, hq⟩
+    refine ⟨funext fun j ↦ ?_, hqU⟩
+    have h := hq j.succ.castSucc
+    rw [hcj j] at h
+    exact (he.param_eq_zero_iff_brokenTrajectoryLevelPoint_chainLevelPoints_eq ht hΦ hxs hye hb
+      q j).2 h
 
 end BoxChainData
 
