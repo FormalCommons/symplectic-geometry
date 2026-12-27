@@ -335,18 +335,14 @@ section Complex
 variable (X) in
 /-- The map of complexes of chains over `ℤ` induced by a morphism of MF-sets `f : Y ⟶ Z`. -/
 def intChainComplexPushforward (f : Y ⟶ Z) : Y.intChainComplex X ⟶ Z.intChainComplex X :=
-  ChainComplex.ofHom (fun n => ModuleCat.ofHom (intChainsPushforward f n)) fun n => by
-    rw [intChainComplex_d, intChainComplex_d]
-    exact (ModuleCat.ofHom_comp _ _).symm.trans <|
-      (congrArg ModuleCat.ofHom (intDifferential_comp_intChainsPushforward f n)).trans
-        (ModuleCat.ofHom_comp _ _)
+  intChainComplexHom (intChainsPushforward f) (intDifferential_comp_intChainsPushforward f)
 
 /-- The map of complexes of chains over `ℤ` induced by `f` is, in degree `n`,
 `SymplecticGeometry.MFSet.intChainsPushforward`. -/
 @[simp]
 theorem intChainComplexPushforward_f (f : Y ⟶ Z) (n : ℕ) :
     (intChainComplexPushforward X f).f n = ModuleCat.ofHom (intChainsPushforward f n) :=
-  (rfl)
+  intChainComplexHom_f _ _ n
 
 variable (Y X) in
 /-- The map of complexes of chains over `ℤ` induced by the identity of an MF-set is the
@@ -411,8 +407,9 @@ variable (X R) in
 @[simp]
 theorem chainsPushforward_f (f : Y ⟶ Z) (n : ℕ) :
     (chainsPushforward X R f).f n =
-      ModuleCat.ofHom ((intChainsPushforward (X := X) f n).baseChange R) :=
-  (rfl)
+      ModuleCat.ofHom ((intChainsPushforward (X := X) f n).baseChange R) := by
+  rw [chainsPushforward_def, Functor.mapHomologicalComplex_map_f, intChainComplexPushforward_f,
+    ModuleCat.baseChange_map_ofHom]
 
 /-- The map of chains over `R` induced by a morphism of MF-sets `f` on an element `x` is the base
 change of the map of chains over `ℤ` at `x`. -/
