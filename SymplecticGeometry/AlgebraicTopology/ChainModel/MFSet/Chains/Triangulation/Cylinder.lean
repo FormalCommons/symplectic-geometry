@@ -67,6 +67,11 @@ in Mathlib's convention
 gives the same over any commutative ring
 (`SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy`). The null-homotopy over `ℤ` is
 built by Tau Ceti's `Homotopy.mkChainComplex`, and the one over `R` by `ModuleCat.baseChange`.
+The cylinder generator of the image of a generator under a continuous map is the image of its
+cylinder generator (`SymplecticGeometry.MFSet.Triangulation.cylinderGenerator_postcomp`), so the
+cylinder map and the cylinder homotopy are natural in the space
+(`SymplecticGeometry.MFSet.Triangulation.intChainsCylinder_comp_intChainsMap`,
+`SymplecticGeometry.MFSet.Triangulation.chainsMap_f_comp_chainsCylinderHomotopy_hom`).
 For the standard triangulation of the standard simplicial MF-set, whose chain map is the
 identity, this is a homotopy between the pushforwards along the two ends, the prism homotopy
 that `SymplecticGeometry.MFSet.IsSaturated.nonempty_homotopy_chainsPushforward` uses.
@@ -104,6 +109,9 @@ that `SymplecticGeometry.MFSet.IsSaturated.nonempty_homotopy_chainsPushforward` 
 * `SymplecticGeometry.MFSet.Triangulation.intChainComplexCylinderHomotopy_hom_intChainsLof`,
   `SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy_hom_chainsLof_tmul`: the
   homotopy on the summand of a generator, over `ℤ` and over a commutative ring.
+* `SymplecticGeometry.MFSet.Triangulation.intChainsCylinder_comp_intChainsMap`,
+  `SymplecticGeometry.MFSet.Triangulation.chainsMap_f_comp_chainsCylinderHomotopy_hom`: the
+  cylinder map and the cylinder homotopy are natural in the space.
 
 ## References
 
@@ -173,6 +181,19 @@ after the first projection. -/
 theorem cylinderGenerator_map_apply {n : ℕ} (g : Y.Generator X n) (p : (τ.cell g.idx).cylinder) :
     (τ.cylinderGenerator hτ g).map p = τ.generatorMap g p.1 :=
   (rfl)
+
+/-- The cylinder generator of the image of a generator under a continuous map `φ` is the image
+under `φ` of its cylinder generator. -/
+@[simp]
+theorem cylinderGenerator_postcomp {X' : Type*} [TopologicalSpace X'] (φ : C(X, X')) {n : ℕ}
+    (g : Y.Generator X n) :
+    τ.cylinderGenerator hτ (g.postcomp φ) = (τ.cylinderGenerator hτ g).postcomp φ :=
+  Generator.ext rfl fun p => by
+    rw [cylinderGenerator_map_apply, Generator.postcomp_map, ContinuousMap.comp_apply,
+      cylinderGenerator_map_apply, generatorMap_apply, generatorMap_apply, Generator.postcomp_map,
+      ContinuousMap.comp_apply]
+    exact congrArg (fun x => φ (g.map x.1))
+      ((ConcreteCategory.congr_hom (eqToHom_refl _ _) p).trans (id_apply p)).symm
 
 /-- The face of the cylinder generator of `g` at the end `0`, the stratum `⊤ × {0}`, is the face
 at the greatest stratum of the image of `g` under the inclusion `triangulationCylinderι₀` of the
@@ -539,6 +560,27 @@ theorem intChainsCylinder_intChainsLof {n : ℕ} (g : Y.Generator X n)
   -- unfolding the cylinder MF-set, so `LinearMap.comp_apply` is applied as a term.
   exact LinearMap.comp_apply ..
 
+/-- **Naturality of the cylinder map in the space**: the cylinder maps commute with the maps of
+chains over `ℤ` induced by a continuous map, since taking the cylinder generator commutes with
+the image of a generator (`SymplecticGeometry.MFSet.Triangulation.cylinderGenerator_postcomp`).
+-/
+theorem intChainsCylinder_comp_intChainsMap {X' : Type*} [TopologicalSpace X'] (φ : C(X, X'))
+    (n : ℕ) :
+    τ.intChainsCylinder X' hτ n ∘ₗ Y.intChainsMap φ n =
+      (triangulationCylinder τ hτ).intChainsMap φ (n + 1) ∘ₗ τ.intChainsCylinder X hτ n :=
+  intChains_hom_ext fun g => LinearMap.ext fun z => by
+    simp only [LinearMap.comp_apply, intChainsMap_intChainsLof]
+    refine (τ.intChainsCylinder_intChainsLof hτ (g.postcomp φ) z).trans ?_
+    refine Eq.trans ?_ (congrArg _ (τ.intChainsCylinder_intChainsLof hτ g z)).symm
+    refine Eq.trans ?_ (intChainsMap_intChainsLof φ (τ.cylinderGenerator hτ g) _).symm
+    refine (intChainsLof_eq_of_eq (τ.cylinderGenerator_postcomp hτ φ g) _).trans ?_
+    simp only [eqToHom_refl, PLCell.Iso.orientationEquiv_id]
+    -- What is left is `LinearEquiv.refl` applied to an orientation. `LinearEquiv.refl_apply` does
+    -- not match it: the module of `LinearEquiv.refl` is the orientation module of the cylinder
+    -- MF-set, and the orientation is in that of the cylinder on the triangulated cell, which agree
+    -- only after unfolding `triangulationCylinder`.
+    rfl
+
 /-- The boundary of the cylinder generator of a generator `g` of degree `n`, on the orientation
 `w × [0, 1]` for `w` the transport of `z` along `τ.cellIso g.idx`: `(-1) ^ n` times the
 difference of the image under `triangulationCylinderι₁` of the image of `g` on `z` under
@@ -741,6 +783,26 @@ theorem chainsCylinderHomotopy_hom_chainsLof_tmul {n : ℕ} (g : Y.Generator X n
           ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z))) := by
   rw [chainsCylinderHomotopy_hom_apply, chainsLof_tmul, LinearMap.baseChange_tmul,
     LinearMap.smul_apply, intChainsCylinder_intChainsLof, TensorProduct.tmul_smul]
+
+variable (X) in
+/-- **Naturality of the cylinder homotopy in the space**: for a continuous map `φ : X → X'`, the
+components of the cylinder homotopies over `R` on `X` and on `X'` commute with the maps of
+chains induced by `φ`, on `Y` and on the cylinder MF-set. -/
+@[reassoc]
+theorem chainsMap_f_comp_chainsCylinderHomotopy_hom {X' : Type v} [TopologicalSpace X']
+    (φ : C(X, X')) (i j : ℕ) :
+    (chainsMap R φ).f i ≫ (τ.chainsCylinderHomotopy X' R hτ).hom i j =
+      (τ.chainsCylinderHomotopy X R hτ).hom i j ≫
+        ((triangulationCylinder τ hτ).chainsMap R φ).f j := by
+  by_cases hij : i + 1 = j
+  · subst hij
+    rw [chainsMap_f, chainsMap_f, chainsCylinderHomotopy_hom, chainsCylinderHomotopy_hom,
+      intChainComplexCylinderHomotopy_hom, intChainComplexCylinderHomotopy_hom]
+    ext1
+    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ← LinearMap.baseChange_comp,
+      LinearMap.smul_comp, LinearMap.comp_smul, intChainsCylinder_comp_intChainsMap]
+  · rw [(τ.chainsCylinderHomotopy X' R hτ).zero i j hij,
+      (τ.chainsCylinderHomotopy X R hτ).zero i j hij, Limits.comp_zero, Limits.zero_comp]
 
 end Chains
 
