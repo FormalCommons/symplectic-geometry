@@ -641,6 +641,20 @@ theorem triangulationCylinder_faceIso_cyl_atZero (i : Y.ι) (s : (τ.cell i).Idx
       (τ.cell i).cylinderFaceAtZeroIso s ≫ τ.faceIso i s ≫ inv (τ.cellIso (Y.faceIdx i s)) :=
   (rfl)
 
+/-- In `triangulationCylinder τ hτ`, the inverse of the face identification of the cylinder of `i`
+at `s × {0}` maps a point `x` of the cell of `zero (Y.faceIdx i s)` to the point `(y, 0)` of the
+cylinder, where `y` is the image of `x` under the inverse of the face identification
+`τ.faceIso i s`. -/
+theorem triangulationCylinder_inv_faceIso_cyl_atZero_apply (i : Y.ι) (s : (τ.cell i).Idx)
+    (x : (triangulationCylinder τ hτ).cell
+      ((triangulationCylinder τ hτ).faceIdx (cyl i) (atZero s : (τ.cell i).CylinderIdx))) :
+    (inv ((triangulationCylinder τ hτ).faceIso (cyl i) (atZero s : (τ.cell i).CylinderIdx))
+      x).val =
+      (τ.cell i).cylinderAtZero (inv (τ.faceIso i s) (τ.cellIso (Y.faceIdx i s) x)).val := by
+  simp only [triangulationCylinder_faceIso_cyl_atZero, IsIso.inv_comp, IsIso.inv_inv,
+    CategoryTheory.comp_apply]
+  exact PLCell.inv_cylinderFaceAtZeroIso_apply_coe _
+
 /-- In `triangulationCylinder τ hτ`, the face of the cylinder of `i` at `σ × {1}` is identified
 with the standard simplex of dimension `σ.card - 1` by `PLCell.cylinderFaceAtOneIso σ`, followed
 by the increasing identification `PLCell.stdSimplexIsoSimplex`. -/
@@ -690,6 +704,16 @@ theorem triangulationCylinderι₀_map (i : Y.ι) : (triangulationCylinderι₀ 
 theorem triangulationCylinderι₀_iso (i : Y.ι) :
     (triangulationCylinderι₀ τ hτ).iso i = 𝟙 (Y.cell i) :=
   (rfl)
+
+/-- The inverse of the isomorphism of cells of the inclusion at the end `0` fixes each point. -/
+theorem inv_triangulationCylinderι₀_iso_apply (i : Y.ι)
+    (x : (triangulationCylinder τ hτ).cell ((triangulationCylinderι₀ τ hτ).map i)) :
+    inv ((triangulationCylinderι₀ τ hτ).iso i) x = (x : Y.cell i) := by
+  -- The cell of `zero i` is `Y.cell i` by definition, and the isomorphism is its identity; read in
+  -- these types, `IsIso.inv_id` applies.
+  change ConcreteCategory.hom (inv (𝟙 (Y.cell i))) x = x
+  rw [IsIso.inv_id]
+  exact CategoryTheory.id_apply x
 
 /-- The inclusion at the end `1` sends `n` to `one n`. -/
 @[simp]
