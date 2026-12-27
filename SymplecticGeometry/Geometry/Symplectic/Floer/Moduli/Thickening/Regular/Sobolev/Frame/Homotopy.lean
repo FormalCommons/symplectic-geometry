@@ -19,8 +19,9 @@ Its class is the class `x.cylinderClass i` of the cylinder, by definition
 (`PreTrajectory.mk_cylinderHomotopy`).
 
 A frame `Φ : x.CylinderFrame i F`, normalized to a symplectic frame by
-`CylinderFrame.symplecticNormalization` and closed up by its limit frames at the two ends, gives a
-frame `Φ.homotopyFrame e` along this homotopy on the square, of the form that
+`CylinderFrame.symplecticNormalization` and closed up by its limit frames at the two ends through
+`SymplecticGeometry.asymptoticLoopMap`, gives a frame `Φ.homotopyFrame e` along this homotopy on
+the square, of the form that
 `SymplecticGeometry.Floer.LoopCappedOrbit.grading_sub_grading_of_homotopy` takes: it is a
 symplectic frame for `Im ⟪·, ·⟫` (`CylinderFrame.isSymplecticFrame_homotopyFrame`), in
 particular continuous into the tangent bundle, it takes the same values at `t = 0` and `t = 1`
@@ -29,9 +30,9 @@ particular continuous into the tangent bundle, it takes the same values at `t = 
 
 The continuity at the two closed ends is
 `SymplecticGeometry.continuous_asymptoticLoopHomotopy_asymptoticLoopMap`: near the ends the
-normalization is `Φ` itself (`CylinderFrame.eventually_symplecticNormalization_eq_toEquiv`), and
-`Φ` converges there to its limit frames (`CylinderFrame.tendstoLoopC1_limitFrameAtBot`,
-`CylinderFrame.tendstoLoopC1_limitFrameAtTop`).
+normalization is `Φ` itself, so it converges where `Φ` does
+(`CylinderFrame.tendsto_symplecticNormalization`), and `Φ` converges there to its limit frames
+(`CylinderFrame.tendstoLoopC1_limitFrameAtBot`, `CylinderFrame.tendstoLoopC1_limitFrameAtTop`).
 
 ## Main definitions and results
 
@@ -142,35 +143,65 @@ private theorem limitEquivAtTop_apply (t : unitInterval) (v : F) :
   (Φ.isUnitaryLoopFrame_limitFrameAtTop.isInvertible t).toContinuousLinearEquiv_apply v
 
 /-- **The symplectic frame along the closed-up cylinder** built from a frame `Φ` along the
-cylinder: at the point `(r, t)` of the square, the limit frame `Φ.limitFrameAtBot t` for
-`r = 0`, the limit frame `Φ.limitFrameAtTop t` for `r = 1`, and the symplectic normalization
-`Φ.symplecticNormalization e` at `(log (r / (1 - r)), t)` otherwise, a linear isomorphism from
-`F` to the tangent space at the point `x.cylinderHomotopy i (r, t)`. -/
+cylinder: the map of the square `SymplecticGeometry.asymptoticLoopMap` of the symplectic
+normalization `Φ.symplecticNormalization e` and of the limit frames of `Φ`. At the point `(r, t)`
+of the square it is the limit frame `Φ.limitFrameAtBot t` for `r = 0`, the limit frame
+`Φ.limitFrameAtTop t` for `r = 1`, and the normalization at `(log (r / (1 - r)), t)` otherwise, a
+linear isomorphism from `F` to the tangent space at the point `x.cylinderHomotopy i (r, t)`. -/
 def homotopyFrame (z : unitInterval × unitInterval) :
     F ≃L[ℝ] TangentSpace I (x.cylinderHomotopy i (z.1, ((z.2 : ℝ) : AddCircle (1 : ℝ)))) :=
-  if (z.1 : ℝ) = 0 then Φ.limitEquivAtBot z.2 else if (z.1 : ℝ) = 1 then Φ.limitEquivAtTop z.2
-    else Φ.symplecticNormalization e (Real.log (z.1 / (1 - z.1)), z.2)
+  asymptoticLoopMap (Φ.symplecticNormalization e) Φ.limitEquivAtBot Φ.limitEquivAtTop z
+
+/-- The symplectic normalization of `Φ`, as a family of linear maps into the model space. -/
+private def normalizationCLM (z : ℝ × ℝ) : F →L[ℝ] E :=
+  (Φ.symplecticNormalization e z).toContinuousLinearMap
+
+private theorem normalizationCLM_eq_comp :
+    Φ.normalizationCLM e =
+      (ContinuousLinearEquiv.toContinuousLinearMap : (F ≃L[ℝ] E) → F →L[ℝ] E) ∘
+        Φ.symplecticNormalization e :=
+  rfl
+
+private theorem normalizationCLM_apply (z : ℝ × ℝ) (v : F) :
+    Φ.normalizationCLM e z v = Φ.symplecticNormalization e z v :=
+  rfl
+
+/-- On each vector, the frame along the closed-up cylinder is `SymplecticGeometry.asymptoticLoopMap`
+of the symplectic normalization of `Φ` and of its limit frames, as families of linear maps into
+the model space, where the vectors of all the tangent spaces live. -/
+private theorem homotopyFrame_apply (z : unitInterval × unitInterval) (v : F) :
+    Φ.homotopyFrame e z v = asymptoticLoopMap (Φ.normalizationCLM e)
+      (fun t : unitInterval ↦ Φ.limitFrameAtBot t) (fun t : unitInterval ↦ Φ.limitFrameAtTop t)
+      z v := by
+  have hB : ContinuousLinearEquiv.toContinuousLinearMap ∘ Φ.limitEquivAtBot =
+      fun t : unitInterval ↦ Φ.limitFrameAtBot t :=
+    funext fun t ↦ ContinuousLinearMap.ext (Φ.limitEquivAtBot_apply t)
+  have hT : ContinuousLinearEquiv.toContinuousLinearMap ∘ Φ.limitEquivAtTop =
+      fun t : unitInterval ↦ Φ.limitFrameAtTop t :=
+    funext fun t ↦ ContinuousLinearMap.ext (Φ.limitEquivAtTop_apply t)
+  rw [← hB, ← hT, normalizationCLM_eq_comp]
+  refine Eq.trans ?_ (congrArg (fun A : F →L[ℝ] E ↦ A v)
+    (apply_asymptoticLoopMap ContinuousLinearEquiv.toContinuousLinearMap z))
+  rw [ContinuousLinearEquiv.coe_coe, homotopyFrame]
+  -- The two sides differ only in the base point named in the type of the tangent space, `E`.
+  rfl
 
 /-- At `r = 0`, the frame along the closed-up cylinder is the limit frame of `Φ` at `-∞`. -/
 theorem homotopyFrame_zero_left (t : unitInterval) (v : F) :
     Φ.homotopyFrame e (0, t) v = Φ.limitFrameAtBot t v := by
-  simp only [homotopyFrame, Set.Icc.coe_zero, ↓reduceIte]
-  exact Φ.limitEquivAtBot_apply t v
+  rw [homotopyFrame_apply, asymptoticLoopMap_zero]
 
 /-- At `r = 1`, the frame along the closed-up cylinder is the limit frame of `Φ` at `+∞`. -/
 theorem homotopyFrame_one_left (t : unitInterval) (v : F) :
     Φ.homotopyFrame e (1, t) v = Φ.limitFrameAtTop t v := by
-  simp only [homotopyFrame, Set.Icc.coe_one, one_ne_zero, ↓reduceIte]
-  exact Φ.limitEquivAtTop_apply t v
+  rw [homotopyFrame_apply, asymptoticLoopMap_one]
 
 /-- In the interior of the square, the frame along the closed-up cylinder is the symplectic
 normalization of `Φ` at the height `log (r / (1 - r))`. -/
 theorem homotopyFrame_of_mem_Ioo {r : unitInterval} (hr : (r : ℝ) ∈ Ioo 0 1) (t : unitInterval)
     (v : F) :
     Φ.homotopyFrame e (r, t) v = Φ.symplecticNormalization e (Real.log (r / (1 - r)), t) v := by
-  simp only [homotopyFrame, hr.1.ne', hr.2.ne, ↓reduceIte]
-  -- The two sides differ only in the base point named in the type of the tangent space, `E`.
-  rfl
+  rw [homotopyFrame_apply, asymptoticLoopMap_of_mem_Ioo hr, normalizationCLM_apply]
 
 /-- The frame along the closed-up cylinder takes the same values at `t = 1` and at `t = 0`. -/
 theorem homotopyFrame_one_right (r : unitInterval) (v : F) :
@@ -193,51 +224,6 @@ theorem homotopyFrame_one_right (r : unitInterval) (v : F) :
   rw [zero_add] at h
   rw [homotopyFrame_of_mem_Ioo _ _ hr, homotopyFrame_of_mem_Ioo _ _ hr]
   exact congrArg (fun A : F ≃L[ℝ] E ↦ A v) h
-
-/-- On each vector, the symplectic normalization of `Φ` converges in the tangent bundle, jointly
-with the angular coordinate, to every continuous family to which `Φ` converges in `C¹` along a
-filter on which `|s|` tends to infinity. -/
-private theorem tendsto_symplecticNormalization {l : Filter ℝ} (hl : ∀ R, ∀ᶠ s in l, R ≤ |s|)
-    {γ : ℝ → M} {ψ : ℝ → F →L[ℝ] E}
-    (hψ : ∀ v, Continuous fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle I M))
-    (h : ∀ v : F, TendstoLoopC1 I.tangent
-      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M))
-      (fun t ↦ ⟨γ t, ψ t v⟩) l) (v : F) (t : ℝ) :
-    Tendsto (fun z ↦ (⟨x.cylinderMap i z, Φ.symplecticNormalization e z v⟩ : TangentBundle I M))
-      (l ×ˢ 𝓝 t) (𝓝 ⟨γ t, ψ t v⟩) := by
-  obtain ⟨R₀, hR₀⟩ := (Φ.eventually_symplecticNormalization_eq_toEquiv e).exists
-  refine ((h v).tendsto (hψ v).continuousAt).congr' ?_
-  filter_upwards [prod_mem_prod (hl R₀) univ_mem] with z hz
-  rw [hR₀ z hz.1]
-  exact congrArg (fun y : E ↦ (⟨x.cylinderMap i z, y⟩ : TangentBundle I M))
-    (Φ.toEquiv_apply z v).symm
-
-/-- The symplectic normalization of `Φ`, as a family of linear maps into the model space. -/
-private def normalizationCLM (z : ℝ × ℝ) : F →L[ℝ] E :=
-  (Φ.symplecticNormalization e z).toContinuousLinearMap
-
-private theorem normalizationCLM_apply (z : ℝ × ℝ) (v : F) :
-    Φ.normalizationCLM e z v = Φ.symplecticNormalization e z v :=
-  rfl
-
-/-- The frame along the closed-up cylinder is `SymplecticGeometry.asymptoticLoopMap` of the
-symplectic normalization of `Φ` and of its limit frames, on each vector. -/
-private theorem asymptoticLoopMap_apply_eq_homotopyFrame (z : unitInterval × unitInterval)
-    (v : F) :
-    asymptoticLoopMap (Φ.normalizationCLM e)
-      (fun t ↦ Φ.limitFrameAtBot t) (fun t ↦ Φ.limitFrameAtTop t) z v =
-      Φ.homotopyFrame e z v := by
-  obtain ⟨r, t⟩ := z
-  by_cases h₀ : (r : ℝ) = 0
-  · obtain rfl : r = 0 := Subtype.ext h₀
-    rw [asymptoticLoopMap_zero, homotopyFrame_zero_left]
-  by_cases h₁ : (r : ℝ) = 1
-  · obtain rfl : r = 1 := Subtype.ext h₁
-    rw [asymptoticLoopMap_one, homotopyFrame_one_left]
-  have hr : (r : ℝ) ∈ Ioo 0 1 :=
-    ⟨lt_of_le_of_ne r.property.1 (Ne.symm h₀), lt_of_le_of_ne r.property.2 h₁⟩
-  rw [asymptoticLoopMap_of_mem_Ioo hr, homotopyFrame_of_mem_Ioo _ _ hr]
-  exact Φ.normalizationCLM_apply e _ v
 
 /-- **The frame along the closed-up cylinder is a symplectic frame** for `Im ⟪·, ·⟫`: it is
 continuous into the tangent bundle, jointly in the point of the square and the vector, and it
@@ -299,13 +285,14 @@ theorem isSymplecticFrame_homotopyFrame :
             (le_abs_self R).trans (hs.trans (le_abs_self s)))
           hT.continuous Φ.tendstoLoopC1_limitFrameAtTop v t)
     exact hc.congr fun q ↦ congrArg (fun y : E ↦ (⟨f₀ q.1, y⟩ : TangentBundle I M))
-      (Φ.asymptoticLoopMap_apply_eq_homotopyFrame e q.1 q.2)
+      (Φ.homotopyFrame_apply e q.1 q.2).symm
   · have key : ω.eval₂ (asymptoticLoopMap (x.cylinderMap i) (x.loop i.castSucc).toLoop
         (x.loop i.succ).toLoop z)
-        (asymptoticLoopMap (Φ.normalizationCLM e) (fun t ↦ Φ.limitFrameAtBot t)
-          (fun t ↦ Φ.limitFrameAtTop t) z v)
-        (asymptoticLoopMap (Φ.normalizationCLM e) (fun t ↦ Φ.limitFrameAtBot t)
-          (fun t ↦ Φ.limitFrameAtTop t) z w) = imInnerSymplecticForm F v w := by
+        (asymptoticLoopMap (Φ.normalizationCLM e)
+          (fun t ↦ Φ.limitFrameAtBot t) (fun t ↦ Φ.limitFrameAtTop t) z v)
+        (asymptoticLoopMap (Φ.normalizationCLM e)
+          (fun t ↦ Φ.limitFrameAtBot t) (fun t ↦ Φ.limitFrameAtTop t) z w) =
+          imInnerSymplecticForm F v w := by
       obtain ⟨r, t⟩ := z
       by_cases h₀ : (r : ℝ) = 0
       · obtain rfl : r = 0 := Subtype.ext h₀
@@ -322,7 +309,7 @@ theorem isSymplecticFrame_homotopyFrame :
       simp only [asymptoticLoopMap_of_mem_Ioo hr, normalizationCLM_apply]
       exact (ω.eval₂_congr_basePoint (asymptoticLoopMap_of_mem_Ioo hr t) _ _).trans
         (hN.apply_apply _ v w)
-    rw [asymptoticLoopMap_apply_eq_homotopyFrame, asymptoticLoopMap_apply_eq_homotopyFrame] at key
+    rw [← homotopyFrame_apply, ← homotopyFrame_apply] at key
     exact (ω.eval₂_congr_basePoint (hf₀' z) _ _).trans key
 
 end CylinderFrame
