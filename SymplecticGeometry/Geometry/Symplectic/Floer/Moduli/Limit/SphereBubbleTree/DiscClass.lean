@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut.B
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SpherePinch
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.LevelUniform
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut.Tree
-import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
 # A small disc about a bubbling point of a sphere component's limit carries its tree
@@ -42,9 +41,11 @@ are the three bounds of
 (`LevelUniform.lean`). Those are stated for the sup norm of `ℝ × ℝ`, which lies between half the
 norm of `ℂ` and that norm (`TauCeti.norm_le_norm_equivRealProdCLM_symm`,
 `TauCeti.norm_equivRealProdCLM_symm_le_two_mul`), so they are taken at the radius `ρ` and at
-`ρ / 2`, with the radius `ρ / 4` about the children's points; a private lemma does this at one
-level and one step. The discs of the children nest inside the inner disc of their parent's annulus
-for large `k` (`TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_closedBall_levelRescale_subset`),
+`ρ / 2`, with the radius `ρ / 4` about the children's points, by
+`TauCeti.SmoothTwoForm.BubbleTreeSpheres.forall_dist_lt_equivRealProdCLM_symm_of_forall_dist_lt`
+(`BubbleTreeLevel/Uniform.lean`), at each level and step. The discs of the children nest inside
+the inner disc of their parent's annulus for large `k`
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_closedBall_levelRescale_subset`),
 and the rescaling of a level is read in `ℂ` by
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.equivRealProdCLM_symm_levelRescale`.
 
@@ -73,72 +74,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
   {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-omit [FiniteDimensional ℝ E] [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
-/-- The bounds of `exists_pos_forall_eventually_forall_dist_lt_sphere_level` at a level `i` of
-`T`, at one step `k`, at the radii `ρ` and `ρ' = ρ / 2`, with the radius `ρ / 4` about the points
-of the children, give the three closeness hypotheses at `i` of the tree statement for maps of the
-Riemann sphere, for a map `w` that reads `u k` in `ℂ`. Those use the norm of `ℂ` where the bounds
-use the sup norm of `ℝ × ℝ`. -/
-private theorem forall_dist_lt_of_forall_dist_lt_sphere_level {Ks Kt : ℕ → ℝ × ℝ → M → ℝ}
-    {J₀ : SmoothAlmostComplexStructure I M} {e : M → F} {u : ℕ → ℝ × ℝ → M}
-    {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {w₀ : ℝ × ℝ}
-    {m : ℝ} (T : SmoothTwoForm.BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
-    {w : C(OnePoint ℂ, M)} {k : ℕ} (hw : ∀ y : ℂ, w y = u k (equivRealProdCLM y)) {ρ ρ' ε : ℝ}
-    (hρ' : 2 * ρ' = ρ) (i : T.ι)
-    (h₁ : ∀ y, dist (T.levelRescale i k y) (T.s i k + T.ε i k • T.w i) ≤ T.ε i k * ρ →
-      (∀ j, T.parent j = Option.some i → ρ / 4 ≤ dist y (T.w j)) →
-      dist (e (u k (T.levelRescale i k y))) (e (T.sphere i (equivRealProdCLM.symm y))) < ε)
-    (h₂ : ∀ y, T.ε i k * ρ / 2 ≤ dist y (T.s i k + T.ε i k • T.w i) →
-      dist y (T.s i k + T.ε i k • T.w i) ≤ T.ε i k * ρ → dist (e (u k y)) (e (T.sphere i ∞)) < ε)
-    (h₂' : ∀ y, T.ε i k * ρ' / 2 ≤ dist y (T.s i k + T.ε i k • T.w i) →
-      dist y (T.s i k + T.ε i k • T.w i) ≤ T.ε i k * ρ' → dist (e (u k y)) (e (T.sphere i ∞)) < ε)
-    (h₃' : ∀ y, T.ε i k * ρ' / 2 ≤ dist (T.levelRescale i k y) (T.s i k + T.ε i k • T.w i) →
-      dist (e (T.sphere i (equivRealProdCLM.symm y))) (e (T.sphere i ∞)) < ε) :
-    (∀ y : ℂ, equivRealProdCLM.symm (T.s i k + T.ε i k • T.s' i k) +
-        ((T.ε i k * T.ε' i k : ℝ) : ℂ) * y ∈
-          closedBall (equivRealProdCLM.symm (T.s i k + T.ε i k • T.w i)) (T.ε i k * ρ) →
-      (∀ j, T.parent j = Option.some i → y ∉ ball (equivRealProdCLM.symm (T.w j)) (ρ / 2)) →
-      dist (e (w ↑(equivRealProdCLM.symm (T.s i k + T.ε i k • T.s' i k) +
-        ((T.ε i k * T.ε' i k : ℝ) : ℂ) * y))) (e (T.sphere i y)) < ε) ∧
-    (∀ y : ℂ, T.ε i k * ρ / 2 ≤ ‖y - equivRealProdCLM.symm (T.s i k + T.ε i k • T.w i)‖ →
-      ‖y - equivRealProdCLM.symm (T.s i k + T.ε i k • T.w i)‖ ≤ T.ε i k * ρ →
-      dist (e (w y)) (e (T.sphere i ∞)) < ε) ∧
-    (∀ y : ℂ, equivRealProdCLM.symm (T.s i k + T.ε i k • T.s' i k) +
-        ((T.ε i k * T.ε' i k : ℝ) : ℂ) * y ∉
-          ball (equivRealProdCLM.symm (T.s i k + T.ε i k • T.w i)) (T.ε i k * ρ / 2) →
-      dist (e (T.sphere i y)) (e (T.sphere i ∞)) < ε) := by
-  have hR := T.equivRealProdCLM_symm_levelRescale i k
-  refine ⟨fun y hy hy' ↦ ?_, fun y hy₁ hy₂ ↦ ?_, fun y hy ↦ ?_⟩
-  · have := h₁ (equivRealProdCLM y) (by
-      rw [dist_eq_norm]
-      refine (norm_le_norm_equivRealProdCLM_symm _).trans ?_
-      rwa [map_sub, hR, ContinuousLinearEquiv.symm_apply_apply, ← dist_eq_norm,
-        ← mem_closedBall])
-      fun j hj ↦ by
-        have hj₁ := hy' j hj
-        rw [mem_ball, not_lt, dist_eq_norm] at hj₁
-        have hj₂ := norm_sub_equivRealProdCLM_symm_le_two_mul y (T.w j)
-        rw [← dist_eq_norm (equivRealProdCLM y)] at hj₂
-        linarith
-    rwa [hw, ← ContinuousLinearEquiv.symm_apply_apply equivRealProdCLM y, ← hR,
-      ContinuousLinearEquiv.apply_symm_apply]
-  · have hn₁ := norm_equivRealProdCLM_sub_le y (T.s i k + T.ε i k • T.w i)
-    have hn₂ := norm_sub_equivRealProdCLM_symm_le_two_mul y (T.s i k + T.ε i k • T.w i)
-    rw [← dist_eq_norm (equivRealProdCLM y)] at hn₁ hn₂
-    rw [hw]
-    rcases le_total (T.ε i k * ρ / 2) (dist (equivRealProdCLM y) (T.s i k + T.ε i k • T.w i))
-      with hy | hy
-    · exact h₂ _ hy (by linarith)
-    · subst hρ'
-      exact h₂' _ (by linarith) (by linarith)
-  · have hn := norm_equivRealProdCLM_symm_le_two_mul
-      (T.levelRescale i k (equivRealProdCLM y) - (T.s i k + T.ε i k • T.w i))
-    rw [map_sub, hR, ContinuousLinearEquiv.symm_apply_apply,
-      ← dist_eq_norm (T.levelRescale i k _)] at hn
-    rw [mem_ball, not_lt, dist_eq_norm] at hy
-    subst hρ'
-    simpa using h₃' (equivRealProdCLM y) (by linarith)
 
 /-- **A small disc about a bubbling point of a limit in one chart carries the classes of its
 tree.** Let `σ` be a family of Floer data over the simplex, `e : M → F` an injective `C¹` map,
@@ -214,9 +149,9 @@ theorem exists_pos_forall_eventually_sphericalClass_sphereCutDisc_spherePinch_eq
       T.eventually_closedBall_levelRescale_subset i j (T.prop i).eventually_pos hρ]
     with k hk₁ hk₂ hkε hkε' hkn
   have hR := fun i ↦ T.equivRealProdCLM_symm_levelRescale i k
-  have hB := fun i ↦ forall_dist_lt_of_forall_dist_lt_sphere_level T
-    (fun y ↦ by rw [hW, ContinuousLinearEquiv.symm_apply_apply]) (by ring : 2 * (1 / 2 * ρ) = ρ)
-    i (hk₁ i).1 (hk₁ i).2.1 (hk₂ i).2.1 (hk₂ i).2.2
+  have hB := fun i ↦ T.forall_dist_lt_equivRealProdCLM_symm_of_forall_dist_lt i
+    (fun y _ ↦ by rw [hW, ContinuousLinearEquiv.symm_apply_apply])
+    (by ring : 2 * (1 / 2 * ρ) = ρ) (hk₁ i).1 (hk₁ i).2.1 (hk₂ i).2.1 (hk₂ i).2.2
   obtain ⟨hw, hcl⟩ := H ρ hρ hρr₀ (w k) (fun i ↦ equivRealProdCLM.symm (T.s i k + T.ε i k • T.w i))
     (fun i ↦ T.ε i k) (hkε T.root) (fun i ↦ equivRealProdCLM.symm (T.s i k + T.ε i k • T.s' i k))
     (fun i ↦ T.ε i k * T.ε' i k) (fun i ↦ mul_pos (hkε i) (hkε' i))
