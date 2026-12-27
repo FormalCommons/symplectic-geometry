@@ -21,6 +21,12 @@ McDuff–Salamon's Appendix D, from the parameters along the stratum of
 `Smooth/Plumbing/Matrix.lean`, and the point `TreeCurve.toModuli C hC` of the space of stable
 curves of `C`.
 
+For any branch matrices `M` and homogeneous coordinates `m` of the marks, a component `w` and a
+quadruple `q` of labels, `TreeCurve.crossRatioNum C M m w q` and `TreeCurve.crossRatioDen C M m w q`
+are the numerator and the denominator of the cross ratio of the vectors of the marks of `q` on
+`w`, as below; they commute with ring homomorphisms (`TreeCurve.map_crossRatioNum`,
+`TreeCurve.map_crossRatioDen`). The plumbing uses them for the plumbing matrices.
+
 For a quadruple `q` of labels, `TreeCurve.plumbComponent C q` is a component onto which the
 projections of the marks of `q 0`, `q 1`, `q 2` are distinct. With `v k` the vectors of the marks
 of `q k` on it, over the polynomial ring of the parameters, and `[u, w]` the determinant of the
@@ -53,6 +59,9 @@ stable tree (`TreeCurve.plumb_eq_toModuli_stratumDeform`).
 
 ## Main definitions
 
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatioNum`,
+  `SymplecticGeometry.StableCurve.TreeCurve.crossRatioDen`: the numerator and the denominator of
+  the cross ratio of four marks, for any branch matrices.
 * `SymplecticGeometry.StableCurve.TreeCurve.plumbCrossRatios`: the cross ratios of the plumbing,
   quotients of the polynomials `SymplecticGeometry.StableCurve.TreeCurve.plumbNum` and
   `SymplecticGeometry.StableCurve.TreeCurve.plumbDen`.
@@ -97,6 +106,74 @@ namespace TreeCurve
 
 variable {L : Type u} (C : TreeCurve L)
 
+/-! ### Cross ratios of the vectors of the marks -/
+
+section CrossRatio
+
+open Matrix
+
+variable {R S : Type*} [CommRing R] [CommRing S]
+
+/-- **The numerator of the cross ratio of four marks on a component**, for any branch matrices
+`M` and homogeneous coordinates `m` of the marks: `[v₂, v₁] [v₀, v₃]` for the vectors `v k` of
+the marks of `q k` on `w`, writing `[u, u']` for the determinant of the matrix with rows `u`
+and `u'`. -/
+def crossRatioNum (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (m : L → Fin 2 → R)
+    (w : C.V) (q : Fin 4 ↪ L) : R :=
+  (of ![C.markVector M m w (q 2), C.markVector M m w (q 1)]).det *
+    (of ![C.markVector M m w (q 0), C.markVector M m w (q 3)]).det
+
+/-- The definition of the numerator of the cross ratio of four marks. -/
+theorem crossRatioNum_def (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+    (m : L → Fin 2 → R) (w : C.V) (q : Fin 4 ↪ L) :
+    C.crossRatioNum M m w q = (of ![C.markVector M m w (q 2), C.markVector M m w (q 1)]).det *
+      (of ![C.markVector M m w (q 0), C.markVector M m w (q 3)]).det :=
+  (rfl)
+
+/-- **The denominator of the cross ratio of four marks on a component**, for any branch matrices
+`M` and homogeneous coordinates `m` of the marks: `[v₀, v₁] [v₂, v₃]` for the vectors `v k` of
+the marks of `q k` on `w`. -/
+def crossRatioDen (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (m : L → Fin 2 → R)
+    (w : C.V) (q : Fin 4 ↪ L) : R :=
+  (of ![C.markVector M m w (q 0), C.markVector M m w (q 1)]).det *
+    (of ![C.markVector M m w (q 2), C.markVector M m w (q 3)]).det
+
+/-- The definition of the denominator of the cross ratio of four marks. -/
+theorem crossRatioDen_def (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+    (m : L → Fin 2 → R) (w : C.V) (q : Fin 4 ↪ L) :
+    C.crossRatioDen M m w q = (of ![C.markVector M m w (q 0), C.markVector M m w (q 1)]).det *
+      (of ![C.markVector M m w (q 2), C.markVector M m w (q 3)]).det :=
+  (rfl)
+
+/-- A ring homomorphism carries the determinant of the vectors of two marks to that for the
+images of the branch matrices and of the homogeneous coordinates of the marks. -/
+theorem map_det_markVector (φ : R →+* S) (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+    (m : L → Fin 2 → R) (w : C.V) (i j : L) :
+    φ (of ![C.markVector M m w i, C.markVector M m w j]).det =
+      (of ![C.markVector (fun e ↦ φ.mapMatrix (M e)) (fun k ↦ φ ∘ m k) w i,
+        C.markVector (fun e ↦ φ.mapMatrix (M e)) (fun k ↦ φ ∘ m k) w j]).det := by
+  rw [← map_markVector, ← map_markVector]
+  simp [det_fin_two]
+
+/-- A ring homomorphism carries the numerator of the cross ratio of four marks to the numerator
+for the images of the branch matrices and of the homogeneous coordinates of the marks. -/
+theorem map_crossRatioNum (φ : R →+* S) (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+    (m : L → Fin 2 → R) (w : C.V) (q : Fin 4 ↪ L) :
+    φ (C.crossRatioNum M m w q) =
+      C.crossRatioNum (fun e ↦ φ.mapMatrix (M e)) (fun k ↦ φ ∘ m k) w q := by
+  rw [crossRatioNum_def, crossRatioNum_def, map_mul, map_det_markVector, map_det_markVector]
+
+/-- A ring homomorphism carries the denominator of the cross ratio of four marks to the
+denominator for the images of the branch matrices and of the homogeneous coordinates of the
+marks. -/
+theorem map_crossRatioDen (φ : R →+* S) (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+    (m : L → Fin 2 → R) (w : C.V) (q : Fin 4 ↪ L) :
+    φ (C.crossRatioDen M m w q) =
+      C.crossRatioDen (fun e ↦ φ.mapMatrix (M e)) (fun k ↦ φ ∘ m k) w q := by
+  rw [crossRatioDen_def, crossRatioDen_def, map_mul, map_det_markVector, map_det_markVector]
+
+end CrossRatio
+
 /-! ### The plumbing -/
 
 section Plumb
@@ -123,46 +200,53 @@ theorem pairwise_ne_pointToward_plumbComponent (q : Fin 4 ↪ L) :
 variables are the parameters `(s, t)`. -/
 def plumbVector (q : Fin 4 ↪ L) (k : Fin 4) :
     Fin 2 → MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ :=
-  C.markVector C.stratumCoordPoly (fun f ↦ X (.inr f)) (C.plumbComponent q) (q k)
+  C.markVector (C.plumbingMatrix C.stratumCoordPoly (fun f ↦ X (.inr f)))
+    (fun j ↦ ![C.stratumCoordPoly (.inr j), 1]) (C.plumbComponent q) (q k)
 
 /-- The definition of the polynomial vectors of a quadruple. -/
 theorem plumbVector_def (q : Fin 4 ↪ L) (k : Fin 4) :
     C.plumbVector q k =
-      C.markVector C.stratumCoordPoly (fun f ↦ X (.inr f)) (C.plumbComponent q) (q k) :=
+      C.markVector (C.plumbingMatrix C.stratumCoordPoly (fun f ↦ X (.inr f)))
+        (fun j ↦ ![C.stratumCoordPoly (.inr j), 1]) (C.plumbComponent q) (q k) :=
   (rfl)
 
 /-- The numerator `[v₂, v₁] [v₀, v₃]` of the cross ratio of the quadruple `q` in the plumbing,
 for the polynomial vectors `v k` of its marks, writing `[u, w]` for the determinant of the matrix
-with rows `u` and `w`. -/
+with rows `u` and `w`: the numerator `TreeCurve.crossRatioNum` for the plumbing matrices over
+the polynomial ring of the parameters, on `plumbComponent C q`. -/
 def plumbNum (q : Fin 4 ↪ L) : MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ :=
-  (of ![C.plumbVector q 2, C.plumbVector q 1]).det *
-    (of ![C.plumbVector q 0, C.plumbVector q 3]).det
+  C.crossRatioNum (C.plumbingMatrix C.stratumCoordPoly (fun f ↦ X (.inr f)))
+    (fun j ↦ ![C.stratumCoordPoly (.inr j), 1]) (C.plumbComponent q) q
 
 /-- The definition of the numerator. -/
 theorem plumbNum_def (q : Fin 4 ↪ L) :
     C.plumbNum q = (of ![C.plumbVector q 2, C.plumbVector q 1]).det *
       (of ![C.plumbVector q 0, C.plumbVector q 3]).det :=
-  (rfl)
+  C.crossRatioNum_def _ _ _ q
 
 /-- The denominator `[v₀, v₁] [v₂, v₃]` of the cross ratio of the quadruple `q` in the plumbing,
-for the polynomial vectors `v k` of its marks. -/
+for the polynomial vectors `v k` of its marks: the denominator `TreeCurve.crossRatioDen` for the
+plumbing matrices over the polynomial ring of the parameters, on `plumbComponent C q`. -/
 def plumbDen (q : Fin 4 ↪ L) : MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ :=
-  (of ![C.plumbVector q 0, C.plumbVector q 1]).det *
-    (of ![C.plumbVector q 2, C.plumbVector q 3]).det
+  C.crossRatioDen (C.plumbingMatrix C.stratumCoordPoly (fun f ↦ X (.inr f)))
+    (fun j ↦ ![C.stratumCoordPoly (.inr j), 1]) (C.plumbComponent q) q
 
 /-- The definition of the denominator. -/
 theorem plumbDen_def (q : Fin 4 ↪ L) :
     C.plumbDen q = (of ![C.plumbVector q 0, C.plumbVector q 1]).det *
       (of ![C.plumbVector q 2, C.plumbVector q 3]).det :=
-  (rfl)
+  C.crossRatioDen_def _ _ _ q
 
 /-- Evaluated at `(s, t)`, a determinant of two polynomial vectors of a quadruple is the
 determinant of the vectors of the marks for the positions `stratumCoord C p + s p`. -/
 theorem eval_det_plumbVector (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) (q : Fin 4 ↪ L)
     (k l : Fin 4) :
     eval (Sum.elim s t) (of ![C.plumbVector q k, C.plumbVector q l]).det =
-      (of ![C.markVector (fun p ↦ C.stratumCoord p + s p) t (C.plumbComponent q) (q k),
-        C.markVector (fun p ↦ C.stratumCoord p + s p) t (C.plumbComponent q) (q l)]).det := by
+      (of ![C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + s p) t)
+          (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.plumbComponent q) (q k),
+        C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + s p) t)
+          (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.plumbComponent q)
+          (q l)]).det := by
   simp [det_fin_two, plumbVector_def, markVector_eq_eval_comp]
 
 /-- **The cross ratios of the plumbing.** At the parameters `(s, t)`, the value at the quadruple
@@ -197,9 +281,12 @@ theorem plumbCrossRatios_eq_crossRatios_stratumDeform (s : C.Flag × Bool ⊕ L 
   have hpt (k : Fin 4) :
       C.stratumChart w • (C.stratumDeform s hs).pointToward w (q k) = (x (r k) : OnePoint ℂ) := by
     rw [pointToward_stratumDeform s hs (hr k), ← hfst k, stratumChart_smul_stratumPoint]
-  have hv (k : Fin 4) : C.markVector x 0 w (q k) ≠ 0 := C.markVector_zero_ne_zero x hs' w (q k)
+  have hv (k : Fin 4) :
+      C.markVector (C.plumbingMatrix x 0) (fun j ↦ ![x (.inr j), 1]) w (q k) ≠ 0 :=
+    C.markVector_zero_ne_zero x hs' w (q k)
   have hmk (k : Fin 4) : equivProjectivization ℂ (x (r k) : OnePoint ℂ) =
-      Projectivization.mk ℂ (C.markVector x 0 w (q k)) (hv k) := by
+      Projectivization.mk ℂ
+        (C.markVector (C.plumbingMatrix x 0) (fun j ↦ ![x (.inr j), 1]) w (q k)) (hv k) := by
     rw [equivProjectivization_apply_coe, eq_comm, Projectivization.mk_eq_mk_iff']
     exact ⟨c k, (hm k).symm⟩
   have hne {k l : Fin 4} (h : C.pointToward w (q k) ≠ C.pointToward w (q l)) :
@@ -242,7 +329,8 @@ theorem eventually_eval_plumbDen_ne_zero {q : Fin 4 ↪ L} (hq : C.crossRatios q
 /-- The vectors of the marks at the parameters `st`. -/
 private abbrev mv (st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ)) (v : C.V) (i : L) :
     Fin 2 → ℂ :=
-  C.markVector (fun p ↦ C.stratumCoord p + st.1 p) st.2 v i
+  C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2)
+    (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) v i
 
 private theorem continuous_det_mv (v : C.V) (i j : L) :
     Continuous fun st ↦ (of ![C.mv st v i, C.mv st v j]).det := by
@@ -252,7 +340,9 @@ private theorem continuous_det_mv (v : C.V) (i j : L) :
   exact ((h i 0).mul (h j 1)).sub ((h i 1).mul (h j 0))
 
 private theorem mv_zero (v : C.V) (i : L) :
-    C.mv 0 v i = C.markVector C.stratumCoord 0 v i := by
+    C.mv 0 v i =
+      C.markVector (C.plumbingMatrix C.stratumCoord 0)
+        (fun j ↦ ![C.stratumCoord (.inr j), 1]) v i := by
   simp only [mv, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply, add_zero]
 
 /-- Near `(0, 0)`, the vectors of the marks of `i` and `j` on `v` are independent where the
@@ -346,9 +436,10 @@ private theorem plumbCrossRatios_mem_range {st : (C.Flag × Bool ⊕ L → ℂ) 
   obtain ⟨w₀⟩ := (inferInstance : Nonempty C.V)
   obtain ⟨-, hv, -, hij⟩ := id h
   -- The vectors of a mark on two components correspond under the transition matrix.
-  have hT (v w : C.V) (i : L) := C.exists_markVector_eq_smul_mulVec
-    (x := fun p ↦ C.stratumCoord p + st.1 p) ht v w i
-  have hdetT (v w : C.V) := C.det_transitionMatrix_ne_zero
+  have hT (v w : C.V) (i : L) := C.exists_markVector_eq_smul_mulVec ht
+    (C.plumbingMatrix_mul_plumbingMatrix_rev (fun p ↦ C.stratumCoord p + st.1 p) st.2)
+    (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) v w i
+  have hdetT (v w : C.V) := C.det_transitionMatrix_plumbingMatrix_ne_zero
     (x := fun p ↦ C.stratumCoord p + st.1 p) ht v w
   have hinj : Function.Injective fun i ↦ ofHomogeneous (C.mv st w₀ i) := by
     intro i j hpij
