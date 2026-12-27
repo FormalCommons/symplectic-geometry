@@ -167,7 +167,8 @@ theorem mk_negGradientFlow_fst_mem_segmentPieces_sub (hΦ : D.ReadsFlow) {j : �
     (negGradientFlow g hf t q.1, q.2) ∈ D.segmentPieces j γ'' univ (s - t) := by
   obtain ⟨w, hw, he, hseg⟩ := he
   refine D.mem_segmentPieces.2 ⟨w, hw, hseg, mem_univ _, ?_⟩
-  rw [← D.readsFlow_def.1 hΦ j _ _ hst hseg, he, ← Flow.map_add, sub_add_cancel,
+  rw [← (D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq hst hseg, he, ← Flow.map_add,
+    sub_add_cancel,
     D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hs hq]
 
 /-- **The flow read backward in a box.** Let each `Φ j` read the flow in box `j`
@@ -178,7 +179,8 @@ theorem read_eq_negGradientFlow_read_of_nonpos (hΦ : D.ReadsFlow) {j : ℕ} {t 
     {w : (D.B j).stable × (D.B j).unstable}
     (hseg : ∀ u ∈ Icc 0 (-t), D.Φ j u w ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) :
     (D.B j).read w = negGradientFlow g hf t ((D.B j).read (D.Φ j (-t) w)) := by
-  rw [← D.readsFlow_def.1 hΦ j _ _ (neg_nonneg.2 ht) hseg, Flow.map_apply_map_neg]
+  rw [← (D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq (neg_nonneg.2 ht) hseg,
+    Flow.map_apply_map_neg]
 
 /-- **The forward flow of a box keeps its stable axis, read on the manifold.** If `Φ j` is a
 semiflow on box `j` whose time-`s` maps, `0 < s ≤ 1`, keep the stable axis, and `Φ` reads the
@@ -196,7 +198,7 @@ theorem exists_read_zero_eq_negGradientFlow_of_nonneg (hΦ : D.ReadsFlow) {j : �
   have h0 := snd_flow_eq_zero_of_forall_flow_mem hΦj hax
     (Prod.mk_zero_mem_closedBall_prod_iff.2 (mem_closedBall_zero_iff.1 hz)) rfl ht hseg
   refine ⟨_, (hseg t ⟨ht, le_rfl⟩).1, ?_⟩
-  rw [D.readsFlow_def.1 hΦ j t _ ht hseg]
+  rw [(D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq (t := t) ht hseg]
   exact congrArg _ (Prod.ext rfl h0.symm)
 
 /-- **Moving the entrance of a positive last box along its orbit, over a moved prefix.** Let each

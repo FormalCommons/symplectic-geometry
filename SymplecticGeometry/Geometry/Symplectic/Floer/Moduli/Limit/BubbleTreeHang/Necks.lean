@@ -198,11 +198,9 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
                     (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W x = V b j) ∨
                 ∃ a k, replaceLeavesSphere
                     (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W x = W a k) ∧
-            ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
-              ∑ x : (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).ι,
-                  f (replaceLeavesSphere
-                    (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W x) =
-                ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) + ∑ a, ∑ k, f (W a k) := by
+            HasSphereSum (ι := (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).ι)
+              (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W)
+              fun f ↦ ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) + ∑ a, ∑ k, f (W a k) := by
   classical
   -- Hang the trees of `s` on their levels.
   obtain ⟨φ₁, hφ₁, R, U, ιT, ιS, H, h9, h10, hstab, hU, hsum⟩ :=
@@ -230,7 +228,8 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
       exact hWroot a
     obtain ⟨k1, k2, k3, kU, k4⟩ := hneck N H.isAttached hW hWroot'
     refine ⟨k1, k2, fun hS hN x hT ↦
-      k3 hN x fun r hr ↦ hstab hS r fun a ha ↦ hT a (by rw [ha, hr]), fun x ↦ ?_, fun f hf ↦ ?_⟩
+      k3 hN x fun r hr ↦ hstab hS r fun a ha ↦ hT a (by rw [ha, hr]), fun x ↦ ?_,
+      hasSphereSum_iff.2 fun f hf ↦ ?_⟩
     · -- A sphere of the new tree is constant, one of `R` or one of an `N a`; and a sphere of `R`
       -- is constant, one of `T` or one of an `S b`.
       obtain h | ⟨r, h⟩ | ⟨a, k, h⟩ := kU x
@@ -239,7 +238,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
         exacts [.inl ⟨m, h.trans h'⟩, .inr (.inl ⟨a, h.trans h'⟩),
           .inr (.inr (.inl ⟨b, j, h.trans h'⟩))]
       · exact .inr (.inr (.inr ⟨a, k, h⟩))
-    · rw [k4 f fun _ _ ↦ hf _, hsum f hf]
+    · rw [k4 f fun _ _ ↦ hf _, hsum.sum_eq f hf]
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
