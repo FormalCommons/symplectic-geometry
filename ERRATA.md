@@ -3218,37 +3218,6 @@ Palais1960.
   `design/circle-implicit-atlases.md`, Decision 3.
 - **Issue:** #25011.
 
-### Face identifications of circle MF-sets keep the sections
-
-- **Kind:** `difference`.
-- **Where:** [Pardon2016], §8.7.1, the definition of an $S^1$-MF-set (in
-  the numbering of arXiv 1309.2370v6); `SymplecticGeometry.CircleMFSet`
-  in `ChainModel/CircleMFSet/Basic.lean`.
-- **Difference:** Pardon's face identifications are isomorphisms of the
-  total cells $M_i$ that are compatible with the pullback squares, so with
-  the maps to $(ES^1)_\mathcal Y$. For the trivial bundles of the entry
-  above, a cell $N\times S^1$ with the map $(n,u)\mapsto u\cdot g(n)$, such
-  an isomorphism over an isomorphism $\varphi$ of bases is
-  $(n,u)\mapsto(\varphi(n),h(n)+u)$ for a map $h:N\to S^1$ with
-  $h(n)\cdot g'(\varphi(n))=g(n)$, and $h$ need not vanish. A
-  `CircleMFSet` gives each index a base cell and a map $g_i$, and asks
-  that $g_j\circ\varphi$ equal $g_i$ on each face, where $\varphi$ is the
-  face identification of the bases: its face identifications are those
-  with $h=0$. So a family of trivial circle cells with face
-  identifications in Pardon's sense is a circle MF-set of the library
-  only after a choice of sections $g_i$ for which every shift vanishes.
-  Morphisms of circle MF-sets do allow
-  shifts. The design asks for this form: the faces of a generator of the
-  standard simplicial circle MF-set are the generators of its faces
-  (`design/circle-implicit-atlases.md`, Decision 3, and #28604), and the
-  saturation is to be stated for it. The milestones are not affected,
-  since the equivariant models that the library builds are its own
-  circle MF-sets, and the comparison with equivariant homology,
-  `CircleMFSet.homologyIso` (planned), is to be proved for them.
-- **Compared with:** [Pardon2016], arXiv 1309.2370v6 (its TeX source),
-  §8.7.1.
-- **Issue:** #28598.
-
 ### Flow modules ask for the commutation identities of their maps
 
 - **Kind:** `difference`.
