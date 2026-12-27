@@ -133,9 +133,9 @@ theorem exists_strictMono_forall_exists_bubbleTreeSpheres_cylinderMap
       refine ⟨η, hη, hηθ, fun z hz ↦ ?_⟩
       have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hψ'
       obtain ⟨T, hTb, hTs, hTa, hTv⟩ := hT z hz
-      exact ⟨T.compStrictMono hψ' hP, (T.isBalanced_compStrictMono_iff hψ' hP).2 hTb,
-        (T.isStable_compStrictMono_iff hψ' hP).2 hTs,
-        (T.isAttached_compStrictMono_iff hψ' hP).2 hTa, by simpa using hTv⟩)
+      obtain ⟨hb, hs, ha, hr⟩ :=
+        T.isBalanced_and_isStable_and_isAttached_compStrictMono hψ' hP hTb hTs hTa
+      exact ⟨T.compStrictMono hψ' hP, hb, hs, ha, hr ▸ hTv⟩)
   choose η hη hηθ hT using fun j ↦ hP j (Finset.mem_univ j)
   exact ⟨χ, hχ, η, fun j ↦ ⟨hη j, hηθ j⟩, hT⟩
 

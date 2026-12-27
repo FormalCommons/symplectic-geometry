@@ -37,6 +37,8 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `BubbleTreeSpheres.compStrictMono`: the same for a family with the spheres of its levels,
   whose spheres do not change (`BubbleTreeSpheres.compStrictMono_sphere`), so that their
   attachment does not change either (`BubbleTreeSpheres.isAttached_compStrictMono_iff`).
+* `BubbleTreeSpheres.isBalanced_and_isStable_and_isAttached_compStrictMono`: a balanced, stable
+  and attached tree of spheres stays so along a subsequence, with the same root sphere.
 
 ## Implementation notes
 
@@ -206,6 +208,16 @@ theorem isAttached_compStrictMono_iff :
     (T.compStrictMono hχ hP).IsAttached (T.compStrictMono hχ hP).sphere ↔
       T.IsAttached T.sphere :=
   Iff.rfl
+
+/-- A tree of spheres that is balanced for a gap `η`, stable and attached stays so along a
+subsequence `χ`, and its root sphere stays the same. The data `Ks`, `Kt` are arbitrary. -/
+theorem isBalanced_and_isStable_and_isAttached_compStrictMono {η : ℝ} (hb : T.IsBalanced η)
+    (hs : T.IsStable) (ha : T.IsAttached T.sphere) :
+    (T.compStrictMono hχ hP).IsBalanced η ∧ (T.compStrictMono hχ hP).IsStable ∧
+      (T.compStrictMono hχ hP).IsAttached (T.compStrictMono hχ hP).sphere ∧
+      (T.compStrictMono hχ hP).sphere (T.compStrictMono hχ hP).root = T.sphere T.root :=
+  ⟨(T.isBalanced_compStrictMono_iff hχ hP).2 hb, (T.isStable_compStrictMono_iff hχ hP).2 hs,
+    (T.isAttached_compStrictMono_iff hχ hP).2 ha, by simp⟩
 
 end BubbleTreeSpheres
 
