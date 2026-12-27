@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
@@ -118,7 +119,7 @@ private theorem exists_pos_forall_le_forall_strictMono_exists_isBubbleTree_of_re
     {p₀ : Fin (n + 1) → ℝ} (hp₀ : p₀ ∈ U) (hp : Tendsto p atTop (𝓝 p₀))
     {w : ℕ → OnePoint ℂ → M} (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
     (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (φ (p k))) (w k))
+      OnePoint.almostComplexStructure (σ.J (φ (p k))) (w k))
     {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
     {V : Set (ℝ × ℝ)} (hV : IsOpen V) {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
     (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z))
@@ -178,7 +179,7 @@ private theorem isBubbleTreeNeck_of_isBubbleTree (σ : JHSimplex ω n)
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) {b : ℕ → orderPolytope (Fin n)}
     {w : ℕ → OnePoint ℂ → M} (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
     (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
+      OnePoint.almostComplexStructure (σ.J (b k)) (w k))
     {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
     {J₀ : SmoothAlmostComplexStructure I M} {η δ m : ℝ} {z : ℝ × ℝ} (hηδ : η < δ)
     (h : SmoothTwoForm.IsBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e η
@@ -225,7 +226,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_onePoint (σ : JHSim
     {b₀ : orderPolytope (Fin n)} (hb : Tendsto b atTop (𝓝 b₀)) {w : ℕ → OnePoint ℂ → M}
     (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
     (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
+      OnePoint.almostComplexStructure (σ.J (b k)) (w k))
     {V V' : Set (ℝ × ℝ)} (hV : IsOpen V) (hV' : IsOpen V') {Z Z' : Finset (ℝ × ℝ)}
     {v v' : ℝ × ℝ → M} {m m' : ℝ × ℝ → ℝ}
     (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z))
@@ -256,7 +257,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_onePoint (σ : JHSim
   obtain ⟨p, p₀, ψ₀, -, hφp, hp₀C, hψ₀, hp₀, hbψ₀⟩ := hφC b
   have hφp₀ : φ p₀ = b₀ := tendsto_nhds_unique hbψ₀ (hb.comp hψ₀.tendsto_atTop)
   have hhol' (k : ℕ) : IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (φ (p k))) (w k) :=
+      OnePoint.almostComplexStructure (σ.J (φ (p k))) (w k) :=
     (hφp k).symm ▸ hhol k
   -- The trees of each reading, along further subsequences of any subsequence of `ψ₀`.
   obtain ⟨η₁, hη₁, htree⟩ := exists_pos_forall_le_forall_strictMono_exists_isBubbleTree_of_reading
@@ -289,7 +290,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint (σ : J
     {b₀ : orderPolytope (Fin n)} (hb : Tendsto b atTop (𝓝 b₀)) {w : ℕ → OnePoint ℂ → M}
     (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
     (hhol : ∀ k, IsPseudoholomorphic
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
+      OnePoint.almostComplexStructure (σ.J (b k)) (w k))
     {V V' : Set (ℝ × ℝ)} (hV : IsOpen V) (hV' : IsOpen V') {Z Z' : Finset (ℝ × ℝ)}
     {v v' : ℝ × ℝ → M} {m m' : ℝ × ℝ → ℝ}
     (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (V \ ↑Z))
@@ -349,15 +350,15 @@ theorem contMDiff_isPseudoholomorphic_integrableOn_sphereMap_comp
     {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)} {v : ∀ k, (x k).domain.V}
     (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
     {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
-    (hg : ∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g k))
+    (hg : ∀ k, IsPseudoholomorphic OnePoint.almostComplexStructure
+      OnePoint.almostComplexStructure (g k))
     {r : ℝ} (hr1 : 1 < r) (hr2 : r < 2) {Z Z' : Finset (ℝ × ℝ)} {v₀ v₀' : ℝ × ℝ → M}
     (hint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀)
       (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z))
     (hint' : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀')
       (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z')) :
     (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) ((x k).sphereMap (hv k) ∘ g k)) ∧
-    (∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (∀ k, IsPseudoholomorphic OnePoint.almostComplexStructure
       (σ.J (((x k).flowLine ((x k).domain.attachedIndex (v k))).curve
         (OnePoint.cylinderCoord ((x k).domain.attachmentPoint (v k))).1))
       ((x k).sphereMap (hv k) ∘ g k)) ∧
@@ -408,8 +409,8 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_sphereMap
     {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)} {v : ∀ k, (x k).domain.V}
     (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
     {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
-    (hg : ∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g k))
+    (hg : ∀ k, IsPseudoholomorphic OnePoint.almostComplexStructure
+      OnePoint.almostComplexStructure (g k))
     {b₀ : orderPolytope (Fin n)}
     (hb : Tendsto (fun k ↦ ((x k).flowLine ((x k).domain.attachedIndex (v k))).curve
       (OnePoint.cylinderCoord ((x k).domain.attachmentPoint (v k))).1) atTop (𝓝 b₀))
@@ -465,8 +466,8 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_sphereMap
     {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)} {v : ∀ k, (x k).domain.V}
     (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
     {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
-    (hg : ∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g k))
+    (hg : ∀ k, IsPseudoholomorphic OnePoint.almostComplexStructure
+      OnePoint.almostComplexStructure (g k))
     {b₀ : orderPolytope (Fin n)}
     (hb : Tendsto (fun k ↦ ((x k).flowLine ((x k).domain.attachedIndex (v k))).curve
       (OnePoint.cylinderCoord ((x k).domain.attachmentPoint (v k))).1) atTop (𝓝 b₀))

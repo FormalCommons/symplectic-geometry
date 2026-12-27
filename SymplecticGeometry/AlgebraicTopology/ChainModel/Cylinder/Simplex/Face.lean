@@ -7,8 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtZero
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex
-import SymplecticGeometry.Data.Finset.Sort
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex.Basic
 
 /-!
 # The faces of the cylinder on a standard simplex, and their faces
@@ -36,7 +35,8 @@ isomorphisms `CategoryTheory.eqToHom` along equalities of strata and of dimensio
 `s = σ × {1}` is `SymplecticGeometry.PLCell.cylinderFaceAtOneSimplexIso_face_comp_simplexFaceIso`;
 the others are proved here, on points: the weights of the image of a point are read through
 increasing enumerations of sets of vertices, and two such enumerations agree
-(`SymplecticGeometry.PLCell.simplexEnum_simplexEnum_of_simplexFaceIso_idxIso_eq`). The file also
+(`SymplecticGeometry.PLCell.simplexEnum_simplexEnum_of_simplexFaceIso_idxIso_eq`,
+`SymplecticGeometry.PLCell.simplexEnum_simplexEnum_of_coe_eq_map`). The file also
 gives the maps of indices of these identifications, from which the dimension of the image of a
 stratum is read off.
 
@@ -410,12 +410,8 @@ theorem cylinderFaceIntervalSimplexIso_face_comp_atOne
   have hm : ρ.val.map (simplexEnum V).toEmbedding = τ :=
     map_simplexEnum_of_cylinderFaceIntervalSimplexIso_idxIso_eq_atOne ht hρ
   subst hm
-  rw [Finset.orderEmbOfFin_map_of_strictMonoOn fun _ _ _ _ h => (simplexEnum V).strictMono h,
-    RelEmbedding.coe_toEmbedding]
-  -- The two sides apply the increasing enumeration of one set at two proofs of its cardinality,
-  -- to positions with the same value, so they agree by `Finset.orderEmbOfFin_eq_orderEmbOfFin_iff`.
-  exact congrArg (fun v => x.val.val.1.weights (simplexEnum V v))
-    (Finset.orderEmbOfFin_eq_orderEmbOfFin_iff.mpr (by simp))
+  rw [← simplexEnum_apply, ← simplexEnum_apply]
+  exact congrArg x.val.val.1.weights (simplexEnum_simplexEnum_of_coe_eq_map V rfl i)
 
 /-! `simp` computes the weights of the images of points under `cylinderFaceAtZeroSimplexIso V` and
 `cylinderFaceIntervalSimplexIso V`, and the second coordinate of the latter. -/

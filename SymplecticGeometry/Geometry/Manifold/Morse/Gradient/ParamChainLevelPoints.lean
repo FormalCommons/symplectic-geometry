@@ -65,6 +65,8 @@ since `f` drops strictly along the broken trajectory, so that its ends differ.
   `BoxChainData.IsGluingTower.IsBrokenChain.exists_entrance_succ_eq_read`: the broken chain leaves
   each box at a point read on the unstable factor, and enters each box after the first at a point
   read on the stable factor, inside the closed balls of radius `r j`.
+  `BoxChainData.IsGluingTower.IsBrokenChain.exists_negGradientFlow_w_eq_read` reads the same
+  entrance as the image `φ (T (j + 1)) (w j)` of the exit point `w j` of the induction.
 * `BoxChainData.IsGluingTower.IsBrokenChain.entrance_mem_stableSet`,
   `BoxChainData.IsGluingTower.IsBrokenChain.exit_mem_unstableSet`,
   `BoxChainData.IsGluingTower.IsBrokenChain.c_le_entrance`,
@@ -309,6 +311,18 @@ theorem exists_entrance_succ_eq_read {k : ℕ} (hk : k + 1 ≤ n) :
     (by rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]; exact le_rfl)
   exact ⟨_, ht.norm_disc_zero_le_of_pos hb.zero_mem_domain (k + 1) (by omega) k.succ_pos,
     congrArg Prod.fst hP⟩
+
+/-- The image `negGradientFlow g hf (T (j + 1)) (w j)` of the exit point `w j` of the induction
+from box `j < n` is the point that the chart of box `j + 1` reads as `(y₁, 0)`, for some `y₁` in
+the closed ball of radius `r (j + 1)` of the stable factor: it is the entrance point of the broken
+chain into box `j + 1` (`IsBrokenChain.entrance_succ_eq`,
+`IsBrokenChain.exists_entrance_succ_eq_read`). The exit point `w j` itself is read as `(0, v₁)`
+with `‖v₁‖ < r j` by `BoxChainData.IsGluingTower.exists_norm_lt_and_eq_read`. -/
+theorem exists_negGradientFlow_w_eq_read {j : ℕ} (hj : j < n) :
+    ∃ y₁ : (D.B (j + 1)).stable, ‖y₁‖ ≤ r (j + 1) ∧
+      negGradientFlow g hf (T (j + 1)) (w j) = (D.B (j + 1)).read (y₁, 0) := by
+  obtain ⟨y₁, hy₁, hentr⟩ := hb.exists_entrance_succ_eq_read (k := j) (by omega)
+  exact ⟨y₁, hy₁, (hb.entrance_succ_eq ⟨j, hj⟩).symm.trans hentr⟩
 
 /-- The level of the critical point `D.c (j + 1)` of box `j ≤ n` is at most that of the entrance
 point of the broken chain into that box. -/
@@ -939,8 +953,8 @@ theorem exists_homeomorph_brokenEndChains_isBrokenChainRecord (hMS : IsMorseSmal
     obtain ⟨hfst, -, hexit, hlast⟩ := hP v₀ hv₀r
     exact ht.isBrokenChainRecord_of_isBrokenEndChainsChart (hD.readsFlow.of_le fun _ ↦ le_rfl)
       (fun j hj ↦ mem_criticalPoints_iff_mfderiv_eq_zero.2 (hD.mfderiv_eq_zero j hj))
-      (hD.read_mem_stableSet_zero y₀ hD.norm_y₀_lt.le)
-      (hD.read_mem_unstableSet n le_rfl v₀ ((mem_closedBall_zero_iff.1 hv₀r).trans (ht.r_le n)))
+      (hD.read_mem_stableSet_zero.read_mem (mem_closedBall_zero_iff.2 hD.norm_y₀_lt.le))
+      ((hD.read_mem_unstableSet n le_rfl).read_mem (closedBall_subset_closedBall (ht.r_le n) hv₀r))
       hD.x_mem_unstableSet hD.tendsto_x (fun j hj ↦ (hD.step j hj).c_ne) he ha.le
       (fun hbs ↦ (hD.maximum_start hbs).2.2.2) hnc
       (fun hbe ↦ ⟨(hD.minimum_end hbe).2.2.1, (hD.minimum_end hbe).2.2.2.1,

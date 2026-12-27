@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.InhomogeneousPerturbation
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Solution
@@ -116,13 +117,13 @@ theorem contMDiff_complexAntilinearPart_spherePerturbation_tangentBundle
     ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent (⊤ : ℕ∞)
       fun p : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) × M ↦
         (⟨p.2, complexAntilinearPart
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+          (OnePoint.almostComplexStructure.almostComplexStructureAt
             p.1.proj).toLinearMap
           (J.almostComplexStructureAt p.2).toLinearMap
           (α.spherePerturbation h m e φ (fun _ ↦ p.2) hv p.1.proj) p.1.snd⟩ :
             TangentBundle I M) :=
   contMDiff_complexAntilinearPart_tangentBundle
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J
+    OnePoint.almostComplexStructure J
     (fun z q ↦ α.spherePerturbation h m e φ (fun _ ↦ q) hv z)
     (α.contMDiff_spherePerturbation_tangentBundle h m e φ hv)
 
@@ -140,7 +141,7 @@ def sphereTerm (J : SmoothAlmostComplexStructure I M) (e : α.E)
       ⟨v, hv⟩ :=
   ⟨DomainDependentHomSection.ofContMDiffTangentBundle
       (fun y ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+        (OnePoint.almostComplexStructure.almostComplexStructureAt
           y.1).toLinearMap
         (J.almostComplexStructureAt y.2).toLinearMap
         (α.spherePerturbation h m e φ (fun _ ↦ y.2) hv y.1)))
@@ -164,7 +165,7 @@ theorem sphereTerm_tangentHom (J : SmoothAlmostComplexStructure I M) (e : α.E)
     (hv : v ∉ range D.cylinders) (y : OnePoint ℂ × M) :
     (α.sphereTerm h m J e φ hv).val.tangentHom y =
       LinearMap.toContinuousLinearMap (complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+        (OnePoint.almostComplexStructure.almostComplexStructureAt
           y.1).toLinearMap
         (J.almostComplexStructureAt y.2).toLinearMap
         (α.spherePerturbation h m e φ (fun _ ↦ y.2) hv y.1)) :=
@@ -218,7 +219,7 @@ the antilinear parts, for `J_a` at `q`, of the perturbation terms at the constan
 theorem sphereFrozenTerm_tangentHom (e : ∀ α : A, α.val.2.E) (y : OnePoint ℂ × M) :
     (x.sphereFrozenTerm ha e).val.tangentHom y =
       LinearMap.toContinuousLinearMap (∑ α : A, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+        (OnePoint.almostComplexStructure.almostComplexStructureAt
           y.1).toLinearMap
         ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
@@ -234,7 +235,7 @@ inhomogeneous term at `(y, u (spherePoint ha y))`. -/
 theorem sum_complexAntilinearPart_spherePerturbation_eq_sphereFrozenTerm
     (e : ∀ α : A, α.val.2.E) (u : x.domain.punctured → M) (y : OnePoint ℂ) :
     ∑ α : A, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).almostComplexStructureAt
+        (OnePoint.almostComplexStructure.almostComplexStructureAt
           y).toLinearMap
         ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt

@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Enum
 import SymplecticGeometry.Data.Finset.Preimage
-import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 import SymplecticGeometry.Topology.PL.Triangulation.StdSimplex
 
@@ -511,6 +510,25 @@ theorem simplexFaceIso_top_comp_eqToHom (n : ℕ) :
     coe_faceTopIso, simplexEnum_top_apply]
   exact congrArg _ (ULift.ext (Fin.ext rfl))
 
+/-- If a nonempty set `W` of vertices of the standard `n`-simplex is the image of a nonempty set
+`U` of vertices of the standard simplex of dimension `V.card - 1` under the increasing
+enumeration of `V`, then the increasing enumeration of `U`, followed by that of `V`, is the
+increasing enumeration of `W`, read through the cast of vertices along `U.card = W.card`. -/
+theorem simplexEnum_simplexEnum_of_coe_eq_map (V : (simplex.{u} n).Idx)
+    {U : (simplex.{u} (V.val.card - 1)).Idx} {W : (simplex.{u} n).Idx}
+    (hW : W.val = U.val.map (simplexEnum V).toEmbedding)
+    (i : ULift.{u} (Fin (W.val.card - 1 + 1))) :
+    simplexEnum V (simplexEnum U ⟨Fin.cast (by rw [hW, Finset.card_map]) i.down⟩) =
+      simplexEnum W i := by
+  -- The left side is strictly increasing in `i` with values in `W`, so it is the increasing
+  -- enumeration of `W`.
+  have hc : W.val.card - 1 + 1 = U.val.card - 1 + 1 := by rw [hW, Finset.card_map]
+  refine congrFun (simplexEnum_unique W
+    (f := fun j => simplexEnum V (simplexEnum U ⟨Fin.cast hc j.down⟩)) (fun j => ?_)
+    fun _ _ hij => (simplexEnum V).strictMono
+      ((simplexEnum U).strictMono (ULift.up_lt.mpr (Fin.cast_strictMono hc hij)))) i
+  exact (Finset.ext_iff.mp hW _).mpr (Finset.mem_map_of_mem _ (simplexEnum_mem U _))
+
 /-- The increasing enumeration of the image `U` of a stratum `W` of the face of the standard
 simplex at `V` under `simplexFaceIso n V`, followed by the increasing enumeration of `V`, is the
 increasing enumeration of `W`, read through the cast of vertices along `U.card = W.card`. -/
@@ -519,16 +537,9 @@ theorem simplexEnum_simplexEnum_of_simplexFaceIso_idxIso_eq (V : (simplex.{u} n)
     (hU : (simplexFaceIso n V).idxIso W = U) (i : ULift.{u} (Fin (W.val.val.card - 1 + 1))) :
     simplexEnum V (simplexEnum U
         ⟨Fin.cast (by rw [← hU, card_coe_simplexFaceIso_idxIso_apply]) i.down⟩) =
-      simplexEnum W.val i := by
-  have hW : W.val.val = U.val.map (simplexEnum V).toEmbedding := by
-    rw [← coe_coe_simplexFaceIso_idxIso_symm_apply, ← hU, OrderIso.symm_apply_apply]
-  rw [simplexEnum_apply W.val]
-  simp only [hW]
-  rw [Finset.orderEmbOfFin_map_of_strictMonoOn fun _ _ _ _ h => (simplexEnum V).strictMono h,
-    simplexEnum_apply U, RelEmbedding.coe_toEmbedding]
-  -- The two sides apply the increasing enumeration of one set at two proofs of its cardinality,
-  -- to positions with the same value, so they agree by `Finset.orderEmbOfFin_eq_orderEmbOfFin_iff`.
-  exact congrArg (simplexEnum V) (Finset.orderEmbOfFin_eq_orderEmbOfFin_iff.mpr (by simp))
+      simplexEnum W.val i :=
+  simplexEnum_simplexEnum_of_coe_eq_map V
+    (by rw [← coe_coe_simplexFaceIso_idxIso_symm_apply, ← hU, OrderIso.symm_apply_apply]) i
 
 /-- The identifications of the faces of standard simplices with standard simplices are compatible
 with faces of faces: for `W ⊆ V`, the face at `W` of the isomorphism `simplexFaceIso n V`,

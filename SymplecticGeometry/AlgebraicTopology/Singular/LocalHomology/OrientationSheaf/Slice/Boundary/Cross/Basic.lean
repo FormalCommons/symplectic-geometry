@@ -55,8 +55,9 @@ change of coefficients moved past the maps of local homology. Every point of `K'
 includes every interior point of `T` in the interior of `K'`, is such a point `Ψ (u, d)`
 (`SymplecticGeometry.IsNormalSliceChart.exists_eq_productChartWithBoundary_of_mem_image`).
 
-A point `x ∈ K` of the slice in the source of `e` is `Ψ (0, x)`. If it lies in the manifold
-interior `T°` of `T`, the reading there can be put in the form that the stalk isomorphisms of the
+A point `x ∈ K` of the slice lies in the source of `e`, since `(0, x) ∈ D ×ˢ K`, and is
+`Ψ (0, x)`. If it lies in the manifold interior `T°` of `T`, the reading
+there can be put in the form that the stalk isomorphisms of the
 slice use. In the degrees `dim F`, `dim C` and `dim T`, the map followed by the restriction to `x`
 is the restriction of the second factor to `x`, then the cross product at `(0, x)`, then the
 isomorphism `SymplecticGeometry.IsNormalSliceChart.localHomologyProductChartIso` into the local
@@ -76,8 +77,9 @@ restricted chart and its source
 restriction of `e` to `∂T` (`SymplecticGeometry.IsNormalSliceChart.boundaryChart`) is a normal
 slice chart of the boundary slice `S = {x : ∂T | ↑x ∈ C}`, which
 `φ = SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph` identifies with `∂C`, and at
-a point `x` of `S` with `φ x ∈ K`, in the source of `e`, the reading can be put in the form of the
-interior one: the second factor restricted to `φ x`, the cross product at `(0, φ x)` in
+a point `x` of `S` with `φ x ∈ K`, which lies in the source of `e`, the reading can be put in
+the form of the interior one: the second factor restricted to `φ x`, the cross
+product at `(0, φ x)` in
 `F × ∂C`, the change of slice from `∂C` to `S`, the isomorphism `localHomologyProductChartIso`
 of the restricted chart, and the excision of the interior of `∂T`, which is all of `∂T`
 (`productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomologyProductChartIso`, in
@@ -239,22 +241,22 @@ theorem productChartWithBoundaryCross_comp_ofSubsetMap_id {r : ℝ} (hr : 0 ≤ 
           (subset_compl_singleton_iff.2
             (productChartWithBoundary_apply_notMem_compl_image_union_boundary h he hDK hu hd
               hdB)))
-          (𝟙_ (ModuleCat.{w} k)) n =
+          (ModuleCat.of k k) n =
       ((inv (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of F))
           (compl_subset_compl.2 (singleton_subset_iff.2 (mem_closedBall_self hr))))
           (ModuleCat.of k k) p) ≫
           TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of F))
-            (compl_subset_compl.2 (singleton_subset_iff.2 hu))) (𝟙_ (ModuleCat.{w} k)) p) ⊗ₘ
+            (compl_subset_compl.2 (singleton_subset_iff.2 hu))) (ModuleCat.of k k) p) ⊗ₘ
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of C))
           (subset_compl_singleton_iff.2
             (show d ∉ Kᶜ ∪ I'.boundary C from
               fun hd' ↦ ((mem_union _ _ _).1 hd').elim (· hd) hdB)))
-          (𝟙_ (ModuleCat.{w} k)) q) ≫
+          (ModuleCat.of k k) q) ≫
         localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom u d p q n hpq ≫
-        (localHomologyIsoOfIsOpenEmbedding (𝟙_ (ModuleCat.{w} k))
+        (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
           he.productChartWithBoundary.open_source.isOpenEmbedding_subtypeVal
           ⟨(u, d), mem_of_subset_of_mem hDK (mk_mem_prod hu hd)⟩ n).inv ≫
-        localHomologyMap (𝟙_ (ModuleCat.{w} k)) he.productChartWithBoundary.sourceRestrict
+        localHomologyMap (ModuleCat.of k k) he.productChartWithBoundary.sourceRestrict
           (he.productChartWithBoundary.sourceRestrict_preimage_singleton
             (mem_of_subset_of_mem hDK (mk_mem_prod hu hd))).subset n := by
   have hw := mem_of_subset_of_mem hDK (mk_mem_prod hu hd)
@@ -271,22 +273,22 @@ theorem productChartWithBoundaryCross_comp_ofSubsetMap_id {r : ℝ} (hr : 0 ≤ 
     rw [hj]
     exact subset_compl_singleton_iff.2
       (productChartWithBoundary_apply_notMem_compl_image_union_boundary h he hDK hu hd hdB)
-  have e₂ : localHomologyMap (𝟙_ (ModuleCat.{w} k)) he.productChartWithBoundary.sourceRestrict
+  have e₂ : localHomologyMap (ModuleCat.of k k) he.productChartWithBoundary.sourceRestrict
       (he.productChartWithBoundary.sourceRestrict_preimage_singleton hw).subset n =
-      (localHomologyIsoOfIsOpenEmbedding (𝟙_ (ModuleCat.{w} k))
+      (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
           he.productChartWithBoundary.isOpenEmbedding_sourceRestrict ⟨(u, d), hw⟩ n).hom ≫
         localHomologyRestriction _ hS n := by
     rw [localHomologyIsoOfIsOpenEmbedding_hom]
     exact (localHomologyMap_comp_localHomologyRestriction _ _ hS _ n).symm
   rw [e₂, localHomologyRestriction_def]
   refine (congrArg (productChartWithBoundaryCross k h he hr hK hDK p q n hpq ≫ ·)
-    (congrArg (TopPair.singularHomologyMap · (𝟙_ (ModuleCat.{w} k)) n)
+    (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) n)
       (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq (g := 𝟙 (TopCat.of T))
         (g' := 𝟙 (TopCat.of T)) h₁ (compl_subset_compl.2 hS) _
         (Category.comp_id _)).symm)).trans ?_
   rw [TopPair.singularHomologyMap_comp, productChartWithBoundaryCross_def]
   simp only [Category.assoc]
-  rw [← TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
+  rw [← TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc (R' := ModuleCat.of k k)]
   -- The chart-free reading at `w`.
   have key := singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_ofSubsetMap_id
     (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k))
@@ -304,8 +306,8 @@ theorem productChartWithBoundaryCross_comp_ofSubsetMap_id {r : ℝ} (hr : 0 ≤ 
   -- The two sides agree up to the cross product at `(u, d)` and `TopPair.prodComplSingletonIso`.
   refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_))
   -- The change of coefficients `λ` commutes with the maps of local homology at `w`.
-  rw [localHomologyIsoOfIsOpenEmbedding_hom_coefficient_naturality_assoc,
-    localHomologyIsoOfIsOpenEmbedding_inv_coefficient_naturality_assoc]
+  rw [localHomologyIsoOfIsOpenEmbedding_hom_coefficient_naturality_assoc (R' := ModuleCat.of k k),
+    localHomologyIsoOfIsOpenEmbedding_inv_coefficient_naturality_assoc (R' := ModuleCat.of k k)]
 
 /-- **The boundary companion of `productChartWithBoundaryCross`.** In the setting of
 `productChartWithBoundaryCross`, with `D = closedBall 0 r` and `K' = Ψ '' (D ×ˢ K)`, this is the
@@ -427,31 +429,31 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id {r : ℝ} (hr 
                   (sourceRestrict_preimage_boundary_productChartWithBoundary h he)
                   ⟨(u, d), hDK (mk_mem_prod hu hd)⟩).trans
                   (OpenPartialHomeomorph.sourceRestrict_apply _ _)).symm⟩) id)))
-          (𝟙_ (ModuleCat.{w} k)) n =
+          (ModuleCat.of k k) n =
       ((inv (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of F))
           (compl_subset_compl.2 (singleton_subset_iff.2 (mem_closedBall_self hr))))
           (ModuleCat.of k k) p) ≫
           TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of F))
-            (compl_subset_compl.2 (singleton_subset_iff.2 hu))) (𝟙_ (ModuleCat.{w} k)) p) ⊗ₘ
+            (compl_subset_compl.2 (singleton_subset_iff.2 hu))) (ModuleCat.of k k) p) ⊗ₘ
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of (I'.boundary C)))
           (subset_compl_singleton_iff.2
             (show d ∉ (((↑) : I'.boundary C → C) ⁻¹' K)ᶜ ∪ ∅ from
               fun hd' ↦ hd'.elim (· hd) id)))
-          (𝟙_ (ModuleCat.{w} k)) q) ≫
+          (ModuleCat.of k k) q) ≫
         localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom u d p q n hpq ≫
-        (localHomologyIsoOfIsOpenEmbedding (𝟙_ (ModuleCat.{w} k))
+        (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
           (he.productChartWithBoundary.open_source.preimage
             ((ContinuousMap.id F).prodMap
               (ContinuousMap.subtypeVal (I'.boundary C))).continuous).isOpenEmbedding_subtypeVal
           ⟨(u, d), hDK (mk_mem_prod hu hd)⟩ n).inv ≫
-        (localHomologyIsoOfIsOpenEmbedding (𝟙_ (ModuleCat.{w} k))
+        (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
           (he.productChartWithBoundary.sourceRestrict.isOpenEmbedding_restrictProdSubtype _
             he.productChartWithBoundary.isOpenEmbedding_sourceRestrict)
           ⟨(u, d), hDK (mk_mem_prod hu hd)⟩ n).hom := by
   let := h.chartedSpace
   rw [productChartWithBoundaryCrossBoundary_def]
   simp only [Category.assoc]
-  rw [← TopPair.singularHomologyMap_singularHomologyCoefficientMap]
+  rw [← TopPair.singularHomologyMap_singularHomologyCoefficientMap (R' := ModuleCat.of k k)]
   -- The chart-free reading at `w`, for the data restricted to `∂C`.
   have key := singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_ofSubsetMap_id
     (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k))
@@ -475,9 +477,11 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id {r : ℝ} (hr 
   rw [reassoc_of% key, whiskerRight_comp_tensorHom_assoc,
     localHomologyMulCrossAt_eq_comp_singularHomologyMap_prodComplSingletonIso]
   simp only [Category.assoc]
+  -- The two sides agree up to the change of coefficients after the cross product at `(u, d)`.
+  refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_))
   -- The change of coefficients `λ` commutes with the excisions at `w`.
-  rw [localHomologyIsoOfIsOpenEmbedding_hom_coefficient_naturality,
-    localHomologyIsoOfIsOpenEmbedding_inv_coefficient_naturality_assoc]
+  rw [localHomologyIsoOfIsOpenEmbedding_hom_coefficient_naturality (R' := ModuleCat.of k k),
+    localHomologyIsoOfIsOpenEmbedding_inv_coefficient_naturality_assoc (R' := ModuleCat.of k k)]
 
 /-- **The connecting map of `productChartWithBoundaryCross`.** In the setting of
 `productChartWithBoundaryCross`, with `D = closedBall 0 r` and `K' = Ψ '' (D ×ˢ K)`, let
@@ -530,14 +534,11 @@ theorem singularHomologyMap_ofSubsetInnerPairMap_productChartWithBoundaryCrossBo
   rw [productChartWithBoundaryCrossBoundary_def, productChartWithBoundaryCross_def]
   simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.whiskerRight_apply]
   -- Move the change of coefficients past the inclusion on the left and past the connecting map
-  -- on the right; what is left is the chart-free formula for the lifted class. Term-mode steps,
-  -- not `rw`: the coefficients are `ModuleCat.of k k` in the goal and `𝟙_ (ModuleCat k)` in the
-  -- naturality lemmas, which agree only by unfolding.
-  rw [← ConcreteCategory.comp_apply]
-  refine (ConcreteCategory.congr_hom (TopPair.singularHomologyMap_singularHomologyCoefficientMap
-    (λ_ (𝟙_ (ModuleCat.{w} k))).hom _ n') _).symm.trans ?_
-  refine (congrArg _
-    (singularHomologyMap_ofSubsetInnerPairMap_singularHomologyCrossComplUnionOfIsOpenEmbedding_tmul
+  -- on the right; what is left is the chart-free formula for the lifted class.
+  rw [← ConcreteCategory.comp_apply,
+    ← TopPair.singularHomologyMap_singularHomologyCoefficientMap (R' := ModuleCat.of k k),
+    ConcreteCategory.comp_apply,
+    singularHomologyMap_ofSubsetInnerPairMap_singularHomologyCrossComplUnionOfIsOpenEmbedding_tmul
       (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k))
       he.productChartWithBoundary.open_source he.productChartWithBoundary.sourceRestrict
       he.productChartWithBoundary.isOpenEmbedding_sourceRestrict
@@ -546,11 +547,9 @@ theorem singularHomologyMap_ofSubsetInnerPairMap_productChartWithBoundaryCrossBo
       (isCompact_image_productChartWithBoundary he (isCompact_closedBall 0 r) hK hDK).isClosed
       (fun _ ⟨a, ha, hy⟩ ↦
         ⟨⟨a, hDK ha⟩, (OpenPartialHomeomorph.sourceRestrict_apply _ _).trans hy⟩)
-      (sourceRestrict_preimage_boundary_productChartWithBoundary h he) hpq hq hpq' _ α γ
-      hγ)).trans ?_
-  exact (map_zsmul (TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom _
-    n').hom _ _).trans (congrArg _
-      (TopTriple.singularHomologyδOfSubset_coefficient_naturality_apply _ _ _ _ _ _))
+      (sourceRestrict_preimage_boundary_productChartWithBoundary h he) hpq hq hpq' _ α γ hγ,
+    map_zsmul,
+    TopTriple.singularHomologyδOfSubset_coefficient_naturality_apply (R' := ModuleCat.of k k)]
 
 end Cross
 
@@ -570,8 +569,9 @@ variable (k : Type w) [CommRing k]
 
 /-- **The carried cross product read through the product chart at a point of the slice.** In the
 setting of `productChartWithBoundaryCross`, in the degrees `b = dim F`, `a = dim E'` and
-`n = dim E = b + a`, let `x ∈ K` be a point of the slice in the source of `e` and in the manifold
-interior `T°` of `T`. Then `productChartWithBoundaryCross` followed by the restriction to the local
+`n = dim E = b + a`, let `x ∈ K` be a point of the slice in the manifold
+interior `T°` of `T`; it lies in the source of `e`, since `(0, x) ∈ D ×ˢ K`. Then
+`productChartWithBoundaryCross` followed by the restriction to the local
 homology of `T` at `x` is the identity on the first factor tensored with the restriction to the
 local homology of the slice at `x` on the second, followed by the cross product at the point
 `(0, x)` with the coefficients multiplied by the left unitor (`localHomologyMulCrossAt`) in
@@ -581,14 +581,15 @@ at `x`, and the excision isomorphism of the inclusion `T° ⊆ T`. -/
 theorem productChartWithBoundaryCross_comp_ofSubsetMap_id_eq_localHomologyProductChartIso
     {r : ℝ} (hr : 0 ≤ r) {K : Set C} (hK : IsCompact K)
     (hDK : closedBall (0 : F) r ×ˢ K ⊆ he.productChartWithBoundary.source) {x : C} (hxK : x ∈ K)
-    (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T) :
+    (hxT : (x : T) ∈ I.interior T) :
     let := h.chartedSpace
     productChartWithBoundaryCross k h he hr hK hDK (finrank ℝ F) (finrank ℝ E') (finrank ℝ E)
-        (he.finrank_eq_add hx).symm ≫
+        (he.finrank_eq_add
+          (he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hxK)).symm ≫
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of T))
           (subset_compl_singleton_iff.2
             (coe_notMem_compl_image_productChartWithBoundary_union_boundary h he hDK
-              (mem_closedBall_self hr) hxK hx hxT)))
+              (mem_closedBall_self hr) hxK hxT)))
           (ModuleCat.of k k) (finrank ℝ E) =
       (_ ◁ TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of C))
           (subset_compl_singleton_iff.2
@@ -597,23 +598,17 @@ theorem productChartWithBoundaryCross_comp_ofSubsetMap_id_eq_localHomologyProduc
           (ModuleCat.of k k) (finrank ℝ E')) ≫
         localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom (0 : F) x (finrank ℝ F)
           (finrank ℝ E') _ rfl ≫
-        (he.localHomologyProductChartIso k x hx hxT).hom ≫
+        (he.localHomologyProductChartIso k x
+          (he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hxK) hxT).hom ≫
         (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
           (I.isOpenEmbedding_subtypeVal_interior T) ⟨x, hxT⟩ (finrank ℝ E)).hom := by
   let := h.chartedSpace
-  -- Pass to the cross product in degree `dim E`, the degree that the left side ends in.
-  have hcross : localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom (0 : F) x
-      (finrank ℝ F) (finrank ℝ E') _ rfl =
-      localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom (0 : F) x (finrank ℝ F)
-          (finrank ℝ E') (finrank ℝ E) (he.finrank_eq_add hx).symm ≫
-        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C)))
-          (he.finrank_eq_add hx)) := by
-    rw [localHomologyMulCrossAt_eq_comp_eqToHom _ _ _ _ _ _ (he.finrank_eq_add hx).symm,
-      Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-  rw [hcross, Category.assoc]
-  have hdB : x ∉ I'.boundary C := h.notMem_boundary_of_coe_mem_interior hxT
   have h0 := mem_closedBall_self (x := (0 : F)) hr
-  have hw := mem_of_subset_of_mem hDK (mk_mem_prod h0 hxK)
+  have hx := he.coe_mem_source_of_prod_subset hDK h0 hxK
+  -- Pass to the cross product in degree `dim E`, the degree that the left side ends in.
+  rw [localHomologyMulCrossAt_add_eq_comp_eqToHom _ _ _ _ _ _ (he.finrank_eq_add hx).symm,
+    Category.assoc]
+  have hdB : x ∉ I'.boundary C := h.notMem_boundary_of_coe_mem_interior hxT
   have hw' := he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩
   have hS : ({(x : T)} : Set T) ⊆ {he.productChartWithBoundary (0, x)} := by
     rw [he.productChartWithBoundary_apply_zero hx]
@@ -626,23 +621,15 @@ theorem productChartWithBoundaryCross_comp_ofSubsetMap_id_eq_localHomologyProduc
       (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq (g := 𝟙 (TopCat.of T))
         (g' := 𝟙 (TopCat.of T))
         h₁ (compl_subset_compl.2 hS) _ (Category.comp_id _)).symm)).trans ?_
-  rw [TopPair.singularHomologyMap_comp, ← localHomologyRestriction_def _ hS]
-  -- `erw`: the reading at `Ψ (0, x)` has the coefficients `𝟙_ (ModuleCat k)`, which is
-  -- `ModuleCat.of k k` by definition.
-  erw [productChartWithBoundaryCross_comp_ofSubsetMap_id_assoc k h he hr hK hDK h0 hxK hdB]
-  erw [IsIso.inv_hom_id, id_tensorHom, localHomologyMap_comp_localHomologyRestriction]
+  rw [TopPair.singularHomologyMap_comp, ← localHomologyRestriction_def _ hS,
+    productChartWithBoundaryCross_comp_ofSubsetMap_id_assoc k h he hr hK hDK h0 hxK hdB,
+    IsIso.inv_hom_id, id_tensorHom, localHomologyMap_comp_localHomologyRestriction]
   refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_)
   -- The excisions along the sources of `Ψ` and of its restriction to `T°`.
   have hιW := localHomologyIsoOfIsOpenEmbedding_inv_subtypeVal_comp_localHomologyMap_inclusion
     (ModuleCat.of k k) he.productChart.open_source.isOpenEmbedding_subtypeVal
     he.productChartWithBoundary.open_source.isOpenEmbedding_subtypeVal
     he.productChart_source_subset ⟨((0 : F), x), hw'⟩ (finrank ℝ E)
-  -- `productChartWithBoundaryCross_comp_ofSubsetMap_id` has the coefficients `𝟙_ (ModuleCat k)`,
-  -- which is `ModuleCat.of k k` by definition.
-  change (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-      he.productChartWithBoundary.open_source.isOpenEmbedding_subtypeVal
-      ⟨((0 : F), x), hw⟩ (finrank ℝ E)).inv ≫
-    localHomologyMap (ModuleCat.of k k) he.productChartWithBoundary.sourceRestrict _ _ = _
   have key := (Iso.eq_inv_comp _).2
       (he.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom k x hx hxT)
   -- `key` writes the point as `↑⟨(0, x), _⟩`, which is `(0, x)` by definition.
@@ -681,8 +668,9 @@ Let `T` and the slice `C` be charted on half-spaces, with the models
 boundary slice, of which the restricted chart `e∂ = IsNormalSliceChart.boundaryChart` is a normal
 slice chart (`IsNormalSliceChart.isNormalSliceChart_boundaryChart`, with `∂T` charted on
 `ker f`). In the setting of `productChartWithBoundaryCrossBoundary`, in the degrees `b = dim F`,
-`a = dim (ker f')` and `n = dim (ker f) = b + a`, let `x` be a point of `S` in the source of `e`
-with `φ x ∈ K`. Then `productChartWithBoundaryCrossBoundary` followed by the restriction to the
+`a = dim (ker f')` and `n = dim (ker f) = b + a`, let `x` be a point of `S`
+with `φ x ∈ K`; it lies in the source of `e`, since `(0, φ x) ∈ D ×ˢ K`. Then
+`productChartWithBoundaryCrossBoundary` followed by the restriction to the
 local homology of `∂T` at `x` is the identity on the first factor tensored with the restriction to
 the local homology of `∂C` at `φ x` on the second, followed by the cross product at the point
 `(0, φ x)` with the coefficients multiplied by the left unitor (`localHomologyMulCrossAt`), the
@@ -696,8 +684,7 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomolo
     {r : ℝ} (hr : 0 ≤ r) {K : Set C} (hK : IsCompact K)
     (hDK : closedBall (0 : F) r ×ˢ K ⊆ he.productChartWithBoundary.source)
     (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
-    (hxK : letI := h.chartedSpace; (h.boundarySliceHomeomorph x : C) ∈ K)
-    (hx : ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ e.source) :
+    (hxK : letI := h.chartedSpace; (h.boundarySliceHomeomorph x : C) ∈ K) :
     letI := h.chartedSpace
     haveI : Nonempty ((f.halfSpaceModelWithCorners hf).boundary T) := ⟨x⟩
     productChartWithBoundaryCrossBoundary k h he hr hK hDK (finrank ℝ F)
@@ -705,12 +692,14 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomolo
         (finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
         (he.isNormalSliceChart_boundaryChart.finrank_eq_add
           (x := (x : (f.halfSpaceModelWithCorners hf).boundary T))
-          (by rwa [boundaryChart_source])).symm ≫
+          (he.mem_boundaryChart_source_of_prod_subset h hDK (mem_closedBall_self hr) x
+            hxK)).symm ≫
         TopPair.singularHomologyMap (TopPair.ofSubsetMap
           (𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary T)))
           (subset_compl_singleton_iff.2
             (he.coe_notMem_compl_preimage_image_productChartWithBoundary_union_empty h
-              (mem_closedBall_self hr) x hxK hx)))
+              (mem_closedBall_self hr) x hxK
+              (he.coe_coe_mem_source_of_prod_subset h hDK (mem_closedBall_self hr) x hxK))))
           (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ))) =
       (_ ◁ TopPair.singularHomologyMap (TopPair.ofSubsetMap
           (𝟙 (TopCat.of ((f'.halfSpaceModelWithCorners hf').boundary C)))
@@ -730,7 +719,7 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomolo
             (fun _ hy ↦ h.boundarySliceHomeomorph.symm_apply_eq.1 hy))
           _ ≫
         (he.isNormalSliceChart_boundaryChart.localHomologyProductChartIso k x
-          (by rwa [boundaryChart_source])
+          (he.mem_boundaryChart_source_of_prod_subset h hDK (mem_closedBall_self hr) x hxK)
           (by simp [ModelWithCorners.interior_eq_univ])).hom ≫
         (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
           (ModelWithCorners.isOpenEmbedding_subtypeVal_interior
@@ -741,18 +730,18 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomolo
   let := h.chartedSpace
   have : Nonempty ((f.halfSpaceModelWithCorners hf).boundary T) := ⟨x⟩
   have : Nonempty {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C} := ⟨x⟩
-  have hxs : (x : (f.halfSpaceModelWithCorners hf).boundary T) ∈ he.boundaryChart.source := by
-    rwa [boundaryChart_source]
+  have h0 := mem_closedBall_self (x := (0 : F)) hr
+  have hw := hDK (mk_mem_prod h0 hxK)
+  have hx := he.coe_coe_mem_source_of_prod_subset h hDK h0 x hxK
+  have hxs := he.mem_boundaryChart_source_of_prod_subset h hDK h0 x hxK
   have hxT : (x : (f.halfSpaceModelWithCorners hf).boundary T) ∈
       (modelWithCornersSelf ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ))).interior
         ((f.halfSpaceModelWithCorners hf).boundary T) := by
     simp [ModelWithCorners.interior_eq_univ]
   have hn := he.isNormalSliceChart_boundaryChart.finrank_eq_add hxs
-  have h0 := mem_closedBall_self (x := (0 : F)) hr
   have hU := he.productChartWithBoundary.open_source.preimage
     ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal
       ((f'.halfSpaceModelWithCorners hf').boundary C))).continuous
-  have hw := hDK (mk_mem_prod h0 hxK)
   -- The restricted product chart sends `(0, φ x)` to `x`.
   have hpt : he.productChartWithBoundary.sourceRestrict.restrictProdSubtype
       (sourceRestrict_preimage_boundary_productChartWithBoundary h he)
@@ -780,25 +769,14 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomolo
         (g := 𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary T)))
         (g' := 𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary T)))
         h₁ (compl_subset_compl.2 hS) _ (Category.comp_id _)).symm)).trans ?_
-  rw [TopPair.singularHomologyMap_comp, ← localHomologyRestriction_def _ hS]
-  -- `erw`: the reading at `(0, φ x)` has the coefficients `𝟙_ (ModuleCat k)`, which is
-  -- `ModuleCat.of k k` by definition.
-  erw [productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_assoc k h he hr hK hDK h0 hxK]
-  erw [IsIso.inv_hom_id, id_tensorHom]
+  rw [TopPair.singularHomologyMap_comp, ← localHomologyRestriction_def _ hS,
+    productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_assoc k h he hr hK hDK h0 hxK,
+    IsIso.inv_hom_id, id_tensorHom]
   have hj : h.boundarySliceHomeomorph.symm.toContinuousMap ⁻¹' {x} ⊆
       {h.boundarySliceHomeomorph x} := fun _ hy ↦ h.boundarySliceHomeomorph.symm_apply_eq.1 hy
   -- Pass to the cross product in degree `dim (ker f)`, the degree that the left side ends in.
-  have hcross : localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom (0 : F)
-      (h.boundarySliceHomeomorph x) (finrank ℝ F)
-      (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) _ rfl =
-      localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom (0 : F)
-          (h.boundarySliceHomeomorph x) (finrank ℝ F)
-          (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) _ hn.symm ≫
-        eqToHom (congrArg (localHomology (ModuleCat.of k k)
-          ({((0 : F), h.boundarySliceHomeomorph x)} : Set (F × _))) hn) := by
-    rw [localHomologyMulCrossAt_eq_comp_eqToHom _ _ _ _ _ _ hn.symm, Category.assoc,
-      eqToHom_trans, eqToHom_refl, Category.comp_id]
-  rw [hcross, Category.assoc, ← eqToHom_naturality_assoc (fun m ↦ localHomologyMap
+  rw [localHomologyMulCrossAt_add_eq_comp_eqToHom _ _ _ _ _ _ hn.symm, Category.assoc,
+    ← eqToHom_naturality_assoc (fun m ↦ localHomologyMap
     (ModuleCat.of k k)
     ((ContinuousMap.id F).prodMap h.boundarySliceHomeomorph.symm.toContinuousMap)
     (ContinuousMap.preimage_id_prodMap_singleton_subset _ (0 : F) hj) m) hn]
@@ -831,33 +809,13 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomolo
   have key := localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_prodMap
     he.isNormalSliceChart_boundaryChart
     k x hxs hxT h.boundarySliceHomeomorph.symm.toContinuousMap hj hU hw hUj g hgj
-  -- The left side has the coefficients `𝟙_ (ModuleCat k)`, which is `ModuleCat.of k k` by
-  -- definition; the excisions are restated with `ModuleCat.of k k`, and `exact` closes the goal.
-  have hΨ : (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hU.isOpenEmbedding_subtypeVal
-        ⟨(0, h.boundarySliceHomeomorph x), hw⟩ (finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)))).inv ≫
-      (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-        (he.productChartWithBoundary.sourceRestrict.isOpenEmbedding_restrictProdSubtype _
-          he.productChartWithBoundary.isOpenEmbedding_sourceRestrict)
-        ⟨(0, h.boundarySliceHomeomorph x), hw⟩ (finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)))).hom ≫
-      localHomologyRestriction (ModuleCat.of k k) hS _ =
-      localHomologyMap (ModuleCat.of k k)
-          ((ContinuousMap.id F).prodMap h.boundarySliceHomeomorph.symm.toContinuousMap)
-          (ContinuousMap.preimage_id_prodMap_singleton_subset _ (0 : F) hj) _ ≫
-        eqToHom (congrArg (localHomology (ModuleCat.of k k)
-          ({((0 : F), x)} : Set (F × _))) hn) ≫
-        (he.isNormalSliceChart_boundaryChart.localHomologyProductChartIso k x hxs hxT).hom ≫
-        (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-          (ModelWithCorners.isOpenEmbedding_subtypeVal_interior
-            (I := modelWithCornersSelf ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
-            ((f.halfSpaceModelWithCorners hf).boundary T)) ⟨x, hxT⟩ _).hom := by
-    rw [Iso.inv_comp_eq, reassoc_of% key]
-    -- Both sides are maps of local homology induced by the restricted product chart.
-    rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyIsoOfIsOpenEmbedding_hom,
-      localHomologyMap_comp_localHomologyRestriction, localHomologyMap_comp]
-    congr 1
-    ext p
-    simp [g]
-  exact hΨ
+  rw [Iso.inv_comp_eq, reassoc_of% key]
+  -- Both sides are maps of local homology induced by the restricted product chart.
+  rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyIsoOfIsOpenEmbedding_hom,
+    localHomologyMap_comp_localHomologyRestriction, localHomologyMap_comp]
+  congr 1
+  ext p
+  simp [g]
 
 end HalfSpace
 

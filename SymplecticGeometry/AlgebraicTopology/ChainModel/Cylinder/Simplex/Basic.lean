@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.CodimOne
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne.Simplex
 
@@ -249,10 +249,10 @@ theorem weights_cylinderFaceAtOneSimplexIso_top_comp_eqToHom_apply
       a ∈ ((stdSimplexIdxOrderIso _).symm (⊤ : (simplex.{u} n).Idx)).val := by
     rw [coe_stdSimplexIdxOrderIso_symm_apply, coe_top_simplex]
     exact Finset.mem_univ a
-  have h := Finset.orderEmbOfFin_unique (card_face_simplex_eq _)
-    (f := fun j => (⟨Fin.cast hc j⟩ : ULift.{u} (Fin (n + 1)))) (fun _ => hmem _)
+  have h := simplexEnum_unique ((stdSimplexIdxOrderIso _).symm (⊤ : (simplex.{u} n).Idx))
+    (f := fun j => (⟨Fin.cast hc j.down⟩ : ULift.{u} (Fin (n + 1)))) (fun _ => hmem _)
     fun _ _ hij => Fin.cast_strictMono hc hij
-  rw [← h]
+  rw [← simplexEnum_apply, ← h]
   exact congrArg _ (ULift.ext (Fin.ext rfl))
 
 /-- The identifications of the faces of the cylinder on the standard simplex at its end `1` with

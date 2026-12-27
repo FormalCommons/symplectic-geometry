@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 
 /-!
-# The restriction isomorphism of local homology between equal sets
+# Restriction of local homology: between equal sets, and after a map of pairs
 
 For sets `S` and `T` of a space `M` with `S = T`, Tau Ceti's restriction maps
 `TauCeti.localHomologyRestriction` in the two directions, `Hₖ(M, M ∖ T) ⟶ Hₖ(M, M ∖ S)` and
@@ -19,6 +19,10 @@ isomorphism in the poset of subsets of `M`, under Tau Ceti's presheaf
 homology along two descriptions of one set, such as `{x} × {y}` and `{(x, y)}`, or the image of
 `{y}` under a map and `{f y}`, without transporting along the equality of the sets.
 
+The file also shows how the restriction meets the maps from the homology of a pair: for
+`B ⊆ M ∖ T` and `S ⊆ T`, mapping `Hₖ(M, B)` to the local homology at `T` and then restricting to
+`S` is the map from `Hₖ(M, B)` to the local homology at `S`.
+
 ## Main definitions
 
 * `SymplecticGeometry.localHomologyRestrictionIso`: for `S = T`, the isomorphism
@@ -28,6 +32,12 @@ homology along two descriptions of one set, such as `{x} × {y}` and `{(x, y)}`,
   homology along the equality of the sets
   (`SymplecticGeometry.localHomologyRestrictionIso_eq_eqToIso`,
   `SymplecticGeometry.localHomologyRestriction_eq_eqToHom`).
+
+## Main results
+
+* `SymplecticGeometry.singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction`: the map
+  `Hₖ(M, B) ⟶ Hₖ(M, M ∖ T)` followed by the restriction to `S ⊆ T` is the map
+  `Hₖ(M, B) ⟶ Hₖ(M, M ∖ S)`.
 
 ## References
 
@@ -85,6 +95,19 @@ theorem localHomologyRestriction_eq_eqToHom {S T : Set M} (h : S = T) (k : ℕ) 
     localHomologyRestriction R h.subset k =
       eqToHom (congrArg (fun s ↦ localHomology R s k) h.symm) := by
   rw [← localHomologyRestrictionIso_hom R h, localHomologyRestrictionIso_eq_eqToIso, eqToIso.hom]
+
+/-- For `B ⊆ M ∖ T` and `S ⊆ T`, the map `Hₖ(M, B) ⟶ Hₖ(M, M ∖ T)` followed by the restriction
+`Hₖ(M, M ∖ T) ⟶ Hₖ(M, M ∖ S)` is the map `Hₖ(M, B) ⟶ Hₖ(M, M ∖ S)`. -/
+@[reassoc, elementwise]
+theorem singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction
+    {B S T : Set M} (hB : B ⊆ Tᶜ) (h : S ⊆ T) (k : ℕ) :
+    TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) hB) R k ≫
+        localHomologyRestriction R h k =
+      TopPair.singularHomologyMap
+        (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) (hB.trans (Set.compl_subset_compl.2 h))) R k := by
+  rw [localHomologyRestriction_def, ← TopPair.singularHomologyMap_comp]
+  exact congrArg (TopPair.singularHomologyMap · R k)
+    (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _))
 
 end SymplecticGeometry
 
