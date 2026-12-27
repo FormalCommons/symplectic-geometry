@@ -99,6 +99,8 @@ is trivial when it is isomorphic to `Prod.fst` with this atlas.
 * `FiberBundle.isOpen_of_forall_mem_iff_snd_mem`: a set of the total space that every
   trivialization `trivializationAt F E b` reads, on its source, as the preimage of an open set of
   the model fibre under the fibre coordinate, is open.
+* `Bundle.eq_of_tendsto_mk_nhds_mk`: limits of the same points of the total space over the same
+  base point are equal when the model fibre is Hausdorff, even if the base is not.
 * `ContinuousAt.eventually_mem_baseSet_trivializationAt`: a map into the base of a fibre bundle,
   continuous at `x₀`, takes the points near `x₀` into the base set of the preferred trivialization
   at its value at `x₀`; Tau Ceti's `Bundle.TotalSpace.eventually_proj_mem_baseSet_trivializationAt`
@@ -483,6 +485,34 @@ theorem isOpen_of_forall_mem_iff_snd_mem {s : Set (TotalSpace F E)} {t : Set F}
     hpe, (h p.proj p hpe).1 hp⟩
 
 end FiberBundle
+
+namespace Bundle
+
+open Filter Topology
+
+variable {B F : Type*} {E : B → Type*} [TopologicalSpace B] [TopologicalSpace F] [T2Space F]
+  [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
+
+/-- **Limits in a fibre are unique.** If points `(b a, s a)` of the total space of a fibre bundle
+with a Hausdorff model fibre tend along a nontrivial filter both to `(b₀, y₁)` and to `(b₀, y₂)`,
+over the same base point, then `y₁ = y₂`. The base, and so the total space, need not be
+Hausdorff. -/
+theorem eq_of_tendsto_mk_nhds_mk {α : Type*} {l : Filter α} [l.NeBot] {b : α → B}
+    {s : ∀ a, E (b a)} {b₀ : B} {y₁ y₂ : E b₀}
+    (h₁ : Tendsto (fun a ↦ TotalSpace.mk' F (b a) (s a)) l (𝓝 (TotalSpace.mk' F b₀ y₁)))
+    (h₂ : Tendsto (fun a ↦ TotalSpace.mk' F (b a) (s a)) l (𝓝 (TotalSpace.mk' F b₀ y₂))) :
+    y₁ = y₂ := by
+  set e := trivializationAt F E b₀
+  have hs : ∀ y : E b₀, TotalSpace.mk' F b₀ y ∈ e.source := fun _ ↦
+    e.mem_source.2 (mem_baseSet_trivializationAt F E b₀)
+  -- Read in `e`, the two limits have the same fibre coordinate, and they lie over `b₀`.
+  have key := tendsto_nhds_unique
+    ((continuous_snd.tendsto _).comp ((e.continuousAt (hs y₁)).tendsto.comp h₁))
+    ((continuous_snd.tendsto _).comp ((e.continuousAt (hs y₂)).tendsto.comp h₂))
+  refine TotalSpace.mk_inj.1 (e.injOn (hs y₁) (hs y₂) (Prod.ext ?_ key))
+  rw [e.coe_coe, e.coe_fst (hs y₁), e.coe_fst (hs y₂)]
+
+end Bundle
 
 open Bundle Filter Topology in
 /-- A map `f` into the base of a fibre bundle that is continuous within `s` at `x₀` takes every
