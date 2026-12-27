@@ -102,7 +102,7 @@ theorem cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalCl
     rw [TopPair.range_ofSubset_map]
     rintro _ ⟨v, rfl⟩ h
     exact hβp ⟨v, h⟩
-  rw [cubePairHomologyClass_def, eqToHom_singularHomologyFunctor_obj_obj_symm_apply,
+  rw [cubePairHomologyClass_def, singularKerHomologyClass_apply,
     show cubePairCycle (j.comp complexUnitSquare) β hβ =
       ⟨_, SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary hβ⟩ from
       Subtype.ext (coe_cubePairCycle _ _ hβ)]

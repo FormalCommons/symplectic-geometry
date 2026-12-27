@@ -45,12 +45,26 @@ map has the spherical class of `w` (`SymplecticGeometry.sphericalClass_spherePin
 pinched map is constant on a circle, it can then be cut along that circle by
 `SymplecticGeometry.sphericalClass_eq_sphereCutOuter_add_sphereCutDisc`.
 
+## Pinching on finitely many annuli
+
+For annuli `ρ₁ i ≤ ‖y - z i‖ ≤ ρ₂ i`, `i ∈ s`, with pairwise disjoint closed balls
+`closedBall (z i) (ρ₂ i)`, on the annulus `i` of which `w` stays `W`-close to `c i`,
+`SymplecticGeometry.spherePinchFinset` pinches all of them at once. It is the case of the general
+construction `TauCeti.IsEquiconnecting.pinchFinset` for the images of the closed annuli and their
+tent functions. Adding an annulus to the family pinches the map once more on it
+(`SymplecticGeometry.spherePinchFinset_insert`), so by induction on `s`
+(`TauCeti.IsEquiconnecting.pinchFinset_homotopic`) the result is homotopic to `w` and has its
+spherical class. It is `c i` on the middle circle of the annulus `i`, which is what
+`SymplecticGeometry.sphericalClass_eq_sphereCutOuterFinset_add_sum` needs.
+
 ## Main definitions
 
 * `SymplecticGeometry.annulusBump z ρ₁ ρ₂`: the tent function of the annulus, as a continuous map
   `OnePoint E → I`.
 * `SymplecticGeometry.spherePinch h w z ρ₁ ρ₂ c hw`: the pinched map.
 * `SymplecticGeometry.spherePinchHomotopy h w z ρ₁ ρ₂ c hw`: the homotopy from `w` to it.
+* `SymplecticGeometry.spherePinchFinset h w z ρ₁ ρ₂ c s hw hd`: the map pinched on the annuli of a
+  finite family.
 
 ## Main results
 
@@ -62,6 +76,10 @@ pinched map is constant on a circle, it can then be cut along that circle by
   `SymplecticGeometry.spherePinch_apply_infty` and
   `SymplecticGeometry.spherePinch_apply_coe_of_mem_sphere` (on the middle circle).
 * `SymplecticGeometry.sphericalClass_spherePinch`: pinching does not change the spherical class.
+* The value lemmas `SymplecticGeometry.spherePinchFinset_apply_coe_of_le_or_le`,
+  `SymplecticGeometry.spherePinchFinset_apply_infty` and
+  `SymplecticGeometry.spherePinchFinset_apply_coe_of_mem_sphere`, and
+  `SymplecticGeometry.sphericalClass_spherePinchFinset`: the same for a finite family of annuli.
 
 ## References
 
@@ -208,6 +226,121 @@ theorem sphericalClass_spherePinch {X : Type} [TopologicalSpace X] {W : Set (X �
     {ρ₁ ρ₂ : ℝ} {c : X} (hw : ∀ y : ℂ, ρ₁ ≤ ‖y - z‖ → ‖y - z‖ ≤ ρ₂ → (w y, c) ∈ W) :
     sphericalClass (spherePinch h w z ρ₁ ρ₂ c hw) = sphericalClass w :=
   sphericalClass_eq_of_homotopic (spherePinch_homotopic h w hw)
+
+/-! ### A finite family of annuli -/
+
+
+section Finset
+
+variable {ι : Type*} {z : ι → E} {ρ₁ ρ₂ : ι → ℝ} {c : ι → X} {s : Finset ι}
+
+omit [ProperSpace E] in
+/-- When the closed balls `closedBall (z i) (ρ₂ i)` are pairwise disjoint, so are the images in
+`OnePoint E` of the closed annuli `ρ₁ i ≤ ‖y - z i‖ ≤ ρ₂ i`. -/
+private theorem pairwiseDisjoint_image_coe_annulus
+    (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) :
+    (s : Set ι).PairwiseDisjoint fun i =>
+      ((↑) : E → OnePoint E) '' {y | ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i} :=
+  fun _ hi _ hj hij => (disjoint_image_iff coe_injective).2 <|
+    (hd hi hj hij).mono (fun _ hy => mem_closedBall_iff_norm.2 hy.2)
+      fun _ hy => mem_closedBall_iff_norm.2 hy.2
+
+/-- The sphere `w` **pinched on finitely many annuli** at once. The annuli
+`ρ₁ i ≤ ‖y - z i‖ ≤ ρ₂ i`, `i ∈ s`, have pairwise disjoint closed balls
+`closedBall (z i) (ρ₂ i)`, and on the annulus `i` the sphere `w` is `W`-close to the point `c i`.
+On the annulus `i` the pinched map is `y ↦ l (w y, c i) (annulusBump (z i) (ρ₁ i) (ρ₂ i) y)`, as
+for `SymplecticGeometry.spherePinch`; off the annuli, and at `∞`, it is `w`. It is the case of
+`TauCeti.IsEquiconnecting.pinchFinset` for the images of the closed annuli and their tent
+functions. -/
+def spherePinchFinset (h : TauCeti.IsEquiconnecting W l) (w : C(OnePoint E, X)) (z : ι → E)
+    (ρ₁ ρ₂ : ι → ℝ) (c : ι → X) (s : Finset ι)
+    (hw : ∀ i ∈ s, ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
+    (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) : C(OnePoint E, X) :=
+  h.pinchFinset w c (fun i => annulusBump (z i) (ρ₁ i) (ρ₂ i))
+    (K := fun i => ((↑) : E → OnePoint E) '' {y | ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i})
+    (fun _ _ => isClosed_image_coe_annulus)
+    (fun _ _ _ => mem_image_coe_annulus_of_annulusBump_ne_zero)
+    (fun i hi _ ⟨y, hy, hyp⟩ => hyp ▸ hw i hi y hy.1 hy.2) (pairwiseDisjoint_image_coe_annulus hd)
+
+variable (hw : ∀ i ∈ s, ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
+  (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i))
+
+/-- On the closed annulus `i ∈ s`, the map pinched on the family follows the connecting path from
+`w y` to `c i` for the time given by the tent function of that annulus. -/
+theorem spherePinchFinset_apply_coe_of_le_of_le {i : ι} (hi : i ∈ s) {y : E}
+    (hy₁ : ρ₁ i ≤ ‖y - z i‖) (hy₂ : ‖y - z i‖ ≤ ρ₂ i) :
+    spherePinchFinset h w z ρ₁ ρ₂ c s hw hd y =
+      l (w y, c i) (annulusBump (z i) (ρ₁ i) (ρ₂ i) y) :=
+  h.pinchFinset_apply_of_mem _ _ _ _ _ _ _ hi (mem_image_of_mem _
+    (show y ∈ {y : E | ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i} from ⟨hy₁, hy₂⟩))
+
+/-- Off the open annuli of the family, the pinched map is `w`. -/
+theorem spherePinchFinset_apply_coe_of_le_or_le {y : E}
+    (hy : ∀ i ∈ s, ‖y - z i‖ ≤ ρ₁ i ∨ ρ₂ i ≤ ‖y - z i‖) :
+    spherePinchFinset h w z ρ₁ ρ₂ c s hw hd y = w y :=
+  h.pinchFinset_apply_of_forall_eq_zero _ _ _ _ _ _ _ fun i hi =>
+    annulusBump_apply_coe_of_le_or_le (hy i hi)
+
+@[simp]
+theorem spherePinchFinset_apply_infty : spherePinchFinset h w z ρ₁ ρ₂ c s hw hd ∞ = w ∞ :=
+  h.pinchFinset_apply_of_forall_eq_zero _ _ _ _ _ _ _ fun _ _ => annulusBump_apply_infty
+
+/-- For `i ∈ s` with `ρ₁ i < ρ₂ i`, the map pinched on the family is `c i` on the middle circle
+`‖y - z i‖ = (ρ₁ i + ρ₂ i) / 2` of the annulus `i`. -/
+theorem spherePinchFinset_apply_coe_of_mem_sphere {i : ι} (hi : i ∈ s) (hρ : ρ₁ i < ρ₂ i)
+    {y : E} (hy : y ∈ sphere (z i) ((ρ₁ i + ρ₂ i) / 2)) :
+    spherePinchFinset h w z ρ₁ ρ₂ c s hw hd y = c i :=
+  h.pinchFinset_apply_of_eq_one _ _ _ _ _ _ _ hi (annulusBump_apply_coe_of_mem_sphere hρ hy)
+
+@[simp]
+theorem spherePinchFinset_empty
+    (hw : ∀ i ∈ (∅ : Finset ι), ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
+    (hd : ((∅ : Finset ι) : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) :
+    spherePinchFinset h w z ρ₁ ρ₂ c ∅ hw hd = w :=
+  h.pinchFinset_empty _ _ _ _ _ _ _
+
+/-- On the closed annulus `j ∉ s`, the map pinched on the annuli `i ∈ s` is `W`-close to `c j`,
+as `w` is, when the closed balls of `insert j s` are pairwise disjoint. -/
+theorem spherePinchFinset_mem_of_insert [DecidableEq ι] {j : ι} (hj : j ∉ s)
+    (hw' : ∀ i ∈ insert j s, ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
+    (hd' : ((insert j s : Finset ι) : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i))
+    (y : E) (hy₁ : ρ₁ j ≤ ‖y - z j‖) (hy₂ : ‖y - z j‖ ≤ ρ₂ j) :
+    (spherePinchFinset h w z ρ₁ ρ₂ c s (fun i hi => hw' i (Finset.mem_insert_of_mem hi))
+      (hd'.subset (Finset.coe_subset.2 (Finset.subset_insert j s))) y, c j) ∈ W :=
+  h.pinchFinset_mem_of_insert w c _ hj (fun _ _ => isClosed_image_coe_annulus)
+    (fun _ _ _ => mem_image_coe_annulus_of_annulusBump_ne_zero)
+    (fun i hi _ ⟨y, hy, hyp⟩ => hyp ▸ hw' i hi y hy.1 hy.2)
+    (pairwiseDisjoint_image_coe_annulus hd') y
+    (mem_image_of_mem _ (show y ∈ {y : E | ρ₁ j ≤ ‖y - z j‖ ∧ ‖y - z j‖ ≤ ρ₂ j} from ⟨hy₁, hy₂⟩))
+
+/-- Adding an annulus `j ∉ s` to the family pinches the map once more, on that annulus. -/
+theorem spherePinchFinset_insert [DecidableEq ι] {j : ι} (hj : j ∉ s)
+    (hw' : ∀ i ∈ insert j s, ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
+    (hd' : ((insert j s : Finset ι) : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) :
+    spherePinchFinset h w z ρ₁ ρ₂ c (insert j s) hw' hd' =
+      spherePinch h
+        (spherePinchFinset h w z ρ₁ ρ₂ c s (fun i hi => hw' i (Finset.mem_insert_of_mem hi))
+          (hd'.subset (Finset.coe_subset.2 (Finset.subset_insert j s))))
+        (z j) (ρ₁ j) (ρ₂ j) (c j) (spherePinchFinset_mem_of_insert h w hj hw' hd') :=
+  h.pinchFinset_insert w c _ hj _ _ _ _
+
+/-- The sphere pinched on finitely many annuli is homotopic to `w`. It is
+`TauCeti.IsEquiconnecting.pinchFinset_homotopic` for the annuli. -/
+theorem spherePinchFinset_homotopic : (spherePinchFinset h w z ρ₁ ρ₂ c s hw hd).Homotopic w :=
+  h.pinchFinset_homotopic _ _ _ _ _ _ _
+
+/-- **Pinching on finitely many annuli does not change the spherical class**: the sphere `w`
+pinched at once on finitely many annuli with pairwise disjoint closed balls, on each of which it
+is `W`-close to a point, has the spherical class of `w`. -/
+theorem sphericalClass_spherePinchFinset {X : Type} [TopologicalSpace X] {W : Set (X × X)}
+    {l : X × X → I → X} (h : TauCeti.IsEquiconnecting W l) (w : C(OnePoint ℂ, X)) {ι : Type*}
+    {z : ι → ℂ} {ρ₁ ρ₂ : ι → ℝ} {c : ι → X} {s : Finset ι}
+    (hw : ∀ i ∈ s, ∀ y : ℂ, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
+    (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) :
+    sphericalClass (spherePinchFinset h w z ρ₁ ρ₂ c s hw hd) = sphericalClass w :=
+  sphericalClass_eq_of_homotopic (spherePinchFinset_homotopic h w hw hd)
+
+end Finset
 
 /-- **A sphere that stays near one point has spherical class `0`.** Let `l` be an equiconnecting
 map of `X` on `W`. If a map `w` from the Riemann sphere and a point `c` have `(w p, c) ∈ W` for
