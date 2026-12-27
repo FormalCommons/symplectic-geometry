@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.Instances.Real
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import TauCeti.Geometry.Manifold.Boundary.OfHomeomorph
+public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 import Mathlib.Algebra.Module.LinearMap.DivisionRing
 import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
@@ -18,7 +19,6 @@ import SymplecticGeometry.Geometry.Manifold.ModelTransport.Homeomorph
 import SymplecticGeometry.Topology.Constructions.ULift
 import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
-import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Topology.Constructions.Basic
 import TauCeti.Topology.Homeomorph.ULift
@@ -50,6 +50,9 @@ Ceti's general construction `ModelWithCorners.boundaryChartedSpaceOfHomeomorph`,
 Ceti's `TauCeti.halfSpaceBoundaryChartedSpace` applies it to `TauCeti.modelWithCornersHalfSpace`;
 the structure and its chart lemmas adapt that definition and its lemmas
 `TauCeti.halfSpaceBoundaryChartedSpace_atlas` and `TauCeti.halfSpaceBoundaryChartedSpace_chartAt_*`.
+The inclusion of the hyperplane `ker f` into the half-space is
+`ContinuousLinearMap.kerToHalfSpace`, and the projection `projKerAlong` is a left inverse of it
+(`ContinuousLinearMap.leftInverse_projKerAlong_kerToHalfSpace`).
 
 The construction follows Tau Ceti's `TauCeti.modelWithCornersHalfSpace`, the half-space of
 `E × ℝ` cut out by the last coordinate, which is the case `f = ContinuousLinearMap.snd`; the
@@ -213,6 +216,38 @@ theorem mem_boundary_halfSpaceModelWithCorners_iff_of_mem_source [FiniteDimensio
     x ∈ (f.halfSpaceModelWithCorners hf).boundary M ↔ f (e x) = 0 :=
   (ModelWithCorners.mem_boundary_iff_mem_frontier_range_of_finiteDimensional hx).trans
     (f.halfSpaceModelWithCorners_mem_frontier_range_iff hf _)
+
+section Ker
+
+variable {f}
+
+/-- The inclusion of the hyperplane `ker f` into the half-space `{x | 0 ≤ f x}`. -/
+def kerToHalfSpace (x : LinearMap.ker (f : E →ₗ[ℝ] ℝ)) : {x : E | 0 ≤ f x} :=
+  ⟨x, (LinearMap.mem_ker.1 x.property).ge⟩
+
+@[simp]
+theorem coe_kerToHalfSpace (x : LinearMap.ker (f : E →ₗ[ℝ] ℝ)) :
+    (kerToHalfSpace x : E) = x := (rfl)
+
+@[fun_prop]
+theorem continuous_kerToHalfSpace :
+    Continuous (kerToHalfSpace : LinearMap.ker (f : E →ₗ[ℝ] ℝ) → {x : E | 0 ≤ f x}) :=
+  continuous_subtypeVal.subtype_mk _
+
+/-- The projection `projKerAlong` onto `ker f` along a vector `v` with `f v ≠ 0`, restricted to
+the half-space, is a left inverse of the inclusion of `ker f` into the half-space. -/
+theorem leftInverse_projKerAlong_kerToHalfSpace {v : E} (hv : f v ≠ 0) :
+    Function.LeftInverse (fun x : {x : E | 0 ≤ f x} ↦ f.projKerAlong v hv x) kerToHalfSpace :=
+  fun x ↦ by simp only [coe_kerToHalfSpace, projKerAlong_apply_idem]
+
+/-- A point of the half-space at which `f` vanishes is the inclusion of its projection onto
+`ker f` along a vector `v` with `f v ≠ 0`. -/
+theorem kerToHalfSpace_projKerAlong {v : E} (hv : f v ≠ 0) {x : {x : E | 0 ≤ f x}}
+    (hx : f x = 0) : kerToHalfSpace (f.projKerAlong v hv x) = x :=
+  Subtype.ext <| by
+    rw [coe_kerToHalfSpace, coe_projKerAlong_apply, hx, zero_div, zero_smul, sub_zero]
+
+end Ker
 
 section Boundary
 
