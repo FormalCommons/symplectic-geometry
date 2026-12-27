@@ -288,9 +288,7 @@ theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
   obtain ⟨η₀, hη₀, hbox⟩ := exists_boxEstimates_of_approximatesLinearOn_prodMap
     (Eₛ := B.stable) (Eᵤ := B.unstable) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := B.exists_approximatesLinearOn_prodMap hc.mem_criticalPoints η₀ hη₀
-  have : Nontrivial B.unstable := Submodule.nontrivial_iff_ne_bot.2
-    (hc.ne_bot_of_eq_map_ker_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα hs
-      hu hind B.unstable_def)
+  have := B.nontrivial_unstable hc hind
   refine ⟨r₁, hr₁, fun r hr Φ hΦ hΦs hΦu ↦ ⟨fun s hs₁ ↦ ?_⟩⟩
   obtain ⟨Sₜ, Tₜ, hSₜ, -, -, hTₜ, happ'⟩ := happ s ⟨by linarith [hs₁.1], hs₁.2⟩
   -- `exp (s • A)` contracts `B.stable`, and `exp (-(s • A))` contracts `B.unstable`.
@@ -339,9 +337,7 @@ theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
   obtain ⟨η₀, hη₀, hbox⟩ := exists_boxEstimates_swap_of_approximatesLinearOn_prodMap
     (Eₛ := B.stable) (Eᵤ := B.unstable) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := B.exists_approximatesLinearOn_prodMap hc.mem_criticalPoints η₀ hη₀
-  have : Nontrivial B.stable := Submodule.nontrivial_iff_ne_bot.2
-    (hc.ne_bot_of_eq_map_range_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα
-      hs hu hind B.stable_def)
+  have := B.nontrivial_stable hc hind
   refine ⟨r₁, hr₁, fun r hr Φ hΦ hΦs hΦu ↦ ⟨fun s hs₁ ↦ ?_⟩⟩
   obtain ⟨Sₜ, Tₜ, -, hSₜ, hTₜ, -, happ'⟩ := happ (-s) ⟨by linarith [hs₁.2], by linarith [hs₁.1]⟩
   -- `exp (-(s • A))` contracts `B.unstable`, and `exp (s • A)` contracts `B.stable`.
