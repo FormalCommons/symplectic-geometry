@@ -31,11 +31,15 @@ For a cell `X` and a face `σ` of its triangulating complex, the face of `X.cyli
   composite for `σ`.
 
 Each follows from the corresponding statement for `cylinderFaceAtOneIso`
-(`SymplecticGeometry.PLCell.cylinderFaceAtOneIso_face_comp_stdSimplexFaceIso`,
+(`SymplecticGeometry.PLCell.card_coe_cylinderFaceAtOneIso_idxIso_apply`,
+`SymplecticGeometry.PLCell.cylinderFaceAtOneIso_face_comp_stdSimplexFaceIso`,
 `SymplecticGeometry.PLCell.faceFaceIso_comp_cylinderFaceAtOneIso`,
 `SymplecticGeometry.PLCell.Iso.cylinder_face_atOne_comp_cylinderFaceAtOneIso`) and the
-uniqueness of increasing enumerations (`SymplecticGeometry.PLCell.stdSimplexEnum_unique`,
-`SymplecticGeometry.PLCell.stdSimplexCongr_comp_stdSimplexIsoSimplex`). They are what the end
+corresponding property of `stdSimplexIsoSimplex`
+(`SymplecticGeometry.PLCell.card_coe_stdSimplexIsoSimplex_idxIso_apply`,
+`SymplecticGeometry.PLCell.stdSimplexIsoSimplex_face_comp_simplexFaceIso`,
+`SymplecticGeometry.PLCell.stdSimplexCongr_comp_stdSimplexIsoSimplex`), with
+`SymplecticGeometry.PLCell.Iso.face_comp` for the faces of the composite. They are what the end
 `X × {1}` of the cylinder needs to be glued from standard simplices, as in Pardon's description of
 the faces of `X × [0, 1]` [Pardon2016, §8.7].
 
@@ -98,30 +102,19 @@ theorem cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_face_comp_simplexFaceIso
       X.cylinder.faceFaceIso (atOne σ : X.CylinderIdx) t ≫
         eqToHom (congrArg X.cylinder.face ht) ≫ cylinderFaceAtOneIso τ ≫
         stdSimplexIsoSimplex h' := by
-  set U := (cylinderFaceAtOneIso σ ≫ stdSimplexIsoSimplex h).idxIso t with hU
-  have hc : U.val.card - 1 + 1 = m + 1 := by
-    rw [card_coe_cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_idxIso_apply h ht,
-      ← Fintype.card_coe, h', Nat.add_sub_cancel]
-  -- The vertices of `U`, read in `X`, lie in `τ`.
-  have hmem (v : ULift.{u} (Fin (n + 1))) (hv : v ∈ U.val) :
-      (stdSimplexEnum h v).val ∈ τ.val := by
-    rw [hU, comp_idxIso, OrderIso.trans_apply, coe_stdSimplexIsoSimplex_idxIso_apply] at hv
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hv
-    simpa using (mem_coe_cylinderFaceAtOneIso_idxIso_apply_iff ht).mp ha
-  -- So `j ↦ stdSimplexEnum h (simplexEnum U j)`, read in `τ`, is the increasing enumeration
-  -- of `τ`.
-  have he := stdSimplexEnum_unique h'
-    (f := fun j => ⟨(stdSimplexEnum h (simplexEnum U ⟨Fin.cast hc.symm j.down⟩)).val,
-      hmem _ (simplexEnum_mem U _)⟩)
-    fun _ _ hij => Subtype.coe_lt_coe.mp ((stdSimplexEnum h).strictMono ((simplexEnum U).strictMono
-      (ULift.up_lt.mpr (Fin.cast_strictMono hc.symm hij))))
-  refine ConcreteCategory.hom_ext _ _ fun x => ?_
-  refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
-  rw [comp_apply, comp_apply, weights_eqToHom_simplex_apply (Nat.succ_injective hc),
-    weights_simplexFaceIso_apply, Iso.face_apply_coe, comp_apply,
-    weights_stdSimplexIsoSimplex_apply, weights_cylinderFaceAtOneIso_apply, comp_apply,
-    comp_apply, comp_apply, weights_stdSimplexIsoSimplex_apply, weights_cylinderFaceAtOneIso_apply,
-    eqToHom_face_apply_coe ht, faceFaceIso_apply_coe, ← he]
+  set V := (cylinderFaceAtOneIso σ).idxIso t
+  have hV : V.val.card - 1 = m := by
+    rw [card_coe_cylinderFaceAtOneIso_idxIso_apply ht, ← Fintype.card_coe, h', Nat.add_sub_cancel]
+  have key := stdSimplexIsoSimplex_face_comp_simplexFaceIso h V =≫ eqToHom (congrArg simplex hV)
+  simp only [Category.assoc, eqToHom_trans] at key
+  rw [Iso.face_comp, Category.assoc, Category.assoc,
+    ← eqToHom_naturality_assoc (simplexFaceIso n) (by rw [comp_idxIso, OrderIso.trans_apply]),
+    eqToHom_trans, key,
+    stdSimplexIsoSimplex_comp_eqToHom _ hV (by rw [stdSimplex_idx_card_eq, hV]),
+    ← stdSimplexCongr_comp_stdSimplexIsoSimplex _ ?_ _ h',
+    reassoc_of% (cylinderFaceAtOneIso_face_comp_stdSimplexFaceIso t ht)]
+  -- The bijection of the vertices of `V` with those of `τ` is the identity on `X`'s vertices.
+  exact fun _ _ hab => hab
 
 /-- The end `1` of the face of the cylinder at `s × Δ¹`, read as standard simplices: for a face
 `σ` of the subcomplex of `s`, `faceFaceIso` of `X.cylinder` at `σ × {1}`, followed by
