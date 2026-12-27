@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
 public import SymplecticGeometry.Topology.Piecewise
-import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.DoubleDisc
+import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.DoubleDisc.Basic
 import SymplecticGeometry.Data.Set.Pairwise.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.Affine
 import SymplecticGeometry.Topology.Compactification.OnePoint.AnnulusCollapse

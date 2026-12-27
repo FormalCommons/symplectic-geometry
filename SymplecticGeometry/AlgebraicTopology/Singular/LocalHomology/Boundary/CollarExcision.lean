@@ -37,6 +37,8 @@ Both composites `(D, D ∖ L) ⟶ (Kᶜ ∪ B, Kᶜ)` agree, so the claim follow
 ## Main results
 
 * `TauCeti.IsCollar.isCompact_image_segments`: `K` is compact when `L` is.
+* `TauCeti.IsCollar.image_segments_mem_nhds`: `K` is a neighbourhood of each point of `D` of
+  which `L` is a neighbourhood in `D`.
 * `TauCeti.IsCollar.isIso_singularHomologyMap_ofSubsetInnerPairMap_compl_image_segments`: the
   inclusion `(B, B ∖ K) ⟶ (Kᶜ ∪ B, Kᶜ)` induces isomorphisms on singular homology.
 
@@ -75,6 +77,16 @@ lemma coe_mem_image_segments_iff (m : D) : (m : X) ∈ c '' segments L ↔ m ∈
 /-- The image `c (L × [0, 1 / 2])` is compact when `L` is. -/
 lemma isCompact_image_segments (hL : IsCompact L) : IsCompact (c '' segments L) :=
   (isCompact_segments hL).image hc.isOpenEmbedding.continuous
+
+/-- The image `c (L × [0, 1 / 2])` is a neighbourhood of a point `m` of `D` in `X` when `L` is a
+neighbourhood of `m` in `D`. -/
+lemma image_segments_mem_nhds {m : D} (hL : L ∈ 𝓝 m) : c '' segments L ∈ 𝓝 (m : X) := by
+  rw [← hc.apply_zero m]
+  -- `c (L × [0, 1 / 2))` is open, contains `c (m, 0)` and lies in `c (L × [0, 1 / 2])`.
+  refine Filter.mem_of_superset (hc.isOpenEmbedding.isOpenMap.image_mem_nhds
+    (prod_mem_nhds hL ((isOpen_lt continuous_subtypeVal
+      (continuous_const (y := (1 / 2 : ℝ)))).mem_nhds (by norm_num)))) ?_
+  exact image_mono fun q hq ↦ (CollarModel.mem_segments_iff _).2 ⟨hq.1, le_of_lt hq.2⟩
 
 include hcB
 
