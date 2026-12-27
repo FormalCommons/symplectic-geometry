@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphe
 public import TauCeti.Analysis.SpecialFunctions.BarTent
 public import TauCeti.Topology.Homotopy.LocallyEquiconnected.Basic
 import Mathlib.Topology.MetricSpace.ProperSpace
+import SymplecticGeometry.Data.Set.Pairwise.Basic
 import SymplecticGeometry.Topology.Homotopy.Equiconnecting
 
 /-!
@@ -248,17 +249,6 @@ section Finset
 
 variable {ι : Type*} {z : ι → E} {ρ₁ ρ₂ : ι → ℝ} {c : ι → X} {s : Finset ι}
 
-omit [ProperSpace E] in
-/-- When the closed balls `closedBall (z i) (ρ₂ i)` are pairwise disjoint, so are the images in
-`OnePoint E` of the closed annuli `ρ₁ i ≤ ‖y - z i‖ ≤ ρ₂ i`. -/
-private theorem pairwiseDisjoint_image_coe_annulus
-    (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) :
-    (s : Set ι).PairwiseDisjoint fun i =>
-      ((↑) : E → OnePoint E) '' {y | ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i} :=
-  fun _ hi _ hj hij => (disjoint_image_iff coe_injective).2 <|
-    (hd hi hj hij).mono (fun _ hy => mem_closedBall_iff_norm.2 hy.2)
-      fun _ hy => mem_closedBall_iff_norm.2 hy.2
-
 /-- The sphere `w` **pinched on finitely many annuli** at once. The annuli
 `ρ₁ i ≤ ‖y - z i‖ ≤ ρ₂ i`, `i ∈ s`, have pairwise disjoint closed balls
 `closedBall (z i) (ρ₂ i)`, and on the annulus `i` the sphere `w` is `W`-close to the point `c i`.
@@ -274,7 +264,8 @@ def spherePinchFinset (h : TauCeti.IsEquiconnecting W l) (w : C(OnePoint E, X)) 
     (K := fun i => ((↑) : E → OnePoint E) '' {y | ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i})
     (fun _ _ => isClosed_image_coe_annulus)
     (fun _ _ _ => mem_image_coe_annulus_of_annulusBump_ne_zero)
-    (fun i hi _ ⟨y, hy, hyp⟩ => hyp ▸ hw i hi y hy.1 hy.2) (pairwiseDisjoint_image_coe_annulus hd)
+    (fun i hi _ ⟨y, hy, hyp⟩ => hyp ▸ hw i hi y hy.1 hy.2) (hd.image_of_subset_of_injective
+      (fun _ _ _ hy => mem_closedBall_iff_norm.2 hy.2) coe_injective)
 
 variable (hw : ∀ i ∈ s, ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
   (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i))
@@ -324,7 +315,8 @@ theorem spherePinchFinset_mem_of_insert [DecidableEq ι] {j : ι} (hj : j ∉ s)
   h.pinchFinset_mem_of_insert w c _ hj (fun _ _ => isClosed_image_coe_annulus)
     (fun _ _ _ => mem_image_coe_annulus_of_annulusBump_ne_zero)
     (fun i hi _ ⟨y, hy, hyp⟩ => hyp ▸ hw' i hi y hy.1 hy.2)
-    (pairwiseDisjoint_image_coe_annulus hd') y
+    (hd'.image_of_subset_of_injective
+      (fun _ _ _ hy => mem_closedBall_iff_norm.2 hy.2) coe_injective) y
     (mem_image_of_mem _ (show y ∈ {y : E | ρ₁ j ≤ ‖y - z j‖ ∧ ‖y - z j‖ ≤ ρ₂ j} from ⟨hy₁, hy₂⟩))
 
 /-- Adding an annulus `j ∉ s` to the family pinches the map once more, on that annulus. -/
