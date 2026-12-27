@@ -78,7 +78,9 @@ these drops add up to `1` in every coordinate.
   `Floer.SimplexFlowLine.sum_integral_abs_deriv_apply_eq_one`: over a chain of flow lines that
   starts at the vertex `n` and ends at the vertex `0`, these integrals add up to `1`.
 * `Floer.SimplexFlowLine.card_filter_apply_mem_Ioo`: the coordinates of a point of a line in
-  `(0, 1)` number the difference of its start and end vertices; they take that many distinct
+  `(0, 1)` number the difference of its start and end vertices, so that they number `n` in all
+  over a chain of flow lines from the vertex `n` to the vertex `0`
+  (`Floer.SimplexFlowLine.sum_card_filter_apply_mem_Ioo`); they take that many distinct
   values exactly when no two of them are equal
   (`Floer.SimplexFlowLine.card_image_filter_apply_mem_Ioo_eq_iff`), which fails on the line
   through the point with all coordinates `1 / 2`
@@ -980,6 +982,32 @@ theorem card_filter_apply_mem_Ioo (ℓ : SimplexFlowLine n) (s : ℝ) :
     · simp [h]
   rw [val_startVertex ℓ s, val_endVertex ℓ s]
   omega
+
+/-- If a chain of flow lines starts at the vertex `n` and ends at the vertex `0`, each line starting
+where the one before ends, then the coordinates strictly between `0` and `1` of a point of each
+line number `n` in all. -/
+theorem sum_card_filter_apply_mem_Ioo {k : ℕ} (ℓ : Fin (k + 1) → SimplexFlowLine n)
+    (h₀ : (ℓ 0).startVertex = Fin.last n)
+    (hsucc : ∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex)
+    (hlast : (ℓ (Fin.last k)).endVertex = 0) (s : Fin (k + 1) → ℝ) :
+    ∑ i, #{j | ℓ i (s i) j ∈ Ioo (0 : ℝ) 1} = n := by
+  suffices h : ∀ {k : ℕ} (ℓ : Fin (k + 1) → SimplexFlowLine n) (s : Fin (k + 1) → ℝ),
+      (∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex) →
+      (ℓ (Fin.last k)).endVertex = 0 →
+      ∑ i, #{j | ℓ i (s i) j ∈ Ioo (0 : ℝ) 1} = ((ℓ 0).startVertex : ℕ) by
+    rw [h ℓ s hsucc hlast, h₀, Fin.val_last]
+  intro k
+  induction k with
+  | zero =>
+    intro ℓ s _ hlast
+    rw [Fin.sum_univ_one, card_filter_apply_mem_Ioo, ← Fin.last_zero, hlast, Fin.val_zero,
+      Nat.sub_zero]
+  | succ k ih =>
+    intro ℓ s hsucc hlast
+    have h := ih (fun i ↦ ℓ i.succ) (fun i ↦ s i.succ) (fun i ↦ hsucc i.succ) hlast
+    have hle := Fin.le_iff_val_le_val.1 (ℓ 0).endVertex_le_startVertex
+    rw [Fin.sum_univ_succ, h, card_filter_apply_mem_Ioo, hsucc 0, Fin.castSucc_zero]
+    omega
 
 /-- A point of a flow line takes at most as many distinct values strictly between `0` and `1` as
 the difference of the start and end vertices of the line. -/
