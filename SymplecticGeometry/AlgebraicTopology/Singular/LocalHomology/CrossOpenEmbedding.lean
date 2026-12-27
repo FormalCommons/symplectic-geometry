@@ -250,7 +250,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_ofSubsetMap_id [T1
           (subset_compl_singleton_iff.2 (show x ∉ Pᶜ from fun hx' ↦ hx' hx))) R p ⊗ₘ
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of Y))
           (subset_compl_singleton_iff.2
-            (show y ∉ Qᶜ ∪ B from fun hy' ↦ hy'.elim (· hy) hyB))) S q) ≫
+            (notMem_compl_union (t := B) hy hyB))) S q) ≫
         TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ R S p q n h ≫
         TopPair.singularHomologyMap (TopPair.prodComplSingletonIso x y).hom (R ⊗ S) n ≫
         (localHomologyIsoOfIsOpenEmbedding (R ⊗ S) hW.isOpenEmbedding_subtypeVal
@@ -273,7 +273,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_ofSubsetMap_id [T1
   -- The restrictions at `x` and `y`, moved past the cross product by its naturality.
   have hn := TopCat.singularHomologyCrossRelPair_naturality (TopCat.of X) (TopCat.of Y) Pᶜ
     (Qᶜ ∪ B) R S p q n h (𝟙 _) (subset_compl_singleton_iff.2 (show x ∉ Pᶜ from fun hx' ↦ hx' hx))
-    (𝟙 _) (subset_compl_singleton_iff.2 (show y ∉ Qᶜ ∪ B from fun hy' ↦ hy'.elim (· hy) hyB))
+    (𝟙 _) (subset_compl_singleton_iff.2 (notMem_compl_union (t := B) hy hyB))
   rw [singularHomologyCrossComplUnionOfIsOpenEmbedding_def, reassoc_of% hn]
   simp only [Category.assoc]
   rw [h₂, reassoc_of% h₁, ← TopPair.singularHomologyMap_comp_assoc,
