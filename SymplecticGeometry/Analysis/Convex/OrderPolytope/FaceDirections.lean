@@ -10,8 +10,12 @@ public import Mathlib.Data.Finset.Image
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Pi
+public import TauCeti.Combinatorics.PosetPolytope.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.Topology.Algebra.Ring.Real
+import Mathlib.Topology.Order.OrderClosed
+import SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic
 
 /-!
 # The directions of the face of the order polytope through a point
@@ -25,6 +29,12 @@ polytope that contains `p`: a curve in the polytope through `p` has its velocity
 For other orders this can fail: the face ties two coordinates of equal value only when a chain
 of coordinates with that value, each comparable to the next, joins them, while `faceDirections p`
 ties any two with equal values. For an antichain and `p` constant in `(0, 1)`, the face is larger.
+
+Conversely, for `p` in the order polytope of any finite preorder, each `c ∈ faceDirections p` is
+the direction of a short segment through `p` inside the polytope: for `|t|` small, `p + t • c`
+stays in the polytope and has `0` and `1` on the same coordinates as `p`, since the finitely many
+strict inequalities among the coordinates of `p`, and between them and `0` and `1`, survive a
+small perturbation, while the equalities are kept by the definition of `faceDirections p`.
 
 If every coordinate of `p` lies in `[0, 1]`, such a vector is determined by its values on the
 coordinates of `p` in `(0, 1)`, one value for each distinct value of `p` there, and these values
@@ -42,6 +52,9 @@ can be chosen freely. So the space has a basis indexed by the distinct values of
 
 * `SymplecticGeometry.finrank_faceDirections`: its dimension is the number of distinct values of
   `p` in `(0, 1)`.
+* `SymplecticGeometry.exists_pos_add_smul_mem_orderPolytope`: for `p` in the order polytope and
+  `c ∈ faceDirections p`, the points `p + t • c` with `|t|` small lie in the polytope and keep the
+  coordinates of `p` that are `0` or `1`, and no others.
 -/
 
 public section
@@ -65,6 +78,57 @@ def faceDirections (p : ι → ℝ) : Submodule ℝ (ι → ℝ) where
 theorem mem_faceDirections_iff {p v : ι → ℝ} :
     v ∈ faceDirections p ↔ (∀ k, p k = 0 ∨ p k = 1 → v k = 0) ∧ ∀ j k, p j = p k → v j = v k :=
   Iff.rfl
+
+open Filter Topology TauCeti in
+/-- **Short segments along a face direction stay in the face.** Let `p` be a point of the order
+polytope of a finite preorder `ι` and `c ∈ faceDirections p`. Then for every `t` small enough,
+`p + t • c` lies in the order polytope, and its coordinates that are `0`, or `1`, are exactly
+those of `p`. -/
+theorem exists_pos_add_smul_mem_orderPolytope [Preorder ι] [Finite ι] {p c : ι → ℝ}
+    (hp : p ∈ orderPolytope ι) (hc : c ∈ faceDirections p) :
+    ∃ ε > 0, ∀ t : ℝ, |t| < ε → p + t • c ∈ orderPolytope ι ∧
+      ∀ k, (p k + t * c k = 0 ↔ p k = 0) ∧ (p k + t * c k = 1 ↔ p k = 1) := by
+  have hcont : ∀ k, Continuous fun t : ℝ ↦ p k + t * c k := fun k ↦ by fun_prop
+  -- The finitely many strict inequalities that `p` satisfies hold near `t = 0`.
+  have hev : ∀ᶠ t in 𝓝 (0 : ℝ), (∀ k, p k ∈ Set.Ioo 0 1 → p k + t * c k ∈ Set.Ioo 0 1) ∧
+      ∀ j k, p j < p k → p j + t * c j < p k + t * c k := by
+    refine (eventually_all.2 fun k ↦ ?_).and
+      (eventually_all.2 fun j ↦ eventually_all.2 fun k ↦ ?_)
+    · by_cases hk : p k ∈ Set.Ioo 0 1
+      · filter_upwards [continuous_const.continuousAt.eventually_lt (hcont k).continuousAt
+          (by simpa using hk.1), (hcont k).continuousAt.eventually_lt
+          continuous_const.continuousAt (by simpa using hk.2)] with t h0 h1 _ using ⟨h0, h1⟩
+      · exact Eventually.of_forall fun _ h ↦ absurd h hk
+    · by_cases hjk : p j < p k
+      · filter_upwards [(hcont j).continuousAt.eventually_lt (hcont k).continuousAt
+          (by simpa using hjk)] with t h _ using h
+      · exact Eventually.of_forall fun _ h ↦ absurd h hjk
+  obtain ⟨ε, hε, h⟩ := Metric.eventually_nhds_iff.1 hev
+  refine ⟨ε, hε, fun t ht ↦ ?_⟩
+  obtain ⟨hIoo, hlt⟩ := h (by rwa [Real.dist_eq, sub_zero])
+  -- Each coordinate is either kept, where `p` is `0` or `1`, or stays in `(0, 1)`.
+  have hcoord : ∀ k, p k + t * c k = p k ∨
+      p k ∈ Set.Ioo 0 1 ∧ p k + t * c k ∈ Set.Ioo 0 1 := fun k ↦ by
+    by_cases hk : p k = 0 ∨ p k = 1
+    · exact .inl (by rw [hc.1 k hk, mul_zero, add_zero])
+    · have hk' : p k ∈ Set.Ioo 0 1 := ⟨(apply_mem_Icc_of_mem_orderPolytope hp k).1.lt_of_ne'
+        fun h ↦ hk (.inl h), (apply_mem_Icc_of_mem_orderPolytope hp k).2.lt_of_ne
+        fun h ↦ hk (.inr h)⟩
+      exact .inr ⟨hk', hIoo k hk'⟩
+  refine ⟨mem_orderPolytope.2 ⟨fun k ↦ ?_, fun j k hjk ↦ ?_⟩, fun k ↦ ?_⟩
+  · rw [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    rcases hcoord k with he | ⟨-, he⟩
+    · rw [he]
+      exact apply_mem_Icc_of_mem_orderPolytope hp k
+    · exact Set.Ioo_subset_Icc_self he
+  · rw [Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
+    rcases (monotone_of_mem_orderPolytope hp hjk).eq_or_lt with he | he
+    · rw [he, hc.2 j k he]
+    · exact (hlt j k he).le
+  · rcases hcoord k with he | ⟨hk, he⟩
+    · rw [he]
+      exact ⟨Iff.rfl, Iff.rfl⟩
+    · exact ⟨iff_of_false he.1.ne' hk.1.ne', iff_of_false he.2.ne hk.2.ne⟩
 
 variable [Fintype ι] {p : ι → ℝ}
 
