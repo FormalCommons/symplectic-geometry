@@ -26,9 +26,10 @@ The radial map `SymplecticGeometry.annulusCollapseMap z a r b`,
 `x ↦ z + (ρ ‖x - z‖ / ‖x - z‖) • (x - z)`, moves each point along its ray from `z` so that its
 distance to `z` becomes `ρ ‖x - z‖`. It collapses the closed annulus `a ≤ ‖x - z‖ ≤ b` onto the
 sphere `sphere z r`, which it fixes pointwise, maps the ball `ball z a` into `ball z r` by a
-homothety, and maps the complement of `closedBall z b` outside `closedBall z r`. It stays at
-distance at most `r + b` from the identity, so on a proper space it is a proper map and extends,
-by fixing `∞`, to a continuous self-map `SymplecticGeometry.onePointAnnulusCollapse` of
+homothety, maps the complement of `closedBall z b` outside `closedBall z r`, and maps
+`closedBall z b` into `closedBall z r` and the complement of `ball z a` outside `ball z r`. It
+stays at distance at most `r + b` from the identity, so on a proper space it is a proper map and
+extends, by fixing `∞`, to a continuous self-map `SymplecticGeometry.onePointAnnulusCollapse` of
 `OnePoint E`. The straight-line homotopy to the identity also stays at bounded distance from the
 identity, so it extends as well (`OnePoint.homotopicRel_of_isProperMap`), and the extension is
 homotopic to the identity relative to `{∞}`
@@ -232,6 +233,24 @@ theorem mapsTo_annulusCollapseMap_compl_closedBall (ha : 0 < a) (hr : 0 ≤ r) (
     annulusCollapseRadius_of_ge ha hr hab hx.le]
   linarith
 
+/-- The radial map sends the closed ball `closedBall z b` into the closed ball `closedBall z r`. -/
+theorem mapsTo_annulusCollapseMap_closedBall (ha : 0 < a) (hr : 0 ≤ r) (hab : a ≤ b) :
+    MapsTo (annulusCollapseMap z a r b) (closedBall z b) (closedBall z r) := fun x hx ↦ by
+  rw [mem_closedBall_iff_norm] at hx ⊢
+  rw [norm_annulusCollapseMap_sub z ha.le hr (ha.le.trans hab)]
+  calc annulusCollapseRadius a r b ‖x - z‖ ≤ annulusCollapseRadius a r b b :=
+        monotone_annulusCollapseRadius ha.le hr hx
+    _ = r := annulusCollapseRadius_of_mem_Icc ha hr ⟨hab, le_rfl⟩
+
+/-- The radial map sends the complement of `ball z a` into the complement of `ball z r`. -/
+theorem mapsTo_annulusCollapseMap_compl_ball (ha : 0 < a) (hr : 0 ≤ r) (hab : a ≤ b) :
+    MapsTo (annulusCollapseMap z a r b) (ball z a)ᶜ (ball z r)ᶜ := fun x hx ↦ by
+  simp only [mem_compl_iff, mem_ball_iff_norm, not_lt] at hx ⊢
+  rw [norm_annulusCollapseMap_sub z ha.le hr (ha.le.trans hab)]
+  calc r = annulusCollapseRadius a r b a :=
+        (annulusCollapseRadius_of_mem_Icc ha hr ⟨le_rfl, hab⟩).symm
+    _ ≤ annulusCollapseRadius a r b ‖x - z‖ := monotone_annulusCollapseRadius ha.le hr hx
+
 /-! ### The extension to the one-point compactification -/
 
 variable [ProperSpace E]
@@ -257,6 +276,26 @@ theorem onePointAnnulusCollapse_coe (x : E) :
 @[simp]
 theorem onePointAnnulusCollapse_infty : onePointAnnulusCollapse z ha hr hb ∞ = ∞ := by
   simp [coe_onePointAnnulusCollapse]
+
+/-- The collapse sends the closed ball `closedBall z b` of `E` into the closed ball
+`closedBall z r`. -/
+theorem mapsTo_onePointAnnulusCollapse_image_closedBall (ha' : 0 < a) (hab : a ≤ b) :
+    MapsTo (onePointAnnulusCollapse z ha hr hb) ((↑) '' closedBall z b)
+      ((↑) '' closedBall z r) := by
+  rintro _ ⟨x, hx, rfl⟩
+  rw [onePointAnnulusCollapse_coe]
+  exact mem_image_of_mem _ (mapsTo_annulusCollapseMap_closedBall z ha' hr hab hx)
+
+/-- The collapse sends the complement of the ball `ball z a` of `E`, `∞` included, into the
+complement of the ball `ball z r`. -/
+theorem mapsTo_onePointAnnulusCollapse_compl_image_ball (ha' : 0 < a) (hab : a ≤ b) :
+    MapsTo (onePointAnnulusCollapse z ha hr hb) ((↑) '' ball z a)ᶜ ((↑) '' ball z r)ᶜ := by
+  intro q hq
+  induction q with
+  | infty => simp
+  | coe x =>
+    rw [onePointAnnulusCollapse_coe, mem_compl_iff, coe_injective.mem_set_image]
+    exact mapsTo_annulusCollapseMap_compl_ball z ha' hr hab fun hx ↦ hq (mem_image_of_mem _ hx)
 
 /-- The collapse of an annulus onto a circle in `OnePoint E` is homotopic to the identity,
 relative to `{∞}`, through the straight-line homotopy on `E`. -/
