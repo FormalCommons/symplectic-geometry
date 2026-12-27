@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Collar.Glue
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.GlueStep
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
 import SymplecticGeometry.Topology.PL.Triangulation.Realizes
 
 /-!
@@ -43,11 +43,12 @@ extension is chain-stratified, since its boundary subcomplex is full and its res
 boundary is chain-stratified like `B` (`StratifiedPLTriangulation.IsChainStratified.of_vertexEquiv`,
 in the namespace `SymplecticGeometry.OrderedTriangulation` and in
 `Topology/PL/Triangulation/Stratified.lean`), and its face at each stratum `s < ⊤` is
-identified with `T s` by an equivalence of vertices that realizes the identity of points
-(`SymplecticGeometry.PLCell.IsCollared.exists_isChainStratified_realizes_face`). The coordinates
-of a point of the face in `T s` and in the face of `Q`, pushed into `B` along the equivalence of
-the restriction property and along the order isomorphism of the extension, agree, so
-`SymplecticGeometry.OrderedTriangulation.exists_realizes_of_mapDomain_eq` (in
+identified with `T s`: the isomorphism that is the identity of points is realized by an
+equivalence of vertices
+(`SymplecticGeometry.PLCell.IsCollared.exists_isChainStratified_isVertexRealized_face`). The
+coordinates of a point of the face in `T s` and in the face of `Q`, pushed into `B` along the
+equivalence of the restriction property and along the order isomorphism of the extension, agree,
+so `SymplecticGeometry.OrderedTriangulation.exists_realizes_of_mapDomain_eq` (in
 `Topology/PL/Triangulation/Realizes.lean`) gives an injective map of vertices that realizes the
 identity; that it is onto follows from `SymplecticGeometry.PLCell.Iso.vertexMap_surjective`.
 
@@ -55,8 +56,8 @@ identity; that it is onto follows from `SymplecticGeometry.PLCell.Iso.vertexMap_
 
 * `SymplecticGeometry.PLCell.IsCollared.exists_triangulation_extending`: a PL triangulation of the
   boundary of a collared cell extends over the cell, with a full boundary subcomplex.
-* `SymplecticGeometry.PLCell.IsCollared.exists_isChainStratified_realizes_face`: a collared cell
-  has a chain-stratified PL triangulation whose faces at the proper strata are identified, by
+* `SymplecticGeometry.PLCell.IsCollared.exists_isChainStratified_isVertexRealized_face`: a collared
+  cell has a chain-stratified PL triangulation whose faces at the proper strata are identified, by
   equivalences of vertices, with given triangulations of the faces to which a chain-stratified
   triangulation of the boundary restricts.
 
@@ -147,18 +148,18 @@ of its proper faces.** Let `X` be a collared cell, `T t` a PL triangulation of t
 at each stratum `t`, and `B` a chain-stratified PL triangulation of the boundary of `X` that
 restricts to the `T t` (`LowerSetPLTriangulation.RestrictsTo`, read through
 `BoundaryPLTriangulation.equivLowerSetIio`). Then some chain-stratified PL triangulation `Q` of
-`X` agrees with `T s` on the face at every stratum `s < ⊤`: an equivalence of the vertices of the
-face of `Q` at `s` with those of `T s` realizes (`OrderedTriangulation.Realizes`) the
-isomorphism from that face to `(T s).toPLCell` whose map of points is the identity, namely
-`Q.toPLCellFaceIso s` followed by `(T s).isoToPLCell`. -/
-theorem IsCollared.exists_isChainStratified_realizes_face {X : PLCell.{u}} (hX : X.IsCollared)
+`X` agrees with `T s` on the face at every stratum `s < ⊤`: the isomorphism from that face to
+`(T s).toPLCell` whose map of points is the identity, namely `Q.toPLCellFaceIso s` followed by
+`(T s).isoToPLCell`, is realized by an equivalence of the vertices of the face of `Q` at `s` with
+those of `T s` (`PLCell.Iso.IsVertexRealized`). -/
+theorem IsCollared.exists_isChainStratified_isVertexRealized_face {X : PLCell.{u}}
+    (hX : X.IsCollared)
     (T : (t : X.Idx) → (X.face t).PLTriangulation) (B : X.BoundaryPLTriangulation)
     (hB : B.IsChainStratified)
     (hBT : (BoundaryPLTriangulation.equivLowerSetIio B).RestrictsTo T) :
     ∃ Q : X.PLTriangulation, Q.IsChainStratified ∧ ∀ s < ⊤,
-      ∃ e : (Q.toPLCell.face s).triangulation.ι ≃ (T s).toPLCell.triangulation.ι,
-        (Q.toPLCell.face s).triangulation.Realizes (T s).toPLCell.triangulation e
-          (Q.toPLCellFaceIso s ≫ (T s).isoToPLCell) := by
+      Iso.IsVertexRealized (Q.toPLCell.face s).triangulation (T s).toPLCell.triangulation
+        (Q.toPLCellFaceIso s ≫ (T s).isoToPLCell) := by
   classical
   obtain ⟨Q, F, hK, hF, hS, hfull⟩ := hX.exists_triangulation_extending B
   -- `hS` is stated with `F.toEmbedding`, which is `F.toEquiv.toEmbedding` by definition.
@@ -200,7 +201,8 @@ theorem IsCollared.exists_isChainStratified_realizes_face {X : PLCell.{u}} (hX :
           (Q.triangulation.realizes_restrict_inclusion (Q.toPLCell.subcomplex_le s) _
             (Q.toPLCell.preimage_Iic s) Q.boundary_eq_image_lowerSetSubcomplex hV
             fun x hx => hbd ⟨x, hx⟩)) x
-  exact ⟨Equiv.ofBijective g ⟨hginj, Iso.vertexMap_surjective φ (φ := ⟨g, hginj⟩) hgr⟩, hgr⟩
+  exact .of_realizes (Equiv.ofBijective g ⟨hginj, Iso.vertexMap_surjective φ (φ := ⟨g, hginj⟩) hgr⟩)
+    hgr
 
 end PLCell
 
