@@ -12,7 +12,8 @@ public import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
 # The carried cross product and its boundary companion on stalks
 
 Let `e` be a normal slice chart of the slice `C ⊆ T` cut out by a normal coordinate `ν : T → F`, and
-let `y ∈ K` be a point of the manifold interior of `C` in the source of `e`. Take a germ `s` of the
+let `y ∈ K` be a point of the manifold interior of `C`; it lies in the source of `e`, since
+`(0, y) ∈ closedBall 0 r ×ˢ K`. Take a germ `s` of the
 orientation sheaf of `T` at `y` that the normal factor
 `SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv` sends to `u ⊗ N`, with
 `u ∈ k ⊗ o_F` and `N` a germ of the orientation sheaf of `C` at `y`. If a class `α` of
@@ -113,7 +114,8 @@ variable (k : Type w) [CommRing k]
 
 /-- **A germ is the carried cross product of its slice factor, at a point of the slice.** In the
 setting of `productChartWithBoundaryCross`, in the degrees `dim F`, `dim E'` and `dim E`, let
-`y ∈ K` be a point of the manifold interior of the slice, in the source of `e`. Let `s` be a germ
+`y ∈ K` be a point of the manifold interior of the slice; it lies in the source of `e`, since
+`(0, y) ∈ closedBall 0 r ×ˢ K`. Let `s` be a germ
 of the orientation sheaf of `T` at `y` and `N` a germ of the orientation sheaf of `C` at `y`
 such that the normal factor `IsNormalCoordinate.orientationSheafStalkEquiv` at `y` sends `s` to
 `u ⊗ N`, for some `u ∈ k ⊗ o_F`. If the class `α ∈ H_(dim E')(C, (C ∖ K) ∪ ∂C; k)` restricts at
@@ -129,7 +131,7 @@ theorem orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross
     (α : letI := h.chartedSpace
       ↑((TopPair.ofSubset (X := TopCat.of C) (Kᶜ ∪ I'.boundary C)).singularHomology
         (ModuleCat.of k k) (finrank ℝ E')))
-    {y : C} (hyK : y ∈ K) (hy : (y : T) ∈ e.source)
+    {y : C} (hyK : y ∈ K)
     (hyC : letI := h.chartedSpace; y ∈ I'.interior C)
     (s : (orientationSheaf k T I).presheaf.stalk (y : T))
     (N : letI := h.chartedSpace; (orientationSheaf k C I').presheaf.stalk y)
@@ -150,9 +152,12 @@ theorem orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross
               (mem_closedBall_self hr) hyK ((h.mem_interior_iff y).1 hyC))))
           (ModuleCat.of k k) (finrank ℝ E)
         (productChartWithBoundaryCross k h he hr hK hDK (finrank ℝ F) (finrank ℝ E')
-          (finrank ℝ E) (he.finrank_eq_add hy).symm
+          (finrank ℝ E)
+          (he.finrank_eq_add
+            (he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hyK)).symm
           (baseChangeOrientationModuleLocalHomologyEquiv k F u ⊗ₜ α)) := by
   let := h.chartedSpace
+  have hy := he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hyK
   have hyT : (y : T) ∈ I.interior T := (h.mem_interior_iff y).1 hyC
   rw [h.orientationSheafStalkEquiv_eq k he y hy hyT hyC] at hs
   -- `s`, read through the product chart, is the cross product of `u` with `N`.
@@ -169,8 +174,9 @@ theorem orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross
 /-- **A section is the carried cross product of its slice image, at a point of the slice.** The
 section form of `orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross`. Let
 `Λ = k ⊗ o_F`, let `t : Λ → (orientationSheaf k T I)(U)` be a linear map, for an open `U` of `T`,
-and let `u ∈ Λ`. Let `y ∈ K` be a point of the manifold interior of the slice, in the source of
-`e` and in `U`; the slice image of `t` at `y` is the germ of the orientation sheaf of `C` that
+and let `u ∈ Λ`. Let `y ∈ K` be a point of the manifold interior of the slice that lies in `U`
+(it lies in the source of `e`, since `(0, y) ∈ closedBall 0 r ×ˢ K`); the slice image of `t`
+at `y` is the germ of the orientation sheaf of `C` that
 `Module.Invertible.linearMapEquivOfEquivTensor`, through the normal factor
 `IsNormalCoordinate.orientationSheafStalkEquiv` at `y`, attaches to `t` followed by the germ at
 `y`. If the class `α ∈ H_(dim E')(C, (C ∖ K) ∪ ∂C; k)` restricts at `y` to the class of that germ,
@@ -187,7 +193,7 @@ theorem orientationSheafStalkIsoOfMemInterior_germ_eq_productChartWithBoundaryCr
     (α : letI := h.chartedSpace
       ↑((TopPair.ofSubset (X := TopCat.of C) (Kᶜ ∪ I'.boundary C)).singularHomology
         (ModuleCat.of k k) (finrank ℝ E')))
-    {y : C} (hyK : y ∈ K) (hy : (y : T) ∈ e.source)
+    {y : C} (hyK : y ∈ K)
     (hyC : letI := h.chartedSpace; y ∈ I'.interior C) (hyU : (y : T) ∈ U)
     (hα : letI := h.chartedSpace
       TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of C))
@@ -208,7 +214,9 @@ theorem orientationSheafStalkIsoOfMemInterior_germ_eq_productChartWithBoundaryCr
               (mem_closedBall_self hr) hyK ((h.mem_interior_iff y).1 hyC))))
           (ModuleCat.of k k) (finrank ℝ E)
         (productChartWithBoundaryCross k h he hr hK hDK (finrank ℝ F) (finrank ℝ E')
-          (finrank ℝ E) (he.finrank_eq_add hy).symm
+          (finrank ℝ E)
+          (he.finrank_eq_add
+            (he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hyK)).symm
           (baseChangeOrientationModuleLocalHomologyEquiv k F u ⊗ₜ α)) := by
   let := h.chartedSpace
   have key := Module.Invertible.apply_linearMapEquivOfEquivTensor
@@ -216,7 +224,7 @@ theorem orientationSheafStalkIsoOfMemInterior_germ_eq_productChartWithBoundaryCr
     (t ≫ (orientationSheaf k T I).presheaf.germ U (y : T) hyU).hom u
   rw [ModuleCat.hom_comp, LinearMap.comp_apply] at key
   exact orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross k h he hr hK hDK u
-    α hyK hy hyC _ _ key hα
+    α hyK hyC _ _ key hα
 
 end Centre
 
