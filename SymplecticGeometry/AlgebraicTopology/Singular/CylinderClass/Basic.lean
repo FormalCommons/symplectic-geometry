@@ -730,9 +730,7 @@ private theorem cylinderHomologyClass_torusCylinder :
     (singularKerHomologyClass_eq_zero_iff _).2
       (ContinuousMap.Homotopy.exists_d_eq_cylinderChain_refl torusBaseLoop)
   rw [ContinuousMap.Homotopy.cylinderHomologyClass_def, hu, map_sub, hrefl, sub_zero,
-    singularKerHomologyClass_def, LinearMap.comp_apply,
-    HomologicalComplex.moduleCatKerHomologyClass_apply,
-    eqToHom_singularHomologyFunctor_obj_obj_symm_apply, ← h]
+    singularKerHomologyClass_apply, HomologicalComplex.moduleCatKerHomologyClass_apply, ← h]
 
 end SymplecticGeometry
 

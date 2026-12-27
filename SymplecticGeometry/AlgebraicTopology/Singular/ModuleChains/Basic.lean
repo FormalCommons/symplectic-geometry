@@ -28,16 +28,21 @@ two equations that let proofs pass between the groups by rewriting:
 
 The first is Tau Ceti's `TauCeti.eqToHom_apply_heq` for this equation, read as an equation.
 
+For a morphism `f : X ⟶ Y` of `TopCat` that need not be `TopCat.ofHom` of a continuous map,
+`TauCeti.singularHomologyFunctor_map_hom_eqToHom_apply` gives the map of the functor along `f`
+on the classes moved by `eqToHom`: it is `HomologicalComplex.homologyMap` of the chain map of `f`.
+
 The file also defines the class map on which the library builds its classes of singular cycles:
 
 * `SymplecticGeometry.singularKerHomologyClass k X n`: the `k`-linear map that sends an element of
   the kernel of the boundary map `((singularChains k).obj X).d (n + 1) n` to its class in the group
   of the singular homology functor in degree `n + 1`, Tau Ceti's
   `HomologicalComplex.moduleCatKerHomologyClass` followed by `eqToHom`
-  (`SymplecticGeometry.singularKerHomologyClass_def`). Two cycles have the same class exactly
-  when their difference is the boundary of an `(n + 2)`-chain
+  (`SymplecticGeometry.singularKerHomologyClass_def`). Every class is the class of a cycle
+  (`SymplecticGeometry.singularKerHomologyClass_surjective`), two cycles have the same class
+  exactly when their difference is the boundary of an `(n + 2)`-chain
   (`SymplecticGeometry.singularKerHomologyClass_eq_singularKerHomologyClass_iff`), and the map of
-  the functor along a continuous map sends the class of a cycle to the class of its push-forward
+  the functor along a morphism of spaces sends the class of a cycle to the class of its push-forward
   (`SymplecticGeometry.singularHomologyFunctor_map_singularKerHomologyClass`).
 -/
 
@@ -58,6 +63,22 @@ theorem eqToHom_singularHomologyFunctor_obj_obj_symm_apply (X : TopCat.{u}) (i :
     (c : ((singularChains k).obj X).homology i) :
     (eqToHom (singularHomologyFunctor_obj_obj k X i).symm).hom c = c :=
   eq_of_heq (eqToHom_apply_heq _ c)
+
+/-- The map of the singular homology functor along a morphism `f : X ⟶ Y` sends the class `c` of
+`((singularChains k).obj X).homology i`, moved into the group of the functor by `eqToHom`, to the
+class `HomologicalComplex.homologyMap ((singularChains k).map f) i c`, moved likewise. -/
+theorem singularHomologyFunctor_map_hom_eqToHom_apply {X Y : TopCat.{u}} (f : X ⟶ Y) (i : ℕ)
+    (c : ((singularChains k).obj X).homology i) :
+    (((singularHomologyFunctor (ModuleCat.{u} k) i).obj (ModuleCat.of k k)).map f).hom
+        ((eqToHom (singularHomologyFunctor_obj_obj k X i).symm).hom c) =
+      (eqToHom (singularHomologyFunctor_obj_obj k Y i).symm).hom
+        ((HomologicalComplex.homologyMap ((singularChains k).map f) i).hom c) := by
+  rw [eqToHom_singularHomologyFunctor_obj_obj_symm_apply,
+    eqToHom_singularHomologyFunctor_obj_obj_symm_apply]
+  -- Once both `eqToHom`s are gone, the two sides agree by the definition of the functor's map:
+  -- Tau Ceti states this equation only for `TopCat.ofHom` of a continuous map
+  -- (`ContinuousMap.singularHomologyMap_eq_singularHomologyFunctor_map`).
+  rfl
 
 end TauCeti
 
@@ -111,6 +132,24 @@ theorem singularKerHomologyClass_def :
 
 variable {k X n}
 
+/-- The class of a cycle `z` is its class `HomologicalComplex.moduleCatKerHomologyClass` in
+`((singularChains k).obj X).homology (n + 1)`, read in the group of the singular homology
+functor. -/
+theorem singularKerHomologyClass_apply
+    (z : LinearMap.ker (((singularChains k).obj X).d (n + 1) n).hom) :
+    singularKerHomologyClass k X n z =
+      ((singularChains k).obj X).moduleCatKerHomologyClass (by simp) z := by
+  rw [singularKerHomologyClass_def, LinearMap.comp_apply,
+    eqToHom_singularHomologyFunctor_obj_obj_symm_apply]
+
+/-- **Every class is the class of a cycle**: the class map is onto the group of the singular
+homology functor in degree `n + 1`. -/
+theorem singularKerHomologyClass_surjective :
+    Function.Surjective (singularKerHomologyClass k X n) := by
+  rw [singularKerHomologyClass_def, LinearMap.coe_comp]
+  exact ((ModuleCat.epi_iff_surjective _).1 inferInstance).comp
+    (HomologicalComplex.moduleCatKerHomologyClass_surjective _ _)
+
 /-- **The class of a cycle vanishes exactly when the cycle is a boundary**, the boundary of a
 singular `(n + 2)`-chain. -/
 theorem singularKerHomologyClass_eq_zero_iff
@@ -134,21 +173,19 @@ theorem singularKerHomologyClass_eq_singularKerHomologyClass_iff
         ((singularChains k).obj X).d (n + 2) (n + 1) b = z - z' := by
   rw [← sub_eq_zero, ← map_sub, singularKerHomologyClass_eq_zero_iff, Submodule.coe_sub]
 
-/-- **The class map is natural**: the map of the singular homology functor along a continuous map
-`g` sends the class of a cycle `z` to the class of its push-forward along `g`. -/
-theorem singularHomologyFunctor_map_singularKerHomologyClass {Y Z : Type u} [TopologicalSpace Y]
-    [TopologicalSpace Z] (g : C(Y, Z))
-    (z : LinearMap.ker (((singularChains k).obj (TopCat.of Y)).d (n + 1) n).hom) :
-    (((singularHomologyFunctor (ModuleCat.{u} k) (n + 1)).obj (ModuleCat.of k k)).map
-        (TopCat.ofHom g)).hom (singularKerHomologyClass k (TopCat.of Y) n z) =
-      singularKerHomologyClass k (TopCat.of Z) n
-        ⟨((singularChains k).map (TopCat.ofHom g)).f (n + 1) z,
+/-- **The class map is natural**: the map of the singular homology functor along a morphism
+`f : X ⟶ Y` of topological spaces sends the class of a cycle `z` to the class of its push-forward
+along `f`. -/
+theorem singularHomologyFunctor_map_singularKerHomologyClass {Y : TopCat.{u}} (f : X ⟶ Y)
+    (z : LinearMap.ker (((singularChains k).obj X).d (n + 1) n).hom) :
+    (((singularHomologyFunctor (ModuleCat.{u} k) (n + 1)).obj (ModuleCat.of k k)).map f).hom
+        (singularKerHomologyClass k X n z) =
+      singularKerHomologyClass k Y n
+        ⟨((singularChains k).map f).f (n + 1) z,
           HomologicalComplex.Hom.d_apply_eq_zero_of_d_apply_eq_zero _ _ _ _
             (LinearMap.mem_ker.1 z.property)⟩ := by
   rw [singularKerHomologyClass_def, singularKerHomologyClass_def, LinearMap.comp_apply,
-    LinearMap.comp_apply,
-    eqToHom_singularHomologyFunctor_obj_obj_symm_apply,
-    ContinuousMap.singularHomologyFunctor_map_hom_apply,
+    LinearMap.comp_apply, singularHomologyFunctor_map_hom_eqToHom_apply,
     HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
 
 end SymplecticGeometry
