@@ -11,6 +11,7 @@ public import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
+import SymplecticGeometry.Analysis.Normed.Operator.Prod.OpNormComp
 import SymplecticGeometry.LinearAlgebra.Projection
 
 /-!
@@ -117,11 +118,9 @@ private theorem mapsTo_and_lipschitzOnWith_image_graph_sub {Ψ : Eₛ × Eᵤ �
       _ = _ := by push_cast; ring
   have hDK : D ∘L (ContinuousLinearMap.inr ℝ Eₛ Eᵤ ∘L (Kf : V →L[ℝ] Eᵤ)) = V.subtypeL :=
     ContinuousLinearMap.ext fun v ↦ by simp [hKD]
-  have hn : ‖ContinuousLinearMap.inr ℝ Eₛ Eᵤ ∘L (Kf : V →L[ℝ] Eᵤ)‖₊ ≤ ‖(Kf : V →L[ℝ] Eᵤ)‖₊ :=
-    (ContinuousLinearMap.opNNNorm_comp_le _ _).trans
-      (mul_le_of_le_one_left' (ContinuousLinearMap.norm_inr_le_one ℝ Eₛ Eᵤ))
   have hcomp := hΨ.comp hg hgr
-  rw [hDK, ApproximatesLinearOn.approximatesLinearOn_iff_lipschitzOnWith] at hcomp
+  rw [hDK, ApproximatesLinearOn.approximatesLinearOn_iff_lipschitzOnWith,
+    ContinuousLinearMap.opNNNorm_inr_comp] at hcomp
   refine ⟨hgr, lipschitzOnWith_iff_norm_sub_le.2 fun v hv w hw ↦ ?_⟩
   have h := lipschitzOnWith_iff_norm_sub_le.1 (hcomp.weaken (K' := c * (‖(Kf : V →L[ℝ] Eᵤ)‖₊ +
     δ * ‖(Kf : V →L[ℝ] Eᵤ)‖₊) + ‖D‖₊ * (δ * ‖(Kf : V →L[ℝ] Eᵤ)‖₊)) (by gcongr)) hv hw
