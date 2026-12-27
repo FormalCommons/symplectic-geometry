@@ -44,12 +44,10 @@ Over a field, a transition matrix has nonzero determinant as soon as the matrix 
 on its path does (`TreeCurve.det_transitionMatrix_ne_zero_of_crosses`), since its determinant is
 the product of their determinants. When the matrices of a branch and of its reverse multiply to
 a nonzero scalar `c f • 1` at their node `f`, the transition matrices compose along the tree up
-to a nonzero scalar (`TreeCurve.exists_transitionMatrix_mul_transitionMatrix`): rescaling the
-matrices of the branches `(f, true)` by `(c f)⁻¹` makes them invertible matrices inverse on
-reversed branches, to which Tau Ceti's
-`TauCeti.SerreGraph.SpanningTree.weight_path_mul_weight_path` applies. It is enough that this
-holds for the branches crossed by the path from `u` to `v`, with a nonzero scalar for each, for
-the transition matrices from `u` to `v` and back to multiply to a nonzero scalar
+to a nonzero scalar (`TreeCurve.exists_transitionMatrix_mul_transitionMatrix`). This is a case
+of what holds path by path: it is enough that the product is a nonzero scalar for the branches
+crossed by the path from `u` to `v`, with a scalar for each, for the transition matrices from
+`u` to `v` and back to multiply to a nonzero scalar
 (`TreeCurve.exists_transitionMatrix_mul_transitionMatrix_rev_of_crosses`, by induction along the
 path), and for the transition matrix from `u` to `v` times that from `v` to any `w` to be a
 nonzero multiple of that from `u` to `w`
@@ -467,72 +465,14 @@ theorem det_ne_zero_of_mul_rev_eq_smul (hc : ∀ f, c f ≠ 0)
   rw [Matrix.det_mul, h, zero_mul, Matrix.det_smul, Matrix.det_one, mul_one] at this
   exact pow_ne_zero _ (hc e.1) this.symm
 
-/-- The scalar by which the matrix of a branch is rescaled so that the matrices of a branch and
-of its reverse are inverse: `(c f)⁻¹` on the branch `(f, true)` and `1` on `(f, false)`. -/
-private def rescale (c : C.Flag → K) (e : (serreGraph C.data).E) : K :=
-  if e.2 then (c e.1)⁻¹ else 1
-
-private theorem rescale_ne_zero (hc : ∀ f, c f ≠ 0) (e : (serreGraph C.data).E) :
-    rescale C c e ≠ 0 := by
-  unfold rescale
-  split_ifs
-  · exact inv_ne_zero (hc _)
-  · exact one_ne_zero
-
-private theorem rescale_mul_rescale_rev (hc : ∀ f, c f ≠ 0) (e : (serreGraph C.data).E) :
-    rescale C c e * rescale C c ((serreGraph C.data).rev e) * c e.1 = 1 := by
-  obtain ⟨f, _ | _⟩ := e <;> simp [rescale, serreGraph, hc f]
-
-/-- The rescaled branch matrix, as an invertible matrix. -/
-private def rescaledBranch (hc : ∀ f, c f ≠ 0)
-    (hM : ∀ e, M e * M ((serreGraph C.data).rev e) = c e.1 • 1) (e : (serreGraph C.data).E) :
-    GL (Fin 2) K where
-  val := rescale C c e • M e
-  inv := rescale C c ((serreGraph C.data).rev e) • M ((serreGraph C.data).rev e)
-  val_inv := by
-    rw [smul_mul_smul_comm, hM, smul_smul, rescale_mul_rescale_rev C hc, one_smul]
-  inv_val := by
-    have h := hM ((serreGraph C.data).rev e)
-    have h' := rescale_mul_rescale_rev C hc ((serreGraph C.data).rev e)
-    rw [SerreGraph.rev_rev, serreGraph_rev_fst] at h h'
-    rw [smul_mul_smul_comm, h, smul_smul, h', one_smul]
-
-private theorem rescaledBranch_rev (hc : ∀ f, c f ≠ 0)
-    (hM : ∀ e, M e * M ((serreGraph C.data).rev e) = c e.1 • 1) (e : (serreGraph C.data).E) :
-    rescaledBranch C hc hM ((serreGraph C.data).rev e) = (rescaledBranch C hc hM e)⁻¹ := by
-  refine Units.ext ?_
-  simp only [rescaledBranch, Units.inv_mk, SerreGraph.rev_rev]
-
-/-- The weight along the path from `v` to `w` of the rescaled branch matrices is the weight of
-the scalars times the transition matrix. -/
-private theorem weight_rescaledBranch (hc : ∀ f, c f ≠ 0)
-    (hM : ∀ e, M e * M ((serreGraph C.data).rev e) = c e.1 • 1) (v w : C.V) :
-    (((C.isTree.spanningTree.path v w).weight fun {a b : (serreGraph C.data).V} (e : a ⟶ b) ↦
-      rescaledBranch C hc hM e.val : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
-      ((C.isTree.spanningTree.path v w).weight fun {a b : (serreGraph C.data).V} (e : a ⟶ b) ↦
-        rescale C c e.val) • C.transitionMatrix M v w := by
-  rw [← Units.coeHom_apply, transitionMatrix_def]
-  exact (Quiver.Path.map_weight _ _ _).trans (Quiver.Path.weight_smul _ _ _)
-
 /-- **The transition matrices compose along the tree up to a nonzero scalar**, when the matrices
 of a branch and of its reverse multiply to a nonzero scalar `c f` at their node `f`. The scalar
 cannot be dropped in general: for the plumbing matrices, `c f` is the gluing parameter. -/
 theorem exists_transitionMatrix_mul_transitionMatrix (hc : ∀ f, c f ≠ 0)
     (hM : ∀ e, M e * M ((serreGraph C.data).rev e) = c e.1 • 1) (u v w : C.V) :
     ∃ a : K, a ≠ 0 ∧
-      C.transitionMatrix M u v * C.transitionMatrix M v w = a • C.transitionMatrix M u w := by
-  set W : C.V → C.V → K := fun a b ↦ (C.isTree.spanningTree.path a b).weight
-    fun {p q : (serreGraph C.data).V} (e : p ⟶ q) ↦ rescale C c e.val
-  have hW0 (a b : C.V) : W a b ≠ 0 :=
-    Quiver.Path.weight_ne_zero
-      (fun {p q : (serreGraph C.data).V} (e : p ⟶ q) ↦ rescale_ne_zero C hc e.val) _
-  have h := congrArg (fun g : GL (Fin 2) K ↦ (g : Matrix (Fin 2) (Fin 2) K))
-    (C.isTree.spanningTree.weight_path_mul_weight_path (wt := rescaledBranch C hc hM)
-      (fun e _ ↦ rescaledBranch_rev C hc hM e) u v w)
-  simp only [Units.val_mul, weight_rescaledBranch, smul_mul_smul_comm] at h
-  refine ⟨W u w / (W u v * W v w), div_ne_zero (hW0 u w) (mul_ne_zero (hW0 u v) (hW0 v w)), ?_⟩
-  rw [div_eq_inv_mul, mul_smul, ← h, smul_smul, inv_mul_cancel₀ (mul_ne_zero (hW0 u v) (hW0 v w)),
-    one_smul]
+      C.transitionMatrix M u v * C.transitionMatrix M v w = a • C.transitionMatrix M u w :=
+  C.exists_transitionMatrix_mul_transitionMatrix_of_crosses (fun e _ ↦ ⟨c e.1, hc e.1, hM e⟩) w
 
 /-- **The vectors of a mark on two components differ by the transition matrix** between them, up
 to a nonzero scalar, when the matrices of a branch and of its reverse multiply to a nonzero scalar
