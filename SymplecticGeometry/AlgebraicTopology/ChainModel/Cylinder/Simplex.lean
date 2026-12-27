@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.CodimOne
-import SymplecticGeometry.Data.Finset.Sort
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne.Simplex
 
 /-!
 # The cylinder on a standard simplex
@@ -18,9 +18,9 @@ identifies the face of the cylinder `(PLCell.simplex n).cylinder` at `CylinderId
 the standard simplex `PLCell.simplex (σ.card - 1)`
 (`SymplecticGeometry.PLCell.cylinderFaceAtOneSimplexIso`). It is
 `SymplecticGeometry.PLCell.cylinderFaceAtOneIso σ`, onto the standard simplex on the vertices of
-`σ`, followed by `SymplecticGeometry.PLCell.stdSimplexCongr` along the inverse of the increasing
-enumeration of `σ` (`Finset.orderIsoOfFin`), in the same way as
-`SymplecticGeometry.PLCell.simplexFaceIso` identifies the faces of the standard simplex. So the
+`σ`, followed by the increasing identification `SymplecticGeometry.PLCell.stdSimplexIsoSimplex`
+of that standard simplex, in the same way as `SymplecticGeometry.PLCell.simplexFaceIso`
+identifies the faces of the standard simplex. So the
 point `(x, 1)` goes to the point whose weights are the barycentric coordinates of `x` on the
 vertices of `σ`, listed in increasing order.
 
@@ -35,10 +35,11 @@ of the axiom `SymplecticGeometry.MFSet.faceIso_faceIso` of an MF-set: for a stra
 `t = τ × {1}` of the face at `σ × {1}`, the face at `t` of the identification for `σ`, followed
 by `simplexFaceIso` at the image of `t`, is `SymplecticGeometry.PLCell.faceFaceIso` followed by
 the identification for `τ`, up to the isomorphisms `CategoryTheory.eqToHom` along `t.val = τ × {1}`
-and along the equality of dimensions. This follows from the formula for the weights: the
-enumeration of `σ` carries the image of `t` onto `τ`, and the increasing enumeration of the
-image of a set along an increasing map is the image of its increasing enumeration
-(`Finset.orderEmbOfFin_map_of_strictMonoOn`). In Pardon's proof that the singular chains of an
+and along the equality of dimensions. This is the case of the standard simplex of
+`SymplecticGeometry.PLCell.cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_face_comp_simplexFaceIso`,
+and the map of strata is that of
+`SymplecticGeometry.PLCell.card_coe_cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_idxIso_apply`.
+In Pardon's proof that the singular chains of an
 MF-set do not depend on choices, the cylinder on a simplex has a simplex at each end
 [Pardon2016, §8.7, proof of Lemma 8.7.7]; this file gives the end at `1`.
 
@@ -150,22 +151,22 @@ instance uniqueCylinderCodimOneAtOneSimplex :
 
 /-- **The face of the cylinder on the standard `n`-simplex at `σ × {1}` is the standard simplex of
 dimension `σ.card - 1`.** It is `cylinderFaceAtOneIso σ`, onto the standard simplex on the
-vertices of `σ`, followed by the isomorphism of standard simplices along the inverse of the
-increasing enumeration of `σ`: the point `(x, 1)` goes to the point whose weights are the
-barycentric coordinates of `x` on `σ`, listed in increasing order. -/
+vertices of `σ`, followed by the increasing identification `stdSimplexIsoSimplex` of that
+standard simplex with the standard simplex of dimension `σ.card - 1`: the point `(x, 1)` goes to
+the point whose weights are the barycentric coordinates of `x` on `σ`, listed in increasing
+order. -/
 def cylinderFaceAtOneSimplexIso (σ : Face (simplex.{u} n).triangulation.K) :
     (simplex.{u} n).cylinder.face (atOne σ : (simplex.{u} n).CylinderIdx) ⟶
       simplex.{u} (σ.val.card - 1) :=
-  cylinderFaceAtOneIso σ ≫ stdSimplexCongr
-    (ULift.orderIso.trans (σ.val.orderIsoOfFin (card_face_simplex_eq σ))).symm.toEquiv
+  cylinderFaceAtOneIso σ ≫ stdSimplexIsoSimplex ((Fintype.card_coe σ.val).trans
+    (card_face_simplex_eq σ))
 
 /-- The isomorphism from the face of the cylinder on the standard simplex at `σ × {1}` to a
-standard simplex is `cylinderFaceAtOneIso σ`, followed by the isomorphism of standard simplices
-along the inverse of the increasing enumeration of `σ`, Mathlib's `Finset.orderIsoOfFin` read
-through `ULift`. -/
+standard simplex is `cylinderFaceAtOneIso σ`, followed by the increasing identification of the
+standard simplex on `σ` with the standard simplex of dimension `σ.card - 1`. -/
 theorem cylinderFaceAtOneSimplexIso_def (σ : Face (simplex.{u} n).triangulation.K) :
-    cylinderFaceAtOneSimplexIso σ = cylinderFaceAtOneIso σ ≫ stdSimplexCongr
-      (ULift.orderIso.trans (σ.val.orderIsoOfFin (card_face_simplex_eq σ))).symm.toEquiv :=
+    cylinderFaceAtOneSimplexIso σ = cylinderFaceAtOneIso σ ≫ stdSimplexIsoSimplex
+      ((Fintype.card_coe σ.val).trans (card_face_simplex_eq σ)) :=
   (rfl)
 
 /-- The isomorphism from the face of the cylinder on the standard simplex at `σ × {1}` to a
@@ -178,10 +179,8 @@ theorem weights_cylinderFaceAtOneSimplexIso_apply (σ : Face (simplex.{u} n).tri
     Convexity.StdSimplex.weights (cylinderFaceAtOneSimplexIso σ x) i =
       ((simplex.{u} n).triangulation.e.symm x.val.1).val
         (σ.val.orderEmbOfFin (card_face_simplex_eq σ) i.down) := by
-  rw [cylinderFaceAtOneSimplexIso_def, comp_apply, weights_stdSimplexCongr_apply,
-    OrderIso.toEquiv_symm, Equiv.symm_symm, OrderIso.coe_toEquiv,
-    weights_cylinderFaceAtOneIso_apply, OrderIso.trans_apply, Finset.coe_orderIsoOfFin_apply,
-    ULift.orderIso_apply]
+  rw [cylinderFaceAtOneSimplexIso_def, comp_apply, weights_stdSimplexIsoSimplex_apply,
+    weights_cylinderFaceAtOneIso_apply, coe_stdSimplexEnum_apply]
 
 /-- The inverse of the isomorphism from the face of the cylinder on the standard simplex at
 `σ × {1}` to a standard simplex sends a point `y` to a point `(x, 1)` where `x` is `y` with its
@@ -192,16 +191,16 @@ theorem fst_inv_cylinderFaceAtOneSimplexIso_apply (σ : Face (simplex.{u} n).tri
     (inv (cylinderFaceAtOneSimplexIso σ) y).val.1 =
       Convexity.StdSimplex.map
         (simplexEnum ⟨σ.val, TauCeti.AbstractSimplicialComplex.mem_top_iff.mp σ.property⟩) y := by
-  rw [cylinderFaceAtOneSimplexIso_def, IsIso.inv_comp, comp_apply, inv_stdSimplexCongr,
-    coe_stdSimplexCongr]
+  rw [cylinderFaceAtOneSimplexIso_def, IsIso.inv_comp, comp_apply,
+    coe_inv_stdSimplexIsoSimplex_apply]
   have h := e_symm_fst_inv_cylinderFaceAtOneIso_apply (σ := σ) (Convexity.StdSimplex.map
-      (ULift.orderIso.trans (σ.val.orderIsoOfFin (card_face_simplex_eq σ))).symm.toEquiv.symm y)
+      (stdSimplexEnum ((Fintype.card_coe σ.val).trans (card_face_simplex_eq σ))) y)
   rw [coe_simplex_triangulation_e_symm_apply, Convexity.StdSimplex.weights_map,
     ← Finsupp.mapDomain_comp] at h
   refine Convexity.StdSimplex.ext (h.trans ?_)
   refine (congrArg (Finsupp.mapDomain · _) (funext fun i ↦ ?_)).trans
     (Convexity.StdSimplex.weights_map _ _).symm
-  exact coe_orderIsoOfFin_simplexEnum _ i
+  exact coe_stdSimplexEnum_eq_simplexEnum _ i
 
 variable {σ : Face (simplex.{u} n).triangulation.K}
 
@@ -215,24 +214,17 @@ theorem mem_coe_cylinderFaceAtOneSimplexIso_idxIso_apply_iff
     i ∈ ((cylinderFaceAtOneSimplexIso σ).idxIso t).val ↔
       σ.val.orderEmbOfFin (card_face_simplex_eq σ) i.down ∈ τ.val := by
   rw [cylinderFaceAtOneSimplexIso_def, comp_idxIso, OrderIso.trans_apply,
-    coe_coe_stdSimplexCongr_idxIso_apply, Finset.mem_map_equiv, OrderIso.toEquiv_symm,
+    coe_stdSimplexIsoSimplex_idxIso_apply, Finset.mem_map_equiv, OrderIso.toEquiv_symm,
     Equiv.symm_symm, OrderIso.coe_toEquiv, mem_coe_cylinderFaceAtOneIso_idxIso_apply_iff ht,
-    OrderIso.trans_apply, Finset.coe_orderIsoOfFin_apply, ULift.orderIso_apply]
+    coe_stdSimplexEnum_apply]
 
 /-- The map of indices of `cylinderFaceAtOneSimplexIso σ` sends a stratum `τ × {1}` of the face at
 `σ × {1}` to a set with as many vertices as `τ`. -/
 theorem card_coe_cylinderFaceAtOneSimplexIso_idxIso_apply
     {t : ((simplex.{u} n).cylinder.face (atOne σ : (simplex.{u} n).CylinderIdx)).Idx}
     {τ : Face (simplex.{u} n).triangulation.K} (ht : t.val = atOne τ) :
-    ((cylinderFaceAtOneSimplexIso σ).idxIso t).val.card = τ.val.card := by
-  -- The stratum `t` is the image of its index under the inverse of the map of indices of
-  -- `cylinderFaceAtOneIso σ`, which spans the face `τ`.
-  have h := ht.symm.trans (congrArg Subtype.val
-    ((cylinderFaceAtOneIso σ).idxIso.symm_apply_apply t).symm)
-  rw [coe_cylinderFaceAtOneIso_idxIso_symm_apply, atOne.injEq] at h
-  rw [cylinderFaceAtOneSimplexIso_def, comp_idxIso, OrderIso.trans_apply,
-    coe_coe_stdSimplexCongr_idxIso_apply, Finset.card_map, congrArg Subtype.val h,
-    Finset.card_map]
+    ((cylinderFaceAtOneSimplexIso σ).idxIso t).val.card = τ.val.card :=
+  card_coe_cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_idxIso_apply _ ht
 
 /-- At the greatest face of the triangulation of the standard `n`-simplex, the set of all
 vertices, the isomorphism from the face of the cylinder at its end `1` to a standard simplex,
@@ -279,36 +271,8 @@ theorem cylinderFaceAtOneSimplexIso_face_comp_simplexFaceIso
           (congrArg (· - 1) (card_coe_cylinderFaceAtOneSimplexIso_idxIso_apply ht))) =
       (simplex.{u} n).cylinder.faceFaceIso (atOne σ : (simplex.{u} n).CylinderIdx) t ≫
         eqToHom (congrArg (simplex.{u} n).cylinder.face ht) ≫ cylinderFaceAtOneSimplexIso τ := by
-  refine ConcreteCategory.hom_ext _ _ fun x => ?_
-  refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
-  rw [comp_apply, comp_apply, weights_eqToHom_simplex_apply
-      (congrArg (· - 1) (card_coe_cylinderFaceAtOneSimplexIso_idxIso_apply ht)),
-    weights_simplexFaceIso_apply, Iso.face_apply_coe, weights_cylinderFaceAtOneSimplexIso_apply,
-    comp_apply, comp_apply, weights_cylinderFaceAtOneSimplexIso_apply, eqToHom_face_apply_coe ht,
-    faceFaceIso_apply_coe]
-  -- The enumeration of `σ`, which is increasing, carries the image of `t` onto `τ`.
-  set W := (cylinderFaceAtOneSimplexIso σ).idxIso t
-  set e : ULift.{u} (Fin (σ.val.card - 1 + 1)) ↪o ULift.{u} (Fin (n + 1)) :=
-    simplexEnum ⟨σ.val, by
-      simpa only [coe_stdSimplexIdxOrderIso_apply] using
-        (stdSimplexIdxOrderIso (ULift.{u} (Fin (n + 1))) σ).property⟩
-  have hm : W.val.map e.toEmbedding = τ.val := by
-    refine Finset.eq_of_subset_of_card_le (fun v hv => ?_) ?_
-    · obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hv
-      simpa only [e, RelEmbedding.coe_toEmbedding, simplexEnum_apply] using
-        (mem_coe_cylinderFaceAtOneSimplexIso_idxIso_apply_iff ht).mp hj
-    · rw [Finset.card_map, card_coe_cylinderFaceAtOneSimplexIso_idxIso_apply ht]
-  obtain ⟨τ, hτ⟩ := τ
-  dsimp only at hm
-  subst hm
-  rw [Finset.orderEmbOfFin_map_of_strictMonoOn fun _ _ _ _ h => e.strictMono h]
-  simp only [e, RelEmbedding.coe_toEmbedding, simplexEnum_apply]
-  -- The two enumerations of the image of `t` differ only in their proofs of its cardinality, so
-  -- they agree as maps by `Finset.orderEmbOfFin_eq_orderEmbOfFin_iff`.
-  refine congrArg (fun v => ((simplex.{u} n).triangulation.e.symm x.val.val.1).val
-    (σ.val.orderEmbOfFin (card_face_simplex_eq σ) (ULift.down v)))
-    (Finset.orderEmbOfFin_eq_orderEmbOfFin_iff.mpr ?_)
-  simp
+  simp only [cylinderFaceAtOneSimplexIso_def]
+  exact cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_face_comp_simplexFaceIso _ t ht _
 
 /-! ### Cylinders on standard simplices of equal dimensions -/
 

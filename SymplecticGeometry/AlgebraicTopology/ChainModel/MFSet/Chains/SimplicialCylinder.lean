@@ -274,8 +274,11 @@ theorem faceCoeff_cyl_atOne_univ (k : ℕ)
     atOne_lt_interval_iff.mpr (PreAbstractSimplicialComplex.self_mem_simplex.mpr
       (Finset.univ_nonempty (α := ULift.{u} (Fin (k + 1)))))
   refine (simplicialCylinder_faceCoeff_cyl_apply k _ hs hsl _).trans ?_
+  -- `stdSimplexIsoSimplex` is unfolded to `stdSimplexCongr`, whose orientation map is known
+  -- (`Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`, used below).
   refine (LinearEquiv.congr_fun (Iso.orientationEquiv_congr
-    ((simplicialCylinder_faceIso_cyl_atOne k _).trans (cylinderFaceAtOneSimplexIso_def _))
+    ((simplicialCylinder_faceIso_cyl_atOne k _).trans ((cylinderFaceAtOneSimplexIso_def _).trans
+      (congrArg (cylinderFaceAtOneIso _ ≫ ·) (stdSimplexIsoSimplex_def _))))
     _ (Iso.idxIso _).map_top) _).trans ?_
   refine (LinearEquiv.congr_fun (Iso.orientationEquiv_comp _ _ (Iso.idxIso _).map_top
     (Iso.idxIso _).map_top _) _).trans ?_
@@ -294,9 +297,9 @@ theorem faceCoeff_cyl_atOne_univ (k : ℕ)
   refine (LinearEquiv.map_smul _ _ _).trans ?_
   refine (congrArg₂ (fun (a : ℤ) w => a • w) rfl
     (Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation
-      (ULift.orderIso.{u}.trans
-        ((⟨_, hV⟩ : TauCeti.SetLike.Face (simplex.{u} k).triangulation.K).val.orderIsoOfFin
-          (card_face_simplex_eq _))).symm (OrderIso.map_top _))).trans ?_
+      (stdSimplexEnum ((Fintype.card_coe _).trans (card_face_simplex_eq
+        (⟨_, hV⟩ : TauCeti.SetLike.Face (simplex.{u} k).triangulation.K)))).symm
+      (OrderIso.map_top _))).trans ?_
   obtain ⟨c, rfl⟩ := exists_zsmul_stdSimplexOrientation_eq (V := (⊤ : (simplex.{u} k).Idx)) z
   refine Eq.trans ?_ (congrArg ((-1 : ℤ) ^ k • ·)
     (((simplicialCylinder.faceOrientationEquiv (one k) ⊤).map_smul c _).trans
