@@ -24,8 +24,8 @@ what `w` does inside the circles. This file shows that its spherical class is th
 as `w` is uniformly close to `V` off the inner discs `ball (z i) (ρ₁ i)`, provided that the annuli
 are small enough for `V` to stay near `V (z i)` on them
 (`SymplecticGeometry.exists_pos_eventually_sphericalClass_sphereCutOuterFinset_spherePinchFinset`).
-In particular this holds for all large `n` when maps `Vₙ` converge to `V` uniformly there, through
-`e`, whatever the maps `Vₙ` do inside the inner discs.
+In particular this holds eventually along a filter when maps `Vₙ` converge to `V` uniformly
+there, through `e`, whatever the maps `Vₙ` do inside the inner discs.
 
 ## Proof
 
@@ -47,7 +47,8 @@ the connecting paths (`TauCeti.IsEquiconnecting.homotopicRel`), and they have th
   along circles of discs on which it stays `W`-close to the points `c i` does not change its
   spherical class.
 * `SymplecticGeometry.exists_pos_eventually_sphericalClass_sphereCutOuterFinset_spherePinchFinset`:
-  the outer piece of the pinched and cut `Vₙ` has the spherical class of `V` for all large `n`.
+  the outer piece of the pinched and cut `Vₙ` has the spherical class of `V` eventually along
+  the filter.
 
 ## References
 
@@ -165,20 +166,20 @@ metric space, `V` a map from the Riemann sphere to `X`, and `z i`, `i ∈ s`, fi
 of `ℂ`. There is `ρ > 0` with the following property. Take radii with
 `0 ≤ ρ₁ i < ρ₂ i ≤ ρ` and pairwise disjoint closed discs `closedBall (z i) (ρ₂ i)`, and maps
 `Vₙ` that converge to `V` uniformly, through `e`, off the open discs `ball (z i) (ρ₁ i)`. Then
-for all large `n` the map `Vₙ` is `W`-close to `V (z i)` on the annulus
+for `n` eventually along the filter `p`, the map `Vₙ` is `W`-close to `V (z i)` on the annulus
 `ρ₁ i ≤ ‖y - z i‖ ≤ ρ₂ i`, and the outer piece of `Vₙ` pinched towards `V (z i)` on these annuli
 (`SymplecticGeometry.spherePinchFinset`) and cut along their middle circles
 (`SymplecticGeometry.sphereCutOuterFinset`) has the spherical class of `V`. -/
 theorem exists_pos_eventually_sphericalClass_sphereCutOuterFinset_spherePinchFinset
-    [CompactSpace X] (h : TauCeti.IsEquiconnecting W l) (he : Continuous e)
-    (he' : Function.Injective e)
+    [CompactSpace X] {α : Type*} {p : Filter α} (h : TauCeti.IsEquiconnecting W l)
+    (he : Continuous e) (he' : Function.Injective e)
     (V : C(OnePoint ℂ, X)) (z : ι → ℂ) (s : Finset ι) :
     ∃ ρ > 0, ∀ (ρ₁ ρ₂ : ι → ℝ) (hρ : ∀ i ∈ s, 0 ≤ ρ₁ i ∧ ρ₁ i < ρ₂ i ∧ ρ₂ i ≤ ρ)
       (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i))
-      (Vₙ : ℕ → C(OnePoint ℂ, X)),
-      TendstoUniformlyOn (fun n p => e (Vₙ n p)) (fun p => e (V p)) atTop
-        {p | ∀ i ∈ s, p ∉ ((↑) : ℂ → OnePoint ℂ) '' ball (z i) (ρ₁ i)} →
-      ∀ᶠ n in atTop, ∃ hw : ∀ i ∈ s, ∀ y : ℂ, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i →
+      (Vₙ : α → C(OnePoint ℂ, X)),
+      TendstoUniformlyOn (fun n x => e (Vₙ n x)) (fun x => e (V x)) p
+        {x | ∀ i ∈ s, x ∉ ((↑) : ℂ → OnePoint ℂ) '' ball (z i) (ρ₁ i)} →
+      ∀ᶠ n in p, ∃ hw : ∀ i ∈ s, ∀ y : ℂ, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i →
           (Vₙ n y, V (z i)) ∈ W,
         sphericalClass (sphereCutOuterFinset
           (spherePinchFinset h (Vₙ n) z ρ₁ ρ₂ (fun i => V (z i)) s hw hd) z

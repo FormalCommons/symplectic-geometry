@@ -334,18 +334,14 @@ variable (X) in
 triangulation, to the standard simplicial MF-set: in degree `n`, `intChainsToSimplicial`. -/
 def intChainComplexToSimplicial (hτ : τ.IsOrdered) :
     Y.intChainComplex X ⟶ simplicial.{u}.intChainComplex X :=
-  ChainComplex.ofHom (fun n => ModuleCat.ofHom (τ.intChainsToSimplicial n)) fun n => by
-    rw [intChainComplex_d, intChainComplex_d]
-    exact (ModuleCat.ofHom_comp _ _).symm.trans <|
-      (congrArg ModuleCat.ofHom (τ.intDifferential_comp_intChainsToSimplicial hτ n)).trans
-        (ModuleCat.ofHom_comp _ _)
+  intChainComplexHom τ.intChainsToSimplicial (τ.intDifferential_comp_intChainsToSimplicial hτ)
 
 /-- The map of complexes `intChainComplexToSimplicial` is, in degree `n`,
 `intChainsToSimplicial`. -/
 @[simp]
 theorem intChainComplexToSimplicial_f (hτ : τ.IsOrdered) (n : ℕ) :
     (τ.intChainComplexToSimplicial X hτ).f n = ModuleCat.ofHom (τ.intChainsToSimplicial n) :=
-  (rfl)
+  intChainComplexHom_f _ _ n
 
 variable (R : Type w) [CommRing R]
 
@@ -374,8 +370,9 @@ variable (X) in
 @[simp]
 theorem chainsToSimplicial_f (hτ : τ.IsOrdered) (n : ℕ) :
     (τ.chainsToSimplicial X R hτ).f n =
-      ModuleCat.ofHom ((τ.intChainsToSimplicial (X := X) n).baseChange R) :=
-  (rfl)
+      ModuleCat.ofHom ((τ.intChainsToSimplicial (X := X) n).baseChange R) := by
+  rw [chainsToSimplicial_def, Functor.mapHomologicalComplex_map_f,
+    intChainComplexToSimplicial_f, ModuleCat.baseChange_map_ofHom]
 
 /-- **`chainsToSimplicial` on the summand of a generator**: it sends `r ⊗ z` in the summand of a
 generator `g` to `r` tensor the fundamental simplicial chain of the top stratum of

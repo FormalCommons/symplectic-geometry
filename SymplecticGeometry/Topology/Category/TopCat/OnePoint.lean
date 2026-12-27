@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Category.TopCat.Basic
-public import Mathlib.Topology.Compactification.OnePoint.Basic
+public import SymplecticGeometry.Topology.Compactification.OnePoint.Basic
 
 /-!
 # The inclusion of a space in its one-point compactification in `TopCat`
@@ -32,14 +32,14 @@ variable (X : Type u) [TopologicalSpace X]
 /-- The inclusion `x ↦ (x : OnePoint X)` of a topological space `X` in its one-point
 compactification, as a morphism of `TopCat`. -/
 def coeHom : TopCat.of X ⟶ TopCat.of (OnePoint X) :=
-  TopCat.ofHom ⟨((↑) : X → OnePoint X), continuous_coe⟩
+  TopCat.ofHom (coeContinuousMap X)
 
-lemma coeHom_def : coeHom X = TopCat.ofHom ⟨((↑) : X → OnePoint X), continuous_coe⟩ :=
+lemma coeHom_def : coeHom X = TopCat.ofHom (coeContinuousMap X) :=
   (rfl)
 
-/-- The continuous map underlying `OnePoint.coeHom X` is the coercion `X → OnePoint X`. -/
+/-- The continuous map underlying `OnePoint.coeHom X` is `OnePoint.coeContinuousMap X`. -/
 @[simp]
-lemma hom_coeHom : (coeHom X).hom = ⟨((↑) : X → OnePoint X), continuous_coe⟩ :=
+lemma hom_coeHom : (coeHom X).hom = coeContinuousMap X :=
   (rfl)
 
 variable {X}
