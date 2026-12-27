@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Fredholm
 import SymplecticGeometry.Analysis.Sobolev.Strip.PeriodicDensity
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Density
 
 /-!
@@ -41,7 +40,8 @@ The proof follows that of
 `SymplecticGeometry.StableMap.LinearizationSplitting.surjective_sobolevL_of_isRegularAt`
 (`StableMap/Sobolev/Regularity`) for stable maps, with weighted spaces on the cylinders. The
 variation on each sphere is read in its pulled back bundle by the same lemma,
-`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation`.
+`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation`
+(`StableMap/Linearization`).
 
 ## References
 

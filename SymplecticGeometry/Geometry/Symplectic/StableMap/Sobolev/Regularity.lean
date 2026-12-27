@@ -38,11 +38,10 @@ linearization on smooth sections, with the surjectivity of `S.sobolevL`.
   `η u₀` reaches finitely many smooth `(0,1)`-forms that span a cokernel of the realization for
   the zero perturbation over some parameter space, then `(u₀, 0)` is a regular point of `η`.
 
-It first reads the variation of a smooth family through `u₀` in the bundles
-`V i = (f i)^*(TM, J)` on the components, as `sobolevL` reads sections:
-`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation` says that it
-is a smooth section of `V i`, and more generally of `f^*(TM, J)` for any smooth `f` on `C i` that
-agrees with `u 0` there. The translations, in both directions, between smooth
+The variation of a smooth family with `u 0 = u₀`, read in the bundles `V i = (f i)^*(TM, J)` on
+the components as `sobolevL` reads sections, is a smooth section of `V i`, by
+`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation`
+(`StableMap/Linearization`). The translations, in both directions, between smooth
 `V i`-valued `(0,1)`-forms and the smooth antilinear sections along `u₀` that `IsRegularAt`
 reads, and between smooth sections of `V i` and of `TM` along `u₀`, are the general ones of
 `Manifold/AlmostComplex/PullbackFiber`.
@@ -108,19 +107,6 @@ variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
   [Fact (Module.finrank ℝ E' = 2 * Module.finrank ℂ G)]
   {hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩}
-
-/-- **The variation as a smooth section of the pulled back bundle.** Let `u` be a smooth family
-and `f` a smooth map on the component `C i` that agrees with `u 0` there. Then the variation of
-`u` on `C i`, read in the bundle `f^*(TM, J)` through the inverse of `fiberEquiv`, is a smooth
-section. -/
-theorem IsSmoothFamily.contMDiff_fiberEquiv_symm_variation {u : ℝ → (Σ i, C i) → M}
-    (hu : IsSmoothFamily I u) {i : ι} (f : C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯)
-    (hf : ∀ y, f y = u 0 ⟨i, y⟩) :
-    ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, G)) ∞ fun y : C i ↦
-      TotalSpace.mk' G (E := (J.pullbackComplexStructure f).Fiber) y
-        (((J.pullbackComplexStructure f).fiberEquiv y).symm (variation I u ⟨i, y⟩)) :=
-  J.contMDiff_pullback_fiberEquiv_symm G f.contMDiff
-    ((hu.contMDiff_variation i).congr fun y ↦ by rw [hf])
 
 section Sobolev
 
