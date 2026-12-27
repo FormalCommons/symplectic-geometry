@@ -131,11 +131,8 @@ theorem surjective_sobolevL_of_isRegularAt {δ : ℝ} (hκ : IsAdmissibleWeight 
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).fiberEquivComp (f a)
           (σ' a z) : TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ]
             TangentSpace I (x.u (x.domain.spherePoint a.prop z))))
-      (fun i ↦ ((Φ i).contMDiff_totalSpace_mk_toEquiv_apply.comp
-          (contMDiff_id.prodMk ((((Real.contDiff_exp.comp
-            (hκs.comp contDiff_fst).neg).smul (hgs i)).contMDiff)))).congr fun z ↦ by
-        rw [Function.comp_apply, CylinderFrame.toEquiv_apply, x.cylinderMap_apply]
-        rfl)
+      (fun i ↦ (Φ i).contMDiff_totalSpace_mk_apply
+        ((Real.contDiff_exp.comp (hκs.comp contDiff_fst).neg).smul (hgs i)))
       (fun i z ↦ by rw [(Φ i).apply_add_one, hgp])
       (fun i ↦ (hgR i).imp fun R hR z hz ↦ by
         rw [hR z hz, smul_zero]
