@@ -18,21 +18,12 @@ The inclusions `inl : E → E × G`, `inr : G → E × G` and the projections `f
 continuous linear map with one of them on the right does not increase its operator norm. A typical
 use is the zero-order part `f ∘ inl` of a map `f` on jets `(v, ∂ v)`.
 
-The inclusions are isometries (Mathlib's `LinearIsometry.inl` and `LinearIsometry.inr`), so
-composing a continuous linear map with one of them on the left keeps its operator norm. The
-proofs follow that of Mathlib's `LinearIsometry.norm_toContinuousLinearMap_comp`, which says
-this for any linear isometry.
-
 ## Main results
 
 * `ContinuousLinearMap.opNorm_comp_inl_le`: `‖f.comp (inl 𝕜 E G)‖ ≤ ‖f‖`.
 * `ContinuousLinearMap.opNorm_comp_inr_le`: `‖f.comp (inr 𝕜 E G)‖ ≤ ‖f‖`.
 * `ContinuousLinearMap.opNorm_comp_fst_le`: `‖g.comp (fst 𝕜 E G)‖ ≤ ‖g‖`.
 * `ContinuousLinearMap.opNorm_comp_snd_le`: `‖g.comp (snd 𝕜 E G)‖ ≤ ‖g‖`.
-* `ContinuousLinearMap.opNorm_inl_comp`: `‖(inl 𝕜 E G).comp f‖ = ‖f‖`, and
-  `ContinuousLinearMap.opNNNorm_inl_comp` for `‖·‖₊`.
-* `ContinuousLinearMap.opNorm_inr_comp`: `‖(inr 𝕜 E G).comp g‖ = ‖g‖`, and
-  `ContinuousLinearMap.opNNNorm_inr_comp` for `‖·‖₊`.
 -/
 
 public section
@@ -62,26 +53,6 @@ theorem opNorm_comp_fst_le (g : E →L[𝕜] H) : ‖g.comp (fst 𝕜 E G)‖ �
 its operator norm. -/
 theorem opNorm_comp_snd_le (g : G →L[𝕜] H) : ‖g.comp (snd 𝕜 E G)‖ ≤ ‖g‖ :=
   (opNorm_comp_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) (norm_snd_le 𝕜 E G))
-
-/-- Composing a continuous linear map into `E` with the inclusion `E → E × G` keeps its operator
-norm. -/
-theorem opNorm_inl_comp (f : H →L[𝕜] E) : ‖(inl 𝕜 E G).comp f‖ = ‖f‖ :=
-  opNorm_ext _ _ fun x ↦ by simp
-
-/-- Composing a continuous linear map into `E` with the inclusion `E → E × G` keeps its operator
-norm, stated for `‖·‖₊`. -/
-theorem opNNNorm_inl_comp (f : H →L[𝕜] E) : ‖(inl 𝕜 E G).comp f‖₊ = ‖f‖₊ :=
-  NNReal.eq (opNorm_inl_comp f)
-
-/-- Composing a continuous linear map into `G` with the inclusion `G → E × G` keeps its operator
-norm. -/
-theorem opNorm_inr_comp (g : H →L[𝕜] G) : ‖(inr 𝕜 E G).comp g‖ = ‖g‖ :=
-  opNorm_ext _ _ fun x ↦ by simp
-
-/-- Composing a continuous linear map into `G` with the inclusion `G → E × G` keeps its operator
-norm, stated for `‖·‖₊`. -/
-theorem opNNNorm_inr_comp (g : H →L[𝕜] G) : ‖(inr 𝕜 E G).comp g‖₊ = ‖g‖₊ :=
-  NNReal.eq (opNorm_inr_comp g)
 
 end ContinuousLinearMap
 
