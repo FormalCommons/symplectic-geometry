@@ -69,7 +69,7 @@ subsequence (`SymplecticGeometry.Floer.ChartBubbleTreeLimit.compStrictMono`,
 `TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`), whose readings at a level are those of
 the tree at the steps of the subsequence
 (`TauCeti.SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff`,
-`BubbleTreeLevel.lean`).
+`BubbleTreeLevel/Basic.lean`).
 
 ## References
 

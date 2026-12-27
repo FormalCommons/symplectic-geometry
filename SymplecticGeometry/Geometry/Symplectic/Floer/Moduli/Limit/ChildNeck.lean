@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Neck
 
 /-!
@@ -21,10 +21,10 @@ in that chart
 tree `T` of spheres, attached to each other. Let `b` be children of `a`
 whose points on `a` tend to `z`, and whose values at their node toward `a` converge.
 `TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level_and_eq_sphere`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeLevel.lean`) finds, along one
-subsequence, the level of `T` at which each child is seen at a finite point, or the neck of `T`
-in which its point falls: the neck between `z` and the root of `T`, or the neck between a level
-`i` and its child level `j` found at the bubbling point `T.w j` of `i`.
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeLevel/Basic.lean`) finds,
+along one subsequence, the level of `T` at which each child is seen at a finite point, or the neck
+of `T` in which its point falls: the neck between `z` and the root of `T`, or the neck between a
+level `i` and its child level `j` found at the bubbling point `T.w j` of `i`.
 
 This file gives the limit at the node of a child in a neck. In the root neck it is the value of
 the root sphere of `T` at `∞`, which is the value of the limit sphere of `a` at `z` when `T` is
@@ -47,9 +47,9 @@ one point of the domain
 and they converge to the limit of the child. The descent through the levels, and the passage to
 the tree along a subsequence, are
 `TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level_and_eq_sphere`
-(`BubbleTreeLevel.lean`), which takes the limits in the necks along every subsequence. At the points
-of a neck, the neck carries little energy, and the values tend to the value of the sphere above:
-this is
+(`BubbleTreeLevel/Basic.lean`), which takes the limits in the necks along every subsequence. At
+the points of a neck, the neck carries little energy, and the values tend to the value of the
+sphere above: this is
 `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit`
 for the root neck, and
 `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint`
