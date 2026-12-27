@@ -980,7 +980,7 @@ exactly when it lies in the complement `complDivisor` of the divisor. -/
 theorem mem_outerPiece_divisor_iff (x : WeightBlowup hψ hl hε) :
     x ∈ outerPiece (WeightBlowup.divisor_mem_modelChart_source hψ hl hε) ↔
       x ∈ WeightBlowup.complDivisor hψ hl hε := by
-  rw [mem_outerPiece_iff, WeightBlowup.range_divisor, mem_compl_iff, not_not, SetLike.mem_coe]
+  rw [mem_outerPiece_iff, WeightBlowup.range_divisor, notMem_compl_iff, SetLike.mem_coe]
 
 /-- The outer piece of the blowdown of the divisor, read in `M`: `complDivisorSymplectomorph`. -/
 private def outerDiffeomorph :
