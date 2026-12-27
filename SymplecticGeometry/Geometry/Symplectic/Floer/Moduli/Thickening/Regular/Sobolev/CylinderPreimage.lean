@@ -299,7 +299,7 @@ theorem contMDiff_weightedEvalL_of_sobolevL_fst_ae_eq {δ : ℝ} (hκ : IsAdmiss
     fun z ↦ ?_
   rw [Function.comp_apply, CylinderFrame.toEquiv_apply, x.cylinderMap_apply,
     CylinderFrame.weightedEvalL_apply]
-  rfl
+  simp only [id_eq, Function.comp_apply, Pi.smul_apply']
 
 end ThickenedTrajectory
 
