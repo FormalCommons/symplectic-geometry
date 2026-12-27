@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Decay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.WeightedDecay
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.SquareIntegrable
 import TauCeti.Analysis.Sobolev.Strip.ExpWeight
 import TauCeti.Topology.UniformSpace.UniformConvergence.Bounded
 
@@ -30,6 +31,9 @@ the strip, `0 < p ≤ ∞`; in particular in `L^{r'}`, `r' = r / (r - 1)`, for e
   the same for annihilators of the image of `H¹`.
 * `IsAdmissibleWeight.memLp_of_forall_integral_inner_weightedOperatorL_eq_zero`: such an
   annihilator lies in every `Lᵖ` of the strip.
+* `IsAdmissibleWeight.memLp_two_of_forall_integral_inner_weightedCoeff_eq_zero`: conversely, an
+  annihilator of the image of the test sections that lies in `Lᵠ`, `1 < q ≤ 2`, is square
+  integrable, by `TauCeti.CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero`.
 
 ## Proof
 
@@ -93,6 +97,25 @@ namespace IsAdmissibleWeight
 
 variable {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ}
 
+/-- **The zero-order part of the weighted field is bounded on the strip.** For an admissible
+weight `κ`, the zero-order part `z ↦ (Φ i).weightedCoeff κ z ∘ inl` of the weighted field is
+bounded on the strip `ℝ × [0, 1]`. -/
+theorem exists_norm_weightedCoeff_comp_inl_le (hκ : IsAdmissibleWeight Φ κ δ)
+    (i : Fin (x.domain.length + 1)) :
+    ∃ K : ℝ≥0, ∀ z ∈ (univ : Set ℝ) ×ˢ Icc 0 1,
+      ‖((Φ i).weightedCoeff κ z).comp (inl ℝ F (F × F))‖ ≤ K := by
+  have := (Φ i).finiteDimensional
+  -- The field is continuous with uniform limits at both ends, so it is bounded on the strip.
+  obtain ⟨K, hK⟩ := exists_forall_norm_le_of_tendstoUniformlyOn isCompact_Icc
+    (hκ.contDiff_weightedCoeff i).continuous.continuousOn
+    ((Φ i).tendstoUniformlyOn_weightedCoeff_atBot hκ.tendsto_deriv_atBot)
+    ((Φ i).tendstoUniformlyOn_weightedCoeff_atTop hκ.tendsto_deriv_atTop)
+  refine ⟨K.toNNReal, fun z hz ↦ ?_⟩
+  refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+  refine (mul_le_of_le_one_right (norm_nonneg _)
+    (ContinuousLinearMap.norm_inl_le_one ℝ F (F × F))).trans ?_
+  exact (hK z.1 z.2 hz.2).trans (le_max_left _ _)
+
 /-- **Annihilators of the weighted operator on test sections decay at the rate of the weight.**
 Let `κ` be an admissible weight of rate `δ`. If `η` is square integrable on the strip and
 `∫ Re ⟪η, (Φ i).weightedCoeff κ (jet ξ)⟫ = 0` for every test section `ξ`, then `η` agrees almost
@@ -110,15 +133,7 @@ theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_weightedCoeff
   have hlimp := (Φ i).tendstoUniformlyOn_weightedCoeff_atTop hκ.tendsto_deriv_atTop
   have hlimm := (Φ i).tendstoUniformlyOn_weightedCoeff_atBot hκ.tendsto_deriv_atBot
   have hcont := hκ.contDiff_weightedCoeff i
-  -- The field is bounded on the strip, hence so is its zero-order part.
-  obtain ⟨K, hK⟩ := exists_forall_norm_le_of_tendstoUniformlyOn isCompact_Icc
-    (hcont.continuous.continuousOn) hlimm hlimp
-  have hBK : ∀ z ∈ (univ : Set ℝ) ×ˢ Icc 0 1,
-      ‖((Φ i).weightedCoeff κ z).comp (inl ℝ F (F × F))‖ ≤ K.toNNReal := fun z hz ↦ by
-    refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
-    refine (mul_le_of_le_one_right (norm_nonneg _)
-      (ContinuousLinearMap.norm_inl_le_one ℝ F (F × F))).trans ?_
-    exact (hK z.1 z.2 hz.2).trans (le_max_left _ _)
+  obtain ⟨K, hBK⟩ := hκ.exists_norm_weightedCoeff_comp_inl_le i
   exact exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero
     ((Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ)
     ((Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ) hκ.pos.le
@@ -171,6 +186,23 @@ theorem memLp_of_forall_integral_inner_weightedOperatorL_eq_zero
       hη₀.continuous.aestronglyMeasurable (.of_forall fun z ↦ (hC z).trans ?_))
   rw [neg_mul, Real.norm_eq_abs]
   exact le_abs_self _
+
+/-- **`Lᵠ` annihilators of the weighted operator on test sections are square integrable.** Let
+`κ` be an admissible weight. If `η ∈ Lᵠ` on the strip, for some `1 < q ≤ 2`, and
+`∫ Re ⟪η, (Φ i).weightedCoeff κ (jet ξ)⟫ = 0` for every test section `ξ`, then `η` is square
+integrable on the strip. -/
+theorem memLp_two_of_forall_integral_inner_weightedCoeff_eq_zero
+    (hκ : IsAdmissibleWeight Φ κ δ) (i : Fin (x.domain.length + 1)) {q : ℝ≥0} (hq : 1 < q)
+    (hq2 : q ≤ 2) {η : ℝ × ℝ → F} (hη : MemLp η q stripMeasure)
+    (h : ∀ ξ ∈ testSection F,
+      ∫ z, (inner ℂ (η z) ((Φ i).weightedCoeff κ z (jet ξ z))).re ∂stripMeasure = 0) :
+    MemLp η 2 stripMeasure := by
+  have := (Φ i).finiteDimensional
+  have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
+  obtain ⟨K, hBK⟩ := hκ.exists_norm_weightedCoeff_comp_inl_le i
+  exact CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero
+    ((Φ i).weightedCoeff_add_one κ) ((Φ i).weightedCoeff_apply_zero_fst κ)
+    ((hκ.contDiff_weightedCoeff i).continuous.clm_comp continuous_const) hBK hq hq2 hη h
 
 end IsAdmissibleWeight
 
