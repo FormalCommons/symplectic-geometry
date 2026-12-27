@@ -25,8 +25,10 @@ coordinates `u : Fin 2 → K`, the quotient `OnePoint.projDiv (u 0) (u 1)`, whic
 `u = 0`. For `u ≠ 0` it is the point of the line spanned by `u` under Mathlib's
 `OnePoint.equivProjectivization` (`OnePoint.ofHomogeneous_eq_symm_mk`); two such points agree
 exactly when the determinant of the matrix with rows `u` and `w` vanishes
-(`OnePoint.ofHomogeneous_eq_ofHomogeneous_iff`, from Tau Ceti's `OnePoint.eq_iff_det_eq_zero`);
-and over a proper nontrivially normed field the map is continuous at every `u ≠ 0`
+(`OnePoint.ofHomogeneous_eq_ofHomogeneous_iff`, from Tau Ceti's `OnePoint.eq_iff_det_eq_zero`),
+while for any two vectors, zero or not, that give the same point the determinant vanishes
+(`OnePoint.det_eq_zero_of_ofHomogeneous_eq`); and over a proper nontrivially normed field the map
+is continuous at every `u ≠ 0`
 (`OnePoint.continuousAt_ofHomogeneous`).
 -/
 
@@ -102,6 +104,17 @@ theorem ofHomogeneous_eq_ofHomogeneous_iff {u w : Fin 2 → K} (hu : u ≠ 0) (h
   classical
   exact eq_iff_det_eq_zero (equivProjectivization_ofHomogeneous hu)
     (equivProjectivization_ofHomogeneous hw)
+
+/-- If two vectors give the same point, the determinant of the matrix with rows `u` and `w`
+vanishes. Unlike `OnePoint.ofHomogeneous_eq_ofHomogeneous_iff`, neither vector needs to be
+nonzero: a zero row makes the determinant vanish. -/
+theorem det_eq_zero_of_ofHomogeneous_eq {u w : Fin 2 → K}
+    (h : ofHomogeneous u = ofHomogeneous w) : (Matrix.of ![u, w]).det = 0 := by
+  by_cases hu : u = 0
+  · exact Matrix.det_eq_zero_of_row_eq_zero 0 fun j ↦ by simp [hu]
+  by_cases hw : w = 0
+  · exact Matrix.det_eq_zero_of_row_eq_zero 1 fun j ↦ by simp [hw]
+  exact (ofHomogeneous_eq_ofHomogeneous_iff hu hw).1 h
 
 end Homogeneous
 
