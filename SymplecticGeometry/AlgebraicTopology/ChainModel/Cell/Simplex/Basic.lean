@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 import SymplecticGeometry.Data.Finset.Preimage
 import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
+import SymplecticGeometry.Topology.PL.Triangulation.StdSimplex
 
 /-!
 # Faces of the standard simplex
@@ -222,22 +223,17 @@ def stdSimplexFaceIso (V : (stdSimplex ι).Idx) : (stdSimplex ι).face V ⟶ std
             (stdSimplex V.val).triangulation.ι => (⟨i.val,
               PreAbstractSimplicialComplex.mem_vertices_simplex_iff.2 i.property⟩ :
             ((stdSimplex ι).face V).triangulation.ι))
-          (OrderedTriangulation.realizes_iff_forall_realization.mpr fun y => ?_)
-        apply Finsupp.mapDomain_injective ((stdSimplex ι).faceVertexEmb V).injective
-        refine (face_e_symm_val _).trans ?_
-        refine (OrderedTriangulation.coe_stdSimplex_e_symm_apply _).trans ?_
-        rw [coe_stdSimplexFaceHomeomorph_symm_apply]
-        refine (Convexity.StdSimplex.weights_map _ _).trans ?_
-        refine Eq.trans ?_ Finsupp.mapDomain_comp
-        -- The barycentric coordinates of `y` are the weights of its image in the simplex.
-        have hy := OrderedTriangulation.coe_stdSimplex_e_symm_apply
-          ((OrderedTriangulation.stdSimplex V.val).e y)
-        rw [Homeomorph.symm_apply_apply] at hy
-        convert (congrArg (Finsupp.mapDomain Subtype.val) hy).symm using 2
-        -- The triangulation of `stdSimplex ι` is `OrderedTriangulation.stdSimplex ι` by
-        -- definition (`stdSimplex_triangulation`).
-        · rfl
-        · exact faceVertexEmb_apply _ }
+          (OrderedTriangulation.Realizes.of_comp ((stdSimplex ι).faceVertexEmb V).injective
+            realizes_faceVertexEmb ?_)
+        -- Read in `stdSimplex ι`, the composite pushes the weights forward along the inclusion of
+        -- `V`. `realizes_stdSimplex_map` is stated for `OrderedTriangulation.stdSimplex`, the
+        -- triangulation of `stdSimplex` by definition (`stdSimplex_triangulation`).
+        have h : (stdSimplex V.val).triangulation.Realizes (stdSimplex ι).triangulation
+            Subtype.val (Convexity.StdSimplex.map (R := ℝ) Subtype.val) :=
+          OrderedTriangulation.realizes_stdSimplex_map _
+        convert h using 1
+        · exact funext fun _ => faceVertexEmb_apply _
+        · exact funext (coe_stdSimplexFaceHomeomorph_symm_apply V) }
   idxIso := (stdSimplexFaceIdxIso V).symm
   stratum_apply' x := by
     rw [OrderIso.eq_symm_apply]

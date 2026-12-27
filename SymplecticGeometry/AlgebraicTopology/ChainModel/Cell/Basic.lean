@@ -513,7 +513,7 @@ theorem isStratification_face :
 /-- The inclusion of the face of `X` at `s` into `X` is piecewise linear. -/
 theorem isPLMap_face_val :
     (X.face s).triangulation.IsPLMap X.triangulation (Subtype.val : X.face s → X) :=
-  X.triangulation.isPLMap_restrict_val (X.subcomplex_le s) (X.preimage_Iic s)
+  realizes_faceVertexEmb.isPLMap
 
 /-- A map into the face of `X` at `s` is piecewise linear exactly when its composite with the
 inclusion of the face into `X` is piecewise linear. -/
@@ -798,16 +798,12 @@ def faceFaceIso (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
           continuous_toFun := by fun_prop
           continuous_invFun := by fun_prop }
       isPLMap := by
-        refine (OrderedTriangulation.realizes_iff_forall_realization
-          (g := X.faceFaceVertexEmb s t)).mpr (fun y => ?_) |>.isPLMap
-        apply Finsupp.mapDomain_injective (X.faceVertexEmb t.val).injective
-        -- Both sides are the coordinates of the point in `X`, read through the two faces.
-        have h₁ := face_e_symm_val (X := X) (s := s) (((X.face s).face t).triangulation.e y).val
-        have h₂ := symm_face_e_val (X := X.face s) (s := t) y
-        refine (face_e_symm_val _).trans <| h₁.symm.trans <| (congrArg _ h₂).trans ?_
-        rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
-        -- Both composites of vertex maps send a vertex to itself as a vertex of `X`.
-        rfl }
+        refine (OrderedTriangulation.Realizes.of_comp (g := X.faceFaceVertexEmb s t)
+          (X.faceVertexEmb t.val).injective realizes_faceVertexEmb ?_).isPLMap
+        rw [← Function.Embedding.coe_trans, faceFaceVertexEmb_trans_faceVertexEmb,
+          Function.Embedding.coe_trans]
+        -- Read in `X`, the map is the inclusion of the face at `t` of the face at `s`.
+        exact realizes_faceVertexEmb.comp realizes_faceVertexEmb }
   idxIso :=
     { toFun u := ⟨u.val.val, u.property⟩
       invFun u := ⟨⟨u.val, u.property.trans t.property⟩, u.property⟩
