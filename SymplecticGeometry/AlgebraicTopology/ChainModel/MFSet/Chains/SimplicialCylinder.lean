@@ -135,6 +135,7 @@ theorem orientationEquiv_simplicialTriangulation_cellIso_apply (n : simplicial.{
     (z : (simplex.{u} n.down).orientation s) :
     Iso.orientationEquiv (simplicialTriangulation.cellIso n) h z = z :=
   (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (simplicialTriangulation_cellIso n) h
+    -- `OrderIso.refl_apply` does not match the coercion that `id_idxIso` leaves.
     (by rw [id_idxIso]; rfl)) z).trans
     (LinearEquiv.congr_fun (Iso.orientationEquiv_id s _) z)
 
@@ -258,7 +259,10 @@ theorem intChainsLof_face_prism_atZero_top {n : ℕ} (g : simplicial.{u}.Generat
         (Iso.orientationEquiv ((stdCylι₀).iso g.idx) (Iso.idxIso _).map_top z) := by
   have h := simplicialTriangulation.intChainsLof_face_cylinderGenerator_atZero_top
     isOrdered_simplicialTriangulation g hs z
-  rwa [orientationEquiv_simplicialTriangulation_cellIso_apply] at h
+  rw [orientationEquiv_simplicialTriangulation_cellIso_apply] at h
+  -- `h` reads the cell of `g` as `simplicialTriangulation.cell g.idx`, which is the standard
+  -- simplex by definition (`simplicialTriangulation_cell`).
+  exact h
 
 /-- **The face of the prism at the end `1`.** Let `g` be a generator of degree `n` of the standard
 simplicial MF-set, and `σ` a face of the triangulation of its simplex such that `σ × {1}` is a
