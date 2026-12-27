@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Homeomorph.Lemmas
+public import Mathlib.Topology.MetricSpace.Defs
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 
 /-!
 # The open ball, the sphere and the closed ball
@@ -21,6 +23,9 @@ inclusion.
 A bijection of a pseudometric space that maps an open ball onto itself and fixes the sphere of
 the same centre and radius pointwise maps the closed ball onto itself.
 
+In a metric space, the closed balls of a small enough common radius about finitely many distinct
+points are pairwise disjoint.
+
 ## Main results
 
 * `Metric.range_inclusion_ball_eq_compl`: the open ball is the complement of the sphere in the
@@ -28,6 +33,8 @@ the same centre and radius pointwise maps the closed ball onto itself.
 * `Metric.sphereHomeomorphComplRangeInclusionBall`: the sphere is homeomorphic to the complement
   of the open ball in the closed ball.
 * `Equiv.image_closedBall_eq_of_eqOn_sphere`: the closed ball is mapped onto itself.
+* `Set.InjOn.eventually_pairwiseDisjoint_closedBall`: small closed balls about distinct points
+  are pairwise disjoint.
 -/
 
 public section
@@ -88,6 +95,19 @@ theorem Equiv.image_closedBall_eq_of_eqOn_sphere {X : Type*} [PseudoMetricSpace 
     ext y
     simpa using (hball (σ.symm y)).symm
   rw [← ball_union_sphere, image_union, hb, hsphere.image_eq_self]
+
+/-- In a metric space, if `c` is injective on a finset `s`, then for every small enough radius
+`r` the closed balls `closedBall (c i) r`, `i ∈ s`, are pairwise disjoint. -/
+theorem Set.InjOn.eventually_pairwiseDisjoint_closedBall {α ι : Type*} [MetricSpace α]
+    {c : ι → α} {s : Finset ι} (hc : InjOn c s) :
+    ∀ᶠ r in 𝓝 (0 : ℝ), (s : Set ι).PairwiseDisjoint fun i => closedBall (c i) r := by
+  have : ∀ᶠ r in 𝓝 (0 : ℝ), ∀ i ∈ s, ∀ j ∈ s, i ≠ j → r + r < dist (c i) (c j) :=
+    (Filter.eventually_all_finset s).2 fun i hi => (Filter.eventually_all_finset s).2 fun j hj =>
+      Filter.eventually_imp_distrib_left.2 fun hij =>
+        (eventually_lt_nhds (half_pos (dist_pos.2 fun h => hij (hc hi hj h)))).mono
+          fun _ _ => by linarith
+  filter_upwards [this] with r hr i hi j hj hij
+  exact closedBall_disjoint_closedBall (hr i hi j hj hij)
 
 end
 
