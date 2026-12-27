@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.CodimOne
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne.Simplex
 

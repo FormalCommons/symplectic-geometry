@@ -11,7 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Collar
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.GlueStep
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Iso
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IsoFace
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Face
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Collar.Extend
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.MapFace
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
