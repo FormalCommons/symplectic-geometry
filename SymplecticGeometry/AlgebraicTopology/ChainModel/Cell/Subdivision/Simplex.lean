@@ -85,16 +85,6 @@ universe u
 
 variable {n : ℕ}
 
-/-- The vertex set of the standard simplex is a simplex of its triangulating complex. -/
-theorem univ_mem_simplex_triangulation_K :
-    (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) ∈ (simplex.{u} n).triangulation.K :=
-  TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr Finset.univ_nonempty
-
-/-- The standard `n`-simplex has `n + 1` vertices. -/
-theorem card_univ_simplex :
-    (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))).card = n + 1 := by
-  simp
-
 /-- The **face of a flag** of the standard `n`-simplex: for a permutation `π` of `Fin (n + 1)`
 and `k : Fin (n + 1)`, the face spanned by the vertices `π k, …, π n`, read in
 `ULift (Fin (n + 1))`. It is the face `flagFace` of the flag of the top simplex. -/
@@ -237,8 +227,7 @@ theorem exists_simplexFlag_eq {σ : Finset (simplex.{u} n).subdivision.triangula
   obtain ⟨ρ, hρ, hρc, π, rfl⟩ := exists_flagSimplex_eq_of_card_le
     ((simplex.{u} n).mem_subdivision_subcomplex_iff.mp hσ).1 hσc fun v _ =>
       (Finset.card_le_univ (α := ULift.{u} (Fin (n + 1))) _).trans_eq (by simp)
-  obtain rfl : ρ = (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) :=
-    Finset.eq_univ_of_card (α := ULift.{u} (Fin (n + 1))) _ (by simp [hρc])
+  obtain rfl := Finset.eq_univ_of_card_ulift_fin hρc
   exact ⟨π, simplexFlag_def π⟩
 
 /-- The **cell of a flag**: the `n`-cell of the triangulating complex of the subdivided standard

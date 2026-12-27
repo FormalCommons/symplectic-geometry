@@ -62,8 +62,12 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
   dimension `n`.
 * `SymplecticGeometry.PLCell.simplex_card_sub_one_le`,
   `SymplecticGeometry.PLCell.simplex_card_sub_one_lt`: the other strata have smaller dimension.
-* `SymplecticGeometry.PLCell.coe_eq_univ_of_card_face_simplex_eq`: the only face of the
-  triangulation of the standard `n`-simplex with `n + 1` vertices is the set of all vertices.
+* `SymplecticGeometry.PLCell.univ_mem_simplex_triangulation_K`,
+  `SymplecticGeometry.PLCell.card_univ_simplex`: the set of all vertices of the standard
+  `n`-simplex is a face of its triangulation, with `n + 1` vertices.
+* `SymplecticGeometry.PLCell.card_face_simplex_eq`: a face `σ` of the triangulation of the
+  standard simplex has `σ.card - 1 + 1` vertices, as many as the standard simplex of dimension
+  `σ.card - 1`.
 * `SymplecticGeometry.PLCell.coe_stdSimplexCongr`,
   `SymplecticGeometry.PLCell.coe_coe_stdSimplexCongr_idxIso_apply`: the maps of points and of
   indices of `stdSimplexCongr`.
@@ -382,13 +386,23 @@ theorem simplex_card_sub_one_lt {n : ℕ} {V : (simplex.{u} n).Idx} (hV : V ≠ 
   have := V.property.card_pos
   omega
 
-/-- **The top face of the triangulation of the standard `n`-simplex is unique.** A face of the
-triangulation of the standard `n`-simplex with `n + 1` vertices is the set of all vertices. -/
-theorem coe_eq_univ_of_card_face_simplex_eq {n : ℕ}
-    {σ : TauCeti.SetLike.Face (simplex.{u} n).triangulation.K} (h : σ.val.card = n + 1) :
-    σ.val = (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) :=
-  Finset.eq_univ_of_card (α := ULift.{u} (Fin (n + 1))) σ.val
-    (by rw [h, Fintype.card_ulift, Fintype.card_fin])
+/-- The standard `n`-simplex has `n + 1` vertices. -/
+theorem card_univ_simplex {n : ℕ} :
+    (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))).card = n + 1 := by
+  simp
+
+/-- The set of all vertices of the standard `n`-simplex is a face of its triangulation. -/
+theorem univ_mem_simplex_triangulation_K {n : ℕ} :
+    (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) ∈ (simplex.{u} n).triangulation.K :=
+  TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr Finset.univ_nonempty
+
+/-- A face of the triangulation of the standard simplex is nonempty, so its number of vertices
+is one more than its number of vertices minus one: the number of vertices of the standard simplex
+of dimension `σ.card - 1`. -/
+theorem card_face_simplex_eq {n : ℕ} (σ : TauCeti.SetLike.Face (simplex.{u} n).triangulation.K) :
+    σ.val.card = σ.val.card - 1 + 1 :=
+  (Nat.sub_one_add_one (Finset.card_ne_zero.mpr
+    (TauCeti.AbstractSimplicialComplex.mem_top_iff.mp σ.property))).symm
 
 /-- The face of the triangulation of the standard `n`-simplex that corresponds to the top stratum,
 the set of all vertices, has `n + 1` vertices. -/

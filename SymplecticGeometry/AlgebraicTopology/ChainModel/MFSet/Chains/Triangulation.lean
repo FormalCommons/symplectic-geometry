@@ -436,8 +436,7 @@ theorem fundamentalSimplicialChain_simplex_top {n : ℕ} (ρ : C(PLCell.simplex.
   let c₀ : AbstractSimplicialComplex.RealizationCell (PLCell.simplex.{u} n).triangulation.K n :=
     ⟨(PLCell.stdSimplexIdxOrderIso (ULift.{u} (Fin (n + 1)))).symm ⊤, by
       rw [PLCell.coe_stdSimplexIdxOrderIso_symm_apply]
-      exact (Finset.card_univ (α := ULift.{u} (Fin (n + 1)))).trans
-        (by rw [Fintype.card_ulift, Fintype.card_fin])⟩
+      exact PLCell.card_univ_simplex⟩
   have hc₀ : c₀.val.val = (⊤ : (PLCell.simplex.{u} n).Idx).val :=
     PLCell.coe_stdSimplexIdxOrderIso_symm_apply _
   rw [fundamentalSimplicialChain_eq_finsum, finsum_eq_single _ c₀ fun c hc => ?_,
