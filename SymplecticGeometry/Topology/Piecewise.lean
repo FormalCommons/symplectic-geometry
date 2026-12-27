@@ -5,9 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Finset.Insert
 public import Mathlib.Data.Set.Piecewise
 public import Mathlib.Topology.Defs.Filter
-public import Mathlib.Topology.Separation.Basic
+public import SymplecticGeometry.Data.Set.Pairwise.Index
 import Mathlib.Topology.Piecewise
 
 /-!
@@ -16,7 +17,9 @@ import Mathlib.Topology.Piecewise
 Given a map `w : α → β`, sets `A i ⊆ α` and maps `f i : α → β` for `i` in a finset `s`, the map
 `Set.finsetPatch w A f s` is `f i` on `A i` for `i ∈ s` and `w` off all of these sets. It is
 well defined, in the sense that the value on `A i` is `f i`, when the sets `A i`, `i ∈ s`, are
-pairwise disjoint. Adding an index `j` to `s` changes the map once more, on `A j`, as
+pairwise disjoint. It is the gluing `Option.elim (Set.indexOf K x) w f` of
+`SymplecticGeometry.Data.Set.Pairwise.Index`, for the family `K` of the sets `A i`, `i ∈ s`,
+indexed by the subtype of `s`. Adding an index `j` to `s` changes the map once more, on `A j`, as
 `Set.piecewise` does (`Set.finsetPatch_insert`), so properties of `Set.piecewise` pass to
 `Set.finsetPatch` by induction on `s`.
 
@@ -44,27 +47,28 @@ namespace Set
 
 variable {α β ι : Type*} (w : α → β) (A : ι → Set α) (f : ι → α → β) {s : Finset ι}
 
-open scoped Classical in
 /-- The map `w` changed to `f i` on the set `A i`, for every `i ∈ s`: at a point of some `A i`,
-`i ∈ s`, it is `f i` for a choice of such an `i`, and elsewhere it is `w`. When the sets `A i`,
-`i ∈ s`, are pairwise disjoint, its value on `A i` is `f i` (`Set.finsetPatch_of_mem`). -/
+`i ∈ s`, it is `f i` for the index that `Set.indexOf` chooses among such `i`, and elsewhere it is
+`w`. When the sets `A i`, `i ∈ s`, are pairwise disjoint, its value on `A i` is `f i`
+(`Set.finsetPatch_of_mem`). -/
 def finsetPatch (s : Finset ι) (x : α) : β :=
-  if hx : ∃ i ∈ s, x ∈ A i then f hx.choose x else w x
+  (indexOf (fun i : s => A i) x).elim (w x) fun i => f i x
+
+theorem finsetPatch_def (s : Finset ι) (x : α) :
+    finsetPatch w A f s x = (indexOf (fun i : s => A i) x).elim (w x) fun i => f i x :=
+  (rfl)
 
 /-- On `A i`, `i ∈ s`, the patched map is `f i`, when the sets `A i`, `i ∈ s`, are pairwise
 disjoint. -/
 theorem finsetPatch_of_mem (hd : (s : Set ι).PairwiseDisjoint A) {i : ι} (hi : i ∈ s) {x : α}
     (hx : x ∈ A i) : finsetPatch w A f s x = f i x := by
-  have hx' : ∃ i ∈ s, x ∈ A i := ⟨i, hi, hx⟩
-  rw [finsetPatch, dite_eq_left hx',
-    hd.elim hx'.choose_spec.1 hi (not_disjoint_iff.2 ⟨x, hx'.choose_spec.2, hx⟩)]
+  rw [finsetPatch_def, indexOf_of_mem (K := fun j : s => A j) (i := ⟨i, hi⟩)
+    (fun a b hab => hd a.property b.property (Subtype.coe_injective.ne hab)) hx, Option.elim_some]
 
 /-- Off every `A i`, `i ∈ s`, the patched map is `w`. -/
 theorem finsetPatch_of_forall_notMem {x : α} (hx : ∀ i ∈ s, x ∉ A i) :
     finsetPatch w A f s x = w x := by
-  rw [finsetPatch, dite_eq_right]
-  rintro ⟨i, hi, hxi⟩
-  exact hx i hi hxi
+  rw [finsetPatch_def, indexOf_of_notMem (by simpa using hx), Option.elim_none]
 
 /-- Patched on the empty family, the map is `w`. -/
 @[simp]
@@ -115,13 +119,5 @@ theorem continuous_finsetPatch {w : α → β} {A : ι → Set α} {f : ι → �
         (subset_closure hxi) (frontier_subset_closure hx)]
 
 end Set
-
-/-- A continuous map into a T₁ space that takes the value `a` off a set `K` takes it on the
-frontier of `K` too. -/
-theorem Continuous.apply_eq_of_mem_frontier {α β : Type*} [TopologicalSpace α]
-    [TopologicalSpace β] [T1Space β] {f : α → β} (hf : Continuous f) {K : Set α} {a : β}
-    (h : ∀ x ∉ K, f x = a) {x : α} (hx : x ∈ frontier K) : f x = a :=
-  closure_minimal (s := Kᶜ) (t := f ⁻¹' {a}) h (isClosed_singleton.preimage hf)
-    (frontier_subset_closure (by rwa [frontier_compl] : x ∈ frontier Kᶜ))
 
 end

@@ -9,6 +9,7 @@ public import Mathlib.Topology.MetricSpace.Defs
 public import SymplecticGeometry.Topology.Piecewise
 public import TauCeti.Topology.Homotopy.LocallyEquiconnected.Basic
 import Mathlib.Topology.Algebra.Algebra
+import SymplecticGeometry.Topology.Separation.Basic
 import SymplecticGeometry.Topology.UniformSpace.Compact
 
 /-!
