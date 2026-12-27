@@ -2259,21 +2259,26 @@ with kernels identified (`Floer.ThickenedTrajectory.surjective_gluingSectionDeri
 small gluing parameters the derivative `D_g` of the section at `0` has a
 right inverse `Q_g` with `‖Q_g‖ ≤ C`, `C` independent of `g`, whose range
 is the kernel of a fixed projection `L_g` onto the glued kernel, as
-Pardon's §C.7 asks (`im Q = ker L`). On a break it is Tau Ceti's linear
-gluing of Fredholm pieces,
-`TauCeti.CylinderSobolev.exists_forall_ge_exists_rightInverse_coprod_jetOperator_gluedCoeff_of_isFredholm`,
-applied to the weighted coefficient fields, with the sphere components,
-the node conditions, the finite-rank terms and the directions `ċ`, `ė`,
-`μ` as stabilizers, then a Neumann series for the difference between
-`D_g` and the glued operator, as in Tau Ceti's
-`TauCeti.SymplecticForm.eventually_exists_rightInverse_floerSobolevOperator_preglue_of_eventually_eq`.
-Tau Ceti's theorems are on `W^{1,2}`; the change of exponent is that of
-`Gluing/Linear/Exponent.lean`, which the building issue generalizes from
-one cylinder to the stabilized operator if needed. At a bubble node the
-neck is a long cylinder in the circular coordinates, and the same linear
-gluing applies to the Cauchy–Riemann operators read there; Tau Ceti has
-no such statement for spheres, and the file adapts the cylinder one,
-crediting it.
+Pardon's §C.7 asks (`im Q = ker L`). On a break it is Tau Ceti's
+stabilized linear gluing on `W^{1,p}`, for every `1 ≤ p`,
+`TauCeti.StripSobolev.exists_forall_ge_exists_rightInverse_coprod_jetOperator_gluedCoeff`
+(`Analysis/Sobolev/Strip/Glued/Basic.lean`), with `p = r`, applied to
+the weighted coefficient fields. It takes the stabilizers `ι₁`, `ι₂` as
+given, so the sphere components, the node conditions, the finite-rank
+terms and the directions `ċ`, `ė`, `μ` enter as stabilizers. The
+difference between `D_g` and the glued operator is then absorbed by a
+Neumann series:
+`TauCeti.CylinderSobolev.exists_forall_ge_exists_rightInverse_coprod_jetOperator_gluedCoeff_of_ae_norm_sub_le`
+(`Analysis/Sobolev/Cylinder/Glued/Family.lean`) gives one neck length
+for every pair of coefficient fields within `δ` of the pieces, with the
+same stabilizers, and
+`TauCeti.SymplecticForm.eventually_exists_rightInverse_coprod_floerSobolevOperator_preglue_of_eventually_eq`
+(on `W^{1,q}`, `1 ≤ q`) is the same step for the Floer operator along a
+preglued map in a vector space. At a bubble node the neck is a long
+cylinder in the circular coordinates; the same abstract theorem covers
+any essentially bounded coefficient fields with matching ends, so it
+applies as it stands to the weighted Cauchy–Riemann coefficient fields
+read there.
 
 **The quadratic estimate** (`Gluing/Quadratic.lean`).
 `Floer.ThickenedTrajectory.exists_norm_gluingRemainder_sub_le`: the
@@ -2364,7 +2369,9 @@ The building issues of issue 7, in order; each waits for building issue
 8. `Gluing/Newton.lean`: `kernelPreglue`,
    `existsUnique_gluingCorrection`, `glue`. Waits for 6 and 7.
 9. `Gluing/Map.lean`: regularity and continuity of the gluing map.
-   Waits for 8.
+   Waits for 8 and for `Regular/Sobolev/Regularity.lean` of *Floer
+   trajectories* (#28427), which turns the surjectivity in `W^{1,r}`
+   into membership of `regLocus`.
 10. `Gluing/Surjectivity.lean`: `eventually_exists_glue_iso`. Waits for 8.
 
 ### `Geometry/Symplectic/Floer/Cohomology/Orientation.lean`
@@ -2585,7 +2592,7 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | see its section |
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
 | 6 | Linear theory of the gluing | `Gluing/Linear/` | P73 `Trajectory/` | 600 |
-| 7 | Pregluing and the Newton iteration (split) | `Gluing/`, from `Domain.lean` to `Surjectivity.lean` | 6, the regluing clause of #28410 | see its section |
+| 7 | Pregluing and the Newton iteration (split) | `Gluing/`, from `Domain.lean` to `Surjectivity.lean` | 6, the regluing clause of #28410, P73 `Regular/Sobolev/Regularity.lean` (#28427) | see its section |
 | 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas.lean`, P72 `StableMap/GluingChart.lean` | 500 |
 | 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8, P72 `StableMap/GluingChart.lean` | 500 |
 | 10 | Coherent orientations | `Cohomology/Orientation.lean` | 6, 9, P70 `Orientation.lean` | 600 |
