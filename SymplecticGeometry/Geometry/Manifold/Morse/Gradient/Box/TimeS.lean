@@ -64,11 +64,6 @@ the condition `1 < m' ≤ ‖B⁻¹‖₊⁻¹` cannot hold.
 
 ## Main results
 
-* `SymplecticGeometry.NegGradientBoxChart.nontrivial_unstable` and
-  `SymplecticGeometry.NegGradientBoxChart.nontrivial_stable`: at a nondegenerate critical point,
-  the unstable space of a box chart is nontrivial when the Morse index is positive, and the
-  stable space when it is less than the dimension.
-
 * `SymplecticGeometry.exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm`: on
   every small box, the time-`t` map, `|t| ≤ 1`, read on `Eₛ × Eᵤ`, approximates the product of the
   restrictions of `ι ∘ exp (t • A) ∘ ι⁻¹` with error `η * |t|`; and
@@ -259,30 +254,6 @@ theorem NegGradientBoxChart.exists_approximatesLinearOn_prodMap
         fun r hr F hF ↦ happ r hr F fun p hp ↦ by
           let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
           rw [← addL_eq_iff, hF p hp, read_def, addL_apply, comp_apply, comp_apply]⟩⟩
-
-variable {g} in
-/-- **The unstable space of a box chart is nontrivial at a critical point of positive index.** If
-`c` is a nondegenerate critical point of `f` with positive Morse index, the unstable subspace
-`B.unstable` of a box chart `B` at `c` has a nonzero vector. -/
-theorem NegGradientBoxChart.nontrivial_unstable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M}
-    (B : NegGradientBoxChart g hf c) (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
-    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c) : Nontrivial B.unstable := by
-  obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
-  exact Submodule.nontrivial_iff_ne_bot.2
-    (hc.ne_bot_of_eq_map_ker_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα hs
-      hu hind B.unstable_def)
-
-variable {g} in
-/-- **The stable space of a box chart is nontrivial at a critical point of index less than the
-dimension.** If `c` is a nondegenerate critical point of `f` whose Morse index is less than
-`finrank ℝ E`, the stable subspace `B.stable` of a box chart `B` at `c` has a nonzero vector. -/
-theorem NegGradientBoxChart.nontrivial_stable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M}
-    (B : NegGradientBoxChart g hf c) (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
-    (hind : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) : Nontrivial B.stable := by
-  obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
-  exact Submodule.nontrivial_iff_ne_bot.2
-    (hc.ne_bot_of_eq_map_range_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα
-      hs hu hind B.stable_def)
 
 /-- **The time-`s` maps of the negative gradient flow satisfy the box estimates of the
 continuous-time λ-lemma.** Let `c` be a nondegenerate critical point of positive Morse index of

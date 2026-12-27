@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainEnds
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryData
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Setup
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeS
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Index
 
