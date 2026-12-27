@@ -345,8 +345,8 @@ theorem isFredholm_sobolevL {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) (hp : p
 
 /-- **The index of the weighted realization as a sum over its pieces.** For frames `Φ i` along
 the cylinders of a thickened Floer trajectory `x`, an admissible weight `κ` of rate `δ` and
-`2 < p < ∞`, the index of the weighted realization `sobolevL w Φ hf 𝒜 κ p` is the sum of the
-indices of the elliptic parts `(Φ i).weightedOperatorL κ p` on the cylinders and
+`2 < p < ∞`, the index of the weighted realization `sobolevL w Φ hf 𝒜 κ p` adds up the indices
+of the elliptic parts `(Φ i).weightedOperatorL κ p` on the cylinders and
 `sphereSobolevSuccL (hf a) (𝒜 a) p 0` on the spheres, plus the dimensions of
 `x.flowLineDirections` and of the obstruction spaces `α.val.2.E`, minus the rank of the node
 differences `sobolevNodeDiffL Φ 𝒜 κ p`. -/
