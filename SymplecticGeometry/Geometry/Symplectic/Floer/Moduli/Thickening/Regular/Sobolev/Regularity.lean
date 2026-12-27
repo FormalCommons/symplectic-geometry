@@ -38,7 +38,10 @@ These classes are dense in the codomain: on the cylinders by
 
 The proof follows that of
 `SymplecticGeometry.StableMap.LinearizationSplitting.surjective_sobolevL_of_isRegularAt`
-(`StableMap/Sobolev/Regularity`) for stable maps, with weighted spaces on the cylinders.
+(`StableMap/Sobolev/Regularity`) for stable maps, with weighted spaces on the cylinders. The
+variation on each sphere is read in its pulled back bundle by the same lemma,
+`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation`
+(`StableMap/Linearization`).
 
 ## References
 
@@ -156,12 +159,8 @@ theorem surjective_sobolevL_of_isRegularAt {δ : ℝ} (hκ : IsAdmissibleWeight 
           ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
             (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
               (f a)).Fiber⟯ :=
-      ⟨_, (contMDiff_pullback_fiberEquiv_symm G _ (f a).contMDiff
-        (s := fun y ↦ StableMap.variation I
-          (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
-          (fun τ z' ↦ v.u τ (x.domain.spherePoint z'.1.prop z'.2)) ⟨a, y⟩)
-        ((v.isSmoothFamily_sphere.contMDiff_variation a).congr fun y ↦ by
-          rw [hf, ← v.u_zero])).of_le (by simp)⟩
+      ⟨_, (v.isSmoothFamily_sphere.contMDiff_fiberEquiv_symm_variation (f a) fun y ↦ by
+        rw [hf, ← v.u_zero]).of_le (by simp)⟩
     obtain ⟨h₁, h₂⟩ := sobolevL_of_variation w Φ hf 𝒜 κ p hκ hp v hv (ξ := ξ)
       (fun a y ↦ ContinuousLinearEquiv.apply_symm_apply _ _)
       (η := fun a ↦ ContMDiffSection.ofLE ENat.LEInfty.out (σ' a))
@@ -175,8 +174,7 @@ theorem surjective_sobolevL_of_isRegularAt {δ : ℝ} (hκ : IsAdmissibleWeight 
       ContinuousLinearEquiv.symm_apply_apply, smul_smul, ← Real.exp_add, add_neg_cancel,
       Real.exp_zero, one_smul]
   rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hclosed
-  rw [← range_eq_univ, ← hclosed.closure_eq]
-  exact eq_univ_of_univ_subset (hdense.closure_eq ▸ closure_mono hsub)
+  exact range_eq_univ.1 (hclosed.dense_iff.1 (hdense.mono hsub))
 
 end ThickenedTrajectory
 

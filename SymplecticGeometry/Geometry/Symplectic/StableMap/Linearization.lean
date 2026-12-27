@@ -6,11 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
+public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 public import TauCeti.Geometry.Symplectic.Manifold.PrestableMap
 public import TauCeti.Geometry.Symplectic.JHolomorphic.Linearization
 public import TauCeti.Geometry.Manifold.MFDeriv.FamilyVariation
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.SectionDeriv
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.FamilyVariation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
@@ -133,7 +135,9 @@ and the restriction of a map smooth on each component to `C i` is the smooth map
 `SymplecticGeometry.StableMap.componentMap`. On each component, the variation of a
 smooth family is a smooth section of the tangent bundle of `M` along `u 0`
 (`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_variation`, from
-`TauCeti.contMDiff_familyVariationField`).
+`TauCeti.contMDiff_familyVariationField`). Read through the inverse of `fiberEquiv` in the bundle
+`f^*(TM, J)`, for any smooth `f` on `C i` that agrees with `u 0` there, it is a smooth section of
+that bundle (`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation`).
 
 * `SymplecticGeometry.StableMap.linearization`: the vertical linearization along a family
   `t ↦ (u t, e t)`, the derivative `sectionDeriv` of `t ↦ ∂bar_J (u t) + η (u t) (e t)`.
@@ -791,6 +795,21 @@ theorem IsSmoothFamily.contMDiff_variation [IsManifold I 1 M] [∀ i, IsManifold
       le_rfl 0
 
 variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)]
+
+/-- **The variation as a smooth section of the pulled back bundle.** Let `u` be a smooth family
+and `f` a smooth map on the component `C i` that agrees with `u 0` there. Then the variation of
+`u` on `C i`, read in the bundle `f^*(TM, J)` through the inverse of `fiberEquiv`, is a smooth
+section. -/
+theorem IsSmoothFamily.contMDiff_fiberEquiv_symm_variation [FiniteDimensional ℝ E']
+    {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+    [Fact (Module.finrank ℝ E' = 2 * Module.finrank ℂ G)] {J : SmoothAlmostComplexStructure I M}
+    {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u) {i : ι} (f : C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯)
+    (hf : ∀ y, f y = u 0 ⟨i, y⟩) :
+    ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, G)) ∞ fun y : C i ↦
+      Bundle.TotalSpace.mk' G (E := (J.pullbackComplexStructure f).Fiber) y
+        (((J.pullbackComplexStructure f).fiberEquiv y).symm (variation I u ⟨i, y⟩)) :=
+  J.contMDiff_pullback_fiberEquiv_symm G f.contMDiff
+    ((hu.contMDiff_variation i).congr fun y ↦ by rw [hf])
 
 variable (J : SmoothAlmostComplexStructure I M) (C E) in
 /-- A **perturbation term** of the Cauchy–Riemann equation on the normalization `Σ i, C i`, with
