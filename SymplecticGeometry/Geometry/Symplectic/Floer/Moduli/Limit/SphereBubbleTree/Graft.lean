@@ -378,9 +378,9 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
       refine le_trans ?_
         (BubbleLevelTree.natCard_parent_eq_some_le_natCard_graft_inr _ _ _ _ _ _ k j)
       rcases k with z | z
-      · exact (SA z).two_le_natCard_of_sphere_eq j ((hSA z).2.1.two_le_card j)
+      · exact ((SA z).isStable_sphere (hSA z).2.1).two_le_natCard j
           (by simpa [u, w] using hu)
-      · exact (SB z).two_le_natCard_of_sphere_eq j ((hSB z).2.1.two_le_card j)
+      · exact ((SB z).isStable_sphere (hSB z).2.1).two_le_natCard j
           (by simpa [u, w] using hu)
   · rw [totalEnergy_def, BubbleLevelTree.sum_graftSphere, Fintype.sum_sum_type,
       ← L.affine.sum_bubblingZ_m, ← L.atInfty.sum_bubblingZ_m, ← Finset.sum_coe_sort A,

@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
@@ -64,12 +64,14 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `BubbleTreeSpheres.energy_sphere`: the energy of the sphere of each level is the area of its
   map.
 * `BubbleTreeSpheres.two_le_natCard_of_sphere_eq`: a level with a constant sphere has at least
-  two children, if its map, when constant, has at least two bubbling points. With the
-  tree pinned at `0` (`SymplecticGeometry.Floer.BubbleLevelTree.recenter`), and the attachment
-  of the spheres carried over by
-  `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_recenter_iff`, the levels, spheres
-  and mass of a `BubbleTreeSpheres` then give the tree, the spheres and the energy of a point of
-  attachment of a bubbling limit `SymplecticGeometry.Floer.BubblingLimit`.
+  two children, if its map, when constant, has at least two bubbling points.
+* `BubbleTreeSpheres.isStable_sphere`: if its ghost levels are stable
+  (`BubbleTreeLevels.IsStable`), the spheres of a `BubbleTreeSpheres` are stable on its tree
+  (`SymplecticGeometry.Floer.BubbleLevelTree.IsStable`). With the tree pinned at `0`
+  (`SymplecticGeometry.Floer.BubbleLevelTree.recenter`), and the attachment of the spheres
+  carried over by `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_recenter_iff`, the
+  levels, spheres and mass of a `BubbleTreeSpheres` then give the tree, the spheres and the
+  energy of a point of attachment of a bubbling limit `SymplecticGeometry.Floer.BubblingLimit`.
 * `BubbleTreeLevels.exists_bubbleTreeSpheres`: a `BubbleTreeLevels` whose mass is the sum of the
   areas of the maps of its levels extends to a `BubbleTreeSpheres`.
 * `IsBubbleTree.exists_eq_sum_energy_of_tendsto`: the mass of a tree is the sum of the energies
@@ -688,9 +690,8 @@ theorem BubbleTreeSpheres.energy_sphere {P : (ℕ → ℝ × ℝ) → (ℕ → �
 at least two bubbling points, as `BubbleTreeLevels.IsBalanced.isStable`
 gives for positive masses. The sphere of a level is its map on the plane (`sphere_coe`), and a
 level has as many children as bubbling points
-(`BubbleTreeLevels.natCard_subtype_parent_eq_some`). With the tree
-`T.toBubbleLevelTree.recenter 0`, whose levels and parent map are those of `T`, this is the field
-`two_le_natCard_of_sphere_eq` of `SymplecticGeometry.Floer.BubblingLimit`. -/
+(`BubbleTreeLevels.natCard_subtype_parent_eq_some`). `BubbleTreeSpheres.isStable_sphere` gives
+this at every level at once. -/
 theorem BubbleTreeSpheres.two_le_natCard_of_sphere_eq
     {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ}
     (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (i : T.ι)
@@ -700,6 +701,18 @@ theorem BubbleTreeSpheres.two_le_natCard_of_sphere_eq
   rw [T.natCard_subtype_parent_eq_some]
   refine hT fun y y' ↦ ?_
   simpa using hi (equivRealProdCLM.symm y) (equivRealProdCLM.symm y')
+
+/-- **Stable ghost levels make stable spheres**: if each level of `T` whose map is constant has
+at least two bubbling points (`BubbleTreeLevels.IsStable`), then each level whose sphere is
+constant has at least two children, so the spheres of `T` are stable on its tree of levels
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsStable`). With the tree
+`T.toBubbleLevelTree.recenter 0`, whose levels and parent map are those of `T`, this is the field
+`isStable` of `SymplecticGeometry.Floer.BubblingLimit`. -/
+theorem BubbleTreeSpheres.isStable_sphere
+    {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ}
+    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (hT : T.toBubbleTreeLevels.IsStable) :
+    T.toBubbleLevelTree.IsStable T.sphere :=
+  ⟨fun i ↦ T.two_le_natCard_of_sphere_eq i (hT.two_le_card i)⟩
 
 /-- **The spheres of a family of levels.** If the mass `m` of a `BubbleTreeLevels` `L` is the
 sum of the areas `∫ ω(∂ₛv, ∂ₜv)` of the maps `L.v i` of its levels, then `L` extends to a
