@@ -23,11 +23,15 @@ an essentially bounded coefficient field on jets `(v, b, c)` (value, `∂ₛ`, `
 that if an element `ζ` of the Sobolev space `W^{1,p}` of the cylinder, `2 < p < ∞`, satisfies
 `D ζ = g` almost everywhere on the strip, for a map `g` of class `Cˡ` and of period one in `t`,
 then the continuous representative of `ζ` is of class `Cˡ` and solves `D ξ = g` at every point.
-It is the inhomogeneous counterpart of
-`TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_eq_zero`.
+For `g = 0` this is the regularity of the kernel of `D`; for `1 < p`, that kernel is treated in
+`SymplecticGeometry/Analysis/Sobolev/Cylinder/JetKernel.lean`.
 
 ## Main results
 
+* `TauCeti.CylinderSobolev.apply_jet_eq_of_ae_eq_jet_of_jetOperator_ae_eq`: for any continuous,
+  essentially bounded, `t`-periodic coefficient field `a` on a real normed space and any
+  continuous `t`-periodic map `g`, a `C¹` periodic map `ζ` whose jet represents an element `x`
+  with `D x = g` almost everywhere on the strip solves `a z (jet ζ z) = g z` at every point `z`.
 * `TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_ae_eq`: the continuous
   representative `ξ` of such a `ζ` (`TauCeti.CylinderSobolev.continuousValue`) is of class `Cˡ`.
 * `TauCeti.CylinderSobolev.apply_jet_continuousValue_eq_of_jetOperator_ae_eq`: its jet solves
@@ -40,11 +44,13 @@ The equation reads `ξ_s + i ξ_t + B z ξ - g z = 0` almost everywhere on the s
 `TauCeti.CylinderSobolev.contDiff_add_continuousValue_of_ae_eq_zero` with reference map `w = 0`,
 the constant complex structure `A z v = i v`, read as a real-linear map, and the term of order
 zero `G z v = B z v - g z`, which is of class `Cˡ` jointly in `(z, v)`. That theorem gives the
-regularity. For the pointwise equation, the jet of the `C¹` periodic map `ξ` agrees with `ζ`
-almost everywhere on the strip (`TauCeti.CylinderSobolev.ae_eq_jet_of_fst_ae_eq`), so the
-continuous, periodic map `z ↦ a z (jet ξ z) - g z` vanishes almost everywhere on the strip and
-hence everywhere (`TauCeti.CylinderSobolev.eq_zero_of_ae_eq_zero`), as in the proof of
-`TauCeti.CylinderSobolev.apply_jet_eq_zero_of_ae_eq_jet_of_jetOperator_eq_zero`.
+regularity. For the pointwise equation, if the jet of a `C¹` periodic map agrees with `x`
+almost everywhere on the strip, the continuous, periodic map `z ↦ a z (jet ζ z) - g z` vanishes
+almost everywhere on the strip and hence everywhere
+(`TauCeti.CylinderSobolev.eq_zero_of_ae_eq_zero`); this follows the proof of
+`TauCeti.SymplecticForm.floerOperator_add_continuousValue_eq_zero_of_ae_floer`. The continuous
+representative `ξ` of `ζ` is such a map, since it is of class `C¹` and periodic, and its jet
+agrees with `ζ` almost everywhere on the strip (`TauCeti.CylinderSobolev.ae_eq_jet_of_fst_ae_eq`).
 
 This is interior elliptic regularity for the Cauchy–Riemann operator with a term of order zero
 and a smooth right-hand side, as in Appendix B.4 of McDuff–Salamon; this file was not compared
@@ -64,6 +70,32 @@ open TauCeti.StripSobolev (jet continuous_jet stripMeasure)
 open scoped ENNReal NNReal
 
 namespace TauCeti.CylinderSobolev
+
+section NormedSpace
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {a : ℝ × ℝ → F × F × F →L[ℝ] F} {g : ℝ × ℝ → F} {p : ℝ≥0∞} [Fact (1 ≤ p)]
+
+/-- **A `C¹` periodic representative of a solution of `D x = g` is a classical solution.** Let
+`a` be a continuous, essentially bounded coefficient field of period one in `t`, let `g` be a
+continuous map of period one in `t`, and let `x` satisfy `jetOperator p stripMeasure a x = g`
+almost everywhere on the strip. If `x` agrees almost everywhere on the strip with the jet of a map
+`ζ` of class `C¹` and of period one in `t`, then `a z (jet ζ z) = g z` at every point `z` of the
+plane. -/
+theorem apply_jet_eq_of_ae_eq_jet_of_jetOperator_ae_eq (hac : Continuous a)
+    (haper : ∀ s t, a (s, t + 1) = a (s, t)) (haL : MemLp a ∞ stripMeasure) (hgc : Continuous g)
+    (hgper : ∀ s t, g (s, t + 1) = g (s, t)) {x : Lp (F × F × F) p stripMeasure}
+    (hx : jetOperator p stripMeasure a x =ᵐ[stripMeasure] g)
+    {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
+    (hjet : (x : ℝ × ℝ → F × F × F) =ᵐ[stripMeasure] jet ζ) (z : ℝ × ℝ) :
+    a z (jet ζ z) = g z := by
+  refine sub_eq_zero.1 (congrFun (eq_zero_of_ae_eq_zero (ξ := fun z ↦ a z (jet ζ z) - g z)
+    ((hac.clm_apply (continuous_jet hζ)).sub hgc) (fun s t ↦ ?_) ?_) z)
+  · rw [haper, jet_add_one_of_periodic hζper, hgper]
+  · filter_upwards [hjet, coeFn_jetOperator haL x, hx] with z hz h h'
+    rw [Pi.zero_apply, ← hz, ← h, h', sub_self]
+
+end NormedSpace
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
   {a : ℝ × ℝ → F × F × F →L[ℝ] F} {g : ℝ × ℝ → F} {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -118,13 +150,8 @@ theorem apply_jet_continuousValue_eq_of_jetOperator_ae_eq (hp : 2 < p) (hpt : p 
   have hjet := ae_eq_jet_of_fst_ae_eq ζ.property hξ.contDiffOn
     (fst_ae_eq_continuousValue hp hpt ζ)
   have hac : Continuous a := continuous_of_continuous_comp_inl_I_smul ha hB.continuous
-  refine sub_eq_zero.1 (congrFun (eq_zero_of_ae_eq_zero
-    (ξ := fun z ↦ a z (jet (continuousValue p ζ) z) - g z)
-    ((hac.clm_apply (continuous_jet hξ)).sub hg.continuous) (fun s t ↦ ?_) ?_) z)
-  · rw [haper, jet_add_one_of_periodic hξper, hgper]
-  · filter_upwards [hjet, coeFn_jetOperator haL (ζ : Lp (F × F × F) p stripMeasure), hζ]
-      with z hz h h'
-    rw [Pi.zero_apply, ← hz, ← h, h', sub_self]
+  exact apply_jet_eq_of_ae_eq_jet_of_jetOperator_ae_eq hac haper haL hg.continuous hgper hζ hξ
+    hξper hjet z
 
 end TauCeti.CylinderSobolev
 

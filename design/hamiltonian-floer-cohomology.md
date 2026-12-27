@@ -2049,7 +2049,7 @@ of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
   (`IsAdmissibleWeight.weightedKerEquiv`, `Exponent/Kernel/Equiv.lean`),
   each element going to the one equal to it almost everywhere: a
   solution in `W1p F r` is smooth
-  (`TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_eq_zero`)
+  (`TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_ae_eq`)
   and decays exponentially,
   with its jet in `L²` on windows (`Sobolev/WeightedDecay.lean`, for the weighted
   field, the right-hand side zero and a small rate `μ > 0`), so it is in
