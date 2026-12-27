@@ -10,7 +10,6 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Bas
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedChainFinset
 import SymplecticGeometry.Topology.PL.Triangulation.SingularChain
-import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-!
 # Isomorphisms of cells carry fundamental singular chains
@@ -101,22 +100,8 @@ theorem singularChains_map_fundamentalSingularChain {s : X.Idx} {t : Y.Idx}
     congr 1
     funext σ
     exact (Finset.map_eq_image φ σ).symm
-  -- Moving an affine singular chain of `Y` to an equal degree is moving the ordered chain.
-  have hdeg : ∀ {m n : ℕ} (hmn : m = n)
-      (y : OrderedSimplicialChain Y.triangulation.K (ULift.{u} ℤ) m),
-      (((singularChains (ULift.{u} ℤ)).obj (TopCat.of Y)).XIsoOfEq hmn).hom.hom
-          ((((singularChains (ULift.{u} ℤ)).map
-            (TopCat.ofHom Y.triangulation.e.toContinuousMap)).f m).hom
-            (affineSingularChainLinearMap Y.triangulation.K (ULift.{u} ℤ) m y)) =
-        (((singularChains (ULift.{u} ℤ)).map
-            (TopCat.ofHom Y.triangulation.e.toContinuousMap)).f n).hom
-          (affineSingularChainLinearMap Y.triangulation.K (ULift.{u} ℤ) n
-            (LinearEquiv.cast (R := ULift.{u} ℤ)
-              (M := OrderedSimplicialChain Y.triangulation.K (ULift.{u} ℤ)) hmn y)) := by
-    rintro m n rfl y
-    rw [HomologicalComplex.XIsoOfEq_rfl, CategoryTheory.Iso.refl_hom, ModuleCat.hom_id,
-      LinearMap.id_apply, LinearEquiv.cast_refl_apply]
-  rw [fundamentalSingularChain_apply, fundamentalSingularChain_apply, hdeg ht]
+  rw [fundamentalSingularChain_apply, fundamentalSingularChain_apply,
+    XIsoOfEq_hom_singularChains_map_affineSingularChainLinearMap _ ht]
   refine (hφ.singularChains_map_affineSingularChainLinearMap
     (f := ⟨ConcreteCategory.hom e, map_continuous _⟩) _
     fun c hc ↦ hsupp c (Finsupp.support_mapRange hc)).trans ?_
