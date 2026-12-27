@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Basic
+public import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint
 public import TauCeti.Analysis.Sobolev.Cylinder
 import TauCeti.Analysis.Sobolev.Cylinder.Periodization
 import TauCeti.Analysis.Calculus.LineDeriv.IntegrationByParts
@@ -22,7 +22,7 @@ the pairing `∫ Re ⟪·, ·⟫` over the plane, for every compactly supported 
 a classical solution of the formal adjoint equation `-∂ₛ η + i ∂ₜ η + Bᵀ η = 0`, with `ᵀ` the
 adjoint `ContinuousLinearMap.realAdjoint` for `Re ⟪·, ·⟫`. After the reflection
 `ρ (s, t) = (-s, t)` this says that `η ∘ ρ` solves the equation of the reflected adjoint field
-`SymplecticGeometry.Floer.reflectedAdjointCoeff a`.
+`TauCeti.CylinderSobolev.reflectedAdjointCoeff a`.
 
 ## Main results
 
@@ -53,7 +53,7 @@ the stationary cylinder operator. Tau Ceti's
 `TauCeti.SymplecticForm.forall_integral_apply_floerLinearization_eq_zero_iff` runs the same
 argument for the Floer linearization. The formal adjoint is that of Appendix C.1 of
 McDuff–Salamon, which
-`SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Basic` cites.
+`SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint` cites.
 
 ## References
 
@@ -66,6 +66,7 @@ public section
 open Complex MeasureTheory TauCeti TauCeti.StripSobolev
 open scoped ContDiff
 open ContinuousLinearMap (inl realAdjoint re_inner_apply_realAdjoint)
+open TauCeti.CylinderSobolev (reflectedAdjointCoeff reflectedAdjointCoeff_apply)
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 

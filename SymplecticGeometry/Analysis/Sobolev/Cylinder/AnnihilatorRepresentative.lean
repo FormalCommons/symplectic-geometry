@@ -22,7 +22,7 @@ shows that weak annihilators of `D` on the cylinder are as regular as `B`.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero`:
+* `TauCeti.CylinderSobolev.exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero`:
   a section `η ∈ Lᵠ` of the strip, `q > 1`, that annihilates `D ξ` for every test section `ξ` of
   the cylinder agrees almost everywhere on the strip with a `t`-periodic map of class `Cˡ`.
 
@@ -59,7 +59,7 @@ open scoped NNReal InnerProductSpace
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
-namespace SymplecticGeometry.Floer
+namespace TauCeti.CylinderSobolev
 
 /-- **Annihilators of `∂ₛ + i ∂ₜ + B` on the cylinder have smooth periodic representatives.**
 Let `a` be a coefficient field on jets `(v, b, c)` of maps `ℝ × ℝ → F`, of period one in `t`, with
@@ -86,14 +86,15 @@ theorem exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero
   have hgloc : MemLpLoc q univ g :=
     CylinderSobolev.memLpLoc_univ_of_periodic hgm hgper hq.le (hη.ae_eq hgη'.symm)
   -- It annihilates `D` on the plane, so it has a `Cˡ` representative.
-  obtain ⟨η₁, hη₁, hgη₁⟩ := exists_contDiff_ae_eq_of_forall_integral_inner_jet_eq_zero ha hB
-    (by exact_mod_cast hq) hgloc fun ξ hξ hξc ↦ by
-      simpa only [real_inner_eq_re_inner ℂ, RCLike.re_to_complex] using
-        CylinderSobolev.integral_inner_jet_eq_zero_of_forall_testSection hac hper
-          (locallyIntegrableOn_univ.1 (hgloc.locallyIntegrableOn (by exact_mod_cast hq.le)
-            isOpen_univ.isLocallyClosed)) hgper
-          (fun P hP ↦ (integral_congr_ae (hgη'.mono fun z hz ↦ by rw [hz])).trans (h P hP))
-          (hξ.of_le (by simp)) hξc
+  obtain ⟨η₁, hη₁, hgη₁⟩ :=
+    SymplecticGeometry.exists_contDiff_ae_eq_of_forall_integral_inner_jet_eq_zero ha hB
+      (by exact_mod_cast hq) hgloc fun ξ hξ hξc ↦ by
+        simpa only [real_inner_eq_re_inner ℂ, RCLike.re_to_complex] using
+          CylinderSobolev.integral_inner_jet_eq_zero_of_forall_testSection hac hper
+            (locallyIntegrableOn_univ.1 (hgloc.locallyIntegrableOn (by exact_mod_cast hq.le)
+              isOpen_univ.isLocallyClosed)) hgper
+            (fun P hP ↦ (integral_congr_ae (hgη'.mono fun z hz ↦ by rw [hz])).trans (h P hP))
+            (hξ.of_le (by simp)) hξc
   -- Continuous maps that agree almost everywhere are equal, so `η₁` has period one in `t`.
   refine ⟨η₁, hη₁, fun s t ↦ ?_, ?_⟩
   · have hmp : MeasurePreserving (fun z : ℝ × ℝ ↦ (z.1, z.2 + 1)) volume volume := by
@@ -111,6 +112,6 @@ theorem exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero
       exact ae_restrict_of_ae hgη₁
     exact hgη'.symm.trans h'
 
-end SymplecticGeometry.Floer
+end TauCeti.CylinderSobolev
 
 end
