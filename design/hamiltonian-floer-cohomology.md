@@ -717,9 +717,14 @@ trajectory to a point whose depth is its number of breaks.
   the stratum comes from the joint graph (a) and the injectivity (b) of
   that point, in `ParamChainNear/LevelGraph.lean`: the records of the
   chains on all the levels together form a graph of small slope over the
-  product of the strata, and the maps $\varphi_s$ are injective on it by
-  the condition on their derivatives. The map `Λ` comes from (c) of that
-  point, in `ParamChainNear/LevelInverse.lean`. Main statements:
+  product of the strata, and the joint record
+  $F_\tau=(\varphi_s\circ R_s)_s$ is injective on it by the condition on
+  the derivatives, though no single $\varphi_s$ need be. The map `Λ`
+  comes from (c) of that point, in `ParamChainNear/LevelInverse.lean`.
+  The data at the broken trajectory, the coordinates, and the hypotheses
+  of (b) and (c) are built in files of their own (*The data at a broken
+  trajectory and the assembly of the level charts*, below). Main
+  statements:
   `SymplecticGeometry.IsMorseSmaleGradient.exists_levelChart` (the level
   charts above, for every choice of the levels and of the maps
   $\varphi_s$),
@@ -728,7 +733,8 @@ trajectory to a point whose depth is its number of breaks.
   `ind y < ind x`), and
   `IsMorseSmaleGradient.closure_trajectorySpace` (the unbroken
   trajectories are dense, the depth-zero points of a quadrant being dense).
-  About 600 lines.
+  About 600 lines in `Corners.lean` itself, besides the files of that
+  paragraph.
 
 **The step through one more box (`ParamChainChart/`).** The induction of
 the entry for `CornerModel/` runs on the chains with free last exit,
@@ -1429,6 +1435,279 @@ the transit time between two regular levels on either side of $c_j$
    for a flow with box and slab estimates, which is the route to any metric
    that the entry of `ERRATA.md` cited under *Differences from
    [Wehrheim2012]* records.
+
+**The data at a broken trajectory and the assembly of the level charts
+(#28194).** The merged theorems take their data as hypotheses: the chart
+`e` of `BoxChainData.exists_homeomorph_brokenEndChains` needs
+`D.IsBrokenEndChainsSetup`, and (b) and (c) of *The corner coordinates*,
+point 3, need lower bounds and a neighbourhood that the *Level charts*
+condition on the $\varphi_s$ does not state in that form. This paragraph
+says where each comes from, how the charts are put together, and in which
+order #18848 builds them. Throughout, `γ` is a broken trajectory from `x`
+to `y` given by the data of `Flow.brokenTrajectoryRecords`: critical
+points `c : Fin (k + 2) → M` with `c 0 = x`, `c (Fin.last _) = y`,
+consecutive ones distinct, and points `z : Fin (k + 1) → M` with
+`z s ∈ W^u(c s.castSucc) ∩ W^s(c s.succ)`. Put `bs = true` if `x` is not
+a maximum and `be = true` if `y` is not a minimum, and `n` with
+`n + 1 = bs.toNat + k + be.toNat`; box `j` sits at
+`c (j + 1 - bs.toNat)`. Every critical point that gets a box has index
+neither `0` nor `finrank ℝ E`: an orbit of `γ` enters each break and
+leaves it; `x`, when it has a box, is not a maximum and an orbit leaves
+it; and `y`, when it has one, is not a minimum and an orbit enters it.
+
+1. *The data at `γ`.* Two new files.
+   - `Morse/Gradient/Box/Setup.lean` (one box, about 200 lines).
+     `nonempty_negGradientBoxChart` forgets the reading of the stable and
+     unstable *sets* that
+     `exists_mem_maximalAtlas_negGradientFlow_mem_iff` gives (its last
+     two clauses), and `IsSaddlePair` asks for it
+     (`NegGradientBoxChart.ReadsInvariantSets`). So the file first states
+     `exists_negGradientBoxChart_readsInvariantSets`: at a nondegenerate
+     critical point `c` of a `C³` function there are a box chart `B` and
+     `R₀ > 0` with `closedBall 0 R₀ ⊆ B.q.target` on which
+     `B.q.symm w ∈ W^s(c) ↔ w ∈ range B.P` and
+     `B.q.symm w ∈ W^u(c) ↔ B.P w = 0`; the proof is that of
+     `nonempty_negGradientBoxChart`, keeping those clauses. Then
+     `NegGradientBoxChart.exists_boxSetup`: for such `B` and `R₀`, and
+     `0 < ind c < finrank ℝ E`, there are `Φ` and `r₀ > 0` such that for
+     every `r ∈ (0, r₀]`: `B.addL` maps the box of radius `r` into
+     `closedBall 0 R₀`; `B.ReadsFlowOn r Φ`; `IsBoxFlow Φ r`;
+     `StableSetOnFactor r`, `UnstableSetOnFactor r`,
+     `StableFactorInStableSet r`, `UnstableFactorInUnstableSet r`; box
+     and slab estimates at radius `r` for one set of constants of the
+     form of `IsBrokenChainSetup.estimates_zero`; and, for every
+     `θ > 0`, a time `T₁` with `B.HasEqualTimeEstimate r θ T₁`. Besides,
+     the estimates clause of `IsBrokenChainStep` holds for `Φ` as it
+     stands. Sources: `Φ`, its two reading clauses, `IsBoxFlow` and both
+     families of estimates are the clauses of
+     `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`, which
+     already bundles what `exists_isBoxRead` and
+     `exists_box_estimates_comp_negGradientFlow_one_comp_symm` give, so
+     these two are not applied separately; `ReadsFlowOn` is its second
+     clause for `t ≥ 0`; the four factor readings come from the ball
+     readings, by `stableSetOnFactor_of_mapsTo`,
+     `unstableSetOnFactor_of_mapsTo` and, for the converse inclusions,
+     `B.addL (x, 0) ∈ range B.P`; the equal-time estimate is
+     `NegGradientBoxChart.exists_hasEqualTimeEstimate`, whose radius
+     `δ₀` bounds `r₀`. Each `∀ᶠ δ in 𝓝[>] 0` of these clauses holds on
+     an interval `(0, r₁)`, and `r₀` is below all of them.
+   - `Morse/Gradient/ParamChainSetup.lean` (the boxes along `γ`, about
+     350 lines). `BoxChainData.exists_isBrokenEndChainsSetup`: for
+     `IsMorseSmaleGradient g f`, `γ` as above and `0 < n + 1` (that is,
+     not the case of point 4), there are `D`, `Γ`, `ρ`, `ρ'`, points
+     `xp : ℕ → M`, `y₀` and `H₀` with
+     `D.IsBrokenEndChainsSetup Γ bs be n ρ ρ' xp y₀ x H₀ y`,
+     `D.c (j + 1) = c (j + 1 - bs.toNat)` for `j ≤ n`, and the
+     hypotheses that (b) and
+     `IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin`
+     ask beyond the setup: radii `R j` with `D.r j < R j`, the reading of
+     the box of radius `R j` in the target and of the invariant sets on
+     its factors (`hread`, `hU`, `hU'`, `hS`, `hS'` of
+     `exists_injOn_levelCoords`), the equal-time estimate at every radius
+     at most `D.r j` (`hest`), the nondegeneracy of the `D.c (j + 1)`,
+     and `D.c (j + 1) ≠ D.c (j + 2)`. These extra facts form a structure
+     `BoxChainData.IsBrokenTrajectorySetup` that extends
+     `IsBrokenEndChainsSetup`, so that `Corners.lean` takes one
+     hypothesis. The choices, in this order:
+     1. for each box `j ≤ n`, `B j` and `R₀ j` from
+        `exists_negGradientBoxChart_readsInvariantSets` (with
+        `IsMorseSmaleGradient.contMDiff` for `C³`), and `Φ j`, `r₀ j`
+        from `exists_boxSetup`;
+     2. `ρ j = R₀ j`, `ρ' j = R₀ (j + 1)`, `R j = r₀ j` and
+        `D.r j = r₀ j / 2`; then `mapsTo_ρ`, `mapsTo_ρ'`,
+        `mapsTo_ρ_last`, `mapsTo_target`, the factor readings of
+        `IsBrokenChainStep` and of box `0`, `isBoxFlow_zero` and
+        `estimates_zero` all hold at `D.r j`, and the readings on `R j`
+        hold with `D.r j < R j`; `ReadsInvariantSets` of
+        `IsSaddlePair` is the ball readings at `R₀ j` and `R₀ (j + 1)`,
+        and its index fields are those of the boxes;
+     3. `xp j = z (j + 1 - bs.toNat)`, the point of the segment between
+        box `j` and box `j + 1`, which gives `x_mem_unstableSet` and
+        `tendsto_x`;
+     4. `y₀`: if `bs`, any nonzero stable vector of norm less than
+        `D.r 0` (the stable space of box `0` is not `0`, as
+        `ind x < finrank ℝ E`); if not, the orbit of `z 0` tends to
+        `c 1`, so by
+        `NegGradientBoxChart.eventually_negGradientFlow_mem_box_of_tendsto`
+        one of its points is `(D.B 0).read (y₀, 0)` with
+        `0 < ‖y₀‖ < D.r 0`; then `maximum_start` holds, the velocity of
+        `slice_start` is nonzero by
+        `deriv_comp_readStable_negGradientFlow_ne_zero_of_mem_stableSet`,
+        and `H₀` is any complement of its line
+        (`Submodule.exists_isCompl`);
+     5. `ρ₀ 0 = D.r 0`, `Γ 0 = D.baseDisc`, and every other field of `D`
+        and value of `Γ` arbitrary (`0`): the induction replaces
+        `ρ₀ j`, `r j`, `T j` for `j ≥ 1` and `Γ j`, and does not read
+        `ρ₀'`, `γ`, `η`;
+     6. if `be` is false, `minimum_end` is the ball reading of box `n`
+        at `R₀ n` for `ρ n`, with `xp n = z (Fin.last k)`.
+
+     The radii `r' j` of the tower that
+     `exists_homeomorph_brokenEndChains` returns are at most `D.r j`
+     (`IsGluingTower.r_le`), so `r' j < R j`, as `hrR'` asks.
+2. *The coordinates on the broken trajectory space*
+   (`Morse/Gradient/ParamChainNear/CornerCoords.lean`, about 250 lines).
+   The space is `brokenTrajectorySpace f lv x y` for one family of levels
+   `lv`, dense between `f y` and `f x` with no critical value among them;
+   the chart levels $b_s$ are any regular values with
+   $f(c_{s+1})<b_s<f(c_s)$ and need not be levels of `lv`. Let
+   `L q = chainLevelPoints (e q) lv _ _` on the cube; by
+   `IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin`
+   it is a closed embedding whose range `N₀` is a neighbourhood of `γ`.
+   The inverse $q(\gamma')$ is that of
+   `Topology.IsEmbedding.toHomeomorph` on `N₀`. The file states it as
+   `IsBrokenEndChainsChart.exists_cornerCoords`: there are a
+   neighbourhood `N₀` of `γ` in the space and `τ : Fin k → (record) → ℝ`
+   with `τ j (L q) = q.1 j` on the cube, `τ j` continuous on `N₀`, with
+   values in `[0, a]` there, `τ γ = 0`, and `τ j γ' = 0` exactly when the
+   level point of $\gamma'$ on $f(c_j)$ is $c_j$ (from the faces of
+   `IsParamChart`, read on records by
+   `IsGluingTower.param_eq_zero_iff_of_chainLevelPoints_eq` and
+   `IsGluingTower.eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`).
+   The point $\gamma'(b_s)$ is
+   `brokenTrajectoryLevelPoint f x y lv γ' (b s)`, continuous in
+   $\gamma'$ by
+   `continuousOn_brokenTrajectoryLevelPoint_negGradientFlow_level`. For
+   $\gamma'=L(q)$ it is the point of the chain `e q` on the level
+   $b_s$: a lemma
+   `IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq`,
+   for every point of the cube, proved from
+   `Flow.brokenTrajectoryLevelPoint_eq_of_forall_mem_orbit` as
+   `IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq` is for
+   the broken chain. The levels of the chains: (b) and (c) are applied
+   with `Sum.elim lv b` on `ι ⊕ Fin (k + 1)`, whose points of a chain are
+   those for `lv` on the left (`chainLevelPoints_def`) and the points on
+   the $b_s$ on the right. The index maps of (b) are `i j = inr`
+   of the segment of the levels `j < n` (segment `j + 1 - bs.toNat`),
+   `iₛ = inr 0` and `iₑ = inr (Fin.last k)`, and the times `t j`, `tₛ`,
+   `tₑ` are level crossing times on the orbits of `w j`, of the entrance
+   point and of the exit point (`Flow.levelCrossingTime`, which exists by
+   `Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet`), so
+   that the points at which (b) reads the $\varphi_s$ are the
+   $\gamma(b_s)$.
+3. *The hypotheses of (b) and (c) from the *Level charts* condition*
+   (`Morse/Gradient/ParamChainNear/LevelCoords.lean`, about 350 lines,
+   and `Morse/Gradient/BrokenTrajectory/Stratum.lean`, about 250
+   lines). In Lean the condition is, for each `s`, with
+   $z_s=\gamma(b_s)$, $\Sigma_s=W^u(c_s)\cap W^s(c_{s+1})\cap\{f=b_s\}$
+   and $T_s$ the span of `mtangentConeAt 𝓘(ℝ, E) Σ_s z_s`: a map
+   `φ s : E → EuclideanSpace ℝ (Fin (d s))`, read in `extChartAt` at
+   $z_s$, with `ContDiffAt ℝ 1 (φ s)` at the chart point of $z_s$ and
+   `LinearMap.ker (fderiv ℝ (φ s) _) ⊓ T_s = ⊥`, where
+   `d s + ind (c s.succ) + 1 = ind (c s.castSucc)`. By
+   `exists_isSliceChart_unstableSet_inter_stableSet_level`,
+   `IsSliceChart.span_mtangentConeAt_eq_comap` and
+   `finrank_inf_ker_add_manifoldMorseIndex_add_one`, $T_s$ has
+   dimension `d s`, so the derivative restricted to $T_s$ is a linear
+   equivalence onto `EuclideanSpace ℝ (Fin (d s))`.
+   - *For (b)* (`exists_mul_norm_le_of_ker_inf_span_mtangentConeAt_eq_bot`,
+     in `LevelCoords.lean`): `ContDiffAt.hasStrictFDerivAt` gives the
+     strict derivative, and `LinearMap.exists_antilipschitzWith`
+     applied to the derivative on $T_s$ gives `c s > 0` with
+     `c s * ‖u‖ ≤ ‖φ' u‖` on $T_s$, hence on the tangent cone of the
+     chart image of $\Sigma_s$, which is `mtangentConeAt`
+     (`mtangentConeAt_def`, the model having no boundary) and lies in
+     its span. (b) takes one constant: the minimum over the finitely many
+     `s`. Its three forms of the hypothesis (`hφc` at the levels
+     `j < n`, `hφₛ`, `hφₑ`) are the three kinds of segment.
+   - *The bridge to the joint record.* (b) is stated level by level, an
+     implication from equal values of each $\varphi_s$ to equal points
+     of the cube; the joint record is
+     $F_\tau(w)=(\varphi_s(R_s(\tau,w)))_s$ in
+     `V = ∀ s, EuclideanSpace ℝ (Fin (d s))`, and equal values of
+     $F_\tau$ are equal values on every level (`funext`, with the index
+     shift of point 2). That gives `hinj` of
+     `TauCeti.exists_homeomorph_cornerBall_of_injOn` on the image of
+     `[0, a₁] ^ k ×ˢ N`, as the first component of $\Xi$ is `τ`.
+     (c) reads the records through one map `φ` on all levels with
+     `hφ` continuous on the records of the whole cube; but the
+     $\varphi_s$ are only `C¹` near $z_s$. So the building issue
+     restates `exists_levelCoords_eq` with a bound `a' ∈ (0, a]` and with
+     `hφ` and `hF` asked only on the records of
+     `(univ.pi fun _ ↦ Icc 0 a') ×ˢ W`, which is the set its proof
+     already uses (`hFC.mono hAW`); its conclusion keeps `τ` near `0`.
+     The levels `a'` and `W` are then taken so small, by
+     `IsGluingTower.continuous_chainLevelPoints`, that all those records
+     lie in the chart sources at the $z_s$.
+   - *For (c)* (`IsBrokenEndChainsChart.exists_isCompact_injOn_levelCoords_zero`,
+     in `LevelCoords.lean`): a compact neighbourhood `W` of `w₀` in
+     `S ×ˢ K`, inside the `N` of (b), on which $F_0$ is injective (by (b)
+     at `τ = 0`) and with $F_0(W)$ a neighbourhood of $F_0(w_0)$. For
+     the second part:
+     - `Stratum.lean` defines the record through points of the strata,
+       `negGradientBrokenRecordThrough c p`, for `p s` in
+       $W^u(c_s)\cap W^s(c_{s+1})$: on a level of `lv` between
+       $f(c_{s+1})$ and $f(c_s)$, the point of the orbit of `p s` on it,
+       by `Flow.levelCrossingTime`. Its lemmas: it lies in
+       `brokenTrajectorySpace`; its level point on $f(p_s)$ is $p_s$
+       and on $f(c_j)$ is $c_j$; it is continuous in `p` on the product
+       of the sets $W^u(c_s)\cap W^s(c_{s+1})$
+       (`Flow.continuousOn_levelCrossingTime`, coordinate by
+       coordinate in the product topology of records); and
+       `eq_negGradientBrokenRecordThrough_of_brokenTrajectoryLevelPoint_mem`:
+       a record of the space whose level points on the $b_s$ lie in
+       the $W^u(c_s)\cap W^s(c_{s+1})$ is the record through them, as
+       the component of a broken trajectory through such a point runs
+       from $c_s$ to $c_{s+1}$ (unstable sets of distinct critical
+       points are disjoint). This is
+       `Flow.brokenTrajectorySpaceConcat` of unbroken pieces, written
+       for `k + 1` pieces at once.
+     - For `p` near $(z_s)_s$ in $\prod_s\Sigma_s$, the record through
+       `p` lies in `N₀` of point 2 and is broken at every $c_j$, so it
+       is `L (0, w)` with `w` near `w₀` (the inverse of `L` is
+       continuous), and $R_s(0,w)=p_s$. So $w\mapsto(R_s(0,w))_s$
+       maps `W` onto a neighbourhood of $(z_s)_s$ in $\prod_s\Sigma_s$.
+     - $\varphi_s$ restricted to $\Sigma_s$ is open at $z_s$: in the
+       slice chart of
+       `exists_isSliceChart_unstableSet_inter_stableSet_level`, the map
+       $\varphi_s$ on the slice subspace has the invertible derivative
+       above, and `HasStrictFDerivAt.toOpenPartialHomeomorph` gives a
+       local homeomorphism (`exists_openPartialHomeomorph_levelCoord`,
+       in `LevelCoords.lean`). Composing, $F_0(W)$ contains a product of
+       neighbourhoods of the $\varphi_s(z_s)$.
+4. *The case with no box.* When `x` is a maximum, `y` a minimum and
+   `k = 0`, $\Sigma_0=W^u(x)\cap W^s(y)\cap\{f=b_0\}$ is open in the
+   level, as $W^u(x)$ and $W^s(y)$ are open
+   (`isOpen_unstableSet_negGradientFlow_of_manifoldMorseIndex_eq_finrank`,
+   `isOpen_stableSet_negGradientFlow_of_manifoldMorseIndex_eq_zero`).
+   The records whose level point on $b_0$ lies in $\Sigma_0$ form an open
+   neighbourhood of `γ` (continuity of the level point), and each is the
+   record through that point
+   (`eq_negGradientBrokenRecordThrough_of_brokenTrajectoryLevelPoint_mem`
+   with one piece). So $\gamma'\mapsto\gamma'(b_0)$ is a homeomorphism
+   from it onto $\Sigma_0$, with inverse
+   `negGradientBrokenRecordThrough` (Tau Ceti's
+   `Flow.levelSliceHomeomorph` is the same map between two levels). With
+   `exists_openPartialHomeomorph_levelCoord`, which here reads
+   $\varphi_0$ as a chart of the level, `Corners.lean` takes for `Λ` the
+   record through the inverse of $\varphi_0$ at $\varphi_0(z_0)+\xi$ and
+   applies `TauCeti.exists_homeomorph_cornerBall_of_injOn` with
+   `ι = Fin 0`, as for every other `γ`.
+5. *The statement and the split.* `exists_levelChart` gives, at `γ`, for
+   the levels $b_s$ and maps $\varphi_s$ above: an open set `O ∋ γ` of
+   the space, `δ > 0`, functions `τ j`, continuous on `O` and vanishing
+   exactly where the level point on $f(c_j)$ is $c_j$, and
+   `χ : O ≃ₜ TauCeti.cornerBall (Fin k) V δ` with
+   `χ γ' = (fun j ↦ τ j γ', fun s ↦ φ s (extChartAt z_s (γ'(b_s))) - φ s (extChartAt z_s z_s))`.
+   The functions `τ j` are those of point 2 for the chart `e` that the
+   proof chooses at `γ`, so they appear existentially and the statement
+   does not mention `BoxChainData`; any such choice gives a chart. The
+   building issues of #18848, in this order:
+   1. one box (`Box/Setup.lean`, point 1), about 200 lines;
+   2. the setup along `γ` (`ParamChainSetup.lean`, point 1), about 350
+      lines, blocked by 1;
+   3. the record through points of the strata (`Stratum.lean`, point 3),
+      about 250 lines, which can start at once;
+   4. the corner coordinates and level points
+      (`ParamChainNear/CornerCoords.lean`, point 2), about 250 lines,
+      which can start at once;
+   5. the hypotheses of (b) and (c), with the restated
+      `exists_levelCoords_eq` (`ParamChainNear/LevelCoords.lean` and
+      `LevelInverse.lean`, point 3), about 350 lines, blocked by 3 and 4;
+   6. `exists_levelChart`, the case of point 4 included
+      (`Corners.lean`), about 350 lines, blocked by 2 and 5;
+   7. the charted space and the density of the unbroken trajectories
+      (`Corners.lean`), about 250 lines, blocked by 6.
 
 **For `SmallHamiltonian/Corners.lean`.** The statements are for a compact
 boundaryless manifold and any smooth metric. `Floer.simplexFlowField i` is
