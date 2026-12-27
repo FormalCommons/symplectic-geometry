@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
-import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
 
 /-!
 # The gluing through several boxes: the tangent cone of the level after the last box
@@ -26,7 +25,7 @@ regular level `lv i` between the values of `f` at the ends.
 On that level, the slice `Σ = W^u(D.c (n + 1)) ∩ W^s(ye) ∩ {f = lv i}` is cut out near `z₁` by
 the normal coordinates `SymplecticGeometry.NegGradientBoxChart.lastLevelNormalCoord` of box `n`,
 which gives a bound on the distance to its tangent cone at `z₁`
-(`SymplecticGeometry.NegGradientBoxChart.exists_infDist_sub_tangentConeAt_lastLevelNormalCoord_le`,
+(`SymplecticGeometry.NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le`,
 `ParamChainNear/LevelNormal/End.lean`). This file reads that bound at the points `R q` of the
 chains `e q` on the level, for all `q` with small box parameters and other parameters near `w₀`.
 
@@ -127,7 +126,7 @@ of the slice `W^u(D.c (n + 1)) ∩ W^s(ye) ∩ {f = lv i}` read in that chart is
 `Nₗ = (D.B n).lastLevelNormalCoord σ t₁ z₁ (lv i)`.
 
 The strict bound `‖z₀‖ < r n` is that of
-`NegGradientBoxChart.exists_infDist_sub_tangentConeAt_lastLevelNormalCoord_le`: the level slice
+`NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le`: the level slice
 is cut out by the normal coordinates only near a point inside the box. The radii, `‖z₀‖` and the
 hypotheses on the tower are measured in the norm that the given `RiemannianBundle` instance puts
 on the tangent spaces; the normal coordinates, and the norm in `‖Nₗ (R q) - Nₗ (R q')‖`, are
@@ -201,15 +200,13 @@ theorem exists_forall_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le
     exact lt_irrefl _ hlt
   -- The bound for box `n` near the point of `z₁`.
   obtain ⟨C, hC, V, hV, hCV⟩ :=
-    (D.B n).exists_infDist_sub_tangentConeAt_lastLevelNormalCoord_le hca hye hind
+    (D.B n).exists_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le hca hye hind
       (ht.mapsTo_addL le_rfl) hU hU' hz₀ rfl hzs hi.symm σ hδ
   -- The points of the chains on the level tend to `z₁`.
   have hR := ht.tendsto_chainLevelPoints_of_exit hΦ hcrit he hec hlv hi hq₀
   obtain ⟨a₁, ha₁, N, hN, hqN⟩ :=
     (((continuousAt_extChartAt z₁).tendsto.comp hR).eventually_mem
       hV).exists_forall_le_of_nhds_subtype (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
-  -- The tangent cone of Tau Ceti is that of the chart preimage, in which the lemma is stated.
-  simp only [mtangentConeAt_eq_tangentConeAt_preimage]
   exact ⟨C, hC, a₁, ha₁, N, hN, fun q q' hqτ hqN' hq'τ hq'N ↦
     hCV _ (hqN q hqτ hqN') _ (hqN q' hq'τ hq'N)⟩
 
