@@ -89,11 +89,12 @@ cube, the section data `pr j`, `H j`, `ℓ j` at the breaks `j < n`, the data `y
 the level before box `0` (when `bs = false`) and `zₑ`, `σₑ`, `tₑ` of the level after box `n`
 (when `be = false`), and the other hypotheses be as in
 `BoxChainData.IsBrokenEndChainsChart.exists_injOn_levelCoords`, with these levels taken among the
-chart levels `b : Fin (k + 1) → ℝ` strictly between `f ye'` and `f xs'`, none of them a critical
-value, read as the levels `inr s` of
-`Sum.elim lv b`: the break `j < n` on the segment `s = j + 1 - bs.toNat`, with `b s` the value of
-`f` at `φ (t j) (w j)`, the level before box `0` on the segment `0` and the level after box `n` on
-the segment `Fin.last k`. Let `z s` be the point of the broken chain `e q₀` on the level `b s`,
+chart levels `b : Fin (k + 1) → ℝ` strictly between `f ye'` and `f xs'`, where
+`xs' = cond bs (D.c 1) xs` and `ye' = cond be (D.c (n + 1)) ye`, none of them a critical value,
+read as the levels `inr s` of `Sum.elim lv b`: the break `j < n` on the segment
+`s = j + 1 - bs.toNat`, with `b s` the value of `f` at `negGradientFlow g hf (t j) (w j)`, the
+level before box `0` on the segment `0` and the level after box `n` on the segment `Fin.last k`.
+Let `z s` be the point of the broken chain `e q₀` on the level `b s`,
 and `Σ_s` the stratum of that level, the intersection of the level with the unstable set of the
 critical point before it and the stable set of the critical point after it.
 
@@ -229,30 +230,21 @@ theorem IsBrokenEndChainsChart.exists_injOn_jointLevelCoords
   -- The chart points are the points of the broken chain on the orbits of the exit points, of the
   -- entrance point into box `0` and of the exit point from box `n`.
   have hzb : ∀ j < n, z (sg j) = negGradientFlow g hf (t j) (w j) := fun j hj ↦ by
-    have hm : negGradientFlow g hf (t j) (w j) ∈ (negGradientFlow g hf).orbit
-        ((e q₀ : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 := by
-      rw [hq₀ j hj]
-      exact Flow.mem_orbit _ _ _
     rw [hz]
     exact IsGluingTower.chainLevelPoints_eq_of_mem_chainOrbits D ht hΦ hcrit he (hbc (sg j)) q₀
-      (D.orbit_exit_subset_chainOrbits _ _ hm) (hi j hj (sg j) (hsg j hj)).symm
+      (hq₀ j hj ▸ D.negGradientFlow_exit_mem_chainOrbits _ _ _) (hi j hj (sg j) (hsg j hj)).symm
   have hzₛ : bs = false → z 0 = negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)) := fun hbs ↦ by
-    have hm : negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)) ∈ (negGradientFlow g hf).orbit
-        ((e q₀ : Chains M (n + 1)).2.2 0).1 := by
-      rw [(hfirst hbs).2.2.2.2.1]
-      exact Flow.mem_orbit _ _ _
     rw [hz]
     exact IsGluingTower.chainLevelPoints_eq_of_mem_chainOrbits D ht hΦ hcrit he (hbc 0) q₀
-      (D.orbit_entrance_subset_chainOrbits _ _ hm) (hfirst hbs).2.2.2.1.symm
+      ((hfirst hbs).2.2.2.2.1 ▸ D.negGradientFlow_entrance_mem_chainOrbits _ _ _)
+      (hfirst hbs).2.2.2.1.symm
   have hzₑ : be = false →
       z (Fin.last k) = negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)) := fun hbe ↦ by
-    have hm : negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)) ∈ (negGradientFlow g hf).orbit
-        ((e q₀ : Chains M (n + 1)).2.2 (Fin.last n)).2 := by
-      rw [(hlast hbe).2.2.2.2.1]
-      exact Flow.mem_orbit _ _ _
     rw [hz]
     exact IsGluingTower.chainLevelPoints_eq_of_mem_chainOrbits D ht hΦ hcrit he
-      (hbc (Fin.last k)) q₀ (D.orbit_exit_subset_chainOrbits _ _ hm) (hlast hbe).2.2.2.1.symm
+      (hbc (Fin.last k)) q₀
+      ((hlast hbe).2.2.2.2.1 ▸ D.negGradientFlow_exit_mem_chainOrbits _ _ _)
+      (hlast hbe).2.2.2.1.symm
   -- The level-by-level injectivity on the levels `Sum.elim lv b`, at the levels `inr (sg j)`,
   -- `inr 0` and `inr (Fin.last k)`.
   obtain ⟨a₁, ha₁, N, hN, hrec⟩ := he.exists_injOn_levelCoords ht hg hΓ hS₀ hΦ hc hb hS₀' hK hec
