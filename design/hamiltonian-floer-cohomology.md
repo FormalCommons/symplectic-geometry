@@ -1569,10 +1569,11 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
    neighbourhood `N₀` of `γ` in the space and `τ : Fin k → (record) → ℝ`
    with `τ j (L q) = q.1 j` on the cube, `τ j` continuous on `N₀`, with
    values in `[0, a]` there, `τ γ = 0`, and `τ j γ' = 0` exactly when the
-   level point of $\gamma'$ on $f(c_j)$ is $c_j$ (from the faces of
+   level point of $\gamma'$ on $f(c_{j+1})$ is $c_{j+1}$ (from the faces of
    `IsParamChart`, read on records by
-   `IsGluingTower.param_eq_zero_iff_of_chainLevelPoints_eq` and
-   `IsGluingTower.eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`).
+   `IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_c_eq`
+   and its converse
+   `IsBrokenEndChainsChart.param_eq_zero_of_brokenTrajectoryLevelPoint_chainLevelPoints_eq`).
    The point $\gamma'(b_s)$ is
    `brokenTrajectoryLevelPoint f x y lv γ' (b s)`, continuous in
    $\gamma'$ by
