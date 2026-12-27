@@ -98,6 +98,17 @@ theorem projUnitSquare_apply_zero (p : ℂ) : projUnitSquare p 0 = projIcc 0 1 z
 theorem projUnitSquare_apply_one (p : ℂ) : projUnitSquare p 1 = projIcc 0 1 zero_le_one p.im := by
   simp [projUnitSquare_def]
 
+/-- When the real part lies in `[0, 1]`, the first coordinate of the clamp is the real part. -/
+theorem coe_projUnitSquare_apply_zero {p : ℂ} (h : p.re ∈ Icc 0 1) :
+    (projUnitSquare p 0 : ℝ) = p.re := by
+  simp [projIcc_of_mem _ h]
+
+/-- When the imaginary part lies in `[0, 1]`, the second coordinate of the clamp is the imaginary
+part. -/
+theorem coe_projUnitSquare_apply_one {p : ℂ} (h : p.im ∈ Icc 0 1) :
+    (projUnitSquare p 1 : ℝ) = p.im := by
+  simp [projIcc_of_mem _ h]
+
 @[fun_prop]
 theorem continuous_projUnitSquare : Continuous projUnitSquare := by
   refine continuous_pi fun i ↦ ?_
@@ -126,11 +137,10 @@ theorem projUnitSquare_mem_boundary {p : ℂ} (hp : p ∉ openSquare) :
 theorem projUnitSquare_notMem_boundary {p : ℂ} (hp : p ∈ openSquare) :
     projUnitSquare p ∉ Cube.boundary (Fin 2) := by
   rw [mem_openSquare_iff] at hp
-  rw [Cube.notMem_boundary_iff]
-  intro i
-  fin_cases i
-  · simpa [projIcc_of_mem _ ⟨hp.1.1.le, hp.1.2.le⟩] using hp.1
-  · simpa [projIcc_of_mem _ ⟨hp.2.1.le, hp.2.2.le⟩] using hp.2
+  rw [Cube.notMem_boundary_iff, Fin.forall_fin_two,
+    coe_projUnitSquare_apply_zero ⟨hp.1.1.le, hp.1.2.le⟩,
+    coe_projUnitSquare_apply_one ⟨hp.2.1.le, hp.2.2.le⟩]
+  exact hp
 
 /-- The clamp of `ℂ` onto the closed unit square is a left inverse of `v ↦ v₀ + v₁ i`. -/
 @[simp]
@@ -144,7 +154,8 @@ theorem ofReal_projUnitSquare_add_ofReal_projUnitSquare_mul_I {p : ℂ}
     (hp : p ∈ Icc 0 1 ×ℂ Icc 0 1) :
     ((projUnitSquare p 0 : ℝ) : ℂ) + ((projUnitSquare p 1 : ℝ) : ℂ) * Complex.I = p := by
   rw [mem_reProdIm] at hp
-  apply Complex.ext <;> simp [projIcc_of_mem _ hp.1, projIcc_of_mem _ hp.2]
+  rw [coe_projUnitSquare_apply_zero hp.1, coe_projUnitSquare_apply_one hp.2]
+  exact re_add_im p
 
 end SymplecticGeometry
 

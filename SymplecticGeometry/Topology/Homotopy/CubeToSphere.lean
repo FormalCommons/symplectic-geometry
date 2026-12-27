@@ -126,13 +126,15 @@ theorem projUnitSquare_eq_openSquareHomeomorph (z : openSquare) :
 theorem coe_openSquareHomeomorph_apply_zero (z : openSquare) :
     ((openSquareHomeomorph z : I^(Fin 2)) 0 : ℝ) = (z : ℂ).re := by
   have h := mem_openSquare_iff.1 z.prop
-  simp [← projUnitSquare_eq_openSquareHomeomorph, projIcc_of_mem _ ⟨h.1.1.le, h.1.2.le⟩]
+  rw [← projUnitSquare_eq_openSquareHomeomorph,
+    coe_projUnitSquare_apply_zero ⟨h.1.1.le, h.1.2.le⟩]
 
 @[simp]
 theorem coe_openSquareHomeomorph_apply_one (z : openSquare) :
     ((openSquareHomeomorph z : I^(Fin 2)) 1 : ℝ) = (z : ℂ).im := by
   have h := mem_openSquare_iff.1 z.prop
-  simp [← projUnitSquare_eq_openSquareHomeomorph, projIcc_of_mem _ ⟨h.2.1.le, h.2.2.le⟩]
+  rw [← projUnitSquare_eq_openSquareHomeomorph,
+    coe_projUnitSquare_apply_one ⟨h.2.1.le, h.2.2.le⟩]
 
 @[simp]
 theorem coe_openSquareHomeomorph_symm_apply (y : ((Cube.boundary (Fin 2))ᶜ : Set (I^(Fin 2)))) :
