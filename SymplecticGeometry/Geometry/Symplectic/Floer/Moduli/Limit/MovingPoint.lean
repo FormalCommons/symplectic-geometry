@@ -205,6 +205,7 @@ theorem coe_levelAffineEquiv_symm {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i 
 /-- **The reading at a level inverts its rescaling.** At a step where the composed scale
 `T.ε i n * T.ε' i n` of a level is not zero, the reading at the level of the point
 `T.levelRescale i n y` is `y`. -/
+@[simp]
 theorem levelCoord_levelRescale {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) (y : ℝ × ℝ) :
     T.levelCoord i n (T.levelRescale i n y) = y := by
   rw [← coe_levelAffineEquiv T hn, ← coe_levelAffineEquiv_symm T hn, AffineEquiv.symm_apply_apply]
@@ -212,6 +213,7 @@ theorem levelCoord_levelRescale {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n 
 /-- **The rescaling of a level inverts the reading at the level.** At a step where the composed
 scale `T.ε i n * T.ε' i n` of a level is not zero, the rescaling of the level sends the reading
 `T.levelCoord i n x` of every point `x` of the plane back to `x`. -/
+@[simp]
 theorem levelRescale_levelCoord {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) (x : ℝ × ℝ) :
     T.levelRescale i n (T.levelCoord i n x) = x := by
   rw [← coe_levelAffineEquiv T hn, ← coe_levelAffineEquiv_symm T hn, AffineEquiv.apply_symm_apply]
