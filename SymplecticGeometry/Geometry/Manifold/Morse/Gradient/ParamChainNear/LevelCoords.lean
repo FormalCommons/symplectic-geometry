@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryDa
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Through
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Chart
@@ -17,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelG
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import SymplecticGeometry.Geometry.Manifold.TangentCone.LocalHomeomorph
+import SymplecticGeometry.Topology.Compactness.Compact
 import SymplecticGeometry.Topology.Constructions.Pi
 
 /-!
@@ -93,11 +95,13 @@ broken chains, under the level-chart condition on the `φ s`
 (`BoxChainData.IsBrokenEndChainsChart.exists_isCompact_injOn_levelCoords_zero`): a compact
 neighbourhood `W` of `w₀` in `S × K`, inside any given neighbourhood, on which `F (0, ·)` is
 injective and whose image is a neighbourhood of `F (0, w₀)`. The lower bound of the derivatives on
-the tangent cones comes from `LinearMap.exists_mul_norm_le_of_ker_inf_eq_bot`, and `S × K` is
-Hausdorff, hence locally compact, because `w ↦ e (0, w)` is continuous and injective. Moreover the
+the tangent cones comes from `LinearMap.exists_mul_norm_le_of_forall_ker_inf_eq_bot`, and `S × K`
+is Hausdorff because `w ↦ e (0, w)` is continuous and injective, so that the compact neighbourhood
+comes from `IsCompact.exists_isCompact_mem_nhdsWithin_subset`. Moreover the
 points on the chart levels of the chains over `[0, a'] ^ k × W`, for some `a' > 0`, lie in given
 neighbourhoods of the `z s`, such as the chart sources, by the continuity of these points
-(`BoxChainData.IsGluingTower.continuous_chainLevelPoints`).
+(`BoxChainData.IsGluingTower.continuous_chainLevelPoints`) and
+`Filter.Eventually.exists_forall_le_of_nhds_subtype`.
 
 ## Main results
 
@@ -811,51 +815,11 @@ private theorem exists_pi_Icc_prod_chainLevelPoints_mem
     · exact hlv ⟨i, hi⟩ y hy
     · exact hbc l y hy
   have hcont := IsGluingTower.continuous_chainLevelPoints D ht hΦ hcrit he hec hlv'
-  -- The points of the cube whose points on the chart levels lie in the `O l` form a
-  -- neighbourhood of `q₀`, which contains `A × B` for neighbourhoods `A` of `0` and `B` of `w₀`.
-  have hQ : {q | ∀ l, D.chainLevelPoints (e q : Chains M (n + 1)) (Sum.elim lv b)
-      (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⟨.inr l, hbI l⟩ ∈ O l} ∈ 𝓝 q₀ := by
-    rw [ofPred_forall]
-    exact (Filter.iInter_mem (f := 𝓝 q₀)).2 fun l ↦
-      ((continuous_apply _).comp hcont).continuousAt.preimage_mem_nhds (hO l)
-  rw [nhds_subtype, mem_comap] at hQ
-  obtain ⟨Q, hQn, hQ⟩ := hQ
-  rw [← Prod.mk.eta (p := (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable)), hq₀τ, nhds_prod_eq] at hQn
-  obtain ⟨A, hA, B, hB, hAB⟩ := mem_prod_iff.1 hQn
-  -- `A` contains `[0, a'] ^ k`.
-  obtain ⟨ε, hε, hεA⟩ := Metric.mem_nhds_iff.1 hA
-  have ha' : 0 < min (ε / 2) a := lt_min (half_pos hε) ha
-  have hpi : (univ.pi fun _ : Fin k ↦ Icc 0 (min (ε / 2) a)) ⊆ A := fun τ hτ ↦ hεA <| by
-    rw [Metric.mem_ball, dist_zero_right]
-    refine lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg ha'.le).2 fun l ↦ ?_)
-      ((min_le_left _ _).trans_lt (half_lt_self hε))
-    have := hτ l (mem_univ l)
-    rw [Real.norm_of_nonneg this.1]
-    exact this.2
-  exact ⟨_, ha', min_le_right _ _, B, hB, fun q hq ↦ hQ (hAB ⟨hpi hq.1, hq.2⟩)⟩
-
-omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
-/-- If the derivative of each `φ l` at the chart point of `z l` is injective on the span of the
-tangent cone of the stratum `Wᵘ(c l) ∩ Wˢ(c (l + 1)) ∩ f ⁻¹' {b l}` at `z l`, there is one
-constant `c₀ > 0` with `c₀ * ‖u‖ ≤ ‖φ' l u‖` on all these tangent cones. -/
-private theorem exists_mul_norm_le_fderiv_of_ker_inf_eq_bot {k : ℕ} {c : Fin (k + 2) → M}
-    {b : Fin (k + 1) → ℝ} {z : Fin (k + 1) → M} {d : Fin (k + 1) → ℕ}
-    {φ : ∀ l, E → EuclideanSpace ℝ (Fin (d l))}
-    (hker : ∀ l, (fderiv ℝ (φ l) (extChartAt 𝓘(ℝ, E) (z l) (z l))).ker ⊓
-      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-        ((negGradientFlow g hf).unstableSet (c l.castSucc) ∩
-          (negGradientFlow g hf).stableSet (c l.succ) ∩ f ⁻¹' {b l}) (z l)) = ⊥) :
-    ∃ c₀ > 0, ∀ l, ∀ u ∈ mtangentConeAt 𝓘(ℝ, E)
-      ((negGradientFlow g hf).unstableSet (c l.castSucc) ∩
-        (negGradientFlow g hf).stableSet (c l.succ) ∩ f ⁻¹' {b l}) (z l),
-      c₀ * ‖u‖ ≤ ‖fderiv ℝ (φ l) (extChartAt 𝓘(ℝ, E) (z l) (z l)) u‖ := by
-  have hC (l : Fin (k + 1)) := LinearMap.exists_mul_norm_le_of_ker_inf_eq_bot
-    (fderiv ℝ (φ l) (extChartAt 𝓘(ℝ, E) (z l) (z l))).toLinearMap (hker l)
-  choose C hC0 hC using hC
-  refine ⟨Finset.univ.inf' Finset.univ_nonempty C, (Finset.lt_inf'_iff _).2 fun l _ ↦ hC0 l,
-    fun l u hu ↦ ?_⟩
-  exact (mul_le_mul_of_nonneg_right (Finset.inf'_le _ (Finset.mem_univ l)) (norm_nonneg u)).trans
-    (hC l u (Submodule.subset_span hu))
+  obtain ⟨a₁, ha₁, B, hB, hB'⟩ := (eventually_all.2 fun l ↦
+    ((continuous_apply _).comp hcont).continuousAt.preimage_mem_nhds
+      (hO l)).exists_forall_le_of_nhds_subtype (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
+  exact ⟨min a₁ a, lt_min ha₁ ha, min_le_right _ _, B, hB, fun q hq ↦
+    hB' q (fun l ↦ ((hq.1 l (mem_univ l)).2.trans (min_le_left _ _))) hq.2⟩
 
 /-- **A compact neighbourhood of `w₀` on which the joint record at zero box parameters is
 injective and open.** Assume the hypotheses of
@@ -864,8 +828,8 @@ and those of `BoxChainData.IsBrokenEndChainsChart.exists_injOn_jointLevelCoords`
 data, the equal-time estimates and the radii; `hfirst'` and `hlast'` make `xs` and `ye`
 nondegenerate. Each `φ l : E → ℝ^(d l)` is `C¹` at the chart point of `z l`, with derivative
 injective on the tangent space of `Σ_l = Wᵘ(c l) ∩ Wˢ(c (l + 1)) ∩ f ⁻¹' {b l}` at `z l`, of
-dimension `d l`. Let `F (τ, w)` be the joint record `(φ l (extChartAt 𝓘(ℝ, E) (z l) (R_l q)))_l`
-of each point `q = (τ, w)` of the cube, `R_l q` being the point of `e q` on the level `b l`.
+dimension `d l`. Let `F (0, w)` be the joint record `(φ l (extChartAt 𝓘(ℝ, E) (z l) (R_l q)))_l`
+of each point `q = (0, w)` of the cube, `R_l q` being the point of `e q` on the level `b l`.
 Then for every neighbourhood `U` of `w₀ = q₀.2` and all neighbourhoods `O l` of the `z l`, there
 are `a' ∈ (0, a]` and a compact `W ⊆ U ∩ (S × K)`, a neighbourhood of `w₀` within `S × K`, such
 that `F (0, ·)` is injective on `W` and maps it onto a neighbourhood of `F (0, w₀)`, and `R_l q`
@@ -990,9 +954,9 @@ theorem IsBrokenEndChainsChart.exists_isCompact_injOn_levelCoords_zero
     (hd : ∀ l, d l + manifoldMorseIndex 𝓘(ℝ, E) f (c l.succ) + 1 =
       manifoldMorseIndex 𝓘(ℝ, E) f (c l.castSucc))
     {F : (Fin k → ℝ) × Y × (D.B n).unstable → ∀ l, EuclideanSpace ℝ (Fin (d l))}
-    (hF : ∀ τ w (hq : (τ, w) ∈ (univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K)),
-      F (τ, w) = fun l ↦ φ l (extChartAt 𝓘(ℝ, E) (z l)
-        (D.chainLevelPoints (e ⟨(τ, w), hq⟩ : Chains M (n + 1)) (Sum.elim lv b)
+    (hF : ∀ w (hq : ((0 : Fin k → ℝ), w) ∈ (univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K)),
+      F (0, w) = fun l ↦ φ l (extChartAt 𝓘(ℝ, E) (z l)
+        (D.chainLevelPoints (e ⟨(0, w), hq⟩ : Chains M (n + 1)) (Sum.elim lv b)
           (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⟨.inr l, hbI l⟩)))
     {O : Fin (k + 1) → Set M} (hO : ∀ l, O l ∈ 𝓝 (z l))
     {U : Set (Y × (D.B n).unstable)} (hU : U ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2) :
@@ -1006,12 +970,14 @@ theorem IsBrokenEndChainsChart.exists_isCompact_injOn_levelCoords_zero
           (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⟨.inr l, hbI l⟩ ∈ O l := by
   set w₀ := (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2
   -- Every stratum gets one lower bound `c₀` of the derivative of `φ l` on its tangent cone.
-  obtain ⟨c₀, hc₀pos, hcone⟩ := exists_mul_norm_le_fderiv_of_ker_inf_eq_bot hker
+  obtain ⟨c₀, hc₀pos, hcone⟩ := LinearMap.exists_mul_norm_le_of_forall_ker_inf_eq_bot
+    (fun l ↦ (fderiv ℝ (φ l) (extChartAt 𝓘(ℝ, E) (z l) (z l))).toLinearMap) hker
   -- The three forms of the lower bound that the injectivity asks for, by the kind of segment.
   obtain ⟨hφc, hφₛ, hφₑ⟩ := forall_segment_of_forall_castSucc_succ hk hc₀ hcl hcj
     (Q := fun l x y ↦ ∀ u ∈ mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet x ∩
       (negGradientFlow g hf).stableSet y ∩ f ⁻¹' {b l}) (z l),
-      c₀ * ‖u‖ ≤ ‖fderiv ℝ (φ l) (extChartAt 𝓘(ℝ, E) (z l) (z l)) u‖) hcone
+      c₀ * ‖u‖ ≤ ‖fderiv ℝ (φ l) (extChartAt 𝓘(ℝ, E) (z l) (z l)) u‖)
+    fun l u hu ↦ hcone l u (Submodule.subset_span hu)
   -- The injectivity of the joint record at fixed box parameters.
   obtain ⟨a₁, ha₁, N, hN, hrec⟩ := he.exists_injOn_jointLevelCoords ht hg hΓ hS₀r hΦ hnd
     hb.toIsBrokenChain hS₀y₀ hK0 hec hinj hbI hbc hℓH hℓ0 hℓ hv hPk hi hq₀τ hq₀w hfirst hlast
@@ -1022,7 +988,7 @@ theorem IsBrokenEndChainsChart.exists_isCompact_injOn_levelCoords_zero
     (fun j hj ↦ (hnd j hj).mem_criticalPoints) he hec ha hb.lv_ne hbI hbc hq₀τ
     (fun l ↦ hz l ▸ hO l)
   -- The set `S × K` is Hausdorff, as `w ↦ e (0, w)` is continuous and injective, and compact:
-  -- so `w₀` has a compact neighbourhood in it inside `U ∩ N ∩ B`.
+  -- so `w₀` has a compact neighbourhood within it inside `U ∩ N ∩ B`.
   have h0 : (0 : Fin k → ℝ) ∈ univ.pi fun _ : Fin k ↦ Icc 0 a := fun _ _ ↦ ⟨le_rfl, ha.le⟩
   let ι₀ : (S ×ˢ K : Set (Y × (D.B n).unstable)) →
       ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) := fun w ↦ ⟨(0, w), h0, w.property⟩
@@ -1030,24 +996,15 @@ theorem IsBrokenEndChainsChart.exists_isCompact_injOn_levelCoords_zero
     T2Space.of_injective_continuous (f := fun w ↦ (e (ι₀ w) : Chains M (n + 1)))
       (fun w w' hww' ↦ Subtype.ext (congrArg (fun q ↦ (q.val : (Fin k → ℝ) × _).2) (hinj hww')))
       (continuous_subtypeVal.comp (hec.comp (by fun_prop : Continuous ι₀)))
-  have : CompactSpace (S ×ˢ K : Set (Y × (D.B n).unstable)) :=
-    isCompact_iff_compactSpace.1 (hSc.prod hKc)
   have hw₀ : w₀ ∈ S ×ˢ K := q₀.property.2
-  obtain ⟨W₁, hW₁, hW₁s, hW₁c⟩ := local_compact_nhds (x := ⟨w₀, hw₀⟩)
-    (continuous_subtypeVal.continuousAt.preimage_mem_nhds
-      (inter_mem (inter_mem hU hN) hB))
-  set W := Subtype.val '' W₁
-  have hWSK : W ⊆ S ×ˢ K := image_subset_range _ _ |>.trans Subtype.range_coe.subset
-  have hWU : W ⊆ U ∩ N ∩ B := image_subset_iff.2 hW₁s
-  have hWn : W ∈ 𝓝[S ×ˢ K] w₀ := by
-    rw [← Subtype.range_coe (s := S ×ˢ K), ← Topology.IsInducing.subtypeVal.map_nhds_eq ⟨w₀, hw₀⟩]
-    exact image_mem_map hW₁
-  refine ⟨a', ha', ha'a, W, fun w hw ↦ (hWU hw).1.1, hW₁c.image continuous_subtypeVal,
-    hWSK, hWn, ⟨⟨w₀, hw₀⟩, mem_of_mem_nhds hW₁, rfl⟩, ?_, ?_, ?_⟩
+  obtain ⟨W, hWU, hWc, hWSK, hWn⟩ := (hSc.prod hKc).exists_isCompact_mem_nhdsWithin_subset hw₀
+    (mem_nhdsWithin_of_mem_nhds (inter_mem (inter_mem hU hN) hB))
+  refine ⟨a', ha', ha'a, W, fun w hw ↦ (hWU hw).1.1, hWc, hWSK, hWn,
+    mem_of_mem_nhdsWithin hw₀ hWn, ?_, ?_, ?_⟩
   · -- Injectivity, by that of the joint record at `τ = 0`.
     intro w hw w' hw' hww'
     have := hrec ⟨(0, w), h0, hWSK hw⟩ ⟨(0, w'), h0, hWSK hw'⟩ rfl (fun _ ↦ ha₁.le)
-      (hWU hw).1.2 (hWU hw').1.2 (by rwa [← hF 0 w ⟨h0, hWSK hw⟩, ← hF 0 w' ⟨h0, hWSK hw'⟩])
+      (hWU hw).1.2 (hWU hw').1.2 (by rwa [← hF w ⟨h0, hWSK hw⟩, ← hF w' ⟨h0, hWSK hw'⟩])
     exact congrArg (fun q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) ↦
       (q : (Fin k → ℝ) × Y × (D.B n).unstable).2) this
   · -- Openness: the joint records of the points `(0, w)` with `w` in a neighbourhood `G` of `w₀`
@@ -1059,7 +1016,7 @@ theorem IsBrokenEndChainsChart.exists_isCompact_injOn_levelCoords_zero
     have hq₀' : (⟨(0, w₀), h0, hw₀⟩ :
         ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) = q₀ :=
       Subtype.ext (Prod.ext hq₀τ.symm rfl)
-    rw [hF 0 w₀ ⟨h0, hw₀⟩, hq₀']
+    rw [hF w₀ ⟨h0, hw₀⟩, hq₀']
     simp only [← hz]
     refine mem_of_superset himg ?_
     rintro _ ⟨q, ⟨hq0, hqG⟩, rfl⟩
@@ -1068,7 +1025,7 @@ theorem IsBrokenEndChainsChart.exists_isCompact_injOn_levelCoords_zero
         ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) = q :=
       Subtype.ext (Prod.ext hq0.symm rfl)
     dsimp only
-    rw [hF 0 _ ⟨h0, q.property.2⟩, hq]
+    rw [hF _ ⟨h0, q.property.2⟩, hq]
   · -- The points on the chart levels of the chains over `[0, a'] ^ k × W`.
     rintro q ⟨hqτ, hqW⟩
     exact hO' q ⟨hqτ, (hWU hqW).2⟩

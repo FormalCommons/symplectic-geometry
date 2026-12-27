@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Data.Fintype.Order
 import TauCeti.Analysis.Normed.Operator.MethodOfContinuity
 
 /-!
@@ -23,7 +24,8 @@ continuous at `x` by Mathlib's `continuousAt_clm_apply`, and applies it by
 An injective linear map out of a finite-dimensional normed space over a complete field is
 antilipschitz (`LinearMap.injective_iff_antilipschitz`), so `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
 Restricted to a submodule that meets its kernel only in `0`, any linear map is injective, so it is
-bounded below on that submodule.
+bounded below on that submodule, and the least of the constants bounds a finite family of such
+maps below at once.
 This file makes the constant uniform along a family: if `L : X → E →L[𝕜] F` is continuous on a
 compact set `K` and each `L x`, `x ∈ K`, is injective, then one constant works for every
 `x ∈ K`. Applied to the frame maps
@@ -38,6 +40,8 @@ independent at every point of `K`, this bounds the coordinates in the frame unif
   finite-dimensional space satisfies `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
 * `LinearMap.exists_mul_norm_le_of_ker_inf_eq_bot`: a linear map whose kernel meets a submodule
   `T` only in `0` satisfies `C * ‖u‖ ≤ ‖f u‖` for some `C > 0` and every `u ∈ T`.
+* `LinearMap.exists_mul_norm_le_of_forall_ker_inf_eq_bot`: one such `C` serves a finite family
+  of linear maps `f i` and submodules `T i`.
 * `IsCompact.exists_norm_le_mul_norm_apply_of_continuousOn`: there is `C > 0` with
   `‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and every `v : E`.
 * `IsCompact.exists_antilipschitzWith_of_continuousOn`: there is `C > 0` such that every `L x`,
@@ -94,6 +98,21 @@ theorem exists_mul_norm_le_of_ker_inf_eq_bot (f : E →ₗ[𝕜] F) {T : Submodu
   obtain ⟨K, hK, h⟩ := (f.domRestrict T).exists_norm_le_mul_norm_apply
     (injective_domRestrict_iff.2 (disjoint_iff.2 (by rwa [inf_comm])))
   exact ⟨K⁻¹, inv_pos.2 hK, fun u hu ↦ (inv_mul_le_iff₀ hK).2 (h ⟨u, hu⟩)⟩
+
+/-- A finite family of linear maps `f i` out of a finite-dimensional normed space over a complete
+field, whose kernels meet submodules `T i` only in `0`, is bounded below on them by one constant:
+there is `C > 0` with `C * ‖u‖ ≤ ‖f i u‖` for every `i` and every `u ∈ T i`. -/
+theorem exists_mul_norm_le_of_forall_ker_inf_eq_bot {ι : Type*} [Finite ι] {G : ι → Type*}
+    [∀ i, NormedAddCommGroup (G i)] [∀ i, NormedSpace 𝕜 (G i)] (f : ∀ i, E →ₗ[𝕜] G i)
+    {T : ι → Submodule 𝕜 E} (h : ∀ i, ker (f i) ⊓ T i = ⊥) :
+    ∃ C > 0, ∀ i, ∀ u ∈ T i, C * ‖u‖ ≤ ‖f i u‖ := by
+  choose C hC0 hC using fun i ↦ (f i).exists_mul_norm_le_of_ker_inf_eq_bot (h i)
+  obtain ⟨M, hM⟩ := Finite.exists_le fun i ↦ (C i)⁻¹
+  have hM1 : 0 < max M 1 := lt_max_of_lt_right one_pos
+  refine ⟨(max M 1)⁻¹, inv_pos.2 hM1, fun i u hu ↦ le_trans ?_ (hC i u hu)⟩
+  refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg u)
+  rw [inv_le_comm₀ hM1 (hC0 i)]
+  exact (hM i).trans (le_max_left _ _)
 
 end LinearMap
 

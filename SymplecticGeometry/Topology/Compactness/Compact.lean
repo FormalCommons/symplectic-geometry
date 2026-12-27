@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Separation.Hausdorff
 import TauCeti.Topology.Compactness.Compact
 
 /-!
@@ -26,12 +27,19 @@ all of `V` (`IsCompact.exists_isOpen_forall_of_forall_exists_isOpen`). The proof
 Ceti's `IsCompact.exists_forall_of_forall_exists_eventually` to the bounds `ε > 0`, ordered by
 `≥`, and takes for `V` the union of the neighbourhoods it gives.
 
+A compact set `s` that is Hausdorff in the subspace topology is a compact Hausdorff space, so
+it is locally compact: every neighbourhood of a point `x ∈ s` within `s` contains a compact
+neighbourhood of `x` within `s` (`IsCompact.exists_isCompact_mem_nhdsWithin_subset`). The ambient
+space need not be Hausdorff.
+
 ## Main results
 
 * `IsCompact.isOpen_setOfPred_forall_prodMk_mem`: the set of parameters whose slice over a
   compact set lies in a given open set of the product is open.
 * `IsCompact.exists_isOpen_forall_of_forall_exists_isOpen`: local uniform bounds near the points
   of a compact set glue to a uniform bound on an open neighbourhood of it.
+* `IsCompact.exists_isCompact_mem_nhdsWithin_subset`: in a compact set that is Hausdorff as a
+  subspace, every neighbourhood within it of a point contains a compact one.
 -/
 
 public section
@@ -73,5 +81,17 @@ theorem IsCompact.exists_isOpen_forall_of_forall_exists_isOpen {α ι : Type*} [
     fun i hi x hx ↦ ?_⟩
   obtain ⟨y, hy, hx⟩ := mem_iUnion₂.1 hx
   exact HW y hy i (fun z hz ↦ hi z (mem_biUnion hy hz)) x hx
+
+/-- **Compact neighbourhoods within a compact Hausdorff subspace.** Let `s` be a compact set that
+is Hausdorff in the subspace topology, and `U` a neighbourhood of `x ∈ s` within `s`. Then `U`
+contains a compact set `W ⊆ s` that is a neighbourhood of `x` within `s`. -/
+theorem IsCompact.exists_isCompact_mem_nhdsWithin_subset {s U : Set X} (hs : IsCompact s)
+    [T2Space s] {x : X} (hx : x ∈ s) (hU : U ∈ 𝓝[s] x) :
+    ∃ W ⊆ U, IsCompact W ∧ W ⊆ s ∧ W ∈ 𝓝[s] x := by
+  have := isCompact_iff_compactSpace.1 hs
+  obtain ⟨W, hW, hWU, hWc⟩ :=
+    local_compact_nhds (x := (⟨x, hx⟩ : s)) (preimage_coe_mem_nhds_subtype.2 hU)
+  exact ⟨Subtype.val '' W, image_subset_iff.2 hWU, hWc.image continuous_subtypeVal,
+    Subtype.coe_image_subset _ _, mem_nhds_subtype_iff_nhdsWithin.1 hW⟩
 
 end
