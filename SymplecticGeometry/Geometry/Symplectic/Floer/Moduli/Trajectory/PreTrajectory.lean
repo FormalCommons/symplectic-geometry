@@ -389,9 +389,11 @@ theorem eventually_J_curve_eq_atBot (i : Fin (x.domain.length + 1)) :
 
 It is exposed so that `x.cylinderMap i z` and `x.u (x.domain.cylinderPoint i z)` are
 definitionally equal in every file: the frames along a cylinder are stated over the former, and
-the vector fields along it that the frames read are stated over the latter. The map of a cylinder
-itself is written `x.cylinderMap i`; the structure's fields, which come before this definition,
-are the one exception, and they apply to `x.cylinderMap i` as they stand. -/
+the vector fields along it that the frames read are stated over the latter. The structure's
+fields, which come before this definition, state the unfolded map, and they apply to
+`x.cylinderMap i` as they stand. The statements under `Thickening/Regular/Sobolev` also give the
+unfolded map as the base map of the Floer operator, of its linearization and of the frame
+coordinates. -/
 @[expose]
 def cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) : M :=
   x.u (x.domain.cylinderPoint i z)
