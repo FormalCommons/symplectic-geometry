@@ -91,9 +91,8 @@ variable (Φ : x.CylinderFrame i F)
 `t`, bounded for `s ≥ s₀`, and the operator of `Φ.frameCoeff` on it is at most `C e^{-ν s}` there,
 then `‖ζ z‖ ≤ C' e^{-μ s}` for `s ≥ s₀`. -/
 theorem exists_norm_le_mul_exp_atTop {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
-    (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.limitLoopAtTop t - δ • Complex.I • ContinuousLinearMap.id ℝ F) 1) :
-        F →ₗ[ℝ] F)) ≠ 0)
+    (hdet : ∀ δ ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ Φ.limitLoopAtTop t - δ • Complex.I • ContinuousLinearMap.id ℝ F) 1)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
     {s₀ K C : ℝ} (hM : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖ζ z‖ ≤ K)
     (hC : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖Φ.frameCoeff z (jet ζ z)‖ ≤ C * Real.exp (-ν * z.1)) :
@@ -101,8 +100,7 @@ theorem exists_norm_le_mul_exp_atTop {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ 
   have := Φ.finiteDimensional
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_norm_le_mul_exp_atTop
-    Φ.im_inner_limitLoopAtTop_add_eq_zero hμ hμν
-    (fun δ hδ ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 (hdet δ hδ))
+    Φ.im_inner_limitLoopAtTop_add_eq_zero hμ hμν hdet
     Φ.frameCoeff_add_one Φ.frameCoeff_apply_zero_fst Φ.tendstoUniformlyOn_frameCoeff_atTop hζ
     hζper hM hC
 
@@ -111,9 +109,8 @@ theorem exists_norm_le_mul_exp_atTop {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ 
 `t`, bounded for `s ≤ s₀`, and the operator of `Φ.frameCoeff` on it is at most `C e^{ν s}` there,
 then `‖ζ z‖ ≤ C' e^{μ s}` for `s ≤ s₀`. -/
 theorem exists_norm_le_mul_exp_atBot {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
-    (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.limitLoopAtBot t + δ • Complex.I • ContinuousLinearMap.id ℝ F) 1) :
-        F →ₗ[ℝ] F)) ≠ 0)
+    (hdet : ∀ δ ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ Φ.limitLoopAtBot t + δ • Complex.I • ContinuousLinearMap.id ℝ F) 1)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
     {s₀ K C : ℝ} (hM : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ K)
     (hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖Φ.frameCoeff z (jet ζ z)‖ ≤ C * Real.exp (ν * z.1)) :
@@ -121,8 +118,7 @@ theorem exists_norm_le_mul_exp_atBot {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ 
   have := Φ.finiteDimensional
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_norm_le_mul_exp_atBot
-    Φ.im_inner_limitLoopAtBot_add_eq_zero hμ hμν
-    (fun δ hδ ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 (hdet δ hδ))
+    Φ.im_inner_limitLoopAtBot_add_eq_zero hμ hμν hdet
     Φ.frameCoeff_add_one Φ.frameCoeff_apply_zero_fst Φ.tendstoUniformlyOn_frameCoeff_atBot hζ
     hζper hM hC
 
@@ -131,9 +127,8 @@ theorem exists_norm_le_mul_exp_atBot {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ 
 `1 ≤ r < ∞`, there is `C_r` such that the `Lʳ` norm of `jet ζ` on the window
 `[s, s + 1] × [0, 1]` is at most `C_r e^{-μ s}` for every `s ≥ s₀`. -/
 theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
-    (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.limitLoopAtTop t - δ • Complex.I • ContinuousLinearMap.id ℝ F) 1) :
-        F →ₗ[ℝ] F)) ≠ 0)
+    (hdet : ∀ δ ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ Φ.limitLoopAtTop t - δ • Complex.I • ContinuousLinearMap.id ℝ F) 1)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
     {s₀ K C : ℝ} (hM : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖ζ z‖ ≤ K)
     (hC : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖Φ.frameCoeff z (jet ζ z)‖ ≤ C * Real.exp (-ν * z.1))
@@ -144,7 +139,7 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top {μ ν : ℝ} (hμ : 0 ≤
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top
     Φ.im_inner_limitLoopAtTop_add_eq_zero
-    hμ hμν (fun δ hδ ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 (hdet δ hδ))
+    hμ hμν hdet
     Φ.frameCoeff_add_one Φ.frameCoeff_apply_zero_fst
     Φ.tendstoUniformlyOn_frameCoeff_atTop hζ hζper hM hC hr
 
@@ -153,9 +148,8 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top {μ ν : ℝ} (hμ : 0 ≤
 `1 ≤ r < ∞`, there is `C_r` such that the `Lʳ` norm of `jet ζ` on the window
 `[s, s + 1] × [0, 1]` is at most `C_r e^{μ s}` for every `s ≤ s₀ - 1`. -/
 theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ ≤ ν)
-    (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ Φ.limitLoopAtBot t + δ • Complex.I • ContinuousLinearMap.id ℝ F) 1) :
-        F →ₗ[ℝ] F)) ≠ 0)
+    (hdet : ∀ δ ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ Φ.limitLoopAtBot t + δ • Complex.I • ContinuousLinearMap.id ℝ F) 1)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
     {s₀ K C : ℝ} (hM : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ K)
     (hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖Φ.frameCoeff z (jet ζ z)‖ ≤ C * Real.exp (ν * z.1))
@@ -166,7 +160,7 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top {μ ν : ℝ} (hμ : 0 ≤
   have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
   exact SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top
     Φ.im_inner_limitLoopAtBot_add_eq_zero
-    hμ hμν (fun δ hδ ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 (hdet δ hδ))
+    hμ hμν hdet
     Φ.frameCoeff_add_one Φ.frameCoeff_apply_zero_fst
     Φ.tendstoUniformlyOn_frameCoeff_atBot hζ hζper hM hC hr
 
