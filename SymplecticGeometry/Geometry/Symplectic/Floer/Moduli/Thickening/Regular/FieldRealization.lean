@@ -28,11 +28,11 @@ The construction is that of `StableMap.isRealizedAt_of_contMDiff` for stable map
 smooth map `F : ℝ × TM → M` whose curves `t ↦ F (t, w)` leave the base point of `w` with
 velocity `w` (`exists_contMDiff_tangentBundle_curves`), the maps are `u τ z = F (τ, V z)`, and
 the vectors of the obstruction spaces are `x.e + τ • ė`. The starting points of the flow lines
-cannot be `x.flowLine i 0 + τ • c i` for every `τ`, since a variation stays in the order
+cannot be `x.flowLine i 0 + τ • d i` for every `τ`, since a variation stays in the order
 polytope and keeps the start and end vertices of its flow lines for all `τ`. They are
-`x.flowLine i 0 + φ τ • c i` instead, for a smooth `φ` with `φ 0 = 0`, `φ' 0 = 1` and
+`x.flowLine i 0 + φ τ • d i` instead, for a smooth `φ` with `φ 0 = 0`, `φ' 0 = 1` and
 `|φ| < ε` (Tau Ceti's `TauCeti.exists_contDiff_hasDerivAt_abs_le`), where `ε` is so small that
-the segments `x.flowLine i 0 + t • c i` with `|t| < ε` stay in the order polytope with the
+the segments `x.flowLine i 0 + t • d i` with `|t| < ε` stay in the order polytope with the
 same coordinates equal to `0` and to `1` (`exists_pos_add_smul_mem_orderPolytope`); then the
 vertices do not move (`Floer.SimplexFlowLine.startVertex_eq_startVertex_iff`,
 `Floer.SimplexFlowLine.endVertex_eq_endVertex_iff`).
