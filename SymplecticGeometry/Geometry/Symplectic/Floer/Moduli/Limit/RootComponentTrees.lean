@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointTr
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootTreeJoin
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
 import SymplecticGeometry.Topology.Instances.AddCircle.Lift
+import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
 # The trees of the sphere components at every point of every level of the chain
@@ -36,9 +37,14 @@ limit cylinder at `z` if `z` bubbles. This is stated through sums: for every fun
 `OnePoint ℂ → M` with values in an additive commutative monoid that vanishes on constant maps, its
 sum over the spheres of the tree is the sum of its sums over those trees.
 
-The theorem works along the sequence it is given: the trees of the limit cylinders and the limits
-of the components are inputs, so the subsequences that produce them, one for all the levels, are
-taken before it is applied. The limit of the energies of the components, their total energies
+The trees of the limit cylinders and the limits of the components are produced only along a
+subsequence, while the gap for which the trees are balanced has to be fixed before that
+subsequence is taken. So the threshold `η₁` of the theorem depends only on the sequence `x` and
+its levels, and works for every strictly monotone `χ`: the trees of the limit cylinders, the
+reparametrizations and the limits of the components are taken along `x ∘ χ`, while the forest,
+the attachment limits and the values at the nodes are given along `x`, as in
+`Trajectory.exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`. The limit of the
+energies of the components, their total energies
 `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.totalEnergy`, comes from
 `SphereBubbleTreeLimit.tendsto_sphereEnergy_totalEnergy`.
 
@@ -77,10 +83,11 @@ the component, which is that of the limit cylinder at `z`
 ## Main results
 
 * `Trajectory.exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_eq_zero`:
-  at every point of every level, the energies of the components that fall there and of their
-  descendants converge. At a bubbling point of the limit cylinder there is a stable tree of
-  attached, smooth, pseudoholomorphic spheres whose energies add up to that limit plus the mass of
-  the point. At any other point there is such a tree whose energies add up to that limit, or the
+  along every subsequence `x ∘ χ`, with a gap threshold chosen before `χ`: at every point of every
+  level, the energies of the components that fall there and of their descendants converge. At a
+  bubbling point of the limit cylinder there is a stable tree of attached, smooth, pseudoholomorphic
+  spheres whose energies add up to that limit plus the mass of the point. At any other point there
+  is such a tree whose energies add up to that limit, or the
   limit energy of every component there, with its descendants, is `0`. Every sum, over the
   spheres of such a tree, of a function that vanishes on constant maps is the sum of its sums over
   the fixed trees of the limits of the root components there and their descendants, and over the
@@ -123,14 +130,15 @@ shift `τ ν j`, such that the points `(x ν).flowLine (c ν j) (τ ν j)` tend 
 a flow line, and the shifted cylinders `(s, t) ↦ (x ν).cylinderMap (c ν j) (τ ν j + s, t)`
 converge to `v j`, locally uniformly after `e`, off the translates of a finite set `Z j` of points
 of `ℝ × [0, 1)`, with masses `m j` at these points as in `Limit/CylinderBubbling.lean`. Then there
-are positive `η₁ j` with the following property.
+are positive `η₁ j` with the following property, for every strictly monotone `χ : ℕ → ℕ`.
 
-Let `T j z`, for `z ∈ Z j`, be trees of spheres of the shifted cylinders of the level `j` at `z`,
-balanced for some `η j < η₁ j`, stable and attached. Let the sphere components of `x ν` form the
-forest `Fin k` with parent map `p` through `f ν`, let `g ν a` be pseudoholomorphic Möbius maps
-sending `∞` to the node of `f ν a` toward its parent, and let `L a` be a limit of the components
-`f ν a` read through `g ν a`, for gaps below `δ₀ (L a).b₀`, that does not bubble at `∞` and such
-that the values of `f ν a` at that node tend to `(L a).w₀ ∞`. Let the component `a` be attached
+Let `T j z`, for `z ∈ Z j`, be trees of spheres of the shifted cylinders of the level `j` of
+`x (χ ν)` at `z`, balanced for some `η j < η₁ j`, stable and attached. Let the sphere components
+of `x ν` form the forest `Fin k` with parent map `p` through `f ν`, let `g ν a` be
+pseudoholomorphic Möbius maps sending `∞` to the node of `f (χ ν) a` toward its parent, and let
+`L a` be a limit of the components `f (χ ν) a` read through `g ν a`, for gaps below
+`δ₀ (L a).b₀`, that does not bubble at `∞`, and such that the values of `f ν a` at that node
+tend to `(L a).w₀ ∞` along the whole sequence. Let the component `a` be attached
 to the cylinder `c ν (i a)` at points whose coordinates `(s, t)` satisfy `s - τ ν (i a) → s₀ a`
 and `t → t₀ a`. Write `D a` for the sum, over `a` and its descendants `d`, of the energy of the
 limit sphere `(L d).w₀` plus the masses of the bubbling points of `L d`; and, for a level `j` and
@@ -143,7 +151,7 @@ level `j` and point `z`, writing `Σ φ`, for a function `φ` on maps `OnePoint 
 values in an additive commutative monoid, for the sum over `a ∈ A`, and over `a` and its
 descendants `d`, of the sums of `φ` over the spheres `u d`:
 
-* the sum over `a ∈ A` of the energies of `f ν a` and of its descendants tends to
+* the sum over `a ∈ A` of the energies of `f (χ ν) a` and of its descendants tends to
   `∑ a ∈ A, D a`;
 * if `z ∈ Z j`, there is a tree rooted at `z` of attached, smooth,
   `σ.J ((ℓ j).curve z.1)`-holomorphic spheres, whose root sphere takes at `∞` the value of the root
@@ -177,10 +185,12 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (fun ν ↦ e ∘ fun y : ℝ × ℝ ↦ (x ν).cylinderMap (c ν j) (τ ν j + y.1, y.2)) (e ∘ v j)
         atTop {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z j}) →
       ∃ η₁ : Fin N → ℝ, (∀ j, 0 < η₁ j) ∧ ∀ ⦃η : Fin N → ℝ⦄, (∀ j, η j < η₁ j) →
+      ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ →
       ∀ (T : ∀ j, ∀ z ∈ Z j, SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
-          (fun ν w ↦ σ.flowLineHamiltonian ((x ν).flowLine (c ν j)) (τ ν j + w.1, w.2))
+          (fun ν w ↦ σ.flowLineHamiltonian ((x (χ ν)).flowLine (c (χ ν) j))
+            (τ (χ ν) j + w.1, w.2))
           (σ.J ((ℓ j).curve z.1)) e
-          (fun ν w ↦ (x ν).cylinderMap (c ν j) (τ ν j + w.1, w.2))
+          (fun ν w ↦ (x (χ ν)).cylinderMap (c (χ ν) j) (τ (χ ν) j + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m j z)),
       (∀ j z hz, (T j z hz).IsBalanced (η j) ∧ (T j z hz).IsStable ∧
         (T j z hz).IsAttached (T j z hz).sphere) →
@@ -195,18 +205,20 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           ((x ν).domain.attachmentPoint (f ν a))).2) atTop (𝓝 (t₀ a))) →
       ∀ ⦃g : ℕ → Fin k → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
       (∀ ν a, g ν a ∞ =
-          (flagPoint (x ν).domain.data ((x ν).domain.parentDart (f ν a))).2 ∧
+          (flagPoint (x (χ ν)).domain.data ((x (χ ν)).domain.parentDart (f (χ ν) a))).2 ∧
         IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
           (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g ν a)) →
       ∀ ⦃δ : ℝ⦄ ⦃η' : Fin k → ℝ⦄ (L : ∀ a, SphereBubbleTreeLimit (γx := fun _ ↦ γx)
-        (γy := fun _ ↦ γy) (β := fun _ ↦ β) e δ (η' a) x (fun ν ↦ f ν a) (fun ν ↦ g ν a)),
+        (γy := fun _ ↦ γy) (β := fun _ ↦ β) e δ (η' a) (fun ν ↦ x (χ ν)) (fun ν ↦ f (χ ν) a)
+        (fun ν ↦ g ν a)),
       (∀ a, η' a < δ₀ (L a).b₀) → (∀ a, (0 : ℝ × ℝ) ∉ (L a).atInfty.Z) →
-      (∀ a, Tendsto (fun ν ↦ (x ν).sphereMap (f ν a).property (g ν a ∞)) atTop
+      (∀ a, Tendsto (fun ν ↦ (x ν).sphereMap (f ν a).property
+        (flagPoint (x ν).domain.data ((x ν).domain.parentDart (f ν a))).2) atTop
         (𝓝 ((L a).w₀ ∞))) →
       ∃ (S : Fin k → BubbleLevelTree 0) (u : ∀ d, (S d).ι → OnePoint ℂ → M),
       (∀ d, (L d).IsBubbleLevelTreeOf (S d) (u d)) ∧ ∀ j (z : ℝ × ℝ),
       Tendsto (fun ν ↦ ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
-          ∑ d with IsAncestor p a d, (x ν).sphereEnergy (f ν d).property) atTop
+          ∑ d with IsAncestor p a d, (x (χ ν)).sphereEnergy (f (χ ν) d).property) atTop
         (𝓝 (∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
           ∑ d with IsAncestor p a d, (L d).totalEnergy)) ∧
       (∀ hz : z ∈ Z j, ∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
@@ -258,9 +270,12 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     (σ := σ) (γx := γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := x) (i := fun ν ↦ c ν j)
     (c := fun ν ↦ τ ν j) he he_inj (hℓ j) (hZ j) (hvper j) (hvint j) (hm j) (hv j)
   choose η₁ hη₁ HB using HB
-  refine ⟨η₁, hη₁, fun η hη T hT k p f hp i s₀ t₀ hlev g hg δ η' L hη' hL0 hL ↦ ?_⟩
-  -- The merged tree of every component and its descendants, or sums `0`.
-  obtain ⟨S, u, hSu, hF₀⟩ := HF hp hg L hη' hL0 hL
+  refine ⟨η₁, hη₁, fun η hη χ hχ T hT k p f hp i s₀ t₀ hlev g hg δ η' L hη' hL0 hL ↦ ?_⟩
+  have hχ' : Tendsto χ atTop atTop := hχ.tendsto_atTop
+  -- The merged tree of every component and its descendants along `x ∘ χ`, or sums `0`.
+  obtain ⟨S, u, hSu, hF₀⟩ := HF (x := fun ν ↦ x (χ ν)) (f := fun ν ↦ f (χ ν))
+    (fun ν ↦ hp (χ ν)) hg L hη' hL0
+    fun a ↦ ((hL a).comp hχ').congr fun ν ↦ by rw [comp_apply, (hg ν a).1]
   refine ⟨S, u, hSu, fun j z ↦ ?_⟩
   -- The root components at `z`.
   set A : Finset (Fin k) := {a | p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} with hA
@@ -280,27 +295,27 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     rwa [(hAmem a.property).2.2.2] at h
   -- The limit points of the simplex of the components at `z` are that of the level at `z`.
   have hb₀ (a : A) : (L a).b₀ = (ℓ j).curve z.1 :=
-    (L a).b₀_eq_curve_of_tendsto_sub (hidx a) (hℓ j) (hs a)
+    (L a).b₀_eq_curve_of_tendsto_sub (fun ν ↦ hidx a (χ ν)) ((hℓ j).comp hχ') ((hs a).comp hχ')
   set D : Fin k → ℝ := fun a ↦ ∑ d with IsAncestor p a d, (L d).totalEnergy
   -- The energy summed over the fixed trees of a component and its descendants is `D a`.
   have hD (a : A) : ∑ d with IsAncestor p a d, ∑ c, ω.energy (σ.J ((ℓ j).curve z.1))
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       (complexCurveOrientation ℂ (OnePoint ℂ)) (u d c) = D a := by
     rw [← hb₀ a]
-    exact sum_isAncestor_sum_energy_eq_sum_totalEnergy σ hp L hSu a
+    exact sum_isAncestor_sum_energy_eq_sum_totalEnergy σ (fun ν ↦ hp (χ ν)) L hSu a
   refine ⟨tendsto_finsetSum _ fun a _ ↦ tendsto_finsetSum _ fun d _ ↦
       (L d).tendsto_sphereEnergy_totalEnergy,
     fun hz ↦ ?_, fun hz ↦ ?_⟩
   · -- At a bubbling point: hang the trees on the tree of the limit cylinder at `z`.
     choose y hy hyz using fun a : A ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht a)
     obtain ⟨hTb, hTs, hTa⟩ := hT j z hz
-    obtain ⟨R, U, hUA, hUr, hUS, hUs, hUJ, hUsum, hUφ⟩ := HB j (hη j) strictMono_id hz (T j z hz)
+    obtain ⟨R, U, hUA, hUr, hUS, hUs, hUJ, hUsum, hUφ⟩ := HB j (hη j) hχ hz (T j z hz)
       hTb hTs hTa (κ := A) (a := fun a ν ↦ f ν a)
       (fun ν ↦ (f ν).injective.comp Subtype.val_injective) hroot hidx
       (y := fun a ν ↦ ((OnePoint.cylinderCoord ((x ν).domain.attachmentPoint (f ν a))).1 - τ ν j,
         y a ν))
       (fun a ν ↦ Prod.ext (by simp) (hy a ν).symm) (fun a ↦ (hs a).prodMk_nhds (hyz a))
-      (q := fun a ↦ (L a).w₀ ∞) (fun a ↦ ((hL a).congr fun ν ↦ by rw [(hg ν a).1]))
+      (q := fun a ↦ (L a).w₀ ∞) (fun a ↦ hL a)
       (g := fun a ν ↦ g ν a) (L := fun a ↦ L a)
       (Φ := fun a _ _ φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) (fun a ↦ hF₀ a)
     refine ⟨R, U, hUA, hUr, hUS, hUs, hUJ, ?_, fun φ hφ ↦ ?_⟩
@@ -323,9 +338,11 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (complexCurveOrientation ℂ (OnePoint ℂ)) (fun _ ↦ w) = 0 :=
       SmoothTwoForm.energy_const w
     rcases exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
-        (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := x)
-        (s := A) (v := fun a ν ↦ f ν a) (g := fun a ν ↦ g ν a) (fun a ↦ L a) (fun a ↦ hL0 a)
-        (fun a ν ↦ (hg ν a).1) hroot hidx hs ht he.continuous he_inj (hw j) rfl hz (Q := Q) hQ
+        (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := fun ν ↦ x (χ ν))
+        (s := A) (v := fun a ν ↦ f (χ ν) a) (g := fun a ν ↦ g ν a) (fun a ↦ L a) (fun a ↦ hL0 a)
+        (fun a ν ↦ (hg ν a).1) (fun a ν ↦ hroot a (χ ν)) (fun a ν ↦ hidx a (χ ν))
+        (fun a ↦ (hs a).comp hχ') (fun a ↦ (ht a).comp hχ') he.continuous he_inj
+        ((hw j).comp_tendsto hχ') rfl hz (Q := Q) hQ
         (D := fun a {B : Type} [AddCommMonoid B] φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
         (fun a ↦ (hS a).imp (fun ⟨R, U, h1, h2, h3, h4, h5, h7⟩ ↦
           ⟨R, U, h1, h2, h3, fun X ↦ ⟨h4 X, h5 X⟩, h7⟩) id) with

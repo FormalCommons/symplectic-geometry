@@ -191,10 +191,12 @@ theorem ReadsFlow.exists_forall_Φ_mem_box_and_Φ_eq (hΦ : D.ReadsFlow) {j : �
   have hw' := hball hz'ε
   -- The flow on `M` reads the entry and the exit stretches.
   have hφ₁ : negGradientFlow g hf T₁ ((D.B j).read z) = (D.B j).read w :=
-    D.readsFlow_def.1 hΦ j T₁ z hT₁ fun u hu ↦ hKD (hzseg u hu)
+    (D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq (t := T₁) (y := z) hT₁ fun u hu ↦
+      hKD (hzseg u hu)
   have hφ₂ : negGradientFlow g hf T₂ ((D.B j).read w') = (D.B j).read z' := by
     rw [← hz'ret]
-    exact D.readsFlow_def.1 hΦ j T₂ w' hT₂ fun u hu ↦ hKD (hz'seg u hu)
+    exact (D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq (t := T₂) (y := w') hT₂ fun u hu ↦
+      hKD (hz'seg u hu)
   -- So the flow on `M` carries the point read as `w` to the point read as `w'` in the time `m`.
   have hφm : negGradientFlow g hf m ((D.B j).read w) = (D.B j).read w' := by
     refine ((negGradientFlow g hf).toHomeomorph T₂).injective ?_

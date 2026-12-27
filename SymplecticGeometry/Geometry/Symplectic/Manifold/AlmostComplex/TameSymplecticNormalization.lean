@@ -152,12 +152,7 @@ theorem continuous_symplecticNormalizationAt (hτ : ∀ p, ω.Tames (J p))
     · fin_cases j
       exacts [hΦc.comp (Continuous.prodMk_left a), hΦc.comp (Continuous.prodMk_left b)]
     · simp [SmoothBundleForm.eval₂_apply]
-  have hJc : Continuous fun x ↦ (((J (q x)).almostComplexStructureAt (u x)).transport
-      (Φ x).symm.toLinearEquiv).toLinearMap.toContinuousLinearMap :=
-    (continuous_const (y := Complex.I • ContinuousLinearMap.id ℝ F)).congr fun x ↦ by
-      ext v
-      simp [← hΦ]
-  have hN := SymplecticForm.continuous_symplecticNormalization hE e hωc hJc hΦF
+  have hN := SymplecticForm.continuous_symplecticNormalization hE e hωc hΦF
     ((continuous_const (y := ContinuousLinearMap.id ℝ F)).congr fun x ↦ by ext; simp)
   refine (hΦc.comp (continuous_fst.prodMk ((hN.comp continuous_fst).clm_apply
     continuous_snd))).congr fun z ↦ ?_

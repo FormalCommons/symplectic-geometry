@@ -88,19 +88,17 @@ variable {g} [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
 /-- A box chart `B` has the **equal-time boundary estimate** on the box of radius `ρ`, with factor
 `θ`, from the time `T₀` on, if the following holds for every map `Ψ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` that
-reads the negative gradient flow `φ` forward on that box, that is, with
-`φ t (B.read y) = B.read (Ψ t y)` for `t ≥ 0` and every `y` whose orbit under `Ψ` stays in the
-box over `[0, t]`: for every `t ≥ T₀` and all points `y`, `y'` of the box whose orbits under `Ψ`
-stay in the box over `[0, t]`,
+reads the negative gradient flow `φ` forward on that box (`NegGradientBoxChart.ReadsFlowOn`),
+that is, with `φ t (B.read y) = B.read (Ψ t y)` for `t ≥ 0` and every `y` whose orbit under `Ψ`
+stays in the box over `[0, t]`: for every `t ≥ T₀` and all points `y`, `y'` of the box whose
+orbits under `Ψ` stay in the box over `[0, t]`,
 `‖y.2 - y'.2‖ + ‖(Ψ t y).1 - (Ψ t y').1‖ ≤ θ (‖y.1 - y'.1‖ + ‖(Ψ t y).2 - (Ψ t y').2‖)`.
 
 The factors `Eₛ = B.stable` and `Eᵤ = B.unstable` are normed by the `RiemannianBundle` instance.
 -/
 def HasEqualTimeEstimate (ρ θ T₀ : ℝ) : Prop :=
   ∀ Ψ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
-    (∀ t y, 0 ≤ t →
-      (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
-        negGradientFlow g hf t (B.read y) = B.read (Ψ t y)) →
+    B.ReadsFlowOn ρ Ψ →
     ∀ t ≥ T₀,
       ∀ y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ,
       ∀ y' ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ,
@@ -112,9 +110,7 @@ def HasEqualTimeEstimate (ρ θ T₀ : ℝ) : Prop :=
 theorem hasEqualTimeEstimate_def {ρ θ T₀ : ℝ} :
     B.HasEqualTimeEstimate ρ θ T₀ ↔
       ∀ Ψ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
-        (∀ t y, 0 ≤ t →
-          (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
-            negGradientFlow g hf t (B.read y) = B.read (Ψ t y)) →
+        B.ReadsFlowOn ρ Ψ →
         ∀ t ≥ T₀,
           ∀ y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ,
           ∀ y' ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ,
@@ -247,7 +243,7 @@ theorem NegGradientBoxChart.exists_hasEqualTimeEstimate
       ∀ u ∈ Icc 0 t, Φ u x = Ψ u x := by
     intro x hx hxt
     have hΨu : ∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) = B.read (Ψ u x) :=
-      fun u hu ↦ hΨ u x hu.1 fun v hv ↦ hxt v ⟨hv.1, hv.2.trans hu.2⟩
+      fun u hu ↦ hΨ.negGradientFlow_read_eq hu.1 fun v hv ↦ hxt v ⟨hv.1, hv.2.trans hu.2⟩
     -- The box chart reads both sides to `φ u (B.read x)`; induction on steps of time at most `1`.
     refine forall_mem_Icc_of_step one_pos ?_ fun u hu0 v hv hut ih ↦ ?_
     · apply B.addL_injective
@@ -280,10 +276,10 @@ variable {g} [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 box chart whose sum map `B.addL` sends the box of radius `ρ` into the target of its chart, and
 which has the equal-time boundary estimate on that box with factor `θ` from the time `T₀` on
 (`NegGradientBoxChart.HasEqualTimeEstimate`). Let `t ≥ max T₀ 0`, let `Φ` read the flow forward on
-the box, and let the orbits of `y₁`, `y₂` under `Φ` stay in the box over `[0, t]`. Then the
-readings in `B` of the points `B.read yᵢ` and `B.read (Φ t yᵢ)` of `M` satisfy the estimate,
-although `y₁`, `y₂` need not lie in the box: only `Φ 0 yᵢ` does, and it is read at the same point
-of `M` as `yᵢ`.
+the box (`NegGradientBoxChart.ReadsFlowOn`), and let the orbits of `y₁`, `y₂` under `Φ` stay in
+the box over `[0, t]`. Then the readings in `B` of the points `B.read yᵢ` and `B.read (Φ t yᵢ)` of
+`M` satisfy the estimate, although `y₁`, `y₂` need not lie in the box: only `Φ 0 yᵢ` does, and it
+is read at the same point of `M` as `yᵢ`.
 
 This is how the estimate of
 `SymplecticGeometry.NegGradientBoxChart.exists_hasEqualTimeEstimate`
@@ -292,9 +288,7 @@ theorem norm_readUnstable_sub_add_norm_readStable_sub_le {ρ θ T₀ t : ℝ}
     (Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable)
     (hread : MapsTo B.addL (closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ)
       B.q.target)
-    (hΦ : ∀ t y, 0 ≤ t →
-      (∀ u ∈ Icc 0 t, Φ u y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
-        negGradientFlow g hf t (B.read y) = B.read (Φ t y))
+    (hΦ : B.ReadsFlowOn ρ Φ)
     (hest : B.HasEqualTimeEstimate ρ θ T₀) (hT : T₀ ≤ t)
     (ht : 0 ≤ t) {y₁ y₂ : B.stable × B.unstable}
     (h₁ : ∀ u ∈ Icc 0 t, Φ u y₁ ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ)
@@ -310,7 +304,8 @@ theorem norm_readUnstable_sub_add_norm_readStable_sub_le {ρ θ T₀ t : ℝ}
   have hz : ∀ y : B.stable × B.unstable, (∀ u ∈ Icc 0 t, Φ u y ∈
       closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
       B.read (Φ 0 y) = B.read y := fun y hy ↦ by
-    rw [← hΦ 0 y le_rfl fun u hu ↦ hy u ⟨hu.1, hu.2.trans ht⟩, Flow.map_zero_apply]
+    rw [← hΦ.negGradientFlow_read_eq (y := y) le_rfl fun u hu ↦ hy u ⟨hu.1, hu.2.trans ht⟩,
+      Flow.map_zero_apply]
   -- `Φ` with the starting points `Φ 0 y₁`, `Φ 0 y₂` sent back to `y₁`, `y₂`.
   let G : B.stable × B.unstable → B.stable × B.unstable :=
     fun y ↦ if y = Φ 0 y₁ then y₁ else if y = Φ 0 y₂ then y₂ else y
@@ -320,12 +315,9 @@ theorem norm_readUnstable_sub_add_norm_readStable_sub_le {ρ θ T₀ t : ℝ}
     · rw [hy₁, hz y₁ h₁]
     · rw [hy₂, hz y₂ h₂]
     · rfl
-  have hΨ : ∀ t y, 0 ≤ t →
-      (∀ u ∈ Icc 0 t, Φ u (G y) ∈ closedBall (0 : B.stable) ρ ×ˢ
-        closedBall (0 : B.unstable) ρ) →
-        negGradientFlow g hf t (B.read y) = B.read (Φ t (G y)) := fun s y hs hy ↦ by
+  have hΨ : B.ReadsFlowOn ρ fun u y ↦ Φ u (G y) := (B.readsFlowOn_def _ _).2 fun s y hs hy ↦ by
     rw [← hGread y]
-    exact hΦ s (G y) hs hy
+    exact hΦ.negGradientFlow_read_eq hs hy
   have hG₁ : G (Φ 0 y₁) = y₁ := by simp only [G, ↓reduceIte]
   have hG₂ : ∀ u ∈ Icc 0 t, Φ u (G (Φ 0 y₂)) ∈ closedBall (0 : B.stable) ρ ×ˢ
       closedBall (0 : B.unstable) ρ := fun u hu ↦ by
@@ -340,7 +332,7 @@ theorem norm_readUnstable_sub_add_norm_readStable_sub_le {ρ θ T₀ t : ℝ}
     exact h₁
   -- The exit points are read at the end points of the orbits of `Φ 0 y₁`, `Φ 0 y₂`.
   have ho₂ : B.read (Φ t y₂) = B.read (Φ t (G (Φ 0 y₂))) := by
-    rw [← hΦ t y₂ ht h₂, ← hz y₂ h₂, hΨ t _ ht hG₂]
+    rw [← hΦ.negGradientFlow_read_eq ht h₂, ← hz y₂ h₂, hΨ.negGradientFlow_read_eq ht hG₂]
   have ho₁ : Φ t y₁ = Φ t (G (Φ 0 y₁)) := by rw [hG₁]
   rw [← hz y₁ h₁, ← hz y₂ h₂, ho₂, ho₁,
     B.readStable_read (hread (h₁ 0 h0)), B.readUnstable_read (hread (h₁ 0 h0)),

@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.MapEquiv
 
 /-!
@@ -28,7 +28,10 @@ point at `φ v`.
 When the map of vertices is an equivalence `e'`, its inverse realizes the inverse of `e`, the
 composite of two such equivalences realizes the composite of the isomorphisms, and `σ ↦ e' '' σ`
 is an order isomorphism of the faces of the triangulating complexes
-(`SymplecticGeometry.PLCell.Iso.faceOrderIso`). The inclusion of the vertices of a face of a face
+(`SymplecticGeometry.PLCell.Iso.faceOrderIso`). Restricted to the vertices of the face of `X` at
+a stratum `s`, `e'` is a bijection onto those of the face of `Y` at `e.idxIso s`
+(`SymplecticGeometry.PLCell.Iso.faceVertexEquiv`), and it realizes the face of `e` at `s`
+(`SymplecticGeometry.PLCell.Iso.realizes_face`). The inclusion of the vertices of a face of a face
 of a cell into those of the face of the cell realizes `SymplecticGeometry.PLCell.faceFaceIso`, so
 it is a bijection (`SymplecticGeometry.PLCell.faceFaceVertexEquiv`); so is the inclusion of the
 vertices of the face at `⊤`, which realizes `SymplecticGeometry.PLCell.faceTopIso`
@@ -51,6 +54,8 @@ These facts concern only the cells and their triangulations, not orientations or
 * `SymplecticGeometry.PLCell.Iso.faceOrderIso`: the order isomorphism of the faces of the
   triangulating complexes given by an equivalence of vertices that realizes an isomorphism of
   cells.
+* `SymplecticGeometry.PLCell.Iso.faceVertexEquiv`: the restriction of such an equivalence of
+  vertices to the vertices of a face.
 * `SymplecticGeometry.PLCell.faceFaceVertexEquiv`: the bijection of the vertices of a face of
   a face of a cell with those of the face of the cell at the same stratum.
 * `SymplecticGeometry.PLCell.faceTopVertexEquiv`: the bijection of the vertices of the face of a
@@ -68,6 +73,8 @@ These facts concern only the cells and their triangulations, not orientations or
 * `SymplecticGeometry.PLCell.Iso.map_mem_subcomplex_iff`,
   `SymplecticGeometry.PLCell.Iso.map_mem_pseudomanifoldBoundary_iff`: `φ` matches the
   subcomplexes of the strata, and their boundary subcomplexes.
+* `SymplecticGeometry.PLCell.Iso.realizes_face`: the restriction of an equivalence of vertices
+  that realizes an isomorphism of cells to the vertices of a face realizes its face.
 * `SymplecticGeometry.PLCell.Iso.realizes_ofVertexEquiv`: the equivalence of vertices realizes
   `ofVertexEquiv`.
 * `SymplecticGeometry.PLCell.Iso.eq_ofVertexEquiv`: an isomorphism of cells that an equivalence
@@ -262,6 +269,56 @@ theorem faceOrderIso_carrier (x : X) :
 
 end FaceOrderIso
 
+section Face
+
+variable (f : X ⟶ Y) (e : X.triangulation.ι ≃ Y.triangulation.ι)
+  (he : X.triangulation.Realizes Y.triangulation e f) (s : X.Idx)
+
+include he in
+/-- An equivalence of vertices `e` that realizes `f` maps a vertex of `X` to a vertex of the
+subcomplex of `f.idxIso s` exactly when the vertex is one of the subcomplex of `s`. -/
+theorem apply_mem_vertices_subcomplex_iff {v : X.triangulation.ι} :
+    e v ∈ (Y.subcomplex (Iso.idxIso f s)).vertices ↔ v ∈ (X.subcomplex s).vertices := by
+  rw [PreAbstractSimplicialComplex.mem_vertices, PreAbstractSimplicialComplex.mem_vertices,
+    ← map_mem_subcomplex_iff (φ := e.toEmbedding) f he rfl, Finset.map_singleton,
+    Equiv.coe_toEmbedding]
+
+/-- The bijection of the vertices of the face of `X` at `s` with those of the face of `Y` at
+`f.idxIso s` given by an equivalence of vertices `e` that realizes `f`: the restriction of `e`.
+It realizes the face of `f` at `s` (`realizes_face`). -/
+def faceVertexEquiv :
+    (X.face s).triangulation.ι ≃ (Y.face (Iso.idxIso f s)).triangulation.ι :=
+  e.subtypeEquiv fun _ => (apply_mem_vertices_subcomplex_iff f e he s).symm
+
+/-- The bijection `faceVertexEquiv f e he s` sends a vertex `v` to `e v`, as vertices of `X`
+and `Y`. -/
+@[simp]
+theorem coe_faceVertexEquiv_apply (v : (X.face s).triangulation.ι) :
+    (faceVertexEquiv f e he s v).val = e v.val :=
+  (rfl)
+
+/-- The inverse of `faceVertexEquiv f e he s` sends a vertex `w` to `e.symm w`, as vertices of
+`Y` and `X`. -/
+@[simp]
+theorem coe_faceVertexEquiv_symm_apply (w : (Y.face (Iso.idxIso f s)).triangulation.ι) :
+    ((faceVertexEquiv f e he s).symm w).val = e.symm w.val :=
+  (rfl)
+
+/-- If an equivalence of vertices `e` realizes `f`, its restriction `faceVertexEquiv f e he s`
+to the vertices of the face of `X` at `s` realizes the face `Iso.face f s` of `f`. -/
+theorem realizes_face :
+    (X.face s).triangulation.Realizes (Y.face (Iso.idxIso f s)).triangulation
+      (faceVertexEquiv f e he s) (Iso.face f s) := by
+  refine OrderedTriangulation.realizes_iff.mpr fun x => ?_
+  apply Finsupp.mapDomain_injective (Y.faceVertexEmb (Iso.idxIso f s)).injective
+  rw [face_e_symm_val, face_apply_coe, OrderedTriangulation.realizes_iff.mp he x.val,
+    ← face_e_symm_val x, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
+  congr 1
+  funext v
+  simp
+
+end Face
+
 section OfVertexEquiv
 
 /-- If an equivalence of vertices `g` maps a finite set of vertices into the subcomplex of the
@@ -357,6 +414,13 @@ noncomputable def faceTopVertexEquiv (X : PLCell.{u}) :
 @[simp]
 theorem coe_faceTopVertexEquiv (X : PLCell.{u}) : ⇑X.faceTopVertexEquiv = X.faceVertexEmb ⊤ :=
   (rfl)
+
+/-- The bijection `faceTopVertexEquiv` realizes the isomorphism `faceTopIso` from the face of `X`
+at `⊤` to `X`. -/
+theorem realizes_faceTopVertexEquiv (X : PLCell.{u}) :
+    (X.face ⊤).triangulation.Realizes X.triangulation X.faceTopVertexEquiv X.faceTopIso := by
+  rw [coe_faceTopVertexEquiv]
+  exact X.realizes_faceTopIso
 
 end PLCell
 
