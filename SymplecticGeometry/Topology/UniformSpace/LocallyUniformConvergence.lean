@@ -25,6 +25,12 @@ Conversely, if `F i → f` locally uniformly on a neighbourhood `s` of `x`, then
 `x`, so this is Mathlib's `TendstoLocallyUniformlyOn.tendsto_comp` with `𝓝[s] x` replaced by
 `𝓝 x`.
 
+Locally uniform convergence of the maps `F i ∘ g` on `s`, for an inducing map `g`, is locally
+uniform convergence of the `F i` on `g '' s`. The proof is adapted from that of Tau Ceti's
+`TendstoLocallyUniformlyOn.image_of_isOpenMap`, for an open map injective on an open set, with
+the neighbourhoods of `g x` within `g '' s` given by Mathlib's
+`Topology.IsInducing.map_nhdsWithin_eq`.
+
 ## Main results
 
 * `IsCompact.tendstoUniformlyOn_of_forall_tendsto`: joint limits at each point of a compact set
