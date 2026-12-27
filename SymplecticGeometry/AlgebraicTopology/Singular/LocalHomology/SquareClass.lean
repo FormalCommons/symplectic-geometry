@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.Coordinat
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import TauCeti.Geometry.Manifold.Complex.FundamentalClass
-public import SymplecticGeometry.Topology.Homotopy.CubeToSphere
+public import SymplecticGeometry.Topology.Homotopy.Cube.UnitSquare
 import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
 import SymplecticGeometry.Geometry.Manifold.Complex.FundamentalClass
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coefficients
@@ -172,25 +172,19 @@ theorem complexUnitSquare_apply (v : I^(Fin 2)) :
 @[simp]
 theorem projUnitSquare_complexUnitSquare (v : I^(Fin 2)) :
     projUnitSquare (complexUnitSquare v) = v := by
-  ext i
-  rw [complexUnitSquare_apply]
-  fin_cases i <;> simp
+  rw [complexUnitSquare_apply, projUnitSquare_ofReal_add_ofReal_mul_I]
 
 /-- The square `(s, t) ↦ s + t i` undoes the clamp of `ℂ` onto the closed unit square on the
 points of that square. -/
 theorem complexUnitSquare_projUnitSquare {p : ℂ} (hp : p ∈ Icc 0 1 ×ℂ Icc 0 1) :
     complexUnitSquare (projUnitSquare p) = p := by
-  rw [Complex.mem_reProdIm] at hp
-  rw [complexUnitSquare_apply]
-  apply Complex.ext <;> simp [projIcc_of_mem _ hp.1, projIcc_of_mem _ hp.2]
+  rw [complexUnitSquare_apply, ofReal_projUnitSquare_add_ofReal_projUnitSquare_mul_I hp]
 
 /-- The square `(s, t) ↦ s + t i` undoes the clamp of `ℂ` onto the closed unit square on the
 open unit square. -/
 theorem complexUnitSquare_projUnitSquare_of_mem_openSquare {p : ℂ} (hp : p ∈ openSquare) :
-    complexUnitSquare (projUnitSquare p) = p := by
-  rw [mem_openSquare_iff] at hp
-  exact complexUnitSquare_projUnitSquare
-    (Complex.mem_reProdIm.2 ⟨⟨hp.1.1.le, hp.1.2.le⟩, hp.2.1.le, hp.2.2.le⟩)
+    complexUnitSquare (projUnitSquare p) = p :=
+  complexUnitSquare_projUnitSquare (coe_openSquare_subset_reProdIm_Icc hp)
 
 /-- The square `(s, t) ↦ s + t i` sends the boundary of `I²` off every point of the open unit
 square of `ℂ`. -/
