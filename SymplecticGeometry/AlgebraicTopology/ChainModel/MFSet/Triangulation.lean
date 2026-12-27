@@ -528,27 +528,21 @@ theorem exists_isChainStratified_boundaryPLTriangulation_restrictsTo
   -- On points, `(Y.cell i).faceFaceIso s t'` is the inverse of the face of `inv φ` at `u`, the
   -- cast from the face of `Q.toPLCell` at `u` to that at `u'`, the face identification at `u'`
   -- of `hv`, the cast along `MFSet.faceIdx_faceIdx`, and the inverse of `Y.faceIso i t'`: this
-  -- is the axiom `MFSet.faceIso_faceIso`.
+  -- is the axiom `MFSet.faceIso_faceIso` on points (`MFSet.faceIso_faceIso_apply_of_eq`).
   have hfun : ⇑((Y.cell i).faceFaceIso s t') =
       ⇑(inv (Y.faceIso i t'.val)) ∘ ⇑(eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx i s t'))) ∘
         ⇑(triangulatedFaceIso u' Q (P (Y.faceIdx (Y.faceIdx i s) u'))) ∘
           ⇑(eqToHom (congrArg Q.toPLCell.face huu)) ∘ ⇑(inv (PLCell.Iso.face (inv φ) u)) := by
     funext x
-    have hpt := ConcreteCategory.congr_hom (Y.faceIso_faceIso i s t') x
-    simp only [ConcreteCategory.comp_apply] at hpt
-    have hx : (PLCell.Iso.face φ t' x).val = (inv (PLCell.Iso.face (inv φ) u) x).val := by
-      rw [PLCell.Iso.inv_face_apply_coe, IsIso.inv_inv, PLCell.Iso.face_apply_coe]
-    refine (IsIso.hom_inv_id_apply (Y.faceIso i t'.val) _).symm.trans
-      (congrArg (inv (Y.faceIso i t'.val)) (hpt.symm.trans (congrArg
-        (eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx i s t'))) ?_)))
-    refine Eq.trans ?_ (triangulatedFaceIso_apply u' _ _ _).symm
-    -- The point `inv (PLCell.Iso.face (inv φ) u) x` lies in the face of `Y.cell (Y.faceIdx i s)`
-    -- at `u`, which is the face of `Q.toPLCell` at `u` by the definition of `toPLCell`; a rewrite
-    -- with the cast lemma would not see this, so it is applied as a term.
-    exact congrArg (Y.faceIso _ u')
-      (Subtype.ext (hx.trans (PLCell.eqToHom_face_apply_coe (X := Q.toPLCell) huu _).symm))
-  -- `hv` is stated for the face of the cell `Q.toPLCell`, whose triangulation is, by the
-  -- definition of `PLTriangulation.face`, that of `Q.face u'` used by `isVertexRealized_face_map`.
+    refine (IsIso.hom_inv_id_apply (Y.faceIso i t'.val) _).symm.trans (congrArg _ ?_)
+    simp only [Function.comp_apply, triangulatedFaceIso_apply]
+    refine (Y.faceIso_faceIso_apply_of_eq x rfl rfl (Y.faceIdx_faceIdx i s t') _ ?_ _
+      ((Y.cell i).faceFaceIso_apply_coe s t' x)).symm
+    exact (PLCell.eqToHom_face_apply_coe (X := Q.toPLCell) huu _).trans
+      (by rw [PLCell.Iso.inv_face_apply_coe, IsIso.inv_inv])
+  -- The target `(Q.face u).triangulation` of the `isVertexRealized_face_map` step at `u` is, by
+  -- the definition of `PLTriangulation.face`, the source of the cast from the face of
+  -- `Q.toPLCell` at `u` to that at `u'`.
   rw [PLCell.PLTriangulation.compatibleOnFace_iff, hfun]
   exact ((P _).isVertexRealized_map (inv (Y.faceIso i t'.val))).comp <|
     (PLCell.Iso.isVertexRealized_eqToHom Y.cell (fun j => (P j).triangulation)
@@ -595,9 +589,7 @@ theorem exists_isChainStratified_realizes_faceIso_of_isCollared
       ⇑(Y.faceIso i s) ∘ ⇑(Q.toPLCellFaceIso s ≫
         ((P (Y.faceIdx i s)).map (inv (Y.faceIso i s))).isoToPLCell) := by
     funext x
-    rw [Function.comp_apply, ConcreteCategory.comp_apply, PLCell.PLTriangulation.isoToPLCell_apply,
-      triangulatedFaceIso_def, ConcreteCategory.comp_apply,
-      ConcreteCategory.comp_apply, PLCell.PLTriangulation.isoToPLCell_apply]
+    simp [triangulatedFaceIso_def]
   rw [hfun]
   exact (((P _).isVertexRealized_map (inv (Y.faceIso i s))).symm
     fun y => IsIso.hom_inv_id_apply _ y).comp (hQT s hs)
