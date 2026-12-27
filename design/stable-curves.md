@@ -547,7 +547,7 @@ are rational in them.
 
     The coordinates are a structure `CurveChart.BranchCoordinates c b₀`:
     for each flag `f : (c.fibre b₀).Flag` and side `s : Bool`, a
-    holomorphic bijection `ζ f s` from `OnePoint ℂ` onto the component of
+    biholomorphism `ζ f s : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ _` onto the component of
     `flagPoint (c.fibre b₀).data (f, s)` that sends `0` to that flag
     point, such that the images of the closed discs of radius `2` about
     `0` are pairwise disjoint and contain no mark and no other flag point.
@@ -593,9 +593,11 @@ are rational in them.
       vertical structure, as `isComplexLinear_mfderiv_snd_symm_normalizationLift`
       says of `normalizationLift`); and which is continuous in `(p, z)`
       on the pairs with `z` in the plumbed domain of `p`, nodes included;
-    - the smoothness off the necks: for fixed `(σ, τ)`, `glueLift` is
-      smooth in `(x, z)` for `z` off the flag points and off the images of
-      the closed discs of radius `2`;
+    - the smoothness in the marks and the point: for fixed `(σ, τ)`,
+      `glueLift` is smooth in `(x, z)` for `z` in the plumbed domain of
+      `(σ, τ)` and off the moved nodes `ζ f s (σ f s)` with `τ f = 0`,
+      which at `σ = 0`, `τ = 0` are the points off the flag points, as
+      `Regluing.toUnfolding` needs;
     - at `(0, 0, x)`, the arrow `iso x` from
       `(c.fibre b₀).withAuxiliary x hx` to `c.fibre (base (0, 0, x))`
       whose map of glued curves is `glue (0, 0, x)`, and at `(0, 0, x₀)`
@@ -677,7 +679,8 @@ are rational in them.
     that of the moved flag point. So `reglueBase` (the point of
     `Moduli (K ⊕ M)` with those cross ratios) and `reglueMove` (the same
     with `z` as the mark `none`) are continuous in all the parameters,
-    and real-analytic in `(x, z)` off the necks, in the charts of decisions
+    and real-analytic in `(x, z)` for `z` in the plumbed domain off the
+    nodes that stay, in the charts of decisions
     9 and 11; at `σ = 0`, `τ = 0` they are `remarkBase` and `remarkMove` at
     the position of the marks `x`. The plumbing relation holds for
     `reglueMove` because the two points it identifies have the same
@@ -740,8 +743,8 @@ except `GluingChart.lean`.
   affine coordinates centred at the flag points.
 - `Smooth/Reglue.lean`: `reglueBase`, `reglueMove` (decision 16), their
   continuity in all parameters, their smoothness in the marks and the
-  point off the necks, the plumbing relation, and their values
-  `remarkBase` and `remarkMove` at `σ = 0`, `τ = 0`.
+  point on the plumbed domain off the nodes that stay, the plumbing
+  relation, and their values `remarkBase` and `remarkMove` at `σ = 0`, `τ = 0`.
 - `Geometry/Symplectic/StableMap/TreeCurve.lean`, which exists: add
   `exists_treeCurve_iso_of_isStableDomainCurve` (decision 14), the
   converse of the conversion that the file has.
