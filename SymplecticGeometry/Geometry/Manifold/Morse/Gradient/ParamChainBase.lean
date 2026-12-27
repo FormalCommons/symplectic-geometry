@@ -194,10 +194,8 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
     (hmσ : m + ε * (1 + σ) ≤ ‖(L.symm : (D.B 0).unstable →L[ℝ] (D.B 0).unstable)‖₊⁻¹)
     (hσ : k * σ + ε ≤ m * σ) (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
-    (hS : ∀ y : (D.B 0).stable, ‖y‖ ≤ D.r 0 →
-      (D.B 0).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c 1))
-    (hU : ∀ y : (D.B 0).unstable, ‖y‖ ≤ D.r 0 →
-      (D.B 0).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c 1))
+    (hS : (D.B 0).StableFactorInStableSet (D.r 0))
+    (hU : (D.B 0).UnstableFactorInUnstableSet (D.r 0))
     {S : Set (D.B 0).stable} (hSc : IsCompact S) (hS0 : (0 : (D.B 0).stable) ∉ S)
     (hSr : S ⊆ closedBall 0 (D.r 0)) (hΓ : Γ 0 = D.baseDisc) :
     ∃ T : ℝ, 0 ≤ T ∧ ∃ (P : (Fin 1 → ℝ) × (D.B 0).stable × (D.B 0).unstable → Chains M 1)
