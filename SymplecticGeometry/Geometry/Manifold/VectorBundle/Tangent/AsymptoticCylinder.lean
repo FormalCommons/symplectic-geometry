@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import TauCeti.Topology.Homotopy.AsymptoticCylinder
+import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Tendsto
 
 /-!
@@ -18,10 +19,11 @@ that it traces, which runs through the loop of `f` at the height `s = log (r / (
 time `r ∈ (0, 1)`, and is closed up by `γ₀` and `γ₁` at `r = 0` and `r = 1`.
 
 The map `SymplecticGeometry.asymptoticLoopMap φ ψ₀ ψ₁` of the square does the same for any maps
-`φ : ℝ × ℝ → Y` and `ψ₀ ψ₁ : I → Y`. Applied to a frame `φ z : G →L T_(f z) M` along the
-cylinder, from a finite-dimensional space `G`, whose vectors converge in the tangent bundle to
-those of frames `ψ₀ t` and `ψ₁ t` along the two loops, it gives a frame along the free homotopy
-that is continuous as a map into the tangent bundle
+`φ : ℝ × ℝ → Y` and `ψ₀ ψ₁ : I → Y`; for a cylinder and its asymptotic loops it is the homotopy
+itself (`SymplecticGeometry.asymptoticLoopHomotopy_eq_asymptoticLoopMap`). Applied to a frame
+`φ z : G →L T_(f z) M` along the cylinder, from a finite-dimensional space `G`, whose vectors
+converge in the tangent bundle to those of frames `ψ₀ t` and `ψ₁ t` along the two loops, it gives
+a frame along the free homotopy that is continuous as a map into the tangent bundle
 (`SymplecticGeometry.continuous_asymptoticLoopHomotopy_asymptoticLoopMap`).
 
 The proof applies Tau Ceti's `TauCeti.continuous_asymptoticLoopHomotopy_family` to the cylinders
@@ -73,6 +75,27 @@ theorem asymptoticLoopMap_of_mem_Ioo {r : unitInterval} (hr : (r : ℝ) ∈ Ioo 
     (t : unitInterval) :
     asymptoticLoopMap φ ψ₀ ψ₁ (r, t) = φ (Real.log (r / (1 - r)), t) := by
   simp [asymptoticLoopMap_def, hr.1.ne', hr.2.ne]
+
+/-- **The free homotopy traced by a cylinder is its map of the square.** The free homotopy of loops
+`TauCeti.asymptoticLoopHomotopy` traced by a cylinder `w` with asymptotic loops `γ₀` and `γ₁`
+is `SymplecticGeometry.asymptoticLoopMap w γ₀ γ₁` at every point of the square. -/
+theorem asymptoticLoopHomotopy_eq_asymptoticLoopMap [TopologicalSpace Y] {w : ℝ × ℝ → Y}
+    {x y : Y} {γ₀ : Path x x} {γ₁ : Path y y} (hw : Continuous w)
+    (hloop : ∀ s, w (s, 0) = w (s, 1))
+    (h₀ : ∀ t : unitInterval, Tendsto w (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (γ₀ t)))
+    (h₁ : ∀ t : unitInterval, Tendsto w (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (γ₁ t)))
+    (q : unitInterval × unitInterval) :
+    TauCeti.asymptoticLoopHomotopy hw hloop h₀ h₁ q = asymptoticLoopMap w γ₀ γ₁ q := by
+  obtain ⟨r, t⟩ := q
+  by_cases hr₀ : (r : ℝ) = 0
+  · obtain rfl : r = 0 := Subtype.ext hr₀
+    simp
+  by_cases hr₁ : (r : ℝ) = 1
+  · obtain rfl : r = 1 := Subtype.ext hr₁
+    simp
+  have hr : (r : ℝ) ∈ Ioo 0 1 :=
+    ⟨lt_of_le_of_ne r.property.1 (Ne.symm hr₀), lt_of_le_of_ne r.property.2 hr₁⟩
+  rw [TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo _ _ _ _ hr, asymptoticLoopMap_of_mem_Ioo hr]
 
 end Map
 
@@ -170,23 +193,15 @@ theorem continuous_asymptoticLoopHomotopy_asymptoticLoopMap {f : ℝ × ℝ → 
   refine (hfam.comp (continuous_snd.prodMk continuous_fst)).congr fun ⟨⟨r, t⟩, v⟩ ↦ ?_
   -- The homotopy of each cylinder of the tangent bundle lies over that of `f`, with the frame
   -- as its fibre component.
-  simp only [Function.comp_apply]
-  by_cases hr₀ : (r : ℝ) = 0
-  · obtain rfl : r = 0 := Subtype.ext hr₀
-    rw [ContinuousMap.HomotopyWith.apply_zero, Path.coe_toContinuousMap, framePath_apply,
-      asymptoticLoopMap_zero]
-    exact congrArg (fun a : M ↦ (⟨a, ψ₀ t v⟩ : TangentBundle I M))
-      (ContinuousMap.HomotopyWith.apply_zero _ t).symm
-  by_cases hr₁ : (r : ℝ) = 1
-  · obtain rfl : r = 1 := Subtype.ext hr₁
-    rw [ContinuousMap.HomotopyWith.apply_one, Path.coe_toContinuousMap, framePath_apply,
-      asymptoticLoopMap_one]
-    exact congrArg (fun a : M ↦ (⟨a, ψ₁ t v⟩ : TangentBundle I M))
-      (ContinuousMap.HomotopyWith.apply_one _ t).symm
-  have hr : (r : ℝ) ∈ Ioo 0 1 :=
-    ⟨lt_of_le_of_ne r.property.1 (Ne.symm hr₀), lt_of_le_of_ne r.property.2 hr₁⟩
-  rw [TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo _ _ _ _ hr,
-    TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo _ _ _ _ hr, asymptoticLoopMap_of_mem_Ioo hr]
+  rw [Function.comp_apply, asymptoticLoopHomotopy_eq_asymptoticLoopMap,
+    asymptoticLoopHomotopy_eq_asymptoticLoopMap hf]
+  -- `simp` does not rewrite the base point, on which the type of the vector depends; `rw` does.
+  rw [asymptoticLoopMap_def f]
+  simp only [asymptoticLoopMap_def, framePath_apply]
+  split_ifs with hr₀ hr₁
+  · rw [ite_eq_left hr₀]
+  · rw [ite_eq_right hr₀, ite_eq_left hr₁]
+  · rw [ite_eq_right hr₀, ite_eq_right hr₁]
 
 end SymplecticGeometry
 
