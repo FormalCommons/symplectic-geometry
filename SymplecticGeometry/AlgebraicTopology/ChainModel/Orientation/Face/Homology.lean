@@ -154,12 +154,11 @@ theorem realizationPolyhedronPairMap_faceVertexEmb_simplicialMap_comp
   rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
     realizationPolyhedronPairIso_hom_fst_apply, faceClosedStratumPairHom_fst_apply,
     realizationPolyhedronPairIso_hom_fst_apply, coe_realizationPolyhedronPairMap_fst_apply]
-  have hx := ContinuousMap.congr_fun (realizes_faceVertexEmb.comp_e_eq_e_comp_realizationMap
-    (f := ⟨Subtype.val, continuous_subtypeVal⟩)) x.val
-  simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, Homeomorph.coe_toContinuousMap] at hx
-  -- `rw [hx]` fails: the realized map `Subtype.val` is typed on the subtype that the face is by
-  -- definition, so its simplicial map is not type correct at the transparency of `rw`.
-  exact congrArg X.triangulation.coord hx.symm
+  -- `rw [realizes_faceVertexEmb.apply_e_eq_e_realizationMap]` fails: the realized map
+  -- `Subtype.val` is typed on the subtype that the face is by definition, so its simplicial map
+  -- is not type correct at the transparency of `rw`.
+  exact congrArg X.triangulation.coord
+    (realizes_faceVertexEmb.apply_e_eq_e_realizationMap x.val).symm
 
 /-- **The isomorphism of a face in singular homology.** Under the identifications of the
 orientation modules with relative singular homology, the isomorphism

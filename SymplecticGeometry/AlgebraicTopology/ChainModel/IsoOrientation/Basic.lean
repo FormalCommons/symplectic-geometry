@@ -327,11 +327,7 @@ private theorem realizationPolyhedronPairIso_hom_comp_closedStratumPairHom {s : 
   rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
     closedStratumPairHom_fst_apply, realizationPolyhedronPairIso_hom_fst_apply,
     realizationPolyhedronPairIsoOfDimEq_hom_fst_apply,
-    coe_realizationPolyhedronPairMap_fst_apply]
-  have hx := ContinuousMap.congr_fun
-    (hφ.comp_e_eq_e_comp_realizationMap (f := ⟨ConcreteCategory.hom e, map_continuous _⟩)) x.val
-  simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, Homeomorph.coe_toContinuousMap] at hx
-  rw [hx]
+    coe_realizationPolyhedronPairMap_fst_apply, hφ.apply_e_eq_e_realizationMap]
 
 /-- **Transport of orientation modules along a map of vertices.** If a map of vertices `φ`
 realizes `e`, then for `e.idxIso s = t` the transport of orientation modules along `e` is the map

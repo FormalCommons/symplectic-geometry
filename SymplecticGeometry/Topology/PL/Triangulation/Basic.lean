@@ -933,6 +933,18 @@ theorem realizes_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTria
     rw [hf, Homeomorph.symm_apply_apply,
       PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
 
+/-- If a map of vertices `g` realizes a map `f`, then `f` sends the point of `M` with
+barycentric coordinates `y` to the point of `N` whose coordinates are the image of `y` under the
+realization of the simplicial map of `g` (`OrderedTriangulation.Realizes.simplicialMap`). This is
+the converse of `OrderedTriangulation.realizes_of_realizationMap`. -/
+theorem Realizes.apply_e_eq_e_realizationMap {s : OrderedTriangulation M}
+    {t : OrderedTriangulation N} {g : s.ι → t.ι} {f : M → N} (hf : s.Realizes t g f)
+    (y : Realization s.K) : f (s.e y) = t.e (hf.simplicialMap.realizationMap y) := by
+  refine t.e.symm.injective (Subtype.ext ?_)
+  rw [Homeomorph.symm_apply_apply, PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
+    Realizes.coe_simplicialMap]
+  exact realizes_iff_forall_realization.mp hf y
+
 /-- **A realized map is the realization of its map of vertices.** If a map of vertices `g`
 realizes a continuous map `f`, then the triangulation homeomorphism of `s` followed by `f` is the
 realization of the simplicial map of `g` (`OrderedTriangulation.Realizes.simplicialMap`) followed
@@ -942,13 +954,8 @@ theorem Realizes.comp_e_eq_e_comp_realizationMap {s : OrderedTriangulation M}
     {t : OrderedTriangulation N} {g : s.ι → t.ι} {f : C(M, N)} (hf : s.Realizes t g f) :
     f.comp s.e.toContinuousMap =
       t.e.toContinuousMap.comp
-        hf.simplicialMap.realizationMap := by
-  ext y : 1
-  refine t.e.symm.injective (Subtype.ext ?_)
-  simp only [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
-    Homeomorph.symm_apply_apply, PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
-    Realizes.coe_simplicialMap]
-  exact realizes_iff_forall_realization.mp hf y
+        hf.simplicialMap.realizationMap :=
+  ContinuousMap.ext hf.apply_e_eq_e_realizationMap
 
 namespace PLHomeomorph
 
