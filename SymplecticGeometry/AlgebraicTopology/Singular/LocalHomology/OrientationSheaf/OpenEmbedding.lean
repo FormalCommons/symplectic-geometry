@@ -26,10 +26,20 @@ proof combines the stalk map of the isomorphism at interior points
 with `TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding`, which
 for an open embedding makes the local homology isomorphism the map of local homology.
 
+For a homeomorphism `f : M → M'`, the file also reads the isomorphism on stalks
+(`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph`):
+through `TopCat.Sheaf.stalkPullbackIso`, its stalk map at `x` is the inverse of the stalk
+isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of `f` at `x`. This is checked on germs,
+where the unit followed by the isomorphism is the inverse of the transport
+`orientationSheafPushforwardIsoOfIsHomeomorph`
+(`homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`).
+
 ## Main results
 
 * `pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_germ`: the
   unit followed by the isomorphism of an open embedding, on germs at interior points.
+* `stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph`:
+  for a homeomorphism, the stalk maps of the isomorphism invert those of the transport.
 
 ## References
 
@@ -87,6 +97,35 @@ theorem pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHom
   rw [← TopCat.Presheaf.stalkFunctor_map_germ_assoc,
     ← TopCat.Sheaf.germ_stalkPullbackIso_hom_assoc]
   exact whisker_eq _ hS
+
+/-- **The stalk maps of the isomorphism of orientation sheaves of a homeomorphism.** For a
+homeomorphism `f : M → M'` and a point `x` of `M`, the stalk map at `x` of the isomorphism
+`f^* 𝔬_M' ≅ 𝔬_M` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`, read on its source through
+`TopCat.Sheaf.stalkPullbackIso`, is the inverse of the stalk isomorphism
+`orientationSheafStalkIsoOfIsHomeomorph` of `f` at `x`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph
+    (f : C(M, M')) (hf : IsHomeomorph f) (hf' : IsLocalHomeomorph f) (x : M) :
+    (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom f)
+        (orientationSheaf k M' I') x).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of M) x).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f hf').hom.hom =
+    (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).inv := by
+  refine (Iso.comp_hom_eq_id _).1 (TopCat.Presheaf.stalk_hom_ext _ fun V hxV ↦ ?_)
+  have hP := homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k I I' f hf
+  have h := TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm
+    (TopCat.ofHom f) (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).inv x V hxV
+  rw [← hP, Equiv.symm_apply_apply, hP] at h
+  have hid : (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).inv.hom.app (op V) ≫
+      (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom.hom.app (op V) = 𝟙 _ := by
+    rw [← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id,
+      ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app]
+  -- term steps: the germ of `𝔬_M` over `f⁻¹ V` is typed in the pushforward `f_* 𝔬_M` in `h`, and
+  -- `rw` with the lemmas below then builds ill-typed motives
+  exact (((Category.assoc _ _ _).symm.trans (eq_whisker h _)).trans ((Category.assoc _ _ _).trans
+    ((whisker_eq _ (germ_orientationSheafStalkIsoOfIsHomeomorph_hom k I I' f hf V x hxV)).trans
+      ((Category.assoc _ _ _).symm.trans ((eq_whisker hid _).trans (Category.id_comp _)))))).trans
+    (Category.comp_id _).symm
 
 end SymplecticGeometry
 
