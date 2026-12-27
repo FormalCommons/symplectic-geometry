@@ -49,8 +49,8 @@ The setting `BoxChainData.IsBrokenEndChainsSetup` gives these readings for `R = 
 after `0` is a hypothesis, which holds when the steps of the tower choose their radii below those
 of `D`.
 
-For all breaks, `exists_forall_le_of_forall_exists_nhds_subtype` takes the sum of the constants
-of the finitely many breaks, and turns the intersection of their neighbourhoods of `q₀` into a
+For all breaks, `exists_forall_le_of_forall_exists_nhds_subtype` gives one constant for
+the finitely many breaks, and turns the intersection of their neighbourhoods of `q₀` into a
 bound on the box parameters and a neighbourhood of `w₀`, as in the proof of
 `IsGluingTower.exists_forall_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le`.
 

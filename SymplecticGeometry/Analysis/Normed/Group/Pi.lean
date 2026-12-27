@@ -24,7 +24,7 @@ lemmas read off Mathlib's isometry `Fin.appendIsometry`. Last, on a set of pairs
 `(0, w₀)` holds for every `τ l ≤ a₁` and `w` near `w₀`, for some `a₁ > 0`
 (`Filter.Eventually.exists_forall_le_of_nhds_subtype`). For finitely many bounds `p j C q q'`
 between two points, each monotone in its constant `C` and each holding with some `C ≥ 0` near
-such a point, one constant, the sum of theirs, makes all of them hold for every `τ l ≤ a₁` and
+such a point, one constant makes all of them hold for every `τ l ≤ a₁` and
 `w` near `w₀` (`exists_forall_le_of_forall_exists_nhds_subtype`).
 -/
 
@@ -93,8 +93,7 @@ type `κ`, be statements about two points `q`, `q'` of `T` that stay true when t
 grows. If for every `j` there are `C ≥ 0` and a neighbourhood `U` of `q₀` such that `p j C q q'`
 holds for all `q, q' ∈ U`, then there are one `C ≥ 0`, `a₁ > 0` and a neighbourhood `N` of the
 second entry of `q₀` such that `p j C q q'` holds for every `j` and all points `(τ, w)`,
-`(τ', w')` of `T` with every `τ l, τ' l ≤ a₁` and `w, w' ∈ N`. The constant is the sum of the
-given ones. -/
+`(τ', w')` of `T` with every `τ l, τ' l ≤ a₁` and `w, w' ∈ N`. -/
 theorem exists_forall_le_of_forall_exists_nhds_subtype {ι κ Z : Type*} [Finite ι] [Finite κ]
     [TopologicalSpace Z] {T : Set ((ι → ℝ) × Z)} (hT : ∀ q ∈ T, ∀ l, 0 ≤ q.1 l) {q₀ : T}
     (hq₀ : (q₀ : (ι → ℝ) × Z).1 = 0) {p : κ → ℝ → T → T → Prop}
