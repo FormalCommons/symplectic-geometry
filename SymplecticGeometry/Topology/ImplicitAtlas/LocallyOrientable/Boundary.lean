@@ -12,6 +12,7 @@ public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.LocallyOrientable.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Twist
+import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.TransportPow
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Stalk
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
@@ -346,7 +347,8 @@ theorem ImplicitAtlas.isLocallyOrientable_toImplicitAtlasWithBoundary_iff
     (𝒜 : ImplicitAtlas Γ E ρ T act X d) :
     𝒜.toImplicitAtlasWithBoundary.IsLocallyOrientable ↔ 𝒜.IsLocallyOrientable := by
   rw [ImplicitAtlasWithBoundary.isLocallyOrientable_iff]
-  simp only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary,
+  simp only [ImplicitAtlas.regLocus_toImplicitAtlasWithBoundary,
+    ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary,
     ImplicitAtlas.boundary_toImplicitAtlasWithBoundary, notMem_empty, not_false_eq_true,
     forall_const]
   refine ⟨fun h ↦ ImplicitAtlas.isLocallyOrientable_iff.2 h.1,
