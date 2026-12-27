@@ -116,6 +116,18 @@ over `W` is the composite of the restrictions of `g` over `W` and of `f` over `g
 change morphism of `f ≫ g` over `W` is that of `g` over `W` followed by that of `f` over `g⁻¹ W`;
 so is the base change isomorphism, for local homeomorphisms `f` and `g`.
 
+For two commutative squares pasted side by side along `f₂`, `f₁ ≫ i₁ = i₁' ≫ f₂` and
+`f₂ ≫ i₂ = i₂' ≫ f₃`, the base change morphism of the outer square
+`f₁ ≫ (i₁ ≫ i₂) = (i₁' ≫ i₂') ≫ f₃` is that of the right square at `i₁_* G` followed by
+`i₂'_*` of that of the left square, up to the isomorphisms `TopCat.Sheaf.pushforwardCompIsoOfEq`
+between the pushforward along a composite and the composite of the pushforwards. The proof
+compares the adjoint transposes under `f₃^* ⊣ f₃_*`. That of the outer square is the pushforward
+of the unit of `f₁`. That of the composite, computed through the base change morphism of the right
+square (`TopCat.Sheaf.homEquiv_map_comp_pullbackPushforwardBaseChange_app_comp`), is the
+pushforward along `i₂'` of the transpose of the left square, and so again the pushforward of the
+unit of `f₁`, once the identifications of pushforwards along the two squares are pasted
+(`TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app_comp_pushforwardCompPushforwardIso_hom_app`).
+
 ## Main declarations
 
 * `TopCat.Sheaf.pullbackPushforwardBaseChange`: the base change morphism
@@ -171,6 +183,8 @@ so is the base change isomorphism, for local homeomorphisms `f` and `g`.
   `Opens.map H.hom ⊣ Opens.map H.inv`, such as that of `Opens.mapMapIso H`.
 * `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app`: the base change morphism of two pasted
   commutative squares is the composite of theirs.
+* `TopCat.Sheaf.pullbackPushforwardBaseChange_hcomp_app`: the same for two commutative squares
+  pasted side by side, up to the identifications of the pushforwards along composites.
 * `TopologicalSpace.Opens.pullbackPushforwardBaseChange_comp_app`: the same for the main case of
   a composite `f ≫ g`, and
   `TopologicalSpace.Opens.pullbackPushforwardBaseChangeIso_comp_hom_app` for the isomorphism of
@@ -426,7 +440,7 @@ theorem pullbackPushforwardBaseChangeIso_hom (h : f' ≫ i = i' ≫ f)
 /-- The base change morphism of a square whose horizontal maps are inducing, the lower one
 surjective, followed by the inverse of the isomorphism `pullbackPushforwardBaseChangeIso` that it
 is, is the identity. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIso_inv_app
     (h : f' ≫ i = i' ≫ f) (hi : Topology.IsInducing i) (hi' : Topology.IsInducing i')
     (hi's : Function.Surjective i') (G : Y'.Sheaf A) :
