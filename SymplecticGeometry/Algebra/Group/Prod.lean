@@ -17,6 +17,7 @@ states that once, both at a point and for a function on `α × β`, so that a fu
 
 ## Main results
 
+* `Prod.mk_fst_add_snd`: `(z.1 + c, z.2) = z + (c, 0)`, with no commutativity needed.
 * `Prod.mk_add_fst_snd`: `(c + z.1, z.2) = z + (c, 0)`.
 * `Prod.comp_add_mk_zero`: the function `z ↦ f (c + z.1, z.2)` is `z ↦ f (z + (c, 0))`.
 -/
@@ -25,7 +26,14 @@ public section
 
 namespace Prod
 
-variable {α β γ : Type*} [AddCommMagma α] [AddZeroClass β]
+variable {α β γ : Type*}
+
+/-- Adding `c` on the right of the first coordinate of `z` is adding `(c, 0)` to `z`. -/
+theorem mk_fst_add_snd [Add α] [AddZeroClass β] (c : α) (z : α × β) :
+    (z.1 + c, z.2) = z + (c, 0) :=
+  Prod.ext (fst_add z (c, 0)).symm (by rw [snd_add, add_zero])
+
+variable [AddCommMagma α] [AddZeroClass β]
 
 /-- Adding `c` to the first coordinate of `z` is adding `(c, 0)` to `z`. -/
 theorem mk_add_fst_snd (c : α) (z : α × β) : (c + z.1, z.2) = z + (c, 0) :=
