@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Cell
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Basic
 public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Monoidal
@@ -34,8 +34,9 @@ faces of faces (`SymplecticGeometry.CircleMFSet.faceShift_add_faceShift_of_eq`).
 A **morphism** of circle MF-sets is a continuous equivariant map of the spaces, a morphism of
 the MF-sets of bases, and at each index a piecewise-linear shift from the cell to the circle,
 such that the isomorphisms of cells, followed by the shifts, commute with the maps to the spaces;
-at an index it is a morphism of circle cells (`SymplecticGeometry.CircleCell.Hom`) after the map
-of spaces. By freeness the shifts are determined by the rest
+at an index it is a morphism of circle cells (`SymplecticGeometry.CircleCell.Hom`) from the
+circle cell composed with the map of spaces (`SymplecticGeometry.CircleCell.postcomp`)
+(`SymplecticGeometry.CircleMFSet.Hom.cellHom`). By freeness the shifts are determined by the rest
 (`SymplecticGeometry.CircleMFSet.Hom.ext`) and are compatible with the face shifts
 (`SymplecticGeometry.CircleMFSet.Hom.shift_faceIso_of_eq`).
 Circle MF-sets and their morphisms form a category.
@@ -45,8 +46,9 @@ cells: it sends `Y` to the MF-set `Y.toMFSet` with the indices of `Y.base`, whos
 the total cell `(Y.base.cell i) × S¹` of the circle cell of `i` and whose face identifications
 are those of the bases sheared by the face shifts, `(n, u) ↦ (φ n, faceShift i s n + u)`
 (`SymplecticGeometry.CircleMFSet.toMFSetFaceIso_apply`). A morphism goes to the isomorphisms
-`(n, u) ↦ (φ n, h n + u)` of total cells, as for `SymplecticGeometry.CircleCell.Hom.totalIso`
-(`SymplecticGeometry.CircleMFSet.Hom.totalIso_apply`).
+`(n, u) ↦ (φ n, h n + u)` of total cells of its morphisms of circle cells
+(`SymplecticGeometry.CircleCell.Hom.totalIso`), and the identity law of the functor comes from
+`SymplecticGeometry.CircleCell.Hom.totalIso_id`.
 
 As in `CircleMFSet/Cell.lean`, the circle cells are trivial circle bundles, where Pardon allows
 any PL circle bundle (`ERRATA.md`, *Circle cells of $S^1$-MF-sets are trivial circle bundles*).
@@ -58,6 +60,8 @@ any PL circle bundle (`ERRATA.md`, *Circle cells of $S^1$-MF-sets are trivial ci
   circle cell of an index, and the identifications of its faces.
 * `SymplecticGeometry.CircleMFSet.Hom`, `SymplecticGeometry.CircleMFSet.instCategory`: morphisms
   of circle MF-sets, and their category.
+* `SymplecticGeometry.CircleMFSet.Hom.cellHom`: a morphism of circle MF-sets at an index, as a
+  morphism of circle cells.
 * `SymplecticGeometry.CircleMFSet.toMFSet`, `SymplecticGeometry.CircleMFSet.forget`: the MF-set
   of total cells, and the forgetful functor to MF-sets.
 
@@ -67,8 +71,6 @@ any PL circle bundle (`ERRATA.md`, *Circle cells of $S^1$-MF-sets are trivial ci
   faces of faces.
 * `SymplecticGeometry.CircleMFSet.Hom.shift_faceIso_of_eq`: the shifts of a morphism are
   compatible with the face shifts.
-* `SymplecticGeometry.CircleMFSet.Hom.totalIso_apply`: the isomorphisms of total cells of the
-  forgetful functor.
 
 ## References
 
@@ -494,58 +496,71 @@ end ToMFSet
 
 /-! ### The forgetful functor to MF-sets -/
 
-/-- The isomorphism of total cells at an index `i` of a morphism `f` of circle MF-sets,
-`(n, u) ↦ (base.iso i n, shift i n + u)`: the shear by the shift of `f` at `i`, followed by the
-product of the isomorphism of bases with the identity of the circle. -/
-def Hom.totalIso (f : Y ⟶ Y') (i : Y.base.ι) :
-    (Y.circleCell i).total ⟶ (Y'.circleCell ((Hom.base f).map i)).total :=
-  PLCell.circleShear (Y.base.cell i) (Hom.isPLMap_shift f i) ≫
-    PLCell.Iso.prod ((Hom.base f).iso i) (𝟙 _)
+/-- A morphism `f` of circle MF-sets at an index `i`, as a morphism of circle cells: from the
+circle cell of `i` composed with the map of spaces of `f` (`CircleCell.postcomp`) to the circle
+cell of the image of `i`, with the isomorphism of bases of `f` at `i` and the shift of `f` at `i`.
+-/
+def Hom.cellHom (f : Y ⟶ Y') (i : Y.base.ι) :
+    (Y.circleCell i).postcomp (Hom.spaceMap f) ⟶ Y'.circleCell ((Hom.base f).map i) where
+  baseIso := (Hom.base f).iso i
+  shift := Hom.shift f i
+  isPLMap_shift := Hom.isPLMap_shift f i
+  smul_map_baseIso := Hom.smul_map f i
 
--- The sum is written as in `PLCell.circleShear_apply`.
-theorem Hom.totalIso_apply (f : Y ⟶ Y') (i : Y.base.ι) (p : (Y.circleCell i).total) :
-    Hom.totalIso f i p =
-      (((Hom.base f).iso i p.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
-        (Hom.shift f i p.1) p.2) : (Y'.circleCell ((Hom.base f).map i)).total) := by
-  rw [Hom.totalIso, CategoryTheory.comp_apply, PLCell.circleShear_apply,
-    PLCell.Iso.hom_prod_apply, CategoryTheory.id_apply]
+@[simp]
+theorem Hom.cellHom_baseIso (f : Y ⟶ Y') (i : Y.base.ι) :
+    CircleCell.Hom.baseIso (Hom.cellHom f i) = (Hom.base f).iso i :=
+  (rfl)
 
-/-- The first coordinate of the image of a stratum under the isomorphism of total cells of a
-morphism is its image under the isomorphism of bases. -/
-theorem Hom.totalIso_idxIso_apply_fst (f : Y ⟶ Y') (i : Y.base.ι)
+@[simp]
+theorem Hom.cellHom_shift (f : Y ⟶ Y') (i : Y.base.ι) :
+    CircleCell.Hom.shift (Hom.cellHom f i) = Hom.shift f i :=
+  (rfl)
+
+/-- At each index, the identity of a circle MF-set is the identity of its circle cell. -/
+theorem Hom.cellHom_id (Y : CircleMFSet.{v}) (i : Y.base.ι) :
+    Hom.cellHom (𝟙 Y) i = 𝟙 (Y.circleCell i) :=
+  CircleCell.hom_ext ((cellHom_baseIso _ i).trans (MFSet.id_iso Y.base i))
+    (funext fun n => (congrFun (cellHom_shift _ i) n).trans (id_shift_apply Y i n))
+
+/-- The first coordinate of the image of a stratum under the isomorphism of total cells of
+`Hom.cellHom f i` is its image under the isomorphism of bases of `f` at `i`. -/
+theorem Hom.totalIso_cellHom_idxIso_apply_fst (f : Y ⟶ Y') (i : Y.base.ι)
     (s : (Y.circleCell i).total.Idx) :
-    ((Hom.totalIso f i).idxIso s : (Y'.base.cell _).Idx × PLCell.circle.Idx).1 =
+    ((CircleCell.Hom.totalIso (Hom.cellHom f i)).idxIso s :
+        (Y'.base.cell _).Idx × PLCell.circle.Idx).1 =
       ((Hom.base f).iso i).idxIso (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1 := by
-  rw [Hom.totalIso, PLCell.comp_idxIso, OrderIso.trans_apply, PLCell.circleShear_idxIso]
-  exact PLCell.Iso.fst_prod_idxIso_apply _ _ _
+  rw [CircleCell.Hom.totalIso_idxIso, OrderIso.prodCongr_apply, Prod.map_fst, cellHom_baseIso]
 
 /-- The morphism of MF-sets of total cells induced by a morphism `f` of circle MF-sets: the map
 of indices of its morphism of bases, with the isomorphisms `(n, u) ↦ (base.iso i n, shift i n + u)`
-of total cells (`CircleMFSet.Hom.totalIso`). -/
+of total cells of its morphisms of circle cells (`CircleCell.Hom.totalIso` of `Hom.cellHom`). -/
 @[expose, implicit_reducible]
 def Hom.toMFSet (f : Y ⟶ Y') : Y.toMFSet ⟶ Y'.toMFSet where
   map := (Hom.base f).map
-  iso := Hom.totalIso f
+  iso i := CircleCell.Hom.totalIso (Hom.cellHom f i)
   map_faceIdx i s := ((Hom.base f).map_faceIdx i _).trans
-    (congrArg (Y'.base.faceIdx _) (Hom.totalIso_idxIso_apply_fst f i s).symm)
+    (congrArg (Y'.base.faceIdx _) (Hom.totalIso_cellHom_idxIso_apply_fst f i s).symm)
   faceIso_comp_iso i s := ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => by
-    have hy := PLCell.Iso.face_apply_coe (Hom.totalIso f i) s x
-    rw [Hom.totalIso_apply] at hy
-    have hidx : Y'.base.faceIdx ((Hom.base f).map i) ((Hom.totalIso f i).idxIso s).1 =
+    have hy := PLCell.Iso.face_apply_coe (CircleCell.Hom.totalIso (Hom.cellHom f i)) s x
+    rw [CircleCell.Hom.totalIso_apply, Hom.cellHom_baseIso, Hom.cellHom_shift] at hy
+    have hidx : Y'.base.faceIdx ((Hom.base f).map i)
+        ((CircleCell.Hom.totalIso (Hom.cellHom f i)).idxIso s).1 =
         (Hom.base f).map (Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1) :=
-      (congrArg (Y'.base.faceIdx _) (Hom.totalIso_idxIso_apply_fst f i s)).trans
+      (congrArg (Y'.base.faceIdx _) (Hom.totalIso_cellHom_idxIso_apply_fst f i s)).trans
         ((Hom.base f).map_faceIdx i _).symm
     have key : ∀ a b c d e : AddCircle (1 : ℝ), b + a = e + d → a + (b + c) = d + (e + c) := by
       intro a b c d e h
       rw [add_left_comm, ← add_assoc, h, add_comm e d, add_assoc]
     rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
       toMFSet_faceIso, toMFSet_faceIso, toMFSetFaceIso_apply, toMFSetFaceIso_apply,
-      Hom.totalIso_apply, eqToHom_total_apply hidx]
+      CircleCell.Hom.totalIso_apply, Hom.cellHom_baseIso, Hom.cellHom_shift,
+      eqToHom_total_apply hidx]
     refine Prod.ext ?_ ?_
-    · exact (Hom.base f).iso_faceIso_apply_of_eq _ (Hom.totalIso_idxIso_apply_fst f i s).symm hidx
-        _ (congrArg Prod.fst hy)
-    · exact (key _ _ _ _ _ (Hom.shift_faceIso_of_eq f _ (Hom.totalIso_idxIso_apply_fst f i s).symm
-        _ (congrArg Prod.fst hy))).trans
+    · exact (Hom.base f).iso_faceIso_apply_of_eq _
+        (Hom.totalIso_cellHom_idxIso_apply_fst f i s).symm hidx _ (congrArg Prod.fst hy)
+    · exact (key _ _ _ _ _ (Hom.shift_faceIso_of_eq f _
+        (Hom.totalIso_cellHom_idxIso_apply_fst f i s).symm _ (congrArg Prod.fst hy))).trans
         (congrArg (HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
           (γ := AddCircle (1 : ℝ)) _) (congrArg Prod.snd hy)).symm
 
@@ -555,8 +570,9 @@ theorem Hom.toMFSet_map (f : Y ⟶ Y') (i : Y.toMFSet.ι) :
   (rfl)
 
 theorem Hom.toMFSet_iso (f : Y ⟶ Y') (i : Y.toMFSet.ι) :
-    (Hom.toMFSet f).iso i = Hom.totalIso f i :=
+    (Hom.toMFSet f).iso i = CircleCell.Hom.totalIso (Hom.cellHom f i) :=
   (rfl)
+
 /-- The **forgetful functor** from circle MF-sets to MF-sets, which sends a circle MF-set to its
 MF-set of total cells (`CircleMFSet.toMFSet`). -/
 @[expose]
@@ -567,11 +583,8 @@ def forget : CircleMFSet.{v} ⥤ MFSet.{0} where
     -- The `eqToHom` is along an equality of indices that holds by definition, which `rw` does not
     -- see through.
     erw [eqToHom_refl, Category.comp_id]
-    refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
-    rw [Hom.toMFSet_iso, Hom.totalIso_apply]
-    refine (Prod.ext ?_ ?_).trans (CategoryTheory.id_apply x).symm
-    · exact CategoryTheory.id_apply _
-    · exact zero_add (M := AddCircle (1 : ℝ)) _
+    rw [Hom.toMFSet_iso, Hom.cellHom_id]
+    exact (CircleCell.Hom.totalIso_id (Y.circleCell i)).trans (MFSet.id_iso Y.toMFSet i).symm
   map_comp f g := MFSet.hom_ext (fun _ => rfl) fun i => by
     -- The `eqToHom` is along an equality of indices that holds by definition, which `rw` does not
     -- see through.
@@ -580,12 +593,12 @@ def forget : CircleMFSet.{v} ⥤ MFSet.{0} where
     rw [MFSet.comp_iso]
     refine Eq.trans ?_
       (CategoryTheory.comp_apply ((Hom.toMFSet f).iso i) ((Hom.toMFSet g).iso _) x).symm
-    rw [Hom.toMFSet_iso, Hom.toMFSet_iso, Hom.toMFSet_iso, Hom.totalIso_apply, Hom.totalIso_apply,
-      Hom.totalIso_apply]
+    rw [Hom.toMFSet_iso, Hom.toMFSet_iso, Hom.toMFSet_iso, CircleCell.Hom.totalIso_apply,
+      CircleCell.Hom.totalIso_apply, CircleCell.Hom.totalIso_apply]
     refine Prod.ext ?_ ?_
     · exact CategoryTheory.comp_apply _ _ _
-    · dsimp only
-      rw [comp_shift_apply, add_assoc, add_left_comm]
+    · rw [Hom.cellHom_shift, Hom.cellHom_shift, Hom.cellHom_shift, Hom.cellHom_baseIso,
+        comp_shift_apply, add_assoc, add_left_comm]
       -- The index `(Hom.toMFSet f).map i` is `f.base.map i` (`Hom.toMFSet_map`); `rw` cannot use
       -- that here, since the type of the point of the cell depends on the index.
       rfl
