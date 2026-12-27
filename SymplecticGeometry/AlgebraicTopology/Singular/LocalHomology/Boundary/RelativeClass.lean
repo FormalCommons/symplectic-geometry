@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.RelativeHomology
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 
 /-!
 # A relative class giving the germs of a section of the orientation sheaf
@@ -42,10 +43,10 @@ at a point of `S`, then the germs of `s` at the points of `S` are the restrictio
 as this holds at that point
 (`SymplecticGeometry.germ_orientationSheaf_eq_of_injective_localHomologyRestriction`). Both `θ`
 and the class above map to `H_(n+1)(M, M ∖ S; k)`, and their difference vanishes there since it
-vanishes at that point. The injectivity holds for the image under the inverse of a chart of a
-compact convex set, along which local homology is constant by Tau Ceti's
+vanishes at that point. The injectivity holds at `x` when `S` is the image under the inverse of a
+chart `φ` of a compact set star-convex about `φ x`, by Tau Ceti's
 `TauCeti.isIso_localHomologyRestriction_symm_image`
-(`SymplecticGeometry.germ_orientationSheaf_eq_of_convex_symm_image`).
+(`SymplecticGeometry.germ_orientationSheaf_eq_of_starConvex_symm_image`).
 
 ## Main results
 
@@ -55,9 +56,10 @@ compact convex set, along which local homology is constant by Tau Ceti's
 * `SymplecticGeometry.exists_isCompact_singularHomology_eq_germ_orientationSheaf`: its form for
   the half-space model, with `K` a compact neighbourhood of a point inside a neighbourhood of it.
 * `SymplecticGeometry.germ_orientationSheaf_eq_of_injective_localHomologyRestriction` and
-  `SymplecticGeometry.germ_orientationSheaf_eq_of_convex_symm_image`: along a compact set on which
-  local homology does not change, such as a compact convex set in a chart, the germs of `s` are
-  the restrictions of a class at every point once they are at one.
+  `SymplecticGeometry.germ_orientationSheaf_eq_of_starConvex_symm_image`: along a compact set
+  whose homology maps injectively to the local homology at one of its points, such as a compact
+  set in a chart star-convex about that point, the germs of `s` are the restrictions of a class at
+  every point once they are at that one.
 
 ## References
 
@@ -187,20 +189,6 @@ theorem germ_orientationSheaf_eq_of_injective_localHomologyRestriction
   have hA : Sᶜ ∪ (𝓡∂ (n + 1)).boundary M ⊆ Sᶜ :=
     union_subset subset_rfl hSB.symm.subset_compl_right
   have hP : P ⊆ Sᶜ := hSP.symm.subset_compl_right
-  -- Restricting a class to `M ∖ S` and then to `M ∖ z` is restricting it to `M ∖ z`.
-  have hres {B : Set M} (hB : B ⊆ Sᶜ) {z : M} (hz : z ∈ S)
-      (β : ↑((TopPair.ofSubset (X := TopCat.of M) B).singularHomology (ModuleCat.of k k)
-        (n + 1))) :
-      TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
-          (hB.trans (compl_subset_compl.2 (singleton_subset_iff.2 hz))))
-          (ModuleCat.of k k) (n + 1) β =
-        localHomologyRestriction (ModuleCat.of k k) (singleton_subset_iff.2 hz) (n + 1)
-          (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) hB)
-            (ModuleCat.of k k) (n + 1) β) := by
-    rw [localHomologyRestriction_def, ← ConcreteCategory.comp_apply,
-      ← TopPair.singularHomologyMap_comp]
-    exact congrArg (fun f ↦ TopPair.singularHomologyMap f (ModuleCat.of k k) (n + 1) β)
-      (TopPair.ofSubsetMap_comp (𝟙 (TopCat.of M)) (𝟙 (TopCat.of M)) _ _ _)
   have hnot {z : M} (hz : z ∈ S) : z ∉ Sᶜ ∪ (𝓡∂ (n + 1)).boundary M := fun h ↦
     h.elim (fun h ↦ h hz) (fun h ↦ hSB.notMem_of_mem_left hz h)
   have hd : TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) hA)
@@ -208,27 +196,31 @@ theorem germ_orientationSheaf_eq_of_injective_localHomologyRestriction
       TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) hP)
         (ModuleCat.of k k) (n + 1) θ := by
     refine hinj ?_
-    rw [← hres hA hxS, ← hres hP hxS, ← hx]
+    rw [singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction_apply,
+      singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction_apply, ← hx]
     exact (hα x (hSU hxS) (hnot hxS)).symm
   rw [hα y (hSU hyS) (hnot hyS)]
-  exact (hres hA hyS α).trans ((congrArg _ hd).trans (hres hP hyS θ).symm)
+  have hy := congrArg (localHomologyRestriction (ModuleCat.of k k)
+    (singleton_subset_iff.2 hyS) (n + 1)) hd
+  rwa [singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction_apply,
+    singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction_apply] at hy
 
-/-- **Germs of a section agree with restrictions of a class along a convex set in a chart.** In
-the setting of `exists_singularHomology_eq_germ_orientationSheaf`, let `θ ∈ H_(n+1)(M, P; k)`,
-`φ : M → F` an open partial homeomorphism to a real normed space and `L ⊆ φ.target` a compact
-convex set whose image `S = φ.symm '' L` lies in `U` and is disjoint from `∂M` and from `P`. If
-at one interior point `x ∈ S` the germ of `s`, read through
-`orientationSheafStalkIsoOfMemInterior`, is the image of `θ` in `H_(n+1)(M, M ∖ x; k)`, then the
-same holds at every interior point `y ∈ S`. -/
-theorem germ_orientationSheaf_eq_of_convex_symm_image
+/-- **Germs of a section agree with restrictions of a class along a star-convex set in a
+chart.** In the setting of `exists_singularHomology_eq_germ_orientationSheaf`, let
+`θ ∈ H_(n+1)(M, P; k)`, `φ : M → F` an open partial homeomorphism to a real normed space and
+`L ⊆ φ.target` a compact set whose image `S = φ.symm '' L` lies in `U` and is disjoint from `∂M`
+and from `P`. If `x ∈ S` is an interior point, `L` is star-convex about `φ x`, and the germ of `s`
+at `x`, read through `orientationSheafStalkIsoOfMemInterior`, is the image of `θ` in
+`H_(n+1)(M, M ∖ x; k)`, then the same holds at every interior point `y ∈ S`. -/
+theorem germ_orientationSheaf_eq_of_starConvex_symm_image
     {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] (hE : Module.finrank ℝ E = n + 1)
     (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) {U : Opens M}
     (s : (orientationSheaf k M I).presheaf.obj (op U)) {P : Set M}
     (θ : ↑((TopPair.ofSubset (X := TopCat.of M) P).singularHomology (ModuleCat.of k k) (n + 1)))
-    (φ : OpenPartialHomeomorph M F) {L : Set F} (hL : Convex ℝ L) (hLc : IsCompact L)
+    (φ : OpenPartialHomeomorph M F) {L : Set F} (hLc : IsCompact L)
     (hLφ : L ⊆ φ.target) (hSU : φ.symm '' L ⊆ U)
     (hSB : Disjoint (φ.symm '' L) ((𝓡∂ (n + 1)).boundary M)) (hSP : Disjoint (φ.symm '' L) P)
-    {x : I.interior M} (hxS : x.val ∈ φ.symm '' L)
+    {x : I.interior M} (hxS : x.val ∈ φ.symm '' L) (hL : StarConvex ℝ (φ x.val) L)
     (hx : ((orientationSheaf k M I).presheaf.germ U x.val (hSU hxS) ≫
         (orientationSheafStalkIsoOfMemInterior k M I x).hom ≫
         eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set M)) hE)) s =
@@ -242,17 +234,15 @@ theorem germ_orientationSheaf_eq_of_convex_symm_image
       TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
         (subset_compl_singleton_iff.2 fun h ↦ hSP.notMem_of_mem_left hyS h))
         (ModuleCat.of k k) (n + 1) θ := by
-  have hinj (z : M) (hz : z ∈ φ.symm '' L) : Function.Injective
-      (localHomologyRestriction (ModuleCat.of k k) (singleton_subset_iff.2 hz) (n + 1)) := by
-    obtain ⟨w, hwL, rfl⟩ := hz
-    have hw : φ.symm w ∈ φ.source := φ.map_target (hLφ hwL)
-    have hwL' : φ (φ.symm w) ∈ L := (φ.right_inv (hLφ hwL)).symm ▸ hwL
-    have := isIso_localHomologyRestriction_symm_image (ModuleCat.of k k) φ (hL.starConvex hwL')
-      hLc hLφ hw hwL' (n + 1)
-    exact (ModuleCat.mono_iff_injective _).1 inferInstance
+  have hx' : x.val ∈ φ.source ∧ φ x.val ∈ L := by
+    obtain ⟨w, hwL, hw⟩ := id hxS
+    rw [← hw, φ.right_inv (hLφ hwL)]
+    exact ⟨φ.map_target (hLφ hwL), hwL⟩
+  have := isIso_localHomologyRestriction_symm_image (ModuleCat.of k k) φ hL hLc hLφ hx'.1 hx'.2
+    (n + 1)
   exact germ_orientationSheaf_eq_of_injective_localHomologyRestriction k hE hI s θ
-    (hLc.image_of_continuousOn (φ.continuousOn_symm.mono hLφ)) hSU hSB hSP hxS (hinj x.val hxS)
-    hx hyS
+    (hLc.image_of_continuousOn (φ.continuousOn_symm.mono hLφ)) hSU hSB hSP hxS
+    ((ModuleCat.mono_iff_injective _).1 inferInstance) hx hyS
 
 end EuclideanHalfSpace
 
