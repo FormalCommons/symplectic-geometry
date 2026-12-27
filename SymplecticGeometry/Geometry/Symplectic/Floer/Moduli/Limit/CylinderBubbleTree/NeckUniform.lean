@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Neck
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel.Uniform
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 import SymplecticGeometry.Topology.MetricSpace.Pseudo.Subsequence
 
@@ -59,8 +60,9 @@ whose values tend to the attaching point by the pointwise statements
 `exists_pos_forall_tendsto_sphere_of_parent_eq_some_cylinderMap`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/CylinderBubbleTree/Neck.lean`),
 applied to the subsequence `χ ∘ φ`. Their thresholds do not depend on the subsequence. The tree
-has finitely many levels, so one `ρ` and one `C` serve for all of them, and `Z` is finite, so one
-threshold serves for the structures `σ.J (ℓ (z.1))`, `z ∈ Z`.
+has finitely many levels, so one `ρ` and one `C` serve for all of them
+(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.eventually_forall_dist_lt_of_isAttached`), and `Z` is
+finite, so one threshold serves for the structures `σ.J (ℓ (z.1))`, `z ∈ Z`.
 
 ## References
 
@@ -251,23 +253,8 @@ theorem exists_pos_forall_eventually_forall_dist_lt_cylinderMap
   refine ⟨min δr δp, lt_min hδr hδp, fun η hη χ hχ z hz T hT hTa ε hε ↦ ?_⟩
   have hηr : η < δr := hη.trans_le (min_le_left _ _)
   have hηp : η < δz z := (hη.trans_le (min_le_right _ _)).trans (hδpz z hz)
-  -- The neck below each level, with the sphere of `b` at `∞` as the attaching point.
-  have hchild (a b : T.ι) : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ C in atTop, ∀ᶠ k in atTop,
-      T.parent b = Option.some a → ∀ y,
-        dist (T.levelCoord a k y) (T.w b) ≤ ρ → C ≤ ‖T.levelCoord b k y‖ →
-        dist (e ((x (χ k)).cylinderMap (i (χ k)) (c (χ k) + y.1, y.2)))
-          (e (T.sphere b ∞)) < ε := by
-    by_cases hab : T.parent b = Option.some a
-    · rw [BubbleLevelTree.isAttached_iff.1 hTa hab]
-      exact (hpar z hηp hz T hT hab hε).mono fun _ h ↦
-        h.mono fun _ h ↦ h.mono fun _ h _ ↦ h
-    · exact .of_forall fun _ ↦ .of_forall fun _ ↦ .of_forall fun _ h ↦ absurd h hab
-  -- The tree has finitely many levels, so one `ρ` and one `C` serve for all of them.
-  filter_upwards [hroot hηr hχ hz T hT hε,
-    eventually_all.2 fun a ↦ eventually_all.2 (hchild a)] with ρ hρr hρc
-  filter_upwards [hρr, eventually_all.2 fun a ↦ eventually_all.2 fun b ↦ hρc a b] with C hCr hCc
-  filter_upwards [hCr, eventually_all.2 fun a ↦ eventually_all.2 fun b ↦ hCc a b] with k hkr hkc
-  exact ⟨hkr, fun a b hab ↦ hkc a b hab⟩
+  exact T.eventually_forall_dist_lt_of_isAttached hTa _ z (hroot hηr hχ hz T hT hε)
+    fun _ _ hab ↦ hpar z hηp hz T hT hab hε
 
 end SymplecticGeometry.Floer.Trajectory
 
