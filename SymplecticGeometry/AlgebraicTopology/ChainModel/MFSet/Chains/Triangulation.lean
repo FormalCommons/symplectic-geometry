@@ -816,29 +816,6 @@ theorem intChainsLof_face_cylinderGenerator_interval {n : ℕ} (g : Y.Generator 
       ((LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_id _ _) _).trans ?_)
   exact τ.faceCoeff_cyl_interval hτ g.idx s hs z
 
-/-- Reading a point of the standard `k`-simplex in the standard `m`-simplex, for `k = m`, before
-the inverse of the increasing identification `PLCell.stdSimplexIsoSimplex` does not change its
-image. -/
-private theorem inv_stdSimplexIsoSimplex_apply_eqToHom {κ : Type u} [LinearOrder κ] [Fintype κ]
-    [Nonempty κ] {k m : ℕ} (hk : Fintype.card κ = k + 1) (hm : Fintype.card κ = m + 1)
-    (h : PLCell.simplex.{u} k = PLCell.simplex m) (x : PLCell.simplex.{u} k) :
-    inv (PLCell.stdSimplexIsoSimplex hk) x =
-      inv (PLCell.stdSimplexIsoSimplex hm) (ConcreteCategory.hom (eqToHom h) x) := by
-  obtain rfl : k = m := by omega
-  rw [eqToHom_refl, CategoryTheory.id_apply]
-
-/-- The transport of orientations along an equality of standard simplices keeps the standard
-orientation of the greatest stratum. -/
-private theorem orientationEquiv_eqToHom_stdSimplexOrientation {k m : ℕ}
-    (p : PLCell.simplex.{u} k = PLCell.simplex m) :
-    PLCell.Iso.orientationEquiv (eqToHom p) (PLCell.Iso.idxIso _).map_top
-        (PLCell.stdSimplexOrientation ⊤) = PLCell.stdSimplexOrientation ⊤ := by
-  obtain rfl : k = m := PLCell.simplex_dim_top.symm.trans
-    ((congrArg (fun P : PLCell.{u} => P.dim ⊤) p).trans PLCell.simplex_dim_top)
-  exact (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr (eqToHom_refl _ _) _
-    (PLCell.Iso.idxIso _).map_top) _).trans
-      (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_id _ _) _)
-
 /-- The face of the cylinder generator of a generator `g` of degree `n` at the stratum `c × {1}`,
 for a cell `c` of dimension `n` of the triangulating complex of `τ.cell g.idx`, is the image under
 the inclusion `triangulationCylinderι₁` of the end `1` of the generator `cellGenerator` of `c`
@@ -862,7 +839,8 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : Y.Generator X n)
         @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
         @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
         CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-        inv_stdSimplexIsoSimplex_apply_eqToHom _ ((Fintype.card_coe _).trans c.prop) _ x]
+        PLCell.inv_stdSimplexIsoSimplex_apply_eqToHom _ (by have := c.prop; omega)
+          ((Fintype.card_coe _).trans c.prop) x]
       -- The two sides differ only in the proof, left to unification above, of the equality of
       -- cells along which `eqToHom` is taken.
       rfl
@@ -939,7 +917,8 @@ theorem intChainsLof_face_cylinderGenerator_atOne {n : ℕ} (g : Y.Generator X n
     show ((-1 : ℤ) ^ (τ.cell g.idx).dim ⊤) = (-1) ^ n by rw [hn]]
   refine congrArg (_ • ·) ?_
   refine (intChainsLof_eq_of_eq (τ.face_cylinderGenerator_atOne hτ g c hs) _).trans (congrArg _ ?_)
-  refine (orientationEquiv_eqToHom_stdSimplexOrientation _).trans ?_
+  refine (orientationEquiv_eqToHom_simplicial_stdSimplexOrientation (a := ⟨_⟩) (b := ⟨n⟩)
+    (congrArg ULift.up (by have := c.prop; omega))).trans ?_
   exact ((LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
     (triangulationCylinderι₁_iso τ hτ _) _ (PLCell.Iso.idxIso _).map_top) _).trans
       (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_id _ _) _)).symm
@@ -970,14 +949,8 @@ theorem finsum_intChainsLof_face_cylinderGenerator_atOne {n : ℕ} (g : Y.Genera
       (τ.cell g.idx).cylinder.dim ⊤ =
         (τ.cell g.idx).cylinder.dim (atOne σ : (τ.cell g.idx).CylinderIdx) + 1} ≃
       AbstractSimplicialComplex.RealizationCell (τ.cell g.idx).triangulation.K n :=
-    { toFun := fun σ => ⟨σ.val,
-        (((τ.cell g.idx).cylinder_dim_top_eq_dim_atOne_add_one_iff σ.val).mp σ.prop).trans
-          (by rw [hn])⟩
-      invFun := fun c => ⟨c.val,
-        ((τ.cell g.idx).cylinder_dim_top_eq_dim_atOne_add_one_iff c.val).mpr
-          (c.prop.trans (by rw [hn]))⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
+    Equiv.subtypeEquivRight fun σ =>
+      ((τ.cell g.idx).cylinder_dim_top_eq_dim_atOne_add_one_iff σ).trans (by rw [hn])
   rw [intChainsToSimplicial_intChainsLof, fundamentalSimplicialChain_eq_finsum,
     map_finsum _ (Set.toFinite _), smul_finsum' _ (Set.toFinite _), ← finsum_comp_equiv e]
   refine finsum_congr fun σ => ?_

@@ -129,6 +129,16 @@ theorem stdSimplexIsoSimplex_comp_eqToHom {k m : ℕ} (hk : Fintype.card κ = k 
   subst e
   simp
 
+/-- The inverses of the increasing identifications of the standard simplex on `κ` with standard
+simplices of equal dimensions `k = m` agree on a point of the standard `k`-simplex and on its
+image under the isomorphism `eqToHom` to the standard `m`-simplex. -/
+theorem inv_stdSimplexIsoSimplex_apply_eqToHom {k m : ℕ} (hk : Fintype.card κ = k + 1)
+    (e : k = m) (hm : Fintype.card κ = m + 1) (x : simplex.{u} k) :
+    inv (stdSimplexIsoSimplex hk) x =
+      inv (stdSimplexIsoSimplex hm) (ConcreteCategory.hom (eqToHom (congrArg simplex e)) x) := by
+  subst e
+  rw [eqToHom_refl, CategoryTheory.id_apply]
+
 /-- The increasing identification of the standard simplex on `κ` with the standard `n`-simplex
 sends a nonempty set of vertices to its image under the inverse of the increasing enumeration. -/
 @[simp]
