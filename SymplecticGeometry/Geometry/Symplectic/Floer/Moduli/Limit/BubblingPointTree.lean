@@ -243,8 +243,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       2 ≤ Nat.card {c // (T.addRoot z).parent c = Option.some a} :=
     fun a ha hc ↦ BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq a
       (fun _ hi _ ↦ absurd (hi ▸ BubbleLevelTree.graft_root ..).symm ha)
-      (fun _ ↦ ⟨fun b hb ↦ T.two_le_natCard_of_sphere_eq b
-        (SmoothTwoForm.BubbleTreeLevels.isStable_iff.1 hTs b) hb⟩)
+      (fun _ ↦ T.isStable_sphere hTs)
       (BubbleLevelTree.addRootSphere_def (T := T.toBubbleLevelTree) z T.sphere ▸ hc)
   obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUsum⟩ :=
     BubbleLevelTree.exists_isStableAttached_sum_eq_of_isLevelData_isNeckData (T.addRoot z)
