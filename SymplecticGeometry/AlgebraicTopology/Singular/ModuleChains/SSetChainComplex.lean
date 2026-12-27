@@ -22,12 +22,14 @@ says how the resulting `eqToHom` acts on chains:
 * `TauCeti.singularChains_obj`: `(singularChains R).obj X` is
   `(TopCat.toSSet.obj X).chainComplex (ModuleCat.of R R)`;
 * `TauCeti.eqToHom_singularChains_obj_X_apply`: in each degree, the `eqToHom` of that equality
-  sends a chain to itself.
+  sends a chain to itself;
+* `TauCeti.eqToHom_singularChains_obj_X_ιChainComplex_apply`: it sends the chain of a singular
+  simplex in the singular simplicial set to `TauCeti.simplexChain`.
 -/
 
 public section
 
-open CategoryTheory
+open CategoryTheory Simplicial
 
 universe u
 
@@ -56,6 +58,20 @@ theorem eqToHom_singularChains_obj_X_apply (X : TopCat.{u}) (n : ℕ)
       (ModuleCat.Hom.hom (eqToHom (congrArg (·.X n) (singularChains_obj R X).symm) :
         ((TopCat.toSSet.obj X).chainComplex (ModuleCat.of R R)).X n ⟶
           ((singularChains R).obj X).X n) x) x :=
+  rfl
+
+variable {R} in
+/-- In degree `n`, the `eqToHom` of `singularChains_obj` sends the chain of a singular simplex
+`σ` with coefficient `r` in the singular simplicial set to the chain `simplexChain σ r` of
+`singularChains R`. -/
+-- `simp` does not rewrite with this lemma, so it is not `@[simp]`; use it with `rw`.
+theorem eqToHom_singularChains_obj_X_ιChainComplex_apply {X : TopCat.{u}} {n : ℕ}
+    (σ : (TopCat.toSSet.obj X) _⦋n⦌) (r : R) :
+    ModuleCat.Hom.hom (eqToHom (congrArg (·.X n) (singularChains_obj R X).symm) :
+        ((TopCat.toSSet.obj X).chainComplex (ModuleCat.of R R)).X n ⟶
+          ((singularChains R).obj X).X n)
+        (((TopCat.toSSet.obj X).ιChainComplex (R := ModuleCat.of R R) σ).hom r) =
+      simplexChain σ r :=
   rfl
 
 end TauCeti
