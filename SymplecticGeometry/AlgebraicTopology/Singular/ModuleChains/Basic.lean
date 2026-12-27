@@ -165,11 +165,8 @@ theorem singularHomologyFunctor_map_singularKerHomologyClass {Y : TopCat.{u}} (f
           HomologicalComplex.Hom.d_apply_eq_zero_of_d_apply_eq_zero _ _ _ _
             (LinearMap.mem_ker.1 z.property)⟩ := by
   rw [singularKerHomologyClass_apply, singularKerHomologyClass_apply,
-    ← HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
-  -- `rw` cannot use Tau Ceti's equation here: the functor's map and `homologyMap` have types
-  -- that agree only up to unfolding, so the rewritten goal would not be type-correct.
-  exact congrArg (fun φ => ModuleCat.Hom.hom φ _)
-    (singularHomologyFunctor_obj_map_eq_homologyMap (ModuleCat.of k k) (n + 1) f)
+    singularHomologyFunctor_obj_map_eq_homologyMap]
+  exact HomologicalComplex.homologyMap_moduleCatKerHomologyClass _ _ _
 
 end SymplecticGeometry
 

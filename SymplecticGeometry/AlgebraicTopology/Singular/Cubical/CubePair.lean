@@ -220,10 +220,8 @@ theorem singularHomologyMap_cubePairHomologyClass {Y : Type} [TopologicalSpace Y
         (ModuleCat.of ℤ ℤ)).map (TopCat.ofHom g)).hom (cubePairHomologyClass c c' h) =
       cubePairHomologyClass (g.comp c) (g.comp c') (h.comp_left (g := g)) := by
   rw [cubePairHomologyClass_def, cubePairHomologyClass_def,
-    eqToHom_singularHomologyFunctor_obj_obj_symm_apply,
-    ContinuousMap.singularHomologyFunctor_map_hom_apply,
-    HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
-  congr 2
+    singularHomologyFunctor_map_singularKerHomologyClass]
+  congr 1
   refine Subtype.ext ?_
   have hc := congrArg (fun φ ↦ φ.hom (1 : ℤ)) (SingularCube.orderedChain_naturality
     (X := TopCat.of X) c (ModuleCat.of ℤ ℤ) (TopCat.ofHom g))
