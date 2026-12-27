@@ -199,8 +199,7 @@ theorem simplexSign_simplexFlag (π : Equiv.Perm (Fin (n + 1))) :
       card_univ_simplex) = ULift.up := funext (Finset.orderEmbOfFin_univ_ulift _)
   have h := simplexSign_flagSimplex univ_mem_simplex_triangulation_K card_univ_simplex.{u} π
   rw [hu] at h
-  simp only [← simplexFlag_def] at h
-  exact h
+  simpa only [← simplexFlag_def] using h
 
 /-- Distinct permutations give distinct top simplices, so the sum over `π'` of `sign π'` at
 `simplexFlag π'` takes the value `sign π` at `simplexFlag π`. -/
