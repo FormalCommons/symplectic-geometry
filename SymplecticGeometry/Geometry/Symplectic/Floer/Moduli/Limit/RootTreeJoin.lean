@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootNodeValue
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeJoin
@@ -114,34 +115,30 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
     {Q : (OnePoint ℂ → M) → Prop} (hQ : ∀ m, Q fun _ ↦ m)
     {D : s → ∀ {B : Type u} [AddCommMonoid B], ((OnePoint ℂ → M) → B) → B}
     (hS : ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-        R.IsAttached U ∧ U R.root ∞ = (L a).w₀ ∞ ∧
-        (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-        (∀ X, Q (U X)) ∧ HasSphereSum U (D a)) ∨
+        R.IsStableAttached U ((L a).w₀ ∞) ∧ (∀ X, Q (U X)) ∧ HasSphereSum U (D a)) ∨
       HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (D a)) :
     (∃ (R : BubbleLevelTree (s₀, t₁)) (U : R.ι → OnePoint ℂ → M),
-        R.IsAttached U ∧ U R.root ∞ = w (s₀, t₁) ∧
-        (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-        (∀ X, Q (U X)) ∧ HasSphereSum U fun f ↦ ∑ a, D a f) ∨
+        R.IsStableAttached U (w (s₀, t₁)) ∧ (∀ X, Q (U X)) ∧
+        HasSphereSum U fun f ↦ ∑ a, D a f) ∨
       ∀ a, HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (D a) := by
   classical
   -- The components that have a tree.
   set P : s → Prop := fun a ↦ ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-    R.IsAttached U ∧ U R.root ∞ = (L a).w₀ ∞ ∧
-    (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-    (∀ X, Q (U X)) ∧ HasSphereSum U (D a)
+    R.IsStableAttached U ((L a).w₀ ∞) ∧ (∀ X, Q (U X)) ∧ HasSphereSum U (D a)
   -- The value of the limit cylinder at `(s₀, t₁)` is that of every limit sphere at `∞`.
   have hw₀ (a : s) : (L a).w₀ ∞ = w (s₀, t₁) :=
     (L a).w₀_infty_eq_of_parent_eq_none (hL a) (hg a) (hroot a) (hj a) (hs₀ a) (ht₀ a) he he_inj
       hw ht₁ hZ
-  choose S V hV hVr hVS hVQ hVsum using fun a : {a // P a} ↦ a.property
+  choose S V hV hVQ hVsum using fun a : {a // P a} ↦ a.property
   rcases isEmpty_or_nonempty {a // P a} with h0 | _
   · -- No component has a tree.
     exact .inr fun a ↦ (hS a).resolve_left fun h ↦ h0.false ⟨a, h⟩
   -- The trees of the components join into one tree, pinned at `(s₀, t₁)`.
-  obtain ⟨R, U, hUr, hUA, hUS, hUV, hUf⟩ := BubbleLevelTree.exists_isAttached_sum_eq_sum_sum S
-    (w (s₀, t₁)) hV (fun a ↦ (hVr a).trans (hw₀ a.val)) hVS
-  refine .inl ⟨R.recenter (s₀, t₁), U, (BubbleLevelTree.isAttached_recenter_iff ..).2 hUA, hUr,
-    hUS, fun X ↦ ?_, hasSphereSum_iff.2 fun f hf ↦ ?_⟩
+  obtain ⟨R, U, hU, hUV, hUf⟩ := BubbleLevelTree.exists_isAttached_sum_eq_sum_sum S
+    (w (s₀, t₁)) fun a ↦ ⟨(hV a).isAttached, (hV a).apply_root_infty.trans (hw₀ a.val),
+      (hV a).two_le_natCard⟩
+  refine .inl ⟨R.recenter (s₀, t₁), U, (BubbleLevelTree.isStableAttached_recenter_iff _).2 hU,
+    fun X ↦ ?_, hasSphereSum_iff.2 fun f hf ↦ ?_⟩
   · -- `Q` passes to the joined tree: each of its spheres is constant or a sphere of a component.
     obtain h | ⟨a, j, h⟩ := hUV X <;> rw [h]
     exacts [hQ _, hVQ a j]
