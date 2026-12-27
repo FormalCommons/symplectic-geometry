@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.OpenEmbedding
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.OpenEmbedding
 
 /-!
@@ -35,12 +36,14 @@ homology
 (`orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom`), and
 compares them by the naturality of the collar suspension
 (`TauCeti.IsCollar.localHomologyCollarSuspensionIso_inv_naturality`). At the interior point
-`c (z, 1 / 2)` and on the boundary, the stalk maps of the isomorphisms are the inverses of the
-local homology isomorphisms `TauCeti.localHomologyIsoOfIsLocalHomeomorph`
-(`orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior`,
-`orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSelf`), which for open
-embeddings are the maps of local homology of the embeddings
-(`TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding`).
+`c (z, 1 / 2)` and on the boundary, the stalk maps of the isomorphisms are the maps of local
+homology of the embeddings: at the interior point by
+`pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_germ`, and on
+the boundary by `orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSelf` and
+`TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding`.
+
+The proof of `TauCeti.IsCollar.collarSegment_embeddingCollar` adapts that of
+`TauCeti.IsCollar.collarSegment_homeomorphCollar`, its counterpart for homeomorphisms.
 
 ## Main results
 
@@ -92,48 +95,6 @@ variable {n : ℕ} (k : Type w) [Ring k] {M M' : Type w} [TopologicalSpace M] [T
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {f : StrongDual ℝ E} (hf : f ≠ 0) [ChartedSpace {x : E | 0 ≤ f x} M]
   [ChartedSpace {x : E | 0 ≤ f x} M']
-
-section Interior
-
-variable {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [ChartedSpace H M]
-  {H' : Type*} [TopologicalSpace H'] (I' : ModelWithCorners ℝ E H') [ChartedSpace H' M']
-
-/-- **The isomorphism of orientation sheaves of an open embedding, on germs at interior
-points.** Let `φ : M → M'` be an open embedding, `p` a point of the interior of `M` and `q = φ p`.
-A section of the orientation sheaf of `M'` over an open `V ∋ q`, sent to the orientation sheaf of
-`M` over `φ⁻¹ V` by the unit of the pullback adjunction and
-`orientationSheafPullbackIsoOfIsLocalHomeomorph` of `φ`, has a germ at `p`, read in
-`H_d(M, M ∖ p)` through `orientationSheafStalkIsoOfMemInterior` (`d = dim E`), that the map of
-local homology of `φ` sends to the germ of the section at `q`, read in `H_d(M', M' ∖ q)`. -/
-@[reassoc]
-theorem pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_germ
-    (φ : C(M, M')) (hφ : IsOpenEmbedding φ) (V : Opens M') (p : I.interior M)
-    (hpV : p.val ∈ (Opens.map (TopCat.ofHom φ)).obj V) (q : M') (hq : φ p = q)
-    (hqI : q ∈ I'.interior M') (d : ℕ) (hd : Module.finrank ℝ E = d) :
-    (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom φ) (orientationSheaf k M' I')).app
-        (op V) ≫
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' φ hφ.isLocalHomeomorph).hom.hom.app
-        (op ((Opens.map (TopCat.ofHom φ)).obj V)) ≫
-      (orientationSheaf k M I).presheaf.germ _ p.val hpV ≫
-      (orientationSheafStalkIsoOfMemInterior k M I p).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({p.val} : Set M)) hd) ≫
-      localHomologyMap (ModuleCat.of k k) φ (S := {p.val}) (T := {q})
-        (fun _ hx ↦ hφ.injective ((mem_singleton_iff.1 hx).trans hq.symm)) d =
-    (orientationSheaf k M' I').presheaf.germ V q (hq ▸ hpV) ≫
-      (orientationSheafStalkIsoOfMemInterior k M' I' ⟨q, hqI⟩).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({q} : Set M')) hd) := by
-  subst hq hd
-  simp only [eqToHom_refl, Category.comp_id]
-  have hS :=
-    orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior
-      k I I' φ hφ.isLocalHomeomorph p
-  rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ _ hφ,
-    TauCeti.localHomologyIsoOfIsOpenEmbedding_hom] at hS
-  rw [← TopCat.Presheaf.stalkFunctor_map_germ_assoc,
-    ← TopCat.Sheaf.germ_stalkPullbackIso_hom_assoc]
-  exact whisker_eq _ hS
-
-end Interior
 
 /-- **The boundary map of the orientation sheaf commutes with open embeddings on germs at
 boundary points.** Let `φ : M → M'` be an open embedding of Hausdorff spaces charted on the same
@@ -203,7 +164,7 @@ theorem orientationSheafBoundaryMap_germ_isOpenEmbedding (hn : Module.finrank �
   set z' : D := ⟨z.val, hzD⟩
   -- The collar carried by `φ`.
   set e := hφ.isEmbedding.homeomorphImage D
-  set c' := IsCollar.embeddingCollar hφ.isEmbedding c
+  set c' := IsCollar.embeddingCollar hφ.isEmbedding c with hc'_def
   have hc' : IsCollar (Subtype.val : ↥(φ '' D) → M') c' :=
     IsCollar.isCollar_embeddingCollar c hφ hc
   have hDB' : φ '' D ⊆ (f.halfSpaceModelWithCorners hf).boundary M' := by
@@ -211,10 +172,8 @@ theorem orientationSheafBoundaryMap_germ_isOpenEmbedding (hn : Module.finrank �
     exact image_subset_iff.2 hDB
   have hcI' : ∀ x, 0 < (x.2 : ℝ) → c' x ∈ (f.halfSpaceModelWithCorners hf).interior M' :=
     fun x hx ↦ by
-      -- `show`: `c'` is a local definition, which `rw` does not unfold
-      rw [show c' x = IsCollar.embeddingCollar hφ.isEmbedding c x from rfl,
-        IsCollar.embeddingCollar_def, Function.comp_apply, Function.comp_apply, ← mem_preimage,
-        heI]
+      rw [hc'_def, IsCollar.embeddingCollar_def, Function.comp_apply, Function.comp_apply,
+        ← mem_preimage, heI]
       exact hcI _ hx
   have hD' : φ '' D ∈
       𝓝[(f.halfSpaceModelWithCorners hf).boundary M'] ((e z' : ↥(φ '' D)) : M') := by
