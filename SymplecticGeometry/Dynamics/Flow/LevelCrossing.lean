@@ -36,6 +36,10 @@ If instead `f` is monotone along the orbit of `x` and `f x < c`, the crossing ti
 nonnegative (`Flow.levelCrossingTime_nonneg_of_monotone`): the orbit lies below the level at
 every negative time, and the convention gives `0` when it never meets the level.
 
+An orbit from `p` to `q` lies on each level strictly between `f q` and `f p` at its crossing time
+(`Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet`), since by Tau Ceti's
+`Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet` it meets that level.
+
 More generally than for levels, if every orbit of an invariant set `W` meets a set `S'` at exactly
 one time and a set `S` at most once, then following the flow from `S'` to `S` is a bijection of
 `W ∩ S'` onto `W ∩ S` (`Flow.bijOn_inter_of_existsUnique`). For two levels of one function
@@ -67,6 +71,8 @@ strict decrease along the orbit of `y` as a hypothesis.
 * `Flow.levelCrossingTime_congr`: orbits that lie on their levels at the same times have the
   same crossing time.
 * `Flow.levelCrossingTime_nonneg_of_monotone`: a level above a point is crossed in the future.
+* `Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet`: an orbit from `p` to `q`
+  lies at its crossing time on any level strictly between `f q` and `f p`.
 * `Flow.antitone_apply_flow_of_antitone`, `Flow.strictAnti_apply_flow_of_strictAnti`: a function
   antitone, or strictly decreasing, along an orbit is so along the orbit of each of its points.
 * `Flow.bijOn_inter_of_existsUnique`: the flow moves bijectively between a set that every orbit
@@ -88,6 +94,18 @@ theorem levelCrossingTime_eq_of_subsingleton {X : Type*} [TopologicalSpace X] {�
     {f : X → ℝ} {c t : ℝ} {x : X} (hsub : {s | f (φ s x) = c}.Subsingleton)
     (ht : f (φ t x) = c) : levelCrossingTime φ f c x = t :=
   hsub (apply_flow_levelCrossingTime ⟨t, ht⟩) ht
+
+/-- **A connecting orbit is on a level between its ends at the crossing time.** If `x` lies in
+the unstable set of `p` and in the stable set of `q`, `f` is continuous along the orbit of `x`
+and at `p` and `q`, and `f q < c < f p`, then the orbit of `x` lies on the level `{f = c}` at the
+time `Flow.levelCrossingTime φ f c x`. -/
+theorem apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet {X : Type*}
+    [TopologicalSpace X] {φ : Flow ℝ X} {f : X → ℝ} {p q x : X} {c : ℝ}
+    (hf : Continuous fun t ↦ f (φ t x)) (hfp : ContinuousAt f p) (hfq : ContinuousAt f q)
+    (hx : x ∈ unstableSet φ p ∩ stableSet φ q) (hc : f q < c ∧ c < f p) :
+    f (φ (levelCrossingTime φ f c x) x) = c :=
+  apply_flow_levelCrossingTime
+    (exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet hf hfp hfq hx hc)
 
 /-- **A point on a level met once has crossing time zero.** If `f x = c` and the orbit of `x`
 under `φ` lies on the level `{f = c}` at no other time, then `Flow.levelCrossingTime φ f c x = 0`.
