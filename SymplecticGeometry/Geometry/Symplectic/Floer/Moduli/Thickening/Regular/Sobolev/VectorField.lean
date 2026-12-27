@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.ContinuousValue
 
 /-!
 # The vector field of an element of the weighted domain
@@ -29,7 +30,7 @@ the value at a point `z` is `sobolevEvalL Φ 𝒜 κ p` of `u` at any point of t
   `sobolevEvalL` of `u` at every point of the normalization over `z`.
 * `Floer.ThickenedTrajectory.sobolevVectorFieldL_apply_cylinderPoint`: the value at
   `cylinderPoint i z` is the weighted value `(Φ i).weightedEvalL κ p z` of the section of `u` on
-  the cylinder `i`, for every `z : ℝ × ℝ`, when `p ≠ ∞`.
+  the cylinder `i`, for every `z : ℝ × ℝ`.
 * `Floer.ThickenedTrajectory.sobolevVectorFieldL_apply_spherePoint`: the value at
   `spherePoint a.prop y` is the value at `y` of the section of `u` on the sphere `a`, read in `E`.
 
@@ -105,7 +106,7 @@ theorem sobolevEvalL_eq_of_mk_eq {u : SobolevProduct F 𝒜 p} (hu : u ∈ sobol
 `sobolevDomain Φ 𝒜 κ p` to the vector field along `x.u` on the punctured domain whose value at `z`
 is `sobolevEvalL Φ 𝒜 κ p` of `u` at a point of the normalization over `z`. That value does not
 depend on the point
-(`sobolevVectorFieldL_apply_eq_sobolevEvalL`); on the cylinder `i`, for `p ≠ ∞`, it is the
+(`sobolevVectorFieldL_apply_eq_sobolevEvalL`); on the cylinder `i` it is the
 weighted value `Φ i z (e^{-κ(s)} ζ_i(z))` of the section of `u` there
 (`sobolevVectorFieldL_apply_cylinderPoint`), and on a sphere the value of the section of `u` there
 (`sobolevVectorFieldL_apply_spherePoint`). -/
@@ -143,8 +144,8 @@ variable {Φ 𝒜 κ p} in
 /-- **The vector field on a cylinder.** The value of the vector field of `u` at the point
 `cylinderPoint i z` of the cylinder `i` is the weighted value `Φ i z (e^{-κ(s)} ζ_i(z))` of the
 section `ζ_i = u.1 i` of `u` on that cylinder, for every `z = (s, t)`, not only for `t ∈ [0, 1)`:
-for `p ≠ ∞` both sides have period `1` in `t`. -/
-theorem sobolevVectorFieldL_apply_cylinderPoint (hp : p ≠ ⊤) (u : sobolevDomain Φ 𝒜 κ p)
+both sides have period `1` in `t`. -/
+theorem sobolevVectorFieldL_apply_cylinderPoint (u : sobolevDomain Φ 𝒜 κ p)
     (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     sobolevVectorFieldL Φ 𝒜 κ p u (x.domain.cylinderPoint i z) =
       (Φ i).weightedEvalL κ p z (u.val.1 i) := by
@@ -157,7 +158,7 @@ theorem sobolevVectorFieldL_apply_cylinderPoint (hp : p ≠ ⊤) (u : sobolevDom
   have hΦ : Function.Periodic (fun t ↦ Φ i (s, t)) 1 := (Φ i).apply_add_one s
   have hζ : Function.Periodic
       (fun t ↦ CylinderSobolev.continuousValue p (u.val.1 i) (s, t)) 1 :=
-    CylinderSobolev.continuousValue_add_one Fact.out hp _ s
+    CylinderSobolev.continuousValue_periodic _ s
   rw [← hΦ.lift_coe, AddCircle.coe_equivIco, hΦ.lift_coe, ← hζ.lift_coe, AddCircle.coe_equivIco,
     hζ.lift_coe]
 
