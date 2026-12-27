@@ -68,7 +68,8 @@ Under the adjunction `φ^* ⊣ φ_*`, the morphism of `orientationSheafPullbackI
 `φ` corresponds to the inverse of the pushforward isomorphism along `φ`
 (`SymplecticGeometry.homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom`). The pullback along
 `ψ` of the unit of `χ^* ⊣ χ_*`, followed by the base change morphism, is the unit of
-`φ^* ⊣ φ_*` followed by the identification `φ^* ψ^* ≅ ψ'^* χ^*`
+`φ^* ⊣ φ_*` followed by the pushforward along `φ` of the identification
+`φ^* ψ^* ≅ ψ'^* χ^*`
 (`pullback_map_pullbackPushforwardAdjunction_unit_app_comp_pullbackPushforwardBaseChange_app` in
 `TopCat.Sheaf`). With these, the square of pushforward isomorphisms is the pushforward along `φ`
 of the square of pullback isomorphisms.
@@ -327,9 +328,7 @@ theorem homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom (hE : finrank ℝ E�
   let : ChartedSpace H₂ M := φ.symm.chartedSpace
   rw [orientationSheafPullbackIsoOfFinrankEq_def, Iso.trans_hom, Iso.trans_inv]
   refine (Adjunction.homEquiv_naturality_right _ _ _).trans ?_
-  -- `erw`: the isomorphism along `φ` is stated for `⇑φ.toContinuousMap`, which is `⇑φ` only by
-  -- unfolding
-  erw [homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k I₂ I₂ φ.toContinuousMap
+  rw [homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k I₂ I₂ φ.toContinuousMap
     φ.isHomeomorph]
   simp
 

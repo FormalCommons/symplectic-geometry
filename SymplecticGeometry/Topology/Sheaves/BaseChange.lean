@@ -45,7 +45,12 @@ The construction and its characterization through the units adapt Tau Ceti's
 `AlgebraicGeometry.Scheme.Modules.unit_comp_pushforward_map_pushforwardBaseChange_app`, from
 sheaves of modules on schemes to sheaves on topological spaces with values in a concrete category
 `A`: the same mate of the identification of composite pushforwards, characterized by the same
-lemma `CategoryTheory.unit_mateEquiv_symm`. The sources below construct the morphism for sheaves
+lemma `CategoryTheory.unit_mateEquiv_symm`. The statement of
+`pullback_map_pullbackPushforwardAdjunction_unit_app_comp_pullbackPushforwardBaseChange_app`,
+which compares the pullback of a unit followed by the base change morphism with a unit followed
+by the pushforward of the identification of composite pullbacks, is adapted from Tau Ceti's
+`AlgebraicGeometry.Scheme.Modules.pullback_map_unit_comp_pushforwardBaseChange_app`; its proof,
+by adjoint transposes, is not Tau Ceti's. The sources below construct the morphism for sheaves
 of modules on schemes, where they also show that it is an isomorphism in the flat case; this file
 gives the morphism for sheaves on spaces, and no such statement.
 
