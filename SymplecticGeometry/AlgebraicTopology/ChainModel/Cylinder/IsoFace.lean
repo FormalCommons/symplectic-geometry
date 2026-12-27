@@ -135,10 +135,10 @@ variable (X) in
 face of `X.cylinder` with the cylinder of `X.face ⊤`, followed by the cylinder of
 `X.faceTopIso`, realized by `faceTopVertexEquiv`, is the isomorphism `faceTopIso` from the face
 of `X.cylinder` at its greatest stratum to `X.cylinder`. -/
+@[reassoc]
 theorem cylinderFaceIntervalIso_top_comp_cylinder_faceTopIso :
     cylinderFaceIntervalIso X ⊤ ≫
-        Iso.cylinder X.faceTopIso X.faceTopVertexEquiv
-          (by rw [coe_faceTopVertexEquiv]; exact X.realizes_faceTopIso) =
+        Iso.cylinder X.faceTopIso X.faceTopVertexEquiv X.realizes_faceTopVertexEquiv =
       X.cylinder.faceTopIso := by
   refine ConcreteCategory.hom_ext _ _ fun p => ?_
   rw [comp_apply, Iso.cylinder_apply, coe_faceTopIso, cylinderFaceIntervalIso_apply_fst_coe,

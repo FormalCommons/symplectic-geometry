@@ -287,12 +287,8 @@ theorem apply_mem_vertices_subcomplex_iff {v : X.triangulation.ι} :
 `f.idxIso s` given by an equivalence of vertices `e` that realizes `f`: the restriction of `e`.
 It realizes the face of `f` at `s` (`realizes_face`). -/
 def faceVertexEquiv :
-    (X.face s).triangulation.ι ≃ (Y.face (Iso.idxIso f s)).triangulation.ι where
-  toFun v := ⟨e v.val, (apply_mem_vertices_subcomplex_iff f e he s).mpr v.property⟩
-  invFun w := ⟨e.symm w.val, (apply_mem_vertices_subcomplex_iff f e he s).mp
-    ((e.apply_symm_apply w.val).symm ▸ w.property)⟩
-  left_inv v := Subtype.ext (e.symm_apply_apply v.val)
-  right_inv w := Subtype.ext (e.apply_symm_apply w.val)
+    (X.face s).triangulation.ι ≃ (Y.face (Iso.idxIso f s)).triangulation.ι :=
+  e.subtypeEquiv fun _ => (apply_mem_vertices_subcomplex_iff f e he s).symm
 
 /-- The bijection `faceVertexEquiv f e he s` sends a vertex `v` to `e v`, as vertices of `X`
 and `Y`. -/
@@ -418,6 +414,13 @@ noncomputable def faceTopVertexEquiv (X : PLCell.{u}) :
 @[simp]
 theorem coe_faceTopVertexEquiv (X : PLCell.{u}) : ⇑X.faceTopVertexEquiv = X.faceVertexEmb ⊤ :=
   (rfl)
+
+/-- The bijection `faceTopVertexEquiv` realizes the isomorphism `faceTopIso` from the face of `X`
+at `⊤` to `X`. -/
+theorem realizes_faceTopVertexEquiv (X : PLCell.{u}) :
+    (X.face ⊤).triangulation.Realizes X.triangulation X.faceTopVertexEquiv X.faceTopIso := by
+  rw [coe_faceTopVertexEquiv]
+  exact X.realizes_faceTopIso
 
 end PLCell
 
