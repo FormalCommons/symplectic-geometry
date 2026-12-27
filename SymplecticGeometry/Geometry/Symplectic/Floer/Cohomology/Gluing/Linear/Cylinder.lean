@@ -296,6 +296,61 @@ private theorem conleyZehnderIndex_shiftedLimitLoopAtBot {δ : ℝ} (hδ : 0 ≤
   · rw [dysonSeriesLeftPath_apply, hshift, neg_neg]
   · rw [dysonSeriesLeftPath_apply, zero_smul]
     simp only [sub_zero]
+/-- **The index of the weighted cylinder operator.** Let `Φ i` be frames along the cylinders of a
+thickened Floer trajectory and `κ` an admissible weight. Let `ā` be a capped solution whose
+solution, with its vertex, is the orbit `x.orbit i.castSucc` of the end `-∞` of the cylinder `i`,
+and `b̄` one whose solution is the orbit `x.orbit i.succ` of the end `+∞` and whose capping is
+that of `ā` followed by the class `x.cylinderClass i` of the cylinder. Then for `2 ≤ r < ∞` the
+weighted operator of the cylinder `i` on `W1p F r`, the operator of the field
+`(Φ i).frameCoeff - κ' • fst`, has index `gr ā - gr b̄`. -/
+theorem index_jetOperator_frameCoeff {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ}
+    (hκ : IsAdmissibleWeight Φ κ δ) (i : Fin (x.domain.length + 1)) {r : ℝ≥0∞} [Fact (1 ≤ r)]
+    (hr : 2 ≤ r) (hrt : r ≠ ∞) {a b : Σ v : Fin (n + 1), LoopCappedOrbit R (σ.vertexH v) c}
+    (ha : sigmaSolution σ a = x.orbit i.castSucc) (hb : sigmaSolution σ b = x.orbit i.succ)
+    (hab : b.2.snd = a.2.snd.trans ((x.cylinderClass i).cast
+      (x.loop_eq_periodicSolutionLoop ha) (x.loop_eq_periodicSolutionLoop hb))) :
+    ((Φ i).weightedOperatorL κ r).index =
+      LoopCappedOrbit.grading (σ.contMDiff_hamiltonianVectorField_neg_vertexH a.1) hω
+          (σ.contMDiff_vertexH a.1) a.2 -
+        LoopCappedOrbit.grading (σ.contMDiff_hamiltonianVectorField_neg_vertexH b.1) hω
+          (σ.contMDiff_vertexH b.1) b.2 := by
+  have := (Φ i).finiteDimensional_complex
+  -- The index on `W1p F r` is the index on `H1 F`.
+  have h2 : ((Φ i).weightedOperatorL κ r).index = ((Φ i).weightedOperatorL κ 2).index := by
+    rcases hr.eq_or_lt with rfl | hr
+    · rfl
+    · exact hκ.index_weightedOperatorL_eq hr hrt
+  rw [h2]
+  have hδ : δ ∈ Icc 0 δ := ⟨hκ.pos.le, le_rfl⟩
+  have hκc : Continuous (deriv κ) := hκ.contDiff.continuous_deriv (by simp)
+  obtain ⟨R₀, hR₀⟩ := hκ.exists_deriv_eq
+  -- On `H1 F`, the weighted field is that of a path of loops between the shifted limit loops.
+  have hidx := Floer.index_jetOperator_comp_subtypeL_eq_conleyZehnderIndex_sub
+    ((Φ i).continuous_weightedLoop hκc)
+    ((Φ i).tendsto_weightedLoop_atBot hκc (eventually_atBot.2 ⟨-R₀, fun s hs ↦ (hR₀ s).1 hs⟩))
+    ((Φ i).tendsto_weightedLoop_atTop hκc (eventually_atTop.2 ⟨R₀, fun s hs ↦ (hR₀ s).2 hs⟩))
+    ((Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ)
+    ((Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ)
+    (Module.End.hasEigenvalue_iff.not.2 (not_not.2
+      (hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot i δ hδ).eigenspace_one_eq_bot))
+    (Module.End.hasEigenvalue_iff.not.2 (not_not.2
+      (hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i δ hδ).eigenspace_one_eq_bot))
+    (M := (Φ i).weightedCoeff κ)
+    (Eventually.of_forall fun z v ↦ (Φ i).weightedCoeff_apply_eq_weightedLoop hκc z v)
+    (dysonSeriesLeftPath (AddCircle.continuous_comp_coe ((Φ i).shiftedLimitLoopAtBot δ)))
+    (dysonSeriesLeftPath (AddCircle.continuous_comp_coe ((Φ i).shiftedLimitLoopAtTop δ)))
+    (imInnerSymplecticForm_dysonSeriesLeftPath ((Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ))
+    (imInnerSymplecticForm_dysonSeriesLeftPath ((Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ))
+    (dysonSeriesLeftPath_apply _) (dysonSeriesLeftPath_apply _)
+  -- The shifts can be taken off the limit loops, and `Frame.lean` gives the difference.
+  rw [(Φ i).conleyZehnderIndex_shiftedLimitLoopAtBot hκ.pos.le
+      (hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot i),
+    (Φ i).conleyZehnderIndex_shiftedLimitLoopAtTop hκ.pos.le
+      (hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i),
+    (Φ i).conleyZehnderIndex_limitLoop_sub _ _ (dysonSeriesLeftPath_apply _) _ _
+      (dysonSeriesLeftPath_apply _) ha hb hab] at hidx
+  rw [weightedOperatorL_def]
+  exact_mod_cast hidx
 
 end CylinderFrame
 
