@@ -112,19 +112,19 @@ theorem tendstoUniformlyOn_compl_bubblingZ (L : SphereBubbleTreeLimit e δ η x 
     rcases hp' with ⟨c, hc, rfl⟩ | ⟨w, hw, rfl⟩
     · have hψc : ψa (equivRealProdCLM c) = c := by
         simp only [ψa, ContinuousLinearEquiv.symm_apply_apply]
-      have hc' : ‖equivRealProdCLM.symm (equivRealProdCLM c)‖ ≤ L.r := by
-        rwa [ContinuousLinearEquiv.symm_apply_apply, ← mem_closedBall_zero_iff]
-      refine Or.inl ⟨equivRealProdCLM c, ⟨mem_ball_zero_iff.2 (hc'.trans_lt L.r_lt_two),
+      rw [mem_closedBall_zero_iff] at hc
+      refine Or.inl ⟨equivRealProdCLM c, ⟨mem_ball_zero_iff.2 <| by
+          simpa only [ContinuousLinearEquiv.symm_apply_apply] using hc.trans_lt L.r_lt_two,
         fun hZ ↦ hp (Or.inl (mem_biUnion
-          ((ChartBubbleTreeLimit.mem_bubblingZ_iff_of_norm_le hc').2 hZ)
+          ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hc).2 hZ)
           ⟨_, mem_ball_self hρ, hψc⟩))⟩, hψc⟩
     · have hψw : ψi (equivRealProdCLM w) = invChart.symm w := by
         simp only [ψi, ContinuousLinearEquiv.symm_apply_apply]
-      have hw' : ‖equivRealProdCLM.symm (equivRealProdCLM w)‖ ≤ L.r⁻¹ := by
-        rwa [ContinuousLinearEquiv.symm_apply_apply, ← mem_closedBall_zero_iff]
-      refine Or.inr ⟨equivRealProdCLM w, ⟨mem_ball_zero_iff.2 (hw'.trans_lt hr'),
+      rw [mem_closedBall_zero_iff] at hw
+      refine Or.inr ⟨equivRealProdCLM w, ⟨mem_ball_zero_iff.2 <| by
+          simpa only [ContinuousLinearEquiv.symm_apply_apply] using hw.trans_lt hr',
         fun hZ ↦ hp (Or.inr (mem_biUnion
-          ((ChartBubbleTreeLimit.mem_bubblingZ_iff_of_norm_le hw').2 hZ)
+          ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hw).2 hZ)
           ⟨_, mem_ball_self hρ, hψw⟩))⟩, hψw⟩
   · refine IsOpen.isClosed_compl ?_ |>.isCompact
     exact (isOpen_biUnion fun z _ ↦ hψa.isOpenMap _ isOpen_ball).union

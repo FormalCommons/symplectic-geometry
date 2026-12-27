@@ -27,8 +27,9 @@ with `c'` on the disc and `c` on its image under the inversion in the circle
 minus the spherical class of the doubled disc of `f` and `f'`
 (`SymplecticGeometry.cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc`).
 
-**Proof.** Extend `c` and `c'` to maps `F F' : ℂ → X` by projecting `ℂ` onto the closed square;
-they agree off the disc. Let `v` be the doubled disc of `F` and `F'`, and let
+**Proof.** Extend `c` and `c'` to maps `F F' : ℂ → X` through the clamp of `ℂ` onto the closed
+square (`SymplecticGeometry.projUnitSquare`); they agree off the disc. Let `v` be the doubled
+disc of `F` and `F'`, and let
 `ι : ℂ → OnePoint ℂ` be the inversion in the circle on the disc, sending `z` to `∞`, and the
 identity off it; on the disc it is the inversion of the Riemann sphere in that circle
 (`SymplecticGeometry.onePointInversion`), so it is continuous. Off the open disc, push the point
@@ -78,52 +79,16 @@ variable {X : Type} [TopologicalSpace X]
 
 /-! ### Extending a square to `ℂ` -/
 
-/-- The projection of `ℂ` onto the closed unit square, read as a point of `I²`: real and
-imaginary parts clamped to `[0, 1]`. -/
-private def squareProj (p : ℂ) : I^(Fin 2) :=
-  fun i ↦ projIcc 0 1 zero_le_one (if i = 0 then p.re else p.im)
-
-private theorem continuous_squareProj : Continuous squareProj := by
-  refine continuous_pi fun i ↦ continuous_projIcc.comp ?_
-  by_cases hi : i = 0 <;> simp only [hi, ↓reduceIte] <;> fun_prop
-
-private theorem squareProj_complexUnitSquare (v : I^(Fin 2)) :
-    squareProj (complexUnitSquare v) = v := by
-  funext i
-  rw [squareProj, complexUnitSquare_apply]
-  fin_cases i <;> simp
-
-/-- The projection is the identity on the open unit square. -/
-private theorem complexUnitSquare_squareProj {p : ℂ} (hp : p ∈ openSquare) :
-    complexUnitSquare (squareProj p) = p := by
-  rw [mem_openSquare_iff] at hp
-  rw [complexUnitSquare_apply]
-  apply Complex.ext <;>
-    simp [squareProj, projIcc_of_mem _ ⟨hp.1.1.le, hp.1.2.le⟩,
-      projIcc_of_mem _ ⟨hp.2.1.le, hp.2.2.le⟩]
-
-/-- Off the open unit square, the projection lands on the boundary of `I²`. -/
-private theorem squareProj_mem_boundary {p : ℂ} (hp : p ∉ openSquare) :
-    squareProj p ∈ Cube.boundary (Fin 2) := by
-  rw [mem_openSquare_iff] at hp
-  have key : ∀ x : ℝ, ¬(0 < x ∧ x < 1) →
-      projIcc (0 : ℝ) 1 zero_le_one x = 0 ∨ projIcc (0 : ℝ) 1 zero_le_one x = 1 := fun x hx ↦ by
-    rcases le_or_gt x 0 with h | h
-    · exact Or.inl (projIcc_of_le_left _ h)
-    · exact Or.inr (projIcc_of_right_le _ (not_lt.1 fun h' ↦ hx ⟨h, h'⟩))
-  by_cases hre : 0 < p.re ∧ p.re < 1
-  · exact ⟨1, by simpa [squareProj] using key _ fun h ↦ hp ⟨hre, h⟩⟩
-  · exact ⟨0, by simpa [squareProj] using key _ hre⟩
-
 /-- A point of the square `(s, t) ↦ s + t i` at the projection of `p` lies off a closed set of
 the open square whenever `p` does. -/
-private theorem complexUnitSquare_squareProj_notMem {D : Set ℂ} (hD : D ⊆ openSquare) {p : ℂ}
-    (hp : p ∉ D) : complexUnitSquare (squareProj p) ∉ D := by
+private theorem complexUnitSquare_projUnitSquare_notMem {D : Set ℂ} (hD : D ⊆ openSquare) {p : ℂ}
+    (hp : p ∉ D) : complexUnitSquare (projUnitSquare p) ∉ D := by
   by_cases hpo : p ∈ openSquare
-  · rwa [complexUnitSquare_squareProj hpo]
+  · rwa [complexUnitSquare_projUnitSquare_of_mem_openSquare hpo]
   · intro h
-    obtain ⟨q, hq⟩ : ∃ q, q ∈ openSquare ∧ complexUnitSquare (squareProj p) = q := ⟨_, hD h, rfl⟩
-    exact complexUnitSquare_ne_of_mem_boundary hq.1 (squareProj_mem_boundary hpo) hq.2
+    obtain ⟨q, hq⟩ : ∃ q, q ∈ openSquare ∧ complexUnitSquare (projUnitSquare p) = q :=
+      ⟨_, hD h, rfl⟩
+    exact complexUnitSquare_ne_of_mem_boundary hq.1 (projUnitSquare_mem_boundary hpo) hq.2
 
 /-! ### The deformation and the inversion of the disc -/
 
@@ -239,22 +204,22 @@ private theorem cubePairHomologyClass_eq_neg_aux {c c' : SingularCube X 2} {z : 
     (hr : 0 < r) (hD : closedBall z r ⊆ openSquare)
     (h : ∀ v, complexUnitSquare v ∉ closedBall z r → c v = c' v)
     (hb : EqOn c c' (Cube.boundary (Fin 2)))
-    (hFF' : EqOn (c ∘ squareProj) (c' ∘ squareProj) (sphere z r)) :
+    (hFF' : EqOn (c ∘ projUnitSquare) (c' ∘ projUnitSquare) (sphere z r)) :
     cubePairHomologyClass c c' hb =
-      -(sphericalClass (doubledDisc z hr (c ∘ squareProj) (c' ∘ squareProj)
-        (c.continuous.comp continuous_squareProj).continuousOn
-        (c'.continuous.comp continuous_squareProj).continuousOn hFF') : _) := by
-  set F : ℂ → X := c ∘ squareProj
-  set F' : ℂ → X := c' ∘ squareProj
-  have hF : Continuous F := c.continuous.comp continuous_squareProj
-  have hF' : Continuous F' := c'.continuous.comp continuous_squareProj
+      -(sphericalClass (doubledDisc z hr (c ∘ projUnitSquare) (c' ∘ projUnitSquare)
+        (c.continuous.comp continuous_projUnitSquare).continuousOn
+        (c'.continuous.comp continuous_projUnitSquare).continuousOn hFF') : _) := by
+  set F : ℂ → X := c ∘ projUnitSquare
+  set F' : ℂ → X := c' ∘ projUnitSquare
+  have hF : Continuous F := c.continuous.comp continuous_projUnitSquare
+  have hF' : Continuous F' := c'.continuous.comp continuous_projUnitSquare
   set v := doubledDisc z hr F F' hF.continuousOn hF'.continuousOn hFF'
   set sq : C(I^(Fin 2), ℂ) := complexUnitSquare
-  have hsq : ∀ w, F (sq w) = c w := fun w ↦ congrArg c (squareProj_complexUnitSquare w)
-  have hsq' : ∀ w, F' (sq w) = c' w := fun w ↦ congrArg c' (squareProj_complexUnitSquare w)
+  have hsq : ∀ w, F (sq w) = c w := fun w ↦ congrArg c (projUnitSquare_complexUnitSquare w)
+  have hsq' : ∀ w, F' (sq w) = c' w := fun w ↦ congrArg c' (projUnitSquare_complexUnitSquare w)
   -- `F` and `F'` agree off the closed disc, which the boundary of the square stays off.
   have hoff : ∀ p, r < dist p z → F p = F' p := fun p hp ↦
-    h _ (complexUnitSquare_squareProj_notMem hD (fun h' ↦ (mem_closedBall.1 h').not_gt hp))
+    h _ (complexUnitSquare_projUnitSquare_notMem hD (fun h' ↦ (mem_closedBall.1 h').not_gt hp))
   have hbd : ∀ w ∈ Cube.boundary (Fin 2), r < dist (sq w) z := fun w hw ↦
     not_le.1 fun h' ↦ complexUnitSquare_ne_of_mem_boundary
       (mem_of_subset_of_mem hD (mem_closedBall.2 h')) hw rfl
@@ -311,13 +276,13 @@ theorem cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc {c c' : Singular
     cubePairHomologyClass c c' (fun w hw ↦ h w fun h' ↦
         complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem hD h') hw rfl) =
       -(sphericalClass (doubledDisc z hr f f' hf hf' hff') : _) := by
-  have hE : ∀ p ∈ closedBall z r, complexUnitSquare (squareProj p) = p := fun p hp ↦
-    complexUnitSquare_squareProj (mem_of_subset_of_mem hD hp)
-  have hFf : EqOn (c ∘ squareProj) f (closedBall z r) := fun p hp ↦ by
-    simpa [hE p hp] using hc (squareProj p) (by rwa [hE p hp])
-  have hF'f' : EqOn (c' ∘ squareProj) f' (closedBall z r) := fun p hp ↦ by
-    simpa [hE p hp] using hc' (squareProj p) (by rwa [hE p hp])
-  have hFF' : EqOn (c ∘ squareProj) (c' ∘ squareProj) (sphere z r) := fun p hp ↦
+  have hE : ∀ p ∈ closedBall z r, complexUnitSquare (projUnitSquare p) = p := fun p hp ↦
+    complexUnitSquare_projUnitSquare_of_mem_openSquare (mem_of_subset_of_mem hD hp)
+  have hFf : EqOn (c ∘ projUnitSquare) f (closedBall z r) := fun p hp ↦ by
+    simpa [hE p hp] using hc (projUnitSquare p) (by rwa [hE p hp])
+  have hF'f' : EqOn (c' ∘ projUnitSquare) f' (closedBall z r) := fun p hp ↦ by
+    simpa [hE p hp] using hc' (projUnitSquare p) (by rwa [hE p hp])
+  have hFF' : EqOn (c ∘ projUnitSquare) (c' ∘ projUnitSquare) (sphere z r) := fun p hp ↦
     (hFf (sphere_subset_closedBall hp)).trans
       ((hff' hp).trans (hF'f' (sphere_subset_closedBall hp)).symm)
   refine (cubePairHomologyClass_eq_neg_aux hr hD h _ hFF').trans ?_
