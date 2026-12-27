@@ -76,6 +76,13 @@ theorem asymptoticLoopMap_of_mem_Ioo {r : unitInterval} (hr : (r : ℝ) ∈ Ioo 
     asymptoticLoopMap φ ψ₀ ψ₁ (r, t) = φ (Real.log (r / (1 - r)), t) := by
   simp [asymptoticLoopMap_def, hr.1.ne', hr.2.ne]
 
+/-- A map `g` applied to the map of the square of `φ`, `ψ₀` and `ψ₁` is the map of the square of
+their composites with `g`. -/
+theorem apply_asymptoticLoopMap {Z : Type*} (g : Y → Z) (q : unitInterval × unitInterval) :
+    g (asymptoticLoopMap φ ψ₀ ψ₁ q) = asymptoticLoopMap (g ∘ φ) (g ∘ ψ₀) (g ∘ ψ₁) q := by
+  simp only [asymptoticLoopMap_def]
+  split_ifs <;> rfl
+
 /-- **The free homotopy traced by a cylinder is its map of the square.** The free homotopy of loops
 `TauCeti.asymptoticLoopHomotopy` traced by a cylinder `w` with asymptotic loops `γ₀` and `γ₁`
 is `SymplecticGeometry.asymptoticLoopMap w γ₀ γ₁` at every point of the square. -/

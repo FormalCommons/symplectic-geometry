@@ -371,17 +371,12 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
       · have h := (hSB z).2.2.2
         rw [OnePoint.invChart_symm_of_ne_zero (hB0 z)] at h
         simpa only [w, S, pt, Sum.elim_inr, ContinuousLinearEquiv.symm_apply_apply] using h
-  · intro a ha hu
-    induction a using BubbleLevelTree.graft_induction with
-    | inl a => exact absurd (by simp [T]) ha
-    | inr k j =>
-      refine le_trans ?_
-        (BubbleLevelTree.natCard_parent_eq_some_le_natCard_graft_inr _ _ _ _ _ _ k j)
-      rcases k with z | z
-      · exact ((SA z).isStable_sphere (hSA z).2.1).two_le_natCard j
-          (by simpa [u, w] using hu)
-      · exact ((SB z).isStable_sphere (hSB z).2.1).two_le_natCard j
-          (by simpa [u, w] using hu)
+  · -- The only level of `single 0` grafts to the root of `T`, which the claim leaves out.
+    refine fun a ha hu ↦ BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq a
+      (fun _ hi _ ↦ absurd (hi ▸ by simp [T]) ha) (fun k ↦ ?_) hu
+    rcases k with z | z
+    · exact (BubbleLevelTree.isStable_recenter_iff _).2 ((SA z).isStable_sphere (hSA z).2.1)
+    · exact (BubbleLevelTree.isStable_recenter_iff _).2 ((SB z).isStable_sphere (hSB z).2.1)
   · rw [totalEnergy_def, BubbleLevelTree.sum_graftSphere, Fintype.sum_sum_type,
       ← L.affine.sum_bubblingZ_m, ← L.atInfty.sum_bubblingZ_m, ← Finset.sum_coe_sort A,
       ← Finset.sum_coe_sort B]
