@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Disc
 public import SymplecticGeometry.Topology.Homotopy.AsymptoticCylinderClass
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Reparam
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
+import TauCeti.Algebra.Order.ToIntervalMod
 
 /-!
 # Changing a cylinder with asymptotic ends on discs
@@ -36,7 +37,7 @@ Rotating the loop parameter by `c` keeps the class of the two middle parts
 (`ContinuousMap.Homotopy.cylinderHomologyClass_compContinuousMap_addRight`); afterwards their
 squares are `(s, t) ↦ w (-R + 2R s, c + t)`, that is `w` read through the rectangle
 `(s, t) ↦ (-R + c i) + 2R s + t i` of `ℂ`, which keeps the discs round. The identity is then
-`SymplecticGeometry.cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle`.
+`SymplecticGeometry.pairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle`.
 
 The sign is that of
 `SymplecticGeometry.CylinderClass.coe_mk_vsub_mk_eq_sum_sphericalClass_doubledDisc`:
@@ -146,12 +147,12 @@ private theorem cylinderHomologyClass_cylinderSegmentHomotopy_eq_sum_sphericalCl
       Ioo (⟨a, c⟩ : ℂ).re ((⟨a, c⟩ : ℂ).re + (b - a)) ×ℂ
         Ioo (⟨a, c⟩ : ℂ).im ((⟨a, c⟩ : ℂ).im + 1) := by
     simpa only [add_sub_cancel] using hD
-  rw [ContinuousMap.Homotopy.cylinderHomologyClass_eq_cubePairHomologyClass fun v hv ↦ by
+  rw [ContinuousMap.Homotopy.cylinderHomologyClass_eq_pairHomologyClass fun v hv ↦ by
     simp only [ContinuousMap.Homotopy.cylinderSquare_apply,
       ContinuousMap.Homotopy.compContinuousMap_apply, ContinuousMap.Homotopy.cast_apply,
       cylinderSegmentHomotopy_apply_addRight hper, cylinderSegmentHomotopy_apply_addRight hper']
     exact h _ (hIm v) fun i hp ↦ complexRectangle_ne_of_mem_boundary _ hL (hD' i hp) hv rfl]
-  exact cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle hL hr hD' hdisj
+  exact pairHomologyClass_eq_sum_sphericalClass_doubledDisc_complexRectangle hL hr hD' hdisj
     (fun v hv ↦ by
       simpa only [ContinuousMap.Homotopy.cylinderSquare_apply,
         ContinuousMap.Homotopy.compContinuousMap_apply, ContinuousMap.Homotopy.cast_apply,
@@ -212,16 +213,12 @@ theorem coe_ofAsymptotic_vsub_ofAsymptotic_eq_sum_sphericalClass_doubledDisc {w'
   -- Off the strip `-R < s < R`, the two cylinders agree.
   have hout : ∀ q : ℝ × ℝ, q.1 ≤ -R ∨ R ≤ q.1 → w q = w' q := by
     rintro ⟨s, t⟩ hq
-    -- Move the point into the period strip `c ≤ im ≤ c + 1` of the discs.
-    have e : w (s, t - toIcoDiv one_pos c t • 1) = w (s, t) :=
-      Function.Periodic.sub_zsmul_eq (f := fun t ↦ w (s, t)) (hper s) _
-    have e' : w' (s, t - toIcoDiv one_pos c t • 1) = w' (s, t) :=
-      Function.Periodic.sub_zsmul_eq (f := fun t ↦ w' (s, t)) (hper' s) _
-    rw [← e, ← e', self_sub_toIcoDiv_zsmul]
-    simpa using h ⟨s, toIcoMod one_pos c t⟩ (Ico_subset_Icc_self (toIcoMod_mem_Ico _ _ _))
-      fun i hp ↦ by
-        have := abs_lt.1 (hR i _ hp)
-        rcases hq with hq | hq <;> simp only at this hq <;> linarith
+    -- Both maps are `1`-periodic in `t`, so it is enough that they agree for `t ∈ [c, c + 1)`.
+    refine congrFun (Function.Periodic.eq_of_eqOn_Ico (f := fun t ↦ w (s, t))
+      (g := fun t ↦ w' (s, t)) (hper s) (hper' s) one_pos c fun t ht ↦ ?_) t
+    simpa using h ⟨s, t⟩ (Ico_subset_Icc_self ht) fun i hp ↦ by
+      have := abs_lt.1 (hR i _ hp)
+      rcases hq with hq | hq <;> simp only at this hq <;> linarith
   -- Cut both cylinders at `-R` and at `R`.
   have hwR : Continuous fun q : ℝ × ℝ ↦ w (max q.1 (-R), q.2) := by fun_prop
   have hwR' : Continuous fun q : ℝ × ℝ ↦ w' (max q.1 (-R), q.2) := by fun_prop
