@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Matrix
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Classes
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
 # The necks of a partly smoothed tree of spheres
@@ -24,7 +26,20 @@ gluing parameters: `0 < r f` and `‖t f‖ < r f ^ 2`; the closed disc of radiu
 flag point of `f` misses every other special point of its component; and on one component the
 closed discs of two different nodes are disjoint. The condition `‖t f‖ < r f ^ 2` makes the
 Möbius map `z ↦ a + t f / (z - b)` of the plumbing matrix send the complement of the open disc of
-radius `r f` around `b` into the open disc of radius `r f` around `a`.
+radius `r f` around `b` into the open disc of radius `r f` around `a`
+(`TreeCurve.NeckDiscs.exists_plumbingMatrix_mulVec_eq_smul`).
+
+Along the path in the tree from the source of a branch `e` to the target of a branch `e'`, with
+`e` its first branch and `e'` its last, the transition matrix of the plumbing matrices then sends
+each point outside the open disc around the flag point of the reverse of `e'` into the open disc
+around the flag point of `e` (`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_eq_smul`). The
+proof goes by induction along the path, splitting off its first branch
+(`TreeCurve.transitionMatrix_eq_mul_of_crosses`): on each intermediate component the open disc at
+the node by which the path arrives misses the closed disc at the node by which it leaves. This
+needs no gluing parameter to be nonzero, since a vanishing one sends everything to `a`. In
+particular every special point of the target of `e'` other than that flag point lands in the open
+disc around the flag point of `e`
+(`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_eq_smul_of_specialPoint`).
 
 For positions that are pairwise distinct on each component, one radius smaller than a third of
 the distances between the special points of each component fits all gluing parameters near `0`
@@ -47,6 +62,10 @@ gluing parameters vanish: this is the general step
 
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_eventually_neckDiscs`: for positions distinct
   on each component, some radii fit all gluing parameters near `0`.
+* `TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_eq_smul`,
+  `TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_eq_smul_of_specialPoint`:
+  along a path in the tree, the transition matrix sends the points beyond the last neck, among
+  them the special points there, into the disc at the first neck.
 * `TreeCurve.det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq`:
   the transition matrix between two components of one class is invertible.
 
@@ -107,6 +126,106 @@ theorem lt_norm_sub (h : C.NeckDiscs x t r) {e : C.Flag × Bool} {q : C.Flag × 
 theorem norm_div_lt (h : C.NeckDiscs x t r) (f : C.Flag) : ‖t f‖ / r f < r f := by
   rw [div_lt_iff₀ (h.pos f), ← sq]
   exact h.norm_lt_sq f
+
+open scoped Matrix in
+/-- **The neck of one node.** The plumbing matrix of a branch `e` sends `![z, 1]`, for `z` at
+distance at least `r e.1` from the position of the flag point of the reverse of `e`, to a
+nonzero multiple of `![y, 1]` with `y` in the open disc of radius `r e.1` around the position of
+the flag point of `e`. -/
+theorem exists_plumbingMatrix_mulVec_eq_smul (h : C.NeckDiscs x t r) (e : (serreGraph C.data).E)
+    {z : ℂ} (hz : r e.1 ≤ ‖z - x (.inl ((serreGraph C.data).rev e))‖) :
+    ∃ c : ℂ, c ≠ 0 ∧ ∃ y : ℂ,
+      C.plumbingMatrix x t e *ᵥ ![z, 1] = c • ![y, 1] ∧ ‖y - x (.inl e)‖ < r e.1 := by
+  have hpos := (h.pos e.1).trans_le hz
+  have hzb := norm_pos_iff.1 hpos
+  refine ⟨_, hzb, _, C.plumbingMatrix_mulVec_eq_smul x t e (sub_ne_zero.1 hzb), ?_⟩
+  rw [add_sub_cancel_left, norm_div]
+  exact (div_le_div_of_nonneg_left (norm_nonneg _) (h.pos e.1) hz).trans_lt (h.norm_div_lt e.1)
+
+open scoped Matrix in
+/-- **The necks along a path.** Let `e` be the first branch and `e'` the last branch of the path
+in the tree from the source of `e` to the target of `e'`. The transition matrix of the plumbing
+matrices along this path sends `![z, 1]`, for `z` at distance at least `r e'.1` from the position
+of the flag point of the reverse of `e'`, to a nonzero multiple of `![y, 1]` with `y` in the open
+disc of radius `r e.1` around the position of the flag point of `e`. -/
+theorem exists_transitionMatrix_mulVec_eq_smul (h : C.NeckDiscs x t r)
+    {e e' : (serreGraph C.data).E}
+    (he : (serreGraph C.data).Crosses ((serreGraph C.data).src e) ((serreGraph C.data).tgt e') e)
+    (he' : (serreGraph C.data).Crosses ((serreGraph C.data).src e) ((serreGraph C.data).tgt e')
+      e')
+    {z : ℂ} (hz : r e'.1 ≤ ‖z - x (.inl ((serreGraph C.data).rev e'))‖) :
+    ∃ c : ℂ, c ≠ 0 ∧ ∃ y : ℂ, C.transitionMatrix (C.plumbingMatrix x t)
+        ((serreGraph C.data).src e) ((serreGraph C.data).tgt e') *ᵥ ![z, 1] = c • ![y, 1] ∧
+      ‖y - x (.inl e)‖ < r e.1 := by
+  induction hn : (serreGraph C.data).dist ((serreGraph C.data).src e) ((serreGraph C.data).tgt e')
+    using Nat.strong_induction_on generalizing e with
+  | _ n ih =>
+  rw [C.transitionMatrix_eq_mul_of_crosses _ he]
+  by_cases hw : (serreGraph C.data).tgt e = (serreGraph C.data).tgt e'
+  · -- The path is the branch `e` alone, so `e' = e`.
+    obtain rfl : e' = e := (C.isTree.isAcyclic.crosses_src_tgt_iff e).1 (hw ▸ he')
+    rw [C.transitionMatrix_self _ ((serreGraph C.data).tgt e'), Matrix.mul_one]
+    exact h.exists_plumbingMatrix_mulVec_eq_smul e' hz
+  obtain ⟨e₁, hs₁, he₁⟩ := exists_crosses_of_ne hw
+  -- The rest of the path, from the target of `e`, still ends with `e'`.
+  have he'₁ : (serreGraph C.data).Crosses ((serreGraph C.data).src e₁)
+      ((serreGraph C.data).tgt e') e' := by
+    rw [hs₁]
+    refine (C.isTree.isAcyclic.crosses_or_crosses he'
+      he.isBetween_tgt.nonempty_path_left).resolve_left fun h' ↦ hw ?_
+    rw [(C.isTree.isAcyclic.crosses_src_tgt_iff e).1 h']
+  have hdist : (serreGraph C.data).dist ((serreGraph C.data).src e₁)
+      ((serreGraph C.data).tgt e') < n := by
+    rw [hs₁, ← hn, he.dist_src_eq]
+    lia
+  obtain ⟨c, hc, y, hy, hyr⟩ := ih _ hdist (e := e₁) (by rwa [hs₁]) he'₁ rfl
+  rw [hs₁] at hy
+  -- The branch `e₁` that follows `e` lies over another node, so its open disc misses the closed
+  -- disc around the flag point of the reverse of `e`, on the same component.
+  have hne : e₁.1 ≠ ((serreGraph C.data).rev e).1 := by
+    rw [serreGraph_rev_fst]
+    intro hf
+    rcases serreGraph_eq_or_eq_rev_of_fst_eq hf with rfl | rfl
+    · exact C.isTree.isAcyclic.src_ne_tgt e₁ hs₁
+    · exact he.not_crosses_rev (he.isBetween_tgt.crosses_of_crosses_right he₁)
+  have hsrc : (C.marking.specialPoint (.inl e₁)).1 =
+      (C.marking.specialPoint (.inl ((serreGraph C.data).rev e))).1 :=
+    by rw [Marking.fst_specialPoint_inl, Marking.fst_specialPoint_inl, SerreGraph.src_rev, hs₁]
+  have hyz : r e.1 ≤ ‖y - x (.inl ((serreGraph C.data).rev e))‖ := by
+    have hmem : y ∈ closedBall (x (.inl e₁)) (r e₁.1) := by
+      rw [mem_closedBall, dist_eq_norm]
+      exact hyr.le
+    have := Set.disjoint_left.1 (h.disjoint_closedBall _ _ hne hsrc) hmem
+    rw [mem_closedBall, dist_eq_norm, not_le, serreGraph_rev_fst] at this
+    exact this.le
+  obtain ⟨d, hd, y', hy', hy'r⟩ := h.exists_plumbingMatrix_mulVec_eq_smul e hyz
+  refine ⟨c * d, mul_ne_zero hc hd, y', ?_, hy'r⟩
+  rw [← Matrix.mulVec_mulVec, hy, Matrix.mulVec_smul, hy', smul_smul]
+
+open scoped Matrix in
+/-- **The special points beyond a path of necks.** Let `e` be the first branch and `e'` the last
+branch of the path in the tree from the source of `e` to the target of `e'`. The transition
+matrix of the plumbing matrices along this path sends `![x p, 1]`, for every special point `p` of
+the target of `e'` other than the flag point of the reverse of `e'`, to a nonzero multiple of
+`![y, 1]` with `y` in the open disc of radius `r e.1` around the position of the flag point of
+`e`. -/
+theorem exists_transitionMatrix_mulVec_eq_smul_of_specialPoint (h : C.NeckDiscs x t r)
+    {e e' : (serreGraph C.data).E}
+    (he : (serreGraph C.data).Crosses ((serreGraph C.data).src e) ((serreGraph C.data).tgt e') e)
+    (he' : (serreGraph C.data).Crosses ((serreGraph C.data).src e) ((serreGraph C.data).tgt e')
+      e')
+    {p : C.Flag × Bool ⊕ L} (hp : (C.marking.specialPoint p).1 = (serreGraph C.data).tgt e')
+    (hpe : p ≠ .inl ((serreGraph C.data).rev e')) :
+    ∃ c : ℂ, c ≠ 0 ∧ ∃ y : ℂ, C.transitionMatrix (C.plumbingMatrix x t)
+        ((serreGraph C.data).src e) ((serreGraph C.data).tgt e') *ᵥ ![x p, 1] = c • ![y, 1] ∧
+      ‖y - x (.inl e)‖ < r e.1 := by
+  refine h.exists_transitionMatrix_mulVec_eq_smul he he' ?_
+  have hq : (C.marking.specialPoint p).1 =
+      (C.marking.specialPoint (.inl ((serreGraph C.data).rev e'))).1 := by
+    rw [Marking.fst_specialPoint_inl, SerreGraph.src_rev, hp]
+  have := h.lt_norm_sub hq hpe
+  rw [serreGraph_rev_fst] at this
+  exact this.le
 
 end NeckDiscs
 
