@@ -32,13 +32,10 @@ MF-set `SymplecticGeometry.MFSet.triangulationCylinder` of the standard triangul
 in each dimension `n`, an index of `Y` whose cell is identified with the cylinder on the standard
 `n`-simplex, with faces given by `f`, `g` and the cylinders of lower dimension. These are the
 cylinders of Pardon's proof of his Lemma 8.7.7. Pardon builds them by induction on `n`; here they
-come from `SymplecticGeometry.MFSet.IsSaturated.exists_comp_eq_of_injective`, which does that
-induction for every extension along a morphism injective on indices. It is applied to the morphism
-from the coproduct of the two ends that is `triangulationCylinderι₀` on the first and
-`triangulationCylinderι₁` on the second (`SymplecticGeometry.MFSet.sigmaDesc`,
-`SymplecticGeometry.MFSet.sigmaDesc_triangulationCylinderEndsι_injective`), using that the cells of
-this cylinder MF-set are collared
-(`SymplecticGeometry.MFSet.hasCollaredCells_triangulationCylinder`).
+are the case of the standard triangulation of
+`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_hom`, which extends along the
+inclusion of the two ends of the cylinder MF-set of any ordered triangulation of an MF-set with
+collared cells, such as `MFSet.simplicial`.
 
 ## Main results
 
@@ -89,16 +86,8 @@ of his Lemma 8.7.7 [Pardon2016, §8.7], here for the saturation
 theorem IsSaturated.exists_triangulationCylinder_simplicialTriangulation_hom (hY : Y.IsSaturated)
     (f g : simplicial.{u} ⟶ Y) :
     ∃ h : triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation ⟶ Y,
-      triangulationCylinderι₀ _ _ ≫ h = f ∧ triangulationCylinderι₁ _ _ ≫ h = g := by
-  obtain ⟨h, hh⟩ := hY.exists_comp_eq_of_injective
-    (hasCollaredCells_triangulationCylinder _ _ hasCollaredCells_simplicial) _
-    (sigmaDesc_triangulationCylinderEndsι_injective _ _)
-    (sigmaDesc fun | ⟨false⟩ => f | ⟨true⟩ => g)
-  have h0 := sigmaι _ ⟨false⟩ ≫= hh
-  have h1 := sigmaι _ ⟨true⟩ ≫= hh
-  rw [sigmaι_false_sigmaDesc_triangulationCylinderEndsι_assoc, sigmaι_sigmaDesc] at h0
-  rw [sigmaι_true_sigmaDesc_triangulationCylinderEndsι_assoc, sigmaι_sigmaDesc] at h1
-  exact ⟨h, h0, h1⟩
+      triangulationCylinderι₀ _ _ ≫ h = f ∧ triangulationCylinderι₁ _ _ ≫ h = g :=
+  hY.exists_triangulationCylinder_hom _ _ hasCollaredCells_simplicial f g
 
 end MFSet
 
