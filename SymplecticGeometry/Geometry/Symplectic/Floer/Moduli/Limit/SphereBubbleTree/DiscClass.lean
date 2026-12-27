@@ -134,13 +134,11 @@ theorem exists_pos_forall_eventually_sphericalClass_sphereCutDisc_spherePinch_eq
     (fun i _ _ hj hk hjk ↦ T.injOn_w i hj hk (equivRealProdCLM.symm.injective hjk))
     (fun _ _ hj ↦ T.isAttached_iff.1 hTa hj)
   -- The three bounds at every level, at the radii `ρ` and `ρ / 2`.
-  have hhalf : Tendsto (fun ρ : ℝ ↦ ρ / 2) (𝓝[>] 0) (𝓝[>] 0) :=
-    tendsto_nhdsWithin_iff.2 ⟨tendsto_nhdsWithin_of_tendsto_nhds (by
-      simpa using ((continuous_id.div_const (2 : ℝ)).tendsto (0 : ℝ))),
-      eventually_nhdsWithin_of_forall fun _ hx ↦ half_pos hx⟩
   have hL := fun i ↦ hlev hg hc L hη hz T hT hTa i hε
   filter_upwards [eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds hr₀),
-    eventually_all.2 hL, hhalf.eventually (eventually_all.2 hL)] with ρ hρr₀ hL₁ hL₂ hρ
+    eventually_all.2 hL,
+    (eventually_nhdsGT_zero_mul_left (by norm_num : (0 : ℝ) < 1 / 2)) (eventually_all.2 hL)]
+    with ρ hρr₀ hL₁ hL₂ hρ
   -- The sup norm of `ℝ × ℝ` lies between half the norm of `ℂ` and that norm.
   have hd : ∀ P Q : ℝ × ℝ, dist P Q ≤ ‖equivRealProdCLM.symm P - equivRealProdCLM.symm Q‖ :=
     fun P Q ↦ by rw [dist_eq_norm, ← map_sub]; exact norm_le_norm_equivRealProdCLM_symm _
