@@ -1259,24 +1259,29 @@ the transit time between two regular levels on either side of $c_j$
      $\gamma(b_s)$, has a strict derivative at that point whose norm on
      the tangent cone of $\Sigma_s$ is bounded below by some `c > 0`, then
      there are `a' > 0` and a neighbourhood `W` of `w₀` such that
-     $F_\tau$ is injective on `W` for every `τ ∈ [0, a'] ^ k`. Apply
-     `HasStrictFDerivAt.exists_eq_of_infDist_le_of_apply_eq`
-     (`Analysis/Calculus/FDeriv/ConeLowerBound.lean`) to the product map
-     $(\varphi_s)_s$ at the record of `γ`, with the sup norm and `C` the
-     product of the tangent cones, which contains `0` and on which the
-     derivative is bounded below by `c`. It gives `δ > 0` and a
-     neighbourhood `U` of the record of `γ` such that two records in `U`
-     with the same image are equal once their difference lies within `δ`
-     times its norm of `C`. Take `a'` and `W` from (a) for this `δ`, and
-     shrink them, by the continuity of `e`, so that the records of
-     `[0, a'] ^ k ×ˢ W` lie in `U`. The constant behind it is that of
+     $F_\tau$ is injective on `W` for every `τ ∈ [0, a'] ^ k`. On each
+     level, apply `HasStrictFDerivAt.exists_eq_of_infDist_le_of_apply_eq`
+     (`Analysis/Calculus/FDeriv/ConeLowerBound.lean`) to $\varphi_s$ at
+     the image of $\gamma(b_s)$, with `C` the tangent cone of $\Sigma_s$,
+     which contains `0` and on which the derivative is bounded below by
+     `c`. It gives $\delta_s > 0$ and a neighbourhood $U_s$ of the image
+     of $\gamma(b_s)$ in which two points with the same value of
+     $\varphi_s$ are equal once their difference lies within $\delta_s$
+     times its norm of `C`. Take `a'` and `W` from (a) for a `δ` below
+     every $\delta_s$, and shrink them, by the continuity of the points on
+     levels, so that the records of `[0, a'] ^ k ×ˢ W` lie in the $U_s$.
+     On the level where the difference of two records is largest, (a)
+     puts it within `δ` times its own norm of the tangent cone, so it
+     vanishes when the values of $\varphi_s$ agree; hence the records
+     agree on every level. The constant behind it is that of
      `HasStrictFDerivAt.exists_mul_norm_sub_le_norm_sub_of_infDist_le`:
      for $c'<c$, the norm of a difference grows by at least $c'$ when
-     $(c+\lVert D\varphi\rVert)\delta$ plus the remainder of the strict
-     derivative on `U` is at most $c-c'$; a $\delta$ chosen from
-     $\lVert D\varphi\rVert$ alone leaves the $c\delta$ term. Two equal
-     records come from one point of the cube by point 1. This gives
-     `hinj` on the image of `[0, a'] ^ k ×ˢ W`.
+     $(c+\lVert D\varphi_s\rVert)\delta_s$ plus the remainder of the
+     strict derivative on $U_s$ is at most $c-c'$; a $\delta_s$ chosen
+     from $\lVert D\varphi_s\rVert$ alone leaves the $c\delta_s$ term.
+     Records equal on every level come from one point of the cube by
+     `BoxChainData.IsGluingTower.exists_forall_eq_of_chainLevelPoints_eq`.
+     This gives `hinj` on the image of `[0, a'] ^ k ×ˢ W`.
    - *(c) The map `Λ`.* If $F_0$, the record of the broken chains
      `e (0, w)` read through the $\varphi_s$, is injective on a compact
      neighbourhood `W` of `w₀` and maps it onto a neighbourhood of
