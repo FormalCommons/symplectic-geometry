@@ -478,6 +478,13 @@ theorem norm_lt_of_mem_bubblingZ (hz : z ∈ L.bubblingZ) : ‖equivRealProdCLM.
   (mem_bubblingZ_iff.1 hz).2
 
 omit [FiniteDimensional ℝ E] in
+/-- In the closed disc of radius `ρ`, the bubbling points of `L` are the points of
+`L.bubblingZ`, since none lies on the circle of radius `ρ` (`norm_ne`). -/
+theorem mem_bubblingZ_iff_of_norm_le (hz : ‖equivRealProdCLM.symm z‖ ≤ ρ) :
+    z ∈ L.bubblingZ ↔ z ∈ L.Z :=
+  ⟨mem_Z_of_mem_bubblingZ, fun h ↦ mem_bubblingZ_iff.2 ⟨h, hz.lt_of_ne (L.norm_ne z h)⟩⟩
+
+omit [FiniteDimensional ℝ E] in
 /-- The points of `L.bubblingZ` lie in the disc of radius `ρ`. -/
 theorem mem_ball_of_mem_bubblingZ (hz : z ∈ L.bubblingZ) :
     equivRealProdCLM.symm z ∈ ball (0 : ℂ) ρ :=
