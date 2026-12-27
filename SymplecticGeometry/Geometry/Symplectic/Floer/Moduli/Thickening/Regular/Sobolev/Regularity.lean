@@ -10,6 +10,15 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 import SymplecticGeometry.Analysis.Sobolev.Strip.PeriodicDensity
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Density
+import TauCeti.Analysis.Sobolev.Cylinder.Regularity
+import TauCeti.Analysis.Sobolev.Strip.Jet
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.FieldRealization
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.CylinderPreimage
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Variation
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SphereComparison
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.SpherePreimage
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.VectorField
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Variation
 
 /-!
 # Regularity and the weighted Sobolev realization
@@ -23,6 +32,8 @@ reach smooth targets, with the surjectivity of the weighted Sobolev realization
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.surjective_sobolevL_of_isRegularAt`: if `x` is
   regular, then `x.sobolevL w Φ hf 𝒜 κ p` is onto.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.isRegularAt_of_surjective_sobolevL`: conversely,
+  if `x.sobolevL w Φ hf 𝒜 κ p` is onto, then `x` is regular.
 
 The range of `sobolevL` is closed, since `sobolevL` is Fredholm
 (`SymplecticGeometry.Floer.ThickenedTrajectory.isFredholm_sobolevL`). Take on each cylinder `i` a
@@ -42,6 +53,27 @@ The proof follows that of
 variation on each sphere is read in its pulled back bundle by the same lemma,
 `SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation`
 (`StableMap/Linearization`).
+
+For the converse, take targets `η` on the cylinders and `ζ` on the spheres as `IsRegularAt` asks
+for, and a preimage `u` under `sobolevL` of the class of the weighted readings of the `η i` and of
+the Sobolev forms of the `ζ a`. Its sections are smooth on the cylinders
+(`SymplecticGeometry.Floer.ThickenedTrajectory.contMDiff_weightedEvalL_of_sobolevL_fst_ae_eq`) and
+on the spheres
+(`SymplecticGeometry.Floer.ThickenedTrajectory.exists_contMDiffSection_of_sobolevL_snd_eq`), and
+tend to zero at the ends of the cylinders
+(`SymplecticGeometry.Floer.ThickenedTrajectory.IsAdmissibleWeight.tendsto_weightedEvalL`). So the
+vector field of `u` (`SymplecticGeometry.Floer.ThickenedTrajectory.sobolevVectorFieldL`), with
+its directions of the flow lines and of the obstruction spaces, is the first-order data of a
+variation `v` (`SymplecticGeometry.Floer.ThickenedTrajectory.exists_variation_of_contMDiff`). On a
+cylinder, the weighted reading of the linearization along `v` is that of `η i` almost everywhere
+(`Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_continuousValue`),
+hence everywhere, since both are continuous and of period one in `t`
+(`TauCeti.CylinderSobolev.eq_zero_of_ae_eq_zero`). On a sphere, the linearization along `v` is the
+operator on the smooth section of `u` plus the term of finite rank
+(`SymplecticGeometry.Floer.ThickenedTrajectory.sphereLinearization_eq_add`), which is `ζ a`. This
+follows `SymplecticGeometry.StableMap.LinearizationSplitting.isRegularAt_of_surjective_sobolevL`
+and `SymplecticGeometry.StableMap.LinearizationSplitting.exists_linearization_eq_of_sobolevL_eq`
+for stable maps.
 
 ## References
 
@@ -172,6 +204,185 @@ theorem surjective_sobolevL_of_isRegularAt {δ : ℝ} (hκ : IsAdmissibleWeight 
       Real.exp_zero, one_smul]
   rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hclosed
   exact range_eq_univ.1 (hclosed.dense_iff.1 (hdense.mono hsub))
+
+/-- The step of `isRegularAt_of_surjective_sobolevL` on a cylinder: for `u` in the domain whose
+argument of the terms of finite rank is that of a variation `v` (`hQ`) and whose section on the
+cylinder `i` is the weighted reading of the variation of `v` there (`hcv`), if `sobolevL` sends
+`u`, on `i`, to the weighted reading of a smooth periodic target `η`, then the cylinder
+linearization of `v` is `η`. Both readings agree almost everywhere, and they are continuous and
+periodic. -/
+private theorem cylinderLinearization_eq_of_sobolevL_fst_ae_eq {δ : ℝ}
+    (hκ : IsAdmissibleWeight Φ κ δ) (hp : p ≠ ⊤) (u : sobolevDomain Φ 𝒜 κ p) (v : x.Variation)
+    (hQ : sobolevPointEvalL Φ 𝒜 κ p u =
+      ((fun z : x.extraMarks ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0))
+    (i : Fin (x.domain.length + 1))
+    (hcv : ⇑(CylinderSobolev.continuousValue p (u.val.1 i)) =
+      fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z))
+    {η : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
+    (hηs : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞)
+      fun z : ℝ × ℝ ↦ (⟨x.u (x.domain.cylinderPoint i z), η z⟩ : TangentBundle I M))
+    (hηper : ∀ z : ℝ × ℝ, η (z.1, z.2 + 1) = η z)
+    (hu : (sobolevL w Φ hf 𝒜 κ p u).1 i =ᵐ[StripSobolev.stripMeasure]
+      fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (η z)) (z : ℝ × ℝ) :
+    x.cylinderLinearization w v i z = η z := by
+  have hae : (fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (η z)) =ᵐ[StripSobolev.stripMeasure]
+      fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderLinearization w v i z) := by
+    refine hu.symm.trans ?_
+    rw [sobolevL_apply]
+    dsimp only
+    rw [hQ]
+    exact v.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_continuousValue w hκ Fact.out hp
+      i (u.val.1 i) hcv
+  have hD := CylinderSobolev.eq_zero_of_ae_eq_zero
+    (ξ := fun z ↦ ((Φ i).toEquiv z).symm (x.cylinderLinearization w v i z) -
+      ((Φ i).toEquiv z).symm (η z))
+    (((Φ i).continuous_toEquiv_symm_cylinderLinearization v w).sub
+      ((Φ i).continuous_toEquiv_symm_apply hηs.continuous))
+    (fun s t ↦ by
+      rw [(Φ i).toEquiv_symm_cylinderLinearization_add_one, (Φ i).toEquiv_add_one, hηper (s, t)])
+    (hae.mono fun z hz ↦ by
+      beta_reduce at hz ⊢
+      rw [(Φ i).inverse_apply z (η z),
+        (Φ i).inverse_apply z (x.cylinderLinearization w v i z)] at hz
+      rw [Pi.zero_apply, sub_eq_zero]
+      exact (smul_right_injective _ (Real.exp_pos _).ne' hz).symm)
+  exact ((Φ i).toEquiv z).symm.injective (sub_eq_zero.1 (congrFun hD z))
+
+/-- The step of `isRegularAt_of_surjective_sobolevL` on a sphere: for `u` in the domain whose
+argument of the terms of finite rank is that of a variation `v` (`hQ`), a smooth section `ξ`
+that reads the variation of `v` on the sphere `a` (`hξ`) and is sent by the linearized operator
+to the form of a target `ζ` minus the term of finite rank at `u` (`hD`), the sphere linearization
+of `v` is `ζ`. -/
+private theorem sphereLinearization_eq_of_sobolevL_snd_eq (u : sobolevDomain Φ 𝒜 κ p)
+    (v : x.Variation)
+    (hQ : sobolevPointEvalL Φ 𝒜 κ p u =
+      ((fun z : x.extraMarks ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0))
+    (a : {a : x.domain.V // a ∉ range x.domain.cylinders})
+    {ξ : Cₛ^∞⟮𝓘(ℝ, ℂ); G,
+      ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
+          (f a)).Fiber⟯}
+    (hξ : ∀ y, ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
+        (f a)).fiberEquiv y (ξ y) =
+      StableMap.variation I (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
+        (fun τ z' ↦ v.u τ (x.domain.spherePoint z'.1.prop z'.2)) ⟨a, y⟩)
+    {ζ : ∀ y : OnePoint ℂ,
+      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (x.u (x.domain.spherePoint a.prop y))}
+    (hζ : ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent (⊤ : ℕ∞)
+      fun y : TangentBundle 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦
+        (⟨f a y.proj, ζ y.proj y.snd⟩ : TangentBundle I M))
+    (hD : inhomogeneousLinearizedCauchyRiemannOperator (f a)
+        (σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+          (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1))
+        (x.sphereFrozenTerm a.prop x.e) ξ =
+      ⇑((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackFormSection G (f a)
+          (fun y ↦ ζ y) hζ - x.sphereSplittingForm w G (hf a) (sobolevPointEvalL Φ 𝒜 κ p u)))
+    (y : OnePoint ℂ) :
+    x.sphereLinearization w v a.prop y = ζ y := by
+  refine ContinuousLinearMap.ext fun ζ' ↦ ?_
+  have hK := fiberEquiv_sphereSplittingForm_apply (w := w) G (hf a)
+    (sobolevPointEvalL Φ 𝒜 κ p u) y ζ'
+  rw [hQ] at hK
+  -- The two summands live in the pulled back fibre and in the tangent space of `M`, which are
+  -- `E` only by definition, so the sum is typed explicitly.
+  refine (sphereLinearization_eq_add v (hf a) hξ y ζ').trans
+    ((congrArg (HAdd.hAdd (α := TangentSpace I (x.u (x.domain.spherePoint a.prop y)))
+      (β := TangentSpace I (x.u (x.domain.spherePoint a.prop y))) _) hK.symm).trans
+        ((map_add _ _ _).symm.trans ?_))
+  rw [← hQ, hD, ContMDiffSection.coe_sub, Pi.sub_apply, sub_apply, sub_add_cancel]
+  exact SmoothAlmostComplexStructure.fiberEquiv_pullbackFormSection_apply y ζ'
+
+/-- **An onto weighted realization makes a thickened trajectory regular.** For an admissible
+weight `κ` of rate `δ` and `2 < p < ∞`, if the weighted Sobolev realization
+`x.sobolevL w Φ hf 𝒜 κ p` of the thickened trajectory `x` is surjective, then `x` is regular for
+the unfoldings `w`.
+
+This is the converse of `surjective_sobolevL_of_isRegularAt`, and the Floer analogue of
+`StableMap.LinearizationSplitting.isRegularAt_of_surjective_sobolevL`, the other direction of the
+equivalence in Pardon's proof of Lemma 9.2.9, with the weight `e^{κ}` on the cylinders. -/
+theorem isRegularAt_of_surjective_sobolevL {δ : ℝ} (hκ : IsAdmissibleWeight Φ κ δ) (hp : p ≠ ⊤)
+    (hsurj : Function.Surjective (sobolevL w Φ hf 𝒜 κ p)) : x.IsRegularAt w := by
+  refine (x.isRegularAt_iff w).2 fun η ζ hηs hηper hηR hζs hζa ↦ ?_
+  -- On each cylinder, the weighted reading `z ↦ e^{κ(s)} (Φ i z)⁻¹ (η i z)` of the target, which
+  -- is continuous and zero for `|s|` large, so lies in `Lᵖ`.
+  have hgc (i) : Continuous fun z : ℝ × ℝ ↦ Real.exp (κ z.1) • (Φ i z).inverse (η i z) :=
+    ((Φ i).contDiff_exp_smul_inverse hκ.contDiff (hηs i)).continuous
+  have hgR (i) : ∃ R, ∀ z : ℝ × ℝ, R < |z.1| →
+      Real.exp (κ z.1) • (Φ i z).inverse (η i z) = 0 :=
+    (hηR i).imp fun R hR z hz ↦ by
+      rw [hR z hz.le]
+      exact smul_eq_zero_of_right _ (map_zero (Φ i z).inverse)
+  -- On each sphere, the target read as a smooth `(0,1)`-form with values in the pulled back
+  -- bundle.
+  let σ' (a : {a : x.domain.V // a ∉ range x.domain.cylinders}) :=
+    (σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackFormSection G (f a)
+        (fun y ↦ ζ a y) ((hζs a).congr fun v ↦ by rw [hf])
+  have hσ' (a) (y : OnePoint ℂ) :
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)).IsZeroOneForm (σ' a y) := by
+    refine (SmoothAlmostComplexStructure.isZeroOneForm_pullbackFormSection_iff _ y).2 ?_
+    have := hζa a y
+    rw [OnePoint.almostComplexStructure_def] at this
+    exact (hf a y).symm ▸ this
+  have hg (i) := StripSobolev.memLp_stripMeasure_of_continuous (hgc i) (hgR i).choose_spec p
+  obtain ⟨u, hu⟩ := hsurj
+    (fun i ↦ (hg i).toLp _,
+      fun a ↦ ⟨_, ofContMDiffSection_mem_zeroOneSobolevSections (A := 𝒜 a) (μ := volume) (p := p)
+        (σ := ContMDiffSection.ofLE ENat.LEInfty.out (σ' a))
+        (by simpa only [ContMDiffSection.coe_ofLE] using hσ' a)⟩)
+  have hu₁ (i) : (sobolevL w Φ hf 𝒜 κ p u).1 i =ᵐ[StripSobolev.stripMeasure]
+      fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (η i z) := by
+    rw [hu]
+    exact (hg i).coeFn_toLp
+  have hu₂ (a) : ((sobolevL w Φ hf 𝒜 κ p u).2 a : SobolevSection (𝒜 a).tangentHom volume p 0) =
+      SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume p 0
+        (ContMDiffSection.ofLE ENat.LEInfty.out (σ' a)) := by
+    rw [hu]
+  -- By elliptic regularity, the sections of `u` on the spheres are those of smooth sections.
+  choose ξ hξ hDξ using fun a ↦ exists_contMDiffSection_of_sobolevL_snd_eq w hf u a (σ' a) (hu₂ a)
+  -- The vector field of `u`, its values on the cylinders and on the spheres.
+  set V := sobolevVectorFieldL Φ 𝒜 κ p u with hV
+  have hVcyl (i) (z : ℝ × ℝ) : V (x.domain.cylinderPoint i z) =
+      (Φ i).weightedEvalL κ p z (u.val.1 i) :=
+    sobolevVectorFieldL_apply_cylinderPoint u i z
+  have hVsph (a : {a : x.domain.V // a ∉ range x.domain.cylinders}) (y : OnePoint ℂ) :
+      V (x.domain.spherePoint a.prop y) =
+        ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+          (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
+            (f a)).fiberEquiv y (ξ a y) := by
+    rw [hV, sobolevVectorFieldL_apply_spherePoint, hξ a,
+      SobolevSection.toSection_ofContMDiffSection,
+      SmoothAlmostComplexStructure.pullbackFiberEquivModel_apply, ContMDiffSection.coe_ofLE]
+  -- It is smooth, decays at the ends, and with the directions of `u` gives a variation.
+  obtain ⟨v, hvV, hvχ, hve⟩ := exists_variation_of_contMDiff V
+    (fun i ↦ (contMDiff_weightedEvalL_of_sobolevL_fst_ae_eq w hf hκ hp u i (hηs i) (hηper i)
+      (hu₁ i)).congr fun z ↦ by rw [hVcyl])
+    (fun i ↦ (hκ.tendsto_weightedEvalL Fact.out hp i (u.val.1 i)).congr fun z ↦ by rw [hVcyl])
+    (fun a ↦ ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).contMDiff_pullback_fiberEquiv
+        G (f a).contMDiff (ξ a).contMDiff).congr fun y ↦ by rw [hVsph, hf])
+    (mem_sobolevDomain_iff.1 u.property).2 u.val.2.2.2
+  -- The argument of the terms of finite rank at `u` is that of the variation.
+  have hQ : sobolevPointEvalL Φ 𝒜 κ p u =
+      ((fun z : x.extraMarks ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0) := by
+    rw [sobolevPointEvalL_apply, hvχ, hve, hvV]
+    simp only [hV, sobolevVectorFieldL_apply]
+    -- The sides differ only in the type of the values at the extra marks, `E` on the left and
+    -- `TangentSpace I (x.u z)` on the right, which is `E` by definition.
+    rfl
+  refine ⟨v, fun i z ↦ ?_, fun a y ↦ ?_⟩
+  · exact cylinderLinearization_eq_of_sobolevL_fst_ae_eq w hf 𝒜 hκ hp u v hQ i
+      (funext fun z ↦ by
+        rw [Variation.cylinderVariation_def, hvV, hVcyl, CylinderFrame.weightedEvalL_apply,
+          (Φ i).inverse_apply, ← CylinderFrame.toEquiv_apply,
+          ContinuousLinearEquiv.symm_apply_apply, smul_smul, ← Real.exp_add, add_neg_cancel,
+          Real.exp_zero, one_smul])
+      (hηs i) (hηper i) (hu₁ i) z
+  · exact sphereLinearization_eq_of_sobolevL_snd_eq w hf 𝒜 u v hQ a
+      (fun y ↦ by rw [← hVsph, ← hvV, Variation.mapVariation_apply, StableMap.variation_apply])
+      _ (hDξ a) y
 
 end ThickenedTrajectory
 
