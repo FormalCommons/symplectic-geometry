@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryData
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPoint
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.Basic
@@ -91,7 +92,8 @@ continuous chart `e` of the chains of the ends, and at every break `j < n` the s
 at `w j` for every `j < n`. Let moreover the tower have the entrance disc `Γ 0 = D.baseDisc` over
 a base set `S₀` in the closed ball of radius `D.r 0`, let `θ > 0`, and let every box `m ≤ n`
 whose box parameter is free (`bs.toNat ≤ m < bs.toNat + k`) satisfy the equal-time boundary
-estimate with factor `θ` at the radius `r m`, as in
+estimate with factor `θ` at the radius `r m`
+(`NegGradientBoxChart.HasEqualTimeEstimate`), as in
 `BoxChainData.IsGluingTower.exists_norm_readUnstable_sub_add_norm_readStable_sub_le`.
 
 Then there are `a₁ > 0` and a neighbourhood `N` of `w₀` such that for all points `q = (τ, w')`
@@ -139,21 +141,8 @@ theorem exists_forall_norm_levelNormalCoord_sub_le
     (hq₀τ : (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).1 = 0)
     (hq₀ : ∀ j (hj : j < n), ((e q₀ : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 = w j)
     {θ : ℝ} (hθ : 0 < θ)
-    (hest : ∀ m : Fin (n + 1), (m : ℕ) ∈ Ico bs.toNat (bs.toNat + k) → ∃ T₁ : ℝ,
-      ∀ Ψ : ℝ → (D.B m).stable × (D.B m).unstable → (D.B m).stable × (D.B m).unstable,
-      (∀ t y, 0 ≤ t →
-        (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : (D.B m).stable) (r m) ×ˢ
-          closedBall (0 : (D.B m).unstable) (r m)) →
-          negGradientFlow g hf t ((D.B m).read y) = (D.B m).read (Ψ t y)) →
-      ∀ t ≥ T₁,
-        ∀ y ∈ closedBall (0 : (D.B m).stable) (r m) ×ˢ closedBall (0 : (D.B m).unstable) (r m),
-        ∀ y' ∈ closedBall (0 : (D.B m).stable) (r m) ×ˢ closedBall (0 : (D.B m).unstable) (r m),
-        (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : (D.B m).stable) (r m) ×ˢ
-          closedBall (0 : (D.B m).unstable) (r m)) →
-        (∀ u ∈ Icc 0 t, Ψ u y' ∈ closedBall (0 : (D.B m).stable) (r m) ×ˢ
-          closedBall (0 : (D.B m).unstable) (r m)) →
-          ‖y.2 - y'.2‖ + ‖(Ψ t y).1 - (Ψ t y').1‖ ≤
-            θ * (‖y.1 - y'.1‖ + ‖(Ψ t y).2 - (Ψ t y').2‖)) :
+    (hest : ∀ m : Fin (n + 1), (m : ℕ) ∈ Ico bs.toNat (bs.toNat + k) →
+      ∃ T₁ : ℝ, (D.B m).HasEqualTimeEstimate (r m) θ T₁) :
     ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2,
       ∀ q q' : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _),
         (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 =
