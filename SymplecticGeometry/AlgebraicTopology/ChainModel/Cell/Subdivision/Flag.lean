@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Basic
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Flag
 import SymplecticGeometry.Data.Finset.Flag
+import SymplecticGeometry.Data.Finset.Sort
 
 /-!
 # The flag simplices of a subdivided cell
@@ -14,7 +16,7 @@ import SymplecticGeometry.Data.Finset.Flag
 Let `X` be a cell and `σ` a simplex of its triangulating complex with `d + 1` vertices, listed in
 increasing order by `σ.orderEmbOfFin`. A permutation `π : Equiv.Perm (Fin (d + 1))` gives the flag
 of faces of `σ` spanned by the vertices of indices `π k, …, π d`, `k = 0, …, d`
-(`SymplecticGeometry.PLCell.flagFace`), and so the set of `d + 1` vertices of the subdivision
+(`AbstractSimplicialComplex.flagFace`), and so the set of `d + 1` vertices of the subdivision
 `X.subdivision` at their barycenters, the **flag simplex** of `(σ, π)`
 (`SymplecticGeometry.PLCell.flagSimplex`). It is a simplex of the subdivision, and it lies in the
 subcomplex of a stratum `s` of the subdivision exactly when `σ` lies in the subcomplex of `s`
@@ -36,10 +38,9 @@ off for the top simplex of the standard simplex (`SymplecticGeometry.PLCell.simp
 
 ## Main definitions
 
-* `SymplecticGeometry.PLCell.flagFace hσ hσc π k`: the face of `σ` spanned by its vertices of
-  indices `π k, …, π d`.
-* `SymplecticGeometry.PLCell.flagVertex hσ hσc π k`: the vertex of the subdivision at its
-  barycenter.
+* `SymplecticGeometry.PLCell.flagVertex hσ hσc π k`: the vertex of the subdivision at the
+  barycenter of `AbstractSimplicialComplex.flagFace hσ hσc π k`, the face of `σ` spanned by its
+  vertices of indices `π k, …, π d`.
 * `SymplecticGeometry.PLCell.flagSimplex hσ hσc π`: the set of these vertices for
   `k = 0, …, d`.
 
@@ -81,68 +82,6 @@ universe u
 
 variable {X : PLCell.{u}} {d : ℕ} {σ : Finset X.triangulation.ι}
 
-/-! ### The faces of a flag -/
-
-/-- The **face of a flag** of a simplex `σ` of the triangulating complex of a cell, with `d + 1`
-vertices: for a permutation `π` of `Fin (d + 1)` and `k : Fin (d + 1)`, the face of `σ` spanned
-by its vertices of indices `π k, …, π d` in increasing order. -/
-def flagFace (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1) (π : Equiv.Perm (Fin (d + 1)))
-    (k : Fin (d + 1)) : Face X.triangulation.K :=
-  ⟨(Finset.Ici k).map (π.toEmbedding.trans (σ.orderEmbOfFin hσc).toEmbedding),
-    X.triangulation.K.isRelLowerSet_faces.mem_of_le hσ
-      (fun _ hx => by
-        obtain ⟨i, -, rfl⟩ := Finset.mem_map.mp hx
-        exact σ.orderEmbOfFin_mem hσc _)
-      Finset.nonempty_Ici.map⟩
-
-theorem flagFace_val (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
-    (π : Equiv.Perm (Fin (d + 1))) (k : Fin (d + 1)) :
-    (flagFace hσ hσc π k).val =
-      (Finset.Ici k).map (π.toEmbedding.trans (σ.orderEmbOfFin hσc).toEmbedding) :=
-  (rfl)
-
-/-- The face `flagFace hσ hσc π k` lies in `σ`. -/
-theorem flagFace_subset (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
-    (π : Equiv.Perm (Fin (d + 1))) (k : Fin (d + 1)) : (flagFace hσ hσc π k).val ⊆ σ :=
-  fun _ hx => by
-    obtain ⟨i, -, rfl⟩ := Finset.mem_map.mp ((flagFace_val hσ hσc π k).symm ▸ hx)
-    exact σ.orderEmbOfFin_mem hσc _
-
-/-- The vertex of `σ` of index `i` lies in the face `flagFace hσ hσc π k` exactly when
-`k ≤ π⁻¹ i`. -/
-@[simp]
-theorem orderEmbOfFin_mem_flagFace_iff {hσ : σ ∈ X.triangulation.K} {hσc : σ.card = d + 1}
-    {π : Equiv.Perm (Fin (d + 1))} {k i : Fin (d + 1)} :
-    σ.orderEmbOfFin hσc i ∈ (flagFace hσ hσc π k).val ↔ k ≤ π.symm i := by
-  simp [flagFace_val, ← Equiv.eq_symm_apply]
-
-/-- The face `flagFace hσ hσc π k` has `d + 1 - k` vertices. -/
-theorem card_flagFace (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
-    (π : Equiv.Perm (Fin (d + 1))) (k : Fin (d + 1)) :
-    (flagFace hσ hσc π k).val.card = d + 1 - k := by
-  rw [flagFace_val, Finset.card_map, Fin.card_Ici]
-
-/-- The first face of a flag of `σ` is `σ` itself. -/
-@[simp]
-theorem flagFace_zero_val (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
-    (π : Equiv.Perm (Fin (d + 1))) : (flagFace hσ hσc π 0).val = σ :=
-  Finset.eq_of_subset_of_card_le (flagFace_subset hσ hσc π 0)
-    (by rw [card_flagFace, hσc, Fin.val_zero, Nat.sub_zero])
-
-/-- The faces of a flag decrease. -/
-theorem antitone_flagFace (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
-    (π : Equiv.Perm (Fin (d + 1))) : Antitone (flagFace hσ hσc π) := fun _ _ hkl =>
-  face_le_iff.mpr <| by
-    rw [flagFace_val, flagFace_val]
-    exact Finset.map_subset_map.mpr (Finset.Ici_subset_Ici.mpr hkl)
-
-/-- The faces of a flag are distinct. -/
-theorem flagFace_injective (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
-    (π : Equiv.Perm (Fin (d + 1))) : Function.Injective (flagFace hσ hσc π) := fun k l h => by
-  have := congrArg (fun τ : Face X.triangulation.K => τ.val.card) h
-  simp only [card_flagFace] at this
-  exact Fin.ext (by omega)
-
 /-! ### The vertices and the simplex of a flag -/
 
 /-- The **vertex of a flag** of the subdivision of a cell: the vertex of `X.subdivision` at the
@@ -175,18 +114,23 @@ def flagSimplex (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
     (π : Equiv.Perm (Fin (d + 1))) : Finset X.subdivision.triangulation.ι :=
   Finset.univ.map ⟨flagVertex hσ hσc π, flagVertex_injective hσ hσc π⟩
 
+theorem flagSimplex_def (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
+    (π : Equiv.Perm (Fin (d + 1))) :
+    flagSimplex hσ hσc π = Finset.univ.map ⟨flagVertex hσ hσc π, flagVertex_injective hσ hσc π⟩ :=
+  (rfl)
+
 /-- The vertices of the flag simplex are the vertices `flagVertex hσ hσc π k`. -/
 @[simp]
 theorem mem_flagSimplex_iff {hσ : σ ∈ X.triangulation.K} {hσc : σ.card = d + 1}
     {π : Equiv.Perm (Fin (d + 1))} {v : X.subdivision.triangulation.ι} :
     v ∈ flagSimplex hσ hσc π ↔ ∃ k, flagVertex hσ hσc π k = v := by
-  simp [flagSimplex]
+  simp [flagSimplex_def]
 
 /-- The flag simplex has `d + 1` vertices. -/
 @[simp]
 theorem card_flagSimplex (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
     (π : Equiv.Perm (Fin (d + 1))) : (flagSimplex hσ hσc π).card = d + 1 := by
-  rw [flagSimplex, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+  rw [flagSimplex_def, Finset.card_map, Finset.card_univ, Fintype.card_fin]
 
 /-- The flag simplex is a simplex of the subdivision: its faces form a chain. -/
 theorem flagSimplex_mem_triangulation_K (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
@@ -286,13 +230,8 @@ theorem exists_flagSimplex_eq_of_card_le {τ : Finset X.subdivision.triangulatio
   let e := σ.orderEmbOfFin hσc
   let G : Fin (d + 1) → Finset (Fin (d + 1)) := fun k =>
     (φ (v k)).val.preimage e e.injective.injOn
-  have hG : ∀ k, (G k).map e.toEmbedding = (φ (v k)).val := fun k => by
-    rw [Finset.map_eq_image, RelEmbedding.coe_toEmbedding]
-    simp only [G]
-    rw [Finset.image_preimage, Finset.filter_true_of_mem]
-    intro x hx
-    rw [Finset.range_orderEmbOfFin]
-    exact hsub k hx
+  have hG : ∀ k, (G k).map e.toEmbedding = (φ (v k)).val := fun k =>
+    Finset.map_preimage_orderEmbOfFin hσc (hsub k)
   obtain ⟨π, hπ⟩ := Finset.exists_equiv_map_Ici_eq_of_strictAnti (α := Fin (d + 1))
     (Fintype.card_fin _)
     (fun k l hkl => Finset.map_ssubset_map.mp (by

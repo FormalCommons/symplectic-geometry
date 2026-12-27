@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Flag
+import SymplecticGeometry.Data.Finset.Sort
 
 /-!
 # The top simplices of the subdivided standard simplex
@@ -34,7 +35,8 @@ subdivision that Tau Ceti's `TauCeti.singularSubdivisionX` attaches to `π`.
 These are the flag simplices of
 `SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Flag` for the top simplex
 `Finset.univ` of the standard simplex, whose vertices in increasing order are `ULift.up`
-(`Finset.orderEmbOfFin_univ_ulift`), and every result here is read off the general one there.
+(`Finset.orderEmbOfFin_univ_ulift`, in `SymplecticGeometry.Data.Finset.Sort`), and every result
+here is read off the general one there.
 
 ## Main definitions
 
@@ -82,14 +84,6 @@ namespace PLCell
 universe u
 
 variable {n : ℕ}
-
-/-- Listed in increasing order, the elements of `ULift (Fin (n + 1))` are `ULift.up i` for
-`i : Fin (n + 1)`, in the order of `i`. -/
-theorem _root_.Finset.orderEmbOfFin_univ_ulift
-    (h : (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))).card = n + 1) (i : Fin (n + 1)) :
-    Finset.univ.orderEmbOfFin h i = ULift.up i :=
-  congrFun (Finset.orderEmbOfFin_unique h (fun _ => Finset.mem_univ _)
-    (fun _ _ hij => ULift.up_lt.mpr hij)).symm i
 
 /-- The vertex set of the standard simplex is a simplex of its triangulating complex. -/
 theorem univ_mem_simplex_triangulation_K :
