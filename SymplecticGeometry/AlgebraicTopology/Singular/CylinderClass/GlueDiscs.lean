@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.AsymptoticDisc
 public import SymplecticGeometry.Data.Set.Pairwise.Index
 import Mathlib.Topology.LocallyFinite
+import SymplecticGeometry.Analysis.Complex.Basic
 
 /-!
 # Gluing maps on discs into a cylinder with asymptotic ends
@@ -35,7 +36,9 @@ of the complement of their union, where it is `w`.
 All in the namespace `SymplecticGeometry.CylinderClass`.
 
 * `discTranslates`: the translates of the discs by integer multiples of `i`, read in `ℝ × ℝ`;
-  `pairwise_disjoint_discTranslates`: for disjoint discs in one strip, they are disjoint.
+  `pairwise_disjoint_discTranslates`: for disjoint discs in one strip, they are disjoint;
+  `isClosed_discTranslates`, `locallyFinite_discTranslates`: they are closed, and for finitely
+  many discs in one strip they form a locally finite family.
 * `glueDiscs`: the cylinder that is `g i` on the translates of the disc `i` and `w` elsewhere,
   the gluing `Option.elim (Set.indexOf (discTranslates z r) q)`.
 * `glueDiscs_apply_of_mem`, `glueDiscs_apply_of_notMem`: its values on and off the discs.
@@ -71,6 +74,17 @@ def discTranslates (z : ι → ℂ) (r : ι → ℝ) (ik : ι × ℤ) : Set (ℝ
 theorem mem_discTranslates {ik : ι × ℤ} {q : ℝ × ℝ} :
     q ∈ discTranslates z r ik ↔ (⟨q.1, q.2 - ik.2⟩ : ℂ) ∈ closedBall (z ik.1) (r ik.1) :=
   Iff.rfl
+
+/-- The member of index `(i, k)` is the preimage of the disc `i` under `(s, t) ↦ s + (t - k) i`. -/
+theorem discTranslates_eq_preimage (ik : ι × ℤ) :
+    discTranslates z r ik =
+      (fun q : ℝ × ℝ ↦ (⟨q.1, q.2 - ik.2⟩ : ℂ)) ⁻¹' closedBall (z ik.1) (r ik.1) :=
+  Set.ext fun _ ↦ mem_discTranslates
+
+/-- Each translate of a disc is closed. -/
+theorem isClosed_discTranslates (ik : ι × ℤ) : IsClosed (discTranslates z r ik) := by
+  rw [discTranslates_eq_preimage]
+  exact isClosed_closedBall.preimage (by fun_prop)
 
 /-- For pairwise disjoint discs in one open strip `c < im < c + 1`, their translates by integer
 multiples of `i` are pairwise disjoint. -/
@@ -111,7 +125,7 @@ theorem glueDiscs_apply_of_forall_notMem {q : ℝ × ℝ}
     glueDiscs w z r g q = w q := by
   rw [glueDiscs_def, indexOf_of_notMem fun hq ↦ ?_, Option.elim_none]
   obtain ⟨⟨i, k⟩, hk⟩ := mem_iUnion.1 hq
-  exact h i k hk
+  exact h i k (mem_discTranslates.1 hk)
 
 /-- On the translate of the disc `i` by `k i`, the glued cylinder is `g i` read through the
 translation by `-k i`. -/
@@ -214,7 +228,7 @@ theorem tendsto_glueDiscs_atTop [Finite ι] {l : Filter ℝ} {F : Filter X}
 
 /-- The translates of finitely many discs of one open strip `c < im < c + 1` by integer multiples
 of `i`, read in `ℝ × ℝ`, form a locally finite family. -/
-private theorem locallyFinite_discTranslates [Finite ι] {c : ℝ}
+theorem locallyFinite_discTranslates [Finite ι] {c : ℝ}
     (hD : ∀ i, closedBall (z i) (r i) ⊆ Complex.im ⁻¹' Ioo c (c + 1)) :
     LocallyFinite (discTranslates z r) := by
   intro q₀
@@ -247,20 +261,12 @@ theorem continuous_glueDiscs [TopologicalSpace X] [Finite ι] (hw : Continuous w
     (hgw : ∀ i, EqOn (g i) (fun p ↦ w (p.re, p.im)) (sphere (z i) (r i))) :
     Continuous (glueDiscs w z r g) := by
   set T := discTranslates z r
-  -- The map `(s, t) ↦ s + (t - k) i` is `Complex.equivRealProdCLM.symm` after a shift.
-  have continuous_mk_sub (k : ℝ) : Continuous fun q : ℝ × ℝ ↦ (⟨q.1, q.2 - k⟩ : ℂ) :=
-    (Complex.equivRealProdCLM.symm.continuous.comp
-      (continuous_fst.prodMk (continuous_snd.sub (continuous_const (y := k))))).congr fun q ↦
-        Complex.ext (by simp [Complex.equivRealProdCLM_symm_apply])
-          (by simp [Complex.equivRealProdCLM_symm_apply])
   have hlf : LocallyFinite T := locallyFinite_discTranslates hD
-  have hcl (ik : ι × ℤ) : IsClosed (T ik) := by
-    rw [show T ik = (fun q : ℝ × ℝ ↦ (⟨q.1, q.2 - ik.2⟩ : ℂ)) ⁻¹' closedBall (z ik.1) (r ik.1) from
-      Set.ext fun _ ↦ mem_discTranslates]
-    exact isClosed_closedBall.preimage (continuous_mk_sub _)
+  have hcl : ∀ ik, IsClosed (T ik) := isClosed_discTranslates
   have hS : ContinuousOn (glueDiscs w z r g) (⋃ ik, T ik) :=
     hlf.continuousOn_iUnion hcl fun ik ↦
-      ((hg ik.1).comp (continuous_mk_sub _).continuousOn fun _ hq ↦ mem_discTranslates.1 hq).congr
+      ((hg ik.1).comp (Continuous.continuousOn (by fun_prop))
+        fun _ hq ↦ mem_discTranslates.1 hq).congr
         fun _ hq ↦ glueDiscs_apply_of_mem hD hdisj (mem_discTranslates.1 hq)
   have hC : ContinuousOn (glueDiscs w z r g) (closure (⋃ ik, T ik)ᶜ) := by
     refine hw.continuousOn.congr fun q hq ↦ ?_
@@ -272,7 +278,8 @@ theorem continuous_glueDiscs [TopologicalSpace X] [Finite ι] (hw : Continuous w
       have hsph : (⟨q.1, q.2 - k⟩ : ℂ) ∈ sphere (z i) (r i) := by
         rcases (mem_closedBall.1 hk').lt_or_eq with hlt | heq
         · obtain ⟨q', hq'U, hq'S⟩ := mem_closure_iff.1 hq _
-            (isOpen_ball.preimage (continuous_mk_sub k)) (mem_ball.2 hlt)
+            (isOpen_ball.preimage (f := fun q : ℝ × ℝ ↦ (⟨q.1, q.2 - k⟩ : ℂ)) (by fun_prop))
+            (mem_ball.2 hlt)
           exact absurd (mem_iUnion_of_mem (i, k)
             (mem_discTranslates.2 (ball_subset_closedBall hq'U))) hq'S
         · exact mem_sphere.2 heq
