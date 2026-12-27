@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Transit
 import SymplecticGeometry.Dynamics.Flow.SuperlevelExit
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainDiscs
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import TauCeti.Dynamics.Flow.Lyapunov
@@ -60,6 +61,10 @@ since `f` drops strictly along the broken trajectory, so that its ends differ.
   `BoxChainData.IsGluingTower.IsBrokenChain.exit_last_mem_orbit`: the entrance and exit
   points of the broken chain lie on the orbits of `(D.B 0).read (y₀, 0)`, of the points `x j` and
   of `(D.B n).read (0, v₀)`.
+* `BoxChainData.IsGluingTower.IsBrokenChain.exists_exit_eq_read`,
+  `BoxChainData.IsGluingTower.IsBrokenChain.exists_entrance_succ_eq_read`: the broken chain leaves
+  each box at a point read on the unstable factor, and enters each box after the first at a point
+  read on the stable factor, inside the closed balls of radius `r j`.
 * `BoxChainData.IsGluingTower.IsBrokenChain.entrance_mem_stableSet`,
   `BoxChainData.IsGluingTower.IsBrokenChain.exit_mem_unstableSet`,
   `BoxChainData.IsGluingTower.IsBrokenChain.c_le_entrance`,
@@ -291,6 +296,19 @@ theorem exists_exit_eq_read (j : Fin (n + 1)) :
     (ht.isGluingChart.isParamChart.mem_paramChains _ hb.zero_mem_domain) (j := j)
     (by rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]; exact le_rfl)
   exact ⟨v₁, hv₁, congrArg Prod.snd hP⟩
+
+/-- The broken chain enters each box `k + 1 ≤ n` at the point that the chart of the box reads as
+`(y₁, 0)`, for some `y₁` in the closed ball of radius `r (k + 1)` of the stable factor. The bound
+is that of `BoxChainData.IsGluingTower.norm_disc_zero_le_of_pos`, and needs no hypothesis at
+box `0`. -/
+theorem exists_entrance_succ_eq_read {k : ℕ} (hk : k + 1 ≤ n) :
+    ∃ y₁ : (D.B (k + 1)).stable, ‖y₁‖ ≤ r (k + 1) ∧
+      ((P (0, s, v₀)).2.2 ⟨k + 1, by omega⟩).1 = (D.B (k + 1)).read (y₁, 0) := by
+  obtain ⟨_, -, hP⟩ := BoxChainData.exists_apply_eq_of_mem_paramChains _
+    (ht.isGluingChart.isParamChart.mem_paramChains _ hb.zero_mem_domain) (j := ⟨k + 1, by omega⟩)
+    (by rw [ht.isGluingChart.isParamChart.snd_fst _ hb.zero_mem_domain]; exact le_rfl)
+  exact ⟨_, ht.norm_disc_zero_le_of_pos hb.zero_mem_domain (k + 1) (by omega) k.succ_pos,
+    congrArg Prod.fst hP⟩
 
 /-- The level of the critical point `D.c (j + 1)` of box `j ≤ n` is at most that of the entrance
 point of the broken chain into that box. -/
