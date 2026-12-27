@@ -1610,8 +1610,8 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
    `finrank_inf_ker_add_manifoldMorseIndex_add_one`, $T_s$ has
    dimension `d s`, so the derivative restricted to $T_s$ is a linear
    equivalence onto `EuclideanSpace ℝ (Fin (d s))`.
-   - *For (b)* (`exists_mul_norm_le_of_ker_inf_span_mtangentConeAt_eq_bot`,
-     in `LevelCoords.lean`): `ContDiffAt.hasStrictFDerivAt` gives the
+   - *For (b)* (`ContinuousLinearMap.exists_mul_norm_le_of_ker_inf_span_mtangentConeAt_eq_bot`,
+     in `Geometry/Manifold/TangentCone/LowerBound.lean`): `ContDiffAt.hasStrictFDerivAt` gives the
      strict derivative, and `LinearMap.exists_antilipschitzWith`
      applied to the derivative on $T_s$ gives `c s > 0` with
      `c s * ‖u‖ ≤ ‖φ' u‖` on $T_s$, hence on the tangent cone of the
