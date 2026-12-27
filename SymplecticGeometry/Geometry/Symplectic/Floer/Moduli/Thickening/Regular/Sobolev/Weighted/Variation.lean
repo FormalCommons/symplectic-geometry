@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Variation
 
@@ -19,11 +19,11 @@ and `v` a variation of `x`. On the cylinder `i`, the cylinder component
 i z)`, together with the variation of `v` at the extra marks, to the weighted reading
 `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization.
 
-`ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL` (in `Weighted.lean`)
-proves this for the class `Variation.weightedCylinderVariation`, which exists only when the
-cylinder linearization of `v` vanishes near the ends. The statements here take `ζ` as given
-instead, so that they apply where that vanishing is what one wants to prove, as when `v` is built
-from a preimage under `sobolevL`.
+`ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL` (in
+`Weighted/Cylinder.lean`) proves this for the class `Variation.weightedCylinderVariation`, which
+exists only when the cylinder linearization of `v` vanishes near the ends. The statements here
+take `ζ` as given instead, so that they apply where that vanishing is what one wants to prove, as
+when `v` is built from a preimage under `sobolevL`.
 
 ## Main results
 
