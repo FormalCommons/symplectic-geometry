@@ -105,17 +105,6 @@ theorem flowLineHamiltonian_vadd (σ : JHSimplex ω n) (a : ℝ) (ℓ : SimplexF
   funext y
   rw [flowLineHamiltonian_apply, flowLineHamiltonian_apply, SimplexFlowLine.curve_vadd]
 
-/-- The Hamiltonian along a flow line `ℓ` read at `(c + s, t)` is the Hamiltonian along `ℓ`
-composed with the translation by `(c, 0)`. -/
-theorem flowLineHamiltonian_const_add_eq_comp (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n)
-    (c : ℝ) :
-    (fun z : ℝ × ℝ ↦ σ.flowLineHamiltonian ℓ (c + z.1, z.2)) =
-      σ.flowLineHamiltonian ℓ ∘ (· + (c, 0)) := by
-  funext z
-  rw [comp_apply]
-  congr 1
-  ext <;> simp [add_comm]
-
 /-- The Hamiltonian along a flow line is smooth jointly in the time `(s, t)` and the point
 of `M`. -/
 theorem contMDiff_flowLineHamiltonian (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
