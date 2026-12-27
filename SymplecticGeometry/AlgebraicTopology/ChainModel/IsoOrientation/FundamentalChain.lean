@@ -110,15 +110,9 @@ theorem singularChains_map_fundamentalSingularChain {s : X.Idx} {t : Y.Idx}
   have hchain : map ℤ (vertexSimplicialMap e hφ) (X.dim s) (X.fundamentalChain s z) =
       LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain Y.triangulation.K ℤ) ht
         (Y.fundamentalChain t (e.orientationEquiv h z)) := by
-    have hcast : ∀ {m n : ℕ} (hmn : m = n) (y : OrderedSimplicialChain Y.triangulation.K ℤ m),
-        toFinsetFinsupp ℤ n
-            (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain Y.triangulation.K ℤ) hmn y) =
-          toFinsetFinsupp ℤ m y := by
-      rintro m n rfl y
-      rw [LinearEquiv.cast_refl_apply]
     refine toFinsetFinsupp_injective ?_
     rw [toFinsetFinsupp_map_of_forall_mem_support_strictMonoOn _ _ hsupp,
-      toFinsetFinsupp_fundamentalChain, hcast, toFinsetFinsupp_fundamentalChain,
+      toFinsetFinsupp_fundamentalChain, toFinsetFinsupp_cast, toFinsetFinsupp_fundamentalChain,
       toFinsetFinsupp_orientationEquiv_apply e hφ hmono h, coe_vertexSimplicialMap]
     congr 1
     funext σ
