@@ -47,6 +47,9 @@ that does not use the equations serves both.
 * `SymplecticGeometry.Floer.PreTrajectory.loop` and
   `SymplecticGeometry.Floer.PreTrajectory.cylinderClass`: the loop of the periodic solution at a
   puncture, and the class of cylinders of the map of a cylinder.
+* `SymplecticGeometry.Floer.PreTrajectory.cylinderHomotopy`: the homotopy traced by the map of a
+  cylinder, closed up by its orbits, whose class is the class of the cylinder
+  (`SymplecticGeometry.Floer.PreTrajectory.mk_cylinderHomotopy`).
 * `SymplecticGeometry.Floer.PreTrajectory.cylinderMap` and
   `SymplecticGeometry.Floer.PreTrajectory.sphereMap`: the maps of a pre-trajectory on its
   cylinders, in the coordinates `(s, t)`, and on its spheres.
@@ -519,6 +522,39 @@ theorem cylinderClass_def (i : Fin (x.domain.length + 1)) :
         (fun s ↦ (x.cylinderMap_one i s).symm)
         (x.tendsto_cylinderMap_atBot i) (x.tendsto_cylinderMap_atTop i) :=
   (rfl)
+
+/-- **The homotopy traced by the cylinder `i`, closed up by its orbits**: the homotopy
+`CylinderClass.asymptoticHomotopy` of its map, from the loop `x.loop i.castSucc` to the loop
+`x.loop i.succ`, which runs through the loop of the cylinder at the height `log (r / (1 - r))` at
+the time `r ∈ (0, 1)`. -/
+def cylinderHomotopy (i : Fin (x.domain.length + 1)) :
+    ContinuousMap.Homotopy (x.loop i.castSucc) (x.loop i.succ) :=
+  CylinderClass.asymptoticHomotopy (x.continuous_cylinderMap i)
+    (fun s ↦ (x.cylinderMap_one i s).symm) (x.tendsto_cylinderMap_atBot i)
+    (x.tendsto_cylinderMap_atTop i)
+
+theorem cylinderHomotopy_def (i : Fin (x.domain.length + 1)) :
+    x.cylinderHomotopy i =
+      CylinderClass.asymptoticHomotopy (x.continuous_cylinderMap i)
+        (fun s ↦ (x.cylinderMap_one i s).symm) (x.tendsto_cylinderMap_atBot i)
+        (x.tendsto_cylinderMap_atTop i) :=
+  (rfl)
+
+/-- **The class of the closed-up cylinder is the class of the cylinder.** -/
+@[simp]
+theorem mk_cylinderHomotopy (i : Fin (x.domain.length + 1)) :
+    CylinderClass.mk (x.cylinderHomotopy i) = x.cylinderClass i := by
+  rw [cylinderHomotopy_def, cylinderClass_def, CylinderClass.ofAsymptotic_def]
+
+/-- At the time `r` and the point `t ∈ [0, 1]` of the circle, the closed-up cylinder is the orbit
+of the negative end at `t` for `r = 0`, that of the positive end for `r = 1`, and the map of the
+cylinder at `(log (r / (1 - r)), t)` otherwise (`SymplecticGeometry.asymptoticLoopMap`). -/
+@[simp]
+theorem cylinderHomotopy_apply_coe (i : Fin (x.domain.length + 1)) (r t : unitInterval) :
+    x.cylinderHomotopy i (r, ((t : ℝ) : AddCircle (1 : ℝ))) =
+      asymptoticLoopMap (x.cylinderMap i) (x.loop i.castSucc).toLoop (x.loop i.succ).toLoop
+        (r, t) := by
+  rw [cylinderHomotopy_def, CylinderClass.asymptoticHomotopy_apply_coe]
 
 /-! #### The maps of the spheres -/
 

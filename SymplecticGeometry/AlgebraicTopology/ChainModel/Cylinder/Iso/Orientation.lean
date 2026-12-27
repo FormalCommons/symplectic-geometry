@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.OrientationProd
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Orientation.Prod
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoProd
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
