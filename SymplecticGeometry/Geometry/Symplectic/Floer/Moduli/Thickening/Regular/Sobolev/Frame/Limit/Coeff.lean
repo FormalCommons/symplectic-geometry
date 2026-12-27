@@ -19,6 +19,7 @@ import SymplecticGeometry.Order.Filter.AtTopBot.Prod
 import SymplecticGeometry.Topology.Algebra.Periodic
 import SymplecticGeometry.Topology.Separation.Regular
 import SymplecticGeometry.Topology.VectorBundle.Frame
+import SymplecticGeometry.Topology.VectorBundle.Tendsto
 
 /-!
 # The limits of the coefficient field of a cylinder frame at the ends
@@ -36,7 +37,10 @@ shows that a vector field along the cylinder that tends to the zero section of `
 `|s| → ∞`, and whose coordinates in the frame have period one in `t`, has coordinates that tend
 to `0` as `|s| → ∞`, uniformly in `t`: at each time the joint limit above applies with `w = 0`,
 and compactness of `[0, 1]` makes the limit uniform
-(`Function.Periodic.tendsto_prod_top_of_forall_mem_Icc`).
+(`Function.Periodic.tendsto_prod_top_of_forall_mem_Icc`). Conversely, coordinates of period one in
+`t` that tend to `0` as `|s| → ∞` give a vector field that tends to the zero section: the
+vectors `Φ z w` tend to those of the limit frame jointly in `w` and `z`
+(`Bundle.tendsto_prod_mk_apply_of_forall_tendsto`).
 
 Both ends are proved at once, along a filter `l` on `s` (`CylinderFrame.tendsto_toEquiv_symm_apply`,
 `CylinderFrame.tendsto_zeroOrderCoeff`), from the three facts that each end supplies: the `C¹`
@@ -52,6 +56,9 @@ stationary cylinder in the limit frame.
   that tend to `w`.
 * `CylinderFrame.tendsto_toEquiv_symm_apply_zero`: a vector field along the cylinder that tends
   to the zero section of `TM` as `|s| → ∞` has coordinates in the frame that tend to `0`.
+* `CylinderFrame.tendsto_totalSpace_mk_apply_zero`: the converse; if `v : ℝ × ℝ → F` has period
+  one in `t` and tends to `0` as `|s| → ∞`, the vector field `z ↦ Φ z (v z)` tends to the zero
+  section of `TM`.
 * `CylinderFrame.tendsto_zeroOrderCoeff_atBot`, `CylinderFrame.tendsto_zeroOrderCoeff_atTop`: the
   limits of the coefficient of order zero.
 * `CylinderFrame.tendsto_frameCoeffOf_atBot`, `CylinderFrame.tendsto_frameCoeffOf_atTop`,
@@ -214,6 +221,50 @@ theorem tendsto_toEquiv_symm_apply_zero
       Φ.tendstoLoopC1_limitFrameAtBot (hV.mono_left le_sup_left) hper).sup
     (Φ.tendsto_toEquiv_symm_apply_prod_top Φ.isUnitaryLoopFrame_limitFrameAtTop
       Φ.tendstoLoopC1_limitFrameAtTop (hV.mono_left le_sup_right) hper)
+
+/-- **A field with coordinates tending to zero tends to the zero section.** Let the frame `Φ` tend
+in `C¹`, along a filter `l` on `s` and on each vector, to a loop of unitary frames `ψ` along a
+loop `γ`. If `v : ℝ × ℝ → F` has period one in `t` and tends to `0` along `l ×ˢ ⊤`, then the
+vector field `z ↦ Φ z (v z)` along the cylinder tends to the zero section of `TM` along
+`l ×ˢ ⊤`. This is the converse of `CylinderFrame.tendsto_toEquiv_symm_apply_prod_top`. -/
+theorem tendsto_totalSpace_mk_apply_prod_top {l : Filter ℝ}
+    {J : SmoothAlmostComplexStructure I M} {γ : ℝ → M} {ψ : ℝ → F →L[ℝ] E}
+    (hψ : IsUnitaryLoopFrame ω J γ ψ)
+    (hl : ∀ a, TendstoLoopC1 I.tangent
+      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z a⟩ : TangentBundle I M))
+      (fun t ↦ ⟨γ t, ψ t a⟩) l)
+    {v : ℝ × ℝ → F} (hv : Tendsto v (l ×ˢ ⊤) (𝓝 0))
+    (hper : ∀ z : ℝ × ℝ, v (z.1, z.2 + 1) = v z) :
+    Tendsto (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z (v z)⟩ : TangentBundle I M))
+      (l ×ˢ ⊤) (𝓝ˢ (Set.range (Bundle.zeroSection E (TangentSpace I)))) := by
+  have := Φ.finiteDimensional
+  refine Function.Periodic.tendsto_prod_top_of_forall_mem_Icc one_pos (fun z ↦ ?_)
+    fun t₀ _ ↦ ?_
+  · simp only [apply_add_one, hper]
+    exact Bundle.TotalSpace.ext (congrArg x.u (x.domain.cylinderPoint_add_one i z.1 z.2)) HEq.rfl
+  -- Near `(s, t₀)`, the vectors `Φ z w` tend to `ψ t₀ w` jointly in `w` and `z`.
+  have h := (Bundle.tendsto_prod_mk_apply_of_forall_tendsto (F := E) (E := TangentSpace I)
+    (b := fun z : ℝ × ℝ ↦ x.u (x.domain.cylinderPoint i z)) (A := fun z ↦ Φ z) (A₀ := ψ t₀)
+    (fun a ↦ (hl a).tendsto (t₀ := t₀) (hψ.continuous a).continuousAt) 0).comp
+    ((hv.mono_left (prod_mono le_rfl le_top)).prodMk tendsto_id)
+  exact h.mono_right (nhds_le_nhdsSet
+    ⟨γ t₀, congrArg (Bundle.TotalSpace.mk' E (γ t₀)) (ψ t₀).map_zero.symm⟩)
+
+/-- **A field with coordinates tending to zero at both ends tends to the zero section.** If
+`v : ℝ × ℝ → F` has period one in `t` and tends to `0` as `|s| → ∞`, then the vector field
+`z ↦ Φ z (v z)` along the cylinder tends to the zero section of `TM` as `|s| → ∞`. This is the
+converse of `CylinderFrame.tendsto_toEquiv_symm_apply_zero`. -/
+theorem tendsto_totalSpace_mk_apply_zero {v : ℝ × ℝ → F}
+    (hv : Tendsto v (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (𝓝 0))
+    (hper : ∀ z : ℝ × ℝ, v (z.1, z.2 + 1) = v z) :
+    Tendsto (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z (v z)⟩ : TangentBundle I M))
+      (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop)
+      (𝓝ˢ (Set.range (Bundle.zeroSection E (TangentSpace I)))) := by
+  rw [comap_abs_fst_atTop] at hv ⊢
+  exact (Φ.tendsto_totalSpace_mk_apply_prod_top Φ.isUnitaryLoopFrame_limitFrameAtBot
+      Φ.tendstoLoopC1_limitFrameAtBot (hv.mono_left le_sup_left) hper).sup
+    (Φ.tendsto_totalSpace_mk_apply_prod_top Φ.isUnitaryLoopFrame_limitFrameAtTop
+      Φ.tendstoLoopC1_limitFrameAtTop (hv.mono_left le_sup_right) hper)
 
 /-! ### The coefficient of order zero -/
 
