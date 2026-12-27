@@ -157,16 +157,14 @@ of `c (j + 1)` and its exit point in the unstable set. -/
 theorem mem_stableSet_and_mem_unstableSet_of_mem_boxPieces {j : ℕ}
     {γ' : (D.B j).unstable → (D.B j).stable} {X : Set ((D.B j).stable × (D.B j).unstable)}
     {s : ℝ} {q : M × M} (hq : q ∈ D.boxPieces j γ' X s) (hs : s ≤ 0)
-    (hS : ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
-      (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
-    (hU : ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
-      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    (hS : (D.B j).StableFactorInStableSet (D.r j))
+    (hU : (D.B j).UnstableFactorInUnstableSet (D.r j))
     (hγ' : ‖γ' 0‖ ≤ D.r j) :
     q.1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
       q.2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
   rw [D.boxPieces_of_nonpos hs] at hq
   obtain ⟨y, hy, -, rfl⟩ := hq
-  exact ⟨hS _ hγ', hU _ (mem_closedBall_zero_iff.1 hy)⟩
+  exact ⟨hS.read_mem (mem_closedBall_zero_iff.2 hγ'), hU.read_mem hy⟩
 
 /-- **Off the face, a piece of a box is not broken.** Suppose that each `Φ j` reads the negative
 gradient flow forward in box `j` (`BoxChainData.ReadsFlow`), that box `j` reads its box of radius
@@ -211,10 +209,8 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces (hΦ : D.
     {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
     {X : Set ((D.B j).stable × (D.B j).unstable)} {s : ℝ} {q : M × M}
     (hq : q ∈ D.boxPieces j γ' X s) (hs : s ∈ Icc 0 1)
-    (hS : ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
-      (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
-    (hU : ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
-      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    (hS : (D.B j).StableFactorInStableSet (D.r j))
+    (hU : (D.B j).UnstableFactorInUnstableSet (D.r j))
     (hread : InjOn (D.B j).read
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)))
     (hρ₀ : 0 ≤ D.ρ₀ j) (hρ₀r : D.ρ₀ j ≤ D.r j)

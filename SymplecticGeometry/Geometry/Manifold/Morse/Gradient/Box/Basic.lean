@@ -1327,6 +1327,20 @@ theorem UnstableFactorInUnstableSet.read_mem {r : ℝ} (h : B.UnstableFactorInUn
     B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c :=
   (B.unstableFactorInUnstableSet_def r).1 h y hy
 
+variable {B} in
+/-- If `B` reads its stable factor into the stable set of `c` up to radius `r`, it does so up to
+every radius `r' ≤ r`. -/
+theorem StableFactorInStableSet.mono {r r' : ℝ} (h : B.StableFactorInStableSet r) (hr : r' ≤ r) :
+    B.StableFactorInStableSet r' := fun _ hx ↦
+  h.read_mem (closedBall_subset_closedBall hr hx)
+
+variable {B} in
+/-- If `B` reads its unstable factor into the unstable set of `c` up to radius `r`, it does so up
+to every radius `r' ≤ r`. -/
+theorem UnstableFactorInUnstableSet.mono {r r' : ℝ} (h : B.UnstableFactorInUnstableSet r)
+    (hr : r' ≤ r) : B.UnstableFactorInUnstableSet r' := fun _ hy ↦
+  h.read_mem (closedBall_subset_closedBall hr hy)
+
 /-- A map `Ψ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` **reads the negative gradient flow `φ` forward on the box of
 radius `ρ`** of the box chart `B` if, for every `t ≥ 0` and every `y` whose orbit under `Ψ` stays
 in the closed box of radius `ρ` over `[0, t]`, `φ t (B.read y) = B.read (Ψ t y)`. Times `t < 0`

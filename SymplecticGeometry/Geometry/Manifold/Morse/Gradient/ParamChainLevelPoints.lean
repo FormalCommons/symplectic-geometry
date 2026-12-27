@@ -939,8 +939,8 @@ theorem exists_homeomorph_brokenEndChains_isBrokenChainRecord (hMS : IsMorseSmal
     obtain ⟨hfst, -, hexit, hlast⟩ := hP v₀ hv₀r
     exact ht.isBrokenChainRecord_of_isBrokenEndChainsChart (hD.readsFlow.of_le fun _ ↦ le_rfl)
       (fun j hj ↦ mem_criticalPoints_iff_mfderiv_eq_zero.2 (hD.mfderiv_eq_zero j hj))
-      (hD.read_mem_stableSet_zero y₀ hD.norm_y₀_lt.le)
-      (hD.read_mem_unstableSet n le_rfl v₀ ((mem_closedBall_zero_iff.1 hv₀r).trans (ht.r_le n)))
+      (hD.read_mem_stableSet_zero.read_mem (mem_closedBall_zero_iff.2 hD.norm_y₀_lt.le))
+      ((hD.read_mem_unstableSet n le_rfl).read_mem (closedBall_subset_closedBall (ht.r_le n) hv₀r))
       hD.x_mem_unstableSet hD.tendsto_x (fun j hj ↦ (hD.step j hj).c_ne) he ha.le
       (fun hbs ↦ (hD.maximum_start hbs).2.2.2) hnc
       (fun hbe ↦ ⟨(hD.minimum_end hbe).2.2.1, (hD.minimum_end hbe).2.2.2.1,

@@ -614,10 +614,8 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ (hΦ : D.ReadsFlow) {
     (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
       ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
         P' (τ', x, v') ∈ D.paramChains Γ I (k + 2) ∧ (P' (τ', x, v')).2.1 = τ')
-    (hS : ∀ y : (D.B (k + 1)).stable, ‖y‖ ≤ D.r (k + 1) →
-      (D.B (k + 1)).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (k + 1 + 1)))
-    (hU : ∀ y : (D.B (k + 1)).unstable, ‖y‖ ≤ D.r (k + 1) →
-      (D.B (k + 1)).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1 + 1)))
+    (hS : (D.B (k + 1)).StableFactorInStableSet (D.r (k + 1)))
+    (hU : (D.B (k + 1)).UnstableFactorInUnstableSet (D.r (k + 1)))
     (hread : InjOn (D.B (k + 1)).read
       (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
         closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))))
@@ -684,10 +682,8 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs (hΦ : D.Rea
     (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
       ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
         P' (τ', x, v') ∈ D.paramChains Γ I (k + 2) ∧ (P' (τ', x, v')).2.1 = τ')
-    (hS : ∀ y : (D.B (k + 1)).stable, ‖y‖ ≤ D.r (k + 1) →
-      (D.B (k + 1)).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (k + 1 + 1)))
-    (hU : ∀ y : (D.B (k + 1)).unstable, ‖y‖ ≤ D.r (k + 1) →
-      (D.B (k + 1)).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1 + 1)))
+    (hS : (D.B (k + 1)).StableFactorInStableSet (D.r (k + 1)))
+    (hU : (D.B (k + 1)).UnstableFactorInUnstableSet (D.r (k + 1)))
     (hρ₀ : 0 ≤ D.ρ₀ (k + 1)) {A₁ : Set (ℝ × X × W)} {m : (Fin (k + 1) → ℝ) × Y → X}
     (hm : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S, ∀ s ∈ closedBall (0 : W) δ₁',
       (τ' (Fin.last k).castSucc, m (Fin.init τ', y), s) ∈ A₁)
