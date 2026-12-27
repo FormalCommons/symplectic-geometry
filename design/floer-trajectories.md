@@ -1850,7 +1850,7 @@ charts of `Floer.TendstoLoopC1` (`Limit/LoopC1Dist.lean`).
   and `_atBot`, `Thickening/Perturbation.lean`), so that the thickened
   operator is the Floer operator
   (`TrajectoryDomain.cylinderOperatorOfTerms_of_forall_eq_zero`); the map is
-  smooth and of period one (`PreTrajectory.contMDiff_cylinderMap`,
+  smooth and of period one (`PreTrajectory.contMDiff_cylinder`,
   `PreTrajectory.cylinderMap_add_one`) and converges to the orbit
   (`PreTrajectory.tendsto_cylinderMap_atTop`); the structure of the vertex
   is compatible with `ω` (`JHSimplex.compatible_vertexJ`), its Hamiltonian

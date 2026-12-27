@@ -500,9 +500,10 @@ theorem floerOperator_cylinder_of_eq_empty (hA : A = ∅) (i : Fin (x.domain.len
         (fun z y ↦ (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y)
         (fun _ _ ↦ 0)
         (σ.flowLineHamiltonian (x.flowLine i))
-        (fun z ↦ x.u (x.domain.cylinderPoint i z)) z = 0 := by
+        (x.cylinderMap i) z = 0 := by
   subst hA
-  simpa using x.cylinderOperatorOfTerms_eq_zero i z
+  exact (TrajectoryDomain.cylinderOperatorOfTerms_of_isEmpty _ _ _ _ _ _ _).symm.trans
+    (x.cylinderOperatorOfTerms_eq_zero i z)
 
 /-- **Off the segments of the data, the map is pseudoholomorphic on a sphere**: on a sphere that
 lies in the segment of no datum, every perturbation term vanishes
