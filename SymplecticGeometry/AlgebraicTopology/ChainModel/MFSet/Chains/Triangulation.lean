@@ -24,7 +24,10 @@ map `T` of Pardon's proof of [Pardon2016, Lemma 8.7.7]. A generator `(i, σ)` of
 pushforward along `σ` of the fundamental singular chain of the top stratum of the triangulated
 cell `τ.cell i`, with the orientation carried along the isomorphism `τ.cellIso i`, and each
 singular simplex of that chain is read as the generator of `simplicial` that it defines
-(`SymplecticGeometry.MFSet.simplicialGenerator`).
+(`SymplecticGeometry.MFSet.simplicialGenerator`). Unlike Pardon's map, it asks the triangulation to
+be ordered, so that the face identifications keep the order of the vertices in which the
+simplices of fundamental chains are read; a subdivision makes any triangulation ordered
+(`SymplecticGeometry.MFSet.Triangulation.isOrdered_subdivision`).
 
 The fundamental singular chain of a cell has coefficients in `ULift ℤ`, and the chains of an
 MF-set are built over `ℤ` and then base changed. So the map is first built over `ℤ`. A singular
