@@ -8,10 +8,10 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Triangulation
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.FundamentalChain
-import SymplecticGeometry.Data.Finset.Sort
 
 /-!
 # The chain map from the chains of a triangulated MF-set to simplicial chains
@@ -328,17 +328,10 @@ homeomorphism, is the identity. -/
 theorem cellGenerator_simplex {n : ℕ} (ρ : C(PLCell.simplex.{u} n, X))
     (c : AbstractSimplicialComplex.RealizationCell (PLCell.simplex.{u} n).triangulation.K n) :
     cellGenerator (PLCell.simplex.{u} n) ρ c = ⟨⟨n⟩, PLCell.simplex_dim_top, ρ⟩ := by
-  -- The vertices of `c` are all the vertices, enumerated in increasing order by `ULift.up`.
-  have he : (fun i : ULift.{u} (Fin (n + 1)) => c.vertexEmbedding i.down) = id :=
-    funext fun i => c.coe_vertexEmbedding ▸ Finset.orderEmbOfFin_univ_ulift c.property i.down
   refine Generator.ext rfl fun x => ?_
   rw [eqToHom_refl, CategoryTheory.id_apply, cellGenerator_map_apply]
-  refine congrArg ρ ((PLCell.simplex.{u} n).triangulation.e.symm.injective (Subtype.ext ?_))
-  rw [Homeomorph.symm_apply_apply, c.affineSimplexMap_apply_val,
-    PLCell.coe_simplex_triangulation_e_symm_apply, PLCell.down_simplexHomeomorphToTop_apply,
-    Convexity.StdSimplex.map_map]
-  exact congrArg Convexity.StdSimplex.weights
-    ((congrArg (Convexity.StdSimplex.map · x) he).trans (Convexity.StdSimplex.map_id x))
+  refine congrArg ρ ((PLCell.simplexHomeomorphToTop n).injective (ULift.ext ?_))
+  rw [PLCell.down_simplexHomeomorphToTop_triangulation_e_affineSimplexMap]
 
 /-- **The fundamental simplicial chain of the standard simplex.** The fundamental simplicial chain
 of the greatest stratum of the standard `n`-simplex along `ρ` is the summand of the generator with
@@ -351,22 +344,14 @@ theorem fundamentalSimplicialChain_simplex_top {n : ℕ} (ρ : C(PLCell.simplex.
   refine LinearMap.ext_on
     (PLCell.span_stdSimplexOrientation (V := (⊤ : (PLCell.simplex.{u} n).Idx))) fun _ hx => ?_
   rw [Set.mem_singleton_iff.mp hx]
-  -- The only cell of dimension `n` of the triangulation is the simplex of all vertices.
-  let c₀ : AbstractSimplicialComplex.RealizationCell (PLCell.simplex.{u} n).triangulation.K n :=
-    ⟨(PLCell.stdSimplexIdxOrderIso (ULift.{u} (Fin (n + 1)))).symm ⊤, by
-      rw [PLCell.coe_stdSimplexIdxOrderIso_symm_apply]
-      exact PLCell.card_univ_simplex⟩
-  have hc₀ : c₀.val.val = (⊤ : (PLCell.simplex.{u} n).Idx).val :=
-    PLCell.coe_stdSimplexIdxOrderIso_symm_apply _
-  rw [fundamentalSimplicialChain_eq_finsum, finsum_eq_single _ c₀ fun c hc => ?_,
-    PLCell.toFinsetFinsupp_fundamentalChain, PLCell.toFinsetFinsupp_stdSimplexOrientation_simplex]
-  · rw [hc₀, Finsupp.single_eq_same, one_smul]
-    exact intChainsLof_congr (cellGenerator_simplex ρ c₀) HEq.rfl
-  · rw [PLCell.toFinsetFinsupp_fundamentalChain,
-      PLCell.toFinsetFinsupp_stdSimplexOrientation_simplex,
-      Finsupp.single_eq_of_ne' fun h' =>
-        hc (AbstractSimplicialComplex.RealizationCell.ext (hc₀.trans h').symm),
-      zero_smul]
+  -- The only cell of dimension `n` of the triangulation is its top cell.
+  rw [fundamentalSimplicialChain_eq_finsum,
+    finsum_eq_single _ (PLCell.simplexTriangulationTopCell n)
+      fun c hc => (hc (PLCell.eq_simplexTriangulationTopCell c)).elim,
+    ← OrderedSimplicialChain.toFinsetFinsupp_cast PLCell.simplex_dim_top,
+    PLCell.cast_fundamentalChain_simplex_top, OrderedSimplicialChain.toFinsetFinsupp_single,
+    Finsupp.single_eq_same, one_smul]
+  exact intChainsLof_congr (cellGenerator_simplex ρ _) HEq.rfl
 
 end FundamentalChain
 
