@@ -950,7 +950,8 @@ final theorem does not use them.
    Point 4 takes `S = {y₀}` for one vector `y₀`, unless `x` is a maximum.
    The text below writes `y₀` for a point of `S`. The
    hypotheses are those of `exists_continuousOn_mem_boxPieces_univ` at box
-   `0`, the hypotheses `hS`, `hU` and the injectivity of `read` of
+   `0`, with the estimates of `D.Φ 0` taken as one `FlowSlabEstimates`, the
+   hypotheses `hS`, `hU` and the injectivity of `read` of
    `eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces` at box
    `0`, and `D.ReadsFlow`. Apply `exists_continuousOn_mem_boxPieces_univ`
    with `X = (D.B 0).stable`, `A = S` and `γ' y = fun _ ↦ y` (Lipschitz
