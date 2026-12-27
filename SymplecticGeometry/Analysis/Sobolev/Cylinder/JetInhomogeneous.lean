@@ -16,7 +16,7 @@ import TauCeti.Analysis.Sobolev.Cylinder.Regularity
 /-!
 # `W^{1,p}` solutions of `(∂ₛ + i ∂ₜ + B) ξ = g` with `g` of class `Cˡ` are of class `Cˡ`
 
-Let `F` be a finite-dimensional complex inner product space and `a : ℝ × ℝ → F × F × F →L[ℝ] F`
+Let `F` be a finite-dimensional complex normed space and `a : ℝ × ℝ → F × F × F →L[ℝ] F`
 an essentially bounded coefficient field on jets `(v, b, c)` (value, `∂ₛ`, `∂ₜ`) of maps
 `ℝ × ℝ → F`, of period one in `t`, with principal part `b + i c` and zero-order part
 `B z = a z ∘ inl` of class `Cˡ`, `1 ≤ ℓ`. Its operator is `D = ∂ₛ + i ∂ₜ + B`. This file shows
@@ -65,7 +65,7 @@ open scoped ENNReal NNReal
 
 namespace TauCeti.CylinderSobolev
 
-variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
   {a : ℝ × ℝ → F × F × F →L[ℝ] F} {g : ℝ × ℝ → F} {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 /-- **`W^{1,p}` solutions of `(∂ₛ + i ∂ₜ + B) ξ = g` are regular.** Let `2 < p < ∞`,
