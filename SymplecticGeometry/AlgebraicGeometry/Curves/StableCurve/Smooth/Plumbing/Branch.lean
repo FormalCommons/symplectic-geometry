@@ -39,8 +39,8 @@ branch that the general transition matrices and vectors of the marks of
 * at `τ f = 0` the branch matrix has rank one, with image the line of `Z e *ᵥ ![0, 1]`, the
   point where the node sits (`TreeCurve.branchMatrix_mulVec_of_eq_zero`); for the moved
   coordinates that point is `Z e *ᵥ ![σ e, 1]`
-  (`TreeCurve.branchMatrix_shift_mulVec_of_eq_zero`). So at gluing parameters `0` the vector of a
-  mark is a multiple of the coordinates of its projection
+  (`TreeCurve.exists_branchMatrix_shift_mulVec_eq_smul_of_eq_zero`). So at gluing parameters `0`
+  the vector of a mark is a multiple of the coordinates of its projection
   (`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`);
 * for the affine coordinates `Z e = !![1, a; 0, 1]` the branch matrix is the plumbing matrix
   (`TreeCurve.branchMatrix_eq_plumbingMatrix`);
@@ -105,6 +105,7 @@ theorem branchMatrix_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R
 
 /-- The determinant of a branch matrix is `-τ f * (det (Z e) * det (Z e'))`, with `e'` the reverse
 of `e`. -/
+@[simp]
 theorem det_branchMatrix (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
     (τ : C.Flag → R) (e : (serreGraph C.data).E) :
     (C.branchMatrix Z τ e).det =
@@ -123,18 +124,10 @@ theorem branchMatrix_mul_branchMatrix_rev (Z : (serreGraph C.data).E → Matrix 
     ext i j
     fin_cases i <;> fin_cases j <;> simp
   rw [branchMatrix_def, branchMatrix_def, SerreGraph.rev_rev, serreGraph_rev_fst]
-  calc Z e * !![0, τ e.1; 1, 0] * (Z ((serreGraph C.data).rev e)).adjugate *
-        (Z ((serreGraph C.data).rev e) * !![0, τ e.1; 1, 0] * (Z e).adjugate)
-      = Z e * (!![0, τ e.1; 1, 0] * ((Z ((serreGraph C.data).rev e)).adjugate *
-          Z ((serreGraph C.data).rev e)) * !![0, τ e.1; 1, 0]) * (Z e).adjugate := by
-        simp only [Matrix.mul_assoc]
-    _ = ((Z ((serreGraph C.data).rev e)).det * τ e.1) • (Z e * (Z e).adjugate) := by
-        rw [Matrix.adjugate_mul, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hJ,
-          Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul,
-          smul_smul]
-    _ = _ := by
-        rw [Matrix.mul_adjugate, smul_smul]
-        ring_nf
+  simp only [Matrix.mul_assoc, ← Matrix.mul_assoc (Matrix.adjugate _), Matrix.adjugate_mul]
+  simp only [← Matrix.mul_assoc, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hJ,
+    Matrix.mul_adjugate, smul_smul]
+  ring_nf
 
 /-- **At gluing parameter `0` a branch matrix has rank one**: it sends every vector `u` to
 `(adjugate (Z e') *ᵥ u) 0 • (Z e *ᵥ ![0, 1])`, a multiple of the coordinates `Z e *ᵥ ![0, 1]` of
@@ -165,7 +158,7 @@ theorem branchMatrix_mulVec_eq_det_smul_of_eq_zero
 matrices `Z e * !![1, σ e; 0, 1]` of the coordinates `u ↦ Z e • (σ e + u)`, the branch matrix of
 `e` with `τ f = 0` sends every vector to a multiple of `Z e *ᵥ ![σ e, 1]`, the coordinates of the
 point where the moved node sits. -/
-theorem branchMatrix_shift_mulVec_of_eq_zero
+theorem exists_branchMatrix_shift_mulVec_eq_smul_of_eq_zero
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (σ : (serreGraph C.data).E → R)
     {τ : C.Flag → R} {e : (serreGraph C.data).E} (hτ : τ e.1 = 0) (u : Fin 2 → R) :
     ∃ c : R, C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e *ᵥ u = c • (Z e *ᵥ ![σ e, 1]) := by
@@ -223,11 +216,12 @@ theorem branchCoordPoly_def (e : (serreGraph C.data).E) :
 
 /-- Evaluated at `(σ, τ, Z)`, the polynomial coordinate matrix of `e` is
 `Z e * !![1, σ e; 0, 1]`. -/
+@[simp]
 theorem map_eval_branchCoordPoly (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
     (σ : (serreGraph C.data).E → R) (τ : C.Flag → R) (e : (serreGraph C.data).E) :
-    (eval (Sum.elim (Sum.elim σ τ) fun p ↦ Z p.1 p.2.1 p.2.2)).mapMatrix (C.branchCoordPoly e) =
+    (C.branchCoordPoly e).map (eval (Sum.elim (Sum.elim σ τ) fun p ↦ Z p.1 p.2.1 p.2.2)) =
       Z e * !![1, σ e; 0, 1] := by
-  rw [branchCoordPoly_def, map_mul]
+  rw [← RingHom.mapMatrix_apply, branchCoordPoly_def, map_mul]
   congr 1
   · ext i j
     simp
@@ -245,7 +239,7 @@ theorem branchMatrix_eq_map_eval (Z : (serreGraph C.data).E → Matrix (Fin 2) (
   rw [map_branchMatrix]
   congr 1
   · ext e : 1
-    rw [map_eval_branchCoordPoly]
+    rw [RingHom.mapMatrix_apply, map_eval_branchCoordPoly]
   · ext f
     simp
 
@@ -341,6 +335,45 @@ theorem exists_markVector_branchMatrix_zero_eq_smul
       rw [C.branchMatrix_mulVec_eq_det_smul_of_eq_zero Z (τ := 0) (Pi.zero_apply _), one_mul,
         hZ, hZ]⟩) v i
 
+/-- **At gluing parameters `0`, marks with distinct projections have independent vectors.** Let
+`y` be homogeneous coordinates of the special points as in
+`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`. If the projections of the marks of `i`
+and `j` onto `v` are distinct, the vectors of these marks on `v`, for the branch matrices with all
+gluing parameters `0`, span distinct lines. -/
+theorem det_markVector_branchMatrix_zero_ne_zero
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) {v : C.V} {i j : L}
+    (h : C.pointToward v i ≠ C.pointToward v j) :
+    (Matrix.of ![C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i,
+      C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v j]).det ≠ 0 := by
+  -- Each vector is a nonzero multiple of the coordinates of the projection of its mark.
+  obtain ⟨a, ha, c, hc, hi⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y hy hZ v i
+  obtain ⟨b, hb, d, hd, hj⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y hy hZ v j
+  rw [hi, hj, Matrix.det_of_smul_smul]
+  refine mul_ne_zero (mul_ne_zero hc hd) fun hab ↦ h ?_
+  have hab := hy a b ((congrArg Sigma.fst ha).trans (congrArg Sigma.fst hb).symm) hab
+  subst hab
+  exact eq_of_heq (Sigma.mk.inj (ha.symm.trans hb)).2
+
+/-- **The denominator of a finite cross ratio does not vanish at gluing parameters `0`.** Let `y`
+be homogeneous coordinates of the special points as in
+`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`. If the cross ratio of the tree at the
+quadruple `q` is finite, the denominator of the cross ratio of the vectors of the marks of `q` on
+`plumbComponent C q`, for the branch matrices with all gluing parameters `0`, is nonzero. -/
+theorem crossRatioDen_branchMatrix_zero_ne_zero
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) {q : Fin 4 ↪ L}
+    (hq : C.crossRatios q ≠ ∞) :
+    C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 := by
+  obtain ⟨h01, h23⟩ := C.pointToward_plumbComponent_ne_of_crossRatios_ne hq
+  rw [crossRatioDen_def]
+  exact mul_ne_zero (C.det_markVector_branchMatrix_zero_ne_zero y hy hZ h01)
+    (C.det_markVector_branchMatrix_zero_ne_zero y hy hZ h23)
+
 end Field
 
 /-! ### The denominators of the cross ratios near gluing parameters `0` -/
@@ -348,58 +381,6 @@ end Field
 section CrossRatio
 
 open MvPolynomial Matrix
-
-/-- Where the cross ratio of the tree at a quadruple `q` is finite, the projections of the marks
-of `q 0` and `q 1`, and those of `q 2` and `q 3`, onto `plumbComponent C q` are distinct. -/
-theorem pointToward_plumbComponent_ne_of_crossRatios_ne [Finite L] {q : Fin 4 ↪ L}
-    (hq : C.crossRatios q ≠ ∞) :
-    C.pointToward (C.plumbComponent q) (q 0) ≠ C.pointToward (C.plumbComponent q) (q 1) ∧
-      C.pointToward (C.plumbComponent q) (q 2) ≠ C.pointToward (C.plumbComponent q) (q 3) := by
-  have := Fintype.ofFinite L
-  have h0 := (C.eventually_eval_plumbDen_ne_zero hq).self_of_nhds
-  rw [Prod.fst_zero, Prod.snd_zero, plumbDen_def, map_mul, eval_det_plumbVector,
-    eval_det_plumbVector] at h0
-  simp only [Pi.zero_apply, add_zero] at h0
-  -- The vectors of two marks with the same projection span the same line, so are dependent.
-  have key (k l : Fin 4) (h : (of ![C.markVector (C.plumbingMatrix C.stratumCoord 0)
-      (fun j ↦ ![C.stratumCoord (.inr j), 1]) (C.plumbComponent q) (q k),
-      C.markVector (C.plumbingMatrix C.stratumCoord 0)
-      (fun j ↦ ![C.stratumCoord (.inr j), 1]) (C.plumbComponent q) (q l)]).det ≠ 0) :
-      C.pointToward (C.plumbComponent q) (q k) ≠ C.pointToward (C.plumbComponent q) (q l) :=
-    fun he ↦ h ((eq_iff_det_eq_zero (C.mk_markVector_stratumCoord_zero _ (q k)).symm
-      (C.mk_markVector_stratumCoord_zero _ (q l)).symm).mp (by rw [he]))
-  exact ⟨key 0 1 (left_ne_zero_of_mul h0), key 2 3 (right_ne_zero_of_mul h0)⟩
-
-/-- **The denominator of a finite cross ratio does not vanish at gluing parameters `0`.** Let `y`
-be homogeneous coordinates of the special points as in
-`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`. If the cross ratio of the tree at the
-quadruple `q` is finite, the denominator of the cross ratio of the vectors of the marks of `q` on
-`plumbComponent C q`, for the branch matrices with all gluing parameters `0`, is nonzero. -/
-theorem crossRatioDen_branchMatrix_zero_ne_zero [Finite L]
-    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)
-    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
-      (Matrix.of ![y p, y q]).det = 0 → p = q)
-    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) {q : Fin 4 ↪ L}
-    (hq : C.crossRatios q ≠ ∞) :
-    C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 := by
-  obtain ⟨h01, h23⟩ := C.pointToward_plumbComponent_ne_of_crossRatios_ne hq
-  -- Each vector is a nonzero multiple of the coordinates of the projection of its mark.
-  have hdet (k l : Fin 4)
-      (hkl : C.pointToward (C.plumbComponent q) (q k) ≠ C.pointToward (C.plumbComponent q) (q l)) :
-      (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q k),
-        C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q l)]).det ≠
-        0 := by
-    obtain ⟨a, ha, c, hc, hk⟩ :=
-      C.exists_markVector_branchMatrix_zero_eq_smul y hy hZ (C.plumbComponent q) (q k)
-    obtain ⟨b, hb, d, hd, hl⟩ :=
-      C.exists_markVector_branchMatrix_zero_eq_smul y hy hZ (C.plumbComponent q) (q l)
-    rw [hk, hl, det_of_smul_smul]
-    refine mul_ne_zero (mul_ne_zero hc hd) fun h ↦ hkl ?_
-    have hab := hy a b ((congrArg Sigma.fst ha).trans (congrArg Sigma.fst hb).symm) h
-    subst hab
-    exact eq_of_heq (Sigma.mk.inj (ha.symm.trans hb)).2
-  rw [crossRatioDen_def]
-  exact mul_ne_zero (hdet 0 1 h01) (hdet 2 3 h23)
 
 /-- **The denominators of the cross ratios for the branch matrices do not vanish near `0`.** For
 coordinate matrices `Z` and homogeneous coordinates `m` of the marks, if the denominator of the
@@ -444,7 +425,7 @@ quadruple `q` is finite, the denominator of the cross ratio of the vectors of th
 `plumbComponent C q`, for the moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing
 parameters `τ`, is nonzero for all `(σ, τ)` near `0`; for the plumbing matrices this is
 `TreeCurve.eventually_eval_plumbDen_ne_zero`. -/
-theorem eventually_crossRatioDen_branchMatrix_ne_zero_of_crossRatios_ne [Finite L]
+theorem eventually_crossRatioDen_branchMatrix_ne_zero_of_crossRatios_ne
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)
     (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
       (Matrix.of ![y p, y q]).det = 0 → p = q)
