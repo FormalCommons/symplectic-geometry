@@ -31,7 +31,9 @@ with source the points of `∂T` in the source of `e`, sending `y` to `((e y).1,
 With `∂T` charted on `ker f` (`ContinuousLinearMap.halfSpaceBoundaryChartedSpace`), the restricted
 chart is a normal slice chart of the slice `S = {x : ∂T | ↑x ∈ C}` of `∂T` for the restriction of
 `ν` to `∂T`, with the boundaryless models `𝓘(ℝ, ker f)` and `𝓘(ℝ, ker f')`
-(`SymplecticGeometry.IsNormalSliceChart.isNormalSliceChart_boundaryChart`).
+(`SymplecticGeometry.IsNormalSliceChart.isNormalSliceChart_boundaryChart`). Hence the restriction
+to `∂T` of a normal coordinate of `C` is a normal coordinate of `S`
+(`SymplecticGeometry.IsNormalCoordinate.boundary`).
 
 Its product chart up to the boundary,
 `SymplecticGeometry.IsNormalSliceChart.productChartWithBoundary`, from `F × S` to `∂T`, is the
@@ -279,6 +281,34 @@ theorem coe_notMem_compl_preimage_image_productChartWithBoundary_union_empty {D 
   exact mem_image_of_mem _ (mk_mem_prod h0 hxK)
 
 end IsNormalSliceChart
+
+namespace IsNormalCoordinate
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {f : StrongDual ℝ E} {hf : f ≠ 0} {T : Type*} [TopologicalSpace T]
+  [ChartedSpace {x : E | 0 ≤ f x} T]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] {f' : StrongDual ℝ E'} {hf' : f' ≠ 0}
+  {F : Type*} [TopologicalSpace F] [Zero F] {ν : T → F} {C : Set T}
+
+/-- **The restriction of a normal coordinate to the boundary.** If `ν` is a normal coordinate of
+`C ⊆ T` for half-space models, then its restriction to the manifold boundary `∂T`, charted on
+`ker f` (`ContinuousLinearMap.halfSpaceBoundaryChartedSpace`), is a normal coordinate of the
+boundary slice `{x : ∂T | ↑x ∈ C}`, for the boundaryless models `𝓘(ℝ, ker f)` and
+`𝓘(ℝ, ker f')`: at each point, the normal slice chart of `ν` restricted to the boundary
+(`IsNormalSliceChart.isNormalSliceChart_boundaryChart`) is one. -/
+theorem boundary
+    (h : IsNormalCoordinate (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
+      ν C) :
+    IsNormalCoordinate 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+      (fun x : (f.halfSpaceModelWithCorners hf).boundary T ↦ ν x)
+      {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C} := by
+  refine isNormalCoordinate_iff.2 fun x hx ↦ ?_
+  have : Nonempty ((f.halfSpaceModelWithCorners hf).boundary T) := ⟨x⟩
+  have he := h.isNormalSliceChart_chart ⟨x, hx⟩
+  exact ⟨he.boundaryChart, by simpa using h.mem_chart_source ⟨x, hx⟩,
+    he.isNormalSliceChart_boundaryChart⟩
+
+end IsNormalCoordinate
 
 end SymplecticGeometry
 
