@@ -799,7 +799,7 @@ theorem face_cylinderGenerator_atZero_top {n : ℕ} (g : Y.Generator X n)
     refine Eq.trans ?_ ((Generator.faceAt_map_apply (g.pushforward (triangulationCylinderι₀ τ hτ))
       ⊤ _ x).symm.trans (congrArg _ (CategoryTheory.id_apply x).symm))
     refine (congrArg (fun p => τ.generatorMap g p.1)
-      (triangulationCylinder_inv_faceIso_cyl_atZero_apply τ hτ g.idx ⊤ x)).trans ?_
+      (inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe τ hτ g.idx ⊤ x)).trans ?_
     rw [PLCell.fst_cylinderAtZero, τ.generatorMap_apply, Generator.pushforward_map_apply,
       inv_triangulationCylinderι₀_iso_apply, τ.inv_faceIso_apply_coe,
       PLCell.PLTriangulation.isoToPLCell_apply]
@@ -883,7 +883,7 @@ theorem face_cylinderGenerator_interval {n : ℕ} (g : Y.Generator X (n + 1))
     refine (Generator.face_map_apply (τ.cylinderGenerator hτ g) (interval s) _ x).trans ?_
     refine (cylinderGenerator_map_apply τ hτ g _).trans ?_
     refine (congrArg (τ.generatorMap g)
-      (triangulationCylinder_inv_faceIso_cyl_interval_apply_fst τ hτ g.idx s x)).trans ?_
+      (fst_inv_triangulationCylinder_faceIso_cyl_interval_apply τ hτ g.idx s x)).trans ?_
     refine Eq.trans ?_ (congrArg (τ.cylinderGenerator hτ (g.face s hs)).map
       ((PLCell.eqToHom_apply _ x).trans (cast_eq _ x))).symm
     refine Eq.trans ?_ (cylinderGenerator_map_apply τ hτ (g.face s hs) _).symm
@@ -984,7 +984,7 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : Y.Generator X n)
         rw [cellGenerator_map_apply_eq_fst, IsIso.inv_comp, CategoryTheory.comp_apply]
       refine (Generator.face_map_apply (τ.cylinderGenerator hτ g) (atOne c.val) hs x).trans ?_
       refine (congrArg (fun p => τ.generatorMap g p.1)
-        (triangulationCylinder_inv_faceIso_cyl_atOne_apply_coe τ hτ g.idx c.val x)).trans ?_
+        (inv_triangulationCylinder_faceIso_cyl_atOne_apply_coe τ hτ g.idx c.val x)).trans ?_
       refine Eq.trans ?_ (h _).symm
       exact congrArg (fun y => τ.generatorMap g (inv (PLCell.cylinderFaceAtOneIso c.val) y).val.1)
         (PLCell.inv_stdSimplexIsoSimplex_apply_eqToHom _ (by have := c.prop; omega) hc x)
