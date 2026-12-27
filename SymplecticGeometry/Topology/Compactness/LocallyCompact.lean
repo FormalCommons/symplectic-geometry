@@ -8,7 +8,12 @@ module
 public import Mathlib.Topology.Separation.Hausdorff
 
 /-!
-# Maps injective near a compact set
+# Local compactness: compact subspaces and maps injective near a compact set
+
+A compact set `s` that is R1 in the subspace topology, for instance Hausdorff, is a locally compact
+space. So every neighbourhood within `s` of a point `x ∈ s` contains a compact set `W ⊆ s` that is
+a neighbourhood of `x` within `s` (`IsCompact.exists_isCompact_mem_nhdsWithin_subset`). The
+ambient space need not be R1.
 
 Let `X` be locally compact, `Y` Hausdorff, and `φ : X → Y` continuous and injective on an open
 set `U` containing a compact set `K`. Then `φ` is a topological embedding on some open
@@ -61,5 +66,17 @@ theorem ContinuousOn.exists_isOpen_forall_isOpen_exists_inter_preimage_eq
   obtain ⟨O, hO, hOA⟩ := he.isInducing.isOpen_iff.1 (hA.preimage continuous_subtypeVal)
   rw [domRestrict_eq, preimage_comp] at hOA
   exact ⟨O, hO, Subtype.preimage_coe_eq_preimage_coe_iff.1 hOA⟩
+
+/-- **Compact neighbourhoods within a compact R1 subspace.** Let `s` be a compact set that is R1
+in the subspace topology, for instance Hausdorff, and `U` a neighbourhood of `x ∈ s` within `s`.
+Then `U` contains a compact set `W ⊆ s` that is a neighbourhood of `x` within `s`. -/
+theorem IsCompact.exists_isCompact_mem_nhdsWithin_subset {Z : Type*} [TopologicalSpace Z]
+    {s U : Set Z} (hs : IsCompact s) [R1Space s] {x : Z} (hx : x ∈ s) (hU : U ∈ 𝓝[s] x) :
+    ∃ W ⊆ U, IsCompact W ∧ W ⊆ s ∧ W ∈ 𝓝[s] x := by
+  have := isCompact_iff_compactSpace.1 hs
+  obtain ⟨W, hW, hWU, hWc⟩ :=
+    local_compact_nhds (x := (⟨x, hx⟩ : s)) (preimage_coe_mem_nhds_subtype.2 hU)
+  exact ⟨Subtype.val '' W, image_subset_iff.2 hWU, hWc.image continuous_subtypeVal,
+    Subtype.coe_image_subset _ _, mem_nhds_subtype_iff_nhdsWithin.1 hW⟩
 
 end
