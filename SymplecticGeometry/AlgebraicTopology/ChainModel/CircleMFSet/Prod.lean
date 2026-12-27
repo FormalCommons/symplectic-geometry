@@ -30,8 +30,8 @@ shears that relate them.
   (`SymplecticGeometry.CircleCell.prodTotalIso`). This isomorphism is the circle shear on the two
   circle coordinates, followed by a reordering of the factors.
 * The product of three circle cells is **associative up to a shear**: after the circle cell
-  `(X × X') × X''` is pushed forward along the associator `(Y × Y') × Y'' ≃ Y × (Y' × Y'')`
-  (`SymplecticGeometry.CircleCell.pushforward`), the map
+  `(X × X') × X''` is composed with the associator `(Y × Y') × Y'' ≃ Y × (Y' × Y'')`
+  (`SymplecticGeometry.CircleCell.postcomp`), the map
   `((n, n', u), n'', v) ↦ ((n, (n', n'', v)), u + v)` of bases, with shift `0`, is a morphism of
   circle cells to `X × (X' × X'')` (`SymplecticGeometry.CircleCell.prodAssoc`). Its isomorphism of
   total cells is compatible with the isomorphisms `prodTotalIso` and the associator of products
@@ -45,7 +45,7 @@ diagonal action is again written as a trivial bundle, over a base with one more 
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.circleProdShear`: the circle shear `(u, v) ↦ (u + v, v)`.
-* `SymplecticGeometry.CircleCell.pushforward`: a circle cell pushed forward along a map of spaces.
+* `SymplecticGeometry.CircleCell.postcomp`: a circle cell composed with a map of spaces.
 * `SymplecticGeometry.CircleCell.prodCell`, `SymplecticGeometry.CircleCell.prodCellTotalIso`: the
   product of a circle cell with a cell, and the isomorphism of its total cell.
 * `SymplecticGeometry.CircleCell.prod`, `SymplecticGeometry.CircleCell.prodTotalIso`: the product
@@ -104,38 +104,40 @@ namespace CircleCell
 variable {Y : Type v} [TopologicalSpace Y] {Y' : Type v'} [TopologicalSpace Y']
   {Y'' : Type v''} [TopologicalSpace Y'']
 
-/-! ### Pushforward along a map of spaces -/
+/-! ### Composition with a map of spaces -/
 
-/-- The **pushforward** of a circle cell into `Y` along a continuous map `e : Y → Z`: the circle
-cell over the same base, with the map composed with `e`. -/
-abbrev pushforward {Z : Type*} [TopologicalSpace Z] (X : CircleCell Y) (e : C(Y, Z)) :
+/-- The circle cell into `Z` obtained from a circle cell into `Y` by composing its map with a
+continuous map `e : Y → Z`, over the same base. The body is exposed, and `implicit_reducible`, so
+that points of its base are those of the base of `X`. -/
+@[expose, implicit_reducible]
+def postcomp {Z : Type*} [TopologicalSpace Z] (X : CircleCell Y) (e : C(Y, Z)) :
     CircleCell Z where
   base := X.base
   map := e.comp X.map
 
 @[simp]
-theorem pushforward_base {Z : Type*} [TopologicalSpace Z] (X : CircleCell Y) (e : C(Y, Z)) :
-    (X.pushforward e).base = X.base :=
+theorem postcomp_base {Z : Type*} [TopologicalSpace Z] (X : CircleCell Y) (e : C(Y, Z)) :
+    (X.postcomp e).base = X.base :=
   (rfl)
 
 @[simp]
-theorem pushforward_map_apply {Z : Type*} [TopologicalSpace Z] (X : CircleCell Y) (e : C(Y, Z))
-    (n : X.base) : (X.pushforward e).map n = e (X.map n) :=
+theorem postcomp_map_apply {Z : Type*} [TopologicalSpace Z] (X : CircleCell Y) (e : C(Y, Z))
+    (n : X.base) : (X.postcomp e).map n = e (X.map n) :=
   (rfl)
 
-/-- The total cell of a pushforward is the total cell of the circle cell. -/
+/-- The total cell of `X.postcomp e` is the total cell of `X`. -/
 @[simp]
-theorem pushforward_total {Z : Type*} [TopologicalSpace Z] (X : CircleCell Y) (e : C(Y, Z)) :
-    (X.pushforward e).total = X.total :=
+theorem postcomp_total {Z : Type*} [TopologicalSpace Z] (X : CircleCell Y) (e : C(Y, Z)) :
+    (X.postcomp e).total = X.total :=
   (rfl)
 
-/-- The equivariant map of the pushforward along an equivariant map `e` is the equivariant map of
+/-- For an equivariant map `e`, the equivariant map of `X.postcomp e` is the equivariant map of
 the circle cell followed by `e`. -/
-theorem totalMap_pushforward_apply {Z : Type*} [TopologicalSpace Z] [MulAction Circle Y]
+theorem totalMap_postcomp_apply {Z : Type*} [TopologicalSpace Z] [MulAction Circle Y]
     [ContinuousSMul Circle Y] [MulAction Circle Z] [ContinuousSMul Circle Z] (X : CircleCell Y)
     {e : C(Y, Z)} (he : ∀ (c : Circle) (y : Y), e (c • y) = c • e y) (p : X.total) :
-    (X.pushforward e).totalMap p = e (X.totalMap p) := by
-  rw [totalMap_apply, totalMap_apply, pushforward_map_apply, he]
+    (X.postcomp e).totalMap p = e (X.totalMap p) := by
+  rw [totalMap_apply, totalMap_apply, postcomp_map_apply, he]
 
 /-! ### The product with a cell -/
 
@@ -144,10 +146,12 @@ section ProdCell
 variable (X : CircleCell Y) (M : PLCell.{0})
 
 /-- The **product of a circle cell with a cell** `M`: the circle cell over `N × M`, with the map
-`(n, m) ↦ g n`. -/
-abbrev prodCell : CircleCell Y where
+`(n, m) ↦ g n`. The body is exposed, and `implicit_reducible`, so that points of its base are
+pairs. -/
+@[expose, implicit_reducible]
+def prodCell : CircleCell Y where
   base := X.base.prod M
-  map := X.map.comp ⟨Prod.fst, continuous_fst⟩
+  map := X.map.comp ContinuousMap.fst
 
 @[simp]
 theorem prodCell_base : (X.prodCell M).base = X.base.prod M :=
@@ -160,19 +164,12 @@ theorem prodCell_map_apply (p : (X.prodCell M).base) : (X.prodCell M).map p = X.
 /-- The isomorphism from the total cell of the product of a circle cell with a cell `M` to the
 product of its total cell with `M`, `((n, m), u) ↦ ((n, u), m)`. -/
 def prodCellTotalIso : (X.prodCell M).total ⟶ X.total.prod M :=
-  PLCell.prodAssoc X.base M PLCell.circle ≫ PLCell.Iso.prod (𝟙 X.base)
-    (PLCell.prodComm M PLCell.circle) ≫ inv (PLCell.prodAssoc X.base PLCell.circle M)
+  PLCell.prodRightComm X.base M PLCell.circle
 
 @[simp]
 theorem prodCellTotalIso_apply (p : (X.prodCell M).total) :
     X.prodCellTotalIso M p = (((p.1.1, p.2) : X.total), p.1.2) :=
-  -- The points of `(X.prodCell M).total` are seen by `simp` as those of a product of cells only
-  -- once `CircleCell.total` is unfolded, so the formula is proved for the composite of
-  -- isomorphisms of products of cells that defines `prodCellTotalIso`, and applied to `p`.
-  (show ∀ q : (X.base.prod M).prod PLCell.circle,
-      (PLCell.prodAssoc X.base M PLCell.circle ≫ PLCell.Iso.prod (𝟙 X.base)
-        (PLCell.prodComm M PLCell.circle) ≫ inv (PLCell.prodAssoc X.base PLCell.circle M)) q =
-        ((q.1.1, q.2), q.1.2) from fun q => by simp) p
+  PLCell.prodRightComm_apply X.base M PLCell.circle p
 
 /-- The isomorphism `prodCellTotalIso` commutes with the equivariant maps: the map of the product
 is that of the circle cell on the first factor. -/
@@ -183,6 +180,39 @@ theorem totalMap_prodCellTotalIso_apply [MulAction Circle Y] [ContinuousSMul Cir
 
 end ProdCell
 
+/-! ### The isomorphism of bases of the associator -/
+
+section ProdAssocBase
+
+variable (X : CircleCell Y) (X' : CircleCell Y') (X'' : CircleCell Y'')
+
+/-- The isomorphism of bases of the associator of circle cells,
+`((n, n', u), n'', v) ↦ ((n, (n', n'', v)), u + v)`: a reordering of the factors followed by the
+shear `PLCell.circleShear` of the last circle coordinate by the circle coordinate of the middle
+factor. Its source and target are written as the products of cells that are the bases of
+`(X × X') × X''` and of `X × (X' × X'')`. -/
+def prodAssocBaseIso :
+    (((X.base.prod X'.base).prod PLCell.circle).prod X''.base).prod PLCell.circle ⟶
+      (X.base.prod ((X'.base.prod X''.base).prod PLCell.circle)).prod PLCell.circle :=
+  PLCell.prodAssoc _ X''.base PLCell.circle ≫
+      PLCell.prodRightComm _ PLCell.circle (X''.base.prod PLCell.circle) ≫
+      PLCell.Iso.prod (PLCell.prodAssoc X.base X'.base (X''.base.prod PLCell.circle) ≫
+        PLCell.Iso.prod (𝟙 X.base) (inv (PLCell.prodAssoc X'.base X''.base PLCell.circle)))
+        (𝟙 PLCell.circle) ≫
+    PLCell.circleShear _ (h := fun p => p.2.2)
+      (PLCell.isPLMap_prod_snd.comp PLCell.isPLMap_prod_snd)
+
+-- The sum is written as in `PLCell.circleShear_apply`.
+@[simp]
+theorem prodAssocBaseIso_apply
+    (p : (((X.base.prod X'.base).prod PLCell.circle).prod X''.base).prod PLCell.circle) :
+    prodAssocBaseIso X X' X'' p =
+      ((p.1.1.1.1, ((p.1.1.1.2, p.1.2), p.2)),
+        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) p.2 p.1.1.2) := by
+  simp [prodAssocBaseIso]
+
+end ProdAssocBase
+
 /-! ### The product of two circle cells -/
 
 section Prod
@@ -190,15 +220,17 @@ section Prod
 variable [MulAction Circle Y] [ContinuousSMul Circle Y]
 
 /-- The **product of two circle cells** `X` over `N` into `Y` and `X'` over `N'` into `Y'`: the
-circle cell into `Y × Y'` over `N × N' × S¹`, with the map `(n, n', u) ↦ (u • g n, g' n')`. -/
-abbrev prod (X : CircleCell Y) (X' : CircleCell Y') : CircleCell (Y × Y') where
+circle cell into `Y × Y'` over `N × N' × S¹`, with the map `(n, n', u) ↦ (u • g n, g' n')`:
+the equivariant map of `X` on `(n, u)` and the map of `X'` on `n'`. The body is exposed, and
+`implicit_reducible`, so that points of its base are pairs. -/
+@[expose, implicit_reducible]
+def prod (X : CircleCell Y) (X' : CircleCell Y') : CircleCell (Y × Y') where
   base := (X.base.prod X'.base).prod PLCell.circle
-  map :=
-    { toFun := fun p => (AddCircle.toCircle p.2 • X.map p.1.1, X'.map p.1.2)
+  map := (X.totalMap.prodMap X'.map).comp
+    { toFun := fun p => (((p.1.1, p.2) : X.total), p.1.2)
       continuous_toFun :=
-        ((AddCircle.continuous_toCircle.comp continuous_snd).smul
-          (X.map.continuous.comp (continuous_fst.comp continuous_fst))).prodMk
-          (X'.map.continuous.comp (continuous_snd.comp continuous_fst)) }
+        ((continuous_fst.comp continuous_fst).prodMk continuous_snd).prodMk
+          (continuous_snd.comp continuous_fst) }
 
 variable (X : CircleCell Y) (X' : CircleCell Y') (X'' : CircleCell Y'')
 
@@ -209,7 +241,7 @@ theorem prod_base : (X.prod X').base = (X.base.prod X'.base).prod PLCell.circle 
 @[simp]
 theorem prod_map_apply (p : (X.prod X').base) :
     (X.prod X').map p = (AddCircle.toCircle p.2 • X.map p.1.1, X'.map p.1.2) :=
-  (rfl)
+  Prod.ext (X.totalMap_apply _) rfl
 
 /-- The isomorphism from the total cell of the product of two circle cells to the product of
 their total cells, `(n, n', u, w) ↦ ((n, u + w), (n', w))`: the circle shear
@@ -226,7 +258,9 @@ theorem prodTotalIso_apply (p : (X.prod X').total) :
     X.prodTotalIso X' p =
       ((((p.1.1.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) p.1.2 p.2) :
         X.total), ((p.1.1.2, p.2) : X'.total))) :=
-  -- As in `prodCellTotalIso_apply`.
+  -- The points of `(X.prod X').total` are seen by `simp` as those of a product of cells only once
+  -- `CircleCell.total` and `CircleCell.prod` are unfolded, so the formula is proved for the
+  -- composite of isomorphisms of products of cells that defines `prodTotalIso`, and applied to `p`.
   (show ∀ q : ((X.base.prod X'.base).prod PLCell.circle).prod PLCell.circle,
       (PLCell.prodAssoc (X.base.prod X'.base) PLCell.circle PLCell.circle ≫
         PLCell.Iso.prod (𝟙 _) PLCell.circleProdShear ≫
@@ -244,78 +278,30 @@ theorem totalMap_prodTotalIso_apply (p : (X.prod X').total) :
   rw [prodTotalIso_apply, totalMap_apply, totalMap_apply, totalMap_apply, prod_map_apply,
     Prod.smul_mk, AddCircle.toCircle_add, mul_comm, mul_smul]
 
-omit [MulAction Circle Y] [ContinuousSMul Circle Y] [MulAction Circle Y']
-  [ContinuousSMul Circle Y'] in
-/-- The associator of the spaces `(Y × Y') × Y'' ≃ Y × (Y' × Y'')`, as a continuous map. -/
-abbrev assocMap : C((Y × Y') × Y'', Y × (Y' × Y'')) :=
-  (Homeomorph.prodAssoc Y Y' Y'').toContinuousMap
-
-omit [MulAction Circle Y] [ContinuousSMul Circle Y] [MulAction Circle Y']
-  [ContinuousSMul Circle Y'] in
-theorem assocMap_apply (p : (Y × Y') × Y'') : assocMap p = (p.1.1, (p.1.2, p.2)) := by
-  rw [assocMap, Homeomorph.coe_toContinuousMap, ← Homeomorph.coe_toEquiv,
-    Homeomorph.prodAssoc_toEquiv, Equiv.prodAssoc_apply]
-
-/-- The isomorphism of bases of the associator of circle cells,
-`((n, n', u), n'', v) ↦ ((n, (n', n'', v)), u + v)`: a reordering of the factors followed by the
-shear `PLCell.circleShear` of the last circle coordinate by the circle coordinate of the middle
-factor. Its source is written as the base of the pushforward of `(X × X') × X''` along the
-associator of the spaces, which is the base of `(X × X') × X''`. -/
-def prodAssocBaseIso :
-    (((X.prod X').prod X'').pushforward assocMap).base ⟶ (X.prod (X'.prod X'')).base :=
-  PLCell.prodAssoc _ X''.base PLCell.circle ≫
-      PLCell.prodAssoc _ PLCell.circle (X''.base.prod PLCell.circle) ≫
-      PLCell.Iso.prod (𝟙 _) (PLCell.prodComm PLCell.circle (X''.base.prod PLCell.circle)) ≫
-      inv (PLCell.prodAssoc _ (X''.base.prod PLCell.circle) PLCell.circle) ≫
-      PLCell.Iso.prod (PLCell.prodAssoc X.base X'.base (X''.base.prod PLCell.circle) ≫
-        PLCell.Iso.prod (𝟙 X.base) (inv (PLCell.prodAssoc X'.base X''.base PLCell.circle)))
-        (𝟙 PLCell.circle) ≫
-    PLCell.circleShear _ (h := fun p => p.2.2)
-      (PLCell.isPLMap_prod_snd.comp PLCell.isPLMap_prod_snd)
-
--- The sum is written as in `PLCell.circleShear_apply`.
-@[simp]
-theorem prodAssocBaseIso_apply (p : ((X.prod X').prod X'').base) :
-    prodAssocBaseIso X X' X'' p =
-      (((p.1.1.1.1, ((p.1.1.1.2, p.1.2), p.2)) : X.base.prod (X'.prod X'').base),
-        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) p.2 p.1.1.2) :=
-  -- As in `prodCellTotalIso_apply`, the formula is proved for the composite of isomorphisms of
-  -- products of cells that defines `prodAssocBaseIso`.
-  (show ∀ q : (((X.base.prod X'.base).prod PLCell.circle).prod X''.base).prod PLCell.circle,
-      (PLCell.prodAssoc _ X''.base PLCell.circle ≫
-        PLCell.prodAssoc _ PLCell.circle (X''.base.prod PLCell.circle) ≫
-        PLCell.Iso.prod (𝟙 _) (PLCell.prodComm PLCell.circle (X''.base.prod PLCell.circle)) ≫
-        inv (PLCell.prodAssoc _ (X''.base.prod PLCell.circle) PLCell.circle) ≫
-        PLCell.Iso.prod (PLCell.prodAssoc X.base X'.base (X''.base.prod PLCell.circle) ≫
-          PLCell.Iso.prod (𝟙 X.base) (inv (PLCell.prodAssoc X'.base X''.base PLCell.circle)))
-          (𝟙 PLCell.circle) ≫
-        PLCell.circleShear (X.base.prod ((X'.base.prod X''.base).prod PLCell.circle))
-          (h := fun p => p.2.2) (PLCell.isPLMap_prod_snd.comp PLCell.isPLMap_prod_snd)) q =
-        ((q.1.1.1.1, ((q.1.1.1.2, q.1.2), q.2)),
-          HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.2 q.1.1.2) from
-    fun q => by simp) p
-
 variable [MulAction Circle Y'']
 
 /-- The **associator** of products of circle cells: the morphism of circle cells from
-`(X × X') × X''`, pushed forward along the associator of the spaces, to `X × (X' × X'')`, with
+`(X × X') × X''`, composed with the associator of the spaces, to `X × (X' × X'')`, with
 the isomorphism of bases `((n, n', u), n'', v) ↦ ((n, (n', n'', v)), u + v)` and shift `0`. So the
 product of circle cells is associative up to the circle shear `(u, v) ↦ (u + v, v)`. -/
-def prodAssoc : ((X.prod X').prod X'').pushforward assocMap ⟶ X.prod (X'.prod X'') where
+def prodAssoc :
+    ((X.prod X').prod X'').postcomp (Homeomorph.prodAssoc Y Y' Y'').toContinuousMap ⟶
+      X.prod (X'.prod X'') where
   baseIso := prodAssocBaseIso X X' X''
   shift _ := 0
   isPLMap_shift := isPLMap_const _ _ 0
   smul_map_baseIso p := by
-    rw [AddCircle.toCircle_zero, one_smul, prodAssocBaseIso_apply X X' X'' p, pushforward_map_apply,
-      prod_map_apply, prod_map_apply, prod_map_apply, prod_map_apply, assocMap_apply]
-    simp [AddCircle.toCircle_add, mul_smul]
+    rw [AddCircle.toCircle_zero, one_smul, prodAssocBaseIso_apply X X' X'' p, postcomp_map_apply,
+      prod_map_apply, prod_map_apply, prod_map_apply, prod_map_apply]
+    simp [AddCircle.toCircle_add, mul_smul, ← Homeomorph.coe_toEquiv, Homeomorph.prodAssoc_toEquiv]
 
 @[simp]
 theorem prodAssoc_baseIso : Hom.baseIso (prodAssoc X X' X'') = prodAssocBaseIso X X' X'' :=
   (rfl)
 
 @[simp]
-theorem prodAssoc_shift_apply (p : (((X.prod X').prod X'').pushforward assocMap).base) :
+theorem prodAssoc_shift_apply
+    (p : (((X.prod X').prod X'').postcomp (Homeomorph.prodAssoc Y Y' Y'').toContinuousMap).base) :
     Hom.shift (prodAssoc X X' X'') p = 0 :=
   (rfl)
 
@@ -323,6 +309,7 @@ theorem prodAssoc_shift_apply (p : (((X.prod X').prod X'').pushforward assocMap)
 associator of products of cells: on total cells, both ways from the total cell of
 `(X × X') × X''` to `X.total × (X'.total × X''.total)` send `(n, n', u, n'', v, w)` to
 `((n, u + v + w), ((n', v + w), (n'', w)))`. -/
+@[reassoc]
 theorem prodAssoc_totalIso_comp_prodTotalIso :
     Hom.totalIso (prodAssoc X X' X'') ≫ X.prodTotalIso (X'.prod X'') ≫
         PLCell.Iso.prod (𝟙 X.total) (X'.prodTotalIso X'') =
@@ -331,8 +318,9 @@ theorem prodAssoc_totalIso_comp_prodTotalIso :
   ConcreteCategory.hom_ext _ _ fun p => by
     simp only [CategoryTheory.comp_apply]
     -- The point `p` is taken as a point of the total cell of `(X × X') × X''`, the source of
-    -- `prodTotalIso`, rather than of its pushforward, so that `prodTotalIso_apply` applies to it;
-    -- the formula of `prodAssocBaseIso` is given at `q.1` for the same reason.
+    -- `prodTotalIso`, rather than of its composition with the associator of the spaces, so that
+    -- `prodTotalIso_apply` applies to it; the formula of `prodAssocBaseIso` is given at `q.1` for
+    -- the same reason.
     exact (show ∀ q : ((X.prod X').prod X'').total,
         PLCell.Iso.prod (𝟙 X.total) (X'.prodTotalIso X'')
             (X.prodTotalIso (X'.prod X'') (Hom.totalIso (prodAssoc X X' X'') q)) =

@@ -40,6 +40,8 @@ needs [Pardon2016, §8.7.1].
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.Iso.prod`: the product of two isomorphisms of cells.
+* `SymplecticGeometry.PLCell.prodRightComm`: the interchange of the last two factors of a product
+  of three cells.
 * `SymplecticGeometry.PLCell.prodProdProdComm`: the interchange of the middle factors of a
   product of four cells.
 
@@ -436,11 +438,22 @@ theorem prodComm_hexagon_reverse :
 
 end Coherence
 
-section ProdProdProdComm
+section Interchange
 
 open CategoryTheory
 
 variable (W X Y Z : PLCell.{u})
+
+/-- The **interchange** of the last two factors of a product of three cells,
+`(X × Y) × Z ≃ (X × Z) × Y`, as an isomorphism of cells, built from the associator and the
+symmetry. -/
+noncomputable def prodRightComm : (X.prod Y).prod Z ⟶ (X.prod Z).prod Y :=
+  prodAssoc X Y Z ≫ Iso.prod (𝟙 X) (prodComm Y Z) ≫ inv (prodAssoc X Z Y)
+
+@[simp]
+theorem prodRightComm_apply (p : (X.prod Y).prod Z) :
+    prodRightComm X Y Z p = ((p.1.1, p.2), p.1.2) := by
+  simp [prodRightComm]
 
 /-- The **interchange** of the middle factors of a product of four cells,
 `(W × X) × (Y × Z) ≃ (W × Y) × (X × Z)`, as an isomorphism of cells, built from the associator
@@ -455,7 +468,7 @@ theorem coe_prodProdProdComm :
     ⇑(prodProdProdComm W X Y Z) = Equiv.prodProdProdComm W X Y Z :=
   funext fun p => by simp [prodProdProdComm]
 
-end ProdProdProdComm
+end Interchange
 
 end PLCell
 
