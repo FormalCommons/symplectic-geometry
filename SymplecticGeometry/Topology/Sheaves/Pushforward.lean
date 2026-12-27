@@ -36,6 +36,8 @@ identifications of pushforwards along equal maps, along the identity, and along 
   (`TopCat.Sheaf.homMk_comp_pushforwardObjIso_inv_hom_app_comp_pushforwardObjObjIso_hom`).
 * `TopCat.Sheaf.pushforwardObjIso`: the identification of the underlying presheaf of `f_* F` with
   the pushforward of the underlying presheaf of `F`.
+* `TopCat.Sheaf.isZero_pushforward_obj_of_isEmpty`: the pushforward along a map out of an empty
+  space is a zero object.
 * `TopCat.Sheaf.preservesLimitsOfShape_pushforward`: the pushforward functor preserves the
   limits of every shape that the category of values has. It is Tau Ceti's instance
   `CategoryTheory.Functor.preservesLimitsOfShape_sheafPushforwardContinuous`, which instance
@@ -629,6 +631,13 @@ theorem pushforwardCompPushforwardIso_hom_app {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} 
   erw [Category.comp_id, Category.id_comp, Category.id_comp, Category.comp_id] at this
   rw [eqToHom_hom_app]
   exact this
+
+/-- The pushforward of a sheaf along a map out of an empty space is a zero object: the preimage of
+every open set is empty, where the sections of a sheaf form a terminal object. -/
+theorem isZero_pushforward_obj_of_isEmpty [Limits.HasZeroMorphisms C] [IsEmpty X] (f : X ⟶ Y)
+    (F : X.Sheaf C) : Limits.IsZero ((pushforward C f).obj F) :=
+  Limits.IsZero.of_full_of_faithful_of_isZero (sheafToPresheaf _ C) _ <| Functor.isZero _
+    fun _ ↦ (F.isTerminalOfEqEmpty (Opens.ext (Set.eq_empty_of_isEmpty _))).isZero
 
 end Pushforward
 

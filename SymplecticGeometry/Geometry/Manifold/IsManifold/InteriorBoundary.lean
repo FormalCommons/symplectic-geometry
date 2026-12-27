@@ -13,6 +13,7 @@ public import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
+import SymplecticGeometry.Topology.Homeomorph.Subtype.MapsToRestrict
 import SymplecticGeometry.Topology.Homeomorph.Subtype.Univ
 import SymplecticGeometry.Topology.IsLocalHomeomorph
 import TauCeti.Geometry.Manifold.Boundary.Basic
@@ -92,16 +93,21 @@ chart of the maximal atlas.
   (`IsLocalHomeomorph.isLocalHomeomorph_restrictModelWithCornersBoundary`), with the square
   `IsLocalHomeomorph.ofHom_restrictModelWithCornersBoundary_comp_subtypeVal`.
 * `Homeomorph.restrictModelWithCornersInterior`: such a homeomorphism restricts to a homeomorphism
-  of the interiors. This adapts Tau Ceti's `Homeomorph.restrictInterior`, for a single model, to
-  two models; the proofs of its lemmas follow those of `Homeomorph.restrictInterior_refl`,
+  of the interiors, its `Homeomorph.subtype` (`Homeomorph.restrictModelWithCornersInterior_def`).
+  This adapts Tau Ceti's `Homeomorph.restrictInterior`, for a single model, to two models; the
+  proofs of its lemmas follow those of `Homeomorph.restrictInterior_refl`,
   `Homeomorph.restrictInterior_symm` and `Homeomorph.restrictInterior_trans`.
 * `Homeomorph.restrictModelWithCornersBoundary`: such a homeomorphism restricts to a homeomorphism
-  of the boundaries, with the same lemmas, proved in the same way.
+  of the boundaries, with the same lemmas, proved in the same way
+  (`Homeomorph.restrictModelWithCornersBoundary_def`).
 * `IsHomeomorph.restrictModelWithCornersInterior_isLocalHomeomorph`: for a continuous map that is
   a homeomorphism, the two restrictions to the interiors agree, so the first is a homeomorphism
   (`IsHomeomorph.isHomeomorph_restrictModelWithCornersInterior`).
   `IsHomeomorph.restrictModelWithCornersBoundary_isLocalHomeomorph` and
   `IsHomeomorph.isHomeomorph_restrictModelWithCornersBoundary` are the same for the boundaries.
+  All four are cases of `IsHomeomorph.restrictMapsTo_eq_toContinuousMap_subtype` and
+  `IsHomeomorph.mapsToRestrict`, since each of the two sets is the whole preimage of its
+  counterpart.
 
 ## References
 
@@ -516,6 +522,12 @@ point `x` is `e x` by definition, for statements that need it to be well typed. 
     I.interior M ≃ₜ I'.interior N :=
   e.subtype fun x ↦ (e.isLocalHomeomorph.mem_modelWithCorners_interior_iff I I' hEE' x).symm
 
+/-- The restriction to the interiors is `Homeomorph.subtype`. -/
+theorem restrictModelWithCornersInterior_def (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    e.restrictModelWithCornersInterior I I' hEE' =
+      e.subtype fun x ↦ (e.isLocalHomeomorph.mem_modelWithCorners_interior_iff I I' hEE' x).symm :=
+  (rfl)
+
 /-- The restriction to the interiors has the same values as the homeomorphism. -/
 @[simp]
 theorem coe_restrictModelWithCornersInterior_apply
@@ -571,6 +583,12 @@ the homeomorphism underlying Tau Ceti's `Diffeomorph.restrictBoundary`
 @[expose] def restrictModelWithCornersBoundary (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     I.boundary M ≃ₜ I'.boundary N :=
   e.subtype fun x ↦ (e.isLocalHomeomorph.mem_modelWithCorners_boundary_iff I I' hEE' x).symm
+
+/-- The restriction to the boundaries is `Homeomorph.subtype`. -/
+theorem restrictModelWithCornersBoundary_def (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    e.restrictModelWithCornersBoundary I I' hEE' =
+      e.subtype fun x ↦ (e.isLocalHomeomorph.mem_modelWithCorners_boundary_iff I I' hEE' x).symm :=
+  (rfl)
 
 /-- The restriction to the boundaries has the same values as the homeomorphism. -/
 @[simp]
@@ -656,8 +674,10 @@ theorem restrictModelWithCornersInterior_isLocalHomeomorph
     (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersInterior I I' hEE' =
       ((hf.homeomorph f).restrictModelWithCornersInterior I I' hEE').toContinuousMap := by
-  ext x
-  simp
+  rw [IsLocalHomeomorph.restrictModelWithCornersInterior_def,
+    Homeomorph.restrictModelWithCornersInterior_def]
+  exact hf.restrictMapsTo_eq_toContinuousMap_subtype _
+    (hf.isOpenEmbedding.isLocalHomeomorph.preimage_modelWithCorners_interior I I' hEE').subset
 
 /-- The restriction to the interiors of a continuous map that is a homeomorphism is a
 homeomorphism. -/
@@ -665,9 +685,9 @@ theorem isHomeomorph_restrictModelWithCornersInterior
     (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     IsHomeomorph
       (hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersInterior I I' hEE') := by
-  rw [hf.restrictModelWithCornersInterior_isLocalHomeomorph I I' hEE',
-    Homeomorph.coe_toContinuousMap]
-  exact Homeomorph.isHomeomorph _
+  rw [IsLocalHomeomorph.restrictModelWithCornersInterior_def, ContinuousMap.coe_restrictMapsTo]
+  exact hf.mapsToRestrict _
+    (hf.isOpenEmbedding.isLocalHomeomorph.preimage_modelWithCorners_interior I I' hEE').subset
 
 /-- For a continuous map `f` that is a homeomorphism, its restriction to the boundaries as a local
 homeomorphism is the continuous map underlying the restriction to the boundaries of the
@@ -676,8 +696,10 @@ theorem restrictModelWithCornersBoundary_isLocalHomeomorph
     (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersBoundary I I' hEE' =
       ((hf.homeomorph f).restrictModelWithCornersBoundary I I' hEE').toContinuousMap := by
-  ext x
-  simp
+  rw [IsLocalHomeomorph.restrictModelWithCornersBoundary_def,
+    Homeomorph.restrictModelWithCornersBoundary_def]
+  exact hf.restrictMapsTo_eq_toContinuousMap_subtype _
+    (hf.isOpenEmbedding.isLocalHomeomorph.preimage_modelWithCorners_boundary I I' hEE').subset
 
 /-- The restriction to the boundaries of a continuous map that is a homeomorphism is a
 homeomorphism. -/
@@ -685,9 +707,9 @@ theorem isHomeomorph_restrictModelWithCornersBoundary
     (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     IsHomeomorph
       (hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersBoundary I I' hEE') := by
-  rw [hf.restrictModelWithCornersBoundary_isLocalHomeomorph I I' hEE',
-    Homeomorph.coe_toContinuousMap]
-  exact Homeomorph.isHomeomorph _
+  rw [IsLocalHomeomorph.restrictModelWithCornersBoundary_def, ContinuousMap.coe_restrictMapsTo]
+  exact hf.mapsToRestrict _
+    (hf.isOpenEmbedding.isLocalHomeomorph.preimage_modelWithCorners_boundary I I' hEE').subset
 
 end IsHomeomorph
 
