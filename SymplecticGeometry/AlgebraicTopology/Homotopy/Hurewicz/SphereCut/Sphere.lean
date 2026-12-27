@@ -11,8 +11,8 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.Reparametrization
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut.Limit
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereRescale
+import SymplecticGeometry.Topology.MetricSpace.Ball
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
-import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
 # A sphere near a sphere `V` off small discs in both charts of the Riemann sphere
@@ -79,42 +79,24 @@ namespace SymplecticGeometry
 variable {X : Type} [TopologicalSpace X] {W : Set (X × X)} {l : X × X → I → X} {F : Type*}
   [MetricSpace F] {e : X → F} {ι κ : Type*}
 
-/-- For small radii, the closed discs about finitely many distinct points `ζ i` of the affine chart
-are pairwise disjoint, those about finitely many distinct points `ξ j` are pairwise disjoint, and
-the images under a continuous `τ` of the closed discs about the `ξ j` miss the closed discs about
-the `ζ i`, provided that the points `τ ↑(ξ j)` differ from the points `↑(ζ i)`. -/
-private theorem eventually_pairwiseDisjoint_closedBall {τ : C(OnePoint ℂ, OnePoint ℂ)}
-    {ζ : ι → ℂ} {s : Finset ι} {ξ : κ → ℂ} {t : Finset κ} (hζ : InjOn ζ s) (hξ : InjOn ξ t)
+/-- For small radii, the images under a continuous `τ` of the closed discs about finitely many
+points `ξ j` miss the closed discs about finitely many points `ζ i`, provided that the points
+`τ ↑(ξ j)` differ from the points `↑(ζ i)`. -/
+private theorem eventually_apply_ne_of_mem_closedBall {τ : C(OnePoint ℂ, OnePoint ℂ)}
+    {ζ : ι → ℂ} {s : Finset ι} {ξ : κ → ℂ} {t : Finset κ}
     (hζξ : ∀ i ∈ s, ∀ j ∈ t, (ζ i : OnePoint ℂ) ≠ τ (ξ j)) :
-    ∀ᶠ ρ in 𝓝 (0 : ℝ), (s : Set ι).PairwiseDisjoint (fun i => closedBall (ζ i) ρ) ∧
-      (t : Set κ).PairwiseDisjoint (fun j => closedBall (ξ j) ρ) ∧
-      ∀ i ∈ s, ∀ j ∈ t, ∀ y : ℂ, ‖y - ξ j‖ ≤ ρ → ∀ y' : ℂ, ‖y' - ζ i‖ ≤ ρ →
-        τ y ≠ (y' : OnePoint ℂ) := by
-  -- distinct centres are more than twice the radius apart
-  have hdζ : ∀ᶠ ρ in 𝓝 (0 : ℝ), (s : Set ι).PairwiseDisjoint fun i => closedBall (ζ i) ρ := by
-    filter_upwards [TauCeti.eventually_closedBall_subset_and_lt_dist (s.finite_toSet.image ζ)
-      (U := fun _ => univ) fun _ _ => univ_mem] with ρ hρ i hi i' hi' hii
-    have := hρ.2 _ (mem_image_of_mem ζ hi) _ (mem_image_of_mem ζ hi') fun hzz => hii (hζ hi hi' hzz)
-    exact closedBall_disjoint_closedBall (by linarith)
-  have hdξ : ∀ᶠ ρ in 𝓝 (0 : ℝ), (t : Set κ).PairwiseDisjoint fun j => closedBall (ξ j) ρ := by
-    filter_upwards [TauCeti.eventually_closedBall_subset_and_lt_dist (t.finite_toSet.image ξ)
-      (U := fun _ => univ) fun _ _ => univ_mem] with ρ hρ j hj j' hj' hjj
-    have := hρ.2 _ (mem_image_of_mem ξ hj) _ (mem_image_of_mem ξ hj') fun hzz => hjj (hξ hj hj' hzz)
-    exact closedBall_disjoint_closedBall (by linarith)
-  have hsep : ∀ i ∈ s, ∀ j ∈ t, ∀ᶠ ρ in 𝓝 (0 : ℝ), ∀ y : ℂ, ‖y - ξ j‖ ≤ ρ → ∀ y' : ℂ,
-      ‖y' - ζ i‖ ≤ ρ → τ y ≠ (y' : OnePoint ℂ) := by
-    intro i hi j hj
-    obtain ⟨U, hU, U', hU', hUU'⟩ := Filter.disjoint_iff.1 (disjoint_nhds_nhds.2 (hζξ i hi j hj))
-    have h₁ : (fun y : ℂ => τ y) ⁻¹' U' ∈ 𝓝 (ξ j) :=
-      (τ.continuous.comp continuous_coe).continuousAt.preimage_mem_nhds hU'
-    have h₂ : ((↑) : ℂ → OnePoint ℂ) ⁻¹' U ∈ 𝓝 (ζ i) :=
-      continuous_coe.continuousAt.preimage_mem_nhds hU
-    filter_upwards [eventually_closedBall_subset h₁, eventually_closedBall_subset h₂]
-      with ρ hρ₁ hρ₂ y hy y' hy' hyy'
-    exact hUU'.ne_of_mem (hρ₂ (mem_closedBall_iff_norm.2 hy'))
-      (hρ₁ (mem_closedBall_iff_norm.2 hy)) hyy'.symm
-  exact hdζ.and (hdξ.and ((eventually_all_finset s).2 fun i hi =>
-    (eventually_all_finset t).2 fun j hj => hsep i hi j hj))
+    ∀ᶠ ρ in 𝓝 (0 : ℝ), ∀ i ∈ s, ∀ j ∈ t, ∀ y : ℂ, ‖y - ξ j‖ ≤ ρ → ∀ y' : ℂ, ‖y' - ζ i‖ ≤ ρ →
+      τ y ≠ (y' : OnePoint ℂ) := by
+  refine (eventually_all_finset s).2 fun i hi => (eventually_all_finset t).2 fun j hj => ?_
+  obtain ⟨U, hU, U', hU', hUU'⟩ := Filter.disjoint_iff.1 (disjoint_nhds_nhds.2 (hζξ i hi j hj))
+  have h₁ : (fun y : ℂ => τ y) ⁻¹' U' ∈ 𝓝 (ξ j) :=
+    (τ.continuous.comp continuous_coe).continuousAt.preimage_mem_nhds hU'
+  have h₂ : ((↑) : ℂ → OnePoint ℂ) ⁻¹' U ∈ 𝓝 (ζ i) :=
+    continuous_coe.continuousAt.preimage_mem_nhds hU
+  filter_upwards [eventually_closedBall_subset h₁, eventually_closedBall_subset h₂]
+    with ρ hρ₁ hρ₂ y hy y' hy' hyy'
+  exact hUU'.ne_of_mem (hρ₂ (mem_closedBall_iff_norm.2 hy'))
+    (hρ₁ (mem_closedBall_iff_norm.2 hy)) hyy'.symm
 
 /-- **A sphere close to `V` off small discs in both charts.** Let `X` be compact, `l` an
 equiconnecting map of `X` on `W`, `e : X → F` a continuous injective map into a metric space, `V`
@@ -170,8 +152,10 @@ theorem exists_pos_sphericalClass_eq_add_sum_sphereCutDisc_spherePinch [CompactS
     exists_pos_sphericalClass_sphereCutOuterFinset_spherePinchFinset h he he' (V.comp τ) ξ t
   obtain ⟨ρ₁, hρ₁, ε₁, hε₁, H₁⟩ :=
     exists_pos_dist_sphereCutOuterFinset_spherePinchFinset_lt h he he' V ζ s hε₂
-  obtain ⟨δ, hδ, hδd⟩ := Metric.eventually_nhds_iff.1 (eventually_pairwiseDisjoint_closedBall hζ hξ
-    (τ := τ) fun i hi j hj => by rw [hτ]; exact hζξ i hi j hj)
+  obtain ⟨δ, hδ, hδd⟩ := Metric.eventually_nhds_iff.1
+    (hζ.eventually_pairwiseDisjoint_closedBall.and (hξ.eventually_pairwiseDisjoint_closedBall.and
+      (eventually_apply_ne_of_mem_closedBall (τ := τ) fun i hi j hj => by
+        rw [hτ]; exact hζξ i hi j hj)))
   refine ⟨min (min ρ₁ ρ₂) (δ / 2), lt_min (lt_min hρ₁ hρ₂) (half_pos hδ), ε₁, hε₁,
     fun ρ hρ hρ₀ w hwV => ?_⟩
   have hρρ₁ : ρ ≤ ρ₁ := hρ₀.trans ((min_le_left _ _).trans (min_le_left _ _))
