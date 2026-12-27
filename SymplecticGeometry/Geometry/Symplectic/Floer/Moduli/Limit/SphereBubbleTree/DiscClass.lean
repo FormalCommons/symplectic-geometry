@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut.Basic
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SpherePinch
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.LevelUniform
-import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut.Tree
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel.DiscClass
 
 /-!
 # A small disc about a bubbling point of a sphere component's limit carries its tree
@@ -31,23 +31,12 @@ has the spherical class `∑ i, sphericalClass (T.sphere i)`. Taking `c` to be t
 
 ## Proof
 
-This is the tree statement for maps of the Riemann sphere,
-`SymplecticGeometry.exists_pos_sphericalClass_sphereCutDisc_spherePinch_eq_sum`
-(`SphereCut/Tree.lean`), applied at each large `k` with the tree of levels of `T`, the spheres of
-`T`, the points `T.w j` read in `ℂ`, and, at a level `i`, the centre `T.s i k + T.ε i k • T.w i`,
-the scale `T.ε i k` and the rescaling `T.levelRescale i k` read in `ℂ`. Its closeness hypotheses
-are the three bounds of
+This is the statement for any tree of spheres whose levels have the three bounds,
+`TauCeti.SmoothTwoForm.BubbleTreeSpheres.eventually_sphericalClass_sphereCutDisc_spherePinch_eq_sum`
+(`BubbleTreeLevel/DiscClass.lean`), applied to `w k`, which agrees with the reading everywhere.
+The bounds are those of
 `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_eventually_forall_dist_lt_sphere_level`
-(`LevelUniform.lean`). Those are stated for the sup norm of `ℝ × ℝ`, which lies between half the
-norm of `ℂ` and that norm (`TauCeti.norm_le_norm_equivRealProdCLM_symm`,
-`TauCeti.norm_equivRealProdCLM_symm_le_two_mul`), so they are taken at the radius `ρ` and at
-`ρ / 2`, with the radius `ρ / 4` about the children's points, by
-`TauCeti.SmoothTwoForm.BubbleTreeSpheres.forall_dist_lt_equivRealProdCLM_symm_of_forall_dist_lt`
-(`BubbleTreeLevel/Uniform.lean`), at each level and step. The discs of the children nest inside
-the inner disc of their parent's annulus for large `k`
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_closedBall_levelRescale_subset`),
-and the rescaling of a level is read in `ℂ` by
-`TauCeti.SmoothTwoForm.BubbleTreeLevels.equivRealProdCLM_symm_levelRescale`.
+(`LevelUniform.lean`).
 
 ## Main results
 
@@ -124,50 +113,13 @@ theorem exists_pos_forall_eventually_sphericalClass_sphereCutDisc_spherePinch_eq
             (equivRealProdCLM.symm z) ((ρ / 2 + ρ) / 2) (T.sphere T.root ∞) (by positivity)
             fun _ hy ↦ spherePinch_apply_coe_of_mem_sphere h (w k) hw (half_lt_self hρ) hy) =
           ∑ i, sphericalClass ⟨T.sphere i, (T.contMDiff_sphere i).continuous⟩ := by
-  classical
   obtain ⟨δ₀, hδ₀, hlev⟩ :=
     exists_pos_forall_eventually_forall_dist_lt_sphere_level σ he he_inj J₀
   refine ⟨δ₀, hδ₀, fun γx γy β x a g hg c hc w hW δ η v₀ ρ₀ L hη z hz T hT hTa ↦ ?_⟩
-  -- The constants of the statement for maps of the Riemann sphere, for the tree of `T`.
-  obtain ⟨r₀, hr₀, ε, hε, H⟩ := exists_pos_sphericalClass_sphereCutDisc_spherePinch_eq_sum h
-    he.continuous he_inj T.parent T.wellFounded_parent T.root (fun i ↦ (T.parent_eq_none_iff i).1)
-    (fun i ↦ ⟨T.sphere i, (T.contMDiff_sphere i).continuous⟩)
-    (fun i ↦ equivRealProdCLM.symm (T.w i))
-    (fun i _ _ hj hk hjk ↦ T.injOn_w i hj hk (equivRealProdCLM.symm.injective hjk))
-    (fun _ _ hj ↦ T.isAttached_iff.1 hTa hj)
-  -- The three bounds at every level, at the radii `ρ` and `ρ / 2`.
-  have hL := fun i ↦ hlev hg hc L hη hz T hT hTa i hε
-  filter_upwards [eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds hr₀),
-    eventually_all.2 hL,
-    (eventually_nhdsGT_zero_mul_left (by norm_num : (0 : ℝ) < 1 / 2)) (eventually_all.2 hL)]
-    with ρ hρr₀ hL₁ hL₂ hρ
-  filter_upwards [eventually_all.2 fun i ↦ hL₁ i (ρ / 4) (by positivity),
-    eventually_all.2 fun i ↦ hL₂ i (ρ / 4) (by positivity),
-    eventually_all.2 fun i ↦ (T.prop i).eventually_pos,
-    eventually_all.2 fun i ↦ (T.isBubbleLevel i).tendsto_scale.eventually self_mem_nhdsWithin,
-    eventually_all.2 fun i ↦ eventually_all.2 fun j ↦
-      T.eventually_closedBall_levelRescale_subset i j (T.prop i).eventually_pos hρ]
-    with k hk₁ hk₂ hkε hkε' hkn
-  have hR := fun i ↦ T.equivRealProdCLM_symm_levelRescale i k
-  have hB := fun i ↦ T.forall_dist_lt_equivRealProdCLM_symm_of_forall_dist_lt i
-    (fun y _ ↦ by rw [hW, ContinuousLinearEquiv.symm_apply_apply])
-    (by ring : 2 * (1 / 2 * ρ) = ρ) (hk₁ i).1 (hk₁ i).2.1 (hk₂ i).2.1 (hk₂ i).2.2
-  obtain ⟨hw, hcl⟩ := H ρ hρ hρr₀ (w k) (fun i ↦ equivRealProdCLM.symm (T.s i k + T.ε i k • T.w i))
-    (fun i ↦ T.ε i k) (hkε T.root) (fun i ↦ equivRealProdCLM.symm (T.s i k + T.ε i k • T.s' i k))
-    (fun i ↦ T.ε i k * T.ε' i k) (fun i ↦ mul_pos (hkε i) (hkε' i))
-    (fun i j hj ↦ by
-      rw [← hR, SmoothTwoForm.BubbleTreeLevels.levelRescale_def, T.s_eq_of_parent_eq_some hj,
-        T.ε_eq_of_parent_eq_some hj])
-    (fun i j hj ↦ by rw [T.ε_eq_of_parent_eq_some hj])
-    (fun i j _ ↦ by rw [← hR]; exact hkn i j) (fun i ↦ (hB i).1) (fun i ↦ (hB i).2.1)
-    (fun i ↦ (hB i).2.2)
-  -- At the root, the centre is `z` and the scale is `1`.
-  have hp : equivRealProdCLM.symm (T.s T.root k + T.ε T.root k • T.w T.root) =
-      equivRealProdCLM.symm z := by simp
-  have ht : T.ε T.root k = 1 := by simp
-  refine ⟨fun y hy₁ hy₂ ↦ hw y (by rwa [hp, ht, one_mul]) (by rwa [hp, ht, one_mul]), ?_⟩
-  refine Eq.trans ?_ hcl
-  simp
+  filter_upwards [T.eventually_sphericalClass_sphereCutDisc_spherePinch_eq_sum he.continuous he_inj
+    h hTa fun j _ hε ↦ hlev hg hc L hη hz T hT hTa j hε] with ρ hρ' hρ
+  filter_upwards [hρ' hρ] with k hk
+  exact hk (w k) fun y _ ↦ by rw [hW, ContinuousLinearEquiv.symm_apply_apply]
 
 end SymplecticGeometry.Floer.Trajectory
 
