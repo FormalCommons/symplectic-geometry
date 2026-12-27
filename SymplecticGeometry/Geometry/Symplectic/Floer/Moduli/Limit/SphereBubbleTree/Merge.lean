@@ -205,7 +205,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     choose ι' _ hι' using fun k : {k // k ∈ s ∨ k ∈ t} ↦
       exists_embedding_comp_eq hf hrange hpar hw' (hι k) (hιr k)
     refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', T', _, ?_, fun X ↦ (hP (f X)).1,
-      fun X ↦ (hP (f X)).2, hatt', .inl hstab', ⟨fun k ↦ ι' (mem k), fun k ↦ hι' (mem k)⟩,
+      fun X ↦ (hP (f X)).2, hatt', .inl hstab'.two_le_natCard,
+      ⟨fun k ↦ ι' (mem k), fun k ↦ hι' (mem k)⟩,
       hsum''.trans hsumF⟩
     · rcases hroot' with h | h
       · exact .inl (by rw [h, hW0])
