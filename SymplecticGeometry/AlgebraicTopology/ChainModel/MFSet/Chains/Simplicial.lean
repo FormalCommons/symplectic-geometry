@@ -44,6 +44,12 @@ generator of a singular simplex `σ` at the strata of codimension one, which are
 `(-1) ^ i` found above. The MF-set, the space and the ring are taken in one universe, that of
 `TauCeti.singularChains`, so that both complexes live in the same category of modules.
 
+A singular chain with coefficients in `ULift ℤ`, such as a fundamental chain of a cell, is read
+as a chain over `ℤ` of `simplicial` by `SymplecticGeometry.MFSet.singularToSimplicialIntChains`:
+`SymplecticGeometry.MFSet.singularToSimplicialChains` with `R = ULift ℤ`, followed by the
+multiplication `ULift ℤ ⊗[ℤ] M → M` (`LinearMap.liftBaseChange_id_baseChange` lets it commute
+with base changed maps). It commutes with the differentials and is natural in the space.
+
 On a pair `P` (Mathlib's `TopPair`), the relative chains `SymplecticGeometry.MFSet.relChains` of
 `simplicial` and Tau Ceti's relative singular chains `TopPair.singularChainComplex` are both
 cokernels of the map of chains induced by the inclusion of the pair, and the isomorphism of the
@@ -68,6 +74,8 @@ companions `TopPair.map_singularChainsRepπ_singularChainsRepForget₂Iso_hom` a
   of `simplicial` are the singular `n`-simplices.
 * `SymplecticGeometry.MFSet.simplicialChainsIso`: the chains of `simplicial` are isomorphic to the
   singular chains, as complexes of `R`-modules.
+* `SymplecticGeometry.MFSet.singularToSimplicialIntChains`: singular chains with coefficients in
+  `ULift ℤ`, read as chains over `ℤ` of `simplicial`.
 * `SymplecticGeometry.MFSet.simplicialRelChainsIso`: the relative chains of `simplicial` on a pair
   are isomorphic to the relative singular chains.
 * `SymplecticGeometry.MFSet.simplicialRelChainsNatIso`: the same, as a natural isomorphism of
@@ -101,6 +109,17 @@ public section
 noncomputable section
 
 open CategoryTheory Limits Finset TauCeti.OrderedSimplicialChain
+
+open scoped TensorProduct in
+/-- For a linear map `f : M →ₗ[R] N`, the multiplication `ULift R ⊗[R] N → N` after the base
+change of `f` to `ULift R` is `f` after the multiplication `ULift R ⊗[R] M → M`. -/
+theorem LinearMap.liftBaseChange_id_baseChange {R M N : Type*} [CommSemiring R] [AddCommMonoid M]
+    [AddCommMonoid N] [Module R M] [Module R N] (f : M →ₗ[R] N) (x : ULift R ⊗[R] M) :
+    LinearMap.liftBaseChange (ULift R) LinearMap.id (f.baseChange (ULift R) x) =
+      f (LinearMap.liftBaseChange (ULift R) LinearMap.id x) := by
+  induction x using TensorProduct.inductionOn with
+  | tmul r m => simp [ULift.smul_def]
+  | add x y hx hy => simp only [map_add, hx, hy]
 
 namespace SymplecticGeometry
 
@@ -606,6 +625,84 @@ standard simplicial MF-set with the singular chains is the inverse of
 theorem simplicialChainsNatIso_inv_app (X : TopCat.{u}) :
     (simplicialChainsNatIso R).inv.app X = (simplicialChainsIso X R).inv :=
   (rfl)
+
+/-! ### Singular chains with integer coefficients -/
+
+section IntChains
+
+open scoped TensorProduct
+
+variable (K : TopCat.{u})
+
+/-- The singular chains of a space `K` with coefficients in `ULift ℤ`, read as chains over `ℤ` of
+the standard simplicial MF-set: `SymplecticGeometry.MFSet.singularToSimplicialChains` with
+coefficients in `ULift ℤ`, followed by the multiplication `ULift ℤ ⊗[ℤ] M → M`. A singular
+`n`-simplex goes to the standard generator of the summand of its generator
+`SymplecticGeometry.MFSet.simplicialGenerator`. -/
+def singularToSimplicialIntChains (n : ℕ) :
+    ((singularChains (ULift.{u} ℤ)).obj K).X n →+ simplicial.{u}.intChains K n :=
+  (LinearMap.liftBaseChange (ULift.{u} ℤ) LinearMap.id).toAddMonoidHom.comp
+    (singularToSimplicialChains K (ULift.{u} ℤ) n).hom.toAddMonoidHom
+
+variable {K}
+
+/-- The image of a singular simplex `σ` with coefficient `a` is `a` times the standard generator in
+the summand of the generator of `σ`. -/
+theorem singularToSimplicialIntChains_simplexChain {n : ℕ} (σ : (TopCat.toSSet.obj K) _⦋n⦌)
+    (a : ULift.{u} ℤ) :
+    singularToSimplicialIntChains K n (simplexChain σ a) =
+      a.down • simplicial.intChainsLof (simplicialGenerator σ)
+        (PLCell.stdSimplexOrientation ⊤) := by
+  simp only [singularToSimplicialIntChains, AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe]
+  rw [singularToSimplicialChains_simplexChain, chainsLof_tmul, LinearMap.liftBaseChange_tmul,
+    LinearMap.id_apply, ULift.smul_def]
+
+variable (K) in
+/-- The map `singularToSimplicialIntChains` commutes with the differentials, as
+`SymplecticGeometry.MFSet.singularToSimplicialChains` does. -/
+theorem singularToSimplicialIntChains_d (n : ℕ)
+    (c : ((singularChains (ULift.{u} ℤ)).obj K).X (n + 1)) :
+    singularToSimplicialIntChains K n (((singularChains (ULift.{u} ℤ)).obj K).d (n + 1) n c) =
+      simplicial.intDifferential K n (singularToSimplicialIntChains K (n + 1) c) := by
+  have h := congrArg (fun f => f.hom c)
+    (singularToSimplicialChains_comp_d (X := K) (ULift.{u} ℤ) n)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
+  rw [singularToSimplicialIntChains, singularToSimplicialIntChains, AddMonoidHom.comp_apply,
+    AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe, LinearMap.toAddMonoidHom_coe,
+    LinearMap.toAddMonoidHom_coe, LinearMap.toAddMonoidHom_coe, ← h, chains_d_apply,
+    LinearMap.liftBaseChange_id_baseChange]
+
+/-- The map `singularToSimplicialIntChains` is natural in the space, as the inverse of
+`SymplecticGeometry.MFSet.simplicialChainsIso` is
+(`SymplecticGeometry.MFSet.singularChains_map_comp_simplicialChainsIso_inv`). -/
+theorem singularToSimplicialIntChains_map {L : TopCat.{u}} (f : K ⟶ L) {n : ℕ}
+    (c : ((singularChains (ULift.{u} ℤ)).obj K).X n) :
+    singularToSimplicialIntChains L n (((singularChains (ULift.{u} ℤ)).map f).f n c) =
+      simplicial.intChainsMap f.hom n (singularToSimplicialIntChains K n c) := by
+  have h := congrArg (fun φ => (φ.f n).hom c)
+    (singularChains_map_comp_simplicialChainsIso_inv (ULift.{u} ℤ) f)
+  simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
+    simplicialChainsIso_inv_f] at h
+  simp only [singularToSimplicialIntChains, AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe]
+  rw [h, chainsMap_f_apply, LinearMap.liftBaseChange_id_baseChange]
+
+/-- Reading a singular chain `c` of `K` in the equal degree `n`, applying
+`singularToSimplicialIntChains` and pushing forward along the composite `ρ ∘ f` gives the same
+chain as pushing `c` forward to `L` along `f` first, then reading it in degree `n`, applying
+`singularToSimplicialIntChains` and pushing forward along `ρ`. -/
+theorem intChainsMap_comp_singularToSimplicialIntChains {K L : Type u} [TopologicalSpace K]
+    [TopologicalSpace L] {X : Type*} [TopologicalSpace X] (f : C(K, L)) (ρ : C(L, X))
+    {m n : ℕ} (hmn : m = n) (c : ((singularChains (ULift.{u} ℤ)).obj (TopCat.of K)).X m) :
+    simplicial.intChainsMap (ρ.comp f) n (singularToSimplicialIntChains (TopCat.of K) n
+        ((((singularChains (ULift.{u} ℤ)).obj (TopCat.of K)).XIsoOfEq hmn).hom.hom c)) =
+      simplicial.intChainsMap ρ n (singularToSimplicialIntChains (TopCat.of L) n
+        ((((singularChains (ULift.{u} ℤ)).obj (TopCat.of L)).XIsoOfEq hmn).hom.hom
+          ((((singularChains (ULift.{u} ℤ)).map (TopCat.ofHom f)).f m).hom c))) := by
+  subst hmn
+  simp only [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ModuleCat.hom_id, LinearMap.id_apply]
+  rw [singularToSimplicialIntChains_map, intChainsMap_comp, LinearMap.comp_apply, TopCat.hom_ofHom]
+
+end IntChains
 
 /-! ### Relative chains -/
 
