@@ -77,6 +77,9 @@ give is injective on indices.
   `SymplecticGeometry.MFSet.triangulationCylinderι₁_map_injective`,
   `SymplecticGeometry.MFSet.triangulationCylinderι₀_map_ne_triangulationCylinderι₁_map`: the two
   inclusions are injective on indices, with disjoint images.
+* `SymplecticGeometry.MFSet.sigmaι_false_sigmaDesc_triangulationCylinderEndsι`,
+  `SymplecticGeometry.MFSet.sigmaι_true_sigmaDesc_triangulationCylinderEndsι`: the morphism from
+  the coproduct of the two ends given by the two inclusions restricts to each of them.
 * `SymplecticGeometry.MFSet.sigmaDesc_triangulationCylinderEndsι_injective`: the morphism from the
   coproduct of the two ends given by the two inclusions is injective on indices.
 
@@ -690,21 +693,11 @@ theorem triangulationCylinderι₀_map_ne_triangulationCylinderι₁_map (i : Y.
 
 variable (Y) in
 /-- The two ends of the cylinder MF-set of a triangulation of `Y`, as a family indexed by
-`ULift Bool`: `Y` at `false` and the standard simplicial MF-set at `true`. -/
-@[expose]
-def triangulationCylinderEnds : ULift.{u} Bool → MFSet.{u}
+`ULift Bool`: `Y` at `false` and the standard simplicial MF-set at `true`. It is reducible, so
+that a morphism out of one of its values has the type of a morphism out of that end. -/
+abbrev triangulationCylinderEnds : ULift.{u} Bool → MFSet.{u}
   | ⟨false⟩ => Y
   | ⟨true⟩ => simplicial.{u}
-
-/-- The end of `triangulationCylinderEnds Y` at `false` is `Y`. -/
-@[simp]
-theorem triangulationCylinderEnds_false : triangulationCylinderEnds Y ⟨false⟩ = Y :=
-  (rfl)
-
-/-- The end of `triangulationCylinderEnds Y` at `true` is the standard simplicial MF-set. -/
-@[simp]
-theorem triangulationCylinderEnds_true : triangulationCylinderEnds Y ⟨true⟩ = simplicial.{u} :=
-  (rfl)
 
 /-- The inclusions of the two ends into `triangulationCylinder τ hτ`, as a family of morphisms out
 of `triangulationCylinderEnds Y`: `triangulationCylinderι₀` at `false` and
@@ -727,13 +720,26 @@ theorem triangulationCylinderEndsι_true :
     triangulationCylinderEndsι τ hτ ⟨true⟩ = triangulationCylinderι₁ τ hτ :=
   (rfl)
 
+/-- The morphism out of the coproduct of the two ends given by the two inclusions restricts to
+`triangulationCylinderι₀` on `Y`. -/
+@[reassoc]
+theorem sigmaι_false_sigmaDesc_triangulationCylinderEndsι :
+    sigmaι (triangulationCylinderEnds Y) ⟨false⟩ ≫ sigmaDesc (triangulationCylinderEndsι τ hτ) =
+      triangulationCylinderι₀ τ hτ :=
+  sigmaι_sigmaDesc _ _
+
+/-- The morphism out of the coproduct of the two ends given by the two inclusions restricts to
+`triangulationCylinderι₁` on the standard simplicial MF-set. -/
+@[reassoc]
+theorem sigmaι_true_sigmaDesc_triangulationCylinderEndsι :
+    sigmaι (triangulationCylinderEnds Y) ⟨true⟩ ≫ sigmaDesc (triangulationCylinderEndsι τ hτ) =
+      triangulationCylinderι₁ τ hτ :=
+  sigmaι_sigmaDesc _ _
+
 /-- The morphism into `triangulationCylinder τ hτ` from the coproduct of its two ends, `Y` and the
 standard simplicial MF-set, given by the two inclusions, is injective on indices. -/
 theorem sigmaDesc_triangulationCylinderEndsι_injective :
     Function.Injective (sigmaDesc (triangulationCylinderEndsι τ hτ)).map := by
-  -- On each end, `triangulationCylinderEndsι τ hτ` is by definition the inclusion of that end
-  -- (`triangulationCylinderEndsι_false`, `triangulationCylinderEndsι_true`); the indices of the
-  -- end depend on it, so the lemmas on the inclusions are used up to this reduction.
   refine sigmaDesc_injective (fun ⟨b⟩ => ?_) fun ⟨a⟩ ⟨b⟩ hab i j => ?_
   · cases b
     exacts [triangulationCylinderι₀_map_injective τ hτ, triangulationCylinderι₁_map_injective τ hτ]
