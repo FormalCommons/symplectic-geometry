@@ -223,6 +223,7 @@ theorem toSSet_map_realizationMap_affineSingularSimplex
     TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm]
   congr 1
   ext1 w
+  rw [ContinuousMap.comp_apply, ConcreteCategory.hom_ofHom]
   exact f.realizationMap_affineSimplexMap c hf w
 
 end AbstractSimplicialComplex.RealizationCell
