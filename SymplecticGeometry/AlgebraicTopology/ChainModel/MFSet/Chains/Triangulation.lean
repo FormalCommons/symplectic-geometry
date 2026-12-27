@@ -34,23 +34,14 @@ namespace MFSet
 
 section FundamentalChain
 
-/-- The `ℤ`-linear map `ULift ℤ ⊗[ℤ] M → M` that sends `r ⊗ m` to `r.down • m`. -/
-def uliftIntTensorLift (M : Type*) [AddCommGroup M] : ULift.{u} ℤ ⊗[ℤ] M →ₗ[ℤ] M :=
-  TensorProduct.lift
-    ((LinearMap.lsmul ℤ M).comp (ULift.ringEquiv.{0, u} (R := ℤ)).toAddMonoidHom.toIntLinearMap)
-
-@[simp]
-theorem uliftIntTensorLift_tmul (M : Type*) [AddCommGroup M] (r : ULift.{u} ℤ) (m : M) :
-    uliftIntTensorLift M (r ⊗ₜ m) = r.down • m := by
-  rw [uliftIntTensorLift, TensorProduct.lift.tmul]
-  rfl
-
-/-- `uliftIntTensorLift` commutes with the base change of a linear map. -/
-theorem uliftIntTensorLift_baseChange {M N : Type*} [AddCommGroup M] [AddCommGroup N]
+/-- `LinearMap.liftBaseChange` of the identity, from `ULift ℤ ⊗[ℤ] M` to `M`, commutes with the
+base change of a linear map. -/
+private theorem liftBaseChange_id_baseChange {M N : Type*} [AddCommGroup M] [AddCommGroup N]
     (f : M →ₗ[ℤ] N) (x : ULift.{u} ℤ ⊗[ℤ] M) :
-    uliftIntTensorLift N (f.baseChange (ULift.{u} ℤ) x) = f (uliftIntTensorLift M x) := by
+    LinearMap.liftBaseChange (ULift.{u} ℤ) LinearMap.id (f.baseChange (ULift.{u} ℤ) x) =
+      f (LinearMap.liftBaseChange (ULift.{u} ℤ) LinearMap.id x) := by
   induction x using TensorProduct.inductionOn with
-  | tmul r m => simp
+  | tmul r m => simp [ULift.smul_def]
   | add x y hx hy => simp only [map_add, hx, hy]
 
 variable (K : TopCat.{u})
@@ -60,29 +51,36 @@ the standard simplicial MF-set: a singular `n`-simplex goes to the standard gene
 summand of its generator `SymplecticGeometry.MFSet.simplicialGenerator`. -/
 def singularToSimplicialIntChains (n : ℕ) :
     ((singularChains (ULift.{u} ℤ)).obj K).X n →+ simplicial.{u}.intChains K n :=
-  (uliftIntTensorLift _).toAddMonoidHom.comp
+  (LinearMap.liftBaseChange (ULift.{u} ℤ) LinearMap.id).toAddMonoidHom.comp
     (singularToSimplicialChains K (ULift.{u} ℤ) n).hom.toAddMonoidHom
 
 variable {K}
 
+/-- The image of a singular simplex `σ` with coefficient `a` is `a` times the standard generator in
+the summand of the generator of `σ`. -/
 theorem singularToSimplicialIntChains_simplexChain {n : ℕ} (σ : (TopCat.toSSet.obj K) _⦋n⦌)
     (a : ULift.{u} ℤ) :
     singularToSimplicialIntChains K n (simplexChain σ a) =
-      a.down • simplicial.intChainsLof (simplicialGenerator σ) (PLCell.stdSimplexOrientation ⊤) := by
+      a.down • simplicial.intChainsLof (simplicialGenerator σ)
+        (PLCell.stdSimplexOrientation ⊤) := by
   simp only [singularToSimplicialIntChains, AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe]
-  rw [singularToSimplicialChains_simplexChain, chainsLof_tmul]
-  exact uliftIntTensorLift_tmul _ _ _
+  rw [singularToSimplicialChains_simplexChain, chainsLof_tmul, LinearMap.liftBaseChange_tmul,
+    LinearMap.id_apply, ULift.smul_def]
 
 variable (K) in
-theorem singularToSimplicialIntChains_d (n : ℕ) (c : ((singularChains (ULift.{u} ℤ)).obj K).X (n + 1)) :
+/-- The map `singularToSimplicialIntChains` commutes with the differentials, as
+`SymplecticGeometry.MFSet.singularToSimplicialChains` does. -/
+theorem singularToSimplicialIntChains_d (n : ℕ)
+    (c : ((singularChains (ULift.{u} ℤ)).obj K).X (n + 1)) :
     singularToSimplicialIntChains K n (((singularChains (ULift.{u} ℤ)).obj K).d (n + 1) n c) =
       simplicial.intDifferential K n (singularToSimplicialIntChains K (n + 1) c) := by
-  have h := congrArg (fun f => f.hom c) (singularToSimplicialChains_comp_d (X := K) (ULift.{u} ℤ) n)
+  have h := congrArg (fun f => f.hom c)
+    (singularToSimplicialChains_comp_d (X := K) (ULift.{u} ℤ) n)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
   rw [singularToSimplicialIntChains, singularToSimplicialIntChains, AddMonoidHom.comp_apply,
     AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe, LinearMap.toAddMonoidHom_coe,
     LinearMap.toAddMonoidHom_coe, LinearMap.toAddMonoidHom_coe, ← h, chains_d_apply,
-    uliftIntTensorLift_baseChange]
+    liftBaseChange_id_baseChange]
 
 /-- The map `singularToSimplicialIntChains` is natural in the space. -/
 theorem singularToSimplicialIntChains_map {L : TopCat.{u}} (f : K ⟶ L) {n : ℕ}
@@ -125,7 +123,8 @@ theorem fundamentalSimplicialChain_apply (P : PLCell.{u}) (ρ : C(P, X)) (t : P.
 
 /-- Fundamental simplicial chains along a composite `ρ ∘ f` are those along `ρ` of the image under
 the map of singular chains of `f`. -/
-private theorem fundamentalSimplicialChain_comp_aux {P Q : PLCell.{u}} (f : C(P, Q)) (ρ : C(Q, X))
+theorem intChainsMap_comp_singularToSimplicialIntChains {P Q : PLCell.{u}} (f : C(P, Q))
+    (ρ : C(Q, X))
     {m n : ℕ} (hmn : m = n) (c : ((singularChains (ULift.{u} ℤ)).obj (TopCat.of P)).X m) :
     simplicial.intChainsMap (ρ.comp f) n (singularToSimplicialIntChains (TopCat.of P) n
         ((((singularChains (ULift.{u} ℤ)).obj (TopCat.of P)).XIsoOfEq hmn).hom.hom c)) =
@@ -149,7 +148,7 @@ theorem fundamentalSimplicialChain_comp_iso {P Q : PLCell.{u}} (e : P ⟶ Q)
     (z : P.orientation s) :
     fundamentalSimplicialChain P (ρ.comp ⟨ConcreteCategory.hom e, map_continuous _⟩) s hs z =
       fundamentalSimplicialChain Q ρ t ht (e.orientationEquiv h z) := by
-  rw [fundamentalSimplicialChain_apply, fundamentalSimplicialChain_comp_aux,
+  rw [fundamentalSimplicialChain_apply, intChainsMap_comp_singularToSimplicialIntChains,
     PLCell.Iso.singularChains_map_fundamentalSingularChain e hφ hmono h z,
     fundamentalSimplicialChain_apply, ← ModuleCat.comp_apply,
     HomologicalComplex.XIsoOfEq_hom_comp_XIsoOfEq_hom]
@@ -162,7 +161,7 @@ theorem fundamentalSimplicialChain_comp_val {P : PLCell.{u}} (s : P.Idx) (t : (P
     (z : (P.face s).orientation t) :
     fundamentalSimplicialChain (P.face s) (ρ.comp ⟨Subtype.val, continuous_subtypeVal⟩) t h z =
       fundamentalSimplicialChain P ρ t.val h' (P.faceOrientationEquiv s t z) := by
-  rw [fundamentalSimplicialChain_apply, fundamentalSimplicialChain_comp_aux,
+  rw [fundamentalSimplicialChain_apply, intChainsMap_comp_singularToSimplicialIntChains,
     PLCell.singularChains_map_val_fundamentalSingularChain s t z,
     fundamentalSimplicialChain_apply, ← ModuleCat.comp_apply,
     HomologicalComplex.XIsoOfEq_hom_comp_XIsoOfEq_hom]
@@ -289,7 +288,7 @@ private theorem generatorMap_face_comp_faceIso {n : ℕ} (g : Y.Generator X (n +
   refine ContinuousMap.ext fun x => ?_
   -- Both sides are applications of continuous maps built with `ContinuousMap.mk`, whose cells
   -- `τ.cell (g.face s hs).idx` and `τ.cell (Y.faceIdx g.idx s)` agree only by unfolding.
-  show τ.generatorMap (g.face s hs) (τ.faceIso g.idx s x) = τ.generatorMap g x.val
+  change τ.generatorMap (g.face s hs) (τ.faceIso g.idx s x) = τ.generatorMap g x.val
   refine (τ.generatorMap_apply _ _).trans ((Generator.face_map_apply g s hs _).trans ?_)
   refine (congrArg g.map ?_).trans (τ.generatorMap_apply g x.val).symm
   refine (congrArg (fun y => (inv (Y.faceIso g.idx s) y).val) (τ.faceIso_apply_coe g.idx s x)).trans
@@ -312,7 +311,8 @@ private theorem intChainsToSimplicial_face (hτ : τ.IsOrdered) {n : ℕ} (g : Y
     (τ.orientationEquiv_faceIso_incidence g.idx s hs hsl hs' z).symm).trans ?_
   refine (fundamentalSimplicialChain_comp_iso (τ.faceIso g.idx s)
     (φ := (τ.vertexEquiv g.idx s).toEmbedding) (τ.realizes_faceIso g.idx s)
-    (fun σ hσ => τ.isOrdered_def.mp hτ g.idx s (PLCell.subcomplex_le _ ⊤ hσ)) (PLCell.Iso.idxIso _).map_top
+    (fun σ hσ => τ.isOrdered_def.mp hτ g.idx s (PLCell.subcomplex_le _ ⊤ hσ))
+    (PLCell.Iso.idxIso _).map_top
     (τ.generatorMap (g.face s hs)) hn _ _).symm.trans ?_
   refine (congrArg (fun ρ => fundamentalSimplicialChain _ ρ ⊤ hn _)
     (τ.generatorMap_face_comp_faceIso g s hs)).trans ?_
@@ -332,7 +332,8 @@ theorem intDifferential_comp_intChainsToSimplicial (hτ : τ.IsOrdered) (n : ℕ
     intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
   let e : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} ≃
       {t : (τ.cell g.idx).Idx // t < ⊤ ∧ (τ.cell g.idx).dim t = n} :=
-    { toFun := fun s => ⟨s.val, lt_top_iff_ne_top.mpr (by rintro h; have := s.prop; rw [h] at this; omega),
+    { toFun := fun s => ⟨s.val,
+        lt_top_iff_ne_top.mpr (by rintro h; have := s.prop; rw [h] at this; omega),
         by rw [τ.dim_cell]; have := s.prop; omega⟩
       invFun := fun t => ⟨t.val, by have := t.prop.2; rw [τ.dim_cell] at this; omega⟩
       left_inv := fun _ => rfl
