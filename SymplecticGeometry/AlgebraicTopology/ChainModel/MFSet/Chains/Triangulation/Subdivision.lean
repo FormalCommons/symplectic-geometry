@@ -78,33 +78,29 @@ universe u
 
 /-- **Affine singular chains over `ULift ℤ` and over `R`.** An affine chain `c` with integer
 coefficients, pushed forward along a singular simplex `σ`, gives a singular chain with coefficients
-in `ULift ℤ` and one with coefficients in a commutative ring `R`. Reading the first as a chain over
-`ℤ` of the standard simplicial MF-set and tensoring with `r` gives the reading of the second, at
-`r`, as a chain over `R`. -/
+in `ULift ℤ` and one with coefficients in a commutative ring `R`. Pass each to `singularChains`
+by `eqToHom` of `TauCeti.singularChains_obj`. Reading the first as a chain over `ℤ` of the
+standard simplicial MF-set and tensoring with `r` gives the reading of the second, at `r`, as a
+chain over `R`. -/
 theorem tmul_singularToSimplicialIntChains_singularChain {X : TopCat.{u}} (R : Type u)
     [CommRing R] {m k : ℕ} (σ : C(Convexity.StdSimplex ℝ (Fin (m + 1)), X))
     (c : (Fin (k + 1) → Convexity.StdSimplex ℝ (Fin (m + 1))) →₀ ℤ) (r : R) :
     r ⊗ₜ[ℤ] singularToSimplicialIntChains X k
-        ((singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) σ k c).hom 1) =
-      (singularToSimplicialChains X R k).hom ((singularChain (ModuleCat.of R R) σ k c).hom r) := by
-  -- `singularChain` lands in `(TopCat.toSSet.obj X).chainComplex`, while the maps to the chains
-  -- of `simplicial` start from `(singularChains _).obj X`. The two agree only by unfolding
-  -- (`TauCeti.singularChains_obj`), so `map_zero` and `map_add` need `erw` here.
+        (((eqToHom (singularChains_obj (ULift.{u} ℤ) X).symm).f k).hom
+          ((singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) σ k c).hom 1)) =
+      (singularToSimplicialChains X R k).hom
+        (((eqToHom (singularChains_obj R X).symm).f k).hom
+          ((singularChain (ModuleCat.of R R) σ k c).hom r)) := by
   induction c using Finsupp.induction_linear with
-  | zero =>
-    simp only [map_zero, ModuleCat.hom_zero, LinearMap.zero_apply]
-    erw [map_zero, map_zero]
-    exact TensorProduct.tmul_zero _ _
+  | zero => simp only [map_zero, ModuleCat.hom_zero, LinearMap.zero_apply, TensorProduct.tmul_zero]
   | add c d hc hd =>
-    simp only [map_add, ModuleCat.hom_add, LinearMap.add_apply]
-    erw [map_add, map_add]
-    rw [TensorProduct.tmul_add, hc, hd]
+    simp only [map_add, ModuleCat.hom_add, LinearMap.add_apply, TensorProduct.tmul_add, hc, hd]
   | single v a =>
-    rw [singularChain_single, singularChain_single, ModuleCat.hom_zsmul, ModuleCat.hom_zsmul,
-      LinearMap.smul_apply, LinearMap.smul_apply, ← map_zsmul, ← map_zsmul]
-    refine (tmul_singularToSimplicialIntChains_simplexChain R _ _ r).trans ?_
-    exact congrArg (fun s => (singularToSimplicialChains X R k).hom (simplexChain _ s))
-      (by simp [zsmul_eq_mul])
+    simp only [HomologicalComplex.eqToHom_f, singularChain_single, ModuleCat.hom_zsmul,
+      LinearMap.smul_apply, map_zsmul]
+    rw [eqToHom_singularChains_obj_X_apply, eqToHom_singularChains_obj_X_apply,
+      TensorProduct.tmul_smul, tmul_singularToSimplicialIntChains_simplexChain]
+    simp only [ULift.one_down, Int.cast_one, one_mul]
 
 namespace Triangulation
 
@@ -122,8 +118,9 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdiv
     τ.subdivision.intChainsToSimplicial n (intChainsPushforward f n
         (simplicial.intChainsLof (simplicialGenerator σ) (PLCell.stdSimplexOrientation ⊤))) =
       singularToSimplicialIntChains X n
-        ((singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.toSSetObjEquiv _ σ) n
-          (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))).hom 1) := by
+        (((eqToHom (singularChains_obj (ULift.{u} ℤ) X).symm).f n).hom
+          ((singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.toSSetObjEquiv _ σ) n
+            (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))).hom 1)) := by
   obtain ⟨e, he⟩ := OrderedTriangulation.isVertexRealized_def.mp ((isSubdividedOn_iff τ f).mp hf n)
   set E := inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫ τ.cellIso (f.map ⟨n⟩)
   set ρ := τ.subdivision.generatorMap ((simplicialGenerator σ).pushforward f)
@@ -209,6 +206,7 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdiv
       hc.symm)).trans ?_
   refine (singularToSimplicialIntChains_map (TopCat.ofHom ρ' : simplexModel.{u} n ⟶ X)
     _).symm.trans ?_
+  rw [HomologicalComplex.eqToHom_f, eqToHom_singularChains_obj_X_apply]
   exact congrArg (singularToSimplicialIntChains X n) (congrArg (fun φ => ModuleCat.Hom.hom φ 1)
     (hm.trans (congrArg (fun s => singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) s n
       (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))) hid)))
@@ -220,7 +218,9 @@ of `Y` that is subdivided on the image of `f`
 `SymplecticGeometry.MFSet.IsSaturated.exists_triangulation` gives. Then the pushforward along `f`
 followed by `chainsToSimplicial` of the subdivision of `τ` is, through the isomorphism
 `simplicialChainsIso` of the chains of `MFSet.simplicial` with the singular chains, Tau Ceti's
-barycentric subdivision `TauCeti.singularSubdivisionChainMap` applied twice.
+barycentric subdivision `TauCeti.singularSubdivisionChainMap` applied twice. That map is stated on
+the chains of the singular simplicial set, so the composite passes to them and back by `eqToHom`
+of `TauCeti.singularChains_obj`.
 
 In [Pardon2016, Lemma 8.7.7] this composite is the identity; here the triangulations are ordered
 by a subdivision and carry a subdivided standard simplex on the image of `f`, so the identity
@@ -229,33 +229,23 @@ becomes two barycentric subdivisions. The MF-set, the space and the ring are in 
 theorem chainsPushforward_comp_chainsToSimplicial_subdivision
     (hf : τ.IsSubdividedOn f) (X : TopCat.{u}) (R : Type u) [CommRing R] :
     chainsPushforward X R f ≫ τ.subdivision.chainsToSimplicial X R τ.isOrdered_subdivision =
-      (simplicialChainsIso X R).hom ≫ singularSubdivisionChainMap (ModuleCat.of R R) X ≫
-        singularSubdivisionChainMap (ModuleCat.of R R) X ≫ (simplicialChainsIso X R).inv := by
-  rw [← Iso.inv_comp_eq]
+      (simplicialChainsIso X R).hom ≫ eqToHom (singularChains_obj R X) ≫
+        singularSubdivisionChainMap (ModuleCat.of R R) X ≫
+          singularSubdivisionChainMap (ModuleCat.of R R) X ≫
+            eqToHom (singularChains_obj R X).symm ≫ (simplicialChainsIso X R).inv := by
+  rw [← Iso.inv_comp_eq, ← cancel_epi (eqToHom (singularChains_obj R X).symm),
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   ext k : 1
-  refine ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => ?_)
-  have hR : (singularSubdivisionChainMap (ModuleCat.of R R) X ≫
-      singularSubdivisionChainMap (ModuleCat.of R R) X ≫ (simplicialChainsIso X R).inv).f k =
-      singularSubdivisionX (ModuleCat.of R R) X k ≫ singularSubdivisionX (ModuleCat.of R R) X k ≫
-        singularToSimplicialChains X R k := by
-    -- `singularSubdivisionChainMap` is a map of `(TopCat.toSSet.obj X).chainComplex`, and the
-    -- inverse of `simplicialChainsIso` starts from `(singularChains R).obj X`; the two complexes
-    -- agree only by unfolding (`TauCeti.singularChains_obj`), so `comp_f` needs `erw`.
-    erw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, simplicialChainsIso_inv_f]
-    simp only [singularSubdivisionChainMap_f]
-  -- The composite in the goal has the objects `(singularChains R).obj X` where `hR` has
-  -- `(TopCat.toSSet.obj X).chainComplex`, equal only by unfolding (`TauCeti.singularChains_obj`).
-  erw [hR]
-  simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
-    simplicialChainsIso_inv_f]
-  rw [singularToSimplicialChains_simplexChain, chainsLof_tmul, chainsPushforward_f_apply,
-    LinearMap.baseChange_tmul, chainsToSimplicial_f, ModuleCat.hom_ofHom, LinearMap.baseChange_tmul,
+  refine SSet.chainComplex_hom_ext fun σ => ModuleCat.hom_ext (LinearMap.ext_ring ?_)
+  simp only [HomologicalComplex.comp_f, HomologicalComplex.eqToHom_f, ModuleCat.hom_comp,
+    LinearMap.comp_apply, simplicialChainsIso_inv_f, singularSubdivisionChainMap_f]
+  rw [eqToHom_singularChains_obj_X_apply, singularToSimplicialChains_simplexChain,
+    chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul, chainsToSimplicial_f,
+    ModuleCat.hom_ofHom, LinearMap.baseChange_tmul,
     intChainsToSimplicial_subdivision_intChainsPushforward τ f hf,
     tmul_singularToSimplicialIntChains_singularChain, singularChain_subdivision,
-    singularChain_subdivision_simplex]
-  -- Both sides are the singular simplex `σ`, subdivided twice and read in `simplicial`, as
-  -- composites of morphisms of modules applied to an element.
-  rfl
+    singularChain_subdivision_simplex, HomologicalComplex.eqToHom_f, ModuleCat.hom_comp,
+    ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply]
 
 end Triangulation
 
