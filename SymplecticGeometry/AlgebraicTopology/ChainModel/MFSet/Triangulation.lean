@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Collar
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.GlueStep
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Iso
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IsoFace
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.Collar.Extend
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.PLTriangulation.MapFace
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
@@ -97,6 +98,13 @@ simplices, this is `SymplecticGeometry.MFSet.IsSaturated.exists_triangulation`: 
 
 * `SymplecticGeometry.MFSet.Triangulation.faceIso_apply_coe`: the face identifications of the
   triangulated cells map points as those of `Y` do.
+* `SymplecticGeometry.MFSet.Triangulation.faceIso_top`,
+  `SymplecticGeometry.MFSet.Triangulation.faceIdx_faceIdx`,
+  `SymplecticGeometry.MFSet.Triangulation.faceIso_faceIso`: the face identifications of the
+  triangulated cells satisfy the axioms of the face identifications of an MF-set.
+* `SymplecticGeometry.MFSet.Triangulation.cylinderFaceIntervalIso_top_comp_cylinder_faceIso`,
+  `SymplecticGeometry.MFSet.Triangulation.cylinder_face_comp_cylinder_faceIso`: the same two
+  axioms for the cylinders of the face identifications (`SymplecticGeometry.PLCell.Iso.cylinder`).
 * `SymplecticGeometry.MFSet.Triangulation.ext`: a triangulation is determined by its PL
   triangulations of the cells.
 * `SymplecticGeometry.MFSet.Triangulation.subdivision_cellIso`,
@@ -219,6 +227,143 @@ theorem ext {τ τ' : Y.Triangulation} (h : τ.plTriangulation = τ'.plTriangula
     (PLCell.Iso.vertexMap_unique (φ := (e i s).toEmbedding) (ψ := (e' i s).toEmbedding)
       (triangulatedFaceIso s (T i) (T (Y.faceIdx i s))) (he i s) (he' i s)) v
   rfl
+
+/-! ### The face axioms for the face identifications of a triangulation -/
+
+/-- The face identification of `τ` at `s` is the isomorphism from the face of `τ.cell i` to that
+of `Y.cell i`, then `Y.faceIso i s`, then `τ.cellIso`. -/
+theorem faceIso_def (i : Y.ι) (s : (Y.cell i).Idx) :
+    τ.faceIso i s =
+      (τ.plTriangulation i).toPLCellFaceIso s ≫ Y.faceIso i s ≫ τ.cellIso (Y.faceIdx i s) :=
+  (rfl)
+
+/-- The cast `eqToHom` between the triangulated cells at equal indices maps a point as the cast
+between the cells of `Y` does. -/
+theorem eqToHom_cell_apply {j j' : Y.ι} (h : j = j') (x : τ.cell j) :
+    (eqToHom (congrArg τ.cell h) x : Y.cell j') = eqToHom (congrArg Y.cell h) x := by
+  subst h
+  simp
+
+/-- The face identification of the triangulated cells at the greatest stratum is
+`PLCell.faceTopIso`, followed by the cast along `Y.faceIdx i ⊤ = i`: the axiom
+`MFSet.faceIso_top` for the face identifications of `τ`. -/
+theorem faceIso_top (i : Y.ι) :
+    τ.faceIso i ⊤ = (τ.cell i).faceTopIso ≫ eqToHom (congrArg τ.cell (Y.faceIdx_top i).symm) := by
+  rw [faceIso_def, Y.faceIso_top, Category.assoc,
+    ← eqToHom_naturality τ.cellIso (Y.faceIdx_top i).symm,
+    ← Category.assoc, ← Category.assoc]
+  congr 1
+  refine ConcreteCategory.hom_ext _ _ fun x => ?_
+  simp [PLCell.coe_faceTopIso]
+
+/-- The face identification of the triangulated cells at `s` maps the strata as the face
+identification of `Y` at `s` does, through the isomorphism from the face of `τ.cell i` to that of
+`Y.cell i`, which keeps the strata (`PLTriangulation.toPLCellFaceIso_idxIso_apply_coe`). -/
+theorem faceIso_idxIso_apply (i : Y.ι) (s : (Y.cell i).Idx) (t : ((τ.cell i).face s).Idx) :
+    PLCell.Iso.idxIso (τ.faceIso i s) t = PLCell.Iso.idxIso (Y.faceIso i s)
+      (PLCell.Iso.idxIso ((τ.plTriangulation i).toPLCellFaceIso s) t) := by
+  rw [faceIso_def, PLCell.comp_idxIso, PLCell.comp_idxIso, OrderIso.trans_apply,
+    OrderIso.trans_apply, PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.refl_apply]
+
+/-- The face index, at the image under `τ.faceIso i s` of a stratum `t` of the face at `s`, of
+the face index at `s` is the face index at `t`: the axiom `MFSet.faceIdx_faceIdx` read through
+the face identifications of `τ`. -/
+theorem faceIdx_faceIdx (i : Y.ι) (s : (Y.cell i).Idx) (t : ((τ.cell i).face s).Idx) :
+    Y.faceIdx (Y.faceIdx i s) (PLCell.Iso.idxIso (τ.faceIso i s) t) = Y.faceIdx i t.val := by
+  rw [faceIso_idxIso_apply, Y.faceIdx_faceIdx,
+    PLCell.PLTriangulation.toPLCellFaceIso_idxIso_apply_coe]
+
+/-- The strict transitivity of the face identifications of the triangulated cells: the
+identification at the image of `t` of the face at `s`, after the face at `t` of the
+identification at `s`, is the identification at `t.val` after `PLCell.faceFaceIso`, followed by
+the cast along the equality of indices `τ.faceIdx_faceIdx i s t`: the axiom
+`MFSet.faceIso_faceIso` for the face identifications of `τ`. -/
+theorem faceIso_faceIso (i : Y.ι) (s : (Y.cell i).Idx) (t : ((τ.cell i).face s).Idx) :
+    PLCell.Iso.face (τ.faceIso i s) t ≫
+        τ.faceIso (Y.faceIdx i s) (PLCell.Iso.idxIso (τ.faceIso i s) t) ≫
+        eqToHom (congrArg τ.cell (τ.faceIdx_faceIdx i s t)) =
+      (τ.cell i).faceFaceIso s t ≫ τ.faceIso i t.val := by
+  refine ConcreteCategory.hom_ext _ _ fun x => ?_
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
+  -- Read `t` and `x` in the face of `Y.cell i`, and apply the axiom of `Y` there.
+  let t' : ((Y.cell i).face s).Idx := ⟨t.val, t.property⟩
+  let x' : ((Y.cell i).face s).face t' := ⟨⟨x.val.val, x.val.property⟩, x.property⟩
+  have hY := ConcreteCategory.congr_hom (Y.faceIso_faceIso i s t') x'
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hY
+  have hu : PLCell.Iso.idxIso (Y.faceIso i s) t' = PLCell.Iso.idxIso (τ.faceIso i s) t := by
+    rw [faceIso_idxIso_apply]
+    exact congrArg _ (Subtype.ext
+      (PLCell.PLTriangulation.toPLCellFaceIso_idxIso_apply_coe _ _ t).symm)
+  -- The stratum `(τ.faceIso i s).idxIso t` enters the types, so it is generalized before the
+  -- comparison with `hY`.
+  have key : ∀ (u : (Y.cell (Y.faceIdx i s)).Idx) (_ : PLCell.Iso.idxIso (Y.faceIso i s) t' = u)
+      (h : Y.faceIdx (Y.faceIdx i s) u = Y.faceIdx i t.val) (y : (τ.cell (Y.faceIdx i s)).face u),
+      (y.val : Y.cell (Y.faceIdx i s)) = Y.faceIso i s x'.val →
+      (eqToHom (congrArg τ.cell h) (τ.faceIso _ u y) : Y.cell (Y.faceIdx i t.val)) =
+        Y.faceIso i t'.val ((Y.cell i).faceFaceIso s t' x') := by
+    rintro u rfl h y hy
+    rw [← hY, τ.eqToHom_cell_apply h, faceIso_apply_coe]
+    congr 2
+    exact Subtype.ext (hy.trans (PLCell.Iso.face_apply_coe _ _ x').symm)
+  refine (key _ hu (τ.faceIdx_faceIdx i s t) (PLCell.Iso.face (τ.faceIso i s) t x) ?_).trans ?_
+  · rw [PLCell.Iso.face_apply_coe, faceIso_apply_coe]
+  · rw [faceIso_apply_coe]
+    exact congrArg _ (Subtype.ext (((Y.cell i).faceFaceIso_apply_coe s t' x').trans
+      ((τ.cell i).faceFaceIso_apply_coe s t x).symm))
+
+/-! ### The face axioms for the cylinders of the face identifications
+
+The cylinders of the face identifications of `τ`, realized by the equivalences of vertices
+`τ.vertexEquiv`, satisfy the same two axioms, through the cylinders of `PLCell.faceTopIso` and of
+`PLCell.faceFaceIso`. -/
+
+/-- The cylinder of the face identification of `τ` at the greatest stratum is the cylinder of
+`PLCell.faceTopIso`, followed by the cast along `Y.faceIdx i ⊤ = i`. -/
+theorem cylinder_faceIso_top (i : Y.ι) :
+    PLCell.Iso.cylinder (τ.faceIso i ⊤) (τ.vertexEquiv i ⊤) (τ.realizes_faceIso i ⊤) =
+      PLCell.Iso.cylinder (τ.cell i).faceTopIso (τ.cell i).faceTopVertexEquiv
+          (τ.cell i).realizes_faceTopVertexEquiv ≫
+        eqToHom (congrArg PLCell.cylinder (congrArg τ.cell (Y.faceIdx_top i).symm)) := by
+  rw [← PLCell.Iso.cylinder_eqToHom, ← PLCell.Iso.cylinder_comp]
+  exact PLCell.Iso.cylinder_congr (τ.faceIso_top i) _ _ _ _
+
+/-- The cylinder of the face identification of `τ` at the greatest stratum, read through the
+identification `PLCell.cylinderFaceIntervalIso` of the face of the cylinder at `interval ⊤` with
+the cylinder of the face at `⊤`, is `PLCell.faceTopIso` of the cylinder, followed by the cast
+along `Y.faceIdx i ⊤ = i`: the axiom `MFSet.faceIso_top` for the cylinders of the cells of `τ` at
+their faces `interval ⊤`. -/
+theorem cylinderFaceIntervalIso_top_comp_cylinder_faceIso (i : Y.ι) :
+    (τ.cell i).cylinderFaceIntervalIso ⊤ ≫
+        PLCell.Iso.cylinder (τ.faceIso i ⊤) (τ.vertexEquiv i ⊤) (τ.realizes_faceIso i ⊤) =
+      (τ.cell i).cylinder.faceTopIso ≫
+        eqToHom (congrArg PLCell.cylinder (congrArg τ.cell (Y.faceIdx_top i).symm)) := by
+  rw [cylinder_faceIso_top, ← Category.assoc,
+    PLCell.cylinderFaceIntervalIso_top_comp_cylinder_faceTopIso]
+  -- The two sides differ only in the type of the domain, the face of the cylinder at `⊤` or at
+  -- `interval ⊤`, which are equal by definition (`PLCell.CylinderIdx.top_eq_interval`).
+  rfl
+
+/-- The strict transitivity of the cylinders of the face identifications of `τ`: the cylinder of
+the face at `t` of the identification at `s`, followed by the cylinder of the identification at
+the image of `t` and the cast along `τ.faceIdx_faceIdx i s t`, is the cylinder of
+`PLCell.faceFaceIso` followed by the cylinder of the identification at `t.val`. -/
+theorem cylinder_face_comp_cylinder_faceIso (i : Y.ι) (s : (Y.cell i).Idx)
+    (t : ((τ.cell i).face s).Idx) :
+    PLCell.Iso.cylinder (PLCell.Iso.face (τ.faceIso i s) t)
+          (PLCell.Iso.faceVertexEquiv (τ.faceIso i s) (τ.vertexEquiv i s)
+            (τ.realizes_faceIso i s) t)
+          (PLCell.Iso.realizes_face (τ.faceIso i s) (τ.vertexEquiv i s)
+            (τ.realizes_faceIso i s) t) ≫
+        PLCell.Iso.cylinder (τ.faceIso (Y.faceIdx i s) (PLCell.Iso.idxIso (τ.faceIso i s) t))
+          (τ.vertexEquiv (Y.faceIdx i s) (PLCell.Iso.idxIso (τ.faceIso i s) t))
+          (τ.realizes_faceIso (Y.faceIdx i s) (PLCell.Iso.idxIso (τ.faceIso i s) t)) ≫
+        eqToHom (congrArg PLCell.cylinder (congrArg τ.cell (τ.faceIdx_faceIdx i s t))) =
+      (τ.cell i).cylinderFaceFaceIso s t ≫
+        PLCell.Iso.cylinder (τ.faceIso i t.val) (τ.vertexEquiv i t.val)
+          (τ.realizes_faceIso i t.val) := by
+  rw [← PLCell.Iso.cylinder_eqToHom, ← PLCell.Iso.cylinder_comp, ← PLCell.Iso.cylinder_comp,
+    PLCell.cylinderFaceFaceIso_def, ← PLCell.Iso.cylinder_comp]
+  exact PLCell.Iso.cylinder_congr (τ.faceIso_faceIso i s t) _ _ _ _
 
 /-- A triangulation of an MF-set is **ordered** when each equivalence of vertices that realizes a
 face identification is strictly monotone on every simplex of the triangulation of the face. -/
