@@ -63,6 +63,10 @@ of its critical point at a point that the flow moves
   `brokenTrajectoryLevelPoint_chainLevelPoints_c_eq`: the two statements for every chain `e q` of
   the chart, under the hypotheses of
   `BoxChainData.IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace` and the density of `lv`.
+* `SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart.`
+  `brokenTrajectoryLevelPoint_chainLevelPoints_eq_chainLevelPoints`: on a level `b i` between the
+  ends that is not a critical value, not necessarily one of `lv`, the point of the recorded broken
+  trajectory is the point of `e q` on that level.
 * `SymplecticGeometry.BoxChainData.chainLevelPoints_sumElim_inl`,
   `SymplecticGeometry.BoxChainData.chainLevelPoints_sumElim_inr`: the points of a chain on the
   levels `Sum.elim lv lv'`.
@@ -198,6 +202,58 @@ theorem IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq
     (BoxChainData.followsFlow_of_mem_pieceChains _
       (ht.mem_paramChains_of_isBrokenEndChainsChart he q))
     (fun j ↦ hcrit j (by omega)) hne hdense hlv hz hmove hfz
+
+/-- **The chain point on a level is the point of the recorded broken trajectory there.** Under
+the hypotheses of
+`BoxChainData.IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq`, let
+`b : κ → ℝ` be further levels, and `b i` one of them strictly between `f ye'` and `f xs'` that is
+not a critical value of `f`. Then for every point `q` of the cube, the point on the level `b i` of
+the broken trajectory that the points of `e q` on the levels `lv` record is the point of `e q` at
+`i` on the levels `b`. Only the level `b i` has to be regular; it need not be one of `lv`. -/
+theorem IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq_chainLevelPoints
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀)
+    (hΦ : D.ReadsFlow)
+    (hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f) {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {a : ℝ} {K : Set (D.B n).unstable} {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (hne : cond bs (D.c 1) xs ≠ cond be (D.c (n + 1)) ye)
+    (hdense : Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)),
+      ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
+    (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _))
+    {κ : Type*} {b : κ → ℝ} {i : κ}
+    (hbI : b i ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
+    (hbc : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ b i) :
+    (negGradientFlow g hf).brokenTrajectoryLevelPoint f (cond bs (D.c 1) xs)
+        (cond be (D.c (n + 1)) ye)
+        ((lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))).domRestrict lv)
+        (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+          (f (cond bs (D.c 1) xs)))
+        (b i) =
+      D.chainLevelPoints (e q : Chains M (n + 1)) b (f (cond be (D.c (n + 1)) ye))
+        (f (cond bs (D.c 1) xs)) ⟨i, hbI⟩ := by
+  -- The orbits of `e q` meet the level `b i`, so the point of `e q` there lies on them.
+  obtain ⟨z, hz, hfz⟩ :=
+    exists_mem_chainOrbits_apply_eq_of_runsAlongBroken
+      (D := ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf)) (hΦ.of_le ht.r_le)
+      (BoxChainData.followsFlow_of_mem_pieceChains _
+        (ht.mem_paramChains_of_isBrokenEndChainsChart he q))
+      (fun j ↦ hcrit j (by omega)) (he.runsAlongBroken ht.isGluingChart.le_one q)
+      (Ioo_subset_Icc_self hbI) hbc
+  rw [D.chainOrbits_eq_of_c_eq (D' := { D with ρ₀ := ρ₀, r := r, T := T }) rfl] at hz
+  obtain ⟨hmem, hfp⟩ := D.chainLevelPoints_spec (lv := b) (i := ⟨i, hbI⟩) ⟨z, hz, hfz⟩
+  -- That point is not critical, so the flow moves it.
+  have hmove : ∃ t, negGradientFlow g hf t
+      (D.chainLevelPoints (e q : Chains M (n + 1)) b _ _ ⟨i, hbI⟩) ≠
+        D.chainLevelPoints (e q : Chains M (n + 1)) b _ _ ⟨i, hbI⟩ := by
+    by_contra! hfix
+    exact hbc _ ((forall_negGradientFlow_eq_self_iff g hf).1 hfix) hfp
+  have := he.brokenTrajectoryLevelPoint_chainLevelPoints_eq ht hΦ hcrit hne hdense hlv q hmem
+    hmove (hfp ▸ hbI)
+  rwa [hfp] at this
 
 /-- **The broken trajectory recorded by a chain of a chart passes through its broken critical
 points.** Under the hypotheses of

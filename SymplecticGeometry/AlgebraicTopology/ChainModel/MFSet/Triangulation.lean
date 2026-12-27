@@ -206,12 +206,6 @@ the identity. -/
 abbrev cellIso (i : Y.ι) : Y.cell i ⟶ τ.cell i :=
   (τ.plTriangulation i).isoToPLCell
 
-/-- The inverse of `τ.cellIso i` keeps the strata. -/
-theorem inv_cellIso_idxIso_apply (i : Y.ι) (s : (Y.cell i).Idx) :
-    PLCell.Iso.idxIso (inv (τ.cellIso i)) s = s := by
-  rw [PLCell.PLTriangulation.inv_isoToPLCell_idxIso]
-  exact OrderIso.refl_apply (α := (Y.cell i).Idx) s
-
 /-- The face identification `Y.faceIso i s`, read between the triangulated cells of `τ`. The
 field `realizes_faceIso` of `τ` says that `τ.vertexEquiv i s` realizes it
 (`OrderedTriangulation.Realizes`), as `PLCell.Iso.cylinder` asks. -/
@@ -281,7 +275,7 @@ theorem faceIso_idxIso_apply (i : Y.ι) (s : (Y.cell i).Idx) (t : ((τ.cell i).f
     PLCell.Iso.idxIso (τ.faceIso i s) t = PLCell.Iso.idxIso (Y.faceIso i s)
       (PLCell.Iso.idxIso ((τ.plTriangulation i).toPLCellFaceIso s) t) := by
   rw [faceIso_def, PLCell.comp_idxIso, PLCell.comp_idxIso, OrderIso.trans_apply,
-    OrderIso.trans_apply, PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.refl_apply]
+    OrderIso.trans_apply, PLCell.PLTriangulation.isoToPLCell_idxIso_apply]
 
 /-- The face index, at the image under `τ.faceIso i s` of a stratum `t` of the face at `s`, of
 the face index at `s` is the face index at `t`: the axiom `MFSet.faceIdx_faceIdx` read through
