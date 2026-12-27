@@ -733,7 +733,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
 - `MFSet`: an index set with a `PLCell` for each index and
   strictly transitive face identifications; morphisms; the symmetric
   monoidal product, with the associators and symmetries of cells of
-  Decision 3; the standard simplicial MF-set (in
+  Decision 3 (in `ChainModel/MFSet/Prod.lean` and
+  `ChainModel/MFSet/Monoidal.lean`); the standard simplicial MF-set (in
   `ChainModel/MFSet/Simplicial.lean`); colimits along injections (in
   `ChainModel/MFSet/FilteredColimit.lean` and
   `ChainModel/MFSet/Pushout.lean`; Pardon's existence argument for
@@ -920,8 +921,8 @@ The steps, in building order:
    Blocked by step 2.
 4. **The retraction**, in the same file or next to it.
    `MFSet.IsSaturated.exists_triangulationCylinder_retraction`: for `Y`
-   saturated and `τ` as step 2 gives it for `f`, after
-   `MFSet.Triangulation.subdivision`, there is
+   saturated, `f : MFSet.simplicial ⟶ Y` and any ordered `τ`, such as
+   the subdivision of the triangulation of step 2, there is
    `h : MFSet.triangulationCylinder τ hτ ⟶ Y` with
    `MFSet.triangulationCylinderι₀ ≫ h = 𝟙 Y` and
    `MFSet.triangulationCylinderι₁ ≫ h = f`. It is the extension property
