@@ -566,7 +566,6 @@ pushforward along `φ`, followed by the transport `φ_* 𝔬_M ≅ 𝔬_N` of
 `orientationSheafPushforwardIsoOfIsHomeomorph`, is the isomorphism `(φ⁻¹)^* 𝔬_M ≅ 𝔬_N` of
 `orientationSheafPullbackIsoOfIsLocalHomeomorph` for `φ⁻¹`, `𝔬_M` and `𝔬_N` the orientation
 sheaves. -/
-@[reassoc]
 theorem pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom
     (φ : M ≃ₜ N) :
     (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
@@ -604,6 +603,42 @@ theorem pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIso
   refine (whisker_eq _ (TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap
     (ModuleCat.of k k) φ.symm.toContinuousMap φ.symm.isOpenEmbedding y.val _)).trans ?_
   exact TauCeti.localHomologyMap_comp_localHomologyMap_symm _ φ _ _ _
+
+/-- The right-associated form of
+`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`,
+followed by a morphism `h` out of `𝔬_N`. It is stated by hand, not by `@[reassoc]`: the target of
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom` and the source of
+`orientationSheafPushforwardIsoOfIsHomeomorph` are the same sheaf only up to unfolding
+`TopCat.isoOfHomeo`, so `@[reassoc]` cannot reassociate the composite. -/
+theorem
+    pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom_assoc
+    (φ : M ≃ₜ N) {Z : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of N)}
+    (h : orientationSheaf k N I' ⟶ Z) :
+    (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
+          (orientationSheaf k M I) ≫
+        (orientationSheafPushforwardIsoOfIsHomeomorph k I I' φ.toContinuousMap
+          φ.isHomeomorph).hom ≫ h =
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I φ.symm.toContinuousMap
+        φ.symm.isLocalHomeomorph).hom ≫ h :=
+  (Category.assoc _ _ _).symm.trans
+    (eq_whisker
+      (pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom
+        k I I' φ) h)
+
+-- `rw` with the right-associated form applies to a right-associated composite
+example (φ : M ≃ₜ N) {Z : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of N)}
+    (h : orientationSheaf k N I' ⟶ Z) :
+    (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
+          (orientationSheaf k M I) ≫
+        (orientationSheafPushforwardIsoOfIsHomeomorph k I I' φ.toContinuousMap
+          φ.isHomeomorph).hom ≫ h =
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I φ.symm.toContinuousMap
+        φ.symm.isLocalHomeomorph).hom ≫ h := by
+  rw [
+    pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom_assoc
+    ]
 
 /-- On stalks, the isomorphism `(φ⁻¹)^* 𝔬_M ≅ 𝔬_N` of
 `orientationSheafPullbackIsoOfIsLocalHomeomorph` for the inverse of a homeomorphism `φ : M ≃ₜ N`
