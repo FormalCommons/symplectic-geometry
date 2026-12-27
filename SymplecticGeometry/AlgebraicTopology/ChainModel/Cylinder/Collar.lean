@@ -11,7 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod.Collar
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Collar
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtZero
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval.Basic
 import SymplecticGeometry.Topology.PL.Triangulation.StdSimplex

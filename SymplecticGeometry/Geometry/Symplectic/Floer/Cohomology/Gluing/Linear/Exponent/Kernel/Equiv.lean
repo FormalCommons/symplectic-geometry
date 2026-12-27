@@ -65,7 +65,7 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   {x : ThickenedTrajectory σ p q β h 𝔰 A}
-  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℝ F]
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
 
 namespace IsAdmissibleWeight
 
@@ -88,9 +88,11 @@ noncomputable def weightedKerEquiv :
     (Subtype.val_injective.comp Subtype.val_injective)
     (Subtype.val_injective.comp Subtype.val_injective)
     (fun ζ ↦ by
+      have := (Φ i).finiteDimensional
       obtain ⟨ζ₂, h0, -, h⟩ := hκ.exists_mem_H1_of_weightedOperatorL_eq_zero hr hrt ζ.property
       exact ⟨⟨ζ₂, h0⟩, h⟩)
     (fun ζ ↦ by
+      have := (Φ i).finiteDimensional
       obtain ⟨ζ₀, -, -, h₂, ζᵣ, h0, hᵣ⟩ :=
         hκ.exists_mem_W1p_of_weightedOperatorL_eq_zero hr.le hrt ζ.property
       exact ⟨⟨ζᵣ, h0⟩, hᵣ.trans h₂.symm⟩)
