@@ -248,9 +248,9 @@ theorem range_fderiv_levelNormalCoord (hms : IsMorseSmaleGradient g f)
   have hx₀t : B'.addL (x₀, 0) ∈ B'.q.target :=
     B'.addL_zero_right_mem_target hread' hx₀.le
   have hzu : z ∈ (negGradientFlow g hf).unstableSet c :=
-    hz ▸ Flow.isInvariant_unstableSet _ c t (hU' y₀ (mem_closedBall_zero_iff.2 hy₀.le))
+    hz ▸ Flow.isInvariant_unstableSet _ c t (hU'.read_mem (mem_closedBall_zero_iff.2 hy₀.le))
   have hzs : z ∈ (negGradientFlow g hf).stableSet c' :=
-    hz' ▸ Flow.isInvariant_stableSet _ c' (-t') (hS' x₀ (mem_closedBall_zero_iff.2 hx₀.le))
+    hz' ▸ Flow.isInvariant_stableSet _ c' (-t') (hS'.read_mem (mem_closedBall_zero_iff.2 hx₀.le))
   have hk₁ := B.ker_fderiv_readStable_flowTransition_extChartAt_symm hread hU hU' hy₀ hz h
   have hk₂ := B'.ker_fderiv_readUnstable_flowTransition_extChartAt_symm hread' hS hS' hx₀ hz' h'
   have hs₁ := B.surjective_fderiv_readStable_flowTransition_extChartAt_symm hread hU hU' hy₀ hz h

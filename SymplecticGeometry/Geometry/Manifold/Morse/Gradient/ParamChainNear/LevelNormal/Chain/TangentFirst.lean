@@ -175,7 +175,7 @@ theorem exists_forall_infDist_sub_tangentConeAt_firstLevelNormalCoord_le
       (Flow.isInvariant_unstableSet _ _)).2 ((he.ends _ (e q₀).property).1 hbs))
   -- The point `o` of the stable factor of box `0`, and so `z₀`, lies in `W^s(D.c 1)`.
   have hzs : z₀ ∈ (negGradientFlow g hf).stableSet (D.c 1) :=
-    Flow.isInvariant_stableSet _ _ (-t₀) (hS' x₀ (mem_closedBall_zero_iff.2 hx₀.le))
+    Flow.isInvariant_stableSet _ _ (-t₀) (hS'.read_mem (mem_closedBall_zero_iff.2 hx₀.le))
   -- `xs ≠ D.c 1`, since otherwise `z₀ = D.c 1` would be a critical point on a regular level.
   have hac : xs ≠ D.c 1 := fun hxc ↦ hlv (D.c 1) (hcrit 0 (Nat.zero_le n))
     ((congrArg f (eq_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf

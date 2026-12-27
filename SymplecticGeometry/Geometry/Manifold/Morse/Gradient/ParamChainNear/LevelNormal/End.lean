@@ -220,7 +220,7 @@ theorem range_fderiv_firstLevelNormalCoord {a : M} (hac : a ≠ c)
     (fderiv ℝ (B.firstLevelNormalCoord h' t' z b) (extChartAt 𝓘(ℝ, E) z z)).range = ⊤ := by
   have hx₀t : B.addL (x₀, 0) ∈ B.q.target := B.addL_zero_right_mem_target hread hx₀.le
   have hzs : z ∈ (negGradientFlow g hf).stableSet c :=
-    hz' ▸ Flow.isInvariant_stableSet _ c (-t') (hS' x₀ (mem_closedBall_zero_iff.2 hx₀.le))
+    hz' ▸ Flow.isInvariant_stableSet _ c (-t') (hS'.read_mem (mem_closedBall_zero_iff.2 hx₀.le))
   have hk := B.ker_fderiv_readUnstable_flowTransition_extChartAt_symm hread hS hS' hx₀ hz' h'
   have hs := B.surjective_fderiv_readUnstable_flowTransition_extChartAt_symm hread hS hS' hx₀ hz' h'
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -396,7 +396,7 @@ theorem range_fderiv_lastLevelNormalCoord {a : M} (hca : c ≠ a)
     (fderiv ℝ (B.lastLevelNormalCoord h t z b) (extChartAt 𝓘(ℝ, E) z z)).range = ⊤ := by
   have hy₀t : B.addL (0, y₀) ∈ B.q.target := B.addL_zero_left_mem_target hread hy₀.le
   have hzu : z ∈ (negGradientFlow g hf).unstableSet c :=
-    hz ▸ Flow.isInvariant_unstableSet _ c t (hU' y₀ (mem_closedBall_zero_iff.2 hy₀.le))
+    hz ▸ Flow.isInvariant_unstableSet _ c t (hU'.read_mem (mem_closedBall_zero_iff.2 hy₀.le))
   have hk := B.ker_fderiv_readStable_flowTransition_extChartAt_symm hread hU hU' hy₀ hz h
   have hs := B.surjective_fderiv_readStable_flowTransition_extChartAt_symm hread hU hU' hy₀ hz h
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
