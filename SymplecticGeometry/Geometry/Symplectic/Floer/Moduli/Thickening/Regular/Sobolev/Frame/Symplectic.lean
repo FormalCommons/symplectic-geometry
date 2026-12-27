@@ -36,6 +36,8 @@ structure depends on `s` only, and it is `Φ` itself wherever `Φ` already carri
 * `CylinderFrame.symplecticNormalization_eq_toEquiv`: it is the frame at the points where the
   frame is symplectic; `CylinderFrame.eventually_symplecticNormalization_eq_toEquiv`: so it is
   the frame on `R ≤ |s|` for every `R` large enough.
+* `CylinderFrame.tendsto_symplecticNormalization`: it converges on each vector wherever the frame
+  converges in `C¹` along a filter on which `|s|` tends to infinity.
 
 ## References
 
@@ -45,7 +47,7 @@ structure depends on `s` only, and it is `Φ` itself wherever `Φ` already carri
 
 public noncomputable section
 
-open TauCeti Filter
+open TauCeti Filter Topology
 open scoped Manifold
 
 namespace SymplecticGeometry
@@ -129,6 +131,25 @@ theorem eventually_symplecticNormalization_eq_toEquiv :
     ∀ᶠ R in atTop, ∀ z : ℝ × ℝ, R ≤ |z.1| → Φ.symplecticNormalization e z = Φ.toEquiv z := by
   filter_upwards [Φ.eventually_isSymplecticFrame] with R hR z hz
   exact Φ.symplecticNormalization_eq_toEquiv e (hR.apply_apply ⟨z, hz⟩)
+
+/-- **The symplectic normalization of a frame converges where the frame converges in `C¹`**: on
+each vector, it converges in the tangent bundle, jointly with the angular coordinate, to every
+continuous family to which `Φ` converges in `C¹` along a filter on which `|s|` tends to
+infinity. -/
+theorem tendsto_symplecticNormalization {l : Filter ℝ} (hl : Tendsto (fun s ↦ |s|) l atTop)
+    {γ : ℝ → M} {ψ : ℝ → F →L[ℝ] E}
+    (hψ : ∀ v, Continuous fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle I M))
+    (h : ∀ v : F, TendstoLoopC1 I.tangent
+      (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z v⟩ : TangentBundle I M))
+      (fun t ↦ ⟨γ t, ψ t v⟩) l) (v : F) (t : ℝ) :
+    Tendsto (fun z ↦ (⟨x.cylinderMap i z, Φ.symplecticNormalization e z v⟩ : TangentBundle I M))
+      (l ×ˢ 𝓝 t) (𝓝 ⟨γ t, ψ t v⟩) := by
+  obtain ⟨R₀, hR₀⟩ := (Φ.eventually_symplecticNormalization_eq_toEquiv e).exists
+  refine ((h v).tendsto (hψ v).continuousAt).congr' ?_
+  filter_upwards [prod_mem_prod (hl.eventually_ge_atTop R₀) univ_mem] with z hz
+  rw [hR₀ z hz.1]
+  exact congrArg (fun y : E ↦ (⟨x.cylinderMap i z, y⟩ : TangentBundle I M))
+    (Φ.toEquiv_apply z v).symm
 
 end CylinderFrame
 
