@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderIntegra
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EnergyOn
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationLimit
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
+import TauCeti.MeasureTheory.Integral.Lebesgue.Strip
 
 /-!
 # The cylinder energies of a sequence of trajectories with a chain of levels
@@ -29,8 +30,8 @@ with the same limit, would count the energy of that cylinder twice.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.Trajectory.sum_setIntegral_floerEnergyDensity_le_energyOn`: the
-  cylinder part of the energy over a region is at most the energy over that region.
+* `SymplecticGeometry.Floer.Trajectory.cylinderEnergy_eq_sum_add`: the energy of one cylinder
+  splits into its energies over disjoint windows and over the rest.
 * `SymplecticGeometry.Floer.Trajectory.sum_cylinderEnergy_eq_sum_add_sum`: if the windows of the
   levels on each cylinder are disjoint, the energies of the cylinders split into those of the
   windows and that of the rest.
@@ -42,14 +43,13 @@ with the same limit, would count the energy of that cylinder twice.
 Fix `R` beyond the bubbling points. Once the windows of the levels on each cylinder are disjoint,
 the energy of the cylinders is the sum of their energies over the windows and over the rest. Over
 the rest it is small, by the hypothesis that no energy is lost. Over the window of the level `j`,
-after the shift (Tau Ceti's `TauCeti.SmoothTwoForm.floerEnergyDensity_comp_add_right`), it tends
-to the energy of `v j` over `[-R, R] × [0, 1)` plus the masses of `Z j`, by
-`MeasureTheory.tendsto_setIntegral_Icc_prod_Icc_of_periodic`, the densities being of period one
-in `t` (Tau Ceti's `TauCeti.SmoothTwoForm.floerEnergyDensity_add_one_of_periodic`). Last,
-`R → ∞`, by the integrability of the density of `v j` over the strip. The computation of the shift
-follows that of
-`Trajectory.integrableOn_floerEnergyDensity_cylinderMap_comp_add_and_setIntegral_le_energy`
-(`Limit/CylinderBubbling.lean`).
+after the shift (`Trajectory.setIntegral_floerEnergyDensity_cylinderMap_comp_add`,
+`Limit/CylinderBubbling.lean`), it tends to the energy of `v j` over `[-R, R] × [0, 1)` plus the
+masses of `Z j`, by `MeasureTheory.tendsto_setIntegral_Icc_prod_Icc_of_periodic`, the densities
+being of period one in `t` (Tau Ceti's
+`TauCeti.SmoothTwoForm.floerEnergyDensity_add_one_of_periodic`). Last, `R → ∞` along the
+integers, by the integrability of the density of `v j` over the strip (Tau Ceti's
+`TauCeti.tendsto_setIntegral_Icc_neg_prod`).
 
 ## References
 
@@ -73,46 +73,56 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
 
-/-- **The cylinder part of the energy over a region is at most that energy.** The sum over the
-cylinders `i` of the integrals over `S i × [0, 1]` of their energy densities is at most
-`x.energyOn S`, since the energies of the sphere components are nonnegative. -/
-theorem sum_setIntegral_floerEnergyDensity_le_energyOn (x : Trajectory σ γx γy β)
-    (S : Fin (x.domain.length + 1) → Set ℝ) :
-    ∑ i, ∫ z in S i ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
-        (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) z ≤ x.energyOn S := by
-  rw [energyOn_def]
-  exact le_add_of_nonneg_right
-    (finsum_nonneg fun v ↦ finsum_nonneg fun hv ↦ finsum_nonneg fun _ ↦ x.sphereEnergy_nonneg hv)
-
-/-- The energy of a cylinder of a trajectory over the window `[c - R, c + R] × [0, 1]` is that of
-the cylinder shifted by `c` over `[-R, R] × [0, 1]`. -/
-theorem setIntegral_floerEnergyDensity_cylinderMap_comp_add (x : Trajectory σ γx γy β)
-    (i : Fin (x.domain.length + 1)) (c R : ℝ) :
-    ∫ w in Icc (-R) R ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
-        (fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (c + w.1, w.2))
-        (fun w ↦ x.cylinderMap i (c + w.1, w.2)) w =
-      ∫ w in Icc (c - R) (c + R) ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
-        (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) w := by
-  have hshift (w : ℝ × ℝ) : (c + w.1, w.2) = w + (c, 0) := by
-    ext <;> simp [add_comm]
-  have hf : ω.floerEnergyDensity (fun _ _ ↦ 0)
-      (fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (c + w.1, w.2))
-      (fun w ↦ x.cylinderMap i (c + w.1, w.2)) =
-      ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-        (x.cylinderMap i) ∘ (· + (c, 0)) := by
-    funext w
-    simp only [hshift, comp_apply]
-    exact ω.floerEnergyDensity_comp_add_right (fun _ _ ↦ 0) _ _ (c, 0) w
-  have hS : (· + ((c, 0) : ℝ × ℝ)) ⁻¹' (Icc (c - R) (c + R) ×ˢ Icc (0 : ℝ) 1) =
-      Icc (-R) R ×ˢ Icc 0 1 := by
-    ext w
-    simp only [mem_preimage, mem_prod, mem_Icc, Prod.fst_add, Prod.snd_add, add_zero]
-    constructor <;> rintro ⟨⟨h₁, h₂⟩, h₃⟩ <;> exact ⟨⟨by linarith, by linarith⟩, h₃⟩
-  rw [hf, ← hS, comp_def,
-    (measurePreserving_add_right (volume : Measure (ℝ × ℝ)) (c, 0)).setIntegral_preimage_emb
-      (measurableEmbedding_addRight (c, 0))]
-
 variable [I.Boundaryless] [CompactSpace M] [T2Space M]
+
+/-- **The energy of a cylinder splits along disjoint windows.** Let `s` be a finite family of
+shifts `τ l` on the cylinder `i` of a trajectory, any two of them more than `2 R` apart. Then the
+energy of the cylinder is the sum over `l ∈ s` of its energies over the windows
+`[τ l - R, τ l + R] × [0, 1]`, plus its energy over the set of `r` at distance more than `R` from
+every `τ l`. -/
+theorem cylinderEnergy_eq_sum_add (hω : ω.IsClosed) (x : Trajectory σ γx γy β)
+    (i : Fin (x.domain.length + 1)) {ι : Type*} (s : Finset ι) (τ : ι → ℝ) (R : ℝ)
+    (hsep : ∀ l ∈ s, ∀ l' ∈ s, l ≠ l' → 2 * R < |τ l - τ l'|) :
+    x.cylinderEnergy i =
+      ∑ l ∈ s, (∫ w in Icc (τ l - R) (τ l + R) ×ˢ Icc (0 : ℝ) 1,
+          ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+            (x.cylinderMap i) w) +
+        ∫ w in {r | ∀ l ∈ s, R < |r - τ l|} ×ˢ Icc (0 : ℝ) 1,
+          ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+            (x.cylinderMap i) w := by
+  have hwin (r τ' : ℝ) : r ∈ Icc (τ' - R) (τ' + R) ↔ |r - τ'| ≤ R := by
+    rw [← Real.closedBall_eq_Icc, mem_closedBall, Real.dist_eq]
+  have hint := x.integrableOn_floerEnergyDensity_cylinderMap hω i
+  set t : ι → Set (ℝ × ℝ) := fun l ↦ Icc (τ l - R) (τ l + R) ×ˢ Icc (0 : ℝ) 1
+  have hC : {r | ∀ l ∈ s, R < |r - τ l|} ×ˢ Icc (0 : ℝ) 1 =
+      univ ×ˢ Icc 0 1 \ ⋃ l ∈ s, t l := by
+    ext ⟨r, u⟩
+    simp only [t, Set.mem_sdiff, mem_prod, mem_univ, true_and, mem_iUnion₂, not_exists, hwin,
+      mem_ofPred_eq]
+    constructor
+    · rintro ⟨h, hu⟩
+      exact ⟨hu, fun l hl ⟨hle, _⟩ ↦ (h l hl).not_ge hle⟩
+    · rintro ⟨hu, h⟩
+      exact ⟨fun l hl ↦ not_le.1 fun hle ↦ h l hl ⟨hle, hu⟩, hu⟩
+  have hU : ⋃ l ∈ s, t l ⊆ univ ×ˢ Icc 0 1 :=
+    iUnion₂_subset fun l _ ↦ prod_mono (subset_univ _) subset_rfl
+  have hmeas : MeasurableSet (⋃ l ∈ s, t l) :=
+    Finset.measurableSet_biUnion _ fun l _ ↦ measurableSet_Icc.prod measurableSet_Icc
+  rw [cylinderEnergy_def, hC, ← integral_biUnion_finset (s := t) _
+      (fun l _ ↦ measurableSet_Icc.prod measurableSet_Icc) ?_
+      (fun l _ ↦ hint.mono_set (prod_mono (subset_univ _) subset_rfl)),
+    ← setIntegral_union disjoint_sdiff_right
+      ((MeasurableSet.univ.prod measurableSet_Icc).diff hmeas) (hint.mono_set hU)
+      (hint.mono_set sdiff_subset), union_sdiff_cancel hU]
+  -- Two windows are disjoint.
+  intro l hl l' hl' hll'
+  refine disjoint_left.2 fun w hw hw' ↦ ?_
+  have h₁ := (hwin _ _).1 hw.1
+  have h₂ := (hwin _ _).1 hw'.1
+  have h₃ := hsep l hl l' hl' hll'
+  have h₄ : |τ l - τ l'| ≤ |w.1 - τ l| + |w.1 - τ l'| := by
+    simpa [abs_sub_comm] using abs_sub_le (τ l) w.1 (τ l')
+  linarith
 
 /-- **The energies of the cylinders split along disjoint windows.** Let levels `l : Fin N` sit on
 the cylinders `c l` of a trajectory at the shifts `τ l`, and suppose that any two of them on one
@@ -130,47 +140,10 @@ theorem sum_cylinderEnergy_eq_sum_add_sum (hω : ω.IsClosed) (x : Trajectory σ
           ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
             (x.cylinderMap i) w := by
   classical
-  have hwin (s τ' : ℝ) : s ∈ Icc (τ' - R) (τ' + R) ↔ |s - τ'| ≤ R := by
-    rw [← Real.closedBall_eq_Icc, mem_closedBall, Real.dist_eq]
-  have hcyl (i : Fin (x.domain.length + 1)) : x.cylinderEnergy i =
-      ∑ l with c l = i, (∫ w in Icc (τ l - R) (τ l + R) ×ˢ Icc (0 : ℝ) 1,
-          ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-            (x.cylinderMap i) w) +
-        ∫ w in {s | ∀ l, c l = i → R < |s - τ l|} ×ˢ Icc (0 : ℝ) 1,
-          ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-            (x.cylinderMap i) w := by
-    have hint := x.integrableOn_floerEnergyDensity_cylinderMap hω i
-    set t : Fin N → Set (ℝ × ℝ) := fun l ↦ Icc (τ l - R) (τ l + R) ×ˢ Icc (0 : ℝ) 1
-    have hC : {s | ∀ l, c l = i → R < |s - τ l|} ×ˢ Icc (0 : ℝ) 1 =
-        univ ×ˢ Icc 0 1 \ ⋃ l ∈ ({l | c l = i} : Finset (Fin N)), t l := by
-      ext ⟨s, u⟩
-      simp only [t, Set.mem_sdiff, mem_prod, mem_univ, true_and, mem_iUnion₂, Finset.mem_filter,
-        Finset.mem_univ, not_exists, hwin]
-      constructor
-      · rintro ⟨h, hu⟩
-        exact ⟨hu, fun l hl ⟨hle, _⟩ ↦ (h l hl).not_ge hle⟩
-      · rintro ⟨hu, h⟩
-        exact ⟨fun l hl ↦ not_le.1 fun hle ↦ h l hl ⟨hle, hu⟩, hu⟩
-    have hU : ⋃ l ∈ ({l | c l = i} : Finset (Fin N)), t l ⊆ univ ×ˢ Icc 0 1 :=
-      iUnion₂_subset fun l _ ↦ prod_mono (subset_univ _) subset_rfl
-    have hmeas : MeasurableSet (⋃ l ∈ ({l | c l = i} : Finset (Fin N)), t l) :=
-      Finset.measurableSet_biUnion _ fun l _ ↦ measurableSet_Icc.prod measurableSet_Icc
-    rw [cylinderEnergy_def, hC, ← integral_biUnion_finset (s := t) _
-        (fun l _ ↦ measurableSet_Icc.prod measurableSet_Icc) ?_
-        (fun l _ ↦ hint.mono_set (prod_mono (subset_univ _) subset_rfl)),
-      ← setIntegral_union disjoint_sdiff_right
-        ((MeasurableSet.univ.prod measurableSet_Icc).diff hmeas) (hint.mono_set hU)
-        (hint.mono_set sdiff_subset), union_sdiff_cancel hU]
-    -- Two windows of levels on the cylinder `i` are disjoint.
-    intro l hl l' hl' hll'
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, mem_ofPred_eq] at hl hl'
-    refine disjoint_left.2 fun w hw hw' ↦ ?_
-    have h₁ := (hwin _ _).1 hw.1
-    have h₂ := (hwin _ _).1 hw'.1
-    have h₃ := hsep l l' hll' (hl.trans hl'.symm)
-    have h₄ : |τ l - τ l'| ≤ |w.1 - τ l| + |w.1 - τ l'| := by
-      simpa [abs_sub_comm] using abs_sub_le (τ l) w.1 (τ l')
-    linarith
+  have hcyl (i : Fin (x.domain.length + 1)) := x.cylinderEnergy_eq_sum_add hω i
+    {l | c l = i} τ R fun l hl l' hl' hll' ↦ hsep l l' hll'
+      ((Finset.mem_filter.1 hl).2.trans (Finset.mem_filter.1 hl').2.symm)
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hcyl
   simp only [hcyl, Finset.sum_add_distrib]
   congr 1
   rw [← Finset.sum_fiberwise Finset.univ c fun l ↦ ∫ w in Icc (τ l - R) (τ l + R) ×ˢ
@@ -241,19 +214,10 @@ theorem tendsto_sum_cylinderEnergy_of_chain (hω : ω.IsClosed) (x : ℕ → Tra
     ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (ℓ j)) (v j)
   set A := ∑ j, ((∫ y in univ ×ˢ Ico 0 1, g j y) + ∑ z ∈ Z j, m j z)
   set AR : ℝ → ℝ := fun R ↦ ∑ j, ((∫ y in Icc (-R) R ×ˢ Ico 0 1, g j y) + ∑ z ∈ Z j, m j z)
-  -- 1. The energies of the limits over `[-R, R] × [0, 1)` tend to those over the strip.
-  have hAR : Tendsto AR atTop (𝓝 A) := by
-    refine tendsto_finsetSum _ fun j _ ↦ Tendsto.add_const _ ?_
-    have hU : (⋃ R : ℝ, Icc (-R) R ×ˢ Ico (0 : ℝ) 1) = univ ×ˢ Ico 0 1 := by
-      ext ⟨s, t⟩
-      simp only [mem_iUnion, mem_prod, mem_Icc, mem_univ, true_and]
-      exact ⟨fun ⟨_, _, h⟩ ↦ h, fun h ↦ ⟨|s|, ⟨neg_abs_le s, le_abs_self s⟩, h⟩⟩
-    have := tendsto_setIntegral_of_monotone (μ := volume) (f := g j)
-      (s := fun R : ℝ ↦ Icc (-R) R ×ˢ Ico (0 : ℝ) 1)
-      (fun R ↦ measurableSet_Icc.prod measurableSet_Ico)
-      (fun R R' h ↦ prod_mono (Icc_subset_Icc (neg_le_neg h) h) subset_rfl)
-      (by rw [hU]; exact hvint j)
-    rwa [hU] at this
+  -- 1. The energies of the limits over `[-n, n] × [0, 1)` tend to those over the strip.
+  have hAR : Tendsto (fun n : ℕ ↦ AR n) atTop (𝓝 A) :=
+    tendsto_finsetSum _ fun j _ ↦
+      (tendsto_setIntegral_Icc_neg_prod measurableSet_Ico (hvint j)).add_const _
   -- 2. For `R` beyond the bubbling points, the energies of the windows converge.
   have hW : ∀ R, (∀ j, ∀ z ∈ Z j, |z.1| < R) →
       Tendsto (fun ν ↦ ∑ j, ∫ y in Icc (-R) R ×ˢ Icc (0 : ℝ) 1,
@@ -279,8 +243,10 @@ theorem tendsto_sum_cylinderEnergy_of_chain (hω : ω.IsClosed) (x : ℕ → Tra
   -- 3. The `ε`-argument.
   refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
   obtain ⟨R₁, ν₁, hR₁⟩ := hlost (ε / 3) (by positivity)
-  obtain ⟨R, hRZ', hRR₁, hRA⟩ := (hRZ.and ((eventually_ge_atTop R₁).and
-    (Metric.tendsto_nhds.1 hAR (ε / 3) (by positivity)))).exists
+  obtain ⟨n, ⟨hRZ', hRR₁⟩, hRA⟩ := ((tendsto_natCast_atTop_atTop.eventually
+    (hRZ.and (eventually_ge_atTop R₁))).and
+    (Metric.tendsto_nhds.1 hAR (ε / 3) (by positivity))).exists
+  set R : ℝ := (n : ℝ)
   have hsepR : ∀ᶠ ν in atTop, ∀ j l, j ≠ l → c ν j = c ν l → 2 * R < |τ ν j - τ ν l| := by
     refine eventually_all.2 fun j ↦ eventually_all.2 fun l ↦ ?_
     by_cases hjl : j = l
@@ -300,7 +266,8 @@ theorem tendsto_sum_cylinderEnergy_of_chain (hω : ω.IsClosed) (x : ℕ → Tra
         (S' := fun i ↦ {s | ∀ l, c ν l = i → R₁ < |s - τ ν l|})
         fun i s hs l hl ↦ ?_) (hR₁ ν hν))
     exact lt_of_le_of_lt hRR₁ (hs l hl)
-  simp only [← setIntegral_floerEnergyDensity_cylinderMap_comp_add] at hWν ⊢
+  simp only [setIntegral_floerEnergyDensity_cylinderMap_comp_add, image_const_add_Icc,
+    ← sub_eq_add_neg] at hWν
   rw [Real.dist_eq] at hWν hRA ⊢
   rw [abs_lt] at hWν hRA ⊢
   constructor <;> linarith [hWν.1, hWν.2, hRA.1, hRA.2]
