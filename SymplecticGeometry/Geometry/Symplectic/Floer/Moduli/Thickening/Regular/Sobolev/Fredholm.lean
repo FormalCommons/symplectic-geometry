@@ -52,8 +52,6 @@ rank factor through the finite-dimensional space `x.FiniteDirections`.
   each sphere is Fredholm.
 * `ThickenedTrajectory.IsAdmissibleWeight.isFredholm_weightedOperatorL`: for an admissible
   weight and `2 ≤ p < ∞`, the elliptic part on each cylinder is Fredholm.
-* `ThickenedTrajectory.sobolevFiniteTermL`: the terms of finite rank of the weighted
-  realization, which `sobolevL_apply_eq_add` splits off its elliptic parts.
 * `ThickenedTrajectory.isFredholm_sobolevL`: for an admissible weight and `2 < p < ∞`, the
   weighted realization is Fredholm.
 * `ThickenedTrajectory.finrank_quotient_sobolevDomain`: the codimension of the domain is the rank
@@ -290,34 +288,6 @@ variable [CompleteSpace F] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G
         (f a)).Fiber)
   {κ : ℝ → ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (2 < p)]
 
-variable (Φ κ p) in
-omit [CompleteSpace F] [Fact (2 < p)] in
-/-- The terms of finite rank of the weighted realization `sobolevL w Φ hf 𝒜 κ p`: on the cylinder
-`i`, `CylinderFrame.weightedFiniteTermL w (Φ i) κ p`, and on the sphere `a`,
-`sphereSobolevK (hf a) (𝒜 a) p w`, both taken at the values `sobolevPointEvalL Φ 𝒜 κ p u` of `u`
-at the extra marks, its flow-line directions and its obstruction directions. -/
-noncomputable def sobolevFiniteTermL :
-    sobolevDomain Φ 𝒜 κ p →L[ℝ]
-      (∀ _ : Fin (x.domain.length + 1), Lp F p StripSobolev.stripMeasure) ×
-        (∀ a, zeroOneSobolevSections (𝒜 a) volume p 0) :=
-  ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
-    (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)) ∘L
-      (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL)
-
-theorem sobolevFiniteTermL_def :
-    sobolevFiniteTermL w Φ hf 𝒜 κ p =
-      ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
-        (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)) ∘L
-          (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL) :=
-  (rfl)
-
-@[simp]
-theorem sobolevFiniteTermL_apply (u : sobolevDomain Φ 𝒜 κ p) :
-    sobolevFiniteTermL w Φ hf 𝒜 κ p u =
-      (fun i ↦ (Φ i).weightedFiniteTermL w κ p (sobolevPointEvalL Φ 𝒜 κ p u),
-        fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w (sobolevPointEvalL Φ 𝒜 κ p u)) :=
-  (rfl)
-
 /-- The terms of finite rank of the weighted realization have finite rank: they factor through
 the finite-dimensional space of values at the extra marks and of finite-dimensional
 directions. -/
@@ -330,16 +300,6 @@ theorem hasFiniteRange_sobolevFiniteTermL :
     (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL).toLinearMap
   rw [sobolevFiniteTermL_def]
   exact hK
-
-/-- The weighted realization sends `u = (ζ, ξ, c, ė)` to its elliptic parts
-`(Φ i).weightedOperatorL κ p (ζ i)` on the cylinders and `sphereSobolevSuccL (hf a) (𝒜 a) p 0 (ξ a)`
-on the spheres, plus its terms of finite rank `sobolevFiniteTermL w Φ hf 𝒜 κ p u`. -/
-theorem sobolevL_apply_eq_add (u : sobolevDomain Φ 𝒜 κ p) :
-    sobolevL w Φ hf 𝒜 κ p u =
-      ((fun i ↦ (Φ i).weightedOperatorL κ p ((u : SobolevProduct F 𝒜 p).1 i)),
-        fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) p 0 ((u : SobolevProduct F 𝒜 p).2.1 a)) +
-        sobolevFiniteTermL w Φ hf 𝒜 κ p u := by
-  rw [sobolevL_apply, sobolevFiniteTermL_apply, Prod.mk_add_mk, Pi.add_def, Pi.add_def]
 
 /-- **The weighted realization is Fredholm.** For frames `Φ i` along the cylinders of a thickened
 Floer trajectory `x`, an admissible weight `κ` of rate `δ` and `2 < p < ∞`, the weighted
