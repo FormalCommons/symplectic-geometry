@@ -10,6 +10,7 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
 public import SymplecticGeometry.Topology.Piecewise
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.DoubleDisc
+import SymplecticGeometry.Data.Set.Pairwise.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.Affine
 import SymplecticGeometry.Topology.Compactification.OnePoint.AnnulusCollapse
 import SymplecticGeometry.Topology.Compactification.OnePoint.Basic
@@ -354,14 +355,6 @@ section Finset
 
 variable {ι : Type*} {z : ι → ℂ} {r : ι → ℝ} {c : ι → X} {s : Finset ι}
 
-/-- If the closed discs `closedBall (z i) (r i)`, `i ∈ s`, are pairwise disjoint, so are the
-images of the open discs in the Riemann sphere. -/
-theorem pairwiseDisjoint_image_coe_ball
-    (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (r i)) :
-    (s : Set ι).PairwiseDisjoint fun i => ((↑) : ℂ → OnePoint ℂ) '' ball (z i) (r i) :=
-  fun _ hi _ hj hij => (disjoint_image_iff coe_injective).2 <|
-    (hd hi hj hij).mono ball_subset_closedBall ball_subset_closedBall
-
 /-- The outer map of `w` along the circles `sphere (z i) (r i)`, `i ∈ s`, whose closed discs are
 pairwise disjoint and on each of which `w` takes the value `c i`: it is `c i` on the open disc
 `ball (z i) (r i)` for `i ∈ s`, and `w` off these discs (in particular at `∞`). It is `w` patched
@@ -393,7 +386,8 @@ theorem coe_sphereCutOuterFinset :
 
 theorem sphereCutOuterFinset_apply_coe_of_mem_ball {i : ι} (hi : i ∈ s) {y : ℂ}
     (hy : y ∈ ball (z i) (r i)) : sphereCutOuterFinset w z r c s h hd y = c i := by
-  rw [coe_sphereCutOuterFinset, finsetPatch_of_mem _ _ _ (pairwiseDisjoint_image_coe_ball hd) hi
+  rw [coe_sphereCutOuterFinset, finsetPatch_of_mem _ _ _ (hd.image_of_subset_of_injective
+    (fun _ _ => ball_subset_closedBall) coe_injective) hi
     (mem_image_of_mem _ hy)]
 
 theorem sphereCutOuterFinset_apply_coe_of_notMem_ball {y : ℂ}
@@ -436,7 +430,8 @@ theorem sphereCutOuterFinset_insert [DecidableEq ι] {j : ι} (hj : j ∉ s)
             ball_subset_closedBall sphere_subset_closedBall) := by
   classical
   ext p
-  rw [coe_sphereCutOuterFinset, finsetPatch_insert _ _ _ (pairwiseDisjoint_image_coe_ball hd'),
+  rw [coe_sphereCutOuterFinset, finsetPatch_insert _ _ _ (hd'.image_of_subset_of_injective
+    (fun _ _ => ball_subset_closedBall) coe_injective),
     sphereCutOuter_apply, ← coe_sphereCutOuterFinset w _
       (hd'.subset (Finset.coe_subset.2 (Finset.subset_insert j s)))]
   rfl
