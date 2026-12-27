@@ -32,7 +32,7 @@ limit sphere that takes at `∞` the value of the limit of the parent at `q`
 (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_some` and
 `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_none`). So the
 constant maps at that value on the added levels, with the limit spheres of the components on the
-leaves, satisfy the stability condition `two_le_natCard_of_sphere_eq` of
+leaves, satisfy the stability condition, the field `isStable` of
 `SymplecticGeometry.Floer.BubblingLimit` at the added levels, and the added levels carry no
 energy.
 
