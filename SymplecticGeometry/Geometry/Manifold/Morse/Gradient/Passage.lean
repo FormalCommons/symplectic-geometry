@@ -258,14 +258,14 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     refine ⟨hmem, ?_⟩
     exact (B.read_eq_of_addL_eq_apply hmem heq).symm
   refine ⟨Φ, hsum, hchart, fun σ hσ ↦ ?_⟩
-  obtain ⟨k, m, ε, L, T, -, hk, hm, hσL, hmL, hL, hev⟩ := hfwd σ hσ
+  obtain ⟨k, m, ε, L, T, -, hσL, hev⟩ := hfwd σ hσ
   refine ⟨L, hσL, ?_⟩
   have hlev :=
     B.eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs
       hc.mem_criticalPoints
   have hcorr := B.eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs
-  filter_upwards [hflow, hev, hchart, hsum, hlev, hcorr] with δ hbox ⟨hΦs, hΦ₁⟩ hδ hδsum hδlev
-    hδcorr ρ₀ hρ₀ hρ₀δ X _ Q γ hγ hγr hγc
+  filter_upwards [hflow, hev, hchart, hsum, hlev, hcorr] with δ hbox ⟨hk, hm, hmL, hL, hΦs, hΦ₁⟩ hδ
+    hδsum hδlev hδcorr ρ₀ hρ₀ hρ₀δ X _ Q γ hγ hγr hγc
   have hΦ := hbox.isBoxSemiflow
   have hcont := hbox.continuousOn_Icc_zero_one
   obtain ⟨T₀, hT₀, -, h, -, -, -, h0, -, -, hE⟩ :=
