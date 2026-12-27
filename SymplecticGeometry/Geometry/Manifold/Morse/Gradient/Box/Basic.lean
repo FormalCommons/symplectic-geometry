@@ -137,6 +137,9 @@ The construction has two steps.
   on which it reads the stable set in the range of `P`, resp. the unstable set in its kernel
   (`NegGradientBoxChart.stableSetOnFactor_of_mapsTo`,
   `NegGradientBoxChart.unstableSetOnFactor_of_mapsTo`).
+* `SymplecticGeometry.NegGradientBoxChart.ReadsFlowOn`: a map on the product of the two factors
+  reads the negative gradient flow forward on the box of a given radius, along the orbits that
+  stay in it; it does so in every smaller box (`NegGradientBoxChart.ReadsFlowOn.mono`).
 * `SymplecticGeometry.NegGradientBoxChart.eventually_exists_read_zero_eq_of_mem_unstableSet`:
   if the points of a box whose reading lies in the unstable set of `c` are those on the unstable
   factor, then near a point of the open unstable factor, the points of the unstable set are read
@@ -1292,6 +1295,39 @@ so in its box of every radius `r' ≤ r`. -/
 theorem UnstableSetOnFactor.mono {r r' : ℝ} (h : B.UnstableSetOnFactor r) (hr : r' ≤ r) :
     B.UnstableSetOnFactor r' := fun y hy ↦
   h y (closedBall_prod_closedBall_subset_of_le hr hy)
+
+/-- A map `Ψ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` **reads the negative gradient flow `φ` forward on the box of
+radius `ρ`** of the box chart `B` if, for every `t ≥ 0` and every `y` whose orbit under `Ψ` stays
+in the closed box of radius `ρ` over `[0, t]`, `φ t (B.read y) = B.read (Ψ t y)`. Times `t < 0`
+are left out: for them `[0, t]` is empty, and the condition on the orbit would be void. -/
+def ReadsFlowOn (ρ : ℝ) (Ψ : ℝ → B.stable × B.unstable → B.stable × B.unstable) : Prop :=
+  ∀ t y, 0 ≤ t →
+    (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
+      negGradientFlow g hf t (B.read y) = B.read (Ψ t y)
+
+theorem readsFlowOn_def (ρ : ℝ) (Ψ : ℝ → B.stable × B.unstable → B.stable × B.unstable) :
+    B.ReadsFlowOn ρ Ψ ↔ ∀ t y, 0 ≤ t →
+      (∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) →
+        negGradientFlow g hf t (B.read y) = B.read (Ψ t y) :=
+  Iff.rfl
+
+variable {B} in
+/-- If `Ψ` reads the flow forward on the box of radius `ρ`, then the flow for a time `t ≥ 0` sends
+the reading of a point `y`, whose orbit under `Ψ` stays in that box over `[0, t]`, to the reading
+of `Ψ t y`. -/
+theorem ReadsFlowOn.negGradientFlow_read_eq {ρ : ℝ}
+    {Ψ : ℝ → B.stable × B.unstable → B.stable × B.unstable} (h : B.ReadsFlowOn ρ Ψ) {t : ℝ}
+    {y : B.stable × B.unstable} (ht : 0 ≤ t)
+    (hy : ∀ u ∈ Icc 0 t, Ψ u y ∈ closedBall (0 : B.stable) ρ ×ˢ closedBall (0 : B.unstable) ρ) :
+    negGradientFlow g hf t (B.read y) = B.read (Ψ t y) :=
+  h t y ht hy
+
+variable {B} in
+/-- If `Ψ` reads the flow forward on the box of radius `ρ`, it does so on the box of every radius
+`ρ' ≤ ρ`: the reading is asked only along orbits that stay in the smaller box. -/
+theorem ReadsFlowOn.mono {ρ ρ' : ℝ} {Ψ : ℝ → B.stable × B.unstable → B.stable × B.unstable}
+    (h : B.ReadsFlowOn ρ Ψ) (hρ : ρ' ≤ ρ) : B.ReadsFlowOn ρ' Ψ := fun t y ht hy ↦
+  h t y ht fun u hu ↦ closedBall_prod_closedBall_subset_of_le hρ (hy u hu)
 
 /-- **The stable set on the stable factor, from the chart.** If every point `w` of a set `s`
 with `B.q.symm w` in the stable set of `c` lies in the range of `P`, and `B.addL` maps the box of

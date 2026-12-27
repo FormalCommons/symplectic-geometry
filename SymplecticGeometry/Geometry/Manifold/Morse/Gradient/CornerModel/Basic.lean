@@ -1017,19 +1017,14 @@ theorem mem_gluedChains_snoc {I : Set ℝ} {a : ℝ} {k : ℕ} {x₀ : M} {t : F
   · rintro ⟨⟨h₁, h₅, h₆⟩, h₂, h₃, h₄, h₇⟩
     exact ⟨⟨h₁, h₂, hsub h₃, h₃, h₄⟩, h₅, h₆, h₇⟩
 
-/-- Each `Φ j` reads the negative gradient flow in box `j` forward in time: for `t ≥ 0` and `y`
-whose orbit under `Φ j` stays in the closed box of radius `r j` over `[0, t]`, the flow for time
-`t` sends the point that box `j` reads as `y` to the point that it reads as `Φ j t y`. Times
-`t < 0` are left out: for them `[0, t]` is empty, and the condition on the orbit would be
-void. -/
+/-- Each `Φ j` reads the negative gradient flow in box `j` forward in time
+(`NegGradientBoxChart.ReadsFlowOn`): for `t ≥ 0` and `y` whose orbit under `Φ j` stays in the
+closed box of radius `r j` over `[0, t]`, the flow for time `t` sends the point that box `j` reads
+as `y` to the point that it reads as `Φ j t y`. -/
 def ReadsFlow : Prop :=
-  ∀ j t y, 0 ≤ t →
-    (∀ u ∈ Icc 0 t, D.Φ j u y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) →
-      negGradientFlow g hf t ((D.B j).read y) = (D.B j).read (D.Φ j t y)
+  ∀ j, (D.B j).ReadsFlowOn (D.r j) (D.Φ j)
 
-theorem readsFlow_def : D.ReadsFlow ↔ ∀ j t y, 0 ≤ t →
-    (∀ u ∈ Icc 0 t, D.Φ j u y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) →
-      negGradientFlow g hf t ((D.B j).read y) = (D.B j).read (D.Φ j t y) :=
+theorem readsFlow_def : D.ReadsFlow ↔ ∀ j, (D.B j).ReadsFlowOn (D.r j) (D.Φ j) :=
   Iff.rfl
 
 variable {D} in
@@ -1037,10 +1032,8 @@ variable {D} in
 whatever the new entrance radii and transition times: the reading is asked only along orbits
 that stay in the smaller boxes. -/
 theorem ReadsFlow.of_le (hΦ : D.ReadsFlow) {ρ₀ r T : ℕ → ℝ} (hr : ∀ j, r j ≤ D.r j) :
-    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).ReadsFlow := by
-  intro i t y ht hy
-  exact hΦ i t y ht fun u hu ↦
-    closedBall_prod_closedBall_subset_of_le (hr i) (hy u hu)
+    ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).ReadsFlow := fun i ↦
+  (D.readsFlow_def.1 hΦ i).mono (hr i)
 
 variable {D} in
 /-- If the maps `Φ i` read the flow in their boxes, they still do after box `j` is updated to a
@@ -1061,7 +1054,7 @@ theorem snd_eq_negGradientFlow_fst_of_mem_segmentPieces (hΦ : D.ReadsFlow) {j :
     {t : ℝ} (ht : 0 ≤ t) {q : M × M} (hq : q ∈ D.segmentPieces j γ' X t) :
     q.2 = negGradientFlow g hf t q.1 := by
   obtain ⟨w, -, hseg, -, rfl⟩ := D.mem_segmentPieces.1 hq
-  rw [hΦ j _ _ ht hseg]
+  rw [(D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq ht hseg]
 
 /-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`)
 and the chart of box `j` is defined on the box of radius `r j`, then along an orbit of `Φ j` that
@@ -1076,7 +1069,8 @@ theorem negGradientFlow_mem_source_and_eq_read (hΦ : D.ReadsFlow) {j : ℕ}
     ∀ u ∈ Icc 0 t, negGradientFlow g hf u ((D.B j).read y) ∈ (D.B j).q.source ∧
       negGradientFlow g hf u ((D.B j).read y) = (D.B j).read (D.Φ j u y) := by
   intro u hu
-  have hflow := hΦ j u y hu.1 fun u' hu' ↦ hseg u' ⟨hu'.1, hu'.2.trans hu.2⟩
+  have hflow := (D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq (t := u) hu.1 fun u' hu' ↦
+    hseg u' ⟨hu'.1, hu'.2.trans hu.2⟩
   refine ⟨?_, hflow⟩
   rw [hflow]
   exact (D.B j).read_mem_source (hread (hseg u hu))
