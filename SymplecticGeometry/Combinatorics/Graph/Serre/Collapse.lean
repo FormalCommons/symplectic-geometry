@@ -28,7 +28,9 @@ passes through it (`TauCeti.SerreGraph.IsAcyclic.crosses_iff_forall_mem_darts`),
 is again a forest (Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.collapse`). Carrying paths back and
 forth through these two constructions shows that collapsing darts of a forest does not change
 which of the other darts are crossed between two vertices
-(`TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`).
+(`TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`). In a tree, two vertices have the same
+image in the collapse exactly when every dart crossed between them is collapsed
+(`TauCeti.SerreGraph.IsTree.collapseVertex_eq_iff_forall_crosses`).
 
 ## Main results
 
@@ -39,6 +41,8 @@ which of the other darts are crossed between two vertices
 * `TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`: in a forest, a dart that is not collapsed is
   crossed between the images of two vertices in the collapse exactly when it is crossed between
   the two vertices.
+* `TauCeti.SerreGraph.IsTree.collapseVertex_eq_iff_forall_crosses`: in a tree, the vertices with
+  the same image in the collapse.
 
 ## References
 
@@ -127,6 +131,17 @@ theorem IsAcyclic.crosses_collapse_iff (h : Γ.IsAcyclic) {a b : Γ.V}
     rcases hq e.val ((h.crosses_iff_forall_mem_darts ⟨q⟩).1 he q) with h' | ⟨f, hf, hfe⟩
     · exact absurd h' e.property
     · rwa [← Subtype.ext hfe]
+
+variable {hS} in
+/-- **The fibres of the collapse of a tree.** In a tree, two vertices have the same image in the
+collapse exactly when every dart crossed between them is collapsed. -/
+theorem IsTree.collapseVertex_eq_iff_forall_crosses (h : Γ.IsTree) {a b : Γ.V} :
+    Γ.collapseVertex S hS a = Γ.collapseVertex S hS b ↔ ∀ e, Γ.Crosses a b e → e ∈ S := by
+  obtain ⟨p⟩ := h.nonempty_path a b
+  have hred := Path.isReduced_reduce _ p
+  simp only [h.isAcyclic.crosses_iff_mem_darts hred]
+  exact ⟨fun h' _ he ↦ h.isAcyclic.mem_of_collapseVertex_eq _ h' hred he,
+    fun h' ↦ (collapseVertex_eq_iff hS).2 ⟨_, h'⟩⟩
 
 end TauCeti.SerreGraph
 

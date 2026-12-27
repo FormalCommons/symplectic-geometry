@@ -46,10 +46,10 @@ the distances between the special points of each component fits all gluing param
 (`TreeCurve.exists_eventually_neckDiscs`).
 
 Two components in one class of the curve smoothed at the nodes where `t f ≠ 0` are joined by a
-path in the tree that crosses only such nodes (`TreeCurve.smoothingClass_eq_iff`), whose plumbing
+path in the tree that crosses only such nodes (`FlagPairData.contractClass_eq_iff`), whose plumbing
 matrices have determinant `-t f ≠ 0` (`TreeCurve.det_plumbingMatrix`). So the transition matrix
 between them is invertible
-(`TreeCurve.det_transitionMatrix_plumbingMatrix_ne_zero_of_smoothingClass_eq`), even where other
+(`TreeCurve.det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq`), even where other
 gluing parameters vanish: this is the general step
 `TreeCurve.det_transitionMatrix_ne_zero_of_crosses` of `Smooth/Plumbing/Matrix.lean`.
 
@@ -66,7 +66,7 @@ gluing parameters vanish: this is the general step
   `TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_eq_smul_of_specialPoint`:
   along a path in the tree, the transition matrix sends the points beyond the last neck, among
   them the special points there, into the disc at the first neck.
-* `TreeCurve.det_transitionMatrix_plumbingMatrix_ne_zero_of_smoothingClass_eq`:
+* `TreeCurve.det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq`:
   the transition matrix between two components of one class is invertible.
 
 ## References
@@ -270,12 +270,12 @@ variable {C} {K : Type*} [Field K] {x : C.Flag × Bool ⊕ L → K} {t : C.Flag 
 /-- **The transition matrices within a class are invertible.** If the gluing parameters of the
 nodes of `S` do not vanish, the transition matrix of the plumbing matrices between two components
 in one class of the curve smoothed at `S` has nonzero determinant. -/
-theorem det_transitionMatrix_plumbingMatrix_ne_zero_of_smoothingClass_eq
-    (ht : ∀ f ∈ S, t f ≠ 0) {u w : C.V} (h : C.smoothingClass S u = C.smoothingClass S w) :
+theorem det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq
+    (ht : ∀ f ∈ S, t f ≠ 0) {u w : C.V} (h : C.data.contractClass S u = C.data.contractClass S w) :
     (C.transitionMatrix (C.plumbingMatrix x t) u w).det ≠ 0 :=
   C.det_transitionMatrix_ne_zero_of_crosses fun e he ↦ by
     rw [det_plumbingMatrix, neg_ne_zero]
-    exact ht _ (smoothingClass_eq_iff.1 h e he)
+    exact ht _ ((FlagPairData.contractClass_eq_iff C.isTree).1 h e he)
 
 end Class
 

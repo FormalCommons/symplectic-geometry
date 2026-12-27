@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Combinatorics.Graph.Serre.Collapse
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Collapse
 import SymplecticGeometry.Data.Sigma.Basic
@@ -82,13 +82,6 @@ open SerreGraph
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {v : ι}
   {p : Fin 2 → Flag × Bool}
 
-variable (d) in
-/-- The two branches of a node form a reversal-closed set of darts of the Serre graph. -/
-theorem rev_mem_setOf_fst_eq (f : Flag) :
-    ∀ e ∈ {e : (serreGraph d).E | e.1 = f},
-      (serreGraph d).rev e ∈ {e : (serreGraph d).E | e.1 = f} :=
-  fun _ he ↦ he
-
 variable (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
 
 /-! ### Attaching points of a bridge -/
@@ -155,12 +148,12 @@ private theorem contractBridgeVertex_flagPoint_zero (b : Bool) :
 /-- A component of `d` and the component of the contracted curve that it lies in have the same
 class in the collapse along the node `(p 0).1`. -/
 private theorem collapseVertex_contractBridgeVertex (i : ι) :
-    (serreGraph d).collapseVertex _ (rev_mem_setOf_fst_eq d (p 0).1)
+    (serreGraph d).collapseVertex _ (rev_mem_setOf_fst_mem d {(p 0).1})
         (contractBridgeVertex hbridge hp i).val =
-      (serreGraph d).collapseVertex _ (rev_mem_setOf_fst_eq d (p 0).1) i := by
+      (serreGraph d).collapseVertex _ (rev_mem_setOf_fst_mem d {(p 0).1}) i := by
   by_cases hi : i = v
   · subst hi
-    convert (collapseVertex_src_eq_tgt (rev_mem_setOf_fst_eq d (p 0).1)
+    convert (collapseVertex_src_eq_tgt (rev_mem_setOf_fst_mem d {(p 0).1})
       (e := p 0) rfl).symm using 2
     · rw [serreGraph_tgt, contractBridgeVertex_self, coe_fst_bridgeAttachPoint]
     · rw [serreGraph_src, (hbridge _).2 (.inl rfl)]
@@ -261,7 +254,7 @@ attaches it to, a branch of a node other than the two nodes of the bridge is the
 the branch `p 1` and its reverse are the branches `(none, false)` and `(none, true)` of the new
 node. -/
 noncomputable def serreGraphContractBridgeIso :
-    ((serreGraph d).collapse _ (rev_mem_setOf_fst_eq d (p 0).1)).Iso
+    ((serreGraph d).collapse _ (rev_mem_setOf_fst_mem d {(p 0).1})).Iso
       (serreGraph (d.contractBridge hbridge hp)) where
   equivV :=
     { toFun := collapseLift _ (contractBridgeVertex hbridge hp) fun e he ↦ by
@@ -287,7 +280,7 @@ noncomputable def serreGraphContractBridgeIso :
   map_src e := by
     simp only [Equiv.coe_fn_mk, collapse_src]
     exact (src_contractBridgeDart hbridge hp e.val e.property).trans
-      (collapseLift_collapseVertex (rev_mem_setOf_fst_eq d (p 0).1)
+      (collapseLift_collapseVertex (rev_mem_setOf_fst_mem d {(p 0).1})
         (contractBridgeVertex hbridge hp) _ _).symm
   map_rev e := contractBridgeDart_not hbridge e.val e.property
 
@@ -296,8 +289,8 @@ noncomputable def serreGraphContractBridgeIso :
 theorem serreGraphContractBridgeIso_equivV_collapseVertex_of_ne {i : ι} (hi : i ≠ v) :
     (serreGraphContractBridgeIso d hbridge hp).equivV ((serreGraph d).collapseVertex _ _ i) =
       ⟨i, hi⟩ :=
-  (collapseLift_collapseVertex (rev_mem_setOf_fst_eq d (p 0).1) (contractBridgeVertex hbridge hp) _
-    i).trans (contractBridgeVertex_of_ne hbridge hp hi)
+  (collapseLift_collapseVertex (rev_mem_setOf_fst_mem d {(p 0).1})
+    (contractBridgeVertex hbridge hp) _ i).trans (contractBridgeVertex_of_ne hbridge hp hi)
 
 /-- The isomorphism `serreGraphContractBridgeIso` sends the bridge to the component of its first
 attaching point. -/
@@ -305,8 +298,8 @@ attaching point. -/
 theorem serreGraphContractBridgeIso_equivV_collapseVertex_self :
     (serreGraphContractBridgeIso d hbridge hp).equivV ((serreGraph d).collapseVertex _ _ v) =
       (bridgeAttachPoint d hbridge hp 0).1 :=
-  (collapseLift_collapseVertex (rev_mem_setOf_fst_eq d (p 0).1) (contractBridgeVertex hbridge hp) _
-    v).trans (contractBridgeVertex_self hbridge hp)
+  (collapseLift_collapseVertex (rev_mem_setOf_fst_mem d {(p 0).1})
+    (contractBridgeVertex hbridge hp) _ v).trans (contractBridgeVertex_self hbridge hp)
 
 /-- The inverse of `serreGraphContractBridgeIso` sends a component to its class. -/
 @[simp]
@@ -319,7 +312,7 @@ theorem serreGraphContractBridgeIso_equivV_symm_apply (i : {i // i ≠ v}) :
 nodes of the bridge. -/
 @[simp]
 theorem serreGraphContractBridgeIso_equivE_of_ne
-    (e : ((serreGraph d).collapse _ (rev_mem_setOf_fst_eq d (p 0).1)).E)
+    (e : ((serreGraph d).collapse _ (rev_mem_setOf_fst_mem d {(p 0).1})).E)
     (h : e.val.1 ≠ (p 1).1) :
     (serreGraphContractBridgeIso d hbridge hp).equivE e =
       (some ⟨e.val.1, (fst_ne_and_snd_ne_iff_of_bridge hbridge _).2 ⟨e.property, h⟩⟩, e.val.2) :=
@@ -330,7 +323,7 @@ of the bridge to the branch `b ^^ (p 1).2` of the new node: `p 1` to `(none, fal
 reverse to `(none, true)`. -/
 @[simp]
 theorem serreGraphContractBridgeIso_equivE_of_eq
-    (e : ((serreGraph d).collapse _ (rev_mem_setOf_fst_eq d (p 0).1)).E)
+    (e : ((serreGraph d).collapse _ (rev_mem_setOf_fst_mem d {(p 0).1})).E)
     (h : e.val.1 = (p 1).1) :
     (serreGraphContractBridgeIso d hbridge hp).equivE e = (none, e.val.2 ^^ (p 1).2) :=
   (dite_eq_left h)
@@ -368,8 +361,8 @@ theorem crosses_serreGraph_contractBridge_iff (hT : (serreGraph d).IsAcyclic)
       (serreGraph d).Crosses a.val b.val
         ((serreGraphContractBridgeIso d hbridge hp).equivE.symm x).val := by
   have h := (serreGraphContractBridgeIso d hbridge hp).crosses_equivV_iff
-    (a := (serreGraph d).collapseVertex _ (rev_mem_setOf_fst_eq d (p 0).1) a.val)
-    (b := (serreGraph d).collapseVertex _ (rev_mem_setOf_fst_eq d (p 0).1) b.val)
+    (a := (serreGraph d).collapseVertex _ (rev_mem_setOf_fst_mem d {(p 0).1}) a.val)
+    (b := (serreGraph d).collapseVertex _ (rev_mem_setOf_fst_mem d {(p 0).1}) b.val)
     (e := (serreGraphContractBridgeIso d hbridge hp).equivE.symm x)
   rw [serreGraphContractBridgeIso_equivV_collapseVertex_of_ne hbridge hp a.property,
     serreGraphContractBridgeIso_equivV_collapseVertex_of_ne hbridge hp b.property,

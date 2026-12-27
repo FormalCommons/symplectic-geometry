@@ -151,14 +151,14 @@ restricts to the `T t` (`LowerSetPLTriangulation.RestrictsTo`, read through
 `X` agrees with `T s` on the face at every stratum `s < ⊤`: the isomorphism from that face to
 `(T s).toPLCell` whose map of points is the identity, namely `Q.toPLCellFaceIso s` followed by
 `(T s).isoToPLCell`, is realized by an equivalence of the vertices of the face of `Q` at `s` with
-those of `T s` (`PLCell.Iso.IsVertexRealized`). -/
+those of `T s` (`OrderedTriangulation.IsVertexRealized`). -/
 theorem IsCollared.exists_isChainStratified_isVertexRealized_face {X : PLCell.{u}}
     (hX : X.IsCollared)
     (T : (t : X.Idx) → (X.face t).PLTriangulation) (B : X.BoundaryPLTriangulation)
     (hB : B.IsChainStratified)
     (hBT : (BoundaryPLTriangulation.equivLowerSetIio B).RestrictsTo T) :
     ∃ Q : X.PLTriangulation, Q.IsChainStratified ∧ ∀ s < ⊤,
-      Iso.IsVertexRealized (Q.toPLCell.face s).triangulation (T s).toPLCell.triangulation
+      (Q.toPLCell.face s).triangulation.IsVertexRealized (T s).toPLCell.triangulation
         (Q.toPLCellFaceIso s ≫ (T s).isoToPLCell) := by
   classical
   obtain ⟨Q, F, hK, hF, hS, hfull⟩ := hX.exists_triangulation_extending B
