@@ -52,8 +52,10 @@ give the limit. Points have measure zero, so the punctures cost nothing.
 The periodic version adapts the proof of Tau Ceti's
 `TauCeti.exists_strictMono_tendsto_setIntegral_ball_and_setIntegral_add_sum_le_of_periodic`, which
 bounds the energy of nonnegative densities on a band `ℝ × (a, a + 1)` the same way. Points of `Z`
-may lie on the edge `t = 0` of the strip, where the lemma above does not apply. So work on an
-open window `U = (a₁, a₂) × (a, a + 1)` with `a ∈ (-1, 0)` that holds exactly one translate by
+may lie on the edge `t = 0` of the strip. There
+`MeasureTheory.tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset` does not apply
+directly on `(a₁, a₂) × (0, 1)`, since such a point lies on the boundary of that window. So work
+on an open window `U = (a₁, a₂) × (a, a + 1)` with `a ∈ (-1, 0)` that holds exactly one translate by
 `{0} × ℤ` of each point of `Z`, and in which the translates of `Z` are these points
 (`TauCeti.exists_Ioo_translate_of_subset_strip`, copied from Tau Ceti into
 `SymplecticGeometry/MeasureTheory/Measure/BubblingSet.lean`). No translate lies on the edges
@@ -193,7 +195,7 @@ private lemma integrableOn_Ioo_prod_Ioo_and_setIntegral_eq_of_periodic {h : ℝ 
   refine ⟨fun hh ↦
     ((TauCeti.integrableOn_prod_Ico_iff_of_periodic one_pos hper a).2 hh).congr_set_ae hUW, ?_,
     setIntegral_congr_set <|
-      Measure.set_prod_ae_eq (Ioo_ae_eq_Icc.symm.trans Ioo_ae_eq_Icc) Ico_ae_eq_Icc.symm⟩
+      Measure.set_prod_ae_eq .rfl Ico_ae_eq_Icc.symm⟩
   rw [setIntegral_congr_set hUW]
   exact TauCeti.setIntegral_prod_Ico_eq_of_periodic one_pos measurableSet_Icc hper a
 
