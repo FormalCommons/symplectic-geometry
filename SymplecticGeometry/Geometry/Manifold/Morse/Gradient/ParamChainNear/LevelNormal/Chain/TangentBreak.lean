@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Analysis.Normed.Group.Pi
-import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
 
 /-!
 # The gluing through several boxes: the tangent cones of the level slices at the breaks
@@ -30,7 +29,7 @@ level slice `W^u(D.c (j + 1)) ∩ W^s(D.c (j + 2)) ∩ {f = lv i}`, read in the 
 `C ‖N (R q) - N (R q')‖ + δ ‖R q - R q'‖`, for `q`, `q'` near `q₀`, and then, for all breaks at
 once, for box parameters at most some `a₁ > 0` and the other parameters near `w₀`.
 
-At one break this is `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`
+At one break this is `NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_levelNormalCoord_le`
 for the boxes `D.B j` and `D.B (j + 1)`, with the base points that the broken chain reads on the
 unstable factor of box `j` (`BoxChainData.IsGluingTower.exists_norm_lt_and_eq_read`) and on the
 stable factor of box `j + 1`
@@ -113,7 +112,7 @@ as sections, are arbitrary;
 gradient of `f` for `g` be Morse–Smale, let `D.c (j + 1) ≠ D.c (j + 2)` be nondegenerate critical
 points, and let the boxes `j` and `j + 1` read their charts, and their
 unstable and stable sets on their factors, in the boxes of radii `R₁ ≥ r j` and `R₁' > r (j + 1)`,
-as in `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`. The first
+as in `NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_levelNormalCoord_le`. The first
 inequality may be an equality because the tower reads `w j` strictly inside the radius `r j`
 (`BoxChainData.IsGluingTower.exists_norm_lt_and_eq_read`); the second is strict because the
 tower gives the entrance into box `j + 1` only in the closed ball of radius `r (j + 1)`.
@@ -201,12 +200,10 @@ theorem exists_nhds_infDist_sub_mtangentConeAt_levelNormalCoord_le
   have hR := ht.tendsto_chainLevelPoints_of_exit hΦ hcrit he hec hlv hi hq₀
   -- The bound of the tangent-cone lemma at the boxes `j` and `j + 1`.
   obtain ⟨C, hC, V, hV, hCV⟩ :=
-    (D.B j).exists_infDist_sub_tangentConeAt_levelNormalCoord_le (D.B (j + 1)) hms hc hc' hcc'
+    (D.B j).exists_infDist_sub_mtangentConeAt_levelNormalCoord_le (D.B (j + 1)) hms hc hc' hcc'
       hread hU hU' hread' hS hS' hv₁R hy₁R (t := t₁) (t' := T (j + 1) - t₁) (z := z)
       (by rw [← hwj]) (by rw [← hent', ← Flow.map_add, neg_sub, sub_add_cancel]) hi.symm
       hEx hEnt hδ
-  -- The tangent cone of Tau Ceti is that of the chart preimage, in which the lemma is stated.
-  simp only [mtangentConeAt_eq_tangentConeAt_preimage]
   -- Near `q₀`, the point on the level lies in the neighbourhood that the lemma gives.
   exact ⟨C, hC, _, ((continuousAt_extChartAt z).tendsto.comp hR) hV,
     fun q hq q' hq' ↦ hCV _ hq _ hq'⟩
@@ -225,7 +222,7 @@ with `D.c (j + 1) ≠ D.c (j + 2)` for `j < n`, let every box `j ≤ n` read its
 radius `R j`, let every box `j < n` read its unstable set on its unstable factor in the ball of
 radius `R j ≥ r j`, and let every box `j + 1`, `j < n`, read its stable set on its stable factor
 in the ball of radius `R (j + 1) > r (j + 1)`, as in
-`NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`. Box `0` thus needs
+`NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_levelNormalCoord_le`. Box `0` thus needs
 no strict inequality, and box `n` no reading of its unstable set. For `R = D.r`, the setting
 `BoxChainData.IsBrokenEndChainsSetup` gives the readings of the charts and of the invariant sets
 (`BoxChainData.IsBrokenChainSetup.mapsTo_target`,

@@ -805,6 +805,33 @@ theorem intChainComplexHom_f (φ : ∀ n, Y.intChains X n →ₗ[ℤ] Z.intChain
     (intChainComplexHom φ hφ).f n = ModuleCat.ofHom (φ n) :=
   (rfl)
 
+variable (Y X) in
+/-- The map of complexes `SymplecticGeometry.MFSet.intChainComplexHom` given in each degree by the
+identity is the identity. -/
+@[simp]
+theorem intChainComplexHom_id :
+    intChainComplexHom (fun n => LinearMap.id) (fun n => by
+      rw [LinearMap.comp_id, LinearMap.id_comp]) = 𝟙 (Y.intChainComplex X) := by
+  ext n : 1
+  rw [intChainComplexHom_f, HomologicalComplex.id_f]
+  exact ModuleCat.ofHom_id
+
+/-- The composite of the maps of complexes `SymplecticGeometry.MFSet.intChainComplexHom` given by
+`φ` and by `ψ` is the map of complexes given in each degree `n` by `ψ n ∘ₗ φ n`. -/
+@[reassoc]
+theorem intChainComplexHom_comp {W : MFSet.{u}} {X'' : Type v} [TopologicalSpace X'']
+    (φ : ∀ n, Y.intChains X n →ₗ[ℤ] Z.intChains X' n)
+    (hφ : ∀ n, Z.intDifferential X' n ∘ₗ φ (n + 1) = φ n ∘ₗ Y.intDifferential X n)
+    (ψ : ∀ n, Z.intChains X' n →ₗ[ℤ] W.intChains X'' n)
+    (hψ : ∀ n, W.intDifferential X'' n ∘ₗ ψ (n + 1) = ψ n ∘ₗ Z.intDifferential X' n) :
+    intChainComplexHom φ hφ ≫ intChainComplexHom ψ hψ =
+      intChainComplexHom (fun n => ψ n ∘ₗ φ n) (fun n => by
+        rw [← LinearMap.comp_assoc, hψ, LinearMap.comp_assoc, hφ, LinearMap.comp_assoc]) := by
+  ext n : 1
+  rw [HomologicalComplex.comp_f, intChainComplexHom_f, intChainComplexHom_f,
+    intChainComplexHom_f]
+  exact (ModuleCat.ofHom_comp _ _).symm
+
 end Hom
 
 /-- The differential of the complex of chains on the summand of a generator `g`: the sum, over the
