@@ -8,9 +8,10 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+import TauCeti.Algebra.Homology.Functor.QuasiIso
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Homotopy
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.QuasiIso
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.FromSimplicial
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.FromSimplicial
 
 /-!
 # The homology of a saturated MF-set is singular homology
@@ -31,6 +32,13 @@ so they induce the same map on homology
 not depend on the choice of `f`
 (`SymplecticGeometry.MFSet.IsSaturated.homologyIsoSingular_inv_app`).
 
+For a pair of spaces `P`, the homology of the relative chains `Y.relChains P R` is likewise the
+relative singular homology of `P` (`SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular`),
+naturally in maps of pairs. The pushforward of relative chains along `f` is a quasi-isomorphism
+(`SymplecticGeometry.MFSet.IsSaturated.quasiIso_relChainsPushforward`) by the five lemma for
+relative chains, `SymplecticGeometry.MFSet.quasiIso_relChainsPushforward`, which rests on
+Mathlib's `HomologicalComplex.HomologySequence.quasiIso_τ₃`.
+
 This is the library's form of [Pardon2016, Lemma 8.7.7]. Its saturation
 `SymplecticGeometry.MFSet.IsSaturated` is not comparable with Pardon's, since the library's cells
 are wider than his PL manifolds with cells: see the entry *Cells of MF-sets are wider than
@@ -44,6 +52,13 @@ Pardon's PL manifolds with cells* of `ERRATA.md`.
   isomorphism between the homology of the chains of `Y` and singular homology.
 * `SymplecticGeometry.MFSet.IsSaturated.homologyIsoSingular_inv_app`: its inverse at `X` is
   induced by the pushforward along any morphism `simplicial ⟶ Y`.
+* `SymplecticGeometry.MFSet.IsSaturated.quasiIso_relChainsPushforward`: for `Y` saturated, the
+  pushforward of relative chains along a morphism `simplicial ⟶ Y` is a quasi-isomorphism.
+* `SymplecticGeometry.MFSet.relChainsHomologyNatTrans`: the map from relative singular homology to
+  the homology of the relative chains of `Y` induced by a morphism `simplicial ⟶ Y`, natural in
+  the pair.
+* `SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular`: for `Y` saturated, the natural
+  isomorphism between the homology of the relative chains of `Y` and relative singular homology.
 
 ## References
 
@@ -177,6 +192,128 @@ theorem IsSaturated.homologyIsoSingular_hom_naturality (hY : Y.IsSaturated) (n :
       (hY.homologyIsoSingular R n).hom.app X ≫
         HomologicalComplex.homologyMap ((singularChains R).map g) n :=
   (hY.homologyIsoSingular R n).hom.naturality g
+
+/-! ### Relative homology of pairs -/
+
+section Relative
+
+variable (R) in
+/-- **The pushforward of relative chains from the standard simplicial MF-set into a saturated one
+is a quasi-isomorphism.** For a saturated MF-set `Y`, a morphism `f : simplicial ⟶ Y` and a pair
+`P`, the map `SymplecticGeometry.MFSet.relChainsPushforward P R f` induces isomorphisms on
+homology, by the five lemma `SymplecticGeometry.MFSet.quasiIso_relChainsPushforward`, since the
+pushforwards of the chains on both spaces of `P` are quasi-isomorphisms
+(`SymplecticGeometry.MFSet.IsSaturated.quasiIso_chainsPushforward`). -/
+theorem IsSaturated.quasiIso_relChainsPushforward (hY : Y.IsSaturated) (f : simplicial.{u} ⟶ Y)
+    (P : TopPair.{u}) : QuasiIso (relChainsPushforward P R f) :=
+  have := hY.quasiIso_chainsPushforward f P.fst R
+  have := hY.quasiIso_chainsPushforward f P.snd R
+  MFSet.quasiIso_relChainsPushforward P R f
+
+variable (R)
+
+/-- For a morphism `f : MFSet.simplicial ⟶ Y`, the map from the relative singular chains of a
+pair to the relative chains of `Y` given by `SymplecticGeometry.MFSet.relChainsPushforward` along
+`f` after the identification `SymplecticGeometry.MFSet.simplicialRelChainsNatIso` of the relative
+singular chains with the relative chains of the standard simplicial MF-set, as a natural
+transformation of functors of the pair. -/
+def singularToRelChainsNatTrans (f : simplicial.{u} ⟶ Y) :
+    (TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R) ⟶
+      Y.relChainsFunctor R :=
+  (simplicialRelChainsNatIso R).inv ≫ relChainsPushforwardNatTrans R f
+
+/-- The component at a pair `P` of `SymplecticGeometry.MFSet.singularToRelChainsNatTrans`. -/
+@[simp]
+theorem singularToRelChainsNatTrans_app (f : simplicial.{u} ⟶ Y) (P : TopPair.{u}) :
+    (singularToRelChainsNatTrans R f).app P =
+      eqToHom (TopPair.singularChainComplexFunctor_obj_obj P (ModuleCat.of R R)) ≫
+        (simplicialRelChainsIso R P).inv ≫ relChainsPushforward P R f := by
+  rw [singularToRelChainsNatTrans, NatTrans.comp_app, simplicialRelChainsNatIso_inv_app,
+    relChainsPushforwardNatTrans_app]
+  -- `rw [Category.assoc]` fails: the middle object is `(simplicial.relChainsFunctor R).obj P` on
+  -- the left and `simplicial.relChains P R` on the right, which agree only after unfolding
+  -- `relChainsFunctor`, beyond the transparency at which `rw` matches.
+  exact Category.assoc _ _ _
+
+/-- For a morphism `f : MFSet.simplicial ⟶ Y`, the map in degree `n` from relative singular
+homology to the homology of the relative chains of `Y` induced by
+`SymplecticGeometry.MFSet.singularToRelChainsNatTrans`, natural in the pair. -/
+def relChainsHomologyNatTrans (f : simplicial.{u} ⟶ Y) (n : ℕ) :
+    (TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R) ⋙
+        HomologicalComplex.homologyFunctor _ _ n ⟶
+      Y.relChainsFunctor R ⋙ HomologicalComplex.homologyFunctor _ _ n :=
+  Functor.whiskerRight (singularToRelChainsNatTrans R f) _
+
+/-- The component at a pair `P` of `SymplecticGeometry.MFSet.relChainsHomologyNatTrans` is the
+map on homology of the pushforward of relative chains along `f`, after the identification of the
+relative singular chains with the relative chains of the standard simplicial MF-set. -/
+@[simp]
+theorem relChainsHomologyNatTrans_app (f : simplicial.{u} ⟶ Y) (n : ℕ) (P : TopPair.{u}) :
+    (relChainsHomologyNatTrans R f n).app P =
+      HomologicalComplex.homologyMap
+        (eqToHom (TopPair.singularChainComplexFunctor_obj_obj P (ModuleCat.of R R)) ≫
+          (simplicialRelChainsIso R P).inv ≫ relChainsPushforward P R f) n := by
+  rw [relChainsHomologyNatTrans, Functor.whiskerRight_app, singularToRelChainsNatTrans_app]
+  -- As above, the target of the map is `(Y.relChainsFunctor R).obj P` on the left and
+  -- `Y.relChains P R` on the right, so `rw [HomologicalComplex.homologyFunctor_map]` fails.
+  exact HomologicalComplex.homologyFunctor_map _ _ _ _
+
+variable {R}
+
+/-- For a saturated MF-set `Y`, the natural transformation
+`SymplecticGeometry.MFSet.relChainsHomologyNatTrans` is an isomorphism, since the pushforward of
+relative chains from the standard simplicial MF-set is a quasi-isomorphism. -/
+theorem IsSaturated.isIso_relChainsHomologyNatTrans (hY : Y.IsSaturated)
+    (f : simplicial.{u} ⟶ Y) (n : ℕ) : IsIso (relChainsHomologyNatTrans R f n) := by
+  refine (NatTrans.isIso_whiskerRight_homologyFunctor_iff _ n).2 fun P => ?_
+  have : QuasiIso ((relChainsPushforwardNatTrans R f).app P) :=
+    hY.quasiIso_relChainsPushforward R f P
+  rw [singularToRelChainsNatTrans, NatTrans.comp_app]
+  infer_instance
+
+variable (R) in
+/-- **The relative homology of a saturated MF-set is relative singular homology.** For a
+saturated MF-set `Y`, a commutative ring `R` and `n : ℕ`, the isomorphism, natural in the pair
+`P`, between the homology in degree `n` of the relative chains `Y.relChains P R` and the relative
+singular homology of `P` in degree `n` with coefficients in `R`. Its inverse is induced by the
+pushforward of relative chains along a morphism `simplicial ⟶ Y`, the one chosen by
+`SymplecticGeometry.MFSet.IsSaturated.nonempty_simplicial_hom`
+(`SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular_inv`).
+
+This is the library's form of the relative version of [Pardon2016, Lemma 8.7.7], for the
+saturation `SymplecticGeometry.MFSet.IsSaturated` of this library, which is not comparable with
+Pardon's: see the entry *Cells of MF-sets are wider than Pardon's PL manifolds with cells* of
+`ERRATA.md`. -/
+def IsSaturated.relHomologyIsoSingular (hY : Y.IsSaturated) (n : ℕ) :
+    Y.relChainsFunctor R ⋙ HomologicalComplex.homologyFunctor _ _ n ≅
+      (TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R) ⋙
+        HomologicalComplex.homologyFunctor _ _ n :=
+  have := hY.isIso_relChainsHomologyNatTrans (R := R) hY.nonempty_simplicial_hom.some n
+  (asIso (relChainsHomologyNatTrans R hY.nonempty_simplicial_hom.some n)).symm
+
+/-- The inverse of `SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular` is
+`SymplecticGeometry.MFSet.relChainsHomologyNatTrans` of the morphism `simplicial ⟶ Y` chosen in
+its definition. -/
+theorem IsSaturated.relHomologyIsoSingular_inv (hY : Y.IsSaturated) (n : ℕ) :
+    (hY.relHomologyIsoSingular R n).inv =
+      relChainsHomologyNatTrans R hY.nonempty_simplicial_hom.some n := by
+  rw [relHomologyIsoSingular, Iso.symm_inv, asIso_hom]
+
+/-- **Naturality of `relHomologyIsoSingular` in the pair**: for a map of pairs `φ : P ⟶ P'`, the
+isomorphism commutes with the maps on homology induced by `φ` on the relative chains of `Y` and on
+the relative singular chains. -/
+@[reassoc]
+theorem IsSaturated.relHomologyIsoSingular_hom_naturality (hY : Y.IsSaturated) (n : ℕ)
+    {P P' : TopPair.{u}} (φ : P ⟶ P') :
+    HomologicalComplex.homologyMap (Y.relChainsMap R φ) n ≫
+        (hY.relHomologyIsoSingular R n).hom.app P' =
+      (hY.relHomologyIsoSingular R n).hom.app P ≫
+        HomologicalComplex.homologyMap
+          (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).map φ)
+          n :=
+  (hY.relHomologyIsoSingular R n).hom.naturality φ
+
+end Relative
 
 end MFSet
 

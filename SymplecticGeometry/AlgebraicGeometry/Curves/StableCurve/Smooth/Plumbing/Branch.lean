@@ -14,36 +14,26 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 /-!
 # The branch matrices of Möbius coordinates at the nodes
 
-On a tree of spheres `C : TreeCurve L`, let `Z e` be a 2×2 matrix for each branch `e = (f, s)` of
-the Serre graph of `C`: the matrix of a Möbius coordinate `u ↦ Z e • u` of the component of the
-source of `e`, centred so that `u = 0` is the point where the node of `f` sits on that branch.
-For gluing parameters `τ f`, one for each node, the branch matrix
-`TreeCurve.branchMatrix C Z τ e = Z e * !![0, τ f; 1, 0] * adjugate (Z e.rev)` is the matrix of
-the Möbius map that identifies `Z e.rev • u'` with `Z e • u` when `u * u' = τ f`, from the
-coordinate of the target of `e` to that of its source. This file proves the facts about a single
-branch that the general transition matrices and vectors of the marks of
-`Smooth/Plumbing/Matrix.lean` need, and feeds them to that general theory:
+On a tree of spheres `C : TreeCurve L`, the branch matrices
+`TreeCurve.branchMatrix C Z τ e = Z e * !![0, τ f; 1, 0] * adjugate (Z e.rev)` of Möbius
+coordinates `Z e` at the branches and gluing parameters `τ f` are defined in
+`Smooth/Plumbing/Matrix.lean`, with their facts about a single branch: the product with the
+reverse branch (`TreeCurve.branchMatrix_mul_branchMatrix_rev`), the rank-one statement at
+`τ f = 0` (`TreeCurve.branchMatrix_mulVec_of_eq_zero`,
+`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`), the behaviour under ring
+homomorphisms (`TreeCurve.map_branchMatrix`), and the plumbing matrices as the case of affine
+coordinates (`TreeCurve.branchMatrix_eq_plumbingMatrix`). This file goes on from there:
 
-* a ring homomorphism carries branch matrices to branch matrices
-  (`TreeCurve.map_branchMatrix`); so, for the matrices `Z e * !![1, σ e; 0, 1]` of the
-  coordinates moved by node positions `σ e`, the branch matrices, their transition matrices, the
-  vectors of the marks and the denominators of their cross ratios are polynomial in `σ`, `τ` and
-  the entries of `Z` (`TreeCurve.branchMatrix_eq_map_eval`,
-  `TreeCurve.transitionMatrix_branchMatrix_eq_map_eval`,
+* for the matrices `Z e * !![1, σ e; 0, 1]` of the coordinates moved by node positions `σ e`,
+  the branch matrices, their transition matrices, the vectors of the marks and the denominators
+  of their cross ratios are polynomial in `σ`, `τ` and the entries of `Z`
+  (`TreeCurve.branchMatrix_eq_map_eval`, `TreeCurve.transitionMatrix_branchMatrix_eq_map_eval`,
   `TreeCurve.markVector_branchMatrix_eq_eval_comp`,
   `TreeCurve.crossRatioDen_branchMatrix_eq_eval`);
-* the branch matrices of a branch and of its reverse multiply to the scalar
-  `τ f * (det (Z e) * det (Z e.rev))` (`TreeCurve.branchMatrix_mul_branchMatrix_rev`), so for
-  nonzero gluing parameters and invertible `Z` the vectors of a mark on two components correspond
-  up to a nonzero scalar (`TreeCurve.exists_markVector_branchMatrix_eq_smul_mulVec`);
-* at `τ f = 0` the branch matrix has rank one, with image the line of `Z e *ᵥ ![0, 1]`, the
-  point where the node sits (`TreeCurve.branchMatrix_mulVec_of_eq_zero`); for the moved
-  coordinates that point is `Z e *ᵥ ![σ e, 1]`
-  (`TreeCurve.exists_branchMatrix_shift_mulVec_eq_smul_of_eq_zero`). So at gluing parameters `0`
-  the vector of a mark is a multiple of the coordinates of its projection
-  (`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`);
-* for the affine coordinates `Z e = !![1, a; 0, 1]` the branch matrix is the plumbing matrix
-  (`TreeCurve.branchMatrix_eq_plumbingMatrix`);
+* for nonzero gluing parameters and invertible `Z` the vectors of a mark on two components
+  correspond up to a nonzero scalar (`TreeCurve.exists_markVector_branchMatrix_eq_smul_mulVec`);
+* at gluing parameters `0`, marks with distinct projections onto a component have independent
+  vectors (`TreeCurve.det_markVector_branchMatrix_zero_ne_zero`);
 * where the cross ratio of the tree at a quadruple `q` is finite, the denominator of the cross
   ratio of the vectors of the marks for the branch matrices does not vanish at gluing parameters
   `0` (`TreeCurve.crossRatioDen_branchMatrix_zero_ne_zero`), so it does not vanish for `(σ, τ)`
@@ -55,7 +45,6 @@ coordinates are Möbius maps.
 
 ## Main definitions
 
-* `SymplecticGeometry.StableCurve.TreeCurve.branchMatrix`: the branch matrices.
 * `SymplecticGeometry.StableCurve.TreeCurve.branchCoordPoly`: the moved coordinate matrices over
   the polynomial ring of the parameters.
 
@@ -79,117 +68,6 @@ universe u
 namespace TreeCurve
 
 variable {L : Type u} (C : TreeCurve L)
-
-/-! ### The branch matrices over a commutative ring -/
-
-section Ring
-
-variable {R S : Type*} [CommRing R] [CommRing S]
-
-/-- **The branch matrix of a branch.** For matrices `Z e` of coordinates at the branches and
-gluing parameters `τ f`, one for each node, the matrix `Z e * !![0, τ f; 1, 0] * adjugate (Z e')`
-of the branch `e` over the node `f`, with `e'` the reverse of `e`. When `Z e` and `Z e'` are the
-matrices of Möbius coordinates centred at the two points of the node, it is the matrix of the map
-that identifies the points of coordinates `u` and `u'` with `u * u' = τ f`, from the coordinate of
-the target of `e` to that of its source. -/
-def branchMatrix (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (τ : C.Flag → R)
-    (e : (serreGraph C.data).E) : Matrix (Fin 2) (Fin 2) R :=
-  Z e * !![0, τ e.1; 1, 0] * (Z ((serreGraph C.data).rev e)).adjugate
-
-/-- The definition of the branch matrix. -/
-theorem branchMatrix_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
-    (τ : C.Flag → R) (e : (serreGraph C.data).E) :
-    C.branchMatrix Z τ e =
-      Z e * !![0, τ e.1; 1, 0] * (Z ((serreGraph C.data).rev e)).adjugate :=
-  (rfl)
-
-/-- The determinant of a branch matrix is `-τ f * (det (Z e) * det (Z e'))`, with `e'` the reverse
-of `e`. -/
-@[simp]
-theorem det_branchMatrix (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
-    (τ : C.Flag → R) (e : (serreGraph C.data).E) :
-    (C.branchMatrix Z τ e).det =
-      -τ e.1 * ((Z e).det * (Z ((serreGraph C.data).rev e)).det) := by
-  rw [branchMatrix_def, Matrix.det_mul, Matrix.det_mul, Matrix.det_fin_two_of,
-    Matrix.det_adjugate, Fintype.card_fin, pow_one]
-  ring
-
-/-- **The branch matrices of a branch and of its reverse** multiply to the scalar
-`τ f * (det (Z e) * det (Z e'))`, with `e'` the reverse of `e` and `f` their node. -/
-theorem branchMatrix_mul_branchMatrix_rev (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
-    (τ : C.Flag → R) (e : (serreGraph C.data).E) :
-    C.branchMatrix Z τ e * C.branchMatrix Z τ ((serreGraph C.data).rev e) =
-      (τ e.1 * ((Z e).det * (Z ((serreGraph C.data).rev e)).det)) • 1 := by
-  have hJ : !![0, τ e.1; 1, 0] * !![0, τ e.1; 1, 0] = τ e.1 • (1 : Matrix (Fin 2) (Fin 2) R) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-  rw [branchMatrix_def, branchMatrix_def, SerreGraph.rev_rev, serreGraph_rev_fst]
-  simp only [Matrix.mul_assoc, ← Matrix.mul_assoc (Matrix.adjugate _), Matrix.adjugate_mul]
-  simp only [← Matrix.mul_assoc, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hJ,
-    Matrix.mul_adjugate, smul_smul]
-  ring_nf
-
-/-- **At gluing parameter `0` a branch matrix has rank one**: it sends every vector `u` to
-`(adjugate (Z e') *ᵥ u) 0 • (Z e *ᵥ ![0, 1])`, a multiple of the coordinates `Z e *ᵥ ![0, 1]` of
-the point where the node sits, with `e'` the reverse of `e`. -/
-theorem branchMatrix_mulVec_of_eq_zero (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
-    {τ : C.Flag → R} {e : (serreGraph C.data).E} (hτ : τ e.1 = 0) (u : Fin 2 → R) :
-    C.branchMatrix Z τ e *ᵥ u =
-      ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ u) 0 • (Z e *ᵥ ![0, 1]) := by
-  rw [branchMatrix_def, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_smul]
-  congr 1
-  ext k
-  fin_cases k <;> simp [hτ, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-/-- **At gluing parameter `0` a branch matrix is the rank-one map of the special points**: it
-sends `u` to `[u, Z e' *ᵥ ![0, 1]] • (Z e *ᵥ ![0, 1])`, with `e'` the reverse of `e` and `[u, w]`
-the determinant of the matrix with rows `u` and `w`. -/
-theorem branchMatrix_mulVec_eq_det_smul_of_eq_zero
-    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
-    {τ : C.Flag → R} {e : (serreGraph C.data).E} (hτ : τ e.1 = 0) (u : Fin 2 → R) :
-    C.branchMatrix Z τ e *ᵥ u =
-      (Matrix.of ![u, Z ((serreGraph C.data).rev e) *ᵥ ![0, 1]]).det • (Z e *ᵥ ![0, 1]) := by
-  rw [C.branchMatrix_mulVec_of_eq_zero Z hτ]
-  congr 1
-  simp [Matrix.det_fin_two, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.adjugate_fin_two]
-  ring
-
-/-- **For moved coordinates, the image at gluing parameter `0` is the moved point.** For the
-matrices `Z e * !![1, σ e; 0, 1]` of the coordinates `u ↦ Z e • (σ e + u)`, the branch matrix of
-`e` with `τ f = 0` sends every vector to a multiple of `Z e *ᵥ ![σ e, 1]`, the coordinates of the
-point where the moved node sits. -/
-theorem exists_branchMatrix_shift_mulVec_eq_smul_of_eq_zero
-    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (σ : (serreGraph C.data).E → R)
-    {τ : C.Flag → R} {e : (serreGraph C.data).E} (hτ : τ e.1 = 0) (u : Fin 2 → R) :
-    ∃ c : R, C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e *ᵥ u = c • (Z e *ᵥ ![σ e, 1]) := by
-  refine ⟨_, (C.branchMatrix_mulVec_of_eq_zero _ hτ u).trans (congrArg _ ?_)⟩
-  rw [← Matrix.mulVec_mulVec]
-  congr 1
-  ext k
-  fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-/-- **Affine coordinates give the plumbing matrices.** For `Z e = !![1, x a; 0, 1]`, the matrix
-of the coordinate `u ↦ x a + u` with `a` the flag point of `e`, the branch matrix is the plumbing
-matrix `TreeCurve.plumbingMatrix C x τ e`. -/
-theorem branchMatrix_eq_plumbingMatrix (x : C.Flag × Bool ⊕ L → R) (τ : C.Flag → R)
-    (e : (serreGraph C.data).E) :
-    C.branchMatrix (fun e ↦ !![1, x (.inl e); 0, 1]) τ e = C.plumbingMatrix x τ e := by
-  rw [branchMatrix_def, plumbingMatrix_def, Matrix.adjugate_fin_two_of]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  ring
-
-/-- A ring homomorphism carries a branch matrix to the branch matrix of the images of the
-coordinate matrices and of the gluing parameters. -/
-theorem map_branchMatrix (φ : R →+* S) (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
-    (τ : C.Flag → R) (e : (serreGraph C.data).E) :
-    φ.mapMatrix (C.branchMatrix Z τ e) = C.branchMatrix (fun e ↦ φ.mapMatrix (Z e)) (φ ∘ τ) e := by
-  rw [branchMatrix_def, branchMatrix_def, map_mul, map_mul, RingHom.map_adjugate]
-  congr 2
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-end Ring
 
 /-! ### Polynomial dependence on the parameters -/
 
@@ -316,24 +194,6 @@ theorem exists_markVector_branchMatrix_eq_smul_mulVec
       · rw [Bool.not_false]
       · rw [Bool.not_true, mul_comm (Z (f, true)).det])
     m v w i
-
-/-- **The vectors of the marks for the branch matrices at gluing parameters `0`.** Let `y p` be
-homogeneous coordinates of each special point `p` in the coordinate of its component, such that
-two special points of one component with dependent coordinates are equal, and such that the
-coordinates of each flag point `e` are `Z e *ᵥ ![0, 1]`. Then for all gluing parameters `0` the
-vector of the mark of `i` on `v` is a nonzero multiple of `y q`, where `q` is the special point of
-`v` at the projection `C.pointToward v i` of that mark onto `v`. -/
-theorem exists_markVector_branchMatrix_zero_eq_smul
-    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
-    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
-      (Matrix.of ![y p, y q]).det = 0 → p = q)
-    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) (v : C.V) (i : L) :
-    ∃ q, C.marking.specialPoint q = ⟨v, C.pointToward v i⟩ ∧
-      ∃ c : K, c ≠ 0 ∧ C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) v i = c • y q :=
-  C.exists_markVector_eq_smul_pointToward y hy
-    (fun e ↦ ⟨1, one_ne_zero, fun u ↦ by
-      rw [C.branchMatrix_mulVec_eq_det_smul_of_eq_zero Z (τ := 0) (Pi.zero_apply _), one_mul,
-        hZ, hZ]⟩) v i
 
 /-- **At gluing parameters `0`, marks with distinct projections have independent vectors.** Let
 `y` be homogeneous coordinates of the special points as in
