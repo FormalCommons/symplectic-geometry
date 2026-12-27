@@ -34,6 +34,13 @@ has as disc map the disc map of `w`, pinched on the annulus read in these coordi
 its spherical class is that of the disc map of `w`
 (`SymplecticGeometry.sphericalClass_sphereCutDisc_spherePinch`).
 
+The disc map along a circle inside `closedBall z ρ₂` of `w` pinched on the annulus
+`ρ₁ ≤ ‖y - z‖ ≤ ρ₂` depends only on `w` on that closed ball
+(`SymplecticGeometry.sphereCutDisc_spherePinch_congr`), and when `w` is pinched on several
+annuli with disjoint closed balls, its disc map along a circle inside the closed ball of one of
+them is that of `w` pinched on that annulus alone
+(`SymplecticGeometry.sphereCutDisc_spherePinchFinset`).
+
 ## Main results
 
 * `SymplecticGeometry.annulusBump_apply_coe_add_smul`
@@ -41,6 +48,8 @@ its spherical class is that of the disc map of `w`
 * `SymplecticGeometry.sphereCutDisc_comp_onePointAffineHomeomorph`
 * `SymplecticGeometry.sphereCutDisc_spherePinch`
 * `SymplecticGeometry.sphericalClass_sphereCutDisc_spherePinch`
+* `SymplecticGeometry.sphereCutDisc_spherePinch_congr`
+* `SymplecticGeometry.sphereCutDisc_spherePinchFinset`
 
 ## References
 
@@ -213,6 +222,37 @@ theorem sphericalClass_sphereCutDisc_spherePinch {X : Type} [TopologicalSpace X]
     rw [sphereCutDisc_apply_coe_of_norm_le_one _ _ hy]
     exact hw _ h₁ h₂
   rw [sphereCutDisc_spherePinch h w hr hball hw hc hc' hw', sphericalClass_spherePinch]
+
+/-- **The disc map of a pinched sphere depends only on the sphere on the closed ball.** If `w'`
+agrees with `w` on `closedBall z ρ₂`, then for `0 ≤ r ≤ ρ₂` the disc maps along `sphere z r` of
+`w'` and of `w` pinched on the annulus `ρ₁ ≤ ‖y - z‖ ≤ ρ₂` are equal. -/
+theorem sphereCutDisc_spherePinch_congr (h : TauCeti.IsEquiconnecting W l)
+    {w w' : C(OnePoint ℂ, X)} {z : ℂ} {ρ₁ ρ₂ r : ℝ} {c d : X}
+    (hw : ∀ y : ℂ, ρ₁ ≤ ‖y - z‖ → ‖y - z‖ ≤ ρ₂ → (w y, c) ∈ W)
+    (hw' : ∀ y : ℂ, ρ₁ ≤ ‖y - z‖ → ‖y - z‖ ≤ ρ₂ → (w' y, c) ∈ W)
+    (hww' : ∀ y ∈ closedBall z ρ₂, w' y = w y) (hr : 0 ≤ r) (hrρ : r ≤ ρ₂)
+    (hd : ∀ y ∈ sphere z r, spherePinch h w z ρ₁ ρ₂ c hw y = d)
+    (hd' : ∀ y ∈ sphere z r, spherePinch h w' z ρ₁ ρ₂ c hw' y = d) :
+    sphereCutDisc (spherePinch h w' z ρ₁ ρ₂ c hw') z r d hr hd' =
+      sphereCutDisc (spherePinch h w z ρ₁ ρ₂ c hw) z r d hr hd :=
+  sphereCutDisc_congr _ _ _ fun _ hy =>
+    spherePinch_apply_congr h w hw hw' (hww' _ (closedBall_subset_closedBall hrρ hy))
+
+/-- **The disc map of a sphere pinched on several annuli.** For `j ∈ s` and `0 ≤ r ≤ ρ₂ j`, the
+disc map along `sphere (z j) r` of `w` pinched on the annuli of the family is the disc map of `w`
+pinched on the annulus `j` alone. -/
+theorem sphereCutDisc_spherePinchFinset (h : TauCeti.IsEquiconnecting W l)
+    (w : C(OnePoint ℂ, X)) {ι : Type*} {z : ι → ℂ} {ρ₁ ρ₂ : ι → ℝ} {c : ι → X} {s : Finset ι}
+    (hw : ∀ i ∈ s, ∀ y : ℂ, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
+    (hs : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) {j : ι} (hj : j ∈ s)
+    {r : ℝ} {d : X} (hr : 0 ≤ r) (hrρ : r ≤ ρ₂ j)
+    (hd : ∀ y ∈ sphere (z j) r, spherePinchFinset h w z ρ₁ ρ₂ c s hw hs y = d)
+    (hd' : ∀ y ∈ sphere (z j) r, spherePinch h w (z j) (ρ₁ j) (ρ₂ j) (c j) (hw j hj) y = d) :
+    sphereCutDisc (spherePinchFinset h w z ρ₁ ρ₂ c s hw hs) (z j) r d hr hd =
+      sphereCutDisc (spherePinch h w (z j) (ρ₁ j) (ρ₂ j) (c j) (hw j hj)) (z j) r d hr hd' :=
+  sphereCutDisc_congr _ _ _ fun _ hy =>
+    spherePinchFinset_apply_coe_of_mem_closedBall h w hw hs hj
+      (closedBall_subset_closedBall hrρ hy)
 
 end Complex
 

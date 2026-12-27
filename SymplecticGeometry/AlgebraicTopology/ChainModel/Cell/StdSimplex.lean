@@ -366,10 +366,14 @@ theorem simplex_subcomplex {n : ℕ} (V : (simplex.{u} n).Idx) :
 theorem simplex_dim {n : ℕ} (V : (simplex.{u} n).Idx) : (simplex.{u} n).dim V = V.val.card - 1 :=
   (rfl)
 
+/-- The standard `n`-simplex has `n + 1` vertices. -/
+theorem card_univ_simplex {n : ℕ} :
+    (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))).card = n + 1 := by
+  simp
+
 /-- The top stratum of the standard `n`-simplex has dimension `n`. -/
 theorem simplex_dim_top {n : ℕ} : (simplex.{u} n).dim ⊤ = n := by
-  rw [simplex_dim, coe_top_simplex, Finset.card_univ, Fintype.card_ulift, Fintype.card_fin,
-    Nat.add_sub_cancel]
+  rw [simplex_dim, coe_top_simplex, card_univ_simplex, Nat.add_sub_cancel]
 
 /-- A stratum of the standard `n`-simplex has dimension at most `n`. -/
 theorem simplex_card_sub_one_le {n : ℕ} (V : (simplex.{u} n).Idx) : V.val.card - 1 ≤ n := by
@@ -385,11 +389,6 @@ theorem simplex_card_sub_one_lt {n : ℕ} {V : (simplex.{u} n).Idx} (hV : V ≠ 
   rw [Fintype.card_ulift, Fintype.card_fin] at this
   have := V.property.card_pos
   omega
-
-/-- The standard `n`-simplex has `n + 1` vertices. -/
-theorem card_univ_simplex {n : ℕ} :
-    (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))).card = n + 1 := by
-  simp
 
 /-- The set of all vertices of the standard `n`-simplex is a face of its triangulation. -/
 theorem univ_mem_simplex_triangulation_K {n : ℕ} :

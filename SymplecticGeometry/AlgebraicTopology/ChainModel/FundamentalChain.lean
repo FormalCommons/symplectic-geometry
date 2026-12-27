@@ -155,6 +155,15 @@ theorem toFinsetFinsupp_fundamentalChain (s : X.Idx) (z : X.orientation s) :
     toFinsetFinsupp ℤ (X.dim s) (X.fundamentalChain s z) = toFinsetFinsupp ℤ (X.dim s) z.val := by
   rw [fundamentalChain_apply, toFinsetFinsupp_map_inclusion]
 
+/-- The fundamental chain of `z` vanishes, as a function on finite sets of vertices, off the
+faces of the subcomplex of `s` with `X.dim s + 1` vertices. -/
+theorem toFinsetFinsupp_fundamentalChain_apply_eq_zero {s : X.Idx} (z : X.orientation s)
+    {t : Finset X.triangulation.ι} (ht : ¬(t ∈ X.subcomplex s ∧ t.card = X.dim s + 1)) :
+    toFinsetFinsupp ℤ (X.dim s) (X.fundamentalChain s z) t = 0 := by
+  rw [toFinsetFinsupp_fundamentalChain]
+  exact Finsupp.notMem_support_iff.mp fun h =>
+    ht (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z h)
+
 /-- The fundamental chain is injective. -/
 theorem fundamentalChain_injective (s : X.Idx) : Function.Injective (X.fundamentalChain s) :=
   (OrderedSimplicialChain.map_injective_of_injective ℤ (X.dim s)
