@@ -52,6 +52,10 @@ refinement.
   agreement being read on closed simplices.
 * `OrderedTriangulation.Retriangulation.exists_isSubdivision_isSubdivision`: two
   retriangulations have a common refinement.
+* `OrderedTriangulation.Retriangulation.realizes_iff_coord_eq`: a vertex map to a
+  retriangulation, carrying faces into faces, realizes a map exactly when the
+  coordinate vectors of its values are the combinations of the image vertices with the
+  barycentric coordinates of its arguments.
 * `OrderedTriangulation.Retriangulation.coe_default_e_symm_apply`: the barycentric coordinates
   of a point in the trivial retriangulation are its coordinates in `s`, moved along
   `v ↦ Pi.single v 1`.
@@ -228,6 +232,29 @@ theorem coord_eq_linearCombination (r : s.Retriangulation) (x : M) :
   conv_lhs => rw [← r.toOrderedTriangulation.e.apply_symm_apply x]
   exact (r.coord_toOrderedTriangulation_e_apply _).trans
     (Vertex.realizationToAmbient_realizationHomeomorph _ _)
+
+/-- Let `g` be a vertex map from an ordered triangulation `u` of a space `P` to a
+retriangulation `r` of `s` that carries the faces of `u` into those of `r`. Then `g` realizes a
+map `f : P → M` exactly when, for each `x : P`, the barycentric coordinates of `f x` in `s` are
+the combination of the points `g v` of the coordinate space of `s` with the barycentric
+coordinates of `x` in `u`. -/
+theorem realizes_iff_coord_eq {P : Type*} [TopologicalSpace P] {u : OrderedTriangulation P}
+    (r : s.Retriangulation) {g : u.ι → r.toOrderedTriangulation.ι}
+    (hg : u.K.toPreAbstractSimplicialComplex.map g ≤
+      r.toOrderedTriangulation.K.toPreAbstractSimplicialComplex) {f : P → M} :
+    u.Realizes r.toOrderedTriangulation g f ↔
+      ∀ x, s.coord (f x) =
+        Finsupp.linearCombination ℝ (fun v => (g v).val) (u.e.symm x).val := by
+  refine ⟨fun hf x => ?_, fun hf => ?_⟩
+  · rw [r.coord_eq_linearCombination, realizes_iff.mp hf, Finsupp.linearCombination_mapDomain,
+      Function.comp_def]
+  · have hφ := PreAbstractSimplicialComplex.SimplicialMap.coe_ofMapLE g hg
+    rw [← hφ]
+    refine realizes_of_realizationMap _ fun y => s.coord_injective ?_
+    rw [hf, r.coord_eq_linearCombination, Homeomorph.symm_apply_apply,
+      Homeomorph.symm_apply_apply,
+      PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val, hφ,
+      Finsupp.linearCombination_mapDomain, Function.comp_def]
 
 /-- The vertices of the trivial retriangulation are ordered as the vertices of `s`: the order
 isomorphism from `s.ι` sending `v` to the standard basis vector `Pi.single v 1`. -/

@@ -14,7 +14,7 @@ import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Topology.Compactness.Compact
 
 /-!
-# Uniform Lipschitz balls around a compact set
+# Lipschitz maps on pseudometric spaces
 
 If a map is Lipschitz on a closed ball of positive radius around each point of a compact set `K`,
 then one constant and one radius serve for every point of `K`
@@ -24,13 +24,17 @@ the open balls of the same radii, and takes half a Lebesgue number of that cover
 A real function that is `C`-Lipschitz on the closed balls of one radius around the points of a
 compact set is bounded on the union of those balls
 (`IsCompact.exists_bound_of_forall_lipschitzOnWith_closedBall`).
+
+A function that near `q₀` agrees with `Φ ∘ r`, where `r` tends to `x₀` and `Φ` is `L`-Lipschitz
+on a neighbourhood of `x₀`, satisfies the same bound in terms of `r` on a neighbourhood of `q₀`
+(`Filter.Tendsto.exists_nhds_dist_le_of_eventuallyEq`).
 -/
 
 public section
 
-open Metric Set
+open Filter Metric Set
 
-open scoped NNReal
+open scoped NNReal Topology
 
 variable {α β : Type*} [PseudoMetricSpace α] [PseudoEMetricSpace β]
 
@@ -69,5 +73,20 @@ theorem IsCompact.exists_bound_of_forall_lipschitzOnWith_closedBall {K : Set α}
   rw [Real.dist_eq] at h₁
   rw [Real.norm_eq_abs] at h₃
   linarith [abs_sub_abs_le_abs_sub (f x) (f y)]
+
+/-- **A Lipschitz bound pulled back along a convergent map.** Let `r q` tend to `x₀` as `q` tends
+to `q₀`, let `Φ` satisfy `dist (Φ x) (Φ y) ≤ L * dist x y` for all `x`, `y` in a neighbourhood `V`
+of `x₀`, and let `c` agree with `Φ ∘ r` near `q₀`. Then on a neighbourhood of `q₀`, the distance
+between any two values of `c` is at most `L` times the distance between the corresponding values
+of `r`. -/
+theorem Filter.Tendsto.exists_nhds_dist_le_of_eventuallyEq {Q X Y : Type*}
+    [TopologicalSpace Q] [PseudoMetricSpace X] [PseudoMetricSpace Y] {r : Q → X}
+    {q₀ : Q} {x₀ : X} (hr : Tendsto r (𝓝 q₀) (𝓝 x₀)) {Φ : X → Y} {L : ℝ} {V : Set X}
+    (hV : V ∈ 𝓝 x₀) (hΦ : ∀ x ∈ V, ∀ y ∈ V, dist (Φ x) (Φ y) ≤ L * dist x y) {c : Q → Y}
+    (hc : c =ᶠ[𝓝 q₀] Φ ∘ r) :
+    ∃ U ∈ 𝓝 q₀, ∀ q ∈ U, ∀ q' ∈ U, dist (c q) (c q') ≤ L * dist (r q) (r q') := by
+  refine ⟨_, (hr.eventually_mem hV).and hc, fun q ⟨hqV, hqc⟩ q' ⟨hq'V, hq'c⟩ ↦ ?_⟩
+  rw [hqc, hq'c, Function.comp_apply, Function.comp_apply]
+  exact hΦ _ hqV _ hq'V
 
 end
