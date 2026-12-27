@@ -57,7 +57,7 @@ of the recorded broken trajectory on the levels `b s`.
   `SymplecticGeometry.BoxChainData.chainLevelPoints_sumElim_inr`: the points of a chain on the
   levels `Sum.elim lv lv'`.
 * `SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart.`
-  `brokenTrajectoryLevelPoint_chainLevelPoints_eq_levelCrossingTime`: on a regular level `β`
+  `brokenTrajectoryLevelPoint_chainLevelPoints_eq_levelCrossingTime`: on a level `β`
   between the ends, not necessarily one of `lv`, the recorded broken trajectory passes through the
   point where an orbit of the chain crosses `β`.
 * `SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart.`
@@ -101,17 +101,19 @@ omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
 /-- On the levels `Sum.elim lv lv'`, the point of a chain at a level `inl i` is its point at `i`
 on the levels `lv`. -/
+@[simp]
 theorem chainLevelPoints_sumElim_inl {i : ι} (hi : lv i ∈ Ioo a b) :
     D.chainLevelPoints c (Sum.elim lv lv') a b ⟨.inl i, hi⟩ =
-      D.chainLevelPoints c lv a b ⟨i, hi⟩ := by
-  simp only [chainLevelPoints_def, Sum.elim_inl]
+      D.chainLevelPoints c lv a b ⟨i, hi⟩ :=
+  D.chainLevelPoints_congr rfl
 
 /-- On the levels `Sum.elim lv lv'`, the point of a chain at a level `inr i` is its point at `i`
 on the levels `lv'`. -/
+@[simp]
 theorem chainLevelPoints_sumElim_inr {i : κ} (hi : lv' i ∈ Ioo a b) :
     D.chainLevelPoints c (Sum.elim lv lv') a b ⟨.inr i, hi⟩ =
-      D.chainLevelPoints c lv' a b ⟨i, hi⟩ := by
-  simp only [chainLevelPoints_def, Sum.elim_inr]
+      D.chainLevelPoints c lv' a b ⟨i, hi⟩ :=
+  D.chainLevelPoints_congr rfl
 
 end SumElim
 
@@ -211,10 +213,10 @@ theorem IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_c_eq
 Under the hypotheses of
 `BoxChainData.IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq`,
 let `p` be a point of the orbits of a chain `e q` with `p ∈ W^u(c₁) ∩ W^s(c₂)`, and let `β` be a
-level strictly between `f c₂` and `f c₁`, strictly between `f ye'` and `f xs'`, that is not a
-critical value of `f`. Then the orbit of `p` lies on the level `β` at its crossing time
-`τ = Flow.levelCrossingTime φ f β p`, and the point on the level `β` of the broken trajectory that
-the points of `e q` on the levels `lv` record is `φ τ p`. The level `β` need not be one of `lv`. -/
+level strictly between `f c₂` and `f c₁` and strictly between `f ye'` and `f xs'`. Then the orbit
+of `p` lies on the level `β` at its crossing time `τ = Flow.levelCrossingTime φ f β p`, and the
+point on the level `β` of the broken trajectory that the points of `e q` on the levels `lv` record
+is `φ τ p`. The level `β` need not be one of `lv`. -/
 theorem IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq_levelCrossingTime
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀)
     (hΦ : D.ReadsFlow)
@@ -232,8 +234,7 @@ theorem IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq_le
     (hp : p ∈ D.chainOrbits (e q : Chains M (n + 1)))
     (hpc : p ∈ (negGradientFlow g hf).unstableSet c₁ ∩ (negGradientFlow g hf).stableSet c₂)
     {β : ℝ} (hβ : β ∈ Ioo (f c₂) (f c₁))
-    (hβ' : β ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
-    (hβc : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ β) :
+    (hβ' : β ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))) :
     f (negGradientFlow g hf ((negGradientFlow g hf).levelCrossingTime f β p) p) = β ∧
       (negGradientFlow g hf).brokenTrajectoryLevelPoint f (cond bs (D.c 1) xs)
           (cond be (D.c (n + 1)) ye)
@@ -250,23 +251,31 @@ theorem IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq_le
   refine ⟨hτ, ?_⟩
   have hz : φ τ p ∈ D.chainOrbits (e q : Chains M (n + 1)) :=
     D.isInvariant_chainOrbits (fun j ↦ hcrit j (by omega)) τ hp
-  -- The point `φ τ p` is not a rest point, since `β` is not a critical value.
+  -- The point `φ τ p` is not a rest point: otherwise `p` would be one, so `c₁ = p = c₂`, which
+  -- `f c₂ < β < f c₁` rules out.
   have hmove : ∃ s, φ s (φ τ p) ≠ φ τ p := by
     by_contra! hfix
-    exact hβc _ ((forall_negGradientFlow_eq_self_iff g hf).1 hfix) hτ
+    have hp : ∀ s, φ s p = p := fun s ↦ by
+      have := congrArg (φ (-τ)) (hfix s)
+      simp only [← Flow.map_add] at this
+      simpa using this
+    have h₁ := Flow.eq_of_mem_unstableSet hp hpc.1
+    have h₂ := Flow.eq_of_mem_stableSet hp hpc.2
+    subst h₁
+    exact lt_irrefl _ (h₂ ▸ hβ.1.trans hβ.2)
   have := he.brokenTrajectoryLevelPoint_chainLevelPoints_eq ht hΦ hcrit hne hdense hlv q hz hmove
     (hτ ▸ hβ')
   rwa [hτ] at this
 
 /-- **The levels of the level coordinates at the breaks.** Under the hypotheses of
 `BoxChainData.IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq`, let
-`b : Fin (k + 1) → ℝ` be levels strictly between `f ye'` and `f xs'`, none of them a critical
-value of `f`, and for each break `j < n` let `w j` be the exit point of box `j` of the chain `e q`,
-in `W^u(D.c (j + 1)) ∩ W^s(D.c (j + 2))`, with the level `b s` of its segment
+`b : Fin (k + 1) → ℝ` be levels strictly between `f ye'` and `f xs'`, and for each break `j < n`
+let `w j` be the exit point of box `j` of the chain `e q`, in `W^u(D.c (j + 1)) ∩ W^s(D.c (j + 2))`,
+with the level `b s` of its segment
 `s = j + 1 - bs.toNat` strictly between `f (D.c (j + 2))` and `f (D.c (j + 1))`. Let
 `t j = Flow.levelCrossingTime φ f (b s) (w j)`. Then the level `inr s` of the levels
-`Sum.elim lv b` is `f (φ (t j) (w j))`, and `φ (t j) (w j)` is the point on the level `b s` of the
-broken trajectory that the points of `e q` on the levels `lv` record. -/
+`Sum.elim lv b` is `f (φ (t j) (w j))`, and the point on the level `b s` of the broken trajectory
+that the points of `e q` on the levels `lv` record is `φ (t j) (w j)`. -/
 theorem IsBrokenEndChainsChart.sumElim_inr_eq_and_brokenTrajectoryLevelPoint_eq
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀)
     (hΦ : D.ReadsFlow)
@@ -282,7 +291,6 @@ theorem IsBrokenEndChainsChart.sumElim_inr_eq_and_brokenTrajectoryLevelPoint_eq
       ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
     (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) {b : Fin (k + 1) → ℝ}
     (hb : ∀ s, b s ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
-    (hbc : ∀ s, ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ b s)
     (hw : ∀ j (hj : j < n), ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 = w j)
     (hwc : ∀ j < n, w j ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
       (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)))
@@ -292,27 +300,26 @@ theorem IsBrokenEndChainsChart.sumElim_inr_eq_and_brokenTrajectoryLevelPoint_eq
       Sum.elim lv b (.inr ⟨j + 1 - bs.toNat, by have := be.toNat_le; omega⟩) =
           f (negGradientFlow g hf ((negGradientFlow g hf).levelCrossingTime f
             (b ⟨j + 1 - bs.toNat, by have := be.toNat_le; omega⟩) (w j)) (w j)) ∧
-        negGradientFlow g hf ((negGradientFlow g hf).levelCrossingTime f
-            (b ⟨j + 1 - bs.toNat, by have := be.toNat_le; omega⟩) (w j)) (w j) =
-          (negGradientFlow g hf).brokenTrajectoryLevelPoint f (cond bs (D.c 1) xs)
+        (negGradientFlow g hf).brokenTrajectoryLevelPoint f (cond bs (D.c 1) xs)
             (cond be (D.c (n + 1)) ye)
             ((lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))).domRestrict lv)
             (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
               (f (cond bs (D.c 1) xs)))
-            (b ⟨j + 1 - bs.toNat, by have := be.toNat_le; omega⟩) := by
+            (b ⟨j + 1 - bs.toNat, by have := be.toNat_le; omega⟩) =
+          negGradientFlow g hf ((negGradientFlow g hf).levelCrossingTime f
+            (b ⟨j + 1 - bs.toNat, by have := be.toNat_le; omega⟩) (w j)) (w j) := by
   intro j hj
   obtain ⟨h₁, h₂⟩ := he.brokenTrajectoryLevelPoint_chainLevelPoints_eq_levelCrossingTime ht hΦ
     hcrit hne hdense hlv q (hw j hj ▸ D.exit_mem_chainOrbits _ _) (hwc j hj) (hbw j hj) (hb _)
-    (hbc _)
-  exact ⟨by rw [Sum.elim_inr, h₁], h₂.symm⟩
+  exact ⟨by rw [Sum.elim_inr, h₁], h₂⟩
 
 /-- **The level of the level coordinates before box `0`.** Under the hypotheses of
 `BoxChainData.IsBrokenEndChainsChart.sumElim_inr_eq_and_brokenTrajectoryLevelPoint_eq` on
 the levels `b`, if `bs = false` (the start `xs` a maximum), let the entrance point `pₛ` of box `0`
 of the chain `e q` lie in `W^u(xs) ∩ W^s(D.c 1)`, with `b 0` strictly between `f (D.c 1)` and
 `f xs`, and let `tₛ = -Flow.levelCrossingTime φ f (b 0) pₛ`. Then the level `inr 0` of the levels
-`Sum.elim lv b` is `f (φ (-tₛ) pₛ)`, and `φ (-tₛ) pₛ` is the point on the level `b 0` of the
-broken trajectory that the points of `e q` on the levels `lv` record. -/
+`Sum.elim lv b` is `f (φ (-tₛ) pₛ)`, and the point on the level `b 0` of the broken trajectory
+that the points of `e q` on the levels `lv` record is `φ (-tₛ) pₛ`. -/
 theorem IsBrokenEndChainsChart.sumElim_inr_zero_eq_and_brokenTrajectoryLevelPoint_eq
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀)
     (hΦ : D.ReadsFlow)
@@ -328,7 +335,6 @@ theorem IsBrokenEndChainsChart.sumElim_inr_zero_eq_and_brokenTrajectoryLevelPoin
       ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
     (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) {b : Fin (k + 1) → ℝ}
     (hb : b 0 ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f xs))
-    (hbc : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ b 0)
     (hpₛ : ((e q : Chains M (n + 1)).2.2 0).1 ∈ (negGradientFlow g hf).unstableSet xs ∩
       (negGradientFlow g hf).stableSet (D.c 1))
     (hb₀ : b 0 ∈ Ioo (f (D.c 1)) (f xs)) {tₛ : ℝ}
@@ -336,24 +342,24 @@ theorem IsBrokenEndChainsChart.sumElim_inr_zero_eq_and_brokenTrajectoryLevelPoin
       ((e q : Chains M (n + 1)).2.2 0).1) :
     Sum.elim lv b (.inr 0) =
         f (negGradientFlow g hf (-tₛ) ((e q : Chains M (n + 1)).2.2 0).1) ∧
-      negGradientFlow g hf (-tₛ) ((e q : Chains M (n + 1)).2.2 0).1 =
-        (negGradientFlow g hf).brokenTrajectoryLevelPoint f xs (cond be (D.c (n + 1)) ye)
+      (negGradientFlow g hf).brokenTrajectoryLevelPoint f xs (cond be (D.c (n + 1)) ye)
           ((lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f xs)).domRestrict lv)
           (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye)) (f xs))
-          (b 0) := by
+          (b 0) =
+        negGradientFlow g hf (-tₛ) ((e q : Chains M (n + 1)).2.2 0).1 := by
   obtain ⟨h₁, h₂⟩ := he.brokenTrajectoryLevelPoint_chainLevelPoints_eq_levelCrossingTime ht hΦ
-    hcrit hne hdense hlv q (D.entrance_mem_chainOrbits _ _) hpₛ hb₀ hb hbc
+    hcrit hne hdense hlv q (D.entrance_mem_chainOrbits _ _) hpₛ hb₀ hb
   rw [htₛ, neg_neg]
-  exact ⟨by rw [Sum.elim_inr, h₁], h₂.symm⟩
+  exact ⟨by rw [Sum.elim_inr, h₁], h₂⟩
 
 /-- **The level of the level coordinates after box `n`.** Under the hypotheses of
 `BoxChainData.IsBrokenEndChainsChart.sumElim_inr_eq_and_brokenTrajectoryLevelPoint_eq` on
 the levels `b`, if `be = false` (the end `ye` a minimum), let the exit point `pₑ` of box `n` of
 the chain `e q` lie in `W^u(D.c (n + 1)) ∩ W^s(ye)`, with `b (Fin.last k)` strictly between `f ye`
 and `f (D.c (n + 1))`, and let `tₑ = Flow.levelCrossingTime φ f (b (Fin.last k)) pₑ`. Then the
-level `inr (Fin.last k)` of the levels `Sum.elim lv b` is `f (φ tₑ pₑ)`, and `φ tₑ pₑ` is the point
-on the level `b (Fin.last k)` of the broken trajectory that the points of `e q` on the levels `lv`
-record. -/
+level `inr (Fin.last k)` of the levels `Sum.elim lv b` is `f (φ tₑ pₑ)`, and the point on the
+level `b (Fin.last k)` of the broken trajectory that the points of `e q` on the levels `lv` record
+is `φ tₑ pₑ`. -/
 theorem IsBrokenEndChainsChart.sumElim_inr_last_eq_and_brokenTrajectoryLevelPoint_eq
     (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A m μ γ h T₀)
     (hΦ : D.ReadsFlow)
@@ -369,7 +375,6 @@ theorem IsBrokenEndChainsChart.sumElim_inr_last_eq_and_brokenTrajectoryLevelPoin
       ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
     (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) {b : Fin (k + 1) → ℝ}
     (hb : b (Fin.last k) ∈ Ioo (f ye) (f (cond bs (D.c 1) xs)))
-    (hbc : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ b (Fin.last k))
     (hpₑ : ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2 ∈
       (negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩ (negGradientFlow g hf).stableSet ye)
     (hbₙ : b (Fin.last k) ∈ Ioo (f ye) (f (D.c (n + 1)))) :
@@ -377,16 +382,16 @@ theorem IsBrokenEndChainsChart.sumElim_inr_last_eq_and_brokenTrajectoryLevelPoin
         f (negGradientFlow g hf ((negGradientFlow g hf).levelCrossingTime f (b (Fin.last k))
           ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2)
           ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2) ∧
-      negGradientFlow g hf ((negGradientFlow g hf).levelCrossingTime f (b (Fin.last k))
-          ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2)
-          ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2 =
-        (negGradientFlow g hf).brokenTrajectoryLevelPoint f (cond bs (D.c 1) xs) ye
+      (negGradientFlow g hf).brokenTrajectoryLevelPoint f (cond bs (D.c 1) xs) ye
           ((lv ⁻¹' Ioo (f ye) (f (cond bs (D.c 1) xs))).domRestrict lv)
           (D.chainLevelPoints (e q : Chains M (n + 1)) lv (f ye) (f (cond bs (D.c 1) xs)))
-          (b (Fin.last k)) := by
+          (b (Fin.last k)) =
+        negGradientFlow g hf ((negGradientFlow g hf).levelCrossingTime f (b (Fin.last k))
+          ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2)
+          ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2 := by
   obtain ⟨h₁, h₂⟩ := he.brokenTrajectoryLevelPoint_chainLevelPoints_eq_levelCrossingTime ht hΦ
-    hcrit hne hdense hlv q (D.exit_mem_chainOrbits _ _) hpₑ hbₙ hb hbc
-  exact ⟨by rw [Sum.elim_inr, h₁], h₂.symm⟩
+    hcrit hne hdense hlv q (D.exit_mem_chainOrbits _ _) hpₑ hbₙ hb
+  exact ⟨by rw [Sum.elim_inr, h₁], h₂⟩
 
 end GluingTower
 
