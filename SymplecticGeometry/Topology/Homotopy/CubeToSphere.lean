@@ -28,6 +28,8 @@ composite `SymplecticGeometry.openSquareToSphere` is an open embedding of the op
 ## Main definitions
 
 * `SymplecticGeometry.openSquare`: the open unit square of `ℂ`, as an open set.
+* `SymplecticGeometry.projUnitSquare`: the clamp of `ℂ` onto the closed unit square, as a point of
+  `I^2`; it sends the complement of the open square to the boundary of `I^2`.
 * `SymplecticGeometry.openSquareHomeomorph`: the open square is the complement of the boundary of
   `I^2`.
 * `SymplecticGeometry.openSquareToSphere`: the collapse of the square, read on the open square.
@@ -126,6 +128,49 @@ theorem _root_.Cube.notMem_boundary_iff {N : Type*} {y : I^N} :
     ⟨fun h ↦ ⟨(y i).property.1.lt_of_ne (Ne.symm h.1), (y i).property.2.lt_of_ne h.2⟩,
       fun h ↦ ⟨h.1.ne', h.2.ne⟩⟩
 
+/-- The clamp of `ℂ` onto the closed unit square, read as a point of `I^2`: the real and the
+imaginary part, each projected onto `[0, 1]` by `Set.projIcc`. It is the identity on the open
+square (`SymplecticGeometry.projUnitSquare_eq_openSquareHomeomorph`) and sends every point off
+it to the boundary of `I^2` (`SymplecticGeometry.projUnitSquare_mem_boundary`). -/
+def projUnitSquare (p : ℂ) : I^(Fin 2) :=
+  ![projIcc 0 1 zero_le_one p.re, projIcc 0 1 zero_le_one p.im]
+
+theorem projUnitSquare_def (p : ℂ) :
+    projUnitSquare p = ![projIcc 0 1 zero_le_one p.re, projIcc 0 1 zero_le_one p.im] :=
+  (rfl)
+
+@[simp]
+theorem projUnitSquare_apply_zero (p : ℂ) : projUnitSquare p 0 = projIcc 0 1 zero_le_one p.re := by
+  simp [projUnitSquare_def]
+
+@[simp]
+theorem projUnitSquare_apply_one (p : ℂ) : projUnitSquare p 1 = projIcc 0 1 zero_le_one p.im := by
+  simp [projUnitSquare_def]
+
+@[fun_prop]
+theorem continuous_projUnitSquare : Continuous projUnitSquare := by
+  refine continuous_pi fun i ↦ ?_
+  fin_cases i <;> simp only [projUnitSquare_def] <;> fun_prop
+
+/-- Off the open unit square, the clamp lands on the boundary of `I^2`. -/
+theorem projUnitSquare_mem_boundary {p : ℂ} (hp : p ∉ openSquare) :
+    projUnitSquare p ∈ Cube.boundary (Fin 2) := by
+  by_contra h
+  have h0 := Cube.notMem_boundary_iff.1 h 0
+  have h1 := Cube.notMem_boundary_iff.1 h 1
+  simp only [projUnitSquare_apply_zero, projUnitSquare_apply_one] at h0 h1
+  refine hp (mem_openSquare_iff.2 ⟨?_, ?_⟩)
+  · rcases le_or_gt p.re 0 with hle | hlt
+    · simp [projIcc_of_le_left _ hle] at h0
+    rcases le_or_gt 1 p.re with hle' | hlt'
+    · simp [projIcc_of_right_le _ hle'] at h0
+    exact ⟨hlt, hlt'⟩
+  · rcases le_or_gt p.im 0 with hle | hlt
+    · simp [projIcc_of_le_left _ hle] at h1
+    rcases le_or_gt 1 p.im with hle' | hlt'
+    · simp [projIcc_of_right_le _ hle'] at h1
+    exact ⟨hlt, hlt'⟩
+
 /-- The open square of `ℂ` is the complement of the boundary of `I^2`, through
 `z ↦ (re z, im z)`. -/
 def openSquareHomeomorph : openSquare ≃ₜ ((Cube.boundary (Fin 2))ᶜ : Set (I^(Fin 2))) where
@@ -170,6 +215,16 @@ theorem coe_openSquareHomeomorph_apply_one (z : openSquare) :
 theorem coe_openSquareHomeomorph_symm_apply (y : ((Cube.boundary (Fin 2))ᶜ : Set (I^(Fin 2)))) :
     (openSquareHomeomorph.symm y : ℂ) = (y.val 0 : ℝ) + (y.val 1 : ℝ) * Complex.I :=
   (rfl)
+
+/-- On the open square, the clamp onto the closed square is the homeomorphism
+`SymplecticGeometry.openSquareHomeomorph` onto the complement of the boundary of `I^2`. -/
+theorem projUnitSquare_eq_openSquareHomeomorph (z : openSquare) :
+    projUnitSquare z = openSquareHomeomorph z := by
+  have h := mem_openSquare_iff.1 z.prop
+  ext i
+  fin_cases i
+  · simp [projIcc_of_mem _ ⟨h.1.1.le, h.1.2.le⟩]
+  · simp [projIcc_of_mem _ ⟨h.2.1.le, h.2.2.le⟩]
 
 /-- The collapse `TauCeti.cubeToSphere 2` of the square onto `S²`, read on the open square of
 `ℂ` through `z ↦ (re z, im z)`. -/
