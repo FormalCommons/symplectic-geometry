@@ -236,12 +236,12 @@ theorem exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm
   · obtain ⟨k, m, ε, L, T, -, hk, hm, hσL, hmL, hL, hev⟩ := hfwd σ hσ
     exact ⟨L, hσL, (hflow.and hev).mono fun δ ⟨hΦ, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ τ hτ ↦
       exists_forall_flow_lipschitzOnWith hΦ.isBoxSemiflow
-        (fun x hx ↦ hΦ.continuousOn_Icc_zero_one.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL
-        hρ₀ hρ₀δ hτ⟩
+        (fun x hx ↦ hΦ.continuousOn_Icc_zero_one.uncurry_right (f := Φ) x hx)
+        ⟨hk, hm, hmL, hL, hΦs, hΦ₁⟩ hρ₀ hρ₀δ hτ⟩
   · obtain ⟨k, m, ε, L, S, -, hk, hm, hσL, hmL, hL, hev⟩ := hbwd σ hσ
     exact ⟨L, hσL, (hflow.and hev).mono fun δ ⟨hΦ, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ τ hτ ↦
       exists_forall_flow_neg_lipschitzOnWith hΦ.isBoxSemiflow_neg
-        (fun _ ↦ hΦ.continuousOn_apply_neg) hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hτ⟩
+        (fun _ ↦ hΦ.continuousOn_apply_neg) ⟨hk, hm, hmL, hL, hΦs, hΦ₁⟩ hρ₀ hρ₀δ hτ⟩
 
 end SymplecticGeometry
 

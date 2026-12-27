@@ -211,8 +211,8 @@ theorem exists_forall_flow_mem_box_and_flow_mem_graph [CompleteSpace Eᵤ]
     calc S' * τ ≤ S' * (S' + 1)⁻¹ := by gcongr; exact min_le_right _ _
       _ < (S' + 1) * (S' + 1)⁻¹ := by gcongr; exact lt_add_one _
       _ = 1 := mul_inv_cancel₀ (by positivity)
-  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦs hΦ₁ hk hm hmS hS hρ₀
-    hρ₀r hτ
+  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont ⟨hk, hm, hmS, hS, hΦs, hΦ₁⟩
+    hρ₀ hρ₀r hτ
   refine ⟨T, fun g₀ hg₀ hg₀r h₀ hh₀ hh₀r t ht ↦ ?_⟩
   obtain ⟨g, horb, hlip, hsup⟩ := hT g₀ hg₀ hg₀r t ht
   -- A point of the exit disc on the graph of `g` is a fixed point of the contraction `h₀ ∘ g`.
