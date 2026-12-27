@@ -3332,8 +3332,13 @@ Palais1960.
   $r\ge1$ a chart of `𝒞` as above with unfoldings, and every chart of
   `𝒞` satisfies `SymplecticGeometry.CurveChart.IsGluingChart`, the
   properties of the universal curve that the part's proof of the gluing
-  proposition uses (unfoldings smooth jointly in the base point, and the
-  standard model of a smoothed node; the smoothness of
+  proposition uses (unfoldings smooth jointly in the base point, the
+  standard model of a smoothed node, and regluings: the curve made from a
+  fibre by moving its nodes along their branches, smoothing them in
+  Möbius coordinates and moving its auxiliary marks is identified with a
+  nearby fibre, continuously in these parameters and smoothly in the
+  marks off the necks, which the source takes from the universal
+  property of the universal curve in its Appendix C, §C.1; the smoothness of
   `normalizationLift` off the flag points holds for every chart, by
   `SymplecticGeometry.CurveChart.contMDiffAt_normalizationLift`). `𝒞`
   and the hypothesis are arguments of
@@ -3351,11 +3356,13 @@ Palais1960.
   the source makes in its Definition 10.3.2.
 - **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
   e-print arXiv:1309.2370, Definitions 10.3.1 and 10.3.2, Proposition
-  10.3.3, Lemma 10.3.4 and the covering argument that follows it; and the
+  10.3.3, Lemma 10.3.4 and the covering argument that follows it, and,
+  for the regluings, Appendix C, §C.1 (the circular bubble ends, the
+  glued curves and the linear map λ); and the
   plan's statements `D7YBY@4`, `6XYWZ@1`, `EZVVT@2`, `ZZGDX@1` and
   `JBC45@1`. The thickening data and the use of the atlas are the
   same in `D7YBY@5`, `6XYWZ@2`, `EZVVT@3` and `ZZGDX@2`.
-- **Issue:** #21999, #22018.
+- **Issue:** #21999, #22018, #28414.
 
 ### Gromov compactness of stable maps is a hypothesis
 

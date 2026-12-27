@@ -535,6 +535,95 @@ are rational in them.
       map `b ↦ (s b, t₁ b, …, t_k b)` has a bijective `mfderiv` at `b₀`:
       the gluing parameters, with coordinates along the stratum, are a
       smooth chart of the base near `b₀`.
+    - *Regluing.* For every `b₀ : c.B` and every choice `ζ` of Möbius
+      coordinates at the branches of the nodes of the fibre over `b₀`, a
+      regluing (`CurveChart.Regluing c ζ`, a structure). It finds as a
+      fibre of the chart the curve made from the fibre over `b₀` by moving
+      its nodes along their branches, smoothing them, and moving its
+      auxiliary marks, which neither the remarkings nor the node charts
+      give, since a `CurveChart` does not ask `classify` to be open. It is
+      what the chart points of the glued trajectories of *Hamiltonian
+      Floer cohomology* use (`Gluing/ChartPoint.lean`).
+
+    The coordinates are a structure `CurveChart.BranchCoordinates c b₀`:
+    for each flag `f : (c.fibre b₀).Flag` and side `s : Bool`, a
+    holomorphic bijection `ζ f s` from `OnePoint ℂ` onto the component of
+    `flagPoint (c.fibre b₀).data (f, s)` that sends `0` to that flag
+    point, such that the images of the closed discs of radius `2` about
+    `0` are pairwise disjoint and contain no mark and no other flag point.
+    They are Möbius coordinates, and not any holomorphic coordinates at
+    the branches, because a plumbing of spheres in Möbius coordinates is
+    again a sphere with explicit coordinates, whose marks have cross ratios
+    rational in the parameters (decision 16); in arbitrary coordinates the
+    plumbed curve would need a uniformization theorem that the library
+    does not have. The pregluing of *Hamiltonian Floer cohomology* plumbs
+    in such coordinates (Möbius coordinates on the spheres, and the affine
+    coordinate `e^{2π(s+it)}`, recentred, on the cylinders), rescaled so
+    that the discs of radius `2` are as above. Over a point whose fibre
+    has a node on a component that is not a sphere there are none, and
+    the clause asks nothing there; no chart of genus zero has such a
+    fibre.
+
+    The parameters are triples `p = (σ, τ, x)`: `σ f s ∈ ℂ` with
+    `‖σ f s‖ < 1` moves the node of `f` on its branch `s` to
+    `ζ f s (σ f s)`; `τ f ∈ ℂ` with `‖τ f‖ < 1` is its gluing parameter;
+    `x ∈ (c.fibre b₀).marking.auxiliaryPositions` are the auxiliary marks,
+    off the images of the closed discs of radius `2`. The *plumbed domain*
+    of `p` is the set of points of the normalization
+    `Σ i, (c.fibre b₀).X i` that lie in no core
+    `ζ f s '' closedBall (σ f s) ‖τ f‖` with `τ f ≠ 0`, and the *plumbing
+    relation* identifies `ζ f s (σ f s + u)` with
+    `ζ f (!s) (σ f (!s) + u')` when `‖u‖, ‖u'‖ < 1` and `u * u' = τ f`,
+    with `u = u' = 0` if `τ f = 0`. Its quotient is the plumbed curve:
+    a node of `f` with `τ f = 0` stays, at the moved points, and one with
+    `τ f ≠ 0` becomes the neck `‖τ f‖ < ‖u‖ < 1`. A regluing gives:
+    - an open set `U` of parameters containing `(0, 0, x₀)`, with `x₀` the
+      auxiliary marks of the fibre over `b₀`;
+    - `base : _ → c.B`, continuous on the parameters of `U`, and smooth in
+      `x` for each fixed `(σ, τ)`;
+    - `glue p : (Σ i, (c.fibre b₀).X i) → c.X`, which on the plumbed
+      domain of `p` takes values in the fibre over `base p`, onto it, and
+      identifies two distinct points exactly when the plumbing relation
+      relates them; which
+      sends the ordered marks and the points `x j` to the marks
+      `markSection (.inl a)` and `markSection (.inr j)` at `base p`; which,
+      off the moved nodes `ζ f s (σ f s)` with `τ f = 0`, takes values in
+      the smooth locus, as `incl ∘ glueLift p`, with `glueLift p` holomorphic
+      into the fibre over `base p` (its derivative complex linear for the
+      vertical structure, as `isComplexLinear_mfderiv_snd_symm_normalizationLift`
+      says of `normalizationLift`); and which is continuous in `(p, z)`
+      on the pairs with `z` in the plumbed domain of `p`, nodes included;
+    - the smoothness off the necks: for fixed `(σ, τ)`, `glueLift` is
+      smooth in `(x, z)` for `z` off the flag points and off the images of
+      the closed discs of radius `2`;
+    - at `(0, 0, x)`, the arrow `iso x` from
+      `(c.fibre b₀).withAuxiliary x hx` to `c.fibre (base (0, 0, x))`
+      whose map of glued curves is `glue (0, 0, x)`, and at `(0, 0, x₀)`
+      the identity: `glue (0, 0, x₀)` is `fibreHomeomorph b₀` on the
+      glued points.
+
+    Holomorphic, bijective from the compact plumbed curve, and keeping the
+    marks, `glue p` is the map of an isomorphism of the plumbed curve with
+    its marks onto `c.fibre (base p)`; the library does not build the
+    plumbed curve as a curve, since `Gluing/ChartPoint.lean` reads the
+    arrow from the glued domain of a trajectory, which is already a curve,
+    through `glue`. Pardon [Pardon2016], Appendix C, §C.1, glues the
+    domain of a trajectory at circular bubble ends, varies the complex
+    structure of its components away from the ends, and takes the map of
+    the glued curve onto a fibre of the universal curve, smooth in all
+    these parameters; the clause asks continuity in `(σ, τ)` and
+    smoothness only in the marks, which is what `Gluing/ChartPoint.lean`
+    uses, though the formula of decision 16 gives more. At `σ = 0` and
+    `τ = 0` the regluing is an unfolding at
+    `b₀` (`CurveChart.Regluing.toUnfolding`), as a remarking restricted to
+    the fibre over `b₀` is (`Remarking.toUnfolding`), and
+    `CurveChart.Regluing.base_center` gives `b₀` at `(0, 0, x₀)`. The
+    field of `IsGluingChart` is
+    `nonempty_regluing : ∀ b₀ (ζ : c.BranchCoordinates b₀), Nonempty (c.Regluing ζ)`.
+    For `threePointedSphereChart` the fibre has no flags and no auxiliary
+    marks, so the parameters are a point, `base` is constant `b₀` and
+    `glue` is `fibreHomeomorph b₀` (`CurveChart.regluingOfIsEmpty`, for a
+    fibre without flags in a chart without auxiliary marks).
     No clause asks for the smoothness of `c.normalizationLift b` off
     `flagPointSet (c.fibre b).data`: the fields of `CurveChart` give it
     for every chart (`CurveChart.contMDiffAt_normalizationLift`).
@@ -560,7 +649,41 @@ are rational in them.
     jointly off the nodes; continuity through the nodes is that of the
     cross ratios in the node charts. The gluing coordinates are the charts
     of decision 9, whose node coordinates are the `t` of the node charts
-    of decision 11. The library therefore does not use
+    of decision 11.
+
+    Regluing is the same formula for a plumbed tree. On the stable tree
+    `C` of the fibre over `b₀`, whose components are copies of
+    `OnePoint ℂ`, a holomorphic bijection of `OnePoint ℂ` is the action of
+    an element of `PGL(2, ℂ)`, so the coordinate `u ↦ ζ e (σ e + u)` of a
+    branch `e = (f, s)` has a matrix `Z e` (in the coordinate of its
+    component, with the shift by `σ e`), polynomial in `σ e`. The
+    plumbing relation `u u' = τ f` is then the Möbius map of the branch
+    matrix `Z e * !![0, τ f; 1, 0] * adjugate (Z e.rev)`, which for
+    `Z e = !![1, a; 0, 1]` is the `plumbingMatrix` of
+    `Smooth/Plumbing/Matrix.lean`, `z ↦ a + t / (z - b)`. Gluing two
+    spheres along annuli by the restriction of a Möbius map gives a
+    sphere, with the coordinate of one side extended by that map, so the
+    plumbed curve with `τ f ≠ 0` at every node is the sphere on which the
+    marks sit at the vectors of `TreeCurve.markVector`, computed with
+    these branch matrices in place of the plumbing matrices; where some
+    `τ f = 0`, the same holds on each of the trees left by the nodes that
+    stay. Its cross ratios are therefore rational functions of `(σ, τ)` and
+    of the coordinates of the marks `x` and of the point `z`, and at
+    `(0, 0, x₀)` they are those of `C`, where the denominators do not vanish,
+    as `TreeCurve.eventually_eval_plumbDen_ne_zero` shows for the plumbing
+    of decision 9; the rank-one argument of
+    `TreeCurve.exists_markVector_zero_eq_smul` holds for these branch
+    matrices, since at `τ f = 0` each one sends a vector to a multiple of
+    that of the moved flag point. So `reglueBase` (the point of
+    `Moduli (K ⊕ M)` with those cross ratios) and `reglueMove` (the same
+    with `z` as the mark `none`) are continuous in all the parameters,
+    and real-analytic in `(x, z)` off the necks, in the charts of decisions
+    9 and 11; at `σ = 0`, `τ = 0` they are `remarkBase` and `remarkMove` at
+    the position of the marks `x`. The plumbing relation holds for
+    `reglueMove` because the two points it identifies have the same
+    coordinate on the plumbed sphere, and no other pair does, since the
+    coordinates of the plumbed domain are injective off the cores. The
+    library therefore does not use
     Robbin–Salamon's theorems on universal unfoldings
     ([RobbinSalamon2006], Theorems 5.4–5.6: an unfolding is universal
     exactly when it is infinitesimally universal, a pseudomorphism into
@@ -609,12 +732,25 @@ except `GluingChart.lean`.
   (Moduli (Option L)) (curveSmoothLocus L)`.
 - `Smooth/Remark.lean`: `remarkBase`, `remarkMove` (decision 16), their
   smoothness off the nodes and continuity through them.
+- `Smooth/Plumbing/Branch.lean`: the branch matrices of decision 16,
+  `Z e * !![0, τ f; 1, 0] * adjugate (Z e.rev)` for matrices `Z e` of
+  Möbius coordinates at the branches, the transition matrices and the
+  vectors of the marks computed with them, polynomial in the parameters,
+  and the rank-one statement at `τ f = 0`; `plumbingMatrix` is the case of
+  affine coordinates centred at the flag points.
+- `Smooth/Reglue.lean`: `reglueBase`, `reglueMove` (decision 16), their
+  continuity in all parameters, their smoothness in the marks and the
+  point off the necks, the plumbing relation, and their values
+  `remarkBase` and `remarkMove` at `σ = 0`, `τ = 0`.
 - `Geometry/Symplectic/StableMap/TreeCurve.lean`, which exists: add
   `exists_treeCurve_iso_of_isStableDomainCurve` (decision 14), the
   converse of the conversion that the file has.
 - `Geometry/Symplectic/StableMap/GluingChart.lean`:
-  `CurveChart.Remarking`,
-  `CurveChart.IsGluingChart` (remarkings and gluing coordinates),
+  `CurveChart.Remarking`, `CurveChart.BranchCoordinates`,
+  `CurveChart.Regluing` with `Regluing.base_center` and
+  `Regluing.toUnfolding`, `CurveChart.regluingOfIsEmpty`,
+  `CurveChart.IsGluingChart` (remarkings, gluing coordinates and
+  regluings),
   `CurveChart.IsGluingChart.hasUnfoldings`
   and `isGluingChart_threePointedSphereChart` (decision 15), in the
   namespace `SymplecticGeometry`.
@@ -626,6 +762,14 @@ except `GluingChart.lean`.
   `genusZeroChart_fibreIso_perm : ((genusZeroChart r).fibreIso γ b).perm =
   genusZeroChartPermEquiv r γ`; and `surjective_classify_genusZeroChart`
   (decision 14).
+- `Geometry/Symplectic/StableMap/GenusZeroChart/Regluing.lean`:
+  `genusZeroRegluing`, a regluing of `genusZeroChart r` at every point of
+  its base for every choice of Möbius coordinates, read from
+  `reglueBase` and `reglueMove` through `genusZeroRemarkPair`, as
+  `GenusZeroChart/Remarking.lean` reads the remarking; and, in
+  `Geometry/Manifold/Instances/OnePoint/`, unless the library or Tau Ceti
+  has it by then, that a holomorphic bijection of `OnePoint ℂ` is the
+  action of an element of `PGL(2, ℂ)`, which gives the matrices `Z e`.
 - `Geometry/Symplectic/StableMap/GenusZeroChart/Gluing.lean`:
   `isGluingChart_genusZeroChart` (decision 16), and with
   `IsGluingChart.hasUnfoldings`, `hasUnfoldings_genusZeroChart`.
@@ -650,6 +794,9 @@ In this order, as sub-issues of #22569. Sizes are estimates.
 | 16 | The chart `genusZeroChart r` and its covering clause | `StableMap/GenusZeroChart/Basic.lean` | 13, 14 | 450 |
 | 17 | Remarking the universal curve | `Smooth/Remark.lean` | 12 | 400 |
 | 18 | The gluing condition for `genusZeroChart r` | `StableMap/GenusZeroChart/Gluing.lean` | 13, 15, 16, 17 | 350 |
+| 19 | #28415: the regluing of a chart, `CurveChart.Regluing` | `StableMap/GluingChart.lean` | — | 400 |
+| 20 | #28416: regluing the universal curve in cross ratios (may be split, `Smooth/Plumbing/Branch.lean` first) | `Smooth/Plumbing/Branch.lean`, `Smooth/Reglue.lean` | 17 | 700 |
+| 21 | #28417: the regluing clause of `IsGluingChart` and its proof for `genusZeroChart r` (may be split, the Möbius coordinates first) | `StableMap/GluingChart.lean`, `GenusZeroChart/Regluing.lean`, `GenusZeroChart/Gluing.lean` | 19, 20 | 500 |
 
 Issues 9, 14 and 15 can start at once. Two issues of *Hamiltonian Floer
 cohomology* use `CurveChart.IsGluingChart`, so they wait for issue 15:
@@ -657,8 +804,11 @@ cohomology* use `CurveChart.IsGluingChart`, so they wait for issue 15:
 (`Cohomology/Atlas.lean`, row 9). Row 23 of that table,
 `Floer.genusZeroCharts` and
 `Floer.genusZeroChartHypothesis_genusZeroCharts` in
-`Cohomology/Atlas.lean` (Decision 11 there), waits for issues 16 and 18
-and for #17498. The open issues that state the four Floer milestones in
+`Cohomology/Atlas.lean` (Decision 11 there), waits for issues 16, 18
+and 21 and for #17498. Rows 19 to 21 are the parts of #28410; the
+building issue of `Gluing/ChartPoint.lean` of *Hamiltonian Floer
+cohomology* uses the regluing clause, so it waits for row 21. The open
+issues that state the four Floer milestones in
 their final form wait for row 23: #17504 (`Cohomology/Basic.lean`),
 #17517 (`SmallHamiltonian.lean`), #17523 (`Calculation.lean`) and
 #17527 (`Floer/Arnold.lean`). No other building issue of *Hamiltonian
