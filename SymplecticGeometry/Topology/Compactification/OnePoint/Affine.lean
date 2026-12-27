@@ -21,10 +21,10 @@ this rescales the Riemann sphere `OnePoint ℂ` so that the closed unit disc goe
 disc of centre `z` and radius `|r|`.
 
 For `r > 0` and a proper space `E`, both are homotopic to the identity relative to `{∞}`
-(`SymplecticGeometry.homotopic_onePointAffineHomeomorph`,
-`SymplecticGeometry.homotopic_onePointAffineHomeomorph_symm`), through the affine maps
+(`SymplecticGeometry.homotopicRel_onePointAffineHomeomorph`,
+`SymplecticGeometry.homotopicRel_onePointAffineHomeomorph_symm`), through the affine maps
 `y ↦ t • z + ((1 - t) + t * r) • y`, whose extensions by `∞ ↦ ∞` form a homotopy since the family
-is proper (`OnePoint.homotopic_of_isProperMap`): it is the projection `Prod.snd` after a shear
+is proper (`OnePoint.homotopicRel_of_isProperMap`): it is the projection `Prod.snd` after a shear
 homeomorphism of `I × E` (Tau Ceti's `Homeomorph.prodShear`). The sign of `r` matters: on
 `OnePoint ℝ`, a circle, `y ↦ -y` is a reflection.
 -/
@@ -65,7 +65,7 @@ theorem onePointAffineHomeomorph_symm_infty : (onePointAffineHomeomorph z hr).sy
 
 /-- The affine homeomorphism `y ↦ z + r • y` of `OnePoint E`, for `r > 0`, is homotopic to the
 identity relative to `{∞}`. -/
-theorem homotopic_onePointAffineHomeomorph [ProperSpace E] (hr : 0 < r) :
+theorem homotopicRel_onePointAffineHomeomorph [ProperSpace E] (hr : 0 < r) :
     (onePointAffineHomeomorph z hr.ne').toContinuousMap.HomotopicRel (ContinuousMap.id _) {∞} := by
   -- The family `(t, y) ↦ t • z + ((1 - t) + t * r) • y` is `Prod.snd` after a shear
   -- homeomorphism of `I × E`, since the scale `(1 - t) + t * r` never vanishes; so it is proper.
@@ -80,7 +80,7 @@ theorem homotopic_onePointAffineHomeomorph [ProperSpace E] (hr : 0 < r) :
           simp only [e, Equiv.symm_trans, Equiv.addLeft_symm, Equiv.trans_apply,
             Equiv.coe_addLeft, Equiv.smulRight_symm_apply]
           fun_prop (disch := exact fun p ↦ hs p.1))).isProperMap
-  refine (OnePoint.homotopic_of_isProperMap hF ?_ ?_).symm
+  refine (OnePoint.homotopicRel_of_isProperMap hF ?_ ?_).symm
   · funext y
     induction y using OnePoint.rec <;> simp
   · funext y
@@ -88,10 +88,10 @@ theorem homotopic_onePointAffineHomeomorph [ProperSpace E] (hr : 0 < r) :
 
 /-- The inverse `y ↦ r⁻¹ • (y - z)` of the affine homeomorphism of `OnePoint E`, for `r > 0`, is
 homotopic to the identity relative to `{∞}`. -/
-theorem homotopic_onePointAffineHomeomorph_symm [ProperSpace E] (hr : 0 < r) :
+theorem homotopicRel_onePointAffineHomeomorph_symm [ProperSpace E] (hr : 0 < r) :
     (onePointAffineHomeomorph z hr.ne').symm.toContinuousMap.HomotopicRel
       (ContinuousMap.id _) {∞} := by
-  have h := (homotopic_onePointAffineHomeomorph z hr).comp_continuousMap
+  have h := (homotopicRel_onePointAffineHomeomorph z hr).comp_continuousMap
     (onePointAffineHomeomorph z hr.ne').symm.toContinuousMap
   rw [Homeomorph.symm_comp_toContinuousMap, ContinuousMap.comp_id] at h
   exact h.symm

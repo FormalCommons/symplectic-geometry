@@ -13,7 +13,7 @@ public import TauCeti.Topology.Compactification.OnePoint.Collapse
 
 A homotopy `F : I × X → Y` that is a proper map extends, by sending `∞` to `∞` at every time, to
 a homotopy relative to `{∞}` between the extensions `OnePoint.map (F (0, ·))` and
-`OnePoint.map (F (1, ·))` of its ends (`OnePoint.homotopic_of_isProperMap`). For instance, a
+`OnePoint.map (F (1, ·))` of its ends (`OnePoint.homotopicRel_of_isProperMap`). For instance, a
 homotopy of self-maps of a proper metric space that stays at bounded distance from the identity
 is proper, by Tau Ceti's `IsProperMap.of_dist_le`.
 
@@ -25,7 +25,7 @@ of `OnePoint X` along the inclusion `X → OnePoint X` and a map `g : X → Y` i
 ## Main results
 
 * `TauCeti.onePointCollapse_coe`: the collapse along the inclusion is the extension by `∞ ↦ ∞`.
-* `OnePoint.homotopic_of_isProperMap`: a proper homotopy extends to the one-point
+* `OnePoint.homotopicRel_of_isProperMap`: a proper homotopy extends to the one-point
   compactifications, as a homotopy relative to `{∞}`.
 -/
 
@@ -51,7 +51,7 @@ variable [TopologicalSpace X] [TopologicalSpace Y]
 /-- A homotopy `F : I × X → Y` that is a proper map gives a homotopy between the extensions of
 its ends to the one-point compactifications, by `∞ ↦ ∞`: if `f` and `g` are `OnePoint.map` of
 `F (0, ·)` and of `F (1, ·)`, they are homotopic relative to `{∞}`. -/
-theorem homotopic_of_isProperMap [T2Space (OnePoint X)] {f g : C(OnePoint X, OnePoint Y)}
+theorem homotopicRel_of_isProperMap [T2Space (OnePoint X)] {f g : C(OnePoint X, OnePoint Y)}
     {F : I × X → Y} (hF : IsProperMap F) (hf : ⇑f = OnePoint.map fun x ↦ F (0, x))
     (hg : ⇑g = OnePoint.map fun x ↦ F (1, x)) : f.HomotopicRel g {∞} := by
   have he : IsOpenEmbedding fun q : I × X ↦ (q.1, (q.2 : OnePoint X)) :=

@@ -30,9 +30,9 @@ homothety, and maps the complement of `closedBall z b` outside `closedBall z r`.
 distance at most `r + b` from the identity, so on a proper space it is a proper map and extends,
 by fixing `∞`, to a continuous self-map `SymplecticGeometry.onePointAnnulusCollapse` of
 `OnePoint E`. The straight-line homotopy to the identity also stays at bounded distance from the
-identity, so it extends as well (`OnePoint.homotopic_of_isProperMap`), and the extension is
+identity, so it extends as well (`OnePoint.homotopicRel_of_isProperMap`), and the extension is
 homotopic to the identity relative to `{∞}`
-(`SymplecticGeometry.homotopic_onePointAnnulusCollapse`).
+(`SymplecticGeometry.homotopicRel_onePointAnnulusCollapse`).
 
 For `E = ℂ`, this map of the Riemann sphere `OnePoint ℂ` turns a map that is constant on the
 circle `sphere z r` into a homotopic one that is constant on a whole closed annulus around it.
@@ -260,7 +260,7 @@ theorem onePointAnnulusCollapse_infty : onePointAnnulusCollapse z ha hr hb ∞ =
 
 /-- The collapse of an annulus onto a circle in `OnePoint E` is homotopic to the identity,
 relative to `{∞}`, through the straight-line homotopy on `E`. -/
-theorem homotopic_onePointAnnulusCollapse :
+theorem homotopicRel_onePointAnnulusCollapse :
     (onePointAnnulusCollapse z ha hr hb).HomotopicRel (ContinuousMap.id _) {∞} := by
   set F : I × E → E := fun p ↦ p.2 + (p.1 : ℝ) • (annulusCollapseMap z a r b p.2 - p.2) with hFdef
   have hFc : Continuous F := by
@@ -272,7 +272,7 @@ theorem homotopic_onePointAnnulusCollapse :
         Real.norm_of_nonneg p.1.property.1, ← dist_eq_norm]
       exact (mul_le_of_le_one_left dist_nonneg p.1.property.2).trans
         (dist_annulusCollapseMap_le z ha hr hb p.2)
-  refine (OnePoint.homotopic_of_isProperMap hF ?_ ?_).symm
+  refine (OnePoint.homotopicRel_of_isProperMap hF ?_ ?_).symm
   · funext y
     induction y using OnePoint.rec <;> simp [hFdef]
   · simp [hFdef, coe_onePointAnnulusCollapse]
