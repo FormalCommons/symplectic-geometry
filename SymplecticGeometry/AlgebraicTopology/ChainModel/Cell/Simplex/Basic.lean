@@ -350,6 +350,13 @@ example (V : (stdSimplex ι).Idx)
     (Iso.faceOrderIso (stdSimplexFaceIso V) e he σ).val = σ.val.map e.toEmbedding := by
   simp
 
+/-- A nonempty set `V` of vertices of the standard simplex on `ι`, seen as a finite type, has
+`V.card - 1 + 1` elements, the number of vertices of the standard simplex of dimension
+`V.card - 1`. -/
+theorem stdSimplex_idx_card_eq (V : (stdSimplex ι).Idx) :
+    Fintype.card V.val = V.val.card - 1 + 1 := by
+  rw [Fintype.card_coe, Nat.sub_one_add_one V.property.card_ne_zero]
+
 end StdSimplex
 
 variable {n : ℕ}

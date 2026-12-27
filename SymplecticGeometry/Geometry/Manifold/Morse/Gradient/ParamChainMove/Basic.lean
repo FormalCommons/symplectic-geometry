@@ -347,7 +347,8 @@ private theorem HasChainExitGraphs.exists_update_negGradientFlow_eq_of_nonneg_au
     (neg_nonpos.2 ht) (by rw [Function.update_self, hexp]; exact (hτ _ trivial).2) hv (v'' := v)
     (by
       rw [hE.read_exit _ hτ'' y hy v'' hv'', hm τ hτ _ (Ioc_subset_Icc_self hbt) y hy,
-        Function.update_self, hexp, ← hΦeq, ← D.readsFlow_def.1 hΦ k _ _ ht hseg,
+        Function.update_self, hexp, ← hΦeq,
+        ← (D.readsFlow_def.1 hΦ k).negGradientFlow_read_eq ht hseg,
         Flow.map_neg_apply_map])
   rw [Function.update_self, hexp, Function.update_idem, Function.update_eq_self] at key
   rw [← key, Chains.flowMove_flowMove, ← Pi.single_add, neg_add_cancel, Pi.single_zero,
@@ -593,7 +594,7 @@ theorem IsIndependentOfExitAtBrokenLast.exists_update_negGradientFlow_eq_of_nonn
   have hΦeq : D.Φ k t (0, v) = (0, (D.Φ k t (0, v)).2) := Prod.ext hfst rfl
   refine ⟨_, (hseg t ⟨ht, le_rfl⟩).2, hΦeq,
     hind.update_negGradientFlow_eq_of_read_eq hE hP hτ hb hy hv (hseg t ⟨ht, le_rfl⟩).2 ?_⟩
-  rw [D.readsFlow_def.1 hΦ k t _ ht hseg, ← hΦeq]
+  rw [(D.readsFlow_def.1 hΦ k).negGradientFlow_read_eq (t := t) ht hseg, ← hΦeq]
 
 variable {D} in
 /-- **Moving the last exit of a chain of a parametrization back along its orbit, when the last
