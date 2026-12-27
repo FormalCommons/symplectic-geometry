@@ -16,6 +16,7 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PairCellularChain
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.Algebra.Homology.ShortComplex.HomologicalComplex
+import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Topology.CWComplex.Subcomplex
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.AlternatingIncidence
 import TauCeti.AlgebraicTopology.Singular.ReducedRelative
@@ -596,8 +597,8 @@ private theorem affineCellularClass_modelCell' :
   -- An `n`-cell of the standard `n`-simplex has all `n + 1` vertices.
   have : Subsingleton (RealizationCell (⊤ : AbstractSimplicialComplex (ULift.{u} (Fin (n + 1))))
       n) := ⟨fun d e ↦ Subtype.ext <| Subtype.ext <|
-        (Finset.eq_univ_of_card _ (d.property.trans (by simp))).trans
-          (Finset.eq_univ_of_card _ (e.property.trans (by simp))).symm⟩
+        (Finset.eq_univ_of_card_ulift_fin d.property).trans
+          (Finset.eq_univ_of_card_ulift_fin e.property).symm⟩
   have := (realizationCellEquiv (⊤ : AbstractSimplicialComplex (ULift.{u} (Fin (n + 1)))) n)
     |>.subsingleton
   refine (cellularChainBasis _ R n).ext_elem fun i ↦ ?_
