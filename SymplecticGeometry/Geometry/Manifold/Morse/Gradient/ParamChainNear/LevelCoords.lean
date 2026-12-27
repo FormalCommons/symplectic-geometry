@@ -8,11 +8,15 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryData
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Through
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.CornerCoords
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelGraph
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.Geometry.Manifold.TangentCone.LocalHomeomorph
+import SymplecticGeometry.Topology.Constructions.Pi
 
 /-!
 # The gluing through several boxes: the level coordinates read on the chart levels
@@ -71,6 +75,17 @@ is a homeomorphism of the cube onto a neighbourhood of the record of `e q₀`
 broken trajectory passes through every critical point of the chain, so the box parameters of `q`
 vanish, and its point on the level `b s` is `p s`.
 
+With maps `φ s : E → ℝ^(d s)` whose derivatives at the chart points are injective on the tangent
+spaces of the strata, of dimension `d s`, the joint record at zero box parameters is then open at
+`w₀`: it sends the points `(0, w)` of the cube with `w` in a neighbourhood of `w₀` onto a
+neighbourhood of the joint record of `q₀`
+(`BoxChainData.IsBrokenEndChainsChart.image_jointLevelCoords_zero_mem_nhds`). Each stratum is
+flattened by the slice chart of
+`SymplecticGeometry.IsMorseSmaleGradient.exists_isSliceChart_unstableSet_inter_stableSet_level`,
+so `φ s` read in the extended chart at `z s` is a local homeomorphism of it near `z s`
+(`TauCeti.IsSliceChart.image_mem_nhds_of_mem_nhdsWithin`), and the product of these finitely many
+maps is open within the product of the strata (`nhds_piMap_le_map_nhdsWithin_univ_pi`).
+
 ## Main results
 
 * `BoxChainData.IsBrokenEndChainsChart.exists_injOn_jointLevelCoords`: the joint record of the
@@ -81,6 +96,9 @@ vanish, and its point on the level `b s` is `p s`.
 * `BoxChainData.IsBrokenEndChainsChart.chainLevelPoints_sumElim_inr_image_mem_nhdsWithin`: the
   points on the chart levels of the chains at zero box parameters near `w₀` cover a
   neighbourhood of `z` in the product of the strata.
+* `BoxChainData.IsBrokenEndChainsChart.image_jointLevelCoords_zero_mem_nhds`: the joint record
+  of the chains at zero box parameters near `w₀` covers a neighbourhood of the joint record of
+  `q₀`.
 
 ## References
 
@@ -562,6 +580,153 @@ theorem IsBrokenEndChainsChart.chainLevelPoints_sumElim_inr_image_mem_nhdsWithin
     rw [hcj j] at h
     exact (he.param_eq_zero_iff_brokenTrajectoryLevelPoint_chainLevelPoints_eq ht hΦ hxs hye hb
       q j).2 h
+
+/-- **The joint record at zero box parameters is open at `w₀`.** Let the hypotheses of
+`BoxChainData.IsBrokenEndChainsChart.chainLevelPoints_sumElim_inr_image_mem_nhdsWithin` hold, with
+`xs' = cond bs (D.c 1) xs`, `ye' = cond be (D.c (n + 1)) ye`, the critical points
+`c : Fin (k + 2) → M` and the chart levels `b : Fin (k + 1) → ℝ`, and let `z l` be the point of
+`e q₀` on the level `b l`. Let the negative gradient of `f` be Morse–Smale, and let `xs` (when
+`bs = false`) and `ye` (when `be = false`) be nondegenerate critical points, so that every `c i`
+is one. Write `Σ_l = Wᵘ(c l) ∩ Wˢ(c (l + 1)) ∩ f ⁻¹' {b l}` for the
+stratum of the level `b l`. For each `l`, let `φ l : E → ℝ^(d l)` be `C¹` at the chart point
+`extChartAt 𝓘(ℝ, E) (z l) (z l)`, with derivative there injective on the tangent space of `Σ_l` at
+`z l` (the span of `TauCeti.mtangentConeAt`), and `d l + ind (c (l + 1)) + 1 = ind (c l)`, so that
+`d l` is the dimension of that tangent space.
+
+Then for every neighbourhood `U` of the component `w₀ ∈ S × K` of `q₀`, the joint records
+`(φ l (extChartAt 𝓘(ℝ, E) (z l) (R_l q)))_l`, where `R_l q` is the point of `e q` on the level
+`b l`, over the points `q = (0, w)` of the cube with `w ∈ U`, form a neighbourhood of the joint
+record `(φ l (extChartAt 𝓘(ℝ, E) (z l) (z l)))_l` of `q₀`. -/
+theorem IsBrokenEndChainsChart.image_jointLevelCoords_zero_mem_nhds
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    (hec : Continuous e) (hes : Function.Surjective e) (ha : 0 < a) (hSc : IsCompact S)
+    (hKc : IsCompact K)
+    (huniq : ∀ q q' (t : ℕ → ℝ), (bs = true → t 0 = 0) → (be = true → t (n + 1) = 0) →
+      (e q' : Chains M (n + 1)) =
+        (negGradientFlow g hf (t 0) (e q : Chains M (n + 1)).1,
+          ((e q : Chains M (n + 1)).flowMove (negGradientFlow g hf) t).2) → q' = q)
+    (hxs : bs = false → f (D.c 1) < f xs) (hye : be = false → f ye < f (D.c (n + 1)))
+    {ι : Type*} {lv : ι → ℝ} {y₀ : (D.B 0).stable} {s : Y} {v₀ : (D.B n).unstable}
+    (hb : ht.IsBrokenChainRecord y₀ s v₀ lv (cond bs (D.c 1) xs) (cond be (D.c (n + 1)) ye))
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (he₀ : ((P (0, s, v₀)).2.2 0).1 = (D.B 0).read (y₀, 0)) (hΓ : Γ 0 = D.baseDisc)
+    (hy₀ : y₀ ∈ S₀) (hS₀y₀ : bs = true → S₀ = {y₀}) (hS₀r : S₀ ⊆ Metric.closedBall 0 (D.r 0))
+    {H₀ : Submodule ℝ (D.B 0).stable}
+    (hH₀ : bs = false →
+      deriv (fun t ↦ (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0 ≠ 0 ∧
+      IsCompl (ℝ ∙ deriv (fun t ↦
+        (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀)
+    (hS₀ : bs = false → S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀)
+    (hΦ : D.ReadsFlow) (hρ₀ : 0 < D.ρ₀ 0) (hρ₀r : D.ρ₀ 0 ≤ D.r 0)
+    (hnd : ∀ j ≤ n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1)))
+    (hSt : ∀ j ≤ n, (D.B j).StableSetOnFactor (r j))
+    (hUn : ∀ j ≤ n, (D.B j).UnstableSetOnFactor (r j))
+    (hv₀ : be = true → v₀ = 0) (hK0 : be = true → K = {0})
+    (hK : be = false → ∃ (ρ : ℝ) (H : Submodule ℝ (LinearMap.ker ((D.B n).P : E →ₗ[ℝ] E))),
+      (∀ v ∈ Metric.closedBall (0 : E) ρ, (D.B n).q.symm v ∈
+        Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) → (D.B n).P v = 0) ∧
+      ‖v₀‖ < r n ∧ ‖((D.B n).unstableEquivKer v₀ : E)‖ < ρ ∧ v₀ ≠ 0 ∧
+      IsCompl (ℝ ∙ deriv (fun t ↦ (D.B n).unstableEquivKer
+        ((D.B n).readUnstable (negGradientFlow g hf t ((D.B n).read (0, v₀))) - v₀)) 0) H ∧
+      ∃ ε > 0, K = {v | (D.B n).unstableEquivKer (v - v₀) ∈ H} ∩ Metric.closedBall v₀ ε)
+    {b : Fin (k + 1) → ℝ}
+    (hbI : ∀ l, b l ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
+    (hbc : ∀ l, ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ b l)
+    {c : Fin (k + 2) → M} (hc₀ : c 0 = cond bs (D.c 1) xs)
+    (hcl : c (Fin.last (k + 1)) = cond be (D.c (n + 1)) ye)
+    (hcj : ∀ j : Fin k, c j.succ.castSucc = D.c (bs.toNat + (j : ℕ) + 1))
+    (hbs : ∀ l, b l ∈ Ioo (f (c l.succ)) (f (c l.castSucc)))
+    {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
+    (hq₀ : D.chainLevelPoints (e q₀ : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+      (f (cond bs (D.c 1) xs)) = D.chainLevelPoints (P (0, s, v₀)) lv
+        (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
+    {z : Fin (k + 1) → M}
+    (hz : ∀ l, z l = D.chainLevelPoints (e q₀ : Chains M (n + 1)) (Sum.elim lv b)
+      (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⟨.inr l, hbI l⟩)
+    (hms : IsMorseSmaleGradient g f)
+    (hxsnd : bs = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f xs)
+    (hyend : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f ye)
+    {d : Fin (k + 1) → ℕ} {φ : ∀ l, E → EuclideanSpace ℝ (Fin (d l))}
+    (hφ : ∀ l, ContDiffAt ℝ 1 (φ l) (extChartAt 𝓘(ℝ, E) (z l) (z l)))
+    (hker : ∀ l, (fderiv ℝ (φ l) (extChartAt 𝓘(ℝ, E) (z l) (z l))).ker ⊓
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet (c l.castSucc) ∩
+          (negGradientFlow g hf).stableSet (c l.succ) ∩ f ⁻¹' {b l}) (z l)) = ⊥)
+    (hd : ∀ l, d l + manifoldMorseIndex 𝓘(ℝ, E) f (c l.succ) + 1 =
+      manifoldMorseIndex 𝓘(ℝ, E) f (c l.castSucc))
+    {U : Set (Y × (D.B n).unstable)} (hU : U ∈ 𝓝 (q₀ : (Fin k → ℝ) × Y × (D.B n).unstable).2) :
+    (fun q l ↦ φ l (extChartAt 𝓘(ℝ, E) (z l)
+        (D.chainLevelPoints (e q : Chains M (n + 1)) (Sum.elim lv b)
+          (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) ⟨.inr l, hbI l⟩))) ''
+        {q | (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 = 0 ∧
+          (q : (Fin k → ℝ) × Y × (D.B n).unstable).2 ∈ U} ∈
+      𝓝 fun l ↦ φ l (extChartAt 𝓘(ℝ, E) (z l) (z l)) := by
+  -- Every `c i` is nondegenerate: the ends by `hxsnd` and `hyend`, the others by `hnd`.
+  have hcnd (i : Fin (k + 2)) : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (c i) := by
+    by_cases hi₀ : i = 0 ∧ bs = false
+    · obtain ⟨rfl, hbs⟩ := hi₀
+      rw [hc₀, hbs]
+      exact hxsnd hbs
+    by_cases hil : i = Fin.last (k + 1) ∧ be = false
+    · obtain ⟨rfl, hbe⟩ := hil
+      rw [hcl, hbe]
+      exact hyend hbe
+    rw [eq_c_of_ne_zero_of_ne_last hk hc₀ hcl hcj i
+      (or_iff_not_imp_right.2 fun h h0 ↦ hi₀ ⟨h0, Bool.eq_false_iff.2 h⟩)
+      (or_iff_not_imp_right.2 fun h hl ↦ hil ⟨hl, Bool.eq_false_iff.2 h⟩)]
+    have h0 : bs.toNat = 0 → (i : ℕ) ≠ 0 := fun hb h ↦ hi₀ ⟨Fin.ext h, by simpa using hb⟩
+    have hl : be.toNat = 0 → (i : ℕ) ≠ k + 1 := fun hb h ↦
+      hil ⟨Fin.ext (by simp [h]), by simpa using hb⟩
+    have := i.isLt
+    have := be.toNat_le
+    obtain ⟨j, hj⟩ : ∃ j, bs.toNat + (i : ℕ) = j + 1 := ⟨bs.toNat + i - 1, by omega⟩
+    rw [hj]
+    exact hnd j (by omega)
+  have hzS (l : Fin (k + 1)) : z l ∈ (negGradientFlow g hf).unstableSet (c l.castSucc) ∩
+      (negGradientFlow g hf).stableSet (c l.succ) ∩ f ⁻¹' {b l} :=
+    hz l ▸ he.chainLevelPoints_sumElim_inr_mem_unstableSet_inter_stableSet ht hΦ hb hbI hbc hc₀
+      hcl hcj hbs hq₀ l
+  -- Each `φ l` read in the extended chart at `z l` is open at `z l` within the stratum: a slice
+  -- chart flattens the stratum onto a subspace of dimension `d l`.
+  have hloc (l : Fin (k + 1)) (V : Set M)
+      (hV : V ∈ 𝓝[(negGradientFlow g hf).unstableSet (c l.castSucc) ∩
+        (negGradientFlow g hf).stableSet (c l.succ) ∩ f ⁻¹' {b l}] z l) :
+      (fun x ↦ φ l (extChartAt 𝓘(ℝ, E) (z l) x)) '' V ∈
+        𝓝 (φ l (extChartAt 𝓘(ℝ, E) (z l) (z l))) := by
+    have hne : c l.castSucc ≠ c l.succ := fun hcc ↦ by
+      have := hbs l
+      rw [hcc] at this
+      exact lt_irrefl _ (this.1.trans this.2)
+    obtain ⟨p, hzp, hp, hsl⟩ := hms.exists_isSliceChart_unstableSet_inter_stableSet_level hf
+      (hcnd _) (hcnd _) hne (hzS l).1 (hzS l).2
+    have hlevel : {x | f x = b l} = f ⁻¹' {b l} := by
+      ext
+      simp
+    rw [hlevel] at hsl
+    have hdim := hms.finrank_inf_ker_add_manifoldMorseIndex_add_one hf (hcnd _) (hcnd _) hne
+      (hzS l).1
+    have hfin := hsl.finrank_span_mtangentConeAt (by simp) hp
+      (Submodule.isClosed_of_finiteDimensional _) hzp (hzS l)
+    refine hsl.image_mem_nhds_of_mem_nhdsWithin (by simp) hp hzp (hzS l)
+      ((hφ l).hasStrictFDerivAt_fderiv one_ne_zero)
+      (LinearMap.injOn_of_disjoint_ker subset_rfl (disjoint_iff.2 (by rw [inf_comm]; exact hker l)))
+      ?_ hV
+    rw [hfin, finrank_euclideanSpace_fin]
+    have := hd l
+    omega
+  have hN := he.chainLevelPoints_sumElim_inr_image_mem_nhdsWithin ht hec hes ha hSc hKc huniq hxs
+    hye hb hisol he₀ hΓ hy₀ hS₀y₀ hS₀r hH₀ hS₀ hΦ hρ₀ hρ₀r hnd hSt hUn hv₀ hK0 hK hbI hbc hc₀ hcl
+    hcj hbs hq₀ hU
+  rw [← funext hz] at hN
+  have himg := nhds_piMap_le_map_nhdsWithin_univ_pi
+    (Y := fun l ↦ EuclideanSpace ℝ (Fin (d l)))
+    (G := fun l x ↦ φ l (extChartAt 𝓘(ℝ, E) (z l) x))
+    (fun l V hV ↦ mem_of_superset (hloc l _ hV) (image_preimage_subset _ _)) (image_mem_map hN)
+  rwa [image_image] at himg
 
 end BoxChainData
 

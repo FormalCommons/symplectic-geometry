@@ -174,6 +174,14 @@ theorem pinchHomotopy_apply (q : I × Y) :
   rw [← ContinuousMap.Homotopy.coe_toContinuousMap, pinchHomotopy, pinch_apply]
   simp
 
+/-- Where `φ` vanishes, the homotopy from `w` to the pinched map stays at `w y` for all time. -/
+theorem pinchHomotopy_apply_of_eq_zero (t : I) {y : Y} (hy : φ y = 0) :
+    h.pinchHomotopy w c φ hK hφ hw (t, y) = w y := by
+  rw [pinchHomotopy_apply, hy, mul_zero]
+  split_ifs with hyK
+  · exact h.apply_zero _ (hw y hyK)
+  · rfl
+
 /-- The pinched map is homotopic to `w`. -/
 theorem pinch_homotopic : (h.pinch w c φ hK hφ hw).Homotopic w :=
   ⟨(h.pinchHomotopy w c φ hK hφ hw).symm⟩
