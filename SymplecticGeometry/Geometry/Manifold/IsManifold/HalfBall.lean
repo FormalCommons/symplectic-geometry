@@ -9,10 +9,10 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 public import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import Mathlib.Topology.MetricSpace.ProperSpace.Lemmas
-import SymplecticGeometry.Topology.Homeomorph.Prod
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 import SymplecticGeometry.Topology.Algebra.Module.HalfSpace
 import TauCeti.Geometry.Manifold.Boundary.Charts
+import TauCeti.Topology.Homeomorph.Prod
 import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
 
 /-!
@@ -237,8 +237,8 @@ theorem coe_halfBallKerChart_symm_apply {z : LinearMap.ker (f : E →ₗ[ℝ] �
     rw [halfBallUnitProd_target, inter_eq_left.2 hcφ]
     simpa using hz'
   rw [halfBallKerChart, transHomeomorph_symm_apply, Function.comp_apply,
-    coe_kerChart_symm_apply _ _ _ hv hzt, halfBallUnitProd_symm_apply,
-    Homeomorph.uniqueProd_symm_apply, Prod.map_snd]
+    coe_kerChart_symm_apply _ _ _ hv hzt, halfBallUnitProd_symm_apply, Prod.map_snd,
+    Homeomorph.uniqueProd_symm_apply_snd, Homeomorph.prodUnique_symm_apply_fst]
 
 include hcφ in
 /-- In `φ.halfBallKerChart`, the trace on `N` of the preimage under `φ` of a closed ball about
