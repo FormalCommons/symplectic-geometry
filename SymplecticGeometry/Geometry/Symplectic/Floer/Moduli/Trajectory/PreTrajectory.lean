@@ -389,9 +389,9 @@ theorem eventually_J_curve_eq_atBot (i : Fin (x.domain.length + 1)) :
 
 It is exposed so that `x.cylinderMap i z` and `x.u (x.domain.cylinderPoint i z)` are
 definitionally equal in every file: the frames along a cylinder are stated over the former, and
-the vector fields along it that the frames read are stated over the latter. Statements about the
-map of a cylinder use `x.cylinderMap i`; only the fields of the structure, which come before this
-definition, are written with the unfolded map, and they are used for `x.cylinderMap i` directly. -/
+the vector fields along it that the frames read are stated over the latter. The map of a cylinder
+itself is written `x.cylinderMap i`; the structure's fields, which come before this definition,
+are the one exception, and they apply to `x.cylinderMap i` as they stand. -/
 @[expose]
 def cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) : M :=
   x.u (x.domain.cylinderPoint i z)
