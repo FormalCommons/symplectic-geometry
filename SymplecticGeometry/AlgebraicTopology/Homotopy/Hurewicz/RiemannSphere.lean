@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.Spherical
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.FundamentalClass
+import SymplecticGeometry.AlgebraicTopology.Singular.EqOnCover
 
 /-!
 # The spherical class of a map from the Riemann sphere
@@ -46,13 +47,19 @@ sign enters only where a sphere is glued to another surface:
 * `SymplecticGeometry.sphericalClass_const`: a constant map has class `0`.
 * `SymplecticGeometry.sphericalClass_comp`: naturality under continuous maps `X → Y`.
 * `SymplecticGeometry.sphericalClass_eq_of_homotopic`: freely homotopic maps have the same class.
+* `SymplecticGeometry.sphericalClass_comp_of_homotopic_id`: precomposing with a self-map of the
+  sphere that is homotopic to the identity leaves the class unchanged.
+* `SymplecticGeometry.sphericalClass_add_eq_of_eqOn_swap`: if maps `f₁ f₂ g₁ g₂` satisfy
+  `f₁ = g₁`, `f₂ = g₂` on an open set `U` and `f₁ = g₂`, `f₂ = g₁` on an open set `V`, with
+  `U ∪ V` the whole sphere, then `[f₁] + [f₂] = [g₁] + [g₂]`.
 * `SymplecticGeometry.sphericalClass_comp_eq_degree_smul`: precomposing with a self-map of the
   sphere multiplies the class by the degree of the self-map for the complex orientation.
 
 ## References
 
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.3 (fundamental classes) and
-  Section 4.2 (the Hurewicz map).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.1 (Proposition 2.21, small chains,
+  for `sphericalClass_add_eq_of_eqOn_swap`), Section 3.3 (fundamental classes) and Section 4.2
+  (the Hurewicz map).
 -/
 
 public section
@@ -123,6 +130,38 @@ theorem sphericalClass_eq_of_homotopic {v w : C(OnePoint ℂ, X)} (h : v.Homotop
   ext1
   rw [coe_sphericalClass_eq_mapFundamentalClass, coe_sphericalClass_eq_mapFundamentalClass,
     HomologicalOrientation.mapFundamentalClass_eq_of_homotopic _ _ h]
+
+/-- Precomposing with a self-map of the Riemann sphere that is homotopic to the identity does not
+change the spherical class. -/
+theorem sphericalClass_comp_of_homotopic_id (v : C(OnePoint ℂ, X))
+    {g : C(OnePoint ℂ, OnePoint ℂ)} (hg : g.Homotopic (ContinuousMap.id _)) :
+    sphericalClass (v.comp g) = sphericalClass v := by
+  simpa using sphericalClass_eq_of_homotopic ((ContinuousMap.Homotopic.refl v).comp hg)
+
+/-- **Spherical classes of maps that agree crosswise on an open cover.** Let the Riemann sphere be
+the union of open sets `U` and `V`, and let `f₁ f₂ g₁ g₂ : C(OnePoint ℂ, X)` satisfy `f₁ = g₁`,
+`f₂ = g₂` on `U` and `f₁ = g₂`, `f₂ = g₁` on `V`. Then the spherical classes satisfy
+`[f₁] + [f₂] = [g₁] + [g₂]`. -/
+theorem sphericalClass_add_eq_of_eqOn_swap {U V : Set (OnePoint ℂ)} (hU : IsOpen U)
+    (hV : IsOpen V) (hUV : U ∪ V = Set.univ) {f₁ f₂ g₁ g₂ : C(OnePoint ℂ, X)}
+    (h₁U : Set.EqOn f₁ g₁ U) (h₂U : Set.EqOn f₂ g₂ U) (h₁V : Set.EqOn f₁ g₂ V)
+    (h₂V : Set.EqOn f₂ g₁ V) :
+    sphericalClass f₁ + sphericalClass f₂ = sphericalClass g₁ + sphericalClass g₂ := by
+  let F := (AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
+    (ModuleCat.of ℤ (ULift.{0} ℤ))
+  have H : F.map (TopCat.ofHom f₁) + F.map (TopCat.ofHom f₂) =
+      F.map (TopCat.ofHom g₁) + F.map (TopCat.ofHom g₂) := by
+    simp only [F, TauCeti.singularHomologyFunctor_obj_map]
+    exact ContinuousMap.homologyMap_add_eq_of_eqOn_swap _ hU hV hUV h₁U h₂U h₁V h₂V 2
+  ext1
+  simp only [AddSubgroup.coe_add, coe_sphericalClass_eq_mapFundamentalClass, ← map_add,
+    TauCeti.HomologicalOrientation.mapFundamentalClass_def]
+  congr 1
+  -- The fundamental class is typed in `SSet.homology`, which `LinearMap.add_apply` does not see
+  -- through, so the sum of the two maps is applied by `exact`.
+  exact congrArg (fun φ ↦ φ.hom
+    ((TauCeti.complexHomologicalOrientation (OnePoint ℂ)).fundamentalClass
+      Complex.finrank_real_complex)) H
 
 /-- **Precomposition multiplies the spherical class by the degree**: for a continuous self-map `f`
 of the Riemann sphere, the spherical class of `v ∘ f` is the degree of `f`, for the complex
