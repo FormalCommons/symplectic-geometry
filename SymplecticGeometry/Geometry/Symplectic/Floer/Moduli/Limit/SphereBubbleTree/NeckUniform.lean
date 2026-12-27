@@ -46,8 +46,10 @@ meet such a bound, since that theorem bounds the gap by any positive function of
 
 In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
-* `eventually_forall_dist_lt_root_of_chartBubbleTreeLimit`: the root neck;
-* `eventually_forall_dist_lt_of_parent_eq_some`: the neck below one level;
+* `exists_pos_forall_eventually_forall_dist_lt_sphere_root_of_chartBubbleTreeLimit`: the root
+  neck;
+* `exists_pos_forall_eventually_forall_dist_lt_sphere_of_parent_eq_some`: the neck below one
+  level;
 * `exists_pos_forall_eventually_forall_dist_lt_of_chartBubbleTreeLimit`: one threshold for the
   gap, and radii `ρ` and `C` that serve for the root neck and for the necks below all the levels
   of `T` at once;
@@ -86,11 +88,7 @@ namespace SymplecticGeometry.Floer.Trajectory
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
-  {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n} {F : Type*} [NormedAddCommGroup F]
-  [NormedSpace ℝ F]
-  {γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : ∀ ν, CylinderClass (periodicSolutionLoop (γy ν)) (periodicSolutionLoop (γx ν))}
+  {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- **The root neck of a tree of a limit in one chart has a small image.** Let `σ` be a family of
 Floer data over the simplex and `e : M → F` an injective `C¹` map. There is `δ₀ > 0` with the
@@ -103,9 +101,14 @@ mass of `z`. Then, for every `ε > 0`, every small enough `ρ > 0` and every lar
 all large `ν`, every point `y` with `dist y z ≤ ρ` whose reading at the root of `T` has norm at
 least `C` is mapped by the reading of `a ν` within `ε` of the root sphere at `∞`, measured
 through `e`. -/
-theorem eventually_forall_dist_lt_root_of_chartBubbleTreeLimit {e : M → F}
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
-    ∃ δ₀ > 0, ∀ ⦃x : ∀ ν, Trajectory σ (γx ν) (γy ν) (β ν)⦄
+theorem exists_pos_forall_eventually_forall_dist_lt_sphere_root_of_chartBubbleTreeLimit
+    (σ : JHSimplex ω n) {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
+    ∃ δ₀ > 0, ∀ ⦃γx : ℕ → periodicSolutions
+        (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1⦄
+      ⦃γy : ℕ → periodicSolutions
+        (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1⦄
+      ⦃β : ∀ ν, CylinderClass (periodicSolutionLoop (γy ν)) (periodicSolutionLoop (γx ν))⦄
+      ⦃x : ∀ ν, Trajectory σ (γx ν) (γy ν) (β ν)⦄
       ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
       ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
       (∀ ν, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
@@ -124,7 +127,7 @@ theorem eventually_forall_dist_lt_root_of_chartBubbleTreeLimit {e : M → F}
           (e (T.sphere T.root ∞)) < ε := by
   obtain ⟨δ₀, hδ₀, hroot⟩ :=
     JHSimplex.exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit σ he he_inj
-  refine ⟨δ₀, hδ₀, fun x a g hg c hc J₀ δ η v₀ ρ₀ L hη z hz T hT ε hε ↦ ?_⟩
+  refine ⟨δ₀, hδ₀, fun γx γy β x a g hg c hc J₀ δ η v₀ ρ₀ L hη z hz T hT ε hε ↦ ?_⟩
   refine Metric.eventually_nhdsGT_eventually_atTop_eventually_forall_dist_lt
     (r := fun _ y ↦ y) (s := fun ν y ↦ ‖T.levelCoord T.root ν y‖) (fun φ hφ y hy hy' ↦ ?_) hε
   -- Along `φ`, `T` is a balanced tree of the readings of the spheres of `x ∘ φ`.
@@ -151,9 +154,15 @@ at `z`, with centres `0`, scales `1` and the mass of `z`, and `i`, `j` levels wi
 reading at `j` has norm at least `C` is mapped by the reading of `a ν` within `ε` of the sphere of
 `i` at `T.w j`, measured through `e`. When the spheres of `T` are attached to each other, that is
 the sphere of `j` at `∞`. -/
-theorem eventually_forall_dist_lt_of_parent_eq_some {e : M → F}
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) (J₀ : SmoothAlmostComplexStructure I M) :
-    ∃ δ₀ > 0, ∀ ⦃x : ∀ ν, Trajectory σ (γx ν) (γy ν) (β ν)⦄
+theorem exists_pos_forall_eventually_forall_dist_lt_sphere_of_parent_eq_some
+    (σ : JHSimplex ω n) {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
+    (J₀ : SmoothAlmostComplexStructure I M) :
+    ∃ δ₀ > 0, ∀ ⦃γx : ℕ → periodicSolutions
+        (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1⦄
+      ⦃γy : ℕ → periodicSolutions
+        (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1⦄
+      ⦃β : ∀ ν, CylinderClass (periodicSolutionLoop (γy ν)) (periodicSolutionLoop (γx ν))⦄
+      ⦃x : ∀ ν, Trajectory σ (γx ν) (γy ν) (β ν)⦄
       ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
       ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
       (∀ ν, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
@@ -174,7 +183,7 @@ theorem eventually_forall_dist_lt_of_parent_eq_some {e : M → F}
   -- The bubbling points of `L` lie in the disc of radius `2`.
   obtain ⟨δ₀, hδ₀, hpar⟩ :=
     JHSimplex.exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint σ he he_inj J₀ 2
-  refine ⟨δ₀, hδ₀, fun x a g hg c hc δ η v₀ ρ₀ L hη z hz T hT i j hij ε hε ↦ ?_⟩
+  refine ⟨δ₀, hδ₀, fun γx γy β x a g hg c hc δ η v₀ ρ₀ L hη z hz T hT i j hij ε hε ↦ ?_⟩
   refine Metric.eventually_nhdsGT_eventually_atTop_eventually_forall_dist_lt
     (r := fun ν y ↦ T.levelCoord i ν y) (s := fun ν y ↦ ‖T.levelCoord j ν y‖)
     (fun φ hφ y hy hy' ↦ ?_) hε
@@ -207,9 +216,15 @@ of `a ν` maps, within `ε` measured through `e`:
   the root sphere at `∞`;
 * for all levels `i`, `j` with `T.parent j = some i`, every point whose reading at `i` lies within
   `ρ` of `T.w j` and whose reading at `j` has norm at least `C` near the sphere of `j` at `∞`. -/
-theorem exists_pos_forall_eventually_forall_dist_lt_of_chartBubbleTreeLimit {e : M → F}
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) (J₀ : SmoothAlmostComplexStructure I M) :
-    ∃ δ₀ > 0, ∀ ⦃x : ∀ ν, Trajectory σ (γx ν) (γy ν) (β ν)⦄
+theorem exists_pos_forall_eventually_forall_dist_lt_of_chartBubbleTreeLimit
+    (σ : JHSimplex ω n) {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
+    (J₀ : SmoothAlmostComplexStructure I M) :
+    ∃ δ₀ > 0, ∀ ⦃γx : ℕ → periodicSolutions
+        (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1⦄
+      ⦃γy : ℕ → periodicSolutions
+        (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1⦄
+      ⦃β : ∀ ν, CylinderClass (periodicSolutionLoop (γy ν)) (periodicSolutionLoop (γx ν))⦄
+      ⦃x : ∀ ν, Trajectory σ (γx ν) (γy ν) (β ν)⦄
       ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
       ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
       (∀ ν, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
@@ -231,11 +246,12 @@ theorem exists_pos_forall_eventually_forall_dist_lt_of_chartBubbleTreeLimit {e :
           dist (T.levelCoord i ν y) (T.w j) ≤ ρ → C ≤ ‖T.levelCoord j ν y‖ →
           dist (e ((x ν).sphereMap (a ν).property (g ν (c (equivRealProdCLM.symm y)))))
             (e (T.sphere j ∞)) < ε := by
-  obtain ⟨δ₁, hδ₁, hroot⟩ := eventually_forall_dist_lt_root_of_chartBubbleTreeLimit
-    (σ := σ) (γx := γx) (γy := γy) (β := β) he he_inj
-  obtain ⟨δ₂, hδ₂, hpar⟩ := eventually_forall_dist_lt_of_parent_eq_some
-    (σ := σ) (γx := γx) (γy := γy) (β := β) he he_inj J₀
-  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun x a g hg c hc δ η v₀ ρ₀ L hη z hz T hT hTa ε hε ↦ ?_⟩
+  obtain ⟨δ₁, hδ₁, hroot⟩ :=
+    exists_pos_forall_eventually_forall_dist_lt_sphere_root_of_chartBubbleTreeLimit σ he he_inj
+  obtain ⟨δ₂, hδ₂, hpar⟩ :=
+    exists_pos_forall_eventually_forall_dist_lt_sphere_of_parent_eq_some σ he he_inj J₀
+  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂,
+    fun γx γy β x a g hg c hc δ η v₀ ρ₀ L hη z hz T hT hTa ε hε ↦ ?_⟩
   -- The neck below each level, with the sphere of `j` at `∞` as the attaching point.
   have hchild (i j : T.ι) : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ C in atTop, ∀ᶠ ν in atTop,
       T.parent j = Option.some i → ∀ y,
@@ -268,10 +284,14 @@ measured through `e`, every point `y` with `dist y z ≤ ρ` whose reading at th
 norm at least `C` near the root sphere of `S` at `∞`, and, for all levels `i`, `j` of `S` with
 `S.parent j = some i`, every point whose reading at `i` lies within `ρ` of `S.w j` and whose
 reading at `j` has norm at least `C` near the sphere of `j` at `∞`. -/
-theorem exists_pos_forall_eventually_forall_dist_lt_of_sphereBubbleTreeLimit {e : M → F}
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
+theorem exists_pos_forall_eventually_forall_dist_lt_of_sphereBubbleTreeLimit
+    (σ : JHSimplex ω n) {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
-      ∀ ⦃x : ∀ ν, Trajectory σ (γx ν) (γy ν) (β ν)⦄
+      ∀ ⦃γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1⦄
+      ⦃γy : ℕ → periodicSolutions
+        (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1⦄
+      ⦃β : ∀ ν, CylinderClass (periodicSolutionLoop (γy ν)) (periodicSolutionLoop (γx ν))⦄
+      ⦃x : ∀ ν, Trajectory σ (γx ν) (γy ν) (β ν)⦄
       ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
       ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
       (∀ ν, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
@@ -309,8 +329,8 @@ theorem exists_pos_forall_eventually_forall_dist_lt_of_sphereBubbleTreeLimit {e 
   -- The threshold for the structure `σ.J b` at each point `b` of the simplex.
   choose δ₀ hδ₀ h using fun b : orderPolytope (Fin n) ↦
     exists_pos_forall_eventually_forall_dist_lt_of_chartBubbleTreeLimit
-      (σ := σ) (γx := γx) (γy := γy) (β := β) he he_inj (σ.J b)
-  refine ⟨δ₀, hδ₀, fun x a g hg δ η L hη ↦ ⟨fun z hz S hSb hSa ε hε ↦ ?_,
+      σ he he_inj (σ.J b)
+  refine ⟨δ₀, hδ₀, fun γx γy β x a g hg δ η L hη ↦ ⟨fun z hz S hSb hSa ε hε ↦ ?_,
     fun z hz S hSb hSa ε hε ↦ ?_⟩⟩
   · -- The affine chart is the inclusion of `ℂ`, the action of the identity.
     exact h L.b₀ hg (c := fun z ↦ (z : OnePoint ℂ)) ⟨1, fun _ ↦ (one_smul _ _).symm⟩ L.affine hη
