@@ -269,10 +269,11 @@ private theorem idxIso_inv_cellIso (i : Y.ι) (s : (Y.cell i).Idx) :
   rw [PLCell.inv_idxIso, PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.symm_refl]
   exact OrderIso.refl_apply (α := (Y.cell i).Idx) s
 
-/-- The face identification `τ.faceIso i s`, followed by the inverse of `τ.cellIso` at the face
-index, transports the orientation of the face of `τ.cell i` at `s` that the fundamental chain of
-`w` carries as the face identification of `Y` transports that of the transport of `w` along the
-inverse of `τ.cellIso i`. -/
+/-- Let `w` be an orientation of the stratum `s` of the triangulated cell `τ.cell i`, read as an
+orientation of the face at `s`. Its transport along the face identification `τ.faceIso i s`
+followed by the inverse of `τ.cellIso` is the transport along the face identification of `Y` of
+the orientation of the face of `Y.cell i` at `s` read from the transport of `w` along the inverse
+of `τ.cellIso i`. -/
 private theorem orientationEquiv_faceIso_comp_inv_cellIso (i : Y.ι) (s : (Y.cell i).Idx)
     (w : (τ.cell i).orientation s) :
     PLCell.Iso.orientationEquiv (τ.faceIso i s ≫ inv (τ.cellIso (Y.faceIdx i s)))
@@ -293,7 +294,6 @@ private theorem orientationEquiv_faceIso_comp_inv_cellIso (i : Y.ι) (s : (Y.cel
       exact (PLCell.PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation i) x.val).symm)
     _).trans ?_
   exact congrArg _ (LinearEquiv.apply_symm_apply _ _)
-
 
 /-- Transporting an orientation of `Y.cell i` along `τ.cellIso i` and back gives it again. -/
 private theorem orientationEquiv_inv_cellIso_cellIso (i : Y.ι) {s : (Y.cell i).Idx}
@@ -503,6 +503,10 @@ theorem face_cylinderGenerator_atZero_top {n : ℕ} (g : Y.Generator X n)
     (τ.cylinderGenerator hτ g).face (atZero ⊤) hs =
       (g.pushforward (triangulationCylinderι₀ τ hτ)).faceAt ⊤
         (g.pushforward (triangulationCylinderι₀ τ hτ)).dim_top :=
+  -- Both faces have the index `zero (Y.faceIdx g.idx ⊤)`, by definition. The goal is not
+  -- type-correct at the transparency of `rw`, since `x` lies in the cell of either index; hence
+  -- `erw`. Instance search does not find `IsIso` for the factors, read in the cells of the
+  -- cylinder MF-set, so the instances of `IsIso.inv_comp` are given.
   Generator.ext rfl fun x => by
     erw [eqToHom_refl, CategoryTheory.id_apply, Generator.face_map_apply,
       Generator.faceAt_map_apply, Generator.pushforward_map_apply, cylinderGenerator_map_apply,
@@ -540,7 +544,12 @@ theorem faceCoeff_cyl_atZero_top (i : Y.ι)
   refine (congrArg _ (PLCell.orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero _ _ _)).trans
     ?_
   refine (LinearEquiv.map_smul _ _ _).trans ?_
-  refine congrArg₂ (· • ·) rfl ((τ.orientationEquiv_faceIso_comp_inv_cellIso i ⊤ _).trans ?_)
+  refine congrArg₂ (· • ·) (congrArg (fun d => (-1 : ℤ) ^ (d + 1))
+    (PLCell.PLTriangulation.toPLCell_dim _ ⊤)) ((τ.orientationEquiv_faceIso_comp_inv_cellIso i ⊤
+      _).trans ?_)
+  -- The cell of `zero i` and its face identification at `⊤` are `Y.cell i` and `Y.faceIso i ⊤`
+  -- by definition (`triangulationCylinder_faceIso_zero` holds by `rfl`), and the two sides of the
+  -- goal are not type-correct otherwise; so the transport is matched up to unfolding.
   refine Eq.trans ?_
     (faceOrientationEquiv_apply (Y := triangulationCylinder τ hτ) (zero i) ⊤ z).symm
   exact congrArg _ (congrArg _ (τ.orientationEquiv_inv_cellIso_cellIso i _ z))
@@ -586,6 +595,8 @@ theorem face_cylinderGenerator_interval {n : ℕ} (g : Y.Generator X (n + 1))
     (τ.cylinderGenerator hτ g).face (interval s)
         (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell g.idx) hs) =
       τ.cylinderGenerator hτ (g.face s hs) :=
+  -- Both generators have the index `cyl (Y.faceIdx g.idx s)`, by definition; as at the end `0`,
+  -- the goal is rewritten with `erw`, and the instances of `IsIso.inv_comp` are given.
   Generator.ext rfl fun x => by
     have h := ContinuousMap.congr_fun (τ.generatorMap_face_comp_faceIso g s hs)
       (inv (τ.faceIso g.idx s) x.1)
@@ -628,6 +639,8 @@ theorem faceCoeff_cyl_interval (i : Y.ι) (s : (Y.cell i).Idx)
   refine (faceCoeff_apply (Y := triangulationCylinder τ hτ) (cyl i) _ _ hsl _).trans ?_
   refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
     (triangulationCylinder_faceIso_cyl_interval τ hτ i s) _ hR) _).trans ?_
+  -- The strata of the cell of `cyl i` are those of the cylinder on `τ.cell i` only by unfolding,
+  -- so the goal is not type-correct at the transparency of `rw`; hence `erw`.
   erw [PLCell.Iso.orientationEquiv_comp _ _ PLCell.cylinderFaceIntervalIso_idxIso_top hS,
     LinearEquiv.trans_apply, PLCell.orientationEquiv_cylinderFaceIntervalIso_incidence_cylinder,
     PLCell.Iso.orientationEquiv_cylinder_orientationCylinderInterval _ _ _ (OrderIso.map_top _),
