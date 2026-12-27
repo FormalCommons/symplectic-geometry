@@ -337,10 +337,10 @@ private theorem sphericalClass_eq_sphereCutOuter_add_sphereCutDisc_of_pos {X : T
     simpa using sphericalClass_eq_of_homotopic ((ContinuousMap.Homotopic.refl v).comp
       (homotopicRel_onePointAnnulusCollapse ..).homotopic)
   have hsU : MapsTo s ((↑) '' ball z (2 * r)) ((↑) '' closedBall z r) :=
-    (mapsTo_onePointAnnulusCollapse_image_closedBall z _ _ _ ha hab).mono_left
+    (mapsTo_onePointAnnulusCollapse_image_closedBall z _ _ _).mono_left
       (image_mono ball_subset_closedBall)
   have hsV : MapsTo s ((↑) '' closedBall z (r / 2))ᶜ ((↑) '' ball z r)ᶜ :=
-    (mapsTo_onePointAnnulusCollapse_compl_image_ball z _ _ _ ha hab).mono_left
+    (mapsTo_onePointAnnulusCollapse_compl_image_ball z _ _ _ ha).mono_left
       (compl_subset_compl.2 (image_mono ball_subset_closedBall))
   -- On `U = ball z (2 * r)`, `w ∘ s = wIn ∘ s` and `c = wOut ∘ s`; on the complement `V` of
   -- `closedBall z (r / 2)`, `w ∘ s = wOut ∘ s` and `c = wIn ∘ s`.
