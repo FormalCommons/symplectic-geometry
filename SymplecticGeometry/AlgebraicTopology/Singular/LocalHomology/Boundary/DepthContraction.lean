@@ -88,6 +88,7 @@ variable {B : Type w} (L : Set B)
 `b ∈ L`. -/
 def segments : Set (B × Ico (0 : ℝ) 1) := {q | q.1 ∈ L ∧ (q.2 : ℝ) ≤ 1 / 2}
 
+@[simp]
 lemma mem_segments_iff {q : B × Ico (0 : ℝ) 1} : q ∈ segments L ↔ q.1 ∈ L ∧ (q.2 : ℝ) ≤ 1 / 2 :=
   Iff.rfl
 
@@ -98,6 +99,7 @@ lemma segments_singleton (b : B) : segments {b} = segment b :=
 /-- The points `(m, s)` of `B × [0, 1)` with `s < 1 / 2` and `m ∉ L`. -/
 def lowerOutside : Set (B × Ico (0 : ℝ) 1) := {q | (q.2 : ℝ) < 1 / 2 ∧ q.1 ∉ L}
 
+@[simp]
 lemma mem_lowerOutside_iff {q : B × Ico (0 : ℝ) 1} :
     q ∈ lowerOutside L ↔ (q.2 : ℝ) < 1 / 2 ∧ q.1 ∉ L :=
   Iff.rfl
@@ -106,6 +108,7 @@ lemma mem_lowerOutside_iff {q : B × Ico (0 : ℝ) 1} :
 def lowerOutsideOrBottom : Set (B × Ico (0 : ℝ) 1) :=
   {q | (q.2 : ℝ) < 1 / 2 ∧ (q.1 ∉ L ∨ (q.2 : ℝ) = 0)}
 
+@[simp]
 lemma mem_lowerOutsideOrBottom_iff {q : B × Ico (0 : ℝ) 1} :
     q ∈ lowerOutsideOrBottom L ↔ (q.2 : ℝ) < 1 / 2 ∧ (q.1 ∉ L ∨ (q.2 : ℝ) = 0) :=
   Iff.rfl
@@ -244,11 +247,6 @@ lemma image_lower_inter_compl_subset :
     c '' lower N ∩ (c '' segments L)ᶜ ⊆ c '' lower N ∩ ((c '' segments L)ᶜ ∪ range f) :=
   inter_subset_inter_right _ subset_union_left
 
-/-- The larger set `U ∩ (Kᶜ ∪ range f)` of the pair lies in the image of the collar. -/
-lemma image_lower_inter_subset_range :
-    c '' lower N ∩ ((c '' segments L)ᶜ ∪ range f) ⊆ range c :=
-  inter_subset_left.trans (image_subset_range _ _)
-
 variable [TopologicalSpace X] [TopologicalSpace N] (hc : IsCollar f c)
 
 variable (f c) in
@@ -259,51 +257,55 @@ abbrev lowerOutsideImagePair : TopPair.{w} :=
 
 include hc
 
-/-- The collar restricted to the model pair, as an isomorphism onto
-`(U ∩ (Kᶜ ∪ range f), U ∩ Kᶜ)`; its inverse is the inverse of the collar on its image. -/
-def lowerOutsidePairIso : CollarModel.lowerOutsidePair L ≅ lowerOutsideImagePair f c L where
-  hom := TopPair.ofInclusionMap _ _
+/-- The collar restricted to the model pair, as a map of pairs into
+`(U ∩ (Kᶜ ∪ range f), U ∩ Kᶜ)`. -/
+def lowerOutsidePairHom : CollarModel.lowerOutsidePair L ⟶ lowerOutsideImagePair f c L :=
+  TopPair.ofInclusionMap _ _
     ⟨fun q ↦ ⟨c q, (hc.apply_mem_lowerOutsideOrBottom_iff L).2 q.property⟩, by
       have := hc.isOpenEmbedding.continuous; fun_prop⟩
     fun _ hq ↦ (hc.apply_mem_lowerOutside_iff L).2 hq
-  inv := TopPair.ofInclusionMap _ _
-    ⟨fun x ↦ ⟨hc.isOpenEmbedding.isEmbedding.toHomeomorph.symm
-        ⟨x, image_lower_inter_subset_range (f := f) (c := c) L x.property⟩, by
-      rw [← hc.apply_mem_lowerOutsideOrBottom_iff L,
-        ← hc.isOpenEmbedding.isEmbedding.toHomeomorph_apply_coe, Homeomorph.apply_symm_apply]
-      exact x.property⟩, by
-      have := hc.isOpenEmbedding.isEmbedding.toHomeomorph.symm.continuous; fun_prop⟩
-    fun x hx ↦ (hc.apply_mem_lowerOutside_iff L
-      (q := hc.isOpenEmbedding.isEmbedding.toHomeomorph.symm
-        ⟨x, image_lower_inter_subset_range (f := f) (c := c) L x.property⟩)).1
-        (by
-          rw [← hc.isOpenEmbedding.isEmbedding.toHomeomorph_apply_coe,
-            Homeomorph.apply_symm_apply]
-          exact hx)
-  hom_inv_id := TopPair.hom_ext_of_fst _ <| by
-    ext q
-    refine Subtype.ext ?_
-    rw [TopPair.Hom.fst_comp, TopCat.comp_app, TopPair.ofInclusionMap_fst_apply,
-      TopPair.ofInclusionMap_fst_apply]
-    exact hc.isOpenEmbedding.isEmbedding.toHomeomorph_symm_apply q.val
-  inv_hom_id := TopPair.hom_ext_of_fst _ <| by
-    ext x
-    refine Subtype.ext ?_
-    rw [TopPair.Hom.fst_comp, TopCat.comp_app, TopPair.ofInclusionMap_fst_apply,
-      TopPair.ofInclusionMap_fst_apply]
-    exact (congrArg Subtype.val
-      (hc.isOpenEmbedding.isEmbedding.toHomeomorph.apply_symm_apply ⟨x.val, _⟩) :)
+
+/-- On ambient spaces, `TauCeti.IsCollar.lowerOutsidePairHom hc L` is `c`. -/
+lemma lowerOutsidePairHom_fst_apply (q : lowerOutsideOrBottom L) :
+    (TopPair.Hom.fst (hc.lowerOutsidePairHom L) q).val = c q := by
+  rw [lowerOutsidePairHom, TopPair.ofInclusionMap_fst_apply, ContinuousMap.coe_mk]
+
+/-- The collar restricted to the model pair is an isomorphism of pairs: `c` is an embedding,
+and it maps each set of the model pair onto the corresponding set of
+`(U ∩ (Kᶜ ∪ range f), U ∩ Kᶜ)`. -/
+instance isIso_lowerOutsidePairHom : IsIso (hc.lowerOutsidePairHom L) := by
+  have : IsIso (TopPair.Hom.fst (hc.lowerOutsidePairHom L)) := by
+    rw [TopCat.isIso_iff_isHomeomorph, isHomeomorph_iff_isEmbedding_surjective]
+    refine ⟨IsEmbedding.subtypeVal.of_comp_iff.1 ?_, ?_⟩
+    · rw [show Subtype.val ∘ TopPair.Hom.fst (hc.lowerOutsidePairHom L) = c ∘ Subtype.val from
+        funext (hc.lowerOutsidePairHom_fst_apply L)]
+      exact hc.isOpenEmbedding.isEmbedding.comp IsEmbedding.subtypeVal
+    · rintro ⟨x, hx⟩
+      obtain ⟨q, -, rfl⟩ := hx.1
+      exact ⟨⟨q, (hc.apply_mem_lowerOutsideOrBottom_iff L).1 hx⟩,
+        Subtype.ext (hc.lowerOutsidePairHom_fst_apply L _)⟩
+  refine TopPair.isIso_of_isIso_fst_of_surjective_snd _ ?_
+  rintro ⟨x, hx⟩
+  obtain ⟨q, -, rfl⟩ := hx.1
+  refine ⟨⟨q, (hc.apply_mem_lowerOutside_iff L).1 hx⟩, Subtype.ext ?_⟩
+  rw [lowerOutsidePairHom, TopPair.ofInclusionMap_snd_apply, ContinuousMap.coe_mk]
+
+/-- The collar restricted to the model pair, as an isomorphism onto
+`(U ∩ (Kᶜ ∪ range f), U ∩ Kᶜ)`. -/
+def lowerOutsidePairIso : CollarModel.lowerOutsidePair L ≅ lowerOutsideImagePair f c L :=
+  asIso (hc.lowerOutsidePairHom L)
 
 /-- On ambient spaces, `TauCeti.IsCollar.lowerOutsidePairIso hc L` is `c`. -/
 lemma lowerOutsidePairIso_hom_fst_apply (q : lowerOutsideOrBottom L) :
     (TopPair.Hom.fst (hc.lowerOutsidePairIso L).hom q).val = c q := by
-  rw [lowerOutsidePairIso, TopPair.ofInclusionMap_fst_apply]
-  rfl
+  rw [lowerOutsidePairIso, asIso_hom, lowerOutsidePairHom_fst_apply]
 
 /-- The map of pairs `(N, N ∖ L) ⟶ (U ∩ (Kᶜ ∪ range f), U ∩ Kᶜ)` given by `m ↦ f m`, for
 `U = c (N × [0, 1 / 2))` and `K = c (L × [0, 1 / 2])`. -/
 def toLowerOutsideImage :
     TopPair.ofSubset (Lᶜ : Set (TopCat.of N)) ⟶ lowerOutsideImagePair f c L :=
+  -- Each `show` states the point `TopCat.ofHom ⟨f, _⟩ m` as `f m`, so that `▸` can rewrite it
+  -- along `hc.apply_zero m : c (m, 0) = f m`.
   TopTriple.ofSubsetInnerPairMap (X := TopCat.of X) _ (TopCat.ofHom ⟨f, hc.continuous⟩)
     (fun m ↦ show f m ∈ _ from hc.apply_zero m ▸
       (hc.apply_mem_lowerOutsideOrBottom_iff L).2 ⟨bottom_lt_half, Or.inr rfl⟩)
