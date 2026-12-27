@@ -7,10 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.CarriedCoordinate
 public import TauCeti.Geometry.Manifold.Morse.Index
-public import Mathlib.Analysis.Calculus.TangentCone.Defs
+public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import SymplecticGeometry.Analysis.Calculus.TangentCone.LevelSet
+import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
 
 /-!
 # The gluing through several boxes: normal coordinates of an end level
@@ -44,7 +45,7 @@ is the level slice read in the chart, and that it has there a strict derivative 
 These are the hypotheses of `HasStrictFDerivAt.exists_infDist_sub_tangentConeAt_le`
 (`Analysis/Calculus/TangentCone/LevelSet.lean`), which gives the bound on the distance to the
 tangent cone of the slice, as
-`NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le` does for a level
+`NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_levelNormalCoord_le` does for a level
 between two boxes.
 
 The derivative is onto as in `NegGradientBoxChart.range_fderiv_levelNormalCoord`, through
@@ -64,10 +65,10 @@ This step, shared by the two ends, is
 
 ## Main results
 
-* `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_firstLevelNormalCoord_le`: the bound of
+* `NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_firstLevelNormalCoord_le`: the bound of
   `HasStrictFDerivAt.exists_infDist_sub_tangentConeAt_le` for the slice
   `W^u(a) ∩ W^s(c) ∩ {f = b}`, `a` a maximum.
-* `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_lastLevelNormalCoord_le`: the same for the
+* `NegGradientBoxChart.exists_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le`: the same for the
   slice `W^u(c) ∩ W^s(a) ∩ {f = b}`, `a` a minimum.
 
 ## References
@@ -235,13 +236,13 @@ of
 `NegGradientBoxChart.preimage_unstableSet_inter_stableSet_inter_eventuallyEq_firstLevelNormalCoord`,
 with `f z = b`, for every `δ > 0` there are `C ≥ 0` and a neighbourhood `V` of the point of `z` in
 the extended chart at `z` such that for all `p, p' ∈ V`, the distance of `p - p'` to the tangent
-cone at the point of `z` of the level slice `W^u(a) ∩ W^s(c) ∩ {f = b}` read in the chart is at
-most `C * ‖N p - N p'‖ + δ * ‖p - p'‖`, where `N = B.firstLevelNormalCoord h' t' z b`.
+cone `mtangentConeAt` at `z` of the level slice `W^u(a) ∩ W^s(c) ∩ {f = b}` is at most
+`C * ‖N p - N p'‖ + δ * ‖p - p'‖`, where `N = B.firstLevelNormalCoord h' t' z b`.
 
 The balls of the box, and `‖x₀‖`, are measured in the norm that the given `RiemannianBundle`
 instance puts on the tangent space at `c`; the transition in `N`, its derivative and the norm in
 `‖N p - N p'‖` are those of `g`. -/
-theorem exists_infDist_sub_tangentConeAt_firstLevelNormalCoord_le {a : M} (hac : a ≠ c)
+theorem exists_infDist_sub_mtangentConeAt_firstLevelNormalCoord_le {a : M} (hac : a ≠ c)
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f a = Module.finrank ℝ E)
     [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {r₁ : ℝ}
@@ -255,9 +256,9 @@ theorem exists_infDist_sub_tangentConeAt_firstLevelNormalCoord_le {a : M} (hac :
     {δ : ℝ} (hδ : 0 < δ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ C : ℝ, 0 ≤ C ∧ ∃ V ∈ 𝓝 (extChartAt 𝓘(ℝ, E) z z), ∀ p ∈ V, ∀ p' ∈ V,
-      infDist (p - p') (tangentConeAt ℝ ((extChartAt 𝓘(ℝ, E) z).symm ⁻¹'
+      infDist (p - p') (mtangentConeAt 𝓘(ℝ, E)
           ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet c ∩
-            f ⁻¹' {b})) (extChartAt 𝓘(ℝ, E) z z)) ≤
+            f ⁻¹' {b}) z) ≤
         C * ‖B.firstLevelNormalCoord h' t' z b p - B.firstLevelNormalCoord h' t' z b p'‖ +
           δ * ‖p - p'‖ := by
   have hx₀t : B.addL (x₀, 0) ∈ B.q.target := B.addL_zero_right_mem_target hread hx₀.le
@@ -267,6 +268,7 @@ theorem exists_infDist_sub_tangentConeAt_firstLevelNormalCoord_le {a : M} (hac :
   rw [← B.firstLevelNormalCoord_self hx₀t hz' hb h'] at hzero
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hN := B.hasStrictFDerivAt_firstLevelNormalCoord hx₀t hz' b h'
+  rw [mtangentConeAt_eq_tangentConeAt_preimage]
   exact hN.exists_infDist_sub_tangentConeAt_le hrange
     (ContinuousLinearMap.ker_closedComplemented_of_finiteDimensional_range _) hzero hδ
 
@@ -410,13 +412,13 @@ nondegenerate critical point of `f` of Morse index `0`, a minimum. Under the hyp
 `NegGradientBoxChart.preimage_unstableSet_inter_stableSet_inter_eventuallyEq_lastLevelNormalCoord`,
 with `f z = b`, for every `δ > 0` there are `C ≥ 0` and a neighbourhood `V` of the point of `z` in
 the extended chart at `z` such that for all `p, p' ∈ V`, the distance of `p - p'` to the tangent
-cone at the point of `z` of the level slice `W^u(c) ∩ W^s(a) ∩ {f = b}` read in the chart is at
-most `C * ‖N p - N p'‖ + δ * ‖p - p'‖`, where `N = B.lastLevelNormalCoord h t z b`.
+cone `mtangentConeAt` at `z` of the level slice `W^u(c) ∩ W^s(a) ∩ {f = b}` is at most
+`C * ‖N p - N p'‖ + δ * ‖p - p'‖`, where `N = B.lastLevelNormalCoord h t z b`.
 
 The balls of the box, and `‖y₀‖`, are measured in the norm that the given `RiemannianBundle`
 instance puts on the tangent space at `c`; the transition in `N`, its derivative and the norm in
 `‖N p - N p'‖` are those of `g`. -/
-theorem exists_infDist_sub_tangentConeAt_lastLevelNormalCoord_le {a : M} (hca : c ≠ a)
+theorem exists_infDist_sub_mtangentConeAt_lastLevelNormalCoord_le {a : M} (hca : c ≠ a)
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f a = 0)
     [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {r₁ : ℝ}
@@ -430,9 +432,9 @@ theorem exists_infDist_sub_tangentConeAt_lastLevelNormalCoord_le {a : M} (hca : 
     {δ : ℝ} (hδ : 0 < δ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ C : ℝ, 0 ≤ C ∧ ∃ V ∈ 𝓝 (extChartAt 𝓘(ℝ, E) z z), ∀ p ∈ V, ∀ p' ∈ V,
-      infDist (p - p') (tangentConeAt ℝ ((extChartAt 𝓘(ℝ, E) z).symm ⁻¹'
+      infDist (p - p') (mtangentConeAt 𝓘(ℝ, E)
           ((negGradientFlow g hf).unstableSet c ∩ (negGradientFlow g hf).stableSet a ∩
-            f ⁻¹' {b})) (extChartAt 𝓘(ℝ, E) z z)) ≤
+            f ⁻¹' {b}) z) ≤
         C * ‖B.lastLevelNormalCoord h t z b p - B.lastLevelNormalCoord h t z b p'‖ +
           δ * ‖p - p'‖ := by
   have hy₀t : B.addL (0, y₀) ∈ B.q.target := B.addL_zero_left_mem_target hread hy₀.le
@@ -442,6 +444,7 @@ theorem exists_infDist_sub_tangentConeAt_lastLevelNormalCoord_le {a : M} (hca : 
   rw [← B.lastLevelNormalCoord_self hy₀t hz hb h] at hzero
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hN := B.hasStrictFDerivAt_lastLevelNormalCoord hy₀t hz b h
+  rw [mtangentConeAt_eq_tangentConeAt_preimage]
   exact hN.exists_infDist_sub_tangentConeAt_le hrange
     (ContinuousLinearMap.ker_closedComplemented_of_finiteDimensional_range _) hzero hδ
 
