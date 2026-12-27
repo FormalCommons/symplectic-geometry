@@ -56,6 +56,7 @@ def HasSphereSum [Fintype ι] (U : ι → OnePoint ℂ → M)
   ∀ {β : Type u} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
     ∑ x, f (U x) = D f
 
+/-- `HasSphereSum U D` unfolded. -/
 theorem hasSphereSum_iff [Fintype ι] {U : ι → OnePoint ℂ → M}
     {D : ∀ {β : Type u} [AddCommMonoid β], ((OnePoint ℂ → M) → β) → β} :
     HasSphereSum U D ↔ ∀ {β : Type u} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
