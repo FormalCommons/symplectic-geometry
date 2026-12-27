@@ -37,6 +37,9 @@ sphere component reaches `none` within as many steps as there are sphere compone
 * `SymplecticGeometry.Floer.TrajectoryDomain.parent`: the parent of a component that is not a
   cylinder among such components, or `none` when its neighbour towards its cylinder is that
   cylinder.
+* `SymplecticGeometry.Floer.TrajectoryDomain.parentFlagEquiv`: the bijection from the components
+  that are not cylinders to the nodes of the punctured domain, sending a component to the node of
+  its branch towards its attached cylinder.
 
 ## Main results
 
@@ -72,6 +75,10 @@ sphere component reaches `none` within as many steps as there are sphere compone
   `SymplecticGeometry.Floer.TrajectoryDomain.degree_le_one_of_forall_parent_ne`: a component that
   is no component's parent has only the branch towards its attached cylinder, so its degree in the
   dual tree is at most one.
+* `SymplecticGeometry.Floer.TrajectoryDomain.exists_parentDart_eq_of_mem_punctured` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.parentDart_ne_rev_parentDart`: each node of the
+  punctured domain is, on exactly one of its two sides, the branch of a component towards its
+  attached cylinder, since the dual graph is a tree; so `parentFlagEquiv` is a bijection.
 
 ## References
 
@@ -426,6 +433,100 @@ theorem degree_le_one_of_forall_parent_ne {w : {v // v ∉ range D.cylinders}}
     (hw : ∀ u, D.parent u ≠ some w) : (serreGraph D.data).degree w.val ≤ 1 :=
   SerreGraph.degree_le_one_iff.2 fun _ _ he hf ↦
     (eq_parentDart_of_forall_parent_ne hw he).trans (eq_parentDart_of_forall_parent_ne hw hf).symm
+
+/-! ### The nodes of the punctured domain -/
+
+/-- **The branches towards the cylinders are not each other's reverses.** The branch from a
+component towards its attached cylinder is never the reverse of the branch from another (or the
+same) component: one step along it brings each one closer to its cylinder. -/
+theorem parentDart_ne_rev_parentDart (v w : {v // v ∉ range D.cylinders}) :
+    D.parentDart w ≠ (serreGraph D.data).rev (D.parentDart v) := by
+  intro h
+  have hv : D.parent v = some w := parent_eq_some_iff.2 (by
+    rw [← SerreGraph.src_rev, ← h, src_parentDart])
+  have hw : D.parent w = some v := parent_eq_some_iff.2 (by
+    rw [h, SerreGraph.tgt_rev, src_parentDart])
+  have := dist_of_parent_eq_some hv
+  have := dist_of_parent_eq_some hw
+  lia
+
+/-- **A node of the punctured domain is a branch towards a cylinder.** If the class of the flag
+point `p` lies in the punctured domain, then `p` or its reverse is `D.parentDart v` for some
+component `v` that is not a cylinder: the branch from `v` towards its attached cylinder. -/
+theorem exists_parentDart_eq_of_mem_punctured {p : D.Flag × Bool}
+    (hp : Quotient.mk (gluedRelSetoid D.data) (flagPoint D.data p) ∈ D.punctured) :
+    ∃ v, D.parentDart v = p ∨ D.parentDart v = (serreGraph D.data).rev p := by
+  -- `p`, read as a branch of the dual graph, for the lemmas on Serre graphs.
+  let q : (serreGraph D.data).E := p
+  have hc : D.attachedCylinder ((serreGraph D.data).tgt p) =
+      D.attachedCylinder ((serreGraph D.data).src p) := D.attachedCylinder_flagPoint_not hp
+  -- A branch out of a component that is not a cylinder, whose two ends are attached to the same
+  -- cylinder, or its reverse, is a branch towards the cylinders.
+  have key : ∀ e : (serreGraph D.data).E, (serreGraph D.data).src e ∉ range D.cylinders →
+      D.attachedCylinder ((serreGraph D.data).tgt e) =
+        D.attachedCylinder ((serreGraph D.data).src e) →
+      ∃ v, D.parentDart v = e ∨ D.parentDart v = (serreGraph D.data).rev e := by
+    intro e hs hce
+    rcases D.isTree.isAcyclic.crosses_or_crosses
+        (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
+        (D.isTree.nonempty_path _ (D.attachedCylinder ((serreGraph D.data).src e))) with h | h
+    · exact ⟨⟨_, hs⟩, .inl (eq_parentDart_of_isBetween rfl h.isBetween_tgt).symm⟩
+    · have hb := h.isBetween_src.symm
+      have ht : (serreGraph D.data).tgt e ∉ range D.cylinders := fun ht ↦ by
+        rw [D.attachedCylinder_eq_self_iff.2 ht] at hce
+        rw [← hce, SerreGraph.isBetween_self_iff] at hb
+        exact hs (hb ▸ ht)
+      refine ⟨⟨_, ht⟩, .inr (eq_parentDart_of_isBetween (SerreGraph.src_rev _ _) ?_).symm⟩
+      rw [SerreGraph.tgt_rev, hce]
+      exact hb
+  by_cases hs : (serreGraph D.data).src p ∈ range D.cylinders
+  · -- Then the other side is not a cylinder, and the reverse branch is the one to look at.
+    have ht : (serreGraph D.data).tgt p ∉ range D.cylinders := fun ht ↦
+      D.isTree.isAcyclic.src_ne_tgt p (by
+        rw [← D.attachedCylinder_eq_self_iff.2 hs, ← D.attachedCylinder_eq_self_iff.2 ht, hc])
+    obtain ⟨v, hv⟩ := key ((serreGraph D.data).rev p) (by rwa [SerreGraph.src_rev (e := q)])
+      (by rw [SerreGraph.tgt_rev (e := q)]; exact hc.symm)
+    rw [SerreGraph.rev_rev (e := q)] at hv
+    exact ⟨v, hv.symm⟩
+  · exact key p hs hc
+
+variable (D) in
+/-- **The nodes of the punctured domain are the branches towards the cylinders.** Sending a
+component that is not a cylinder to the flag pair of its branch towards its attached cylinder,
+`D.parentDart v`, is a bijection onto the flag pairs whose node lies in the punctured domain
+(`coe_parentFlagEquiv`): every such node has exactly one side farther from the cylinders, since
+the dual graph is a tree. -/
+def parentFlagEquiv : {v // v ∉ range D.cylinders} ≃
+    {f : D.Flag // Quotient.mk (gluedRelSetoid D.data) (flagPoint D.data (f, false)) ∈
+      D.punctured} :=
+  Equiv.ofBijective (fun v ↦ ⟨(D.parentDart v).1, by
+      have h := D.mk_mem_punctured_of_notMem_range
+        (v := (flagPoint D.data (D.parentDart v)).1)
+        (show (serreGraph D.data).src (D.parentDart v) ∉ _ by rw [src_parentDart]; exact v.property)
+        (flagPoint D.data (D.parentDart v)).2
+      have e : Quotient.mk (gluedRelSetoid D.data) (flagPoint D.data (D.parentDart v)) =
+          nodeOfFlag D.data (D.parentDart v).1 := mk_flagPoint _ _
+      rw [Sigma.eta, e] at h
+      rwa [mk_flagPoint]⟩)
+    ⟨fun v w h ↦ by
+      have h : (D.parentDart v).1 = (D.parentDart w).1 := congrArg Subtype.val h
+      by_cases hb : (D.parentDart v).2 = (D.parentDart w).2
+      · exact Subtype.ext ((src_parentDart v).symm.trans
+          ((congrArg _ (Prod.ext h hb)).trans (src_parentDart w)))
+      · refine (parentDart_ne_rev_parentDart v w (Prod.ext h.symm ?_)).elim
+        rw [show (serreGraph D.data).rev (D.parentDart v) = _ from serreGraph_rev (D.parentDart v)]
+        revert hb
+        cases (D.parentDart v).2 <;> cases (D.parentDart w).2 <;> simp,
+    fun f ↦ by
+      obtain ⟨v, hv⟩ := D.exists_parentDart_eq_of_mem_punctured f.property
+      exact ⟨v, Subtype.ext (hv.elim (congrArg Prod.fst) (congrArg Prod.fst))⟩⟩
+
+/-- The node of a component under `parentFlagEquiv` is that of its branch towards its attached
+cylinder. -/
+@[simp]
+theorem coe_parentFlagEquiv (v : {v // v ∉ range D.cylinders}) :
+    (D.parentFlagEquiv v : D.Flag) = (D.parentDart v).1 :=
+  (rfl)
 
 end TrajectoryDomain
 
