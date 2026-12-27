@@ -354,12 +354,12 @@ theorem regLocusFootprintBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h
   rw [← reassoc_of% hc]
   refine whisker_eq _ (whisker_eq _ ?_)
   rw [← Functor.map_comp_assoc]
-  -- `erw`: the base change morphism here comes from `hc`, whose concrete-category instances on
-  -- `ModuleCat k` were found by unification, not by instance search
+  -- `erw`: the inverse base change isomorphism here has the `IsInducing` argument
+  -- `Homeomorph.isInducing` of `regLocusBoundaryHomeomorph`, whose type names the homeomorphism
+  -- and not its `TopCat.ofHom`, so the goal is type-correct only up to unfolding and
+  -- `rw` and `simp` do not match it
   erw [TopCat.Sheaf.pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIso_inv_app]
-  -- `erw`: the identity left by the previous step is at an object written with those same
-  -- instances, so `rw` and `simp` do not match it with `Functor.map_id`
-  erw [CategoryTheory.Functor.map_id, Category.id_comp]
+  simp
 end TauCeti.ImplicitAtlasWithBoundary
 
 end
