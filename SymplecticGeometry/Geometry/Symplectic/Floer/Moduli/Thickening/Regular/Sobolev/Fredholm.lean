@@ -14,7 +14,6 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneF
 import SymplecticGeometry.Analysis.Normed.Operator.Fredholm
 import SymplecticGeometry.Geometry.Symplectic.Floer.Sobolev.PathOfLoops
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Basic
-import TauCeti.Analysis.Fredholm.FiniteRank
 import TauCeti.Analysis.Fredholm.Pi
 import TauCeti.Analysis.Fredholm.Prod
 import TauCeti.Analysis.Sobolev.Cylinder.Parametrix
@@ -55,6 +54,11 @@ rank factor through the finite-dimensional space `x.FiniteDirections`.
   weight and `2 ≤ p < ∞`, the elliptic part on each cylinder is Fredholm.
 * `ThickenedTrajectory.isFredholm_sobolevL`: for an admissible weight and `2 < p < ∞`, the
   weighted realization is Fredholm.
+* `ThickenedTrajectory.finrank_quotient_sobolevDomain`: the codimension of the domain is the rank
+  of the node differences plus the codimension of `x.flowLineDirections`.
+* `ThickenedTrajectory.IsAdmissibleWeight.index_sobolevL_eq_sum`: the index of the weighted
+  realization is the sum of the indices of the elliptic parts, plus the dimensions of
+  `x.flowLineDirections` and of the obstruction spaces, minus the rank of the node differences.
 
 ## Implementation notes
 
@@ -64,7 +68,9 @@ library copies in `SymplecticGeometry/Geometry/Symplectic/Floer/Sobolev/PathOfLo
 
 The assembly follows `StableMap.LinearizationSplitting.isFredholm_sobolevL` and the proof of the
 library's `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add`, with two families of
-elliptic parts, on the cylinders and on the spheres, in place of one.
+elliptic parts, on the cylinders and on the spheres, in place of one. The index is counted along
+the same decomposition, by the library's
+`ContinuousLinearMap.index_of_apply_eq_piMap_prodMap_piMap_add`.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
