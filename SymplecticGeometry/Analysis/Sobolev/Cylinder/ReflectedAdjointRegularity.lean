@@ -12,7 +12,7 @@ import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnnihilatorRepresentative
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Bounded
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
-import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Equation
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjointEquation
 
 /-!
 # Regularity of square-integrable annihilators on the cylinder
@@ -28,7 +28,7 @@ reflected adjoint field `TauCeti.CylinderSobolev.reflectedAdjointCoeff a` at eve
 
 ## Main results
 
-* `SymplecticGeometry.Floer.exists_contDiff_bounded_reflectedAdjointCoeff_eq_zero_ae_eq`: the
+* `TauCeti.CylinderSobolev.exists_contDiff_bounded_reflectedAdjointCoeff_eq_zero_ae_eq`: the
   representative `η₀` and its properties.
 
 ## Proof
@@ -36,7 +36,7 @@ reflected adjoint field `TauCeti.CylinderSobolev.reflectedAdjointCoeff a` at eve
 The three steps are separate results of the library:
 `TauCeti.CylinderSobolev.exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero`
 gives a `C¹` representative of period one in `t`;
-`SymplecticGeometry.Floer.reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero_of_forall_testSection`
+`TauCeti.CylinderSobolev.reflectedAdjointCoeff_jet_comp_neg_fst_eq_zero_of_forall_testSection`
 shows that its reflection solves the reflected adjoint equation; and
 `TauCeti.CylinderSobolev.exists_norm_le_of_memLp_of_jetCoeff_eq_zero`, applied to the
 reflection, whose zero-order part `Bᵀ ∘ ρ` is bounded on the strip by the bound of `B`, shows that
@@ -65,7 +65,7 @@ open scoped NNReal
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
-namespace SymplecticGeometry.Floer
+namespace TauCeti.CylinderSobolev
 
 /-- **Square-integrable annihilators on the cylinder are `C¹`, bounded, and solve the reflected
 adjoint equation.** Let `a` be a coefficient field on jets `(v, b, c)` of maps `ℝ × ℝ → F`, of
@@ -106,6 +106,6 @@ theorem exists_contDiff_bounded_reflectedAdjointCoeff_eq_zero_ae_eq
   refine ⟨η₀, hη₀, hper₀, hηη₀, ⟨C, fun z ↦ ?_⟩, heq⟩
   simpa [hζ_def] using hC (-z.1, z.2)
 
-end SymplecticGeometry.Floer
+end TauCeti.CylinderSobolev
 
 end

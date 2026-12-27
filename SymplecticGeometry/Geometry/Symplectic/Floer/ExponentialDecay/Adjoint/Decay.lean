@@ -6,10 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.ODE.ReturnMap
-public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Stationary
 public import TauCeti.Analysis.Sobolev.Cylinder
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
-import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Regularity
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjointRegularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.PointwiseBound
 
 /-!
@@ -24,7 +24,7 @@ reflection `η₀ ∘ ρ`, `ρ (s, t) = (-s, t)`, solves the equation of the ref
 `TauCeti.CylinderSobolev.reflectedAdjointCoeff a` near the mirrored end, decays like
 `e^{-μ |s|}` at that end, provided the loops `S + δ i` (at `+∞`), resp. `S - δ i` (at `-∞`), are
 nondegenerate for `δ ∈ [0, μ]`.
-By `SymplecticGeometry.Floer.exists_contDiff_bounded_reflectedAdjointCoeff_eq_zero_ae_eq`, this
+By `TauCeti.CylinderSobolev.exists_contDiff_bounded_reflectedAdjointCoeff_eq_zero_ae_eq`, this
 applies to the `C¹` representative of a square-integrable section of the strip that annihilates
 the image of `D` on test sections.
 
@@ -67,7 +67,7 @@ open Filter Set Complex MeasureTheory TauCeti TauCeti.Floer
 open ContinuousLinearMap (inl)
 open TauCeti.StripSobolev (jet stripMeasure)
 open TauCeti.CylinderSobolev (testSection reflectedAdjointCoeff reflectedAdjointCoeff_add_one
-  reflectedAdjointCoeff_apply_zero)
+  reflectedAdjointCoeff_apply_zero exists_contDiff_bounded_reflectedAdjointCoeff_eq_zero_ae_eq)
 open scoped NNReal
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
