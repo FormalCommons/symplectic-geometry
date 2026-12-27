@@ -85,13 +85,12 @@ theorem stdSimplexEnum_apply (h : Fintype.card κ = n + 1) (i : ULift.{u} (Fin (
 ordered type with `n + 1` elements is its increasing enumeration. -/
 theorem stdSimplexEnum_unique (h : Fintype.card κ = n + 1) {f : ULift.{u} (Fin (n + 1)) → κ}
     (hf : StrictMono f) : f = stdSimplexEnum h := by
-  have hc : (Finset.univ : Finset κ).card = n + 1 := by rw [Finset.card_univ, h]
-  have h₁ := Finset.orderEmbOfFin_unique hc (f := fun i => f ⟨i⟩) (fun _ => Finset.mem_univ _)
-    fun _ _ hij => hf hij
-  have h₂ := Finset.orderEmbOfFin_unique hc (f := fun i => stdSimplexEnum h ⟨i⟩)
-    (fun _ => Finset.mem_univ _) fun _ _ hij => (stdSimplexEnum h).strictMono hij
-  funext i
-  exact (congrFun h₁ i.down).trans (congrFun h₂ i.down).symm
+  -- `f` is a bijection, hence an order isomorphism, and order isomorphisms between well-ordered
+  -- types are unique.
+  have hs : Function.Surjective f :=
+    ((Fintype.bijective_iff_injective_and_card f).mpr
+      ⟨hf.injective, by rw [Fintype.card_ulift, Fintype.card_fin, h]⟩).surjective
+  exact congrArg DFunLike.coe (Subsingleton.elim (hf.orderIsoOfSurjective f hs) (stdSimplexEnum h))
 
 variable [Nonempty κ]
 
@@ -102,6 +101,8 @@ increasing enumeration `stdSimplexEnum h` of `κ`. -/
 def stdSimplexIsoSimplex (h : Fintype.card κ = n + 1) : stdSimplex κ ⟶ simplex.{u} n :=
   stdSimplexCongr (stdSimplexEnum h).symm.toEquiv
 
+/-- The increasing identification is the isomorphism of standard simplices along the inverse of
+the increasing enumeration of `κ`. -/
 theorem stdSimplexIsoSimplex_def (h : Fintype.card κ = n + 1) :
     stdSimplexIsoSimplex h = stdSimplexCongr (stdSimplexEnum h).symm.toEquiv :=
   (rfl)
@@ -130,12 +131,6 @@ theorem card_coe_stdSimplexIsoSimplex_idxIso_apply (h : Fintype.card κ = n + 1)
     (V : (stdSimplex κ).Idx) : ((stdSimplexIsoSimplex h).idxIso V).val.card = V.val.card := by
   rw [coe_stdSimplexIsoSimplex_idxIso_apply, Finset.card_map]
 
-/-- A stratum of the standard simplex on `κ`, seen as a linearly ordered type, has
-`V.card - 1 + 1` elements. -/
-theorem card_coe_sort_stdSimplex_idx (V : (stdSimplex κ).Idx) :
-    Fintype.card V.val = V.val.card - 1 + 1 := by
-  rw [Fintype.card_coe, Nat.sub_one_add_one V.property.card_ne_zero]
-
 /-- The increasing enumeration of the image `U` of a stratum `V` of the standard simplex on `κ`
 under the increasing identification, followed by the increasing enumeration of `κ`, is the
 increasing enumeration of `V`, read through the cast of vertices along `U.card = V.card`. -/
@@ -144,9 +139,7 @@ theorem stdSimplexEnum_simplexEnum_of_stdSimplexIsoSimplex_idxIso_eq
     (hU : (stdSimplexIsoSimplex h).idxIso V = U) (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
     stdSimplexEnum h (simplexEnum U
         ⟨Fin.cast (by rw [← hU, card_coe_stdSimplexIsoSimplex_idxIso_apply]) i.down⟩) =
-      (stdSimplexEnum (card_coe_sort_stdSimplex_idx V) i : κ) := by
-  have hc : V.val.card = V.val.card - 1 + 1 :=
-    (Fintype.card_coe V.val).symm.trans (card_coe_sort_stdSimplex_idx V)
+      (stdSimplexEnum (stdSimplex_idx_card_eq V) i : κ) := by
   -- Both sides are strictly increasing in `i` with values in `V`, so both are the increasing
   -- enumeration of `V`.
   have hmem : ∀ u : ULift.{u} (Fin (n + 1)), u ∈ U.val → stdSimplexEnum h u ∈ V.val := by
@@ -156,17 +149,12 @@ theorem stdSimplexEnum_simplexEnum_of_stdSimplexIsoSimplex_idxIso_eq
     simpa using hj
   have hcU : V.val.card - 1 + 1 = U.val.card - 1 + 1 := by
     rw [← hU, card_coe_stdSimplexIsoSimplex_idxIso_apply]
-  have h₁ := Finset.orderEmbOfFin_unique hc
-    (f := fun j => stdSimplexEnum h (simplexEnum U ⟨Fin.cast hcU j⟩))
-    (fun _ => hmem _ (simplexEnum_mem U _))
+  have := stdSimplexEnum_unique (stdSimplex_idx_card_eq V)
+    (f := fun j => ⟨stdSimplexEnum h (simplexEnum U ⟨Fin.cast hcU j.down⟩),
+      hmem _ (simplexEnum_mem U _)⟩)
     fun _ _ hij => (stdSimplexEnum h).strictMono ((simplexEnum U).strictMono
       (ULift.up_lt.mpr (Fin.cast_strictMono hcU hij)))
-  have h₂ := Finset.orderEmbOfFin_unique hc
-    (f := fun j => (stdSimplexEnum (card_coe_sort_stdSimplex_idx V) ⟨j⟩ : κ))
-    (fun _ => Subtype.property _)
-    fun _ _ hij => (stdSimplexEnum (card_coe_sort_stdSimplex_idx V)).strictMono
-      (ULift.up_lt.mpr hij)
-  exact (congrFun h₁ i.down).trans (congrFun h₂ i.down).symm
+  exact congrArg Subtype.val (congrFun this i)
 
 /-- The increasing identifications are compatible with faces: the face at `V` of the increasing
 identification of the standard simplex on `κ` with the standard `n`-simplex, followed by
@@ -178,7 +166,7 @@ theorem stdSimplexIsoSimplex_face_comp_simplexFaceIso (h : Fintype.card κ = n +
     (stdSimplexIsoSimplex h).face V ≫ simplexFaceIso n ((stdSimplexIsoSimplex h).idxIso V) ≫
       eqToHom (congrArg simplex
         (congrArg (· - 1) (card_coe_stdSimplexIsoSimplex_idxIso_apply h V))) =
-      stdSimplexFaceIso V ≫ stdSimplexIsoSimplex (card_coe_sort_stdSimplex_idx V) := by
+      stdSimplexFaceIso V ≫ stdSimplexIsoSimplex (stdSimplex_idx_card_eq V) := by
   refine ConcreteCategory.hom_ext _ _ fun x => ?_
   refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
   rw [comp_apply, comp_apply, weights_eqToHom_simplex_apply
