@@ -15,7 +15,7 @@ The image of `X` in `OnePoint X` is closed exactly when `X` is compact
 (`OnePoint.isOpen_singleton_infty`) and the inclusion of `X` is a closed embedding
 (`OnePoint.isClosedEmbedding_coe`), in addition to the open embedding of Mathlib's
 `OnePoint.isOpenEmbedding_coe`. For any `X`, the frontier of the image of a set with compact
-closure lies in the image of its frontier (`OnePoint.frontier_image_coe_subset`).
+closure is the image of its frontier (`OnePoint.frontier_image_coe`).
 
 ## Main results
 
@@ -23,8 +23,8 @@ closure lies in the image of its frontier (`OnePoint.frontier_image_coe_subset`)
 * `OnePoint.isOpen_singleton_infty`: for compact `X`, `{∞}` is open.
 * `OnePoint.isClosedEmbedding_coe`: for compact `X`, `(↑) : X → OnePoint X` is a closed
   embedding.
-* `OnePoint.frontier_image_coe_subset`: for a set `s` with compact closure, the frontier of its
-  image in `OnePoint X` lies in the image of the frontier of `s`.
+* `OnePoint.frontier_image_coe`: for a set `s` with compact closure, the frontier of its image
+  in `OnePoint X` is the image of the frontier of `s`.
 -/
 
 public section
@@ -56,16 +56,21 @@ theorem isClosedEmbedding_coe [CompactSpace X] : IsClosedEmbedding ((↑) : X �
   ⟨isOpenEmbedding_coe.toIsEmbedding, isClosed_range_coe⟩
 
 /-- If a set `s` of `X` has compact closure, the frontier of its image in the one-point
-compactification lies in the image of the frontier of `s`; in particular it does not
-contain `∞`. -/
-theorem frontier_image_coe_subset {s : Set X} (hs : IsCompact (closure s)) :
-    frontier (((↑) : X → OnePoint X) '' s) ⊆ (↑) '' frontier s := by
-  rintro p ⟨hcl, hint⟩
-  obtain ⟨y, hy, rfl⟩ := closure_minimal (image_mono subset_closure)
-    (isClosed_image_coe.2 ⟨isClosed_closure, hs⟩) hcl
-  refine ⟨y, ⟨hy, fun h => hint ?_⟩, rfl⟩
-  exact interior_maximal (image_mono interior_subset) (isOpenMap_coe _ isOpen_interior)
-    (mem_image_of_mem _ h)
+compactification is the image of the frontier of `s`; in particular it does not contain `∞`. -/
+theorem frontier_image_coe {s : Set X} (hs : IsCompact (closure s)) :
+    frontier (((↑) : X → OnePoint X) '' s) = (↑) '' frontier s := by
+  refine Subset.antisymm ?_ ?_
+  · rintro p ⟨hcl, hint⟩
+    obtain ⟨y, hy, rfl⟩ := closure_minimal (image_mono subset_closure)
+      (isClosed_image_coe.2 ⟨isClosed_closure, hs⟩) hcl
+    refine ⟨y, ⟨hy, fun h => hint ?_⟩, rfl⟩
+    exact interior_maximal (image_mono interior_subset) (isOpenMap_coe _ isOpen_interior)
+      (mem_image_of_mem _ h)
+  · rintro _ ⟨y, ⟨hc, hi⟩, rfl⟩
+    refine ⟨map_mem_closure continuous_coe hc fun x hx => mem_image_of_mem _ hx, fun h => hi ?_⟩
+    rw [← preimage_image_eq s coe_injective,
+      ← isOpenMap_coe.preimage_interior_eq_interior_preimage continuous_coe]
+    exact mem_preimage.2 h
 
 end OnePoint
 

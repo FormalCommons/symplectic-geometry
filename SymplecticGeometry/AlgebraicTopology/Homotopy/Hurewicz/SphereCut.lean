@@ -66,7 +66,7 @@ def sphereCutOuter (w : C(OnePoint ℂ, X)) (z : ℂ) (r : ℝ) (c : X)
   toFun p := if p ∈ ((↑) : ℂ → OnePoint ℂ) '' ball z r then c else w p
   continuous_toFun := by
     refine continuous_if (fun p hp => ?_) continuousOn_const w.continuous.continuousOn
-    obtain ⟨y, hy, rfl⟩ := frontier_image_coe_subset isBounded_ball.isCompact_closure hp
+    obtain ⟨y, hy, rfl⟩ := (frontier_image_coe isBounded_ball.isCompact_closure).subset hp
     exact (h y (frontier_ball_subset_sphere hy)).symm
 
 variable (w : C(OnePoint ℂ, X)) {z : ℂ} {r : ℝ} {c : X} (h : ∀ y ∈ sphere z r, w y = c)
@@ -77,10 +77,12 @@ theorem sphereCutOuter_apply (p : OnePoint ℂ) :
       if p ∈ ((↑) : ℂ → OnePoint ℂ) '' ball z r then c else w p :=
   (rfl)
 
+@[simp]
 theorem sphereCutOuter_apply_coe_of_mem_ball {y : ℂ} (hy : y ∈ ball z r) :
     sphereCutOuter w z r c h y = c := by
   rw [sphereCutOuter_apply, ite_eq_left (mem_image_of_mem _ hy)]
 
+@[simp]
 theorem sphereCutOuter_apply_coe_of_notMem_ball {y : ℂ} (hy : y ∉ ball z r) :
     sphereCutOuter w z r c h y = w y := by
   rw [sphereCutOuter_apply, ite_eq_right]
@@ -102,7 +104,7 @@ def sphereCutDisc (w : C(OnePoint ℂ, X)) (z : ℂ) (r : ℝ) (c : X) (hr : 0 �
     then p.elim c (fun y => w ↑(z + r * y)) else c
   continuous_toFun := by
     refine continuous_if (fun p hp => ?_) ?_ continuousOn_const
-    · obtain ⟨y, hy, rfl⟩ := frontier_image_coe_subset isBounded_ball.isCompact_closure hp
+    · obtain ⟨y, hy, rfl⟩ := (frontier_image_coe isBounded_ball.isCompact_closure).subset hp
       refine h _ ?_
       have := mem_sphere_zero_iff_norm.1 (frontier_ball_subset_sphere hy)
       simp [Complex.norm_real, this, abs_of_nonneg hr]
@@ -123,6 +125,7 @@ theorem sphereCutDisc_apply (p : OnePoint ℂ) :
       else c :=
   (rfl)
 
+@[simp]
 theorem sphereCutDisc_apply_coe_of_norm_le_one {y : ℂ} (hy : ‖y‖ ≤ 1) :
     sphereCutDisc w z r c hr h y = w ↑(z + r * y) := by
   rw [sphereCutDisc_apply]
@@ -136,6 +139,7 @@ theorem sphereCutDisc_apply_coe_of_norm_le_one {y : ℂ} (hy : ‖y‖ ≤ 1) :
       rw [coe_injective hxy, mem_ball_zero_iff] at hx
       exact hx.ne hy
 
+@[simp]
 theorem sphereCutDisc_apply_coe_of_one_le_norm {y : ℂ} (hy : 1 ≤ ‖y‖) :
     sphereCutDisc w z r c hr h y = c := by
   rcases hy.lt_or_eq with hy | hy
@@ -194,17 +198,8 @@ theorem sphereCutOuter_comm (h' : ∀ y ∈ sphere z' r', w y = c')
   | infty => simp
   | coe y =>
     by_cases hy : y ∈ ball z r
-    · have hy' : y ∉ ball z' r' := hb.notMem_of_mem_left hy
-      rw [sphereCutOuter_apply_coe_of_notMem_ball _ _ hy',
-        sphereCutOuter_apply_coe_of_mem_ball _ _ hy, sphereCutOuter_apply_coe_of_mem_ball _ _ hy]
-    · by_cases hy' : y ∈ ball z' r'
-      · rw [sphereCutOuter_apply_coe_of_mem_ball _ _ hy',
-          sphereCutOuter_apply_coe_of_notMem_ball _ _ hy,
-          sphereCutOuter_apply_coe_of_mem_ball _ _ hy']
-      · rw [sphereCutOuter_apply_coe_of_notMem_ball _ _ hy',
-          sphereCutOuter_apply_coe_of_notMem_ball _ _ hy,
-          sphereCutOuter_apply_coe_of_notMem_ball _ _ hy,
-          sphereCutOuter_apply_coe_of_notMem_ball _ _ hy']
+    · simp [hy, hb.notMem_of_mem_left hy]
+    · by_cases hy' : y ∈ ball z' r' <;> simp [hy, hy']
 
 /-- If the closed disc `closedBall z' r'` does not meet the open disc `ball z r`, cutting along
 `sphere z r` first does not change the disc map along `sphere z' r'`. -/
