@@ -247,10 +247,8 @@ theorem subdivisionIso_idxIso : X.subdivisionIso.idxIso = OrderIso.refl X.Idx :=
 
 /-- The isomorphism from `X` to its subdivision maps the stratum of index `s` to that of index
 `s`. -/
-theorem subdivisionIso_idxIso_apply (s : X.Idx) : X.subdivisionIso.idxIso s = s := by
-  rw [subdivisionIso_idxIso]
-  -- `OrderIso.refl_apply` does not apply: `X.subdivision.Idx` is `X.Idx` only up to unfolding.
-  rfl
+theorem subdivisionIso_idxIso_apply (s : X.Idx) : X.subdivisionIso.idxIso s = s :=
+  subdivisionIso_def X ▸ PLTriangulation.isoToPLCell_idxIso_apply _ s
 
 /-! ### Vertices and their rank -/
 

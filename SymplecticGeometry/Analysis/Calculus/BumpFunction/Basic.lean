@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.BumpFunction.Basic
-import TauCeti.Topology.MetricSpace.SeparatedBalls
+import SymplecticGeometry.Topology.MetricSpace.Ball
 
 /-!
 # Smooth bump functions: vanishing outside the outer ball, and disjoint cutoffs
@@ -53,18 +53,20 @@ theorem exists_contDiff_pairwise_disjoint_tsupport {ι : Type*} [Finite ι] {p :
       (∀ i, χ i =ᶠ[𝓝 (p i)] 1) ∧ (∀ i j, i ≠ j → χ j =ᶠ[𝓝 (p i)] 0) ∧
       (∀ i, tsupport (χ i) ⊆ N i) ∧
       Pairwise (Function.onFun Disjoint fun i ↦ tsupport (χ i)) := by
-  obtain ⟨r, hr0 : 0 < r, hN', -, hsep⟩ := (eventually_mem_nhdsWithin.and (nhdsWithin_le_nhds
+  have := Fintype.ofFinite ι
+  obtain ⟨r, hr0 : 0 < r, hN', hd⟩ := (eventually_mem_nhdsWithin.and (nhdsWithin_le_nhds
     ((eventually_all.2 fun i ↦ eventually_closedBall_subset (hN i)).and
-      (TauCeti.eventually_closedBall_subset_and_lt_dist (Set.finite_range p)
-        (U := fun _ ↦ Set.univ) fun _ _ ↦ univ_mem)))).exists (f := 𝓝[>] (0 : ℝ))
+      (hp.injOn (s := (Finset.univ : Finset ι))).eventually_pairwiseDisjoint_closedBall))).exists
+    (f := 𝓝[>] (0 : ℝ))
+  have hd : ∀ i j, i ≠ j → Disjoint (closedBall (p i) r) (closedBall (p j) r) :=
+    fun i j ↦ hd (by simp) (by simp)
   let f : ∀ i, ContDiffBump (p i) := fun _ ↦ ⟨r / 2, r, half_pos hr0, half_lt_self hr0⟩
   refine ⟨fun i ↦ f i, fun i ↦ (f i).contDiff, fun i _ ↦ ⟨(f i).nonneg, (f i).le_one⟩,
     fun i ↦ (f i).eventuallyEq_one, fun i j hij ↦ (f j).eventuallyEq_zero_of_rOut_lt_dist ?_,
     fun i ↦ (f i).tsupport_eq.trans_subset (hN' i), fun i j hij ↦ ?_⟩
-  · linarith [hsep _ (Set.mem_range_self i) _ (Set.mem_range_self j) (hp.ne hij)]
-  simp only [Function.onFun, ContDiffBump.tsupport_eq]
-  exact closedBall_disjoint_closedBall (by
-    linarith [hsep _ (Set.mem_range_self i) _ (Set.mem_range_self j) (hp.ne hij)])
+  · exact not_le.1 fun h ↦
+      (hd i j hij).notMem_of_mem_left (mem_closedBall_self hr0.le) (mem_closedBall.2 h)
+  simpa only [Function.onFun, ContDiffBump.tsupport_eq] using hd i j hij
 
 end SymplecticGeometry
 
