@@ -144,22 +144,11 @@ theorem coe_ofVertexEquiv_vertexEquivOfMapEq {f : M → N}
     (hf : ∀ x, F (s.coord x) = t.coord (f x)) :
     ⇑(PLHomeomorph.ofVertexEquiv (s := r.toOrderedTriangulation) (t := r'.toOrderedTriangulation)
       (vertexEquivOfMapEq h) (map_vertexEquivOfMapEq h)) = f := by
-  funext x
-  refine t.coord_injective ?_
-  rw [← hf]
-  have hid : ∀ σ ∈ r'.complex.faces, ∃ g : (t.ι → ℝ) →ᵃ[ℝ] (t.ι → ℝ),
-      EqOn id g (convexHull ℝ (σ : Set (t.ι → ℝ))) := fun _ _ =>
-    ⟨AffineMap.id ℝ _, fun _ _ => by rw [AffineMap.coe_id]⟩
-  have hv := PLHomeomorph.e_symm_ofVertexEquiv_apply_val (s := r.toOrderedTriangulation)
-    (t := r'.toOrderedTriangulation) (vertexEquivOfMapEq h) (map_vertexEquivOfMapEq h) x
-  refine (apply_coord r' hid _).trans ((linearExtension_apply _ _).trans ?_)
-  rw [apply_coord r haff, hv]
-  -- As in `apply_coord`, the vertex types are those of the retriangulations only by
-  -- definition, so the right side and the push-forward are rewritten by terms.
-  refine .trans ?_ (linearExtension_apply _ _).symm
-  exact (Finsupp.linearCombination_mapDomain _ _ _).trans
-    (congrArg (fun φ => Finsupp.linearCombination ℝ φ _)
-      (funext fun v => vertexEquivOfMapEq_apply_val h v))
+  refine (PLHomeomorph.coe_ofVertexEquiv_eq_iff _ _).mpr <|
+    (realizes_iff_coord_eq r' (map_vertexEquivOfMapEq h).le).mpr fun x => ?_
+  rw [← hf, apply_coord r haff, linearExtension_apply]
+  exact congrArg (fun φ => Finsupp.linearCombination ℝ φ _)
+    (funext fun v => (vertexEquivOfMapEq_apply_val h v).symm)
 
 end Retriangulation
 
