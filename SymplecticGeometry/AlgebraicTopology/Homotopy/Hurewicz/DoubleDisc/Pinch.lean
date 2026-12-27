@@ -102,8 +102,9 @@ theorem sphericalClass_doubledDisc_spherePinch {W : Set (X × X)} {l : X × X �
       (Ψ := fun y ↦ (H.toContinuousMap.comp ContinuousMap.prodSwap).curry y)
       ((ContinuousMap.const' : C(X, C(I, X))).continuous.comp_continuousOn hF)
       ((((H.toContinuousMap.comp ContinuousMap.prodSwap).curry).continuous.comp
-        continuous_coe).continuousOn) (fun y hy ↦ ?_) (fun _ _ ↦ rfl) (fun y _ ↦ ?_)
-      (fun _ _ ↦ rfl) (fun y _ ↦ ?_))
+        continuous_coe).continuousOn) (fun y hy ↦ ?_) (fun _ _ ↦ ContinuousMap.const_apply _ _)
+      (fun y _ ↦ ?_)
+      (fun _ _ ↦ ContinuousMap.const_apply _ _) (fun y _ ↦ ?_))
     · ext t
       simp [hH t y hy, hFw hy]
     · simp

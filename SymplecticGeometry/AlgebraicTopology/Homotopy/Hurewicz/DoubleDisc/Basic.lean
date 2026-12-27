@@ -9,6 +9,8 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import Mathlib.Topology.ContinuousMap.Basic
 public import Mathlib.Topology.Homotopy.Basic
 public import SymplecticGeometry.Geometry.Euclidean.Inversion
+import Mathlib.Analysis.Convex.Contractible
+import TauCeti.Topology.Homotopy.Contractible
 
 /-!
 # The doubled disc
@@ -42,7 +44,12 @@ copy of `g` enters the sphere with the opposite orientation.
   their values at time `0` to that of their values at time `1`. Their doubled disc is a map to
   `C(I, X)`, which is uncurried.
 * `SymplecticGeometry.doubledDisc_self_homotopic_const`: the doubled disc of `g` with itself is
-  homotopic to the constant map at `g z`, since it is `g` after a map to the closed disc.
+  homotopic to the constant map at `g z`, since it is `g` after a map to the closed disc, which is
+  contractible (Tau Ceti's `ContinuousMap.homotopic_of_contractibleSpace`).
+
+The homotopy of `SymplecticGeometry.doubledDisc_homotopic` is glued as Tau Ceti glues homotopies
+on a pushout in `CategoryTheory.IsPushout.cylinderDesc`: the pieces are curried to maps into
+`C(I, X)`, glued there, and the glued map is uncurried, which needs `I` to be locally compact.
 -/
 
 public section
@@ -218,16 +225,21 @@ disc `closedBall z r`, the doubled disc of `g` and `g` is homotopic to the const
 it is `g` after a map from the Riemann sphere to the closed disc, which is convex. -/
 theorem doubledDisc_self_homotopic_const {g : ℂ → X} (hg : ContinuousOn g (closedBall z r)) :
     (doubledDisc z hr g g hg hg (eqOn_refl _ _)).Homotopic (ContinuousMap.const _ (g z)) := by
+  have hz : z ∈ closedBall z r := mem_closedBall_self hr.le
+  have := (convex_closedBall z r).contractibleSpace ⟨z, hz⟩
   set e := doubledDisc z hr id id continuousOn_id continuousOn_id (eqOn_refl _ _)
-  have hmem : ∀ q : I × OnePoint ℂ, AffineMap.lineMap (e q.2) z (q.1 : ℝ) ∈ closedBall z r :=
-    fun q ↦ (convex_closedBall z r).lineMap_mem (doubledDisc_id_mem_closedBall z hr q.2)
-      (mem_closedBall_self hr.le) q.1.property
-  exact ⟨{
-    toFun q := g (AffineMap.lineMap (e q.2) z (q.1 : ℝ))
-    continuous_toFun := hg.comp_continuous ((e.continuous.comp continuous_snd).lineMap
-      continuous_const (continuous_subtypeVal.comp continuous_fst)) hmem
-    map_zero_left p := by simp [doubledDisc_self_apply z hr hg p, e]
-    map_one_left p := by simp }⟩
+  -- `g` on the closed disc, and `e` read as a map to the closed disc
+  let G : C(closedBall z r, X) := ⟨(closedBall z r).domRestrict g, hg.domRestrict⟩
+  let e' : C(OnePoint ℂ, closedBall z r) :=
+    ⟨fun p ↦ ⟨e p, doubledDisc_id_mem_closedBall z hr p⟩, e.continuous.subtype_mk _⟩
+  have he : doubledDisc z hr g g hg hg (eqOn_refl _ _) = G.comp e' := by
+    ext p
+    simpa only [G, e', ContinuousMap.comp_apply, ContinuousMap.coe_mk, Set.domRestrict_apply] using
+      doubledDisc_self_apply z hr hg p
+  have h := (ContinuousMap.Homotopic.refl G).comp
+    (ContinuousMap.homotopic_of_contractibleSpace e' (ContinuousMap.const _ ⟨z, hz⟩))
+  rw [← he, ContinuousMap.comp_const] at h
+  simpa only [G, ContinuousMap.coe_mk, Set.domRestrict_apply] using h
 
 end SymplecticGeometry
 
