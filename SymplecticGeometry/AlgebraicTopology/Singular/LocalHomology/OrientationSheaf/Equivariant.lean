@@ -55,7 +55,7 @@ After `TopCat.Sheaf.pullbackInvIsoPushforwardHom`, the transport
 the change of charts past the transport with
 `SymplecticGeometry.pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`
 reduces it to the case of one model on each side,
-`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`.
+`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`.
 
 For homeomorphisms `φ : M' ≃ₜ M` and `χ : N' ≃ₜ N` and local homeomorphisms `ψ : M → N` and
 `ψ' : M' → N'` with `ψ ∘ φ = χ ∘ ψ'`, the isomorphisms of
@@ -391,8 +391,8 @@ theorem pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIso
   erw [orientationSheafPushforwardIsoOfFinrankEq_def k I₁ I₂ hE φ.toContinuousMap φ.isHomeomorph,
     Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom,
     pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom k I₁ I₂ I₁ I₂
-      hE hM hN.symm, ← Category.assoc,
-    pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom]
+      hE hM hN.symm, ← Category.assoc, ← orientationSheafPushforwardIsoOfHomeomorph_def,
+    pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom]
   -- `rfl`: the two sides agree up to the same coercions, in the proofs that `φ⁻¹` is a local
   -- homeomorphism
   rfl
