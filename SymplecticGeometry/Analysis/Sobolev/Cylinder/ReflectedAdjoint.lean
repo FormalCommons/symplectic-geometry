@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.Analysis.InnerProductSpace.RealAdjoint
 public import TauCeti.Analysis.Sobolev.JetOperator
 public import TauCeti.Analysis.Sobolev.Strip.Jet
-import Mathlib.Analysis.Normed.Operator.Prod
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
+import SymplecticGeometry.Analysis.Normed.Operator.Prod.OpNormComp
 import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
 
 /-!
@@ -88,11 +88,9 @@ theorem adjointZeroth_apply (x : F × F × F →L[ℝ] F) :
 /-- `TauCeti.CylinderSobolev.adjointZeroth` does not increase the operator norm. -/
 theorem norm_adjointZeroth_le (x : F × F × F →L[ℝ] F) : ‖adjointZeroth x‖ ≤ ‖x‖ := by
   rw [adjointZeroth_apply]
-  refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+  refine (ContinuousLinearMap.opNorm_comp_fst_le _).trans ?_
   rw [LinearIsometryEquiv.norm_map]
-  refine mul_le_of_le_one_right (norm_nonneg _) (ContinuousLinearMap.norm_fst_le _ _ _) |>.trans ?_
-  exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-    (mul_le_of_le_one_right (norm_nonneg _) (ContinuousLinearMap.norm_inl_le_one _ _ _))
+  exact ContinuousLinearMap.opNorm_comp_inl_le _
 
 /-- **The reflected adjoint of a coefficient field.** For a coefficient field `a` on jets
 `(v, b, c)` of maps `ℝ × ℝ → F`, with zero-order part `B z = a z ∘ inl`, the field

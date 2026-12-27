@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
+import SymplecticGeometry.Analysis.Normed.Operator.Prod.OpNormComp
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.SquareIntegrable
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Decay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.WeightedDecay
@@ -106,9 +107,7 @@ theorem exists_norm_weightedCoeff_comp_inl_le (hκ : IsAdmissibleWeight Φ κ δ
     ∃ K : ℝ≥0, ∀ z, ‖((Φ i).weightedCoeff κ z).comp (inl ℝ F (F × F))‖ ≤ K := by
   obtain ⟨C, hC⟩ := hκ.exists_norm_deriv_le
   obtain ⟨K, hK⟩ := (Φ i).exists_norm_weightedCoeff_le hC
-  refine ⟨K, fun z ↦ (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_⟩
-  exact (mul_le_of_le_one_right (norm_nonneg _)
-    (ContinuousLinearMap.norm_inl_le_one ℝ F (F × F))).trans (hK z)
+  exact ⟨K, fun z ↦ (ContinuousLinearMap.opNorm_comp_inl_le _).trans (hK z)⟩
 
 /-- **Annihilators of the weighted operator on test sections decay at the rate of the weight.**
 Let `κ` be an admissible weight of rate `δ`. If `η` is square integrable on the strip and
