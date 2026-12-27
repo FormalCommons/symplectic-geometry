@@ -44,6 +44,7 @@ homeomorphism from this model pair onto the pair in `X`
 
 ## Main results
 
+* `TauCeti.CollarModel.isCompact_segments`: `L × [0, 1 / 2]` is compact when `L` is.
 * `TauCeti.CollarModel.isIso_singularHomologyMap_toLowerOutside`: the model inclusion induces
   isomorphisms on singular homology.
 * `TauCeti.IsCollar.toLowerOutside_comp_lowerOutsidePairIso_hom`: the map `m ↦ f m` is the model
@@ -59,7 +60,9 @@ and `TauCeti.CollarModel.isIso_singularHomologyMap_toLower` (copied into
 `SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/Boundary/FundamentalClass.lean`) from
 a point `b` to a set `L`, with `N × {0}` added to the larger set. The homotopy is the restriction
 of the copied `TauCeti.CollarModel.lowerHomotopy`. The file imports the bodies of the copied
-definitions (`import all`) to compute the values of that homotopy.
+definitions (`import all`) to compute the values of that homotopy. The proof of
+`TauCeti.CollarModel.isCompact_segments` adapts that of the copied private
+`TauCeti.CollarModel.isCompact_segment` from a point to a compact set.
 
 ## References
 
@@ -95,6 +98,22 @@ lemma mem_segments_iff {q : B × Ico (0 : ℝ) 1} : q ∈ segments L ↔ q.1 ∈
 /-- The segments over a point are the segment over it. -/
 lemma segments_singleton (b : B) : segments {b} = segment b :=
   Set.ext fun _ ↦ Iff.rfl
+
+variable [TopologicalSpace B] in
+/-- The set `L × [0, 1 / 2]` of `B × [0, 1)` is compact when `L` is. -/
+lemma isCompact_segments {L : Set B} (hL : IsCompact L) : IsCompact (segments L) := by
+  have hI : IsCompact (Iic half) := by
+    rw [IsEmbedding.subtypeVal.isCompact_iff, Set.image_subtype_val_Ico_Iic half]
+    exact isCompact_Icc (α := ℝ)
+  have hs : segments L = L ×ˢ Iic half := by
+    ext q
+    simp [← Subtype.coe_le_coe, coe_half]
+  rw [hs]
+  exact hL.prod hI
+
+@[simp]
+lemma mem_lower_iff {q : B × Ico (0 : ℝ) 1} : q ∈ lower B ↔ (q.2 : ℝ) < 1 / 2 :=
+  Iff.rfl
 
 /-- The points `(m, s)` of `B × [0, 1)` with `s < 1 / 2` and `m ∉ L`. -/
 def lowerOutside : Set (B × Ico (0 : ℝ) 1) := {q | (q.2 : ℝ) < 1 / 2 ∧ q.1 ∉ L}
