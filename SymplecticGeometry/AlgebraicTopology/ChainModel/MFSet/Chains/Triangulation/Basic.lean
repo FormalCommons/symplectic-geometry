@@ -355,8 +355,7 @@ theorem fundamentalSimplicialChain_simplex_top {n : ℕ} (ρ : C(PLCell.simplex.
   let c₀ : AbstractSimplicialComplex.RealizationCell (PLCell.simplex.{u} n).triangulation.K n :=
     ⟨(PLCell.stdSimplexIdxOrderIso (ULift.{u} (Fin (n + 1)))).symm ⊤, by
       rw [PLCell.coe_stdSimplexIdxOrderIso_symm_apply]
-      exact (Finset.card_univ (α := ULift.{u} (Fin (n + 1)))).trans
-        (by rw [Fintype.card_ulift, Fintype.card_fin])⟩
+      exact PLCell.card_univ_simplex⟩
   have hc₀ : c₀.val.val = (⊤ : (PLCell.simplex.{u} n).Idx).val :=
     PLCell.coe_stdSimplexIdxOrderIso_symm_apply _
   rw [fundamentalSimplicialChain_eq_finsum, finsum_eq_single _ c₀ fun c hc => ?_,
@@ -431,12 +430,6 @@ theorem intChainsToSimplicial_intChainsLof {n : ℕ} (g : Y.Generator X n)
   rw [intChainsToSimplicial, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
     LinearEquiv.coe_toLinearMap]
 
-/-- The inverse of `τ.cellIso i` keeps the strata. -/
-theorem idxIso_inv_cellIso (i : Y.ι) (s : (Y.cell i).Idx) :
-    PLCell.Iso.idxIso (inv (τ.cellIso i)) s = s := by
-  rw [PLCell.inv_idxIso, PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.symm_refl]
-  exact OrderIso.refl_apply (α := (Y.cell i).Idx) s
-
 /-- Let `w` be an orientation of the stratum `s` of the triangulated cell `τ.cell i`, read as an
 orientation of the face at `s`. Its transport along the face identification `τ.faceIso i s`
 followed by the inverse of `τ.cellIso` is the transport along the face identification of `Y` of
@@ -448,7 +441,7 @@ theorem orientationEquiv_faceIso_comp_inv_cellIso (i : Y.ι) (s : (Y.cell i).Idx
         (PLCell.Iso.idxIso _).map_top (((τ.cell i).faceOrientationEquiv s ⊤).symm w) =
       (Y.faceIso i s).orientationEquiv (PLCell.Iso.idxIso _).map_top
         (((Y.cell i).faceOrientationEquiv s ⊤).symm
-          ((inv (τ.cellIso i)).orientationEquiv (τ.idxIso_inv_cellIso i s) w)) := by
+          ((inv (τ.cellIso i)).orientationEquiv (τ.inv_cellIso_idxIso_apply i s) w)) := by
   have he : τ.faceIso i s ≫ inv (τ.cellIso (Y.faceIdx i s)) =
       (τ.plTriangulation i).toPLCellFaceIso s ≫ Y.faceIso i s := by
     rw [τ.faceIso_def, Category.assoc, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
@@ -457,7 +450,7 @@ theorem orientationEquiv_faceIso_comp_inv_cellIso (i : Y.ι) (s : (Y.cell i).Idx
       (PLCell.Iso.idxIso _).map_top, LinearEquiv.trans_apply]
   refine congrArg _ ((LinearEquiv.eq_symm_apply _).mpr ?_)
   refine (faceOrientationEquiv_orientationEquiv_of_val (inv (τ.cellIso i))
-    (τ.idxIso_inv_cellIso i s) _ (fun x => by
+    (τ.inv_cellIso_idxIso_apply i s) _ (fun x => by
       rw [PLCell.PLTriangulation.toPLCellFaceIso_apply_coe]
       exact (PLCell.PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation i) x.val).symm)
     _).trans ?_
@@ -482,7 +475,7 @@ theorem orientationEquiv_faceIso_incidence (i : Y.ι) (s : (Y.cell i).Idx)
     PLCell.Iso.orientationEquiv_comp _ _ (PLCell.Iso.idxIso _).map_top
       (PLCell.Iso.idxIso _).map_top,
     LinearEquiv.trans_apply, τ.orientationEquiv_faceIso_comp_inv_cellIso,
-    PLCell.Iso.orientationEquiv_incidence _ (τ.idxIso_inv_cellIso i s)
+    PLCell.Iso.orientationEquiv_incidence _ (τ.inv_cellIso_idxIso_apply i s)
       (PLCell.Iso.idxIso _).map_top hsl hs' hsl hs,
     PLCell.Iso.orientationEquiv_inv _ (PLCell.Iso.idxIso _).map_top, LinearEquiv.symm_apply_apply]
 
