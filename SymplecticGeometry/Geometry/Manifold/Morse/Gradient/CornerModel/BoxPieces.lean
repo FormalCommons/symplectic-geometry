@@ -340,7 +340,7 @@ theorem exists_continuousOn_mem_boxPieces {j : ℕ}
       ∀ τ ∈ Icc 0 (Real.exp (-T)), ∀ p ∈ A, F (τ, p) ∈ D.boxPieces j (γ' p) (D.exitGraph j) τ := by
   set box := closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)
   obtain ⟨T, hT, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
-    hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hSS' hρ₀' (h := fun _ ↦ D.η j) hγ hγr (fun _ _ ↦ hη)
+    ⟨hk, hm, hmS, hS, hΦs, hΦ₁⟩ hρ₀ hρ₀r hSS' hρ₀' (h := fun _ ↦ D.η j) hγ hγr (fun _ _ ↦ hη)
     (fun _ _ ↦ hηr) hγc (fun _ _ ↦ continuousOn_const)
   have hT1 : Real.exp (-T) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 hT)
   set I := Icc 0 (Real.exp (-T)) ×ˢ A
@@ -435,7 +435,8 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
         ∃ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), q = F (τ, p, v)) ∧
       IsBoxExitGraphs (D.Φ j) (D.r j) (D.ρ₀ j) T γ' A h := by
   obtain ⟨T, hT, F, h, hFc, hpair, hF0, hh0, hFpos, hsurj, hexit⟩ :=
-    exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr hγc
+    exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc ⟨hk, hm, hmS, hS, hΦs, hΦ₁⟩ hρ₀ hρ₀r
+      hγ hγr hγc
   have hrc := (D.B j).continuousOn_read hread
   -- The entrance coordinate is the unstable component of the first point in box coordinates.
   have hw : ∀ τ ∈ Icc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ v ∈ closedBall (0 : (D.B j).unstable) (D.r j),

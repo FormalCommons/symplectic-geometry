@@ -268,8 +268,9 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     hδsum hδlev hδcorr ρ₀ hρ₀ hρ₀δ X _ Q γ hγ hγr hγc
   have hΦ := hbox.isBoxSemiflow
   have hcont := hbox.continuousOn_Icc_zero_one
+  have hΦe := FlowSlabEstimates.mk hk hm hmL hL hΦs hΦ₁
   obtain ⟨T₀, hT₀, -, h, -, -, -, h0, -, -, hE⟩ :=
-    exists_continuousOn_pairs_and_graph_eq_exits hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hγ hγr hγc
+    exists_continuousOn_pairs_and_graph_eq_exits hΦ hcont hΦe hρ₀ hρ₀δ hγ hγr hγc
   have h0ρ₀ : (0 : B.unstable) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le
   -- The two estimates of the time between the levels, for `Φ` and this box.
   have hδlev' := hδlev Φ (fun s hs x hx ↦ hδsum s ⟨by linarith [hs.1], hs.2⟩ x hx)
@@ -283,8 +284,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
       hδcorr' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr
         (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout⟩,
     fun S' hLS' ρ₀' hρ₀' η hη hηr hηc hQ hinj hη0 ↦
-      ⟨exists_homeomorph_closure_biUnion_boxGluingPairs hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ
-        hLS' hρ₀' hγ hγr hη hηr hγc hηc hQ hinj hη0, fun a a' hin hout ↦ ?_⟩⟩
+      ⟨exists_homeomorph_closure_biUnion_boxGluingPairs hΦ hcont hΦe hρ₀ hρ₀δ hLS' hρ₀'
+        hγ hγr hη hηr hγc hηc hQ hinj hη0, fun a a' hin hout ↦ ?_⟩⟩
   · -- The exit over `z` is reached from a point `w` of the entrance disc inside the box.
     obtain ⟨w, hw, hseg, heq⟩ := mem_boxExits.1 (hE.mk_mem_boxExits hp hτ hz)
     have hw₀ : (γ p w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ :=

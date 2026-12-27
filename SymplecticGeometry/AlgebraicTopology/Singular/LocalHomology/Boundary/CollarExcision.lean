@@ -147,7 +147,7 @@ private lemma isIso_singularHomologyMap_lowerOutsideImagePair_inclusion [T2Space
   · refine eq_univ_of_forall fun (x : ↥((c '' segments L)ᶜ ∪ B)) ↦ mem_iUnion.2 ?_
     by_cases hx : (x : X) ∈ c '' segments L
     · exact ⟨true, mem_collarPart_iff.2 (mem_image_lower_of_mem_image_segments hcB
-        (x.property.resolve_left (not_not.2 hx)) hx)⟩
+        (x.property.resolve_left (notMem_compl_iff.2 hx)) hx)⟩
     · exact ⟨false, hx⟩
   · cases b
     · -- A point of `Kᶜ ∪ B` outside `K` lies in the subspace `Kᶜ`.
