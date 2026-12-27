@@ -144,6 +144,18 @@ theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_weightedCoeff
     ((Φ i).weightedCoeff_add_one κ) ((Φ i).weightedCoeff_apply_zero_fst κ)
     ((hcont.of_le (by norm_cast)).clm_comp contDiff_const) (fun z _ ↦ hK z) hlimp hlimm hη h
 
+/-- For an admissible weight, the weighted operator on `W1p F p` sends the jet of a test section
+`ξ` to the field `(Φ i).weightedCoeff κ` applied to the jet of `ξ`, almost everywhere on the
+strip. -/
+theorem weightedOperatorL_toW1p_ae_eq (hκ : IsAdmissibleWeight Φ κ δ)
+    (i : Fin (x.domain.length + 1)) (p : ℝ≥0∞) [Fact (1 ≤ p)] (ξ : testSection F) :
+    ⇑((Φ i).weightedOperatorL κ p (CylinderSobolev.toW1p p ξ)) =ᵐ[stripMeasure]
+      fun z ↦ (Φ i).weightedCoeff κ z (jet (ξ : ℝ × ℝ → F) z) := by
+  obtain ⟨L, hL⟩ := hκ.exists_norm_deriv_le
+  filter_upwards [(Φ i).coeFn_weightedOperatorL hL p (CylinderSobolev.toW1p p ξ),
+    StripSobolev.coeFn_jetLp p ξ] with z h₁ h₂
+  rw [h₁, StripSobolev.coe_toJetClosure, h₂]
+
 /-- **Annihilators of the weighted operator on `H¹` decay at the rate of the weight.** Let `κ` be
 an admissible weight of rate `δ`. If `η` is square integrable on the strip and
 `∫ Re ⟪η, (Φ i).weightedOperatorL κ 2 ξ⟫ = 0` for every `ξ ∈ H¹`, then `η` agrees almost
@@ -158,12 +170,10 @@ theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_weightedOperatorL
       η =ᵐ[stripMeasure] η₀ ∧ ∃ C : ℝ, ∀ z, ‖η₀ z‖ ≤ C * Real.exp (-δ * |z.1|) := by
   refine hκ.exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_weightedCoeff i hη
     fun ξ hξ ↦ ?_
-  obtain ⟨L, hL⟩ := hκ.exists_norm_deriv_le
   rw [← h (CylinderSobolev.toW1p 2 ⟨ξ, hξ⟩)]
   refine integral_congr_ae ?_
-  filter_upwards [(Φ i).coeFn_weightedOperatorL hL 2 (CylinderSobolev.toW1p 2 ⟨ξ, hξ⟩),
-    StripSobolev.coeFn_jetLp 2 (⟨ξ, hξ⟩ : testSection F)] with z h₁ h₂
-  rw [h₁, StripSobolev.coe_toJetClosure, h₂]
+  filter_upwards [hκ.weightedOperatorL_toW1p_ae_eq i 2 ⟨ξ, hξ⟩] with z hz
+  rw [hz]
 
 /-- **Annihilators of the weighted operator on `H¹` lie in every `Lʳ`.** Let `κ` be an admissible
 weight. If `η` is square integrable on the strip and `∫ Re ⟪η, (Φ i).weightedOperatorL κ 2 ξ⟫ = 0`
