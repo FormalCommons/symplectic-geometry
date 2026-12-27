@@ -54,7 +54,7 @@ same orbit of the flow and the sum map `B.addL` is injective.
 
 * `SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le_comp_negGradientFlow`:
   the equal-time boundary estimate for the negative gradient flow read in the box chart.
-* `SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_eq`:
+* `SymplecticGeometry.NegGradientBoxChart.exists_hasEqualTimeEstimate`:
   the same estimate for every map that reads the negative gradient flow forward on a small box.
 * `SymplecticGeometry.NegGradientBoxChart.norm_readUnstable_sub_add_norm_readStable_sub_le`:
   the estimate read on `M`, for orbit segments whose starting points lie off the box but are read
@@ -202,6 +202,7 @@ theorem exists_forall_norm_snd_sub_add_norm_fst_flow_sub_le_comp_negGradientFlow
     closedBall_prod_closedBall_subset_of_le hδ.2
   exact hT₀ t ht p (hsub hp) q (hsub hq) (fun u hu ↦ hsub (hpt u hu)) fun u hu ↦ hsub (hqt u hu)
 
+variable {g} in
 /-- **The equal-time boundary estimate for any map that reads the flow in a box.** Let `c` be a
 nondegenerate critical point of a `C²` function `f` whose Morse index is neither `0` nor
 `finrank ℝ E`, and `B` a box chart at `c` (`SymplecticGeometry.NegGradientBoxChart`), with factors
@@ -219,8 +220,8 @@ the box, `‖p.2 - q.2‖ + ‖(Ψ t p).1 - (Ψ t q).1‖ ≤ θ (‖p.1 - q.1�
 The condition on `Ψ` is the one that `SymplecticGeometry.BoxChainData.ReadsFlow` asks of the map
 of each box of a chain. The radius `δ₀` does not depend on `θ`, so a box of a fixed radius
 `δ ≤ δ₀` has the estimate for every `θ > 0`. -/
-theorem exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_eq
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
+theorem NegGradientBoxChart.exists_hasEqualTimeEstimate
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c)
     (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E)
@@ -285,7 +286,7 @@ although `y₁`, `y₂` need not lie in the box: only `Φ 0 yᵢ` does, and it i
 of `M` as `yᵢ`.
 
 This is how the estimate of
-`SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_eq`
+`SymplecticGeometry.NegGradientBoxChart.exists_hasEqualTimeEstimate`
 applies to the maps of a chain of boxes. -/
 theorem norm_readUnstable_sub_add_norm_readStable_sub_le {ρ θ T₀ t : ℝ}
     (Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable)

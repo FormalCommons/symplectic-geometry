@@ -33,7 +33,7 @@ of the tower. The maps `D.Φ j` read the negative gradient flow
 the equal-time boundary estimate of the box at the radius `r j` over to the two segments. That
 estimate is a hypothesis of the theorem; when the `RiemannianBundle` instance is the one of `g`,
 it is the conclusion of
-`SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_eq`
+`SymplecticGeometry.NegGradientBoxChart.exists_hasEqualTimeEstimate`
 (`Box/BoundaryData.lean`) at the radius `r j`, when `r j` is small enough and the Morse index of
 `D.c (j + 1)` is neither `0` nor `finrank ℝ E`.
 
@@ -127,7 +127,7 @@ in the box chart `D.B j`,
 
 When the `RiemannianBundle` instance is the one of `g`, `⟨g.toRiemannianMetric⟩`, which norms
 the factors of the box charts, the hypothesis on box `j` follows from
-`SymplecticGeometry.exists_forall_norm_snd_sub_add_norm_fst_sub_le_of_negGradientFlow_read_eq`
+`SymplecticGeometry.NegGradientBoxChart.exists_hasEqualTimeEstimate`
 for every radius `r j ∈ (0, δ₀]`, with `δ₀` depending only on the box chart, when the Morse index
 of the critical point `D.c (j + 1)` of box `j` is neither `0` nor `finrank ℝ E`. The tower bounds
 `r j` only by `D.r j` (`BoxChainData.IsGluingTower.r_le`) and says nothing of that Morse index,
