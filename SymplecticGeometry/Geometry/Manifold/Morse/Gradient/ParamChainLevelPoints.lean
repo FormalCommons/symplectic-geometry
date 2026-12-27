@@ -623,9 +623,7 @@ theorem IsGluingTower.chainLevelPoints_eq_brokenRecordThrough
   have hL := fun i ↦ IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb (horb i)
     (Flow.value_mem_Icc_of_chain hf.continuous (antitone_negGradientFlow g hf) hz
       (Or.inr ⟨i, 0, Flow.map_zero_apply _ _⟩))
-  have hcrit : ∀ j, c j ∈ criticalPoints 𝓘(ℝ, E) f := Fin.cases
-    (mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf (hz 0).1)
-    fun i ↦ mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf (hz i).2
+  have hcrit := mem_criticalPoints_of_chain g hf hz
   have hrec := Flow.eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem (x := c)
     hf.continuous (fun _ ↦ strictAnti_negGradientFlow g hf) hcc hb.dense
     (fun i j ↦ (hb.lv_ne i _ (hcrit j)).symm) hb.mem_brokenTrajectorySpace

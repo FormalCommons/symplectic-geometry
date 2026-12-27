@@ -295,6 +295,18 @@ theorem mem_criticalPoints_of_mem_stableSet_negGradientFlow (hf : ContMDiff 𝓘
     {x y : M} (hy : y ∈ (negGradientFlow g hf).stableSet x) : x ∈ criticalPoints 𝓘(ℝ, E) f :=
   (forall_negGradientFlow_eq_self_iff g hf).1 (Flow.fixed_of_mem_stableSet hy)
 
+/-- **Every point of a chain of gradient trajectories is critical**: for points
+`c 0, …, c (k + 1)` and `z j ∈ W^u(c j) ∩ W^s(c (j + 1))` for the negative gradient flow, each
+`c i` is a critical point of `f`, as the source or the target of a trajectory `z j`. The chain has
+at least one trajectory: a single point need not be critical. -/
+theorem mem_criticalPoints_of_chain (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {k : ℕ}
+    {c : Fin (k + 2) → M} {z : Fin (k + 1) → M}
+    (hz : ∀ j : Fin (k + 1), z j ∈ (negGradientFlow g hf).unstableSet (c j.castSucc) ∩
+      (negGradientFlow g hf).stableSet (c j.succ)) (i : Fin (k + 2)) :
+    c i ∈ criticalPoints 𝓘(ℝ, E) f :=
+  Fin.cases (mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf (hz 0).1)
+    (fun j ↦ mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf (hz j).2) i
+
 /-- **A point along whose orbit `f` is constant is critical**: it is a rest point of the negative
 gradient flow, and those are the critical points of `f`. -/
 theorem mem_criticalPoints_of_forall_apply_negGradientFlow_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
