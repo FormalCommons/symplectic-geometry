@@ -1457,26 +1457,27 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
 
 1. *The data at `γ`.* Two new files.
    - `Morse/Gradient/Box/Setup.lean` (one box, about 200 lines).
-     `nonempty_negGradientBoxChart` forgets the reading of the stable and
-     unstable *sets* that
+     The reading of the stable and unstable *sets* that
      `exists_mem_maximalAtlas_negGradientFlow_mem_iff` gives (its last
-     two clauses), and `IsSaddlePair` asks for it
+     two clauses) is what `IsSaddlePair` asks for
      (`NegGradientBoxChart.ReadsInvariantSets`). So the file first states
      `exists_negGradientBoxChart_readsInvariantSets`: at a nondegenerate
      critical point `c` of a `C³` function there are a box chart `B` and
      `R₀ > 0` with `closedBall 0 R₀ ⊆ B.q.target` on which
      `B.q.symm w ∈ W^s(c) ↔ w ∈ range B.P` and
-     `B.q.symm w ∈ W^u(c) ↔ B.P w = 0`; the proof is that of
+     `B.q.symm w ∈ W^u(c) ↔ B.P w = 0`, that is
+     `B.ReadsInvariantSets B R₀ R₀`; it replaces the former
      `nonempty_negGradientBoxChart`, keeping those clauses. Then
      `NegGradientBoxChart.exists_boxSetup`: for such `B` and `R₀`, and
      `0 < ind c < finrank ℝ E`, there are `Φ` and `r₀ > 0` such that for
-     every `r ∈ (0, r₀]`: `B.addL` maps the box of radius `r` into
-     `closedBall 0 R₀`; `B.ReadsFlowOn r Φ`; `IsBoxFlow Φ r`;
+     every `r ∈ (0, r₀]`, `B.IsBoxSetup R₀ Φ r`: `B.addL` maps the box of
+     radius `r` into `closedBall 0 R₀`; `B.ReadsFlowOn r Φ`; `IsBoxFlow Φ r`;
      `StableSetOnFactor r`, `UnstableSetOnFactor r`,
-     `StableFactorInStableSet r`, `UnstableFactorInUnstableSet r`; box
-     and slab estimates at radius `r` for one set of constants of the
-     form of `IsBrokenChainSetup.estimates_zero`; and, for every
-     `θ > 0`, a time `T₁` with `B.HasEqualTimeEstimate r θ T₁`. Besides,
+     `StableFactorInStableSet r`, `UnstableFactorInUnstableSet r`; and,
+     for every `θ > 0`, a time `T₁` with `B.HasEqualTimeEstimate r θ T₁`;
+     besides, box and slab estimates at every such radius `r` for one
+     set of constants of the form of `IsBrokenChainSetup.estimates_zero`,
+     and
      the estimates clause of `IsBrokenChainStep` holds for `Φ` as it
      stands. Sources: `Φ`, its two reading clauses, `IsBoxFlow` and both
      families of estimates are the clauses of
@@ -1484,7 +1485,9 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
      already bundles what `exists_isBoxRead` and
      `exists_box_estimates_comp_negGradientFlow_one_comp_symm` give, so
      these two are not applied separately; `ReadsFlowOn` is its second
-     clause for `t ≥ 0`; the four factor readings come from the ball
+     clause for `t ≥ 0`, once `Φ` is the identity off the box of radius
+     `r₀`, since `ReadsFlowOn` also reads orbits from points off the box;
+     the four factor readings come from the ball
      readings, by `stableSetOnFactor_of_mapsTo`,
      `unstableSetOnFactor_of_mapsTo` and, for the converse inclusions,
      `B.addL (x, 0) ∈ range B.P`; the equal-time estimate is
