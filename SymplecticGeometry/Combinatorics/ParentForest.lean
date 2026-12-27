@@ -53,6 +53,9 @@ below it.
 * `TauCeti.IsAncestor.eq_of_parent_eq_none`: a vertex without a parent is its only ancestor.
 * `SymplecticGeometry.exists_isAncestor_parent_eq_none`: on a finite type, under a well-founded
   child relation, every vertex has an ancestor without a parent.
+* `SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq`: on a finite type, under a
+  well-founded child relation, a vertex that is the only one without a parent is an ancestor of
+  every vertex.
 * `SymplecticGeometry.exists_isAncestor_forall_parent_ne`: under a well-founded child relation,
   every vertex has a descendant that is no vertex's parent.
 * `SymplecticGeometry.transGen_of_iterate_bind_eq_some`: a vertex reached from `w` by following
@@ -126,6 +129,14 @@ theorem exists_isAncestor_parent_eq_none [Finite V] {parent : V → Option V}
   cases hp : parent r with
   | none => rfl
   | some j => exact absurd hp (hmin j (IsAncestor.head hp hr))
+
+/-- On a finite type, if the relation "`i` is a child of `j`" given by `parent` is well founded
+and `r` is the only vertex without a parent, then `r` is an ancestor of every vertex. -/
+theorem isAncestor_of_forall_parent_eq_none_imp_eq [Finite V] {parent : V → Option V}
+    (h : WellFounded fun i j ↦ parent i = some j) {r : V}
+    (hr : ∀ i, parent i = none → i = r) (v : V) : IsAncestor parent r v := by
+  obtain ⟨r', hr', hr'v⟩ := exists_isAncestor_parent_eq_none h v
+  rwa [← hr r' hr']
 
 /-- **Every vertex has a leaf below it.** If the relation "`i` is a child of `j`" given by `parent`
 is well founded, then every vertex `v` is an ancestor of some `w` that is the parent of no

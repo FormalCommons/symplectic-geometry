@@ -36,6 +36,13 @@ the value `0`.
 * `ThickenedTrajectory.finrank_range_sobolevNodeDiffL`: their rank is `dim M` times the number of
   spheres.
 
+## The model space
+
+Unlike `Gluing/Linear/Grading.lean` and `Moduli/Thickening/Stratum.lean`, which allow any model
+space `H`, this file takes `I : ModelWithCorners ℝ E E`: its statements are about the thickened
+trajectories of `Moduli/Thickening/Basic.lean` (`ThickenedTrajectory`), which are defined only over
+such a model. So they apply to what `Grading.lean` gives only when `H = E`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of

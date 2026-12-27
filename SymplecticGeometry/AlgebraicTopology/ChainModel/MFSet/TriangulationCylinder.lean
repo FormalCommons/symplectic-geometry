@@ -636,7 +636,8 @@ theorem triangulationCylinder_faceIso_cyl_interval (i : Y.ι) (s : (τ.cell i).I
 `i` at `s × Δ¹` sends a point `x` of the cylinder of `Y.faceIdx i s` to a point of the cylinder
 of `i` whose first coordinate is the image of the first coordinate of `x` under the inverse of
 `τ.faceIso i s`. -/
-theorem triangulationCylinder_inv_faceIso_cyl_interval_apply_fst (i : Y.ι) (s : (τ.cell i).Idx)
+theorem fst_inv_triangulationCylinder_faceIso_cyl_interval_apply (i : Y.ι)
+    (s : (τ.cell i).Idx)
     (x : (triangulationCylinder τ hτ).cell
       ((triangulationCylinder τ hτ).faceIdx (cyl i) (interval s : (τ.cell i).CylinderIdx))) :
     (inv ((triangulationCylinder τ hτ).faceIso (cyl i) (interval s : (τ.cell i).CylinderIdx))
@@ -658,7 +659,7 @@ theorem triangulationCylinder_faceIso_cyl_atZero (i : Y.ι) (s : (τ.cell i).Idx
 at `s × {0}` maps a point `x` of the cell of `zero (Y.faceIdx i s)` to the point `(y, 0)` of the
 cylinder, where `y` is the image of `x` under `τ.cellIso (Y.faceIdx i s)` followed by the inverse
 of the face identification `τ.faceIso i s`. -/
-theorem triangulationCylinder_inv_faceIso_cyl_atZero_apply (i : Y.ι) (s : (τ.cell i).Idx)
+theorem inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe (i : Y.ι) (s : (τ.cell i).Idx)
     (x : (triangulationCylinder τ hτ).cell
       ((triangulationCylinder τ hτ).faceIdx (cyl i) (atZero s : (τ.cell i).CylinderIdx))) :
     (inv ((triangulationCylinder τ hτ).faceIso (cyl i) (atZero s : (τ.cell i).CylinderIdx))
@@ -682,7 +683,7 @@ theorem triangulationCylinder_faceIso_cyl_atOne (i : Y.ι) (σ : Face (τ.cell i
 of `i` at `σ × {1}` sends a point `x` of the standard simplex of dimension `σ.card - 1` to the
 point of the cylinder on `τ.cell i` given by the inverses of the increasing identification
 `PLCell.stdSimplexIsoSimplex` and of `PLCell.cylinderFaceAtOneIso σ`. -/
-theorem triangulationCylinder_inv_faceIso_cyl_atOne_apply_coe (i : Y.ι)
+theorem inv_triangulationCylinder_faceIso_cyl_atOne_apply_coe (i : Y.ι)
     (σ : Face (τ.cell i).triangulation.K)
     (x : (triangulationCylinder τ hτ).cell
       ((triangulationCylinder τ hτ).faceIdx (cyl i) (atOne σ : (τ.cell i).CylinderIdx))) :
@@ -726,21 +727,22 @@ def triangulationCylinderι₁ : simplicial.{u} ⟶ triangulationCylinder τ hτ
 theorem triangulationCylinderι₀_map (i : Y.ι) : (triangulationCylinderι₀ τ hτ).map i = zero i :=
   (rfl)
 
+-- Not `@[simp]`: the right side is the identity of `Y.cell i`, which is the cell of `zero i`
+-- only by unfolding, so after this rewrite `IsIso.inv_id` no longer matches `inv` of it. The
+-- `simp` lemma is the pointwise `inv_triangulationCylinderι₀_iso_apply`; the same holds at the
+-- end `1`.
 /-- The isomorphisms of cells of the inclusion at the end `0` are identities. -/
-@[simp]
 theorem triangulationCylinderι₀_iso (i : Y.ι) :
     (triangulationCylinderι₀ τ hτ).iso i = 𝟙 (Y.cell i) :=
   (rfl)
 
 /-- The inverse of the isomorphism of cells of the inclusion at the end `0` fixes each point. -/
+@[simp]
 theorem inv_triangulationCylinderι₀_iso_apply (i : Y.ι)
     (x : (triangulationCylinder τ hτ).cell ((triangulationCylinderι₀ τ hτ).map i)) :
     inv ((triangulationCylinderι₀ τ hτ).iso i) x = (x : Y.cell i) := by
-  -- The cell of `zero i` is `Y.cell i` by definition, and the isomorphism is its identity; read in
-  -- these types, `IsIso.inv_id` applies.
-  change ConcreteCategory.hom (inv (𝟙 (Y.cell i))) x = x
-  rw [IsIso.inv_id]
-  exact CategoryTheory.id_apply x
+  rw [triangulationCylinderι₀_iso]
+  exact (ConcreteCategory.congr_hom IsIso.inv_id x).trans (CategoryTheory.id_apply x)
 
 /-- The inclusion at the end `1` sends `n` to `one n`. -/
 @[simp]
@@ -749,7 +751,6 @@ theorem triangulationCylinderι₁_map (n : ULift.{u} ℕ) :
   (rfl)
 
 /-- The isomorphisms of cells of the inclusion at the end `1` are identities. -/
-@[simp]
 theorem triangulationCylinderι₁_iso (n : ULift.{u} ℕ) :
     (triangulationCylinderι₁ τ hτ).iso n = 𝟙 (simplex.{u} n.down) :=
   (rfl)
@@ -770,6 +771,7 @@ theorem orientationEquiv_triangulationCylinderι₁_iso_apply (n : ULift.{u} ℕ
   LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (triangulationCylinderι₁_iso τ hτ n) h) z
 
 /-- The inverse of the isomorphism of cells of the inclusion at the end `1` fixes each point. -/
+@[simp]
 theorem inv_triangulationCylinderι₁_iso_apply (n : ULift.{u} ℕ)
     (x : (triangulationCylinder τ hτ).cell ((triangulationCylinderι₁ τ hτ).map n)) :
     inv ((triangulationCylinderι₁ τ hτ).iso n) x = (x : simplex.{u} n.down) := by
