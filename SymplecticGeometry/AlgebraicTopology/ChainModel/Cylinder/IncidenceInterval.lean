@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Orientation
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Orientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Orientation
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.StaircaseProd

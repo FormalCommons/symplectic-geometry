@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
-public import TauCeti.Topology.Homotopy.AsymptoticCylinder
+public import SymplecticGeometry.Topology.Homotopy.AsymptoticLoopMap
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Tendsto
 
@@ -18,7 +18,8 @@ Let `f : ℝ × ℝ → M` be a cylinder in a manifold whose loops `t ↦ f (s, 
 that it traces, which runs through the loop of `f` at the height `s = log (r / (1 - r))` at the
 time `r ∈ (0, 1)`, and is closed up by `γ₀` and `γ₁` at `r = 0` and `r = 1`.
 
-The map `SymplecticGeometry.asymptoticLoopMap φ ψ₀ ψ₁` of the square does the same for any maps
+The map `SymplecticGeometry.asymptoticLoopMap φ ψ₀ ψ₁` of the square
+(`SymplecticGeometry/Topology/Homotopy/AsymptoticLoopMap.lean`) does the same for any maps
 `φ : ℝ × ℝ → Y` and `ψ₀ ψ₁ : I → Y`; for a cylinder and its asymptotic loops it is the homotopy
 itself (`SymplecticGeometry.asymptoticLoopHomotopy_eq_asymptoticLoopMap`). Applied to a frame
 `φ z : G →L T_(f z) M` along the cylinder, from a finite-dimensional space `G`, whose vectors
@@ -32,10 +33,6 @@ loops converge locally uniformly in `v` comes from the convergence on each vecto
 frames are linear and `G` is finite-dimensional (`Bundle.tendsto_prod_mk_apply_of_forall_tendsto`).
 The frames `ψ₀` and `ψ₁` close up at `t = 1` because they are limits of the periodic frame `φ`
 (`Bundle.eq_of_tendsto_mk_nhds_mk`).
-
-The map `SymplecticGeometry.asymptoticLoopMap` is built like the private map of the square
-underlying `TauCeti.asymptoticLoopHomotopy`, but from maps `ψ₀`, `ψ₁` that are not paths: the
-frames are continuous only as maps into the tangent bundle.
 -/
 
 public section
@@ -43,68 +40,6 @@ public section
 open Bundle Filter Set Topology
 
 namespace SymplecticGeometry
-
-section Map
-
-variable {Y : Type*}
-
-/-- The map of the square that is `ψ₀ t` at the point `(0, t)`, `ψ₁ t` at `(1, t)`, and
-`φ (log (r / (1 - r)), t)` at `(r, t)` for `0 < r < 1`. -/
-noncomputable def asymptoticLoopMap (φ : ℝ × ℝ → Y) (ψ₀ ψ₁ : unitInterval → Y)
-    (q : unitInterval × unitInterval) : Y :=
-  if (q.1 : ℝ) = 0 then ψ₀ q.2 else if (q.1 : ℝ) = 1 then ψ₁ q.2
-    else φ (Real.log (q.1 / (1 - q.1)), q.2)
-
-theorem asymptoticLoopMap_def (φ : ℝ × ℝ → Y) (ψ₀ ψ₁ : unitInterval → Y)
-    (q : unitInterval × unitInterval) :
-    asymptoticLoopMap φ ψ₀ ψ₁ q = if (q.1 : ℝ) = 0 then ψ₀ q.2 else if (q.1 : ℝ) = 1 then ψ₁ q.2
-      else φ (Real.log (q.1 / (1 - q.1)), q.2) :=
-  (rfl)
-
-variable {φ : ℝ × ℝ → Y} {ψ₀ ψ₁ : unitInterval → Y}
-
-@[simp]
-theorem asymptoticLoopMap_zero (t : unitInterval) : asymptoticLoopMap φ ψ₀ ψ₁ (0, t) = ψ₀ t := by
-  simp [asymptoticLoopMap_def]
-
-@[simp]
-theorem asymptoticLoopMap_one (t : unitInterval) : asymptoticLoopMap φ ψ₀ ψ₁ (1, t) = ψ₁ t := by
-  simp [asymptoticLoopMap_def]
-
-theorem asymptoticLoopMap_of_mem_Ioo {r : unitInterval} (hr : (r : ℝ) ∈ Ioo 0 1)
-    (t : unitInterval) :
-    asymptoticLoopMap φ ψ₀ ψ₁ (r, t) = φ (Real.log (r / (1 - r)), t) := by
-  simp [asymptoticLoopMap_def, hr.1.ne', hr.2.ne]
-
-/-- A map `g` applied to the map of the square of `φ`, `ψ₀` and `ψ₁` is the map of the square of
-their composites with `g`. -/
-theorem apply_asymptoticLoopMap {Z : Type*} (g : Y → Z) (q : unitInterval × unitInterval) :
-    g (asymptoticLoopMap φ ψ₀ ψ₁ q) = asymptoticLoopMap (g ∘ φ) (g ∘ ψ₀) (g ∘ ψ₁) q := by
-  simp only [asymptoticLoopMap_def]
-  split_ifs <;> rfl
-
-/-- **The free homotopy traced by a cylinder is its map of the square.** The free homotopy of loops
-`TauCeti.asymptoticLoopHomotopy` traced by a cylinder `w` with asymptotic loops `γ₀` and `γ₁`
-is `SymplecticGeometry.asymptoticLoopMap w γ₀ γ₁` at every point of the square. -/
-theorem asymptoticLoopHomotopy_eq_asymptoticLoopMap [TopologicalSpace Y] {w : ℝ × ℝ → Y}
-    {x y : Y} {γ₀ : Path x x} {γ₁ : Path y y} (hw : Continuous w)
-    (hloop : ∀ s, w (s, 0) = w (s, 1))
-    (h₀ : ∀ t : unitInterval, Tendsto w (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (γ₀ t)))
-    (h₁ : ∀ t : unitInterval, Tendsto w (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (γ₁ t)))
-    (q : unitInterval × unitInterval) :
-    TauCeti.asymptoticLoopHomotopy hw hloop h₀ h₁ q = asymptoticLoopMap w γ₀ γ₁ q := by
-  obtain ⟨r, t⟩ := q
-  by_cases hr₀ : (r : ℝ) = 0
-  · obtain rfl : r = 0 := Subtype.ext hr₀
-    simp
-  by_cases hr₁ : (r : ℝ) = 1
-  · obtain rfl : r = 1 := Subtype.ext hr₁
-    simp
-  have hr : (r : ℝ) ∈ Ioo 0 1 :=
-    ⟨lt_of_le_of_ne r.property.1 (Ne.symm hr₀), lt_of_le_of_ne r.property.2 hr₁⟩
-  rw [TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo _ _ _ _ hr, asymptoticLoopMap_of_mem_Ioo hr]
-
-end Map
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {G : Type*} [NormedAddCommGroup G]
   [NormedSpace ℝ G] {φ : ℝ × ℝ → G →L[ℝ] E} {ψ₀ ψ₁ : unitInterval → G →L[ℝ] E}
