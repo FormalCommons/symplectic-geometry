@@ -167,6 +167,31 @@ theorem complexUnitSquare_apply (v : I^(Fin 2)) :
     complexUnitSquare v = ((v 0 : ℝ) : ℂ) + ((v 1 : ℝ) : ℂ) * Complex.I :=
   (rfl)
 
+/-- The clamp of `ℂ` onto the closed unit square is a left inverse of the square
+`(s, t) ↦ s + t i`. -/
+@[simp]
+theorem projUnitSquare_complexUnitSquare (v : I^(Fin 2)) :
+    projUnitSquare (complexUnitSquare v) = v := by
+  ext i
+  rw [complexUnitSquare_apply]
+  fin_cases i <;> simp
+
+/-- The square `(s, t) ↦ s + t i` undoes the clamp of `ℂ` onto the closed unit square on the
+points of that square. -/
+theorem complexUnitSquare_projUnitSquare {p : ℂ} (hp : p ∈ Icc 0 1 ×ℂ Icc 0 1) :
+    complexUnitSquare (projUnitSquare p) = p := by
+  rw [Complex.mem_reProdIm] at hp
+  rw [complexUnitSquare_apply]
+  apply Complex.ext <;> simp [projIcc_of_mem _ hp.1, projIcc_of_mem _ hp.2]
+
+/-- The square `(s, t) ↦ s + t i` undoes the clamp of `ℂ` onto the closed unit square on the
+open unit square. -/
+theorem complexUnitSquare_projUnitSquare_of_mem_openSquare {p : ℂ} (hp : p ∈ openSquare) :
+    complexUnitSquare (projUnitSquare p) = p := by
+  rw [mem_openSquare_iff] at hp
+  exact complexUnitSquare_projUnitSquare
+    (Complex.mem_reProdIm.2 ⟨⟨hp.1.1.le, hp.1.2.le⟩, hp.2.1.le, hp.2.2.le⟩)
+
 /-- The square `(s, t) ↦ s + t i` sends the boundary of `I²` off every point of the open unit
 square of `ℂ`. -/
 theorem complexUnitSquare_ne_of_mem_boundary {p : ℂ} (hp : p ∈ openSquare) {v : I^(Fin 2)}
