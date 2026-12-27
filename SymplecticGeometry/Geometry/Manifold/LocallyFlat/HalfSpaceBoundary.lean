@@ -50,6 +50,12 @@ inclusion `∂C → C`
 (`SymplecticGeometry.IsNormalSliceChart.mem_productChartWithBoundary_boundaryChart_source_iff`),
 and then both send it to the same point of `T`
 (`SymplecticGeometry.IsNormalSliceChart.coe_productChartWithBoundary_boundaryChart_apply`).
+For a point `x` of `S` in the source of `e`, the product chart up to the boundary of `e` sends
+`(0, φ x)` to `x`
+(`productChartWithBoundary_apply_zero_boundarySliceHomeomorph`), so that `x` lies over its image
+of `D ×ˢ K` when `0 ∈ D` and `φ x ∈ K`
+(`coe_notMem_compl_preimage_image_productChartWithBoundary_union_empty`); both are in the
+namespace `SymplecticGeometry.IsNormalSliceChart`.
 
 ## References
 
@@ -230,6 +236,44 @@ theorem coe_productChartWithBoundary_boundaryChart_apply
   rw [productChartWithBoundary_apply, productChartWithBoundary_apply,
     he.coe_boundaryChart_symm_apply hp'.2, h.coe_coe_boundarySliceHomeomorph_apply,
     Prod.map_apply, id_eq, he.kerToHalfSpace_boundaryChart_apply_snd hp'.1]
+
+omit [Nonempty ((f.halfSpaceModelWithCorners hf).boundary T)] [FiniteDimensional ℝ E]
+  [Nonempty {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}] in
+/-- The product chart up to the boundary of `e` sends `(0, φ x)` to `x`, for a point `x` of the
+boundary slice `S` in the source of `e`, the homeomorphism
+`φ = IsNormalCoordinate.boundarySliceHomeomorph : S ≃ₜ ∂C` and the charts
+`IsNormalCoordinate.chartedSpace` of `C`. -/
+theorem productChartWithBoundary_apply_zero_boundarySliceHomeomorph
+    (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
+    (hx : ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ e.source) :
+    letI := h.chartedSpace
+    he.productChartWithBoundary (0, (h.boundarySliceHomeomorph x : C)) = x := by
+  let := h.chartedSpace
+  rw [he.productChartWithBoundary_apply_zero (by rwa [h.coe_coe_boundarySliceHomeomorph_apply]),
+    h.coe_coe_boundarySliceHomeomorph_apply]
+
+omit [Nonempty ((f.halfSpaceModelWithCorners hf).boundary T)] [FiniteDimensional ℝ E]
+  [Nonempty {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}] in
+/-- A point `x` of the boundary slice `S` in the source of `e`, with `φ x ∈ K` for the
+homeomorphism `φ = IsNormalCoordinate.boundarySliceHomeomorph : S ≃ₜ ∂C`, is, as a point of
+`∂T`, not in the union of `∅` with the complement of the preimage in `∂T` of the image
+`Ψ '' (D ×ˢ K)` under the product chart up to the boundary `Ψ` of `e`, for `D ∋ 0` and the charts
+`IsNormalCoordinate.chartedSpace` of `C`. This is the boundary counterpart of
+`IsNormalSliceChart.coe_notMem_compl_image_productChartWithBoundary_union_boundary`, with `∅` in
+place of the manifold boundary, since `∂T`, charted on `ker f`, has none. -/
+theorem coe_notMem_compl_preimage_image_productChartWithBoundary_union_empty {D : Set F}
+    {K : Set C} (h0 : (0 : F) ∈ D)
+    (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
+    (hxK : letI := h.chartedSpace; (h.boundarySliceHomeomorph x : C) ∈ K)
+    (hx : ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ e.source) :
+    letI := h.chartedSpace
+    (x : (f.halfSpaceModelWithCorners hf).boundary T) ∉
+      (((↑) : (f.halfSpaceModelWithCorners hf).boundary T → T) ⁻¹'
+        (he.productChartWithBoundary '' (D ×ˢ K)))ᶜ ∪ ∅ := by
+  let := h.chartedSpace
+  rw [union_empty, mem_compl_iff, not_not, mem_preimage,
+    ← he.productChartWithBoundary_apply_zero_boundarySliceHomeomorph h x hx]
+  exact mem_image_of_mem _ (mk_mem_prod h0 hxK)
 
 end IsNormalSliceChart
 
