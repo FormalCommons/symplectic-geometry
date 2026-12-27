@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 

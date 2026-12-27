@@ -9,7 +9,7 @@ public import SymplecticGeometry.Dynamics.Flow.LevelFlowOut
 public import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import Mathlib.Geometry.Manifold.Algebra.Structures
 import SymplecticGeometry.Dynamics.Flow.Invariant
-import TauCeti.Geometry.Manifold.MFDeriv.Curve
+import SymplecticGeometry.Geometry.Manifold.Flow.Velocity
 
 /-!
 # Smoothness of the weighted flow-out of a function from a level crossed upwards
@@ -93,13 +93,11 @@ theorem mvfderiv_levelFlowOut (hOinv : IsInvariant Φ O)
     (hd : MDifferentiableAt I 𝓘(ℝ) (Flow.levelFlowOut Φ G O f β) x)
     (hβ : DifferentiableAt ℝ β (-Flow.levelCrossingTime Φ G 0 x)) :
     mvfderiv I (Flow.levelFlowOut Φ G O f β) x (v x) = Flow.levelFlowOut Φ G O f (deriv β) x := by
-  have hcomp : Flow.levelFlowOut Φ G O f β ∘ (fun t ↦ Φ t x) =
+  have hcomp : (fun t ↦ Flow.levelFlowOut Φ G O f β (Φ t x)) =
       fun t ↦ Flow.levelFlowOut Φ G O f (fun r ↦ β (t + r)) x :=
     funext fun t ↦ Flow.levelFlowOut_flow_apply hOinv huniq t x
-  have h := Manifold.hasDerivAt_comp_curve (γ := fun t ↦ Φ t x) (t := 0)
-    (by rwa [Φ.map_zero_apply]) (hcurve 0)
-  beta_reduce at h
-  rw [Φ.map_zero_apply, hcomp] at h
+  have h := Flow.hasDerivAt_comp_zero_of_isMIntegralCurve hcurve hd
+  rw [hcomp] at h
   refine h.unique ?_
   by_cases hx : x ∈ O ∩ {x | ∃ t, G (Φ t x) = 0}
   · simp only [Flow.levelFlowOut_of_mem hx]

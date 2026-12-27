@@ -46,8 +46,6 @@ rest points and `f` increases along every orbit.
   `f` are rest points of the flow.
 * `SymplecticGeometry.IsWeinsteinStructure.mem_stableSet_self`: a critical point of `f` lies in
   its own stable set.
-* `SymplecticGeometry.IsWeinsteinStructure.hasDerivAt_comp_flow`: along an orbit, a function `g`
-  has derivative `dg(X)` wherever it is differentiable.
 * `SymplecticGeometry.IsWeinsteinStructure.monotone_comp_flow`: `f` is monotone along each orbit,
   since `df(X)` is nonnegative.
 * `SymplecticGeometry.IsWeinsteinStructure.strictMono_comp_flow`: `f` is strictly increasing along
@@ -185,13 +183,6 @@ structure, since it is a rest point. -/
 theorem mem_stableSet_self {p : M} (hp : p ∈ criticalPoints 𝓘(ℝ, E) f) :
     p ∈ hW.flow.stableSet p :=
   Flow.self_mem_stableSet_iff.2 (hW.flow_apply_of_mem_criticalPoints hp)
-
-/-- The derivative along an orbit of the flow of a function `g`, differentiable at the point
-`hW.flow t y` of the orbit, is `dg(X)` at that point. -/
-theorem hasDerivAt_comp_flow {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {g : M → F}
-    {y : M} {t : ℝ} (hg : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) g (hW.flow t y)) :
-    HasDerivAt (fun s ↦ g (hW.flow s y)) (mvfderiv 𝓘(ℝ, E) g (hW.flow t y) (X (hW.flow t y))) t :=
-  Manifold.hasDerivAt_comp_curve (γ := fun s ↦ hW.flow s y) hg (hW.isMIntegralCurve_flow y t)
 
 /-- The function of a Weinstein structure is monotone along every orbit of its flow. -/
 theorem monotone_comp_flow (y : M) : Monotone fun t ↦ f (hW.flow t y) :=
