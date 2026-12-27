@@ -31,9 +31,8 @@ a top simplex `σ` of the subcomplex of `s` of `X` and a permutation
 decrease, and pulled back along `σ.orderEmbOfFin` they are the images of the final segments of
 `Fin (X.dim s + 1)` under a permutation (`Finset.exists_equiv_map_Ici_eq_of_strictAnti`).
 
-This generalizes `SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Simplex`, which
-does the same for the standard simplex (`SymplecticGeometry.PLCell.simplexFlag`), and follows its
-proofs.
+`SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Simplex` reads these results
+off for the top simplex of the standard simplex (`SymplecticGeometry.PLCell.simplexFlag`).
 
 ## Main definitions
 
@@ -54,7 +53,10 @@ proofs.
 * `SymplecticGeometry.PLCell.flagSimplex_inj`: distinct pairs `(σ, π)` give distinct flag
   simplices.
 * `SymplecticGeometry.PLCell.exists_flagSimplex_eq`: every face with `X.dim s + 1` vertices of the
-  subcomplex of a stratum `s` of the subdivision is a flag simplex.
+  subcomplex of a stratum `s` of the subdivision is a flag simplex; more generally
+  (`SymplecticGeometry.PLCell.exists_flagSimplex_eq_of_card_le`), so is every simplex of the
+  subdivision with `d + 1` vertices whose vertices are barycenters of faces with at most `d + 1`
+  vertices.
 
 ## References
 
@@ -256,34 +258,33 @@ theorem flagSimplex_inj {σ' : Finset X.triangulation.ι} {hσ : σ ∈ X.triang
   · rintro ⟨rfl, rfl⟩
     rfl
 
-/-- **Every top simplex of a subdivided stratum is a flag simplex.** A face with `X.dim s + 1`
-vertices of the subcomplex of a stratum `s` of the subdivision of a cell `X` is the flag simplex
-of a face `σ` with `X.dim s + 1` vertices of the subcomplex of `s` of `X` and a permutation
-`π`. -/
-theorem exists_flagSimplex_eq {s : X.Idx} {τ : Finset X.subdivision.triangulation.ι}
-    (hτ : τ ∈ X.subdivision.subcomplex s) (hτc : τ.card = X.dim s + 1) :
-    ∃ (σ : Finset X.triangulation.ι) (hσs : σ ∈ X.subcomplex s) (hσc : σ.card = X.dim s + 1)
-      (π : Equiv.Perm (Fin (X.dim s + 1))), flagSimplex (X.subcomplex_le s hσs) hσc π = τ := by
+/-- **A simplex of the subdivision with small faces is a flag simplex.** A simplex `τ` with
+`d + 1` vertices of the subdivision of a cell `X`, whose vertices are the barycenters of faces with
+at most `d + 1` vertices, is the flag simplex of a face `σ` with `d + 1` vertices of the
+triangulating complex of `X` and a permutation `π`. -/
+theorem exists_flagSimplex_eq_of_card_le {τ : Finset X.subdivision.triangulation.ι}
+    (hK : τ ∈ X.subdivision.triangulation.K) (hτc : τ.card = d + 1)
+    (hle : ∀ v ∈ τ, (X.subdivisionVertexEquiv v).val.card ≤ d + 1) :
+    ∃ (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1)
+      (π : Equiv.Perm (Fin (d + 1))), flagSimplex hσ hσc π = τ := by
   classical
-  obtain ⟨hK, hτs⟩ := X.mem_subdivision_subcomplex_iff.mp hτ
   let φ := X.subdivisionVertexEquiv
   let v := τ.orderEmbOfFin hτc
   -- The faces of the vertices of `τ`, in increasing order of the vertices, strictly decrease.
   have hF : StrictAnti fun k => φ (v k) := fun k l hkl =>
     X.strictAntiOn_subdivisionVertexEquiv hK (τ.orderEmbOfFin_mem hτc k)
       (τ.orderEmbOfFin_mem hτc l) (v.strictMono hkl)
-  -- The face of the first vertex is a top simplex `σ` of the subcomplex of `s`.
+  -- The face of the first vertex has `d + 1` vertices.
   set σ := (φ (v 0)).val
-  have hσs : σ ∈ X.subcomplex s := hτs _ (τ.orderEmbOfFin_mem hτc 0)
-  have hσc : σ.card = X.dim s + 1 := by
+  have hσc : σ.card = d + 1 := by
     have := add_one_le_card_of_strictMono (hF.comp Fin.rev_strictAnti) (Fin.last _)
     simp only [Function.comp_apply, Fin.rev_last, Fin.val_last] at this
-    exact le_antisymm ((X.isPseudomanifold s).isPure.card_le hσs) this
+    exact le_antisymm (hle _ (τ.orderEmbOfFin_mem hτc 0)) this
   have hsub : ∀ k, (φ (v k)).val ⊆ σ := fun k =>
     face_le_iff.mp (hF.antitone (Fin.zero_le k))
   -- Pulled back along the vertices of `σ`, the faces are a flag of final segments.
   let e := σ.orderEmbOfFin hσc
-  let G : Fin (X.dim s + 1) → Finset (Fin (X.dim s + 1)) := fun k =>
+  let G : Fin (d + 1) → Finset (Fin (d + 1)) := fun k =>
     (φ (v k)).val.preimage e e.injective.injOn
   have hG : ∀ k, (G k).map e.toEmbedding = (φ (v k)).val := fun k => by
     rw [Finset.map_eq_image, RelEmbedding.coe_toEmbedding]
@@ -292,20 +293,33 @@ theorem exists_flagSimplex_eq {s : X.Idx} {τ : Finset X.subdivision.triangulati
     intro x hx
     rw [Finset.range_orderEmbOfFin]
     exact hsub k hx
-  obtain ⟨π, hπ⟩ := Finset.exists_equiv_map_Ici_eq_of_strictAnti (α := Fin (X.dim s + 1))
+  obtain ⟨π, hπ⟩ := Finset.exists_equiv_map_Ici_eq_of_strictAnti (α := Fin (d + 1))
     (Fintype.card_fin _)
     (fun k l hkl => Finset.map_ssubset_map.mp (by
       rw [hG l, hG k]; exact face_lt_iff.mp (hF hkl)))
     (Finset.map_nonempty.mp (by
       rw [hG]; exact X.triangulation.K.isRelLowerSet_faces.prop_of_mem (φ (v _)).property))
-  have hv : ∀ k, flagVertex (X.subcomplex_le s hσs) hσc π k = v k := fun k => by
+  have hv : ∀ k, flagVertex (φ (v 0)).property hσc π k = v k := fun k => by
     rw [flagVertex_def, Equiv.symm_apply_eq]
     refine Subtype.ext ((flagFace_val _ hσc π k).trans ?_)
     rw [← hG k, hπ k, Finset.map_map]
-  refine ⟨σ, hσs, hσc, π, Finset.ext fun w => ?_⟩
+  refine ⟨σ, (φ (v 0)).property, hσc, π, Finset.ext fun w => ?_⟩
   rw [mem_flagSimplex_iff]
   simp_rw [hv]
   rw [← Finset.mem_coe, ← τ.range_orderEmbOfFin hτc, Set.mem_range]
+
+/-- **Every top simplex of a subdivided stratum is a flag simplex.** A face with `X.dim s + 1`
+vertices of the subcomplex of a stratum `s` of the subdivision of a cell `X` is the flag simplex
+of a face `σ` with `X.dim s + 1` vertices of the subcomplex of `s` of `X` and a permutation
+`π`. -/
+theorem exists_flagSimplex_eq {s : X.Idx} {τ : Finset X.subdivision.triangulation.ι}
+    (hτ : τ ∈ X.subdivision.subcomplex s) (hτc : τ.card = X.dim s + 1) :
+    ∃ (σ : Finset X.triangulation.ι) (hσs : σ ∈ X.subcomplex s) (hσc : σ.card = X.dim s + 1)
+      (π : Equiv.Perm (Fin (X.dim s + 1))), flagSimplex (X.subcomplex_le s hσs) hσc π = τ := by
+  obtain ⟨hK, hτs⟩ := X.mem_subdivision_subcomplex_iff.mp hτ
+  obtain ⟨σ, hσ, hσc, π, rfl⟩ := exists_flagSimplex_eq_of_card_le hK hτc fun v hv =>
+    (X.isPseudomanifold s).isPure.card_le (hτs v hv)
+  exact ⟨σ, (flagSimplex_mem_subdivision_subcomplex_iff hσ hσc π).mp hτ, hσc, π, rfl⟩
 
 end PLCell
 

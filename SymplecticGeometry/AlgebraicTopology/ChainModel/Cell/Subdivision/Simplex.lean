@@ -6,9 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Basic
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.Basic
-import SymplecticGeometry.Data.Finset.Flag
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Flag
 
 /-!
 # The top simplices of the subdivided standard simplex
@@ -32,10 +31,10 @@ Ceti's `TauCeti.BarycentricSubdivision.vertex π k`, read along `ULift.down`
 `simplexFlag π`, with its vertices in increasing order, is the simplex of the barycentric
 subdivision that Tau Ceti's `TauCeti.singularSubdivisionX` attaches to `π`.
 
-That every top simplex is a flag rests on a statement about finite sets, proved in
-`SymplecticGeometry.Data.Finset.Flag` (`Finset.exists_equiv_map_Ici_eq_of_strictAnti`): a strictly
-decreasing sequence of `n + 1` nonempty subsets of a type with `n + 1` elements is the sequence
-of the images of the final segments `{k, …, n}` under an equivalence.
+These are the flag simplices of
+`SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Flag` for the top simplex
+`Finset.univ` of the standard simplex, whose vertices in increasing order are `ULift.up`
+(`Finset.orderEmbOfFin_univ_ulift`), and every result here is read off the general one there.
 
 ## Main definitions
 
@@ -84,17 +83,44 @@ universe u
 
 variable {n : ℕ}
 
+/-- Listed in increasing order, the elements of `ULift (Fin (n + 1))` are `ULift.up i` for
+`i : Fin (n + 1)`, in the order of `i`. -/
+theorem _root_.Finset.orderEmbOfFin_univ_ulift
+    (h : (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))).card = n + 1) (i : Fin (n + 1)) :
+    Finset.univ.orderEmbOfFin h i = ULift.up i :=
+  congrFun (Finset.orderEmbOfFin_unique h (fun _ => Finset.mem_univ _)
+    (fun _ _ hij => ULift.up_lt.mpr hij)).symm i
+
+/-- The vertex set of the standard simplex is a simplex of its triangulating complex. -/
+theorem univ_mem_simplex_triangulation_K :
+    (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) ∈ (simplex.{u} n).triangulation.K :=
+  TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr Finset.univ_nonempty
+
+/-- The standard `n`-simplex has `n + 1` vertices. -/
+theorem card_univ_simplex :
+    (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))).card = n + 1 := by
+  simp
+
 /-- The **face of a flag** of the standard `n`-simplex: for a permutation `π` of `Fin (n + 1)`
 and `k : Fin (n + 1)`, the face spanned by the vertices `π k, …, π n`, read in
-`ULift (Fin (n + 1))`. -/
+`ULift (Fin (n + 1))`. It is the face `flagFace` of the flag of the top simplex. -/
 def simplexFlagFace (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
     Face (simplex.{u} n).triangulation.K :=
-  ⟨(Finset.Ici k).map (π.trans Equiv.ulift.symm).toEmbedding,
-    TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr (Finset.nonempty_Ici.map)⟩
+  flagFace univ_mem_simplex_triangulation_K card_univ_simplex π k
+
+theorem simplexFlagFace_def (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
+    simplexFlagFace.{u} π k = flagFace univ_mem_simplex_triangulation_K card_univ_simplex π k :=
+  (rfl)
 
 theorem simplexFlagFace_val (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
-    (simplexFlagFace.{u} π k).val = (Finset.Ici k).map (π.trans Equiv.ulift.symm).toEmbedding :=
-  (rfl)
+    (simplexFlagFace.{u} π k).val = (Finset.Ici k).map (π.trans Equiv.ulift.symm).toEmbedding := by
+  rw [simplexFlagFace_def, flagFace_val]
+  congr 1
+  refine Function.Embedding.ext fun i => ULift.ext ?_
+  simp only [Function.Embedding.trans_apply, RelEmbedding.coe_toEmbedding, Equiv.coe_toEmbedding,
+    Equiv.trans_apply, Equiv.ulift_symm_down]
+  -- The vertex type of the triangulation of `simplex n` is `ULift (Fin (n + 1))` by definition.
+  exact congrArg ULift.down (Finset.orderEmbOfFin_univ_ulift _ _)
 
 /-- A vertex of the standard simplex lies in the face `π '' {k, …, n}` exactly when `π` sends to
 it an index at least `k`. -/
@@ -106,42 +132,40 @@ theorem mem_simplexFlagFace_iff {π : Equiv.Perm (Fin (n + 1))} {k : Fin (n + 1)
 
 /-- The face `π '' {k, …, n}` has `n + 1 - k` vertices. -/
 theorem card_simplexFlagFace (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
-    (simplexFlagFace.{u} π k).val.card = n + 1 - k := by
-  rw [simplexFlagFace_val, Finset.card_map, Fin.card_Ici]
+    (simplexFlagFace.{u} π k).val.card = n + 1 - k :=
+  card_flagFace _ _ π k
 
 /-- The faces of a flag decrease: `π '' {l, …, n} ⊆ π '' {k, …, n}` for `k ≤ l`. -/
 theorem antitone_simplexFlagFace (π : Equiv.Perm (Fin (n + 1))) :
-    Antitone (simplexFlagFace.{u} π) := fun _ _ hkl => face_le_iff.mpr fun _ hi =>
-  mem_simplexFlagFace_iff.mpr (hkl.trans (mem_simplexFlagFace_iff.mp hi))
+    Antitone (simplexFlagFace.{u} π) :=
+  antitone_flagFace _ _ π
 
 /-- The faces of a flag are distinct. -/
 theorem simplexFlagFace_injective (π : Equiv.Perm (Fin (n + 1))) :
-    Function.Injective (simplexFlagFace.{u} π) := fun k l h => by
-  have := congrArg (fun σ : Face (simplex.{u} n).triangulation.K => σ.val.card) h
-  simp only [card_simplexFlagFace] at this
-  exact Fin.ext (by omega)
+    Function.Injective (simplexFlagFace.{u} π) :=
+  flagFace_injective _ _ π
 
 /-- The **vertex of a flag** of the subdivided standard simplex: the vertex of
 `(simplex n).subdivision` at the barycenter of the face `π '' {k, …, n}`. -/
 def simplexFlagVertex (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
     (simplex.{u} n).subdivision.triangulation.ι :=
-  (simplex.{u} n).subdivisionVertexEquiv.symm (simplexFlagFace π k)
+  flagVertex univ_mem_simplex_triangulation_K card_univ_simplex π k
 
 theorem simplexFlagVertex_def (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
     simplexFlagVertex.{u} π k = (simplex.{u} n).subdivisionVertexEquiv.symm (simplexFlagFace π k) :=
-  (rfl)
+  flagVertex_def _ _ π k
 
 /-- The face of the vertex `simplexFlagVertex π k` is `π '' {k, …, n}`. -/
 @[simp]
 theorem subdivisionVertexEquiv_simplexFlagVertex (π : Equiv.Perm (Fin (n + 1)))
     (k : Fin (n + 1)) :
-    (simplex.{u} n).subdivisionVertexEquiv (simplexFlagVertex π k) = simplexFlagFace π k := by
-  rw [simplexFlagVertex_def, Equiv.apply_symm_apply]
+    (simplex.{u} n).subdivisionVertexEquiv (simplexFlagVertex π k) = simplexFlagFace π k :=
+  subdivisionVertexEquiv_flagVertex _ _ π k
 
 /-- The vertices of a flag are distinct. -/
 theorem simplexFlagVertex_injective (π : Equiv.Perm (Fin (n + 1))) :
     Function.Injective (simplexFlagVertex.{u} π) :=
-  (simplex.{u} n).subdivisionVertexEquiv.symm.injective.comp (simplexFlagFace_injective π)
+  flagVertex_injective _ _ π
 
 /-- **The coordinates of a vertex of a flag.** The vertex `simplexFlagVertex π k`, as a point of
 the coordinate space `ULift (Fin (n + 1)) → ℝ`, has the weights of Tau Ceti's
@@ -162,82 +186,58 @@ theorem simplexFlagVertex_val (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) 
     simp [Finsupp.single_apply, ← Equiv.symm_apply_eq, h]
 
 /-- The **simplex of a flag** of the subdivided standard simplex: the set of the vertices of
-`(simplex n).subdivision` at the barycenters of the faces `π '' {k, …, n}`, `k = 0, …, n`. -/
+`(simplex n).subdivision` at the barycenters of the faces `π '' {k, …, n}`, `k = 0, …, n`. It is
+the flag simplex of the top simplex and `π`. -/
 def simplexFlag (π : Equiv.Perm (Fin (n + 1))) :
     Finset (simplex.{u} n).subdivision.triangulation.ι :=
-  Finset.univ.map ⟨simplexFlagVertex π, simplexFlagVertex_injective π⟩
+  flagSimplex univ_mem_simplex_triangulation_K card_univ_simplex π
+
+theorem simplexFlag_def (π : Equiv.Perm (Fin (n + 1))) :
+    simplexFlag.{u} π = flagSimplex univ_mem_simplex_triangulation_K card_univ_simplex π :=
+  (rfl)
 
 /-- The vertices of `simplexFlag π` are the vertices `simplexFlagVertex π k`. -/
 @[simp]
 theorem mem_simplexFlag_iff {π : Equiv.Perm (Fin (n + 1))}
     {v : (simplex.{u} n).subdivision.triangulation.ι} :
-    v ∈ simplexFlag π ↔ ∃ k, simplexFlagVertex π k = v := by
-  simp [simplexFlag]
+    v ∈ simplexFlag π ↔ ∃ k, simplexFlagVertex π k = v :=
+  mem_flagSimplex_iff
 
 /-- The simplex of a flag has `n + 1` vertices. -/
 @[simp]
-theorem card_simplexFlag (π : Equiv.Perm (Fin (n + 1))) : (simplexFlag.{u} π).card = n + 1 := by
-  rw [simplexFlag, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+theorem card_simplexFlag (π : Equiv.Perm (Fin (n + 1))) : (simplexFlag.{u} π).card = n + 1 :=
+  card_flagSimplex _ _ π
 
 /-- The simplex of a flag is a simplex of the subdivided standard simplex: its faces form a
 chain. -/
 theorem simplexFlag_mem_triangulation_K (π : Equiv.Perm (Fin (n + 1))) :
-    simplexFlag.{u} π ∈ (simplex.{u} n).subdivision.triangulation.K := by
-  rw [mem_subdivision_triangulation_K_iff]
-  refine ⟨⟨_, mem_simplexFlag_iff.mpr ⟨0, rfl⟩⟩, ?_⟩
-  rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩ -
-  obtain ⟨k, rfl⟩ := mem_simplexFlag_iff.mp hv
-  obtain ⟨l, rfl⟩ := mem_simplexFlag_iff.mp hw
-  rw [subdivisionVertexEquiv_simplexFlagVertex, subdivisionVertexEquiv_simplexFlagVertex]
-  exact (le_total k l).symm.imp (antitone_simplexFlagFace π ·) (antitone_simplexFlagFace π ·)
+    simplexFlag.{u} π ∈ (simplex.{u} n).subdivision.triangulation.K :=
+  flagSimplex_mem_triangulation_K _ _ π
 
 /-- **The simplex of a flag is a top simplex.** `simplexFlag π` is a face of the subcomplex of the
 top stratum of the subdivided standard simplex, which is the stratum subcomplex of the top stratum
 for `(simplex n).subdivisionRetriangulation` (`PLCell.subdivision_subcomplex`). -/
 theorem simplexFlag_mem_subcomplex (π : Equiv.Perm (Fin (n + 1))) :
     simplexFlag.{u} π ∈ (simplex.{u} n).subdivision.subcomplex ⊤ := by
-  refine (simplex.{u} n).mem_subdivision_subcomplex_iff.mpr
-    ⟨simplexFlag_mem_triangulation_K π, fun v _ => ?_⟩
-  rw [simplex_subcomplex, PreAbstractSimplicialComplex.mem_simplex]
-  exact ⟨((simplex.{u} n).subdivisionVertexEquiv v).property, fun x _ => by
-    rw [coe_top_simplex]
-    exact Finset.mem_univ (α := ULift.{u} (Fin (n + 1))) x⟩
+  refine (flagSimplex_mem_subdivision_subcomplex_iff _ _ π).mpr ?_
+  rw [simplex_subcomplex, PreAbstractSimplicialComplex.mem_simplex, coe_top_simplex]
+  exact ⟨Finset.univ_nonempty, Finset.subset_univ _⟩
 
 /-- The vertices of a flag are strictly increasing in the order of the vertices of the
 subdivision: the larger the face, the earlier its barycenter. -/
 theorem strictMono_simplexFlagVertex (π : Equiv.Perm (Fin (n + 1))) :
     StrictMono (simplexFlagVertex.{u} π) :=
-  strictMonoOn_univ.mp <| (simplex.{u} n).strictMonoOn_of_subdivisionRank_eq
-    (r := fun k : Fin (n + 1) => n - k.val)
-    (fun k _ l _ hkl => show n - l.val < n - k.val by
-      have := Fin.lt_def.mp hkl
-      have := l.isLt
-      omega)
-    (fun k _ => by
-      rw [simplexFlagVertex_def, subdivisionRank_symm_apply, card_simplexFlagFace]
-      omega)
-    (simplexFlag_mem_triangulation_K π) fun k _ => mem_simplexFlag_iff.mpr ⟨k, rfl⟩
+  strictMono_flagVertex _ _ π
 
 /-- The `k`-th vertex of `simplexFlag π` in increasing order is `simplexFlagVertex π k`, the
 barycenter of `π '' {k, …, n}`. -/
 theorem orderEmbOfFin_simplexFlag (π : Equiv.Perm (Fin (n + 1))) (k : Fin (n + 1)) :
     (simplexFlag.{u} π).orderEmbOfFin (card_simplexFlag π) k = simplexFlagVertex π k :=
-  congrFun (Finset.orderEmbOfFin_unique (card_simplexFlag π)
-    (fun k => mem_simplexFlag_iff.mpr ⟨k, rfl⟩) (strictMono_simplexFlagVertex π)).symm k
+  orderEmbOfFin_flagSimplex _ _ π k
 
 /-- **Distinct permutations give distinct top simplices.** -/
-theorem simplexFlag_injective : Function.Injective (simplexFlag.{u} (n := n)) := by
-  intro π π' h
-  have hv : ∀ k, simplexFlagFace.{u} π k = simplexFlagFace π' k := fun k => by
-    rw [← subdivisionVertexEquiv_simplexFlagVertex, ← subdivisionVertexEquiv_simplexFlagVertex,
-      ← orderEmbOfFin_simplexFlag, ← orderEmbOfFin_simplexFlag]
-    simp_rw [h]
-  have hs : π.symm = π'.symm := Equiv.ext fun i => by
-    have hi := fun k => congrArg (fun σ : Face (simplex.{u} n).triangulation.K =>
-      ULift.up.{u} i ∈ σ.val) (hv k)
-    simp only [mem_simplexFlagFace_iff, eq_iff_iff] at hi
-    exact le_antisymm ((hi _).mp le_rfl) ((hi _).mpr le_rfl)
-  exact Equiv.symm_bijective.injective hs
+theorem simplexFlag_injective : Function.Injective (simplexFlag.{u} (n := n)) :=
+  fun _ _ h => (flagSimplex_inj.mp h).2
 
 /-- **Every top simplex is the simplex of a flag.** A face of the subcomplex of the top stratum of
 the subdivided standard simplex with `n + 1` vertices is `simplexFlag π` for some permutation
@@ -245,25 +245,12 @@ the subdivided standard simplex with `n + 1` vertices is `simplexFlag π` for so
 theorem exists_simplexFlag_eq {σ : Finset (simplex.{u} n).subdivision.triangulation.ι}
     (hσ : σ ∈ (simplex.{u} n).subdivision.subcomplex ⊤) (hσc : σ.card = n + 1) :
     ∃ π, simplexFlag π = σ := by
-  have hK := ((simplex.{u} n).mem_subdivision_subcomplex_iff.mp hσ).1
-  let φ := (simplex.{u} n).subdivisionVertexEquiv
-  let v := σ.orderEmbOfFin hσc
-  -- The faces of the vertices of `σ`, in increasing order of the vertices, strictly decrease.
-  have hF : StrictAnti fun k => ((φ (v k)).val : Finset (ULift.{u} (Fin (n + 1)))) :=
-    fun k l hkl => face_lt_iff.mp ((simplex.{u} n).strictAntiOn_subdivisionVertexEquiv hK
-      (σ.orderEmbOfFin_mem hσc k) (σ.orderEmbOfFin_mem hσc l) (v.strictMono hkl))
-  obtain ⟨e, he⟩ := Finset.exists_equiv_map_Ici_eq_of_strictAnti (α := ULift.{u} (Fin (n + 1)))
-    (by simp) hF
-    (TauCeti.AbstractSimplicialComplex.mem_top_iff.mp (φ (v (Fin.last n))).property)
-  have hv : ∀ k, simplexFlagVertex (e.trans Equiv.ulift) k = v k := fun k => by
-    rw [simplexFlagVertex_def, Equiv.symm_apply_eq]
-    refine Subtype.ext ((simplexFlagFace_val _ k).trans ?_)
-    rw [he k, Equiv.trans_assoc, Equiv.self_trans_symm, Equiv.trans_refl]
-  refine ⟨e.trans Equiv.ulift, Finset.ext fun w => ?_⟩
-  rw [mem_simplexFlag_iff]
-  simp_rw [hv]
-  rw [← Finset.mem_coe, ← σ.range_orderEmbOfFin hσc]
-  rfl
+  obtain ⟨ρ, hρ, hρc, π, rfl⟩ := exists_flagSimplex_eq_of_card_le
+    ((simplex.{u} n).mem_subdivision_subcomplex_iff.mp hσ).1 hσc fun v _ =>
+      (Finset.card_le_univ (α := ULift.{u} (Fin (n + 1))) _).trans_eq (by simp)
+  obtain rfl : ρ = (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))) :=
+    Finset.eq_univ_of_card (α := ULift.{u} (Fin (n + 1))) _ (by simp [hρc])
+  exact ⟨π, simplexFlag_def π⟩
 
 /-- The **cell of a flag**: the `n`-cell of the triangulating complex of the subdivided standard
 `n`-simplex whose vertices are the barycenters `simplexFlagVertex π k` of the faces
