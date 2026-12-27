@@ -14,7 +14,8 @@ The image of `X` in `OnePoint X` is closed exactly when `X` is compact
 (`OnePoint.isClosed_range_coe_iff`). So for compact `X` the point `∞` is isolated
 (`OnePoint.isOpen_singleton_infty`) and the inclusion of `X` is a closed embedding
 (`OnePoint.isClosedEmbedding_coe`), in addition to the open embedding of Mathlib's
-`OnePoint.isOpenEmbedding_coe`.
+`OnePoint.isOpenEmbedding_coe`. For any `X`, the frontier of the image of a set with compact
+closure is the image of its frontier (`OnePoint.frontier_image_coe`).
 
 ## Main results
 
@@ -22,6 +23,8 @@ The image of `X` in `OnePoint X` is closed exactly when `X` is compact
 * `OnePoint.isOpen_singleton_infty`: for compact `X`, `{∞}` is open.
 * `OnePoint.isClosedEmbedding_coe`: for compact `X`, `(↑) : X → OnePoint X` is a closed
   embedding.
+* `OnePoint.frontier_image_coe`: for a set `s` with compact closure, the frontier of its image
+  in `OnePoint X` is the image of the frontier of `s`.
 -/
 
 public section
@@ -51,6 +54,23 @@ theorem isOpen_singleton_infty [CompactSpace X] : IsOpen ({∞} : Set (OnePoint 
 embedding. -/
 theorem isClosedEmbedding_coe [CompactSpace X] : IsClosedEmbedding ((↑) : X → OnePoint X) :=
   ⟨isOpenEmbedding_coe.toIsEmbedding, isClosed_range_coe⟩
+
+/-- If a set `s` of `X` has compact closure, the frontier of its image in the one-point
+compactification is the image of the frontier of `s`; in particular it does not contain `∞`. -/
+theorem frontier_image_coe {s : Set X} (hs : IsCompact (closure s)) :
+    frontier (((↑) : X → OnePoint X) '' s) = (↑) '' frontier s := by
+  refine Subset.antisymm ?_ ?_
+  · rintro p ⟨hcl, hint⟩
+    obtain ⟨y, hy, rfl⟩ := closure_minimal (image_mono subset_closure)
+      (isClosed_image_coe.2 ⟨isClosed_closure, hs⟩) hcl
+    refine ⟨y, ⟨hy, fun h => hint ?_⟩, rfl⟩
+    exact interior_maximal (image_mono interior_subset) (isOpenMap_coe _ isOpen_interior)
+      (mem_image_of_mem _ h)
+  · rintro _ ⟨y, ⟨hc, hi⟩, rfl⟩
+    refine ⟨map_mem_closure continuous_coe hc fun x hx => mem_image_of_mem _ hx, fun h => hi ?_⟩
+    rw [← preimage_image_eq s coe_injective,
+      ← isOpenMap_coe.preimage_interior_eq_interior_preimage continuous_coe]
+    exact mem_preimage.2 h
 
 end OnePoint
 
