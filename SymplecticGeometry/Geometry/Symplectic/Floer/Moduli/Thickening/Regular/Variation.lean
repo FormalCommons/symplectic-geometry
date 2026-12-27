@@ -69,7 +69,10 @@ exponential weight at the ends; the library asks instead for smooth variations t
   (`Variation.contMDiff_cylinderVariation`, by `TauCeti.contMDiff_familyVariationField`).
 * `Floer.ThickenedTrajectory.Variation.mapVariation v z`: the variation of `u` at a point `z` of
   the punctured domain, a tangent vector at `x.u z`, which is the velocity at `0` of
-  `τ ↦ u τ z` (`Variation.mapVariation_apply`, `Variation.hasMFDerivAt_u_apply`).
+  `τ ↦ u τ z` (`Variation.mapVariation_apply`, `Variation.hasMFDerivAt_u_apply`); it is smooth
+  on each sphere component as a map into the tangent bundle
+  (`Variation.contMDiff_mapVariation_spherePoint`, by
+  `StableMap.IsSmoothFamily.contMDiff_variation`).
 * `Floer.ThickenedTrajectory.Variation.cylinderFaceMap v e i`: the family read through the face `e`
   of the simplex on the cylinder `i`, the triple of `u τ`, the circle coordinate and the flow line
   at `τ` read in the face, as a map of `(τ, (s, t))`, the value of
@@ -427,6 +430,21 @@ theorem contMDiff_cylinderVariation (i : Fin (x.domain.length + 1)) :
     (Φ := fun τ z ↦ v.u τ (x.domain.cylinderPoint i z)) (m := (⊤ : ℕ∞))
     (v.contMDiff_cylinder i) le_rfl 0
   simp only [familyVariationField_apply, ← v.cylinderVariation_apply] at h
+  -- the base points of the variation field at `τ = 0` are those of `x.u`
+  rwa [v.u_zero] at h
+
+/-! ### The variation of the map on the sphere components -/
+
+/-- **The variation of the map on a sphere component is smooth** as a map into the tangent
+bundle of `M`: on each component `a` of the domain that is not a cylinder,
+`y ↦ v.mapVariation (spherePoint a y)`, over the point of `x.u`, is smooth on `OnePoint ℂ`. -/
+theorem contMDiff_mapVariation_spherePoint
+    (a : {w : x.domain.V // w ∉ range x.domain.cylinders}) :
+    ContMDiff 𝓘(ℝ, ℂ) I.tangent (⊤ : ℕ∞) fun y : OnePoint ℂ ↦
+      (⟨x.u (x.domain.spherePoint a.prop y), v.mapVariation (x.domain.spherePoint a.prop y)⟩ :
+        TangentBundle I M) := by
+  have h := v.isSmoothFamily_sphere.contMDiff_variation a
+  simp only [StableMap.variation_apply, ← v.mapVariation_apply] at h
   -- the base points of the variation field at `τ = 0` are those of `x.u`
   rwa [v.u_zero] at h
 

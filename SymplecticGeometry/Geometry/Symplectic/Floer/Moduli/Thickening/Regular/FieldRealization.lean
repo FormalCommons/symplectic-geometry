@@ -22,7 +22,9 @@ component and tends to the zero section at the ends of the cylinders; the veloci
 (`Floer.ThickenedTrajectory.Variation.deriv_χ_zero_mem_flowLineDirections`); and the velocity
 `deriv v.e 0` of the vectors of the obstruction spaces. This file proves the converse: every
 such triple is the first-order data of a variation
-(`Floer.ThickenedTrajectory.exists_variation_of_contMDiff`).
+(`Floer.ThickenedTrajectory.exists_variation_of_contMDiff`), so that these properties
+characterize the first-order data of the variations
+(`Floer.ThickenedTrajectory.exists_variation_iff_contMDiff`).
 
 The construction is that of `StableMap.isRealizedAt_of_contMDiff` for stable maps. With a
 smooth map `F : ℝ × TM → M` whose curves `t ↦ F (t, w)` leave the base point of `w` with
@@ -44,6 +46,8 @@ vertices do not move (`Floer.SimplexFlowLine.startVertex_eq_startVertex_iff`,
   a vector of `x.flowLineDirections` and vectors of the obstruction spaces are the variation of
   the map, the velocity of the starting points of the flow lines and the velocity of the
   vectors of the obstruction spaces of a variation of `x`.
+* `Floer.ThickenedTrajectory.exists_variation_iff_contMDiff`: a triple is the first-order data
+  of a variation of `x` if and only if it has these properties.
 
 ## References
 
@@ -104,9 +108,10 @@ of the obstruction spaces. Then there is a variation `v` of `x` whose variation 
 the obstruction spaces have velocity `ė` there.
 
 Conversely, the variation of the map of a variation has these properties
-(`Variation.contMDiff_cylinderVariation`, `Variation.tendsto_cylinderVariation`) and the
-velocity of the starting points lies in `x.flowLineDirections`
-(`Variation.deriv_χ_zero_mem_flowLineDirections`). -/
+(`Variation.contMDiff_cylinderVariation`, `Variation.tendsto_cylinderVariation`,
+`Variation.contMDiff_mapVariation_spherePoint`) and the velocity of the starting points lies in
+`x.flowLineDirections` (`Variation.deriv_χ_zero_mem_flowLineDirections`); the two directions
+together are `exists_variation_iff_contMDiff`. -/
 theorem exists_variation_of_contMDiff (V : ∀ z : x.domain.punctured, TangentSpace I (x.u z))
     (hcyl : ∀ i, ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
       (⟨x.u (x.domain.cylinderPoint i z), V (x.domain.cylinderPoint i z)⟩ : TangentBundle I M))
@@ -160,6 +165,37 @@ theorem exists_variation_of_contMDiff (V : ∀ z : x.domain.punctured, TangentSp
   · exact (Variation.mapVariation_def _).trans hV
   · exact ((hφ'.smul_const d).const_add _).deriv.trans (one_smul _ _)
   · exact (((hasDerivAt_id (0 : ℝ)).smul_const ė).const_add x.e).deriv.trans (one_smul _ _)
+
+/-- **The first-order data of the variations of a thickened trajectory.** Let `V` be a vector
+field along the map `x.u` of a thickened Floer trajectory `x`, `d` a velocity of the starting
+points of the flow lines and `ė` vectors of the obstruction spaces. There is a variation `v` of
+`x` whose variation of the map is `V`, whose starting points of the flow lines have velocity `d`
+at `τ = 0` and whose vectors of the obstruction spaces have velocity `ė` there if and only if
+`V` is smooth on each cylinder, as a map into the tangent bundle of `M`, tends to the zero
+section as `|s| → ∞` on each cylinder, is smooth on each sphere component, and
+`d ∈ x.flowLineDirections`. -/
+theorem exists_variation_iff_contMDiff (V : ∀ z : x.domain.punctured, TangentSpace I (x.u z))
+    (d : Fin (x.domain.length + 1) → Fin n → ℝ) (ė : ∀ α : A, α.val.2.E) :
+    (∃ v : x.Variation, v.mapVariation = V ∧ deriv v.χ 0 = d ∧ deriv v.e 0 = ė) ↔
+      (∀ i, ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
+        (⟨x.u (x.domain.cylinderPoint i z), V (x.domain.cylinderPoint i z)⟩ :
+          TangentBundle I M)) ∧
+      (∀ i, Tendsto (fun z : ℝ × ℝ ↦
+        (⟨x.u (x.domain.cylinderPoint i z), V (x.domain.cylinderPoint i z)⟩ :
+          TangentBundle I M))
+          (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (𝓝ˢ (range (zeroSection E (TangentSpace I))))) ∧
+      (∀ a : {w : x.domain.V // w ∉ range x.domain.cylinders},
+        ContMDiff 𝓘(ℝ, ℂ) I.tangent (⊤ : ℕ∞) fun y : OnePoint ℂ ↦
+          (⟨x.u (x.domain.spherePoint a.prop y), V (x.domain.spherePoint a.prop y)⟩ :
+            TangentBundle I M)) ∧
+      d ∈ x.flowLineDirections := by
+  refine ⟨?_, fun ⟨hcyl, htend, hsph, hd⟩ ↦ exists_variation_of_contMDiff V hcyl htend hsph hd ė⟩
+  rintro ⟨v, rfl, rfl, -⟩
+  exact ⟨fun i ↦ by simpa only [Variation.mapVariation_cylinderPoint]
+      using v.contMDiff_cylinderVariation i,
+    fun i ↦ by simpa only [Variation.mapVariation_cylinderPoint]
+      using v.tendsto_cylinderVariation i,
+    v.contMDiff_mapVariation_spherePoint, v.deriv_χ_zero_mem_flowLineDirections⟩
 
 end ThickenedTrajectory
 
