@@ -67,14 +67,9 @@ theorem isNondegenerateDysonSeriesLeft_def (S : ℝ → F →L[ℝ] F) (t : ℝ)
 theorem IsNondegenerateDysonSeriesLeft.eigenspace_one_eq_bot {S : ℝ → F →L[ℝ] F} {t : ℝ}
     (h : IsNondegenerateDysonSeriesLeft S t) :
     Module.End.eigenspace ((dysonSeriesLeft S t : F →L[ℝ] F) : F →ₗ[ℝ] F) 1 = ⊥ := by
-  rw [eq_bot_iff]
-  intro v hv
-  rw [Module.End.mem_eigenspace_iff, one_smul] at hv
-  have hv' : dysonSeriesLeft S t v = v := hv
-  obtain ⟨u, hu⟩ := h
-  rw [Submodule.mem_bot]
-  calc v = ((u⁻¹ : (F →L[ℝ] F)ˣ) * u : F →L[ℝ] F) v := by rw [Units.inv_mul, one_apply_eq_self]
-    _ = 0 := by simp [mul_apply_eq_comp, hu, hv']
+  by_contra hne
+  exact spectrum.mem_iff.mp (Module.End.hasEigenvalue_iff.mpr hne).mem_spectrum
+    (by simpa using h.map ContinuousLinearMap.toLinearMapRingHom)
 
 section Open
 

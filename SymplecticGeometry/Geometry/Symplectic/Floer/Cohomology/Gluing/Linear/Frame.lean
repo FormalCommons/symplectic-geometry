@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.ConleyZehnder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.CylinderGrading
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Homotopy
-import TauCeti.Geometry.Symplectic.ConleyZehnder.Parity
+import SymplecticGeometry.Geometry.Symplectic.ConleyZehnder.Propagator
 
 /-!
 # The Conley–Zehnder indices of the limit loops of a cylinder frame and the gradings
@@ -39,11 +39,11 @@ The cylinder, closed up by its orbits, is the homotopy `x.cylinderHomotopy i` in
 Conley–Zehnder indices of the two orbits read in the limit frames
 (`LoopCappedOrbit.grading_sub_grading_of_homotopy`). These are the indices of the propagators of
 the limit loops (`CylinderFrame.conleyZehnderIndex_eq_frameConleyZehnderIndex_limitFrameAtBot`
-and its version at `+∞`), which are integers: each propagator starts at the identity and its
-endpoint has no eigenvalue one, since the limit loops are nondegenerate
-(`CylinderFrame.isNondegenerateDysonSeriesLeft_limitLoopAtTop`), so Tau Ceti's
-`TauCeti.SymplecticForm.exists_int_conleyZehnderIndex_eq_of_one` applies and the rounding changes
-nothing.
+and its version at `+∞`), which are integers since the limit loops are nondegenerate
+(`CylinderFrame.isNondegenerateDysonSeriesLeft_limitLoopAtTop` and
+`IsNondegenerateDysonSeriesLeft.exists_int_conleyZehnderIndex_eq`), so the rounding changes
+nothing. Two writings of the same frame give the same index
+(`LoopCappedOrbit.frameConleyZehnderIndex_congr`).
 
 ## References
 
@@ -77,35 +77,6 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   {x : ThickenedTrajectory σ p q β h 𝔰 A} {i : Fin (x.domain.length + 1)}
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℝ F]
-
-omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
-/-- A capped solution of a vertex Hamiltonian whose solution, with its vertex, is `o` is the pair of
-`o` and a capping of the loop of `o.2`. -/
-private theorem exists_eq_mk_of_sigmaSolution_eq
-    {o : Σ v : Fin (n + 1), periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH v t)) 1}
-    {a : Σ v : Fin (n + 1), LoopCappedOrbit R (σ.vertexH v) c} (ha : sigmaSolution σ a = o) :
-    ∃ (hc : ZerothHomotopy.mk (periodicSolutionLoop o.2) = c)
-      (β₀ : CylinderClass (R.point c) (periodicSolutionLoop o.2)),
-      a = ⟨o.1, ⟨⟨o.2, hc⟩, β₀⟩⟩ := by
-  obtain ⟨v, ⟨⟨s, hs⟩, β₀⟩⟩ := a
-  rw [sigmaSolution_mk] at ha
-  subst ha
-  exact ⟨hs, β₀, rfl⟩
-
-/-- A path of linear symplectic maps of `F` that agrees on `[0, 1]` with the propagator of a
-nondegenerate loop `S` has an integer Conley–Zehnder index: it starts at the identity and its
-endpoint has no eigenvalue one. -/
-private theorem exists_int_conleyZehnderIndex_eq {S : ℝ → F →L[ℝ] F} {A B : F →L[ℝ] F}
-    (P : Path A B)
-    (hP : ∀ t u v, imInnerSymplecticForm F (P t u) (P t v) = imInnerSymplecticForm F u v)
-    (hPS : ∀ t : unitInterval, P t = dysonSeriesLeft S t)
-    (hS : IsNondegenerateDysonSeriesLeft S 1) :
-    ∃ k : ℤ, (imInnerSymplecticForm F).conleyZehnderIndex P hP = k := by
-  obtain rfl : A = 1 := by rw [← P.source, hPS, Set.Icc.coe_zero, dysonSeriesLeft_zero]
-  obtain rfl : B = dysonSeriesLeft S 1 := by rw [← P.target, hPS, Set.Icc.coe_one]
-  obtain ⟨k, hk, -⟩ := (imInnerSymplecticForm F).exists_int_conleyZehnderIndex_eq_of_one P hP
-    hS.eigenspace_one_eq_bot
-  exact ⟨k, hk⟩
 
 namespace CylinderFrame
 
@@ -154,38 +125,30 @@ theorem conleyZehnderIndex_limitLoop_sub {A₀ B₀ A₁ B₁ : F →L[ℝ] F} (
   rw [CylinderClass.mk_cast, PreTrajectory.mk_cylinderHomotopy] at key
   have h₀ := Φ.conleyZehnderIndex_eq_frameConleyZehnderIndex_limitFrameAtBot P₀ hP₀ hPT₀
   have h₁ := Φ.conleyZehnderIndex_eq_frameConleyZehnderIndex_limitFrameAtTop P₁ hP₁ hPT₁
-  obtain ⟨k₀, hk₀⟩ := exists_int_conleyZehnderIndex_eq P₀ hP₀ hPT₀
-    Φ.isNondegenerateDysonSeriesLeft_limitLoopAtBot
-  obtain ⟨k₁, hk₁⟩ := exists_int_conleyZehnderIndex_eq P₁ hP₁ hPT₁
-    Φ.isNondegenerateDysonSeriesLeft_limitLoopAtTop
+  obtain ⟨k₀, hk₀⟩ :=
+    Φ.isNondegenerateDysonSeriesLeft_limitLoopAtBot.exists_int_conleyZehnderIndex_eq P₀ hP₀ hPT₀
+  obtain ⟨k₁, hk₁⟩ :=
+    Φ.isNondegenerateDysonSeriesLeft_limitLoopAtTop.exists_int_conleyZehnderIndex_eq P₁ hP₁ hPT₁
   rw [hk₀] at h₀
   rw [hk₁] at h₁
-  -- The frame indices do not depend on how the frame is written.
-  have E : ∀ (j : Fin (n + 1))
-      (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH j t)) 1)
-      {χ χ' : ∀ t : unitInterval, F ≃L[ℝ] TangentSpace I (periodicSolutionLoop γ (t : ℝ))}
-      (hχ : SmoothTwoForm.IsSymplecticFrame ω (imInnerSymplecticForm F)
-        (fun t : unitInterval ↦ periodicSolutionLoop γ (t : ℝ)) χ)
-      (hχ' : SmoothTwoForm.IsSymplecticFrame ω (imInnerSymplecticForm F)
-        (fun t : unitInterval ↦ periodicSolutionLoop γ (t : ℝ)) χ'),
-      (∀ t v, χ t v = χ' t v) →
-      LoopCappedOrbit.frameConleyZehnderIndex (σ.contMDiff_hamiltonianVectorField_neg_vertexH j)
-          hω (σ.contMDiff_vertexH j) (imInnerSymplecticForm F) γ hχ =
-        LoopCappedOrbit.frameConleyZehnderIndex (σ.contMDiff_hamiltonianVectorField_neg_vertexH j)
-          hω (σ.contMDiff_vertexH j) (imInnerSymplecticForm F) γ hχ' := by
-    intro j γ χ χ' hχ hχ' hχχ'
-    obtain rfl : χ = χ' := funext fun t ↦ ContinuousLinearEquiv.ext (funext (hχχ' t))
-    rfl
-  rw [E _ _ _ ((Φ.isUnitaryLoopFrame_limitFrameAtTop.isSymplecticFrame.comp
-      continuous_subtypeVal).congr fun _ ↦ periodicSolutionLoop_coe _ _) fun t v ↦
-      (Φ.homotopyFrame_one_left e t v).trans
-        ((Φ.isUnitaryLoopFrame_limitFrameAtTop.isInvertible t).toContinuousLinearEquiv_apply
-          v).symm,
-    E _ _ _ ((Φ.isUnitaryLoopFrame_limitFrameAtBot.isSymplecticFrame.comp
-      continuous_subtypeVal).congr fun _ ↦ periodicSolutionLoop_coe _ _) fun t v ↦
-      (Φ.homotopyFrame_zero_left e t v).trans
-        ((Φ.isUnitaryLoopFrame_limitFrameAtBot.isInvertible t).toContinuousLinearEquiv_apply
-          v).symm,
+  -- At the two ends, the frame along the closed-up cylinder is the limit frame, as frames along
+  -- the orbits.
+  have hTop (t : unitInterval) (v : F) :=
+    (Φ.homotopyFrame_one_left e t v).trans
+      ((Φ.isUnitaryLoopFrame_limitFrameAtTop.isInvertible t).toContinuousLinearEquiv_apply v).symm
+  have hBot (t : unitInterval) (v : F) :=
+    (Φ.homotopyFrame_zero_left e t v).trans
+      ((Φ.isUnitaryLoopFrame_limitFrameAtBot.isInvertible t).toContinuousLinearEquiv_apply v).symm
+  have hTop' : SmoothTwoForm.IsSymplecticFrame ω (imInnerSymplecticForm F)
+      (fun t : unitInterval ↦ periodicSolutionLoop (x.orbit i.succ).2 (t : ℝ)) _ :=
+    (Φ.isUnitaryLoopFrame_limitFrameAtTop.isSymplecticFrame.comp continuous_subtypeVal).congr
+      fun _ ↦ periodicSolutionLoop_coe _ _
+  have hBot' : SmoothTwoForm.IsSymplecticFrame ω (imInnerSymplecticForm F)
+      (fun t : unitInterval ↦ periodicSolutionLoop (x.orbit i.castSucc).2 (t : ℝ)) _ :=
+    (Φ.isUnitaryLoopFrame_limitFrameAtBot.isSymplecticFrame.comp continuous_subtypeVal).congr
+      fun _ ↦ periodicSolutionLoop_coe _ _
+  rw [LoopCappedOrbit.frameConleyZehnderIndex_congr _ _ _ _ _ hTop' hTop,
+    LoopCappedOrbit.frameConleyZehnderIndex_congr _ _ _ _ _ hBot' hBot,
     ← h₀, ← h₁, round_intCast, round_intCast] at key
   rw [hk₀, hk₁]
   exact_mod_cast key.symm
