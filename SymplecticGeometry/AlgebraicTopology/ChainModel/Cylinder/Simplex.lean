@@ -191,11 +191,10 @@ theorem fst_inv_cylinderFaceAtOneSimplexIso_apply (σ : Face (simplex.{u} n).tri
     (inv (cylinderFaceAtOneSimplexIso σ) y).val.1 =
       Convexity.StdSimplex.map
         (simplexEnum ⟨σ.val, TauCeti.AbstractSimplicialComplex.mem_top_iff.mp σ.property⟩) y := by
-  rw [cylinderFaceAtOneSimplexIso_def, stdSimplexIsoSimplex_def, IsIso.inv_comp, comp_apply,
-    inv_stdSimplexCongr, coe_stdSimplexCongr]
+  rw [cylinderFaceAtOneSimplexIso_def, IsIso.inv_comp, comp_apply,
+    coe_inv_stdSimplexIsoSimplex_apply]
   have h := e_symm_fst_inv_cylinderFaceAtOneIso_apply (σ := σ) (Convexity.StdSimplex.map
-      (stdSimplexEnum ((Fintype.card_coe σ.val).trans (card_face_simplex_eq σ))).symm.toEquiv.symm
-      y)
+      (stdSimplexEnum ((Fintype.card_coe σ.val).trans (card_face_simplex_eq σ))) y)
   rw [coe_simplex_triangulation_e_symm_apply, Convexity.StdSimplex.weights_map,
     ← Finsupp.mapDomain_comp] at h
   refine Convexity.StdSimplex.ext (h.trans ?_)
@@ -224,9 +223,8 @@ theorem mem_coe_cylinderFaceAtOneSimplexIso_idxIso_apply_iff
 theorem card_coe_cylinderFaceAtOneSimplexIso_idxIso_apply
     {t : ((simplex.{u} n).cylinder.face (atOne σ : (simplex.{u} n).CylinderIdx)).Idx}
     {τ : Face (simplex.{u} n).triangulation.K} (ht : t.val = atOne τ) :
-    ((cylinderFaceAtOneSimplexIso σ).idxIso t).val.card = τ.val.card := by
-  rw [cylinderFaceAtOneSimplexIso_def]
-  exact card_coe_cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_idxIso_apply _ ht
+    ((cylinderFaceAtOneSimplexIso σ).idxIso t).val.card = τ.val.card :=
+  card_coe_cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_idxIso_apply _ ht
 
 /-- At the greatest face of the triangulation of the standard `n`-simplex, the set of all
 vertices, the isomorphism from the face of the cylinder at its end `1` to a standard simplex,
@@ -273,23 +271,8 @@ theorem cylinderFaceAtOneSimplexIso_face_comp_simplexFaceIso
           (congrArg (· - 1) (card_coe_cylinderFaceAtOneSimplexIso_idxIso_apply ht))) =
       (simplex.{u} n).cylinder.faceFaceIso (atOne σ : (simplex.{u} n).CylinderIdx) t ≫
         eqToHom (congrArg (simplex.{u} n).cylinder.face ht) ≫ cylinderFaceAtOneSimplexIso τ := by
-  have h := cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_face_comp_simplexFaceIso
-    ((Fintype.card_coe σ.val).trans (card_face_simplex_eq σ)) t ht
-    ((Fintype.card_coe τ.val).trans (card_face_simplex_eq τ))
-  -- `rw` cannot unfold `cylinderFaceAtOneSimplexIso σ` on the left, where the proof inside
-  -- `eqToHom` depends on it, so the statement is proved for every equal morphism.
-  have key : ∀ (f : (simplex.{u} n).cylinder.face (atOne σ : (simplex.{u} n).CylinderIdx) ⟶
-      simplex.{u} (σ.val.card - 1)), f = cylinderFaceAtOneSimplexIso σ →
-      ∀ hc : (f.idxIso t).val.card - 1 = τ.val.card - 1,
-      f.face t ≫ simplexFaceIso _ (f.idxIso t) ≫ eqToHom (congrArg simplex hc) =
-        (simplex.{u} n).cylinder.faceFaceIso (atOne σ : (simplex.{u} n).CylinderIdx) t ≫
-          eqToHom (congrArg (simplex.{u} n).cylinder.face ht) ≫ cylinderFaceAtOneSimplexIso τ := by
-    rintro f hf hc
-    rw [cylinderFaceAtOneSimplexIso_def] at hf
-    subst hf
-    rw [cylinderFaceAtOneSimplexIso_def]
-    exact h
-  exact key _ rfl (congrArg (· - 1) (card_coe_cylinderFaceAtOneSimplexIso_idxIso_apply ht))
+  simp only [cylinderFaceAtOneSimplexIso_def]
+  exact cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_face_comp_simplexFaceIso _ t ht _
 
 /-! ### Cylinders on standard simplices of equal dimensions -/
 

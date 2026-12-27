@@ -447,9 +447,8 @@ theorem coe_inv_simplexFaceIso_apply (V : (simplex.{u} n).Idx)
     (y : simplex.{u} (V.val.card - 1)) :
     (inv (simplexFaceIso n V) y).val =
       Convexity.StdSimplex.map (simplexEnum V) y := by
-  rw [simplexFaceIso_def, stdSimplexIsoSimplex_def, IsIso.inv_comp, comp_apply,
-    inv_stdSimplexCongr, coe_stdSimplexCongr, coe_inv_stdSimplexFaceIso_apply,
-    Convexity.StdSimplex.map_map]
+  rw [simplexFaceIso_def, IsIso.inv_comp, comp_apply, coe_inv_stdSimplexFaceIso_apply,
+    coe_inv_stdSimplexIsoSimplex_apply, Convexity.StdSimplex.map_map]
   exact congrArg (Convexity.StdSimplex.map · y) (funext (coe_stdSimplexEnum_eq_simplexEnum V))
 
 /-- The isomorphism from the face of the standard simplex at `V` to a standard simplex sends a
@@ -473,10 +472,9 @@ theorem coe_coe_simplexFaceIso_idxIso_symm_apply (V : (simplex.{u} n).Idx)
     (U : (simplex.{u} (V.val.card - 1)).Idx) :
     ((simplexFaceIso n V).idxIso.symm U).val.val =
       U.val.map (simplexEnum V).toEmbedding := by
-  rw [simplexFaceIso_def, stdSimplexIsoSimplex_def, comp_idxIso, OrderIso.symm_trans_apply,
-    ← inv_idxIso (stdSimplexCongr _), inv_stdSimplexCongr,
-    coe_coe_stdSimplexFaceIso_idxIso_symm_apply,
-    coe_coe_stdSimplexCongr_idxIso_apply, Finset.map_map]
+  rw [simplexFaceIso_def, comp_idxIso, OrderIso.symm_trans_apply,
+    coe_coe_stdSimplexFaceIso_idxIso_symm_apply, coe_stdSimplexIsoSimplex_idxIso_symm_apply,
+    Finset.map_map]
   exact congrArg (Finset.map · U.val)
     (Function.Embedding.ext (coe_stdSimplexEnum_eq_simplexEnum V))
 

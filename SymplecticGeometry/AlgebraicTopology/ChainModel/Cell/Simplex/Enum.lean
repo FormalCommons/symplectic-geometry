@@ -146,6 +146,25 @@ theorem card_coe_stdSimplexIsoSimplex_idxIso_apply (h : Fintype.card κ = n + 1)
     (V : (stdSimplex κ).Idx) : ((stdSimplexIsoSimplex h).idxIso V).val.card = V.val.card := by
   rw [coe_stdSimplexIsoSimplex_idxIso_apply, Finset.card_map]
 
+/-- The inverse of the increasing identification of the standard simplex on `κ` with the standard
+`n`-simplex pushes the weights of a point forward along the increasing enumeration of `κ`. -/
+@[simp]
+theorem coe_inv_stdSimplexIsoSimplex_apply (h : Fintype.card κ = n + 1) (y : simplex.{u} n) :
+    (inv (stdSimplexIsoSimplex h) y : Convexity.StdSimplex ℝ κ) =
+      Convexity.StdSimplex.map (stdSimplexEnum h) y := by
+  rw [stdSimplexIsoSimplex_def, inv_stdSimplexCongr, coe_stdSimplexCongr, OrderIso.toEquiv_symm,
+    Equiv.symm_symm, OrderIso.coe_toEquiv]
+
+/-- The inverse of the map of indices of the increasing identification sends a nonempty set of
+vertices of the standard `n`-simplex to its image under the increasing enumeration of `κ`. -/
+@[simp]
+theorem coe_stdSimplexIsoSimplex_idxIso_symm_apply (h : Fintype.card κ = n + 1)
+    (U : (simplex.{u} n).Idx) :
+    ((stdSimplexIsoSimplex h).idxIso.symm U).val =
+      U.val.map (stdSimplexEnum h).toEquiv.toEmbedding := by
+  rw [← inv_idxIso, stdSimplexIsoSimplex_def, inv_stdSimplexCongr,
+    coe_coe_stdSimplexCongr_idxIso_apply, OrderIso.toEquiv_symm, Equiv.symm_symm]
+
 /-- The increasing identifications are compatible with strictly increasing bijections of
 vertices: for `e : κ ≃ κ'` strictly increasing, the isomorphism of standard simplices along `e`,
 followed by the increasing identification for `κ'`, is the increasing identification for

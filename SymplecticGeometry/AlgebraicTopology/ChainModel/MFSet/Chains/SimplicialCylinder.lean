@@ -274,6 +274,8 @@ theorem faceCoeff_cyl_atOne_univ (k : ℕ)
     atOne_lt_interval_iff.mpr (PreAbstractSimplicialComplex.self_mem_simplex.mpr
       (Finset.univ_nonempty (α := ULift.{u} (Fin (k + 1)))))
   refine (simplicialCylinder_faceCoeff_cyl_apply k _ hs hsl _).trans ?_
+  -- `stdSimplexIsoSimplex` is unfolded to `stdSimplexCongr`, whose orientation map is known
+  -- (`Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`, used below).
   refine (LinearEquiv.congr_fun (Iso.orientationEquiv_congr
     ((simplicialCylinder_faceIso_cyl_atOne k _).trans ((cylinderFaceAtOneSimplexIso_def _).trans
       (congrArg (cylinderFaceAtOneIso _ ≫ ·) (stdSimplexIsoSimplex_def _))))
