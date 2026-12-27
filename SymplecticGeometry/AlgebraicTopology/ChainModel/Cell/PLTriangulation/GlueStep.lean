@@ -313,7 +313,8 @@ theorem exists_restrictsTo_Iic_sup (hs : s ∉ D) (hD : ∀ t < s, t ∈ D)
       S'.RestrictsTo T := by
   have hD' : ∀ t : (X.face s).Idx, t < ⊤ → t.val ∈ D := fun t ht =>
     hD _ (lt_of_le_of_ne t.property fun h => ht.ne (Subtype.ext h))
-  choose ψ hψ using fun t ht => PLTriangulation.compatibleOnFace_iff.mp (hcompat t ht)
+  choose ψ hψ using fun t ht =>
+    Iso.isVertexRealized_def.mp (PLTriangulation.compatibleOnFace_iff.mp (hcompat t ht))
   choose ρ hρK hρe using restrictsTo_iff.mp hST
   let ρ' : ∀ t : (X.face s).Idx, t < ⊤ →
       (((T s).subcomplex t).vertices ≃ (S.subcomplex t.val).vertices) := fun t ht =>
