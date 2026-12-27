@@ -1577,15 +1577,15 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
    the broken chain. The levels of the chains: (b) and (c) are applied
    with `Sum.elim lv b` on `ι ⊕ Fin (k + 1)`, whose points of a chain are
    those for `lv` on the left (`chainLevelPoints_def`) and the points on
-   the $b_s$ on the right. The index maps of (b) are `i j = inr`
-   of the segment of the levels `j < n` (segment `j + 1 - bs.toNat`),
+   the $b_s$ on the right. The index map of (b) sends a level
+   `j < n` to `inr` of its segment `j + 1 - bs.toNat`, with
    `iₛ = inr 0` and `iₑ = inr (Fin.last k)`, and the times `t j`, `tₛ`,
    `tₑ` are level crossing times on the orbits of `w j`, of the entrance
    point and of the exit point (`Flow.levelCrossingTime`, which exists by
    `Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet`), so
    that the points at which (b) reads the $\varphi_s$ are the
    $\gamma(b_s)$.
-3. *The hypotheses of (b) and (c) from the *Level charts* condition*
+3. *The hypotheses of (b) and (c)*, from the condition of *Level charts*
    (`Morse/Gradient/ParamChainNear/LevelCoords.lean`, about 350 lines,
    and `Morse/Gradient/BrokenTrajectory/Stratum.lean`, about 250
    lines). In Lean the condition is, for each `s`, with
@@ -1626,7 +1626,7 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
      `hφ` and `hF` asked only on the records of
      `(univ.pi fun _ ↦ Icc 0 a') ×ˢ W`, which is the set its proof
      already uses (`hFC.mono hAW`); its conclusion keeps `τ` near `0`.
-     The levels `a'` and `W` are then taken so small, by
+     The bound `a'` and `W` are then taken so small, by
      `IsGluingTower.continuous_chainLevelPoints`, that all those records
      lie in the chart sources at the $z_s$.
    - *For (c)* (`IsBrokenEndChainsChart.exists_isCompact_injOn_levelCoords_zero`,
