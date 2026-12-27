@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTre
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 public import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
+import TauCeti.Analysis.Normed.Field.Inversion
 
 /-!
 # The sphere limit with its attached trees of spheres, along one subsequence
@@ -656,6 +657,23 @@ theorem equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ {z : ℝ × ℝ}
     equivRealProdCLM.symm z ≠ 0 :=
   equivRealProdCLM.symm.map_ne_zero_iff.2
     (ne_of_mem_of_not_mem (ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz) hL)
+
+variable {L} in
+/-- If `L` does not bubble at `∞`, a bubbling point of its affine chart differs from the point of
+the Riemann sphere that `invChart.symm` gives to a bubbling point of its chart at `∞`: the
+inversion maps the punctured disc of radius `L.r⁻¹` outside the closed disc of radius `L.r`
+(`TauCeti.mapsTo_inv_ball_diff_singleton_compl_closedBall`). -/
+theorem coe_ne_invChart_symm_of_mem_bubblingZ (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) {z z' : ℝ × ℝ}
+    (hz : z ∈ L.affine.bubblingZ) (hz' : z' ∈ L.atInfty.bubblingZ) :
+    ((equivRealProdCLM.symm z : ℂ) : OnePoint ℂ) ≠ invChart.symm (equivRealProdCLM.symm z') := by
+  intro h
+  have h0 := equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL hz'
+  rw [invChart_symm_of_ne_zero h0] at h
+  have h' : (equivRealProdCLM.symm z')⁻¹ ∈ closedBall (0 : ℂ) L.r := by
+    rw [← OnePoint.coe_injective h]
+    exact mem_closedBall_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz).le
+  exact mapsTo_inv_ball_diff_singleton_compl_closedBall L.r
+    ⟨mem_ball_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz'), h0⟩ h'
 
 end SphereBubbleTreeLimit
 

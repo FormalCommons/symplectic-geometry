@@ -12,7 +12,6 @@ import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.DiscClass
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Uniform
 import TauCeti.Analysis.Complex.EquivRealProd
-import TauCeti.Analysis.Normed.Field.Inversion
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.Geometry.Manifold.LocallyEquiconnected
@@ -49,13 +48,14 @@ only treats the root:
    discs about the bubbling points of both charts
    (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.tendstoUniformlyOn_compl_bubblingZ`).
    Those discs are balls for the sup norm of `ℝ × ℝ`; a ball of radius `ρ / 4` there lies in the
-   ball of radius `ρ / 2` of `ℂ` (`TauCeti.norm_equivRealProdCLM_symm_le_two_mul`).
+   ball of radius `ρ / 2` of `ℂ`
+   (`TauCeti.norm_equivRealProdCLM_symm_sub_lt_two_mul_of_mem_ball`).
 3. So, for small `ρ` and large `k`, the class of `w k` is that of `L.w₀` plus the classes of its
    disc pieces about the bubbling points of both charts
    (`SymplecticGeometry.exists_pos_sphericalClass_eq_add_sum_sphereCutDisc_spherePinch`); its
    hypothesis that the points of the two charts are distinct comes from the inversion mapping the
    punctured disc of radius `L.r⁻¹` outside the closed disc of radius `L.r`
-   (`TauCeti.mapsTo_inv_ball_diff_singleton_compl_closedBall`).
+   (`SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ`, in `Limit.lean`).
 4. Each disc piece has the sum of the classes of the spheres of the tree at its point
    (`DiscClass.lean`, with the trees of `IsBubbleLevelTreeOf.exists_affine` and
    `IsBubbleLevelTreeOf.exists_atInfty`), and the sum over the spheres of `T` splits in the same
@@ -153,21 +153,11 @@ theorem exists_pos_forall_eventually_sphericalClass_sphereMap_eq_sum
       (g k).injective _).symm
   -- The class of a sphere near `L.w₀` off small discs about the bubbling points.
   set V : C(OnePoint ℂ, M) := ⟨L.w₀, L.contMDiff.continuous⟩
-  have hζξ : ∀ i ∈ L.affine.bubblingZ, ∀ j ∈ L.atInfty.bubblingZ,
-      ((equivRealProdCLM.symm i : ℂ) : OnePoint ℂ) ≠ invChart.symm (equivRealProdCLM.symm j) := by
-    intro i hi j hj hij
-    have hj0 :=
-      SphereBubbleTreeLimit.equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL hj
-    rw [invChart_symm_of_ne_zero hj0] at hij
-    have hi' : (equivRealProdCLM.symm j)⁻¹ ∈ closedBall (0 : ℂ) L.r := by
-      rw [← OnePoint.coe_injective hij]
-      exact mem_closedBall_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hi).le
-    exact mapsTo_inv_ball_diff_singleton_compl_closedBall L.r
-      ⟨mem_ball_zero_iff.2 (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hj), hj0⟩ hi'
   obtain ⟨ρ₀, hρ₀, ε, hε, Hs⟩ := exists_pos_sphericalClass_eq_add_sum_sphereCutDisc_spherePinch h
     he.continuous he_inj V hτ (fun z ↦ equivRealProdCLM.symm z) L.affine.bubblingZ
     (fun z ↦ equivRealProdCLM.symm z) L.atInfty.bubblingZ
-    equivRealProdCLM.symm.injective.injOn equivRealProdCLM.symm.injective.injOn hζξ
+    equivRealProdCLM.symm.injective.injOn equivRealProdCLM.symm.injective.injOn
+    fun _ hi _ hj ↦ SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ hL hi hj
   -- The trees at the bubbling points of both charts.
   choose SA hbalA _hstabA hattA hrootA fA hfA hrA hwA using
     fun z : L.affine.bubblingZ ↦ hT.exists_affine z.val z.property
@@ -192,10 +182,9 @@ theorem exists_pos_forall_eventually_sphericalClass_sphereMap_eq_sum
     with k hkA hkB hkU
   -- A ball of radius `ρ / 4` of `ℝ × ℝ` lies in the ball of radius `ρ / 2` of `ℂ`.
   have hball : ∀ z y : ℝ × ℝ, y ∈ ball z (ρ / 4) →
-      equivRealProdCLM.symm y ∈ ball (equivRealProdCLM.symm z) (ρ / 2) := fun z y hy ↦ by
-    rw [mem_ball, dist_eq_norm, ← map_sub]
-    rw [mem_ball, dist_eq_norm] at hy
-    linarith [norm_equivRealProdCLM_symm_le_two_mul (y - z)]
+      equivRealProdCLM.symm y ∈ ball (equivRealProdCLM.symm z) (ρ / 2) := fun _ _ hy ↦
+    mem_ball_iff_norm.2 ((norm_equivRealProdCLM_symm_sub_lt_two_mul_of_mem_ball hy).trans_eq
+      (by ring))
   obtain ⟨_, _, hcl⟩ := Hs ρ hρ hρρ₀ (w k) fun p hpA hpB ↦ by
     rw [dist_comm]
     refine hkU p ?_
