@@ -40,6 +40,13 @@ Both composites `(D, D ∖ L) ⟶ (Kᶜ ∪ B, Kᶜ)` agree, so the claim follow
 * `TauCeti.IsCollar.isIso_singularHomologyMap_ofSubsetInnerPairMap_compl_image_segments`: the
   inclusion `(B, B ∖ K) ⟶ (Kᶜ ∪ B, Kᶜ)` induces isomorphisms on singular homology.
 
+## Implementation notes
+
+The proof of `TauCeti.CollarModel.isCompact_segments` adapts that of Tau Ceti's private
+`TauCeti.CollarModel.isCompact_segment` (copied into
+`SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/Boundary/FundamentalClass.lean`) from
+a point to a compact set.
+
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
