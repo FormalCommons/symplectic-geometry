@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.SimplexFace
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Simplicial
 
 /-!
 # The MF-set of standard simplices and their cylinders

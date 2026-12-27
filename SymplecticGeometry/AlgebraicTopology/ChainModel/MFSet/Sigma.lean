@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Basic
 
 /-!
 # Coproducts of MF-sets
