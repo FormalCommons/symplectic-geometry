@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import Mathlib.Analysis.Convex.Uniform.Space
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Precomp
 import SymplecticGeometry.MeasureTheory.Function.LpSpace.AEEqEquiv
+import SymplecticGeometry.MeasureTheory.Function.LpSpace.InnerProductDual
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Exponent.AdjointDecay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Fredholm
 import TauCeti.Analysis.Convex.Uniform.Basic
@@ -48,9 +49,9 @@ vanishes on the range of the operator exactly when its density annihilates the i
 sections (`IsAdmissibleWeight.strongDualEquiv_mem_ker_precomp_weightedOperatorL_iff`): the jets of
 test sections are dense in `W1p F p` (Tau Ceti's `TauCeti.StripSobolev.denseRange_toJetClosure`),
 and the operator acts on them pointwise (`IsAdmissibleWeight.weightedOperatorL_toW1p_ae_eq`). Read
-through the real part of the inner product of `F`
-(`SymplecticGeometry.exists_apply_eq_re_inner_and_memLp_iff`), an annihilating density in
-`L^{r'}` is square integrable
+through the real part of the inner product of `F`, a density of real functionals becomes a field
+of vectors in the same `Lˢ` (`MeasureTheory.memLp_toDual_symm_comp_iff`). So an annihilating
+density in `L^{r'}` is square integrable
 (`IsAdmissibleWeight.memLp_two_of_forall_integral_inner_weightedCoeff_eq_zero`), and a
 square-integrable one lies in `L^{r'}`
 (`IsAdmissibleWeight.memLp_of_forall_integral_inner_weightedOperatorL_eq_zero`). So the two spaces
@@ -69,26 +70,6 @@ open TauCeti.StripSobolev (jet stripMeasure)
 open scoped ENNReal
 
 namespace SymplecticGeometry
-
-section RealRiesz
-
-variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
-  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
-
-/-- **A field of real functionals on a complex Hilbert space, read as a field of vectors.** For
-`u : α → StrongDual ℝ F` there is `η : α → F` with `u z v = Re ⟪η z, v⟫` for all `z` and `v`,
-and for every exponent `s`, `η` lies in `Lˢ(μ)` exactly when `u` does. -/
-theorem exists_apply_eq_re_inner_and_memLp_iff (u : α → StrongDual ℝ F) :
-    ∃ η : α → F, (∀ z v, u z v = (inner ℂ (η z) v).re) ∧
-      ∀ s : ℝ≥0∞, MemLp η s μ ↔ MemLp u s μ := by
-  let _ : InnerProductSpace ℝ F := .complexToReal
-  let e := (InnerProductSpace.toDual ℝ F).symm
-  refine ⟨fun z ↦ e (u z), fun z v ↦ ?_, fun s ↦ ?_⟩
-  · rw [← RCLike.re_to_complex, ← real_inner_eq_re_inner, InnerProductSpace.toDual_symm_apply]
-  · exact e.isometry.lipschitzWith.memLp_comp_iff_of_antilipschitz e.isometry.antilipschitzWith
-      (map_zero e)
-
-end RealRiesz
 
 namespace Floer
 
@@ -162,16 +143,19 @@ private theorem memLp_two_strongDualEquiv_symm {r r' : ℝ≥0∞} [Fact (1 ≤ 
     (Lp.strongDualEquiv ℝ stripMeasure r' r (ENNReal.one_lt_two.trans hr) hrt).surjective Λ
   rw [hκ.strongDualEquiv_mem_ker_precomp_weightedOperatorL_iff] at hΛ
   rw [LinearIsometryEquiv.symm_apply_apply]
-  obtain ⟨η, hη, hηs⟩ := exists_apply_eq_re_inner_and_memLp_iff (μ := stripMeasure)
-    (u : ℝ × ℝ → StrongDual ℝ F)
+  let _ : InnerProductSpace ℝ F := .complexToReal
+  have hη (z : ℝ × ℝ) (v : F) :
+      u z v = (inner ℂ ((InnerProductSpace.toDual ℝ F).symm (u z)) v).re := by
+    rw [← RCLike.re_to_complex, ← real_inner_eq_re_inner, InnerProductSpace.toDual_symm_apply]
   have hr't : r' ≠ ∞ := ((ENNReal.HolderConjugate.lt_top_iff_one_lt r' r).2
     (ENNReal.one_lt_two.trans hr)).ne
   have hr'1 : 1 < r' := (ENNReal.HolderConjugate.lt_top_iff_one_lt r r').1 hrt.lt_top
   have hr'2 : r' ≤ 2 := ENNReal.HolderConjugate.le_two (p := r) hr.le
-  refine (hηs 2).1 (hκ.memLp_two_of_forall_integral_inner_weightedCoeff_eq_zero i
-    (by rw [← ENNReal.coe_lt_coe, ENNReal.coe_toNNReal hr't]; exact_mod_cast hr'1)
-    (by rw [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hr't]; exact_mod_cast hr'2)
-    ((hηs _).2 ?_) fun ξ hξ ↦ by simpa only [hη] using hΛ ξ hξ)
+  refine memLp_toDual_symm_comp_iff.1 <|
+    hκ.memLp_two_of_forall_integral_inner_weightedCoeff_eq_zero i
+      (by rw [← ENNReal.coe_lt_coe, ENNReal.coe_toNNReal hr't]; exact_mod_cast hr'1)
+      (by rw [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hr't]; exact_mod_cast hr'2)
+      (memLp_toDual_symm_comp_iff.2 ?_) fun ξ hξ ↦ by simpa only [hη] using hΛ ξ hξ
   rw [ENNReal.coe_toNNReal hr't]
   exact Lp.memLp u
 
@@ -187,11 +171,14 @@ private theorem memLp_strongDualEquiv_two_symm [UniformConvexSpace F]
     (Lp.strongDualEquiv ℝ stripMeasure 2 2 ENNReal.one_lt_two ENNReal.ofNat_ne_top).surjective Λ
   rw [ContinuousLinearMap.mem_ker_precomp_iff] at hΛ
   rw [LinearIsometryEquiv.symm_apply_apply]
-  obtain ⟨η, hη, hηs⟩ := exists_apply_eq_re_inner_and_memLp_iff (μ := stripMeasure)
-    (u : ℝ × ℝ → StrongDual ℝ F)
-  exact (hηs s).1 (hκ.memLp_of_forall_integral_inner_weightedOperatorL_eq_zero i
-    ((hηs 2).2 (Lp.memLp u))
-    (fun ξ ↦ by simpa only [Lp.strongDualEquiv_apply, hη] using hΛ ξ) hs)
+  let _ : InnerProductSpace ℝ F := .complexToReal
+  have hη (z : ℝ × ℝ) (v : F) :
+      u z v = (inner ℂ ((InnerProductSpace.toDual ℝ F).symm (u z)) v).re := by
+    rw [← RCLike.re_to_complex, ← real_inner_eq_re_inner, InnerProductSpace.toDual_symm_apply]
+  exact memLp_toDual_symm_comp_iff.1 <|
+    hκ.memLp_of_forall_integral_inner_weightedOperatorL_eq_zero i
+      (memLp_toDual_symm_comp_iff.2 (Lp.memLp u))
+      (fun ξ ↦ by simpa only [Lp.strongDualEquiv_apply, hη] using hΛ ξ) hs
 
 include hκ in
 /-- If two densities agree almost everywhere and the functional of the first vanishes on the range
@@ -284,8 +271,7 @@ theorem coeFn_strongDualEquiv_symm_weightedAnnihilatorEquiv (hr : 2 < r) (hrt : 
         (hκ.weightedAnnihilatorEquiv hr hrt Λ : StrongDual ℝ (Lp F 2 stripMeasure)) :
           ℝ × ℝ → StrongDual ℝ F) =ᵐ[stripMeasure]
       (Lp.strongDualEquiv ℝ stripMeasure r.conjExponent r (ENNReal.one_lt_two.trans hr) hrt).symm
-        (Λ : StrongDual ℝ (Lp F r stripMeasure)) :=
-by
+        (Λ : StrongDual ℝ (Lp F r stripMeasure)) := by
   dsimp only [weightedAnnihilatorEquiv]
   exact Lp.coeFn_linearEquivOfAEEq (g := (Lp.strongDualEquiv (H := F) ℝ stripMeasure 2 2
     ENNReal.one_lt_two ENNReal.ofNat_ne_top).symm.toLinearEquiv.toLinearMap ∘ₗ
@@ -300,12 +286,9 @@ theorem coeFn_strongDualEquiv_symm_weightedAnnihilatorEquiv_symm (hr : 2 < r) (h
         ((hκ.weightedAnnihilatorEquiv hr hrt).symm Λ : StrongDual ℝ (Lp F r stripMeasure)) :
           ℝ × ℝ → StrongDual ℝ F) =ᵐ[stripMeasure]
       (Lp.strongDualEquiv ℝ stripMeasure 2 2 ENNReal.one_lt_two ENNReal.ofNat_ne_top).symm
-        (Λ : StrongDual ℝ (Lp F 2 stripMeasure)) :=
-by
-  dsimp only [weightedAnnihilatorEquiv]
-  exact Lp.coeFn_linearEquivOfAEEq_symm (f := (Lp.strongDualEquiv (H := F) ℝ stripMeasure
-    r.conjExponent r (ENNReal.one_lt_two.trans hr) hrt).symm.toLinearEquiv.toLinearMap ∘ₗ
-      Submodule.subtype _) ..
+        (Λ : StrongDual ℝ (Lp F 2 stripMeasure)) := by
+  simpa using (hκ.coeFn_strongDualEquiv_symm_weightedAnnihilatorEquiv hr hrt
+    ((hκ.weightedAnnihilatorEquiv hr hrt).symm Λ)).symm
 
 omit [CompleteSpace F] [UniformConvexSpace F] [Fact (1 ≤ r.conjExponent)] in
 /-- The image of a functional `Λ` on `Lʳ` under `weightedAnnihilatorEquiv` agrees with `Λ` on every
@@ -338,16 +321,8 @@ theorem weightedAnnihilatorEquiv_symm_apply_of_ae_eq (hr : 2 < r) (hrt : r ≠ �
     (h : (f : ℝ × ℝ → F) =ᵐ[stripMeasure] f₂) :
     ((hκ.weightedAnnihilatorEquiv hr hrt).symm Λ : StrongDual ℝ (Lp F r stripMeasure)) f =
       (Λ : StrongDual ℝ (Lp F 2 stripMeasure)) f₂ := by
-  have := (Φ i).finiteDimensional
-  have : UniformConvexSpace F := InnerProductSpace.uniformConvexSpace ℂ
-  have : Fact (1 ≤ r.conjExponent) := ⟨ENNReal.HolderConjugate.one_le _ r⟩
-  rw [← Lp.integral_strongDualEquiv_symm_apply (p := r.conjExponent)
-      (ENNReal.one_lt_two.trans hr) hrt,
-    ← Lp.integral_strongDualEquiv_symm_apply (p := 2) ENNReal.one_lt_two ENNReal.ofNat_ne_top]
-  refine integral_congr_ae ?_
-  filter_upwards [hκ.coeFn_strongDualEquiv_symm_weightedAnnihilatorEquiv_symm hr hrt Λ, h]
-    with z h₁ h₂
-  rw [h₁, h₂]
+  simpa using (hκ.weightedAnnihilatorEquiv_apply_of_ae_eq hr hrt
+    ((hκ.weightedAnnihilatorEquiv hr hrt).symm Λ) h.symm).symm
 
 omit [CompleteSpace F] [UniformConvexSpace F] [Fact (1 ≤ r.conjExponent)] in
 include hκ in
