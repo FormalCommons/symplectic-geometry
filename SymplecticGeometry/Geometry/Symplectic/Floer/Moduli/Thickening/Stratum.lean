@@ -131,6 +131,20 @@ theorem sigmaSolution_mk (v : Fin (n + 1)) (o : LoopCappedOrbit R (σ.vertexH v)
     sigmaSolution σ ⟨v, o⟩ = ⟨v, o.solution⟩ :=
   (rfl)
 
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- A capped solution whose solution, with its vertex, is `o` is the pair of the vertex `o.1`, the
+solution `o.2` and a capping of the loop of `o.2`. -/
+theorem exists_eq_mk_of_sigmaSolution_eq
+    {o : Σ v : Fin (n + 1), periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH v t)) 1}
+    {a : Σ v : Fin (n + 1), LoopCappedOrbit R (σ.vertexH v) c} (ha : sigmaSolution σ a = o) :
+    ∃ (hc : ZerothHomotopy.mk (periodicSolutionLoop o.2) = c)
+      (β₀ : CylinderClass (R.point c) (periodicSolutionLoop o.2)),
+      a = ⟨o.1, ⟨⟨o.2, hc⟩, β₀⟩⟩ := by
+  obtain ⟨v, ⟨⟨s, hs⟩, β₀⟩⟩ := a
+  rw [sigmaSolution_mk] at ha
+  subst ha
+  exact ⟨hs, β₀, rfl⟩
+
 namespace PreTrajectory
 
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
