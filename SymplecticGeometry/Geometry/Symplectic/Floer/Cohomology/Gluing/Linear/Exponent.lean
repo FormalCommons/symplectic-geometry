@@ -31,6 +31,13 @@ The index is the dimension of the kernel minus that of the cokernel. The kernels
 dimension by `IsAdmissibleWeight.finrank_ker_weightedOperatorL_eq` (`Exponent/Kernel/Equiv.lean`),
 and the cokernels by `IsAdmissibleWeight.finrank_quotient_range_weightedOperatorL_eq`
 (`Exponent/Cokernel.lean`).
+
+## The model space
+
+Unlike `Gluing/Linear/Grading.lean` and `Moduli/Thickening/Stratum.lean`, which allow any model
+space `H`, this file takes `I : ModelWithCorners ℝ E E`: its statements are about the thickened
+trajectories of `Moduli/Thickening/Basic.lean` (`ThickenedTrajectory`), which are defined only over
+such a model. So they apply to what `Grading.lean` gives only when `H = E`.
 -/
 
 public section
