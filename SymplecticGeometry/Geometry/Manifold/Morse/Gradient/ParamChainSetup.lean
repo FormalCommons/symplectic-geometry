@@ -33,14 +33,14 @@ its homeomorphism take as hypotheses.
 * `SymplecticGeometry.BoxChainData.IsBrokenTrajectorySetup`: the setting
   `SymplecticGeometry.BoxChainData.IsBrokenEndChainsSetup` together with radii `R j > D.r j` on
   which the boxes still read the flow's invariant sets on their factors and lie in the targets of
-  their charts, the equal-time estimates at every radius up to `D.r j`, the nondegeneracy of the
-  critical points of the boxes and the distinctness of consecutive ones.
+  their charts, the equal-time estimates at every radius up to `D.r j`, and the nondegeneracy of
+  the critical point of box `0`; `IsBrokenTrajectorySetup.nondegenerate` gives it at every box.
 
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.exists_isBrokenTrajectorySetup`: for a Morse function whose
   negative gradient is Morse–Smale and a broken trajectory as above, such data exist, with box `j`
-  at `c (j + 1 - bs.toNat)`.
+  at `c (j + 1 - bs.toNat)`, passing through the points `z` of the trajectory.
 
 ## References
 
@@ -79,8 +79,11 @@ chains of the ends, which this structure extends, and besides, for radii `R`:
   and conversely reads the two factors into these sets;
 * for each box `j ≤ n` and each radius `r ∈ (0, D.r j]`, the box of radius `r` has, for every
   factor `θ > 0`, the equal-time estimate with factor `θ` from some time on;
-* each `D.c (j + 1)` with `j ≤ n` is a nondegenerate critical point, and
-  `D.c (j + 1) ≠ D.c (j + 2)` for `j < n`. -/
+* `D.c 1` is a nondegenerate critical point.
+
+The steps of the parent structure already make every other `D.c (j + 1)` with `j ≤ n` a
+nondegenerate critical point (`BoxChainData.IsBrokenTrajectorySetup.nondegenerate`) and give
+`D.c (j + 1) ≠ D.c (j + 2)` for `j < n` (`BoxChainData.IsBrokenChainStep.c_ne`). -/
 structure IsBrokenTrajectorySetup (bs be : Bool) (n : ℕ) (ρ ρ' : ℕ → ℝ) (x : ℕ → M)
     (y₀ : (D.B 0).stable) (xs : M) (H₀ : Submodule ℝ (D.B 0).stable) (ye : M) (R : ℕ → ℝ) :
     Prop extends D.IsBrokenEndChainsSetup Γ bs be n ρ ρ' x y₀ xs H₀ ye where
@@ -94,46 +97,21 @@ structure IsBrokenTrajectorySetup (bs be : Bool) (n : ℕ) (ρ ρ' : ℕ → ℝ
   unstableFactorInUnstableSet : ∀ j ≤ n, (D.B j).UnstableFactorInUnstableSet (R j)
   hasEqualTimeEstimate : ∀ j ≤ n, ∀ r ∈ Ioc 0 (D.r j), ∀ θ : ℝ≥0, 0 < θ →
     ∃ T₁ : ℝ, (D.B j).HasEqualTimeEstimate r θ T₁
-  nondegenerate : ∀ j ≤ n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1))
-  c_ne : ∀ j < n, D.c (j + 1) ≠ D.c (j + 1 + 1)
+  nondegenerate_zero : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c 1)
+
+variable {D} {bs be : Bool} {n : ℕ} {ρ ρ' R : ℕ → ℝ} {x : ℕ → M} {y₀ : (D.B 0).stable} {xs ye : M}
+  {H₀ : Submodule ℝ (D.B 0).stable}
+
+/-- **The critical points of the boxes are nondegenerate.** In the setting
+`BoxChainData.IsBrokenTrajectorySetup`, every `D.c (j + 1)` with `j ≤ n` is a nondegenerate
+critical point: the first by `nondegenerate_zero`, the others by the steps of the chain. -/
+theorem IsBrokenTrajectorySetup.nondegenerate
+    (h : D.IsBrokenTrajectorySetup Γ bs be n ρ ρ' x y₀ xs H₀ ye R) :
+    ∀ j ≤ n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1))
+  | 0, _ => h.nondegenerate_zero
+  | j + 1, hj => (h.step j (by omega)).nondegenerate'
 
 end BoxChainData
-
-namespace IsMorseSmaleGradient
-
-variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f}
-
-/-- **The critical points of a broken trajectory that get a box are saddles.** Let `f` be a Morse
-function whose negative gradient is Morse–Smale, and `c 0, …, c (k + 1)` a chain of points,
-consecutive ones distinct, joined by trajectories `z s` from `c s` to `c (s + 1)`. Let `c i`
-be a point of the chain that is the start only if the index of the start is less than
-`finrank ℝ E`, and the end only if the index of the end is positive. Then `c i` is a
-nondegenerate critical point whose index is neither `0` nor `finrank ℝ E`. -/
-theorem manifoldMorseIndex_pos_and_lt_of_chain (h : IsMorseSmaleGradient g f)
-    (hmorse : IsMorse 𝓘(ℝ, E) f) {k : ℕ} {c : Fin (k + 2) → M} {z : Fin (k + 1) → M}
-    (hcc : ∀ j : Fin (k + 1), c j.castSucc ≠ c j.succ)
-    (hz : ∀ j : Fin (k + 1), z j ∈ (negGradientFlow g hf).unstableSet (c j.castSucc) ∩
-      (negGradientFlow g hf).stableSet (c j.succ)) (i : Fin (k + 2))
-    (hi₀ : i = 0 → manifoldMorseIndex 𝓘(ℝ, E) f (c 0) < Module.finrank ℝ E)
-    (hil : i = Fin.last _ → 0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last _))) :
-    IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (c i) ∧
-      0 < manifoldMorseIndex 𝓘(ℝ, E) f (c i) ∧
-      manifoldMorseIndex 𝓘(ℝ, E) f (c i) < Module.finrank ℝ E := by
-  have hanti := h.strictAnti_manifoldMorseIndex_of_chain hf hmorse hcc hz
-  refine ⟨?_, ?_, ?_⟩
-  · -- Every point of the chain is the end or the start of one of its trajectories.
-    refine hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints ?_
-    rcases Fin.eq_castSucc_or_eq_last i with ⟨j, rfl⟩ | rfl
-    · exact mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf (hz j).1
-    · simpa using mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf (hz (Fin.last k)).2
-  · by_cases hil' : i = Fin.last _
-    · exact hil' ▸ hil hil'
-    · exact (Nat.zero_le _).trans_lt (hanti (Fin.lt_last_iff_ne_last.2 hil'))
-  · by_cases hi₀' : i = 0
-    · exact hi₀' ▸ hi₀ hi₀'
-    · exact (hanti (Fin.pos_iff_ne_zero.2 hi₀')).trans_le manifoldMorseIndex_le_finrank
-
-end IsMorseSmaleGradient
 
 namespace NegGradientBoxChart
 
@@ -150,39 +128,8 @@ theorem exists_ne_zero_norm_lt (hc : IsManifoldNondegenerateCriticalPoint 𝓘(�
   have : Nontrivial B.stable := Submodule.nontrivial_iff_ne_bot.2
     (hc.ne_bot_of_eq_map_range_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα
       hs hu hind B.stable_def)
-  obtain ⟨v, hv⟩ := exists_ne (0 : B.stable)
-  have : 0 < ‖v‖ := norm_pos_iff.2 hv
-  refine ⟨(δ / (2 * ‖v‖)) • v, smul_ne_zero (div_ne_zero hδ.ne' (by positivity)) hv, ?_⟩
-  rw [norm_smul, Real.norm_of_nonneg (by positivity)]
-  field_simp
-  linarith
-
-/-- **A trajectory into `c` enters the box on its stable factor.** Let the chart of the box chart
-`B` at `c` read the points of the stable set of `c` in the closed ball of radius `R₀ > 0` in the
-range of `P`, and let `z` lie on a trajectory from `x ≠ c` to `c`. Then for every `δ > 0` there is
-a nonzero stable vector `y₀` with `‖y₀‖ < δ` whose point `B.read (y₀, 0)` lies on that trajectory,
-hence in the unstable set of `x`, and the stable coordinate along its orbit has nonzero velocity
-at time `0`. -/
-theorem exists_ne_zero_read_mem_unstableSet {R₀ : ℝ} (hR₀ : 0 < R₀)
-    (hS : ∀ w ∈ closedBall (0 : E) R₀,
-      B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c → w ∈ range B.P)
-    {x z : M} (hz : z ∈ (negGradientFlow g hf).unstableSet x ∩ (negGradientFlow g hf).stableSet c)
-    (hxc : x ≠ c) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ y₀ : B.stable, y₀ ≠ 0 ∧ ‖y₀‖ < δ ∧
-      B.read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet x ∧
-      deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0 ≠ 0 := by
-  obtain ⟨t, hsrc, hq, -, hst, hread⟩ :=
-    (B.eventually_negGradientFlow_mem_box_of_tendsto hR₀ hS (Flow.mem_stableSet.1 hz.2) hδ).exists
-  have hxU : negGradientFlow g hf t z ∈ (negGradientFlow g hf).unstableSet x :=
-    (Flow.apply_mem_unstableSet_iff _ t).2 hz.1
-  -- The point is not `c`, which is fixed and so on no unstable set but its own.
-  have hne : negGradientFlow g hf t z ≠ c := fun h ↦
-    hxc (Flow.eq_of_mem_unstableSet (Flow.fixed_of_mem_stableSet hz.2) (h ▸ hxU)).symm
-  have hd := B.deriv_comp_readStable_negGradientFlow_ne_zero_of_mem_stableSet hS hsrc
-    (hq.trans_le (min_le_right _ _)) ((Flow.apply_mem_stableSet_iff _ t).2 hz.2) hne
-  rw [← hread] at hd hxU
-  refine ⟨_, fun h ↦ hne ?_, hst, hxU, hd⟩
-  rw [← hread, h, Prod.mk_zero_zero, B.read_zero]
+  obtain ⟨y, hy⟩ := exists_norm_eq B.stable (half_pos hδ).le
+  exact ⟨y, norm_ne_zero_iff.1 (hy ▸ (half_pos hδ).ne'), hy ▸ half_lt_self hδ⟩
 
 end NegGradientBoxChart
 
@@ -199,8 +146,11 @@ Let `bs` say whether `x` is not a maximum and `be` whether `y` is not a minimum,
 
 Then there are data `D` of `n + 1` boxes, discs `Γ`, radii `ρ`, `ρ'` and `R`, points `xp j`, a
 stable vector `y₀` of box `0` and a subspace `H₀` of its stable space such that
-`D.IsBrokenTrajectorySetup Γ bs be n ρ ρ' xp y₀ x H₀ y R`, and box `j ≤ n` sits at the critical
-point `c (j + 1 - bs.toNat)`. -/
+`D.IsBrokenTrajectorySetup Γ bs be n ρ ρ' xp y₀ x H₀ y R`, box `j ≤ n` sits at the critical
+point `c (j + 1 - bs.toNat)`, and the data run along the given trajectory: `xp j` is the point
+`z (j + 1 - bs.toNat)` whenever `j + 1 - bs.toNat ≤ k` (so for every `j < n`, and for `j = n`
+when `be = false`), and when `bs = false` the point `(D.B 0).read (y₀, 0)` lies on the orbit of
+`z 0`. -/
 theorem exists_isBrokenTrajectorySetup (hMS : IsMorseSmaleGradient g f)
     (hmorse : IsMorse 𝓘(ℝ, E) f)
     (hg : ‹RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
@@ -216,8 +166,10 @@ theorem exists_isBrokenTrajectorySetup (hMS : IsMorseSmaleGradient g f)
       (ρ ρ' : ℕ → ℝ) (xp : ℕ → M) (y₀ : (D.B 0).stable) (H₀ : Submodule ℝ (D.B 0).stable)
       (R : ℕ → ℝ),
       D.IsBrokenTrajectorySetup Γ bs be n ρ ρ' xp y₀ x H₀ y R ∧
-      ∀ j (hj : j ≤ n), D.c (j + 1) = c ⟨j + 1 - bs.toNat, by
-        have := Bool.toNat_le bs; have := Bool.toNat_le be; omega⟩ := by
+      (∀ j (hj : j ≤ n), D.c (j + 1) = c ⟨j + 1 - bs.toNat, by
+        have := Bool.toNat_le bs; have := Bool.toNat_le be; omega⟩) ∧
+      (∀ j (hj : j + 1 - bs.toNat ≤ k), xp j = z ⟨j + 1 - bs.toNat, by omega⟩) ∧
+      (bs = false → ∃ t, negGradientFlow g hf t (z 0) = (D.B 0).read (y₀, 0)) := by
   classical
   subst hg
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -235,7 +187,7 @@ theorem exists_isBrokenTrajectorySetup (hMS : IsMorseSmaleGradient g f)
   have hsad : ∀ j, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (c (idx (j + 1))) ∧
       0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (idx (j + 1))) ∧
       manifoldMorseIndex 𝓘(ℝ, E) f (c (idx (j + 1))) < Module.finrank ℝ E := fun j ↦
-    hMS.manifoldMorseIndex_pos_and_lt_of_chain hmorse hcc hz _
+    hMS.manifoldMorseIndex_pos_and_lt_of_chain hf hmorse hcc hz _
       (fun h ↦ by
         rw [hc₀]
         refine hbs.1 ?_
@@ -300,8 +252,9 @@ theorem exists_isBrokenTrajectorySetup (hMS : IsMorseSmaleGradient g f)
   -- Step 3: the points between the boxes.
   let xp : ℕ → M := fun j ↦ z (sg j)
   -- Step 4: the stable vector `y₀` and the slice `H₀` at the start.
-  obtain ⟨y₀, H₀, hy₀, hy₀r, hmax, hslice⟩ : ∃ (y₀ : (D.B 0).stable)
+  obtain ⟨y₀, H₀, hy₀, hy₀r, hzy₀, hmax, hslice⟩ : ∃ (y₀ : (D.B 0).stable)
       (H₀ : Submodule ℝ (D.B 0).stable), y₀ ≠ 0 ∧ ‖y₀‖ < D.r 0 ∧
+      (bs = false → ∃ t, negGradientFlow g hf t (z 0) = (D.B 0).read (y₀, 0)) ∧
       (bs = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f x ∧
         manifoldMorseIndex 𝓘(ℝ, E) f x = Module.finrank ℝ E ∧
         (D.B 0).addL (y₀, 0) ∈ (D.B 0).q.target ∧
@@ -320,11 +273,11 @@ theorem exists_isBrokenTrajectorySetup (hMS : IsMorseSmaleGradient g f)
       have hz₀ := hz 0
       have hc1 := hcc 0
       rw [Fin.castSucc_zero, hc₀, ← h1] at hz₀ hc1
-      obtain ⟨y₀, hy₀, hst, hU, hd⟩ := (D.B 0).exists_ne_zero_read_mem_unstableSet (hR₀ 0)
+      obtain ⟨y₀, hy₀, hst, ht, hU, hd⟩ := (D.B 0).exists_ne_zero_read_mem_unstableSet (hR₀ 0)
         (fun w hw ↦ ((hB 0).mem_stableSet_iff w hw).1) hz₀ hc1 (hr 0).1
       obtain ⟨H₀, hH₀⟩ := Submodule.exists_isCompl
         (ℝ ∙ deriv (fun s ↦ (D.B 0).readStable (negGradientFlow g hf s ((D.B 0).read (y₀, 0)))) 0)
-      refine ⟨y₀, H₀, hy₀, hst, fun _ ↦ ⟨?_, ?_, ?_, hU⟩, fun _ ↦ ⟨hd, hH₀⟩⟩
+      refine ⟨y₀, H₀, hy₀, hst, fun _ ↦ ht, fun _ ↦ ⟨?_, ?_, ?_, hU⟩, fun _ ↦ ⟨hd, hH₀⟩⟩
       · exact hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
           (mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf hz₀.1)
       · exact le_antisymm manifoldMorseIndex_le_finrank
@@ -333,7 +286,7 @@ theorem exists_isBrokenTrajectorySetup (hMS : IsMorseSmaleGradient g f)
           mem_closedBall_zero_iff.2 (by simpa using (hr 0).1.le)⟩
     · -- Otherwise any short nonzero stable vector.
       obtain ⟨y₀, hy₀, hst⟩ := (B 0).exists_ne_zero_norm_lt (hsad 0).1 (hsad 0).2.2 (hr 0).1
-      exact ⟨y₀, ⊥, hy₀, hst, fun h ↦ absurd h hb, fun h ↦ absurd h hb⟩
+      exact ⟨y₀, ⊥, hy₀, hst, fun h ↦ absurd h hb, fun h ↦ absurd h hb, fun h ↦ absurd h hb⟩
   -- Step 6: the end at a minimum.
   have hmin : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f y ∧
       manifoldMorseIndex 𝓘(ℝ, E) f y = 0 ∧
@@ -400,11 +353,13 @@ theorem exists_isBrokenTrajectorySetup (hMS : IsMorseSmaleGradient g f)
       unstableFactorInUnstableSet := fun j _ ↦ (hsR j).unstableFactorInUnstableSet
       hasEqualTimeEstimate := fun j _ r hr' ↦
         (hsetup j r ⟨hr'.1, hr'.2.trans (hr j).2⟩).exists_hasEqualTimeEstimate
-      nondegenerate := fun j _ ↦ (hsad j).1
-      c_ne := hcne }, fun j hj ↦ ?_⟩
-  simp only [D, idx]
-  congr 1
-  exact Fin.ext (by simp only; omega)
+      nondegenerate_zero := (hsad 0).1 }, fun j hj ↦ ?_, fun j hj ↦ ?_, hzy₀⟩
+  · simp only [D, idx]
+    congr 1
+    exact Fin.ext (by simp only; omega)
+  · simp only [xp, sg]
+    congr 1
+    exact Fin.ext (by simp only; omega)
 
 end BoxChainData
 

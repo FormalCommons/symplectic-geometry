@@ -37,6 +37,9 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 
 * `strictAnti_manifoldMorseIndex_of_chain`: the Morse index decreases strictly along the chain of
   critical points of a broken trajectory;
+* `manifoldMorseIndex_pos_and_lt_of_chain`: a point of such a chain, other than a start of
+  index `finrank ℝ E` or an end of index `0`, is a nondegenerate critical point of index strictly
+  between `0` and `finrank ℝ E`;
 * `add_manifoldMorseIndex_le_of_chain`: a chain from `p` to `r` with `k` steps has
   `k + ind r ≤ ind p`;
 * `manifoldMorseIndex_lt_of_mem_brokenTrajectoryRecords` and
@@ -83,6 +86,37 @@ theorem strictAnti_manifoldMorseIndex_of_chain (h : IsMorseSmaleGradient g f)
       mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf (hz j).1
   · exact hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints <|
       mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf (hz j).2
+
+/-- **The critical points of a broken trajectory that get a box are saddles.** Let `f` be a Morse
+function whose negative gradient is Morse–Smale, and `c 0, …, c (k + 1)` a chain of points,
+consecutive ones distinct, joined by trajectories `z s` from `c s` to `c (s + 1)`. Let `c i`
+be a point of the chain that is the start only if the index of the start is less than
+`finrank ℝ E`, and the end only if the index of the end is positive. Then `c i` is a
+nondegenerate critical point whose index is neither `0` nor `finrank ℝ E`. -/
+theorem manifoldMorseIndex_pos_and_lt_of_chain (h : IsMorseSmaleGradient g f)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hmorse : IsMorse 𝓘(ℝ, E) f) {k : ℕ}
+    {c : Fin (k + 2) → M} {z : Fin (k + 1) → M}
+    (hcc : ∀ j : Fin (k + 1), c j.castSucc ≠ c j.succ)
+    (hz : ∀ j : Fin (k + 1), z j ∈ (negGradientFlow g hf).unstableSet (c j.castSucc) ∩
+      (negGradientFlow g hf).stableSet (c j.succ)) (i : Fin (k + 2))
+    (hi₀ : i = 0 → manifoldMorseIndex 𝓘(ℝ, E) f (c 0) < Module.finrank ℝ E)
+    (hil : i = Fin.last _ → 0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last _))) :
+    IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (c i) ∧
+      0 < manifoldMorseIndex 𝓘(ℝ, E) f (c i) ∧
+      manifoldMorseIndex 𝓘(ℝ, E) f (c i) < Module.finrank ℝ E := by
+  have hanti := h.strictAnti_manifoldMorseIndex_of_chain hf hmorse hcc hz
+  refine ⟨?_, ?_, ?_⟩
+  · -- Every point of the chain is the end or the start of one of its trajectories.
+    refine hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints ?_
+    rcases Fin.eq_castSucc_or_eq_last i with ⟨j, rfl⟩ | rfl
+    · exact mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf (hz j).1
+    · simpa using mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf (hz (Fin.last k)).2
+  · by_cases hil' : i = Fin.last _
+    · exact hil' ▸ hil hil'
+    · exact (Nat.zero_le _).trans_lt (hanti (Fin.lt_last_iff_ne_last.2 hil'))
+  · by_cases hi₀' : i = 0
+    · exact hi₀' ▸ hi₀ hi₀'
+    · exact (hanti (Fin.pos_iff_ne_zero.2 hi₀')).trans_le manifoldMorseIndex_le_finrank
 
 /-- **A broken trajectory from `p` to `r` has at most `ind p - ind r` components.** Let `f` be a
 Morse function whose negative gradient for `g` is Morse–Smale. A chain `p = x 0, …, x k = r` as in

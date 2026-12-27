@@ -1501,15 +1501,19 @@ it; and `y`, when it has one, is not a minimum and an orbit enters it.
      point 4), there are `D`, `Γ`, `ρ`, `ρ'`, points
      `xp : ℕ → M`, `y₀` and `H₀` with
      `D.IsBrokenEndChainsSetup Γ bs be n ρ ρ' xp y₀ x H₀ y`,
-     `D.c (j + 1) = c (j + 1 - bs.toNat)` for `j ≤ n`, and the
-     hypotheses that (b) and
+     `D.c (j + 1) = c (j + 1 - bs.toNat)` for `j ≤ n`,
+     `xp j = z (j + 1 - bs.toNat)` whenever `j + 1 - bs.toNat ≤ k`,
+     `bs = false → ∃ t, negGradientFlow g hf t (z 0) = (D.B 0).read (y₀, 0)`,
+     and the hypotheses that (b) and
      `IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin`
      ask beyond the setup: radii `R j` with `D.r j < R j`, the reading of
      the box of radius `R j` in the target and of the invariant sets on
      its factors (`hread`, `hU`, `hU'`, `hS`, `hS'` of
      `exists_injOn_levelCoords`), the equal-time estimate at every radius
-     at most `D.r j` (`hest`), the nondegeneracy of the `D.c (j + 1)`,
-     and `D.c (j + 1) ≠ D.c (j + 2)`. These extra facts form a structure
+     at most `D.r j` (`hest`), and the nondegeneracy of `D.c 1`
+     (`nondegenerate_zero`); that of the other `D.c (j + 1)` and
+     `D.c (j + 1) ≠ D.c (j + 2)` follow from the steps of the setup.
+     These extra facts form a structure
      `BoxChainData.IsBrokenTrajectorySetup` that extends
      `IsBrokenEndChainsSetup`, so that `Corners.lean` takes one
      hypothesis. The choices, in this order:
