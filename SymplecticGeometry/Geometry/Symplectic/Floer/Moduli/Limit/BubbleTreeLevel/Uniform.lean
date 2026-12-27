@@ -14,10 +14,10 @@ Let `T` be a `TauCeti.SmoothTwoForm.BubbleTreeSpheres` of maps `u k` of the plan
 its levels, found in the rescaling with centres `T.s i k` and scales `T.ε i k > 0`, at the point
 `T.w i` of that rescaling. In the plane of `u k`, the level is found about
 `pₖ = T.s i k + T.ε i k • T.w i`, at the scale `T.ε i k`; its own rescaling is the affine map
-`Aₖ y = cₖ + κₖ • y`, with `cₖ = T.s i k + T.ε i k • T.s' i k` and `κₖ = T.ε i k * T.ε' i k`,
-whose inverse is `T.levelCoord i k`. This file shows that, if the neck of the level is mapped
-near the sphere of the level at `∞`, then for every `ε > 0`, every small enough `ρ > 0`, every
-`ρ' > 0`, and all large `k`, measured through `e`:
+`Aₖ y = cₖ + κₖ • y` (`T.levelRescale i k`), with `cₖ = T.s i k + T.ε i k • T.s' i k` and
+`κₖ = T.ε i k * T.ε' i k`, whose inverse is `T.levelCoord i k`. This file shows that, if the
+neck of the level is mapped near the sphere of the level at `∞`, then for every `ε > 0`, every
+small enough `ρ > 0`, every `ρ' > 0`, and all large `k`, measured through `e`:
 
 * `u k ∘ Aₖ` is within `ε` of the sphere of `i` at the points `y` with `Aₖ y` within
   `T.ε i k * ρ` of `pₖ` and at distance at least `ρ'` from the points `T.w j` at which the
@@ -88,7 +88,8 @@ private theorem le_norm_levelCoord (i : T.ι) {k : ℕ} (hκ : 0 < T.ε i k * T.
     (hx : T.ε i k * ρ / 2 ≤ dist x (T.s i k + T.ε i k • T.w i)) :
     C ≤ ‖T.levelCoord i k x‖ := by
   by_contra! h
-  have hxc := (eq_sub_of_add_eq' (T.add_smul_levelCoord hκ.ne' x)).symm
+  have hxc := (eq_sub_of_add_eq'
+    ((T.levelRescale_def i k _).symm.trans (T.levelRescale_levelCoord hκ.ne' x))).symm
   have htri :=
     norm_sub_le_norm_sub_add_norm_sub x (T.s i k + T.ε i k • T.s' i k) (T.s i k + T.ε i k • T.w i)
   rw [hxc, norm_smul, Real.norm_of_nonneg hκ.le] at htri
@@ -98,13 +99,13 @@ private theorem le_norm_levelCoord (i : T.ι) {k : ℕ} (hκ : 0 < T.ε i k * T.
 /-- **The maps near a level of a tree are close to its sphere off its children's discs.** Let
 `T` be a tree of spheres of maps `u k`, `e` continuous, and `i` a level of `T` whose scales
 `T.ε i k` are eventually positive. Write `pₖ = T.s i k + T.ε i k • T.w i` for the point at which
-`i` is found, `Aₖ y = T.s i k + T.ε i k • T.s' i k + (T.ε i k * T.ε' i k) • y` for the rescaling
-of `i`, and suppose that the neck of `i` has a small image: for every `ε > 0`, every small enough
-`ρ > 0` and every large enough `C`, for all large `k`, every point `x` with
-`dist x pₖ ≤ T.ε i k * ρ` (in the form `dist ((T.ε i k)⁻¹ • (x - T.s i k)) (T.w i) ≤ ρ`) whose
-reading at `i` has norm at least `C` is mapped by `u k` within `ε` of the sphere of `i` at `∞`,
-through `e`. Then, for every `ε > 0`, every small enough `ρ > 0`, every `ρ' > 0` and all large
-`k`, through `e`:
+`i` is found, `Aₖ = T.levelRescale i k` for the rescaling
+`y ↦ T.s i k + T.ε i k • T.s' i k + (T.ε i k * T.ε' i k) • y` of `i`, and suppose that the neck of
+`i` has a small image: for every `ε > 0`, every small enough `ρ > 0` and every large enough
+`C`, for all large `k`, every point `x` with `dist x pₖ ≤ T.ε i k * ρ` (in the form
+`dist ((T.ε i k)⁻¹ • (x - T.s i k)) (T.w i) ≤ ρ`) whose reading at `i` has norm at least
+`C` is mapped by `u k` within `ε` of the sphere of `i` at `∞`, through `e`. Then, for every
+`ε > 0`, every small enough `ρ > 0`, every `ρ' > 0` and all large `k`, through `e`:
 
 * `u k (Aₖ y)` is within `ε` of the sphere of `i` at `y`, for every `y` with
   `dist (Aₖ y) pₖ ≤ T.ε i k * ρ` and `ρ' ≤ dist y (T.w j)` for every child `j` of `i`;
@@ -119,16 +120,14 @@ theorem eventually_forall_dist_lt_sphere_of_neck (he : Continuous e) (i : T.ι)
       dist (e (u k x)) (e (T.sphere i ∞)) < ε)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ ρ in 𝓝[>] 0, ∀ ρ' > 0, ∀ᶠ k in atTop,
-      (∀ y, dist (T.s i k + T.ε i k • T.s' i k + (T.ε i k * T.ε' i k) • y)
-          (T.s i k + T.ε i k • T.w i) ≤ T.ε i k * ρ →
+      (∀ y, dist (T.levelRescale i k y) (T.s i k + T.ε i k • T.w i) ≤ T.ε i k * ρ →
         (∀ j, T.parent j = Option.some i → ρ' ≤ dist y (T.w j)) →
-        dist (e (u k (T.s i k + T.ε i k • T.s' i k + (T.ε i k * T.ε' i k) • y)))
+        dist (e (u k (T.levelRescale i k y)))
           (e (T.sphere i (equivRealProdCLM.symm y))) < ε) ∧
       (∀ x, T.ε i k * ρ / 2 ≤ dist x (T.s i k + T.ε i k • T.w i) →
         dist x (T.s i k + T.ε i k • T.w i) ≤ T.ε i k * ρ →
         dist (e (u k x)) (e (T.sphere i ∞)) < ε) ∧
-      ∀ y, T.ε i k * ρ / 2 ≤ dist (T.s i k + T.ε i k • T.s' i k + (T.ε i k * T.ε' i k) • y)
-          (T.s i k + T.ε i k • T.w i) →
+      ∀ y, T.ε i k * ρ / 2 ≤ dist (T.levelRescale i k y) (T.s i k + T.ε i k • T.w i) →
         dist (e (T.sphere i (equivRealProdCLM.symm y))) (e (T.sphere i ∞)) < ε := by
   have hv := T.isBubbleLevel i
   have hε2 : 0 < ε / 2 := half_pos hε
@@ -166,15 +165,16 @@ theorem eventually_forall_dist_lt_sphere_of_neck (he : Continuous e) (i : T.ι)
   refine ⟨fun y hy hch ↦ ?_, fun x hx₁ hx₂ ↦ ?_, fun y hy ↦ ?_⟩
   · rw [sphere_coe, ContinuousLinearEquiv.apply_symm_apply]
     by_cases hC : ‖y‖ ≤ C
-    · rw [dist_comm]
+    · rw [dist_comm, BubbleTreeLevels.levelRescale_def]
       exact hUk y ⟨mem_closedBall_zero_iff.2 hC, hch⟩
-    · have h₁ := hN _ (hball hy) (by rw [T.levelCoord_add_smul hκ.ne']; exact (not_le.1 hC).le)
+    · have h₁ :=
+        hN _ (hball hy) (by rw [T.levelCoord_levelRescale hκ.ne']; exact (not_le.1 hC).le)
       have h₂ := hCv y (not_le.1 hC).le
-      linarith [dist_triangle_right (e (u k (T.s i k + T.ε i k • T.s' i k +
-        (T.ε i k * T.ε' i k) • y))) (e (T.v i y)) (e (T.sphere i ∞))]
+      linarith [dist_triangle_right (e (u k (T.levelRescale i k y))) (e (T.v i y))
+        (e (T.sphere i ∞))]
   · exact (hN x (hball hx₂) (T.le_norm_levelCoord i hκ hc hκC hx₁)).trans (half_lt_self hε)
   · have h := T.le_norm_levelCoord i hκ hc hκC hy
-    rw [T.levelCoord_add_smul hκ.ne'] at h
+    rw [T.levelCoord_levelRescale hκ.ne'] at h
     rw [sphere_coe, ContinuousLinearEquiv.apply_symm_apply]
     exact (hCv y h).trans (half_lt_self hε)
 
