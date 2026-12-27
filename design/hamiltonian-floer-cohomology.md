@@ -1259,12 +1259,14 @@ the transit time between two regular levels on either side of $c_j$
      $\gamma(b_s)$, has a strict derivative at that point whose norm on
      the tangent cone of $\Sigma_s$ is bounded below by some `c > 0`, then
      there are `a' > 0` and a neighbourhood `W` of `w₀` such that
-     $F_\tau$ is injective on `W` for every `τ ∈ [0, a'] ^ k`: by (a)
-     with $\delta<c/(2\lVert D\varphi\rVert)$, the derivative changes
-     the norm of a difference of records by at least $c/2$ times it, and
-     the remainder of the strict derivative is smaller on a small `W`;
-     two equal records come from one point of the cube by point 1. This
-     gives `hinj` on the image of `[0, a'] ^ k ×ˢ W`.
+     $F_\tau$ is injective on `W` for every `τ ∈ [0, a'] ^ k`: on the
+     level where the difference of two records is largest, (a) puts it
+     within `δ` times its norm of the tangent cone, and for `δ` small
+     `HasStrictFDerivAt.exists_eq_of_infDist_le_of_apply_eq` makes it
+     vanish when the values of $\varphi_s$ agree; records equal on every
+     level come from one point of the cube by
+     `BoxChainData.IsGluingTower.exists_forall_eq_of_chainLevelPoints_eq`.
+     This gives `hinj` on the image of `[0, a'] ^ k ×ˢ W`.
    - *(c) The map `Λ`.* If $F_0$, the record of the broken chains
      `e (0, w)` read through the $\varphi_s$, is injective on a compact
      neighbourhood `W` of `w₀` and maps it onto a neighbourhood of
