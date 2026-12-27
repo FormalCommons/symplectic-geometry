@@ -1870,7 +1870,8 @@ approving review of #23871 asks. Below, `x : Floer.ThickenedTrajectory σ p
 q β h 𝔰 I` with `σ : JHSimplex ω n`, so `p` and `q` are the capped ends at
 $s=+\infty$ and $s=-\infty$, `β : CylinderClass` goes from the loop of
 `q.solution` to that of `p.solution`, and the exponent of the Sobolev spaces is
-written `r`, `2 < r < ∞`, as `p` is taken.
+written `r`, `2 < r < ∞`, as `p` is taken (`Cylinder.lean` also allows
+`r = 2`).
 
 **The operator.** The theorem is about `x.sobolevL w Φ hf 𝒜 κ r` itself, for
 unfoldings `w`, frames `Φ i : x.CylinderFrame i F` along the cylinders,
@@ -1939,16 +1940,15 @@ $\mu(\bar b)-\mu(\bar a)=\operatorname{gr}(\bar a)-\operatorname{gr}(\bar b)$.
 `-deriv κ s`, which moves the limit loops to `Φ.limitLoopAtBot + δ • I` and
 `Φ.limitLoopAtTop - δ • I`.
 `IsAdmissibleWeight` asks those loops to be nondegenerate for every weight
-`δ' ∈ Icc 0 δ`, not only for `δ`. So the operators of the weights
-`t • κ`, `t ∈ [0, 1]`, form a continuous family, in the `L^∞` norm of the
-coefficients, of Fredholm operators (the cylinder parametrix
-`TauCeti.CylinderSobolev.isFredholm_jetOperator_comp_subtypeL_of_isInvertible`,
-with the models invertible by
-`TauCeti.Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL`),
-and the index at `t = 1` is that at `t = 0`, without weight (Tau Ceti's
-`ContinuousOn.index_eq_of_isPreconnected`). No term for the kernels of
-the asymptotic operators enters: it would only for a weight above a
-spectral gap, which `IsAdmissibleWeight` excludes.
+`δ' ∈ Icc 0 δ`, not only for `δ`. The weight is taken off at the level
+of these loops, as the entry for `Cylinder.lean` below says: the weighted
+field is the field of a path of loops whose limits are the shifted
+loops, and since they stay nondegenerate along the whole segment of
+shifts, Tau Ceti's
+`TauCeti.Floer.conleyZehnderIndex_eq_conleyZehnderIndex_of_forall_isInvertible`
+gives them the Conley–Zehnder indices of the unshifted limit loops. No
+term for the kernels of the asymptotic operators enters: it would only
+for a weight above a spectral gap, which `IsAdmissibleWeight` excludes.
 
 **The Tau Ceti theorems.** Of the three that compute the index of a
 cylinder operator, only
