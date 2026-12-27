@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import TauCeti.Algebra.Homology.Functor.QuasiIso
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Homotopy
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.QuasiIso
@@ -35,10 +34,10 @@ not depend on the choice of `f`
 
 For a pair of spaces `P`, the homology of the relative chains `Y.relChains P R` is likewise the
 relative singular homology of `P` (`SymplecticGeometry.MFSet.IsSaturated.relHomologyIsoSingular`),
-naturally in maps of pairs. The pushforward of relative chains along `f` is a quasi-isomorphism by
-the five lemma, Mathlib's `HomologicalComplex.HomologySequence.quasiIso_τ₃`, applied to the
-morphism of the short exact sequences of chains of `P` that `f` induces
-(`SymplecticGeometry.MFSet.IsSaturated.quasiIso_relChainsPushforward`).
+naturally in maps of pairs. The pushforward of relative chains along `f` is a quasi-isomorphism
+(`SymplecticGeometry.MFSet.IsSaturated.quasiIso_relChainsPushforward`) by the five lemma for
+relative chains, `SymplecticGeometry.MFSet.quasiIso_relChainsPushforward`, which rests on
+Mathlib's `HomologicalComplex.HomologySequence.quasiIso_τ₃`.
 
 This is the library's form of [Pardon2016, Lemma 8.7.7]. Its saturation
 `SymplecticGeometry.MFSet.IsSaturated` is not comparable with Pardon's, since the library's cells
@@ -202,14 +201,14 @@ variable (R) in
 /-- **The pushforward of relative chains from the standard simplicial MF-set into a saturated one
 is a quasi-isomorphism.** For a saturated MF-set `Y`, a morphism `f : simplicial ⟶ Y` and a pair
 `P`, the map `SymplecticGeometry.MFSet.relChainsPushforward P R f` induces isomorphisms on
-homology: it is the third component of a morphism of short exact sequences of complexes whose
-first two components are quasi-isomorphisms
-(`SymplecticGeometry.MFSet.IsSaturated.quasiIso_chainsPushforward`), so the five lemma applies. -/
+homology, by the five lemma `SymplecticGeometry.MFSet.quasiIso_relChainsPushforward`, since the
+pushforwards of the chains on both spaces of `P` are quasi-isomorphisms
+(`SymplecticGeometry.MFSet.IsSaturated.quasiIso_chainsPushforward`). -/
 theorem IsSaturated.quasiIso_relChainsPushforward (hY : Y.IsSaturated) (f : simplicial.{u} ⟶ Y)
     (P : TopPair.{u}) : QuasiIso (relChainsPushforward P R f) :=
-  HomologicalComplex.HomologySequence.quasiIso_τ₃ (relChainsShortComplexPushforward P R f)
-    (simplicial.relChainsShortComplex_shortExact P R) (Y.relChainsShortComplex_shortExact P R)
-    (hY.quasiIso_chainsPushforward f P.snd R) (hY.quasiIso_chainsPushforward f P.fst R)
+  have := hY.quasiIso_chainsPushforward f P.fst R
+  have := hY.quasiIso_chainsPushforward f P.snd R
+  MFSet.quasiIso_relChainsPushforward P R f
 
 variable (R)
 
