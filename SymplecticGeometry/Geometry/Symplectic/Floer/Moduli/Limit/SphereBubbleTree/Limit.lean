@@ -143,9 +143,9 @@ theorem HasAttachedBubbleTree.comp_strictMono (h : HasAttachedBubbleTree ω J e 
     {χ : ℕ → ℕ} (hχ : StrictMono χ) : HasAttachedBubbleTree ω J e η (fun k ↦ u (χ k)) z m p := by
   have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
   obtain ⟨T, hTb, hTs, hTa, hTr⟩ := hasAttachedBubbleTree_iff.1 h
-  exact hasAttachedBubbleTree_iff.2 ⟨T.compStrictMono hχ hP,
-    (T.isBalanced_compStrictMono_iff hχ hP).2 hTb, (T.isStable_compStrictMono_iff hχ hP).2 hTs,
-    (T.isAttached_compStrictMono_iff hχ hP).2 hTa, by simpa using hTr⟩
+  obtain ⟨hb, hs, ha, hr⟩ :=
+    T.isBalanced_and_isStable_and_isAttached_compStrictMono hχ hP hTb hTs hTa
+  exact hasAttachedBubbleTree_iff.2 ⟨T.compStrictMono hχ hP, hb, hs, ha, (congrFun hr ∞).trans hTr⟩
 
 end SymplecticGeometry.Floer
 
