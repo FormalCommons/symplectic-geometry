@@ -27,6 +27,8 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 
 * `AbstractSimplicialComplex.instNonemptyCoeSortFace`: a face of an abstract simplicial complex
   is nonempty as a type of vertices.
+* `AbstractSimplicialComplex.fintypeCard_face_eq_card_sub_one_add_one`: a face `σ` of an
+  abstract simplicial complex has `σ.card - 1 + 1` vertices.
 * `PreAbstractSimplicialComplex.mem_sup`, `PreAbstractSimplicialComplex.mem_sSup`,
   `PreAbstractSimplicialComplex.mem_iSup`, `PreAbstractSimplicialComplex.mem_iSup₂`: a face of a
   supremum of precomplexes, in Mathlib's complete lattice, is a face of one of them.
@@ -121,6 +123,13 @@ namespace AbstractSimplicialComplex
 instance instNonemptyCoeSortFace {ι : Type*} (K : AbstractSimplicialComplex ι)
     (s : TauCeti.SetLike.Face K) : Nonempty s.val :=
   (K.isRelLowerSet_faces.prop_of_mem s.property).coe_sort
+
+/-- A face of an abstract simplicial complex, which is nonempty, has `σ.card - 1 + 1` vertices,
+as a standard simplex of dimension `σ.card - 1` does. -/
+theorem fintypeCard_face_eq_card_sub_one_add_one {ι : Type*} {K : AbstractSimplicialComplex ι}
+    (σ : TauCeti.SetLike.Face K) : Fintype.card σ.val = σ.val.card - 1 + 1 := by
+  rw [Fintype.card_coe, Nat.sub_one_add_one (Finset.card_ne_zero.mpr
+    (K.isRelLowerSet_faces σ.property).1)]
 
 end AbstractSimplicialComplex
 
