@@ -57,7 +57,8 @@ The plumbing matrices are one such family, for positions `x p` of the special po
 parameters `t f`, one for each node, with the marks at `![x i, 1]`. The plumbing matrix
 `TreeCurve.plumbingMatrix C x t e` of a branch `e` over the node `f` is
 `!![a, t f - a * b; 1, -b]`, with `a` the position of the flag point of `e` and `b` that of its
-reverse: the matrix of `z ↦ a + t f / (z - b)`, of determinant `-t f`
+reverse: over a field, the matrix of `z ↦ a + t f / (z - b)`
+(`TreeCurve.plumbingMatrix_mulVec_eq_smul`), of determinant `-t f`
 (`TreeCurve.det_plumbingMatrix`), whose product with the matrix of the reverse branch is
 `t f • 1` (`TreeCurve.plumbingMatrix_mul_plumbingMatrix_rev`). So for nonzero gluing parameters
 the general composition applies with `c = t`. For the positions `stratumCoord C p + s p` the
@@ -551,6 +552,19 @@ theorem plumbingMatrix_zero_mulVec (x : C.Flag × Bool ⊕ L → R) (e : (serreG
     (y : R) : C.plumbingMatrix x 0 e *ᵥ ![y, 1] =
       (y - x (.inl ((serreGraph C.data).rev e))) • ![x (.inl e), 1] := by
   simp [C.plumbingMatrix_mulVec_of_eq_zero x (t := 0) (Pi.zero_apply _)]
+
+/-- **The plumbing matrix as a Möbius map.** Over a field, the plumbing matrix sends `![z, 1]` to
+`(z - b) • ![a + t f / (z - b), 1]` for `z ≠ b`, with `a` the position of the flag point of the
+branch `e` over the node `f` and `b` that of its reverse. -/
+theorem plumbingMatrix_mulVec_eq_smul {K : Type*} [Field K] (x : C.Flag × Bool ⊕ L → K)
+    (t : C.Flag → K) (e : (serreGraph C.data).E) {z : K}
+    (hz : z ≠ x (.inl ((serreGraph C.data).rev e))) :
+    C.plumbingMatrix x t e *ᵥ ![z, 1] = (z - x (.inl ((serreGraph C.data).rev e))) •
+      ![x (.inl e) + t e.1 / (z - x (.inl ((serreGraph C.data).rev e))), 1] := by
+  have hz' := sub_ne_zero.2 hz
+  ext k
+  fin_cases k <;> simp [plumbingMatrix_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;>
+    field_simp <;> ring
 
 /-- A ring homomorphism carries the plumbing matrix to the plumbing matrix of the images of the
 positions and of the gluing parameters. -/
