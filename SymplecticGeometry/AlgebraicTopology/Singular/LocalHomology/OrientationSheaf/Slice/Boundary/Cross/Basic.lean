@@ -433,7 +433,7 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id {r : ℝ} (hr 
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of (I'.boundary C)))
           (subset_compl_singleton_iff.2
             (show d ∉ (((↑) : I'.boundary C → C) ⁻¹' K)ᶜ ∪ ∅ from
-              fun hd' ↦ hd'.elim (· hd) id)))
+              notMem_compl_union hd (notMem_empty _))))
           (ModuleCat.of k k) q) ≫
         localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom u d p q n hpq ≫
         (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
@@ -695,7 +695,7 @@ theorem productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomolo
           (subset_compl_singleton_iff.2
             (show h.boundarySliceHomeomorph x ∉
                 (((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅ from
-              fun hx' ↦ hx'.elim (· hxK) id)))
+              notMem_compl_union hxK (notMem_empty _))))
           (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)))) ≫
         localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom (0 : F)
           (h.boundarySliceHomeomorph x) (finrank ℝ F)
