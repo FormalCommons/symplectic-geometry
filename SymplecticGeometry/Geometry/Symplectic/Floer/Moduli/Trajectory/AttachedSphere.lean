@@ -23,7 +23,8 @@ of that loop, and acts on the classes of cylinders from it.
   cylinder `i`, or of a sphere attached to it, is joined by a path to the base point of the loop at
   the puncture `i`.
 * `SymplecticGeometry.Floer.PreTrajectory.coe_attachedSphereClass_mem_torusClasses`: the class of
-  the spheres attached to the cylinder `i` is a torus class of the loop at the puncture `i`.
+  the spheres attached to the cylinder `i` is a torus class of the path component of the loop at
+  the puncture `i`.
 
 ## References
 
@@ -76,10 +77,13 @@ theorem joined_sphereMap_loop {v : x.domain.V} (hv : v ∉ range x.domain.cylind
   exact x.joined_cylinderMap_loop _ 0
 
 /-- **The spheres attached to a cylinder give a torus class.** The class `attachedSphereClass i`
-of the spheres attached to the cylinder `i` is a torus class of the loop at the puncture `i`, the
-start of that cylinder, so it acts on the classes of cylinders from that loop. -/
-theorem coe_attachedSphereClass_mem_torusClasses (i : Fin (x.domain.length + 1)) :
-    ↑(x.attachedSphereClass i) ∈ torusClasses (ZerothHomotopy.mk (x.loop i.castSucc)) := by
+of the spheres attached to the cylinder `i` is a torus class of every path component `c` of loops
+that contains the loop at the puncture `i`, the start of that cylinder, so it acts on the classes
+of cylinders from the loops of `c`. -/
+theorem coe_attachedSphereClass_mem_torusClasses (i : Fin (x.domain.length + 1))
+    {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)} (hc : ZerothHomotopy.mk (x.loop i.castSucc) = c) :
+    ↑(x.attachedSphereClass i) ∈ torusClasses c := by
+  subst hc
   rw [attachedSphereClass_def]
   exact coe_finsum_mem_torusClasses fun v ↦ coe_finsum_mem_torusClasses fun hv ↦
     coe_finsum_sphericalClass_mem_torusClasses fun hi ↦ ⟨∞, hi ▸ x.joined_sphereMap_loop hv ∞⟩

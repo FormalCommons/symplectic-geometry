@@ -50,6 +50,13 @@ characteristic is `2` (`TauCeti.eulerChar_onePoint`). The realization from `W^{k
 same index (`TauCeti.IsRealCauchyRiemannOperator.index_sobolevSuccL`), and
 `finrank ℝ E = 2 finrank ℂ G`.
 
+## The model space
+
+Unlike `Gluing/Linear/Grading.lean` and `Moduli/Thickening/Stratum.lean`, which allow any model
+space `H`, this file takes `I : ModelWithCorners ℝ E E`: its statements are about the thickened
+trajectories of `Moduli/Thickening/Basic.lean` (`ThickenedTrajectory`), which are defined only over
+such a model. So they apply to what `Grading.lean` gives only when `H = E`.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*][McDuffSalamon2012],

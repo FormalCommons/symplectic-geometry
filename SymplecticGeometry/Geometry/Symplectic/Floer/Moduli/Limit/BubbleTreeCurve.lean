@@ -36,7 +36,7 @@ a bubble tree hang together in a limit of pseudoholomorphic curves: each child l
 at its point at infinity to its bubbling point on its parent.
 
 Its Serre graph is a tree: it is connected, since every level is joined to the root by the chain
-of its ancestors (`SymplecticGeometry.exists_isAncestor_parent_eq_none`,
+of its ancestors (`SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq`,
 `TauCeti.IsAncestor.nonempty_path`), and it has one node fewer than components, so
 `TauCeti.NodalGluing.isTree_serreGraph_of_natCard_add_one` applies.
 
@@ -176,9 +176,9 @@ theorem ne_of_forall_parent_ne_some {T : BubbleLevelTree w₀} {l : T.ι}
 
 /-- The level `root` is an ancestor of every level: every level reaches the root in finitely many
 steps from a level to its parent. -/
-theorem isAncestor_root (i : T.ι) : IsAncestor T.parent T.root i := by
-  obtain ⟨r, hr, hri⟩ := exists_isAncestor_parent_eq_none T.wellFounded_parent i
-  rwa [(T.parent_eq_none_iff r).1 hr] at hri
+theorem isAncestor_root (i : T.ι) : IsAncestor T.parent T.root i :=
+  isAncestor_of_forall_parent_eq_none_imp_eq T.wellFounded_parent
+    (fun r ↦ (T.parent_eq_none_iff r).1) i
 
 /-- A map `f` from the levels of a tree `S` to those of `T` that sends the parent of each level
 to the parent of its image sends the root of `S` to an ancestor of every image. -/
