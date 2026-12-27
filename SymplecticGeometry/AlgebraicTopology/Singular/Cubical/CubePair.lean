@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Homotopy.HomotopyGroup
-public import TauCeti.Algebra.Homology.ModuleCat.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.Basic
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.Chains
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.Basic
 import TauCeti.AlgebraicTopology.Singular.Cubical.Prism
@@ -28,9 +28,9 @@ two chains is then a cycle
 * `SymplecticGeometry.cubePairCycle c c' h`: that cycle with integral coefficients, as an
   element of the kernel of the boundary map;
 * `SymplecticGeometry.cubePairHomologyClass c c' h`: its class in `H_{n+1}(X; ℤ)`, in the group of
-  `AlgebraicTopology.singularHomologyFunctor`, moved there from the group
-  `((singularChains ℤ).obj (TopCat.of X)).homology (n + 1)` of Tau Ceti's kernel classes as
-  `ContinuousMap.Homotopy.cylinderHomologyClass` is
+  `AlgebraicTopology.singularHomologyFunctor`, given by the class map
+  `SymplecticGeometry.singularKerHomologyClass` on which
+  `ContinuousMap.Homotopy.cylinderHomologyClass` is built too
   (`SymplecticGeometry.cubePairHomologyClass_def`). It vanishes for two equal cubes, adds up along
   a middle cube (`SymplecticGeometry.cubePairHomologyClass_add_cubePairHomologyClass`), changes
   sign when the two cubes are exchanged (`SymplecticGeometry.cubePairHomologyClass_swap`), and two
@@ -54,8 +54,7 @@ two homotopies `F : c₀ ≃ c₁`, `F' : c₀' ≃ c₁'` whose members agree o
 The argument is that of `ContinuousMap.Homotopy.d_cylinderChain` and
 `ContinuousMap.Homotopy.exists_d_eq_cylinderChain_of_face`
 (`SymplecticGeometry/AlgebraicTopology/Singular/CylinderClass/Basic.lean`), which read Tau Ceti's
-`TauCeti.SingularCube.orderedChain_boundary` in the same way, and the class is defined as
-`ContinuousMap.Homotopy.cylinderHomologyClass` is there.
+`TauCeti.SingularCube.orderedChain_boundary` in the same way.
 -/
 
 public section
@@ -182,25 +181,20 @@ def cubePairHomologyClass (c c' : SingularCube X (n + 1))
     (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
     ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) (n + 1)).obj
       (ModuleCat.of ℤ ℤ)).obj (TopCat.of X) :=
-  (eqToHom (singularHomologyFunctor_obj_obj ℤ (TopCat.of X) (n + 1)).symm).hom
-    (((singularChains ℤ).obj (TopCat.of X)).moduleCatKerHomologyClass (by simp)
-      (cubePairCycle c c' h))
+  singularKerHomologyClass ℤ (TopCat.of X) n (cubePairCycle c c' h)
 
-/-- The class of two cubes is the kernel class of their cycle in
-`((singularChains ℤ).obj (TopCat.of X)).homology (n + 1)`, moved into the group of
-`singularHomologyFunctor` by the morphism `eqToHom` of the equation between the two groups. -/
+/-- The class of two cubes is the class `SymplecticGeometry.singularKerHomologyClass` of their
+cycle. -/
 theorem cubePairHomologyClass_def (c c' : SingularCube X (n + 1))
     (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
     cubePairHomologyClass c c' h =
-      (eqToHom (singularHomologyFunctor_obj_obj ℤ (TopCat.of X) (n + 1)).symm).hom
-        (((singularChains ℤ).obj (TopCat.of X)).moduleCatKerHomologyClass (by simp)
-          (cubePairCycle c c' h)) :=
+      singularKerHomologyClass ℤ (TopCat.of X) n (cubePairCycle c c' h) :=
   (rfl)
 
 @[simp]
 theorem cubePairHomologyClass_self (c : SingularCube X (n + 1)) :
     cubePairHomologyClass c c (Set.eqOn_refl c _) = 0 := by
-  rw [cubePairHomologyClass_def, cubePairCycle_self, map_zero, map_zero]
+  rw [cubePairHomologyClass_def, cubePairCycle_self, map_zero]
 
 /-- The classes of two pairs of cubes add up along the middle cube. -/
 theorem cubePairHomologyClass_add_cubePairHomologyClass {c c' c'' : SingularCube X (n + 1)}
@@ -209,7 +203,7 @@ theorem cubePairHomologyClass_add_cubePairHomologyClass {c c' c'' : SingularCube
     cubePairHomologyClass c c' h + cubePairHomologyClass c' c'' h' =
       cubePairHomologyClass c c'' (h.trans h') := by
   rw [cubePairHomologyClass_def, cubePairHomologyClass_def, cubePairHomologyClass_def, ← map_add,
-    ← map_add, cubePairCycle_add_cubePairCycle]
+    cubePairCycle_add_cubePairCycle]
 
 /-- Exchanging two cubes negates their class. -/
 theorem cubePairHomologyClass_swap {c c' : SingularCube X (n + 1)}
@@ -226,10 +220,8 @@ theorem singularHomologyMap_cubePairHomologyClass {Y : Type} [TopologicalSpace Y
         (ModuleCat.of ℤ ℤ)).map (TopCat.ofHom g)).hom (cubePairHomologyClass c c' h) =
       cubePairHomologyClass (g.comp c) (g.comp c') (h.comp_left (g := g)) := by
   rw [cubePairHomologyClass_def, cubePairHomologyClass_def,
-    eqToHom_singularHomologyFunctor_obj_obj_symm_apply,
-    ContinuousMap.singularHomologyFunctor_map_hom_apply,
-    HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
-  congr 2
+    singularHomologyFunctor_map_singularKerHomologyClass]
+  congr 1
   refine Subtype.ext ?_
   have hc := congrArg (fun φ ↦ φ.hom (1 : ℤ)) (SingularCube.orderedChain_naturality
     (X := TopCat.of X) c (ModuleCat.of ℤ ℤ) (TopCat.ofHom g))
@@ -255,12 +247,11 @@ theorem cubePairHomologyClass_eq_cubePairHomologyClass_iff
             (SingularCube.orderedChain (X := TopCat.of X) c₀' (ModuleCat.of ℤ ℤ)).hom 1) -
           ((SingularCube.orderedChain (X := TopCat.of X) c₁ (ModuleCat.of ℤ ℤ)).hom 1 -
             (SingularCube.orderedChain (X := TopCat.of X) c₁' (ModuleCat.of ℤ ℤ)).hom 1) := by
-  rw [← sub_eq_zero, cubePairHomologyClass_def, cubePairHomologyClass_def, ← map_sub, ← map_sub,
-    map_eq_zero_iff _ ((ModuleCat.mono_iff_injective _).1 inferInstance),
-    HomologicalComplex.moduleCatKerHomologyClass_apply,
-    HomologicalComplex.moduleCat_homologyπ_eq_zero_iff_exists_d_eq _ (m := n + 2)
-      (ChainComplex.prev ℕ (n + 1)),
-    HomologicalComplex.iCycles_moduleCatCyclesMk]
+  rw [cubePairHomologyClass_def, cubePairHomologyClass_def,
+    singularKerHomologyClass_eq_singularKerHomologyClass_iff, coe_cubePairCycle,
+    coe_cubePairCycle]
+  -- The two sides differ only in the type of the chains, `singularChains ℤ` or the chain complex
+  -- of `TopCat.toSSet` with coefficients `ℤ`, which agree by definition.
   exact Iff.rfl
 
 /-- **The class of two cubes that agree on the boundary is invariant under homotopy**: if
