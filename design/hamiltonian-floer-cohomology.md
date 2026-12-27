@@ -1848,7 +1848,9 @@ equivariant form for the modified thickenings of
 - `Gluing/Linear/`: the index of the weighted realization `x.sobolevL`
   of the linearized operator of a thickened trajectory on a simplex, with
   weights below the spectral gaps of the asymptotic operators: the grading
-  difference plus the dimension of the simplex plus the dimensions of the
+  difference plus the dimension `finrank ℝ x.flowLineDirections` of the
+  faces that hold the flow lines (the dimension of the simplex when no line
+  has two equal coordinates in `(0, 1)`) plus the dimensions of the
   obstruction spaces. The curve is fixed in that operator, so the
   translations of the cylinders, which the flow spaces divide out, are
   still among its solutions; the local model of `LocalModel.lean` takes
@@ -1923,8 +1925,9 @@ $\bar y$). The terms come from the pieces of the domain:
   line; in all `finrank ℝ x.flowLineDirections`
   (`ThickenedTrajectory.finrank_flowLineDirections`). This is at most `n`,
   and is `n` exactly when no line has two equal coordinates in `(0, 1)`
-  (`ThickenedTrajectory.finrank_flowLineDirections_eq_iff`): then the face
-  of the line `i` is spanned by its two vertices, and these differences
+  (`ThickenedTrajectory.finrank_flowLineDirections_eq_iff`): then the line
+  `i` lies in the open face spanned by the vertices from its end vertex to
+  its start vertex, of dimension their difference, and these differences
   add up to `n`, as consecutive lines share a vertex and the chain starts
   at `0` and ends at `n`;
 - the directions `ė`: $\sum_\alpha\dim E_\alpha$;
@@ -1939,10 +1942,15 @@ adding a spherical class $A$ to a capping lowers the grading by
 $2c_1(A)$ (`grading_vadd`). The curve being fixed, a solution of the
 linearized equation may still move each cylinder along $s$ together with
 its line on the simplex; for an unbroken trajectory with no spheres and
-`I = ∅`, the flow space has dimension one less than the index,
-$\operatorname{gr}q-\operatorname{gr}p+n-1$ if its line has no two
-equal coordinates in `(0, 1)`. The count of the moduli of
-the curve, of the translations and of the marks is `LocalModel.lean`'s.
+`I = ∅`, the stratum of the trajectory has dimension one less than the
+index, $\operatorname{gr}q-\operatorname{gr}p$ plus `finrank ℝ x.flowLineDirections` minus one.
+The flow space has dimension $\operatorname{gr}q-\operatorname{gr}p+n-1$:
+the difference is the number of coinciding coordinates of the line, each
+of which gives a corner coordinate, as in the charts of
+`SmallHamiltonian/Corners.lean`, so the
+trajectory lies on a face of that codimension. The count of the moduli of
+the curve, of the translations, of the marks and of these corner
+coordinates is `LocalModel.lean`'s.
 
 **Signs.** Tau Ceti's index of a cylinder is
 $\mathrm{CZ}(\Psi_+)-\mathrm{CZ}(\Psi_-)$, its loops at $s=\pm\infty$,
