@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainEnds
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Setup
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Index
+import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 
 /-!
 # The boxes along a broken trajectory
@@ -132,6 +133,57 @@ theorem manifoldMorseIndex_pos_and_lt_of_chain (h : IsMorseSmaleGradient g f)
     · exact (hanti (Fin.pos_iff_ne_zero.2 hi₀')).trans_le manifoldMorseIndex_le_finrank
 
 end IsMorseSmaleGradient
+
+namespace NegGradientBoxChart
+
+variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  {c : M} (B : NegGradientBoxChart g hf c)
+
+/-- **Short nonzero stable vectors.** At a nondegenerate critical point `c` of index less than
+`finrank ℝ E`, the stable space of a box chart is not `0`, so it has nonzero vectors of every
+positive norm bound `δ`. -/
+theorem exists_ne_zero_norm_lt (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ y : B.stable, y ≠ 0 ∧ ‖y‖ < δ := by
+  obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
+  have : Nontrivial B.stable := Submodule.nontrivial_iff_ne_bot.2
+    (hc.ne_bot_of_eq_map_range_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα
+      hs hu hind B.stable_def)
+  obtain ⟨v, hv⟩ := exists_ne (0 : B.stable)
+  have : 0 < ‖v‖ := norm_pos_iff.2 hv
+  refine ⟨(δ / (2 * ‖v‖)) • v, smul_ne_zero (div_ne_zero hδ.ne' (by positivity)) hv, ?_⟩
+  rw [norm_smul, Real.norm_of_nonneg (by positivity)]
+  field_simp
+  linarith
+
+/-- **A trajectory into `c` enters the box on its stable factor.** Let the chart of the box chart
+`B` at `c` read the points of the stable set of `c` in the closed ball of radius `R₀ > 0` in the
+range of `P`, and let `z` lie on a trajectory from `x ≠ c` to `c`. Then for every `δ > 0` there is
+a nonzero stable vector `y₀` with `‖y₀‖ < δ` whose point `B.read (y₀, 0)` lies on that trajectory,
+hence in the unstable set of `x`, and the stable coordinate along its orbit has nonzero velocity
+at time `0`. -/
+theorem exists_ne_zero_read_mem_unstableSet {R₀ : ℝ} (hR₀ : 0 < R₀)
+    (hS : ∀ w ∈ closedBall (0 : E) R₀,
+      B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c → w ∈ range B.P)
+    {x z : M} (hz : z ∈ (negGradientFlow g hf).unstableSet x ∩ (negGradientFlow g hf).stableSet c)
+    (hxc : x ≠ c) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ y₀ : B.stable, y₀ ≠ 0 ∧ ‖y₀‖ < δ ∧
+      B.read (y₀, 0) ∈ (negGradientFlow g hf).unstableSet x ∧
+      deriv (fun t ↦ B.readStable (negGradientFlow g hf t (B.read (y₀, 0)))) 0 ≠ 0 := by
+  obtain ⟨t, hsrc, hq, -, hst, hread⟩ :=
+    (B.eventually_negGradientFlow_mem_box_of_tendsto hR₀ hS (Flow.mem_stableSet.1 hz.2) hδ).exists
+  have hxU : negGradientFlow g hf t z ∈ (negGradientFlow g hf).unstableSet x :=
+    (Flow.apply_mem_unstableSet_iff _ t).2 hz.1
+  -- The point is not `c`, which is fixed and so on no unstable set but its own.
+  have hne : negGradientFlow g hf t z ≠ c := fun h ↦
+    hxc (Flow.eq_of_mem_unstableSet (Flow.fixed_of_mem_stableSet hz.2) (h ▸ hxU)).symm
+  have hd := B.deriv_comp_readStable_negGradientFlow_ne_zero_of_mem_stableSet hS hsrc
+    (hq.trans_le (min_le_right _ _)) ((Flow.apply_mem_stableSet_iff _ t).2 hz.2) hne
+  rw [← hread] at hd hxU
+  refine ⟨_, fun h ↦ hne ?_, hst, hxU, hd⟩
+  rw [← hread, h, Prod.mk_zero_zero, B.read_zero]
+
+end NegGradientBoxChart
 
 namespace BoxChainData
 
@@ -258,7 +310,29 @@ theorem exists_isBrokenTrajectorySetup (hMS : IsMorseSmaleGradient g f)
           0 ∧
         IsCompl (ℝ ∙ deriv (fun t ↦
           (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀) := by
-    sorry
+    by_cases hb : bs = false
+    · -- At a maximum, a point of the first orbit read in box `0` on its stable factor.
+      have h1 : D.c 1 = c (0 : Fin (k + 1)).succ := by
+        simp only [D]
+        congr 1
+        exact Fin.ext (by simp only [idx, Fin.succ_zero_eq_one, Fin.val_one]; simp_all; omega)
+      have hz₀ := hz 0
+      have hc1 := hcc 0
+      rw [Fin.castSucc_zero, hc₀, ← h1] at hz₀ hc1
+      obtain ⟨y₀, hy₀, hst, hU, hd⟩ := (D.B 0).exists_ne_zero_read_mem_unstableSet (hR₀ 0)
+        (fun w hw ↦ ((hB 0).mem_stableSet_iff w hw).1) hz₀ hc1 (hr 0).1
+      obtain ⟨H₀, hH₀⟩ := Submodule.exists_isCompl
+        (ℝ ∙ deriv (fun s ↦ (D.B 0).readStable (negGradientFlow g hf s ((D.B 0).read (y₀, 0)))) 0)
+      refine ⟨y₀, H₀, hy₀, hst, fun _ ↦ ⟨?_, ?_, ?_, hU⟩, fun _ ↦ ⟨hd, hH₀⟩⟩
+      · exact hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
+          (mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf hz₀.1)
+      · exact le_antisymm manifoldMorseIndex_le_finrank
+          (not_lt.1 fun h ↦ absurd (hbs.2 h) (by simp [hb]))
+      · exact htarget 0 _ (hr 0) ⟨mem_closedBall_zero_iff.2 hst.le,
+          mem_closedBall_zero_iff.2 (by simpa using (hr 0).1.le)⟩
+    · -- Otherwise any short nonzero stable vector.
+      obtain ⟨y₀, hy₀, hst⟩ := (B 0).exists_ne_zero_norm_lt (hsad 0).1 (hsad 0).2.2 (hr 0).1
+      exact ⟨y₀, ⊥, hy₀, hst, fun h ↦ absurd h hb, fun h ↦ absurd h hb⟩
   -- Step 6: the end at a minimum.
   have hmin : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f y ∧
       manifoldMorseIndex 𝓘(ℝ, E) f y = 0 ∧
@@ -267,7 +341,25 @@ theorem exists_isBrokenTrajectorySetup (hMS : IsMorseSmaleGradient g f)
       (∀ w ∈ closedBall (0 : E) (R₀ n),
         (D.B n).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (n + 1)) →
           (D.B n).P w = 0) ∧ D.c (n + 1) ≠ y := by
-    sorry
+    intro hbe₀
+    -- Box `n` sits at `c k`, and the segment after it is the last one, from `c k` to `y`.
+    have hsn : sg n = Fin.last k := Fin.ext (by simp only [sg, Fin.val_last]; simp_all)
+    have hcn : D.c (n + 1) = c (Fin.last k).castSucc := by
+      simp only [D]
+      congr 1
+      exact Fin.ext (by simp only [idx, Fin.val_castSucc, Fin.val_last]; simp_all)
+    have hzl := hz (Fin.last k)
+    rw [Fin.succ_last, hcl] at hzl
+    refine ⟨hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
+        (mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf hzl.2),
+      Nat.eq_zero_of_not_pos fun h ↦ absurd (hbe.2 h) (by simp [hbe₀]), ?_, ?_, hR₀ n,
+      fun w hw ↦ ((hB n).mem_unstableSet_iff w hw).1, ?_⟩
+    · simp only [xp, hsn, hcn]
+      exact hzl.1
+    · simp only [xp, hsn]
+      exact Flow.mem_stableSet.1 hzl.2
+    · have := hcc (Fin.last k)
+      rwa [Fin.succ_last, hcl, ← hcn] at this
   refine ⟨D, Γ, R₀, fun j ↦ R₀ (j + 1), xp, y₀, H₀, r₀,
     { mfderiv_eq_zero_zero := hcrit 0
       ρ_pos := fun j _ ↦ hR₀ j
