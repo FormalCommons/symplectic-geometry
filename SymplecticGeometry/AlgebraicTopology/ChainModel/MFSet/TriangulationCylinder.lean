@@ -632,6 +632,19 @@ theorem triangulationCylinder_faceIso_cyl_interval (i : Y.ι) (s : (τ.cell i).I
         Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s) :=
   (rfl)
 
+/-- In `triangulationCylinder τ hτ`, the inverse of the face identification of the cylinder of
+`i` at `s × Δ¹` sends a point `x` of the cylinder of `Y.faceIdx i s` to a point of the cylinder
+of `i` whose first coordinate is the image of the first coordinate of `x` under the inverse of
+`τ.faceIso i s`. -/
+theorem triangulationCylinder_inv_faceIso_cyl_interval_apply_fst (i : Y.ι) (s : (τ.cell i).Idx)
+    (x : (triangulationCylinder τ hτ).cell
+      ((triangulationCylinder τ hτ).faceIdx (cyl i) (interval s : (τ.cell i).CylinderIdx))) :
+    (inv ((triangulationCylinder τ hτ).faceIso (cyl i) (interval s : (τ.cell i).CylinderIdx))
+      x).val.1 = (inv (τ.faceIso i s) (x : (τ.cell (Y.faceIdx i s)).cylinder).1).val := by
+  simp only [triangulationCylinder_faceIso_cyl_interval, IsIso.inv_comp,
+    CategoryTheory.comp_apply]
+  rw [inv_cylinderFaceIntervalIso_apply_coe, Iso.fst_inv_cylinder_apply]
+
 /-- In `triangulationCylinder τ hτ`, the face of the cylinder of `i` at `s × {0}` is identified
 with the copy of `Y.cell (Y.faceIdx i s)` by `PLCell.cylinderFaceAtZeroIso`, followed by the face
 identification `τ.faceIso i s` and the inverse of `τ.cellIso`. -/

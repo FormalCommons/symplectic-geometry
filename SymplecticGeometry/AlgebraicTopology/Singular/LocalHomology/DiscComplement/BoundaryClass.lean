@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiscCo
 public import TauCeti.AlgebraicTopology.Singular.Circle
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiscComplement.BoundaryDegree
 import SymplecticGeometry.AlgebraicTopology.Singular.DisjointCircles
-import SymplecticGeometry.AlgebraicTopology.Singular.CircleMap
+import SymplecticGeometry.AlgebraicTopology.Singular.Circle.Map
 
 /-!
 # The boundary class of the complement of coordinate discs
