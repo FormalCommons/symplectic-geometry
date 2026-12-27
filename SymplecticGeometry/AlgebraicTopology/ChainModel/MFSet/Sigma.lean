@@ -234,10 +234,9 @@ theorem sigmaι_sigmaMap (g : ∀ a, Y a ⟶ Z a) (a : α) :
 /-- The coproduct of morphisms of MF-sets that are injective on indices is injective on
 indices. -/
 theorem sigmaMap_injective {g : ∀ a, Y a ⟶ Z a} (hg : ∀ a, Function.Injective (g a).map) :
-    Function.Injective (sigmaMap g).map := by
-  rintro ⟨a, i⟩ ⟨a', i'⟩ h
-  obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.mp h
-  exact congrArg (Sigma.mk a) (hg a (eq_of_heq h))
+    Function.Injective (sigmaMap g).map :=
+  sigmaDesc_injective (g := fun a => g a ≫ sigmaι Z a) (fun a => sigma_mk_injective.comp (hg a))
+    fun _ _ hab _ _ h => hab (congrArg Sigma.fst h)
 
 end Sigma
 
