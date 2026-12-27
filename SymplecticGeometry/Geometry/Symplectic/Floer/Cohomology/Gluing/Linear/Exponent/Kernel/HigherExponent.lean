@@ -94,7 +94,6 @@ theorem exists_mem_W1p_of_weightedOperatorL_eq_zero
       (ζ : Lp (F × F × F) 2 stripMeasure) =ᵐ[stripMeasure] jet ζ₀ ∧
       ∃ ζᵣ : W1p F r, Φ.weightedOperatorL κ r ζᵣ = 0 ∧
         (ζᵣ : Lp (F × F × F) r stripMeasure) =ᵐ[stripMeasure] jet ζ₀ := by
-  have := Φ.finiteDimensional
   have := Φ.finiteDimensional_complex
   obtain ⟨ζ₀, hζ₀, hper, hae, h0⟩ := exists_contDiff_periodic_ae_eq_jet_of_jetOperator_eq_zero
     (Φ.weightedCoeff_add_one κ) (Φ.weightedCoeff_apply_zero_fst κ) le_top

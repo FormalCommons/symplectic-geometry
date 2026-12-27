@@ -97,7 +97,6 @@ theorem exists_norm_le_mul_exp_atTop {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ 
     {s₀ K C : ℝ} (hM : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖ζ z‖ ≤ K)
     (hC : ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖Φ.frameCoeff z (jet ζ z)‖ ≤ C * Real.exp (-ν * z.1)) :
     ∃ C' : ℝ, ∀ z : ℝ × ℝ, s₀ ≤ z.1 → ‖ζ z‖ ≤ C' * Real.exp (-μ * z.1) := by
-  have := Φ.finiteDimensional
   have := Φ.finiteDimensional_complex
   exact SymplecticGeometry.Floer.exists_norm_le_mul_exp_atTop
     Φ.im_inner_limitLoopAtTop_add_eq_zero hμ hμν hdet
@@ -115,7 +114,6 @@ theorem exists_norm_le_mul_exp_atBot {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ 
     {s₀ K C : ℝ} (hM : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ K)
     (hC : ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖Φ.frameCoeff z (jet ζ z)‖ ≤ C * Real.exp (ν * z.1)) :
     ∃ C' : ℝ, ∀ z : ℝ × ℝ, z.1 ≤ s₀ → ‖ζ z‖ ≤ C' * Real.exp (μ * z.1) := by
-  have := Φ.finiteDimensional
   have := Φ.finiteDimensional_complex
   exact SymplecticGeometry.Floer.exists_norm_le_mul_exp_atBot
     Φ.im_inner_limitLoopAtBot_add_eq_zero hμ hμν hdet
@@ -135,7 +133,6 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top {μ ν : ℝ} (hμ : 0 ≤
     {r : ℝ≥0∞} (hr : r ≠ ∞) :
     ∃ Cr : ℝ, ∀ s ≥ s₀, eLpNorm (jet ζ) r (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
       ENNReal.ofReal (Cr * Real.exp (-μ * s)) := by
-  have := Φ.finiteDimensional
   have := Φ.finiteDimensional_complex
   exact SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top
     Φ.im_inner_limitLoopAtTop_add_eq_zero
@@ -156,7 +153,6 @@ theorem exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top {μ ν : ℝ} (hμ : 0 ≤
     {r : ℝ≥0∞} (hr : r ≠ ∞) :
     ∃ Cr : ℝ, ∀ s ≤ s₀ - 1, eLpNorm (jet ζ) r (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
       ENNReal.ofReal (Cr * Real.exp (μ * s)) := by
-  have := Φ.finiteDimensional
   have := Φ.finiteDimensional_complex
   exact SymplecticGeometry.Floer.exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top
     Φ.im_inner_limitLoopAtBot_add_eq_zero

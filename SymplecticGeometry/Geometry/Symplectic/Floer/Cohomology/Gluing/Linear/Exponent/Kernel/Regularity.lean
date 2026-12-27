@@ -97,7 +97,6 @@ theorem contDiff_continuousValue_of_weightedOperatorL_eq_zero
     (hκ : ContDiff ℝ (⊤ : ℕ∞) (deriv κ)) (hκC : ∀ s, ‖deriv κ s‖ ≤ C) (hr : 2 < r) (hrt : r ≠ ∞)
     {ζ : W1p F r} (hζ : Φ.weightedOperatorL κ r ζ = 0) :
     ContDiff ℝ (⊤ : ℕ∞) (continuousValue r ζ) := by
-  have := Φ.finiteDimensional
   have := Φ.finiteDimensional_complex
   exact contDiff_continuousValue_of_jetOperator_eq_zero hr hrt (by norm_num)
     ((Φ.contDiff_weightedCoeff hκ).clm_comp contDiff_const) (Φ.weightedCoeff_add_one κ)
@@ -112,7 +111,6 @@ theorem weightedCoeff_jet_continuousValue_eq_zero
     (hκ : ContDiff ℝ (⊤ : ℕ∞) (deriv κ)) (hκC : ∀ s, ‖deriv κ s‖ ≤ C) (hr : 2 < r) (hrt : r ≠ ∞)
     {ζ : W1p F r} (hζ : Φ.weightedOperatorL κ r ζ = 0) (z : ℝ × ℝ) :
     Φ.weightedCoeff κ z (jet (continuousValue r ζ) z) = 0 := by
-  have := Φ.finiteDimensional
   have := Φ.finiteDimensional_complex
   exact apply_jet_continuousValue_eq_zero_of_jetOperator_eq_zero hr hrt (ℓ := ⊤) (by norm_num)
     ((Φ.contDiff_weightedCoeff hκ).clm_comp contDiff_const) (Φ.weightedCoeff_add_one κ)

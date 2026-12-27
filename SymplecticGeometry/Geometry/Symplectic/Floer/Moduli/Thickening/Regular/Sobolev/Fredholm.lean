@@ -147,7 +147,6 @@ theorem IsAdmissibleWeight.isFredholm_weightedOperatorL {Φ : ∀ i, x.CylinderF
     {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) (i : Fin (x.domain.length + 1))
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : 2 ≤ p) (hpt : p ≠ ∞) :
     ((Φ i).weightedOperatorL κ p).IsFredholm := by
-  have := (Φ i).finiteDimensional
   have := (Φ i).finiteDimensional_complex
   have hδ : δ ∈ Icc 0 δ := ⟨h.pos.le, le_rfl⟩
   obtain ⟨C, hC⟩ := h.exists_norm_deriv_le
