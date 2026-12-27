@@ -74,6 +74,8 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
   restricted to its first `m ≤ n`; keeping all boxes is the identity (`Chains.take_eq_self`),
   keeping all but the last is `Chains.init` (`Chains.take_eq_init`), and the restriction commutes
   with `Chains.flowMove` (`Chains.take_flowMove`).
+  The entrance and exit points of a continuous family of chains are continuous
+  (`Chains.continuous_entrance`, `Chains.continuous_exit`).
 * `SymplecticGeometry.BoxChainData.ReadsFlow`: each `Φ j` reads the flow forward in box `j`,
   through the point `SymplecticGeometry.NegGradientBoxChart.read` that the box chart reads.
 * `SymplecticGeometry.BoxChainData.exitGraph`: the exit disc of a box, in box coordinates.
@@ -559,6 +561,26 @@ theorem take_flowMove (φ : Flow ℝ M) (t : ℕ → ℝ) {n m : ℕ} (h : m ≤
     (c.flowMove φ t).take m h = (c.take m h).flowMove φ t := by
   simp only [take_def, flowMove_def, Prod.mk.injEq, true_and]
   constructor <;> funext j <;> simp only [Fin.take_apply, Fin.val_castLE]
+
+section continuous
+
+omit [CompactSpace M] [T2Space M]
+
+variable {X : Type*} [TopologicalSpace X] {n : ℕ} {e : X → Chains M n}
+
+/-- The entrance point `((e x).2.2 j).1` into box `j` of a continuous family of chains `e x`
+depends continuously on `x`. -/
+theorem continuous_entrance (he : Continuous e) (j : Fin n) :
+    Continuous fun x ↦ ((e x).2.2 j).1 :=
+  continuous_fst.comp ((continuous_apply j).comp (continuous_snd.comp (continuous_snd.comp he)))
+
+/-- The exit point `((e x).2.2 j).2` from box `j` of a continuous family of chains `e x` depends
+continuously on `x`. -/
+theorem continuous_exit (he : Continuous e) (j : Fin n) :
+    Continuous fun x ↦ ((e x).2.2 j).2 :=
+  continuous_snd.comp ((continuous_apply j).comp (continuous_snd.comp (continuous_snd.comp he)))
+
+end continuous
 
 end Chains
 

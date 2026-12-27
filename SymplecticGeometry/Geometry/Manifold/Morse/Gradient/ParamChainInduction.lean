@@ -897,15 +897,12 @@ theorem exists_forall_mem_of_mem_paramChains
     -- `[0, a'] ⊆ [0, τ₁]`, the member of the first `k + 1` pieces, a chain of the data before
     -- the step, and the slice coordinate of the entrance point into box `k + 1`, which is
     -- continuous at `φ (T (k + 1)) (w k)` and vanishes there.
-    -- The first `k + 1` pieces form a chain of the data before the step.
     have hτ : ∀ j, c.2.1 j ∈ Icc 0 a' := param_mem_of_mem_pieceChains _ hc
-    have hpre' := mem_paramChains_of_snoc_mem_paramChains_updateBox
-      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) (Γ := Γ)
-      (x₀ := c.1) (b := c.2.1 (Fin.last _)) (q := c.2.2 (Fin.last _))
-      (by rwa [Fin.snoc_init_self, Fin.snoc_init_self])
+    -- The first `k + 1` pieces form a chain of the data before the step.
     refine ⟨⟨(hτ _).1, (hτ _).2.trans hs.le_τ₁⟩,
       hmem _ (pieceChains_mono _ (Icc_subset_Icc_right ha'a) _
-        (by rw [Chains.init_def]; exact hpre'))
+        (init_mem_paramChains_of_mem_paramChains_updateBox
+          ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf) hc))
         (fun j hj ↦ ?_) ?_, ?_⟩
     · have := hcN j.castSucc hj
       rw [Chains.init_snd_snd]

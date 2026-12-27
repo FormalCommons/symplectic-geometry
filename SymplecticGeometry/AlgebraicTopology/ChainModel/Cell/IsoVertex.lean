@@ -30,7 +30,9 @@ composite of two such equivalences realizes the composite of the isomorphisms, a
 is an order isomorphism of the faces of the triangulating complexes
 (`SymplecticGeometry.PLCell.Iso.faceOrderIso`). The inclusion of the vertices of a face of a face
 of a cell into those of the face of the cell realizes `SymplecticGeometry.PLCell.faceFaceIso`, so
-it is a bijection (`SymplecticGeometry.PLCell.faceFaceVertexEquiv`).
+it is a bijection (`SymplecticGeometry.PLCell.faceFaceVertexEquiv`); so is the inclusion of the
+vertices of the face at `⊤`, which realizes `SymplecticGeometry.PLCell.faceTopIso`
+(`SymplecticGeometry.PLCell.faceTopVertexEquiv`).
 
 Conversely, an equivalence of vertices `g` and an order isomorphism of strata `h` such that `g`
 maps a finite set of vertices into the subcomplex of `h s` exactly when the set lies in the
@@ -51,6 +53,8 @@ These facts concern only the cells and their triangulations, not orientations or
   cells.
 * `SymplecticGeometry.PLCell.faceFaceVertexEquiv`: the bijection of the vertices of a face of
   a face of a cell with those of the face of the cell at the same stratum.
+* `SymplecticGeometry.PLCell.faceTopVertexEquiv`: the bijection of the vertices of the face of a
+  cell at `⊤` with those of the cell.
 * `SymplecticGeometry.PLCell.Iso.ofVertexEquiv`: the isomorphism of cells given by an
   equivalence of vertices and an order isomorphism of strata that match the subcomplexes.
 
@@ -334,6 +338,24 @@ noncomputable def faceFaceVertexEquiv (X : PLCell.{u}) (s : X.Idx) (t : (X.face 
 @[simp]
 theorem coe_faceFaceVertexEquiv (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
     ⇑(X.faceFaceVertexEquiv s t) = X.faceFaceVertexEmb s t :=
+  (rfl)
+
+/-- The inclusion of vertices `faceVertexEmb ⊤` realizes the isomorphism `faceTopIso` from the
+face of `X` at `⊤` to `X`: the barycentric coordinates of a point of the face, pushed forward
+along it, are those of the point in `X`. -/
+theorem realizes_faceTopIso (X : PLCell.{u}) :
+    (X.face ⊤).triangulation.Realizes X.triangulation (X.faceVertexEmb ⊤) X.faceTopIso :=
+  OrderedTriangulation.realizes_iff.mpr fun x => by rw [coe_faceTopIso, face_e_symm_val]
+
+/-- The bijection of the vertices of the face of `X` at `⊤` with those of `X`: the inclusion
+`faceVertexEmb ⊤`, which realizes `faceTopIso` (`realizes_faceTopIso`) and is therefore onto. -/
+noncomputable def faceTopVertexEquiv (X : PLCell.{u}) :
+    (X.face ⊤).triangulation.ι ≃ X.triangulation.ι :=
+  Equiv.ofBijective _ ⟨(X.faceVertexEmb ⊤).injective,
+    Iso.vertexMap_surjective _ X.realizes_faceTopIso⟩
+
+@[simp]
+theorem coe_faceTopVertexEquiv (X : PLCell.{u}) : ⇑X.faceTopVertexEquiv = X.faceVertexEmb ⊤ :=
   (rfl)
 
 end PLCell

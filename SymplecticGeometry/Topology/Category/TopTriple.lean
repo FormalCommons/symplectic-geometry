@@ -23,7 +23,10 @@ of pairs `(Y, S) ⟶ (A, B)`. A continuous map `f : X ⟶ Y` that sends `A` into
   pair of `TopTriple.ofSubset`, given by a continuous map `Y ⟶ X`, with
   `TauCeti.TopTriple.ofSubsetInnerPairMap_fst_apply` and `_snd_apply`, which compute it, and
   `TauCeti.TopTriple.ofSubsetInnerPairMap_comp_innerToTotal`, its composite with the inclusion of
-  the inner pair into the total pair.
+  the inner pair into the total pair, and
+  `TauCeti.TopTriple.ofSubsetMap_comp_ofSubsetInnerPairMap` and
+  `TauCeti.TopTriple.ofSubsetInnerPairMap_comp_innerPair_map_ofSubsetMap`, its composites with a
+  map of pairs before it and with a map of inner pairs after it.
 * `TauCeti.TopTriple.ofSubsetMap`: the map of triples `(X, A, B) ⟶ (Y, A', B')` given by a
   continuous map `X ⟶ Y`, with `TauCeti.TopTriple.homFst_ofSubsetMap`,
   `TauCeti.TopTriple.homSnd_ofSubsetMap_apply` and `TauCeti.TopTriple.homThd_ofSubsetMap_apply`,
@@ -84,6 +87,19 @@ lemma ofSubsetInnerPairMap_comp_innerToTotal (g : Y ⟶ X) (hA : ∀ y, g y ∈ 
     ext y
     exact ofSubsetInnerPairMap_fst_apply h g hA hB y
 
+/-- Precomposing `TopTriple.ofSubsetInnerPairMap h g hA hB` with the map of pairs
+`TopPair.ofSubsetMap k hk : (Z, T) ⟶ (Y, S)` gives the map into the inner pair given by `k ≫ g`. -/
+@[reassoc]
+lemma ofSubsetMap_comp_ofSubsetInnerPairMap {Z : TopCat.{u}} {T : Set Z} (k : Z ⟶ Y)
+    (hk : Set.MapsTo k T S) (g : Y ⟶ X) (hA : ∀ y, g y ∈ A) (hB : Set.MapsTo g S B) :
+    TopPair.ofSubsetMap k hk ≫ ofSubsetInnerPairMap h g hA hB =
+      ofSubsetInnerPairMap h (k ≫ g) (fun z ↦ hA (k z)) (hB.comp hk) :=
+  TopPair.hom_ext_of_fst _ <| by
+    ext z
+    apply Subtype.ext
+    rw [TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst, TopCat.comp_app,
+      ofSubsetInnerPairMap_fst_apply, ofSubsetInnerPairMap_fst_apply, TopCat.comp_app]
+
 section OfSubsetMap
 
 variable {A' B' : Set Y} (h' : B' ⊆ A')
@@ -127,6 +143,21 @@ lemma innerPair_map_ofSubsetMap_fst_apply (f : X ⟶ Y) (hA : Set.MapsTo f A A')
     (hB : Set.MapsTo f B B') (x : A) :
     (TopPair.Hom.fst (innerPair.map (ofSubsetMap h h' f hA hB)) x).val = f x :=
   (rfl)
+
+/-- Followed by the map of inner pairs of `TopTriple.ofSubsetMap h h' f hfA hfB`, the map
+`TopTriple.ofSubsetInnerPairMap h g hA hB` is the map into the inner pair of
+`TopTriple.ofSubset h'` given by `g ≫ f`. -/
+@[reassoc]
+lemma ofSubsetInnerPairMap_comp_innerPair_map_ofSubsetMap {Z : TopCat.{u}} {T : Set Z}
+    (g : Z ⟶ X) (hA : ∀ z, g z ∈ A) (hB : Set.MapsTo g T B) (f : X ⟶ Y)
+    (hfA : Set.MapsTo f A A') (hfB : Set.MapsTo f B B') :
+    ofSubsetInnerPairMap h g hA hB ≫ innerPair.map (ofSubsetMap h h' f hfA hfB) =
+      ofSubsetInnerPairMap h' (g ≫ f) (fun z ↦ hfA (hA z)) (hfB.comp hB) :=
+  TopPair.hom_ext_of_fst _ <| by
+    ext z
+    apply Subtype.ext
+    rw [TopPair.Hom.fst_comp, TopCat.comp_app, innerPair_map_ofSubsetMap_fst_apply,
+      ofSubsetInnerPairMap_fst_apply, ofSubsetInnerPairMap_fst_apply, TopCat.comp_app]
 
 end OfSubsetMap
 
