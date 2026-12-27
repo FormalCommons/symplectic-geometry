@@ -636,7 +636,7 @@ theorem triangulationCylinder_faceIso_cyl_interval (i : Y.ι) (s : (τ.cell i).I
 `i` at `s × Δ¹` sends a point `x` of the cylinder of `Y.faceIdx i s` to a point of the cylinder
 of `i` whose first coordinate is the image of the first coordinate of `x` under the inverse of
 `τ.faceIso i s`. -/
-theorem inv_triangulationCylinder_faceIso_cyl_interval_apply_coe_fst (i : Y.ι)
+theorem fst_inv_triangulationCylinder_faceIso_cyl_interval_apply (i : Y.ι)
     (s : (τ.cell i).Idx)
     (x : (triangulationCylinder τ hτ).cell
       ((triangulationCylinder τ hτ).faceIdx (cyl i) (interval s : (τ.cell i).CylinderIdx))) :

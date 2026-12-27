@@ -894,7 +894,7 @@ theorem face_cylinderGenerator_interval {n : ℕ} (g : Y.Generator X (n + 1))
     refine (Generator.face_map_apply (τ.cylinderGenerator hτ g) (interval s) _ x).trans ?_
     refine (cylinderGenerator_map_apply τ hτ g _).trans ?_
     refine (congrArg (τ.generatorMap g)
-      (inv_triangulationCylinder_faceIso_cyl_interval_apply_coe_fst τ hτ g.idx s x)).trans ?_
+      (fst_inv_triangulationCylinder_faceIso_cyl_interval_apply τ hτ g.idx s x)).trans ?_
     refine Eq.trans ?_ (congrArg (τ.cylinderGenerator hτ (g.face s hs)).map
       ((PLCell.eqToHom_apply _ x).trans (cast_eq _ x))).symm
     refine Eq.trans ?_ (cylinderGenerator_map_apply τ hτ (g.face s hs) _).symm
