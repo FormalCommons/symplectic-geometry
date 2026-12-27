@@ -98,10 +98,9 @@ theorem tmul_singularToSimplicialIntChains_singularChain {X : TopCat.{u}} (R : T
   | single v a =>
     simp only [HomologicalComplex.eqToHom_f, singularChain_single, ModuleCat.hom_zsmul,
       LinearMap.smul_apply, map_zsmul]
-    rw [eqToHom_singularChains_obj_X_ιChainComplex_apply,
-      eqToHom_singularChains_obj_X_ιChainComplex_apply,
+    rw [eqToHom_singularChains_obj_X_apply, eqToHom_singularChains_obj_X_apply,
       TensorProduct.tmul_smul, tmul_singularToSimplicialIntChains_simplexChain]
-    simp
+    simp only [ULift.one_down, Int.cast_one, one_mul]
 
 namespace Triangulation
 
@@ -207,8 +206,7 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdiv
       hc.symm)).trans ?_
   refine (singularToSimplicialIntChains_map (TopCat.ofHom ρ' : simplexModel.{u} n ⟶ X)
     _).symm.trans ?_
-  -- The `eqToHom` of `TauCeti.singularChains_obj` on the right is the identity of the underlying
-  -- modules, so `exact` sees through it.
+  rw [HomologicalComplex.eqToHom_f, eqToHom_singularChains_obj_X_apply]
   exact congrArg (singularToSimplicialIntChains X n) (congrArg (fun φ => ModuleCat.Hom.hom φ 1)
     (hm.trans (congrArg (fun s => singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) s n
       (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))) hid)))
@@ -241,7 +239,7 @@ theorem chainsPushforward_comp_chainsToSimplicial_subdivision
   refine SSet.chainComplex_hom_ext fun σ => ModuleCat.hom_ext (LinearMap.ext_ring ?_)
   simp only [HomologicalComplex.comp_f, HomologicalComplex.eqToHom_f, ModuleCat.hom_comp,
     LinearMap.comp_apply, simplicialChainsIso_inv_f, singularSubdivisionChainMap_f]
-  rw [eqToHom_singularChains_obj_X_ιChainComplex_apply, singularToSimplicialChains_simplexChain,
+  rw [eqToHom_singularChains_obj_X_apply, singularToSimplicialChains_simplexChain,
     chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul, chainsToSimplicial_f,
     ModuleCat.hom_ofHom, LinearMap.baseChange_tmul,
     intChainsToSimplicial_subdivision_intChainsPushforward τ f hf,
