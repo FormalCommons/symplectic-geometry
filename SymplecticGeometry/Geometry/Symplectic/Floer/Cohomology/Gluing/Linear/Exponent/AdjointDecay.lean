@@ -40,9 +40,10 @@ This is
 `Floer.exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero`
 for the field `a = (Φ i).weightedCoeff κ`: it is smooth
 (`IsAdmissibleWeight.contDiff_weightedCoeff`),
-bounded, since `κ'` is (`IsAdmissibleWeight.exists_norm_deriv_le`,
-`CylinderFrame.exists_norm_weightedCoeff_le`), and it has uniform limits at both ends
-(`CylinderFrame.tendstoUniformlyOn_weightedCoeff_atTop` and `_atBot`), which are the stationary
+bounded on the plane, since the derivative of an admissible weight is bounded
+(`IsAdmissibleWeight.exists_norm_deriv_le`, then `CylinderFrame.exists_norm_weightedCoeff_le`),
+and it converges uniformly in `t` at both ends
+(`CylinderFrame.tendstoUniformlyOn_weightedCoeff_atTop` and `_atBot`) to the stationary
 fields of the shifted limit loops of shift `δ`. Shifting those once more by `±δ' i` gives the
 shifted loops of `δ - δ' ∈ [0, δ]`, which are nondegenerate by admissibility
 (`CylinderFrame.det_shiftedLimitLoopAtTop_sub_smul_ne_zero`,
