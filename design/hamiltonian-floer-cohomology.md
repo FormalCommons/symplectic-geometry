@@ -1924,7 +1924,7 @@ unfoldings `w`, frames `Φ i : x.CylinderFrame i F` along the cylinders,
 maps `f a` equal to `x.u` on the spheres (`hf`), bundle atlases `𝒜 a` there
 and an admissible weight
 (`x.IsAdmissibleWeight Φ κ δ`); it is Fredholm by
-`x.isFredholm_sobolevL`. Its domain is that of `Weighted.lean`: weighted
+`x.isFredholm_sobolevL`. Its domain is that of `Weighted/Realization.lean`: weighted
 `W^{1,r}` sections on the cylinders, `W^{1,r}` sections on the spheres
 that agree at the nodes, the directions `ċ` of the flow lines and the
 directions `ė` of the vectors. A trajectory with no thickening datum is
@@ -2109,7 +2109,7 @@ The building issues of `Gluing/Linear/`, in order; together they are
 building issue 6:
 
 1. `Exponent.lean`. Waits for `Sobolev/Frame/Basic.lean` (#24726),
-   `Sobolev/Decay.lean` (#24728) and `Sobolev/Weighted.lean` (#24730);
+   `Sobolev/Decay.lean` (#24728) and `Sobolev/Weighted/` (#24730);
    split again, kernels and cokernels, if it is large.
 2. `Frame.lean`. Waits for `Sobolev/Frame/Basic.lean` (#24726).
 3. `Cylinder.lean`. Waits for 1 and 2.

@@ -5,14 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
 import TauCeti.LinearAlgebra.Pi
 
 /-!
 # The dimension of the flow-line directions of a thickened trajectory
 
 For a thickened trajectory `x` over `σ : JHSimplex ω n`, the space `x.flowLineDirections` of
-`Sobolev/Weighted.lean` is the product over the flow lines `i` of the spaces
+`Sobolev/Weighted/Cylinder.lean` is the product over the flow lines `i` of the spaces
 `faceDirections (x.flowLine i 0)` of directions of the smallest face of the order polytope that
 contains the starting point (`ThickenedTrajectory.flowLineDirections_def`). This file computes
 its dimension from Tau Ceti's `Submodule.finrank_pi_univ` and `finrank_faceDirections`: the
