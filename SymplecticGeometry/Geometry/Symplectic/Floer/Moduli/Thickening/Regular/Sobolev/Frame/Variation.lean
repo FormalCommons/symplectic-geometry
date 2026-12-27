@@ -181,6 +181,7 @@ variable (x) (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (v : x.Variatio
   (i : Fin (x.domain.length + 1))
 
 /-- **The cylinder linearization has period one in `t`.** -/
+@[simp]
 theorem cylinderLinearization_add_one (s t : ℝ) :
     x.cylinderLinearization w v i (s, t + 1) = x.cylinderLinearization w v i (s, t) := by
   obtain ⟨Φ⟩ := x.nonempty_cylinderFrame_euclideanSpace i
