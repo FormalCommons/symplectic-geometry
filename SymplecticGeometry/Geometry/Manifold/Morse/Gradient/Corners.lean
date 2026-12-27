@@ -15,7 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Compact
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
-import SymplecticGeometry.Geometry.Manifold.TangentCone.LocalHomeomorph
 
 /-!
 # Level charts of the spaces of broken trajectories of a Morse–Smale negative gradient
@@ -37,9 +36,7 @@ that is its point `z₀` on a level `b₀` between `f y` and `f x` lies on a tra
 chart point of `z₀` with derivative there injective on the tangent space of the stratum
 `Σ₀ = Wᵘ(x) ∩ Wˢ(y) ∩ f ⁻¹' {b₀}`, of dimension `d`
 (`IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_of_eq_zero`, in the
-namespace `SymplecticGeometry`). The step that reads `φ₀` as a local homeomorphism of the stratum
-holds on any stratum `Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c}`
-(`IsMorseSmaleGradient.exists_openPartialHomeomorph_comp_extChartAt_level`).
+namespace `SymplecticGeometry`).
 
 The proof: `Wᵘ(x)` and `Wˢ(y)` are open
 (`SymplecticGeometry.isOpen_unstableSet_negGradientFlow_of_manifoldMorseIndex_eq_finrank`,
@@ -51,8 +48,8 @@ them is the record through that point
 `Σ₀` is flattened by the slice chart of
 `SymplecticGeometry.IsMorseSmaleGradient.exists_isSliceChart_unstableSet_inter_stableSet_level`,
 in which `φ₀` is a local homeomorphism of `Σ₀`
-(`TauCeti.IsSliceChart.exists_openPartialHomeomorph_comp_extChartAt`). So the reading of a broken
-trajectory near `γ` is injective on a compact neighbourhood of `γ` (the space is compact,
+(`IsMorseSmaleGradient.exists_openPartialHomeomorph_comp_extChartAt_level`). So the reading of
+a broken trajectory near `γ` is injective on a compact neighbourhood of `γ` (the space is compact,
 `SymplecticGeometry.compactSpace_brokenTrajectorySpace_negGradientFlow`), and its values near `0`
 are hit by the records through the inverse of that local homeomorphism, which tend to `γ`. Tau
 Ceti's `TauCeti.exists_homeomorph_cornerBall_of_injOn`, with `ι = Fin 0`, then gives the chart.
@@ -70,8 +67,6 @@ twice-broken trajectory is built, for the model gluing in split hyperbolic boxes
 
 ## Main results
 
-* `IsMorseSmaleGradient.exists_openPartialHomeomorph_comp_extChartAt_level`: a coordinate map
-  on a stratum of a level is a local homeomorphism of it.
 * `IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_of_eq_zero`:
   the level chart at an unbroken trajectory from a maximum to a minimum.
 
@@ -94,44 +89,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [CompactSpace M] [T2Space M]
   {g : Bundle.ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ}
-
-/-- **A coordinate map on a stratum of a level is a local homeomorphism of it.** Let the negative
-gradient of `f` for `g` be Morse–Smale, let `a ≠ b` be nondegenerate critical points and let `z`
-lie in the stratum `Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c}`. Let `φ : E → ℝ^d` be `C¹` at the point
-`extChartAt 𝓘(ℝ, E) z z`, with derivative there injective on the tangent space of the stratum at
-`z` (the span of `TauCeti.mtangentConeAt`), and `d + ind b + 1 = ind a`, the dimension of that
-space. Then `φ` read in the extended chart at `z` is, near `z`, a local homeomorphism of the
-stratum: an `OpenPartialHomeomorph` of the stratum into `ℝ^d`, defined at `z`, whose source lies
-in the source of the extended chart and which agrees there with `φ ∘ extChartAt 𝓘(ℝ, E) z`. -/
-theorem IsMorseSmaleGradient.exists_openPartialHomeomorph_comp_extChartAt_level
-    (hms : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a b z : M} {c : ℝ}
-    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
-    (hb : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f b) (hab : a ≠ b)
-    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
-      f ⁻¹' {c})
-    {d : ℕ} {φ : E → EuclideanSpace ℝ (Fin d)} (hφ : ContDiffAt ℝ 1 φ (extChartAt 𝓘(ℝ, E) z z))
-    (hker : (fderiv ℝ φ (extChartAt 𝓘(ℝ, E) z z)).ker ⊓
-      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-        ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
-          f ⁻¹' {c}) z) = ⊥)
-    (hd : d + manifoldMorseIndex 𝓘(ℝ, E) f b + 1 = manifoldMorseIndex 𝓘(ℝ, E) f a) :
-    ∃ e : OpenPartialHomeomorph ((negGradientFlow g hf).unstableSet a ∩
-        (negGradientFlow g hf).stableSet b ∩ f ⁻¹' {c} : Set M) (EuclideanSpace ℝ (Fin d)),
-      ⟨z, hz⟩ ∈ e.source ∧ ∀ w ∈ e.source, (w : M) ∈ (extChartAt 𝓘(ℝ, E) z).source ∧
-        e w = φ (extChartAt 𝓘(ℝ, E) z w) := by
-  obtain ⟨q, hzq, hq, hsl⟩ := hms.exists_isSliceChart_unstableSet_inter_stableSet_level hf ha hb
-    hab hz.1 hz.2
-  have hlevel : {w | f w = c} = f ⁻¹' {c} := by
-    ext
-    simp
-  rw [hlevel] at hsl
-  have hdim := hms.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hz.1
-  have hfin := hsl.finrank_span_mtangentConeAt (by simp) hq
-    (Submodule.isClosed_of_finiteDimensional _) hzq hz
-  exact hsl.exists_openPartialHomeomorph_comp_extChartAt (by simp) hq hzq hz
-    (hφ.hasStrictFDerivAt_fderiv one_ne_zero)
-    (LinearMap.injOn_of_disjoint_ker subset_rfl (disjoint_iff.2 (by rw [inf_comm]; exact hker)))
-    (by rw [hfin, finrank_euclideanSpace_fin]; omega)
 
 /-- **The level chart at an unbroken trajectory from a maximum to a minimum.** Let the negative
 gradient of `f` for `g` be Morse–Smale, with isolated critical points, let `x` be a nondegenerate
@@ -256,7 +213,7 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_
   set W : Set L := P ⁻¹' (U ∩ V)
   have hWo : IsOpen W := (hUo.inter hVo).preimage hPcont
   have hγW : γ ∈ W := by
-    change P γ ∈ U ∩ V
+    simp only [W, mem_preimage]
     rw [show P γ = z₀ from hz₀]
     exact ⟨hz₀m, hz₀V⟩
   have : CompactSpace L :=
@@ -322,7 +279,7 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_
     filter_upwards [ht] with s hs
     have hPΛ : P (Λ s) = e.symm (s.2 + a) := hPR _ (e.symm (s.2 + a)).property
     refine Prod.ext (funext fun i ↦ i.elim0) ?_
-    change φ₀ (extChartAt 𝓘(ℝ, E) z₀ (P (Λ s))) - a = s.2
+    simp only [Ξ]
     rw [hPΛ, ← (he _ (e.map_target hs)).2, e.right_inv hs, add_sub_cancel_right]
   obtain ⟨O, δ, χ, hOo, hγO, -, hδ, hχ⟩ := exists_homeomorph_cornerBall_of_injOn hNγ hNc hΞc hΞi
     (fun _ _ i ↦ i.elim0) (by simp [Ξ, show P γ = z₀ from hz₀, a, Prod.ext_iff, funext_iff]) hΛ
