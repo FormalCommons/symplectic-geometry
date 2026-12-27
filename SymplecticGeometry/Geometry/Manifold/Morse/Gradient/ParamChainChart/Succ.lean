@@ -644,8 +644,8 @@ the chart of box `k + 1` reads its box, `Φ (k + 1)` is a continuous box semiflo
 `k + 1` lie in the stable and unstable sets of `c (k + 2)`, and `w₀ ≠ 0` lies in the open ball of
 radius `r'`, and for every neighbourhood `O` of `φ T x`, there are `δ₁', δ₂' > 0` such that, for
 every entrance radius `ρ₂ ∈ (0, min δ₂' r']` and all box estimates at box `k + 1` of radius `r'`
-with slope bound at least `L'`, there are `τ₁ > 0`, `a' ∈ (0, a]`, `T₁`, discs `Γ'`, exit graphs
-`h₁`, a map
+with slope bound at least `L'` (`SymplecticGeometry.FlowSlabEstimates`), there are `τ₁ > 0`,
+`a' ∈ (0, a]`, `T₁`, discs `Γ'`, exit graphs `h₁`, a map
 `P'`, `ε' > 0` and an exit coordinate `ν` that form a step through box `k + 1` for the data
 `D` with entrance radius `ρ₂`, radius `r'` and transition time `T` at box `k + 1`
 (`BoxChainData.IsSuccChart`), with the parameters `S × closedBall 0 δ₁'` and the chains
@@ -709,13 +709,8 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ} {ρ 
     (D.B (k + 1)).stableEquivRange.symm ⟨z', hPz'⟩ ∈ ball 0 r' \ {0} →
     ∀ O ∈ 𝓝 (negGradientFlow g hf T ((D.B k).q.symm ((D.B k).unstableEquivKer z))),
     ∃ δ₁' > (0 : ℝ), ∃ δ₂' > (0 : ℝ), ∀ ρ₂ ∈ Ioc 0 (min δ₂' r'),
-      ∀ {S₁ : ℝ≥0}, L' ≤ S₁ → FlowBoxEstimates (D.Φ (k + 1)) r' S₁ →
-      ∀ {κ ε : ℝ≥0} {L : (D.B (k + 1)).unstable ≃L[ℝ] (D.B (k + 1)).unstable},
-        SlabBoxEstimates (D.Φ (k + 1) 1) r' κ ε L → κ < 1 →
-      ∀ {θ : ℝ≥0}, 1 < θ →
-        θ + ε * (1 + S₁) ≤
-          ‖(L.symm : (D.B (k + 1)).unstable →L[ℝ] (D.B (k + 1)).unstable)‖₊⁻¹ →
-        κ * S₁ + ε ≤ θ * S₁ →
+      ∀ {S₁ κ θ ε : ℝ≥0} {L : (D.B (k + 1)).unstable ≃L[ℝ] (D.B (k + 1)).unstable}, L' ≤ S₁ →
+        FlowSlabEstimates (D.Φ (k + 1)) r' S₁ κ θ ε L →
       ∃ τ₁ > (0 : ℝ), ∃ a' ∈ Ioc 0 a, ∃ T₁ : ℝ,
       ∃ Γ' : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → (D.B (k + 1)).unstable →
         (D.B (k + 1)).stable,
@@ -745,9 +740,10 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ} {ρ 
     Submodule.projectionOnto _ C hC ((D.B (k + 1)).stableEquivRange w - ⟨z', hPz'⟩)
   refine ⟨C, hC, pr, fun _ ↦ rfl, fun r' hr' hread' hΦ' hΦc' hSs hUu hR O hO ↦ ?_⟩
   obtain ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', hO', hρ⟩ := H r' hr' hread' hΦ' hΦc' hR O hO
-  refine ⟨δ₁', hδ₁'.1, δ₂', hδ₂'.1, fun ρ₂ hρ₂ {S₁} hLS hΦs {κ ε L} hΦ₁ hκ {θ} hθ hθS hS ↦ ?_⟩
+  refine ⟨δ₁', hδ₁'.1, δ₂', hδ₂'.1, fun ρ₂ hρ₂ {S₁ κ θ ε L} hLS hest ↦ ?_⟩
   obtain ⟨τ₃, hτ₃, ε', hε', hcov, hrest⟩ := hρ ρ₂ hρ₂
-  obtain ⟨T₁, hT₁, h₁, hA₁, hh₁, hball, hP'⟩ := hrest hLS hΦs hΦ₁ hκ hθ hθS hS
+  obtain ⟨T₁, hT₁, h₁, hA₁, hh₁, hball, hP'⟩ := hrest hLS hest.flowBoxEstimates
+    hest.slabBoxEstimates hest.κ_lt_one hest.one_lt_θ hest.add_mul_le hest.mul_add_le
   have hρδ : ρ₂ ≤ δ₂ := (le_min_iff.1 hρ₂.2).1.trans hδ₂'.2
   -- The bound `a'` on the new box parameters.
   obtain ⟨a', ha', haa, ha3, haT₀, haT₁⟩ : ∃ a' > 0, a' ≤ a ∧ a' ≤ τ₃ ∧ a' ≤ Real.exp (-T₀) ∧
