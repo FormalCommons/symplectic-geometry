@@ -124,12 +124,6 @@ instance [DecidableEq Flag] : DecidableEq (serreGraph d).E :=
 instance [Finite Flag] : Finite (serreGraph d).E :=
   inferInstanceAs (Finite (Flag × Bool))
 
-/-- Carrying flag-pair data along bijections of the components does not change its Serre graph:
-the flag points stay on the same components. -/
-theorem FlagPairData.serreGraph_mapComponents {Y : ι → Type*} (d : FlagPairData ι Flag X)
-    (e : ∀ i, X i ≃ Y i) : serreGraph (d.mapComponents e) = serreGraph d := by
-  simp only [serreGraph, FlagPairData.flagPoint_mapComponents]
-
 /-- The Serre graph of flag-pair data depends only on the ends of its nodes: two flag-pair data on
 the same components and nodes, with the same first and second ends of each node, have the same
 Serre graph, whatever their points. -/
@@ -142,6 +136,13 @@ theorem FlagPairData.serreGraph_congr {Y : ι → Type*} {d : FlagPairData ι Fl
   cases b
   · rw [fst_flagPoint_false, fst_flagPoint_false, hfst]
   · rw [fst_flagPoint_true, fst_flagPoint_true, hsnd]
+
+/-- Carrying flag-pair data along bijections of the components does not change its Serre graph:
+the flag points stay on the same components. -/
+theorem FlagPairData.serreGraph_mapComponents {Y : ι → Type*} (d : FlagPairData ι Flag X)
+    (e : ∀ i, X i ≃ Y i) : serreGraph (d.mapComponents e) = serreGraph d :=
+  serreGraph_congr (fun _ ↦ congrFun (d.fst_mapComponents e) _)
+    (fun _ ↦ congrFun (d.snd_mapComponents e) _)
 
 end TauCeti.NodalGluing
 
