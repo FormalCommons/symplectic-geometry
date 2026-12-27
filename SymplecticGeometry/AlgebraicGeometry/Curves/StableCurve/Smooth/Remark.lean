@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Stratum
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -49,6 +50,13 @@ there moves nothing: the lift of each such point is the mark `inr j` itself, so 
 marks is isomorphic to the tree itself by the identity (`TreeCurve.Iso.moveMarksOfEq`). Hence
 `remarkBase` gives back `b` and `remarkMove` is the identity on the fibre over `b`, hence
 everywhere, since off that fibre it is the identity by definition.
+
+Moving the marks `inr j` within their components can also be done as in
+`Smooth/Plumbing/Stratum.lean`, by `TreeCurve.moveSpecialPoints`. When the new positions `x p`
+leave the flag points and the marks `inl k` in place, the new positions of the marks `inr j` are
+points of the glued curve of `C` at which `C.moveMarks` can put them, and both trees have the same
+projections of the marks onto each component, hence the same cross ratios
+(`TreeCurve.crossRatios_moveSpecialPoints_eq_moveMarks`).
 
 Where the tree `C'` with the moved marks is already stable, no stabilization happens: on the
 fibre over `b`, `remarkMove (b, y)` is the inverse of `fiberHomeomorph` of `C` followed by
@@ -139,6 +147,8 @@ continuous on all of `Moduli (Option (K ⊕ M))`, nodes included (`continuous_re
   both maps computed on any stable tree that represents the base point.
 * `SymplecticGeometry.StableCurve.proj_remarkMove`: `remarkMove` maps the fibre over `b` to the
   fibre over `remarkBase (b, y)`.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_moveSpecialPoints_eq_moveMarks`: moving
+  only the marks `inr j` as special points gives the cross ratios of the tree with moved marks.
 * `SymplecticGeometry.StableCurve.mem_remarkPositions_markSection`,
   `SymplecticGeometry.StableCurve.remarkBase_markSection`,
   `SymplecticGeometry.StableCurve.remarkMove_markSection`: at the marks of the base point itself,
@@ -308,6 +318,74 @@ theorem Iso.toIso_moveMarksOfEq (hxm : ∀ j, x j = Quotient.mk _ (C.marking.poi
   Iso.toIso_mk' ..
 
 end MoveMarks
+
+/-! ### Moving the marks `inr j` as special points -/
+
+section MoveSpecialPoints
+
+variable {K M : Type*} {C : TreeCurve (K ⊕ M)} {x : C.Flag × Bool ⊕ (K ⊕ M) → OnePoint ℂ}
+  (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
+  (hf : ∀ e, x (.inl e) = (flagPoint C.data e).2)
+  (hk : ∀ k, x (.inr (.inl k)) = (C.marking.point (.inl k)).2)
+
+include hx hf
+
+/-- The new positions of the marks `inr j`, on their components, are pairwise distinct points of
+the glued curve of `C`, when the flag points stay. -/
+theorem injective_mk_moveSpecialPoints_inr :
+    Function.Injective fun j : M ↦
+      (Quotient.mk _ ⟨(C.marking.point (.inr j)).1, x (.inr (.inr j))⟩ :
+      GluedCurve C.data) := fun j j' h ↦ by
+  have h' := eq_of_mk_eq_of_notMem_flagPointSet
+    (notMem_flagPointSet_of_moveSpecialPoints hx hf (.inr j)) h
+  refine Sum.inr_injective (Sum.inr_injective (hx _ _ ?_ (eq_of_heq (Sigma.ext_iff.1 h').2)))
+  rw [Marking.specialPoint_inr, Marking.specialPoint_inr]
+  exact (Sigma.ext_iff.1 h').1
+
+/-- The new position of a mark `inr j`, on its component, is not a node of `C`, when the flag
+points stay. -/
+theorem mk_moveSpecialPoints_inr_notMem_nodeSet (j : M) :
+    (Quotient.mk _ ⟨(C.marking.point (.inr j)).1, x (.inr (.inr j))⟩ : GluedCurve C.data) ∉
+      nodeSet C.data := by
+  rw [mk_mem_nodeSet_iff]
+  exact notMem_flagPointSet_of_moveSpecialPoints hx hf (.inr j)
+
+include hk in
+/-- The new position of a mark `inr j`, on its component, is not at a mark `inl k` of `C`, when
+the flag points and the marks `inl k` stay. -/
+theorem mk_moveSpecialPoints_inr_ne_mk_inl (j : M) (k : K) :
+    (Quotient.mk _ ⟨(C.marking.point (.inr j)).1, x (.inr (.inr j))⟩ : GluedCurve C.data) ≠
+      Quotient.mk _ (C.marking.point (.inl k)) := fun h ↦ by
+  have h' := eq_of_mk_eq_of_notMem_flagPointSet
+    (notMem_flagPointSet_of_moveSpecialPoints hx hf (.inr j)) h
+  refine Sum.inr_ne_inl (Sum.inr_injective (hx (.inr (.inr j)) (.inr (.inl k)) ?_ ?_))
+  · rw [Marking.specialPoint_inr, Marking.specialPoint_inr]
+    exact (Sigma.ext_iff.1 h').1
+  · rw [hk]
+    exact eq_of_heq (Sigma.ext_iff.1 h').2
+
+include hk in
+/-- **Moving the marks `inr j` as special points or as marks.** If the special points of `C` are
+moved to new positions `x p` that leave the flag points and the marks `inl k` in place, the tree
+with moved special points has the cross ratios of the tree in which the marks `inr j` are moved
+(`TreeCurve.moveMarks`) to the points of the glued curve of `C` at the new positions `x (inr j)`
+on their components. -/
+theorem crossRatios_moveSpecialPoints_eq_moveMarks :
+    (C.moveSpecialPoints x hx).crossRatios =
+      (C.moveMarks (fun j ↦ Quotient.mk _ ⟨(C.marking.point (.inr j)).1, x (.inr (.inr j))⟩)
+        (injective_mk_moveSpecialPoints_inr hx hf)
+        (mk_moveSpecialPoints_inr_notMem_nodeSet hx hf)
+        (mk_moveSpecialPoints_inr_ne_mk_inl hx hf hk)).crossRatios := by
+  ext q
+  refine crossRatios_eq_of_pointToward_eq (C := C.moveMarks _ _ _ _)
+    (C' := C.moveSpecialPoints x hx) (fun v : C.V ↦ v) fun (v : C.V) m ↦ ?_
+  rw [pointToward_moveSpecialPoints_of_flagPoint hx hf]
+  generalize q m = l
+  rcases l with k | j
+  · rw [pointToward_moveMarks_inl, pointToward_def, hk]
+  · rw [pointToward_moveMarks_inr, pointTowardPoint_mk]
+
+end MoveSpecialPoints
 
 /-! ### Moving marks to points of the fibre -/
 

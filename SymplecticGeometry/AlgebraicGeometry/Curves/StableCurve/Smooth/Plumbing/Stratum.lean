@@ -43,9 +43,12 @@ which these points stay pairwise distinct on each component form an open neighbo
 is `TreeCurve.stratumDeform C s hs`. At `s = 0` it is `C` (`TreeCurve.stratumDeform_zero`), and
 it is stable when `C` is (`TreeCurve.isStable_stratumDeform_iff`). In the moved tree the
 projection of a mark onto a component is the moved special point at its projection in `C`
-(`TreeCurve.pointToward_moveSpecialPoints`, `TreeCurve.pointToward_stratumDeform`). Taking
-`s p = 0` for some special points keeps them in place, so a chart can fix three special points
-on each component and use the positions of the others as coordinates along the stratum.
+(`TreeCurve.pointToward_moveSpecialPoints`, `TreeCurve.pointToward_stratumDeform`). Where the
+flag points stay, a mark projects onto every component other than its own at the same flag point
+as in `C` (`TreeCurve.pointToward_moveSpecialPoints_of_flagPoint`), and the moved marks are not
+flag points of `C` (`TreeCurve.notMem_flagPointSet_of_moveSpecialPoints`). Taking `s p = 0` for
+some special points keeps them in place, so a chart can fix three special points on each
+component and use the positions of the others as coordinates along the stratum.
 
 ## Main definitions
 
@@ -231,6 +234,40 @@ theorem pointToward_moveSpecialPoints {v : C.V} {i : L} {q : C.Flag × Bool ⊕ 
     (serreGraphMoveSpecialPointsIso hx).crosses_equivV_iff.2 he
   rw [pointToward_eq_flagPoint hs' he']
   exact congrArg Sigma.snd (flagPoint_data_moveSpecialPoints hx e)
+
+/-- **Projections of the marks when the flag points stay.** If every flag point keeps its
+position, the projection onto `v` of the mark of `l` in the tree with moved special points is its
+new position `x (inr l)` when the mark lies on `v`, and otherwise the flag point on `v` toward the
+component of the mark in `C`. -/
+theorem pointToward_moveSpecialPoints_of_flagPoint (hf : ∀ e, x (.inl e) = (flagPoint C.data e).2)
+    (v : C.V) (l : L) :
+    (C.moveSpecialPoints x hx).pointToward v l =
+      if (C.marking.point l).1 = v then x (.inr l)
+      else C.flagPointToward v (C.marking.point l).1 := by
+  by_cases h : (C.marking.point l).1 = v
+  · simp only [h, ↓reduceIte]
+    refine pointToward_moveSpecialPoints hx ?_
+    rw [Marking.specialPoint_inr, pointToward_of_fst_eq h]
+    subst h
+    rfl
+  · simp only [h, ↓reduceIte]
+    have h' : v ≠ (C.marking.point l).1 := Ne.symm h
+    refine (pointToward_moveSpecialPoints hx (q := .inl (C.dartToward h')) ?_).trans
+      ((hf _).trans (flagPoint_dartToward h'))
+    exact (C.marking.specialPoint_inl _).trans
+      ((flagPoint_dartToward_eq_mk h').trans (by rw [pointToward_of_fst_ne h]))
+
+include hx in
+/-- **Moved marks stay off the flag points.** If every flag point keeps its position, the new
+position of the mark of `l`, on the component of that mark, is not a flag point of `C`. -/
+theorem notMem_flagPointSet_of_moveSpecialPoints (hf : ∀ e, x (.inl e) = (flagPoint C.data e).2)
+    (l : L) :
+    (⟨(C.marking.point l).1, x (.inr l)⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data := by
+  rw [flagPointSet_eq_range]
+  rintro ⟨e, he⟩
+  refine Sum.inl_ne_inr (hx (.inl e) (.inr l) ?_ ?_)
+  · rw [Marking.specialPoint_inl, Marking.specialPoint_inr, he]
+  · rw [hf, he]
 
 /-- **Moving the special points keeps stability**: every component carries as many special
 points as before. -/
