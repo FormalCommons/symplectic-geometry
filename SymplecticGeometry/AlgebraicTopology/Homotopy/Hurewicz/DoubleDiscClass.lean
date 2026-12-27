@@ -206,7 +206,7 @@ private theorem cubePairHomologyClass_eq_neg_aux {c c' : SingularCube X 2} {z : 
     (h : ∀ v, complexUnitSquare v ∉ closedBall z r → c v = c' v)
     (hb : EqOn c c' (Cube.boundary (Fin 2)))
     (hFF' : EqOn (c ∘ projUnitSquare) (c' ∘ projUnitSquare) (sphere z r)) :
-    cubePairHomologyClass c c' hb =
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' hb =
       -(sphericalClass (doubledDisc z hr (c ∘ projUnitSquare) (c' ∘ projUnitSquare)
         (c.continuous.comp continuous_projUnitSquare).continuousOn
         (c'.continuous.comp continuous_projUnitSquare).continuousOn hFF') : _) := by
@@ -249,8 +249,9 @@ private theorem cubePairHomologyClass_eq_neg_aux {c c' : SingularCube X 2} {z : 
     rw [ContinuousMap.comp_apply] at hw
     exact discInv_ne_center z hr _ hw
   have hz : z ∈ openSquare := mem_of_subset_of_mem hD (mem_closedBall_self hr.le)
-  rw [cubePairHomologyClass_eq_of_homotopy H H' hbdry,
-    ← singularHomologyMap_cubePairHomologyClass v hβ,
+  rw [cubePairHomologyClass_eq_of_homotopy ℤ H H' hbdry,
+    ← singularHomologyMap_cubePairHomologyClass ℤ (Y := TopCat.of (OnePoint ℂ))
+      (Z := TopCat.of X) v hβ,
     cubePairHomologyClass_comp_complexUnitSquare_eq_neg_complexFundamentalClass hβ hz hβz,
     map_neg, coe_sphericalClass_eq_mapFundamentalClass,
     HomologicalOrientation.mapFundamentalClass_def, complexFundamentalClass_def]
@@ -274,7 +275,7 @@ theorem cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc {c c' : Singular
     (hff' : EqOn f f' (sphere z r))
     (hc : ∀ v, complexUnitSquare v ∈ closedBall z r → c v = f (complexUnitSquare v))
     (hc' : ∀ v, complexUnitSquare v ∈ closedBall z r → c' v = f' (complexUnitSquare v)) :
-    cubePairHomologyClass c c' (fun w hw ↦ h w fun h' ↦
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
         complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem hD h') hw rfl) =
       -(sphericalClass (doubledDisc z hr f f' hf hf' hff') : _) := by
   have hE : ∀ p ∈ closedBall z r, complexUnitSquare (projUnitSquare p) = p := fun p hp ↦
@@ -303,10 +304,10 @@ theorem cubePairHomologyClass_eq_sphericalClass_doubledDisc {c c' : SingularCube
     (hff' : EqOn f f' (sphere z r))
     (hc : ∀ v, complexUnitSquare v ∈ closedBall z r → c v = f (complexUnitSquare v))
     (hc' : ∀ v, complexUnitSquare v ∈ closedBall z r → c' v = f' (complexUnitSquare v)) :
-    cubePairHomologyClass c c' (fun w hw ↦ h w fun h' ↦
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun h' ↦
         complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem hD h') hw rfl) =
       (sphericalClass (doubledDisc z hr f' f hf' hf hff'.symm) : _) := by
-  refine neg_injective ((cubePairHomologyClass_swap _).symm.trans ?_)
+  refine neg_injective ((cubePairHomologyClass_swap ℤ _).symm.trans ?_)
   exact cubePairHomologyClass_eq_neg_sphericalClass_doubledDisc hr hD (fun v hv ↦ (h v hv).symm)
     hf' hf hff'.symm hc' hc
 
@@ -343,7 +344,7 @@ private theorem cubePairHomologyClass_eq_sum_aux {ι : Type*} {z : ι → ℂ}
     (h : ∀ v, (∀ i ∈ s, complexUnitSquare v ∉ closedBall (z i) (r i)) → c v = c' v)
     (_ : ∀ i ∈ s, ∀ v, complexUnitSquare v ∈ closedBall (z i) (r i) →
       c v = f i (complexUnitSquare v)),
-    cubePairHomologyClass c c' (fun w hw ↦ h w fun i _ h' ↦
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun i _ h' ↦
         complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem (hD i) h') hw rfl) =
       ∑ i ∈ s, (sphericalClass
         (doubledDisc (z i) (hr i) (f' i) (f i) (hf' i) (hf i) (hff' i).symm) : _) := by
@@ -377,7 +378,7 @@ private theorem cubePairHomologyClass_eq_sum_aux {ι : Type*} {z : ι → ℂ}
       (fun v hv ↦ (replaceOnDisc_of_notMem hv).symm) (hf j) (hf' j) (hff' j)
       (hc j (Finset.mem_insert_self j s)) fun v hv ↦ by rw [replaceOnDisc_of_mem hv, hc' j v hv]
     rw [Finset.sum_insert hj, AddMemClass.coe_add, ← hdisc, ← ih _ h₁ hc₁]
-    exact (cubePairHomologyClass_add_cubePairHomologyClass _ _).symm
+    exact (cubePairHomologyClass_add_cubePairHomologyClass ℤ _ _).symm
 
 /-- **Two squares that agree off finitely many disjoint discs differ by the sum of the classes of
 the doubled discs.** Read `I²` as the unit square of `ℂ` through `(s, t) ↦ s + t i`. Let
@@ -398,7 +399,7 @@ theorem cubePairHomologyClass_eq_sum_sphericalClass_doubledDisc {ι : Type*} [Fi
     (hc : ∀ i v, complexUnitSquare v ∈ closedBall (z i) (r i) → c v = f i (complexUnitSquare v))
     (hc' : ∀ i v, complexUnitSquare v ∈ closedBall (z i) (r i) →
       c' v = f' i (complexUnitSquare v)) :
-    cubePairHomologyClass c c' (fun w hw ↦ h w fun i h' ↦
+    cubePairHomologyClass ℤ (Y := TopCat.of X) c c' (fun w hw ↦ h w fun i h' ↦
         complexUnitSquare_ne_of_mem_boundary (mem_of_subset_of_mem (hD i) h') hw rfl) =
       (∑ i, sphericalClass
         (doubledDisc (z i) (hr i) (f' i) (f i) (hf' i) (hf i) (hff' i).symm) : _) := by
