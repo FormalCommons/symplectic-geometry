@@ -676,22 +676,24 @@ theorem face_cylinderGenerator_atZero_top {n : ℕ} (g : Y.Generator X n)
     (τ.cylinderGenerator hτ g).face (atZero ⊤) hs =
       (g.pushforward (triangulationCylinderι₀ τ hτ)).faceAt ⊤
         (g.pushforward (triangulationCylinderι₀ τ hτ)).dim_top :=
-  -- Both faces have the index `zero (Y.faceIdx g.idx ⊤)`, by definition. The goal is not
-  -- type-correct at the transparency of `rw`, since `x` lies in the cell of either index; hence
-  -- `erw`. Instance search does not find `IsIso` for the factors, read in the cells of the
-  -- cylinder MF-set, so the instances of `IsIso.inv_comp` are given.
-  Generator.ext rfl fun x => by
-    erw [eqToHom_refl, CategoryTheory.id_apply, Generator.face_map_apply,
-      Generator.faceAt_map_apply, Generator.pushforward_map_apply, cylinderGenerator_map_apply,
-      triangulationCylinder_faceIso_cyl_atZero,
-      @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
-      @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
-      CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-      PLCell.inv_cylinderFaceAtZeroIso_apply_coe, PLCell.fst_cylinderAtZero, IsIso.inv_inv,
-      PLCell.PLTriangulation.isoToPLCell_apply,
-      τ.generatorMap_apply, triangulationCylinderι₀_iso, IsIso.inv_id, CategoryTheory.id_apply,
-      triangulationCylinder_faceIso_zero]
-    exact congrArg g.map (τ.inv_faceIso_apply_coe g.idx ⊤ _)
+  -- Both faces have the index `zero (Y.faceIdx g.idx ⊤)`, by definition, and `x` is given the
+  -- type of the cell of the face of `cyl g.idx`. The goal is not type-correct at the transparency
+  -- of `rw`, since `x` is read in the cell of either index; so the face maps are unfolded by term
+  -- steps with explicit arguments, and `rw` takes over once both sides are maps of `g`.
+  Generator.ext rfl fun (x : (triangulationCylinder τ hτ).cell
+      ((triangulationCylinder τ hτ).faceIdx (cyl g.idx) (atZero ⊤))) => by
+    refine (Generator.face_map_apply (τ.cylinderGenerator hτ g) (atZero ⊤) hs x).trans ?_
+    refine Eq.trans ?_ ((Generator.faceAt_map_apply (g.pushforward (triangulationCylinderι₀ τ hτ))
+      ⊤ _ x).symm.trans (congrArg _ (CategoryTheory.id_apply x).symm))
+    refine (congrArg (fun p => τ.generatorMap g p.1)
+      (triangulationCylinder_inv_faceIso_cyl_atZero_apply τ hτ g.idx ⊤ x)).trans ?_
+    rw [PLCell.fst_cylinderAtZero, τ.generatorMap_apply, Generator.pushforward_map_apply,
+      inv_triangulationCylinderι₀_iso_apply, τ.inv_faceIso_apply_coe,
+      PLCell.PLTriangulation.isoToPLCell_apply]
+    -- The face identification of `zero g.idx` at `⊤` is `Y.faceIso g.idx ⊤`
+    -- (`triangulationCylinder_faceIso_zero`, which holds by `rfl`), but `rw` cannot use it: `x`
+    -- lies in the cell of the face of `cyl g.idx`, so the motive is not type-correct.
+    rfl
 
 /-- The coefficient of the face of the cylinder `cyl i` at the end `0`, on the orientation
 `w × [0, 1]` given by `PLCell.orientationCylinderInterval ⊤`, for `w` the transport of an
