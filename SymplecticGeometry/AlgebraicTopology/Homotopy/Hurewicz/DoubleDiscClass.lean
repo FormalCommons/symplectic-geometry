@@ -187,10 +187,8 @@ private def discInv (z : ℂ) {r : ℝ} (hr : 0 < r) : C(ℂ, OnePoint ℂ) :=
   ⟨fun p ↦ if dist p z ≤ r then onePointInversion z hr.ne' p else (p : OnePoint ℂ),
     continuous_if_le (by fun_prop) continuous_const
       ((onePointInversion z hr.ne').continuous.comp continuous_coe).continuousOn
-      continuous_coe.continuousOn fun p hp ↦ by
-        have hs : p ∈ sphere z r := mem_sphere.2 hp
-        rw [onePointInversion_coe_of_ne z hr.ne' (ne_of_mem_sphere hs hr.ne'),
-          inversion_of_mem_sphere hs]⟩
+      continuous_coe.continuousOn fun p hp ↦
+        onePointInversion_coe_of_mem_sphere z hr.ne' (mem_sphere.2 hp)⟩
 
 private theorem discInv_apply (z : ℂ) {r : ℝ} (hr : 0 < r) (p : ℂ) :
     discInv z hr p = if dist p z ≤ r then onePointInversion z hr.ne' p else (p : OnePoint ℂ) :=
@@ -201,11 +199,8 @@ private theorem discInv_ne_center (z : ℂ) {r : ℝ} (hr : 0 < r) (p : ℂ) :
     discInv z hr p ≠ z := by
   rw [discInv_apply]
   split_ifs with hp
-  · by_cases hpz : p = z
-    · rw [hpz, onePointInversion_coe_self]
-      exact infty_ne_coe z
-    · rw [onePointInversion_coe_of_ne z hr.ne' hpz, Ne, coe_eq_coe, inversion_eq_center hr.ne']
-      exact hpz
+  · rw [Ne, onePointInversion_eq_coe_self_iff]
+    exact coe_ne_infty p
   · rw [Ne, coe_eq_coe]
     rintro rfl
     exact hp (by rw [dist_self]; exact hr.le)

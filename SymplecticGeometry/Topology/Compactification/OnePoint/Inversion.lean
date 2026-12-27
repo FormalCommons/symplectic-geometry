@@ -22,7 +22,7 @@ For `z : ℂ` and a real `r ≠ 0`, the inversion `EuclideanGeometry.inversion z
 ## Main results
 
 * `SymplecticGeometry.onePointInversion_coe_of_ne`: off `z` it is the inversion of `ℂ` in the
-  circle.
+  circle, and it fixes that circle (`SymplecticGeometry.onePointInversion_coe_of_mem_sphere`).
 * `SymplecticGeometry.onePointInversion_coe_self`, `SymplecticGeometry.onePointInversion_infty`:
   it exchanges `z` and `∞`.
 * `SymplecticGeometry.onePointInversion_onePointInversion`: it is an involution.
@@ -74,6 +74,11 @@ theorem onePointInversion_coe_of_ne {p : ℂ} (hp : p ≠ z) :
   simp only [map_mul, Complex.ofReal_inv, map_inv₀, Complex.conj_ofReal]
   field_simp
 
+/-- The inversion of the Riemann sphere fixes each point of its circle. -/
+theorem onePointInversion_coe_of_mem_sphere {p : ℂ} (hp : p ∈ Metric.sphere z r) :
+    onePointInversion z hr p = p := by
+  rw [onePointInversion_coe_of_ne z hr (Metric.ne_of_mem_sphere hp hr), inversion_of_mem_sphere hp]
+
 /-- The inversion of the Riemann sphere in a circle is an involution. -/
 @[simp]
 theorem onePointInversion_onePointInversion (x : OnePoint ℂ) :
@@ -84,6 +89,11 @@ theorem onePointInversion_onePointInversion (x : OnePoint ℂ) :
 theorem onePointInversion_symm : (onePointInversion z hr).symm = onePointInversion z hr := by
   ext x
   rw [Homeomorph.symm_apply_eq, onePointInversion_onePointInversion]
+
+/-- The inversion of the Riemann sphere takes the value `z` only at `∞`. -/
+theorem onePointInversion_eq_coe_self_iff {x : OnePoint ℂ} :
+    onePointInversion z hr x = z ↔ x = ∞ := by
+  rw [← onePointInversion_infty z hr, (onePointInversion z hr).injective.eq_iff]
 
 end SymplecticGeometry
 
