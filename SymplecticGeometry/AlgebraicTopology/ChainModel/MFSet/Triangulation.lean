@@ -419,21 +419,9 @@ def subdivision : Y.Triangulation where
   vertexEquiv i s := ((τ.cell i).subdivisionFaceVertexEquiv s).trans
     (PLCell.Iso.subdivisionVertexEquiv (τ.faceIso i s) (τ.vertexEquiv i s)
       (τ.realizes_faceIso i s))
-  realizes_faceIso i s := OrderedTriangulation.realizes_iff.mpr fun
-      (x : (τ.cell i).subdivision.face s) => by
-    -- The goal, stated on the cells triangulated by `subdivisionPLTriangulation`, restated on
-    -- the subdivided cells `PLCell.subdivision`, which they are by definition, so that the lemmas
-    -- about subdivisions rewrite it.
-    change ((τ.cell (Y.faceIdx i s)).subdivision.triangulation.e.symm
-        (triangulatedFaceIso s (τ.subdivisionPLTriangulation i)
-          (τ.subdivisionPLTriangulation (Y.faceIdx i s)) x)).val =
-      Finsupp.mapDomain (((τ.cell i).subdivisionFaceVertexEquiv s).trans
-          (PLCell.Iso.subdivisionVertexEquiv (τ.faceIso i s) (τ.vertexEquiv i s)
-            (τ.realizes_faceIso i s)))
-        (((τ.cell i).subdivision.face s).triangulation.e.symm x).val
-    rw [triangulatedFaceIso_subdivisionPLTriangulation_apply,
-      PLCell.Iso.e_symm_subdivision_apply_val, PLCell.e_symm_subdivisionFaceIso_apply_val,
-      ← Finsupp.mapDomain_comp, Equiv.coe_trans]
+  realizes_faceIso i s :=
+    (funext (τ.triangulatedFaceIso_subdivisionPLTriangulation_apply i s)).symm ▸
+      (PLCell.Iso.realizes_subdivision _ _ _).comp PLCell.realizes_subdivisionFaceIso
 
 @[simp]
 theorem subdivision_plTriangulation (i : Y.ι) :
@@ -805,10 +793,8 @@ by `PLCell.simplexFaceVertexIso V` (`PLCell.realizes_simplexFaceIso`). -/
 noncomputable def simplicialTriangulation : simplicial.{u}.Triangulation where
   plTriangulation _ := PLCell.PLTriangulation.refl _
   vertexEquiv _ V := (PLCell.simplexFaceVertexIso V).toEquiv
-  realizes_faceIso _ V := OrderedTriangulation.realizes_iff.mpr fun x =>
-    (congrArg (fun y => ((PLCell.simplex.{u} (V.val.card - 1)).triangulation.e.symm y).val)
-      (triangulatedFaceIso_apply V _ _ x)).trans
-      (OrderedTriangulation.realizes_iff.mp (PLCell.realizes_simplexFaceIso V) x)
+  realizes_faceIso _ V := (funext (triangulatedFaceIso_apply V _ _)).symm ▸
+    PLCell.realizes_simplexFaceIso V
 
 /-- The standard triangulation of the standard simplicial MF-set triangulates each standard
 simplex by its own triangulation. -/
@@ -882,12 +868,14 @@ theorem IsSaturated.exists_triangulation (hY : Y.IsSaturated) (f : simplicial.{u
   -- `τ.cell` and `τ.cellIso` are read through `τ.plTriangulation`, which `hmap` rewrites.
   unfold Triangulation.cell Triangulation.cellIso
   rw [hmap]
-  refine .of_realizes (Equiv.refl _) <| OrderedTriangulation.realizes_iff.mpr fun x => ?_
-  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-    PLCell.PLTriangulation.isoToPLCell_apply, PLCell.PLTriangulation.e_symm_map_apply_val]
-  refine Eq.trans ?_ Finsupp.mapDomain_id.symm
-  exact congrArg (fun y => ((PLCell.simplex n).subdivision.triangulation.e.symm y).val)
-    (PLCell.inv_subdivisionIso_apply (PLCell.simplex n) x)
+  -- `inv subdivisionIso` and `isoToPLCell` are the identity on points, so the map is
+  -- `f.iso ⟨n⟩`, which the transport along it realizes.
+  have h : ⇑(inv (PLCell.simplex n).subdivisionIso ≫ f.iso ⟨n⟩ ≫
+      ((simplicialTriangulation.subdivision.plTriangulation ⟨n⟩).map (f.iso ⟨n⟩)).isoToPLCell) =
+      ⇑(f.iso ⟨n⟩) := funext fun x => by
+    simp [PLCell.PLTriangulation.isoToPLCell_apply]
+  rw [h]
+  exact (simplicialTriangulation.subdivision.plTriangulation ⟨n⟩).isVertexRealized_map _
 
 end MFSet
 

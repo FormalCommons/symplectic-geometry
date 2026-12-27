@@ -767,14 +767,22 @@ theorem subdivisionFaceIso_idxIso :
 
 variable {X s}
 
-/-- The isomorphism `subdivisionFaceIso X s` is realized by the equivalence of vertices
-`subdivisionFaceVertexEquiv s`: it pushes barycentric coordinates forward along it. -/
+/-- The isomorphism `subdivisionFaceIso X s` pushes barycentric coordinates forward along the
+equivalence of vertices `subdivisionFaceVertexEquiv s`. This is the pointwise form of
+`SymplecticGeometry.PLCell.realizes_subdivisionFaceIso`. -/
 theorem e_symm_subdivisionFaceIso_apply_val (x : X.subdivision.face s) :
     ((X.face s).subdivision.triangulation.e.symm (X.subdivisionFaceIso s x)).val =
       Finsupp.mapDomain (X.subdivisionFaceVertexEquiv s)
         ((X.subdivision.face s).triangulation.e.symm x).val :=
   Iso.e_symm_ofVertexEquiv_apply_val (X := X.subdivision.face s) (Y := (X.face s).subdivision)
     _ _ _ x
+
+/-- **The isomorphism from the face of the subdivision to the subdivision of the face is realized
+by the equivalence of their vertices** `subdivisionFaceVertexEquiv s`. -/
+theorem realizes_subdivisionFaceIso :
+    (X.subdivision.face s).triangulation.Realizes (X.face s).subdivision.triangulation
+      (X.subdivisionFaceVertexEquiv s) (X.subdivisionFaceIso s) :=
+  OrderedTriangulation.realizes_iff.mpr e_symm_subdivisionFaceIso_apply_val
 
 /-- **The isomorphism from the face of the subdivision to the subdivision of the face is the
 identity on points.** Its coordinates in the subdivision of the face are those of the point in the

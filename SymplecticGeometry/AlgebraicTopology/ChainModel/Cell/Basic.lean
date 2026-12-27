@@ -870,8 +870,10 @@ end FaceIso
 
 open AbstractSimplicialComplex in
 /-- The **model circle**: `AddCircle 1`, triangulated by the boundary of the standard
-`2`-simplex (`OrderedTriangulation.addCircle`), with a single stratum of dimension `1`. -/
-@[expose]
+`2`-simplex (`OrderedTriangulation.addCircle`), with a single stratum of dimension `1`. It is
+`implicit_reducible`, so that its points unify with those of `AddCircle 1` when implicit arguments
+are unified, as when they are added to points of `AddCircle 1`. -/
+@[expose, implicit_reducible]
 def circle : PLCell.{0} where
   carrier := AddCircle (1 : ℝ)
   triangulation := OrderedTriangulation.addCircle
