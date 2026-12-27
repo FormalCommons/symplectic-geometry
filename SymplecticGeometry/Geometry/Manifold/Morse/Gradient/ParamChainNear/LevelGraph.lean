@@ -57,7 +57,7 @@ the chart point of `z_l` is bounded below by `c > 0` on the tangent cone of the 
 box parameters near `0` and other parameters near `w₀`, the joint record `(φ_l (R_l q))_l` then
 determines `q`. Take the level on which `‖R_l q - R_l q'‖` is largest: the slope bound, with a `δ`
 small for all the `φ_l`, puts that difference within `δ‖R_l q - R_l q'‖` of the tangent cone, so
-`HasStrictFDerivAt.exists_eq_of_infDist_tangentConeAt_extChartAt_le` makes it vanish when the
+`HasStrictFDerivAt.exists_eq_of_infDist_mtangentConeAt_le` makes it vanish when the
 values of `φ_l` agree. Then the records agree on every level, and
 `BoxChainData.IsGluingTower.exists_forall_eq_of_chainLevelPoints_eq` gives `q = q'`.
 
@@ -340,7 +340,8 @@ end IsGluingTower
 finitely many differences `v j`, `j < n`, `vₛ` (when `ps`) and `vₑ` (when `pe`). If every bound
 `c` on all of them puts each within `δ * c` of its set, and on each level a difference within `δ`
 times its norm of its set gives a statement `Q` which makes the difference vanish, then `Q` holds
-on every level. -/
+on every level. This is `Finset.forall_of_forall_infDist_le_mul` for the levels indexed by
+`ℕ ⊕ Bool`. -/
 private theorem forall_of_forall_infDist_le_mul {n : ℕ} {E : Type*} [NormedAddCommGroup E]
     {v : ℕ → E} {vₛ vₑ : E} {C : ℕ → Set E} {Cₛ Cₑ : Set E} {ps pe : Prop} {Q : ℕ → Prop}
     {Qₛ Qₑ : Prop} {δ : ℝ}
@@ -352,45 +353,32 @@ private theorem forall_of_forall_infDist_le_mul {n : ℕ} {E : Type*} [NormedAdd
     (hQₑ : pe → infDist vₑ Cₑ ≤ δ * ‖vₑ‖ → Qₑ) (hQvₑ : pe → Qₑ → vₑ = 0) :
     (∀ j < n, Q j) ∧ (ps → Qₛ) ∧ (pe → Qₑ) := by
   classical
-  obtain ⟨Ab, hAb⟩ : ∃ Ab : ℝ, Ab = ((Finset.range n).sup fun j ↦ ‖v j‖₊ : NNReal) := ⟨_, rfl⟩
-  obtain ⟨c₀, hc₀⟩ : ∃ c₀ : ℝ,
-      c₀ = max Ab (max (if ps then ‖vₛ‖ else 0) (if pe then ‖vₑ‖ else 0)) := ⟨_, rfl⟩
-  have hA : ∀ j < n, ‖v j‖ ≤ Ab := fun j hj ↦ hAb ▸
-    NNReal.coe_le_coe.2 (Finset.le_sup (f := fun j ↦ ‖v j‖₊) (Finset.mem_range.2 hj))
-  have hcb : ∀ j < n, ‖v j‖ ≤ c₀ := fun j hj ↦ hc₀ ▸ (hA j hj).trans (le_max_left _ _)
-  have hcₛ : ps → ‖vₛ‖ ≤ c₀ := fun h ↦ hc₀ ▸ (ite_eq_left h).symm.le.trans
-    ((le_max_left _ _).trans (le_max_right _ _))
-  have hcₑ : pe → ‖vₑ‖ ≤ c₀ := fun h ↦ hc₀ ▸ (ite_eq_left h).symm.le.trans
-    ((le_max_right _ _).trans (le_max_right _ _))
-  obtain ⟨hsb, hss, hse⟩ := hslope c₀ hcb hcₛ hcₑ
-  -- On a level where the difference is `c₀`, the statement holds.
-  have key : ∀ {Cu : Set E} {u : E} {R : Prop}, infDist u Cu ≤ δ * c₀ →
-      (infDist u Cu ≤ δ * ‖u‖ → R) → ‖u‖ = c₀ → R := fun hd hR hu ↦ hR (hu ▸ hd)
-  have hc₀0 : c₀ = 0 := by
-    rcases max_choice Ab (max (if ps then ‖vₛ‖ else 0) (if pe then ‖vₑ‖ else 0)) with h | h <;>
-      rw [← hc₀] at h
-    · rcases (Finset.range n).eq_empty_or_nonempty with hn | hn
-      · simp [h, hAb, hn]
-      obtain ⟨j, hj, hjA⟩ := Finset.exists_mem_eq_sup _ hn fun j ↦ ‖v j‖₊
-      have hj' := Finset.mem_range.1 hj
-      have hjc : ‖v j‖ = c₀ := by rw [h, hAb, hjA, coe_nnNorm]
-      rw [← hjc, hQv j hj' (key (hsb j hj') (hQ j hj') hjc), norm_zero]
-    · rcases max_choice (if ps then ‖vₛ‖ else 0) (if pe then ‖vₑ‖ else 0) with h' | h' <;>
-        rw [h'] at h
-      · by_cases hp : ps
-        · rw [ite_eq_left hp] at h
-          rw [h, hQvₛ hp (key (hss hp) (hQₛ hp) h.symm), norm_zero]
-        · rwa [ite_eq_right hp] at h
-      · by_cases hp : pe
-        · rw [ite_eq_left hp] at h
-          rw [h, hQvₑ hp (key (hse hp) (hQₑ hp) h.symm), norm_zero]
-        · rwa [ite_eq_right hp] at h
-  -- So every difference is `0 = c₀`.
-  have hz : ∀ {u : E}, ‖u‖ ≤ c₀ → ‖u‖ = c₀ := fun hu ↦
-    le_antisymm hu (hc₀0 ▸ norm_nonneg _)
-  exact ⟨fun j hj ↦ key (hsb j hj) (hQ j hj) (hz (hcb j hj)),
-    fun hp ↦ key (hss hp) (hQₛ hp) (hz (hcₛ hp)),
-    fun hp ↦ key (hse hp) (hQₑ hp) (hz (hcₑ hp))⟩
+  -- Index the levels by `ℕ ⊕ Bool`: `inl j` for the breaks, `inr false` before box `0` and
+  -- `inr true` after box `n`, and take the largest difference over them.
+  have h := Finset.forall_of_forall_infDist_le_mul
+    (s := (Finset.range n).disjSum (Finset.univ.filter fun b : Bool ↦ cond b pe ps))
+    (v := Sum.elim v fun b ↦ cond b vₑ vₛ) (C := Sum.elim C fun b ↦ cond b Cₑ Cₛ)
+    (Q := Sum.elim Q fun b ↦ cond b Qₑ Qₛ) (δ := δ)
+    (fun c hc ↦ by
+      simp only [Sum.forall, Finset.inl_mem_disjSum, Finset.inr_mem_disjSum, Finset.mem_range,
+        Finset.mem_filter, Finset.mem_univ, true_and, Bool.forall_bool, Bool.cond_false,
+        Bool.cond_true, Sum.elim_inl, Sum.elim_inr] at hc ⊢
+      obtain ⟨hb, hs, he⟩ := hslope c hc.1 hc.2.1 hc.2.2
+      exact ⟨hb, hs, he⟩)
+    (by
+      simp only [Sum.forall, Finset.inl_mem_disjSum, Finset.inr_mem_disjSum, Finset.mem_range,
+        Finset.mem_filter, Finset.mem_univ, true_and, Bool.forall_bool, Bool.cond_false,
+        Bool.cond_true, Sum.elim_inl, Sum.elim_inr]
+      exact ⟨hQ, hQₛ, hQₑ⟩)
+    (by
+      simp only [Sum.forall, Finset.inl_mem_disjSum, Finset.inr_mem_disjSum, Finset.mem_range,
+        Finset.mem_filter, Finset.mem_univ, true_and, Bool.forall_bool, Bool.cond_false,
+        Bool.cond_true, Sum.elim_inl, Sum.elim_inr]
+      exact ⟨hQv, hQvₛ, hQvₑ⟩)
+  simp only [Sum.forall, Finset.inl_mem_disjSum, Finset.inr_mem_disjSum, Finset.mem_range,
+    Finset.mem_filter, Finset.mem_univ, true_and, Bool.forall_bool, Bool.cond_false,
+    Bool.cond_true, Sum.elim_inl, Sum.elim_inr] at h
+  exact h
 
 /-- A step of `BoxChainData.IsBrokenEndChainsChart.exists_injOn_levelCoords`: the points of the
 broken chain on the levels lie on the strata of these levels. At a break `j < n`, the exit point
@@ -611,11 +599,15 @@ theorem IsBrokenEndChainsChart.exists_injOn_levelCoords
       (hfirst' hbs).2.2.2.2.2⟩)
     (fun hbe ↦ ⟨(hlast hbe).2.2.2.2.1, (hlast hbe).2.2.2.2.2.1, (hlast' hbe).2.2.2.1,
       (hlast' hbe).2.2.2.2⟩)
+  -- For the model `𝓘(ℝ, E)`, the tangent cone of Tau Ceti is that of the chart image.
+  have hcone : ∀ (s : Set M) (z : M), TauCeti.mtangentConeAt 𝓘(ℝ, E) s z =
+      tangentConeAt ℝ ((extChartAt 𝓘(ℝ, E) z).symm ⁻¹' s) (extChartAt 𝓘(ℝ, E) z z) :=
+    fun s z ↦ by simp [TauCeti.mtangentConeAt_def]
   -- On each level, `δ > 0` and a neighbourhood of `q₀` on which `φ` separates the points on the
   -- level whose chart images differ by `δ`-close to the tangent cone of the stratum.
   choose! δb hδb Vb hVb hsepb using fun j (hj : j < n) ↦
-    (hφ j hj).exists_eq_of_infDist_tangentConeAt_extChartAt_le (ht.tendsto_chainLevelPoints_of_exit
-      hΦ hcrit he hec (hlv j hj) (hi j hj) (hq₀ j hj)) (hmb j hj) (hφc j hj) hc₀
+    (hφ j hj).exists_eq_of_infDist_mtangentConeAt_le (ht.tendsto_chainLevelPoints_of_exit hΦ hcrit
+      he hec (hlv j hj) (hi j hj) (hq₀ j hj)) (hmb j hj) (hcone _ _ ▸ hφc j hj) hc₀
   -- At an end level that does not exist, any `δ` and neighbourhood do.
   have hopt : ∀ {p : Prop} {Q : ℝ → Set _ → Prop}, (p → ∃ δ > 0, ∃ V ∈ 𝓝 q₀, Q δ V) →
       ∃ δ > 0, ∃ V ∈ 𝓝 q₀, p → Q δ V := fun {p} _ h ↦ by
@@ -623,13 +615,14 @@ theorem IsBrokenEndChainsChart.exists_injOn_levelCoords
     · obtain ⟨δ, hδ, V, hV, hQ⟩ := h hp; exact ⟨δ, hδ, V, hV, fun _ ↦ hQ⟩
     · exact ⟨1, one_pos, univ, univ_mem, fun h ↦ absurd h hp⟩
   obtain ⟨δₛ, hδₛ, Vₛ, hVₛ, hsepₛ⟩ := hopt fun hbs ↦
-    (hφₛ hbs).1.exists_eq_of_infDist_tangentConeAt_extChartAt_le
+    (hφₛ hbs).1.exists_eq_of_infDist_mtangentConeAt_le
       (ht.tendsto_chainLevelPoints_of_entrance hΦ hcrit he hec (hfirst hbs).1
-        (hfirst hbs).2.2.2.2.1 (hfirst hbs).2.2.2.2.2.1) (hms' hbs) (hφₛ hbs).2 hc₀
+        (hfirst hbs).2.2.2.2.1 (hfirst hbs).2.2.2.2.2.1) (hms' hbs) (hcone _ _ ▸ (hφₛ hbs).2) hc₀
   obtain ⟨δₑ, hδₑ, Vₑ, hVₑ, hsepₑ⟩ := hopt fun hbe ↦
-    (hφₑ hbe).1.exists_eq_of_infDist_tangentConeAt_extChartAt_le
+    (hφₑ hbe).1.exists_eq_of_infDist_mtangentConeAt_le
       (ht.tendsto_chainLevelPoints_of_exit hΦ hcrit he hec (hlast hbe).1
-        (hlast hbe).2.2.2.2.1 (hlast hbe).2.2.2.2.2.1) (hme hbe) (hφₑ hbe).2 hc₀
+        (hlast hbe).2.2.2.2.1 (hlast hbe).2.2.2.2.2.1) (hme hbe) (hcone _ _ ▸ (hφₑ hbe).2) hc₀
+  simp only [hcone] at hsepb hsepₛ hsepₑ
   -- One `δ` for all levels.
   obtain ⟨δ, hδb', hδ⟩ : ∃ δ, ((∀ j < n, δ ≤ δb j) ∧ δ ≤ min δₛ δₑ) ∧ 0 < δ :=
     ((((eventually_all_finite (finite_lt_nat n)).2 fun j hj ↦ eventually_of_mem
