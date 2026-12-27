@@ -432,6 +432,7 @@ theorem IsVertexRealized.inv {s : OrderedTriangulation X} {t : OrderedTriangulat
 
 /-- The inverse of `f` is realized from `t` to `s` by an equivalence of vertices exactly when `f`
 is realized from `s` to `t`. -/
+@[simp]
 theorem isVertexRealized_inv_iff {s : OrderedTriangulation X} {t : OrderedTriangulation Y}
     {f : X ⟶ Y} : IsVertexRealized t s (inv f) ↔ IsVertexRealized s t f :=
   ⟨fun h => by simpa using h.inv, IsVertexRealized.inv⟩
