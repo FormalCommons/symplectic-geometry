@@ -159,7 +159,7 @@ theorem _root_.TauCeti.IsRegularValue.of_eqOn_nhdsSet_of_lt {E : Type*} [NormedA
     (hU : U ∈ 𝓝ˢ (f ⁻¹' Set.Iic a)) (hgf : Set.EqOn g f U)
     (hg : ∀ x, a < f x → a < g x) : IsRegularValue I 𝓘(ℝ) g v := by
   refine hv.of_eqOn_compl isOpen_interior.isClosed_compl
-    (fun x hx ↦ hgf (interior_subset (not_not.1 hx))) ?_
+    (fun x hx ↦ hgf (interior_subset (Set.notMem_compl_iff.1 hx))) ?_
   rintro ⟨x, hx, rfl⟩
   exact (hg x (lt_of_not_ge fun h ↦ hx (subset_interior_iff_mem_nhdsSet.2 hU h))).not_ge hva
 
