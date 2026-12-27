@@ -14,7 +14,7 @@ public import TauCeti.Geometry.Symplectic.ConleyZehnder.Parity
 Let `(V, ω)` be a finite-dimensional symplectic vector space and `S` a loop of operators of `V`
 whose propagator `dysonSeriesLeft S` is nondegenerate at time one
 (`IsNondegenerateDysonSeriesLeft S 1`). A path of linear symplectic maps that agrees on `[0, 1]`
-with the propagator starts at the identity and ends at a map without eigenvalue one, so Tau Ceti's
+with the propagator is `1` at time zero, and its value at time one has no eigenvalue one, so
 `TauCeti.SymplecticForm.exists_int_conleyZehnderIndex_eq_of_one` says that its Conley–Zehnder
 index is an integer (`IsNondegenerateDysonSeriesLeft.exists_int_conleyZehnderIndex_eq`).
 -/
