@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Analysis.Sobolev.Circle.LinearODE.DeterminantLine
+public import SymplecticGeometry.Analysis.ODE.ReturnMap
 public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Embedding
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Window
@@ -58,8 +58,8 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDim
 theorem exists_norm_le_mul_exp_atTop {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ ν : ℝ} (hμ : 0 ≤ μ)
     (hμν : μ ≤ ν)
-    (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ S t - δ • I • ContinuousLinearMap.id ℝ F) 1) : F →ₗ[ℝ] F)) ≠ 0)
+    (hdet : ∀ δ ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ S t - δ • I • ContinuousLinearMap.id ℝ F) 1)
     {a : ℝ × ℝ → F × F × F →L[ℝ] F} (hper : ∀ s t, a (s, t + 1) = a (s, t))
     (ha : ∀ z b c, a z (0, b, c) = b + I • c)
     (hlim : TendstoUniformlyOn (fun s t ↦ a (s, t))
@@ -85,8 +85,8 @@ theorem exists_norm_le_mul_exp_atTop {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
 theorem exists_norm_le_mul_exp_atBot {S : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     (hS : ∀ t v w, (inner ℂ (S t v) w).im + (inner ℂ v (S t w)).im = 0) {μ ν : ℝ} (hμ : 0 ≤ μ)
     (hμν : μ ≤ ν)
-    (hdet : ∀ δ ∈ Icc 0 μ, LinearMap.det (1 - (↑(dysonSeriesLeft
-      (fun t : ℝ ↦ S t + δ • I • ContinuousLinearMap.id ℝ F) 1) : F →ₗ[ℝ] F)) ≠ 0)
+    (hdet : ∀ δ ∈ Icc 0 μ, IsNondegenerateDysonSeriesLeft
+      (fun t : ℝ ↦ S t + δ • I • ContinuousLinearMap.id ℝ F) 1)
     {a : ℝ × ℝ → F × F × F →L[ℝ] F} (hper : ∀ s t, a (s, t + 1) = a (s, t))
     (ha : ∀ z b c, a z (0, b, c) = b + I • c)
     (hlim : TendstoUniformlyOn (fun s t ↦ a (s, t))
