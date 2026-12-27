@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut.B
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SpherePinch
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.SphereCut.Level
 import SymplecticGeometry.Combinatorics.ParentForest
-import TauCeti.Topology.MetricSpace.SeparatedBalls
+import SymplecticGeometry.Topology.MetricSpace.Ball
 
 /-!
 # The disc piece of a sphere close to a tree of spheres
@@ -43,9 +43,10 @@ disc pieces of the children at their own annuli, and a sum over the descendants 
 child by child (`SymplecticGeometry.sum_isAncestor_eq_add_sum_sum`). Every index descends from
 the root, the only index without a parent
 (`SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq`). The radius
-`ρ₀` is the least of the radii that the step gives at the levels and of a `δ > 0` below half the
-least distance between distinct points `ζ i` (`TauCeti.exists_pos_closedBall_subset_and_lt_dist`),
-so that the closed discs of the children are disjoint, and `ε` is the least of the levels' `ε`.
+`ρ₀` is the least of the radii that the step gives at the levels and of `δ / 2`, for a `δ > 0`
+below which the closed discs of the children of each index, about distinct points `ζ j`, are
+disjoint (`Set.InjOn.eventually_pairwiseDisjoint_closedBall`), and `ε` is the least of the
+levels' `ε`.
 
 ## Main results
 
@@ -121,10 +122,12 @@ theorem exists_pos_sphericalClass_sphereCutDisc_spherePinch_eq_sum [CompactSpace
     exists_pos_sphericalClass_sphereCutDisc_spherePinch_eq_add_sum h he he' (V i) rfl ζ
       {j | parent j = Option.some i}
   have hne : (Finset.univ : Finset ι).Nonempty := ⟨r, Finset.mem_univ r⟩
-  -- twice the radius is less than the distance between two distinct points `ζ j`
-  obtain ⟨δ, hδ, -, hsep⟩ := TauCeti.exists_pos_closedBall_subset_and_lt_dist
-    (T := Finset.univ.image ζ) (U := fun _ => Set.univ) fun _ _ => Filter.univ_mem
-  refine ⟨min (Finset.univ.inf' hne ρL) δ, lt_min ((Finset.lt_inf'_iff _).2 fun i _ => hρL i) hδ,
+  -- below the radius `δ`, the closed discs of the children of one index are disjoint
+  obtain ⟨δ, hδ, hsep⟩ := Metric.eventually_nhds_iff.1 (Filter.eventually_all.2 fun i =>
+    (show InjOn ζ ({j | parent j = Option.some i} : Finset ι) from fun j hj j' hj' =>
+      hζ i j j' (by simpa using hj) (by simpa using hj')).eventually_pairwiseDisjoint_closedBall)
+  refine ⟨min (Finset.univ.inf' hne ρL) (δ / 2),
+    lt_min ((Finset.lt_inf'_iff _).2 fun i _ => hρL i) (half_pos hδ),
     Finset.univ.inf' hne εL, (Finset.lt_inf'_iff _).2 fun i _ => hεL i,
     fun ρ hρ hρ₀ w p t ht a κ hκ hp htκ h₁ h₂ h₃ h₄ => ?_⟩
   have hρL' : ∀ i, ρ ≤ ρL i := fun i =>
@@ -136,14 +139,8 @@ theorem exists_pos_sphericalClass_sphereCutDisc_spherePinch_eq_sum [CompactSpace
     | some m => rw [htκ m i hi]; exact hκ m
   -- the closed discs of the children of one index are disjoint
   have hd : ∀ i, (({j | parent j = Option.some i} : Finset ι) : Set ι).PairwiseDisjoint
-      fun j => closedBall (ζ j) ((fun _ => ρ) j) := by
-    intro i j hj j' hj' hjj'
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hj hj'
-    have := hsep _ (Finset.mem_image_of_mem ζ (Finset.mem_univ j)) _
-      (Finset.mem_image_of_mem ζ (Finset.mem_univ j')) fun he => hjj' (hζ i j j' hj hj' he)
-    exact closedBall_disjoint_closedBall (by
-      dsimp only
-      linarith [hρ₀.trans (min_le_right _ _)])
+      fun j => closedBall (ζ j) ((fun _ => ρ) j) := fun i =>
+    hsep (by rw [Real.dist_0_eq_abs, abs_of_pos hρ]; linarith [hρ₀.trans (min_le_right _ _)]) i
   -- the step for one level at `i`
   have step : ∀ i, _ := fun i => H i (fun _ => ρ / 2) (fun _ => ρ)
     (fun j _ => ⟨(half_pos hρ).le, half_lt_self hρ, hρL' i⟩) (hd i) w (a i) (hκ i) (p i)
