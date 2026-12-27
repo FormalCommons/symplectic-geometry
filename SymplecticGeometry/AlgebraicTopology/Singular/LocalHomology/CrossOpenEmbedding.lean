@@ -444,7 +444,9 @@ followed by the inclusion of `B'` into the inner pair `((N ∖ K') ∪ B', N ∖
 carried cross product with `b`, followed by the connecting map of the triple
 `(N, (N ∖ K') ∪ B', N ∖ K')`, is `(-1) ^ p` times the carried cross product with `γ` for the data
 restricted to `B` (`ContinuousMap.restrictProdSubtype`), followed by the map
-`Hₙ'(B', B' ∖ K') ⟶ Hₙ'((N ∖ K') ∪ B', N ∖ K')` induced by the inclusion of `B'`. -/
+`Hₙ'(B', B' ∖ K') ⟶ Hₙ'((N ∖ K') ∪ B', N ∖ K')` induced by the inclusion of `B'`. Since the
+restricted data have empty extra pieces, the pairs `(B, B ∖ Q)` and `(B', B' ∖ K')` are written
+with the subspaces `(B ∖ Q) ∪ ∅` and `(B' ∖ K') ∪ ∅`. -/
 @[reassoc]
 theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδOfSubset
     {p q q' n n' : ℕ} (h : p + q = n) (hq : q' + 1 = q) (h' : p + q' = n') {T : C}
@@ -601,7 +603,9 @@ under the connecting map of the triple `(Y, (Y ∖ Q) ∪ B, Y ∖ Q)`. Then the
 of `a ⊗ γ` for the data restricted to `B` (`ContinuousMap.restrictProdSubtype`), followed by the
 map `Hₙ'(B', B' ∖ K') ⟶ Hₙ'((N ∖ K') ∪ B', N ∖ K')` induced by the inclusion of `B'`, is
 `(-1) ^ p` times the image of the carried cross product of `a ⊗ b` under the connecting map of
-the triple `(N, (N ∖ K') ∪ B', N ∖ K')`. -/
+the triple `(N, (N ∖ K') ∪ B', N ∖ K')`. As in
+`singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδOfSubset`, the subspaces
+of the pairs of `B` and `B'` are written `(B ∖ Q) ∪ ∅` and `(B' ∖ K') ∪ ∅`. -/
 theorem
     singularHomologyMap_ofSubsetInnerPairMap_singularHomologyCrossComplUnionOfIsOpenEmbedding_tmul
     {p q q' n n' : ℕ} (h : p + q = n) (hq : q' + 1 = q) (h' : p + q' = n')

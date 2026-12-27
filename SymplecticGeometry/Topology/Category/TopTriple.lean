@@ -116,6 +116,9 @@ lemma ofSubsetInnerPairMap_comp_ofSubsetPreimageValIso_inv (g : Y ⟶ X) (hA : �
     ext y
     apply Subtype.ext
     rw [TopPair.Hom.fst_comp, TopCat.comp_app, TopPair.ofSubsetPreimageValIso_inv_fst_apply]
+    -- Term-mode steps, not `rw`: the proofs that the maps take values in `A` and in the
+    -- subspaces are typed only up to unfolding the maps, so the evaluation lemmas do not match by
+    -- `rw`. The last step is `Set.val_codRestrict_apply`, through `TopCat.ofHom`.
     refine (ofSubsetInnerPairMap_fst_apply h g hA hB y).trans ?_
     exact (congrArg Subtype.val (TopPair.ofSubsetMap_fst_apply
       (TopCat.ofHom ⟨Set.codRestrict g A hA, g.hom.continuous.codRestrict hA⟩) (fun _ hy ↦ hB hy)
