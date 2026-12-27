@@ -267,7 +267,8 @@ critical points `c (k + 1)` and `c (k + 2)`:
 * on every small enough box, `Φ (k + 1)` is a flow on the box forward and backward in time
   (`SymplecticGeometry.IsBoxFlow`), and box `k + 1` has, for every slope bound `σ > 0`,
   constants with slope bound `S₁ ≥ σ` such that on every small enough box `Φ (k + 1)` has the
-  box estimates for the slope bound `S₁` and its time-one map the slab estimates.
+  box estimates for the slope bound `S₁` and its time-one map the slab estimates
+  (`SymplecticGeometry.FlowSlabEstimates`).
 
 The last two are the separate clauses of `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`;
 the backward clauses of `IsBoxFlow` are those that `NegGradientBoxChart.exists_isBoxRead` gives,
@@ -285,12 +286,7 @@ structure IsBrokenChainStep (k : ℕ) (ρ ρ' : ℝ) : Prop extends D.IsSuccStep
   isBoxFlow : ∀ᶠ δ in 𝓝[>] 0, IsBoxFlow (D.Φ (k + 1)) δ
   estimates : ∀ σ : ℝ≥0, 0 < σ → ∃ (κ θ ε S₁ : ℝ≥0)
     (L : (D.B (k + 1)).unstable ≃L[ℝ] (D.B (k + 1)).unstable),
-    κ < 1 ∧ 1 < θ ∧ σ ≤ S₁ ∧
-    θ + ε * (1 + S₁) ≤
-      ‖(L.symm : (D.B (k + 1)).unstable →L[ℝ] (D.B (k + 1)).unstable)‖₊⁻¹ ∧
-    κ * S₁ + ε ≤ θ * S₁ ∧
-    ∀ᶠ δ in 𝓝[>] 0, FlowBoxEstimates (D.Φ (k + 1)) δ S₁ ∧
-      SlabBoxEstimates (D.Φ (k + 1) 1) δ κ ε L
+    σ ≤ S₁ ∧ ∀ᶠ δ in 𝓝[>] 0, FlowSlabEstimates (D.Φ (k + 1)) δ S₁ κ θ ε L
 
 /-- The hypotheses of the step at box `k` hold for the data `D` with any other entrance radii and
 transition times, and with any other radii that agree with those of `D` at box `k + 1`. -/
@@ -442,8 +438,8 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
     hread hP hE
   -- The constants of box `k + 1` for a slope bound above `L'`, and then the radius `r'`, small
   -- enough for the box estimates at that slope.
-  obtain ⟨κ, θ, ε, S₁, L, hκ, hθ, hσ, hθS, hS, hev⟩ := hs.estimates (L' + 1) (by positivity)
-  obtain ⟨r', ⟨hbox, hΦs, hΦ₁⟩, hr'⟩ :=
+  obtain ⟨κ, θ, ε, S₁, L, hσ, hev⟩ := hs.estimates (L' + 1) (by positivity)
+  obtain ⟨r', ⟨hbox, hest⟩, hr'⟩ :=
     ((hs.isBoxFlow.and hev).and (Ioc_mem_nhdsGT hs.r_pos)).exists
   have hLS : L' ≤ S₁ := le_self_add.trans hσ
   -- The time `T`, at which the entrance vector lies in the ball of radius `r'` and its chart value
@@ -484,7 +480,7 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
   have hρ₂ : ρ₂ ∈ Ioo 0 r' :=
     ⟨lt_min hδ₂' (half_pos hr'.1), (min_le_right _ _).trans_lt (half_lt_self hr'.1)⟩
   obtain ⟨τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, hs, hO'⟩ :=
-    Hs ρ₂ ⟨hρ₂.1, min_le_min le_rfl (half_le_self hr'.1.le)⟩ hLS hΦs hΦ₁ hκ hθ hθS hS
+    Hs ρ₂ ⟨hρ₂.1, min_le_min le_rfl (half_le_self hr'.1.le)⟩ hLS hest
   refine ⟨ρ₂, δ₁', hδ₁', τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, hρ₂, hr'.1, hr'.2, hbox,
     hread'',
     { hs with
@@ -1202,7 +1198,7 @@ the base set:
   `D.c 1`;
 * `Φ 0` is a flow on the box of radius `D.r 0` forward and backward in time, with box and slab
   estimates for some constants that satisfy the inequalities of
-  `BoxChainData.exists_isParamChart_zero`;
+  `BoxChainData.exists_isParamChart_zero` (`SymplecticGeometry.FlowSlabEstimates`);
 * for `j < n`, `x j` lies in the unstable set of `D.c (j + 1)` and its forward orbit tends to
   `D.c (j + 2)`;
 * `Γ 0` is the base disc `D.baseDisc`.
@@ -1222,9 +1218,7 @@ structure IsBrokenChainSetup (n : ℕ) (ρ ρ' : ℕ → ℝ) (x : ℕ → M) : 
   read_mem_unstableSet_zero : (D.B 0).UnstableFactorInUnstableSet (D.r 0)
   isBoxFlow_zero : IsBoxFlow (D.Φ 0) (D.r 0)
   estimates_zero : ∃ (σ κ θ ε : ℝ≥0) (L : (D.B 0).unstable ≃L[ℝ] (D.B 0).unstable),
-    FlowBoxEstimates (D.Φ 0) (D.r 0) σ ∧ SlabBoxEstimates (D.Φ 0 1) (D.r 0) κ ε L ∧ κ < 1 ∧
-      1 < θ ∧ θ + ε * (1 + σ) ≤ ‖(L.symm : (D.B 0).unstable →L[ℝ] (D.B 0).unstable)‖₊⁻¹ ∧
-      κ * σ + ε ≤ θ * σ
+    FlowSlabEstimates (D.Φ 0) (D.r 0) σ κ θ ε L
   x_mem_unstableSet : ∀ j < n, x j ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (j + 1))
   tendsto_x : ∀ j < n, Tendsto (fun t ↦ negGradientFlow g hf t (x j)) atTop (𝓝 (D.c (j + 1 + 1)))
   Γ_zero : Γ 0 = D.baseDisc
@@ -1348,7 +1342,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
   | zero =>
     have hread := hD.mapsTo_target_zero
     have hΦ₀ := hD.isBoxFlow_zero
-    obtain ⟨σ, κ, θ, ε, L, hΦs, hΦ₁, hκ, hθ, hθσ, hσ⟩ := hD.estimates_zero
+    obtain ⟨σ, κ, θ, ε, L, hκ, hθ, hθσ, hσ, hΦs, hΦ₁⟩ := hD.estimates_zero
     obtain ⟨T, hT, P, h, hP, hE, hbr, hcov⟩ := D.exists_isParamChart_zero hD.readsFlow hread
       hΦ₀.isBoxSemiflow hΦ₀.continuousOn_Icc_zero_one hΦs hΦ₁ hκ hθ hθσ hσ hρ₀ hρ₀r
       hD.read_mem_stableSet_zero hD.read_mem_unstableSet_zero hSc hS0 hSr hD.Γ_zero
