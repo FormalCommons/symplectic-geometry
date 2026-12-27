@@ -9,11 +9,11 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 public import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import Mathlib.Topology.MetricSpace.ProperSpace.Lemmas
+import SymplecticGeometry.Topology.Homeomorph.Prod
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 import SymplecticGeometry.Topology.Algebra.Module.HalfSpace
 import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
-import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
 # Half-ball neighbourhoods of boundary points
@@ -41,9 +41,10 @@ set `M° ∪ int N` of `ModelWithCorners.interiorUnionInteriorOpens`.
   `s < r` and `ε > 0`.
 * `OpenPartialHomeomorph.halfBallKerChart`: if the points of a set `N` in a half-ball are those
   that `φ` sends to the hyperplane `f = 0`, then `φ` restricts to a chart of `N` to `ker f` on
-  that half-ball, built by Tau Ceti's `OpenPartialHomeomorph.subtypeCoord` with the projection
-  `ContinuousLinearMap.projKerAlong`. In this chart the trace on `N` of a closed half-ball is a
-  closed ball (`OpenPartialHomeomorph.halfBallKerChart_symm_image_closedBall`).
+  that half-ball: the chart `OpenPartialHomeomorph.kerChart` of `φ` restricted to the
+  half-ball and read in `Unit × {x | 0 ≤ f x}`, followed by `Homeomorph.uniqueProd`. In this
+  chart the trace on `N` of a closed half-ball is a closed ball
+  (`OpenPartialHomeomorph.halfBallKerChart_symm_image_closedBall`).
 * `SymplecticGeometry.exists_halfBall_subset_interiorUnionInteriorOpens`: in an
   `(n + 1)`-manifold with boundary `M : Type w`, every neighbourhood of a point `p` of
   `M° ∪ int N` that is not interior to `M` contains a half-ball about `p` inside `M° ∪ int N`,
@@ -59,12 +60,6 @@ set `M° ∪ int N` of `ModelWithCorners.interiorUnionInteriorOpens`.
   `OpenPartialHomeomorph.mem_boundary_iff_apply_eq_zero`: such a chart reads the boundary points
   in its source as those on the hyperplane.
 
-The chart `halfBallKerChart` follows Tau Ceti's
-`OpenPartialHomeomorph.hyperplaneChart`, which restricts a chart to `EuclideanHalfSpace (n + 1) × F`
-to the set it reads as the hyperplane by `OpenPartialHomeomorph.subtypeCoord`. Here the chart takes
-values in the half-space of a functional, it is first restricted to a half-ball, and the hyperplane
-is `ker f`.
-
 ## References
 
 These are standard facts on manifolds with boundary.
@@ -75,8 +70,7 @@ These are standard facts on manifolds with boundary.
 public section
 
 open Set Metric Topology
-open ContinuousLinearMap (kerToHalfSpace coe_kerToHalfSpace continuous_kerToHalfSpace
-  kerToHalfSpace_projKerAlong leftInverse_projKerAlong_kerToHalfSpace)
+open ContinuousLinearMap (kerToHalfSpace coe_kerToHalfSpace kerToHalfSpace_projKerAlong)
 
 /-! ### Half-balls of a chart to a half-space -/
 
@@ -163,52 +157,41 @@ theorem exists_subset_symm_image_closedBall_inter_halfSpace [ProperSpace E] (hr 
   obtain ⟨x, hx, rfl⟩ := hLs hy
   rwa [φ.right_inv (hc (closedBall_subset_ball hsr hx))]
 
-/-- `φ` restricted to the half-ball `φ.source ∩ φ ⁻¹' ball c r`. -/
-private theorem trans_ofSet_ball_source :
-    (φ.trans (ofSet (ball c r) isOpen_ball)).source = φ.source ∩ φ ⁻¹' ball c r := by
-  simp
+/-- `φ` restricted to the half-ball `φ.source ∩ φ ⁻¹' ball c r`, read in `Unit × H`, so that
+`OpenPartialHomeomorph.kerChart` applies to it. -/
+private noncomputable def halfBallUnitProd (c : {x : E | 0 ≤ f x}) (r : ℝ) :
+    OpenPartialHomeomorph M (Unit × {x : E | 0 ≤ f x}) :=
+  (φ.trans (ofSet (ball c r) isOpen_ball)).transHomeomorph (Homeomorph.uniqueProd Unit _).symm
 
-private theorem trans_ofSet_ball_target (hcφ : ball c r ⊆ φ.target) :
-    (φ.trans (ofSet (ball c r) isOpen_ball)).target = ball c r := by
-  simp only [trans_target, ofSet_target, ofSet_symm]
-  exact inter_eq_left.2 hcφ
+private theorem halfBallUnitProd_source :
+    (φ.halfBallUnitProd c r).source = φ.source ∩ φ ⁻¹' ball c r := by
+  simp [halfBallUnitProd]
 
-variable {φ} in
-private theorem symm_kerToHalfSpace_mem (hcφ : ball c r ⊆ φ.target) {N : Set M}
-    (hN : ∀ y ∈ φ.source ∩ φ ⁻¹' ball c r, y ∈ N ↔ f (φ y) = 0)
-    {z : LinearMap.ker (f : E →ₗ[ℝ] ℝ)}
-    (hz : kerToHalfSpace z ∈ (φ.trans (ofSet (ball c r) isOpen_ball)).target) :
-    (φ.trans (ofSet (ball c r) isOpen_ball)).symm (kerToHalfSpace z) ∈ N := by
-  rw [trans_ofSet_ball_target φ hcφ] at hz
-  have hzt : kerToHalfSpace z ∈ φ.target := hcφ hz
-  refine (hN _ ⟨φ.map_target hzt, by rw [mem_preimage, φ.right_inv hzt]; exact hz⟩).2 ?_
-  rw [φ.right_inv hzt, coe_kerToHalfSpace]
-  exact LinearMap.mem_ker.1 z.property
+private theorem halfBallUnitProd_target :
+    (φ.halfBallUnitProd c r).target = Prod.snd ⁻¹' (ball c r ∩ φ.target) := by
+  ext z
+  simp [halfBallUnitProd]
 
-variable {φ} in
-private theorem kerToHalfSpace_projKerAlong_of_mem {N : Set M}
-    (hN : ∀ y ∈ φ.source ∩ φ ⁻¹' ball c r, y ∈ N ↔ f (φ y) = 0) {v : E} (hv : f v ≠ 0) {y : M}
-    (hy : y ∈ (φ.trans (ofSet (ball c r) isOpen_ball)).source) (hyN : y ∈ N) :
-    kerToHalfSpace (f.projKerAlong v hv (φ.trans (ofSet (ball c r) isOpen_ball) y)) =
-      φ.trans (ofSet (ball c r) isOpen_ball) y := by
-  rw [trans_ofSet_ball_source] at hy
-  exact kerToHalfSpace_projKerAlong hv (by simpa using (hN y hy).1 hyN)
+private theorem halfBallUnitProd_apply (y : M) : (φ.halfBallUnitProd c r y).2 = φ y := by
+  simp [halfBallUnitProd]
+
+private theorem halfBallUnitProd_symm_apply (z : Unit × {x : E | 0 ≤ f x}) :
+    (φ.halfBallUnitProd c r).symm z = φ.symm z.2 := by
+  simp [halfBallUnitProd]
 
 /-- **The boundary trace of a half-ball, as a chart to the hyperplane.** Let
-`φ : M → {x | 0 ≤ f x}` be a chart with `ball c r` in its target, and let `N ⊆ M` be a set whose
-points in the half-ball `φ.source ∩ φ ⁻¹' ball c r` are those that `φ` sends to the hyperplane
-`f = 0`. Then `φ` restricts to a chart of `N` to `ker f`: read a point of `N` in the half-ball
-through `φ`, and project it to `ker f` along a vector `v` with `f v ≠ 0`, which does not move it.
-The point `x` only witnesses that `N` is nonempty. -/
-noncomputable def halfBallKerChart (hcφ : ball c r ⊆ φ.target) {N : Set M}
+`φ : M → {x | 0 ≤ f x}` be a chart, and let `N ⊆ M` be a set whose points in the half-ball
+`φ.source ∩ φ ⁻¹' ball c r` are those that `φ` sends to the hyperplane `f = 0`. Then `φ` restricts
+to a chart of `N` to `ker f`: read a point of `N` in the half-ball through `φ`, and project it to
+`ker f` along a vector `v` with `f v ≠ 0`, which does not move it. It is
+`OpenPartialHomeomorph.kerChart` for `φ` restricted to the half-ball. The point `x` only witnesses
+that `N` is nonempty. -/
+noncomputable def halfBallKerChart {N : Set M}
     (hN : ∀ y ∈ φ.source ∩ φ ⁻¹' ball c r, y ∈ N ↔ f (φ y) = 0) (x : N) (v : E) (hv : f v ≠ 0) :
     OpenPartialHomeomorph N (LinearMap.ker (f : E →ₗ[ℝ] ℝ)) :=
-  (φ.trans (ofSet (ball c r) isOpen_ball)).subtypeCoord N ⟨x⟩ kerToHalfSpace
-    (fun x ↦ f.projKerAlong v hv x) (symm_kerToHalfSpace_mem hcφ hN)
-    (kerToHalfSpace_projKerAlong_of_mem hN hv)
-    (fun z _ ↦ leftInverse_projKerAlong_kerToHalfSpace hv z)
-    continuous_kerToHalfSpace
-    ((f.projKerAlong v hv).continuous.comp continuous_subtypeVal).continuousOn
+  ((φ.halfBallUnitProd c r).kerChart
+    (fun y hy ↦ by rw [halfBallUnitProd_apply]; exact hN y (by rwa [← halfBallUnitProd_source]))
+    x v hv).transHomeomorph (Homeomorph.uniqueProd Unit _)
 
 variable (hcφ : ball c r ⊆ φ.target) {N : Set M}
   (hN : ∀ y ∈ φ.source ∩ φ ⁻¹' ball c r, y ∈ N ↔ f (φ y) = 0) (x : N) {v : E} (hv : f v ≠ 0)
@@ -216,57 +199,60 @@ variable (hcφ : ball c r ⊆ φ.target) {N : Set M}
 /-- The source of `φ.halfBallKerChart` is the trace of the half-ball on `N`. -/
 @[simp]
 theorem halfBallKerChart_source :
-    (φ.halfBallKerChart hcφ hN x v hv).source = Subtype.val ⁻¹' (φ.source ∩ φ ⁻¹' ball c r) := by
-  unfold halfBallKerChart
-  exact (subtypeCoord_source ..).trans (by rw [trans_ofSet_ball_source])
+    (φ.halfBallKerChart hN x v hv).source = Subtype.val ⁻¹' (φ.source ∩ φ ⁻¹' ball c r) := by
+  rw [halfBallKerChart, transHomeomorph_source, kerChart_source, halfBallUnitProd_source]
 
-/-- The target of `φ.halfBallKerChart` is the set of points of `ker f` at distance less than `r`
-from `c`. -/
-@[simp]
+include hcφ in
+/-- When `ball c r` lies in the target of `φ`, the target of `φ.halfBallKerChart` is the set of
+points of `ker f` at distance less than `r` from `c`. -/
 theorem halfBallKerChart_target :
-    (φ.halfBallKerChart hcφ hN x v hv).target = Subtype.val ⁻¹' ball (c : E) r := by
-  unfold halfBallKerChart
-  refine (subtypeCoord_target ..).trans ?_
-  rw [trans_ofSet_ball_target φ hcφ]
+    (φ.halfBallKerChart hN x v hv).target = Subtype.val ⁻¹' ball (c : E) r := by
+  rw [halfBallKerChart, transHomeomorph_target, kerChart_target, halfBallUnitProd_target,
+    inter_eq_left.2 hcφ]
   ext z
   simp [Subtype.dist_eq]
 
 /-- `φ.halfBallKerChart` reads a point through `φ` and projects it to `ker f` along `v`. -/
 @[simp]
 theorem halfBallKerChart_apply (y : N) :
-    φ.halfBallKerChart hcφ hN x v hv y = f.projKerAlong v hv (φ y) := by
-  unfold halfBallKerChart
-  exact (subtypeCoord_apply ..).trans (by simp)
+    φ.halfBallKerChart hN x v hv y = f.projKerAlong v hv (φ y) := by
+  simp [halfBallKerChart, halfBallUnitProd_apply]
 
 /-- On its source, `φ.halfBallKerChart` agrees with `φ`. -/
 theorem coe_halfBallKerChart_apply {y : N} (hy : (y : M) ∈ φ.source ∩ φ ⁻¹' ball c r) :
-    (φ.halfBallKerChart hcφ hN x v hv y : E) = φ y := by
+    (φ.halfBallKerChart hN x v hv y : E) = φ y := by
   rw [halfBallKerChart_apply, ← coe_kerToHalfSpace,
     kerToHalfSpace_projKerAlong hv ((hN y hy).1 y.property)]
 
-/-- On its target, the inverse of `φ.halfBallKerChart` is the inverse of `φ`. -/
+include hcφ in
+/-- When `ball c r` lies in the target of `φ`, on its target the inverse of `φ.halfBallKerChart`
+is the inverse of `φ`. -/
 theorem coe_halfBallKerChart_symm_apply {z : LinearMap.ker (f : E →ₗ[ℝ] ℝ)}
     (hz : (z : E) ∈ ball (c : E) r) :
-    ((φ.halfBallKerChart hcφ hN x v hv).symm z : M) =
-      φ.symm (kerToHalfSpace z) := by
-  have hz' : kerToHalfSpace z ∈ (φ.trans (ofSet (ball c r) isOpen_ball)).target := by
-    rw [trans_ofSet_ball_target φ hcφ, mem_ball, Subtype.dist_eq, coe_kerToHalfSpace]
-    exact hz
-  unfold halfBallKerChart
-  exact (coe_subtypeCoord_symm_apply (hz := hz') ..).trans (by simp)
+    ((φ.halfBallKerChart hN x v hv).symm z : M) = φ.symm (kerToHalfSpace z) := by
+  have hz' : kerToHalfSpace z ∈ ball c r := by
+    rwa [mem_ball, Subtype.dist_eq, coe_kerToHalfSpace]
+  have hzt : Prod.map id kerToHalfSpace ((Homeomorph.uniqueProd Unit _).symm z) ∈
+      (φ.halfBallUnitProd c r).target := by
+    rw [halfBallUnitProd_target, inter_eq_left.2 hcφ]
+    simpa using hz'
+  rw [halfBallKerChart, transHomeomorph_symm_apply, Function.comp_apply,
+    coe_kerChart_symm_apply _ _ _ hv hzt, halfBallUnitProd_symm_apply,
+    Homeomorph.uniqueProd_symm_apply, Prod.map_snd]
 
+include hcφ in
 /-- In `φ.halfBallKerChart`, the trace on `N` of the preimage under `φ` of a closed ball about
 the image of a point `q` of `N` in the half-ball, inside `ball c r`, is the closed ball of `ker f`
 about the image of `q`. -/
 theorem halfBallKerChart_symm_image_closedBall {q : N}
     (hq : (q : M) ∈ φ.source ∩ φ ⁻¹' ball c r) {s : ℝ} (hs : closedBall (φ q) s ⊆ ball c r) :
-    (φ.halfBallKerChart hcφ hN x v hv).symm ''
-        closedBall (φ.halfBallKerChart hcφ hN x v hv q) s =
+    (φ.halfBallKerChart hN x v hv).symm ''
+        closedBall (φ.halfBallKerChart hN x v hv q) s =
       Subtype.val ⁻¹' (φ.symm '' closedBall (φ q) s) := by
-  set ψ := φ.halfBallKerChart hcφ hN x v hv
+  set ψ := φ.halfBallKerChart hN x v hv
   have hdist {y : N} (hy : (y : M) ∈ φ.source ∩ φ ⁻¹' ball c r)
       (z : LinearMap.ker (f : E →ₗ[ℝ] ℝ)) : dist z (ψ y) = dist (z : E) (φ y) := by
-    rw [Subtype.dist_eq, coe_halfBallKerChart_apply φ hcφ hN x hv hy]
+    rw [Subtype.dist_eq, coe_halfBallKerChart_apply φ hN x hv hy]
   ext y
   constructor
   · rintro ⟨z, hz, rfl⟩
@@ -285,7 +271,7 @@ theorem halfBallKerChart_symm_image_closedBall {q : N}
       exact ⟨φ.map_target hwt, by rwa [mem_preimage, φ.right_inv hwt]⟩
     have hyψ : y ∈ ψ.source := by rwa [halfBallKerChart_source]
     refine ⟨ψ y, ?_, ψ.left_inv hyψ⟩
-    rw [mem_closedBall, hdist hq, coe_halfBallKerChart_apply φ hcφ hN x hv hy, ← hwy,
+    rw [mem_closedBall, hdist hq, coe_halfBallKerChart_apply φ hN x hv hy, ← hwy,
       φ.right_inv hwt, ← Subtype.dist_eq]
     exact hw
 
