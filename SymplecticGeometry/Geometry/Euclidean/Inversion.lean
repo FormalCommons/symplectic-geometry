@@ -26,9 +26,12 @@ Inversion about a point commutes with the homotheties of the same centre, once t
 scaled as well (`EuclideanGeometry.inversion_mul_homothety`).
 
 For a sphere of positive radius, a point other than the centre is sent into the closed ball
-exactly when it lies outside the open ball (`EuclideanGeometry.dist_inversion_center_le_iff`, the
-companion of Tau Ceti's `TauCeti.dist_inversion_center_lt_iff`), and inversion tends to the centre
-away from bounded sets (`EuclideanGeometry.tendsto_inversion_cobounded_nhds_center`, which
+exactly when it lies outside the open ball (`EuclideanGeometry.dist_inversion_center_le_iff`), and
+outside the open ball exactly when it lies in the closed ball
+(`EuclideanGeometry.le_dist_inversion_center_iff`). These two lemmas and their proofs are adapted
+from Tau Ceti's `TauCeti.dist_inversion_center_lt_iff` and `TauCeti.lt_dist_inversion_center_iff`,
+with each strict inequality made non-strict. Inversion tends to the centre away from bounded
+sets (`EuclideanGeometry.tendsto_inversion_cobounded_nhds_center`, which
 complements Mathlib's `EuclideanGeometry.tendsto_inversion_nhdsNE_center_cobounded`).
 
 In `ℂ`, inversion about `0` in the circle of radius `R` is `z ↦ R ^ 2 / conj z`
@@ -79,9 +82,17 @@ variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricS
 
 /-- Inversion in a sphere of positive radius sends a point other than the centre into the closed
 ball exactly when the point lies outside the open ball. -/
+@[simp]
 theorem dist_inversion_center_le_iff {c x : P} {R : ℝ} (hR : 0 < R) (hx : x ≠ c) :
     dist (inversion c R x) c ≤ R ↔ R ≤ dist x c := by
   rw [dist_inversion_center, div_le_iff₀ (dist_pos.2 hx), sq, mul_le_mul_iff_right₀ hR]
+
+/-- Inversion in a sphere of positive radius sends a point other than the centre outside the open
+ball exactly when the point lies in the closed ball. -/
+@[simp]
+theorem le_dist_inversion_center_iff {c x : P} {R : ℝ} (hR : 0 < R) (hx : x ≠ c) :
+    R ≤ dist (inversion c R x) c ↔ dist x c ≤ R := by
+  rw [dist_inversion_center, le_div_iff₀ (dist_pos.2 hx), sq, mul_le_mul_iff_right₀ hR]
 
 open Filter Topology in
 /-- Inversion in a sphere tends to its centre along the filter of complements of bounded sets. -/

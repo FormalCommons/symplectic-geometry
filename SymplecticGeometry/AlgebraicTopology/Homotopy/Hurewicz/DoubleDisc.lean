@@ -75,23 +75,18 @@ private theorem continuous_ite_inversion {z : ℂ} {r : ℝ} (hr : 0 < r) {f g :
 sphere that is `f` on the closed disc, `p ↦ g (z + r ^ 2 / conj (p - z))` outside the open disc
 (the inversion in the circle), and `g z` at `∞`. -/
 def doubledDisc (z : ℂ) {r : ℝ} (hr : 0 < r) (f g : ℂ → X) (hf : ContinuousOn f (closedBall z r))
-    (hg : ContinuousOn g (closedBall z r)) (hfg : EqOn f g (sphere z r)) : C(OnePoint ℂ, X) where
-  toFun x := x.elim (g z) fun p ↦ if dist p z ≤ r then f p else g (inversion z r p)
-  continuous_toFun := continuous_iff_continuousAt.2 fun x ↦ by
-    induction x using OnePoint.rec with
-    | infty =>
-      rw [continuousAt_infty', coclosedCompact_eq_cocompact, ← cobounded_eq_cocompact]
-      have hev : ∀ᶠ p in Bornology.cobounded ℂ, r < dist p z :=
-        (tendsto_dist_right_cobounded_atTop z).eventually_gt_atTop r
-      have hlim : Tendsto (inversion z r) (Bornology.cobounded ℂ) (𝓝[closedBall z r] z) :=
-        tendsto_nhdsWithin_iff.2 ⟨tendsto_inversion_cobounded_nhds_center z r, hev.mono fun p hp ↦
-          (dist_inversion_center_le_iff hr (dist_pos.1 (hr.trans hp))).2 hp.le⟩
-      refine ((hg z (mem_closedBall_self hr.le)).tendsto.comp hlim).congr' ?_
-      filter_upwards [hev] with p hp
-      simp [hp.not_ge]
-    | coe p =>
-      rw [continuousAt_coe]
-      exact (continuous_ite_inversion hr hf hg hfg).continuousAt
+    (hg : ContinuousOn g (closedBall z r)) (hfg : EqOn f g (sphere z r)) : C(OnePoint ℂ, X) :=
+  continuousMapMk ⟨fun p ↦ if dist p z ≤ r then f p else g (inversion z r p),
+    continuous_ite_inversion hr hf hg hfg⟩ (g z) <| by
+    rw [coclosedCompact_eq_cocompact, ← cobounded_eq_cocompact]
+    have hev : ∀ᶠ p in Bornology.cobounded ℂ, r < dist p z :=
+      (tendsto_dist_right_cobounded_atTop z).eventually_gt_atTop r
+    have hlim : Tendsto (inversion z r) (Bornology.cobounded ℂ) (𝓝[closedBall z r] z) :=
+      tendsto_nhdsWithin_iff.2 ⟨tendsto_inversion_cobounded_nhds_center z r, hev.mono fun p hp ↦
+        (dist_inversion_center_le_iff hr (dist_pos.1 (hr.trans hp))).2 hp.le⟩
+    refine ((hg z (mem_closedBall_self hr.le)).tendsto.comp hlim).congr' ?_
+    filter_upwards [hev] with p hp
+    simp [hp.not_ge]
 
 variable (z : ℂ) {r : ℝ} (hr : 0 < r) {f g : ℂ → X} (hf : ContinuousOn f (closedBall z r))
   (hg : ContinuousOn g (closedBall z r)) (hfg : EqOn f g (sphere z r))
