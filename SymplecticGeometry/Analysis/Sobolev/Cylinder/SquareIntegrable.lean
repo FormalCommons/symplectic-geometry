@@ -192,7 +192,7 @@ private theorem exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le {J₀ : V �
   simpa [Ω] using eLpNorm_le_eLpNormWkp.trans this
 
 /-- **`Lᵠ` annihilators of `∂s + J₀ ∂t + B(s, t)` on the cylinder are square integrable.** Let
-`J₀` be a linear map of a finite-dimensional real inner product space `V` with `J₀² = -1`, and
+`V` be a real inner product space of finite dimension, `J₀ : V →L[ℝ] V` with `J₀² = -1`, and
 `B : ℝ × ℝ → (V →L[ℝ] V)` continuous, of period one in `t`, with `‖B z‖ ≤ K` on the strip
 `ℝ × [0, 1]`. If `η ∈ Lᵠ` on the strip, for some `1 < q ≤ 2`, satisfies `∫ ⟪η, D ξ⟫ = 0` over the
 strip for every test section `ξ` of the cylinder, where `D ξ = ∂s ξ + J₀ ∂t ξ + B ξ`, then `η` is

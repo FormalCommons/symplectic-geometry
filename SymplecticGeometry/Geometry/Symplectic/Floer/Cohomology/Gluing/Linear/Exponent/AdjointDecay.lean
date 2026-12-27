@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.SquareIntegrable
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Decay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.WeightedDecay
-import SymplecticGeometry.Analysis.Sobolev.Cylinder.SquareIntegrable
 import TauCeti.Analysis.Sobolev.Strip.ExpWeight
 import TauCeti.Topology.UniformSpace.UniformConvergence.Bounded
 
