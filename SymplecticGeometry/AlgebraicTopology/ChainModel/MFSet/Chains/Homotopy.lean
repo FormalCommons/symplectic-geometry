@@ -8,9 +8,11 @@ module
 public import Mathlib.Algebra.Homology.Homotopy
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Relative
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Simplicial
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.FromSimplicial
+import TauCeti.Algebra.Homology.Homotopy
 
 /-!
 # Chain homotopies between pushforwards from the simplicial MF-set
@@ -25,16 +27,36 @@ The cylinder homotopy `SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomo
 standard triangulation goes from its chain map `chainsToSimplicial` followed by the pushforward
 along the end `1` to the pushforward along the end `0`. That chain map is the identity
 (`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_simplicialTriangulation`), so this is
-a homotopy between the pushforwards along the two ends: the prism homotopy of the simplices.
-Composing it with the pushforward along `h` shows that the pushforwards along `f` and `g` are
+a homotopy between the pushforwards along the two ends: the prism homotopy of the simplices
+(`SymplecticGeometry.MFSet.simplicialCylinderHomotopy`). Composing it with the pushforward along
+`h` shows that the pushforwards along `f` and `g` are
 chain homotopic (`SymplecticGeometry.MFSet.IsSaturated.nonempty_homotopy_chainsPushforward`). This
 is the step of the proof of [Pardon2016, Lemma 8.7.7] that shows that the pushforward from the
 simplicial chains does not depend, up to homotopy, on the morphism.
 
+The prism homotopy is natural in the space
+(`SymplecticGeometry.MFSet.chainsMap_f_comp_simplicialCylinderHomotopy_hom`), and so is the
+pushforward along `h`. So on a pair of spaces `P`, the homotopy on `P.fst` sends the image of
+the chains on `P.snd` into the image of the chains on `P.snd`, and descends to the relative
+chains by Tau Ceti's `Homotopy.descCokernel`: the pushforwards of relative chains along `f`
+and `g` are chain homotopic
+(`SymplecticGeometry.MFSet.IsSaturated.nonempty_homotopy_relChainsPushforward`). This
+follows Tau Ceti's `SSetPair.Homotopy.chainComplexMap`, which descends a homotopy to relative
+simplicial chains in the same way.
+
+## Main definitions
+
+* `SymplecticGeometry.MFSet.simplicialCylinderHomotopy`: the prism homotopy between the
+  pushforwards along the two ends of the cylinder MF-set of the standard triangulation.
+
 ## Main results
 
+* `SymplecticGeometry.MFSet.chainsMap_f_comp_simplicialCylinderHomotopy_hom`: the prism homotopy
+  is natural in the space.
 * `SymplecticGeometry.MFSet.IsSaturated.nonempty_homotopy_chainsPushforward`: the pushforwards
   of chains along two morphisms from `simplicial` into a saturated MF-set are chain homotopic.
+* `SymplecticGeometry.MFSet.IsSaturated.nonempty_homotopy_relChainsPushforward`: the same for
+  the pushforwards of relative chains on a pair.
 
 ## References
 
@@ -58,6 +80,45 @@ universe u v w
 variable {X : Type v} [TopologicalSpace X] {R : Type w} [CommRing R] {Y : MFSet.{u}}
 
 variable (X R) in
+/-- The **prism homotopy** on the chains over `R` of the standard simplicial MF-set on `X`: the
+homotopy between the pushforwards along the two ends `triangulationCylinderι₀` and
+`triangulationCylinderι₁` of the cylinder MF-set of the standard triangulation
+`SymplecticGeometry.MFSet.simplicialTriangulation`, given by the cylinder homotopy
+`SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy` of that triangulation, whose chain
+map `chainsToSimplicial` is the identity. -/
+def simplicialCylinderHomotopy :
+    Homotopy
+      (chainsPushforward X R
+        (triangulationCylinderι₀ simplicialTriangulation.{u} isOrdered_simplicialTriangulation))
+      (chainsPushforward X R
+        (triangulationCylinderι₁ simplicialTriangulation.{u} isOrdered_simplicialTriangulation)) :=
+  (simplicialTriangulation.chainsCylinderHomotopy X R isOrdered_simplicialTriangulation).symm.trans
+    (Homotopy.ofEq (by rw [Triangulation.chainsToSimplicial_simplicialTriangulation,
+      Category.id_comp]))
+
+variable (X R) in
+/-- The components of the prism homotopy are those of the cylinder homotopy of the standard
+triangulation, with the opposite sign. -/
+theorem simplicialCylinderHomotopy_hom (i j : ℕ) :
+    (simplicialCylinderHomotopy X R).hom i j =
+      -(simplicialTriangulation.{u}.chainsCylinderHomotopy X R
+        isOrdered_simplicialTriangulation).hom i j := by
+  rw [simplicialCylinderHomotopy, Homotopy.trans_hom, Homotopy.symm_hom, Homotopy.ofEq_hom]
+  simp only [Pi.zero_apply, add_zero]
+
+variable (R) in
+/-- **Naturality of the prism homotopy in the space**: for a continuous map `φ : X → X'`, the
+components of the prism homotopies on `X` and on `X'` commute with the maps of chains induced by
+`φ`. -/
+@[reassoc]
+theorem chainsMap_f_comp_simplicialCylinderHomotopy_hom {X' : Type v} [TopologicalSpace X']
+    (φ : C(X, X')) (i j : ℕ) :
+    (chainsMap R φ).f i ≫ (simplicialCylinderHomotopy.{u} X' R).hom i j =
+      (simplicialCylinderHomotopy X R).hom i j ≫ (chainsMap R φ).f j := by
+  rw [simplicialCylinderHomotopy_hom, simplicialCylinderHomotopy_hom, Preadditive.comp_neg,
+    Preadditive.neg_comp, Triangulation.chainsMap_f_comp_chainsCylinderHomotopy_hom]
+
+variable (X R) in
 /-- **Pushforwards from the simplicial MF-set into a saturated MF-set are homotopic.** For a
 saturated MF-set `Y` and two morphisms `f g : simplicial ⟶ Y`, the maps of chains over a
 commutative ring `R` that they induce, from the chains of `simplicial` on `X` to those of `Y`,
@@ -67,10 +128,34 @@ theorem IsSaturated.nonempty_homotopy_chainsPushforward (hY : Y.IsSaturated)
     (f g : simplicial.{u} ⟶ Y) :
     Nonempty (Homotopy (chainsPushforward X R f) (chainsPushforward X R g)) := by
   obtain ⟨h, rfl, rfl⟩ := hY.exists_triangulationCylinder_simplicialTriangulation_hom f g
-  have H := simplicialTriangulation.chainsCylinderHomotopy X R isOrdered_simplicialTriangulation
-  rw [Triangulation.chainsToSimplicial_simplicialTriangulation, Category.id_comp] at H
   rw [chainsPushforward_comp, chainsPushforward_comp]
-  exact ⟨(H.compRight (chainsPushforward X R h)).symm⟩
+  exact ⟨(simplicialCylinderHomotopy X R).compRight (chainsPushforward X R h)⟩
+
+variable (R) in
+/-- **Relative pushforwards from the simplicial MF-set into a saturated MF-set are homotopic.**
+For a saturated MF-set `Y`, two morphisms `f g : simplicial ⟶ Y` and a pair of spaces `P`, the
+maps of relative chains over a commutative ring `R` that they induce, from the relative chains of
+`simplicial` on `P` to those of `Y`, are chain homotopic. The homotopy is the one of
+`SymplecticGeometry.MFSet.IsSaturated.nonempty_homotopy_chainsPushforward` on `P.fst`, which
+descends to the relative chains by Tau Ceti's `Homotopy.descCokernel`, since the prism homotopy
+is natural in the space. -/
+theorem IsSaturated.nonempty_homotopy_relChainsPushforward (hY : Y.IsSaturated)
+    (f g : simplicial.{u} ⟶ Y) (P : TopPair.{v}) :
+    Nonempty (Homotopy (relChainsPushforward P R f) (relChainsPushforward P R g)) := by
+  obtain ⟨h, rfl, rfl⟩ := hY.exists_triangulationCylinder_simplicialTriangulation_hom f g
+  refine ⟨Homotopy.descCokernel ((simplicialCylinderHomotopy P.fst R).compRight
+      (chainsPushforward P.fst R h)) (simplicial.chainsPairMap P R) (simplicial.relChainsπ P R)
+      (Y.relChainsπ P R) (simplicial.chainsPairMap_f_relChainsπ_f P R)
+      (simplicial.isColimitRelChainsCokernelCoforkX P R) (fun i j => ?_) ?_ ?_⟩
+  · -- The prism homotopy and the pushforward along `h` are natural in the space, so the composite
+    -- starts with the map of chains induced by the inclusion of the pair, which vanishes in the
+    -- relative chains.
+    rw [Homotopy.compRight_hom, chainsPairMap, Category.assoc,
+      chainsMap_f_comp_simplicialCylinderHomotopy_hom_assoc, ← HomologicalComplex.comp_f_assoc,
+      chainsMap_comp_chainsPushforward, HomologicalComplex.comp_f_assoc,
+      chainsPairMap_f_relChainsπ_f, Limits.comp_zero, Limits.comp_zero]
+  · rw [relChainsπ_relChainsPushforward, chainsPushforward_comp, Category.assoc]
+  · rw [relChainsπ_relChainsPushforward, chainsPushforward_comp, Category.assoc]
 
 end MFSet
 

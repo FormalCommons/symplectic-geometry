@@ -39,15 +39,12 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
 ## Proof
 
-The proof adapts that of the library's
+The neck bounds of `exists_pos_forall_eventually_forall_dist_lt_cylinderMap` give the three
+bounds at each level of a tree whose root has centres `0` and scales `1`
+(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.eventually_forall_dist_lt_sphere_of_forall_neck`, in
+`BubbleTreeLevel/Uniform.lean`), as in the proof of
 `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_eventually_forall_dist_lt_sphere_level`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereBubbleTree/LevelUniform.lean`).
-The bounds hold for a level of any tree of spheres whose neck has a small image
-(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.eventually_forall_dist_lt_sphere_of_neck`, in
-`BubbleTreeLevel/Uniform.lean`). The neck bounds of
-`exists_pos_forall_eventually_forall_dist_lt_cylinderMap` give that hypothesis: the bound on the
-neck above the root at the root, and the bound on the neck below the parent at any other level,
-where the place of the level is the parent's image of `T.w i`.
+(`SphereBubbleTree/LevelUniform.lean`).
 
 ## References
 
@@ -132,17 +129,8 @@ theorem exists_pos_forall_eventually_forall_dist_lt_sphere_level_cylinderMap
   obtain ⟨δ₀, hδ₀, h⟩ :=
     exists_pos_forall_eventually_forall_dist_lt_cylinderMap he he_inj hZ hvper hvint hm
   refine ⟨δ₀, hδ₀, fun η hη χ hχ z hz T hT hTa j ε hε ↦ ?_⟩
-  refine T.eventually_forall_dist_lt_sphere_of_neck he.continuous j (T.prop j).eventually_pos
-    (fun ε hε ↦ ?_) hε
-  -- The neck of `j` is the root neck, or the neck below `j` in its parent.
-  refine (h hη hχ hz T hT hTa hε).mono fun ρ hρ ↦ hρ.mono fun C hC ↦
-    hC.mono fun k hk y hy hyC ↦ ?_
-  rcases hpar : T.parent j with _ | j'
-  · obtain rfl := (T.parent_eq_none_iff j).1 hpar
-    exact hk.1 y (by simpa using hy) hyC
-  · refine hk.2 hpar y ?_ hyC
-    rwa [T.ε_eq_of_parent_eq_some hpar, T.s_eq_of_parent_eq_some hpar,
-      ← SmoothTwoForm.BubbleTreeLevels.levelCoord_def] at hy
+  exact T.eventually_forall_dist_lt_sphere_of_forall_neck he.continuous j
+    (T.prop j).eventually_pos (fun ε hε ↦ h hη hχ hz T hT hTa hε) hε
 
 end SymplecticGeometry.Floer.Trajectory
 
