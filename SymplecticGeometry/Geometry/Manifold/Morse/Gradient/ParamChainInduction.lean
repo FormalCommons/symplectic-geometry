@@ -709,6 +709,19 @@ theorem r_le (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T
     · exact hj ▸ hr'
     · exact ih j
 
+/-- The radii of the charts of the induction through the boxes `j ≤ k` are positive, if the
+radius of box `0` of `D` is. -/
+theorem r_pos (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) (h0 : 0 < D.r 0)
+    {j : ℕ} (hj : j ≤ k) : 0 < r j := by
+  induction ht generalizing j with
+  | zero => exact Nat.le_zero.1 hj ▸ h0
+  | succ _ _ _ _ hρ₂ hρ₂r _ _ _ _ _ _ _ _ _ _ _ _ _ ih =>
+    rcases Nat.of_le_succ hj with hj | rfl
+    · rw [Function.update_of_ne (by omega)]
+      exact ih hj
+    · rw [Function.update_self]
+      exact hρ₂.trans hρ₂r
+
 /-- The flow of each box `j ≤ k` of the induction is a flow on its box of radius `r j`, forward
 and backward in time (`SymplecticGeometry.IsBoxFlow`). -/
 theorem isBoxFlow (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {j : ℕ}
