@@ -5,25 +5,19 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Orientation.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.SimplicialCylinder
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.CodimOne
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval.Orientation
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IncidenceAtZero
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IncidenceAtOne
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Orientation
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex.Basic
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex.Face
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 
 /-!
 # The prism of a generator in the chains of the MF-set of simplices and their cylinders
 
 A generator `g` of degree `n` of the chains of the standard simplicial MF-set
 `SymplecticGeometry.MFSet.simplicial` on a space `X` is a standard simplex `Δᵏ`, with `k = n`, and a
-map `σ : Δᵏ → X`. Its **prism** (`SymplecticGeometry.MFSet.Generator.prism`) is the generator of
-degree `n + 1` of the chains of the cylinder MF-set
+map `σ : Δᵏ → X`. Its **prism** (`SymplecticGeometry.MFSet.Generator.prism`) is its cylinder
+generator `SymplecticGeometry.MFSet.Triangulation.cylinderGenerator` for the standard
+triangulation: the generator of degree `n + 1` of the chains of the cylinder MF-set
 `triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation` of the standard
 triangulation `SymplecticGeometry.MFSet.simplicialTriangulation`, on the cylinder
 `Δᵏ × Δ¹`, with the map `σ ∘ pr₁`. On orientations, the summand of `g` goes to that of its prism
@@ -34,7 +28,11 @@ chains of degree `n + 1` of the cylinder MF-set.
 
 The face of the prism at the end `0`, the stratum `⊤ × {0}` of the cylinder, is the image of `g`
 under the inclusion `SymplecticGeometry.MFSet.triangulationCylinderι₀` of the end `0`, with the sign
-`(-1) ^ (n + 1)` (`SymplecticGeometry.MFSet.intChainsLof_face_prism_atZero_top`). This sign is
+`(-1) ^ (n + 1)` (`SymplecticGeometry.MFSet.intChainsLof_face_prism_atZero_top`). This is the
+face of the cylinder generator at the end `0`
+(`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_atZero_top`), on
+which the transports of orientations along `simplicialTriangulation.cellIso` are identities
+(`SymplecticGeometry.MFSet.orientationEquiv_simplicialTriangulation_cellIso_apply`). Its sign is
 that of the incidence of the cylinder from `⊤ × Δ¹` to `⊤ × {0}`
 (`PLCell.incidence_orientationCylinderInterval_atZero`). It is the term `z × 0` of the boundary
 `∂(z × I) = ∂z × I + (-1) ^ n (z × 1 - z × 0)` of a prism, which Pardon uses in the proof of
@@ -55,13 +53,10 @@ standard generator
 The face of the prism of a generator `g` of degree `n + 1` at the stratum `V × Δ¹` of the
 cylinder, for a stratum `V` of codimension one of the simplex, is the prism of the face of `g` at
 `V`, and its coefficient is `w × [0, 1]` for `w` the coefficient of that face of `g` on `z`, with
-no sign (`SymplecticGeometry.MFSet.intChainsLof_face_prism_interval`). The incidence of the
-cylinder between strata `s × Δ¹` is that of the cell
-(`PLCell.incidence_cylinder_orientationCylinderInterval`), read here in the face of the cylinder
-at `V × Δ¹` (`PLCell.orientationEquiv_cylinderFaceIntervalIso_incidence_cylinder`) and carried to
-the cylinder on a smaller simplex by the naturality of `PLCell.orientationCylinderInterval`
-(`PLCell.Iso.orientationEquiv_cylinder_orientationCylinderInterval`). These are the terms
-`∂z × I` of the boundary of a prism above.
+no sign (`SymplecticGeometry.MFSet.intChainsLof_face_prism_interval`), as for the cylinder
+generator of any ordered triangulation
+(`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_interval`). These
+are the terms `∂z × I` of the boundary of a prism above.
 
 The boundary of the prism map assembles these three computations
 (`SymplecticGeometry.MFSet.intDifferential_comp_intChainsPrism`): the strata of codimension one of
@@ -81,17 +76,12 @@ summands of the generators by `SymplecticGeometry.MFSet.intChains_hom_ext`.
 
 * `SymplecticGeometry.MFSet.intChainsPrism_intChainsLof`: the prism map on the summand of a
   generator.
-* `SymplecticGeometry.MFSet.Generator.face_prism_atZero_top`: the face of the prism at the end `0`
-  is the face at the greatest stratum of the image of the generator at the end `0`.
-* `SymplecticGeometry.MFSet.faceCoeff_cyl_atZero_top`: the coefficient of that face.
 * `SymplecticGeometry.MFSet.intChainsLof_face_prism_atZero_top`: the face of the prism at the
   end `0`, with its coefficient, as a chain.
 * `SymplecticGeometry.MFSet.Generator.face_prism_atOne_univ`,
   `SymplecticGeometry.MFSet.faceCoeff_cyl_atOne_univ`,
-  `SymplecticGeometry.MFSet.intChainsLof_face_prism_atOne`: the same at the end `1`.
-* `SymplecticGeometry.MFSet.Generator.face_prism_interval`: the face of the prism at `V × Δ¹` is
-  the prism of the face at `V`.
-* `SymplecticGeometry.MFSet.faceCoeff_cyl_interval`: the coefficient of that face.
+  `SymplecticGeometry.MFSet.intChainsLof_face_prism_atOne`: the face of the prism at the end `1`,
+  its coefficient, and both together as a chain.
 * `SymplecticGeometry.MFSet.intChainsLof_face_prism_interval`: the face of the prism at
   `V × Δ¹`, with its coefficient, as a chain.
 * `SymplecticGeometry.MFSet.intDifferential_intChainsLof_prism`: the boundary of the prism of a
@@ -138,65 +128,25 @@ local notation "stdCylι₀" =>
 local notation "stdCylι₁" =>
   triangulationCylinderι₁ simplicialTriangulation isOrdered_simplicialTriangulation
 
+/-- The transport of orientations along the isomorphism `simplicialTriangulation.cellIso n` from
+the standard simplex to itself is the identity. -/
+theorem orientationEquiv_simplicialTriangulation_cellIso_apply (n : simplicial.{u}.ι)
+    (s : (simplex.{u} n.down).Idx) (h : (simplicialTriangulation.cellIso n).idxIso s = s)
+    (z : (simplex.{u} n.down).orientation s) :
+    Iso.orientationEquiv (simplicialTriangulation.cellIso n) h z = z :=
+  (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (simplicialTriangulation_cellIso n) h
+    (by rw [id_idxIso]; rfl)) z).trans
+    (LinearEquiv.congr_fun (Iso.orientationEquiv_id s _) z)
+
 namespace Generator
 
-/-- The cylinder on the cell of a generator of the standard simplicial MF-set has a greatest
-stratum of dimension one more than the degree of the generator. -/
-theorem dim_top_cylinder_cell {n : ℕ} (g : simplicial.{u}.Generator X n) :
-    ((stdCyl).cell (cyl g.idx)).dim ⊤ = n + 1 :=
-  (cylinder_dim_interval (X := simplex.{u} g.idx.down) ⊤).trans (congrArg (· + 1) g.dim_top)
-
 /-- The **prism** of a generator `g` of degree `n` of the standard simplicial MF-set, on the
-standard simplex `Δᵏ` with the map `σ`: the generator of degree `n + 1` of
-the cylinder MF-set of the standard triangulation with the index `cyl ⟨k⟩` of the cylinder
-`Δᵏ × Δ¹`,
-and the map `σ ∘ pr₁`.
-
-It is `implicit_reducible`, so that the summand of the prism, the orientation module of the
-greatest stratum of the cylinder, is seen as such wherever it is the type of an argument. -/
-@[expose, implicit_reducible]
-def prism {n : ℕ} (g : simplicial.{u}.Generator X n) :
-    (stdCyl).Generator X (n + 1) where
-  idx := cyl g.idx
-  dim_top := g.dim_top_cylinder_cell
-  map := g.map.comp ⟨fun p : (simplex.{u} g.idx.down).cylinder => p.1, continuous_fst⟩
-
-/-- The index of the prism of a generator `g` is the cylinder `cyl ⟨k⟩` on its standard simplex. -/
-@[simp]
-theorem prism_idx {n : ℕ} (g : simplicial.{u}.Generator X n) : g.prism.idx = cyl g.idx :=
-  (rfl)
-
-/-- The map of the prism of a generator is the map of the generator after the first
-projection. -/
-@[simp]
-theorem prism_map_apply {n : ℕ} (g : simplicial.{u}.Generator X n)
-    (p : (simplex.{u} g.idx.down).cylinder) : g.prism.map p = g.map p.1 :=
-  (rfl)
-
-/-- The face of the prism of a generator `g` at the end `0`, the stratum `⊤ × {0}`, is the face at
-the greatest stratum of the image of `g` under the inclusion `triangulationCylinderι₀` of the
-end `0`. -/
-theorem face_prism_atZero_top {n : ℕ} (g : simplicial.{u}.Generator X n)
-    (hs : ((stdCyl).cell g.prism.idx).dim ⊤ =
-      ((stdCyl).cell g.prism.idx).dim
-        (atZero ⊤ : (simplex.{u} g.idx.down).CylinderIdx) + 1) :
-    g.prism.face (atZero ⊤) hs =
-      (g.pushforward stdCylι₀).faceAt ⊤ (g.pushforward stdCylι₀).dim_top :=
-  -- Both faces have the index `zero (⊤.card - 1)`, by definition. The goal is not type-correct
-  -- at the transparency of `rw`, since `x` lies in the cell of either index; hence `erw`.
-  -- Instance search does not find `IsIso` for the factors, read in the cells of the cylinder
-  -- MF-set, so the instances of `IsIso.inv_comp` are given: every map of cells is invertible.
-  Generator.ext rfl fun x => by
-    erw [eqToHom_refl, CategoryTheory.id_apply, face_map_apply, faceAt_map_apply,
-      pushforward_map_apply, prism_map_apply,
-      triangulationCylinder_simplicialTriangulation_faceIso_cyl_atZero,
-      cylinderFaceAtZeroSimplexIso_def,
-      @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
-      CategoryTheory.comp_apply,
-      inv_cylinderFaceAtZeroIso_apply_coe, fst_cylinderAtZero, triangulationCylinderι₀_iso,
-      IsIso.inv_id, CategoryTheory.id_apply, triangulationCylinder_faceIso_zero]
-    -- The two sides differ only in the cell, equal by definition, in which `x` is read.
-    rfl
+standard simplex `Δᵏ` with the map `σ`: the cylinder generator
+(`SymplecticGeometry.MFSet.Triangulation.cylinderGenerator`) of `g` for the standard
+triangulation, of degree `n + 1`, with the index `cyl ⟨k⟩` of the cylinder `Δᵏ × Δ¹` and the map
+`σ ∘ pr₁`. -/
+abbrev prism {n : ℕ} (g : simplicial.{u}.Generator X n) : (stdCyl).Generator X (n + 1) :=
+  simplicialTriangulation.cylinderGenerator isOrdered_simplicialTriangulation g
 
 /-- The face of the prism of a generator `g` at the end `1`, the stratum `σ × {1}` for the set `σ`
 of all vertices of the standard simplex, is the face at the greatest stratum of the image of `g`
@@ -209,36 +159,17 @@ theorem face_prism_atOne_univ {n : ℕ} (g : simplicial.{u}.Generator X n)
         (atOne ⟨_, hV⟩ : (simplex.{u} g.idx.down).CylinderIdx) + 1) :
     g.prism.face (atOne ⟨_, hV⟩) hs =
       (g.pushforward stdCylι₁).faceAt ⊤ (g.pushforward stdCylι₁).dim_top :=
-  -- Both faces have the index `one (univ.card - 1)`, by definition. As at the end `0`, the goal
-  -- is not type-correct at the transparency of `rw`; hence `erw`.
+  -- Both faces have the index `one (univ.card - 1)`, by definition. As in
+  -- `Triangulation.face_cylinderGenerator_atZero_top`, the goal is not type-correct at the
+  -- transparency of `rw`; hence `erw`.
   Generator.ext rfl fun x => by
     erw [eqToHom_refl, CategoryTheory.id_apply, face_map_apply, faceAt_map_apply,
-      pushforward_map_apply, prism_map_apply,
+      pushforward_map_apply, Triangulation.cylinderGenerator_map_apply,
+      Triangulation.generatorMap_apply,
       triangulationCylinder_simplicialTriangulation_faceIso_cyl_atOne,
       fst_inv_cylinderFaceAtOneSimplexIso_apply, triangulationCylinderι₁_iso, IsIso.inv_id,
       CategoryTheory.id_apply, triangulationCylinder_faceIso_one, coe_inv_simplexFaceIso_apply]
     -- The two sides differ only in the cell, equal by definition, in which `x` is read.
-    rfl
-
-/-- The face of the prism of a generator `g` of degree `n + 1` at the stratum `V × Δ¹` of the
-cylinder, for a stratum `V` of codimension one of its simplex, is the prism of the face of `g`
-at `V`. -/
-theorem face_prism_interval {n : ℕ} (g : simplicial.{u}.Generator X (n + 1))
-    (V : (simplex.{u} g.idx.down).Idx)
-    (hV : (simplicial.{u}.cell g.idx).dim ⊤ = (simplicial.{u}.cell g.idx).dim V + 1) :
-    g.prism.face (interval V) (cylinder_dim_interval_eq_add_one hV) = (g.face V hV).prism :=
-  -- Both prisms have the index `cyl (V.card - 1)`, by definition. As in `face_prism_atZero_top`,
-  -- `x` lies in the cell of either index, so the goal is rewritten with `erw`, and the instances
-  -- of `IsIso.inv_comp` are given.
-  Generator.ext rfl fun x => by
-    erw [eqToHom_refl, CategoryTheory.id_apply, face_map_apply, prism_map_apply, prism_map_apply,
-      face_map_apply _ _ hV, triangulationCylinder_simplicialTriangulation_faceIso_cyl_interval,
-      cylinderFaceIntervalSimplexIso_def,
-      @IsIso.inv_comp _ _ _ _ _ _ _ (IsIso.of_groupoid _) (IsIso.of_groupoid _),
-      CategoryTheory.comp_apply,
-      inv_cylinderFaceIntervalIso_apply_coe, fst_inv_cylinderSimplexFaceIso_apply,
-      simplicial_faceIso]
-    -- The two sides differ only in how the first projection of `x` is written.
     rfl
 
 end Generator
@@ -257,32 +188,6 @@ theorem triangulationCylinder_simplicialTriangulation_faceCoeff_cyl_apply (k : �
         (((simplex.{u} k).cylinder.faceOrientationEquiv s ⊤).symm
           ((simplex.{u} k).cylinder.incidence hsl hs z)) :=
   faceCoeff_apply (Y := stdCyl) (cyl ⟨k⟩) s hs hsl z
-
-/-- The coefficient of the face of the cylinder `cyl ⟨k⟩` at the end `0`, on the orientation
-`z × [0, 1]` of the cylinder given by `PLCell.orientationCylinderInterval ⊤`, is `(-1) ^ (k + 1)`
-times the transport of `z` to the face at the greatest stratum of the simplex `zero ⟨k⟩`. -/
-theorem faceCoeff_cyl_atZero_top (k : ℕ)
-    (hs : ((stdCyl).cell (cyl ⟨k⟩)).dim ⊤ =
-      ((stdCyl).cell (cyl ⟨k⟩)).dim (atZero ⊤ : (simplex.{u} k).CylinderIdx) + 1)
-    (z : (simplex.{u} k).orientation ⊤) :
-    (stdCyl).faceCoeff (cyl ⟨k⟩) (atZero ⊤) hs
-        ((simplex.{u} k).orientationCylinderInterval ⊤ z) =
-      (-1 : ℤ) ^ (k + 1) • (stdCyl).faceOrientationEquiv (zero ⟨k⟩) ⊤ z := by
-  have hsl : (atZero ⊤ : (simplex.{u} k).CylinderIdx) < interval ⊤ :=
-    atZero_lt_interval_iff.mpr le_rfl
-  -- The goal is not type-correct at the transparency of `rw`, since the greatest stratum of the
-  -- cylinder is `interval ⊤` only up to unfolding `PLCell.cylinder`; so the steps are terms.
-  refine (triangulationCylinder_simplicialTriangulation_faceCoeff_cyl_apply k _ hs hsl _).trans ?_
-  refine (LinearEquiv.congr_fun (Iso.orientationEquiv_congr
-    ((triangulationCylinder_simplicialTriangulation_faceIso_cyl_atZero ⟨k⟩ ⊤).trans
-      (cylinderFaceAtZeroSimplexIso_def ⊤))
-    _ (Iso.idxIso _).map_top) _).trans ?_
-  refine (LinearEquiv.congr_fun (Iso.orientationEquiv_comp _ _ (Iso.idxIso _).map_top
-    (Iso.idxIso _).map_top _) _).trans ?_
-  refine (congrArg _ (orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero _ _ z)).trans ?_
-  refine (LinearEquiv.map_smul _ _ _).trans ?_
-  exact congrArg₂ (· • ·) (by rw [simplex_dim_top])
-    (faceOrientationEquiv_apply (Y := stdCyl) (zero ⟨k⟩) ⊤ z).symm
 
 /-- The coefficient of the face of the cylinder `cyl ⟨k⟩` at the end `1`, the stratum `σ × {1}` for
 the set `σ` of all vertices of the standard simplex, on the orientation `z × [0, 1]` of the
@@ -338,7 +243,9 @@ theorem faceCoeff_cyl_atOne_univ (k : ℕ)
 /-- **The face of the prism at the end `0`.** The face of the prism of a generator `g` of degree
 `n` of the standard simplicial MF-set at the stratum `⊤ × {0}` of the cylinder, on the coefficient
 of that face applied to the orientation `z × [0, 1]` of the prism, is `(-1) ^ (n + 1)` times the
-image of `g` under the inclusion `triangulationCylinderι₀` of the end `0`, on `z`. -/
+image of `g` under the inclusion `triangulationCylinderι₀` of the end `0`, on `z`. This is
+`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_atZero_top` for the
+standard triangulation, whose isomorphisms `simplicialTriangulation.cellIso` are identities. -/
 theorem intChainsLof_face_prism_atZero_top {n : ℕ} (g : simplicial.{u}.Generator X n)
     (hs : ((stdCyl).cell g.prism.idx).dim ⊤ =
       ((stdCyl).cell g.prism.idx).dim
@@ -349,18 +256,9 @@ theorem intChainsLof_face_prism_atZero_top {n : ℕ} (g : simplicial.{u}.Generat
           ((simplex.{u} g.idx.down).orientationCylinderInterval ⊤ z)) =
       (-1 : ℤ) ^ (n + 1) • (stdCyl).intChainsLof (g.pushforward stdCylι₀)
         (Iso.orientationEquiv ((stdCylι₀).iso g.idx) (Iso.idxIso _).map_top z) := by
-  have hn : g.idx.down = n := simplex_dim_top.symm.trans g.dim_top
-  have hι : Iso.orientationEquiv ((stdCylι₀).iso g.idx) (Iso.idxIso _).map_top z = z :=
-    (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (triangulationCylinderι₀_iso _ _ g.idx) _
-      (Iso.idxIso _).map_top) z).trans (LinearEquiv.congr_fun (Iso.orientationEquiv_id _ _) z)
-  refine (intChainsLof_eq_of_eq (face_prism_atZero_top g hs) _).trans ?_
-  refine (congrArg _ ((LinearEquiv.congr_fun (Iso.orientationEquiv_congr (eqToHom_refl _ _) _
-    (Iso.idxIso _).map_top) _).trans
-      (LinearEquiv.congr_fun (Iso.orientationEquiv_id _ _) _))).trans ?_
-  refine (congrArg _ (faceCoeff_cyl_atZero_top _ hs z)).trans ?_
-  refine (map_zsmul _ _ _).trans ?_
-  exact congrArg₂ (· • ·) (by rw [hn])
-    ((intChainsLof_faceAt_top (g.pushforward stdCylι₀) _ z).trans (congrArg _ hι.symm))
+  have h := simplicialTriangulation.intChainsLof_face_cylinderGenerator_atZero_top
+    isOrdered_simplicialTriangulation g hs z
+  rwa [orientationEquiv_simplicialTriangulation_cellIso_apply] at h
 
 /-- **The face of the prism at the end `1`.** Let `g` be a generator of degree `n` of the standard
 simplicial MF-set, and `σ` a face of the triangulation of its simplex such that `σ × {1}` is a
@@ -384,17 +282,12 @@ theorem intChainsLof_face_prism_atOne {n : ℕ} (g : simplicial.{u}.Generator X 
   obtain ⟨V, hV⟩ := σ
   obtain rfl : V = (Finset.univ : Finset (ULift.{u} (Fin (g.idx.down + 1)))) :=
     coe_eq_univ_of_cylinder_dim_top_eq_dim_atOne_add_one (σ := ⟨V, hV⟩) hs
-  have hι : Iso.orientationEquiv ((stdCylι₁).iso g.idx) (Iso.idxIso _).map_top z = z :=
-    (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (triangulationCylinderι₁_iso _ _ g.idx) _
-      (Iso.idxIso _).map_top) z).trans (LinearEquiv.congr_fun (Iso.orientationEquiv_id _ _) z)
-  refine (intChainsLof_eq_of_eq (face_prism_atOne_univ g hV hs) _).trans ?_
-  refine (congrArg _ ((LinearEquiv.congr_fun (Iso.orientationEquiv_congr (eqToHom_refl _ _) _
-    (Iso.idxIso _).map_top) _).trans
-      (LinearEquiv.congr_fun (Iso.orientationEquiv_id _ _) _))).trans ?_
+  refine (intChainsLof_congr (face_prism_atOne_univ g hV hs) HEq.rfl).trans ?_
   refine (congrArg _ (faceCoeff_cyl_atOne_univ _ hV hs z)).trans ?_
   refine (map_zsmul _ _ _).trans ?_
   exact congrArg₂ (· • ·) (by rw [hn])
-    ((intChainsLof_faceAt_top (g.pushforward stdCylι₁) _ z).trans (congrArg _ hι.symm))
+    ((intChainsLof_faceAt_top (g.pushforward stdCylι₁) _ z).trans
+      (congrArg _ (orientationEquiv_triangulationCylinderι₁_iso_apply _ _ g.idx ⊤ _ z).symm))
 
 /-! ### The prism map of chains -/
 
@@ -438,48 +331,13 @@ theorem intChainsPrism_intChainsLof {n : ℕ} (g : simplicial.{u}.Generator X n)
 
 /-! ### The faces of the prism along the interval -/
 
-/-- The coefficient of the face of the cylinder `cyl ⟨k⟩` at `V × Δ¹`, for a stratum `V` of
-codimension one of the standard simplex, on the orientation `z × [0, 1]` of the cylinder given by
-`PLCell.orientationCylinderInterval ⊤`, is `w × [0, 1]`, where `w` is the coefficient of the face
-of the standard simplex at `V` in `SymplecticGeometry.MFSet.simplicial` applied to `z`. There is
-no sign. -/
-theorem faceCoeff_cyl_interval (k : ℕ) (V : (simplex.{u} k).Idx)
-    (hV : (simplex.{u} k).dim ⊤ = (simplex.{u} k).dim V + 1)
-    (z : (simplex.{u} k).orientation ⊤) :
-    (stdCyl).faceCoeff (cyl ⟨k⟩) (interval V) (cylinder_dim_interval_eq_add_one hV)
-        ((simplex.{u} k).orientationCylinderInterval ⊤ z) =
-      (simplex.{u} (V.val.card - 1)).orientationCylinderInterval ⊤
-        (simplicial.faceCoeff ⟨k⟩ V hV z) := by
-  have hVlt : V < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; omega)
-  have hsl : (interval V : (simplex.{u} k).CylinderIdx) < interval ⊤ :=
-    interval_lt_interval_iff.mpr hVlt
-  have hS : (cylinderSimplexFaceIso k V).idxIso (interval ⊤) =
-      (interval ⊤ : (simplex.{u} (V.val.card - 1)).CylinderIdx) :=
-    (cylinderSimplexFaceIso_idxIso_interval V ⊤).trans (congrArg interval (OrderIso.map_top _))
-  have hR : Iso.idxIso (cylinderFaceIntervalIso (simplex.{u} k) V ≫ cylinderSimplexFaceIso k V) ⊤ =
-      (interval ⊤ : (simplex.{u} (V.val.card - 1)).CylinderIdx) := by
-    rw [comp_idxIso, OrderIso.trans_apply, cylinderFaceIntervalIso_idxIso_top, hS]
-  -- The goal is not type-correct at the transparency of `rw` while it involves the cell of
-  -- `cyl ⟨k⟩` and its face identification, which are those of the cylinder on the simplex only by
-  -- definition; so the first steps are terms.
-  refine (triangulationCylinder_simplicialTriangulation_faceCoeff_cyl_apply k (interval V) _ hsl
-    _).trans ?_
-  refine (LinearEquiv.congr_fun (Iso.orientationEquiv_congr
-    ((triangulationCylinder_simplicialTriangulation_faceIso_cyl_interval ⟨k⟩ V).trans
-      (cylinderFaceIntervalSimplexIso_def V))
-    _ hR) _).trans ?_
-  erw [Iso.orientationEquiv_comp _ _ cylinderFaceIntervalIso_idxIso_top hS,
-    LinearEquiv.trans_apply, orientationEquiv_cylinderFaceIntervalIso_incidence_cylinder,
-    Iso.orientationEquiv_congr (cylinderSimplexFaceIso_def k V) hS
-      (by rw [Iso.cylinder_idxIso_interval, OrderIso.map_top]),
-    Iso.orientationEquiv_cylinder_orientationCylinderInterval _ _ _ (OrderIso.map_top _),
-    simplicial_faceCoeff_apply V hV hVlt]
-
 /-- **The face of the prism along the interval.** For a generator `g` of degree `n + 1` of the
 standard simplicial MF-set and a stratum `V` of codimension one of its simplex, the face of the
 prism of `g` at the stratum `V × Δ¹` of the cylinder, on the coefficient of that face applied to
 the orientation `z × [0, 1]` of the prism, is the image under the prism map of the face of `g` at
-`V`, on the coefficient of that face applied to `z`. There is no sign. -/
+`V`, on the coefficient of that face applied to `z`. There is no sign. This is
+`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_interval` for the
+standard triangulation, whose isomorphisms `simplicialTriangulation.cellIso` are identities. -/
 theorem intChainsLof_face_prism_interval {n : ℕ} (g : simplicial.{u}.Generator X (n + 1))
     (V : (simplex.{u} g.idx.down).Idx)
     (hV : (simplicial.{u}.cell g.idx).dim ⊤ = (simplicial.{u}.cell g.idx).dim V + 1)
@@ -491,14 +349,14 @@ theorem intChainsLof_face_prism_interval {n : ℕ} (g : simplicial.{u}.Generator
           ((simplex.{u} g.idx.down).orientationCylinderInterval ⊤ z)) =
       intChainsPrism X n
         (simplicial.intChainsLof (g.face V hV) (simplicial.faceCoeff g.idx V hV z)) := by
-  -- The goal is not type-correct at the transparency of `rw`, as in the face at the end `0`; so
-  -- the steps are terms.
-  refine (intChainsLof_eq_of_eq (face_prism_interval g V hV) _).trans
-    ((congrArg _ ?_).trans (intChainsPrism_intChainsLof _ _).symm)
-  refine (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (eqToHom_refl _ _) _
-    (Iso.idxIso _).map_top) _).trans ((LinearEquiv.congr_fun (Iso.orientationEquiv_id _ _) _).trans
-      ?_)
-  exact faceCoeff_cyl_interval g.idx.down V hV z
+  -- The goal is not type-correct at the transparency of `rw`, as the cell of the prism is the
+  -- cylinder on the standard simplex only by unfolding; so the steps are terms.
+  refine (congrArg _ (congrArg _ (congrArg _
+    (orientationEquiv_simplicialTriangulation_cellIso_apply g.idx ⊤ _ z).symm))).trans
+    (((simplicialTriangulation.intChainsLof_face_cylinderGenerator_interval
+      isOrdered_simplicialTriangulation g V hV z).trans (congrArg _ (congrArg _ ?_))).trans
+      (intChainsPrism_intChainsLof _ _).symm)
+  exact orientationEquiv_simplicialTriangulation_cellIso_apply _ ⊤ _ _
 
 /-! ### The boundary of the prism -/
 

@@ -179,10 +179,7 @@ theorem intChainsRetraction_comp_intChainsMap {f : C(X, X')} (hf : Function.Inje
       intChainsRetraction_intChainsLof _ hg, LinearMap.id_comp]
     -- The generator `(g.postcomp f).preimage hg` is `g` (`preimage_postcomp`), with the same
     -- index, so the summands agree.
-    exact (intChainsLof_eq_of_eq (Generator.preimage_postcomp hf g hg) z).trans <|
-      congrArg (Y.intChainsLof g) <| DFunLike.congr_fun
-        ((PLCell.Iso.orientationEquiv_congr (eqToHom_refl _ _) _ (OrderIso.map_top _)).trans
-          (PLCell.Iso.orientationEquiv_id _ _)) z
+    exact intChainsLof_congr (Generator.preimage_postcomp hf g hg) HEq.rfl
 
 /-- The map of chains over `ℤ` induced by an injective map is injective. -/
 theorem intChainsMap_injective {f : C(X, X')} (hf : Function.Injective f) (n : ℕ) :
