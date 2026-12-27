@@ -36,19 +36,21 @@ the matrices of the branches on the path in the tree from `v` to the mark
 has rank one, their vectors are dependent (`TreeCurve.det_markVector_eq_zero_of_crosses`).
 
 Over a field, a transition matrix has nonzero determinant as soon as the matrix of every branch
-on its path does (`TreeCurve.det_transitionMatrix_ne_zero_of_crosses`), by induction along the
-path. When the matrices of a branch and of its reverse multiply to a nonzero scalar
-`c f • 1` at their node `f`, the transition matrices compose along the tree up to a nonzero
-scalar (`TreeCurve.exists_transitionMatrix_mul_transitionMatrix`): rescaling the matrices of the
-branches `(f, true)` by `(c f)⁻¹` makes them invertible matrices inverse on reversed branches, to
-which Tau Ceti's `TauCeti.SerreGraph.SpanningTree.weight_path_mul_weight_path` applies. The
+on its path does (`TreeCurve.det_transitionMatrix_ne_zero_of_crosses`), since its determinant is
+the product of their determinants. When the matrices of a branch and of its reverse multiply to
+a nonzero scalar `c f • 1` at their node `f`, the transition matrices compose along the tree up
+to a nonzero scalar (`TreeCurve.exists_transitionMatrix_mul_transitionMatrix`): rescaling the
+matrices of the branches `(f, true)` by `(c f)⁻¹` makes them invertible matrices inverse on
+reversed branches, to which Tau Ceti's
+`TauCeti.SerreGraph.SpanningTree.weight_path_mul_weight_path` applies. The
 vectors of one mark on two components then differ by the transition matrix between them, up to a
 nonzero scalar (`TreeCurve.exists_markVector_eq_smul_mulVec`). When instead every branch matrix
 has rank one, sending `u` to a nonzero multiple of `[u, y b] • y a`, for homogeneous coordinates
 `y` of the special points with `a` the flag point of the branch and `b` that of its reverse,
-induction along the path in the tree from `v` to the component of a mark shows that the vector of
-the mark on `v` is a nonzero multiple of `y q`, for the special point `q` of `v` at the projection
-`C.pointToward v i` of the mark (`TreeCurve.exists_markVector_eq_smul_pointToward`): each step
+induction along the path in the tree from `v` to the component of a mark
+(`TauCeti.SerreGraph.crosses_induction`) shows that the vector of the mark on `v` is a nonzero
+multiple of `y q`, for the special point `q` of `v` at the projection `C.pointToward v i` of the
+mark (`TreeCurve.exists_markVector_eq_smul_pointToward`): each step
 goes through the first branch `e` of the path (`TreeCurve.transitionMatrix_eq_mul_of_crosses`),
 and `[y q, y b]` is nonzero since the projection onto the target of `e` is not the flag point of
 the reverse of `e`.
@@ -292,22 +294,10 @@ theorem markVector_congr_of_crosses {M M' : (serreGraph C.data).E → Matrix (Fi
     (m : L → Fin 2 → R) {v : C.V} {i : L}
     (h : ∀ e, (serreGraph C.data).Crosses v (C.marking.point i).1 e → M e = M' e) :
     C.markVector M m v i = C.markVector M' m v i := by
-  induction hn : (serreGraph C.data).dist v (C.marking.point i).1
-    using Nat.strong_induction_on generalizing v with
-  | _ n ih =>
-  by_cases hv : (C.marking.point i).1 = v
-  · subst hv
-    rw [markVector_fst, markVector_fst]
-  obtain ⟨e, rfl, he⟩ := exists_crosses_of_ne (Ne.symm hv)
-  -- The path from the source of `e` to the mark starts with `e`; its target is closer to the mark.
-  have hdist :
-      (serreGraph C.data).dist ((serreGraph C.data).tgt e) (C.marking.point i).1 < n := by
-    rw [← hn, he.dist_src_eq]
-    lia
-  have ih' := ih _ hdist (v := (serreGraph C.data).tgt e)
-    (fun e' he' ↦ h e' (he.isBetween_tgt.crosses_of_crosses_right he')) rfl
-  rw [C.markVector_eq_mulVec_of_crosses M m he, C.markVector_eq_mulVec_of_crosses M' m he,
-    h e he, ih']
+  refine SerreGraph.crosses_induction (C.isTree.nonempty_path v (C.marking.point i).1)
+    (by rw [markVector_fst, markVector_fst]) fun e he ih ↦ ?_
+  rw [C.markVector_eq_mulVec_of_crosses M m he.crosses_src,
+    C.markVector_eq_mulVec_of_crosses M' m he.crosses_src, h e he, ih]
 
 /-- A ring homomorphism carries the vector of a mark to the vector of the mark for the images of
 the branch matrices and of the homogeneous coordinates of the marks. -/
@@ -329,30 +319,24 @@ open scoped Matrix
 variable {K : Type*} [Field K] {M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K}
   {c : C.Flag → K}
 
-/-- If every branch matrix has nonzero determinant, so do the transition matrices. -/
-theorem det_transitionMatrix_ne_zero (hM : ∀ e, (M e).det ≠ 0) (v w : C.V) :
-    (C.transitionMatrix M v w).det ≠ 0 := by
-  rw [det_transitionMatrix]
-  exact Quiver.Path.weight_ne_zero (fun e ↦ hM _) _
-
 /-- **The determinant along a path.** If the matrix of every branch on the path in the tree from
 `v` to `w` has nonzero determinant, so does the transition matrix from `v` to `w`. -/
 theorem det_transitionMatrix_ne_zero_of_crosses {v w : C.V}
     (hM : ∀ e, (serreGraph C.data).Crosses v w e → (M e).det ≠ 0) :
     (C.transitionMatrix M v w).det ≠ 0 := by
-  induction hn : (serreGraph C.data).dist v w using Nat.strong_induction_on generalizing v with
-  | _ n ih =>
-  by_cases hv : v = w
-  · subst hv
-    simp
-  obtain ⟨e, rfl, he⟩ := exists_crosses_of_ne hv
-  -- The path from the source of `e` to `w` starts with `e`; its target is closer to `w`.
-  have hdist : (serreGraph C.data).dist ((serreGraph C.data).tgt e) w < n := by
-    rw [← hn, he.dist_src_eq]
-    lia
-  rw [C.transitionMatrix_eq_mul_of_crosses M he, Matrix.det_mul]
-  exact mul_ne_zero (hM e he)
-    (ih _ hdist (fun e' he' ↦ hM e' (he.isBetween_tgt.crosses_of_crosses_right he')) rfl)
+  -- The determinant is the product over the darts of the path in the tree, which are the
+  -- branches crossed from `v` to `w`.
+  rw [det_transitionMatrix]
+  refine (SerreGraph.Path.weight_eq_prod_map_darts _ (fun e ↦ (M e).det) _).trans_ne
+    (List.prod_ne_zero fun h ↦ ?_)
+  obtain ⟨e, he, h0⟩ := List.mem_map.1 h
+  exact hM e ((C.isTree.isAcyclic.crosses_iff_mem_darts
+    (C.isTree.spanningTree.isReduced_path v w)).2 he) h0
+
+/-- If every branch matrix has nonzero determinant, so do the transition matrices. -/
+theorem det_transitionMatrix_ne_zero (hM : ∀ e, (M e).det ≠ 0) (v w : C.V) :
+    (C.transitionMatrix M v w).det ≠ 0 :=
+  C.det_transitionMatrix_ne_zero_of_crosses fun e _ ↦ hM e
 
 /-- If the matrices of a branch and of its reverse multiply to a nonzero scalar `c f` at their
 node `f`, every branch matrix has nonzero determinant. -/
@@ -471,20 +455,12 @@ theorem exists_markVector_eq_smul_pointToward {M : (serreGraph C.data).E → Mat
     (v : C.V) (i : L) :
     ∃ q, C.marking.specialPoint q = ⟨v, C.pointToward v i⟩ ∧
       ∃ c : K, c ≠ 0 ∧ C.markVector M (fun j ↦ y (.inr j)) v i = c • y q := by
-  induction hn : (serreGraph C.data).dist v (C.marking.point i).1
-    using Nat.strong_induction_on generalizing v with
-  | _ n ih =>
-  by_cases hv : (C.marking.point i).1 = v
-  · subst hv
-    exact ⟨.inr i, by rw [Marking.specialPoint_inr, pointToward_fst], 1, one_ne_zero,
-      by rw [markVector_fst, one_smul]⟩
-  obtain ⟨e, rfl, he⟩ := exists_crosses_of_ne (Ne.symm hv)
-  -- The path from the source of `e` to the mark starts with `e`; its target is closer to the mark.
-  have hdist :
-      (serreGraph C.data).dist ((serreGraph C.data).tgt e) (C.marking.point i).1 < n := by
-    rw [← hn, he.dist_src_eq]
-    lia
-  obtain ⟨q, hq, c, hc, hm⟩ := ih _ hdist _ rfl
+  refine SerreGraph.crosses_induction (C.isTree.nonempty_path v (C.marking.point i).1)
+    ⟨.inr i, by rw [Marking.specialPoint_inr, pointToward_fst], 1, one_ne_zero,
+      by rw [markVector_fst, one_smul]⟩ fun e he ih ↦ ?_
+  -- The path in the tree from the source of `e` to the mark starts with `e`.
+  replace he := he.crosses_src
+  obtain ⟨q, hq, c, hc, hm⟩ := ih
   obtain ⟨d, hd, hMe⟩ := hM e
   -- The projection onto the target of `e` is not the flag point of the reverse of `e`, so their
   -- coordinates are independent.
