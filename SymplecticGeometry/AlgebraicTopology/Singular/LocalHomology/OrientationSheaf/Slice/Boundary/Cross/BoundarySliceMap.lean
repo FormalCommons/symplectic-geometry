@@ -191,8 +191,8 @@ theorem
           (subset_compl_singleton_iff.2
             (show h.boundarySliceHomeomorph x ∉
                 (((↑) : (f'.halfSpaceModelWithCorners hf').boundary C → C) ⁻¹' K)ᶜ ∪ ∅ from
-              fun hx' ↦ hx'.elim (· (mem_of_mem_nhds hKx :
-                (h.boundarySliceHomeomorph x : C) ∈ K)) id)))
+              notMem_compl_union (mem_of_mem_nhds hKx :
+                (h.boundarySliceHomeomorph x : C) ∈ K) (notMem_empty _))))
           (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) γ := by
   let := h.chartedSpace
   let := hb.chartedSpace
@@ -262,8 +262,8 @@ theorem
       subset_union_right (fun _ hy ↦ hy.elim id False.elim) hβ
       (fun y hyU hyP ↦ germ_orientationSheaf_eq_productChartWithBoundaryCross k h he hn hpq hr.le
         hK hDK hKU t u α hα y hyU hyP) x hxU
-      (fun hx' ↦ hx'.elim (· (mem_of_mem_nhds hK'x :
-        ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ K')) id)
+      (notMem_compl_union (mem_of_mem_nhds hK'x :
+        ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ K') (notMem_empty _))
       (Filter.mem_of_superset hK'x fun y hy hyP ↦ hyP.elim (absurd hy) id)
       (Filter.mem_of_superset hK'x fun y hy hyQ ↦ absurd hy hyQ)
     refine orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBoundary k h he hb
