@@ -83,8 +83,7 @@ theorem exists_isAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [Fintype
       (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
       (∀ X, (∃ m, U X = fun _ ↦ m) ∨ (∃ a, U X = u a) ∨ (∃ b j, U X = V b j) ∨
         ∃ a k, U X = W a k) ∧
-      ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
-        ∑ X, f (U X) = ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) + ∑ a, ∑ k, f (W a k) := by
+      HasSphereSum U fun f ↦ ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) + ∑ a, ∑ k, f (W a k) := by
   classical
   obtain ⟨-, -, R, U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hneck⟩ :=
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T hu l hV hl n hn
@@ -107,7 +106,7 @@ theorem exists_isAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [Fintype
     (.inl ⟨_, fun h ↦ ha₀ (ιT.injective
       (spliceAllNeckTreesInl_injective _ _ _ _ (h.trans hroot)))⟩)
   exact ⟨R', _, hA, by rw [hr, hroot, hU], hS, fun X ↦ kU (g X),
-    fun f hf ↦ by rw [hsum f hf, k4 f hf]⟩
+    hsum.trans k4⟩
 
 end BubbleLevelTree
 

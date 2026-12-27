@@ -191,7 +191,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
     -- A sum over the spheres of the joined tree splits into the merged tree and the other trees.
     refine ⟨φ, hφ, .inl ⟨R', U', hUA', hroot', hstab', fun X ↦ (hreg' X).1,
       fun X ↦ (hreg' X).2, fun f hf ↦ ?_⟩⟩
-    rw [hsum' f hf, Fintype.sum_option]
+    rw [hsum'.sum_eq f hf, Fintype.sum_option]
     -- `V'` is defined by cases, and reduces to `U` and `V k` on `none` and `some k`.
     change ∑ X, f (U X) + ∑ k : {k // k ∉ s}, ∑ j, f (V k j) = _
     rw [hcompl fun k ↦ ∑ j, f (V k j), hTsum f hf, add_assoc, Finset.sum_add_sum_compl]
@@ -216,7 +216,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
         exacts [hregC _, ⟨hVs k j, hVJ k j⟩]
       exact ⟨φ, hφ, .inl ⟨R', U', hUA', hroot', hstab', fun X ↦ (hreg' X).1,
         fun X ↦ (hreg' X).2,
-        fun f hf ↦ by rw [htot f hf, hsum' f hf, hcompl fun k ↦ ∑ j, f (V k j)]⟩⟩
+        fun f hf ↦ by rw [htot f hf, hsum'.sum_eq f hf, hcompl fun k ↦ ∑ j, f (V k j)]⟩⟩
     · -- Every child is in `s`, so the total is `0`.
       have hs : sᶜ = ∅ := Finset.eq_empty_of_forall_notMem fun k hk ↦
         hne ⟨⟨k, Finset.mem_compl.1 hk⟩⟩

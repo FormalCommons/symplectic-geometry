@@ -9,11 +9,11 @@ public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
 public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
+import SymplecticGeometry.Geometry.Manifold.Flow.Velocity
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.RegularLevel
 import SymplecticGeometry.Topology.ContinuousOn
 import TauCeti.Dynamics.Flow.Lyapunov
-import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Geometry.Manifold.Morse.PseudoGradient.ExitTime
 
 /-!
@@ -138,12 +138,12 @@ theorem mvfderiv_comp_levelPoint_apply_eq_zero {F : Type*} [NormedAddCommGroup F
   have hπ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) (hX.levelPoint a) x :=
     ((hX.contMDiffOn_levelPoint le_rfl hf ha).contMDiffAt (hO.mem_nhds hx)).mdifferentiableAt
       one_ne_zero
-  have h := Manifold.hasDerivAt_comp_curve (γ := fun t ↦ hX.flow t x) (t := 0)
-    (by rw [Flow.map_zero_apply]; exact hφ.comp x hπ) (hX.isMIntegralCurve_flow x 0)
-  have hconst : (φ ∘ hX.levelPoint a) ∘ (fun t ↦ hX.flow t x) = fun _ ↦ φ (hX.levelPoint a x) :=
+  have h := Flow.hasDerivAt_comp_zero_of_isMIntegralCurve (hX.isMIntegralCurve_flow x)
+    (hφ.comp x hπ)
+  have hconst : (fun t ↦ (φ ∘ hX.levelPoint a) (hX.flow t x)) =
+      fun _ ↦ φ (hX.levelPoint a x) :=
     funext fun t ↦ congrArg φ (hX.levelPoint_flow_of_isRegularValue ha hx t)
-  beta_reduce at h
-  rw [hconst, Flow.map_zero_apply] at h
+  rw [hconst] at h
   exact h.unique (hasDerivAt_const _ _)
 
 /-- **Functions carried from a regular level are as regular as `f`.** If `f` is `C^n` (`1 ≤ n`),

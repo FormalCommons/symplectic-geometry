@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetKernel
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetLp
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
-import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Kernel
 
 /-!
 # Kernel elements of the weighted cylinder operator on `H¹` lie in `W^{1,r}`
@@ -34,7 +34,8 @@ of period one in `t`, and that the class of its jet lies in `W^{1,r}` and in the
 The weighted coefficient field is smooth (`CylinderFrame.contDiff_weightedCoeff`), essentially
 bounded, of period one in `t`, with principal part `∂ₛ + i ∂ₜ`. So `ζ` is the jet of a smooth
 periodic map `ζ₀` that solves the equation at every point
-(`Floer.exists_contDiff_periodic_ae_eq_jet_of_jetOperator_eq_zero`). Its zeroth-order part is
+(`TauCeti.CylinderSobolev.exists_contDiff_periodic_ae_eq_jet_of_jetOperator_eq_zero`). Its
+zeroth-order part is
 bounded at every point of the strip (`CylinderFrame.exists_norm_weightedCoeff_le`), since the
 frame's coefficient field is continuous, has period one in `t` and converges uniformly in `t` at
 both ends (`TauCeti.exists_forall_norm_le_of_periodic_of_tendstoUniformlyOn`). The window
