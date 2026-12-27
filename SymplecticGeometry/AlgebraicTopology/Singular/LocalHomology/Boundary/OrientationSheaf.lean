@@ -13,7 +13,6 @@ public import SymplecticGeometry.LinearAlgebra.Dual.Finrank
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import SymplecticGeometry.Topology.Sheaves.Abelian
 public import SymplecticGeometry.Topology.Category.TopTriple
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Homeomorph
 import Mathlib.Topology.Sheaves.Stalks
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
 

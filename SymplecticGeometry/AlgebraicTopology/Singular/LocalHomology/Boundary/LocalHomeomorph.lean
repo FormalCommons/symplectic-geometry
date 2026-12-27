@@ -6,8 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.OpenEmbedding
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 import TauCeti.CategoryTheory.Preadditive.NSMul
 
 /-!
@@ -282,11 +281,6 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
           (f.halfSpaceModelWithCorners hf) rfl z) hz := by
   have h := orientationSheafBoundaryMap_germ_isOpenEmbedding k hf hn e he.isOpenEmbedding V z hz
   rw [pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_assoc
-      k _ _ e he,
-    stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph k _ _
-      _ (he.isHomeomorph_restrictModelWithCornersBoundary _ _ rfl)] at h
-  have h := orientationSheafBoundaryMap_germ_isOpenEmbedding k hf hn e he.isOpenEmbedding V z hz
-  rw [pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_assoc
     k _ _ e he] at h
   set eB := (he.homeomorph e).restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
     (f.halfSpaceModelWithCorners hf) rfl
@@ -310,20 +304,16 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
             z).hom =
       (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M')
           𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ _ (eB z) hz := by
-    rintro g rfl hgz hg
+    rintro g rfl hgz _
     have hS :=
       stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph
-        k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) _
-        (Homeomorph.isHomeomorph eB) hg z
+        k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) eB.toContinuousMap
+        (Homeomorph.isHomeomorph eB) z
     -- term steps: the stalk of the identity is at `eB z` written through `TopCat.ofHom`
     exact (whisker_eq _ ((Category.assoc _ _ _).symm.trans (eq_whisker hS _))).trans
       ((whisker_eq _ (Iso.inv_hom_id _)).trans (Category.comp_id _))
-  have hid : (orientationSheafPushforwardIsoOfIsHomeomorph k (f.halfSpaceModelWithCorners hf)
-        (f.halfSpaceModelWithCorners hf) e he).hom.hom.app (op V) ≫
-      (orientationSheafPushforwardIsoOfIsHomeomorph k (f.halfSpaceModelWithCorners hf)
-        (f.halfSpaceModelWithCorners hf) e he).inv.hom.app (op V) = 𝟙 _ := by
-    rw [← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id,
-      ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app]
+  have hid := ((sheafToPresheaf _ _).mapIso (orientationSheafPushforwardIsoOfIsHomeomorph k
+    (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) e he)).hom_inv_id_app (op V)
   -- term steps: the sections of `𝔬_M` over `e⁻¹ V` are typed in the pushforward `e_* 𝔬_M` in `h`,
   -- and `rw` then builds ill-typed motives
   exact ((Category.id_comp _).symm.trans (eq_whisker hid.symm _)).trans
@@ -396,7 +386,6 @@ theorem orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph
       (f.halfSpaceModelWithCorners hf) rfl z) hzV)).symm.trans
     ((Category.assoc _ _ _).symm.trans
       (germ_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc k _ _ e he V z hzV _).symm)
-
 
 /-- At a boundary point `z` of `M` fixed by a homeomorphism `e : M → M`, the stalk endomorphism
 `orientationSheafStalkEndOfIsHomeomorph` of `e` at `z` is carried by `orientationSheafStalkIso`
