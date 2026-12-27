@@ -82,58 +82,22 @@ theorem sphericalClass_sphereCutOuterFinset_of_isEquiconnecting {X : Type} [Topo
     (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (r i)) (hr : ∀ i ∈ s, 0 ≤ r i)
     (hc : ∀ i ∈ s, ∀ y ∈ closedBall (z i) (r i), (w y, c i) ∈ W) :
     sphericalClass (sphereCutOuterFinset w z r c s h hd) = sphericalClass w := by
-  classical
-  -- the cutting formula asks for its hypotheses at every index, so extend `r` and `c` off `s` by
-  -- the circle of radius `0` and the value of `w` at its centre
-  set r' : ι → ℝ := fun i => if i ∈ s then r i else 0
-  set c' : ι → X := fun i => if i ∈ s then c i else w (z i)
-  have h' : ∀ i, ∀ y ∈ sphere (z i) (r' i), w y = c' i := by
-    intro i y hy
-    by_cases hi : i ∈ s
-    · simp only [r', c', hi, ite_true] at hy ⊢
-      exact h i hi y hy
-    · simp only [r', c', hi, ite_false, sphere_zero, mem_singleton_iff] at hy ⊢
-      rw [hy]
-  have hr' : ∀ i, 0 ≤ r' i := fun i => by
-    by_cases hi : i ∈ s
-    · simpa [r', hi] using hr i hi
-    · simp [r', hi]
-  have hd' : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (r' i) :=
-    fun i hi j hj hij => by
-      simpa only [Function.onFun, r', Finset.mem_coe.1 hi, Finset.mem_coe.1 hj, ite_true] using
-        hd hi hj hij
-  have hout : sphereCutOuterFinset w z r' c' s (fun i _ => h' i) hd' =
-      sphereCutOuterFinset w z r c s h hd := by
-    ext p
-    induction p with
-    | infty => simp
-    | coe y =>
-      by_cases hy : ∃ i ∈ s, y ∈ ball (z i) (r i)
-      · obtain ⟨i, hi, hyi⟩ := hy
-        rw [sphereCutOuterFinset_apply_coe_of_mem_ball _ _ _ hi hyi,
-          sphereCutOuterFinset_apply_coe_of_mem_ball _ _ _ hi (by simpa [r', hi] using hyi)]
-        simp [c', hi]
-      · push Not at hy
-        rw [sphereCutOuterFinset_apply_coe_of_notMem_ball _ _ _ hy,
-          sphereCutOuterFinset_apply_coe_of_notMem_ball _ _ _ fun i hi => by
-            simpa [r', hi] using hy i hi]
-  have hdisc :
-      ∀ i ∈ s, sphericalClass (sphereCutDisc w (z i) (r' i) (c' i) (hr' i) (h' i)) = 0 := by
-    intro i hi
-    refine sphericalClass_eq_zero_of_isEquiconnecting hW (c := c' i) fun p => ?_
+  have hdisc : ∀ i ∈ s.attach, sphericalClass
+      (sphereCutDisc w (z i) (r i) (c i) (hr i i.property) (h i i.property)) = 0 := by
+    rintro ⟨i, hi⟩ -
+    refine sphericalClass_eq_zero_of_isEquiconnecting hW (c := c i) fun p => ?_
     induction p with
     | infty => rw [sphereCutDisc_apply_infty]; exact hW.mk_self_mem _
     | coe y =>
       rcases le_or_gt ‖y‖ 1 with hy | hy
       · rw [sphereCutDisc_apply_coe_of_norm_le_one _ _ hy]
-        simp only [c', r', hi, ite_true]
         refine hc i hi _ ?_
         simpa [dist_eq_norm, Complex.norm_real, abs_of_nonneg (hr i hi)] using
           mul_le_of_le_one_right (hr i hi) hy
       · rw [sphereCutDisc_apply_coe_of_one_lt_norm _ _ hy]
         exact hW.mk_self_mem _
-  have key := sphericalClass_eq_sphereCutOuterFinset_add_sum w s h' hr' hd'
-  rw [Finset.sum_eq_zero hdisc, add_zero, hout] at key
+  have key := sphericalClass_eq_sphereCutOuterFinset_add_sum w s h hr hd
+  rw [Finset.sum_eq_zero hdisc, add_zero] at key
   exact key.symm
 
 section Limit

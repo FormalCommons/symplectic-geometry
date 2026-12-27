@@ -44,6 +44,11 @@ on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.F
   bound `S`; the first asks only what keeps the unstable cone, the second also what the λ-lemma
   needs. `SymplecticGeometry.FlowConeEstimates.mono`, `SymplecticGeometry.FlowBoxEstimates.mono`:
   these hold on every smaller box.
+* `SymplecticGeometry.FlowSlabEstimates`: the box estimates of the time-`s` maps and the slab
+  estimates of the time-one map, with constants `κ < 1 < θ`, `ε`, `L` and a slope bound `S`
+  that satisfy two inequalities; `SymplecticGeometry.FlowSlabEstimates.mono`,
+  `SymplecticGeometry.FlowSlabEstimates.congr`: they hold on every smaller box and depend only on
+  the time maps on the box.
 * `SymplecticGeometry.forall_mem_box_of_mem_box`: an orbit segment of length at most one whose
   two ends lie in the box lies in the box, when `t ↦ Φ t q` is continuous on `[0, 1]`, `Φ` is a
   semiflow on the box, and the time-`s` maps, `0 < s ≤ 1`, send points of the box into the slab
@@ -165,6 +170,42 @@ theorem FlowBoxEstimates.congr [NormedSpace ℝ Eᵤ] {S : ℝ≥0} {Ψ : ℝ �
   exists_boxEstimates s hs := by
     obtain ⟨k, m, ε, B, hk, hm, hmS, hkS, hF⟩ := hΦs.exists_boxEstimates s hs
     exact ⟨k, m, ε, B, hk, hm, hmS, hkS, hF.congr (h s)⟩
+
+/-- The estimates of a flow `Φ` on the box `‖x‖, ‖y‖ ≤ r` with fixed constants: `κ < 1 < θ`,
+`θ + ε (1 + S) ≤ ‖L⁻¹‖₊⁻¹` and `κ S + ε ≤ θ S`, the time-`s` maps, `0 < s ≤ 1`, satisfy
+`SymplecticGeometry.FlowBoxEstimates` with slope bound `S`, and the time-one map satisfies
+`SymplecticGeometry.SlabBoxEstimates` with `κ`, `ε` and `L`. -/
+structure FlowSlabEstimates [NormedSpace ℝ Eᵤ] (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ)
+    (S κ θ ε : ℝ≥0) (L : Eᵤ ≃L[ℝ] Eᵤ) : Prop where
+  /-- The constant `κ` of the stable coordinate is less than one. -/
+  κ_lt_one : κ < 1
+  /-- The constant `θ` of the unstable coordinate is greater than one. -/
+  one_lt_θ : 1 < θ
+  /-- The bound of `L⁻¹` leaves room for `θ` and the error `ε` on the cone of slope `S`. -/
+  add_mul_le : θ + ε * (1 + S) ≤ ‖(L.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹
+  /-- The constants keep the cone of slope `S`. -/
+  mul_add_le : κ * S + ε ≤ θ * S
+  /-- The box estimates of the time-`s` maps with slope bound `S`. -/
+  flowBoxEstimates : FlowBoxEstimates Φ r S
+  /-- The slab estimates of the time-one map. -/
+  slabBoxEstimates : SlabBoxEstimates (Φ 1) r κ ε L
+
+/-- The estimates of `SymplecticGeometry.FlowSlabEstimates` on a box hold on every smaller box. -/
+theorem FlowSlabEstimates.mono [NormedSpace ℝ Eᵤ] {S κ θ ε : ℝ≥0} {L : Eᵤ ≃L[ℝ] Eᵤ} {r' : ℝ}
+    (h : FlowSlabEstimates Φ r S κ θ ε L) (hr : r' ≤ r) : FlowSlabEstimates Φ r' S κ θ ε L :=
+  { h with
+    flowBoxEstimates := h.flowBoxEstimates.mono hr
+    slabBoxEstimates := h.slabBoxEstimates.mono hr }
+
+/-- The estimates of `SymplecticGeometry.FlowSlabEstimates` depend only on the values of the time
+maps on the box. -/
+theorem FlowSlabEstimates.congr [NormedSpace ℝ Eᵤ] {S κ θ ε : ℝ≥0} {L : Eᵤ ≃L[ℝ] Eᵤ}
+    {Ψ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} (hΦ : FlowSlabEstimates Φ r S κ θ ε L)
+    (h : ∀ t, EqOn (Φ t) (Ψ t) (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)) :
+    FlowSlabEstimates Ψ r S κ θ ε L :=
+  { hΦ with
+    flowBoxEstimates := hΦ.flowBoxEstimates.congr h
+    slabBoxEstimates := hΦ.slabBoxEstimates.congr (h 1) }
 
 /-- Under `SymplecticGeometry.FlowConeEstimates`, the time-`v` maps, `0 < v ≤ 1`, keep the stable
 axis `y = 0` on the box. -/
