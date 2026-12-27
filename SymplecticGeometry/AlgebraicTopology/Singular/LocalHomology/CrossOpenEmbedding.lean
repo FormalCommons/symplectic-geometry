@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import SymplecticGeometry.Topology.Category.TopPair
+import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Connecting
 
 /-!
 # The cross product of pairs carried along an open embedding
@@ -49,6 +50,21 @@ of the excision on inner pairs along `W ⊆ X × Y`, and the map of inner pairs 
 (`SymplecticGeometry.singularHomologyCrossComplUnionOfIsOpenEmbedding_restrictProdSubtype_comp`).
 The proof compares maps of pairs and uses no property of the cross product.
 
+The connecting map of the triple `(N, (N ∖ K') ∪ B', N ∖ K')` on the carried cross product of
+`a ⊗ b`, for `a` of degree `p`, is `(-1) ^ p` times the carried cross product of `a ⊗ γ` for the
+data restricted to `B`, read in the inner pair `((N ∖ K') ∪ B', N ∖ K')`, where
+`γ ∈ H_q'(B, B ∖ Q)` is a class whose image in `H_q'((Y ∖ Q) ∪ B, Y ∖ Q)` is the connecting map of
+the triple `(Y, (Y ∖ Q) ∪ B, Y ∖ Q)` on `b`
+(`singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδOfSubset`,
+and on classes over a commutative ring
+`singularHomologyMap_ofSubsetInnerPairMap_singularHomologyCrossComplUnionOfIsOpenEmbedding_tmul`).
+The sign comes from the connecting map on the cross product of pairs
+(`TopCat.singularHomologyCrossRelPair_comp_singularHomologyδOfSubset`); the two excisions commute
+with the connecting maps
+(`TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding_hom_comp_singularHomologyδOfSubset` and
+`TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding_inv_comp_singularHomologyδOfSubset`), and
+the comparison of the restricted data above identifies the result.
+
 This is the chart-free part of a product of local classes carried into a chart of a product, as
 in [Pardon2016], Definition A.6.2 and Section 4.1.
 
@@ -66,6 +82,10 @@ in [Pardon2016], Definition A.6.2 and Section 4.1.
   reading in local homology at the points of `P × (Q ∖ B)`.
 * `SymplecticGeometry.singularHomologyCrossComplUnionOfIsOpenEmbedding_restrictProdSubtype_comp`:
   its instance for the data restricted to `B`, compared with the inner pair of the triple of `N`.
+* `singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδOfSubset`:
+  the connecting map of the triple of `N` on the carried cross product, with the sign `(-1) ^ p`.
+* `singularHomologyMap_ofSubsetInnerPairMap_singularHomologyCrossComplUnionOfIsOpenEmbedding_tmul`:
+  the same on classes, over a commutative ring.
 
 ## References
 
@@ -74,7 +94,7 @@ in [Pardon2016], Definition A.6.2 and Section 4.1.
   and Section 4.1.
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Theorem 2.20: excision;
-  Section 3.B: the cross product and its naturality.
+  Section 3.B: the cross product, its naturality and its boundary formula.
 -/
 
 public section
@@ -405,6 +425,236 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_restrictProdSubtype_com
   exact TopPair.singularHomologyMap_comp ..
 
 end Restrict
+
+section Connecting
+
+/-! ### The connecting map of the carried cross product
+
+For `b ∈ H_q(Y, (Y ∖ Q) ∪ B)`, the connecting map of the triple `(N, (N ∖ K') ∪ B', N ∖ K')` on the
+carried cross product with `b` is `(-1) ^ p` times the carried cross product, for the data
+restricted to `B`, with a class `γ ∈ H_q'(B, B ∖ Q)` whose image in the inner pair
+`((Y ∖ Q) ∪ B, Y ∖ Q)` is the connecting map of the triple `(Y, (Y ∖ Q) ∪ B, Y ∖ Q)` on `b`,
+followed by the inclusion of `B'` into the inner pair `((N ∖ K') ∪ B', N ∖ K')`. -/
+
+/-- **The connecting map of the carried cross product.** In the setting of
+`SymplecticGeometry.singularHomologyCrossComplUnionOfIsOpenEmbedding`, let
+`b : T ⟶ H_q(Y, (Y ∖ Q) ∪ B; S)` and `γ : T ⟶ H_q'(B, B ∖ Q; S)`, with `q' + 1 = q`, be such that
+`γ` followed by the map `H_q'(B, B ∖ Q) ⟶ H_q'((Y ∖ Q) ∪ B, Y ∖ Q)` induced by the inclusion of
+`B` is `b` followed by the connecting map of the triple `(Y, (Y ∖ Q) ∪ B, Y ∖ Q)`. Then the
+carried cross product with `b`, followed by the connecting map of the triple
+`(N, (N ∖ K') ∪ B', N ∖ K')`, is `(-1) ^ p` times the carried cross product with `γ` for the data
+restricted to `B` (`ContinuousMap.restrictProdSubtype`), followed by the map
+`Hₙ'(B', B' ∖ K') ⟶ Hₙ'((N ∖ K') ∪ B', N ∖ K')` induced by the inclusion of `B'`. -/
+@[reassoc]
+theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδOfSubset
+    {p q q' n n' : ℕ} (h : p + q = n) (hq : q' + 1 = q) (h' : p + q' = n') {T : C}
+    (b : T ⟶ (TopPair.ofSubset (X := TopCat.of Y) (Qᶜ ∪ B)).singularHomology S q)
+    (γ : T ⟶ (TopPair.ofSubset (X := TopCat.of B)
+      ((((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅)).singularHomology S q')
+    (hγ : γ ≫ TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
+        (subset_union_left (s := Qᶜ) (t := B)) (TopCat.ofHom (ContinuousMap.subtypeVal B))
+        (fun y ↦ mem_union_right _ y.property)
+        (fun _ (hy : _ ∈ (((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) ↦ hy.elim id False.elim)) S q' =
+      b ≫ TopTriple.singularHomologyδOfSubset S (X := TopCat.of Y)
+        (subset_union_left (s := Qᶜ) (t := B)) q q' hq) :
+    (localHomology R P p ◁ b) ≫
+        singularHomologyCrossComplUnionOfIsOpenEmbedding R S hW j hj hPQ hPQW hK' hK'c hK'j hB
+          p q n h ≫
+        TopTriple.singularHomologyδOfSubset (R ⊗ S) (X := TopCat.of N)
+          (subset_union_left (s := K'ᶜ) (t := B')) n n' (by omega) =
+      ((-1 : ℤ) ^ p) • ((localHomology R P p ◁ γ) ≫
+        singularHomologyCrossComplUnionOfIsOpenEmbedding R S
+          (hW.preimage ((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).continuous)
+          (j.restrictProdSubtype hB) (j.isOpenEmbedding_restrictProdSubtype hB hj)
+          (hPQ.preimage (continuous_id.prodMap continuous_subtypeVal)) (fun _ hz ↦ hPQW hz)
+          (j.restrictProdSubtype_preimage_preimage_subtypeVal hB hK')
+          (hK'c.preimage continuous_subtypeVal)
+          (j.preimage_subtypeVal_subset_range_restrictProdSubtype hB hK'j)
+          (B := ∅) (B' := ∅) (by simp only [preimage_empty]) p q' n' h' ≫
+        -- The type ascription elaborates this map before it is composed, as in
+        -- `singularHomologyCrossComplUnionOfIsOpenEmbedding_restrictProdSubtype_comp`.
+        (TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
+          (subset_union_left (s := K'ᶜ) (t := B'))
+          (TopCat.ofHom (ContinuousMap.subtypeVal B')) (fun b ↦ mem_union_right _ b.property)
+          (S := (((↑) : B' → N) ⁻¹' K')ᶜ ∪ ∅) (fun _ hb ↦ hb.elim id False.elim))
+          (R ⊗ S) n' :)) := by
+  have : (tensorLeft (((TopPair.ofSubset (X := TopCat.of X) Pᶜ).singularChainComplex R).cycles
+      p)).PreservesEpimorphisms :=
+    NormalMonoCategory.preservesEpimorphisms_of_preservesCokernels _
+  -- Both sides end with the inverse excision on inner pairs along `W ⊆ X × Y` and the map of
+  -- inner pairs along `j`: on the right by the comparison of the restricted data, on the left
+  -- after moving the connecting map past the two excisions.
+  rw [singularHomologyCrossComplUnionOfIsOpenEmbedding_restrictProdSubtype_comp R S hW j hj hPQ
+      hPQW hK' hK'c hK'j hB, singularHomologyCrossComplUnionOfIsOpenEmbedding_def]
+  simp only [Category.assoc]
+  rw [singularHomologyComplUnionIsoOfIsOpenEmbedding_hom_comp_singularHomologyδOfSubset,
+    singularHomologyComplUnionIsoOfIsOpenEmbedding_inv_comp_singularHomologyδOfSubset_assoc
+      (R ⊗ S) (ContinuousMap.subtypeVal W) hW.isOpenEmbedding_subtypeVal
+      (S := ((↑) : W → X × Y) ⁻¹' (P ×ˢ Q)) rfl hPQ
+      (fun z hz ↦ ⟨⟨z, hPQW hz⟩, ContinuousMap.subtypeVal_apply _ _⟩)
+      (B := ((↑) : W → X × Y) ⁻¹' (Prod.snd ⁻¹' B)) rfl n n' (by omega),
+    singularHomologyInnerPairComplUnionIsoOfIsOpenEmbedding_hom]
+  -- The inclusion of `B` into the inner pair `((Y ∖ Q) ∪ B, Y ∖ Q)`, read as a map of pairs into
+  -- the space `(Y ∖ Q) ∪ B`.
+  have hE₁ := TopTriple.ofSubsetInnerPairMap_comp_ofSubsetPreimageValIso_inv
+    (subset_union_left (s := Qᶜ) (t := B)) (TopCat.ofHom (ContinuousMap.subtypeVal B))
+    (fun y ↦ mem_union_right _ y.property)
+    (fun _ (hy : _ ∈ (((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) ↦ hy.elim id False.elim)
+  have hid : MapsTo (𝟙 (TopCat.of X)) Pᶜ Pᶜ := fun _ hx ↦ hx
+  have hm : MapsTo (TopCat.ofHom ⟨Set.codRestrict (TopCat.ofHom (ContinuousMap.subtypeVal B))
+      (Qᶜ ∪ B) (fun y ↦ mem_union_right _ y.property),
+        (TopCat.ofHom (ContinuousMap.subtypeVal B)).hom.continuous.codRestrict _⟩ :
+          TopCat.of B ⟶ TopCat.of (Qᶜ ∪ B : Set Y))
+      ((((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) (Subtype.val ⁻¹' Qᶜ) :=
+    fun _ hy ↦ hy.elim id False.elim
+  -- The maps of pairs on `X × B` into the inner pair of the triple of `X × Y` agree.
+  have hE₂ : TopPair.ofSubsetMap (𝟙 (TopCat.of X) ⊗ₘ _)
+        (TopCat.mapsTo_tensorHom_preimage_union (A := Pᶜ) (A' := Pᶜ) _ _ hid hm) ≫
+      TopPair.prodUnionInnerPairMap (X := TopCat.of X) (Y := TopCat.of Y) Pᶜ
+        (subset_union_left (s := Qᶜ) (t := B)) ≫
+      TopTriple.innerPair.map (TopTriple.ofSubsetMap _ _ (TopCat.tensorObjIsoProd X Y).hom
+        (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_union_prod P Q B)
+        (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod P Q)) =
+      TopTriple.ofSubsetInnerPairMap
+        (subset_union_left (s := (P ×ˢ Q)ᶜ) (t := Prod.snd ⁻¹' B))
+        ((TopCat.tensorObjIsoProd X B).hom ≫
+          TopCat.ofHom ((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)))
+        (fun _ ↦ mem_union_right _ (Subtype.prop _))
+        ((show MapsTo (Prod.map id ((↑) : B → Y))
+            ((P ×ˢ (((↑) : B → Y) ⁻¹' Q))ᶜ ∪ Prod.snd ⁻¹' ∅) (P ×ˢ Q)ᶜ from
+            fun _ hz ↦ hz.elim id False.elim).comp
+          (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_union_prod P _ ∅)) := by
+    refine TopPair.hom_ext_of_fst _ ?_
+    ext z
+    apply Subtype.ext
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app]
+    -- Term-mode steps, not `rw`: the proofs that the maps take values in the inner pairs are
+    -- typed only up to unfolding the maps, so the evaluation lemmas do not match by `rw`.
+    refine (TopTriple.innerPair_map_ofSubsetMap_fst_apply _ _ _ _ _ _).trans ?_
+    refine Eq.trans ?_ (TopTriple.ofSubsetInnerPairMap_fst_apply _ _ _ _ z).symm
+    refine (congrArg (TopCat.tensorObjIsoProd X Y).hom
+      (TopPair.prodUnionInnerPairMap_fst_apply _ _ _)).trans ?_
+    rw [TopPair.ofSubsetMap_fst_apply, TopCat.tensorObjIsoProd_hom_eq_id,
+      TopCat.tensorObjIsoProd_hom_eq_id]
+    -- Both sides send `z` to `(z.1, z.2)` read in `X × Y`.
+    rfl
+  -- The cross product of the pairs on `X × B`, compared with that on `X × ((Y ∖ Q) ∪ B)`.
+  have hn := TopCat.singularHomologyCrossRelPair_naturality (TopCat.of X) (TopCat.of B) Pᶜ
+    ((((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) R S p q' n' h' (𝟙 _) hid _ hm
+  rw [TopPair.ofSubsetMap_id, TopPair.singularHomologyMap_id, id_tensorHom] at hn
+  -- The connecting map, moved past `TopCat.of X ⊗ TopCat.of Y ≅ TopCat.of (X × Y)`.
+  have hδ := TopTriple.singularHomologyδOfSubset_naturality (R ⊗ S)
+    (Set.union_subset_union_right _ (Set.preimage_mono subset_union_left))
+    (subset_union_left (s := (P ×ˢ Q)ᶜ) (t := Prod.snd ⁻¹' B)) (TopCat.tensorObjIsoProd X Y).hom
+    (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_union_prod P Q B)
+    (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod P Q) n n' (by omega)
+  -- The sign, from the connecting map on the cross product of the pairs on `X × Y`.
+  have key : (localHomology R P p ◁ b) ≫
+      TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) Pᶜ (Qᶜ ∪ B) R S p q n h ≫
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd X Y).hom
+        (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_union_prod P Q B)) (R ⊗ S) n ≫
+      TopTriple.singularHomologyδOfSubset (R ⊗ S) (X := TopCat.of (X × Y))
+        (subset_union_left (s := (P ×ˢ Q)ᶜ) (t := Prod.snd ⁻¹' B)) n n' (by omega) =
+      ((-1 : ℤ) ^ p) • ((localHomology R P p ◁ γ) ≫
+        TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of B) Pᶜ
+          ((((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) R S p q' n' h' ≫
+        TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
+          (subset_union_left (s := (P ×ˢ Q)ᶜ) (t := Prod.snd ⁻¹' B))
+          ((TopCat.tensorObjIsoProd X B).hom ≫
+            TopCat.ofHom ((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)))
+          (fun _ ↦ mem_union_right _ (Subtype.prop _))
+          ((show MapsTo (Prod.map id ((↑) : B → Y))
+              ((P ×ˢ (((↑) : B → Y) ⁻¹' Q))ᶜ ∪ Prod.snd ⁻¹' ∅) (P ×ˢ Q)ᶜ from
+              fun _ hz ↦ hz.elim id False.elim).comp
+            (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_union_prod P _ ∅)))
+          (R ⊗ S) n') := by
+    rw [← hδ, TopCat.singularHomologyCrossRelPair_comp_singularHomologyδOfSubset_assoc
+      (X := TopCat.of X) (Y := TopCat.of Y) (A := Pᶜ) (R := R) (S := S) (p := p) (q := q)
+      (n := n) (h := h) (P := (Qᶜ ∪ B : Set (TopCat.of Y))) (Q := Qᶜ) (hQP := subset_union_left)
+      (hq := hq) (h' := h'), Preadditive.zsmul_comp, Preadditive.comp_zsmul]
+    congr 1
+    simp only [Category.assoc]
+    rw [← MonoidalCategory.whiskerLeft_comp_assoc, ← Category.assoc b, ← hγ, Category.assoc,
+      ← TopPair.singularHomologyMap_comp, hE₁, MonoidalCategory.whiskerLeft_comp_assoc,
+      reassoc_of% hn, ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp, hE₂]
+  rw [reassoc_of% key, Preadditive.zsmul_comp]
+  simp only [Category.assoc]
+
+end Connecting
+
+section ModuleCat
+
+variable {k : Type w} [CommRing k] (R S : ModuleCat.{w} k)
+  {X Y N : Type w} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace N]
+  {W : Set (X × Y)} (hW : IsOpen W) (j : C(W, N)) (hj : IsOpenEmbedding j)
+  {P : Set X} {Q : Set Y} (hPQ : IsClosed (P ×ˢ Q)) (hPQW : P ×ˢ Q ⊆ W)
+  {K' : Set N} (hK' : j ⁻¹' K' = ((↑) : W → X × Y) ⁻¹' (P ×ˢ Q)) (hK'c : IsClosed K')
+  (hK'j : K' ⊆ range j)
+  {B : Set Y} {B' : Set N} (hB : j ⁻¹' B' = ((↑) : W → X × Y) ⁻¹' (Prod.snd ⁻¹' B))
+
+/-- **The connecting map of the carried cross product, on classes.** In the setting of
+`SymplecticGeometry.singularHomologyCrossComplUnionOfIsOpenEmbedding`, over a commutative ring
+`k`, let `a ∈ Hₚ(X, X ∖ P; R)`, `b ∈ H_q(Y, (Y ∖ Q) ∪ B; S)` and `γ ∈ H_q'(B, B ∖ Q; S)`, with
+`q' + 1 = q`, be such that the image of `γ` under the map
+`H_q'(B, B ∖ Q) ⟶ H_q'((Y ∖ Q) ∪ B, Y ∖ Q)` induced by the inclusion of `B` is the image of `b`
+under the connecting map of the triple `(Y, (Y ∖ Q) ∪ B, Y ∖ Q)`. Then the carried cross product
+of `a ⊗ γ` for the data restricted to `B` (`ContinuousMap.restrictProdSubtype`), followed by the
+map `Hₙ'(B', B' ∖ K') ⟶ Hₙ'((N ∖ K') ∪ B', N ∖ K')` induced by the inclusion of `B'`, is
+`(-1) ^ p` times the image of the carried cross product of `a ⊗ b` under the connecting map of
+the triple `(N, (N ∖ K') ∪ B', N ∖ K')`. -/
+theorem
+    singularHomologyMap_ofSubsetInnerPairMap_singularHomologyCrossComplUnionOfIsOpenEmbedding_tmul
+    {p q q' n n' : ℕ} (h : p + q = n) (hq : q' + 1 = q) (h' : p + q' = n')
+    (a : (localHomology R P p : ModuleCat.{w} k))
+    (b : ((TopPair.ofSubset (X := TopCat.of Y) (Qᶜ ∪ B)).singularHomology S q : ModuleCat.{w} k))
+    (γ : ((TopPair.ofSubset (X := TopCat.of B)
+      ((((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅)).singularHomology S q' : ModuleCat.{w} k))
+    (hγ : TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
+        (subset_union_left (s := Qᶜ) (t := B)) (TopCat.ofHom (ContinuousMap.subtypeVal B))
+        (fun y ↦ mem_union_right _ y.property)
+        (fun _ (hy : _ ∈ (((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) ↦ hy.elim id False.elim)) S q' γ =
+      TopTriple.singularHomologyδOfSubset S (X := TopCat.of Y)
+        (subset_union_left (s := Qᶜ) (t := B)) q q' hq b) :
+    TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
+          (subset_union_left (s := K'ᶜ) (t := B'))
+          (TopCat.ofHom (ContinuousMap.subtypeVal B')) (fun b ↦ mem_union_right _ b.property)
+          (S := (((↑) : B' → N) ⁻¹' K')ᶜ ∪ ∅) (fun _ hb ↦ hb.elim id False.elim)) (R ⊗ S) n'
+        (singularHomologyCrossComplUnionOfIsOpenEmbedding R S
+          (hW.preimage ((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).continuous)
+          (j.restrictProdSubtype hB) (j.isOpenEmbedding_restrictProdSubtype hB hj)
+          (hPQ.preimage (continuous_id.prodMap continuous_subtypeVal)) (fun _ hz ↦ hPQW hz)
+          (j.restrictProdSubtype_preimage_preimage_subtypeVal hB hK')
+          (hK'c.preimage continuous_subtypeVal)
+          (j.preimage_subtypeVal_subset_range_restrictProdSubtype hB hK'j)
+          (B := ∅) (B' := ∅) (by simp only [preimage_empty]) p q' n' h' (a ⊗ₜ γ)) =
+      ((-1 : ℤ) ^ p) • TopTriple.singularHomologyδOfSubset (R ⊗ S) (X := TopCat.of N)
+          (subset_union_left (s := K'ᶜ) (t := B')) n n' (by omega)
+        (singularHomologyCrossComplUnionOfIsOpenEmbedding R S hW j hj hPQ hPQW hK' hK'c hK'j hB
+          p q n h (a ⊗ₜ b)) := by
+  -- Apply the formula for maps out of `k` that pick out `b` and `γ`, at `a ⊗ 1`.
+  have hγ' : ModuleCat.ofHom (LinearMap.toSpanSingleton k _ γ) ≫
+      TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
+        (subset_union_left (s := Qᶜ) (t := B)) (TopCat.ofHom (ContinuousMap.subtypeVal B))
+        (fun y ↦ mem_union_right _ y.property)
+        (fun _ (hy : _ ∈ (((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) ↦ hy.elim id False.elim)) S q' =
+      ModuleCat.ofHom (LinearMap.toSpanSingleton k _ b) ≫
+        TopTriple.singularHomologyδOfSubset S (X := TopCat.of Y)
+          (subset_union_left (s := Qᶜ) (t := B)) q q' hq := by
+    ext
+    simpa using hγ
+  have hab := ConcreteCategory.congr_hom
+    (singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδOfSubset R S hW j hj
+      hPQ hPQW hK' hK'c hK'j hB h hq h' _ _ hγ') (a ⊗ₜ (1 : k))
+  simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply, ModuleCat.hom_smul,
+    LinearMap.smul_apply] at hab
+  rw [ModuleCat.MonoidalCategory.whiskerLeft_apply, ModuleCat.MonoidalCategory.whiskerLeft_apply]
+    at hab
+  simp only [ConcreteCategory.hom_ofHom, LinearMap.toSpanSingleton_apply, one_smul] at hab
+  have := congrArg (((-1 : ℤ) ^ p) • ·) hab
+  simp only [smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul] at this
+  exact this.symm
+
+end ModuleCat
 
 end SymplecticGeometry
 
