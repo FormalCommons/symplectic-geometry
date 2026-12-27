@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Triangulation
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.TriangulationCylinder
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.FundamentalChain
