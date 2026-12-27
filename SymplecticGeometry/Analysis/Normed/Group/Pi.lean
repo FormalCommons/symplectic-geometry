@@ -22,7 +22,10 @@ element (`Pi.norm_eq_norm_default`), and the sup norm of the concatenation of tw
 lemmas read off Mathlib's isometry `Fin.appendIsometry`. Last, on a set of pairs `(τ, w)` with
 `τ` in a finite product of copies of `ℝ` and every `τ l ≥ 0`, a property that holds near a point
 `(0, w₀)` holds for every `τ l ≤ a₁` and `w` near `w₀`, for some `a₁ > 0`
-(`Filter.Eventually.exists_forall_le_of_nhds_subtype`).
+(`Filter.Eventually.exists_forall_le_of_nhds_subtype`). For finitely many bounds `p j C q q'`
+between two points, each monotone in its constant `C` and each holding with some `C ≥ 0` near
+such a point, one constant, the sum of theirs, makes all of them hold for every `τ l ≤ a₁` and
+`w` near `w₀` (`exists_forall_le_of_forall_exists_nhds_subtype`).
 -/
 
 public section
@@ -82,5 +85,33 @@ theorem Filter.Eventually.exists_forall_le_of_nhds_subtype {ι Z : Type*} [Finit
   intro l
   rw [Real.norm_of_nonneg (hT _ q.property l)]
   exact (hqτ l).trans_lt (half_lt_self hε)
+
+open scoped Topology in
+/-- **One constant for finitely many bounds near a point.** Let `T` and `q₀` be as in
+`Filter.Eventually.exists_forall_le_of_nhds_subtype`, and let `p j C q q'`, for `j` in a finite
+type `κ`, be statements about two points `q`, `q'` of `T` that stay true when the constant `C`
+grows. If for every `j` there are `C ≥ 0` and a neighbourhood `U` of `q₀` such that `p j C q q'`
+holds for all `q, q' ∈ U`, then there are one `C ≥ 0`, `a₁ > 0` and a neighbourhood `N` of the
+second entry of `q₀` such that `p j C q q'` holds for every `j` and all points `(τ, w)`,
+`(τ', w')` of `T` with every `τ l, τ' l ≤ a₁` and `w, w' ∈ N`. The constant is the sum of the
+given ones. -/
+theorem exists_forall_le_of_forall_exists_nhds_subtype {ι κ Z : Type*} [Finite ι] [Finite κ]
+    [TopologicalSpace Z] {T : Set ((ι → ℝ) × Z)} (hT : ∀ q ∈ T, ∀ l, 0 ≤ q.1 l) {q₀ : T}
+    (hq₀ : (q₀ : (ι → ℝ) × Z).1 = 0) {p : κ → ℝ → T → T → Prop}
+    (hp : ∀ j, ∃ C, 0 ≤ C ∧ ∃ U ∈ 𝓝 q₀, ∀ q ∈ U, ∀ q' ∈ U, p j C q q')
+    (hmono : ∀ j C C' q q', C ≤ C' → p j C q q' → p j C' q q') :
+    ∃ C, 0 ≤ C ∧ ∃ a₁ > 0, ∃ N ∈ 𝓝 (q₀ : (ι → ℝ) × Z).2, ∀ q q' : T,
+      (∀ l, (q : (ι → ℝ) × Z).1 l ≤ a₁) → (q : (ι → ℝ) × Z).2 ∈ N →
+      (∀ l, (q' : (ι → ℝ) × Z).1 l ≤ a₁) → (q' : (ι → ℝ) × Z).2 ∈ N → ∀ j, p j C q q' := by
+  have := Fintype.ofFinite κ
+  choose C hC U hU hCU using hp
+  -- The neighbourhoods meet in a neighbourhood of `q₀`.
+  obtain ⟨a₁, ha₁, N, hN, hqN⟩ := (show ∀ᶠ q in 𝓝 q₀, q ∈ ⋂ j, U j from
+    Filter.iInter_mem.2 hU).exists_forall_le_of_nhds_subtype hT hq₀
+  refine ⟨∑ j, C j, Finset.sum_nonneg fun j _ ↦ hC j, a₁, ha₁, N, hN,
+    fun q q' hqτ hqN' hq'τ hq'N j ↦ hmono j _ _ q q'
+      (Finset.single_le_sum (fun j _ ↦ hC j) (Finset.mem_univ j)) ?_⟩
+  exact hCU j q (Set.mem_iInter.1 (hqN q hqτ hqN') j) q'
+    (Set.mem_iInter.1 (hqN q' hq'τ hq'N) j)
 
 end

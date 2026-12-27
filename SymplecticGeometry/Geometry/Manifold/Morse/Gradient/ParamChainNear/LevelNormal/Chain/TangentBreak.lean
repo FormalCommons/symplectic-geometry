@@ -49,10 +49,9 @@ The setting `BoxChainData.IsBrokenEndChainsSetup` gives these readings for `R = 
 after `0` is a hypothesis, which holds when the steps of the tower choose their radii below those
 of `D`.
 
-For all breaks, the constant is the sum of the constants of the finitely many breaks, and the
-neighbourhood of `q₀` the intersection of theirs, which
-`Filter.Eventually.exists_forall_le_of_nhds_subtype` turns into a bound on the box parameters and
-a neighbourhood of `w₀`, as in the proof of
+For all breaks, `exists_forall_le_of_forall_exists_nhds_subtype` takes the sum of the constants
+of the finitely many breaks, and turns the intersection of their neighbourhoods of `q₀` into a
+bound on the box parameters and a neighbourhood of `w₀`, as in the proof of
 `IsGluingTower.exists_forall_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le`.
 
 ## Main results
@@ -196,9 +195,7 @@ theorem exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le
   -- entrance of box `j + 1` on the stable factor of that box, strictly inside the balls of
   -- radii `R₁` and `R₁'`.
   obtain ⟨v₁, hv₁, hwj⟩ := ht.exists_norm_lt_and_eq_read hj
-  obtain ⟨y₁, hy₁, hentr⟩ := hb.exists_entrance_succ_eq_read (k := j) (by omega)
-  have hent' : negGradientFlow g hf (T (j + 1)) (w j) = (D.B (j + 1)).read (y₁, 0) :=
-    (hb.entrance_succ_eq ⟨j, hj⟩).symm.trans hentr
+  obtain ⟨y₁, hy₁, hent'⟩ := hb.exists_negGradientFlow_w_eq_read hj
   have hv₁R : ‖v₁‖ < R₁ := hv₁.trans_le hR₁
   have hy₁R : ‖y₁‖ < R₁' := hy₁.trans_lt hR₁'
   -- The point on the level tends to `z`.
@@ -321,26 +318,22 @@ theorem exists_forall_infDist_sub_tangentConeAt_levelNormalCoord_le
                 (f (cond bs (D.c 1) xs)) (i j))‖ := by
   have hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f :=
     fun j hj ↦ (hc j hj).mem_criticalPoints
-  -- The bound at every break, each with its own constant and neighbourhood of `q₀`.
-  choose C hC U hU hCU using fun j : Fin n ↦
-    ht.exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le hΦ hcrit hb he hec
-      (hlv j j.isLt) j.isLt (hEx j) (hEnt j) (hi j j.isLt) (hq₀ j j.isLt) hms
-      (hc j j.isLt.le) (hc (j + 1) j.isLt) (hcc' j j.isLt) (hrR j j.isLt)
-      (hread j j.isLt.le) (hU j j.isLt) (hU' j j.isLt) (hrR' j j.isLt)
-      (hread (j + 1) j.isLt) (hS j j.isLt) (hS' j j.isLt) hδ
-  -- The sum of the constants, and the box parameters and other parameters for which `q` lies
-  -- in every neighbourhood.
-  have hUq : ∀ᶠ q in 𝓝 q₀, q ∈ ⋂ j, U j := iInter_mem.2 hU
-  obtain ⟨a₁, ha₁, N, hN, hqN⟩ :=
-    hUq.exists_forall_le_of_nhds_subtype (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
-  refine ⟨∑ j, C j, Finset.sum_nonneg fun j _ ↦ hC j, a₁, ha₁, N, hN,
-    fun q q' hqτ hq'τ hqN' hq'N' j hj ↦ ?_⟩
-  have hq := mem_iInter.1 (hqN q hqτ hqN') ⟨j, hj⟩
-  have hq' := mem_iInter.1 (hqN q' hq'τ hq'N') ⟨j, hj⟩
-  refine (hCU ⟨j, hj⟩ q hq q' hq').trans ?_
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  exact add_le_add (mul_le_mul_of_nonneg_right
-    (Finset.single_le_sum (fun j _ ↦ hC j) (Finset.mem_univ _)) (norm_nonneg _)) le_rfl
+  -- The bound at every break, each with its own constant and neighbourhood of `q₀`, and one
+  -- constant for all breaks, with the box parameters and other parameters for which it holds.
+  obtain ⟨C, hC, a₁, ha₁, N, hN, hCN⟩ := exists_forall_le_of_forall_exists_nhds_subtype
+    (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
+    (fun j : Fin n ↦
+      ht.exists_nhds_infDist_sub_tangentConeAt_levelNormalCoord_le hΦ hcrit hb he hec
+        (hlv j j.isLt) j.isLt (hEx j) (hEnt j) (hi j j.isLt) (hq₀ j j.isLt) hms
+        (hc j j.isLt.le) (hc (j + 1) j.isLt) (hcc' j j.isLt) (hrR j j.isLt)
+        (hread j j.isLt.le) (hU j j.isLt) (hU' j j.isLt) (hrR' j j.isLt)
+        (hread (j + 1) j.isLt) (hS j j.isLt) (hS' j j.isLt) hδ)
+    (fun _ _ _ _ _ hCC' h ↦ by
+      -- The norm in the bound is that of `g`, not that of the ambient instance.
+      let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      exact h.trans (add_le_add (mul_le_mul_of_nonneg_right hCC' (norm_nonneg _)) le_rfl))
+  exact ⟨C, hC, a₁, ha₁, N, hN, fun q q' hqτ hq'τ hqN' hq'N' j hj ↦
+    hCN q q' hqτ hqN' hq'τ hq'N' ⟨j, hj⟩⟩
 
 end IsGluingTower
 
