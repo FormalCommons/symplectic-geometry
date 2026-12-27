@@ -143,8 +143,7 @@ theorem eventually_firstLevelNormalCoord_chainLevelPoints_eq
   set p : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → M :=
     fun q ↦ ((e q : Chains M (n + 1)).2.2 0).1
   have hp : Continuous p :=
-    continuous_fst.comp ((continuous_apply _).comp
-      (continuous_snd.comp (continuous_snd.comp (continuous_subtypeVal.comp hec))))
+    Chains.continuous_entrance hec.subtypeVal _
   have hpq₀ : p q₀ = o := hq₀
   obtain ⟨U, hU, hUR⟩ :=
     ht.exists_chainLevelPoints_eq_flowTransition_of_entrance hΦ hcrit he hlv 0 o hi
