@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryData
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.CornerCoords
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelGraph
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
 
@@ -44,10 +45,25 @@ are equal exactly when they are equal on every segment. The conclusion has the f
 injectivity that `TauCeti.exists_homeomorph_cornerBall_of_injOn` asks of a corner chart whose
 first component is the box parameters.
 
+The file also places the chart points. When `e q₀` records on the levels `lv` the broken
+trajectory of the broken chain, through the critical points `c 0, …, c (k + 1)`, with `b s`
+strictly between `f (c (s + 1))` and `f (c s)`, the point `z s` lies in the stratum
+`Wᵘ(c s) ∩ Wˢ(c (s + 1)) ∩ f ⁻¹' {b s}`. By
+`BoxChainData.IsBrokenEndChainsChart.`
+`brokenTrajectoryLevelPoint_chainLevelPoints_eq_chainLevelPoints`, `z s` is the point on
+`b s` of that broken trajectory, which is the crossing point of the level on the orbit of the
+broken chain that runs from `c s` to `c (s + 1)` (`BoxChainData.IsGluingTower.`
+`brokenTrajectoryLevelPoint_chainLevelPoints_mem_unstableSet_inter_stableSet`): the
+orbit of a point `x j` of the induction, of the entrance point into box `0` or of the exit
+point from box `n`.
+
 ## Main results
 
 * `BoxChainData.IsBrokenEndChainsChart.exists_injOn_jointLevelCoords`: the joint record of the
   chains on the chart levels is injective near `q₀` at fixed box parameters.
+* `BoxChainData.IsBrokenEndChainsChart.`
+  `chainLevelPoints_sumElim_inr_mem_unstableSet_inter_stableSet`: the points `z s` of the broken
+  chain lie in the strata of their levels.
 
 ## References
 
@@ -265,6 +281,170 @@ theorem IsBrokenEndChainsChart.exists_injOn_jointLevelCoords
     rwa [hzₛ hbs] at this
   · have := congrFun hF (Fin.last k)
     rwa [hzₑ hbe] at this
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- Let `c : Fin (k + 2) → M` have `c 0 = xs'`, `c (Fin.last (k + 1)) = ye'` and
+`c (j + 1) = D.c (bs.toNat + j + 1)` for `j : Fin k`. Then `c i = D.c (bs.toNat + i)` for every `i`
+except `i = 0` when `bs = false` and `i = Fin.last (k + 1)` when `be = false`. -/
+private theorem eq_c_of_ne_zero_of_ne_last (hnk : n + 1 = bs.toNat + k + be.toNat)
+    {c : Fin (k + 2) → M} {xs ye : M}
+    (hc₀ : c 0 = cond bs (D.c 1) xs) (hcl : c (Fin.last (k + 1)) = cond be (D.c (n + 1)) ye)
+    (hcj : ∀ j : Fin k, c j.succ.castSucc = D.c (bs.toNat + (j : ℕ) + 1)) (i : Fin (k + 2))
+    (hi₀ : i ≠ 0 ∨ bs = true) (hil : i ≠ Fin.last (k + 1) ∨ be = true) :
+    c i = D.c (bs.toNat + (i : ℕ)) := by
+  rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i', rfl⟩
+  · obtain rfl : bs = true := hi₀.resolve_left (by simp)
+    simpa using hc₀
+  · rcases Fin.eq_castSucc_or_eq_last i' with ⟨j, rfl⟩ | rfl
+    · rw [show j.castSucc.succ = j.succ.castSucc from Fin.ext rfl, hcj j]
+      simp [add_assoc]
+    · obtain rfl : be = true := hil.resolve_left (by simp)
+      rw [Fin.succ_last, hcl]
+      simp only [Bool.cond_true, Fin.val_last, Bool.toNat_true] at hnk ⊢
+      exact congrArg D.c (by omega)
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- Under the hypotheses of `eq_c_of_ne_zero_of_ne_last`, the critical point at the start of a
+segment `l` is `D.c (bs.toNat + l)`, unless `l = 0` and `bs = false`. -/
+private theorem castSucc_eq_c (hnk : n + 1 = bs.toNat + k + be.toNat) {c : Fin (k + 2) → M}
+    {xs ye : M} (hc₀ : c 0 = cond bs (D.c 1) xs)
+    (hcl : c (Fin.last (k + 1)) = cond be (D.c (n + 1)) ye)
+    (hcj : ∀ j : Fin k, c j.succ.castSucc = D.c (bs.toNat + (j : ℕ) + 1)) {l : Fin (k + 1)}
+    (hl : ¬(l = 0 ∧ bs = false)) : c l.castSucc = D.c (bs.toNat + (l : ℕ)) := by
+  refine eq_c_of_ne_zero_of_ne_last hnk hc₀ hcl hcj _ ?_ (Or.inl (Fin.castSucc_lt_last _).ne)
+  by_cases hl0 : l = 0
+  · exact Or.inr (by simpa [hl0] using hl)
+  · exact Or.inl (by rwa [Ne, Fin.castSucc_eq_zero_iff])
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- Under the hypotheses of `eq_c_of_ne_zero_of_ne_last`, the critical point at the end of a
+segment `l` is `D.c (bs.toNat + l + 1)`, unless `l = Fin.last k` and `be = false`. -/
+private theorem succ_eq_c (hnk : n + 1 = bs.toNat + k + be.toNat) {c : Fin (k + 2) → M}
+    {xs ye : M} (hc₀ : c 0 = cond bs (D.c 1) xs)
+    (hcl : c (Fin.last (k + 1)) = cond be (D.c (n + 1)) ye)
+    (hcj : ∀ j : Fin k, c j.succ.castSucc = D.c (bs.toNat + (j : ℕ) + 1)) {l : Fin (k + 1)}
+    (hl : ¬(l = Fin.last k ∧ be = false)) : c l.succ = D.c (bs.toNat + (l : ℕ) + 1) := by
+  refine eq_c_of_ne_zero_of_ne_last hnk hc₀ hcl hcj _ (Or.inl (Fin.succ_ne_zero _)) ?_
+  by_cases hll : l = Fin.last k
+  · exact Or.inr (by simpa [hll] using hl)
+  · exact Or.inl (by rwa [Ne, ← Fin.succ_last, Fin.succ_inj])
+
+/-- The segment `0` before box `0` (when `bs = false`) and the segment `Fin.last k` after box
+`n` (when `be = false`) are different: there are `n + 1 ≥ 1` boxes in between. -/
+private theorem not_eq_zero_and_eq_last (hnk : n + 1 = bs.toNat + k + be.toNat)
+    (l : Fin (k + 1)) : ¬((l = 0 ∧ bs = false) ∧ (l = Fin.last k ∧ be = false)) := by
+  rintro ⟨⟨rfl, rfl⟩, h, rfl⟩
+  have : k = 0 := by simpa [Fin.ext_iff, eq_comm] using h
+  subst this
+  simp at hnk
+
+/-- On a segment `l` other than the segment `0` when `bs = false` and the segment `Fin.last k`
+when `be = false`, the index `bs.toNat + l - 1` of the point `x` of the induction on it is that
+of a break, below `n`, and `bs.toNat + l ≥ 1`. -/
+private theorem one_le_and_sub_one_lt (hnk : n + 1 = bs.toNat + k + be.toNat) {l : Fin (k + 1)}
+    (h₀ : ¬(l = 0 ∧ bs = false)) (hl : ¬(l = Fin.last k ∧ be = false)) :
+    1 ≤ bs.toNat + (l : ℕ) ∧ bs.toNat + (l : ℕ) - 1 < n := by
+  have h0 : bs.toNat = 0 → (l : ℕ) ≠ 0 := fun hb h ↦ h₀ ⟨Fin.ext h, by simpa using hb⟩
+  have hlk : be.toNat = 0 → (l : ℕ) ≠ k := fun hb h ↦ hl ⟨Fin.ext (by simp [h]), by simpa using hb⟩
+  have := l.isLt
+  have := bs.toNat_le
+  have := be.toNat_le
+  omega
+
+/-- **The points of the broken chain on the chart levels lie in the strata.** Let `P` be the
+chart through `n + 1` boxes of the induction (`BoxChainData.IsGluingTower`), where the maps `Φ j`
+of `D` read the flow in their boxes, let `e` be a chart of the chains of the ends
+(`BoxChainData.IsBrokenEndChainsChart`), and put `xs' = cond bs (D.c 1) xs` and
+`ye' = cond be (D.c (n + 1)) ye`. Let the broken chain `P (0, s, v₀)` record a broken trajectory
+`u₀` from `xs'` to `ye'` on the levels `lv` (`BoxChainData.IsGluingTower.IsBrokenChainRecord`).
+Let `c : Fin (k + 2) → M` be the
+critical points of `u₀`: `c 0 = xs'`, `c (Fin.last (k + 1)) = ye'`, and
+`c (j + 1) = D.c (bs.toNat + j + 1)` for `j : Fin k`. Let `b : Fin (k + 1) → ℝ` be chart levels
+strictly between `f ye'` and `f xs'`, none of them a critical value of `f`, with `b l` strictly
+between `f (c (l + 1))` and `f (c l)` for each segment `l`. If the points of the chain `e q₀`
+on the levels `lv` are `u₀`, then for each segment `l`, the point of `e q₀` on the level `b l`
+(at `inr l` on the levels `Sum.elim lv b`) lies in the stratum
+`Wᵘ(c l) ∩ Wˢ(c (l + 1)) ∩ f ⁻¹' {b l}`. -/
+theorem IsBrokenEndChainsChart.chainLevelPoints_sumElim_inr_mem_unstableSet_inter_stableSet
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀) (hΦ : D.ReadsFlow)
+    {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    {ι : Type*} {lv : ι → ℝ} {y₀ : (D.B 0).stable} {s : Y} {v₀ : (D.B n).unstable}
+    (hb : ht.IsBrokenChainRecord y₀ s v₀ lv (cond bs (D.c 1) xs) (cond be (D.c (n + 1)) ye))
+    {b : Fin (k + 1) → ℝ}
+    (hbI : ∀ l, b l ∈ Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
+    (hbc : ∀ l, ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ b l)
+    {c : Fin (k + 2) → M} (hc₀ : c 0 = cond bs (D.c 1) xs)
+    (hcl : c (Fin.last (k + 1)) = cond be (D.c (n + 1)) ye)
+    (hcj : ∀ j : Fin k, c j.succ.castSucc = D.c (bs.toNat + (j : ℕ) + 1))
+    (hbs : ∀ l, b l ∈ Ioo (f (c l.succ)) (f (c l.castSucc)))
+    {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
+    (hq₀ : D.chainLevelPoints (e q₀ : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
+      (f (cond bs (D.c 1) xs)) = D.chainLevelPoints (P (0, s, v₀)) lv
+        (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)))
+    (l : Fin (k + 1)) :
+    D.chainLevelPoints (e q₀ : Chains M (n + 1)) (Sum.elim lv b) (f (cond be (D.c (n + 1)) ye))
+        (f (cond bs (D.c 1) xs)) ⟨.inr l, hbI l⟩ ∈
+      (negGradientFlow g hf).unstableSet (c l.castSucc) ∩
+        (negGradientFlow g hf).stableSet (c l.succ) ∩ f ⁻¹' {b l} := by
+  rw [chainLevelPoints_sumElim_inr,
+    ← he.brokenTrajectoryLevelPoint_chainLevelPoints_eq_chainLevelPoints ht hΦ
+      hb.c_mem_criticalPoints (Flow.mem_brokenTrajectorySpace.1 hb.mem_brokenTrajectorySpace).1
+      hb.dense hb.lv_ne q₀ (hbI l) (hbc l), hq₀]
+  -- The point of `u₀` on the level `b l` is the crossing point of an orbit of the broken chain
+  -- from `c l` to `c (l + 1)`, which lies in the stratum.
+  by_cases h₀ : l = 0 ∧ bs = false
+  · -- The segment `0` when `xs' = xs`: the orbit of the entrance point into box `0`.
+    have hc₁ := succ_eq_c hk hc₀ hcl hcj (fun hl ↦ not_eq_zero_and_eq_last hk l ⟨h₀, hl⟩)
+    obtain ⟨rfl, rfl⟩ := h₀
+    have hc0 : c (0 : Fin (k + 1)).castSucc = xs := by simpa using hc₀
+    simp only [Bool.toNat_false, Fin.val_zero, zero_add] at hc₁
+    have hne : xs ≠ D.c 1 := by
+      intro hx
+      have := hbs 0
+      rw [hc₁, hc0, hx] at this
+      exact lt_irrefl _ (this.1.trans this.2)
+    refine IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_mem_unstableSet_inter_stableSet
+      hb (Or.inl (Flow.mem_orbit_self _ _)) ⟨?_, ?_⟩ (hbs 0) (Ioo_subset_Icc_self (hbI 0))
+    · rw [hc0]
+      simpa using hb.p_eq_or.resolve_left (by simpa using hne)
+    · rw [hc₁]
+      exact hb.read_mem_stableSet
+  have hc₁ := castSucc_eq_c hk hc₀ hcl hcj h₀
+  by_cases hl : l = Fin.last k ∧ be = false
+  · -- The segment `Fin.last k` when `ye' = ye`: the orbit of the exit point from box `n`.
+    obtain ⟨rfl, rfl⟩ := hl
+    have hcn : c (Fin.last k).castSucc = D.c (n + 1) := by
+      rw [hc₁]
+      simp only [Fin.val_last, Bool.toNat_false] at hk ⊢
+      exact congrArg D.c (by omega)
+    have hcl' : c (Fin.last k).succ = ye := by simpa using hcl
+    have hne : ye ≠ D.c (n + 1) := by
+      intro hy
+      have := hbs (Fin.last k)
+      rw [hcn, hcl', hy] at this
+      exact lt_irrefl _ (this.1.trans this.2)
+    refine IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_mem_unstableSet_inter_stableSet
+      hb (Or.inr (Or.inr (Flow.mem_orbit_self _ _))) ⟨?_, ?_⟩ (hbs _)
+      (Ioo_subset_Icc_self (hbI _))
+    · rw [hcn]
+      exact hb.read_mem_unstableSet
+    · rw [hcl']
+      simpa using hb.q_eq_or.resolve_left (by simpa using hne)
+  · -- An interior segment: the orbit of the point `x J` of the induction, `J = bs + l - 1`.
+    obtain ⟨hpos, hJ⟩ := one_le_and_sub_one_lt hk h₀ hl
+    have hx := hb.x_mem_unstableSet_inter_stableSet hJ
+    rw [show bs.toNat + (l : ℕ) - 1 + 1 = bs.toNat + l by omega] at hx
+    refine IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_mem_unstableSet_inter_stableSet
+      hb (Or.inr (Or.inl ⟨_, hJ, Flow.mem_orbit_self _ _⟩)) ⟨?_, ?_⟩ (hbs l)
+      (Ioo_subset_Icc_self (hbI l))
+    · rw [hc₁]
+      exact hx.1
+    · rw [succ_eq_c hk hc₀ hcl hcj hl]
+      exact hx.2
 
 end BoxChainData
 
