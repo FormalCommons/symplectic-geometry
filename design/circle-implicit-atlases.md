@@ -991,8 +991,8 @@ the choice of `f` in `MFSet.IsSaturated.homologyIsoSingular`.
 
 ### `AlgebraicTopology/ChainModel/CircleMFSet.lean`
 
-- `CircleCell Y`, for a space `Y` with an action of `Circle`: a `PLCell`
-  `N` with a continuous map `N → Y`, read as the equivariant map
+- `CircleCell Y` (in `CircleMFSet/Cell.lean`), for a space `Y` with an action of
+  `Circle`: a `PLCell` `N` with a continuous map `N → Y`, read as the equivariant map
   $(n,u)\mapsto u\cdot g(n)$ on $N\times S^1$; its total cell
   `N.prod PLCell.circle`; isomorphisms over isomorphisms of bases, shifted
   by PL maps $N\to S^1$; faces; the product with a `PLCell`, and the

@@ -17,14 +17,15 @@ with a continuous map `g : N → Y`. Its **total cell** is the product `N × S¹
 the model circle `SymplecticGeometry.PLCell.circle` (`AddCircle 1`), with the strata pulled back
 from `N`, and its equivariant map `N × S¹ → Y` is `(n, u) ↦ u • g n`, where `u` acts through
 `AddCircle.toCircle`. So circle cells are the trivial circle bundles over cells, with a section
-`g`; `ERRATA.md` records that Pardon allows any PL circle bundle here.
+`g`; Pardon allows any PL circle bundle here (`ERRATA.md`, *Circle cells of $S^1$-MF-sets are
+trivial circle bundles*).
 
 A **morphism** `X ⟶ X'` of circle cells (`SymplecticGeometry.CircleCell.Hom`) is an isomorphism
 `φ` of the bases together with a piecewise-linear map `h : N → S¹`, the shift, such that
-`h n • g' (φ n) = g n`. It induces the isomorphism of total cells `(n, u) ↦ (φ n, u + h n)`
-(`SymplecticGeometry.CircleCell.Hom.totalIso`), which commutes with the equivariant maps
-(`SymplecticGeometry.CircleCell.Hom.totalMap_totalIso_apply`). Circle cells and their morphisms
-form a groupoid, and taking total cells is a functor to the groupoid of cells
+`toCircle (h n) • g' (φ n) = g n`. It induces the isomorphism of total cells
+`(n, u) ↦ (φ n, u + h n)` (`SymplecticGeometry.CircleCell.Hom.totalIso`), which commutes with the
+equivariant maps (`SymplecticGeometry.CircleCell.Hom.totalMap_totalIso_apply`). Circle cells and
+their morphisms form a groupoid, and taking total cells is a functor to the groupoid of cells
 (`SymplecticGeometry.CircleCell.totalFunctor`). The isomorphism of total cells is the shear
 `(n, u) ↦ (n, u + h n)` (`SymplecticGeometry.PLCell.circleShear`), piecewise linear since
 addition on the circle is (`SymplecticGeometry.OrderedTriangulation.isPLMap_addCircle_add`),
@@ -36,9 +37,10 @@ the restriction of `g`. Its total cell is the face of the total cell at `(s, ⊤
 (`SymplecticGeometry.CircleCell.faceTotalIso`, by `SymplecticGeometry.PLCell.faceProdIso`), and
 this isomorphism commutes with the equivariant maps. A morphism of circle cells restricts to the
 faces (`SymplecticGeometry.CircleCell.Hom.face`), compatibly with `faceTotalIso`
-(`SymplecticGeometry.CircleCell.Hom.face_totalIso_faceTotalIso`).
+(`SymplecticGeometry.CircleCell.Hom.face_totalIso_comp_faceTotalIso`).
 
-The bases are cells of the universe of `SymplecticGeometry.PLCell.circle`.
+The bases are cells in universe `0`, that of `SymplecticGeometry.PLCell.circle`, so that their
+products with it are defined.
 
 ## Main definitions
 
@@ -157,7 +159,6 @@ def totalMap : C(X.total, Y) where
   continuous_toFun :=
     (AddCircle.continuous_toCircle.comp continuous_snd).smul (X.map.continuous.comp continuous_fst)
 
-@[simp]
 theorem totalMap_apply (p : X.total) :
     X.totalMap p = AddCircle.toCircle p.2 • X.map p.1 :=
   (rfl)
@@ -177,7 +178,7 @@ variable [MulAction Circle Y]
 
 /-- A **morphism** of circle cells from `X` to `X'`: an isomorphism `baseIso` of the bases and a
 piecewise-linear map `shift` from the base of `X` to the circle, such that
-`shift n • X'.map (baseIso n) = X.map n`. It stands for the isomorphism
+`toCircle (shift n) • X'.map (baseIso n) = X.map n`. It stands for the isomorphism
 `(n, u) ↦ (baseIso n, u + shift n)` of total cells (`CircleCell.Hom.totalIso`). -/
 @[ext]
 structure Hom (X X' : CircleCell Y) where
@@ -275,7 +276,6 @@ def Hom.totalIso (f : X ⟶ X') : X.total ⟶ X'.total :=
   PLCell.circleShear X.base (Hom.isPLMap_shift f) ≫ PLCell.Iso.prod (Hom.baseIso f) (𝟙 _)
 
 -- The sum is written as in `PLCell.circleShear_apply`.
-@[simp]
 theorem Hom.totalIso_apply (f : X ⟶ X') (p : X.total) :
     Hom.totalIso f p =
       ((Hom.baseIso f p.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) p.2 (Hom.shift f p.1)) :
