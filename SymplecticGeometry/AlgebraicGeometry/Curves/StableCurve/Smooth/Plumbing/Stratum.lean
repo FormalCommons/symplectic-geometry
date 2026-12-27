@@ -132,10 +132,7 @@ def moveSpecialPoints
           simp [fstPoint_def, sndPoint_def, hp.1, eq_of_heq hp.2] }
   isTree := by
     convert C.isTree using 1
-    simp only [serreGraph]
-    congr 1
-    funext p
-    obtain ⟨f, _ | _⟩ := p <;> simp [fstPoint_def, sndPoint_def]
+    exact FlagPairData.serreGraph_congr (fun _ ↦ rfl) (fun _ ↦ rfl)
 
 variable (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
   x p = x q → p = q)
