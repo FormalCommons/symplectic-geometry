@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoFace
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.IsoVertex
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Enum
 import SymplecticGeometry.Data.Finset.Preimage
 import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
@@ -33,10 +33,11 @@ by the equivalence of vertices `e` (`SymplecticGeometry.PLCell.stdSimplexCongr_e
 
 For the standard `n`-simplex `PLCell.simplex n`, in any universe, the face at `V` is then
 isomorphic to the standard simplex of dimension `V.card - 1` in the same universe
-(`SymplecticGeometry.PLCell.simplexFaceIso`): this is `stdSimplexFaceIso V` followed by
-`stdSimplexCongr` along the inverse of the increasing enumeration
-`SymplecticGeometry.PLCell.simplexEnum V` of `V`, which is `V.orderIsoOfFin` read through `ULift`
-(`SymplecticGeometry.PLCell.simplexFaceIso_def`). So a point whose weights are supported in `V`
+(`SymplecticGeometry.PLCell.simplexFaceIso`): this is `stdSimplexFaceIso V` followed by the
+increasing identification `SymplecticGeometry.PLCell.stdSimplexIsoSimplex` of the standard simplex
+on `V` (`SymplecticGeometry.PLCell.simplexFaceIso_def`). The increasing enumeration
+`SymplecticGeometry.PLCell.simplexEnum V` of `V` is `SymplecticGeometry.PLCell.stdSimplexEnum`
+of `V` followed by the inclusion of `V`. So a point whose weights are supported in `V`
 goes to the point with the same weights, listed in the order of `V`, and a nonempty set `W ⊆ V`
 goes to its preimage under the enumeration.
 
@@ -47,8 +48,11 @@ of `simplexFaceIso n V` at `W`, followed by `simplexFaceIso` of the image of `W`
 (`SymplecticGeometry.PLCell.simplexFaceIso_face_comp_simplexFaceIso`), both up to the
 isomorphisms `CategoryTheory.eqToHom` of the groupoid of cells along equalities of dimensions.
 Both follow from the formula for the weights and the uniqueness of increasing enumerations
-(`Finset.orderEmbOfFin_unique`, read through `ULift` as
-`SymplecticGeometry.PLCell.simplexEnum_unique`).
+(`SymplecticGeometry.PLCell.stdSimplexEnum_unique`, read on `V` as
+`SymplecticGeometry.PLCell.simplexEnum_unique`). In the same way, the face at `V` of
+`stdSimplexIsoSimplex h`, followed by `simplexFaceIso` at the image of `V`, is
+`stdSimplexFaceIso V` followed by the increasing identification for `V`
+(`SymplecticGeometry.PLCell.stdSimplexIsoSimplex_face_comp_simplexFaceIso`).
 This is what makes the standard simplices with their faces an MF-set [Pardon2016, §8.7].
 
 For `i : Fin (n + 2)`, the codimension-one face of `PLCell.simplex (n + 1)` opposite to the
@@ -89,6 +93,8 @@ and every stratum of codimension one is one of them
   identification is `faceTopIso`.
 * `SymplecticGeometry.PLCell.simplexFaceIso_face_comp_simplexFaceIso`: the identifications are
   compatible with faces of faces.
+* `SymplecticGeometry.PLCell.stdSimplexIsoSimplex_face_comp_simplexFaceIso`: the increasing
+  identifications of standard simplices are compatible with faces.
 * `SymplecticGeometry.PLCell.simplex_dim_simplexFacet`: the face opposite to a vertex has
   dimension `n`.
 * `SymplecticGeometry.PLCell.simplexEnum_simplexFacet`: the increasing enumeration of the face
@@ -363,70 +369,65 @@ theorem simplex_idx_card_eq (V : (simplex.{u} n).Idx) : V.val.card = V.val.card 
   (Nat.sub_one_add_one V.property.card_ne_zero).symm
 
 /-- The **increasing enumeration** of a nonempty set `V` of vertices of the standard `n`-simplex
-by the vertices of the standard simplex of dimension `V.card - 1`: Mathlib's
-`Finset.orderEmbOfFin`, read on both sides through `ULift`. -/
+by the vertices of the standard simplex of dimension `V.card - 1`: the increasing enumeration
+`stdSimplexEnum` of `V`, seen as a type, followed by the inclusion of `V`. -/
 def simplexEnum (V : (simplex.{u} n).Idx) :
     ULift.{u} (Fin (V.val.card - 1 + 1)) ↪o ULift.{u} (Fin (n + 1)) :=
-  ULift.orderIso.toOrderEmbedding.trans (V.val.orderEmbOfFin (simplex_idx_card_eq V))
+  (stdSimplexEnum (stdSimplex_idx_card_eq V)).toOrderEmbedding.trans (OrderEmbedding.subtype _)
+
+/-- The increasing enumeration of `V` is `stdSimplexEnum` of `V`, seen as a type, followed by
+the inclusion of `V`. -/
+theorem coe_stdSimplexEnum_eq_simplexEnum (V : (simplex.{u} n).Idx)
+    (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
+    (stdSimplexEnum (stdSimplex_idx_card_eq V) i : ULift.{u} (Fin (n + 1))) = simplexEnum V i :=
+  (rfl)
 
 /-- The increasing enumeration of `V` is Mathlib's `Finset.orderEmbOfFin`, read through
 `ULift`. -/
 theorem simplexEnum_apply (V : (simplex.{u} n).Idx) (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
-    simplexEnum V i = V.val.orderEmbOfFin (simplex_idx_card_eq V) i.down :=
-  (rfl)
+    simplexEnum V i = V.val.orderEmbOfFin (simplex_idx_card_eq V) i.down := by
+  rw [← coe_stdSimplexEnum_eq_simplexEnum, coe_stdSimplexEnum_apply]
 
 /-- The increasing enumeration of `V` takes its values in `V`. -/
 @[simp]
 theorem simplexEnum_mem (V : (simplex.{u} n).Idx) (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
     simplexEnum V i ∈ V.val := by
-  rw [simplexEnum_apply]
-  exact Finset.orderEmbOfFin_mem _ _ _
+  rw [← coe_stdSimplexEnum_eq_simplexEnum]
+  exact Subtype.property _
 
 /-- The values of the increasing enumeration of `V` are the vertices of `V`. -/
 @[simp]
 theorem range_simplexEnum (V : (simplex.{u} n).Idx) :
     Set.range (simplexEnum V) = ↑V.val := by
   refine Set.Subset.antisymm (Set.range_subset_iff.mpr (simplexEnum_mem V)) fun j hj => ?_
-  rw [← Finset.range_orderEmbOfFin V.val (simplex_idx_card_eq V)] at hj
-  obtain ⟨i, rfl⟩ := hj
-  exact ⟨⟨i⟩, rfl⟩
+  obtain ⟨i, hi⟩ := (stdSimplexEnum (stdSimplex_idx_card_eq V)).surjective ⟨j, hj⟩
+  exact ⟨i, by rw [← coe_stdSimplexEnum_eq_simplexEnum, hi]⟩
 
 /-- A strictly increasing map from the vertices of the standard simplex of dimension
 `V.card - 1` to those of `V` is the increasing enumeration of `V`. -/
 theorem simplexEnum_unique (V : (simplex.{u} n).Idx)
     {f : ULift.{u} (Fin (V.val.card - 1 + 1)) → ULift.{u} (Fin (n + 1))}
     (hfs : ∀ i, f i ∈ V.val) (hmono : StrictMono f) : f = simplexEnum V := by
-  have h := Finset.orderEmbOfFin_unique (simplex_idx_card_eq V) (f := fun i => f ⟨i⟩)
-    (fun i => hfs ⟨i⟩) fun _ _ hij => hmono hij
+  have h := stdSimplexEnum_unique (stdSimplex_idx_card_eq V) (f := fun i => ⟨f i, hfs i⟩)
+    fun _ _ hij => hmono hij
   funext i
-  rw [simplexEnum_apply, ← h]
-
-/-- The increasing enumeration of `V`, as an order isomorphism onto `V` (Mathlib's
-`Finset.orderIsoOfFin`, read through `ULift`), is `simplexEnum V`. -/
-theorem coe_orderIsoOfFin_simplexEnum (V : (simplex.{u} n).Idx)
-    (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
-    ((ULift.orderIso.trans (V.val.orderIsoOfFin (simplex_idx_card_eq V)) i : V.val) :
-      ULift.{u} (Fin (n + 1))) = simplexEnum V i := by
-  rw [OrderIso.trans_apply, Finset.coe_orderIsoOfFin_apply, simplexEnum_apply,
-    ULift.orderIso_apply]
+  rw [← coe_stdSimplexEnum_eq_simplexEnum, ← h]
 
 /-- **The face of the standard simplex at a nonempty set `V` of vertices is the standard simplex
 of dimension `V.card - 1`.** A point whose weights are supported in `V` goes to the point with
-the same weights, listed in the increasing order of `V` (`Finset.orderEmbOfFin`); a nonempty set
+the same weights, listed in the increasing order of `V` (`simplexEnum V`); a nonempty set
 `W ⊆ V` of vertices goes to its preimage under this enumeration. It is `stdSimplexFaceIso V`
-followed by the isomorphism of standard simplices along the increasing enumeration of `V`
-(`simplexFaceIso_def`). -/
+followed by the increasing identification `stdSimplexIsoSimplex` of the standard simplex on `V`
+with the standard simplex of dimension `V.card - 1` (`simplexFaceIso_def`). -/
 def simplexFaceIso (n : ℕ) (V : (simplex.{u} n).Idx) :
     (simplex.{u} n).face V ⟶ simplex.{u} (V.val.card - 1) :=
-  stdSimplexFaceIso V ≫ stdSimplexCongr
-    (ULift.orderIso.trans (V.val.orderIsoOfFin (simplex_idx_card_eq V))).symm.toEquiv
+  stdSimplexFaceIso V ≫ stdSimplexIsoSimplex (stdSimplex_idx_card_eq V)
 
 /-- The isomorphism from the face of the standard simplex at `V` to a standard simplex is
-`stdSimplexFaceIso V`, followed by the isomorphism of standard simplices along the inverse of the
-increasing enumeration of `V`, Mathlib's `Finset.orderIsoOfFin` read through `ULift`. -/
+`stdSimplexFaceIso V`, followed by the increasing identification of the standard simplex on `V`
+with the standard simplex of dimension `V.card - 1`. -/
 theorem simplexFaceIso_def (n : ℕ) (V : (simplex.{u} n).Idx) :
-    simplexFaceIso n V = stdSimplexFaceIso V ≫ stdSimplexCongr
-      (ULift.orderIso.trans (V.val.orderIsoOfFin (simplex_idx_card_eq V))).symm.toEquiv :=
+    simplexFaceIso n V = stdSimplexFaceIso V ≫ stdSimplexIsoSimplex (stdSimplex_idx_card_eq V) :=
   (rfl)
 
 /-- The isomorphism from the face of the standard simplex at `V` to a standard simplex keeps the
@@ -436,9 +437,8 @@ theorem weights_simplexFaceIso_apply (V : (simplex.{u} n).Idx) (x : (simplex.{u}
     (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
     Convexity.StdSimplex.weights (simplexFaceIso n V x) i =
       Convexity.StdSimplex.weights x.val (simplexEnum V i) := by
-  rw [simplexFaceIso_def, comp_apply, weights_stdSimplexCongr_apply, OrderIso.toEquiv_symm,
-    Equiv.symm_symm, OrderIso.coe_toEquiv, weights_stdSimplexFaceIso_apply,
-    coe_orderIsoOfFin_simplexEnum]
+  rw [simplexFaceIso_def, comp_apply, weights_stdSimplexIsoSimplex_apply,
+    weights_stdSimplexFaceIso_apply, coe_stdSimplexEnum_eq_simplexEnum]
 
 /-- The inverse of the isomorphism from the face of the standard simplex at `V` to a standard
 simplex pushes the weights forward along the increasing enumeration of `V`. -/
@@ -447,9 +447,9 @@ theorem coe_inv_simplexFaceIso_apply (V : (simplex.{u} n).Idx)
     (y : simplex.{u} (V.val.card - 1)) :
     (inv (simplexFaceIso n V) y).val =
       Convexity.StdSimplex.map (simplexEnum V) y := by
-  rw [simplexFaceIso_def, IsIso.inv_comp, comp_apply, inv_stdSimplexCongr, coe_stdSimplexCongr,
-    coe_inv_stdSimplexFaceIso_apply, Convexity.StdSimplex.map_map]
-  exact congrArg (Convexity.StdSimplex.map · y) (funext (coe_orderIsoOfFin_simplexEnum V))
+  rw [simplexFaceIso_def, IsIso.inv_comp, comp_apply, coe_inv_stdSimplexFaceIso_apply,
+    coe_inv_stdSimplexIsoSimplex_apply, Convexity.StdSimplex.map_map]
+  exact congrArg (Convexity.StdSimplex.map · y) (funext (coe_stdSimplexEnum_eq_simplexEnum V))
 
 /-- The isomorphism from the face of the standard simplex at `V` to a standard simplex sends a
 nonempty set `W ⊆ V` of vertices to its preimage under the increasing enumeration of `V`. -/
@@ -460,10 +460,10 @@ theorem coe_simplexFaceIso_idxIso_apply (V : (simplex.{u} n).Idx)
       W.val.val.preimage (simplexEnum V)
         (simplexEnum V).injective.injOn := by
   ext i
-  rw [simplexFaceIso_def, comp_idxIso, OrderIso.trans_apply, coe_coe_stdSimplexCongr_idxIso_apply,
+  rw [simplexFaceIso_def, comp_idxIso, OrderIso.trans_apply, coe_stdSimplexIsoSimplex_idxIso_apply,
     coe_stdSimplexFaceIso_idxIso_apply, Finset.mem_map_equiv, Finset.mem_preimage,
     Finset.mem_preimage, OrderIso.toEquiv_symm, Equiv.symm_symm, OrderIso.coe_toEquiv,
-    coe_orderIsoOfFin_simplexEnum]
+    coe_stdSimplexEnum_eq_simplexEnum]
 
 /-- The inverse of the map of indices of `simplexFaceIso n V` sends a nonempty set of vertices
 to its image under the increasing enumeration of `V`. -/
@@ -473,11 +473,10 @@ theorem coe_coe_simplexFaceIso_idxIso_symm_apply (V : (simplex.{u} n).Idx)
     ((simplexFaceIso n V).idxIso.symm U).val.val =
       U.val.map (simplexEnum V).toEmbedding := by
   rw [simplexFaceIso_def, comp_idxIso, OrderIso.symm_trans_apply,
-    ← inv_idxIso (stdSimplexCongr _), inv_stdSimplexCongr,
-    coe_coe_stdSimplexFaceIso_idxIso_symm_apply,
-    coe_coe_stdSimplexCongr_idxIso_apply, Finset.map_map]
+    coe_coe_stdSimplexFaceIso_idxIso_symm_apply, coe_stdSimplexIsoSimplex_idxIso_symm_apply,
+    Finset.map_map]
   exact congrArg (Finset.map · U.val)
-    (Function.Embedding.ext (coe_orderIsoOfFin_simplexEnum V))
+    (Function.Embedding.ext (coe_stdSimplexEnum_eq_simplexEnum V))
 
 /-- The map of indices of `simplexFaceIso n V` keeps the number of vertices. -/
 theorem card_coe_simplexFaceIso_idxIso_apply (V : (simplex.{u} n).Idx)
@@ -550,6 +549,56 @@ theorem simplexFaceIso_face_comp_simplexFaceIso (V : (simplex.{u} n).Idx)
     weights_simplexFaceIso_apply, faceFaceIso_apply_coe,
     simplexEnum_simplexEnum_of_simplexFaceIso_idxIso_eq V W rfl]
 
+section StdSimplexIsoSimplex
+
+variable {κ : Type u} [LinearOrder κ] [Fintype κ] [Nonempty κ]
+
+/-- The increasing enumeration of the image `U` of a stratum `V` of the standard simplex on `κ`
+under the increasing identification, followed by the increasing enumeration of `κ`, is the
+increasing enumeration of `V`, read through the cast of vertices along `U.card = V.card`. -/
+theorem stdSimplexEnum_simplexEnum_of_stdSimplexIsoSimplex_idxIso_eq
+    (h : Fintype.card κ = n + 1) (V : (stdSimplex κ).Idx) {U : (simplex.{u} n).Idx}
+    (hU : (stdSimplexIsoSimplex h).idxIso V = U) (i : ULift.{u} (Fin (V.val.card - 1 + 1))) :
+    stdSimplexEnum h (simplexEnum U
+        ⟨Fin.cast (by rw [← hU, card_coe_stdSimplexIsoSimplex_idxIso_apply]) i.down⟩) =
+      (stdSimplexEnum (stdSimplex_idx_card_eq V) i : κ) := by
+  -- Both sides are strictly increasing in `i` with values in `V`, so both are the increasing
+  -- enumeration of `V`.
+  have hmem : ∀ u : ULift.{u} (Fin (n + 1)), u ∈ U.val → stdSimplexEnum h u ∈ V.val := by
+    intro u hu
+    rw [← hU, coe_stdSimplexIsoSimplex_idxIso_apply] at hu
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hu
+    simpa using hj
+  have hcU : V.val.card - 1 + 1 = U.val.card - 1 + 1 := by
+    rw [← hU, card_coe_stdSimplexIsoSimplex_idxIso_apply]
+  have := stdSimplexEnum_unique (stdSimplex_idx_card_eq V)
+    (f := fun j => ⟨stdSimplexEnum h (simplexEnum U ⟨Fin.cast hcU j.down⟩),
+      hmem _ (simplexEnum_mem U _)⟩)
+    fun _ _ hij => (stdSimplexEnum h).strictMono ((simplexEnum U).strictMono
+      (ULift.up_lt.mpr (Fin.cast_strictMono hcU hij)))
+  exact congrArg Subtype.val (congrFun this i)
+
+/-- The increasing identifications are compatible with faces: the face at `V` of the increasing
+identification of the standard simplex on `κ` with the standard `n`-simplex, followed by
+`simplexFaceIso` at the image of `V` (and the isomorphism `eqToHom` between standard simplices of
+equal dimensions), is `stdSimplexFaceIso V` followed by the increasing identification of the
+standard simplex on `V` with the standard simplex of dimension `V.card - 1`. -/
+theorem stdSimplexIsoSimplex_face_comp_simplexFaceIso (h : Fintype.card κ = n + 1)
+    (V : (stdSimplex κ).Idx) :
+    (stdSimplexIsoSimplex h).face V ≫ simplexFaceIso n ((stdSimplexIsoSimplex h).idxIso V) ≫
+      eqToHom (congrArg simplex
+        (congrArg (· - 1) (card_coe_stdSimplexIsoSimplex_idxIso_apply h V))) =
+      stdSimplexFaceIso V ≫ stdSimplexIsoSimplex (stdSimplex_idx_card_eq V) := by
+  refine ConcreteCategory.hom_ext _ _ fun x => ?_
+  refine Convexity.StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
+  rw [comp_apply, comp_apply, weights_eqToHom_simplex_apply
+      (congrArg (· - 1) (card_coe_stdSimplexIsoSimplex_idxIso_apply h V)),
+    weights_simplexFaceIso_apply, Iso.face_apply_coe, weights_stdSimplexIsoSimplex_apply,
+    comp_apply, weights_stdSimplexIsoSimplex_apply, weights_stdSimplexFaceIso_apply,
+    stdSimplexEnum_simplexEnum_of_stdSimplexIsoSimplex_idxIso_eq h V rfl]
+
+end StdSimplexIsoSimplex
+
 /-- The vertices of the face of the standard simplex at `V` are, in order, the vertices of the
 standard simplex of dimension `V.card - 1`: a vertex goes to its position in the increasing
 enumeration of `V`. -/
@@ -557,7 +606,7 @@ def simplexFaceVertexIso (V : (simplex.{u} n).Idx) :
     ((simplex.{u} n).face V).triangulation.ι ≃o ULift.{u} (Fin (V.val.card - 1 + 1)) :=
   (Set.orderIsoOfEq _ _ (by rw [simplex_subcomplex,
       PreAbstractSimplicialComplex.vertices_simplex])).trans
-    (ULift.orderIso.trans (V.val.orderIsoOfFin (simplex_idx_card_eq V))).symm
+    (stdSimplexEnum (stdSimplex_idx_card_eq V)).symm
 
 /-- The increasing enumeration of `V` sends the position of a vertex of the face at `V` back to
 that vertex. -/
@@ -568,11 +617,9 @@ theorem simplexEnum_simplexFaceVertexIso (V : (simplex.{u} n).Idx)
   have hw : Subtype.val (p := (· ∈ ((simplex.{u} n).subcomplex V).vertices)) w ∈ V.val := by
     simpa only [simplex_subcomplex, PreAbstractSimplicialComplex.mem_vertices_simplex_iff]
       using w.property
-  rw [← coe_orderIsoOfFin_simplexEnum, faceVertexEmb_apply]
+  rw [← coe_stdSimplexEnum_eq_simplexEnum, faceVertexEmb_apply]
   -- `simplexFaceVertexIso V w` is the inverse of the enumeration at `w`, by definition.
-  exact congrArg Subtype.val
-    ((ULift.orderIso.{u}.trans (V.val.orderIsoOfFin (simplex_idx_card_eq V))).apply_symm_apply
-      ⟨_, hw⟩)
+  exact congrArg Subtype.val ((stdSimplexEnum (stdSimplex_idx_card_eq V)).apply_symm_apply ⟨_, hw⟩)
 
 /-- The inclusion of the vertices of the face of the standard simplex at `V` into those of the
 standard simplex is `simplexFaceVertexIso V`, the position of a vertex in `V`, followed by the

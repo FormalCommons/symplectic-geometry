@@ -1332,7 +1332,7 @@ the transit time between two regular levels on either side of $c_j$
      uniqueness the library has.
    - *All boxes at once* (a new file
      `Morse/Gradient/ParamChainNear/LevelGraph.lean`, theorem
-     `BoxChainData.IsBrokenEndChainsChart.exists_dist_tangentCone_le`,
+     `BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_le`,
      statement (a)). Both ends of each box lie on hypersurfaces that are
      fixed for that box, transverse to the flow and independent of `τ`.
      The entrance point into box `j + 1` lies on its slice of *The base
