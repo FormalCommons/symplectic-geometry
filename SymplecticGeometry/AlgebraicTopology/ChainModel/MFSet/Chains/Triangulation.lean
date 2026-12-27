@@ -82,9 +82,9 @@ generator** `SymplecticGeometry.MFSet.Triangulation.cylinderGenerator` of degree
 cylinder MF-set: the cylinder `cyl g.idx` on the triangulated cell `τ.cell g.idx`, with the map
 of `g` after the first projection. On orientations, `z` goes to `w × [0, 1]`
 (`PLCell.orientationCylinderInterval ⊤`) for `w` the transport of `z` along `τ.cellIso g.idx`.
-Its face at the end `⊤ × {0}` is the image of `g` at the end `0`, with the sign `(-1) ^ (n + 1)` of the
-incidence `PLCell.orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero`, read through
-`τ.cellIso`
+Its face at the end `⊤ × {0}` is the image of `g` at the end `0`, with the sign
+`(-1) ^ (n + 1)` of the incidence `PLCell.orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero`,
+read through `τ.cellIso`
 (`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_atZero_top`).
 Its face at `s × Δ¹`, for `s` of codimension one, is the cylinder generator of the face of `g` at
 `s`, with no sign: the incidence of the cylinder along the interval is that of the cell
