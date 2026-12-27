@@ -6,12 +6,26 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Compose
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 
 /-!
-# Sections of a twisted pullback given by linear maps into sections
+# Twists of pullbacks of sheaves of modules on stalks, and their sections given by linear maps
 
-Let `f : X ⟶ Y` be a continuous map, `G` a sheaf of modules over a commutative ring `k` on `Y`,
-and `L` a `k`-module. The twist `Hom(L, f^* G)` of the pullback of `G` is the sheaf
+Let `f : X ⟶ Y` be a continuous map, `k` a commutative ring and `L` a `k`-module such that the
+twist `Hom(L, -) = ihom L` preserves the colimits that define stalks, for instance a finitely
+presented one. The first part of this file reads, on germs, the isomorphism
+`Hom(L, f^* F) ≅ f^* Hom(L, F)` of `TopCat.Sheaf.pullbackSheafComposeIso` from
+`SymplecticGeometry.Topology.Sheaves.Compose`, and the twist of a pulled back morphism. A germ of
+`Hom(L, f^* F)` at `x` is read as a linear map `L → F_(f x)` through
+`TopCat.Presheaf.stalkCompIso` and Tau Ceti's `TopCat.Sheaf.stalkPullbackIso`, and a germ of
+`Hom(L, F)` at `f x` as a linear map `L → F_(f x)` through `stalkCompIso` alone. In these
+readings the isomorphism is the identity, and the stalk map of `Hom(L, f^* α)` for a morphism `α`
+of sheaves on `Y` is postcomposition with the stalk map of `α`. These follow from the forms on
+stalks of `pullbackSheafComposeIso` in that file and from the naturality of `stalkPullbackIso`,
+`TopCat.Sheaf.stalkPullbackIso_inv_naturality`.
+
+For the second part, let `G` be a sheaf of `k`-modules on `Y`, and `L` any `k`-module. The
+twist `Hom(L, f^* G)` of the pullback of `G` is the sheaf
 `(sheafCompose _ (ihom L)).obj ((TopCat.Sheaf.pullback _ f).obj G)`, whose sections over an open
 set `V` of `X` are the linear maps `L ⟶ (f^* G)(V)`. A linear map `t : L ⟶ G(U)` into the sections
 of `G` over an open set `U` of `Y`, followed by the unit `G ⟶ f_* f^* G` of the adjunction
@@ -28,6 +42,14 @@ gives at once a germ at every point near a given one.
 
 ## Main declarations
 
+* `TopCat.Sheaf.stalkCompIso_ihom_stalkPullbackIso_inv_pullbackSheafComposeIso_inv_apply`: the
+  inverse of `pullbackSheafComposeIso` on the germ of the twist of a morphism `Q ⟶ f^* F`, and
+  the forward form for a morphism `f^* F ⟶ Q`,
+  `TopCat.Sheaf.stalkCompIso_ihom_pullbackSheafComposeIso_hom_stalkPullbackIso_hom_apply`.
+* `TopCat.Sheaf.stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply`: the
+  stalk map of `Hom(L, f^* α)` is postcomposition with the stalk map of `α`, with its form as an
+  equality of linear maps,
+  `TopCat.Sheaf.stalkCompIso_ihom_sheafCompose_pullback_map_comp_stalkPullbackIso_inv`.
 * `TopCat.Sheaf.ihomPullbackSection`: the section of `Hom(L, f^* G)` over `f⁻¹ U` given by a
   linear map `t : L ⟶ G(U)`, with its value at an element of `L`,
   `TopCat.Sheaf.ihomPullbackSection_apply`.
@@ -46,6 +68,113 @@ open CategoryTheory Limits TopologicalSpace Opposite
 universe u
 
 namespace TopCat.Sheaf
+
+section PullbackIhom
+
+variable {k : Type u} [CommRing k] (L : ModuleCat.{u} k) {X Y : TopCat.{u}} (f : X ⟶ Y)
+  [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L)]
+  [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L)]
+
+/-- For the twist `Hom(L, -) = ihom L` by a module `L`, a morphism of sheaves `g : Q ⟶ f^* F` on
+stalks at `x`. Push a germ `z` of `Hom(L, Q)` at `x` along `Hom(L, g)`, then along the inverse
+`Hom(L, f^* F) ⟶ f^* Hom(L, F)` of `pullbackSheafComposeIso`, and read the result as a linear
+map `L → F_(f x)` through `stalkPullbackIso` and `stalkCompIso`. Its value at `l` is the image
+under `g` and the inverse of `stalkPullbackIso` of the value at `l` of `z`, read as a linear map
+`L → Q_x`. -/
+theorem stalkCompIso_ihom_stalkPullbackIso_inv_pullbackSheafComposeIso_inv_apply
+    {F : Y.Sheaf (ModuleCat.{u} k)} {Q : X.Sheaf (ModuleCat.{u} k)}
+    (g : Q ⟶ (pullback (ModuleCat.{u} k) f).obj F) (x : X)
+    (z) (l : L) :
+    ((Presheaf.stalkCompIso (ihom L) (f x) F.presheaf).hom
+      ((stalkPullbackIso (ModuleCat.{u} k) f ((sheafCompose _ (ihom L)).obj F) x).inv
+        ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
+          ((pullbackSheafComposeIso (ihom L) f).inv.app F).hom
+          ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
+            ((sheafCompose _ (ihom L)).map g).hom z)))).hom l =
+      (stalkPullbackIso (ModuleCat.{u} k) f F x).inv
+        ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map g.hom
+          (((Presheaf.stalkCompIso (ihom L) x Q.presheaf).hom z).hom l)) := by
+  rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+    stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv,
+    ConcreteCategory.comp_apply,
+    ← ConcreteCategory.comp_apply (g := (Presheaf.stalkCompIso _ _ _).hom),
+    Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom]
+  simp only [ConcreteCategory.comp_apply, ModuleCat.ihom_map_hom_apply]
+
+/-- The forward form of `stalkCompIso_ihom_stalkPullbackIso_inv_pullbackSheafComposeIso_inv_apply`,
+for a morphism of sheaves `g : f^* F ⟶ Q`. Carry a germ `s` of `Hom(L, F)` at `f x` to a germ of
+`f^* Hom(L, F)` at `x` through `stalkPullbackIso`, push it along `pullbackSheafComposeIso` to
+`Hom(L, f^* F)` and then along `Hom(L, g)`, and read the result as a linear map `L → Q_x` through
+`stalkCompIso`. Its value at `l` is the image under `stalkPullbackIso` and `g` of the value at `l`
+of `s`, read as a linear map `L → F_(f x)`. -/
+theorem stalkCompIso_ihom_pullbackSheafComposeIso_hom_stalkPullbackIso_hom_apply
+    {F : Y.Sheaf (ModuleCat.{u} k)} {Q : X.Sheaf (ModuleCat.{u} k)}
+    (g : (pullback (ModuleCat.{u} k) f).obj F ⟶ Q) (x : X) (s) (l : L) :
+    ((Presheaf.stalkCompIso (ihom L) x Q.presheaf).hom
+      ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map ((sheafCompose _ (ihom L)).map g).hom
+        ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
+          ((pullbackSheafComposeIso (ihom L) f).hom.app F).hom
+          ((stalkPullbackIso (ModuleCat.{u} k) f ((sheafCompose _ (ihom L)).obj F) x).hom
+            s)))).hom l =
+      (Presheaf.stalkFunctor (ModuleCat.{u} k) x).map g.hom
+        ((stalkPullbackIso (ModuleCat.{u} k) f F x).hom
+          (((Presheaf.stalkCompIso (ihom L) (f x) F.presheaf).hom s).hom l)) := by
+  have h := ConcreteCategory.congr_hom
+    (stalkFunctor_map_pullbackSheafComposeIso_hom_app_hom_comp_stalkCompIso_hom (ihom L) f F x)
+    ((stalkPullbackIso (ModuleCat.{u} k) f ((sheafCompose _ (ihom L)).obj F) x).hom s)
+  simp only [ConcreteCategory.comp_apply, Iso.hom_inv_id_apply] at h
+  rw [← ConcreteCategory.comp_apply (g := (Presheaf.stalkCompIso _ _ _).hom),
+    Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom,
+    ConcreteCategory.comp_apply, ModuleCat.ihom_map_hom_apply, ← h, ModuleCat.ihom_map_hom_apply,
+    Iso.inv_hom_id_apply]
+
+omit [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L)] in
+/-- For the twist `Hom(L, -) = ihom L` by a module `L`, a morphism `α : F ⟶ F'` of sheaves on `Y`
+pulled back along `f`, on stalks at `x`. Read a germ of `Hom(L, f^* F)` or `Hom(L, f^* F')` at `x`
+as a linear map `L → F_(f x)` or `L → F'_(f x)` through `stalkCompIso` and the inverse of
+`stalkPullbackIso`. Then the stalk map at `x` of `Hom(L, f^* α)` is postcomposition with the
+stalk map of `α` at `f x`: the value at `l` of the image of a germ `s` is the image under that
+stalk map of the value at `l` of `s`. -/
+theorem stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply
+    {F F' : Y.Sheaf (ModuleCat.{u} k)} (α : F ⟶ F') (x : X) (s) (l : L) :
+    (stalkPullbackIso (ModuleCat.{u} k) f F' x).inv
+        (((Presheaf.stalkCompIso (ihom L) x ((pullback (ModuleCat.{u} k) f).obj F').presheaf).hom
+          ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
+            ((sheafCompose _ (ihom L)).map ((pullback (ModuleCat.{u} k) f).map α)).hom s)).hom l) =
+      (Presheaf.stalkFunctor (ModuleCat.{u} k) (f x)).map α.hom
+        ((stalkPullbackIso (ModuleCat.{u} k) f F x).inv
+          (((Presheaf.stalkCompIso (ihom L) x ((pullback (ModuleCat.{u} k) f).obj F).presheaf).hom
+            s).hom l)) := by
+  rw [← ConcreteCategory.comp_apply (g := (Presheaf.stalkCompIso _ _ _).hom),
+    Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom,
+    ConcreteCategory.comp_apply, ModuleCat.ihom_map_hom_apply, ← ConcreteCategory.comp_apply,
+    stalkPullbackIso_inv_naturality, ConcreteCategory.comp_apply]
+
+omit [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L)] in
+/-- The form of `stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply` as an
+equality of linear maps `L → F'_(f x)`: for a morphism `α : F ⟶ F'` of sheaves on `Y`, read a germ
+of `Hom(L, f^* F)` or `Hom(L, f^* F')` at `x` as such a map by composing its image under
+`stalkCompIso` with the inverse of `stalkPullbackIso`. Then the map of the image of a germ `s`
+under the stalk map at `x` of `Hom(L, f^* α)` is the map of `s` followed by the stalk map of `α`
+at `f x`. -/
+theorem stalkCompIso_ihom_sheafCompose_pullback_map_comp_stalkPullbackIso_inv
+    {F F' : Y.Sheaf (ModuleCat.{u} k)} (α : F ⟶ F') (x : X) (s) :
+    ModuleCat.Hom.hom
+        ((Presheaf.stalkCompIso (ihom L) x ((pullback (ModuleCat.{u} k) f).obj F').presheaf).hom
+            ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
+              ((sheafCompose _ (ihom L)).map ((pullback (ModuleCat.{u} k) f).map α)).hom s) ≫
+          (stalkPullbackIso (ModuleCat.{u} k) f F' x).inv) =
+      ((Presheaf.stalkFunctor (ModuleCat.{u} k) (f x)).map α.hom).hom ∘ₗ
+        ModuleCat.Hom.hom
+          ((Presheaf.stalkCompIso (ihom L) x ((pullback (ModuleCat.{u} k) f).obj F).presheaf).hom
+              s ≫
+            (stalkPullbackIso (ModuleCat.{u} k) f F x).inv) :=
+  -- the composites compose an element of an internal hom as a morphism, so they are applied to
+  -- `l` by definition
+  LinearMap.ext fun l ↦ stalkPullbackIso_inv_stalkCompIso_ihom_sheafCompose_pullback_map_apply
+    L f α x s l
+
+end PullbackIhom
 
 variable {k : Type u} [CommRing k] {X Y : TopCat.{u}} (f : X ⟶ Y) (G : Y.Sheaf (ModuleCat.{u} k))
   {L : ModuleCat.{u} k} {U : Opens Y}

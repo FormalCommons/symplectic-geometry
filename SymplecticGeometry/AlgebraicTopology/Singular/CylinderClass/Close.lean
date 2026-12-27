@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import SymplecticGeometry.Topology.Homotopy.Equiconnecting
-import SymplecticGeometry.Topology.UniformSpace.Compact
 import TauCeti.Topology.Homotopy.Homotopic.Rel
 
 /-!
@@ -69,9 +68,8 @@ Compact Hausdorff boundaryless smooth manifolds are locally equiconnected by Tau
 theorem exists_pos_mk_eq_mk_of_dist_lt (he : Continuous e) (he' : Injective e) :
     ∃ ε > 0, ∀ {x y : C(AddCircle (1 : ℝ), X)} (w w' : ContinuousMap.Homotopy x y),
       (∀ p, dist (e (w p)) (e (w' p)) < ε) → mk w = mk w' := by
-  obtain ⟨W, l, h⟩ := TauCeti.LocallyEquiconnectedSpace.exists_isEquiconnecting (X := X)
-  obtain ⟨ε, hε, hεW⟩ := exists_pos_forall_dist_lt_imp_mem_of_mem_nhdsSet
-    (h.isOpen.mem_nhdsSet.2 h.diagonal_subset) he he'
+  obtain ⟨W, l, h, ε, hε, hεW⟩ :=
+    TauCeti.LocallyEquiconnectedSpace.exists_isEquiconnecting_of_dist_lt he he'
   exact ⟨ε, hε, fun w w' hww' ↦ mk_eq_mk_of_isEquiconnecting h fun p ↦ hεW _ _ (hww' p)⟩
 
 /-- **Cylinders that agree on a set and are close off it have one class.** For a continuous
