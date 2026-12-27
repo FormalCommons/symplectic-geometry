@@ -218,6 +218,17 @@ theorem localHomologyMulCrossAt_eq_comp_eqToHom (x : X) (y : Y) (p q n : ℕ) (h
   subst h
   rw [eqToHom_refl, Category.comp_id]
 
+/-- The cross product of local homology at points in degree `p + q` is the cross product in any
+degree `n` with `p + q = n`, followed by the transport along `n = p + q`. This is
+`localHomologyMulCrossAt_eq_comp_eqToHom` read in the other direction. -/
+theorem localHomologyMulCrossAt_add_eq_comp_eqToHom (x : X) (y : Y) (p q n : ℕ)
+    (h : p + q = n) :
+    localHomologyMulCrossAt μ x y p q (p + q) rfl =
+      localHomologyMulCrossAt μ x y p q n h ≫
+        eqToHom (congrArg (localHomology R ({(x, y)} : Set (X × Y))) h.symm) := by
+  subst h
+  rw [eqToHom_refl, Category.comp_id]
+
 /-- **Naturality of the cross product of local homology at points** in maps `f : X → X'` and
 `g : Y → Y'` with `f ⁻¹' {x'} ⊆ {x}` and `g ⁻¹' {y'} ⊆ {y}`: `f_* a × g_* b = (f × g)_* (a × b)`.
 -/

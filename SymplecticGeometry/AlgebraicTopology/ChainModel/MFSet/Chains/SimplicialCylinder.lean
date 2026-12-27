@@ -5,16 +5,16 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Orientation
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Orientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.SimplicialCylinder
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.CodimOne
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceInterval.Orientation
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IncidenceAtZero
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IncidenceAtOne
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IsoOrientation
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.SimplexFace
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Orientation
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Simplex.Face
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 
 /-!
