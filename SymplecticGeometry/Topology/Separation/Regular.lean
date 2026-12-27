@@ -65,7 +65,7 @@ theorem nhdsSet_range_inf_comap_nhds_le {X B : Type*} [TopologicalSpace X] [Topo
   obtain ⟨C, hC, hCc, hCU⟩ :=
     exists_mem_nhds_isClosed_subset (hs.continuousAt.preimage_mem_nhds (hU.mem_nhds hbU))
   refine mem_inf_of_inter ((hU.union (hCc.isOpen_compl.preimage hπ)).mem_nhdsSet.2 ?_)
-    (preimage_mem_comap hC) fun y ⟨hy, hyC⟩ ↦ hy.resolve_right (not_not_intro hyC)
+    (preimage_mem_comap hC) fun y ⟨hy, hyC⟩ ↦ hy.resolve_right (notMem_compl_iff.2 hyC)
   rintro _ ⟨c, rfl⟩
   by_cases hc : c ∈ C
   · exact Or.inl (hCU hc)

@@ -614,7 +614,7 @@ instance [CompactSpace M] : CompactSpace (Blowup c) := by
       rw [Subtype.range_coe]; exact (mem_puncturedOpens c).2 fun h ↦ hx (h ▸ hp₀)
   have hB : IsCompact (Subtype.val ⁻¹' closedNbhd n ε : Set (modelOpens c)) :=
     IsInducing.subtypeVal.isCompact_preimage' (isCompact_closedNbhd ε) (by rwa [Subtype.range_coe])
-  refine GluedAlong.compactSpace_of_isCompact _ hA hB (fun x hx ↦ hU x (not_not.1 hx))
+  refine GluedAlong.compactSpace_of_isCompact _ hA hB (fun x hx ↦ hU x (notMem_compl_iff.1 hx))
     fun y hy ↦ ?_
   -- A point of the model outside the overlap lies over `0`.
   rw [mem_compl_iff, SetLike.mem_coe, mem_modelOffDivisorOpens, not_not] at hy
