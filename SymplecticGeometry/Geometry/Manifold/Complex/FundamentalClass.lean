@@ -8,6 +8,8 @@ module
 public import TauCeti.Analysis.Complex.Determinant
 public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientation
 public import TauCeti.Geometry.Manifold.Complex.FundamentalClass
+import TauCeti.Analysis.Complex.RiemannSurface.FundamentalClass
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 
 /-!
 # The canonical orientation of `ℂ` under holomorphic and antiholomorphic maps
@@ -17,9 +19,14 @@ Complex conjugation reverses Tau Ceti's canonical homological orientation
 `Complex.conjCLE` has determinant `-1`. The file also gives a form of Tau Ceti's
 `TauCeti.comap_complexHomologicalOrientation`, which says that an open local biholomorphism of
 Riemann surfaces preserves their canonical orientations, for an open embedding between open sets
-of the two surfaces that acts as such a map, and reads the same statement in local homology, for
-an open embedding `f` that is a local biholomorphism, in particular for a biholomorphism: the map
-of pairs `(M, M ∖ {x}) ⟶ (N, N ∖ {f x})` carries one canonical local orientation to the other.
+of the two surfaces that acts as such a map. It also reads the statement in local homology, for a
+map `f` that is a local biholomorphism at `x` and sends no other point to `f x`, in particular for
+a biholomorphism: the map of pairs `(M, M ∖ {x}) ⟶ (N, N ∖ {f x})` carries one canonical local
+orientation to the other. That statement follows from Tau Ceti's
+`IsLocalDiffeomorphAt.localIndex_complexHomologicalOrientation_eq_one`, which says that the local
+index of a local biholomorphism is `1`, and
+`HomologicalOrientation.localIndex_eq_iff_of_preimage_subset`, which reads a local index in local
+homology.
 
 The proof for `ℂ` compares two charts at a point `x`: the chart `OpenPartialHomeomorph.refl` and
 conjugation itself, seen as a chart. Tau Ceti's
@@ -43,10 +50,10 @@ where those have a positive one.
 * `TauCeti.comap_complexHomologicalOrientation_of_comp_eq`: an open embedding `U → V` between
   open sets of Riemann surfaces that acts as an open embedding `T` which is a `C^k` local
   biholomorphism preserves their canonical orientations.
-* `Topology.IsOpenEmbedding.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation`: an
-  open embedding `f : M → N` of Riemann surfaces that is a local biholomorphism carries the
-  canonical local orientation of `M` at `x` to that of `N` at `f x`, through the map of pairs
-  `(M, M ∖ {x}) ⟶ (N, N ∖ {f x})`.
+* `IsLocalDiffeomorphAt.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation`: a map
+  `f : M → N` of Riemann surfaces that is a local biholomorphism at `x`, and sends no other point
+  to `f x`, carries the canonical local orientation of `M` at `x` to that of `N` at `f x`, through
+  the map of pairs `(M, M ∖ {x}) ⟶ (N, N ∖ {f x})`.
 * `Diffeomorph.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation`: a biholomorphism
   `φ : M → N` of Riemann surfaces carries the canonical local orientation of `M` at `x` to that
   of `N` at `φ x`, through the map of pairs `(M, M ∖ {x}) ⟶ (N, N ∖ {φ x})`.
@@ -131,32 +138,31 @@ theorem comap_complexHomologicalOrientation_of_comp_eq
 
 end TauCeti
 
-namespace Topology.IsOpenEmbedding
+namespace IsLocalDiffeomorphAt
 
 open TauCeti
 
-/-- Let `f : M → N` be a continuous map of Riemann surfaces that is an open embedding and a
-`C^k` local biholomorphism, for `k ≠ 0`. Then `f` carries the canonical local orientation of `M`
-at `x` to that of `N` at `y = f x`: the map of pairs `(M, M ∖ {x}) ⟶ (N, N ∖ {y})` that `f`
-defines sends one to the other in `H₂`. -/
+/-- Let `f : M → N` be a continuous map of Riemann surfaces that is a local biholomorphism at `x`,
+let `y = f x`, and suppose that `f` sends no point other than `x` to `y`. Then the map of pairs
+`(M, M ∖ {x}) ⟶ (N, N ∖ {y})` that `f` defines sends the canonical local orientation of `M` at `x`
+to that of `N` at `y` in `H₂`. -/
 theorem singularHomologyMap_ofSubsetMap_complexHomologicalOrientation
     {M : Type} [TopologicalSpace M] [T2Space M] [ChartedSpace ℂ M] [IsManifold 𝓘(ℂ, ℂ) 1 M]
     {N : Type} [TopologicalSpace N] [T2Space N] [ChartedSpace ℂ N] [IsManifold 𝓘(ℂ, ℂ) 1 N]
-    {f : C(M, N)} (hf : IsOpenEmbedding f) {k : WithTop ℕ∞} [NeZero k]
-    (hf' : IsLocalDiffeomorph 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) k f) {x : M} {y : N} (hxy : f x = y)
+    {f : C(M, N)} {x : M} (hf : IsLocalDiffeomorphAt 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) 1 f x) {y : N}
+    (hxy : f x = y)
     (hm : Set.MapsTo (TopCat.ofHom f : TopCat.of M ⟶ TopCat.of N) ({x}ᶜ : Set M)
       ({y}ᶜ : Set N)) :
     TopPair.singularHomologyMap (TopPair.ofSubsetMap _ hm)
         (ModuleCat.of ℤ (ULift.{0} ℤ)) 2 (complexHomologicalOrientation M x).val =
       (complexHomologicalOrientation N y).val := by
-  subst hxy
-  have h := congrArg Subtype.val (HomologicalOrientation.localOrientationEquiv_comap_apply
-    (complexHomologicalOrientation N) hf x)
-  rw [comap_complexHomologicalOrientation hf hf', IsOpenEmbedding.coe_localOrientationEquiv,
-    localHomologyIsoOfIsOpenEmbedding_hom, localHomologyMap_def] at h
-  exact h
+  have hxy' : f ⁻¹' {y} ⊆ {x} := fun _ hz ↦ by_contra fun hne ↦ hm hne hz
+  have h := ((complexHomologicalOrientation M).localIndex_eq_iff_of_preimage_subset
+    (complexHomologicalOrientation N) Complex.finrank_real_complex f hxy hxy').1
+      hf.localIndex_complexHomologicalOrientation_eq_one
+  rw [← localHomologyMap_def _ _ hxy', h, one_smul]
 
-end Topology.IsOpenEmbedding
+end IsLocalDiffeomorphAt
 
 namespace Diffeomorph
 
@@ -175,8 +181,8 @@ theorem singularHomologyMap_ofSubsetMap_complexHomologicalOrientation
     TopPair.singularHomologyMap (TopPair.ofSubsetMap _ hm)
         (ModuleCat.of ℤ (ULift.{0} ℤ)) 2 (complexHomologicalOrientation M x).val =
       (complexHomologicalOrientation N y).val :=
-  φ.toHomeomorph.isOpenEmbedding.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation
-    φ.isLocalDiffeomorph hxy hm
+  ((φ.isLocalDiffeomorph x).of_le (ENat.one_le_iff_ne_zero_withTop.2 (NeZero.ne k)))
+    |>.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation hxy hm
 
 end Diffeomorph
 

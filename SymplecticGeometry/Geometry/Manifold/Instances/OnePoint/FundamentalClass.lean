@@ -16,9 +16,9 @@ import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.LocalDiffeomorph
 The inclusion `ℂ → OnePoint ℂ` defines, for each `p : ℂ`, a map of pairs
 `(ℂ, ℂ ∖ {p}) ⟶ (OnePoint ℂ, OnePoint ℂ ∖ {p})`. This file shows that the map it induces on `H₂`
 carries Tau Ceti's canonical local orientation `TauCeti.complexHomologicalOrientation` of `ℂ` at
-`p` to that of the Riemann sphere at `p`. The inclusion is an open embedding and a local
-biholomorphism (`OnePoint.isLocalDiffeomorph_coe`), so this is a case of
-`Topology.IsOpenEmbedding.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation`.
+`p` to that of the Riemann sphere at `p`. The inclusion is a local biholomorphism
+(`OnePoint.isLocalDiffeomorph_coe`) that sends no other point to `p`, so this is a case of
+`IsLocalDiffeomorphAt.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation`.
 
 ## Main results
 
@@ -29,7 +29,7 @@ biholomorphism (`OnePoint.isLocalDiffeomorph_coe`), so this is a case of
 
 public section
 
-open OnePoint Set Topology
+open OnePoint Set
 
 namespace TauCeti
 
@@ -44,8 +44,8 @@ theorem singularHomologyMap_ofSubsetMap_coe_complexHomologicalOrientation (p : �
     TopPair.singularHomologyMap (TopPair.ofSubsetMap _ hm)
         (ModuleCat.of ℤ (ULift.{0} ℤ)) 2 (complexHomologicalOrientation ℂ p).val =
       (complexHomologicalOrientation (OnePoint ℂ) p).val :=
-  isOpenEmbedding_coe.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation (k := 1)
-    isLocalDiffeomorph_coe rfl hm
+  (isLocalDiffeomorph_coe (n := 1) p)
+    |>.singularHomologyMap_ofSubsetMap_complexHomologicalOrientation rfl hm
 
 end TauCeti
 
