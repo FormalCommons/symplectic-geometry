@@ -136,7 +136,7 @@ theorem eventually_symplecticNormalization_eq_toEquiv :
 each vector, it converges in the tangent bundle, jointly with the angular coordinate, to every
 continuous family to which `Φ` converges in `C¹` along a filter on which `|s|` tends to
 infinity. -/
-theorem tendsto_symplecticNormalization {l : Filter ℝ} (hl : ∀ R, ∀ᶠ s in l, R ≤ |s|)
+theorem tendsto_symplecticNormalization {l : Filter ℝ} (hl : Tendsto (fun s ↦ |s|) l atTop)
     {γ : ℝ → M} {ψ : ℝ → F →L[ℝ] E}
     (hψ : ∀ v, Continuous fun t ↦ (⟨γ t, ψ t v⟩ : TangentBundle I M))
     (h : ∀ v : F, TendstoLoopC1 I.tangent
@@ -146,7 +146,7 @@ theorem tendsto_symplecticNormalization {l : Filter ℝ} (hl : ∀ R, ∀ᶠ s i
       (l ×ˢ 𝓝 t) (𝓝 ⟨γ t, ψ t v⟩) := by
   obtain ⟨R₀, hR₀⟩ := (Φ.eventually_symplecticNormalization_eq_toEquiv e).exists
   refine ((h v).tendsto (hψ v).continuousAt).congr' ?_
-  filter_upwards [prod_mem_prod (hl R₀) univ_mem] with z hz
+  filter_upwards [prod_mem_prod (hl.eventually_ge_atTop R₀) univ_mem] with z hz
   rw [hR₀ z hz.1]
   exact congrArg (fun y : E ↦ (⟨x.cylinderMap i z, y⟩ : TangentBundle I M))
     (Φ.toEquiv_apply z v).symm

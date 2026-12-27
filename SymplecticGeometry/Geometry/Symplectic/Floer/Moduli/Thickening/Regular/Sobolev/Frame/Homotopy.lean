@@ -275,14 +275,12 @@ theorem isSymplecticFrame_homotopyFrame :
       (fun v t ↦ by
         rw [hγ₀]
         exact Φ.tendsto_symplecticNormalization e
-          (fun R ↦ (eventually_le_atBot (-|R|)).mono fun s hs ↦
-            (le_abs_self R).trans ((le_neg.mp hs).trans (neg_le_abs s)))
+          tendsto_abs_atBot_atTop
           hB.continuous Φ.tendstoLoopC1_limitFrameAtBot v t)
       (fun v t ↦ by
         rw [hγ₁]
         exact Φ.tendsto_symplecticNormalization e
-          (fun R ↦ (eventually_ge_atTop |R|).mono fun s hs ↦
-            (le_abs_self R).trans (hs.trans (le_abs_self s)))
+          tendsto_abs_atTop_atTop
           hT.continuous Φ.tendstoLoopC1_limitFrameAtTop v t)
     exact hc.congr fun q ↦ congrArg (fun y : E ↦ (⟨f₀ q.1, y⟩ : TangentBundle I M))
       (Φ.homotopyFrame_apply e q.1 q.2).symm
