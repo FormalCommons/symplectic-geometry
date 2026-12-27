@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Topology.MetricSpace.Defs
 public import TauCeti.Topology.Homotopy.LocallyEquiconnected.Basic
-import Mathlib.Topology.Order.Compact
+import SymplecticGeometry.Topology.UniformSpace.Compact
 
 /-!
 # Close maps into a locally equiconnected space are homotopic
@@ -18,9 +18,9 @@ is `(f y, g y) ∈ W` for every `y`, then `(t, y) ↦ l (f y, g y) t` is a homot
 Since `l (x, x)` is the constant path, it fixes every point where `f` and `g` agree.
 
 On a compact space, closeness in the sense of `W` follows from closeness in any metric read
-through a continuous injective map `e : X → F`: the distance `dist (e a) (e b)` has a positive
-minimum on the compact set of pairs outside `W`. So a compact locally equiconnected space has an
-`ε > 0` such that maps `f g` with `dist (e (f y)) (e (g y)) < ε` for every `y` are homotopic
+through a continuous injective map `e : X → F`
+(`exists_pos_forall_dist_lt_imp_mem_of_mem_nhdsSet`). So a compact locally equiconnected space
+has an `ε > 0` such that maps `f g` with `dist (e (f y)) (e (g y)) < ε` for every `y` are homotopic
 relative to the set where they agree. By Tau Ceti's `Manifold.locallyEquiconnectedSpace`, this
 applies to every compact Hausdorff boundaryless smooth manifold.
 
@@ -35,9 +35,6 @@ here for any two close maps.
 * `TauCeti.LocallyEquiconnectedSpace.exists_homotopicRel`: a locally equiconnected space has an
   open neighbourhood `W` of the diagonal such that `W`-close maps are homotopic relative to the
   set where they agree.
-* `IsOpen.exists_pos_forall_dist_lt_imp_mem`: on a compact space, every open neighbourhood of the
-  diagonal contains the pairs whose images under a continuous injective map into a metric space
-  are `ε`-close, for some `ε > 0`.
 * `TauCeti.LocallyEquiconnectedSpace.exists_pos_homotopicRel_of_dist_lt`: the same with an `ε` in
   place of `W`, on a compact locally equiconnected space.
 
@@ -55,22 +52,6 @@ universe u
 open Set Function unitInterval
 
 variable {X F : Type*} [TopologicalSpace X]
-
-/-- On a compact space `X`, every open neighbourhood `W` of the diagonal of `X × X` contains, for
-some `ε > 0`, every pair `(a, b)` whose images under a continuous injective map `e` into a metric
-space are at distance less than `ε`. -/
-theorem IsOpen.exists_pos_forall_dist_lt_imp_mem [CompactSpace X] [MetricSpace F] {W : Set (X × X)}
-    (hW : IsOpen W) (hdiag : diagonal X ⊆ W) {e : X → F} (he : Continuous e) (he' : Injective e) :
-    ∃ ε > 0, ∀ a b, dist (e a) (e b) < ε → (a, b) ∈ W := by
-  rcases (Wᶜ).eq_empty_or_nonempty with hK | hK
-  · exact ⟨1, one_pos, fun a b _ ↦ by simpa using congrArg ((a, b) ∈ ·) hK⟩
-  have hd : Continuous fun p : X × X ↦ dist (e p.1) (e p.2) := by fun_prop
-  obtain ⟨p, hpK, hp⟩ := hW.isClosed_compl.isCompact.exists_isMinOn hK hd.continuousOn
-  have hpos : 0 < dist (e p.1) (e p.2) :=
-    dist_pos.2 fun h ↦ hpK (hdiag (he' h))
-  refine ⟨_, hpos, fun a b hab ↦ ?_⟩
-  by_contra hmem
-  exact (hp hmem).not_gt hab
 
 namespace TauCeti
 
@@ -131,7 +112,8 @@ theorem exists_pos_homotopicRel_of_dist_lt [CompactSpace X] [MetricSpace F] {e :
     ∃ ε > 0, ∀ {Y : Type u} [TopologicalSpace Y] (f g : C(Y, X)),
       (∀ y, dist (e (f y)) (e (g y)) < ε) → f.HomotopicRel g {y | f y = g y} := by
   obtain ⟨W, hW, hdiag, hclose⟩ := exists_homotopicRel (X := X)
-  obtain ⟨ε, hε, hεW⟩ := hW.exists_pos_forall_dist_lt_imp_mem hdiag he he'
+  obtain ⟨ε, hε, hεW⟩ :=
+    exists_pos_forall_dist_lt_imp_mem_of_mem_nhdsSet (hW.mem_nhdsSet.2 hdiag) he he'
   exact ⟨ε, hε, fun f g hfg ↦ hclose f g fun y ↦ hεW _ _ (hfg y)⟩
 
 end LocallyEquiconnectedSpace
