@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Necks
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeContraction
 
 /-!
@@ -74,20 +75,18 @@ theorem exists_isAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [Fintype
     (hVS : ∀ b j, (∀ z z', V b j z = V b j z') → 2 ≤ Nat.card {r // (S b).parent r = Option.some j})
     (n : t → T.ι) {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ} (hn : T.IsNeckData n p z)
     (hnr : ∀ a, n a ≠ T.root) {w₁ : ℝ × ℝ} {N : t → BubbleLevelTree w₁}
-    {W : ∀ a, (N a).ι → OnePoint ℂ → M} (hW : ∀ a, (N a).IsAttached (W a))
-    (hWr : ∀ a, W a (N a).root ∞ = u (n a) ∞)
-    (hWS : ∀ a k, (∀ z z', W a k z = W a k z') →
-      2 ≤ Nat.card {x // (N a).parent x = Option.some k}) :
-    ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M), R.IsAttached U ∧
-      U R.root ∞ = u T.root ∞ ∧
-      (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
+    {W : ∀ a, (N a).ι → OnePoint ℂ → M}
+    (hN : ∀ a, (N a).IsStableAttached (W a) (u (n a) ∞)) :
+    ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M), R.IsStableAttached U (u T.root ∞) ∧
       (∀ X, (∃ m, U X = fun _ ↦ m) ∨ (∃ a, U X = u a) ∨ (∃ b j, U X = V b j) ∨
         ∃ a k, U X = W a k) ∧
       HasSphereSum U fun f ↦ ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) + ∑ a, ∑ k, f (W a k) := by
   classical
+  have hW a := (hN a).isAttached
+  have hWS a := (hN a).two_le_natCard
   obtain ⟨-, -, R, U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hneck⟩ :=
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T hu l hV hl n hn
-  obtain ⟨k1, -, k3, kU, k4⟩ := hneck N hW hWr
+  obtain ⟨k1, -, k3, kU, k4⟩ := hneck N hW fun a ↦ (hN a).apply_root_infty
   -- No level of a neck is the root of `T`, so the root of the new tree is that of `R`.
   have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne hnr hleaf N
   have hU (a : T.ι) : replaceLeavesSphere
@@ -105,7 +104,7 @@ theorem exists_isAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [Fintype
   obtain ⟨R', g, -, -, -, -, -, -, hA, hr, hS, hsum⟩ := exists_root_contraction _ k1 hstab'
     (.inl ⟨_, fun h ↦ ha₀ (ιT.injective
       (spliceAllNeckTreesInl_injective _ _ _ _ (h.trans hroot)))⟩)
-  exact ⟨R', _, hA, by rw [hr, hroot, hU], hS, fun X ↦ kU (g X),
+  exact ⟨R', _, ⟨hA, by rw [hr, hroot, hU], hS⟩, fun X ↦ kU (g X),
     hsum.trans k4⟩
 
 end BubbleLevelTree

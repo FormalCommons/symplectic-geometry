@@ -200,8 +200,8 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
       hasSphereSum_iff.2 fun φ hφ ↦
         (hUφ.sum_eq φ hφ).trans (hasSphereSum_sumElim_iff.1 hsumφ φ hφ)⟩
   · exact .inr <| hasSphereSum_iff_of_isEmpty.2 fun φ hφ ↦ by
-      rw [← hsumφ.sum_eq φ hφ]
-      exact hφ0.sum_eq φ hφ
+      rw [← hasSphereSum_sumElim_iff.1 hsumφ φ hφ]
+      exact hφ0.eq_zero_of_isEmpty φ hφ
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in

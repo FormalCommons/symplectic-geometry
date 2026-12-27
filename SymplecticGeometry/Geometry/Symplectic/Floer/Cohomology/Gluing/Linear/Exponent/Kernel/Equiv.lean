@@ -92,7 +92,6 @@ noncomputable def weightedKerEquiv :
       obtain ⟨ζ₂, h0, -, h⟩ := hκ.exists_mem_H1_of_weightedOperatorL_eq_zero hr hrt ζ.property
       exact ⟨⟨ζ₂, h0⟩, h⟩)
     (fun ζ ↦ by
-      have := (Φ i).finiteDimensional
       obtain ⟨ζ₀, -, -, h₂, ζᵣ, h0, hᵣ⟩ :=
         hκ.exists_mem_W1p_of_weightedOperatorL_eq_zero hr.le hrt ζ.property
       exact ⟨⟨ζᵣ, h0⟩, hᵣ.trans h₂.symm⟩)
