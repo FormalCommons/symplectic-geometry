@@ -30,17 +30,17 @@ two chains is then a cycle
   middle cube, changes sign when the two cubes are exchanged
   (`TauCeti.SingularCube.pairCycle_swap`), and the chain map of `g : C(Y, Z)` sends it to the
   cycle of `(g ∘ c, g ∘ c')` (`TauCeti.SingularCube.singularChains_map_pairCycle`);
-* `SymplecticGeometry.cubePairHomologyClass k c c' h`: its class in `H_{n+1}(Y; k)`, in the group
+* `TauCeti.SingularCube.pairHomologyClass k c c' h`: its class in `H_{n+1}(Y; k)`, in the group
   of `AlgebraicTopology.singularHomologyFunctor`, given by the class
   map `SymplecticGeometry.singularKerHomologyClass` on which
   `ContinuousMap.Homotopy.cylinderHomologyClass` is built too
-  (`SymplecticGeometry.cubePairHomologyClass_def`). It vanishes for two equal cubes, adds up along
-  a middle cube (`SymplecticGeometry.cubePairHomologyClass_add_cubePairHomologyClass`), changes
-  sign when the two cubes are exchanged (`SymplecticGeometry.cubePairHomologyClass_swap`), and two
+  (`TauCeti.SingularCube.pairHomologyClass_def`). It vanishes for two equal cubes, adds up along
+  a middle cube (`TauCeti.SingularCube.pairHomologyClass_add_pairHomologyClass`), changes
+  sign when the two cubes are exchanged (`TauCeti.SingularCube.pairHomologyClass_swap`), and two
   pairs have the same class exactly when their cycles differ by a boundary
-  (`SymplecticGeometry.cubePairHomologyClass_eq_cubePairHomologyClass_iff`). A map
+  (`TauCeti.SingularCube.pairHomologyClass_eq_pairHomologyClass_iff`). A map
   `g : C(Y, Z)` sends the class of `(c, c')` to that of `(g ∘ c, g ∘ c')`
-  (`SymplecticGeometry.singularHomologyMap_cubePairHomologyClass`).
+  (`TauCeti.SingularCube.singularHomologyMap_pairHomologyClass`).
 
 **Homotopy invariance.** Let `K K' : SingularCube Y (n + 2)` be two families of cubes in their
 first coordinate whose members `face 0 t K` and `face 0 t K'` agree on the boundary for every
@@ -49,9 +49,9 @@ coordinates agree, so in the boundary of `orderedChain K' - orderedChain K` only
 `t = 0` and `t = 1` remain
 (`TauCeti.SingularCube.orderedChain_sub_orderedChain_comp_d_of_eqOn_face_zero`, for any
 coefficient object): the pairs of cubes at the two ends have the same class
-(`SymplecticGeometry.cubePairHomologyClass_face_zero_zero_eq_face_zero_one`). The same holds for
+(`TauCeti.SingularCube.pairHomologyClass_face_zero_zero_eq_face_zero_one`). The same holds for
 two homotopies `F : c₀ ≃ c₁`, `F' : c₀' ≃ c₁'` whose members agree on the boundary at each time
-(`SymplecticGeometry.cubePairHomologyClass_eq_of_homotopy`), read as the cubes
+(`TauCeti.SingularCube.pairHomologyClass_eq_of_homotopy`), read as the cubes
 `TauCeti.SingularCube.prism F (ContinuousMap.id _)`.
 
 The argument is that of `ContinuousMap.Homotopy.d_cylinderChain` and
@@ -198,70 +198,69 @@ theorem singularChains_map_pairCycle {Z : TopCat.{w}} (g : C(Y, Z))
 
 end Cycle
 
-end TauCeti.SingularCube
+section HomologyClass
 
-namespace SymplecticGeometry
+open SymplecticGeometry
 
-variable (k : Type w) [Ring k] {Y : TopCat.{w}} {n : ℕ}
+variable (k : Type w) [Ring k] {Y : TopCat.{w}}
 
 /-- The class in `H_{n+1}(Y; k)` of the cycle `orderedChain c - orderedChain c'` of two singular
 cubes that agree on the boundary, in the group of `singularHomologyFunctor`. -/
-def cubePairHomologyClass (c c' : SingularCube Y (n + 1))
+def pairHomologyClass (c c' : SingularCube Y (n + 1))
     (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
     ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{w} k) (n + 1)).obj
       (ModuleCat.of k k)).obj Y :=
-  singularKerHomologyClass k Y n (SingularCube.pairCycle k c c' h)
+  singularKerHomologyClass k Y n (pairCycle k c c' h)
 
 /-- The class of two cubes is the class `SymplecticGeometry.singularKerHomologyClass` of their
-cycle `TauCeti.SingularCube.pairCycle`. -/
-theorem cubePairHomologyClass_def (c c' : SingularCube Y (n + 1))
+cycle `pairCycle`. -/
+theorem pairHomologyClass_def (c c' : SingularCube Y (n + 1))
     (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
-    cubePairHomologyClass k c c' h =
-      singularKerHomologyClass k Y n (SingularCube.pairCycle k c c' h) :=
+    pairHomologyClass k c c' h = singularKerHomologyClass k Y n (pairCycle k c c' h) :=
   (rfl)
 
 @[simp]
-theorem cubePairHomologyClass_self (c : SingularCube Y (n + 1)) :
-    cubePairHomologyClass k c c (Set.eqOn_refl c _) = 0 := by
-  rw [cubePairHomologyClass_def, SingularCube.pairCycle_self, map_zero]
+theorem pairHomologyClass_self (c : SingularCube Y (n + 1)) :
+    pairHomologyClass k c c (Set.eqOn_refl c _) = 0 := by
+  rw [pairHomologyClass_def, pairCycle_self, map_zero]
 
 /-- The classes of two pairs of cubes add up along the middle cube. -/
-theorem cubePairHomologyClass_add_cubePairHomologyClass {c c' c'' : SingularCube Y (n + 1)}
+theorem pairHomologyClass_add_pairHomologyClass {c c' c'' : SingularCube Y (n + 1)}
     (h : EqOn c c' (Cube.boundary (Fin (n + 1))))
     (h' : EqOn c' c'' (Cube.boundary (Fin (n + 1)))) :
-    cubePairHomologyClass k c c' h + cubePairHomologyClass k c' c'' h' =
-      cubePairHomologyClass k c c'' (h.trans h') := by
-  rw [cubePairHomologyClass_def, cubePairHomologyClass_def, cubePairHomologyClass_def, ← map_add,
-    SingularCube.pairCycle_add_pairCycle]
+    pairHomologyClass k c c' h + pairHomologyClass k c' c'' h' =
+      pairHomologyClass k c c'' (h.trans h') := by
+  rw [pairHomologyClass_def, pairHomologyClass_def, pairHomologyClass_def, ← map_add,
+    pairCycle_add_pairCycle]
 
 /-- Exchanging two cubes negates their class. -/
-theorem cubePairHomologyClass_swap {c c' : SingularCube Y (n + 1)}
+theorem pairHomologyClass_swap {c c' : SingularCube Y (n + 1)}
     (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
-    cubePairHomologyClass k c' c h.symm = -cubePairHomologyClass k c c' h := by
-  rw [cubePairHomologyClass_def, cubePairHomologyClass_def, SingularCube.pairCycle_swap, map_neg]
+    pairHomologyClass k c' c h.symm = -pairHomologyClass k c c' h := by
+  rw [pairHomologyClass_def, pairHomologyClass_def, pairCycle_swap, map_neg]
 
 /-- **The class of two cubes is natural**: a continuous map `g : C(Y, Z)` sends the class of the
 pair `(c, c')` to the class of the pair `(g ∘ c, g ∘ c')`. -/
-theorem singularHomologyMap_cubePairHomologyClass {Z : TopCat.{w}} (g : C(Y, Z))
+theorem singularHomologyMap_pairHomologyClass {Z : TopCat.{w}} (g : C(Y, Z))
     {c c' : SingularCube Y (n + 1)} (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
     (((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{w} k) (n + 1)).obj
-        (ModuleCat.of k k)).map (TopCat.ofHom g)).hom (cubePairHomologyClass k c c' h) =
-      cubePairHomologyClass k (g.comp c) (g.comp c') (h.comp_left (g := g)) := by
-  rw [cubePairHomologyClass_def, cubePairHomologyClass_def,
+        (ModuleCat.of k k)).map (TopCat.ofHom g)).hom (pairHomologyClass k c c' h) =
+      pairHomologyClass k (g.comp c) (g.comp c') (h.comp_left (g := g)) := by
+  rw [pairHomologyClass_def, pairHomologyClass_def,
     singularHomologyFunctor_map_singularKerHomologyClass]
-  exact congrArg _ (Subtype.ext (SingularCube.singularChains_map_pairCycle k g h))
+  exact congrArg _ (Subtype.ext (singularChains_map_pairCycle k g h))
 
 /-- **Two pairs of cubes have the same class exactly when their cycles differ by a boundary**:
 the class of `(c₀, c₀')` is that of `(c₁, c₁')` if and only if the difference of their cycles
-`TauCeti.SingularCube.pairCycle` is the boundary of a singular `(n + 2)`-chain. -/
-theorem cubePairHomologyClass_eq_cubePairHomologyClass_iff
+`pairCycle` is the boundary of a singular `(n + 2)`-chain. -/
+theorem pairHomologyClass_eq_pairHomologyClass_iff
     {c₀ c₀' c₁ c₁' : SingularCube Y (n + 1)} (h₀ : EqOn c₀ c₀' (Cube.boundary (Fin (n + 1))))
     (h₁ : EqOn c₁ c₁' (Cube.boundary (Fin (n + 1)))) :
-    cubePairHomologyClass k c₀ c₀' h₀ = cubePairHomologyClass k c₁ c₁' h₁ ↔
+    pairHomologyClass k c₀ c₀' h₀ = pairHomologyClass k c₁ c₁' h₁ ↔
       ∃ b : ((singularChains k).obj Y).X (n + 2),
         ((singularChains k).obj Y).d (n + 2) (n + 1) b =
-          SingularCube.pairCycle k c₀ c₀' h₀ - SingularCube.pairCycle k c₁ c₁' h₁ := by
-  rw [cubePairHomologyClass_def, cubePairHomologyClass_def,
+          pairCycle k c₀ c₀' h₀ - pairCycle k c₁ c₁' h₁ := by
+  rw [pairHomologyClass_def, pairHomologyClass_def,
     singularKerHomologyClass_eq_singularKerHomologyClass_iff]
 
 /-- **The class of two cubes that agree on the boundary is invariant under homotopy**: if
@@ -269,20 +268,17 @@ theorem cubePairHomologyClass_eq_cubePairHomologyClass_iff
 `face 0 t K` and `face 0 t K'` agree on the boundary for every `t`, the boundary values moving
 with `t`, then the pair of cubes at `t = 0` has the class of the pair at `t = 1`: the difference
 of their chains is the boundary of `orderedChain K' - orderedChain K`. -/
-theorem cubePairHomologyClass_face_zero_zero_eq_face_zero_one {K K' : SingularCube Y (n + 2)}
-    (h : ∀ t, EqOn (SingularCube.face 0 t K) (SingularCube.face 0 t K')
-      (Cube.boundary (Fin (n + 1)))) :
-    cubePairHomologyClass k (SingularCube.face 0 0 K) (SingularCube.face 0 0 K') (h 0) =
-      cubePairHomologyClass k (SingularCube.face 0 1 K) (SingularCube.face 0 1 K') (h 1) := by
-  refine (cubePairHomologyClass_eq_cubePairHomologyClass_iff k _ _).2
-    ⟨(SingularCube.orderedChain K' (ModuleCat.of k k)).hom 1 -
-      (SingularCube.orderedChain K (ModuleCat.of k k)).hom 1, ?_⟩
+theorem pairHomologyClass_face_zero_zero_eq_face_zero_one {K K' : SingularCube Y (n + 2)}
+    (h : ∀ t, EqOn (face 0 t K) (face 0 t K') (Cube.boundary (Fin (n + 1)))) :
+    pairHomologyClass k (face 0 0 K) (face 0 0 K') (h 0) =
+      pairHomologyClass k (face 0 1 K) (face 0 1 K') (h 1) := by
+  refine (pairHomologyClass_eq_pairHomologyClass_iff k _ _).2
+    ⟨(orderedChain K' (ModuleCat.of k k)).hom 1 - (orderedChain K (ModuleCat.of k k)).hom 1, ?_⟩
   have h' := ConcreteCategory.congr_hom
-    (SingularCube.orderedChain_sub_orderedChain_comp_d_of_eqOn_face_zero h (ModuleCat.of k k))
-    (1 : k)
+    (orderedChain_sub_orderedChain_comp_d_of_eqOn_face_zero h (ModuleCat.of k k)) (1 : k)
   simp only [ModuleCat.hom_comp, ModuleCat.hom_sub, LinearMap.comp_apply,
     LinearMap.sub_apply] at h'
-  rw [SingularCube.coe_pairCycle, SingularCube.coe_pairCycle]
+  rw [coe_pairCycle, coe_pairCycle]
   -- `singularChains k` is the chain complex of `TopCat.toSSet` with coefficients `k`, by
   -- definition.
   exact h'
@@ -290,20 +286,21 @@ theorem cubePairHomologyClass_face_zero_zero_eq_face_zero_one {K K' : SingularCu
 /-- **Homotopy invariance for two homotopies of cubes**: if `F` is a homotopy from `c₀` to `c₁`
 and `F'` one from `c₀'` to `c₁'`, and the cubes `F (t, ·)` and `F' (t, ·)` agree on the boundary
 for every `t`, then the class of `(c₀, c₀')` is that of `(c₁, c₁')`. -/
-theorem cubePairHomologyClass_eq_of_homotopy {c₀ c₁ c₀' c₁' : SingularCube Y (n + 1)}
+theorem pairHomologyClass_eq_of_homotopy {c₀ c₁ c₀' c₁' : SingularCube Y (n + 1)}
     (F : ContinuousMap.Homotopy c₀ c₁) (F' : ContinuousMap.Homotopy c₀' c₁')
     (h : ∀ t, EqOn (F.curry t) (F'.curry t) (Cube.boundary (Fin (n + 1)))) :
-    cubePairHomologyClass k c₀ c₀' (fun y hy ↦ by simpa using h 0 hy) =
-      cubePairHomologyClass k c₁ c₁' (fun y hy ↦ by simpa using h 1 hy) := by
-  have hK (t : I) : EqOn (SingularCube.face 0 t (SingularCube.prism F (ContinuousMap.id _)))
-      (SingularCube.face 0 t (SingularCube.prism F' (ContinuousMap.id _)))
+    pairHomologyClass k c₀ c₀' (fun y hy ↦ by simpa using h 0 hy) =
+      pairHomologyClass k c₁ c₁' (fun y hy ↦ by simpa using h 1 hy) := by
+  have hK (t : I) : EqOn (face 0 t (prism F (ContinuousMap.id _)))
+      (face 0 t (prism F' (ContinuousMap.id _)))
       (Cube.boundary (Fin (n + 1))) := fun y hy ↦ by
     simpa [Fin.insertNth_zero'] using h t hy
-  have := cubePairHomologyClass_face_zero_zero_eq_face_zero_one k hK
-  simp only [SingularCube.face_zero_prism, SingularCube.face_one_prism,
-    ContinuousMap.comp_id] at this
+  have := pairHomologyClass_face_zero_zero_eq_face_zero_one k hK
+  simp only [face_zero_prism, face_one_prism, ContinuousMap.comp_id] at this
   exact this
 
-end SymplecticGeometry
+end HomologyClass
+
+end TauCeti.SingularCube
 
 end
