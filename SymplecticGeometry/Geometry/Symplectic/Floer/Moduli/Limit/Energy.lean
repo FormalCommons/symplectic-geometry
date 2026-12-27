@@ -93,6 +93,8 @@ The proof of `SymplecticGeometry.Floer.Trajectory.sphereEnergy_nonneg` follows t
   energy over a region is the energy, and a sphere counts toward a region where it is attached;
   so the energy of a sphere is at most the energy of the trajectory
   (`SymplecticGeometry.Floer.Trajectory.sphereEnergy_le_energy`).
+* `SymplecticGeometry.Floer.Trajectory.sum_setIntegral_floerEnergyDensity_le_energyOn`: the
+  cylinder part of the energy over a region is at most the energy over that region.
 * `SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_area`: the energy of a sphere is the area
   of its spherical class.
 * `SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_neg_closedFormSingularHomologyPeriod`: the
@@ -269,6 +271,16 @@ theorem energyOn_nonneg (S : Fin (x.domain.length + 1) → Set ℝ) : 0 ≤ x.en
   rw [energyOn_def]
   exact add_nonneg (Finset.sum_nonneg fun j _ ↦ setIntegral_nonneg_of_ae_restrict
       (.of_forall (x.floerEnergyDensity_cylinderMap_nonneg j)))
+    (finsum_nonneg fun v ↦ finsum_nonneg fun hv ↦ finsum_nonneg fun _ ↦ x.sphereEnergy_nonneg hv)
+
+/-- **The cylinder part of the energy over a region is at most that energy.** The sum over the
+cylinders `i` of the integrals over `S i × [0, 1]` of their energy densities is at most
+`x.energyOn S`, since the energies of the sphere components are nonnegative. -/
+theorem sum_setIntegral_floerEnergyDensity_le_energyOn (S : Fin (x.domain.length + 1) → Set ℝ) :
+    ∑ i, ∫ z in S i ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
+        (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) z ≤ x.energyOn S := by
+  rw [energyOn_def]
+  exact le_add_of_nonneg_right
     (finsum_nonneg fun v ↦ finsum_nonneg fun hv ↦ finsum_nonneg fun _ ↦ x.sphereEnergy_nonneg hv)
 
 /-- **A sphere component counts toward a region where it is attached.** The energy of a sphere
