@@ -104,8 +104,7 @@ theorem germ_orientationSheaf_eq_productChartWithBoundaryCross
       ∀ (y : C) (hyK : y ∈ K) (hyC : y ∈ I'.interior C) (hyU : (y : T) ∈ U),
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of C))
             (subset_compl_singleton_iff.2
-              (show y ∉ Kᶜ ∪ I'.boundary C from fun hy' ↦ ((mem_union _ _ _).1 hy').elim (· hyK)
-                (disjoint_left.1 I'.disjoint_interior_boundary hyC))))
+              (I'.notMem_compl_union_boundary_of_mem_interior hyK hyC)))
             (ModuleCat.of k k) (finrank ℝ E') α =
           (orientationSheafStalkIsoOfMemInterior k C I' ⟨y, hyC⟩).hom
             (Module.Invertible.linearMapEquivOfEquivTensor
