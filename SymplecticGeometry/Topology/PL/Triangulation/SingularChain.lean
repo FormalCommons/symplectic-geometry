@@ -126,8 +126,6 @@ example {n : ℕ} (y : OrderedSimplicialChain s.K R n) :
 
 section Realizes
 
-open PreAbstractSimplicialComplex
-
 variable {s} {N : Type u} [TopologicalSpace N] {t : OrderedTriangulation N} {g : s.ι → t.ι}
   {f : C(M, N)}
 
