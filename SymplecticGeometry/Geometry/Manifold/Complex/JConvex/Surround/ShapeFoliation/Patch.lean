@@ -68,7 +68,7 @@ private theorem eventuallyEq_of_mem_or_notMem (hWo : IsOpen W)
     (isClosed_Icc.prod isClosed_Icc).isOpen_compl.union hWo
   filter_upwards [hO.mem_nhds hx] with y hy
   by_cases hyQ : y ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂
-  · exact (hψ₀ y hyQ).trans (hW y ⟨hyQ, hy.resolve_left (not_not.2 hyQ)⟩)
+  · exact (hψ₀ y hyQ).trans (hW y ⟨hyQ, hy.resolve_left (notMem_compl_iff.2 hyQ)⟩)
   · exact hχ y hyQ
 
 variable (hWo : IsOpen W) (hEW : {ℓ₀, ℓ₁} ×ˢ Icc r₁ r₂ ∪ Icc ℓ₀ ℓ₁ ×ˢ {r₂} ⊆ W)
