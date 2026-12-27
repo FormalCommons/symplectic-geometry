@@ -159,6 +159,13 @@ theorem levelCoord_injective {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠
   rw [levelCoord_def, levelCoord_def] at h
   exact sub_left_injective (smul_right_injective _ (inv_ne_zero hn) h)
 
+/-- **The reading at a level inverts its rescaling.** At a step where the composed scale
+`κₙ = T.ε i n * T.ε' i n` of a level is not zero, the reading at the level of the point
+`cₙ + κₙ • y`, with `cₙ = T.s i n + T.ε i n • T.s' i n`, is `y`. -/
+theorem levelCoord_add_smul {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) (y : ℝ × ℝ) :
+    T.levelCoord i n (T.s i n + T.ε i n • T.s' i n + (T.ε i n * T.ε' i n) • y) = y := by
+  rw [levelCoord_def, add_sub_cancel_left, inv_smul_smul₀ hn]
+
 /-- If the scales `T.ε i n` of a level are eventually nonzero, so are its composed scales
 `T.ε i n * T.ε' i n`, since the scales `T.ε' i n` of the level tend to `0⁺`. -/
 theorem eventually_ε_mul_ε'_ne_zero {i : T.ι} (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) :
