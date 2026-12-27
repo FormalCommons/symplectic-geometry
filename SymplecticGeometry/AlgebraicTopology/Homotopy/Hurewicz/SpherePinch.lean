@@ -15,12 +15,20 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 import SymplecticGeometry.Topology.Homotopy.Equiconnecting
 
 /-!
-# Pinching a sphere to a point on a circle of an annulus
+# Spheres that stay near a point
 
-Let `l` be an equiconnecting map of `X` on the neighbourhood `W` of the diagonal, in the sense of
-Tau Ceti's `TauCeti.IsEquiconnecting`, and let `w : C(OnePoint E, X)` be a map from the one-point
-compactification of a proper normed group `E` (for `E = ℂ`, the Riemann sphere). Suppose that `w`
-stays `W`-close to a point `c` on the closed annulus `ρ₁ ≤ ‖y - z‖ ≤ ρ₂`: `(w y, c) ∈ W` there.
+The cutting lemma `SymplecticGeometry.sphericalClass_eq_sphereCutOuterFinset_add_sum` needs a
+sphere that is constant on a circle. This file is about spheres that only stay close to a point,
+closeness being read through an equiconnecting map `l` of `X` on a neighbourhood `W` of the
+diagonal (Tau Ceti's `TauCeti.IsEquiconnecting`). A sphere that stays near one point everywhere
+has spherical class `0`, and a sphere that stays near a point on an annulus can be pinched there
+to a sphere that is constant on a circle, without changing its spherical class.
+
+## Pinching on an annulus
+
+Let `w : C(OnePoint E, X)` be a map from the one-point compactification of a proper normed group
+`E` (for `E = ℂ`, the Riemann sphere). Suppose that `w` stays `W`-close to a point `c` on the
+closed annulus `ρ₁ ≤ ‖y - z‖ ≤ ρ₂`: `(w y, c) ∈ W` there.
 The *pinched map* `SymplecticGeometry.spherePinch` follows, at each `y` of the closed annulus, the
 connecting path `l (w y, c)` from `w y` towards `c` for the time `φ y`, where
 `φ = SymplecticGeometry.annulusBump z ρ₁ ρ₂` is Tau Ceti's tent function `TauCeti.barTent` of
@@ -46,6 +54,10 @@ pinched map is constant on a circle, it can then be cut along that circle by
 
 ## Main results
 
+* `SymplecticGeometry.sphericalClass_eq_zero_of_isEquiconnecting`: a sphere `w` with
+  `(w p, c) ∈ W` at every point `p` of the Riemann sphere has spherical class `0`. The connecting
+  paths of `l` give a homotopy from `w` to the constant map `c`
+  (`TauCeti.IsEquiconnecting.homotopicRel`), and the spherical class is homotopy invariant.
 * The value lemmas `SymplecticGeometry.spherePinch_apply_coe_of_le_or_le` (off the open annulus),
   `SymplecticGeometry.spherePinch_apply_infty` and
   `SymplecticGeometry.spherePinch_apply_coe_of_mem_sphere` (on the middle circle).
@@ -53,6 +65,7 @@ pinched map is constant on a circle, it can then be cut along that circle by
 
 ## References
 
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 4.2 (the Hurewicz map).
 * J. Dugundji, *Locally equiconnected spaces and absolute neighborhood retracts*, Fund. Math. 57
   (1965), 187–193.
 -/
@@ -195,6 +208,16 @@ theorem sphericalClass_spherePinch {X : Type} [TopologicalSpace X] {W : Set (X �
     {ρ₁ ρ₂ : ℝ} {c : X} (hw : ∀ y : ℂ, ρ₁ ≤ ‖y - z‖ → ‖y - z‖ ≤ ρ₂ → (w y, c) ∈ W) :
     sphericalClass (spherePinch h w z ρ₁ ρ₂ c hw) = sphericalClass w :=
   sphericalClass_eq_of_homotopic (spherePinch_homotopic h w hw)
+
+/-- **A sphere that stays near one point has spherical class `0`.** Let `l` be an equiconnecting
+map of `X` on `W`. If a map `w` from the Riemann sphere and a point `c` have `(w p, c) ∈ W` for
+every `p`, then the spherical class of `w` is `0`. -/
+theorem sphericalClass_eq_zero_of_isEquiconnecting {X : Type} [TopologicalSpace X]
+    {W : Set (X × X)} {l : X × X → unitInterval → X} (h : TauCeti.IsEquiconnecting W l)
+    {w : C(OnePoint ℂ, X)} {c : X} (hw : ∀ p, (w p, c) ∈ W) : sphericalClass w = 0 :=
+  (sphericalClass_eq_of_homotopic
+    (h.homotopicRel (g := ContinuousMap.const (OnePoint ℂ) c) hw).homotopic).trans
+    (sphericalClass_const c)
 
 end SymplecticGeometry
 

@@ -113,6 +113,8 @@ simplices, this is `SymplecticGeometry.MFSet.IsSaturated.exists_triangulation`: 
   identifications are the subdivisions of those of the triangulation, after `subdivisionFaceIso`.
 * `SymplecticGeometry.MFSet.Triangulation.isOrdered_subdivision`: the subdivision of a
   triangulation is ordered.
+* `SymplecticGeometry.MFSet.isOrdered_simplicialTriangulation`: the standard triangulation of
+  the standard simplicial MF-set is ordered.
 * `SymplecticGeometry.MFSet.exists_isChainStratified_boundaryPLTriangulation_restrictsTo`: the
   triangulations of the proper faces of a cell glue to a chain-stratified PL triangulation of its
   boundary that restricts to each of them.
@@ -828,6 +830,7 @@ end Existence
 /-- The **standard triangulation of the standard simplicial MF-set**: each standard simplex
 with its own triangulation, the face identifications `PLCell.simplexFaceIso n V` being realized
 by `PLCell.simplexFaceVertexIso V` (`PLCell.realizes_simplexFaceIso`). -/
+@[expose]
 noncomputable def simplicialTriangulation : simplicial.{u}.Triangulation where
   plTriangulation _ := PLCell.PLTriangulation.refl _
   vertexEquiv _ V := (PLCell.simplexFaceVertexIso V).toEquiv
@@ -842,6 +845,35 @@ simplex by its own triangulation. -/
 theorem simplicialTriangulation_plTriangulation (n : simplicial.{u}.ι) :
     simplicialTriangulation.plTriangulation n = PLCell.PLTriangulation.refl _ :=
   (rfl)
+
+/-- The cells triangulated by the standard triangulation of the standard simplicial MF-set are
+the standard simplices. -/
+@[simp]
+theorem simplicialTriangulation_cell (n : simplicial.{u}.ι) :
+    simplicialTriangulation.cell n = PLCell.simplex.{u} n.down :=
+  (rfl)
+
+/-- The isomorphisms from the standard simplices to the cells triangulated by the standard
+triangulation are identities. -/
+@[simp]
+theorem simplicialTriangulation_cellIso (n : simplicial.{u}.ι) :
+    simplicialTriangulation.cellIso n = 𝟙 (PLCell.simplex.{u} n.down) :=
+  ConcreteCategory.hom_ext _ _ fun x =>
+    (PLCell.PLTriangulation.isoToPLCell_apply _ x).trans (CategoryTheory.id_apply x).symm
+
+/-- The face identifications of the standard simplicial MF-set, read between the cells
+triangulated by the standard triangulation, are `PLCell.simplexFaceIso`. -/
+@[simp]
+theorem simplicialTriangulation_faceIso (n : simplicial.{u}.ι)
+    (V : (PLCell.simplex.{u} n.down).Idx) :
+    simplicialTriangulation.faceIso n V = PLCell.simplexFaceIso n.down V :=
+  ConcreteCategory.hom_ext _ _ fun x => simplicialTriangulation.faceIso_apply_coe n V x
+
+/-- The standard triangulation of the standard simplicial MF-set is ordered: the equivalences of
+vertices that realize its face identifications are the order isomorphisms
+`PLCell.simplexFaceVertexIso V`. -/
+theorem isOrdered_simplicialTriangulation : simplicialTriangulation.{u}.IsOrdered :=
+  fun _ V _ _ => (PLCell.simplexFaceVertexIso V).strictMono.strictMonoOn _
 
 /-- **A saturated MF-set has a chain-stratified triangulation that is subdivided on the image of
 the simplicial MF-set.** For `Y` saturated and `f : MFSet.simplicial ⟶ Y`, there is a
