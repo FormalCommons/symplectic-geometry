@@ -131,7 +131,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
           (∀ X, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
             (σ.J L.b₀) (U X)) ∧
           HasSphereSum.{u} U fun f ↦ ∑ c, f (u c) + ∑ k, ∑ j, f (V k j)) ∨
-          HasSphereSum.{u} (Sum.elim u fun p : (k : κ) × (S k).ι ↦ V p.1 p.2) fun _ ↦ 0) := by
+          HasSphereSum.{u} (Sum.elim u (Sigma.uncurry V)) fun _ ↦ 0) := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_children σ
     (γx := γx) (γy := γy) (β := β) he he_inj
@@ -197,14 +197,9 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
     have hU0 : HasSphereSum.{u} U fun _ ↦ 0 := hasSphereSum_iff.2 fun G hG ↦
       Finset.sum_eq_zero fun X _ ↦ by
         rw [hone X, hW, show L.w₀ = fun _ ↦ L.w₀ ∞ from funext fun z ↦ hconst z ∞, hG]
-    -- A sum over the spheres `u` and those of all the trees `S k`, written out.
-    have hSW {γ : Type u} [AddCommMonoid γ] (f : (OnePoint ℂ → M) → γ) :
-        ∑ x, f (Sum.elim u (fun p : (k : κ) × (S k).ι ↦ V p.1 p.2) x) =
-          ∑ c, f (u c) + ∑ k, ∑ j, f (V k j) := by
-      simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Fintype.sum_sigma]
-    have htot : HasSphereSum.{u} (Sum.elim u fun p : (k : κ) × (S k).ι ↦ V p.1 p.2)
-        fun f ↦ ∑ k ∈ sᶜ, ∑ j, f (V k j) := hasSphereSum_iff.2 fun f hf ↦ by
-      rw [hSW, ← Finset.sum_add_sum_compl s, ← add_assoc, ← hTsum.sum_eq f hf, hU0.sum_eq f hf,
+    have htot : HasSphereSum.{u} (Sum.elim u (Sigma.uncurry V))
+        fun f ↦ ∑ k ∈ sᶜ, ∑ j, f (V k j) := hasSphereSum_sumElim_iff.2 fun f hf ↦ by
+      rw [← Finset.sum_add_sum_compl s, ← add_assoc, ← hTsum.sum_eq f hf, hU0.sum_eq f hf,
         zero_add]
     by_cases hne : Nonempty {k // k ∉ s}
     · obtain ⟨R', U', hroot', hUA', hstab', hUV', hsum'⟩ := exists_isAttached_sum_eq_sum_sum
@@ -218,7 +213,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
       exact ⟨φ, hφ, .inl ⟨R', U', hUA', hroot', hstab', fun X ↦ (hreg' X).1,
         fun X ↦ (hreg' X).2,
         hasSphereSum_iff.2 fun f hf ↦ by
-          rw [← hSW, htot.sum_eq f hf, hsum'.sum_eq f hf, hcompl fun k ↦ ∑ j, f (V k j)]⟩⟩
+          rw [hasSphereSum_sumElim_iff.1 htot f hf, hsum'.sum_eq f hf,
+            hcompl fun k ↦ ∑ j, f (V k j)]⟩⟩
     · -- Every child is in `s`, so the total is `0`.
       have hs : sᶜ = ∅ := Finset.eq_empty_of_forall_notMem fun k hk ↦
         hne ⟨⟨k, Finset.mem_compl.1 hk⟩⟩

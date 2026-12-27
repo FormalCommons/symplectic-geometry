@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 
 /-!
@@ -33,6 +33,8 @@ maps has `∑ x, f (U x) = D f`.
 * `SymplecticGeometry.Floer.HasSphereSum.sum_eq`: the identity for one function `f`.
 * `SymplecticGeometry.Floer.HasSphereSum.trans`: two such identities chained through a second
   family of spheres.
+* `SymplecticGeometry.Floer.hasSphereSum_sumElim_iff`: a sum over one family of spheres together
+  with several more families, indexed by `ι ⊕ Σ k, α k`, splits into the sums over each family.
 
 ## References
 
@@ -62,6 +64,18 @@ theorem hasSphereSum_iff [Fintype ι] {U : ι → OnePoint ℂ → M}
     HasSphereSum U D ↔ ∀ {β : Type u} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
       (∀ m, f (fun _ ↦ m) = 0) → ∑ x, f (U x) = D f :=
   Iff.rfl
+
+/-- `HasSphereSum` for the spheres `u` together with the spheres `V k` of finitely many
+families, indexed by `ι ⊕ Σ k, α k`: every function `f` that vanishes on constant maps has its
+sum over `u` plus its sums over each family `V k` equal to `D f`. -/
+theorem hasSphereSum_sumElim_iff [Fintype ι] [Fintype κ] {α : κ → Type*} [∀ k, Fintype (α k)]
+    {u : ι → OnePoint ℂ → M} {V : (k : κ) → α k → OnePoint ℂ → M}
+    {D : ∀ {β : Type u} [AddCommMonoid β], ((OnePoint ℂ → M) → β) → β} :
+    HasSphereSum (Sum.elim u (Sigma.uncurry V)) D ↔
+      ∀ {β : Type u} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
+        (∀ m, f (fun _ ↦ m) = 0) → ∑ c, f (u c) + ∑ k, ∑ j, f (V k j) = D f := by
+  simp only [hasSphereSum_iff, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
+    Fintype.sum_sigma, Sigma.uncurry]
 
 namespace HasSphereSum
 
