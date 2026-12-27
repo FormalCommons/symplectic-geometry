@@ -83,7 +83,7 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   {x : ThickenedTrajectory σ p q β h 𝔰 A}
-  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℝ F]
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
 
 namespace CylinderFrame
 
@@ -97,7 +97,7 @@ theorem contDiff_continuousValue_of_weightedOperatorL_eq_zero
     (hκ : ContDiff ℝ (⊤ : ℕ∞) (deriv κ)) (hκC : ∀ s, ‖deriv κ s‖ ≤ C) (hr : 2 < r) (hrt : r ≠ ∞)
     {ζ : W1p F r} (hζ : Φ.weightedOperatorL κ r ζ = 0) :
     ContDiff ℝ (⊤ : ℕ∞) (continuousValue r ζ) := by
-  have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
+  have := Φ.finiteDimensional_complex
   exact contDiff_continuousValue_of_jetOperator_eq_zero hr hrt (by norm_num)
     ((Φ.contDiff_weightedCoeff hκ).clm_comp contDiff_const) (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.memLp_weightedCoeff hκC) ζ
@@ -111,7 +111,7 @@ theorem weightedCoeff_jet_continuousValue_eq_zero
     (hκ : ContDiff ℝ (⊤ : ℕ∞) (deriv κ)) (hκC : ∀ s, ‖deriv κ s‖ ≤ C) (hr : 2 < r) (hrt : r ≠ ∞)
     {ζ : W1p F r} (hζ : Φ.weightedOperatorL κ r ζ = 0) (z : ℝ × ℝ) :
     Φ.weightedCoeff κ z (jet (continuousValue r ζ) z) = 0 := by
-  have : FiniteDimensional ℂ F := .of_restrictScalars_finite ℝ ℂ F
+  have := Φ.finiteDimensional_complex
   exact apply_jet_continuousValue_eq_zero_of_jetOperator_eq_zero hr hrt (ℓ := ⊤) (by norm_num)
     ((Φ.contDiff_weightedCoeff hκ).clm_comp contDiff_const) (Φ.weightedCoeff_add_one κ)
     (Φ.weightedCoeff_apply_zero_fst κ) (Φ.memLp_weightedCoeff hκC) ζ
