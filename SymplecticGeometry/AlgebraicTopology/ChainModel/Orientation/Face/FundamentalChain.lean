@@ -81,16 +81,16 @@ theorem singularChains_map_val_fundamentalSingularChain (s : X.Idx) (t : (X.face
     fun _ _ ↦ strictMono_faceVertexEmb.strictMonoOn _
   -- The chain map of the inclusion of vertices carries the fundamental chain of `z` to that of
   -- `X.faceOrientationEquiv s t z`.
-  have hchain : map ℤ (SimplicialMap.ofMapLE _ hR.map_le) ((X.face s).dim t)
+  have hchain : map ℤ hR.simplicialMap ((X.face s).dim t)
       ((X.face s).fundamentalChain t z) =
       X.fundamentalChain t.val (X.faceOrientationEquiv s t z) := by
     refine toFinsetFinsupp_injective ((toFinsetFinsupp_map_of_forall_mem_support_strictMonoOn _ _
-      (by simpa only [SimplicialMap.coe_ofMapLE] using hsupp)).trans ?_)
+      (by rwa [OrderedTriangulation.Realizes.coe_simplicialMap])).trans ?_)
     -- The degree `(X.face s).dim t` is `X.dim t.val` by definition, so the lemma for `X`
     -- applies only up to unfolding.
     refine Eq.trans ?_ (toFinsetFinsupp_fundamentalChain _ _).symm
     rw [toFinsetFinsupp_fundamentalChain, toFinsetFinsupp_faceOrientationEquiv,
-      SimplicialMap.coe_ofMapLE]
+      OrderedTriangulation.Realizes.coe_simplicialMap]
     congr 1
     funext σ
     exact (Finset.map_eq_image _ σ).symm
