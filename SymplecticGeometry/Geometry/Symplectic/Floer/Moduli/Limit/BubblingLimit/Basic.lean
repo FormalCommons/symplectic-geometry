@@ -167,9 +167,9 @@ of `γx`. It consists of
 such that
 
 * `β` is the concatenation of the classes `CylinderClass.ofAsymptotic` of the maps `u i`
-  translated by the classes of all the spheres: the difference of the two classes, in `H₂(M; ℤ)`,
-  is minus the sum of the spherical classes `sphericalClass` of the spheres, as in the field
-  `PreTrajectory.vsub_chain_ofAsymptotic`;
+  translated by minus the spherical classes of all the spheres: the difference of the two
+  classes, in `H₂(M; ℤ)`, is minus the sum of the spherical classes `sphericalClass` of the
+  spheres, as in the field `PreTrajectory.vsub_chain_ofAsymptotic`;
 * a level of a tree whose sphere is constant has at least two children;
 * a level `i` whose flow line is constant and whose map `u i` does not depend on `s` carries at
   least one tree: `Z i` is nonempty. -/

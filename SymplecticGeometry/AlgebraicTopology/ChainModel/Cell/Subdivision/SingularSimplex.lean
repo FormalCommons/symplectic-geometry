@@ -9,17 +9,19 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.ToTop
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.Simplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffineSingularChain
 public import TauCeti.AlgebraicTopology.TopologicalSimplex
+import SymplecticGeometry.Data.Finset.Sort
 import TauCeti.AlgebraicTopology.SimplicialSet.TopAdj
 
 /-!
 # The singular simplices of the flags of a subdivided cell
 
-Let `c` be an `m`-cell of the triangulating complex of a cell `X`, and `π` a permutation of
-`Fin (m + 1)`. The affine singular simplex of the cell `SymplecticGeometry.PLCell.flagCell c π`
-of the subdivision, carried to `X.subdivision` by its triangulation homeomorphism and then to
-`X` by the inverse of `SymplecticGeometry.PLCell.subdivisionIso` (the identity on points), is the
-singular simplex of `c` in `X` (its affine map followed by the triangulation homeomorphism of
-`X`) composed with the affine simplex
+Let `σ` be a simplex with `d + 1` vertices of the triangulating complex of a cell `X`, and `π` a
+permutation of `Fin (d + 1)`. The affine singular simplex of the cell
+`SymplecticGeometry.PLCell.flagCell hσ hσc π` of the subdivision, carried to `X.subdivision` by
+its triangulation homeomorphism and then to `X` by the inverse of
+`SymplecticGeometry.PLCell.subdivisionIso` (the identity on points), is the singular simplex of
+`σ` in `X` (the affine map of the `d`-cell `σ` followed by the triangulation homeomorphism of `X`)
+composed with the affine simplex
 `Convexity.StdSimplex.continuousAffineMapMk (TauCeti.BarycentricSubdivision.vertex π)`
 (`SymplecticGeometry.PLCell.toSSet_map_affineSingularSimplex_flagCell`). This is the form in which
 Tau Ceti's `TauCeti.AffineChain.singularChain_subdivision` reads the simplices of the barycentric
@@ -29,23 +31,23 @@ Both maps are affine on the standard simplex, so it is enough that they agree on
 coordinates. The coordinates of a point of the subdivision in the triangulation of `X` are the
 combination of the coordinates of the vertices of the subdivision with its barycentric
 coordinates in the subdivision (`OrderedTriangulation.Retriangulation.coord_eq_linearCombination`),
-and the `k`-th vertex of `flagCell c π` has the coordinates of
-`TauCeti.BarycentricSubdivision.vertex π k` pushed forward along the vertices of `c`
-(`SymplecticGeometry.PLCell.flagVertex_val`).
+and the `k`-th vertex of `flagCell hσ hσc π` has the coordinates of
+`TauCeti.BarycentricSubdivision.vertex π k` pushed forward along the vertices of `σ`
+(`SymplecticGeometry.PLCell.vertexEmbedding_flagCell`, `SymplecticGeometry.PLCell.flagVertex_val`).
 
 ## The subdivided standard simplex
 
-For the top cell `SymplecticGeometry.PLCell.simplexCell n` of the standard `n`-simplex
-`SymplecticGeometry.PLCell.simplex n`, whose `k`-th vertex is `ULift.up k`, the inverse of
-`subdivisionIso` followed by `SymplecticGeometry.PLCell.simplexHomeomorphToTop` is the
-homeomorphism `SymplecticGeometry.PLCell.subdivisionSimplexHomeomorphToTop` of the subdivided
-simplex with Mathlib's topological simplex, and `simplexHomeomorphToTop` keeps barycentric
-coordinates. So the affine singular simplex of `flagCell (simplexCell n) π`, carried to the
-topological simplex, is the affine simplex
-`Convexity.StdSimplex.continuousAffineMapMk (TauCeti.BarycentricSubdivision.vertex π)` that Tau
-Ceti's barycentric subdivision of singular chains `TauCeti.singularSubdivisionX` attaches to `π`
-and the identity simplex `TauCeti.idSimplex n`
-(`SymplecticGeometry.PLCell.toSSet_map_affineSingularSimplex_flagCell_simplexCell`).
+For the top simplex of the standard `n`-simplex `SymplecticGeometry.PLCell.simplex n`, the cell
+of a flag is `SymplecticGeometry.PLCell.simplexFlagCell π`. The inverse of `subdivisionIso`
+followed by `SymplecticGeometry.PLCell.simplexHomeomorphToTop` is the homeomorphism
+`SymplecticGeometry.PLCell.subdivisionSimplexHomeomorphToTop` of the subdivided simplex with
+Mathlib's topological simplex, and `simplexHomeomorphToTop` keeps barycentric coordinates. So
+the affine singular simplex of `simplexFlagCell π`, carried to the topological simplex, is the
+affine simplex
+`Convexity.StdSimplex.continuousAffineMapMk (TauCeti.BarycentricSubdivision.vertex π)`
+that Tau Ceti's barycentric subdivision of singular chains `TauCeti.singularSubdivisionX`
+attaches to `π` and the identity simplex `TauCeti.idSimplex n`
+(`SymplecticGeometry.PLCell.toSSet_map_affineSingularSimplex_simplexFlagCell`).
 
 ## Main definitions
 
@@ -55,16 +57,16 @@ and the identity simplex `TauCeti.idSimplex n`
 ## Main results
 
 * `SymplecticGeometry.PLCell.inv_subdivisionIso_triangulation_e_affineSimplexMap_flagCell`: the
-  affine map of the cell of a flag of `c`, read in `X`, is the affine map of `c`, read in `X`,
+  affine map of the cell of a flag of `σ`, read in `X`, is the affine map of `σ`, read in `X`,
   composed with the affine map of the standard simplex with vertices
   `TauCeti.BarycentricSubdivision.vertex π`.
 * `SymplecticGeometry.PLCell.toSSet_map_affineSingularSimplex_flagCell`: the same for singular
   simplices.
-* `PLCell.down_subdivisionSimplexHomeomorphToTop_affineSimplexMap_flagCell_simplexCell`:
-  for the top cell of the standard simplex, the affine map of the cell of a flag, read in the
-  topological simplex, is the affine map of the standard simplex with vertices
+* `PLCell.down_subdivisionSimplexHomeomorphToTop_affineSimplexMap_simplexFlagCell`:
+  for the standard simplex, the affine map of the cell of a flag, read in the topological
+  simplex, is the affine map of the standard simplex with vertices
   `TauCeti.BarycentricSubdivision.vertex π`.
-* `SymplecticGeometry.PLCell.toSSet_map_affineSingularSimplex_flagCell_simplexCell`: the same for
+* `SymplecticGeometry.PLCell.toSSet_map_affineSingularSimplex_simplexFlagCell`: the same for
   singular simplices: the image of the affine singular simplex of the cell is the singular simplex
   of `π` in `TauCeti.ιChainComplex_singularSubdivisionX` for the identity simplex.
 
@@ -105,21 +107,24 @@ variable {n : ℕ}
 
 section Flag
 
-variable {X : PLCell.{u}} {m : ℕ}
+variable {X : PLCell.{u}} {d : ℕ} {σ : Finset X.triangulation.ι}
 
-/-- **The affine map of the cell of a flag is the affine map of the cell composed with Tau Ceti's
-subdivision simplex.** For an `m`-cell `c` of the triangulating complex of `X` and a permutation
-`π` of `Fin (m + 1)`, the affine map of the cell `flagCell c π` of the subdivision, followed by
-the triangulation homeomorphism of `X.subdivision` and the inverse of `subdivisionIso`, sends
-`w` to the image under the triangulation homeomorphism of `X` of the affine map of `c` at the
-point with weight `w k` at the vertex `TauCeti.BarycentricSubdivision.vertex π k`. -/
+/-- **The affine map of the cell of a flag is the affine map of the simplex composed with Tau
+Ceti's subdivision simplex.** For a simplex `σ` with `d + 1` vertices of the triangulating
+complex of `X` and a permutation `π` of `Fin (d + 1)`, the affine map of the cell
+`flagCell hσ hσc π` of the subdivision, followed by the triangulation homeomorphism of
+`X.subdivision` and the inverse of `subdivisionIso`, sends `w` to the image under the
+triangulation homeomorphism of `X` of the affine map of the `d`-cell `σ` at the point with weight
+`w k` at the vertex `TauCeti.BarycentricSubdivision.vertex π k`. -/
 theorem inv_subdivisionIso_triangulation_e_affineSimplexMap_flagCell
-    (c : RealizationCell X.triangulation.K m) (π : Equiv.Perm (Fin (m + 1)))
-    (w : Convexity.StdSimplex ℝ (Fin (m + 1))) :
-    inv X.subdivisionIso (X.subdivision.triangulation.e ((flagCell c π).affineSimplexMap w)) =
-      X.triangulation.e (c.affineSimplexMap
-        (Convexity.StdSimplex.continuousAffineMapMk
-          (TauCeti.BarycentricSubdivision.vertex π) w)) := by
+    (hσ : σ ∈ X.triangulation.K) (hσc : σ.card = d + 1) (π : Equiv.Perm (Fin (d + 1)))
+    (w : Convexity.StdSimplex ℝ (Fin (d + 1))) :
+    inv X.subdivisionIso
+        (X.subdivision.triangulation.e ((flagCell hσ hσc π).affineSimplexMap w)) =
+      X.triangulation.e
+        (RealizationCell.affineSimplexMap (⟨⟨σ, hσ⟩, hσc⟩ : RealizationCell X.triangulation.K d)
+          (Convexity.StdSimplex.continuousAffineMapMk
+            (TauCeti.BarycentricSubdivision.vertex π) w)) := by
   rw [inv_subdivisionIso_apply, ← X.triangulation.e.apply_symm_apply
     (X.subdivision.triangulation.e _)]
   congr 1
@@ -129,8 +134,8 @@ theorem inv_subdivisionIso_triangulation_e_affineSimplexMap_flagCell
   -- The triangulation of the subdivision is that of its retriangulation by definition
   -- (`subdivision_triangulation`), which `rw` does not see through.
   have he : X.subdivisionRetriangulation.toOrderedTriangulation.e.symm
-      (X.subdivision.triangulation.e ((flagCell c π).affineSimplexMap w)) =
-      (flagCell c π).affineSimplexMap w :=
+      (X.subdivision.triangulation.e ((flagCell hσ hσc π).affineSimplexMap w)) =
+      (flagCell hσ hσc π).affineSimplexMap w :=
     Homeomorph.symm_apply_apply _ _
   rw [he, RealizationCell.affineSimplexMap_apply_val, Convexity.StdSimplex.weights_map,
     Finsupp.linearCombination_mapDomain, Finsupp.linearCombination_apply,
@@ -138,28 +143,31 @@ theorem inv_subdivisionIso_triangulation_e_affineSimplexMap_flagCell
   rw [Convexity.StdSimplex.continuousAffineMapMk_apply, Convexity.StdSimplex.affineMapMk_apply,
     Convexity.map_iConvexComb,
     ← Convexity.StdSimplex.affineMapMk_apply, Convexity.StdSimplex.weights_affineMapMk_apply]
-  simp [flagVertex_val]
+  simp only [Function.comp_def, vertexEmbedding_flagCell, flagVertex_val]
+  simp [RealizationCell.coe_vertexEmbedding]
 
-/-- **The singular simplex of the cell of a flag is that of the cell composed with Tau Ceti's
-subdivision simplex.** The affine singular simplex of the cell `flagCell c π` of the subdivision,
-pushed forward along the triangulation homeomorphism of `X.subdivision` and then along the
-inverse of `subdivisionIso`, is the singular simplex of `X` given by the affine map of `c`
-followed by the triangulation homeomorphism of `X`, composed with the affine map of the standard
-simplex with vertices `TauCeti.BarycentricSubdivision.vertex π`. -/
-theorem toSSet_map_affineSingularSimplex_flagCell (c : RealizationCell X.triangulation.K m)
-    (π : Equiv.Perm (Fin (m + 1))) :
+/-- **The singular simplex of the cell of a flag is that of the simplex composed with Tau Ceti's
+subdivision simplex.** The affine singular simplex of the cell `flagCell hσ hσc π` of the
+subdivision, pushed forward along the triangulation homeomorphism of `X.subdivision` and then
+along the inverse of `subdivisionIso`, is the singular simplex of `X` given by the affine map of
+the `d`-cell `σ` followed by the triangulation homeomorphism of `X`, composed with the affine map
+of the standard simplex with vertices `TauCeti.BarycentricSubdivision.vertex π`. -/
+theorem toSSet_map_affineSingularSimplex_flagCell (hσ : σ ∈ X.triangulation.K)
+    (hσc : σ.card = d + 1) (π : Equiv.Perm (Fin (d + 1))) :
     (TopCat.toSSet.map (TopCat.ofHom X.subdivision.triangulation.e.toContinuousMap ≫
       TopCat.ofHom (Iso.toPLHomeomorph (inv X.subdivisionIso)).toHomeomorph.toContinuousMap)).app
-        _ (flagCell c π).affineSingularSimplex =
+        _ (flagCell hσ hσc π).affineSingularSimplex =
       ((TopCat.of X).toSSetObjEquiv _).symm
-        ((X.triangulation.e.toContinuousMap.comp c.affineSimplexMap).comp
+        ((X.triangulation.e.toContinuousMap.comp
+          (RealizationCell.affineSimplexMap
+            (⟨⟨σ, hσ⟩, hσc⟩ : RealizationCell X.triangulation.K d))).comp
           (Convexity.StdSimplex.continuousAffineMapMk
             (TauCeti.BarycentricSubdivision.vertex π))) := by
   rw [Equiv.eq_symm_apply, TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app,
     RealizationCell.toSSetObjEquiv_affineSingularSimplex]
   refine ContinuousMap.ext fun w => ?_
   exact (congrFun (Iso.coe_toPLHomeomorph _) _).trans
-    (inv_subdivisionIso_triangulation_e_affineSimplexMap_flagCell c π w)
+    (inv_subdivisionIso_triangulation_e_affineSimplexMap_flagCell hσ hσc π w)
 
 end Flag
 
@@ -190,38 +198,39 @@ theorem subdivisionSimplexHomeomorphToTop_symm_apply (y : SimplexCategory.toTop.
   rw [Homeomorph.symm_apply_eq, subdivisionSimplexHomeomorphToTop_apply,
     Homeomorph.apply_symm_apply]
 
-/-- **The affine map of the cell of a flag of the standard simplex is Tau Ceti's subdivision
-simplex.** The affine map of the standard simplex onto the cell `flagCell (simplexCell n) π`,
-followed by the triangulation homeomorphism of the subdivided standard simplex, the inverse of
-`subdivisionIso`, and the homeomorphism `simplexHomeomorphToTop` with Mathlib's topological
-simplex, sends `w` to the point with weight `w k` at the vertex
-`TauCeti.BarycentricSubdivision.vertex π k`. This is
-`inv_subdivisionIso_triangulation_e_affineSimplexMap_flagCell` for the top cell
-`simplexCell n`, whose `k`-th vertex is `ULift.up k`. -/
-theorem down_subdivisionSimplexHomeomorphToTop_affineSimplexMap_flagCell_simplexCell
+/-- **The affine map of the cell of a flag is Tau Ceti's subdivision simplex.** The affine map of
+the standard simplex onto the cell `simplexFlagCell π`, followed by the triangulation
+homeomorphism of the subdivided standard simplex, the inverse of `subdivisionIso`, and the
+homeomorphism `simplexHomeomorphToTop` with Mathlib's topological simplex, sends `w` to the point
+with weight `w k` at the vertex `TauCeti.BarycentricSubdivision.vertex π k`. This is
+`inv_subdivisionIso_triangulation_e_affineSimplexMap_flagCell` for the top simplex of the
+standard simplex, whose `k`-th vertex is `ULift.up k`. -/
+theorem down_subdivisionSimplexHomeomorphToTop_affineSimplexMap_simplexFlagCell
     (π : Equiv.Perm (Fin (n + 1))) (w : Convexity.StdSimplex ℝ (Fin (n + 1))) :
     (subdivisionSimplexHomeomorphToTop.{u} n ((simplex.{u} n).subdivision.triangulation.e
-      ((flagCell (simplexCell.{u} n) π).affineSimplexMap w))).down =
+      ((simplexFlagCell π).affineSimplexMap w))).down =
       Convexity.StdSimplex.continuousAffineMapMk (TauCeti.BarycentricSubdivision.vertex π) w := by
   have h := (inv_subdivisionIso_apply (simplex.{u} n) _).symm.trans
-    (inv_subdivisionIso_triangulation_e_affineSimplexMap_flagCell (simplexCell.{u} n) π w)
+    (inv_subdivisionIso_triangulation_e_affineSimplexMap_flagCell
+      univ_mem_simplex_triangulation_K card_univ_simplex π w)
   refine Convexity.StdSimplex.ext (Finsupp.ext fun i => ?_)
-  rw [subdivisionSimplexHomeomorphToTop_apply, h, weights_down_simplexHomeomorphToTop_apply,
-    ← coe_simplex_triangulation_e_symm_apply, Homeomorph.symm_apply_apply,
-    RealizationCell.affineSimplexMap_apply_val, Convexity.StdSimplex.weights_map,
-    ← vertexEmbedding_simplexCell.{u} i,
-    Finsupp.mapDomain_apply_of_injective (simplexCell.{u} n).vertexEmbedding.injective]
+  rw [subdivisionSimplexHomeomorphToTop_apply, simplexFlagCell_def, h,
+    weights_down_simplexHomeomorphToTop_apply, ← coe_simplex_triangulation_e_symm_apply,
+    Homeomorph.symm_apply_apply, RealizationCell.affineSimplexMap_apply_val,
+    Convexity.StdSimplex.weights_map, RealizationCell.coe_vertexEmbedding,
+    ← Finset.orderEmbOfFin_univ_ulift card_univ_simplex i,
+    Finsupp.mapDomain_apply_of_injective (Finset.orderEmbOfFin _ _).injective]
 
-/-- **The singular simplex of the cell of a flag of the standard simplex is Tau Ceti's
-subdivision simplex.** The affine singular simplex of the cell `flagCell (simplexCell n) π`,
-pushed forward along the triangulation homeomorphism of the subdivided standard simplex and then
-along the inverse of `subdivisionIso` followed by `simplexHomeomorphToTop`, is the singular
-simplex of the permutation `π` in Tau Ceti's barycentric subdivision of the identity simplex of
-the topological `n`-simplex (`TauCeti.ιChainComplex_singularSubdivisionX`). -/
-theorem toSSet_map_affineSingularSimplex_flagCell_simplexCell (π : Equiv.Perm (Fin (n + 1))) :
+/-- **The singular simplex of the cell of a flag is Tau Ceti's subdivision simplex.** The affine
+singular simplex of the cell `simplexFlagCell π`, pushed forward along the triangulation
+homeomorphism of the subdivided standard simplex and then along the inverse of `subdivisionIso`
+followed by `simplexHomeomorphToTop`, is the singular simplex of the permutation `π` in Tau Ceti's
+barycentric subdivision of the identity simplex of the topological `n`-simplex
+(`TauCeti.ιChainComplex_singularSubdivisionX`). -/
+theorem toSSet_map_affineSingularSimplex_simplexFlagCell (π : Equiv.Perm (Fin (n + 1))) :
     (TopCat.toSSet.map (TopCat.ofHom (simplex.{u} n).subdivision.triangulation.e.toContinuousMap ≫
       TopCat.ofHom (subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap)).app _
-        (flagCell (simplexCell.{u} n) π).affineSingularSimplex =
+        (simplexFlagCell π).affineSingularSimplex =
       ((TauCeti.simplexModel.{u} n).toSSetObjEquiv _).symm
         (((TauCeti.simplexModel.{u} n).toSSetObjEquiv _ (TauCeti.idSimplex n)).comp
           (Convexity.StdSimplex.continuousAffineMapMk
@@ -230,7 +239,7 @@ theorem toSSet_map_affineSingularSimplex_flagCell_simplexCell (π : Equiv.Perm (
     TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app,
     RealizationCell.toSSetObjEquiv_affineSingularSimplex]
   refine ContinuousMap.ext fun w => ULift.ext ?_
-  exact down_subdivisionSimplexHomeomorphToTop_affineSimplexMap_flagCell_simplexCell π w
+  exact down_subdivisionSimplexHomeomorphToTop_affineSimplexMap_simplexFlagCell π w
 
 end PLCell
 

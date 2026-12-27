@@ -33,6 +33,9 @@ sign enters only where a sphere is glued to another surface:
 * Tau Ceti's `TauCeti.Floer.insertSphere a` glues the loop of loops `-a` along a cylinder or pair
   of pants `P`: the Floer surface is `P` with the opposite orientation, so the sphere enters that
   surface with the class of `a`. This agrees with the sign of `sphericalClass`.
+* In `SymplecticGeometry.Floer.PreTrajectory` the sphere `v`, with its complex orientation, is
+  glued to a cylinder with its complex orientation, and changes the class of cylinders by
+  `-sphericalClass v` (`SymplecticGeometry.Floer.PreTrajectory.val_vsub_chain_cylinderClass`).
 
 ## Main definitions
 

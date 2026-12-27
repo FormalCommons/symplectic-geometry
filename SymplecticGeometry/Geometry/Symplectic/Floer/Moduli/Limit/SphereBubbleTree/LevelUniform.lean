@@ -72,10 +72,10 @@ transformation. Let `L` be a `ChartBubbleTreeLimit` of these readings `u k`, for
 `η < δ₀`, `z` a bubbling point of `L` in its disc, and `T` a balanced tree of spheres of the
 readings at `z`, with centres `0`, scales `1` and the mass of `z`, whose spheres are attached to
 each other. For a level `i` of `T`, write `pₖ = T.s i k + T.ε i k • T.w i` for the point at which
-it is found (`z` at the root), and
-`Aₖ y = T.s i k + T.ε i k • T.s' i k + (T.ε i k * T.ε' i k) • y` for its rescaling, whose inverse
-is `T.levelCoord i k`. Then, for every `ε > 0`, every small enough `ρ > 0`, every `ρ' > 0` and all
-large `k`, measured through `e`:
+it is found (`z` at the root), and `Aₖ = T.levelRescale i k` for its rescaling
+`y ↦ T.s i k + T.ε i k • T.s' i k + (T.ε i k * T.ε' i k) • y`, whose inverse is `T.levelCoord i k`.
+Then, for every `ε > 0`, every small enough `ρ > 0`, every `ρ' > 0` and all large `k`, measured
+through `e`:
 
 * `u k (Aₖ y)` is within `ε` of the sphere of `i` at `y`, for every `y` with
   `dist (Aₖ y) pₖ ≤ T.ε i k * ρ` and `ρ' ≤ dist y (T.w j)` for every child `j` of `i`;
@@ -106,18 +106,16 @@ theorem exists_pos_forall_eventually_forall_dist_lt_sphere_level
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.m z),
       T.IsBalanced η → T.IsAttached T.sphere → ∀ i : T.ι,
       ∀ ⦃ε : ℝ⦄, 0 < ε → ∀ᶠ ρ in 𝓝[>] 0, ∀ ρ' > 0, ∀ᶠ k in atTop,
-        (∀ y, dist (T.s i k + T.ε i k • T.s' i k + (T.ε i k * T.ε' i k) • y)
-            (T.s i k + T.ε i k • T.w i) ≤ T.ε i k * ρ →
+        (∀ y, dist (T.levelRescale i k y) (T.s i k + T.ε i k • T.w i) ≤ T.ε i k * ρ →
           (∀ j, T.parent j = Option.some i → ρ' ≤ dist y (T.w j)) →
-          dist (e ((x k).sphereMap (a k).property (g k (c (equivRealProdCLM.symm
-              (T.s i k + T.ε i k • T.s' i k + (T.ε i k * T.ε' i k) • y))))))
+          dist (e ((x k).sphereMap (a k).property (g k (c
+              (equivRealProdCLM.symm (T.levelRescale i k y))))))
             (e (T.sphere i (equivRealProdCLM.symm y))) < ε) ∧
         (∀ y, T.ε i k * ρ / 2 ≤ dist y (T.s i k + T.ε i k • T.w i) →
           dist y (T.s i k + T.ε i k • T.w i) ≤ T.ε i k * ρ →
           dist (e ((x k).sphereMap (a k).property (g k (c (equivRealProdCLM.symm y)))))
             (e (T.sphere i ∞)) < ε) ∧
-        ∀ y, T.ε i k * ρ / 2 ≤ dist (T.s i k + T.ε i k • T.s' i k + (T.ε i k * T.ε' i k) • y)
-            (T.s i k + T.ε i k • T.w i) →
+        ∀ y, T.ε i k * ρ / 2 ≤ dist (T.levelRescale i k y) (T.s i k + T.ε i k • T.w i) →
           dist (e (T.sphere i (equivRealProdCLM.symm y))) (e (T.sphere i ∞)) < ε := by
   obtain ⟨δ₀, hδ₀, h⟩ :=
     exists_pos_forall_eventually_forall_dist_lt_of_chartBubbleTreeLimit σ he he_inj J₀

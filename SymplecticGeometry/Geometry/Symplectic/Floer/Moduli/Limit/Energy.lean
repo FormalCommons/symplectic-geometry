@@ -61,11 +61,11 @@ class of cylinders
 (`TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_area_ofAsymptotic`)
 applies, with its analytic hypotheses from `Limit/CylinderIntegrable.lean`,
 `Limit/CylinderC1Ends.lean` and `Limit/Curvature.lean`. The class `β` is the concatenation of
-the classes of the cylinders translated by the classes of the spheres
+the classes of the cylinders translated by minus the spherical classes of the spheres
 (`SymplecticGeometry.Floer.PreTrajectory.val_vsub_chain_cylinderClass`), so its area is the sum
-of their areas (`SymplecticGeometry.CylinderClass.area_chain`) and of the periods of `ω` on the
-classes of the spheres (`SymplecticGeometry.CylinderClass.area_vadd`), which are the energies of
-the spheres
+of their areas (`SymplecticGeometry.CylinderClass.area_chain`) and of the periods of `ω` on
+minus the spherical classes (`SymplecticGeometry.CylinderClass.area_vadd`). The period of `ω` on
+minus the spherical class of a sphere is its energy
 (`SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_neg_closedFormSingularHomologyPeriod`).
 The Hamiltonian terms telescope along the chain.
 

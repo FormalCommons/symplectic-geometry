@@ -530,6 +530,24 @@ theorem exists_closedBall_prod_subset_productChartWithBoundary_source [R1Space T
   exact ⟨K₁, fun y hy ↦ (hK₁KV hy).1, hK₁, hK₁z, r, hr,
     fun p hp ↦ hUV ⟨hrU hp.1, (hK₁KV hp.2).2⟩⟩
 
+include he in
+/-- **A closed ball times a neighbourhood inside the product chart, landing in an open set.** Let
+`z` be a point of the slice in the source of `e`, and `U` an open neighbourhood of `z` in `T`.
+Then for some `r > 0` and some neighbourhood `v` of `z` in `C`, the product
+`closedBall 0 r ×ˢ v`, with the ball taken in `F`, lies in the source of the product chart up to
+the boundary, which sends it into `U`. -/
+theorem exists_closedBall_prod_subset_inter_preimage {z : C} (hz : (z : T) ∈ e.source)
+    {U : Set T} (hU : IsOpen U) (hzU : (z : T) ∈ U) :
+    ∃ r : ℝ, 0 < r ∧ ∃ v ∈ 𝓝 z, closedBall (0 : F) r ×ˢ v ⊆
+      he.productChartWithBoundary.source ∩ he.productChartWithBoundary ⁻¹' U := by
+  obtain ⟨u, hu, v, hv, huv⟩ := mem_nhds_prod_iff.1
+    ((he.productChartWithBoundary.continuousOn.isOpen_inter_preimage
+      he.productChartWithBoundary.open_source hU).mem_nhds
+      ⟨he.mk_zero_mem_productChartWithBoundary_source_iff.2 hz, by
+        rw [mem_preimage, he.productChartWithBoundary_apply_zero hz]; exact hzU⟩)
+  obtain ⟨r, hr, hru⟩ := nhds_basis_closedBall.mem_iff.1 hu
+  exact ⟨r, hr, v, hv, fun p hp ↦ huv ⟨hru hp.1, hp.2⟩⟩
+
 end IsNormalSliceChart
 
 end Metric
