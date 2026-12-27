@@ -630,7 +630,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E E' H H' M N : Type*} [
 /-- For a continuous map `f` that is a homeomorphism, its restriction to the interiors as a local
 homeomorphism is the continuous map underlying the restriction to the interiors of the
 homeomorphism `hf.homeomorph f`. -/
-@[simp]
 theorem restrictModelWithCornersInterior_isLocalHomeomorph
     (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersInterior I I' hEE' =
@@ -651,7 +650,6 @@ theorem isHomeomorph_restrictModelWithCornersInterior
 /-- For a continuous map `f` that is a homeomorphism, its restriction to the boundaries as a local
 homeomorphism is the continuous map underlying the restriction to the boundaries of the
 homeomorphism `hf.homeomorph f`. -/
-@[simp]
 theorem restrictModelWithCornersBoundary_isLocalHomeomorph
     (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersBoundary I I' hEE' =
