@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.OpenEmbedding
-public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.OpenEmbedding
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 import SymplecticGeometry.Topology.IsLocalHomeomorph
 import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
@@ -47,8 +46,7 @@ the boundary by `orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithC
 
 Read on stalks, through `SymplecticGeometry.orientationSheafStalkIso` at `z` and at `φ z`, this
 says that `orientationSheafStalkIso` is natural under open embeddings.
-The same holds
-for a local homeomorphism `φ`, which need not be injective
+The same holds for a local homeomorphism `φ`, which need not be injective
 (`SymplecticGeometry.orientationSheafStalkIso_hom_naturality`): near `z`, `φ` is an open embedding
 on an open set `U` (`IsLocalHomeomorph.isOpenCover_isOpenEmbedding_comp_val`), with inclusion
 `j : U → M`. The statement for the open embeddings `j` and `φ ∘ j`, and the composition laws
@@ -67,13 +65,8 @@ Both sides map into a pushforward along `i`, so they agree once their stalk maps
 is the identity on germs (`TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app`), and
 the stalk form above gives the rest.
 
-The proof of `TauCeti.IsCollar.collarSegment_embeddingCollar` adapts that of
-`TauCeti.IsCollar.collarSegment_homeomorphCollar`, its counterpart for homeomorphisms.
-
 ## Main results
 
-* `TauCeti.IsCollar.collarSegment_embeddingCollar`: the segment of the collar carried by an
-  embedding is the image of the segment of the collar.
 * `SymplecticGeometry.orientationSheafBoundaryMap_germ_isOpenEmbedding`: the boundary maps commute
   with `orientationSheafPullbackIsoOfIsLocalHomeomorph` for open embeddings, on germs at boundary
   points.
@@ -98,25 +91,6 @@ open CategoryTheory Opposite TopologicalSpace Set TauCeti Topology
 open scoped Manifold
 
 universe w
-
-namespace TauCeti.IsCollar
-
-variable {X X' : Type*} [TopologicalSpace X] [TopologicalSpace X'] {φ : X → X'}
-  (hφ : IsEmbedding φ) {D : Set X} (c : D × Ico (0 : ℝ) 1 → X)
-
-/-- The segment of the collar carried by an embedding `φ`, above `φ z`, is the image under `φ` of
-the segment of `c` above `z`. -/
-lemma collarSegment_embeddingCollar (z : D) :
-    collarSegment (embeddingCollar hφ c) (hφ.homeomorphImage D z) = φ '' collarSegment c z := by
-  ext x
-  simp only [mem_collarSegment_iff, embeddingCollar_image_apply, mem_image]
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨_, ⟨t, ht, rfl⟩, rfl⟩
-  · rintro ⟨_, ⟨t, ht, rfl⟩, rfl⟩
-    exact ⟨t, ht, rfl⟩
-
-end TauCeti.IsCollar
 
 namespace SymplecticGeometry
 
@@ -263,7 +237,6 @@ theorem orientationSheafBoundaryMap_germ_isOpenEmbedding (hn : Module.finrank �
   refine ((reassoc_of% hU) _).trans ?_
   refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ hS)).symm
   exact hG'.symm
-
 
 /-- **`orientationSheafStalkIso` is natural under open embeddings.** Let `φ : M → M'` be an open
 embedding of Hausdorff spaces charted on the same half-space, `∂φ : ∂M → ∂M'` its restriction to
