@@ -508,7 +508,7 @@ theorem singularHomologyMap_ofSubsetInnerPairMap_productChartWithBoundaryCrossBo
         (subset_union_left (s := Kᶜ) (t := I'.boundary C))
         (TopCat.ofHom (ContinuousMap.subtypeVal (I'.boundary C)))
         (fun y ↦ mem_union_right _ y.property)
-        fun _ hy ↦ (union_empty _).subset hy)
+        (union_empty _).subset)
         (ModuleCat.of k k) q' γ =
       TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of C)
         (subset_union_left (s := Kᶜ) (t := I'.boundary C)) q q' hq α) :

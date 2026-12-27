@@ -456,7 +456,7 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδ
     (hγ : γ ≫ TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
         (subset_union_left (s := Qᶜ) (t := B)) (TopCat.ofHom (ContinuousMap.subtypeVal B))
         (fun y ↦ mem_union_right _ y.property)
-        fun _ hy ↦ (union_empty _).subset hy) S q' =
+        (union_empty _).subset) S q' =
       b ≫ TopTriple.singularHomologyδOfSubset S (X := TopCat.of Y)
         (subset_union_left (s := Qᶜ) (t := B)) q q' hq) :
     (localHomology R P p ◁ b) ≫
@@ -616,7 +616,7 @@ theorem
     (hγ : TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
         (subset_union_left (s := Qᶜ) (t := B)) (TopCat.ofHom (ContinuousMap.subtypeVal B))
         (fun y ↦ mem_union_right _ y.property)
-        fun _ hy ↦ (union_empty _).subset hy) S q' γ =
+        (union_empty _).subset) S q' γ =
       TopTriple.singularHomologyδOfSubset S (X := TopCat.of Y)
         (subset_union_left (s := Qᶜ) (t := B)) q q' hq b) :
     TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
@@ -640,7 +640,7 @@ theorem
       TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
         (subset_union_left (s := Qᶜ) (t := B)) (TopCat.ofHom (ContinuousMap.subtypeVal B))
         (fun y ↦ mem_union_right _ y.property)
-        fun _ hy ↦ (union_empty _).subset hy) S q' =
+        (union_empty _).subset) S q' =
       ModuleCat.ofHom (LinearMap.toSpanSingleton k _ b) ≫
         TopTriple.singularHomologyδOfSubset S (X := TopCat.of Y)
           (subset_union_left (s := Qᶜ) (t := B)) q q' hq := by
