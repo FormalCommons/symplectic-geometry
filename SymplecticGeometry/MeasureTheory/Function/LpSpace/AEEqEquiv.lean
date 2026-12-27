@@ -38,18 +38,18 @@ namespace Lp
 
 variable {α 𝕜 E M N : Type*} {m : MeasurableSpace α} {p q : ℝ≥0∞} {μ : Measure α}
   [NormedAddCommGroup E] [NormedRing 𝕜] [Module 𝕜 E] [IsBoundedSMul 𝕜 E]
-  [AddCommGroup M] [Module 𝕜 M] [AddCommGroup N] [Module 𝕜 N]
+  [AddCommMonoid M] [Module 𝕜 M] [AddCommMonoid N] [Module 𝕜 N]
   {f : M →ₗ[𝕜] Lp E p μ} {g : N →ₗ[𝕜] Lp E q μ}
 
 variable (𝕜 E p μ) in
 /-- The inclusion of `Lp E p μ` into the space `α →ₘ[μ] E` of classes of functions, as a linear
 map: the inclusion of the submodule `LpSubmodule 𝕜 E p μ`. -/
-@[expose] noncomputable def toAEEqFunₗ : Lp E p μ →ₗ[𝕜] α →ₘ[μ] E :=
+noncomputable def toAEEqFunₗ : Lp E p μ →ₗ[𝕜] α →ₘ[μ] E :=
   (LpSubmodule 𝕜 E p μ).subtype
 
 @[simp]
 theorem toAEEqFunₗ_apply (u : Lp E p μ) : toAEEqFunₗ 𝕜 E p μ u = u :=
-  rfl
+  (rfl)
 
 theorem toAEEqFunₗ_injective : Function.Injective (toAEEqFunₗ 𝕜 E p μ) :=
   Subtype.val_injective
@@ -86,15 +86,9 @@ variable (hf : Function.Injective f) (hg : Function.Injective g)
 /-- `linearEquivOfAEEq` sends `x` to an element whose image under `g` is almost everywhere equal
 to `f x`. -/
 theorem coeFn_linearEquivOfAEEq (x : M) :
-    (g (linearEquivOfAEEq hf hg hfg hgf x) : α → E) =ᵐ[μ] f x := by
-  refine AEEqFun.ext_iff.1 ?_
-  have h := LinearEquiv.ofInjective_symm_apply (f := toAEEqFunₗ 𝕜 E q μ ∘ₗ g)
-    (h := ((toAEEqFunₗ_injective (𝕜 := 𝕜)).comp hg :))
-    (LinearEquiv.ofEq _ _ (range_toAEEqFunₗ_comp_eq hfg hgf)
-      (LinearEquiv.ofInjective _ (((toAEEqFunₗ_injective (𝕜 := 𝕜)).comp hf :)) x))
-  rw [LinearEquiv.coe_ofEq_apply, LinearEquiv.ofInjective_apply] at h
-  simpa only [linearEquivOfAEEq, LinearEquiv.trans_apply, LinearMap.comp_apply,
-    toAEEqFunₗ_apply] using h
+    (g (linearEquivOfAEEq hf hg hfg hgf x) : α → E) =ᵐ[μ] f x :=
+  AEEqFun.ext_iff.1 (LinearEquiv.ofInjective_symm_apply (f := toAEEqFunₗ 𝕜 E q μ ∘ₗ g)
+    (h := ((toAEEqFunₗ_injective (𝕜 := 𝕜)).comp hg :)) _)
 
 /-- `linearEquivOfAEEq` sends `x` to `y` exactly when `g y` is almost everywhere equal to
 `f x`. -/
