@@ -91,16 +91,6 @@ variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ}
 
-/-- A set that is `{x}` when `b` is true, and a neighbourhood of `x` within a set `t ∋ x` when `b`
-is false, contains `x`. The base sets of `BoxChainData.exists_homeomorph_brokenEndChains` have
-this form. -/
-theorem mem_of_eq_singleton_of_mem_nhdsWithin {X : Type*} [TopologicalSpace X] {b : Bool}
-    {s t : Set X} {x : X} (hx : x ∈ t) (hs : b = true → s = {x}) (ht : b = false → s ∈ 𝓝[t] x) :
-    x ∈ s := by
-  cases b with
-  | true => rw [hs rfl]; rfl
-  | false => exact mem_of_mem_nhdsWithin hx (ht rfl)
-
 /-- For a subspace `H` of `ker P`, the slice `{v | ι (v - z₀) ∈ H}` of the unstable space of a
 box, `ι` the identification `unstableEquivKer` of the unstable space with `ker P`, cut to a
 closed ball about `z₀`, is compact. The sets `K` of last free coordinates at a minimum in
@@ -518,8 +508,7 @@ such that:
   size `b`, and the fields `ρ₀'`, `r'`, `T'` (`BoxChainData.IsGluingTower`);
 * the disc `Γ' 0` of box `0` is `BoxChainData.baseDisc` of that data;
 * `S₀` lies in the closed ball of radius `D.r 0`; `S₀ = {y₀}` if `bs` is true, and `S₀` is a
-  neighbourhood of `y₀` in the slice `y₀ + H₀` if `bs` is false, so that `y₀ ∈ S₀`
-  (`SymplecticGeometry.mem_of_eq_singleton_of_mem_nhdsWithin`);
+  neighbourhood of `y₀` in the slice `y₀ + H₀` if `bs` is false, so that `y₀ ∈ S₀`;
 * for `y ∈ S₀`, the parameter `ι y` lies in `S`, and for `‖v‖ ≤ r' n` the chain `P (0, ι y, v)`
   is broken along the trajectory, as in `BoxChainData.exists_isParamChart_of_brokenChain`;
 * every box `j ≤ n` reads the stable and the unstable set of its critical point on their factors

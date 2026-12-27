@@ -982,7 +982,10 @@ theorem exists_homeomorph_brokenEndChains_isBrokenChainRecord (hMS : IsMorseSmal
   obtain ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, _, S, ι, b, G, P, X, _, A, m, μ, γ, h, T₀, a, K, hρ₁,
       hρ₁le, ht, hΓ', hS₀c, hS₀r, hS₀t, hS₀f, hbr, hfac, ha, hSc, hK0, hKz, e, he, heq⟩ :=
     D.exists_homeomorph_brokenEndChains hMS bs be hk hD
-  have hy₀S₀ : y₀ ∈ S₀ := mem_of_eq_singleton_of_mem_nhdsWithin (by simp) hS₀t (hS₀f · |>.2)
+  have hy₀S₀ : y₀ ∈ S₀ := by
+    rcases Bool.eq_false_or_eq_true bs with hbs | hbs
+    · rw [hS₀t hbs]; exact mem_singleton y₀
+    · exact mem_of_mem_nhdsWithin (by simp) (hS₀f hbs).2
   -- At a maximum, the point read from `(y₀, 0)` is not a rest point: its orbit moves.
   have hnc : bs = false → (D.B 0).read (y₀, 0) ∉ criticalPoints 𝓘(ℝ, E) f := fun hbs hc ↦ by
     have hfix := (forall_negGradientFlow_eq_self_iff g hf).2 hc

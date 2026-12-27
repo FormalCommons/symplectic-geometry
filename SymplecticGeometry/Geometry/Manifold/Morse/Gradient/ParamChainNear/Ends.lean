@@ -329,7 +329,10 @@ theorem exists_homeomorph_brokenEndChains_eventually_exists_chainLevelPoints_eq
   obtain ⟨ρ₁, ρ₀', r', T', Γ', w, S₀, Y, _, S, ι, b, G, P, X, _, A, m, μ, γ, h, T₀, a, K, hρ₁,
       hρ₁le, ht, hΓ', hS₀c, hS₀r, hS₀t, hS₀f, hbr, hfac, ha, hSc, hK0, hKz, e, he, heq⟩ :=
     D.exists_homeomorph_brokenEndChains_isBrokenChainRecord hMS bs be hk hD hdense hlv
-  have hy₀S₀ : y₀ ∈ S₀ := mem_of_eq_singleton_of_mem_nhdsWithin (by simp) hS₀t (hS₀f · |>.2)
+  have hy₀S₀ : y₀ ∈ S₀ := by
+    rcases Bool.eq_false_or_eq_true bs with hbs | hbs
+    · rw [hS₀t hbs]; exact mem_singleton y₀
+    · exact mem_of_mem_nhdsWithin (by simp) (hS₀f hbs).2
   have hρ₁' : ({ D with ρ₀ := Function.update D.ρ₀ 0 ρ₁ } : BoxChainData g hf).ρ₀ 0 = ρ₁ :=
     Function.update_self 0 ρ₁ D.ρ₀
   have hnd' : ∀ j ≤ n, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (D.c (j + 1)) := by

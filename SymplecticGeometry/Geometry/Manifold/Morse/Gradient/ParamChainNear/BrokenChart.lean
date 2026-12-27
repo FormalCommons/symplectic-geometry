@@ -228,8 +228,10 @@ theorem BrokenTrajectoryChart.isCompact_K {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ)
 theorem BrokenTrajectoryChart.y₀_mem {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {bs be : Bool}
     {n k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {I : Type*} {lv : I → ℝ} {x y : M}
     {c : Fin (k + 2) → M} (C : BrokenTrajectoryChart g hf bs be hk lv x y c) :
-    C.y₀ ∈ C.S₀ :=
-  mem_of_eq_singleton_of_mem_nhdsWithin (by simp) C.S₀_eq C.S₀_mem_nhdsWithin
+    C.y₀ ∈ C.S₀ := by
+  rcases Bool.eq_false_or_eq_true bs with hbs | hbs
+  · rw [C.S₀_eq hbs]; exact mem_singleton C.y₀
+  · exact mem_of_mem_nhdsWithin (by simp) (C.S₀_mem_nhdsWithin hbs)
 
 /-- **The chart of the ends at a broken trajectory exists.** Let `f` be a Morse function whose
 negative gradient for `g` is Morse–Smale, with the Riemannian structure of `g`, and let a broken
@@ -288,7 +290,10 @@ theorem IsMorseSmaleGradient.nonempty_brokenTrajectoryChart (hMS : IsMorseSmaleG
       hρ₁le, ht, hΓ', -, hS₀r, hS₀t, hS₀f, hbr, -, ha, hSc, hK0, hKz, e, he, heq⟩ :=
     D.exists_homeomorph_brokenEndChains_isBrokenChainRecord hMS bs be hk hD
       (by rwa [hstart, hend]) (by rwa [hstart, hend])
-  have hy₀S₀ : y₀ ∈ S₀ := mem_of_eq_singleton_of_mem_nhdsWithin (by simp) hS₀t (hS₀f · |>.2)
+  have hy₀S₀ : y₀ ∈ S₀ := by
+    rcases Bool.eq_false_or_eq_true bs with hbs | hbs
+    · rw [hS₀t hbs]; exact mem_singleton y₀
+    · exact mem_of_mem_nhdsWithin (by simp) (hS₀f hbs).2
   -- The exit vector of the broken chain: `0` if `be`, and the vector `z₀` on the last orbit
   -- otherwise.
   obtain ⟨v₀, hv₀, hv₀K, hK, hrec⟩ : ∃ v₀ : (D.B n).unstable, (be = true → v₀ = 0) ∧ v₀ ∈ K ∧
