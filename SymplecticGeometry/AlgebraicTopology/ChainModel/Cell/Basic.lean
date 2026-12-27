@@ -473,12 +473,19 @@ theorem face_stratum_le_iff {x : X.face s} {t : (X.face s).Idx} :
     (X.face s).stratum x ≤ t ↔ X.stratum x.val ≤ t.val :=
   Subtype.coe_le_coe.symm
 
+/-- The inclusion of vertices `faceVertexEmb s` realizes the inclusion of the face of `X` at `s`
+into `X`: the barycentric coordinates of a point of the face in `X` are its coordinates in the
+face, pushed forward along `faceVertexEmb s`. -/
+theorem realizes_faceVertexEmb :
+    (X.face s).triangulation.Realizes X.triangulation (X.faceVertexEmb s) Subtype.val :=
+  X.triangulation.realizes_restrict_val (X.subcomplex_le s) (X.preimage_Iic s)
+
 /-- Pushed forward along the inclusion of vertices, the barycentric coordinates of a point `x` of
 the face of `X` at `s` are those of `x` in `X`. -/
 theorem face_e_symm_val (x : X.face s) :
     Finsupp.mapDomain (X.faceVertexEmb s) ((X.face s).triangulation.e.symm x).val =
       (X.triangulation.e.symm x.val).val :=
-  X.triangulation.restrict_e_symm_val (X.subcomplex_le s) (X.preimage_Iic s) x
+  (OrderedTriangulation.realizes_iff.mp realizes_faceVertexEmb x).symm
 
 /-- The barycentric coordinates of a point `x` of the face of `X` at `s` are those of `x` in `X`,
 read on the vertices of the face. -/
@@ -821,12 +828,13 @@ point are those of the point, pushed forward along `faceFaceVertexEmb`. -/
 theorem realizes_faceFaceIso (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
     ((X.face s).face t).triangulation.Realizes (X.face t.val).triangulation
       (X.faceFaceVertexEmb s t) (X.faceFaceIso s t) := by
-  refine OrderedTriangulation.realizes_iff.mpr fun x => ?_
-  apply Finsupp.mapDomain_injective (X.faceVertexEmb t.val).injective
-  rw [face_e_symm_val, faceFaceIso_apply_coe, ← face_e_symm_val (X := X) (s := s),
-    ← face_e_symm_val (X := X.face s) (s := t), ← Finsupp.mapDomain_comp,
-    ← Finsupp.mapDomain_comp, ← Function.Embedding.coe_trans, ← Function.Embedding.coe_trans,
-    faceFaceVertexEmb_trans_faceVertexEmb]
+  refine OrderedTriangulation.Realizes.of_comp (X.faceVertexEmb t.val).injective
+    realizes_faceVertexEmb ?_
+  have h : Subtype.val ∘ X.faceFaceIso s t = Subtype.val ∘ Subtype.val :=
+    funext (X.faceFaceIso_apply_coe s t)
+  rw [← Function.Embedding.coe_trans, faceFaceVertexEmb_trans_faceVertexEmb,
+    Function.Embedding.coe_trans]
+  exact h ▸ realizes_faceVertexEmb.comp realizes_faceVertexEmb
 
 /-- The inverse of the isomorphism from a face of a face of `X` to a face of `X` maps a point
 to itself. -/
