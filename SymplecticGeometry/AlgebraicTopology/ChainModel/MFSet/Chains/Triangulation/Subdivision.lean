@@ -133,7 +133,8 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward {n : ℕ}
   set ρ := τ.subdivision.generatorMap ((simplicialGenerator σ).pushforward f)
   have hs : (PLCell.simplex.{u} n).subdivision.subdivision.dim ⊤ = n :=
     (PLCell.subdivision_dim _ ⊤).trans ((PLCell.subdivision_dim _ ⊤).trans PLCell.simplex_dim_top)
-  set z := (PLCell.simplex.{u} n).subdivision.subdivisionIso.orientationEquiv (PLCell.subdivisionIso_idxIso_apply _ ⊤)
+  set z := (PLCell.simplex.{u} n).subdivision.subdivisionIso.orientationEquiv
+    (PLCell.subdivisionIso_idxIso_apply _ ⊤)
     ((PLCell.simplex.{u} n).subdivisionIso.orientationEquiv (PLCell.subdivisionIso_idxIso_apply _ ⊤)
       (PLCell.stdSimplexOrientation ⊤))
   have hiso := fundamentalSimplicialChain_comp_iso (PLCell.Iso.subdivision E)
@@ -182,7 +183,8 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward {n : ℕ}
     rw [PLCell.Iso.subdivision_apply_of_subdivision, PLCell.inv_subdivisionIso_apply]
     simp only [E, ConcreteCategory.comp_apply, PLCell.PLTriangulation.isoToPLCell_apply]
     -- The index of the generator of `σ` is `n` by definition.
-    exact (IsIso.hom_inv_id_apply (f.iso ⟨n⟩) _).trans (PLCell.inv_subdivisionIso_apply (PLCell.simplex n) x)
+    exact (IsIso.hom_inv_id_apply (f.iso ⟨n⟩) _).trans
+      (PLCell.inv_subdivisionIso_apply (PLCell.simplex n) x)
   rw [hρ, fundamentalSimplicialChain_apply, intChainsMap_comp_singularToSimplicialIntChains φ ρ' hs]
   -- The twice subdivided identity simplex is the affine chain of the twice subdivided standard
   -- simplex, pushed forward along the identity simplex; pushed forward along `ρ'`, along `σ`.
@@ -195,6 +197,7 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward {n : ℕ}
           (((TopCat.toSSet.obj (simplexModel.{u} n)).ιChainComplex
             (R := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (idSimplex n)).hom 1)) := by
     rw [singularChain_subdivision, singularChain_subdivision_simplex]
+    -- A composite of morphisms of modules applied to an element.
     rfl
   have hid : (ConcreteCategory.hom (TopCat.ofHom ρ' : simplexModel.{u} n ⟶ X)).comp
       ((simplexModel.{u} n).toSSetObjEquiv _ (idSimplex n)) = X.toSSetObjEquiv _ σ := by
@@ -206,8 +209,10 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward {n : ℕ}
     (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))
   refine (congrArg (fun c => simplicial.intChainsMap ρ' n
     (singularToSimplicialIntChains (TopCat.of (simplexModel.{u} n)) n c))
-    ((PLCell.fundamentalSingularChain_subdivision_subdivision_simplex.{u} n).trans hc.symm)).trans ?_
-  refine (singularToSimplicialIntChains_map (TopCat.ofHom ρ' : simplexModel.{u} n ⟶ X) _).symm.trans ?_
+    ((PLCell.fundamentalSingularChain_subdivision_subdivision_simplex.{u} n).trans
+      hc.symm)).trans ?_
+  refine (singularToSimplicialIntChains_map (TopCat.ofHom ρ' : simplexModel.{u} n ⟶ X)
+    _).symm.trans ?_
   exact congrArg (singularToSimplicialIntChains X n) (congrArg (fun φ => ModuleCat.Hom.hom φ 1)
     (hm.trans (congrArg (fun s => singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) s n
       (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))) hid)))
