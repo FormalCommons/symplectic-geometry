@@ -33,6 +33,8 @@ Conversely, if `F i → f` locally uniformly on a neighbourhood `s` of `x`, then
   points that tend to `x` tend to the value of the limit at `x`, where the limit is continuous.
 * `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds_of_frequently_continuousOn`: the same where
   the maps, rather than the limit, are continuous on the neighbourhood.
+* `TendstoLocallyUniformlyOn.image_of_isInducing`: locally uniform convergence read through an
+  inducing map, such as the inverse of a chart, is locally uniform convergence on its image.
 -/
 
 public section
@@ -73,5 +75,22 @@ theorem TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds_of_frequently_continu
     (hc : ∃ᶠ i in l, ContinuousOn (F i) s) {x : α} (hs : s ∈ 𝓝 x) {y : ι → α}
     (hy : Tendsto y l (𝓝 x)) : Tendsto (fun i ↦ F i (y i)) l (𝓝 (f x)) :=
   h.tendsto_comp_of_mem_nhds hs (h.continuousOn hc x (mem_of_mem_nhds hs)) hy
+
+/-- **Locally uniform convergence through an inducing map.** If the maps `F i ∘ g` converge to
+`f ∘ g` locally uniformly on `s`, for an inducing map `g`, such as the inverse of a chart of a
+manifold, then the maps `F i` converge to `f` locally uniformly on `g '' s`. Tau Ceti's
+`TendstoLocallyUniformlyOn.image_of_isOpenMap` is the version for an open map, injective on an
+open set `s`, with the limit read through an inverse of `g` on `s`. -/
+theorem TendstoLocallyUniformlyOn.image_of_isInducing {ι α β γ : Type*} [TopologicalSpace α]
+    [TopologicalSpace γ] [UniformSpace β] {F : ι → α → β} {f : α → β} {p : Filter ι} {g : γ → α}
+    {s : Set γ} (h : TendstoLocallyUniformlyOn (fun i ↦ F i ∘ g) (f ∘ g) p s)
+    (hg : Topology.IsInducing g) : TendstoLocallyUniformlyOn F f p (g '' s) := by
+  rintro u hu _ ⟨x, hx, rfl⟩
+  obtain ⟨t, ht, hev⟩ := h u hu x hx
+  refine ⟨g '' t, ?_, hev.mono fun i hi ↦ ?_⟩
+  · rw [← hg.map_nhdsWithin_eq]
+    exact image_mem_map ht
+  · rintro _ ⟨y, hy, rfl⟩
+    exact hi y hy
 
 end
