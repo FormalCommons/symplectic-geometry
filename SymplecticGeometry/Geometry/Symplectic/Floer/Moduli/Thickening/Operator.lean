@@ -160,8 +160,7 @@ theorem sphereOperatorOfTerms_def (u : D.punctured → M)
           (fun z ↦ u (D.spherePoint ha z)) z :
           TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace I (u (D.spherePoint ha z))) +
         ∑ α, complexAntilinearPart
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-            (OnePoint ℂ)).almostComplexStructureAt z).toLinearMap
+          (OnePoint.almostComplexStructure.almostComplexStructureAt z).toLinearMap
           ((σ.J ((ℓ (D.attachedIndex a)).curve
             (OnePoint.cylinderCoord (D.attachmentPoint a)).1)).almostComplexStructureAt
               (u (D.spherePoint ha z))).toLinearMap

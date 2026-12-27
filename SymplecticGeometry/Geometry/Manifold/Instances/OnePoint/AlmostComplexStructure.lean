@@ -42,7 +42,7 @@ noncomputable abbrev almostComplexStructure : SmoothAlmostComplexStructure 𝓘(
 
 theorem almostComplexStructure_def :
     almostComplexStructure = SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ) :=
-  rfl
+  (rfl)
 
 /-- The standard almost complex structure of the Riemann sphere is multiplication by `i` on every
 tangent plane. -/

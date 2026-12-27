@@ -197,8 +197,7 @@ theorem delbar_add_sphereFrozenPerturbation_toFun (u : x.domain.punctured → M)
             (fun y ↦ u (x.domain.spherePoint z.1.prop y)) z.2 :
             TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u (x.domain.spherePoint z.1.prop z.2))) +
           ∑ α : A, complexAntilinearPart
-            ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-              (OnePoint ℂ)).almostComplexStructureAt z.2).toLinearMap
+            (OnePoint.almostComplexStructure.almostComplexStructureAt z.2).toLinearMap
             (J.almostComplexStructureAt (u (x.domain.spherePoint z.1.prop z.2))).toLinearMap
             (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (e α) (x.φ α) u
               z.1.prop z.2)) := by
@@ -227,8 +226,7 @@ theorem differentiableAt_sectionInChart_sphereFrozen (v : x.Variation) (z : OneP
             TangentSpace 𝓘(ℝ, ℂ) w.2 →ₗ[ℝ]
               TangentSpace I (v.u τ (x.domain.spherePoint w.1.prop w.2))) +
           ∑ α : A, complexAntilinearPart
-            ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-              (OnePoint ℂ)).almostComplexStructureAt w.2).toLinearMap
+            (OnePoint.almostComplexStructure.almostComplexStructureAt w.2).toLinearMap
             ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
                 (v.u τ (x.domain.spherePoint w.1.prop w.2))).toLinearMap
@@ -272,8 +270,7 @@ theorem sectionDeriv_sphereFrozen_eq (v : x.Variation) {f : C^∞⟮𝓘(ℝ, �
             TangentSpace 𝓘(ℝ, ℂ) w.2 →ₗ[ℝ]
               TangentSpace I (v.u τ (x.domain.spherePoint w.1.prop w.2))) +
           ∑ α : A, complexAntilinearPart
-            ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-              (OnePoint ℂ)).almostComplexStructureAt w.2).toLinearMap
+            (OnePoint.almostComplexStructure.almostComplexStructureAt w.2).toLinearMap
             ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
                 (v.u τ (x.domain.spherePoint w.1.prop w.2))).toLinearMap
@@ -290,8 +287,7 @@ theorem sectionDeriv_sphereFrozen_eq (v : x.Variation) {f : C^∞⟮𝓘(ℝ, �
               (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1))
             (x.sphereFrozenTerm ha x.e) ξ z w))
         (∑ α : A, complexAntilinearPart
-          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-            (OnePoint ℂ)).almostComplexStructureAt z).toLinearMap
+          (OnePoint.almostComplexStructure.almostComplexStructureAt z).toLinearMap
           ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
             (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
               (x.u (x.domain.spherePoint ha z))).toLinearMap
@@ -317,8 +313,7 @@ theorem sectionDeriv_sphereFrozen_eq (v : x.Variation) {f : C^∞⟮𝓘(ℝ, �
             TangentSpace 𝓘(ℝ, ℂ) w.2 →ₗ[ℝ]
               TangentSpace I (v.u τ (x.domain.spherePoint w.1.prop w.2))) +
           ∑ α : A, complexAntilinearPart
-            ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-              (OnePoint ℂ)).almostComplexStructureAt w.2).toLinearMap
+            (OnePoint.almostComplexStructure.almostComplexStructureAt w.2).toLinearMap
             (J.almostComplexStructureAt (v.u τ (x.domain.spherePoint w.1.prop w.2))).toLinearMap
             (α.val.2.spherePerturbation (x.start_lt_stop α) (x.marking α) (v.e τ α) (x.φ α)
               (v.u τ) w.1.prop w.2)) :=
