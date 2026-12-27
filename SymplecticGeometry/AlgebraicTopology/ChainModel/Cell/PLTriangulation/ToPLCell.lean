@@ -200,10 +200,21 @@ index `s` to that of index `s`. -/
 theorem isoToPLCell_idxIso : T.isoToPLCell.idxIso = OrderIso.refl X.Idx :=
   (rfl)
 
+/-- The isomorphism from `X` to the cell triangulated by a PL triangulation maps each stratum
+index `s` to `s`. -/
+theorem isoToPLCell_idxIso_apply (s : X.Idx) : T.isoToPLCell.idxIso s = s := by
+  rw [isoToPLCell_idxIso, OrderIso.refl_apply]
+
 /-- The map of strata of the inverse of the isomorphism from `X` to the cell triangulated by a
 PL triangulation is the identity of `X.Idx`. -/
 theorem inv_isoToPLCell_idxIso : Iso.idxIso (inv T.isoToPLCell) = OrderIso.refl X.Idx := by
   rw [inv_idxIso, isoToPLCell_idxIso, OrderIso.symm_refl]
+
+/-- The inverse of the isomorphism from `X` to the cell triangulated by a PL triangulation maps
+each stratum index `s` to `s`. -/
+theorem inv_isoToPLCell_idxIso_apply (s : X.Idx) : Iso.idxIso (inv T.isoToPLCell) s = s := by
+  rw [inv_isoToPLCell_idxIso]
+  exact OrderIso.refl_apply (α := X.Idx) s
 
 /-! ### The triangulation of the cell -/
 
