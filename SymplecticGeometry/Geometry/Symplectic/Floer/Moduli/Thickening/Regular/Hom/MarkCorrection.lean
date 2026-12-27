@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
+import SymplecticGeometry.Algebra.Group.Prod
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import TauCeti.Geometry.Manifold.MFDeriv.Translation
@@ -189,18 +190,16 @@ theorem mfderiv_faceMap_cylinderPoint (e : x.Iso y) {m : ℕ} (e' : Fin (m + 1) 
         (fun p ↦ y.faceMap e' (y.domain.cylinderPoint
           (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso e.val.hom) i) p))
         (r.1 + e.val.hom.cylinderShift i, r.2) := by
-  have hs (p : ℝ × ℝ) : p + (e.val.hom.cylinderShift i, 0) =
-      (p.1 + e.val.hom.cylinderShift i, p.2) := Prod.ext rfl (add_zero p.2)
   have hfun : (fun p ↦ x.faceMap e' (x.domain.cylinderPoint i p)) = fun p ↦
       y.faceMap e' (y.domain.cylinderPoint
         (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso e.val.hom) i)
         (p + (e.val.hom.cylinderShift i, 0))) :=
-    funext fun p ↦ by rw [hs, e.faceMap_cylinderPoint]
+    funext fun p ↦ by rw [← Prod.mk_fst_add_snd, e.faceMap_cylinderPoint]
   rw [hfun]
   refine (TauCeti.mfderiv_comp_add_right (fun q ↦ y.faceMap e' (y.domain.cylinderPoint
     (TrajectoryDomain.cylinderIndexEquiv (PreTrajectory.Iso.domainIso e.val.hom) i) q))
     r (e.val.hom.cylinderShift i, 0)).trans ?_
-  rw [hs r]
+  rw [← Prod.mk_fst_add_snd]
 
 /-- **The derivative of `x.φ α` through an isomorphism of thickened trajectories.** For an
 isomorphism `e : x.Iso y`, a datum `α` and a point `z` of the segment of `α`, the real derivative
