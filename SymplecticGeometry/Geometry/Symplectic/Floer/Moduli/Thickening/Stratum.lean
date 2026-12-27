@@ -290,15 +290,6 @@ theorem trans_eq (o : x.Capping) : q.snd.trans β = p.snd := by
 
 /-! ### Building the capping from the class condition -/
 
-omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
-/-- Minus the class of the spheres attached to the cylinder `i` is a torus class of every loop `r`
-from which there is a class of cylinders to the loop at the start of that cylinder. -/
-private theorem neg_coe_attachedSphereClass_mem_torusClasses (i : Fin (x.domain.length + 1))
-    {r : C(AddCircle (1 : ℝ), M)} (d : CylinderClass r (x.loop i.castSucc)) :
-    -↑(x.attachedSphereClass i) ∈ torusClasses (ZerothHomotopy.mk r) := by
-  rw [torusClasses_congr (CylinderClass.nonempty_iff.1 ⟨d⟩)]
-  exact neg_mem (x.coe_attachedSphereClass_mem_torusClasses i)
-
 variable (x) in
 /-- The classes of cylinders from the reference loop of `c` to the loops at the punctures that
 are carried from `q` along the cylinders: `q.snd` at the puncture `0`, and at the end of the
@@ -307,7 +298,8 @@ class of the spheres attached to the cylinder. -/
 private noncomputable def caps :
     ∀ j : Fin (x.domain.length + 2), CylinderClass (R.point c) (x.loop j) :=
   Fin.induction (q.snd.cast rfl x.loop_zero.symm) fun i d ↦
-    (⟨_, neg_coe_attachedSphereClass_mem_torusClasses i d⟩ :
+    (⟨_, neg_mem (x.coe_attachedSphereClass_mem_torusClasses i
+      (CylinderClass.nonempty_iff.1 ⟨d⟩).symm)⟩ :
       torusClasses (ZerothHomotopy.mk (R.point c))) +ᵥ d.trans (x.cylinderClass i)
 
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
@@ -316,7 +308,8 @@ private theorem caps_zero : caps x 0 = q.snd.cast rfl x.loop_zero.symm :=
 
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
 private theorem caps_succ (i : Fin (x.domain.length + 1)) :
-    caps x i.succ = (⟨_, neg_coe_attachedSphereClass_mem_torusClasses i (caps x i.castSucc)⟩ :
+    caps x i.succ = (⟨_, neg_mem (x.coe_attachedSphereClass_mem_torusClasses i
+      (CylinderClass.nonempty_iff.1 ⟨caps x i.castSucc⟩).symm)⟩ :
       torusClasses (ZerothHomotopy.mk (R.point c))) +ᵥ
         (caps x i.castSucc).trans (x.cylinderClass i) :=
   Fin.induction_succ _ _ _

@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
-import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.TransitTime
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelTransit
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
@@ -112,10 +111,10 @@ in the ball of radius `δ`, continuous in `p` at each point. Then there are `T�
   read from `Φ u (γ p w, w)`; at time `t` this orbit is at the exit `B.read (h p τ z, z)`;
 * let moreover `ρ₀' > 0`, `S'` any constant, and for `p ∈ Q` let the exit disc be the graph
   `{(z, η p z)}` of an `S'`-Lipschitz map `η p` on the ball of radius `ρ₀'` of `Eₛ` with values in
-  the ball of radius `δ`, continuous in `p`. Suppose that `Q` is compact, and let `a` and `a'` be
-  levels such that for every `p ∈ Q` the ends `B.read (γ p 0, 0)` and `B.read (0, η p 0)` of the
-  broken pair are not critical points of `f` and their orbits meet the level `{f = a}` and the level
-  `{f = a'}` respectively. Write `ℓ = Flow.levelCrossingTime φ f a`,
+  the ball of radius `δ`, such that `η p 0` is continuous in `p`. Suppose that `Q` is compact,
+  and let `a` and `a'` be levels such that for every `p ∈ Q` the ends `B.read (γ p 0, 0)` and
+  `B.read (0, η p 0)` of the broken pair are not critical points of `f` and their orbits meet the
+  level `{f = a}` and the level `{f = a'}` respectively. Write `ℓ = Flow.levelCrossingTime φ f a`,
   `ℓ' = Flow.levelCrossingTime φ f a'`, and for a glued pair `x` of transit time `t` let
   `T(t) = t + ℓ' (B.read x.2) - ℓ (B.read x.1)`, the time from the level
   `a` to the level `a'` along its orbit on `M`. Then for every `θ > 0` there is `T₁` such that
@@ -180,7 +179,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
             (∀ (S' : ℝ≥0) (ρ₀' : ℝ), 0 < ρ₀' → ∀ η : X → B.stable → B.unstable,
               (∀ p ∈ Q, LipschitzOnWith S' (η p) (closedBall 0 ρ₀')) →
               (∀ p ∈ Q, MapsTo (η p) (closedBall 0 ρ₀') (closedBall 0 δ)) →
-              (∀ z ∈ closedBall (0 : B.stable) ρ₀', ContinuousOn (fun p ↦ η p z) Q) → IsCompact Q →
+              ContinuousOn (fun p ↦ η p 0) Q → IsCompact Q →
               ∀ a a' : ℝ,
               (∀ p ∈ Q, B.read (γ p 0, 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
                 ∃ u, f (negGradientFlow g hf u (B.read (γ p 0, 0))) = a) →
@@ -274,14 +273,13 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   -- The two estimates of the time between the levels, for `Φ` and this box.
   have hδlev' := hδlev Φ (fun s hs x hx ↦ hδsum s ⟨by linarith [hs.1], hs.2⟩ x hx)
     hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦe ρ₀ hρ₀ hρ₀δ
-  have hδcorr' := hδcorr Φ hΦ hΦe.slabBoxEstimates.toBoxEstimates hΦe.κ_lt_one hΦe.one_lt_θ
-    (add_le_of_add_mul_one_add_le hΦe.add_mul_le) L ρ₀ hρ₀ hρ₀δ
+  have hδcorr' :=
+    hδcorr Φ hΦ hΦe.boxEstimates hΦe.κ_lt_one hΦe.one_lt_θ hΦe.add_le L ρ₀ hρ₀ hρ₀δ
   refine ⟨T₀, hT₀, h, hE, h0,
     fun p hp τ hτ z hz ↦ ?_,
     fun S' ρ₀' hρ₀' η hη hηr hηc hQ a a' hin hout ↦
-      ⟨hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout,
-      hδcorr' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr
-        (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout⟩,
+      ⟨hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr hηc a a' hin hout,
+      hδcorr' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr hηc a a' hin hout⟩,
     fun S' hLS' ρ₀' hρ₀' η hη hηr hηc hQ hinj hη0 ↦
       ⟨exists_homeomorph_closure_biUnion_boxGluingPairs hΦ hcont hΦe hρ₀ hρ₀δ hLS' hρ₀'
         hγ hγr hη hηr hγc hηc hQ hinj hη0, fun a a' hin hout ↦ ?_⟩⟩
@@ -294,8 +292,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     rw [(hδ _ _ hw₀ (hseg _ ⟨ht, le_rfl⟩)).2, heq]
   · -- The level transit time as gluing coordinate: the corrected gluing parameter of
     -- `exists_homeomorph_mul_exp_neg`, corrected by the difference of the crossing times.
-    obtain ⟨T₂, hT₂⟩ := hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout (1 / 2)
-      (by norm_num)
+    obtain ⟨T₂, hT₂⟩ := hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr
+      (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout (1 / 2) (by norm_num)
     obtain ⟨T₃, R, hκc, hκR⟩ := hδcorr' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr
       (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout
     refine ⟨max T₂ T₃, fun T hT e he ↦ ?_⟩

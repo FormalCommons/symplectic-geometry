@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
-import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 import SymplecticGeometry.Topology.MetricSpace.Lipschitz
 import SymplecticGeometry.Topology.Homeomorph.GluingParameter
@@ -242,7 +241,7 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
         LipschitzOnWith S' h₀ (closedBall 0 ρ₀') → ∀ s ≥ T₀, ∀ t ≥ T₀,
           ∀ x ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s} g₀ h₀, ∀ y ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t} g₀ h₀,
             ‖y.1 - x.1‖ ≤ η * |t - s| ∧ ‖y.2 - x.2‖ ≤ η * |t - s| := by
-  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := add_le_of_add_mul_one_add_le hΦe.add_mul_le
+  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := hΦe.add_le
   -- The flatness `δ` of the graphs of exits: `δ * S' ≤ 1 / 2` and `(1 + S') * 4 * K * δ ≤ η`.
   set δr : ℝ := min (1 / (2 * (1 + S'))) (η / ((1 + S') * (4 * K + 1)))
   have hδr : 0 < δr := lt_min (by positivity) (by positivity)
@@ -263,7 +262,7 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
   obtain ⟨N, hN⟩ := pow_unbounded_of_one_lt ((1 + S) * (3 * K) / η)
     (by exact_mod_cast hΦe.one_lt_θ : (1 : ℝ) < m)
   obtain ⟨T₂, hT₂⟩ := exists_forall_mem_closedBall_of_mem_boxGluingPairs hΦ
-    hΦe.slabBoxEstimates.toBoxEstimates hΦe.κ_lt_one hΦe.one_lt_θ hmε S S' hρ₀r ρ₀' (half_pos hη)
+    hΦe.boxEstimates hΦe.κ_lt_one hΦe.one_lt_θ hmε S S' hρ₀r ρ₀' (half_pos hη)
   refine ⟨max (max T₁ T₂) N, fun g₀ hg₀ hg₀r h₀ hh₀ s hs t ht x hx y hy ↦ ?_⟩
   have hsT : T₁ ≤ s ∧ T₂ ≤ s ∧ (N : ℝ) ≤ s := by simp_all
   have htT : T₁ ≤ t ∧ T₂ ≤ t ∧ (N : ℝ) ≤ t := by simp_all
@@ -276,7 +275,7 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
   rcases le_or_gt (t - s) 1 with hts | hts
   · -- Short steps: the graph of exits at time `s`.
     obtain ⟨g, horb, hlip, hsup⟩ := hT₁ g₀ hg₀ hg₀r s hsT.1
-    have hgraph := image_closedBall_eq_boxExits hΦ hΦe.flowBoxEstimates.flowConeEstimates hρ₀r
+    have hgraph := image_closedBall_eq_boxExits hΦ hΦe.flowConeEstimates hρ₀r
       hg₀ hg₀r hs0 horb
     have hexit : ∀ x ∈ boxExits Φ r ρ₀ s g₀, x.1 = g x.2 := by
       rw [← hgraph, forall_mem_image]
@@ -284,7 +283,7 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
     have hy' : y ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s + (t - s)} g₀ h₀ := by
       rwa [add_sub_cancel]
     obtain ⟨hent, hex⟩ := norm_sub_le_of_mem_boxGluingPairs_add hΦ
-      hΦe.flowBoxEstimates.flowConeEstimates hΦe.slabBoxEstimates.toBoxEstimates hΦe.add_mul_le
+      hΦe.flowConeEstimates hΦe.boxEstimates hΦe.add_mul_le
       hΦe.mul_add_le hρ₀r hKu hKs hg₀ hg₀r hh₀ hs0 hδS' hlip hsup hexit
       ⟨sub_nonneg.2 hst, hts⟩ hx hy'
     have h0 : 0 ≤ t - s := sub_nonneg.2 hst
@@ -347,7 +346,7 @@ theorem exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs [Complete
         LipschitzOnWith C ℓ' (closedBall (0, h₀ 0) ρ) → ∀ s ≥ T₀, ∀ t ≥ T₀,
           ∀ x ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s} g₀ h₀, ∀ y ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t} g₀ h₀,
             |(t + ℓ' y.2 - ℓ y.1) - (s + ℓ' x.2 - ℓ x.1) - (t - s)| ≤ θ * |t - s| := by
-  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := add_le_of_add_mul_one_add_le hΦe.add_mul_le
+  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := hΦe.add_le
   -- The glued pairs move by at most `η * |t - s|`, with `2 * C * η ≤ θ`, and stay within `ρ` of
   -- the broken pair.
   set η : ℝ := θ / (2 * C + 1) with hη_def
@@ -358,7 +357,7 @@ theorem exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs [Complete
   obtain ⟨T₁, hT₁⟩ := exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs hΦ hcont hΦe
     hρ₀ hρ₀r S' ρ₀' hKu hKs hη
   obtain ⟨T₂, hT₂⟩ := exists_forall_mem_closedBall_of_mem_boxGluingPairs hΦ
-    hΦe.slabBoxEstimates.toBoxEstimates hΦe.κ_lt_one hΦe.one_lt_θ hmε S S' hρ₀r ρ₀' hρ
+    hΦe.boxEstimates hΦe.κ_lt_one hΦe.one_lt_θ hmε S S' hρ₀r ρ₀' hρ
   refine ⟨max T₁ T₂, fun g₀ hg₀ hg₀r h₀ hh₀ hℓ hℓ' s hs t ht x hx y hy ↦ ?_⟩
   have hnear : ∀ u ≥ T₂, ∀ z ∈ boxGluingPairs Φ r ρ₀ ρ₀' {u} g₀ h₀,
       z.1 ∈ closedBall (g₀ 0, 0) ρ ∧ z.2 ∈ closedBall (0, h₀ 0) ρ := fun u hu z hz ↦

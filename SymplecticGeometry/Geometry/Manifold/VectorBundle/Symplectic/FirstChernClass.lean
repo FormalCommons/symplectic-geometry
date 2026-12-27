@@ -69,9 +69,8 @@ theorem firstChernClass_pullback {EN HN : Type*} {N : Type} [NormedAddCommGroup 
     firstChernClass G (J.pullback f hf).toContinuousComplexStructure.Fiber =
       TopCat.singularCohomologyMap (TopCat.ofHom (ContinuousMap.ofClass f)) 2
         (firstChernClass G J.toContinuousComplexStructure.Fiber) := by
-  rw [← SymplecticGeometry.Bundle.firstChernClass_pullback_coe]
-  exact TauCeti.firstChernClass_eq_of_fiberwise (φ := J.pullbackFiberEquiv f hf)
-    (continuous_pullbackFiberEquiv G J f hf)
+  rw [toContinuousComplexStructure_pullback,
+    TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_pullback]
 
 /-- **Transport does not change the first Chern class.** The transport `Φ ∘ J ∘ Φ⁻¹` of a complex
 structure `J` along an isomorphism `Φ : V ≃ V₂` of vector bundles, whose map of total spaces is
