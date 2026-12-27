@@ -13,7 +13,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelN
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.First
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.Last
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainStages
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transition
 import SymplecticGeometry.Topology.MetricSpace.Lipschitz
 
 /-!
@@ -42,9 +41,11 @@ which are locally Lipschitz
 (`SymplecticGeometry.NegGradientBoxChart.exists_norm_levelBoxCoord_sub_le`).
 The broken chain gives the readings that this needs: `w j` is read on the unstable factor of box
 `j` and its image `φ (T (j + 1)) (w j)` on the stable factor of box `j + 1`, both inside the
-boxes that the charts read. As in the proof of
-`SymplecticGeometry.BoxChainData.IsGluingTower.eventually_levelNormalCoord_chainLevelPoints_eq`,
-`R q` tends to `z` as `q` tends to `q₀`.
+boxes that the charts read. And `R q` tends to `z` as `q` tends to `q₀`: the point of a chain
+on the level is the transition to that level of its exit point from box `j`, which depends
+continuously on `q` (`BoxChainData.IsGluingTower.tendsto_chainLevelPoints_of_exit`, with
+`BoxChainData.IsGluingTower.tendsto_chainLevelPoints_of_entrance` the same against an entrance
+point).
 
 At the two ends the same holds for the one free coordinate there: the stable coordinate in box
 `0` of the entrance point into box `0`, read against the point of the chain on a level before
@@ -182,6 +183,10 @@ theorem exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le
     (mem_closedBall_zero_iff.1 hv₁)
   have hy' := (D.B (j + 1)).addL_zero_right_mem_target
     (ht.mapsTo_addL (j := j + 1) (by omega)) hy₁
+  -- Near `q₀` the exit point from box `j` lies in `U`, and the point on the level tends to `z`.
+  have hpU : ∀ᶠ q in 𝓝 q₀, ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2 ∈ U :=
+    (Chains.continuous_exit hec.subtypeVal _).continuousAt.preimage_mem_nhds (hq₀ ▸ hU)
+  have hR := ht.tendsto_chainLevelPoints_of_exit hΦ hcrit he hec hlv hi hq₀
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The carried box coordinates at `z` are Lipschitz near the point of `z`.
   obtain ⟨L, hL, V, hV, hLV⟩ := (D.B j).exists_norm_levelBoxCoord_sub_le (D.B (j + 1)) hy hy'
@@ -189,17 +194,6 @@ theorem exists_nhds_norm_readUnstable_exit_sub_le_and_readStable_entrance_sub_le
     (by rw [← hent', ← Flow.map_add, neg_sub, sub_add_cancel])
     (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable (negGradientFlow g hf (T (j + 1)) y))))
     (fun y ↦ ℓ (pr ((D.B (j + 1)).readStable y)))
-  -- Near `q₀` the exit point from box `j` lies in `U`, so the point on the level tends to `z`.
-  set p : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → M :=
-    fun q ↦ ((e q : Chains M (n + 1)).2.2 ⟨j, by omega⟩).2
-  have hp : Continuous p :=
-    Chains.continuous_exit hec.subtypeVal _
-  have hpq₀ : p q₀ = w j := hq₀
-  have hpU : ∀ᶠ q in 𝓝 q₀, p q ∈ U := hp.continuousAt.preimage_mem_nhds (hpq₀ ▸ hU)
-  have hR : Tendsto (fun q ↦ D.chainLevelPoints (e q : Chains M (n + 1)) lv
-      (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) (𝓝 q₀) (𝓝 z) :=
-    ((tendsto_flowTransition_neg_mgradient g hf f rfl).comp (hpq₀ ▸ hp.tendsto q₀)).congr'
-      (hpU.mono fun q hq ↦ (hUR q hq).2.1.symm)
   -- Both coordinates are components of the carried box coordinates at the point on the level.
   obtain ⟨U₁, hU₁, h₁⟩ :=
     ((continuousAt_extChartAt z).tendsto.comp hR).exists_nhds_dist_le_of_eventuallyEq hV
@@ -372,25 +366,13 @@ theorem exists_forall_norm_readStable_entrance_zero_sub_le
   set z₀ := negGradientFlow g hf (-t₀) e₀
   have hev := ht.eventually_firstLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec hlv hσ hσv
     hi hq₀ hpσ
-  obtain ⟨U, hU, hUR⟩ :=
-    ht.exists_chainLevelPoints_eq_flowTransition_of_entrance hΦ hcrit he hlv 0 e₀ hi
   have hy := (D.B 0).addL_zero_right_mem_target (ht.mapsTo_addL (Nat.zero_le n)) hy₀
+  -- The point on the level tends to `z₀`.
+  have hR := ht.tendsto_chainLevelPoints_of_entrance hΦ hcrit he hec hlv hi hq₀
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The carried box coordinates at `z₀` are Lipschitz near the point of `z₀`.
   obtain ⟨L, hL, V, hV, hLV⟩ := (D.B 0).exists_norm_carriedBoxCoord_sub_le hy (s := t₀) (z := z₀)
     (Flow.map_apply_map_neg _ _ _) σ
-  -- Near `q₀` the entrance point into box `0` lies in `U`, so the point on the level tends to
-  -- `z₀`.
-  set p : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → M :=
-    fun q ↦ ((e q : Chains M (n + 1)).2.2 0).1
-  have hp : Continuous p :=
-    Chains.continuous_entrance hec.subtypeVal _
-  have hpq₀ : p q₀ = e₀ := hq₀
-  have hpU : ∀ᶠ q in 𝓝 q₀, p q ∈ U := hp.continuousAt.preimage_mem_nhds (hpq₀ ▸ hU)
-  have hR : Tendsto (fun q ↦ D.chainLevelPoints (e q : Chains M (n + 1)) lv
-      (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) (𝓝 q₀) (𝓝 z₀) :=
-    ((tendsto_flowTransition_neg_mgradient g hf f rfl).comp (hpq₀ ▸ hp.tendsto q₀)).congr'
-      (hpU.mono fun q hq ↦ (hUR q hq).2.symm)
   -- The stable coordinate is a component of the carried box coordinates at the point on the
   -- level.
   obtain ⟨U₁, hU₁, h₁⟩ :=
@@ -463,24 +445,13 @@ theorem exists_forall_norm_readUnstable_exit_last_sub_le
   set z₁ := negGradientFlow g hf t₁ o₀
   have hev := ht.eventually_lastLevelNormalCoord_chainLevelPoints_eq hΦ hcrit he hec hlv hσ hσv
     hi hq₀ hpσ
-  obtain ⟨U, hU, hUR⟩ :=
-    ht.exists_chainLevelPoints_eq_flowTransition_of_exit hΦ hcrit he hlv (Fin.last n) o₀ hi
   have hy := (D.B n).addL_zero_left_mem_target (ht.mapsTo_addL le_rfl) hz₀
+  -- The point on the level tends to `z₁`.
+  have hR := ht.tendsto_chainLevelPoints_of_exit hΦ hcrit he hec hlv hi hq₀
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The carried box coordinates at `z₁` are Lipschitz near the point of `z₁`.
   obtain ⟨L, hL, V, hV, hLV⟩ := (D.B n).exists_norm_carriedBoxCoord_sub_le hy (s := -t₁)
     (z := z₁) (Flow.map_neg_apply_map _ _ _) σ
-  -- Near `q₀` the exit point from box `n` lies in `U`, so the point on the level tends to `z₁`.
-  set p : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → M :=
-    fun q ↦ ((e q : Chains M (n + 1)).2.2 (Fin.last n)).2
-  have hp : Continuous p :=
-    Chains.continuous_exit hec.subtypeVal _
-  have hpq₀ : p q₀ = o₀ := hq₀
-  have hpU : ∀ᶠ q in 𝓝 q₀, p q ∈ U := hp.continuousAt.preimage_mem_nhds (hpq₀ ▸ hU)
-  have hR : Tendsto (fun q ↦ D.chainLevelPoints (e q : Chains M (n + 1)) lv
-      (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) i) (𝓝 q₀) (𝓝 z₁) :=
-    ((tendsto_flowTransition_neg_mgradient g hf f rfl).comp (hpq₀ ▸ hp.tendsto q₀)).congr'
-      (hpU.mono fun q hq ↦ (hUR q hq).2.symm)
   -- The unstable coordinate is a component of the carried box coordinates at the point on the
   -- level.
   obtain ⟨U₁, hU₁, h₁⟩ :=
