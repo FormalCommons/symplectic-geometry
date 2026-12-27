@@ -84,13 +84,9 @@ private abbrev simplicialCylinderEnds :
 
 /-- The two ends of `simplicialCylinder` together are injective on indices. -/
 private theorem simplicialCylinderEnds_map_injective :
-    Function.Injective simplicialCylinderEnds.{u}.map := by
-  rintro ⟨⟨a⟩, m⟩ ⟨⟨b⟩, n⟩ h
-  cases a <;> cases b
-  · cases simplicialCylinderι₀_map_injective h; rfl
-  · exact absurd h (simplicialCylinderι₀_map_ne_simplicialCylinderι₁_map m n)
-  · exact absurd h.symm (simplicialCylinderι₀_map_ne_simplicialCylinderι₁_map n m)
-  · cases simplicialCylinderι₁_map_injective h; rfl
+    Function.Injective simplicialCylinderEnds.{u}.map :=
+  sigmaDesc_injective_uliftBool simplicialCylinderι₀_map_injective
+    simplicialCylinderι₁_map_injective simplicialCylinderι₀_map_ne_simplicialCylinderι₁_map
 
 /-- **Two morphisms from the standard simplicial MF-set into a saturated MF-set are joined by
 cylinders.** If `Y` is saturated, for `f g : simplicial ⟶ Y` there is

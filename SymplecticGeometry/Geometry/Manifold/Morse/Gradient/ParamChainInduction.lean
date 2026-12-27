@@ -769,6 +769,21 @@ theorem exists_eq_negGradientFlow (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k 
       exact ih hj
     · rwa [Function.update_self]
 
+/-- The exit point `w j` of each box `j < k` of the induction is read by the chart of box `j` as
+`(0, v)` for a vector `v` of the unstable factor strictly inside the radius `r j`: the step from
+box `j` starts at the point of an exit vector of norm less than `r j`. -/
+theorem exists_norm_lt_and_eq_read
+    (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {j : ℕ} (hj : j < k) :
+    ∃ v : (D.B j).unstable, ‖v‖ < r j ∧ w j = (D.B j).read (0, v) := by
+  induction ht with
+  | zero => exact absurd hj (Nat.not_lt_zero _)
+  | succ _ hz _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ih =>
+    rw [Function.update_of_ne (by omega)]
+    rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
+    · rw [Function.update_of_ne hj.ne]
+      exact ih hj
+    · exact ⟨_, hz, by rw [Function.update_self, NegGradientBoxChart.read_zero_left]⟩
+
 /-- The exit points `w j` of the boxes `j < k` from which the steps of the induction start lie on
 the orbits of the points `x j` of the broken trajectory. -/
 theorem mem_orbit (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ k a S G P A m μ γ h T₀) {j : ℕ}
