@@ -52,6 +52,8 @@ rank factor through the finite-dimensional space `x.FiniteDirections`.
   each sphere is Fredholm.
 * `ThickenedTrajectory.IsAdmissibleWeight.isFredholm_weightedOperatorL`: for an admissible
   weight and `2 ≤ p < ∞`, the elliptic part on each cylinder is Fredholm.
+* `ThickenedTrajectory.sobolevFiniteTermL`: the terms of finite rank of the weighted
+  realization, which `sobolevL_apply_eq_add` splits off its elliptic parts.
 * `ThickenedTrajectory.isFredholm_sobolevL`: for an admissible weight and `2 < p < ∞`, the
   weighted realization is Fredholm.
 * `ThickenedTrajectory.finrank_quotient_sobolevDomain`: the codimension of the domain is the rank
@@ -68,9 +70,11 @@ library copies in `SymplecticGeometry/Geometry/Symplectic/Floer/Sobolev/PathOfLo
 
 The assembly follows `StableMap.LinearizationSplitting.isFredholm_sobolevL` and the proof of the
 library's `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add`, with two families of
-elliptic parts, on the cylinders and on the spheres, in place of one. The index is counted along
-the same decomposition, by the library's
-`ContinuousLinearMap.index_of_apply_eq_piMap_prodMap_piMap_add`.
+elliptic parts, on the cylinders and on the spheres, in place of one: the weighted realization is
+Fredholm by the library's `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_prodMap_piMap_add`,
+and its index is counted along the same decomposition, by
+`ContinuousLinearMap.index_of_apply_eq_piMap_prodMap_piMap_add`. Both take the pointwise equation
+`sobolevL_apply_eq_add` and the finite rank of `sobolevFiniteTermL`.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -286,45 +290,56 @@ variable [CompleteSpace F] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G
         (f a)).Fiber)
   {κ : ℝ → ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (2 < p)]
 
-omit [CompleteSpace F] in
-/-- The elliptic parts of the weighted realization, on all cylinders and spheres at once, are
-Fredholm. -/
-private theorem isFredholm_piMap_prodMap_piMap {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
-    (hp : p ≠ ⊤) :
-    ((ContinuousLinearMap.piMap fun i ↦ (Φ i).weightedOperatorL κ p).prodMap
-      (ContinuousLinearMap.piMap fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) p 0)).IsFredholm := by
-  have h2p : (2 : ℝ≥0∞) < p := Fact.out
-  exact (ContinuousLinearMap.IsFredholm.piMap fun i ↦
-    h.isFredholm_weightedOperatorL i h2p.le hp).prodMap
-      (ContinuousLinearMap.IsFredholm.piMap fun a ↦
-        isFredholm_sphereSobolevSuccL (hf a) (𝒜 a) (ENNReal.one_lt_two.trans h2p) hp 0)
-
+variable (Φ κ p) in
 omit [CompleteSpace F] [Fact (2 < p)] in
-/-- Forgetting the finite-dimensional directions is Fredholm. -/
-private theorem isFredholm_id_prodMap_fst :
-    ((ContinuousLinearMap.id ℝ (∀ _ : Fin (x.domain.length + 1),
-      CylinderSobolev.W1p F p)).prodMap (ContinuousLinearMap.fst ℝ
-        (∀ a, SobolevSection (𝒜 a) volume p 1)
-        ((Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)))).IsFredholm :=
-  ContinuousLinearMap.IsFredholm.id.prodMap ContinuousLinearMap.isFredholm_fst
+/-- The terms of finite rank of the weighted realization `sobolevL w Φ hf 𝒜 κ p`: on the cylinder
+`i`, `CylinderFrame.weightedFiniteTermL w (Φ i) κ p`, and on the sphere `a`,
+`sphereSobolevK (hf a) (𝒜 a) p w`, both taken at the values `sobolevPointEvalL Φ 𝒜 κ p u` of `u`
+at the extra marks, its flow-line directions and its obstruction directions. -/
+noncomputable def sobolevFiniteTermL :
+    sobolevDomain Φ 𝒜 κ p →L[ℝ]
+      (∀ _ : Fin (x.domain.length + 1), Lp F p StripSobolev.stripMeasure) ×
+        (∀ a, zeroOneSobolevSections (𝒜 a) volume p 0) :=
+  ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
+    (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)) ∘L
+      (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL)
 
-/-- The weighted realization is the product of its elliptic parts, after forgetting the
-finite-dimensional directions, plus its terms of finite rank. -/
-private theorem sobolevL_eq_add :
-    sobolevL w Φ hf 𝒜 κ p =
-      ((ContinuousLinearMap.piMap fun i ↦ (Φ i).weightedOperatorL κ p).prodMap
-        (ContinuousLinearMap.piMap fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) p 0)) ∘L
-        ((ContinuousLinearMap.id ℝ (∀ _ : Fin (x.domain.length + 1),
-          CylinderSobolev.W1p F p)).prodMap (ContinuousLinearMap.fst ℝ
-            (∀ a, SobolevSection (𝒜 a) volume p 1)
-            ((Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)))) ∘L
-          (sobolevDomain Φ 𝒜 κ p).subtypeL +
+theorem sobolevFiniteTermL_def :
+    sobolevFiniteTermL w Φ hf 𝒜 κ p =
       ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
         (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)) ∘L
-          (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL) := by
-  ext u : 1
-  rw [sobolevL_apply]
-  rfl
+          (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL) :=
+  (rfl)
+
+@[simp]
+theorem sobolevFiniteTermL_apply (u : sobolevDomain Φ 𝒜 κ p) :
+    sobolevFiniteTermL w Φ hf 𝒜 κ p u =
+      (fun i ↦ (Φ i).weightedFiniteTermL w κ p (sobolevPointEvalL Φ 𝒜 κ p u),
+        fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w (sobolevPointEvalL Φ 𝒜 κ p u)) :=
+  (rfl)
+
+/-- The terms of finite rank of the weighted realization have finite rank: they factor through
+the finite-dimensional space of values at the extra marks and of finite-dimensional
+directions. -/
+theorem hasFiniteRange_sobolevFiniteTermL :
+    (sobolevFiniteTermL w Φ hf 𝒜 κ p).toLinearMap.HasFiniteRange := by
+  have hK := LinearMap.HasFiniteRange.comp_right (V := sobolevDomain Φ 𝒜 κ p)
+    (LinearMap.HasFiniteRange.of_finite_dom (f :=
+      ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
+        (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)).toLinearMap))
+    (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL).toLinearMap
+  rw [sobolevFiniteTermL_def]
+  exact hK
+
+/-- The weighted realization sends `u = (ζ, ξ, c, ė)` to its elliptic parts
+`(Φ i).weightedOperatorL κ p (ζ i)` on the cylinders and `sphereSobolevSuccL (hf a) (𝒜 a) p 0 (ξ a)`
+on the spheres, plus its terms of finite rank `sobolevFiniteTermL w Φ hf 𝒜 κ p u`. -/
+theorem sobolevL_apply_eq_add (u : sobolevDomain Φ 𝒜 κ p) :
+    sobolevL w Φ hf 𝒜 κ p u =
+      ((fun i ↦ (Φ i).weightedOperatorL κ p ((u : SobolevProduct F 𝒜 p).1 i)),
+        fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) p 0 ((u : SobolevProduct F 𝒜 p).2.1 a)) +
+        sobolevFiniteTermL w Φ hf 𝒜 κ p u := by
+  rw [sobolevL_apply, sobolevFiniteTermL_apply, Prod.mk_add_mk, Pi.add_def, Pi.add_def]
 
 /-- **The weighted realization is Fredholm.** For frames `Φ i` along the cylinders of a thickened
 Floer trajectory `x`, an admissible weight `κ` of rate `δ` and `2 < p < ∞`, the weighted
@@ -337,17 +352,11 @@ theorem isFredholm_sobolevL {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) (hp : p
     ContinuousLinearMap.IsFredholm (𝕜 := ℝ) (E := sobolevDomain Φ 𝒜 κ p)
       (F := (∀ _ : Fin (x.domain.length + 1), Lp F p StripSobolev.stripMeasure) ×
         (∀ a, zeroOneSobolevSections (𝒜 a) volume p 0)) (sobolevL w Φ hf 𝒜 κ p) := by
-  have hsub : ContinuousLinearMap.IsFredholm (𝕜 := ℝ) (E := sobolevDomain Φ 𝒜 κ p)
-      (F := SobolevProduct F 𝒜 p) (sobolevDomain Φ 𝒜 κ p).subtypeL :=
-    Submodule.isFredholm_subtypeL (isClosed_sobolevDomain Φ 𝒜 κ p)
-  have hK := LinearMap.HasFiniteRange.comp_right (V := sobolevDomain Φ 𝒜 κ p)
-    (LinearMap.HasFiniteRange.of_finite_dom (f :=
-      ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
-        (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)).toLinearMap))
-    (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL).toLinearMap
-  rw [sobolevL_eq_add]
-  exact (((isFredholm_piMap_prodMap_piMap hf 𝒜 h hp).comp
-    (isFredholm_id_prodMap_fst 𝒜)).comp hsub).add_hasFiniteRange hK
+  have h2p : (2 : ℝ≥0∞) < p := Fact.out
+  exact ContinuousLinearMap.isFredholm_of_apply_eq_piMap_prodMap_piMap_add
+    (isClosed_sobolevDomain Φ 𝒜 κ p) (fun i ↦ h.isFredholm_weightedOperatorL i h2p.le hp)
+    (fun a ↦ isFredholm_sphereSobolevSuccL (hf a) (𝒜 a) (ENNReal.one_lt_two.trans h2p) hp 0)
+    (hasFiniteRange_sobolevFiniteTermL w hf 𝒜) (sobolevL_apply_eq_add w hf 𝒜)
 
 /-- **The index of the weighted realization as a sum over its pieces.** For frames `Φ i` along
 the cylinders of a thickened Floer trajectory `x`, an admissible weight `κ` of rate `δ` and
@@ -367,11 +376,6 @@ theorem IsAdmissibleWeight.index_sobolevL_eq_sum {δ : ℝ} (h : IsAdmissibleWei
         finrank ℝ x.flowLineDirections + ∑ α : A, finrank ℝ α.val.2.E -
         finrank ℝ ((sobolevNodeDiffL Φ 𝒜 κ p).range) := by
   have h2p : (2 : ℝ≥0∞) < p := Fact.out
-  have hK := LinearMap.HasFiniteRange.comp_right (V := sobolevDomain Φ 𝒜 κ p)
-    (LinearMap.HasFiniteRange.of_finite_dom (f :=
-      ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
-        (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)).toLinearMap))
-    (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL).toLinearMap
   have hV : finrank ℝ (Fin (x.domain.length + 1) → Fin n → ℝ) = (x.domain.length + 1) * n := by
     rw [Module.finrank_pi_fintype ℝ]
     simp
@@ -379,11 +383,7 @@ theorem IsAdmissibleWeight.index_sobolevL_eq_sum {δ : ℝ} (h : IsAdmissibleWei
   rw [ContinuousLinearMap.index_of_apply_eq_piMap_prodMap_piMap_add
     (isClosed_sobolevDomain Φ 𝒜 κ p) (fun i ↦ h.isFredholm_weightedOperatorL i h2p.le hp)
     (fun a ↦ isFredholm_sphereSobolevSuccL (hf a) (𝒜 a) (ENNReal.one_lt_two.trans h2p) hp 0)
-    (R := ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
-        (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)) ∘L
-          (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL)) hK
-    -- After `sobolevL_apply` both sides agree by definition, as in `sobolevL_eq_add`.
-    fun u ↦ by rw [sobolevL_apply]; rfl,
+    (hasFiniteRange_sobolevFiniteTermL w hf 𝒜) (sobolevL_apply_eq_add w hf 𝒜),
     finrank_quotient_sobolevDomain, Module.finrank_prod, Module.finrank_pi_fintype ℝ (ι := A)]
   push_cast
   zify at hq hV

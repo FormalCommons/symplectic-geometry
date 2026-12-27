@@ -28,6 +28,11 @@ import TauCeti.Analysis.Fredholm.SemiFredholm
   finite codimension of `(∀ i, X i) × E`, `E` finite-dimensional, that is a finite product of
   Fredholm operators on the first factor plus an operator of finite rank, is Fredholm, for
   topological vector spaces.
+* `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_prodMap_piMap_add`: the same for an operator
+  on a closed subspace of finite codimension of `(∀ i, X i) × (∀ j, Y j) × S`, `S`
+  finite-dimensional, that is two finite products of Fredholm operators on the first two factors
+  plus an operator of finite rank; `ContinuousLinearMap.eq_prodMap_comp_subtypeL_add_of_apply_eq`
+  writes such an operator as a composition plus the term of finite rank.
 * `ContinuousLinearMap.index_fst`, `Submodule.index_subtypeL`: the projection `E × S → E` has
   index `dim S`, and the inclusion of a submodule `P` of `E` has index `-dim (E ⧸ P)`.
 * `ContinuousLinearMap.IsFredholm.index_piMap`: the index of a finite product of Fredholm
@@ -49,7 +54,8 @@ of Fredholm operators, plus an operator of finite rank (Mathlib's
 `ContinuousLinearMap.IsFredholm.add_hasFiniteRange`), with Tau Ceti's
 `ContinuousLinearMap.IsFredholm.piMap` for the product and Mathlib's
 `Submodule.isFredholm_subtypeL` for the closed subspace.
-`ContinuousLinearMap.index_of_apply_eq_piMap_prodMap_piMap_add` takes the index along the same
+`ContinuousLinearMap.isFredholm_of_apply_eq_piMap_prodMap_piMap_add` follows it with two products,
+and `ContinuousLinearMap.index_of_apply_eq_piMap_prodMap_piMap_add` takes the index along the same
 decomposition, with Tau Ceti's `ContinuousLinearMap.index_add_of_hasFiniteRange`,
 `ContinuousLinearMap.IsFredholm.index_prodMap`, `ContinuousLinearMap.index_piMap` and
 `ContinuousLinearMap.index_comp`.
@@ -83,6 +89,7 @@ theorem ContinuousOn.isFredholm_of_isPreconnected_of_continuousLinearEquiv
 
 /-- The inclusion of a submodule `P` of `E` has index `-dim (E ⧸ P)`: it is injective, with
 range `P`. -/
+@[simp]
 theorem Submodule.index_subtypeL {𝕜 E : Type*} [Ring 𝕜] [Nontrivial 𝕜] [AddCommGroup E]
     [Module 𝕜 E] [TopologicalSpace E] (P : Submodule 𝕜 E) :
     P.subtypeL.index = -(Module.finrank 𝕜 (E ⧸ P) : ℤ) := by
@@ -133,6 +140,7 @@ section Index
 variable {𝕜 : Type*} [Ring 𝕜] [Nontrivial 𝕜]
 
 /-- The projection `E × S → E` has index `dim S`: it is surjective, with kernel `0 × S`. -/
+@[simp]
 theorem index_fst (E S : Type*) [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
     [AddCommGroup S] [Module 𝕜 S] [TopologicalSpace S] :
     (fst 𝕜 E S).index = Module.finrank 𝕜 S := by
@@ -149,28 +157,66 @@ theorem IsFredholm.index_piMap {K ι : Type*} [NontriviallyNormedField K] [Finty
   have := fun i ↦ (hT i).finite_coker
   exact ContinuousLinearMap.index_piMap T
 
-/-- Let `D i : X i → Z i` and `D' j : Y j → W j` be finitely many Fredholm operators between
-Hausdorff topological vector spaces, `S` a finite-dimensional such space, `P` a closed subspace of
-finite codimension of `(∀ i, X i) × (∀ j, Y j) × S`, and `R` an operator of finite rank on `P`.
-An operator `L` on `P` that sends `x` to `((D i (x.1 i))_i, (D' j (x.2.1 j))_j) + R x` has index
+end Index
+
+section ProdPiMap
+
+/-! ### Two products of operators on a subspace
+
+Throughout, `D i : X i → Z i` and `D' j : Y j → W j` are two families of operators between
+topological modules, `S` is another one, `P` is a subspace of `(∀ i, X i) × (∀ j, Y j) × S`, and
+`R` is an operator on `P`. From the Fredholm results on, all these spaces are Hausdorff
+topological vector spaces. -/
+
+variable {K ι κ S : Type*} {X Z : ι → Type*} {Y W : κ → Type*} [NontriviallyNormedField K]
+  [∀ i, AddCommGroup (X i)] [∀ i, Module K (X i)] [∀ i, TopologicalSpace (X i)]
+  [∀ i, AddCommGroup (Z i)] [∀ i, Module K (Z i)] [∀ i, TopologicalSpace (Z i)]
+  [∀ i, IsTopologicalAddGroup (Z i)]
+  [∀ j, AddCommGroup (Y j)] [∀ j, Module K (Y j)] [∀ j, TopologicalSpace (Y j)]
+  [∀ j, AddCommGroup (W j)] [∀ j, Module K (W j)] [∀ j, TopologicalSpace (W j)]
+  [∀ j, IsTopologicalAddGroup (W j)]
+  [AddCommGroup S] [Module K S] [TopologicalSpace S]
+  {P : Submodule K ((∀ i, X i) × (∀ j, Y j) × S)}
+  {D : ∀ i, X i →L[K] Z i} {D' : ∀ j, Y j →L[K] W j} {R L : P →L[K] (∀ i, Z i) × ∀ j, W j}
+
+/-- An operator `L` on `P` that sends `x` to `((D i (x.1 i))_i, (D' j (x.2.1 j))_j) + R x` is
+the product of the `D i` and the `D' j`, after the projection that forgets `S` and the inclusion
+of `P`, plus `R`. -/
+theorem eq_prodMap_comp_subtypeL_add_of_apply_eq
+    (hL : ∀ x, L x = ((fun i ↦ D i ((x : (∀ i, X i) × (∀ j, Y j) × S).1 i)),
+      fun j ↦ D' j ((x : (∀ i, X i) × (∀ j, Y j) × S).2.1 j)) + R x) :
+    L = (piMap D).prodMap (piMap D') ∘L
+      (ContinuousLinearMap.id K (∀ i, X i)).prodMap (fst K (∀ j, Y j) S) ∘L P.subtypeL + R :=
+  ext fun x ↦ by simp [hL, Prod.map, funext_iff]
+
+variable [∀ i, IsTopologicalAddGroup (X i)] [∀ i, ContinuousSMul K (X i)] [∀ i, T2Space (X i)]
+  [∀ i, ContinuousSMul K (Z i)] [∀ i, T2Space (Z i)]
+  [∀ j, IsTopologicalAddGroup (Y j)] [∀ j, ContinuousSMul K (Y j)] [∀ j, T2Space (Y j)]
+  [∀ j, ContinuousSMul K (W j)] [∀ j, T2Space (W j)]
+  [IsTopologicalAddGroup S] [ContinuousSMul K S] [T2Space S]
+
+/-- If the families are finite, the `D i` and `D' j` are Fredholm, `S` is finite-dimensional, `P`
+is closed and of finite codimension, and `R` has finite rank, then an operator `L` on `P` that
+sends `x` to `((D i (x.1 i))_i, (D' j (x.2.1 j))_j) + R x` is Fredholm. -/
+theorem isFredholm_of_apply_eq_piMap_prodMap_piMap_add [CompleteSpace K] [Finite ι] [Finite κ]
+    [FiniteDimensional K S] (hP : IsClosed (P : Set ((∀ i, X i) × (∀ j, Y j) × S))) [P.CoFG]
+    (hD : ∀ i, (D i).IsFredholm) (hD' : ∀ j, (D' j).IsFredholm)
+    (hR : R.toLinearMap.HasFiniteRange)
+    (hL : ∀ x, L x = ((fun i ↦ D i ((x : (∀ i, X i) × (∀ j, Y j) × S).1 i)),
+      fun j ↦ D' j ((x : (∀ i, X i) × (∀ j, Y j) × S).2.1 j)) + R x) :
+    L.IsFredholm := by
+  rw [eq_prodMap_comp_subtypeL_add_of_apply_eq hL]
+  exact (((IsFredholm.piMap hD).prodMap (IsFredholm.piMap hD')).comp
+    ((IsFredholm.id.prodMap isFredholm_fst).comp
+      (Submodule.isFredholm_subtypeL hP))).add_hasFiniteRange hR
+
+/-- Under the hypotheses of `isFredholm_of_apply_eq_piMap_prodMap_piMap_add`, an operator `L` on
+`P` that sends `x` to `((D i (x.1 i))_i, (D' j (x.2.1 j))_j) + R x` has index
 `∑ i, index (D i) + ∑ j, index (D' j) + dim S - codim P`. -/
-theorem index_of_apply_eq_piMap_prodMap_piMap_add {K ι κ S : Type*} {X Z : ι → Type*}
-    {Y W : κ → Type*} [NontriviallyNormedField K] [CompleteSpace K] [Fintype ι] [Fintype κ]
-    [∀ i, AddCommGroup (X i)] [∀ i, Module K (X i)] [∀ i, TopologicalSpace (X i)]
-    [∀ i, IsTopologicalAddGroup (X i)] [∀ i, ContinuousSMul K (X i)] [∀ i, T2Space (X i)]
-    [∀ i, AddCommGroup (Z i)] [∀ i, Module K (Z i)] [∀ i, TopologicalSpace (Z i)]
-    [∀ i, IsTopologicalAddGroup (Z i)] [∀ i, ContinuousSMul K (Z i)] [∀ i, T2Space (Z i)]
-    [∀ j, AddCommGroup (Y j)] [∀ j, Module K (Y j)] [∀ j, TopologicalSpace (Y j)]
-    [∀ j, IsTopologicalAddGroup (Y j)] [∀ j, ContinuousSMul K (Y j)] [∀ j, T2Space (Y j)]
-    [∀ j, AddCommGroup (W j)] [∀ j, Module K (W j)] [∀ j, TopologicalSpace (W j)]
-    [∀ j, IsTopologicalAddGroup (W j)] [∀ j, ContinuousSMul K (W j)] [∀ j, T2Space (W j)]
-    [AddCommGroup S] [Module K S] [TopologicalSpace S] [IsTopologicalAddGroup S]
-    [ContinuousSMul K S] [T2Space S] [FiniteDimensional K S]
-    {P : Submodule K ((∀ i, X i) × (∀ j, Y j) × S)}
-    (hP : IsClosed (P : Set ((∀ i, X i) × (∀ j, Y j) × S))) [P.CoFG]
-    {D : ∀ i, X i →L[K] Z i} (hD : ∀ i, (D i).IsFredholm)
-    {D' : ∀ j, Y j →L[K] W j} (hD' : ∀ j, (D' j).IsFredholm)
-    {R L : P →L[K] (∀ i, Z i) × ∀ j, W j} (hR : R.toLinearMap.HasFiniteRange)
+theorem index_of_apply_eq_piMap_prodMap_piMap_add [CompleteSpace K] [Fintype ι] [Fintype κ]
+    [FiniteDimensional K S] (hP : IsClosed (P : Set ((∀ i, X i) × (∀ j, Y j) × S))) [P.CoFG]
+    (hD : ∀ i, (D i).IsFredholm) (hD' : ∀ j, (D' j).IsFredholm)
+    (hR : R.toLinearMap.HasFiniteRange)
     (hL : ∀ x, L x = ((fun i ↦ D i ((x : (∀ i, X i) × (∀ j, Y j) × S).1 i)),
       fun j ↦ D' j ((x : (∀ i, X i) × (∀ j, Y j) × S).2.1 j)) + R x) :
     L.index = ∑ i, (D i).index + ∑ j, (D' j).index + Module.finrank K S -
@@ -179,15 +225,13 @@ theorem index_of_apply_eq_piMap_prodMap_piMap_add {K ι κ S : Type*} {X Z : ι 
   have hB : ((ContinuousLinearMap.id K (∀ i, X i)).prodMap (fst K (∀ j, Y j) S)).IsFredholm :=
     IsFredholm.id.prodMap isFredholm_fst
   have hι := Submodule.isFredholm_subtypeL hP
-  have hL' : L = (piMap D).prodMap (piMap D') ∘L
-      (ContinuousLinearMap.id K (∀ i, X i)).prodMap (fst K (∀ j, Y j) S) ∘L P.subtypeL + R :=
-    ext fun x ↦ by simp [hL, Prod.map, funext_iff]
-  rw [hL', index_add_of_hasFiniteRange (hA.comp (hB.comp hι)) hR, index_comp hA (hB.comp hι),
+  rw [eq_prodMap_comp_subtypeL_add_of_apply_eq hL,
+    index_add_of_hasFiniteRange (hA.comp (hB.comp hι)) hR, index_comp hA (hB.comp hι),
     index_comp hB hι, (IsFredholm.piMap hD).index_prodMap (IsFredholm.piMap hD'),
     IsFredholm.index_piMap hD, IsFredholm.index_piMap hD',
     IsFredholm.id.index_prodMap isFredholm_fst, index_id, index_fst, Submodule.index_subtypeL]
   ring
 
-end Index
+end ProdPiMap
 
 end ContinuousLinearMap
