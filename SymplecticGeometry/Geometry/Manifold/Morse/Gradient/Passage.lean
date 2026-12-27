@@ -264,19 +264,18 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     B.eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs
       hc.mem_criticalPoints
   have hcorr := B.eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs
-  filter_upwards [hflow, hev, hchart, hsum, hlev, hcorr] with δ hbox ⟨hk, hm, hmL, hL, hΦs, hΦ₁⟩ hδ
-    hδsum hδlev hδcorr ρ₀ hρ₀ hρ₀δ X _ Q γ hγ hγr hγc
+  filter_upwards [hflow, hev, hchart, hsum, hlev, hcorr] with δ hbox hΦe hδ hδsum hδlev hδcorr ρ₀
+    hρ₀ hρ₀δ X _ Q γ hγ hγr hγc
   have hΦ := hbox.isBoxSemiflow
   have hcont := hbox.continuousOn_Icc_zero_one
-  have hΦe := FlowSlabEstimates.mk hk hm hmL hL hΦs hΦ₁
   obtain ⟨T₀, hT₀, -, h, -, -, -, h0, -, -, hE⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hcont hΦe hρ₀ hρ₀δ hγ hγr hγc
   have h0ρ₀ : (0 : B.unstable) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le
   -- The two estimates of the time between the levels, for `Φ` and this box.
   have hδlev' := hδlev Φ (fun s hs x hx ↦ hδsum s ⟨by linarith [hs.1], hs.2⟩ x hx)
-    hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL ρ₀ hρ₀ hρ₀δ
-  have hδcorr' := hδcorr Φ hΦ hΦ₁.toBoxEstimates hk hm (add_le_of_add_mul_one_add_le hmL) L ρ₀
-    hρ₀ hρ₀δ
+    hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦe ρ₀ hρ₀ hρ₀δ
+  have hδcorr' := hδcorr Φ hΦ hΦe.slabBoxEstimates.toBoxEstimates hΦe.κ_lt_one hΦe.one_lt_θ
+    (add_le_of_add_mul_one_add_le hΦe.add_mul_le) L ρ₀ hρ₀ hρ₀δ
   refine ⟨T₀, hT₀, h, hE, h0,
     fun p hp τ hτ z hz ↦ ?_,
     fun S' ρ₀' hρ₀' η hη hηr hηc hQ a a' hin hout ↦

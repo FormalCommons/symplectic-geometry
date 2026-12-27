@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 public import TauCeti.Geometry.Manifold.RegularValue
+public import TauCeti.Geometry.Manifold.Morse.Index
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
@@ -74,6 +75,10 @@ The construction has two steps.
   `(B.stable × B.unstable) ≃L[ℝ] E`
   (`NegGradientBoxChart.addLEquiv`, `NegGradientBoxChart.coe_addLEquiv`), so it is injective
   and surjective (`NegGradientBoxChart.addL_injective`, `NegGradientBoxChart.addL_surjective`).
+* `SymplecticGeometry.NegGradientBoxChart.nontrivial_unstable` and
+  `SymplecticGeometry.NegGradientBoxChart.nontrivial_stable`: at a nondegenerate critical point,
+  the unstable space of a box chart is nontrivial when the Morse index is positive, and the
+  stable space when it is less than the dimension.
 * `SymplecticGeometry.NegGradientBoxChart.tangentChart`: the chart `B.q` followed by the inverse
   of Mathlib's `tangentSpaceCastModel` at `c`, a partial homeomorphism from `M` to the tangent
   space at `c` whose inverse sends `x.1 + x.2` to `B.read x`
@@ -444,6 +449,26 @@ theorem isCompl_stable_unstable : IsCompl B.stable B.unstable := by
   rw [stable_def, unstable_def]
   exact Submodule.isCompl_map (tangentSpaceCastModel 𝓘(ℝ, E) c).symm.toLinearEquiv
     (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)
+
+/-- **The unstable space of a box chart is nontrivial at a critical point of positive index.** If
+`c` is a nondegenerate critical point of `f` with positive Morse index, the unstable subspace
+`B.unstable` of a box chart `B` at `c` has a nonzero vector. -/
+theorem nontrivial_unstable (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c) : Nontrivial B.unstable := by
+  obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
+  exact Submodule.nontrivial_iff_ne_bot.2
+    (hc.ne_bot_of_eq_map_ker_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα hs
+      hu hind B.unstable_def)
+
+/-- **The stable space of a box chart is nontrivial at a critical point of index less than the
+dimension.** If `c` is a nondegenerate critical point of `f` whose Morse index is less than
+`finrank ℝ E`, the stable subspace `B.stable` of a box chart `B` at `c` has a nonzero vector. -/
+theorem nontrivial_stable (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) : Nontrivial B.stable := by
+  obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
+  exact Submodule.nontrivial_iff_ne_bot.2
+    (hc.ne_bot_of_eq_map_range_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα
+      hs hu hind B.stable_def)
 
 /-- The continuous linear map `(x, y) ↦ x + y` from `B.stable × B.unstable` to the model space
 `E`, through which the chart `B.q` reads a pair of a stable and an unstable vector at `c`. -/

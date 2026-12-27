@@ -124,9 +124,8 @@ a critical point of `f`, `B` a box chart at `c` with chart `q = B.q`, `Eₛ = B.
 `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` be a box semiflow whose time-`h` maps, `h ∈ [0, 1]`, are those of `φ`
 read in the chart through `B.addL`, `B.addL (Φ h x) = q (φ h (B.read x))`, continuous in the time
 on `[0, 1]`, with
-the forward box estimates of slope bound `L` and the time-one slab estimates, under the
-inequalities on their constants of
-`SymplecticGeometry.exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs`.
+the forward box estimates of slope bound `L`, the time-one slab estimates and the inequalities on
+their constants (`SymplecticGeometry.FlowSlabEstimates`).
 
 Let `0 < ρ₀ ≤ δ` and `0 < ρ₀'`, let `Q` be a compact set of a topological space, and for `p ∈ Q`
 let `γ p` be an `L`-Lipschitz map on the ball of radius `ρ₀` of `Eᵤ` and `η p` an `S'`-Lipschitz
@@ -151,10 +150,7 @@ theorem eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPair
       IsBoxSemiflow Φ δ →
       (∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         ContinuousOn (fun t ↦ Φ t x) (Icc 0 1)) →
-      ∀ {L : ℝ≥0}, FlowBoxEstimates Φ δ L →
-      ∀ {k ε : ℝ≥0} {T : B.unstable ≃L[ℝ] B.unstable}, SlabBoxEstimates (Φ 1) δ k ε T →
-      ∀ {m : ℝ≥0}, k < 1 → 1 < m →
-        m + ε * (1 + L) ≤ ‖(T.symm : B.unstable →L[ℝ] B.unstable)‖₊⁻¹ → k * L + ε ≤ m * L →
+      ∀ {L k m ε : ℝ≥0} {T : B.unstable ≃L[ℝ] B.unstable}, FlowSlabEstimates Φ δ L k m ε T →
       ∀ ρ₀ : ℝ, 0 < ρ₀ → ρ₀ ≤ δ → ∀ (S' : ℝ≥0) (ρ₀' : ℝ), 0 < ρ₀' →
       ∀ (X : Type*) [TopologicalSpace X] (Q : Set X) (γ : X → B.unstable → B.stable)
         (η : X → B.stable → B.unstable), IsCompact Q →
@@ -180,7 +176,7 @@ theorem eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPair
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨K, r₁, hr₁, hK⟩ := exists_norm_sub_le_comp_negGradientFlow_comp_symm g hf hc B
   filter_upwards [B.eventually_addL_mem_target, Ioc_mem_nhdsGT hr₁] with δ hδt hδr Φ hsum hΦ
-    hcont L hΦs k ε T hΦ₁ m hk hm hmL hL ρ₀ hρ₀ hρ₀δ S' ρ₀' hρ₀' X _ Q γ η hQ hγ hγr hγc hη hηr
+    hcont L k m ε T hΦe ρ₀ hρ₀ hρ₀δ S' ρ₀' hρ₀' X _ Q γ η hQ hγ hγr hγc hη hηr
     hηc a a' hin hout θ hθ
   -- The displacement bounds of the time-`h` maps on the box.
   obtain ⟨hKu, hKs⟩ := hK δ hδr.2 Φ hsum
@@ -198,7 +194,7 @@ theorem eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPair
     (fun p hp ↦ B.addL_zero_left_mem_target hδt (mem_closedBall_zero_iff.1 (hηr p hp h0ρ₀')))
     hin hout
   obtain ⟨T₀, hT₀⟩ := exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs hΦ hcont
-    ⟨hk, hm, hmL, hL, hΦs, hΦ₁⟩ hρ₀ hρ₀δ S' ρ₀' hKu hKs ℓ ℓ' C hρ hθ
+    hΦe hρ₀ hρ₀δ S' ρ₀' hKu hKs ℓ ℓ' C hρ hθ
   refine ⟨T₀, fun p hp s hs t ht x hx y hy ↦ ?_⟩
   exact hT₀ (γ p) (hγ p hp) (hγr p hp) (η p) (hη p hp) (hC p hp).1 (hC p hp).2 s hs t ht x hx y hy
 
