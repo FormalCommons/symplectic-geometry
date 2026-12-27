@@ -9,11 +9,11 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryDa
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
 import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.Joint
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPointsEq
-import SymplecticGeometry.Geometry.Manifold.TangentCone.LowerBound
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.TangentBreak
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.TangentFirst
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.TangentConeLast
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPointsEq
+import SymplecticGeometry.Geometry.Manifold.TangentCone.LowerBound
 
 /-!
 # The gluing through several boxes: the records on the levels and the level coordinates
