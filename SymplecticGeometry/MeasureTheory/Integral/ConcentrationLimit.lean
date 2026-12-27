@@ -81,7 +81,6 @@ variable {X ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MetricSpac
   [MeasurableSpace X] [OpensMeasurableSpace X]
   {μ : Measure X} [IsFiniteMeasureOnCompacts μ] [NullSingletonClass μ] {l : Filter ι}
 
-open scoped Classical in
 /-- **Integrals that converge off finitely many points of concentration.** Let `μ` be a measure
 that is finite on compact sets and gives every point measure zero. Let `U` be an open set
 with compact closure, `Z` a finite set such that every point of `Z` in the closure of `U` lies in
@@ -91,7 +90,7 @@ in that for every small `ε > 0` the integrals of `f k` over `ball z ε` converg
 integral of `F` over `ball z ε \ {z}`, then the integrals of `f k` over `U` converge to the
 integral of `F` over `U` plus the sum of the masses of the points of `Z` in `U`. -/
 theorem tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset {U : Set X}
-    {Z : Finset X} {f : ι → X → E} {F m : X → E} (hU : IsOpen U)
+    [DecidablePred (· ∈ U)] {Z : Finset X} {f : ι → X → E} {F m : X → E} (hU : IsOpen U)
     (hUc : IsCompact (closure U)) (hZU : ∀ z ∈ Z, z ∈ closure U → z ∈ U)
     (hf : ∀ᶠ k in l, IntegrableOn (f k) U μ) (hF : IntegrableOn F U μ)
     (hlim : TendstoLocallyUniformlyOn f F l (closure U \ ↑Z))
@@ -262,13 +261,13 @@ theorem tendsto_setIntegral_Icc_prod_Icc_of_periodic {f : ι → ℝ × ℝ → 
     ((isCompact_Icc.prod isCompact_Icc).of_isClosed_subset isClosed_closure hclU)
     (fun z hz _ ↦ by obtain ⟨w, hw, rfl⟩ := Finset.mem_image.1 hz; exact hτU w hw)
     (hf.mono fun k hk ↦ (hwin (hfper k)).1 hk) ((hwin hgper).1 hg) hlim' hm'
-  have hfil [DecidablePred (· ∈ U)] : (Z.image τ).filter (· ∈ U) = Z.image τ :=
+  have hfil : (Z.image τ).filter (· ∈ U) = Z.image τ :=
     Finset.filter_true_of_mem fun z hz ↦ by
       obtain ⟨w, hw, rfl⟩ := Finset.mem_image.1 hz
       exact hτU w hw
   have hsum : ∑ z ∈ Z, (m ∘ invFunOn τ Z) (τ z) = ∑ z ∈ Z, m z :=
     Finset.sum_congr rfl fun z hz ↦ by rw [comp_apply, hinv z hz]
-  rw [@hfil fun _ ↦ Classical.propDecidable _, Finset.sum_image fun x hx y hy h ↦ hτinj hx hy h,
+  rw [hfil, Finset.sum_image fun x hx y hy h ↦ hτinj hx hy h,
     hsum, (hwin hgper).2.1] at key
   refine key.congr' (Eventually.of_forall fun k ↦ ?_)
   exact (hwin (hfper k)).2.1.trans (hwin (hfper k)).2.2.symm
