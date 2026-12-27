@@ -116,6 +116,12 @@ theorem norm_fst_apply_le (hΦ : IsBoxFlow Φ r) :
 theorem mono {r' : ℝ} (hΦ : IsBoxFlow Φ r) (hr : r' ≤ r) : IsBoxFlow Φ r' :=
   ⟨hΦ.toIsBoxLocalFlow.mono hr, hΦ.exists_flowBoxEstimates.imp fun _ h ↦ h.mono hr⟩
 
+/-- A flow on the box depends only on the values of its time maps on the box. -/
+theorem congr {Ψ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} (hΦ : IsBoxFlow Φ r)
+    (h : ∀ t, EqOn (Φ t) (Ψ t) (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)) :
+    IsBoxFlow Ψ r :=
+  ⟨hΦ.toIsBoxLocalFlow.congr h, hΦ.exists_flowBoxEstimates.imp fun _ hS ↦ hS.congr h⟩
+
 /-- **Backward from the unstable axis, an orbit stays in the box.** Let `Φ` be a flow on the box
 of radius `r` (`SymplecticGeometry.IsBoxFlow`). For a point `q` of the box on the unstable axis
 `x = 0`, its boundary included, and every `t ≥ 0`, the point `Φ (-t) q` lies in the box, on the
