@@ -134,10 +134,7 @@ theorem orientationEquiv_simplicialTriangulation_cellIso_apply (n : simplicial.{
     (s : (simplex.{u} n.down).Idx) (h : (simplicialTriangulation.cellIso n).idxIso s = s)
     (z : (simplex.{u} n.down).orientation s) :
     Iso.orientationEquiv (simplicialTriangulation.cellIso n) h z = z :=
-  (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (simplicialTriangulation_cellIso n) h
-    -- `OrderIso.refl_apply` does not match the coercion that `id_idxIso` leaves.
-    (by rw [id_idxIso]; rfl)) z).trans
-    (LinearEquiv.congr_fun (Iso.orientationEquiv_id s _) z)
+  LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (simplicialTriangulation_cellIso n) h) z
 
 namespace Generator
 
@@ -177,19 +174,6 @@ end Generator
 
 open Generator
 
-/-- `SymplecticGeometry.MFSet.faceCoeff_apply` for the cylinder MF-set at the index `cyl ⟨k⟩`, with
-its cell written as the cylinder `(PLCell.simplex k).cylinder`, in which the incidences and
-transports of orientations of the cylinder are stated. -/
-theorem triangulationCylinder_simplicialTriangulation_faceCoeff_cyl_apply (k : ℕ)
-    (s : (simplex.{u} k).CylinderIdx)
-    (hs : (simplex.{u} k).cylinder.dim ⊤ = (simplex.{u} k).cylinder.dim s + 1) (hsl : s < ⊤)
-    (z : (simplex.{u} k).cylinder.orientation ⊤) :
-    (stdCyl).faceCoeff (cyl ⟨k⟩) s hs z =
-      Iso.orientationEquiv ((stdCyl).faceIso (cyl ⟨k⟩) s) (Iso.idxIso _).map_top
-        (((simplex.{u} k).cylinder.faceOrientationEquiv s ⊤).symm
-          ((simplex.{u} k).cylinder.incidence hsl hs z)) :=
-  faceCoeff_apply (Y := stdCyl) (cyl ⟨k⟩) s hs hsl z
-
 /-- The coefficient of the face of the cylinder `cyl ⟨k⟩` at the end `1`, the stratum `σ × {1}` for
 the set `σ` of all vertices of the standard simplex, on the orientation `z × [0, 1]` of the
 cylinder given by `PLCell.orientationCylinderInterval ⊤`, is `(-1) ^ k` times the transport of
@@ -205,7 +189,7 @@ theorem faceCoeff_cyl_atOne_univ (k : ℕ)
   have hsl : (atOne ⟨_, hV⟩ : (simplex.{u} k).CylinderIdx) < interval ⊤ :=
     atOne_lt_interval_iff.mpr (PreAbstractSimplicialComplex.self_mem_simplex.mpr
       (Finset.univ_nonempty (α := ULift.{u} (Fin (k + 1)))))
-  refine (triangulationCylinder_simplicialTriangulation_faceCoeff_cyl_apply k _ hs hsl _).trans ?_
+  refine (faceCoeff_apply (Y := stdCyl) (cyl ⟨k⟩) _ hs hsl _).trans ?_
   -- `stdSimplexIsoSimplex` is unfolded to `stdSimplexCongr`, whose orientation map is known
   -- (`Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`, used below).
   refine (LinearEquiv.congr_fun (Iso.orientationEquiv_congr
