@@ -17,20 +17,23 @@ Let `f : ℝ × ℝ → M` be a cylinder in a manifold whose loops `t ↦ f (s, 
 that it traces, which runs through the loop of `f` at the height `s = log (r / (1 - r))` at the
 time `r ∈ (0, 1)`, and is closed up by `γ₀` and `γ₁` at `r = 0` and `r = 1`.
 
-A frame `φ z : G →L T_(f z) M` along the cylinder, from a finite-dimensional space `G`, whose
-vectors converge in the tangent bundle to those of frames `ψ₀ t` and `ψ₁ t` along the two loops,
-is reparametrized and closed up in the same way (`SymplecticGeometry.asymptoticLoopFrame`). The
-result is a frame along the free homotopy that is continuous as a map into the tangent bundle
-(`SymplecticGeometry.continuous_asymptoticLoopFrame`).
+The map `SymplecticGeometry.asymptoticLoopMap φ ψ₀ ψ₁` of the square does the same for any maps
+`φ : ℝ × ℝ → Y` and `ψ₀ ψ₁ : I → Y`. Applied to a frame `φ z : G →L T_(f z) M` along the
+cylinder, from a finite-dimensional space `G`, whose vectors converge in the tangent bundle to
+those of frames `ψ₀ t` and `ψ₁ t` along the two loops, it gives a frame along the free homotopy
+that is continuous as a map into the tangent bundle
+(`SymplecticGeometry.continuous_asymptoticLoopHomotopy_asymptoticLoopMap`).
 
 The proof applies Tau Ceti's `TauCeti.continuous_asymptoticLoopHomotopy_family` to the cylinders
 `z ↦ (f z, φ z v)` of the tangent bundle, one for each vector `v ∈ G`. Its hypothesis that the
 loops converge locally uniformly in `v` comes from the convergence on each vector, since the
 frames are linear and `G` is finite-dimensional (`Bundle.tendsto_prod_mk_apply_of_forall_tendsto`).
+The frames `ψ₀` and `ψ₁` close up at `t = 1` because they are limits of the periodic frame `φ`
+(`Bundle.eq_of_tendsto_mk_nhds_mk`).
 
-The map `SymplecticGeometry.asymptoticLoopFrame` is built like the private map of the square
-underlying `TauCeti.asymptoticLoopHomotopy`, but from frames that are not paths of linear maps:
-they are continuous only as maps into the tangent bundle.
+The map `SymplecticGeometry.asymptoticLoopMap` is built like the private map of the square
+underlying `TauCeti.asymptoticLoopHomotopy`, but from maps `ψ₀`, `ψ₁` that are not paths: the
+frames are continuous only as maps into the tangent bundle.
 -/
 
 public section
@@ -39,41 +42,42 @@ open Bundle Filter Set Topology
 
 namespace SymplecticGeometry
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {G : Type*} [NormedAddCommGroup G]
-  [NormedSpace ℝ G]
+section Map
 
-/-- The frame along the free homotopy of loops traced by a cylinder with asymptotic loops: at the
-point `(r, t)` of the square, the frame `ψ₀ t` of the loop at `-∞` if `r = 0`, the frame `ψ₁ t` of
-the loop at `+∞` if `r = 1`, and the frame `φ (log (r / (1 - r)), t)` of the cylinder in
-between. -/
-noncomputable def asymptoticLoopFrame (φ : ℝ × ℝ → G →L[ℝ] E)
-    (ψ₀ ψ₁ : unitInterval → G →L[ℝ] E) (q : unitInterval × unitInterval) : G →L[ℝ] E :=
+variable {Y : Type*}
+
+/-- The map of the square that is `ψ₀ t` at the point `(0, t)`, `ψ₁ t` at `(1, t)`, and
+`φ (log (r / (1 - r)), t)` at `(r, t)` for `0 < r < 1`. -/
+noncomputable def asymptoticLoopMap (φ : ℝ × ℝ → Y) (ψ₀ ψ₁ : unitInterval → Y)
+    (q : unitInterval × unitInterval) : Y :=
   if (q.1 : ℝ) = 0 then ψ₀ q.2 else if (q.1 : ℝ) = 1 then ψ₁ q.2
     else φ (Real.log (q.1 / (1 - q.1)), q.2)
 
-theorem asymptoticLoopFrame_def (φ : ℝ × ℝ → G →L[ℝ] E) (ψ₀ ψ₁ : unitInterval → G →L[ℝ] E)
+theorem asymptoticLoopMap_def (φ : ℝ × ℝ → Y) (ψ₀ ψ₁ : unitInterval → Y)
     (q : unitInterval × unitInterval) :
-    asymptoticLoopFrame φ ψ₀ ψ₁ q = if (q.1 : ℝ) = 0 then ψ₀ q.2 else if (q.1 : ℝ) = 1 then ψ₁ q.2
+    asymptoticLoopMap φ ψ₀ ψ₁ q = if (q.1 : ℝ) = 0 then ψ₀ q.2 else if (q.1 : ℝ) = 1 then ψ₁ q.2
       else φ (Real.log (q.1 / (1 - q.1)), q.2) :=
   (rfl)
 
-variable {φ : ℝ × ℝ → G →L[ℝ] E} {ψ₀ ψ₁ : unitInterval → G →L[ℝ] E}
+variable {φ : ℝ × ℝ → Y} {ψ₀ ψ₁ : unitInterval → Y}
 
 @[simp]
-theorem asymptoticLoopFrame_zero (t : unitInterval) :
-    asymptoticLoopFrame φ ψ₀ ψ₁ (0, t) = ψ₀ t := by
-  simp [asymptoticLoopFrame_def]
+theorem asymptoticLoopMap_zero (t : unitInterval) : asymptoticLoopMap φ ψ₀ ψ₁ (0, t) = ψ₀ t := by
+  simp [asymptoticLoopMap_def]
 
 @[simp]
-theorem asymptoticLoopFrame_one (t : unitInterval) :
-    asymptoticLoopFrame φ ψ₀ ψ₁ (1, t) = ψ₁ t := by
-  simp [asymptoticLoopFrame_def]
+theorem asymptoticLoopMap_one (t : unitInterval) : asymptoticLoopMap φ ψ₀ ψ₁ (1, t) = ψ₁ t := by
+  simp [asymptoticLoopMap_def]
 
-theorem asymptoticLoopFrame_of_mem_Ioo {r : unitInterval} (hr : (r : ℝ) ∈ Ioo 0 1)
+theorem asymptoticLoopMap_of_mem_Ioo {r : unitInterval} (hr : (r : ℝ) ∈ Ioo 0 1)
     (t : unitInterval) :
-    asymptoticLoopFrame φ ψ₀ ψ₁ (r, t) = φ (Real.log (r / (1 - r)), t) := by
-  simp [asymptoticLoopFrame_def, hr.1.ne', hr.2.ne]
+    asymptoticLoopMap φ ψ₀ ψ₁ (r, t) = φ (Real.log (r / (1 - r)), t) := by
+  simp [asymptoticLoopMap_def, hr.1.ne', hr.2.ne]
 
+end Map
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {G : Type*} [NormedAddCommGroup G]
+  [NormedSpace ℝ G] {φ : ℝ × ℝ → G →L[ℝ] E} {ψ₀ ψ₁ : unitInterval → G →L[ℝ] E}
 variable {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
 
@@ -95,6 +99,28 @@ private theorem framePath_apply {x : M} (γ : Path x x) (ψ : unitInterval → G
     framePath γ ψ hψ hloop v t = ⟨γ t, ψ t v⟩ :=
   (rfl)
 
+
+/-- A frame `ψ` along a loop `γ` that is a limit, along `l` in the height, of a frame `φ` along a
+periodic cylinder `f`, periodic too, closes up: `ψ 0 = ψ 1`. -/
+private theorem eq_zero_one_of_tendsto {f : ℝ × ℝ → M} {x : M} {γ : Path x x}
+    {ψ : unitInterval → G →L[ℝ] E} {l : Filter ℝ} [l.NeBot] (hloop : ∀ s, f (s, 0) = f (s, 1))
+    (hφloop : ∀ s, φ (s, 0) = φ (s, 1))
+    (h : ∀ v (t : unitInterval), Tendsto (fun z ↦ (⟨f z, φ z v⟩ : TangentBundle I M))
+      (l ×ˢ 𝓝 (t : ℝ)) (𝓝 ⟨γ t, ψ t v⟩)) :
+    ψ 0 = ψ 1 := by
+  ext v
+  -- Restrict the convergence at `t = 0` and at `t = 1` to the lines `s ↦ (s, 0)` and `(s, 1)`.
+  have h₀ := (h v 0).comp (tendsto_id.prodMk (tendsto_const_nhds (x := ((0 : unitInterval) : ℝ))))
+  have h₁ := (h v 1).comp (tendsto_id.prodMk (tendsto_const_nhds (x := ((1 : unitInterval) : ℝ))))
+  simp only [Function.comp_def, id, Set.Icc.coe_zero, Set.Icc.coe_one, ← hφloop] at h₀ h₁
+  -- Tangent vectors are elements of `E`, so `congrArg` moves a vector to an equal base point.
+  rw [show (fun s ↦ (⟨f (s, 1), φ (s, 0) v⟩ : TangentBundle I M)) = fun s ↦ ⟨f (s, 0), φ (s, 0) v⟩
+    from funext fun s ↦ congrArg (fun a : M ↦ (⟨a, φ (s, 0) v⟩ : TangentBundle I M))
+      (hloop s).symm] at h₁
+  rw [congrArg (fun a : M ↦ (⟨a, ψ 0 v⟩ : TangentBundle I M)) γ.source] at h₀
+  rw [congrArg (fun a : M ↦ (⟨a, ψ 1 v⟩ : TangentBundle I M)) γ.target] at h₁
+  exact eq_of_tendsto_mk_nhds_mk (F := E) h₀ h₁
+
 variable [FiniteDimensional ℝ G]
 
 /-- **A frame along a cylinder with asymptotic frames is continuous along the closed-up free
@@ -102,27 +128,28 @@ homotopy.** Let `f : ℝ × ℝ → M` be a continuous cylinder with loops `t �
 converging to loops `γ₀` and `γ₁` as `s → ∓∞`, and let `φ z : G →L T_(f z) M` be a frame along
 it, from a finite-dimensional space `G`, continuous into the tangent bundle and periodic in `t`.
 Let `ψ₀ t : G →L T_(γ₀ t) M` and `ψ₁ t : G →L T_(γ₁ t) M` be frames along the two loops,
-continuous into the tangent bundle and closing up at `t = 1`, such that for each vector `v`,
-`(f, φ · v)` tends to `(γ₀ t, ψ₀ t v)` as `s → -∞` and to `(γ₁ t, ψ₁ t v)` as `s → +∞`, jointly
-with the angular coordinate tending to `t`. Then the frame `SymplecticGeometry.asymptoticLoopFrame`
-along the free homotopy `TauCeti.asymptoticLoopHomotopy` traced by `f` is continuous as a map
-into the tangent bundle. -/
-theorem continuous_asymptoticLoopFrame {f : ℝ × ℝ → M} {x y : M} {γ₀ : Path x x}
-    {γ₁ : Path y y} (hf : Continuous f) (hloop : ∀ s, f (s, 0) = f (s, 1))
+continuous into the tangent bundle, such that for each vector `v`, `(f, φ · v)` tends to
+`(γ₀ t, ψ₀ t v)` as `s → -∞` and to `(γ₁ t, ψ₁ t v)` as `s → +∞`, jointly with the angular
+coordinate tending to `t`. Then the frame `SymplecticGeometry.asymptoticLoopMap φ ψ₀ ψ₁` along the
+free homotopy `TauCeti.asymptoticLoopHomotopy` traced by `f` is continuous as a map into the
+tangent bundle. -/
+theorem continuous_asymptoticLoopHomotopy_asymptoticLoopMap {f : ℝ × ℝ → M} {x y : M}
+    {γ₀ : Path x x} {γ₁ : Path y y} (hf : Continuous f) (hloop : ∀ s, f (s, 0) = f (s, 1))
     (h₀ : ∀ t : unitInterval, Tendsto f (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (γ₀ t)))
     (h₁ : ∀ t : unitInterval, Tendsto f (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (γ₁ t)))
     (hφ : Continuous fun p : (ℝ × ℝ) × G ↦ (⟨f p.1, φ p.1 p.2⟩ : TangentBundle I M))
     (hφloop : ∀ s, φ (s, 0) = φ (s, 1))
     (hψ₀ : Continuous fun p : unitInterval × G ↦ (⟨γ₀ p.1, ψ₀ p.1 p.2⟩ : TangentBundle I M))
     (hψ₁ : Continuous fun p : unitInterval × G ↦ (⟨γ₁ p.1, ψ₁ p.1 p.2⟩ : TangentBundle I M))
-    (hψ₀loop : ψ₀ 0 = ψ₀ 1) (hψ₁loop : ψ₁ 0 = ψ₁ 1)
     (hφ₀ : ∀ v (t : unitInterval), Tendsto (fun z ↦ (⟨f z, φ z v⟩ : TangentBundle I M))
       (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 ⟨γ₀ t, ψ₀ t v⟩))
     (hφ₁ : ∀ v (t : unitInterval), Tendsto (fun z ↦ (⟨f z, φ z v⟩ : TangentBundle I M))
       (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 ⟨γ₁ t, ψ₁ t v⟩)) :
     Continuous fun p : (unitInterval × unitInterval) × G ↦
-      (⟨TauCeti.asymptoticLoopHomotopy hf hloop h₀ h₁ p.1, asymptoticLoopFrame φ ψ₀ ψ₁ p.1 p.2⟩ :
+      (⟨TauCeti.asymptoticLoopHomotopy hf hloop h₀ h₁ p.1, asymptoticLoopMap φ ψ₀ ψ₁ p.1 p.2⟩ :
         TangentBundle I M) := by
+  have hψ₀loop : ψ₀ 0 = ψ₀ 1 := eq_zero_one_of_tendsto hloop hφloop hφ₀
+  have hψ₁loop : ψ₁ 0 = ψ₁ 1 := eq_zero_one_of_tendsto hloop hφloop hφ₁
   -- The cylinders `z ↦ (f z, φ z v)` of the tangent bundle, one for each `v`.
   -- Tangent vectors are elements of `E`, so `congrArg` moves a vector to an equal base point.
   set w : G → ℝ × ℝ → TangentBundle I M := fun v z ↦ ⟨f z, φ z v⟩ with hw_def
@@ -147,19 +174,19 @@ theorem continuous_asymptoticLoopFrame {f : ℝ × ℝ → M} {x y : M} {γ₀ :
   by_cases hr₀ : (r : ℝ) = 0
   · obtain rfl : r = 0 := Subtype.ext hr₀
     rw [ContinuousMap.HomotopyWith.apply_zero, Path.coe_toContinuousMap, framePath_apply,
-      asymptoticLoopFrame_zero]
+      asymptoticLoopMap_zero]
     exact congrArg (fun a : M ↦ (⟨a, ψ₀ t v⟩ : TangentBundle I M))
       (ContinuousMap.HomotopyWith.apply_zero _ t).symm
   by_cases hr₁ : (r : ℝ) = 1
   · obtain rfl : r = 1 := Subtype.ext hr₁
     rw [ContinuousMap.HomotopyWith.apply_one, Path.coe_toContinuousMap, framePath_apply,
-      asymptoticLoopFrame_one]
+      asymptoticLoopMap_one]
     exact congrArg (fun a : M ↦ (⟨a, ψ₁ t v⟩ : TangentBundle I M))
       (ContinuousMap.HomotopyWith.apply_one _ t).symm
   have hr : (r : ℝ) ∈ Ioo 0 1 :=
     ⟨lt_of_le_of_ne r.property.1 (Ne.symm hr₀), lt_of_le_of_ne r.property.2 hr₁⟩
   rw [TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo _ _ _ _ hr,
-    TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo _ _ _ _ hr, asymptoticLoopFrame_of_mem_Ioo hr]
+    TauCeti.asymptoticLoopHomotopy_apply_of_mem_Ioo _ _ _ _ hr, asymptoticLoopMap_of_mem_Ioo hr]
 
 end SymplecticGeometry
 

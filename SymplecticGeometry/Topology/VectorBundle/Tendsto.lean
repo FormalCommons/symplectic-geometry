@@ -30,6 +30,8 @@ for the application of linear maps, the bundle of linear maps is read through Ma
 * `Filter.Tendsto.add_totalSpace`, `Filter.Tendsto.sub_totalSpace`: limits of fibrewise sums and
   differences.
 * `Filter.Tendsto.clm_bundle_apply`: limits of fibrewise linear maps applied to vectors.
+* `Bundle.eq_of_tendsto_mk_nhds_mk`: limits of the same points of the total space over the same
+  base point are equal, without a Hausdorff base.
 * `Bundle.tendsto_prod_mk_apply_of_forall_tendsto`: fibrewise linear maps from a
   finite-dimensional space that converge on each vector converge jointly in the vector. Read in
   the trivialization at the limit point, convergence on each vector is convergence in operator
@@ -152,6 +154,23 @@ variable {𝕜 B F G : Type*} [NontriviallyNormedField 𝕜] [TopologicalSpace B
   [∀ x, TopologicalSpace (E x)] [TopologicalSpace (TotalSpace F E)] [FiberBundle F E]
   [VectorBundle 𝕜 F E] {α : Type*} {l : Filter α} {b : α → B} {A : ∀ a, G →L[𝕜] E (b a)}
   {b₀ : B} {A₀ : G →L[𝕜] E b₀}
+
+/-- **Limits in a fibre are unique.** If points `(b a, s a)` of the total space of a fibre bundle
+tend along a nontrivial filter both to `(b₀, y₁)` and to `(b₀, y₂)`, over the same base point,
+then `y₁ = y₂`. The total space need not be Hausdorff, since the base need not be. -/
+theorem eq_of_tendsto_mk_nhds_mk {s : ∀ a, E (b a)} {y₁ y₂ : E b₀} [l.NeBot]
+    (h₁ : Tendsto (fun a ↦ TotalSpace.mk' F (b a) (s a)) l (𝓝 (TotalSpace.mk' F b₀ y₁)))
+    (h₂ : Tendsto (fun a ↦ TotalSpace.mk' F (b a) (s a)) l (𝓝 (TotalSpace.mk' F b₀ y₂))) :
+    y₁ = y₂ := by
+  set e := trivializationAt F E b₀
+  have hb₀ : b₀ ∈ e.baseSet := mem_baseSet_trivializationAt F E b₀
+  -- Read in `e`, the two limits have the same fibre coordinate.
+  have key := tendsto_nhds_unique
+    ((continuous_snd.tendsto _).comp ((e.continuousAt (e.mem_source.2 hb₀)).tendsto.comp h₁))
+    ((continuous_snd.tendsto _).comp ((e.continuousAt (e.mem_source.2 hb₀)).tendsto.comp h₂))
+  rw [e.coe_coe] at key
+  rw [← e.symm_apply_apply_mk hb₀ y₁, ← e.symm_apply_apply_mk hb₀ y₂]
+  exact congrArg (e.symm b₀) key
 
 /-- **Convergence of fibrewise linear maps on each vector is joint convergence.** Let
 `A a : G →L E (b a)` be linear maps from a finite-dimensional space into the fibres of a vector
