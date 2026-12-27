@@ -10,7 +10,6 @@ public import TauCeti.Topology.Compactification.OnePoint.Division
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
-import SymplecticGeometry.Combinatorics.Quiver.Path.Weight
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 /-!
@@ -29,14 +28,13 @@ are the numerator and the denominator of the cross ratio of the vectors of the m
 `TreeCurve.map_crossRatioDen`). The plumbing uses them for the plumbing matrices.
 
 For branch matrices `M p` and homogeneous coordinates `m p` of the marks that depend continuously
-on a parameter `p` in any topological space, the transition matrices and the vectors of the marks
-depend continuously on `p` (`TreeCurve.continuous_transitionMatrix`,
-`TreeCurve.continuous_markVector_of_continuous`). Where the vectors of the marks of `q 0`, `q 1`,
-`q 2` on `w` are pairwise independent and that of `q 3` is nonzero, the quotient `projDiv` of the
-numerator by the denominator is the cross ratio of the points `OnePoint.ofHomogeneous` of the four
-vectors (`TreeCurve.projDiv_crossRatioNum_crossRatioDen`, from `OnePoint.crossRatio_eq_det`), so
-it is continuous in `p` near a parameter where these conditions hold
-(`TreeCurve.continuousAt_projDiv_crossRatioNum`,
+on a parameter `p` in any topological space, the vectors of the marks depend continuously on `p`
+(`TreeCurve.continuous_markVector`, in `Smooth/Plumbing/Matrix.lean`). Where the vectors of the
+marks of `q 0`, `q 1`, `q 2` on `w` are pairwise independent and that of `q 3` is nonzero, the
+quotient `projDiv` of the numerator by the denominator is the cross ratio of the points
+`OnePoint.ofHomogeneous` of the four vectors (`TreeCurve.projDiv_crossRatioNum_crossRatioDen`,
+from `OnePoint.crossRatio_eq_det`), so it is continuous in `p` near a parameter where these
+conditions hold (`TreeCurve.continuousAt_projDiv_crossRatioNum`,
 `TreeCurve.eventually_continuousAt_projDiv_crossRatioNum`). Where moreover the matrices of a
 branch and of its reverse multiply to a nonzero scalar at their node, the vectors of the marks on
 one component are related to those on any other by an invertible matrix, so the cross ratios are
@@ -53,10 +51,10 @@ quotient of `TreeCurve.plumbNum C q = [v₂, v₁] [v₀, v₃]` by `TreeCurve.p
 [v₀, v₁] [v₂, v₃]` at `(s, t)`, taken in `OnePoint ℂ` by Tau Ceti's `OnePoint.projDiv`: the quotient
 of `TreeCurve.crossRatioNum` by `TreeCurve.crossRatioDen` for the plumbing matrices
 (`TreeCurve.plumbCrossRatios_eq_projDiv`). The plumbing matrices depend continuously on the
-parameters (`TreeCurve.continuous_plumbingMatrix`), and near `(0, 0)` the first three vectors span
-distinct lines, so the results above apply, and no power of the `t f` has to be divided out. At
-`(0, 0)` it is `C.crossRatios` (`TreeCurve.plumbCrossRatios_zero`), so where the cross ratio of
-the tree is finite the denominator does not vanish near `(0, 0)`
+parameters (`TreeCurve.continuous_plumbingMatrix_stratumCoord_add`), and near `(0, 0)` the first
+three vectors span distinct lines, so the results above apply, and no power of the `t f` has to
+be divided out. At `(0, 0)` it is `C.crossRatios` (`TreeCurve.plumbCrossRatios_zero`), so
+where the cross ratio of the tree is finite the denominator does not vanish near `(0, 0)`
 (`TreeCurve.eventually_eval_plumbDen_ne_zero`). The cross ratios of the plumbing are continuous
 near `(0, 0)`
 (`TreeCurve.eventually_continuousAt_plumbCrossRatios`), and, since the parameters where no `t f`
@@ -281,7 +279,7 @@ branch and of its reverse multiply to a nonzero scalar at their node, the vector
 are nonzero, those of `q 0`, `q 1`, `q 2` on `w q` are pairwise independent, and the vectors of
 two distinct marks on the component of the first are independent, then the quotients `projDiv`
 of `TreeCurve.crossRatioNum C M m (w q) q` by `TreeCurve.crossRatioDen C M m (w q) q` are the
-cross ratios of an injective map `L ↪ OnePoint K`. -/
+cross ratios of an injective map `L ↪ OnePoint ℂ`. -/
 theorem projDiv_crossRatioNum_mem_range {c : C.Flag → ℂ} (hc : ∀ f, c f ≠ 0)
     (hM : ∀ e, M e * M ((serreGraph C.data).rev e) = c e.1 • 1) (w : (Fin 4 ↪ L) → C.V)
     (hv : ∀ v i, C.markVector M m v i ≠ 0)
@@ -322,50 +320,6 @@ theorem projDiv_crossRatioNum_mem_range {c : C.Flag → ℂ} (hc : ∀ f, c f �
 
 end Range
 
-variable {R : Type*} [CommRing R] [TopologicalSpace R] [IsTopologicalRing R] {P : Type*}
-  [TopologicalSpace P] {M : P → (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R}
-  {m : P → L → Fin 2 → R}
-
-/-- **Transition matrices depend continuously on continuous branch matrices.** -/
-theorem continuous_transitionMatrix (hM : Continuous M) (v w : C.V) :
-    Continuous fun p ↦ C.transitionMatrix (M p) v w := by
-  simp only [transitionMatrix_def]
-  exact Quiver.Path.continuous_weight
-    (fun {a b : (serreGraph C.data).V} (e : a ⟶ b) ↦ (continuous_apply e.val).comp hM) _
-
-/-- **The vectors of the marks depend continuously on continuous branch matrices and homogeneous
-coordinates of the marks.** -/
-theorem continuous_markVector_of_continuous (hM : Continuous M) (hm : Continuous m) (v : C.V)
-    (i : L) : Continuous fun p ↦ C.markVector (M p) (m p) v i := by
-  simp only [markVector_def]
-  exact (C.continuous_transitionMatrix hM v _).matrix_mulVec ((continuous_apply i).comp hm)
-
-/-- The determinant of the vectors of two marks depends continuously on continuous branch
-matrices and homogeneous coordinates of the marks. -/
-theorem continuous_det_markVector (hM : Continuous M) (hm : Continuous m) (v : C.V) (i j : L) :
-    Continuous fun p ↦ (of ![C.markVector (M p) (m p) v i, C.markVector (M p) (m p) v j]).det := by
-  have h (k : L) (a : Fin 2) : Continuous fun p ↦ C.markVector (M p) (m p) v k a :=
-    (continuous_apply a).comp (C.continuous_markVector_of_continuous hM hm v k)
-  simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one, cons_val_fin_one]
-  exact ((h i 0).mul (h j 1)).sub ((h i 1).mul (h j 0))
-
-/-- Where the determinant of the vectors of two marks is nonzero at `p₀`, it is nonzero near
-`p₀`, for continuous branch matrices and homogeneous coordinates of the marks. -/
-theorem eventually_det_markVector_ne_zero [T1Space R] (hM : Continuous M) (hm : Continuous m)
-    {v : C.V} {i j : L} {p₀ : P}
-    (h : (of ![C.markVector (M p₀) (m p₀) v i, C.markVector (M p₀) (m p₀) v j]).det ≠ 0) :
-    ∀ᶠ p in 𝓝 p₀,
-      (of ![C.markVector (M p) (m p) v i, C.markVector (M p) (m p) v j]).det ≠ 0 :=
-  (C.continuous_det_markVector hM hm v i j).continuousAt.eventually_ne h
-
-/-- Where the vector of a mark is nonzero at `p₀`, it is nonzero near `p₀`, for continuous
-branch matrices and homogeneous coordinates of the marks. -/
-theorem eventually_markVector_ne_zero_of_continuous [T1Space R] (hM : Continuous M)
-    (hm : Continuous m) {v : C.V} {i : L} {p₀ : P}
-    (h : C.markVector (M p₀) (m p₀) v i ≠ 0) :
-    ∀ᶠ p in 𝓝 p₀, C.markVector (M p) (m p) v i ≠ 0 :=
-  (C.continuous_markVector_of_continuous hM hm v i).continuousAt.eventually_ne h
-
 end Family
 
 /-! ### Continuity and moduli-set membership of the cross ratios for continuous families -/
@@ -401,7 +355,7 @@ theorem continuousAt_projDiv_crossRatioNum (hM : Continuous M) (hm : Continuous 
           (ofHomogeneous (C.markVector (M p) (m p) w (q 1)))
           (ofHomogeneous (C.markVector (M p) (m p) w (q 2)))
           (ofHomogeneous (C.markVector (M p) (m p) w (q 3))) := by
-    filter_upwards [C.eventually_markVector_ne_zero_of_continuous hM hm h3,
+    filter_upwards [C.eventually_markVector_ne_zero hM hm h3,
       C.eventually_det_markVector_ne_zero hM hm h01, C.eventually_det_markVector_ne_zero hM hm h02,
       C.eventually_det_markVector_ne_zero hM hm h12] with p h3' h01' h02' h12'
     exact C.projDiv_crossRatioNum_crossRatioDen h3' h01' h02' h12'
@@ -411,7 +365,7 @@ theorem continuousAt_projDiv_crossRatioNum (hM : Continuous M) (hm : Continuous 
       ContinuousAt (fun p ↦ ofHomogeneous (C.markVector (M p) (m p) w (q k))) p₀ :=
     ContinuousAt.comp (f := fun p ↦ C.markVector (M p) (m p) w (q k))
       (continuousAt_ofHomogeneous (hv k))
-      (C.continuous_markVector_of_continuous hM hm w (q k)).continuousAt
+      (C.continuous_markVector hM hm w (q k)).continuousAt
   have hne {k l : Fin 4}
       (h : (of ![C.markVector (M p₀) (m p₀) w (q k), C.markVector (M p₀) (m p₀) w (q l)]).det ≠ 0) :
       ofHomogeneous (C.markVector (M p₀) (m p₀) w (q k)) ≠
@@ -437,7 +391,7 @@ theorem eventually_continuousAt_projDiv_crossRatioNum [Finite L] (hM : Continuou
       ↑(C.crossRatioDen (M p') (m p') (w q) q) : OnePoint ℂ)) p := by
   have : Finite (Fin 4 ↪ L) := .of_injective _ DFunLike.coe_injective
   filter_upwards [
-    eventually_all.2 fun q ↦ C.eventually_markVector_ne_zero_of_continuous hM hm (h3 q),
+    eventually_all.2 fun q ↦ C.eventually_markVector_ne_zero hM hm (h3 q),
     eventually_all.2 fun q ↦ C.eventually_det_markVector_ne_zero hM hm (hq q).1,
     eventually_all.2 fun q ↦ C.eventually_det_markVector_ne_zero hM hm (hq q).2.1,
     eventually_all.2 fun q ↦ C.eventually_det_markVector_ne_zero hM hm (hq q).2.2]
@@ -480,7 +434,7 @@ theorem eventually_projDiv_crossRatioNum_mem_moduliSet [Fintype L] (hL : 3 ≤ F
       ∀ i j, i ≠ j → (of ![C.markVector (M p) (m p) (C.marking.point i).1 i,
         C.markVector (M p) (m p) (C.marking.point i).1 j]).det ≠ 0 := by
     refine (eventually_all.2 fun v ↦ eventually_all.2 fun i ↦
-      C.eventually_markVector_ne_zero_of_continuous hM hm (hv v i)).and
+      C.eventually_markVector_ne_zero hM hm (hv v i)).and
       ((eventually_all.2 fun q ↦ ?_).and
         (eventually_all.2 fun i ↦ eventually_all.2 fun j ↦ ?_))
     · exact (C.eventually_det_markVector_ne_zero hM hm (hq q).1).and
@@ -698,24 +652,6 @@ theorem plumbCrossRatios_eq_projDiv (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Fl
   rw [plumbCrossRatios_def, eval_plumbNum, eval_plumbDen]
 
 omit [Fintype L] in
-/-- **The plumbing matrices depend continuously on the positions and the gluing parameters.** -/
-theorem continuous_plumbingMatrix {R : Type*} [CommRing R] [TopologicalSpace R]
-    [IsTopologicalRing R] :
-    Continuous fun xt : (C.Flag × Bool ⊕ L → R) × (C.Flag → R) ↦ C.plumbingMatrix xt.1 xt.2 := by
-  refine continuous_pi fun e ↦ ?_
-  simp only [plumbingMatrix_def]
-  fun_prop
-
-omit [Fintype L] in
-/-- The plumbing matrices at the positions `stratumCoord C p + s p` depend continuously on the
-parameters `(s, t)`. -/
-theorem continuous_plumbingMatrix_stratumCoord_add [Finite L] :
-    Continuous fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦
-      C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2 :=
-  C.continuous_plumbingMatrix.comp (f := fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦
-    ((fun p ↦ C.stratumCoord p + st.1 p), st.2)) (by fun_prop)
-
-omit [Fintype L] in
 /-- Near `(0, 0)`, the vectors of the marks of `q 0`, `q 1`, `q 2` on `plumbComponent C q` are
 pairwise independent, as their projections onto it are distinct. -/
 theorem eventually_det_markVector_plumbComponent_ne_zero [Finite L] (q : Fin 4 ↪ L) :
@@ -756,7 +692,7 @@ theorem eventually_continuousAt_plumbCrossRatios :
     C.continuous_plumbingMatrix_stratumCoord_add
     (m := fun st j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (by fun_prop) C.plumbComponent
     (p₀ := 0)
-    (fun q ↦ (C.eventually_markVector_ne_zero _ (q 3)).self_of_nhds)
+    (fun q ↦ (C.eventually_markVector_plumbingMatrix_ne_zero _ (q 3)).self_of_nhds)
     (fun q ↦ (C.eventually_det_markVector_plumbComponent_ne_zero q).self_of_nhds)
   simpa only [← plumbCrossRatios_eq_projDiv] using h
 
@@ -785,7 +721,7 @@ theorem eventually_plumbCrossRatios_mem_moduliSet (hC : C.IsStable) :
     C.continuous_plumbingMatrix_stratumCoord_add
     (m := fun st j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (by fun_prop) C.plumbComponent
     (p₀ := 0)
-    (fun v i ↦ (C.eventually_markVector_ne_zero v i).self_of_nhds)
+    (fun v i ↦ (C.eventually_markVector_plumbingMatrix_ne_zero v i).self_of_nhds)
     (fun q ↦ by exact (C.eventually_det_markVector_plumbComponent_ne_zero q).self_of_nhds)
     (fun i j hij ↦ by
       simpa only [Prod.fst_zero, Prod.snd_zero, Pi.zero_apply, add_zero] using
@@ -897,7 +833,7 @@ theorem crossRatios_plumb (hC : C.IsStable) (q : Fin 4 ↪ L) :
       projDiv ↑(eval (Sum.elim 0 0) P) ↑(eval (Sum.elim 0 0) Q) = C.crossRatios q := by
   refine ⟨C.plumbNum q, C.plumbDen q, ?_, by
     rw [← plumbCrossRatios_def, plumbCrossRatios_zero]⟩
-  filter_upwards [C.eventually_coe_plumb hC, C.eventually_markVector_ne_zero _ (q 3),
+  filter_upwards [C.eventually_coe_plumb hC, C.eventually_markVector_plumbingMatrix_ne_zero _ (q 3),
     C.eventually_det_markVector_plumbComponent_ne_zero q] with st hcoe h3 h
   refine ⟨?_, by rw [hcoe, plumbCrossRatios_def]⟩
   rw [eval_plumbNum, eval_plumbDen]
