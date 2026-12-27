@@ -16,6 +16,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLi
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CylinderExp
+import SymplecticGeometry.Algebra.Group.Prod
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Topology.MapClusterPt
@@ -1013,10 +1014,7 @@ theorem mfderiv_componentDiffeomorph_cylinders_cylinderExp (e : x ⟶ y)
   have h1 := hφ.hasMFDerivAt.comp p (OnePoint.hasMFDerivAt_coe_cylinderExp_mk p)
   have hτ : HasMFDerivAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ) (fun q : ℝ × ℝ ↦ (q.1 + c, q.2)) p
       (ContinuousLinearMap.id ℝ (ℝ × ℝ)) := by
-    have h : (fun q : ℝ × ℝ ↦ (q.1 + c, q.2)) = fun q ↦ q + (c, 0) := by
-      funext q
-      exact Prod.ext rfl (add_zero _).symm
-    rw [h]
+    rw [funext (Prod.mk_fst_add_snd c)]
     exact ((hasFDerivAt_id p).add_const (c, 0)).hasMFDerivAt
   have h2 := (OnePoint.hasMFDerivAt_coe_cylinderExp_mk (p.1 + c, p.2)).comp p hτ
   have hcomp : (⇑φ ∘ fun q : ℝ × ℝ ↦

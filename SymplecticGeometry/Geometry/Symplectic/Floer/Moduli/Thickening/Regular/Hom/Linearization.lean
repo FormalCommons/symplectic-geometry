@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.Variation
+import SymplecticGeometry.Algebra.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Hom.MarkTerm
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
@@ -128,8 +129,8 @@ theorem cylinderOperator_comp_puncturedHomeomorph (f : x ⟶ y)
   have hu (z : ℝ × ℝ) : (u ∘ TrajectoryDomain.puncturedHomeomorph f.val.hom.domainIso)
       (x.domain.cylinderPoint i z) = u (y.domain.cylinderPoint i' (z + (c, 0))) := by
     rw [Function.comp_apply, PreTrajectory.Iso.puncturedHomeomorph_cylinderPoint]
-    exact congrArg (fun p ↦ u (y.domain.cylinderPoint i' p)) (Prod.ext rfl (add_zero _).symm)
-  have hz : (z.1 + c, z.2) = z + (c, 0) := Prod.ext rfl (add_zero _).symm
+    rw [Prod.mk_fst_add_snd]
+  have hz := Prod.mk_fst_add_snd c z
   have hF := ω.floerOperator_comp_add_right
     (fun z y ↦ (σ.J ((ℓ' i').curve z.1)).toEndomorphism y) (fun _ _ ↦ 0)
     (σ.flowLineHamiltonian (ℓ' i')) (fun z ↦ u (y.domain.cylinderPoint i' z)) (c, 0) z

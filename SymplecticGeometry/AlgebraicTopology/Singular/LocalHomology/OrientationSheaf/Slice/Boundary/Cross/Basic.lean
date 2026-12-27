@@ -534,14 +534,11 @@ theorem singularHomologyMap_ofSubsetInnerPairMap_productChartWithBoundaryCrossBo
   rw [productChartWithBoundaryCrossBoundary_def, productChartWithBoundaryCross_def]
   simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.whiskerRight_apply]
   -- Move the change of coefficients past the inclusion on the left and past the connecting map
-  -- on the right; what is left is the chart-free formula for the lifted class. Term-mode steps,
-  -- not `rw`: the coefficients are `ModuleCat.of k k` in the goal and `𝟙_ (ModuleCat k)` in the
-  -- naturality lemmas, which agree only by unfolding.
-  rw [← ConcreteCategory.comp_apply]
-  refine (ConcreteCategory.congr_hom (TopPair.singularHomologyMap_singularHomologyCoefficientMap
-    (λ_ (𝟙_ (ModuleCat.{w} k))).hom _ n') _).symm.trans ?_
-  refine (congrArg _
-    (singularHomologyMap_ofSubsetInnerPairMap_singularHomologyCrossComplUnionOfIsOpenEmbedding_tmul
+  -- on the right; what is left is the chart-free formula for the lifted class.
+  rw [← ConcreteCategory.comp_apply,
+    ← TopPair.singularHomologyMap_singularHomologyCoefficientMap (R' := ModuleCat.of k k),
+    ConcreteCategory.comp_apply,
+    singularHomologyMap_ofSubsetInnerPairMap_singularHomologyCrossComplUnionOfIsOpenEmbedding_tmul
       (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k))
       he.productChartWithBoundary.open_source he.productChartWithBoundary.sourceRestrict
       he.productChartWithBoundary.isOpenEmbedding_sourceRestrict
@@ -550,11 +547,9 @@ theorem singularHomologyMap_ofSubsetInnerPairMap_productChartWithBoundaryCrossBo
       (isCompact_image_productChartWithBoundary he (isCompact_closedBall 0 r) hK hDK).isClosed
       (fun _ ⟨a, ha, hy⟩ ↦
         ⟨⟨a, hDK ha⟩, (OpenPartialHomeomorph.sourceRestrict_apply _ _).trans hy⟩)
-      (sourceRestrict_preimage_boundary_productChartWithBoundary h he) hpq hq hpq' _ α γ
-      hγ)).trans ?_
-  exact (map_zsmul (TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom _
-    n').hom _ _).trans (congrArg _
-      (TopTriple.singularHomologyδOfSubset_coefficient_naturality_apply _ _ _ _ _ _))
+      (sourceRestrict_preimage_boundary_productChartWithBoundary h he) hpq hq hpq' _ α γ hγ,
+    map_zsmul,
+    TopTriple.singularHomologyδOfSubset_coefficient_naturality_apply (R' := ModuleCat.of k k)]
 
 end Cross
 
