@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootNodeValue
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeJoin
 
 /-!
@@ -33,6 +34,9 @@ and the spherical class can be read off one tree. The components without a tree,
 descendants every such sum is `0`, are left out; if every component is, there is no tree.
 `SphereBubbleTree/AllChildren.lean` joins the trees of the children of a sphere component in
 the same way.
+
+The sums are stated through `SymplecticGeometry.Floer.HasSphereSum` (`SphereSum.lean`), and the
+statement that every such sum of a component is `0` is `HasSphereSum` over the empty family.
 
 ## Main results
 
@@ -112,32 +116,19 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
     (hS : ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
         R.IsAttached U ∧ U R.root ∞ = (L a).w₀ ∞ ∧
         (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-        (∀ X, Q (U X)) ∧
-        ∀ {B : Type u} [AddCommMonoid B] (f : (OnePoint ℂ → M) → B), (∀ m, f (fun _ ↦ m) = 0) →
-          ∑ X, f (U X) = D a f) ∨
-      ∀ {B : Type u} [AddCommMonoid B] (f : (OnePoint ℂ → M) → B), (∀ m, f (fun _ ↦ m) = 0) →
-        D a f = 0) :
+        (∀ X, Q (U X)) ∧ HasSphereSum U (D a)) ∨
+      HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (D a)) :
     (∃ (R : BubbleLevelTree (s₀, t₁)) (U : R.ι → OnePoint ℂ → M),
         R.IsAttached U ∧ U R.root ∞ = w (s₀, t₁) ∧
         (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-        (∀ X, Q (U X)) ∧
-        ∀ {B : Type u} [AddCommMonoid B] (f : (OnePoint ℂ → M) → B), (∀ m, f (fun _ ↦ m) = 0) →
-          ∑ X, f (U X) = ∑ a, D a f) ∨
-      ∀ a {B : Type u} [AddCommMonoid B] (f : (OnePoint ℂ → M) → B), (∀ m, f (fun _ ↦ m) = 0) →
-        D a f = 0 := by
+        (∀ X, Q (U X)) ∧ HasSphereSum U fun f ↦ ∑ a, D a f) ∨
+      ∀ a, HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (D a) := by
   classical
-  -- The components that have a tree; the others add `0` to every sum.
+  -- The components that have a tree.
   set P : s → Prop := fun a ↦ ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
     R.IsAttached U ∧ U R.root ∞ = (L a).w₀ ∞ ∧
     (∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∧
-    (∀ X, Q (U X)) ∧
-    ∀ {B : Type u} [AddCommMonoid B] (f : (OnePoint ℂ → M) → B), (∀ m, f (fun _ ↦ m) = 0) →
-      ∑ X, f (U X) = D a f
-  have hsum {B : Type u} [AddCommMonoid B] (f : (OnePoint ℂ → M) → B)
-      (hf : ∀ m, f (fun _ ↦ m) = 0) : ∑ a, D a f = ∑ a : {a // P a}, D a f := by
-    rw [← Fintype.sum_subtype_add_sum_subtype P fun a ↦ D a f,
-      Fintype.sum_eq_zero (fun a : {a // ¬P a} ↦ D a f)
-        fun a ↦ (hS a).resolve_left a.property f hf, add_zero]
+    (∀ X, Q (U X)) ∧ HasSphereSum U (D a)
   -- The value of the limit cylinder at `(s₀, t₁)` is that of every limit sphere at `∞`.
   have hw₀ (a : s) : (L a).w₀ ∞ = w (s₀, t₁) :=
     (L a).w₀_infty_eq_of_parent_eq_none (hL a) (hg a) (hroot a) (hj a) (hs₀ a) (ht₀ a) he he_inj
@@ -150,13 +141,16 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
   obtain ⟨R, U, hUr, hUA, hUS, hUV, hUf⟩ := BubbleLevelTree.exists_isAttached_sum_eq_sum_sum S
     (w (s₀, t₁)) hV (fun a ↦ (hVr a).trans (hw₀ a.val)) hVS
   refine .inl ⟨R.recenter (s₀, t₁), U, (BubbleLevelTree.isAttached_recenter_iff ..).2 hUA, hUr,
-    hUS, fun X ↦ ?_, fun f hf ↦ ?_⟩
+    hUS, fun X ↦ ?_, hasSphereSum_iff.2 fun f hf ↦ ?_⟩
   · -- `Q` passes to the joined tree: each of its spheres is constant or a sphere of a component.
     obtain h | ⟨a, j, h⟩ := hUV X <;> rw [h]
     exacts [hQ _, hVQ a j]
-  · -- Every sum over the joined tree is the sum of the sums over the trees of the components.
-    rw [hUf.sum_eq f hf, hsum f hf]
-    exact Finset.sum_congr rfl fun a _ ↦ hVsum a f hf
+  · -- Every sum over the joined tree is the sum of the sums over the trees of the components;
+    -- the components without a tree add `0`.
+    rw [hUf.sum_eq f hf, ← Fintype.sum_subtype_add_sum_subtype P fun a ↦ D a f,
+      Fintype.sum_eq_zero (fun a : {a // ¬P a} ↦ D a f)
+        fun a ↦ ((hS a).resolve_left a.property).eq_zero_of_isEmpty f hf, add_zero]
+    exact Finset.sum_congr rfl fun a _ ↦ (hVsum a).sum_eq f hf
 
 end Trajectory
 
