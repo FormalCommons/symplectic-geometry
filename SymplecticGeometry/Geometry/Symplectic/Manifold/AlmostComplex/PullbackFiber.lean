@@ -21,6 +21,9 @@ the model space `E'` of `M`. This file gives that identification as
 `TauCeti.SmoothAlmostComplexStructure.pullbackFiberEquivModel`, with its value
 `pullbackFiberEquivModel_apply`.
 
+Tau Ceti defines it as the pull-back along `f` of the continuous complex structure of `J` on
+`TM`; `TauCeti.SmoothAlmostComplexStructure.pullbackComplexStructure_def` states this.
+
 Translations between `TM` along `f` and `f^*(TM, J)` through `fiberEquiv` follow, in both
 directions:
 
@@ -95,6 +98,14 @@ namespace TauCeti.SmoothAlmostComplexStructure
 variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   {I : ModelWithCorners ℝ E' H'} [TopologicalSpace M] [ChartedSpace H' M] [IsManifold I ∞ M]
   {X K : Type*} [TopologicalSpace X] [FunLike K X M] [ContinuousMapClass K X M]
+
+/-- The pulled-back structure `J.pullbackComplexStructure f` is the pull-back along `f` of the
+continuous complex structure `(J.toContMDiff ⊤).toContinuousComplexStructure` on `TM`. -/
+theorem pullbackComplexStructure_def (J : SmoothAlmostComplexStructure I M) (f : K) :
+    J.pullbackComplexStructure f = (J.toContMDiff ⊤).toContinuousComplexStructure.pullback f :=
+  Bundle.ContinuousComplexStructure.ext fun x v ↦ by
+    rw [pullbackComplexStructure_apply, Bundle.ContinuousComplexStructure.pullback_apply,
+      toContMDiff_toContinuousComplexStructure_apply]
 
 /-- The fibre at `x` of the complex bundle `f^*(TM, J)`, as a real vector space, is the model
 space `E'` of `M`: both are the tangent space of `M` at `f x`. -/
