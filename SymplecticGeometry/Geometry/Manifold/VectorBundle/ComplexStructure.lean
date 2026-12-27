@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Prod.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Topology
 public import TauCeti.Topology.VectorBundle.Complex.Intertwiner
+public import TauCeti.Topology.VectorBundle.Complex.Pullback
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
 import SymplecticGeometry.Data.Bundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hom
@@ -533,6 +534,17 @@ theorem pullback_neg_apply (J : ContMDiffComplexStructure I n F V) (f : K)
     (hf : ContMDiff I' I n f) (y : N) (v : ((f : N → M) *ᵖ V) y) :
     (-J).pullback f hf y v = -J.pullback f hf y v := (rfl)
 
+/-- The continuous complex structure underlying the pull-back `J.pullback f hf` is the pull-back
+along `f` of the continuous complex structure underlying `J`. -/
+@[simp]
+theorem toContinuousComplexStructure_pullback (J : ContMDiffComplexStructure I n F V) (f : K)
+    (hf : ContMDiff I' I n f) :
+    (J.pullback f hf).toContinuousComplexStructure = J.toContinuousComplexStructure.pullback f :=
+  TauCeti.Bundle.ContinuousComplexStructure.ext fun y v ↦ by
+    rw [toContinuousComplexStructure_apply,
+      TauCeti.Bundle.ContinuousComplexStructure.pullback_apply, toContinuousComplexStructure_apply]
+    exact (J.apply_eq_pullback_apply f hf y v).symm
+
 /-- The complex bundle of the pull-back `J.pullback f hf` is the pull-back of the complex bundle of
 `J`: at `y` both fibres are `V (f y)`, with `J (f y)` as multiplication by `i`, and this is the
 identity of `V (f y)`, as a complex-linear equivalence. -/
@@ -556,30 +568,6 @@ theorem pullbackFiberEquiv_apply (J : ContMDiffComplexStructure I n F V) (f : K)
   -- `ContinuousLinearEquiv.refl_apply` cannot be rewritten at a vector of `(f *ᵖ V) y`, so the
   -- `exact` reads `refl` as the identity.
   exact TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommuteAt_apply _ _ _ _ v
-
-/-- `pullbackFiberEquiv` is continuous as a map from the total space of the complex bundle of
-`J.pullback f hf` to that of the pull-back along `f` of the complex bundle of `J`, for any complex
-model fibre `G`. -/
-theorem continuous_pullbackFiberEquiv [FiniteDimensional ℝ F] (G : Type*) [NormedAddCommGroup G]
-    [NormedSpace ℂ G] [FiniteDimensional ℂ G] [Fact (Module.finrank ℝ F = 2 * Module.finrank ℂ G)]
-    (J : ContMDiffComplexStructure I n F V) (f : K) (hf : ContMDiff I' I n f) :
-    Continuous fun p : TotalSpace G (J.pullback f hf).toContinuousComplexStructure.Fiber ↦
-      TotalSpace.mk' G (E := (f : N → M) *ᵖ J.toContinuousComplexStructure.Fiber) p.proj
-        (J.pullbackFiberEquiv f hf p.proj p.snd) := by
-  refine Pullback.continuous_iff.2 ⟨FiberBundle.continuous_proj G _, ?_⟩
-  refine (TauCeti.Bundle.ContinuousComplexStructure.continuous_fiberEquivOfIntertwines
-    (J := (J.pullback f hf).toContinuousComplexStructure) (K := J.toContinuousComplexStructure)
-    (f := f) (e := fun y ↦ ContinuousLinearEquiv.refl ℝ (V (f y)))
-    (he := fun y v ↦ J.pullback_apply f hf y v) (G := G) (G' := G)
-    ((Pullback.continuous_lift F V f).congr fun p ↦ ?_)).congr fun p ↦ ?_
-  · exact (Pullback.lift_mk f p.proj p.snd).trans
-      (congrArg (TotalSpace.mk (f p.proj)) (ContinuousLinearEquiv.refl_apply ℝ _ p.snd).symm)
-  · simp only [pullbackFiberEquiv_apply, Pullback.lift_mk]
-    -- `fiberEquivOfIntertwines_apply` cannot be rewritten here, since `e` has type
-    -- `V (f y) ≃L[ℝ] V (f y)` rather than `(f *ᵖ V) y ≃L[ℝ] V (f y)`; it is applied by `exact`.
-    exact congrArg (TotalSpace.mk (f p.proj))
-      ((TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfIntertwines_apply
-        _ _ _ _ _ _).trans (congrArg _ (ContinuousLinearEquiv.refl_apply ℝ _ _)))
 
 end Pullback
 
