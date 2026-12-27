@@ -49,12 +49,13 @@ pinched map is constant on a circle, it can then be cut along that circle by
 
 For annuli `ρ₁ i ≤ ‖y - z i‖ ≤ ρ₂ i`, `i ∈ s`, with pairwise disjoint closed balls
 `closedBall (z i) (ρ₂ i)`, on the annulus `i` of which `w` stays `W`-close to `c i`,
-`SymplecticGeometry.spherePinchFinset` pinches all of them at once. Adding an annulus to the
-family pinches the map once more on it (`SymplecticGeometry.spherePinchFinset_insert`), so by
-induction on `s` the result is homotopic to `w` and has its spherical class. It is `c i` on the
-middle circle of the annulus `i`, which is what
-`SymplecticGeometry.sphericalClass_eq_sphereCutOuterFinset_add_sum` needs. The construction and
-the induction follow those of `SymplecticGeometry.sphereCutOuterFinset`.
+`SymplecticGeometry.spherePinchFinset` pinches all of them at once. It is the case of the general
+construction `TauCeti.IsEquiconnecting.pinchFinset` for the images of the closed annuli and their
+tent functions. Adding an annulus to the family pinches the map once more on it
+(`SymplecticGeometry.spherePinchFinset_insert`), so by induction on `s`
+(`TauCeti.IsEquiconnecting.pinchFinset_homotopic`) the result is homotopic to `w` and has its
+spherical class. It is `c i` on the middle circle of the annulus `i`, which is what
+`SymplecticGeometry.sphericalClass_eq_sphereCutOuterFinset_add_sum` needs.
 
 ## Main definitions
 
@@ -233,166 +234,70 @@ section Finset
 
 variable {ι : Type*} {z : ι → E} {ρ₁ ρ₂ : ι → ℝ} {c : ι → X} {s : Finset ι}
 
-open scoped Classical in
-/-- The function behind `spherePinchFinset`: at a point of the image of the closed annulus
-`ρ₁ i ≤ ‖y - z i‖ ≤ ρ₂ i` for some `i ∈ s`, the point reached along the connecting path from
-`w p` to `c i` at the time given by the tent function of that annulus; `w` elsewhere. -/
-private def spherePinchFinsetFun (l : X × X → I → X) (w : C(OnePoint E, X)) (z : ι → E)
-    (ρ₁ ρ₂ : ι → ℝ) (c : ι → X) (s : Finset ι) (p : OnePoint E) : X :=
-  if hp : ∃ i ∈ s, p ∈ ((↑) : E → OnePoint E) '' {y | ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i} then
-    l (w p, c hp.choose) (annulusBump (z hp.choose) (ρ₁ hp.choose) (ρ₂ hp.choose) p)
-  else w p
-
-private theorem spherePinchFinsetFun_coe_of_le_of_le
-    (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) {i : ι} (hi : i ∈ s)
-    {y : E} (hy₁ : ρ₁ i ≤ ‖y - z i‖) (hy₂ : ‖y - z i‖ ≤ ρ₂ i) :
-    spherePinchFinsetFun l w z ρ₁ ρ₂ c s y =
-      l (w y, c i) (annulusBump (z i) (ρ₁ i) (ρ₂ i) y) := by
-  have hp : ∃ i ∈ s, (y : OnePoint E) ∈
-      ((↑) : E → OnePoint E) '' {y | ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i} :=
-    ⟨i, hi, mem_image_of_mem _ ⟨hy₁, hy₂⟩⟩
-  rw [spherePinchFinsetFun, dite_eq_left hp]
-  obtain ⟨hi', y', hy', hyy'⟩ := hp.choose_spec
-  rw [coe_injective hyy'] at hy'
-  rw [hd.elim hi' hi (not_disjoint_iff.2 ⟨y, mem_closedBall_iff_norm.2 hy'.2,
-    mem_closedBall_iff_norm.2 hy₂⟩)]
-
-private theorem spherePinchFinsetFun_coe_of_notMem {y : E}
-    (hy : ∀ i ∈ s, ¬(ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i)) :
-    spherePinchFinsetFun l w z ρ₁ ρ₂ c s y = w y := by
-  rw [spherePinchFinsetFun, dite_eq_right]
-  rintro ⟨i, hi, y', hy', hyy'⟩
-  exact hy i hi (coe_injective hyy' ▸ hy')
-
-private theorem spherePinchFinsetFun_infty : spherePinchFinsetFun l w z ρ₁ ρ₂ c s ∞ = w ∞ := by
-  rw [spherePinchFinsetFun, dite_eq_right]
-  rintro ⟨i, -, y, -, hy⟩
-  exact coe_ne_infty y hy
-
 omit [ProperSpace E] in
-/-- A point of the closed ball `j ∉ s` lies outside the closed balls `i ∈ s` when the closed
-balls of `insert j s` are pairwise disjoint. -/
-private theorem lt_norm_sub_of_insert [DecidableEq ι] {j : ι} (hj : j ∉ s)
-    (hd : ((insert j s : Finset ι) : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i))
-    {y : E} (hy : ‖y - z j‖ ≤ ρ₂ j) {i : ι} (hi : i ∈ s) : ρ₂ i < ‖y - z i‖ :=
-  not_le.1 fun hyi => (hd (by simp [hi]) (by simp) (ne_of_mem_of_not_mem hi hj)).notMem_of_mem_left
-    (mem_closedBall_iff_norm.2 hyi) (mem_closedBall_iff_norm.2 hy)
-
-/-- Adding the annulus `j ∉ s` to the family pinches the map once more, on that annulus. -/
-private theorem spherePinchFinsetFun_insert [DecidableEq ι] {j : ι} (hj : j ∉ s)
-    (hd : ((insert j s : Finset ι) : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i))
-    (g : C(OnePoint E, X)) (hg : ⇑g = spherePinchFinsetFun l w z ρ₁ ρ₂ c s)
-    (hg' : ∀ y : E, ρ₁ j ≤ ‖y - z j‖ → ‖y - z j‖ ≤ ρ₂ j → (g y, c j) ∈ W) :
-    spherePinchFinsetFun l w z ρ₁ ρ₂ c (insert j s) =
-      spherePinch h g (z j) (ρ₁ j) (ρ₂ j) (c j) hg' := by
-  have hds := hd.subset (Finset.coe_subset.2 (Finset.subset_insert j s))
-  ext p
-  induction p with
-  | infty => rw [spherePinch_apply_infty, hg, spherePinchFinsetFun_infty w,
-      spherePinchFinsetFun_infty w]
-  | coe y =>
-    by_cases hyj : ρ₁ j ≤ ‖y - z j‖ ∧ ‖y - z j‖ ≤ ρ₂ j
-    · rw [spherePinch_apply_coe_of_le_of_le _ _ _ hyj.1 hyj.2,
-        spherePinchFinsetFun_coe_of_le_of_le w hd (Finset.mem_insert_self j s) hyj.1 hyj.2, hg,
-        spherePinchFinsetFun_coe_of_notMem w fun i hi hyi =>
-          (lt_norm_sub_of_insert hj hd hyj.2 hi).not_ge hyi.2]
-    rw [spherePinch_apply_coe_of_le_or_le _ _ _ (by
-      by_contra! hy
-      exact hyj ⟨hy.1.le, hy.2.le⟩), hg]
-    by_cases hys : ∃ i ∈ s, ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i
-    · obtain ⟨i, hi, hyi⟩ := hys
-      rw [spherePinchFinsetFun_coe_of_le_of_le w hd (Finset.mem_insert_of_mem hi) hyi.1 hyi.2,
-        spherePinchFinsetFun_coe_of_le_of_le w hds hi hyi.1 hyi.2]
-    · push Not at hys
-      rw [spherePinchFinsetFun_coe_of_notMem w (Finset.forall_mem_insert _ _ _ |>.2
-          ⟨hyj, fun i hi hyi => (hys i hi hyi.1).not_ge hyi.2⟩),
-        spherePinchFinsetFun_coe_of_notMem w fun i hi hyi => (hys i hi hyi.1).not_ge hyi.2]
-
-include h in
-private theorem continuous_spherePinchFinsetFun
-    (hw : ∀ i ∈ s, ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
+/-- When the closed balls `closedBall (z i) (ρ₂ i)` are pairwise disjoint, so are the images in
+`OnePoint E` of the closed annuli `ρ₁ i ≤ ‖y - z i‖ ≤ ρ₂ i`. -/
+private theorem pairwiseDisjoint_image_coe_annulus
     (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) :
-    Continuous (spherePinchFinsetFun l w z ρ₁ ρ₂ c s) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    convert w.continuous using 1
-    ext p
-    rw [spherePinchFinsetFun, dite_eq_right (by simp)]
-  | insert j s hj ih =>
-    let g : C(OnePoint E, X) :=
-      ⟨_, ih (fun i hi => hw i (Finset.mem_insert_of_mem hi)) (hd.subset (by simp))⟩
-    have hg' : ∀ y : E, ρ₁ j ≤ ‖y - z j‖ → ‖y - z j‖ ≤ ρ₂ j → (g y, c j) ∈ W :=
-      fun y hy₁ hy₂ => by
-        rw [ContinuousMap.coe_mk, spherePinchFinsetFun_coe_of_notMem w fun i hi hyi =>
-          (lt_norm_sub_of_insert hj hd hy₂ hi).not_ge hyi.2]
-        exact hw j (Finset.mem_insert_self j s) y hy₁ hy₂
-    rw [spherePinchFinsetFun_insert h w hj hd g rfl hg']
-    exact (spherePinch h g (z j) (ρ₁ j) (ρ₂ j) (c j) hg').continuous
+    (s : Set ι).PairwiseDisjoint fun i =>
+      ((↑) : E → OnePoint E) '' {y | ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i} :=
+  fun _ hi _ hj hij => (disjoint_image_iff coe_injective).2 <|
+    (hd hi hj hij).mono (fun _ hy => mem_closedBall_iff_norm.2 hy.2)
+      fun _ hy => mem_closedBall_iff_norm.2 hy.2
 
 /-- The sphere `w` **pinched on finitely many annuli** at once. The annuli
 `ρ₁ i ≤ ‖y - z i‖ ≤ ρ₂ i`, `i ∈ s`, have pairwise disjoint closed balls
 `closedBall (z i) (ρ₂ i)`, and on the annulus `i` the sphere `w` is `W`-close to the point `c i`.
 On the annulus `i` the pinched map is `y ↦ l (w y, c i) (annulusBump (z i) (ρ₁ i) (ρ₂ i) y)`, as
-for `SymplecticGeometry.spherePinch`; off the annuli, and at `∞`, it is `w`. -/
+for `SymplecticGeometry.spherePinch`; off the annuli, and at `∞`, it is `w`. It is the case of
+`TauCeti.IsEquiconnecting.pinchFinset` for the images of the closed annuli and their tent
+functions. -/
 def spherePinchFinset (h : TauCeti.IsEquiconnecting W l) (w : C(OnePoint E, X)) (z : ι → E)
     (ρ₁ ρ₂ : ι → ℝ) (c : ι → X) (s : Finset ι)
     (hw : ∀ i ∈ s, ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
-    (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) : C(OnePoint E, X) where
-  toFun := spherePinchFinsetFun l w z ρ₁ ρ₂ c s
-  continuous_toFun := continuous_spherePinchFinsetFun h w hw hd
+    (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) : C(OnePoint E, X) :=
+  h.pinchFinset w c (fun i => annulusBump (z i) (ρ₁ i) (ρ₂ i))
+    (K := fun i => ((↑) : E → OnePoint E) '' {y | ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i})
+    (fun _ _ => isClosed_image_coe_annulus)
+    (fun _ _ _ => mem_image_coe_annulus_of_annulusBump_ne_zero)
+    (fun i hi _ ⟨y, hy, hyp⟩ => hyp ▸ hw i hi y hy.1 hy.2) (pairwiseDisjoint_image_coe_annulus hd)
 
 variable (hw : ∀ i ∈ s, ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
   (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i))
-
-private theorem coe_spherePinchFinset :
-    ⇑(spherePinchFinset h w z ρ₁ ρ₂ c s hw hd) = spherePinchFinsetFun l w z ρ₁ ρ₂ c s :=
-  (rfl)
 
 /-- On the closed annulus `i ∈ s`, the map pinched on the family follows the connecting path from
 `w y` to `c i` for the time given by the tent function of that annulus. -/
 theorem spherePinchFinset_apply_coe_of_le_of_le {i : ι} (hi : i ∈ s) {y : E}
     (hy₁ : ρ₁ i ≤ ‖y - z i‖) (hy₂ : ‖y - z i‖ ≤ ρ₂ i) :
     spherePinchFinset h w z ρ₁ ρ₂ c s hw hd y =
-      l (w y, c i) (annulusBump (z i) (ρ₁ i) (ρ₂ i) y) := by
-  rw [coe_spherePinchFinset, spherePinchFinsetFun_coe_of_le_of_le w hd hi hy₁ hy₂]
+      l (w y, c i) (annulusBump (z i) (ρ₁ i) (ρ₂ i) y) :=
+  h.pinchFinset_apply_of_mem _ _ _ _ _ _ _ hi (mem_image_of_mem _
+    (show y ∈ {y : E | ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i} from ⟨hy₁, hy₂⟩))
 
 /-- Off the open annuli of the family, the pinched map is `w`. -/
 theorem spherePinchFinset_apply_coe_of_le_or_le {y : E}
     (hy : ∀ i ∈ s, ‖y - z i‖ ≤ ρ₁ i ∨ ρ₂ i ≤ ‖y - z i‖) :
-    spherePinchFinset h w z ρ₁ ρ₂ c s hw hd y = w y := by
-  by_cases hys : ∃ i ∈ s, ρ₁ i ≤ ‖y - z i‖ ∧ ‖y - z i‖ ≤ ρ₂ i
-  · obtain ⟨i, hi, hy₁, hy₂⟩ := hys
-    rw [spherePinchFinset_apply_coe_of_le_of_le h w hw hd hi hy₁ hy₂,
-      annulusBump_apply_coe_of_le_or_le (hy i hi), h.apply_zero _ (hw i hi y hy₁ hy₂)]
-  · push Not at hys
-    rw [coe_spherePinchFinset,
-      spherePinchFinsetFun_coe_of_notMem w fun i hi hyi => (hys i hi hyi.1).not_ge hyi.2]
+    spherePinchFinset h w z ρ₁ ρ₂ c s hw hd y = w y :=
+  h.pinchFinset_apply_of_forall_eq_zero _ _ _ _ _ _ _ fun i hi =>
+    annulusBump_apply_coe_of_le_or_le (hy i hi)
 
 @[simp]
-theorem spherePinchFinset_apply_infty : spherePinchFinset h w z ρ₁ ρ₂ c s hw hd ∞ = w ∞ := by
-  rw [coe_spherePinchFinset, spherePinchFinsetFun_infty w]
+theorem spherePinchFinset_apply_infty : spherePinchFinset h w z ρ₁ ρ₂ c s hw hd ∞ = w ∞ :=
+  h.pinchFinset_apply_of_forall_eq_zero _ _ _ _ _ _ _ fun _ _ => annulusBump_apply_infty
 
 /-- For `i ∈ s` with `ρ₁ i < ρ₂ i`, the map pinched on the family is `c i` on the middle circle
 `‖y - z i‖ = (ρ₁ i + ρ₂ i) / 2` of the annulus `i`. -/
 theorem spherePinchFinset_apply_coe_of_mem_sphere {i : ι} (hi : i ∈ s) (hρ : ρ₁ i < ρ₂ i)
     {y : E} (hy : y ∈ sphere (z i) ((ρ₁ i + ρ₂ i) / 2)) :
-    spherePinchFinset h w z ρ₁ ρ₂ c s hw hd y = c i := by
-  have hy' : ‖y - z i‖ = (ρ₁ i + ρ₂ i) / 2 := by rwa [mem_sphere, dist_eq_norm] at hy
-  have hy₁ : ρ₁ i ≤ ‖y - z i‖ := by rw [hy']; linarith
-  have hy₂ : ‖y - z i‖ ≤ ρ₂ i := by rw [hy']; linarith
-  rw [spherePinchFinset_apply_coe_of_le_of_le h w hw hd hi hy₁ hy₂,
-    annulusBump_apply_coe_of_mem_sphere hρ hy, h.apply_one _ (hw i hi y hy₁ hy₂)]
+    spherePinchFinset h w z ρ₁ ρ₂ c s hw hd y = c i :=
+  h.pinchFinset_apply_of_eq_one _ _ _ _ _ _ _ hi (annulusBump_apply_coe_of_mem_sphere hρ hy)
 
 @[simp]
 theorem spherePinchFinset_empty
     (hw : ∀ i ∈ (∅ : Finset ι), ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
     (hd : ((∅ : Finset ι) : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) :
-    spherePinchFinset h w z ρ₁ ρ₂ c ∅ hw hd = w := by
-  ext p
-  induction p with
-  | infty => simp
-  | coe y => exact spherePinchFinset_apply_coe_of_le_or_le h w hw hd (by simp)
+    spherePinchFinset h w z ρ₁ ρ₂ c ∅ hw hd = w :=
+  h.pinchFinset_empty _ _ _ _ _ _ _
 
 /-- On the closed annulus `j ∉ s`, the map pinched on the annuli `i ∈ s` is `W`-close to `c j`,
 as `w` is, when the closed balls of `insert j s` are pairwise disjoint. -/
@@ -400,11 +305,13 @@ theorem spherePinchFinset_mem_of_insert [DecidableEq ι] {j : ι} (hj : j ∉ s)
     (hw' : ∀ i ∈ insert j s, ∀ y : E, ρ₁ i ≤ ‖y - z i‖ → ‖y - z i‖ ≤ ρ₂ i → (w y, c i) ∈ W)
     (hd' : ((insert j s : Finset ι) : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i))
     (y : E) (hy₁ : ρ₁ j ≤ ‖y - z j‖) (hy₂ : ‖y - z j‖ ≤ ρ₂ j) :
-    (spherePinchFinset h w z ρ₁ ρ₂ c s (fun i hi => hw' i (Finset.mem_insert_of_mem hi)) hd y,
-      c j) ∈ W := by
-  rw [spherePinchFinset_apply_coe_of_le_or_le h w _ hd fun i hi =>
-    Or.inr (lt_norm_sub_of_insert hj hd' hy₂ hi).le]
-  exact hw' j (Finset.mem_insert_self j s) y hy₁ hy₂
+    (spherePinchFinset h w z ρ₁ ρ₂ c s (fun i hi => hw' i (Finset.mem_insert_of_mem hi))
+      (hd'.subset (Finset.coe_subset.2 (Finset.subset_insert j s))) y, c j) ∈ W :=
+  h.pinchFinset_mem_of_insert w c _ hj (fun _ _ => isClosed_image_coe_annulus)
+    (fun _ _ _ => mem_image_coe_annulus_of_annulusBump_ne_zero)
+    (fun i hi _ ⟨y, hy, hyp⟩ => hyp ▸ hw' i hi y hy.1 hy.2)
+    (pairwiseDisjoint_image_coe_annulus hd') y
+    (mem_image_of_mem _ (show y ∈ {y : E | ρ₁ j ≤ ‖y - z j‖ ∧ ‖y - z j‖ ≤ ρ₂ j} from ⟨hy₁, hy₂⟩))
 
 /-- Adding an annulus `j ∉ s` to the family pinches the map once more, on that annulus. -/
 theorem spherePinchFinset_insert [DecidableEq ι] {j : ι} (hj : j ∉ s)
@@ -412,21 +319,15 @@ theorem spherePinchFinset_insert [DecidableEq ι] {j : ι} (hj : j ∉ s)
     (hd' : ((insert j s : Finset ι) : Set ι).PairwiseDisjoint fun i => closedBall (z i) (ρ₂ i)) :
     spherePinchFinset h w z ρ₁ ρ₂ c (insert j s) hw' hd' =
       spherePinch h
-        (spherePinchFinset h w z ρ₁ ρ₂ c s (fun i hi => hw' i (Finset.mem_insert_of_mem hi)) hd)
-        (z j) (ρ₁ j) (ρ₂ j) (c j) (spherePinchFinset_mem_of_insert h w hd hj hw' hd') :=
-  DFunLike.coe_injective <| by
-    rw [coe_spherePinchFinset,
-      spherePinchFinsetFun_insert h w hj hd' _ (coe_spherePinchFinset h w _ hd)]
+        (spherePinchFinset h w z ρ₁ ρ₂ c s (fun i hi => hw' i (Finset.mem_insert_of_mem hi))
+          (hd'.subset (Finset.coe_subset.2 (Finset.subset_insert j s))))
+        (z j) (ρ₁ j) (ρ₂ j) (c j) (spherePinchFinset_mem_of_insert h w hj hw' hd') :=
+  h.pinchFinset_insert w c _ hj _ _ _ _
 
-/-- The sphere pinched on finitely many annuli is homotopic to `w`. -/
-theorem spherePinchFinset_homotopic : (spherePinchFinset h w z ρ₁ ρ₂ c s hw hd).Homotopic w := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [spherePinchFinset_empty]
-  | insert j s hj ih =>
-    have hds := hd.subset (Finset.coe_subset.2 (Finset.subset_insert j s))
-    rw [spherePinchFinset_insert h w hds hj]
-    exact (spherePinch_homotopic h _ _).trans (ih _ hds)
+/-- The sphere pinched on finitely many annuli is homotopic to `w`. It is
+`TauCeti.IsEquiconnecting.pinchFinset_homotopic` for the annuli. -/
+theorem spherePinchFinset_homotopic : (spherePinchFinset h w z ρ₁ ρ₂ c s hw hd).Homotopic w :=
+  h.pinchFinset_homotopic _ _ _ _ _ _ _
 
 /-- **Pinching on finitely many annuli does not change the spherical class**: the sphere `w`
 pinched at once on finitely many annuli with pairwise disjoint closed balls, on each of which it
