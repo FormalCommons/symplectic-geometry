@@ -228,12 +228,17 @@ radius `R j`, let every box `j < n` read its unstable set on its unstable factor
 radius `R j ≥ r j`, and let every box `j + 1`, `j < n`, read its stable set on its stable factor
 in the ball of radius `R (j + 1) > r (j + 1)`, as in
 `NegGradientBoxChart.exists_infDist_sub_tangentConeAt_levelNormalCoord_le`. Box `0` thus needs
-no strict inequality, and box `n` no reading of its unstable set. The setting
-`BoxChainData.IsBrokenEndChainsSetup` gives all of this for `R = D.r`
-(`BoxChainData.stableSetOnFactor_and_unstableSetOnFactor`, `BoxChainData.IsGluingTower.r_le`)
-except `r (j + 1) < D.r (j + 1)`; that strict inequality is needed because that lemma wants the
-entrance of the broken chain into box `j + 1`, which the tower gives in the closed ball of radius
-`r (j + 1)`, strictly inside the ball.
+no strict inequality, and box `n` no reading of its unstable set. For `R = D.r`, the setting
+`BoxChainData.IsBrokenEndChainsSetup` gives the readings of the charts and of the invariant sets
+(`BoxChainData.IsBrokenChainSetup.mapsTo_target`,
+`BoxChainData.IsBrokenChainSetup.read_mem_stableSet`,
+`BoxChainData.IsBrokenChainSetup.read_mem_unstableSet` and
+`BoxChainData.stableSetOnFactor_and_unstableSetOnFactor`), and `r j ≤ D.r j`
+(`BoxChainData.IsGluingTower.r_le`), but not `r (j + 1) < D.r (j + 1)`; that strict inequality
+is needed because that lemma wants the entrance of the broken chain into box `j + 1`, which the
+tower gives in the closed ball of radius `r (j + 1)`, strictly inside the ball. The setting gives
+neither the Morse–Smale condition nor the nondegeneracy of `D.c 1`: these are hypotheses of their
+own.
 
 Then for every `δ > 0` there are `C ≥ 0`, `a₁ > 0` and a neighbourhood `N` of `w₀` such that for
 all points `q = (τ, w')` and `q' = (τ', w'')` of the cube of `e` with `τ, τ' ∈ [0, a₁] ^ k` and
