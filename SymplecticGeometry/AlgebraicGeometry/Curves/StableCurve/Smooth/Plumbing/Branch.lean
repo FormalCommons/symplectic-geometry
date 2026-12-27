@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
+public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import Mathlib.Topology.Algebra.MvPolynomial
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
-import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
+import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 /-!
@@ -34,6 +35,12 @@ coordinates (`TreeCurve.branchMatrix_eq_plumbingMatrix`). This file goes on from
   correspond up to a nonzero scalar (`TreeCurve.exists_markVector_branchMatrix_eq_smul_mulVec`);
 * at gluing parameters `0`, marks with distinct projections onto a component have independent
   vectors (`TreeCurve.det_markVector_branchMatrix_zero_ne_zero`);
+* at gluing parameters `0`, by `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul` of
+  `Smooth/Plumbing/Matrix.lean`, the cross ratios of the vectors of the marks are those of the
+  points of the coordinates of the special points
+  (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero`): over `ℂ`, those of the tree with its
+  special points moved there (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios`),
+  as `TreeCurve.plumbCrossRatios_eq_crossRatios_stratumDeform` shows for the plumbing matrices;
 * where the cross ratio of the tree at a quadruple `q` is finite, the denominator of the cross
   ratio of the vectors of the marks for the branch matrices does not vanish at gluing parameters
   `0` (`TreeCurve.crossRatioDen_branchMatrix_zero_ne_zero`), so it does not vanish for `(σ, τ)`
@@ -233,6 +240,116 @@ theorem crossRatioDen_branchMatrix_zero_ne_zero
   rw [crossRatioDen_def]
   exact mul_ne_zero (C.det_markVector_branchMatrix_zero_ne_zero y hy hZ h01)
     (C.det_markVector_branchMatrix_zero_ne_zero y hy hZ h23)
+
+/-- **Special points of one component at the same point are equal.** Let `y p` be vectors, one
+for each special point `p`, such that two special points of one component whose vectors are
+linearly dependent are equal. Then two special points of one component whose vectors give the same
+point `OnePoint.ofHomogeneous` of the projective line are equal. (A zero vector is dependent on
+every vector, so its special point is the only one of its component.) -/
+theorem eq_of_ofHomogeneous_eq (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    {p q : C.Flag × Bool ⊕ L} (hpq : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1)
+    (h : ofHomogeneous (y p) = ofHomogeneous (y q)) : p = q :=
+  hy p q hpq (det_eq_zero_of_ofHomogeneous_eq h)
+
+/-- **Special points at distinct projections have distinct points.** With `y` as in
+`TreeCurve.eq_of_ofHomogeneous_eq`, let `p` and `p'` be the special points of a component `w` at
+the projections of the marks `i` and `j` onto `w`. If these projections differ, then the vectors
+of `p` and `p'` give distinct points `OnePoint.ofHomogeneous` of the projective line. -/
+theorem ofHomogeneous_ne_of_pointToward_ne (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    {w : C.V} {i j : L} {p p' : C.Flag × Bool ⊕ L}
+    (hp : C.marking.specialPoint p = ⟨w, C.pointToward w i⟩)
+    (hp' : C.marking.specialPoint p' = ⟨w, C.pointToward w j⟩)
+    (h : C.pointToward w i ≠ C.pointToward w j) :
+    ofHomogeneous (y p) ≠ ofHomogeneous (y p') := by
+  intro he
+  obtain rfl := C.eq_of_ofHomogeneous_eq y hy (by rw [hp, hp']) he
+  exact h (eq_of_heq (Sigma.mk.inj (hp.symm.trans hp')).2)
+
+/-- **The cross ratios for the branch matrices at gluing parameters `0` are those of the special
+points.** Let `y` be homogeneous coordinates of the special points as in
+`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`, and let `p k` be the special point of
+`plumbComponent C q` at the projection of the mark of `q k` onto it. Then the quotient `projDiv`
+of the numerator by the denominator of the cross ratio of the vectors of the marks of `q` on
+`plumbComponent C q`, for the branch matrices with all gluing parameters `0`, is the cross ratio
+of the points `OnePoint.ofHomogeneous (y (p k))`. -/
+theorem projDiv_crossRatioNum_branchMatrix_zero [DecidableEq K]
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) (q : Fin 4 ↪ L)
+    {p : Fin 4 → C.Flag × Bool ⊕ L}
+    (hp : ∀ k, C.marking.specialPoint (p k) =
+      ⟨C.plumbComponent q, C.pointToward (C.plumbComponent q) (q k)⟩) :
+    projDiv ↑(C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q)
+        ↑(C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q) =
+      crossRatio (ofHomogeneous (y (p 0))) (ofHomogeneous (y (p 1))) (ofHomogeneous (y (p 2)))
+        (ofHomogeneous (y (p 3))) := by
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  set w := C.plumbComponent q
+  set v : Fin 4 → Fin 2 → K := fun k ↦
+    C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) w (q k)
+  have hpt {k l : Fin 4} (h : C.pointToward w (q k) ≠ C.pointToward w (q l)) :
+      ofHomogeneous (y (p k)) ≠ ofHomogeneous (y (p l)) :=
+    C.ofHomogeneous_ne_of_pointToward_ne y hy (hp k) (hp l) h
+  -- Each vector of a mark is a nonzero multiple of the coordinates of its projection.
+  have hv (k : Fin 4) : ∃ c : K, c ≠ 0 ∧ v k = c • y (p k) := by
+    obtain ⟨r, hr, c, hc, hm⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y hy hZ w (q k)
+    obtain rfl : r = p k := C.marking.specialPoint_injective (hr.trans (hp k).symm)
+    exact ⟨c, hc, hm⟩
+  -- The coordinates of the projections are nonzero, since `p 0` and `p 1` are distinct special
+  -- points of `w`.
+  have hy0 (k : Fin 4) : y (p k) ≠ 0 := by
+    intro h0
+    have hsame (l : Fin 4) : p k = p l := hy _ _ (by rw [hp k, hp l])
+      (Matrix.det_eq_zero_of_row_eq_zero 0 fun j ↦ by simp [h0])
+    exact hpt h01 (by rw [← hsame 0, ← hsame 1])
+  choose c hc hcv using hv
+  have hv0 (k : Fin 4) : v k ≠ 0 := by
+    rw [hcv k]
+    exact smul_ne_zero (hc k) (hy0 k)
+  have hmk (k : Fin 4) : equivProjectivization K (ofHomogeneous (y (p k))) =
+      Projectivization.mk K (v k) (hv0 k) := by
+    rw [← equivProjectivization_ofHomogeneous (hv0 k), hcv k, ofHomogeneous_smul_of_ne_zero (hc k)]
+  rw [crossRatio_eq_det (p := fun k ↦ ofHomogeneous (y (p k))) hv0 hmk (hpt h01) (hpt h02)
+    (hpt h12), crossRatioNum_def, crossRatioDen_def]
+
+/-- **At gluing parameters `0` the cross ratios for the branch matrices are those of the tree
+with the special points at the points of their coordinates.** Let `y` be homogeneous coordinates
+of the special points as in `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`. Then the
+quotient `projDiv` of the numerator by the denominator of the cross ratio of the vectors of the
+marks of a quadruple `q` on `plumbComponent C q`, for the branch matrices with all gluing
+parameters `0`, is the cross ratio at `q` of the tree of spheres in which each special point `p`
+is moved to `OnePoint.ofHomogeneous (y p)`; for the plumbing matrices this is
+`TreeCurve.plumbCrossRatios_eq_crossRatios_stratumDeform`. -/
+theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) (q : Fin 4 ↪ L) :
+    projDiv ↑(C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q)
+        ↑(C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q) =
+      (C.moveSpecialPoints (fun p ↦ ofHomogeneous (y p))
+        fun _ _ ↦ C.eq_of_ofHomogeneous_eq y hy).crossRatios q := by
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  set w := C.plumbComponent q
+  have hx : ∀ p p', (C.marking.specialPoint p).1 = (C.marking.specialPoint p').1 →
+      ofHomogeneous (y p) = ofHomogeneous (y p') → p = p' :=
+    fun _ _ ↦ C.eq_of_ofHomogeneous_eq y hy
+  choose p hp _ _ _ using fun k ↦ C.exists_markVector_branchMatrix_zero_eq_smul y hy hZ w (q k)
+  -- In the moved tree, the projection of the mark of `q k` onto `w` is the point of `y (p k)`.
+  have hpt (k : Fin 4) : (C.moveSpecialPoints _ hx).pointToward w (q k) = ofHomogeneous (y (p k)) :=
+    pointToward_moveSpecialPoints hx (hp k)
+  have hD {k l : Fin 4} (h : C.pointToward w (q k) ≠ C.pointToward w (q l)) :
+      (C.moveSpecialPoints _ hx).pointToward w (q k) ≠
+        (C.moveSpecialPoints _ hx).pointToward w (q l) := by
+    rw [hpt, hpt]
+    exact C.ofHomogeneous_ne_of_pointToward_ne y hy (hp k) (hp l) h
+  rw [C.projDiv_crossRatioNum_branchMatrix_zero y hy hZ q hp,
+    crossRatios_eq_crossRatio (hD h01) (hD h02) (hD h12), hpt, hpt, hpt, hpt]
 
 end Field
 
