@@ -330,7 +330,6 @@ finite dimension, and let `φ : M ≃ₜ N` be a homeomorphism. The identificati
 pushforward along `φ`, followed by the transport `φ_* 𝔬_M ≅ 𝔬_N` of
 `orientationSheafPushforwardIsoOfFinrankEq`, is the isomorphism `(φ⁻¹)^* 𝔬_M ≅ 𝔬_N` of
 `orientationSheafPullbackIsoOfFinrankEq` for `φ⁻¹`, `𝔬_M` and `𝔬_N` the orientation sheaves. -/
-@[reassoc]
 theorem pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom
     (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N) :
     (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
@@ -358,6 +357,25 @@ theorem pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIso
   -- `rfl`: the two sides agree up to the same coercions, in the proofs that `φ⁻¹` is a local
   -- homeomorphism
   rfl
+
+/-- `pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom`
+followed by a morphism `h` out of `𝔬_N`, with the composite on the left associated to the right.
+It is stated by hand: the two morphisms on the left compose only after unfolding coercions, so the
+lemma that `@[reassoc]` makes keeps them associated to the left, and `rw` does not find it in a
+right-associated goal. -/
+theorem
+    pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom_assoc
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N)
+    {Z : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of N)} (h : orientationSheaf k N I₂ ⟶ Z) :
+    (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
+          (orientationSheaf k M I₁) ≫
+        (orientationSheafPushforwardIsoOfFinrankEq k I₁ I₂ hE φ.toContinuousMap
+          φ.isHomeomorph).hom ≫ h =
+      (orientationSheafPullbackIsoOfFinrankEq k I₂ I₁ hE.symm φ.symm).hom ≫ h :=
+  (Category.assoc _ _ _).symm.trans <| congrArg (· ≫ h) <|
+    pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom k I₁ I₂
+      hE φ
 
 end Pullback
 
