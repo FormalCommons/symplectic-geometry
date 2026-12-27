@@ -62,7 +62,9 @@ determinant is `-τ f * (det (Z e) * det (Z e.rev))` (`TreeCurve.det_branchMatri
 with the matrix of the reverse branch is `τ f * (det (Z e) * det (Z e.rev))` times the identity
 (`TreeCurve.branchMatrix_mul_branchMatrix_rev`), and at `τ f = 0` it has rank one, with image the
 line of `Z e *ᵥ ![0, 1]` (`TreeCurve.branchMatrix_mulVec_of_eq_zero`), so that the rank-one
-induction above applies (`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`).
+induction above applies (`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`): there the
+vectors of two marks with distinct projections onto a component are independent
+(`TreeCurve.det_markVector_branchMatrix_zero_ne_zero`).
 
 The plumbing matrices are the case of affine coordinates `Z e = !![1, x (.inl e); 0, 1]`
 (`TreeCurve.branchMatrix_eq_plumbingMatrix`), for positions `x p` of the special points and gluing
@@ -87,7 +89,7 @@ spans the line of `stratumChart C v • C.pointToward v i`
 (`TreeCurve.mk_markVector_stratumCoord_zero`), and, its entries being polynomial, it stays nonzero
 near `(0, 0)` (`TreeCurve.eventually_markVector_ne_zero`). There the vectors of two marks with
 distinct projections onto `v` are independent
-(`TreeCurve.det_markVector_stratumCoord_zero_ne_zero`).
+(`TreeCurve.det_markVector_stratumCoord_zero_ne_zero`), the case of the branch matrices.
 
 ## Main definitions
 
@@ -682,7 +684,9 @@ positions and of the gluing parameters. -/
 theorem map_plumbingMatrix (φ : R →+* S) (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
     (e : (serreGraph C.data).E) :
     φ.mapMatrix (C.plumbingMatrix x t e) = C.plumbingMatrix (φ ∘ x) (φ ∘ t) e := by
-  rw [plumbingMatrix_def, plumbingMatrix_def]
+  rw [← branchMatrix_eq_plumbingMatrix, map_branchMatrix, ← branchMatrix_eq_plumbingMatrix]
+  congr 1
+  funext e
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
@@ -739,6 +743,28 @@ theorem exists_markVector_branchMatrix_zero_eq_smul
     (fun e ↦ ⟨1, one_ne_zero, fun u ↦ by
       rw [C.branchMatrix_mulVec_eq_det_smul_of_eq_zero Z (τ := 0) (Pi.zero_apply _), one_mul,
         hZ, hZ]⟩) v i
+
+/-- **At gluing parameters `0`, marks with distinct projections have independent vectors.** Let
+`y` be homogeneous coordinates of the special points as in
+`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`. If the projections of the marks of `i`
+and `j` onto `v` are distinct, the vectors of these marks on `v`, for the branch matrices with all
+gluing parameters `0`, span distinct lines. -/
+theorem det_markVector_branchMatrix_zero_ne_zero
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) {v : C.V} {i j : L}
+    (h : C.pointToward v i ≠ C.pointToward v j) :
+    (Matrix.of ![C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i,
+      C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v j]).det ≠ 0 := by
+  -- Each vector is a nonzero multiple of the coordinates of the projection of its mark.
+  obtain ⟨a, ha, c, hc, hi⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y hy hZ v i
+  obtain ⟨b, hb, d, hd, hj⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y hy hZ v j
+  rw [hi, hj, Matrix.det_of_smul_smul]
+  refine mul_ne_zero (mul_ne_zero hc hd) fun hab ↦ h ?_
+  have hab := hy a b ((congrArg Sigma.fst ha).trans (congrArg Sigma.fst hb).symm) hab
+  subst hab
+  exact eq_of_heq (Sigma.mk.inj (ha.symm.trans hb)).2
 
 /-- **The vectors of the marks at gluing parameters zero.** For positions `x` of the special
 points that are pairwise distinct on each component and all gluing parameters `0`, the vector of
@@ -859,9 +885,11 @@ theorem det_markVector_stratumCoord_zero_ne_zero {v : C.V} {i j : L}
         (fun k ↦ ![C.stratumCoord (.inr k), 1]) v i,
       C.markVector (C.plumbingMatrix C.stratumCoord 0)
         (fun k ↦ ![C.stratumCoord (.inr k), 1]) v j]).det ≠ 0 := by
-  rw [Ne, ← eq_iff_det_eq_zero (C.mk_markVector_stratumCoord_zero v i).symm
-    (C.mk_markVector_stratumCoord_zero v j).symm]
-  exact (MulAction.injective _).ne h
+  rw [← funext (C.branchMatrix_eq_plumbingMatrix C.stratumCoord 0)]
+  exact C.det_markVector_branchMatrix_zero_ne_zero (fun p ↦ ![C.stratumCoord p, 1])
+    (fun p q hpq hd ↦ C.eq_of_stratumCoord_eq hpq
+      (by simpa [Matrix.det_fin_two, sub_eq_zero] using hd))
+    (fun e ↦ by ext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct]) h
 
 /-- **The vectors of the marks for the plumbing matrices are continuous in the parameters**, their
 entries being polynomials in `(s, t)` (`TreeCurve.markVector_eq_eval_comp`). -/

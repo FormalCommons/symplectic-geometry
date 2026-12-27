@@ -21,9 +21,11 @@ coordinates `Z e` at the branches and gluing parameters `τ f` are defined in
 `Smooth/Plumbing/Matrix.lean`, with their facts about a single branch: the product with the
 reverse branch (`TreeCurve.branchMatrix_mul_branchMatrix_rev`), the rank-one statement at
 `τ f = 0` (`TreeCurve.branchMatrix_mulVec_of_eq_zero`,
-`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`), the behaviour under ring
-homomorphisms (`TreeCurve.map_branchMatrix`), and the plumbing matrices as the case of affine
-coordinates (`TreeCurve.branchMatrix_eq_plumbingMatrix`). This file goes on from there:
+`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`), the independence there of the vectors
+of marks with distinct projections (`TreeCurve.det_markVector_branchMatrix_zero_ne_zero`), the
+behaviour under ring homomorphisms (`TreeCurve.map_branchMatrix`), and the plumbing matrices as
+the case of affine coordinates (`TreeCurve.branchMatrix_eq_plumbingMatrix`).
+This file goes on from there:
 
 * for the matrices `Z e * !![1, σ e; 0, 1]` of the coordinates moved by node positions `σ e`,
   the branch matrices, their transition matrices, the vectors of the marks and the denominators
@@ -33,8 +35,6 @@ coordinates (`TreeCurve.branchMatrix_eq_plumbingMatrix`). This file goes on from
   `TreeCurve.crossRatioDen_branchMatrix_eq_eval`);
 * for nonzero gluing parameters and invertible `Z` the vectors of a mark on two components
   correspond up to a nonzero scalar (`TreeCurve.exists_markVector_branchMatrix_eq_smul_mulVec`);
-* at gluing parameters `0`, marks with distinct projections onto a component have independent
-  vectors (`TreeCurve.det_markVector_branchMatrix_zero_ne_zero`);
 * at gluing parameters `0`, by `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul` of
   `Smooth/Plumbing/Matrix.lean`, the cross ratios of the vectors of the marks are those of the
   points of the coordinates of the special points
@@ -201,28 +201,6 @@ theorem exists_markVector_branchMatrix_eq_smul_mulVec
       · rw [Bool.not_false]
       · rw [Bool.not_true, mul_comm (Z (f, true)).det])
     m v w i
-
-/-- **At gluing parameters `0`, marks with distinct projections have independent vectors.** Let
-`y` be homogeneous coordinates of the special points as in
-`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`. If the projections of the marks of `i`
-and `j` onto `v` are distinct, the vectors of these marks on `v`, for the branch matrices with all
-gluing parameters `0`, span distinct lines. -/
-theorem det_markVector_branchMatrix_zero_ne_zero
-    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
-    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
-      (Matrix.of ![y p, y q]).det = 0 → p = q)
-    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) {v : C.V} {i j : L}
-    (h : C.pointToward v i ≠ C.pointToward v j) :
-    (Matrix.of ![C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i,
-      C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v j]).det ≠ 0 := by
-  -- Each vector is a nonzero multiple of the coordinates of the projection of its mark.
-  obtain ⟨a, ha, c, hc, hi⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y hy hZ v i
-  obtain ⟨b, hb, d, hd, hj⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y hy hZ v j
-  rw [hi, hj, Matrix.det_of_smul_smul]
-  refine mul_ne_zero (mul_ne_zero hc hd) fun hab ↦ h ?_
-  have hab := hy a b ((congrArg Sigma.fst ha).trans (congrArg Sigma.fst hb).symm) hab
-  subst hab
-  exact eq_of_heq (Sigma.mk.inj (ha.symm.trans hb)).2
 
 /-- **The denominator of a finite cross ratio does not vanish at gluing parameters `0`.** Let `y`
 be homogeneous coordinates of the special points as in
