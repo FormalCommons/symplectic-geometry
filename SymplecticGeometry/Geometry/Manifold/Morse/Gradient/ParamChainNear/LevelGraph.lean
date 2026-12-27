@@ -339,7 +339,7 @@ end IsGluingTower
 /-- A step of `BoxChainData.IsBrokenEndChainsChart.exists_injOn_levelCoords`: the largest of
 finitely many differences `v j`, `j < n`, `vₛ` (when `ps`) and `vₑ` (when `pe`). If every bound
 `c` on all of them puts each within `δ * c` of its set, and on each level a difference within `δ`
-times its norm of its set gives a statement `P` which makes the difference vanish, then `P` holds
+times its norm of its set gives a statement `Q` which makes the difference vanish, then `Q` holds
 on every level. -/
 private theorem forall_of_forall_infDist_le_mul {n : ℕ} {E : Type*} [NormedAddCommGroup E]
     {v : ℕ → E} {vₛ vₑ : E} {C : ℕ → Set E} {Cₛ Cₑ : Set E} {ps pe : Prop} {Q : ℕ → Prop}
