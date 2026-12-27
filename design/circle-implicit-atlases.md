@@ -913,10 +913,10 @@ The steps, in building order:
    `MFSet.triangulationCylinderι₀ : Y ⟶ _` and
    `MFSet.triangulationCylinderι₁ : MFSet.simplicial ⟶ _` are injective on
    indices with disjoint ranges, so the morphism from their coproduct
-   (`MFSet.sigma`, `MFSet.sigmaDesc`) is injective on indices. The axioms
-   and the API follow `ChainModel/MFSet/SimplicialCylinder.lean`, whose
-   MF-set is the case of `MFSet.simplicial` with its standard
-   triangulation. That file need not be rewritten on top of this one.
+   (`MFSet.sigma`, `MFSet.sigmaDesc`) is injective on indices. Its case of
+   `MFSet.simplicial` with its standard triangulation is the cylinder
+   MF-set that `ChainModel/MFSet/SimplicialCylinder.lean` reads through
+   the standard simplices.
    Blocked by step 2.
 4. **The retraction**, in the same file or next to it.
    `MFSet.IsSaturated.exists_triangulationCylinder_retraction`: for `Y`
