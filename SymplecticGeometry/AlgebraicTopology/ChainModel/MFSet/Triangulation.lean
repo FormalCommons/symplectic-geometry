@@ -421,8 +421,7 @@ def subdivision : Y.Triangulation where
       (τ.realizes_faceIso i s))
   realizes_faceIso i s :=
     (funext (τ.triangulatedFaceIso_subdivisionPLTriangulation_apply i s)).symm ▸
-      (PLCell.Iso.realizes_subdivision _ _ _).comp (OrderedTriangulation.realizes_iff.mpr
-        (PLCell.e_symm_subdivisionFaceIso_apply_val (X := τ.cell i) (s := s)))
+      (PLCell.Iso.realizes_subdivision _ _ _).comp PLCell.realizes_subdivisionFaceIso
 
 @[simp]
 theorem subdivision_plTriangulation (i : Y.ι) :
