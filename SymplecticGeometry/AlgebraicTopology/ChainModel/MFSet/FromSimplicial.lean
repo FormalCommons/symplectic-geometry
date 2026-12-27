@@ -38,7 +38,7 @@ from the coproduct of the two ends that is `triangulationCylinderι₀` on the f
 `triangulationCylinderι₁` on the second (`SymplecticGeometry.MFSet.sigmaDesc`,
 `SymplecticGeometry.MFSet.sigmaDesc_triangulationCylinderEndsι_injective`), using that the cells of
 this cylinder MF-set are collared
-(`SymplecticGeometry.MFSet.hasCollaredCells_triangulationCylinder_simplicialTriangulation`).
+(`SymplecticGeometry.MFSet.hasCollaredCells_triangulationCylinder`).
 
 ## Main results
 
@@ -91,7 +91,7 @@ theorem IsSaturated.exists_triangulationCylinder_simplicialTriangulation_hom (hY
     ∃ h : triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation ⟶ Y,
       triangulationCylinderι₀ _ _ ≫ h = f ∧ triangulationCylinderι₁ _ _ ≫ h = g := by
   obtain ⟨h, hh⟩ := hY.exists_comp_eq_of_injective
-    hasCollaredCells_triangulationCylinder_simplicialTriangulation _
+    (hasCollaredCells_triangulationCylinder _ _ hasCollaredCells_simplicial) _
     (sigmaDesc_triangulationCylinderEndsι_injective _ _)
     (sigmaDesc fun | ⟨false⟩ => f | ⟨true⟩ => g)
   have h0 := sigmaι _ ⟨false⟩ ≫= hh

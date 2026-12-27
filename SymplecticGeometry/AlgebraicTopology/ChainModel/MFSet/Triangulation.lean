@@ -846,8 +846,16 @@ theorem simplicialTriangulation_plTriangulation (n : simplicial.{u}.ι) :
     simplicialTriangulation.plTriangulation n = PLCell.PLTriangulation.refl _ :=
   (rfl)
 
+/-- The cells triangulated by the standard triangulation of the standard simplicial MF-set are
+the standard simplices. -/
+@[simp]
+theorem simplicialTriangulation_cell (n : simplicial.{u}.ι) :
+    simplicialTriangulation.cell n = PLCell.simplex.{u} n.down :=
+  (rfl)
+
 /-- The isomorphisms from the standard simplices to the cells triangulated by the standard
 triangulation are identities. -/
+@[simp]
 theorem simplicialTriangulation_cellIso (n : simplicial.{u}.ι) :
     simplicialTriangulation.cellIso n = 𝟙 (PLCell.simplex.{u} n.down) :=
   ConcreteCategory.hom_ext _ _ fun x =>
@@ -855,6 +863,7 @@ theorem simplicialTriangulation_cellIso (n : simplicial.{u}.ι) :
 
 /-- The face identifications of the standard simplicial MF-set, read between the cells
 triangulated by the standard triangulation, are `PLCell.simplexFaceIso`. -/
+@[simp]
 theorem simplicialTriangulation_faceIso (n : simplicial.{u}.ι)
     (V : (PLCell.simplex.{u} n.down).Idx) :
     simplicialTriangulation.faceIso n V = PLCell.simplexFaceIso n.down V :=

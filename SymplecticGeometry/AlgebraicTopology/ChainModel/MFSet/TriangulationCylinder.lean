@@ -70,9 +70,9 @@ the coproduct of the two ends, extends the morphism from that coproduct to `Y` g
 any `f : MFSet.simplicial ⟶ Y`. This gives a morphism `triangulationCylinder τ hτ ⟶ Y` that is
 `𝟙 Y` at the end `0` and `f` at the end `1`
 (`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_retraction`), as
-`SymplecticGeometry.MFSet.IsSaturated.exists_simplicialCylinder_hom` does for
-`SymplecticGeometry.MFSet.simplicialCylinder`. These are the cylinders of Pardon's proof of
-[Pardon2016, Lemma 8.7.7], built there by induction on dimension.
+`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_simplicialTriangulation_hom`
+does for the cylinder of `SymplecticGeometry.MFSet.simplicialTriangulation`. These are the
+cylinders of Pardon's proof of [Pardon2016, Lemma 8.7.7], built there by induction on dimension.
 
 ## Main definitions
 

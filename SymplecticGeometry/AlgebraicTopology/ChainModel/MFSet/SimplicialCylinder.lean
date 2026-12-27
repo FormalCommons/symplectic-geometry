@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.SimplexFace
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.TriangulationCylinder
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Collar
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Collar
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 
 /-!
@@ -29,14 +26,10 @@ between the simplices at the two ends appear in Pardon's proof of [Pardon2016, L
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.triangulationCylinder_simplicialTriangulation_cell_cyl`: the cell of
-  the cylinder of `n` is the cylinder on the standard `n`-simplex.
 * `SymplecticGeometry.MFSet.triangulationCylinder_simplicialTriangulation_faceIso_cyl_atZero`,
   `SymplecticGeometry.MFSet.triangulationCylinder_simplicialTriangulation_faceIso_cyl_atOne`,
   `SymplecticGeometry.MFSet.triangulationCylinder_simplicialTriangulation_faceIso_cyl_interval`:
   its face identifications, read through the standard simplices.
-* `SymplecticGeometry.MFSet.hasCollaredCells_triangulationCylinder_simplicialTriangulation`: its
-  cells are collared.
 
 ## References
 
@@ -59,16 +52,10 @@ universe u
 
 open PLCell PLCell.CylinderIdx TriangulationCylinderIdx
 
-/-- In the cylinder MF-set of the standard triangulation of the standard simplices, the cell of
-the cylinder of `n` is the cylinder on the standard `n`-simplex. -/
-theorem triangulationCylinder_simplicialTriangulation_cell_cyl (n : simplicial.{u}.ι) :
-    (triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation).cell
-        (cyl n) = (simplex.{u} n.down).cylinder :=
-  (rfl)
-
 /-- In the cylinder MF-set of the standard triangulation of the standard simplices, the face of
 the cylinder on the standard `n`-simplex at `V × {0}` is identified with the standard simplex of
 dimension `V.card - 1` at the end `0` by `PLCell.cylinderFaceAtZeroSimplexIso V`. -/
+@[simp]
 theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_atZero (n : simplicial.{u}.ι)
     (V : (simplex.{u} n.down).Idx) :
     (triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation).faceIso
@@ -85,6 +72,7 @@ theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_atZero (n : si
 /-- In the cylinder MF-set of the standard triangulation of the standard simplices, the face of
 the cylinder on the standard `n`-simplex at `σ × {1}` is identified with the standard simplex of
 dimension `σ.card - 1` at the end `1` by `PLCell.cylinderFaceAtOneSimplexIso σ`. -/
+@[simp]
 theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_atOne (n : simplicial.{u}.ι)
     (σ : Face (simplex.{u} n.down).triangulation.K) :
     (triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation).faceIso
@@ -102,6 +90,7 @@ theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_atOne (n : sim
 /-- In the cylinder MF-set of the standard triangulation of the standard simplices, the face of
 the cylinder on the standard `n`-simplex at `V × Δ¹` is identified with the cylinder on the
 standard simplex of dimension `V.card - 1` by `PLCell.cylinderFaceIntervalSimplexIso V`. -/
+@[simp]
 theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_interval (n : simplicial.{u}.ι)
     (V : (simplex.{u} n.down).Idx) :
     (triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation).faceIso
@@ -113,16 +102,6 @@ theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_interval (n : 
     cylinderSimplexFaceIso_def]
   exact congrArg (cylinderFaceIntervalIso (simplex.{u} n.down) V ≫ ·)
     (Iso.cylinder_congr (simplicialTriangulation_faceIso n V) _ _ _ _)
-
-/-- The cylinder MF-set of the standard triangulation of the standard simplices has collared
-cells: its cells are the standard simplices and their cylinders. -/
-theorem hasCollaredCells_triangulationCylinder_simplicialTriangulation :
-    (triangulationCylinder simplicialTriangulation.{u}
-      isOrdered_simplicialTriangulation).HasCollaredCells :=
-  hasCollaredCells_iff.mpr fun
-  | .zero n => PLCell.isCollared_simplex n.down
-  | .cyl n => PLCell.isCollared_cylinder_simplex n.down
-  | .one n => PLCell.isCollared_simplex n
 
 end MFSet
 
