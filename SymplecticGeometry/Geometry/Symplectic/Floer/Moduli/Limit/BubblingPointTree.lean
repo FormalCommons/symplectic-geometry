@@ -258,7 +258,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       (fun _ b hb ↦ T.two_le_natCard_of_sphere_eq b
         (SmoothTwoForm.BubbleTreeLevels.isStable_iff.1 hTs b) hb)
       (BubbleLevelTree.addRootSphere_def (T := T.toBubbleLevelTree) z T.sphere ▸ hc)
-  obtain ⟨R, U, hUA, hUr, hUS, hUV, hUsum⟩ :=
+  obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUsum⟩ :=
     BubbleLevelTree.exists_isAttached_sum_eq_of_isLevelData_isNeckData (T.addRoot z)
       (BubbleLevelTree.isAttached_addRootSphere _ z hTa) hstabT
       ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ hV _) hl (fun b ↦ hVS _)
@@ -268,8 +268,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
         have := hpar' a.val
         rw [h, BubbleLevelTree.parent_root] at this
         exact Option.some_ne_none _ this.symm)
-      (N := fun a ↦ S ⟨_, a.property⟩) (W := fun a ↦ V ⟨_, a.property⟩) (fun a ↦ hV _)
-      (fun a ↦ (hVr _).trans (hval a.val).symm) (fun a ↦ hVS _)
+      (N := fun a ↦ S ⟨_, a.property⟩) (W := fun a ↦ V ⟨_, a.property⟩)
+      fun a ↦ ⟨hV _, (hVr _).trans (hval a.val).symm, hVS _⟩
   -- Each sphere of the new tree is constant, one of `T`, or one of the trees of the components.
   have hreg (X : R.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U X) ∧
       IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))

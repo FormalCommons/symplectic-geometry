@@ -5,7 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.VectorBundle.Hom
+import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+import TauCeti.Analysis.Normed.Operator.FiniteDimensional
 import TauCeti.Topology.VectorBundle.Trivialization
 
 /-!
@@ -27,6 +30,10 @@ for the application of linear maps, the bundle of linear maps is read through Ma
 * `Filter.Tendsto.add_totalSpace`, `Filter.Tendsto.sub_totalSpace`: limits of fibrewise sums and
   differences.
 * `Filter.Tendsto.clm_bundle_apply`: limits of fibrewise linear maps applied to vectors.
+* `Bundle.tendsto_prod_mk_apply_of_forall_tendsto`: fibrewise linear maps from a
+  finite-dimensional space that converge on each vector converge jointly in the vector. Read in
+  the trivialization at the limit point, convergence on each vector is convergence in operator
+  norm (Tau Ceti's `ContinuousLinearMap.tendsto_pointwise_iff_tendsto_of_finiteDimensional`).
 -/
 
 public section
@@ -136,5 +143,38 @@ theorem clm_bundle_apply
 end Apply
 
 end Filter.Tendsto
+
+namespace Bundle
+
+variable {𝕜 B F G : Type*} [NontriviallyNormedField 𝕜] [TopologicalSpace B]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+  [FiniteDimensional 𝕜 G] {E : B → Type*} [∀ x, AddCommMonoid (E x)] [∀ x, Module 𝕜 (E x)]
+  [∀ x, TopologicalSpace (E x)] [TopologicalSpace (TotalSpace F E)] [FiberBundle F E]
+  [VectorBundle 𝕜 F E] {α : Type*} {l : Filter α} {b : α → B} {A : ∀ a, G →L[𝕜] E (b a)}
+  {b₀ : B} {A₀ : G →L[𝕜] E b₀}
+
+/-- **Convergence of fibrewise linear maps on each vector is joint convergence.** Let
+`A a : G →L E (b a)` be linear maps from a finite-dimensional space into the fibres of a vector
+bundle along `b : α → B`, and `A₀ : G →L E b₀`. If along a filter `l` each `(b a, A a v)` tends
+to `(b₀, A₀ v)` in the total space, then `(b a, A a v)` tends to `(b₀, A₀ v₀)` as `v → v₀` and
+`a` goes along `l` together. -/
+theorem tendsto_prod_mk_apply_of_forall_tendsto
+    (hA : ∀ v, Tendsto (fun a ↦ TotalSpace.mk' F (b a) (A a v)) l
+      (𝓝 (TotalSpace.mk' F b₀ (A₀ v)))) (v₀ : G) :
+    Tendsto (fun p : G × α ↦ TotalSpace.mk' F (b p.2) (A p.2 p.1)) (𝓝 v₀ ×ˢ l)
+      (𝓝 (TotalSpace.mk' F b₀ (A₀ v₀))) := by
+  set e := trivializationAt F E b₀
+  have hb₀ : b₀ ∈ e.baseSet := mem_baseSet_trivializationAt F E b₀
+  -- Read in `e`, the maps converge on each vector, hence in operator norm.
+  have hL : Tendsto (fun a ↦ e.continuousLinearMapAt 𝕜 (b a) ∘L A a) l
+      (𝓝 (e.continuousLinearMapAt 𝕜 b₀ ∘L A₀)) :=
+    ContinuousLinearMap.tendsto_pointwise_iff_tendsto_of_finiteDimensional.1 fun v ↦ by
+      simpa using ((e.tendsto_mk_nhds_mk_iff 𝕜 hb₀).1 (hA v)).2
+  rw [e.tendsto_mk_nhds_mk_iff 𝕜 hb₀]
+  refine ⟨((e.tendsto_mk_nhds_mk_iff 𝕜 hb₀).1 (hA 0)).1.comp tendsto_snd, ?_⟩
+  simpa [Function.comp_def] using (isBoundedBilinearMap_apply.continuous.tendsto _).comp
+    ((hL.comp tendsto_snd).prodMk_nhds tendsto_fst)
+
+end Bundle
 
 end
