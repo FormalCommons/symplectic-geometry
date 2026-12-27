@@ -42,7 +42,7 @@ as a type, is `Finset.orderIsoOfFin`.
   elements.
 * `Finset.map_compl_orderEmbOfFin`: the image of the complement of a set of positions is the
   rest of `t`.
-* `Finset.orderEmbOfFin_ulift_fin`: the increasing enumeration of a finset of
+* `Finset.orderEmbOfFin_univ_ulift`: the increasing enumeration of a finset of
   `ULift (Fin (n + 1))` with `n + 1` elements is `ULift.up`.
 -/
 
@@ -126,7 +126,7 @@ theorem map_compl_orderEmbOfFin {α : Type*} [LinearOrder α] {t : Finset α} {m
 
 /-- A finset of `ULift (Fin (n + 1))` with `n + 1` elements is all of it, so its elements, listed
 in increasing order, are `ULift.up i` for `i : Fin (n + 1)`, in the order of `i`. -/
-theorem orderEmbOfFin_ulift_fin.{u} {n : ℕ} {s : Finset (ULift.{u} (Fin (n + 1)))}
+theorem orderEmbOfFin_univ_ulift.{u} {n : ℕ} {s : Finset (ULift.{u} (Fin (n + 1)))}
     (h : #s = n + 1) (i : Fin (n + 1)) : s.orderEmbOfFin h i = ULift.up i :=
   congrFun (orderEmbOfFin_unique h
     (fun _ => (eq_univ_of_card s (by simpa using h)) ▸ mem_univ _)

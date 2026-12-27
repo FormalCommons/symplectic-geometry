@@ -411,7 +411,7 @@ theorem cellGenerator_simplex {n : ℕ} (ρ : C(PLCell.simplex.{u} n, X))
     cellGenerator (PLCell.simplex.{u} n) ρ c = ⟨⟨n⟩, PLCell.simplex_dim_top, ρ⟩ := by
   -- The vertices of `c` are all the vertices, enumerated in increasing order by `ULift.up`.
   have he : (fun i : ULift.{u} (Fin (n + 1)) => c.vertexEmbedding i.down) = id :=
-    funext fun i => c.coe_vertexEmbedding ▸ Finset.orderEmbOfFin_ulift_fin c.property i.down
+    funext fun i => c.coe_vertexEmbedding ▸ Finset.orderEmbOfFin_univ_ulift c.property i.down
   refine Generator.ext rfl fun x => ?_
   rw [eqToHom_refl, CategoryTheory.id_apply, cellGenerator_map_apply]
   refine congrArg ρ ((PLCell.simplex.{u} n).triangulation.e.symm.injective (Subtype.ext ?_))
