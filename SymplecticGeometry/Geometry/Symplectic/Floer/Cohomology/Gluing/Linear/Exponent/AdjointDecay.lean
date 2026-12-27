@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Adjoint.Decay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.WeightedDecay
 import TauCeti.Analysis.Sobolev.Strip.ExpWeight
-import TauCeti.Topology.UniformSpace.UniformConvergence.Bounded
 
 /-!
 # Decay of the `L²` annihilators of the weighted cylinder operator
@@ -37,9 +36,10 @@ This is
 `Floer.exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero`
 for the field `a = (Φ i).weightedCoeff κ`: it is smooth
 (`IsAdmissibleWeight.contDiff_weightedCoeff`),
-bounded on the strip, since it is continuous and has uniform limits at both ends
-(`CylinderFrame.tendstoUniformlyOn_weightedCoeff_atTop` and `_atBot`, then Tau Ceti's
-`TauCeti.exists_forall_norm_le_of_tendstoUniformlyOn`), and its limits are the stationary
+bounded on the plane, since the derivative of an admissible weight is bounded
+(`IsAdmissibleWeight.exists_norm_deriv_le`, then `CylinderFrame.exists_norm_weightedCoeff_le`),
+and it converges uniformly in `t` at both ends
+(`CylinderFrame.tendstoUniformlyOn_weightedCoeff_atTop` and `_atBot`) to the stationary
 fields of the shifted limit loops of shift `δ`. Shifting those once more by `±δ' i` gives the
 shifted loops of `δ - δ' ∈ [0, δ]`, which are nondegenerate by admissibility
 (`CylinderFrame.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop_sub_smul`,
@@ -111,15 +111,13 @@ theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_weightedCoeff
   have hlimp := (Φ i).tendstoUniformlyOn_weightedCoeff_atTop hκ.tendsto_deriv_atTop
   have hlimm := (Φ i).tendstoUniformlyOn_weightedCoeff_atBot hκ.tendsto_deriv_atBot
   have hcont := hκ.contDiff_weightedCoeff i
-  -- The field is bounded on the strip, hence so is its zero-order part.
-  obtain ⟨K, hK⟩ := exists_forall_norm_le_of_tendstoUniformlyOn isCompact_Icc
-    (hcont.continuous.continuousOn) hlimm hlimp
+  -- The field is bounded on the plane, hence so is its zero-order part.
+  obtain ⟨L, hL⟩ := hκ.exists_norm_deriv_le
+  obtain ⟨K, hK⟩ := (Φ i).exists_norm_weightedCoeff_le hL
   have hBK : ∀ z ∈ (univ : Set ℝ) ×ˢ Icc 0 1,
-      ‖((Φ i).weightedCoeff κ z).comp (inl ℝ F (F × F))‖ ≤ K.toNNReal := fun z hz ↦ by
-    refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
-    refine (mul_le_of_le_one_right (norm_nonneg _)
-      (ContinuousLinearMap.norm_inl_le_one ℝ F (F × F))).trans ?_
-    exact (hK z.1 z.2 hz.2).trans (le_max_left _ _)
+      ‖((Φ i).weightedCoeff κ z).comp (inl ℝ F (F × F))‖ ≤ K := fun z _ ↦
+    (ContinuousLinearMap.opNorm_comp_le _ _).trans <| (mul_le_of_le_one_right (norm_nonneg _)
+      (ContinuousLinearMap.norm_inl_le_one ℝ F (F × F))).trans (hK z)
   exact exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero
     ((Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ)
     ((Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ) hκ.pos.le

@@ -345,7 +345,7 @@ face of `X` at `⊤` to `X`: the barycentric coordinates of a point of the face,
 along it, are those of the point in `X`. -/
 theorem realizes_faceTopIso (X : PLCell.{u}) :
     (X.face ⊤).triangulation.Realizes X.triangulation (X.faceVertexEmb ⊤) X.faceTopIso :=
-  OrderedTriangulation.realizes_iff.mpr fun x => by rw [coe_faceTopIso, face_e_symm_val]
+  X.coe_faceTopIso ▸ realizes_faceVertexEmb
 
 /-- The bijection of the vertices of the face of `X` at `⊤` with those of `X`: the inclusion
 `faceVertexEmb ⊤`, which realizes `faceTopIso` (`realizes_faceTopIso`) and is therefore onto. -/

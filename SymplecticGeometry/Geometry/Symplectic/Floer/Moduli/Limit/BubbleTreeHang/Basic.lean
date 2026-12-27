@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeReplaceLeaves
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.LevelData
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 import SymplecticGeometry.Algebra.BigOperators.Fiber
 public import SymplecticGeometry.SetTheory.Cardinal.NatCard
 
@@ -631,10 +632,11 @@ theorem two_le_natCard_hang_of_hangSphere_eq {u : T.ι → OnePoint ℂ → M}
 /-- **A sum over the spheres of `hang`** of a function that vanishes on constant maps is the sum
 over the spheres of `T` plus the sums over those of the trees `S b`. It holds for any `Fintype`
 instance on the levels of `hang`. -/
-theorem sum_hangSphere {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β)
-    (hf : ∀ m, f (fun _ ↦ m) = 0) (u : T.ι → OnePoint ℂ → M) (V : ∀ b, (S b).ι → OnePoint ℂ → M)
+theorem hasSphereSum_hangSphere (u : T.ι → OnePoint ℂ → M) (V : ∀ b, (S b).ι → OnePoint ℂ → M)
     {_ : Fintype (T.hang i q hqw S P e hl hleaf).ι} :
-    ∑ x, f (T.hangSphere i q hqw S P e hl hleaf u V x) = ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
+    HasSphereSum (T.hangSphere i q hqw S P e hl hleaf u V) fun f ↦
+      ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
+  refine hasSphereSum_iff.2 fun f hf ↦ ?_
   have h₂ (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) :
       ∑ x, f (replaceLeavesSphere (T := P p) (l := e p) (hl := hl p) (hleaf := hleaf p)
         (S := fun b ↦ S b.val) (fun _ _ ↦ u i (equivRealProdCLM.symm p.val : ℂ))
@@ -781,8 +783,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
           2 ≤ Nat.card {r // T.parent r = some a}) →
           (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
       (∀ x, (∃ m, U x = fun _ ↦ m) ∨ (∃ a, U x = u a) ∨ ∃ b j, U x = V b j) ∧
-      ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β), (∀ m, f (fun _ ↦ m) = 0) →
-        ∑ x ∈ @Finset.univ _ R.fintype, f (U x) = ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
+      HasSphereSum U fun f ↦ ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
   have hqw : ∀ b j, T.parent j = some i → T.w j ≠ q b := hl.w_ne
   have hVq : ∀ b, V b (S b).root ∞ = u i (equivRealProdCLM.symm (q b) : ℂ) := hl.value
   have : ∀ p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}, Nontrivial {b // q b = p.val} :=
@@ -803,7 +804,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
       hang_w_hangInr_root_of_forall T i q hqw S P e hroot hleaf hb⟩,
     fun p hp ↦ ?_, fun hS x hT ↦ two_le_natCard_hang_of_hangSphere_eq
       (fun p _ hx ↦ (hR p).two_le_natCard hx) x hT hS, fun x ↦ ?_,
-    fun f hf ↦ sum_hangSphere f hf u V⟩
+    hasSphereSum_hangSphere u V⟩
   swap
   · -- A level of `R` is a level of `T`, a level of some `S b`, or a constant level.
     induction x using hang_induction with

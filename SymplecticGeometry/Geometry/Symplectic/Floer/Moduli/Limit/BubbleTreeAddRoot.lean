@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeGraft
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 
 /-!
 # A new root level above a tree of bubble levels
@@ -47,8 +48,9 @@ neck above the old root is the neck above a level with a parent.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isFullSubtreeEmbedding_addRootEmb`: `T` with its
   spheres is a full subtree of the new tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_addRootSphere`,
-  `SymplecticGeometry.Floer.BubbleLevelTree.sum_addRootSphere`: the spheres are attached, and
-  sums over them of functions vanishing on constant maps are those over the spheres of `T`.
+  `SymplecticGeometry.Floer.BubbleLevelTree.hasSphereSum_addRootSphere`: the spheres are
+  attached, and sums over them of functions vanishing on constant maps are those over the spheres
+  of `T`.
 
 ## References
 
@@ -191,10 +193,9 @@ theorem isAttached_addRootSphere {u : T.ι → OnePoint ℂ → M} (hu : T.IsAtt
 
 /-- **A sum over the spheres of `addRoot T w₁`** of a function that vanishes on constant maps is
 its sum over the spheres `u` of `T`. It holds for any `Fintype` instance on the levels. -/
-theorem sum_addRootSphere {β : Type*} [AddCommMonoid β] {F : (OnePoint ℂ → M) → β}
-    (hF : ∀ m, F (fun _ ↦ m) = 0) (u : T.ι → OnePoint ℂ → M)
-    {_ : Fintype (T.addRoot w₁).ι} :
-    ∑ x, F (T.addRootSphere w₁ u x) = ∑ a, F (u a) := by
+theorem hasSphereSum_addRootSphere (u : T.ι → OnePoint ℂ → M) {_ : Fintype (T.addRoot w₁).ι} :
+    HasSphereSum (T.addRootSphere w₁ u) fun F ↦ ∑ a, F (u a) := by
+  refine hasSphereSum_iff.2 fun F hF ↦ ?_
   rw [addRootSphere_def, sum_graftSphere]
   simp [hF]
 
