@@ -6,8 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.OpenEmbedding
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 import SymplecticGeometry.Topology.IsLocalHomeomorph
 import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
