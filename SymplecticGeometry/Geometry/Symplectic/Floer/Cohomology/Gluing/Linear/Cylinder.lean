@@ -8,13 +8,13 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.ConleyZehnder.Propagator
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Exponent
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Frame
+public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
 public import TauCeti.Topology.Instances.AddCircle.Coe
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Continuous
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Basic
-import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.WeightedDecay
 import SymplecticGeometry.Topology.Homotopy.AddCircle
-import TauCeti.Geometry.Symplectic.Floer.AsymptoticOperator.SpectralFlow
 import TauCeti.Geometry.Symplectic.Floer.Sobolev.PathOfLoops
+import TauCeti.Topology.UniformSpace.UniformConvergence.Periodic
 
 /-!
 # The index of the weighted cylinder operator
@@ -35,8 +35,11 @@ the operator of the field `Φ.frameCoeff - κ' • fst`, on `W1p F r` for `2 ≤
 
 * `ThickenedTrajectory.CylinderFrame.weightedCoeff_apply_eq_weightedLoop`: the weighted field is
   the field of the path of loops `weightedLoop`.
-* `ThickenedTrajectory.CylinderFrame.tendsto_weightedLoop_atBot` and `…_atTop`: for an admissible
-  weight of rate `δ`, the path of loops tends to the shifted limit loops of shift `δ`.
+* `ThickenedTrajectory.CylinderFrame.tendsto_weightedLoop_atBot` and `…_atTop`: if `κ'` tends to
+  `-δ` at `-∞`, resp. to `δ` at `+∞`, the path of loops tends to the shifted limit loop of shift
+  `δ` there. Both come from `tendsto_weightedLoop_of_tendstoUniformlyOn` and the uniform limits of
+  the weighted field, `CylinderFrame.tendstoUniformlyOn_weightedCoeff_atBot` and `…_atTop`
+  (`Sobolev/WeightedDecay.lean`).
 * `ThickenedTrajectory.CylinderFrame.index_jetOperator_frameCoeff`: the index of the weighted
   operator on `W1p F r` is `gr ā - gr b̄`.
 
@@ -50,7 +53,8 @@ which are infinitesimally symplectic and nondegenerate, so Tau Ceti's
 `TauCeti.Floer.index_jetOperator_comp_subtypeL_eq_conleyZehnderIndex_sub` gives the index as the
 difference of the Conley–Zehnder indices of their propagators. Since the shifted limit loops are
 nondegenerate for every shift in `[0, δ]`, these indices are those of the unshifted limit loops
-(Tau Ceti's `TauCeti.Floer.conleyZehnderIndex_eq_conleyZehnderIndex_of_forall_isInvertible`), and
+(`conleyZehnderIndex_dysonSeriesLeftPath_eq_of_sub_smul_I`, from Tau Ceti's
+`TauCeti.Floer.conleyZehnderIndex_eq_conleyZehnderIndex_of_forall_isInvertible`), and
 `ThickenedTrajectory.CylinderFrame.conleyZehnderIndex_limitLoop_sub` (`Frame.lean`) identifies
 their difference with `gr ā - gr b̄`. This takes the weight off at the level of the asymptotic
 loops, rather than by a homotopy of Fredholm operators.
@@ -69,16 +73,6 @@ open TauCeti Filter Topology Set
 open scoped ENNReal InnerProductSpace
 
 namespace SymplecticGeometry
-
-/-- The propagator of a loop of infinitesimally symplectic maps for `Im ⟪·, ·⟫` preserves it. -/
-theorem imInnerSymplecticForm_dysonSeriesLeftPath {F : Type*} [NormedAddCommGroup F]
-    [InnerProductSpace ℂ F] [FiniteDimensional ℝ F]
-    {T : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
-    (hT : ∀ θ v w, (⟪T θ v, w⟫_ℂ).im + (⟪v, T θ w⟫_ℂ).im = 0) (t : unitInterval) (u v : F) :
-    imInnerSymplecticForm F (dysonSeriesLeftPath (AddCircle.continuous_comp_coe T) t u)
-        (dysonSeriesLeftPath (AddCircle.continuous_comp_coe T) t v) = imInnerSymplecticForm F u v :=
-  apply_dysonSeriesLeftPath_apply _ (fun r u w ↦ by
-    simpa only [imInnerSymplecticForm_apply] using hT r u w) t u v
 
 namespace Floer
 
@@ -171,138 +165,54 @@ theorem weightedCoeff_apply_eq_weightedLoop {κ : ℝ → ℝ} (hκ : Continuous
   simp only [Prod.fst_add, Prod.snd_add, add_zero, zero_add]
   abel
 
-/-- **The weighted loop operator near a shifted loop.** Let `D` be a field on jets with
-`D (a, 0, 0) = -i T a`, and `κ'(z.1) = e`. Then the weighted loop operator at `z` minus
-`T - e i` is `a ↦ i (Φ.frameCoeff z - D) (a, 0, 0)`, so its norm is at most that of
-`Φ.frameCoeff z - D`. -/
-theorem norm_weightedLoopCoeff_sub_le {κ : ℝ → ℝ} {z : ℝ × ℝ} {T : F →L[ℝ] F}
-    {D : F × F × F →L[ℝ] F} {e : ℝ}
-    (hD : ∀ a, D (a, 0, 0) = -(Complex.I • T a)) (he : deriv κ z.1 = e) :
-    ‖Φ.weightedLoopCoeff κ z - (T - e • Complex.I • ContinuousLinearMap.id ℝ F)‖ ≤
-      ‖Φ.frameCoeff z - D‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg (Φ.frameCoeff z - D)) fun a ↦ ?_
-  have hv : ‖((a, 0, 0) : F × F × F)‖ = ‖a‖ := by simp [Prod.norm_def]
-  have hId : (Φ.weightedLoopCoeff κ z - (T - e • Complex.I • ContinuousLinearMap.id ℝ F)) a =
-      Complex.I • ((Φ.frameCoeff z - D) (a, 0, 0)) := by
-    simp only [sub_apply, smul_apply, ContinuousLinearMap.id_apply, hD, weightedLoopCoeff_apply,
-      weightedCoeff_apply_apply, he, smul_sub, smul_neg, smul_smul, Complex.I_mul_I,
-      neg_one_smul, neg_neg]
-    rw [smul_comm Complex.I e a]
-    abel
-  rw [hId, norm_smul, Complex.norm_I, one_mul, ← hv]
-  exact (Φ.frameCoeff z - D).le_opNorm _
-
-/-- **Convergence of the weighted path of loops.** If the weighted loop operators at `(s, t)`
-tend to `T t` uniformly for `t ∈ [0, 1]`, then the weighted loops tend to `T` uniformly on the
-circle, since they have period one in `t`. -/
-theorem tendsto_weightedLoop_of_forall {κ : ℝ → ℝ} (hκ : Continuous (deriv κ))
-    {l : Filter ℝ} {T : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
-    (h : ∀ ε > 0, ∀ᶠ s in l, ∀ t ∈ Icc (0 : ℝ) 1, ‖Φ.weightedLoopCoeff κ (s, t) - T t‖ < ε) :
-    Tendsto (Φ.weightedLoop hκ) l (𝓝 T) := by
-  rw [ContinuousMap.tendsto_iff_tendstoUniformly, Metric.tendstoUniformly_iff]
-  intro ε hε
-  filter_upwards [h ε hε] with s hs θ
-  obtain ⟨t₀, rfl⟩ := QuotientAddGroup.mk_surjective θ
-  have hθ : ((Int.fract t₀ : ℝ) : AddCircle (1 : ℝ)) = (t₀ : AddCircle (1 : ℝ)) := by
-    rw [Int.fract, AddCircle.coe_sub]
-    simp
-  rw [← hθ, dist_comm, dist_eq_norm, weightedLoop_coe]
-  exact hs _ ⟨Int.fract_nonneg t₀, (Int.fract_lt_one t₀).le⟩
-
-/-- **The weighted path of loops at `+∞`**: for a weight with `κ' = δ` near `+∞`, the path of loops
-of the weighted field tends to the limit loop at `+∞` shifted by `δ`. -/
-theorem tendsto_weightedLoop_atTop [FiniteDimensional ℝ F] {κ : ℝ → ℝ} {δ : ℝ}
-    (hκ : Continuous (deriv κ))
-    (hR : ∀ᶠ s in atTop, deriv κ s = δ) :
-    Tendsto (Φ.weightedLoop hκ) atTop (𝓝 (Φ.shiftedLimitLoopAtTop δ)) := by
-  refine Φ.tendsto_weightedLoop_of_forall hκ fun ε hε ↦ ?_
-  have hU := (Metric.tendstoUniformlyOn_iff (α := F × F × F →L[ℝ] F)).1
-    Φ.tendstoUniformlyOn_frameCoeff_atTop
-  filter_upwards [hU ε hε, hR]
-    with s hs hsR t ht
-  rw [shiftedLimitLoopAtTop_apply]
-  refine (Φ.norm_weightedLoopCoeff_sub_le (z := (s, t)) (D := Floer.stationaryJetCoeff
-    (fun _ ↦ AlmostComplexStructure.ofComplexModule F) (fun t ↦ Φ.limitLoopAtTop t) (0, t))
-    (fun a ↦ ?_) hsR).trans_lt ?_
-  · simp [Floer.stationaryJetCoeff_apply, AlmostComplexStructure.ofComplexModule_apply]
-  · have hst := hs t ht
-    rwa [dist_comm, dist_eq_norm (E := F × F × F →L[ℝ] F)] at hst
-
-/-- **The weighted path of loops at `-∞`**: for a weight with `κ' = -δ` near `-∞`, the path of
-loops of the weighted field tends to the limit loop at `-∞` shifted by `δ`. -/
-theorem tendsto_weightedLoop_atBot [FiniteDimensional ℝ F] {κ : ℝ → ℝ} {δ : ℝ}
-    (hκ : Continuous (deriv κ))
-    (hR : ∀ᶠ s in atBot, deriv κ s = -δ) :
-    Tendsto (Φ.weightedLoop hκ) atBot (𝓝 (Φ.shiftedLimitLoopAtBot δ)) := by
-  refine Φ.tendsto_weightedLoop_of_forall hκ fun ε hε ↦ ?_
-  have hU := (Metric.tendstoUniformlyOn_iff (α := F × F × F →L[ℝ] F)).1
-    Φ.tendstoUniformlyOn_frameCoeff_atBot
-  filter_upwards [hU ε hε, hR]
-    with s hs hsR t ht
-  rw [shiftedLimitLoopAtBot_apply, show Φ.limitLoopAtBot t + δ • Complex.I •
-      ContinuousLinearMap.id ℝ F = Φ.limitLoopAtBot t - (-δ) • Complex.I •
-      ContinuousLinearMap.id ℝ F by rw [neg_smul, sub_neg_eq_add]]
-  refine (Φ.norm_weightedLoopCoeff_sub_le (z := (s, t)) (D := Floer.stationaryJetCoeff
-    (fun _ ↦ AlmostComplexStructure.ofComplexModule F) (fun t ↦ Φ.limitLoopAtBot t) (0, t))
-    (fun a ↦ ?_) hsR).trans_lt ?_
-  · simp [Floer.stationaryJetCoeff_apply, AlmostComplexStructure.ofComplexModule_apply]
-  · have hst := hs t ht
-    rwa [dist_comm, dist_eq_norm (E := F × F × F →L[ℝ] F)] at hst
-
 variable [FiniteDimensional ℝ F]
 
-/-- At `+∞`, the propagators of the limit loop shifted by `δ` and of the limit loop itself have
-the same Conley–Zehnder index when every shift in `[0, δ]` is nondegenerate. -/
-private theorem conleyZehnderIndex_shiftedLimitLoopAtTop {δ : ℝ} (hδ : 0 ≤ δ)
-    (h : ∀ δ' ∈ Icc 0 δ, IsNondegenerateDysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop δ' t) 1) :
-    (imInnerSymplecticForm F).conleyZehnderIndex
-        (dysonSeriesLeftPath (AddCircle.continuous_comp_coe (Φ.shiftedLimitLoopAtTop δ)))
-        (imInnerSymplecticForm_dysonSeriesLeftPath
-          (Φ.im_inner_shiftedLimitLoopAtTop_add_eq_zero δ)) =
-      (imInnerSymplecticForm F).conleyZehnderIndex
-        (dysonSeriesLeftPath (AddCircle.continuous_comp_coe Φ.limitLoopAtTop))
-        (imInnerSymplecticForm_dysonSeriesLeftPath Φ.im_inner_limitLoopAtTop_add_eq_zero) := by
-  have := Φ.finiteDimensional_complex
-  have hshift (c : ℝ) : (fun r : ℝ ↦ Φ.limitLoopAtTop r - c •
-      LinearMap.toContinuousLinearMap (AlmostComplexStructure.ofComplexModule F).toLinearMap) =
-      fun t : ℝ ↦ Φ.shiftedLimitLoopAtTop c t := by
-    rw [coe_shiftedLimitLoopAtTop, Complex.toContinuousLinearMap_ofComplexModule_eq_I_smul_id F]
-  refine Floer.conleyZehnderIndex_eq_conleyZehnderIndex_of_forall_isInvertible
-    Φ.im_inner_limitLoopAtTop_add_eq_zero hδ (fun c hc ↦ ?_) _ _ _ _ (fun t ↦ ?_) (fun t ↦ ?_)
-  · rw [Floer.isInvertible_I_smul_loopOperator_sub_smul_iff_det_ne_zero, hshift]
-    exact isNondegenerateDysonSeriesLeft_iff_det_ne_zero.1 (h c hc)
-  · rw [dysonSeriesLeftPath_apply, zero_smul]
-    simp only [sub_zero]
-  · rw [dysonSeriesLeftPath_apply, hshift]
+/-- **Convergence of the weighted path of loops.** If, along a filter `l` in `s`, the weighted
+field tends uniformly for `t ∈ [0, 1]` to the stationary field `∂ₛ + i (∂ₜ - T_t)` of a loop `T`,
+then the path of loops of the weighted field tends to `T` along `l`. -/
+theorem tendsto_weightedLoop_of_tendstoUniformlyOn {κ : ℝ → ℝ} (hκ : Continuous (deriv κ))
+    {l : Filter ℝ} {T : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
+    (h : TendstoUniformlyOn (fun s t ↦ Φ.weightedCoeff κ (s, t))
+      (fun t ↦ Floer.stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F)
+        (fun t ↦ T t) (0, t)) l (Icc 0 1)) :
+    Tendsto (Φ.weightedLoop hκ) l (𝓝 T) := by
+  -- The continuous linear map `W ↦ (a ↦ i W (a, 0, 0))` takes the weighted field to
+  -- `weightedLoopCoeff` and the stationary field of `T` to `T`.
+  let L : (F × F × F →L[ℝ] F) →L[ℝ] F →L[ℝ] F :=
+    (ContinuousLinearMap.compL ℝ F F F (Complex.I • ContinuousLinearMap.id ℝ F)).comp
+      ((ContinuousLinearMap.compL ℝ F (F × F × F) F).flip (ContinuousLinearMap.inl ℝ F (F × F)))
+  have hL (W : F × F × F →L[ℝ] F) (a : F) : L W a = Complex.I • W (a, 0, 0) := by
+    simp [L, ← Prod.mk_zero_zero]
+  have hI : TendstoUniformlyOn (fun s t ↦ Φ.weightedLoopCoeff κ (s, t)) (fun t ↦ T t) l
+      (Icc 0 1) := by
+    refine ((L.uniformContinuous.comp_tendstoUniformlyOn h).congr
+      (.of_forall fun s t _ ↦ ?_)).congr_right fun t _ ↦ ?_
+    · ext a
+      simp only [Function.comp_apply, hL, weightedLoopCoeff_apply]
+    · ext a
+      simp [hL, Floer.stationaryJetCoeff_apply, AlmostComplexStructure.ofComplexModule_apply,
+        smul_smul]
+  -- By periodicity the convergence is uniform on `ℝ`, hence on the circle.
+  have hR := Function.Periodic.tendstoUniformly_of_tendstoUniformlyOn_Icc
+    (fun s t ↦ Φ.weightedLoopCoeff_add_one κ s t) (fun t ↦ by simp) one_pos hI
+  rw [ContinuousMap.tendsto_iff_tendstoUniformly]
+  refine fun U hU ↦ (hR U hU).mono fun s hs θ ↦ ?_
+  obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective θ
+  simpa only [weightedLoop_coe] using hs t
 
-/-- At `-∞`, the propagators of the limit loop shifted by `δ` and of the limit loop itself have
-the same Conley–Zehnder index when every shift in `[0, δ]` is nondegenerate. -/
-private theorem conleyZehnderIndex_shiftedLimitLoopAtBot {δ : ℝ} (hδ : 0 ≤ δ)
-    (h : ∀ δ' ∈ Icc 0 δ, IsNondegenerateDysonSeriesLeft
-      (fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot δ' t) 1) :
-    (imInnerSymplecticForm F).conleyZehnderIndex
-        (dysonSeriesLeftPath (AddCircle.continuous_comp_coe (Φ.shiftedLimitLoopAtBot δ)))
-        (imInnerSymplecticForm_dysonSeriesLeftPath
-          (Φ.im_inner_shiftedLimitLoopAtBot_add_eq_zero δ)) =
-      (imInnerSymplecticForm F).conleyZehnderIndex
-        (dysonSeriesLeftPath (AddCircle.continuous_comp_coe Φ.limitLoopAtBot))
-        (imInnerSymplecticForm_dysonSeriesLeftPath Φ.im_inner_limitLoopAtBot_add_eq_zero) := by
-  have := Φ.finiteDimensional_complex
-  have hshift (c : ℝ) : (fun r : ℝ ↦ Φ.limitLoopAtBot r - c •
-      LinearMap.toContinuousLinearMap (AlmostComplexStructure.ofComplexModule F).toLinearMap) =
-      fun t : ℝ ↦ Φ.shiftedLimitLoopAtBot (-c) t := by
-    rw [coe_shiftedLimitLoopAtBot, Complex.toContinuousLinearMap_ofComplexModule_eq_I_smul_id F]
-    simp only [neg_smul, sub_eq_add_neg]
-  refine (Floer.conleyZehnderIndex_eq_conleyZehnderIndex_of_forall_isInvertible
-    Φ.im_inner_limitLoopAtBot_add_eq_zero (neg_nonpos.2 hδ) (fun c hc ↦ ?_) _ _ _ _ (fun t ↦ ?_)
-    (fun t ↦ ?_)).symm
-  · rw [Floer.isInvertible_I_smul_loopOperator_sub_smul_iff_det_ne_zero, hshift]
-    exact isNondegenerateDysonSeriesLeft_iff_det_ne_zero.1
-      (h (-c) ⟨neg_nonneg.2 hc.2, neg_le.1 hc.1⟩)
-  · rw [dysonSeriesLeftPath_apply, hshift, neg_neg]
-  · rw [dysonSeriesLeftPath_apply, zero_smul]
-    simp only [sub_zero]
+/-- **The weighted path of loops at `+∞`**: if `κ'` tends to `δ` at `+∞`, the path of loops of
+the weighted field tends to the limit loop at `+∞` shifted by `δ`. -/
+theorem tendsto_weightedLoop_atTop {κ : ℝ → ℝ} {δ : ℝ}
+    (hκ : Continuous (deriv κ)) (hδ : Tendsto (deriv κ) atTop (𝓝 δ)) :
+    Tendsto (Φ.weightedLoop hκ) atTop (𝓝 (Φ.shiftedLimitLoopAtTop δ)) :=
+  Φ.tendsto_weightedLoop_of_tendstoUniformlyOn hκ (Φ.tendstoUniformlyOn_weightedCoeff_atTop hδ)
+
+/-- **The weighted path of loops at `-∞`**: if `κ'` tends to `-δ` at `-∞`, the path of loops of
+the weighted field tends to the limit loop at `-∞` shifted by `δ`. -/
+theorem tendsto_weightedLoop_atBot {κ : ℝ → ℝ} {δ : ℝ}
+    (hκ : Continuous (deriv κ)) (hδ : Tendsto (deriv κ) atBot (𝓝 (-δ))) :
+    Tendsto (Φ.weightedLoop hκ) atBot (𝓝 (Φ.shiftedLimitLoopAtBot δ)) :=
+  Φ.tendsto_weightedLoop_of_tendstoUniformlyOn hκ (Φ.tendstoUniformlyOn_weightedCoeff_atBot hδ)
 
 /-- **The index of the weighted cylinder operator.** Let `Φ i` be frames along the cylinders of a
 thickened Floer trajectory and `κ` an admissible weight. Let `ā` be a capped solution whose
@@ -331,12 +241,11 @@ theorem index_jetOperator_frameCoeff {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ
   rw [h2]
   have hδ : δ ∈ Icc 0 δ := ⟨hκ.pos.le, le_rfl⟩
   have hκc : Continuous (deriv κ) := hκ.contDiff.continuous_deriv (by simp)
-  obtain ⟨R₀, hR₀⟩ := hκ.exists_deriv_eq
   -- On `H1 F`, the weighted field is that of a path of loops between the shifted limit loops.
   have hidx := Floer.index_jetOperator_comp_subtypeL_eq_conleyZehnderIndex_sub
     ((Φ i).continuous_weightedLoop hκc)
-    ((Φ i).tendsto_weightedLoop_atBot hκc (eventually_atBot.2 ⟨-R₀, fun s hs ↦ (hR₀ s).1 hs⟩))
-    ((Φ i).tendsto_weightedLoop_atTop hκc (eventually_atTop.2 ⟨R₀, fun s hs ↦ (hR₀ s).2 hs⟩))
+    ((Φ i).tendsto_weightedLoop_atBot hκc hκ.tendsto_deriv_atBot)
+    ((Φ i).tendsto_weightedLoop_atTop hκc hκ.tendsto_deriv_atTop)
     ((Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ)
     ((Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ)
     (Module.End.hasEigenvalue_iff.not.2 (not_not.2
@@ -347,15 +256,37 @@ theorem index_jetOperator_frameCoeff {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ
     (Eventually.of_forall fun z v ↦ (Φ i).weightedCoeff_apply_eq_weightedLoop hκc z v)
     (dysonSeriesLeftPath (AddCircle.continuous_comp_coe ((Φ i).shiftedLimitLoopAtBot δ)))
     (dysonSeriesLeftPath (AddCircle.continuous_comp_coe ((Φ i).shiftedLimitLoopAtTop δ)))
-    (imInnerSymplecticForm_dysonSeriesLeftPath ((Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ))
-    (imInnerSymplecticForm_dysonSeriesLeftPath ((Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ))
+    (imInnerSymplecticForm_dysonSeriesLeftPath _
+      fun r ↦ (Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ r)
+    (imInnerSymplecticForm_dysonSeriesLeftPath _
+      fun r ↦ (Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ r)
     (dysonSeriesLeftPath_apply _) (dysonSeriesLeftPath_apply _)
-  -- The shifts can be taken off the limit loops, and `Frame.lean` gives the difference.
-  rw [(Φ i).conleyZehnderIndex_shiftedLimitLoopAtBot hκ.pos.le
-      (hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot i),
-    (Φ i).conleyZehnderIndex_shiftedLimitLoopAtTop hκ.pos.le
-      (hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i),
-    (Φ i).conleyZehnderIndex_limitLoop_sub _ _ (dysonSeriesLeftPath_apply _) _ _
+  -- The shifts can be taken off the limit loops: by `δ` at `+∞` and by `-δ` at `-∞`.
+  have hbot := conleyZehnderIndex_dysonSeriesLeftPath_eq_of_sub_smul_I
+    (T' := (Φ i).shiftedLimitLoopAtBot δ) (c := -δ) (Φ i).im_inner_limitLoopAtBot_add_eq_zero
+    (fun θ ↦ by rw [shiftedLimitLoopAtBot_apply, neg_smul, sub_neg_eq_add])
+    (fun c' hc' ↦ by
+      rw [uIcc_of_ge (neg_nonpos.2 hκ.pos.le)] at hc'
+      simpa only [shiftedLimitLoopAtBot_apply, neg_smul, ← sub_eq_add_neg] using
+        hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot i (-c')
+          ⟨neg_nonneg.2 hc'.2, neg_le.1 hc'.1⟩)
+    (imInnerSymplecticForm_dysonSeriesLeftPath _
+      fun r ↦ (Φ i).im_inner_limitLoopAtBot_add_eq_zero r)
+    (imInnerSymplecticForm_dysonSeriesLeftPath _
+      fun r ↦ (Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ r)
+  have htop := conleyZehnderIndex_dysonSeriesLeftPath_eq_of_sub_smul_I
+    (T' := (Φ i).shiftedLimitLoopAtTop δ) (c := δ) (Φ i).im_inner_limitLoopAtTop_add_eq_zero
+    ((Φ i).shiftedLimitLoopAtTop_apply δ)
+    (fun c' hc' ↦ by
+      rw [uIcc_of_le hκ.pos.le] at hc'
+      simpa only [shiftedLimitLoopAtTop_apply] using
+        hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i c' hc')
+    (imInnerSymplecticForm_dysonSeriesLeftPath _
+      fun r ↦ (Φ i).im_inner_limitLoopAtTop_add_eq_zero r)
+    (imInnerSymplecticForm_dysonSeriesLeftPath _
+      fun r ↦ (Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ r)
+  -- `Frame.lean` gives the difference.
+  rw [hbot, htop, (Φ i).conleyZehnderIndex_limitLoop_sub _ _ (dysonSeriesLeftPath_apply _) _ _
       (dysonSeriesLeftPath_apply _) ha hb hab] at hidx
   rw [weightedOperatorL_def]
   exact_mod_cast hidx
