@@ -155,6 +155,15 @@ theorem faceIso_faceIso_apply_of_eq {i : Y.ι} {s : (Y.cell i).Idx}
     Subtype.ext (hz.trans ((Y.cell i).faceFaceIso_apply_coe s t x).symm)
   exact hY
 
+/-- The face identifications of an MF-set at equal strata agree on points with the same image in
+the cell, after the cast along the equality of the face indices. -/
+theorem eqToHom_faceIso_apply_of_eq {i : Y.ι} {s t : (Y.cell i).Idx} (h : s = t)
+    (x : (Y.cell i).face s) (y : (Y.cell i).face t) (hxy : x.val = y.val) :
+    eqToHom (congrArg Y.cell (congrArg (Y.faceIdx i) h)) (Y.faceIso i s x) = Y.faceIso i t y := by
+  subst h
+  obtain rfl : x = y := Subtype.ext hxy
+  rw [eqToHom_refl, CategoryTheory.id_apply]
+
 /-! ### Morphisms -/
 
 variable {Y} {Z W V : MFSet.{u}}
