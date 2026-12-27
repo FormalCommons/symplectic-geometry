@@ -83,7 +83,7 @@ theorem ReadsFlow.tendsto_Φ_mk_zero (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr
   -- Box `j` reads the orbit as the orbit of the flow on `M`, which tends to `D.c (j + 1)`.
   refine (Flow.mem_stableSet.1 hS).congr' ?_
   filter_upwards [eventually_ge_atTop 0] with t ht
-  exact D.readsFlow_def.1 hΦ j t _ ht fun u hu ↦
+  exact (D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq (t := t) ht fun u hu ↦
     closedBall_prod_closedBall_subset_of_le hr (hmem u hu.1)
 
 /-- **Backward on the unstable axis, an orbit in a box tends to the critical point.** Let each
@@ -111,7 +111,7 @@ theorem ReadsFlow.tendsto_Φ_neg_zero_mk (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ}
   -- The forward orbit of `D.Φ j (-t) (0, v)` over `[0, t]` lies in the box and ends at `(0, v)`.
   obtain ⟨hseg, hret⟩ := hbox.forall_apply_apply_neg_mem_and_apply_apply_neg hv' ht
     fun u hu ↦ (hbox.apply_neg_mem_and_fst_eq_zero hv' rfl hu.1).1
-  have hflow := D.readsFlow_def.1 hΦ j t _ ht fun u hu ↦
+  have hflow := (D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq (t := t) ht fun u hu ↦
     closedBall_prod_closedBall_subset_of_le hr (hseg u hu)
   rw [hret] at hflow
   rw [Function.comp_apply, ← hflow, Flow.map_neg_apply_map]

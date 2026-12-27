@@ -334,7 +334,7 @@ theorem forall_flow_mem_of_mem_boxPieces_of_pos (hΦ : D.ReadsFlow) {j : ℕ}
   have ht' := hseg' t ⟨ht, le_rfl⟩
   have heq : (z₁, w) = D.Φ j t (γ' w₀, w₀) :=
     (D.B j).injOn_read hread ⟨hz₁, hw⟩ ht'
-      (he.trans (D.readsFlow_def.1 hΦ j t _ ht hseg'))
+      (he.trans ((D.readsFlow_def.1 hΦ j).negGradientFlow_read_eq (t := t) ht hseg'))
   intro u hu
   rw [heq, ← hΦj.map_add u hu.1 t ht _ hy₀ ht']
   exact hseg (u + t) ⟨add_nonneg hu.1 ht, by linarith [hu.2]⟩
