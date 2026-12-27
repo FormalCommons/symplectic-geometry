@@ -137,22 +137,13 @@ The construction has two steps.
   on which it reads the stable set in the range of `P`, resp. the unstable set in its kernel
   (`NegGradientBoxChart.stableSetOnFactor_of_mapsTo`,
   `NegGradientBoxChart.unstableSetOnFactor_of_mapsTo`).
+* `SymplecticGeometry.NegGradientBoxChart.StableFactorInStableSet` and
+  `SymplecticGeometry.NegGradientBoxChart.UnstableFactorInUnstableSet`: the converse conditions,
+  that the chart reads the stable, resp. unstable, factor of the box of a given radius into the
+  stable, resp. unstable, set of `c`.
 * `SymplecticGeometry.NegGradientBoxChart.ReadsFlowOn`: a map on the product of the two factors
   reads the negative gradient flow forward on the box of a given radius, along the orbits that
   stay in it; it does so in every smaller box (`NegGradientBoxChart.ReadsFlowOn.mono`).
-* `SymplecticGeometry.NegGradientBoxChart.eventually_exists_read_zero_eq_of_mem_unstableSet`:
-  if the points of a box whose reading lies in the unstable set of `c` are those on the unstable
-  factor, then near a point of the open unstable factor, the points of the unstable set are read
-  on that factor.
-* `SymplecticGeometry.NegGradientBoxChart.eventually_exists_read_zero_eq_of_mem_stableSet`:
-  dually, if the points of a box whose reading lies in the stable set of `c` are those on the
-  stable factor, then near a point of the open stable factor, the points of the stable set are
-  read on that factor.
-* `SymplecticGeometry.NegGradientBoxChart.eventually_readStable_eq_zero_iff_mem_unstableSet` and
-  `SymplecticGeometry.NegGradientBoxChart.eventually_readUnstable_eq_zero_iff_mem_stableSet`: if
-  moreover the points of the unstable, resp. stable, factor of the box lie in the unstable, resp.
-  stable, set, then near a point of that open factor, the zeros of the stable, resp. unstable,
-  coordinate are the points of the unstable, resp. stable, set.
 * `SymplecticGeometry.nonempty_negGradientBoxChart`: a `C³` function has a box chart at each of
   its nondegenerate critical points.
 
@@ -1296,6 +1287,60 @@ theorem UnstableSetOnFactor.mono {r r' : ℝ} (h : B.UnstableSetOnFactor r) (hr 
     B.UnstableSetOnFactor r' := fun y hy ↦
   h y (closedBall_prod_closedBall_subset_of_le hr hy)
 
+/-- The box chart `B` **reads its stable factor into the stable set of `c`** up to radius `r`:
+for every `x` in the stable factor with `‖x‖ ≤ r`, the reading `B.read (x, 0)` lies in the stable
+set of `c`. This is the converse of `NegGradientBoxChart.StableSetOnFactor` on the box of
+radius `r`. -/
+def StableFactorInStableSet (r : ℝ) : Prop :=
+  ∀ x ∈ closedBall (0 : B.stable) r, B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c
+
+/-- The box chart `B` **reads its unstable factor into the unstable set of `c`** up to radius `r`:
+for every `y` in the unstable factor with `‖y‖ ≤ r`, the reading `B.read (0, y)` lies in the
+unstable set of `c`. This is the converse of `NegGradientBoxChart.UnstableSetOnFactor` on the box
+of radius `r`. -/
+def UnstableFactorInUnstableSet (r : ℝ) : Prop :=
+  ∀ y ∈ closedBall (0 : B.unstable) r, B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c
+
+theorem stableFactorInStableSet_def (r : ℝ) :
+    B.StableFactorInStableSet r ↔
+      ∀ x ∈ closedBall (0 : B.stable) r, B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c :=
+  Iff.rfl
+
+theorem unstableFactorInUnstableSet_def (r : ℝ) :
+    B.UnstableFactorInUnstableSet r ↔
+      ∀ y ∈ closedBall (0 : B.unstable) r, B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c :=
+  Iff.rfl
+
+variable {B} in
+/-- If `B` reads its stable factor into the stable set of `c` up to radius `r`, the reading
+`B.read (x, 0)` of every `x` with `‖x‖ ≤ r` lies in the stable set of `c`. -/
+theorem StableFactorInStableSet.read_mem {r : ℝ} (h : B.StableFactorInStableSet r)
+    {x : B.stable} (hx : x ∈ closedBall (0 : B.stable) r) :
+    B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c :=
+  (B.stableFactorInStableSet_def r).1 h x hx
+
+variable {B} in
+/-- If `B` reads its unstable factor into the unstable set of `c` up to radius `r`, the reading
+`B.read (0, y)` of every `y` with `‖y‖ ≤ r` lies in the unstable set of `c`. -/
+theorem UnstableFactorInUnstableSet.read_mem {r : ℝ} (h : B.UnstableFactorInUnstableSet r)
+    {y : B.unstable} (hy : y ∈ closedBall (0 : B.unstable) r) :
+    B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c :=
+  (B.unstableFactorInUnstableSet_def r).1 h y hy
+
+variable {B} in
+/-- If `B` reads its stable factor into the stable set of `c` up to radius `r`, it does so up to
+every radius `r' ≤ r`. -/
+theorem StableFactorInStableSet.mono {r r' : ℝ} (h : B.StableFactorInStableSet r) (hr : r' ≤ r) :
+    B.StableFactorInStableSet r' := fun _ hx ↦
+  h.read_mem (closedBall_subset_closedBall hr hx)
+
+variable {B} in
+/-- If `B` reads its unstable factor into the unstable set of `c` up to radius `r`, it does so up
+to every radius `r' ≤ r`. -/
+theorem UnstableFactorInUnstableSet.mono {r r' : ℝ} (h : B.UnstableFactorInUnstableSet r)
+    (hr : r' ≤ r) : B.UnstableFactorInUnstableSet r' := fun _ hy ↦
+  h.read_mem (closedBall_subset_closedBall hr hy)
+
 /-- A map `Ψ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` **reads the negative gradient flow `φ` forward on the box of
 radius `ρ`** of the box chart `B` if, for every `t ≥ 0` and every `y` whose orbit under `Ψ` stays
 in the closed box of radius `ρ` over `[0, t]`, `φ t (B.read y) = B.read (Ψ t y)`. Times `t < 0`
@@ -1366,109 +1411,6 @@ theorem UnstableSetOnFactor.fst_eq_zero {r : ℝ} (h : B.UnstableSetOnFactor r)
     (hy : y ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
     (hu : B.read y ∈ (negGradientFlow g hf).unstableSet c) : y.1 = 0 :=
   (B.unstableSetOnFactor_def r).1 h y hy hu
-
-/-- **Near the open unstable factor, the unstable set is read on it.** Let the box chart `B` read
-its box of radius `r₁` inside its chart, and let the points of that box whose reading lies in the
-unstable set of `c` be those on the unstable factor (`NegGradientBoxChart.UnstableSetOnFactor`).
-For `‖y₀‖ < r₁`, every point near the point read from `(0, y₀)` that lies in the unstable set of
-`c` is read from a point `(0, y)` with `‖y‖ ≤ r₁`. -/
-theorem eventually_exists_read_zero_eq_of_mem_unstableSet {r₁ : ℝ}
-    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
-      B.q.target)
-    (hU : B.UnstableSetOnFactor r₁)
-    {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) :
-    ∀ᶠ x in 𝓝 (B.read (0, y₀)), x ∈ (negGradientFlow g hf).unstableSet c →
-      ∃ y ∈ closedBall (0 : B.unstable) r₁, B.read (0, y) = x := by
-  have hr : 0 < r₁ := (norm_nonneg _).trans_lt hy₀
-  filter_upwards [B.eventually_mem_source_and_mem
-    (B.addL_zero_left_mem_target hread hy₀.le)
-    ((isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_self hr, mem_ball_zero_iff.2 hy₀⟩)]
-    with x ⟨hx, hxb⟩ hxU
-  have hxread := B.read_readStable_readUnstable hx
-  have hK : (B.readStable x, B.readUnstable x) ∈
-      closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
-    ⟨ball_subset_closedBall hxb.1, ball_subset_closedBall hxb.2⟩
-  have h1 : B.readStable x = 0 := hU.fst_eq_zero hK (by rwa [hxread])
-  exact ⟨_, hK.2, by rw [← h1, hxread]⟩
-
-/-- **Near a point of the unstable factor, the zeros of the stable coordinate form the unstable
-set.** Let the box chart `B` read its box of radius `r₁` inside its chart, let the points of that
-box whose reading lies in the unstable set of `c` be those on the unstable factor, and let the
-points of the unstable factor of that box lie in the unstable set. Then near `B.read (0, y₀)`,
-with `‖y₀‖ < r₁`, a point has stable coordinate `0` exactly when it lies in the unstable set of
-`c`. -/
-theorem eventually_readStable_eq_zero_iff_mem_unstableSet {r₁ : ℝ}
-    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
-      B.q.target)
-    (hU : B.UnstableSetOnFactor r₁)
-    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
-      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
-    {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) :
-    ∀ᶠ w in 𝓝 (B.read (0, y₀)),
-      B.readStable w = 0 ↔ w ∈ (negGradientFlow g hf).unstableSet c := by
-  have hr : 0 < r₁ := (norm_nonneg _).trans_lt hy₀
-  filter_upwards [B.eventually_exists_read_zero_eq_of_mem_unstableSet hread hU hy₀,
-    B.eventually_mem_source_and_mem
-      (B.addL_zero_left_mem_target hread hy₀.le)
-      ((isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_self hr, mem_ball_zero_iff.2 hy₀⟩)]
-    with w hw ⟨hsrc, hwb⟩
-  refine ⟨fun h1 ↦ ?_, fun hu ↦ ?_⟩
-  · rw [← B.read_readStable_readUnstable hsrc, h1]
-    exact hU' _ (ball_subset_closedBall hwb.2)
-  · obtain ⟨y, hy, rfl⟩ := hw hu
-    exact B.readStable_read (B.addL_zero_left_mem_target hread (mem_closedBall_zero_iff.1 hy))
-
-/-- **Near the open stable factor, the stable set is read on it.** Let the box chart `B` read its
-box of radius `r₁` inside its chart, and let the points of that box whose reading lies in the
-stable set of `c` be those on the stable factor (`NegGradientBoxChart.StableSetOnFactor`). For
-`‖x₀‖ < r₁`, every point near the point read from `(x₀, 0)` that lies in the stable set of `c` is
-read from a point `(x, 0)` with `‖x‖ ≤ r₁`. -/
-theorem eventually_exists_read_zero_eq_of_mem_stableSet {r₁ : ℝ}
-    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
-      B.q.target)
-    (hS : B.StableSetOnFactor r₁)
-    {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) :
-    ∀ᶠ p in 𝓝 (B.read (x₀, 0)), p ∈ (negGradientFlow g hf).stableSet c →
-      ∃ x ∈ closedBall (0 : B.stable) r₁, B.read (x, 0) = p := by
-  have hr : 0 < r₁ := (norm_nonneg _).trans_lt hx₀
-  filter_upwards [B.eventually_mem_source_and_mem
-    (B.addL_zero_right_mem_target hread hx₀.le)
-    ((isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_zero_iff.2 hx₀, mem_ball_self hr⟩)]
-    with p ⟨hp, hpb⟩ hpS
-  have hpread := B.read_readStable_readUnstable hp
-  have hK : (B.readStable p, B.readUnstable p) ∈
-      closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁ :=
-    ⟨ball_subset_closedBall hpb.1, ball_subset_closedBall hpb.2⟩
-  have h2 : B.readUnstable p = 0 := hS.snd_eq_zero hK (by rwa [hpread])
-  exact ⟨_, hK.1, by rw [← h2, hpread]⟩
-
-/-- **Near a point of the stable factor, the zeros of the unstable coordinate form the stable
-set.** Let the box chart `B` read its box of radius `r₁` inside its chart, let the points of that
-box whose reading lies in the stable set of `c` be those on the stable factor, and let the points
-of the stable factor of that box lie in the stable set. Then near `B.read (x₀, 0)`, with
-`‖x₀‖ < r₁`, a point has unstable coordinate `0` exactly when it lies in the stable set of
-`c`. -/
-theorem eventually_readUnstable_eq_zero_iff_mem_stableSet {r₁ : ℝ}
-    (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
-      B.q.target)
-    (hS : B.StableSetOnFactor r₁)
-    (hS' : ∀ x ∈ closedBall (0 : B.stable) r₁,
-      B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c)
-    {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) :
-    ∀ᶠ w in 𝓝 (B.read (x₀, 0)),
-      B.readUnstable w = 0 ↔ w ∈ (negGradientFlow g hf).stableSet c := by
-  have hr : 0 < r₁ := (norm_nonneg _).trans_lt hx₀
-  filter_upwards [B.eventually_exists_read_zero_eq_of_mem_stableSet hread hS hx₀,
-    B.eventually_mem_source_and_mem
-      (B.addL_zero_right_mem_target hread hx₀.le)
-      ((isOpen_ball.prod isOpen_ball).mem_nhds ⟨mem_ball_zero_iff.2 hx₀, mem_ball_self hr⟩)]
-    with w hw ⟨hsrc, hwb⟩
-  refine ⟨fun h2 ↦ ?_, fun hs ↦ ?_⟩
-  · rw [← B.read_readStable_readUnstable hsrc, h2]
-    exact hS' _ (ball_subset_closedBall hwb.1)
-  · obtain ⟨x, hx, rfl⟩ := hw hs
-    exact B.readUnstable_read
-      (B.addL_zero_right_mem_target hread (mem_closedBall_zero_iff.1 hx))
 
 end RiemannianBundle
 

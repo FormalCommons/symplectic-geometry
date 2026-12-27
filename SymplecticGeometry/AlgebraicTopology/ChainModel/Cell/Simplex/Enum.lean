@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
+import SymplecticGeometry.Data.Finset.Sort
 
 /-!
 # The increasing identification of a standard simplex with `PLCell.simplex n`
@@ -93,11 +94,7 @@ seen as a type, is Mathlib's `Finset.orderEmbOfFin`. -/
 theorem coe_stdSimplexEnum_apply {α : Type u} [LinearOrder α] {s : Finset α}
     (h : Fintype.card s = n + 1) (i : ULift.{u} (Fin (n + 1))) :
     (stdSimplexEnum h i : α) = s.orderEmbOfFin ((Fintype.card_coe s).symm.trans h) i.down := by
-  have := stdSimplexEnum_unique h
-    (f := fun j => ⟨s.orderEmbOfFin ((Fintype.card_coe s).symm.trans h) j.down,
-      Finset.orderEmbOfFin_mem _ _ _⟩)
-    fun _ _ hij => (s.orderEmbOfFin _).strictMono (ULift.down_lt.mpr hij)
-  exact (congrArg Subtype.val (congrFun this i)).symm
+  rw [stdSimplexEnum_apply, Finset.coe_orderIsoFinOfCardEq_apply]
 
 variable [Nonempty κ]
 

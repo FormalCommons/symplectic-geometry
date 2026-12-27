@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import TauCeti.Analysis.ODE.DysonSeries
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.Topology.Algebra.Module.FiniteDimension
@@ -61,6 +62,14 @@ def IsNondegenerateDysonSeriesLeft (S : ℝ → F →L[ℝ] F) (t : ℝ) : Prop 
 theorem isNondegenerateDysonSeriesLeft_def (S : ℝ → F →L[ℝ] F) (t : ℝ) :
     IsNondegenerateDysonSeriesLeft S t ↔ IsUnit (1 - dysonSeriesLeft S t) :=
   Iff.rfl
+
+/-- If `1 - Ψ(t)` is invertible, then `Ψ(t)` has no eigenvalue one. -/
+theorem IsNondegenerateDysonSeriesLeft.eigenspace_one_eq_bot {S : ℝ → F →L[ℝ] F} {t : ℝ}
+    (h : IsNondegenerateDysonSeriesLeft S t) :
+    Module.End.eigenspace ((dysonSeriesLeft S t : F →L[ℝ] F) : F →ₗ[ℝ] F) 1 = ⊥ := by
+  by_contra hne
+  exact spectrum.mem_iff.mp (Module.End.hasEigenvalue_iff.mpr hne).mem_spectrum
+    (by simpa using h.map ContinuousLinearMap.toLinearMapRingHom)
 
 section Open
 

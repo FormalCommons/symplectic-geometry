@@ -121,8 +121,7 @@ theorem exists_forall_infDist_sub_tangentConeAt_lastLevelNormalCoord_le
     {i : lv ⁻¹' Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs))}
     (hlv : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ≠ lv i)
     (hU : (D.B n).UnstableSetOnFactor (r n))
-    (hU' : ∀ y ∈ closedBall (0 : (D.B n).unstable) (r n),
-      (D.B n).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)))
+    (hU' : (D.B n).UnstableFactorInUnstableSet (r n))
     {z₀ : (D.B n).unstable} (hz₀ : ‖z₀‖ < r n) (σ : M → ℝ) {t₁ : ℝ}
     (hi : lv i = f (negGradientFlow g hf t₁ ((D.B n).read (0, z₀))))
     {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)}
@@ -167,7 +166,7 @@ theorem exists_forall_infDist_sub_tangentConeAt_lastLevelNormalCoord_le
   set z₁ := negGradientFlow g hf t₁ o₀
   -- The point `z₁` lies in `W^u(D.c (n + 1))`, and in `W^s(ye)` since the chains end there.
   have hzu : z₁ ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)) :=
-    Flow.isInvariant_unstableSet _ _ t₁ (hU' z₀ (mem_closedBall_zero_iff.2 hz₀.le))
+    Flow.isInvariant_unstableSet _ _ t₁ (hU'.read_mem (mem_closedBall_zero_iff.2 hz₀.le))
   have hzs : z₁ ∈ (negGradientFlow g hf).stableSet ye :=
     Flow.isInvariant_stableSet _ _ t₁ (hq₀ ▸ ((he.ends _ (e q₀).property).2 hbe))
   -- It lies strictly above `f ye`, so not in `W^u(ye)`: the two ends differ.

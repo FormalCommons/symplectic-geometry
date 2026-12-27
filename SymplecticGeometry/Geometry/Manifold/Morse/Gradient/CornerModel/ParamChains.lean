@@ -229,10 +229,8 @@ point of box `j` lies in the stable set of `c (j + 1)` and the exit point in its
 theorem mem_stableSet_and_mem_unstableSet_of_mem_paramChains {I : Set ℝ} {k : ℕ}
     {x : Chains M k} (hx : x ∈ D.paramChains Γ I k) {j : Fin k}
     (hj : x.2.1 j ≤ 0)
-    (hS : ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
-      (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
-    (hU : ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
-      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    (hS : (D.B j).StableFactorInStableSet (D.r j))
+    (hU : (D.B j).UnstableFactorInUnstableSet (D.r j))
     (hΓ : ‖Γ j x.1 (Fin.take j j.isLt.le x.2.1)
       (Fin.take j j.isLt.le x.2.2) (x.2.1 j) 0‖ ≤ D.r j) :
     (x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
@@ -336,10 +334,8 @@ broken at `c (j + 1)`. -/
 theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains (hΦ : D.ReadsFlow)
     {I : Set ℝ} {k : ℕ} {x : Chains M k} (hx : x ∈ D.paramChains Γ I k)
     {j : Fin k} (hj : x.2.1 j ∈ Icc 0 1)
-    (hS : ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
-      (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
-    (hU : ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
-      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    (hS : (D.B j).StableFactorInStableSet (D.r j))
+    (hU : (D.B j).UnstableFactorInUnstableSet (D.r j))
     (hread : InjOn (D.B j).read
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)))
     (hρ₀ : 0 ≤ D.ρ₀ j) (hρ₀r : D.ρ₀ j ≤ D.r j)
@@ -361,10 +357,8 @@ exactly when the piece of the last box `k` is broken at `c (k + 1)`. -/
 theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains_last (hΦ : D.ReadsFlow)
     {I : Set ℝ} {k : ℕ} {x : Chains M (k + 1)}
     (hx : x ∈ D.paramChains Γ I (k + 1)) (hk : x.2.1 (Fin.last k) ∈ Icc 0 1)
-    (hS : ∀ y : (D.B k).stable, ‖y‖ ≤ D.r k →
-      (D.B k).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (k + 1)))
-    (hU : ∀ y : (D.B k).unstable, ‖y‖ ≤ D.r k →
-      (D.B k).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1)))
+    (hS : (D.B k).StableFactorInStableSet (D.r k))
+    (hU : (D.B k).UnstableFactorInUnstableSet (D.r k))
     (hread : InjOn (D.B k).read
       (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k)))
     (hρ₀ : 0 ≤ D.ρ₀ k) (hρ₀r : D.ρ₀ k ≤ D.r k)
