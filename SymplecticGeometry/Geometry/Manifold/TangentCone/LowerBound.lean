@@ -6,19 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
-import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ConeLowerBound
 
 /-!
 # A derivative bounded below on a tangent cone, read in a chart
-
-If the model space `E` is finite-dimensional and the kernel of a continuous linear map
-`L : E →L[ℝ] F` meets the span of the tangent cone `TauCeti.mtangentConeAt I s z` only in `0`,
-then `L` is bounded below on that cone: `C * ‖u‖ ≤ ‖L u‖` with `C > 0`
-(`ContinuousLinearMap.exists_mul_norm_le_of_ker_inf_span_mtangentConeAt_eq_bot`). On the span,
-`L` is injective, hence antilipschitz by Mathlib's `LinearMap.exists_antilipschitzWith`, and the
-cone lies in its span. For `L` the derivative of `φ` below, this is the bound on the cone that the
-next statement asks for.
 
 Let `s` be a set in a manifold `M`, `z ∈ s`, and let `φ` be a map on the model space with a
 strict derivative `φ'` at the point of `z` in the extended chart at `z`, such that
@@ -35,8 +26,6 @@ point of `z` is `TauCeti.mtangentConeAt I s z`. That cone is nonempty since it c
 
 ## Main results
 
-* `ContinuousLinearMap.exists_mul_norm_le_of_ker_inf_span_mtangentConeAt_eq_bot`: the bound on
-  the tangent cone from the kernel condition.
 * `HasStrictFDerivAt.exists_eq_of_infDist_mtangentConeAt_le`: the statement above.
 -/
 
@@ -44,35 +33,11 @@ public section
 
 open Filter Set Topology
 
+namespace HasStrictFDerivAt
+
 variable {E H M F X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [NormedAddCommGroup F]
   [NormedSpace ℝ F] [TopologicalSpace X]
-
-namespace ContinuousLinearMap
-
-/-- Let the model space `E` be finite-dimensional, and let `L : E →L[ℝ] F` have a kernel that
-meets the span of the tangent cone `TauCeti.mtangentConeAt I s z` only in `0`. Then there is
-`C > 0` with `C * ‖u‖ ≤ ‖L u‖` for every `u` in that tangent cone. -/
-theorem exists_mul_norm_le_of_ker_inf_span_mtangentConeAt_eq_bot [FiniteDimensional ℝ E]
-    {s : Set M} {z : M} {L : E →L[ℝ] F}
-    (hL : LinearMap.ker (L : E →ₗ[ℝ] F) ⊓
-      Submodule.span ℝ (TauCeti.mtangentConeAt I s z) = ⊥) :
-    ∃ C > 0, ∀ u ∈ TauCeti.mtangentConeAt I s z, C * ‖u‖ ≤ ‖L u‖ := by
-  set T := Submodule.span ℝ (TauCeti.mtangentConeAt I s z)
-  -- `L` restricted to the span `T` is injective, hence antilipschitz.
-  obtain ⟨K, hK, hKL⟩ := ((L : E →ₗ[ℝ] F).domRestrict T).exists_antilipschitzWith <|
-    LinearMap.ker_eq_bot'.2 fun x hx ↦ by
-      have : (x : E) ∈ LinearMap.ker (L : E →ₗ[ℝ] F) ⊓ T := ⟨hx, x.property⟩
-      rw [hL, Submodule.mem_bot] at this
-      exact Subtype.ext this
-  refine ⟨(K : ℝ)⁻¹, inv_pos.2 (NNReal.coe_pos.2 hK), fun u hu ↦ ?_⟩
-  have h := ZeroHomClass.bound_of_antilipschitz _ hKL ⟨u, Submodule.subset_span hu⟩
-  rw [inv_mul_le_iff₀ (NNReal.coe_pos.2 hK)]
-  simpa using h
-
-end ContinuousLinearMap
-
-namespace HasStrictFDerivAt
 
 /-- Let `z` be a point of a set `s` of a manifold, and let `φ` have a strict derivative `φ'` at
 the point of `z` in the extended chart at `z`, with `c * ‖u‖ ≤ ‖φ' u‖`, `c > 0`, on the tangent
