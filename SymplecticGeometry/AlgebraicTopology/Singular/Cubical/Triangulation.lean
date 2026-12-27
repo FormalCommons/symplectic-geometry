@@ -5,12 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.CubePair
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.Comparison
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.CoordinateClass
 import TauCeti.AlgebraicTopology.Singular.Cubical.Comparison.Relative.Cube.Pair
 
 /-!
-# The ordered triangulation of degenerate cycles and its naturality
+# Ordered triangulations: degenerate cycles, naturality, cubes agreeing on the boundary
 
 Tau Ceti's natural homotopy `TauCeti.orderedTriangulationHomotopy` relates the ordered
 triangulation `TauCeti.orderedTriangulationNatTrans` of raw cubical chains to the normalization
@@ -27,6 +28,14 @@ in maps of pairs (`TopPair.cyclesMap_orderedCycleOfCube`), so the map of pairs
 (`TauCeti.singularHomologyMap_cubeBoundaryPairHom_coordinateCubeClass`). These two follow the
 proofs of Tau Ceti's cubical versions, `TopPair.cyclesMap_cubicalCycleOfCube` and
 `TauCeti.homologyMap_cubeBoundaryPairHom_cubeBoundaryPairCycle`.
+
+For two cubes `c c'` that agree on the boundary of the cube, the difference of their ordered
+triangulations is a cycle
+(`TauCeti.SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary`,
+in `SymplecticGeometry/AlgebraicTopology/Singular/Cubical/CubePair.lean`). If `c` sends the
+boundary into the subspace of a pair and `c'` lies in that subspace, the class of this cycle maps
+to the relative class of `c`
+(`TopPair.singularHomologyπ_moduleCatKerHomologyClass_orderedChain_sub`).
 -/
 
 public section
@@ -97,6 +106,32 @@ theorem cyclesMap_orderedCycleOfCube {P P' : TopPair.{u}} (f : P ⟶ P') {m : �
   -- `h` states the map of ambient chains as `(singularChains k).map`, the goal as
   -- `SSet.chainComplexMap (TopCat.toSSet.map _)`; the two are the same chain map by definition.
   exact h.symm
+
+/-- Let `c` and `c'` be cubes of the ambient space of `P` that agree on the boundary of the cube,
+where `c` sends the boundary into the subspace and `c'` takes all its values there. The map
+`H(X) → H(X, A)` sends the class of the cycle `orderedChain c - orderedChain c'` to the class of
+the relative cycle `TopPair.orderedCycleOfCube` of `c`: the chain of `c'` vanishes in relative
+chains. -/
+theorem singularHomologyπ_moduleCatKerHomologyClass_orderedChain_sub {P : TopPair.{u}} {m : ℕ}
+    {c c' : SingularCube P.fst (m + 1)} (h : EqOn c c' (Cube.boundary (Fin (m + 1))))
+    (hc : MapsTo c (Cube.boundary (Fin (m + 1))) (range P.map)) (hc' : range c' ⊆ range P.map) :
+    (P.singularHomologyπ (ModuleCat.of k k) (m + 1)).hom
+        (((singularChains k).obj P.fst).moduleCatKerHomologyClass (by simp)
+          ⟨(SingularCube.orderedChain c (ModuleCat.of k k)).hom 1 -
+            (SingularCube.orderedChain c' (ModuleCat.of k k)).hom 1,
+            SingularCube.d_orderedChain_sub_orderedChain_of_eqOn_boundary h⟩) =
+      (P.singularChainComplex (ModuleCat.of k k)).homologyπ (m + 1)
+        (orderedCycleOfCube k c hc) := by
+  -- `TopPair.singularHomologyπ` is the map on homology of the quotient map of chains, which
+  -- `rw` does not see through the abbreviation.
+  erw [HomologicalComplex.homologyMap_moduleCatKerHomologyClass]
+  rw [HomologicalComplex.moduleCatKerHomologyClass_apply]
+  congr 1
+  apply HomologicalComplex.moduleCat_iCycles_injective
+  rw [HomologicalComplex.iCycles_moduleCatCyclesMk, iCycles_orderedCycleOfCube]
+  have hb := orderedChainOfCube_eq_zero (k := k) hc'
+  rw [orderedChainOfCube_def, singularRelπ_eq] at hb ⊢
+  exact (map_sub _ _ _).trans ((congrArg (_ - ·) hb).trans (sub_zero _))
 
 end TopPair
 

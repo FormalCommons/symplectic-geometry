@@ -39,6 +39,8 @@ maps can be formed again for a second disc after cutting along a first.
 
 * `SymplecticGeometry.sphereCutOuter`: the outer map.
 * `SymplecticGeometry.sphereCutDisc`: the disc map.
+* `SymplecticGeometry.sphereCutOuterFinset`: the outer map along the circles of a finite family
+  of discs with pairwise disjoint closures: `c i` on the `i`-th open disc and `w` elsewhere.
 
 ## Main results
 
@@ -52,6 +54,7 @@ maps can be formed again for a second disc after cutting along a first.
   `SymplecticGeometry.sphereCutDisc_apply_infty`.
 * `SymplecticGeometry.sphereCutDisc_apply_coe_div`: the disc map read through
   `y ↦ (y - z) / r` is `w` on `Metric.closedBall z r` and `c` elsewhere.
+* `SymplecticGeometry.sphereCutDisc_congr`: the disc map depends only on `w` on the closed disc.
 * For two discs with disjoint closures:
   `SymplecticGeometry.sphereCutOuter_apply_coe_of_mem_sphere` (the outer map of one disc is still
   constant on the other circle), `SymplecticGeometry.sphereCutOuter_comm` (the outer maps of the
@@ -59,6 +62,11 @@ maps can be formed again for a second disc after cutting along a first.
   first disc does not change the disc map of the second).
 * `SymplecticGeometry.sphericalClass_eq_sphereCutOuter_add_sphereCutDisc`: the spherical class
   of `w` is the sum of those of the outer map and the disc map.
+* `SymplecticGeometry.sphereCutOuterFinset_insert`: adding a disc to the family cuts the outer
+  map once more along its circle.
+* `SymplecticGeometry.sphericalClass_eq_sphereCutOuterFinset_add_sum`: for a finite family of
+  discs with pairwise disjoint closures, `[w] = [w_out] + ∑ i, [w_i]`. It follows from the case of
+  one disc by induction on the family.
 
 ## The additivity of the spherical class
 
@@ -192,6 +200,22 @@ theorem sphereCutDisc_apply_coe_div (hr' : 0 < r) (y : ℂ) :
     rw [hnorm, le_div_iff₀ hr', one_mul]
     exact (not_le.1 (mt mem_closedBall.2 hy)).le
 
+/-- The disc map along `sphere z r` depends only on the values of `w` on the closed disc
+`closedBall z r`. -/
+theorem sphereCutDisc_congr {w' : C(OnePoint ℂ, X)} (h' : ∀ y ∈ sphere z r, w' y = c)
+    (hw : ∀ y ∈ closedBall z r, w' y = w y) :
+    sphereCutDisc w' z r c hr h' = sphereCutDisc w z r c hr h := by
+  ext p
+  induction p with
+  | infty => simp
+  | coe y =>
+    rcases le_or_gt ‖y‖ 1 with hy | hy
+    · have : z + r * y ∈ closedBall z r := by
+        simpa [dist_eq_norm, Complex.norm_real, abs_of_nonneg hr] using
+          mul_le_of_le_one_right hr hy
+      simp [hy, hw _ this]
+    · simp [hy]
+
 /-! ### Two discs -/
 
 variable {z' : ℂ} {r' : ℝ} {c' : X}
@@ -227,17 +251,9 @@ theorem sphereCutDisc_sphereCutOuter {hr' : 0 ≤ r'} (h' : ∀ y ∈ sphere z' 
     (hd : Disjoint (ball z r) (closedBall z' r')) :
     sphereCutDisc (sphereCutOuter w z r c h) z' r' c' hr'
         (sphereCutOuter_apply_coe_of_mem_sphere w h h' (hd.mono_right sphere_subset_closedBall)) =
-      sphereCutDisc w z' r' c' hr' h' := by
-  ext p
-  induction p with
-  | infty => simp
-  | coe y =>
-    rcases le_or_gt ‖y‖ 1 with hy | hy
-    · have : z' + r' * y ∉ ball z r := hd.notMem_of_mem_right <| by
-        simpa [dist_eq_norm, Complex.norm_real, abs_of_nonneg hr'] using
-          mul_le_of_le_one_right hr' hy
-      simp [hy, this]
-    · simp [hy]
+      sphereCutDisc w z' r' c' hr' h' :=
+  sphereCutDisc_congr w h' _ fun _ hy =>
+    sphereCutOuter_apply_coe_of_notMem_ball w h (hd.notMem_of_mem_right hy)
 
 /-! ### The spherical class of a sphere cut along a circle -/
 
@@ -328,6 +344,181 @@ theorem sphericalClass_eq_sphereCutOuter_add_sphereCutDisc {X : Type} [Topologic
         · simp [hy]
     rw [hOut, hDisc, sphericalClass_const, add_zero]
   · exact sphericalClass_eq_sphereCutOuter_add_sphereCutDisc_of_pos w h hr'
+
+/-! ### A finite family of discs -/
+
+
+section Finset
+
+variable {ι : Type*}
+
+open scoped Classical in
+/-- The function behind `sphereCutOuterFinset`: `c i` on the open disc `ball (z i) (r i)` for
+`i ∈ s`, and `w` elsewhere. -/
+private def sphereCutOuterFinsetFun (w : C(OnePoint ℂ, X)) (z : ι → ℂ) (r : ι → ℝ) (c : ι → X)
+    (s : Finset ι) (p : OnePoint ℂ) : X :=
+  if hp : ∃ i ∈ s, p ∈ ((↑) : ℂ → OnePoint ℂ) '' ball (z i) (r i) then c hp.choose else w p
+
+variable {z : ι → ℂ} {r : ι → ℝ} {c : ι → X} {s : Finset ι}
+
+private theorem sphereCutOuterFinsetFun_coe_of_mem_ball
+    (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (r i)) {i : ι} (hi : i ∈ s)
+    {y : ℂ} (hy : y ∈ ball (z i) (r i)) : sphereCutOuterFinsetFun w z r c s y = c i := by
+  have hp : ∃ i ∈ s, (y : OnePoint ℂ) ∈ ((↑) : ℂ → OnePoint ℂ) '' ball (z i) (r i) :=
+    ⟨i, hi, mem_image_of_mem _ hy⟩
+  rw [sphereCutOuterFinsetFun, dite_eq_left hp]
+  obtain ⟨hi', y', hy', hyy'⟩ := hp.choose_spec
+  rw [coe_injective hyy'] at hy'
+  rw [hd.elim hi' hi (not_disjoint_iff.2 ⟨y, ball_subset_closedBall hy',
+    ball_subset_closedBall hy⟩)]
+
+private theorem sphereCutOuterFinsetFun_coe_of_notMem_ball {y : ℂ}
+    (hy : ∀ i ∈ s, y ∉ ball (z i) (r i)) : sphereCutOuterFinsetFun w z r c s y = w y := by
+  rw [sphereCutOuterFinsetFun, dite_eq_right]
+  rintro ⟨i, hi, y', hy', hyy'⟩
+  exact hy i hi (coe_injective hyy' ▸ hy')
+
+private theorem sphereCutOuterFinsetFun_infty : sphereCutOuterFinsetFun w z r c s ∞ = w ∞ := by
+  rw [sphereCutOuterFinsetFun, dite_eq_right]
+  rintro ⟨i, -, y, -, hy⟩
+  exact coe_ne_infty y hy
+
+/-- Adding the disc `j` to `s` cuts the outer function along `sphere (z j) (r j)` once more. -/
+private theorem sphereCutOuterFinsetFun_insert [DecidableEq ι] {j : ι}
+    (hd : ((insert j s : Finset ι) : Set ι).PairwiseDisjoint fun i => closedBall (z i) (r i))
+    (g : C(OnePoint ℂ, X)) (hg : ⇑g = sphereCutOuterFinsetFun w z r c s)
+    (hg' : ∀ y ∈ sphere (z j) (r j), g y = c j) :
+    sphereCutOuterFinsetFun w z r c (insert j s) = sphereCutOuter g (z j) (r j) (c j) hg' := by
+  have hds := hd.subset (Finset.coe_subset.2 (Finset.subset_insert j s))
+  ext p
+  induction p with
+  | infty => rw [sphereCutOuter_apply_infty, hg, sphereCutOuterFinsetFun_infty,
+      sphereCutOuterFinsetFun_infty]
+  | coe y =>
+    by_cases hyj : y ∈ ball (z j) (r j)
+    · rw [sphereCutOuter_apply_coe_of_mem_ball _ _ hyj,
+        sphereCutOuterFinsetFun_coe_of_mem_ball w hd (by simp) hyj]
+    rw [sphereCutOuter_apply_coe_of_notMem_ball _ _ hyj, hg]
+    by_cases hys : ∃ i ∈ s, y ∈ ball (z i) (r i)
+    · obtain ⟨i, hi, hyi⟩ := hys
+      rw [sphereCutOuterFinsetFun_coe_of_mem_ball w hd (by simp [hi]) hyi,
+        sphereCutOuterFinsetFun_coe_of_mem_ball w hds hi hyi]
+    · push Not at hys
+      rw [sphereCutOuterFinsetFun_coe_of_notMem_ball w hys,
+        sphereCutOuterFinsetFun_coe_of_notMem_ball w
+          (Finset.forall_mem_insert _ _ _ |>.2 ⟨hyj, hys⟩)]
+
+private theorem continuous_sphereCutOuterFinsetFun
+    (h : ∀ i ∈ s, ∀ y ∈ sphere (z i) (r i), w y = c i)
+    (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (r i)) :
+    Continuous (sphereCutOuterFinsetFun w z r c s) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    convert w.continuous using 1
+    ext p
+    rw [sphereCutOuterFinsetFun, dite_eq_right (by simp)]
+  | insert j s hj ih =>
+    let g : C(OnePoint ℂ, X) :=
+      ⟨_, ih (fun i hi => h i (Finset.mem_insert_of_mem hi)) (hd.subset (by simp))⟩
+    have hg' : ∀ y ∈ sphere (z j) (r j), g y = c j := fun y hy => by
+      rw [ContinuousMap.coe_mk, sphereCutOuterFinsetFun_coe_of_notMem_ball w fun i hi hyi =>
+        (hd (by simp [hi]) (by simp) (ne_of_mem_of_not_mem hi hj)).notMem_of_mem_right
+          (sphere_subset_closedBall hy) (ball_subset_closedBall hyi),
+        h j (Finset.mem_insert_self j s) y hy]
+    rw [sphereCutOuterFinsetFun_insert w hd g rfl hg']
+    exact (sphereCutOuter g (z j) (r j) (c j) hg').continuous
+
+/-- The outer map of `w` along the circles `sphere (z i) (r i)`, `i ∈ s`, whose closed discs are
+pairwise disjoint and on each of which `w` takes the value `c i`: it is `c i` on the open disc
+`ball (z i) (r i)` for `i ∈ s`, and `w` off these discs (in particular at `∞`). -/
+def sphereCutOuterFinset (w : C(OnePoint ℂ, X)) (z : ι → ℂ) (r : ι → ℝ) (c : ι → X)
+    (s : Finset ι) (h : ∀ i ∈ s, ∀ y ∈ sphere (z i) (r i), w y = c i)
+    (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (r i)) : C(OnePoint ℂ, X) where
+  toFun := sphereCutOuterFinsetFun w z r c s
+  continuous_toFun := continuous_sphereCutOuterFinsetFun w h hd
+
+variable (h : ∀ i ∈ s, ∀ y ∈ sphere (z i) (r i), w y = c i)
+  (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (r i))
+
+private theorem coe_sphereCutOuterFinset :
+    ⇑(sphereCutOuterFinset w z r c s h hd) = sphereCutOuterFinsetFun w z r c s :=
+  (rfl)
+
+theorem sphereCutOuterFinset_apply_coe_of_mem_ball {i : ι} (hi : i ∈ s) {y : ℂ}
+    (hy : y ∈ ball (z i) (r i)) : sphereCutOuterFinset w z r c s h hd y = c i := by
+  rw [coe_sphereCutOuterFinset, sphereCutOuterFinsetFun_coe_of_mem_ball w hd hi hy]
+
+theorem sphereCutOuterFinset_apply_coe_of_notMem_ball {y : ℂ}
+    (hy : ∀ i ∈ s, y ∉ ball (z i) (r i)) : sphereCutOuterFinset w z r c s h hd y = w y := by
+  rw [coe_sphereCutOuterFinset, sphereCutOuterFinsetFun_coe_of_notMem_ball w hy]
+
+@[simp]
+theorem sphereCutOuterFinset_apply_infty : sphereCutOuterFinset w z r c s h hd ∞ = w ∞ := by
+  rw [coe_sphereCutOuterFinset, sphereCutOuterFinsetFun_infty w]
+
+@[simp]
+theorem sphereCutOuterFinset_empty
+    (h : ∀ i ∈ (∅ : Finset ι), ∀ y ∈ sphere (z i) (r i), w y = c i)
+    (hd : ((∅ : Finset ι) : Set ι).PairwiseDisjoint fun i => closedBall (z i) (r i)) :
+    sphereCutOuterFinset w z r c ∅ h hd = w := by
+  ext p
+  induction p with
+  | infty => simp
+  | coe y => exact sphereCutOuterFinset_apply_coe_of_notMem_ball w h hd (by simp)
+
+/-- If the circle `sphere z' r'` does not meet the open discs `ball (z i) (r i)`, `i ∈ s`, the
+outer map of `w` along the circles of `s` takes the value `c'` on `sphere z' r'`, as `w` does. -/
+theorem sphereCutOuterFinset_apply_coe_of_mem_sphere (h' : ∀ y ∈ sphere z' r', w y = c')
+    (hd' : ∀ i ∈ s, Disjoint (ball (z i) (r i)) (sphere z' r')) :
+    ∀ y ∈ sphere z' r', sphereCutOuterFinset w z r c s h hd y = c' := fun y hy => by
+  rw [sphereCutOuterFinset_apply_coe_of_notMem_ball w h hd fun i hi =>
+    (hd' i hi).notMem_of_mem_right hy, h' y hy]
+
+/-- Adding a disc `j ∉ s` to the family cuts the outer map once more, along
+`sphere (z j) (r j)`. -/
+theorem sphereCutOuterFinset_insert [DecidableEq ι] {j : ι} (hj : j ∉ s)
+    (h' : ∀ i ∈ insert j s, ∀ y ∈ sphere (z i) (r i), w y = c i)
+    (hd' : ((insert j s : Finset ι) : Set ι).PairwiseDisjoint fun i => closedBall (z i) (r i)) :
+    sphereCutOuterFinset w z r c (insert j s) h' hd' =
+      sphereCutOuter
+        (sphereCutOuterFinset w z r c s (fun i hi => h' i (Finset.mem_insert_of_mem hi)) hd)
+        (z j) (r j) (c j)
+        (sphereCutOuterFinset_apply_coe_of_mem_sphere w _ hd (h' j (Finset.mem_insert_self j s))
+          fun i hi => (hd' (by simp [hi]) (by simp) (ne_of_mem_of_not_mem hi hj)).mono
+            ball_subset_closedBall sphere_subset_closedBall) :=
+  DFunLike.coe_injective <| by
+    rw [coe_sphereCutOuterFinset,
+      sphereCutOuterFinsetFun_insert w hd' _ (coe_sphereCutOuterFinset w _ hd) _]
+
+/-- **Additivity of the spherical class under cuts along finitely many circles.** Let the closed
+discs `closedBall (z i) (r i)`, `i ∈ s`, be pairwise disjoint. Assume, for every index `i` and not
+only for `i ∈ s`, that `r i ≥ 0` and that `w` takes the value `c i` on the circle
+`sphere (z i) (r i)`. Then the spherical class of `w` is the sum of that of the outer map and of
+those of the disc maps: `[w] = [w_out] + ∑ i ∈ s, [w_i]`. For a `Fintype` family, take
+`s = Finset.univ`. -/
+theorem sphericalClass_eq_sphereCutOuterFinset_add_sum {X : Type} [TopologicalSpace X]
+    (w : C(OnePoint ℂ, X)) {z : ι → ℂ} {r : ι → ℝ} {c : ι → X} (s : Finset ι)
+    (h : ∀ i, ∀ y ∈ sphere (z i) (r i), w y = c i) (hr : ∀ i, 0 ≤ r i)
+    (hd : (s : Set ι).PairwiseDisjoint fun i => closedBall (z i) (r i)) :
+    sphericalClass w = sphericalClass (sphereCutOuterFinset w z r c s (fun i _ => h i) hd) +
+      ∑ i ∈ s, sphericalClass (sphereCutDisc w (z i) (r i) (c i) (hr i) (h i)) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert j s hj ih =>
+    have hds := hd.subset (Finset.coe_subset.2 (Finset.subset_insert j s))
+    have hjs : ∀ i ∈ s, Disjoint (ball (z i) (r i)) (closedBall (z j) (r j)) := fun i hi =>
+      (hd (by simp [hi]) (by simp) (ne_of_mem_of_not_mem hi hj)).mono_left ball_subset_closedBall
+    have hj' := sphereCutOuterFinset_apply_coe_of_mem_sphere w (fun i _ => h i) hds (h j)
+      fun i hi => (hjs i hi).mono_right sphere_subset_closedBall
+    rw [ih hds, sphericalClass_eq_sphereCutOuter_add_sphereCutDisc _ hj' (hr j),
+      sphereCutOuterFinset_insert w hds hj (fun i _ => h i) hd, Finset.sum_insert hj,
+      sphereCutDisc_congr w (h j) hj' fun y hy =>
+        sphereCutOuterFinset_apply_coe_of_notMem_ball w _ hds fun i hi =>
+          (hjs i hi).notMem_of_mem_right hy, add_assoc]
+
+end Finset
 
 end SymplecticGeometry
 
