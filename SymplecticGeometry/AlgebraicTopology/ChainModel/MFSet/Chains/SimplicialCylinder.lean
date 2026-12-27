@@ -128,14 +128,6 @@ local notation "stdCylι₀" =>
 local notation "stdCylι₁" =>
   triangulationCylinderι₁ simplicialTriangulation isOrdered_simplicialTriangulation
 
-/-- The transport of orientations along the isomorphism `simplicialTriangulation.cellIso n` from
-the standard simplex to itself is the identity. -/
-theorem orientationEquiv_simplicialTriangulation_cellIso_apply (n : simplicial.{u}.ι)
-    (s : (simplex.{u} n.down).Idx) (h : (simplicialTriangulation.cellIso n).idxIso s = s)
-    (z : (simplex.{u} n.down).orientation s) :
-    Iso.orientationEquiv (simplicialTriangulation.cellIso n) h z = z :=
-  LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (simplicialTriangulation_cellIso n) h) z
-
 namespace Generator
 
 /-- The **prism** of a generator `g` of degree `n` of the standard simplicial MF-set, on the
