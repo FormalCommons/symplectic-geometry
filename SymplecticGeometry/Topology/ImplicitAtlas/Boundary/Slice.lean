@@ -30,9 +30,8 @@ zero sets of `𝒜'` into those of `𝒜` (`regLocusBoundaryAtlasInclusion`,
   (`TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryHomeomorph_preimage_regLocusSlice`).
 * `TauCeti.ImplicitAtlasWithBoundary.isNormalCoordinate_boundary_regLocusSlice`: where
   `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, and so also at `J`
-  (`halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset`, from `regLocusDim_mono`), the
-  restriction of `s_(J∖I)` to `∂X_J^reg`
-  is a normal coordinate of that boundary slice, for the models on the kernels of the
+  (`halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset`), the restriction of `s_(J∖I)` to
+  `∂X_J^reg` is a normal coordinate of that boundary slice, for the models on the kernels of the
   functionals; this is the hypothesis `hb` of
   `IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap` (in the
   namespace `SymplecticGeometry`).
@@ -75,22 +74,6 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
-/-- The dimension of the regular locus grows with the set of indices: for `I ⊆ J`,
-`regLocusDim I ≤ regLocusDim J`. -/
-theorem regLocusDim_mono {I J : Finset A} (h : I ⊆ J) : 𝒜.regLocusDim I ≤ 𝒜.regLocusDim J := by
-  rw [regLocusDim_def, regLocusDim_def]
-  exact Int.toNat_le_toNat ((add_le_add_iff_left d).2
-    (Finset.sum_le_sum_of_subset_of_nonneg h fun _ _ _ ↦ Int.natCast_nonneg _))
-
-/-- For `I ⊆ J`, if `halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, so is
-`halfSpaceFunctionalOrZero (regLocusDim J)` (`regLocusDim_mono`). -/
-theorem halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset {I J : Finset A} (h : I ⊆ J)
-    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
-    halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim J) ≠ 0 := by
-  rw [halfSpaceFunctionalOrZero_ne_zero_iff] at hf ⊢
-  have := 𝒜.regLocusDim_mono h
-  omega
-
 /-- The footprint maps of the boundary atlas, seen as an implicit atlas with empty boundary, are
 the restrictions of those of `𝒜` (`coe_footprintMap_boundaryAtlas`). -/
 theorem coe_footprintMap_toImplicitAtlasWithBoundary_boundaryAtlas {I J : Finset A} (h : I ⊆ J)
@@ -98,8 +81,9 @@ theorem coe_footprintMap_toImplicitAtlasWithBoundary_boundaryAtlas {I J : Finset
     (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintMap h y : T I) =
       𝒜.footprintMap h ⟨y.val, 𝒜.mem_kuranishiZeroSet_boundaryAtlas.1 (by
         simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using y.property)⟩ := by
-  -- `rw` cannot rewrite the core of `𝒜.boundaryAtlas.toImplicitAtlasWithBoundary` under the
-  -- dependent pair, so the claim is proved for any core equal to that of `𝒜.boundaryAtlas`
+  -- `ImplicitAtlas.toImplicitAtlasWithBoundary` is not exposed, so `coe_footprintMap_boundaryAtlas`
+  -- does not apply to `y` as it is, and `rw` cannot rewrite the core under the dependent pair:
+  -- the claim is proved for any core equal to that of `𝒜.boundaryAtlas`
   have key : ∀ (c : type_of% 𝒜.boundaryAtlas.toCore) (hc : c = 𝒜.boundaryAtlas.toCore)
       (y : kuranishiZeroSet c.kuranishi I J),
       (c.footprintMap h y : T I) =
