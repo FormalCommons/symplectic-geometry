@@ -58,6 +58,10 @@ In the namespace `Flow`:
 * `continuousOn_brokenRecordThrough`: it is continuous in the points `z s`.
 * `eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem`: a point of the space whose points on
   levels `b s` lie on trajectories from `x s` to `x (s + 1)` is the record through them.
+* `image_brokenTrajectoryLevelPoint_mem_nhdsWithin_pi_of_isEmbedding`: for an embedding into the
+  space of broken trajectories whose range is a neighbourhood of a point there, the points on the
+  levels `b s` of the broken trajectories near it that pass through the chain cover a
+  neighbourhood in the product of the strata.
 
 ## References
 
@@ -263,6 +267,77 @@ theorem eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem [T2Space M]
   rw [apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
     (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt (hb s) ⟨hs.1, hs.2⟩] at h
   exact (brokenTrajectoryLevelPoint_apply_level hf hstrict hdense' hw' i).symm.trans h
+
+omit [T1Space M] in
+open Filter Topology in
+/-- **The level points of the broken trajectories near a record cover a neighbourhood in the
+product of the strata.** Let `x` be a chain from `p` to `q` with consecutive points distinct, and
+`c` levels dense between `f q` and `f p`, none of them a value of `f` at a rest point. Let `L` be
+an embedding of a space `Q` into the space of broken trajectories from `p` to `q` on the levels of
+`c`, whose range is a neighbourhood of `L q₀` in that space, and let `Z q' s` be the point of
+`L q'` on the level `b s`, with `Z q₀ s ∈ Wᵘ(x s) ∩ Wˢ(x (s + 1)) ∩ f ⁻¹' {b s}` for each `s`.
+Then for every neighbourhood `V` of `q₀`, the families `Z q'`, over the `q' ∈ V` such that the
+point of `L q'` on the level `f (x j)` is `x j` for every `j`, form a neighbourhood of `Z q₀`
+within the product over `s` of the sets `Wᵘ(x s) ∩ Wˢ(x (s + 1)) ∩ f ⁻¹' {b s}`. -/
+theorem image_brokenTrajectoryLevelPoint_mem_nhdsWithin_pi_of_isEmbedding [T2Space M] {p q : M}
+    (hx₀ : x 0 = p) (hxl : x (Fin.last (k + 1)) = q)
+    (hdense : Ioo (f q) (f p) ⊆ closure (range c))
+    (hc : ∀ i : c ⁻¹' Ioo (f q) (f p), ∀ y, (∀ t, φ t y = y) → c i ≠ f y)
+    {Q : Type*} [TopologicalSpace Q] {L : Q → c ⁻¹' Ioo (f q) (f p) → M}
+    (hL : Topology.IsEmbedding L) (hsub : ∀ q', L q' ∈ φ.brokenTrajectorySpace f c p q)
+    {q₀ : Q} (hrange : range L ∈ 𝓝[φ.brokenTrajectorySpace f c p q] L q₀)
+    {b : Fin (k + 1) → ℝ} {Z : Q → Fin (k + 1) → M}
+    (hZ : ∀ q' s, φ.brokenTrajectoryLevelPoint f p q ((c ⁻¹' Ioo (f q) (f p)).domRestrict c)
+      (L q') (b s) = Z q' s)
+    (hZ₀ : ∀ s, Z q₀ s ∈ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ) ∩ f ⁻¹' {b s})
+    {V : Set Q} (hV : V ∈ 𝓝 q₀) :
+    Z '' {q' ∈ V | ∀ j, φ.brokenTrajectoryLevelPoint f p q
+        ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (L q') (f (x j)) = x j} ∈
+      𝓝[univ.pi fun s ↦ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ) ∩ f ⁻¹' {b s}]
+        Z q₀ := by
+  subst hx₀ hxl
+  -- The points of the chain are rest points, as ends of the trajectories through the `Z q₀ s`.
+  have hxc : ∀ j t, φ t (x j) = x j := fun j t ↦ by
+    rcases Fin.eq_castSucc_or_eq_last j with ⟨s, rfl⟩ | rfl
+    · exact fixed_of_mem_unstableSet (hZ₀ s).1.1 t
+    · simpa using fixed_of_mem_stableSet (hZ₀ (Fin.last k)).1.2 t
+  have hc' : ∀ (i : c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))) j, c i ≠ f (x j) :=
+    fun i j ↦ hc i _ (hxc j)
+  have hzS : Z q₀ ∈ univ.pi fun s ↦ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ) :=
+    mem_univ_pi.2 fun s ↦ (hZ₀ s).1
+  -- The record through `Z q₀` is `L q₀`.
+  have hR₀ : brokenRecordThrough φ f c x (Z q₀) = L q₀ := by
+    have h := eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem hf hstrict hxne
+      hdense hc' (hsub q₀) (b := b) fun s ↦ (hZ q₀ s).symm ▸ (hZ₀ s).1
+    simp only [hZ] at h
+    exact h.symm
+  -- The image of `V` is a neighbourhood of `L q₀` among the broken trajectories.
+  have hW : L '' V ∈ 𝓝[φ.brokenTrajectorySpace f c (x 0) (x (Fin.last (k + 1)))] L q₀ := by
+    have h : L '' V ∈ 𝓝[range L] L q₀ := hL.map_nhds_eq q₀ ▸ image_mem_map hV
+    rw [← nhdsWithin_inter_of_mem hrange]
+    exact nhdsWithin_mono _ inter_subset_left h
+  -- So the records through the points near `Z q₀` lie in it.
+  have hpre : brokenRecordThrough φ f c x ⁻¹' (L '' V) ∈
+      𝓝[univ.pi fun s ↦ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ)] Z q₀ := by
+    refine (continuousOn_brokenRecordThrough hf hstrict hxne _ hzS).preimage_mem_nhdsWithin'
+      (nhdsWithin_mono _ ?_ (hR₀ ▸ hW))
+    rintro _ ⟨z, hz, rfl⟩
+    exact brokenRecordThrough_mem_brokenTrajectorySpace hf hstrict hxne hxc
+      (fun s ↦ hz s (mem_univ s)) hc'
+  filter_upwards [nhdsWithin_mono _ (pi_mono fun s _ ↦ inter_subset_left) hpre,
+    self_mem_nhdsWithin] with z ⟨q', hq'V, hq'⟩ hz
+  have hz' : ∀ s, z s ∈ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ) :=
+    fun s ↦ (hz s (mem_univ s)).1
+  -- The broken trajectory `L q'` is the record through `z`, which passes through the points of
+  -- the chain and has `z s` as its point on the level `b s = f (z s)`.
+  refine ⟨q', ⟨hq'V, fun j ↦ ?_⟩, funext fun s ↦ ?_⟩
+  · rw [hq']
+    exact brokenTrajectoryLevelPoint_brokenRecordThrough_value_rest hf hstrict hxne hdense
+      hxc hz' hc' j
+  · have hfz : f (z s) = b s := (hz s (mem_univ s)).2
+    rw [← hZ, hq', ← hfz]
+    exact brokenTrajectoryLevelPoint_brokenRecordThrough_value_point hf hstrict hxne hdense
+      hxc hz' hc' s
 
 end Flow
 
