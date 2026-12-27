@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Level
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
+import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRestPoints
 
 /-!
@@ -251,18 +252,11 @@ theorem IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq_le
   refine ⟨hτ, ?_⟩
   have hz : φ τ p ∈ D.chainOrbits (e q : Chains M (n + 1)) :=
     D.isInvariant_chainOrbits (fun j ↦ hcrit j (by omega)) τ hp
-  -- The point `φ τ p` is not a rest point: otherwise `p` would be one, so `c₁ = p = c₂`, which
-  -- `f c₂ < β < f c₁` rules out.
-  have hmove : ∃ s, φ s (φ τ p) ≠ φ τ p := by
-    by_contra! hfix
-    have hp : ∀ s, φ s p = p := fun s ↦ by
-      have := congrArg (φ (-τ)) (hfix s)
-      simp only [← Flow.map_add] at this
-      simpa using this
-    have h₁ := Flow.eq_of_mem_unstableSet hp hpc.1
-    have h₂ := Flow.eq_of_mem_stableSet hp hpc.2
-    subst h₁
-    exact lt_irrefl _ (h₂ ▸ hβ.1.trans hβ.2)
+  -- The point `φ τ p` lies in `W^u(c₁) ∩ W^s(c₂)` with `c₁ ≠ c₂`, so the flow moves it.
+  have hmove : ∃ s, φ s (φ τ p) ≠ φ τ p :=
+    Flow.exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne
+      ⟨(Flow.apply_mem_unstableSet_iff φ τ).2 hpc.1, (Flow.apply_mem_stableSet_iff φ τ).2 hpc.2⟩
+      (by rintro rfl; exact lt_irrefl _ (hβ.1.trans hβ.2))
   have := he.brokenTrajectoryLevelPoint_chainLevelPoints_eq ht hΦ hcrit hne hdense hlv q hz hmove
     (hτ ▸ hβ')
   rwa [hτ] at this
