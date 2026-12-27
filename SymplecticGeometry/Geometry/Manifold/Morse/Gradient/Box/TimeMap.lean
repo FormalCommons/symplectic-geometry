@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.VariationalEquation
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Linearization
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity
 import SymplecticGeometry.Dynamics.Flow.Chart
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 
