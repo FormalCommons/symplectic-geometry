@@ -117,6 +117,14 @@ theorem weights_stdSimplexIsoSimplex_apply (h : Fintype.card κ = n + 1) (x : st
   rw [stdSimplexIsoSimplex_def, weights_stdSimplexCongr_apply, OrderIso.toEquiv_symm,
     Equiv.symm_symm, OrderIso.coe_toEquiv]
 
+/-- The increasing identifications of the standard simplex on `κ` with standard simplices of
+equal dimensions `k = m` differ by the isomorphism `eqToHom` between those standard simplices. -/
+theorem stdSimplexIsoSimplex_comp_eqToHom {k m : ℕ} (hk : Fintype.card κ = k + 1) (e : k = m)
+    (hm : Fintype.card κ = m + 1) :
+    stdSimplexIsoSimplex hk ≫ eqToHom (congrArg simplex e) = stdSimplexIsoSimplex hm := by
+  subst e
+  simp
+
 /-- The increasing identification of the standard simplex on `κ` with the standard `n`-simplex
 sends a nonempty set of vertices to its image under the inverse of the increasing enumeration. -/
 @[simp]
