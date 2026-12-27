@@ -27,7 +27,9 @@ coordinates `u : Fin 2 → K`, the quotient `OnePoint.projDiv (u 0) (u 1)`, whic
 exactly when the determinant of the matrix with rows `u` and `w` vanishes
 (`OnePoint.ofHomogeneous_eq_ofHomogeneous_iff`, from Tau Ceti's `OnePoint.eq_iff_det_eq_zero`),
 while for any two vectors, zero or not, that give the same point the determinant vanishes
-(`OnePoint.det_eq_zero_of_ofHomogeneous_eq`); and over a proper nontrivially normed field the map
+(`OnePoint.det_eq_zero_of_ofHomogeneous_eq`). The Möbius transformation of an invertible matrix
+`g` acts as `g *ᵥ` on the homogeneous coordinates `![a, 1]` of `a` and `![1, 0]` of `∞`
+(`OnePoint.ofHomogeneous_mulVec_elim`). Over a proper nontrivially normed field the map
 is continuous at every `u ≠ 0`
 (`OnePoint.continuousAt_ofHomogeneous`).
 -/
@@ -73,6 +75,16 @@ theorem ofHomogeneous_smul_of_ne_zero {c : K} (hc : c ≠ 0) (u : Fin 2 → K) :
   · rw [h, mul_zero, coe_projDiv_coe_zero, coe_projDiv_coe_zero]
   · rw [coe_projDiv_coe _ h, coe_projDiv_coe _ (mul_ne_zero hc h), mul_div_mul_left _ _ hc]
 
+/-- The point with homogeneous coordinates `![a, 1]` is `a`. -/
+@[simp]
+theorem ofHomogeneous_vecCons_one (a : K) : ofHomogeneous ![a, 1] = a := by
+  simp [ofHomogeneous_def, coe_projDiv_coe]
+
+/-- The point with homogeneous coordinates `![1, 0]` is `∞`. -/
+@[simp]
+theorem ofHomogeneous_one_zero : ofHomogeneous ![(1 : K), 0] = ∞ := by
+  simp [ofHomogeneous_def, coe_projDiv_coe_zero]
+
 section DecidableEq
 
 variable [DecidableEq K]
@@ -94,6 +106,18 @@ theorem ofHomogeneous_gl_smul (g : GL (Fin 2) K) {u : Fin 2 → K} (hu : u ≠ 0
     ofHomogeneous (g • u) = g • ofHomogeneous u := by
   rw [ofHomogeneous_eq_symm_mk ((smul_ne_zero_iff_ne g).2 hu), Equiv.symm_apply_eq,
     equivProjectivization_smul, equivProjectivization_ofHomogeneous hu, Projectivization.smul_mk]
+
+open scoped Matrix in
+/-- **The Möbius transformation in homogeneous coordinates.** For an invertible matrix `g`, the
+point with homogeneous coordinates `g *ᵥ v` is the image of `z` under `g`, where `v` is `![a, 1]`
+for a finite point `z = a` and `![1, 0]` for `z = ∞`. -/
+theorem ofHomogeneous_mulVec_elim (g : GL (Fin 2) K) (z : OnePoint K) :
+    ofHomogeneous ((g : Matrix (Fin 2) (Fin 2) K) *ᵥ z.elim ![1, 0] fun a ↦ ![a, 1]) = g • z := by
+  have h (v : Fin 2 → K) : (g : Matrix (Fin 2) (Fin 2) K) *ᵥ v = g • v := by
+    rw [Units.smul_def, Matrix.smul_eq_mulVec]
+  induction z using OnePoint.rec with
+  | infty => rw [elim_infty, h, ofHomogeneous_gl_smul _ (by simp), ofHomogeneous_one_zero]
+  | coe a => rw [elim_some, h, ofHomogeneous_gl_smul _ (by simp), ofHomogeneous_vecCons_one]
 
 end DecidableEq
 
