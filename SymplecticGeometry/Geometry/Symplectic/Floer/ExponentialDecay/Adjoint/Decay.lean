@@ -21,7 +21,7 @@ part `b + i c`, so that its operator is `D = ∂ₛ + i ∂ₜ + B`. Suppose tha
 `t ∈ [0, 1]`, to the stationary field of a loop `S` that is infinitesimally symplectic for
 `Im ⟪·, ·⟫`, at one end of the cylinder. A `C¹` map `η₀`, bounded near that end, whose
 reflection `η₀ ∘ ρ`, `ρ (s, t) = (-s, t)`, solves the equation of the reflected adjoint field
-`SymplecticGeometry.Floer.reflectedAdjointCoeff a` near the mirrored end, decays like
+`TauCeti.CylinderSobolev.reflectedAdjointCoeff a` near the mirrored end, decays like
 `e^{-μ |s|}` at that end, provided the loops `S + δ i` (at `+∞`), resp. `S - δ i` (at `-∞`), are
 nondegenerate for `δ ∈ [0, μ]`.
 By `SymplecticGeometry.Floer.exists_contDiff_bounded_reflectedAdjointCoeff_eq_zero_ae_eq`, this
@@ -43,7 +43,7 @@ the end `+∞` of `η₀` is the end `-∞` of its reflection.
 ## Proof
 
 The reflection `η₀ ∘ ρ` is a bounded `C¹` solution of the equation of `a†`, whose principal part
-is `b + i c` (`SymplecticGeometry.Floer.reflectedAdjointCoeff_apply_zero`) and which tends to the
+is `b + i c` (`TauCeti.CylinderSobolev.reflectedAdjointCoeff_apply_zero`) and which tends to the
 same stationary field at the other end
 (`SymplecticGeometry.Floer.tendstoUniformlyOn_reflectedAdjointCoeff_atBot` and `_atTop`), since
 that field is its own reflected adjoint. The pointwise decay theorems
@@ -66,7 +66,8 @@ namespace SymplecticGeometry.Floer
 open Filter Set Complex MeasureTheory TauCeti TauCeti.Floer
 open ContinuousLinearMap (inl)
 open TauCeti.StripSobolev (jet stripMeasure)
-open TauCeti.CylinderSobolev (testSection)
+open TauCeti.CylinderSobolev (testSection reflectedAdjointCoeff reflectedAdjointCoeff_add_one
+  reflectedAdjointCoeff_apply_zero)
 open scoped NNReal
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
