@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoProd
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import TauCeti.Topology.Algebra.Group.Shear
 
 /-!
 # Circle cells
@@ -23,20 +24,23 @@ trivial circle bundles*).
 A **morphism** `X ⟶ X'` of circle cells (`SymplecticGeometry.CircleCell.Hom`) is an isomorphism
 `φ` of the bases together with a piecewise-linear map `h : N → S¹`, the shift, such that
 `toCircle (h n) • g' (φ n) = g n`. It induces the isomorphism of total cells
-`(n, u) ↦ (φ n, u + h n)` (`SymplecticGeometry.CircleCell.Hom.totalIso`), which commutes with the
+`(n, u) ↦ (φ n, h n + u)` (`SymplecticGeometry.CircleCell.Hom.totalIso`), which commutes with the
 equivariant maps (`SymplecticGeometry.CircleCell.Hom.totalMap_totalIso_apply`). Circle cells and
 their morphisms form a groupoid, and taking total cells is a functor to the groupoid of cells
 (`SymplecticGeometry.CircleCell.totalFunctor`). The isomorphism of total cells is the shear
-`(n, u) ↦ (n, u + h n)` (`SymplecticGeometry.PLCell.circleShear`), piecewise linear since
+`(n, u) ↦ (n, h n + u)` (`SymplecticGeometry.PLCell.circleShear`), piecewise linear since
 addition on the circle is (`SymplecticGeometry.OrderedTriangulation.isPLMap_addCircle_add`),
-followed by the product of `φ` with the identity of the circle.
+followed by the product of `φ` with the identity of the circle; its homeomorphism is Tau Ceti's
+shear `TauCeti.prodVAddHomeomorph`.
 
 The **face** of a circle cell at a stratum `s` of its base
 (`SymplecticGeometry.CircleCell.face`) is the circle cell over the face of the base at `s`, with
 the restriction of `g`. Its total cell is the face of the total cell at `(s, ⊤)`
 (`SymplecticGeometry.CircleCell.faceTotalIso`, by `SymplecticGeometry.PLCell.faceProdIso`), and
 this isomorphism commutes with the equivariant maps. A morphism of circle cells restricts to the
-faces (`SymplecticGeometry.CircleCell.Hom.face`), compatibly with `faceTotalIso`
+faces (`SymplecticGeometry.CircleCell.Hom.face`), functorially
+(`SymplecticGeometry.CircleCell.Hom.face_id`, `SymplecticGeometry.CircleCell.Hom.face_comp`,
+`SymplecticGeometry.CircleCell.Hom.face_inv`), and compatibly with `faceTotalIso`
 (`SymplecticGeometry.CircleCell.Hom.face_totalIso_comp_faceTotalIso`).
 
 The bases are cells in universe `0`, that of `SymplecticGeometry.PLCell.circle`, so that their
@@ -44,7 +48,7 @@ products with it are defined.
 
 ## Main definitions
 
-* `SymplecticGeometry.PLCell.circleShear`: the shear `(n, u) ↦ (n, u + h n)` of `N × S¹` by a
+* `SymplecticGeometry.PLCell.circleShear`: the shear `(n, u) ↦ (n, h n + u)` of `N × S¹` by a
   piecewise-linear map `h : N → S¹`, as an isomorphism of cells.
 * `SymplecticGeometry.CircleCell`: circle cells into a space.
 * `SymplecticGeometry.CircleCell.total`, `SymplecticGeometry.CircleCell.totalMap`: the total cell
@@ -88,33 +92,34 @@ namespace PLCell
 /-! ### The shear of the product with the circle -/
 
 /-- The **shear** of `N × S¹` by a piecewise-linear map `h : N → S¹`, the isomorphism of cells
-`(n, u) ↦ (n, u + h n)`, with inverse `(n, u) ↦ (n, u - h n)`. It is the identity on the
-indices of the strata. -/
+`(n, u) ↦ (n, h n + u)`, with inverse `(n, u) ↦ (n, -h n + u)`. Its homeomorphism is Tau Ceti's
+shear `TauCeti.prodVAddHomeomorph`. It is the identity on the indices of the strata. -/
 def circleShear (N : PLCell.{0}) {h : N → AddCircle (1 : ℝ)}
     (hh : N.triangulation.IsPLMap addCircle h) : N.prod circle ⟶ N.prod circle where
   toPLHomeomorph :=
-    { toHomeomorph :=
-        { toFun := fun p : N × AddCircle (1 : ℝ) => (p.1, p.2 + h p.1)
-          invFun := fun p : N × AddCircle (1 : ℝ) => (p.1, p.2 - h p.1)
-          left_inv p := by simp
-          right_inv p := by simp
-          continuous_toFun :=
-            continuous_fst.prodMk (continuous_snd.add (hh.continuous.comp continuous_fst))
-          continuous_invFun :=
-            continuous_fst.prodMk (continuous_snd.sub (hh.continuous.comp continuous_fst)) }
-      isPLMap := (isPLMap_fst _ _).prodMk
-        (isPLMap_addCircle_add.comp ((isPLMap_snd _ _).prodMk (hh.comp (isPLMap_fst _ _)))) }
+    { toHomeomorph := TauCeti.prodVAddHomeomorph (Y := AddCircle (1 : ℝ)) h hh.continuous
+      isPLMap := by
+        -- `TauCeti.prodVAddHomeomorph` is not exposed, so its map is given by its `_apply` lemma.
+        rw [show ⇑(TauCeti.prodVAddHomeomorph (Y := AddCircle (1 : ℝ)) h hh.continuous) =
+            fun p => (p.1, h p.1 + p.2) from funext (TauCeti.prodVAddHomeomorph_apply _ _)]
+        exact (isPLMap_fst _ _).prodMk
+          (isPLMap_addCircle_add.comp ((hh.comp (isPLMap_fst _ _)).prodMk (isPLMap_snd _ _))) }
   idxIso := OrderIso.refl _
-  stratum_apply' _ := Prod.ext (rfl) (Subsingleton.elim _ _)
+  stratum_apply' p := by
+    refine Prod.ext ?_ (Subsingleton.elim _ _)
+    rw [prod_stratum, prod_stratum]
+    exact congrArg (fun q => N.stratum q.1)
+      (TauCeti.prodVAddHomeomorph_apply (Y := AddCircle (1 : ℝ)) h hh.continuous p)
 
 variable {N : PLCell.{0}} {h : N → AddCircle (1 : ℝ)} (hh : N.triangulation.IsPLMap addCircle h)
 
--- The sum is written with `HAdd.hAdd (α := AddCircle 1)`, since the points of `PLCell.circle` are
--- not found to be those of `AddCircle 1` by the elaboration of `+`.
+-- The sum is written with `HAdd.hAdd (α := AddCircle 1) (β := AddCircle 1)`, since the points
+-- of `PLCell.circle` are not found to be those of `AddCircle 1` by the elaboration of `+`.
 @[simp]
 theorem circleShear_apply (p : N.prod circle) :
-    circleShear N hh p = (p.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) p.2 (h p.1)) :=
-  (rfl)
+    circleShear N hh p =
+      (p.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) (h p.1) p.2) :=
+  TauCeti.prodVAddHomeomorph_apply (Y := AddCircle (1 : ℝ)) _ _ p
 
 @[simp]
 theorem circleShear_idxIso : (circleShear N hh).idxIso = OrderIso.refl _ :=
@@ -179,7 +184,7 @@ variable [MulAction Circle Y]
 /-- A **morphism** of circle cells from `X` to `X'`: an isomorphism `baseIso` of the bases and a
 piecewise-linear map `shift` from the base of `X` to the circle, such that
 `toCircle (shift n) • X'.map (baseIso n) = X.map n`. It stands for the isomorphism
-`(n, u) ↦ (baseIso n, u + shift n)` of total cells (`CircleCell.Hom.totalIso`). -/
+`(n, u) ↦ (baseIso n, shift n + u)` of total cells (`CircleCell.Hom.totalIso`). -/
 @[ext]
 structure Hom (X X' : CircleCell Y) where
   /-- The isomorphism of the bases. -/
@@ -261,6 +266,18 @@ theorem inv_shift_apply (f : X ⟶ X') (m : X'.base) :
   rw [← Groupoid.inv_eq_inv]
   rfl
 
+/-- The base map of the morphism `eqToHom h` of circle cells is `eqToHom` of the equality of
+the bases. -/
+theorem eqToHom_baseIso (h : X = X') : Hom.baseIso (eqToHom h) = eqToHom (congrArg base h) := by
+  subst h
+  rw [eqToHom_refl, eqToHom_refl, id_baseIso]
+
+/-- The shift of the morphism `eqToHom h` of circle cells is zero. -/
+@[simp]
+theorem eqToHom_shift_apply (h : X = X') (n : X.base) : Hom.shift (eqToHom h) n = 0 := by
+  subst h
+  rw [eqToHom_refl, id_shift_apply]
+
 end Hom
 
 /-! ### The isomorphism of total cells -/
@@ -270,7 +287,7 @@ section TotalIso
 variable [MulAction Circle Y] {X X' X'' : CircleCell Y}
 
 /-- The isomorphism of total cells induced by a morphism `(φ, h)` of circle cells,
-`(n, u) ↦ (φ n, u + h n)`: the shear by `h` followed by the product of `φ` with the identity of
+`(n, u) ↦ (φ n, h n + u)`: the shear by `h` followed by the product of `φ` with the identity of
 the circle. -/
 def Hom.totalIso (f : X ⟶ X') : X.total ⟶ X'.total :=
   PLCell.circleShear X.base (Hom.isPLMap_shift f) ≫ PLCell.Iso.prod (Hom.baseIso f) (𝟙 _)
@@ -278,7 +295,8 @@ def Hom.totalIso (f : X ⟶ X') : X.total ⟶ X'.total :=
 -- The sum is written as in `PLCell.circleShear_apply`.
 theorem Hom.totalIso_apply (f : X ⟶ X') (p : X.total) :
     Hom.totalIso f p =
-      ((Hom.baseIso f p.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) p.2 (Hom.shift f p.1)) :
+      ((Hom.baseIso f p.1, HAdd.hAdd (α := AddCircle (1 : ℝ))
+        (β := AddCircle (1 : ℝ)) (Hom.shift f p.1) p.2) :
         X'.total) := by
   rw [Hom.totalIso, CategoryTheory.comp_apply, PLCell.circleShear_apply,
     PLCell.Iso.hom_prod_apply, CategoryTheory.id_apply]
@@ -294,8 +312,8 @@ equivariant maps. -/
 @[simp]
 theorem Hom.totalMap_totalIso_apply [ContinuousSMul Circle Y] (f : X ⟶ X') (p : X.total) :
     X'.totalMap (Hom.totalIso f p) = X.totalMap p := by
-  rw [Hom.totalIso_apply, totalMap_apply, totalMap_apply, AddCircle.toCircle_add, mul_smul,
-    Hom.smul_map_baseIso]
+  rw [Hom.totalIso_apply, totalMap_apply, totalMap_apply, AddCircle.toCircle_add, mul_comm,
+    mul_smul, Hom.smul_map_baseIso]
 
 @[simp]
 theorem Hom.totalIso_id (X : CircleCell Y) : Hom.totalIso (𝟙 X) = 𝟙 X.total :=
@@ -304,7 +322,7 @@ theorem Hom.totalIso_id (X : CircleCell Y) : Hom.totalIso (𝟙 X) = 𝟙 X.tota
 @[simp]
 theorem Hom.totalIso_comp (f : X ⟶ X') (g : X' ⟶ X'') :
     Hom.totalIso (f ≫ g) = Hom.totalIso f ≫ Hom.totalIso g :=
-  ConcreteCategory.hom_ext _ _ fun p => by simp [Hom.totalIso_apply, add_assoc]
+  ConcreteCategory.hom_ext _ _ fun p => by simp [Hom.totalIso_apply, add_assoc, add_left_comm]
 
 variable (Y) in
 /-- Taking total cells is a functor from the groupoid of circle cells to that of cells. -/
@@ -383,7 +401,7 @@ end Face
 
 section HomFace
 
-variable [MulAction Circle Y] {X X' : CircleCell Y}
+variable [MulAction Circle Y] {X X' X'' : CircleCell Y}
 
 /-- The **face** of a morphism `(φ, h)` of circle cells at a stratum `s` of the base of its
 source: the face of `φ` at `s` (`PLCell.Iso.face`), with the restriction of `h`. -/
@@ -396,7 +414,6 @@ def Hom.face (f : X ⟶ X') (s : X.base.Idx) :
     rw [face_map_apply, face_map_apply, PLCell.Iso.face_apply_coe]
     exact Hom.smul_map_baseIso f x.val
 
-@[simp]
 theorem Hom.face_baseIso (f : X ⟶ X') (s : X.base.Idx) :
     Hom.baseIso (Hom.face f s) = PLCell.Iso.face (Hom.baseIso f) s :=
   (rfl)
@@ -405,6 +422,61 @@ theorem Hom.face_baseIso (f : X ⟶ X') (s : X.base.Idx) :
 theorem Hom.face_shift_apply (f : X ⟶ X') (s : X.base.Idx) (x : (X.face s).base) :
     Hom.shift (Hom.face f s) x = Hom.shift f x.val :=
   (rfl)
+
+/-- The base map of the face of a morphism of circle cells is the restriction of its base map. -/
+@[simp]
+theorem Hom.face_baseIso_apply_coe (f : X ⟶ X') (s : X.base.Idx) (x : (X.face s).base) :
+    (Hom.baseIso (Hom.face f s) x).val = Hom.baseIso f x.val :=
+  PLCell.Iso.face_apply_coe _ _ _
+
+/-- The inverse of the base map of the face of a morphism of circle cells is the restriction of
+the inverse of its base map. -/
+@[simp]
+theorem Hom.inv_face_baseIso_apply_coe (f : X ⟶ X') (s : X.base.Idx)
+    (y : (X'.face ((Hom.baseIso f).idxIso s)).base) :
+    (inv (Hom.baseIso (Hom.face f s)) y).val = inv (Hom.baseIso f) y.val :=
+  PLCell.Iso.inv_face_apply_coe _ _ _
+
+/-- The morphism `eqToHom` between the faces of a circle cell at equal strata maps a point of the
+base to itself. -/
+@[simp]
+theorem eqToHom_face_baseIso_apply_coe {X : CircleCell Y} {s t : X.base.Idx} (h : s = t)
+    (x : (X.face s).base) : (Hom.baseIso (eqToHom (congrArg X.face h)) x).val = x.val := by
+  subst h
+  rw [eqToHom_refl, id_baseIso, CategoryTheory.id_apply]
+
+/-- The face of the identity of `X` at `s` is the morphism `eqToHom` from the face of `X` at `s`
+to that at `(𝟙 X.base).idxIso s`, which is `s`. -/
+theorem Hom.face_id (X : CircleCell Y) (s : X.base.Idx) :
+    Hom.face (𝟙 X) s =
+      eqToHom (congrArg X.face (by rw [id_baseIso, PLCell.id_idxIso, OrderIso.refl_apply])) := by
+  refine hom_ext ?_ (funext fun x => ?_)
+  · refine ConcreteCategory.hom_ext _ _ fun x => Subtype.ext ?_
+    simp
+  · simp
+
+/-- The face at `s` of a composite of morphisms of circle cells is the composite of the faces, at
+`s` and at its image, followed by the morphism `eqToHom` between the faces of `X''` at the two
+equal indices. -/
+theorem Hom.face_comp (f : X ⟶ X') (g : X' ⟶ X'') (s : X.base.Idx) :
+    Hom.face (f ≫ g) s = Hom.face f s ≫ Hom.face g ((Hom.baseIso f).idxIso s) ≫
+      eqToHom (congrArg X''.face
+        (by rw [comp_baseIso, PLCell.comp_idxIso, OrderIso.trans_apply])) := by
+  refine hom_ext ?_ (funext fun x => ?_)
+  · refine ConcreteCategory.hom_ext _ _ fun x => Subtype.ext ?_
+    simp
+  · simp
+
+/-- The face of the inverse of `f` at the image of `s` is the inverse of the face of `f` at `s`,
+followed by the morphism `eqToHom` between the faces of `X` at the two equal indices. -/
+theorem Hom.face_inv (f : X ⟶ X') (s : X.base.Idx) :
+    Hom.face (inv f) ((Hom.baseIso f).idxIso s) = inv (Hom.face f s) ≫
+      eqToHom (congrArg X.face
+        (by rw [inv_baseIso, PLCell.inv_idxIso, OrderIso.symm_apply_apply])) := by
+  refine hom_ext ?_ (funext fun x => ?_)
+  · refine ConcreteCategory.hom_ext _ _ fun x => Subtype.ext ?_
+    simp
+  · simp
 
 /-- The index of the face at `(s, ⊤)` under the isomorphism of total cells of a morphism of
 circle cells is `(φ s, ⊤)`. -/
@@ -416,6 +488,7 @@ theorem Hom.totalIso_idxIso_apply_mk (f : X ⟶ X') (s : X.base.Idx) :
 /-- The faces of a morphism of circle cells are compatible with `faceTotalIso`: the face of the
 isomorphism of total cells at `(s, ⊤)`, read through `faceTotalIso`, is the isomorphism of total
 cells of the face of the morphism. -/
+@[reassoc]
 theorem Hom.face_totalIso_comp_faceTotalIso (f : X ⟶ X') (s : X.base.Idx) :
     PLCell.Iso.face (Hom.totalIso f) ((s, ⊤) : X.base.Idx × PLCell.circle.Idx) ≫
       eqToHom (congrArg X'.total.face (Hom.totalIso_idxIso_apply_mk f s)) ≫
