@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainEnds
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Setup
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryData
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Setup
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Index
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
