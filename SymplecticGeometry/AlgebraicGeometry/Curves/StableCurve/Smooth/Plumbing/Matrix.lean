@@ -35,7 +35,9 @@ the matrices of the branches on the path in the tree from `v` to the mark
 (`TreeCurve.markVector_congr_of_crosses`). If the matrix of one branch on the paths to two marks
 has rank one, their vectors are dependent (`TreeCurve.det_markVector_eq_zero_of_crosses`).
 
-Over a field, when the matrices of a branch and of its reverse multiply to a nonzero scalar
+Over a field, a transition matrix has nonzero determinant as soon as the matrix of every branch
+on its path does (`TreeCurve.det_transitionMatrix_ne_zero_of_crosses`), by induction along the
+path. When the matrices of a branch and of its reverse multiply to a nonzero scalar
 `c f • 1` at their node `f`, the transition matrices compose along the tree up to a nonzero
 scalar (`TreeCurve.exists_transitionMatrix_mul_transitionMatrix`): rescaling the matrices of the
 branches `(f, true)` by `(c f)⁻¹` makes them invertible matrices inverse on reversed branches, to
@@ -317,6 +319,25 @@ theorem det_transitionMatrix_ne_zero (hM : ∀ e, (M e).det ≠ 0) (v w : C.V) :
     (C.transitionMatrix M v w).det ≠ 0 := by
   rw [det_transitionMatrix]
   exact Quiver.Path.weight_ne_zero (fun e ↦ hM _) _
+
+/-- **The determinant along a path.** If the matrix of every branch on the path in the tree from
+`v` to `w` has nonzero determinant, so does the transition matrix from `v` to `w`. -/
+theorem det_transitionMatrix_ne_zero_of_crosses {v w : C.V}
+    (hM : ∀ e, (serreGraph C.data).Crosses v w e → (M e).det ≠ 0) :
+    (C.transitionMatrix M v w).det ≠ 0 := by
+  induction hn : (serreGraph C.data).dist v w using Nat.strong_induction_on generalizing v with
+  | _ n ih =>
+  by_cases hv : v = w
+  · subst hv
+    simp
+  obtain ⟨e, rfl, he⟩ := exists_crosses_of_ne hv
+  -- The path from the source of `e` to `w` starts with `e`; its target is closer to `w`.
+  have hdist : (serreGraph C.data).dist ((serreGraph C.data).tgt e) w < n := by
+    rw [← hn, he.dist_src_eq]
+    lia
+  rw [C.transitionMatrix_eq_mul_of_crosses M he, Matrix.det_mul]
+  exact mul_ne_zero (hM e he)
+    (ih _ hdist (fun e' he' ↦ hM e' (he.isBetween_tgt.crosses_of_crosses_right he')) rfl)
 
 /-- If the matrices of a branch and of its reverse multiply to a nonzero scalar `c f` at their
 node `f`, every branch matrix has nonzero determinant. -/

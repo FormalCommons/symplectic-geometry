@@ -14,6 +14,7 @@ public import TauCeti.AlgebraicTopology.Singular.Subdivision.Basic
 public import TauCeti.AlgebraicTopology.TopologicalSimplex
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.FundamentalChain
+import SymplecticGeometry.AlgebraicTopology.Singular.Subdivision.Naturality
 
 /-!
 # The fundamental singular chain of a subdivided cell
@@ -62,8 +63,10 @@ is, by definition, the chain complex `(TopCat.toSSet.obj X).chainComplex` with c
 Read through a continuous map `g` out of the cell and moved to any equal degree, the same holds
 with the pushforward along `g` on the right
 (`SymplecticGeometry.PLCell.fundamentalSingularChain_subdivision_map`), since Tau Ceti's
-subdivision is natural in the space (`TauCeti.singularSubdivision`) and commutes with the
-identification of equal degrees.
+subdivision is natural in the space and commutes with the identification of equal degrees, on
+single chains (`TauCeti.singularChains_map_f_singularSubdivisionX` and
+`TauCeti.XIsoOfEq_hom_singularSubdivisionX`, in
+`SymplecticGeometry.AlgebraicTopology.Singular.Subdivision.Naturality`).
 
 ## Main results
 
@@ -197,22 +200,12 @@ theorem fundamentalSingularChain_subdivision_map (X : PLCell.{u}) (s : X.Idx)
         ((((singularChains (ULift.{u} ℤ)).obj Y).XIsoOfEq h).hom.hom
           ((((singularChains (ULift.{u} ℤ)).map g).f _).hom
             (X.fundamentalSingularChain s z))) := by
-  let R := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)
   rw [Functor.map_comp, HomologicalComplex.comp_f, ModuleCat.comp_apply,
     ← HomologicalComplex.XIsoOfEq_hom_comp_XIsoOfEq_hom _ (subdivision_dim X s) h,
     ModuleCat.comp_apply, ← ModuleCat.comp_apply (((singularChains (ULift.{u} ℤ)).map g).f _),
     HomologicalComplex.XIsoOfEq_hom_naturality, ModuleCat.comp_apply,
-    fundamentalSingularChain_subdivision]
-  -- Tau Ceti's subdivision commutes with `g` and with the identification of equal degrees.
-  have hN := HomologicalComplex.congr_hom ((singularSubdivision R).naturality g) (X.dim s)
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, singularSubdivision_app,
-    singularSubdivision_app, singularSubdivisionChainMap_f, singularSubdivisionChainMap_f] at hN
-  have hX := HomologicalComplex.XIsoOfEq_hom_naturality (singularSubdivisionChainMap R Y) h
-  rw [singularSubdivisionChainMap_f, singularSubdivisionChainMap_f] at hX
-  -- Both sides are the images of the same chain under the two composites of `hN` and `hX`,
-  -- which `exact` unfolds.
-  exact (congrArg _ (ConcreteCategory.congr_hom hN _).symm).trans
-    (ConcreteCategory.congr_hom hX _)
+    fundamentalSingularChain_subdivision, singularChains_map_f_singularSubdivisionX,
+    XIsoOfEq_hom_singularSubdivisionX, HomologicalComplex.XIsoOfEq_hom_comp_XIsoOfEq_hom]
 
 /-! ### The subdivided standard simplex -/
 

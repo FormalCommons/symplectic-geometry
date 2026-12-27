@@ -37,6 +37,9 @@ limits.
 
 * `TauCeti.SmoothTwoForm.BubbleTreeSpheres.eventually_forall_dist_lt_sphere_of_neck`: the three
   bounds for a level of any tree of spheres whose neck has a small image.
+* `TauCeti.SmoothTwoForm.BubbleTreeSpheres.eventually_forall_dist_lt_of_isAttached`: for an
+  attached tree, bounds on the root neck and on the neck below each level combine into one bound,
+  with the sphere of each level at `∞` as the target below it.
 
 ## Proof
 
@@ -177,6 +180,44 @@ theorem eventually_forall_dist_lt_sphere_of_neck (he : Continuous e) (i : T.ι)
     rw [T.levelCoord_levelRescale hκ.ne'] at h
     rw [sphere_coe, ContinuousLinearEquiv.apply_symm_apply]
     exact (hCv y h).trans (half_lt_self hε)
+
+/-- **One bound for the root neck and the necks below all the levels of an attached tree.** Let
+`T` be a tree of spheres whose spheres are attached to each other, `f k` maps of the plane and
+`z` a point. Suppose that, for every small enough `ρ > 0` and every large enough `C`, for all
+large `k`, `f k` maps within `ε` of `e (T.sphere T.root ∞)` every point `y` with
+`dist y z ≤ ρ` whose reading at the root has norm at least `C`, and that, for each level `b`
+with parent `a`, the same holds of the points whose reading at `a` lies within `ρ` of `T.w b`
+and whose reading at `b` has norm at least `C`, with the sphere of `a` at `T.w b` as target.
+Then one choice of `ρ` and `C` serves for the root and for all the levels at once, and the
+target below a level `b` is the sphere of `b` at `∞`. -/
+theorem eventually_forall_dist_lt_of_isAttached (hTa : T.IsAttached T.sphere)
+    (f : ℕ → ℝ × ℝ → F) (z : ℝ × ℝ) {ε : ℝ}
+    (hroot : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ C in atTop, ∀ᶠ k in atTop, ∀ y, dist y z ≤ ρ →
+      C ≤ ‖T.levelCoord T.root k y‖ → dist (f k y) (e (T.sphere T.root ∞)) < ε)
+    (hpar : ∀ ⦃a b : T.ι⦄, T.parent b = Option.some a →
+      ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ C in atTop, ∀ᶠ k in atTop, ∀ y,
+        dist (T.levelCoord a k y) (T.w b) ≤ ρ → C ≤ ‖T.levelCoord b k y‖ →
+        dist (f k y) (e (T.sphere a (equivRealProdCLM.symm (T.w b)))) < ε) :
+    ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ C in atTop, ∀ᶠ k in atTop,
+      (∀ y, dist y z ≤ ρ → C ≤ ‖T.levelCoord T.root k y‖ →
+        dist (f k y) (e (T.sphere T.root ∞)) < ε) ∧
+      ∀ ⦃a b : T.ι⦄, T.parent b = Option.some a → ∀ y,
+        dist (T.levelCoord a k y) (T.w b) ≤ ρ → C ≤ ‖T.levelCoord b k y‖ →
+        dist (f k y) (e (T.sphere b ∞)) < ε := by
+  -- The neck below each level, with the sphere of `b` at `∞` as the attaching point.
+  have hchild (a b : T.ι) : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ C in atTop, ∀ᶠ k in atTop,
+      T.parent b = Option.some a → ∀ y,
+        dist (T.levelCoord a k y) (T.w b) ≤ ρ → C ≤ ‖T.levelCoord b k y‖ →
+        dist (f k y) (e (T.sphere b ∞)) < ε := by
+    by_cases hab : T.parent b = Option.some a
+    · rw [hTa.apply_infty hab]
+      exact (hpar hab).mono fun _ h ↦ h.mono fun _ h ↦ h.mono fun _ h _ ↦ h
+    · exact .of_forall fun _ ↦ .of_forall fun _ ↦ .of_forall fun _ h ↦ absurd h hab
+  -- The tree has finitely many levels, so one `ρ` and one `C` serve for all of them.
+  filter_upwards [hroot, eventually_all.2 fun a ↦ eventually_all.2 (hchild a)] with ρ hρr hρc
+  filter_upwards [hρr, eventually_all.2 fun a ↦ eventually_all.2 fun b ↦ hρc a b] with C hCr hCc
+  filter_upwards [hCr, eventually_all.2 fun a ↦ eventually_all.2 fun b ↦ hCc a b] with k hkr hkc
+  exact ⟨hkr, fun a b hab ↦ hkc a b hab⟩
 
 end TauCeti.SmoothTwoForm.BubbleTreeSpheres
 
