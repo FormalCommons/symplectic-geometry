@@ -133,7 +133,6 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
   let := h.chartedSpace
   let := hb.chartedSpace
   have : Nonempty C := ⟨h.boundarySliceHomeomorph x⟩
-  have hq : finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) + 1 = finrank ℝ E' := hn'.symm
   have hxz : ((h.boundarySliceHomeomorph x : C) : T) =
       ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) :=
     h.coe_coe_boundarySliceHomeomorph_apply x
@@ -202,76 +201,19 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
     -- `rfl`: the image of `y` under `TopCat.ofHom (ContinuousMap.subtypeVal C)` is `↑y`, and
     -- `⟨↑y, _⟩` is `y`, only by unfolding
     rfl
-  -- Transport along the degree `dim E' = dim ker f' + 1`.
-  have hdeg : ∀ {d d' : ℕ} (hd : d = d') (A : ℕ → ModuleCat.{w} k) (a : A d),
-      eqToHom (congrArg A hd.symm) (eqToHom (congrArg A hd) a) = a := by
-    rintro _ _ rfl _ _
-    rfl
-  have hgen : ∀ {d d' : ℕ} (hd : d = d') (A B : ℕ → ModuleCat.{w} k) (g : ∀ d, A d ⟶ B d)
-      (a : A d), g d' (eqToHom (congrArg A hd) a) = eqToHom (congrArg B hd) (g d a) := by
-    rintro _ _ rfl _ _ _ _
-    rfl
-  -- The class `α` in the degree `dim E'`, and a boundary class `γ` of it.
-  set α' := (eqToHom (congrArg (fun d ↦ (TopPair.ofSubset (X := TopCat.of C)
-    (Kᶜ ∪ (f'.halfSpaceModelWithCorners hf').boundary C)).singularHomology
-      (ModuleCat.of k k) d) hn'.symm)) α
-  obtain ⟨γ, hγ⟩ := hγex k (ModuleCat.of k k) hq α'
-  have hαt' : ∀ (y : C) (hyK : y ∈ K) (hyC : y ∈ (f'.halfSpaceModelWithCorners hf').interior C)
-      (hyU : (y : T) ∈ U),
-      TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of C))
-          (subset_compl_singleton_iff.2
-            (show y ∉ Kᶜ ∪ (f'.halfSpaceModelWithCorners hf').boundary C from
-              (f'.halfSpaceModelWithCorners hf').notMem_compl_union_boundary_of_mem_interior
-                hyK hyC)))
-          (ModuleCat.of k k) (finrank ℝ E') α' =
-        (orientationSheafStalkIsoOfMemInterior k C (f'.halfSpaceModelWithCorners hf')
-            ⟨y, hyC⟩).hom
-          (Module.Invertible.linearMapEquivOfEquivTensor
-            (h.orientationSheafStalkEquiv k y ((h.mem_interior_iff y).1 hyC) hyC)
-            (t ≫ (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.germ U
-              (y : T) hyU).hom) := by
-    intro y hyK hyC hyU
-    rw [hgen hn'.symm _ _ (fun d ↦ TopPair.singularHomologyMap (TopPair.ofSubsetMap
-      (𝟙 (TopCat.of C)) (subset_compl_singleton_iff.2
-        (show y ∉ Kᶜ ∪ (f'.halfSpaceModelWithCorners hf').boundary C from
-          (f'.halfSpaceModelWithCorners hf').notMem_compl_union_boundary_of_mem_interior
-            hyK hyC))) (ModuleCat.of k k) d), hαt y hyK hyC hyU, ConcreteCategory.comp_apply]
-    -- `localHomology R {y} d` is the homology of the pair `(C, C ∖ {y})` by definition
-    exact hdeg hn' (localHomology (ModuleCat.of k k) ({y} : Set C)) _
-  have hγ' : TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap
-        (subset_union_left (s := Kᶜ) (t := (f'.halfSpaceModelWithCorners hf').boundary C))
-        (TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
-        (fun y ↦ mem_union_right _ y.property)
-        (union_empty _).subset)
-        (ModuleCat.of k k) _ γ =
-      (TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of C)
-        (subset_union_left (s := Kᶜ) (t := (f'.halfSpaceModelWithCorners hf').boundary C))
-        (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) + 1)
-        (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)))) α := by
-    refine hγ.trans ?_
-    have hδ : ∀ (d : ℕ) (hd : finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) + 1 = d),
-        TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of C)
-          (subset_union_left (s := Kᶜ) (t := (f'.halfSpaceModelWithCorners hf').boundary C))
-          d _ hd ((eqToHom (congrArg (fun d ↦ (TopPair.ofSubset (X := TopCat.of C)
-            (Kᶜ ∪ (f'.halfSpaceModelWithCorners hf').boundary C)).singularHomology
-              (ModuleCat.of k k) d) hd)) α) =
-        TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of C)
-          (subset_union_left (s := Kᶜ) (t := (f'.halfSpaceModelWithCorners hf').boundary C))
-          _ _ rfl α := by
-      rintro _ rfl
-      rfl
-    exact hδ _ hq
+  -- A boundary class `γ` of `α`.
+  obtain ⟨γ, hγ⟩ := hγex k (ModuleCat.of k k) rfl α
   have hL :=
     orientationSheafStalkLocalHomologyIso_hom_sliceOrientationSheafIso_orientationSheafBoundaryMap
-      k hf' hn' h (h.boundarySliceHomeomorph x) hzU t s ht.symm hKz α hαt γ hγ'
+      k hf' hn' h (h.boundarySliceHomeomorph x) hzU t s ht.symm hKz α hαt γ hγ
   open IsNormalSliceChart in
   have hR :=
     orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap_eq_neg_one_pow_smul
-    k h he hn hb hr hK hDK x hKz hKU hxU t s (by
+    k h he hn hn' hb hr hK hDK x hKz hKU hxU t s (by
       have h1 := congrArg (fun φ ↦ φ ≫ (orientationSheaf k T
         (f.halfSpaceModelWithCorners hf)).presheaf.stalkSpecializes (specializes_of_eq hxz.symm)) ht
       simp only [Category.assoc, TopCat.Presheaf.germ_stalkSpecializes] at h1
-      exact h1.symm) α' hαt' γ hγ
+      exact h1.symm) α hαt γ hγ
   -- Compare the two readings in the local homology of `∂C` at `z`.
   refine (ConcreteCategory.bijective_of_isIso
     ((TopCat.Presheaf.stalkPushforwardIso
@@ -282,7 +224,7 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
           𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))).presheaf (h.boundarySliceHomeomorph x)).hom ≫
       (orientationSheafStalkLocalHomologyIso k ((f'.halfSpaceModelWithCorners hf').boundary C)
         (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) (h.boundarySliceHomeomorph x)).hom)).1 ?_
-  simp only [eqToHom_refl, Category.comp_id] at hL
+  simp only [eqToHom_refl, Category.comp_id] at hL hR
   refine ((ConcreteCategory.comp_apply _ _ _).trans hL).trans ?_
   refine Eq.trans ?_ (ConcreteCategory.comp_apply _ _ _).symm
   have hz : (((-1 : ℤ) ^ finrank ℝ F) • boundarySliceOrientationSheafMap k hf hn h hb).hom =
