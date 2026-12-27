@@ -219,13 +219,14 @@ the cylinder at `atZero s` to the face of `X` at `s`: the barycentric coordinate
 of a point are those of the point, pushed forward along it. -/
 theorem realizes_cylinderFaceAtZeroIso (s : X.Idx) :
     (X.cylinder.face (atZero s : X.CylinderIdx)).triangulation.Realizes (X.face s).triangulation
-      (X.cylinderFaceAtZeroVertexEmb s) (X.cylinderFaceAtZeroIso s) :=
-  OrderedTriangulation.realizes_iff.mpr fun p => by
-    apply Finsupp.mapDomain_injective (X.faceVertexEmb s).injective
-    rw [face_e_symm_val, cylinderFaceAtZeroIso_apply_coe,
-      cylinder_e_symm_fst_val, ← face_e_symm_val (X := X.cylinder),
-      ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp,
-      faceVertexEmb_comp_cylinderFaceAtZeroVertexEmb]
+      (X.cylinderFaceAtZeroVertexEmb s) (X.cylinderFaceAtZeroIso s) := by
+  refine OrderedTriangulation.Realizes.of_comp (X.faceVertexEmb s).injective
+    realizes_faceVertexEmb ?_
+  have h : Prod.fst ∘ Subtype.val = Subtype.val ∘ X.cylinderFaceAtZeroIso s :=
+    funext fun p ↦ (cylinderFaceAtZeroIso_apply_coe p).symm
+  rw [faceVertexEmb_comp_cylinderFaceAtZeroVertexEmb]
+  exact h ▸ (OrderedTriangulation.realizes_iff (f := Prod.fst).mpr cylinder_e_symm_fst_val).comp
+    realizes_faceVertexEmb
 
 /-- The isomorphism from the face of the cylinder at `atZero s` to the face of `X` at `s` sends
 the stratum `atZero t` to `t`. -/
