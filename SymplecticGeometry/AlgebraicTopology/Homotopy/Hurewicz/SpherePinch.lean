@@ -86,11 +86,15 @@ The results above for this `W` then give the same conclusions under the hypothes
 * The value lemmas `SymplecticGeometry.spherePinch_apply_coe_of_le_or_le` (off the open annulus),
   `SymplecticGeometry.spherePinch_apply_infty` and
   `SymplecticGeometry.spherePinch_apply_coe_of_mem_sphere` (on the middle circle).
+* `SymplecticGeometry.spherePinch_apply_coe_congr`: on the closed ball of the annulus, the pinched
+  map depends only on `w` there.
 * `SymplecticGeometry.sphericalClass_spherePinch`: pinching does not change the spherical class.
 * The value lemmas `SymplecticGeometry.spherePinchFinset_apply_coe_of_le_or_le`,
   `SymplecticGeometry.spherePinchFinset_apply_infty` and
   `SymplecticGeometry.spherePinchFinset_apply_coe_of_mem_sphere`, and
   `SymplecticGeometry.sphericalClass_spherePinchFinset`: the same for a finite family of annuli.
+* `SymplecticGeometry.spherePinchFinset_apply_coe_of_mem_closedBall`: on the closed ball of one
+  annulus of a family, the map pinched on the family is the map pinched on that annulus alone.
 * `SymplecticGeometry.exists_pos_sphericalClass_eq_zero_of_dist_lt`,
   `SymplecticGeometry.exists_pos_pinch_of_dist_lt` and
   `SymplecticGeometry.exists_pos_pinchFinset_of_dist_lt`: the forms of these results with
@@ -216,6 +220,20 @@ theorem spherePinch_apply_coe_of_mem_sphere (hρ : ρ₁ < ρ₂) {y : E}
   rw [spherePinch,
     h.pinch_apply_of_eq_one _ _ _ _ _ _ (annulusBump_apply_coe_of_mem_sphere hρ hy)]
 
+/-- On the closed ball `closedBall z ρ₂`, the pinched map depends only on the values of `w` there:
+if `w'` agrees with `w` on that ball, the two pinched maps agree on it. -/
+theorem spherePinch_apply_coe_congr {w' : C(OnePoint E, X)}
+    (hw' : ∀ y : E, ρ₁ ≤ ‖y - z‖ → ‖y - z‖ ≤ ρ₂ → (w' y, c) ∈ W)
+    (hww' : ∀ y ∈ closedBall z ρ₂, w' y = w y) {y : E} (hy : y ∈ closedBall z ρ₂) :
+    spherePinch h w' z ρ₁ ρ₂ c hw' y = spherePinch h w z ρ₁ ρ₂ c hw y := by
+  rw [mem_closedBall_iff_norm] at hy
+  rcases le_or_gt ρ₁ ‖y - z‖ with hy₁ | hy₁
+  · rw [spherePinch_apply_coe_of_le_of_le h w' hw' hy₁ hy,
+      spherePinch_apply_coe_of_le_of_le h w hw hy₁ hy, hww' y (mem_closedBall_iff_norm.2 hy)]
+  · rw [spherePinch_apply_coe_of_le_or_le h w' hw' (Or.inl hy₁.le),
+      spherePinch_apply_coe_of_le_or_le h w hw (Or.inl hy₁.le),
+      hww' y (mem_closedBall_iff_norm.2 hy)]
+
 /-- The homotopy from `w` to the pinched map `spherePinch h w z ρ₁ ρ₂ c hw`: at time `t` it is the
 pinched map with the tent function scaled by `t`. It is `TauCeti.IsEquiconnecting.pinchHomotopy`
 for the tent function. -/
@@ -285,6 +303,25 @@ theorem spherePinchFinset_apply_coe_of_le_or_le {y : E}
     spherePinchFinset h w z ρ₁ ρ₂ c s hw hd y = w y :=
   h.pinchFinset_apply_of_forall_eq_zero _ _ _ _ _ _ _ fun i hi =>
     annulusBump_apply_coe_of_le_or_le (hy i hi)
+
+/-- On the closed ball `closedBall (z j) (ρ₂ j)` of an annulus `j ∈ s`, the map pinched on the
+family is the map pinched on the annulus `j` alone. -/
+theorem spherePinchFinset_apply_coe_of_mem_closedBall {j : ι} (hj : j ∈ s) {y : E}
+    (hy : y ∈ closedBall (z j) (ρ₂ j)) :
+    spherePinchFinset h w z ρ₁ ρ₂ c s hw hd y =
+      spherePinch h w (z j) (ρ₁ j) (ρ₂ j) (c j) (hw j hj) y := by
+  rw [mem_closedBall_iff_norm] at hy
+  rcases le_or_gt (ρ₁ j) ‖y - z j‖ with hy₁ | hy₁
+  · rw [spherePinchFinset_apply_coe_of_le_of_le h w hw hd hj hy₁ hy,
+      spherePinch_apply_coe_of_le_of_le h w _ hy₁ hy]
+  · rw [spherePinch_apply_coe_of_le_or_le h w _ (Or.inl hy₁.le)]
+    refine spherePinchFinset_apply_coe_of_le_or_le h w hw hd fun i hi => ?_
+    obtain rfl | hij := eq_or_ne i j
+    · exact Or.inl hy₁.le
+    · have := (hd (Finset.mem_coe.2 hi) (Finset.mem_coe.2 hj) hij).notMem_of_mem_right
+        (mem_closedBall_iff_norm.2 hy)
+      rw [mem_closedBall_iff_norm, not_le] at this
+      exact Or.inr this.le
 
 @[simp]
 theorem spherePinchFinset_apply_infty : spherePinchFinset h w z ρ₁ ρ₂ c s hw hd ∞ = w ∞ :=
