@@ -265,26 +265,19 @@ theorem index_jetOperator_frameCoeff {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ
   have hbot := conleyZehnderIndex_dysonSeriesLeftPath_eq_of_sub_smul_I
     (T' := (Φ i).shiftedLimitLoopAtBot δ) (c := -δ) (Φ i).im_inner_limitLoopAtBot_add_eq_zero
     (fun θ ↦ by rw [shiftedLimitLoopAtBot_apply, neg_smul, sub_neg_eq_add])
+    ((Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ)
     (fun c' hc' ↦ by
       rw [uIcc_of_ge (neg_nonpos.2 hκ.pos.le)] at hc'
       simpa only [shiftedLimitLoopAtBot_apply, neg_smul, ← sub_eq_add_neg] using
         hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot i (-c')
           ⟨neg_nonneg.2 hc'.2, neg_le.1 hc'.1⟩)
-    (imInnerSymplecticForm_dysonSeriesLeftPath _
-      fun r ↦ (Φ i).im_inner_limitLoopAtBot_add_eq_zero r)
-    (imInnerSymplecticForm_dysonSeriesLeftPath _
-      fun r ↦ (Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ r)
   have htop := conleyZehnderIndex_dysonSeriesLeftPath_eq_of_sub_smul_I
     (T' := (Φ i).shiftedLimitLoopAtTop δ) (c := δ) (Φ i).im_inner_limitLoopAtTop_add_eq_zero
-    ((Φ i).shiftedLimitLoopAtTop_apply δ)
+    ((Φ i).shiftedLimitLoopAtTop_apply δ) ((Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ)
     (fun c' hc' ↦ by
       rw [uIcc_of_le hκ.pos.le] at hc'
       simpa only [shiftedLimitLoopAtTop_apply] using
         hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i c' hc')
-    (imInnerSymplecticForm_dysonSeriesLeftPath _
-      fun r ↦ (Φ i).im_inner_limitLoopAtTop_add_eq_zero r)
-    (imInnerSymplecticForm_dysonSeriesLeftPath _
-      fun r ↦ (Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ r)
   -- `Frame.lean` gives the difference.
   rw [hbot, htop, (Φ i).conleyZehnderIndex_limitLoop_sub _ _ (dysonSeriesLeftPath_apply _) _ _
       (dysonSeriesLeftPath_apply _) ha hb hab] at hidx

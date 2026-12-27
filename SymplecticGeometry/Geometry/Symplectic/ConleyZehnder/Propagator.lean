@@ -90,16 +90,19 @@ theorem conleyZehnderIndex_dysonSeriesLeftPath_eq_of_sub_smul_I [FiniteDimension
     {T T' : C(AddCircle (1 : ℝ), F →L[ℝ] F)}
     (hT : ∀ θ v w, (⟪T θ v, w⟫_ℂ).im + (⟪v, T θ w⟫_ℂ).im = 0) {c : ℝ}
     (hT' : ∀ θ, T' θ = T θ - c • Complex.I • ContinuousLinearMap.id ℝ F)
+    (hT's : ∀ θ v w, (⟪T' θ v, w⟫_ℂ).im + (⟪v, T' θ w⟫_ℂ).im = 0)
     (h : ∀ c' ∈ Set.uIcc 0 c, IsNondegenerateDysonSeriesLeft
-      (fun t : ℝ ↦ T t - c' • Complex.I • ContinuousLinearMap.id ℝ F) 1)
-    (hΨ : ∀ t u v, imInnerSymplecticForm F
-      (dysonSeriesLeftPath (AddCircle.continuous_comp_coe T) t u)
-      (dysonSeriesLeftPath (AddCircle.continuous_comp_coe T) t v) = imInnerSymplecticForm F u v)
-    (hΨ' : ∀ t u v, imInnerSymplecticForm F
-      (dysonSeriesLeftPath (AddCircle.continuous_comp_coe T') t u)
-      (dysonSeriesLeftPath (AddCircle.continuous_comp_coe T') t v) = imInnerSymplecticForm F u v) :
-    (imInnerSymplecticForm F).conleyZehnderIndex _ hΨ' =
-      (imInnerSymplecticForm F).conleyZehnderIndex _ hΨ := by
+      (fun t : ℝ ↦ T t - c' • Complex.I • ContinuousLinearMap.id ℝ F) 1) :
+    (imInnerSymplecticForm F).conleyZehnderIndex
+        (dysonSeriesLeftPath (AddCircle.continuous_comp_coe T'))
+        (imInnerSymplecticForm_dysonSeriesLeftPath _ fun r ↦ hT's r) =
+      (imInnerSymplecticForm F).conleyZehnderIndex
+        (dysonSeriesLeftPath (AddCircle.continuous_comp_coe T))
+        (imInnerSymplecticForm_dysonSeriesLeftPath _ fun r ↦ hT r) := by
+  have hΨ := imInnerSymplecticForm_dysonSeriesLeftPath (AddCircle.continuous_comp_coe T)
+    fun r ↦ hT r
+  have hΨ' := imInnerSymplecticForm_dysonSeriesLeftPath (AddCircle.continuous_comp_coe T')
+    fun r ↦ hT's r
   have hJ : LinearMap.toContinuousLinearMap
       (AlmostComplexStructure.ofComplexModule F).toLinearMap =
         Complex.I • ContinuousLinearMap.id ℝ F :=
