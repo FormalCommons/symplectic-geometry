@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
@@ -72,9 +73,9 @@ for the complex structure of the sphere and `J`, which on the plane is a map `w 
 in the real coordinates `Complex.equivRealProdCLM`. Then the energy of `u` is the integral over
 `ℝ × ℝ` of the area density `form(∂ₛw, ∂ₜw)` of `w`. -/
 theorem energy_eq_integral_eval₂_of_forall_eq (hu : ContMDiff 𝓘(ℝ, ℂ) I ∞ u)
-    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (hhol : IsPseudoholomorphic OnePoint.almostComplexStructure
       J u) {w : ℝ × ℝ → X} (huw : ∀ z : ℂ, u z = w (Complex.equivRealProdCLM z)) :
-    form.energy J (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    form.energy J OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) u =
       ∫ y, form.eval₂ (w y) (mfderiv 𝓘(ℝ, ℝ × ℝ) I w y stdComplexLineReal)
         (mfderiv 𝓘(ℝ, ℝ × ℝ) I w y stdComplexLineImag) := by
@@ -92,9 +93,9 @@ theorem energy_eq_integral_eval₂_of_forall_eq (hu : ContMDiff 𝓘(ℝ, ℂ) I
 both taken for the complex structure and orientation of the Riemann sphere. This is
 `TauCeti.SmoothTwoForm.energy_comp_diffeomorph` for the biholomorphism `x ↦ g • x`. -/
 theorem energy_comp_smul (g : GL (Fin 2) ℂ) :
-    form.energy J (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    form.energy J OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) (fun x ↦ u (g • x)) =
-      form.energy J (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      form.energy J OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) u := by
   have ho := orientation_eq_orientationAt_complexCurveOrientation (M := OnePoint ℂ)
     (Module.finrank_self ℂ)

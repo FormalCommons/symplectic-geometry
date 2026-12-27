@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.FirstOrder
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
@@ -144,8 +145,7 @@ theorem hasDerivAt_sectionInChart_sphereMarkTerms (z : OnePoint ℂ) :
       (v.u 0 (x.domain.spherePoint ha z))
       (fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2))
       (fun τ w' ↦ LinearMap.toContinuousLinearMap (∑ α : A, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-          (OnePoint ℂ)).almostComplexStructureAt w'.2).toLinearMap
+        (OnePoint.almostComplexStructure.almostComplexStructureAt w'.2).toLinearMap
         ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
             (v.u τ (x.domain.spherePoint w'.1.prop w'.2))).toLinearMap
@@ -154,8 +154,7 @@ theorem hasDerivAt_sectionInChart_sphereMarkTerms (z : OnePoint ℂ) :
             (v.u τ (x.domain.spherePoint w'.1.prop w'.2))).toLinearMap) w'.1.val w'.2)))
       ⟨⟨a, ha⟩, z⟩)
       (LinearMap.toContinuousLinearMap (∑ α : A, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-          (OnePoint ℂ)).almostComplexStructureAt z).toLinearMap
+        (OnePoint.almostComplexStructure.almostComplexStructureAt z).toLinearMap
         ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
             (v.u 0 (x.domain.spherePoint ha z))).toLinearMap
@@ -177,8 +176,7 @@ theorem hasDerivAt_sectionInChart_sphereMarkTerms (z : OnePoint ℂ) :
       (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
       (u := fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2)) (z := ⟨⟨a, ha⟩, z⟩)
       hγ.continuousAt
-      (fun w' ↦ ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-        (OnePoint ℂ)).almostComplexStructureAt w'.2).toLinearMap)
+      (fun w' ↦ (OnePoint.almostComplexStructure.almostComplexStructureAt w'.2).toLinearMap)
       (fun τ w' ↦ (σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).toEndomorphism
           (v.u τ (x.domain.spherePoint w'.1.prop w'.2)))
@@ -203,8 +201,7 @@ theorem sectionDeriv_sphereMarkTerms (z : OnePoint ℂ) :
       (C := fun _ : {a // a ∉ range x.domain.cylinders} ↦ OnePoint ℂ)
       (fun τ w' ↦ v.u τ (x.domain.spherePoint w'.1.prop w'.2))
       (fun τ w' ↦ LinearMap.toContinuousLinearMap (∑ α : A, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-          (OnePoint ℂ)).almostComplexStructureAt w'.2).toLinearMap
+        (OnePoint.almostComplexStructure.almostComplexStructureAt w'.2).toLinearMap
         ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
             (v.u τ (x.domain.spherePoint w'.1.prop w'.2))).toLinearMap
@@ -213,8 +210,7 @@ theorem sectionDeriv_sphereMarkTerms (z : OnePoint ℂ) :
             (v.u τ (x.domain.spherePoint w'.1.prop w'.2))).toLinearMap) w'.1.val w'.2)))
       ⟨⟨a, ha⟩, z⟩ =
       LinearMap.toContinuousLinearMap (∑ α : A, complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
-          (OnePoint ℂ)).almostComplexStructureAt z).toLinearMap
+        (OnePoint.almostComplexStructure.almostComplexStructureAt z).toLinearMap
         ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
           (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).almostComplexStructureAt
             (x.u (x.domain.spherePoint ha z))).toLinearMap

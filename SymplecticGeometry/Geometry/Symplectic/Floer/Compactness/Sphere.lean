@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import TauCeti.Analysis.Complex.RealChart
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
@@ -223,7 +224,7 @@ theorem exists_contMDiff_isPseudoholomorphic_onePoint_of_eq_inv {r : ℝ} (hr : 
     (hcompat : ∀ z : ℂ, z ≠ 0 → ‖z‖ < r → ‖z⁻¹‖ < r →
       q (equivRealProdCLM z) = q' (equivRealProdCLM z⁻¹)) :
     ∃ w : OnePoint ℂ → M, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ w ∧
+      IsPseudoholomorphic OnePoint.almostComplexStructure J₀ w ∧
       (∀ z : ℂ, ‖z‖ < r → w z = q (equivRealProdCLM z)) ∧
       (∀ z : ℂ, ‖z‖ < r → w (invChart.symm z) = q' (equivRealProdCLM z)) := by
   set R : ℂ ≃L[ℝ] ℝ × ℝ := equivRealProdCLM
@@ -300,7 +301,7 @@ theorem exists_contMDiff_isPseudoholomorphic_onePoint_of_contMDiffAt_inv {v : �
         (update (fun y ↦ v (Complex.realChart (fun ζ ↦ ζ⁻¹) y)) 0 q) 0).toLinearMap) :
     ∃ V : OnePoint ℂ → M, (∀ z : ℂ, V z = v (equivRealProdCLM z)) ∧ V ∞ = q ∧
       ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ V := by
+      IsPseudoholomorphic OnePoint.almostComplexStructure J₀ V := by
   -- On the plane, the `C¹` `J₀`-holomorphic map `v` is smooth.
   have hvs : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) v := contMDiffOn_univ.1 <|
     ω.contMDiffOn_of_isComplexLinearMap_perturbedMFDeriv_zero J₀ isOpen_univ
@@ -339,7 +340,7 @@ coordinates `Complex.equivRealProdCLM`, gives a solution `v` of the Floer equati
 perturbation and the structure `J₀`: at every point the perturbed derivative of `v` with zero data
 is complex linear. -/
 theorem isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq (ω : SmoothTwoForm I M)
-    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (hhol : IsPseudoholomorphic OnePoint.almostComplexStructure
       J₀ w) {v : ℝ × ℝ → M} (hwv : ∀ z : ℂ, w z = v (equivRealProdCLM z)) (y : ℝ × ℝ) :
     IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J₀.almostComplexStructureAt (v y))
       (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y).toLinearMap := by
@@ -358,7 +359,7 @@ the plane of a Möbius transformation `g • ·` and in the real coordinates
 structure `J₀`: at every point the perturbed derivative of the reading with zero data is complex
 linear. -/
 theorem isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul (ω : SmoothTwoForm I M)
-    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (hhol : IsPseudoholomorphic OnePoint.almostComplexStructure
       J₀ w) {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
     (y : ℝ × ℝ) :
     IsComplexLinearMap (AlmostComplexStructure.product ℝ)
@@ -398,7 +399,7 @@ omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 pseudoholomorphic sphere `w` restricts to, read in the real coordinates `Complex.equivRealProdCLM`,
 is nonnegative. -/
 theorem Tames.floerEnergyDensity_nonneg_of_forall_eq (htame : ω.Tames J₀)
-    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (hhol : IsPseudoholomorphic OnePoint.almostComplexStructure
       J₀ w) {v : ℝ × ℝ → M} (hwv : ∀ z : ℂ, w z = v (equivRealProdCLM z)) (y : ℝ × ℝ) :
     0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y :=
   floerEnergyDensity_nonneg htame.isNondegenerate (htame.isNondegenerate.tames_iff.mp htame _)
@@ -410,7 +411,7 @@ pseudoholomorphic sphere `w` in a map `c : ℂ → OnePoint ℂ` that is the res
 a Möbius transformation `g • ·`, in the real coordinates `Complex.equivRealProdCLM`, is
 nonnegative. -/
 theorem Tames.floerEnergyDensity_nonneg_of_exists_forall_eq_smul (htame : ω.Tames J₀)
-    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (hhol : IsPseudoholomorphic OnePoint.almostComplexStructure
       J₀ w) {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
     (y : ℝ × ℝ) :
     0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
@@ -427,10 +428,10 @@ omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 the integral of the Floer energy density of `v` with zero data is at most the energy of `w`. -/
 theorem Tames.setIntegral_floerEnergyDensity_zero_le_energy_of_forall_eq (htame : ω.Tames J₀)
     (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w)
-    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (hhol : IsPseudoholomorphic OnePoint.almostComplexStructure
       J₀ w) {v : ℝ × ℝ → M} (hwv : ∀ z : ℂ, w z = v (equivRealProdCLM z)) (S : Set (ℝ × ℝ)) :
     ∫ y in S, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y ≤
-      ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      ω.energy J₀ OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) w := by
   rw [energy_eq_integral_eval₂_of_forall_eq hw hhol hwv]
   refine (setIntegral_le_integral (integrable_floerEnergyDensity_zero_of_forall_eq hw hwv)
@@ -445,12 +446,12 @@ every set `S`, the integral of the Floer energy density with zero data of the re
 in the real coordinates `Complex.equivRealProdCLM`, is at most the energy of `w`. -/
 theorem Tames.setIntegral_floerEnergyDensity_zero_le_energy_of_exists_forall_eq_smul
     (htame : ω.Tames J₀) (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w)
-    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (hhol : IsPseudoholomorphic OnePoint.almostComplexStructure
       J₀ w) {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
     (S : Set (ℝ × ℝ)) :
     ∫ y in S, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
         (fun y ↦ w (c (equivRealProdCLM.symm y))) y ≤
-      ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      ω.energy J₀ OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) w := by
   obtain ⟨g, hg⟩ := hc
   rw [← energy_comp_smul g]
@@ -515,14 +516,14 @@ Then the integral of the Floer energy density of `v` with zero data over `A`, pl
 over `B`, is at most the energy of `w`. -/
 theorem Tames.setIntegral_floerEnergyDensity_zero_add_setIntegral_le_energy (htame : ω.Tames J₀)
     (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w)
-    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (hhol : IsPseudoholomorphic OnePoint.almostComplexStructure
       J₀ w) {v v' : ℝ × ℝ → M} (hwv : ∀ z : ℂ, w z = v (equivRealProdCLM z))
     (hwv' : ∀ z : ℂ, w (invChart.symm z) = v' (equivRealProdCLM z)) {A B : Set (ℝ × ℝ)}
     (hB : MeasurableSet B)
     (hAB : Disjoint A (Complex.realChart (fun ζ ↦ ζ⁻¹) '' (B \ {0}))) :
     (∫ y in A, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) +
         ∫ y in B, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v' y ≤
-      ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      ω.energy J₀ OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) w := by
   have hint := integrable_floerEnergyDensity_zero_of_forall_eq (ω := ω) hw hwv
   -- The inversion is a measurable involution, so it maps measurable sets to measurable sets.
@@ -547,10 +548,10 @@ data over the Euclidean disc `|z| < r` plus that of `v'` over the Euclidean disc
 the sphere, the two discs are the two sides of the circle `|z| = r`, a null set. -/
 theorem energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv
     (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w)
-    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    (hhol : IsPseudoholomorphic OnePoint.almostComplexStructure
       J₀ w) {v v' : ℝ × ℝ → M} (hwv : ∀ z : ℂ, w z = v (equivRealProdCLM z))
     (hwv' : ∀ z : ℂ, w (invChart.symm z) = v' (equivRealProdCLM z)) {r : ℝ} (hr : 0 < r) :
-    ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+    ω.energy J₀ OnePoint.almostComplexStructure
         (complexCurveOrientation ℂ (OnePoint ℂ)) w =
       (∫ y in equivRealProdCLM.symm ⁻¹' Metric.ball 0 r,
         ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) +

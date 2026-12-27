@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
@@ -81,7 +82,7 @@ theorem IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint
     (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) :
     ∃ V : OnePoint ℂ → M, (∀ z : ℂ, V z = v (equivRealProdCLM z)) ∧ V ∞ = q ∧
       ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ V := by
+      IsPseudoholomorphic OnePoint.almostComplexStructure J₀ V := by
   have h0 : (0 : ℝ × ℝ) ∈ equivRealProdCLM.symm ⁻¹' ball 0 2⁻¹ := by
     rw [mem_preimage, map_zero]
     exact mem_ball_self (by norm_num)
@@ -105,10 +106,10 @@ theorem IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_infty_eq
     (hz : v z = q'') :
     ∃ V V'' : OnePoint ℂ → M, (∀ w : ℂ, V w = v (equivRealProdCLM w)) ∧ V ∞ = q ∧
       ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ V ∧
+      IsPseudoholomorphic OnePoint.almostComplexStructure J₀ V ∧
       (∀ w : ℂ, V'' w = v'' (equivRealProdCLM w)) ∧ V'' ∞ = q'' ∧
       ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V'' ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀''
+      IsPseudoholomorphic OnePoint.almostComplexStructure J₀''
         V'' ∧
       V'' ∞ = V (equivRealProdCLM.symm z : ℂ) := by
   obtain ⟨V, hVv, hVq, hV, hVh⟩ := h.exists_contMDiff_isPseudoholomorphic_onePoint
@@ -126,8 +127,8 @@ theorem IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq
     (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) :
     ∃ V : OnePoint ℂ → M, (∀ z : ℂ, V z = v (equivRealProdCLM z)) ∧ V ∞ = q ∧
       ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V ∧
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ V ∧
-      ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      IsPseudoholomorphic OnePoint.almostComplexStructure J₀ V ∧
+      ω.energy J₀ OnePoint.almostComplexStructure
           (complexCurveOrientation ℂ (OnePoint ℂ)) V =
         ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y := by
   obtain ⟨V, hVv, hVq, hV, hVh⟩ := h.exists_contMDiff_isPseudoholomorphic_onePoint
@@ -148,8 +149,8 @@ theorem IsBubbleLevel.exists_isPseudoholomorphic_onePoint_sphereIntegral_eq
     (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) :
     ∃ V : OnePoint ℂ → M, (∀ z : ℂ, V z = v (equivRealProdCLM z)) ∧ V ∞ = q ∧
       ∃ hV : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V,
-      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ V ∧
-      ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      IsPseudoholomorphic OnePoint.almostComplexStructure J₀ V ∧
+      ω.energy J₀ OnePoint.almostComplexStructure
           (complexCurveOrientation ℂ (OnePoint ℂ)) V =
         ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y ∧
       sphereIntegral ω.val (V ∞) (HomotopyGroup.map ⟨V, hV.continuous⟩ rfl ⟦riemannSphereSquare⟧) =
