@@ -7,8 +7,10 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Matrix
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Classes
+public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 /-!
 # The necks of a partly smoothed tree of spheres
@@ -53,6 +55,18 @@ between them is invertible
 gluing parameters vanish: this is the general step
 `TreeCurve.det_transitionMatrix_ne_zero_of_crosses` of `Smooth/Plumbing/Matrix.lean`.
 
+Together these keep the special points of one class apart. Let `v`, `u` and `w` lie in one class,
+and let `p` on `u` and `q` on `w` be different special points, marks or flag points of nodes that
+are not smoothed, with positions distinct on each component. Then the transition matrices carry
+them to different points of the projective line of `v`
+(`TreeCurve.NeckDiscs.ofHomogeneous_transitionMatrix_mulVec_ne`). Both matrices split at the
+median `m` of `v`, `u` and `w` in the tree (`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`),
+and the common factor from `v` to `m` is invertible. Seen from `m`, each point either stays where
+it is, when it lies on `m`, or lands in the open disc at the first neck towards its component.
+Since `m` lies between `u` and `w`, these first necks lie over different nodes, so the two
+points lie in disjoint discs, or one of them is a special point of `m` outside the disc of the
+other, or both are special points of `m`.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs`: radii that fit positions and gluing
@@ -68,6 +82,9 @@ gluing parameters vanish: this is the general step
   them the special points there, into the disc at the first neck.
 * `TreeCurve.det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq`:
   the transition matrix between two components of one class is invertible.
+* `TreeCurve.NeckDiscs.ofHomogeneous_transitionMatrix_mulVec_ne`: the special points of the
+  components of one class that survive the smoothing go to different points of the projective
+  line of any component of the class.
 
 ## References
 
@@ -278,6 +295,130 @@ theorem det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq
     exact ht _ ((FlagPairData.contractClass_eq_iff C.isTree).1 h e he)
 
 end Class
+
+/-! ### The separation of the special points of a class -/
+
+namespace NeckDiscs
+
+variable {C} {x : C.Flag × Bool ⊕ L → ℂ} {t : C.Flag → ℂ} {r : C.Flag → ℝ} {S : Set C.Flag}
+
+open scoped Matrix in
+/-- A special point `p` of `u` that is not a flag point of a node of `S`, carried to a component
+`m` by the transition matrix, where the path from `m` to `u` crosses only nodes of `S`: either
+`u = m` and the point stays at `x p`, or it lands in the open disc at the first neck of the path. -/
+private theorem exists_transitionMatrix_mulVec_eq_smul_of_forall_crosses
+    (h : C.NeckDiscs x t r) {m u : C.V}
+    (hS : ∀ e, (serreGraph C.data).Crosses m u e → e.1 ∈ S) {p : C.Flag × Bool ⊕ L}
+    (hp : (C.marking.specialPoint p).1 = u) (hpS : ∀ e, p = .inl e → e.1 ∉ S) :
+    ∃ c : ℂ, c ≠ 0 ∧ ∃ y : ℂ, C.transitionMatrix (C.plumbingMatrix x t) m u *ᵥ ![x p, 1] =
+      c • ![y, 1] ∧ (u = m ∧ y = x p ∨ ∃ e, (serreGraph C.data).src e = m ∧
+        (serreGraph C.data).Crosses m u e ∧ ‖y - x (.inl e)‖ < r e.1) := by
+  by_cases hum : u = m
+  · subst hum
+    exact ⟨1, one_ne_zero, x p, by simp, .inl ⟨rfl, rfl⟩⟩
+  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (Ne.symm hum)
+  -- The reverse of the first branch `e'` of the path from `u` to `m` is its last branch.
+  obtain ⟨e', he', hs'⟩ := SerreGraph.exists_crosses_of_isBetween
+    (SerreGraph.isBetween_left (C.isTree.nonempty_path u m)) hum
+  replace he' := SerreGraph.crosses_rev.2 he'
+  have hpe : p ≠ .inl ((serreGraph C.data).rev ((serreGraph C.data).rev e')) := by
+    rintro rfl
+    refine hpS _ rfl ?_
+    rw [serreGraph_rev_fst]
+    exact hS _ he'
+  have ht : (serreGraph C.data).tgt ((serreGraph C.data).rev e') = u := by
+    rw [SerreGraph.tgt_rev, hs']
+  subst hs ht
+  obtain ⟨c, hc, y, hy, hyr⟩ :=
+    h.exists_transitionMatrix_mulVec_eq_smul_of_specialPoint he he' hp hpe
+  exact ⟨c, hc, y, hy, .inr ⟨e, rfl, he, hyr⟩⟩
+
+open scoped Matrix in
+/-- The separation seen from a component `m` between `u` and `w`: the special points `p` of `u`
+and `q` of `w`, carried to `m`, have independent homogeneous coordinates. -/
+private theorem det_transitionMatrix_mulVec_ne_zero_of_isBetween (h : C.NeckDiscs x t r)
+    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q →
+      p = q)
+    {m u w : C.V} (hm : (serreGraph C.data).IsBetween u m w)
+    (hSu : ∀ e, (serreGraph C.data).Crosses m u e → e.1 ∈ S)
+    (hSw : ∀ e, (serreGraph C.data).Crosses m w e → e.1 ∈ S) {p q : C.Flag × Bool ⊕ L}
+    (hp : (C.marking.specialPoint p).1 = u) (hq : (C.marking.specialPoint q).1 = w)
+    (hpS : ∀ e, p = .inl e → e.1 ∉ S) (hqS : ∀ e, q = .inl e → e.1 ∉ S) (hpq : p ≠ q) :
+    (Matrix.of ![C.transitionMatrix (C.plumbingMatrix x t) m u *ᵥ ![x p, 1],
+      C.transitionMatrix (C.plumbingMatrix x t) m w *ᵥ ![x q, 1]]).det ≠ 0 := by
+  obtain ⟨c, hc, y, hy, hyc⟩ :=
+    h.exists_transitionMatrix_mulVec_eq_smul_of_forall_crosses hSu hp hpS
+  obtain ⟨d, hd, z, hz, hzc⟩ :=
+    h.exists_transitionMatrix_mulVec_eq_smul_of_forall_crosses hSw hq hqS
+  rw [hy, hz, Matrix.det_of_smul_smul]
+  refine mul_ne_zero (mul_ne_zero hc hd) ?_
+  simp only [Matrix.det_fin_two_of, mul_one, one_mul, ne_eq, sub_eq_zero]
+  -- A special point `s` of `m` that is not a flag point of a node of `S` lies outside the closed
+  -- disc at a neck `e` from `m` over a node of `S`.
+  have hout : ∀ {s : C.Flag × Bool ⊕ L} {e : (serreGraph C.data).E},
+      (C.marking.specialPoint s).1 = m → (serreGraph C.data).src e = m → e.1 ∈ S →
+        (∀ e, s = .inl e → e.1 ∉ S) → r e.1 < ‖x s - x (.inl e)‖ := fun hs he hS hsS ↦
+    h.lt_norm_sub (by rw [hs, Marking.fst_specialPoint_inl, he]) fun h' ↦ hsS _ h' hS
+  rcases hyc with ⟨hum, rfl⟩ | ⟨e, hse, he, hye⟩ <;>
+    rcases hzc with ⟨hwm, rfl⟩ | ⟨e₂, hse₂, he₂, hze⟩
+  · exact fun hxe ↦ hpq (hx p q (by rw [hp, hq, hum, hwm]) hxe)
+  · rintro rfl
+    linarith [hout (hp.trans hum) hse₂ (hSw e₂ he₂) hpS]
+  · rintro rfl
+    linarith [hout (hq.trans hwm) hse (hSu e he) hqS]
+  -- The first necks towards `u` and towards `w` lie over different nodes, since `m` lies between
+  -- `u` and `w`; so their closed discs are disjoint.
+  have hne : e.1 ≠ e₂.1 := by
+    intro hf
+    rcases serreGraph_eq_or_eq_rev_of_fst_eq hf with rfl | rfl
+    · exact (hm.crosses_of_crosses_right he₂).not_crosses_rev
+        (hm.crosses_of_crosses_left (SerreGraph.crosses_rev.2 he))
+    · exact C.isTree.isAcyclic.src_ne_tgt e₂ (by rw [hse₂, ← hse, SerreGraph.src_rev])
+  have hdisj := h.disjoint_closedBall e e₂ hne
+    (by rw [Marking.fst_specialPoint_inl, Marking.fst_specialPoint_inl, hse, hse₂])
+  intro hyz
+  have hy' : y ∈ closedBall (x (.inl e)) (r e.1) := by
+    rw [mem_closedBall, dist_eq_norm]
+    exact hye.le
+  have hz' : y ∈ closedBall (x (.inl e₂)) (r e₂.1) := by
+    rw [mem_closedBall, dist_eq_norm, hyz]
+    exact hze.le
+  exact Set.disjoint_left.1 hdisj hy' hz'
+
+open scoped Matrix in
+/-- **The special points of a class stay apart.** Let the gluing parameters of the nodes of `S`
+not vanish, and let the radii `r` fit the positions `x` and the gluing parameters `t`, the
+positions being pairwise distinct on each component. Take components `v`, `u` and `w` in one
+class of the curve smoothed at `S`, and different special points `p` of `u` and `q` of `w`, each
+a mark or a flag point of a node outside `S`. Then the transition matrices of the plumbing
+matrices carry `p` and `q` to different points of the projective line of `v`, either of which
+may be `∞`. -/
+theorem ofHomogeneous_transitionMatrix_mulVec_ne (h : C.NeckDiscs x t r)
+    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q →
+      p = q)
+    (ht : ∀ f ∈ S, t f ≠ 0) {v u w : C.V}
+    (hu : C.data.contractClass S v = C.data.contractClass S u)
+    (hw : C.data.contractClass S v = C.data.contractClass S w) {p q : C.Flag × Bool ⊕ L}
+    (hp : (C.marking.specialPoint p).1 = u) (hq : (C.marking.specialPoint q).1 = w)
+    (hpS : ∀ e, p = .inl e → e.1 ∉ S) (hqS : ∀ e, q = .inl e → e.1 ∉ S) (hpq : p ≠ q) :
+    OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t) v u *ᵥ ![x p, 1]) ≠
+      OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t) v w *ᵥ ![x q, 1]) := by
+  -- Split both transition matrices at the median `m` of `v`, `u` and `w`.
+  obtain ⟨m, ⟨hvu, hm, hvw⟩, -⟩ := C.isTree.existsUnique_isBetween v u w
+  rw [FlagPairData.contractClass_eq_iff C.isTree] at hu hw
+  have hvm : C.data.contractClass S v = C.data.contractClass S m :=
+    (FlagPairData.contractClass_eq_iff C.isTree).2 fun e he ↦
+      hu e (hvu.crosses_of_crosses_left he)
+  intro heq
+  have hdet := OnePoint.det_eq_zero_of_ofHomogeneous_eq heq
+  rw [C.transitionMatrix_eq_mul_of_isBetween _ hvu, C.transitionMatrix_eq_mul_of_isBetween _ hvw,
+    ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.det_of_mulVec_mulVec] at hdet
+  exact mul_ne_zero (det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq ht hvm)
+    (h.det_transitionMatrix_mulVec_ne_zero_of_isBetween hx hm
+      (fun e he ↦ hu e (hvu.crosses_of_crosses_right he))
+      (fun e he ↦ hw e (hvw.crosses_of_crosses_right he)) hp hq hpS hqS hpq) hdet
+
+end NeckDiscs
 
 end TreeCurve
 
