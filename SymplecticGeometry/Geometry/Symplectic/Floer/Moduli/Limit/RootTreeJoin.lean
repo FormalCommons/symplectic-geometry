@@ -25,7 +25,7 @@ This file joins these trees into one tree of spheres rooted at `(s₀, t₁)`.
 The root sphere of each of these trees takes at `∞` the value `w (s₀, t₁)`
 (`Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_none`). So they form a family whose
 roots agree at `∞`, which
-`SymplecticGeometry.Floer.BubbleLevelTree.exists_isAttached_sum_eq_sum_sum`
+`SymplecticGeometry.Floer.BubbleLevelTree.exists_isStableAttached_sum_eq_sum_sum`
 (`BubbleTreeJoin.lean`) makes into one tree; that tree is then pinned at `(s₀, t₁)`
 (`SymplecticGeometry.Floer.BubbleLevelTree.recenter`). Each sphere of that tree is constant or a
 sphere of one of the trees, so a property of spheres that constant maps have passes to it, and
@@ -134,9 +134,9 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
   · -- No component has a tree.
     exact .inr fun a ↦ (hS a).resolve_left fun h ↦ h0.false ⟨a, h⟩
   -- The trees of the components join into one tree, pinned at `(s₀, t₁)`.
-  obtain ⟨R, U, hU, hUV, hUf⟩ := BubbleLevelTree.exists_isAttached_sum_eq_sum_sum S
+  obtain ⟨R, U, hU, hUV, hUf⟩ := BubbleLevelTree.exists_isStableAttached_sum_eq_sum_sum S
     (w (s₀, t₁)) fun a ↦ ⟨(hV a).isAttached, (hV a).apply_root_infty.trans (hw₀ a.val),
-      (hV a).two_le_natCard⟩
+      (hV a).isStable⟩
   refine .inl ⟨R.recenter (s₀, t₁), U, (BubbleLevelTree.isStableAttached_recenter_iff _).2 hU,
     fun X ↦ ?_, hasSphereSum_iff.2 fun f hf ↦ ?_⟩
   · -- `Q` passes to the joined tree: each of its spheres is constant or a sphere of a component.
