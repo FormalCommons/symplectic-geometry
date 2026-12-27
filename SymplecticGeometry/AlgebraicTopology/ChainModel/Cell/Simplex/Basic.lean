@@ -490,7 +490,7 @@ theorem simplexEnum_top_apply
     (i : ULift.{u} (Fin ((⊤ : (simplex.{u} n).Idx).val.card - 1 + 1))) :
     simplexEnum ⊤ i = ⟨Fin.cast (congrArg (· + 1) (simplex_dim_top (n := n))) i.down⟩ := by
   have hc : (Finset.univ : Finset (ULift.{u} (Fin (n + 1)))).card - 1 + 1 = n + 1 := by
-    rw [Finset.card_univ, Fintype.card_ulift, Fintype.card_fin, Nat.add_sub_cancel]
+    rw [card_univ_simplex, Nat.add_sub_cancel]
   have h := simplexEnum_unique (⊤ : (simplex.{u} n).Idx)
     (f := fun j => ⟨Fin.cast hc j.down⟩) (fun _ => Finset.mem_univ _)
     fun _ _ hij => Fin.cast_strictMono hc hij
@@ -698,8 +698,8 @@ theorem coe_simplexFacet (i : Fin (n + 2)) :
 
 /-- The face opposite to a vertex of the standard `(n + 1)`-simplex has `n + 1` vertices. -/
 theorem card_simplexFacet (i : Fin (n + 2)) : (simplexFacet.{u} i).val.card = n + 1 := by
-  rw [coe_simplexFacet, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
-    Fintype.card_ulift, Fintype.card_fin, Nat.add_sub_cancel_right (n + 1) 1]
+  rw [coe_simplexFacet, Finset.card_erase_of_mem (Finset.mem_univ _), card_univ_simplex,
+    Nat.add_sub_cancel_right (n + 1) 1]
 
 /-- The number of vertices of the face opposite to a vertex of the standard `(n + 1)`-simplex,
 less one, is `n`: this is the dimension of the standard simplex that `simplexFaceIso`
@@ -730,16 +730,14 @@ theorem exists_simplexFacet_eq {s : (simplex.{u} (n + 1)).Idx}
   -- A set of `n + 1` of the `n + 2` vertices misses a vertex `v`, and is all the others.
   obtain ⟨v, hv⟩ : ∃ v, v ∉ s.val := by
     by_contra! h
-    rw [Finset.eq_univ_of_forall h, Finset.card_univ, Fintype.card_ulift, Fintype.card_fin]
-      at hcard
+    rw [Finset.eq_univ_of_forall h, card_univ_simplex] at hcard
     omega
   refine ⟨v.down, Subtype.ext ?_⟩
   rw [coe_simplexFacet]
   refine (Finset.eq_of_subset_of_card_le
     (fun x hx => Finset.mem_erase.mpr ⟨fun h => hv (by rwa [h] at hx), Finset.mem_univ _⟩)
     ?_).symm
-  rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_ulift,
-    Fintype.card_fin, hcard]
+  rw [Finset.card_erase_of_mem (Finset.mem_univ _), card_univ_simplex, hcard]
   rfl
 
 /-- The increasing enumeration of the vertices of the face opposite to `i` is `Fin.succAbove i`,
