@@ -936,8 +936,8 @@ theorem realizes_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTria
 /-- **A realized map is the realization of its map of vertices.** If a map of vertices `g`
 realizes a continuous map `f`, then the triangulation homeomorphism of `s` followed by `f` is the
 realization of the simplicial map of `g` (`OrderedTriangulation.Realizes.simplicialMap`) followed
-by the triangulation homeomorphism of `t`. This
-is the converse of `OrderedTriangulation.realizes_of_realizationMap`. -/
+by the triangulation homeomorphism of `t`. This is the converse of
+`OrderedTriangulation.realizes_of_realizationMap`. -/
 theorem Realizes.comp_e_eq_e_comp_realizationMap {s : OrderedTriangulation M}
     {t : OrderedTriangulation N} {g : s.ι → t.ι} {f : C(M, N)} (hf : s.Realizes t g f) :
     f.comp s.e.toContinuousMap =
