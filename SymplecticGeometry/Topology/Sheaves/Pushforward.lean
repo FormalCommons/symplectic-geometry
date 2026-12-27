@@ -639,6 +639,41 @@ theorem isZero_pushforward_obj_of_isEmpty [Limits.HasZeroMorphisms C] [IsEmpty X
   Limits.IsZero.of_full_of_faithful_of_isZero (sheafToPresheaf _ C) _ <| Functor.isZero _
     fun _ ↦ (F.isTerminalOfEqEmpty (Opens.ext (Set.eq_empty_of_isEmpty _))).isZero
 
+section Paste
+
+variable {X₁ X₂ X₃ Y₁ Y₂ Y₃ : TopCat.{u}} {f₁ : X₁ ⟶ Y₁} {f₂ : X₂ ⟶ Y₂} {f₃ : X₃ ⟶ Y₃}
+  {i₁ : Y₁ ⟶ Y₂} {i₂ : Y₂ ⟶ Y₃} {i₁' : X₁ ⟶ X₂} {i₂' : X₂ ⟶ X₃} {i : Y₁ ⟶ Y₃} {i' : X₁ ⟶ X₃}
+
+variable (C) in
+/-- **Pasting the identifications of pushforwards along two squares.** For commutative squares
+`f₁ ≫ i₁ = i₁' ≫ f₂` and `f₂ ≫ i₂ = i₂' ≫ f₃` side by side, with `i = i₁ ≫ i₂` and
+`i' = i₁' ≫ i₂'`, the identification `pushforwardCompPushforwardIso` of the outer square
+`f₁ ≫ i = i' ≫ f₃`, read through `pushforwardCompIsoOfEq` on both sides, is the identification
+of the first square pushed forward along `i₂`, followed by that of the second. -/
+theorem pushforwardCompIsoOfEq_inv_app_comp_pushforwardCompPushforwardIso_hom_app
+    (hi : i₁ ≫ i₂ = i) (hi' : i₁' ≫ i₂' = i') (h₁ : f₁ ≫ i₁ = i₁' ≫ f₂)
+    (h₂ : f₂ ≫ i₂ = i₂' ≫ f₃) (h : f₁ ≫ i = i' ≫ f₃) (P : X₁.Sheaf C) :
+    (pushforwardCompIsoOfEq C hi).inv.app ((pushforward C f₁).obj P) ≫
+      (pushforward C i₂).map ((pushforwardCompPushforwardIso C h₁).hom.app P) ≫
+      (pushforwardCompPushforwardIso C h₂).hom.app ((pushforward C i₁').obj P) =
+    (pushforwardCompPushforwardIso C h).hom.app P ≫
+      (pushforward C f₃).map ((pushforwardCompIsoOfEq C hi').inv.app P) := by
+  ext W : 3
+  induction W with | op W => ?_
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
+  rw [← cancel_mono ((pushforwardObjObjIso f₃ _ W).hom ≫ (pushforwardObjObjIso i₂' _ _).hom ≫
+    (pushforwardObjObjIso i₁' P _).hom)]
+  simp only [Category.assoc, Functor.comp_obj,
+    pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pushforwardCompIsoOfEq_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pushforwardCompIsoOfEq_inv_app_hom_app_comp_pushforwardObjObjIso_hom,
+    pushforwardObjObjIso_hom_naturality]
+  simp only [pushforwardObjObjIso_hom_naturality_assoc, ← Functor.map_comp]
+  congr 3
+
+end Paste
+
 end Pushforward
 
 variable {X Y : TopCat.{u}}

@@ -17,7 +17,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Corner
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelGraph
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainOrbitLimit
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
-import SymplecticGeometry.Geometry.Manifold.TangentCone.LocalHomeomorph
 import SymplecticGeometry.Topology.Compactness.LocallyCompact
 import SymplecticGeometry.Topology.Constructions.Pi
 
@@ -86,7 +85,8 @@ neighbourhood of the joint record of `q₀`
 flattened by the slice chart of
 `SymplecticGeometry.IsMorseSmaleGradient.exists_isSliceChart_unstableSet_inter_stableSet_level`,
 so `φ s` read in the extended chart at `z s` is a local homeomorphism of it near `z s`
-(`TauCeti.IsSliceChart.image_mem_nhds_of_mem_nhdsWithin`), and the product of these finitely many
+(`SymplecticGeometry.IsMorseSmaleGradient.exists_openPartialHomeomorph_comp_extChartAt_level`),
+and the product of these finitely many
 maps is open within the product of the strata (`nhds_piMap_le_map_nhdsWithin_univ_pi`).
 
 Putting the two together gives what
@@ -710,8 +710,8 @@ theorem IsBrokenEndChainsChart.image_jointLevelCoords_zero_mem_nhds
       (negGradientFlow g hf).stableSet (c l.succ) ∩ f ⁻¹' {b l} :=
     hz l ▸ he.chainLevelPoints_sumElim_inr_mem_unstableSet_inter_stableSet ht hΦ hb hbI hbc hc₀
       hcl hcj hbs hq₀ l
-  -- Each `φ l` read in the extended chart at `z l` is open at `z l` within the stratum: a slice
-  -- chart flattens the stratum onto a subspace of dimension `d l`.
+  -- Each `φ l` read in the extended chart at `z l` is open at `z l` within the stratum, where it
+  -- is a local homeomorphism `e` of the stratum.
   have hloc (l : Fin (k + 1)) (V : Set M)
       (hV : V ∈ 𝓝[(negGradientFlow g hf).unstableSet (c l.castSucc) ∩
         (negGradientFlow g hf).stableSet (c l.succ) ∩ f ⁻¹' {b l}] z l) :
@@ -721,23 +721,15 @@ theorem IsBrokenEndChainsChart.image_jointLevelCoords_zero_mem_nhds
       have := hbs l
       rw [hcc] at this
       exact lt_irrefl _ (this.1.trans this.2)
-    obtain ⟨p, hzp, hp, hsl⟩ := hms.exists_isSliceChart_unstableSet_inter_stableSet_level hf
-      (hcnd _) (hcnd _) hne (hzS l).1 (hzS l).2
-    have hlevel : {x | f x = b l} = f ⁻¹' {b l} := by
-      ext
-      simp
-    rw [hlevel] at hsl
-    have hdim := hms.finrank_inf_ker_add_manifoldMorseIndex_add_one hf (hcnd _) (hcnd _) hne
-      (hzS l).1
-    have hfin := hsl.finrank_span_mtangentConeAt (by simp) hp
-      (Submodule.isClosed_of_finiteDimensional _) hzp (hzS l)
-    refine hsl.image_mem_nhds_of_mem_nhdsWithin (by simp) hp hzp (hzS l)
-      ((hφ l).hasStrictFDerivAt_fderiv one_ne_zero)
-      (LinearMap.injOn_of_disjoint_ker subset_rfl (disjoint_iff.2 (by rw [inf_comm]; exact hker l)))
-      ?_ hV
-    rw [hfin, finrank_euclideanSpace_fin]
-    have := hd l
-    omega
+    obtain ⟨ψ, hzψ, hψ⟩ := hms.exists_openPartialHomeomorph_comp_extChartAt_level hf (hcnd _)
+      (hcnd _) hne (hzS l) (hφ l) (hker l) (hd l)
+    have hV' : Subtype.val ⁻¹' V ∩ ψ.source ∈ 𝓝 (⟨z l, hzS l⟩ : _) :=
+      inter_mem (preimage_coe_mem_nhds_subtype.2 hV) (ψ.open_source.mem_nhds hzψ)
+    have himg := ψ.image_mem_nhds hzψ hV'
+    rw [(hψ _ hzψ).2] at himg
+    refine mem_of_superset himg ?_
+    rintro _ ⟨x, hx, rfl⟩
+    exact ⟨x, hx.1, ((hψ x hx.2).2).symm⟩
   have hN := he.chainLevelPoints_sumElim_inr_image_mem_nhdsWithin ht hec hes ha hSc hKc huniq hxs
     hye hb hisol he₀ hΓ hy₀ hS₀y₀ hS₀r hH₀ hS₀ hΦ hρ₀ hρ₀r hnd hSt hUn hv₀ hK0 hK hbI hbc hc₀ hcl
     hcj hbs hq₀ hU

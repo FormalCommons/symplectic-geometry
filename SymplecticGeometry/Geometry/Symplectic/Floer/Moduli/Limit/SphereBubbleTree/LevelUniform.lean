@@ -119,7 +119,7 @@ theorem exists_pos_forall_eventually_forall_dist_lt_sphere_level
     exists_pos_forall_eventually_forall_dist_lt_of_chartBubbleTreeLimit σ he he_inj J₀
   refine ⟨δ₀, hδ₀, fun γx γy β x a g hg c hc δ η v₀ ρ₀ L hη z hz T hT hTa i ε hε ↦ ?_⟩
   exact T.eventually_forall_dist_lt_sphere_of_forall_neck he.continuous i
-    (T.prop i).eventually_pos (fun ε hε ↦ h hg hc L hη hz T hT hTa hε) hε
+    (fun ε hε ↦ h hg hc L hη hz T hT hTa hε) hε
 
 end SymplecticGeometry.Floer.Trajectory
 

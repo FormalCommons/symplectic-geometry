@@ -116,6 +116,18 @@ over `W` is the composite of the restrictions of `g` over `W` and of `f` over `g
 change morphism of `f ≫ g` over `W` is that of `g` over `W` followed by that of `f` over `g⁻¹ W`;
 so is the base change isomorphism, for local homeomorphisms `f` and `g`.
 
+For two commutative squares pasted side by side along `f₂`, `f₁ ≫ i₁ = i₁' ≫ f₂` and
+`f₂ ≫ i₂ = i₂' ≫ f₃`, the base change morphism of the outer square
+`f₁ ≫ (i₁ ≫ i₂) = (i₁' ≫ i₂') ≫ f₃` is that of the right square at `i₁_* G` followed by
+`i₂'_*` of that of the left square, up to the isomorphisms `TopCat.Sheaf.pushforwardCompIsoOfEq`
+between the pushforward along a composite and the composite of the pushforwards. The proof
+compares the adjoint transposes under `f₃^* ⊣ f₃_*`. That of the outer square is the pushforward
+of the unit of `f₁`. That of the composite, computed through the base change morphism of the right
+square (`TopCat.Sheaf.homEquiv_map_comp_pullbackPushforwardBaseChange_app_comp`), is the
+pushforward along `i₂'` of the transpose of the left square, and so again the pushforward of the
+unit of `f₁`, once the identifications of pushforwards along the two squares are pasted
+(`TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app_comp_pushforwardCompPushforwardIso_hom_app`).
+
 ## Main declarations
 
 * `TopCat.Sheaf.pullbackPushforwardBaseChange`: the base change morphism
@@ -171,6 +183,8 @@ so is the base change isomorphism, for local homeomorphisms `f` and `g`.
   `Opens.map H.hom ⊣ Opens.map H.inv`, such as that of `Opens.mapMapIso H`.
 * `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app`: the base change morphism of two pasted
   commutative squares is the composite of theirs.
+* `TopCat.Sheaf.pullbackPushforwardBaseChange_hcomp_app`: the same for two commutative squares
+  pasted side by side, up to the identifications of the pushforwards along composites.
 * `TopologicalSpace.Opens.pullbackPushforwardBaseChange_comp_app`: the same for the main case of
   a composite `f ≫ g`, and
   `TopologicalSpace.Opens.pullbackPushforwardBaseChangeIso_comp_hom_app` for the isomorphism of
@@ -423,6 +437,17 @@ theorem pullbackPushforwardBaseChangeIso_hom (h : f' ≫ i = i' ≫ f)
     (pullbackPushforwardBaseChangeIso A h hi hi' hi's).hom = pullbackPushforwardBaseChange A h :=
   (rfl)
 
+/-- The base change morphism of a square whose horizontal maps are inducing, the lower one
+surjective, followed by the inverse of the isomorphism `pullbackPushforwardBaseChangeIso` that it
+is, is the identity. -/
+@[reassoc (attr := simp)]
+theorem pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIso_inv_app
+    (h : f' ≫ i = i' ≫ f) (hi : Topology.IsInducing i) (hi' : Topology.IsInducing i')
+    (hi's : Function.Surjective i') (G : Y'.Sheaf A) :
+    (pullbackPushforwardBaseChange A h).app G ≫
+        (pullbackPushforwardBaseChangeIso A h hi hi' hi's).inv.app G = 𝟙 _ := by
+  rw [← pullbackPushforwardBaseChangeIso_hom A h hi hi' hi's, Iso.hom_inv_id_app]
+
 /-- The identity law of the base change morphism: for the square `𝟙 Y' ≫ i = i ≫ 𝟙 Y`, the base
 change morphism `(𝟙 Y)^* i_* ⟶ i_* (𝟙 Y')^*` is the isomorphism `(𝟙 Y)^* ≅ 𝟭` at `i_* G`
 followed by `i_*` of the inverse of the isomorphism `(𝟙 Y')^* ≅ 𝟭` at `G`, for the
@@ -650,6 +675,49 @@ theorem pullbackPushforwardBaseChange_comp_app (h₁ : f' ≫ i = i' ≫ f) (h�
     ((((pullback A (f' ≫ g')).obj G).presheaf.map_comp _ _).symm.trans
       (congrArg ((pullback A (f' ≫ g')).obj G).presheaf.map
         (Quiver.Hom.unop_inj (Subsingleton.elim _ _)))))
+
+section Paste
+
+variable {X₁ X₂ X₃ Y₁ Y₂ Y₃ : TopCat.{v}} {f₁ : X₁ ⟶ Y₁} {f₂ : X₂ ⟶ Y₂} {f₃ : X₃ ⟶ Y₃}
+  {i₁ : Y₁ ⟶ Y₂} {i₂ : Y₂ ⟶ Y₃} {i₁' : X₁ ⟶ X₂} {i₂' : X₂ ⟶ X₃} {i : Y₁ ⟶ Y₃} {i' : X₁ ⟶ X₃}
+
+/-- **Pasting base change morphisms side by side.** For commutative squares
+`f₁ ≫ i₁ = i₁' ≫ f₂` and `f₂ ≫ i₂ = i₂' ≫ f₃`, pasted along `f₂`, with `i = i₁ ≫ i₂` and
+`i' = i₁' ≫ i₂'`: at a sheaf `G` on `Y₁`, the base change morphism
+`f₃^* i_* G ⟶ i'_* f₁^* G` of the outer square `f₁ ≫ i = i' ≫ f₃`, followed by the
+identification `i'_* ≅ i₂'_* i₁'_*`, is the identification `i_* ≅ i₂_* i₁_*` pulled back along
+`f₃`, followed by the base change morphism of the second square at `i₁_* G` and by `i₂'_*` of
+that of the first square at `G`. The square `h` follows from the others; it is an argument so
+that any proof of it may be given. Compare `pullbackPushforwardBaseChange_comp_app`, which pastes
+squares along their horizontal sides. -/
+theorem pullbackPushforwardBaseChange_hcomp_app
+    (hi : i₁ ≫ i₂ = i) (hi' : i₁' ≫ i₂' = i') (h₁ : f₁ ≫ i₁ = i₁' ≫ f₂)
+    (h₂ : f₂ ≫ i₂ = i₂' ≫ f₃) (h : f₁ ≫ i = i' ≫ f₃) (G : Y₁.Sheaf A) :
+    (pullback A f₃).map ((pushforwardCompIsoOfEq A hi).inv.app G) ≫
+        (pullbackPushforwardBaseChange A h₂).app ((pushforward A i₁).obj G) ≫
+        (pushforward A i₂').map ((pullbackPushforwardBaseChange A h₁).app G) =
+      (pullbackPushforwardBaseChange A h).app G ≫
+        (pushforwardCompIsoOfEq A hi').inv.app ((pullback A f₁).obj G) := by
+  apply ((pullbackPushforwardAdjunction A f₃).homEquiv _ _).injective
+  have eL := homEquiv_map_comp_pullbackPushforwardBaseChange_app_comp A h₂
+    ((pushforwardCompIsoOfEq A hi).inv.app G) ((pullbackPushforwardBaseChange A h₁).app G) (𝟙 _)
+  -- `erw`: the identity is that of an object written with a composite functor
+  erw [CategoryTheory.Functor.map_id, Category.comp_id] at eL
+  rw [eL, Adjunction.homEquiv_naturality_right]
+  -- `erw`: the targets of the base change morphisms are images of composite functors
+  erw [homEquiv_pullbackPushforwardBaseChange_app, homEquiv_pullbackPushforwardBaseChange_app]
+  rw [Functor.map_comp, Category.assoc, Category.assoc]
+  have hn := (pushforwardCompIsoOfEq A hi).inv.naturality
+    ((pullbackPushforwardAdjunction A f₁).unit.app G)
+  simp only [Functor.comp_map] at hn
+  -- `erw`: `hn` is stated at `(𝟭 _).obj G` and at the objects of composite functors
+  erw [← reassoc_of% hn]
+  congr 1
+  refine Eq.trans ?_
+    (pushforwardCompIsoOfEq_inv_app_comp_pushforwardCompPushforwardIso_hom_app A hi hi' h₁ h₂ h _)
+  exact whisker_eq _ (whisker_eq _ (Category.comp_id _))
+
+end Paste
 
 end TopCat.Sheaf
 

@@ -8,6 +8,7 @@ module
 public import TauCeti.Analysis.Sobolev.Cylinder.W1p
 public import TauCeti.Analysis.Sobolev.JetOperator
 public import TauCeti.Analysis.Sobolev.Strip.Jet
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.ContinuousValue
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import TauCeti.Analysis.Sobolev.Cylinder.CauchyRiemann
@@ -112,7 +113,7 @@ theorem apply_jet_continuousValue_eq_of_jetOperator_ae_eq (hp : 2 < p) (hpt : p 
   have hξ : ContDiff ℝ 1 (continuousValue p ζ) :=
     (contDiff_continuousValue_of_jetOperator_ae_eq hp hpt hℓ hB haper ha haL hg hgper ζ hζ).of_le
       (by exact_mod_cast hℓ)
-  have hξper := continuousValue_add_one hp hpt ζ
+  have hξper := continuousValue_apply_add_one ζ
   have hjet := ae_eq_jet_continuousValue_of_contDiffOn hp hpt ζ hξ.contDiffOn
   have hac : Continuous a := continuous_of_continuous_comp_inl_I_smul ha hB.continuous
   exact apply_jet_eq_of_ae_eq_jet_of_jetOperator_ae_eq hac haper haL hg.continuous hgper hζ hξ
