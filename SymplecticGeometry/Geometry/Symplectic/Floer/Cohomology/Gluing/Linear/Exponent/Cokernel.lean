@@ -189,16 +189,16 @@ private theorem memLp_of_strongDualEquiv_two_mem_ker [UniformConvexSpace F]
       simpa only [Lp.strongDualEquiv_apply, hη] using hu ξ) hp
   exact hηp.of_le (Lp.aestronglyMeasurable u) (ae_of_all _ fun z ↦ by simp [hη_def])
 
-omit [FiniteDimensional ℝ F] in
 include hκ in
-/-- If two densities agree almost everywhere, the functional of one vanishes on the range of the
-weighted operator on `W1p F p` exactly when that of the other vanishes on the range on
-`W1p F p'`. -/
-private theorem strongDualEquiv_mem_ker_congr [FiniteDimensional ℝ F] [UniformConvexSpace F]
+/-- If two densities agree almost everywhere and the functional of the first vanishes on the range
+of the weighted operator on `W1p F p`, then the functional of the second vanishes on the range of
+the weighted operator on `W1p F p'`. -/
+private theorem strongDualEquiv_mem_ker_congr [UniformConvexSpace F]
     {p p' q q' : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (1 ≤ q)] [q.HolderConjugate p] [Fact (1 ≤ p')]
     [Fact (1 ≤ q')] [q'.HolderConjugate p'] (hp : 1 < p) (hpt : p ≠ ∞) (hp' : 1 < p')
     (hp't : p' ≠ ∞) {u : Lp (StrongDual ℝ F) q stripMeasure}
-    {u' : Lp (StrongDual ℝ F) q' stripMeasure} (h : (u : ℝ × ℝ → StrongDual ℝ F) =ᵐ[stripMeasure] u')
+    {u' : Lp (StrongDual ℝ F) q' stripMeasure}
+    (h : (u : ℝ × ℝ → StrongDual ℝ F) =ᵐ[stripMeasure] u')
     (hu : Lp.strongDualEquiv ℝ stripMeasure q p hp hpt u ∈
       (precomp ℝ ((Φ i).weightedOperatorL κ p)).ker) :
     Lp.strongDualEquiv ℝ stripMeasure q' p' hp' hp't u' ∈
@@ -222,7 +222,7 @@ noncomputable def weightedAnnihilatorEquiv (hr : 2 < r) (hrt : r ≠ ∞) :
     (precomp ℝ ((Φ i).weightedOperatorL κ r) :
         StrongDual ℝ (Lp F r stripMeasure) →L[ℝ] StrongDual ℝ (W1p F r)).ker ≃ₗ[ℝ]
       (precomp ℝ ((Φ i).weightedOperatorL κ 2) :
-    StrongDual ℝ (Lp F 2 stripMeasure) →L[ℝ] StrongDual ℝ (W1p F 2)).ker := by
+        StrongDual ℝ (Lp F 2 stripMeasure) →L[ℝ] StrongDual ℝ (W1p F 2)).ker := by
   have : UniformConvexSpace F := InnerProductSpace.uniformConvexSpace ℂ
   have : Fact (1 ≤ r.conjExponent) := ⟨ENNReal.HolderConjugate.one_le _ r⟩
   let ψ := Lp.strongDualEquiv (H := F) ℝ stripMeasure r.conjExponent r
@@ -250,6 +250,36 @@ noncomputable def weightedAnnihilatorEquiv (hr : 2 < r) (hrt : r ≠ ∞) :
     simpa only [ψ, ψ₂, LinearMap.comp_apply, Submodule.coe_subtype, LinearEquiv.coe_toLinearMap,
       LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.symm_apply_apply]
       using hu.coeFn_toLp
+
+include hκ in
+/-- The image of a functional `Λ` on `Lʳ` under `weightedAnnihilatorEquiv` agrees with `Λ` on every
+function that lies both in `L²` and in `Lʳ`. -/
+theorem weightedAnnihilatorEquiv_apply_of_ae_eq (hr : 2 < r) (hrt : r ≠ ∞)
+    (Λ : (precomp ℝ ((Φ i).weightedOperatorL κ r) :
+      StrongDual ℝ (Lp F r stripMeasure) →L[ℝ] StrongDual ℝ (W1p F r)).ker)
+    {f₂ : Lp F 2 stripMeasure} {f : Lp F r stripMeasure}
+    (h : (f₂ : ℝ × ℝ → F) =ᵐ[stripMeasure] f) :
+    (hκ.weightedAnnihilatorEquiv hr hrt Λ : StrongDual ℝ (Lp F 2 stripMeasure)) f₂ =
+      (Λ : StrongDual ℝ (Lp F r stripMeasure)) f := by
+  have : UniformConvexSpace F := InnerProductSpace.uniformConvexSpace ℂ
+  have : Fact (1 ≤ r.conjExponent) := ⟨ENNReal.HolderConjugate.one_le _ r⟩
+  have key : (((Lp.strongDualEquiv ℝ stripMeasure 2 2 ENNReal.one_lt_two
+      ENNReal.ofNat_ne_top).symm (hκ.weightedAnnihilatorEquiv hr hrt Λ) :
+        Lp (StrongDual ℝ F) 2 stripMeasure) : ℝ × ℝ → StrongDual ℝ F) =ᵐ[stripMeasure]
+      ((Lp.strongDualEquiv ℝ stripMeasure r.conjExponent r (ENNReal.one_lt_two.trans hr)
+        hrt).symm Λ : Lp (StrongDual ℝ F) r.conjExponent stripMeasure) := by
+    unfold weightedAnnihilatorEquiv
+    exact Lp.coeFn_linearEquivOfAEEq
+      (f := (Lp.strongDualEquiv (H := F) ℝ stripMeasure r.conjExponent r
+        (ENNReal.one_lt_two.trans hr) hrt).symm.toLinearEquiv.toLinearMap ∘ₗ Submodule.subtype _)
+      (g := (Lp.strongDualEquiv (H := F) ℝ stripMeasure 2 2 ENNReal.one_lt_two
+        ENNReal.ofNat_ne_top).symm.toLinearEquiv.toLinearMap ∘ₗ Submodule.subtype _) _ _ _ _ Λ
+  rw [← Lp.integral_strongDualEquiv_symm_apply (p := 2) ENNReal.one_lt_two ENNReal.ofNat_ne_top,
+    ← Lp.integral_strongDualEquiv_symm_apply (p := r.conjExponent) (ENNReal.one_lt_two.trans hr)
+      hrt]
+  refine integral_congr_ae ?_
+  filter_upwards [key, h] with z h₁ h₂
+  rw [h₁, h₂]
 
 include hκ in
 /-- **The cokernels of the weighted operator on `W^{1,r}` and on `H¹` have the same dimension**,
