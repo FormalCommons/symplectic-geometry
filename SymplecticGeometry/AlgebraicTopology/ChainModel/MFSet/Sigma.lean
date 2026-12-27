@@ -40,6 +40,8 @@ coproduct of the empty family, is initial.
   them on the summands.
 * `SymplecticGeometry.MFSet.sigmaDesc_injective`: the morphism out of the coproduct given by
   morphisms injective on indices with disjoint images is injective on indices.
+* `SymplecticGeometry.MFSet.sigmaDesc_injective_uliftBool`: its case of two summands, indexed
+  by `ULift Bool`.
 * `SymplecticGeometry.MFSet.sigmaMap_injective`: a coproduct of morphisms injective on indices is
   injective on indices.
 * `SymplecticGeometry.MFSet.isInitialOfIsEmpty`: an MF-set without indices is initial, with
@@ -145,6 +147,22 @@ theorem sigmaDesc_injective {g : ∀ a, Y a ⟶ Z} (hg : ∀ a, Function.Injecti
   obtain rfl : a = b := by_contra fun hab => hd hab i j h
   exact congrArg (Sigma.mk a) (hg a h)
 
+/-- The case of two summands of `sigmaDesc_injective`: for a family `Y` indexed by `ULift Bool`,
+the morphism `sigmaDesc g` is injective on indices when `g ⟨false⟩` and `g ⟨true⟩` are and
+their images are disjoint. -/
+theorem sigmaDesc_injective_uliftBool {Y : ULift.{u} Bool → MFSet.{u}} {g : ∀ b, Y b ⟶ Z}
+    (h₀ : Function.Injective (g ⟨false⟩).map) (h₁ : Function.Injective (g ⟨true⟩).map)
+    (hd : ∀ i j, (g ⟨false⟩).map i ≠ (g ⟨true⟩).map j) :
+    Function.Injective (sigmaDesc g).map := by
+  refine sigmaDesc_injective (fun ⟨b⟩ => ?_) fun ⟨a⟩ ⟨b⟩ hab i j => ?_
+  · cases b
+    exacts [h₀, h₁]
+  · cases a <;> cases b
+    · exact absurd rfl hab
+    · exact hd i j
+    · exact (hd j i).symm
+    · exact absurd rfl hab
+
 /-- The morphism out of the coproduct given by morphisms out of the summands restricts to each of
 them. -/
 @[reassoc (attr := simp)]
@@ -216,10 +234,9 @@ theorem sigmaι_sigmaMap (g : ∀ a, Y a ⟶ Z a) (a : α) :
 /-- The coproduct of morphisms of MF-sets that are injective on indices is injective on
 indices. -/
 theorem sigmaMap_injective {g : ∀ a, Y a ⟶ Z a} (hg : ∀ a, Function.Injective (g a).map) :
-    Function.Injective (sigmaMap g).map := by
-  rintro ⟨a, i⟩ ⟨a', i'⟩ h
-  obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.mp h
-  exact congrArg (Sigma.mk a) (hg a (eq_of_heq h))
+    Function.Injective (sigmaMap g).map :=
+  sigmaDesc_injective (g := fun a => g a ≫ sigmaι Z a) (fun a => sigma_mk_injective.comp (hg a))
+    fun _ _ hab _ _ h => hab (congrArg Sigma.fst h)
 
 end Sigma
 
