@@ -233,6 +233,18 @@ theorem isIso_stalkFunctor_map_sheafCompose_map
     IsIso ((stalkFunctor B x).map ((sheafCompose _ G).map α).hom) :=
   IsIso.of_isIso_fac_right (stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom G x α)
 
+/-- For a specialization `x ⤳ y`, read through `stalkCompIso` at `y` and at `x`, Mathlib's map
+`TopCat.Presheaf.stalkSpecializes` from the stalk at `y` to the stalk at `x` of `F ⋙ G` is `G`
+applied to that of `F`. -/
+@[reassoc]
+theorem stalkSpecializes_comp_stalkCompIso_hom (F : X.Presheaf A) {y : X}
+    [PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] (h : x ⤳ y) :
+    stalkSpecializes (F ⋙ G) h ≫ (stalkCompIso G x F).hom =
+      (stalkCompIso G y F).hom ≫ G.map (F.stalkSpecializes h) := by
+  refine stalk_hom_ext _ fun U hy ↦ ?_
+  rw [germ_stalkSpecializes_assoc, germ_stalkCompIso_hom, germ_stalkCompIso_hom_assoc,
+    ← G.map_comp, germ_stalkSpecializes]
+
 variable {G} in
 /-- The isomorphism `stalkCompIso` is natural in the functor: for a natural transformation
 `η : G ⟶ G'`, the stalk map at `x` of the whiskered morphism `F ⋙ G ⟶ F ⋙ G'` is `η` at the stalk
