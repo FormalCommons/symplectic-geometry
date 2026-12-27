@@ -95,16 +95,18 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
+/-- The regular locus at `I` of the boundary atlas, seen as an implicit atlas with boundary, is
+the set of points of `∂T_I` that lie in the regular locus `X_I^reg` of `𝒜`. -/
+theorem regLocus_toImplicitAtlasWithBoundary_boundaryAtlas (I : Finset A) :
+    𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I = Subtype.val ⁻¹' 𝒜.regLocus I := by
+  rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary, regLocus_boundaryAtlas]
+
 /-- A point of the regular locus of the boundary atlas at `I` lies in the regular locus `X_I^reg`
 of `𝒜`. -/
 theorem coe_mem_regLocus_of_mem_regLocus_boundaryAtlas (I : Finset A)
     (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) :
-    ((y : 𝒜.boundary I) : T I) ∈ 𝒜.regLocus I := by
-  have e : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I =
-      𝒜.boundaryAtlas.regLocus I := by
-    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary]
-  have hy : (y : 𝒜.boundary I) ∈ 𝒜.boundaryAtlas.regLocus I := e ▸ y.property
-  rwa [regLocus_boundaryAtlas] at hy
+    ((y : 𝒜.boundary I) : T I) ∈ 𝒜.regLocus I :=
+  (𝒜.regLocus_toImplicitAtlasWithBoundary_boundaryAtlas I).subset y.property
 
 /-- **The inclusion `j_I`** of the regular locus of the boundary atlas at `I` into the regular
 locus `X_I^reg` of `𝒜`, sending a point to itself in `T I`. -/

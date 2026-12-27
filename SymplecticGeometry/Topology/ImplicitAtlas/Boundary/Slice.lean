@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.ChartOrientationSheaf
 public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
-public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.HalfSpaceBoundary
 
 /-!
 # The slices of the boundary atlas inside those of an implicit atlas with boundary
@@ -28,15 +27,6 @@ zero sets of `𝒜'` into those of `𝒜` (`regLocusBoundaryAtlasInclusion`,
   preimage of `C` under `j_J`; read through `regLocusBoundaryHomeomorph`, it is the boundary
   slice `{x : ∂X_J^reg | ↑x ∈ C}`
   (`TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryHomeomorph_preimage_regLocusSlice`).
-* `TauCeti.ImplicitAtlasWithBoundary.isNormalCoordinate_boundary_regLocusSlice`: where
-  `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, and so also at `J`
-  (`halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset`), the restriction of `s_(J∖I)` to
-  `∂X_J^reg` is a normal coordinate of that boundary slice, for the models on the kernels of the
-  functionals; this is the hypothesis `hb` of
-  `IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap` (in the
-  namespace `SymplecticGeometry`).
-  It is `SymplecticGeometry.IsNormalCoordinate.boundary` applied to
-  `isNormalCoordinate_regLocusSlice`.
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceBoundaryAtlasInclusion`: the inclusion of the
   slice of `𝒜'` into `C`, a topological embedding, which commutes with the footprint maps
   (`regLocusSliceFootprint_comp_regLocusSliceBoundaryAtlasInclusion`).
@@ -100,22 +90,19 @@ theorem mem_regLocusSlice_boundaryAtlas_iff {I J : Finset A} {h : I ⊆ J}
     {y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus J} :
     y ∈ 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h ↔
       𝒜.regLocusBoundaryAtlasInclusion J y ∈ 𝒜.regLocusSlice h := by
-  have e : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I =
-      Subtype.val ⁻¹' 𝒜.regLocus I := by
-    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary, regLocus_boundaryAtlas]
   rw [mem_regLocusSlice, mem_regLocusSlice]
   simp only [coe_regLocusBoundaryAtlasInclusion_apply]
   constructor
   · rintro ⟨hy, hreg⟩
     refine ⟨𝒜.mem_kuranishiZeroSet_boundaryAtlas.1 (by
       simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using hy), ?_⟩
-    rw [e, mem_preimage, coe_footprintMap_toImplicitAtlasWithBoundary_boundaryAtlas] at hreg
-    exact hreg
+    rwa [regLocus_toImplicitAtlasWithBoundary_boundaryAtlas, mem_preimage,
+      coe_footprintMap_toImplicitAtlasWithBoundary_boundaryAtlas] at hreg
   · rintro ⟨hy, hreg⟩
     refine ⟨by simpa only [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] using
       𝒜.mem_kuranishiZeroSet_boundaryAtlas.2 hy, ?_⟩
-    rw [e, mem_preimage, coe_footprintMap_toImplicitAtlasWithBoundary_boundaryAtlas]
-    exact hreg
+    rwa [regLocus_toImplicitAtlasWithBoundary_boundaryAtlas, mem_preimage,
+      coe_footprintMap_toImplicitAtlasWithBoundary_boundaryAtlas]
 
 /-- **The slice of the boundary atlas.** For `I ⊆ J`, the slice of the regular locus of the
 boundary atlas at `J` over that at `I` is the preimage under `j_J` of the slice
@@ -141,32 +128,6 @@ theorem regLocusBoundaryHomeomorph_preimage_regLocusSlice {I J : Finset A} (h : 
     regLocusBoundaryAtlasInclusion_regLocusBoundaryHomeomorph_apply]
   -- what is left is membership in a set-builder set, true by definition
   exact Iff.rfl
-
-/-- **The normal coordinate of the boundary slice.** For `I ⊆ J`, where
-`halfSpaceFunctionalOrZero (regLocusDim I)` and `halfSpaceFunctionalOrZero (regLocusDim J)` are
-nonzero, the restriction of `s_(J∖I)` to the manifold boundary `∂X_J^reg`, charted on the kernel of
-`halfSpaceFunctionalOrZero (regLocusDim J)`, is a normal coordinate of the boundary slice
-`{x : ∂X_J^reg | ↑x ∈ regLocusSlice h}`, for the models on the kernels of the two functionals. By
-`regLocusBoundaryHomeomorph_preimage_regLocusSlice`, that boundary slice is the slice of the
-boundary atlas. -/
-theorem isNormalCoordinate_boundary_regLocusSlice {I J : Finset A} (h : I ⊆ J)
-    (hfI : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0)
-    (hfJ : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim J) ≠ 0) :
-    letI := 𝒜.regLocusChartedSpace J
-    IsNormalCoordinate
-      𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim J) :
-        ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim J))) →ₗ[ℝ] ℝ))
-      𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
-        ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))
-      (fun x : ((halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners
-          hfJ).boundary (𝒜.regLocus J) ↦ kuranishiSdiff 𝒜.kuranishi I J (x : 𝒜.regLocus J))
-      {x : ((halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners hfJ).boundary
-        (𝒜.regLocus J) | (x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h} := by
-  let := 𝒜.regLocusChartedSpace J
-  have hC := 𝒜.isNormalCoordinate_regLocusSlice h
-  rw [← halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hfJ,
-    ← halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hfI] at hC
-  exact hC.boundary
 
 /-- **The inclusion of the slices.** For `I ⊆ J`, the inclusion `j_J`, restricted to the slice of
 the boundary atlas, as a continuous map into the slice `regLocusSlice h ⊆ X_J^reg` of `𝒜`
