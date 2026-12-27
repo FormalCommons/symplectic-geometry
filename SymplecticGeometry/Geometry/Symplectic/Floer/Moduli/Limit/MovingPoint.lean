@@ -28,9 +28,16 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
 
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord`: the reading `κₙ⁻¹ • (y - cₙ)` of a point
   `y` of the plane at a level of a tree of levels with composed centres `cₙ` and scales `κₙ`.
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelRescale`: the rescaling `y ↦ cₙ + κₙ • y` of a
+  level, and `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelAffineEquiv`: the same as an affine
+  automorphism of the plane, at a step with `κₙ ≠ 0`.
 
 ## Main results
 
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_levelRescale` and
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelRescale_levelCoord`: at a step with nonzero
+  composed scale, the reading at a level and its rescaling are inverse to each other
+  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.coe_levelAffineEquiv_symm`).
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_injective`: at a step with nonzero
   composed scale the reading at a level is injective, and so it is eventually when the scales
   of the level are eventually nonzero (`eventually_injective_levelCoord`).
@@ -152,26 +159,69 @@ theorem levelCoord_eq_zero_of_parent_eq_some {i j : T.ι} (h : T.parent j = Opti
   · simp [levelCoord_def, T.ε_eq_of_parent_eq_some h, hn]
   · rw [levelCoord_of_parent_eq_some T h hn, hy, sub_self, smul_zero]
 
+/-- **The rescaling of a level.** For a level `i` of `T`, with composed centres
+`cₙ = T.s i n + T.ε i n • T.s' i n` and composed scales `κₙ = T.ε i n * T.ε' i n`, the point
+`cₙ + κₙ • y` of the plane at step `n`. At a step with `κₙ ≠ 0` it is the inverse of the reading
+`BubbleTreeLevels.levelCoord` at the level (`BubbleTreeLevels.levelAffineEquiv`). -/
+noncomputable def levelRescale (i : T.ι) (n : ℕ) (y : ℝ × ℝ) : ℝ × ℝ :=
+  T.s i n + T.ε i n • T.s' i n + (T.ε i n * T.ε' i n) • y
+
+theorem levelRescale_def (i : T.ι) (n : ℕ) (y : ℝ × ℝ) :
+    T.levelRescale i n y = T.s i n + T.ε i n • T.s' i n + (T.ε i n * T.ε' i n) • y :=
+  (rfl)
+
+/-- Along a subsequence `χ`, the rescaling of a level at step `n` is the rescaling of `T` at step
+`χ n`. -/
+@[simp]
+theorem levelRescale_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    (i : T.ι) (n : ℕ) (y : ℝ × ℝ) :
+    (T.compStrictMono hχ hP).levelRescale i n y = T.levelRescale i (χ n) y :=
+  (rfl)
+
+/-- **The rescaling of a level as an affine equivalence.** At a step where the composed scale
+`κₙ = T.ε i n * T.ε' i n` of a level is not zero, the rescaling `y ↦ cₙ + κₙ • y` of the level
+(`BubbleTreeLevels.levelRescale`) as an affine automorphism of the plane. Its inverse is the
+reading at the level (`BubbleTreeLevels.coe_levelAffineEquiv_symm`). -/
+noncomputable def levelAffineEquiv {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) :
+    (ℝ × ℝ) ≃ᵃ[ℝ] (ℝ × ℝ) :=
+  (LinearEquiv.smulOfNeZero ℝ (ℝ × ℝ) _ hn).toAffineEquiv.trans
+    (AffineEquiv.constVAdd ℝ (ℝ × ℝ) (T.s i n + T.ε i n • T.s' i n))
+
+@[simp]
+theorem coe_levelAffineEquiv {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) :
+    ⇑(T.levelAffineEquiv hn) = T.levelRescale i n := by
+  ext1 y
+  simp only [levelAffineEquiv, AffineEquiv.trans_apply, LinearEquiv.coe_toAffineEquiv,
+    LinearEquiv.smulOfNeZero_apply, AffineEquiv.constVAdd_apply, vadd_eq_add, levelRescale_def]
+
+@[simp]
+theorem coe_levelAffineEquiv_symm {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) :
+    ⇑(T.levelAffineEquiv hn).symm = T.levelCoord i n := by
+  ext1 y
+  rw [AffineEquiv.symm_apply_eq, coe_levelAffineEquiv, levelRescale_def, levelCoord_def,
+    smul_inv_smul₀ hn, add_sub_cancel]
+
+/-- **The reading at a level inverts its rescaling.** At a step where the composed scale
+`T.ε i n * T.ε' i n` of a level is not zero, the reading at the level of the point
+`T.levelRescale i n y` is `y`. -/
+theorem levelCoord_levelRescale {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) (y : ℝ × ℝ) :
+    T.levelCoord i n (T.levelRescale i n y) = y := by
+  rw [← coe_levelAffineEquiv T hn, ← coe_levelAffineEquiv_symm T hn, AffineEquiv.symm_apply_apply]
+
+/-- **The rescaling of a level inverts the reading at the level.** At a step where the composed
+scale `T.ε i n * T.ε' i n` of a level is not zero, the rescaling of the level sends the reading
+`T.levelCoord i n x` of every point `x` of the plane back to `x`. -/
+theorem levelRescale_levelCoord {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) (x : ℝ × ℝ) :
+    T.levelRescale i n (T.levelCoord i n x) = x := by
+  rw [← coe_levelAffineEquiv T hn, ← coe_levelAffineEquiv_symm T hn, AffineEquiv.apply_symm_apply]
+
 /-- At a step where the composed scale of a level is not zero, distinct points have distinct
 readings at the level. -/
 theorem levelCoord_injective {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) :
-    Function.Injective (T.levelCoord i n) := fun y y' h ↦ by
-  rw [levelCoord_def, levelCoord_def] at h
-  exact sub_left_injective (smul_right_injective _ (inv_ne_zero hn) h)
-
-/-- **The reading at a level inverts its rescaling.** At a step where the composed scale
-`κₙ = T.ε i n * T.ε' i n` of a level is not zero, the reading at the level of the point
-`cₙ + κₙ • y`, with `cₙ = T.s i n + T.ε i n • T.s' i n`, is `y`. -/
-theorem levelCoord_add_smul {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) (y : ℝ × ℝ) :
-    T.levelCoord i n (T.s i n + T.ε i n • T.s' i n + (T.ε i n * T.ε' i n) • y) = y := by
-  rw [levelCoord_def, add_sub_cancel_left, inv_smul_smul₀ hn]
-
-/-- **The rescaling of a level inverts the reading at the level.** At a step where the composed
-scale `κₙ = T.ε i n * T.ε' i n` of a level is not zero, every point `x` of the plane is
-`cₙ + κₙ • T.levelCoord i n x`, with `cₙ = T.s i n + T.ε i n • T.s' i n`. -/
-theorem add_smul_levelCoord {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) (x : ℝ × ℝ) :
-    T.s i n + T.ε i n • T.s' i n + (T.ε i n * T.ε' i n) • T.levelCoord i n x = x := by
-  rw [levelCoord_def, smul_inv_smul₀ hn, add_sub_cancel]
+    Function.Injective (T.levelCoord i n) := by
+  rw [← coe_levelAffineEquiv_symm T hn]
+  exact (T.levelAffineEquiv hn).symm.injective
 
 /-- If the scales `T.ε i n` of a level are eventually nonzero, so are its composed scales
 `T.ε i n * T.ε' i n`, since the scales `T.ε' i n` of the level tend to `0⁺`. -/
@@ -243,7 +293,7 @@ theorem BubbleTreeSpheres.tendsto_apply_sphere
     Tendsto (fun n ↦ u n (y n)) atTop (𝓝 (T.sphere i (equivRealProdCLM.symm q))) := by
   have hκ := T.eventually_ε_mul_ε'_ne_zero hε
   simpa using ((T.isBubbleLevel i).tendsto_apply_add_smul he hy hq).congr' <| hκ.mono fun n h ↦ by
-    rw [BubbleTreeLevels.add_smul_levelCoord _ h]
+    rw [← BubbleTreeLevels.levelRescale_def, BubbleTreeLevels.levelRescale_levelCoord _ h]
 
 end BubbleTree
 
