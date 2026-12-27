@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Variation
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Continuous
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Coeff
 
 /-!
@@ -36,6 +37,9 @@ cylinder linearization with its term of finite rank taken off.
 * `Floer.ThickenedTrajectory.CylinderFrame.frameCoeff_jet_toEquiv_symm_cylinderVariation`: on
   the jet of the coordinates, the coefficient field `CylinderFrame.frameCoeff Φ` is the reading
   in the frame of `x.cylinderLinearization w v i z` minus that of `x.cylinderFiniteTerm w i z`.
+* `Floer.ThickenedTrajectory.CylinderFrame.continuous_toEquiv_symm_cylinderLinearization` and
+  `Floer.ThickenedTrajectory.CylinderFrame.toEquiv_symm_cylinderLinearization_add_one`: that
+  reading of the cylinder linearization is continuous and has period one in `t`.
 
 ## Proof
 
@@ -48,7 +52,9 @@ The variation of the map on the cylinder is smooth into the tangent bundle
 (`CylinderFrame.tendsto_toEquiv_symm_apply_zero`). The reading of the linearization combines
 the defining property of the coefficient field (`CylinderFrame.apply_frameCoeff_jet`) with the
 splitting of the cylinder linearization for the torsion-free connection that the field is built
-on (`cylinderLinearization_eq_floerLinearization_add`).
+on (`cylinderLinearization_eq_floerLinearization_add`). The reading of the linearization is so
+the coefficient field on the jet of the coordinates of the variation plus the reading of the term
+of finite rank, which are continuous and periodic.
 
 ## References
 
@@ -131,6 +137,40 @@ theorem frameCoeff_jet_toEquiv_symm_cylinderVariation
   rw [hζ, Φ.apply_toEquiv_symm_apply z (v.cylinderVariation i z),
     ContinuousLinearEquiv.apply_symm_apply]
   exact (add_sub_cancel_right (G := E) _ _).symm
+
+/-- The reading of the cylinder linearization in a frame is the coefficient field on the jet of
+the reading of the variation plus the reading of the term of finite rank
+(`frameCoeff_jet_toEquiv_symm_cylinderVariation`). -/
+private theorem toEquiv_symm_cylinderLinearization_eq
+    (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (z : ℝ × ℝ) :
+    (Φ.toEquiv z).symm (x.cylinderLinearization w v i z) =
+      Φ.frameCoeff z
+          (StripSobolev.jet (fun z' ↦ (Φ.toEquiv z').symm (v.cylinderVariation i z')) z) +
+        (Φ.toEquiv z).symm
+          (x.cylinderFiniteTerm w i z ((fun p ↦ v.mapVariation p, deriv v.χ 0), deriv v.e 0)) :=
+  sub_eq_iff_eq_add.1 (Φ.frameCoeff_jet_toEquiv_symm_cylinderVariation v w z).symm
+
+/-- **The cylinder linearization read in a frame is continuous**: the coordinates
+`(Φ z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization of a variation in a
+frame are continuous in `z`. -/
+theorem continuous_toEquiv_symm_cylinderLinearization
+    (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) :
+    Continuous fun z ↦ (Φ.toEquiv z).symm (x.cylinderLinearization w v i z) := by
+  simp only [Φ.toEquiv_symm_cylinderLinearization_eq v w]
+  exact (Φ.continuous_frameCoeff.clm_apply (StripSobolev.continuous_jet
+    ((Φ.contDiff_toEquiv_symm_cylinderVariation v).of_le (by simp)))).add
+      (Φ.continuous_toEquiv_symm_apply
+        (x.contMDiff_cylinderFiniteTerm_tangentBundle w i _).continuous)
+
+/-- **The cylinder linearization read in a frame has period one in `t`.** -/
+theorem toEquiv_symm_cylinderLinearization_add_one
+    (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)) (s t : ℝ) :
+    (Φ.toEquiv (s, t + 1)).symm (x.cylinderLinearization w v i (s, t + 1)) =
+      (Φ.toEquiv (s, t)).symm (x.cylinderLinearization w v i (s, t)) := by
+  rw [Φ.toEquiv_symm_cylinderLinearization_eq v w, Φ.toEquiv_symm_cylinderLinearization_eq v w,
+    Φ.frameCoeff_add_one, CylinderSobolev.jet_add_one_of_periodic
+      (Φ.toEquiv_symm_cylinderVariation_add_one v), Φ.toEquiv_add_one,
+    x.cylinderFiniteTerm_add_one]
 
 /-- The coordinates of a variation in a frame, written with `(Φ z).inverse`, are those written
 with the inverse of `Φ.toEquiv z`. -/
