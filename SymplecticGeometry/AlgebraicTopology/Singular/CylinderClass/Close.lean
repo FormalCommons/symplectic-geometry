@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 public import SymplecticGeometry.Topology.Homotopy.Equiconnecting
 import SymplecticGeometry.Topology.Homotopy.Square
-import TauCeti.Topology.Homotopy.Homotopic.Rel
 
 /-!
 # Close cylinders have one class
