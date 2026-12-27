@@ -378,6 +378,18 @@ theorem natCard_subtype_parent_eq_some (j : L.ι) :
     Nat.card {i // L.parent i = Option.some j} = (L.Z j).card :=
   (Nat.card_congr (L.bijOn_w j).equiv).trans (by simp)
 
+/-- **The scales of every level are eventually positive** when those of the root are: the scales
+of a child are those of its parent times its relative scales, which tend to `0` from above
+(`IsBubbleLevel.eventually_mul_pos`), so this follows by induction from the root, an ancestor of
+every level (`SymplecticGeometry.Floer.BubbleLevelTree.isAncestor_root`). -/
+theorem eventually_ε_pos (h₀ : ∀ᶠ k in atTop, 0 < ε₀ k) (i : L.ι) :
+    ∀ᶠ k in atTop, 0 < L.ε i k := by
+  induction L.isAncestor_root i using TauCeti.IsAncestor.tail_induction_on with
+  | refl => simpa using h₀
+  | tail _ hc ih =>
+    rw [L.ε_eq_of_parent_eq_some hc]
+    exact (L.isBubbleLevel _).eventually_mul_pos ih
+
 end BubbleTreeLevels
 
 /-- **The masses of a family of levels for a mass gap `η`.** For each level of `L`, the masses of

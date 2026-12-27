@@ -130,7 +130,7 @@ theorem exists_pos_forall_eventually_forall_dist_lt_sphere_level_cylinderMap
     exists_pos_forall_eventually_forall_dist_lt_cylinderMap he he_inj hZ hvper hvint hm
   refine ⟨δ₀, hδ₀, fun η hη χ hχ z hz T hT hTa j ε hε ↦ ?_⟩
   exact T.eventually_forall_dist_lt_sphere_of_forall_neck he.continuous j
-    (T.prop j).eventually_pos (fun ε hε ↦ h hη hχ hz T hT hTa hε) hε
+    (fun ε hε ↦ h hη hχ hz T hT hTa hε) hε
 
 end SymplecticGeometry.Floer.Trajectory
 

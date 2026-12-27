@@ -228,15 +228,16 @@ theorem eventually_forall_dist_lt_of_isAttached (hTa : T.IsAttached T.sphere)
 
 /-- **The maps near a level of a tree are close to its sphere, from the neck bounds.** Let `T` be
 a tree of spheres of maps `u k` whose root is found with centres `0` and scales `1` at the point
-`w₀`, `e` continuous, and `i` a level of `T` whose scales `T.ε i k` are eventually positive.
-Suppose that, for every `ε > 0`, the neck bounds hold in the form that
+`w₀`, `e` continuous, and `i` a level of `T`, whose scales `T.ε i k` are then eventually
+positive (`TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ε_pos`). Suppose that, for every
+`ε > 0`, the neck bounds hold in the form that
 `eventually_forall_dist_lt_of_isAttached` concludes, for the maps `e ∘ u k` and the point `w₀`:
 on the neck above the root, with the sphere of the root at `∞` as target, and on the neck below
 each level `b` with parent `a`, with the sphere of `b` at `∞` as target. Then the three bounds of
 `eventually_forall_dist_lt_sphere_of_neck` hold at `i`. -/
 theorem eventually_forall_dist_lt_sphere_of_forall_neck
     (T : BubbleTreeSpheres ω Ks Kt J₀ e u P (fun _ ↦ 0) (fun _ ↦ 1) w₀ m) (he : Continuous e)
-    (i : T.ι) (hpos : ∀ᶠ k in atTop, 0 < T.ε i k)
+    (i : T.ι)
     (hneck : ∀ ⦃ε : ℝ⦄, 0 < ε → ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ C in atTop, ∀ᶠ k in atTop,
       (∀ y, dist y w₀ ≤ ρ → C ≤ ‖T.levelCoord T.root k y‖ →
         dist (e (u k y)) (e (T.sphere T.root ∞)) < ε) ∧
@@ -254,7 +255,8 @@ theorem eventually_forall_dist_lt_sphere_of_forall_neck
         dist (e (u k x)) (e (T.sphere i ∞)) < ε) ∧
       ∀ y, T.ε i k * ρ / 2 ≤ dist (T.levelRescale i k y) (T.s i k + T.ε i k • T.w i) →
         dist (e (T.sphere i (equivRealProdCLM.symm y))) (e (T.sphere i ∞)) < ε := by
-  refine T.eventually_forall_dist_lt_sphere_of_neck he i hpos (fun ε hε ↦ ?_) hε
+  refine T.eventually_forall_dist_lt_sphere_of_neck he i
+    (T.eventually_ε_pos (.of_forall fun _ ↦ one_pos) i) (fun ε hε ↦ ?_) hε
   -- The neck of `i` is the root neck, or the neck below `i` in its parent.
   refine (hneck hε).mono fun ρ hρ ↦ hρ.mono fun C hC ↦ hC.mono fun k hk y hy hyC ↦ ?_
   rcases hpar : T.parent i with _ | i'
