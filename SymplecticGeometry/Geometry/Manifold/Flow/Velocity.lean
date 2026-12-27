@@ -8,7 +8,6 @@ module
 public import Mathlib.Dynamics.Flow
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Velocities along the orbits of a flow
