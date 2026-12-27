@@ -89,7 +89,7 @@ private theorem stratumOrientationMap_default_eq
         (toFinsetFinsupp ℤ (X.dim s) z.val)) :
     (default : X.triangulation.Retriangulation).stratumOrientationMap s c =
       (ofRetriangulation (default : X.triangulation.Retriangulation)).isoToPLCell.orientationEquiv
-        (t := s) (by rw [PLTriangulation.isoToPLCell_idxIso, OrderIso.refl_apply]) z := by
+        (t := s) (PLTriangulation.isoToPLCell_idxIso_apply _ s) z := by
   classical
   -- The relabelling of the vertices is `defaultVerticesOrderIso` after `f`.
   have hφ : stratumVertexMap default s = defaultVerticesOrderIso ∘ f := funext fun v =>
