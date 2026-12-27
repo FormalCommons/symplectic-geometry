@@ -113,8 +113,7 @@ theorem apply_jet_continuousValue_eq_of_jetOperator_ae_eq (hp : 2 < p) (hpt : p 
     (contDiff_continuousValue_of_jetOperator_ae_eq hp hpt hℓ hB haper ha haL hg hgper ζ hζ).of_le
       (by exact_mod_cast hℓ)
   have hξper := continuousValue_add_one hp hpt ζ
-  have hjet := ae_eq_jet_of_fst_ae_eq ζ.property hξ.contDiffOn
-    (fst_ae_eq_continuousValue hp hpt ζ)
+  have hjet := ae_eq_jet_continuousValue hp hpt ζ hξ.contDiffOn
   have hac : Continuous a := continuous_of_continuous_comp_inl_I_smul ha hB.continuous
   exact apply_jet_eq_of_ae_eq_jet_of_jetOperator_ae_eq hac haper haL hg.continuous hgper hζ hξ
     hξper hjet z

@@ -24,6 +24,9 @@ everywhere solution of a first-order equation on the strip, then the map is a cl
 
 * `TauCeti.CylinderSobolev.ae_eq_jet_of_fst_ae_eq`: if `x ∈ W^{1,p}` of the cylinder and
   `ξ = ζ₀` almost everywhere on the strip, then `x =ᵐ jet ζ₀` on the strip.
+* `TauCeti.CylinderSobolev.ae_eq_jet_continuousValue`: for `2 < p < ∞`, if the continuous
+  representative of `x ∈ W^{1,p}` of the cylinder is `C¹` on the open strip, then `x` is almost
+  everywhere the jet of that representative.
 * `TauCeti.CylinderSobolev.apply_jet_eq_of_ae_eq_jet_of_jetOperator_ae_eq`: for a continuous,
   essentially bounded, `t`-periodic coefficient field `a` on a real normed space and a continuous
   `t`-periodic map `g`, a `C¹` periodic map `ζ` whose jet represents an element `x` with
@@ -34,7 +37,9 @@ everywhere solution of a first-order equation on the strip, then the map is a cl
 
 `W^{1,p}` of the cylinder lies in `W^{1,p}` of the strip with free boundary conditions
 (`TauCeti.CylinderSobolev.W1p_le_stripW1p`), so the result is a special case of
-`TauCeti.StripSobolev.ae_eq_jet_of_fst_ae_eq`. Periodicity of `ζ₀` is not needed.
+`TauCeti.StripSobolev.ae_eq_jet_of_fst_ae_eq`. Periodicity of `ζ₀` is not needed. For
+`2 < p < ∞`, the continuous representative agrees almost everywhere with the value of `x`
+(`TauCeti.CylinderSobolev.fst_ae_eq_continuousValue`), so it can play the part of `ζ₀`.
 
 For the pointwise equation, the continuous, periodic map `z ↦ a z (jet ζ z) - g z` vanishes almost
 everywhere on the strip, hence everywhere (`TauCeti.CylinderSobolev.eq_zero_of_ae_eq_zero`). This
@@ -69,6 +74,17 @@ theorem ae_eq_jet_of_fst_ae_eq {x : Lp (V × V × V) p StripSobolev.stripMeasure
     (hxζ₀ : ∀ᵐ z ∂StripSobolev.stripMeasure, (x z).1 = ζ₀ z) :
     (x : ℝ × ℝ → V × V × V) =ᵐ[StripSobolev.stripMeasure] StripSobolev.jet ζ₀ :=
   StripSobolev.ae_eq_jet_of_fst_ae_eq (W1p_le_stripW1p V p hx) hζ₀ hxζ₀
+
+/-- **An element of `W^{1,p}` of the cylinder with a `C¹` continuous representative is the jet
+of that representative.** For `2 < p < ∞`, if the continuous representative `ξ` of
+`x ∈ W^{1,p}(ℝ × S¹, V)` is `C¹` on the open strip `ℝ × (0, 1)`, then `x` agrees almost
+everywhere on the strip with the jet `(ξ, ∂ₛξ, ∂ₜξ)`. This is the converse of
+`TauCeti.CylinderSobolev.coe_continuousValue_eq_of_ae_eq_jet`. -/
+theorem ae_eq_jet_continuousValue (hp : 2 < p) (hpt : p ≠ ∞) (x : W1p V p)
+    (hx : ContDiffOn ℝ 1 (continuousValue p x) (univ ×ˢ Ioo 0 1)) :
+    (x : ℝ × ℝ → V × V × V) =ᵐ[StripSobolev.stripMeasure]
+      StripSobolev.jet (continuousValue p x) :=
+  ae_eq_jet_of_fst_ae_eq x.property hx (fst_ae_eq_continuousValue hp hpt x)
 
 section NormedSpace
 

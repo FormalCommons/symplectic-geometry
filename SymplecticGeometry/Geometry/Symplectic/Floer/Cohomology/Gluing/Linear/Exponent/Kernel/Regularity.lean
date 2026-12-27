@@ -184,8 +184,8 @@ theorem exists_mem_H1_of_weightedOperatorL_eq_zero (hr : 2 < r) (hrt : r ≠ ∞
     filter_upwards [hj.coeFn_toLp, Lp.coeFn_zero F 2 stripMeasure] with z hz h0
     rw [h0, Pi.zero_apply, hz]
     exact (Φ i).weightedCoeff_jet_continuousValue_eq_zero hκ' hL hr hrt hζ z
-  · exact hj.coeFn_toLp.trans (ae_eq_jet_of_fst_ae_eq ζ.property
-      (hξ.of_le (by norm_num)).contDiffOn (fst_ae_eq_continuousValue hr hrt ζ)).symm
+  · exact hj.coeFn_toLp.trans
+      (ae_eq_jet_continuousValue hr hrt ζ (hξ.of_le (by norm_num)).contDiffOn).symm
 
 end IsAdmissibleWeight
 
