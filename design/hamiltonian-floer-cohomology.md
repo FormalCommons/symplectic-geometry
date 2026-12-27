@@ -1747,11 +1747,14 @@ of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
   (`TauCeti.SymplecticForm.exists_int_conleyZehnderIndex_eq_of_one`); the
   sign is that of *Signs* above.
 - `Cylinder.lean`: `Floer.ThickenedTrajectory.CylinderFrame.index_jetOperator_frameCoeff`:
-  for an admissible weight and `2 < r < ∞`, the index of the weighted
+  for an admissible weight and `2 ≤ r < ∞`, the index of the weighted
   operator of the cylinder `i` on `W1p F r` is
   $\operatorname{gr}(\bar a_i)-\operatorname{gr}(\bar a_i+\beta_i)$:
-  `Exponent.lean`, then the weight removed as in *The weight* above, then
-  `index_jetOperator_comp_subtypeL_eq_conleyZehnderIndex_sub` and
+  `Exponent.lean`, then
+  `index_jetOperator_comp_subtypeL_eq_conleyZehnderIndex_sub` applied to the
+  weighted field itself, read as a path of loops whose limits are the
+  shifted limit loops, then the shift taken off those limit loops by
+  `conleyZehnderIndex_eq_conleyZehnderIndex_of_forall_isInvertible`, and
   `Frame.lean`.
 - `Basic.lean`: `Floer.ThickenedTrajectory.index_sobolevL`, from
   `Cylinder.lean`, Riemann–Roch on the spheres and the lemmas of
