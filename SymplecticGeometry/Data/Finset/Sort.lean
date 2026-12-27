@@ -19,10 +19,15 @@ increasing on it gives the image of the sorted list. This file states the same f
 enumeration `Finset.orderEmbOfFin`, and describes a finset with one element, given by its index,
 removed: its cardinality and its increasing enumeration. It also describes the subsets of a finset
 `t` of `m` elements as the images of the subsets of `Fin m` under the increasing enumeration
-of `t`.
+of `t`. Finally, Mathlib's increasing enumeration `Fintype.orderIsoFinOfCardEq` of a finset, seen
+as a type, is `Finset.orderIsoOfFin`.
 
 ## Main results
 
+* `Finset.orderIsoFinOfCardEq_eq_orderIsoOfFin`: `Fintype.orderIsoFinOfCardEq` on a finset `s`,
+  seen as a type, is `Finset.orderIsoOfFin`, the only order isomorphism from `Fin k` onto `s`.
+* `Finset.coe_orderIsoFinOfCardEq_apply`: pointwise, `Fintype.orderIsoFinOfCardEq` on `s` is
+  the increasing enumeration `Finset.orderEmbOfFin` of `s`.
 * `Finset.orderEmbOfFin_map_of_strictMonoOn`: the increasing enumeration of `s.map e`, for an
   embedding `e` that is increasing on `s`, is `e` applied to that of `s`.
 * `Finset.card_erase_orderEmbOfFin`: removing the `i`-th smallest element of a set of `m + 1`
@@ -52,6 +57,23 @@ theorem orderEmbOfFin_map_of_strictMonoOn {α β : Type*} [LinearOrder α] [Line
   refine (congrFun (orderEmbOfFin_unique h (f := fun i ↦ e (s.orderEmbOfFin _ i))
     (fun i ↦ mem_map_of_mem _ (orderEmbOfFin_mem ..)) fun i j hij ↦ ?_) i).symm
   exact he (orderEmbOfFin_mem ..) (orderEmbOfFin_mem ..) ((orderEmbOfFin _ _).strictMono hij)
+
+/-- Mathlib's increasing enumeration `Fintype.orderIsoFinOfCardEq` of a finset `s` of a linear
+order, seen as a type, is `Finset.orderIsoOfFin`: there is only one order isomorphism
+`Fin k ≃o s`. -/
+theorem orderIsoFinOfCardEq_eq_orderIsoOfFin {α : Type*} [LinearOrder α] {s : Finset α} {k : ℕ}
+    (h : Fintype.card s = k) :
+    Fintype.orderIsoFinOfCardEq s h = s.orderIsoOfFin ((Fintype.card_coe s).symm.trans h) :=
+  Subsingleton.elim _ _
+
+/-- The increasing enumeration `Fintype.orderIsoFinOfCardEq` of a finset `s` of a linear order,
+seen as a type, is the increasing enumeration `Finset.orderEmbOfFin` of `s`. -/
+@[simp]
+theorem coe_orderIsoFinOfCardEq_apply {α : Type*} [LinearOrder α] {s : Finset α} {k : ℕ}
+    (h : Fintype.card s = k) (i : Fin k) :
+    (Fintype.orderIsoFinOfCardEq s h i : α) =
+      s.orderEmbOfFin ((Fintype.card_coe s).symm.trans h) i := by
+  rw [orderIsoFinOfCardEq_eq_orderIsoOfFin, coe_orderIsoOfFin_apply]
 
 /-- Removing the `i`-th smallest element of a finite set of `m + 1` elements of a linear order
 leaves `m` elements. -/

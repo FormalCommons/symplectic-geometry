@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.NearFactor
 import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
@@ -438,14 +439,13 @@ theorem mfderiv_readStable_neg_mgradient_eq_zero {r₁ : ℝ}
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hU : B.UnstableSetOnFactor r₁)
-    (hU' : ∀ y ∈ closedBall (0 : B.unstable) r₁,
-      B.read (0, y) ∈ (negGradientFlow g hf).unstableSet c)
+    (hU' : B.UnstableFactorInUnstableSet r₁)
     {y₀ : B.unstable} (hy₀ : ‖y₀‖ < r₁) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ, B.stable) B.readStable (B.read (0, y₀))
       (-Manifold.mgradient 𝓘(ℝ, E) f (B.read (0, y₀))) = 0 := by
   have hnear := B.eventually_readStable_eq_zero_iff_mem_unstableSet hread hU hU' hy₀
-  have hpU := hU' y₀ (mem_closedBall_zero_iff.2 hy₀.le)
+  have hpU := hU'.read_mem (mem_closedBall_zero_iff.2 hy₀.le)
   have hy₀t : B.addL (0, y₀) ∈ B.q.target :=
     B.addL_zero_left_mem_target hread hy₀.le
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -499,8 +499,7 @@ theorem mfderiv_readUnstable_neg_mgradient_eq_zero {r₁ : ℝ}
     (hread : MapsTo B.addL (closedBall (0 : B.stable) r₁ ×ˢ closedBall (0 : B.unstable) r₁)
       B.q.target)
     (hS : B.StableSetOnFactor r₁)
-    (hS' : ∀ x ∈ closedBall (0 : B.stable) r₁,
-      B.read (x, 0) ∈ (negGradientFlow g hf).stableSet c)
+    (hS' : B.StableFactorInStableSet r₁)
     {x₀ : B.stable} (hx₀ : ‖x₀‖ < r₁) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ, B.unstable) B.readUnstable (B.read (x₀, 0))
@@ -513,7 +512,7 @@ theorem mfderiv_readUnstable_neg_mgradient_eq_zero {r₁ : ℝ}
     obtain ⟨x, hx, rfl⟩ := hw hs
     exact B.readUnstable_read
       (B.addL_zero_right_mem_target hread (mem_closedBall_zero_iff.1 hx))
-  have hpS := hS' x₀ (mem_closedBall_zero_iff.2 hx₀.le)
+  have hpS := hS'.read_mem (mem_closedBall_zero_iff.2 hx₀.le)
   have hx₀t : B.addL (x₀, 0) ∈ B.q.target :=
     B.addL_zero_right_mem_target hread hx₀.le
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩

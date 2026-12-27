@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
+public import Mathlib.CategoryTheory.Presentable.Finite
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Stalks
@@ -72,6 +73,13 @@ sections of `f_* F` are those of `F` over the empty set, which form a terminal o
 generalizes Tau Ceti's `TauCeti.Topology.isZero_stalk_pushforward_of_notMem_closure_range` from
 sheaves of abelian groups, and the proof follows it.
 
+A morphism `L : M ⟶ F_x` from a finitely presentable object `M` factors through one term of the
+filtered colimit that defines the stalk, by Mathlib's
+`CategoryTheory.IsFinitelyPresentable.exists_hom_of_isColimit`. So on some open neighbourhood
+`U` of `x` inside any given one, `L` is a morphism `M ⟶ F(U)` followed by the germ at `x`. This
+is the morphism form of Mathlib's `TopCat.Presheaf.exists_le_germ_eq`, whose last step, the
+restriction to `U ⊓ V`, the proof follows.
+
 ## Main declarations
 
 * `TopCat.Presheaf.stalkPushforwardIso`: for an inducing map `f`, the isomorphism
@@ -123,6 +131,8 @@ sheaves of abelian groups, and the proof follows it.
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
   whose components are isomorphisms on arbitrarily small open neighbourhoods of `x` induces an
   isomorphism on the stalks at `x`.
+* `TopCat.Presheaf.exists_le_comp_germ_eq`: a morphism from a finitely presentable object into
+  the stalk at `x` is, near `x`, a morphism into the sections followed by the germ.
 * `TopCat.Sheaf.hom_ext_of_stalkFunctor_map`: for sheaves in a concrete category whose
   forgetful functor preserves limits and filtered colimits and reflects isomorphisms, two
   morphisms that agree on every stalk are equal, and
@@ -319,6 +329,19 @@ theorem isIso_stalkFunctor_map_of_forall_exists_isIso_app {F G : X.Presheaf C} (
     NatIso.isIso_of_isIso_app _
   rw [stalkFunctor, Functor.comp_map, Functor.whiskeringLeft_obj_map, Limits.colim_map]
   exact Functor.Final.isIso_colimMap P.ι _
+
+/-- A morphism `L : M ⟶ F_x` from a finitely presentable object into the stalk of a presheaf is,
+on some open neighbourhood `U ≤ V` of `x`, a morphism `t : M ⟶ F(U)` followed by the germ at `x`,
+for every open neighbourhood `V` of `x`. -/
+theorem exists_le_comp_germ_eq (F : X.Presheaf C) {x : X} {M : C}
+    [IsFinitelyPresentable.{v} M] (L : M ⟶ F.stalk x) {V : Opens X} (hxV : x ∈ V) :
+    ∃ U ≤ V, ∃ (hxU : x ∈ U) (t : M ⟶ F.obj (Opposite.op U)), t ≫ F.germ U x hxU = L := by
+  obtain ⟨⟨W, hxW⟩, t, ht⟩ := IsFinitelyPresentable.exists_hom_of_isColimit
+    (Limits.colimit.isColimit ((OpenNhds.inclusion x).op ⋙ F)) L
+  -- `t` lands in the term of the diagram at `W`, which is `F(W)`, and the colimit injection at
+  -- `W` is `F.germ W x hxW`, by the definition of `TopCat.Presheaf.germ`
+  exact ⟨W ⊓ V, inf_le_right, ⟨hxW, hxV⟩, t ≫ F.map (homOfLE inf_le_left).op,
+    (Category.assoc _ _ _).trans ((congrArg (t ≫ ·) (F.germ_res _ x _)).trans ht)⟩
 
 end TopCat.Presheaf
 

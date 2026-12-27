@@ -48,9 +48,10 @@ stratum `ρ × {1}` of the face at `s × Δ¹`, the cylinder of `τ.faceIso i s`
 `ρ` by `τ.vertexEquiv i s`, and the standard simplices at the two sides agree because this
 equivalence is increasing on `ρ`: this is where the hypothesis that `τ` is ordered is used.
 
-The construction follows `SymplecticGeometry.MFSet.simplicialCylinder` (in
-`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.SimplicialCylinder`), with the cells of
-`Y`, triangulated by `τ`, in place of the standard simplices at the end `0`. Such cylinders
+The case of the standard simplicial MF-set with its standard triangulation
+(`SymplecticGeometry.MFSet.simplicialTriangulation`), whose cells are the standard simplices and
+their cylinders, is read through the standard simplices in
+`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.SimplicialCylinder`. Such cylinders
 between an MF-set and the standard simplices appear in Pardon's proof of
 [Pardon2016, Lemma 8.7.7].
 
@@ -69,9 +70,9 @@ the coproduct of the two ends, extends the morphism from that coproduct to `Y` g
 any `f : MFSet.simplicial ⟶ Y`. This gives a morphism `triangulationCylinder τ hτ ⟶ Y` that is
 `𝟙 Y` at the end `0` and `f` at the end `1`
 (`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_retraction`), as
-`SymplecticGeometry.MFSet.IsSaturated.exists_simplicialCylinder_hom` does for
-`SymplecticGeometry.MFSet.simplicialCylinder`. These are the cylinders of Pardon's proof of
-[Pardon2016, Lemma 8.7.7], built there by induction on dimension.
+`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_simplicialTriangulation_hom`
+does for the cylinder of `SymplecticGeometry.MFSet.simplicialTriangulation`. These are the
+cylinders of Pardon's proof of [Pardon2016, Lemma 8.7.7], built there by induction on dimension.
 
 ## Main definitions
 
