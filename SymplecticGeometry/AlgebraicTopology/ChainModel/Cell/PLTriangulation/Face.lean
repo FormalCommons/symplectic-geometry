@@ -223,7 +223,7 @@ index. -/
 @[simp]
 theorem toPLCellFaceIso_idxIso_apply_coe (t : (T.toPLCell.face s).Idx) :
     (Iso.idxIso (T.toPLCellFaceIso s) t).val = t.val := by
-  rw [toPLCellFaceIso_def, inv_idxIso, isoToPLCell_idxIso, OrderIso.symm_refl]
+  rw [toPLCellFaceIso_def, idxIso_inv_isoToPLCell]
   -- `rw [OrderIso.refl_apply]` fails: `t` has the type `(T.toPLCell.face s).Idx`, which is
   -- `(X.face s).Idx` only by unfolding the definitions of `face` and `toPLCell`.
   exact congrArg Subtype.val (OrderIso.refl_apply (α := (X.face s).Idx) t)

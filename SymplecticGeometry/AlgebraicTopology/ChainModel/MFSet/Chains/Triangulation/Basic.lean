@@ -431,12 +431,6 @@ theorem intChainsToSimplicial_intChainsLof {n : ℕ} (g : Y.Generator X n)
   rw [intChainsToSimplicial, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
     LinearEquiv.coe_toLinearMap]
 
-/-- The inverse of `τ.cellIso i` keeps the strata. -/
-theorem idxIso_inv_cellIso (i : Y.ι) (s : (Y.cell i).Idx) :
-    PLCell.Iso.idxIso (inv (τ.cellIso i)) s = s := by
-  rw [PLCell.inv_idxIso, PLCell.PLTriangulation.isoToPLCell_idxIso, OrderIso.symm_refl]
-  exact OrderIso.refl_apply (α := (Y.cell i).Idx) s
-
 /-- Let `w` be an orientation of the stratum `s` of the triangulated cell `τ.cell i`, read as an
 orientation of the face at `s`. Its transport along the face identification `τ.faceIso i s`
 followed by the inverse of `τ.cellIso` is the transport along the face identification of `Y` of
