@@ -906,8 +906,8 @@ theorem intChainsLof_face_cylinderGenerator_atOne {n : ℕ} (g : Y.Generator X n
     show ((-1 : ℤ) ^ (τ.cell g.idx).dim ⊤) = (-1) ^ n by rw [hn]]
   refine congrArg (_ • ·) ?_
   refine (intChainsLof_eq_of_eq (τ.face_cylinderGenerator_atOne hτ g c hs) _).trans (congrArg _ ?_)
-  refine (orientationEquiv_eqToHom_simplicial_stdSimplexOrientation (a := ⟨_⟩) (b := ⟨n⟩)
-    (congrArg ULift.up (by have := c.prop; omega))).trans ?_
+  refine (PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation (m := n)
+    (by have := c.prop; omega)).trans ?_
   exact ((LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
     (triangulationCylinderι₁_iso τ hτ _) _ (PLCell.Iso.idxIso _).map_top) _).trans
       (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_id _ _) _)).symm
@@ -934,12 +934,11 @@ theorem finsum_intChainsLof_face_cylinderGenerator_atOne {n : ℕ} (g : Y.Genera
       (-1 : ℤ) ^ n • intChainsPushforward (triangulationCylinderι₁ τ hτ) n
         (τ.intChainsToSimplicial n (Y.intChainsLof g z)) := by
   have hn : (τ.cell g.idx).dim ⊤ = n := (PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top
-  let e : {σ : TauCeti.SetLike.Face (τ.cell g.idx).triangulation.K //
-      (τ.cell g.idx).cylinder.dim ⊤ =
-        (τ.cell g.idx).cylinder.dim (atOne σ : (τ.cell g.idx).CylinderIdx) + 1} ≃
-      AbstractSimplicialComplex.RealizationCell (τ.cell g.idx).triangulation.K n :=
-    Equiv.subtypeEquivRight fun σ =>
-      ((τ.cell g.idx).cylinder_dim_top_eq_dim_atOne_add_one_iff σ).trans (by rw [hn])
+  let e := (τ.cell g.idx).codimOneAtOneCylinderEquiv.trans
+    (Equiv.subtypeEquivRight fun σ => by rw [hn] :
+      AbstractSimplicialComplex.RealizationCell (τ.cell g.idx).triangulation.K
+          ((τ.cell g.idx).dim ⊤) ≃
+        AbstractSimplicialComplex.RealizationCell (τ.cell g.idx).triangulation.K n)
   rw [intChainsToSimplicial_intChainsLof, fundamentalSimplicialChain_eq_finsum,
     map_finsum _ (Set.toFinite _), smul_finsum' _ (Set.toFinite _), ← finsum_comp_equiv e]
   refine finsum_congr fun σ => ?_

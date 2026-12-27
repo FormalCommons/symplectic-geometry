@@ -120,6 +120,9 @@ degree pass the connecting morphism of the triple of `Y` by
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`:
   the transport along the isomorphism of standard simplices of an order isomorphism of vertices
   sends the standard generator of a stratum to the standard generator of its image.
+* `SymplecticGeometry.PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation`: the
+  transport along `eqToHom` between standard simplices of equal dimensions keeps the standard
+  generator of the top stratum.
 * `PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply_of_subcomplex_eq_simplex`: at strata whose
   subcomplexes are single vertices, the transport along `e` keeps the coefficient of the vertex.
   No map of vertices needs to realize `e`: the closed strata are points
@@ -386,6 +389,16 @@ theorem orientationEquiv_stdSimplexCongr_stdSimplexOrientation (e : ι ≃o κ)
     Finsupp.mapDomain_single, coe_coe_stdSimplexCongr_idxIso_apply]
 
 end StdSimplexCongr
+
+/-- The transport of orientation modules along the isomorphism `eqToHom` between the standard
+simplices `PLCell.simplex k` and `PLCell.simplex m`, for `k = m`, sends the standard generator of
+the top stratum to the standard generator of the top stratum. -/
+theorem orientationEquiv_eqToHom_simplex_stdSimplexOrientation {k m : ℕ} (e : k = m) :
+    orientationEquiv (eqToHom (congrArg simplex.{u} e)) (OrderIso.map_top _)
+        (stdSimplexOrientation (⊤ : (simplex.{u} k).Idx)) =
+      stdSimplexOrientation (⊤ : (simplex.{u} m).Idx) := by
+  subst e
+  rw [eqToHom_refl, orientationEquiv_id, LinearEquiv.refl_apply]
 
 /-- **Transport from a face along a map of vertices.** Let `e` be an isomorphism from the face of
 `X` at `r` to `Y`, realized by a strictly increasing map of vertices `φ`, and let `ψ` be a map of
