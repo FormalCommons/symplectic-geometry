@@ -122,11 +122,11 @@ theorem exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_weightedCoeff
   exact exists_contDiff_ae_eq_norm_le_mul_exp_abs_of_forall_integral_inner_jet_eq_zero
     ((Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ)
     ((Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ) hκ.pos.le
-    (fun δ' hδ' ↦ by
+    (fun δ' hδ' ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 <| by
       simpa only [neg_smul, sub_neg_eq_add] using
         (Φ i).det_shiftedLimitLoopAtTop_sub_smul_ne_zero (hκ.det_shiftedLimitLoopAtTop_ne_zero i)
           (δ₂ := -δ') ⟨by linarith [hδ'.2], by linarith [hδ'.1]⟩)
-    (fun δ' hδ' ↦ by
+    (fun δ' hδ' ↦ isNondegenerateDysonSeriesLeft_iff_det_one_sub_ne_zero.2 <| by
       simpa only [neg_smul, ← sub_eq_add_neg] using
         (Φ i).det_shiftedLimitLoopAtBot_add_smul_ne_zero (hκ.det_shiftedLimitLoopAtBot_ne_zero i)
           (δ₂ := -δ') ⟨by linarith [hδ'.2], by linarith [hδ'.1]⟩)
