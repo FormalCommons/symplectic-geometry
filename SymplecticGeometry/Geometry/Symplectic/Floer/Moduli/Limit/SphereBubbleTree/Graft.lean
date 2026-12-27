@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComp
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeGraft
-import TauCeti.Analysis.Normed.Field.Inversion
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 
 /-!
 # The tree of spheres of one sphere component's limit, with its trees at the bubbling points
@@ -68,9 +68,8 @@ be stable.
     `z = z'`;
   - `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.apply_ne_apply_of_w_eq_inv`: two
     trees hanging from one level, at a point `z` with `|z| < r` and at the point `1 / z'` for a
-    point `z' ≠ 0` with `|z'| < r⁻¹`, share no level, since inversion maps the
-    punctured disc of radius `r⁻¹` outside the closed disc of radius `r`
-    (`TauCeti.mapsTo_inv_ball_diff_singleton_compl_closedBall`).
+    point `z' ≠ 0` with `|z'| < r⁻¹`, share no level, since these points of the Riemann sphere
+    differ (`OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt`).
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`: so the
   levels of the trees hanging from one level of `T` at such points, in both charts, map
   injectively into those of `T`;
@@ -104,7 +103,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 /-- The points of the grafts are distinct: a point `z` with `|z| < r` of the affine chart differs
 from the coordinate `1 / z'` of a point `z' ≠ 0` with `|z'| < r⁻¹` of the chart at `∞`
-(`TauCeti.mapsTo_inv_ball_diff_singleton_compl_closedBall`), and both coordinate maps are
+(`OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt`), and both coordinate maps are
 injective. -/
 private theorem injective_sumElim_inv {s t : Finset (ℝ × ℝ)} {r : ℝ}
     (hs : ∀ z ∈ s, ‖equivRealProdCLM.symm z‖ < r) (ht : ∀ z ∈ t, ‖equivRealProdCLM.symm z‖ < r⁻¹)
@@ -113,13 +112,12 @@ private theorem injective_sumElim_inv {s t : Finset (ℝ × ℝ)} {r : ℝ}
       fun z : t ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹).Injective := by
   refine Function.Injective.sumElim Subtype.val_injective
     (fun z z' h ↦ Subtype.ext (equivRealProdCLM.symm.injective ?_)) fun z z' h ↦
-      mapsTo_inv_ball_diff_singleton_compl_closedBall r
-        ⟨mem_ball_zero_iff.2 (ht z' z'.property), ht0 z' z'.property⟩ ?_
+      OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt (hs z z.property).le
+        (ht z' z'.property) ?_
   · simpa only [ContinuousLinearEquiv.symm_apply_apply, inv_inj] using
       congrArg equivRealProdCLM.symm h
-  · have h' : equivRealProdCLM.symm z.val = (equivRealProdCLM.symm z'.val)⁻¹ := by
-      simpa only [ContinuousLinearEquiv.symm_apply_apply] using congrArg equivRealProdCLM.symm h
-    simpa only [mem_closedBall_zero_iff, ← h'] using (hs z z.property).le
+  · rw [OnePoint.invChart_symm_of_ne_zero (ht0 z' z'.property), OnePoint.coe_eq_coe, h,
+      ContinuousLinearEquiv.symm_apply_apply]
 
 variable {w₀ w₁ w₂ : ℝ × ℝ} {T : BubbleLevelTree w₀} {S : BubbleLevelTree w₁}
   {S' : BubbleLevelTree w₂} {f : S.ι → T.ι} {f' : S'.ι → T.ι} {a : T.ι}
@@ -172,11 +170,9 @@ theorem apply_ne_apply_of_w_eq_inv
     (hw' : T.w (f' S'.root) = equivRealProdCLM (equivRealProdCLM.symm z')⁻¹)
     (i : S.ι) (i' : S'.ι) : f i ≠ f' i' := by
   refine T.apply_ne_apply_of_w_ne hf hf' hroot hroot' (fun h ↦
-    mapsTo_inv_ball_diff_singleton_compl_closedBall r ⟨mem_ball_zero_iff.2 hz', hz0⟩ ?_) i i'
-  have h' : equivRealProdCLM.symm z = (equivRealProdCLM.symm z')⁻¹ := by
-    simpa only [hw, hw', ContinuousLinearEquiv.symm_apply_apply] using
-      congrArg equivRealProdCLM.symm h
-  simpa only [mem_closedBall_zero_iff, ← h'] using hz.le
+    OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt hz.le hz' ?_) i i'
+  rw [OnePoint.invChart_symm_of_ne_zero hz0, OnePoint.coe_eq_coe, ← hw, h, hw',
+    ContinuousLinearEquiv.symm_apply_apply]
 
 section Levels
 
