@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameSymplecticNormalization
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
 
 /-!
 # The symplectic normalization of a frame along a cylinder
@@ -21,7 +20,8 @@ normalization `Φ.symplecticNormalization e`: at each point, the normalization
 
 It is a symplectic frame along the whole cylinder map for `Im ⟪·, ·⟫`, continuous into the tangent
 bundle (`TauCeti.SmoothTwoForm.isSymplecticFrame_symplecticNormalizationAt`, fed with the joint
-continuity of `Φ` in the point and the vector), it has period one in `t` since `Φ` has and the
+smoothness `CylinderFrame.contMDiff_totalSpace_mk_toEquiv_apply` of `Φ` in the point and the
+vector), it has period one in `t` since `Φ` has and the
 structure depends on `s` only, and it is `Φ` itself wherever `Φ` already carries `Im ⟪·, ·⟫` to
 `ω` (`TauCeti.SmoothTwoForm.Tames.symplecticNormalizationAt_eq_self`), in particular on
 `R ≤ |s|` for every `R` large enough (`CylinderFrame.eventually_isSymplecticFrame`).
@@ -99,15 +99,9 @@ theorem isSymplecticFrame_symplecticNormalization :
     SmoothTwoForm.IsSymplecticFrame ω (imInnerSymplecticForm F) (x.cylinderMap i)
       (Φ.symplecticNormalization e) := by
   have := Module.Finite.of_basis e.toBasis
-  have hjoint := Bundle.contMDiff_totalSpace_mk_apply_of_contMDiff (IB := I) (F := E)
-    (V := TangentSpace I) (G := F) (f := x.cylinderMap i)
-    -- `Φ.contMDiff` is stated over `x.u (x.domain.cylinderPoint i z)`, which is how the exposed
-    -- `x.cylinderMap i z` unfolds.
-    (L := fun z ↦ Φ z) Φ.contMDiff
   exact SmoothTwoForm.isSymplecticFrame_symplecticNormalizationAt σ.tames e
     (q := fun z ↦ (x.flowLine i).curve z.1) (Φ := Φ.toEquiv) Φ.toEquiv_apply_I_smul
-    (hjoint.continuous.congr fun z ↦
-      congrArg (Bundle.TotalSpace.mk _) (Φ.toEquiv_apply z.1 z.2).symm)
+    Φ.contMDiff_totalSpace_mk_toEquiv_apply.continuous
 
 /-- The symplectic normalization of a frame has period one in `t`. -/
 theorem symplecticNormalization_add_one (s t : ℝ) :

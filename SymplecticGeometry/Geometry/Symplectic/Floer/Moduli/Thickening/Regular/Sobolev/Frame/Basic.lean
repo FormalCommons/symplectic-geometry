@@ -48,6 +48,8 @@ of `x` are read in a frame. This file defines these frames.
   only continuous loops to which the frame tends.
 * `CylinderFrame.finrank_real_eq`: a frame exists only when `dim_ℝ T M = 2 dim_ℂ F`; and
   `CylinderFrame.finiteDimensional`: `F` is then finite-dimensional over `ℝ`.
+* `CylinderFrame.contMDiff_totalSpace_mk_toEquiv_apply`: a frame is smooth into the tangent
+  bundle jointly in the point and the vector.
 * `CylinderFrame.continuous_toEquiv_symm_apply`: a vector field along the cylinder that is
   continuous into the tangent bundle has continuous coordinates `(Φ z)⁻¹ (V z)` in a frame,
   although the values `Φ z` themselves are only compared through a trivialization of `TM`;
@@ -248,6 +250,17 @@ theorem finrank_real_eq (Φ : x.CylinderFrame i F) :
 frame is an isomorphism onto `E`. -/
 theorem finiteDimensional (Φ : x.CylinderFrame i F) : FiniteDimensional ℝ F :=
   (Φ.toEquiv 0).symm.toLinearEquiv.finiteDimensional
+
+/-- A frame is smooth as a map into the tangent bundle jointly in the point and the vector:
+`(z, v) ↦ (x.cylinderMap i z, Φ.toEquiv z v)` is smooth. -/
+theorem contMDiff_totalSpace_mk_toEquiv_apply :
+    ContMDiff (𝓘(ℝ, ℝ × ℝ).prod 𝓘(ℝ, F)) I.tangent (⊤ : ℕ∞)
+      fun p : (ℝ × ℝ) × F ↦ (⟨x.cylinderMap i p.1, Φ.toEquiv p.1 p.2⟩ : TangentBundle I M) := by
+  have := Φ.finiteDimensional
+  simp only [toEquiv_apply]
+  rw [← toFun_eq_coe]
+  exact Bundle.contMDiff_totalSpace_mk_apply_of_contMDiff (IB := I) (F := E)
+    (V := TangentSpace I) (G := F) (f := x.cylinderMap i) (L := Φ.toFun) Φ.contMDiff'
 
 /-- **A frame reads continuous vector fields continuously.** For a vector field `V` along the
 cylinder, continuous as a map into the tangent bundle, the coordinates `(Φ z)⁻¹ (V z) ∈ F` of `V`
