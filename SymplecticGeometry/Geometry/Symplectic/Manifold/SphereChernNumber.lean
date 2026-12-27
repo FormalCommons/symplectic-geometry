@@ -56,7 +56,7 @@ variable {E : Type} {H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fini
 /-- **The Chern homomorphism on the spherical class of a map of the Riemann sphere.** For a
 nondegenerate two-form `σ`, an almost complex structure `J` tamed by `σ` and a continuous map
 `v : OnePoint ℂ → M`, the Chern homomorphism of `σ` on the spherical class of `v` is minus the
-first Chern number of the complex bundle `v^*(TM, J)` over the Riemann sphere, with its complex
+first Chern number of `v^*(TM, J)`, as a complex bundle over the Riemann sphere with its complex
 orientation.
 
 The minus sign is that of `IsNondegenerate.chernHomologyHom_hurewiczIntHom`: the Chern
