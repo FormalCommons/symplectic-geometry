@@ -7,10 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryData
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLevelPoints
-import SymplecticGeometry.Analysis.Calculus.FDeriv.ConeLowerBound
 import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.Joint
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelPointsEq
+import SymplecticGeometry.Geometry.Manifold.TangentCone.LowerBound
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.TangentBreak
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.TangentFirst
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelNormal.Chain.TangentConeLast
@@ -57,8 +57,8 @@ the chart point of `z_l` is bounded below by `c > 0` on the tangent cone of the 
 box parameters near `0` and other parameters near `w₀`, the joint record `(φ_l (R_l q))_l` then
 determines `q`. Take the level on which `‖R_l q - R_l q'‖` is largest: the slope bound, with a `δ`
 small for all the `φ_l`, puts that difference within `δ‖R_l q - R_l q'‖` of the tangent cone, so
-`HasStrictFDerivAt.exists_eq_of_infDist_le_of_apply_eq` makes it vanish when the values of `φ_l`
-agree. Then the records agree on every level, and
+`HasStrictFDerivAt.exists_eq_of_infDist_tangentConeAt_extChartAt_le` makes it vanish when the
+values of `φ_l` agree. Then the records agree on every level, and
 `BoxChainData.IsGluingTower.exists_forall_eq_of_chainLevelPoints_eq` gives `q = q'`.
 
 ## Main results
@@ -336,6 +336,119 @@ theorem exists_forall_infDist_sub_tangentConeAt_le
 
 end IsGluingTower
 
+/-- A step of `BoxChainData.IsBrokenEndChainsChart.exists_injOn_levelCoords`: the largest of
+finitely many differences `v j`, `j < n`, `vₛ` (when `ps`) and `vₑ` (when `pe`). If every bound
+`c` on all of them puts each within `δ * c` of its set, and on each level a difference within `δ`
+times its norm of its set gives a statement `P` which makes the difference vanish, then `P` holds
+on every level. -/
+private theorem forall_of_forall_infDist_le_mul {n : ℕ} {E : Type*} [NormedAddCommGroup E]
+    {v : ℕ → E} {vₛ vₑ : E} {C : ℕ → Set E} {Cₛ Cₑ : Set E} {ps pe : Prop} {Q : ℕ → Prop}
+    {Qₛ Qₑ : Prop} {δ : ℝ}
+    (hslope : ∀ c : ℝ, (∀ j < n, ‖v j‖ ≤ c) → (ps → ‖vₛ‖ ≤ c) → (pe → ‖vₑ‖ ≤ c) →
+      (∀ j < n, infDist (v j) (C j) ≤ δ * c) ∧ (ps → infDist vₛ Cₛ ≤ δ * c) ∧
+        (pe → infDist vₑ Cₑ ≤ δ * c))
+    (hQ : ∀ j < n, infDist (v j) (C j) ≤ δ * ‖v j‖ → Q j) (hQv : ∀ j < n, Q j → v j = 0)
+    (hQₛ : ps → infDist vₛ Cₛ ≤ δ * ‖vₛ‖ → Qₛ) (hQvₛ : ps → Qₛ → vₛ = 0)
+    (hQₑ : pe → infDist vₑ Cₑ ≤ δ * ‖vₑ‖ → Qₑ) (hQvₑ : pe → Qₑ → vₑ = 0) :
+    (∀ j < n, Q j) ∧ (ps → Qₛ) ∧ (pe → Qₑ) := by
+  classical
+  obtain ⟨Ab, hAb⟩ : ∃ Ab : ℝ, Ab = ((Finset.range n).sup fun j ↦ ‖v j‖₊ : NNReal) := ⟨_, rfl⟩
+  obtain ⟨c₀, hc₀⟩ : ∃ c₀ : ℝ,
+      c₀ = max Ab (max (if ps then ‖vₛ‖ else 0) (if pe then ‖vₑ‖ else 0)) := ⟨_, rfl⟩
+  have hA : ∀ j < n, ‖v j‖ ≤ Ab := fun j hj ↦ hAb ▸
+    NNReal.coe_le_coe.2 (Finset.le_sup (f := fun j ↦ ‖v j‖₊) (Finset.mem_range.2 hj))
+  have hcb : ∀ j < n, ‖v j‖ ≤ c₀ := fun j hj ↦ hc₀ ▸ (hA j hj).trans (le_max_left _ _)
+  have hcₛ : ps → ‖vₛ‖ ≤ c₀ := fun h ↦ hc₀ ▸ (ite_eq_left h).symm.le.trans
+    ((le_max_left _ _).trans (le_max_right _ _))
+  have hcₑ : pe → ‖vₑ‖ ≤ c₀ := fun h ↦ hc₀ ▸ (ite_eq_left h).symm.le.trans
+    ((le_max_right _ _).trans (le_max_right _ _))
+  obtain ⟨hsb, hss, hse⟩ := hslope c₀ hcb hcₛ hcₑ
+  -- On a level where the difference is `c₀`, the statement holds.
+  have key : ∀ {Cu : Set E} {u : E} {R : Prop}, infDist u Cu ≤ δ * c₀ →
+      (infDist u Cu ≤ δ * ‖u‖ → R) → ‖u‖ = c₀ → R := fun hd hR hu ↦ hR (hu ▸ hd)
+  have hc₀0 : c₀ = 0 := by
+    rcases max_choice Ab (max (if ps then ‖vₛ‖ else 0) (if pe then ‖vₑ‖ else 0)) with h | h <;>
+      rw [← hc₀] at h
+    · rcases (Finset.range n).eq_empty_or_nonempty with hn | hn
+      · simp [h, hAb, hn]
+      obtain ⟨j, hj, hjA⟩ := Finset.exists_mem_eq_sup _ hn fun j ↦ ‖v j‖₊
+      have hj' := Finset.mem_range.1 hj
+      have hjc : ‖v j‖ = c₀ := by rw [h, hAb, hjA, coe_nnNorm]
+      rw [← hjc, hQv j hj' (key (hsb j hj') (hQ j hj') hjc), norm_zero]
+    · rcases max_choice (if ps then ‖vₛ‖ else 0) (if pe then ‖vₑ‖ else 0) with h' | h' <;>
+        rw [h'] at h
+      · by_cases hp : ps
+        · rw [ite_eq_left hp] at h
+          rw [h, hQvₛ hp (key (hss hp) (hQₛ hp) h.symm), norm_zero]
+        · rwa [ite_eq_right hp] at h
+      · by_cases hp : pe
+        · rw [ite_eq_left hp] at h
+          rw [h, hQvₑ hp (key (hse hp) (hQₑ hp) h.symm), norm_zero]
+        · rwa [ite_eq_right hp] at h
+  -- So every difference is `0 = c₀`.
+  have hz : ∀ {u : E}, ‖u‖ ≤ c₀ → ‖u‖ = c₀ := fun hu ↦
+    le_antisymm hu (hc₀0 ▸ norm_nonneg _)
+  exact ⟨fun j hj ↦ key (hsb j hj) (hQ j hj) (hz (hcb j hj)),
+    fun hp ↦ key (hss hp) (hQₛ hp) (hz (hcₛ hp)),
+    fun hp ↦ key (hse hp) (hQₑ hp) (hz (hcₑ hp))⟩
+
+/-- A step of `BoxChainData.IsBrokenEndChainsChart.exists_injOn_levelCoords`: the points of the
+broken chain on the levels lie on the strata of these levels. At a break `j < n`, the exit point
+`w j` is read on the unstable factor of box `j` and its image at the entrance of box `j + 1` on
+the stable factor; before box `0` the chain starts in `W^u(xs)` and enters box `0` on its stable
+factor; after box `n` it leaves box `n` on its unstable factor and ends in `W^s(ye)`. -/
+private theorem mem_strata (ht : D.IsGluingTower x S₀ w ρ₀ r T Γ n a₀ S G P A μ' μ γ h T₀)
+    {y₀ : (D.B 0).stable} {s : Y} {v₀ : (D.B n).unstable} (hb : ht.IsBrokenChain y₀ s v₀)
+    {xs ye : M}
+    {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) →
+      ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).brokenEndChains G bs be a K}
+    (he : ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).IsBrokenEndChainsChart Γ P hk
+      a₀ xs ye e)
+    {ι : Type*} {lv : ι → ℝ} {i : ℕ → ι} {t : ℕ → ℝ}
+    (hi : ∀ j < n, lv (i j) = f (negGradientFlow g hf (t j) (w j)))
+    {R : ℕ → ℝ} (hrR : ∀ j < n, r j ≤ R j) (hrR' : ∀ j < n, r (j + 1) < R (j + 1))
+    (hU' : ∀ j < n, (D.B j).UnstableFactorInUnstableSet (R j))
+    (hS' : ∀ j < n, (D.B (j + 1)).StableFactorInStableSet (R (j + 1)))
+    {q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)} {iₛ : ι}
+    {yₛ : (D.B 0).stable} {tₛ r₁ : ℝ}
+    (hfirst : bs = false → lv iₛ = f (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0))) ∧
+      ((e q₀ : Chains M (n + 1)).2.2 0).1 = (D.B 0).read (yₛ, 0) ∧
+      (D.B 0).StableFactorInStableSet r₁ ∧ ‖yₛ‖ < r₁)
+    {iₑ : ι} {zₑ : (D.B n).unstable} {tₑ : ℝ}
+    (hlast : be = false → lv iₑ = f (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ))) ∧
+      ((e q₀ : Chains M (n + 1)).2.2 (Fin.last n)).2 = (D.B n).read (0, zₑ) ∧
+      (D.B n).UnstableFactorInUnstableSet (r n) ∧ ‖zₑ‖ < r n) :
+    (∀ j < n, negGradientFlow g hf (t j) (w j) ∈
+      (negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
+        (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) ∩ f ⁻¹' {lv (i j)}) ∧
+    (bs = false → negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)) ∈
+      (negGradientFlow g hf).unstableSet xs ∩ (negGradientFlow g hf).stableSet (D.c 1) ∩
+        f ⁻¹' {lv iₛ}) ∧
+    (be = false → negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)) ∈
+      (negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩ (negGradientFlow g hf).stableSet ye ∩
+        f ⁻¹' {lv iₑ}) := by
+  refine ⟨fun j hj ↦ ⟨⟨?_, ?_⟩, (hi j hj).symm⟩, fun hbs ↦ ⟨⟨?_, ?_⟩, (hfirst hbs).1.symm⟩,
+    fun hbe ↦ ⟨⟨?_, ?_⟩, (hlast hbe).1.symm⟩⟩
+  · obtain ⟨v₁, hv₁, hwj⟩ := ht.exists_norm_lt_and_eq_read hj
+    rw [hwj]
+    exact Flow.isInvariant_unstableSet _ _ (t j)
+      ((hU' j hj).read_mem (mem_closedBall_zero_iff.2 (hv₁.le.trans (hrR j hj))))
+  · obtain ⟨y₁, hy₁, hent⟩ := hb.exists_negGradientFlow_w_eq_read hj
+    rw [← sub_add_cancel (t j) (T (j + 1)), Flow.map_add, hent]
+    exact Flow.isInvariant_stableSet _ _ _
+      ((hS' j hj).read_mem (mem_closedBall_zero_iff.2 (hy₁.trans (hrR' j hj).le)))
+  · have hfol := BoxChainData.followsFlow_of_mem_pieceChains _
+      (ht.mem_paramChains_of_isBrokenEndChainsChart he q₀)
+    exact Flow.isInvariant_unstableSet _ xs (-tₛ) ((hfirst hbs).2.1 ▸
+      (hfol.entrance_zero_mem_iff (Flow.isInvariant_unstableSet _ _)).2
+        ((he.ends _ (e q₀).property).1 hbs))
+  · exact Flow.isInvariant_stableSet _ _ (-tₛ) ((hfirst hbs).2.2.1.read_mem
+      (mem_closedBall_zero_iff.2 (hfirst hbs).2.2.2.le))
+  · exact Flow.isInvariant_unstableSet _ _ tₑ ((hlast hbe).2.2.1.read_mem
+      (mem_closedBall_zero_iff.2 (hlast hbe).2.2.2.le))
+  · exact Flow.isInvariant_stableSet _ _ tₑ
+      ((hlast hbe).2.1 ▸ ((he.ends _ (e q₀).property).2 hbe))
+
 /-- **The level coordinates are injective at fixed box parameters.** Let `ht`, `D`, the continuous
 chart `e` of the chains of the ends, the point `q₀ = (0, w₀)` of its cube, the levels and their
 data be as in `BoxChainData.IsGluingTower.exists_forall_infDist_sub_tangentConeAt_le`, and as in
@@ -440,8 +553,9 @@ theorem IsBrokenEndChainsChart.exists_injOn_levelCoords
       c * ‖u‖ ≤ ‖φ' j u‖)
     {Fₛ : Type*} [NormedAddCommGroup Fₛ] [NormedSpace ℝ Fₛ] {φₛ : E → Fₛ} {φₛ' : E →L[ℝ] Fₛ}
     (hφₛ : bs = false →
-      HasStrictFDerivAt φₛ φₛ' (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))
-        (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))) ∧
+      HasStrictFDerivAt φₛ φₛ'
+        (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))
+          (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))) ∧
       ∀ u ∈ tangentConeAt ℝ
         ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))).symm ⁻¹'
           ((negGradientFlow g hf).unstableSet xs ∩
@@ -451,8 +565,9 @@ theorem IsBrokenEndChainsChart.exists_injOn_levelCoords
         c * ‖u‖ ≤ ‖φₛ' u‖)
     {Fₑ : Type*} [NormedAddCommGroup Fₑ] [NormedSpace ℝ Fₑ] {φₑ : E → Fₑ} {φₑ' : E →L[ℝ] Fₑ}
     (hφₑ : be = false →
-      HasStrictFDerivAt φₑ φₑ' (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))
-        (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))) ∧
+      HasStrictFDerivAt φₑ φₑ'
+        (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))
+          (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))) ∧
       ∀ u ∈ tangentConeAt ℝ
         ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))).symm ⁻¹'
           ((negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩
@@ -491,216 +606,67 @@ theorem IsBrokenEndChainsChart.exists_injOn_levelCoords
         q = q' := by
   have hcrit : ∀ j ≤ n, D.c (j + 1) ∈ criticalPoints 𝓘(ℝ, E) f :=
     fun j hj ↦ (hc j hj).mem_criticalPoints
-  set L := fun (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) ↦
-    D.chainLevelPoints (e q : Chains M (n + 1)) lv (f (cond be (D.c (n + 1)) ye))
-      (f (cond bs (D.c 1) xs)) with hL
-  -- The tangent cone of a set at the chart image of one of its points contains `0`.
-  have hne : ∀ {z : M} {s : Set M}, z ∈ s →
-      (tangentConeAt ℝ ((extChartAt 𝓘(ℝ, E) z).symm ⁻¹' s) (extChartAt 𝓘(ℝ, E) z z)).Nonempty :=
-    fun hz ↦ ⟨0, zero_mem_tangentConeAt (subset_closure (by
-      rw [mem_preimage, extChartAt_to_inv]; exact hz))⟩
-  -- On each level, the derivative bound gives `δ > 0` and a neighbourhood `U` of the chart point
-  -- of `e q₀` on which `φ` separates points whose difference is `δ`-close to the tangent cone.
-  have hB : ∀ j < n, ∃ δ > 0, ∃ U ∈ 𝓝 (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))
-      (negGradientFlow g hf (t j) (w j))), ∀ x ∈ U, ∀ y ∈ U,
-      infDist (x - y) (tangentConeAt ℝ
-        ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))).symm ⁻¹'
-          ((negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
-            (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) ∩ f ⁻¹' {lv (i j)}))
-        (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))
-          (negGradientFlow g hf (t j) (w j)))) ≤ δ * ‖x - y‖ → φ j x = φ j y → x = y := by
-    intro j hj
-    -- The point of `e q₀` on the level lies on the stratum: `w j` is read on the unstable
-    -- factor of box `j`, and its image at the entrance of box `j + 1` on the stable factor.
-    obtain ⟨v₁, hv₁, hwj⟩ := ht.exists_norm_lt_and_eq_read hj
-    obtain ⟨y₁, hy₁, hent⟩ := hb.exists_negGradientFlow_w_eq_read hj
-    have hzu : negGradientFlow g hf (t j) (w j) ∈
-        (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
-      rw [hwj]
-      exact Flow.isInvariant_unstableSet _ _ (t j)
-        ((hU' j hj).read_mem (mem_closedBall_zero_iff.2 (hv₁.le.trans (hrR j hj))))
-    have hzs : negGradientFlow g hf (t j) (w j) ∈
-        (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) := by
-      rw [← sub_add_cancel (t j) (T (j + 1)), Flow.map_add, hent]
-      exact Flow.isInvariant_stableSet _ _ _
-        ((hS' j hj).read_mem (mem_closedBall_zero_iff.2 (hy₁.trans (hrR' j hj).le)))
-    exact (hφ j hj).exists_eq_of_infDist_le_of_apply_eq
-      (hne ⟨⟨hzu, hzs⟩, (hi j hj).symm⟩) (hφc j hj) hc₀
-  choose! δb hδb Ub hUb hBU using hB
-  -- The same before box `0` and after box `n`, when these levels exist.
-  obtain ⟨δₛ, hδₛ, Uₛ, hUₛ, hₛ⟩ : ∃ δ > 0, ∃ U ∈ 𝓝 (extChartAt 𝓘(ℝ, E)
-      (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))
-      (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))), bs = false → ∀ x ∈ U, ∀ y ∈ U,
-      infDist (x - y) (tangentConeAt ℝ
-        ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))).symm ⁻¹'
-          ((negGradientFlow g hf).unstableSet xs ∩
-            (negGradientFlow g hf).stableSet (D.c 1) ∩ f ⁻¹' {lv iₛ}))
-        (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))
-          (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0))))) ≤ δ * ‖x - y‖ →
-      φₛ x = φₛ y → x = y := by
-    by_cases hbs : bs = false
-    · -- The chain `e q₀` starts in `W^u(xs)` and enters box `0` on its stable factor.
-      have hfol := BoxChainData.followsFlow_of_mem_pieceChains _
-        (ht.mem_paramChains_of_isBrokenEndChainsChart he q₀)
-      have hza : negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)) ∈
-          (negGradientFlow g hf).unstableSet xs :=
-        Flow.isInvariant_unstableSet _ xs (-tₛ) ((hfirst hbs).2.2.2.2.2.1 ▸
-          (hfol.entrance_zero_mem_iff (Flow.isInvariant_unstableSet _ _)).2
-            ((he.ends _ (e q₀).property).1 hbs))
-      have hzs : negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)) ∈
-          (negGradientFlow g hf).stableSet (D.c 1) :=
-        Flow.isInvariant_stableSet _ _ (-tₛ) ((hfirst' hbs).2.2.2.2.1.read_mem
-          (mem_closedBall_zero_iff.2 (hfirst' hbs).2.2.2.2.2.le))
-      obtain ⟨δ, hδ, U, hU, hUδ⟩ := (hφₛ hbs).1.exists_eq_of_infDist_le_of_apply_eq
-        (hne (show _ ∈ (negGradientFlow g hf).unstableSet xs ∩
-          (negGradientFlow g hf).stableSet (D.c 1) ∩ f ⁻¹' {lv iₛ} from
-            ⟨⟨hza, hzs⟩, (hfirst hbs).2.2.2.2.1.symm⟩)) (hφₛ hbs).2 hc₀
-      exact ⟨δ, hδ, U, hU, fun _ ↦ hUδ⟩
-    · exact ⟨1, one_pos, univ, univ_mem, fun h ↦ absurd h hbs⟩
-  obtain ⟨δₑ, hδₑ, Uₑ, hUₑ, hₑ⟩ : ∃ δ > 0, ∃ U ∈ 𝓝 (extChartAt 𝓘(ℝ, E)
-      (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))
-      (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))), be = false → ∀ x ∈ U, ∀ y ∈ U,
-      infDist (x - y) (tangentConeAt ℝ
-        ((extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))).symm ⁻¹'
-          ((negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩
-            (negGradientFlow g hf).stableSet ye ∩ f ⁻¹' {lv iₑ}))
-        (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))
-          (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ))))) ≤ δ * ‖x - y‖ →
-      φₑ x = φₑ y → x = y := by
-    by_cases hbe : be = false
-    · -- The exit of box `n` lies on its unstable factor, and the chains end at `ye`.
-      have hzu : negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)) ∈
-          (negGradientFlow g hf).unstableSet (D.c (n + 1)) :=
-        Flow.isInvariant_unstableSet _ _ tₑ ((hlast' hbe).2.2.2.1.read_mem
-          (mem_closedBall_zero_iff.2 (hlast' hbe).2.2.2.2.le))
-      have hzs : negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)) ∈
-          (negGradientFlow g hf).stableSet ye :=
-        Flow.isInvariant_stableSet _ _ tₑ
-          ((hlast hbe).2.2.2.2.2.1 ▸ ((he.ends _ (e q₀).property).2 hbe))
-      obtain ⟨δ, hδ, U, hU, hUδ⟩ := (hφₑ hbe).1.exists_eq_of_infDist_le_of_apply_eq
-        (hne (show _ ∈ (negGradientFlow g hf).unstableSet (D.c (n + 1)) ∩
-          (negGradientFlow g hf).stableSet ye ∩ f ⁻¹' {lv iₑ} from
-            ⟨⟨hzu, hzs⟩, (hlast hbe).2.2.2.2.1.symm⟩)) (hφₑ hbe).2 hc₀
-      exact ⟨δ, hδ, U, hU, fun _ ↦ hUδ⟩
-    · exact ⟨1, one_pos, univ, univ_mem, fun h ↦ absurd h hbe⟩
+  obtain ⟨hmb, hms', hme⟩ := mem_strata ht hb he hi hrR hrR' hU' hS'
+    (fun hbs ↦ ⟨(hfirst hbs).2.2.2.2.1, (hfirst hbs).2.2.2.2.2.1, (hfirst' hbs).2.2.2.2.1,
+      (hfirst' hbs).2.2.2.2.2⟩)
+    (fun hbe ↦ ⟨(hlast hbe).2.2.2.2.1, (hlast hbe).2.2.2.2.2.1, (hlast' hbe).2.2.2.1,
+      (hlast' hbe).2.2.2.2⟩)
+  -- On each level, `δ > 0` and a neighbourhood of `q₀` on which `φ` separates the points on the
+  -- level whose chart images differ by `δ`-close to the tangent cone of the stratum.
+  choose! δb hδb Vb hVb hsepb using fun j (hj : j < n) ↦
+    (hφ j hj).exists_eq_of_infDist_tangentConeAt_extChartAt_le (ht.tendsto_chainLevelPoints_of_exit
+      hΦ hcrit he hec (hlv j hj) (hi j hj) (hq₀ j hj)) (hmb j hj) (hφc j hj) hc₀
+  -- At an end level that does not exist, any `δ` and neighbourhood do.
+  have hopt : ∀ {p : Prop} {Q : ℝ → Set _ → Prop}, (p → ∃ δ > 0, ∃ V ∈ 𝓝 q₀, Q δ V) →
+      ∃ δ > 0, ∃ V ∈ 𝓝 q₀, p → Q δ V := fun {p} _ h ↦ by
+    by_cases hp : p
+    · obtain ⟨δ, hδ, V, hV, hQ⟩ := h hp; exact ⟨δ, hδ, V, hV, fun _ ↦ hQ⟩
+    · exact ⟨1, one_pos, univ, univ_mem, fun h ↦ absurd h hp⟩
+  obtain ⟨δₛ, hδₛ, Vₛ, hVₛ, hsepₛ⟩ := hopt fun hbs ↦
+    (hφₛ hbs).1.exists_eq_of_infDist_tangentConeAt_extChartAt_le
+      (ht.tendsto_chainLevelPoints_of_entrance hΦ hcrit he hec (hfirst hbs).1
+        (hfirst hbs).2.2.2.2.1 (hfirst hbs).2.2.2.2.2.1) (hms' hbs) (hφₛ hbs).2 hc₀
+  obtain ⟨δₑ, hδₑ, Vₑ, hVₑ, hsepₑ⟩ := hopt fun hbe ↦
+    (hφₑ hbe).1.exists_eq_of_infDist_tangentConeAt_extChartAt_le
+      (ht.tendsto_chainLevelPoints_of_exit hΦ hcrit he hec (hlast hbe).1
+        (hlast hbe).2.2.2.2.1 (hlast hbe).2.2.2.2.2.1) (hme hbe) (hφₑ hbe).2 hc₀
   -- One `δ` for all levels.
-  obtain ⟨δ, hδb', hδ⟩ : ∃ δ, (∀ j < n, δ ≤ δb j) ∧ 0 < δ :=
-    (((eventually_all_finite (finite_lt_nat n)).2 fun j hj ↦
-      eventually_of_mem (Ioo_mem_nhdsGT (hδb j hj)) fun _ h ↦ h.2.le).and
+  obtain ⟨δ, hδb', hδ⟩ : ∃ δ, ((∀ j < n, δ ≤ δb j) ∧ δ ≤ min δₛ δₑ) ∧ 0 < δ :=
+    ((((eventually_all_finite (finite_lt_nat n)).2 fun j hj ↦ eventually_of_mem
+      (Ioo_mem_nhdsGT (hδb j hj)) fun _ h ↦ h.2.le).and (eventually_of_mem
+        (Ioo_mem_nhdsGT (lt_min hδₛ hδₑ)) fun _ h ↦ h.2.le)).and
       (self_mem_nhdsWithin : ∀ᶠ δ in 𝓝[>] (0 : ℝ), 0 < δ)).exists
-  set δ' := min δ (min δₛ δₑ)
-  have hδ' : 0 < δ' := lt_min hδ (lt_min hδₛ hδₑ)
-  -- Near `q₀`, the points on the levels lie in the chart sources and their chart images in the
-  -- neighbourhoods `U`.
-  have hnear : ∀ᶠ q in 𝓝 q₀,
-      (∀ j < n, L q (i j) ∈ (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j))).source ∧
-        extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j)) (L q (i j)) ∈ Ub j) ∧
-      (bs = false →
-        L q iₛ ∈ (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0)))).source ∧
-        extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0))) (L q iₛ) ∈ Uₛ) ∧
-      (be = false →
-        L q iₑ ∈ (extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ)))).source ∧
-        extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ))) (L q iₑ) ∈ Uₑ) := by
-    have hpt : ∀ {z : M} {U : Set E} {l}, Tendsto (fun q ↦ L q l) (𝓝 q₀) (𝓝 z) →
-        U ∈ 𝓝 (extChartAt 𝓘(ℝ, E) z z) → ∀ᶠ q in 𝓝 q₀,
-          L q l ∈ (extChartAt 𝓘(ℝ, E) z).source ∧ extChartAt 𝓘(ℝ, E) z (L q l) ∈ U :=
-      fun {z} _ _ hR hU ↦ (hR.eventually_mem (extChartAt_source_mem_nhds z)).and
-        (((continuousAt_extChartAt z).tendsto.comp hR).eventually_mem hU)
-    have hend : ∀ {p : Prop} {Q : _ → Prop}, (p → ∀ᶠ q in 𝓝 q₀, Q q) →
-        ∀ᶠ q in 𝓝 q₀, p → Q q := fun {p} _ h ↦ by
-      by_cases hp : p
-      · exact (h hp).mono fun _ hq _ ↦ hq
-      · exact Eventually.of_forall fun _ h ↦ absurd h hp
-    refine ((eventually_all_finite (finite_lt_nat n)).2 fun j hj ↦ ?_).and
-      ((hend fun hbs ↦ ?_).and (hend fun hbe ↦ ?_))
-    · exact hpt (ht.tendsto_chainLevelPoints_of_exit hΦ hcrit he hec (hlv j hj) (hi j hj)
-        (hq₀ j hj)) (hUb j hj)
-    · exact hpt (ht.tendsto_chainLevelPoints_of_entrance hΦ hcrit he hec (hfirst hbs).1
-        (hfirst hbs).2.2.2.2.1 (hfirst hbs).2.2.2.2.2.1) hUₛ
-    · exact hpt (ht.tendsto_chainLevelPoints_of_exit hΦ hcrit he hec (hlast hbe).1
-        (hlast hbe).2.2.2.2.1 (hlast hbe).2.2.2.2.2.1) hUₑ
-  obtain ⟨a₂, ha₂, N₂, hN₂, hqN₂⟩ := hnear.exists_forall_le_of_nhds_subtype
-    (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
-  -- The slope bound with `δ'`, and the recovery of the point of the cube from its level points.
+  have hV : ∀ᶠ q in 𝓝 q₀, (∀ j < n, q ∈ Vb j) ∧ q ∈ Vₛ ∩ Vₑ :=
+    ((eventually_all_finite (finite_lt_nat n)).2 hVb).and (inter_mem hVₛ hVₑ)
+  obtain ⟨a₂, ha₂, N₂, hN₂, hqN₂⟩ :=
+    hV.exists_forall_le_of_nhds_subtype (fun _ hq l ↦ (hq.1 l (mem_univ l)).1) hq₀τ
+  -- The slope bound with `δ`, and the recovery of the point of the cube from its level points.
   obtain ⟨a₃, ha₃, N₃, hN₃, hslope⟩ := ht.exists_forall_infDist_sub_tangentConeAt_le hg hΓ hS₀ hΦ
     hc hb he hec hlv hℓH hℓ0 hℓ hv hPk hi hq₀τ hq₀ hfirst hlast hest hms hcc' hrR hrR' hread hU
-    hU' hS hS' hfirst' hlast' hδ'
+    hU' hS hS' hfirst' hlast' hδ
   obtain ⟨a₄, ha₄, N₄, hN₄, hrec⟩ := ht.exists_forall_eq_of_chainLevelPoints_eq hΓ hΦ hcrit hS₀'
     hK he hec hinj hlv hℓH hℓ0 hℓ hv hPk hi hq₀τ hq₀
     (fun hbs ↦ ⟨(hfirst hbs).1, (hfirst hbs).2.2⟩) (fun hbe ↦ ⟨(hlast hbe).1, (hlast hbe).2.2⟩)
   refine ⟨min a₂ (min a₃ a₄), lt_min ha₂ (lt_min ha₃ ha₄), N₂ ∩ (N₃ ∩ N₄),
     inter_mem hN₂ (inter_mem hN₃ hN₄), fun q q' hqq' hqτ hqN hq'N hφb hφs hφe ↦ ?_⟩
-  have hτ₂ : ∀ l, (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 l ≤ a₂ :=
-    fun l ↦ (hqτ l).trans (min_le_left _ _)
-  have hτ₃ : ∀ l, (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 l ≤ a₃ :=
-    fun l ↦ (hqτ l).trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hτ₄ : ∀ l, (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 l ≤ a₄ :=
-    fun l ↦ (hqτ l).trans ((min_le_right _ _).trans (min_le_right _ _))
-  have hq := hqN₂ q hτ₂ hqN.1
-  have hq' := hqN₂ q' (hqq' ▸ hτ₂) hq'N.1
-  -- The largest difference `c₀` of the chart images over all levels.
-  set vb := fun j ↦ extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j)) (L q (i j)) -
-    extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (t j) (w j)) (L q' (i j)) with hvb
-  set vₛ := extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0))) (L q iₛ) -
-    extChartAt 𝓘(ℝ, E) (negGradientFlow g hf (-tₛ) ((D.B 0).read (yₛ, 0))) (L q' iₛ) with hvₛ
-  set vₑ := extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ))) (L q iₑ) -
-    extChartAt 𝓘(ℝ, E) (negGradientFlow g hf tₑ ((D.B n).read (0, zₑ))) (L q' iₑ) with hvₑ
-  obtain ⟨Ab, hAb⟩ : ∃ Ab : ℝ, Ab = ((Finset.range n).sup fun j ↦ ‖vb j‖₊ : NNReal) := ⟨_, rfl⟩
-  obtain ⟨c₀, hc₀def⟩ : ∃ c₀ : ℝ, c₀ = max Ab (max (cond bs 0 ‖vₛ‖) (cond be 0 ‖vₑ‖)) :=
-    ⟨_, rfl⟩
-  have hA : ∀ j < n, ‖vb j‖ ≤ Ab := fun j hj ↦ hAb ▸
-    NNReal.coe_le_coe.2 (Finset.le_sup (f := fun j ↦ ‖vb j‖₊) (Finset.mem_range.2 hj))
-  have hcb : ∀ j < n, ‖vb j‖ ≤ c₀ := fun j hj ↦ hc₀def ▸ (hA j hj).trans (le_max_left _ _)
-  have hcₛ : bs = false → ‖vₛ‖ ≤ c₀ := fun hbs ↦ by
-    rw [hc₀def, hbs, Bool.cond_false]
-    exact (le_max_left _ _).trans (le_max_right _ _)
-  have hcₑ : be = false → ‖vₑ‖ ≤ c₀ := fun hbe ↦ by
-    rw [hc₀def, hbe, Bool.cond_false]
-    exact (le_max_right _ _).trans (le_max_right _ _)
-  obtain ⟨hsb, hss, hse⟩ := hslope q q' hqq' hτ₃ hqN.2.1 hq'N.2.1 c₀ hcb hcₛ hcₑ
-  -- On a level where the difference is `c₀`, the bound on the tangent cone and the equal values
-  -- of `φ` make it `0`.
-  have hc₀0 : 0 ≤ c₀ := hc₀def ▸ (le_max_left _ _).trans' (hAb ▸ NNReal.coe_nonneg _)
-  have hδc : ∀ {d δ₁ : ℝ}, d = c₀ → δ' ≤ δ₁ → δ' * c₀ ≤ δ₁ * d := fun hd hδ₁ ↦ by
-    rw [hd]; exact mul_le_mul_of_nonneg_right hδ₁ hc₀0
-  have hzero : c₀ = 0 := by
-    rcases max_choice Ab (max (cond bs 0 ‖vₛ‖) (cond be 0 ‖vₑ‖)) with h | h <;>
-      rw [← hc₀def] at h <;> rw [h]
-    · rcases (Finset.range n).eq_empty_or_nonempty with hn | hn
-      · simp [hAb, hn]
-      obtain ⟨j, hj, hjA⟩ := Finset.exists_mem_eq_sup _ hn fun j ↦ ‖vb j‖₊
-      have hj' := Finset.mem_range.1 hj
-      have hjc : ‖vb j‖ = c₀ := by rw [h, hAb, hjA, coe_nnNorm]
-      have := hBU j hj' _ (hq.1 j hj').2 _ (hq'.1 j hj').2
-        ((hsb j hj').trans (hδc hjc ((min_le_left _ _).trans (hδb' j hj')))) (hφb j hj')
-      rw [hAb, hjA, coe_nnNorm, hvb]
-      simp only [this, sub_self, norm_zero]
-    · rcases max_choice (cond bs 0 ‖vₛ‖) (cond be 0 ‖vₑ‖) with h' | h' <;> rw [h'] at h ⊢
-      · cases hbs : bs
-        · rw [hbs, Bool.cond_false] at h
-          have := hₛ hbs _ (hq.2.1 hbs).2 _ (hq'.2.1 hbs).2
-            ((hss hbs).trans (hδc h.symm ((min_le_right _ _).trans (min_le_left _ _))))
-            (hφs hbs)
-          rw [Bool.cond_false, hvₛ, this, sub_self, norm_zero]
-        · rfl
-      · cases hbe : be
-        · rw [hbe, Bool.cond_false] at h
-          have := hₑ hbe _ (hq.2.2 hbe).2 _ (hq'.2.2 hbe).2
-            ((hse hbe).trans (hδc h.symm ((min_le_right _ _).trans (min_le_right _ _))))
-            (hφe hbe)
-          rw [Bool.cond_false, hvₑ, this, sub_self, norm_zero]
-        · rfl
-  -- So the points on all levels agree, and they give the same point of the cube.
-  have heq : ∀ {z p p' : M}, p ∈ (extChartAt 𝓘(ℝ, E) z).source →
-      p' ∈ (extChartAt 𝓘(ℝ, E) z).source →
-      ‖extChartAt 𝓘(ℝ, E) z p - extChartAt 𝓘(ℝ, E) z p'‖ ≤ c₀ → p = p' :=
-    fun {z _ _} hp hp' hpc ↦ by
-      rw [hzero, norm_le_zero_iff, sub_eq_zero] at hpc
-      rw [← (extChartAt 𝓘(ℝ, E) z).left_inv hp, hpc, (extChartAt 𝓘(ℝ, E) z).left_inv hp']
-  exact hrec q q' hqq' hτ₄ hqN.2.2 hq'N.2.2
-    (fun j hj ↦ heq (hq.1 j hj).1 (hq'.1 j hj).1 (hcb j hj))
-    (fun hbs ↦ heq (hq.2.1 hbs).1 (hq'.2.1 hbs).1 (hcₛ hbs))
-    (fun hbe ↦ heq (hq.2.2 hbe).1 (hq'.2.2 hbe).1 (hcₑ hbe))
+  have hτ := fun l ↦ And.imp_right le_min_iff.1 (le_min_iff.1 (hqτ l))
+  have hq := hqN₂ q (fun l ↦ (hτ l).1) hqN.1
+  have hq' := hqN₂ q' (hqq' ▸ fun l ↦ (hτ l).1) hq'N.1
+  -- On the level where the difference is largest, it vanishes; so the points agree on all levels.
+  have hmono : ∀ {δ₁ : ℝ} {u : E}, δ ≤ δ₁ → δ * ‖u‖ ≤ δ₁ * ‖u‖ :=
+    fun h ↦ mul_le_mul_of_nonneg_right h (norm_nonneg _)
+  obtain ⟨hlb, hls, hle⟩ := forall_of_forall_infDist_le_mul
+    (hslope q q' hqq' (fun l ↦ (hτ l).2.1) hqN.2.1 hq'N.2.1)
+    (fun j hj hd ↦ hsepb j hj q (hq.1 j hj) q' (hq'.1 j hj) (hd.trans (hmono (hδb'.1 j hj)))
+      (hφb j hj))
+    (fun _ _ hL ↦ by simp only [hL, sub_self])
+    (fun hbs hd ↦ hsepₛ hbs q hq.2.1 q' hq'.2.1
+      (hd.trans (hmono (hδb'.2.trans (min_le_left _ _)))) (hφs hbs))
+    (fun _ hL ↦ by simp only [hL, sub_self])
+    (fun hbe hd ↦ hsepₑ hbe q hq.2.2 q' hq'.2.2
+      (hd.trans (hmono (hδb'.2.trans (min_le_right _ _)))) (hφe hbe))
+    (fun _ hL ↦ by simp only [hL, sub_self])
+  exact hrec q q' hqq' (fun l ↦ (hτ l).2.2) hqN.2.2 hq'N.2.2 hlb hls hle
 
 end BoxChainData
 
