@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.MetricSpace.Defs
 public import TauCeti.Topology.Homotopy.LocallyEquiconnected.Basic
 import Mathlib.Topology.Algebra.Algebra
+import Mathlib.Topology.MetricSpace.Pseudo.Constructions
 import SymplecticGeometry.Topology.UniformSpace.Compact
 
 /-!
@@ -53,6 +54,9 @@ that set, and its continuity follows by induction on the family, adding one set 
 * `TauCeti.LocallyEquiconnectedSpace.exists_pos_homotopicRel_of_dist_lt`: close maps are
   homotopic, with an `ε` in
   place of `W`, on a compact locally equiconnected space.
+* `TauCeti.IsEquiconnecting.exists_pos_forall_dist_lt_imp_mem_and_dist_apply_lt`: on a compact
+  space, the connecting paths between points that are `δ`-close in such a metric stay `ε`-close
+  to their endpoint.
 
 ## References
 
@@ -384,6 +388,37 @@ theorem exists_pos_homotopicRel_of_dist_lt [CompactSpace X] [MetricSpace F] {e :
   exact ⟨ε, hε, fun f g hfg ↦ h.homotopicRel fun y ↦ hεW _ _ (hfg y)⟩
 
 end LocallyEquiconnectedSpace
+
+namespace IsEquiconnecting
+
+variable {W : Set (X × X)} {l : X × X → I → X}
+
+/-- **Connecting paths between close points stay close to their endpoint.** Let `l` be an
+equiconnecting map of a compact space `X` on `W`, and `e : X → F` a continuous injective map into
+a metric space. For every `ε > 0` there is `δ > 0` such that, whenever
+`dist (e a) (e b) < δ`, the pair `(a, b)` lies in `W` and
+`dist (e (l (a, b) t)) (e b) < ε` for every time `t`. -/
+theorem exists_pos_forall_dist_lt_imp_mem_and_dist_apply_lt [CompactSpace X] [MetricSpace F]
+    (h : IsEquiconnecting W l) {e : X → F} (he : Continuous e) (he' : Injective e) {ε : ℝ}
+    (hε : 0 < ε) :
+    ∃ δ > 0, ∀ a b, dist (e a) (e b) < δ → (a, b) ∈ W ∧ ∀ t, dist (e (l (a, b) t)) (e b) < ε := by
+  have hc : ContinuousOn (fun q : (X × X) × I ↦ dist (e (uncurry l q)) (e q.1.2)) (W ×ˢ univ) :=
+    continuous_dist.comp_continuousOn ((he.comp_continuousOn h.continuousOn).prodMk (by fun_prop))
+  have hO := hc.isOpen_inter_preimage (h.isOpen.prod isOpen_univ) (isOpen_Iio (a := ε))
+  set U := W ∩ {p : X × X | ∀ t, dist (e (l p t)) (e p.2) < ε}
+  have hU : IsOpen U := by
+    convert h.isOpen.inter (isOpen_forall_prodMk_mem continuous_id hO) using 1
+    ext p
+    simp +contextual [U, iff_def]
+  have hdiag : diagonal X ⊆ U := by
+    rintro ⟨x, y⟩ (hxy : x = y)
+    subst hxy
+    exact ⟨h.mk_self_mem x, fun t ↦ by simpa [h.apply_self] using hε⟩
+  obtain ⟨δ, hδ, hδU⟩ :=
+    exists_pos_forall_dist_lt_imp_mem_of_mem_nhdsSet (hU.mem_nhdsSet.2 hdiag) he he'
+  exact ⟨δ, hδ, fun a b hab ↦ hδU a b hab⟩
+
+end IsEquiconnecting
 
 end TauCeti
 
