@@ -209,9 +209,8 @@ theorem surjective_sobolevL_of_isRegularAt {δ : ℝ} (hκ : IsAdmissibleWeight 
     refine ⟨_, Prod.ext (funext fun i ↦ Lp.ext ((h₁ i).trans ?_))
       (funext fun a ↦ Subtype.ext ((h₂ a).trans (hy₂ a).symm))⟩
     refine (EventuallyEq.of_eq (funext fun z ↦ ?_)).trans (hg i).symm
-    rw [hv₁, (Φ i).inverse_apply, ← CylinderFrame.toEquiv_apply,
-      ContinuousLinearEquiv.symm_apply_apply, smul_smul, ← Real.exp_add, add_neg_cancel,
-      Real.exp_zero, one_smul]
+    rw [hv₁, ((Φ i).isInvertible z).inverse_apply_self, Real.exp_neg,
+      smul_inv_smul₀ (Real.exp_ne_zero _)]
   rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hclosed
   exact range_eq_univ.1 (hclosed.dense_iff.1 (hdense.mono hsub))
 
@@ -246,7 +245,7 @@ private theorem cylinderLinearization_eq_of_sobolevL_fst_ae_eq {δ : ℝ}
   have hD := CylinderSobolev.eq_zero_of_ae_eq_zero
     (ξ := fun z ↦ ((Φ i).toEquiv z).symm (x.cylinderLinearization w v i z) -
       ((Φ i).toEquiv z).symm (η z))
-    (((Φ i).continuous_toEquiv_symm_cylinderLinearization v w).sub
+    (((Φ i).continuous_toEquiv_symm_cylinderLinearization w v).sub
       ((Φ i).continuous_toEquiv_symm_apply hηs.continuous))
     (fun s t ↦ by
       rw [(Φ i).toEquiv_symm_cylinderLinearization_add_one, (Φ i).toEquiv_add_one, hηper (s, t)])
@@ -385,10 +384,7 @@ theorem isRegularAt_of_surjective_sobolevL {δ : ℝ} (hκ : IsAdmissibleWeight 
   refine ⟨v, fun i z ↦ ?_, fun a y ↦ ?_⟩
   · exact cylinderLinearization_eq_of_sobolevL_fst_ae_eq w hf 𝒜 hκ hp u v hQ i
       (funext fun z ↦ by
-        rw [Variation.cylinderVariation_def, hvV, hVcyl, CylinderFrame.weightedEvalL_apply,
-          (Φ i).inverse_apply, ← CylinderFrame.toEquiv_apply,
-          ContinuousLinearEquiv.symm_apply_apply, smul_smul, ← Real.exp_add, add_neg_cancel,
-          Real.exp_zero, one_smul])
+        rw [Variation.cylinderVariation_def, hvV, hVcyl, (Φ i).exp_smul_inverse_weightedEvalL])
       (hηs i) (hηper i) (hu₁ i) z
   · exact sphereLinearization_eq_of_sobolevL_snd_eq w hf 𝒜 u v hQ a
       (fun y ↦ by rw [← hVsph, ← hvV, Variation.mapVariation_apply, StableMap.variation_apply])
