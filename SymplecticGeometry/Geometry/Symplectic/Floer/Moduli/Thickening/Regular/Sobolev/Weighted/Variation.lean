@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Variation
 
@@ -19,11 +19,11 @@ and `v` a variation of `x`. On the cylinder `i`, the cylinder component
 i z)`, together with the variation of `v` at the extra marks, to the weighted reading
 `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization.
 
-`ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL` (in `Weighted.lean`)
-proves this for the class `Variation.weightedCylinderVariation`, which exists only when the
-cylinder linearization of `v` vanishes near the ends. The statements here take `ζ` as given
-instead, so that they apply where that vanishing is what one wants to prove, as when `v` is built
-from a preimage under `sobolevL`.
+`ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL` (in
+`Weighted/Cylinder.lean`) proves this for the class `Variation.weightedCylinderVariation`, which
+exists only when the cylinder linearization of `v` vanishes near the ends. The statements here
+take `ζ` as given instead, so that they apply where that vanishing is what one wants to prove, as
+when `v` is built from a preimage under `sobolevL`.
 
 ## Main results
 
@@ -33,7 +33,7 @@ from a preimage under `sobolevL`.
 * `ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_continuousValue`
   gives the identity for any `ζ` whose continuous representative is the weighted reading of `v`, for
   `2 < p < ∞`. Since that reading is smooth, `ζ` is then almost everywhere its jet, by
-  `TauCeti.CylinderSobolev.ae_eq_jet_of_fst_ae_eq`.
+  `TauCeti.CylinderSobolev.ae_eq_jet_continuousValue_of_contDiffOn`.
 
 ## Proof
 
@@ -135,11 +135,11 @@ theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_continuousV
           ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0)) =ᵐ[stripMeasure]
       fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderLinearization w v i z) := by
   refine v.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_ae_eq_jet w h i ζ ?_
-  refine CylinderSobolev.ae_eq_jet_of_fst_ae_eq ζ.property
-    (((Φ i).contDiff_exp_smul_inverse h.contDiff
-      (v.contMDiff_cylinderVariation i)).of_le (by norm_cast)).contDiffOn ?_
-  filter_upwards [CylinderSobolev.fst_ae_eq_continuousValue hp2 hp ζ] with z hz
-  rw [hz, hζ]
+  rw [← hζ]
+  refine CylinderSobolev.ae_eq_jet_continuousValue_of_contDiffOn hp2 hp ζ ?_
+  rw [hζ]
+  exact (((Φ i).contDiff_exp_smul_inverse h.contDiff
+    (v.contMDiff_cylinderVariation i)).of_le (by norm_cast)).contDiffOn
 
 end ThickenedTrajectory
 

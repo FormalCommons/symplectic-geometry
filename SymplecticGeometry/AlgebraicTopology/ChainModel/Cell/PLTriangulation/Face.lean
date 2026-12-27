@@ -43,7 +43,7 @@ A PL triangulation `A` of the face at `s` and a PL triangulation `B` of the face
 (`SymplecticGeometry.PLCell.PLTriangulation.CompatibleOnFace`) when some equivalence from the
 vertices of `A.face t` to those of `B` realizes `PLCell.faceFaceIso` in barycentric coordinates
 (`SymplecticGeometry.OrderedTriangulation.Realizes`), that is, when `PLCell.faceFaceIso` is realized
-by an equivalence of vertices (`SymplecticGeometry.PLCell.Iso.IsVertexRealized`). This is
+by an equivalence of vertices (`SymplecticGeometry.OrderedTriangulation.IsVertexRealized`). This is
 the hypothesis on the face triangulations in Pardon's construction of a triangulation of the
 boundary of a cell.
 
@@ -272,17 +272,17 @@ variable {s}
 /-- A PL triangulation `A` of the face of `X` at `s` is **compatible on the face** at `t` with a
 PL triangulation `B` of the face of `X` at `t` when the identification `X.faceFaceIso s t` is
 realized by an equivalence from the vertices of `A.face t` to those of `B`
-(`PLCell.Iso.IsVertexRealized`). -/
+(`OrderedTriangulation.IsVertexRealized`). -/
 def CompatibleOnFace (A : (X.face s).PLTriangulation) (t : (X.face s).Idx)
     (B : (X.face t.val).PLTriangulation) : Prop :=
-  Iso.IsVertexRealized (A.face t).triangulation B.triangulation (X.faceFaceIso s t)
+  (A.face t).triangulation.IsVertexRealized B.triangulation (X.faceFaceIso s t)
 
 /-- `A` is compatible on the face at `t` with `B` when `X.faceFaceIso s t` is realized by an
 equivalence of vertices from `A.face t` to `B`. -/
 theorem compatibleOnFace_iff {A : (X.face s).PLTriangulation} {t : (X.face s).Idx}
     {B : (X.face t.val).PLTriangulation} :
     A.CompatibleOnFace t B ↔
-      Iso.IsVertexRealized (A.face t).triangulation B.triangulation (X.faceFaceIso s t) :=
+      (A.face t).triangulation.IsVertexRealized B.triangulation (X.faceFaceIso s t) :=
   Iff.rfl
 
 end PLTriangulation

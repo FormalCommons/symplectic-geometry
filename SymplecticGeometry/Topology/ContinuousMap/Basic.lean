@@ -174,12 +174,13 @@ theorem subtypeVal_comp_restrictMapsTo (f : C(α, β)) {s : Set α} {t : Set β}
 
 /-- For a continuous map `f` that is a homeomorphism and maps `s` into `t`, with `s` the whole
 preimage of `t`, the restriction of `f` from `s` to `t` is the continuous map underlying the
-restriction `Homeomorph.subtype` of the homeomorphism `hf.homeomorph f`. -/
+restriction `Homeomorph.subtype` of the homeomorphism `hf.homeomorph f`. The two maps are equal by
+definition. -/
 theorem _root_.IsHomeomorph.restrictMapsTo_eq_toContinuousMap_subtype {f : C(α, β)}
     (hf : IsHomeomorph f) {s : Set α} {t : Set β} (h : Set.MapsTo f s t) (ht : f ⁻¹' t ⊆ s) :
     f.restrictMapsTo h =
-      ((hf.homeomorph f).subtype fun x ↦ ⟨fun hx ↦ h hx, fun hx ↦ ht hx⟩).toContinuousMap :=
-  ext fun x ↦ Subtype.ext (by simp)
+      ((hf.homeomorph f).subtype fun _ ↦ ⟨fun hx ↦ h hx, fun hx ↦ ht hx⟩).toContinuousMap :=
+  (rfl)
 
 section Opens
 
