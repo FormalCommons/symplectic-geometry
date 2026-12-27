@@ -13,6 +13,10 @@ import TauCeti.Analysis.Calculus.TangentCone.LevelSet
 
 A complement to Tau Ceti's `TauCeti/Geometry/Manifold/TangentCone/Basic.lean`.
 
+On a manifold without boundary, `TauCeti.mtangentConeAt I s y` is the tangent cone of the preimage
+of `s` under the inverse extended chart at `y`, with no intersection with the range of the model
+(`TauCeti.mtangentConeAt_eq_tangentConeAt_preimage`).
+
 If a map `g` between manifolds, the source without boundary, sends a neighbourhood of `u` into a
 set `S`, then the range of its derivative at `u` lies in the span of the tangent cone
 `TauCeti.mtangentConeAt` of `S` at `g u`
@@ -38,6 +42,8 @@ definition of `TauCeti.mtangentConeAt`.
 
 ## Main results
 
+* `TauCeti.mtangentConeAt_eq_tangentConeAt_preimage`: without boundary, the tangent cone is that
+  of the chart preimage.
 * `TauCeti.range_mfderiv_le_span_mtangentConeAt_of_preimage_mem_nhds`: a map that sends a
   neighbourhood of `u` into `S` has its derivative at `u` in the tangent space of `S`.
 * `TauCeti.span_mtangentConeAt_eq_comap_of_eventually_iff`: the tangent space of a set that a
@@ -59,6 +65,13 @@ variable {𝕜 E H M E' H' M' : Type*} [NontriviallyNormedField 𝕜] [NormedAdd
   [TopologicalSpace M] [ChartedSpace H M] [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
   [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'} [TopologicalSpace M']
   [ChartedSpace H' M']
+
+/-- On a manifold without boundary, the tangent cone of `s` at `y` is the tangent cone, at the
+point of `y` in the extended chart at `y`, of the preimage of `s` under the inverse of that
+chart. -/
+theorem mtangentConeAt_eq_tangentConeAt_preimage (s : Set M) (y : M) :
+    mtangentConeAt I s y = tangentConeAt 𝕜 ((extChartAt I y).symm ⁻¹' s) (extChartAt I y y) := by
+  rw [mtangentConeAt_def, I.range_eq_univ, inter_univ]
 
 /-- **The derivative of a map into a set is tangent to the set.** On a manifold without boundary,
 if `g` sends a neighbourhood of `u` into `S`, then the range of the derivative of `g` at `u` lies
@@ -120,7 +133,7 @@ theorem mtangentConeAt_eq_ker_of_eventuallyEq [CompleteSpace E] {F : Type*}
     (hS : u ⁻¹' {u (extChartAt 𝓘(𝕜, E) z z)} =ᶠ[𝓝 (extChartAt 𝓘(𝕜, E) z z)]
       (extChartAt 𝓘(𝕜, E) z).symm ⁻¹' S) :
     mtangentConeAt 𝓘(𝕜, E) S z = (u'.ker : Set E) := by
-  rw [mtangentConeAt_def, modelWithCornersSelf_coe, range_id, inter_univ,
+  rw [mtangentConeAt_eq_tangentConeAt_preimage,
     ← tangentConeAt_congr (nhdsWithin_eq_iff_eventuallyEqSet.2 hS),
     hu.tangentConeAt_preimage_singleton (LinearMap.range_eq_top.2 hu') hker]
 
