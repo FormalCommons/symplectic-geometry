@@ -20,10 +20,10 @@ import SymplecticGeometry.Topology.Sheaves.Stalks
 # The slice isomorphism and the boundary maps, up to the sign `(-1) ^ dim F`
 
 Let `T` and a slice `C ⊆ T`, cut out by a normal coordinate `ν : T → F`, be charted on
-half-spaces, and let the restriction of `ν` to `∂T` be a normal coordinate `hb` of the boundary
-slice `S = {x : ∂T | ↑x ∈ C}`. Write `i : C → T` for the inclusion and `Λ = k ⊗ o_F`. There are
-two morphisms of sheaves on `C`, from the twisted pullback `Hom_k(Λ, i^* 𝔬_T)` to the
-pushforward along `∂C → C` of the orientation sheaf of `∂C`:
+half-spaces, so that the restriction of `ν` to `∂T` is a normal coordinate of the boundary slice
+`S = {x : ∂T | ↑x ∈ C}` (`SymplecticGeometry.IsNormalCoordinate.boundary`). Write `i : C → T`
+for the inclusion and `Λ = k ⊗ o_F`. There are two morphisms of sheaves on `C`, from the twisted
+pullback `Hom_k(Λ, i^* 𝔬_T)` to the pushforward along `∂C → C` of the orientation sheaf of `∂C`:
 
 * the slice isomorphism `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso`,
   `Hom_k(Λ, i^* 𝔬_T) ≅ 𝔬_C`, followed by the boundary map
@@ -95,10 +95,6 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
     (hn' : finrank ℝ E' = finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) + 1)
     (h : IsNormalCoordinate (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
       ν C)
-    (hb : IsNormalCoordinate 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-      𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
-      (fun x : (f.halfSpaceModelWithCorners hf).boundary T ↦ ν x)
-      {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
     (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}) {U : Opens T}
     (hzU : ((h.boundarySliceHomeomorph x : C) : T) ∈ U)
     (t : ModuleCat.of k (k ⊗[ℤ] orientationModule F) ⟶
@@ -129,9 +125,9 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
     (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C)
         ((TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
           (h.boundarySliceHomeomorph x))).map
-      (((-1 : ℤ) ^ finrank ℝ F) • boundarySliceOrientationSheafMap k hf hn h hb).hom s := by
+      (((-1 : ℤ) ^ finrank ℝ F) • boundarySliceOrientationSheafMap k hf hn h).hom s := by
   let := h.chartedSpace
-  let := hb.chartedSpace
+  let := h.boundary.chartedSpace
   have : Nonempty C := ⟨h.boundarySliceHomeomorph x⟩
   have hxz : ((h.boundarySliceHomeomorph x : C) : T) =
       ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) :=
@@ -209,7 +205,7 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
   open IsNormalSliceChart in
   have hR :=
     orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap_eq_neg_one_pow_smul
-    k h he hn hn' hb hr hK hDK x hKz hKU hxU t s (by
+    k h he hn hn' hr hK hDK x hKz hKU hxU t s (by
       have h1 := congrArg (fun φ ↦ φ ≫ (orientationSheaf k T
         (f.halfSpaceModelWithCorners hf)).presheaf.stalkSpecializes (specializes_of_eq hxz.symm)) ht
       simp only [Category.assoc, TopCat.Presheaf.germ_stalkSpecializes] at h1
@@ -227,9 +223,9 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
   simp only [eqToHom_refl, Category.comp_id] at hL hR
   refine ((ConcreteCategory.comp_apply _ _ _).trans hL).trans ?_
   refine Eq.trans ?_ (ConcreteCategory.comp_apply _ _ _).symm
-  have hz : (((-1 : ℤ) ^ finrank ℝ F) • boundarySliceOrientationSheafMap k hf hn h hb).hom =
-      ((-1 : ℤ) ^ finrank ℝ F) • (boundarySliceOrientationSheafMap k hf hn h hb).hom := by
-    simpa using (sheafToPresheaf _ _).map_zsmul (f := boundarySliceOrientationSheafMap k hf hn h hb)
+  have hz : (((-1 : ℤ) ^ finrank ℝ F) • boundarySliceOrientationSheafMap k hf hn h).hom =
+      ((-1 : ℤ) ^ finrank ℝ F) • (boundarySliceOrientationSheafMap k hf hn h).hom := by
+    simpa using (sheafToPresheaf _ _).map_zsmul (f := boundarySliceOrientationSheafMap k hf hn h)
       (r := (-1 : ℤ) ^ finrank ℝ F)
   -- instance search does not find the additivity of the stalk functor here, so name it
   have := TopCat.instAdditivePresheafStalkFunctor (C := ModuleCat.{w} k)
@@ -238,7 +234,7 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
   have hz2 := (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
     ((TopCat.ofHom (ContinuousMap.subtypeVal
       ((f'.halfSpaceModelWithCorners hf').boundary C))) (h.boundarySliceHomeomorph x))).map_zsmul
-    (f := (boundarySliceOrientationSheafMap k hf hn h hb).hom) (r := (-1 : ℤ) ^ finrank ℝ F)
+    (f := (boundarySliceOrientationSheafMap k hf hn h).hom) (r := (-1 : ℤ) ^ finrank ℝ F)
   rw [hz, hz2]
   have hR' := congrArg (((-1 : ℤ) ^ finrank ℝ F) • ·) hR
   rw [smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul] at hR'
@@ -249,24 +245,20 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
 
 /-- **The slice isomorphism commutes with the boundary maps up to `(-1) ^ dim F`.** Let `T` and
 the slice `C` cut out by the normal coordinate `ν : T → F` be charted on half-spaces, with `T` of
-dimension `n + 1` and `C` of dimension `n' + 1`, and let `hb` say that the restriction of `ν` to
-`∂T` is a normal coordinate of the boundary slice. Then the slice isomorphism
+dimension `n + 1` and `C` of dimension `n' + 1`, so that the restriction of `ν` to `∂T` is a
+normal coordinate of the boundary slice (`IsNormalCoordinate.boundary`). Then the slice isomorphism
 `sliceOrientationSheafIso`, followed by the boundary map `orientationSheafBoundaryMap` of `C`, is
 `(-1) ^ dim F` times `boundarySliceOrientationSheafMap`, the boundary map of `T` carried to
 `∂C` through the slice isomorphism of the boundary slice. -/
 theorem sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap
     (hn : finrank ℝ E = n + 1) (hn' : finrank ℝ E' = n' + 1)
     (h : IsNormalCoordinate (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
-      ν C)
-    (hb : IsNormalCoordinate 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-      𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
-      (fun x : (f.halfSpaceModelWithCorners hf).boundary T ↦ ν x)
-      {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}) :
+      ν C) :
     letI := h.chartedSpace
     (h.sliceOrientationSheafIso k).hom ≫ orientationSheafBoundaryMap k C hf' hn' =
-      ((-1 : ℤ) ^ finrank ℝ F) • boundarySliceOrientationSheafMap k hf hn h hb := by
+      ((-1 : ℤ) ^ finrank ℝ F) • boundarySliceOrientationSheafMap k hf hn h := by
   let := h.chartedSpace
-  let := hb.chartedSpace
+  let := h.boundary.chartedSpace
   have hq : finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) + 1 = finrank ℝ E' :=
     Module.Dual.finrank_ker_add_one_of_ne_zero (fun h ↦ hf' (ContinuousLinearMap.coe_injective h))
   obtain rfl : n' = finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) := by omega
@@ -287,7 +279,7 @@ theorem sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap
           (TopCat.ofHom (ContinuousMap.subtypeVal C))
           (orientationSheaf k T (f.halfSpaceModelWithCorners hf)) zC).inv)
     (V := ⊤) trivial
-  exact stalkFunctor_map_apply_eq_of_comp_germ_eq k hn hn' h hb x hzU t s ht
+  exact stalkFunctor_map_apply_eq_of_comp_germ_eq k hn hn' h x hzU t s ht
 
 end IsNormalCoordinate
 

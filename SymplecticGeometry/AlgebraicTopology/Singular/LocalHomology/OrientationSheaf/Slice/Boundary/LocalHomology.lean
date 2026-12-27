@@ -11,7 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 # The boundary map carried to the boundary of a slice, in local homology
 
 Let `ν : T → F` be a normal coordinate of a slice `C ⊆ T`, with `T` and `C` charted on half-space
-models, and let the restriction of `ν` to `∂T` be a normal coordinate of the slice
+models, so that the restriction of `ν` to `∂T` is a normal coordinate of the slice
 `S = {x : ∂T | ↑x ∈ C}` of `∂T`, as in `Slice/Boundary/Basic.lean`. Write `φ : S ≃ₜ ∂C` for
 `SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph`, `i : C → T` for the inclusion
 and `Λ = k ⊗ o_F`.
@@ -86,10 +86,6 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
     (hn : Module.finrank ℝ E = n + 1)
     (h : IsNormalCoordinate (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
       ν C)
-    (hb : IsNormalCoordinate 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-      𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
-      (fun x : (f.halfSpaceModelWithCorners hf).boundary T ↦ ν x)
-      {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
     (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
     (s : letI := h.chartedSpace
       ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
@@ -115,7 +111,7 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
           (specializes_of_eq (h.coe_coe_boundarySliceHomeomorph_apply x).symm) =
       t ≫ (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.germ U _ hxU) :
     letI := h.chartedSpace
-    letI := hb.chartedSpace
+    letI := h.boundary.chartedSpace
     (orientationSheafStalkLocalHomologyIso k ((f'.halfSpaceModelWithCorners hf').boundary C)
         (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) (h.boundarySliceHomeomorph x)).hom
       ((TopCat.Presheaf.stalkPushforwardIso
@@ -126,7 +122,7 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
             𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))).presheaf (h.boundarySliceHomeomorph x)).hom
         ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C)
             (h.boundarySliceHomeomorph x : C)).map
-          (boundarySliceOrientationSheafMap k hf hn h hb).hom s)) =
+          (boundarySliceOrientationSheafMap k hf hn h).hom s)) =
     localHomologyMap (ModuleCat.of k k) h.boundarySliceHomeomorph.toContinuousMap
         (S := {x}) (T := {h.boundarySliceHomeomorph x})
         (fun _ hy ↦ h.boundarySliceHomeomorph.injective hy)
@@ -135,7 +131,7 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
           {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}
           (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) x).hom
         (Module.Invertible.linearMapEquivOfEquivTensor
-          (hb.orientationSheafStalkEquiv k x
+          (h.boundary.orientationSheafStalkEquiv k x
             (by rw [ModelWithCorners.interior_eq_univ]; trivial)
             (by rw [ModelWithCorners.interior_eq_univ]; trivial))
           (t ≫ (orientationSheafBoundaryMap k T hf hn).hom.app (op U) ≫
@@ -145,11 +141,11 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
                 (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary T)))).obj U)
               x hxU).hom)) := by
   let := h.chartedSpace
-  let := hb.chartedSpace
+  let := h.boundary.chartedSpace
   refine (congrArg (orientationSheafStalkLocalHomologyIso k
     ((f'.halfSpaceModelWithCorners hf').boundary C) (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
     (h.boundarySliceHomeomorph x)).hom.hom
-    (stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMap k hf hn h hb x
+    (stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMap k hf hn h x
       s)).trans ?_
   refine (ConcreteCategory.comp_apply _ _ _).symm.trans ((ConcreteCategory.congr_hom
     (orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom k

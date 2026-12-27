@@ -935,7 +935,8 @@ The steps, in building order:
    carries the new triangulation, not `(Y.cell i).cylinder`. Blocked by
    step 3, #25484 and the collar building issue.
 5. **The map to simplicial chains and the homotopy**,
-   `ChainModel/MFSet/Chains/Triangulation.lean`.
+   `ChainModel/MFSet/Chains/Triangulation/Basic.lean` (the map) and
+   `ChainModel/MFSet/Chains/Triangulation/Cylinder.lean` (the homotopy).
    `MFSet.Triangulation.chainsToSimplicial τ hτ :
    Y.chains X R ⟶ MFSet.simplicial.chains X R`. It sends the summand of
    a generator `(i, σ)` to the pushforward along `σ` of the fundamental
@@ -957,7 +958,8 @@ The steps, in building order:
    pushforwards along `MFSet.triangulationCylinderι₀` and along
    `MFSet.triangulationCylinderι₁` after `chainsToSimplicial`, up to the
    signs of the incidence maps. Blocked by step 3.
-6. **The composite on the simplicial MF-set**, in the same file.
+6. **The composite on the simplicial MF-set**, in the file of the map of
+   step 5.
    For `τ` the subdivision of a triangulation as step 2 gives it for `f`,
    `chainsPushforward f ≫ chainsToSimplicial τ hτ` is, through
    `MFSet.simplicialChainsIso`, the composite of
