@@ -40,7 +40,8 @@ The `ULift` puts the model vector space in the universe of `X_I`, as `orientatio
   `TauCeti.ImplicitAtlas.nonneg_of_mem_regLocus` and
   `TauCeti.ImplicitAtlas.regLocus_eq_empty_of_neg`
   for atlases without boundary.
-* `TauCeti.ImplicitAtlasWithBoundary.regLocusDim I`, the dimension `d + m_I` as a natural number.
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusDim I`, the dimension `d + m_I` as a natural number,
+  monotone in `I` (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_mono`).
 * `TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph_halfSpaceOrSelf`: for `I ⊆ J`,
   the local product charts of the axiom `exists_openPartialHomeomorph`, with their first factor
   read in the model space `HalfSpaceOrSelf (regLocusDim I)`, in which `∂X_J` is the set of points
@@ -96,6 +97,22 @@ noncomputable def regLocusDim (_𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X
 theorem regLocusDim_def (I : Finset A) :
     𝒜.regLocusDim I = (d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :=
   (rfl)
+
+/-- The dimension of the regular locus grows with the set of indices: for `I ⊆ J`,
+`regLocusDim I ≤ regLocusDim J`. -/
+theorem regLocusDim_mono {I J : Finset A} (h : I ⊆ J) : 𝒜.regLocusDim I ≤ 𝒜.regLocusDim J := by
+  rw [regLocusDim_def, regLocusDim_def]
+  exact Int.toNat_le_toNat ((add_le_add_iff_left d).2
+    (Finset.sum_le_sum_of_subset_of_nonneg h fun _ _ _ ↦ Int.natCast_nonneg _))
+
+/-- For `I ⊆ J`, if `halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, so is
+`halfSpaceFunctionalOrZero (regLocusDim J)` (`regLocusDim_mono`). -/
+theorem halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim J) ≠ 0 := by
+  rw [halfSpaceFunctionalOrZero_ne_zero_iff] at hf ⊢
+  have := 𝒜.regLocusDim_mono h
+  omega
 
 /-- At a regular point, the atlas's product model at `J = I` is a chart of dimension `d + m_I`,
 either missing the boundary or a half-space chart in which the boundary is `x₀ = 0`. -/
