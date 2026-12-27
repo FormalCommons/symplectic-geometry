@@ -15,13 +15,13 @@ For an isomorphism `H : X ≅ Y` of topological spaces, `TopCat.Sheaf.pullbackIn
 identifies the sheaf pullback along `H.inv` with the sheaf pushforward along `H.hom`. For a
 functor `G` that preserves the colimits defining stalks, composing a sheaf with `G` commutes with
 both: with the pullback by `TopCat.Sheaf.pullbackSheafComposeIso`, and with the pushforward by
-`CategoryTheory.Functor.sheafPushforwardContinuousCompSheafComposeIso`. This file shows that the
-identification is compatible with these two isomorphisms: at a sheaf `F` on `X`, the morphism
+`TopCat.Sheaf.pushforwardSheafComposeIso`. This file shows that the identification is compatible
+with these two isomorphisms: at a sheaf `F` on `X`, the morphism
 `H.inv^* (G ∘ F) ⟶ H.hom_* (G ∘ F)` at `G ∘ F` is the composite of moving `G` past the pullback,
 `G` applied to the morphism at `F`, and moving `G` back past the pushforward
 (`TopCat.Sheaf.pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj`). The form
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj_comp_inv_app` compares the two
-morphisms `H.inv^* (G ∘ F) ⟶ G ∘ H.hom_* F`, and has a hand-written `_assoc` form.
+morphisms `H.inv^* (G ∘ F) ⟶ G ∘ H.hom_* F`.
 
 The proof compares the two sides on stalks, where each of the maps involved is described: the
 identification is the identity on stalks
@@ -56,14 +56,14 @@ variable {A : Type v} {B : Type w} [Category.{u} A] [Category.{u} B]
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom` at `G ∘ F` is the isomorphism
 `H.inv^* (G ∘ F) ≅ G ∘ H.inv^* F` of `TopCat.Sheaf.pullbackSheafComposeIso`, followed by `G`
 applied to the morphism `H.inv^* F ⟶ H.hom_* F` at `F`, and by the isomorphism
-`G ∘ H.hom_* F ≅ H.hom_* (G ∘ F)` of
-`CategoryTheory.Functor.sheafPushforwardContinuousCompSheafComposeIso`. -/
+`G ∘ H.hom_* F ≅ H.hom_* (G ∘ F)` of `TopCat.Sheaf.pushforwardSheafComposeIso`. -/
+@[reassoc]
 theorem pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj (F : X.Sheaf A) :
     (pullbackInvIsoPushforwardHom B H).hom.app ((sheafCompose _ G).obj F) =
       (pullbackSheafComposeIso G H.inv).hom.app F ≫
         (sheafCompose _ G).map ((pullbackInvIsoPushforwardHom A H).hom.app F) ≫
-          ((Opens.map H.hom).sheafPushforwardContinuousCompSheafComposeIso G _ _).hom.app F := by
-  rw [pullbackSheafComposeIso_hom]
+          (pushforwardSheafComposeIso G H.hom F).hom := by
+  rw [pullbackSheafComposeIso_hom, pushforwardSheafComposeIso_hom]
   refine hom_ext_pushforward_of_stalkFunctor_map fun x ↦ ?_
   have := Presheaf.stalkPushforward.stalkPushforward_iso_of_isInducing B
     ((isIso_iff_isHomeomorph H.hom).1 inferInstance).isInducing ((sheafCompose _ G).obj F).obj x
@@ -110,35 +110,15 @@ theorem pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj (F : X.Sheaf A) :
 /-- For a sheaf `F` on `X`, the two morphisms `H.inv^* (G ∘ F) ⟶ G ∘ H.hom_* F` agree: the
 morphism `H.inv^* (G ∘ F) ⟶ H.hom_* (G ∘ F)` of `TopCat.Sheaf.pullbackInvIsoPushforwardHom` at
 `G ∘ F` followed by the inverse of the isomorphism `G ∘ H.hom_* F ≅ H.hom_* (G ∘ F)` of
-`CategoryTheory.Functor.sheafPushforwardContinuousCompSheafComposeIso`, and the isomorphism
-`H.inv^* (G ∘ F) ≅ G ∘ H.inv^* F` of `TopCat.Sheaf.pullbackSheafComposeIso` followed by `G`
-applied to the morphism at `F`. -/
+`TopCat.Sheaf.pushforwardSheafComposeIso`, and the isomorphism `H.inv^* (G ∘ F) ≅ G ∘ H.inv^* F`
+of `TopCat.Sheaf.pullbackSheafComposeIso` followed by `G` applied to the morphism at `F`. -/
+@[reassoc]
 theorem pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj_comp_inv_app (F : X.Sheaf A) :
     (pullbackInvIsoPushforwardHom B H).hom.app ((sheafCompose _ G).obj F) ≫
-        ((Opens.map H.hom).sheafPushforwardContinuousCompSheafComposeIso G _ _).inv.app F =
+        (pushforwardSheafComposeIso G H.hom F).inv =
       (pullbackSheafComposeIso G H.inv).hom.app F ≫
         (sheafCompose _ G).map ((pullbackInvIsoPushforwardHom A H).hom.app F) := by
-  -- terms, for the reason given in the proof of
-  -- `pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj`
-  exact (eq_whisker (pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj G H F) _).trans
-    ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
-      ((whisker_eq _ (Iso.hom_inv_id_app
-        ((Opens.map H.hom).sheafPushforwardContinuousCompSheafComposeIso G _ _) F)).trans
-        (Category.comp_id _)))))
-
-/-- The `_assoc` form of `pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj_comp_inv_app`,
-written out: `@[reassoc]` gives a form whose left side does not match the composites that occur,
-for the same reason as in the proof of `pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj`. -/
-theorem pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj_comp_inv_app_assoc (F : X.Sheaf A)
-    {Z : Y.Sheaf B}
-    (h : (sheafCompose _ G).obj ((pushforward A H.hom).obj F) ⟶ Z) :
-    (pullbackInvIsoPushforwardHom B H).hom.app ((sheafCompose _ G).obj F) ≫
-        ((Opens.map H.hom).sheafPushforwardContinuousCompSheafComposeIso G _ _).inv.app F ≫ h =
-      (pullbackSheafComposeIso G H.inv).hom.app F ≫
-        (sheafCompose _ G).map ((pullbackInvIsoPushforwardHom A H).hom.app F) ≫ h := by
-  exact (Category.assoc _ _ _).symm.trans ((eq_whisker
-    (pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj_comp_inv_app G H F) h).trans
-    (Category.assoc _ _ _))
+  simp [pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj]
 
 end TopCat.Sheaf
 

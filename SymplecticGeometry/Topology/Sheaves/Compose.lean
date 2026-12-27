@@ -407,6 +407,26 @@ variable {A : Type v} {B : Type w} [Category* A] [Category* B] (G : A ⥤ B)
   [(Opens.grothendieckTopology X).HasSheafCompose G]
   [(Opens.grothendieckTopology Y).HasSheafCompose G]
 
+/-- The isomorphism `G ∘ f_* F ≅ f_* (G ∘ F)` at a sheaf `F` on `X`: the component at `F` of
+`Functor.sheafPushforwardContinuousCompSheafComposeIso` for the functor `Opens.map f`, with
+source `(sheafCompose _ G).obj ((pushforward A f).obj F)` and target
+`(pushforward B f).obj ((sheafCompose _ G).obj F)`, the forms in which these sheaves occur, so
+that composites with it can be rewritten and reassociated. -/
+noncomputable def pushforwardSheafComposeIso (F : X.Sheaf A) :
+    (sheafCompose _ G).obj ((pushforward A f).obj F) ≅
+      (pushforward B f).obj ((sheafCompose _ G).obj F) :=
+  ((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).app F
+
+theorem pushforwardSheafComposeIso_hom (F : X.Sheaf A) :
+    (pushforwardSheafComposeIso G f F).hom =
+      ((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).hom.app F :=
+  (rfl)
+
+theorem pushforwardSheafComposeIso_inv (F : X.Sheaf A) :
+    (pushforwardSheafComposeIso G f F).inv =
+      ((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).inv.app F :=
+  (rfl)
+
 /-- On sections over `U`, read through the identifications `pushforwardObjObjIso` of the
 sections of a pushforward, the isomorphism `G ∘ f_* F ≅ f_* (G ∘ F)`, which is
 `Functor.sheafPushforwardContinuousCompSheafComposeIso` for the functor `Opens.map f`, is the
