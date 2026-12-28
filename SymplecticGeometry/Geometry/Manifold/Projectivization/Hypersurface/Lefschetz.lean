@@ -10,7 +10,7 @@ public import SymplecticGeometry.LinearAlgebra.Projectivization.ZeroLocus
 public import TauCeti.Geometry.Manifold.Projectivization.HypersurfaceSection
 import SymplecticGeometry.AlgebraicTopology.Singular.HomologyMap
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.SimplyConnected
-import SymplecticGeometry.Topology.Homotopy.HomotopyGroup.ConnectedMap.PathConnected
+import TauCeti.Topology.Homotopy.HomotopyGroup.ConnectedMap.Basic
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!

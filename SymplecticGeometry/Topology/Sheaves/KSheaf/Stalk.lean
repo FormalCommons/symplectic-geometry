@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
+public import TauCeti.Topology.Sheaves.KSheaf.OfPresheaf
 
 /-!
 # Stalks as germs along a point
@@ -20,8 +21,8 @@ file identifies the two, and through the counit of Tau Ceti's equivalence of she
 
 ## Main definitions
 
-* `TopCat.Presheaf.stalkIsoToKPresheafObj`: for a presheaf `P` and a point `x`, the isomorphism
-  `P.stalk x ≅ P.toKPresheaf.obj (op {x})`, sending the germ at `x` of a section to its germ along
+* Tau Ceti's `TopCat.Presheaf.stalkIsoToKPresheafObj`, the isomorphism
+  `P.stalk x ≅ P.toKPresheaf.obj (op {x})`, sends the germ at `x` of a section to its germ along
   `{x}` (`TopCat.Presheaf.germ_stalkIsoToKPresheafObj_hom`).
 * `TopCat.KSheaf.stalkIso`: on a locally compact Hausdorff space, for a K-sheaf `F`, the
   isomorphism between the stalk at `x` of `F.obj.toPresheaf`, the presheaf underlying the sheaf
@@ -90,14 +91,6 @@ end TopologicalSpace.OpenNhds
 namespace TopCat.Presheaf
 
 variable {C : Type u} [Category.{w} C] [HasColimits.{w} C] {X : TopCat.{w}}
-
-/-- The stalk of a presheaf `P` at `x` is the value of the K-presheaf `P.toKPresheaf` on the
-compact set `{x}`: both are colimits of the values of `P` on the open neighbourhoods of `x`. -/
-noncomputable def stalkIsoToKPresheafObj (P : Presheaf C X) (x : X) :
-    P.stalk x ≅ P.toKPresheaf.obj (op {x}) :=
-  (colimit.isColimit _).coconePointUniqueUpToIso
-    ((P.isColimitToKPresheafObjCocone {x}).whiskerEquivalence
-      (OpenNhds.orderIsoCompactsOpenNhdsSingleton x).equivalence.op)
 
 /-- `P.stalkIsoToKPresheafObj x` sends the germ at `x` of a section over `U` to its germ along
 `{x}`. -/

@@ -280,7 +280,6 @@ The list is in the order of the paths.
 | `LinearAlgebra/Projectivization/BinaryForm.lean` | a binary form with simple zeros has `d` zeros on $\mathbb CP^1$ | 9 |
 | `LinearAlgebra/Projectivization/HermitianProjector.lean` | the Hermitian projector in the standard affine charts | 3 |
 | `Topology/ComplexProjectiveSpace/SimplyConnected.lean` | `ℙ ℂ V` is simply connected | 12 |
-| `Topology/Homotopy/HomotopyGroup/ConnectedMap/PathConnected.lean` | path-connectedness under `n`-connected maps | 12 |
 | `Topology/VectorBundle/Section.lean` | pointwise continuity of fibrewise scalar multiples and finite sums | 4 |
 
 ### `Geometry/Manifold/Projectivization/Hypersurface/Basic.lean`
@@ -512,8 +511,8 @@ For `d ≠ 0`, with the inclusion `X → ℙ ℂ (Fin (n + 2) → ℂ)`.
 - General steps in files of their own:
   `ContinuousMap.isIso_homologyMap_iff_of_comp_eq`
   (`AlgebraicTopology/Singular/HomologyMap.lean`),
-  `ContinuousMap.IsNConnected.pathConnectedSpace_iff`
-  (`Topology/Homotopy/HomotopyGroup/ConnectedMap/PathConnected.lean`), and the
+  Tau Ceti's `ContinuousMap.IsNConnected.pathConnectedSpace_iff`
+  (`TauCeti/Topology/Homotopy/HomotopyGroup/ConnectedMap/Basic.lean`), and the
   instance `Projectivization.instSimplyConnectedSpaceComplex`
   (`Topology/ComplexProjectiveSpace/SimplyConnected.lean`).
 

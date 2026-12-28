@@ -23,9 +23,9 @@ import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 For a continuous real-linear operator `Ψ` between complex normed spaces, whose real structures may
 be given separately from the complex ones as long as they are compatible with them, Tau Ceti's
-`ContinuousLinearMap.complexLinearPart` and `ContinuousLinearMap.complexAntilinearPart` both have
-operator norm at most `‖Ψ‖` (`ContinuousLinearMap.norm_complexLinearPart_le`,
-`ContinuousLinearMap.norm_complexAntilinearPart_le`), with pointwise forms. Seen as a
+`ContinuousLinearMap.complexLinearPart` and `ContinuousLinearMap.complexAntilinearPart` have pointwise
+bounds by `‖Ψ‖`, the pointwise forms of Tau Ceti's `ContinuousLinearMap.norm_complexLinearPart_le`
+and `ContinuousLinearMap.norm_complexAntilinearPart_le`. Seen as a
 real-linear operator by Tau Ceti's `ContinuousLinearMap.complexAntilinearPartL`, the
 complex-antilinear part keeps its operator norm
 (`ContinuousLinearMap.norm_complexAntilinearPartL_apply`), so `complexAntilinearPartL` itself has
@@ -217,17 +217,6 @@ theorem norm_complexAntilinearPart_apply_le (Ψ : E →L[ℝ] F) (v : E) :
   rw [complexAntilinearPart_apply]
   exact TauCeti.norm_two_inv_smul_add_le (Ψ.le_opNorm v)
     (by simpa [norm_smul] using Ψ.le_opNorm (Complex.I • v))
-
-/-- The complex-linear part of a real-linear operator has norm at most that of the operator. -/
-theorem norm_complexLinearPart_le (Ψ : E →L[ℝ] F) :
-    ‖Ψ.complexLinearPart‖ ≤ ‖Ψ‖ :=
-  opNorm_le_bound _ (norm_nonneg Ψ) Ψ.norm_complexLinearPart_apply_le
-
-/-- The complex-antilinear part of a real-linear operator has norm at most that of the
-operator. -/
-theorem norm_complexAntilinearPart_le (Ψ : E →L[ℝ] F) :
-    ‖Ψ.complexAntilinearPart‖ ≤ ‖Ψ‖ :=
-  opNorm_le_bound _ (norm_nonneg Ψ) Ψ.norm_complexAntilinearPart_apply_le
 
 /-- Tau Ceti's `ContinuousLinearMap.complexAntilinearPartL`, which sees the complex-antilinear part
 of an operator as a real-linear operator, preserves its operator norm. -/

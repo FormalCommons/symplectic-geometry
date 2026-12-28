@@ -8,6 +8,7 @@ module
 public import TauCeti.Topology.ImplicitAtlas.Boundary.PartialComplex
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Reindex
+public import TauCeti.Topology.ImplicitAtlas.Boundary.DeformationSpace
 
 /-!
 # Tau Ceti's two models of the boundary partial complexes agree
@@ -27,9 +28,8 @@ Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on `(X, �
 This file identifies the first with the shift by `1` of the second, as K-presheaves of cochain
 complexes.
 
-* `deformationBoundaryHomeomorph`: the inclusion `D^∂ → D_(I,J,B)`
-  (`deformationBoundaryInclusion`), a closed embedding onto `∂ₓD`, as a homeomorphism
-  `D^∂ ≃ₜ ∂ₓD`, which is `Γ_B`-equivariant (`deformationBoundaryHomeomorph_smul`).
+* Tau Ceti's `deformationBoundaryHomeomorph`, the homeomorphism `D^∂ ≃ₜ ∂ₓD`, is
+  `Γ_B`-equivariant (`deformationBoundaryHomeomorph_smul`).
 * `boundaryDeformationPairIso`: the induced isomorphism of `Γ_B`-equivariant pairs between
   `K ↦ (D^∂, D^∂ ∖ Z^∂_(K ∩ ∂X))` and `K ↦ (∂ₓD, ∂ₓD ∖ Z_K)` (`boundaryPairPresheaf`), natural in
   `K`. Followed by the inclusion `∂ₓD ⊆ D_(I,J,B)` (`boundaryPairInclusion`), it is the inclusion
@@ -92,14 +92,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
 /-! ### The deformation spaces of the boundary atlas and the physical boundary -/
-
-/-- **The deformation space of the boundary atlas is the physical boundary**: the inclusion
-`D^∂_(I,J,B) → D_(I,J,B)` (`deformationBoundaryInclusion`), a closed embedding with image
-`∂ₓD_(I,J,B)`, as a homeomorphism `D^∂_(I,J,B) ≃ₜ ∂ₓD_(I,J,B)`. -/
-def deformationBoundaryHomeomorph (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
-    𝒜.boundaryAtlas.deformationSpace I hJB ≃ₜ 𝒜.deformationBoundary I hJB :=
-  ((𝒜.isClosedEmbedding_deformationBoundaryInclusion I hJB).isEmbedding.toHomeomorph).trans
-    (Homeomorph.setCongr (𝒜.range_deformationBoundaryInclusion I hJB))
 
 /-- The homeomorphism `D^∂_(I,J,B) ≃ₜ ∂ₓD_(I,J,B)`, read in `D_(I,J,B)`, is the inclusion
 `deformationBoundaryInclusion`. -/
