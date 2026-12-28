@@ -883,10 +883,11 @@ omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
 include hy hw₀ in
 /-- The coordinates `y` of the special points, with `w₀` added at the new mark, satisfy the
 hypothesis of `TreeCurve.markVector_branchMatrix_zero_ne_zero` on the tree with the new
-mark at `ofHomogeneous w₀`. -/
-theorem eq_of_det_markAt_eq_zero (p q : C.Flag × Bool ⊕ Option (K ⊕ M))
-    (hpq : ((C.markAt v _ hz₀).marking.specialPoint p).1 =
-      ((C.markAt v _ hz₀).marking.specialPoint q).1)
+mark at a point `z` of `v` that is not special, such as `ofHomogeneous w₀`. -/
+theorem eq_of_det_markAt_eq_zero {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
+    (p q : C.Flag × Bool ⊕ Option (K ⊕ M))
+    (hpq : ((C.markAt v z hz).marking.specialPoint p).1 =
+      ((C.markAt v z hz).marking.specialPoint q).1)
     (h : (Matrix.of ![Sum.elim (fun e ↦ y (.inl e)) (fun o ↦ o.elim w₀ fun l ↦ y (.inr l)) p,
       Sum.elim (fun e ↦ y (.inl e)) (fun o ↦ o.elim w₀ fun l ↦ y (.inr l)) q]).det = 0) :
     p = q := by
@@ -1054,7 +1055,7 @@ theorem eventually_reglueMoveCrossRatios_mem_moduliSet (hC : C.IsStable)
         moduliSet (Option (K ⊕ M)) := by
   filter_upwards [(C.tendsto_reglueMoveParams y w₀).eventually
     ((C.markAt v _ hz₀).eventually_branchCrossRatios_mem_moduliSet _
-      (C.eq_of_det_markAt_eq_zero y hy hz₀ hw₀) hZ (hC.markAt v _ hz₀) hdet)] with p hp
+      (C.eq_of_det_markAt_eq_zero y hy hw₀ hz₀) hZ (hC.markAt v _ hz₀) hdet)] with p hp
   rwa [reglueMoveCrossRatios_def]
 
 include hy hZ hw₀ in
@@ -1088,7 +1089,7 @@ theorem eventually_continuousAt_reglueMove (hC : C.IsStable) (hdet : ∀ e, (Z e
           (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
         C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2) p :=
   C.eventually_continuousAt_reglueMove_of_pair y hZ hC hz₀ (i₀ := none) (j₀ := none)
-    (fun p q h hd ↦ Or.inl (C.eq_of_det_markAt_eq_zero y hy hz₀ hw₀ p q h hd))
+    (fun p q h hd ↦ Or.inl (C.eq_of_det_markAt_eq_zero y hy hw₀ hz₀ p q h hd))
     (fun e he ↦ hw₀ (.inl e) ((congrArg Sigma.fst (C.marking.specialPoint_inl e)).trans he))
     (C.eventually_reglueMoveCrossRatios_mem_moduliSet y hy hZ hz₀ hw₀ hC hdet)
 
@@ -1289,7 +1290,7 @@ theorem eventually_reglueMove_zero_eq_remarkMove (hC : C.IsStable)
   have hcr : C.reglueMoveCrossRatios hz y Z 0 0 x w = (T.markAt v z hz').crossRatios := by
     rw [reglueMoveCrossRatios_def]
     refine ((C.markAt v z hz).branchCrossRatios_zero_eq_crossRatios _
-      (C.eq_of_det_markAt_eq_zero Y hx hz hYw) hZ).trans ?_
+      (C.eq_of_det_markAt_eq_zero Y hx hYw hz) hZ).trans ?_
     rw [crossRatios_moveSpecialPoints_markAt_eq_markAt_moveMarks
       (x := fun p ↦ ofHomogeneous (Y p))
       (fun e ↦ by rw [hY, Sum.elim_inl, hyC, Marking.specialPoint_inl])
