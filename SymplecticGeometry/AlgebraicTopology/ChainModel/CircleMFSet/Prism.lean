@@ -24,9 +24,9 @@ and trivially on `unitInterval`; its orbit projection is a principal bundle by
 are the morphisms `SymplecticGeometry.CircleMFSet.simplicialPLMap` induced by the inclusions of
 `E` at the two ends.
 
-For a saturated circle MF-set `Y` and a morphism `G : simplicialPL Y.hasPrincipalOrbitBundle ⟶ Y`,
+For a saturated circle MF-set `Y` and a morphism `G : simplicialPL hE ⟶ Y`,
 `SymplecticGeometry.CircleMFSet.IsSaturated.exists_prism_extension` gives a morphism
-`K : prism Y.hasPrincipalOrbitBundle ⟶ Y` with `prismι₀ _ ≫ K = G` and `prismι₁ _ ≫ K = G`,
+`K : prism hE ⟶ Y` with `prismι₀ hE ≫ K = G` and `prismι₁ hE ≫ K = G`,
 whose map of spaces is the map of spaces of `G` after the projection `E × [0,1] → E`. It comes
 from the extension property of saturated circle MF-sets,
 `SymplecticGeometry.CircleMFSet.IsSaturated.exists_comp_eq_of_injective`, applied to both ends at
@@ -57,8 +57,8 @@ This is the circle MF-set of step 7 of the route to `CircleMFSet.homologyIso` in
   `SymplecticGeometry.CircleMFSet.prismι₁_base_map`: the maps of spaces and of indices of the
   ends.
 * `SymplecticGeometry.CircleMFSet.IsSaturated.exists_prism_extension`: a morphism from
-  `simplicialPL` of the space of a saturated circle MF-set `Y` to `Y` extends over the prism,
-  equal to it at both ends.
+  `simplicialPL hE` to a saturated circle MF-set extends over the prism, equal to it at both
+  ends.
 
 ## References
 
@@ -70,14 +70,6 @@ This is the circle MF-set of step 7 of the route to `CircleMFSet.homologyIso` in
 public section
 
 noncomputable section
-
-/-- The inclusion `x ↦ (x, t)` of `E` into `E × X` at a point `t` fixed by `M` commutes
-with the actions of `M`. -/
-theorem ContinuousMap.prodMk_id_const_smul {M E X : Type*} [TopologicalSpace E] [TopologicalSpace X]
-    [SMul M E] [SMul M X] {t : X} (ht : ∀ c : M, c • t = t) (c : M) (x : E) :
-    (ContinuousMap.prodMk (ContinuousMap.id E) (ContinuousMap.const E t)) (c • x) =
-      c • (ContinuousMap.prodMk (ContinuousMap.id E) (ContinuousMap.const E t)) x :=
-  Prod.ext rfl (ht c).symm
 
 namespace SymplecticGeometry.CircleMFSet
 
@@ -129,7 +121,7 @@ theorem hasCollaredCells_prism_base : (prism hE).base.HasCollaredCells :=
 def prismι₀ : simplicialPL hE ⟶ prism hE :=
   simplicialPLMap hE (hE.prod unitInterval)
     (ContinuousMap.prodMk (ContinuousMap.id E) (ContinuousMap.const E 0))
-      (ContinuousMap.prodMk_id_const_smul fun _ => rfl)
+      (fun _ _ => Prod.ext rfl rfl)
 
 /-- The **end** of the prism at `1`: the morphism `CircleMFSet.simplicialPLMap` induced by
 `x ↦ (x, 1)`, which sends the class of `g` to the class of `p ↦ (g p, 1)`. -/
@@ -137,20 +129,20 @@ def prismι₀ : simplicialPL hE ⟶ prism hE :=
 def prismι₁ : simplicialPL hE ⟶ prism hE :=
   simplicialPLMap hE (hE.prod unitInterval)
     (ContinuousMap.prodMk (ContinuousMap.id E) (ContinuousMap.const E 1))
-      (ContinuousMap.prodMk_id_const_smul fun _ => rfl)
+      (fun _ _ => Prod.ext rfl rfl)
 
 /-- The end of the prism at `0` is induced by `x ↦ (x, 0)`. -/
 theorem prismι₀_def :
     prismι₀ hE = simplicialPLMap hE (hE.prod unitInterval)
       (ContinuousMap.prodMk (ContinuousMap.id E) (ContinuousMap.const E 0))
-      (ContinuousMap.prodMk_id_const_smul fun _ => rfl) :=
+      (fun _ _ => Prod.ext rfl rfl) :=
   (rfl)
 
 /-- The end of the prism at `1` is induced by `x ↦ (x, 1)`. -/
 theorem prismι₁_def :
     prismι₁ hE = simplicialPLMap hE (hE.prod unitInterval)
       (ContinuousMap.prodMk (ContinuousMap.id E) (ContinuousMap.const E 1))
-      (ContinuousMap.prodMk_id_const_smul fun _ => rfl) :=
+      (fun _ _ => Prod.ext rfl rfl) :=
   (rfl)
 
 /-- The map of spaces of the end of the prism at `0` is `x ↦ (x, 0)`. -/
@@ -168,7 +160,7 @@ theorem prismι₁_spaceMap_apply (x : E) : Hom.spaceMap (prismι₁ hE) x = (x,
 theorem prismι₀_base_map (i : (simplicialPL hE).base.ι) :
     (Hom.base (prismι₀ hE)).map i =
       ⟨i.1, plShiftMap (ContinuousMap.prodMk (ContinuousMap.id E) (ContinuousMap.const E 0))
-        (ContinuousMap.prodMk_id_const_smul fun _ => rfl) i.2⟩ :=
+        (fun _ _ => Prod.ext rfl rfl) i.2⟩ :=
   (rfl)
 
 /-- The end of the prism at `1` sends `(n, q)` to the pair of `n` and the class of
@@ -176,7 +168,7 @@ theorem prismι₀_base_map (i : (simplicialPL hE).base.ι) :
 theorem prismι₁_base_map (i : (simplicialPL hE).base.ι) :
     (Hom.base (prismι₁ hE)).map i =
       ⟨i.1, plShiftMap (ContinuousMap.prodMk (ContinuousMap.id E) (ContinuousMap.const E 1))
-        (ContinuousMap.prodMk_id_const_smul fun _ => rfl) i.2⟩ :=
+        (fun _ _ => Prod.ext rfl rfl) i.2⟩ :=
   (rfl)
 
 /-- The isomorphisms of cells of the end of the prism at `0` are identities. -/
@@ -245,7 +237,7 @@ at `false`. -/
 theorem prismι₀_eq_comp_prismEnds :
     prismι₀ hE = simplicialPLMap hE (hE.prod Bool)
       (ContinuousMap.prodMk (ContinuousMap.id E) (ContinuousMap.const E false))
-      (ContinuousMap.prodMk_id_const_smul fun _ => rfl) ≫
+      (fun _ _ => Prod.ext rfl rfl) ≫
         prismEnds hE := by
   rw [prismι₀_def, prismEnds_def, simplicialPLMap_comp]
   -- The two maps `E → E × unitInterval` agree pointwise by the definition of `prismEndsMap`.
@@ -256,7 +248,7 @@ at `true`. -/
 theorem prismι₁_eq_comp_prismEnds :
     prismι₁ hE = simplicialPLMap hE (hE.prod Bool)
       (ContinuousMap.prodMk (ContinuousMap.id E) (ContinuousMap.const E true))
-      (ContinuousMap.prodMk_id_const_smul fun _ => rfl) ≫
+      (fun _ _ => Prod.ext rfl rfl) ≫
         prismEnds hE := by
   rw [prismι₁_def, prismEnds_def, simplicialPLMap_comp]
   -- As in `prismι₀_eq_comp_prismEnds`.
@@ -264,30 +256,27 @@ theorem prismι₁_eq_comp_prismEnds :
 
 /-! ### Extension over the prism -/
 
-/-- **A morphism from the lifted simplices of a saturated circle MF-set extends over the
-prism.** For a saturated circle MF-set `Y` and a morphism
-`G : simplicialPL Y.hasPrincipalOrbitBundle ⟶ Y`, there is a morphism
-`K : prism Y.hasPrincipalOrbitBundle ⟶ Y` equal to `G` at both ends, whose map of spaces is the
-map of spaces of `G` after the projection `Y.space × unitInterval → Y.space`. In particular, `K`
-agrees with `G` after `CircleMFSet.simplicialToSimplicialPL` at the end `1`. -/
+/-- **A morphism from the lifted simplices up to piecewise-linear shifts extends over the
+prism.** For a saturated circle MF-set `Y` and a morphism `G : simplicialPL hE ⟶ Y`, there is a
+morphism `K : prism hE ⟶ Y` equal to `G` at both ends, whose map of spaces is the map of spaces of
+`G` after the projection `E × unitInterval → E`. -/
 theorem IsSaturated.exists_prism_extension {Y : CircleMFSet.{0}} (hY : Y.IsSaturated)
-    (G : simplicialPL Y.hasPrincipalOrbitBundle ⟶ Y) :
-    ∃ K : prism Y.hasPrincipalOrbitBundle ⟶ Y,
-      prismι₀ _ ≫ K = G ∧ prismι₁ _ ≫ K = G ∧
+    (G : simplicialPL hE ⟶ Y) :
+    ∃ K : prism hE ⟶ Y,
+      prismι₀ hE ≫ K = G ∧ prismι₁ hE ≫ K = G ∧
         Hom.spaceMap K = (Hom.spaceMap G).comp ContinuousMap.fst := by
-  let hP := Y.hasPrincipalOrbitBundle
-  obtain ⟨K, hK, hKφ⟩ := hY.exists_comp_eq_of_injective (hasCollaredCells_prism_base hP)
-    (prismEnds hP) (injective_prismEnds_base_map hP)
-    (simplicialPLMap (hP.prod Bool) hP ContinuousMap.fst (fun _ _ => by simp) ≫ G)
+  obtain ⟨K, hK, hKφ⟩ := hY.exists_comp_eq_of_injective (hasCollaredCells_prism_base hE)
+    (prismEnds hE) (injective_prismEnds_base_map hE)
+    (simplicialPLMap (hE.prod Bool) hE ContinuousMap.fst (fun _ _ => by simp) ≫ G)
     ((Hom.spaceMap G).comp ContinuousMap.fst)
     (fun c x => (Hom.spaceMap_smul G c x.1 :))
     -- Both sides send `(x, b)` to the image of `x` under the map of spaces of `G`.
     (ContinuousMap.ext fun _ => rfl)
   refine ⟨K, ?_, ?_, hKφ⟩
-  · rw [prismι₀_eq_comp_prismEnds, Category.assoc, hK, ← Category.assoc, simplicialPLMap_comp]
-    exact (congrArg (· ≫ G) (simplicialPLMap_id hP)).trans (Category.id_comp G)
-  · rw [prismι₁_eq_comp_prismEnds, Category.assoc, hK, ← Category.assoc, simplicialPLMap_comp]
-    exact (congrArg (· ≫ G) (simplicialPLMap_id hP)).trans (Category.id_comp G)
+  · rw [prismι₀_eq_comp_prismEnds, Category.assoc, hK, simplicialPLMap_comp_assoc]
+    exact (congrArg (· ≫ G) (simplicialPLMap_id hE)).trans (Category.id_comp G)
+  · rw [prismι₁_eq_comp_prismEnds, Category.assoc, hK, simplicialPLMap_comp_assoc]
+    exact (congrArg (· ≫ G) (simplicialPLMap_id hE)).trans (Category.id_comp G)
 
 end SymplecticGeometry.CircleMFSet
 

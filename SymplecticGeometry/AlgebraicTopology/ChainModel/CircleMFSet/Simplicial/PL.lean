@@ -622,6 +622,7 @@ theorem simplicialPLMap_id :
 
 /-- The morphism induced by a composite of continuous equivariant maps is the composite of the
 morphisms that they induce. -/
+@[reassoc (attr := simp)]
 theorem simplicialPLMap_comp {G : Type} [TopologicalSpace G] [MulAction Circle G]
     [ContinuousSMul Circle G] (hG : HasPrincipalOrbitBundle Circle G) (ψ : C(F, G))
     (hψ : ∀ (c : Circle) x, ψ (c • x) = c • ψ x) :
