@@ -120,14 +120,14 @@ points on `C.markAt v _ _`. These are the cross ratios of `C.moveMarks` with the
 The thick domain `TreeCurve.reglueThickDomain Z σ τ v` of the parameters `(σ, τ)` on `v`, as for
 `CurveChart.BranchCoordinates.thickDomain` in `StableMap/GluingChart.lean` but in the
 coordinates of this file, is the set of homogeneous coordinates `w` that, at each branch `e` on
-`v`, lie in no open disc of radius `‖τ e.1‖ ^ (1 / 2)` around the moved flag point of `e` in the
-coordinate `u ↦ Z e *ᵥ ![σ e + u, 1]`. It is written as an inequality between the entries of
-`adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w`, which is homogeneous in `w`, holds at the branches whose
-node stays, and needs no case split on `τ e.1`. On it, at a branch `e` on `v`, the point of `w`
-is the moved flag point only where the node of `e` stays
-(`TreeCurve.eq_zero_of_mem_reglueThickDomain`), and the gluing parameter `τ e.1 / u`, `u` the
-coordinate of `w` in that chart, has norm at most `‖τ e.1‖ ^ (1 / 2)`
-(`TreeCurve.norm_div_sq_le_of_mem_reglueThickDomain`).
+`v` with `Z e` invertible, lie in no open disc of radius `‖τ e.1‖ ^ (1 / 2)` around the moved flag
+point of `e` in the coordinate `u ↦ Z e *ᵥ ![σ e + u, 1]`. It is written as an inequality between
+the entries of `adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w`, which makes sense for every `Z e`, is
+homogeneous in `w`, holds at the branches whose node stays, and needs no case split on `τ e.1`.
+On it, at a branch `e` on `v` with `Z e` invertible, the point of `w` is the moved flag point
+only where the node of `e` stays (`TreeCurve.eq_zero_of_mem_reglueThickDomain`), and the gluing
+parameter `τ e.1 / u`, `u` the coordinate of `w` in that chart, has norm at most
+`‖τ e.1‖ ^ (1 / 2)` (`TreeCurve.norm_div_sq_le_of_mem_reglueThickDomain`).
 
 ## Main definitions
 
@@ -673,8 +673,8 @@ open Matrix
 /-- **The thick domain** of the node positions `σ` and gluing parameters `τ` on the component
 `v`: the homogeneous coordinates `w` such that, at every branch `e` on `v`, the vector
 `a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` satisfies `‖τ e.1‖ * ‖a 1‖ ^ 2 ≤ ‖a 0‖ ^ 2`.
-Where `a 1 ≠ 0`, the point of `w` is the point `σ e + a 0 / a 1` of the coordinate
-`u ↦ Z e *ᵥ ![u, 1]` of `e`, so the condition says that it lies in no open disc of radius
+Where `Z e` is invertible and `a 1 ≠ 0`, the point of `w` is the point `σ e + a 0 / a 1` of the
+coordinate `u ↦ Z e *ᵥ ![u, 1]` of `e`, so the condition says that it lies in no open disc of radius
 `‖τ e.1‖ ^ (1 / 2)` around the moved flag point `Z e *ᵥ ![σ e, 1]` of `e`; it holds at every
 branch whose node stays, `τ e.1 = 0`. The condition is homogeneous in `w`
 (`TreeCurve.smul_mem_reglueThickDomain`). -/
@@ -683,6 +683,14 @@ def reglueThickDomain (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
   {w | ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v →
     ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ ^ 2 ≤
       ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ ^ 2}
+
+/-- The definition of the thick domain. -/
+theorem reglueThickDomain_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
+    (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (v : C.V) :
+    C.reglueThickDomain Z σ τ v = {w | ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v →
+      ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ ^ 2 ≤
+        ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ ^ 2} :=
+  (rfl)
 
 variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serreGraph C.data).E → ℂ}
   {τ : C.Flag → ℂ} {v : C.V} {w : Fin 2 → ℂ}
@@ -723,9 +731,10 @@ theorem norm_le_sq_of_mem_reglueThickDomain (hw : w ∈ C.reglueThickDomain Z σ
   rw [norm_div, div_pow, le_div_iff₀ (by positivity)]
   exact hw e he
 
-/-- In the thick domain, at a branch `e` on `v` where `w` is the moved flag point of `e`, that is,
-`a 0 = 0` and `a 1 ≠ 0` for `a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w`, the node of `e`
-stays. -/
+/-- In the thick domain, at a branch `e` on `v` where `a 0 = 0` and `a 1 ≠ 0` for
+`a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w`, the node of `e` stays. When `Z e` is invertible,
+these two conditions say that `w` is a multiple of the moved flag point `Z e *ᵥ ![σ e, 1]`
+of `e`. -/
 theorem eq_zero_of_mem_reglueThickDomain (hw : w ∈ C.reglueThickDomain Z σ τ v)
     {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v)
     (h₀ : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 = 0)
