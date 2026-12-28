@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Stratum
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark.Basic
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 
 /-!
