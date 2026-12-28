@@ -235,9 +235,8 @@ theorem pushforward_faceAt_val_map_apply {m n : ℕ} (f : Y ⟶ Z)
   let S : (Y.circleCell g.idx).total.Idx := ((s, ⊤) : _ × PLCell.circle.Idx)
   let S' : (Z.circleCell ((Hom.base f).map g.idx)).total.Idx :=
     ((((Hom.base f).iso g.idx).idxIso s, ⊤) : _ × PLCell.circle.Idx)
-  have hu : ((Hom.toMFSet f).iso g.idx).idxIso S = S' := by
-    rw [Hom.toMFSet_iso]
-    exact Prod.ext (Hom.totalIso_cellHom_idxIso_apply_fst f g.idx S) (Subsingleton.elim _ _)
+  have hu : ((Hom.toMFSet f).iso g.idx).idxIso S = S' :=
+    Prod.ext (Hom.totalIso_cellHom_idxIso_apply_fst f g.idx S) (Subsingleton.elim _ _)
   have h : Z.toMFSet.faceIdx ((Hom.toMFSet f).map g.idx) S' =
       (Hom.toMFSet f).map (Y.toMFSet.faceIdx g.idx S) :=
     ((Hom.base f).map_faceIdx g.idx s).symm
@@ -247,10 +246,8 @@ theorem pushforward_faceAt_val_map_apply {m n : ℕ} (f : Y ⟶ Z)
   let y' : (Z.circleCell ((Hom.base f).map g.idx)).total.face S' :=
     ⟨CircleCell.Hom.totalIso (Hom.cellHom f g.idx) y.val, by
       have := (PLCell.Iso.face ((Hom.toMFSet f).iso g.idx) S y).property
-      rwa [PLCell.Iso.face_apply_coe, hu, ConcreteCategory.congr_hom (Hom.toMFSet_iso f g.idx)]
-        at this⟩
-  have key := (Hom.toMFSet f).iso_faceIso_apply_of_eq y hu h y'
-    (ConcreteCategory.congr_hom (Hom.toMFSet_iso f g.idx) y.val).symm
+      rwa [PLCell.Iso.face_apply_coe, hu] at this⟩
+  have key := (Hom.toMFSet f).iso_faceIso_apply_of_eq y hu h y' rfl
   rw [Hom.toMFSet_iso, IsIso.inv_hom_id_apply] at key
   have key' : p = _ := (IsIso.inv_hom_id_apply
     (CircleCell.Hom.totalIso (Hom.cellHom f (Y.base.faceIdx g.idx s))) p).symm.trans key
@@ -263,10 +260,8 @@ theorem pushforward_faceAt_val_map_apply {m n : ℕ} (f : Y ⟶ Z)
     refine Eq.trans (congrArg (inv (Z.toMFSet.faceIso _ S')) ?_)
       (IsIso.hom_inv_id_apply (Z.toMFSet.faceIso _ S') y')
     refine Prod.ext ?_ rfl
-    rw [PLCell.eqToHom_apply, PLCell.eqToHom_apply]
-    -- The two casts compose to one along an equality of cells that holds by definition: the
-    -- index `(Hom.toMFSet f).map g.idx` is `f.base.map g.idx`.
-    exact eq_of_heq ((cast_heq _ _).trans (cast_heq _ _))
+    rw [PLCell.eqToHom_apply, PLCell.eqToHom_apply, cast_cast, cast_eq]
+    rfl
   calc EquivariantCellMap.map (X := X) (pushforward f (g.faceAt s hs)).val p =
         Prod.map id (Hom.spaceMap f) (EquivariantCellMap.map (X := X) g.val y.val) :=
       (EquivariantCellMap.pushforward_map_apply f _ p).trans

@@ -444,7 +444,7 @@ variable (Y Y') in
 @[simp]
 theorem prodBaseMap_id : prodBaseMap (𝟙 Y) (𝟙 Y') = 𝟙 (Y.prodBase Y') :=
   MFSet.circleShearMap_id _ (MFSet.prodMap_id Y.base Y'.base) _
-    (fun p n => by rw [id_shift_apply, id_shift_apply, sub_zero]) _ _
+    (fun p n => by rw [id_shift_apply, id_shift_apply, sub_zero]) _
 
 /-- The product of morphisms on the MF-sets of bases preserves composition. -/
 @[simp]
@@ -466,7 +466,7 @@ theorem prodBaseMap_comp (f : Y ⟶ Z) (g : Z ⟶ W) (f' : Y' ⟶ Z') (g' : Z' �
             ((MFSet.prodMap (Hom.base f) (Hom.base f')).iso p n).2 :=
         congrArg (Hom.shift g' _) (PLCell.Iso.snd_prod_apply _ _ n).symm
       rw [comp_shift_apply, comp_shift_apply, h₁, h₂]
-      exact add_sub_add_comm _ _ _ _) _
+      exact add_sub_add_comm _ _ _ _)
 
 /-- The **product of morphisms** `f : Y ⟶ Z` and `f' : Y' ⟶ Z'` of circle MF-sets,
 `prod Y Y' ⟶ prod Z Z'`: the map `Prod.map` of the maps of spaces, which is equivariant for the
