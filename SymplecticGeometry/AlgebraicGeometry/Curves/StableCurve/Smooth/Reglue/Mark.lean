@@ -31,13 +31,13 @@ mark is proportional to the vector of the mark `l` of `T` at the same point, if 
 to no other vector of a special point of `v`. So the cross ratios are the extended cross ratios of
 the points of the special points at the projections, of which no three coincide
 (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend`,
-`TreeCurve.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair`, for the pair of the new mark and `l`,
-or for the new mark alone). These points are the projections of the marks of the tree
-`T.addMark P`, `P` the point of the glued curve at `ofHomogeneous w` on `v`, onto the image of a
-component of `C` (`TreeCurve.exists_pointToward_addMark`), so they give the cross ratios of
-`T.addMark P` (`TreeCurve.crossRatios_eq_crossRatioExtend`). That tree is stable
-(`TreeCurve.IsStable.addMark`) and its stabilization gives `remarkMove`
-(`remarkMove_fiberSmoothPoints`).
+`TreeCurve.noThreeCoincide_ofHomogeneous_of_pair`, for the pair of the new mark and `l`,
+or for the new mark alone). On that component of `T`, these points are the projection of `P`, the
+point of the glued curve at `ofHomogeneous w` on `v`, for the new mark, and those of the marks of
+`T` for the others, so they give the cross ratios of `T.addMark P`
+(`TreeCurve.crossRatios_addMark`).
+That tree is stable (`TreeCurve.IsStable.addMark`), and `Subtype.mkD` of its cross ratios is
+`remarkMove` (`TreeCurve.mkD_crossRatios_addMark_moveMarks`).
 
 ## Main results
 
@@ -78,10 +78,10 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
 omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
 /-- On the tree `C.markAt v z hz`, give the special points the coordinates of `y`, those of the
 marks `inr j` being `x j` and that of the new mark being `w`. The point of these coordinates at
-the special point at the projection of a mark `o` onto `u` is the projection of the mark `o` of
-the tree `T.addMark P` onto the image of `u` given by `TreeCurve.exists_pointToward_addMark`,
-where `T = C.moveMarks` with the marks `inr j` at the points `ofHomogeneous (x j)` and `P` is
-the point of the glued curve at `ofHomogeneous w` on `v`. -/
+the special point at the projection of a mark `o` onto `u` is the projection onto `u`, in the tree
+`T = C.moveMarks` with the marks `inr j` at the points `ofHomogeneous (x j)`, of the point `P` of
+the glued curve at `ofHomogeneous w` on `v` if `o` is the new mark, and of the mark `o` of `T`
+otherwise. These are the points that `TreeCurve.crossRatios_addMark` reads for `T.addMark P`. -/
 private theorem ofHomogeneous_eq_elim_pointToward_moveMarks
     (hyC : ∀ p, ofHomogeneous (y p) = (C.marking.specialPoint p).2) {x : M → Fin 2 → ℂ}
     (hgi : Function.Injective (C.reglueMovedPoints x))
@@ -176,21 +176,15 @@ theorem reglueMoveCrossRatios_zero_eq_crossRatios_addMark
     Sigma.ext (hp k).1 (heq_of_eq (hp k).2)
   rw [D.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend Y' (i₀ := Option.none)
     (j₀ := j₀) hpair hZ' q hp]
-  obtain ⟨g, hg⟩ := T.exists_pointToward_addMark P
-  -- The projections onto the image of `plumbComponent D q` are the points of `p k`.
-  have hpt (k : Fin 4) :
-      (T.addMark P).pointToward (g (D.plumbComponent q)) (q k) = ofHomogeneous (Y' (p k)) := by
-    refine Eq.trans ?_ (C.ofHomogeneous_eq_elim_pointToward_moveMarks y hyC hgi hgn hgk hz w
-      (hp k)).symm
-    rcases q k with _ | i
-    · exact (hg _).1
-    · exact (hg _).2 i
-  rw [crossRatios_eq_crossRatioExtend (v := g (D.plumbComponent q)) <|
-    Function.noThreeCoincide_iff.2 fun a b d hab had hbd h ↦ by
-      rw [hpt, hpt] at h ⊢
-      exact D.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair Y' (i₀ := Option.none)
-        (j₀ := j₀) hpair q hp hab had hbd h]
-  simp only [hpt]
+  -- The points of `p k` are the projections onto `plumbComponent D q` that
+  -- `TreeCurve.crossRatios_addMark` reads on `T` for the labels of `T.addMark P`, and no three of
+  -- them coincide.
+  have hpt (k : Fin 4) : ofHomogeneous (Y' (p k)) = (q k).elim
+      (T.pointTowardPoint (D.plumbComponent q) P) (T.pointToward (D.plumbComponent q)) :=
+    C.ofHomogeneous_eq_elim_pointToward_moveMarks y hyC hgi hgn hgk hz w (hp k)
+  have h3 := D.noThreeCoincide_ofHomogeneous_of_pair Y' (i₀ := Option.none) (j₀ := j₀) hpair q hp
+  simp only [hpt] at h3 ⊢
+  exact (T.crossRatios_addMark P h3).symm
 
 include hy hZ in
 /-- **At `σ = 0`, `τ = 0` the regluing with an extra point is `remarkMove`, for every extra
@@ -260,11 +254,8 @@ theorem eventually_reglueMove_zero_eq_remarkMove (hC : C.IsStable)
   have hst := (hC.moveMarks_reglueMovedPoints hgi hgn hgk).addMark
     (Quotient.mk _ ⟨v, ofHomogeneous w⟩)
   have hcr := C.reglueMoveCrossRatios_zero_eq_crossRatios_addMark y hZ hyC hgi hgn hgk hz hpair
-  rw [C.reglueMove_eq_mkD hC hz hn, remarkMove_fiberSmoothPoints hC hgi hgn hgk]
-  refine Subtype.ext ?_
-  rw [Subtype.coe_mkD_of_pos (hcr ▸ crossRatios_mem_moduliSet _ hst), hcr, coe_toModuli]
-  funext q
-  rw [crossRatios_stabilize]
+  rw [C.reglueMove_eq_mkD hC hz hn, hcr]
+  exact C.mkD_crossRatios_addMark_moveMarks hC hgi hgn hgk hst _
 
 end Mark
 

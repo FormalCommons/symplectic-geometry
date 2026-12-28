@@ -213,7 +213,7 @@ theorem isIso_localHomologyMap_singleton_of_isEmbedding [T1Space N] {g : C(M, N)
     exact isOpen_interior
   have := hg.t1Space
   exact isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp R
-    (j := ⟨((↑) : U → M), continuous_subtypeVal⟩) hU.isOpenEmbedding_subtypeVal g hgU
+    (j := ContinuousMap.subtypeVal U) hU.isOpenEmbedding_subtypeVal g hgU
     ⟨x, mem_interior_iff_mem_nhds.2 hx⟩ h k
 
 /-- **Excision at a point of a neighbourhood.** If `s` is a neighbourhood of a point `x` of a `T₁`

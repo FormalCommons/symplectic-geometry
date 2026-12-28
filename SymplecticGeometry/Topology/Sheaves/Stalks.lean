@@ -88,7 +88,9 @@ restriction to `U ⊓ V`, the proof follows.
 * `TopCat.Presheaf.germ_stalkPushforwardIso_hom`, `TopCat.Presheaf.germ_stalkPushforwardIso_inv`:
   the isomorphism sends the germ at `f x` of a section of `f_* F` over `U` to the germ at `x` of
   the same section of `F` over `f⁻¹ U`, and back.
-* `TopCat.Presheaf.stalkPushforwardIso_hom_naturality`: the isomorphism is natural in `F`.
+* `TopCat.Presheaf.stalkPushforwardIso_hom_naturality`: the isomorphism is natural in `F`; so
+  `f_* α` is an isomorphism on stalks at `f x` if and only if `α` is one at `x`
+  (`TopCat.Presheaf.isIso_stalkFunctor_map_pushforward_map_iff`).
 * `TopCat.Sheaf.pullbackPushforwardUnit`: the unit `F ⟶ f_* f^* F` of the adjunction between
   Mathlib's sheaf pullback and sheaf pushforward, on underlying presheaves, with its naturality
   `TopCat.Sheaf.pullbackPushforwardUnit_naturality` and its description
@@ -154,6 +156,8 @@ restriction to `U ⊓ V`, the proof follows.
   image under `TopCat.Presheaf.stalkPushforward` of the germ of the latter.
 * `TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range`: the stalk of `f_* F` at a
   point outside the closure of the range of `f` is zero.
+* `TopCat.Sheaf.isZero_stalk_pushforward_subtypeVal_of_isClosed`: the same for the inclusion of a
+  closed set, at a point outside it.
 -/
 
 public section
@@ -237,6 +241,16 @@ theorem stalkPushforwardIso_hom_naturality {f : X ⟶ Y} (hf : IsInducing f) {F 
     (stalkFunctor C (f x)).map ((pushforward C f).map α) ≫ (stalkPushforwardIso hf G x).hom =
       (stalkPushforwardIso hf F x).hom ≫ (stalkFunctor C x).map α := by
   rw [stalkPushforwardIso_hom, stalkPushforwardIso_hom, stalkPushforward_naturality]
+
+/-- For an inducing map `f : X ⟶ Y`, a morphism `α : F ⟶ G` of presheaves on `X` and a point `x`
+of `X`, the pushforward `f_* α` is an isomorphism on stalks at `f x` if and only if `α` is one
+on stalks at `x`. -/
+theorem isIso_stalkFunctor_map_pushforward_map_iff {f : X ⟶ Y} (hf : IsInducing f)
+    {F G : X.Presheaf C} (α : F ⟶ G) (x : X) :
+    IsIso ((stalkFunctor C (f x)).map ((pushforward C f).map α)) ↔
+      IsIso ((stalkFunctor C x).map α) := by
+  rw [← isIso_comp_right_iff _ (stalkPushforwardIso hf G x).hom,
+    stalkPushforwardIso_hom_naturality, isIso_comp_left_iff]
 
 /-- For an inducing map `f : X ⟶ Y`, presheaves `F` on `X` and `G` on `Y`, an isomorphism
 `α : f_* F ≅ G` and a point `x` of `X`, the stalk of `F` at `x` is isomorphic to the stalk of `G`
@@ -965,6 +979,14 @@ theorem isZero_stalk_pushforward_of_notMem_closure_range (f : X ⟶ Y) (F : X.Sh
   rw [← Presheaf.germ_res _ (homOfLE inf_le_left : U ⊓ V ⟶ U) y (show y ∈ U ⊓ V from ⟨hyU, hy⟩),
     Category.assoc, Category.assoc,
     hZ.eq_of_src (Presheaf.germ _ _ _ _ ≫ 𝟙 _) (Presheaf.germ _ _ _ _ ≫ 0)]
+
+/-- The stalk of the pushforward `i_* F` along the inclusion `i` of a closed set `s` vanishes at
+every point outside `s`. -/
+theorem isZero_stalk_pushforward_subtypeVal_of_isClosed {s : Set X} (hs : IsClosed s)
+    (F : (TopCat.of s).Sheaf C) {x : X} (hx : x ∉ s) :
+    IsZero (((pushforward C (ofHom (ContinuousMap.subtypeVal s))).obj F).presheaf.stalk x) :=
+  isZero_stalk_pushforward_of_notMem_closure_range _ _ fun h ↦
+    hx (hs.closure_eq ▸ closure_mono (by rintro _ ⟨y, rfl⟩; exact y.property) h)
 
 end Zero
 

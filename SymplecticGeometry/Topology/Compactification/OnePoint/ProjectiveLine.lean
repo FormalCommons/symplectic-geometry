@@ -42,7 +42,8 @@ Over a normed field, the point of `u ≠ 0` lies in the closed disc of radius `a
 for `0 < b`, exactly when `b * ‖u 0‖ ≤ a * ‖u 1‖`
 (`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`).
 
-A quotient `projDiv a b` of finite points that is finite has `b ≠ 0`
+A quotient `projDiv a b` of finite points is `∞` exactly when `b = 0`
+(`OnePoint.coe_projDiv_coe_eq_infty_iff`), so a finite one has `b ≠ 0`
 (`OnePoint.ne_zero_of_coe_projDiv_coe_ne_infty`). So, for maps `f` and `g` to a nontrivially
 normed field with `g` continuous at `x`, if `projDiv (f x) (g x)` is finite, then near `x` the
 affine chart `OnePoint.affineChart` reads `projDiv (f y) (g y)` as `f y / g y`
@@ -57,11 +58,19 @@ open scoped MatrixGroups
 
 namespace OnePoint
 
+/-- A quotient of finite points is `∞` exactly when its denominator is `0`. -/
+@[simp]
+theorem coe_projDiv_coe_eq_infty_iff {F : Type*} [DivisionRing F] {a b : F} :
+    projDiv (a : OnePoint F) (b : OnePoint F) = ∞ ↔ b = 0 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ coe_projDiv_coe_zero a⟩
+  by_contra hb
+  rw [coe_projDiv_coe _ hb] at h
+  exact coe_ne_infty _ h
+
 /-- A quotient of finite points that is not `∞` has a nonzero denominator. -/
 theorem ne_zero_of_coe_projDiv_coe_ne_infty {F : Type*} [DivisionRing F] {a b : F}
-    (h : projDiv (a : OnePoint F) (b : OnePoint F) ≠ ∞) : b ≠ 0 := by
-  rintro rfl
-  exact h (coe_projDiv_coe_zero a)
+    (h : projDiv (a : OnePoint F) (b : OnePoint F) ≠ ∞) : b ≠ 0 :=
+  mt coe_projDiv_coe_eq_infty_iff.2 h
 
 /-- **The affine reading of a finite quotient is the quotient nearby.** Let `f` and `g` be maps
 to a nontrivially normed field `F`, with `g` continuous at `x`. If `projDiv (f x) (g x)` is not
