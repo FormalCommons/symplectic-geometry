@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simpli
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Family
 
 /-!
-# The simplices of a triangulation of a circle MF-set, up to piecewise-linear shifts
+# The cylinder of a triangulation of a circle MF-set onto lifted simplices up to PL shifts
 
 Let `Y` be a circle MF-set and `τ` an ordered triangulation of its MF-set of bases. For an index
 `i` and a simplex `σ` of the triangulation of the cell `τ.cell i`, the map along the assignment by
@@ -34,10 +34,31 @@ not equal, but they have the same class. This is why the end `1` of the cylinder
 triangulation of a circle MF-set is `simplicialPL` and not the circle MF-set of lifted simplices
 themselves; the cylinder is that of Pardon's proof of [Pardon2016, Lemma 8.7.10].
 
+The circle MF-set `SymplecticGeometry.CircleMFSet.triangulationCylinder τ hτ` has space `Y.space`
+and as base the cylinder MF-set `SymplecticGeometry.MFSet.triangulationCylinder` of this
+assignment. Its maps (`SymplecticGeometry.CircleMFSet.triangulationCylinderMap`) are those of `Y`
+on the copy of `Y` at the end `0`, `(n, t) ↦ Y.map i n` on the cylinder on `τ.cell i`
+(`SymplecticGeometry.MFSet.cylinderLift`), and those of `simplicialPL` on its copy at the end `1`.
+Its face shifts (`SymplecticGeometry.CircleMFSet.triangulationCylinderFaceShift`) are those of `Y`
+and of `simplicialPL` on their copies, those of `Y` at the faces `s × Δ¹` and `s × {0}` of a
+cylinder, read at the point below in the face of `Y.base.cell i` at `s`, and at a face `σ × {1}`
+the piecewise-linear shift of `exists_isPLMap_smul_map_simplicialPLAssignment_idx`, chosen. The
+inclusions of the two ends, `SymplecticGeometry.CircleMFSet.triangulationCylinderι₀` and
+`SymplecticGeometry.CircleMFSet.triangulationCylinderι₁`, have the identity of `Y.space` as map of
+spaces, the inclusions of the ends of `MFSet.triangulationCylinder` as morphisms of bases, and
+shift `0`.
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.simplicialPLAssignment`: the assignment of the simplices of an
   ordered triangulation of the base of `Y` to the base of `simplicialPL Y.hasPrincipalOrbitBundle`.
+* `SymplecticGeometry.CircleMFSet.triangulationCylinderMap`,
+  `SymplecticGeometry.CircleMFSet.triangulationCylinderFaceShift`: the maps and face shifts of the
+  cylinder.
+* `SymplecticGeometry.CircleMFSet.triangulationCylinder`: the cylinder of an ordered
+  triangulation of the base of `Y`, as a circle MF-set.
+* `SymplecticGeometry.CircleMFSet.triangulationCylinderι₀`,
+  `SymplecticGeometry.CircleMFSet.triangulationCylinderι₁`: the inclusions of its two ends.
 
 ## Main results
 
@@ -49,6 +70,8 @@ themselves; the cylinder is that of Pardon's proof of [Pardon2016, Lemma 8.7.10]
   identifications of `τ`.
 * `SymplecticGeometry.CircleMFSet.exists_isPLMap_smul_map_simplicialPLAssignment_idx`: the map of
   the index of a simplex in `simplicialPL` is a piecewise-linear shift of the map of the simplex.
+* `SymplecticGeometry.CircleMFSet.hasCollaredCells_triangulationCylinder_base`: the cells of the
+  base of the cylinder are collared when those of `Y.base` are.
 
 ## References
 
@@ -219,6 +242,237 @@ theorem exists_isPLMap_smul_map_simplicialPLAssignment_idx (i : Y.base.ι)
     stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one σ)) x),
     hp.comp (Iso.isPLMap _), fun x => ?_⟩
   exact (h _).trans (cellMapFamilyHomAlong_app_apply_cylinderFaceAtOneIso_comp _ _ i σ _ x)
+
+/-! ### The circle MF-set of the cylinder -/
+
+open TriangulationCylinderIdx (zero cyl one)
+
+/-- The maps of `CircleMFSet.triangulationCylinder τ hτ` to `Y.space`: `Y.map i` on the copy
+`zero i` of `Y`, the map `(n, t) ↦ Y.map i n` on the cylinder `cyl i` on `τ.cell i`
+(`MFSet.cylinderLift`), and the map of `simplicialPL Y.hasPrincipalOrbitBundle` on the copy
+`one k`. -/
+@[expose]
+def triangulationCylinderMap :
+    (j : (triangulationCylinder (simplicialPLAssignment τ hτ)).ι) →
+      C((triangulationCylinder (simplicialPLAssignment τ hτ)).cell j, Y.space)
+  | zero i => Y.map i
+  | cyl i => cylinderLift Y.space (simplicialPLAssignment τ hτ) i (Y.map i)
+  | one k => (simplicialPL Y.hasPrincipalOrbitBundle).map k
+
+/-- On the copy `zero i` of `Y`, the map of the cylinder is `Y.map i`. -/
+@[simp]
+theorem triangulationCylinderMap_zero (i : Y.base.ι) :
+    triangulationCylinderMap τ hτ (zero i) = Y.map i :=
+  (rfl)
+
+/-- On the cylinder `cyl i`, the map of the cylinder takes a point to the value of `Y.map i` at
+its first coordinate. -/
+@[simp]
+theorem triangulationCylinderMap_cyl_apply (i : Y.base.ι) (p : (τ.cell i).cylinder) :
+    triangulationCylinderMap τ hτ (cyl i) p = Y.map i p.1 :=
+  cylinderLift_apply _ _ i _ p
+
+/-- On the copy `one k` of an index of `simplicialPL`, the map of the cylinder is the map of
+`simplicialPL` at `k`. -/
+@[simp]
+theorem triangulationCylinderMap_one (k : (simplicialPL Y.hasPrincipalOrbitBundle).base.ι) :
+    triangulationCylinderMap τ hτ (one k) = (simplicialPL Y.hasPrincipalOrbitBundle).map k :=
+  (rfl)
+
+/-- The face shifts of `CircleMFSet.triangulationCylinder τ hτ`: those of `Y` on the copies of
+`Y`, and at the faces `s × Δ¹` and `s × {0}` of a cylinder, read at the point of the face of
+`Y.base.cell i` at `s` below; those of `simplicialPL Y.hasPrincipalOrbitBundle` on its copies;
+and at the face `σ × {1}` of the cylinder of `i`, a piecewise-linear shift between `Y.map i` and
+the map of the index of `σ` in `simplicialPL`, chosen by
+`CircleMFSet.exists_isPLMap_smul_map_simplicialPLAssignment_idx`. -/
+@[expose]
+def triangulationCylinderFaceShift :
+    (j : (triangulationCylinder (simplicialPLAssignment τ hτ)).ι) →
+      (s : ((triangulationCylinder (simplicialPLAssignment τ hτ)).cell j).Idx) →
+      ((triangulationCylinder (simplicialPLAssignment τ hτ)).cell j).face s →
+        AddCircle (1 : ℝ)
+  | zero i, s => Y.faceShift i s
+  | cyl i, interval s => fun x =>
+    Y.faceShift i s ((τ.plTriangulation i).toPLCellFaceIso s (cylinderFaceIntervalIso _ s x).1)
+  | cyl i, atZero s => fun x =>
+    Y.faceShift i s
+      ((τ.plTriangulation i).toPLCellFaceIso s ((τ.cell i).cylinderFaceAtZeroIso s x))
+  | cyl i, atOne σ => (exists_isPLMap_smul_map_simplicialPLAssignment_idx τ hτ i σ).choose
+  | one k, V => (simplicialPL Y.hasPrincipalOrbitBundle).faceShift k V
+
+/-- The face shifts of `CircleMFSet.triangulationCylinder τ hτ` are piecewise linear. -/
+theorem isPLMap_triangulationCylinderFaceShift :
+    ∀ (j : (triangulationCylinder (simplicialPLAssignment τ hτ)).ι)
+      (s : ((triangulationCylinder (simplicialPLAssignment τ hτ)).cell j).Idx),
+      (((triangulationCylinder (simplicialPLAssignment τ hτ)).cell j).face
+        s).triangulation.IsPLMap addCircle (triangulationCylinderFaceShift τ hτ j s)
+  | zero i, s => Y.isPLMap_faceShift i s
+  | cyl i, interval s => (Y.isPLMap_faceShift i s).comp
+    ((Iso.isPLMap _).comp ((isPLMap_cylinder_fst _).comp (Iso.isPLMap _)))
+  | cyl i, atZero s => (Y.isPLMap_faceShift i s).comp ((Iso.isPLMap _).comp (Iso.isPLMap _))
+  | cyl i, atOne σ => (exists_isPLMap_smul_map_simplicialPLAssignment_idx τ hτ i σ).choose_spec.1
+  | one k, V => (simplicialPL Y.hasPrincipalOrbitBundle).isPLMap_faceShift k V
+
+/-- The face identifications of `CircleMFSet.triangulationCylinder τ hτ`, followed by its face
+shifts, commute with its maps to `Y.space`. -/
+theorem smul_triangulationCylinderMap_faceIso :
+    ∀ (j : (triangulationCylinder (simplicialPLAssignment τ hτ)).ι)
+      (s : ((triangulationCylinder (simplicialPLAssignment τ hτ)).cell j).Idx)
+      (x : ((triangulationCylinder (simplicialPLAssignment τ hτ)).cell j).face s),
+      (triangulationCylinderFaceShift τ hτ j s x).toCircle •
+          triangulationCylinderMap τ hτ ((triangulationCylinder _).faceIdx j s)
+            ((triangulationCylinder (simplicialPLAssignment τ hτ)).faceIso j s x) =
+        triangulationCylinderMap τ hτ j x.val
+  | zero i, s, x => Y.smul_map_faceIso i s x
+  | cyl i, interval s, x => by
+    -- The face index and face identification of the cylinder at `s × Δ¹` are, by definition,
+    -- `cyl (Y.base.faceIdx i s)` and the cylinder of `τ.faceIso i s`; `rw` cannot reach them
+    -- through `triangulationCylinder_faceIso_cyl_interval`, since the point depends on them.
+    change (Y.faceShift i s ((τ.plTriangulation i).toPLCellFaceIso s
+          (cylinderFaceIntervalIso _ s x).1)).toCircle •
+        triangulationCylinderMap τ hτ (cyl (Y.base.faceIdx i s))
+          ((cylinderFaceIntervalIso (τ.cell i) s ≫
+            Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)) x) =
+      triangulationCylinderMap τ hτ (cyl i) x.val
+    have e : (τ.faceIso i s (cylinderFaceIntervalIso (τ.cell i) s x).1 :
+        Y.base.cell (Y.base.faceIdx i s)) = Y.base.faceIso i s
+          ((τ.plTriangulation i).toPLCellFaceIso s (cylinderFaceIntervalIso _ s x).1) :=
+      (τ.faceIso_apply_coe i s _).trans
+        (congrArg _ (Subtype.ext (PLTriangulation.toPLCellFaceIso_apply_coe _ _ _).symm))
+    rw [triangulationCylinderMap_cyl_apply, triangulationCylinderMap_cyl_apply,
+      ConcreteCategory.comp_apply, Iso.fst_cylinder_apply, e, Y.smul_map_faceIso,
+      PLTriangulation.toPLCellFaceIso_apply_coe, cylinderFaceIntervalIso_apply_fst_coe]
+  | cyl i, atZero s, x => by
+    -- As above, for the face at `s × {0}`, of index `zero (Y.base.faceIdx i s)`.
+    change (Y.faceShift i s ((τ.plTriangulation i).toPLCellFaceIso s
+          ((τ.cell i).cylinderFaceAtZeroIso s x))).toCircle •
+        Y.map (Y.base.faceIdx i s) (((τ.cell i).cylinderFaceAtZeroIso s ≫ τ.faceIso i s ≫
+          inv (τ.cellIso (Y.base.faceIdx i s))) x) =
+      triangulationCylinderMap τ hτ (cyl i) x.val
+    have e : (τ.faceIso i s ((τ.cell i).cylinderFaceAtZeroIso s x) :
+        Y.base.cell (Y.base.faceIdx i s)) = Y.base.faceIso i s
+          ((τ.plTriangulation i).toPLCellFaceIso s ((τ.cell i).cylinderFaceAtZeroIso s x)) :=
+      (τ.faceIso_apply_coe i s _).trans
+        (congrArg _ (Subtype.ext (PLTriangulation.toPLCellFaceIso_apply_coe _ _ _).symm))
+    rw [triangulationCylinderMap_cyl_apply, ConcreteCategory.comp_apply,
+      ConcreteCategory.comp_apply, PLTriangulation.inv_isoToPLCell_apply, e, Y.smul_map_faceIso,
+      PLTriangulation.toPLCellFaceIso_apply_coe, cylinderFaceAtZeroIso_apply_coe]
+  | cyl i, atOne σ, x =>
+    ((exists_isPLMap_smul_map_simplicialPLAssignment_idx τ hτ i σ).choose_spec.2 x).trans
+      (triangulationCylinderMap_cyl_apply τ hτ i x.val).symm
+  | one k, V, x => (simplicialPL Y.hasPrincipalOrbitBundle).smul_map_faceIso k V x
+
+
+/-- The **cylinder of an ordered triangulation** `τ` of the base of a circle MF-set `Y`, as a circle
+MF-set with space `Y.space`. Its base is the cylinder MF-set `MFSet.triangulationCylinder` of the
+assignment `CircleMFSet.simplicialPLAssignment τ hτ`: a copy of `Y` at the end `0`, the cylinder
+on `τ.cell i` for each index `i`, with the map `(n, t) ↦ Y.map i n`, and a copy of
+`simplicialPL Y.hasPrincipalOrbitBundle` at the end `1`. Its face shifts are those of `Y` and of
+`simplicialPL` on their copies and at the faces `s × Δ¹` and `s × {0}` of the cylinders, and at
+the face `σ × {1}` of a cylinder, a piecewise-linear shift between `Y.map i` on `σ` and the map of
+its class in `simplicialPL` (`CircleMFSet.triangulationCylinderFaceShift`). This is the cylinder
+of Pardon's proof of [Pardon2016, Lemma 8.7.10]. -/
+@[expose, implicit_reducible]
+def triangulationCylinder : CircleMFSet.{0} where
+  base := MFSet.triangulationCylinder (simplicialPLAssignment τ hτ)
+  space := Y.space
+  hasPrincipalOrbitBundle := Y.hasPrincipalOrbitBundle
+  map := triangulationCylinderMap τ hτ
+  faceShift := triangulationCylinderFaceShift τ hτ
+  isPLMap_faceShift := isPLMap_triangulationCylinderFaceShift τ hτ
+  smul_map_faceIso := smul_triangulationCylinderMap_faceIso τ hτ
+
+/-- The base of `CircleMFSet.triangulationCylinder τ hτ` is the cylinder MF-set of the assignment
+`CircleMFSet.simplicialPLAssignment τ hτ`. -/
+@[simp]
+theorem triangulationCylinder_base :
+    (triangulationCylinder τ hτ).base = MFSet.triangulationCylinder (simplicialPLAssignment τ hτ) :=
+  (rfl)
+
+/-- The space of `CircleMFSet.triangulationCylinder τ hτ` is that of `Y`. -/
+@[simp]
+theorem triangulationCylinder_space : (triangulationCylinder τ hτ).space = Y.space :=
+  (rfl)
+
+/-- The maps of `CircleMFSet.triangulationCylinder τ hτ` are
+`CircleMFSet.triangulationCylinderMap τ hτ`. -/
+@[simp]
+theorem triangulationCylinder_map :
+    (triangulationCylinder τ hτ).map = triangulationCylinderMap τ hτ :=
+  (rfl)
+
+/-- The face shifts of `CircleMFSet.triangulationCylinder τ hτ` are
+`CircleMFSet.triangulationCylinderFaceShift τ hτ`. -/
+@[simp]
+theorem triangulationCylinder_faceShift :
+    (triangulationCylinder τ hτ).faceShift = triangulationCylinderFaceShift τ hτ :=
+  (rfl)
+
+/-- If the cells of the base of `Y` are collared, so are those of the base of
+`CircleMFSet.triangulationCylinder τ hτ`, since the cells of `simplicialPL` are collared. -/
+theorem hasCollaredCells_triangulationCylinder_base (hY : Y.base.HasCollaredCells) :
+    (triangulationCylinder τ hτ).base.HasCollaredCells :=
+  MFSet.hasCollaredCells_triangulationCylinder _ hY (hasCollaredCells_simplicialPL_base _)
+
+/-- The inclusion of `Y` into `CircleMFSet.triangulationCylinder τ hτ` at the end `0`: the
+identity of `Y.space`, the inclusion `MFSet.triangulationCylinderι₀` of bases, and shift `0`. -/
+@[expose]
+def triangulationCylinderι₀ : Y ⟶ triangulationCylinder τ hτ :=
+  Hom.ofBase (ContinuousMap.id _) (fun _ _ => rfl)
+    (MFSet.triangulationCylinderι₀ (simplicialPLAssignment τ hτ)) fun i n =>
+      -- The isomorphism of cells at `i` is the identity of `Y.base.cell i`
+      -- (`MFSet.triangulationCylinderι₀_iso`), and the map at `zero i` is `Y.map i`.
+      congrArg (Y.map i) (CategoryTheory.id_apply n)
+
+/-- The inclusion of `simplicialPL Y.hasPrincipalOrbitBundle` into
+`CircleMFSet.triangulationCylinder τ hτ` at the end `1`: the identity of `Y.space`, the inclusion
+`MFSet.triangulationCylinderι₁` of bases, and shift `0`. -/
+@[expose]
+def triangulationCylinderι₁ : simplicialPL Y.hasPrincipalOrbitBundle ⟶ triangulationCylinder τ hτ :=
+  Hom.ofBase (ContinuousMap.id _) (fun _ _ => rfl)
+    (MFSet.triangulationCylinderι₁ (simplicialPLAssignment τ hτ)) fun k n =>
+      -- The isomorphism of cells at `k` is the identity of the cell of `k`
+      -- (`MFSet.triangulationCylinderι₁_iso`), and the map at `one k` is that of `simplicialPL`.
+      congrArg ((simplicialPL Y.hasPrincipalOrbitBundle).map k) (CategoryTheory.id_apply n)
+
+/-- The map of spaces of the inclusion at the end `0` is the identity of `Y.space`. -/
+@[simp]
+theorem triangulationCylinderι₀_spaceMap :
+    Hom.spaceMap (triangulationCylinderι₀ τ hτ) = ContinuousMap.id _ :=
+  (rfl)
+
+/-- The morphism of bases of the inclusion at the end `0` is `MFSet.triangulationCylinderι₀`. -/
+@[simp]
+theorem triangulationCylinderι₀_base :
+    Hom.base (triangulationCylinderι₀ τ hτ) =
+      MFSet.triangulationCylinderι₀ (simplicialPLAssignment τ hτ) :=
+  (rfl)
+
+/-- The shifts of the inclusion at the end `0` vanish. -/
+@[simp]
+theorem triangulationCylinderι₀_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
+    Hom.shift (triangulationCylinderι₀ τ hτ) i n = 0 :=
+  (rfl)
+
+/-- The map of spaces of the inclusion at the end `1` is the identity of `Y.space`. -/
+@[simp]
+theorem triangulationCylinderι₁_spaceMap :
+    Hom.spaceMap (triangulationCylinderι₁ τ hτ) = ContinuousMap.id _ :=
+  (rfl)
+
+/-- The morphism of bases of the inclusion at the end `1` is `MFSet.triangulationCylinderι₁`. -/
+@[simp]
+theorem triangulationCylinderι₁_base :
+    Hom.base (triangulationCylinderι₁ τ hτ) =
+      MFSet.triangulationCylinderι₁ (simplicialPLAssignment τ hτ) :=
+  (rfl)
+
+/-- The shifts of the inclusion at the end `1` vanish. -/
+@[simp]
+theorem triangulationCylinderι₁_shift_apply (k : (simplicialPL Y.hasPrincipalOrbitBundle).base.ι)
+    (n : (simplicialPL Y.hasPrincipalOrbitBundle).base.cell k) :
+    Hom.shift (triangulationCylinderι₁ τ hτ) k n = 0 :=
+  (rfl)
 
 end SymplecticGeometry.CircleMFSet
 
