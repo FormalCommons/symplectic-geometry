@@ -128,12 +128,21 @@ def orientationSheafPushforwardIsoOfFinrankEq (hE : finrank ℝ E₁ = finrank �
 theorem orientationSheafPushforwardIsoOfFinrankEq_def
     (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : C(M, N)) (hφ : IsHomeomorph φ) :
     orientationSheafPushforwardIsoOfFinrankEq k I₁ I₂ hE φ hφ =
+      orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE (hφ.homeomorph φ) :=
+  (rfl)
+
+/-- `orientationSheafPushforwardIsoOfFinrankEq` is the identification of the orientation sheaf of
+`M` for `I₁` with that for the charts of `N` pulled back along `φ`, pushed forward along `φ`,
+followed by `orientationSheafPushforwardIsoOfIsHomeomorph` for those charts. -/
+theorem orientationSheafPushforwardIsoOfFinrankEq_eq_trans
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : C(M, N)) (hφ : IsHomeomorph φ) :
+    orientationSheafPushforwardIsoOfFinrankEq k I₁ I₂ hE φ hφ =
       letI : ChartedSpace H₂ M := (hφ.homeomorph φ).symm.chartedSpace
       (TopCat.Sheaf.pushforward _ (TopCat.ofHom φ)).mapIso
           (eqToIso (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE
             ((hφ.homeomorph φ).modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE))) ≪≫
         orientationSheafPushforwardIsoOfIsHomeomorph k I₂ I₂ φ hφ := by
-  rw [orientationSheafPushforwardIsoOfFinrankEq,
+  rw [orientationSheafPushforwardIsoOfFinrankEq_def,
     orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_def,
     orientationSheafPushforwardIsoOfHomeomorph_def]
   -- `rfl`: `(hφ.homeomorph φ).toContinuousMap` is `φ` up to the structure eta of `C(M, N)`
@@ -145,7 +154,8 @@ theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq
     (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N) :
     orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ =
       orientationSheafPushforwardIsoOfFinrankEq k I₁ I₂ hE φ.toContinuousMap φ.isHomeomorph := by
-  rw [orientationSheafPushforwardIsoOfFinrankEq_def k I₁ I₂ hE φ.toContinuousMap φ.isHomeomorph,
+  rw [orientationSheafPushforwardIsoOfFinrankEq_eq_trans k I₁ I₂ hE φ.toContinuousMap
+      φ.isHomeomorph,
     φ.isHomeomorph_homeomorph, orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_def,
     orientationSheafPushforwardIsoOfHomeomorph_def]
   rfl
@@ -200,7 +210,7 @@ private theorem orientationSheafStalkIsoOfFinrankEq_hom_eq
             ((hφ.homeomorph φ).modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE))) ≫
         (orientationSheafStalkIsoOfIsHomeomorph k I₂ I₂ φ hφ x).hom := by
   rw [orientationSheafStalkIsoOfFinrankEq_def,
-    orientationSheafPushforwardIsoOfFinrankEq_def,
+    orientationSheafPushforwardIsoOfFinrankEq_eq_trans,
     orientationSheafStalkIsoOfIsHomeomorph_def]
   exact TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom (f := TopCat.ofHom φ)
     hφ.isInducing _ _ x
