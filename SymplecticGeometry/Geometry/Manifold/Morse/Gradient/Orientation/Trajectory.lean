@@ -193,6 +193,7 @@ theorem negGradientTrajectoryComparison_def (p q z : M) :
             (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype) :=
   (rfl)
 
+/-- The comparison map sends `v` to `(-df_z v, [v])`. -/
 @[simp]
 theorem negGradientTrajectoryComparison_apply (p q z : M)
     (v : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)) :
@@ -204,10 +205,9 @@ theorem negGradientTrajectoryComparison_apply (p q z : M)
   -- up to unfolding, so `LinearMap.comp_apply` does not fire on the first component.
   rfl
 
-
 /-- The comparison map is the pairing of its first component, `v ↦ -df_z v`, with the quotient
 map. -/
-private theorem negGradientTrajectoryComparison_eq_prod (p q z : M) :
+theorem negGradientTrajectoryComparison_eq_prod (p q z : M) :
     negGradientTrajectoryComparison g hf p q z =
       (LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z).prod
         ((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z)).mkQ ∘ₗ
@@ -215,10 +215,9 @@ private theorem negGradientTrajectoryComparison_eq_prod (p q z : M) :
             (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype) :=
   LinearMap.ext fun v ↦ by simp
 
-
 /-- **The flow direction of `W^u(p) ∩ W^s(q)`.** At a point `z` of `W^u(p) ∩ W^s(q)`, for
 `p ≠ q`, the first component `v ↦ -df_z v` of the comparison map is onto `ℝ` on the tangent
-space of `W^u(p) ∩ W^s(q)`: it is positive on the velocity `-∇f z`. -/
+space of `W^u(p) ∩ W^s(q)`, since it is positive on the velocity `-∇f z`. -/
 theorem surjective_fst_negGradientTrajectoryComparison_comp_inclusion (hpq : p ≠ q)
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
     Function.Surjective ((LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z) ∘ₗ
@@ -235,7 +234,6 @@ theorem surjective_fst_negGradientTrajectoryComparison_comp_inclusion (hpq : p �
     negGradientTrajectoryComparison_apply, Submodule.coe_inclusion, mvfderiv_apply_neg_mgradient,
     neg_neg, smul_eq_mul]
   field_simp
-
 
 omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M] in
 /-- Points whose Morse indices differ are distinct: if `ind p = k + 1 + ind q`, then `p ≠ q`. -/
