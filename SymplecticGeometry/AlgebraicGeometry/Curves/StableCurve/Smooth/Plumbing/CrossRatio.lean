@@ -33,19 +33,29 @@ are the numerator and the denominator of the cross ratio of the vectors of the m
 
 For branch matrices `M p` and homogeneous coordinates `m p` of the marks that depend continuously
 on a parameter `p` in any topological space, the vectors of the marks depend continuously on `p`
-(`TreeCurve.continuous_markVector`, in `Smooth/Plumbing/Matrix.lean`). Where the vectors of the
-marks of `q 0`, `q 1`, `q 2` on `w` are pairwise independent and that of `q 3` is nonzero, the
-quotient `projDiv` of the numerator by the denominator is the cross ratio of the points
-`OnePoint.ofHomogeneous` of the four vectors (`TreeCurve.projDiv_crossRatioNum_crossRatioDen`,
-from `OnePoint.crossRatio_eq_det`), so it is continuous in `p` near a parameter where these
-conditions hold (`TreeCurve.continuousAt_projDiv_crossRatioNum`,
+(`TreeCurve.continuous_markVector`, in `Smooth/Plumbing/Matrix.lean`), and so do the numerators
+and the denominators of their cross ratios (`TreeCurve.continuous_crossRatioNum`,
+`TreeCurve.continuous_crossRatioDen`). Since `projDiv ↑a ↑b` is `OnePoint.ofHomogeneous ![a, b]`,
+which is continuous away from `0`, the quotient `projDiv` of the numerator by the denominator is
+continuous at every parameter where they do not both vanish
+(`TreeCurve.continuousAt_projDiv_crossRatioNum_of_ne_zero`,
+`TreeCurve.eventually_continuousAt_projDiv_crossRatioNum_of_ne_zero`), even where two marks of
+the quadruple have dependent vectors. Where the vectors of the marks of `q 0`, `q 1`, `q 2` on
+`w` are pairwise independent and that of `q 3` is nonzero, the numerator and the denominator do
+not vanish together (`TreeCurve.crossRatioNum_ne_zero_or_crossRatioDen_ne_zero`), and their
+quotient is the cross ratio of the points `OnePoint.ofHomogeneous` of the four vectors
+(`TreeCurve.projDiv_crossRatioNum_crossRatioDen`, from `OnePoint.crossRatio_eq_det`); so it is
+continuous in `p` near a parameter where these conditions hold
+(`TreeCurve.continuousAt_projDiv_crossRatioNum`,
 `TreeCurve.eventually_continuousAt_projDiv_crossRatioNum`). Where moreover the matrices of a
 branch and of its reverse multiply to a nonzero scalar at their node, the vectors of the marks on
 one component are related to those on any other by an invertible matrix, so the cross ratios are
-those of a configuration (`TreeCurve.projDiv_crossRatioNum_mem_range`); if such parameters are
-dense near `p₀`, the cross ratios lie in the closed set `moduliSet L` near `p₀`
-(`TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet`). There the numerator and the
-denominator do not vanish together (`TreeCurve.crossRatioNum_ne_zero_or_crossRatioDen_ne_zero`).
+those of a configuration (`TreeCurve.projDiv_crossRatioNum_mem_range`). If near `p₀` every
+parameter is a limit of such parameters, and at `p₀` the numerators and the denominators do not
+both vanish, the cross ratios lie in the closed set `moduliSet L` near `p₀`
+(`TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet_of_ne_zero`); in particular this holds
+where the conditions above hold at `p₀` and the parameters at which the matrices compose up to
+nonzero scalars are dense near `p₀` (`TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet`).
 
 For a quadruple `q` of labels, `TreeCurve.plumbComponent C q` is a component onto which the
 projections of the marks of `q 0`, `q 1`, `q 2` are distinct. With `v k` the vectors of the marks
@@ -104,9 +114,13 @@ not change `plumbComponent` either (`TreeCurve.plumbComponent_markAt_congr`, fro
   `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousAt_projDiv_crossRatioNum`: the
   cross ratios of the marks are continuous for continuous families of branch matrices and mark
   coordinates.
-* `SymplecticGeometry.StableCurve.TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet`: they
-  lie in the space of stable curves where the branch matrices compose up to nonzero scalars on a
-  dense set of parameters.
+* `SymplecticGeometry.StableCurve.TreeCurve.continuousAt_projDiv_crossRatioNum_of_ne_zero`,
+  `TreeCurve.eventually_continuousAt_projDiv_crossRatioNum_of_ne_zero`:
+  the same where only the numerator or the denominator is known to be nonzero.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet`,
+  `TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet_of_ne_zero`:
+  they lie in the space of stable curves where the branch matrices compose up to nonzero scalars
+  on a dense set of parameters.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_plumbCrossRatios_mem_moduliSet`: near
   `(0, 0)` the cross ratios of the plumbing lie in the space of stable curves.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_mem_moduliSet`: the cross ratios of a
@@ -332,6 +346,30 @@ end Range
 
 end Family
 
+/-! ### Continuity of the numerator and the denominator -/
+
+section Continuity
+
+variable {R : Type*} [CommRing R] [TopologicalSpace R] [IsTopologicalRing R] {P : Type*}
+  [TopologicalSpace P] {M : P → (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R}
+  {m : P → L → Fin 2 → R}
+
+/-- The numerator of the cross ratio of four marks depends continuously on continuous branch
+matrices and homogeneous coordinates of the marks. -/
+theorem continuous_crossRatioNum (hM : Continuous M) (hm : Continuous m) (w : C.V)
+    (q : Fin 4 ↪ L) : Continuous fun p ↦ C.crossRatioNum (M p) (m p) w q := by
+  simp only [crossRatioNum_def]
+  exact (C.continuous_det_markVector hM hm w _ _).mul (C.continuous_det_markVector hM hm w _ _)
+
+/-- The denominator of the cross ratio of four marks depends continuously on continuous branch
+matrices and homogeneous coordinates of the marks. -/
+theorem continuous_crossRatioDen (hM : Continuous M) (hm : Continuous m) (w : C.V)
+    (q : Fin 4 ↪ L) : Continuous fun p ↦ C.crossRatioDen (M p) (m p) w q := by
+  simp only [crossRatioDen_def]
+  exact (C.continuous_det_markVector hM hm w _ _).mul (C.continuous_det_markVector hM hm w _ _)
+
+end Continuity
+
 /-! ### Continuity and moduli-set membership of the cross ratios for continuous families -/
 
 section ContinuousFamily
@@ -340,6 +378,49 @@ open Matrix
 
 variable {P : Type*} [TopologicalSpace P]
   {M : P → (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {m : P → L → Fin 2 → ℂ}
+
+/-- **The cross ratio of four marks is continuous where the numerator and the denominator do not
+both vanish.** For branch matrices `M p` and homogeneous coordinates `m p` of the marks that
+depend continuously on `p`, if at `p₀` the numerator or the denominator of the cross ratio of `q`
+on `w` is nonzero, then their quotient `projDiv` is continuous at `p₀`. Two of the vectors of the
+marks of `q` may be dependent at `p₀`. -/
+theorem continuousAt_projDiv_crossRatioNum_of_ne_zero (hM : Continuous M) (hm : Continuous m)
+    {w : C.V} {q : Fin 4 ↪ L} {p₀ : P}
+    (h : C.crossRatioNum (M p₀) (m p₀) w q ≠ 0 ∨ C.crossRatioDen (M p₀) (m p₀) w q ≠ 0) :
+    ContinuousAt (fun p ↦ (projDiv ↑(C.crossRatioNum (M p) (m p) w q)
+      ↑(C.crossRatioDen (M p) (m p) w q) : OnePoint ℂ)) p₀ := by
+  have hu : Continuous fun p ↦
+      ![C.crossRatioNum (M p) (m p) w q, C.crossRatioDen (M p) (m p) w q] :=
+    continuous_pi fun k ↦ by
+      fin_cases k
+      exacts [C.continuous_crossRatioNum hM hm w q, C.continuous_crossRatioDen hM hm w q]
+  have h0 : ![C.crossRatioNum (M p₀) (m p₀) w q, C.crossRatioDen (M p₀) (m p₀) w q] ≠ 0 := by
+    rcases h with h | h <;> intro h0
+    exacts [h (congrFun h0 0), h (congrFun h0 1)]
+  simpa [Function.comp_def, ofHomogeneous_def] using
+    (continuousAt_ofHomogeneous h0).comp (f := fun p ↦
+      ![C.crossRatioNum (M p) (m p) w q, C.crossRatioDen (M p) (m p) w q]) hu.continuousAt
+
+/-- **The cross ratios of the marks are continuous near `p₀` where the numerators and the
+denominators do not both vanish.** For a component `w q` for each quadruple `q`, if at `p₀` the
+numerator or the denominator of the cross ratio of `q` on `w q` is nonzero, for every `q`, then
+at every parameter near `p₀` the cross ratios are continuous. -/
+theorem eventually_continuousAt_projDiv_crossRatioNum_of_ne_zero [Finite L] (hM : Continuous M)
+    (hm : Continuous m) (w : (Fin 4 ↪ L) → C.V) {p₀ : P}
+    (h : ∀ q : Fin 4 ↪ L, C.crossRatioNum (M p₀) (m p₀) (w q) q ≠ 0 ∨
+      C.crossRatioDen (M p₀) (m p₀) (w q) q ≠ 0) :
+    ∀ᶠ p in 𝓝 p₀, ContinuousAt (fun p' q ↦ (projDiv ↑(C.crossRatioNum (M p') (m p') (w q) q)
+      ↑(C.crossRatioDen (M p') (m p') (w q) q) : OnePoint ℂ)) p := by
+  have : Finite (Fin 4 ↪ L) := .of_injective _ DFunLike.coe_injective
+  have hev (q : Fin 4 ↪ L) : ∀ᶠ p in 𝓝 p₀, C.crossRatioNum (M p) (m p) (w q) q ≠ 0 ∨
+      C.crossRatioDen (M p) (m p) (w q) q ≠ 0 :=
+    (h q).elim
+      (fun h ↦ ((C.continuous_crossRatioNum hM hm _ q).continuousAt.eventually_ne h).mono
+        fun _ ↦ Or.inl)
+      (fun h ↦ ((C.continuous_crossRatioDen hM hm _ q).continuousAt.eventually_ne h).mono
+        fun _ ↦ Or.inr)
+  filter_upwards [eventually_all.2 hev] with p hp
+  exact continuousAt_pi.2 fun q ↦ C.continuousAt_projDiv_crossRatioNum_of_ne_zero hM hm (hp q)
 
 /-- **The cross ratio of four marks is continuous for continuous families.** For branch matrices
 `M p` and homogeneous coordinates `m p` of the marks that depend continuously on `p`, if at `p₀`
@@ -369,19 +450,8 @@ theorem continuousAt_projDiv_crossRatioNum (hM : Continuous M) (hm : Continuous 
       C.eventually_det_markVector_ne_zero hM hm h01, C.eventually_det_markVector_ne_zero hM hm h02,
       C.eventually_det_markVector_ne_zero hM hm h12] with p h3' h01' h02' h12'
     exact C.projDiv_crossRatioNum_crossRatioDen h3' h01' h02' h12'
-  refine ⟨ContinuousAt.congr ?_ (heq.mono fun _ h ↦ h.symm), heq⟩
-  have hv := C.markVector_ne_zero_of_det_ne_zero h3 h01 h02
-  have hpt (k : Fin 4) :
-      ContinuousAt (fun p ↦ ofHomogeneous (C.markVector (M p) (m p) w (q k))) p₀ :=
-    ContinuousAt.comp (f := fun p ↦ C.markVector (M p) (m p) w (q k))
-      (continuousAt_ofHomogeneous (hv k))
-      (C.continuous_markVector hM hm w (q k)).continuousAt
-  have hne {k l : Fin 4}
-      (h : (of ![C.markVector (M p₀) (m p₀) w (q k), C.markVector (M p₀) (m p₀) w (q l)]).det ≠ 0) :
-      ofHomogeneous (C.markVector (M p₀) (m p₀) w (q k)) ≠
-        ofHomogeneous (C.markVector (M p₀) (m p₀) w (q l)) :=
-    (ofHomogeneous_eq_ofHomogeneous_iff (hv k) (hv l)).not.2 h
-  exact (hpt 0).crossRatio (hpt 1) (hpt 2) (hpt 3) (hne h01) (hne h02) (hne h12)
+  exact ⟨C.continuousAt_projDiv_crossRatioNum_of_ne_zero hM hm
+    (C.crossRatioNum_ne_zero_or_crossRatioDen_ne_zero h3 h01 h02 h12), heq⟩
 
 /-- **The cross ratios of the marks are continuous near `p₀` for continuous families.** For a
 component `w q` for each quadruple `q`, if at `p₀` the vectors of the marks of `q 0`, `q 1`,
@@ -398,16 +468,45 @@ theorem eventually_continuousAt_projDiv_crossRatioNum [Finite L] (hM : Continuou
       (of ![C.markVector (M p₀) (m p₀) (w q) (q 1),
         C.markVector (M p₀) (m p₀) (w q) (q 2)]).det ≠ 0) :
     ∀ᶠ p in 𝓝 p₀, ContinuousAt (fun p' q ↦ (projDiv ↑(C.crossRatioNum (M p') (m p') (w q) q)
-      ↑(C.crossRatioDen (M p') (m p') (w q) q) : OnePoint ℂ)) p := by
-  have : Finite (Fin 4 ↪ L) := .of_injective _ DFunLike.coe_injective
-  filter_upwards [
-    eventually_all.2 fun q ↦ C.eventually_markVector_ne_zero hM hm (h3 q),
-    eventually_all.2 fun q ↦ C.eventually_det_markVector_ne_zero hM hm (hq q).1,
-    eventually_all.2 fun q ↦ C.eventually_det_markVector_ne_zero hM hm (hq q).2.1,
-    eventually_all.2 fun q ↦ C.eventually_det_markVector_ne_zero hM hm (hq q).2.2]
-    with p h3' h01 h02 h12
-  exact continuousAt_pi.2 fun q ↦
-    (C.continuousAt_projDiv_crossRatioNum hM hm (h3' q) (h01 q) (h02 q) (h12 q)).1
+      ↑(C.crossRatioDen (M p') (m p') (w q) q) : OnePoint ℂ)) p :=
+  C.eventually_continuousAt_projDiv_crossRatioNum_of_ne_zero hM hm w fun q ↦
+    C.crossRatioNum_ne_zero_or_crossRatioDen_ne_zero (h3 q) (hq q).1 (hq q).2.1 (hq q).2.2
+
+/-- **The cross ratios of the marks lie in the space of stable curves near `p₀`, where at `p₀`
+two marks of a quadruple may have dependent vectors.** For branch matrices `M p` and homogeneous
+coordinates `m p` of the marks that depend continuously on `p`, and a component `w q` for each
+quadruple `q`, suppose that at `p₀` the numerator or the denominator of the cross ratio of `q` on
+`w q` is nonzero, for every `q`; and that near `p₀` every parameter is a limit of parameters `p'`
+at which the matrices of a branch and of its reverse multiply to a nonzero scalar at their node,
+the vectors of the marks are nonzero, those of `q 0`, `q 1`, `q 2` on `w q` are pairwise
+independent for every `q`, and the vectors of two distinct marks on the component of the first
+are independent. Then, for at least three labels, near `p₀` the cross ratios lie in
+`moduliSet L`: they are limits of the cross ratios of configurations. -/
+theorem eventually_projDiv_crossRatioNum_mem_moduliSet_of_ne_zero [Fintype L]
+    (hL : 3 ≤ Fintype.card L) (hM : Continuous M) (hm : Continuous m) (w : (Fin 4 ↪ L) → C.V)
+    {p₀ : P} (h : ∀ q : Fin 4 ↪ L, C.crossRatioNum (M p₀) (m p₀) (w q) q ≠ 0 ∨
+      C.crossRatioDen (M p₀) (m p₀) (w q) q ≠ 0)
+    (hD : ∀ᶠ p in 𝓝 p₀, p ∈ closure {p' | (∃ c : C.Flag → ℂ, (∀ f, c f ≠ 0) ∧
+      ∀ e, M p' e * M p' ((serreGraph C.data).rev e) = c e.1 • 1) ∧
+      (∀ v i, C.markVector (M p') (m p') v i ≠ 0) ∧
+      (∀ q : Fin 4 ↪ L,
+        (of ![C.markVector (M p') (m p') (w q) (q 0),
+          C.markVector (M p') (m p') (w q) (q 1)]).det ≠ 0 ∧
+        (of ![C.markVector (M p') (m p') (w q) (q 0),
+          C.markVector (M p') (m p') (w q) (q 2)]).det ≠ 0 ∧
+        (of ![C.markVector (M p') (m p') (w q) (q 1),
+          C.markVector (M p') (m p') (w q) (q 2)]).det ≠ 0) ∧
+      ∀ i j, i ≠ j → (of ![C.markVector (M p') (m p') (C.marking.point i).1 i,
+        C.markVector (M p') (m p') (C.marking.point i).1 j]).det ≠ 0}) :
+    ∀ᶠ p in 𝓝 p₀, (fun q ↦ projDiv ↑(C.crossRatioNum (M p) (m p) (w q) q)
+      ↑(C.crossRatioDen (M p) (m p) (w q) q)) ∈ moduliSet L := by
+  filter_upwards [C.eventually_continuousAt_projDiv_crossRatioNum_of_ne_zero hM hm w h, hD]
+    with p hp hpD
+  rw [moduliSet_def, mem_ofPred_eq]
+  refine ⟨hL, ?_⟩
+  -- Approximate by parameters at which the cross ratios are those of configurations.
+  exact hp.continuousWithinAt.mem_closure hpD fun p' ⟨⟨c, hc, hMc⟩, hv, hq, hij⟩ ↦
+    C.projDiv_crossRatioNum_mem_range hc hMc w hv hq hij
 
 /-- **The cross ratios of the marks lie in the space of stable curves near `p₀` for continuous
 families.** For branch matrices `M p` and homogeneous coordinates `m p` of the marks that depend
@@ -453,19 +552,14 @@ theorem eventually_projDiv_crossRatioNum_mem_moduliSet [Fintype L] (hL : 3 ≤ F
     · by_cases hij' : i = j
       · exact Eventually.of_forall fun _ h ↦ absurd hij' h
       exact (C.eventually_det_markVector_ne_zero hM hm (hij i j hij')).mono fun _ h _ ↦ h
+  refine C.eventually_projDiv_crossRatioNum_mem_moduliSet_of_ne_zero hL hM hm w (fun q ↦
+    C.crossRatioNum_ne_zero_or_crossRatioDen_ne_zero (hv _ _) (hq q).1 (hq q).2.1 (hq q).2.2) ?_
+  -- Near `p₀` the conditions hold near every parameter, so they cut no parameter off the
+  -- closure.
   filter_upwards [hgood.eventually_nhds, hD] with p hp hpD
-  rw [moduliSet_def, mem_ofPred_eq]
-  refine ⟨hL, ?_⟩
-  -- Approximate by parameters at which the branch matrices compose up to nonzero scalars.
-  set D := {p' | ∃ c : C.Flag → ℂ, (∀ f, c f ≠ 0) ∧
-    ∀ e, M p' e * M p' ((serreGraph C.data).rev e) = c e.1 • 1}
-  have : (𝓝[D] p).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hpD
-  have hlim := tendsto_pi_nhds.2 fun q ↦ (C.continuousAt_projDiv_crossRatioNum hM hm
-    (hp.self_of_nhds.1 _ (q 3)) (hp.self_of_nhds.2.1 q).1 (hp.self_of_nhds.2.1 q).2.1
-    (hp.self_of_nhds.2.1 q).2.2).1.tendsto
-  refine mem_closure_of_tendsto (hlim.mono_left (nhdsWithin_le_nhds (s := D))) ?_
-  filter_upwards [nhdsWithin_le_nhds hp, self_mem_nhdsWithin] with p' hg ⟨c, hc, hMc⟩
-  exact C.projDiv_crossRatioNum_mem_range hc hMc w hg.1 hg.2.1 hg.2.2
+  refine mem_closure_iff_nhds.2 fun t ht ↦ ?_
+  obtain ⟨x, ⟨hxt, hxg⟩, hxD⟩ := mem_closure_iff_nhds.1 hpD _ (inter_mem ht hp)
+  exact ⟨x, hxt, hxD, hxg⟩
 
 end ContinuousFamily
 
