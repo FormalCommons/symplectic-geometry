@@ -58,7 +58,8 @@ application of these chain models.
 * `SymplecticGeometry.MFSet.Hom.ext`: morphisms are equal when their maps of indices and their
   isomorphisms of cells agree, up to the cast along the equality of indices;
   `SymplecticGeometry.MFSet.hom_hext` asks instead for heterogeneously equal isomorphisms of
-  cells, which is an equation where the maps of indices agree by definition.
+  cells, which is an equation where the maps of indices agree by definition, and
+  `SymplecticGeometry.MFSet.hom_hext_apply` compares the isomorphisms of cells on points.
 * `SymplecticGeometry.MFSet.Hom.faceIso_comp_iso`: the compatibility of a morphism with the face
   identifications, which `SymplecticGeometry.MFSet.Hom.comp` inherits from its factors.
 * `SymplecticGeometry.MFSet.faceIso_faceIso_apply_of_eq`: the strict transitivity of the face
@@ -311,6 +312,16 @@ clear. -/
 theorem hom_hext {f g : Y ⟶ Z} (hmap : ∀ i, f.map i = g.map i)
     (hiso : ∀ i, f.iso i ≍ g.iso i) : f = g :=
   hom_ext hmap fun i => eq_of_heq ((comp_eqToHom_heq _ _).trans (hiso i))
+
+/-- Two morphisms of MF-sets are equal when their maps of indices agree and their isomorphisms
+of cells send each point to heterogeneously equal points. Where the maps of indices agree by
+definition, the condition at `i` and `x` can be given as the equation `f.iso i x = g.iso i x`
+through `heq_of_eq`. -/
+theorem hom_hext_apply {f g : Y ⟶ Z} (hmap : ∀ i, f.map i = g.map i)
+    (hiso : ∀ i (x : Y.cell i), f.iso i x ≍ g.iso i x) : f = g :=
+  hom_ext hmap fun i => ConcreteCategory.hom_ext _ _ fun x => by
+    rw [ConcreteCategory.comp_apply, PLCell.eqToHom_apply]
+    exact eq_of_heq ((cast_heq _ _).trans (hiso i x))
 
 /-- Two morphisms of MF-sets are equal when, at each index, the pairs of the image index and the
 isomorphism of cells agree. -/
