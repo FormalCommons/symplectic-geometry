@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.CrossRatioTwoPairs
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 
@@ -213,15 +214,9 @@ theorem mem_iff_mem_iff_pointToward_eq_of_crossRatios_optionQuad {D : TreeCurve 
     rcases hP j with h | h <;> rw [h] <;> assumption
   -- Each point of `v` is missed by the mark of some label of `L`.
   have hm (P : OnePoint ℂ) : ∃ m : L, D.pointToward v (some m) ≠ P := by
-    obtain ⟨i, i', hii', hi, hi'⟩ := exists_pointToward_ne_ne hD v (D.pointToward v none)
-    have hsome (x : Option L) (h₀ : D.pointToward v x ≠ D.pointToward v none)
-        (hx : D.pointToward v x ≠ P) : ∃ m : L, D.pointToward v (some m) ≠ P := by
-      cases x with
-      | none => exact absurd rfl h₀
-      | some m => exact ⟨m, hx⟩
-    by_cases h : D.pointToward v i = P
-    · exact hsome i' hi' fun h' ↦ hii' (h.trans h'.symm)
-    · exact hsome i hi h
+    obtain ⟨_ | m, h₀, hm⟩ := exists_pointToward_ne_and_ne hD v (D.pointToward v none) P
+    · exact absurd rfl h₀
+    · exact ⟨m, hm⟩
   -- Two labels whose marks project to the same point lie on the same side of `A`: otherwise a
   -- label `m` projecting elsewhere gives a quadruple whose cross ratio is not `∞`.
   have same (j k : L) (hjk : D.pointToward v (some j) = D.pointToward v (some k)) :
@@ -232,13 +227,15 @@ theorem mem_iff_mem_iff_pointToward_eq_of_crossRatios_optionQuad {D : TreeCurve 
     have hmk : m ≠ k := by rintro rfl; exact hm hjk.symm
     have hjk' : j ≠ k := by rintro rfl; exact hne Iff.rfl
     by_cases hmA : m ∈ A ↔ j ∈ A
-    · refine crossRatios_ne_infty_of_pointToward_eq (v := v) ?_ ?_ ?_
-        (hA k j m hjk'.symm hmk.symm hmj.symm hmA (by tauto))
+    · refine absurd (hA k j m hjk'.symm hmk.symm hmj.symm hmA (by tauto)) ?_
+      rw [crossRatios_eq_zero_of_pointToward_eq (v := v)]
+      · exact OnePoint.coe_ne_infty 0
       · simpa using hjk.symm
       · simpa using hn j
       · simpa using hm
-    · refine crossRatios_ne_infty_of_pointToward_eq (v := v) ?_ ?_ ?_
-        (hA j k m hjk' hmj.symm hmk.symm (by tauto) (by tauto))
+    · refine absurd (hA j k m hjk' hmj.symm hmk.symm (by tauto) (by tauto)) ?_
+      rw [crossRatios_eq_zero_of_pointToward_eq (v := v)]
+      · exact OnePoint.coe_ne_infty 0
       · simpa using hjk
       · simpa using hn k
       · simpa [← hjk] using hm
