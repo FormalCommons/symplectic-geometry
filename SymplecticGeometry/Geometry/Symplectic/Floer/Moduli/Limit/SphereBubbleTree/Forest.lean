@@ -102,6 +102,7 @@ components `f ν a` read through `g ν a`, for gaps `η a < δ₀ (L a).b₀`, t
 Then there are, for every component `d`, a tree `T d` of `L d` with spheres `u d`, with its trees
 at the bubbling points (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), such that, for every
 component `a`, one of the following holds:
+
 * there are a tree `R` with spheres `U` that are attached, smooth and `σ.J (L a).b₀`-holomorphic,
   whose root sphere takes the value `(L a).w₀ ∞` at `∞`, and on which every level with a constant
   sphere has at least two children, such that the non-constant spheres `U` correspond one to one,
