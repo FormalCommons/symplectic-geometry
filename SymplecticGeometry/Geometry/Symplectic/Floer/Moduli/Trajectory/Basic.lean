@@ -895,9 +895,8 @@ theorem attachedCylinder_tgt_of_src_mem_range {e : (serreGraph D.data).E}
   -- From the component of either mark, the path to the target of `e` goes through `e`.
   have hl (l : Fin 2) : (serreGraph D.data).IsBetween (D.marking.point l).1
       ((serreGraph D.data).src e) ((serreGraph D.data).tgt e) := by
-    refine ((D.isTree.isAcyclic.crosses_or_crosses
-      (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
-      (D.isTree.nonempty_path _ (D.marking.point l).1)).resolve_left fun h ↦ ht ?_).isBetween_src
+    refine ((D.isTree.crosses_src_or_crosses_tgt e (D.marking.point l).1).resolve_left
+      fun h ↦ ht ?_).isBetween_src
     refine D.mem_range_cylinders_iff.2 ?_
     fin_cases l
     · exact hsb.trans_left h.isBetween_tgt.symm
@@ -945,9 +944,7 @@ private theorem attached_tgt {e : (serreGraph D.data).E}
         D.attachmentPoint ((serreGraph D.data).tgt e) =
           D.attachmentPoint ((serreGraph D.data).src e)) := by
   -- For each mark, the dart `e` leads toward the mark or away from it.
-  have hor (l : Fin 2) := D.isTree.isAcyclic.crosses_or_crosses
-    (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
-    (D.isTree.nonempty_path _ (D.marking.point l).1)
+  have hor (l : Fin 2) := D.isTree.crosses_src_or_crosses_tgt e (D.marking.point l).1
   -- It cannot lead toward one mark and away from the other, since its source is not a cylinder.
   have hmix (l l' : Fin 2) (hll' : l ≠ l')
       (h : (serreGraph D.data).Crosses (D.marking.point l).1 ((serreGraph D.data).tgt e) e)
@@ -1000,9 +997,7 @@ theorem snd_flagPoint_eq_zero_or_eq_infty {e : (serreGraph D.data).E}
     (ht : (serreGraph D.data).tgt e ∈ range D.cylinders) :
     (flagPoint D.data e).2 = ((0 : ℂ) : OnePoint ℂ) ∨ (flagPoint D.data e).2 = ∞ := by
   obtain ⟨i, hi⟩ := hs
-  have hor (l : Fin 2) := D.isTree.isAcyclic.crosses_or_crosses
-    (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
-    (D.isTree.nonempty_path _ (D.marking.point l).1)
+  have hor (l : Fin 2) := D.isTree.crosses_src_or_crosses_tgt e (D.marking.point l).1
   rcases hor 0 with h0 | h0
   · left
     rw [← D.pointToward_cylinders_zero i, hi]

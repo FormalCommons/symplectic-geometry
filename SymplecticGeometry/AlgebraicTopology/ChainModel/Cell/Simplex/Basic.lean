@@ -99,8 +99,11 @@ and every stratum of codimension one is one of them
   compatible with faces of faces.
 * `SymplecticGeometry.PLCell.stdSimplexIsoSimplex_face_comp_simplexFaceIso`: the increasing
   identifications of standard simplices are compatible with faces.
-* `SymplecticGeometry.PLCell.simplex_dim_simplexFacet`: the face opposite to a vertex has
-  dimension `n`.
+* `SymplecticGeometry.PLCell.simplex_dim_simplexFacet`,
+  `SymplecticGeometry.PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one`: the face opposite to a
+  vertex has dimension `n`, and so codimension one.
+* `SymplecticGeometry.PLCell.simplex_dim_top_eq_add_one_iff`: the strata of codimension one are
+  exactly the faces opposite to the vertices.
 * `SymplecticGeometry.PLCell.simplexEnum_simplexFacet`: the increasing enumeration of the face
   opposite to `i` is `Fin.succAbove i`.
 
@@ -728,6 +731,11 @@ theorem coe_simplexFacet (i : Fin (n + 2)) :
     (simplexFacet.{u} i).val = Finset.univ.erase ⟨i⟩ :=
   coe_stdSimplexFacet _
 
+/-- The vertex `i` is not a vertex of the face opposite to `i`. -/
+theorem notMem_simplexFacet (i : Fin (n + 2)) :
+    (⟨i⟩ : ULift.{u} (Fin (n + 2))) ∉ (simplexFacet.{u} i).val :=
+  notMem_stdSimplexFacet _
+
 /-- The face opposite to a vertex of the standard `(n + 1)`-simplex has `n + 1` vertices. -/
 theorem card_simplexFacet (i : Fin (n + 2)) : (simplexFacet.{u} i).val.card = n + 1 := by
   rw [simplexFacet_def, card_stdSimplexFacet, Fintype.card_ulift, Fintype.card_fin,
@@ -745,6 +753,11 @@ theorem simplex_dim_simplexFacet (i : Fin (n + 2)) :
   (stdSimplex_dim_stdSimplexFacet _).trans <| by
     rw [Fintype.card_ulift, Fintype.card_fin]; omega
 
+/-- The face opposite to a vertex of the standard `(n + 1)`-simplex has codimension one. -/
+theorem simplex_dim_top_eq_dim_simplexFacet_add_one (i : Fin (n + 2)) :
+    (simplex.{u} (n + 1)).dim ⊤ = (simplex.{u} (n + 1)).dim (simplexFacet i) + 1 :=
+  stdSimplex_dim_top_eq_dim_stdSimplexFacet_add_one _
+
 /-- Faces opposite to distinct vertices are distinct. -/
 theorem simplexFacet_injective : Function.Injective (simplexFacet.{u} (n := n)) := fun i j h => by
   rw [simplexFacet_def, simplexFacet_def] at h
@@ -756,6 +769,12 @@ theorem exists_simplexFacet_eq {s : (simplex.{u} (n + 1)).Idx}
     (hs : (simplex.{u} (n + 1)).dim ⊤ = (simplex.{u} (n + 1)).dim s + 1) :
     ∃ i, simplexFacet i = s :=
   (exists_stdSimplexFacet_eq hs).elim fun ⟨i⟩ hi => ⟨i, (simplexFacet_def i).trans hi⟩
+
+/-- A stratum of the standard `(n + 1)`-simplex has codimension one exactly when it is the face
+opposite to a vertex. -/
+theorem simplex_dim_top_eq_add_one_iff {s : (simplex.{u} (n + 1)).Idx} :
+    (simplex.{u} (n + 1)).dim ⊤ = (simplex.{u} (n + 1)).dim s + 1 ↔ ∃ i, simplexFacet i = s :=
+  ⟨exists_simplexFacet_eq, fun ⟨i, hi⟩ => hi ▸ simplex_dim_top_eq_dim_simplexFacet_add_one i⟩
 
 /-- The increasing enumeration of the vertices of the face opposite to `i` is `Fin.succAbove i`,
 up to the cast along the number of its vertices. -/

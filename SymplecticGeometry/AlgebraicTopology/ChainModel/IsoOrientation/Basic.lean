@@ -137,6 +137,8 @@ degree pass the connecting morphism of the triple of `Y` by
   `PLCell.faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul`:
   the transport along `X.faceProdIso Y s t` commutes with the product isomorphisms, read in
   `X.prod Y`, `X` and `Y` through the isomorphisms of faces.
+* `PLCell.orientationEquiv_faceProdIso_comp_faceOrientationEquiv_symm_orientationProd_tmul`:
+  the same, followed by the transport along an isomorphism out of the product of the faces.
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv_incidence`,
   `SymplecticGeometry.PLCell.Iso.incidence_trans_orientationEquiv`: the transport along `e`
   commutes with the incidence maps of `X` and of `Y`.
@@ -592,6 +594,42 @@ theorem orientationProd_trans_faceProdIso_orientationEquiv_symm_trans_faceOrient
         (X.orientationProd Y a.val b.val) :=
   LinearEquiv.toLinearMap_injective <| TensorProduct.ext' fun z w ↦
     faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul X Y s t a b z w
+
+/-- **Product orientations along the faces of products, then an isomorphism.** Let
+`g : (X.face s).prod (Y.face t) ⟶ Z` be an isomorphism of cells that maps the greatest stratum to
+`r`. The product `z ⊗ w` of orientations of `s` in `X` and of `t` in `Y`
+(`PLCell.orientationProd`), read on the greatest stratum of the face of `X.prod Y` at `(s, t)`
+and transported along `PLCell.faceProdIso X Y s t ≫ g`, is the transport along `g` of the
+product of `z` and `w` read on the greatest strata of the faces of `X` at `s` and of `Y` at `t`.
+This is the first step in computing the transport of product orientations along an
+identification of a face of a product, such as `MFSet.faceIso` of a product of MF-sets. -/
+theorem orientationEquiv_faceProdIso_comp_faceOrientationEquiv_symm_orientationProd_tmul
+    {Z : PLCell.{u}} (g : (X.face s).prod (Y.face t) ⟶ Z) {r : Z.Idx} (hg : g.idxIso ⊤ = r)
+    (h : Iso.idxIso (faceProdIso X Y s t ≫ g) ⊤ = r) (z : X.orientation s)
+    (w : Y.orientation t) :
+    Iso.orientationEquiv (faceProdIso X Y s t ≫ g) h
+        (((X.prod Y).faceOrientationEquiv ((s, t) : (X.prod Y).Idx) ⊤).symm
+          (X.orientationProd Y s t (z ⊗ₜ w))) =
+      g.orientationEquiv hg ((X.face s).orientationProd (Y.face t) ⊤ ⊤
+        ((X.faceOrientationEquiv s ⊤).symm z ⊗ₜ (Y.faceOrientationEquiv t ⊤).symm w)) := by
+  set z' := (X.faceOrientationEquiv s ⊤).symm z
+  set w' := (Y.faceOrientationEquiv t ⊤).symm w
+  -- The product orientation of `z'` and `w'`, read on the face of the product cell.
+  have h' : (X.prod Y).faceOrientationEquiv ((s, t) : (X.prod Y).Idx) ⊤
+        (((faceProdIso X Y s t).orientationEquiv (OrderIso.map_top _)).symm
+          ((X.face s).orientationProd (Y.face t) ⊤ ⊤ (z' ⊗ₜ w'))) =
+        X.orientationProd Y s t (z ⊗ₜ w) := by
+    refine (faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul
+      X Y s t ⊤ ⊤ z' w').trans ?_
+    exact congrArg₂ (fun a b ↦ X.orientationProd Y s t (a ⊗ₜ b))
+      (LinearEquiv.apply_symm_apply _ z) (LinearEquiv.apply_symm_apply _ w)
+  rw [(LinearEquiv.symm_apply_eq _).mpr h'.symm,
+    Iso.orientationEquiv_comp _ _ (OrderIso.map_top _) hg, LinearEquiv.trans_apply]
+  -- `rw [LinearEquiv.apply_symm_apply]` fails here: the inverse is applied to a product
+  -- orientation, which lies in the orientation module of `(⊤, ⊤)` rather than `⊤`. Both agree
+  -- only by definition (`PLCell.prod_top`), so `rw` sees an ill-typed goal, and `congrArg`
+  -- cancels the pair instead.
+  exact congrArg (g.orientationEquiv hg) (LinearEquiv.apply_symm_apply _ _)
 
 end FaceProd
 
