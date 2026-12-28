@@ -373,19 +373,11 @@ theorem cylinderFaceAtOneIso_idxIso_eq_stdSimplexFacet_iff [Nontrivial σ.val]
     (ht : t.val = atOne τ) {v : σ.val} :
     (cylinderFaceAtOneIso σ).idxIso t = stdSimplexFacet v ↔ τ.val = σ.val.erase v.val := by
   have hτ : τ.val ⊆ σ.val := face_le_iff.mp (atOne_le_atOne_iff.mp (ht ▸ t.property))
-  rw [← Subtype.coe_inj, coe_stdSimplexFacet, Finset.ext_iff, Finset.ext_iff]
-  refine ⟨fun h a => ?_, fun h j => ?_⟩
-  · refine ⟨fun ha => ?_, fun ha => ?_⟩
-    · have := (h ⟨a, hτ ha⟩).mp ((mem_coe_cylinderFaceAtOneIso_idxIso_apply_iff ht).mpr ha)
-      rw [Finset.mem_erase, ne_eq, ← Subtype.coe_inj] at this
-      exact Finset.mem_erase.mpr ⟨this.1, hτ ha⟩
-    · obtain ⟨hav, haσ⟩ := Finset.mem_erase.mp ha
-      refine (mem_coe_cylinderFaceAtOneIso_idxIso_apply_iff (j := ⟨a, haσ⟩) ht).mp ?_
-      exact (h ⟨a, haσ⟩).mpr (Finset.mem_erase.mpr ⟨fun h' => hav (congrArg Subtype.val h'),
-        Finset.mem_univ _⟩)
-  · rw [mem_coe_cylinderFaceAtOneIso_idxIso_apply_iff ht, h, Finset.mem_erase, Finset.mem_erase,
-      ne_eq, ne_eq, Subtype.coe_inj]
-    exact and_congr_right fun _ => iff_of_true j.property (Finset.mem_univ _)
+  rw [← Subtype.coe_inj, coe_stdSimplexFacet, coe_cylinderFaceAtOneIso_idxIso_apply ht,
+    Finset.ext_iff, Finset.ext_iff]
+  simp only [Finset.mem_preimage, Finset.mem_erase, Finset.mem_univ, and_true, ne_eq,
+    Subtype.forall, ← Subtype.coe_inj]
+  grind
 
 /-- The stratum of the face of the cylinder at `σ × {1}` that `cylinderFaceAtOneIso σ` sends to
 the face of the standard simplex opposite to a vertex `v` of `σ` is `τ × {1}`, for a face `τ` with
