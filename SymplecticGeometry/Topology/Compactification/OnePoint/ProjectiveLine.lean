@@ -27,8 +27,11 @@ coordinates `u : Fin 2 → K`, the quotient `OnePoint.projDiv (u 0) (u 1)`, whic
 exactly when the determinant of the matrix with rows `u` and `w` vanishes
 (`OnePoint.ofHomogeneous_eq_ofHomogeneous_iff`, from Tau Ceti's `OnePoint.eq_iff_det_eq_zero`),
 while for any two vectors, zero or not, that give the same point the determinant vanishes
-(`OnePoint.det_eq_zero_of_ofHomogeneous_eq`); and over a proper nontrivially normed field the map
-is continuous at every `u ≠ 0`
+(`OnePoint.det_eq_zero_of_ofHomogeneous_eq`). In the other direction, `OnePoint.toHomogeneous z`
+is a choice of homogeneous coordinates of `z`: `![a, 1]` for `a ∈ K` and `![1, 0]` for `∞`
+(`OnePoint.ofHomogeneous_toHomogeneous`). The Möbius transformation of an invertible matrix `g`
+acts as `g *ᵥ` on them (`OnePoint.ofHomogeneous_mulVec_toHomogeneous`). Over a proper
+nontrivially normed field the map `OnePoint.ofHomogeneous` is continuous at every `u ≠ 0`
 (`OnePoint.continuousAt_ofHomogeneous`).
 -/
 
@@ -73,6 +76,45 @@ theorem ofHomogeneous_smul_of_ne_zero {c : K} (hc : c ≠ 0) (u : Fin 2 → K) :
   · rw [h, mul_zero, coe_projDiv_coe_zero, coe_projDiv_coe_zero]
   · rw [coe_projDiv_coe _ h, coe_projDiv_coe _ (mul_ne_zero hc h), mul_div_mul_left _ _ hc]
 
+/-- The point with homogeneous coordinates `![a, 1]` is `a`. -/
+@[simp]
+theorem ofHomogeneous_vecCons_one (a : K) : ofHomogeneous ![a, 1] = a := by
+  simp [ofHomogeneous_def, coe_projDiv_coe]
+
+/-- The point with homogeneous coordinates `![1, 0]` is `∞`. -/
+@[simp]
+theorem ofHomogeneous_one_zero : ofHomogeneous ![(1 : K), 0] = ∞ := by
+  simp [ofHomogeneous_def, coe_projDiv_coe_zero]
+
+/-- Homogeneous coordinates of a point of the projective line: `![a, 1]` for `a ∈ K` and
+`![1, 0]` for `∞`. -/
+def toHomogeneous (z : OnePoint K) : Fin 2 → K :=
+  z.elim ![1, 0] fun a ↦ ![a, 1]
+
+theorem toHomogeneous_def (z : OnePoint K) :
+    toHomogeneous z = z.elim ![1, 0] fun a ↦ ![a, 1] :=
+  (rfl)
+
+@[simp]
+theorem toHomogeneous_coe (a : K) : toHomogeneous (a : OnePoint K) = ![a, 1] := by
+  rw [toHomogeneous_def, elim_some]
+
+@[simp]
+theorem toHomogeneous_infty : toHomogeneous (∞ : OnePoint K) = ![1, 0] := by
+  rw [toHomogeneous_def, elim_infty]
+
+theorem toHomogeneous_ne_zero (z : OnePoint K) : toHomogeneous z ≠ 0 := by
+  induction z using OnePoint.rec with
+  | infty => simp
+  | coe a => simp
+
+/-- The homogeneous coordinates `OnePoint.toHomogeneous z` give back the point `z`. -/
+@[simp]
+theorem ofHomogeneous_toHomogeneous (z : OnePoint K) : ofHomogeneous (toHomogeneous z) = z := by
+  induction z using OnePoint.rec with
+  | infty => rw [toHomogeneous_infty, ofHomogeneous_one_zero]
+  | coe a => rw [toHomogeneous_coe, ofHomogeneous_vecCons_one]
+
 section DecidableEq
 
 variable [DecidableEq K]
@@ -94,6 +136,14 @@ theorem ofHomogeneous_gl_smul (g : GL (Fin 2) K) {u : Fin 2 → K} (hu : u ≠ 0
     ofHomogeneous (g • u) = g • ofHomogeneous u := by
   rw [ofHomogeneous_eq_symm_mk ((smul_ne_zero_iff_ne g).2 hu), Equiv.symm_apply_eq,
     equivProjectivization_smul, equivProjectivization_ofHomogeneous hu, Projectivization.smul_mk]
+
+open scoped Matrix in
+/-- **The Möbius transformation in homogeneous coordinates.** For an invertible matrix `g`, the
+point with homogeneous coordinates `g *ᵥ toHomogeneous z` is the image of `z` under `g`. -/
+theorem ofHomogeneous_mulVec_toHomogeneous (g : GL (Fin 2) K) (z : OnePoint K) :
+    ofHomogeneous ((g : Matrix (Fin 2) (Fin 2) K) *ᵥ toHomogeneous z) = g • z := by
+  rw [← Matrix.smul_eq_mulVec, ← Units.smul_def,
+    ofHomogeneous_gl_smul _ (toHomogeneous_ne_zero z), ofHomogeneous_toHomogeneous]
 
 end DecidableEq
 
