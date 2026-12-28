@@ -284,6 +284,96 @@ theorem eq_virtualOrientationSheafBoundaryMap
   rw [← Adjunction.homEquiv_naturality_right_symm, ← Adjunction.homEquiv_naturality_right_symm,
     hf, virtualOrientationSheafBoundaryMap_π]
 
+/-! ### The short exact sequence -/
+
+/-- **The boundary map of the virtual orientation sheaf is an isomorphism on stalks at the
+boundary.** At a point `x` of `∂X`, `virtualOrientationSheafBoundaryMap 𝒜 k : 𝔬_X ⟶ i_* 𝔬_∂X`
+induces an isomorphism on stalks. For a footprint `V_I` containing `x`, the boundary map followed
+by `i_*` of the projection of `𝔬_∂X` at `I` is the projection of `𝔬_X` at `I` followed by the
+boundary map of the chart (`virtualOrientationSheafBoundaryMap_π`), and the two projections and
+the boundary map of the chart are isomorphisms on stalks at `x`
+(`isIso_stalkFunctor_map_virtualOrientationSheafπ`,
+`isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap`). -/
+theorem isIso_stalkFunctor_map_virtualOrientationSheafBoundaryMap {x : X} (hx : x ∈ bd) :
+    IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+      (𝒜.virtualOrientationSheafBoundaryMap k).hom) := by
+  obtain ⟨I, hI⟩ := Set.mem_iUnion.1 (𝒜.iUnion_footprint.symm ▸ Set.mem_univ x)
+  -- the point `x` of the boundary footprint `∂V_I`
+  have hy : (⟨x, hx⟩ : bd) ∈ 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I := by
+    rw [ImplicitAtlas.footprint_toImplicitAtlasWithBoundary, footprint_boundaryAtlas]
+    exact hI
+  let y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I := ⟨⟨x, hx⟩, hy⟩
+  -- `i_*` of the projection of `𝔬_∂X` at `I` is an isomorphism on stalks at `x = i ⟨x, hx⟩`
+  have h₁ : IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+      ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal bd))).map
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.virtualOrientationSheafπ k I)).hom) :=
+    (Presheaf.isIso_stalkFunctor_map_pushforward_map_iff
+      (f := ofHom (ContinuousMap.subtypeVal bd)) Topology.IsInducing.subtypeVal _
+        (x := (⟨x, hx⟩ : bd))).2
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isIso_stalkFunctor_map_virtualOrientationSheafπ
+        k I hy)
+  -- the boundary map of the chart, pushed forward to `X`, is an isomorphism on stalks at `x`
+  have h₂ : IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+      (𝒜.chartOrientationSheafBoundaryMapPushforward k I).hom) := by
+    rw [chartOrientationSheafBoundaryMapPushforward_def, ObjectProperty.FullSubcategory.comp_hom,
+      Functor.map_comp]
+    -- `x` is the image of `y` under `i_I : ∂V_I → V_I`
+    have hv : ofHom (𝒜.footprintBoundaryInclusion I) y = ⟨x, hI⟩ :=
+      Subtype.ext (𝒜.coe_footprintBoundaryInclusion_apply I y)
+    have h := 𝒜.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap k I y
+    rw [hv] at h
+    have := (Presheaf.isIso_stalkFunctor_map_pushforward_map_iff
+      (f := ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) Topology.IsInducing.subtypeVal _
+        (x := ⟨x, hI⟩)).2 h
+    exact IsIso.comp_isIso' this inferInstance
+  have h₃ : IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+      ((𝒜.virtualOrientationSheafBoundaryMap k ≫
+        (Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal bd))).map
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.virtualOrientationSheafπ k I)).hom)) := by
+    rw [virtualOrientationSheafBoundaryMap_π, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+    have := 𝒜.isIso_stalkFunctor_map_virtualOrientationSheafπ k I hI
+    infer_instance
+  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp] at h₃
+  exact IsIso.of_isIso_comp_right _ ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+    ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal bd))).map
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.virtualOrientationSheafπ k I)).hom)
+
+/-- **The composite of the two maps of the short exact sequence of virtual orientation sheaves is
+zero.** The inclusion `virtualOrientationRelBoundaryι` of `j_! j^* 𝔬_X` into `𝔬_X`, followed by
+the boundary map `virtualOrientationSheafBoundaryMap : 𝔬_X ⟶ i_* 𝔬_∂X`, is zero: at a point of
+`∂X` the stalk of the source vanishes, and at a point off `∂X` that of the target does. -/
+@[reassoc (attr := simp)]
+theorem virtualOrientationRelBoundaryι_comp_virtualOrientationSheafBoundaryMap :
+    𝒜.virtualOrientationRelBoundaryι k ≫ 𝒜.virtualOrientationSheafBoundaryMap k = 0 :=
+  TopCat.Sheaf.comp_eq_zero_of_isZero_stalk _ _ fun x ↦ by
+    by_cases hx : x ∈ bd
+    · exact .inl (𝒜.isZero_stalk_virtualOrientationRelBoundary k hx)
+    · exact .inr (TopCat.Sheaf.isZero_stalk_pushforward_subtypeVal_of_isClosed
+      𝒜.isClosed_baseBoundary _ hx)
+
+/-- **The short exact sequence of virtual orientation sheaves.** For the virtual orientation sheaf
+`𝔬_X = virtualOrientationSheaf 𝒜 k`, the virtual orientation sheaf `𝔬_∂X` of the boundary atlas
+and the inclusion `i : ∂X → X`, the sequence of sheaves of `k`-modules on `X`
+`0 ⟶ 𝔬_(X rel ∂X) ⟶ 𝔬_X ⟶ i_* 𝔬_∂X ⟶ 0` is short exact. The first map is the inclusion
+`virtualOrientationRelBoundaryι` of `𝔬_(X rel ∂X) = j_! j^* 𝔬_X`, the second the boundary map
+`virtualOrientationSheafBoundaryMap`. Neither local orientability nor a condition on the orders of
+the groups `Γ_α` in `k` is needed.
+
+It is checked on stalks (`TopCat.Sheaf.shortExact_of_isZero_stalk_of_isIso_stalkFunctor_map`), as
+`chartOrientationSheaf_shortExact` is on a footprint: off `∂X` the first map is an isomorphism on
+stalks and the stalk of `i_* 𝔬_∂X` vanishes; at a point of `∂X` the stalk of `𝔬_(X rel ∂X)`
+vanishes and the boundary map is an isomorphism on stalks
+(`isIso_stalkFunctor_map_virtualOrientationSheafBoundaryMap`). -/
+theorem virtualOrientationSheaf_shortExact :
+    (ShortComplex.mk _ _
+      (𝒜.virtualOrientationRelBoundaryι_comp_virtualOrientationSheafBoundaryMap k)).ShortExact :=
+  TopCat.Sheaf.shortExact_of_isZero_stalk_of_isIso_stalkFunctor_map _ bd
+    (fun _ hx ↦ 𝒜.isZero_stalk_virtualOrientationRelBoundary k hx)
+    (fun _ hx ↦ 𝒜.isIso_stalkFunctor_map_virtualOrientationSheafBoundaryMap k hx)
+    (fun _ hx ↦ TopCat.Sheaf.isZero_stalk_pushforward_subtypeVal_of_isClosed
+      𝒜.isClosed_baseBoundary _ hx)
+    (fun _ hx ↦ 𝒜.isIso_stalkFunctor_map_virtualOrientationRelBoundaryι k hx)
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end
