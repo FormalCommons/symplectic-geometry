@@ -175,23 +175,13 @@ theorem isEmbedding_regZeroSetBoundaryAtlasInclusion (I : Finset A) :
 
 /-- The square of the inclusions of the regular zero sets into the regular loci, with `j_I` and
 `j'_I`, commutes. -/
+@[elementwise nosimp]
 theorem ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion (I : Finset A) :
     ofHom (ContinuousMap.subtypeVal (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)) ≫
         ofHom (𝒜.regLocusBoundaryAtlasInclusion I) =
       ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) ≫
         ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)) :=
   (rfl)
-
-/-- The square `ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion` on a point `z` of `Z^∂_I`:
-`j_I z = j'_I z` in `X_I^reg`. -/
-theorem ofHom_regLocusBoundaryAtlasInclusion_subtypeVal_apply (I : Finset A)
-    (z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I) :
-    ofHom (𝒜.regLocusBoundaryAtlasInclusion I) (ofHom (ContinuousMap.subtypeVal
-        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)) z) =
-      ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I))
-        (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z) := by
-  rw [← ConcreteCategory.comp_apply, 𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I,
-    ConcreteCategory.comp_apply]
 
 /-- **The inclusion `j'_I` is equivariant**: it intertwines the actions of `g ∈ Γ_I` on the
 regular zero sets. -/
@@ -358,7 +348,7 @@ theorem stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap
           (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)).inv ≫
         (Presheaf.stalkFunctor _ _).map (𝒜.regLocusOrientationSheafBoundaryMap k I).hom ≫
         Presheaf.stalkSpecializes _ (specializes_of_eq
-          (𝒜.ofHom_regLocusBoundaryAtlasInclusion_subtypeVal_apply I z)) ≫
+          (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion_apply I z)) ≫
         Presheaf.stalkPushforward _ _ _ _ := by
   rw [stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap_eq_comp]
   -- the regular zero set orientation sheaves are folded in the statement and unfolded in the
@@ -388,7 +378,7 @@ theorem isIso_stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap
   have h := 𝒜.isIso_stalkFunctor_map_regLocusOrientationSheafBoundaryMap k I
     (ofHom (ContinuousMap.subtypeVal
       (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)) z)
-  rw [𝒜.ofHom_regLocusBoundaryAtlasInclusion_subtypeVal_apply I z] at h
+  rw [𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion_apply I z] at h
   have h1 := Sheaf.isIso_stalkFunctor_map_pullback_map
     (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I))) (𝒜.regLocusOrientationSheafBoundaryMap k I)
     (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)
@@ -563,17 +553,24 @@ theorem chartOrientationSheafBoundaryMap_def (I : Finset A) :
   (rfl)
 
 /-- Where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`, that is where `regLocusDim I = 0`, the
-raw boundary map on `Z_I` is zero, since the boundary map of the orientation sheaf of `X_I^reg`
-is (`regLocusOrientationSheafBoundaryMap_of_eq_zero`). -/
+untwisted raw boundary map on `Z_I` is zero, since the boundary map of the orientation sheaf of
+`X_I^reg` is (`regLocusOrientationSheafBoundaryMap_of_eq_zero`). -/
+theorem regZeroSetOrientationSheafUntwistedBoundaryMap_of_eq_zero (I : Finset A)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0) :
+    𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k I = 0 := by
+  rw [regZeroSetOrientationSheafUntwistedBoundaryMap_def,
+    𝒜.regLocusOrientationSheafBoundaryMap_of_eq_zero k I hf, Functor.map_zero]
+  -- the zero morphisms have `regZeroSetOrientationSheaf` unfolded on one side only
+  exact Limits.zero_comp
+
+/-- Where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`, that is where `regLocusDim I = 0`, the
+raw boundary map on `Z_I` is zero, since its untwisted part is
+(`regZeroSetOrientationSheafUntwistedBoundaryMap_of_eq_zero`). -/
 theorem regZeroSetOrientationSheafBoundaryMap_of_eq_zero (I : Finset A)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0) :
     𝒜.regZeroSetOrientationSheafBoundaryMap k I = 0 := by
-  have h : 𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k I = 0 := by
-    rw [regZeroSetOrientationSheafUntwistedBoundaryMap_def,
-      𝒜.regLocusOrientationSheafBoundaryMap_of_eq_zero k I hf, Functor.map_zero]
-    -- the zero morphisms have `regZeroSetOrientationSheaf` unfolded on one side only
-    exact Limits.zero_comp
-  rw [regZeroSetOrientationSheafBoundaryMap_def, h, Functor.map_zero]
+  rw [regZeroSetOrientationSheafBoundaryMap_def,
+    𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap_of_eq_zero k I hf, Functor.map_zero]
   exact Limits.zero_comp
 
 /-- Where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`, that is where `regLocusDim I = 0`, the
@@ -785,7 +782,7 @@ theorem stalkPullbackIso_inv_germ_chartOrientationSheafBoundaryMap (I : Finset A
             (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)).inv ≫
           (Presheaf.stalkFunctor _ _).map (𝒜.regLocusOrientationSheafBoundaryMap k I).hom ≫
           Presheaf.stalkSpecializes _ (specializes_of_eq
-            (𝒜.ofHom_regLocusBoundaryAtlasInclusion_subtypeVal_apply I z)) ≫
+            (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion_apply I z)) ≫
           Presheaf.stalkPushforward _ _ _ _)
         ((𝒜.regZeroSetOrientationSheaf k I).presheaf.germ _
           (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z) (by
