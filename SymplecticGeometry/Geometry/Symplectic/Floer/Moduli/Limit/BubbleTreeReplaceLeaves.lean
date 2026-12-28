@@ -382,19 +382,25 @@ def replaceLeavesSphere (u : T.ι → OnePoint ℂ → M) (V : (a : s) → (S a)
     (T.replaceLeaves l hl hleaf S).ι → OnePoint ℂ → M :=
   Sum.elim (fun i ↦ u i.val) (fun x ↦ V x.1 x.2) ∘ T.replaceLeavesEquiv l hl hleaf S
 
+theorem replaceLeavesSphere_def (u : T.ι → OnePoint ℂ → M)
+    (V : (a : s) → (S a).ι → OnePoint ℂ → M) :
+    (replaceLeavesSphere u V : (T.replaceLeaves l hl hleaf S).ι → OnePoint ℂ → M) =
+      Sum.elim (fun i ↦ u i.val) (fun x ↦ V x.1 x.2) ∘ T.replaceLeavesEquiv l hl hleaf S :=
+  (rfl)
+
 /-- The sphere of a level of `T` in the new tree is its sphere `u i`. -/
 @[simp]
 theorem replaceLeavesSphere_replaceLeavesInl (u : T.ι → OnePoint ℂ → M)
     (V : (a : s) → (S a).ι → OnePoint ℂ → M) (i : T.ι) (hi : i ∉ range l) :
     replaceLeavesSphere u V (T.replaceLeavesInl l hl hleaf S i hi) = u i := by
-  simp [replaceLeavesSphere]
+  simp [replaceLeavesSphere_def]
 
 /-- The sphere of a level of `S a` in the new tree is its sphere `V a j`. -/
 @[simp]
 theorem replaceLeavesSphere_replaceLeavesInr (u : T.ι → OnePoint ℂ → M)
     (V : (a : s) → (S a).ι → OnePoint ℂ → M) (a : s) (j : (S a).ι) :
     replaceLeavesSphere u V (T.replaceLeavesInr l hl hleaf S a j) = V a j := by
-  simp [replaceLeavesSphere]
+  simp [replaceLeavesSphere_def]
 
 /-- **The spheres of the new tree do not depend on those of the replaced leaves**: maps `u` and
 `u'` that agree on the levels of `T` outside the range of `l` give the same spheres. -/
@@ -482,7 +488,7 @@ theorem hasSameSpheres_replaceLeavesSphere (u : T.ι → OnePoint ℂ → M)
     (V : (a : s) → (S a).ι → OnePoint ℂ → M) :
     HasSameSpheres (replaceLeavesSphere u V : (T.replaceLeaves l hl hleaf S).ι → OnePoint ℂ → M)
       (Sum.elim (fun i : {i // i ∉ range l} ↦ u i) (Sigma.uncurry V)) := by
-  rw [replaceLeavesSphere]
+  rw [replaceLeavesSphere_def]
   exact hasSameSpheres_comp_equiv _ _
 
 /-- **The non-constant spheres of the tree with the leaves replaced**, together with those of the
