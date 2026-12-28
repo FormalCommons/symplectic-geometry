@@ -48,11 +48,11 @@ faces of a generator to the faces of its image. So it induces maps of chains ove
 commutative ring that commute with the differentials, functorially in `φ`. These definitions and
 proofs follow those of the functoriality of the chains of an MF-set in continuous maps of the
 space, in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map`
-(`SymplecticGeometry.MFSet.Generator.postcomp`, `SymplecticGeometry.MFSet.intChainsMap`,
+(`SymplecticGeometry.MFSet.CellMapFamily.postcomp`, `SymplecticGeometry.MFSet.intChainsMap`,
 `SymplecticGeometry.MFSet.intDifferential_comp_intChainsMap`,
 `SymplecticGeometry.MFSet.intChainComplexMap`, `SymplecticGeometry.MFSet.chainsMap`,
 `SymplecticGeometry.MFSet.chainsFunctor` and their lemmas), with the morphism of families in place
-of the continuous map; `SymplecticGeometry.MFSet.Generator.postcomp` becomes
+of the continuous map; `SymplecticGeometry.MFSet.CellMapFamily.postcomp` becomes
 `SymplecticGeometry.MFSet.Family.Generator.map`, and the other names are kept.
 
 ## Main definitions
