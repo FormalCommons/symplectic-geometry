@@ -99,15 +99,15 @@ change places.
 * `SymplecticGeometry.PLCell.Iso.singularHomologyCrossRelPairLinear_closedStratumPairHom_prod`: the
   cross product of the pairs of closed strata, carried to the pair of a product stratum, is natural
   in isomorphisms of cells.
-* `SymplecticGeometry.PLCell.orientationEquiv_prodProdProdComm_orientationProd_tmul`: the
-  transport along `PLCell.prodProdProdComm W X Y Z` of `(x ⊗ y) ⊗ (z ⊗ w)` is
-  `(-1) ^ (X.dim b * Y.dim c)` times `(x ⊗ z) ⊗ (y ⊗ w)`, from the symmetry, the associator and
-  the transport along a product of isomorphisms.
 * `SymplecticGeometry.PLCell.orientationEquiv_prodRightComm_orientationProd_tmul`: the transport
   along `PLCell.prodRightComm X Y Z` of the product orientation `(x ⊗ y) ⊗ w` of `((s, t), r)` is
   `(-1) ^ (Y.dim t * Z.dim r)` times the product orientation `(x ⊗ w) ⊗ y` of `((s, r), t)`.
 * `SymplecticGeometry.PLCell.orientationEquiv_prodRightComm_comp_orientationProd`: the same, as
   an equality of linear maps through `TensorProduct.rightComm`.
+* `SymplecticGeometry.PLCell.orientationEquiv_prodProdProdComm_orientationProd_tmul`: the
+  transport along `PLCell.prodProdProdComm W X Y Z` of `(x ⊗ y) ⊗ (z ⊗ w)` is
+  `(-1) ^ (X.dim b * Y.dim c)` times `(x ⊗ z) ⊗ (y ⊗ w)`, from the associator and the interchange
+  `PLCell.prodRightComm` of the last two factors.
 
 ## References
 
@@ -334,68 +334,6 @@ theorem Iso.orientationEquiv_prod_orientationProd_tmul (f : X ⟶ X') (g : Y ⟶
     TopCat.singularHomologyCrossRelPairLinear_def] at hmor ⊢
   exact hmor
 
-/-- **Product orientations and the interchange of the middle factors**, on pure tensors. For
-orientations `x`, `y`, `z`, `w` of strata `a` of `W`, `b` of `X`, `c` of `Y` and `d` of `Z`, the
-transport along `PLCell.prodProdProdComm W X Y Z` of the product orientation `(x ⊗ y) ⊗ (z ⊗ w)`
-of `((a, b), (c, d))` is the product orientation `(x ⊗ z) ⊗ (y ⊗ w)` of `((a, c), (b, d))`, with
-the Koszul sign `(-1) ^ (X.dim b * Y.dim c)`. -/
-theorem orientationEquiv_prodProdProdComm_orientationProd_tmul {W : PLCell.{u}} (a : W.Idx)
-    (b : X.Idx) (c : Y.Idx) (d : Z.Idx) (x : W.orientation a) (y : X.orientation b)
-    (z : Y.orientation c) (w : Z.orientation d) :
-    (prodProdProdComm W X Y Z).orientationEquiv (prodProdProdComm_idxIso_apply_mk a b c d)
-        ((W.prod X).orientationProd (Y.prod Z) (a, b) (c, d)
-          (W.orientationProd X a b (x ⊗ₜ y) ⊗ₜ Y.orientationProd Z c d (z ⊗ₜ w))) =
-      (-1 : ℤ) ^ (X.dim b * Y.dim c) •
-        (W.prod Y).orientationProd (X.prod Z) (a, c) (b, d)
-          (W.orientationProd Y a c (x ⊗ₜ z) ⊗ₜ X.orientationProd Z b d (y ⊗ₜ w)) := by
-  -- The interchange of `X` and `Y` inside the second factor sends `y ⊗ (z ⊗ w)` to
-  -- `(-1) ^ (X.dim b * Y.dim c)` times `z ⊗ (y ⊗ w)`.
-  have h₁ : (inv (prodAssoc X Y Z)).idxIso (b, (c, d)) = ((b, c), d) := by
-    rw [inv_idxIso, OrderIso.symm_apply_eq, prodAssoc_idxIso_apply_mk]
-  have h₂ : (Iso.prod (prodComm X Y) (𝟙 Z)).idxIso ((b, c), d) = ((c, b), d) := by
-    simp [Iso.prod_idxIso_apply_mk]
-  have h₂₃ : (Iso.prod (prodComm X Y) (𝟙 Z) ≫ prodAssoc Y X Z).idxIso ((b, c), d) =
-      (c, (b, d)) := by
-    rw [comp_idxIso, OrderIso.trans_apply, h₂, prodAssoc_idxIso_apply_mk]
-  have hi : (inv (prodAssoc X Y Z) ≫ Iso.prod (prodComm X Y) (𝟙 Z) ≫
-      prodAssoc Y X Z).idxIso (b, (c, d)) = (c, (b, d)) := by
-    rw [comp_idxIso, OrderIso.trans_apply, h₁, h₂₃]
-  have hinner : (inv (prodAssoc X Y Z) ≫ Iso.prod (prodComm X Y) (𝟙 Z) ≫
-      prodAssoc Y X Z).orientationEquiv hi
-        (X.orientationProd (Y.prod Z) b (c, d) (y ⊗ₜ Y.orientationProd Z c d (z ⊗ₜ w))) =
-      (-1 : ℤ) ^ (X.dim b * Y.dim c) •
-        Y.orientationProd (X.prod Z) c (b, d) (z ⊗ₜ X.orientationProd Z b d (y ⊗ₜ w)) := by
-    rw [Iso.orientationEquiv_comp _ _ h₁ h₂₃,
-      Iso.orientationEquiv_comp _ _ h₂ (prodAssoc_idxIso_apply_mk c b d),
-      LinearEquiv.trans_apply, LinearEquiv.trans_apply,
-      Iso.orientationEquiv_inv _ (prodAssoc_idxIso_apply_mk b c d),
-      ← orientationEquiv_prodAssoc_orientationProd_tmul b c d y z w, LinearEquiv.symm_apply_apply,
-      Iso.orientationEquiv_prod_orientationProd_tmul (prodComm X Y) (𝟙 Z)
-        (prodComm_idxIso_apply_mk b c) (by simp : Iso.idxIso (𝟙 Z) d = d),
-      orientationEquiv_prodComm_orientationProd_tmul, Iso.orientationEquiv_id,
-      LinearEquiv.refl_apply, ← smul_tmul', map_zsmul, map_zsmul,
-      orientationEquiv_prodAssoc_orientationProd_tmul]
-  have h₁' := prodAssoc_idxIso_apply_mk (Z := Y.prod Z) a b (c, d)
-  have h₂' : (Iso.prod (𝟙 W) (inv (prodAssoc X Y Z) ≫ Iso.prod (prodComm X Y) (𝟙 Z) ≫
-      prodAssoc Y X Z)).idxIso (a, (b, (c, d))) = (a, (c, (b, d))) :=
-    (Iso.prod_idxIso_apply_mk _ _ a _).trans (Prod.ext (by simp) hi)
-  have h₃' : (inv (prodAssoc W Y (X.prod Z))).idxIso (a, (c, (b, d))) = ((a, c), (b, d)) := by
-    rw [inv_idxIso, OrderIso.symm_apply_eq, prodAssoc_idxIso_apply_mk]
-  have h₂₃' : (Iso.prod (𝟙 W) (inv (prodAssoc X Y Z) ≫ Iso.prod (prodComm X Y) (𝟙 Z) ≫
-      prodAssoc Y X Z) ≫ inv (prodAssoc W Y (X.prod Z))).idxIso (a, (b, (c, d))) =
-      ((a, c), (b, d)) := by
-    rw [comp_idxIso, OrderIso.trans_apply, h₂', h₃']
-  rw [Iso.orientationEquiv_congr (prodProdProdComm_def W X Y Z) _
-      (by rw [comp_idxIso, OrderIso.trans_apply, h₁', h₂₃']),
-    Iso.orientationEquiv_comp _ _ h₁' h₂₃', Iso.orientationEquiv_comp _ _ h₂' h₃',
-    LinearEquiv.trans_apply, LinearEquiv.trans_apply,
-    orientationEquiv_prodAssoc_orientationProd_tmul,
-    Iso.orientationEquiv_prod_orientationProd_tmul (𝟙 W) _ (by simp : Iso.idxIso (𝟙 W) a = a) hi,
-    Iso.orientationEquiv_id, LinearEquiv.refl_apply, hinner, tmul_smul, map_zsmul, map_zsmul,
-    Iso.orientationEquiv_inv _ (prodAssoc_idxIso_apply_mk (Z := X.prod Z) a c (b, d)),
-    ← orientationEquiv_prodAssoc_orientationProd_tmul (Z := X.prod Z) a c (b, d) x z,
-    LinearEquiv.symm_apply_apply]
-
 /-- **Product orientations and products of isomorphisms of cells.** For isomorphisms of cells
 `f : X ⟶ X'` and `g : Y ⟶ Y'` with `f.idxIso s = s'` and `g.idxIso t = t'`, the product
 isomorphism `PLCell.orientationProd` at `(s, t)` followed by the transport along `f.prod g` is the
@@ -475,6 +413,43 @@ theorem orientationEquiv_prodRightComm_comp_orientationProd (s : X.Idx) (t : Y.I
               (Z.orientation r)).toLinearMap) :=
   TensorProduct.ext_threefold fun x y w ↦
     orientationEquiv_prodRightComm_orientationProd_tmul s t r x y w
+
+open CategoryTheory in
+/-- **Product orientations and the interchange of the middle factors**, on pure tensors. For
+orientations `x`, `y`, `z`, `w` of strata `a` of `W`, `b` of `X`, `c` of `Y` and `d` of `Z`, the
+transport along `PLCell.prodProdProdComm W X Y Z` of the product orientation `(x ⊗ y) ⊗ (z ⊗ w)`
+of `((a, b), (c, d))` is the product orientation `(x ⊗ z) ⊗ (y ⊗ w)` of `((a, c), (b, d))`, with
+the Koszul sign `(-1) ^ (X.dim b * Y.dim c)`. -/
+theorem orientationEquiv_prodProdProdComm_orientationProd_tmul {W : PLCell.{u}} (a : W.Idx)
+    (b : X.Idx) (c : Y.Idx) (d : Z.Idx) (x : W.orientation a) (y : X.orientation b)
+    (z : Y.orientation c) (w : Z.orientation d) :
+    (prodProdProdComm W X Y Z).orientationEquiv (prodProdProdComm_idxIso_apply_mk a b c d)
+        ((W.prod X).orientationProd (Y.prod Z) (a, b) (c, d)
+          (W.orientationProd X a b (x ⊗ₜ y) ⊗ₜ Y.orientationProd Z c d (z ⊗ₜ w))) =
+      (-1 : ℤ) ^ (X.dim b * Y.dim c) •
+        (W.prod Y).orientationProd (X.prod Z) (a, c) (b, d)
+          (W.orientationProd Y a c (x ⊗ₜ z) ⊗ₜ X.orientationProd Z b d (y ⊗ₜ w)) := by
+  have hZ : Iso.idxIso (𝟙 Z) d = d := by rw [id_idxIso, OrderIso.refl_apply]
+  have h₁ := inv_prodAssoc_idxIso_apply_mk (X := W.prod X) (a, b) c d
+  have h₂ : (Iso.prod (prodRightComm W X Y) (𝟙 Z)).idxIso
+      (((((a, b) : (W.prod X).Idx), c) : ((W.prod X).prod Y).Idx), d) =
+      (((((a, c) : (W.prod Y).Idx), b) : ((W.prod Y).prod X).Idx), d) :=
+    (Iso.prod_idxIso_apply_mk _ _ _ d).trans (Prod.ext (prodRightComm_idxIso_apply_mk a b c) hZ)
+  -- `PLCell.prodProdProdComm` is this composite of associators and `PLCell.prodRightComm`,
+  -- compared on points.
+  have he : prodProdProdComm W X Y Z = inv (prodAssoc (W.prod X) Y Z) ≫
+      Iso.prod (prodRightComm W X Y) (𝟙 Z) ≫ prodAssoc (W.prod Y) X Z :=
+    ConcreteCategory.hom_ext _ _ fun p ↦ by simp
+  rw [Iso.orientationEquiv_congr he _ (by rw [← he, prodProdProdComm_idxIso_apply_mk]),
+    Iso.orientationEquiv_comp _ _ h₁
+      (by rw [comp_idxIso, OrderIso.trans_apply, h₂, prodAssoc_idxIso_apply_mk]),
+    Iso.orientationEquiv_comp _ _ h₂ (prodAssoc_idxIso_apply_mk _ b d),
+    LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+    orientationEquiv_inv_prodAssoc_orientationProd_tmul,
+    Iso.orientationEquiv_prod_orientationProd_tmul _ _ (prodRightComm_idxIso_apply_mk a b c) hZ,
+    orientationEquiv_prodRightComm_orientationProd_tmul, Iso.orientationEquiv_id,
+    LinearEquiv.refl_apply, ← smul_tmul', map_zsmul, map_zsmul,
+    orientationEquiv_prodAssoc_orientationProd_tmul]
 
 end PLCell
 

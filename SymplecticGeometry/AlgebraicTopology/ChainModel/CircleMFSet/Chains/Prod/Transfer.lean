@@ -49,10 +49,10 @@ sign also depends on the summand.
 
 * `SymplecticGeometry.CircleMFSet.intChainsPushforward_intTransfer_intChainsCross_tmul`: the
   comparison over `ℤ` on two generators.
-* `SymplecticGeometry.CircleMFSet.intChainsPushforward_intTransfer_intChainsCross`: the same, as
-  an equality of linear maps.
-* `SymplecticGeometry.CircleMFSet.chainsPushforward_transfer_chainsCross`: the same over a
-  commutative ring `R`, in each pair of degrees.
+* `SymplecticGeometry.CircleMFSet.intChainsPushforward_comp_intTransfer_comp_intChainsCross`: the
+  same, as an equality of linear maps.
+* `SymplecticGeometry.CircleMFSet.chainsPushforward_f_comp_transfer_f_comp_chainsCross`: the same
+  over a commutative ring `R`, in each pair of degrees.
 * `SymplecticGeometry.CircleMFSet.ιTensorObj_chainsProd_transfer_chainsPushforward_f`: the same
   over `R` on the summands of the tensor product of complexes.
 
@@ -169,8 +169,8 @@ theorem intChainsPushforward_intTransfer_intChainsCross_tmul (w : PLCell.circle.
 and `q`, the product `intChainsCross` followed by the transfer and the pushforward along the
 comparison `forgetProdIso Y Y'` is `(-1) ^ q` times the tensor product of the transfers followed
 by the cross product of chains of MF-sets `MFSet.intChainsCross`. -/
-theorem intChainsPushforward_intTransfer_intChainsCross (w : PLCell.circle.orientation ⊤)
-    (p q n : ℕ) (h : p + q = n) :
+theorem intChainsPushforward_comp_intTransfer_comp_intChainsCross
+    (w : PLCell.circle.orientation ⊤) (p q n : ℕ) (h : p + q = n) :
     MFSet.intChainsPushforward (Y := (Y.prod Y').toMFSet) (Z := Y.toMFSet.prod Y'.toMFSet)
         (X := X × X') (forgetProdIso Y Y').hom (n + 1 + 1) ∘ₗ
         intTransfer (X × X') w (n + 1) ∘ₗ intChainsCross Y Y' X X' w p q n h =
@@ -198,8 +198,8 @@ variable {Y Y' : CircleMFSet.{0}} {X : Type w} {X' : Type w'} [TopologicalSpace 
 chains of degrees `p` and `q`, the product `chainsCross` followed by the transfer and the
 pushforward along the comparison `forgetProdIso Y Y'` is `(-1) ^ q` times the tensor product of
 the transfers followed by the cross product of chains of MF-sets `MFSet.chainsCross`. -/
-theorem chainsPushforward_transfer_chainsCross (w : PLCell.circle.orientation ⊤) (p q n : ℕ)
-    (h : p + q = n) :
+theorem chainsPushforward_f_comp_transfer_f_comp_chainsCross (w : PLCell.circle.orientation ⊤)
+    (p q n : ℕ) (h : p + q = n) :
     ((MFSet.chainsPushforward (Y := (Y.prod Y').toMFSet) (Z := Y.toMFSet.prod Y'.toMFSet) (X × X')
         R (forgetProdIso Y Y').hom).f (n + 1 + 1)).hom ∘ₗ
         ((transfer (X × X') R w).f (n + 1)).hom ∘ₗ chainsCross Y Y' X X' R w p q n h =
@@ -207,8 +207,8 @@ theorem chainsPushforward_transfer_chainsCross (w : PLCell.circle.orientation �
         (by omega) ∘ₗ
           TensorProduct.map ((transfer X R w).f p).hom ((transfer X' R w).f q).hom) := by
   refine MFSet.Family.chains_tensor_hom_ext fun a b => ?_
-  have e := LinearMap.congr_fun (intChainsPushforward_intTransfer_intChainsCross w p q n h)
-    (a ⊗ₜ b)
+  have e := LinearMap.congr_fun
+    (intChainsPushforward_comp_intTransfer_comp_intChainsCross w p q n h) (a ⊗ₜ b)
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.comp_apply,
     TensorProduct.map_tmul] at e
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.comp_apply,
@@ -252,7 +252,7 @@ theorem ιTensorObj_chainsProd_transfer_chainsPushforward_f (w : PLCell.circle.o
   ext : 1
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_zsmul,
     ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_tensorHom, LinearMap.comp_assoc]
-  exact chainsPushforward_transfer_chainsCross w p q n h
+  exact chainsPushforward_f_comp_transfer_f_comp_chainsCross w p q n h
 
 end RingComplex
 

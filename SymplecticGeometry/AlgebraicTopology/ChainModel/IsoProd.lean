@@ -530,15 +530,6 @@ noncomputable def prodProdProdComm : (W.prod X).prod (Y.prod Z) ⟶ (W.prod Y).p
     Iso.prod (𝟙 W) (inv (prodAssoc X Y Z) ≫ Iso.prod (prodComm X Y) (𝟙 Z) ≫ prodAssoc Y X Z) ≫
     inv (prodAssoc W Y (X.prod Z))
 
-/-- The interchange `prodProdProdComm W X Y Z` is the associator, followed by the interchange of
-`X` and `Y` inside the second factor, followed by the inverse of the associator. -/
-theorem prodProdProdComm_def :
-    prodProdProdComm W X Y Z =
-      prodAssoc W X (Y.prod Z) ≫
-        Iso.prod (𝟙 W) (inv (prodAssoc X Y Z) ≫ Iso.prod (prodComm X Y) (𝟙 Z) ≫ prodAssoc Y X Z) ≫
-        inv (prodAssoc W Y (X.prod Z)) :=
-  (rfl)
-
 @[simp]
 theorem coe_prodProdProdComm :
     ⇑(prodProdProdComm W X Y Z) = Equiv.prodProdProdComm W X Y Z :=

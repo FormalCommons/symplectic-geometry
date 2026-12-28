@@ -230,7 +230,6 @@ theorem orientationEquiv_circleShearProd_orientationProd_tmul (e : N ⟶ N') {s'
     Iso.orientationEquiv_prod_orientationProd_tmul e (𝟙 circle) hs (Subsingleton.elim _ _),
     Iso.orientationEquiv_id, LinearEquiv.refl_apply]
 
-
 /-- **The shear `(u, v) ↦ (u + v, v)` of `S¹ × S¹` fixes product orientations.** For orientations
 `w` and `w'` of the model circle, the transport along `PLCell.circleProdShear` of the product
 orientation `w ⊗ w'` of the greatest stratum of `S¹ × S¹` is `w ⊗ w'`: the shear is that of the
