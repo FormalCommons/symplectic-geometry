@@ -486,7 +486,57 @@ theorem pushforwardSheafComposeIso_inv_hom_app_comp_map_pushforwardObjObjIso_hom
   -- `pushforwardSheafComposeIso_hom_hom_app_comp_pushforwardObjObjIso_hom`.
   exact G.map_id _
 
+/-- The isomorphism `pushforwardSheafComposeIso` `G ∘ f_* F ≅ f_* (G ∘ F)` is natural in the sheaf
+`F`, written with the two functors unfolded, the form in which `rw` finds it. -/
+@[reassoc]
+theorem pushforwardSheafComposeIso_hom_naturality {F F' : X.Sheaf A} (α : F ⟶ F') :
+    (sheafCompose _ G).map ((pushforward A f).map α) ≫ (pushforwardSheafComposeIso G f F').hom =
+      (pushforwardSheafComposeIso G f F).hom ≫ (pushforward B f).map ((sheafCompose _ G).map α) :=
+  ((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).hom.naturality α
+
+/-- The isomorphism `pushforwardSheafComposeIso` `G ∘ f_* F ≅ f_* (G ∘ F)` is the identity: both
+sheaves have the sections `G(F(f⁻¹ U))` over `U`. -/
+theorem pushforwardSheafComposeIso_hom_eq_id (F : X.Sheaf A) :
+    (pushforwardSheafComposeIso G f F).hom = 𝟙 _ := by
+  ext U : 3
+  exact pushforwardSheafComposeIso_hom_hom_app G f F U.unop
+
 end Pushforward
+
+section PushforwardComp
+
+variable {A : Type v} {B : Type w} [Category* A] [Category* B] (G : A ⥤ B)
+  {X₁ X₂ X₃ X₄ : TopCat.{u}}
+  [(Opens.grothendieckTopology X₁).HasSheafCompose G]
+  [(Opens.grothendieckTopology X₃).HasSheafCompose G]
+  [(Opens.grothendieckTopology X₄).HasSheafCompose G]
+
+/-- For continuous maps `a : X₁ ⟶ X₂`, `b : X₂ ⟶ X₃`, `θ : X₂ ⟶ X₄`, `ι : X₄ ⟶ X₃` and
+`φ : X₁ ⟶ X₄` with `θ ≫ ι = b` and `a ≫ θ = φ`, so that `φ ≫ ι = a ≫ b`, and a sheaf `F` on
+`X₁`, the two identifications of `G ∘ (a ≫ b)_* F` with `ι_* θ_* a_* (G ∘ F)` agree: one moves
+`G` past `(a ≫ b)_*` (`pushforwardSheafComposeIso`) and then splits the pushforward
+(`pushforwardComp`, `pushforwardCompIsoOfEq`); the other splits the pushforward inside `G` as
+`ι_* φ_*`, moves `G` past `ι_*` and then past `φ_*`, and splits `φ_*` as `θ_* a_*`. -/
+theorem
+pushforwardSheafComposeIso_hom_comp_pushforwardComp_hom_app_comp_pushforwardCompIsoOfEq_inv_app
+    {a : X₁ ⟶ X₂} {b : X₂ ⟶ X₃} {θ : X₂ ⟶ X₄} {ι : X₄ ⟶ X₃} {φ : X₁ ⟶ X₄}
+    (h₁ : θ ≫ ι = b) (h₂ : a ≫ θ = φ) (F : X₁.Sheaf A) :
+    (pushforwardSheafComposeIso G (a ≫ b) F).hom ≫
+        (pushforwardComp B a b).hom.app ((sheafCompose _ G).obj F) ≫
+        (pushforwardCompIsoOfEq B h₁).inv.app ((pushforward B a).obj ((sheafCompose _ G).obj F)) =
+      (sheafCompose _ G).map
+        ((pushforwardCompIsoOfEq A (by rw [← h₂, ← h₁, Category.assoc])).inv.app F) ≫
+        (pushforwardSheafComposeIso G ι ((pushforward A φ).obj F)).hom ≫
+        (pushforward B ι).map (pushforwardSheafComposeIso G φ F).hom ≫
+        (pushforward B ι).map
+          ((pushforwardCompIsoOfEq B h₂).inv.app ((sheafCompose _ G).obj F)) := by
+  subst h₁ h₂
+  simp only [pushforwardSheafComposeIso_hom_eq_id, pushforwardCompIsoOfEq_inv_app,
+    pushforwardComp_hom_app, eqToHom_map]
+  -- `erw`: the identities and the `eqToHom`s are between sheaves that agree only by unfolding
+  erw [Category.id_comp, Category.id_comp, Category.id_comp]
+
+end PushforwardComp
 
 section PushforwardStalk
 
