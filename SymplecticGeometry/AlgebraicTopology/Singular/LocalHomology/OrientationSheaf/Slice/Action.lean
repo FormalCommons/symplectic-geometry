@@ -115,11 +115,11 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
   -- the isomorphism of `g` of the twisted structure, in the form of the transport lemma
   have hA : (((orientationSheafEquivariantStructure k I ρ).restrict C hC).twistIso
         ((Representation.orientation τ).baseChange k) g).hom =
-      ((Functor.sheafPushforwardContinuousCompSheafComposeIso
-          (Opens.map (TopCat.actionHom (TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g))
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) _ _).inv.app
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
-          (orientationSheaf k T I)) ≫
+      ((TopCat.Sheaf.pushforwardSheafComposeIso
+           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+           (TopCat.actionHom (TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g)
+           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+             (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I))).inv ≫
       (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
         ((TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
           (f' := TopCat.ofHom (ContinuousMap.subtypeVal C)) (i := TopCat.actionHom ρ g)
@@ -140,10 +140,7 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
     refine congrArg (fun φ ↦ φ.hom)
       (((orientationSheafEquivariantStructure k I ρ).restrict C hC).homMk_twistIso_hom
         ((Representation.orientation τ).baseChange k) g |>.trans ?_)
-    -- `hA` still states the first factor as the raw component, which `homMk_twistIso_hom` now
-    -- writes through `TopCat.Sheaf.pushforwardSheafComposeIso`
-    rw [Representation.baseChange_orientation_inv_eq_symm,
-      TopCat.Sheaf.pushforwardSheafComposeIso_inv]
+    rw [Representation.baseChange_orientation_inv_eq_symm]
     -- `hR` is the isomorphism of `g` of the restriction, as a morphism of sheaves
     congr 1
     exact eq_whisker (Functor.congr_map _ (InducedCategory.hom_ext hR)) _
