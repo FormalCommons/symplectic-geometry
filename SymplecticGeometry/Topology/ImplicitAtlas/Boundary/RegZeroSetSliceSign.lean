@@ -8,9 +8,11 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceSign
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.Topology.Sheaves.Compose
+import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceOrientationSheaf
 import SymplecticGeometry.Topology.Sheaves.Pullback.BaseChangeCompose
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
+import TauCeti.CategoryTheory.Sites.Preadditive
 
 /-!
 # The slice comparison over the regular zeros and the boundary maps
@@ -71,6 +73,17 @@ between `δ_J` and the base change morphisms, so the proof first moves it out of
 `pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app`, in the namespace
 `TopCat.Sheaf`.
 What is left is the same comparison of two pastings through the cube of inclusions.
+
+The same square holds, with the same sign, for the isomorphism `regZeroSetSliceOrientationIso`
+of the sheaves twisted by `k ⊗ o(E_J)` and `k ⊗ o(E_I)` and the raw boundary maps
+`regZeroSetOrientationSheafBoundaryMap` at `I` and at `J`
+(`regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap`). That
+isomorphism is the twist by the Koszul splitting of `k ⊗ o(E_J)`, the currying, and the slice
+comparison inside the twist by `k ⊗ o(E_I)`. The splitting and the currying do not depend on the
+atlas, and the raw boundary maps are the identity on the twist, so they pass through by
+naturality (`TopCat.Sheaf.sheafCompose_map_app_comp_pushforwardSheafComposeIso_hom`,
+`TopCat.Sheaf.sheafComposeIhomTensorIso_hom_app_comp_pushforwardSheafComposeIso_hom`), and the
+sign is that of the square above, twisted by `k ⊗ o(E_I)`.
 
 It also gives the squares of continuous maps among `W`, `W'` and the slices in `TopCat`, among
 them `ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion`, the square of
@@ -487,6 +500,82 @@ theorem regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBou
   rw [regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map,
     regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map,
     regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap, map_zsmul]
+
+/-! ### The sign for the twisted slice comparison -/
+
+/-- **The twisted slice comparison over the regular zeros and the raw boundary maps.** Let
+`I ⊆ J` and `r = dim E_(J∖I)`. On the part `W = regZeroSetSlice h` of the regular zero set at
+`J`, write `𝓕_I` for the twist `Hom(k ⊗ o(E_I), regZeroSetOrientationSheaf k I)` on `Z_I` and
+`𝓕'_I` for that of the boundary atlas `𝒜'`. Then the isomorphism
+`regZeroSetSliceOrientationIso` `w^* 𝓕_J ≅ ψ^* 𝓕_I` of `𝒜`, followed by the pullback along `ψ`
+of the raw boundary map `regZeroSetOrientationSheafBoundaryMap` at `I` and the base change
+morphism of the square `ψ' ≫ j'_I = ι_W ≫ ψ`, is `(-1) ^ r` times the pullback along `w` of the
+raw boundary map at `J`, followed by the base change morphism of the square
+`w' ≫ j'_J = ι_W ≫ w` and by `ι_W_*` of `regZeroSetSliceOrientationIso` of `𝒜'`. Both sides are
+morphisms of sheaves of `k`-modules on `W`, from `w^* 𝓕_J` to `ι_W_* ψ'^* 𝓕'_I`.
+
+The Koszul splitting of `k ⊗ o(E_J)` and the currying inside `regZeroSetSliceOrientationIso`
+(`regZeroSetSliceOrientationIso_hom`) are the same for `𝒜` and `𝒜'`, and the raw boundary maps
+are the identity on the twist, so both pass through the boundary maps and the base change
+morphisms by naturality. What is left is the twist by `k ⊗ o(E_I)` of
+`regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`, which gives
+the sign. -/
+theorem regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap
+    {I J : Finset A} (h : I ⊆ J) :
+    (𝒜.regZeroSetSliceOrientationIso k h).hom ≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (𝒜.regZeroSetSliceFootprint h))).map
+          (𝒜.regZeroSetOrientationSheafBoundaryMap k I) ≫
+        (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+          (𝒜.ofHom_regZeroSetSliceFootprint_comp_regZeroSetBoundaryAtlasInclusion h)).app
+          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) =
+      (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).map
+            (𝒜.regZeroSetOrientationSheafBoundaryMap k J) ≫
+          (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+            (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion h)).app
+            ((sheafCompose _
+                (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k J)) ≫
+          (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+            (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))).map
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceOrientationIso
+              k h).hom) := by
+  -- the twist by `k ⊗ o(E_I)` of the square on `W` without twists, which carries the sign
+  have key := congrArg (sheafCompose _
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).map
+    (𝒜.regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap k h)
+  rw [Functor.map_zsmul, regZeroSetFootprintBoundarySliceOrientationSheafMap_def,
+    regZeroSetBoundarySliceOrientationSheafMap_def] at key
+  simp only [Functor.map_comp] at key
+  rw [regZeroSetSliceOrientationIso_hom, regZeroSetSliceOrientationIso_hom,
+    regZeroSetOrientationSheafBoundaryMap_def, regZeroSetOrientationSheafBoundaryMap_def]
+  simp only [Functor.map_comp, Category.assoc,
+    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom]
+  -- on the left, move the boundary map at `I` and the base change morphism inside the twist,
+  -- where `key` applies; the sign then comes out of both sides
+  rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+    TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app,
+    reassoc_of% key]
+  simp only [Preadditive.zsmul_comp, Preadditive.comp_zsmul]
+  refine congrArg (HSMul.hSMul _) ?_
+  simp only [Category.assoc]
+  -- move the boundary map at `J` and the base change morphism out of the twists, to the front
+  rw [TopCat.Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc,
+    ← Sheaf.sheafComposeIhomTensorIso_hom_naturality_assoc,
+    ← Sheaf.sheafComposeIhomTensorIso_hom_naturality_assoc,
+    ← NatTrans.naturality_assoc, ← NatTrans.naturality_assoc,
+    ← TopCat.Sheaf.pullbackSheafComposeIso_hom_naturality_assoc]
+  refine congrArg (_ ≫ ·) ?_
+  -- the splitting and the currying pass through `ι_W_*`, and the base change morphism through
+  -- the twist by `k ⊗ o(E_J)`
+  open TopCat.Sheaf in
+  rw [sheafComposeIhomTensorIso_hom_app_comp_pushforwardSheafComposeIso_hom_assoc,
+    sheafCompose_map_app_comp_pushforwardSheafComposeIso_hom_assoc,
+    sheafCompose_map_pullbackPushforwardBaseChange_app_comp_pushforwardSheafComposeIso_hom_assoc,
+    Iso.hom_inv_id_app_assoc]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
