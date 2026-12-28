@@ -451,19 +451,21 @@ theorem _root_.TauCeti.IsSliceChart.mfderivQuotientEquiv_symm_mk
 /-- **The flow preserves the coorientation of an invariant set read in a slice chart**, stated
 with orientations. Under the hypotheses of `det_mapQ_mfderiv_comp_inverse_pos`, the map that `Φ s`
 induces from the normal space of `S` at `y` to the one at `Φ s y`, read in `e` at both ends through
-`IsSliceChart.mfderivQuotientEquiv`, carries every orientation of `E ⧸ L` to itself. -/
+`IsSliceChart.mfderivQuotientEquiv`, carries every orientation of `E ⧸ L` to itself. The image
+point is any `z` equal to `Φ s y`, as in `mfderivQuotientEquiv`. -/
 theorem orientation_map_mfderivQuotientEquiv_isSliceChart [FiniteDimensional ℝ E]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {ι : Type*} [Fintype ι]
     (hΦ : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) 1 (fun p : ℝ × M ↦ Φ p.1 p.2))
     (hΦd : ∀ t, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (Φ t)) (hS : IsInvariant Φ S)
     (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) (hslice : IsSliceChart e (L : Set E) S)
-    (hy : y ∈ S) {s : ℝ} (hsrc : ∀ u ∈ Set.uIcc 0 s, Φ u y ∈ e.source)
+    (hy : y ∈ S) {s : ℝ} (hsrc : ∀ u ∈ Set.uIcc 0 s, Φ u y ∈ e.source) {z : M} (hz : Φ s y = z)
     (hι : Fintype.card ι = Module.finrank ℝ (E ⧸ L)) (ω : Orientation ℝ (E ⧸ L) ι) :
     ω.map ι ((hslice.mfderivQuotientEquiv he L.isClosed_of_finiteDimensional
         (by simpa using hsrc 0 Set.left_mem_uIcc) hy).symm.trans
-      ((mfderivQuotientEquiv S hΦd one_ne_zero hS s rfl).trans
+      ((mfderivQuotientEquiv S hΦd one_ne_zero hS s hz).trans
         (hslice.mfderivQuotientEquiv he L.isClosed_of_finiteDimensional
-          (hsrc s Set.right_mem_uIcc) (hS s hy)))) = ω := by
+          (hz ▸ hsrc s Set.right_mem_uIcc) (hz ▸ hS s hy)))) = ω := by
+  subst hz
   have hye : y ∈ e.source := by simpa using hsrc 0 Set.left_mem_uIcc
   have hL := le_comap_mfderiv_comp_inverse_of_isSliceChart hΦd hS he hslice
     L.isClosed_of_finiteDimensional hy hye (hsrc s Set.right_mem_uIcc)
