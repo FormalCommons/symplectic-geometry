@@ -231,6 +231,15 @@ theorem regZeroSetSlice_boundaryAtlas {I J : Finset A} (h : I ⊆ J) :
       𝒜.regZeroSetBoundaryAtlasInclusion J ⁻¹' 𝒜.regZeroSetSlice h :=
   Set.ext fun _ ↦ 𝒜.mem_regZeroSetSlice_boundaryAtlas_iff
 
+/-- Where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`, the part `W_IJ` of the regular zero set
+of the boundary atlas over its regular locus at `I` is empty, as its slice is
+(`isEmpty_regLocusSlice_boundaryAtlas_of_eq_zero`). -/
+theorem isEmpty_regZeroSetSlice_boundaryAtlas_of_eq_zero {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0) :
+    IsEmpty (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice h) :=
+  have := 𝒜.isEmpty_regLocusSlice_boundaryAtlas_of_eq_zero h hf
+  Function.isEmpty (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceInclusion h)
+
 /-- **The inclusion of the parts `W_IJ`.** For `I ⊆ J`, the inclusion
 `regZeroSetBoundaryAtlasInclusion J`, restricted to the part of the regular zero set of the
 boundary atlas over its regular locus at `I`, as a continuous map into the part
