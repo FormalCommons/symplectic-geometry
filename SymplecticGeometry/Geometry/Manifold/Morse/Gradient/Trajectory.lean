@@ -56,6 +56,9 @@ For `f` of class `C^(n+1)`, `1 ≤ n`, the flow also moves the slices smoothly:
   (`TauCeti.contMDiffAt_flow_levelCrossingTime`, in
   `SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing`), since `df (-∇f) < 0` off the
   critical points;
+* the derivative at a point of `Wᵘ(a) ∩ Wˢ(b)` of that map has kernel the line through the
+  velocity `-∇f` (`SymplecticGeometry.ker_mfderiv_negGradientFlow_levelCrossingTime`, by
+  `TauCeti.ker_mfderiv_flow_levelCrossingTime`);
 * so, for any `C^n` structures on two level slices for which the inclusions into `M` are smooth
   embeddings, Tau Ceti's `Flow.levelSliceHomeomorph` between them is a `C^n` diffeomorphism
   (`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph`), an instance of the library's
@@ -254,6 +257,34 @@ theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
     (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
     ((hfn.of_le le_self_add) _)
     (hgv ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b _ hz))
+
+/-- **The kernel of the derivative of the map to a level.** Let `z` be a point whose orbit under
+the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and `f b < c' < f a`. Then the
+derivative at `z` of `y ↦ φ (Flow.levelCrossingTime φ f c' y) y` has kernel the line spanned by
+the velocity `-∇f z`. -/
+theorem ker_mfderiv_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
+    (hc' : f b < c' ∧ c' < f a) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E)
+      (fun y ↦ negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y)
+      z).ker = ℝ ∙ -mgradient 𝓘(ℝ, E) f z := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
+  have hzc : z ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦
+    mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
+      (mvfderiv_eq_zero_iff.1 (mem_criticalPoints.1 h))
+  have hw := (negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b
+    (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) hz
+  rw [← Pi.neg_apply]
+  exact ker_mfderiv_flow_levelCrossingTime (contMDiff_neg_mgradient_one hf) hcomplete
+    (flowOf_neg_mgradient_eq_negGradientFlow g hf)
+    (eventually_subsingleton_negGradientFlow_eq g hf hzc c')
+    (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
+    ((hf.of_le one_le_two) _)
+    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
+      (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hw))).ne
 
 /-- **The flow between two level slices is a diffeomorphism.** Let `f` be `C^(n+1)`, `1 ≤ n`,
 `a ≠ b`, and `c`, `c'` two values strictly between `f b` and `f a`. Give the level slices
