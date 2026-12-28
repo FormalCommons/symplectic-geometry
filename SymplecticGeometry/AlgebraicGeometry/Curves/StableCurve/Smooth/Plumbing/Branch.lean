@@ -1014,8 +1014,8 @@ theorem transitionMatrix_bubbleNode_none_some_eq_mul_of_crosses_true {u : C.V}
       M' (some f, true) * (C.bubbleNode f).transitionMatrix M' (some (C.data.fst f)) (some u) := by
   have hT := (C.bubbleNode f).transitionMatrix_eq_mul_of_crosses M'
     (crosses_bubbleNodeData_none_some_some_self_true_iff.2 h).crosses_src
-  rwa [serreGraph_src_true, serreGraph_tgt_true, bubbleNodeData_snd_some_self,
-    bubbleNodeData_fst_some] at hT
+  rwa [serreGraph_src_bubbleNodeData_some_self_true,
+    serreGraph_tgt_bubbleNodeData_some_self_true] at hT
 
 /-- **The first step from the new sphere toward `C.data.snd f`.** If the path from
 `C.data.fst f` to `u` crosses the branch `(f, false)` of `C`, the transition matrix of
@@ -1027,8 +1027,7 @@ theorem transitionMatrix_bubbleNode_none_some_eq_mul_of_crosses_false {u : C.V}
       M' (none, false) * (C.bubbleNode f).transitionMatrix M' (some (C.data.snd f)) (some u) := by
   have hT := (C.bubbleNode f).transitionMatrix_eq_mul_of_crosses M'
     (crosses_bubbleNodeData_none_some_none_false_iff.2 h).crosses_src
-  rwa [serreGraph_src_false, serreGraph_tgt_false, bubbleNodeData_fst_none,
-    bubbleNodeData_snd_none] at hT
+  rwa [serreGraph_src_bubbleNodeData_none_false, serreGraph_tgt_bubbleNodeData_none_false] at hT
 
 include hM hfalse htrue in
 /-- Both cases of the transition matrices of `C.bubbleNode f` between old components, by
@@ -1064,8 +1063,8 @@ private theorem transitionMatrix_bubbleNode_some_some_aux (u w : C.V) :
       have h₁ := crosses_bubbleNodeData_some_some_iff (f := g) |>.2 he
       rw [C.bubbleNodeDartEquiv_symm_inl_of_ne g g false (by simp)] at h₁
       have hT₁ := (C.bubbleNode g).transitionMatrix_eq_mul_of_crosses M' h₁.crosses_src
-      simp only [serreGraph_src_false, serreGraph_tgt_false, bubbleNodeData_fst_some,
-        bubbleNodeData_snd_some_self] at hT₁
+      rw [serreGraph_src_bubbleNodeData_some_self_false,
+        serreGraph_tgt_bubbleNodeData_some_self_false] at hT₁
       refine ⟨fun h ↦ absurd h hn, fun _ ↦ ?_⟩
       rw [hT₁, C.transitionMatrix_bubbleNode_none_some_eq_mul_of_crosses_false he,
         ← Matrix.mul_assoc, hfalse, ih₂ hn', hT]
@@ -1074,8 +1073,7 @@ private theorem transitionMatrix_bubbleNode_some_some_aux (u w : C.V) :
       have h₁ := crosses_bubbleNodeData_some_some_iff (f := g) |>.2 he
       rw [C.bubbleNodeDartEquiv_symm_inl_self_true g] at h₁
       have hT₁ := (C.bubbleNode g).transitionMatrix_eq_mul_of_crosses M' h₁.crosses_src
-      simp only [serreGraph_src_true, serreGraph_tgt_true, bubbleNodeData_fst_none,
-        bubbleNodeData_snd_none] at hT₁
+      rw [serreGraph_src_bubbleNodeData_none_true, serreGraph_tgt_bubbleNodeData_none_true] at hT₁
       refine ⟨fun _ ↦ ?_, fun h ↦ absurd he h⟩
       rw [hT₁, C.transitionMatrix_bubbleNode_none_some_eq_mul_of_crosses_true he,
         ← Matrix.mul_assoc, htrue, ih₂ (serreGraph_not_crosses_tgt_true _ _), hT, Matrix.neg_mul]
@@ -1131,8 +1129,8 @@ theorem transitionMatrix_bubbleNode_some_none_of_crosses_false {u : C.V}
   rw [C.bubbleNodeDartEquiv_symm_inl_of_ne f f false (by simp)] at hd
   have hst := (C.bubbleNode f).transitionMatrix_tgt_eq_mul_of_crosses M' (e := (some f, false))
     (by simpa using hd)
-  simp only [serreGraph_src_false, serreGraph_tgt_false, bubbleNodeData_fst_some,
-    bubbleNodeData_snd_some_self] at hst
+  rw [serreGraph_src_bubbleNodeData_some_self_false,
+    serreGraph_tgt_bubbleNodeData_some_self_false] at hst
   -- The path from `u` to `C.data.fst f` does not cross `(f, true)`, the reverse of `(f, false)`.
   have hn : ¬(serreGraph C.data).Crosses u (C.data.fst f) (f, true) := by
     simpa using h.not_crosses_rev (c := C.data.fst f)
@@ -1151,8 +1149,7 @@ theorem transitionMatrix_bubbleNode_some_none_of_crosses_true {u : C.V}
   rw [C.bubbleNodeDartEquiv_symm_inl_self_true f] at hd
   have hst := (C.bubbleNode f).transitionMatrix_tgt_eq_mul_of_crosses M' (e := (none, true))
     (by simpa using hd)
-  simp only [serreGraph_src_true, serreGraph_tgt_true, bubbleNodeData_snd_none,
-    bubbleNodeData_fst_none] at hst
+  rw [serreGraph_src_bubbleNodeData_none_true, serreGraph_tgt_bubbleNodeData_none_true] at hst
   rw [hst, C.transitionMatrix_bubbleNode_some_some_of_not_crosses hM hfalse htrue
       (serreGraph_not_crosses_src_true u f)]
 
