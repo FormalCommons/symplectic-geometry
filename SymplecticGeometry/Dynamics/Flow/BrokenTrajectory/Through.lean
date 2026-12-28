@@ -33,6 +33,9 @@ between the ends, its point on the level of `z s` is `z s` and its point on the 
 `b s` lie in these sets is the record through those points
 (`Flow.eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem`): through each of them, the
 broken trajectory follows a trajectory from `x s` to `x (s + 1)` all the way between their levels.
+Taking for the `z s` the points of the chain that a point of the space comes with, every point of
+the space is such a record
+(`Flow.exists_eq_brokenRecordThrough_of_mem_brokenTrajectorySpace`).
 
 The record is the concatenation, as in `Flow.brokenTrajectorySpaceConcat`, of the records of the
 `k + 1` unbroken trajectories through the `z s`, written at once rather than by iterating the
@@ -58,6 +61,8 @@ In the namespace `Flow`:
 * `continuousOn_brokenRecordThrough`: it is continuous in the points `z s`.
 * `eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem`: a point of the space whose points on
   levels `b s` lie on trajectories from `x s` to `x (s + 1)` is the record through them.
+* `exists_eq_brokenRecordThrough_of_mem_brokenTrajectorySpace`: every point of the space of
+  broken trajectories is the record through a chain.
 * `image_brokenTrajectoryLevelPoint_mem_nhdsWithin_pi_of_isEmbedding`: for an embedding into the
   space of broken trajectories whose range is a neighbourhood of a point there, the points on the
   levels `b s` of the broken trajectories near it that pass through the chain cover a
@@ -332,6 +337,41 @@ theorem image_brokenTrajectoryLevelPoint_mem_nhdsWithin_pi_of_isEmbedding [T2Spa
     rw [← hZ, hq', ← hfz]
     exact brokenTrajectoryLevelPoint_brokenRecordThrough_value_point hf hstrict hxne hdense
       hxc hz' hc' s
+
+omit [T1Space M] hxne in
+/-- **Every broken trajectory is the record through a chain.** Let `c` be levels dense between
+`f q` and `f p`, none of them a value of `f` at a rest point. Every point `w` of the space of
+broken trajectories from `p` to `q` on the levels of `c` is the record through a chain: there are
+rest points `x 0 = p, …, x (k + 1) = q`, consecutive ones distinct, and points
+`z s ∈ Wᵘ(x s) ∩ Wˢ(x (s + 1))` such that `w` is `Flow.brokenRecordThrough φ f c x z`, whose
+domain is that of `w` through `x 0 = p` and `x (k + 1) = q`.
+
+The broken trajectory has `k + 1` pieces and `k` breaks; the chain is the one that
+`Flow.mem_brokenTrajectoryRecords` gives, whose own count is the number `k + 1` of pieces. -/
+theorem exists_eq_brokenRecordThrough_of_mem_brokenTrajectorySpace [T2Space M] {p q : M}
+    (hdense : Ioo (f q) (f p) ⊆ closure (range c))
+    (hc : ∀ i : c ⁻¹' Ioo (f q) (f p), ∀ y, (∀ t, φ t y = y) → c i ≠ f y)
+    {w : c ⁻¹' Ioo (f q) (f p) → M} (hw : w ∈ φ.brokenTrajectorySpace f c p q) :
+    ∃ (k : ℕ) (x : Fin (k + 2) → M) (z : Fin (k + 1) → M) (hx₀ : x 0 = p)
+      (hxl : x (Fin.last (k + 1)) = q), (∀ j t, φ t (x j) = x j) ∧
+      (∀ s : Fin (k + 1), x s.castSucc ≠ x s.succ) ∧
+      (∀ s, z s ∈ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ)) ∧
+      w = hx₀ ▸ hxl ▸ brokenRecordThrough φ f c x z := by
+  obtain ⟨hpq, hw'⟩ := mem_brokenTrajectorySpace.1 hw
+  obtain ⟨k', x, z, hx₀, hxl, hxc, hxne, hz, hrec⟩ := mem_brokenTrajectoryRecords.1 hw'
+  obtain _ | k := k'
+  · exact absurd (hx₀.symm.trans hxl) hpq
+  subst hx₀ hxl
+  refine ⟨k, x, z, rfl, rfl, hxc, hxne, hz, ?_⟩
+  -- The point of `w` on the level of `z s` is `z s`, so `w` is the record through the `z s`.
+  have hL : ∀ s, φ.brokenTrajectoryLevelPoint f (x 0) (x (Fin.last (k + 1)))
+      ((c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))).domRestrict c) w (f (z s)) = z s :=
+    fun s ↦ brokenTrajectoryLevelPoint_eq hf hstrict
+      (TauCeti.subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) rfl rfl hxc hxne hz
+      hrec (Or.inr ⟨s, 0, φ.map_zero_apply _⟩)
+  have h := eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem hf hstrict hxne hdense
+    (fun i j ↦ hc i _ (hxc j)) hw (b := fun s ↦ f (z s)) fun s ↦ (hL s).symm ▸ hz s
+  simpa only [hL] using h
 
 end Flow
 

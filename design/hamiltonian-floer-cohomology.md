@@ -390,7 +390,8 @@ Hamiltonian has only contractible one-periodic orbits.
       branches, smoothing them as `z w = τ` in those coordinates and
       moving the auxiliary marks has a point of the base and an
       identification with the fibre over it, continuous in all
-      parameters, nodes included, smooth, for fixed node moves and
+      parameters on the thick domain (off the discs of radius
+      `√‖τ‖` at the smoothed nodes), nodes included, smooth, for fixed node moves and
       gluing parameters `(σ, τ)`, in the marks and the point off the
       nodes that stay, and an unfolding when nothing is moved or
       smoothed. The chart points of
@@ -2210,7 +2211,8 @@ when nodes of the segment are smoothed, and a `CurveChart` does not ask
 gluing condition, the regluing clause of #28410: near each fibre, the
 curve with its nodes moved along their branches by `σ`, smoothed at them
 by `z z' = τ` in fixed coordinates, and with its marks moved, has a point
-of the base and an arrow onto its fibre, continuous in all parameters
+of the base and an arrow onto its fibre, continuous in all parameters for
+points off the discs of radius `√‖τ‖` at the smoothed nodes
 and, for fixed `(σ, τ)`, smooth in the marks and the point off the nodes
 that stay, and an unfolding at `σ = 0`, `τ = 0`. Decision 11 makes such
 a clause a change of the design, with its argument for the universal
