@@ -31,12 +31,14 @@ while for any two vectors, zero or not, that give the same point the determinant
 is a choice of homogeneous coordinates of `z`: `![a, 1]` for `a ∈ K` and `![1, 0]` for `∞`
 (`OnePoint.ofHomogeneous_toHomogeneous`), and for `u ≠ 0` the coordinates
 `OnePoint.toHomogeneous (OnePoint.ofHomogeneous u)` are a nonzero multiple of `u`
-(`OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul`). The Möbius transformation of an
-invertible matrix `g` acts as `g *ᵥ` on them (`OnePoint.ofHomogeneous_mulVec_toHomogeneous`).
-Over a proper
-nontrivially normed field the map `OnePoint.ofHomogeneous` is continuous at every `u ≠ 0`
-(`OnePoint.continuousAt_ofHomogeneous`). Over a normed field, the point of `u ≠ 0` lies in the
-closed disc of radius `a / b` around `0`, for `0 < b`, exactly when `b * ‖u 0‖ ≤ a * ‖u 1‖`
+(`OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul`). The matrix `OnePoint.centeredMatrix z`
+is the Möbius coordinate centred at `z`, a translation for `z ∈ K` and the inversion for `z = ∞`;
+it sends `![0, 1]` to `OnePoint.toHomogeneous z` (`OnePoint.centeredMatrix_mulVec_zero_one`). The
+Möbius transformation of an invertible matrix `g` acts as `g *ᵥ` on homogeneous coordinates
+(`OnePoint.ofHomogeneous_mulVec_toHomogeneous`). Over a proper nontrivially normed field the map
+`OnePoint.ofHomogeneous` is continuous at every `u ≠ 0` (`OnePoint.continuousAt_ofHomogeneous`).
+Over a normed field, the point of `u ≠ 0` lies in the closed disc of radius `a / b` around `0`,
+for `0 < b`, exactly when `b * ‖u 0‖ ≤ a * ‖u 1‖`
 (`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`).
 -/
 
@@ -119,6 +121,39 @@ theorem ofHomogeneous_toHomogeneous (z : OnePoint K) : ofHomogeneous (toHomogene
   induction z using OnePoint.rec with
   | infty => rw [toHomogeneous_infty, ofHomogeneous_one_zero]
   | coe a => rw [toHomogeneous_coe, ofHomogeneous_vecCons_one]
+
+/-- **The Möbius coordinate centred at a point of the projective line.** The matrix of the map
+`u ↦ u + a` for `z = a ∈ K` and of `u ↦ 1 / u` for `z = ∞`: it sends `0` to `z`, and the
+coordinate that it gives near `z` is `z - a`, or `1 / z` at `∞`. -/
+def centeredMatrix (z : OnePoint K) : Matrix (Fin 2) (Fin 2) K :=
+  z.elim !![0, 1; 1, 0] fun a ↦ !![1, a; 0, 1]
+
+theorem centeredMatrix_def (z : OnePoint K) :
+    centeredMatrix z = z.elim !![0, 1; 1, 0] fun a ↦ !![1, a; 0, 1] :=
+  (rfl)
+
+@[simp]
+theorem centeredMatrix_coe (a : K) : centeredMatrix (a : OnePoint K) = !![1, a; 0, 1] := by
+  rw [centeredMatrix_def, elim_some]
+
+@[simp]
+theorem centeredMatrix_infty : centeredMatrix (∞ : OnePoint K) = !![0, 1; 1, 0] := by
+  rw [centeredMatrix_def, elim_infty]
+
+open scoped Matrix in
+/-- The centred matrix sends `![0, 1]`, the point `0`, to the homogeneous coordinates of its
+centre. -/
+theorem centeredMatrix_mulVec_zero_one (z : OnePoint K) :
+    centeredMatrix z *ᵥ ![0, 1] = toHomogeneous z := by
+  induction z using OnePoint.rec with
+  | infty => ext i; fin_cases i <;> simp
+  | coe a => ext i; fin_cases i <;> simp
+
+/-- The centred matrix is invertible. -/
+theorem det_centeredMatrix_ne_zero (z : OnePoint K) : (centeredMatrix z).det ≠ 0 := by
+  induction z using OnePoint.rec with
+  | infty => simp
+  | coe a => simp
 
 section DecidableEq
 
