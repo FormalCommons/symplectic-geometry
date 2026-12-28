@@ -105,7 +105,8 @@ private theorem intChainsLof_faceAt_prod_left (w : PLCell.circle.orientation ⊤
             ((Y.base.cell g.idx).orientationProd (Y'.base.cell g'.idx) ⊤ ⊤ (z ⊗ₜ z') ⊗ₜ w))) =
       ((Y.prod Y').equivariantFamily (X × X')).intChainsLof
         ((EquivariantFamily.prod (g.faceAt s.val (g.dim_eq_sub_one_of_codimOne s.property))
-          g').cast (g.sub_one_add_eq_of_codimOne (q := q + 1) s.property (congrArg (fun k : ℕ => k + 1) h)))
+          g').cast (g.sub_one_add_eq_of_codimOne (q := q + 1) s.property
+            (congrArg (fun k : ℕ => k + 1) h)))
         (((Y.base.cell (Y.base.faceIdx g.idx s.val)).prod (Y'.base.cell g'.idx)).orientationProd
           PLCell.circle ⊤ ⊤
           ((Y.base.cell (Y.base.faceIdx g.idx s.val)).orientationProd (Y'.base.cell g'.idx) ⊤ ⊤
@@ -115,7 +116,8 @@ private theorem intChainsLof_faceAt_prod_left (w : PLCell.circle.orientation ⊤
       ((((s.val, ⊤) : ((Y.base.cell g.idx).prod (Y'.base.cell g'.idx)).Idx), ⊤) :
         ((Y.prod Y').base.cell (g.idx, g'.idx)).Idx) hu =
       (EquivariantFamily.prod (g.faceAt s.val hs) g').cast
-        (g.sub_one_add_eq_of_codimOne (q := q + 1) s.property (congrArg (fun k : ℕ => k + 1) h)) := by
+        (g.sub_one_add_eq_of_codimOne (q := q + 1) s.property
+          (congrArg (fun k : ℕ => k + 1) h)) := by
     rw [Generator.face_eq_faceAt, Generator.faceAt_cast,
       ← Generator.cast_faceAt _ _ (congrArg₂ (· + ·) (congrArg₂ (· + ·) hs g'.dim_top)
         (PLCell.circle_dim ⊤)),
@@ -220,14 +222,19 @@ theorem intDifferential_intChainsLof_cast_prod (w : PLCell.circle.orientation �
     ?_
   rw [smul_finsum' _ (Set.toFinite _)]
   refine congrArg₂ (· + ·) (finsum_congr fun s => ?_) (finsum_congr fun t => ?_)
-
-  · convert intChainsLof_faceAt_prod_left w g g' h s ((PLCell.prod_dim_top_eq_dim_add_one_iff _ ⊤).mpr
-      (Or.inl ⟨(PLCell.prod_dim_top_eq_dim_add_one_iff s.val ⊤).mpr (Or.inl ⟨s.property, rfl⟩),
-        rfl⟩)) z z' using 3
+  · -- The face coefficient in the goal is indexed by the cast product, which is `(g.idx, g'.idx)`
+    -- by definition; `congr 1` closes that equation much faster than `exact` or `rfl`.
+    convert intChainsLof_faceAt_prod_left w g g' h s
+      ((PLCell.prod_dim_top_eq_dim_add_one_iff _ ⊤).mpr
+        (Or.inl ⟨(PLCell.prod_dim_top_eq_dim_add_one_iff s.val ⊤).mpr (Or.inl ⟨s.property, rfl⟩),
+          rfl⟩)) z z' using 2
     congr 1
-  · convert intChainsLof_faceAt_prod_right w g g' h t ((PLCell.prod_dim_top_eq_dim_add_one_iff _ ⊤).mpr
-      (Or.inl ⟨(PLCell.prod_dim_top_eq_dim_add_one_iff ⊤ t.val).mpr (Or.inr ⟨rfl, t.property⟩),
-        rfl⟩)) z z' using 3
+  · -- The face coefficient in the goal is indexed by the cast product, which is `(g.idx, g'.idx)`
+    -- by definition; `congr 1` closes that equation much faster than `exact` or `rfl`.
+    convert intChainsLof_faceAt_prod_right w g g' h t
+      ((PLCell.prod_dim_top_eq_dim_add_one_iff _ ⊤).mpr
+        (Or.inl ⟨(PLCell.prod_dim_top_eq_dim_add_one_iff ⊤ t.val).mpr (Or.inr ⟨rfl, t.property⟩),
+          rfl⟩)) z z' using 2
     congr 1
 
 end CircleMFSet
