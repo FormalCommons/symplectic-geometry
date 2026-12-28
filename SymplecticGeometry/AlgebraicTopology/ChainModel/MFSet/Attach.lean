@@ -54,8 +54,13 @@ at `⊤` and whose face index and identification at a proper stratum `s` are tho
 to `s`, through `PLCell.faceFaceIso`. This is the step of Pardon's construction of saturated
 MF-sets that adds the missing cells, dimension by dimension [Pardon2016, §8.7].
 
-The attachment and its morphisms are not reducible, so that `simp` works with the lemmas below
-rather than with the internals of `SymplecticGeometry.MFSet.pushout`.
+The attachment, the morphism `toAttachCells b` and the indices of the attached cells are
+`implicit_reducible` and not reducible. So `simp` works with the lemmas below rather than with
+the internals of `SymplecticGeometry.MFSet.pushout`, but when it checks the types of implicit
+arguments it sees the cell of `(toAttachCells b).map i` as `Y.cell i` and the cell of
+`attachCellsIdx b a` as `(C a).face ⊤`. A stratum of the cell of the attachment is then a stratum
+of the cell of `Y`, or of the face of `C a`, for `simp` and `rw`: the lemmas below on face indices
+and face identifications rewrite, and lemmas about `Y` apply to what they produce.
 
 ## Main definitions
 
@@ -400,12 +405,12 @@ theorem sigmaMap_boundaryι_injective (C : α → PLCell.{u}) :
 `b a : boundary (C a) ⟶ Y`: the pushout of the coproduct of the inclusions of the boundaries of
 the `C a` into their faces and of the morphism from the coproduct of the boundaries given by the
 `b a`. -/
-@[expose]
+@[expose, implicit_reducible]
 def attachCells : MFSet.{u} :=
   pushout (sigmaMap fun a => boundaryι (C a)) (sigmaDesc b) (sigmaMap_boundaryι_injective C)
 
 /-- The morphism from `Y` to the MF-set obtained by attaching cells to it. -/
-@[expose]
+@[expose, implicit_reducible]
 def toAttachCells : Y ⟶ attachCells b :=
   pushout.inr (sigmaMap fun a => boundaryι (C a)) (sigmaDesc b) (sigmaMap_boundaryι_injective C)
 
@@ -460,8 +465,10 @@ theorem toAttachCells_iso (i : Y.ι) :
     (toAttachCells b).iso i = eqToHom (attachCells_cell_toAttachCells_map b i).symm :=
   (rfl)
 
+-- Not `@[simp]`: `Hom.map_faceIdx` rewrites the right-hand side back to the left-hand side, with
+-- the stratum cast along `toAttachCells_iso`, so `simp` would loop. Use it with `rw` or
+-- `simp only`.
 /-- The face index in the attachment of an index of `Y` is the image of its face index in `Y`. -/
-@[simp]
 theorem attachCells_faceIdx_toAttachCells_map (i : Y.ι) (s : (Y.cell i).Idx) :
     (attachCells b).faceIdx ((toAttachCells b).map i) s = (toAttachCells b).map (Y.faceIdx i s) :=
   (rfl)
@@ -482,7 +489,7 @@ theorem top_notMem_range_sigmaMap_boundaryι (a : α) :
   exact top_notMem_range_boundaryι (C a') ⟨s, eq_of_heq hs⟩
 
 /-- The index of the attached cell `C a` in the attachment. -/
-@[expose]
+@[expose, implicit_reducible]
 def attachCellsIdx (a : α) : (attachCells b).ι :=
   .inl ⟨⟨a, ⊤⟩, top_notMem_range_sigmaMap_boundaryι a⟩
 
