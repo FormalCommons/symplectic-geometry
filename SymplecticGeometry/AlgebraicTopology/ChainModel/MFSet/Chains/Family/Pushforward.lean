@@ -35,9 +35,11 @@ with `Φ' ∘ φ = ψ ∘ Φ` at every index, the maps induced by `Φ` and `Φ'`
 induced by `φ` and `ψ`, over `ℤ` and over `R`.
 
 The definitions and proofs follow those of `SymplecticGeometry.MFSet.intChainsPushforward`,
-`SymplecticGeometry.MFSet.intDifferential_comp_intChainsPushforward` and
-`SymplecticGeometry.MFSet.intChainComplexPushforward`, and over `R` those of
-`SymplecticGeometry.MFSet.chainsPushforward` and
+`SymplecticGeometry.MFSet.intDifferential_comp_intChainsPushforward`,
+`SymplecticGeometry.MFSet.intChainComplexPushforward`,
+`SymplecticGeometry.MFSet.intChainsPushforward_comp_intChainsMap` and
+`SymplecticGeometry.MFSet.intChainComplexMap_comp_intChainComplexPushforward`, and over `R` those
+of `SymplecticGeometry.MFSet.chainsPushforward` and
 `SymplecticGeometry.MFSet.chainsMap_comp_chainsPushforward`, for the families of continuous maps
 from the cells, with the image of generators `SymplecticGeometry.MFSet.Family.Generator.pushforward`
 in place of `SymplecticGeometry.MFSet.CellMapFamily.pushforward`.
@@ -69,7 +71,7 @@ in place of `SymplecticGeometry.MFSet.CellMapFamily.pushforward`.
   `SymplecticGeometry.MFSet.Family.chainsPushforward_id`,
   `SymplecticGeometry.MFSet.Family.chainsPushforward_comp`,
   `SymplecticGeometry.MFSet.Family.chainsPushforward_toHomOver`: the same over `R`.
-* `SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsPushforward`,
+* `SymplecticGeometry.MFSet.Family.intChainsPushforward_comp_intChainsMap`,
   `SymplecticGeometry.MFSet.Family.intChainComplexMap_comp_intChainComplexPushforward`,
   `SymplecticGeometry.MFSet.Family.chainsMap_comp_chainsPushforward`: naturality in the
   families.
@@ -193,7 +195,7 @@ theorem intDifferential_comp_intChainsPushforward (φ : F.HomOver f G) (n : ℕ)
 from `F'` to `G'`, and morphisms of families `φ : F.Hom F'` over `Y` and `ψ : G.Hom G'` over `Z`
 with `Φ' ∘ φ = ψ ∘ Φ` at every index, the maps of chains over `ℤ` induced by `Φ` and `Φ'` commute
 with those induced by `φ` and `ψ`. -/
-theorem intChainsMap_comp_intChainsPushforward {F' : Family.{u, v''} Y}
+theorem intChainsPushforward_comp_intChainsMap {F' : Family.{u, v''} Y}
     {G' : Family.{u, v'''} Z} (Φ : F.HomOver f G) (Φ' : F'.HomOver f G') (φ : F.Hom F')
     (ψ : G.Hom G')
     (h : ∀ (i : Y.ι) (x : F.obj i), Φ'.app i (φ.app i x) = ψ.app (f.map i) (Φ.app i x))
@@ -278,7 +280,7 @@ theorem intChainComplexMap_comp_intChainComplexPushforward {F' : Family.{u, v} Y
   rw [intChainComplexMap_def, intChainComplexMap_def, intChainComplexPushforward_def,
     intChainComplexPushforward_def, intChainComplexHom_comp, intChainComplexHom_comp]
   congr 1
-  exact funext (intChainsMap_comp_intChainsPushforward Φ Φ' φ ψ h)
+  exact funext (intChainsPushforward_comp_intChainsMap Φ Φ' φ ψ h)
 
 /-! ### The map of complexes over a commutative ring -/
 
