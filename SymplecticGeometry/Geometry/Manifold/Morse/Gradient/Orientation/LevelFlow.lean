@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Trajectory
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
+public import TauCeti.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import TauCeti.Geometry.Manifold.TangentCone.Basic
@@ -23,15 +25,16 @@ the slices is used.
 
 This file shows that the derivative of `ψ` at `z` restricts to a linear isomorphism from the
 tangent space of `Σ_c` at `z` onto that of `Σ_{c'}` at `ψ z`. It maps the first into the second
-because `ψ` is differentiable at `z` and maps `Σ_c` into `Σ_{c'}`, and Tau Ceti's
+because `ψ` is differentiable at `z` and maps `Σ_c` into `Σ_{c'}`
+(`SymplecticGeometry.mapsTo_negGradientFlow_levelCrossingTime`), and Tau Ceti's
 `HasMFDerivWithinAt.map_span_mtangentConeAt_le` carries tangent cones along. It is injective
 there because the kernel of the derivative is the line through the velocity `-∇f z`
 (`SymplecticGeometry.ker_mfderiv_negGradientFlow_levelCrossingTime`), on which `df_z` does not
 vanish, while `df_z` vanishes on the tangent space of `Σ_c`
 (`SymplecticGeometry.IsMorseSmaleGradient.span_mtangentConeAt_unstableSet_inter_stableSet_level`).
 Both slices have dimension `ind p - ind q - 1`
-(`finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex`, in the
-namespace `SymplecticGeometry.IsMorseSmaleGradient`), so it is an isomorphism.
+(`finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_eq`, in the namespace
+`SymplecticGeometry.IsMorseSmaleGradient`), so it is an isomorphism.
 
 ## Main definitions
 
@@ -46,8 +49,6 @@ namespace `SymplecticGeometry.IsMorseSmaleGradient`), so it is an isomorphism.
 In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 
 * `disjoint_span_mtangentConeAt_level_ker_mfderiv`: it is injective there;
-* `finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_eq`: any two level slices
-  between `q` and `p` have tangent spaces of the same dimension;
 * `coe_levelSliceTangentEquiv_apply`: the isomorphism is the derivative of `ψ` on vectors.
 
 ## References
@@ -95,12 +96,8 @@ theorem map_span_mtangentConeAt_level_le_negGradientFlow_levelCrossingTime (hpq 
     hc').mdifferentiableAt one_ne_zero
   refine (hψ.hasMFDerivAt.hasMFDerivWithinAt.map_span_mtangentConeAt_le).trans
     (Submodule.span_mono (mtangentConeAt_mono ?_ _))
-  -- The map to the level carries the slice at `c` into the slice at `c'`.
-  rintro _ ⟨y, hy, rfl⟩
-  exact ⟨(negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet p q _ hy.1,
-    Flow.apply_flow_levelCrossingTime
-      (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hpq hy.1
-        hc').exists⟩
+  exact ((mapsTo_negGradientFlow_levelCrossingTime g hf hc').mono_left
+    inter_subset_left).image_subset
 
 namespace IsMorseSmaleGradient
 
@@ -136,28 +133,6 @@ theorem disjoint_span_mtangentConeAt_level_ker_mfderiv (hpq : p ≠ q)
   rwa [mvfderiv_apply_neg_mgradient, neg_eq_zero, pow_eq_zero_iff two_ne_zero,
     norm_eq_zero] at h0
 
-include h hp hq in
-/-- **Level slices between two critical points have the same dimension.** For a Morse–Smale
-gradient and nondegenerate critical points `p ≠ q`, the tangent spaces of the level slices
-`W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}` at `z` and `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c'}` at `z'` have the same
-dimension. -/
-theorem finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_eq (hpq : p ≠ q) {z' : M}
-    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-      f ⁻¹' {c})
-    (hz' : z' ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-      f ⁻¹' {c'}) :
-    Module.finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-          f ⁻¹' {c}) z)) =
-      Module.finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-          f ⁻¹' {c'}) z')) := by
-  have h₁ := h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex
-    hf hp hq hpq hz
-  have h₂ := h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex
-    hf hp hq hpq hz'
-  omega
-
 /-- **The flow between two level slices on tangent spaces.** Let the negative gradient of `f` be
 Morse–Smale, `p ≠ q` nondegenerate critical points, `f q < c' < f p`, and `z` a point of the level
 slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`. The derivative at `z` of the map
@@ -175,13 +150,6 @@ noncomputable def levelSliceTangentEquiv (hpq : p ≠ q) (hc' : f q < c' ∧ c' 
         ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
           f ⁻¹' {c'})
         (negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) z)) :=
-  have hw : negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) z ∈
-      (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-        f ⁻¹' {c'} :=
-    ⟨(negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet p q _ hz.1,
-      Flow.apply_flow_levelCrossingTime
-        (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hpq hz.1
-          hc').exists⟩
   let L : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
         ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
           f ⁻¹' {c}) z) →ₗ[ℝ]
@@ -196,9 +164,9 @@ noncomputable def levelSliceTangentEquiv (hpq : p ≠ q) (hc' : f q < c' ∧ c' 
       (map_span_mtangentConeAt_level_le_negGradientFlow_levelCrossingTime hf hpq hc' hz))
   have hinj : Function.Injective L := (LinearMap.injective_restrict_iff _).2
     (h.disjoint_span_mtangentConeAt_level_ker_mfderiv hf hp hq hpq hc' hz)
-  LinearEquiv.ofBijective L ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
-    (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_eq hf hp hq hpq hz hw)).1
-    hinj⟩
+  L.linearEquivOfInjective hinj
+    (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_eq hf hp hq hpq hz
+      (mapsTo_negGradientFlow_levelCrossingTime g hf hc' hz.1))
 
 /-- `SymplecticGeometry.IsMorseSmaleGradient.levelSliceTangentEquiv` is the derivative at `z` of
 the map `y ↦ φ (Flow.levelCrossingTime φ f c' y) y` on the tangent vectors of the level slice. -/
