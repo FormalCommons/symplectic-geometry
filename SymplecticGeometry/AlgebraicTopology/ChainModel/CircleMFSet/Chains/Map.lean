@@ -144,8 +144,10 @@ variable (Y) in
 /-- The morphism of families induced by the identity of `X` is the identity. -/
 @[simp]
 theorem equivariantFamilyMap_id (hid : ∀ (c : Circle) (x : X), ContinuousMap.id X (c • x) = c • x) :
-    Y.equivariantFamilyMap (ContinuousMap.id X) hid = 𝟙 (Y.equivariantFamily X) :=
-  MFSet.Family.hom_ext fun _ σ => EquivariantCellMap.postcomp_id hid σ
+    Y.equivariantFamilyMap (ContinuousMap.id X) hid = 𝟙 (Y.equivariantFamily X) := by
+  -- The type of `hid` is not that of the hypothesis of `equivariantFamilyMap_app` at
+  -- `ContinuousMap.id X` up to reducible unfolding, so `simp` needs the lemma applied to it.
+  ext; simp [equivariantFamilyMap_app _ hid]
 
 variable (Y) in
 /-- The composite of the morphisms of families induced by `f` and by `f'` is the morphism induced
@@ -156,8 +158,8 @@ theorem equivariantFamilyMap_comp_equivariantFamilyMap (f : C(X, X'))
     (hf' : ∀ (c : Circle) (x : X'), f' (c • x) = c • f' x) :
     Y.equivariantFamilyMap f hf ≫ Y.equivariantFamilyMap f' hf' =
       Y.equivariantFamilyMap (f'.comp f)
-        (fun c x => by simp only [ContinuousMap.comp_apply, hf, hf']) :=
-  MFSet.Family.hom_ext fun _ σ => EquivariantCellMap.postcomp_postcomp f hf f' hf' σ
+        (fun c x => by simp only [ContinuousMap.comp_apply, hf, hf']) := by
+  ext; simp
 
 section Chains
 
