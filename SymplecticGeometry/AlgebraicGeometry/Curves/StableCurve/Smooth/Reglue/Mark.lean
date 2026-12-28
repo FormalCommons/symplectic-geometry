@@ -168,24 +168,24 @@ theorem reglueMoveCrossRatios_zero_eq_crossRatios_addMark
   rw [hm]
   set D := C.markAt v z hz
   have hZ' (e : (serreGraph C.data).E) : Y' (.inl e) = Z e *ᵥ ![0, 1] := hZ e
-  -- The special points of `plumbComponent D q` at the projections of the marks of `q`.
+  -- The special points of `crossRatioComponent D q` at the projections of the marks of `q`.
   choose p hp using fun k ↦ (D.marking.mem_specialPoints_iff_exists_specialPoint).1
-    (D.pointToward_mem_specialPoints (D.plumbComponent q) (q k))
+    (D.pointToward_mem_specialPoints (D.crossRatioComponent q) (q k))
   replace hp (k : Fin 4) : D.marking.specialPoint (p k) =
-      ⟨D.plumbComponent q, D.pointToward (D.plumbComponent q) (q k)⟩ :=
+      ⟨D.crossRatioComponent q, D.pointToward (D.crossRatioComponent q) (q k)⟩ :=
     Sigma.ext (hp k).1 (heq_of_eq (hp k).2)
   rw [D.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend Y' (i₀ := Option.none)
     (j₀ := j₀) hpair hZ' q hp]
   obtain ⟨g, hg⟩ := T.exists_pointToward_addMark P
-  -- The projections onto the image of `plumbComponent D q` are the points of `p k`.
+  -- The projections onto the image of `crossRatioComponent D q` are the points of `p k`.
   have hpt (k : Fin 4) :
-      (T.addMark P).pointToward (g (D.plumbComponent q)) (q k) = ofHomogeneous (Y' (p k)) := by
+      (T.addMark P).pointToward (g (D.crossRatioComponent q)) (q k) = ofHomogeneous (Y' (p k)) := by
     refine Eq.trans ?_ (C.ofHomogeneous_eq_elim_pointToward_moveMarks y hyC hgi hgn hgk hz w
       (hp k)).symm
     rcases q k with _ | i
     · exact (hg _).1
     · exact (hg _).2 i
-  rw [crossRatios_eq_crossRatioExtend (v := g (D.plumbComponent q)) <|
+  rw [crossRatios_eq_crossRatioExtend (v := g (D.crossRatioComponent q)) <|
     Function.noThreeCoincide_iff.2 fun a b d hab had hbd h ↦ by
       rw [hpt, hpt] at h ⊢
       exact D.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair Y' (i₀ := Option.none)

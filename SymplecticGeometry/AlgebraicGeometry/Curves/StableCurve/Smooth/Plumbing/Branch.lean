@@ -60,7 +60,7 @@ This file goes on from there:
   `Smooth/Plumbing/Matrix.lean`), so the general statements of
   `Smooth/Plumbing/CrossRatio.lean` apply to them with the parameters `((σ, τ), m)`, `m` being
   homogeneous coordinates of the marks: near `((0, 0), m₀)`, for `m₀` the coordinates of the marks
-  in `y`, the cross ratios of the marks on the components `plumbComponent C q`
+  in `y`, the cross ratios of the marks on the components `crossRatioComponent C q`
   (`TreeCurve.branchCrossRatios`) lie, for a stable tree and invertible `Z`, in
   `moduliSet L` (`TreeCurve.eventually_branchCrossRatios_mem_moduliSet`), the
   parameters with every `τ f ≠ 0` being dense, where the matrices of a branch and of its reverse
@@ -111,15 +111,15 @@ This file goes on from there:
   which the cross ratios are computed in the tree `C.markAt v z hz` with a new mark at `z` and in
   the tree `C.bubbleNode f` with a new sphere at `f` correspond: where it is the old component
   `some w` in `C.bubbleNode f`, it is `w` in `C.markAt v z hz`
-  (`TreeCurve.plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_some`), and where it is
-  the new sphere, it is `v`
-  (`TreeCurve.plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_none`).
+  (`TreeCurve.crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_some`), and where
+  it is the new sphere, it is `v`
+  (`TreeCurve.crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none`).
   Away from `v` the two trees project their marks alike
   (`TreeCurve.pointToward_markAt_eq_pointToward_bubbleNode_of_ne`), and two marks that meet on a
   component `w` of `C.markAt v z hz` meet on `some w` in `C.bubbleNode f`, and on the new sphere
   if `w = v`, since `z` is no special point. Hence, for a branch `e` from `v` to `v'`, the
   components of a quadruple for the new mark on `v` and on `v'` are equal, or they are `v` and
-  `v'` (`TreeCurve.plumbComponent_markAt_eq_or`).
+  `v'` (`TreeCurve.crossRatioComponent_markAt_eq_or`).
 
 The matrices `Z e` are parameters here: plain matrices, which are invertible exactly where the
 coordinates are Möbius maps.
@@ -129,7 +129,7 @@ coordinates are Möbius maps.
 * `SymplecticGeometry.StableCurve.TreeCurve.branchCoordPoly`: the moved coordinate matrices over
   the polynomial ring of the parameters.
 * `SymplecticGeometry.StableCurve.TreeCurve.branchCrossRatios`: the cross ratios of the marks on
-  the components `plumbComponent C q`, for the moved branch matrices.
+  the components `crossRatioComponent C q`, for the moved branch matrices.
 
 ## References
 
@@ -291,15 +291,15 @@ theorem exists_markVector_branchMatrix_eq_smul_mulVec
 be homogeneous coordinates of the special points as in
 `TreeCurve.markVector_branchMatrix_zero_ne_zero`. If the cross ratio of the tree at the
 quadruple `q` is finite, the denominator of the cross ratio of the vectors of the marks of `q` on
-`plumbComponent C q`, for the branch matrices with all gluing parameters `0`, is nonzero. -/
+`crossRatioComponent C q`, for the branch matrices with all gluing parameters `0`, is nonzero. -/
 theorem crossRatioDen_branchMatrix_zero_ne_zero
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
     (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
       (Matrix.of ![y p, y q]).det = 0 → p = q)
     (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) {q : Fin 4 ↪ L}
     (hq : C.crossRatios q ≠ ∞) :
-    C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 := by
-  obtain ⟨h01, h23⟩ := C.pointToward_plumbComponent_ne_of_crossRatios_ne hq
+    C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q) q ≠ 0 := by
+  obtain ⟨h01, h23⟩ := C.pointToward_crossRatioComponent_ne_of_crossRatios_ne hq
   rw [crossRatioDen_def]
   exact mul_ne_zero (C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h01)
     (C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h23)
@@ -444,18 +444,20 @@ one other.** Let `y` be homogeneous coordinates of the special points with
 `y (.inl e) = Z e *ᵥ ![0, 1]`, such that two distinct special points of one component have
 independent coordinates unless they are the marks of `i₀` and `j₀`. For the branch matrices with
 all gluing parameters `0`, let `a`, `b`, `d` be pairwise distinct. If the vectors of the marks of
-`q a` and `q b` on `plumbComponent C q` are dependent, then those of `q b` and `q d` are
+`q a` and `q b` on `crossRatioComponent C q` are dependent, then those of `q b` and `q d` are
 independent. -/
 theorem det_markVector_branchMatrix_zero_ne_zero_of_det_eq_zero (q : Fin 4 ↪ L) {a b d : Fin 4}
     (hab : a ≠ b) (had : a ≠ d) (hbd : b ≠ d)
-    (h : (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q a),
-      C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q b)]).det =
-        0) :
-    (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q b),
-      C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q d)]).det ≠
+    (h : (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q)
+        (q a),
+      C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q)
+        (q b)]).det = 0) :
+    (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q) (q b),
+      C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q)
+        (q d)]).det ≠
         0 := by
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-  set w := C.plumbComponent q
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_crossRatioComponent q
+  set w := C.crossRatioComponent q
   -- Dependent vectors of marks have equal projections or are those of the marks `i₀` and `j₀`
   -- on `w`, and a mark of `q` on `w` is the only one of `q` that projects to its point.
   have hO (k l : Fin 4) (hk : (C.marking.point (q k)).1 = w)
@@ -475,10 +477,11 @@ together.** Let `y` be homogeneous coordinates of the special points with
 `y (.inl e) = Z e *ᵥ ![0, 1]`, such that two distinct special points of one component have
 independent coordinates unless they are the marks of `i₀` and `j₀`. Then for the branch matrices
 with all gluing parameters `0`, the numerator or the denominator of the cross ratio of the vectors
-of the marks of a quadruple `q` on `plumbComponent C q` is nonzero. -/
+of the marks of a quadruple `q` on `crossRatioComponent C q` is nonzero. -/
 theorem crossRatioNum_ne_zero_or_crossRatioDen_ne_zero_branchMatrix_zero (q : Fin 4 ↪ L) :
-    C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 ∨
-      C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 := by
+    C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q) q ≠ 0 ∨
+      C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q) q ≠
+        0 := by
   have H (a b d : Fin 4) :=
     C.det_markVector_branchMatrix_zero_ne_zero_of_det_eq_zero y hy hZ q (a := a) (b := b) (d := d)
   have hs {u u' : Fin 2 → K} (h : (of ![u, u']).det = 0) : (of ![u', u]).det = 0 := by
@@ -493,16 +496,16 @@ theorem crossRatioNum_ne_zero_or_crossRatioDen_ne_zero_branchMatrix_zero (q : Fi
   · exact H 0 3 2 (by decide) (by decide) (by decide) hN (hs hN')
 
 include hy in
-/-- Under `hy`, the coordinates of the special points of `plumbComponent C q` at the projections
-of the marks of `q` are nonzero: a zero vector would be dependent on the coordinates of the three
-distinct special points at the projections of `q 0`, `q 1`, `q 2`, and `hy` allows at most one
-such partner besides the point itself. -/
-theorem ne_zero_of_specialPoint_eq_pointToward_plumbComponent (q : Fin 4 ↪ L)
+/-- Under `hy`, the coordinates of the special points of `crossRatioComponent C q` at the
+projections of the marks of `q` are nonzero: a zero vector would be dependent on the coordinates of
+the three distinct special points at the projections of `q 0`, `q 1`, `q 2`, and `hy` allows at most
+one such partner besides the point itself. -/
+theorem ne_zero_of_specialPoint_eq_pointToward_crossRatioComponent (q : Fin 4 ↪ L)
     {p : Fin 4 → C.Flag × Bool ⊕ L}
     (hp : ∀ k, C.marking.specialPoint (p k) =
-      ⟨C.plumbComponent q, C.pointToward (C.plumbComponent q) (q k)⟩) (k : Fin 4) :
+      ⟨C.crossRatioComponent q, C.pointToward (C.crossRatioComponent q) (q k)⟩) (k : Fin 4) :
     y (p k) ≠ 0 := by
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_crossRatioComponent q
   intro hz
   have hd (l : Fin 4) := hy (p k) (p l) (by rw [hp k, hp l]) (by simp [hz, det_fin_two])
   have := hd 0
@@ -514,24 +517,25 @@ include hy in
 /-- **At gluing parameters `0`, no three of the points of the special points at the projections
 of a quadruple coincide.** Let `y` be homogeneous coordinates of the special points such that two
 distinct special points of one component have independent coordinates unless they are the marks
-of `i₀` and `j₀`, and let `p k` be the special point of `plumbComponent C q` at the projection of
-the mark of `q k` onto it. For pairwise distinct `a`, `b`, `d`, if the points
+of `i₀` and `j₀`, and let `p k` be the special point of `crossRatioComponent C q` at the projection
+of the mark of `q k` onto it. For pairwise distinct `a`, `b`, `d`, if the points
 `OnePoint.ofHomogeneous (y (p a))` and `OnePoint.ofHomogeneous (y (p b))` agree, then
 `OnePoint.ofHomogeneous (y (p d))` is not that point. -/
 theorem ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair (q : Fin 4 ↪ L)
     {p : Fin 4 → C.Flag × Bool ⊕ L}
     (hp : ∀ k, C.marking.specialPoint (p k) =
-      ⟨C.plumbComponent q, C.pointToward (C.plumbComponent q) (q k)⟩) {a b d : Fin 4}
+      ⟨C.crossRatioComponent q, C.pointToward (C.crossRatioComponent q) (q k)⟩) {a b d : Fin 4}
     (hab : a ≠ b) (had : a ≠ d) (hbd : b ≠ d)
     (h : ofHomogeneous (y (p a)) = ofHomogeneous (y (p b))) :
     ofHomogeneous (y (p b)) ≠ ofHomogeneous (y (p d)) := by
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_crossRatioComponent q
   -- A mark of `q` is the only mark at its special point, and equal special points have equal
   -- projections.
   have hm (k : Fin 4) (r : L) (h : p k = .inr r) : r = q k :=
     C.eq_of_point_eq_pointToward ((C.marking.specialPoint_inr r).symm.trans (h ▸ hp k))
   have hpt (k l : Fin 4) (h : p k = p l) :
-      C.pointToward (C.plumbComponent q) (q k) = C.pointToward (C.plumbComponent q) (q l) := by
+      C.pointToward (C.crossRatioComponent q) (q k) =
+        C.pointToward (C.crossRatioComponent q) (q l) := by
     have hl := hp l
     rw [← h, hp k] at hl
     exact eq_of_heq (Sigma.mk.inj hl).2
@@ -555,25 +559,25 @@ include hy hZ in
 ratios of the special points, when two marks of one component may share their coordinates.** Let
 `y` be homogeneous coordinates of the special points with `y (.inl e) = Z e *ᵥ ![0, 1]`, such that
 two distinct special points of one component have independent coordinates unless they are the
-marks of `i₀` and `j₀`, and let `p k` be the special point of `plumbComponent C q` at the
+marks of `i₀` and `j₀`, and let `p k` be the special point of `crossRatioComponent C q` at the
 projection of the mark of `q k` onto it. Then the quotient `projDiv` of the numerator by the
-denominator of the cross ratio of the vectors of the marks of `q` on `plumbComponent C q`, for the
-branch matrices with all gluing parameters `0`, is the extended cross ratio
+denominator of the cross ratio of the vectors of the marks of `q` on `crossRatioComponent C q`, for
+the branch matrices with all gluing parameters `0`, is the extended cross ratio
 `OnePoint.crossRatioExtend` of the points `OnePoint.ofHomogeneous (y (p k))`, of which no three
 coincide. With `i₀ = j₀`, where the first three of these points are pairwise distinct, this gives
 `TreeCurve.projDiv_crossRatioNum_branchMatrix_zero`. -/
 theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend [DecidableEq K]
     (q : Fin 4 ↪ L) {p : Fin 4 → C.Flag × Bool ⊕ L}
     (hp : ∀ k, C.marking.specialPoint (p k) =
-      ⟨C.plumbComponent q, C.pointToward (C.plumbComponent q) (q k)⟩) :
-    projDiv ↑(C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q)
-        ↑(C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q) =
+      ⟨C.crossRatioComponent q, C.pointToward (C.crossRatioComponent q) (q k)⟩) :
+    projDiv ↑(C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q) q)
+        ↑(C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q) q) =
       crossRatioExtend fun k ↦ ofHomogeneous (y (p k)) := by
   set v : Fin 4 → Fin 2 → K := fun k ↦
-    C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q k)
+    C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q) (q k)
   choose hv0 hmk using fun k ↦ C.exists_equivProjectivization_ofHomogeneous_eq_mk_markVector y
     (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ (hp k)
-    (C.ne_zero_of_specialPoint_eq_pointToward_plumbComponent y hy q hp k)
+    (C.ne_zero_of_specialPoint_eq_pointToward_crossRatioComponent y hy q hp k)
   rw [crossRatioExtend_eq_det (v := v) hv0 hmk <|
     Function.noThreeCoincide_iff.2 fun a b d hab had hbd hpab ↦
       C.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair y hy q hp hab had hbd hpab,
@@ -585,10 +589,10 @@ end Pair
 /-- **The cross ratios for the branch matrices at gluing parameters `0` are those of the special
 points.** Let `y` be homogeneous coordinates of the special points as in
 `TreeCurve.markVector_branchMatrix_zero_ne_zero`, and let `p k` be the special point of
-`plumbComponent C q` at the projection of the mark of `q k` onto it. Then the quotient `projDiv`
-of the numerator by the denominator of the cross ratio of the vectors of the marks of `q` on
-`plumbComponent C q`, for the branch matrices with all gluing parameters `0`, is the cross ratio
-of the points `OnePoint.ofHomogeneous (y (p k))`. -/
+`crossRatioComponent C q` at the projection of the mark of `q k` onto it. Then the quotient
+`projDiv` of the numerator by the denominator of the cross ratio of the vectors of the marks of `q`
+on `crossRatioComponent C q`, for the branch matrices with all gluing parameters `0`, is the cross
+ratio of the points `OnePoint.ofHomogeneous (y (p k))`. -/
 theorem projDiv_crossRatioNum_branchMatrix_zero [DecidableEq K]
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
     (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
@@ -596,14 +600,15 @@ theorem projDiv_crossRatioNum_branchMatrix_zero [DecidableEq K]
     (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) (q : Fin 4 ↪ L)
     {p : Fin 4 → C.Flag × Bool ⊕ L}
     (hp : ∀ k, C.marking.specialPoint (p k) =
-      ⟨C.plumbComponent q, C.pointToward (C.plumbComponent q) (q k)⟩) :
-    projDiv ↑(C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q)
-        ↑(C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q) =
+      ⟨C.crossRatioComponent q, C.pointToward (C.crossRatioComponent q) (q k)⟩) :
+    projDiv ↑(C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q) q)
+        ↑(C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q) q) =
       crossRatio (ofHomogeneous (y (p 0))) (ofHomogeneous (y (p 1))) (ofHomogeneous (y (p 2)))
         (ofHomogeneous (y (p 3))) := by
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_crossRatioComponent q
   have hpt {k l : Fin 4}
-      (h : C.pointToward (C.plumbComponent q) (q k) ≠ C.pointToward (C.plumbComponent q) (q l)) :
+      (h : C.pointToward (C.crossRatioComponent q) (q k) ≠
+        C.pointToward (C.crossRatioComponent q) (q l)) :
       ofHomogeneous (y (p k)) ≠ ofHomogeneous (y (p l)) :=
     C.ofHomogeneous_ne_of_pointToward_ne y hy (hp k) (hp l) h
   -- This is the case `i₀ = j₀` of the statement for one pair of dependent marks.
@@ -616,7 +621,7 @@ theorem projDiv_crossRatioNum_branchMatrix_zero [DecidableEq K]
 with the special points at the points of their coordinates.** Let `y` be homogeneous coordinates
 of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero`. Then the
 quotient `projDiv` of the numerator by the denominator of the cross ratio of the vectors of the
-marks of a quadruple `q` on `plumbComponent C q`, for the branch matrices with all gluing
+marks of a quadruple `q` on `crossRatioComponent C q`, for the branch matrices with all gluing
 parameters `0`, is the cross ratio at `q` of the tree of spheres in which each special point `p`
 is moved to `OnePoint.ofHomogeneous (y p)`; for the plumbing matrices this is
 `TreeCurve.plumbCrossRatios_eq_crossRatios_stratumDeform`. -/
@@ -625,12 +630,12 @@ theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios
     (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
       (Matrix.of ![y p, y q]).det = 0 → p = q)
     (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) (q : Fin 4 ↪ L) :
-    projDiv ↑(C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q)
-        ↑(C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q) =
+    projDiv ↑(C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q) q)
+        ↑(C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.crossRatioComponent q) q) =
       (C.moveSpecialPoints (fun p ↦ ofHomogeneous (y p))
         fun _ _ ↦ C.eq_of_ofHomogeneous_eq y hy).crossRatios q := by
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-  set w := C.plumbComponent q
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_crossRatioComponent q
+  set w := C.crossRatioComponent q
   have hx : ∀ p p', (C.marking.specialPoint p).1 = (C.marking.specialPoint p').1 →
       ofHomogeneous (y p) = ofHomogeneous (y p') → p = p' :=
     fun _ _ ↦ C.eq_of_ofHomogeneous_eq y hy
@@ -690,7 +695,7 @@ theorem eventually_crossRatioDen_branchMatrix_ne_zero
 homogeneous coordinates of the special points as in
 `TreeCurve.markVector_branchMatrix_zero_ne_zero`. If the cross ratio of the tree at the
 quadruple `q` is finite, the denominator of the cross ratio of the vectors of the marks of `q` on
-`plumbComponent C q`, for the moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing
+`crossRatioComponent C q`, for the moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing
 parameters `τ`, is nonzero for all `(σ, τ)` near `0`; for the plumbing matrices this is
 `TreeCurve.eventually_eval_plumbDen_ne_zero`. -/
 theorem eventually_crossRatioDen_branchMatrix_ne_zero_of_crossRatios_ne
@@ -701,7 +706,7 @@ theorem eventually_crossRatioDen_branchMatrix_ne_zero_of_crossRatios_ne
     (hq : C.crossRatios q ≠ ∞) :
     ∀ᶠ στ : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ) in 𝓝 0,
       C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, στ.1 e; 0, 1]) στ.2)
-        (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 :=
+        (fun j ↦ y (.inr j)) (C.crossRatioComponent q) q ≠ 0 :=
   C.eventually_crossRatioDen_branchMatrix_ne_zero Z _
     (C.crossRatioDen_branchMatrix_zero_ne_zero y hy hZ hq)
 
@@ -716,7 +721,7 @@ open OnePoint
 open Matrix
 
 /-- **The cross ratios of the marks for the moved branch matrices**: at a quadruple `q`, the cross
-ratio of the vectors of the marks on `plumbComponent C q`, for the branch matrices of the moved
+ratio of the vectors of the marks on `crossRatioComponent C q`, for the branch matrices of the moved
 coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, the marks having the
 homogeneous coordinates `m`. -/
 def branchCrossRatios (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
@@ -724,18 +729,18 @@ def branchCrossRatios (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
     (Fin 4 ↪ L) → OnePoint ℂ :=
   fun q ↦ projDiv
     (C.crossRatioNum (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) m
-      (C.plumbComponent q) q : ℂ)
+      (C.crossRatioComponent q) q : ℂ)
     (C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) m
-      (C.plumbComponent q) q : ℂ)
+      (C.crossRatioComponent q) q : ℂ)
 
 /-- The definition of the cross ratios of the marks for the moved branch matrices. -/
 theorem branchCrossRatios_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
     (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (m : L → Fin 2 → ℂ) :
     C.branchCrossRatios Z σ τ m = fun q ↦ projDiv
       (C.crossRatioNum (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) m
-        (C.plumbComponent q) q : ℂ)
+        (C.crossRatioComponent q) q : ℂ)
       (C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) m
-        (C.plumbComponent q) q : ℂ) :=
+        (C.crossRatioComponent q) q : ℂ) :=
   (rfl)
 
 /-- **The moved branch matrices of a branch and of its reverse multiply to a nonzero scalar.**
@@ -805,13 +810,13 @@ theorem eventually_branchCrossRatios_mem_moduliSet [Fintype L] (hC : C.IsStable)
     exact closure_mono (fun p' h ↦ C.exists_branchMatrix_moved_mul_branchMatrix_rev_eq_smul hdet
       p'.1.1 h) (hD p)
   refine C.eventually_projDiv_crossRatioNum_mem_moduliSet (C.three_le_card_of_isStable hC)
-    ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd C.plumbComponent
+    ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd C.crossRatioComponent
     (fun v i ↦ ?_) (fun q ↦ ?_) (fun i j hij ↦ ?_) (Eventually.of_forall hM)
   all_goals simp only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
     branchMatrix_mul_one_fin_two]
   · obtain ⟨j, -, -, hj, -⟩ := exists_pointToward_ne_ne hC v (C.pointToward v i)
     exact C.markVector_branchMatrix_zero_ne_zero y hy hZ (Ne.symm hj)
-  · obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  · obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_crossRatioComponent q
     exact ⟨C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h01,
       C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h02,
       C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h12⟩
@@ -845,7 +850,7 @@ theorem eventually_continuousAt_branchCrossRatios_of_pair [Finite L] :
         C.branchCrossRatios Z p.1.1 p.1.2 p.2) p := by
   simp only [branchCrossRatios_def]
   refine C.eventually_continuousAt_projDiv_crossRatioNum_of_ne_zero
-    ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd C.plumbComponent
+    ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd C.crossRatioComponent
     fun q ↦ ?_
   simp only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
     branchMatrix_mul_one_fin_two]
@@ -933,7 +938,7 @@ theorem eventually_branchCrossRatios_mem_moduliSet_of_pair [Fintype L] (hC : C.I
       (lt_of_lt_of_le (by norm_num) (C.three_le_card_of_isStable hC)) i
     exact left_ne_zero_of_det_ne_zero (h v i j hj.symm)
   refine C.eventually_projDiv_crossRatioNum_mem_moduliSet_of_ne_zero
-    (C.three_le_card_of_isStable hC) hM hm C.plumbComponent (fun q ↦ ?_) ?_
+    (C.three_le_card_of_isStable hC) hM hm C.crossRatioComponent (fun q ↦ ?_) ?_
   · simp only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
       branchMatrix_mul_one_fin_two]
     exact C.crossRatioNum_ne_zero_or_crossRatioDen_ne_zero_branchMatrix_zero y hy hZ q
@@ -1327,13 +1332,13 @@ theorem pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq
 /-- **The component of a quadruple does not move from an old component.** Let `v` be an end of
 the node `f` and `q` a quadruple of labels. If the cross ratio of `q` in `C.bubbleNode f` is
 computed on the old component `some w`, then in `C.markAt v z hz` it is computed on `w`. -/
-theorem plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_some
+theorem crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_some
     (hv : v = C.data.fst f ∨ v = C.data.snd f) {q : Fin 4 ↪ Option L} {w : C.V}
-    (hw : (C.bubbleNode f).plumbComponent q = Option.some w) :
-    (C.markAt v z hz).plumbComponent q = w := by
-  obtain ⟨h01, h02, h12⟩ := (C.bubbleNode f).pairwise_ne_pointToward_plumbComponent q
+    (hw : (C.bubbleNode f).crossRatioComponent q = Option.some w) :
+    (C.markAt v z hz).crossRatioComponent q = w := by
+  obtain ⟨h01, h02, h12⟩ := (C.bubbleNode f).pairwise_ne_pointToward_crossRatioComponent q
   rw [hw] at h01 h02 h12
-  exact ((C.markAt v z hz).eq_plumbComponent_iff.2
+  exact ((C.markAt v z hz).eq_crossRatioComponent_iff.2
     ⟨fun h ↦ h01 (pointToward_bubbleNode_eq_of_pointToward_markAt_eq hz hv h),
       fun h ↦ h02 (pointToward_bubbleNode_eq_of_pointToward_markAt_eq hz hv h),
       fun h ↦ h12 (pointToward_bubbleNode_eq_of_pointToward_markAt_eq hz hv h)⟩).symm
@@ -1341,13 +1346,13 @@ theorem plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_some
 /-- **The component of a quadruple on the new sphere becomes `v`.** Let `v` be an end of the node
 `f` and `q` a quadruple of labels. If the cross ratio of `q` in `C.bubbleNode f` is computed on
 the new sphere, then in `C.markAt v z hz` it is computed on `v`. -/
-theorem plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_none
+theorem crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none
     (hv : v = C.data.fst f ∨ v = C.data.snd f) {q : Fin 4 ↪ Option L}
-    (hw : (C.bubbleNode f).plumbComponent q = none) :
-    (C.markAt v z hz).plumbComponent q = v := by
-  obtain ⟨h01, h02, h12⟩ := (C.bubbleNode f).pairwise_ne_pointToward_plumbComponent q
+    (hw : (C.bubbleNode f).crossRatioComponent q = none) :
+    (C.markAt v z hz).crossRatioComponent q = v := by
+  obtain ⟨h01, h02, h12⟩ := (C.bubbleNode f).pairwise_ne_pointToward_crossRatioComponent q
   rw [hw] at h01 h02 h12
-  exact ((C.markAt v z hz).eq_plumbComponent_iff.2
+  exact ((C.markAt v z hz).eq_crossRatioComponent_iff.2
     ⟨fun h ↦ h01 (pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq hz hv h),
       fun h ↦ h02 (pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq hz hv h),
       fun h ↦ h12 (pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq hz hv h)⟩).symm
@@ -1360,15 +1365,16 @@ section MarkAtBranch
 
 variable {C} {e : (serreGraph C.data).E} {v v' : C.V} {z z' : OnePoint ℂ}
 
-/-- **Moving the new mark across a branch keeps `plumbComponent`, except on the ends of the
+/-- **Moving the new mark across a branch keeps `crossRatioComponent`, except on the ends of the
 branch.** Let the branch `e` join `v` to `v'`. For every quadruple `q`, the components on which
 its cross ratio is computed for the new mark on `v` and for the new mark on `v'` are equal, or
 they are `v` and `v'`. -/
-theorem plumbComponent_markAt_eq_or (hv : (serreGraph C.data).src e = v)
+theorem crossRatioComponent_markAt_eq_or (hv : (serreGraph C.data).src e = v)
     (hv' : (serreGraph C.data).tgt e = v') (hz : z ∉ C.marking.specialPoints v)
     (hz' : z' ∉ C.marking.specialPoints v') (q : Fin 4 ↪ Option L) :
-    (C.markAt v z hz).plumbComponent q = (C.markAt v' z' hz').plumbComponent q ∨
-      (C.markAt v z hz).plumbComponent q = v ∧ (C.markAt v' z' hz').plumbComponent q = v' := by
+    (C.markAt v z hz).crossRatioComponent q = (C.markAt v' z' hz').crossRatioComponent q ∨
+      (C.markAt v z hz).crossRatioComponent q = v ∧
+        (C.markAt v' z' hz').crossRatioComponent q = v' := by
   obtain ⟨f, b⟩ := e
   have hends :
       (v = C.data.fst f ∨ v = C.data.snd f) ∧ (v' = C.data.fst f ∨ v' = C.data.snd f) := by
@@ -1376,11 +1382,14 @@ theorem plumbComponent_markAt_eq_or (hv : (serreGraph C.data).src e = v)
     cases b
     · exact ⟨.inl (serreGraph_src_false f), .inr (serreGraph_tgt_false f)⟩
     · exact ⟨.inr (serreGraph_src_true f), .inl (serreGraph_tgt_true f)⟩
-  rcases hw : (C.bubbleNode f).plumbComponent q with _ | w
-  · exact .inr ⟨plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_none hz hends.1 hw,
-      plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_none hz' hends.2 hw⟩
-  · exact .inl ((plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_some hz hends.1 hw).trans
-      (plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_some hz' hends.2 hw).symm)
+  rcases hw : (C.bubbleNode f).crossRatioComponent q with _ | w
+  · exact .inr
+      ⟨crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none hz hends.1 hw,
+        crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none hz' hends.2 hw⟩
+  · exact .inl
+      ((crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_some hz hends.1 hw).trans
+        (crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_some hz' hends.2
+          hw).symm)
 
 end MarkAtBranch
 

@@ -16,11 +16,11 @@ import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 
 The cross ratio `TreeCurve.crossRatios C q` of a quadruple `q` of distinct labels of a tree of
 spheres `C` is the extended cross ratio `OnePoint.crossRatioExtend` of the projections of the
-four marks onto the component `C.median (Fin.Embedding.init q)` seen by the first three labels,
-on which the projections of these three are pairwise distinct
-(`TreeCurve.injOn_compl_pointToward_median_init`). There `crossRatioExtend` is the cross ratio
-when the four projections are distinct, and the limit `OnePoint.crossRatioOfPair` when the fourth
-falls on one of the others.
+four marks onto the component `TreeCurve.crossRatioComponent C q`, the median
+`C.median (Fin.Embedding.init q)` of the first three labels. It is the only component on which
+the projections of these three are pairwise distinct (`TreeCurve.eq_crossRatioComponent_iff`). There
+`crossRatioExtend` is the cross ratio when the four projections are distinct, and the limit
+`OnePoint.crossRatioOfPair` when the fourth falls on one of the others.
 
 The value does not depend on the component, as long as at least three of the projections onto it
 are distinct. For two components `v ≠ w`, let `e` be the branch out of `v` towards `w` and `f` the
@@ -45,10 +45,15 @@ cross ratios by the previous paragraph.
 
 ## Main definitions
 
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatioComponent`: the component on which the cross
+  ratio of a quadruple is computed.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios`: the cross ratios of a tree of spheres.
 
 ## Main results
 
+* `SymplecticGeometry.StableCurve.TreeCurve.eq_crossRatioComponent_iff`: the component on which
+  the cross ratio of `q` is computed is the only one onto which the projections of the marks of
+  `q 0`, `q 1`, `q 2` are pairwise distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatioExtend_pointToward_eq`: the extended cross
   ratios of the projections onto two components on which no three projections coincide agree.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_crossRatioExtend`: the cross ratios
@@ -88,17 +93,50 @@ variable {L : Type u} (C : TreeCurve L)
 
 section CrossRatios
 
+/-- **The component on which the cross ratio of a quadruple is computed**: the median
+`C.median` of the first three labels `q 0`, `q 1`, `q 2`, the only component onto which the
+projections of their marks are pairwise distinct (`eq_crossRatioComponent_iff`). -/
+def crossRatioComponent (q : Fin 4 ↪ L) : C.V :=
+  C.median (Fin.Embedding.init q)
+
+/-- The component on which the cross ratio of a quadruple is computed is the median of its first
+three labels. -/
+theorem crossRatioComponent_def (q : Fin 4 ↪ L) :
+    C.crossRatioComponent q = C.median (Fin.Embedding.init q) :=
+  (rfl)
+
+/-- **`crossRatioComponent C q` is the only component seen by `q 0`, `q 1`, `q 2`.** A
+component is `crossRatioComponent C q` exactly when the projections of the marks of `q 0`,
+`q 1`, `q 2` onto it are pairwise distinct. -/
+theorem eq_crossRatioComponent_iff {q : Fin 4 ↪ L} {v : C.V} :
+    v = C.crossRatioComponent q ↔ C.pointToward v (q 0) ≠ C.pointToward v (q 1) ∧
+      C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
+      C.pointToward v (q 1) ≠ C.pointToward v (q 2) := by
+  rw [crossRatioComponent_def, eq_median_iff, Fin.injective_three_iff]
+  simp only [Fin.Embedding.init_apply, Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceCastSucc]
+
+/-- The projections of the marks of `q 0`, `q 1`, `q 2` onto `crossRatioComponent C q` are
+pairwise distinct. -/
+theorem pairwise_ne_pointToward_crossRatioComponent (q : Fin 4 ↪ L) :
+    C.pointToward (C.crossRatioComponent q) (q 0) ≠
+        C.pointToward (C.crossRatioComponent q) (q 1) ∧
+      C.pointToward (C.crossRatioComponent q) (q 0) ≠
+        C.pointToward (C.crossRatioComponent q) (q 2) ∧
+      C.pointToward (C.crossRatioComponent q) (q 1) ≠
+        C.pointToward (C.crossRatioComponent q) (q 2) :=
+  C.eq_crossRatioComponent_iff.1 rfl
+
 /-- **The cross ratios of a tree of spheres.** For a quadruple `q` of distinct labels, the
 extended cross ratio `OnePoint.crossRatioExtend` of the projections of the marks of `q 0`, …,
-`q 3` onto the component `C.median (Fin.Embedding.init q)` seen by `q 0`, `q 1`, `q 2`, on
-which their projections are pairwise distinct. The value is the same on every component on which
-no three of the projections coincide (`crossRatios_eq_crossRatioExtend`). -/
+`q 3` onto the component `C.crossRatioComponent q` seen by `q 0`, `q 1`, `q 2`, on which
+their projections are pairwise distinct. The value is the same on every component on which no
+three of the projections coincide (`crossRatios_eq_crossRatioExtend`). -/
 def crossRatios (q : Fin 4 ↪ L) : OnePoint ℂ :=
-  OnePoint.crossRatioExtend fun k ↦ C.pointToward (C.median (Fin.Embedding.init q)) (q k)
+  OnePoint.crossRatioExtend fun k ↦ C.pointToward (C.crossRatioComponent q) (q k)
 
 /-- The definition of the cross ratios of a tree of spheres. -/
 theorem crossRatios_def (q : Fin 4 ↪ L) : C.crossRatios q =
-    OnePoint.crossRatioExtend fun k ↦ C.pointToward (C.median (Fin.Embedding.init q)) (q k) :=
+    OnePoint.crossRatioExtend fun k ↦ C.pointToward (C.crossRatioComponent q) (q k) :=
   (rfl)
 
 variable {C}
@@ -128,7 +166,9 @@ theorem crossRatios_eq_crossRatioExtend {q : Fin 4 ↪ L} {v : C.V}
     (hv : Function.NoThreeCoincide fun m ↦ C.pointToward v (q m)) :
     C.crossRatios q = OnePoint.crossRatioExtend fun m ↦ C.pointToward v (q m) := by
   rw [crossRatios_def]
-  exact crossRatioExtend_pointToward_eq (injOn_compl_pointToward_median_init q).noThreeCoincide hv
+  have hc : InjOn (fun m ↦ C.pointToward (C.crossRatioComponent q) (q m)) {3}ᶜ :=
+    Fin.injOn_compl_singleton_three_iff.2 (C.pairwise_ne_pointToward_crossRatioComponent q)
+  exact crossRatioExtend_pointToward_eq hc.noThreeCoincide hv
 
 /-- On a component `v` onto which the projections of the marks of `q 0`, `q 1`, `q 2` are
 pairwise distinct, `C.crossRatios q` is the cross ratio of the four projections. -/
@@ -142,6 +182,19 @@ theorem crossRatios_eq_crossRatio {q : Fin 4 ↪ L} {v : C.V}
     Fin.injOn_compl_singleton_three_iff.2 ⟨h01, h02, h12⟩
   rw [crossRatios_eq_crossRatioExtend hv.noThreeCoincide,
     OnePoint.crossRatioExtend_of_pairwise_ne h01 h02 h12]
+
+/-- Where the cross ratio of the tree at a quadruple `q` is finite, the projections of the marks
+of `q 0` and `q 1`, and those of `q 2` and `q 3`, onto `crossRatioComponent C q` are distinct. -/
+theorem pointToward_crossRatioComponent_ne_of_crossRatios_ne {q : Fin 4 ↪ L}
+    (hq : C.crossRatios q ≠ OnePoint.infty) :
+    C.pointToward (C.crossRatioComponent q) (q 0) ≠
+        C.pointToward (C.crossRatioComponent q) (q 1) ∧
+      C.pointToward (C.crossRatioComponent q) (q 2) ≠
+        C.pointToward (C.crossRatioComponent q) (q 3) := by
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_crossRatioComponent q
+  refine ⟨h01, fun h ↦ hq ?_⟩
+  rw [crossRatios_eq_crossRatio h01 h02 h12, OnePoint.crossRatio_eq_infty_iff, h]
+  exact Or.inr rfl
 
 /-- **The cross ratio is `0` where the middle two marks meet and the outer two do not.** If on
 some component `v` the marks of `q 1` and `q 2` project to one point, and those of `q 0` and `q 3`
@@ -196,10 +249,11 @@ theorem crossRatios_eq_of_pointToward_eq_smul {C' : TreeCurve L'} (f : C.V → C
     (g : C.V → PGL(2, ℂ)) {q : Fin 4 ↪ L'} {q' : Fin 4 ↪ L}
     (h : ∀ v k, C'.pointToward (f v) (q k) = g v • C.pointToward v (q' k)) :
     C'.crossRatios q = C.crossRatios q' := by
-  have hv := C.injOn_compl_pointToward_median_init q'
-  have hv' : InjOn (fun m ↦ C'.pointToward (f (C.median (Fin.Embedding.init q'))) (q m)) {3}ᶜ := by
+  have hv : InjOn (fun m ↦ C.pointToward (C.crossRatioComponent q') (q' m)) {3}ᶜ :=
+    Fin.injOn_compl_singleton_three_iff.2 (C.pairwise_ne_pointToward_crossRatioComponent q')
+  have hv' : InjOn (fun m ↦ C'.pointToward (f (C.crossRatioComponent q')) (q m)) {3}ᶜ := by
     simpa only [h, Function.comp_def] using
-      (MulAction.injective (g (C.median (Fin.Embedding.init q')))).comp_injOn hv
+      (MulAction.injective (g (C.crossRatioComponent q'))).comp_injOn hv
   rw [crossRatios_eq_crossRatioExtend hv'.noThreeCoincide, crossRatios_def]
   simp only [h]
   exact OnePoint.crossRatioExtend_smul _ _

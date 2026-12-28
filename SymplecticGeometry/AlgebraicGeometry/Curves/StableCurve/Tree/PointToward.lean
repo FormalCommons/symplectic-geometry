@@ -84,8 +84,6 @@ images onto the image of `v`.
   component between two marks are distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_fst_ne`: distinct marks project to
   distinct points of the component of the first.
-* `SymplecticGeometry.StableCurve.TreeCurve.injOn_compl_pointToward_median_init`: for four marks,
-  the projections of the first three onto the component they see are pairwise distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.median_withMarking_congr`: two markings of the same
   gluing data whose projections coincide alike see the same component.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`: for two components
@@ -954,14 +952,6 @@ theorem median_withMarking_congr {L' : Type*} {mk mk' : Marking C.data L'}
     (C.withMarking mk).median q = (C.withMarking mk').median q := by
   refine (C.withMarking mk').eq_median_iff.2 fun k l hkl ↦ ?_
   exact injective_pointToward_median (C := C.withMarking mk) q ((h _ _ _).2 hkl)
-
-/-- **Three of four projections onto the median are distinct.** For four distinct labels `q`, the
-projections of their marks onto the component seen by the first three, `Fin.Embedding.init q`,
-are injective away from the last position. -/
-theorem injOn_compl_pointToward_median_init (q : Fin 4 ↪ L) :
-    Set.InjOn (fun k ↦ C.pointToward (C.median (Fin.Embedding.init q)) (q k)) {3}ᶜ :=
-  Fin.injOn_compl_singleton_three_iff.2
-    (by simpa using Fin.injective_three_iff.1 (injective_pointToward_median (Fin.Embedding.init q)))
 
 end Median
 

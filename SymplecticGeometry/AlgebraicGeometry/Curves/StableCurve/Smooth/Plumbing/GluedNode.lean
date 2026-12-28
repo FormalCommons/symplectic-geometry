@@ -18,7 +18,7 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 On a tree of spheres `C : TreeCurve L` with Möbius coordinates `Z e` at the branches, the cross
 ratios `TreeCurve.branchCrossRatios C Z σ τ m` of the plumbing are computed from the vectors of
-the marks on the component `plumbComponent C q` of each quadruple `q`
+the marks on the component `crossRatioComponent C q` of each quadruple `q`
 (`Smooth/Plumbing/Branch.lean`). If the gluing parameter `τ f` of a node does not vanish, the
 branch matrix over `f` is invertible, so two marks beyond `f` whose vectors are independent on
 the far side of `f` stay independent on the near side. This file uses that to show that some
@@ -26,8 +26,8 @@ cross ratios stay finite when a node is glued, and that gluing a node of a new s
 new mark off the node locus:
 
 * `TreeCurve.eventually_branchCrossRatios_ne_infty_of_crosses`: if `q 2` and `q 3` lie beyond a
-  branch `e` out of `plumbComponent C q` and project to distinct points of its target, then near
-  the base parameters `((0, 0), m₀)` the cross ratio at `q` is finite wherever `τ e.1 ≠ 0`;
+  branch `e` out of `crossRatioComponent C q` and project to distinct points of its target, then
+  near the base parameters `((0, 0), m₀)` the cross ratio at `q` is finite wherever `τ e.1 ≠ 0`;
 * `TreeCurve.exists_eventually_branchCrossRatios_optionQuad_ne_infty`: on a stable tree with
   labels `Option L`, for each branch `e` out of the component of the mark `none`, there are labels
   `a ≠ a'` beyond `e` and `b` not beyond it whose quadruple `(none, b, a, a')` has this property;
@@ -65,10 +65,10 @@ variable {L : Type u}
 /-- **A cross ratio across a glued node is finite near the base parameters.** Let the matrices
 `Z e` be invertible and let `y` be homogeneous coordinates of the special points as in
 `TreeCurve.markVector_branchMatrix_zero_ne_zero`. Let `e` be a branch out of the component
-`plumbComponent C q` such that the marks of `q 2` and `q 3` lie beyond `e` and project to
+`crossRatioComponent C q` such that the marks of `q 2` and `q 3` lie beyond `e` and project to
 distinct points of its target. Then for all `((σ, τ), m)` near `((0, 0), m₀)`, where
 `m₀ j = y (.inr j)`, the cross ratio `TreeCurve.branchCrossRatios C Z σ τ m q` is finite if
-`τ e.1 ≠ 0`: the vectors of `q 2` and `q 3` on `plumbComponent C q` are their vectors on the
+`τ e.1 ≠ 0`: the vectors of `q 2` and `q 3` on `crossRatioComponent C q` are their vectors on the
 target of `e` carried by the branch matrix of `e`, which is invertible. -/
 theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (hdet : ∀ e, (Z e).det ≠ 0)
@@ -77,7 +77,7 @@ theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
       (Matrix.of ![y p, y q]).det = 0 → p = q)
     (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
     {e : (serreGraph C.data).E} {q : Fin 4 ↪ L}
-    (hq : C.plumbComponent q = (serreGraph C.data).src e)
+    (hq : C.crossRatioComponent q = (serreGraph C.data).src e)
     (h2 : (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point (q 2)).1 e)
     (h3 : (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point (q 3)).1 e)
     (h23 : C.pointToward ((serreGraph C.data).tgt e) (q 2) ≠
@@ -102,7 +102,7 @@ theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
     refine C.eventually_det_markVector_ne_zero hM hm ?_
     simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
       branchMatrix_mul_one_fin_two] using C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h
-  have h01 := (C.pairwise_ne_pointToward_plumbComponent q).1
+  have h01 := (C.pairwise_ne_pointToward_crossRatioComponent q).1
   rw [hq] at h01
   filter_upwards [hev h01, hev h23] with p hp01 hp23 hτ
   set M := C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2
@@ -110,7 +110,7 @@ theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
   have hMe : (M e).det ≠ 0 :=
     C.det_branchMatrix_ne_zero hτ (by simpa [det_fin_two_of] using hdet e)
       (by simpa [det_fin_two_of] using hdet _)
-  have hden : C.crossRatioDen M p.2 (C.plumbComponent q) q ≠ 0 := by
+  have hden : C.crossRatioDen M p.2 (C.crossRatioComponent q) q ≠ 0 := by
     rw [crossRatioDen_def, hq, C.markVector_eq_mulVec_of_crosses M p.2 h2,
       C.markVector_eq_mulVec_of_crosses M p.2 h3, det_of_mulVec_mulVec]
     exact mul_ne_zero hp01 (mul_ne_zero hMe hp23)
@@ -180,8 +180,8 @@ theorem exists_eventually_branchCrossRatios_optionQuad_ne_infty [Fintype L]
   have hba' : b ≠ a' := by rintro rfl; exact hbe ha'
   have haa' : a ≠ a' := by rintro rfl; exact hij rfl
   refine ⟨b, a, a', hba, hba', haa', hi, hj, fun h ↦ hbe ((hfl _).2 h), ?_⟩
-  have hq : C.plumbComponent (optionQuad b a a' hba hba' haa') = s := by
-    refine (C.eq_plumbComponent_iff.2 ?_).symm
+  have hq : C.crossRatioComponent (optionQuad b a a' hba hba' haa') = s := by
+    refine (C.eq_crossRatioComponent_iff.2 ?_).symm
     simp only [coe_optionQuad, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
     exact ⟨hbn.symm, ha ▸ hn, ha ▸ hbe⟩
