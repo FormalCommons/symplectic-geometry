@@ -133,24 +133,20 @@ theorem chartOrientationSheafBoundaryMapPushforward_hom_app_apply (I : Finset A)
             (eqToHom (Sheaf.pushforward_obj_obj_obj
               (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))
               (𝒜.chartOrientationSheaf k I) V) s))) := by
+  have h := ConcreteCategory.congr_hom
+    (Sheaf.pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom
+      (C := ModuleCat.{w} k) (𝒜.ofHom_footprintBoundaryInclusion_comp_subtypeVal I)
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) V)
+    (((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).map
+      (𝒜.chartOrientationSheafBoundaryMap k I)).hom.app (op V) s)
   have hδ := ConcreteCategory.congr_hom
     (Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom
       (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) (𝒜.chartOrientationSheafBoundaryMap k I)
       V) s
-  simp only [ConcreteCategory.comp_apply, Sheaf.pushforwardObjObjIso_hom_eq_eqToHom] at hδ
-  rw [chartOrientationSheafBoundaryMapPushforward_def]
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    ConcreteCategory.comp_apply, Sheaf.pushforwardCompPushforwardIso_hom_app,
-    Sheaf.pushforwardObjObjIso_hom_eq_eqToHom, ObjectProperty.eqToHom_hom, eqToHom_app,
-    eqToHom_op, eqToHom_map]
-  -- both sides are the section `δ'_I s` of `𝓛'_I`, transported along equalities of opens
-  rw [← hδ]
-  apply eq_of_heq
-  refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine HEq.trans ?_ (TauCeti.eqToHom_apply_heq _ _).symm
-  exact (TauCeti.eqToHom_apply_heq _ _).symm
+  simp only [ConcreteCategory.comp_apply, Sheaf.pushforwardObjObjIso_hom_eq_eqToHom, eqToHom_op,
+    eqToHom_map] at h hδ ⊢
+  rw [chartOrientationSheafBoundaryMapPushforward_def, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, ConcreteCategory.comp_apply, h, hδ]
 
 /-- The germ of a section of `𝓛_I`, read as a section of the twisted sheaf on `Z_I`, does not
 change under the restriction along an equality of opens of `V_I`. -/
