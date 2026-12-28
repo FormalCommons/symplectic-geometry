@@ -51,6 +51,13 @@ marks is isomorphic to the tree itself by the identity (`TreeCurve.Iso.moveMarks
 `remarkBase` gives back `b` and `remarkMove` is the identity on the fibre over `b`, hence
 everywhere, since off that fibre it is the identity by definition.
 
+Conversely, points `x j` of the glued curve of a stable tree `C` at which `C.moveMarks` can put
+the marks `inr j` give, through `fiberHomeomorph`, points `TreeCurve.fiberSmoothPoints` of the
+smooth locus that form a position over the point of `C`
+(`mem_remarkPositions_fiberSmoothPoints`). Their points `fiberPoints` are the `x j` again
+(`TreeCurve.fiberPoints_fiberSmoothPoints`), so the cross ratios of `remarkBase` there are those of
+`C.moveMarks x` (`coe_remarkBase_fiberSmoothPoints`).
+
 Moving the marks `inr j` within their components can also be done as in
 `Smooth/Plumbing/Stratum.lean`, by `TreeCurve.moveSpecialPoints`. When the new positions `x p`
 leave the flag points and the marks `inl k` in place, the new positions of the marks `inr j` are
@@ -127,6 +134,8 @@ continuous on all of `Moduli (Option (K ⊕ M))`, nodes included (`continuous_re
 * `SymplecticGeometry.StableCurve.TreeCurve.moveMarks`: a tree of spheres with its marks `inr j`
   moved to given points of its glued curve.
 * `SymplecticGeometry.StableCurve.remarkPositions`: the positions.
+* `SymplecticGeometry.StableCurve.TreeCurve.fiberSmoothPoints`: the points of the smooth locus of
+  the universal curve at given points of the glued curve of a stable tree.
 * `SymplecticGeometry.StableCurve.remarkBase`, `SymplecticGeometry.StableCurve.remarkMove`: the
   base point and the fibre point with the marks `inr j` moved.
 * `SymplecticGeometry.StableCurve.remarkFiberHomeomorph`: where the tree with moved marks is
@@ -147,6 +156,10 @@ continuous on all of `Moduli (Option (K ⊕ M))`, nodes included (`continuous_re
   both maps computed on any stable tree that represents the base point.
 * `SymplecticGeometry.StableCurve.proj_remarkMove`: `remarkMove` maps the fibre over `b` to the
   fibre over `remarkBase (b, y)`.
+* `SymplecticGeometry.StableCurve.mem_remarkPositions_fiberSmoothPoints`,
+  `SymplecticGeometry.StableCurve.coe_remarkBase_fiberSmoothPoints`: points of the glued curve at
+  which the marks can be moved give a position, at which `remarkBase` has the cross ratios of the
+  tree with the marks moved there.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_moveSpecialPoints_eq_moveMarks`: moving
   only the marks `inr j` as special points gives the cross ratios of the tree with moved marks.
 * `SymplecticGeometry.StableCurve.mem_remarkPositions_markSection`,
@@ -444,6 +457,37 @@ theorem gluedCurveHomeomorph_fiberPoints {C' : TreeCurve (K ⊕ M)} (hC' : C'.Is
   rw [fiberPoints, fiberPoints]
   exact gluedCurveHomeomorph_fiberHomeomorph_symm e hC hC' ..
 
+/-- **The points of the fibre at points of the glued curve.** For a stable tree `C` and points
+`x j` of its glued curve that are not nodes, the points `fiberHomeomorph hC (x j)` of the fibre of
+`proj` over the point of `C`, as points of the smooth locus of the universal curve. The points
+`fiberPoints` of this family are the `x j` (`fiberPoints_fiberSmoothPoints`). -/
+def fiberSmoothPoints {x : M → GluedCurve C.data} (hn : ∀ j, x j ∉ nodeSet C.data) (j : M) :
+    curveSmoothLocus (K ⊕ M) :=
+  ⟨fiberHomeomorph hC (x j), by
+    rw [mem_compl_iff, coe_fiberHomeomorph_mem_nodeLocus_iff]
+    exact hn j⟩
+
+@[simp]
+theorem coe_fiberSmoothPoints {x : M → GluedCurve C.data} (hn : ∀ j, x j ∉ nodeSet C.data)
+    (j : M) :
+    (fiberSmoothPoints hC hn j : Moduli (Option (K ⊕ M))) = fiberHomeomorph hC (x j) :=
+  (rfl)
+
+/-- The points `fiberSmoothPoints` lie over the point of `C`. -/
+theorem proj_fiberSmoothPoints {x : M → GluedCurve C.data} (hn : ∀ j, x j ∉ nodeSet C.data)
+    (j : M) : proj h (fiberSmoothPoints hC hn j) = C.toModuli hC := by
+  rw [coe_fiberSmoothPoints]
+  exact proj_fiberHomeomorph hC (x j)
+
+/-- **`fiberPoints` inverts `fiberSmoothPoints`.** The points of the glued curve that
+`fiberHomeomorph` sends to the points `fiberSmoothPoints hC hn j` are the `x j`. -/
+@[simp]
+theorem fiberPoints_fiberSmoothPoints {x : M → GluedCurve C.data}
+    (hn : ∀ j, x j ∉ nodeSet C.data) (hy : ∀ j, proj h (fiberSmoothPoints hC hn j) = b) :
+    fiberPoints hC hb hy = x :=
+  funext fun j ↦ (fiberHomeomorph hC).injective (Subtype.ext (by
+    rw [coe_fiberHomeomorph_fiberPoints, coe_fiberSmoothPoints]))
+
 end Remark
 
 end TreeCurve
@@ -575,6 +619,42 @@ theorem coe_remarkBase {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M
 theorem remarkBase_of_notMem {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
     (hp : p ∉ remarkPositions h) : remarkBase h p = p.1 := by
   rw [remarkBase, dite_eq_right_of_eq_false (eq_false hp)]
+
+section FiberSmoothPoints
+
+variable {C : TreeCurve (K ⊕ M)} (hC : C.IsStable) {x : M → GluedCurve C.data}
+  (hx : Function.Injective x) (hn : ∀ j, x j ∉ nodeSet C.data)
+  (hm : ∀ j k, x j ≠ Quotient.mk _ (C.marking.point (.inl k)))
+
+include hx hm in
+variable (h) in
+/-- **Points of the glued curve give a position.** For a stable tree `C` and pairwise distinct
+points `x j` of its glued curve, none of them a node or a mark `inl k`, the points
+`fiberSmoothPoints hC hn` form a position over the point of `C`. -/
+theorem mem_remarkPositions_fiberSmoothPoints :
+    (C.toModuli hC, fiberSmoothPoints hC hn) ∈ remarkPositions h :=
+  (mem_remarkPositions_iff h).2 ⟨proj_fiberSmoothPoints hC hn,
+    fun i j hij ↦ hx ((fiberHomeomorph hC).injective (Subtype.ext (by
+      rw [← coe_fiberSmoothPoints hC hn, ← coe_fiberSmoothPoints hC hn]
+      exact congrArg Subtype.val hij))),
+    fun j k hjk ↦ hm j k ((coe_fiberHomeomorph_eq_markSection_iff hC _ _).1 hjk)⟩
+
+/-- **`remarkBase` at the points of the glued curve.** For a stable tree `C` and points `x j` as
+in `TreeCurve.moveMarks`, the cross ratios of `remarkBase` at the position
+`(C.toModuli hC, fiberSmoothPoints hC hn)` are those of `C.moveMarks x`. -/
+theorem coe_remarkBase_fiberSmoothPoints :
+    (remarkBase h (C.toModuli hC, fiberSmoothPoints hC hn) : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ) =
+      (C.moveMarks x hx hn hm).crossRatios := by
+  rw [coe_remarkBase (mem_remarkPositions_fiberSmoothPoints h hC hx hn hm) hC rfl]
+  -- The marks of both trees are at the same points, by `fiberPoints_fiberSmoothPoints`; the proofs
+  -- that `moveMarks` takes differ, so the equality goes through a general `f`.
+  have key : ∀ f : M → GluedCurve C.data, f = x → ∀ h₁ h₂ h₃,
+      (C.moveMarks f h₁ h₂ h₃).crossRatios = (C.moveMarks x hx hn hm).crossRatios := by
+    rintro f rfl _ _ _
+    rfl
+  exact key _ (fiberPoints_fiberSmoothPoints hC rfl hn _) _ _ _
+
+end FiberSmoothPoints
 
 variable (h) in
 open Classical in
