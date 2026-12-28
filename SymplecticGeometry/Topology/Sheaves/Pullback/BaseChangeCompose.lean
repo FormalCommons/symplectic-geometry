@@ -9,15 +9,15 @@ public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.Topology.Sheaves.Compose
 
 /-!
-# Base change morphisms of sheaves: composition with a functor, and pasting along equalities
+# Base change morphisms of sheaves and composition with a functor
 
 For a commutative square `f' ≫ i = i' ≫ f` of continuous maps, with `f : X ⟶ Y`, `i : Y' ⟶ Y`,
 `f' : X' ⟶ Y'` and `i' : X' ⟶ X`, the base change morphism `f^* i_* F ⟶ i'_* f'^* F` of
 `TopCat.Sheaf.pullbackPushforwardBaseChange` is defined for sheaves with values in any concrete
-category satisfying the usual hypotheses. This file relates it to two other constructions.
+category satisfying the usual hypotheses. This file relates it to composition with a functor.
 
-**Composition with a functor.** For a functor `G : A ⥤ B`, composing a sheaf with `G` can be
-moved past a sheaf pullback by the comparison morphism `f^* (G ∘ F) ⟶ G ∘ f^* F` of
+For a functor `G : A ⥤ B`, composing a sheaf with `G` can be moved past a sheaf pullback by the
+comparison morphism `f^* (G ∘ F) ⟶ G ∘ f^* F` of
 `TopCat.Sheaf.pullbackSheafComposeComparison`, an isomorphism `TopCat.Sheaf.pullbackSheafComposeIso`
 when `G` preserves the colimits that define stalks, and past a sheaf pushforward by the
 isomorphism `G ∘ i_* F ≅ i_* (G ∘ F)` of `TopCat.Sheaf.pushforwardSheafComposeIso`. The base
@@ -38,18 +38,8 @@ base change morphism through units
 the same description of the comparison morphism
 (`TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app`).
 
-**Pasting along equalities.** `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app` computes the
-base change morphism of two squares pasted along `i`, whose outer square has the vertical sides
-`f ≫ g` and `f' ≫ g'`. `TopCat.Sheaf.pullbackPushforwardBaseChange_app_of_comp_eq` states the
-same for an outer square with any vertical sides `e` and `e'` such that `f ≫ g = e` and
-`f' ≫ g' = e'`, read through the isomorphisms `TopCat.Sheaf.pullbackCompIsoOfEq` for these
-equalities. Two pastings with the same outer square but different factorizations of its sides
-can so be compared.
-
 ## Main declarations
 
-* `TopCat.Sheaf.pullbackPushforwardBaseChange_app_of_comp_eq`: pasting base change squares
-  along `i` when the composites of the vertical sides are given only up to equality.
 * `TopCat.Sheaf.pullbackSheafComposeComparison_comp_pullbackPushforwardBaseChange_app`:
   the base change morphism commutes with composition by a functor.
 * `sheafCompose_map_pullbackPushforwardBaseChange_app_comp_pushforwardSheafComposeIso_hom`,
@@ -68,38 +58,6 @@ open CategoryTheory TopologicalSpace Opposite Limits Topology
 universe u v w
 
 namespace TopCat.Sheaf
-
-section Paste
-
-variable (A : Type v) [Category.{u} A] {FA : A → A → Type*} {CA : A → Type u}
-  [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{u} A FA] [HasColimits A]
-  [HasLimits A] [PreservesLimits (CategoryTheory.forget A)]
-  [PreservesFilteredColimits (CategoryTheory.forget A)]
-  [(CategoryTheory.forget A).ReflectsIsomorphisms] {X X' Y Y' Z Z' : TopCat.{u}}
-  {f' : X' ⟶ Y'} {i : Y' ⟶ Y} {i' : X' ⟶ X} {f : X ⟶ Y}
-  {g' : Y' ⟶ Z'} {k : Z' ⟶ Z} {g : Y ⟶ Z} {e : X ⟶ Z} {e' : X' ⟶ Z'}
-
-/-- The base change morphism of two commutative squares `f' ≫ i = i' ≫ f` and
-`g' ≫ k = i ≫ g` pasted along `i : Y' ⟶ Y`, for an outer square `e' ≫ k = i' ≫ e` whose vertical
-sides are equal to the composites, `f ≫ g = e` and `f' ≫ g' = e'`: at a sheaf `G` on `Z'`, the
-base change morphism `e^* k_* G ⟶ i'_* e'^* G` of the outer square is the base change morphism
-of the lower square pulled back along `f`, followed by that of the upper square at `g'^* G`, read
-through the isomorphisms `g^* ⋙ f^* ≅ e^*` and `g'^* ⋙ f'^* ≅ e'^*` of
-`TopCat.Sheaf.pullbackCompIsoOfEq` for these equalities. With `e = f ≫ g` and `e' = f' ≫ g'`
-this is `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app`. The outer square `h` follows from
-the others; it is an argument so that any proof of it may be given. -/
-theorem pullbackPushforwardBaseChange_app_of_comp_eq (h₁ : f' ≫ i = i' ≫ f)
-    (h₂ : g' ≫ k = i ≫ g) (he : f ≫ g = e) (he' : f' ≫ g' = e') (h : e' ≫ k = i' ≫ e)
-    (G : Z'.Sheaf A) :
-    (pullbackPushforwardBaseChange A h).app G =
-      (pullbackCompIsoOfEq A he).inv.app ((pushforward A k).obj G) ≫
-        (pullback A f).map ((pullbackPushforwardBaseChange A h₂).app G) ≫
-        (pullbackPushforwardBaseChange A h₁).app ((pullback A g').obj G) ≫
-        (pushforward A i').map ((pullbackCompIsoOfEq A he').hom.app G) := by
-  subst he he'
-  exact pullbackPushforwardBaseChange_comp_app A h₁ h₂ G
-
-end Paste
 
 section Compose
 
