@@ -149,16 +149,16 @@ whose restriction `boundaryι _ X ≫ f` to the boundary is `b`. -/
 def IsSaturated (Y : CircleMFSet.{v}) : Prop :=
   ContractibleSpace Y.space ∧ Y.base.HasCollaredCells ∧
     ∀ X : CircleCell Y.space, X.base.IsCollared →
-      ∀ b : boundary Y.exists_principalBundle X ⟶ Y,
+      ∀ b : boundary Y.hasPrincipalOrbitBundle X ⟶ Y,
         Hom.spaceMap b = ContinuousMap.id Y.space →
-          ∃ f : faces Y.exists_principalBundle X ⟶ Y, boundaryι _ X ≫ f = b
+          ∃ f : faces Y.hasPrincipalOrbitBundle X ⟶ Y, boundaryι _ X ≫ f = b
 
 theorem isSaturated_iff :
     Y.IsSaturated ↔ ContractibleSpace Y.space ∧ Y.base.HasCollaredCells ∧
       ∀ X : CircleCell Y.space, X.base.IsCollared →
-        ∀ b : boundary Y.exists_principalBundle X ⟶ Y,
+        ∀ b : boundary Y.hasPrincipalOrbitBundle X ⟶ Y,
           Hom.spaceMap b = ContinuousMap.id Y.space →
-            ∃ f : faces Y.exists_principalBundle X ⟶ Y, boundaryι _ X ≫ f = b :=
+            ∃ f : faces Y.hasPrincipalOrbitBundle X ⟶ Y, boundaryι _ X ≫ f = b :=
   Iff.rfl
 
 /-- The space of a saturated circle MF-set is contractible. -/
@@ -172,9 +172,9 @@ theorem IsSaturated.hasCollaredCells (hY : Y.IsSaturated) : Y.base.HasCollaredCe
 /-- In a saturated circle MF-set `Y`, a morphism to `Y` from the boundary of a circle cell with
 collared base, whose map of spaces is the identity, extends over the faces of the circle cell. -/
 theorem IsSaturated.exists_extension (hY : Y.IsSaturated) {X : CircleCell Y.space}
-    (hX : X.base.IsCollared) (b : boundary Y.exists_principalBundle X ⟶ Y)
+    (hX : X.base.IsCollared) (b : boundary Y.hasPrincipalOrbitBundle X ⟶ Y)
     (hb : Hom.spaceMap b = ContinuousMap.id Y.space) :
-    ∃ f : faces Y.exists_principalBundle X ⟶ Y, boundaryι _ X ≫ f = b :=
+    ∃ f : faces Y.hasPrincipalOrbitBundle X ⟶ Y, boundaryι _ X ≫ f = b :=
   hY.2.2 X hX b hb
 
 /-- The total cells of a saturated circle MF-set, the cells of its MF-set `Y.toMFSet`, are
@@ -188,12 +188,12 @@ cells: if every morphism `boundary _ X' ⟶ Y` whose map of spaces is the identi
 `boundary _ X ⟶ Y` whose map of spaces is the identity extends over `faces _ X`. The extension of
 `b` is that of `boundaryMap _ (inv f) ≫ b`, composed with `facesMap _ f`. -/
 theorem exists_extension_of_iso {X X' : CircleCell Y.space} (f : X ⟶ X')
-    (h : ∀ b : boundary Y.exists_principalBundle X' ⟶ Y,
+    (h : ∀ b : boundary Y.hasPrincipalOrbitBundle X' ⟶ Y,
       Hom.spaceMap b = ContinuousMap.id Y.space →
-        ∃ g : faces Y.exists_principalBundle X' ⟶ Y, boundaryι _ X' ≫ g = b)
-    (b : boundary Y.exists_principalBundle X ⟶ Y)
+        ∃ g : faces Y.hasPrincipalOrbitBundle X' ⟶ Y, boundaryι _ X' ≫ g = b)
+    (b : boundary Y.hasPrincipalOrbitBundle X ⟶ Y)
     (hb : Hom.spaceMap b = ContinuousMap.id Y.space) :
-    ∃ g : faces Y.exists_principalBundle X ⟶ Y, boundaryι _ X ≫ g = b := by
+    ∃ g : faces Y.hasPrincipalOrbitBundle X ⟶ Y, boundaryι _ X ≫ g = b := by
   obtain ⟨g, hg⟩ := h (boundaryMap _ (inv f) ≫ b) (by
     rw [comp_spaceMap, boundaryMap_spaceMap, hb]
     exact ContinuousMap.id_comp _)
@@ -208,9 +208,9 @@ theorem isSaturated_iff_of_forall_nonempty_iso {σ : Sort*} (R : σ → CircleCe
     (hR : ∀ X : CircleCell Y.space, X.base.IsCollared → ∃ s, Nonempty (X ≅ R s)) :
     Y.IsSaturated ↔ ContractibleSpace Y.space ∧ Y.base.HasCollaredCells ∧
       ∀ s, (R s).base.IsCollared →
-        ∀ b : boundary Y.exists_principalBundle (R s) ⟶ Y,
+        ∀ b : boundary Y.hasPrincipalOrbitBundle (R s) ⟶ Y,
           Hom.spaceMap b = ContinuousMap.id Y.space →
-            ∃ g : faces Y.exists_principalBundle (R s) ⟶ Y, boundaryι _ (R s) ≫ g = b := by
+            ∃ g : faces Y.hasPrincipalOrbitBundle (R s) ⟶ Y, boundaryι _ (R s) ≫ g = b := by
   refine ⟨fun hY => ⟨hY.1, hY.2.1, fun s hs b hb => hY.exists_extension hs b hb⟩,
     fun h => ⟨h.1, h.2.1, fun X hX b hb => ?_⟩⟩
   obtain ⟨s, ⟨e⟩⟩ := hR X hX
@@ -375,7 +375,7 @@ theorem exists_saturated_embedding (Y : CircleMFSet.{0}) (hY : Y.base.HasCollare
   exists_saturated_embedding_of_contractible
     (E := MilnorTotalSpace (Y.space ⊕ Circle))
     (hasPrincipalOrbitBundle_def.mpr (exists_principalBundle_milnorTotalSpace
-      (hasPrincipalOrbitBundle_def.mp Y.exists_principalBundle.sum_self)))
+      (hasPrincipalOrbitBundle_def.mp Y.hasPrincipalOrbitBundle.sum_self)))
     ⟨fun y => MilnorTotalSpace.vertex 0 (Sum.inl y),
       (MilnorTotalSpace.continuous_vertex 0).comp continuous_inl⟩
     (fun g y => by
