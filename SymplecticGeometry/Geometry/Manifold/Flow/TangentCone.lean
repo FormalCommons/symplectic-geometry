@@ -60,6 +60,9 @@ In the namespace `Flow`:
 * `le_comap_mfderiv_comp_inverse_of_isSliceChart`: on a manifold modelled on `E`, if a chart `e`
   of the maximal `C¹` atlas flattens `S` onto a closed subspace `L`, the differential of `Φ u` at
   `y`, read in `e` at `y` and at `Φ u y`, maps `L` into itself;
+* `continuousOn_mfderiv_comp_inverse`: for a jointly `C¹` flow and any chart `e` of the maximal
+  `C¹` atlas, that reading of the differential of `Φ u` depends continuously on `u`, as long as
+  `Φ u y` stays in the source of `e`;
 * `det_mapQ_mfderiv_comp_inverse_pos`: if moreover `Φ` is jointly `C¹`, `E` is
   finite-dimensional and the orbit of `y` stays in the source of `e` between the times `0` and
   `s`, the endomorphism of `E ⧸ L` induced by that reading of the differential of `Φ s` has
@@ -376,6 +379,22 @@ theorem le_comap_mfderiv_comp_inverse_of_isSliceChart
     exact Submodule.mem_map_of_mem hw
   exact hslice.mfderiv_mem_of_mem_span one_ne_zero he hL hue (hS u hy) h2
 
+/-- **The differentials of the time maps, read in a chart, depend continuously on time.** Let `Φ`
+be a jointly `C¹` flow on a manifold modelled on a finite-dimensional real space `E`, `e` a chart
+of the maximal `C¹` atlas, `y` a point and `T` a set of times `u` at which `Φ u y` lies in the
+source of `e`. Then the differential of `Φ u` at `y`, read in `e` at `y` and at `Φ u y`, depends
+continuously on `u ∈ T`. -/
+theorem continuousOn_mfderiv_comp_inverse [FiniteDimensional ℝ E]
+    (hΦ : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) 1 (fun p : ℝ × M ↦ Φ p.1 p.2))
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {T : Set ℝ}
+    (hsrc : ∀ u ∈ T, Φ u y ∈ e.source) :
+    ContinuousOn (fun u ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (Φ u y) ∘L
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ u) y ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y).inverse :
+        E →L[ℝ] E)) T := fun u hu ↦ by
+  convert (((hΦ (u, y)).continuousAt_mfderiv_comp_mfderiv_of_mem_maximalAtlas (G := ⇑Φ) he
+    (hsrc u hu)).clm_comp continuousAt_const).continuousWithinAt using 1
+  exact funext fun u' ↦ (ContinuousLinearMap.comp_assoc _ _ _).symm
+
 /-- **The flow preserves the coorientation of an invariant set read in a slice chart.** Let `Φ` be
 a jointly `C¹` flow on a manifold modelled on a finite-dimensional real space `E`, `S` a set
 invariant under `Φ`, and `e` a chart of the maximal `C¹` atlas that flattens `S` onto a subspace
@@ -396,14 +415,7 @@ theorem det_mapQ_mfderiv_comp_inverse_pos [FiniteDimensional ℝ E]
     hΦ.comp (contMDiff_const.prodMk contMDiff_id)
   have hye : y ∈ e.source := by simpa using hsrc 0 Set.left_mem_uIcc
   have hinv := isInvertible_mfderiv_chart he hye
-  -- the readings in `e` of the differentials of `Φ u` depend continuously on `u`
-  have hc : ContinuousOn (fun u ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (Φ u y) ∘L
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ u) y ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y).inverse :
-        E →L[ℝ] E)) (Set.uIcc 0 s) := fun u hu ↦ by
-    convert (((hΦ (u, y)).continuousAt_mfderiv_comp_mfderiv_of_mem_maximalAtlas (G := ⇑Φ) he
-      (hsrc u hu)).clm_comp continuousAt_const).continuousWithinAt using 1
-    exact funext fun u' ↦ (ContinuousLinearMap.comp_assoc _ _ _).symm
-  refine isPreconnected_uIcc.det_mapQ_pos hc
+  refine isPreconnected_uIcc.det_mapQ_pos (continuousOn_mfderiv_comp_inverse hΦ he hsrc)
     (fun u hu ↦ (isInvertible_mfderiv_chart he (hsrc u hu)).comp
       (((Φ.isLocalDiffeomorphAt hΦd u y).isInvertible_mfderiv one_ne_zero).comp hinv.inverse))
     (fun u hu ↦ le_comap_mfderiv_comp_inverse_of_isSliceChart hΦd hS he hslice
