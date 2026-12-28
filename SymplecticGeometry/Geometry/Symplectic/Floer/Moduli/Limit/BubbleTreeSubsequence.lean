@@ -227,14 +227,7 @@ not change. -/
 @[simp]
 theorem isBubblingTree_compStrictMono_iff {η : ℝ} {v : ℝ × ℝ → M} :
     (T.compStrictMono hχ hP).IsBubblingTree η v ↔ T.IsBubblingTree η v := by
-  refine ⟨fun h ↦ ⟨(T.isBalanced_compStrictMono_iff hχ hP).1 h.isBalanced,
-    (T.isStable_compStrictMono_iff hχ hP).1 h.isStable,
-    (T.isAttached_compStrictMono_iff hχ hP).1 h.isAttached, ?_⟩,
-    fun h ↦ ⟨(T.isBalanced_compStrictMono_iff hχ hP).2 h.isBalanced,
-    (T.isStable_compStrictMono_iff hχ hP).2 h.isStable,
-    (T.isAttached_compStrictMono_iff hχ hP).2 h.isAttached, ?_⟩⟩
-  · simpa using h.tendsto
-  · simpa using h.tendsto
+  simp [isBubblingTree_iff]
 
 end BubbleTreeSpheres
 

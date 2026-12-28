@@ -138,8 +138,7 @@ of `ℝ × [0, 1)`, with masses `m j` at these points as in `Limit/CylinderBubbl
 are positive `η₁ j` with the following property, for every strictly monotone `χ : ℕ → ℕ`.
 
 Let `T j z`, for `z ∈ Z j`, be trees of spheres of the shifted cylinders of the level `j` of
-`x (χ ν)` at `z` that are bubbling trees of `v j` for some gaps `η j < η₁ j`
-(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsBubblingTree`). Let the sphere components
+`x (χ ν)` at `z`, balanced for some `η j < η₁ j`, stable and attached. Let the sphere components
 of `x ν` form the forest `Fin k` with parent map `p` through `f ν`, let `g ν a` be
 pseudoholomorphic Möbius maps sending `∞` to the node of `f (χ ν) a` toward its parent, and let
 `L a` be a limit of the components `f (χ ν) a` read through `g ν a`, for gaps below
@@ -199,7 +198,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           (σ.J ((ℓ j).curve z.1)) e
           (fun ν w ↦ (x (χ ν)).cylinderMap (c (χ ν) j) (τ (χ ν) j + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m j z)),
-      (∀ j z hz, (T j z hz).IsBubblingTree (η j) (v j)) →
+      (∀ j z hz, (T j z hz).IsBalanced (η j) ∧ (T j z hz).IsStable ∧
+        (T j z hz).IsAttached (T j z hz).sphere) →
       ∀ ⦃k : ℕ⦄ ⦃p : Fin k → Option (Fin k)⦄
         ⦃f : ∀ ν, Fin k ≃ {v // v ∉ range (x ν).domain.cylinders}⦄,
       (∀ ν a, (x ν).domain.parent (f ν a) = (p a).map (f ν)) →
@@ -305,9 +305,9 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     fun hz ↦ ?_, fun hz ↦ ?_⟩
   · -- At a bubbling point: hang the trees on the tree of the limit cylinder at `z`.
     choose y hy hyz using fun a : A ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht a)
+    obtain ⟨hTb, hTs, hTa⟩ := hT j z hz
     obtain ⟨R, U, hU, hUsum, hUφ⟩ := HB j (hη j) hχ hz (T j z hz)
-      (hT j z hz).isBalanced (hT j z hz).isStable (hT j z hz).isAttached
-      (κ := A) (a := fun a ν ↦ f ν a)
+      hTb hTs hTa (κ := A) (a := fun a ν ↦ f ν a)
       (fun ν ↦ (f ν).injective.comp Subtype.val_injective) hroot hidx
       (y := fun a ν ↦ ((OnePoint.cylinderCoord ((x ν).domain.attachmentPoint (f ν a))).1 - τ ν j,
         y a ν))

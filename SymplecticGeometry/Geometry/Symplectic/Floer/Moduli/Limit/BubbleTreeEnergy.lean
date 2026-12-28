@@ -73,6 +73,10 @@ In the namespace `TauCeti.SmoothTwoForm`:
   carried over by `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_recenter_iff`, the
   levels, spheres and mass of a `BubbleTreeSpheres` then give the tree, the spheres and the
   energy of a point of attachment of a bubbling limit `SymplecticGeometry.Floer.BubblingLimit`.
+* `BubbleTreeSpheres.IsBubblingTree`: a `BubbleTreeSpheres` is a bubbling tree of a map `v` for
+  a gap `η` when it is balanced for `η`, its ghost levels are stable, its spheres are attached,
+  and `v` tends at the root point to the value at `∞` of its root sphere;
+  `BubbleTreeSpheres.isBubblingTree_iff` states it as that conjunction.
 * `BubbleTreeLevels.exists_bubbleTreeSpheres`: a `BubbleTreeLevels` whose mass is the sum of the
   areas of the maps of its levels extends to a `BubbleTreeSpheres`.
 * `IsBubbleTree.exists_eq_sum_energy_of_tendsto`: the mass of a tree is the sum of the energies
@@ -714,6 +718,7 @@ it is balanced for `η` (`BubbleTreeLevels.IsBalanced`), its ghost levels are st
 (`BubbleTreeLevels.IsStable`), its spheres are attached at the nodes of its tree
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`), and `v y` tends to the value at `∞` of
 its root sphere as `y → w₀`, `y ≠ w₀`. -/
+@[mk_iff]
 structure BubbleTreeSpheres.IsBubblingTree {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
     {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
     (η : ℝ) (v : ℝ × ℝ → M) : Prop where

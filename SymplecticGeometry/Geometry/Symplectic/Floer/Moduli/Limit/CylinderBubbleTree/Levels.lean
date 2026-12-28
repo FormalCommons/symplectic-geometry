@@ -126,9 +126,7 @@ theorem exists_strictMono_forall_exists_bubbleTreeSpheres_cylinderMap
       -- taken below it and below `θ j`.
       obtain ⟨η₁, hη₁, H⟩ := H j hψ.tendsto_atTop
       obtain ⟨χ, hχ, hT⟩ := H (lt_min (hθ j) hη₁) (min_le_right _ _)
-      refine ⟨χ, hχ, _, lt_min (hθ j) hη₁, min_le_left _ _, fun z hz ↦ ?_⟩
-      obtain ⟨T, hTb, hTs, hTa, hTv⟩ := (hT z hz).2.2
-      exact ⟨T, hTb, hTs, hTa, hTv⟩)
+      exact ⟨χ, hχ, _, lt_min (hθ j) hη₁, min_le_left _ _, fun z hz ↦ (hT z hz).2.2⟩)
     (fun j _ ψ ψ' hψ' ⟨η, hη, hηθ, hT⟩ ↦ by
       -- The trees of the level `j` along `ψ` pass to the further subsequence `ψ ∘ ψ'`.
       refine ⟨η, hη, hηθ, fun z hz ↦ ?_⟩
