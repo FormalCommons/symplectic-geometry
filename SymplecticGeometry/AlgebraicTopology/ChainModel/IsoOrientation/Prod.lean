@@ -24,7 +24,8 @@ of orientation modules (`SymplecticGeometry.PLCell.Iso.orientationEquiv`) along 
 `SymplecticGeometry.PLCell.prodComm X Y : X.prod Y ⟶ Y.prod X` and along the associator
 `SymplecticGeometry.PLCell.prodAssoc X Y Z : (X.prod Y).prod Z ⟶ X.prod (Y.prod Z)`, and
 along products `SymplecticGeometry.PLCell.Iso.prod f g : X.prod Y ⟶ X'.prod Y'` of
-isomorphisms of cells.
+isomorphisms of cells, and then along the interchange `SymplecticGeometry.PLCell.prodRightComm`.
+
 
 In barycentric coordinates the symmetry and the associator are realizations of maps of vertices
 that are strictly increasing on each face, so their barycentric coordinates are pushed forward
@@ -67,6 +68,14 @@ coefficients and the cross product
 (`TopCat.singularHomologyCrossRelPair_comp_singularHomologyCongrDegreeIso_hom`), so that the
 comparison takes place in the degrees of the strata of `X` and `Y`. No sign appears.
 
+### The interchange
+
+The interchange `SymplecticGeometry.PLCell.prodRightComm X Y Z : (X.prod Y).prod Z ⟶
+(X.prod Z).prod Y` is the associator, followed by the product of the identity of `X` with the
+symmetry of `Y` and `Z`, followed by the inverse of the associator. Composing the three
+transports above gives the Koszul sign `(-1) ^ (Y.dim t * Z.dim r)` of the two factors that
+change places.
+
 ## Main results
 
 * `SymplecticGeometry.PLCell.orientationEquiv_prodComm_orientationProd_tmul`: the transport
@@ -87,6 +96,9 @@ comparison takes place in the degrees of the strata of `X` and `Y`. No sign appe
 * `SymplecticGeometry.PLCell.Iso.singularHomologyCrossRelPairLinear_closedStratumPairHom_prod`: the
   cross product of the pairs of closed strata, carried to the pair of a product stratum, is natural
   in isomorphisms of cells.
+* `SymplecticGeometry.PLCell.orientationEquiv_prodRightComm_orientationProd_tmul`: the transport
+  along `PLCell.prodRightComm X Y Z` of the product orientation `(x ⊗ y) ⊗ w` of `((s, t), r)` is
+  `(-1) ^ (Y.dim t * Z.dim r)` times the product orientation `(x ⊗ w) ⊗ y` of `((s, r), t)`.
 
 ## References
 
@@ -329,6 +341,42 @@ theorem Iso.orientationEquiv_prod_comp_orientationProd (f : X ⟶ X') (g : Y ⟶
   TensorProduct.ext' fun x y ↦ Iso.orientationEquiv_prod_orientationProd_tmul f g hs ht x y
 
 end IsoProd
+
+open CategoryTheory in
+/-- **Product orientations and the interchange of the last two factors**, on pure tensors. For
+orientations `x`, `y`, `w` of strata `s` of `X`, `t` of `Y` and `r` of `Z`, the transport along
+`PLCell.prodRightComm X Y Z` of the product orientation `(x ⊗ y) ⊗ w` of `((s, t), r)`
+(`PLCell.orientationProd`, applied twice) is the product orientation `(x ⊗ w) ⊗ y` of
+`((s, r), t)`, with the Koszul sign `(-1) ^ (Y.dim t * Z.dim r)` of the two factors that change
+places. -/
+theorem orientationEquiv_prodRightComm_orientationProd_tmul (s : X.Idx) (t : Y.Idx) (r : Z.Idx)
+    (x : X.orientation s) (y : Y.orientation t) (w : Z.orientation r) :
+    (prodRightComm X Y Z).orientationEquiv (prodRightComm_idxIso_apply_mk s t r)
+        ((X.prod Y).orientationProd Z (s, t) r (X.orientationProd Y s t (x ⊗ₜ y) ⊗ₜ w)) =
+      (-1 : ℤ) ^ (Y.dim t * Z.dim r) •
+        (X.prod Z).orientationProd Y (s, r) t (X.orientationProd Z s r (x ⊗ₜ w) ⊗ₜ y) := by
+  have hX : Iso.idxIso (𝟙 X) s = s := by rw [id_idxIso, OrderIso.refl_apply]
+  have h₂ : (Iso.prod (𝟙 X) (prodComm Y Z)).idxIso ((s, (t, r)) : (X.prod (Y.prod Z)).Idx) =
+      ((s, (r, t)) : (X.prod (Z.prod Y)).Idx) :=
+    (Iso.prod_idxIso_apply_mk (𝟙 X) (prodComm Y Z) s ((t, r) : (Y.prod Z).Idx)).trans
+      (Prod.ext hX (prodComm_idxIso_apply_mk t r))
+  have h₃ : (inv (prodAssoc X Z Y)).idxIso ((s, (r, t)) : (X.prod (Z.prod Y)).Idx) =
+      (((s, r), t) : ((X.prod Z).prod Y).Idx) := by
+    rw [inv_idxIso, OrderIso.symm_apply_eq, prodAssoc_idxIso_apply_mk]
+  -- `PLCell.prodRightComm` is this composite of associators and the symmetry, compared on points.
+  have he : prodRightComm X Y Z =
+      prodAssoc X Y Z ≫ Iso.prod (𝟙 X) (prodComm Y Z) ≫ inv (prodAssoc X Z Y) :=
+    ConcreteCategory.hom_ext _ _ fun p ↦ by simp
+  rw [Iso.orientationEquiv_congr he _ (by rw [← he, prodRightComm_idxIso_apply_mk]),
+    Iso.orientationEquiv_comp _ _ (prodAssoc_idxIso_apply_mk s t r)
+      (by rw [comp_idxIso, OrderIso.trans_apply, h₂, h₃]),
+    Iso.orientationEquiv_comp _ _ h₂ h₃, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+    orientationEquiv_prodAssoc_orientationProd_tmul,
+    Iso.orientationEquiv_prod_orientationProd_tmul _ _ hX (prodComm_idxIso_apply_mk t r),
+    Iso.orientationEquiv_id, LinearEquiv.refl_apply, orientationEquiv_prodComm_orientationProd_tmul,
+    TensorProduct.tmul_smul, map_zsmul, map_zsmul,
+    Iso.orientationEquiv_inv _ (prodAssoc_idxIso_apply_mk s r t),
+    ← orientationEquiv_prodAssoc_orientationProd_tmul, LinearEquiv.symm_apply_apply]
 
 end PLCell
 
