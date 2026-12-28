@@ -153,6 +153,16 @@ theorem fundamentalSimplicialChain_apply (P : PLCell.{u}) (ρ : C(P, X)) (t : P.
           (P.fundamentalSingularChain t z))) :=
   (rfl)
 
+/-- **Fundamental simplicial chains are natural in the space**: the map of chains of the standard
+simplicial MF-set induced by a continuous map `f : X → X'` sends the fundamental simplicial chain
+along `ρ` to the one along `f ∘ ρ`. -/
+theorem intChainsMap_fundamentalSimplicialChain {X' : Type*} [TopologicalSpace X'] (f : C(X, X'))
+    (P : PLCell.{u}) (ρ : C(P, X)) (t : P.Idx) {n : ℕ} (h : P.dim t = n) (z : P.orientation t) :
+    simplicial.intChainsMap f n (fundamentalSimplicialChain P ρ t h z) =
+      fundamentalSimplicialChain P (f.comp ρ) t h z := by
+  rw [fundamentalSimplicialChain_apply, fundamentalSimplicialChain_apply, intChainsMap_comp,
+    LinearMap.comp_apply]
+
 /-- **Isomorphisms of cells carry fundamental simplicial chains.** Let a map of vertices `φ`
 realize the isomorphism of cells `e : P ⟶ Q`, strictly increasing on each face of the subcomplex of
 `s`, and let `e.idxIso s = t`. The fundamental simplicial chain of `z` along `ρ ∘ e` is that of
@@ -589,6 +599,44 @@ theorem chainsToSimplicial_f_chainsLof_tmul (hτ : τ.IsOrdered) {n : ℕ}
         (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
   rw [chainsToSimplicial_f, ModuleCat.hom_ofHom, Family.chainsLof_tmul, LinearMap.baseChange_tmul,
     intChainsToSimplicial_intChainsLof]
+
+section Naturality
+
+variable {X' : Type v} [TopologicalSpace X']
+
+/-- The map on the triangulated cell of the image of a generator under a continuous map
+`f : X → X'` is the map of the generator followed by `f`. -/
+theorem generatorMap_postcomp (f : C(X, X')) {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
+    τ.generatorMap (CellMapFamily.postcomp f g) = f.comp (τ.generatorMap g) :=
+  ContinuousMap.ext fun x => by
+    rw [generatorMap_apply, CellMapFamily.postcomp_val, ContinuousMap.comp_apply,
+      ContinuousMap.comp_apply, generatorMap_apply]
+
+/-- **`intChainsToSimplicial` is natural in the space**: it commutes with the maps of chains over
+`ℤ` induced by a continuous map `f : X → X'`. -/
+theorem intChainsMap_comp_intChainsToSimplicial (f : C(X, X')) (n : ℕ) :
+    simplicial.intChainsMap f n ∘ₗ τ.intChainsToSimplicial n =
+      τ.intChainsToSimplicial n ∘ₗ Y.intChainsMap f n := by
+  refine Family.intChains_hom_ext fun g => LinearMap.ext fun z => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    intChainsToSimplicial_intChainsLof, intChainsMap_fundamentalSimplicialChain,
+    intChainsMap_intChainsLof, intChainsToSimplicial_intChainsLof, generatorMap_postcomp]
+  dsimp only [CellMapFamily.postcomp_idx]
+
+/-- **`chainsToSimplicial` is natural in the space**: for a continuous map `f : X → X'`, the map
+of chains of `Y` induced by `f` followed by `chainsToSimplicial` on `X'` is `chainsToSimplicial`
+on `X` followed by the map of chains of the standard simplicial MF-set induced by `f`. -/
+@[reassoc]
+theorem chainsMap_comp_chainsToSimplicial (hτ : τ.IsOrdered) (f : C(X, X')) :
+    chainsMap R f ≫ τ.chainsToSimplicial X' R hτ =
+      τ.chainsToSimplicial X R hτ ≫ chainsMap R f := by
+  ext n : 1
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, chainsMap_f, chainsMap_f,
+    chainsToSimplicial_f, chainsToSimplicial_f, ← ModuleCat.ofHom_comp, ← ModuleCat.ofHom_comp,
+    ← LinearMap.baseChange_comp, ← LinearMap.baseChange_comp,
+    intChainsMap_comp_intChainsToSimplicial]
+
+end Naturality
 
 /-- **The chain map of the standard triangulation on the summand of a generator.** For the
 standard triangulation of the standard simplicial MF-set, `intChainsToSimplicial` sends the summand
