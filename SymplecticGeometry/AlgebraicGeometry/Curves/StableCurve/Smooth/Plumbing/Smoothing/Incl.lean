@@ -25,8 +25,9 @@ the other, along `(z - a) (z' - b) = t f`, and leaves out the cores, the closed 
 `TreeCurve.offNecks C x t r` is the set of points of the normalization `Σ _ : C.V, OnePoint ℂ`
 that lie in none of these closed discs, for the nodes with `t f ≠ 0`; a node with `t f = 0`
 removes nothing. It is open (`TreeCurve.isOpen_offNecks`), and when the radii fit the necks
-(`TreeCurve.NeckDiscs`) it contains the special points that survive the smoothing, the marks and
-the flag points of the nodes with `t f = 0`
+(`TreeCurve.NeckDiscs`, for the affine coordinates `!![1, x (.inl e); 0, 1]` at the flag
+points and the vectors `![x p, 1]` of the special points) it contains the special points that
+survive the smoothing, the marks and the flag points of the nodes with `t f = 0`
 (`TreeCurve.NeckDiscs.mk_specialPoint_mem_offNecks`).
 
 `TreeCurve.smoothingIncl C x t h hx` sends a point `⟨u, z⟩` of the normalization to the glued
@@ -72,7 +73,7 @@ split at the median `m` of the two components and the base component
 necks on another component lands in the open disc at the first neck towards it, and in the core
 of that neck unless it lies on the next component
 (`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul` of
-`Smoothing/Neck.lean`, whose hypothesis at the last neck holds off the necks). So two points on
+`Smoothing/Basic.lean`, whose hypothesis at the last neck holds off the necks). So two points on
 different components can only meet across one smoothed node, where the condition is the equation
 above, the Möbius map of the plumbing matrix being `z' ↦ a + t f / (z' - b)`.
 
@@ -158,14 +159,16 @@ variable {C x t r} in
 flag point of a node with `t f = 0`, at its position, lies off the necks: the other special points
 of a component lie outside the closed disc of radius `r f` around a flag point of `f`, which
 contains the one of radius `‖t f‖ / r f`. -/
-theorem NeckDiscs.mk_specialPoint_mem_offNecks (h : C.NeckDiscs x t r)
+theorem NeckDiscs.mk_specialPoint_mem_offNecks
+    (h : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
     {p : C.Flag × Bool ⊕ L} (hp : ∀ e, p = .inl e → t e.1 = 0) :
     (⟨(C.marking.specialPoint p).1, x p⟩ : Σ _ : C.V, OnePoint ℂ) ∈ C.offNecks x t r := by
   rintro e he hu ⟨z, hz, hzp⟩
   rw [OnePoint.coe_eq_coe] at hzp
   subst hzp
-  refine h.notMem_closedBall e p hu.symm (fun hpe ↦ he (hp e hpe)) ?_
-  exact closedBall_subset_closedBall (h.norm_div_lt e.1).le hz
+  have := h.lt_norm_sub (e := e) (q := p) hu.symm (fun hpe ↦ he (hp e hpe))
+  rw [mem_closedBall, dist_eq_norm] at hz
+  linarith [h.norm_div_lt e.1]
 
 /-- **The flag points that survive the smoothing.** The points `⟨u, x (.inl e)⟩` of the
 normalization of `C` at the flag points `e` of the nodes with `t e.1 = 0`, on their components
@@ -208,7 +211,8 @@ namespace NeckDiscs
 the path from `m` to `u` crosses only nodes with nonzero gluing parameter: either `u = m` and the
 point stays at `z`, or it lands in the open disc at the first neck `e` of the path, and in the core
 of that neck if `u` is not the target of `e`. -/
-private theorem exists_transitionMatrix_mulVec_eq_smul_of_mem_offNecks (h : C.NeckDiscs x t r)
+private theorem exists_transitionMatrix_mulVec_eq_smul_of_mem_offNecks
+    (h : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
     {m u : C.V} (hS : ∀ e, (serreGraph C.data).Crosses m u e → t e.1 ≠ 0) {z : OnePoint ℂ}
     (hz : (⟨u, z⟩ : Σ _ : C.V, OnePoint ℂ) ∈ C.offNecks x t r) :
     ∃ c : ℂ, c ≠ 0 ∧ ∃ V : Fin 2 → ℂ,
@@ -246,7 +250,9 @@ the component of `p` over a node with `t e.1 ≠ 0`, on the path to the componen
 the transition matrix carry `q` to a multiple of `![y, 1]` with `y` in the core of the neck of
 `e` unless the component of `q` is the target of `e`. If `p` sits at `y`, then `p` and `q` are
 finite points on the two ends of `e` with `(z - a) * (z' - b) = t e.1`. -/
-private theorem exists_mul_eq_of_src_eq (h : C.NeckDiscs x t r) {p q : Σ _ : C.V, OnePoint ℂ}
+private theorem exists_mul_eq_of_src_eq
+    (h : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
+    {p q : Σ _ : C.V, OnePoint ℂ}
     (hp : p ∈ C.offNecks x t r) {e : (serreGraph C.data).E} (ht : t e.1 ≠ 0)
     (hs : (serreGraph C.data).src e = p.1)
     (he : (serreGraph C.data).Crosses p.1 q.1 e) {c y : ℂ}
@@ -298,7 +304,9 @@ transition matrices of the plumbing matrices carry them to the same point of the
 of `v`, then `p = q`, or `p` and `q` lie on the two ends of a branch `e` over a node with
 `t e.1 ≠ 0`, at finite points `z` and `z'` with `(z - a) * (z' - b) = t e.1`, where `a` and `b`
 are the positions of the flag points of `e` and of its reverse. -/
-theorem eq_or_exists_mul_eq_of_ofHomogeneous_eq (h : C.NeckDiscs x t r) {v : C.V}
+theorem eq_or_exists_mul_eq_of_ofHomogeneous_eq
+    (h : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
+    {v : C.V}
     {p q : Σ _ : C.V, OnePoint ℂ} (hp : p ∈ C.offNecks x t r) (hq : q ∈ C.offNecks x t r)
     (hu : C.data.contractClass {f | t f ≠ 0} v = C.data.contractClass {f | t f ≠ 0} p.1)
     (hw : C.data.contractClass {f | t f ≠ 0} v = C.data.contractClass {f | t f ≠ 0} q.1)
@@ -311,8 +319,11 @@ theorem eq_or_exists_mul_eq_of_ofHomogeneous_eq (h : C.NeckDiscs x t r) {v : C.V
         (z - x (.inl e)) * (z' - x (.inl ((serreGraph C.data).rev e))) = t e.1 := by
   -- Split both transition matrices at the median `m` of `v`, `p.1` and `q.1`.
   obtain ⟨m, ⟨hvu, hm, hvw⟩, -⟩ := C.isTree.existsUnique_isBetween v p.1 q.1
-  have hdet := det_transitionMatrix_mulVec_eq_zero_of_isBetween (fun _ hf ↦ hf) hu hvu hvw
-    (OnePoint.det_eq_zero_of_ofHomogeneous_eq heq)
+  have hdet := det_transitionMatrix_mulVec_eq_zero_of_isBetween h.det_ne_zero (fun _ hf ↦ hf)
+    hu hvu hvw (by
+      rw [C.branchMatrix_affine_eq_plumbingMatrix]
+      exact OnePoint.det_eq_zero_of_ofHomogeneous_eq heq)
+  rw [C.branchMatrix_affine_eq_plumbingMatrix] at hdet
   rw [FlagPairData.contractClass_eq_iff C.isTree] at hu hw
   obtain ⟨c, hc, V, hV, hVc⟩ := h.exists_transitionMatrix_mulVec_eq_smul_of_mem_offNecks
     (fun e he ↦ hu e (hvu.crosses_of_crosses_right he)) hp
@@ -363,7 +374,9 @@ end NeckDiscs
 parameter is in no plumbing relation with a point off the necks: across a smoothed node, a point
 off the necks meets only points inside the open disc of radius `r` around the flag point at the
 other end, which misses the other special points of that component. -/
-private theorem not_mul_eq_of_specialPoint (h : C.NeckDiscs x t r) {p : Σ _ : C.V, OnePoint ℂ}
+private theorem not_mul_eq_of_specialPoint
+    (h : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
+    {p : Σ _ : C.V, OnePoint ℂ}
     (hp : p ∈ C.offNecks x t r) {σ : C.Flag × Bool ⊕ L} (hσ : ∀ e, σ = .inl e → t e.1 = 0)
     (e : (serreGraph C.data).E) (ht : t e.1 ≠ 0) (hs : (serreGraph C.data).src e = p.1)
     (htg : (serreGraph C.data).tgt e = (C.marking.specialPoint σ).1) {z z' : ℂ} (hz : p.2 = z)
@@ -383,13 +396,15 @@ private theorem not_mul_eq_of_specialPoint (h : C.NeckDiscs x t r) {p : Σ _ : C
   rw [div_mul_cancel₀ _ (h.pos e.1).ne', ← norm_mul, hzz] at this
   exact lt_irrefl _ this
 
-variable (h : ∃ r, C.NeckDiscs x t r)
+variable (h : ∃ r, C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
   (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
 
 /-- A point off the necks whose image in the normalization of the smoothed tree is the flag point
 of a branch `g` of the smoothed tree is the flag point of the corresponding branch of `C`, at its
 position. -/
-private theorem eq_flagPoint_of_mk_eq (hr : C.NeckDiscs x t r) {p : Σ _ : C.V, OnePoint ℂ}
+private theorem eq_flagPoint_of_mk_eq
+    (hr : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
+    {p : Σ _ : C.V, OnePoint ℂ}
     (hp : p ∈ C.offNecks x t r) (g : (C.smoothing x t h hx).Flag × Bool)
     (hg : (⟨(C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ p.1),
       C.smoothingMoebius x t p.1 • p.2⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ) =
@@ -420,7 +435,8 @@ end Plumbing
 
 section Incl
 
-variable (x : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) (h : ∃ r, C.NeckDiscs x t r)
+variable (x : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ)
+  (h : ∃ r, C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
   (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
 
 /-- **The map of the normalization into the smoothed tree.** It sends a point `⟨u, z⟩` to the
@@ -485,7 +501,9 @@ transformation `TreeCurve.smoothingMoebius` followed by the quotient map
 (`TreeCurve.smoothingIncl_def`), and these points miss the flag points of the smoothed
 tree, off which the quotient map is an open embedding
 (`TauCeti.NodalGluing.isOpenEmbedding_domRestrict_quotient_mk`). -/
-theorem NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk (hr : C.NeckDiscs x t r) (u : C.V) :
+theorem NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk
+    (hr : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
+    (u : C.V) :
     IsOpenEmbedding ((Sigma.mk u ⁻¹' (C.offNecks x t r \ C.zeroFlagPoints x t)).domRestrict
       fun z ↦ C.smoothingIncl x t h hx ⟨u, z⟩) := by
   set D := Sigma.mk u ⁻¹' (C.offNecks x t r \ C.zeroFlagPoints x t)
@@ -517,7 +535,9 @@ theorem NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk (hr : C.NeckDiscs
 tree, restricted to the points off the necks that are not flag points of a node with `t f = 0`,
 is an open map into the glued curve of `C.smoothing x t h hx`: its restriction to each component
 is an open embedding (`TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk`). -/
-theorem NeckDiscs.isOpenMap_domRestrict_smoothingIncl (hr : C.NeckDiscs x t r) :
+theorem NeckDiscs.isOpenMap_domRestrict_smoothingIncl
+    (hr : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
+    :
     IsOpenMap
       ((C.offNecks x t r \ C.zeroFlagPoints x t).domRestrict (C.smoothingIncl x t h hx)) :=
   Set.isOpenMap_domRestrict_sigma.2 fun u ↦
@@ -530,7 +550,7 @@ end Incl
 section Relation
 
 variable {C} {x : C.Flag × Bool ⊕ L → ℂ} {t : C.Flag → ℂ} {r : C.Flag → ℝ}
-  {h : ∃ r, C.NeckDiscs x t r}
+  {h : ∃ r, C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r}
   {hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q}
 
 /-- **The plumbing relation.** Let the radii `r` fit the positions `x` and the gluing parameters
@@ -541,7 +561,8 @@ tree exactly when
 * they lie on the two ends of a branch `e` over a node with `t e.1 ≠ 0`, at finite points `z` and
   `z'` with `(z - a) * (z' - b) = t e.1`, where `a` and `b` are the positions of the flag points
   of `e` and of its reverse. -/
-theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs x t r)
+theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff
+    (hr : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
     {p q : Σ _ : C.V, OnePoint ℂ} (hp : p ∈ C.offNecks x t r) (hq : q ∈ C.offNecks x t r) :
     C.smoothingIncl x t h hx p = C.smoothingIncl x t h hx q ↔
       p = q ∨

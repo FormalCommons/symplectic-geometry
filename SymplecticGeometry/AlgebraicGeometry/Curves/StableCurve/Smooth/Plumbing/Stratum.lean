@@ -31,7 +31,9 @@ Moving every special point within its component to new positions that stay pairw
 each component gives a tree of spheres `TreeCurve.moveSpecialPoints C x hx` with the same
 components, nodes, and incidences of marks and nodes. It is stable exactly when `C` is
 (`TreeCurve.isStable_moveSpecialPoints_iff`), since each component carries as many special points
-as before.
+as before. Its dual tree is that of `C`: sources of branches, distances, betweenness and
+crossings are unchanged (`TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff` and its
+neighbours).
 
 For each component `v`, `TreeCurve.stratumChart C v` is a Möbius transformation that sends no
 special point of `v` to `∞`, and `TreeCurve.stratumCoord C p` is the position of the special
@@ -206,6 +208,33 @@ private def serreGraphMoveSpecialPointsIso :
   -- The source of a branch is the component of its flag point, read through `serreGraph_src`.
   map_src e := (congrArg Sigma.fst (flagPoint_data_moveSpecialPoints hx e) :)
   map_rev _ := rfl
+
+/-- The source of a branch is the same after moving the special points. -/
+@[simp]
+theorem src_serreGraph_moveSpecialPoints (e : C.Flag × Bool) :
+    (serreGraph (C.moveSpecialPoints x hx).data).src e = (serreGraph C.data).src e :=
+  (serreGraphMoveSpecialPointsIso hx).map_src e
+
+/-- Distances in the dual tree are the same after moving the special points. -/
+@[simp]
+theorem dist_serreGraph_moveSpecialPoints (u w : C.V) :
+    (serreGraph (C.moveSpecialPoints x hx).data).dist u w = (serreGraph C.data).dist u w :=
+  (serreGraphMoveSpecialPointsIso hx).dist_equivV u w
+
+/-- Betweenness in the dual tree is the same after moving the special points. -/
+@[simp]
+theorem isBetween_serreGraph_moveSpecialPoints_iff {u v w : C.V} :
+    (serreGraph (C.moveSpecialPoints x hx).data).IsBetween u v w ↔
+      (serreGraph C.data).IsBetween u v w :=
+  (serreGraphMoveSpecialPointsIso hx).isBetween_equivV_iff
+
+/-- A branch is crossed on the way between two components after moving the special points
+exactly when it was before. -/
+@[simp]
+theorem crosses_serreGraph_moveSpecialPoints_iff {u w : C.V} {e : C.Flag × Bool} :
+    (serreGraph (C.moveSpecialPoints x hx).data).Crosses u w e ↔
+      (serreGraph C.data).Crosses u w e :=
+  (serreGraphMoveSpecialPointsIso hx).crosses_equivV_iff
 
 /-- **The projections of the marks after moving the special points.** If the projection of the
 mark of `i` onto `v` is the special point `q` of `v`, then after moving the special points it is
