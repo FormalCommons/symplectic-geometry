@@ -605,7 +605,7 @@ theorem chainsToSimplicial_f_chainsLof_tmul (hτ : τ.IsOrdered) {n : ℕ}
 
 section Naturality
 
-variable {X' : Type v} [TopologicalSpace X']
+variable {X' : Type*} [TopologicalSpace X']
 
 /-- The map on the triangulated cell of the image of a generator under a continuous map
 `f : X → X'` is the map of the generator followed by `f`. -/
@@ -628,6 +628,8 @@ theorem intChainsMap_comp_intChainsToSimplicial (f : C(X, X')) (n : ℕ) :
   -- the type of `z` depends on it, so only `dsimp` can use `postcomp_idx`.
   dsimp only [CellMapFamily.postcomp_idx]
 
+-- `MFSet.chainsMap` takes `X'` in the universe of `X`.
+variable {X' : Type v} [TopologicalSpace X'] in
 /-- **`chainsToSimplicial` is natural in the space**: for a continuous map `f : X → X'`, the map
 of chains of `Y` induced by `f` followed by `chainsToSimplicial` on `X'` is `chainsToSimplicial`
 on `X` followed by the map of chains of the standard simplicial MF-set induced by `f`. -/
