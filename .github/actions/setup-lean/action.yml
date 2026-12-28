@@ -89,7 +89,7 @@ runs:
           then
             timeout -v 300 sh "$RUNNER_TEMP/elan-init.sh" -y --no-modify-path --default-toolchain none || return 1
           else
-            echo "the installer script could not be fetched; taking elan's archive from github.com"
+            echo "::notice::the installer script could not be fetched; taking elan's archive from github.com"
             dir=$(mktemp -d "$RUNNER_TEMP/elan.XXXXXX") || return 1
             curl -q -sSfL --connect-timeout 10 --max-time 120 \
               -o "$dir/elan-init.tar.gz" \
@@ -100,7 +100,7 @@ runs:
           fi
           [ -x "$HOME/.elan/bin/elan" ]
         }
-        wait=10
+        delay=10
         for try in 1 2 3 4 5; do
           if install_elan; then
             break
@@ -109,9 +109,9 @@ runs:
             echo "::error::elan could not be installed in five tries"
             exit 1
           fi
-          echo "installing elan failed (try $try of 5); the next try starts in $wait s"
-          sleep "$wait"
-          wait=$((wait * 2))
+          echo "installing elan failed (try $try of 5); the next try starts in $delay s"
+          sleep "$delay"
+          delay=$((delay * 2))
         done
         echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
     # The latest save for this lean-toolchain and lake-manifest.json; see the
