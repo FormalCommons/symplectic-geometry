@@ -9,14 +9,19 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.B
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.CellAssoc
 
 /-!
-# The mixed associator of circle MF-sets on bases
+# The mixed associator `(Y × Y') × M ≅ Y × (Y' × M)` of circle MF-sets
 
-For circle MF-sets `Y`, `Y'` and an MF-set `M`, the circle MF-sets `(Y.prod Y').prodMFSet M` and
-`Y.prod (Y'.prodMFSet M)` (`SymplecticGeometry.CircleMFSet.prod`,
-`SymplecticGeometry.CircleMFSet.prodMFSet`) have the MF-sets of bases `(Y.prodBase Y').prod M`
-and `Y.prodBase (Y'.prodMFSet M)`. This file builds the isomorphism
-`SymplecticGeometry.CircleMFSet.prodBaseProdAssoc` between them, on which the mixed associator
-of circle MF-sets is built. It reassociates the indices, `((i, i'), m) ↦ (i, (i', m))`, and at
+For circle MF-sets `Y`, `Y'` and an MF-set `M`,
+`SymplecticGeometry.CircleMFSet.prodMFSetProdAssoc Y Y' M` is the isomorphism
+`(Y.prod Y').prodMFSet M ≅ Y.prod (Y'.prodMFSet M)` of circle MF-sets
+(`SymplecticGeometry.CircleMFSet.prod`, `SymplecticGeometry.CircleMFSet.prodMFSet`). Its map of
+spaces is the identity of `Y.space × Y'.space`, its shift is `0`, and at each index it is the
+mixed associator `SymplecticGeometry.CircleCell.prodCellAssoc` of circle cells
+(`SymplecticGeometry.CircleMFSet.prodMFSetProdAssoc_hom_cellHom`).
+
+Its morphism of MF-sets of bases is the isomorphism
+`SymplecticGeometry.CircleMFSet.prodBaseProdAssoc` from `(Y.prodBase Y').prod M` to
+`Y.prodBase (Y'.prodMFSet M)`. It reassociates the indices, `((i, i'), m) ↦ (i, (i', m))`, and at
 each index it is the isomorphism of bases `SymplecticGeometry.CircleCell.prodCellAssocBaseIso`,
 `((n, n', u), q) ↦ ((n, (n', q)), u)`, of the mixed associator of circle cells.
 
@@ -33,23 +38,33 @@ follow those of `SymplecticGeometry.CircleMFSet.prodBaseAssoc` in `CircleMFSet/P
 here no circle coordinate is exchanged, so only one shear occurs on each side.
 
 The isomorphism is natural in `Y`, `Y'` and `M`
+(`SymplecticGeometry.CircleMFSet.prodMFSetMap_prodMap_comp_prodMFSetProdAssoc_hom`): on spaces
+both ways are `f × f'`, and on the MF-sets of bases this is the naturality of
+`SymplecticGeometry.CircleMFSet.prodBaseProdAssoc`
 (`SymplecticGeometry.CircleMFSet.prodMap_prodBaseMap_comp_prodBaseProdAssoc_hom`).
 
-At each index this is the associator that mixes the product of two $S^1$-MF-sets with the product
-of an $S^1$-MF-set and an MF-set in Pardon [Pardon2016, §8.7], on bases, for the trivial circle
-cells of `CircleMFSet/Basic.lean`.
+This is one of the associators that mix the product of two $S^1$-MF-sets with the product of an
+$S^1$-MF-set and an MF-set, for the products of Pardon [Pardon2016, §8.7], for the trivial circle
+cells of `CircleMFSet/Basic.lean`. The isomorphism of circle MF-sets is built as
+`SymplecticGeometry.CircleMFSet.prodAssoc` is in `CircleMFSet/Prod/Assoc.lean`.
 
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.prodBaseProdAssoc`: the isomorphism of MF-sets
   `(Y.prodBase Y').prod M ≅ Y.prodBase (Y'.prodMFSet M)`.
+* `SymplecticGeometry.CircleMFSet.prodMFSetProdAssoc`: the isomorphism of circle MF-sets
+  `(Y.prod Y').prodMFSet M ≅ Y.prod (Y'.prodMFSet M)`.
 
 ## Main results
 
 * `SymplecticGeometry.CircleMFSet.prodBaseProdAssoc_hom_iso_apply`,
-  `SymplecticGeometry.CircleMFSet.prodBaseProdAssoc_inv_iso_apply`: the isomorphism and its
-  inverse on points of cells.
+  `SymplecticGeometry.CircleMFSet.prodBaseProdAssoc_inv_iso_apply`: the isomorphism of bases and
+  its inverse on points of cells.
 * `SymplecticGeometry.CircleMFSet.prodMap_prodBaseMap_comp_prodBaseProdAssoc_hom`: its
+  naturality.
+* `SymplecticGeometry.CircleMFSet.prodMFSetProdAssoc_hom_cellHom`: at each index, the mixed
+  associator of circle MF-sets is `SymplecticGeometry.CircleCell.prodCellAssoc`.
+* `SymplecticGeometry.CircleMFSet.prodMFSetMap_prodMap_comp_prodMFSetProdAssoc_hom`: its
   naturality.
 
 ## References
@@ -71,6 +86,10 @@ open OrderedTriangulation
 namespace CircleMFSet
 
 universe v v'
+
+/-! ### The isomorphism of MF-sets of bases -/
+
+section Base
 
 variable (Y : CircleMFSet.{v}) (Y' : CircleMFSet.{v'}) (M : MFSet.{0})
 
@@ -288,6 +307,114 @@ theorem prodMap_prodBaseMap_comp_prodBaseProdAssoc_hom (f : Y ⟶ Z) (f' : Y' �
       ((congrArg (fun y => y.1.1.2) h).trans (congrArg (fun y => y.1.2) h'))
       (congrArg Prod.snd h)
   · exact (congrArg (fun y => y.1.2) h).trans (congrArg Prod.snd h')
+
+end Base
+
+/-! ### The isomorphism of circle MF-sets -/
+
+section Iso
+
+variable (Y : CircleMFSet.{v}) (Y' : CircleMFSet.{v'}) (M : MFSet.{0})
+
+/-- The **mixed associator** `(Y.prod Y').prodMFSet M ≅ Y.prod (Y'.prodMFSet M)` of circle
+MF-sets: both morphisms are the identity of `Y.space × Y'.space` and have shift `0`; their
+morphisms of MF-sets of bases are `(prodBaseProdAssoc Y Y' M).hom` and its inverse. -/
+-- Exposed so that, at an index, its morphism of bases unfolds to that of
+-- `CircleCell.prodCellAssoc`, as `prodMFSetProdAssoc_hom_cellHom` states.
+@[expose]
+def prodMFSetProdAssoc : (Y.prod Y').prodMFSet M ≅ Y.prod (Y'.prodMFSet M) where
+  hom :=
+    { spaceMap := ContinuousMap.id _
+      spaceMap_smul _ _ := rfl
+      base := (prodBaseProdAssoc Y Y' M).hom
+      shift _ _ := 0
+      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
+      -- At `p`, this is the compatibility of the mixed associator of circle cells with the maps
+      -- to the spaces.
+      smul_map p n := by
+        have h := (CircleCell.prodCellAssoc (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+          (M.cell p.2)).smul_map_baseIso n
+        rw [CircleCell.prodCellAssoc_shift_apply, CircleCell.prodCellAssoc_baseIso] at h
+        exact h }
+  inv :=
+    { spaceMap := ContinuousMap.id _
+      spaceMap_smul _ _ := rfl
+      base := (prodBaseProdAssoc Y Y' M).inv
+      shift _ _ := 0
+      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
+      smul_map q n := by
+        -- At `q`, this is the compatibility of the inverse of the mixed associator.
+        have h := (inv (CircleCell.prodCellAssoc (Y.circleCell q.1) (Y'.circleCell q.2.1)
+          (M.cell q.2.2))).smul_map_baseIso n
+        rw [CircleCell.inv_shift_apply, CircleCell.prodCellAssoc_shift_apply, neg_zero,
+          CircleCell.inv_baseIso, CircleCell.prodCellAssoc_baseIso] at h
+        rw [prodBaseProdAssoc_inv_iso]
+        exact h }
+  hom_inv_id := hom_ext (rfl) (prodBaseProdAssoc Y Y' M).hom_inv_id
+  inv_hom_id := hom_ext (rfl) (prodBaseProdAssoc Y Y' M).inv_hom_id
+
+@[simp]
+theorem prodMFSetProdAssoc_hom_spaceMap :
+    Hom.spaceMap (prodMFSetProdAssoc Y Y' M).hom = ContinuousMap.id _ :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetProdAssoc_hom_base :
+    Hom.base (prodMFSetProdAssoc Y Y' M).hom = (prodBaseProdAssoc Y Y' M).hom :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetProdAssoc_hom_shift_apply (p : (Y.base.ι × Y'.base.ι) × M.ι)
+    (n : ((Y.prodBase Y').prod M).cell p) :
+    Hom.shift (prodMFSetProdAssoc Y Y' M).hom p n = 0 :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetProdAssoc_inv_spaceMap :
+    Hom.spaceMap (prodMFSetProdAssoc Y Y' M).inv = ContinuousMap.id _ :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetProdAssoc_inv_base :
+    Hom.base (prodMFSetProdAssoc Y Y' M).inv = (prodBaseProdAssoc Y Y' M).inv :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetProdAssoc_inv_shift_apply (q : Y.base.ι × (Y'.base.ι × M.ι))
+    (n : (Y.prodBase (Y'.prodMFSet M)).cell q) :
+    Hom.shift (prodMFSetProdAssoc Y Y' M).inv q n = 0 :=
+  (rfl)
+
+/-- At the index `p`, the mixed associator of circle MF-sets is the mixed associator
+`CircleCell.prodCellAssoc` of the circle cells of `p.1.1` and `p.1.2` and the cell of `p.2`. -/
+theorem prodMFSetProdAssoc_hom_cellHom (p : (Y.base.ι × Y'.base.ι) × M.ι) :
+    Hom.cellHom (prodMFSetProdAssoc Y Y' M).hom p =
+      CircleCell.prodCellAssoc (Y.circleCell p.1.1) (Y'.circleCell p.1.2) (M.cell p.2) :=
+  CircleCell.hom_ext
+    (by
+      rw [Hom.cellHom_baseIso, CircleCell.prodCellAssoc_baseIso]
+      exact prodBaseProdAssoc_hom_iso Y Y' M p)
+    (funext fun n => by
+      rw [Hom.cellHom_shift, CircleCell.prodCellAssoc_shift_apply,
+        prodMFSetProdAssoc_hom_shift_apply])
+
+variable {Y Y' M} {Z : CircleMFSet.{v}} {Z' : CircleMFSet.{v'}} {M' : MFSet.{0}}
+
+/-- **Naturality of the mixed associator** of circle MF-sets: for `f : Y ⟶ Z`, `f' : Y' ⟶ Z'`
+and `g : M ⟶ M'`, `((f × f') × g) ≫ α = α ≫ (f × (f' × g))`. -/
+@[reassoc]
+theorem prodMFSetMap_prodMap_comp_prodMFSetProdAssoc_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z')
+    (g : M ⟶ M') :
+    prodMFSetMap (prodMap f f') g ≫ (prodMFSetProdAssoc Z Z' M').hom =
+      (prodMFSetProdAssoc Y Y' M).hom ≫ prodMap f (prodMFSetMap f' g) :=
+  hom_ext
+    -- On spaces, both ways send `(y, y')` to `(f y, f' y')` by definition.
+    (rfl)
+    (by
+      simp only [comp_base, prodMap_base, prodMFSetMap_base, prodMFSetProdAssoc_hom_base]
+      exact prodMap_prodBaseMap_comp_prodBaseProdAssoc_hom f f' g)
+
+end Iso
 
 end CircleMFSet
 
