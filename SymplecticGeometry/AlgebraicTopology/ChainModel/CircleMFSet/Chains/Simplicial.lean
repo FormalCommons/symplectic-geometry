@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToSingular.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.PL
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
@@ -208,7 +207,7 @@ theorem bijective_pushforward_simplicialOrbitFamilyHom (n : ℕ) :
     obtain ⟨σ, h'⟩ : ∃ σ : (TopCat.toSSet.obj (TopCat.of (orbitRel.Quotient Circle (X × E)))) _⦋n⦌,
         g'.pushforward (simplicialOrbitFamilyHom hE X) = MFSet.simplicialGenerator σ :=
       ⟨MFSet.simplicialGeneratorEquiv _ n (g'.pushforward _), by
-        rw [← MFSet.simplicialGeneratorEquiv_symm_apply, Equiv.symm_apply_apply]⟩
+        rw [MFSet.simplicialGenerator_simplicialGeneratorEquiv]⟩
     obtain ⟨x, hx, rfl⟩ := exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq hE X (h.trans h')
     obtain ⟨x', hx', rfl⟩ := exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq hE X h'
     rw [EquivariantCellMap.orbitMap_injective (hx.trans hx'.symm)]
@@ -363,21 +362,13 @@ theorem orbitMap_pushforward_simplicialToSimplicialPL (i : (simplicial hE).base.
         (σ.pushforward (simplicialToSimplicialPL hE)) =
       EquivariantCellMap.orbitMap (Y := simplicial hE) σ :=
   ContinuousMap.ext fun n => by
-    set q := inv (CircleCell.Hom.totalIso (Hom.cellHom (simplicialToSimplicialPL hE) i))
-      ((n, (0 : AddCircle (1 : ℝ))) : ((simplicialPL hE).circleCell _).total) with hq
-    -- The point `q` of the total cell of `i` lies over `n`, since the isomorphism of cells is the
-    -- identity.
-    have hq1 : q.1 = n := by
-      have h := congrArg Prod.fst (IsIso.inv_hom_id_apply
-        (CircleCell.Hom.totalIso (Hom.cellHom (simplicialToSimplicialPL hE) i))
-        ((n, (0 : AddCircle (1 : ℝ))) : ((simplicialPL hE).circleCell _).total))
-      rw [← hq, Hom.totalIso_cellHom_apply] at h
-      exact (CategoryTheory.id_apply q.1).symm.trans h
-    rw [EquivariantCellMap.orbitMap_apply, EquivariantCellMap.pushforward_map_apply, ← hq]
-    -- The map of spaces of `simplicialToSimplicialPL hE` is the identity of `E`
+    rw [EquivariantCellMap.orbitMap_pushforward_apply]
+    -- The isomorphism of base cells of `simplicialToSimplicialPL hE` is the identity
+    -- (`inv_simplicialToSimplicialPLBase_iso_apply`) and its map of spaces is the identity of `E`
     -- (`simplicialToSimplicialPL_spaceMap`), so `Prod.map id _` is the identity on points; `rw`
-    -- cannot use that lemma, since the cell of the orbit map depends on the morphism.
-    exact (EquivariantCellMap.mk_map_eq_orbitMap σ q).trans (congrArg σ.orbitMap hq1)
+    -- cannot use these lemmas, since the cell of the orbit map depends on the morphism.
+    exact (EquivariantCellMap.mk_map_eq_orbitMap σ _).trans
+      (congrArg σ.orbitMap (inv_simplicialToSimplicialPLBase_iso_apply hE i n))
 
 variable (R : Type) [CommRing R]
 
@@ -424,11 +415,10 @@ theorem chainsPushforward_comp_simplicialPLToSingular :
   refine ContinuousMap.ext fun n => ?_
   rw [MFSet.cellMapFamilyHomOver_app_apply, orbitFamilyHom_app, orbitFamilyHom_app,
     equivariantFamilyHomOver_app, orbitMap_pushforward_simplicialToSimplicialPL]
-  -- The isomorphism of cells of `Hom.base (simplicialToSimplicialPL hE)` is the identity
-  -- (`simplicialToSimplicialPL_base`, `simplicialToSimplicialPLBase_iso`); `rw` cannot use
-  -- those equations, since the type of `n` depends on the morphism.
-  exact congrArg _ ((ConcreteCategory.congr_hom
-    (IsIso.inv_id (X := PLCell.simplex.{0} i.1.down)) n).trans (ConcreteCategory.id_apply n))
+  -- The inverse isomorphism of cells of `Hom.base (simplicialToSimplicialPL hE)` fixes every
+  -- point (`inv_simplicialToSimplicialPLBase_iso_apply`); `rw` cannot use it, since the type of
+  -- `n` depends on the morphism.
+  exact congrArg _ (inv_simplicialToSimplicialPLBase_iso_apply hE i n)
 
 variable {X} {X' : Type} [TopologicalSpace X'] [MulAction Circle X']
 

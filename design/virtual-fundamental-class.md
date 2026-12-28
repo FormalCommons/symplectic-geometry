@@ -808,9 +808,11 @@ maps of the virtual orientation sheaf on the charts*).
    step 2. With it, `virtualOrientationSheafBoundaryMap_π`: followed by
    $i_*$ of the projection at `I` of $\mathfrak o_{\partial X}$, it is the
    projection at `I` followed by $\delta'_I$; and
-   `virtualOrientationSheaf_shortExact`, checked over each $V_I$ through
-   `virtualOrientationSheafFootprintIso`, where it is
-   `chartOrientationSheaf_shortExact`.
+   `virtualOrientationSheaf_shortExact`, checked on stalks as
+   `chartOrientationSheaf_shortExact` is: at a point of $\partial X$ in
+   $V_I$ the boundary map is an isomorphism on stalks by
+   `virtualOrientationSheafBoundaryMap_π`, since the projections at `I`
+   and $\delta'_I$ are.
 
 ### `Topology/ImplicitAtlas/PartialComplex/Purity.lean`
 
