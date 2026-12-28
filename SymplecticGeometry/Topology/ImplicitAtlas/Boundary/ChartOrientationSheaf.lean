@@ -583,10 +583,11 @@ theorem regZeroSetOrientationSheafBoundaryMap_hom_app_comp_pushforwardObjObjIso_
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)
             W).hom) := by
   rw [regZeroSetOrientationSheafBoundaryMap_def]
-  have h := Sheaf.sheafPushforwardContinuousCompSheafComposeIso_hom_comp_pushforwardObjObjIso_hom
+  have h := Sheaf.pushforwardSheafComposeIso_hom_hom_app_comp_pushforwardObjObjIso_hom
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
       (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))
       (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I) W
+  rw [Sheaf.pushforwardSheafComposeIso_hom] at h
   refine (Category.assoc _ _ _).trans ((congrArg (CategoryStruct.comp _) h).trans ?_)
   rw [sheafCompose_map_hom, Functor.whiskerRight_app]
   -- the two middle objects agree only after unfolding the pushforward
