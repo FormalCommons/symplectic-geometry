@@ -35,7 +35,7 @@ between the classes along the connecting paths of the end loops
 (`SymplecticGeometry.CylinderClass.ofEquiconnecting`), is minus the sum of the spherical classes
 of all the spheres of the trees, in the second homology of `M`.
 
-The same holds for the piece of the cylinder between two heights `a_k < b_k` with
+The same holds for the piece of the cylinder between two heights `a_k ≤ b_k` with
 `a_k - c_k → -∞` and `b_k - c_k → +∞`, the cylinder clamped to those heights, when the end
 hypotheses are asked only on the piece: for `a_k - c_k ≤ s ≤ -R` and for `R ≤ s ≤ b_k - c_k`. Its
 class (`SymplecticGeometry.CylinderClass.ofAsymptotic`) then takes the place of the class of
@@ -272,8 +272,8 @@ theorem exists_pos_forall_eventually_coe_ofAsymptotic_vsub_eq_neg_sum_sphericalC
       dist (e (U (χ k) (q.re, q.im))) (e (p z)) < ε' := fun _ _ h₁ h₂ ↦
     dist_lt_of_half_le_norm_sub_of_norm_sub_le (f := fun q ↦ e (U (χ k) (q.re, q.im)))
       (p := fun z ↦ e (p z)) hDs hdisj hclose hvp' h₁ h₂
-  -- The sphere maps that agree with `u` on the discs, where `u` is the shifted cylinder of
-  -- `x_{χ k}`.
+  -- The sphere maps that agree with `U (χ k)` on the discs, where `U (χ k)` agrees there with
+  -- the shifted cylinder of `x_{χ k}`.
   have hcu : ∀ z : Z, ContinuousOn (fun q : ℂ ↦ U (χ k) (q.re, q.im)) (closedBall (zc z) ρ) :=
     fun _ ↦ ((hU (χ k)).comp (Complex.continuous_re.prodMk Complex.continuous_im)).continuousOn
   have hux : ∀ z : Z, EqOn (fun q : ℂ ↦ U (χ k) (q.re, q.im))
@@ -469,14 +469,14 @@ theorem exists_pos_forall_eventually_coe_ofAsymptotic_clamp_vsub_eq_neg_sum_sphe
                   (f := fun q : ℝ × ℝ ↦ (max (min (c (χ k) + q.1) (b (χ k))) (a (χ k)), q.2))
                   (by fun_prop))
                 (fun s ↦ ((x (χ k)).cylinderMap_one _ _).symm)
-                (tendsto_toLoop_cylinderLoopAt _ _
-                    (g := fun s ↦ max (min (c (χ k) + s) (b (χ k))) (a (χ k)))
-                  ((eventually_le_atBot (a (χ k) - c (χ k))).mono fun s hs ↦ by
-                    rw [min_eq_left (by linarith [hab (χ k)]), max_eq_right (by linarith)]))
-                (tendsto_toLoop_cylinderLoopAt _ _
-                    (g := fun s ↦ max (min (c (χ k) + s) (b (χ k))) (a (χ k)))
-                  ((eventually_ge_atTop (b (χ k) - c (χ k))).mono fun s hs ↦ by
-                    rw [min_eq_right (by linarith), max_eq_left (hab (χ k))])) -ᵥ
+                (fun t ↦ (tendsto_toLoop_cylinderLoopAt_clamp_atBot
+                  ((x (χ k)).continuous_cylinderMap (i (χ k)))
+                  (fun s ↦ ((x (χ k)).cylinderMap_one _ s).symm) (a (χ k)) (b (χ k)) t).comp
+                    ((tendsto_atBot_add_const_left _ (c (χ k)) tendsto_id).prodMap tendsto_id))
+                (fun t ↦ (tendsto_toLoop_cylinderLoopAt_clamp_atTop
+                  ((x (χ k)).continuous_cylinderMap (i (χ k)))
+                  (fun s ↦ ((x (χ k)).cylinderMap_one _ s).symm) (hab (χ k)) t).comp
+                    ((tendsto_atTop_add_const_left _ (c (χ k)) tendsto_id).prodMap tendsto_id)) -ᵥ
               (CylinderClass.ofEquiconnecting h _ _ h₀).trans
                 ((CylinderClass.ofAsymptotic hv
                     (fun s ↦ by simpa using (hvper s 0).symm) hv₀ hv₁).trans
@@ -499,12 +499,10 @@ theorem exists_pos_forall_eventually_coe_ofAsymptotic_clamp_vsub_eq_neg_sum_sphe
     (fun k ↦ ((x k).continuous_cylinderMap _).comp
       (f := fun q : ℝ × ℝ ↦ (max (min (c k + q.1) (b k)) (a k), q.2)) (by fun_prop))
     (fun k _ _ ↦ (x k).cylinderMap_add_one _ _ _)
-    (fun k ↦ tendsto_toLoop_cylinderLoopAt _ _ (g := fun s ↦ max (min (c k + s) (b k)) (a k))
-      ((eventually_le_atBot (a k - c k)).mono fun s hs ↦ by
-        rw [min_eq_left (by linarith [hab k]), max_eq_right (by linarith)]))
-    (fun k ↦ tendsto_toLoop_cylinderLoopAt _ _ (g := fun s ↦ max (min (c k + s) (b k)) (a k))
-      ((eventually_ge_atTop (b k - c k)).mono fun s hs ↦ by
-        rw [min_eq_right (by linarith), max_eq_left (hab k)]))
+    (fun k t ↦ (tendsto_toLoop_cylinderLoopAt_clamp_atBot _ _ (a k) (b k) t).comp
+      ((tendsto_atBot_add_const_left _ (c k) tendsto_id).prodMap tendsto_id))
+    (fun k t ↦ (tendsto_toLoop_cylinderLoopAt_clamp_atTop _ _ (hab k) t).comp
+      ((tendsto_atTop_add_const_left _ (c k) tendsto_id).prodMap tendsto_id))
     (fun K ↦ ?_) (fun ε hε ↦ ?_) (fun ε hε ↦ ?_) h
   -- On the band `|s| ≤ K` the piece is the whole cylinder, once `a k - c k ≤ -K ≤ K ≤ b k - c k`.
   · filter_upwards [ha.eventually (eventually_le_atBot (-K)),
