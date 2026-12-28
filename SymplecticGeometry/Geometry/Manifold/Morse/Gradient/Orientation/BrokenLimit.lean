@@ -31,12 +31,12 @@ happens at the limit, for any `ι`, and needs no analysis.
 * `G` is onto, since `A` and `B` are (`surjective_negGradientTrajectoryComparison`), and its kernel
   has dimension `m₁ + m₂ + 1`.
 * If `ι` carries the coorientation of `W^s(r)` induced by `or` to the orientation of `W^u(r)`
-  induced by `or`, then a basis of `ker G` made of a gluing direction `g`, with `A g = (0, w₀)`
-  and `B (ι w₀) = (1, 0)`, then of a positive basis of the tangent space of the level slice of
-  `W^u(p) ∩ W^s(r)` at `y₀`, then of lifts along `A` of a positive basis of the tangent space of
-  the level slice of `W^u(r) ∩ W^s(q)` at `z₀`, placed in the second factor, has orientation
-  `(-1) ^ (m₁ + 1)` times the orientation of `ker G` induced, subspace first, from the
-  orientation of `W^u(p)` and the product of the standard orientation of `ℝ` with the
+  induced by `or`, then a basis `b` of `ker G` made of a gluing direction `b 0`, with
+  `A (b 0) = (0, w₀)` and `B (ι w₀) = (1, 0)`, then of a positive basis of the tangent space of
+  the level slice of `W^u(p) ∩ W^s(r)` at `y₀`, then of lifts along `A` of a positive basis of
+  the tangent space of the level slice of `W^u(r) ∩ W^s(q)` at `z₀`, placed in the second factor,
+  has orientation `(-1) ^ (m₁ + 1)` times the orientation of `ker G` induced, subspace first,
+  from the orientation of `W^u(p)` and the product of the standard orientation of `ℝ` with the
   coorientation of `W^s(q)`. This is the way
   `SymplecticGeometry.IsMorseSmaleGradient.unstableSetInterStableSetLevelOrientation` orients the
   spaces of trajectories.
@@ -64,10 +64,13 @@ sign `(-1) ^ (m₁ + 1)` is the same in both readings.
 ## Implementation notes
 
 The statements and proofs adapt Tau Ceti's
-`TauCeti.IsAdaptedPseudoGradient.surjective_prodMap_comp_trajectoryComparison_of_surjective` and
+`TauCeti.IsAdaptedPseudoGradient.surjective_prodMap_comp_trajectoryComparison_of_surjective`,
+`TauCeti.IsAdaptedPseudoGradient.finrank_ker_prodMap_comp_trajectoryComparison` and
 `TauCeti.IsAdaptedPseudoGradient.basis_orientation_eq_shortExactLeft_ker_of_broken`
 (`TauCeti.Geometry.Manifold.Morse.Boundary.Broken.Orientation`), stated there for comparison maps
-read in Morse charts of an adapted pseudo-gradient. Here the spaces of trajectories are the
+read in Morse charts of an adapted pseudo-gradient. Tau Ceti counts the kernel only where it has
+dimension `1`; `finrank_ker_prodMap_comp_negGradientTrajectoryComparison` generalises the count
+to dimension `m₁ + m₂ + 1`. Here the spaces of trajectories are the
 tangent spaces of level slices rather than kernels of comparison maps, so their orientations are
 first carried to those kernels, along `Orientation.map_shortExact`; and the normal space of
 `W^s(r)` at `y₀` is identified with the tangent space of `W^u(r)` at `z₀` through `ι`.
@@ -208,19 +211,13 @@ private theorem exists_basis_ker_orientation_eq_shortExactLeft {W : Type*} [AddC
   have hpq := ne_of_manifoldMorseIndex_eq_add_one_add hk
   have hex := h.exact_inclusion_negGradientTrajectoryComparison hf hp hq hpq hz
   -- The kernel of `C` is that of the comparison map, the range of the inclusion.
-  have hrange : LinearMap.range (Submodule.inclusion
+  have hexC : Function.Exact (Submodule.inclusion
       (span_mtangentConeAt_unstableSet_inter_stableSet_level_le_unstableSet hf (q := q)
-        (c := c))) = LinearMap.ker C := by
-    rw [← (LinearMap.exact_iff.1 hex).trans rfl]
-    ext v
-    simp [LinearMap.mem_ker, hC, Prod.ext_iff]
-  set e := (LinearEquiv.ofInjective _ (Submodule.inclusion_injective _)).trans
-    (LinearEquiv.ofEq _ _ hrange)
-  have he (v) : (e v : Submodule.span ℝ
-      (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)) =
-      Submodule.inclusion
-        (span_mtangentConeAt_unstableSet_inter_stableSet_level_le_unstableSet hf) v := rfl
-  refine ⟨b.map e, fun i ↦ by rw [Basis.map_apply, he], ?_⟩
+        (c := c))) C := by
+    simpa [Function.Exact, hC] using hex.comp_injective (g' := LinearMap.id.prodMap ι.toLinearMap)
+      (Function.injective_id.prodMap ι.injective) (map_zero _)
+  set e := hexC.linearEquivOfInjective (Submodule.inclusion_injective _)
+  refine ⟨b.map e, fun i ↦ by simp [e], ?_⟩
   -- Carry the sequence of the level slice to that of `ker C`, along `e`, the identity of
   -- `T_z W^u(p)` and `id × ι`.
   have key := Orientation.map_shortExact (Submodule.inclusion_injective _) hex
@@ -230,7 +227,7 @@ private theorem exists_basis_ker_orientation_eq_shortExactLeft {W : Type*} [AddC
     (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hk hz)
     (finrank_prod_quotient_span_mtangentConeAt_stableSet g hf hq hz.1.2)
     (Submodule.injective_subtype _) (LinearMap.exact_subtype_ker_map C) hCs e
-    (LinearEquiv.refl ℝ _) ((LinearEquiv.refl ℝ ℝ).prodCongr ι) (LinearMap.ext fun v ↦ he v)
+    (LinearEquiv.refl ℝ _) ((LinearEquiv.refl ℝ ℝ).prodCongr ι) (LinearMap.ext fun v ↦ by simp [e])
     (LinearMap.ext fun v ↦ hC v) (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk hz)
     ((Basis.singleton (Fin 1) ℝ).orientation.prod (stableCoorientation g hf hq oq hz.1.2)
       (finrank_self ℝ)
@@ -272,8 +269,8 @@ linear isomorphism from the normal space of `W^s(r)` at `y₀` onto the tangent 
 Orient the kernel of `G = (id × (B₂ ∘ ι)) ∘ A` from the orientation of `W^u(p)` and the standard
 orientation of `ℝ` followed by the coorientation of `W^s(q)`, subspace first, as
 `SymplecticGeometry.IsMorseSmaleGradient.unstableSetInterStableSetLevelOrientation` orients the
-spaces of trajectories. Then a basis of `ker G` made of a gluing direction `g`, with
-`A g = (0, w₀)`, then of `b₁`, then of vectors `v` with `A v = (0, ι⁻¹ (b₂ j))`, has orientation
+spaces of trajectories. Then a basis `b` of `ker G` made of a gluing direction `b 0`, with
+`A (b 0) = (0, w₀)`, then of `b₁`, then of vectors `v` with `A v = (0, ι⁻¹ (b₂ j))`, has orientation
 `(-1) ^ (m₁ + 1)` times that of `ker G`.
 
 Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.basis_orientation_eq_shortExactLeft_ker_of_broken`
