@@ -130,7 +130,8 @@ theorem orbitMap_faceAt {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (t : (Y.
     (σ.faceAt t).orbitMap =
       (Y.base.cellMapFamily (orbitRel.Quotient Circle (X × Y.space))).res i t σ.orbitMap :=
   ContinuousMap.ext fun n => by
-    rw [orbitMap_apply, faceAt_map_apply, mk_map_eq_orbitMap, inv_toMFSet_faceIso_apply_fst,
+    rw [orbitMap_apply, faceAt_map_apply, mk_map_eq_orbitMap, toMFSet_faceIso,
+      MFSet.inv_circleShearFaceIso_apply_fst,
       MFSet.cellMapFamily_res_apply]
 
 /-- The orbit map of the composite of `σ` with a continuous equivariant map `f : X → X'` is the
