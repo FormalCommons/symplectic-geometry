@@ -7,17 +7,15 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Moduli
-import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 # The regluing is smooth in the moved marks
 
 The labels are `K ⊕ M`, and `TreeCurve.reglueBase C hC y Z σ τ x` is the regluing of
-`Smooth/Reglue/Basic.lean`. For fixed branch matrices, the vectors of the marks on a component
-are images of their homogeneous coordinates under fixed matrices, so the numerators and
-denominators `TreeCurve.crossRatioNum`, `TreeCurve.crossRatioDen` of their cross ratios are
-smooth in a smooth family of coordinates (`TreeCurve.contDiff_crossRatioNum`,
-`TreeCurve.contDiff_crossRatioDen`); they are polynomials in it.
+`Smooth/Reglue/Basic.lean`. For fixed branch matrices, the numerators and denominators
+`TreeCurve.crossRatioNum`, `TreeCurve.crossRatioDen` of the cross ratios of the marks are smooth
+in a smooth family of coordinates of the marks (`TreeCurve.contDiff_crossRatioNum`,
+`TreeCurve.contDiff_crossRatioDen`, in `Smooth/Plumbing/CrossRatio.lean`).
 
 Near `((0, 0), x₀)`, with the hypotheses of `TreeCurve.eventually_coe_reglueBase`, the cross
 ratios of the regluing are `TreeCurve.reglueCrossRatios`, quotients `projDiv` of these numerators
@@ -55,52 +53,6 @@ open scoped Moduli
 
 namespace TreeCurve
 
-/-! ### Smoothness of the cross ratios in the coordinates of the marks -/
-
-section ContDiff
-
-variable {L : Type*} (C : TreeCurve L) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {n : WithTop ℕ∞} (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
-  {m : E → L → Fin 2 → ℂ}
-
-/-- **The vectors of the marks are smooth in their coordinates.** For fixed branch matrices `M`,
-the vector of a mark on a component is `C^n` in a family `m` of homogeneous coordinates of the
-marks that is `C^n` at every mark. -/
-theorem contDiff_markVector (hm : ∀ i, ContDiff ℝ n fun x ↦ m x i) (v : C.V) (i : L) :
-    ContDiff ℝ n fun x ↦ C.markVector M (m x) v i := by
-  simp only [markVector_def]
-  refine contDiff_pi.2 fun a ↦ ?_
-  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  exact (contDiff_const.mul (contDiff_pi.1 (hm _) 0)).add
-    (contDiff_const.mul (contDiff_pi.1 (hm _) 1))
-
-/-- For fixed branch matrices `M`, the determinant of the vectors of two marks on a component is
-`C^n` in a family `m` of homogeneous coordinates of the marks that is `C^n` at every mark. -/
-theorem contDiff_det_markVector (hm : ∀ i, ContDiff ℝ n fun x ↦ m x i) (v : C.V) (i j : L) :
-    ContDiff ℝ n fun x ↦
-      (Matrix.of ![C.markVector M (m x) v i, C.markVector M (m x) v j]).det := by
-  simp only [Matrix.det_fin_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hi := C.contDiff_markVector M hm v i
-  have hj := C.contDiff_markVector M hm v j
-  exact ((contDiff_pi.1 hi 0).mul (contDiff_pi.1 hj 1)).sub
-    ((contDiff_pi.1 hi 1).mul (contDiff_pi.1 hj 0))
-
-/-- For fixed branch matrices `M`, the numerator of the cross ratio of four marks on a component
-is `C^n` in a family `m` of homogeneous coordinates of the marks that is `C^n` at every mark. -/
-theorem contDiff_crossRatioNum (hm : ∀ i, ContDiff ℝ n fun x ↦ m x i) (w : C.V)
-    (q : Fin 4 ↪ L) : ContDiff ℝ n fun x ↦ C.crossRatioNum M (m x) w q := by
-  simp only [crossRatioNum_def]
-  exact (C.contDiff_det_markVector M hm w _ _).mul (C.contDiff_det_markVector M hm w _ _)
-
-/-- For fixed branch matrices `M`, the denominator of the cross ratio of four marks on a component
-is `C^n` in a family `m` of homogeneous coordinates of the marks that is `C^n` at every mark. -/
-theorem contDiff_crossRatioDen (hm : ∀ i, ContDiff ℝ n fun x ↦ m x i) (w : C.V)
-    (q : Fin 4 ↪ L) : ContDiff ℝ n fun x ↦ C.crossRatioDen M (m x) w q := by
-  simp only [crossRatioDen_def]
-  exact (C.contDiff_det_markVector M hm w _ _).mul (C.contDiff_det_markVector M hm w _ _)
-
-end ContDiff
-
 /-! ### Smoothness of the regluing in the moved marks -/
 
 section Reglue
@@ -109,8 +61,9 @@ variable {K M : Type*} [Fintype M] (C : TreeCurve (K ⊕ M))
 
 /-- The coordinates of a mark for regluing are smooth in the coordinates of the marks `inr j`:
 they are constant for a mark `inl k`, and an evaluation for a mark `inr j`. -/
-theorem contDiff_reglueMarks_apply (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
-    {n : WithTop ℕ∞} (i : K ⊕ M) : ContDiff ℝ n fun x ↦ C.reglueMarks y x i := by
+theorem contDiff_reglueMarks_apply {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ]
+    (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ) {n : WithTop ℕ∞} (i : K ⊕ M) :
+    ContDiff 𝕜 n fun x ↦ C.reglueMarks y x i := by
   rcases i with k | j
   · simp only [reglueMarks_inl]
     exact contDiff_const
