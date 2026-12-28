@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Prod.Basic
 public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Prod
 
 /-!
 # The Leibniz rule for products of equivariant chains
@@ -30,8 +31,13 @@ are those of `SymplecticGeometry.CircleMFSet.prodBase_faceCoeff_left` and
 `SymplecticGeometry.CircleMFSet.prodBase_faceCoeff_right`. As the circle coordinate comes last,
 the sign on the second sum is `(-1) ^ p`, as for MF-sets.
 
-The proof follows that of `SymplecticGeometry.MFSet.intDifferential_intChainsLof_cast_prod` for
-products of generators of the chains of MF-sets.
+The proof is adapted from that of
+`SymplecticGeometry.MFSet.Family.Pairing.intDifferential_intChainsLof_cast_prod`
+(`MFSet/Chains/Family/Prod.lean`), for products of generators under a pairing of families over
+MF-sets, with its steps at the strata of each kind. The transport of product orientations
+`SymplecticGeometry.CircleMFSet.orientationEquiv_eqToHom_prod_orientationProd_tmul` is adapted from
+`SymplecticGeometry.MFSet.orientationEquiv_eqToHom_prod_orientationProd_tmul`
+(`MFSet/Chains/FaceCoeff/Prod.lean`), with a circle factor added.
 
 The product of equivariant chains `SymplecticGeometry.CircleMFSet.intChainsCross w p q n h`, for
 `p + q = n`, is the linear map from the tensor product of the equivariant chains of degrees `p` and
@@ -56,8 +62,6 @@ the map on generators needs no sign. The definition and these proofs follow
   transport of orientations along `eqToHom` of cells of `Y.prod Y'`, on product orientations.
 * `SymplecticGeometry.CircleMFSet.intDifferential_intChainsLof_cast_prod`: the Leibniz rule for
   the differential of a product of generators.
-* `SymplecticGeometry.CircleMFSet.intChains_tensor_hom_ext`: linear maps out of the tensor product
-  of two modules of equivariant chains are determined on generators.
 * `SymplecticGeometry.CircleMFSet.intChainsCross_tmul`: the product of chains on two generators.
 * `SymplecticGeometry.CircleMFSet.intDifferential_comp_intChainsCross`,
   `SymplecticGeometry.CircleMFSet.intDifferential_comp_intChainsCross_zero_left`,
@@ -263,30 +267,7 @@ theorem intDifferential_intChainsLof_cast_prod (w : PLCell.circle.orientation �
           rfl⟩)) z z' using 2
     congr 1
 
-
 /-! ### The product as a linear map -/
-
-/-- Two linear maps out of the tensor product of the equivariant chains of degree `p` of `Y` on
-`X` and of degree `q` of `Y'` on `X'` agree when they agree on the tensor products of elements of
-the summands of generators. -/
-theorem intChains_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module ℤ M] {p q : ℕ}
-    {f f' : (Y.equivariantFamily X).intChains p ⊗[ℤ] (Y'.equivariantFamily X').intChains q →ₗ[ℤ] M}
-    (h : ∀ (g : (Y.equivariantFamily X).Generator p) (z : (Y.base.cell g.idx).orientation ⊤)
-        (g' : (Y'.equivariantFamily X').Generator q) (z' : (Y'.base.cell g'.idx).orientation ⊤),
-      f ((Y.equivariantFamily X).intChainsLof g z ⊗ₜ (Y'.equivariantFamily X').intChainsLof g' z') =
-        f' ((Y.equivariantFamily X).intChainsLof g z ⊗ₜ
-          (Y'.equivariantFamily X').intChainsLof g' z')) :
-    f = f' := by
-  classical
-  refine TensorProduct.ext' fun x y => ?_
-  induction x using DirectSum.induction_on with
-  | zero => simp
-  | add x x' hx hx' => rw [add_tmul, map_add, map_add, hx, hx']
-  | of g z =>
-    induction y using DirectSum.induction_on with
-    | zero => simp
-    | add y y' hy hy' => rw [tmul_add, map_add, map_add, hy, hy']
-    | of g' z' => simpa [intChainsLof_def, DirectSum.lof_eq_of] using h g z g' z'
 
 variable (Y Y' X X') in
 open scoped Classical in
@@ -406,18 +387,6 @@ private theorem intChainsCross_tmul_intDifferential (w : PLCell.circle.orientati
   -- As in `intChainsCross_intDifferential_tmul`: the generators agree by `face_eq_faceAt`.
   exact intChainsCross_tmul w h g (g'.face t.val t.property) z _
 
-/-- A sum over the strata of codimension one of the base cell of an equivariant generator of
-degree zero is zero, as there are none. -/
-private theorem finsum_codimOne_eq_zero {Z : CircleMFSet.{v}} {M : Type*} [AddCommMonoid M]
-    (g : (Z.equivariantFamily X).Generator 0)
-    (f : {s : (Z.base.cell g.idx).Idx //
-      (Z.base.cell g.idx).dim ⊤ = (Z.base.cell g.idx).dim s + 1} → M) :
-    ∑ᶠ s, f s = 0 :=
-  have : IsEmpty {s : (Z.base.cell g.idx).Idx //
-      (Z.base.cell g.idx).dim ⊤ = (Z.base.cell g.idx).dim s + 1} :=
-    ⟨fun s => by have := g.dim_top; have := s.property; omega⟩
-  finsum_of_isEmpty f
-
 /-- The **Leibniz rule** for the product of equivariant chains: on chains of degrees `p + 1` and
 `q + 1`, the differential of the product is the product with the differential of the first
 factor, plus `(-1) ^ (p + 1)` times the product with the differential of the second. -/
@@ -450,7 +419,7 @@ theorem intDifferential_comp_intChainsCross_zero_left (w : PLCell.circle.orienta
   refine intChains_tensor_hom_ext fun g z g' z' => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lTensor_tmul, intChainsCross_tmul,
     intDifferential_intChainsLof_cast_prod w g g' h, intChainsCross_tmul_intDifferential,
-    finsum_codimOne_eq_zero g, zero_add, pow_zero, one_smul]
+    g.finsum_codimOne_eq_zero, zero_add, pow_zero, one_smul]
 
 /-- The Leibniz rule for the product of equivariant chains of degrees `p + 1` and `0`: the
 differential of the product is the product with the differential of the first factor. -/
@@ -464,7 +433,7 @@ theorem intDifferential_comp_intChainsCross_zero_right (w : PLCell.circle.orient
   refine intChains_tensor_hom_ext fun g z g' z' => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.rTensor_tmul, intChainsCross_tmul,
     intDifferential_intChainsLof_cast_prod w g g' h, intChainsCross_intDifferential_tmul,
-    finsum_codimOne_eq_zero g', smul_zero, add_zero]
+    g'.finsum_codimOne_eq_zero, smul_zero, add_zero]
 
 end CircleMFSet
 

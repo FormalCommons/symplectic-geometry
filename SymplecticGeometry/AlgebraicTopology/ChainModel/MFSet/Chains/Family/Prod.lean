@@ -50,6 +50,10 @@ in degree `n + 1` through `SymplecticGeometry.MFSet.Family.Generator.cast`.
   generators.
 * `SymplecticGeometry.MFSet.Family.Pairing.intDifferential_intChainsLof_cast_prod`: the Leibniz
   rule for the differential of a product of generators.
+* `SymplecticGeometry.MFSet.Family.intChains_tensor_hom_ext`: linear maps out of a tensor product
+  of chains are determined on generators.
+* `SymplecticGeometry.MFSet.Family.Generator.finsum_codimOne_eq_zero`: the cell of a generator of
+  degree zero has no stratum of codimension one.
 
 ## References
 
@@ -259,6 +263,38 @@ theorem intDifferential_intChainsLof_cast_prod {p q n : ℕ} (g : F.Generator p)
     (finsum_congr fun t => intChainsLof_faceAt_prod_right P g g' h t _ z w)
 
 end Pairing
+
+/-! ### Linear maps out of a tensor product of chains -/
+
+/-- Two linear maps out of the tensor product of the chains of degree `p` of a family `F` and of
+degree `q` of a family `F'` agree when they agree on the tensor products of elements of the
+summands of generators. -/
+theorem intChains_tensor_hom_ext {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'} {M : Type*}
+    [AddCommMonoid M] [Module ℤ M] {p q : ℕ} {f f' : F.intChains p ⊗[ℤ] F'.intChains q →ₗ[ℤ] M}
+    (h : ∀ (g : F.Generator p) (z : (Y.cell g.idx).orientation ⊤) (g' : F'.Generator q)
+      (w : (Y'.cell g'.idx).orientation ⊤),
+      f (intChainsLof g z ⊗ₜ intChainsLof g' w) = f' (intChainsLof g z ⊗ₜ intChainsLof g' w)) :
+    f = f' := by
+  classical
+  refine TensorProduct.ext' fun x y => ?_
+  induction x using DirectSum.induction_on with
+  | zero => simp
+  | add x x' hx hx' => rw [add_tmul, map_add, map_add, hx, hx']
+  | of g z =>
+    induction y using DirectSum.induction_on with
+    | zero => simp
+    | add y y' hy hy' => rw [tmul_add, map_add, map_add, hy, hy']
+    | of g' w => simpa [intChainsLof_def, DirectSum.lof_eq_of] using h g z g' w
+
+/-- A sum over the strata of codimension one of the cell of a generator of degree zero is zero,
+as there are none. -/
+theorem Generator.finsum_codimOne_eq_zero {F : Family.{u, v} Y} {M : Type*} [AddCommMonoid M]
+    (g : F.Generator 0)
+    (f : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} → M) :
+    ∑ᶠ s, f s = 0 :=
+  have : IsEmpty {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} :=
+    ⟨fun s => by have := g.dim_top; have := s.property; omega⟩
+  finsum_of_isEmpty f
 
 end Family
 

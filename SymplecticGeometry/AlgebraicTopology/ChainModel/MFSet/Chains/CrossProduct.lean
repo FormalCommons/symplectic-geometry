@@ -156,27 +156,6 @@ theorem CellMapFamily.pushforward_prod {Z Z' : MFSet.{u}} {m n : ℕ} (f : Y ⟶
           ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans
             (ConcreteCategory.id_apply x))).symm)
 
-/-- Two linear maps out of the tensor product of the chains of degree `p` of `Y` and of degree `q`
-of `Y'` agree when they agree on the tensor products of elements of the summands of generators. -/
-theorem intChains_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module ℤ M] {p q : ℕ}
-    {f f' : (Y.cellMapFamily X).intChains p ⊗[ℤ] (Y'.cellMapFamily X').intChains q →ₗ[ℤ] M}
-    (h : ∀ (g : (Y.cellMapFamily X).Generator p) (z : (Y.cell g.idx).orientation ⊤)
-        (g' : (Y'.cellMapFamily X').Generator q)
-      (w : (Y'.cell g'.idx).orientation ⊤),
-      f (Family.intChainsLof g z ⊗ₜ Family.intChainsLof g' w) =
-        f' (Family.intChainsLof g z ⊗ₜ Family.intChainsLof g' w)) :
-    f = f' := by
-  classical
-  refine TensorProduct.ext' fun x y => ?_
-  induction x using DirectSum.induction_on with
-  | zero => simp
-  | add x x' hx hx' => rw [add_tmul, map_add, map_add, hx, hx']
-  | of g z =>
-    induction y using DirectSum.induction_on with
-    | zero => simp
-    | add y y' hy hy' => rw [tmul_add, map_add, map_add, hy, hy']
-    | of g' w => simpa [Family.intChainsLof_def, DirectSum.lof_eq_of] using h g z g' w
-
 variable (Y Y' X X') in
 open scoped Classical in
 /-- The **cross product** of chains of degree `p` of `Y` on `X` and of degree `q` of `Y'` on `X'`,
@@ -275,16 +254,6 @@ private theorem intChainsCross_tmul_intDifferential {p q n : ℕ} (h : p + q = n
   -- As in `intChainsCross_intDifferential_tmul`: the generators agree by `face_eq_faceAt`.
   exact intChainsCross_tmul h g (g'.face t.val t.property) z _
 
-/-- A sum over the strata of codimension one of the cell of a generator of degree zero is zero,
-as there are none. -/
-private theorem finsum_codimOne_eq_zero {M : Type*} [AddCommMonoid M]
-    (g : (Y.cellMapFamily X).Generator 0)
-    (f : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} → M) :
-    ∑ᶠ s, f s = 0 :=
-  have : IsEmpty {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} :=
-    ⟨fun s => by have := g.dim_top; have := s.property; omega⟩
-  finsum_of_isEmpty f
-
 /-- The **Leibniz rule** for the cross product of chains: on chains of degrees `p + 1` and `q + 1`,
 the differential of the cross product is the cross product with the differential of the first
 factor, plus `(-1) ^ (p + 1)` times the cross product with the differential of the second. -/
@@ -298,7 +267,7 @@ theorem intDifferential_comp_intChainsCross {p q n : ℕ} (h : p + 1 + (q + 1) =
           intChainsCross Y Y' X X' (p + 1) q n (by omega) ∘ₗ
             ((Y'.cellMapFamily X').intDifferential q).lTensor
                 ((Y.cellMapFamily X).intChains (p + 1)) := by
-  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  refine Family.intChains_tensor_hom_ext fun g z g' w => ?_
   rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, intChainsCross_tmul,
     intDifferential_intChainsLof_cast_prod, intChainsCross_intDifferential_tmul,
@@ -311,10 +280,10 @@ theorem intDifferential_comp_intChainsCross_zero_left {q n : ℕ} (h : 0 + (q + 
         (n + 1) h =
       intChainsCross Y Y' X X' 0 q n (by omega) ∘ₗ
         ((Y'.cellMapFamily X').intDifferential q).lTensor ((Y.cellMapFamily X).intChains 0) := by
-  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  refine Family.intChains_tensor_hom_ext fun g z g' w => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lTensor_tmul, intChainsCross_tmul,
     intDifferential_intChainsLof_cast_prod, intChainsCross_tmul_intDifferential,
-    finsum_codimOne_eq_zero g, zero_add, pow_zero, one_smul]
+    g.finsum_codimOne_eq_zero, zero_add, pow_zero, one_smul]
 
 /-- The Leibniz rule for the cross product of chains of degrees `p + 1` and `0`: the differential
 of the cross product is the cross product with the differential of the first factor. -/
@@ -323,10 +292,10 @@ theorem intDifferential_comp_intChainsCross_zero_right {p n : ℕ} (h : p + 1 + 
         (n + 1) h =
       intChainsCross Y Y' X X' p 0 n (by omega) ∘ₗ
         ((Y.cellMapFamily X).intDifferential p).rTensor ((Y'.cellMapFamily X').intChains 0) := by
-  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  refine Family.intChains_tensor_hom_ext fun g z g' w => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.rTensor_tmul, intChainsCross_tmul,
     intDifferential_intChainsLof_cast_prod, intChainsCross_intDifferential_tmul,
-    finsum_codimOne_eq_zero g', smul_zero, add_zero]
+    g'.finsum_codimOne_eq_zero, smul_zero, add_zero]
 
 /-- **Naturality of the cross product in morphisms of MF-sets**: the cross product of chains
 followed by the map of chains induced by the product `MFSet.prodMap f f'` is the cross product of
@@ -336,7 +305,7 @@ theorem intChainsPushforward_comp_intChainsCross {Z Z' : MFSet.{u}} (f : Y ⟶ Z
     intChainsPushforward (prodMap f f') n ∘ₗ intChainsCross Y Y' X X' p q n h =
       intChainsCross Z Z' X X' p q n h ∘ₗ
         TensorProduct.map (intChainsPushforward f p) (intChainsPushforward f' q) := by
-  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  refine Family.intChains_tensor_hom_ext fun g z g' w => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, intChainsCross_tmul,
     intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof, intChainsCross_tmul]
   -- `rw` cannot reach the left side, whose orientation lies in the module of the product cell only
@@ -364,7 +333,7 @@ theorem intChainsMap_prodMap_comp_intChainsCross {p q n : ℕ} (h : p + q = n) (
     (Y.prod Y').intChainsMap (f.prodMap f') n ∘ₗ intChainsCross Y Y' X X' p q n h =
       intChainsCross Y Y' X₁ X₁' p q n h ∘ₗ
         TensorProduct.map (Y.intChainsMap f p) (Y'.intChainsMap f' q) := by
-  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  refine Family.intChains_tensor_hom_ext fun g z g' w => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, intChainsCross_tmul, TensorProduct.map_tmul,
     intChainsMap_intChainsLof, intChainsMap_intChainsLof, intChainsCross_tmul]
   -- The image of `(CellMapFamily.prod g g').cast h` under `f × f'` is, by definition, the generator
@@ -823,7 +792,7 @@ theorem intChains_tensor_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module �
         f' ((Family.intChainsLof g z ⊗ₜ Family.intChainsLof g' w) ⊗ₜ Family.intChainsLof g'' v)) :
     f = f' := by
   classical
-  refine TensorProduct.ext (intChains_tensor_hom_ext fun g z g' w => ?_)
+  refine TensorProduct.ext (Family.intChains_tensor_hom_ext fun g z g' w => ?_)
   refine DirectSum.linearMap_ext ℤ fun g'' => LinearMap.ext fun v => ?_
   simpa [Family.intChainsLof_def] using h g z g' w g'' v
 

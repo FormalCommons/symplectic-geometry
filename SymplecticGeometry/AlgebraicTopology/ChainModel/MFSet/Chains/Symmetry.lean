@@ -120,7 +120,7 @@ theorem intChainsCross_comm {p q n : ℕ} (h : p + q = n) :
         (intChainsCross Y' Y X' X q p n (by omega) ∘ₗ
           (TensorProduct.comm ℤ ((Y.cellMapFamily X).intChains p)
               ((Y'.cellMapFamily X').intChains q)).toLinearMap) := by
-  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  refine Family.intChains_tensor_hom_ext fun g z g' w => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.comp_apply,
     LinearEquiv.coe_toLinearMap, TensorProduct.comm_tmul]
   exact intChainsMap_intChainsPushforward_intChainsCross_tmul h g g' z w
