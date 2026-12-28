@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.HomOver
 
 /-!
-# Pushforward of chains over `ℤ` along a morphism of families over a morphism of MF-sets
+# Pushforward of chains along a morphism of families over a morphism of MF-sets
 
 A morphism `φ` of families over a morphism of MF-sets `f : Y ⟶ Z`, from a family `F` over `Y` to
 a family `G` over `Z` (`SymplecticGeometry.MFSet.Family.HomOver`), induces maps of the chains
@@ -24,11 +24,22 @@ with the differential, and give a map of complexes over `ℤ`
 (`SymplecticGeometry.MFSet.Family.intChainComplexPushforward`). They send the identity over
 `𝟙 Y` to the identity and composites over `f ≫ f'` to composites, and on a morphism of families
 over `Y`, read over `𝟙 Y`, they are the maps `SymplecticGeometry.MFSet.Family.intChainsMap`.
+Their base change to a commutative ring `R` is the map of complexes of chains over `R`
+(`SymplecticGeometry.MFSet.Family.chainsPushforward`), as
+`SymplecticGeometry.MFSet.Family.chainsMap` is the base change of
+`SymplecticGeometry.MFSet.Family.intChainComplexMap`.
+
+For morphisms `Φ` over `f` from `F` to `G` and `Φ'` over `f` from `F'` to `G'`, and
+morphisms of families `φ` from `F` to `F'` over `Y` and `ψ` from `G` to `G'` over `Z`
+with `Φ' ∘ φ = ψ ∘ Φ` at every index, the maps induced by `Φ` and `Φ'` commute with those
+induced by `φ` and `ψ`, over `ℤ` and over `R`.
 
 The definitions and proofs follow those of `SymplecticGeometry.MFSet.intChainsPushforward`,
 `SymplecticGeometry.MFSet.intDifferential_comp_intChainsPushforward` and
-`SymplecticGeometry.MFSet.intChainComplexPushforward`, for the families of continuous maps from
-the cells, with the image of generators `SymplecticGeometry.MFSet.Family.Generator.pushforward`
+`SymplecticGeometry.MFSet.intChainComplexPushforward`, and over `R` those of
+`SymplecticGeometry.MFSet.chainsPushforward` and
+`SymplecticGeometry.MFSet.chainsMap_comp_chainsPushforward`, for the families of continuous maps
+from the cells, with the image of generators `SymplecticGeometry.MFSet.Family.Generator.pushforward`
 in place of `SymplecticGeometry.MFSet.CellMapFamily.pushforward`.
 
 ## Main definitions
@@ -37,6 +48,8 @@ in place of `SymplecticGeometry.MFSet.CellMapFamily.pushforward`.
   a morphism of families over a morphism of MF-sets.
 * `SymplecticGeometry.MFSet.Family.intChainComplexPushforward`: the map of complexes over `ℤ`
   that they give.
+* `SymplecticGeometry.MFSet.Family.chainsPushforward`: its base change, the map of complexes
+  over a commutative ring `R`.
 
 ## Main results
 
@@ -51,6 +64,15 @@ in place of `SymplecticGeometry.MFSet.CellMapFamily.pushforward`.
 * `SymplecticGeometry.MFSet.Family.intChainsPushforward_toHomOver`,
   `SymplecticGeometry.MFSet.Family.intChainComplexPushforward_toHomOver`: over `𝟙 Y`, the maps
   induced by morphisms of families over `Y`.
+* `SymplecticGeometry.MFSet.Family.chainsPushforward_f_chainsLof`,
+  `SymplecticGeometry.MFSet.Family.baseChange_intChainsPushforward_chainsLof`,
+  `SymplecticGeometry.MFSet.Family.chainsPushforward_id`,
+  `SymplecticGeometry.MFSet.Family.chainsPushforward_comp`,
+  `SymplecticGeometry.MFSet.Family.chainsPushforward_toHomOver`: the same over `R`.
+* `SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsPushforward`,
+  `SymplecticGeometry.MFSet.Family.intChainComplexMap_comp_intChainComplexPushforward`,
+  `SymplecticGeometry.MFSet.Family.chainsMap_comp_chainsPushforward`: naturality in the
+  families.
 
 ## References
 
@@ -66,7 +88,7 @@ open CategoryTheory
 
 namespace SymplecticGeometry
 
-universe u v v' v''
+universe u v v' v'' v'''
 
 namespace MFSet
 
@@ -167,6 +189,24 @@ theorem intDifferential_comp_intChainsPushforward (φ : F.HomOver f G) (n : ℕ)
   rw [intChainsPushforward_intChainsLof]
   exact intChainsLof_face_pushforward φ g s.val s.property rfl (e s).property z
 
+/-- **Naturality in the families**: for morphisms `Φ` over `f` from `F` to `G` and `Φ'` over `f`
+from `F'` to `G'`, and morphisms of families `φ : F.Hom F'` over `Y` and `ψ : G.Hom G'` over `Z`
+with `Φ' ∘ φ = ψ ∘ Φ` at every index, the maps of chains over `ℤ` induced by `Φ` and `Φ'` commute
+with those induced by `φ` and `ψ`. -/
+theorem intChainsMap_comp_intChainsPushforward {F' : Family.{u, v''} Y}
+    {G' : Family.{u, v'''} Z} (Φ : F.HomOver f G) (Φ' : F'.HomOver f G') (φ : F.Hom F')
+    (ψ : G.Hom G')
+    (h : ∀ (i : Y.ι) (x : F.obj i), Φ'.app i (φ.app i x) = ψ.app (f.map i) (Φ.app i x))
+    (n : ℕ) :
+    intChainsPushforward Φ' n ∘ₗ intChainsMap φ n = intChainsMap ψ n ∘ₗ intChainsPushforward Φ n :=
+  intChains_hom_ext (M := G'.intChains n) fun g => LinearMap.ext fun z => by
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+      intChainsMap_intChainsLof, intChainsPushforward_intChainsLof,
+      intChainsPushforward_intChainsLof, intChainsMap_intChainsLof]
+    -- The image of `g` under `φ` has the index of `g`, so both orientations are transported
+    -- along `f.iso g.idx`.
+    exact G'.intChainsLof_congr (Generator.pushforward_map Φ Φ' φ ψ h g) HEq.rfl
+
 end Chains
 
 /-! ### The map of complexes over `ℤ` -/
@@ -224,6 +264,151 @@ theorem intChainComplexPushforward_toHomOver {G : Family.{u, v} Y} (φ : F ⟶ G
   rw [intChainComplexPushforward_def, intChainComplexMap_def]
   congr 1
   exact funext (intChainsPushforward_toHomOver φ)
+
+/-- **Naturality in the families**: for morphisms `Φ` over `f` from `F` to `G` and `Φ'` over `f`
+from `F'` to `G'`, and morphisms of families `φ : F ⟶ F'` over `Y` and `ψ : G ⟶ G'` over `Z`
+with `Φ' ∘ φ = ψ ∘ Φ` at every index, the maps of complexes over `ℤ` induced by `Φ` and `Φ'`
+commute with those induced by `φ` and `ψ`. -/
+@[reassoc]
+theorem intChainComplexMap_comp_intChainComplexPushforward {F' : Family.{u, v} Y}
+    {G' : Family.{u, v} Z} (Φ : F.HomOver f G) (Φ' : F'.HomOver f G') (φ : F ⟶ F') (ψ : G ⟶ G')
+    (h : ∀ (i : Y.ι) (x : F.obj i), Φ'.app i (φ.app i x) = ψ.app (f.map i) (Φ.app i x)) :
+    intChainComplexMap φ ≫ intChainComplexPushforward Φ' =
+      intChainComplexPushforward Φ ≫ intChainComplexMap ψ := by
+  rw [intChainComplexMap_def, intChainComplexMap_def, intChainComplexPushforward_def,
+    intChainComplexPushforward_def, intChainComplexHom_comp, intChainComplexHom_comp]
+  congr 1
+  exact funext (intChainsMap_comp_intChainsPushforward Φ Φ' φ ψ h)
+
+/-! ### The map of complexes over a commutative ring -/
+
+section Chains
+
+open scoped TensorProduct
+
+universe w
+
+variable {R : Type w} [CommRing R]
+
+variable (R) in
+/-- The map of complexes of chains over a commutative ring `R` induced by a morphism `φ` of
+families over a morphism of MF-sets: the base change to `R` of
+`SymplecticGeometry.MFSet.Family.intChainComplexPushforward`, its image under
+`ModuleCat.baseChange`. -/
+@[expose]
+def chainsPushforward (φ : F.HomOver f G) : F.chains R ⟶ G.chains R :=
+  ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexPushforward φ)
+
+variable (R) in
+/-- `SymplecticGeometry.MFSet.Family.chainsPushforward` unfolded. -/
+theorem chainsPushforward_def (φ : F.HomOver f G) :
+    chainsPushforward R φ =
+      ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexPushforward φ) :=
+  (rfl)
+
+variable (R) in
+/-- The map of chains over `R` induced by `φ`, in degree `n`, is the base change of
+`SymplecticGeometry.MFSet.Family.intChainsPushforward`. -/
+@[simp]
+theorem chainsPushforward_f (φ : F.HomOver f G) (n : ℕ) :
+    (chainsPushforward R φ).f n = ModuleCat.ofHom ((intChainsPushforward φ n).baseChange R) := by
+  rw [chainsPushforward_def, Functor.mapHomologicalComplex_map_f, intChainComplexPushforward_f,
+    ModuleCat.baseChange_map_ofHom]
+
+/-- The map of chains over `R` induced by a morphism `φ` over `f` on an element `x` is the base
+change of the map of chains over `ℤ` at `x`. -/
+theorem chainsPushforward_f_apply (φ : F.HomOver f G) (n : ℕ) (x : R ⊗[ℤ] F.intChains n) :
+    ((chainsPushforward R φ).f n).hom x = (intChainsPushforward φ n).baseChange R x := by
+  rw [chainsPushforward_f, ModuleCat.hom_ofHom]
+
+variable (R) in
+/-- The map of chains over `R` induced by a morphism `φ` over `f` sends the summand of a
+generator `g` to the summand of its image under `φ`, through the base change of the transport of
+orientations along `f.iso g.idx`. -/
+theorem chainsPushforward_f_chainsLof (φ : F.HomOver f G) {n : ℕ} (g : F.Generator n) :
+    ((chainsPushforward R φ).f n).hom ∘ₗ chainsLof R g =
+      chainsLof R (g.pushforward φ) ∘ₗ
+        (PLCell.Iso.orientationEquiv (f.iso g.idx)
+          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R := by
+  refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.baseChange_tmul, chainsLof_tmul,
+    chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul,
+    LinearEquiv.coe_toLinearMap, intChainsPushforward_intChainsLof]
+
+variable (R) in
+/-- The base change of the map of chains over `ℤ` induced by a morphism `φ` over `f`, which is
+the map of chains over `R` (`SymplecticGeometry.MFSet.Family.chainsPushforward_f`), sends an
+element of the summand of a generator `g` to its image under the base change of the transport of
+orientations along `f.iso g.idx`, in the summand of the image of `g` under `φ`. -/
+@[simp]
+theorem baseChange_intChainsPushforward_chainsLof (φ : F.HomOver f G) {n : ℕ}
+    (g : F.Generator n) (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
+    (intChainsPushforward φ n).baseChange R (chainsLof R g x) =
+      chainsLof R (g.pushforward φ)
+        ((PLCell.Iso.orientationEquiv (f.iso g.idx)
+          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) := by
+  rw [← chainsPushforward_f_apply, ← LinearMap.comp_apply, chainsPushforward_f_chainsLof,
+    LinearMap.comp_apply]
+
+/-- The base change of the map of chains over `ℤ` induced by a morphism `φ` over `f` sends
+`r ⊗ z` in the summand of a generator `g` to `r ⊗` the transport of `z` along `f.iso g.idx`, in
+the summand of the image of `g` under `φ`. -/
+theorem baseChange_intChainsPushforward_chainsLof_tmul (φ : F.HomOver f G) {n : ℕ}
+    (g : F.Generator n) (r : R) (z : (Y.cell g.idx).orientation ⊤) :
+    (intChainsPushforward φ n).baseChange R (chainsLof R g (r ⊗ₜ z)) =
+      chainsLof R (g.pushforward φ)
+        (r ⊗ₜ PLCell.Iso.orientationEquiv (f.iso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
+  rw [baseChange_intChainsPushforward_chainsLof, LinearMap.baseChange_tmul,
+    LinearEquiv.coe_toLinearMap]
+
+variable (F R) in
+/-- The map of chains over `R` induced by the identity morphism of a family over `𝟙 Y` is the
+identity. -/
+@[simp]
+theorem chainsPushforward_id : chainsPushforward R (HomOver.id F) = 𝟙 (F.chains R) := by
+  rw [chainsPushforward_def, intChainComplexPushforward_id, CategoryTheory.Functor.map_id]
+  -- The chains over `R` are the image of the chains over `ℤ`
+  -- (`chains_eq_mapHomologicalComplex`), by definition.
+  rfl
+
+variable (R) in
+/-- The map of chains over `R` induced by a composite of morphisms of families over `f` and `f'`
+is the composite of the maps of chains. -/
+@[simp, reassoc]
+theorem chainsPushforward_comp (φ : F.HomOver f G) (ψ : G.HomOver f' H) :
+    chainsPushforward R (φ.comp ψ) = chainsPushforward R φ ≫ chainsPushforward R ψ := by
+  rw [chainsPushforward_def, intChainComplexPushforward_comp, CategoryTheory.Functor.map_comp]
+  -- The chains over `R` are the image of the chains over `ℤ`
+  -- (`chains_eq_mapHomologicalComplex`), by definition.
+  rfl
+
+variable (R) in
+/-- The map of chains over `R` induced by a morphism of families over `Y`, read over `𝟙 Y`, is the
+map of chains `SymplecticGeometry.MFSet.Family.chainsMap` that it induces. -/
+@[simp]
+theorem chainsPushforward_toHomOver {G : Family.{u, v} Y} (φ : F ⟶ G) :
+    chainsPushforward R (Hom.toHomOver φ) = chainsMap R φ := by
+  rw [chainsPushforward_def, intChainComplexPushforward_toHomOver, chainsMap_def]
+
+variable (R) in
+/-- **Naturality in the families**: for morphisms `Φ` over `f` from `F` to `G` and `Φ'` over `f`
+from `F'` to `G'`, and morphisms of families `φ : F ⟶ F'` over `Y` and `ψ : G ⟶ G'` over `Z`
+with `Φ' ∘ φ = ψ ∘ Φ` at every index, the maps of chains over `R` induced by `Φ` and `Φ'` commute
+with those induced by `φ` and `ψ`. -/
+@[reassoc]
+theorem chainsMap_comp_chainsPushforward {F' : Family.{u, v} Y} {G' : Family.{u, v} Z}
+    (Φ : F.HomOver f G) (Φ' : F'.HomOver f G') (φ : F ⟶ F') (ψ : G ⟶ G')
+    (h : ∀ (i : Y.ι) (x : F.obj i), Φ'.app i (φ.app i x) = ψ.app (f.map i) (Φ.app i x)) :
+    chainsMap R φ ≫ chainsPushforward R Φ' = chainsPushforward R Φ ≫ chainsMap R ψ := by
+  rw [chainsMap_def, chainsMap_def, chainsPushforward_def, chainsPushforward_def]
+  -- The composites are taken in `F.chains R ⟶ G'.chains R`, which is the image of the complexes
+  -- over `ℤ` only by definition (`chains_eq_mapHomologicalComplex`), so `rw` cannot fold them
+  -- with `Functor.map_comp`; `exact` unifies up to that unfolding.
+  exact (CategoryTheory.Functor.map_comp _ _ _).symm.trans <|
+    (congrArg _ (intChainComplexMap_comp_intChainComplexPushforward Φ Φ' φ ψ h)).trans
+      (CategoryTheory.Functor.map_comp _ _ _)
+
+end Chains
 
 end Complex
 
