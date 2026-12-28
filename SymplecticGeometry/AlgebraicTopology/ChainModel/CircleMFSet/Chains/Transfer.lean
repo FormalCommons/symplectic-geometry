@@ -207,6 +207,10 @@ theorem intDifferential_comp_intTransfer (w : PLCell.circle.orientation ⊤) (n 
   rw [intTransfer_intChainsLof, Equiv.symm_trans_apply, Equiv.sumEmpty_symm_apply,
     PLCell.codimOneProdEquiv_symm_inl]
   -- The face coefficient of the total cell at `(s, ⊤)` is that of the base tensored with `w`.
+  -- The lemma is stated for `MFSet.circleShear` and `PLCell.orientationProd`; `Y.toMFSet` is
+  -- such a sheared product, and `orientationTransfer w` is `orientationProd` of `· ⊗ₜ w`, both
+  -- by definition (`orientationTransfer_apply`), which `rw` cannot use here since the types of
+  -- the orientations depend on them.
   exact intChainsLof_congr (EquivariantFamily.face_transfer g s.val s.property _)
     (heq_of_eq (MFSet.faceCoeff_circleShear_orientationProd_tmul g.idx s.val s.property z w))
 
@@ -266,7 +270,9 @@ theorem intTransfer_comp_intChainsPushforward (w : PLCell.circle.orientation ⊤
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intTransfer_intChainsLof, MFSet.intChainsPushforward_intChainsLof,
     intChainsPushforward_intChainsLof, intTransfer_intChainsLof]
-  -- The isomorphism of total cells of `Hom.toMFSet f` transports the base factor only.
+  -- The isomorphism of total cells of `Hom.toMFSet f` transports the base factor only. As in
+  -- `intDifferential_comp_intTransfer`, `Hom.toMFSet_iso` and `orientationTransfer_apply` hold
+  -- by definition and are used through the types of the orientations.
   exact intChainsLof_congr (EquivariantFamily.transfer_pushforward f g).symm
     (heq_of_eq (CircleCell.Hom.orientationEquiv_totalIso_orientationProd_tmul
       (Hom.cellHom f g.idx) (PLCell.Iso.idxIso _).map_top _ z w))
