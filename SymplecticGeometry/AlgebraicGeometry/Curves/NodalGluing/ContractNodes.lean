@@ -41,8 +41,11 @@ node that the path between them crosses is in `S`
 When it is a forest, between the classes of two components, the path in the graph of classes
 crosses a branch of a remaining node exactly when the path in `d` does
 (`TauCeti.NodalGluing.crosses_serreGraph_contractNodes_iff`): this is
-`TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`, carried along the isomorphism. Contracting no
-node leaves each component in a class of its own
+`TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`, carried along the isomorphism. When it is a
+tree, the class of a component lies between the classes of two others exactly when some component
+of that class lies between them (`TauCeti.NodalGluing.isBetween_serreGraph_contractNodes_iff`), by
+`TauCeti.SerreGraph.IsAcyclic.isBetween_collapse_iff`. Contracting no node leaves each component
+in a class of its own
 (`TauCeti.NodalGluing.FlagPairData.contractClassEquivOfEmpty`).
 
 ## Main definitions
@@ -63,6 +66,7 @@ node leaves each component in a class of its own
   same class exactly when every node crossed between them is in `S`.
 * `TauCeti.NodalGluing.crosses_serreGraph_contractNodes_iff`: in a forest, the crossings of the
   remaining nodes.
+* `TauCeti.NodalGluing.isBetween_serreGraph_contractNodes_iff`: in a tree, betweenness of classes.
 
 ## References
 
@@ -247,6 +251,17 @@ theorem crosses_serreGraph_contractNodes_iff (hT : (serreGraph d).IsAcyclic) {i 
         (f, b) ↔ (serreGraph d).Crosses i j (f.val, b) :=
   ((serreGraphContractNodesIso d S).crosses_equivV_iff (a := d.contractClass S i)
     (b := d.contractClass S j) (e := ⟨(f.val, b), f.property⟩)).trans hT.crosses_collapse_iff
+
+/-- **Betweenness of classes.** If the Serre graph of `d` is a tree, the class of `k` lies between
+the classes of `i` and `j` in the graph of classes exactly when some component in the class of `k`
+lies between `i` and `j` in `d`. -/
+theorem isBetween_serreGraph_contractNodes_iff (hT : (serreGraph d).IsTree) {i j k : ι} :
+    (serreGraph (d.contractNodes S)).IsBetween (d.contractClass S i) (d.contractClass S k)
+        (d.contractClass S j) ↔
+      ∃ k', d.contractClass S k' = d.contractClass S k ∧ (serreGraph d).IsBetween i k' j :=
+  ((serreGraphContractNodesIso d S).isBetween_equivV_iff (a := d.contractClass S i)
+    (x := d.contractClass S k) (b := d.contractClass S j)).trans
+      (hT.isAcyclic.isBetween_collapse_iff (hT.nonempty_path i j))
 
 namespace FlagPairData
 
