@@ -419,10 +419,8 @@ theorem circleShearMap_id (g : B ⟶ B) (hg : g = 𝟙 B) (k : (i : B.ι) → B.
   refine MFSet.hom_hext (fun _ => rfl) fun i => heq_of_eq <|
     ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
   refine (circleShearMap_iso_apply (B := B) (B' := B) _ _ _ i x).trans ?_
-  refine Eq.trans ?_ (ConcreteCategory.congr_hom (MFSet.id_iso _ i) x).symm
-  refine Eq.trans ?_ (CategoryTheory.id_apply x).symm
-  exact Prod.ext ((ConcreteCategory.congr_hom (MFSet.id_iso _ _) _).trans
-    (CategoryTheory.id_apply _)) (zero_add (M := AddCircle (1 : ℝ)) _)
+  refine Eq.trans ?_ (MFSet.id_iso_apply _ i x).symm
+  exact Prod.ext (MFSet.id_iso_apply _ _ _) (zero_add (M := AddCircle (1 : ℝ)) _)
 
 /-- The composite of the morphisms of sheared products induced by `(g, k)` and `(g', k')` is the
 one induced by `g ≫ g'` and the shifts `n ↦ k i n + k' (g.map i) (g.iso i n)`. The composite

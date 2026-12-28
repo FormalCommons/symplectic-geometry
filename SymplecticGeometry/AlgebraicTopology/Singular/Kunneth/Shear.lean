@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.AddCircle
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
-import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 
 /-!
 # The shear of a pair times the circle
@@ -37,7 +36,7 @@ In degree `0` the projection is injective (`TopCat.singularHomologyMap_fst_addCi
 so `d = 0`. In degree `i + 1`, `d = c × g` for some `c ∈ Hᵢ(X, A; k)` and the generator `g` of
 `H₁(S; k)` (`TopCat.exists_eq_singularHomologyCrossRelPairBilinear_singularHomologyGenerator_iff`).
 Then `m_* ((c × g) × b) = c × μ_* (g × b)` by the associativity of the cross product
-(`TopCat.singularHomologyCrossRelPair_mul_assoc`) and naturality, for the addition
+(`TopCat.singularHomologyCrossRelPairBilinear_assoc`) and naturality, for the addition
 `μ : S × S → S`, and `μ_* (g × b)` lies in `H₂(S; k) = 0`
 (`AddCircle.isZero_singularHomology_of_two_le`).
 
@@ -133,20 +132,8 @@ private theorem singularHomologyMap_addPairMap_crossRelPairBilinear_crossRelPair
             snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p)))) ∅ (i + 1) 1 (i + 1 + 1) rfl
           (singularHomologyCrossRelPairBilinear k X (of (AddCircle p)) A ∅ i 1 (i + 1) rfl c g)
           b) = 0 := by
-  have key := ConcreteCategory.congr_hom (singularHomologyCrossRelPair_mul_assoc X
-    (of (AddCircle p)) (of (AddCircle p)) A ∅ ∅ i 1 1 (i + 1) 2 (i + 1 + 1) rfl rfl rfl rfl
-    (R := 𝟙_ (ModuleCat.{0} k)) (λ_ (𝟙_ (ModuleCat.{0} k))).hom (by monoidal)) ((c ⊗ₜ g) ⊗ₜ b)
-  simp only [ConcreteCategory.comp_apply] at key
-  rw [ModuleCat.MonoidalCategory.whiskerRight_apply,
-    ModuleCat.MonoidalCategory.associator_hom_apply,
-    ModuleCat.MonoidalCategory.whiskerLeft_apply] at key
-  simp only [ConcreteCategory.comp_apply] at key
   rw [addPairMap, TopPair.singularHomologyMap_comp, ConcreteCategory.comp_apply,
-    singularHomologyCrossRelPairBilinear_apply, singularHomologyCrossRelPairBilinear_apply]
-  -- `key` takes the map of pairs with coefficients `𝟙_ (ModuleCat k)` and the goal with
-  -- `ModuleCat.of k k`, which agree only up to unfolding; hence `erw`.
-  erw [key]
-  rw [← singularHomologyCrossRelPairBilinear_apply, ← singularHomologyCrossRelPairBilinear_apply,
+    singularHomologyCrossRelPairBilinear_assoc (qr := 2) rfl rfl rfl rfl,
     singularHomologyCrossRelPairBilinear_naturality (𝟙 X) (fun _ hx ↦ hx) (addMap p)
       (mapsTo_addMap p)]
   have : IsEmpty (TopPair.ofSubset (∅ : Set (of (AddCircle p)))).snd :=

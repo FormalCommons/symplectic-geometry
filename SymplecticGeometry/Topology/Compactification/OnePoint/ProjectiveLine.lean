@@ -29,13 +29,17 @@ exactly when the determinant of the matrix with rows `u` and `w` vanishes
 while for any two vectors, zero or not, that give the same point the determinant vanishes
 (`OnePoint.det_eq_zero_of_ofHomogeneous_eq`). In the other direction, `OnePoint.toHomogeneous z`
 is a choice of homogeneous coordinates of `z`: `![a, 1]` for `a ∈ K` and `![1, 0]` for `∞`
-(`OnePoint.ofHomogeneous_toHomogeneous`). The matrix `OnePoint.centeredMatrix z` is the Möbius
-coordinate centred at `z`, a translation for `z ∈ K` and the inversion for `z = ∞`; it sends
-`![0, 1]` to `OnePoint.toHomogeneous z` (`OnePoint.centeredMatrix_mulVec_zero_one`). The Möbius
-transformation of an invertible matrix `g` acts as `g *ᵥ` on them
+(`OnePoint.ofHomogeneous_toHomogeneous`), and for `u ≠ 0` the coordinates
+`OnePoint.toHomogeneous (OnePoint.ofHomogeneous u)` are a nonzero multiple of `u`
+(`OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul`). The matrix `OnePoint.centeredMatrix z`
+is the Möbius coordinate centred at `z`, a translation for `z ∈ K` and the inversion for `z = ∞`;
+it sends `![0, 1]` to `OnePoint.toHomogeneous z` (`OnePoint.centeredMatrix_mulVec_zero_one`). The
+Möbius transformation of an invertible matrix `g` acts as `g *ᵥ` on homogeneous coordinates
 (`OnePoint.ofHomogeneous_mulVec_toHomogeneous`). Over a proper nontrivially normed field the map
-`OnePoint.ofHomogeneous` is continuous at every `u ≠ 0`
-(`OnePoint.continuousAt_ofHomogeneous`).
+`OnePoint.ofHomogeneous` is continuous at every `u ≠ 0` (`OnePoint.continuousAt_ofHomogeneous`).
+Over a normed field, the point of `u ≠ 0` lies in the closed disc of radius `a / b` around `0`,
+for `0 < b`, exactly when `b * ‖u 0‖ ≤ a * ‖u 1‖`
+(`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`).
 -/
 
 public section
@@ -202,7 +206,48 @@ theorem det_eq_zero_of_ofHomogeneous_eq {u w : Fin 2 → K}
   · exact Matrix.det_eq_zero_of_row_eq_zero 1 fun j ↦ by simp [hw]
   exact (ofHomogeneous_eq_ofHomogeneous_iff hu hw).1 h
 
+/-- The homogeneous coordinates `OnePoint.toHomogeneous` of the point of a nonzero vector `u` are
+a nonzero multiple of `u`. -/
+theorem exists_toHomogeneous_ofHomogeneous_eq_smul {u : Fin 2 → K} (hu : u ≠ 0) :
+    ∃ c : K, c ≠ 0 ∧ toHomogeneous (ofHomogeneous u) = c • u := by
+  by_cases h : u 1 = 0
+  · have h0 : u 0 ≠ 0 := fun h0 ↦ hu (funext fun i ↦ by fin_cases i <;> assumption)
+    refine ⟨(u 0)⁻¹, inv_ne_zero h0, ?_⟩
+    rw [ofHomogeneous_def, h, coe_projDiv_coe_zero, toHomogeneous_infty]
+    ext i
+    fin_cases i <;> simp [h, h0]
+  · refine ⟨(u 1)⁻¹, inv_ne_zero h, ?_⟩
+    rw [ofHomogeneous_def, coe_projDiv_coe _ h, toHomogeneous_coe]
+    ext i
+    fin_cases i <;> simp [h, div_eq_inv_mul]
+
+open scoped Matrix in
+/-- For a nonzero vector `u`, a matrix `M` sends the homogeneous coordinates
+`OnePoint.toHomogeneous` of the point of `u` to a vector with the point of `M *ᵥ u`. -/
+theorem ofHomogeneous_mulVec_toHomogeneous_ofHomogeneous (M : Matrix (Fin 2) (Fin 2) K)
+    {u : Fin 2 → K} (hu : u ≠ 0) :
+    ofHomogeneous (M *ᵥ toHomogeneous (ofHomogeneous u)) = ofHomogeneous (M *ᵥ u) := by
+  obtain ⟨c, hc, h⟩ := exists_toHomogeneous_ofHomogeneous_eq_smul hu
+  rw [h, Matrix.mulVec_smul, ofHomogeneous_smul_of_ne_zero hc]
+
 end Homogeneous
+
+/-- **The point of a vector in a closed disc.** For `u ≠ 0` and `0 < b`, the point with
+homogeneous coordinates `u` lies in the closed disc of radius `a / b` around `0` exactly when
+`b * ‖u 0‖ ≤ a * ‖u 1‖`. -/
+theorem ofHomogeneous_mem_image_coe_closedBall_iff {𝕜 : Type*} [NormedField 𝕜]
+    {u : Fin 2 → 𝕜} (hu : u ≠ 0) {a b : ℝ} (hb : 0 < b) :
+    ofHomogeneous u ∈ ((↑) : 𝕜 → OnePoint 𝕜) '' Metric.closedBall 0 (a / b) ↔
+      b * ‖u 0‖ ≤ a * ‖u 1‖ := by
+  by_cases h : u 1 = 0
+  · have h0 : u 0 ≠ 0 := fun h0 ↦ hu (funext fun i ↦ by fin_cases i <;> assumption)
+    rw [ofHomogeneous_def, h, coe_projDiv_coe_zero, norm_zero, mul_zero]
+    simp only [Set.mem_image, coe_ne_infty, and_false, exists_false, false_iff, not_le]
+    exact mul_pos hb (norm_pos_iff.2 h0)
+  · rw [ofHomogeneous_def, coe_projDiv_coe _ h]
+    simp only [Set.mem_image, coe_eq_coe, exists_eq_right, Metric.mem_closedBall,
+      dist_zero_right, norm_div]
+    rw [div_le_div_iff₀ (norm_pos_iff.2 h) hb, mul_comm]
 
 /-- The point with homogeneous coordinates `u` depends continuously on `u ≠ 0`. -/
 theorem continuousAt_ofHomogeneous {𝕜 : Type*} [NontriviallyNormedField 𝕜] [ProperSpace 𝕜]

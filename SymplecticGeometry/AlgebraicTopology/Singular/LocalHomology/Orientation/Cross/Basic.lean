@@ -37,7 +37,7 @@ Tau Ceti's Künneth map of the pairs `(X, X ∖ {x})` and `(Y, Y ∖ {y})`,
 (`SymplecticGeometry.localHomologyCrossAt_comp_uliftIntSingularHomologyIso_hom`, from Tau Ceti's
 `TauCeti.localHomologyCross_comp_uliftIntSingularHomologyIso_hom`). By the comparison of the
 cubical and the simplicial cross products of pairs,
-`TauCeti.ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair`, together with the
+`TauCeti.ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPairLinear`, together with the
 naturality of the cross product of pairs in the coefficients, it is also the homology cross
 product of the pairs (`TopCat.singularHomologyCrossRelPair`) with coefficients `ULift ℤ`, which
 lands in the homology of `X × Y` relative to `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`, followed by the
@@ -197,8 +197,9 @@ theorem localHomologyCrossAt_comp_uliftIntSingularHomologyIso_hom (x : X) (y : Y
 product of the pairs `(X, X ∖ {x})` and `(Y, Y ∖ {y})` (`TopCat.singularHomologyCrossRelPair`),
 then the multiplication of the coefficients `ULift ℤ ⊗ ULift ℤ` to `ULift ℤ`, then the map of
 pairs given by the identity of `X × Y`. This is Tau Ceti's comparison
-`TauCeti.ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair` of the cubical and the
-simplicial cross products of pairs, with the naturality of the latter in the coefficients. -/
+`TauCeti.ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPairLinear` of the cubical
+and the simplicial cross products of pairs, with the naturality of the latter in the
+coefficients. -/
 theorem localHomologyCrossAt_eq (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
     localHomologyCrossAt x y p q n h =
       TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
@@ -220,8 +221,9 @@ theorem localHomologyCrossAt_eq (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
     localHomologyCrossAt_comp_uliftIntSingularHomologyIso_hom]
   simp only [TopPair.uliftIntSingularHomologyIso_hom, Category.assoc]
   rw [TopPair.singularHomologyMap_singularHomologyCoefficientMap, reassoc_of% e,
-    reassoc_of% (ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair ℤ
+    reassoc_of% (ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPairLinear ℤ
       ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) p q n h),
+    TopCat.singularHomologyCrossRelPairLinear_def, Category.assoc,
     TopCat.singularHomologyCrossRelPair_coefficient_naturality_assoc]
 
 /-- The cross product of local homology classes is the cross product of local homology at points

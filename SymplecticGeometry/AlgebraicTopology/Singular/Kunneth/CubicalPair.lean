@@ -47,9 +47,10 @@ quotient maps in the two factors, one after the other (`Homotopy.descCokernel₂
   spaces, the homotopy of the pairs is Tau Ceti's homotopy followed by the projection.
 * `TauCeti.homologyMap_cubicalCrossProductPairToSingular_eq_singularCrossProductPairOfCubical`:
   the two maps agree in homology.
-* `TauCeti.ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair`: on the summand
+* `TauCeti.ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPairLinear`: on the summand
   `Hₚ(X, A; k) ⊗ H_q(Y, B; k)`, Tau Ceti's Künneth map of the pairs is
-  `TopCat.singularHomologyCrossRelPair` followed by the coefficient map of the unitor.
+  `TopCat.singularHomologyCrossRelPairLinear`, the cross product of the pairs with coefficients
+  multiplied by the unitor.
 
 The descent of the homotopy in two steps adapts that of the Eilenberg–Zilber homotopy in
 `TopCat.shuffleAlexanderWhitneyPairHomotopy`
@@ -216,18 +217,19 @@ theorem homologyMap_cubicalCrossProductPairToSingular_eq_singularCrossProductPai
 
 /-- **The Künneth map of a product of pairs is the cross product of the pairs.** On the summand
 `Hₚ(X, A; k) ⊗ H_q(Y, B; k)`, Tau Ceti's Künneth map `TauCeti.singularHomologyKunnethPair`, built
-from cubical chains, is the cross product of the pairs `TopCat.singularHomologyCrossRelPair`,
-built from the shuffle map of simplicial chains, followed by the map induced by the
-multiplication `k ⊗ k ≅ k` of the coefficients. -/
-theorem ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPair (p q n : ℕ) (h : p + q = n) :
+from cubical chains, is the cross product of the pairs with coefficients in `k`,
+`TopCat.singularHomologyCrossRelPairLinear`: the cross product of the pairs built from the
+shuffle map of simplicial chains, followed by the map induced by the multiplication `k ⊗ k ≅ k`
+of the coefficients. -/
+theorem ι_singularHomologyKunnethPair_eq_singularHomologyCrossRelPairLinear (p q n : ℕ)
+    (h : p + q = n) :
     GradedObject.Monoidal.ιTensorObj
         (fun p ↦ (ofSubset A).singularHomology (ModuleCat.of k k) p)
         (fun q ↦ (ofSubset B).singularHomology (ModuleCat.of k k) q) p q n h ≫
       singularHomologyKunnethPair k A B n =
-      TopCat.singularHomologyCrossRelPair X Y A B (ModuleCat.of k k) (ModuleCat.of k k) p q n h ≫
-        (ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
-          (λ_ (𝟙_ (ModuleCat.{u} k))).hom n := by
-  rw [TopPair.singularHomologyCoefficientMap_def, ι_singularHomologyKunnethPair,
+      TopCat.singularHomologyCrossRelPairLinear k X Y A B p q n h := by
+  rw [TopCat.singularHomologyCrossRelPairLinear_def, TopPair.singularHomologyCoefficientMap_def,
+    ι_singularHomologyKunnethPair,
     TopCat.singularHomologyCrossRelPair_def,
     ← cancel_epi ((TopPair.singularCubicalHomologyIso k (ofSubset A) p).inv ⊗ₘ
       (TopPair.singularCubicalHomologyIso k (ofSubset B) q).inv),
