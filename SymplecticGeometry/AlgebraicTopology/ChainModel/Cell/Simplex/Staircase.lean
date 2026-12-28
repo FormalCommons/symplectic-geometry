@@ -44,10 +44,11 @@ The same staircase decomposition is Tau Ceti's `TauCeti.staircaseSimplex` (for t
 heights `0` and `1`), stated there as a family of points of `E × ℝ`, and the library's
 `AbstractSimplicialComplex.RealizationCell.staircaseCell` in the ordered product of simplicial
 complexes, and Tau Ceti's `SSet.prodStdSimplex₁.ι` is its simplicial form, with the same order
-of vertices. Here the simplices are maps from the standard simplex of the chain model, as
-singular simplices of the prism need them. The vertices of the `j`-th staircase simplex are
-`(0, 0), …, (j, 0), (j, 1), …, (k, 1)`, listed in the lexicographic order of
-`Fin (k + 1) ×ₗ Fin 2`, the order of the staircase flags of
+of vertices; Mathlib's `SSet.prodStdSimplex₁.codimOneSimplex` is the simplicial form of
+the faces between the staircase simplices. Here the simplices are maps from the standard
+simplex of the chain model, as singular simplices of the prism need them. The vertices of the
+`j`-th staircase simplex are `(0, 0), …, (j, 0), (j, 1), …, (k, 1)`, listed in
+the lexicographic order of `Fin (k + 1) ×ₗ Fin 2`, the order of the staircase flags of
 `SymplecticGeometry.staircaseProd`; it is the simplex `[v₀, …, v_j, w_j, …, w_k]` of the prism
 operator of singular homology [Hatcher2002, §2.1].
 
@@ -153,6 +154,14 @@ theorem simplexProdIntervalMap_single {n k : ℕ}
   refine Prod.ext (Convexity.StdSimplex.map_single _ _) (Subtype.ext ?_)
   rw [coe_snd_simplexProdIntervalMap_apply, Convexity.StdSimplex.map_single]
   cases (g m).2 <;> simp [Convexity.StdSimplex.single]
+
+/-- The affine map `simplexProdIntervalMap` of the vertex map `m ↦ (m, b)`, at the constant end
+`b` of the interval, is the inclusion `x ↦ (x, b)` of the simplex at that end. -/
+theorem simplexProdIntervalMap_const_apply {k : ℕ} (b : Bool) (x : simplex.{u} k) :
+    simplexProdIntervalMap (fun m => (m, b)) x = (x, if b then 1 else 0) := by
+  refine Prod.ext (Convexity.StdSimplex.map_id _) (Subtype.ext ?_)
+  rw [coe_snd_simplexProdIntervalMap_apply, Convexity.StdSimplex.map_const]
+  cases b <;> simp [Convexity.StdSimplex.single]
 
 /-- The face opposite to `i` of the affine map `simplexProdIntervalMap g`, read on the standard
 `n`-simplex through the cast along the number of vertices of the face, is the affine map of
@@ -288,6 +297,13 @@ theorem staircaseFace_def (k : ℕ) (a : Fin (k + 2)) :
     staircaseFace.{u} k a = simplexProdIntervalMap (staircaseFaceVertex a) :=
   (rfl)
 
+/-- The `a`-th face between the staircase simplices is a graph over the base: its first
+component is the identity. -/
+@[simp]
+theorem fst_staircaseFace_apply (k : ℕ) (a : Fin (k + 2)) (x : simplex.{u} k) :
+    (staircaseFace k a x).1 = x :=
+  Convexity.StdSimplex.map_id _
+
 /-- The `a`-th face between the staircase simplices sends the vertex `m` to the vertex `m` of the
 base, at `0` for `m < a` and at `1` for `m ≥ a`. -/
 @[simp]
@@ -301,30 +317,24 @@ theorem staircaseFace_single (k : ℕ) (a : Fin (k + 2)) (m : Fin (k + 1)) :
 the standard `k`-simplex is the inclusion `x ↦ (x, 1)`. -/
 @[simp]
 theorem staircaseFace_zero (k : ℕ) (x : simplex.{u} k) : staircaseFace k 0 x = (x, 1) := by
-  rw [staircaseFace_def]
   have hg : (staircaseFaceVertex (0 : Fin (k + 2)) : ULift.{u} (Fin (k + 1)) → _) =
       fun m => (m, true) := by
     funext ⟨m⟩
     simp [staircaseFaceVertex_def]
-  rw [hg]
-  refine Prod.ext (Convexity.StdSimplex.map_id _) (Subtype.ext ?_)
-  rw [coe_snd_simplexProdIntervalMap_apply, Convexity.StdSimplex.map_const]
-  simp [Convexity.StdSimplex.single]
+  rw [staircaseFace_def, hg, simplexProdIntervalMap_const_apply]
+  rfl
 
 /-- **The bottom of the prism.** The last face between the staircase simplices of the prism over
 the standard `k`-simplex is the inclusion `x ↦ (x, 0)`. -/
 @[simp]
 theorem staircaseFace_last (k : ℕ) (x : simplex.{u} k) :
     staircaseFace k (Fin.last (k + 1)) x = (x, 0) := by
-  rw [staircaseFace_def]
   have hg : (staircaseFaceVertex (Fin.last (k + 1)) : ULift.{u} (Fin (k + 1)) → _) =
       fun m => (m, false) := by
     funext ⟨m⟩
     simp [staircaseFaceVertex_def]
-  rw [hg]
-  refine Prod.ext (Convexity.StdSimplex.map_id _) (Subtype.ext ?_)
-  rw [coe_snd_simplexProdIntervalMap_apply, Convexity.StdSimplex.map_const]
-  simp [Convexity.StdSimplex.single]
+  rw [staircaseFace_def, hg, simplexProdIntervalMap_const_apply]
+  rfl
 
 /-- The face of the `j`-th staircase simplex of the prism over the standard `k`-simplex opposite
 to its vertex `j` is the `j`-th face between the staircase simplices. -/
