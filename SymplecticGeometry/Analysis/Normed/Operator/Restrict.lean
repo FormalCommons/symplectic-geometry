@@ -14,12 +14,15 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
 
 A continuous family of continuous linear maps `L x : E →L[𝕜] F` that sends a submodule `p` of `E`
 into a submodule `q` of `F` restricts to a continuous family `p →L[𝕜] q`, for the operator norm
-topologies.
+topologies. A family whose values lie in `q` likewise corestricts to a continuous family
+`E →L[𝕜] q`.
 
 ## Main results
 
 * `ContinuousLinearMap.continuous_restrict`: if `L` is continuous and each `L x` maps `p` into
-  `q`, then `fun x ↦ (L x).restrict (h x)` is continuous.
+  `q`, then `fun x ↦ (L x).restrict (h x)` is continuous;
+* `ContinuousLinearMap.continuous_codRestrict`: if `L` is continuous and each `L x` takes its
+  values in `q`, then `fun x ↦ (L x).codRestrict q (h x)` is continuous.
 -/
 
 public section
@@ -37,6 +40,13 @@ theorem continuous_restrict {L : X → E →L[𝕜] F} (hL : Continuous L) {p : 
   refine (q.subtypeₗᵢ.postcomp (E := p) (σ₁₂ := RingHom.id 𝕜)).isometry.isUniformInducing
     |>.isInducing.continuous_iff.2 ?_
   exact hL.clm_comp continuous_const
+
+/-- A continuous family of continuous linear maps whose values lie in a submodule `q` corestricts
+to a continuous family of continuous linear maps into `q`. -/
+theorem continuous_codRestrict {L : X → E →L[𝕜] F} (hL : Continuous L) {q : Submodule 𝕜 F}
+    (h : ∀ x k, L x k ∈ q) : Continuous fun x ↦ (L x).codRestrict q (h x) :=
+  (q.subtypeₗᵢ.postcomp (E := E) (σ₁₂ := RingHom.id 𝕜)).isometry.isUniformInducing
+    |>.isInducing.continuous_iff.2 hL
 
 end ContinuousLinearMap
 

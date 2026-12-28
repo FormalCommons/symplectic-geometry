@@ -27,7 +27,7 @@ and of their descendants tend to the sum of numbers `D d`, then the energies of 
 `∑ j, (energy of v j over ℝ × [0, 1) + ∑ z ∈ Z j, m j z) + ∑ roots a, ∑ descendants d of a, D d`.
 
 This is the form in which
-`Trajectory.exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`
+`Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`
 (`Limit/SphereComponentTrees.lean`) gives the sphere components, with `D d` the total energy of
 the limit of the component `d`. The same theorem gives trees of spheres, `BubbleLevelTree 0`, at
 the points of the levels, with energy clauses: at a bubbling point `z ∈ Z j`, the energies of the
@@ -115,8 +115,8 @@ grouped by their root ancestors.
 
 Everything above is assumed, none of it proved here: the chain of levels, with `hsep`, is what
 the construction of the levels (`Limit/Breaking.lean`) is to give, and `ψ`, `f`, `p`, `i`, `s₀`,
-`t₀` and `D` are given, with `hD`, by
-`exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`
+`t₀` and `D` are given, with `hD` (`SphereComponentTrees.tendsto_sum`), by
+`exists_pos_forall_nonempty_sphereComponentTrees`
 (`Limit/SphereComponentTrees.lean`), with `D d` the total energy of the limit of the
 component `d`. -/
 theorem tendsto_energy_of_chain (hω : ω.IsClosed) (x : ℕ → Trajectory σ γx γy β)
@@ -201,7 +201,7 @@ Then the energies of `x (ψ ν)` tend to the sum over the levels `j` of the ener
 `ℝ × [0, 1]` and of the energies of the spheres of the trees at the points of `Z j ∪ P j`.
 
 The energy clauses are those that
-`exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`
+`exists_pos_forall_nonempty_sphereComponentTrees`
 (`Limit/SphereComponentTrees.lean`) gives, with `D d` the total energy of the limit of the
 component `d`: there `P j` is the set of the points `(s₀ a, t)` off `Z j` of the root components
 `a` on the level `j` at which it gives a tree, and at the other such points it says that `G a`
