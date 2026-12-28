@@ -140,6 +140,13 @@ theorem weights_eqToHom_simplex_apply {m k : ℕ} (h : m = k) (x : simplex.{u} m
   subst h
   rw [eqToHom_refl, id_apply, Fin.cast_eq_self]
 
+/-- The isomorphism `eqToHom` between standard simplices of equal dimensions, followed by the one
+back along the reversed equality, is the identity. -/
+@[simp]
+theorem eqToHom_simplex_symm_eqToHom_simplex_apply {m k : ℕ} (h : m = k) (x : simplex.{u} m) :
+    eqToHom (congrArg simplex.{u} h.symm) (eqToHom (congrArg simplex.{u} h) x) = x := by
+  rw [← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, ConcreteCategory.id_apply]
+
 /-- The barycentric coordinates of a point of the standard `m`-simplex, for its triangulation,
 are its weights. -/
 @[simp]

@@ -253,8 +253,8 @@ theorem singularFace_staircaseSimplex_succ_simplexFacet {k : ℕ} (j : Fin k) :
   ext1 y
   obtain ⟨x, rfl⟩ : ∃ x : simplex.{u} k, eqToHom (congrArg simplex.{u}
       (card_simplexFacet_sub_one j.succ.castSucc).symm) x = y :=
-    ⟨eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one j.succ.castSucc)) y, by
-      rw [← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, ConcreteCategory.id_apply]⟩
+    ⟨eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one j.succ.castSucc)) y,
+      eqToHom_simplex_symm_eqToHom_simplex_apply (card_simplexFacet_sub_one _) y⟩
   rw [staircaseSimplex_def, singularFace_simplexProdIntervalMap_simplexFacet,
     staircaseSimplex_def, singularFace_simplexProdIntervalMap_simplexFacet]
   refine DFunLike.congr_fun (congrArg simplexProdIntervalMap (funext fun ⟨m⟩ => ?_)) x
