@@ -883,7 +883,7 @@ them fails.
 2. `DeformationSpace/Face.lean` (about 250 lines): local homology along
    the faces.
    - `isZero_localHomology_deformationSpace_singleton_of_eq_zero`: at a point
-     of $D_{(I,J,B)}$ with $t_\alpha=0$ for some $\alpha\in I$, local
+     of $D_{(I,J,B)}$ on one of these faces, local
      homology vanishes in every degree. In the corner chart of Tau Ceti's
      `Core.exists_homeomorph_deformationSpace_of_openPartialHomeomorph` the
      point has a zero corner coordinate, and the complement of a point
