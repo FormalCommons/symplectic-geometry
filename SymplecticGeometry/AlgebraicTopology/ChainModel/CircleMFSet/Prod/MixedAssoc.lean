@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.Base
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.Assoc
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.CellAssoc
 
 /-!
@@ -43,6 +43,15 @@ both ways are `f × f'`, and on the MF-sets of bases this is the naturality of
 `SymplecticGeometry.CircleMFSet.prodBaseProdAssoc`
 (`SymplecticGeometry.CircleMFSet.prodMap_prodBaseMap_comp_prodBaseProdAssoc_hom`).
 
+It satisfies two pentagon identities. With `CircleMFSet.prodAssoc`, the two ways from
+`((Y × Y') × Y'') × M` to `Y × (Y' × (Y'' × M))` agree
+(`SymplecticGeometry.CircleMFSet.prodAssoc_prodMFSetProdAssoc_pentagon`); with
+`CircleMFSet.prodMFSetAssoc`, the two ways from `((Y × Y') × M) × M'` to `Y × (Y' × (M × M'))`
+agree (`SymplecticGeometry.CircleMFSet.prodMFSetProdAssoc_prodMFSetAssoc_pentagon`). As for
+`SymplecticGeometry.CircleMFSet.prodAssoc_pentagon`, the maps of spaces agree by definition, and
+on the MF-sets of bases both ways are compared on points of cells, where all shifts are `0`; the
+proofs follow that of `SymplecticGeometry.CircleMFSet.prodBaseAssoc_pentagon`.
+
 The forgetful functor carries the isomorphism to the associator `MFSet.prodAssoc` of MF-sets,
 through the comparisons `SymplecticGeometry.CircleMFSet.forgetProdIso` and
 `SymplecticGeometry.CircleMFSet.forgetProdMFSetIso`
@@ -74,6 +83,10 @@ cells of `CircleMFSet/Basic.lean`. The isomorphism of circle MF-sets is built as
   associator of circle MF-sets is `SymplecticGeometry.CircleCell.prodCellAssoc`.
 * `SymplecticGeometry.CircleMFSet.prodMFSetMap_prodMap_comp_prodMFSetProdAssoc_hom`: its
   naturality.
+* `SymplecticGeometry.CircleMFSet.prodAssoc_prodMFSetProdAssoc_pentagon`,
+  `SymplecticGeometry.CircleMFSet.prodMFSetProdAssoc_prodMFSetAssoc_pentagon`: its pentagon
+  identities with `SymplecticGeometry.CircleMFSet.prodAssoc` and
+  `SymplecticGeometry.CircleMFSet.prodMFSetAssoc`.
 * `SymplecticGeometry.CircleMFSet.forgetProdMFSetIso_hom_comp_prodMFSetProdAssoc_hom`: the
   comparisons with the forgetful functor carry it to `MFSet.prodAssoc`.
 
@@ -452,6 +465,133 @@ theorem forgetProdMFSetIso_hom_comp_prodMFSetProdAssoc_hom :
     heq_of_eq (prodCellTotalIso_comp_prod_comp_prodAssoc Y Y' M p)
 
 end Iso
+
+/-! ### The pentagons -/
+
+section Pentagon
+
+universe v''
+
+/-- **The pentagon identity on the MF-sets of bases** for three circle MF-sets and an MF-set:
+the two ways from the MF-set of bases of `((Y × Y') × Y'') × M` to that of
+`Y × (Y' × (Y'' × M))` agree. Both send a point `(((n, n', u), n'', v), q)` of a cell to
+`((n, ((n', (n'', q)), v)), v + u)`, since the shifts of the associators and of the identity are
+`0`. -/
+@[reassoc]
+theorem prodBaseAssoc_prodBaseProdAssoc_pentagon (Y : CircleMFSet.{v}) (Y' : CircleMFSet.{v'})
+    (Y'' : CircleMFSet.{v''}) (M : MFSet.{0}) :
+    MFSet.prodMap (prodBaseAssoc Y Y' Y'').hom (𝟙 M) ≫
+        (prodBaseProdAssoc Y (Y'.prod Y'') M).hom ≫
+        prodBaseMap (𝟙 Y) (prodMFSetProdAssoc Y' Y'' M).hom =
+      (prodBaseProdAssoc (Y.prod Y') Y'' M).hom ≫ (prodBaseAssoc Y Y' (Y''.prodMFSet M)).hom := by
+  -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
+  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
+  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  -- The isomorphisms of cells of the composites, and their points, are rewritten as terms, as in
+  -- `prodBaseAssoc_pentagon`: their target cells are those of the composites only up to
+  -- definitional equality, so `rw` fails.
+  refine (MFSet.comp_iso_apply (MFSet.prodMap (prodBaseAssoc Y Y' Y'').hom (𝟙 M))
+    ((prodBaseProdAssoc Y (Y'.prod Y'') M).hom ≫
+      prodBaseMap (𝟙 Y) (prodMFSetProdAssoc Y' Y'' M).hom) p x).trans ?_
+  refine (MFSet.comp_iso_apply (prodBaseProdAssoc Y (Y'.prod Y'') M).hom
+    (prodBaseMap (𝟙 Y) (prodMFSetProdAssoc Y' Y'' M).hom) _ _).trans ?_
+  refine Eq.trans ?_ (MFSet.comp_iso_apply (prodBaseProdAssoc (Y.prod Y') Y'' M).hom
+    (prodBaseAssoc Y Y' (Y''.prodMFSet M)).hom p x).symm
+  simp only [prodBaseProdAssoc_hom_iso_apply, prodBaseAssoc_hom_iso_apply, MFSet.prodMap_iso,
+    prodBaseMap_iso_apply]
+  -- The first step, applied to `x`. Its cell is that of the MF-set only by definition, so it is
+  -- stated as a term and used through projections.
+  have h := PLCell.Iso.hom_prod_apply ((prodBaseAssoc Y Y' Y'').hom.iso p.1)
+    (MFSet.Hom.iso (𝟙 M) p.2) x
+  rw [prodBaseAssoc_hom_iso_apply, MFSet.id_iso_apply] at h
+  refine Prod.ext (Prod.ext ?_ ?_) ?_ <;> dsimp only
+  · exact (MFSet.id_iso_apply Y.base _ _).trans (congrArg (fun y => y.1.1.1) h)
+  · refine (prodBaseProdAssoc_hom_iso_apply Y' Y'' M _ _).trans ?_
+    exact congrArg (fun y => ((y.1.1.2.1.1, (y.1.1.2.1.2, y.2)), y.1.1.2.2)) h
+  · rw [id_shift_apply, prodMFSetProdAssoc_hom_shift_apply, sub_zero, zero_add]
+    exact congrArg (fun y => y.1.2) h
+
+/-- **The pentagon identity** for three circle MF-sets and an MF-set: the two ways of
+reassociating `((Y × Y') × Y'') × M` to `Y × (Y' × (Y'' × M))`, with the associator `prodAssoc`
+of circle MF-sets and the mixed associator `prodMFSetProdAssoc`, agree. On spaces both send
+`((y, y'), y'')` to `(y, (y', y''))`, and on the MF-sets of bases this is
+`prodBaseAssoc_prodBaseProdAssoc_pentagon`. -/
+@[reassoc]
+theorem prodAssoc_prodMFSetProdAssoc_pentagon (Y : CircleMFSet.{v}) (Y' : CircleMFSet.{v'})
+    (Y'' : CircleMFSet.{v''}) (M : MFSet.{0}) :
+    prodMFSetMap (prodAssoc Y Y' Y'').hom (𝟙 M) ≫ (prodMFSetProdAssoc Y (Y'.prod Y'') M).hom ≫
+        prodMap (𝟙 Y) (prodMFSetProdAssoc Y' Y'' M).hom =
+      (prodMFSetProdAssoc (Y.prod Y') Y'' M).hom ≫ (prodAssoc Y Y' (Y''.prodMFSet M)).hom :=
+  hom_ext
+    -- On spaces, both ways send `((y, y'), y'')` to `(y, (y', y''))` by definition.
+    (rfl)
+    (by
+      simp only [comp_base, prodMFSetMap_base, prodMap_base, prodAssoc_hom_base,
+        prodMFSetProdAssoc_hom_base]
+      exact prodBaseAssoc_prodBaseProdAssoc_pentagon Y Y' Y'' M)
+
+/-- **The pentagon identity on the MF-sets of bases** for two circle MF-sets and two MF-sets:
+the two ways from the MF-set of bases of `((Y × Y') × M) × M'` to that of
+`Y × (Y' × (M × M'))` agree. Both send a point `(((n, n', u), q), q')` of a cell to
+`((n, (n', (q, q'))), u)`, since the shifts of the associators and of the identity are `0`. -/
+@[reassoc]
+theorem prodBaseProdAssoc_prodAssoc_pentagon (Y : CircleMFSet.{v}) (Y' : CircleMFSet.{v'})
+    (M M' : MFSet.{0}) :
+    MFSet.prodMap (prodBaseProdAssoc Y Y' M).hom (𝟙 M') ≫
+        (prodBaseProdAssoc Y (Y'.prodMFSet M) M').hom ≫
+        prodBaseMap (𝟙 Y) (prodMFSetAssoc Y' M M').hom =
+      (MFSet.prodAssoc (Y.prodBase Y') M M').hom ≫ (prodBaseProdAssoc Y Y' (M.prod M')).hom := by
+  -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
+  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
+  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  -- As in `prodBaseAssoc_prodBaseProdAssoc_pentagon`, the composites are rewritten as terms.
+  refine (MFSet.comp_iso_apply (MFSet.prodMap (prodBaseProdAssoc Y Y' M).hom (𝟙 M'))
+    ((prodBaseProdAssoc Y (Y'.prodMFSet M) M').hom ≫ prodBaseMap (𝟙 Y) _) p x).trans ?_
+  refine (MFSet.comp_iso_apply (prodBaseProdAssoc Y (Y'.prodMFSet M) M').hom
+    (prodBaseMap (𝟙 Y) _) _ _).trans ?_
+  refine Eq.trans ?_ (MFSet.comp_iso_apply (MFSet.prodAssoc (Y.prodBase Y') M M').hom
+    (prodBaseProdAssoc Y Y' (M.prod M')).hom p x).symm
+  simp only [prodBaseProdAssoc_hom_iso_apply, MFSet.prodMap_iso, prodBaseMap_iso_apply,
+    MFSet.prodAssoc_hom_iso, prodMFSetAssoc_hom_base_iso_apply, prodMFSetAssoc_hom_shift_apply]
+  -- The first step, applied to `x`, stated as a term as in the pentagon above.
+  have h := PLCell.Iso.hom_prod_apply ((prodBaseProdAssoc Y Y' M).hom.iso p.1)
+    (MFSet.Hom.iso (𝟙 M') p.2) x
+  rw [prodBaseProdAssoc_hom_iso_apply, MFSet.id_iso_apply] at h
+  rw [congrFun (PLCell.coe_prodAssoc ((Y.prodBase Y').cell p.1.1) (M.cell p.1.2)
+    (M'.cell p.2)) x]
+  refine Prod.ext (Prod.ext ?_ ?_) ?_ <;> dsimp only
+  · exact (MFSet.id_iso_apply Y.base _ _).trans (congrArg (fun y => y.1.1.1) h)
+  · -- After `prodMFSetAssoc_hom_base_iso_apply`, these are isomorphisms of cells of
+    -- `MFSet.prodAssoc`, which are `PLCell.prodAssoc` by definition.
+    refine (congrFun (PLCell.coe_prodAssoc (Y'.base.cell _) (M.cell _) (M'.cell _)) _).trans ?_
+    exact congrArg (fun y => (y.1.1.2.1, (y.1.1.2.2, y.2))) h
+  · rw [id_shift_apply, sub_zero, zero_add]
+    exact congrArg (fun y => y.1.2) h
+
+/-- **The pentagon identity** for two circle MF-sets and two MF-sets: the two ways of
+reassociating `((Y × Y') × M) × M'` to `Y × (Y' × (M × M'))`, with the mixed associator
+`prodMFSetProdAssoc` and the associator `prodMFSetAssoc` of the product of a circle MF-set with
+MF-sets, agree. On spaces both ways are identities, and on the MF-sets of bases this is
+`prodBaseProdAssoc_prodAssoc_pentagon`. -/
+@[reassoc]
+theorem prodMFSetProdAssoc_prodMFSetAssoc_pentagon (Y : CircleMFSet.{v})
+    (Y' : CircleMFSet.{v'}) (M M' : MFSet.{0}) :
+    prodMFSetMap (prodMFSetProdAssoc Y Y' M).hom (𝟙 M') ≫
+        (prodMFSetProdAssoc Y (Y'.prodMFSet M) M').hom ≫
+        prodMap (𝟙 Y) (prodMFSetAssoc Y' M M').hom =
+      (prodMFSetAssoc (Y.prod Y') M M').hom ≫ (prodMFSetProdAssoc Y Y' (M.prod M')).hom :=
+  hom_ext
+    (by
+      -- On spaces, both ways are identities; `rfl` sees `Prod.map id id` as `id` by eta for pairs.
+      simp only [comp_spaceMap, prodMFSetMap_spaceMap, prodMap_spaceMap, id_spaceMap,
+        prodMFSetAssoc_hom_spaceMap, prodMFSetProdAssoc_hom_spaceMap]
+      rfl)
+    (by
+      simp only [comp_base, prodMFSetMap_base, prodMap_base, prodMFSetAssoc_hom_base,
+        prodMFSetProdAssoc_hom_base]
+      exact prodBaseProdAssoc_prodAssoc_pentagon Y Y' M M')
+
+end Pentagon
 
 end CircleMFSet
 
