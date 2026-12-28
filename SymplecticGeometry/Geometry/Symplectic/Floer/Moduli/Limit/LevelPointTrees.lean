@@ -20,11 +20,10 @@ a point off `Z j`, either such a merged tree, or the vanishing of the energies a
 sums of the root components that fall there and of their descendants.
 
 This file turns those clauses, for fixed data, into the data that a bubbling limit is built from:
-the trees `T j z` at the points of `Z j`; for each level `j`, the finite set `P j` of the points
-`(s₀ a, t)` of the strip `ℝ × [0, 1)`, `t` the representative of `t₀ a` in `[0, 1)`, of the
-root components `a` of the level that lie off `Z j` and at which a merged tree is given; and the
-trees `R j z` with their spheres `U j z` at the points of `Z j ∪ P j`. Its conclusion is in the
-form of the hypotheses of
+the trees `T j z` at the points of `Z j`; for each level `j`, a finite set `P j` of points of the
+strip `ℝ × [0, 1)` off `Z j`; and the trees `R j z` with their spheres `U j z` at the points of
+`Z j ∪ P j`. A root component `a` is read at the point `(s₀ a, t)` of the strip, `t` the
+representative of `t₀ a` in `[0, 1)`. Its conclusion is in the form of the hypotheses of
 
 * `Trajectory.tendsto_energy_of_chain_of_bubbleLevelTree` (`Limit/TrajectoryEnergyLimit.lean`):
   `hRZ`, `hP` and `hroot`;
@@ -67,7 +66,7 @@ given or every root placed at `z` satisfies `V`.
 Then there are finite sets `P j` of points of `ℝ × [0, 1)` off `Z j` and a choice of data that
 satisfies `QZ j z` at the points of `Z j` and `QP j z` at the points of `P j`, such that every
 root placed neither at a point of `Z (i a)` nor at one of `P (i a)` satisfies `V`. -/
-theorem exists_finset_tree_of_forall_not_mem {N k : ℕ} {G : Type*} {H : G → Type*}
+theorem exists_finset_of_forall_notMem {N k : ℕ} {G : Type*} {H : G → Type*}
     {Z : Fin N → Finset (ℝ × ℝ)} {p : Fin k → Option (Fin k)} {i : Fin k → Fin N}
     {s₀ : Fin k → ℝ} {t₀ : Fin k → AddCircle (1 : ℝ)} {QZ : ∀ j, ∀ z ∈ Z j, ∀ g, H g → Prop}
     {QP : Fin N → ℝ × ℝ → ∀ g, H g → Prop} {V : Fin k → Prop}
@@ -234,7 +233,7 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) := by
   choose T hT using hB
-  obtain ⟨P, R, U, hRZ, hP, hroot⟩ := exists_finset_tree_of_forall_not_mem
+  obtain ⟨P, R, U, hRZ, hP, hroot⟩ := exists_finset_of_forall_notMem
     (H := fun R : BubbleLevelTree 0 ↦ R.ι → OnePoint ℂ → M)
     (fun j ↦ ⟨⟨BubbleLevelTree.single 0, fun _ _ ↦ v j 0⟩⟩) (fun j z hz ↦ (hT j z hz).2.2.2.2) hN
   refine ⟨fun j z ↦ T j z z.property, P, R, U, fun j z ↦ ⟨(hT j z z.property).1,
