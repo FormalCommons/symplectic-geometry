@@ -8,10 +8,12 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Topology.Compactification.OnePoint.Basic
+public import Mathlib.SetTheory.Cardinal.Finite
 public import SymplecticGeometry.Logic.Equiv.Subtype
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import SymplecticGeometry.SetTheory.Cardinal.NatCard
 
 /-!
 # Sums over a family of spheres of functions that vanish on constant maps
@@ -61,6 +63,11 @@ identity.
   `SymplecticGeometry.Floer.hasSameSpheres_sumElim_of_forall_const`,
   `SymplecticGeometry.Floer.hasSameSpheres_subtype`: reindexing a family, and adding or
   removing constant spheres, keeps its non-constant spheres.
+* `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_subtype`,
+  `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_fiber`: several families of spheres,
+  regrouped along a predicate or along the fibres of a map.
+* `SymplecticGeometry.Floer.hasSameSpheres_sumElim_assoc`: reassociating a disjoint union of
+  three families of spheres.
 
 ## References
 
@@ -316,6 +323,47 @@ a predicate `p` that holds at every non-constant sphere, keeps its non-constant 
 theorem hasSameSpheres_subtype (U : ι → OnePoint ℂ → M) {p : ι → Prop}
     (hp : ∀ x, (∀ m, U x ≠ fun _ ↦ m) → p x) : HasSameSpheres (fun x : Subtype p ↦ U x) U :=
   hasSameSpheres_comp_of_injective U Subtype.val_injective fun x hx ↦ ⟨⟨x, hp x hx⟩, rfl⟩
+
+/-- The spheres of families `V b`, for `b` in `s`, are those of the families with `p b` together
+with those of the families with `¬ p b`. -/
+theorem hasSameSpheres_sumElim_sigma_subtype {s : Type*} {α : s → Type*}
+    (V : (b : s) → α b → OnePoint ℂ → M) (p : s → Prop) :
+    HasSameSpheres (Sum.elim (Sigma.uncurry fun b : {b // p b} ↦ V b)
+      (Sigma.uncurry fun b : {b // ¬p b} ↦ V b)) (Sigma.uncurry V) := by
+  classical
+  convert hasSameSpheres_comp_equiv (Sigma.uncurry V)
+    (ι := (Σ b : {b // p b}, α b) ⊕ (Σ b : {b // ¬p b}, α b))
+    ((Equiv.sumSigmaDistrib _).symm.trans (Equiv.sigmaCongrLeft (Equiv.sumCompl p))) using 1
+  funext x
+  rcases x with x | x <;> rfl
+
+/-- The spheres of finitely many families `V b` are those of the families whose index `b` is
+alone in its fibre under a map `q`, together with, for each point `x` whose fibre has at least two
+elements, those of the families indexed by that fibre: the identification behind
+`Fintype.sum_eq_sum_add_sum_sum_fiber`. -/
+theorem hasSameSpheres_sumElim_sigma_fiber {s X : Type*} [Finite s] {α : s → Type*}
+    (V : (b : s) → α b → OnePoint ℂ → M) (q : s → X) :
+    HasSameSpheres (Sum.elim (Sigma.uncurry fun b : {b // ∀ b', q b' = q b → b' = b} ↦ V b)
+      (Sigma.uncurry fun x : {x // 1 < Nat.card {b // q b = x}} ↦
+        Sigma.uncurry fun b : {b // q b = x.val} ↦ V b)) (Sigma.uncurry V) := by
+  refine (HasSameSpheres.rfl.sumElim ?_).trans
+    (hasSameSpheres_sumElim_sigma_subtype V fun b ↦ ∀ b', q b' = q b → b' = b)
+  convert hasSameSpheres_comp_equiv _
+    ((Equiv.sigmaAssoc fun (x : {x // 1 < Nat.card {b // q b = x}})
+        (b : {b // q b = x.val}) ↦ α b).symm.trans
+      (Equiv.sigmaCongrLeft (β := fun b : {b // ¬∀ b', q b' = q b → b' = b} ↦ α b)
+        (Equiv.sigmaSubtypeFiberEquivSubtype q fun a ↦ (Nat.one_lt_card_fiber_iff q a).symm)))
+    using 1
+  funext ⟨x, b, j⟩
+  rfl
+
+/-- Reassociating a disjoint union of three families of spheres keeps its non-constant spheres. -/
+theorem hasSameSpheres_sumElim_assoc {ι' : Type*} (U : ι → OnePoint ℂ → M)
+    (V : κ → OnePoint ℂ → M) (W : ι' → OnePoint ℂ → M) :
+    HasSameSpheres (Sum.elim (Sum.elim U V) W) (Sum.elim U (Sum.elim V W)) := by
+  convert hasSameSpheres_comp_equiv (Sum.elim U (Sum.elim V W)) (Equiv.sumAssoc _ _ _) using 1
+  funext x
+  rcases x with (x | x) | x <;> rfl
 
 end SymplecticGeometry.Floer
 
