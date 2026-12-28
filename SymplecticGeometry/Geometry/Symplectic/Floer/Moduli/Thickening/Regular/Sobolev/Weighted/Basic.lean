@@ -16,7 +16,7 @@ import TauCeti.Analysis.Normed.Group.Basic
 
 The linearized operator of a thickened Floer trajectory `x` is made Fredholm on weighted Sobolev
 spaces: on the cylinder `i`, read in a frame `Φ i : x.CylinderFrame i F`, a section `η` lies in
-the weighted space when `e^{κ} η` lies in `W^{1,p}`, for a smooth weight `κ : ℝ → ℝ` whose
+the weighted space when `e^{κ} η` lies in `W^{1,r}`, for a smooth weight `κ : ℝ → ℝ` whose
 derivative is `-δ` near `-∞` and `δ` near `+∞`. Conjugating by `e^{κ}` shifts the limit loops of
 the frame: near `-∞` the stationary operator becomes that of `Φ.limitLoopAtBot + δ i`, near `+∞`
 that of `Φ.limitLoopAtTop - δ i`. This file fixes which rates `δ` are allowed. The weighted
