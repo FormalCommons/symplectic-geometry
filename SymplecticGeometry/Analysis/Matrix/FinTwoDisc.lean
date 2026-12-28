@@ -21,7 +21,9 @@ coordinates taken through a `2 × 2` matrix `A`, as `A *ᵥ v`:
 
 * a vector in an open disc is nonzero (`Matrix.ne_zero_of_norm_mulVec_lt`);
 * a vector outside a closed disc and one inside the open disc of the same radius are independent
-  (`mul_sub_mul_ne_zero_of_norm_lt_of_norm_lt`, `Matrix.det_ne_zero_of_norm_mulVec_lt`);
+  (`mul_sub_mul_ne_zero_of_norm_lt_of_norm_lt`, `Matrix.det_ne_zero_of_norm_mulVec_lt`), and so
+  are a vector outside a closed disc and one inside it with nonzero second coordinate
+  (`mul_sub_mul_ne_zero_of_norm_lt_of_norm_le`, `Matrix.det_ne_zero_of_norm_mulVec_lt_of_le`);
 * a matrix `N` whose entry `N 0 1` is large compared with its other entries sends the finite
   points of a small closed disc outside that disc (`Matrix.lt_norm_mulVec_of_norm_le`).
 -/

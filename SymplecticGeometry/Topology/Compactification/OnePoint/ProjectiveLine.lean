@@ -29,10 +29,15 @@ exactly when the determinant of the matrix with rows `u` and `w` vanishes
 while for any two vectors, zero or not, that give the same point the determinant vanishes
 (`OnePoint.det_eq_zero_of_ofHomogeneous_eq`). In the other direction, `OnePoint.toHomogeneous z`
 is a choice of homogeneous coordinates of `z`: `![a, 1]` for `a ∈ K` and `![1, 0]` for `∞`
-(`OnePoint.ofHomogeneous_toHomogeneous`). The Möbius transformation of an invertible matrix `g`
-acts as `g *ᵥ` on them (`OnePoint.ofHomogeneous_mulVec_toHomogeneous`). Over a proper
+(`OnePoint.ofHomogeneous_toHomogeneous`), and for `u ≠ 0` the coordinates
+`OnePoint.toHomogeneous (OnePoint.ofHomogeneous u)` are a nonzero multiple of `u`
+(`OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul`). The Möbius transformation of an
+invertible matrix `g` acts as `g *ᵥ` on them (`OnePoint.ofHomogeneous_mulVec_toHomogeneous`).
+Over a proper
 nontrivially normed field the map `OnePoint.ofHomogeneous` is continuous at every `u ≠ 0`
-(`OnePoint.continuousAt_ofHomogeneous`).
+(`OnePoint.continuousAt_ofHomogeneous`). Over a normed field, the point of `u ≠ 0` lies in the
+closed disc of radius `a / b` around `0`, for `0 < b`, exactly when `b * ‖u 0‖ ≤ a * ‖u 1‖`
+(`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`).
 -/
 
 public section

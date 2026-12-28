@@ -16,68 +16,62 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 /-!
 # The points off the necks and their map into the smoothed tree of spheres
 
-Let `C : TreeCurve L` be a tree of spheres, `x p ∈ ℂ` positions of its special points, `t f ∈ ℂ`
-gluing parameters and `r f` radii, one for each node. The plumbing of `C` at the nodes with
-`t f ≠ 0`, as in McDuff–Salamon's Appendix D and Pardon's §C.1, glues the annuli
-`‖t f‖ / r f < ‖z - a‖ < r f` around the flag points of such a node, at `a` on one side and `b` on
-the other, along `(z - a) (z' - b) = t f`, and leaves out the cores, the closed discs of radius
-`‖t f‖ / r f` around the two flag points.
+Let `C : TreeCurve L` be a tree of spheres, `Z e` invertible coordinate matrices at its branches,
+`y p ∈ ℂ²` homogeneous coordinates of its special points, `τ f ∈ ℂ` gluing parameters and `r f`
+radii, one for each node. At a branch `e`, a point `z` of its component has the coordinates
+`![a, b] = adjugate (Z e) *ᵥ OnePoint.toHomogeneous z`, those of the point `(Z e)⁻¹ • z` up to the
+factor `det (Z e)`. The plumbing of `C` at the nodes with `τ f ≠ 0` along the branch matrices
+`C.branchMatrix Z τ` of `Smooth/Plumbing/Matrix.lean`, as in McDuff–Salamon's Appendix D and
+Pardon's §C.1, glues the two ends of such a node along `u * u' = τ f`, `u` and `u'` being the
+points in the coordinates of the branch and of its reverse, and leaves out the cores
+`‖u‖ ≤ ‖τ f‖ / r f`. A core may contain the point `∞` of its component.
 
-`TreeCurve.offNecks C x t r` is the set of points of the normalization `Σ _ : C.V, OnePoint ℂ`
-that lie in none of these closed discs, for the nodes with `t f ≠ 0`; a node with `t f = 0`
-removes nothing. It is open (`TreeCurve.isOpen_offNecks`), and when the radii fit the necks
-(`TreeCurve.NeckDiscs`, for the affine coordinates `!![1, x (.inl e); 0, 1]` at the flag
-points and the vectors `![x p, 1]` of the special points) it contains the special points that
-survive the smoothing, the marks and the flag points of the nodes with `t f = 0`
+`TreeCurve.offNecks C Z τ r` is the set of points of the normalization `Σ _ : C.V, OnePoint ℂ`
+whose coordinates at every branch out of their component over a node with `τ f ≠ 0` satisfy
+`‖τ f‖ * ‖b‖ < r f * ‖a‖`; a node with `τ f = 0` removes nothing. For invertible coordinate
+matrices and positive radii it is open (`TreeCurve.isOpen_offNecks`): by
+`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`, on each component it leaves out the
+images of finitely many closed discs under Möbius transformations. When the radii fit the necks
+(`TreeCurve.NeckDiscs`), it contains the special points that survive the smoothing, the marks and
+the flag points of the nodes with `τ f = 0`, at the points of their vectors
 (`TreeCurve.NeckDiscs.mk_specialPoint_mem_offNecks`).
 
-`TreeCurve.smoothingIncl C x t h hx` sends a point `⟨u, z⟩` of the normalization to the glued
-curve of the smoothed tree `C.smoothing t h hx` of `Smoothing/Basic.lean`: to the class of `u`,
-at the image of `z` under the Möbius transformation `TreeCurve.smoothingMoebius C Z t u` of
-`Smoothing/Basic.lean` for the affine coordinates `Z e = !![1, x (.inl e); 0, 1]`, the invertible
-transition matrix of the plumbing matrices from `u` to the base component of the class, by which
-`TreeCurve.smoothingPoint` places the special points too.
-A Möbius transformation is continuous, so the map is continuous
-(`TreeCurve.continuous_smoothingIncl`). It sends
-each surviving special point of `C`, at its position `x p`, to the corresponding special point of
-the smoothed tree (`TreeCurve.smoothingIncl_smoothingSpecialPointIndex`): the marks to the marks
-(`TreeCurve.smoothingIncl_mark`), and the flag points of a node with `t f = 0` to its node
+`TreeCurve.smoothingIncl C τ h hy` sends a point `⟨u, z⟩` of the normalization to the glued curve
+of the smoothed tree `C.smoothing τ h hy` of `Smoothing/Basic.lean`: to the class of `u`, at the
+image of `z` under the Möbius transformation `TreeCurve.smoothingMoebius C Z τ u`, by which
+`TreeCurve.smoothingPoint` places the special points too. It is continuous
+(`TreeCurve.continuous_smoothingIncl`), and sends each surviving special point of `C`, at the
+point of its vector, to the corresponding special point of the smoothed tree
+(`TreeCurve.smoothingIncl_smoothingSpecialPointIndex`): the marks to the marks
+(`TreeCurve.smoothingIncl_mark`), and the flag points of a node with `τ f = 0` to its node
 (`TreeCurve.smoothingIncl_flag_of_eq_zero`).
 
-The map is not injective on the points off the necks: across a node with `t f ≠ 0`, a point
-`z` of the annulus on one side and the point `b + t f / (z - a)` on the other have the same
-image. Nor is its restriction to one component open at the flag points of a node with
-`t f = 0`, since the other branch of the node meets every neighbourhood of their image. Away from
-these, the map is an open embedding on each component. Let `TreeCurve.zeroFlagPoints C x t` be
-the flag points of the nodes with `t f = 0`, at their positions. If the radii fit the necks, the
-map restricted to the points of one component off the necks and outside
-`TreeCurve.zeroFlagPoints C x t` is an open embedding
-(`TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk`): such a point is never sent
-to a flag point of the smoothed tree, since a point off the necks sent there is the flag point of
-`C` of a node with `t f = 0`, at its position, by the plumbing relation below, and off the flag
-points the quotient map onto the glued curve is an open embedding
-(`TauCeti.NodalGluing.isOpenEmbedding_domRestrict_quotient_mk`). Hence the map restricted to all
-the points off the necks outside `TreeCurve.zeroFlagPoints C x t` is open, component by component
-(`TreeCurve.NeckDiscs.isOpenMap_domRestrict_smoothingIncl`).
+The map identifies the points of the annuli of a smoothed node across it, and on one component it
+is not open at the flag points of a node with `τ f = 0`, since the other branch of the node meets
+every neighbourhood of their image. Let `TreeCurve.zeroFlagPoints C y τ` be these flag points, at
+the points of their vectors. If the radii fit the necks and no vector `y p` vanishes, the map
+restricted to the points of one component off the necks and outside
+`TreeCurve.zeroFlagPoints C y τ` is an open embedding
+(`TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk`): by the plumbing relation
+below such a point is never sent to a flag point of the smoothed tree, and off the flag points the
+quotient map onto the glued curve is an open embedding
+(`TauCeti.NodalGluing.isOpenEmbedding_domRestrict_quotient_mk`). So the map restricted to all
+these points is open (`TreeCurve.NeckDiscs.isOpenMap_domRestrict_smoothingIncl`).
 
 Two points off the necks have the same image exactly when they are equal, or are the two flag
-points of a node with `t f = 0`, or lie on the two ends of a branch `e` over a node with
-`t f ≠ 0`, at finite points `z` and `z'` with `(z - a) (z' - b) = t f`, `a` and `b` being the
-positions of the flag points of `e` and of its reverse
-(`TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`). The images of two points agree on the
-glued curve of the smoothed tree either on its normalization, which is the case of two points of
-one class, or as the two flag points of a node with `t f = 0`, whose preimages off the necks are
-those flag points of `C`. For two points of one class, the argument of
-`TreeCurve.NeckDiscs.ofHomogeneous_transitionMatrix_mulVec_ne` in `Smoothing/Neck.lean` carries
-over (`TreeCurve.NeckDiscs.eq_or_exists_mul_eq_of_ofHomogeneous_eq`): the transition matrices
-split at the median `m` of the two components and the base component
+points of a node with `τ f = 0`, or lie on the two ends of a branch `e` over a node with
+`τ f ≠ 0` with coordinates `![a, b]` at `e` and `![a', b']` at its reverse such that
+`a * a' = τ f * b * b'` (`TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`). For two points
+of one class this follows the argument of
+`TreeCurve.NeckDiscs.ofHomogeneous_transitionMatrix_mulVec_ne`
+in `Smoothing/Neck.lean` (`TreeCurve.NeckDiscs.eq_or_exists_mul_eq_of_ofHomogeneous_eq`): the
+transition matrices split at the median `m` of the two components and the base component
 (`TreeCurve.det_transitionMatrix_mulVec_eq_zero_of_isBetween`), and seen from `m` a point off the
-necks on another component lands in the open disc at the first neck towards it, and in the core
-of that neck unless it lies on the next component
-(`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul` of
-`Smoothing/Basic.lean`, whose hypothesis at the last neck holds off the necks). So two points on
-different components can only meet across one smoothed node, where the condition is the equation
-above, the Möbius map of the plumbing matrix being `z' ↦ a + t f / (z' - b)`.
+necks on another component lands in the open disc at the first neck towards it, and in its core
+unless it lies on the next component (`TreeCurve.NeckDiscs.eq_or_norm_lt_transitionMatrix_mulVec`).
+By `adjugate_mulVec_branchMatrix_mulVec`, the branch matrix of `e` sends the coordinates
+`![a', b']` at the reverse of `e` to `det (Z e) • ![τ f * b', a']` at `e`, which gives the
+relation above.
 
 ## Main definitions
 
