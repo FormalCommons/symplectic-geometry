@@ -20,6 +20,7 @@ import TauCeti.Topology.FiberBundle.Separation
 import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Topology.FiberBundle.Basic
+import SymplecticGeometry.Topology.Constructions.Subtype
 
 /-!
 # The rescaled family of a map near the zero section of a vector bundle
@@ -204,7 +205,6 @@ theorem tendsto_vectorBundleRescaledFamily_zero (e : Trivialization F (π F V)) 
       (e (ψ ⟨_, hw⟩)).2 = g w) :
     Tendsto (fun t ↦ vectorBundleRescaledFamily ψ (z, t)) (𝓝[>] 0)
       (𝓝 ⟨z.proj, e.symm z.proj (L (e z).2)⟩) := by
-  classical
   set x := z.proj
   set w₀ := (e z).2
   -- the inverse of `e`, as a map of `B × F`, continuous on `e.baseSet × F`
@@ -226,12 +226,9 @@ theorem tendsto_vectorBundleRescaledFamily_zero (e : Trivialization F (π F V)) 
   have hU : ∀ᶠ t in 𝓝[>] 0, vectorBundleFiberScaling F V (z, t) ∈ U :=
     hm (U.isOpen.mem_nhds h0)
   -- the points `m_t z` of `U`, with a junk value elsewhere
-  set σ : Icc (0 : ℝ) 1 → U := fun t ↦
-    if h : vectorBundleFiberScaling F V (z, t) ∈ U then ⟨_, h⟩ else ⟨_, h0⟩ with hσ_def
-  have hσ : ∀ t (h : vectorBundleFiberScaling F V (z, t) ∈ U), σ t = ⟨_, h⟩ := fun t h ↦ by
-    simp only [hσ_def]
-    split_ifs
-    rfl
+  set σ : Icc (0 : ℝ) 1 → U := fun t ↦ Subtype.mkD (vectorBundleFiberScaling F V (z, t)) ⟨_, h0⟩
+  have hσ : ∀ t (h : vectorBundleFiberScaling F V (z, t) ∈ U), σ t = ⟨_, h⟩ := fun _ h ↦
+    Subtype.mkD_of_pos h _
   have hy : Tendsto (fun t ↦ ψ (σ t)) (𝓝[>] 0) (𝓝 (zeroSection F V x)) := by
     refine hψ0 ▸ hψ.tendsto.comp (tendsto_subtype_rng.2 ?_)
     exact hm.congr' (hU.mono fun t ht ↦ by simp [hσ t ht])

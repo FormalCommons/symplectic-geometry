@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark
+public import SymplecticGeometry.Topology.Constructions.Subtype
 
 /-!
 # Regluing a stable tree of spheres
@@ -21,7 +22,7 @@ marks `inr j`. The marks `inl k` keep their coordinates `y (inr (inl k))`
 `TreeCurve.plumbComponent C q`, computed with the branch matrices of the moved coordinate
 matrices `Z e * !![1, σ e; 0, 1]` (`TreeCurve.reglueCrossRatios`), wherever these cross ratios
 lie in `moduliSet (K ⊕ M)`, and the point `C.toModuli hC` of the tree elsewhere
-(`Moduli.mkD`), as `TreeCurve.plumb` is defined for the plumbing matrices.
+(`Subtype.mkD`), as `TreeCurve.plumb` is defined for the plumbing matrices.
 
 Near `((0, 0), x₀)`, `x₀ j = y (inr (inr j))`, for invertible `Z` and coordinates `y` as in
 `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`, the cross ratios lie in
@@ -30,7 +31,7 @@ Near `((0, 0), x₀)`, `x₀ j = y (inr (inr j))`, for invertible `Z` and coordi
 (`TreeCurve.eventually_continuousAt_reglueBase`). Both follow from the statements of
 `Smooth/Plumbing/Branch.lean` for all the marks, composed with the continuous map that adds the
 fixed coordinates of the marks `inl k`, and the continuity then follows from
-`Moduli.continuousAt_mkD`, as `TreeCurve.eventually_continuousAt_plumb` does.
+`ContinuousAt.subtype_mkD`, as `TreeCurve.eventually_continuousAt_plumb` does.
 
 At node positions `0` and gluing parameters `0`, if `y` are coordinates of the actual special
 points of `C`, the regluing is `remarkBase` (`Smooth/Remark.lean`) at the position over
@@ -152,13 +153,13 @@ where these cross ratios are not in `moduliSet (K ⊕ M)`. -/
 def reglueBase (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) : Moduli (K ⊕ M) :=
-  Moduli.mkD (C.reglueCrossRatios y Z σ τ x) (C.toModuli hC)
+  Subtype.mkD (C.reglueCrossRatios y Z σ τ x) (C.toModuli hC)
 
 /-- The definition of the regluing of a stable tree of spheres. -/
 theorem reglueBase_def (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) :
-    C.reglueBase hC y Z σ τ x = Moduli.mkD (C.reglueCrossRatios y Z σ τ x) (C.toModuli hC) :=
+    C.reglueBase hC y Z σ τ x = Subtype.mkD (C.reglueCrossRatios y Z σ τ x) (C.toModuli hC) :=
   (rfl)
 
 /-- Where the cross ratios of the marks for regluing lie in `moduliSet (K ⊕ M)`, they are the
@@ -169,7 +170,7 @@ theorem coe_reglueBase_of_mem (hC : C.IsStable) {y : C.Flag × Bool ⊕ (K ⊕ M
     (h : C.reglueCrossRatios y Z σ τ x ∈ moduliSet (K ⊕ M)) :
     (C.reglueBase hC y Z σ τ x : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ) =
       C.reglueCrossRatios y Z σ τ x := by
-  rw [reglueBase_def, Moduli.coe_mkD_of_mem h]
+  rw [reglueBase_def, Subtype.coe_mkD_of_pos h]
 
 /-- Where the cross ratios of the marks for regluing are not in `moduliSet (K ⊕ M)`, the regluing
 is the point of the tree. -/
@@ -178,7 +179,7 @@ theorem reglueBase_of_notMem (hC : C.IsStable) {y : C.Flag × Bool ⊕ (K ⊕ M)
     {τ : C.Flag → ℂ} {x : M → Fin 2 → ℂ}
     (h : C.reglueCrossRatios y Z σ τ x ∉ moduliSet (K ⊕ M)) :
     C.reglueBase hC y Z σ τ x = C.toModuli hC := by
-  rw [reglueBase_def, Moduli.mkD_of_notMem h]
+  rw [reglueBase_def, Subtype.mkD_of_neg h]
 
 /-! ### Near `((0, 0), x₀)` -/
 
@@ -251,8 +252,7 @@ theorem eventually_continuousAt_reglueBase (hC : C.IsStable) (hdet : ∀ e, (Z e
     (C.eventually_reglueCrossRatios_mem_moduliSet y hy hZ hC hdet).eventually_nhds]
     with p hc hmem
   simp only [reglueBase_def]
-  exact Moduli.continuousAt_mkD (hc.comp (C.continuous_prodMap_reglueMarks y).continuousAt)
-    hmem _
+  exact (hc.comp (C.continuous_prodMap_reglueMarks y).continuousAt).subtype_mkD hmem _
 
 end Near
 
