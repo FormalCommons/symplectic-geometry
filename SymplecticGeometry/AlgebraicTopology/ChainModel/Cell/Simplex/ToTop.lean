@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicTopology.TopologicalSimplex
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Basic
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import TauCeti.AlgebraicTopology.TopologicalSimplex
 
 /-!
@@ -212,12 +213,10 @@ theorem simplexHomeomorphToTop_simplexFacetIncl_apply (i : Fin (n + 2)) (x : sim
       SimplexCategory.toTop.map (SimplexCategory.δ i) (simplexHomeomorphToTop n x) := by
   refine ULift.ext ?_
   rw [simplexFacetIncl_apply, SimplexCategory.toTop_map_down, down_simplexHomeomorphToTop_apply,
-    down_simplexHomeomorphToTop_apply, coe_inv_simplexFaceIso_apply,
-    map_eqToHom_simplex_apply (card_simplexFacet_sub_one i).symm,
+    down_simplexHomeomorphToTop_apply, coe_inv_simplexFaceIso_simplexFacet_eqToHom_apply,
     Convexity.StdSimplex.map_map, Convexity.StdSimplex.map_map]
-  refine congrArg (Convexity.StdSimplex.map · _) (funext fun j => ?_)
-  rw [simplexEnum_simplexFacet, Fin.cast_cast, Fin.cast_eq_self]
-  exact (SimplexCategory.δ_apply i j.down).symm
+  exact congrArg (Convexity.StdSimplex.map · _)
+    (funext fun j => (SimplexCategory.δ_apply i j.down).symm)
 
 /-- The codimension-one faces of the standard simplex, on the points of Mathlib's
 `Convexity.StdSimplex`: for `i : Fin (n + 2)`, the inclusion of the face opposite to `i`, read on
@@ -231,13 +230,9 @@ theorem down_simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet (i : Fin (n 
         (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i)) x)).down := by
   have h := congrArg ULift.down (simplexHomeomorphToTop_simplexFacetIncl_apply i
     (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i)) x))
-  -- The two casts along the number of vertices of the face cancel.
-  have hx : ConcreteCategory.hom (eqToHom (congrArg simplex.{u}
-      (card_simplexFacet_sub_one i).symm))
-        (ConcreteCategory.hom (eqToHom (congrArg simplex.{u}
-          (card_simplexFacet_sub_one i))) x) = x := by
-    rw [← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, ConcreteCategory.id_apply]
-  rw [simplexFacetIncl_apply, hx, SimplexCategory.toTop_map_down] at h
+  rw [simplexFacetIncl_apply,
+    eqToHom_symm_eqToHom_apply (congrArg simplex.{u} (card_simplexFacet_sub_one i)),
+    SimplexCategory.toTop_map_down] at h
   exact h.trans (congrArg (Convexity.StdSimplex.map · _) (funext (SimplexCategory.δ_apply i)))
 
 end PLCell
