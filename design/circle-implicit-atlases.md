@@ -1331,7 +1331,7 @@ The steps, in building order:
       the contraction of `F` filling the collar. This step proves that
       extension itself; for the induction and the gluing the precedent is
       `MFSet.IsSaturated.exists_restrict_union_extension` and
-      `MFSet.exists_comp_eq_of_injective`. Here
+      `MFSet.IsSaturated.exists_comp_eq_of_injective`. Here
       $F=ES^1$, the second factor of $E(X)$. No blockers.
    b. **The Thom cocycle on a fibre circle**,
       `Circle/Chains/FibreCycle.lean`. For a circle pair
