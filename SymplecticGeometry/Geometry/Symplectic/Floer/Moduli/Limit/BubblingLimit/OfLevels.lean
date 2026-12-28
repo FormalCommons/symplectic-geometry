@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.Energy
 public import SymplecticGeometry.Algebra.BigOperators.Fin
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Chain
 import SymplecticGeometry.Topology.Instances.AddCircle.EquivIco
@@ -54,6 +54,13 @@ of spherical classes along the points.
   `SymplecticGeometry.Floer.BubblingLimit.tree_ofLevels`,
   `SymplecticGeometry.Floer.BubblingLimit.sphere_ofLevels`: the fields of the limit read as the
   data.
+* `SymplecticGeometry.Floer.BubblingLimit.energy_toTrajectory_ofLevels`: the energy of the
+  trajectory of the limit, read from `BubblingLimit.energy_toTrajectory`
+  (`Limit/BubblingLimit/Energy.lean`) as a sum over the flat levels `i` and the points of
+  `Z (lev i) ∪ P i`; up to the numbering of the levels, this is the right side of
+  `Trajectory.tendsto_energy_of_chain_of_bubbleLevelTree` (`Limit/TrajectoryEnergyLimit.lean`).
+  The sum over the points of the limit is carried to the strip along `(s, t) ↦ (s, ↑t)`, which
+  is injective on `ℝ × [0, 1)`.
 
 ## References
 
@@ -66,7 +73,7 @@ of spherical classes along the points.
 public noncomputable section
 
 open Filter Set TauCeti
-open scoped Manifold Topology OnePoint
+open scoped Manifold Topology OnePoint TauCeti.ComplexManifold
 
 namespace SymplecticGeometry.Floer
 
@@ -81,6 +88,8 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
 
 namespace BubblingLimit
+
+attribute [local instance] Complex.finrank_real_complex_fact
 
 variable {L k : ℕ} {K : Fin (L + 1) → ℕ}
 
@@ -296,6 +305,38 @@ theorem sphere_ofLevels (x : (i : Fin (k + 1)) × ((Z (lev i).1 (lev i).2 ∪ P 
     (ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P hZP R U
       hU hβ hne).sphere x = U x.1 (x.2.val.1, AddCircle.equivIco 1 0 x.2.val.2) :=
   rfl
+
+/-- **The energy of the trajectory of the bubbling limit of the data**: the sum, over the flat
+levels `i`, of the integral over `ℝ × [0, 1]` of the Floer energy density of the map
+`v (lev i)` along the flow line `ℓ (lev i)`, and, over the points `z` of `Z (lev i) ∪ P i`, of
+Tau Ceti's energies of the spheres `U i z X` of the tree at `z`, for the almost complex structure
+of `σ` at the point `ℓ (lev i) z.1` of the flow line and the complex structure and orientation of
+the Riemann sphere. -/
+theorem energy_toTrajectory_ofLevels :
+    (ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P hZP R U
+      hU hβ hne).toTrajectory.energy =
+      ∑ i, ((∫ z in univ ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
+          (σ.flowLineHamiltonian (ℓ (lev i).1 (lev i).2)) (v (lev i).1 (lev i).2) z) +
+        ∑ z ∈ Z (lev i).1 (lev i).2 ∪ P i, ∑ X,
+          ω.energy (σ.J ((ℓ (lev i).1 (lev i).2).curve z.1)) OnePoint.almostComplexStructure
+            (complexCurveOrientation ℂ (OnePoint ℂ)) (U i z X)) := by
+  rw [energy_toTrajectory, Finset.sum_add_distrib, Fintype.sum_sigma]
+  refine congrArg _ (Finset.sum_congr rfl fun i _ ↦ ?_)
+  have hS (z) (hz : z ∈ Z (lev i).1 (lev i).2 ∪ P i) : z ∈ univ ×ˢ Ico (0 : ℝ) (0 + 1) := by
+    simpa using hZP i hz
+  have hinj : InjOn (fun z : ℝ × ℝ ↦ (z.1, (z.2 : AddCircle (1 : ℝ))))
+      (Z (lev i).1 (lev i).2 ∪ P i : Finset _) :=
+    ((injOn_id univ).prodMap (AddCircle.injOn_coe_Ico (p := (1 : ℝ)) 0)).mono hS
+  -- the energies of the spheres of the tree `R i w` at a point `w` of the strip
+  let G (w : ℝ × ℝ) : ℝ := ∑ X, ω.energy (σ.J ((ℓ (lev i).1 (lev i).2).curve w.1))
+    OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (U i w X)
+  -- The tree and the spheres of the limit at a point `y` are those at `(y.1, t)`, `t` the
+  -- representative of `y.2` in `[0, 1)`. This holds by the definition of `ofLevels`, which
+  -- `tree_ofLevels` and `sphere_ofLevels` cannot rewrite under the dependent sum over the tree.
+  refine (Finset.sum_coe_sort _ fun y : ℝ × AddCircle (1 : ℝ) ↦
+    G (y.1, AddCircle.equivIco 1 0 y.2)).trans ((Finset.sum_image hinj).trans ?_)
+  exact Finset.sum_congr rfl fun z hz ↦
+    congrArg G (AddCircle.mk_fst_equivIco_coe_snd_of_mem (hS z hz).2)
 
 end Reading
 
