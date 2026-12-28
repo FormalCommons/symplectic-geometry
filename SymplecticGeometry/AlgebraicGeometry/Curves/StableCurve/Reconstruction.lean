@@ -380,10 +380,9 @@ theorem fst_marking_point_eq_iff [Fintype L] (hC : C.IsStable) {v : C.V} {i : L}
   obtain ⟨e, hes, he⟩ := exists_crosses_of_ne (Ne.symm hi)
   obtain ⟨j, k, hjk, hj, hk⟩ := exists_ne_crosses hC e
   rw [hes] at hj hk
-  have hi' := pointToward_eq_flagPoint hes he
   obtain hji | hji := ne_or_eq j i
-  · exact h j hji ((pointToward_eq_flagPoint hes hj).trans hi'.symm)
-  · exact h k (hji ▸ hjk.symm) ((pointToward_eq_flagPoint hes hk).trans hi'.symm)
+  · exact h j hji ((pointToward_eq_pointToward_iff_crosses hes he).2 hj)
+  · exact h k (hji ▸ hjk.symm) ((pointToward_eq_pointToward_iff_crosses hes he).2 hk)
 
 end Stable
 

@@ -862,6 +862,12 @@ theorem coe_toModuli (hC : C.IsStable) :
     (C.toModuli hC : (Fin 4 ↪ L) → OnePoint ℂ) = C.crossRatios :=
   (rfl)
 
+/-- `Subtype.mkD` of the cross ratios of a stable tree of spheres, with any default, is the point
+of the tree. -/
+theorem mkD_crossRatios (hC : C.IsStable) (d : Moduli L) :
+    Subtype.mkD C.crossRatios d = C.toModuli hC :=
+  Subtype.ext (by rw [Subtype.coe_mkD_of_pos (C.crossRatios_mem_moduliSet hC), coe_toModuli])
+
 /-- Isomorphic stable trees of spheres give the same point of the space of stable curves. -/
 theorem toModuli_eq_of_iso {C' : TreeCurve L} (e : C.Iso C') (hC : C.IsStable)
     (hC' : C'.IsStable) : C.toModuli hC = C'.toModuli hC' :=
