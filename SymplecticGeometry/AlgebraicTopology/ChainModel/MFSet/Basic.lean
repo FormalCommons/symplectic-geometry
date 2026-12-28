@@ -61,6 +61,9 @@ application of these chain models.
   identifications, which `SymplecticGeometry.MFSet.Hom.comp` inherits from its factors.
 * `SymplecticGeometry.MFSet.faceIso_faceIso_apply_of_eq`: the strict transitivity of the face
   identifications of any MF-set, on points, with the indices of the faces given up to equality.
+* `SymplecticGeometry.MFSet.inv_faceIso_top_apply_coe`,
+  `SymplecticGeometry.MFSet.inv_faceIso_faceIso_apply_coe`: the two axioms on points, for the
+  inverses of the face identifications.
 
 ## References
 
@@ -160,6 +163,35 @@ theorem faceIso_faceIso_apply_of_eq {i : Y.ι} {s : (Y.cell i).Idx}
   obtain rfl : z = (Y.cell i).faceFaceIso s t x :=
     Subtype.ext (hz.trans ((Y.cell i).faceFaceIso_apply_coe s t x).symm)
   exact hY
+
+/-- The inverse of the face identification of `Y` at the greatest stratum of `Y.cell i`, followed
+by the inclusion of the face, is the isomorphism `eqToHom` of cells along
+`SymplecticGeometry.MFSet.faceIdx_top`, by the first axiom of an MF-set. -/
+theorem inv_faceIso_top_apply_coe (i : Y.ι) (y : Y.cell (Y.faceIdx i ⊤)) :
+    (inv (Y.faceIso i ⊤) y).val =
+      ConcreteCategory.hom (eqToHom (congrArg Y.cell (Y.faceIdx_top i))) y := by
+  rw [Y.faceIso_top, IsIso.inv_comp, inv_eqToHom, ConcreteCategory.comp_apply,
+    PLCell.inv_faceTopIso_apply_coe]
+
+/-- The inverses of the face identifications of `Y` compose as faces do: for a stratum `u` of the
+face at `s` of `Y.cell i`, a point `x` of the cell of the face index at the image of `u` under
+`Y.faceIso i s`, sent back by the inverse identification at that image and then by the inverse
+identification at `s`, is the point of `Y.cell i` that the inverse identification at `u.val`
+gives for `x`, cast along `SymplecticGeometry.MFSet.faceIdx_faceIdx`. -/
+theorem inv_faceIso_faceIso_apply_coe (i : Y.ι) (s : (Y.cell i).Idx)
+    (u : ((Y.cell i).face s).Idx) (x : Y.cell (Y.faceIdx _ ((Y.faceIso i s).idxIso u))) :
+    (inv (Y.faceIso i s) (inv (Y.faceIso _ ((Y.faceIso i s).idxIso u)) x).val).val =
+      (inv (Y.faceIso i u.val)
+        (ConcreteCategory.hom (eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx i s u))) x)).val := by
+  obtain ⟨y, rfl⟩ : ∃ y, Y.faceIso _ ((Y.faceIso i s).idxIso u)
+      (PLCell.Iso.face (Y.faceIso i s) u y) = x :=
+    ⟨inv (PLCell.Iso.face (Y.faceIso i s) u) (inv (Y.faceIso _ _) x), by
+      simp only [IsIso.inv_hom_id_apply]⟩
+  have hy := ConcreteCategory.congr_hom (Y.faceIso_faceIso i s u) y
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hy
+  rw [IsIso.hom_inv_id_apply, PLCell.Iso.face_apply_coe, IsIso.hom_inv_id_apply, hy,
+    IsIso.hom_inv_id_apply]
+  exact (PLCell.faceFaceIso_apply_coe _ s u y).symm
 
 /-! ### Morphisms -/
 
