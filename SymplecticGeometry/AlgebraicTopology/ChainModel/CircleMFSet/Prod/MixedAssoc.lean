@@ -349,9 +349,9 @@ def prodMFSetProdAssoc : (Y.prod Y').prodMFSet M ≅ Y.prod (Y'.prodMFSet M) :=
     -- At `p`, this is the compatibility of the mixed associator of circle cells with the maps to
     -- the spaces.
     have h := (CircleCell.prodCellAssoc (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
-      (M.cell p.2)).smul_map_baseIso n
-    rw [CircleCell.prodCellAssoc_shift_apply, AddCircle.toCircle_zero, one_smul,
-      CircleCell.prodCellAssoc_baseIso] at h
+      (M.cell p.2)).map_baseIso_of_shift_eq_zero (n := n)
+      (CircleCell.prodCellAssoc_shift_apply ..)
+    rw [CircleCell.prodCellAssoc_baseIso] at h
     exact h
 
 -- The morphisms are `isoOfBaseIso …`, whose lemmas do not apply here: the spaces and bases given
