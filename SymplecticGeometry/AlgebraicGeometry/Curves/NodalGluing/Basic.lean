@@ -25,7 +25,8 @@ component (`TauCeti.NodalGluing.Marking.specialPoints_reindex_of_forall_notMem_r
 The special points are indexed by the branches of the nodes and the labels
 (`TauCeti.NodalGluing.Marking.specialPoint`): distinct indices name distinct points
 (`TauCeti.NodalGluing.Marking.specialPoint_injective`), and the special points of a component are
-those named by some index (`TauCeti.NodalGluing.Marking.specialPoints_eq_preimage_range`).
+those named by some index (`TauCeti.NodalGluing.Marking.specialPoints_eq_preimage_range`); the
+indices on a component form a finite set (`TauCeti.NodalGluing.Marking.componentIndices`).
 When every component has the same type, each component carries as special points the positions
 of the indices that lie on it (`TauCeti.NodalGluing.Marking.specialPoints_eq_image`), and two
 indices on one component at the same position are equal
@@ -394,6 +395,19 @@ theorem specialPoint_snd_mem_specialPoints (m : Marking d L) (p : Flag × Bool �
     (m.specialPoint p).2 ∈ m.specialPoints (m.specialPoint p).1 := by
   rw [specialPoints_eq_preimage_range]
   exact ⟨p, rfl⟩
+
+open scoped Classical in
+/-- The indices of the special points on the component `i`: the branches and the labels whose
+special point lies on `i`. -/
+noncomputable def componentIndices [Fintype Flag] [Fintype L] (m : Marking d L) (i : ι) :
+    Finset (Flag × Bool ⊕ L) :=
+  {p | (m.specialPoint p).1 = i}
+
+@[simp]
+theorem mem_componentIndices_iff [Fintype Flag] [Fintype L] {m : Marking d L} {i : ι}
+    {p : Flag × Bool ⊕ L} : p ∈ m.componentIndices i ↔ (m.specialPoint p).1 = i := by
+  classical
+  simp [componentIndices]
 
 section ConstantFamily
 

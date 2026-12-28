@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 
