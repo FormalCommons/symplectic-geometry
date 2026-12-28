@@ -152,9 +152,7 @@ theorem disjoint_span_mtangentConeAt_level_ker_mfderiv (hpq : p ≠ q)
   rw [ker_mfderiv_negGradientFlow_levelCrossingTime g hf hpq hz.1 hc',
     h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hpq hz]
   -- `df_z` vanishes on the slice but not on the velocity `-∇f z`.
-  have hX : mgradient 𝓘(ℝ, E) f z ≠ 0 := by
-    rw [ne_eq, mgradient_eq_zero_iff, mvfderiv_eq_zero_iff]
-    exact mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hpq hz.1
+  have hX := mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hpq hz.1
   refine (Submodule.disjoint_span_singleton' (neg_ne_zero.2 hX)).2 fun hv ↦ hX ?_
   -- Stated with `mvfderiv` itself: membership in the kernel reads it through its coercion to a
   -- linear map on `E`, while the gradient lies in the tangent space with the metric's norm.
