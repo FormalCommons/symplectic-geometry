@@ -32,7 +32,7 @@ boxes, in the form in which the two lemmas take them:
 * for chart levels `b s` strictly between `f (c (s + 1))` and `f (c s)`, the times `t j` at which
   the orbit of `C.w j` crosses the level of its segment `j + 1 - bs.toNat`
   (`Flow.levelCrossingTime`): the exit point `C.w j` runs from `D.c (j + 1)` to `D.c (j + 2)`
-  (`SymplecticGeometry.BrokenTrajectoryChart.w_mem_unstableSet_inter_stableSet`), the critical
+  (`BoxChainData.IsGluingTower.IsBrokenChain.w_mem_unstableSet_inter_stableSet`), the critical
   points of that segment;
 * the points of `C.e C.q₀` on the chart levels are the points there of the broken trajectory
   recorded through the points `z` (`Flow.brokenRecordThrough`), by
@@ -82,16 +82,6 @@ namespace BrokenTrajectoryChart
 
 variable (C : BrokenTrajectoryChart g hf bs be hk lv x y c z)
 
-/-- The exit vector `C.v₀` of the broken chain lies in the set `C.K` of exit vectors of the chart:
-`K = {0}` and `v₀ = 0` if `be`, and `K` is a slice through `v₀` cut to a closed ball otherwise. -/
-theorem v₀_mem_K : C.v₀ ∈ C.K := by
-  cases be with
-  | true => rw [C.K_eq rfl, C.v₀_eq rfl]; exact mem_singleton 0
-  | false =>
-    obtain ⟨-, H, -, -, -, -, -, ε, hε, hK⟩ := C.exists_K_eq rfl
-    rw [hK]
-    exact ⟨by simp, Metric.mem_closedBall_self hε.le⟩
-
 /-- **The point of the cube of the broken chain**: the point `(0, C.ι C.y₀, C.v₀)` of the cube
 `[0, a] ^ k × (S × K)` of the chart `C.e`, with box parameters `0`. -/
 def q₀ : ((univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) : Set _) :=
@@ -122,17 +112,6 @@ theorem chainLevelPoints_e_q₀ :
       C.D.chainLevelPoints (C.P (0, C.ι C.y₀, C.v₀)) lv (f (cond be (C.D.c (n + 1)) y))
         (f (cond bs (C.D.c 1) x)) := by
   rw [C.e_q₀]
-
-/-- The exit point `C.w j` of the tower from box `j < n` runs from the critical point `D.c (j + 1)`
-of box `j` to the critical point `D.c (j + 2)` of box `j + 1`: it lies on the orbit of the point
-`C.xp j` of the broken trajectory between them. -/
-theorem w_mem_unstableSet_inter_stableSet {j : ℕ} (hj : j < n) :
-    C.w j ∈ (negGradientFlow g hf).unstableSet (C.D.c (j + 1)) ∩
-      (negGradientFlow g hf).stableSet (C.D.c (j + 1 + 1)) := by
-  obtain ⟨t, hw⟩ := C.isGluingTower.exists_eq_negGradientFlow hj
-  have hx := C.isBrokenChainRecord.toIsBrokenChain.x_mem_unstableSet_inter_stableSet hj
-  rw [hw]
-  exact ⟨(Flow.apply_mem_unstableSet_iff _ t).2 hx.1, (Flow.apply_mem_stableSet_iff _ t).2 hx.2⟩
 
 /-- **The section data at the breaks.** For every break `j < n` of a `BrokenTrajectoryChart`,
 the entrance slice `{y | pr j ((D.B (j + 1)).readStable y) ∈ H j}` of box `j + 1` is the zero
@@ -198,7 +177,8 @@ theorem exists_eq_apply_negGradientFlow_w (hc₀ : c 0 = x) (hcl : c (Fin.last (
   obtain rfl : sg j = s := Fin.ext (by have := be.toNat_le; simp only [sg]; omega)
   exact (Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
     (hf.continuous.comp ((negGradientFlow g hf).continuous_eval_const _))
-    hf.continuous.continuousAt hf.continuous.continuousAt (C.w_mem_unstableSet_inter_stableSet hj)
+    hf.continuous.continuousAt hf.continuous.continuousAt
+    (C.isBrokenChainRecord.toIsBrokenChain.w_mem_unstableSet_inter_stableSet hj)
     (hseg j hj _ hs)).symm
 
 /-- **The points of the broken chain on the chart levels.** Let `c 0 = x` and
