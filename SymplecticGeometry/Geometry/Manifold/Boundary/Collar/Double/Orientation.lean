@@ -217,9 +217,8 @@ private theorem eventuallyEq_bandAffine {a b : ℝ} {s₀ : signedDepth} (h : a 
   filter_upwards [hmem] with s hs using Subtype.coe_mkD_of_pos (mem_signedDepth.2 hs) s
 
 private theorem bandAffine_of_eq {a b : ℝ} {s₀ : signedDepth} (h : a + b * s₀ = s₀) :
-    bandAffine a b s₀ = s₀ :=
-  have hm : a + b * s₀ ∈ Ioo (-1) 1 := by rw [h]; exact mem_signedDepth.1 s₀.property
-  Subtype.ext ((Subtype.coe_mkD_of_pos (mem_signedDepth.2 hm) s₀).trans h)
+    bandAffine a b s₀ = s₀ := by
+  rw [bandAffine, h, Subtype.mkD_eq_self]
 
 private theorem isLocalDiffeomorphAt_bandAffine {a b : ℝ} (hb : b ≠ 0) {s₀ : signedDepth}
     (h : a + b * s₀ = s₀) : IsLocalDiffeomorphAt 𝓘(ℝ) 𝓘(ℝ) ∞ (bandAffine a b) s₀ := by
