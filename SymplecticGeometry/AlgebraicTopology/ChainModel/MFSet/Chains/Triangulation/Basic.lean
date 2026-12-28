@@ -90,8 +90,8 @@ MF-set of `τ` is built in
   chains are carried by isomorphisms of cells and by inclusions of faces, and their boundary is
   given by the incidence maps.
 * `SymplecticGeometry.MFSet.fundamentalSimplicialChain_eq_finsum`,
-  `SymplecticGeometry.MFSet.cellGenerator_map_apply`,
-  `SymplecticGeometry.MFSet.cellGenerator_map_apply_eq_fst`: the fundamental simplicial chain as a
+  `SymplecticGeometry.MFSet.cellGenerator_val_apply`,
+  `SymplecticGeometry.MFSet.cellGenerator_val_apply_eq_fst`: the fundamental simplicial chain as a
   sum over the cells of the triangulating complex, and the map of the generator of a cell on
   points, also read on the face of the cylinder at the cell.
 * `SymplecticGeometry.MFSet.Triangulation.intDifferential_comp_intChainsToSimplicial`: the map
@@ -139,7 +139,7 @@ variable {X : Type v} [TopologicalSpace X]
 chain over `ℤ` of the standard simplicial MF-set on `P` by
 `SymplecticGeometry.MFSet.singularToSimplicialIntChains`, and pushed forward along `ρ`. -/
 def fundamentalSimplicialChain (P : PLCell.{u}) (ρ : C(P, X)) (t : P.Idx) {n : ℕ}
-    (h : P.dim t = n) : P.orientation t →ₗ[ℤ] simplicial.{u}.intChains X n :=
+    (h : P.dim t = n) : P.orientation t →ₗ[ℤ] (simplicial.{u}.cellMapFamily X).intChains n :=
   simplicial.intChainsMap ρ n ∘ₗ
     ((singularToSimplicialIntChains (TopCat.of P) n).comp
       (((singularChains (ULift.{u} ℤ)).obj (TopCat.of P)).XIsoOfEq h).hom.hom.toAddMonoidHom
@@ -188,7 +188,7 @@ differential of the fundamental simplicial chain of `z` is the sum, over the str
 dimension `n`, of the fundamental simplicial chains of the incidences of `z`. -/
 theorem intDifferential_fundamentalSimplicialChain (P : PLCell.{u}) (ρ : C(P, X)) {s : P.Idx}
     {n : ℕ} (hn : P.dim s = n + 1) (z : P.orientation s) :
-    simplicial.intDifferential X n (fundamentalSimplicialChain P ρ s hn z) =
+    (simplicial.cellMapFamily X).intDifferential n (fundamentalSimplicialChain P ρ s hn z) =
       ∑ᶠ t : {t // t < s ∧ P.dim t = n},
         fundamentalSimplicialChain P ρ t.val t.prop.2
           (P.incidence t.prop.1 (hn.trans (by rw [t.prop.2])) z) := by
@@ -206,7 +206,7 @@ complex of a cell `P`, along a continuous map `ρ : P → X`: the generator of t
 of `P` that is the affine singular simplex of `c` followed by the triangulation homeomorphism,
 pushed forward along `ρ`. Its map sends a point `x` of the standard `n`-simplex to the image
 under `ρ ∘ e` of the point of the closed simplex of `c` with the barycentric coordinates of `x`
-(`SymplecticGeometry.MFSet.cellGenerator_map_apply`).
+(`SymplecticGeometry.MFSet.cellGenerator_val_apply`).
 
 The body is exposed and `implicit_reducible`, as that of
 `SymplecticGeometry.MFSet.simplicialGenerator` is, so that its index is `n` when implicit
@@ -214,17 +214,16 @@ arguments are unified. -/
 @[expose, implicit_reducible]
 def cellGenerator (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n) :
-    simplicial.{u}.Generator X n :=
-  (simplicialGenerator ((TopCat.toSSet.map
-    (TopCat.ofHom P.triangulation.e.toContinuousMap)).app _ c.affineSingularSimplex)).postcomp ρ
+    (simplicial.{u}.cellMapFamily X).Generator n :=
+  CellMapFamily.postcomp ρ (simplicialGenerator ((TopCat.toSSet.map
+    (TopCat.ofHom P.triangulation.e.toContinuousMap)).app _ c.affineSingularSimplex))
 
 /-- `SymplecticGeometry.MFSet.cellGenerator` unfolded. -/
 theorem cellGenerator_def (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n) :
     cellGenerator P ρ c =
-      (simplicialGenerator ((TopCat.toSSet.map
-        (TopCat.ofHom P.triangulation.e.toContinuousMap)).app _ c.affineSingularSimplex)).postcomp
-        ρ :=
+      CellMapFamily.postcomp ρ (simplicialGenerator ((TopCat.toSSet.map
+        (TopCat.ofHom P.triangulation.e.toContinuousMap)).app _ c.affineSingularSimplex)) :=
   (rfl)
 
 /-- The generator of a cell of dimension `n` has index `n`. -/
@@ -239,12 +238,12 @@ theorem cellGenerator_idx (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
 coordinates at the vertices of `c`, in increasing order, are those of `x`, and `e` is the
 triangulation homeomorphism of `P`. -/
 @[simp]
-theorem cellGenerator_map_apply (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
+theorem cellGenerator_val_apply (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n)
     (x : PLCell.simplex.{u} n) :
-    (cellGenerator P ρ c).map x =
+    (cellGenerator P ρ c).val x =
       ρ (P.triangulation.e (c.affineSimplexMap (PLCell.simplexHomeomorphToTop n x).down)) := by
-  -- The left side is, by the definitions of `cellGenerator`, `Generator.postcomp` and
+  -- The left side is, by the definitions of `cellGenerator`, `CellMapFamily.postcomp` and
   -- `simplicialGenerator`, `ρ` and `e` applied to the singular simplex of `c`.
   exact congrArg (fun y => ρ (P.triangulation.e y))
     (DFunLike.congr_fun c.toSSetObjEquiv_affineSingularSimplex _)
@@ -253,25 +252,25 @@ theorem cellGenerator_map_apply (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
 `n`-simplex: the affine map of `c`, read through the homeomorphism
 `PLCell.simplexHomeomorphToTop` with Mathlib's topological simplex, followed by the
 triangulation homeomorphism and `ρ`. -/
-theorem cellGenerator_map (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
+theorem cellGenerator_val (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n) :
-    (cellGenerator P ρ c).map =
+    (cellGenerator P ρ c).val =
       ((ρ.comp P.triangulation.e.toContinuousMap).comp c.affineSimplexMap).comp
         ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).toContinuousMap :=
-  ContinuousMap.ext fun x => cellGenerator_map_apply P ρ c x
+  ContinuousMap.ext fun x => cellGenerator_val_apply P ρ c x
 
 /-- The map of the generator of a cell `c` along `ρ` on a point `x` of the standard `n`-simplex
 is `ρ` of the first coordinate of the point of the face of the cylinder of `P` at `c × {1}` that
 corresponds to `x`, through `PLCell.cylinderFaceAtOneIso` and the increasing identification
 `PLCell.stdSimplexIsoSimplex` of the standard simplex on the vertices of `c` with the standard
 `n`-simplex. -/
-theorem cellGenerator_map_apply_eq_fst (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
+theorem cellGenerator_val_apply_eq_fst (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n)
     (x : PLCell.simplex.{u} n) :
-    (cellGenerator P ρ c).map x =
+    (cellGenerator P ρ c).val x =
       ρ (inv (PLCell.cylinderFaceAtOneIso c.val ≫
         PLCell.stdSimplexIsoSimplex ((Fintype.card_coe _).trans c.prop)) x).val.1 := by
-  rw [cellGenerator_map_apply]
+  rw [cellGenerator_val_apply]
   refine congrArg ρ (P.triangulation.e.symm.injective (Subtype.ext ?_))
   rw [Homeomorph.symm_apply_apply, c.affineSimplexMap_apply_val, IsIso.inv_comp,
     ConcreteCategory.comp_apply, PLCell.e_symm_fst_inv_cylinderFaceAtOneIso_apply,
@@ -294,7 +293,7 @@ theorem fundamentalSimplicialChain_eq_finsum (P : PLCell.{u}) (ρ : C(P, X)) (t 
     fundamentalSimplicialChain P ρ t h z =
       ∑ᶠ c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n,
         OrderedSimplicialChain.toFinsetFinsupp ℤ (P.dim t) (P.fundamentalChain t z) c.val.val •
-          simplicial.intChainsLof (cellGenerator P ρ c) (PLCell.stdSimplexOrientation ⊤) := by
+          Family.intChainsLof (cellGenerator P ρ c) (PLCell.stdSimplexOrientation ⊤) := by
   subst h
   rw [fundamentalSimplicialChain_apply, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom,
     ModuleCat.id_apply, PLCell.fundamentalSingularChain_apply]
@@ -328,8 +327,8 @@ homeomorphism, is the identity. -/
 theorem cellGenerator_simplex {n : ℕ} (ρ : C(PLCell.simplex.{u} n, X))
     (c : AbstractSimplicialComplex.RealizationCell (PLCell.simplex.{u} n).triangulation.K n) :
     cellGenerator (PLCell.simplex.{u} n) ρ c = ⟨⟨n⟩, PLCell.simplex_dim_top, ρ⟩ := by
-  refine Generator.ext rfl fun x => ?_
-  rw [eqToHom_refl, CategoryTheory.id_apply, cellGenerator_map_apply]
+  refine CellMapFamily.generator_ext rfl fun x => ?_
+  rw [eqToHom_refl, CategoryTheory.id_apply, cellGenerator_val_apply]
   refine congrArg ρ ((PLCell.simplexHomeomorphToTop n).injective (ULift.ext ?_))
   rw [PLCell.down_simplexHomeomorphToTop_triangulation_e_affineSimplexMap]
 
@@ -339,7 +338,7 @@ the index `n` and the map `ρ`. -/
 theorem fundamentalSimplicialChain_simplex_top {n : ℕ} (ρ : C(PLCell.simplex.{u} n, X))
     (h : (PLCell.simplex.{u} n).dim ⊤ = n) :
     fundamentalSimplicialChain (PLCell.simplex.{u} n) ρ ⊤ h =
-      simplicial.intChainsLof ⟨⟨n⟩, h, ρ⟩ := by
+      Family.intChainsLof (F := simplicial.{u}.cellMapFamily X) ⟨⟨n⟩, h, ρ⟩ := by
   -- The standard generator spans the orientations of the top stratum.
   refine LinearMap.ext_on
     (PLCell.span_stdSimplexOrientation (V := (⊤ : (PLCell.simplex.{u} n).Idx))) fun _ hx => ?_
@@ -351,7 +350,7 @@ theorem fundamentalSimplicialChain_simplex_top {n : ℕ} (ρ : C(PLCell.simplex.
     ← OrderedSimplicialChain.toFinsetFinsupp_cast PLCell.simplex_dim_top,
     PLCell.cast_fundamentalChain_simplex_top, OrderedSimplicialChain.toFinsetFinsupp_single,
     Finsupp.single_eq_same, one_smul]
-  exact intChainsLof_congr (cellGenerator_simplex ρ _) HEq.rfl
+  exact Family.intChainsLof_congr (cellGenerator_simplex ρ _) HEq.rfl
 
 end FundamentalChain
 
@@ -382,37 +381,38 @@ namespace Triangulation
 variable {Y : MFSet.{u}} (τ : Y.Triangulation) {X : Type v} [TopologicalSpace X]
 
 /-- The map of a generator of the chains of `Y`, read on the triangulated cell of its index. -/
-def generatorMap {n : ℕ} (g : Y.Generator X n) : C(τ.cell g.idx, X) :=
-  g.map.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (τ.cellIso g.idx)))⟩
+def generatorMap {n : ℕ} (g : (Y.cellMapFamily X).Generator n) : C(τ.cell g.idx, X) :=
+  g.val.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (τ.cellIso g.idx)))⟩
 
 /-- The map of a generator, read on the triangulated cell, takes the values of the map of the
 generator. -/
-theorem generatorMap_apply {n : ℕ} (g : Y.Generator X n) (x : τ.cell g.idx) :
-    τ.generatorMap g x = g.map x := by
+theorem generatorMap_apply {n : ℕ} (g : (Y.cellMapFamily X).Generator n) (x : τ.cell g.idx) :
+    τ.generatorMap g x = g.val x := by
   rw [generatorMap, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
-  exact congrArg g.map (PLCell.PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation g.idx) x)
+  exact congrArg g.val (PLCell.PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation g.idx) x)
 
 open scoped Classical in
 /-- The map from the chains over `ℤ` of degree `n` of a triangulated MF-set to those of the
 standard simplicial MF-set: the summand of a generator `g` goes to the fundamental simplicial chain
 of the top stratum of the triangulated cell `τ.cell g.idx` along the map of `g`, with the
 orientation transported along `τ.cellIso g.idx`. -/
-def intChainsToSimplicial (n : ℕ) : Y.intChains X n →ₗ[ℤ] simplicial.{u}.intChains X n :=
-  DirectSum.toModule ℤ (Y.Generator X n) _ fun g =>
+def intChainsToSimplicial (n : ℕ) : (Y.cellMapFamily X).intChains n →ₗ[ℤ]
+    (simplicial.{u}.cellMapFamily X).intChains n :=
+  DirectSum.toModule ℤ ((Y.cellMapFamily X).Generator n) _ fun g =>
     fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
         ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top) ∘ₗ
       (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top).toLinearMap
 
 /-- The map `intChainsToSimplicial` on the summand of a generator. -/
 @[simp]
-theorem intChainsToSimplicial_intChainsLof {n : ℕ} (g : Y.Generator X n)
+theorem intChainsToSimplicial_intChainsLof {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
     (z : (Y.cell g.idx).orientation ⊤) :
-    τ.intChainsToSimplicial n (Y.intChainsLof g z) =
+    τ.intChainsToSimplicial n (Family.intChainsLof g z) =
       fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
         ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top)
         (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
   classical
-  rw [intChainsToSimplicial, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
+  rw [intChainsToSimplicial, Family.intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
     LinearEquiv.coe_toLinearMap]
 
 /-- Let `w` be an orientation of the stratum `s` of the triangulated cell `τ.cell i`, read as an
@@ -468,7 +468,7 @@ theorem orientationEquiv_faceIso_incidence (i : Y.ι) (s : (Y.cell i).Idx)
 
 /-- The map of the face of a generator at `s`, read on the triangulated cell of its index, after
 the face identification `τ.faceIso`, is the map of the generator on the face at `s`. -/
-theorem generatorMap_face_comp_faceIso {n : ℕ} (g : Y.Generator X (n + 1))
+theorem generatorMap_face_comp_faceIso {n : ℕ} (g : (Y.cellMapFamily X).Generator (n + 1))
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
     (τ.generatorMap (g.face s hs)).comp
         ⟨_, map_continuous (ConcreteCategory.hom (τ.faceIso g.idx s))⟩ =
@@ -477,8 +477,8 @@ theorem generatorMap_face_comp_faceIso {n : ℕ} (g : Y.Generator X (n + 1))
   -- Both sides are applications of continuous maps built with `ContinuousMap.mk`, whose cells
   -- `τ.cell (g.face s hs).idx` and `τ.cell (Y.faceIdx g.idx s)` agree only by unfolding.
   change τ.generatorMap (g.face s hs) (τ.faceIso g.idx s x) = τ.generatorMap g x.val
-  refine (τ.generatorMap_apply _ _).trans ((Generator.face_map_apply g s hs _).trans ?_)
-  refine (congrArg g.map ?_).trans (τ.generatorMap_apply g x.val).symm
+  refine (τ.generatorMap_apply _ _).trans ((CellMapFamily.face_val_apply g s hs _).trans ?_)
+  refine (congrArg g.val ?_).trans (τ.generatorMap_apply g x.val).symm
   refine (congrArg (fun y => (inv (Y.faceIso g.idx s) y).val) (τ.faceIso_apply_coe g.idx s x)).trans
     ?_
   exact congrArg Subtype.val (IsIso.hom_inv_id_apply (Y.faceIso g.idx s) _)
@@ -486,11 +486,12 @@ theorem generatorMap_face_comp_faceIso {n : ℕ} (g : Y.Generator X (n + 1))
 /-- The image of the face of a generator `g` at a stratum `s` of codimension one, with its face
 coefficient, is the fundamental simplicial chain of `s` along the map of `g`, with the incidence of
 the orientation of the top stratum. -/
-private theorem intChainsToSimplicial_face (hτ : τ.IsOrdered) {n : ℕ} (g : Y.Generator X (n + 1))
+private theorem intChainsToSimplicial_face (hτ : τ.IsOrdered) {n : ℕ}
+    (g : (Y.cellMapFamily X).Generator (n + 1))
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1)
     (hsl : s < ⊤) (hs' : (τ.cell g.idx).dim ⊤ = (τ.cell g.idx).dim s + 1)
     (hn : (τ.cell g.idx).dim s = n) (z : (Y.cell g.idx).orientation ⊤) :
-    τ.intChainsToSimplicial n (Y.intChainsLof (g.face s hs) (Y.faceCoeff g.idx s hs z)) =
+    τ.intChainsToSimplicial n (Family.intChainsLof (g.face s hs) (Y.faceCoeff g.idx s hs z)) =
       fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) s hn
         ((τ.cell g.idx).incidence hsl hs'
           ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z)) := by
@@ -511,13 +512,13 @@ private theorem intChainsToSimplicial_face (hτ : τ.IsOrdered) {n : ℕ} (g : Y
 
 /-- **`intChainsToSimplicial` commutes with the differentials**, for an ordered triangulation. -/
 theorem intDifferential_comp_intChainsToSimplicial (hτ : τ.IsOrdered) (n : ℕ) :
-    simplicial.intDifferential X n ∘ₗ τ.intChainsToSimplicial (n + 1) =
-      τ.intChainsToSimplicial n ∘ₗ Y.intDifferential X n := by
-  refine intChains_hom_ext fun g => LinearMap.ext fun z => ?_
+    (simplicial.cellMapFamily X).intDifferential n ∘ₗ τ.intChainsToSimplicial (n + 1) =
+      τ.intChainsToSimplicial n ∘ₗ (Y.cellMapFamily X).intDifferential n := by
+  refine Family.intChains_hom_ext fun g => LinearMap.ext fun z => ?_
   have hdim : (Y.cell g.idx).dim ⊤ = n + 1 := g.dim_top
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intChainsToSimplicial_intChainsLof, intDifferential_fundamentalSimplicialChain,
-    intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
+    Family.intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
   let e : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} ≃
       {t : (τ.cell g.idx).Idx // t < ⊤ ∧ (τ.cell g.idx).dim t = n} :=
     { toFun := fun s => ⟨s.val,
@@ -534,15 +535,16 @@ variable (X) in
 /-- The map of complexes of chains over `ℤ` from a triangulated MF-set, with an ordered
 triangulation, to the standard simplicial MF-set: in degree `n`, `intChainsToSimplicial`. -/
 def intChainComplexToSimplicial (hτ : τ.IsOrdered) :
-    Y.intChainComplex X ⟶ simplicial.{u}.intChainComplex X :=
-  intChainComplexHom τ.intChainsToSimplicial (τ.intDifferential_comp_intChainsToSimplicial hτ)
+    (Y.cellMapFamily X).intChainComplex ⟶ (simplicial.{u}.cellMapFamily X).intChainComplex :=
+  Family.intChainComplexHom τ.intChainsToSimplicial
+      (τ.intDifferential_comp_intChainsToSimplicial hτ)
 
 /-- The map of complexes `intChainComplexToSimplicial` is, in degree `n`,
 `intChainsToSimplicial`. -/
 @[simp]
 theorem intChainComplexToSimplicial_f (hτ : τ.IsOrdered) (n : ℕ) :
     (τ.intChainComplexToSimplicial X hτ).f n = ModuleCat.ofHom (τ.intChainsToSimplicial n) :=
-  intChainComplexHom_f _ _ n
+  Family.intChainComplexHom_f _ _ n
 
 variable (R : Type w) [CommRing R]
 
@@ -578,22 +580,24 @@ theorem chainsToSimplicial_f (hτ : τ.IsOrdered) (n : ℕ) :
 /-- **`chainsToSimplicial` on the summand of a generator**: it sends `r ⊗ z` in the summand of a
 generator `g` to `r` tensor the fundamental simplicial chain of the top stratum of
 `τ.cell g.idx` along the map of `g`, of the transport of `z` along `τ.cellIso g.idx`. -/
-theorem chainsToSimplicial_f_chainsLof_tmul (hτ : τ.IsOrdered) {n : ℕ} (g : Y.Generator X n)
+theorem chainsToSimplicial_f_chainsLof_tmul (hτ : τ.IsOrdered) {n : ℕ}
+    (g : (Y.cellMapFamily X).Generator n)
     (r : R) (z : (Y.cell g.idx).orientation ⊤) :
-    ((τ.chainsToSimplicial X R hτ).f n).hom (chainsLof R g (r ⊗ₜ z)) =
+    ((τ.chainsToSimplicial X R hτ).f n).hom (Family.chainsLof R g (r ⊗ₜ z)) =
       r ⊗ₜ fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
         ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top)
         (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
-  rw [chainsToSimplicial_f, ModuleCat.hom_ofHom, chainsLof_tmul, LinearMap.baseChange_tmul,
+  rw [chainsToSimplicial_f, ModuleCat.hom_ofHom, Family.chainsLof_tmul, LinearMap.baseChange_tmul,
     intChainsToSimplicial_intChainsLof]
 
 /-- **The chain map of the standard triangulation on the summand of a generator.** For the
 standard triangulation of the standard simplicial MF-set, `intChainsToSimplicial` sends the summand
 of a generator `g` on `z` to itself. -/
 theorem intChainsToSimplicial_simplicialTriangulation_intChainsLof {n : ℕ}
-    (g : simplicial.{u}.Generator X n) (z : (simplicial.{u}.cell g.idx).orientation ⊤) :
-    simplicialTriangulation.intChainsToSimplicial n (simplicial.intChainsLof g z) =
-      simplicial.intChainsLof g z := by
+    (g : (simplicial.{u}.cellMapFamily X).Generator n)
+        (z : (simplicial.{u}.cell g.idx).orientation ⊤) :
+    simplicialTriangulation.intChainsToSimplicial n (Family.intChainsLof g z) =
+      Family.intChainsLof g z := by
   obtain ⟨⟨k⟩, hk, σ⟩ := g
   obtain rfl : k = n := PLCell.simplex_dim_top.symm.trans hk
   rw [intChainsToSimplicial_intChainsLof, orientationEquiv_simplicialTriangulation_cellIso_apply]
@@ -608,7 +612,7 @@ variable (X) in
 @[simp]
 theorem intChainsToSimplicial_simplicialTriangulation (n : ℕ) :
     simplicialTriangulation.{u}.intChainsToSimplicial (X := X) n = LinearMap.id :=
-  intChains_hom_ext fun g => LinearMap.ext fun z =>
+  Family.intChains_hom_ext fun g => LinearMap.ext fun z =>
     intChainsToSimplicial_simplicialTriangulation_intChainsLof g z
 
 variable (X) in

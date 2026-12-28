@@ -59,7 +59,7 @@ proof first changes the space of `Y` (`SymplecticGeometry.CircleMFSet.changeSpac
 `Y.space ⊕ Circle`. That space is contractible since `Y.space ⊕ Circle` is nonempty
 (`TauCeti.MilnorTotalSpace.instContractibleSpace`), and its orbit projection is a principal bundle
 (`SymplecticGeometry.HasPrincipalOrbitBundle.sum_self`,
-`SymplecticGeometry.exists_principalBundle_milnorTotalSpace`). Over this fixed space it then
+`SymplecticGeometry.HasPrincipalOrbitBundle.milnorTotalSpace`). Over this fixed space it then
 attaches, stage after stage, a circle cell along every morphism into the current stage from the
 boundary of a circle cell over a collared member of `SymplecticGeometry.PLCell.representative`
 (`SymplecticGeometry.CircleMFSet.attachCells`), and takes the colimit of the stages
@@ -374,8 +374,7 @@ theorem exists_saturated_embedding (Y : CircleMFSet.{0}) (hY : Y.base.HasCollare
     ∃ (Z : CircleMFSet.{0}) (f : Y ⟶ Z), Function.Injective (Hom.base f).map ∧ Z.IsSaturated :=
   exists_saturated_embedding_of_contractible
     (E := MilnorTotalSpace (Y.space ⊕ Circle))
-    (hasPrincipalOrbitBundle_def.mpr (exists_principalBundle_milnorTotalSpace
-      (hasPrincipalOrbitBundle_def.mp Y.hasPrincipalOrbitBundle.sum_self)))
+    Y.hasPrincipalOrbitBundle.sum_self.milnorTotalSpace
     ⟨fun y => MilnorTotalSpace.vertex 0 (Sum.inl y),
       (MilnorTotalSpace.continuous_vertex 0).comp continuous_inl⟩
     (fun g y => by

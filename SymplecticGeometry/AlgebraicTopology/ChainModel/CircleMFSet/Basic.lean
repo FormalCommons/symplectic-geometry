@@ -51,14 +51,16 @@ any MF-set `B` with maps `c i s` from the faces of its cells to the circle, the 
 `SymplecticGeometry.MFSet.circleShear` with cells `(B.cell i) × S¹` and face identifications
 `(n, u) ↦ (φ n, c i s n + u)`, which is an MF-set when `c` vanishes at the greatest strata and
 adds up along faces of faces; `SymplecticGeometry.CircleMFSet.prodBase` is another. A morphism
-goes to the isomorphisms
+`g : B ⟶ B'` of MF-sets, with maps `k i` from the cells of `B` to the circle that are compatible
+with `c` and `c'` along faces, induces the morphism of sheared products
+`SymplecticGeometry.MFSet.circleShearMap`, with the isomorphisms of cells
+`(n, u) ↦ (g n, k i n + u)`; it preserves identities and composition
+(`SymplecticGeometry.MFSet.circleShearMap_id`, `SymplecticGeometry.MFSet.circleShearMap_comp`).
+The forgetful functor sends a morphism of circle MF-sets to the morphism of sheared products of
+its morphism of bases and its shifts, whose isomorphisms of cells are the isomorphisms
 `(n, u) ↦ (φ n, h n + u)` of total cells of its morphisms of circle cells
-(`SymplecticGeometry.CircleCell.Hom.totalIso`). The identity law of the functor comes from
-`SymplecticGeometry.CircleCell.Hom.totalIso_id`, through
-`SymplecticGeometry.CircleMFSet.Hom.cellHom_id`, and its composition law from
-`SymplecticGeometry.CircleCell.Hom.totalIso_comp` and
-`SymplecticGeometry.CircleCell.Hom.totalIso_postcomp`, through
-`SymplecticGeometry.CircleMFSet.Hom.cellHom_comp`.
+(`SymplecticGeometry.CircleCell.Hom.totalIso`, `SymplecticGeometry.CircleMFSet.Hom.toMFSet_iso`),
+and its laws are those of `SymplecticGeometry.MFSet.circleShearMap`.
 
 As in `CircleMFSet/Cell.lean`, the circle cells are trivial circle bundles, where Pardon allows
 any PL circle bundle (`ERRATA.md`, *Circle cells of $S^1$-MF-sets are trivial circle bundles*).
@@ -76,6 +78,8 @@ any PL circle bundle (`ERRATA.md`, *Circle cells of $S^1$-MF-sets are trivial ci
 * `SymplecticGeometry.MFSet.circleShear`: the product of the cells of an MF-set with the circle,
   with the face identifications sheared by maps to the circle that vanish at the greatest strata
   and add up along faces of faces.
+* `SymplecticGeometry.MFSet.circleShearMap`: the morphism of sheared products induced by a
+  morphism of MF-sets and maps to the circle compatible with the face shears.
 * `SymplecticGeometry.CircleMFSet.toMFSet`, `SymplecticGeometry.CircleMFSet.forget`: the MF-set
   of total cells, and the forgetful functor to MF-sets.
 
@@ -85,6 +89,8 @@ any PL circle bundle (`ERRATA.md`, *Circle cells of $S^1$-MF-sets are trivial ci
   faces of faces.
 * `SymplecticGeometry.CircleMFSet.Hom.shift_faceIso_of_eq`: the shifts of a morphism are
   compatible with the face shifts.
+* `SymplecticGeometry.MFSet.circleShearMap_id`, `SymplecticGeometry.MFSet.circleShearMap_comp`:
+  morphisms of sheared products preserve identities and composition.
 
 ## References
 
@@ -117,19 +123,19 @@ variable (B : MFSet.{0})
 /-- The face identification of `MFSet.circleShear` at a stratum `s` of `(B.cell i) × S¹`: the
 face at `s = (s.1, ⊤)` is the product of the face of `B.cell i` at `s.1` with the circle
 (`PLCell.faceProdCircleIso`), which is sheared by `c i s.1` (`PLCell.circleShear`) and then mapped
-by the face identification of `B` times the identity of the circle. -/
+by the face identification of `B` times the identity of the circle (`PLCell.circleShearProd`). -/
 def circleShearFaceIso (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx) :
     ((B.cell i).prod PLCell.circle).face s ⟶
       (B.cell (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1)).prod PLCell.circle :=
   eqToHom (congrArg ((B.cell i).prod PLCell.circle).face (PLCell.prod_circle_idx_eq_mk s)) ≫
     PLCell.faceProdCircleIso (B.cell i) _ ≫
-    PLCell.circleShear _ (hc i _) ≫ PLCell.Iso.prod (B.faceIso i _) (𝟙 PLCell.circle)
+    PLCell.circleShearProd (hc i _) (B.faceIso i _)
 
 theorem circleShearFaceIso_def (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx) :
     B.circleShearFaceIso c hc i s =
       eqToHom (congrArg ((B.cell i).prod PLCell.circle).face (PLCell.prod_circle_idx_eq_mk s)) ≫
         PLCell.faceProdCircleIso (B.cell i) _ ≫
-        PLCell.circleShear _ (hc i _) ≫ PLCell.Iso.prod (B.faceIso i _) (𝟙 PLCell.circle) :=
+        PLCell.circleShearProd (hc i _) (B.faceIso i _) :=
   (rfl)
 
 variable {B c hc}
@@ -152,8 +158,7 @@ theorem circleShearFaceIso_apply (i : B.ι) (s : ((B.cell i).prod PLCell.circle)
     Prod.ext (Subtype.ext (by rw [PLCell.faceProdCircleIso_apply_fst_coe, hx]))
       (by rw [PLCell.faceProdCircleIso_apply_snd, hx])
   rw [circleShearFaceIso_def, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-    CategoryTheory.comp_apply, hp, PLCell.circleShear_apply, PLCell.Iso.hom_prod_apply,
-    CategoryTheory.id_apply]
+    hp, PLCell.circleShearProd_apply]
 
 /-- The first coordinate of the image of a stratum `t` under `MFSet.circleShearFaceIso` at `s` is
 the image of `t.val.1` under the face identification of `B`. -/
@@ -162,9 +167,8 @@ theorem circleShearFaceIso_idxIso_apply_fst (i : B.ι) (s : ((B.cell i).prod PLC
     ((B.circleShearFaceIso c hc i s).idxIso t : (B.cell _).Idx × PLCell.circle.Idx).1 =
       (B.faceIso i _).idxIso
         ⟨(t.val : (B.cell i).Idx × PLCell.circle.Idx).1, t.property.1⟩ := by
-  rw [circleShearFaceIso_def, PLCell.comp_idxIso, PLCell.comp_idxIso, PLCell.comp_idxIso,
-    OrderIso.trans_apply, OrderIso.trans_apply, OrderIso.trans_apply,
-    PLCell.Iso.fst_prod_idxIso_apply, PLCell.circleShear_idxIso, OrderIso.refl_apply]
+  rw [circleShearFaceIso_def, PLCell.comp_idxIso, PLCell.comp_idxIso, OrderIso.trans_apply,
+    OrderIso.trans_apply, PLCell.circleShearProd_idxIso_apply_fst]
   exact congrArg _ (Subtype.ext ((PLCell.faceProdCircleIso_idxIso_apply_fst_coe _).trans
     (congrArg Prod.fst (PLCell.eqToHom_face_idxIso_apply_coe
       (PLCell.prod_circle_idx_eq_mk s) t))))
@@ -295,6 +299,173 @@ theorem circleShear_faceIso (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx)
   (rfl)
 
 end CircleShear
+
+/-! ### Morphisms of sheared products -/
+
+section CircleShearMap
+
+variable {B B' B'' : MFSet.{0}}
+  {c : (i : B.ι) → (s : (B.cell i).Idx) → (B.cell i).face s → AddCircle (1 : ℝ)}
+  {hc : ∀ i s, ((B.cell i).face s).triangulation.IsPLMap addCircle (c i s)}
+  {hc_top : ∀ i x, c i ⊤ x = 0}
+  {hc_add : ∀ {i : B.ι} {s : (B.cell i).Idx} {t : ((B.cell i).face s).Idx}
+      (x : ((B.cell i).face s).face t) {u : (B.cell (B.faceIdx i s)).Idx}
+      (_ : (B.faceIso i s).idxIso t = u) {w : (B.cell i).Idx} (_ : t.val = w)
+      (y : (B.cell (B.faceIdx i s)).face u) (_ : y.val = B.faceIso i s x.val)
+      (z : (B.cell i).face w) (_ : z.val = x.val.val),
+      c i s x.val + c (B.faceIdx i s) u y = c i w z}
+  {c' : (i : B'.ι) → (s : (B'.cell i).Idx) → (B'.cell i).face s → AddCircle (1 : ℝ)}
+  {hc' : ∀ i s, ((B'.cell i).face s).triangulation.IsPLMap addCircle (c' i s)}
+  {hc'_top : ∀ i x, c' i ⊤ x = 0}
+  {hc'_add : ∀ {i : B'.ι} {s : (B'.cell i).Idx} {t : ((B'.cell i).face s).Idx}
+      (x : ((B'.cell i).face s).face t) {u : (B'.cell (B'.faceIdx i s)).Idx}
+      (_ : (B'.faceIso i s).idxIso t = u) {w : (B'.cell i).Idx} (_ : t.val = w)
+      (y : (B'.cell (B'.faceIdx i s)).face u) (_ : y.val = B'.faceIso i s x.val)
+      (z : (B'.cell i).face w) (_ : z.val = x.val.val),
+      c' i s x.val + c' (B'.faceIdx i s) u y = c' i w z}
+  {c'' : (i : B''.ι) → (s : (B''.cell i).Idx) → (B''.cell i).face s → AddCircle (1 : ℝ)}
+  {hc'' : ∀ i s, ((B''.cell i).face s).triangulation.IsPLMap addCircle (c'' i s)}
+  {hc''_top : ∀ i x, c'' i ⊤ x = 0}
+  {hc''_add : ∀ {i : B''.ι} {s : (B''.cell i).Idx} {t : ((B''.cell i).face s).Idx}
+      (x : ((B''.cell i).face s).face t) {u : (B''.cell (B''.faceIdx i s)).Idx}
+      (_ : (B''.faceIso i s).idxIso t = u) {w : (B''.cell i).Idx} (_ : t.val = w)
+      (y : (B''.cell (B''.faceIdx i s)).face u) (_ : y.val = B''.faceIso i s x.val)
+      (z : (B''.cell i).face w) (_ : z.val = x.val.val),
+      c'' i s x.val + c'' (B''.faceIdx i s) u y = c'' i w z}
+
+variable (g : B ⟶ B') (k : (i : B.ι) → B.cell i → AddCircle (1 : ℝ))
+  (hk : ∀ i, (B.cell i).triangulation.IsPLMap addCircle (k i))
+
+/-- The **morphism of sheared products** `B.circleShear c ⟶ B'.circleShear c'` induced by a
+morphism `g : B ⟶ B'` of MF-sets and piecewise-linear maps `k i` from the cells of `B` to the
+circle that are compatible with the face shears: at a point `x` of the face at `s` of the cell of
+`i`, `c i s x + k (faceIdx i s) (faceIso i s x) = k i x + c' (g.map i) (g s) (g x)`, with the
+image stratum and point given up to equality as in `MFSet.iso_faceIso_apply_of_eq`. It has the
+map of indices of `g`, and the isomorphisms of cells `(n, u) ↦ (g.iso i n, k i n + u)`
+(`PLCell.circleShearProd`). -/
+@[expose, implicit_reducible]
+def circleShearMap
+    (hk_face : ∀ {i : B.ι} {s : (B.cell i).Idx} (x : (B.cell i).face s)
+      {u : (B'.cell (g.map i)).Idx} (_ : (g.iso i).idxIso s = u)
+      (y : (B'.cell (g.map i)).face u) (_ : y.val = g.iso i x.val),
+      c i s x + k (B.faceIdx i s) (B.faceIso i s x) = k i x.val + c' (g.map i) u y) :
+    B.circleShear c hc hc_top hc_add ⟶ B'.circleShear c' hc' hc'_top hc'_add where
+  map := g.map
+  iso i := PLCell.circleShearProd (hk i) (g.iso i)
+  map_faceIdx i s := (g.map_faceIdx i _).trans
+    (congrArg (B'.faceIdx _) (PLCell.circleShearProd_idxIso_apply_fst (hk i) (g.iso i) s).symm)
+  faceIso_comp_iso i s := ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => by
+    have hu := PLCell.circleShearProd_idxIso_apply_fst (hk i) (g.iso i) s
+    have hy := PLCell.Iso.face_apply_coe (PLCell.circleShearProd (hk i) (g.iso i)) s x
+    rw [PLCell.circleShearProd_apply] at hy
+    have hidx : B'.faceIdx (g.map i) ((PLCell.circleShearProd (hk i) (g.iso i)).idxIso s).1 =
+        g.map (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1) :=
+      (congrArg (B'.faceIdx _) hu).trans (g.map_faceIdx i _).symm
+    have key : ∀ a b c d e : AddCircle (1 : ℝ), b + a = e + d → a + (b + c) = d + (e + c) := by
+      intro a b c d e h
+      rw [add_left_comm, ← add_assoc, h, add_comm e d, add_assoc]
+    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
+      circleShear_faceIso, circleShear_faceIso, circleShearFaceIso_apply,
+      circleShearFaceIso_apply, PLCell.circleShearProd_apply,
+      B'.eqToHom_cell_prod_circle_apply hidx]
+    refine Prod.ext ?_ ?_
+    · exact g.iso_faceIso_apply_of_eq _ hu.symm hidx _ (congrArg Prod.fst hy)
+    · exact (key _ _ _ _ _ (hk_face _ hu.symm _ (congrArg Prod.fst hy))).trans
+        (congrArg (HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
+          (γ := AddCircle (1 : ℝ)) _) (congrArg Prod.snd hy)).symm
+
+variable {hk_face : ∀ {i : B.ι} {s : (B.cell i).Idx} (x : (B.cell i).face s)
+      {u : (B'.cell (g.map i)).Idx} (_ : (g.iso i).idxIso s = u)
+      (y : (B'.cell (g.map i)).face u) (_ : y.val = g.iso i x.val),
+      c i s x + k (B.faceIdx i s) (B.faceIso i s x) = k i x.val + c' (g.map i) u y}
+
+@[simp]
+theorem circleShearMap_map (i : B.ι) :
+    (circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+      (hc' := hc') (hc'_top := hc'_top) (hc'_add := hc'_add) g k hk hk_face).map i = g.map i :=
+  (rfl)
+
+theorem circleShearMap_iso (i : B.ι) :
+    (circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+      (hc' := hc') (hc'_top := hc'_top) (hc'_add := hc'_add) g k hk hk_face).iso i =
+      PLCell.circleShearProd (hk i) (g.iso i) :=
+  (rfl)
+
+-- The sum is written as in `PLCell.circleShear_apply`.
+/-- The isomorphism of cells of `MFSet.circleShearMap g k` at `i` maps `(n, u)` to
+`(g.iso i n, k i n + u)`. -/
+@[simp]
+theorem circleShearMap_iso_apply (i : B.ι) (x : (B.cell i).prod PLCell.circle) :
+    (circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+      (hc' := hc') (hc'_top := hc'_top) (hc'_add := hc'_add) g k hk hk_face).iso i x =
+      ((g.iso i x.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) (k i x.1) x.2) :
+        (B'.cell (g.map i)).prod PLCell.circle) :=
+  PLCell.circleShearProd_apply (hk i) (g.iso i) x
+
+/-- The morphism of sheared products induced by the identity of `B` and the shifts `0` is the
+identity. The morphism and the shifts are given up to equality. -/
+theorem circleShearMap_id (g : B ⟶ B) (hg : g = 𝟙 B) (k : (i : B.ι) → B.cell i → AddCircle (1 : ℝ))
+    (hk0 : ∀ i n, k i n = 0) (hk : ∀ i, (B.cell i).triangulation.IsPLMap addCircle (k i))
+    {hk_face : ∀ {i : B.ι} {s : (B.cell i).Idx} (x : (B.cell i).face s)
+      {u : (B.cell (g.map i)).Idx} (_ : (g.iso i).idxIso s = u)
+      (y : (B.cell (g.map i)).face u) (_ : y.val = g.iso i x.val),
+      c i s x + k (B.faceIdx i s) (B.faceIso i s x) = k i x.val + c (g.map i) u y} :
+    circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+      (hc' := hc) (hc'_top := hc_top) (hc'_add := hc_add)
+      g k hk hk_face = 𝟙 _ := by
+  subst hg
+  obtain rfl : k = fun _ _ => 0 := funext₂ hk0
+  -- The maps of indices agree by definition, so the `eqToHom` of `MFSet.hom_ext` is closed as an
+  -- identity by `Category.comp_id`.
+  refine MFSet.hom_ext (fun _ => rfl) fun i => (Category.comp_id _).trans <|
+    ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine (circleShearMap_iso_apply (B := B) (B' := B) _ _ _ i x).trans ?_
+  refine Eq.trans ?_ (ConcreteCategory.congr_hom (MFSet.id_iso _ i) x).symm
+  refine Eq.trans ?_ (CategoryTheory.id_apply x).symm
+  exact Prod.ext ((ConcreteCategory.congr_hom (MFSet.id_iso _ _) _).trans
+    (CategoryTheory.id_apply _)) (zero_add (M := AddCircle (1 : ℝ)) _)
+
+/-- The composite of the morphisms of sheared products induced by `(g, k)` and `(g', k')` is the
+one induced by `g ≫ g'` and the shifts `n ↦ k i n + k' (g.map i) (g.iso i n)`. The composite
+morphism and the sum of the shifts are given up to equality. -/
+theorem circleShearMap_comp (g' : B' ⟶ B'') (k' : (i : B'.ι) → B'.cell i → AddCircle (1 : ℝ))
+    (hk' : ∀ i, (B'.cell i).triangulation.IsPLMap addCircle (k' i))
+    {hk'_face : ∀ {i : B'.ι} {s : (B'.cell i).Idx} (x : (B'.cell i).face s)
+      {u : (B''.cell (g'.map i)).Idx} (_ : (g'.iso i).idxIso s = u)
+      (y : (B''.cell (g'.map i)).face u) (_ : y.val = g'.iso i x.val),
+      c' i s x + k' (B'.faceIdx i s) (B'.faceIso i s x) = k' i x.val + c'' (g'.map i) u y}
+    (g'' : B ⟶ B'') (hg : g'' = g ≫ g') (k'' : (i : B.ι) → B.cell i → AddCircle (1 : ℝ))
+    (hk'' : ∀ i, (B.cell i).triangulation.IsPLMap addCircle (k'' i))
+    (hk_add : ∀ i n, k'' i n = k i n + k' (g.map i) (g.iso i n))
+    {hk''_face : ∀ {i : B.ι} {s : (B.cell i).Idx} (x : (B.cell i).face s)
+      {u : (B''.cell (g''.map i)).Idx} (_ : (g''.iso i).idxIso s = u)
+      (y : (B''.cell (g''.map i)).face u) (_ : y.val = g''.iso i x.val),
+      c i s x + k'' (B.faceIdx i s) (B.faceIso i s x) = k'' i x.val + c'' (g''.map i) u y} :
+    circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+        (hc' := hc'') (hc'_top := hc''_top) (hc'_add := hc''_add) g'' k'' hk'' hk''_face =
+      circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+          (hc' := hc') (hc'_top := hc'_top) (hc'_add := hc'_add) g k hk hk_face ≫
+        circleShearMap (hc := hc') (hc_top := hc'_top) (hc_add := hc'_add)
+          (hc' := hc'') (hc'_top := hc''_top) (hc'_add := hc''_add) g' k' hk' hk'_face := by
+  subst hg
+  obtain rfl : k'' = fun i n => k i n + k' (g.map i) (g.iso i n) := funext₂ hk_add
+  -- As in `circleShearMap_id`, the maps of indices agree by definition.
+  refine MFSet.hom_ext (fun _ => rfl) fun i => (Category.comp_id _).trans <|
+    ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine (circleShearMap_iso_apply (B := B) (B' := B'') _ _ _ i x).trans ?_
+  refine Eq.trans ?_ (ConcreteCategory.congr_hom (MFSet.comp_iso
+    (circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+      (hc' := hc') (hc'_top := hc'_top) (hc'_add := hc'_add) g k hk hk_face)
+    (circleShearMap (hc := hc') (hc_top := hc'_top) (hc_add := hc'_add)
+      (hc' := hc'') (hc'_top := hc''_top) (hc'_add := hc''_add) g' k' hk' hk'_face) i) x).symm
+  refine Eq.trans ?_ (CategoryTheory.comp_apply _ _ x).symm
+  refine Eq.trans ?_ (congrArg _ (circleShearMap_iso_apply g k hk i x)).symm
+  refine Eq.trans ?_ (circleShearMap_iso_apply g' k' hk' (g.map i) _).symm
+  exact Prod.ext ((ConcreteCategory.congr_hom (MFSet.comp_iso g g' i) _).trans
+    (CategoryTheory.comp_apply _ _ _))
+    ((add_assoc (G := AddCircle (1 : ℝ)) _ _ _).trans (add_left_comm _ _ _))
+
+end CircleShearMap
 
 end MFSet
 
@@ -655,6 +826,7 @@ end ToMFSet
 circle cell of `i` composed with the map of spaces of `f` (`CircleCell.postcomp`) to the circle
 cell of the image of `i`, with the isomorphism of bases of `f` at `i` and the shift of `f` at `i`.
 -/
+@[expose]
 def Hom.cellHom (f : Y ⟶ Y') (i : Y.base.ι) :
     (Y.circleCell i).postcomp (Hom.spaceMap f) ⟶ Y'.circleCell ((Hom.base f).map i) where
   baseIso := (Hom.base f).iso i
@@ -706,7 +878,7 @@ theorem Hom.totalIso_cellHom_idxIso_apply_fst (f : Y ⟶ Y') (i : Y.base.ι)
     ((CircleCell.Hom.totalIso (Hom.cellHom f i)).idxIso s :
         (Y'.base.cell _).Idx × PLCell.circle.Idx).1 =
       ((Hom.base f).iso i).idxIso (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1 := by
-  rw [CircleCell.Hom.totalIso_idxIso_apply_fst, cellHom_baseIso]
+  rw [CircleCell.Hom.totalIso_def, PLCell.circleShearProd_idxIso_apply_fst, cellHom_baseIso]
 
 -- The sum is written as in `PLCell.circleShear_apply`.
 /-- The isomorphism of total cells of `Hom.cellHom f i` maps `(n, u)` to
@@ -715,39 +887,17 @@ theorem Hom.totalIso_cellHom_apply (f : Y ⟶ Y') (i : Y.base.ι) (p : (Y.circle
     CircleCell.Hom.totalIso (Hom.cellHom f i) p =
       (((Hom.base f).iso i p.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
         (Hom.shift f i p.1) p.2) : (Y'.circleCell ((Hom.base f).map i)).total) := by
-  rw [CircleCell.Hom.totalIso_apply, cellHom_baseIso, cellHom_shift]
+  rw [CircleCell.Hom.totalIso_def, PLCell.circleShearProd_apply, cellHom_baseIso, cellHom_shift]
 
 /-- The morphism of MF-sets of total cells induced by a morphism `f` of circle MF-sets: the map
 of indices of its morphism of bases, with the isomorphisms `(n, u) ↦ (base.iso i n, shift i n + u)`
-of total cells of its morphisms of circle cells (`CircleCell.Hom.totalIso` of `Hom.cellHom`). -/
+of total cells. It is the morphism of sheared products `MFSet.circleShearMap` of the morphism of
+bases and the shifts of `f`, which are compatible with the face shifts by
+`CircleMFSet.Hom.shift_faceIso_of_eq`. -/
 @[expose, implicit_reducible]
-def Hom.toMFSet (f : Y ⟶ Y') : Y.toMFSet ⟶ Y'.toMFSet where
-  map := (Hom.base f).map
-  iso i := CircleCell.Hom.totalIso (Hom.cellHom f i)
-  map_faceIdx i s := ((Hom.base f).map_faceIdx i _).trans
-    (congrArg (Y'.base.faceIdx _) (Hom.totalIso_cellHom_idxIso_apply_fst f i s).symm)
-  faceIso_comp_iso i s := ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => by
-    have hy := PLCell.Iso.face_apply_coe (CircleCell.Hom.totalIso (Hom.cellHom f i)) s x
-    rw [CircleCell.Hom.totalIso_apply, Hom.cellHom_baseIso, Hom.cellHom_shift] at hy
-    have hidx : Y'.base.faceIdx ((Hom.base f).map i)
-        ((CircleCell.Hom.totalIso (Hom.cellHom f i)).idxIso s).1 =
-        (Hom.base f).map (Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1) :=
-      (congrArg (Y'.base.faceIdx _) (Hom.totalIso_cellHom_idxIso_apply_fst f i s)).trans
-        ((Hom.base f).map_faceIdx i _).symm
-    have key : ∀ a b c d e : AddCircle (1 : ℝ), b + a = e + d → a + (b + c) = d + (e + c) := by
-      intro a b c d e h
-      rw [add_left_comm, ← add_assoc, h, add_comm e d, add_assoc]
-    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-      toMFSet_faceIso_apply, toMFSet_faceIso_apply,
-      CircleCell.Hom.totalIso_apply, Hom.cellHom_baseIso, Hom.cellHom_shift,
-      MFSet.eqToHom_cell_prod_circle_apply _ hidx]
-    refine Prod.ext ?_ ?_
-    · exact (Hom.base f).iso_faceIso_apply_of_eq _
-        (Hom.totalIso_cellHom_idxIso_apply_fst f i s).symm hidx _ (congrArg Prod.fst hy)
-    · exact (key _ _ _ _ _ (Hom.shift_faceIso_of_eq f _
-        (Hom.totalIso_cellHom_idxIso_apply_fst f i s).symm _ (congrArg Prod.fst hy))).trans
-        (congrArg (HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
-          (γ := AddCircle (1 : ℝ)) _) (congrArg Prod.snd hy)).symm
+def Hom.toMFSet (f : Y ⟶ Y') : Y.toMFSet ⟶ Y'.toMFSet :=
+  MFSet.circleShearMap (Hom.base f) (Hom.shift f) (Hom.isPLMap_shift f)
+    fun x _ hu y hy => Hom.shift_faceIso_of_eq f x hu y hy
 
 @[simp]
 theorem Hom.toMFSet_map (f : Y ⟶ Y') (i : Y.toMFSet.ι) :
@@ -764,19 +914,9 @@ MF-set of total cells (`CircleMFSet.toMFSet`). -/
 def forget : CircleMFSet.{v} ⥤ MFSet.{0} where
   obj Y := Y.toMFSet
   map f := Hom.toMFSet f
-  map_id Y := MFSet.hom_hext (fun _ => rfl) fun i => heq_of_eq <| by
-    rw [Hom.toMFSet_iso, Hom.cellHom_id]
-    exact (CircleCell.Hom.totalIso_id (Y.circleCell i)).trans (MFSet.id_iso Y.toMFSet i).symm
-  map_comp f g := MFSet.hom_hext (fun _ => rfl) fun i => heq_of_eq <| by
-    rw [MFSet.comp_iso, Hom.toMFSet_iso, Hom.toMFSet_iso, Hom.toMFSet_iso, Hom.cellHom_comp,
-      CircleCell.Hom.totalIso_comp, CircleCell.Hom.totalIso_comp, CircleCell.Hom.totalIso_comp,
-      CircleCell.Hom.totalIso_postcomp, CircleCell.Hom.totalIso_eqToHom,
-      CircleCell.Hom.totalIso_eqToHom]
-    -- The two `eqToHom` are along equalities of total cells that hold by definition.
-    erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-    -- The index `(Hom.toMFSet f).map i` is `f.base.map i` (`Hom.toMFSet_map`); `rw` cannot use
-    -- that here, since the type of the isomorphism of cells depends on the index.
-    rfl
+  map_id Y := MFSet.circleShearMap_id _ (id_base Y) _ (id_shift_apply Y) _
+  map_comp f g := MFSet.circleShearMap_comp _ _ _ _ _ _ _ (comp_base f g) _ _
+    (comp_shift_apply f g)
 
 @[simp]
 theorem forget_obj (Y : CircleMFSet.{v}) : forget.obj Y = Y.toMFSet :=
