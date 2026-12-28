@@ -5,8 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Singular.AddCircle
 public import TauCeti.AlgebraicTopology.Singular.Sphere
 public import TauCeti.Geometry.Sphere.Circle
+import SymplecticGeometry.AlgebraicTopology.Singular.Circle.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.One
 
 /-!
 # The singular homology of `ℝ / pℤ` with coefficients in a ring
@@ -22,6 +25,12 @@ results on `TopCat.sphere 1` along the homeomorphism `AddCircle.homeomorphSphere
   `AddCircle.singularHomologyGeneratorCoord p k : H₁(ℝ / pℤ; k) ≃ₗ[k] k` sends it to `1`, so every
   class is `m • g` for a unique `m : k`
   (`AddCircle.existsUnique_eq_smul_singularHomologyGenerator`).
+* With integer coefficients the generator is **minus** Tau Ceti's circuit class
+  `AddCircle.fundamentalClass p`, the class of the loop `t ↦ [t p]`, for every `p ≠ 0`
+  (`AddCircle.singularHomologyGenerator_int_eq_neg_fundamentalClass`). The homeomorphism
+  `AddCircle.homeomorphCircle` carries the circuit to the loop `t ↦ exp(2πit)` of `Circle` and the
+  generator to the generator of `Circle.singularHomologyOneIso`, and the library's
+  `Circle.ιHomology₁_simplex₁_expLoop` says that the class of that loop is minus that generator.
 * In degree `0`, every class is a multiple of the class of a point: this is Tau Ceti's
   `TauCeti.singularHomology₀_eq_smul_singularHomology₀Section`, which applies to `AddCircle p` as
   it is path-connected.
@@ -123,6 +132,48 @@ theorem existsUnique_eq_smul_singularHomologyGenerator
   rw [map_smul, singularHomologyGeneratorCoord_singularHomologyGenerator, smul_eq_mul, mul_one]
 
 end Generator
+
+/-- **The generator of `H₁(ℝ / pℤ; ℤ)` is minus the circuit class.** With integer coefficients,
+`AddCircle.singularHomologyGenerator p ℤ` is `-AddCircle.fundamentalClass p`, the negative of Tau
+Ceti's class of the loop `t ↦ [t p]`; this holds for every `p ≠ 0`, of either sign. -/
+theorem singularHomologyGenerator_int_eq_neg_fundamentalClass :
+    singularHomologyGenerator p ℤ = -fundamentalClass p := by
+  set H := (singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj (ModuleCat.of ℤ ℤ)
+  let e := TopCat.isoOfHomeo (X := TopCat.of (AddCircle p)) (Y := TopCat.of Circle)
+    (homeomorphCircle (NeZero.ne p))
+  have he : (TopCat.isoOfHomeo (homeomorphSphere.{0} (NeZero.ne p))).inv ≫ e.hom =
+      sphereOneIsoCircleUnlifted.hom := by
+    ext x
+    rw [ConcreteCategory.comp_apply, sphereOneIsoCircleUnlifted_hom_apply]
+    simp [e]
+  have hl : H.map e.hom (singularHomologyGenerator p ℤ) =
+      (Circle.singularHomologyOneIso (ModuleCat.of ℤ ℤ)).inv 1 := by
+    rw [singularHomologyGenerator_def, ← ConcreteCategory.comp_apply, ← H.map_comp, he,
+      Circle.singularHomologyOneIso_inv, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+      singularHomologyTopCatSphereGenerator_def]
+  have hs : (TopCat.toSSet.map e.hom).app _ (circuitSimplex p) =
+      TopCat.simplex₁ Circle.expLoop.toContinuousMap := by
+    rw [circuitSimplex_def, TopCat.toSSet_map_app_simplex₁]
+    congr 1
+    ext t
+    have hp := NeZero.ne p
+    simp only [e, TopCat.isoOfHomeo_hom, TopCat.hom_ofHom, ContinuousMap.comp_apply,
+      Homeomorph.coe_toContinuousMap, Path.coe_toContinuousMap, zsmulLoop_zero_apply_eq_coe,
+      Int.cast_one, one_mul, homeomorphCircle_apply, toCircle_apply_mk, Circle.coe_exp,
+      Circle.expLoop_apply]
+    congr 1
+    field_simp
+  have h := congr(($(SSet.ιHomology₁_homologyMap (ModuleCat.of ℤ ℤ) (TopCat.toSSet.map e.hom)
+    (circuitSimplex p) (δ_zero_circuitSimplex_eq_δ_one p))).hom 1)
+  rw [ModuleCat.hom_comp, LinearMap.comp_apply, ιHomology₁_circuitSimplex] at h
+  have hr : H.map e.hom (fundamentalClass p) =
+      -(Circle.singularHomologyOneIso (ModuleCat.of ℤ ℤ)).inv 1 := by
+    refine h.trans ?_
+    rw [← LinearMap.neg_apply, ← ModuleCat.hom_neg, ← Circle.ιHomology₁_simplex₁_expLoop]
+    congr 3
+  apply (ConcreteCategory.bijective_of_isIso (H.map e.hom)).injective
+  have hn : H.map e.hom (-fundamentalClass p) = -H.map e.hom (fundamentalClass p) := map_neg _ _
+  rw [hl, hn, hr, neg_neg]
 
 /-- **The homology of `ℝ / pℤ` vanishes in degrees `q ≥ 2`**, with coefficients in any object of
 an abelian category with coproducts. -/
