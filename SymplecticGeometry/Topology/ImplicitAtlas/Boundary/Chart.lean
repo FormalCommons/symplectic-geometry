@@ -41,7 +41,9 @@ The `ULift` puts the model vector space in the universe of `X_I`, as `orientatio
   `TauCeti.ImplicitAtlas.regLocus_eq_empty_of_neg`
   for atlases without boundary.
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusDim I`, the dimension `d + m_I` as a natural number,
-  monotone in `I` (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_mono`).
+  monotone in `I` (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_mono`). It depends only on the
+  obstruction spaces and on `d`, not on the atlas
+  (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_eq_regLocusDim`).
 * `TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph_halfSpaceOrSelf`: for `I ⊆ J`,
   the local product charts of the axiom `exists_openPartialHomeomorph`, with their first factor
   read in the model space `HalfSpaceOrSelf (regLocusDim I)`, in which `∂X_J` is the set of points
@@ -104,6 +106,19 @@ theorem regLocusDim_mono {I J : Finset A} (h : I ⊆ J) : 𝒜.regLocusDim I ≤
   rw [regLocusDim_def, regLocusDim_def]
   exact Int.toNat_le_toNat ((add_le_add_iff_left d).2
     (Finset.sum_le_sum_of_subset_of_nonneg h fun _ _ _ ↦ Int.natCast_nonneg _))
+
+/-- The dimension `regLocusDim I` of the regular locus at `I` depends only on the obstruction
+spaces `E_α` and on the virtual dimension `d`, so two atlases with the same `E` and `d` have the
+same one. -/
+theorem regLocusDim_eq_regLocusDim
+    {Γ' : A → Type*} [∀ α, Group (Γ' α)] [∀ α, Finite (Γ' α)]
+    {ρ' : ∀ α, Representation ℝ (Γ' α) (E α)}
+    {T' : Finset A → Type*} [∀ I, TopologicalSpace (T' I)] [∀ I, T2Space (T' I)]
+    {act' : ∀ I : Finset A, ((α : I) → Γ' α) →* (T' I ≃ₜ T' I)}
+    {X' : Type*} [TopologicalSpace X'] {bd' : Set X'}
+    (𝒜' : ImplicitAtlasWithBoundary Γ' E ρ' T' act' X' bd' d) (I : Finset A) :
+    𝒜'.regLocusDim I = 𝒜.regLocusDim I :=
+  (rfl)
 
 /-- For `I ⊆ J`, if `halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, so is
 `halfSpaceFunctionalOrZero (regLocusDim J)` (`regLocusDim_mono`). -/
