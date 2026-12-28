@@ -281,18 +281,12 @@ theorem prodBase_faceIso_apply (p : Y.base.ι × Y'.base.ι)
               (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1 x.property).1).2⟩)
           x.val.2) :
         (Y.prodBase Y').cell ((Y.prodBase Y').faceIdx p s)) := by
-  rw [prodBase_faceIso, MFSet.circleShearFaceIso_apply, MFSet.prod_faceIso]
-  refine Prod.ext (Prod.ext ?_ ?_) ?_
-  · exact (congrArg Prod.fst (CategoryTheory.comp_apply (C := PLCell.{0}) _ _ _)).trans
-      ((PLCell.Iso.fst_prod_apply _ _ _).trans
-        (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_fst_coe _))))
-  · exact (congrArg Prod.snd (CategoryTheory.comp_apply (C := PLCell.{0}) _ _ _)).trans
-      ((PLCell.Iso.snd_prod_apply _ _ _).trans
-        (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_snd_coe _))))
-  · exact congrArg (fun c => HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) c x.val.2)
+  rw [prodBase_faceIso, MFSet.circleShearFaceIso_apply]
+  exact Prod.ext (MFSet.prod_faceIso_apply Y.base Y'.base p _ _)
+    (congrArg (fun c => HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) c x.val.2)
       ((Y.prodBaseShift_def Y' p _ _).trans
         (congrArg₂ (· - ·) (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_fst_coe _)))
-          (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_snd_coe _)))))
+          (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_snd_coe _))))))
 
 /-- The face identification of `prodBase Y Y'` at a stratum `((s₁, s₂), ⊤)` of the cell of `p`,
 written through the decomposition of the face as a product of faces: `PLCell.faceProdCircleIso`

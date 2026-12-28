@@ -43,7 +43,8 @@ symmetry are checked index by index with `MFSet.hom_ext`, from the corresponding
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.prod_faceIso`: the face identifications of the product.
+* `SymplecticGeometry.MFSet.prod_faceIso`: the face identifications of the product, and
+  `SymplecticGeometry.MFSet.prod_faceIso_apply`: their values on points.
 * `SymplecticGeometry.MFSet.prodMap_id`, `SymplecticGeometry.MFSet.prodMap_comp`: the product
   of morphisms preserves identities and composition.
 * `SymplecticGeometry.MFSet.prodComm_hom_comp_prodComm_hom`: the square of the symmetry is the
@@ -234,6 +235,24 @@ theorem prod_faceIso (p : Y.ι × Z.ι) (s : ((Y.cell p.1).prod (Z.cell p.2)).Id
         ((Y.cell p.1).prod (Z.cell p.2)).face s ⟶
           (Y.cell (Y.faceIdx p.1 s.1)).prod (Z.cell (Z.faceIdx p.2 s.2))) :=
   (rfl)
+
+/-- In the product of MF-sets, the face identification of the cell of `p` at the stratum `s`
+sends a point `x` to the pair of the images of its two coordinates under the face identifications
+of `Y` at `s.1` and of `Z` at `s.2`. -/
+theorem prod_faceIso_apply (p : Y.ι × Z.ι) (s : ((Y.cell p.1).prod (Z.cell p.2)).Idx)
+    (x : ((Y.cell p.1).prod (Z.cell p.2)).face s) :
+    (Y.prod Z).faceIso p s x =
+      ((Y.faceIso p.1 s.1 ⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩,
+        Z.faceIso p.2 s.2 ⟨x.val.2, (PLCell.prod_stratum_le_iff.1 x.property).2⟩) :
+        (Y.cell (Y.faceIdx p.1 s.1)).prod (Z.cell (Z.faceIdx p.2 s.2))) := by
+  rw [prod_faceIso]
+  exact Prod.ext
+    ((congrArg Prod.fst (CategoryTheory.comp_apply (C := PLCell.{u}) _ _ _)).trans
+      ((PLCell.Iso.fst_prod_apply _ _ _).trans
+        (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_fst_coe _)))))
+    ((congrArg Prod.snd (CategoryTheory.comp_apply (C := PLCell.{u}) _ _ _)).trans
+      ((PLCell.Iso.snd_prod_apply _ _ _).trans
+        (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_snd_coe _)))))
 
 /-! ### The product of morphisms -/
 
