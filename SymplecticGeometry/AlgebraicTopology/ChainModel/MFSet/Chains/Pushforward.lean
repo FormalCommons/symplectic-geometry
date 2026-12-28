@@ -384,8 +384,9 @@ theorem intChainComplexMap_comp_intChainComplexPushforward {X' : Type v} [Topolo
     (f : Y ⟶ Z) (h : C(X, X')) :
     Y.intChainComplexMap h ≫ intChainComplexPushforward X' f =
       intChainComplexPushforward X f ≫ Z.intChainComplexMap h := by
-  rw [intChainComplexMap_def, intChainComplexMap_def, intChainComplexPushforward_def,
-    intChainComplexPushforward_def, Family.intChainComplexHom_comp, Family.intChainComplexHom_comp]
+  rw [intChainComplexMap_eq_intChainComplexHom, intChainComplexMap_eq_intChainComplexHom,
+    intChainComplexPushforward_def, intChainComplexPushforward_def, Family.intChainComplexHom_comp,
+    Family.intChainComplexHom_comp]
   congr 1
   exact funext (intChainsPushforward_comp_intChainsMap f h)
 
@@ -484,7 +485,7 @@ commute with the maps of chains induced by a continuous map. -/
 theorem chainsMap_comp_chainsPushforward {X' : Type v} [TopologicalSpace X'] (f : Y ⟶ Z)
     (h : C(X, X')) :
     chainsMap R h ≫ chainsPushforward X' R f = chainsPushforward X R f ≫ chainsMap R h := by
-  rw [chainsMap_def, chainsMap_def, chainsPushforward_def, chainsPushforward_def]
+  rw [chainsMap_eq_map, chainsMap_eq_map, chainsPushforward_def, chainsPushforward_def]
   exact (CategoryTheory.Functor.map_comp _ _ _).symm.trans <|
     (congrArg _ (intChainComplexMap_comp_intChainComplexPushforward f h)).trans
       (CategoryTheory.Functor.map_comp _ _ _)
