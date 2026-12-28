@@ -290,6 +290,7 @@ theorem eq_virtualOrientationSheafBoundaryMap
   refine virtualOrientationSheaf_hom_ext _ _ fun I ↦ ?_
   rw [← Adjunction.homEquiv_naturality_right_symm, ← Adjunction.homEquiv_naturality_right_symm,
     hf, virtualOrientationSheafBoundaryMap_π]
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end
