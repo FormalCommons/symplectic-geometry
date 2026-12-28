@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Singular
 import SymplecticGeometry.Topology.PL.Triangulation.Prod
@@ -38,6 +39,13 @@ This is the circle MF-set of step 3 of the route to `CircleMFSet.homologyIso` in
 piecewise-linear simplices; here the maps to `E` are continuous, and only the shifts between them
 along faces are piecewise linear.
 
+The morphism `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPL hE` from the standard
+simplicial circle MF-set `SymplecticGeometry.CircleMFSet.simplicial hE` sends a singular simplex
+`(n, f)` of `E ⧸ Circle` to the class of its lift `SymplecticGeometry.CircleMFSet.simplicialLift`,
+with identity isomorphisms of cells, as `SymplecticGeometry.MFSet.singularToSimplicial` has, and
+the identity of `E` as map of spaces. It is injective on indices, since a class determines the
+image of its maps in `E ⧸ Circle`.
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.plShiftSetoid`: equality up to a piecewise-linear shift of
@@ -45,6 +53,9 @@ along faces are piecewise linear.
 * `SymplecticGeometry.CircleMFSet.plShiftFace`: the face of a class at a set of vertices.
 * `SymplecticGeometry.CircleMFSet.simplicialPL`: the circle MF-set of lifted simplices up to
   piecewise-linear shifts.
+* `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPL`: the morphism from the standard
+  simplicial circle MF-set, with its morphism of bases
+  `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPLBase`.
 
 ## Main results
 
@@ -61,6 +72,13 @@ along faces are piecewise linear.
 * `SymplecticGeometry.CircleMFSet.exists_isPLMap_smul_eq_simplicialPL_map`: the map at the class
   of `g` is a piecewise-linear shift of `g`.
 * `SymplecticGeometry.CircleMFSet.hasCollaredCells_simplicialPL_base`: its cells are collared.
+* `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPL_spaceMap`,
+  `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPLBase_map`,
+  `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPLBase_iso`: the map of spaces of
+  `simplicialToSimplicialPL hE` is the identity, its map on indices sends `(n, f)` to the class of
+  the lift of `f`, and its isomorphisms of cells are identities.
+* `SymplecticGeometry.CircleMFSet.injective_simplicialToSimplicialPL_base_map`: it is injective
+  on indices.
 
 ## References
 
@@ -123,6 +141,14 @@ theorem exists_isPLMap_smul_eq_out {n : ℕ} (g : C(simplex.{0} n, E)) :
         ∀ x, (p x).toCircle • g x = (Quotient.mk (plShiftSetoid E n) g).out x :=
   plShiftSetoid_mk_eq_mk_iff.1 (Quotient.out_eq _).symm
 
+/-- A continuous map `g` from the standard simplex to `E` is a piecewise-linear shift of the
+chosen representative of its class for `CircleMFSet.plShiftSetoid`. -/
+theorem exists_isPLMap_smul_out_eq {n : ℕ} (g : C(simplex.{0} n, E)) :
+    ∃ p : simplex.{0} n → AddCircle (1 : ℝ),
+      (simplex.{0} n).triangulation.IsPLMap addCircle p ∧
+        ∀ x, (p x).toCircle • (Quotient.mk (plShiftSetoid E n) g).out x = g x :=
+  plShiftSetoid_mk_eq_mk_iff.1 (Quotient.out_eq _)
+
 /-- The **face of a class** of continuous maps from the standard `n`-simplex to `E`, up to
 piecewise-linear shifts, at a nonempty set `V` of vertices: the class of the face
 `MFSet.singularFace g V` of a representative `g`. It does not depend on the representative, since
@@ -180,6 +206,16 @@ theorem plShiftFace_plShiftFace (n : ULift.{0} ℕ) (q : Quotient (plShiftSetoid
     exact congrArg (fun i : (MFSet.singular E).ι =>
       (⟨i.1, Quotient.mk _ i.2⟩ : Σ n : ULift.{0} ℕ, Quotient (plShiftSetoid E n.down)))
       ((MFSet.singular E).faceIdx_faceIdx ⟨n, g⟩ s t)
+
+/-- Two continuous maps from the standard simplex to `E` with the same class for
+`CircleMFSet.plShiftSetoid` have the same image in the orbit space `E ⧸ Circle` at every point,
+since a piecewise-linear shift moves each point within its orbit. -/
+theorem mk_apply_eq_of_plShiftSetoid_mk_eq_mk {n : ℕ} {g g' : C(simplex.{0} n, E)}
+    (h : Quotient.mk (plShiftSetoid E n) g = Quotient.mk _ g') (x : simplex.{0} n) :
+    (Quotient.mk _ (g x) : MulAction.orbitRel.Quotient Circle E) = Quotient.mk _ (g' x) := by
+  obtain ⟨p, -, hp⟩ := plShiftSetoid_mk_eq_mk_iff.1 h
+  rw [← hp x]
+  exact MulAction.orbitRel.Quotient.quotient_smul_eq.symm
 
 end Setoid
 
@@ -287,6 +323,99 @@ theorem hasCollaredCells_simplicialPL_base : (simplicialPL hE).base.HasCollaredC
   MFSet.hasCollaredCells_iff.2 fun i => by
   rw [simplicialPL_cell, ← MFSet.simplicial_cell]
   exact MFSet.hasCollaredCells_iff.1 MFSet.hasCollaredCells_simplicial i.1
+
+/-! ### The morphism from the standard simplicial circle MF-set -/
+
+/-- At each set `V` of vertices, including the greatest one, the class of the lift of the face
+`MFSet.singularFace f V` of a singular simplex `f` of `E ⧸ Circle` is the face at `V` of the class
+of the lift of `f`. -/
+theorem mk_simplicialLift_singularFace (n : ℕ)
+    (f : C(simplex.{0} n, MulAction.orbitRel.Quotient Circle E)) (V : (simplex.{0} n).Idx) :
+    Quotient.mk (plShiftSetoid E (V.val.card - 1))
+        (simplicialLift hE (V.val.card - 1) (MFSet.singularFace f V)) =
+      plShiftFace (Quotient.mk _ (simplicialLift hE n f)) V := by
+  obtain ⟨c, hc, h⟩ := exists_isPLMap_smul_simplicialLift_faceIso hE ⟨⟨n⟩, f⟩ V
+  refine plShiftSetoid_mk_eq_mk_iff.2
+    ⟨fun y => c (inv (simplexFaceIso n V) y), hc.comp (Iso.isPLMap _), fun y => ?_⟩
+  beta_reduce
+  rw [MFSet.singularFace_apply, ← h]
+  -- The face index and face identification of `MFSet.singular` at `V` are by definition
+  -- `(V.card - 1, MFSet.singularFace f V)` and `PLCell.simplexFaceIso n V`.
+  exact congrArg (fun z => (c (inv (simplexFaceIso n V) y)).toCircle •
+    simplicialLift hE (V.val.card - 1) (MFSet.singularFace f V) z)
+      (IsIso.inv_hom_id_apply (simplexFaceIso n V) y).symm
+
+/-- The morphism of MF-sets of bases of `CircleMFSet.simplicialToSimplicialPL`: it sends a
+singular simplex `(n, f)` of `E ⧸ Circle` to the pair of `n` and the class of the lift
+`CircleMFSet.simplicialLift hE n f`, with the identity isomorphism of the cell
+`PLCell.simplex n`. -/
+@[expose]
+def simplicialToSimplicialPLBase : (simplicial hE).base ⟶ (simplicialPL hE).base where
+  map i := ⟨i.1, Quotient.mk _ (simplicialLift hE i.1.down i.2)⟩
+  iso i := 𝟙 ((simplicial hE).base.cell i)
+  map_faceIdx i s := by
+    rw [PLCell.id_idxIso, OrderIso.refl_apply]
+    exact congrArg (Sigma.mk _) (mk_simplicialLift_singularFace hE i.1.down i.2 s)
+  faceIso_comp_iso i s := by simp [PLCell.Iso.face_id]
+
+/-- `CircleMFSet.simplicialToSimplicialPLBase` sends a singular simplex `(n, f)` of `E ⧸ Circle`
+to the pair of `n` and the class of the lift `CircleMFSet.simplicialLift hE n f`. -/
+@[simp]
+theorem simplicialToSimplicialPLBase_map (i : (simplicial hE).base.ι) :
+    (simplicialToSimplicialPLBase hE).map i =
+      ⟨i.1, Quotient.mk _ (simplicialLift hE i.1.down i.2)⟩ :=
+  (rfl)
+
+/-- The isomorphisms of cells of `CircleMFSet.simplicialToSimplicialPLBase` are identities. -/
+@[simp]
+theorem simplicialToSimplicialPLBase_iso (i : (simplicial hE).base.ι) :
+    (simplicialToSimplicialPLBase hE).iso i = 𝟙 (simplex.{0} i.1.down) :=
+  (rfl)
+
+/-- The **morphism from the standard simplicial circle MF-set to the circle MF-set of lifted
+simplices up to piecewise-linear shifts**: it sends a singular simplex `(n, f)` of `E ⧸ Circle`
+to the pair of `n` and the class of its lift `CircleMFSet.simplicialLift hE n f`, with the
+identity isomorphism of the cell `PLCell.simplex n` and the identity of `E` as map of spaces; its
+shift at `(n, f)` is the piecewise-linear map that moves the chosen representative of that class
+to the lift (`CircleMFSet.exists_isPLMap_smul_out_eq`), unique since the action is
+free. -/
+def simplicialToSimplicialPL : simplicial hE ⟶ simplicialPL hE where
+  spaceMap := ContinuousMap.id E
+  spaceMap_smul _ _ := rfl
+  base := simplicialToSimplicialPLBase hE
+  shift i := (exists_isPLMap_smul_out_eq (simplicialLift hE i.1.down i.2)).choose
+  isPLMap_shift i := (exists_isPLMap_smul_out_eq (simplicialLift hE i.1.down i.2)).choose_spec.1
+  smul_map i n := by
+    -- The isomorphisms of cells are identities.
+    have hn : (simplicialToSimplicialPLBase hE).iso i n = n := CategoryTheory.id_apply n
+    rw [hn]
+    exact (exists_isPLMap_smul_out_eq (simplicialLift hE i.1.down i.2)).choose_spec.2 n
+
+/-- The map of spaces of `CircleMFSet.simplicialToSimplicialPL` is the identity of `E`. -/
+@[simp]
+theorem simplicialToSimplicialPL_spaceMap :
+    Hom.spaceMap (simplicialToSimplicialPL hE) = ContinuousMap.id E :=
+  (rfl)
+
+/-- The morphism of bases of `CircleMFSet.simplicialToSimplicialPL` is
+`CircleMFSet.simplicialToSimplicialPLBase`. -/
+@[simp]
+theorem simplicialToSimplicialPL_base :
+    Hom.base (simplicialToSimplicialPL hE) = simplicialToSimplicialPLBase hE :=
+  (rfl)
+
+/-- `CircleMFSet.simplicialToSimplicialPL` is injective on indices: the class of the lift of a
+singular simplex `f` of `E ⧸ Circle` determines `f`, since the lift lies over `f`
+(`CircleMFSet.mk_simplicialLift_apply`) and a piecewise-linear shift does not change orbits. -/
+theorem injective_simplicialToSimplicialPL_base_map :
+    Function.Injective (Hom.base (simplicialToSimplicialPL hE)).map := by
+  rintro ⟨n, f⟩ ⟨n', f'⟩ h
+  rw [simplicialToSimplicialPL_base, simplicialToSimplicialPLBase_map,
+    simplicialToSimplicialPLBase_map] at h
+  obtain ⟨rfl, h⟩ := Sigma.mk.inj h
+  refine congrArg (Sigma.mk n) (ContinuousMap.ext fun x => ?_)
+  rw [← mk_simplicialLift_apply hE n.down f x, ← mk_simplicialLift_apply hE n.down f' x]
+  exact mk_apply_eq_of_plShiftSetoid_mk_eq_mk (eq_of_heq h) x
 
 end SymplecticGeometry.CircleMFSet
 

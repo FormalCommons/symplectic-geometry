@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Stratum
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Basic
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 
 /-!
 # A trajectory domain with its special points moved
@@ -32,6 +32,16 @@ domain `SymplecticGeometry.Floer.TrajectoryDomain.stratumDeform D s hs hs₀`. T
 the nodes and of the points of attachment are among the parameters of the glued domains of
 Pardon's Appendix C.
 
+The slice `SymplecticGeometry.Floer.TrajectoryDomain.stratumSlice D` of the parameters along the
+stratum keeps some special points in place
+(`SymplecticGeometry.Floer.TrajectoryDomain.sliceIndices`): on a cylinder, only those at `0` and
+`∞`, so that the other special points of a cylinder move freely on it; on a sphere component
+with `k` special points, a choice of `min 3 k` of them. A Möbius transformation of a sphere that
+keeps three distinct points is the identity, so on a sphere component with at least three special
+points the slice leaves no reparametrization; on one with fewer, and on the cylinders, whose
+translations stay, it does not remove every symmetry. Its parameters can be given to
+`stratumDeform` (`SymplecticGeometry.Floer.TrajectoryDomain.eq_zero_of_mem_stratumSlice`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.TrajectoryDomain.moveSpecialPoints`: the trajectory domain with its
@@ -39,6 +49,10 @@ Pardon's Appendix C.
 * `SymplecticGeometry.Floer.TrajectoryDomain.stratumDeform`: the deformation of a trajectory
   domain along its stratum, for parameters that vanish at the points `0` and `∞` of the
   cylinders.
+* `SymplecticGeometry.Floer.TrajectoryDomain.sliceIndices`: the special points that the slice
+  keeps in place on a component.
+* `SymplecticGeometry.Floer.TrajectoryDomain.stratumSlice`: the slice of the parameters along the
+  stratum.
 
 ## Main results
 
@@ -301,6 +315,100 @@ theorem stratumDeform_zero :
   toTreeCurve_injective (D.toTreeCurve.stratumDeform_zero)
 
 end Stratum
+
+/-! ### A slice of the parameters along the stratum -/
+
+section Slice
+
+open scoped Classical in
+/-- The special points of `D` at the points `0` and `∞` of its cylinders: the marks `x⁻` and
+`x⁺` and the flag points of the breaks. -/
+def cylinderEndIndices : Finset (D.Flag × Bool ⊕ Fin 2) :=
+  {p | (D.marking.specialPoint p).1 ∈ range D.cylinders ∧
+    ((D.marking.specialPoint p).2 = ((0 : ℂ) : OnePoint ℂ) ∨ (D.marking.specialPoint p).2 = ∞)}
+
+variable {D} in
+theorem mem_cylinderEndIndices_iff {p : D.Flag × Bool ⊕ Fin 2} :
+    p ∈ D.cylinderEndIndices ↔ (D.marking.specialPoint p).1 ∈ range D.cylinders ∧
+      ((D.marking.specialPoint p).2 = ((0 : ℂ) : OnePoint ℂ) ∨
+        (D.marking.specialPoint p).2 = ∞) := by
+  classical
+  simp [cylinderEndIndices]
+
+open scoped Classical in
+/-- **The special points that the slice fixes on a component.** On a cylinder `v`, its special
+points at `0` and `∞`; the other special points of a cylinder stay free, since a trajectory has
+no rotation of a cylinder among its isomorphisms. On a sphere component `v` with `k` special
+points, a choice of `min 3 k` of them. Only the identity of `PSL(2, ℂ)` keeps three distinct
+points of the sphere, so on a sphere with at least three special points this removes its
+reparametrizations; on one with fewer, some reparametrizations remain. -/
+def sliceIndices (v : D.V) : Finset (D.Flag × Bool ⊕ Fin 2) :=
+  if v ∈ range D.cylinders then
+    (D.marking.componentIndices v).filter (· ∈ D.cylinderEndIndices)
+  else (Finset.exists_subset_card_eq (min_le_right 3 (D.marking.componentIndices v).card)).choose
+
+variable {D} in
+theorem sliceIndices_of_mem_range {v : D.V} (hv : v ∈ range D.cylinders) :
+    D.sliceIndices v = (D.marking.componentIndices v).filter (· ∈ D.cylinderEndIndices) := by
+  classical
+  simp only [sliceIndices, hv, ↓reduceIte]
+
+variable {D} in
+theorem card_sliceIndices_of_notMem_range {v : D.V} (hv : v ∉ range D.cylinders) :
+    (D.sliceIndices v).card = min 3 (D.marking.componentIndices v).card := by
+  classical
+  simp only [sliceIndices, hv, ↓reduceIte]
+  exact (Finset.exists_subset_card_eq (min_le_right 3 _)).choose_spec.2
+
+theorem sliceIndices_subset (v : D.V) : D.sliceIndices v ⊆ D.marking.componentIndices v := by
+  classical
+  by_cases hv : v ∈ range D.cylinders
+  · rw [sliceIndices_of_mem_range hv]
+    exact Finset.filter_subset _ _
+  · simp only [sliceIndices, hv, ↓reduceIte]
+    exact (Finset.exists_subset_card_eq (min_le_right 3 _)).choose_spec.1
+
+theorem filter_cylinderEndIndices_subset_sliceIndices (v : D.V) :
+    (D.marking.componentIndices v).filter (· ∈ D.cylinderEndIndices) ⊆ D.sliceIndices v := by
+  by_cases hv : v ∈ range D.cylinders
+  · rw [sliceIndices_of_mem_range hv]
+  · intro p hp
+    rw [Finset.mem_filter, Marking.mem_componentIndices_iff, mem_cylinderEndIndices_iff] at hp
+    exact absurd (hp.1 ▸ hp.2.1) hv
+
+/-- **The slice of the parameters along the stratum**: the parameters `s` along the stratum that
+vanish at the special points of `sliceIndices`, so that on each component these points stay in
+place. -/
+def stratumSlice : Set (D.Flag × Bool ⊕ Fin 2 → ℂ) :=
+  {s | s ∈ D.stratumParams ∧ ∀ v, ∀ p ∈ D.sliceIndices v, s p = 0}
+
+variable {D}
+
+theorem mem_stratumSlice_iff {s : D.Flag × Bool ⊕ Fin 2 → ℂ} :
+    s ∈ D.stratumSlice ↔ s ∈ D.stratumParams ∧ ∀ v, ∀ p ∈ D.sliceIndices v, s p = 0 :=
+  Iff.rfl
+
+theorem mem_stratumParams_of_mem_stratumSlice {s : D.Flag × Bool ⊕ Fin 2 → ℂ}
+    (hs : s ∈ D.stratumSlice) : s ∈ D.stratumParams :=
+  hs.1
+
+/-- A parameter of the slice vanishes at the special points at `0` and `∞` of the cylinders, as
+the deformation `stratumDeform` asks. -/
+theorem eq_zero_of_mem_stratumSlice {s : D.Flag × Bool ⊕ Fin 2 → ℂ} (hs : s ∈ D.stratumSlice)
+    (p : D.Flag × Bool ⊕ Fin 2) (hp : (D.marking.specialPoint p).1 ∈ range D.cylinders)
+    (h : (D.marking.specialPoint p).2 = ((0 : ℂ) : OnePoint ℂ) ∨
+      (D.marking.specialPoint p).2 = ∞) : s p = 0 := by
+  classical
+  refine hs.2 _ p (D.filter_cylinderEndIndices_subset_sliceIndices (D.marking.specialPoint p).1 ?_)
+  rw [Finset.mem_filter, Marking.mem_componentIndices_iff]
+  exact ⟨rfl, mem_cylinderEndIndices_iff.2 ⟨hp, h⟩⟩
+
+variable (D) in
+/-- The parameter `0` lies in the slice. -/
+theorem zero_mem_stratumSlice : (0 : D.Flag × Bool ⊕ Fin 2 → ℂ) ∈ D.stratumSlice :=
+  ⟨D.zero_mem_stratumParams, fun _ _ _ ↦ rfl⟩
+
+end Slice
 
 end TrajectoryDomain
 

@@ -93,8 +93,6 @@ of the continuous map; `SymplecticGeometry.MFSet.CellMapFamily.postcomp` becomes
   and their elements agree through the cast along that equality.
 * `SymplecticGeometry.MFSet.Family.Generator.faceAt_top`: the face of a generator at the greatest
   stratum of its cell is the generator.
-* `SymplecticGeometry.MFSet.Family.Generator.finsum_codimOne_eq_zero`: the cell of a generator of
-  degree zero has no stratum of codimension one.
 * `SymplecticGeometry.MFSet.Family.intDifferential_intChainsLof`: the differential on a summand.
 * `SymplecticGeometry.MFSet.Family.intChainsLof_face_face`: a face of a face of a generator is a
   face of the generator, with the composite of the incidence maps as coefficient.
@@ -287,6 +285,15 @@ theorem dim_eq_sub_one_of_codimOne {p : ℕ} (g : F.Generator p) {s : (Y.cell g.
   have := g.dim_top
   omega
 
+/-- A sum over the strata of codimension one of the cell of a generator of degree zero is zero,
+as there are none. -/
+theorem finsum_codimOne_eq_zero {M : Type*} [AddCommMonoid M] (g : F.Generator 0)
+    (f : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} → M) :
+    ∑ᶠ s, f s = 0 :=
+  have : IsEmpty {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} :=
+    ⟨fun s => by have := g.dim_top; have := s.property; omega⟩
+  finsum_of_isEmpty f
+
 /-- If the cell of a generator of degree `p` has a stratum of codimension one, and
 `p + q = n + 1`, then `p - 1 + q = n`: the degree of the product of its face at that stratum with
 a generator of degree `q`. -/
@@ -349,15 +356,6 @@ theorem cast_face_face_val {n : ℕ} (g : F.Generator (n + 2)) (s : (Y.cell g.id
         ((g.face s hs).face ((Y.faceIso g.idx s).idxIso u) hu).val =
       (g.faceAt u.val ht).val :=
   F.cast_res_res g.idx s u g.val
-
-/-- A sum over the strata of codimension one of the cell of a generator of degree zero is zero,
-as there are none. -/
-theorem finsum_codimOne_eq_zero {M : Type*} [AddCommMonoid M] (g : F.Generator 0)
-    (f : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} → M) :
-    ∑ᶠ s, f s = 0 :=
-  have : IsEmpty {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} :=
-    ⟨fun s => by have := g.dim_top; have := s.property; omega⟩
-  finsum_of_isEmpty f
 
 end Generator
 

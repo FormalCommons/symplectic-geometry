@@ -175,7 +175,7 @@ theorem chainsCross_comm {p q n : ℕ} (h : p + q = n) :
       (-1 : ℤ) ^ (p * q) •
         (chainsCross Y' Y X' X R q p n (by omega) ∘ₗ
           (TensorProduct.comm R ((Y.chains X R).X p) ((Y'.chains X' R).X q)).toLinearMap) := by
-  refine chains_tensor_hom_ext fun a b => ?_
+  refine Family.chains_tensor_hom_ext fun a b => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, chainsCross_tmul_tmul,
     chainsPushforward_f_apply, LinearMap.baseChange_tmul, chainsMap_f_apply,
     LinearMap.baseChange_tmul, LinearMap.smul_apply, LinearMap.comp_apply,

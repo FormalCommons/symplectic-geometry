@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Exact.Basic
 public import Mathlib.LinearAlgebra.Quotient.Basic
-import TauCeti.LinearAlgebra.LinearMap.DomRestrict
+import SymplecticGeometry.LinearAlgebra.LinearMap.Exact
 
 /-!
 # Maps of quotient modules induced by linear maps, and an exact pair of submodules
@@ -19,8 +19,8 @@ forces `p ≤ q.comap f`. For a linear `c` this is Tau Ceti's `Submodule.le_coma
 
 It also gives the exact pair `C → A → V ⧸ B` of submodules `A`, `B`, `C` of `V` with
 `A ⊓ B = C`: the linear model of a transverse intersection of two submanifolds, with `A` and `B`
-their tangent spaces. It is Tau Ceti's `LinearMap.exact_inclusion_inf_ker_domRestrict` for the
-quotient map by `B`, whose kernel is `B`.
+their tangent spaces. It is `LinearMap.exact_inclusion_comp_subtype`, a form of Tau Ceti's
+`LinearMap.exact_inclusion_inf_ker_domRestrict`, for the quotient map by `B`, whose kernel is `B`.
 
 ## Main results
 
@@ -54,12 +54,8 @@ variable {V : Type*} [AddCommGroup V] [Module R V] {A B C : Submodule R V}
 /-- If `A ⊓ B = C`, then a vector of `A` maps to zero in `V ⧸ B` exactly when it lies in `C`: the
 inclusion `C → A` and the quotient map `A → V ⧸ B` form an exact pair. -/
 theorem exact_inclusion_mkQ_comp_subtype (hCA : C ≤ A) (hC : A ⊓ B = C) :
-    Function.Exact (inclusion hCA) (B.mkQ ∘ₗ A.subtype) := by
-  subst hC
-  have hd : B.mkQ.domRestrict A = B.mkQ ∘ₗ A.subtype := LinearMap.ext fun x ↦ by
-    rw [LinearMap.domRestrict_apply, LinearMap.comp_apply, subtype_apply]
-  have := LinearMap.exact_inclusion_inf_ker_domRestrict A B.mkQ
-  rwa [ker_mkQ, hd] at this
+    Function.Exact (inclusion hCA) (B.mkQ ∘ₗ A.subtype) :=
+  LinearMap.exact_inclusion_comp_subtype B.mkQ hCA (by rwa [ker_mkQ])
 
 end Exact
 

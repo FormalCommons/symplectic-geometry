@@ -48,8 +48,9 @@ takes the orientation `w` of the model circle as an argument. Its Leibniz rule, 
 is zero), follows from the Leibniz rule on generators. The sign `(-1) ^ p` of that rule is the
 sign of the differential of a tensor product of complexes on the summand of degrees `(p, q)`, so
 the map on generators needs no sign. The definition and these proofs follow
-`SymplecticGeometry.MFSet.intChainsCross` and
-`SymplecticGeometry.MFSet.intDifferential_comp_intChainsCross` for MF-sets.
+`SymplecticGeometry.MFSet.Family.Pairing.intChainsCross` and
+`SymplecticGeometry.MFSet.Family.Pairing.intDifferential_comp_intChainsCross`
+(`MFSet/Chains/Family/Prod.lean`), for pairings of families over MF-sets.
 
 ## Main definitions
 
