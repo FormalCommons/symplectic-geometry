@@ -56,7 +56,9 @@ application of these chain models.
   axioms of the face identifications; `SymplecticGeometry.MFSet.faceIso_comp_faceIso` states the
   second as a rewriting rule.
 * `SymplecticGeometry.MFSet.Hom.ext`: morphisms are equal when their maps of indices and their
-  isomorphisms of cells agree, up to the cast along the equality of indices.
+  isomorphisms of cells agree, up to the cast along the equality of indices;
+  `SymplecticGeometry.MFSet.hom_ext_heq` asks instead for heterogeneously equal isomorphisms of
+  cells, which is an equation where the maps of indices agree by definition.
 * `SymplecticGeometry.MFSet.Hom.faceIso_comp_iso`: the compatibility of a morphism with the face
   identifications, which `SymplecticGeometry.MFSet.Hom.comp` inherits from its factors.
 * `SymplecticGeometry.MFSet.faceIso_faceIso_apply_of_eq`: the strict transitivity of the face
@@ -301,6 +303,14 @@ theorem hom_ext_sigma {f g : Y ⟶ Z}
     (h : ∀ i, (⟨f.map i, f.iso i⟩ : Σ z, Y.cell i ⟶ Z.cell z) = ⟨g.map i, g.iso i⟩) : f = g :=
   hom_ext (fun i => congrArg Sigma.fst (h i)) fun i =>
     eq_of_heq ((comp_eqToHom_heq _ _).trans (Sigma.mk.inj_iff.mp (h i)).2)
+
+/-- Two morphisms of MF-sets are equal when their maps of indices agree and their isomorphisms
+of cells are heterogeneously equal. Where the maps of indices agree by definition, the condition
+at `i` can be given as the equation `f.iso i = g.iso i` through `heq_of_eq`, with no cast to
+clear. -/
+theorem hom_ext_heq {f g : Y ⟶ Z} (hmap : ∀ i, f.map i = g.map i)
+    (hiso : ∀ i, f.iso i ≍ g.iso i) : f = g :=
+  hom_ext hmap fun i => eq_of_heq ((comp_eqToHom_heq _ _).trans (hiso i))
 
 @[simp]
 theorem id_map (Y : MFSet.{u}) (i : Y.ι) : Hom.map (𝟙 Y) i = i :=
