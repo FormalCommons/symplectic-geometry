@@ -10,17 +10,18 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Basic
 /-!
 # Unions of faces of the standard simplex are preconnected
 
-Each closed face of the standard simplex on a finite linearly ordered type `ι` is preconnected,
-being the image of the standard simplex on its vertices (`PLCell.stdSimplexFaceIso`), which is
-convex. Two faces whose sets of vertices meet share a vertex, so a union of faces whose sets of
-vertices meet pairwise is preconnected (`IsPreconnected.biUnion_of_reflTransGen`). In particular,
-in the standard `(n + 1)`-simplex with `n ≥ 1`, any two faces of codimension one meet, since they
-miss at most two of its at least three vertices, and any union of such faces is preconnected.
+Each closed face of the standard simplex on a finite linearly ordered type `ι` is
+path-connected, being homeomorphic to the standard simplex on its vertices
+(`PLCell.stdSimplexFaceIso`), which is contractible. Two faces whose sets of vertices meet share
+a vertex, so a union of faces whose sets of vertices meet pairwise is preconnected
+(`IsPreconnected.biUnion_of_reflTransGen`). In particular, in the standard `(n + 1)`-simplex
+with `n ≥ 1`, any two faces of codimension one meet, since they miss at most two of its at least
+three vertices, and any union of such faces is preconnected.
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.isPreconnected_stdSimplex_preimage_Iic`: a closed face is
-  preconnected.
+* `SymplecticGeometry.PLCell.isPathConnected_stdSimplex_preimage_Iic`: a closed face is
+  path-connected.
 * `SymplecticGeometry.PLCell.isPreconnected_biUnion_stdSimplex_preimage_Iic`: a union of closed
   faces whose sets of vertices meet pairwise is preconnected.
 * `SymplecticGeometry.PLCell.isPreconnected_biUnion_simplexFacet`: a union of faces of
@@ -44,22 +45,13 @@ universe u
 
 variable {ι : Type u} [LinearOrder ι] [Fintype ι] [Nonempty ι]
 
-/-- A closed face of the standard simplex is preconnected. -/
-theorem isPreconnected_stdSimplex_preimage_Iic (V : (stdSimplex ι).Idx) :
-    IsPreconnected ((stdSimplex ι).stratum ⁻¹' Iic V) := by
-  -- The face is the image of the standard simplex on `V`, which is connected.
-  have hrange : (stdSimplex ι).stratum ⁻¹' Iic V =
-      range (Convexity.StdSimplex.map (R := ℝ) (Subtype.val : V.val → ι)) := by
-    ext x
-    refine ⟨fun hx => ⟨stdSimplexFaceIso V ⟨x, hx⟩, ?_⟩, ?_⟩
-    · rw [← coe_inv_stdSimplexFaceIso_apply]
-      exact congrArg Subtype.val (CategoryTheory.IsIso.hom_inv_id_apply (stdSimplexFaceIso V)
-        (⟨x, hx⟩ : (stdSimplex ι).face V))
-    · rintro ⟨y, rfl⟩
-      rw [← coe_inv_stdSimplexFaceIso_apply]
-      exact (CategoryTheory.inv (stdSimplexFaceIso V) y).property
-  rw [hrange]
-  exact isPreconnected_range (Convexity.StdSimplex.continuous_map ℝ _)
+/-- A closed face of the standard simplex is path-connected. -/
+theorem isPathConnected_stdSimplex_preimage_Iic (V : (stdSimplex ι).Idx) :
+    IsPathConnected ((stdSimplex ι).stratum ⁻¹' Iic V) := by
+  -- The face is homeomorphic to the standard simplex on `V`, which is contractible.
+  have := (stdSimplexFaceIso V).toPLHomeomorph.toHomeomorph.symm.surjective.pathConnectedSpace
+    (stdSimplexFaceIso V).toPLHomeomorph.toHomeomorph.symm.continuous
+  exact isPathConnected_iff_pathConnectedSpace.2 this
 
 /-- The vertex `i` of the standard simplex lies in the closed face at `V` when `i ∈ V`. -/
 theorem single_mem_stdSimplex_preimage_Iic {V : (stdSimplex ι).Idx} {i : ι} (hi : i ∈ V.val) :
@@ -73,7 +65,7 @@ theorem isPreconnected_biUnion_stdSimplex_preimage_Iic {t : Set (stdSimplex ι).
     (ht : ∀ V ∈ t, ∀ W ∈ t, (V.val ∩ W.val).Nonempty) :
     IsPreconnected (⋃ V ∈ t, (stdSimplex ι).stratum ⁻¹' Iic V) := by
   refine IsPreconnected.biUnion_of_reflTransGen
-    (fun V _ => isPreconnected_stdSimplex_preimage_Iic V)
+    (fun V _ => (isPathConnected_stdSimplex_preimage_Iic V).isConnected.isPreconnected)
     fun V hV W hW => Relation.ReflTransGen.single ⟨?_, hV⟩
   obtain ⟨i, hi⟩ := ht V hV W hW
   rw [Finset.mem_inter] at hi

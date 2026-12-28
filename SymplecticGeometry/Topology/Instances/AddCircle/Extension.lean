@@ -13,82 +13,86 @@ import TauCeti.Topology.TietzeExtension
 /-!
 # Extending circle-valued maps by zero from a closed set
 
-Let `A` and `F` be closed sets of a normal space `X`, and `g` a continuous real function on `F`,
-the lift of the circle-valued map `x ↦ (g x : AddCircle p)`. If that map vanishes on `A ∩ F`, it
-need not extend to a continuous map on `X` that vanishes on `A`: on `A ∩ F` the lift `g` only
-takes values in the multiples of `p`, and it may take two different ones there. It does extend
-in two cases:
+Let `e : Y → X` be a closed embedding into a normal space, `A` a closed set of `X`, and `g` a
+continuous real function on `Y`, the lift of the circle-valued map `y ↦ (g y : AddCircle p)`. If
+that map vanishes on `e ⁻¹' A`, it need not extend along `e` to a continuous map on `X` that
+vanishes on `A`: on `e ⁻¹' A` the lift `g` only takes values in the multiples of `p`, and it may
+take two different ones there. It does extend in two cases:
 
-* when `g` itself vanishes on `A ∩ F`: extend `g` to a real function on `X` that vanishes on `A`
-  (Tau Ceti's `ContinuousMap.exists_extension_eqOn_const`, a form of Tietze's theorem) and
+* when `g` itself vanishes on `e ⁻¹' A`: extend `g` to a real function on `X` that vanishes on
+  `A` (Tau Ceti's `ContinuousMap.exists_extension_eqOn_const`, a form of Tietze's theorem) and
   project it to the circle;
-* when `A ∩ F` is preconnected: then `g` is constant on `A ∩ F`, its values lying in the discrete
-  set of multiples of `p`, and `g` less that constant is a lift of the same map which vanishes on
-  `A ∩ F`.
+* when `e ⁻¹' A` is preconnected: then `g` is constant on `e ⁻¹' A`, its values lying in the
+  discrete set of multiples of `p`, and `g` less that constant is a lift of the same map which
+  vanishes on `e ⁻¹' A`.
+
+Taking for `e` the inclusion of a closed set `F` gives these extensions from `F`, with `e ⁻¹' A`
+the intersection `A ∩ F`. The steps follow the proof of Lemma 8.7.10 in [Pardon2016].
 
 ## Main results
 
-* `AddCircle.exists_continuousMap_eq_of_eq_zero`: the extension when the lift vanishes on
-  `A ∩ F`.
-* `AddCircle.exists_continuousMap_eq_of_isPreconnected`: the extension when `A ∩ F` is
+* `AddCircle.exists_extension_eqOn_zero`: the extension when the lift vanishes on `e ⁻¹' A`.
+* `AddCircle.exists_extension_eqOn_zero_of_isPreconnected`: the extension when `e ⁻¹' A` is
   preconnected.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7, proof of
+  Lemma 8.7.10
 -/
 
 public section
 
-open Set
+open Set Topology
 
 namespace AddCircle
 
-universe u
+universe u v
 
-variable {X : Type u} [TopologicalSpace X] [NormalSpace X] {p : ℝ} {A F : Set X}
+variable {X : Type u} [TopologicalSpace X] [NormalSpace X] {Y : Type v} [TopologicalSpace Y]
+  {p : ℝ} {A : Set X} {e : Y → X}
 
-/-- **Extension by zero of a circle-valued map with a lift that vanishes.** Let `A` and `F` be
-closed sets of a normal space `X`, and `g` a continuous real function on `F` that vanishes on
-`A ∩ F`. Then some continuous map from `X` to `AddCircle p` agrees with the class of `g` on `F`
-and vanishes on `A`. -/
-theorem exists_continuousMap_eq_of_eq_zero (hA : IsClosed A) (hF : IsClosed F) (g : C(F, ℝ))
-    (hg : ∀ x : F, x.val ∈ A → g x = 0) :
-    ∃ χ : C(X, AddCircle p), (∀ x : F, χ x = g x) ∧ ∀ x ∈ A, χ x = 0 := by
+/-- **Extension by zero of a circle-valued map with a lift that vanishes.** Let `e : Y → X` be a
+closed embedding into a normal space, `A` a closed set of `X`, and `g` a continuous real function
+on `Y` that vanishes on `e ⁻¹' A`. Then some continuous map from `X` to `AddCircle p` restricts
+along `e` to the class of `g` and vanishes on `A`. -/
+theorem exists_extension_eqOn_zero (he : IsClosedEmbedding e) (g : C(Y, ℝ)) (hA : IsClosed A)
+    (hg : EqOn g 0 (e ⁻¹' A)) :
+    ∃ χ : C(X, AddCircle p), χ ∘ e = (↑) ∘ g ∧ EqOn χ 0 A := by
   -- Extend `g` to a real function on `X` that vanishes on `A`, and project it to the circle.
-  obtain ⟨h, hhF, hhA, -⟩ := ContinuousMap.exists_extension_eqOn_const
-    hF.isClosedEmbedding_subtypeVal g hA isClosed_empty (disjoint_empty A) (a := (0 : ℝ)) (b := 0)
-    hg fun _ hx => hx.elim
+  obtain ⟨h, hhe, hhA, -⟩ := ContinuousMap.exists_extension_eqOn_const he g hA isClosed_empty
+    (disjoint_empty A) (a := (0 : ℝ)) (b := 0) hg fun _ hx => hx.elim
   refine ⟨⟨fun x => (h x : AddCircle p), (continuous_quotient_mk').comp h.continuous⟩,
-    fun x => ?_, fun x hx => ?_⟩
-  · simpa using congrArg ((↑) : ℝ → AddCircle p) (congrFun hhF x)
-  · simpa using congrArg ((↑) : ℝ → AddCircle p) (hhA hx)
+    funext fun y => ?_, fun x hx => ?_⟩
+  · simp [← hhe]
+  · simp [hhA hx]
 
-/-- **Extension by zero of a circle-valued map from a closed set, along a preconnected
-intersection.** Let `A` and `F` be closed sets of a normal space `X` such that `A ∩ F` is
-preconnected, and `g` a continuous real function on `F` whose class in `AddCircle p` vanishes on
-`A ∩ F`. Then some continuous map from `X` to `AddCircle p` agrees with the class of `g` on `F`
-and vanishes on `A`. -/
-theorem exists_continuousMap_eq_of_isPreconnected (hA : IsClosed A) (hF : IsClosed F)
-    (hAF : IsPreconnected (A ∩ F)) (g : C(F, ℝ))
-    (hg : ∀ x : F, x.val ∈ A → (g x : AddCircle p) = 0) :
-    ∃ χ : C(X, AddCircle p), (∀ x : F, χ x = g x) ∧ ∀ x ∈ A, χ x = 0 := by
-  by_cases hne : ∃ x₀ : F, x₀.val ∈ A
-  · obtain ⟨x₀, hx₀⟩ := hne
-    -- On the preconnected set `A ∩ F`, `g` takes values in the discrete set of multiples of `p`,
-    -- so it is constant there.
-    have hpre : IsPreconnected (((↑) : F → X) ⁻¹' A) := by
-      rwa [← Topology.IsInducing.subtypeVal.isPreconnected_image, Subtype.image_preimage_coe,
-        inter_comm]
-    have hmem (x : F) (hx : x.val ∈ A) : g x ∈ (AddSubgroup.zmultiples p : Set ℝ) :=
-      (QuotientAddGroup.eq_zero_iff _).mp (hg x hx)
-    have hconst (x : F) (hx : x.val ∈ A) : g x = g x₀ :=
-      hpre.constant_of_mapsTo (isDiscrete_iff_discreteTopology.mpr
-        (inferInstanceAs (DiscreteTopology (AddSubgroup.zmultiples p))))
-        g.continuous.continuousOn hmem hx hx₀
-    obtain ⟨χ, hχF, hχA⟩ := exists_continuousMap_eq_of_eq_zero (p := p) hA hF
-      (g - ContinuousMap.const F (g x₀)) fun x hx => by simp [hconst x hx]
-    refine ⟨χ, fun x => ?_, hχA⟩
-    rw [hχF x, sub_apply, ContinuousMap.const_apply, coe_sub,
-      (QuotientAddGroup.eq_zero_iff _).mpr (hmem x₀ hx₀), sub_zero]
-  · push Not at hne
-    exact exists_continuousMap_eq_of_eq_zero hA hF g fun x hx => absurd hx (hne x)
+/-- **Extension by zero of a circle-valued map, along a preconnected preimage.** Let `e : Y → X`
+be a closed embedding into a normal space, `A` a closed set of `X` such that `e ⁻¹' A` is
+preconnected, and `g` a continuous real function on `Y` whose class in `AddCircle p` vanishes on
+`e ⁻¹' A`. Then some continuous map from `X` to `AddCircle p` restricts along `e` to the class of
+`g` and vanishes on `A`. -/
+theorem exists_extension_eqOn_zero_of_isPreconnected (he : IsClosedEmbedding e) (g : C(Y, ℝ))
+    (hA : IsClosed A) (hAe : IsPreconnected (e ⁻¹' A))
+    (hg : EqOn ((↑) ∘ g : Y → AddCircle p) 0 (e ⁻¹' A)) :
+    ∃ χ : C(X, AddCircle p), χ ∘ e = (↑) ∘ g ∧ EqOn χ 0 A := by
+  rcases (e ⁻¹' A).eq_empty_or_nonempty with hne | ⟨y₀, hy₀⟩
+  · exact exists_extension_eqOn_zero he g hA (by simp [hne])
+  -- On the preconnected set `e ⁻¹' A`, `g` takes values in the discrete set of multiples of `p`,
+  -- so it is constant there.
+  have hmem (y : Y) (hy : y ∈ e ⁻¹' A) : g y ∈ (AddSubgroup.zmultiples p : Set ℝ) :=
+    (QuotientAddGroup.eq_zero_iff _).mp (by simpa using hg hy)
+  have hconst (y : Y) (hy : y ∈ e ⁻¹' A) : g y = g y₀ :=
+    hAe.constant_of_mapsTo (isDiscrete_iff_discreteTopology.mpr
+      (inferInstanceAs (DiscreteTopology (AddSubgroup.zmultiples p))))
+      g.continuous.continuousOn hmem hy hy₀
+  obtain ⟨χ, hχe, hχA⟩ := exists_extension_eqOn_zero (p := p) he
+    (g - ContinuousMap.const Y (g y₀)) hA fun y hy => by simp [hconst y hy]
+  refine ⟨χ, hχe.trans (funext fun y => ?_), hχA⟩
+  rw [Function.comp_apply, Function.comp_apply, sub_apply,
+    ContinuousMap.const_apply, coe_sub, (QuotientAddGroup.eq_zero_iff _).mpr (hmem y₀ hy₀),
+    sub_zero]
 
 end AddCircle
 
