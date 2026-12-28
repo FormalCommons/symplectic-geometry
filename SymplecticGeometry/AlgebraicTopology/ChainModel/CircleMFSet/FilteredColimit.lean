@@ -29,10 +29,16 @@ Along a cospan that identifies two indices, one of these followed by the inverse
 (`SymplecticGeometry.CircleMFSet.SpaceCocone.cospanHom`) has as isomorphism of bases the
 comparison isomorphism `SymplecticGeometry.MFSet.cellComparison` of the cells, and so the
 comparison isomorphisms of cells of the filtered colimit of the bases are the isomorphisms of bases
-of morphisms of circle cells into `E` (`SymplecticGeometry.CircleMFSet.toColimitHom`). The face
-shift of a class is the face shift of its representative plus the shift of that morphism at the
-face index (`SymplecticGeometry.CircleMFSet.filteredColimit_faceShift`). Only the maps to `E` and
-the shifts are new here: the indices, cells and face identifications are those of
+of morphisms of circle cells into `E` (`SymplecticGeometry.CircleMFSet.toColimitHom`). In a
+filtered diagram, `SymplecticGeometry.CircleMFSet.SpaceCocone.cospanHom` does not depend on the
+cospan (`SymplecticGeometry.CircleMFSet.SpaceCocone.cospanHom_eq_cospanHom`), so the shifts of
+`SymplecticGeometry.CircleMFSet.toColimitHom` can be computed along any cospan
+(`SymplecticGeometry.CircleMFSet.toColimitHom_shift_apply`); the proof refines two cospans to a
+common one by `CategoryTheory.IsFiltered.bowtie`, as that of
+`SymplecticGeometry.MFSet.cellMap_comp_inv_cellMap_eq` does. The face shift of a class is the
+face shift of its representative plus the shift of `SymplecticGeometry.CircleMFSet.toColimitHom`
+at the face index (`SymplecticGeometry.CircleMFSet.filteredColimit_faceShift`). Only the maps to
+`E` and the shifts are new here: the indices, cells and face identifications are those of
 `SymplecticGeometry.MFSet.filteredColimit`. That the orbit projection of `E` is a principal bundle
 is a hypothesis `hE`, in the form of the field `exists_principalBundle` of a circle MF-set.
 
@@ -187,7 +193,8 @@ theorem cospanHom_shift_apply {j j' k : J} (f : j ⟶ k) (g : j' ⟶ k) {i : (F.
 /-- The comparison morphism of circle cells into `E` of two indices of terms of the diagram with
 the same class: `SpaceCocone.cospanHom` along the cospan that
 `SymplecticGeometry.MFSet.cellComparison` chooses. In a filtered diagram, its isomorphism of bases
-is that comparison isomorphism of cells (`SpaceCocone.cellComparisonHom_baseIso`). -/
+is that comparison isomorphism of cells (`SpaceCocone.cellComparisonHom_baseIso`), and it does not
+depend on the chosen cospan (`SpaceCocone.cellComparisonHom_eq`). -/
 def cellComparisonHom {j j' : J} {i : (F.obj j).base.ι} {i' : (F.obj j').base.ι}
     (h : ∃ (k : J) (f : j ⟶ k) (g : j' ⟶ k),
       ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i') :
@@ -202,6 +209,55 @@ theorem cellComparisonHom_def {j j' : J} {i : (F.obj j).base.ι} {i' : (F.obj j'
     c.cellComparisonHom h = c.cospanHom h.choose_spec.choose h.choose_spec.choose_spec.choose
       h.choose_spec.choose_spec.choose_spec :=
   (rfl)
+
+/-- `SpaceCocone.cospanHom` along equal cospans agree. -/
+theorem cospanHom_congr {j j' k : J} {f f' : j ⟶ k} {g g' : j' ⟶ k} (hf : f = f') (hg : g = g')
+    {i : (F.obj j).base.ι} {i' : (F.obj j').base.ι}
+    (h : ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i')
+    (h' : ((F ⋙ baseFunctor).map f').map i = ((F ⋙ baseFunctor).map g').map i') :
+    c.cospanHom f g h = c.cospanHom f' g' h' := by
+  subst hf hg
+  rfl
+
+/-- Composing both legs of the cospan with a morphism `a : k ⟶ l` of the index category does not
+change `SpaceCocone.cospanHom`. -/
+theorem cospanHom_comp {j j' k l : J} (f : j ⟶ k) (g : j' ⟶ k) (a : k ⟶ l)
+    {i : (F.obj j).base.ι} {i' : (F.obj j').base.ι}
+    (h : ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i') :
+    c.cospanHom f g h = c.cospanHom (f ≫ a) (g ≫ a)
+      (by rw [Functor.map_comp, Functor.map_comp, MFSet.comp_map, MFSet.comp_map, h]) := by
+  have hb : CircleCell.Hom.baseIso (c.cospanHom f g h) =
+      CircleCell.Hom.baseIso (c.cospanHom (f ≫ a) (g ≫ a)
+        (by rw [Functor.map_comp, Functor.map_comp, MFSet.comp_map, MFSet.comp_map, h])) := by
+    rw [cospanHom_baseIso, cospanHom_baseIso]
+    have e : ∀ {A B C D : PLCell} (x : A ⟶ C) (y : B ⟶ C) (z : C ⟶ D),
+        x ≫ inv y = (x ≫ z) ≫ inv (y ≫ z) := fun x y z => by simp
+    rw [e _ _ (MFSet.cellMap (F ⋙ baseFunctor) a
+      (by rw [Functor.map_comp, MFSet.comp_map] : _ = ((F ⋙ baseFunctor).map (f ≫ a)).map i))]
+    simp only [MFSet.cellMap_comp]
+  refine CircleCell.hom_ext hb (funext fun n => ?_)
+  rw [cospanHom_shift_apply, cospanHom_shift_apply, ← hb, F.map_comp, F.map_comp,
+    comp_shift_apply, comp_shift_apply]
+  -- The two shifts of `F.map a` are taken at the same point of the cell of the common index.
+  have key : ∀ (x x' : (F.obj k).base.ι) (hx : x = x') (p : (F.obj k).base.cell x)
+      (p' : (F.obj k).base.cell x'),
+      eqToHom (congrArg (F.obj k).base.cell hx) p = p' →
+        Hom.shift (F.map a) x p = Hom.shift (F.map a) x' p' := by
+    rintro x _ rfl p _ rfl
+    rw [eqToHom_refl, CategoryTheory.id_apply]
+  rw [key ((Hom.base (F.map f)).map i) ((Hom.base (F.map g)).map i') h _ _ ?_]
+  · abel
+  · -- The isomorphism of cells of `F.map g` at `i'`, after the inverse of the one along `g`, is
+    -- the identification of the cells of the two equal indices.
+    have hg : inv (MFSet.cellMap (F ⋙ baseFunctor) g h.symm) ≫ ((F ⋙ baseFunctor).map g).iso i' =
+        eqToHom (congrArg (F.obj k).base.cell h) := by
+      rw [MFSet.cellMap_def, IsIso.inv_comp, inv_eqToHom, Category.assoc, IsIso.inv_hom_id,
+        Category.comp_id]
+    have hn := ConcreteCategory.congr_hom hg ((Hom.base (F.map f)).iso i n)
+    rw [CategoryTheory.comp_apply] at hn
+    rw [cospanHom_baseIso, CategoryTheory.comp_apply, MFSet.cellMap_rfl]
+    -- The morphisms of bases of `F ⋙ baseFunctor` are those of `F` (`baseFunctor_map`).
+    exact hn.symm
 
 variable [IsFiltered J]
 
@@ -220,6 +276,27 @@ theorem cellComparisonHom_baseIso {j j' : J} {i : (F.obj j).base.ι} {i' : (F.ob
       ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i') :
     CircleCell.Hom.baseIso (c.cellComparisonHom h) = MFSet.cellComparison (F ⋙ baseFunctor) h :=
   c.cospanHom_baseIso_eq_cellComparison _ _ _
+
+/-- In a filtered diagram, `SpaceCocone.cospanHom` does not depend on the cospan along which it is
+taken. -/
+theorem cospanHom_eq_cospanHom {j j' k k' : J} (f : j ⟶ k) (g : j' ⟶ k) (f' : j ⟶ k')
+    (g' : j' ⟶ k') {i : (F.obj j).base.ι} {i' : (F.obj j').base.ι}
+    (h : ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i')
+    (h' : ((F ⋙ baseFunctor).map f').map i = ((F ⋙ baseFunctor).map g').map i') :
+    c.cospanHom f g h = c.cospanHom f' g' h' := by
+  obtain ⟨s, α, β, hα, hβ⟩ := IsFiltered.bowtie f f' g g'
+  rw [c.cospanHom_comp f g α, c.cospanHom_comp f' g' β]
+  exact c.cospanHom_congr hα hβ _ _
+
+/-- In a filtered diagram, `SpaceCocone.cellComparisonHom` is `SpaceCocone.cospanHom` along any
+cospan of the index category that sends the two indices to a common index. -/
+theorem cellComparisonHom_eq {j j' k : J} {i : (F.obj j).base.ι} {i' : (F.obj j').base.ι}
+    (h : ∃ (k : J) (f : j ⟶ k) (g : j' ⟶ k),
+      ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i')
+    (f : j ⟶ k) (g : j' ⟶ k)
+    (hfg : ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i') :
+    c.cellComparisonHom h = c.cospanHom f g hfg :=
+  c.cospanHom_eq_cospanHom _ _ _ _ _ _
 
 end SpaceCocone
 
@@ -254,6 +331,34 @@ theorem toColimitHom_baseIso {j : J} (i : (F.obj j).base.ι)
     (h : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ιColimitType j i = x) :
     CircleCell.Hom.baseIso (toColimitHom c i h) = MFSet.toColimitCell (F ⋙ baseFunctor) i h := by
   rw [toColimitHom_def, SpaceCocone.cellComparisonHom_baseIso, MFSet.toColimitCell_def]
+
+/-- `SymplecticGeometry.CircleMFSet.toColimitHom` is `SpaceCocone.cospanHom` along any cospan of
+the index category that sends `i` and the chosen representative of its class to a common index. -/
+theorem toColimitHom_eq {j k : J} (i : (F.obj j).base.ι)
+    {x : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ColimitType}
+    (h : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ιColimitType j i = x)
+    (f : j ⟶ k) (g : (MFSet.colimitRep (F ⋙ baseFunctor) x).1 ⟶ k)
+    (hfg : ((F ⋙ baseFunctor).map f).map i =
+      ((F ⋙ baseFunctor).map g).map (MFSet.colimitRep (F ⋙ baseFunctor) x).2) :
+    toColimitHom c i h = c.cospanHom f g hfg :=
+  c.cellComparisonHom_eq _ f g hfg
+
+/-- The shift of `SymplecticGeometry.CircleMFSet.toColimitHom` at a point, computed along any
+cospan `(f, g)` of the index category that sends `i` and the chosen representative of its class
+to a common index: the shift of `F.map f` there, minus the shift of `F.map g` at its image under
+`SymplecticGeometry.MFSet.toColimitCell`. -/
+theorem toColimitHom_shift_apply {j k : J} (i : (F.obj j).base.ι)
+    {x : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ColimitType}
+    (h : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ιColimitType j i = x)
+    (f : j ⟶ k) (g : (MFSet.colimitRep (F ⋙ baseFunctor) x).1 ⟶ k)
+    (hfg : ((F ⋙ baseFunctor).map f).map i =
+      ((F ⋙ baseFunctor).map g).map (MFSet.colimitRep (F ⋙ baseFunctor) x).2)
+    (n : (F.obj j).base.cell i) :
+    CircleCell.Hom.shift (toColimitHom c i h) n = Hom.shift (F.map f) i n -
+      Hom.shift (F.map g) (MFSet.colimitRep (F ⋙ baseFunctor) x).2
+        (MFSet.toColimitCell (F ⋙ baseFunctor) i h n) := by
+  rw [toColimitHom_eq c i h f g hfg, c.cospanHom_shift_apply, ← toColimitHom_eq c i h f g hfg,
+    toColimitHom_baseIso]
 
 variable [ContinuousSMul Circle E]
   (hE : ∃ A : MapFiber.Atlas Circle (Quotient.mk (orbitRel Circle E)),
