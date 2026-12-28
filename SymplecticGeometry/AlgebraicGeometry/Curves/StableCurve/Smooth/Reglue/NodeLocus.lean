@@ -295,10 +295,8 @@ theorem eventually_forall_reglueMove_notMem_nodeLocus (hC : C.IsStable)
   filter_upwards [eventually_all.2 hS] with p hp v w hw hwT hns
   have hc : (‖w‖⁻¹ : ℂ) ≠ 0 := inv_ne_zero (Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 hw))
   rw [← C.reglueMove_smul hC y Z p.1.1 p.1.2 p.2 v w hc]
-  refine hp v _ ?_ (C.smul_mem_reglueThickDomain _ hwT)
-    (mt (C.isAtStayingNode_smul_iff hc).1 hns)
-  rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs,
-    abs_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hw)]
+  exact hp v _ (mem_sphere_zero_iff_norm.2 (norm_smul_inv_norm hw))
+    (C.smul_mem_reglueThickDomain _ hwT) (mt (C.isAtStayingNode_smul_iff hc).1 hns)
 
 end TreeCurve
 

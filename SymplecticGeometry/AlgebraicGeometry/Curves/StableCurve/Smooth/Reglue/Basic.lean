@@ -911,17 +911,7 @@ theorem reglueMove_smul (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → 
   · rw [C.reglueMove_eq_mkD_of_isAtStayingNode hC ((C.isAtStayingNode_smul_iff hc).2 h),
       C.reglueMove_eq_mkD_of_isAtStayingNode hC h, reglueMoveDefault_smul _ _ _ _ _ hc]
     -- The node at which the extra point is chosen is the same for `c • w` and for `w`.
-    have hP : (fun e : (serreGraph C.data).E ↦ (flagPoint C.data e).1 = v ∧ τ e.1 = 0 ∧
-        (Matrix.of ![Z e *ᵥ ![σ e, 1], c • w]).det = 0) = fun e ↦ (flagPoint C.data e).1 = v ∧
-        τ e.1 = 0 ∧ (Matrix.of ![Z e *ᵥ ![σ e, 1], w]).det = 0 := by
-      funext e
-      rw [Matrix.det_of_smul_right, mul_eq_zero, or_iff_right hc]
-    have key : ∀ {p q : (serreGraph C.data).E → Prop} (_ : p = q) (h₁ : ∃ e, p e)
-        (h₂ : ∃ e, q e), h₁.choose = h₂.choose := by
-      rintro p q rfl h₁ _
-      rfl
-    congr 3
-    exact key hP _ _
+    simp only [Matrix.det_of_smul_right, mul_eq_zero, hc, false_or]
   · rw [C.reglueMove_eq_mkD hC hz (mt (C.isAtStayingNode_smul_iff hc).1 h),
       C.reglueMove_eq_mkD hC hz h, reglueMoveCrossRatios_smul _ _ _ _ _ _ _ _ hc,
       reglueMoveDefault_smul _ _ _ _ _ hc]
