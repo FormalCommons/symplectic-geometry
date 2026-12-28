@@ -92,6 +92,7 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 of the boundary atlas followed by `j'_I` is the inclusion `ι_W` of the parts followed by the
 footprint map of the part of `𝒜`
 (`regZeroSetSliceFootprint_comp_regZeroSetSliceBoundaryAtlasInclusion`). -/
+@[elementwise nosimp]
 theorem ofHom_regZeroSetSliceFootprint_comp_regZeroSetBoundaryAtlasInclusion {I J : Finset A}
     (h : I ⊆ J) :
     TopCat.ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceFootprint h) ≫
@@ -104,6 +105,7 @@ theorem ofHom_regZeroSetSliceFootprint_comp_regZeroSetBoundaryAtlasInclusion {I 
 /-- The square of inclusions of the parts `W_IJ` into the regular zero sets, in `TopCat`: the
 inclusion `w'` of the part of the boundary atlas into its regular zero set at `J`, followed by
 `j'_J`, is the inclusion `ι_W` of the parts followed by the inclusion `w` of the part of `𝒜`. -/
+@[elementwise nosimp]
 theorem ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion {I J : Finset A}
     (h : I ⊆ J) :
     TopCat.ofHom (ContinuousMap.subtypeVal
@@ -118,6 +120,7 @@ theorem ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion {
 `ι_W` of the parts followed by the inclusion of the part of `𝒜` into its slice is the inclusion of
 the part of the boundary atlas into its slice followed by the inclusion of the slices
 (`regZeroSetSliceInclusion_comp_regZeroSetSliceBoundaryAtlasInclusion`). -/
+@[elementwise nosimp]
 theorem ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion {I J : Finset A}
     (h : I ⊆ J) :
     TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) ≫

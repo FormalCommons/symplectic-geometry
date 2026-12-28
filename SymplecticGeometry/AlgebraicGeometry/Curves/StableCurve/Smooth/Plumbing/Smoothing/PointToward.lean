@@ -188,20 +188,18 @@ theorem pointToward_smoothing {v : C.V} {l : L} {q : C.Flag × Bool ⊕ L}
     (C.smoothing τ h hy).pointToward
         ((C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ v)) l =
       C.smoothingPoint Z y τ q := by
-  have hm : ((C.smoothing τ h hy).marking.point l).1 =
-      (C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ (C.marking.point l).1) :=
-    (Equiv.eq_symm_apply _).2 (C.smoothingComponentEquiv_fst_marking_point_smoothing τ h hy l)
+  have hm := C.fst_marking_point_smoothing τ h hy l
   rcases eq_inr_or_exists_crosses_of_specialPoint_eq_pointToward hq with
     ⟨hl, rfl⟩ | ⟨e, hs, he, rfl⟩
   · -- The projection is the mark itself.
     rw [pointToward_of_fst_eq (hm.trans (by rw [hl])), snd_marking_point_smoothing]
   -- The projection is the flag point of the branch `e` out of `v` toward the mark.
   -- It is a branch of the smoothed tree out of the class of `v` toward the class of the mark.
-  set g : (C.smoothing τ h hy).Flag × Bool :=
-    ((C.smoothingNodeEquiv τ h hy).symm ⟨e.1, hτ e rfl⟩, e.2) with hg
-  have hge : ((C.smoothingNodeEquiv τ h hy g.1 : C.Flag), g.2) = e := by
-    rw [hg, Equiv.apply_symm_apply]
-    rfl
+  obtain ⟨g | l', hg⟩ := (C.mem_range_smoothingSpecialPointIndex_iff τ h hy).2 hτ
+  swap
+  · simp at hg
+  have hge : ((C.smoothingNodeEquiv τ h hy g.1 : C.Flag), g.2) = e :=
+    Sum.inl_injective ((C.smoothingSpecialPointIndex_inl τ h hy g).symm.trans hg)
   have hs' : (serreGraph (C.smoothing τ h hy).data).src g =
       (C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ v) := by
     rw [src_serreGraph_smoothing, hge, hs]
@@ -210,8 +208,7 @@ theorem pointToward_smoothing {v : C.V} {l : L} {q : C.Flag × Bool ⊕ L}
       ((C.smoothing τ h hy).marking.point l).1 g := by
     rw [hm, crosses_serreGraph_smoothing_iff, hge]
     exact he
-  rw [pointToward_eq_flagPoint hs' he', ← Marking.specialPoint_inl, specialPoint_smoothing,
-    smoothingSpecialPointIndex_inl, hge]
+  rw [pointToward_eq_flagPoint hs' he', ← Marking.specialPoint_inl, specialPoint_smoothing, hg]
 
 end Smoothing
 

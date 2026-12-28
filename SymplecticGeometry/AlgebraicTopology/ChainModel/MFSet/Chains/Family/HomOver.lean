@@ -60,6 +60,8 @@ the cells to any families, and their proofs follow those.
 * `SymplecticGeometry.MFSet.Family.HomOver.toHom_comp`: `toHom` sends composites to composites.
 * `SymplecticGeometry.MFSet.Family.Generator.faceAt_pushforward`: the face of the image of a
   generator at the image of a stratum is the image of its face at that stratum.
+* `SymplecticGeometry.MFSet.Family.Generator.pushforward_map`: images of generators under
+  morphisms over `f` and under morphisms of families that commute with them agree.
 * `SymplecticGeometry.MFSet.Family.intChainsLof_face_pushforward`: the summand of the face of the
   image of a generator, with its coefficient, is the summand of the image of the face, with the
   transported coefficient.
@@ -98,7 +100,7 @@ open CategoryTheory
 
 namespace SymplecticGeometry
 
-universe u v v' v''
+universe u v v' v'' v'''
 
 namespace MFSet
 
@@ -330,6 +332,16 @@ theorem pushforward_pushforward {n : ℕ} (φ : F.HomOver f G) (ψ : G.HomOver f
 theorem pushforward_toHomOver {G : Family.{u, v'} Y} {n : ℕ} (φ : F.Hom G) (g : F.Generator n) :
     g.pushforward φ.toHomOver = g.map φ :=
   (rfl)
+
+/-- For morphisms `Φ` over `f` from `F` to `G` and `Φ'` over `f` from `F'` to `G'`, and morphisms
+of families `φ : F.Hom F'` over `Y` and `ψ : G.Hom G'` over `Z` with `Φ' ∘ φ = ψ ∘ Φ` at every
+index, the image under `Φ'` of the image of a generator under `φ` is the image under `ψ` of its
+image under `Φ`. -/
+theorem pushforward_map {F' : Family.{u, v''} Y} {G' : Family.{u, v'''} Z} (Φ : F.HomOver f G)
+    (Φ' : F'.HomOver f G') (φ : F.Hom F') (ψ : G.Hom G')
+    (h : ∀ (i : Y.ι) (x : F.obj i), Φ'.app i (φ.app i x) = ψ.app (f.map i) (Φ.app i x))
+    {n : ℕ} (g : F.Generator n) : (g.map φ).pushforward Φ' = (g.pushforward Φ).map ψ :=
+  Generator.ext rfl (h g.idx g.val)
 
 /-- The face of the image of a generator `g` under a morphism `φ` over `f`, at the image `t'` of a
 stratum `t` of the cell of `g.idx`, is the image under `φ` of the face of `g` at `t`. -/

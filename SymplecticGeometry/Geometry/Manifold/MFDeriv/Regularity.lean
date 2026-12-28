@@ -43,7 +43,11 @@ Along the identity, for a vector field on `M`, the `C^m` statement is Mathlib's
   along the graph of `g`;
 * `ContMDiffAt.continuousAt_mfderiv_comp_mfderiv_of_mem_maximalAtlas`: for a family
   `G : N → M → M'` jointly `C¹` at `(p, x)` and a chart `e` of the maximal `C¹` atlas of `M'` at
-  `G p x`, the differential of `G q` at `x` read in `e` is continuous in `q` at `p`.
+  `G p x`, the differential of `G q` at `x` read in `e` is continuous in `q` at `p`;
+* `continuousOn_mfderiv_comp_mfderiv_comp_inverse_of_mem_maximalAtlas`: for a family
+  `G : N → M' → M'` and a chart `e` of the maximal `C¹` atlas of `M'`, the differential of `G q`
+  at `x`, read in `e` at both ends, is continuous in `q` on any set of parameters at which `G` is
+  jointly `C¹` at `(q, x)` and `G q x` lies in the source of `e`.
 -/
 
 public section
@@ -153,6 +157,23 @@ theorem ContMDiffAt.continuousAt_mfderiv_comp_mfderiv_of_mem_maximalAtlas [Finit
   refine hc.congr (hev.mono fun q hq ↦ (mvfderiv_eq_mfderiv _ x).trans ?_)
   exact mfderiv_comp x (mdifferentiableAt_of_mem_maximalAtlas he hq.2)
     ((hq.1.comp x (contMDiffAt_const.prodMk contMDiffAt_id)).mdifferentiableAt one_ne_zero)
+
+/-- Let `G : N → M' → M'` be a family of maps of a manifold `M'` modelled on a finite-dimensional
+space `F`, `e` a chart of the maximal `C¹` atlas of `M'`, `x` a point and `T` a set of parameters
+`q` such that `G` is jointly `C¹` at `(q, x)` and `G q x` lies in the source of `e`. Then the
+differential of `G q` at `x`, read in `e` at `x` and at `G q x`, depends continuously on
+`q ∈ T`. -/
+theorem continuousOn_mfderiv_comp_mfderiv_comp_inverse_of_mem_maximalAtlas
+    [FiniteDimensional ℝ F] {M' : Type*} [TopologicalSpace M'] [ChartedSpace F M']
+    [IsManifold 𝓘(ℝ, F) 1 M'] {G : N → M' → M'} {e : OpenPartialHomeomorph M' F} {x : M'}
+    {T : Set N} (hG : ∀ q ∈ T, ContMDiffAt (J.prod 𝓘(ℝ, F)) 𝓘(ℝ, F) 1 (Function.uncurry G) (q, x))
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, F) 1 M') (hx : ∀ q ∈ T, G q x ∈ e.source) :
+    ContinuousOn (fun q ↦ (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, F) e (G q x) ∘L
+      mfderiv 𝓘(ℝ, F) 𝓘(ℝ, F) (G q) x ∘L (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, F) e x).inverse :
+        F →L[ℝ] F)) T := fun q hq ↦ by
+  convert (((hG q hq).continuousAt_mfderiv_comp_mfderiv_of_mem_maximalAtlas he
+    (hx q hq)).clm_comp continuousAt_const).continuousWithinAt using 1
+  exact funext fun q' ↦ (ContinuousLinearMap.comp_assoc _ _ _).symm
 
 end Family
 
