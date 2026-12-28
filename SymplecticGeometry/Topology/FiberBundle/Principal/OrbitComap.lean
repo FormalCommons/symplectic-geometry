@@ -30,7 +30,7 @@ the atlas `SymplecticGeometry.orbitAtlasComap`, and they are equivariant, so the
 `SymplecticGeometry.OrbitFiber.principalBundle_iff`.
 
 The main example is the diagonal action on a product `X × X'` with `φ = Prod.fst`
-(`SymplecticGeometry.exists_principalBundle_prod`): the space of the product of two circle
+(`SymplecticGeometry.HasPrincipalOrbitBundle.prod`): the space of the product of two circle
 MF-sets of Pardon [Pardon2016, §8.7] is of this kind, and needs only that the first factor has a
 principal orbit bundle.
 
@@ -45,9 +45,10 @@ principal orbit bundle.
 
 * `SymplecticGeometry.principalBundle_orbitAtlasComap`: the orbit fibres of `X` form a principal
   `G`-bundle for the atlas `orbitAtlasComap`.
-* `SymplecticGeometry.exists_principalBundle_comap`,
-  `SymplecticGeometry.exists_principalBundle_prod`: the existence statements, for an equivariant
-  map and for the diagonal action on a product.
+* `SymplecticGeometry.HasPrincipalOrbitBundle.comap`,
+  `SymplecticGeometry.HasPrincipalOrbitBundle.prod`: the orbit projection of `X` is a principal
+  `G`-bundle (`SymplecticGeometry.HasPrincipalOrbitBundle`), for an equivariant map to `Y` and for
+  the diagonal action on a product.
 
 ## References
 
@@ -166,24 +167,18 @@ theorem principalBundle_orbitAtlasComap :
 
 /-- If the orbit projection of `Y` is a principal `G`-bundle, so is the orbit projection of every
 space `X` with a continuous equivariant map to `Y`. -/
-theorem exists_principalBundle_comap (φ : X →[G] Y) (hφ : Continuous φ)
-    (h : ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G Y)),
-      letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G Y)) :
-    ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G X)),
-      letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G X) := by
-  obtain ⟨A, hA⟩ := h
-  exact ⟨orbitAtlasComap A hA φ hφ, principalBundle_orbitAtlasComap A hA φ hφ⟩
+theorem HasPrincipalOrbitBundle.comap (h : HasPrincipalOrbitBundle G Y) (φ : X →[G] Y)
+    (hφ : Continuous φ) : HasPrincipalOrbitBundle G X :=
+  let ⟨A, hA⟩ := hasPrincipalOrbitBundle_def.1 h
+  .intro (orbitAtlasComap A hA φ hφ) (principalBundle_orbitAtlasComap A hA φ hφ)
 
 /-- **The diagonal action on a product.** If the orbit projection of `X` is a principal
 `G`-bundle, then so is the orbit projection of `X × X'` for the diagonal action, for any space
 `X'` with a continuous action of `G`. -/
-theorem exists_principalBundle_prod {X : Type*} [TopologicalSpace X] [MulAction G X]
-    [ContinuousSMul G X] (X' : Type*) [TopologicalSpace X'] [MulAction G X'] [ContinuousSMul G X']
-    (h : ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G X)),
-      letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G X)) :
-    ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G (X × X'))),
-      letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G (X × X')) :=
-  exists_principalBundle_comap (MulActionHom.fst G X X') continuous_fst h
+theorem HasPrincipalOrbitBundle.prod {X : Type*} [TopologicalSpace X] [MulAction G X]
+    [ContinuousSMul G X] (h : HasPrincipalOrbitBundle G X) (X' : Type*) [TopologicalSpace X']
+    [MulAction G X'] [ContinuousSMul G X'] : HasPrincipalOrbitBundle G (X × X') :=
+  h.comap (MulActionHom.fst G X X') continuous_fst
 
 end SymplecticGeometry
 

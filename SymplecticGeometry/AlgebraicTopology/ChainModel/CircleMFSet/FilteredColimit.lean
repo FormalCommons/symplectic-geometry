@@ -357,9 +357,7 @@ theorem toColimitHom_shift_apply {j k : J} (i : (F.obj j).base.ι)
     toColimitHom_baseIso]
 
 variable [ContinuousSMul Circle E]
-  (hE : ∃ A : MapFiber.Atlas Circle (Quotient.mk (orbitRel Circle E)),
-    letI := A.fiberBundle
-    PrincipalBundle Circle (OrbitFiber Circle E))
+  (hE : HasPrincipalOrbitBundle Circle E)
 
 variable (F) in
 /-- The **filtered colimit over `E`** of a filtered diagram `F` of circle MF-sets, along a cocone
@@ -562,9 +560,7 @@ theorem SpaceCocone.ofSequence_app (p : ∀ n, C((Y n).space, E))
   (rfl)
 
 variable (c : SpaceCocone (Functor.ofSequence f) E)
-  (hE : ∃ A : MapFiber.Atlas Circle (Quotient.mk (orbitRel Circle E)),
-    letI := A.fiberBundle
-    PrincipalBundle Circle (OrbitFiber Circle E))
+  (hE : HasPrincipalOrbitBundle Circle E)
 
 /-- The morphism from the term `Y n` of a sequence of morphisms of circle MF-sets to the colimit
 of the sequence over `E`: the morphism `SymplecticGeometry.CircleMFSet.filteredColimitι` at `n`,
