@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
 public import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
+import SymplecticGeometry.Analysis.Normed.Operator.Restrict
 import SymplecticGeometry.Analysis.Normed.Module.Orientation
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Tangent
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
@@ -388,11 +389,13 @@ theorem eventually_orientationMap_unstableSetBoxChartEquiv_eq (hp₁ : p ∈ q�
     rw [← coe_unstableSetChartKerEquiv_apply g hf hn hq₁ hρq₁ hU₁ hp₁ (by simpa [hp₁0])
       (by simp [hp₁0]) ⟨u, hu⟩]
     exact Subtype.property _
-  have hLK (x : S) (k : K) : L x k ∈ K := by
+  have hLK (x : S) : ∀ k ∈ K, L x k ∈ K := by
+    intro k hk
     obtain ⟨w, hw⟩ := x
     obtain ⟨-, hwt, hw₂, hwρ₂, hPw₂, hwρ₁, hPw₁⟩ := hS hw
-    set v := (unstableSetChartKerEquiv g hf hn hq₁ hρq₁ hU₁ (q₁.map_target hwt) hwρ₁ hPw₁).symm k
-    have hv : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q₁ (q₁.symm w) (v : E) = (k : E) := by
+    set v :=
+      (unstableSetChartKerEquiv g hf hn hq₁ hρq₁ hU₁ (q₁.map_target hwt) hwρ₁ hPw₁).symm ⟨k, hk⟩
+    have hv : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q₁ (q₁.symm w) (v : E) = k := by
       rw [← coe_unstableSetChartKerEquiv_apply g hf hn hq₁ hρq₁ hU₁ (q₁.map_target hwt) hwρ₁ hPw₁,
         LinearEquiv.apply_symm_apply]
     have h := hLz (q₁.map_target hwt) hw₂ hwρ₂ hPw₂ v
@@ -401,30 +404,20 @@ theorem eventually_orientationMap_unstableSetBoxChartEquiv_eq (hp₁ : p ∈ q�
     dsimp only
     rw [h]
     exact hK (Subtype.property _)
-  let L' (x : S) : K →L[ℝ] K := ((L x).comp K.subtypeL).codRestrict K fun k ↦ hLK x k
-  have hL' (x : S) (k : K) : (L' x k : E) = L x k :=
-    ContinuousLinearMap.coe_codRestrict_apply _ _ _ _
+  let L' (x : S) : K →L[ℝ] K := (L x).restrict (hLK x)
   -- The family `L'` is continuous and injective.
   have hLc : Continuous L := by
     have h := (contDiffOn_symm_trans_of_mem_maximalAtlas hq₁ hq₂).continuousOn_fderiv_of_isOpen
       τ.open_source (by exact_mod_cast hn)
     exact continuous_const.clm_comp
       (h.comp_continuous continuous_subtypeVal fun x ↦ (hS x.property).1)
-  have hΦ : Isometry fun A : K →L[ℝ] K ↦ K.subtypeL.comp A :=
-    AddMonoidHomClass.isometry_of_norm (ContinuousLinearMap.compL ℝ K K E K.subtypeL)
-      fun A ↦ K.subtypeₗᵢ.norm_toContinuousLinearMap_comp
-  have hL'c : Continuous L' := by
-    refine hΦ.isEmbedding.continuous_iff.2 ?_
-    have h : (fun A : K →L[ℝ] K ↦ K.subtypeL.comp A) ∘ L' = fun x ↦ (L x).comp K.subtypeL := by
-      funext x
-      exact ContinuousLinearMap.subtypeL_comp_codRestrict _ _ _
-    rw [h]
-    exact hLc.clm_comp continuous_const
+  have hL'c : Continuous L' := ContinuousLinearMap.continuous_restrict hLc hLK
   have hinj (x : S) : Function.Injective (L' x) := by
     intro a b hab
     obtain ⟨B, hB⟩ := exists_hasFDerivAt_symm_trans hn0 hq₁ hq₂ (hS x.property).1
     have h := congrArg Subtype.val hab
-    rw [hL', hL', hL, hL, hB.fderiv] at h
+    rw [ContinuousLinearMap.coe_restrict_apply, ContinuousLinearMap.coe_restrict_apply, hL, hL,
+      hB.fderiv] at h
     exact Subtype.ext (B.injective (A₀.symm.injective h))
   -- The local unstable disc `S` is convex, hence preconnected.
   have : PreconnectedSpace S := isPreconnected_iff_preconnectedSpace.1
@@ -454,10 +447,11 @@ theorem eventually_orientationMap_unstableSetBoxChartEquiv_eq (hp₁ : p ∈ q�
   have h := Orientation.map_eq_map_of_continuous hL'c hinj (x₀ := ⟨0, K.zero_mem, by simpa⟩)
     (x₁ := ⟨q₁ z, hzS'⟩) (S := LinearEquiv.refl ℝ K) (T := K₁.symm.trans (A₂.trans C))
     (LinearMap.ext fun k ↦ Subtype.ext <| by
-      rw [ContinuousLinearMap.coe_coe, hL', hL, hA₀.fderiv]
+      rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_restrict_apply, hL, hA₀.fderiv]
       simp)
     (LinearMap.ext fun k ↦ Subtype.ext <| by
-      rw [ContinuousLinearMap.coe_coe, hL', LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
+      rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_restrict_apply,
+        LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
         LinearEquiv.trans_apply, hL, hC, ← hLz hz₁ hz₂ hzρ₂ hPz₂,
         ← coe_unstableSetChartKerEquiv_apply g hf hn hq₁ hρq₁ hU₁ hz₁ hzρ₁ hPz₁,
         LinearEquiv.apply_symm_apply])
