@@ -70,6 +70,8 @@ identity.
   regrouped along a predicate or along the fibres of a map.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_union`: the families over two disjoint
   finsets, regrouped as one family over their union.
+* `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_option`: the families indexed by
+  `Option κ`, split into the family at `none` and those at `some k`.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_assoc`: reassociating a disjoint union of
   three families of spheres.
 
@@ -357,6 +359,25 @@ theorem hasSameSpheres_sumElim_sigma_union [DecidableEq κ] {α : κ → Type*}
       (Sigma.uncurry fun k : {k // k ∈ t} ↦ V k))
       (Sigma.uncurry fun k : {k // k ∈ s ∪ t} ↦ V k) :=
   hasSameSpheres_sumElim_sigma_equiv (fun k : {k // k ∈ s ∪ t} ↦ V k) (Equiv.Finset.union s t h)
+
+/-- The spheres of families `V i`, for `i : Option κ`, are those of the family `V none` together
+with those of the families `V (some k)`. -/
+theorem hasSameSpheres_sumElim_sigma_option {α : Option κ → Type*}
+    (V : (i : Option κ) → α i → OnePoint ℂ → M) :
+    HasSameSpheres (Sum.elim (V none) (Sigma.uncurry fun k : κ ↦ V (some k)))
+      (Sigma.uncurry V) := by
+  convert hasSameSpheres_comp_of_injective (Sigma.uncurry V)
+    (g := Sum.elim (fun a ↦ ⟨none, a⟩) fun x : Σ k, α (some k) ↦ ⟨some x.1, x.2⟩) ?_ ?_ using 1
+  · funext x
+    rcases x with x | x <;> rfl
+  · rintro (a | ⟨k, a⟩) (b | ⟨l, b⟩) h <;>
+      simp only [Sum.elim_inl, Sum.elim_inr, Sigma.mk.inj_iff, Option.some.injEq, reduceCtorEq,
+        false_and, heq_eq_eq, true_and] at h
+    · rw [h]
+    · obtain ⟨rfl, h⟩ := h
+      rw [eq_of_heq h]
+  · rintro ⟨_ | k, a⟩ -
+    exacts [⟨.inl a, rfl⟩, ⟨.inr ⟨k, a⟩, rfl⟩]
 
 /-- The spheres of finitely many families `V b` are those of the families whose index `b` is
 alone in its fibre under a map `q`, together with, for each point `x` whose fibre has at least two
