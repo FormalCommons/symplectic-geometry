@@ -426,7 +426,7 @@ theorem chainsPushforward_comp (φ : F.HomOver f G) (ψ : G.HomOver f' H) :
   rfl
 
 variable (R) in
-/-- Morphisms of families `φ` over `f` and `ψ` over `f'` with `f = f'`, whose maps agree at every
+/-- Morphisms of families `φ` over `f` and `ψ` over `f₁` with `f = f₁`, whose maps agree at every
 element up to the types of their targets, induce the same map of chains over `R`. -/
 theorem chainsPushforward_congr {f₁ : Y ⟶ Z} (hf : f = f₁) (φ : F.HomOver f G)
     (ψ : F.HomOver f₁ G) (h : ∀ (i : Y.ι) (x : F.obj i), φ.app i x ≍ ψ.app i x) :
