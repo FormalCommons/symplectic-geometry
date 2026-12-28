@@ -12,6 +12,7 @@ public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Functors
 public import TauCeti.Topology.Homeomorph.Action
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+import SymplecticGeometry.Topology.Homeomorph.IsHomeomorph
 import TauCeti.CategoryTheory.Preadditive.NSMul
 
 /-!
@@ -106,6 +107,16 @@ to the map of `Hₙ(M°, M° ∖ {x})` induced by the restriction of `f`
 (`orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafInteriorStalkIso_hom`); so one is
 multiplication by an integer exactly when the other is
 (`orientationSheafStalkEndOfIsHomeomorph_eq_zsmul_iff`).
+
+For a homeomorphism `φ : M ≃ₜ M` fixing `x`,
+`SymplecticGeometry.orientationSheafStalkEndOfHomeomorph` is the same endomorphism built from
+`orientationSheafStalkIsoOfHomeomorph`, so that callers with a `Homeomorph` need not pass
+`φ.isHomeomorph`; it agrees with the endomorphism of `φ` as a continuous map
+(`orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHomeomorph`). It has the same
+laws for `Homeomorph.refl` and `Homeomorph.trans`, and the same reading at a point of `M°`
+through the restriction `Homeomorph.restrictModelWithCornersInterior` of `φ`
+(`orientationSheafStalkEndOfHomeomorph_comp_orientationSheafInteriorStalkIso_hom`,
+`orientationSheafStalkEndOfHomeomorph_eq_zsmul_iff`).
 
 For manifolds without boundary, charted on `E` with the model `𝓘(ℝ, E)`, both orientation sheaves
 are read through `orientationSheafIso` as sheaves of local homology `K ↦ Hₙ(M, M ∖ K; k)`,
@@ -715,6 +726,81 @@ theorem orientationSheafStalkEndOfIsHomeomorph_eq_zsmul_iff (f : C(M, M))
   (orientationSheafInteriorStalkIso k M I x).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp
     (orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafInteriorStalkIso_hom k I f hf x
       hfx) c
+
+/-- For a homeomorphism `φ : M ≃ₜ M` fixing a point `x`, the endomorphism of the stalk at `x` of
+the orientation sheaf of `M`: the stalk isomorphism `orientationSheafStalkIsoOfHomeomorph` of `φ`
+at `x`, followed by the identification of the stalks at `φ x = x`. -/
+def orientationSheafStalkEndOfHomeomorph (φ : M ≃ₜ M) (x : M) (hφx : φ x = x) :
+    (orientationSheaf k M I).presheaf.stalk x ⟶ (orientationSheaf k M I).presheaf.stalk x :=
+  (orientationSheafStalkIsoOfHomeomorph k I I φ x).hom ≫
+    eqToHom (congrArg (orientationSheaf k M I).presheaf.stalk hφx)
+
+theorem orientationSheafStalkEndOfHomeomorph_def (φ : M ≃ₜ M) (x : M) (hφx : φ x = x) :
+    orientationSheafStalkEndOfHomeomorph k I φ x hφx =
+      (orientationSheafStalkIsoOfHomeomorph k I I φ x).hom ≫
+        eqToHom (congrArg (orientationSheaf k M I).presheaf.stalk hφx) :=
+  (rfl)
+
+/-- `orientationSheafStalkEndOfHomeomorph` is `orientationSheafStalkEndOfIsHomeomorph` for the
+underlying continuous map. -/
+theorem orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHomeomorph
+    (φ : M ≃ₜ M) (x : M) (hφx : φ x = x) :
+    orientationSheafStalkEndOfHomeomorph k I φ x hφx =
+      orientationSheafStalkEndOfIsHomeomorph k I φ.toContinuousMap φ.isHomeomorph x hφx :=
+  (rfl)
+
+/-- The stalk endomorphism of the identity of `M` is the identity. -/
+@[simp]
+theorem orientationSheafStalkEndOfHomeomorph_refl (x : M) (hx : Homeomorph.refl M x = x) :
+    orientationSheafStalkEndOfHomeomorph k I (Homeomorph.refl M) x hx = 𝟙 _ := by
+  simp only [orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHomeomorph,
+    Homeomorph.toContinuousMap_refl, orientationSheafStalkEndOfIsHomeomorph_id]
+
+/-- For homeomorphisms `φ, ψ : M ≃ₜ M` fixing `x`, the stalk endomorphism of `φ.trans ψ`
+(`ψ ∘ φ`) at `x` is that of `φ` followed by that of `ψ`. -/
+@[reassoc]
+theorem orientationSheafStalkEndOfHomeomorph_trans (φ ψ : M ≃ₜ M) (x : M) (hφx : φ x = x)
+    (hψx : ψ x = x) (hφψx : φ.trans ψ x = x) :
+    orientationSheafStalkEndOfHomeomorph k I (φ.trans ψ) x hφψx =
+      orientationSheafStalkEndOfHomeomorph k I φ x hφx ≫
+        orientationSheafStalkEndOfHomeomorph k I ψ x hψx := by
+  simp only [orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHomeomorph]
+  rw [← orientationSheafStalkEndOfIsHomeomorph_comp k I φ.toContinuousMap φ.isHomeomorph
+    ψ.toContinuousMap ψ.isHomeomorph x hφx hψx hφψx]
+  simp only [Homeomorph.toContinuousMap_trans]
+
+/-- At a point `x` of the interior `M°` fixed by a homeomorphism `φ : M ≃ₜ M`, the stalk
+endomorphism `orientationSheafStalkEndOfHomeomorph` of `φ` at `x` is read through
+`orientationSheafInteriorStalkIso` at `x` as the endomorphism of `Hₙ(M°, M° ∖ {x})` that the
+restriction `M° ≃ₜ M°` of `φ` induces, `n = dim E`. -/
+@[reassoc]
+theorem orientationSheafStalkEndOfHomeomorph_comp_orientationSheafInteriorStalkIso_hom
+    (φ : M ≃ₜ M) (x : I.interior M) (hφx : φ x = x) :
+    orientationSheafStalkEndOfHomeomorph k I φ x hφx ≫
+        (orientationSheafInteriorStalkIso k M I x).hom =
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k)
+          (φ.restrictModelWithCornersInterior I I rfl).toContinuousMap
+          (Homeomorph.preimage_singleton_subset_of_apply_eq (Subtype.ext hφx))
+          (Module.finrank ℝ E) := by
+  rw [orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHomeomorph]
+  refine (orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafInteriorStalkIso_hom
+    k I φ.toContinuousMap φ.isHomeomorph x hφx).trans ?_
+  simp only [Homeomorph.isHomeomorph_homeomorph]
+
+/-- At a point `x` of the interior `M°` fixed by a homeomorphism `φ : M ≃ₜ M`, the stalk
+endomorphism `orientationSheafStalkEndOfHomeomorph` of `φ` at `x` is multiplication by an integer
+`c` exactly when the restriction `M° ≃ₜ M°` of `φ` acts on `Hₙ(M°, M° ∖ {x})` as multiplication by
+`c`, `n = dim E`. -/
+theorem orientationSheafStalkEndOfHomeomorph_eq_zsmul_iff (φ : M ≃ₜ M) (x : I.interior M)
+    (hφx : φ x = x) (c : ℤ) :
+    orientationSheafStalkEndOfHomeomorph k I φ x hφx = c • 𝟙 _ ↔
+      TauCeti.localHomologyMap (ModuleCat.of k k)
+          (φ.restrictModelWithCornersInterior I I rfl).toContinuousMap
+          (Homeomorph.preimage_singleton_subset_of_apply_eq (Subtype.ext hφx))
+          (Module.finrank ℝ E) = c • 𝟙 _ :=
+  (orientationSheafInteriorStalkIso k M I x).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp
+    (orientationSheafStalkEndOfHomeomorph_comp_orientationSheafInteriorStalkIso_hom k I φ x hφx) c
 
 /-- At a point `p` of the interior `M°` with `f p = q` in the interior `N°` and in an open set `V`
 of `N`, the germ at `q` of the image under `orientationSheafPushforwardIsoOfIsHomeomorph` of a

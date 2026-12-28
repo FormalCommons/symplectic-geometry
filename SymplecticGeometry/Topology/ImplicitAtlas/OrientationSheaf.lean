@@ -553,7 +553,7 @@ theorem regLocusOrientationSheafEquivariantStructure_def (I : Finset A) :
 /-- **The stalk map of a stabilizer.** For a point `x` of the regular locus `X_I^reg` and an
 element `g ∈ Γ_I` fixing `x`, the endomorphism `σ_g` of the stalk at `x` of the orientation sheaf
 of `X_I^reg` (for the charts `regLocusChartedSpace I`): the stalk endomorphism
-`SymplecticGeometry.orientationSheafStalkEndOfIsHomeomorph` of the homeomorphism
+`SymplecticGeometry.orientationSheafStalkEndOfHomeomorph` of the homeomorphism
 `regLocusAct I g` at `x`, that is, its stalk isomorphism at `x` followed by the identification of
 the stalks at `g x = x`. -/
 def regLocusStalkMap {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) → Γ α)
@@ -564,17 +564,15 @@ def regLocusStalkMap {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) → Γ �
       (orientationSheaf k (𝒜.regLocus I)
         (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk x :=
   letI := 𝒜.regLocusChartedSpace I
-  orientationSheafStalkEndOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-    (𝒜.regLocusAct I g).toContinuousMap (Homeomorph.isHomeomorph _) x
-    (𝒜.regLocusAct_apply_eq_self_iff.2 hg)
+  orientationSheafStalkEndOfHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+    (𝒜.regLocusAct I g) x (𝒜.regLocusAct_apply_eq_self_iff.2 hg)
 
 theorem regLocusStalkMap_def {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) → Γ α)
     (hg : act I g x = x) :
     𝒜.regLocusStalkMap k x g hg =
       letI := 𝒜.regLocusChartedSpace I
-      orientationSheafStalkEndOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-        (𝒜.regLocusAct I g).toContinuousMap (Homeomorph.isHomeomorph _) x
-        (𝒜.regLocusAct_apply_eq_self_iff.2 hg) :=
+      orientationSheafStalkEndOfHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+        (𝒜.regLocusAct I g) x (𝒜.regLocusAct_apply_eq_self_iff.2 hg) :=
   (rfl)
 
 /-- For `g ∈ Γ_I` fixing a point `x` of `X_I^reg` (`hg : regLocusAct I g x = x`), the action of
@@ -586,8 +584,9 @@ theorem stalkAction_regLocusOrientationSheafEquivariantStructure {I : Finset A}
     (𝒜.regLocusOrientationSheafEquivariantStructure k I).stalkAction hg =
       𝒜.regLocusStalkMap k x g
         (𝒜.regLocusAct_apply_eq_self_iff.1 hg) := by
-  rw [regLocusOrientationSheafEquivariantStructure_def, regLocusStalkMap_def]
   let := 𝒜.regLocusChartedSpace I
+  rw [regLocusOrientationSheafEquivariantStructure_def, regLocusStalkMap_def,
+    orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHomeomorph]
   exact stalkAction_orientationSheafEquivariantStructure k _ _ _
 
 /-- The identity of `Γ_I` acts on every stalk of the orientation sheaf of `X_I^reg` as the
