@@ -901,7 +901,8 @@ theorem stalkFunctor_map_twoStepSliceOrientationSheafIso_hom (y : C)
   have hCD := fun z ↦ ConcreteCategory.congr_hom
     (stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_symm
       k I₂ I₂ h.sndSliceHomeomorph y) z
-  simp only [ConcreteCategory.comp_apply] at hCD
+  simp only [ConcreteCategory.comp_apply,
+    orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph] at hCD
   rw [hCD]
   -- `erw` here and below: the sheaves of the steps agree with those of the stalk lemmas only up to
   -- unfolding `Functor.comp_obj` and `sheafCompose_obj_obj`
