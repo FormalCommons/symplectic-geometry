@@ -43,8 +43,9 @@ boxes, in the form in which the two lemmas take them:
 
 It also states, at the data of `C`, what the closed embedding of the cube by the records of the
 chains (`BoxChainData.IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin`)
-gives near the record of the broken chain: compact neighbourhoods of it made of records of chains
-over compact neighbourhoods of `C.q₀`, and records of chains that tend to it.
+gives near the record of the broken chain: the box parameters as corner coordinates there
+(`BoxChainData.IsBrokenEndChainsChart.exists_cornerCoords`), compact neighbourhoods of it made of
+records of chains over compact neighbourhoods of `C.q₀`, and records of chains that tend to it.
 
 ## Main definitions
 
@@ -66,6 +67,8 @@ over compact neighbourhoods of `C.q₀`, and records of chains that tend to it.
   `isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin`:
   the records of the chains `C.e q` form a closed embedding of the cube onto a neighbourhood of
   the record of the broken chain.
+* `SymplecticGeometry.BrokenTrajectoryChart.exists_cornerCoords`: the box parameters, read on the
+  records of the chains, as corner coordinates near the record of the broken chain.
 * `SymplecticGeometry.BrokenTrajectoryChart.exists_isCompact_image_chainLevelPoints_mem_nhdsWithin`,
   `SymplecticGeometry.BrokenTrajectoryChart.exists_tendsto_chainLevelPoints`: compact
   neighbourhoods of that record made of records of chains, and records of chains that tend to it.
@@ -282,6 +285,44 @@ theorem isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin
     C.uniq C.apply_c_one_lt C.lt_apply_c_last C.isBrokenChainRecord hisol C.fst_entrance_eq
     C.Γ_zero C.y₀_mem C.S₀_eq C.S₀_subset C.slice_start C.S₀_mem_nhdsWithin C.readsFlow C.ρ₀_pos
     C.ρ₀_le C.nondegenerate C.stableSetOnFactor C.unstableSetOnFactor C.v₀_eq C.K_eq C.exists_K_eq
+
+/-- **The corner coordinates at a broken trajectory chart.** For a `BrokenTrajectoryChart` `C`
+of a negative gradient with isolated critical points, let `L q` be the record on the levels `lv`
+of the chain `C.e q`, for `q` in the cube, and `u₀` that of the broken chain of `C`. Then there
+are a neighbourhood `N₀` of `u₀` within the space of broken trajectories between the ends of the
+chains, contained in that space, and functions `τ j`, `j : Fin k`, on records such that
+`τ j (L q)` is the coordinate `j` of the corner factor of `q`, each `τ j` is continuous on `N₀`
+with values in `[0, C.a]` there and vanishes at `u₀`, and on `N₀` the function `τ j` vanishes
+exactly at the broken trajectories whose point on the level of `C.D.c (bs.toNat + j + 1)` is that
+critical point. This is `BoxChainData.IsBrokenEndChainsChart.exists_cornerCoords` at the data of
+`C`. -/
+theorem exists_cornerCoords
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q) :
+    ∃ N₀ ∈ 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
+        (cond be (C.D.c (n + 1)) y)]
+        C.D.chainLevelPoints (C.P (0, C.ι C.y₀, C.v₀)) lv (f (cond be (C.D.c (n + 1)) y))
+          (f (cond bs (C.D.c 1) x)),
+      N₀ ⊆ (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
+        (cond be (C.D.c (n + 1)) y) ∧
+      ∃ τ : Fin k → (lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)) → M) →
+          ℝ,
+        (∀ q j, τ j (C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv
+          (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))) =
+            (q : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).1 j) ∧
+        (∀ j, ContinuousOn (τ j) N₀) ∧ (∀ j, ∀ u ∈ N₀, τ j u ∈ Icc 0 C.a) ∧
+        (∀ j, τ j (C.D.chainLevelPoints (C.P (0, C.ι C.y₀, C.v₀)) lv
+          (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))) = 0) ∧
+        ∀ j : Fin k, ∀ u ∈ N₀, (τ j u = 0 ↔
+          (negGradientFlow g hf).brokenTrajectoryLevelPoint f (cond bs (C.D.c 1) x)
+            (cond be (C.D.c (n + 1)) y)
+            ((lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))).domRestrict
+              lv)
+            u (f (C.D.c (bs.toNat + j + 1))) = C.D.c (bs.toNat + j + 1)) :=
+  C.isBrokenEndChainsChart.exists_cornerCoords C.isGluingTower C.e.continuous C.e.surjective
+    C.a_pos C.isCompact_S C.isCompact_K C.uniq C.apply_c_one_lt C.lt_apply_c_last
+    C.isBrokenChainRecord hisol C.fst_entrance_eq C.Γ_zero C.y₀_mem C.S₀_eq C.S₀_subset
+    C.slice_start C.S₀_mem_nhdsWithin C.readsFlow C.ρ₀_pos C.ρ₀_le C.nondegenerate
+    C.stableSetOnFactor C.unstableSetOnFactor C.v₀_eq C.K_eq C.exists_K_eq
 
 /-- For `0 < a'` and a neighbourhood `W` of the second component of `C.q₀` within `C.S ×ˢ C.K`,
 the points of the cube in `[0, a'] ^ k ×ˢ W` form a neighbourhood of `C.q₀` in the cube. -/
