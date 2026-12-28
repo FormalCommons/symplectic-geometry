@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
+import SymplecticGeometry.Algebra.BigOperators.Finprod
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ChainEnergy
 
@@ -54,7 +55,7 @@ The energy of `x (ψ ν)` is the sum of its cylinder energies and its sphere ene
 (`Trajectory.energy_def`). The cylinder energies converge by
 `Trajectory.tendsto_sum_cylinderEnergy_of_chain` (`Limit/ChainEnergy.lean`). The sphere energies,
 read along the enumerations `f ν` of the components
-(`Trajectory.finsum_notMem_range_cylinders_eq_sum`), are a sum over the forest `p`, which splits
+(`finsum_cond_eq_sum_of_equiv`), are a sum over the forest `p`, which splits
 over its roots (`SymplecticGeometry.sum_eq_sum_parent_eq_none_sum_isAncestor`); `p` has no cycles
 since it is carried by `f ν` to the parent map of the components of a trajectory
 (`TrajectoryDomain.wellFounded_parent`). The sum over the roots is a finite sum over the groups of
@@ -176,7 +177,7 @@ theorem tendsto_energy_of_chain (hω : ω.IsClosed) (x : ℕ → Trajectory σ �
     obtain ⟨t, ht⟩ := QuotientAddGroup.mk_surjective b.2.2
     convert hD b.1 (b.2.1, t) using 3 <;> simp [ht]
   refine (hcyl.add hsph).congr fun ν ↦ ?_
-  rw [comp_apply, energy_def, finsum_notMem_range_cylinders_eq_sum _ _ (f ν),
+  rw [comp_apply, energy_def, finsum_cond_eq_sum_of_equiv _ (f ν),
     sum_eq_sum_parent_eq_none_sum_isAncestor hwf]
 
 open Classical in
