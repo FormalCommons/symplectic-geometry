@@ -33,6 +33,10 @@ limit, so it is close to `γ j` there too, and `e` is a closed embedding since `
 
 In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
+* `exists_eventually_forall_dist_lt_of_le_sub_of_chain`: below a level `j`, down to the level
+  `j - 1` if there is one, the loops of `u k` are uniformly close to `γ j`.
+* `exists_eventually_forall_dist_lt_of_add_le_of_chain`: above a level `j`, up to the level
+  `j + 1` if there is one, the loops of `u k` are uniformly close to `γ (j + 1)`.
 * `tendsto_atBot_prod_nhds_toLoop_of_chain`: the limit `v j` tends to `γ j` at `-∞`.
 * `tendsto_atTop_prod_nhds_toLoop_of_chain`: the limit `v j` tends to `γ (j + 1)` at `+∞`.
 
@@ -48,9 +52,66 @@ open Filter Function Topology
 
 namespace SymplecticGeometry.Floer.Trajectory
 
-variable {M F : Type*} [TopologicalSpace M] [CompactSpace M] [MetricSpace F] {e : M → F}
-  {u : ℕ → ℝ × ℝ → M} {K : ℕ} {c : Fin (K + 1) → ℕ → ℝ} {Z : Fin (K + 1) → Finset (ℝ × ℝ)}
-  {v : Fin (K + 1) → ℝ × ℝ → M} {γ : Fin (K + 2) → C(AddCircle (1 : ℝ), M)}
+variable {M F : Type*} [TopologicalSpace M] {e : M → F} {u : ℕ → ℝ × ℝ → M} {K : ℕ}
+  {c : Fin (K + 1) → ℕ → ℝ} {γ : Fin (K + 2) → C(AddCircle (1 : ℝ), M)}
+
+section Dist
+
+variable [Dist F]
+
+/-- **The cylinders of a chain below a level.** Suppose that, measured through `e`, the loops of
+`u k` are close to `γ (j + 1)` over the neck between the levels `j` and `j + 1`, uniformly in `k`
+(`hneck`), and to `γ 0` below the level `0` (`hend₀`). Then for every level `j` and `ε > 0` there
+is `R` such that, for all large `k`, `u k (s, t)` is `ε`-close to `γ j t` through `e` at every
+height `s ≤ c j k - R` that lies at least `R` above `c (j - 1) k` when `j ≠ 0`. -/
+theorem exists_eventually_forall_dist_lt_of_le_sub_of_chain
+    (hneck : ∀ j : Fin K, ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s, c j.castSucc k + R ≤ s →
+      s ≤ c j.succ k - R → ∀ t : ℝ, dist (e (u k (s, t))) (e (γ j.succ.castSucc t)) < ε)
+    (hend₀ : ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s ≤ c 0 k - R, ∀ t : ℝ,
+      dist (e (u k (s, t))) (e (γ 0 t)) < ε)
+    (j : Fin (K + 1)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ R, ∀ᶠ k in atTop, ∀ s ≤ c j k - R, (∀ i : Fin K, i.succ = j → c i.castSucc k + R ≤ s) →
+      ∀ t : ℝ, dist (e (u k (s, t))) (e (γ j.castSucc t)) < ε := by
+  induction j using Fin.cases with
+  | zero =>
+    obtain ⟨R, hR⟩ := hend₀ ε hε
+    refine ⟨R, hR.mono fun k hk s hs _ t ↦ ?_⟩
+    rw [Fin.castSucc_zero]
+    exact hk s hs t
+  | succ j =>
+    obtain ⟨R, hR⟩ := hneck j ε hε
+    exact ⟨R, hR.mono fun k hk s hs hlo t ↦ hk s (hlo j rfl) hs t⟩
+
+/-- **The cylinders of a chain above a level.** Suppose that, measured through `e`, the loops of
+`u k` are close to `γ (j + 1)` over the neck between the levels `j` and `j + 1`, uniformly in `k`
+(`hneck`), and to `γ (K + 1)` above the level `K` (`hend₁`). Then for every level `j` and
+`ε > 0` there is `R` such that, for all large `k`, `u k (s, t)` is `ε`-close to `γ (j + 1) t`
+through `e` at every height `s ≥ c j k + R` that lies at least `R` below `c (j + 1) k` when
+`j ≠ K`. -/
+theorem exists_eventually_forall_dist_lt_of_add_le_of_chain
+    (hneck : ∀ j : Fin K, ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s, c j.castSucc k + R ≤ s →
+      s ≤ c j.succ k - R → ∀ t : ℝ, dist (e (u k (s, t))) (e (γ j.succ.castSucc t)) < ε)
+    (hend₁ : ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s ≥ c (Fin.last K) k + R, ∀ t : ℝ,
+      dist (e (u k (s, t))) (e (γ (Fin.last (K + 1)) t)) < ε)
+    (j : Fin (K + 1)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ R, ∀ᶠ k in atTop, ∀ s ≥ c j k + R, (∀ i : Fin K, i.castSucc = j → s ≤ c i.succ k - R) →
+      ∀ t : ℝ, dist (e (u k (s, t))) (e (γ j.succ t)) < ε := by
+  induction j using Fin.lastCases with
+  | last =>
+    obtain ⟨R, hR⟩ := hend₁ ε hε
+    refine ⟨R, hR.mono fun k hk s hs _ t ↦ ?_⟩
+    rw [Fin.succ_last]
+    exact hk s hs t
+  | cast j =>
+    obtain ⟨R, hR⟩ := hneck j ε hε
+    refine ⟨R, hR.mono fun k hk s hs hhi t ↦ ?_⟩
+    rw [Fin.succ_castSucc]
+    exact hk s hs (hhi j rfl) t
+
+end Dist
+
+variable [CompactSpace M] [MetricSpace F] {Z : Fin (K + 1) → Finset (ℝ × ℝ)}
+  {v : Fin (K + 1) → ℝ × ℝ → M}
 
 /-- **The limit cylinders of a chain of levels converge to the loops below them.** Let `u k` be
 cylinders with a chain of levels: shifts `c j k`, for `j = 0, …, K`, with
@@ -73,20 +134,12 @@ theorem tendsto_atBot_prod_nhds_toLoop_of_chain (he : Continuous e) (he_inj : In
   -- Far below the level `j`, the shifted cylinders are eventually close to `γ j`.
   have hclose : ∀ ε > 0, ∀ᶠ s in atBot, ∀ t : ℝ, ∀ᶠ k in atTop,
       dist (e (u k (c j k + s, t))) (e (γ j.castSucc t)) < ε := by
-    induction j using Fin.cases with
-    | zero =>
-      intro ε hε
-      obtain ⟨R, hR⟩ := hend₀ ε hε
-      filter_upwards [eventually_le_atBot (-R)] with s hs t
-      filter_upwards [hR] with k hk
-      rw [Fin.castSucc_zero]
-      exact hk _ (by linarith) t
-    | succ j =>
-      intro ε hε
-      obtain ⟨R, hR⟩ := hneck j ε hε
-      filter_upwards [eventually_le_atBot (-R)] with s hs t
-      filter_upwards [hR, (hc j).eventually_ge_atTop (R - s)] with k hk hck
-      exact hk _ (by linarith) (by linarith) t
+    intro ε hε
+    obtain ⟨R, hR⟩ := exists_eventually_forall_dist_lt_of_le_sub_of_chain hneck hend₀ j hε
+    filter_upwards [eventually_le_atBot (-R)] with s hs t
+    filter_upwards [hR, eventually_all.2 fun i ↦ (hc i).eventually_ge_atTop (R - s)]
+      with k hk hck
+    exact hk _ (by linarith) (fun i hi ↦ by subst hi; linarith [hck i]) t
   have h := tendsto_prod_nhds_of_tendsto_of_eventually_dist_lt (t := t)
     (he.isClosedEmbedding he_inj).isInducing (fun y hy ↦ (hconv j).tendsto_at hy) atBot_le_cofinite
     ((γ j.castSucc).continuous.comp continuous_quotient_mk').continuousAt hclose
@@ -113,21 +166,12 @@ theorem tendsto_atTop_prod_nhds_toLoop_of_chain (he : Continuous e) (he_inj : In
   -- Far above the level `j`, the shifted cylinders are eventually close to `γ (j + 1)`.
   have hclose : ∀ ε > 0, ∀ᶠ s in atTop, ∀ t : ℝ, ∀ᶠ k in atTop,
       dist (e (u k (c j k + s, t))) (e (γ j.succ t)) < ε := by
-    induction j using Fin.lastCases with
-    | last =>
-      intro ε hε
-      obtain ⟨R, hR⟩ := hend₁ ε hε
-      filter_upwards [eventually_ge_atTop R] with s hs t
-      filter_upwards [hR] with k hk
-      rw [Fin.succ_last]
-      exact hk _ (by linarith) t
-    | cast j =>
-      intro ε hε
-      obtain ⟨R, hR⟩ := hneck j ε hε
-      filter_upwards [eventually_ge_atTop R] with s hs t
-      filter_upwards [hR, (hc j).eventually_ge_atTop (R + s)] with k hk hck
-      rw [Fin.succ_castSucc]
-      exact hk _ (by linarith) (by linarith) t
+    intro ε hε
+    obtain ⟨R, hR⟩ := exists_eventually_forall_dist_lt_of_add_le_of_chain hneck hend₁ j hε
+    filter_upwards [eventually_ge_atTop R] with s hs t
+    filter_upwards [hR, eventually_all.2 fun i ↦ (hc i).eventually_ge_atTop (R + s)]
+      with k hk hck
+    exact hk _ (by linarith) (fun i hi ↦ by subst hi; linarith [hck i]) t
   have h := tendsto_prod_nhds_of_tendsto_of_eventually_dist_lt (t := t)
     (he.isClosedEmbedding he_inj).isInducing (fun y hy ↦ (hconv j).tendsto_at hy) atTop_le_cofinite
     ((γ j.succ).continuous.comp continuous_quotient_mk').continuousAt hclose
