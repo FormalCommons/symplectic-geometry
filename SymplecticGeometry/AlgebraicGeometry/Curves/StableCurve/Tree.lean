@@ -22,6 +22,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Leaf
 import SymplecticGeometry.Data.Fin.Tuple.Injective
+import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Logic.Embedding.Option
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
@@ -1318,12 +1319,14 @@ theorem crossRatios_def (q : Fin 4 ↪ L) : C.crossRatios q =
 
 variable {C}
 
-/-- **The cross ratio does not depend on the component.** If the projections of the marks of a
-quadruple `q` onto `v` are injective away from one position, and so are those onto `w`, the
-extended cross ratios of the two quadruples of projections agree. -/
-theorem crossRatioExtend_pointToward_eq {q : Fin 4 → L} {v w : C.V} {k l : Fin 4}
-    (hv : InjOn (fun m ↦ C.pointToward v (q m)) {k}ᶜ)
-    (hw : InjOn (fun m ↦ C.pointToward w (q m)) {l}ᶜ) :
+/-- **The cross ratio does not depend on the component.** If no three of the projections of the
+marks of a quadruple `q` onto `v` coincide, and no three of those onto `w`, the extended cross
+ratios of the two quadruples of projections agree. -/
+theorem crossRatioExtend_pointToward_eq {q : Fin 4 → L} {v w : C.V}
+    (hv : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c → C.pointToward v (q a) = C.pointToward v (q b) →
+      C.pointToward v (q b) ≠ C.pointToward v (q c))
+    (hw : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c → C.pointToward w (q a) = C.pointToward w (q b) →
+      C.pointToward w (q b) ≠ C.pointToward w (q c)) :
     OnePoint.crossRatioExtend (fun m ↦ C.pointToward v (q m)) =
       OnePoint.crossRatioExtend (fun m ↦ C.pointToward w (q m)) := by
   obtain rfl | hvw := eq_or_ne v w
@@ -1331,7 +1334,7 @@ theorem crossRatioExtend_pointToward_eq {q : Fin 4 → L} {v w : C.V} {k l : Fin
   -- The branches out of `v` towards `w` and out of `w` towards `v`.
   obtain ⟨e, hes, he⟩ := exists_crosses_of_ne hvw
   obtain ⟨f, hfs, hf⟩ := exists_crosses_of_ne hvw.symm
-  exact OnePoint.crossRatioExtend_eq_of_forall_or
+  exact OnePoint.crossRatioExtend_eq_of_forall_or_of_forall_ne
     (fun m ↦ pointToward_eq_flagPoint_or he hes hf hfs (q m)) hv hw
 
 /-- **The cross ratios of a tree of spheres on any component.** On a component `v` onto which the
@@ -1341,7 +1344,9 @@ theorem crossRatios_eq_crossRatioExtend {q : Fin 4 ↪ L} {v : C.V} {k : Fin 4}
     (hv : InjOn (fun m ↦ C.pointToward v (q m)) {k}ᶜ) :
     C.crossRatios q = OnePoint.crossRatioExtend fun m ↦ C.pointToward v (q m) := by
   rw [crossRatios_def]
-  exact crossRatioExtend_pointToward_eq (C.exists_injOn_compl_pointToward q).choose_spec hv
+  exact crossRatioExtend_pointToward_eq (fun _ _ _ ↦
+    (C.exists_injOn_compl_pointToward q).choose_spec.apply_ne_of_apply_eq_of_compl_singleton)
+    (fun _ _ _ ↦ hv.apply_ne_of_apply_eq_of_compl_singleton)
 
 /-- On a component `v` onto which the projections of the marks of `q 0`, `q 1`, `q 2` are
 pairwise distinct, `C.crossRatios q` is the cross ratio of the four projections. -/

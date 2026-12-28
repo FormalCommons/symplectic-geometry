@@ -279,16 +279,8 @@ theorem crossRatioExtend_eq_of_forall_or_of_forall_ne {x y : Fin 4 → OnePoint 
   have hAB : A ∪ B = Finset.univ := Finset.eq_univ_of_forall fun m ↦ by simpa [A, B] using h m
   have hsum := Finset.card_union_add_card_inter A B
   rw [hAB, Finset.card_univ, Fintype.card_fin] at hsum
-  -- A quadruple in which no three points coincide takes each value at most twice.
-  have hcard {z : Fin 4 → OnePoint K} {c : OnePoint K}
-      (hz : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c → z a = z b → z b ≠ z c) :
-      (Finset.univ.filter (z · = c)).card ≤ 2 := by
-    by_contra hlt
-    obtain ⟨m, hm, n, hn, p, hp, hmn, hmp, hnp⟩ := Finset.two_lt_card.1 (not_le.1 hlt)
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm hn hp
-    exact hz m n p hmn hmp hnp (hm.trans hn.symm) (hn.trans hp.symm)
-  have hA : A.card ≤ 2 := hcard hx
-  have hB : B.card ≤ 2 := hcard hy
+  have hA : A.card ≤ 2 := Finset.card_filter_eq_le_two_of_forall_ne hx _ _
+  have hB : B.card ≤ 2 := Finset.card_filter_eq_le_two_of_forall_ne hy _ _
   obtain ⟨a₁, a₂, ha, hA'⟩ := Finset.card_eq_two.1 (show A.card = 2 by omega)
   obtain ⟨b₁, b₂, hb, hB'⟩ := Finset.card_eq_two.1 (show B.card = 2 by omega)
   have hint : (A ∩ B).card = 0 := by omega

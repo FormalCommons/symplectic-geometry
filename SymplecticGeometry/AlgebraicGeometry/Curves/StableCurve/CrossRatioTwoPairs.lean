@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 import SymplecticGeometry.Data.Set.Function
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 
 /-!
 # Cross ratios of a tree of spheres where the projections coincide in pairs
@@ -19,12 +18,10 @@ in two pairs: on any component `v` onto which no three of the four projections c
 `C.crossRatios q` is still `OnePoint.crossRatioExtend` of the projections
 (`SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_crossRatioExtend_of_forall_ne`).
 
-The proof is that of `SymplecticGeometry.StableCurve.TreeCurve.crossRatioExtend_pointToward_eq`.
-Compare `v` with a component `w` onto which the projections are injective away from one position.
-For `v ≠ w`, every mark projects onto `v` at the flag point toward `w`, or onto `w` at the flag
-point toward `v` (`SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`), and
-`OnePoint.crossRatioExtend_eq_of_forall_or_of_forall_ne` compares the two quadruples where no
-three points of either coincide.
+The component on which `C.crossRatios q` is defined has projections that are injective away
+from one position, so no three of them coincide, and
+`SymplecticGeometry.StableCurve.TreeCurve.crossRatioExtend_pointToward_eq` compares the extended
+cross ratios of the projections onto the two components.
 
 ## Main results
 
@@ -58,16 +55,8 @@ theorem crossRatios_eq_crossRatioExtend_of_forall_ne {q : Fin 4 ↪ L} {v : C.V}
         C.pointToward v (q b) ≠ C.pointToward v (q c)) :
     C.crossRatios q = OnePoint.crossRatioExtend fun m ↦ C.pointToward v (q m) := by
   rw [crossRatios_def]
-  have hw := (C.exists_injOn_compl_pointToward q).choose_spec
-  generalize (C.exists_injOn_compl_pointToward q).choose = w at hw ⊢
-  obtain rfl | hwv := eq_or_ne w v
-  · rfl
-  -- The branches out of `w` towards `v` and out of `v` towards `w`.
-  obtain ⟨e, hes, he⟩ := exists_crosses_of_ne hwv
-  obtain ⟨f, hfs, hf⟩ := exists_crosses_of_ne hwv.symm
-  exact OnePoint.crossRatioExtend_eq_of_forall_or_of_forall_ne
-    (fun m ↦ pointToward_eq_flagPoint_or he hes hf hfs (q m))
-    (fun _ _ _ ↦ hw.apply_ne_of_apply_eq_of_compl_singleton) hv
+  exact crossRatioExtend_pointToward_eq (fun _ _ _ ↦
+    (C.exists_injOn_compl_pointToward q).choose_spec.apply_ne_of_apply_eq_of_compl_singleton) hv
 
 end TreeCurve
 
