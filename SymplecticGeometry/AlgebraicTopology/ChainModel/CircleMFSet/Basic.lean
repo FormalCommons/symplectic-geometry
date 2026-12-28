@@ -594,6 +594,15 @@ theorem Hom.totalIso_cellHom_idxIso_apply_fst (f : Y ⟶ Y') (i : Y.base.ι)
       ((Hom.base f).iso i).idxIso (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1 := by
   rw [CircleCell.Hom.totalIso_idxIso_apply_fst, cellHom_baseIso]
 
+-- The sum is written as in `PLCell.circleShear_apply`.
+/-- The isomorphism of total cells of `Hom.cellHom f i` maps `(n, u)` to
+`(base.iso i n, shift i n + u)`. -/
+theorem Hom.totalIso_cellHom_apply (f : Y ⟶ Y') (i : Y.base.ι) (p : (Y.circleCell i).total) :
+    CircleCell.Hom.totalIso (Hom.cellHom f i) p =
+      (((Hom.base f).iso i p.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
+        (Hom.shift f i p.1) p.2) : (Y'.circleCell ((Hom.base f).map i)).total) := by
+  rw [CircleCell.Hom.totalIso_apply, cellHom_baseIso, cellHom_shift]
+
 /-- The morphism of MF-sets of total cells induced by a morphism `f` of circle MF-sets: the map
 of indices of its morphism of bases, with the isomorphisms `(n, u) ↦ (base.iso i n, shift i n + u)`
 of total cells of its morphisms of circle cells (`CircleCell.Hom.totalIso` of `Hom.cellHom`). -/
