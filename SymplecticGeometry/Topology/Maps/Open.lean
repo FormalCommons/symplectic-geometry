@@ -8,8 +8,9 @@ module
 
 public import Mathlib.Topology.Maps.Basic
 public import Mathlib.Order.Filter.CountablyGenerated
-public import Mathlib.Topology.Constructions.SumProd
+public import Mathlib.Topology.Constructions
 import Mathlib.Topology.Semicontinuity.Hemicontinuity
+import TauCeti.Topology.Homeomorph.Sigma
 
 /-!
 # Open maps: criteria, and lifting convergent sequences
@@ -38,6 +39,11 @@ continuous and open on open sets, and compatible with the `f i`, then every `f i
 (`IsOpenMap.of_le_iSup_coinduced_of_exists_restrict`). This is the argument shared by
 `SymplecticGeometry.Floer.isOpenMap_forgetMarks` and
 `SymplecticGeometry.Floer.thickenedModuli.isOpenMap_forgetMarks`.
+
+On a set `D` of a sigma type `Σ i, σ i`, a map is open exactly when its restriction to the part
+of `D` in each `σ i` is open (`Set.isOpenMap_domRestrict_sigma`). Mathlib's `isOpenMap_sigma` is
+the case where `D` is the whole sigma type, and the general case reduces to it through Tau Ceti's
+homeomorphism `Homeomorph.Set.univSigma`.
 -/
 
 public section
@@ -116,5 +122,21 @@ theorem IsOpenMap.of_le_iSup_coinduced_of_exists_restrict {ι : Type*} {X : ι �
   refine mem_of_superset h ?_
   rintro _ ⟨d', ⟨d'', hd''U, hd''⟩, rfl⟩
   exact ⟨_, hd''U, by rw [hfρ, hfρ, hd'']⟩
+
+/-- **Open maps on a set of a sigma type, component by component.** Let `D` be a set of
+`Σ i, σ i`. The map `f` restricted to `D` is open if and only if, for each `i`, the map
+`z ↦ f ⟨i, z⟩` restricted to the points `z` with `⟨i, z⟩ ∈ D` is open. -/
+theorem Set.isOpenMap_domRestrict_sigma {ι : Type*} {σ : ι → Type*}
+    [∀ i, TopologicalSpace (σ i)] {D : Set (Σ i, σ i)} {f : (Σ i, σ i) → Y} :
+    IsOpenMap (D.domRestrict f) ↔
+      ∀ i, IsOpenMap ((Sigma.mk i ⁻¹' D).domRestrict fun z ↦ f ⟨i, z⟩) := by
+  -- `D` is homeomorphic to the sigma type of its slices, where `isOpenMap_sigma` applies.
+  let e := (Homeomorph.Set.univSigma fun i ↦ Sigma.mk i ⁻¹' D).symm.trans
+    (Homeomorph.setCongr (Set.univ_sigma_preimage_mk D))
+  have he : D.domRestrict f ∘ e =
+      fun z ↦ (Sigma.mk z.1 ⁻¹' D).domRestrict (fun y ↦ f ⟨z.1, y⟩) z.2 := by
+    funext z
+    simp [e, Homeomorph.setCongr]
+  rw [← e.comp_isOpenMap_iff', he, isOpenMap_sigma]
 
 end
