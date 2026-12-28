@@ -281,6 +281,11 @@ variable {ι : Type*}
   [∀ i, MemTrivializationAtlas (e i)] (U : ι → TopologicalSpace.Opens (OnePoint ℂ))
   (hU : ∀ i, (U i : Set (OnePoint ℂ)) ⊆ (e i).baseSet)
 
+set_option synthInstance.maxHeartbeats 200000 in
+-- the instance search for the smooth bundle structure of the endomorphisms of the
+-- `𝒪(1)`-valued one-forms exceeds the default limit
+set_option maxHeartbeats 400000 in
+-- so does matching the operator with its definition, through those instances
 /-- **Continuity in `J`.** For frames `e`, `U` of the tangent endomorphism bundle of the sphere
 whose domains cover it, the operator `twistOneDelBarSobolev J k` depends continuously on `J`, from
 the `C^∞` topology `SmoothAlmostComplexStructure.frameTopology e U hU` on almost complex
@@ -289,15 +294,6 @@ theorem continuous_twistOneDelBarSobolev (hcover : ∀ x, ∃ i, x ∈ U i) (k :
     let _ := SmoothAlmostComplexStructure.frameTopology e U hU
     Continuous fun J ↦ twistOneDelBarSobolev J k := by
   let _ := SmoothAlmostComplexStructure.frameTopology e U hU
-  -- The vector bundle structures of the `𝒪(1)`-valued one-forms and of their endomorphisms,
-  -- given here because the instance search for the second exceeds the default limits.
-  have : VectorBundle ℝ (ℂ →L[ℝ] ℂ)
-      fun x : OnePoint ℂ ↦ TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] (twistCore (𝕜 := ℂ) 1).Fiber x :=
-    inferInstance
-  have : VectorBundle ℝ ((ℂ →L[ℝ] ℂ) →L[ℝ] ℂ →L[ℝ] ℂ) fun x : OnePoint ℂ ↦
-      (TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] (twistCore (𝕜 := ℂ) 1).Fiber x) →L[ℝ]
-        TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] (twistCore (𝕜 := ℂ) 1).Fiber x :=
-    Bundle.ContinuousLinearMap.vectorBundle (RingHom.id ℝ) _ _ _ _
   -- The `(0,1)`-projections are continuous into the frame topology of the preferred
   -- trivializations of the endomorphism bundle of the `𝒪(1)`-valued one-forms.
   have hΦ : Continuous fun J : SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ) ↦

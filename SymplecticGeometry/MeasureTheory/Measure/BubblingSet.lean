@@ -17,15 +17,18 @@ import Mathlib.Tactic.Ring
 # Bubbling sets: translates of the strip into a band
 
 This file is a part of Tau Ceti's `TauCeti/MeasureTheory/Measure/BubblingSet.lean`, copied from
-Tau Ceti at commit `9417c6f053b8881b189573ee368b2d9a9610d05a`, the version this library pins; the
-copied lemma is the same on Tau Ceti's main branch at commit
-`017645e1e702a05c75900a92601120c608b8fde3`. It holds only
+Tau Ceti at commit `9417c6f053b8881b189573ee368b2d9a9610d05a`; the copied lemma is the same on
+Tau Ceti's main branch at commit `017645e1e702a05c75900a92601120c608b8fde3`. It holds only
 `TauCeti.exists_Ioo_translate_of_subset_strip`: for a finite set `Z` in the strip `ℝ × [0, 1)`,
 a band `ℝ × (a, a + 1)` with `a ∈ (-1, 0)` and a translate of every point of `Z` into it, such
 that the translates of `Z` in the band are exactly these points.
 
-Tau Ceti keeps this lemma `private`. The only change made to it here is that it is public; its
-statement, proof, docstring and comments are Tau Ceti's.
+Tau Ceti kept this lemma `private` at those commits. At commit
+`cfcbe3fbcc2f79cbc65825f61a23f7f969c61212` it no longer has it: its proof of the energy accounting
+there uses `TauCeti.exists_lt_zero_forall_mem_Ioo_and_fract_notMem`, a band that holds the points
+of `Z` themselves. The library keeps this copy for its use in
+`SymplecticGeometry/MeasureTheory/Integral/ConcentrationLimit.lean`. The only change made to it
+here is that it is public; its statement, proof, docstring and comments are Tau Ceti's.
 
 ## References
 
