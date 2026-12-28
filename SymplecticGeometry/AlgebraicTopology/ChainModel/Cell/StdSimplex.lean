@@ -312,6 +312,23 @@ theorem card_stdSimplexFacet (i : ι) :
     (stdSimplexFacet i).val.card = Fintype.card ι - 1 := by
   rw [coe_stdSimplexFacet, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ]
 
+/-- A stratum that lies in the faces opposite to two distinct vertices `i` and `j` lies in a
+stratum with `Fintype.card ι - 2` vertices that lies in both faces: the face whose vertices are
+all but `i` and `j`. -/
+theorem exists_le_stdSimplexFacet_inf {W : (stdSimplex ι).Idx} {i j : ι} (hij : i ≠ j)
+    (hi : W ≤ stdSimplexFacet i) (hj : W ≤ stdSimplexFacet j) :
+    ∃ V : (stdSimplex ι).Idx, W ≤ V ∧ V ≤ stdSimplexFacet i ∧ V ≤ stdSimplexFacet j ∧
+      V.val.card = Fintype.card ι - 2 := by
+  have hW : W.val ⊆ (Finset.univ.erase i).erase j :=
+    Finset.subset_erase.2 ⟨Finset.subset_erase.2 ⟨Finset.subset_univ _,
+      le_stdSimplexFacet_iff.1 hi⟩, le_stdSimplexFacet_iff.1 hj⟩
+  refine ⟨⟨_, W.property.mono hW⟩, Subtype.coe_le_coe.1 hW, le_stdSimplexFacet_iff.2 ?_,
+    le_stdSimplexFacet_iff.2 ?_, ?_⟩
+  · simp
+  · simp
+  · rw [Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨hij.symm, Finset.mem_univ j⟩),
+      Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Nat.sub_sub]
+
 /-- The face opposite to a vertex of the standard simplex on `ι` has dimension
 `Fintype.card ι - 2`, one less than the whole simplex. -/
 theorem stdSimplex_dim_stdSimplexFacet (i : ι) :

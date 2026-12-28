@@ -467,6 +467,14 @@ theorem map_coe_facePreimage (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.su
     (facePreimage σ hσ).val.map (X.faceVertexEmb s) = σ :=
   (Finset.map_eq_image _ _).trans (Finset.image_preimage_of_bij _ _ (bijOn_faceVertexEmb hσ))
 
+/-- The preimage of the image of a face `τ` of the face of `X` at `s` under the inclusion of
+vertices is `τ`. -/
+@[simp]
+theorem facePreimage_map_coe (τ : TauCeti.SetLike.Face (X.face s).triangulation.K)
+    (h : τ.val.map (X.faceVertexEmb s) ∈ X.subcomplex s) :
+    facePreimage (τ.val.map (X.faceVertexEmb s)) h = τ :=
+  Subtype.ext ((coe_facePreimage _ _).trans (Finset.preimage_map _ _))
+
 /-- The face `facePreimage σ hσ` has as many vertices as `σ`. -/
 @[simp]
 theorem card_coe_facePreimage (σ : Finset X.triangulation.ι) (hσ : σ ∈ X.subcomplex s) :
@@ -484,7 +492,7 @@ def faceSubcomplexOrderIso :
     X.subcomplex_le s ((mem_face_triangulation_K_iff _).mp τ.property)⟩,
     (mem_face_triangulation_K_iff _).mp τ.property⟩
   invFun σ := facePreimage σ.val.val σ.property
-  left_inv τ := Subtype.ext ((coe_facePreimage _ _).trans (Finset.preimage_map _ _))
+  left_inv τ := facePreimage_map_coe τ _
   right_inv σ := Subtype.ext (Subtype.ext (map_coe_facePreimage _ _))
   map_rel_iff' {τ τ'} := by
     simp only [Equiv.coe_fn_mk, Subtype.mk_le_mk, TauCeti.SetLike.face_le_iff]

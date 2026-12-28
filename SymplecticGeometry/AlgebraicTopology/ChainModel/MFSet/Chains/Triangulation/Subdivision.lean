@@ -138,8 +138,7 @@ theorem intChainsAlong_subdivision_intChainsPushforward (hf : τ.IsSubdividedOn 
     (fun σ' hσ' => PLCell.Iso.strictMonoOn_subdivisionVertexEquiv E e he
       (PLCell.subcomplex_le _ ⊤ hσ'))
     (PLCell.Iso.idxIso _).map_top ρ hs
-    ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans
-      ((CellMapFamily.pushforward f (simplicialGenerator σ)).dim_top)) z
+    ((CellMapFamily.pushforward f (simplicialGenerator σ)).dim_top_triangulation τ.subdivision) z
   rw [intChainsPushforward_intChainsLof,
     τ.subdivision.intChainsAlong_cellMapFamilyHomAlong_intChainsLof τ.isOrdered_subdivision]
   -- The orientation of the cell of `τ.subdivision` is the transport of `z` along the subdivision
