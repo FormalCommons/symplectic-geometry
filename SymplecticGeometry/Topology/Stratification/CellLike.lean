@@ -69,13 +69,16 @@ boundary `(U, B)` of dimension `n`.
 
 These are the facts on boundary faces that Pardon uses in Lemma 6.1.5 and in the proof of
 Proposition 6.2.3. Each has a companion under `TauCeti.IsCellLike`. The stratification also gives
-open preimages of upper sets (`TauCeti.IsStratification.isOpen_preimage`).
+open preimages of upper sets (`TauCeti.IsStratification.isOpen_preimage`); conversely, a map to
+any poset with open upper preimages `X^≥s` is a stratification
+(`TauCeti.IsStratification.of_isOpen_preimage_Ici`). So for a finite poset Tau Ceti's notion
+agrees with that of Pardon, Definition 6.1.1 (`TauCeti.isStratification_iff_isOpen_preimage_Ici`).
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), Section 6.1, Lemma 6.1.5, and the proof
-  of Proposition 6.2.3][Pardon2016]
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), Section 6.1, Definition 6.1.1, Lemma 6.1.5,
+  and the proof of Proposition 6.2.3][Pardon2016]
 -/
 
 public section
@@ -84,13 +87,43 @@ open Set Topology
 
 namespace TauCeti
 
-variable {X S : Type*} [TopologicalSpace X] [PartialOrder S] {σ : X → S} {dim : S → ℤ}
+variable {X S : Type*} [TopologicalSpace X] {σ : X → S}
 
-/-- For a stratification by a finite poset, the preimage of every upper set is open: its
+section Preorder
+
+variable [Preorder S]
+
+/-- For a stratification by a finite preorder, the preimage of every upper set is open: its
 complement is the preimage of a lower set. -/
 theorem IsStratification.isOpen_preimage [Finite S] (hσ : IsStratification σ) {L : Set S}
     (hL : IsUpperSet L) : IsOpen (σ ⁻¹' L) := by
   simpa using (hσ.isClosed_preimage hL.compl).isOpen_compl
+
+/-- A map to any preorder whose upper preimages `X^≥s = σ⁻¹(Ici s)` are all open is a
+stratification: the complement of the closed stratum `X^≤s` is the union of the open sets
+`X^≥t` over the `t` not below `s`. -/
+theorem IsStratification.of_isOpen_preimage_Ici (h : ∀ s, IsOpen (σ ⁻¹' Ici s)) :
+    IsStratification σ := by
+  refine isStratification_iff.2 fun s ↦ ?_
+  have : (σ ⁻¹' Iic s)ᶜ = ⋃ t ∈ {t | ¬t ≤ s}, σ ⁻¹' Ici t := by
+    ext x
+    simp only [mem_compl_iff, mem_preimage, mem_Iic, mem_iUnion₂, mem_ofPred_eq, mem_Ici]
+    exact ⟨fun hx ↦ ⟨σ x, hx, le_rfl⟩, fun ⟨t, hts, htx⟩ hxs ↦ hts (htx.trans hxs)⟩
+  rw [← isOpen_compl_iff, this]
+  exact isOpen_biUnion fun t _ ↦ h t
+
+/-- A map to a finite preorder is a stratification, every closed stratum `X^≤s` being closed,
+if and only if every upper preimage `X^≥s = σ⁻¹(Ici s)` is open, which is how Pardon,
+Definition 6.1.1, states it. Finiteness is used only to show that a stratification has open upper
+preimages; the converse holds for every preorder
+(`TauCeti.IsStratification.of_isOpen_preimage_Ici`). -/
+theorem isStratification_iff_isOpen_preimage_Ici [Finite S] :
+    IsStratification σ ↔ ∀ s, IsOpen (σ ⁻¹' Ici s) :=
+  ⟨fun hσ s ↦ hσ.isOpen_preimage (IsUpperSet.Ici s), IsStratification.of_isOpen_preimage_Ici⟩
+
+end Preorder
+
+variable [PartialOrder S] {dim : S → ℤ}
 
 namespace IsCellLikeOn
 
