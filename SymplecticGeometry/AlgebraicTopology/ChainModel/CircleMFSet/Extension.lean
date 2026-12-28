@@ -76,18 +76,19 @@ theorem changeSpace_boundary : (boundary hE X).changeSpace φ hφ hF = boundary 
 
 /-- The inclusion of the boundary of a circle cell `X` into its faces, followed by the change of
 space along `φ`, is the change of space of the boundary followed by the inclusion of the boundary
-of `X.postcomp φ` into its faces, read through `changeSpace_faces` and `changeSpace_boundary`. -/
+of `X.postcomp φ` into its faces. Both sides are morphisms from `boundary hE X` to `faces hF
+(X.postcomp φ)`, which are the changes of space of `boundary hE X` and `faces hE X` by
+definition (`changeSpace_boundary`, `changeSpace_faces`). -/
+@[reassoc]
 theorem boundaryι_comp_toChangeSpace :
     boundaryι hE X ≫ (faces hE X).toChangeSpace φ hφ hF =
-      (boundary hE X).toChangeSpace φ hφ hF ≫ eqToHom (changeSpace_boundary hE X φ hφ hF) ≫
-        boundaryι hF (X.postcomp φ) ≫ eqToHom (changeSpace_faces hE X φ hφ hF).symm := by
+      (boundary hE X).toChangeSpace φ hφ hF ≫ boundaryι hF (X.postcomp φ) := by
   refine hom_ext ?_ ?_
-  · simp only [comp_spaceMap, toChangeSpace_spaceMap, boundaryι_spaceMap, eqToHom_refl,
-      id_spaceMap]
+  · simp only [comp_spaceMap, toChangeSpace_spaceMap, boundaryι_spaceMap]
     ext x
     rfl
-  · simp only [comp_base, toChangeSpace_base, boundaryι_base, eqToHom_refl,
-      Category.id_comp, Category.comp_id]
+  · simp only [comp_base, toChangeSpace_base, boundaryι_base, Category.id_comp,
+      Category.comp_id]
     -- The base of `X.postcomp φ` is `X.base` by definition (`CircleCell.postcomp_base`); `rw`
     -- cannot use that lemma here, since the type of `MFSet.boundaryι` depends on the cell.
     rfl
@@ -99,17 +100,13 @@ variable {Y : CircleMFSet.{v}}
 spaces, extends over the faces of `X`: there is `f : faces hE X ⟶ Y` with
 `boundaryι hE X ≫ f = b`. The map of spaces of `f` is then that of `b`, since that of
 `boundaryι hE X` is the identity. -/
-theorem IsSaturated.exists_extension_of_spaceMap (hY : Y.IsSaturated) {X : CircleCell E}
-    (hX : X.base.IsCollared) (b : boundary hE X ⟶ Y) :
+theorem IsSaturated.exists_extension_of_spaceMap {hE : HasPrincipalOrbitBundle Circle E}
+    (hY : Y.IsSaturated) {X : CircleCell E} (hX : X.base.IsCollared) (b : boundary hE X ⟶ Y) :
     ∃ f : faces hE X ⟶ Y, boundaryι hE X ≫ f = b := by
   obtain ⟨g, hg⟩ := hY.exists_extension (X := X.postcomp (Hom.spaceMap b)) hX
-    (eqToHom (changeSpace_boundary hE X _ _ _).symm ≫ fromChangeSpace b) (by
-      rw [comp_spaceMap, fromChangeSpace_spaceMap, eqToHom_refl, id_spaceMap]
-      exact ContinuousMap.id_comp _)
-  refine ⟨(faces hE X).toChangeSpace _ (Hom.spaceMap_smul b) Y.hasPrincipalOrbitBundle ≫
-    eqToHom (changeSpace_faces hE X _ _ _) ≫ g, ?_⟩
-  rw [← Category.assoc, boundaryι_comp_toChangeSpace]
-  simp only [Category.assoc, eqToHom_refl, Category.id_comp, hg, toChangeSpace_comp_fromChangeSpace]
+    (fromChangeSpace b) (fromChangeSpace_spaceMap b)
+  refine ⟨(faces hE X).toChangeSpace _ (Hom.spaceMap_smul b) Y.hasPrincipalOrbitBundle ≫ g, ?_⟩
+  rw [boundaryι_comp_toChangeSpace_assoc, hg, toChangeSpace_comp_fromChangeSpace]
 
 end CircleMFSet
 

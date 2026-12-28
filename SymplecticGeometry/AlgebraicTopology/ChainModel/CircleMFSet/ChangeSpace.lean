@@ -160,7 +160,7 @@ theorem fromChangeSpace_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
 
 /-- Every morphism `f : Y ⟶ Y'` of circle MF-sets factors through the change of space of `Y`
 along its map of spaces, by a morphism whose map of spaces is the identity. -/
-@[simp]
+@[reassoc (attr := simp)]
 theorem toChangeSpace_comp_fromChangeSpace :
     Y.toChangeSpace (Hom.spaceMap f) (Hom.spaceMap_smul f) Y'.hasPrincipalOrbitBundle ≫
       fromChangeSpace f = f :=
