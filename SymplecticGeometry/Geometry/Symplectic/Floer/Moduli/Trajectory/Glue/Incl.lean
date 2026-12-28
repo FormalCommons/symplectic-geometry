@@ -204,7 +204,7 @@ theorem isOpenEmbedding_domRestrict_glueIncl_mk {r : D.Flag → ℝ}
         fun z ↦ glueIncl h ha ⟨u, z⟩) :=
   (glueSmoothingIso h ha).toIso.gluedCurveHomeomorph.isOpenEmbedding.comp
     (hr.isOpenEmbedding_domRestrict_smoothingIncl_mk
-      (fun p ↦ by rw [TreeCurve.specialVector_def]; exact OnePoint.toHomogeneous_ne_zero _) u)
+      D.specialVector_ne_zero u)
 
 variable {h} in
 /-- **The map off the necks is open.** If the radii `r` fit the necks, the map into the glued
@@ -258,42 +258,29 @@ theorem glueIncl_cylinders_cylinderExp (i : Fin (D.length + 1)) (s t' : ℝ) :
 
 /-- **The surviving special points go to the special points of the glued domain.** The special
 point of `D` that a branch or a label of the glued domain names
-(`TreeCurve.smoothingSpecialPointIndex`) goes to the special point of that branch or label. -/
-theorem glueIncl_specialPoint
-    (p : (D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).Flag ×
-      Bool ⊕ Fin 2) :
-    glueIncl h ha (D.marking.specialPoint (D.toTreeCurve.smoothingSpecialPointIndex
-        (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero p)) =
+(`TrajectoryDomain.glueSpecialPointIndex`) goes to the special point of that branch or label. -/
+theorem glueIncl_specialPoint (p : (D.glue a t h ha).Flag × Bool ⊕ Fin 2) :
+    glueIncl h ha (D.marking.specialPoint (glueSpecialPointIndex h ha p)) =
       Quotient.mk _ ((D.glue a t h ha).marking.specialPoint p) := by
-  rw [specialPoint_glue, gluePoint_def,
-    D.smoothingPoint_specialVector D.det_centeredCoord_ne_zero, smul_smul, ← glueIncl_mk]
+  rw [specialPoint_glue, D.smoothingPoint_specialVector D.det_centeredCoord_ne_zero, smul_smul,
+    ← glueIncl_mk]
 
 /-- **The marks go to the marks.** The mark `x⁻` or `x⁺` of `D` goes to the same mark of the
 glued domain. -/
 theorem glueIncl_marking_point (l : Fin 2) :
     glueIncl h ha (D.marking.point l) = Quotient.mk _ ((D.glue a t h ha).marking.point l) := by
   have := glueIncl_specialPoint h ha (.inr l)
-  rw [TreeCurve.smoothingSpecialPointIndex_inr, Marking.specialPoint_inr] at this
-  -- The branches of the glued domain are those of the smoothed tree only up to unfolding, so
-  -- `rw` cannot use `Marking.specialPoint_inr` here.
-  exact this.trans (congrArg (Quotient.mk _) (Marking.specialPoint_inr _ l))
+  rwa [glueSpecialPointIndex_inr, Marking.specialPoint_inr, Marking.specialPoint_inr] at this
 
 /-- **The nodes that stay go to their nodes.** For a node `f` of `D` with vanishing gluing
 parameter, each of its flag points goes to the node of the glued domain that `f` gives
-(`TreeCurve.smoothingNodeEquiv`). -/
+(`TrajectoryDomain.glueNodeEquiv`). -/
 theorem glueIncl_flagPoint_of_eq_zero {f : D.Flag} (hf : D.glueParam a t f = 0) (s : Bool) :
     glueIncl h ha (flagPoint D.data (f, s)) =
-      nodeOfFlag (D.glue a t h ha).data
-        ((D.toTreeCurve.smoothingNodeEquiv (D.glueParam a t) h
-          D.eq_of_det_specialVector_eq_zero).symm ⟨f, hf⟩) := by
-  have := glueIncl_specialPoint h ha
-    (.inl ((D.toTreeCurve.smoothingNodeEquiv _ h _).symm ⟨f, hf⟩, s))
-  rw [TreeCurve.smoothingSpecialPointIndex_inl, Equiv.apply_symm_apply,
-    Marking.specialPoint_inl] at this
-  -- The branches of the glued domain are those of the smoothed tree only up to unfolding, so
-  -- `rw` cannot use `Marking.specialPoint_inl` here.
-  exact this.trans ((congrArg (Quotient.mk _) (Marking.specialPoint_inl _ _)).trans
-    (mk_flagPoint (D.glue a t h ha).data _))
+      nodeOfFlag (D.glue a t h ha).data ((glueNodeEquiv h ha).symm ⟨f, hf⟩) := by
+  have := glueIncl_specialPoint h ha (.inl ((glueNodeEquiv h ha).symm ⟨f, hf⟩, s))
+  rwa [glueSpecialPointIndex_inl, Equiv.apply_symm_apply, Marking.specialPoint_inl,
+    Marking.specialPoint_inl, mk_flagPoint] at this
 
 /-! ### The points of attachment -/
 
@@ -311,19 +298,15 @@ theorem glueIncl_attachmentPoint {v : D.V} (hv : v ∉ range D.cylinders)
           (glueComponentEquiv h ha (D.data.contractClass _ v))⟩ := by
   set hne := (D.ne_attachedCylinder hv).symm
   set e := D.dartToward hne
-  set g := (D.toTreeCurve.smoothingNodeEquiv (D.glueParam a t) h
-    D.eq_of_det_specialVector_eq_zero).symm ⟨e.1, hτ⟩
-  have hg : (D.toTreeCurve.smoothingNodeEquiv (D.glueParam a t) h
-      D.eq_of_det_specialVector_eq_zero g : D.Flag) = e.1 := by
+  set g := (glueNodeEquiv h ha).symm ⟨e.1, hτ⟩
+  have hg : (glueNodeEquiv h ha g : D.Flag) = e.1 := by
     rw [Equiv.apply_symm_apply]
   -- In the glued domain, the branch `(g, e.2)` leaves the class of the cylinder of `v` toward the
-  -- class of `v`; the dual tree of the glued domain is that of the smoothed tree, which
-  -- `refine` sees through the exposed body of `TrajectoryDomain.glue`.
+  -- class of `v`.
   have hs : (serreGraph (D.glue a t h ha).data).src (g, e.2) =
       (D.glue a t h ha).attachedCylinder
         (glueComponentEquiv h ha (D.data.contractClass _ v)) := by
-    refine (TreeCurve.src_serreGraph_moveSpecialPoints (eq_of_gluePoint_eq h) (g, e.2)).trans ?_
-    rw [TreeCurve.src_serreGraph_smoothing, attachedCylinder_glue, glueComponentEquiv_def, hg]
+    rw [src_serreGraph_glue, attachedCylinder_glue, hg]
     exact congrArg _ (congrArg _ (TreeCurve.src_dartToward hne))
   have hc : (serreGraph (D.glue a t h ha).data).Crosses
       ((D.glue a t h ha).attachedCylinder
@@ -331,9 +314,11 @@ theorem glueIncl_attachmentPoint {v : D.V} (hv : v ∉ range D.cylinders)
       (glueComponentEquiv h ha (D.data.contractClass _ v)) (g, e.2) := by
     rw [attachedCylinder_glue]
     simp only [glueComponentEquiv_def]
+    -- The dual tree of the glued domain is that of the smoothed tree, which `refine` sees
+    -- through the exposed body of `TrajectoryDomain.glue`.
     refine (TreeCurve.crosses_serreGraph_moveSpecialPoints_iff (eq_of_gluePoint_eq h)).2 ?_
     refine TreeCurve.crosses_serreGraph_smoothing_iff.2 ?_
-    rw [hg]
+    rw [← glueNodeEquiv_def h ha, hg]
     exact TreeCurve.crosses_dartToward hne
   rw [(D.glue a t h ha).attachmentPoint_eq_flagPoint hs hc,
     ← flagPoint_eq_mk_of_serreGraph_src_eq (d := (D.glue a t h ha).data) (p := (g, e.2)) hs,
@@ -357,11 +342,11 @@ private theorem glueIncl_ne_glueIncl_specialPoint {r : D.Flag → ℝ}
   have hv (q : D.Flag × Bool ⊕ Fin 2) : (⟨(D.marking.specialPoint q).1,
       OnePoint.ofHomogeneous (D.specialVector q)⟩ : Σ _ : D.V, OnePoint ℂ) =
         D.marking.specialPoint q := by
-    rw [TreeCurve.specialVector_def, OnePoint.ofHomogeneous_toHomogeneous]
+    rw [TreeCurve.ofHomogeneous_specialVector]
   intro heq
   rw [glueIncl_def, glueIncl_def, ← hv] at heq
   rcases (hr.smoothingIncl_eq_smoothingIncl_specialPoint_iff
-      (fun q ↦ by rw [TreeCurve.specialVector_def]; exact OnePoint.toHomogeneous_ne_zero _) hp
+      D.specialVector_ne_zero hp
       hσ).1 ((glueSmoothingIso h ha).toIso.gluedCurveHomeomorph.injective heq) with
     hpσ | ⟨f, s, -, hpf, hσf⟩
   · rw [hpσ, hv] at hpD

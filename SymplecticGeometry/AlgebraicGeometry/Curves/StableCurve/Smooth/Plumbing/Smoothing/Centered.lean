@@ -82,6 +82,17 @@ theorem specialVector_def (p : C.Flag × Bool ⊕ L) :
     C.specialVector p = OnePoint.toHomogeneous (C.marking.specialPoint p).2 :=
   (rfl)
 
+/-- The homogeneous coordinates of a special point are nonzero. -/
+theorem specialVector_ne_zero (p : C.Flag × Bool ⊕ L) : C.specialVector p ≠ 0 := by
+  rw [specialVector_def]
+  exact OnePoint.toHomogeneous_ne_zero _
+
+/-- The homogeneous coordinates of a special point give back its position. -/
+@[simp]
+theorem ofHomogeneous_specialVector (p : C.Flag × Bool ⊕ L) :
+    OnePoint.ofHomogeneous (C.specialVector p) = (C.marking.specialPoint p).2 := by
+  rw [specialVector_def, OnePoint.ofHomogeneous_toHomogeneous]
+
 /-- The centred coordinates are invertible. -/
 theorem det_centeredCoord_ne_zero (e : (serreGraph C.data).E) :
     (C.centeredCoord e).det ≠ 0 := by
@@ -99,10 +110,8 @@ whose vectors `TreeCurve.specialVector` are linearly dependent are equal. -/
 theorem eq_of_det_specialVector_eq_zero (p q : C.Flag × Bool ⊕ L)
     (hpq : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1)
     (h : (Matrix.of ![C.specialVector p, C.specialVector q]).det = 0) : p = q := by
-  rw [specialVector_def, specialVector_def,
-    ← OnePoint.ofHomogeneous_eq_ofHomogeneous_iff (OnePoint.toHomogeneous_ne_zero _)
-      (OnePoint.toHomogeneous_ne_zero _),
-    OnePoint.ofHomogeneous_toHomogeneous, OnePoint.ofHomogeneous_toHomogeneous] at h
+  rw [← OnePoint.ofHomogeneous_eq_ofHomogeneous_iff (C.specialVector_ne_zero p)
+      (C.specialVector_ne_zero q), ofHomogeneous_specialVector, ofHomogeneous_specialVector] at h
   exact C.marking.eq_of_specialPoint_snd_eq hpq h
 
 /-- **Radii for small gluing parameters in centred coordinates.** Some radii fit the coordinates
@@ -121,9 +130,8 @@ theorem smoothingPoint_specialVector {Z : (serreGraph C.data).E → Matrix (Fin 
     (hZ : ∀ e, (Z e).det ≠ 0) (τ : C.Flag → ℂ) (p : C.Flag × Bool ⊕ L) :
     C.smoothingPoint Z C.specialVector τ p =
       C.smoothingMoebius Z τ (C.marking.specialPoint p).1 • (C.marking.specialPoint p).2 := by
-  rw [← C.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ hZ
-    (by rw [specialVector_def]; exact OnePoint.toHomogeneous_ne_zero _), specialVector_def,
-    OnePoint.ofHomogeneous_toHomogeneous]
+  rw [← C.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ hZ (C.specialVector_ne_zero p),
+    ofHomogeneous_specialVector]
 
 end TreeCurve
 

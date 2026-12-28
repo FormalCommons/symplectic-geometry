@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Incl
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.IsoOfComponentEquiv
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Iso
 
 /-!
 # The smoothed tree of spheres at zero gluing parameters

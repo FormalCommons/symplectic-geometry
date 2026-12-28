@@ -49,6 +49,10 @@ and `∞`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glue`: the glued trajectory domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueComponentEquiv`: the components of the glued
   domain are the classes of components of `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.glueNodeEquiv`: the nodes of the glued domain are the
+  nodes of `D` with vanishing gluing parameter.
+* `SymplecticGeometry.Floer.TrajectoryDomain.glueSpecialPointIndex`: the special point of `D` that
+  a branch or a label of the glued domain names.
 
 ## Main results
 
@@ -233,20 +237,81 @@ theorem glueComponentEquiv_def (c : D.data.ContractClass {f | D.glueParam a t f 
         D.eq_of_det_specialVector_eq_zero).symm c :=
   (rfl)
 
+/-- **The nodes of the glued domain are the nodes of `D` with vanishing gluing parameter**: the
+map `TreeCurve.smoothingNodeEquiv`, since the glued domain has the nodes of the smoothed tree. -/
+def glueNodeEquiv : (D.glue a t h ha).Flag ≃ {f // D.glueParam a t f = 0} :=
+  D.toTreeCurve.smoothingNodeEquiv (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero
+
+theorem glueNodeEquiv_def (f : (D.glue a t h ha).Flag) :
+    glueNodeEquiv h ha f =
+      D.toTreeCurve.smoothingNodeEquiv (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero f :=
+  (rfl)
+
+/-- The first end of a node of the glued domain is the class of the first end in `D` of the
+node that it names. -/
+@[simp]
+theorem glueComponentEquiv_symm_fst (f : (D.glue a t h ha).Flag) :
+    (glueComponentEquiv h ha).symm ((D.glue a t h ha).data.fst f) =
+      D.data.contractClass _ (D.data.fst (glueNodeEquiv h ha f)) :=
+  D.toTreeCurve.smoothingComponentEquiv_fst _ h _ f
+
+/-- The second end of a node of the glued domain is the class of the second end in `D` of the
+node that it names. -/
+@[simp]
+theorem glueComponentEquiv_symm_snd (f : (D.glue a t h ha).Flag) :
+    (glueComponentEquiv h ha).symm ((D.glue a t h ha).data.snd f) =
+      D.data.contractClass _ (D.data.snd (glueNodeEquiv h ha f)) :=
+  D.toTreeCurve.smoothingComponentEquiv_snd _ h _ f
+
+/-- The special point of `D` that a branch or a label of the glued domain names: the same branch
+of the node of `D` that its node names (`TrajectoryDomain.glueNodeEquiv`), or the same label. -/
+def glueSpecialPointIndex : (D.glue a t h ha).Flag × Bool ⊕ Fin 2 → D.Flag × Bool ⊕ Fin 2 :=
+  D.toTreeCurve.smoothingSpecialPointIndex (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero
+
+theorem glueSpecialPointIndex_def (p : (D.glue a t h ha).Flag × Bool ⊕ Fin 2) :
+    glueSpecialPointIndex h ha p =
+      D.toTreeCurve.smoothingSpecialPointIndex (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero p :=
+  (rfl)
+
+@[simp]
+theorem glueSpecialPointIndex_inl (e : (D.glue a t h ha).Flag × Bool) :
+    glueSpecialPointIndex h ha (.inl e) = .inl ((glueNodeEquiv h ha e.1 : D.Flag), e.2) :=
+  D.toTreeCurve.smoothingSpecialPointIndex_inl _ h _ e
+
+@[simp]
+theorem glueSpecialPointIndex_inr (l : Fin 2) : glueSpecialPointIndex h ha (.inr l) = .inr l :=
+  D.toTreeCurve.smoothingSpecialPointIndex_inr _ h _ l
+
+/-- The source of a branch of the glued domain is the class of the source of the same branch of
+the node of `D` that it names. -/
+theorem src_serreGraph_glue (e : (D.glue a t h ha).Flag × Bool) :
+    (serreGraph (D.glue a t h ha).data).src e =
+      glueComponentEquiv h ha (D.data.contractClass _
+        ((serreGraph D.data).src ((glueNodeEquiv h ha e.1 : D.Flag), e.2))) :=
+  -- The dual tree of the glued domain is that of the smoothed tree, through the exposed body of
+  -- `TrajectoryDomain.glue`.
+  (TreeCurve.src_serreGraph_moveSpecialPoints (eq_of_gluePoint_eq h) e).trans
+    (TreeCurve.src_serreGraph_smoothing _ h _ e)
+
 /-- **The special points of the glued domain.** The special point of a branch or a label of the
-glued domain lies on the class of the corresponding special point `q` of `D`, at the image of
-the position of `q` on its class under the change of coordinate of the class. -/
-theorem specialPoint_glue
-    (p : (D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).Flag ×
-      Bool ⊕ Fin 2) :
+glued domain lies on the class of the special point `q` of `D` that it names
+(`TrajectoryDomain.glueSpecialPointIndex`), at the image of the position of `q` on its class
+under the change of coordinate of the class. -/
+theorem specialPoint_glue (p : (D.glue a t h ha).Flag × Bool ⊕ Fin 2) :
     (D.glue a t h ha).marking.specialPoint p =
-      ⟨glueComponentEquiv h ha (D.data.contractClass _ (D.marking.specialPoint
-          (D.toTreeCurve.smoothingSpecialPointIndex (D.glueParam a t) h
-            D.eq_of_det_specialVector_eq_zero p)).1),
-        gluePoint h p⟩ :=
-  (TreeCurve.specialPoint_moveSpecialPoints (eq_of_gluePoint_eq h) p).trans
-    -- `rfl` reduces the first projection of the pair that `specialPoint_smoothing` gives.
-    (by rw [TreeCurve.specialPoint_smoothing, glueComponentEquiv_def]; rfl)
+      ⟨glueComponentEquiv h ha (D.data.contractClass _
+          (D.marking.specialPoint (glueSpecialPointIndex h ha p)).1),
+        D.glueCoord a t (D.data.contractClass _
+            (D.marking.specialPoint (glueSpecialPointIndex h ha p)).1) •
+          D.smoothingPoint D.centeredCoord D.specialVector (D.glueParam a t)
+            (glueSpecialPointIndex h ha p)⟩ := by
+  rw [glueSpecialPointIndex_def]
+  -- `p` is a branch or a label of the smoothed tree only through the exposed body of
+  -- `TrajectoryDomain.glue`, which the `trans` steps below see through.
+  exact (TreeCurve.specialPoint_moveSpecialPoints (eq_of_gluePoint_eq h) p).trans
+    (Sigma.ext ((congrArg Sigma.fst (D.toTreeCurve.specialPoint_smoothing _ h _ p)).trans
+      (glueComponentEquiv_def h ha _).symm) (heq_of_eq (gluePoint_def h p)))
 
 /-- The component of a mark of the glued domain is the class of the component of the mark
 in `D`. -/

@@ -143,14 +143,14 @@ construction $B(X)$ of the circle pair $(X, \emptyset)$, induced by `universalPr
 def universalSnd :
     TopCat.of (orbitRel.Quotient Circle ((X × E) × ULift.{u} circleUniversalSpace)) ⟶
       baseSpace (ofSpace (TopCat.of X)) :=
-  TopCat.ofHom ⟨_, (universalProj X E).continuous_orbitRelQuotientMap
-    (universalSwapHomeomorph X E).continuous.fst⟩
+  TopCat.ofHom ((universalProj X E).orbitRelQuotientContinuousMap
+    (universalSwapHomeomorph X E).continuous.fst)
 
 /-- `universalSnd` sends the orbit of `((x, e), u)` to the orbit of `(x, u)`. -/
 @[simp]
 lemma universalSnd_mk (p : (X × E) × ULift.{u} circleUniversalSpace) :
     universalSnd X E (Quotient.mk _ p) = quotientMap _ (universalProj X E p) :=
-  (MulActionHom.orbitRelQuotientMap_mk _ p).trans (quotientMap_apply _ _).symm
+  (MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p).trans (quotientMap_apply _ _).symm
 
 /-- `universalSnd` is the homeomorphism `universalSwapIso` followed by the projection
 $(E(X) \times E)/S^1 \to E(X)/S^1$. -/
@@ -161,8 +161,8 @@ lemma universalSwapIso_hom_comp_orbitProdFstHom :
   induction q using Quotient.inductionOn with
   | h p =>
     rw [CategoryTheory.comp_apply, universalSwapIso_hom_mk]
-    exact (MulActionHom.orbitRelQuotientMap_mk _ _).trans
-      (MulActionHom.orbitRelQuotientMap_mk (universalProj X E) p).symm
+    exact (MulActionHom.orbitRelQuotientContinuousMap_mk _ _ _).trans
+      (MulActionHom.orbitRelQuotientContinuousMap_mk (universalProj X E) _ p).symm
 
 variable [ContinuousSMul Circle E]
 
@@ -250,9 +250,15 @@ lemma universalFst_naturality :
   ext q
   induction q using Quotient.inductionOn with
   | h p =>
-    simp only [CategoryTheory.comp_apply, TopCat.hom_ofHom, orbitProdMap_mk, ContinuousMap.coe_mk,
-      MulActionHom.orbitRelQuotientMap_mk, MulActionHom.fst_apply, ContinuousMap.prodMap_apply,
-      Prod.map_apply', ContinuousMap.coe_id, id_eq]
+    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply]
+    exact (congrArg (orbitProdMap E f hf)
+      (MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p)).trans
+      ((orbitProdMap_mk f hf _).trans
+        ((MulActionHom.orbitRelQuotientContinuousMap_mk
+          (MulActionHom.fst Circle (X' × E) (ULift.{u} circleUniversalSpace)) continuous_fst
+          ((f p.1.1, p.1.2), p.2)).symm.trans
+          (congrArg (universalFst X' E) (orbitProdMap_mk (F := ULift.{u} circleUniversalSpace)
+            (f.prodMap (ContinuousMap.id E)) _ p).symm)))
 
 omit [ContinuousSMul Circle E] [ContractibleSpace E] in
 /-- `universalSnd` commutes with the maps induced by a continuous equivariant map `f : X → X'`:

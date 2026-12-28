@@ -5,10 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Algebra.GroupAction.Quotient
 public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 public import TauCeti.AlgebraicTopology.Singular.Homotopy.WeakHomotopyEquivalence
-public import TauCeti.Topology.Algebra.GroupAction.Quotient
 public import TauCeti.Topology.Homotopy.SerreFibration.Basic
 import SymplecticGeometry.Topology.FiberBundle.SerreFibration
 
@@ -99,20 +99,30 @@ variable {G Z Z' F : Type*} [Group G] [MulAction G Z] [MulAction G Z'] [MulActio
 
 variable (F) in
 /-- The continuous map of orbit spaces `(Z × F) ⧸ G → (Z' × F) ⧸ G` induced by a continuous
-equivariant map `f : Z → Z'`: the map `MulActionHom.orbitRelQuotientMap` of the equivariant map
-`f × id`. -/
+equivariant map `f : Z → Z'`: the continuous map `MulActionHom.orbitRelQuotientContinuousMap` of
+the equivariant map `f × id`. -/
 def orbitProdMap (f : C(Z, Z')) (hf : ∀ (g : G) (z : Z), f (g • z) = g • f z) :
     C(orbitRel.Quotient G (Z × F), orbitRel.Quotient G (Z' × F)) :=
-  ⟨(MulActionHom.prodMap ⟨f, hf⟩ (MulActionHom.id G)).orbitRelQuotientMap,
-    MulActionHom.continuous_orbitRelQuotientMap _ (f.continuous.prodMap continuous_id)⟩
+  (MulActionHom.prodMap ⟨f, hf⟩ (MulActionHom.id G)).orbitRelQuotientContinuousMap
+    (f.continuous.prodMap continuous_id)
+
+variable (F) in
+/-- The map of orbit spaces induced by `f` is the continuous map of orbit spaces induced by the
+equivariant map `f × id`. -/
+theorem orbitProdMap_def (f : C(Z, Z')) (hf : ∀ (g : G) (z : Z), f (g • z) = g • f z) :
+    orbitProdMap F f hf =
+      (MulActionHom.prodMap ⟨f, hf⟩ (MulActionHom.id G)).orbitRelQuotientContinuousMap
+        (f.continuous.prodMap continuous_id) :=
+  (rfl)
 
 /-- The map of orbit spaces induced by `f × id` sends the orbit of `(z, v)` to the orbit of
 `(f z, v)`. -/
 @[simp]
 theorem orbitProdMap_mk (f : C(Z, Z')) (hf : ∀ (g : G) (z : Z), f (g • z) = g • f z)
     (p : Z × F) :
-    orbitProdMap F f hf (Quotient.mk _ p) = Quotient.mk _ (f p.1, p.2) :=
-  MulActionHom.orbitRelQuotientMap_mk _ p
+    orbitProdMap F f hf (Quotient.mk _ p) = Quotient.mk _ (f p.1, p.2) := by
+  rw [orbitProdMap_def]
+  exact MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p
 
 end Map
 
@@ -274,22 +284,33 @@ variable (G Z F) in
 /-- The projection `(Z × F) ⧸ G → Z ⧸ G` of orbit spaces, as a morphism of topological spaces. -/
 abbrev orbitProdFstHom :
     TopCat.of (Quotient (orbitRel G (Z × F))) ⟶ TopCat.of (Quotient (orbitRel G Z)) :=
-  TopCat.ofHom ⟨_, (MulActionHom.fst G Z F).continuous_orbitRelQuotientMap continuous_fst⟩
+  TopCat.ofHom ((MulActionHom.fst G Z F).orbitRelQuotientContinuousMap continuous_fst)
+
+omit [TopologicalSpace G] [ContinuousInv G] [ContinuousSMul G F] in
+variable (G Z F) in
+/-- The projection of orbit spaces as a morphism of topological spaces is
+`MulActionHom.orbitRelQuotientMap` of `MulActionHom.fst` with its continuity. -/
+private lemma orbitProdFstHom_eq_ofHom :
+    orbitProdFstHom G Z F =
+      TopCat.ofHom ⟨_, (MulActionHom.fst G Z F).continuous_orbitRelQuotientMap continuous_fst⟩ :=
+  congrArg TopCat.ofHom (MulActionHom.orbitRelQuotientContinuousMap_def _ _)
 
 /-- If the orbit projection of `Z` is a principal `G`-bundle, the projection
 `(Z × F) ⧸ G → Z ⧸ G` of orbit spaces is a Serre fibration. -/
 theorem HasPrincipalOrbitBundle.mem_serreFibrations_orbitProdFstHom
     (h : HasPrincipalOrbitBundle G Z) :
-    TopCat.serreFibrations (orbitProdFstHom G Z F) :=
-  (h.nonempty_atlas_orbitRelQuotientMap_fst F).some.mem_serreFibrations
+    TopCat.serreFibrations (orbitProdFstHom G Z F) := by
+  rw [orbitProdFstHom_eq_ofHom]
+  exact (h.nonempty_atlas_orbitRelQuotientMap_fst F).some.mem_serreFibrations
 
 /-- If the orbit projection of `Z` is a principal `G`-bundle and `F` is contractible, the
 projection `(Z × F) ⧸ G → Z ⧸ G` of orbit spaces is a weak homotopy equivalence: it is a Serre
 fibration, and every fibre is homeomorphic to `F`. -/
 theorem HasPrincipalOrbitBundle.isWeakHomotopyEquivalence_orbitProdFstHom
     [ContractibleSpace F] (h : HasPrincipalOrbitBundle G Z) :
-    (orbitProdFstHom G Z F).hom.IsWeakHomotopyEquivalence :=
-  (h.nonempty_atlas_orbitRelQuotientMap_fst F).some.isWeakHomotopyEquivalence
+    (orbitProdFstHom G Z F).hom.IsWeakHomotopyEquivalence := by
+  rw [orbitProdFstHom_eq_ofHom]
+  exact (h.nonempty_atlas_orbitRelQuotientMap_fst F).some.isWeakHomotopyEquivalence
 
 /-- If the orbit projection of `Z` is a principal `G`-bundle and `F` is contractible, the
 projection `(Z × F) ⧸ G → Z ⧸ G` of orbit spaces induces isomorphisms on singular homology with
