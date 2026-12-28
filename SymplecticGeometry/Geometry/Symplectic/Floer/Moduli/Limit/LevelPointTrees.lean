@@ -1,0 +1,254 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreePseudoholomorphic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Levels
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
+
+/-!
+# The points and the trees of the levels of a bubbling limit
+
+`Trajectory.exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`
+(`Limit/SphereComponentTrees.lean`) describes, point by point, what the limit of a sequence of
+Floer trajectories holds on each of its levels `j`: at a bubbling point `z ∈ Z j` of the limit
+cylinder, a tree `T` of spheres of the shifted cylinders and a merged tree `R` of spheres `U`; at
+a point off `Z j`, either such a merged tree, or the vanishing of the energies and of the sphere
+sums of the root components that fall there and of their descendants.
+
+This file turns those clauses, for fixed data, into the data that a bubbling limit is built from:
+the trees `T j z` at the points of `Z j`; for each level `j`, a finite set `P j` of points of the
+strip `ℝ × [0, 1)` off `Z j`; and the trees `R j z` with their spheres `U j z` at the points of
+`Z j ∪ P j`. A root component `a` is read at the point `(s₀ a, t)` of the strip, `t` the
+representative of `t₀ a` in `[0, 1)`. Its conclusion is in the form of the hypotheses of
+
+* `Trajectory.tendsto_energy_of_chain_of_bubbleLevelTree` (`Limit/TrajectoryEnergyLimit.lean`):
+  `hRZ`, `hP` and `hroot`;
+* `Trajectory.exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass`
+  (`Limit/BubblingLimit/Class.lean`): the three `HasSphereSum` hypotheses;
+* `BubblingLimit.ofLevels` (`Limit/BubblingLimit/OfLevels.lean`): `hZP`, and `hU` at the points
+  of `P j`; at a point `z` of `Z j`, the root sphere of `R j z` takes at `∞` the value
+  `(T j z).sphere (T j z).root ∞`, the limit of `v j` at `z`.
+
+Every root component `a` that lies neither on a point of `Z (i a)` nor on one of `P (i a)` has,
+with its descendants, total energy `0` and sphere sums `0`.
+
+## Main results
+
+* `Trajectory.exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem`: the trees `T`, the
+  points `P` and the trees `R`, `U` of the levels.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  the proof of Theorem 5.3.1 (the bubble tree).
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10, for Floer trajectories and their limits.
+-/
+
+public section
+
+open Filter Function OnePoint Set Topology
+open SymplecticGeometry (complexCurveOrientation IsConvergentRoot)
+open TauCeti (SmoothTwoForm IsAncestor)
+
+namespace SymplecticGeometry.Floer
+
+/-- **The points of the levels at which trees are given.** Let `Z j` be finite sets of points of
+the levels `j : Fin N`, and let `p` be a forest on `Fin k` whose roots `a` lie on the levels `i a`
+at the points `(s₀ a, t₀ a)` of `ℝ × ℝ/ℤ`. Suppose that data `QZ j z` are given at every point
+`z ∈ Z j`, and that at every point `z` off `Z j` (read in `ℝ × [0, 1)`) either data `QP j z` are
+given or every root placed at `z` satisfies `V`.
+
+Then there are finite sets `P j` of points of `ℝ × [0, 1)` off `Z j` and a choice of data that
+satisfies `QZ j z` at the points of `Z j` and `QP j z` at the points of `P j`, such that every
+root placed neither at a point of `Z (i a)` nor at one of `P (i a)` satisfies `V`. -/
+theorem exists_finset_of_forall_notMem {N k : ℕ} {G : Type*} {H : G → Type*}
+    {Z : Fin N → Finset (ℝ × ℝ)} {p : Fin k → Option (Fin k)} {i : Fin k → Fin N}
+    {s₀ : Fin k → ℝ} {t₀ : Fin k → AddCircle (1 : ℝ)} {QZ : ∀ j, ∀ z ∈ Z j, ∀ g, H g → Prop}
+    {QP : Fin N → ℝ × ℝ → ∀ g, H g → Prop} {V : Fin k → Prop}
+    (hne : Fin N → Nonempty (Σ g, H g)) (hB : ∀ j z (hz : z ∈ Z j), ∃ g h, QZ j z hz g h)
+    (hN : ∀ j (z : ℝ × ℝ), (z.1, Int.fract z.2) ∉ Z j →
+      (∃ g h, QP j z g h) ∨ ∀ a, p a = none → i a = j → s₀ a = z.1 → t₀ a = z.2 → V a) :
+    ∃ (P : Fin N → Finset (ℝ × ℝ)) (g : Fin N → ℝ × ℝ → G) (h : ∀ j z, H (g j z)),
+      (∀ j z (hz : z ∈ Z j), QZ j z hz (g j z) (h j z)) ∧
+      (∀ j, ∀ z ∈ P j, z ∈ univ ×ˢ Ico 0 1 ∧ z ∉ Z j ∧ QP j z (g j z) (h j z)) ∧
+      ∀ a, p a = none → (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Z (i a) →
+        (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ P (i a) → V a := by
+  classical
+  -- The point of the strip `ℝ × [0, 1)` of a root.
+  set pt : Fin k → ℝ × ℝ := fun a ↦ (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ))
+  have hpt_mem (a : Fin k) : (pt a).2 ∈ Ico (0 : ℝ) 1 := by
+    simpa using (AddCircle.equivIco 1 0 (t₀ a)).property
+  -- At each point, data for `QZ` on `Z j`, and for `QP` off `Z j` wherever there are some.
+  have H' (j : Fin N) (z : ℝ × ℝ) : ∃ g h, (∀ hz : z ∈ Z j, QZ j z hz g h) ∧
+      (z ∉ Z j → (∃ g h, QP j z g h) → QP j z g h) := by
+    by_cases hz : z ∈ Z j
+    · obtain ⟨g, h, hq⟩ := hB j z hz
+      exact ⟨g, h, fun _ ↦ hq, fun h' ↦ (h' hz).elim⟩
+    by_cases hq : ∃ g h, QP j z g h
+    · obtain ⟨g, h, hq⟩ := hq
+      exact ⟨g, h, fun h' ↦ (hz h').elim, fun _ _ ↦ hq⟩
+    · obtain ⟨⟨g, h⟩⟩ := hne j
+      exact ⟨g, h, fun h' ↦ (hz h').elim, fun _ h' ↦ (hq h').elim⟩
+  choose g h hg using H'
+  refine ⟨fun j ↦ {a | p a = none ∧ i a = j ∧ pt a ∉ Z j ∧ ∃ g h, QP j (pt a) g h}.toFinset.image
+    pt, g, h, fun j z hz ↦ (hg j z).1 hz, fun j z hz ↦ ?_, fun a ha haZ haP ↦ ?_⟩
+  · obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hz
+    obtain ⟨-, rfl, haZ, hq⟩ := Set.mem_toFinset.1 ha
+    exact ⟨⟨mem_univ _, hpt_mem a⟩, haZ, (hg _ _).2 haZ hq⟩
+  · have hq : ¬∃ g h, QP (i a) (pt a) g h := fun hq ↦
+      haP (Finset.mem_image.2 ⟨a, Set.mem_toFinset.2 ⟨ha, rfl, haZ, hq⟩, rfl⟩)
+    have hfr : ((pt a).1, Int.fract (pt a).2) = pt a := by
+      rw [Int.fract_eq_self.2 (hpt_mem a)]
+    exact (hN (i a) (pt a) (by rwa [hfr])).resolve_left hq a ha rfl rfl
+      AddCircle.coe_equivIco.symm
+
+namespace Trajectory
+
+open TauCeti
+open scoped Manifold TauCeti.ComplexManifold
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
+  {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F]
+  {σ : JHSimplex ω n} {e : M → F}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
+
+open Classical in
+/-- **The points and the trees of the levels of a bubbling limit.** Take levels `j : Fin N`
+of a sequence of trajectories `x (ψ ν)`, with limit cylinders `v j` over flow lines `ℓ j`,
+bubbling points `Z j ⊆ ℝ × [0, 1)` with masses `m j`, gaps `η' j`, and a forest `p` of sphere
+components on the levels `i a` at the points `(s₀ a, t₀ a)`, with numbers `D d` and spheres
+`u d`. Suppose that the clauses of
+`exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree` at the points of
+the levels hold (with `D d` in place of `(L d).totalEnergy`): `hB` at the points of `Z j`, `hN`
+off them. Write `A j z` for the roots `a` with `i a = j`, `s₀ a = z.1` and `t₀ a` the class of
+`z.2`.
+
+Then there are trees `T j z` of spheres of the shifted cylinders at the points `z` of `Z j`,
+`η' j`-balanced, stable, attached, with `v j` tending at `z` to the value at `∞` of their root
+sphere; finite sets `P j ⊆ ℝ × [0, 1)` disjoint from `Z j`; and trees `R j z` with spheres
+`U j z` such that:
+
+* at `z ∈ Z j`, `R j z` is a stable tree of pseudoholomorphic spheres whose root sphere takes the
+  value of the root of `T j z` at `∞`, of energy `m j z + ∑ a ∈ A j z, ∑ d ≥ a, D d`, and whose
+  sphere sums are those over the spheres of `T j z` and the `u d`, `a ∈ A j z`, `d ≥ a`;
+* at `z ∈ P j`, `R j z` is a stable tree of pseudoholomorphic spheres whose root sphere takes the
+  value `v j z` at `∞`, of energy `∑ a ∈ A j z, ∑ d ≥ a, D d`, and whose sphere sums are those
+  over the `u d`, `a ∈ A j z`, `d ≥ a`;
+* a root `a` placed on no point of `Z (i a) ∪ P (i a)` has `∑ d ≥ a, D d = 0`, and the sphere
+  sums over the `u d`, `d ≥ a`, vanish.
+
+The conclusion repeats some of these facts, so that each of its clauses is a hypothesis of
+`tendsto_energy_of_chain_of_bubbleLevelTree`, of
+`exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass` or of `BubblingLimit.ofLevels` in
+the form that they take it. -/
+theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
+    {x : ℕ → Trajectory σ γx γy β} {ψ : ℕ → ℕ} {N : ℕ}
+    {c : ∀ ν, Fin N → Fin ((x ν).domain.length + 1)} {τ : ℕ → Fin N → ℝ}
+    {ℓ : Fin N → SimplexFlowLine n} {Z : Fin N → Finset (ℝ × ℝ)} {v : Fin N → ℝ × ℝ → M}
+    {m : Fin N → ℝ × ℝ → ℝ} {η' : Fin N → ℝ} {k : ℕ} {p : Fin k → Option (Fin k)}
+    {i : Fin k → Fin N} {s₀ : Fin k → ℝ} {t₀ : Fin k → AddCircle (1 : ℝ)} {D : Fin k → ℝ}
+    {κ : Fin k → Type} [∀ d, Fintype (κ d)] {u : ∀ d, κ d → OnePoint ℂ → M}
+    (hZ : ∀ j, (Z j : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1)
+    (hB : ∀ j, ∀ z ∈ Z j, ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
+        (fun ν w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j))
+          (τ (ψ ν) j + w.1, w.2))
+        (σ.J ((ℓ j).curve z.1)) e
+        (fun ν w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2))
+        (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m j z),
+      T.IsBalanced (η' j) ∧ T.IsStable ∧ T.IsAttached T.sphere ∧
+      Tendsto (v j) (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) ∧
+      ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
+      R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (T.sphere T.root ∞) ∧
+      ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
+          OnePoint.almostComplexStructure
+          (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
+        m j z + ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+          ∑ d with IsAncestor p a d, D d ∧
+      HasSphereSum.{0} U fun φ ↦ ∑ X, φ (T.sphere X) +
+          ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+            ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
+    (hN : ∀ j (z : ℝ × ℝ), (z.1, Int.fract z.2) ∉ Z j →
+      (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
+        R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (v j z) ∧
+        ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
+            OnePoint.almostComplexStructure
+            (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
+          ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+            ∑ d with IsAncestor p a d, D d ∧
+        HasSphereSum.{0} U fun φ ↦ ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+          ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∨
+      ∀ a, p a = none → i a = j → s₀ a = z.1 → t₀ a = z.2 →
+        ∑ d with IsAncestor p a d, D d = 0 ∧
+        HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
+          fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) :
+    ∃ (T : ∀ j, ∀ z : Z j, SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
+        (fun ν w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j))
+          (τ (ψ ν) j + w.1, w.2))
+        (σ.J ((ℓ j).curve z.val.1)) e
+        (fun ν w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2))
+        (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (m j z.val))
+      (P : Fin N → Finset (ℝ × ℝ)) (R : Fin N → ℝ × ℝ → BubbleLevelTree 0)
+      (U : ∀ j z, (R j z).ι → OnePoint ℂ → M),
+      -- The trees of spheres of the shifted cylinders at the bubbling points.
+      (∀ j z, (T j z).IsBalanced (η' j) ∧ (T j z).IsStable ∧ (T j z).IsAttached (T j z).sphere ∧
+        Tendsto (v j) (𝓝[≠] z.val) (𝓝 ((T j z).sphere (T j z).root ∞))) ∧
+      -- The points of the levels, and the trees there, as `BubblingLimit.ofLevels` takes them.
+      (∀ j, ((Z j ∪ P j : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) ∧
+      (∀ j (z : Z j), (R j z).IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.val.1)) (U j z)
+        ((T j z).sphere (T j z).root ∞)) ∧
+      (∀ j, ∀ z ∈ P j, (R j z).IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) (U j z)
+        (v j z)) ∧
+      -- The energies, as `tendsto_energy_of_chain_of_bubbleLevelTree` takes them.
+      (∀ j, ∀ z ∈ Z j, ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
+          OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (U j z X) =
+        m j z + ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+          ∑ d with IsAncestor p a d, D d) ∧
+      (∀ j, ∀ z ∈ P j, z ∈ univ ×ˢ Ico 0 1 ∧ z ∉ Z j ∧ ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
+          OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (U j z X) =
+        ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2, ∑ d with IsAncestor p a d, D d) ∧
+      (∀ a, p a = none → (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Z (i a) →
+        (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ P (i a) →
+        ∑ d with IsAncestor p a d, D d = 0) ∧
+      -- The sphere sums, as `exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass` takes
+      -- them.
+      (∀ j (z : Z j), HasSphereSum.{0} (U j z) fun φ ↦
+        ∑ q, φ ((T j z).sphere q) +
+        ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.val.1 ∧ t₀ a = z.val.2,
+          ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∧
+      (∀ j, ∀ z ∈ P j, z ∈ univ ×ˢ Ico 0 1 ∧ z ∉ Z j ∧
+        HasSphereSum.{0} (U j z) fun φ ↦
+          ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+            ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∧
+      (∀ a, p a = none → (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Z (i a) →
+        (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ P (i a) →
+        HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
+          fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) := by
+  choose T hT using hB
+  obtain ⟨P, R, U, hRZ, hP, hroot⟩ := exists_finset_of_forall_notMem
+    (H := fun R : BubbleLevelTree 0 ↦ R.ι → OnePoint ℂ → M)
+    (fun j ↦ ⟨⟨BubbleLevelTree.single 0, fun _ _ ↦ v j 0⟩⟩) (fun j z hz ↦ (hT j z hz).2.2.2.2) hN
+  refine ⟨fun j z ↦ T j z z.property, P, R, U, fun j z ↦ ⟨(hT j z z.property).1,
+      (hT j z z.property).2.1, (hT j z z.property).2.2.1, (hT j z z.property).2.2.2.1⟩,
+    fun j ↦ ?_, fun j z ↦ (hRZ j z z.property).1,
+    fun j z hz ↦ (hP j z hz).2.2.1, fun j z hz ↦ (hRZ j z hz).2.1,
+    fun j z hz ↦ ⟨(hP j z hz).1, (hP j z hz).2.1, (hP j z hz).2.2.2.1⟩,
+    fun a ha haZ haP ↦ (hroot a ha haZ haP).1, fun j z ↦ (hRZ j z z.property).2.2,
+    fun j z hz ↦ ⟨(hP j z hz).1, (hP j z hz).2.1, (hP j z hz).2.2.2.2⟩,
+    fun a ha haZ haP ↦ (hroot a ha haZ haP).2⟩
+  rw [Finset.coe_union, Set.union_subset_iff]
+  exact ⟨hZ j, fun z hz ↦ (hP j z hz).1⟩
+
+end Trajectory
+
+end SymplecticGeometry.Floer
+
+end

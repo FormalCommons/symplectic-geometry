@@ -8,9 +8,12 @@ module
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 public import SymplecticGeometry.Geometry.Manifold.TendstoLocallyC1On
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
+import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderCompactness
+import SymplecticGeometry.Topology.Algebra.Order.Floor
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Bubbling
 import TauCeti.Geometry.Symplectic.Floer.Compactness.EnergyDensity
+import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
 import TauCeti.MeasureTheory.Measure.BubblingSet
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
@@ -46,6 +49,8 @@ the same threshold `δ`, chosen before the sequence: along a further subsequence
   strip with their Hamiltonians, the structures and the Hamiltonian of the limit equation, stated
   along the sequence itself, and `SymplecticGeometry.Floer.IsStripLevelLimit.comp_tendsto`: they
   hold along every reindexing that tends to infinity.
+* `SymplecticGeometry.Floer.IsStripLevelLimit.congr_of_eqOn`: they only depend on the limit map
+  off the translates of `Z`, as long as the new map still has period one in `t`.
 
 ## Proof
 
@@ -71,6 +76,15 @@ domain points and the regularity of the data from
 * the accounting of the energy on the cylinder,
   `TauCeti.exists_strictMono_tendsto_setIntegral_ball_and_setIntegral_add_sum_le_of_periodic`, to
   the energy densities, which are nonnegative and of period one in `t`.
+
+For `IsStripLevelLimit.congr_of_eqOn`: on the open set `G` the two maps have the same germs, so
+their derivatives, their Floer equations and their energy densities agree there
+(`TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_of_eventuallyEq`,
+`TauCeti.SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn`), and the `C¹` convergence on `G` carries
+over (`SymplecticGeometry.TendstoLocallyC1On.congr_right`). The complement of `G` is countable
+(`SymplecticGeometry.countable_setOf_fract_snd_mem`), so it has measure zero, and the two energy
+densities agree almost everywhere: the integrability and the integrals over the strip and over
+punctured discs, which enter the masses, do not change.
 
 ## References
 
@@ -158,6 +172,43 @@ theorem IsStripLevelLimit.comp_tendsto {ω : SmoothTwoForm I M} {e : M → F} {�
     h.tendstoLocallyUniformlyOn.comp_tendsto hχ, h.integrableOn, h.le_mass,
     fun z hz ↦ (h.tendsto_setIntegral_ball z hz).mono fun _ h ↦ h.comp hχ,
     h.setIntegral_add_sum_le⟩
+
+/-- The limit of a level on the strip only depends on the limit map off the translates of the
+bubbling points: if `v'` agrees with `v` at every `y` with `(y.1, Int.fract y.2) ∉ Z` and has
+period one in `t`, then the sequence that converges to `v` with bubbling points `Z` and masses `m`
+also converges to `v'`, with the same bubbling points and masses. -/
+theorem IsStripLevelLimit.congr_of_eqOn {ω : SmoothTwoForm I M} {e : M → F} {δ E₀ : ℝ}
+    {u : ℕ → ℝ × ℝ → M} {K : ℕ → ℝ × ℝ → M → ℝ}
+    {J₀ : ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)} {K₀ : ℝ × ℝ → M → ℝ}
+    {Z : Finset (ℝ × ℝ)} {v v' : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
+    (h : IsStripLevelLimit ω e δ E₀ u K J₀ K₀ Z v m)
+    (hv : EqOn v' v {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z})
+    (hper : ∀ s t, v' (s, t + 1) = v' (s, t)) :
+    IsStripLevelLimit ω e δ E₀ u K J₀ K₀ Z v' m := by
+  have hG := isOpen_setOf_fract_snd_notMem Z
+  have hfG :=
+    SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn (ω := ω) (Ks := fun _ _ ↦ 0) (Kt := K₀) hG hv
+  -- The complement of `G` is countable, so the energy densities agree almost everywhere.
+  have hae : ω.floerEnergyDensity (fun _ _ ↦ 0) K₀ v' =ᵐ[volume]
+      ω.floerEnergyDensity (fun _ _ ↦ 0) K₀ v := by
+    filter_upwards [(countable_setOf_fract_snd_mem Z.countable_toSet).ae_notMem volume] with y hy
+    exact hfG hy
+  have hint (S : Set (ℝ × ℝ)) : ∫ y in S, ω.floerEnergyDensity (fun _ _ ↦ 0) K₀ v' y =
+      ∫ y in S, ω.floerEnergyDensity (fun _ _ ↦ 0) K₀ v y :=
+    integral_congr_ae (ae_restrict_of_ae hae)
+  refine
+    { h with
+      contMDiffOn := h.contMDiffOn.congr fun y hy ↦ hv hy
+      periodic := hper
+      tendstoLocallyC1On := h.tendstoLocallyC1On.congr_right hG hv.symm
+      isComplexLinearMap := fun y hy ↦ ?_
+      tendstoLocallyUniformlyOn := h.tendstoLocallyUniformlyOn.congr_right hfG.symm
+      integrableOn := h.integrableOn.congr_fun_ae (ae_restrict_of_ae hae.symm)
+      tendsto_setIntegral_ball := fun z hz ↦
+        (h.tendsto_setIntegral_ball z hz).mono fun ε hε ↦ by rwa [hint]
+      setIntegral_add_sum_le := by rw [hint]; exact h.setIntegral_add_sum_le }
+  exact ω.isComplexLinearMap_perturbedMFDeriv_of_eventuallyEq (u := v') _ _
+    (eventually_of_mem (hG.mem_nhds hy) fun z hz ↦ hv hz) (h.isComplexLinearMap y hy)
 
 end StripLevel
 
