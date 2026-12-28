@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbling
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
+import SymplecticGeometry.MeasureTheory.Integral.Bochner.UniformLimit
 
 /-!
 # A level whose limit does not depend on `s` has a bubbling point
@@ -86,18 +87,10 @@ theorem IsStripLevelLimit.nonempty_of_forall_apply_eq {ω : SmoothTwoForm I M} {
   have hunif := (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact hS).1
     (h.tendstoLocallyUniformlyOn.mono fun y _ ↦ Finset.notMem_empty _)
   rw [h0] at hunif
-  set μS := volume.real S
-  have hε : 0 < ħ / (μS + 1) := div_pos hħ (by positivity)
-  obtain ⟨k, hk, hkE⟩ :=
-    ((Metric.tendstoUniformlyOn_iff.1 hunif _ hε).and hE).exists
-  -- The integral over `S` is then at most `ħ μS / (μS + 1) < ħ`.
-  have hle := norm_setIntegral_le_of_norm_le_const hS.measure_lt_top (μ := volume)
-    (f := ω.floerEnergyDensity (fun _ _ ↦ 0) (K k) (u k)) (C := ħ / (μS + 1)) fun y hy ↦ by
-      simpa [dist_comm, Real.norm_eq_abs] using (hk y hy).le
-  have hlt : ħ / (μS + 1) * μS < ħ := by
-    rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
-    nlinarith
-  exact (hkE.trans ((le_abs_self _).trans hle)).not_gt hlt
+  -- So their integrals over `S` tend to `0`, and eventually fall below `ħ`.
+  obtain ⟨k, hk, hkE⟩ := (((hunif.tendsto_setIntegral_nhds_zero
+    (hS.measure_lt_top (μ := volume)).ne).eventually (gt_mem_nhds hħ)).and hE).exists
+  exact hkE.not_gt hk
 
 end StripLevel
 

@@ -62,6 +62,8 @@ dart `e` is.
   to the source of each dart crossed from `a` to `b`, holds at `a`.
 * `TauCeti.SerreGraph.crosses_src_tgt`: a dart that is not a loop is crossed from its source to
   its target.
+* `TauCeti.SerreGraph.IsTree.crosses_src_or_crosses_tgt`: in a tree, each vertex `x` lies on one
+  side of a dart: the dart is crossed from its source to `x` or from `x` to its target.
 * `TauCeti.SerreGraph.IsAcyclic.exists_crosses_of_dist_eq_succ`: in an acyclic graph, vertices
   between `a` and `b` at consecutive distances from `a` are joined by a dart crossed from `a` to
   `b`.
@@ -193,6 +195,12 @@ theorem crosses_src_tgt {e : Γ.E} (h : Γ.src e ≠ Γ.tgt e) : Γ.Crosses (Γ.
 /-- The source and the target of a dart that is not a loop are at distance one. -/
 theorem dist_src_tgt_of_ne {e : Γ.E} (h : Γ.src e ≠ Γ.tgt e) : Γ.dist (Γ.src e) (Γ.tgt e) = 1 := by
   simpa using (crosses_src_tgt h).dist_tgt
+
+/-- **Each vertex of a tree lies on one side of a dart.** In a tree, a dart `e` is crossed from its
+source to any vertex `x`, or from `x` to its target. -/
+theorem IsTree.crosses_src_or_crosses_tgt (h : Γ.IsTree) (e : Γ.E) (x : Γ.V) :
+    Γ.Crosses (Γ.src e) x e ∨ Γ.Crosses x (Γ.tgt e) e :=
+  h.isAcyclic.crosses_or_crosses (crosses_src_tgt (h.isAcyclic.src_ne_tgt e)) (h.nonempty_path _ _)
 
 /-- **Vertices at distance one.** Two vertices are at distance one exactly when they are distinct,
 joined by a path, and no other vertex lies between them. -/
