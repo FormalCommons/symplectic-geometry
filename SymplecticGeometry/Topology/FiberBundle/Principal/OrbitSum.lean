@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 public import TauCeti.Topology.Algebra.GroupAction.Orbit.Trivialization
+import SymplecticGeometry.GroupTheory.GroupAction.Quotient
 import SymplecticGeometry.Topology.Algebra.MulAction
 
 /-!
@@ -67,27 +68,11 @@ open Bundle MulAction Set TauCeti Topology
 
 namespace SymplecticGeometry
 
-variable {G X Y : Type*} [CommGroup G] [MulAction G X] [MulAction G Y]
+variable {G X Y : Type*}
 
-/-- The points of `X ⊕ Y` whose orbits come from a set `s` of orbits of `X` are the points
-`Sum.inl x` with the orbit of `x` in `s`. -/
-theorem preimage_mk_preimage_orbitRelQuotientSumEquiv_image_inl
-    (s : Set (Quotient (orbitRel G X))) :
-    Quotient.mk (orbitRel G (X ⊕ Y)) ⁻¹'
-        (MulAction.orbitRelQuotientSumEquiv ⁻¹' (Sum.inl '' s)) =
-      Sum.inl '' (Quotient.mk (orbitRel G X) ⁻¹' s) := by
-  ext (x | y) <;> simp [← Quotient.mk''_eq_mk]
+section Sum
 
-/-- The points of `X ⊕ Y` whose orbits come from a set `s` of orbits of `Y` are the points
-`Sum.inr y` with the orbit of `y` in `s`. -/
-theorem preimage_mk_preimage_orbitRelQuotientSumEquiv_image_inr
-    (s : Set (Quotient (orbitRel G Y))) :
-    Quotient.mk (orbitRel G (X ⊕ Y)) ⁻¹'
-        (MulAction.orbitRelQuotientSumEquiv ⁻¹' (Sum.inr '' s)) =
-      Sum.inr '' (Quotient.mk (orbitRel G Y) ⁻¹' s) := by
-  ext (x | y) <;> simp [← Quotient.mk''_eq_mk]
-
-variable [TopologicalSpace X] [TopologicalSpace Y]
+variable [CommGroup G] [MulAction G X] [MulAction G Y] [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- The quotient topology on the orbits of `X ⊕ Y` makes the orbit projection a quotient map. This
 is Mathlib's `isQuotientMap_quotient_mk'`, for `Quotient.mk`, which is `Quotient.mk'` up to
@@ -233,6 +218,37 @@ def orbitAtlasSum : MapFiber.Atlas G (Quotient.mk (orbitRel G (X ⊕ Y))) :=
       · rw [Sum.elim_inr, orbitTrivializationInr_baseSet, mem_preimage, h]
         exact mem_image_of_mem _ (B.mem_baseSet_trivAt c)
 
+/-- At an orbit `b` of `X ⊕ Y`, the atlas `orbitAtlasSum A hA B hB` takes the chart
+`orbitTrivializationInl` of the chart of `A` at `a` if `b` comes from an orbit `a` of `X`, and the
+chart `orbitTrivializationInr` of the chart of `B` at `c` if `b` comes from an orbit `c` of `Y`. -/
+theorem trivAt_orbitAtlasSum (b : Quotient (orbitRel G (X ⊕ Y))) :
+    (orbitAtlasSum A hA B hB).trivAt b = Sum.elim
+      (fun a ↦ orbitTrivializationInl (A.trivAt a)
+        (fun _ hx ↦ OrbitFiber.trivialization_apply_smul A hA (A.trivAt_mem_charts _) hx))
+      (fun c ↦ orbitTrivializationInr (B.trivAt c)
+        (fun _ hy ↦ OrbitFiber.trivialization_apply_smul B hB (B.trivAt_mem_charts _) hy))
+      (MulAction.orbitRelQuotientSumEquiv b) := by
+  rw [orbitAtlasSum, MapFiber.Atlas.trivAt_ofTrivAt]
+
+/-- Every chart of `orbitAtlasSum A hA B hB` is a chart `orbitTrivializationInl` or a chart
+`orbitTrivializationInr`. -/
+theorem mem_charts_orbitAtlasSum {t : Trivialization G (Quotient.mk (orbitRel G (X ⊕ Y)))}
+    (ht : t ∈ (orbitAtlasSum A hA B hB).charts) :
+    (∃ (t' : Trivialization G (Quotient.mk (orbitRel G X)))
+        (ht' : ∀ x, Quotient.mk _ x ∈ t'.baseSet → ∀ g : G, (t' (g • x)).2 = (t' x).2 * g),
+        orbitTrivializationInl t' ht' = t) ∨
+      ∃ (s : Trivialization G (Quotient.mk (orbitRel G Y)))
+        (hs : ∀ y, Quotient.mk _ y ∈ s.baseSet → ∀ g : G, (s (g • y)).2 = (s y).2 * g),
+        orbitTrivializationInr s hs = t := by
+  rw [orbitAtlasSum, MapFiber.Atlas.charts_ofTrivAt] at ht
+  obtain ⟨b, rfl⟩ := ht
+  beta_reduce
+  rcases MulAction.orbitRelQuotientSumEquiv b with a | c
+  · rw [Sum.elim_inl]
+    exact Or.inl ⟨_, _, rfl⟩
+  · rw [Sum.elim_inr]
+    exact Or.inr ⟨_, _, rfl⟩
+
 /-- **The orbit bundle of a sum.** Let `A` and `B` be atlases of the orbit projections of `X` and
 `Y` for which their orbit fibres form principal `G`-bundles. Then the orbit fibres of `X ⊕ Y`,
 with the atlas `orbitAtlasSum A hA B hB`, form a principal `G`-bundle. -/
@@ -240,15 +256,9 @@ theorem principalBundle_orbitAtlasSum :
     letI := (orbitAtlasSum A hA B hB).fiberBundle
     PrincipalBundle G (OrbitFiber G (X ⊕ Y)) :=
   (OrbitFiber.principalBundle_iff _).2 fun t ht _ hz g ↦ by
-    rw [orbitAtlasSum, MapFiber.Atlas.charts_ofTrivAt] at ht
-    obtain ⟨b, rfl⟩ := ht
-    beta_reduce at hz ⊢
-    generalize MulAction.orbitRelQuotientSumEquiv b = c at hz ⊢
-    rcases c with a | c
-    · rw [Sum.elim_inl] at hz ⊢
-      exact orbitTrivializationInl_apply_smul Y g hz
-    · rw [Sum.elim_inr] at hz ⊢
-      exact orbitTrivializationInr_apply_smul X g hz
+    rcases mem_charts_orbitAtlasSum A hA B hB ht with ⟨t', ht', rfl⟩ | ⟨s, hs, rfl⟩
+    · exact orbitTrivializationInl_apply_smul Y g hz
+    · exact orbitTrivializationInr_apply_smul X g hz
 
 /-- If the orbit projections of `X` and of `Y` are principal `G`-bundles, so is the orbit
 projection of `X ⊕ Y`. -/
@@ -263,9 +273,13 @@ theorem exists_principalBundle_sum
   obtain ⟨B, hB⟩ := hY
   exact ⟨orbitAtlasSum A hA B hB, principalBundle_orbitAtlasSum A hA B hB⟩
 
+end Sum
+
 section Self
 
-variable (G) [ContinuousMul G]
+section Group
+
+variable (G) [Group G] [TopologicalSpace G] [ContinuousMul G] [ContinuousInv G]
 
 /-- The global chart of the orbit projection of `G`, acting on itself by left multiplication:
 it sends `g` to its orbit, the only one, together with the coordinate `g`. -/
@@ -283,6 +297,10 @@ theorem orbitTrivializationSelf_apply (g : G) :
 theorem orbitTrivializationSelf_baseSet : (orbitTrivializationSelf G).baseSet = univ :=
   orbitTrivialization_baseSet
 
+end Group
+
+variable (G) [CommGroup G] [TopologicalSpace G] [ContinuousMul G] [ContinuousInv G]
+
 /-- The orbit projection of a commutative group acting on itself by left multiplication is a
 principal bundle, for the atlas whose only chart is `orbitTrivializationSelf G`. -/
 theorem exists_principalBundle_self :
@@ -296,6 +314,7 @@ theorem exists_principalBundle_self :
       obtain ⟨_, rfl⟩ := ht
       rw [orbitTrivializationSelf_apply, orbitTrivializationSelf_apply, smul_eq_mul, mul_comm]⟩
 
+variable [MulAction G X] [TopologicalSpace X] [ContinuousSMul G X] in
 /-- **The orbit bundle of `X ⊕ G`.** If the orbit projection of `X` is a principal `G`-bundle,
 then so is the orbit projection of `X ⊕ G`, on which `G` acts on `X` and by left multiplication
 on itself. -/

@@ -24,8 +24,8 @@ set inside an invariant open set `U` has an invariant compact neighbourhood insi
 neighbourhood `L`.
 
 The summandwise action of `M` on a sum `X ⊕ Y` (Mathlib's `Mathlib.Algebra.Group.Action.Sum`) is
-jointly continuous when the actions on `X` and `Y` are (`Sum.continuousSMul`), as Mathlib's
-`Prod.continuousSMul` is for a product.
+jointly continuous when the actions on `X` and `Y` are (`Sum.continuousSMul`, with its additive
+version `Sum.continuousVAdd`), as Mathlib's `Prod.continuousSMul` is for a product.
 -/
 
 public section
@@ -62,19 +62,16 @@ theorem exists_isCompact_subMulAction_mem_nhdsSet [Monoid G] [TopologicalSpace G
 
 end MulAction
 
-
 /-- The summandwise action on a sum `X ⊕ Y` is jointly continuous when the actions on `X` and on
 `Y` are. -/
+@[to_additive /-- The summandwise additive action on a sum `X ⊕ Y` is jointly continuous when the
+actions on `X` and on `Y` are. -/]
 instance Sum.continuousSMul {M X Y : Type*} [TopologicalSpace M] [TopologicalSpace X]
     [TopologicalSpace Y] [SMul M X] [SMul M Y] [ContinuousSMul M X] [ContinuousSMul M Y] :
     ContinuousSMul M (X ⊕ Y) where
   continuous_smul := by
-    have h : (fun p : M × (X ⊕ Y) ↦ p.1 • p.2) =
-        Sum.map (fun q : M × X ↦ q.1 • q.2) (fun q : M × Y ↦ q.1 • q.2) ∘
-          Homeomorph.prodSumDistrib := by
-      ext ⟨a, x | y⟩ <;>
-        simp [Homeomorph.prodSumDistrib, Homeomorph.sumCongr, Sum.smul_inl, Sum.smul_inr]
-    rw [h]
-    exact (continuous_smul.sumMap continuous_smul).comp (Homeomorph.continuous _)
+    convert (continuous_smul.sumMap continuous_smul).comp
+      (Homeomorph.prodSumDistrib (X := M) (Y := X) (Z := Y)).continuous using 1
+    ext ⟨a, x | y⟩ <;> rfl
 
 end
