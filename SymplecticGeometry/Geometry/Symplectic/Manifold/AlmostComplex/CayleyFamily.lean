@@ -261,7 +261,10 @@ theorem Compatible.tames_of_mem_cayleyBall (h₀ : ω.Compatible J₀)
       SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
       SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap, hJ x,
       ← cayleyParam_eq_mul_mul_inverse
-        (by simpa using (J₀.almostComplexStructureAt x).toLinearMap_mul_self)
+        (by
+          have h := (J₀.almostComplexStructureAt x).toLinearMap_mul_self
+          simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap] at h
+          exact ⟨⟨_, -(J₀.toEndomorphism x : _ →ₗ[ℝ] _), by simp [h], by simp [h]⟩, rfl⟩)
         (by simpa using (SymplecticForm.mem_cayleyBall.1 (hη x)).1)]
     exact ContinuousLinearMap.coe_cayleyParam (V := E) _ _
   rw [hJx]

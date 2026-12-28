@@ -93,7 +93,7 @@ theorem map_proj_singularCap_eq_fundamentalClass_of_centeredExtChartAt {q : ℕ}
               (ModuleCat.of ℤ (ULift.{0} ℤ)) q
             (TopCat.singularRelativeCap ℤ (ρ_ _).inv (ρ_ _).hom _
               (thomPairProj P V ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
-              ((isOpen_zeroSectionCompl P V).preimage continuous_subtypeVal)
+              ((isOpen_zeroSectionCompl ℝ P V).preimage continuous_subtypeVal)
               ((isOpen_compl_singleton.preimage (thomPairProj P V).hom.continuous).preimage
                 continuous_subtypeVal) r q n h u
               (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hv ↦
@@ -111,7 +111,7 @@ theorem map_proj_singularCap_eq_fundamentalClass_of_centeredExtChartAt {q : ℕ}
         (thomPairProj P V)
       (((thomPair P V).singularCap ℤ (ρ_ _).inv (ρ_ _).hom r q n h u).hom γ) =
       o.fundamentalClass hq := by
-  exact o.map_singularCap_eq_fundamentalClass ℤ hq _ _ _ (isOpen_zeroSectionCompl P V) r n h u γ
+  exact o.map_singularCap_eq_fundamentalClass ℤ hq _ _ _ (isOpen_zeroSectionCompl ℝ P V) r n h u γ
     fun b ↦ (centeredExtChartAt I b).injective_localHomologyMap_sourceRestrict _
       (mem_centeredExtChartAt_source I b) (centeredExtChartAt_self I b) q (by
       rw [← thomPairLocalHomologyRestriction_comp_singularHomologyMap_ofSubsetMap _ _ _ b n
@@ -145,7 +145,7 @@ theorem map_proj_singularCap_eq_fundamentalClass_of_nhds {q : ℕ}
               (ModuleCat.of ℤ (ULift.{0} ℤ)) q
             (TopCat.singularRelativeCap ℤ (ρ_ _).inv (ρ_ _).hom _
               (thomPairProj P V ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
-              ((isOpen_zeroSectionCompl P V).preimage continuous_subtypeVal)
+              ((isOpen_zeroSectionCompl ℝ P V).preimage continuous_subtypeVal)
               ((isOpen_compl_singleton.preimage (thomPairProj P V).hom.continuous).preimage
                 continuous_subtypeVal) r q n h u
               (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hv ↦

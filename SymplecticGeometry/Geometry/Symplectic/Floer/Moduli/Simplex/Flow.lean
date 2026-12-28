@@ -27,7 +27,7 @@ it preserves the simplex and the order of the coordinates, and so each face of t
 The field is smooth (`Floer.contMDiff_simplexFlowField`), so by uniqueness of integral curves the
 explicit flow agrees on the simplex with Tau Ceti's maximal flow `TauCeti.flowOf`
 (`Floer.flowOf_simplexFlowField`, proved as Tau Ceti proves `TauCeti.flowOf_dilation`, by
-`TauCeti.flowOf_eq_of_isMIntegralCurve`), and it inherits from Tau Ceti's
+`IsMIntegralCurve.flowOf_eq`), and it inherits from Tau Ceti's
 `TauCeti.contMDiffOn_flowOf` its joint smoothness in the time and the point
 (`Floer.contDiffOn_simplexFlow`), and so its joint continuity (`Floer.continuousOn_simplexFlow`).
 As the time goes to `∞` each coordinate below `1` tends to `0`, and as it goes to `-∞` each
@@ -395,8 +395,8 @@ explicit flow `simplexFlow n`, at every time. -/
 theorem flowOf_simplexFlowField (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
     flowOf (I := 𝓘(ℝ, Fin n → ℝ)) (simplexFlowField n) s x = simplexFlow n s x := by
   simpa only [simplexFlow_zero hx] using
-    flowOf_eq_of_isMIntegralCurve (contMDiff_simplexFlowField n 1)
-      (isMIntegralCurve_simplexFlow hx) s
+    (isMIntegralCurve_simplexFlow hx).flowOf_eq
+      (fun _ ↦ (contMDiff_simplexFlowField n 1).contMDiffAt) s
 
 /-- The flow on the simplex is jointly smooth in the time and the point of the simplex. It agrees
 there with Tau Ceti's maximal flow, which is smooth on its domain (`TauCeti.contMDiffOn_flowOf`),

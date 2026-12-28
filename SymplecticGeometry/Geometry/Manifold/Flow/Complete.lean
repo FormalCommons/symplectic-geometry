@@ -369,7 +369,7 @@ theorem eventually_forall_mem_of_eq_zero [CompleteSpace E]
     fun t _ ↦ ⟨mem_flowDomain_of_eq_zero hp t, by
       rw [Prod.fst_swap, Prod.snd_swap, flowOf_eq_self_of_eq_zero hvd hp]
       exact mem_interior_iff_mem_nhds.2 hU⟩] with y hy γ hγ hγ0 t ht
-  rw [← flowOf_eq_of_isMIntegralCurve hvd hγ t, hγ0]
+  rw [← hγ.flowOf_eq (fun _ ↦ hvd.contMDiffAt) t, hγ0]
   exact interior_subset (hy t ht).2
 
 end TauCeti
