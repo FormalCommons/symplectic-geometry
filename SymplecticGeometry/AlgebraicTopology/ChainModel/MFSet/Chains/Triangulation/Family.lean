@@ -31,21 +31,21 @@ morphism of MF-sets, `SymplecticGeometry.MFSet.Family.HomOver`, plays for that m
 API follows that of `HomOver`.
 
 The families of continuous maps from the cells to a space `X` have such a map along every
-assignment (`SymplecticGeometry.MFSet.Family.cellMapFamilyHomAlong`): a continuous map on
+assignment (`SymplecticGeometry.MFSet.cellMapFamilyHomAlong`): a continuous map on
 `Y.cell i` goes, at `σ`, to its restriction to the closed simplex `σ` of `τ.cell i`, read on
 `S.cell (a.idx i σ)` through `a.iso i σ`. It is the restriction to the face at `σ × {1}`, in the
 family of continuous maps from the cells of the cylinder MF-set
 `SymplecticGeometry.MFSet.triangulationCylinder a`, of the map after the first projection of the
 cylinder on `τ.cell i`, so its two compatibilities are those of that family's restrictions to
 faces of faces. For an ordered triangulation, its case of the assignment by dimension,
-`cellMapFamilyHomAlong (τ.simplicialAssignment hτ) X`, is the data of the family form of the chain
+`cellMapFamilyHomAlong X (τ.simplicialAssignment hτ)`, is the data of the family form of the chain
 map `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial` of [Pardon2016, Lemma 8.7.7].
 
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.Family.HomAlong`: a map of families along an assignment of the
   simplices of a triangulation.
-* `SymplecticGeometry.MFSet.Family.cellMapFamilyHomAlong`: the map along an assignment of the
+* `SymplecticGeometry.MFSet.cellMapFamilyHomAlong`: the map along an assignment of the
   families of continuous maps from the cells to a space.
 
 ## Main results
@@ -57,7 +57,7 @@ map `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial` of [Pardon2016, 
 * `SymplecticGeometry.MFSet.Family.HomAlong.faceAt_mk_app`: the face of the generator
   `(a.idx i σ, app i σ x)` at the stratum of a face `ρ` of `σ` is the generator
   `(a.idx i ρ, app i ρ x)`.
-* `SymplecticGeometry.MFSet.Family.cellMapFamilyHomAlong_app_apply`: the map along `a` of the
+* `SymplecticGeometry.MFSet.cellMapFamilyHomAlong_app_apply`: the map along `a` of the
   families of continuous maps on points.
 
 ## References
@@ -172,13 +172,15 @@ theorem faceAt_mk_app (φ : F.HomAlong a G) {m n : ℕ} (i : Y.ι)
 
 end HomAlong
 
+end Family
+
 /-! ### The families of continuous maps from the cells -/
 
 section CellMapFamily
 
 open TriangulationCylinderIdx (cyl)
 
-variable (a : τ.SimplexAssignment S) (X : Type v) [TopologicalSpace X]
+variable (X : Type v) [TopologicalSpace X] (a : τ.SimplexAssignment S)
 
 /-- The map of the family of continuous maps from the cells of the cylinder MF-set
 `triangulationCylinder a` at the cylinder of `i`, after the first projection, of a continuous
@@ -189,14 +191,14 @@ private def cylinderLift (i : Y.ι) (x : C(Y.cell i, X)) :
     ⟨fun p : (τ.cell i).cylinder => p.1, continuous_fst⟩
 
 private theorem cylinderLift_apply (i : Y.ι) (x : C(Y.cell i, X)) (p : (τ.cell i).cylinder) :
-    cylinderLift a X i x p = x p.1 :=
+    cylinderLift X a i x p = x p.1 :=
   congrArg x (PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation i) p.1)
 
 /-- The lift of the restriction of `x` to the face of `Y.cell i` at `s` is the restriction of the
 lift of `x` to the face of the cylinder at `s × Δ¹`. -/
 private theorem cylinderLift_res (i : Y.ι) (s : (τ.cell i).Idx) (x : C(Y.cell i, X)) :
-    cylinderLift a X (Y.faceIdx i s) ((Y.cellMapFamily X).res i s x) =
-      ((triangulationCylinder a).cellMapFamily X).res (cyl i) (interval s) (cylinderLift a X i x) :=
+    cylinderLift X a (Y.faceIdx i s) ((Y.cellMapFamily X).res i s x) =
+      ((triangulationCylinder a).cellMapFamily X).res (cyl i) (interval s) (cylinderLift X a i x) :=
   ContinuousMap.ext fun p => by
     rw [cylinderLift_apply, cellMapFamily_res_apply, cellMapFamily_res_apply, cylinderLift_apply,
       fst_inv_triangulationCylinder_faceIso_cyl_interval_apply, τ.inv_faceIso_apply_coe]
@@ -209,19 +211,19 @@ by the inverses of `a.iso i σ` and of `PLCell.cylinderFaceAtOneIso σ`
 (`cellMapFamilyHomAlong_app_apply`). -/
 def cellMapFamilyHomAlong : (Y.cellMapFamily X).HomAlong a (S.cellMapFamily X) where
   app i σ x := ((triangulationCylinder a).cellMapFamily X).res (cyl i) (atOne σ)
-    (cylinderLift a X i x)
+    (cylinderLift X a i x)
   cast_res_app i σ t ρ ht x := by
     refine cast_eq_iff_heq.mpr ?_
     -- In `triangulationCylinder a`, the face of `one k` at `V` is that of `S`, and the face
     -- identification of the cylinder of `i` at `σ × {1}` is `cylinderFaceAtOneIso σ ≫ a.iso i σ`,
     -- both by definition, so the left side is a restriction of the family of the cylinder MF-set.
     refine (heq_of_cast_eq _ ((((triangulationCylinder a).cellMapFamily X).cast_res_res (cyl i)
-      (atOne σ) t (cylinderLift a X i x)))).trans ?_
+      (atOne σ) t (cylinderLift X a i x)))).trans ?_
     exact ((triangulationCylinder a).cellMapFamily X).res_hcongr rfl (heq_of_eq ht) .rfl
   cast_app_res i s ρ hc x := by
     refine cast_eq_iff_heq.mpr ?_
     have h := ((triangulationCylinder a).cellMapFamily X).cast_res_res (cyl i) (interval s)
-      ⟨atOne ρ, hc⟩ (cylinderLift a X i x)
+      ⟨atOne ρ, hc⟩ (cylinderLift X a i x)
     refine HEq.trans ?_ (heq_of_cast_eq _ h)
     rw [← cylinderLift_res]
     exact ((triangulationCylinder a).cellMapFamily X).res_hcongr rfl
@@ -235,17 +237,15 @@ inverses of `a.iso i σ` and of `PLCell.cylinderFaceAtOneIso σ`. -/
 @[simp]
 theorem cellMapFamilyHomAlong_app_apply (i : Y.ι) (σ : Face (τ.cell i).triangulation.K)
     (x : C(Y.cell i, X)) (y : S.cell (a.idx i σ)) :
-    (cellMapFamilyHomAlong a X).app i σ x y =
+    (cellMapFamilyHomAlong X a).app i σ x y =
       x (inv (cylinderFaceAtOneIso σ) (inv (a.iso i σ) y)).val.1 :=
   -- By definition, the left side is the lift of `x` at the image of `y` under the inverse of the
   -- face identification of the cylinder of `i` at `σ × {1}`.
-  (cylinderLift_apply a X i x _).trans
+  (cylinderLift_apply X a i x _).trans
     (congrArg (fun p : (τ.cell i).cylinder => x p.1)
       (inv_triangulationCylinder_faceIso_cyl_atOne_apply_coe a i σ y))
 
 end CellMapFamily
-
-end Family
 
 end MFSet
 
