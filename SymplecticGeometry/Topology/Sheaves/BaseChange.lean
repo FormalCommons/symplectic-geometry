@@ -210,6 +210,9 @@ unit of `f₁`, once the identifications of pushforwards along the two squares a
   a composite `f ≫ g`, and
   `TopologicalSpace.Opens.pullbackPushforwardBaseChangeIso_comp_hom_app` for the isomorphism of
   local homeomorphisms.
+* `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app_of_comp_eq`: for two pairs of squares
+  pasted along their horizontal sides between the same outer maps, whose composites agree, the
+  two pasted base change morphisms agree up to the identifications of iterated pullbacks.
 
 ## References
 
@@ -870,6 +873,59 @@ theorem pullbackPushforwardBaseChange_hcomp_app
   exact whisker_eq _ (whisker_eq _ (Category.comp_id _))
 
 end Paste
+
+section Cube
+
+variable {X X' Y₁ Y₁' Y₂ Y₂' Z Z' : TopCat.{v}} {i' : X' ⟶ X} {k : Z' ⟶ Z}
+  {f₁ : X ⟶ Y₁} {g₁ : Y₁ ⟶ Z} {f₁' : X' ⟶ Y₁'} {g₁' : Y₁' ⟶ Z'} {i₁ : Y₁' ⟶ Y₁}
+  {f₂ : X ⟶ Y₂} {g₂ : Y₂ ⟶ Z} {f₂' : X' ⟶ Y₂'} {g₂' : Y₂' ⟶ Z'} {i₂ : Y₂' ⟶ Y₂}
+
+/-- **Two ways of pasting base change morphisms through a cube.** Let `i' : X' ⟶ X` and
+`k : Z' ⟶ Z` be joined by two pairs of commutative squares pasted along their horizontal sides,
+`f₁' ≫ i₁ = i' ≫ f₁`, `g₁' ≫ k = i₁ ≫ g₁` through `i₁ : Y₁' ⟶ Y₁`, and
+`f₂' ≫ i₂ = i' ≫ f₂`, `g₂' ≫ k = i₂ ≫ g₂` through `i₂ : Y₂' ⟶ Y₂`, whose composites agree:
+`f₂ ≫ g₂ = f₁ ≫ g₁` and `f₂' ≫ g₂' = f₁' ≫ g₁'`. At a sheaf `G` on `Z'`, the two morphisms
+`f₁^* g₁^* k_* G ⟶ i'_* f₂'^* g₂'^* G` that paste the base change morphisms of each pair agree,
+the iterated pullbacks being identified by `TopCat.Sheaf.pullbackCompIsoOfEq`. Both are the base
+change morphism of the outer square, by `pullbackPushforwardBaseChange_comp_app`. -/
+theorem pullbackPushforwardBaseChange_comp_app_of_comp_eq (h₁ : f₁' ≫ i₁ = i' ≫ f₁)
+    (h₂ : g₁' ≫ k = i₁ ≫ g₁) (h₃ : f₂' ≫ i₂ = i' ≫ f₂) (h₄ : g₂' ≫ k = i₂ ≫ g₂)
+    (hfg : f₂ ≫ g₂ = f₁ ≫ g₁) (hfg' : f₂' ≫ g₂' = f₁' ≫ g₁') (G : Z'.Sheaf A) :
+    (pullbackCompIsoOfEq A (f := f₁) (g := g₁) rfl).hom.app ((pushforward A k).obj G) ≫
+        (pullbackCompIsoOfEq A hfg).inv.app ((pushforward A k).obj G) ≫
+        (pullback A f₂).map ((pullbackPushforwardBaseChange A h₄).app G) ≫
+        (pullbackPushforwardBaseChange A h₃).app ((pullback A g₂').obj G) =
+      (pullback A f₁).map ((pullbackPushforwardBaseChange A h₂).app G) ≫
+        (pullbackPushforwardBaseChange A h₁).app ((pullback A g₁').obj G) ≫
+        (pushforward A i').map ((pullbackCompIsoOfEq A (f := f₁') (g := g₁') rfl).hom.app G ≫
+          (pullbackCompIsoOfEq A hfg').inv.app G) := by
+  have e₁ := pullbackPushforwardBaseChange_comp_app A h₁ h₂ G
+  have e₂ := pullbackPushforwardBaseChange_comp_app A h₃ h₄ G
+  -- the base change morphisms of the two outer squares, whose sides are equal maps
+  have key : ∀ (u : X ⟶ Z) (hu : f₂ ≫ g₂ = u) (e : X' ⟶ Z') (he : f₂' ≫ g₂' = e)
+      (hsq : e ≫ k = i' ≫ u),
+      (pullbackCompIsoOfEq A hu).inv.app ((pushforward A k).obj G) ≫
+          (pullbackCompIsoOfEq A (f := f₂) (g := g₂) rfl).hom.app ((pushforward A k).obj G) ≫
+          (pullbackPushforwardBaseChange A (show (f₂' ≫ g₂') ≫ k = i' ≫ f₂ ≫ g₂ by
+            rw [Category.assoc, h₄, reassoc_of% h₃])).app G =
+        (pullbackPushforwardBaseChange A hsq).app G ≫
+          (pushforward A i').map ((pullbackCompIsoOfEq A he).inv.app G ≫
+            (pullbackCompIsoOfEq A (f := f₂') (g := g₂') rfl).hom.app G) := by
+    rintro u rfl e rfl hsq
+    simp
+  have e₁' := congrArg (fun φ ↦ (pullbackCompIsoOfEq A (f := f₁) (g := g₁) rfl).hom.app _ ≫ φ ≫
+    (pushforward A i').map ((pullbackCompIsoOfEq A (f := f₁') (g := g₁') rfl).inv.app G)) e₁
+  have e₂' := congrArg (fun φ ↦ (pullbackCompIsoOfEq A (f := f₂) (g := g₂) rfl).hom.app _ ≫ φ ≫
+    (pushforward A i').map ((pullbackCompIsoOfEq A (f := f₂') (g := g₂') rfl).inv.app G)) e₂
+  simp only [Iso.hom_inv_id_app_assoc, ← Functor.map_comp, Iso.hom_inv_id_app,
+    Category.assoc] at e₁' e₂'
+  -- `erw`: the identities are those of objects written with composite functors
+  erw [CategoryTheory.Functor.map_id, Category.comp_id] at e₁' e₂'
+  rw [← e₂', ← reassoc_of% e₁', reassoc_of% (key _ hfg _ hfg'
+    (by rw [Category.assoc, h₂, reassoc_of% h₁]))]
+  simp [← Functor.map_comp]
+
+end Cube
 
 end TopCat.Sheaf
 

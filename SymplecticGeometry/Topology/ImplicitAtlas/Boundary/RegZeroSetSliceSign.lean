@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceSign
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.Topology.Sheaves.Compose
 import SymplecticGeometry.Topology.Sheaves.Pushforward
@@ -44,6 +44,15 @@ Section 4.1). This file proves it where `halfSpaceFunctionalOrZero (regLocusDim 
 (`regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero`):
 then `W'` is empty, so `ι_W_*` of any sheaf is a zero object, as in
 `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero`.
+
+The side through `δ_I` on `W` is the pullback along the inclusion `r : W → C` of the side through
+`δ_I` on the slice `C = regLocusSlice h`, `regLocusFootprintBoundarySliceOrientationSheafMap` of
+`Boundary/SliceSign.lean`, read through the outer factors of the slice comparisons and the base
+change morphism of the square of `ι_W`, `r`, `r'` and `ι`
+(`regZeroSetFootprintBoundarySliceOrientationSheafMap_eq`). The proof moves `δ_I` past the
+identifications of iterated pullbacks by naturality, and compares the two ways of pasting base
+change morphisms through the cube of footprint maps and inclusions
+(`TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app_of_comp_eq`).
 
 It also gives the squares of continuous maps among `W`, `W'` and the slices in `TopCat`, among
 them `ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion`, the square of
@@ -250,6 +259,70 @@ theorem regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBou
         𝒜.regZeroSetBoundarySliceOrientationSheafMap k h := by
   have := 𝒜.isEmpty_regZeroSetSlice_boundaryAtlas_of_eq_zero h hf
   exact (TopCat.Sheaf.isZero_pushforward_obj_of_isEmpty _ _).eq_of_tgt _ _
+
+/-! ### The side through `δ_I` as a pullback from the slice -/
+
+/-- **The side through `δ_I` on `W_IJ` is the pullback of the one on the slice.** With the
+notation of `regZeroSetFootprintBoundarySliceOrientationSheafMap`, let `C` and `C'` be the slices
+of `𝒜` and `𝒜'` over their regular loci at `I`, `r : W → C`, `r' : W' → C'` and `ι : C' → C`
+the inclusions, and `ψ_C'` the footprint map of `C'`. Then
+`regZeroSetFootprintBoundarySliceOrientationSheafMap` is the composite of
+
+* the first two factors of `regZeroSetSliceNormalOrientationIso_def`, which identify
+  `Hom(Λ, w^* 𝓕_J)` with `r^* Hom(Λ, i^* o_(X_J^reg))`;
+* `r^*` of `regLocusFootprintBoundarySliceOrientationSheafMap`, the side through `δ_I` on `C`;
+* the base change morphism of the square `r' ≫ ι = ι_W ≫ r`
+  (`ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion`);
+* `ι_W_*` of the last two factors of `regZeroSetSliceNormalOrientationIso_def` for `𝒜'`, which
+  identify `r'^* ψ_C'^* o_(X'_I^reg)` with `ψ'^* 𝓕'_I`. -/
+theorem regZeroSetFootprintBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regZeroSetFootprintBoundarySliceOrientationSheafMap k h =
+      letI := 𝒜.regLocusChartedSpace J
+      letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+      (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+              (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).hom.app _ ≫
+            (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app _) ≫
+        (TopCat.Sheaf.pullbackSheafComposeIso
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+          (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).inv.app _ ≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).map
+          (𝒜.regLocusFootprintBoundarySliceOrientationSheafMap k h) ≫
+        (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+          (𝒜.ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion h).symm).app
+          _ ≫
+        (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+          (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).hom.app
+              (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
+                (modelWithCornersHalfSpaceOrSelf
+                  (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))) ≫
+            (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_regZeroSetSliceFootprint_comp
+                h)).inv.app _) := by
+  rw [regZeroSetFootprintBoundarySliceOrientationSheafMap_def,
+    regLocusFootprintBoundarySliceOrientationSheafMap_def, regZeroSetSliceNormalOrientationIso_def,
+    regZeroSetOrientationSheafUntwistedBoundaryMap_def]
+  dsimp only [regZeroSetOrientationSheaf, Functor.comp_obj]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Functor.map_comp,
+    Category.assoc]
+  have cube := fun G ↦ TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app_of_comp_eq
+    (ModuleCat.{w} k)
+    (𝒜.ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion h).symm
+    (𝒜.ofHom_regLocusSliceFootprint_comp_regLocusBoundaryAtlasInclusion h)
+    (𝒜.ofHom_regZeroSetSliceFootprint_comp_regZeroSetBoundaryAtlasInclusion h)
+    (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)
+    (𝒜.ofHom_regZeroSetSliceFootprint_comp h)
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_regZeroSetSliceFootprint_comp h) G
+  have nat₁ := fun {F G} (δ : F ⟶ G) ↦ (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+    (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))
+    (g := TopCat.ofHom (𝒜.regLocusSliceFootprint h)) rfl).hom.naturality δ
+  have nat₂ := fun {F G} (δ : F ⟶ G) ↦ (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+    (𝒜.ofHom_regZeroSetSliceFootprint_comp h)).inv.naturality δ
+  simp only [Functor.comp_map] at nat₁ nat₂
+  simp only [Functor.map_comp] at cube
+  rw [← reassoc_of% nat₂, ← reassoc_of% nat₁, cube]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
