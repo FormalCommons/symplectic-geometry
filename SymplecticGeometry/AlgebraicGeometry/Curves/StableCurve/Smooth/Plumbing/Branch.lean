@@ -731,35 +731,6 @@ theorem branchCrossRatios_zero_eq_crossRatios :
   exact C.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios y hy hZ q
 
 include hy hZ in
-/-- **At gluing parameters `0`, the marks of a quadruple are in general position on its
-component.** Let `y` be homogeneous coordinates of the special points as in
-`TreeCurve.markVector_branchMatrix_zero_ne_zero`. For the branch matrices with all gluing
-parameters `0`, the vector of the mark of `q 3` on `plumbComponent C q` is nonzero, and those of
-`q 0`, `q 1`, `q 2` are pairwise independent. -/
-theorem markVector_branchMatrix_zero_plumbComponent (q : Fin 4 ↪ L) :
-    C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q 3) ≠ 0 ∧
-      (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q 0),
-        C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q)
-          (q 1)]).det ≠ 0 ∧
-      (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q 0),
-        C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q)
-          (q 2)]).det ≠ 0 ∧
-      (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q 1),
-        C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q)
-          (q 2)]).det ≠ 0 := by
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-  refine ⟨?_, C.det_markVector_branchMatrix_zero_ne_zero y (fun p e ↦ hy p (.inl e)) hZ h01
-      fun a b ha hb ↦ hy a b (by rw [ha, hb]),
-    C.det_markVector_branchMatrix_zero_ne_zero y (fun p e ↦ hy p (.inl e)) hZ h02
-      fun a b ha hb ↦ hy a b (by rw [ha, hb]),
-    C.det_markVector_branchMatrix_zero_ne_zero y (fun p e ↦ hy p (.inl e)) hZ h12
-      fun a b ha hb ↦ hy a b (by rw [ha, hb])⟩
-  by_cases h30 :
-      C.pointToward (C.plumbComponent q) (q 3) = C.pointToward (C.plumbComponent q) (q 0)
-  · exact C.markVector_branchMatrix_zero_ne_zero y hy hZ (h30.trans_ne h01)
-  · exact C.markVector_branchMatrix_zero_ne_zero y hy hZ h30
-
-include hy hZ in
 /-- **The cross ratios for the moved branch matrices lie in the space of stable curves near
 `(0, 0, m₀)`.** Let `C` be stable, let the matrices `Z e` be invertible, and let `y` be
 homogeneous coordinates of the special points as in
@@ -774,7 +745,13 @@ theorem eventually_branchCrossRatios_mem_moduliSet [Fintype L] (hC : C.IsStable)
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr j)),
       C.branchCrossRatios Z p.1.1 p.1.2 p.2 ∈ moduliSet L := by
   simp only [branchCrossRatios_def]
-  have h0 := C.markVector_branchMatrix_zero_plumbComponent y hy hZ
+  -- At gluing parameters `0`, the vectors of two marks with distinct projections onto a
+  -- component are independent.
+  have hd {v : C.V} {i j : L} (h : C.pointToward v i ≠ C.pointToward v j) :
+      (of ![C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i,
+        C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v j]).det ≠ 0 :=
+    C.det_markVector_branchMatrix_zero_ne_zero y (fun p e ↦ hy p (.inl e)) hZ h
+      fun a b ha hb ↦ hy a b (by rw [ha, hb])
   -- Parameters with no gluing parameter zero are dense.
   have hD : Dense {p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ) |
       ∀ f, p.1.2 f ≠ 0} := by
@@ -796,10 +773,9 @@ theorem eventually_branchCrossRatios_mem_moduliSet [Fintype L] (hC : C.IsStable)
     branchMatrix_mul_one_fin_two]
   · obtain ⟨j, -, -, hj, -⟩ := exists_pointToward_ne_ne hC v (C.pointToward v i)
     exact C.markVector_branchMatrix_zero_ne_zero y hy hZ (Ne.symm hj)
-  · exact (h0 q).2
-  · exact C.det_markVector_branchMatrix_zero_ne_zero y (fun p e ↦ hy p (.inl e)) hZ
-      (pointToward_fst_ne hij)
-      fun a b ha hb ↦ hy a b (by rw [ha, hb])
+  · obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+    exact ⟨hd h01, hd h02, hd h12⟩
+  · exact hd (pointToward_fst_ne hij)
 
 end Moved
 

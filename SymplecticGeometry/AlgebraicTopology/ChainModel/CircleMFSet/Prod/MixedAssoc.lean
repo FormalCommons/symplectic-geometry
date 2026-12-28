@@ -43,6 +43,14 @@ both ways are `f × f'`, and on the MF-sets of bases this is the naturality of
 `SymplecticGeometry.CircleMFSet.prodBaseProdAssoc`
 (`SymplecticGeometry.CircleMFSet.prodMap_prodBaseMap_comp_prodBaseProdAssoc_hom`).
 
+The forgetful functor carries the isomorphism to the associator `MFSet.prodAssoc` of MF-sets,
+through the comparisons `SymplecticGeometry.CircleMFSet.forgetProdIso` and
+`SymplecticGeometry.CircleMFSet.forgetProdMFSetIso`
+(`SymplecticGeometry.CircleMFSet.forgetProdMFSetIso_hom_comp_prodMFSetProdAssoc_hom`): at each
+index this is `SymplecticGeometry.CircleCell.prodCellAssoc_totalIso_comp_prodTotalIso`. The
+statement and its proof follow `SymplecticGeometry.CircleMFSet.forgetProdIso_hom_comp_prodAssoc_hom`
+in `CircleMFSet/Prod/Assoc.lean`.
+
 This is one of the associators that mix the product of two $S^1$-MF-sets with the product of an
 $S^1$-MF-set and an MF-set, for the products of Pardon [Pardon2016, §8.7], for the trivial circle
 cells of `CircleMFSet/Basic.lean`. The isomorphism of circle MF-sets is built as
@@ -66,6 +74,8 @@ cells of `CircleMFSet/Basic.lean`. The isomorphism of circle MF-sets is built as
   associator of circle MF-sets is `SymplecticGeometry.CircleCell.prodCellAssoc`.
 * `SymplecticGeometry.CircleMFSet.prodMFSetMap_prodMap_comp_prodMFSetProdAssoc_hom`: its
   naturality.
+* `SymplecticGeometry.CircleMFSet.forgetProdMFSetIso_hom_comp_prodMFSetProdAssoc_hom`: the
+  comparisons with the forgetful functor carry it to `MFSet.prodAssoc`.
 
 ## References
 
@@ -405,6 +415,41 @@ theorem prodMFSetMap_prodMap_comp_prodMFSetProdAssoc_hom (f : Y ⟶ Z) (f' : Y' 
     (by
       simp only [comp_base, prodMap_base, prodMFSetMap_base, prodMFSetProdAssoc_hom_base]
       exact prodMap_prodBaseMap_comp_prodBaseProdAssoc_hom f f' g)
+
+variable (Y Y' M)
+
+/-- The step of `forgetProdMFSetIso_hom_comp_prodMFSetProdAssoc_hom` at an index `p`: the
+compatibility of the mixed associator of circle cells with the isomorphisms of total cells, with
+the isomorphism of cells of the forgetful image of `prodMFSetProdAssoc` in place of that
+associator. -/
+private theorem prodCellTotalIso_comp_prod_comp_prodAssoc (p : (Y.base.ι × Y'.base.ι) × M.ι) :
+    ((Y.prod Y').circleCell p.1).prodCellTotalIso (M.cell p.2) ≫
+        ((Y.circleCell p.1.1).prodTotalIso (Y'.circleCell p.1.2)).prod (𝟙 (M.cell p.2)) ≫
+          PLCell.prodAssoc (Y.circleCell p.1.1).total (Y'.circleCell p.1.2).total
+            (M.cell p.2) =
+      CircleCell.Hom.totalIso (Hom.cellHom (prodMFSetProdAssoc Y Y' M).hom p) ≫
+        (Y.circleCell p.1.1).prodTotalIso ((Y'.prodMFSet M).circleCell (p.1.2, p.2)) ≫
+          PLCell.Iso.prod (𝟙 (Y.circleCell p.1.1).total)
+            ((Y'.circleCell p.1.2).prodCellTotalIso (M.cell p.2)) := by
+  rw [prodMFSetProdAssoc_hom_cellHom]
+  exact (CircleCell.prodCellAssoc_totalIso_comp_prodTotalIso (Y.circleCell p.1.1)
+    (Y'.circleCell p.1.2) (M.cell p.2)).symm
+
+/-- **The comparisons with the forgetful functor respect the mixed associator**
+`(Y × Y') × M ≅ Y × (Y' × M)`: the comparison `forgetProdMFSetIso` for `(Y × Y') × M`, followed
+by the comparison `forgetProdIso` for `Y × Y'` on the first factor and the associator
+`MFSet.prodAssoc` of MF-sets, is the forgetful image of `prodMFSetProdAssoc Y Y' M`, followed by
+the comparison for `Y × (Y' × M)` and the comparison for `Y' × M` on the second factor. -/
+@[reassoc]
+theorem forgetProdMFSetIso_hom_comp_prodMFSetProdAssoc_hom :
+    (forgetProdMFSetIso (Y.prod Y') M).hom ≫ MFSet.prodMap (forgetProdIso Y Y').hom (𝟙 M) ≫
+        (MFSet.prodAssoc (forget.obj Y) (forget.obj Y') M).hom =
+      forget.map (prodMFSetProdAssoc Y Y' M).hom ≫ (forgetProdIso Y (Y'.prodMFSet M)).hom ≫
+        MFSet.prodMap (𝟙 _) (forgetProdMFSetIso Y' M).hom :=
+  -- The two sides agree with those of the step up to the definitions of the isomorphisms of
+  -- cells of the morphisms involved.
+  MFSet.hom_hext (fun _ => rfl) fun p =>
+    heq_of_eq (prodCellTotalIso_comp_prod_comp_prodAssoc Y Y' M p)
 
 end Iso
 
