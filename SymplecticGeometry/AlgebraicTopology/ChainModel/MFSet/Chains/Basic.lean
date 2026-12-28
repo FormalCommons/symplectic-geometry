@@ -669,28 +669,14 @@ theorem intDifferential_intChainsLof_face {n : ℕ} (g : Y.Generator X (n + 2))
           (Y.faceOrientationEquiv g.idx t.val ((Y.cell g.idx).incidence t.property.1
             t.property.2 ((Y.cell g.idx).incidence
               (lt_top_iff_ne_top.mpr (by rintro rfl; omega)) hs z))) := by
-  have hdim (t' : (Y.cell (Y.faceIdx g.idx s)).Idx) :
-      (Y.cell (Y.faceIdx g.idx s)).dim t' =
-        (Y.cell g.idx).dim ((Y.faceIso g.idx s).idxIso.symm t').val :=
-    (congrArg _ (OrderIso.apply_symm_apply _ t').symm).trans (Y.dim_idxIso_faceIso _ _ _)
-  have htop := Y.dim_top_faceIdx g.idx s
-  -- The strata of codimension one of the cell of `g.face s` are those of the face at `s`.
-  let e : {t : (Y.cell g.idx).Idx // t < s ∧
-        (Y.cell g.idx).dim s = (Y.cell g.idx).dim t + 1} ≃
-      {t' : (Y.cell (Y.faceIdx g.idx s)).Idx // (Y.cell (Y.faceIdx g.idx s)).dim ⊤ =
-        (Y.cell (Y.faceIdx g.idx s)).dim t' + 1} :=
-    { toFun t := ⟨(Y.faceIso g.idx s).idxIso ⟨t.val, t.property.1.le⟩,
-        htop.trans (t.property.2.trans
-          (congrArg (· + 1) (Y.dim_idxIso_faceIso _ _ ⟨t.val, t.property.1.le⟩).symm))⟩
-      invFun t' := ⟨((Y.faceIso g.idx s).idxIso.symm t'.val).val,
-        lt_of_le_of_ne ((Y.faceIso g.idx s).idxIso.symm t'.val).property fun h => by
-          have h₁ := hdim t'.val; have := t'.property; rw [h] at h₁; omega,
-        by have := hdim t'.val; have := t'.property; omega⟩
-      left_inv t := Subtype.ext (congrArg (fun v : ((Y.cell g.idx).face s).Idx => v.val)
-        ((Y.faceIso g.idx s).idxIso.symm_apply_apply ⟨t.val, t.property.1.le⟩))
-      right_inv t' := Subtype.ext ((Y.faceIso g.idx s).idxIso.apply_symm_apply t'.val) }
   refine (intDifferential_intChainsLof _ _).trans <|
-    (finsum_comp_equiv e).symm.trans (finsum_congr fun t => ?_)
+    (finsum_comp_equiv (Y.codimOneFaceEquiv g.idx s)).symm.trans
+      (finsum_congr fun t => ?_)
+  -- Name the image of `t`, to substitute its value given by `codimOneFaceEquiv_apply_coe`.
+  generalize ht' : Y.codimOneFaceEquiv g.idx s t = t'
+  obtain ⟨u, hu⟩ := t'
+  obtain rfl : u = (Y.faceIso g.idx s).idxIso ⟨t.val, t.property.1.le⟩ :=
+    (congrArg Subtype.val ht').symm.trans (codimOneFaceEquiv_apply_coe g.idx s t)
   exact intChainsLof_face_face g s hs ⟨t.val, t.property.1.le⟩ t.property.1
     t.property.2 z
 
