@@ -188,16 +188,10 @@ theorem intDifferential_comp_intChainsPushforward (φ : F.HomOver f G) (n : ℕ)
     map_finsum _ (Set.toFinite _)]
   -- The strata of codimension one of the cell of `f.map g.idx` are the images of those of the
   -- cell of `g.idx`.
-  have htop : (Z.cell (f.map g.idx)).dim ⊤ = (Y.cell g.idx).dim ⊤ := by
-    rw [← (f.iso g.idx).idxIso.map_top, PLCell.Iso.dim_idxIso]
-  let e : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} ≃
-      {s : (Z.cell (f.map g.idx)).Idx //
-        (Z.cell (f.map g.idx)).dim ⊤ = (Z.cell (f.map g.idx)).dim s + 1} :=
-    (f.iso g.idx).idxIso.toEquiv.subtypeEquiv fun s => by
-      rw [OrderIso.coe_toEquiv, htop, PLCell.Iso.dim_idxIso]
-  refine (finsum_comp_equiv e).symm.trans (finsum_congr fun s => ?_)
+  refine (finsum_comp_equiv (f.iso g.idx).codimOneEquiv).symm.trans (finsum_congr fun s => ?_)
   rw [intChainsPushforward_intChainsLof]
-  exact intChainsLof_face_pushforward φ g s.val s.property rfl (e s).property z
+  exact intChainsLof_face_pushforward φ g s.val s.property
+    (PLCell.Iso.coe_codimOneEquiv_apply _ s).symm ((f.iso g.idx).codimOneEquiv s).property z
 
 /-- **Naturality in the families**: for morphisms `Φ` over `f` from `F` to `G` and `Φ'` over `f`
 from `F'` to `G'`, and morphisms of families `φ : F.Hom F'` over `Y` and `ψ : G.Hom G'` over `Z`
