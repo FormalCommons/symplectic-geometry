@@ -5,27 +5,24 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Algebra.MulAction
-public import TauCeti.Topology.FiberBundle.Principal.MilnorJoin.Basic
+public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LabelAction
 
 /-!
-# The left action of a commutative group on Milnor's total space
+# Milnor's total space of a monoid, acted on by left multiplication of the labels
 
-Tau Ceti's `TauCeti.MilnorTotalSpace G` carries a right action of `G`, written as a left action
-of `Gᵐᵒᵖ` that multiplies every vertex label on the right
-(`TauCeti.MilnorTotalSpace.instMulActionOp`). When `G` is commutative, `MulOpposite.op` is an
-isomorphism `G ≃* Gᵐᵒᵖ`, and composing with it gives a left action of `G` itself
-(`MulAction.ofMulOpposite`). This file puts that action on `MilnorTotalSpace G`, and transfers to
-it the joint continuity (`TauCeti.MilnorTotalSpace.instContinuousSMul`) and the freeness
-(`TauCeti.MilnorTotalSpace.instIsCancelSMulOp`) of the right action.
+A monoid `G` acts on itself by left multiplication, so it acts on Tau Ceti's
+`TauCeti.MilnorTotalSpace G` on the vertex labels (`TauCeti.MilnorTotalSpace.instMulActionLabel`):
+`g • p` multiplies every label of `p` by `g` on the left. Its continuity and freeness are the
+general instances `TauCeti.MilnorTotalSpace.instContinuousSMulLabel` and
+`TauCeti.MilnorTotalSpace.instIsCancelSMulLabel`. Tau Ceti also gives `MilnorTotalSpace G` a
+right action of `G`, written as a left action of `Gᵐᵒᵖ` that multiplies every label on the right
+(`TauCeti.MilnorTotalSpace.instMulActionOp`). This file compares the two.
 
-## Main definitions and results
+## Main results
 
-* `TauCeti.MilnorTotalSpace.instMulActionOfComm`: for a commutative monoid `G`, the action of
-  `G` on `MilnorTotalSpace G` by `g • p = op g • p`.
-* `TauCeti.MilnorTotalSpace.instIsCentralScalar`: the two actions agree.
-* `TauCeti.MilnorTotalSpace.instContinuousSMulOfComm`: the action is jointly continuous.
-* `TauCeti.MilnorTotalSpace.instIsCancelSMulOfComm`: for a commutative group the action is free.
+* `TauCeti.MilnorTotalSpace.smul_basepoint`: `g` moves the basepoint to the vertex `vertex 0 g`.
+* `TauCeti.MilnorTotalSpace.instIsCentralScalar`: for a commutative monoid, the left and the right
+  action agree.
 
 ## References
 
@@ -42,53 +39,18 @@ namespace TauCeti.MilnorTotalSpace
 
 variable {G : Type*}
 
-section CommMonoid
+/-- Left multiplication by `g` moves the basepoint to the vertex `vertex 0 g`. -/
+@[simp] theorem smul_basepoint [MulOneClass G] (g : G) : g • basepoint G = vertex 0 g :=
+  ext_val (by
+    rw [val_smul, val_basepoint, Finsupp.mapDomain_single, val_vertex, smul_eq_mul, mul_one])
 
-variable [CommMonoid G]
-
-/-- For a commutative monoid `G`, the left action of `G` on `MilnorTotalSpace G` through the
-isomorphism `op : G ≃* Gᵐᵒᵖ`: `g • p` multiplies every vertex label of `p` by `g`. -/
-instance instMulActionOfComm : MulAction G (MilnorTotalSpace G) :=
-  MulAction.ofMulOpposite G _
-
-/-- The left action of a commutative monoid is its right action. -/
-instance instIsCentralScalar : IsCentralScalar G (MilnorTotalSpace G) :=
-  MulAction.isCentralScalar_ofMulOpposite
-
-/-- The left action of a commutative monoid preserves the weights. -/
-@[simp] theorem weight_smul' (g : G) (i : ℕ) (p : MilnorTotalSpace G) :
-    weight i (g • p) = weight i p := by
-  rw [← op_smul_eq_smul, weight_smul]
-
-/-- The left action of a commutative monoid preserves each coordinate set. -/
-theorem smul_mem_coordSet_iff' (g : G) {i : ℕ} {p : MilnorTotalSpace G} :
-    g • p ∈ coordSet G i ↔ p ∈ coordSet G i := by
-  rw [← op_smul_eq_smul, smul_mem_coordSet_iff]
-
-/-- On a coordinate set, the left action multiplies the label by `g`. -/
-@[simp] theorem label_smul (g : G) {i : ℕ} {p : MilnorTotalSpace G} (hp : p ∈ coordSet G i) :
-    label i (g • p) = g * label i p := by
-  rw [← op_smul_eq_smul, label_op_smul g hp, mul_comm]
-
-/-- The left action multiplies the label of a vertex by `g`. -/
-@[simp] theorem smul_vertex (g : G) (i : ℕ) (a : G) : g • vertex i a = vertex i (g * a) := by
-  rw [← op_smul_eq_smul, op_smul_vertex, mul_comm]
-
-/-- The left action of `g` moves the basepoint to the vertex `vertex 0 g`. -/
-@[simp] theorem smul_basepoint (g : G) : g • basepoint G = vertex 0 g := by
-  rw [← op_smul_eq_smul, op_smul_basepoint]
-
-/-- The left action of a commutative topological monoid on `MilnorTotalSpace G` is jointly
-continuous. -/
-instance instContinuousSMulOfComm [TopologicalSpace G] [ContinuousMul G] :
-    ContinuousSMul G (MilnorTotalSpace G) :=
-  MulAction.continuousSMul_ofMulOpposite
-
-end CommMonoid
-
-/-- The left action of a commutative group on `MilnorTotalSpace G` is free. -/
-instance instIsCancelSMulOfComm [CommGroup G] : IsCancelSMul G (MilnorTotalSpace G) :=
-  MulAction.isCancelSMul_ofMulOpposite
+/-- For a commutative monoid `G`, multiplying the labels of a point of `MilnorTotalSpace G` on
+the left by `g` is multiplying them on the right by `g`. -/
+instance instIsCentralScalar [CommMonoid G] : IsCentralScalar G (MilnorTotalSpace G) where
+  op_smul_eq_smul g p := by
+    refine ext_val ?_
+    rw [val_op_smul, val_smul]
+    simp_rw [smul_eq_mul, mul_comm g]
 
 end TauCeti.MilnorTotalSpace
 

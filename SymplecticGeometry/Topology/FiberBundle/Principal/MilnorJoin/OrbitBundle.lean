@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber
 public import TauCeti.Topology.Algebra.GroupAction.Orbit.Trivialization
 public import TauCeti.Topology.FiberBundle.MapFiber
-public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LeftAction
+public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LabelAction
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 
 /-!
@@ -17,7 +17,7 @@ import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 Let a commutative group `G`, with a topology in which inversion is continuous, act continuously
 on a space `X`, and let `f : X → TauCeti.MilnorTotalSpace G` be a continuous equivariant map, for
 the left action of `G` on Milnor's total space that multiplies the vertex labels
-(`TauCeti.MilnorTotalSpace.instMulActionOfComm`). Then the projection `X → X ⧸ G` to the orbit
+(`TauCeti.MilnorTotalSpace.instMulActionLabel`). Then the projection `X → X ⧸ G` to the orbit
 space is a principal `G`-bundle. Over the open set of orbits whose points have positive `i`-th
 Milnor weight under `f`, the `i`-th label `x ↦ label i (f x)` is equivariant, and so trivializes
 the projection there (`TauCeti.orbitTrivialization`). This repeats, for `X` in place of
@@ -85,7 +85,8 @@ theorem mk_mem_milnorOrbitBaseSet_iff (hf_smul : ∀ (g : G) (x : X), f (g • x
   refine ⟨?_, fun hx ↦ ⟨x, hx, rfl⟩⟩
   rintro ⟨y, hy, hyx⟩
   obtain ⟨g, rfl⟩ := MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq.1 hyx.symm
-  rwa [mem_preimage, hf_smul, MilnorTotalSpace.smul_mem_coordSet_iff'] at hy
+  rwa [mem_preimage, hf_smul, ← mem_preimage (f := (g • ·)),
+    MilnorTotalSpace.preimage_smul_coordSet] at hy
 
 /-- For an equivariant `f`, the preimage of `milnorOrbitBaseSet f i` in `X` is
 `f ⁻¹' coordSet G i`. -/
@@ -120,7 +121,7 @@ def milnorOrbitTrivialization (hf : Continuous f)
       exact (MilnorTotalSpace.continuousOn_label i).comp hf.continuousOn fun _ hx ↦ hx)
     (fun g x hx ↦ by
       rw [preimage_milnorOrbitBaseSet hf_smul] at hx
-      rw [hf_smul, MilnorTotalSpace.label_smul g hx])
+      rw [hf_smul, MilnorTotalSpace.label_smul_of_mem_coordSet g hx, smul_eq_mul])
 
 variable {hf : Continuous f} {hf_smul : ∀ (g : G) (x : X), f (g • x) = g • f x}
 

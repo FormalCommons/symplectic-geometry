@@ -31,12 +31,8 @@ join `X * X * ⋯` (Milnor, *Construction of universal bundles, II*, §2).
 * `TauCeti.MilnorTotalSpace.instIsCancelSMulLabel`: the action is free (cancellative) when that
   on `X` is.
 
-No commutativity is assumed. For a commutative `G` acting on itself by multiplication, the
-action of this file and `TauCeti.MilnorTotalSpace.instMulActionOfComm`
-(`SymplecticGeometry/Topology/FiberBundle/Principal/MilnorJoin/LeftAction.lean`, which this file
-does not import) agree only up to `mul_comm`. For `Gᵐᵒᵖ` acting on `G` by right
-multiplication, the `SMul` of this file unfolds to Tau Ceti's
-`TauCeti.MilnorTotalSpace.instSMulOp`.
+No commutativity is assumed. For `Gᵐᵒᵖ` acting on `G` by right multiplication, the `SMul` of
+this file unfolds to Tau Ceti's `TauCeti.MilnorTotalSpace.instSMulOp`.
 
 The proof of `instContinuousSMulLabel` follows that of Tau Ceti's
 `TauCeti.MilnorTotalSpace.instContinuousSMul`, and the cancellation of the acting element in
