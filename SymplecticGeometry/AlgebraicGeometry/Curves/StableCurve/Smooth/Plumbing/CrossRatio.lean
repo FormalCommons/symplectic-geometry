@@ -16,7 +16,6 @@ import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Topology.Constructions.Pi
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 public import SymplecticGeometry.Topology.Constructions.Subtype
-import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 /-!
 # The plumbing of a stable tree of spheres
@@ -334,11 +333,8 @@ theorem projDiv_crossRatioNum_mem_range {c : C.Flag → ℂ} (hc : ∀ f, c f �
   have hinj : Function.Injective fun i ↦ ofHomogeneous (C.markVector M m w₀ i) := by
     intro i j hpij
     by_contra hne
-    refine absurd ((ofHomogeneous_eq_ofHomogeneous_iff (hv w₀ i) (hv w₀ j)).1 hpij) ?_
-    obtain ⟨a, ha, hai⟩ := hT w₀ (C.marking.point i).1 i
-    obtain ⟨b, hb, hbj⟩ := hT w₀ (C.marking.point i).1 j
-    rw [hai, hbj, Matrix.det_of_smul_smul, Matrix.det_of_mulVec_mulVec, ← mul_assoc]
-    exact mul_ne_zero (mul_ne_zero (mul_ne_zero ha hb) (hdetT _ _)) (hij i j hne)
+    exact C.det_markVector_ne_zero_of_det_markVector_ne_zero hc hM m w₀ (hij i j hne)
+      ((ofHomogeneous_eq_ofHomogeneous_iff (hv w₀ i) (hv w₀ j)).1 hpij)
   refine ⟨⟨_, hinj⟩, funext fun q ↦ ?_⟩
   obtain ⟨h01, h02, h12⟩ := hq q
   rw [StableCurve.crossRatios_apply, C.projDiv_crossRatioNum_crossRatioDen (hv _ _) h01 h02 h12]
