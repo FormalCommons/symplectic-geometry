@@ -48,11 +48,12 @@ parameters need the thick domain (`TreeCurve.continuousWithinAt_bubbleNodeGluing
 `‖τ f / u‖ ^ 2 ≤ ‖τ f‖` on the thick domain. At the base point these parameters are
 `((0, 0), m₀)`, `m₀` the coordinates `TreeCurve.bubbleNodeVec` of the marks of `C.bubbleNode f`,
 which is stable and on which these coordinates separate the special points
-(`TreeCurve.eq_of_det_bubbleNodeVec_eq_zero`). So the
-statements of `Smooth/Plumbing/Branch.lean` on that tree give the continuity of its cross ratios
-and their membership in `moduliSet` near the parameters, and `ContinuousWithinAt.subtype_mkD`
-concludes. The thick domain is closed (`TreeCurve.isClosed_setOf_mem_reglueThickDomain`), so off
-it the continuity within it holds trivially.
+(`TreeCurve.eq_of_det_bubbleNodeVec_eq_zero`). So the statements of
+`Smooth/Plumbing/Branch.lean` on that tree give the continuity of its cross ratios and their
+membership in `moduliSet` near the parameters, from which the continuity follows
+(`TreeCurve.continuousWithinAt_of_eventually_coe_eq_branchCrossRatios`). The thick domain is
+closed (`TreeCurve.isClosed_setOf_mem_reglueThickDomain`), so off it the continuity within it
+holds trivially.
 
 ## Main results
 
@@ -108,11 +109,11 @@ theorem reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {s : Bool}
           (adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w) 1))
         fun o ↦ o.elim ![1, 1] (C.reglueMarks y x))
         (C.reglueMoveDefault hC x v w) := by
-  have hd := Matrix.det_of_mulVec_eq_neg_adjugate_mul_mulVec (Z (f, s)) (σ (f, s)) w
+  have hd := adjugate_mul_affine_mulVec_zero_eq_zero_iff (Z (f, s)) (σ (f, s)) w
   by_cases h₀ : (adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w) 0 = 0
   · -- The point `w` is the moved flag point of `(f, s)`, whose node then stays.
     have hτ : τ f = 0 := C.eq_zero_of_mem_reglueThickDomain hw hv h₀ h₁
-    rw [C.reglueMove_eq_mkD_of_branch hC (f, s) hv hτ (by rw [hd, h₀, neg_zero])
+    rw [C.reglueMove_eq_mkD_of_branch hC (f, s) hv hτ (hd.1 h₀)
       fun e he _ hde ↦ ?_]
     · rw [reglueBubbleCrossRatios_def, h₀, zero_div, C.bubbleNodeGluing_zero_of_eq_zero s hτ]
     · by_contra hne
@@ -123,8 +124,7 @@ theorem reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {s : Bool}
       intro e he _
       by_cases hes : e = (f, s)
       · subst hes
-        rw [hd]
-        exact neg_ne_zero.2 h₀
+        exact mt hd.2 h₀
       · exact hn e he hes
     obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
     rw [C.reglueMove_eq_mkD hC hz hns, reglueMoveCrossRatios_def,
@@ -163,8 +163,7 @@ theorem eventually_adjugate_mulVec_one_ne_zero {f : C.Flag} {s : Bool}
       ℂ := fun p ↦ (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1
   have hc : Continuous F := by fun_prop
   refine hc.continuousAt.eventually_ne fun h1 ↦ ?_
-  have h0 := Matrix.det_of_mulVec_eq_neg_adjugate_mul_mulVec (Z (f, s)) 0 w₀
-  rw [← hZ (f, s), hd₀, eq_comm, neg_eq_zero] at h0
+  have h0 := (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ 0 w₀).2 (hZ (f, s) ▸ hd₀)
   simp only [F, Prod.fst_zero] at h1
   -- `Pi.zero_apply` alone does not match: the branch `(f, s)` has the type `C.Flag × Bool`, which
   -- is the type of the branches only once `serreGraph` is unfolded.
@@ -354,8 +353,7 @@ theorem eventually_continuousWithinAt_reglueMove_of_flagPoint (hC : C.IsStable) 
   have h₁ := C.eventually_adjugate_mulVec_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀
   have hΦ₀ : Φ (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       w₀) = ((0, 0), fun j ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j)) := by
-    have h0 := Matrix.det_of_mulVec_eq_neg_adjugate_mul_mulVec (Z (f, s)) 0 w₀
-    rw [← hZ (f, s), hd₀, eq_comm, neg_eq_zero] at h0
+    have h0 := (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ 0 w₀).2 (hZ (f, s) ▸ hd₀)
     simp only [Φ, Prod.fst_zero, Prod.snd_zero, extendBubbleNode_zero]
     rw [show (0 : (serreGraph C.data).E → ℂ) (f, s) = 0 from Pi.zero_apply _, h0, zero_div,
       C.bubbleNodeGluing_zero_of_eq_zero s (Pi.zero_apply f), reglueMarks_self]
@@ -399,15 +397,12 @@ theorem eventually_continuousWithinAt_reglueMove_of_flagPoint (hC : C.IsStable) 
   swap
   · exact continuousWithinAt_of_notMem_closure
       ((C.isClosed_setOf_mem_reglueThickDomain v Z).closure_eq ▸ hpT)
-  obtain ⟨hcp, hmp, h₁p, -⟩ := hp.self_of_nhds hpT
-  have hg := (hcp.comp_continuousWithinAt (hΦ p hpT h₁p)).subtype_mkD
-    (eventually_nhdsWithin_iff.2 (hp.mono fun _ h h' ↦ (h h').2.1)) hmp
-    ((C.bubbleNode f).toModuli (IsStable.bubbleNode C f hC))
-  refine hg.congr_of_eventuallyEq_of_mem ?_ hpT
+  obtain ⟨hcp, -, h₁p, -⟩ := hp.self_of_nhds hpT
+  refine (C.bubbleNode f).continuousWithinAt_of_eventually_coe_eq_branchCrossRatios hcp
+    (hΦ p hpT h₁p) ?_ hpT
   filter_upwards [eventually_nhdsWithin_iff.2 hp] with p' h'
   obtain ⟨-, hm', -, hf'⟩ := h'
-  rw [hf']
-  exact Subtype.ext ((Subtype.coe_mkD_of_pos hm' _).trans (Subtype.coe_mkD_of_pos hm' _).symm)
+  rw [hf', Subtype.coe_mkD_of_pos hm']
 
 end Near
 
