@@ -77,9 +77,9 @@ neighbourhood of `γ`
 (`BoxChainData.IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin`).
 On it the reading is injective, by the injectivity of the joint reading on the chart levels at
 fixed box parameters
-(`SymplecticGeometry.BrokenTrajectoryChart.exists_injOn_jointLevelCoords`, which also takes `B`
-so small that the points on the chart levels stay where the `φ s` are `C¹`). Near `0`, the values
-of the reading are hit by the records of the chains at the points that
+(`SymplecticGeometry.BrokenTrajectoryChart.exists_injOn_jointLevelCoords`, whose bound `a'` and
+set `W` are also so small that the points on the chart levels stay where the `φ s` are `C¹`).
+Near `0`, the values of the reading are hit by the records of the chains at the points that
 `SymplecticGeometry.BoxChainData.IsBrokenEndChainsChart.exists_levelCoords_eq` gives, which tend
 to `γ`; the points of a record on the chart levels are those of its chain, by
 `IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq_chainLevelPoints`.
@@ -91,8 +91,9 @@ transit time between two levels.
 
 The charts give the space of broken trajectories the topological structure of a manifold with
 corners whose depth is the number of breaks, as [Wehrheim2012], Theorem 2.3, states with a smooth
-structure; the case here is the interior chart at an unbroken trajectory between a maximum and a
-minimum. The corner-ball model and the chart theorem are those of Tau Ceti's
+structure; the first case here is the interior chart at an unbroken trajectory between a maximum
+and a minimum, and the second gives the charts at the broken trajectories with a box. The
+corner-ball model and the chart theorem are those of Tau Ceti's
 `TauCeti/Geometry/Manifold/Corners/CornerBall.lean`; the corner that such charts model at a
 twice-broken trajectory is built, for the model gluing in split hyperbolic boxes, in Tau Ceti's
 `TauCeti/Analysis/Calculus/Morse/Gluing/Corner.lean`.
@@ -392,7 +393,7 @@ theorem exists_isCompact_image_chainLevelPoints_mem_nhdsWithin
       (cond be (C.D.c (n + 1)) y)]
         C.D.chainLevelPoints (C.P (0, C.ι C.y₀, C.v₀)) lv (f (cond be (C.D.c (n + 1)) y))
           (f (cond bs (C.D.c 1) x))) :
-    ∃ B ⊆ U, IsCompact B ∧
+    ∃ B ⊆ U, B ∈ 𝓝 C.q₀ ∧ IsCompact B ∧
       (fun q ↦ C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv
         (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))) '' B ⊆ N₀ ∧
       IsCompact ((fun q ↦ C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv
@@ -413,7 +414,7 @@ theorem exists_isCompact_image_chainLevelPoints_mem_nhdsWithin
   have : T2Space ((univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) : Set _) :=
     hemb.isEmbedding.t2Space
   obtain ⟨B, hBq, hBsub, hBc⟩ := local_compact_nhds (inter_mem hU hLN₀)
-  exact ⟨B, fun q hq ↦ (hBsub hq).1, hBc, image_subset_iff.2 fun q hq ↦ (hBsub hq).2,
+  exact ⟨B, fun q hq ↦ (hBsub hq).1, hBq, hBc, image_subset_iff.2 fun q hq ↦ (hBsub hq).2,
     hBc.image hemb.continuous,
     nhdsWithin_le_of_mem hrange (hemb.isInducing.image_mem_nhdsWithin hBq)⟩
 
@@ -480,8 +481,8 @@ Then there are an open neighbourhood `O` of `γ`, `δ > 0`, functions `τ j` on 
 trajectories, continuous on `O`, that vanish at a point `γ'` of `O` exactly when the point of
 `γ'` on the level of `c (j + 1)` is `c (j + 1)`, and a homeomorphism `χ` from `O` onto the corner
 ball `TauCeti.cornerBall (Fin k) V δ`, `V = ∀ s, ℝ^(d s)`, that sends `γ'` to the `τ j γ'` and the
-differences `φ s (extChartAt (z' s) (γ'(b s))) - φ s (extChartAt (z' s) (z' s))`. The `τ j`
-are the box parameters of the chains of `C.e`, read on their records
+differences `φ s (extChartAt (z' s) (γ'(b s))) - φ s (extChartAt (z' s) (z' s))`. The proof takes
+for the `τ j` the box parameters of the chains of `C.e`, read on their records
 (`BoxChainData.IsBrokenEndChainsChart.exists_cornerCoords`). -/
 theorem exists_levelChart (hMS : IsMorseSmaleGradient g f)
     (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
@@ -604,7 +605,7 @@ theorem exists_levelChart (hMS : IsMorseSmaleGradient g f)
       (f (cond bs (C.D.c 1) x))
   -- A compact neighbourhood `B` of `C.q₀` in the cube, inside `[0, a'] ^ k ×ˢ W`, whose records
   -- lie in `N₀` and form a compact neighbourhood `N` of `γ`.
-  obtain ⟨B, hBA, -, hBN₀, hBc, hBγ⟩ := C.exists_isCompact_image_chainLevelPoints_mem_nhdsWithin
+  obtain ⟨B, hBA, -, -, hBN₀, hBc, hBγ⟩ := C.exists_isCompact_image_chainLevelPoints_mem_nhdsWithin
     hisol (C.preimage_pi_Icc_prod_mem_nhds_q₀ ha' hW) hN₀
   rw [← hγ] at hBγ hτ0
   set N : Set ((negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
