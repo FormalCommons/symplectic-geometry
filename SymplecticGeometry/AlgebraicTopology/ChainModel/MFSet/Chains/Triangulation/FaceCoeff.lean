@@ -36,10 +36,27 @@ standard generators correspond
 same steps, for the assignment by dimension and in the cylinder MF-set, are those of
 `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cylinderGenerator_atOne`.
 
+The file also compares the orientations of a simplex `ρ` in the face of `τ.cell i` at `s` and of
+its image `ρ'` in `τ.cell (Y.faceIdx i s)` under `τ.faceIso i s`
+(`MFSet.Triangulation.SimplexAssignment.orientationEquiv_iso_faceOrderIso_stdSimplexOrientation`):
+when `τ.vertexEquiv i s` is increasing on the simplex of the face that `ρ` comes from, the
+transported standard orientation of `ρ'`, read in `S.cell (a.idx i ρ)` along
+`a.idx_faceOrderIso`, is that of `ρ`.
+The proof reads the compatibility `a.iso_faceOrderIso` on standard simplices
+(`MFSet.Triangulation.SimplexAssignment.stdSimplexCongr_comp_iso_faceOrderIso`), through
+`SymplecticGeometry.PLCell.Iso.cylinder_face_atOne_comp_cylinderFaceAtOneIso` and
+`SymplecticGeometry.PLCell.faceFaceIso_comp_cylinderFaceAtOneIso`, as
+`SymplecticGeometry.MFSet.Triangulation.cylinder_faceIso_face_atOne_comp_stdSimplexIsoSimplex`
+does for the assignment by dimension.
+
 ## Main results
 
 * `MFSet.Triangulation.SimplexAssignment.orientationEquiv_faceCoeff_stdSimplexOrientation`: the
   face coefficient of the transported standard orientation of a simplex.
+* `MFSet.Triangulation.SimplexAssignment.stdSimplexCongr_comp_iso_faceOrderIso`: the
+  compatibility of an assignment of simplices with faces, read on standard simplices.
+* `MFSet.Triangulation.SimplexAssignment.orientationEquiv_iso_faceOrderIso_stdSimplexOrientation`:
+  the transported standard orientations of a simplex in a face of a cell and of its image.
 
 ## References
 
@@ -151,6 +168,94 @@ theorem orientationEquiv_faceCoeff_stdSimplexOrientation (a : τ.SimplexAssignme
   refine (PLCell.Iso.orientationEquiv_comp_apply _ _ (OrderIso.map_top _) (OrderIso.map_top _)
     _).symm.trans ?_
   exact congrArg _ (PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation E _)
+
+/-- **The compatibility of an assignment of simplices with faces, on standard simplices.** Let `ρ`
+be a simplex of the triangulation of `τ.cell i` in the face at `s`, `ρ''` the simplex of the
+triangulation of the face at `s` that it comes from, and `ρ'` the image of `ρ''` in the
+triangulation of `τ.cell (Y.faceIdx i s)` under `τ.faceIso i s`. Precomposed with the isomorphisms
+of standard simplices along the bijections of vertices `ρ'' ≃ ρ'` (through `τ.vertexEquiv i s`) and
+`ρ'' ≃ ρ` (through `faceVertexEmb s`), the map `a.iso (Y.faceIdx i s) ρ'`, followed by the
+identification of cells along `a.idx_faceOrderIso`, and the map `a.iso i ρ` agree. This is
+`a.iso_faceOrderIso` with the cylinders cancelled. -/
+theorem stdSimplexCongr_comp_iso_faceOrderIso (a : τ.SimplexAssignment S) (i : Y.ι)
+    (s : (τ.cell i).Idx) {ρ : Face (τ.cell i).triangulation.K}
+    (hc : (atOne ρ : (τ.cell i).CylinderIdx) ≤ interval s) :
+    stdSimplexCongr
+        (((facePreimage ρ.val (atOne_le_interval_iff.mp hc)).val.equivMap
+          (τ.vertexEquiv i s).toEmbedding).trans
+          (Finset.equivOfEq (Iso.faceOrderIso_apply_val (τ.faceIso i s) (τ.vertexEquiv i s)
+            (τ.realizes_faceIso i s) (facePreimage ρ.val (atOne_le_interval_iff.mp hc))).symm)) ≫
+      a.iso (Y.faceIdx i s) (Iso.faceOrderIso (τ.faceIso i s) (τ.vertexEquiv i s)
+        (τ.realizes_faceIso i s) (facePreimage ρ.val (atOne_le_interval_iff.mp hc))) ≫
+      eqToHom (congrArg S.cell (a.idx_faceOrderIso i s ρ hc)) =
+    stdSimplexCongr
+        (((facePreimage ρ.val (atOne_le_interval_iff.mp hc)).val.equivMap
+          ((τ.cell i).faceVertexEmb s)).trans
+          (Finset.equivOfEq (map_coe_facePreimage ρ.val (atOne_le_interval_iff.mp hc)))) ≫
+      a.iso i ρ := by
+  set f := τ.faceIso i s
+  set e := τ.vertexEquiv i s
+  set he := τ.realizes_faceIso i s
+  set ρ'' := facePreimage ρ.val (atOne_le_interval_iff.mp hc)
+  let t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx := ⟨atOne ρ, hc⟩
+  have h2 : (cylinderFaceIntervalIso (τ.cell i) s).idxIso t = atOne ρ'' :=
+    cylinderFaceIntervalIso_idxIso_apply_atOne hc
+  refine (cancel_epi ((cylinderFaceIntervalIso (τ.cell i) s).face t ≫
+    eqToHom (congrArg ((τ.cell i).face s).cylinder.face h2) ≫ cylinderFaceAtOneIso ρ'')).mp ?_
+  have h := a.iso_faceOrderIso i s t hc rfl
+  rw [Iso.face_comp, (comp_eqToHom_iff _ _ _).mp (eqToHom_naturality (Iso.face _) h2)] at h
+  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp] at h ⊢
+  rw [← Iso.cylinder_face_atOne_comp_cylinderFaceAtOneIso_assoc f e he ρ'']
+  refine h.trans ?_
+  rw [← faceFaceIso_comp_cylinderFaceAtOneIso_assoc (X := τ.cell i) hc]
+
+/-- **The standard orientations of a simplex and of its image in a face of `Y`.** Let `ρ` be a
+simplex of the triangulation of `τ.cell i` in the face at `s`, and `ρ'` its image in the
+triangulation of `τ.cell (Y.faceIdx i s)` under `τ.faceIso i s`. If `τ.vertexEquiv i s` is
+increasing on `facePreimage ρ`, the simplex of the triangulation of the face at `s` that `ρ`
+comes from (as it is when `τ` is ordered, `SymplecticGeometry.MFSet.Triangulation.isOrdered_def`),
+then the transport along `a.iso (Y.faceIdx i s) ρ'` of the standard generator of the standard
+simplex on the vertices of `ρ'`, read in `S.cell (a.idx i ρ)` along `a.idx_faceOrderIso`, is the
+transport along `a.iso i ρ` of the standard generator for `ρ`. -/
+theorem orientationEquiv_iso_faceOrderIso_stdSimplexOrientation (a : τ.SimplexAssignment S)
+    (i : Y.ι) (s : (τ.cell i).Idx) {ρ : Face (τ.cell i).triangulation.K}
+    (hc : (atOne ρ : (τ.cell i).CylinderIdx) ≤ interval s)
+    (hmono : StrictMonoOn (τ.vertexEquiv i s)
+      ((facePreimage ρ.val (atOne_le_interval_iff.mp hc)).val : Set _)) :
+    PLCell.Iso.orientationEquiv (eqToHom (congrArg S.cell (a.idx_faceOrderIso i s ρ hc)))
+        (OrderIso.map_top _)
+        ((a.iso (Y.faceIdx i s) (Iso.faceOrderIso (τ.faceIso i s) (τ.vertexEquiv i s)
+            (τ.realizes_faceIso i s)
+            (facePreimage ρ.val (atOne_le_interval_iff.mp hc)))).orientationEquiv
+          (OrderIso.map_top _) (stdSimplexOrientation ⊤)) =
+      (a.iso i ρ).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤) := by
+  set f := τ.faceIso i s
+  set e := τ.vertexEquiv i s
+  set he := τ.realizes_faceIso i s
+  set ρ'' := facePreimage ρ.val (atOne_le_interval_iff.mp hc)
+  set ρ' := Iso.faceOrderIso f e he ρ''
+  -- The vertices of `ρ''` are those of `ρ` through `faceVertexEmb`, and those of `ρ'` through `e`,
+  -- in the same order.
+  let E₁ : ρ''.val ≃o ρ.val :=
+    { toEquiv := (ρ''.val.equivMap ((τ.cell i).faceVertexEmb s)).trans
+        (Finset.equivOfEq (map_coe_facePreimage ρ.val (atOne_le_interval_iff.mp hc)))
+      map_rel_iff' := ((τ.cell i).strictMono_faceVertexEmb (s := s)).le_iff_le }
+  let E₂ : ρ''.val ≃o ρ'.val :=
+    { toEquiv := (ρ''.val.equivMap e.toEmbedding).trans
+        (Finset.equivOfEq (Iso.faceOrderIso_apply_val f e he ρ'').symm)
+      map_rel_iff' := fun {x y} => hmono.le_iff_le x.property y.property }
+  have H := a.stdSimplexCongr_comp_iso_faceOrderIso i s hc
+  -- The goal is not type-correct at the transparency of `rw`, so the steps are terms, as above.
+  refine (congrArg _ (congrArg _ (PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation
+    E₂ (OrderIso.map_top _)).symm)).trans ?_
+  refine (congrArg _ (PLCell.Iso.orientationEquiv_comp_apply _ _ _ _ _)).trans ?_
+  refine (PLCell.Iso.orientationEquiv_comp_apply _ _ _ _ _).trans ?_
+  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
+    ((Category.assoc _ _ _).trans H) _ (OrderIso.map_top _)) _).trans ?_
+  refine (PLCell.Iso.orientationEquiv_comp_apply _ _ (OrderIso.map_top _) (OrderIso.map_top _)
+    _).symm.trans ?_
+  exact congrArg _ (PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation E₁ _)
 
 end Triangulation.SimplexAssignment
 
