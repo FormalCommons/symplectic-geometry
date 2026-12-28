@@ -324,32 +324,24 @@ morphisms of MF-sets of bases are `(prodBaseProdAssoc Y Y' M).hom` and its inver
 @[expose]
 def prodMFSetProdAssoc : (Y.prod Y').prodMFSet M ≅ Y.prod (Y'.prodMFSet M) where
   hom :=
-    { spaceMap := ContinuousMap.id _
-      spaceMap_smul _ _ := rfl
-      base := (prodBaseProdAssoc Y Y' M).hom
-      shift _ _ := 0
-      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
+    Hom.ofBase (ContinuousMap.id _) (fun _ _ => rfl) (prodBaseProdAssoc Y Y' M).hom fun p n => by
       -- At `p`, this is the compatibility of the mixed associator of circle cells with the maps
       -- to the spaces.
-      smul_map p n := by
-        have h := (CircleCell.prodCellAssoc (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
-          (M.cell p.2)).smul_map_baseIso n
-        rw [CircleCell.prodCellAssoc_shift_apply, CircleCell.prodCellAssoc_baseIso] at h
-        exact h }
+      have h := (CircleCell.prodCellAssoc (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+        (M.cell p.2)).smul_map_baseIso n
+      rw [CircleCell.prodCellAssoc_shift_apply, AddCircle.toCircle_zero, one_smul,
+        CircleCell.prodCellAssoc_baseIso] at h
+      exact h
   inv :=
-    { spaceMap := ContinuousMap.id _
-      spaceMap_smul _ _ := rfl
-      base := (prodBaseProdAssoc Y Y' M).inv
-      shift _ _ := 0
-      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
-      smul_map q n := by
-        -- At `q`, this is the compatibility of the inverse of the mixed associator.
-        have h := (inv (CircleCell.prodCellAssoc (Y.circleCell q.1) (Y'.circleCell q.2.1)
-          (M.cell q.2.2))).smul_map_baseIso n
-        rw [CircleCell.inv_shift_apply, CircleCell.prodCellAssoc_shift_apply, neg_zero,
-          CircleCell.inv_baseIso, CircleCell.prodCellAssoc_baseIso] at h
-        rw [prodBaseProdAssoc_inv_iso]
-        exact h }
+    Hom.ofBase (ContinuousMap.id _) (fun _ _ => rfl) (prodBaseProdAssoc Y Y' M).inv fun q n => by
+      -- At `q`, this is the compatibility of the inverse of the mixed associator.
+      have h := (inv (CircleCell.prodCellAssoc (Y.circleCell q.1) (Y'.circleCell q.2.1)
+        (M.cell q.2.2))).smul_map_baseIso n
+      rw [CircleCell.inv_shift_apply, CircleCell.prodCellAssoc_shift_apply, neg_zero,
+        AddCircle.toCircle_zero, one_smul, CircleCell.inv_baseIso,
+        CircleCell.prodCellAssoc_baseIso] at h
+      rw [prodBaseProdAssoc_inv_iso]
+      exact h
   hom_inv_id := hom_ext (rfl) (prodBaseProdAssoc Y Y' M).hom_inv_id
   inv_hom_id := hom_ext (rfl) (prodBaseProdAssoc Y Y' M).inv_hom_id
 
