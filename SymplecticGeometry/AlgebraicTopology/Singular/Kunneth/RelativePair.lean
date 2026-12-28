@@ -51,9 +51,11 @@ it descends along the two quotient maps (`Homotopy.descCokernel₂`).
 * `TopCat.shuffleAlexanderWhitneyPair`: the relative Alexander–Whitney map of the pairs after
   `TopCat.shuffleSmallPair`, an endomorphism of `C(X, A; R) ⊗ C(Y, B; S)`.
 * `TopCat.shuffleAlexanderWhitneyPairHomotopy`: the homotopy from it to the identity.
-* `TopCat.singularHomologyCrossRelPairBilinear`: with coefficients in a commutative ring `k`,
+* `TopCat.singularHomologyCrossRelPairLinear`: with coefficients in a commutative ring `k`,
   the cross product of the pairs followed by the change of coefficients along the unitor
-  `k ⊗ k ≅ k`, which multiplies coefficients, curried into a `k`-bilinear map
+  `k ⊗ k ≅ k`, which multiplies coefficients, as a morphism
+  `Hₚ(X, A; k) ⊗ H_q(Y, B; k) ⟶ Hₙ(X × Y, A × Y ∪ X × B; k)`.
+* `TopCat.singularHomologyCrossRelPairBilinear`: the same, curried into a `k`-bilinear map
   `Hₚ(X, A; k) → H_q(Y, B; k) → Hₙ(X × Y, A × Y ∪ X × B; k)`. Statements about it compose with
   maps of pairs and with the linear structure of the homology modules directly.
 
@@ -86,8 +88,9 @@ it descends along the two quotient maps (`Homotopy.descCokernel₂`).
 * `TopCat.singularHomologyCrossRelPairBilinear_apply`: the bilinear cross product is the cross
   product of the pairs with coefficients `𝟙_ (ModuleCat k)` followed by the change of
   coefficients along the unitor.
-* `TopCat.singularHomologyCrossRelPairBilinear_naturality`: `(f × g)_* (a × b) = f_* a × g_* b`
-  for the bilinear cross product and maps of pairs `f` and `g`.
+* `TopCat.singularHomologyCrossRelPairLinear_naturality` and
+  `TopCat.singularHomologyCrossRelPairBilinear_naturality`: `(f × g)_* (a × b) = f_* a × g_* b`
+  for the cross product with coefficients in `k`, in both forms, and maps of pairs `f` and `g`.
 
 The proof of the coefficient naturality adapts that of
 `TopCat.singularHomologyCrossRel_naturality` (Tau Ceti,
@@ -638,19 +641,48 @@ section Bilinear
 
 variable (k : Type w) [CommRing k] (X Y : TopCat.{w}) (A : Set X) (B : Set Y)
 
+/-- **The cross product of two pairs with coefficients in a commutative ring** `k`, as a morphism
+`Hₚ(X, A; k) ⊗ H_q(Y, B; k) ⟶ Hₙ(X × Y, A × Y ∪ X × B; k)`, for `p + q = n`: the cross product of
+the pairs, followed by the change of coefficients along the left unitor `k ⊗ k ≅ k`, which
+multiplies them. -/
+def singularHomologyCrossRelPairLinear (p q n : ℕ) (h : p + q = n) :
+    (TopPair.ofSubset A).singularHomology (ModuleCat.of k k) p ⊗
+        (TopPair.ofSubset B).singularHomology (ModuleCat.of k k) q ⟶
+      (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomology
+        (ModuleCat.of k k) n :=
+  singularHomologyCrossRelPair X Y A B (ModuleCat.of k k) (ModuleCat.of k k) p q n h ≫
+    (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
+      (λ_ (𝟙_ (ModuleCat.{w} k))).hom n
+
+/-- The cross product of two pairs with coefficients in `k` is the cross product of the pairs
+followed by the change of coefficients along the unitor. The unitor is that of the monoidal unit
+`𝟙_ (ModuleCat k)`, which is `ModuleCat.of k k` by definition. -/
+theorem singularHomologyCrossRelPairLinear_def (p q n : ℕ) (h : p + q = n) :
+    singularHomologyCrossRelPairLinear k X Y A B p q n h =
+      singularHomologyCrossRelPair X Y A B (ModuleCat.of k k) (ModuleCat.of k k) p q n h ≫
+        (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
+          (λ_ (𝟙_ (ModuleCat.{w} k))).hom n :=
+  (rfl)
+
 /-- **The bilinear cross product of two pairs** with coefficients in a commutative ring `k`:
 the `k`-bilinear map `Hₚ(X, A; k) × H_q(Y, B; k) → Hₙ(X × Y, A × Y ∪ X × B; k)`, for `p + q = n`,
-given by the cross product of the pairs followed by the identification `k ⊗ k ≅ k` of the
-coefficients by the left unitor, which multiplies them. -/
+which is `TopCat.singularHomologyCrossRelPairLinear` curried: the cross product of the pairs
+followed by the identification `k ⊗ k ≅ k` of the coefficients by the left unitor. -/
 def singularHomologyCrossRelPairBilinear (p q n : ℕ) (h : p + q = n) :
     ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) p : ModuleCat.{w} k) →ₗ[k]
       ((TopPair.ofSubset B).singularHomology (ModuleCat.of k k) q : ModuleCat.{w} k) →ₗ[k]
         ((TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomology
           (ModuleCat.of k k) n : ModuleCat.{w} k) :=
-  TensorProduct.curry
-    (singularHomologyCrossRelPair X Y A B (𝟙_ (ModuleCat.{w} k)) (𝟙_ _) p q n h ≫
-      (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
-        (λ_ (𝟙_ (ModuleCat.{w} k))).hom n).hom
+  TensorProduct.curry (singularHomologyCrossRelPairLinear k X Y A B p q n h).hom
+
+/-- On a pure tensor `a ⊗ b`, the cross product of two pairs with coefficients in `k` is the
+bilinear cross product of `a` and `b`. -/
+theorem singularHomologyCrossRelPairLinear_tmul (p q n : ℕ) (h : p + q = n)
+    (a : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) p : ModuleCat.{w} k))
+    (b : ((TopPair.ofSubset B).singularHomology (ModuleCat.of k k) q : ModuleCat.{w} k)) :
+    (singularHomologyCrossRelPairLinear k X Y A B p q n h).hom (a ⊗ₜ b) =
+      singularHomologyCrossRelPairBilinear k X Y A B p q n h a b :=
+  (rfl)
 
 /-- The bilinear cross product of two pairs is the cross product of the pairs with coefficients
 `𝟙_ (ModuleCat k)` followed by the change of coefficients along the unitor `k ⊗ k ≅ k`. -/
@@ -665,6 +697,26 @@ theorem singularHomologyCrossRelPairBilinear_apply (p q n : ℕ) (h : p + q = n)
 
 variable {k X Y A B}
 
+/-- **Naturality of the cross product of two pairs with coefficients in `k`** in maps of pairs
+`f : (X, A) ⟶ (X', A')` and `g : (Y, B) ⟶ (Y', B')`: `f_* a × g_* b = (f × g)_* (a × b)`. -/
+@[reassoc]
+theorem singularHomologyCrossRelPairLinear_naturality {X' Y' : TopCat.{w}} {A' : Set X'}
+    {B' : Set Y'} (f : X ⟶ X') (hf : Set.MapsTo f A A') (g : Y ⟶ Y') (hg : Set.MapsTo g B B')
+    {p q n : ℕ} (h : p + q = n) :
+    (TopPair.singularHomologyMap (TopPair.ofSubsetMap f hf) (ModuleCat.of k k) p ⊗ₘ
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap g hg) (ModuleCat.of k k) q) ≫
+        singularHomologyCrossRelPairLinear k X' Y' A' B' p q n h =
+      singularHomologyCrossRelPairLinear k X Y A B p q n h ≫
+        TopPair.singularHomologyMap
+          (TopPair.ofSubsetMap (f ⊗ₘ g) (mapsTo_tensorHom_preimage_union f g hf hg))
+          (ModuleCat.of k k) n := by
+  rw [singularHomologyCrossRelPairLinear_def, singularHomologyCrossRelPairLinear_def,
+    singularHomologyCrossRelPair_naturality_assoc,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap, Category.assoc]
+  -- the coefficient map leaves the coefficients as `𝟙_ (ModuleCat k)`, the statement writes
+  -- `ModuleCat.of k k`: the same module by definition
+  rfl
+
 /-- **Naturality of the bilinear cross product of two pairs** in maps of pairs
 `f : (X, A) ⟶ (X', A')` and `g : (Y, B) ⟶ (Y', B')`: `(f × g)_* (a × b) = f_* a × g_* b`. -/
 theorem singularHomologyCrossRelPairBilinear_naturality {X' Y' : TopCat.{w}} {A' : Set X'}
@@ -677,13 +729,9 @@ theorem singularHomologyCrossRelPairBilinear_naturality {X' Y' : TopCat.{w}} {A'
         (ModuleCat.of k k) n (singularHomologyCrossRelPairBilinear k X Y A B p q n h a b) =
       singularHomologyCrossRelPairBilinear k X' Y' A' B' p q n h
         (TopPair.singularHomologyMap (TopPair.ofSubsetMap f hf) (ModuleCat.of k k) p a)
-        (TopPair.singularHomologyMap (TopPair.ofSubsetMap g hg) (ModuleCat.of k k) q b) := by
-  have key := singularHomologyCrossRelPair_naturality_assoc X Y A B (𝟙_ (ModuleCat.{w} k))
-    (𝟙_ _) p q n h f hf g hg
-    ((TopPair.ofSubset (fst X' Y' ⁻¹' A' ∪ snd X' Y' ⁻¹' B')).singularHomologyCoefficientMap
-        (λ_ (𝟙_ (ModuleCat.{w} k))).hom n)
-  rw [TopPair.singularHomologyMap_singularHomologyCoefficientMap] at key
-  exact (ConcreteCategory.congr_hom key (a ⊗ₜ b)).symm
+        (TopPair.singularHomologyMap (TopPair.ofSubsetMap g hg) (ModuleCat.of k k) q b) :=
+  (ConcreteCategory.congr_hom (singularHomologyCrossRelPairLinear_naturality f hf g hg h)
+    (a ⊗ₜ b)).symm
 
 end Bilinear
 
