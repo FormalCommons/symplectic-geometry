@@ -327,7 +327,7 @@ homomorphism. -/
 theorem IsNondegenerate.neg_chernHomologyHom_hurewiczIntHom {σ : SmoothTwoForm I M}
     (h : σ.IsNondegenerate) (x : M) (a : Additive (π_ 2 M x)) :
     (-h.chernHomologyHom G) (HomotopyGroup.hurewiczIntHom M x 1 a) = h.firstChernHom x a := by
-  rw [AddMonoidHom.neg_apply, h.chernHomologyHom_hurewiczIntHom G, neg_neg]
+  rw [_root_.neg_apply, h.chernHomologyHom_hurewiczIntHom G, neg_neg]
 
 end TauCeti.SmoothTwoForm
 
