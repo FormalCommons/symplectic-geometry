@@ -52,13 +52,14 @@ one class, or as the two flag points of a node with `t f = 0`, whose preimages o
 those flag points of `C`. For two points of one class, the argument of
 `TreeCurve.NeckDiscs.ofHomogeneous_transitionMatrix_mulVec_ne` in `Smoothing/Neck.lean` carries
 over (`TreeCurve.NeckDiscs.eq_or_exists_mul_eq_of_ofHomogeneous_eq`): the transition matrices
-split at the median `m` of the two components and the base component, and seen from `m` a point
-off the necks on another component lands in the open disc at the first neck towards it, and in
-the core of that neck unless it lies on the next component
-(`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul`, by the induction of
-`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_eq_smul`). So two points on different
-components can only meet across one smoothed node, where the condition is the equation above, the
-Möbius map of the plumbing matrix being `z' ↦ a + t f / (z' - b)`.
+split at the median `m` of the two components and the base component
+(`TreeCurve.det_transitionMatrix_mulVec_eq_zero_of_isBetween`), and seen from `m` a point off the
+necks on another component lands in the open disc at the first neck towards it, and in the core
+of that neck unless it lies on the next component
+(`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul` of
+`Smoothing/Neck.lean`, whose hypothesis at the last neck holds off the necks). So two points on
+different components can only meet across one smoothed node, where the condition is the equation
+above, the Möbius map of the plumbing matrix being `z' ↦ a + t f / (z' - b)`.
 
 ## Main definitions
 
@@ -159,85 +160,6 @@ open scoped Matrix
 
 namespace NeckDiscs
 
-/-- **A point off the necks seen across a path of necks.** Let `e` be the first branch of the path
-in the tree from its source to `u`, and let the gluing parameters of the nodes on this path not
-vanish. The transition matrix of the plumbing matrices from the source of `e` to `u` sends a point
-`z` of `u` off the necks to a nonzero multiple of `![y, 1]`, with `y` in the open disc of radius
-`r e.1` around the position of the flag point of `e`; if `u` is not the target of `e`, then `y`
-even lies in the closed disc of radius `‖t e.1‖ / r e.1` around it, the core of that neck. -/
-theorem exists_transitionMatrix_mulVec_toHomogeneous_eq_smul (h : C.NeckDiscs x t r)
-    {e : (serreGraph C.data).E} {u : C.V}
-    (he : (serreGraph C.data).Crosses ((serreGraph C.data).src e) u e)
-    (ht : ∀ e', (serreGraph C.data).Crosses ((serreGraph C.data).src e) u e' → t e'.1 ≠ 0)
-    {z : OnePoint ℂ} (hz : (⟨u, z⟩ : Σ _ : C.V, OnePoint ℂ) ∈ C.offNecks x t r) :
-    ∃ c : ℂ, c ≠ 0 ∧ ∃ y : ℂ, C.transitionMatrix (C.plumbingMatrix x t)
-        ((serreGraph C.data).src e) u *ᵥ OnePoint.toHomogeneous z = c • ![y, 1] ∧
-      ‖y - x (.inl e)‖ < r e.1 ∧
-        (u ≠ (serreGraph C.data).tgt e → ‖y - x (.inl e)‖ ≤ ‖t e.1‖ / r e.1) := by
-  induction hn : (serreGraph C.data).dist ((serreGraph C.data).src e) u
-    using Nat.strong_induction_on generalizing e with
-  | _ n ih =>
-  rw [C.transitionMatrix_eq_mul_of_crosses _ he]
-  by_cases hw : (serreGraph C.data).tgt e = u
-  · -- The path is the branch `e` alone: `z` lies outside the core of the neck at its end.
-    subst hw
-    rw [C.transitionMatrix_self _ ((serreGraph C.data).tgt e), Matrix.mul_one]
-    have hoff := hz ((serreGraph C.data).rev e) (by rw [serreGraph_rev_fst]; exact ht e he)
-      (by rw [Marking.fst_specialPoint_inl, SerreGraph.src_rev])
-    rw [serreGraph_rev_fst] at hoff
-    induction z using OnePoint.rec with
-    | infty =>
-      refine ⟨1, one_ne_zero, x (.inl e), ?_, by simpa using h.pos e.1, fun h' ↦ absurd rfl h'⟩
-      ext k
-      fin_cases k <;> simp [OnePoint.toHomogeneous_infty, plumbingMatrix_def, Matrix.mulVec,
-        dotProduct, Fin.sum_univ_two]
-    | coe z =>
-      have hzb : ‖t e.1‖ / r e.1 < ‖z - x (.inl ((serreGraph C.data).rev e))‖ := by
-        simpa [mem_closedBall, dist_eq_norm] using hoff
-      have hpos := (div_nonneg (norm_nonneg _) (h.pos e.1).le).trans_lt hzb
-      have hzb' := norm_pos_iff.1 hpos
-      refine ⟨_, hzb', _, by
-        rw [OnePoint.toHomogeneous_coe]
-        exact C.plumbingMatrix_mulVec_eq_smul x t e (sub_ne_zero.1 hzb'), ?_,
-        fun h' ↦ absurd rfl h'⟩
-      rw [add_sub_cancel_left, norm_div, div_lt_iff₀ hpos]
-      rw [div_lt_iff₀ (h.pos e.1)] at hzb
-      linarith
-  obtain ⟨e₁, hs₁, he₁⟩ := exists_crosses_of_ne hw
-  have hdist : (serreGraph C.data).dist ((serreGraph C.data).src e₁) u < n := by
-    rw [hs₁, ← hn, he.dist_src_eq]
-    lia
-  obtain ⟨c, hc, y, hy, hyr, -⟩ := ih _ hdist (e := e₁) (by rwa [hs₁])
-    (fun e' he' ↦ ht e' (he.isBetween_tgt.crosses_of_crosses_right (by rwa [hs₁] at he'))) rfl
-  rw [hs₁] at hy
-  -- The branch `e₁` that follows `e` lies over another node, so its open disc misses the closed
-  -- disc around the flag point of the reverse of `e`, on the same component.
-  have hne : e₁.1 ≠ ((serreGraph C.data).rev e).1 := by
-    rw [serreGraph_rev_fst]
-    intro hf
-    rcases serreGraph_eq_or_eq_rev_of_fst_eq hf with rfl | rfl
-    · exact C.isTree.isAcyclic.src_ne_tgt e₁ hs₁
-    · exact he.not_crosses_rev (he.isBetween_tgt.crosses_of_crosses_right he₁)
-  have hsrc : (C.marking.specialPoint (.inl e₁)).1 =
-      (C.marking.specialPoint (.inl ((serreGraph C.data).rev e))).1 := by
-    rw [Marking.fst_specialPoint_inl, Marking.fst_specialPoint_inl, SerreGraph.src_rev, hs₁]
-  have hyz : r e.1 < ‖y - x (.inl ((serreGraph C.data).rev e))‖ := by
-    have hmem : y ∈ closedBall (x (.inl e₁)) (r e₁.1) := by
-      rw [mem_closedBall, dist_eq_norm]
-      exact hyr.le
-    have := Set.disjoint_left.1 (h.disjoint_closedBall _ _ hne hsrc) hmem
-    rwa [mem_closedBall, dist_eq_norm, not_le, serreGraph_rev_fst] at this
-  have hpos := (h.pos e.1).trans hyz
-  have hyb := norm_pos_iff.1 hpos
-  have hle : ‖x (.inl e) + t e.1 / (y - x (.inl ((serreGraph C.data).rev e))) - x (.inl e)‖ ≤
-      ‖t e.1‖ / r e.1 := by
-    rw [add_sub_cancel_left, norm_div]
-    exact div_le_div_of_nonneg_left (norm_nonneg _) (h.pos e.1) hyz.le
-  refine ⟨c * (y - x (.inl ((serreGraph C.data).rev e))), mul_ne_zero hc hyb, _, ?_,
-    hle.trans_lt (h.norm_div_lt e.1), fun _ ↦ hle⟩
-  rw [← Matrix.mulVec_mulVec, hy, Matrix.mulVec_smul,
-    C.plumbingMatrix_mulVec_eq_smul x t e (sub_ne_zero.1 hyb), smul_smul]
-
 /-- A point `z` of `u` off the necks, carried to a component `m` by the transition matrix, where
 the path from `m` to `u` crosses only nodes with nonzero gluing parameter: either `u = m` and the
 point stays at `z`, or it lands in the open disc at the first neck `e` of the path, and in the core
@@ -250,14 +172,12 @@ private theorem exists_transitionMatrix_mulVec_eq_smul_of_mem_offNecks (h : C.Ne
         (u = m ∧ V = OnePoint.toHomogeneous z ∨ ∃ e y, (serreGraph C.data).src e = m ∧
           (serreGraph C.data).Crosses m u e ∧ V = ![y, 1] ∧ ‖y - x (.inl e)‖ < r e.1 ∧
             (u ≠ (serreGraph C.data).tgt e → ‖y - x (.inl e)‖ ≤ ‖t e.1‖ / r e.1)) := by
-  by_cases hum : u = m
-  · subst hum
-    exact ⟨1, one_ne_zero, _, by simp, .inl ⟨rfl, rfl⟩⟩
-  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (Ne.symm hum)
-  subst hs
-  obtain ⟨c, hc, y, hy, hyr, hyt⟩ :=
-    h.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul he hS hz
-  exact ⟨c, hc, _, hy, .inr ⟨e, y, rfl, he, rfl, hyr, hyt⟩⟩
+  refine h.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul fun e he heu w hw ↦ ?_
+  -- The last neck of the path is smoothed, so `z` lies outside its core.
+  have hoff := hz ((serreGraph C.data).rev e) (by rw [serreGraph_rev_fst]; exact hS e he)
+    (by rw [Marking.fst_specialPoint_inl, SerreGraph.src_rev, heu])
+  rw [serreGraph_rev_fst, hw] at hoff
+  simpa [mem_closedBall, dist_eq_norm] using hoff
 
 end NeckDiscs
 
@@ -294,37 +214,35 @@ private theorem exists_mul_eq_of_src_eq (h : C.NeckDiscs x t r) {p q : Σ _ : C.
       (serreGraph C.data).tgt e = q.1 ∧ ∃ z z' : ℂ, p.2 = z ∧ q.2 = z' ∧
         (z - x (.inl e)) * (z' - x (.inl ((serreGraph C.data).rev e))) = t e.1 := by
   -- The point `p` lies outside the core of the neck of `e`.
-  have hoff : ∀ y' : ℂ, p.2 = y' → ‖t e.1‖ / r e.1 < ‖y' - x (.inl e)‖ := by
-    intro y' hy'
+  have hoff : ‖t e.1‖ / r e.1 < ‖y - x (.inl e)‖ := by
     have := hp e ht (by rw [Marking.fst_specialPoint_inl, hs])
-    rw [hy'] at this
+    rw [hpy] at this
     simpa [mem_closedBall, dist_eq_norm] using this
   by_cases hw : q.1 = (serreGraph C.data).tgt e
   swap
-  · exact absurd (hyt hw) (not_le.2 (hoff y hpy))
+  · exact absurd (hyt hw) (not_le.2 hoff)
   obtain ⟨u, z⟩ := p
   obtain ⟨w, z'⟩ := q
-  dsimp only at hs hw hy hpy hoff ⊢
+  dsimp only at hs hw hy hpy ⊢
   subst hs hw
   rw [C.transitionMatrix_src_tgt] at hy
-  have h0 := congrFun hy 0
-  have h1 := congrFun hy 1
   induction z' using OnePoint.rec with
   | infty =>
     -- The point `∞` goes to the flag point of `e`, in the core of its neck.
-    simp only [Matrix.mulVec, dotProduct, Fin.isValue, plumbingMatrix_def, Matrix.of_apply,
-      Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.cons_val_zero, OnePoint.toHomogeneous_infty,
-      Fin.sum_univ_two, mul_one, Matrix.cons_val_one, mul_zero, add_zero, Pi.smul_apply,
-      smul_eq_mul] at h0 h1
-    subst h1
-    simp only [one_mul] at h0
-    have := hoff y hpy
-    rw [← h0, sub_self, norm_zero] at this
-    exact absurd this (not_lt.2 (div_nonneg (norm_nonneg _) (h.pos e.1).le))
+    rw [OnePoint.toHomogeneous_infty, plumbingMatrix_mulVec_one_zero] at hy
+    have h1 := congrFun hy 1
+    have h0 := congrFun hy 0
+    simp only [Matrix.cons_val_one, Matrix.cons_val_zero, Pi.smul_apply, smul_eq_mul,
+      mul_one] at h0 h1
+    rw [← h1, one_mul] at h0
+    rw [← h0, sub_self, norm_zero] at hoff
+    exact absurd hoff (not_lt.2 (div_nonneg (norm_nonneg _) (h.pos e.1).le))
   | coe z' =>
-    simp only [Matrix.mulVec, dotProduct, Fin.isValue, plumbingMatrix_def, Matrix.of_apply,
-      Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.cons_val_zero, OnePoint.toHomogeneous_coe,
-      Fin.sum_univ_two, Matrix.cons_val_one, mul_one, Pi.smul_apply, smul_eq_mul, one_mul] at h0 h1
+    rw [OnePoint.toHomogeneous_coe, plumbingMatrix_mulVec_vecCons_one] at hy
+    have h1 := congrFun hy 1
+    have h0 := congrFun hy 0
+    simp only [Matrix.cons_val_one, Matrix.cons_val_zero, Pi.smul_apply, smul_eq_mul,
+      mul_one] at h0 h1
     refine ⟨e, ht, rfl, rfl, y, z', hpy, rfl, ?_⟩
     rw [← h1] at h0
     linear_combination -h0
@@ -349,15 +267,9 @@ theorem eq_or_exists_mul_eq_of_ofHomogeneous_eq (h : C.NeckDiscs x t r) {v : C.V
         (z - x (.inl e)) * (z' - x (.inl ((serreGraph C.data).rev e))) = t e.1 := by
   -- Split both transition matrices at the median `m` of `v`, `p.1` and `q.1`.
   obtain ⟨m, ⟨hvu, hm, hvw⟩, -⟩ := C.isTree.existsUnique_isBetween v p.1 q.1
+  have hdet := det_transitionMatrix_mulVec_eq_zero_of_isBetween (fun _ hf ↦ hf) hu hvu hvw
+    (OnePoint.det_eq_zero_of_ofHomogeneous_eq heq)
   rw [FlagPairData.contractClass_eq_iff C.isTree] at hu hw
-  have hvm : C.data.contractClass {f | t f ≠ 0} v = C.data.contractClass {f | t f ≠ 0} m :=
-    (FlagPairData.contractClass_eq_iff C.isTree).2 fun e he ↦
-      hu e (hvu.crosses_of_crosses_left he)
-  have hdet := OnePoint.det_eq_zero_of_ofHomogeneous_eq heq
-  rw [C.transitionMatrix_eq_mul_of_isBetween _ hvu, C.transitionMatrix_eq_mul_of_isBetween _ hvw,
-    ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.det_of_mulVec_mulVec] at hdet
-  replace hdet := (mul_eq_zero.1 hdet).resolve_left
-    (det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq (fun _ hf ↦ hf) hvm)
   obtain ⟨c, hc, V, hV, hVc⟩ := h.exists_transitionMatrix_mulVec_eq_smul_of_mem_offNecks
     (fun e he ↦ hu e (hvu.crosses_of_crosses_right he)) hp
   obtain ⟨d, hd, W, hW, hWc⟩ := h.exists_transitionMatrix_mulVec_eq_smul_of_mem_offNecks
@@ -396,17 +308,9 @@ theorem eq_or_exists_mul_eq_of_ofHomogeneous_eq (h : C.NeckDiscs x t r) {v : C.V
   rw [OnePoint.ofHomogeneous_vecCons_one, OnePoint.ofHomogeneous_vecCons_one,
     OnePoint.coe_eq_coe] at hVW
   subst hVW
-  have hne : e.1 ≠ e₂.1 := by
-    intro hf
-    rcases serreGraph_eq_or_eq_rev_of_fst_eq hf with rfl | rfl
-    · exact (hm.crosses_of_crosses_right he₂).not_crosses_rev
-        (hm.crosses_of_crosses_left (SerreGraph.crosses_rev.2 he))
-    · exact C.isTree.isAcyclic.src_ne_tgt e₂ (by rw [hse₂, ← hse, SerreGraph.src_rev])
-  have hdisj := h.disjoint_closedBall e e₂ hne
+  exact absurd hze (h.lt_norm_sub_of_norm_sub_le (C.fst_ne_fst_of_isBetween hm hse he hse₂ he₂)
     (by rw [Marking.fst_specialPoint_inl, Marking.fst_specialPoint_inl, hse, hse₂])
-  refine absurd hdisj (Set.not_disjoint_iff.2 ⟨y, ?_, ?_⟩) <;>
-    rw [mem_closedBall, dist_eq_norm]
-  exacts [hye.le, hze.le]
+    hye.le).not_gt
 
 end NeckDiscs
 
