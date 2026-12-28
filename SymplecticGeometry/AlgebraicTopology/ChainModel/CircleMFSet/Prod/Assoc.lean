@@ -49,6 +49,9 @@ circle MF-sets of `CircleMFSet/Basic.lean`.
 
 * `SymplecticGeometry.CircleMFSet.prodAssoc_hom_cellHom`: at each index, the associator is the
   associator of circle cells.
+* `SymplecticGeometry.CircleMFSet.prodTotalIso_comp_prod_comp_prodAssoc`: at each index, the
+  isomorphism of total cells of the associator is compatible with the isomorphisms
+  `SymplecticGeometry.CircleCell.prodTotalIso`.
 * `SymplecticGeometry.CircleMFSet.prodMap_prodMap_comp_prodAssoc_hom`: naturality of the
   associator.
 * `SymplecticGeometry.CircleMFSet.forgetProdIso_hom_comp_prodAssoc_hom`: the comparison with the
@@ -163,10 +166,10 @@ theorem prodMap_prodMap_comp_prodAssoc_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z') (f'' :
 
 variable (Y Y' Y'')
 
-/-- The step of `forgetProdIso_hom_comp_prodAssoc_hom` at an index `p`: the compatibility of the
-associator of circle cells with `CircleCell.prodTotalIso`, with the isomorphism of cells of the
-forgetful image of `prodAssoc` in place of that associator. -/
-private theorem prodTotalIso_comp_prod_comp_prodAssoc (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι) :
+/-- At an index `p`, the isomorphism of total cells of the associator `prodAssoc Y Y' Y''` is
+compatible with the isomorphisms `CircleCell.prodTotalIso` and the associator of products of cells:
+this is `CircleCell.prodAssoc_totalIso_comp_prodTotalIso` through `prodAssoc_hom_cellHom`. -/
+theorem prodTotalIso_comp_prod_comp_prodAssoc (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι) :
     ((Y.prod Y').circleCell p.1).prodTotalIso (Y''.circleCell p.2) ≫
         ((Y.circleCell p.1.1).prodTotalIso (Y'.circleCell p.1.2)).prod
           (𝟙 (Y''.circleCell p.2).total) ≫

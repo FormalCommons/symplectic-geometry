@@ -71,7 +71,9 @@ diagonal action is again written as a trivial bundle, over a base with one more 
   `prodAssocBaseIso`, read through `PLCell.faceProdIso` and `PLCell.faceProdCircleIso`, are the
   isomorphisms `prodAssocBaseIso` of the faces.
 * `SymplecticGeometry.CircleCell.prodAssoc_totalIso_comp_prodTotalIso`: the associator of circle
-  cells is compatible with the isomorphisms of total cells and the associator of cells.
+  cells is compatible with the isomorphisms of total cells and the associator of cells;
+  `SymplecticGeometry.CircleCell.prodAssoc_totalIso_comp_prodTotalIso_apply` gives the image of a
+  point.
 
 ## References
 
@@ -612,6 +614,23 @@ theorem prodAssoc_totalIso_comp_prodTotalIso :
     -- `prodTotalIso_apply`, so it is rewritten at `q` by `rw`.
     rw [prodTotalIso_apply (X.prod X') X'' q]
     simp [Hom.totalIso_apply, add_left_comm, add_comm]
+
+-- The sums are written with their type, as in `prodTotalIso_apply`.
+/-- `prodAssoc_totalIso_comp_prodTotalIso` at a point `q = (n, n', u, n'', v, w)` of the total cell
+of `(X × X') × X''`: the isomorphism of total cells of the associator of circle cells, followed by
+`prodTotalIso` twice, sends `q` to `((n, u + v + w), ((n', v + w), (n'', w)))`. -/
+theorem prodAssoc_totalIso_comp_prodTotalIso_apply (q : ((X.prod X').prod X'').total) :
+    PLCell.Iso.prod (𝟙 X.total) (X'.prodTotalIso X'')
+        (X.prodTotalIso (X'.prod X'') (Hom.totalIso (prodAssoc X X' X'') q)) =
+      (((q.1.1.1.1.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
+          (HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.1.1.1.2 q.1.2) q.2) :
+          X.total),
+        (((q.1.1.1.1.2, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.1.2 q.2) :
+          X'.total), ((q.1.1.2, q.2) : X''.total))) := by
+  rw [← CategoryTheory.comp_apply, ← CategoryTheory.comp_apply,
+    prodAssoc_totalIso_comp_prodTotalIso, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
+    prodTotalIso_apply (X.prod X') X'' q]
+  simp [add_assoc]
 
 end Prod
 

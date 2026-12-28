@@ -25,12 +25,13 @@ The two agree once the first is pushed forward along the associator
 `SymplecticGeometry.CircleMFSet.prodAssoc` of circle MF-sets and along the associator
 `Homeomorph.prodAssoc` of the spaces
 (`SymplecticGeometry.CircleMFSet.EquivariantFamily.map_pushforward_prodAssoc_prod`). At the index
-of the generators the associator is the associator `SymplecticGeometry.CircleCell.prodAssoc` of
-circle cells (`SymplecticGeometry.CircleMFSet.prodAssoc_hom_cellHom`), which is compatible with the
-isomorphisms `SymplecticGeometry.CircleCell.prodTotalIso` that define the maps of products of
-generators (`SymplecticGeometry.CircleCell.prodAssoc_totalIso_comp_prodTotalIso`): on a point
-`(n, n', u, n'', v, w)` of the total cell, both products evaluate `g`, `g'` and `g''` at
-`(n, u + v + w)`, `(n', v + w)` and `(n'', w)`.
+of the generators, the isomorphism of total cells of the associator sends a point
+`(n, n', u, n'', v, w)` to `(n, (n', n'', v), u + v, w)`, since its isomorphism of bases is
+`SymplecticGeometry.CircleCell.prodAssocBaseIso` and its shift is `0`. Evaluating the products on
+explicit points (`SymplecticGeometry.CircleMFSet.EquivariantFamily.prod_val_map_apply_mk`), both
+evaluate `g`, `g'` and `g''` at `(n, u + v + w)`, `(n', v + w)` and `(n'', w)`, as
+`SymplecticGeometry.CircleCell.prodAssoc_totalIso_comp_prodTotalIso_apply` states for the
+isomorphisms `SymplecticGeometry.CircleCell.prodTotalIso` of the circle cells.
 
 This is the step on generators of the associativity of the product of equivariant chains of
 Pardon [Pardon2016, §8.7]. The proof follows that of
@@ -81,40 +82,44 @@ theorem map_pushforward_prodAssoc_prod {p q r m k n : ℕ} (hm : p + q + 1 = m)
       (prod g ((prod g' g'').cast hk)).cast hn' := by
   refine MFSet.Family.Generator.ext rfl ((EquivariantCellMap.cast_eq_iff rfl _ _).mpr fun x => ?_)
   rw [eqToHom_refl, CategoryTheory.id_apply]
+  obtain ⟨⟨⟨a, ⟨⟨b, c⟩, v⟩⟩, s⟩, w⟩ := x
   rw [MFSet.Family.Generator.map_val, equivariantFamilyMap_app,
     EquivariantCellMap.postcomp_map_apply]
-  -- The point is the image of a point `y` of the source under the isomorphism of total cells of
-  -- the associator, at which the pushforward is the original generator.
-  obtain ⟨y, rfl⟩ : ∃ y : (((Y.prod Y').prod Y'').circleCell ((g.idx, g'.idx), g''.idx)).total,
-      CircleCell.Hom.totalIso (Hom.cellHom (prodAssoc Y Y' Y'').hom
-      ((g.idx, g'.idx), g''.idx)) y = x := ⟨_, IsIso.inv_hom_id_apply _ x⟩
+  -- The point `((a, ((b, c), v)), s, w)` is the image of `((((a, b), s - v), c), v, w)` under the
+  -- isomorphism of total cells of the associator, whose base isomorphism is
+  -- `CircleCell.prodAssocBaseIso` and whose shift is `0`.
+  have hx : CircleCell.Hom.totalIso (Hom.cellHom (prodAssoc Y Y' Y'').hom
+        ((g.idx, g'.idx), g''.idx))
+        ((((((a, b), HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) s v), c), v), w) :
+          (((Y.prod Y').prod Y'').circleCell ((g.idx, g'.idx), g''.idx)).total) =
+      ((((a, ((b, c), v)), s), w) : ((Y.prod (Y'.prod Y'')).circleCell
+        (g.idx, (g'.idx, g''.idx))).total) := by
+    -- The morphism of bases of the associator is `prodBaseAssoc` by definition
+    -- (`prodAssoc_hom_base`); the isomorphism of cells depends on it, so `rw` cannot replace it.
+    have hα : (Hom.base (prodAssoc Y Y' Y'').hom).iso ((g.idx, g'.idx), g''.idx) _ = _ :=
+      prodBaseAssoc_hom_iso_apply Y Y' Y'' ((g.idx, g'.idx), g''.idx)
+        (((((a, b), HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) s v), c), v))
+    rw [Hom.totalIso_cellHom_apply, prodAssoc_hom_shift_apply, hα]
+    simp only [add_sub_cancel, zero_add]
+    -- The two sides differ only in the index of the cell that types them,
+    -- `(Hom.base (prodAssoc Y Y' Y'').hom).map _` against `(g.idx, (g'.idx, g''.idx))`, which
+    -- agree by definition.
+    rfl
   refine (congrArg (fun z => ((Homeomorph.prodAssoc X X' X'') z.1, z.2))
-    (pushforward_val_map_totalIso_apply (prodAssoc Y Y' Y'').hom
-      ((prod ((prod g g').cast hm) g'').cast hn) y)).trans ?_
-  simp only [prodAssoc_hom_spaceMap, Prod.mk.eta, MFSet.Family.Generator.cast_val, prod_val]
-  rw [EquivariantCellMap.prod_map_apply, EquivariantCellMap.prod_map_apply]
-  -- The associator of circle cells is compatible with the isomorphisms `prodTotalIso` through
-  -- which both products of generators are evaluated.
-  have key := ConcreteCategory.congr_hom
-    (CircleCell.prodAssoc_totalIso_comp_prodTotalIso (Y.circleCell g.idx) (Y'.circleCell g'.idx)
-      (Y''.circleCell g''.idx)) y
-  simp only [CategoryTheory.comp_apply, PLCell.Iso.coe_prod, PLCell.coe_prodAssoc, Prod.map,
-    CategoryTheory.id_apply, Equiv.prodAssoc_apply] at key
-  rw [prodAssoc_hom_cellHom]
-  refine Eq.trans ?_ (EquivariantCellMap.prod_map_apply (X := X) (X' := X' × X'') g.val
-    (EquivariantCellMap.prod g'.val g''.val) _).symm
-  rw [EquivariantCellMap.prod_map_apply (X := X') (X' := X'') g'.val g''.val]
-  -- Both sides evaluate `g`, `g'` and `g''` at the three coordinates of `key`. They agree with
-  -- the function below by the definitions of `Homeomorph.prodAssoc` and of the circle cells of
-  -- products (`prod_circleCell`), which `rw` cannot apply inside the dependent points.
-  exact (congrArg (fun t : (Y.circleCell g.idx).total × ((Y'.circleCell g'.idx).total ×
-      (Y''.circleCell g''.idx).total) =>
-    (((EquivariantCellMap.map (X := X) g.val t.1).1,
-        ((EquivariantCellMap.map (X := X') g'.val t.2.1).1,
-          (EquivariantCellMap.map (X := X'') g''.val t.2.2).1)),
-      ((EquivariantCellMap.map (X := X) g.val t.1).2,
-        ((EquivariantCellMap.map (X := X') g'.val t.2.1).2,
-          (EquivariantCellMap.map (X := X'') g''.val t.2.2).2)))) key).symm
+    ((congrArg (EquivariantCellMap.map (X := (X × X') × X'') (pushforward
+      (prodAssoc Y Y' Y'').hom ((prod ((prod g g').cast hm) g'').cast hn)).val) hx.symm).trans
+        (pushforward_val_map_totalIso_apply _ _ _))).trans ?_
+  simp only [prodAssoc_hom_spaceMap, MFSet.Family.Generator.cast_val]
+  rw [prod_val_map_apply_mk ((prod g g').cast hm) g'' ((a, b), _) c v w,
+    MFSet.Family.Generator.cast_val, prod_val_map_apply_mk g g' a b _ _]
+  refine Eq.trans ?_ (prod_val_map_apply_mk g ((prod g' g'').cast hk) a ((b, c), v) s w).symm
+  rw [MFSet.Family.Generator.cast_val, prod_val_map_apply_mk g' g'' b c v w]
+  rw [← add_assoc, sub_add_cancel]
+  simp only [Prod.map_fst, Prod.map_snd, id_eq, Homeomorph.coe_toContinuousMap,
+    ← Homeomorph.coe_toEquiv, Homeomorph.prodAssoc_toEquiv, Equiv.prodAssoc_apply]
+  -- `simp` leaves `Equiv.prodAssoc_apply` unapplied at the points of the spaces of the circle
+  -- cells; it is applied as a term.
+  exact congrArg (Prod.mk _) (Equiv.prodAssoc_apply _ _ _ _)
 
 end EquivariantFamily
 
