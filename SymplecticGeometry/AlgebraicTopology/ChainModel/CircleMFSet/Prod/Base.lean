@@ -65,6 +65,15 @@ on each cell. Its compatibility with the face identifications holds because both
 `(n, n', u, w)` of a face to `((φ n, a n + u + w), (φ' n', a' n' + w))`, and it is natural in both
 factors.
 
+For three circle MF-sets `Y`, `Y'` and `Y''`, `SymplecticGeometry.CircleMFSet.prodBaseAssoc` is
+the isomorphism of MF-sets of bases `(Y.prod Y').prodBase Y'' ≅ Y.prodBase (Y'.prod Y'')` that the
+associator of the product is built on. It reassociates the indices, and at each index it is the
+isomorphism `SymplecticGeometry.CircleCell.prodAssocBaseIso`,
+`((n, n', u), n'', v) ↦ ((n, (n', n'', v)), u + v)`, of the bases of the products of circle cells.
+It is compatible with the face identifications because both ways send `((n, n', u), n'', v)` to
+`((φ n, ((φ' n', φ'' n''), a' n' - a'' n'' + v)), a n - a'' n'' + (v + u))`. Since it exchanges
+the two circle coordinates, it is not a morphism of sheared products.
+
 This is the product of $S^1$-MF-sets of Pardon [Pardon2016, §8.7], for the
 trivial circle cells of `CircleMFSet/Basic.lean`, written with the extra circle factor of
 `SymplecticGeometry.CircleCell.prod`.
@@ -79,6 +88,8 @@ trivial circle cells of `CircleMFSet/Basic.lean`, written with the extra circle 
 * `SymplecticGeometry.CircleMFSet.prodMap`: the product of two morphisms of circle MF-sets.
 * `SymplecticGeometry.CircleMFSet.forgetProdIso`: the comparison of the forgetful functor with
   the product of two circle MF-sets.
+* `SymplecticGeometry.CircleMFSet.prodBaseAssoc`: the isomorphism of MF-sets of bases of the
+  associator of three circle MF-sets.
 
 ## Main results
 
@@ -107,7 +118,7 @@ open OrderedTriangulation
 
 namespace CircleMFSet
 
-universe v v'
+universe v v' v''
 
 variable (Y : CircleMFSet.{v}) (Y' : CircleMFSet.{v'})
 
@@ -688,6 +699,169 @@ theorem forget_map_prodMap_comp_forgetProdIso_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z')
   MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq (prodMap_toMFSet_iso_comp_prodTotalIso f f' p)
 
 end Forget
+
+/-! ### The isomorphism of bases of the associator -/
+
+section Assoc
+
+variable (Y Y') (Y'' : CircleMFSet.{v''})
+
+/-- The reassociation of indices sends face indices to face indices: `prodAssocBaseIso` keeps the
+strata of the cells of the three bases (`CircleCell.prodAssocBaseIso_idxIso_apply_mk`). -/
+private theorem prodBaseAssoc_map_faceIdx (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι)
+    (s : (((Y.prod Y').prodBase Y'').cell p).Idx) :
+    ((((Y.prod Y').prodBase Y'').faceIdx p s).1.1,
+        ((((Y.prod Y').prodBase Y'').faceIdx p s).1.2,
+          (((Y.prod Y').prodBase Y'').faceIdx p s).2)) =
+      (Y.prodBase (Y'.prod Y'')).faceIdx (p.1.1, (p.1.2, p.2))
+        ((CircleCell.prodAssocBaseIso (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+          (Y''.circleCell p.2)).idxIso s) := by
+  obtain ⟨⟨⟨⟨s₁, s₂⟩, r⟩, s₃⟩, r'⟩ := s
+  -- After the rewrite, both sides are
+  -- `(Y.base.faceIdx p.1.1 s₁, (Y'.base.faceIdx p.1.2 s₂, Y''.base.faceIdx p.2 s₃))` by the
+  -- definition of `prodBase`.
+  rw [CircleCell.prodAssocBaseIso_idxIso_apply_mk]
+  rfl
+
+/-- The isomorphisms `prodAssocBaseIso` are compatible with the face identifications: both ways
+send a point `((n, n', u), n'', v)` of the face at `s` to
+`((φ n, ((φ' n', φ'' n''), a' n' - a'' n'' + v)), a n - a'' n'' + (v + u))`, where `φ`, `φ'`,
+`φ''` are the face identifications of the bases and `a`, `a'`, `a''` the face shifts of `Y`, `Y'`
+and `Y''`. -/
+private theorem prodBaseAssoc_faceIso_comp_iso (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι)
+    (s : (((Y.prod Y').prodBase Y'').cell p).Idx) :
+    ((Y.prod Y').prodBase Y'').faceIso p s ≫
+        CircleCell.prodAssocBaseIso (Y.circleCell (((Y.prod Y').prodBase Y'').faceIdx p s).1.1)
+          (Y'.circleCell (((Y.prod Y').prodBase Y'').faceIdx p s).1.2)
+          (Y''.circleCell (((Y.prod Y').prodBase Y'').faceIdx p s).2) =
+      PLCell.Iso.face (CircleCell.prodAssocBaseIso (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+          (Y''.circleCell p.2)) s ≫
+        (Y.prodBase (Y'.prod Y'')).faceIso (p.1.1, (p.1.2, p.2))
+          ((CircleCell.prodAssocBaseIso (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+            (Y''.circleCell p.2)).idxIso s) ≫
+        eqToHom (congrArg (Y.prodBase (Y'.prod Y'')).cell
+          (prodBaseAssoc_map_faceIdx Y Y' Y'' p s).symm) := by
+  obtain ⟨⟨⟨⟨s₁, s₂⟩, r⟩, s₃⟩, r'⟩ := s
+  rw [dcongr_arg ((Y.prodBase (Y'.prod Y'')).faceIso (p.1.1, (p.1.2, p.2)))
+    (CircleCell.prodAssocBaseIso_idxIso_apply_mk (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+      (Y''.circleCell p.2) s₁ s₂ s₃ r r')]
+  simp only [Category.assoc, eqToHom_trans]
+  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  simp only [CategoryTheory.comp_apply]
+  -- The last `eqToHom` is along an equality of indices that holds by definition.
+  rw [PLCell.eqToHom_apply, cast_eq]
+  -- The image of `x` under the face of `prodAssocBaseIso`, as a point of the cell.
+  have hT := (PLCell.eqToHom_face_apply_coe
+    (CircleCell.prodAssocBaseIso_idxIso_apply_mk (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+      (Y''.circleCell p.2) s₁ s₂ s₃ r r')
+    (PLCell.Iso.face (CircleCell.prodAssocBaseIso (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+      (Y''.circleCell p.2)) _ x)).trans
+    ((PLCell.Iso.face_apply_coe _ _ x).trans (CircleCell.prodAssocBaseIso_apply _ _ _ _))
+  rw [CircleCell.prodAssocBaseIso_apply, prodBase_faceIso_apply, prodBase_faceIso_apply]
+  -- `erw`: the MF-sets of bases and the face shifts of `Y.prod Y'` and `Y'.prod Y''` are
+  -- `prodBase` and those of `prod_faceShift_apply` by definition.
+  erw [prodBase_faceIso_apply, prodBase_faceIso_apply, prod_faceShift_apply,
+    prod_faceShift_apply]
+  refine Prod.ext (Prod.ext ?_ (Prod.ext (Prod.ext ?_ ?_) ?_)) ?_ <;> dsimp only
+  · exact congrArg _ (Subtype.ext (congrArg (fun q => q.1.1) hT).symm)
+  · exact congrArg _ (Subtype.ext (congrArg (fun q => q.1.2.1.1) hT).symm)
+  · exact congrArg _ (Subtype.ext (congrArg (fun q => q.1.2.1.2) hT).symm)
+  · exact congrArg₂ (· + ·) (congrArg₂ (· - ·)
+      (congrArg _ (Subtype.ext (congrArg (fun q => q.1.2.1.1) hT).symm))
+      (congrArg _ (Subtype.ext (congrArg (fun q => q.1.2.1.2) hT).symm)))
+      (congrArg (fun q => q.1.2.2) hT).symm
+  · have key : ∀ a a' a'' u v b b'' w : AddCircle (1 : ℝ), a = b → a'' = b'' → v + u = w →
+        a' - a'' + v + (a - a' + u) = b - b'' + w := by
+      rintro a a' a'' u v _ _ _ rfl rfl rfl
+      abel
+    exact key _ _ _ _ _ _ _ _ (congrArg _ (Subtype.ext (congrArg (fun q => q.1.1) hT).symm))
+      (congrArg _ (Subtype.ext (congrArg (fun q => q.1.2.1.2) hT).symm))
+      (congrArg Prod.snd hT).symm
+
+/-- The **isomorphism of MF-sets of bases of the associator** of three circle MF-sets,
+`(Y.prod Y').prodBase Y'' ≅ Y.prodBase (Y'.prod Y'')`: it acts on indices by `Equiv.prodAssoc`,
+`((i, i'), i'') ↦ (i, (i', i''))`, and at the index `((i, i'), i'')` by the isomorphism of bases
+`CircleCell.prodAssocBaseIso`, `((n, n', u), n'', v) ↦ ((n, (n', n'', v)), u + v)`, of the
+circle cells of `i`, `i'` and `i''`. Its inverse is given by `MFSet.isoOfEquiv`.
+
+It exchanges the two circle coordinates, so it is not a morphism of sheared products
+`MFSet.circleShearMap`. -/
+-- Exposed and `implicit_reducible`, as `MFSet.prodAssoc`, so that the isomorphisms of cells at an
+-- index unfold to `CircleCell.prodAssocBaseIso` and its inverse when implicit arguments are
+-- unified.
+@[expose, implicit_reducible]
+def prodBaseAssoc : (Y.prod Y').prodBase Y'' ≅ Y.prodBase (Y'.prod Y'') :=
+  MFSet.isoOfEquiv
+    { map p := (p.1.1, (p.1.2, p.2))
+      iso p := CircleCell.prodAssocBaseIso (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+        (Y''.circleCell p.2)
+      map_faceIdx := by exact prodBaseAssoc_map_faceIdx Y Y' Y''
+      faceIso_comp_iso := by exact prodBaseAssoc_faceIso_comp_iso Y Y' Y'' }
+    (Equiv.prodAssoc _ _ _) fun p => (Equiv.prodAssoc_apply _ _ _ p).symm
+
+/-- The isomorphism of MF-sets of bases of the associator acts on indices by `Equiv.prodAssoc`. -/
+@[simp]
+theorem prodBaseAssoc_hom_map (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι) :
+    (prodBaseAssoc Y Y' Y'').hom.map p = (p.1.1, (p.1.2, p.2)) :=
+  (rfl)
+
+/-- The isomorphism of cells at `p` of the isomorphism of MF-sets of bases of the associator is
+`CircleCell.prodAssocBaseIso` of the circle cells of `p.1.1`, `p.1.2` and `p.2`. -/
+@[simp]
+theorem prodBaseAssoc_hom_iso (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι) :
+    (prodBaseAssoc Y Y' Y'').hom.iso p =
+      CircleCell.prodAssocBaseIso (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+        (Y''.circleCell p.2) :=
+  (rfl)
+
+/-- The isomorphism of MF-sets of bases of the associator sends the point
+`((n, n', u), n'', v)` of the cell at `p` to `((n, (n', n'', v)), v + u)`. -/
+-- Stated at the cell types of the MF-sets, which those of `CircleCell.prodAssocBaseIso` unfold to
+-- only at default transparency, and as a pre-lemma so that `simp` uses it before it rewrites the
+-- isomorphism of cells by `prodBaseAssoc_hom_iso`.
+@[simp↓]
+theorem prodBaseAssoc_hom_iso_apply (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι)
+    (x : ((Y.prod Y').prodBase Y'').cell p) :
+    (prodBaseAssoc Y Y' Y'').hom.iso p x =
+      (((x.1.1.1.1, ((x.1.1.1.2, x.1.2), x.2)),
+        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) x.2 x.1.1.2) :
+        (Y.prodBase (Y'.prod Y'')).cell ((prodBaseAssoc Y Y' Y'').hom.map p)) :=
+  CircleCell.prodAssocBaseIso_apply (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+    (Y''.circleCell p.2) x
+
+/-- The inverse of the isomorphism of MF-sets of bases of the associator acts on indices by the
+inverse of `Equiv.prodAssoc`. -/
+@[simp]
+theorem prodBaseAssoc_inv_map (q : Y.base.ι × (Y'.base.ι × Y''.base.ι)) :
+    (prodBaseAssoc Y Y' Y'').inv.map q = ((q.1, q.2.1), q.2.2) :=
+  (rfl)
+
+/-- The isomorphism of cells at `q` of the inverse of the isomorphism of MF-sets of bases of the
+associator is the inverse of `CircleCell.prodAssocBaseIso` of the circle cells of `q.1`, `q.2.1`
+and `q.2.2`. -/
+@[simp]
+theorem prodBaseAssoc_inv_iso (q : Y.base.ι × (Y'.base.ι × Y''.base.ι)) :
+    (prodBaseAssoc Y Y' Y'').inv.iso q =
+      inv (CircleCell.prodAssocBaseIso (Y.circleCell q.1) (Y'.circleCell q.2.1)
+        (Y''.circleCell q.2.2)) :=
+  -- `MFSet.isoOfEquiv_inv_iso`, whose `eqToHom` is along an equality of cells of the same index.
+  Category.id_comp _
+
+/-- The inverse of the isomorphism of MF-sets of bases of the associator sends the point
+`((n, (n', n'', v)), w)` of the cell at `q` to `((n, n', w - v), n'', v)`. -/
+-- Stated at the cell types of the MF-sets, and as a pre-lemma, as `prodBaseAssoc_hom_iso_apply`.
+@[simp↓]
+theorem prodBaseAssoc_inv_iso_apply (q : Y.base.ι × (Y'.base.ι × Y''.base.ι))
+    (x : (Y.prodBase (Y'.prod Y'')).cell q) :
+    (prodBaseAssoc Y Y' Y'').inv.iso q x =
+      (((((x.1.1, x.1.2.1.1),
+        HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) x.2 x.1.2.2), x.1.2.1.2),
+        x.1.2.2) : ((Y.prod Y').prodBase Y'').cell ((prodBaseAssoc Y Y' Y'').inv.map q)) := by
+  rw [prodBaseAssoc_inv_iso]
+  exact CircleCell.inv_prodAssocBaseIso_apply (Y.circleCell q.1) (Y'.circleCell q.2.1)
+    (Y''.circleCell q.2.2) x
+
+end Assoc
 
 end CircleMFSet
 
