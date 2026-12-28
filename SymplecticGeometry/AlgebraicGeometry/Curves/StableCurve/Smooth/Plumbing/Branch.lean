@@ -529,10 +529,11 @@ theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend [DecidableEq
     (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ (hp k) (hy0 k)
   -- No three of the points coincide: the vector of a mark of `q` is dependent on that of at most
   -- one other.
-  rw [crossRatioExtend_eq_det (v := v) hv0 hmk fun a b d hab had hbd hpab hpbd ↦
-    C.det_markVector_branchMatrix_zero_ne_zero_of_det_eq_zero y hy hZ q hab had hbd
-      ((eq_iff_det_eq_zero (hmk a) (hmk b)).1 hpab)
-      ((eq_iff_det_eq_zero (hmk b) (hmk d)).1 hpbd), crossRatioNum_def,
+  rw [crossRatioExtend_eq_det (v := v) hv0 hmk <|
+    Function.noThreeCoincide_iff.2 fun a b d hab had hbd hpab hpbd ↦
+      C.det_markVector_branchMatrix_zero_ne_zero_of_det_eq_zero y hy hZ q hab had hbd
+        ((eq_iff_det_eq_zero (hmk a) (hmk b)).1 hpab)
+        ((eq_iff_det_eq_zero (hmk b) (hmk d)).1 hpbd), crossRatioNum_def,
     crossRatioDen_def]
 
 end Pair
