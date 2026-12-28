@@ -31,6 +31,10 @@ trajectory is the concatenation of the classes of its levels.
 
 * `SymplecticGeometry.CylinderClass.cast_chain_eq_of_finCast`: the concatenation does not change
   when the chain is reindexed along an equality `m = k` of its lengths.
+* `SymplecticGeometry.CylinderClass.chain_trans_trans_symm`: replacing each class `c i` of a chain
+  by `e i`, then `c i`, then the reverse of `e (i + 1)`, for classes `e j` from other loops `g j`
+  to the loops of the chain, gives the chain along `g` whose concatenation is `chain f c` between
+  `e 0` and the reverse of the last `e`.
 -/
 
 public noncomputable section
@@ -113,6 +117,35 @@ theorem chain_one (f : Fin 2 → C(AddCircle (1 : ℝ), X))
     (c : ∀ i : Fin 1, CylinderClass (f i.castSucc) (f i.succ)) : chain f c = c 0 := by
   rw [chain_succ, chain_zero]
   exact refl_trans _
+
+/-- **Conjugating the classes of a chain at its loops telescopes.** For loops `f 0, …, f k` and
+`g 0, …, g k`, classes `c i` of cylinders from `f i` to `f (i + 1)` and classes `e j` from `g j`
+to `f j`, the concatenation along `g` of the classes `e i` followed by `c i` and by the reverse of
+`e (i + 1)` is `e 0` followed by `chain f c` and by the reverse of `e k`: the classes `e j` at the
+inner loops cancel. -/
+theorem chain_trans_trans_symm {k : ℕ} (f g : Fin (k + 1) → C(AddCircle (1 : ℝ), X))
+    (c : ∀ i : Fin k, CylinderClass (f i.castSucc) (f i.succ))
+    (e : ∀ j, CylinderClass (g j) (f j)) :
+    chain g (fun i ↦ (e i.castSucc).trans ((c i).trans (e i.succ).symm)) =
+      (e 0).trans ((chain f c).trans (e (Fin.last k)).symm) := by
+  induction k with
+  | zero =>
+    rw [chain_zero, chain_zero, refl_trans]
+    exact (trans_symm _).symm
+  | succ k ih =>
+    -- `chain_succ` splits off the last class; the shorter chain starts at `g (Fin.castSucc 0)`,
+    -- which is `g 0` only up to unfolding `Fin`, so `rw` cannot rewrite it in the goal and the
+    -- induction hypothesis is applied under `congrArg`
+    refine ((chain_succ g _).trans
+      (congrArg (fun b : CylinderClass (g (Fin.castSucc 0)) (g (Fin.last k).castSucc) ↦
+        b.trans ((e (Fin.last k).castSucc).trans
+          ((c (Fin.last k)).trans (e (Fin.last k).succ).symm)))
+      (ih (fun j ↦ f j.castSucc) (fun j ↦ g j.castSucc) (fun i ↦ c i.castSucc)
+        fun j ↦ e j.castSucc))).trans ?_
+    rw [chain_succ f c]
+    simp only [trans_assoc, symm_trans_trans]
+    -- `e (Fin.castSucc 0)` on the left is `e 0` on the right
+    exact congrArg (e 0).trans (trans_assoc _ _ _).symm
 
 /-- **Reindexing a chain along `m = k`.** For loops `f' j` equal to `f (Fin.cast _ j)` and classes
 `c' i` that are the classes `c (Fin.cast h i)` read between these loops, the concatenation along
