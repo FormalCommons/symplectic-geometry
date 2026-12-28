@@ -15,9 +15,9 @@ public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLi
 
 For a tree of spheres `C : TreeCurve L` and a node `g : C.Flag`, the tree `C.bubbleNode g` has a
 new sphere at `g`, with the branch `(some g, true)` at `0`, the branch `(none, false)` at `∞` and
-the new mark `none` at `1` (`BubbleNode.lean`). This file gives two facts about it that are used
-to compute the plumbing of `C` with an extra point at a node, at vanishing gluing parameters, as in
-Pardon's Appendix C and McDuff–Salamon's Appendix D.
+the new mark `none` at `1` (`StableCurve/BubbleNode.lean`). This file gives two facts about it
+that are used to compute the plumbing of `C` with an extra point at a node, at vanishing gluing
+parameters, as in Pardon's Appendix C and McDuff–Salamon's Appendix D.
 
 * **Coordinates.** From Möbius coordinates `Z e` at the branches of `C` and vectors `y l` of its
   marks, `TreeCurve.bubbleNodeVec C g Z y` gives homogeneous coordinates of the special points of
@@ -45,7 +45,8 @@ Pardon's Appendix C and McDuff–Salamon's Appendix D.
   separate the special points of each component.
 * `SymplecticGeometry.StableCurve.TreeCurve.ofHomogeneous_bubbleNodeVec_inl`: their points at the
   branches are the flag points.
-* `TreeCurve.crossRatios_moveSpecialPoints_bubbleNode_eq_bubbleNode_moveMarks`:
+* `crossRatios_moveSpecialPoints_bubbleNode_eq_bubbleNode_moveMarks`, in the namespace
+  `SymplecticGeometry.StableCurve.TreeCurve`:
   moving the special points commutes with inserting the new sphere.
 
 ## References
@@ -122,18 +123,6 @@ theorem bubbleNodeVec_bubbleNodeDartEquiv_symm_inl (p : (serreGraph C.data).E) :
     rw [extendBubbleNode_def, Equiv.apply_symm_apply, Sum.elim_inl]
   exact (bubbleNodeVec_inl g Z y _).trans (congrArg (· *ᵥ ![0, 1]) h)
 
-/-- Every branch of `C.bubbleNode g` lies on a branch of `C` and starts where it starts, or is one
-of the two branches `(some g, true)` and `(none, false)` on the new sphere. -/
-theorem exists_eq_bubbleNodeDartEquiv_symm_inl_or (e : (C.bubbleNode g).Flag × Bool) :
-    (∃ p, e = (C.bubbleNodeDartEquiv g).symm (.inl p)) ∨ e = (some g, true) ∨
-      e = (none, false) := by
-  rcases h : C.bubbleNodeDartEquiv g e with p | _ | _
-  · exact .inl ⟨p, ((Equiv.symm_apply_eq _).2 h.symm).symm⟩
-  · exact .inr (.inl ((C.bubbleNodeDartEquiv g).injective
-      (h.trans (bubbleNodeDartEquiv_some_self_true C g).symm)))
-  · exact .inr (.inr ((C.bubbleNodeDartEquiv g).injective
-      (h.trans (bubbleNodeDartEquiv_none_false C g).symm)))
-
 /-- **The coordinates on the tree with a new sphere separate the special points.** If the
 coordinates `Y` of the special points of `C`, with `Y (inl e) = Z e *ᵥ ![0, 1]` at the branches,
 are linearly independent for any two distinct special points of one component, then so are the
@@ -155,7 +144,7 @@ theorem eq_of_det_bubbleNodeVec_eq_zero (Y : C.Flag × Bool ⊕ L → Fin 2 → 
   have hψ : ∀ p, (∃ p₀, p = ψ p₀) ∨ p = .inl (some g, true) ∨ p = .inl (none, false) ∨
       p = .inr none := by
     rintro (e | _ | l)
-    · rcases exists_eq_bubbleNodeDartEquiv_symm_inl_or g e with ⟨e₀, rfl⟩ | rfl | rfl
+    · rcases C.exists_eq_bubbleNodeDartEquiv_symm_inl_or g e with ⟨e₀, rfl⟩ | rfl | rfl
       · exact .inl ⟨.inl e₀, rfl⟩
       · exact .inr (.inl rfl)
       · exact .inr (.inr (.inl rfl))
@@ -164,23 +153,13 @@ theorem eq_of_det_bubbleNodeVec_eq_zero (Y : C.Flag × Bool ⊕ L → Fin 2 → 
   have hsp (p₀ : C.Flag × Bool ⊕ L) :
       ((C.bubbleNode g).marking.specialPoint (ψ p₀)).1 = some (C.marking.specialPoint p₀).1 := by
     rcases p₀ with e | l
-    · exact (congrArg Sigma.fst ((Marking.specialPoint_inl _ _).trans
-        (flagPoint_bubbleNodeDartEquiv_symm_inl g e))).trans
-        (by rw [Marking.specialPoint_inl, toOptionSigma_fst])
-    · simp only [ψ, Sum.elim_inr, Marking.specialPoint_inr, bubbleNodeMarking_point_some,
-        toOptionSigma_fst]
+    · exact fst_specialPoint_bubbleNodeMarking_inl_bubbleNodeDartEquiv_symm_inl g e
+    · exact fst_specialPoint_bubbleNodeMarking_inr_some g l
   have hv (p₀ : C.Flag × Bool ⊕ L) :
       C.bubbleNodeVec g Z (fun l ↦ Y (.inr l)) (ψ p₀) = Y p₀ := by
     rcases p₀ with e | l
     · exact (bubbleNodeVec_bubbleNodeDartEquiv_symm_inl g Z _ e).trans (hZ e).symm
     · exact bubbleNodeVec_inr_some g Z _ l
-  have h0 : ((C.bubbleNode g).marking.specialPoint (.inl (some g, true))).1 = none := by
-    rw [Marking.specialPoint_inl, flagPoint_true, bubbleNode_data,
-      sndPoint_bubbleNodeData_some_self]
-  have hinf : ((C.bubbleNode g).marking.specialPoint (.inl (none, false))).1 = none := by
-    rw [Marking.specialPoint_inl, flagPoint_false, bubbleNode_data, fstPoint_bubbleNodeData_none]
-  have h1 : ((C.bubbleNode g).marking.specialPoint (.inr none)).1 = none := by
-    rw [Marking.specialPoint_inr, bubbleNode_marking, bubbleNodeMarking_point_none]
   have v0 : C.bubbleNodeVec g Z (fun l ↦ Y (.inr l)) (.inl (some g, true)) = ![0, 1] :=
     bubbleNodeVec_some_self_true g Z _
   have vinf : C.bubbleNodeVec g Z (fun l ↦ Y (.inr l)) (.inl (none, false)) = ![1, 0] :=
@@ -188,7 +167,10 @@ theorem eq_of_det_bubbleNodeVec_eq_zero (Y : C.Flag × Bool ⊕ L → Fin 2 → 
   have v1 : C.bubbleNodeVec g Z (fun l ↦ Y (.inr l)) (.inr none) = ![1, 1] :=
     bubbleNodeVec_inr_none g Z _
   rcases hψ p with ⟨p₀, rfl⟩ | rfl | rfl | rfl <;> rcases hψ q with ⟨q₀, rfl⟩ | rfl | rfl | rfl <;>
-    simp only [hsp, h0, hinf, h1, reduceCtorEq, Option.some.injEq] at hpq
+    simp only [hsp, fst_specialPoint_bubbleNodeMarking_inl_some_self_true,
+      fst_specialPoint_bubbleNodeMarking_inl_none_false,
+      fst_specialPoint_bubbleNodeMarking_inr_none,
+      reduceCtorEq, Option.some.injEq] at hpq
   · rw [hv, hv] at hdet
     rw [hy p₀ q₀ hpq hdet]
   all_goals
@@ -204,7 +186,7 @@ theorem ofHomogeneous_bubbleNodeVec_inl
     (e : (C.bubbleNode g).Flag × Bool) :
     OnePoint.ofHomogeneous (C.bubbleNodeVec g Z y (.inl e)) =
       (flagPoint (C.bubbleNode g).data e).2 := by
-  rcases exists_eq_bubbleNodeDartEquiv_symm_inl_or g e with ⟨p, rfl⟩ | rfl | rfl
+  rcases C.exists_eq_bubbleNodeDartEquiv_symm_inl_or g e with ⟨p, rfl⟩ | rfl | rfl
   · rw [bubbleNodeVec_bubbleNodeDartEquiv_symm_inl, hZ, ← C.toOptionSigma_snd]
     exact congrArg Sigma.snd (flagPoint_bubbleNodeDartEquiv_symm_inl g p).symm
   · rw [bubbleNodeVec_some_self_true, flagPoint_true, bubbleNode_data,
@@ -229,19 +211,6 @@ variable {K M : Type*} {C : TreeCurve (K ⊕ M)} {x : C.Flag × Bool ⊕ (K ⊕ 
   (hfi : Function.Injective f) (hfn : ∀ j, f j ∉ nodeSet C.data)
   (hfm : ∀ j k, f j ≠ Quotient.mk _ (C.marking.point (.inl k)))
 
-include hk hfx in
-/-- **The marks of the tree with moved marks.** If the marks `inl k` stay in place and each point
-`f j` is the point `x (inr (inr j))` of the component of the mark `inr j`, then the mark `l` of
-`C.moveMarks f hfi hfn hfm` lies on the component of the mark `l` of `C`, at the position
-`x (inr l)`. -/
-theorem marking_point_moveMarks_eq (l : K ⊕ M) :
-    (C.moveMarks f hfi hfn hfm).marking.point l = ⟨(C.marking.point l).1, x (.inr l)⟩ := by
-  rcases l with k | j
-  · rw [marking_point_moveMarks_inl, hk]
-  · have hn := hfn j
-    rw [hfx, mk_mem_nodeSet_iff] at hn
-    rw [marking_point_moveMarks_inr, hfx, out_mk_of_notMem_flagPointSet hn]
-
 variable (g : C.Flag)
 
 include hk hfx in
@@ -264,7 +233,7 @@ theorem crossRatios_moveSpecialPoints_bubbleNode_eq_bubbleNode_moveMarks
   refine crossRatios_eq_of_pointToward_eq (C := (C.moveMarks f hfi hfn hfm).bubbleNode g)
     (C' := (C.bubbleNode g).moveSpecialPoints x' hx') id fun u m ↦ ?_
   rw [pointToward_moveSpecialPoints_of_flagPoint hx' hxe, id_eq]
-  have hT := marking_point_moveMarks_eq hk hfx hfi hfn hfm
+  have hT := marking_point_moveMarks_eq (y := fun l ↦ x (.inr l)) hfi hfn hfm hk hfx
   have hTf : ∀ a b, (C.moveMarks f hfi hfn hfm).flagPointToward a b = C.flagPointToward a b :=
     flagPointToward_withMarking C _
   generalize q m = l
