@@ -278,6 +278,18 @@ theorem prodMFSetMap_shift_apply (f : Y ⟶ Y') (g : M ⟶ M') (p : Y.base.ι ×
     Hom.shift (prodMFSetMap f g) p n = Hom.shift f p.1 n.1 :=
   (rfl)
 
+/-- The isomorphism of total cells of the product of morphisms at `p` sends `((n, m), u)` to the
+pair of the images `((Hom.base f).iso p.1 n, g.iso p.2 m)`, with the circle coordinate `u` moved
+by the shift of `f` at `n`. -/
+theorem totalIso_cellHom_prodMFSetMap_apply (f : Y ⟶ Y') (g : M ⟶ M') (p : Y.base.ι × M.ι)
+    (n : Y.base.cell p.1) (m : M.cell p.2) (u : AddCircle (1 : ℝ)) :
+    CircleCell.Hom.totalIso (Hom.cellHom (prodMFSetMap f g) p) ((n, m), u) =
+      ((((Hom.base f).iso p.1 n, g.iso p.2 m), Hom.shift f p.1 n + u) :
+        ((Y'.prodMFSet M').circleCell ((Hom.base f).map p.1, g.map p.2)).total) := by
+  rw [Hom.totalIso_cellHom_apply]
+  exact Prod.ext (PLCell.Iso.hom_prod_apply ((Hom.base f).iso p.1) (g.iso p.2) (n, m))
+    (congrArg (· + u) (prodMFSetMap_shift_apply f g p (n, m)))
+
 variable (Y M) in
 /-- The product of the identities of a circle MF-set and of an MF-set is the identity of their
 product. -/

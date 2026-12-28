@@ -81,6 +81,8 @@ MF-set of `τ` is built in
   degree and as a map of complexes.
 * `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial`: the chain map with coefficients in
   a commutative ring.
+* `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicialNatTrans`: the chain map as a natural
+  transformation between the chains as functors of the space.
 
 ## Main results
 
@@ -655,6 +657,16 @@ theorem chainsMap_comp_chainsToSimplicial (hτ : τ.IsOrdered) (f : C(X, X')) :
     chainsToSimplicial_f, chainsToSimplicial_f, ← ModuleCat.ofHom_comp, ← ModuleCat.ofHom_comp,
     ← LinearMap.baseChange_comp, ← LinearMap.baseChange_comp,
     intChainsMap_comp_intChainsToSimplicial]
+
+/-- The chain map `chainsToSimplicial` of an ordered triangulation `τ`, as a natural
+transformation between the chains of `Y` and of the standard simplicial MF-set as functors of the
+space (`SymplecticGeometry.MFSet.chainsFunctor`): its component at `X` is
+`τ.chainsToSimplicial X R hτ`. -/
+@[expose, simps]
+def chainsToSimplicialNatTrans (hτ : τ.IsOrdered) :
+    chainsFunctor.{u, v, w} Y R ⟶ chainsFunctor.{u, v, w} simplicial.{u} R where
+  app X := τ.chainsToSimplicial X R hτ
+  naturality _ _ f := τ.chainsMap_comp_chainsToSimplicial R hτ f.hom
 
 end Naturality
 
