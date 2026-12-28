@@ -32,12 +32,16 @@ faces. These respect identities and composites, so they are
 the maps of functors `SymplecticGeometry.CircleMFSet.facesFunctor hE` and
 `SymplecticGeometry.CircleMFSet.boundaryFunctor hE` on the groupoid of circle cells, and they
 commute with the inclusions of the boundaries
-(`SymplecticGeometry.CircleMFSet.boundaryMap_comp_boundaryι`).
+(`SymplecticGeometry.CircleMFSet.boundaryMap_comp_boundaryι`), which form a natural
+transformation `SymplecticGeometry.CircleMFSet.boundaryFunctorι hE`. At a stratum `s`, the
+morphism of circle cells of `facesMap hE f` or `boundaryMap hE f` is the face
+`SymplecticGeometry.CircleCell.Hom.face f s` of `f`.
 
 For an index `i` of a circle MF-set `Y`, the face identifications of `Y` at `i`, with the face
 shifts of `Y`, form the morphism `SymplecticGeometry.CircleMFSet.facesHom Y i` from
 `faces Y.exists_principalBundle (Y.circleCell i)` to `Y`, over
-`SymplecticGeometry.MFSet.facesHom`.
+`SymplecticGeometry.MFSet.facesHom`; at a stratum `s`, its morphism of circle cells is
+`SymplecticGeometry.CircleMFSet.faceHom Y i s`.
 
 A morphism `g : boundary hE X ⟶ Y` into a circle MF-set `Y` gives, for each proper face of `X`, an
 index of `Y` and a morphism of circle cells from that face, composed with the map of spaces of `g`,
@@ -51,8 +55,9 @@ objects in which the saturation of circle MF-sets in Pardon's construction is st
   `SymplecticGeometry.CircleMFSet.boundaryι`: the circle MF-sets of faces and of proper faces of a
   circle cell, and the inclusion of the second into the first.
 * `SymplecticGeometry.CircleMFSet.facesMap`, `SymplecticGeometry.CircleMFSet.boundaryMap`,
-  `SymplecticGeometry.CircleMFSet.facesFunctor`, `SymplecticGeometry.CircleMFSet.boundaryFunctor`:
-  their functoriality in morphisms of circle cells.
+  `SymplecticGeometry.CircleMFSet.facesFunctor`, `SymplecticGeometry.CircleMFSet.boundaryFunctor`,
+  `SymplecticGeometry.CircleMFSet.boundaryFunctorι`: their functoriality in morphisms of circle
+  cells.
 * `SymplecticGeometry.CircleMFSet.facesHom`: the morphism to a circle MF-set from the faces of the
   circle cell of one of its indices.
 
@@ -183,7 +188,6 @@ theorem boundary_circleCell (s : (boundary hE X).base.ι) :
 
 /-- The inclusion of the circle MF-set of the boundary of a circle cell into that of its faces:
 the inclusion `MFSet.boundaryι` of the bases, the identity of `E`, and shifts `0`. -/
-@[expose]
 def boundaryι : boundary hE X ⟶ faces hE X where
   spaceMap := ContinuousMap.id E
   spaceMap_smul _ _ := rfl
@@ -250,6 +254,17 @@ theorem facesMap_shift_apply (f : X ⟶ X') (s : (faces hE X).base.ι)
     Hom.shift (facesMap hE f) s n = CircleCell.Hom.shift f n.val :=
   (rfl)
 
+/-- At a stratum `s`, the morphism of faces given by a morphism of circle cells `f` is the face
+`CircleCell.Hom.face f s` of `f` at `s`. -/
+@[simp]
+theorem cellHom_facesMap (f : X ⟶ X') (s : (faces hE X).base.ι) :
+    Hom.cellHom (facesMap hE f) s = CircleCell.Hom.face f s :=
+  CircleCell.hom_ext
+    ((Hom.cellHom_baseIso _ s).trans
+      ((MFSet.facesMap_iso _ s).trans (CircleCell.Hom.face_baseIso f s).symm))
+    (funext fun n => (congrFun (Hom.cellHom_shift _ s) n).trans
+      (CircleCell.Hom.face_shift_apply f s n).symm)
+
 @[simp]
 theorem facesMap_id (X : CircleCell E) : facesMap hE (𝟙 X) = 𝟙 (faces hE X) :=
   hom_ext rfl (by
@@ -315,6 +330,17 @@ theorem boundaryMap_shift_apply (f : X ⟶ X') (s : (boundary hE X).base.ι)
     Hom.shift (boundaryMap hE f) s n = CircleCell.Hom.shift f n.val :=
   (rfl)
 
+/-- At a proper stratum `s`, the morphism of boundaries given by a morphism of circle cells `f` is
+the face `CircleCell.Hom.face f s` of `f` at `s`. -/
+@[simp]
+theorem cellHom_boundaryMap (f : X ⟶ X') (s : (boundary hE X).base.ι) :
+    Hom.cellHom (boundaryMap hE f) s = CircleCell.Hom.face f s.val :=
+  CircleCell.hom_ext
+    ((Hom.cellHom_baseIso _ s).trans
+      ((MFSet.boundaryMap_iso _ s).trans (CircleCell.Hom.face_baseIso f s.val).symm))
+    (funext fun n => (congrFun (Hom.cellHom_shift _ s) n).trans
+      (CircleCell.Hom.face_shift_apply f s.val n).symm)
+
 /-- The morphisms of boundaries and of faces given by a morphism of circle cells commute with the
 inclusions of the boundaries into the faces. -/
 @[reassoc (attr := simp)]
@@ -356,6 +382,18 @@ instance (f : X ⟶ X') : IsIso (boundaryMap hE f) :=
 theorem boundaryMap_inv (f : X ⟶ X') : boundaryMap hE (inv f) = inv (boundaryMap hE f) :=
   (boundaryFunctor hE).map_inv f
 
+/-- The inclusions `SymplecticGeometry.CircleMFSet.boundaryι hE X` of the boundaries of circle
+cells into their faces, as a natural transformation from
+`SymplecticGeometry.CircleMFSet.boundaryFunctor hE` to
+`SymplecticGeometry.CircleMFSet.facesFunctor hE`. -/
+def boundaryFunctorι : boundaryFunctor hE ⟶ facesFunctor hE where
+  app := boundaryι hE
+  naturality _ _ f := boundaryMap_comp_boundaryι hE f
+
+@[simp]
+theorem boundaryFunctorι_app (X : CircleCell E) : (boundaryFunctorι hE).app X = boundaryι hE X :=
+  (rfl)
+
 end Map
 
 /-! ### Morphisms from the faces of a circle cell -/
@@ -389,6 +427,17 @@ theorem facesHom_base (i : Y.base.ι) : Hom.base (Y.facesHom i) = MFSet.facesHom
 @[simp]
 theorem facesHom_shift (i : Y.base.ι) : Hom.shift (Y.facesHom i) = Y.faceShift i :=
   (rfl)
+
+/-- At a stratum `s`, the morphism to `Y` from the faces of the circle cell of `i` is the face
+identification `Y.faceHom i s` of `Y`. -/
+@[simp]
+theorem cellHom_facesHom (i : Y.base.ι)
+    (s : (faces Y.exists_principalBundle (Y.circleCell i)).base.ι) :
+    Hom.cellHom (Y.facesHom i) s = Y.faceHom i s :=
+  CircleCell.hom_ext
+    ((Hom.cellHom_baseIso _ s).trans
+      ((MFSet.facesHom_iso _ i s).trans (faceHom_baseIso Y i s).symm))
+    ((Hom.cellHom_shift _ s).trans (faceHom_shift Y i s).symm)
 
 end FacesHom
 
