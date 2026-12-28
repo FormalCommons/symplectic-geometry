@@ -70,6 +70,8 @@ barycentric coordinates of `x`.
   subcomplex of `σ × {1}` are the pairs `(a, 1)` with `a ∈ σ`.
 * `SymplecticGeometry.PLCell.isPLMap_cylinderAtZero`,
   `SymplecticGeometry.PLCell.isPLMap_cylinderAtOne`: the two ends are piecewise linear.
+* `SymplecticGeometry.PLCell.isPLMap_cylinder_fst`: the projection onto the cell is piecewise
+  linear.
 * `SymplecticGeometry.PLCell.continuous_cylinderAtZero`,
   `SymplecticGeometry.PLCell.continuous_cylinderAtOne`: the two ends are continuous.
 * `SymplecticGeometry.PLCell.cylinder_stratum_cylinderAtZero`,
@@ -889,6 +891,11 @@ theorem isPLMap_cylinderAtOne :
     X.triangulation.IsPLMap X.cylinder.triangulation X.cylinderAtOne := by
   rw [cylinder_triangulation]
   exact (OrderedTriangulation.isPLMap_id _).prodMk (OrderedTriangulation.isPLMap_const _ _ _)
+
+/-- The projection of the cylinder onto the cell is piecewise linear. -/
+theorem isPLMap_cylinder_fst : X.cylinder.triangulation.IsPLMap X.triangulation Prod.fst := by
+  rw [cylinder_triangulation]
+  exact OrderedTriangulation.isPLMap_fst _ _
 
 /-- The inclusion of the end at `0` of the cylinder is continuous. -/
 @[fun_prop]

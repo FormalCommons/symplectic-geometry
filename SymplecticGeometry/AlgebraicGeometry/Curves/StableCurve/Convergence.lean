@@ -87,12 +87,13 @@ theorem tendsto_crossRatios_of_tendsto_smul_pointToward {C : TreeCurve L} {C' : 
   have hq : Tendsto (fun n m ↦ g n v • (C' n).pointToward (f n v) (q m)) l
       (𝓝 fun m ↦ C.pointToward v (q m)) :=
     tendsto_pi_nhds.2 fun m ↦ h v (q m)
-  rw [crossRatios_eq_crossRatioExtend hv]
+  rw [crossRatios_eq_crossRatioExtend hv.noThreeCoincide]
   refine ((OnePoint.continuousAt_crossRatioExtend hv).tendsto.comp hq).congr' ?_
   filter_upwards [hq.eventually (hv.eventually_injOn (toFinite _))] with n hn
   have hn' : InjOn (fun m ↦ (C' n).pointToward (f n v) (q m)) {3}ᶜ :=
     fun a ha b hb hab ↦ hn ha hb (congrArg (g n v • ·) hab)
-  rw [Function.comp_apply, OnePoint.crossRatioExtend_smul, crossRatios_eq_crossRatioExtend hn']
+  rw [Function.comp_apply, OnePoint.crossRatioExtend_smul,
+    crossRatios_eq_crossRatioExtend hn'.noThreeCoincide]
 
 variable [Fintype L]
 

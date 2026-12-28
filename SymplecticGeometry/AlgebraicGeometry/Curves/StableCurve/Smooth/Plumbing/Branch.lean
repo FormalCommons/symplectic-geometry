@@ -574,8 +574,9 @@ theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend [DecidableEq
   choose hv0 hmk using fun k ↦ C.exists_equivProjectivization_ofHomogeneous_eq_mk_markVector y
     (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ (hp k)
     (C.ne_zero_of_specialPoint_eq_pointToward_plumbComponent y hy q hp k)
-  rw [crossRatioExtend_eq_det (v := v) hv0 hmk fun a b d hab had hbd hpab ↦
-    C.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair y hy q hp hab had hbd hpab,
+  rw [crossRatioExtend_eq_det (v := v) hv0 hmk <|
+    Function.noThreeCoincide_iff.2 fun a b d hab had hbd hpab ↦
+      C.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair y hy q hp hab had hbd hpab,
     crossRatioNum_def,
     crossRatioDen_def]
 

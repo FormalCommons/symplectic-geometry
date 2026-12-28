@@ -34,6 +34,15 @@ there, read along that identification, is the sign `(-1) ^ #{w ∈ c | w < v}`
 This is the step of a map of chains along `φ` commuting with the differentials that concerns one
 simplex.
 
+For the faces of the cells of `Y`, it also compares the summand of a simplex `ρ` in the face of
+`τ.cell i` at `s`, for the generator `(i, x)`, with the summand of its image under
+`τ.faceIso i s`, for the face `(Y.faceIdx i s, F.res i s x)` of that generator
+(`SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_mk_app_faceOrderIso`): they agree when
+`τ.vertexEquiv i s` is increasing on the simplex, by the compatibility
+`SymplecticGeometry.MFSet.Family.HomAlong.cast_app_res` of `φ` and the comparison of standard
+orientations
+`MFSet.Triangulation.SimplexAssignment.orientationEquiv_iso_faceOrderIso_stdSimplexOrientation`.
+
 The reindexing of the faces by the positions of the vertices follows that of
 `SymplecticGeometry.MFSet.Triangulation.finsum_intChainsLof_face_cylinderGenerator_atOne`, where
 the faces of a cylinder generator at the end `1` are summed.
@@ -56,6 +65,8 @@ cell, and by linearity the computation above says that the map commutes with the
   differential of the summand of `(a.idx i σ, φ.app i σ x)` at the stratum of a vertex `v` of `σ`.
 * `SymplecticGeometry.MFSet.Family.HomAlong.intDifferential_intChainsLof_mk_app`: the differential
   of the summand of one simplex is the alternating sum of the summands of its faces.
+* `SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_mk_app_faceOrderIso`: the summand of a
+  simplex in the face of a cell, read in the cell of that face.
 * `SymplecticGeometry.MFSet.Family.HomAlong.intDifferential_comp_simplicialToIntChains`: the map
   on simplicial chains along `φ` commutes with the differential of `G` and the simplicial
   boundary.
@@ -154,6 +165,32 @@ theorem intDifferential_intChainsLof_mk_app (φ : F.HomAlong a G) {m : ℕ} (i :
   obtain rfl : ρ = (c.face j).val := Subtype.ext (by rw [hρ, RealizationCell.face_val, hj])
   rw [intChainsLof_face_mk_app φ i c.val _ x (e j) t ht hts (RealizationCell.face_val c j) _,
     RealizationCell.card_filter_lt_vertexEmbedding]
+
+/-- The summand of a simplex `ρ` in the face of `τ.cell i` at `s`, compared with that of its image
+`ρ'` in `τ.cell (Y.faceIdx i s)` under `τ.faceIso i s`: if `τ.vertexEquiv i s` is increasing on
+`facePreimage ρ`, the simplex of the triangulation of the face at `s` that `ρ` comes from, then the
+summand of the generator `(a.idx (Y.faceIdx i s) ρ', φ.app (Y.faceIdx i s) ρ' (F.res i s x))` on
+the standard orientation carried along `a.iso (Y.faceIdx i s) ρ'` is the summand of the generator
+`(a.idx i ρ, φ.app i ρ x)` on the standard orientation carried along `a.iso i ρ`. -/
+theorem intChainsLof_mk_app_faceOrderIso (φ : F.HomAlong a G) {n : ℕ} (i : Y.ι)
+    (s : (τ.cell i).Idx) {ρ : Face (τ.cell i).triangulation.K}
+    (hc : (atOne ρ : (τ.cell i).CylinderIdx) ≤ interval s)
+    (hmono : StrictMonoOn (τ.vertexEquiv i s)
+      ((facePreimage ρ.val (atOne_le_interval_iff.mp hc)).val : Set _))
+    (hn : (S.cell (a.idx (Y.faceIdx i s) (Iso.faceOrderIso (τ.faceIso i s) (τ.vertexEquiv i s)
+      (τ.realizes_faceIso i s) (facePreimage ρ.val (atOne_le_interval_iff.mp hc))))).dim ⊤ = n)
+    (hρn : (S.cell (a.idx i ρ)).dim ⊤ = n) (x : F.obj i) :
+    G.intChainsLof
+        (Generator.mk _ hn (φ.app (Y.faceIdx i s) (Iso.faceOrderIso (τ.faceIso i s)
+          (τ.vertexEquiv i s) (τ.realizes_faceIso i s)
+          (facePreimage ρ.val (atOne_le_interval_iff.mp hc))) (F.res i s x)))
+        ((a.iso (Y.faceIdx i s) _).orientationEquiv (OrderIso.map_top _)
+          (stdSimplexOrientation ⊤)) =
+      G.intChainsLof (Generator.mk (a.idx i ρ) hρn (φ.app i ρ x))
+        ((a.iso i ρ).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) := by
+  rw [Family.intChainsLof_eq_of_idx_eq (g' := Generator.mk (a.idx i ρ) hρn (φ.app i ρ x))
+    (a.idx_faceOrderIso i s ρ hc) (φ.cast_app_res i s ρ hc x)]
+  exact congrArg _ (a.orientationEquiv_iso_faceOrderIso_stdSimplexOrientation i s hc hmono)
 
 /-! ### The summands of one generator as a map on simplicial chains -/
 
