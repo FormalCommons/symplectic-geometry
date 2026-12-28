@@ -679,6 +679,9 @@ theorem simplicialPLMapBase_iso (i : (simplicialPL hE).base.ι) :
   (rfl)
 
 /-- The isomorphisms of cells of `CircleMFSet.simplicialPLMapBase` fix every point. -/
+-- A pre-lemma, so that `simp` uses it before `simplicialPLMapBase_iso` rewrites the isomorphism
+-- of cells to an identity, after which `CategoryTheory.id_apply` no longer applies.
+@[simp↓]
 theorem simplicialPLMapBase_iso_apply (i : (simplicialPL hE).base.ι)
     (n : (simplicialPL hE).base.cell i) : (simplicialPLMapBase hE hF φ hφ).iso i n = n :=
   CategoryTheory.id_apply n

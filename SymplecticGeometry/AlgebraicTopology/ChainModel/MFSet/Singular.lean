@@ -203,14 +203,23 @@ theorem singularToSimplicial_iso (i : (singular B).ι) :
     (singularToSimplicial B).iso i = 𝟙 (PLCell.simplex.{u} i.1.down) :=
   (rfl)
 
+/-- The isomorphisms of cells of the morphism from the MF-set of singular simplices to the
+standard simplicial MF-set fix every point. -/
+-- A pre-lemma, so that `simp` uses it before `singularToSimplicial_iso` rewrites the isomorphism
+-- of cells to an identity, after which `CategoryTheory.id_apply` no longer applies.
+@[simp↓]
+theorem singularToSimplicial_iso_apply (i : (singular B).ι) (n : (singular B).cell i) :
+    (singularToSimplicial B).iso i n = n :=
+  CategoryTheory.id_apply n
+
 /-- The inverses of the isomorphisms of cells of the morphism from the MF-set of singular
 simplices to the standard simplicial MF-set fix every point. -/
+-- A pre-lemma, for the same reason as `singularToSimplicial_iso_apply`.
+@[simp↓]
 theorem inv_singularToSimplicial_iso_apply (i : (singular B).ι) (n : (singular B).cell i) :
     inv ((singularToSimplicial B).iso i) n = n := by
-  -- The isomorphism of cells is the identity (`singularToSimplicial_iso`), so it fixes `n`.
-  have hn : (singularToSimplicial B).iso i n = n := CategoryTheory.id_apply n
   have h := IsIso.hom_inv_id_apply ((singularToSimplicial B).iso i) n
-  rwa [hn] at h
+  rwa [singularToSimplicial_iso_apply] at h
 
 /-! ### Functoriality in the space -/
 
