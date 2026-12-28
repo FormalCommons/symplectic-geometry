@@ -172,28 +172,20 @@ theorem continuous_reglueMarks (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → �
   · exact continuous_const
   · exact continuous_apply j
 
-/-- **The cross ratios of the marks for regluing**: at a quadruple `q`, the cross ratio of the
-vectors of the marks on `plumbComponent C q`, for the branch matrices of the moved coordinate
-matrices `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, the marks having the
+/-- **The cross ratios of the marks for regluing**: the cross ratios
+`TreeCurve.branchCrossRatios` of the marks on the components `plumbComponent C q`, for the moved
+coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, the marks having the
 coordinates `C.reglueMarks y x`. -/
 def reglueCrossRatios (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ :=
-  fun q ↦ projDiv
-    (C.crossRatioNum (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) (C.reglueMarks y x)
-      (C.plumbComponent q) q : ℂ)
-    (C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) (C.reglueMarks y x)
-      (C.plumbComponent q) q : ℂ)
+  C.branchCrossRatios Z σ τ (C.reglueMarks y x)
 
 /-- The definition of the cross ratios of the marks for regluing. -/
 theorem reglueCrossRatios_def (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
-    (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (q : Fin 4 ↪ K ⊕ M) :
-    C.reglueCrossRatios y Z σ τ x q = projDiv
-      (C.crossRatioNum (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) (C.reglueMarks y x)
-        (C.plumbComponent q) q : ℂ)
-      (C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) (C.reglueMarks y x)
-        (C.plumbComponent q) q : ℂ) :=
+    (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) :
+    C.reglueCrossRatios y Z σ τ x = C.branchCrossRatios Z σ τ (C.reglueMarks y x) :=
   (rfl)
 
 variable [Fintype K] [Fintype M]
@@ -275,8 +267,8 @@ theorem eventually_reglueCrossRatios_mem_moduliSet (hC : C.IsStable)
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       C.reglueCrossRatios y Z p.1.1 p.1.2 p.2 ∈ moduliSet (K ⊕ M) := by
   filter_upwards [(C.tendsto_prodMap_reglueMarks y).eventually
-    (C.eventually_projDiv_crossRatioNum_branchMatrix_mem_moduliSet y hy hZ hC hdet)] with p hp
-  rwa [funext (C.reglueCrossRatios_def y Z p.1.1 p.1.2 p.2)]
+    (C.eventually_branchCrossRatios_mem_moduliSet y hy hZ hC hdet)] with p hp
+  rwa [reglueCrossRatios_def]
 
 include hy hZ in
 /-- **Near `((0, 0), x₀)` the cross ratios of the regluing are those of the marks.** Let `C` be
@@ -302,10 +294,10 @@ theorem eventually_continuousAt_reglueBase (hC : C.IsStable) (hdet : ∀ e, (Z e
       ContinuousAt (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
         C.reglueBase hC y Z p.1.1 p.1.2 p.2) p := by
   filter_upwards [(C.tendsto_prodMap_reglueMarks y).eventually
-      (C.eventually_continuousAt_projDiv_crossRatioNum_branchMatrix y hy hZ),
+      (C.eventually_continuousAt_branchCrossRatios y hy hZ),
     (C.eventually_reglueCrossRatios_mem_moduliSet y hy hZ hC hdet).eventually_nhds]
     with p hc hmem
-  simp only [reglueBase_def]
+  simp only [reglueBase_def, reglueCrossRatios_def] at hmem ⊢
   exact (hc.comp (C.continuous_prodMap_reglueMarks y).continuousAt).subtype_mkD hmem _
 
 end Near
@@ -415,7 +407,7 @@ theorem eventually_reglueBase_zero_eq_remarkBase (hC : C.IsStable)
     have hm : C.reglueMarks y x = fun l ↦ Y (.inr l) := by
       funext l
       rw [hY, Sum.elim_inr]
-    rw [reglueCrossRatios_def]
+    rw [reglueCrossRatios_def, branchCrossRatios_def]
     simp only [Pi.zero_apply, branchMatrix_mul_one_fin_two]
     rw [hm, C.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios Y hx hZ q,
       crossRatios_moveSpecialPoints_eq_moveMarks hX hf hk]
@@ -433,37 +425,26 @@ section Move
 variable {v : C.V}
 
 /-- **The cross ratios for regluing with an extra point.** For a point `z` of the component `v`
-that is not special, at a quadruple `q` of `Option (K ⊕ M)`: the cross ratio of the vectors of
-the marks of the tree `C.markAt v z hz` on its component `plumbComponent q`, for the branch
-matrices of the moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing parameters
-`τ`, the marks `some l` having the coordinates `C.reglueMarks y x` and the mark `none` the
-coordinates `w`. They do not depend on `z` (`TreeCurve.reglueMoveCrossRatios_congr`). -/
+that is not special: the cross ratios `TreeCurve.branchCrossRatios` of the marks of the tree
+`C.markAt v z hz` on its components `plumbComponent q`, for the moved coordinate matrices
+`Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, the marks `some l` having the coordinates
+`C.reglueMarks y x` and the mark `none` the coordinates `w`. They do not depend on `z`
+(`TreeCurve.reglueMoveCrossRatios_congr`). -/
 def reglueMoveCrossRatios {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
     (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (w : Fin 2 → ℂ) :
     (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ :=
-  fun q ↦ projDiv
-    ((C.markAt v z hz).crossRatioNum
-      ((C.markAt v z hz).branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
-      (fun o ↦ o.elim w (C.reglueMarks y x)) ((C.markAt v z hz).plumbComponent q) q : ℂ)
-    ((C.markAt v z hz).crossRatioDen
-      ((C.markAt v z hz).branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
-      (fun o ↦ o.elim w (C.reglueMarks y x)) ((C.markAt v z hz).plumbComponent q) q : ℂ)
+  (C.markAt v z hz).branchCrossRatios Z σ τ fun o ↦ o.elim w (C.reglueMarks y x)
 
 omit [Fintype K] [Fintype M] in
 /-- The definition of the cross ratios for regluing with an extra point. -/
 theorem reglueMoveCrossRatios_def {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
     (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
-    (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (w : Fin 2 → ℂ) (q : Fin 4 ↪ Option (K ⊕ M)) :
-    C.reglueMoveCrossRatios hz y Z σ τ x w q = projDiv
-      ((C.markAt v z hz).crossRatioNum
-      ((C.markAt v z hz).branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
-        (fun o ↦ o.elim w (C.reglueMarks y x)) ((C.markAt v z hz).plumbComponent q) q : ℂ)
-      ((C.markAt v z hz).crossRatioDen
-      ((C.markAt v z hz).branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
-        (fun o ↦ o.elim w (C.reglueMarks y x)) ((C.markAt v z hz).plumbComponent q) q : ℂ) :=
+    (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (w : Fin 2 → ℂ) :
+    C.reglueMoveCrossRatios hz y Z σ τ x w =
+      (C.markAt v z hz).branchCrossRatios Z σ τ fun o ↦ o.elim w (C.reglueMarks y x) :=
   (rfl)
 
 omit [Fintype K] [Fintype M] in
@@ -475,7 +456,7 @@ theorem reglueMoveCrossRatios_congr {z z' : OnePoint ℂ} (hz : z ∉ C.marking.
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (w : Fin 2 → ℂ) :
     C.reglueMoveCrossRatios hz y Z σ τ x w = C.reglueMoveCrossRatios hz' y Z σ τ x w := by
   funext q
-  simp only [reglueMoveCrossRatios_def, branchMatrix_withMarking]
+  simp only [reglueMoveCrossRatios_def, branchCrossRatios_def, branchMatrix_withMarking]
   rw [C.plumbComponent_markAt_congr v hz hz', C.crossRatioNum_markAt_congr v hz hz',
     C.crossRatioDen_markAt_congr v hz hz']
 
@@ -521,11 +502,11 @@ theorem reglueMoveDefault_of_not (hC : C.IsStable) {x : M → Fin 2 → ℂ}
 
 /-! ### The extra point at a node that stays -/
 
-/-- **The cross ratios for regluing with the extra point at a node.** At a quadruple `q` of
-`Option (K ⊕ M)`: the cross ratio of the vectors of the marks of the tree `C.bubbleNode f`, on
-which the mark `none` is the point `1` of a new sphere inserted at the node `f`, on its component
-`plumbComponent q`. It is computed, as `TreeCurve.reglueCrossRatios`, with the branch matrices of
-the moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, extended to
+/-- **The cross ratios for regluing with the extra point at a node.** The cross ratios
+`TreeCurve.branchCrossRatios` of the marks of the tree `C.bubbleNode f`, on which the mark `none`
+is the point `1` of a new sphere inserted at the node `f`, on its components `plumbComponent q`.
+They are computed, as `TreeCurve.reglueCrossRatios`, with the branch matrices of the moved
+coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, extended to
 the new tree (`TreeCurve.extendBubbleNode`): the branches at the points `0` and `∞` of the new
 sphere get the coordinate matrices `1` and `!![0, 1; 1, 0]` and the node position `0`, and the new
 node `none` gets the gluing parameter `τ f`. The marks `some l` have the coordinates
@@ -534,30 +515,19 @@ def reglueBubbleCrossRatios (f : C.Flag) (y : C.Flag × Bool ⊕ (K ⊕ M) → F
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) :
     (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ :=
-  fun q ↦ projDiv
-    ((C.bubbleNode f).crossRatioNum
-      ((C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
-          !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) fun o ↦ o.elim (τ f) τ)
-      (fun o ↦ o.elim ![1, 1] (C.reglueMarks y x)) ((C.bubbleNode f).plumbComponent q) q : ℂ)
-    ((C.bubbleNode f).crossRatioDen
-      ((C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
-          !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) fun o ↦ o.elim (τ f) τ)
-      (fun o ↦ o.elim ![1, 1] (C.reglueMarks y x)) ((C.bubbleNode f).plumbComponent q) q : ℂ)
+  (C.bubbleNode f).branchCrossRatios (C.extendBubbleNode f Z 1 !![0, 1; 1, 0])
+    (C.extendBubbleNode f σ 0 0) (fun o ↦ o.elim (τ f) τ)
+    fun o ↦ o.elim ![1, 1] (C.reglueMarks y x)
 
 omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
 /-- The definition of the cross ratios for regluing with the extra point at a node. -/
 theorem reglueBubbleCrossRatios_def (f : C.Flag) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
-    (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (q : Fin 4 ↪ Option (K ⊕ M)) :
-    C.reglueBubbleCrossRatios f y Z σ τ x q = projDiv
-      ((C.bubbleNode f).crossRatioNum
-        ((C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
-          !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) fun o ↦ o.elim (τ f) τ)
-        (fun o ↦ o.elim ![1, 1] (C.reglueMarks y x)) ((C.bubbleNode f).plumbComponent q) q : ℂ)
-      ((C.bubbleNode f).crossRatioDen
-        ((C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
-          !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) fun o ↦ o.elim (τ f) τ)
-        (fun o ↦ o.elim ![1, 1] (C.reglueMarks y x)) ((C.bubbleNode f).plumbComponent q) q : ℂ) :=
+    (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) :
+    C.reglueBubbleCrossRatios f y Z σ τ x =
+      (C.bubbleNode f).branchCrossRatios (C.extendBubbleNode f Z 1 !![0, 1; 1, 0])
+        (C.extendBubbleNode f σ 0 0) (fun o ↦ o.elim (τ f) τ)
+        fun o ↦ o.elim ![1, 1] (C.reglueMarks y x) :=
   (rfl)
 
 /-! ### The regluing with an extra point -/
@@ -785,10 +755,9 @@ theorem eventually_reglueMoveCrossRatios_mem_moduliSet (hC : C.IsStable)
       C.reglueMoveCrossRatios hz₀ y Z p.1.1.1 p.1.1.2 p.1.2 p.2 ∈
         moduliSet (Option (K ⊕ M)) := by
   filter_upwards [(C.tendsto_reglueMoveParams y w₀).eventually
-    ((C.markAt v _ hz₀).eventually_projDiv_crossRatioNum_branchMatrix_mem_moduliSet _
+    ((C.markAt v _ hz₀).eventually_branchCrossRatios_mem_moduliSet _
       (C.eq_of_det_markAt_eq_zero y hy hz₀ hw₀) hZ (hC.markAt v _ hz₀) hdet)] with p hp
-  rw [funext (C.reglueMoveCrossRatios_def hz₀ y Z p.1.1.1 p.1.1.2 p.1.2 p.2)]
-  exact hp
+  rwa [reglueMoveCrossRatios_def]
 
 include hy hZ hw₀ in
 /-- **Near `(0, 0, x₀, w₀)` the cross ratios of the regluing with an extra point.** Under the
@@ -821,7 +790,7 @@ theorem eventually_continuousAt_reglueMove (hC : C.IsStable) (hdet : ∀ e, (Z e
           (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
         C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2) p := by
   filter_upwards [(C.tendsto_reglueMoveParams y w₀).eventually
-      ((C.markAt v _ hz₀).eventually_continuousAt_projDiv_crossRatioNum_branchMatrix _
+      ((C.markAt v _ hz₀).eventually_continuousAt_branchCrossRatios _
         (C.eq_of_det_markAt_eq_zero y hy hz₀ hw₀) hZ),
     (C.eventually_coe_reglueMove y hy hZ hz₀ hw₀ hC hdet).eventually_nhds,
     (C.eventually_reglueMoveCrossRatios_mem_moduliSet y hy hZ hz₀ hw₀ hC hdet).eventually_nhds]
@@ -830,8 +799,8 @@ theorem eventually_continuousAt_reglueMove (hC : C.IsStable) (hdet : ∀ e, (Z e
       (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
         C.reglueMoveCrossRatios hz₀ y Z p.1.1.1 p.1.1.2 p.1.2 p.2) p :=
     (hc.comp_of_eq (C.continuous_reglueMoveParams y).continuousAt rfl).congr
-      (Eventually.of_forall fun p' ↦ funext fun q ↦
-        (C.reglueMoveCrossRatios_def hz₀ y Z p'.1.1.1 p'.1.1.2 p'.1.2 p'.2 q).symm)
+      (Eventually.of_forall fun p' ↦
+        (C.reglueMoveCrossRatios_def hz₀ y Z p'.1.1.1 p'.1.1.2 p'.1.2 p'.2).symm)
   refine (hc'.subtype_mkD hmem
     ((C.markAt v _ hz₀).toModuli (hC.markAt v _ hz₀))).congr ?_
   filter_upwards [hcoe, hmem] with p' h1 h2

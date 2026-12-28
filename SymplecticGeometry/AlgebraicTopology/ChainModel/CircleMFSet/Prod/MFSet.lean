@@ -47,9 +47,17 @@ product a right action of the monoidal category of MF-sets (`MFSet.instMonoidalC
 circle MF-sets, in the sense of Mathlib's `CategoryTheory.MonoidalCategory.MonoidalRightAction`
 (`SymplecticGeometry.CircleMFSet.instMonoidalRightAction`). Mathlib's associativity isomorphism
 of an action runs from `Y ⊙ᵣ (M ⊗ M')` to `(Y ⊙ᵣ M) ⊙ᵣ M'`, so it is the inverse of
-`prodMFSetAssoc`. The simp lemmas `actionObj_eq`, `actionHom_eq`, `actionHomLeft_eq`,
+`prodMFSetAssoc`. The lemmas `actionObj_eq`, `actionHom_eq`, `actionHomLeft_eq`,
 `actionHomRight_eq`, `actionAssocIso_eq` and `actionUnitIso_eq` unfold Mathlib's notation for
-the action to these declarations.
+the action to these declarations, for use with `rw` and `simp only`. They are not simp lemmas:
+Mathlib's notation is the simp normal form, so that Mathlib's simp lemmas for actions, such as
+`CategoryTheory.MonoidalCategory.MonoidalRightAction.actionHom_rightUnitor`, apply to this one.
+In their place, simp lemmas stated in the notation compute the base, space and map of `⊙ᵣ`
+(`actionObj_base`, `actionObj_space`, `actionObj_map_apply`, `actionObj_faceShift_apply`,
+`actionObj_circleCell`) and the maps of spaces, morphisms
+of bases and shifts of `⊙ᵣₘ`, `⊵ᵣ`, `⊴ᵣ`, `αᵣ` and `ρᵣ` (`actionHom_base`,
+`actionAssocIso_hom_base`, `actionUnitIso_inv_shift_apply`, ...); the bases are stated with the
+monoidal notation of MF-sets, such as `Y.base ⊗ M`, so that they stay in simp normal form.
 
 The comparison `forgetProdMFSetIso` respects these structure isomorphisms: carried through the
 comparisons, the forgetful image of `prodMFSetAssoc Y M M'` is
@@ -374,11 +382,8 @@ for `f : Y ⟶ Y'` and `g : M ⟶ M'`, the comparison carries the forgetful imag
 theorem forget_map_prodMFSetMap_comp_forgetProdMFSetIso_hom (f : Y ⟶ Y') (g : M ⟶ M') :
     forget.map (prodMFSetMap f g) ≫ (forgetProdMFSetIso Y' M').hom =
       (forgetProdMFSetIso Y M).hom ≫ MFSet.prodMap (forget.map f) g :=
-  MFSet.hom_ext (fun _ => rfl) fun p => by
-    -- The `eqToHom` is along an equality of indices that holds by definition, which `rw` does not
-    -- see through.
-    erw [eqToHom_refl, Category.comp_id]
-    exact prodMFSetMap_toMFSet_iso_comp_prodCellTotalIso f g p
+  MFSet.hom_hext (fun _ => rfl) fun p =>
+    heq_of_eq (prodMFSetMap_toMFSet_iso_comp_prodCellTotalIso f g p)
 
 /-! ### The associator -/
 
@@ -608,12 +613,10 @@ theorem forgetProdMFSetIso_hom_comp_prodAssoc_hom :
         MFSet.prodMap (forgetProdMFSetIso Y M).hom (𝟙 M') ≫
           (MFSet.prodAssoc (forget.obj Y) M M').hom =
       forget.map (prodMFSetAssoc Y M M').hom ≫ (forgetProdMFSetIso Y (M.prod M')).hom :=
-  MFSet.hom_ext (fun _ => rfl) fun p => by
-    -- The `eqToHom` is along an equality of indices that holds by definition, which `rw` does not
-    -- see through; the two sides then agree with those of the step up to the definitions of the
-    -- isomorphisms of cells of the morphisms involved.
-    erw [eqToHom_refl, Category.comp_id]
-    exact prodCellTotalIso_comp_prod_comp_prodAssoc Y M M' p
+  -- The two sides agree with those of the step up to the definitions of the isomorphisms of
+  -- cells of the morphisms involved.
+  MFSet.hom_hext (fun _ => rfl) fun p =>
+    heq_of_eq (prodCellTotalIso_comp_prod_comp_prodAssoc Y M M' p)
 
 /-- The step of `forgetProdMFSetIso_hom_comp_prodPoint_hom` at an index `p`, checked on points:
 both sides send `((n, *), u)` to `(n, u)`. -/
@@ -649,10 +652,7 @@ of MF-sets is the forgetful image of the right unitor `prodMFSetPoint`. -/
 theorem forgetProdMFSetIso_hom_comp_prodPoint_hom :
     (forgetProdMFSetIso Y MFSet.point).hom ≫ (MFSet.prodPoint (forget.obj Y)).hom =
       forget.map (prodMFSetPoint Y).hom :=
-  MFSet.hom_ext (fun _ => rfl) fun p => by
-    -- As in `forgetProdMFSetIso_hom_comp_prodAssoc_hom`.
-    erw [eqToHom_refl, Category.comp_id]
-    exact prodCellTotalIso_comp_prodPoint_hom_iso Y p
+  MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq (prodCellTotalIso_comp_prodPoint_hom_iso Y p)
 
 /-! ### The right action of MF-sets on circle MF-sets -/
 
@@ -710,39 +710,225 @@ instance instMonoidalRightAction : MonoidalRightAction MFSet.{0} CircleMFSet.{v}
     exact prodMFSetMap_id_prodPoint_hom Y M
 
 /-- The right action of MF-sets on circle MF-sets on objects is `CircleMFSet.prodMFSet`. -/
-@[simp]
 theorem actionObj_eq : Y ⊙ᵣ M = Y.prodMFSet M :=
   (rfl)
 
 /-- The right action of MF-sets on circle MF-sets on pairs of morphisms is
 `CircleMFSet.prodMFSetMap`. -/
-@[simp]
 theorem actionHom_eq (f : Y ⟶ Y') (g : M ⟶ M') : f ⊙ᵣₘ g = prodMFSetMap f g :=
   (rfl)
 
 variable {Y} in
 /-- The action of an MF-set on a morphism of circle MF-sets is its product with the identity. -/
-@[simp]
 theorem actionHomLeft_eq (f : Y ⟶ Y') : f ⊵ᵣ M = prodMFSetMap f (𝟙 M) :=
   (rfl)
 
 variable {M} in
 /-- The action of a morphism of MF-sets on a circle MF-set is the product with its identity. -/
-@[simp]
 theorem actionHomRight_eq (g : M ⟶ M') : Y ⊴ᵣ g = prodMFSetMap (𝟙 Y) g :=
   (rfl)
 
 /-- The associativity isomorphism of the right action of MF-sets on circle MF-sets is the inverse
 of the associator `CircleMFSet.prodMFSetAssoc`. -/
-@[simp]
 theorem actionAssocIso_eq : αᵣ Y M M' = (prodMFSetAssoc Y M M').symm :=
   (rfl)
 
 /-- The unit isomorphism of the right action of MF-sets on circle MF-sets is the right unitor
 `CircleMFSet.prodMFSetPoint`. -/
-@[simp]
 theorem actionUnitIso_eq : ρᵣ[MFSet.{0}] Y = prodMFSetPoint Y :=
   (rfl)
+
+/-! ### Simp lemmas stated in the notation of the action
+
+Each of these holds by definition. They are stated with Mathlib's notation, so that `simp`
+computes the spaces, bases, maps and shifts of the action without leaving the simp normal form. -/
+
+/-- The MF-set of bases of the action of an MF-set `M` on a circle MF-set `Y` is the monoidal
+product `Y.base ⊗ M`. -/
+@[simp]
+theorem actionObj_base : (Y ⊙ᵣ M).base = Y.base ⊗ M :=
+  (rfl)
+
+/-- The space of the action of an MF-set on a circle MF-set `Y` is the space of `Y`. -/
+@[simp]
+theorem actionObj_space : (Y ⊙ᵣ M).space = Y.space :=
+  (rfl)
+
+/-- The map of the action of an MF-set on a circle MF-set at `p` sends `(n, m)` to
+`Y.map p.1 n`. -/
+@[simp]
+theorem actionObj_map_apply (p : Y.base.ι × M.ι) (x : (Y.base.cell p.1).prod (M.cell p.2)) :
+    (Y ⊙ᵣ M).map p x = Y.map p.1 x.1 :=
+  (rfl)
+
+/-- The face shift of the action of an MF-set on a circle MF-set `Y` at a stratum `s` of the cell
+of `p` is the face shift of `Y` at `s.1`, on the first coordinate of the point through
+`PLCell.faceProdIso`. -/
+@[simp]
+theorem actionObj_faceShift_apply (p : Y.base.ι × M.ι)
+    (s : ((Y.base.cell p.1).prod (M.cell p.2)).Idx)
+    (x : ((Y.base.cell p.1).prod (M.cell p.2)).face s) :
+    (Y ⊙ᵣ M).faceShift p s x =
+      Y.faceShift p.1 s.1 (PLCell.faceProdIso (Y.base.cell p.1) (M.cell p.2) s.1 s.2 x).1 :=
+  (rfl)
+
+/-- The circle cell of an index `p` of the action of an MF-set on a circle MF-set is the product
+of the circle cell of `p.1` with the cell of `p.2`. -/
+@[simp]
+theorem actionObj_circleCell (p : Y.base.ι × M.ι) :
+    (Y ⊙ᵣ M).circleCell p = (Y.circleCell p.1).prodCell (M.cell p.2) :=
+  (rfl)
+
+variable {Y M}
+
+/-- The map of spaces of `f ⊙ᵣₘ g` is that of `f`. -/
+@[simp]
+theorem actionHom_spaceMap (f : Y ⟶ Y') (g : M ⟶ M') :
+    Hom.spaceMap (f ⊙ᵣₘ g) = Hom.spaceMap f :=
+  (rfl)
+
+/-- The morphism of bases of `f ⊙ᵣₘ g` is the monoidal product of the morphism of bases of `f`
+with `g`. -/
+@[simp]
+theorem actionHom_base (f : Y ⟶ Y') (g : M ⟶ M') : Hom.base (f ⊙ᵣₘ g) = Hom.base f ⊗ₘ g :=
+  (rfl)
+
+/-- The shift of `f ⊙ᵣₘ g` at `p` is the shift of `f` at `p.1` on the first coordinate. -/
+@[simp]
+theorem actionHom_shift_apply (f : Y ⟶ Y') (g : M ⟶ M') (p : Y.base.ι × M.ι)
+    (n : (Y.base.cell p.1).prod (M.cell p.2)) :
+    Hom.shift (f ⊙ᵣₘ g) p n = Hom.shift f p.1 n.1 :=
+  (rfl)
+
+variable (M) in
+/-- The map of spaces of `f ⊵ᵣ M` is that of `f`. -/
+@[simp]
+theorem actionHomLeft_spaceMap (f : Y ⟶ Y') : Hom.spaceMap (f ⊵ᵣ M) = Hom.spaceMap f :=
+  (rfl)
+
+variable (M) in
+/-- The morphism of bases of `f ⊵ᵣ M` is the right whiskering of the morphism of bases of `f`
+by `M`. -/
+@[simp]
+theorem actionHomLeft_base (f : Y ⟶ Y') : Hom.base (f ⊵ᵣ M) = Hom.base f ▷ M :=
+  (rfl)
+
+variable (M) in
+/-- The shift of `f ⊵ᵣ M` at `p` is the shift of `f` at `p.1` on the first coordinate. -/
+@[simp]
+theorem actionHomLeft_shift_apply (f : Y ⟶ Y') (p : Y.base.ι × M.ι)
+    (n : (Y.base.cell p.1).prod (M.cell p.2)) :
+    Hom.shift (f ⊵ᵣ M) p n = Hom.shift f p.1 n.1 :=
+  (rfl)
+
+variable (Y) in
+/-- The map of spaces of `Y ⊴ᵣ g` is the identity. -/
+@[simp]
+theorem actionHomRight_spaceMap (g : M ⟶ M') : Hom.spaceMap (Y ⊴ᵣ g) = ContinuousMap.id _ :=
+  (rfl)
+
+variable (Y) in
+/-- The morphism of bases of `Y ⊴ᵣ g` is the left whiskering of `g` by the MF-set of bases of
+`Y`. -/
+@[simp]
+theorem actionHomRight_base (g : M ⟶ M') : Hom.base (Y ⊴ᵣ g) = Y.base ◁ g :=
+  (rfl)
+
+variable (Y) in
+/-- The shift of `Y ⊴ᵣ g` is `0`. -/
+@[simp]
+theorem actionHomRight_shift_apply (g : M ⟶ M') (p : Y.base.ι × M.ι)
+    (n : (Y.base.cell p.1).prod (M.cell p.2)) :
+    Hom.shift (Y ⊴ᵣ g) p n = 0 :=
+  id_shift_apply Y p.1 n.1
+
+variable (Y M)
+
+/-- The associativity isomorphism of the action is the identity on spaces. -/
+@[simp]
+theorem actionAssocIso_hom_spaceMap : Hom.spaceMap (αᵣ Y M M').hom = ContinuousMap.id _ :=
+  (rfl)
+
+/-- The morphism of bases of the associativity isomorphism of the action is the inverse of the
+associator of MF-sets. -/
+@[simp]
+theorem actionAssocIso_hom_base : Hom.base (αᵣ Y M M').hom = (α_ Y.base M M').inv :=
+  (rfl)
+
+/-- The associativity isomorphism of the action has shift `0`. -/
+@[simp]
+theorem actionAssocIso_hom_shift_apply (q : Y.base.ι × (M.ι × M'.ι))
+    (n : (Y.base.cell q.1).prod ((M.cell q.2.1).prod (M'.cell q.2.2))) :
+    Hom.shift (αᵣ Y M M').hom q n = 0 :=
+  (rfl)
+
+/-- The inverse of the associativity isomorphism of the action is the identity on spaces. -/
+@[simp]
+theorem actionAssocIso_inv_spaceMap : Hom.spaceMap (αᵣ Y M M').inv = ContinuousMap.id _ :=
+  (rfl)
+
+/-- The morphism of bases of the inverse of the associativity isomorphism of the action is the
+associator of MF-sets. -/
+@[simp]
+theorem actionAssocIso_inv_base : Hom.base (αᵣ Y M M').inv = (α_ Y.base M M').hom :=
+  (rfl)
+
+/-- The inverse of the associativity isomorphism of the action has shift `0`. -/
+@[simp]
+theorem actionAssocIso_inv_shift_apply (p : (Y.base.ι × M.ι) × M'.ι)
+    (n : ((Y.base.cell p.1.1).prod (M.cell p.1.2)).prod (M'.cell p.2)) :
+    Hom.shift (αᵣ Y M M').inv p n = 0 :=
+  (rfl)
+
+/-- The unit isomorphism of the action is the identity on spaces. -/
+@[simp]
+theorem actionUnitIso_hom_spaceMap :
+    Hom.spaceMap (ρᵣ[MFSet.{0}] Y).hom = ContinuousMap.id _ :=
+  (rfl)
+
+/-- The morphism of bases of the unit isomorphism of the action is the right unitor of the
+MF-set of bases. -/
+@[simp]
+theorem actionUnitIso_hom_base : Hom.base (ρᵣ[MFSet.{0}] Y).hom = (ρ_ Y.base).hom :=
+  (rfl)
+
+/-- The unit isomorphism of the action has shift `0`. -/
+@[simp]
+theorem actionUnitIso_hom_shift_apply (p : Y.base.ι × (𝟙_ MFSet.{0}).ι)
+    (n : (Y.base.cell p.1).prod ((𝟙_ MFSet.{0}).cell p.2)) :
+    Hom.shift (ρᵣ[MFSet.{0}] Y).hom p n = 0 :=
+  (rfl)
+
+/-- The inverse of the unit isomorphism of the action is the identity on spaces. -/
+@[simp]
+theorem actionUnitIso_inv_spaceMap :
+    Hom.spaceMap (ρᵣ[MFSet.{0}] Y).inv = ContinuousMap.id _ :=
+  (rfl)
+
+/-- The morphism of bases of the inverse of the unit isomorphism of the action is the inverse of
+the right unitor of the MF-set of bases. -/
+@[simp]
+theorem actionUnitIso_inv_base : Hom.base (ρᵣ[MFSet.{0}] Y).inv = (ρ_ Y.base).inv :=
+  (rfl)
+
+/-- The inverse of the unit isomorphism of the action has shift `0`. -/
+@[simp]
+theorem actionUnitIso_inv_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
+    Hom.shift (ρᵣ[MFSet.{0}] Y).inv i n = 0 :=
+  (rfl)
+
+/-! ### Coherence by `simp`
+
+Mathlib's notation is the simp normal form for the action, so Mathlib's simp lemmas for actions
+prove its coherence laws without unfolding to `CircleMFSet.prodMFSet`. -/
+
+example : Y ⊴ᵣ (ρ_ M).hom = (αᵣ Y M (𝟙_ MFSet)).hom ≫ (ρᵣ (Y ⊙ᵣ M)).hom := by simp
+
+example : Y ⊴ᵣ (λ_ M).hom = (αᵣ Y (𝟙_ MFSet) M).hom ≫ (ρᵣ Y).hom ⊵ᵣ M := by simp
+
+example : Y ⊴ᵣ (α_ M M' M'').hom ≫ (αᵣ Y M (M' ⊗ M'')).hom ≫ (αᵣ (Y ⊙ᵣ M) M' M'').hom =
+    (αᵣ Y (M ⊗ M') M'').hom ≫ (αᵣ Y M M').hom ⊵ᵣ M'' := by
+  simp
 
 end CircleMFSet
 
