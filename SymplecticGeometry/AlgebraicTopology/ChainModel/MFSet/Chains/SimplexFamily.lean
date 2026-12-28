@@ -61,7 +61,7 @@ namespace SymplecticGeometry.MFSet
 
 universe u
 
-variable {R : Type u} [Ring R] {B : Type u} [TopologicalSpace B]
+variable {R : Type u} [Ring R] {B : Type*} [TopologicalSpace B]
   (c : ∀ {n : ℕ}, C(PLCell.simplex.{u} n, B) →
     ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X n)
   {Z : TopCat.{u}} (p : C(Z, B))
@@ -115,6 +115,7 @@ def simplexFamilyChainsDesc (n : ℕ) :
 
 /-- `SymplecticGeometry.MFSet.simplexFamilyChainsDesc` on the chain of a singular simplex `σ`
 with coefficient `a`. -/
+@[simp]
 theorem simplexFamilyChainsDesc_simplexChain {n : ℕ} (σ : (TopCat.toSSet.obj Z) _⦋n⦌) (a : R) :
     simplexFamilyChainsDesc c p n (simplexChain σ a) =
       a • simplexFamilyChain c p (n := n) (simplicialGenerator σ).val :=
@@ -158,6 +159,7 @@ theorem simplexFamilyChainMap_f (n : ℕ) :
 singular `n`-simplex `σ` with coefficient `a` to `a` times the pushforward along `φ` of
 `c (p ∘ φ)`, where `φ` is `σ` read on the standard simplex `PLCell.simplex n` through
 `SymplecticGeometry.MFSet.simplicialGenerator`. -/
+@[simp]
 theorem simplexFamilyChainMap_f_simplexChain {n : ℕ} (σ : (TopCat.toSSet.obj Z) _⦋n⦌) (a : R) :
     (simplexFamilyChainMap c p hc).f n (simplexChain σ a) =
       a • ((singularChains R).map (TopCat.ofHom (simplicialGenerator σ).val)).f n
@@ -168,6 +170,7 @@ theorem simplexFamilyChainMap_f_simplexChain {n : ℕ} (σ : (TopCat.toSSet.obj 
 /-- **Naturality of the chain map of a family of chains** in the space over `B`: for a map
 `g : Z ⟶ Z'` and a map `p' : C(Z', B)` with `p' ∘ g = p`, the chain maps of `p` and of `p'`
 commute with the map of singular chains of `g`. -/
+@[reassoc]
 theorem simplexFamilyChainMap_naturality {Z' : TopCat.{u}} (g : Z ⟶ Z') {p' : C(Z', B)}
     (h : p'.comp g.hom = p) :
     simplexFamilyChainMap c p hc ≫ (singularChains R).map g =
