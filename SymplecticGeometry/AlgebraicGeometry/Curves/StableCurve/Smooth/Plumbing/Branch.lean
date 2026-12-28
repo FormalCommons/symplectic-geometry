@@ -593,8 +593,8 @@ private theorem transitionMatrix_bubbleNode_some_some_aux (u w : C.V) :
   replace he := he.crosses_src
   -- The darts crossed from the source of `e` are `e` and those crossed from its target.
   have hiff : (serreGraph C.data).Crosses ((serreGraph C.data).src e) w (f, true) ↔
-      (f, true) = e ∨ (serreGraph C.data).Crosses ((serreGraph C.data).tgt e) w (f, true) := by
-    exact (C.isTree.isAcyclic.crosses_iff_crosses_or_crosses he.isBetween_tgt).trans
+      (f, true) = e ∨ (serreGraph C.data).Crosses ((serreGraph C.data).tgt e) w (f, true) :=
+    (C.isTree.isAcyclic.crosses_iff_crosses_or_crosses he.isBetween_tgt).trans
       (or_congr_left (C.isTree.isAcyclic.crosses_src_tgt_iff _))
   have hT := C.transitionMatrix_eq_mul_of_crosses M he
   obtain ⟨g, b⟩ := e
@@ -617,8 +617,8 @@ private theorem transitionMatrix_bubbleNode_some_some_aux (u w : C.V) :
       refine ⟨fun h ↦ absurd h hn, fun _ ↦ ?_⟩
       rw [hT₁, hT₂, ← Matrix.mul_assoc, hfalse, ih₂ hn', hT]
     · -- The branch `(g, true)` is subdivided into `(none, true)` and `(some g, true)`.
-      have hn : ¬(serreGraph C.data).Crosses ((serreGraph C.data).tgt (g, true)) w (g, true) := by
-        exact not_crosses_tgt _ _
+      have hn : ¬(serreGraph C.data).Crosses ((serreGraph C.data).tgt (g, true)) w (g, true) :=
+        not_crosses_tgt _ _
       simp only [serreGraph_src_true, serreGraph_tgt_true] at he hT hn ih₂ ⊢
       have h₁ := crosses_bubbleNodeData_some_some_iff (f := g) |>.2 he
       rw [C.bubbleNodeDartEquiv_symm_inl_self_true g] at h₁
@@ -765,6 +765,8 @@ theorem branchMatrix_bubbleNode_some_of_ne {g : C.Flag} (hg : g ≠ f) (hτ : τ
     (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
         !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (some g, b) =
       C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (g, b) := by
+  -- `rw` fails: the darts `(some g, b)` and `(none, b)` have the type `Option C.Flag × Bool`,
+  -- which is the type of the branches only once `serreGraph` is unfolded.
   erw [branchMatrix_def, branchMatrix_def]
   simp only [serreGraph_rev, extendBubbleNode_some_of_ne hg, hτ]
 
@@ -779,6 +781,8 @@ theorem branchMatrix_bubbleNode_some_false_mul_none_false (hτ : τ' (some f) * 
       (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
         !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (none, false) =
       C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (f, false) := by
+  -- `rw` fails: the darts `(some g, b)` and `(none, b)` have the type `Option C.Flag × Bool`,
+  -- which is the type of the branches only once `serreGraph` is unfolded.
   erw [branchMatrix_def, branchMatrix_def, branchMatrix_def]
   simp only [serreGraph_rev, Bool.not_false, extendBubbleNode_some_false,
     extendBubbleNode_some_self_true, extendBubbleNode_none_false, extendBubbleNode_none_true,
@@ -798,6 +802,8 @@ theorem branchMatrix_bubbleNode_none_true_mul_some_true (hτ : τ' (some f) * τ
       (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
         !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (some f, true) =
       -C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (f, true) := by
+  -- `rw` fails: the darts `(some g, b)` and `(none, b)` have the type `Option C.Flag × Bool`,
+  -- which is the type of the branches only once `serreGraph` is unfolded.
   erw [branchMatrix_def, branchMatrix_def, branchMatrix_def]
   simp only [serreGraph_rev, Bool.not_true, extendBubbleNode_some_false,
     extendBubbleNode_some_self_true, extendBubbleNode_none_false, extendBubbleNode_none_true,
