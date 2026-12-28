@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Map
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map
 public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitProd
 
@@ -67,6 +68,9 @@ is the orbit maps followed by the morphism of families of continuous maps
   spaces induced by `f × id`.
 * `SymplecticGeometry.CircleMFSet.equivariantFamilyMap_comp_orbitFamilyHom`: the naturality of the
   orbit maps in continuous equivariant maps of `X`.
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_pushforward_apply`: the orbit map of
+  the image of an equivariant map under a morphism of circle MF-sets, read through the isomorphism
+  of base cells and the map of spaces of the morphism.
 
 ## References
 
@@ -171,6 +175,26 @@ theorem orbitMap_injective {i : Y.base.ι} :
   have hτ := τ.map_add n 0 a
   rw [zero_add] at hσ hτ
   rw [hσ, hτ, h0]
+
+/-- **The orbit map of the image of an equivariant map** `σ` under a morphism of circle MF-sets
+`f : Y ⟶ Z`, at a point `n` of the base cell of `(Hom.base f).map i`: the orbit of the value of
+`σ` at `(m, 0)`, where `m` is the image of `n` under the inverse of the isomorphism of base cells
+`(Hom.base f).iso i`, with the map of spaces of `f` applied to the second component. -/
+theorem orbitMap_pushforward_apply {Z : CircleMFSet.{v}} (f : Y ⟶ Z) {i : Y.base.ι}
+    (σ : Y.EquivariantCellMap X i) (n : Z.base.cell ((Hom.base f).map i)) :
+    (σ.pushforward f).orbitMap n =
+      Quotient.mk _ (Prod.map id (Hom.spaceMap f)
+        (σ.map ((inv ((Hom.base f).iso i) n, (0 : AddCircle (1 : ℝ))) :
+          (Y.circleCell i).total))) := by
+  rw [orbitMap_apply, pushforward_map_apply, CircleCell.Hom.inv_totalIso,
+    CircleCell.Hom.totalIso_apply, CircleCell.inv_baseIso, Hom.cellHom_baseIso]
+  set b : AddCircle (1 : ℝ) := CircleCell.Hom.shift (inv (Hom.cellHom f i)) n + 0
+  have h := σ.map_add (inv ((Hom.base f).iso i) n) 0 b
+  rw [zero_add] at h
+  dsimp only
+  rw [h]
+  exact Quotient.sound (orbitRel_apply.mpr
+    ⟨b.toCircle, Prod.ext rfl (Hom.spaceMap_smul f _ _).symm⟩)
 
 variable [ContinuousSMul Circle X]
 
