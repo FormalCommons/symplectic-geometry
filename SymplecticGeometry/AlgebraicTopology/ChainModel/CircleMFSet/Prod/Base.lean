@@ -594,9 +594,9 @@ private theorem forgetProd_faceIso_comp_iso (p : Y.base.ι × Y'.base.ι)
     ((((Y.base.prod Y'.base).cell p).face (s₁, s₂)).circleShear _)]
   -- `erw`: `prodBaseShift` is the difference of the face shifts composed with
   -- `PLCell.faceProdIso` by definition.
-  erw [PLCell.circleShear_comp_prod (isPLMap_addCircle_sub.comp
-    (((Y.isPLMap_faceShift p.1 s₁).comp PLCell.isPLMap_prod_fst).prodMk
-      ((Y'.isPLMap_faceShift p.2 s₂).comp PLCell.isPLMap_prod_snd)))]
+  erw [PLCell.circleShear_comp_prod (((Y.isPLMap_faceShift p.1 s₁).comp
+    PLCell.isPLMap_prod_fst).addCircle_sub
+      ((Y'.isPLMap_faceShift p.2 s₂).comp PLCell.isPLMap_prod_snd))]
   rw [PLCell.Iso.comp_prod_id, ← PLCell.Iso.comp_prod_id_assoc (PLCell.faceProdCircleIso _ _)]
   -- The shear of the outer circle coordinate by the face shift of `Y'` moves back past the face
   -- identifications of the products. `erw`: the base of the product of the circle cells of the

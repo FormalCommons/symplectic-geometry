@@ -406,8 +406,7 @@ theorem circleShear_comp_circleShear_comp_prodTotalIso {h : X.base → AddCircle
     PLCell.circleShear (X.prod X').base
         (hh'.comp (PLCell.isPLMap_prod_snd.comp PLCell.isPLMap_prod_fst)) ≫
         PLCell.Iso.prod (PLCell.circleShear (X.base.prod X'.base)
-          (isPLMap_addCircle_sub.comp
-            ((hh.comp PLCell.isPLMap_prod_fst).prodMk (hh'.comp PLCell.isPLMap_prod_snd))))
+          ((hh.comp PLCell.isPLMap_prod_fst).addCircle_sub (hh'.comp PLCell.isPLMap_prod_snd)))
           (𝟙 PLCell.circle) ≫ X.prodTotalIso X' =
       X.prodTotalIso X' ≫ PLCell.Iso.prod (PLCell.circleShear X.base hh)
         (PLCell.circleShear X'.base hh') :=
@@ -418,8 +417,7 @@ theorem circleShear_comp_circleShear_comp_prodTotalIso {h : X.base → AddCircle
     -- The point `p` is taken as a point of the total cell of `X.prod X'`, as above.
     exact (show ∀ q : (X.prod X').total,
         X.prodTotalIso X' (PLCell.Iso.prod (PLCell.circleShear (X.base.prod X'.base)
-          (isPLMap_addCircle_sub.comp
-            ((hh.comp PLCell.isPLMap_prod_fst).prodMk (hh'.comp PLCell.isPLMap_prod_snd))))
+          ((hh.comp PLCell.isPLMap_prod_fst).addCircle_sub (hh'.comp PLCell.isPLMap_prod_snd)))
           (𝟙 PLCell.circle) (PLCell.circleShear (X.prod X').base
             (hh'.comp (PLCell.isPLMap_prod_snd.comp PLCell.isPLMap_prod_fst)) q)) =
           PLCell.Iso.prod (PLCell.circleShear X.base hh) (PLCell.circleShear X'.base hh')
