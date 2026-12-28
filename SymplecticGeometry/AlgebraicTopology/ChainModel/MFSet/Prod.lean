@@ -293,23 +293,19 @@ theorem prodMap_iso (f : Y ⟶ Y') (g : Z ⟶ Z') (p : Y.ι × Z.ι) :
 /-- The product of the identities of two MF-sets is the identity of their product. -/
 @[simp]
 theorem prodMap_id (Y Z : MFSet.{u}) : prodMap (𝟙 Y) (𝟙 Z) = 𝟙 (Y.prod Z) :=
-  hom_ext (fun _ => rfl) fun (p : Y.ι × Z.ι) => by
+  hom_hext (fun _ => rfl) fun (p : Y.ι × Z.ι) => heq_of_eq <| by
     rw [prodMap_iso _ _ p, id_iso, id_iso]
-    -- `erw`, and `eqToHom` closed as an identity: the cells of `(𝟙 Y).map p.1` and of `p.1`
-    -- agree by definition, and so do those of `p` in `Y.prod Z` and of the pair.
-    erw [PLCell.Iso.prod_id]
-    exact Category.comp_id _
+    -- `exact`, not `rw`: the cells of the indices of the two sides agree only by definition.
+    exact PLCell.Iso.prod_id ..
 
 /-- The product of morphisms of MF-sets preserves composition. -/
 @[simp]
 theorem prodMap_comp (f : Y ⟶ Y') (f' : Y' ⟶ Y'') (g : Z ⟶ Z') (g' : Z' ⟶ Z'') :
     prodMap (f ≫ f') (g ≫ g') = prodMap f g ≫ prodMap f' g' :=
-  hom_ext (fun _ => rfl) fun (p : Y.ι × Z.ι) => by
+  hom_hext (fun _ => rfl) fun (p : Y.ι × Z.ι) => heq_of_eq <| by
     rw [prodMap_iso _ _ p, comp_iso, comp_iso]
-    -- `erw`, and `eqToHom` closed as an identity, as in `prodMap_id`: the maps of indices of
-    -- `prodMap (f ≫ f') (g ≫ g')` and of the composite agree by definition.
-    erw [PLCell.Iso.prod_comp]
-    exact Category.comp_id _
+    -- As in `prodMap_id`.
+    exact PLCell.Iso.prod_comp ..
 
 /-! ### The symmetry of the product -/
 
@@ -395,10 +391,7 @@ variable (Y Z) in
 /-- The inverse of the symmetry of the product of MF-sets is the symmetry in the other order. -/
 @[simp]
 theorem prodComm_inv : (prodComm Y Z).inv = (prodComm Z Y).hom :=
-  hom_ext (fun _ => rfl) fun q => by
-    rw [prodComm_inv_iso, prodComm_hom_iso]
-    -- The `eqToHom` is along `rfl` up to definitional unfolding, as in `prodComm_inv_iso`.
-    exact Category.comp_id _
+  hom_hext (fun _ => rfl) fun q => heq_of_eq <| by rw [prodComm_inv_iso, prodComm_hom_iso]
 
 variable (Y Z) in
 /-- The symmetry of the product of MF-sets is its own inverse: its square is the identity. -/
@@ -418,12 +411,10 @@ theorem prodComm_symm : (prodComm Y Z).symm = prodComm Z Y :=
 @[reassoc]
 theorem prodMap_comp_prodComm_hom (f : Y ⟶ Y') (g : Z ⟶ Z') :
     prodMap f g ≫ (prodComm Y' Z').hom = (prodComm Y Z).hom ≫ prodMap g f :=
-  hom_ext (fun _ => rfl) fun (p : Y.ι × Z.ι) => by
+  hom_hext (fun _ => rfl) fun (p : Y.ι × Z.ι) => heq_of_eq <| by
     rw [comp_iso, comp_iso, prodMap_iso _ _ p, prodComm_hom_iso]
-    -- `erw`, and `eqToHom` closed as an identity, as in `prodMap_id`: the cells of the indices
-    -- of the two sides agree by definition.
-    erw [PLCell.prod_comp_prodComm]
-    exact Category.comp_id _
+    -- As in `prodMap_id`.
+    exact PLCell.prod_comp_prodComm ..
 
 
 /-! ### The associator of the product -/
@@ -530,12 +521,10 @@ and `h : W ⟶ W'`, `((f × g) × h) ≫ α = α ≫ (f × (g × h))`. -/
 theorem prodMap_prodMap_comp_prodAssoc_hom (f : Y ⟶ Y') (g : Z ⟶ Z') (h : W ⟶ W') :
     prodMap (prodMap f g) h ≫ (prodAssoc Y' Z' W').hom =
       (prodAssoc Y Z W).hom ≫ prodMap f (prodMap g h) :=
-  hom_ext (fun _ => rfl) fun (p : (Y.ι × Z.ι) × W.ι) => by
+  hom_hext (fun _ => rfl) fun (p : (Y.ι × Z.ι) × W.ι) => heq_of_eq <| by
     simp only [comp_iso, prodMap_iso, prodAssoc_hom_iso]
-    -- `erw`, and `eqToHom` closed as an identity, as in `prodMap_id`: the cells of the indices
-    -- of the two sides agree by definition.
-    erw [PLCell.prod_prod_comp_prodAssoc]
-    exact Category.comp_id _
+    -- As in `prodMap_id`.
+    exact PLCell.prod_prod_comp_prodAssoc ..
 
 variable (Y Z W) (V : MFSet.{u})
 
@@ -546,11 +535,10 @@ theorem prodAssoc_pentagon :
     prodMap (prodAssoc Y Z W).hom (𝟙 V) ≫ (prodAssoc Y (Z.prod W) V).hom ≫
         prodMap (𝟙 Y) (prodAssoc Z W V).hom =
       (prodAssoc (Y.prod Z) W V).hom ≫ (prodAssoc Y Z (W.prod V)).hom :=
-  hom_ext (fun _ => rfl) fun (p : ((Y.ι × Z.ι) × W.ι) × V.ι) => by
+  hom_hext (fun _ => rfl) fun (p : ((Y.ι × Z.ι) × W.ι) × V.ι) => heq_of_eq <| by
     simp only [comp_iso, prodMap_iso, prodAssoc_hom_iso, id_iso]
-    -- `erw`, and `eqToHom` closed as an identity, as in `prodMap_id`.
-    erw [PLCell.prodAssoc_pentagon]
-    exact Category.comp_id _
+    -- As in `prodMap_id`.
+    exact PLCell.prodAssoc_pentagon ..
 
 /-- **The first hexagon identity** for the symmetry and the associator of the product of MF-sets,
 as `CategoryTheory.BraidedCategory.hexagon_forward` with `MFSet.prodMap` in place of the
@@ -560,11 +548,10 @@ theorem prodComm_hexagon_forward :
     (prodAssoc Y Z W).hom ≫ (prodComm Y (Z.prod W)).hom ≫ (prodAssoc Z W Y).hom =
       prodMap (prodComm Y Z).hom (𝟙 W) ≫ (prodAssoc Z Y W).hom ≫
         prodMap (𝟙 Z) (prodComm Y W).hom :=
-  hom_ext (fun _ => rfl) fun (p : (Y.ι × Z.ι) × W.ι) => by
+  hom_hext (fun _ => rfl) fun (p : (Y.ι × Z.ι) × W.ι) => heq_of_eq <| by
     simp only [comp_iso, prodMap_iso, prodAssoc_hom_iso, prodComm_hom_iso, id_iso]
-    -- `erw`, and `eqToHom` closed as an identity, as in `prodMap_id`.
-    erw [PLCell.prodComm_hexagon_forward]
-    exact Category.comp_id _
+    -- As in `prodMap_id`.
+    exact PLCell.prodComm_hexagon_forward ..
 
 /-- **The second hexagon identity** for the symmetry and the associator of the product of
 MF-sets, as `CategoryTheory.BraidedCategory.hexagon_reverse` with `MFSet.prodMap` in place of the
@@ -574,11 +561,10 @@ theorem prodComm_hexagon_reverse :
     (prodAssoc Y Z W).inv ≫ (prodComm (Y.prod Z) W).hom ≫ (prodAssoc W Y Z).inv =
       prodMap (𝟙 Y) (prodComm Z W).hom ≫ (prodAssoc Y W Z).inv ≫
         prodMap (prodComm Y W).hom (𝟙 Z) :=
-  hom_ext (fun _ => rfl) fun (q : Y.ι × (Z.ι × W.ι)) => by
+  hom_hext (fun _ => rfl) fun (q : Y.ι × (Z.ι × W.ι)) => heq_of_eq <| by
     simp only [comp_iso, prodMap_iso, prodAssoc_inv_iso, prodComm_hom_iso, id_iso]
-    -- `erw`, and `eqToHom` closed as an identity, as in `prodMap_id`.
-    erw [PLCell.prodComm_hexagon_reverse]
-    exact Category.comp_id _
+    -- As in `prodMap_id`.
+    exact PLCell.prodComm_hexagon_reverse ..
 
 end MFSet
 

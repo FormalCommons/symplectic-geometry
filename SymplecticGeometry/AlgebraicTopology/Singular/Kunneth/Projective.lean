@@ -35,10 +35,15 @@ the cross product of the pairs `TopCat.singularHomologyCrossRelPair`
 * `TopCat.isIso_singularHomologyKunnethRelPair_empty_of_projective`: **the Künneth theorem for a
   pair times a space**, the case `B = ∅`, where the covering condition always holds and only the
   homology modules `H_q(Y; S)` need to be projective.
+* `TopCat.eq_top_of_forall_singularHomologyCrossRelPair_mem`: when the Künneth map of the pairs
+  is an epimorphism, a submodule of `Hₙ(X × Y, A × Y ∪ X × B; R ⊗ S)` that contains every cross
+  product of pairs is everything. Its proof adapts that of Tau Ceti's
+  `TopCat.eq_top_of_forall_singularHomologyCross_mem`
+  (`TauCeti/AlgebraicTopology/Singular/Kunneth/Basic.lean`) to the Künneth map of pairs.
 
-The proof combines two results of Tau Ceti. Under the covering condition, the shuffle map of the
-pairs is a quasi-isomorphism (`TopCat.quasiIso_shufflePair`). The relative chains of `(Y, B)` are
-projective, as a direct summand of the singular chains of `Y`
+The proof of the isomorphism combines two results of Tau Ceti. Under the covering condition, the
+shuffle map of the pairs is a quasi-isomorphism (`TopCat.quasiIso_shufflePair`). The relative
+chains of `(Y, B)` are projective, as a direct summand of the singular chains of `Y`
 (`SSetPair.projective_chainComplex_X`), so the algebraic Künneth map is an isomorphism
 (`HomologicalComplex.isIso_homologyKunneth_of_projective_right`). For `B = ∅`, the homology of
 `(Y, ∅)` is that of `Y` (Tau Ceti's `TauCeti/AlgebraicTopology/Singular/Empty.lean`).
@@ -173,6 +178,35 @@ theorem isIso_singularHomologyKunnethRelPair_empty_of_projective (X Y : TopCat.{
   exact isIso_singularHomologyKunnethRelPair_of_projective X Y A ∅ R S
     (Set.eq_univ_of_univ_subset (Set.subset_union_of_subset_left (interior_eq_univ.2
       (Set.eq_univ_of_forall fun y ↦ y.property.resolve_right (Set.notMem_empty _))).ge _)) n
+
+/-- **A submodule containing every cross product of two pairs is everything**, when the Künneth
+map of the pairs is an epimorphism: over a commutative ring `k`, a submodule of
+`Hₙ(X × Y, A × Y ∪ X × B; R ⊗ S)` that contains every cross product `a × b` of classes
+`a ∈ Hₚ(X, A; R)` and `b ∈ H_q(Y, B; S)` with `p + q = n` is the whole module. -/
+theorem eq_top_of_forall_singularHomologyCrossRelPair_mem (X Y : TopCat.{u}) (A : Set X)
+    (B : Set Y) (R S : ModuleCat.{u} k) (n : ℕ)
+    [Epi (singularHomologyKunnethRelPair X Y A B R S n)]
+    (M : Submodule k
+      ((TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomology (R ⊗ S) n :
+        ModuleCat.{u} k))
+    (hM : ∀ p q (h : p + q = n)
+      (a : ((TopPair.ofSubset A).singularHomology R p : ModuleCat.{u} k))
+      (b : ((TopPair.ofSubset B).singularHomology S q : ModuleCat.{u} k)),
+      singularHomologyCrossRelPair X Y A B R S p q n h (a ⊗ₜ b) ∈ M) :
+    M = ⊤ := by
+  -- The quotient by `M` kills every cross product, hence the image of the Künneth map, which is
+  -- everything.
+  let Q : (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomology (R ⊗ S) n ⟶
+      ModuleCat.of k (_ ⧸ M) := ModuleCat.ofHom M.mkQ
+  have hQ : singularHomologyKunnethRelPair X Y A B R S n ≫ Q = 0 := by
+    refine GradedObject.Monoidal.tensorObj_ext _ _ fun p q h ↦ ?_
+    rw [ι_singularHomologyKunnethRelPair_assoc, comp_zero]
+    refine ModuleCat.MonoidalCategory.tensor_ext fun a b ↦ ?_
+    exact (Submodule.Quotient.mk_eq_zero _).2 (hM p q h a b)
+  have hQ0 : Q = 0 := (cancel_epi _).1 (hQ.trans comp_zero.symm)
+  refine eq_top_iff.2 fun y _ ↦ ?_
+  rw [← Submodule.Quotient.mk_eq_zero, ← Submodule.mkQ_apply]
+  exact congrArg (fun φ ↦ φ.hom y) hQ0
 
 end Projective
 

@@ -287,10 +287,8 @@ theorem addMark_mk_of_notMem (v : C.V) (z : OnePoint ℂ) (hz : z ∉ C.marking.
   have hm : ¬ ∃ i, Quotient.mk (gluedRelSetoid C.data) (C.marking.point i) =
       Quotient.mk _ ⟨v, z⟩ :=
     fun ⟨i, hi⟩ ↦ hz.2 i ((C.marking.mk_eq_mk_point_iff _ _).1 hi.symm).symm
-  have hout : (Quotient.mk (gluedRelSetoid C.data) ⟨v, z⟩).out = ⟨v, z⟩ :=
-    (eq_of_mk_eq_of_notMem_flagPointSet hz.1 (Quotient.out_eq _).symm).symm
   rw [addMark, dite_eq_right hn, dite_eq_right hm]
-  simp only [hout]
+  simp only [out_mk_of_notMem_flagPointSet hz.1]
 
 /-- **The tree with a new mark at a point of a stable tree of spheres is stable.** -/
 theorem IsStable.addMark [Fintype L] {C : TreeCurve L} (hC : C.IsStable)
