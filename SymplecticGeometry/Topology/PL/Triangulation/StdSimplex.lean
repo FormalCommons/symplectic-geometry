@@ -26,6 +26,8 @@ the orders, and `ι` and `κ` may lie in different universes.
 
 ## Main results
 
+* `SymplecticGeometry.OrderedTriangulation.stdSimplex_coord_apply`: the barycentric coordinates
+  of a point of the standard simplex are its weights.
 * `SymplecticGeometry.OrderedTriangulation.realizes_stdSimplex_map`: a map of vertices `g`
   realizes the map that pushes the weights forward along `g`.
 * `SymplecticGeometry.OrderedTriangulation.PLHomeomorph.realizes_stdSimplexCongr`: the
@@ -50,6 +52,13 @@ namespace SymplecticGeometry
 
 variable {ι : Type*} {κ : Type*} [LinearOrder ι] [Fintype ι] [Nonempty ι] [LinearOrder κ]
   [Fintype κ] [Nonempty κ]
+
+/-- The barycentric coordinates of a point of the standard simplex, for the triangulation
+`stdSimplex ι`, are its weights. -/
+theorem OrderedTriangulation.stdSimplex_coord_apply (x : Convexity.StdSimplex ℝ ι) :
+    (stdSimplex ι).coord x = ⇑x.weights := by
+  rw [coord_apply]
+  exact congrArg DFunLike.coe (coe_stdSimplex_e_symm_apply x)
 
 /-- A map `g : ι → κ` of vertices realizes the map of triangulated standard simplices that pushes
 the weights of a point forward along `g`. -/
