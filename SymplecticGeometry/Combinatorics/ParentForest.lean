@@ -77,6 +77,10 @@ below it.
   `SymplecticGeometry.sum_isAncestor_eq_add_sum_sum`: on a finite type, under a well-founded child
   relation, a product (a sum) over the descendants of a vertex is its term at the vertex times
   (plus) the products (the sums) over the descendants of its children.
+* `SymplecticGeometry.prod_eq_prod_parent_eq_none_prod_isAncestor`,
+  `SymplecticGeometry.sum_eq_sum_parent_eq_none_sum_isAncestor`: on a finite type, under a
+  well-founded child relation, a product (a sum) over all vertices is the product (the sum), over
+  the roots, of the products (the sums) over their descendants.
 -/
 
 public section
@@ -275,6 +279,32 @@ theorem prod_isAncestor_eq_mul_prod_prod {M : Type*} [CommMonoid M] [Fintype V] 
     simp only [Finset.mem_biUnion, Finset.mem_filter, Finset.mem_univ, true_and, not_exists,
       not_and]
     exact fun b hb ↦ not_isAncestor_of_parent_eq_some h hb
+
+/-- **A product over a forest, root by root.** On a finite type, if the relation "`i` is a child
+of `j`" given by `parent` is well founded, the product of `F` over all vertices is the product,
+over the roots `r`, of the products of `F` over the descendants of `r`: every vertex has exactly
+one root among its ancestors. -/
+@[to_additive /-- **A sum over a forest, root by root.** On a finite type, if the relation "`i` is
+a child of `j`" given by `parent` is well founded, the sum of `F` over all vertices is the sum,
+over the roots `r`, of the sums of `F` over the descendants of `r`: every vertex has exactly one
+root among its ancestors. -/]
+theorem prod_eq_prod_parent_eq_none_prod_isAncestor {M : Type*} [CommMonoid M] [Fintype V]
+    {parent : V → Option V} [DecidableRel (IsAncestor parent)]
+    (h : WellFounded fun i j ↦ parent i = some j) (F : V → M) :
+    ∏ v, F v = ∏ r with parent r = none, ∏ d with IsAncestor parent r d, F d := by
+  classical
+  rw [← Finset.prod_biUnion]
+  · congr 1
+    ext d
+    simp only [Finset.mem_univ, Finset.mem_biUnion, Finset.mem_filter, true_and, true_iff]
+    exact exists_isAncestor_parent_eq_none h d
+  · -- The descendants of two distinct roots are disjoint.
+    intro r hr r' hr' hne
+    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hr hr'
+    refine Finset.disjoint_left.2 fun d hd hd' ↦ hne ?_
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd hd'
+    exact (hd.total hd').elim (fun e ↦ e.eq_of_parent_eq_none hr') fun e ↦
+      (e.eq_of_parent_eq_none hr).symm
 
 end SymplecticGeometry
 
