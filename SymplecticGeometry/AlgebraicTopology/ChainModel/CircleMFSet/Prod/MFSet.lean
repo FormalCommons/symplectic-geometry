@@ -86,6 +86,8 @@ trivial circle cells of `CircleMFSet/Basic.lean`.
 
 * `SymplecticGeometry.CircleMFSet.prodMFSet_circleCell`: the circle cell of an index of the
   product is the product of a circle cell with a cell.
+* `SymplecticGeometry.CircleMFSet.inv_toMFSet_faceIso_prodMFSet_apply_coe`: the inverse of the face
+  identification of total cells of the product, on points.
 * `SymplecticGeometry.CircleMFSet.prodMFSetMap_id`,
   `SymplecticGeometry.CircleMFSet.prodMFSetMap_comp`: the product of morphisms preserves
   identities and composition.
@@ -182,6 +184,58 @@ product of the circle cell of `p.1` with the cell of `p.2`. -/
 theorem prodMFSet_circleCell (p : Y.base.ι × M.ι) :
     (Y.prodMFSet M).circleCell p = (Y.circleCell p.1).prodCell (M.cell p.2) :=
   (rfl)
+
+variable {Y M} in
+/-- The inverse of the face identification of the MF-set of total cells of `Y.prodMFSet M` at the
+stratum `((s, t), ⊤)` of the total cell of `(i, j)`, on points: a point `((p, q), u)` goes to the
+point whose first coordinate and circle coordinate are those of the inverse of the face
+identification of total cells of `Y` at `(s, ⊤)` on `(p, u)`, and whose second coordinate is the
+inverse of the face identification of `M` at `t` on `q`. -/
+theorem inv_toMFSet_faceIso_prodMFSet_apply_coe (i : Y.base.ι) (j : M.ι)
+    (s : (Y.base.cell i).Idx) (t : (M.cell j).Idx)
+    (x : ((Y.prodMFSet M).circleCell (Y.base.faceIdx i s, M.faceIdx j t)).total) :
+    (inv ((Y.prodMFSet M).toMFSet.faceIso (i, j)
+        ((((s, t) : ((Y.base.cell i).prod (M.cell j)).Idx), ⊤) :
+          _ × PLCell.circle.Idx)) x).val =
+      ((((inv (Y.toMFSet.faceIso i ((s, ⊤) : _ × PLCell.circle.Idx))
+          ((x.1.1, x.2) : (Y.circleCell (Y.base.faceIdx i s)).total)).val.1,
+        (inv (M.faceIso j t) x.1.2).val),
+        (inv (Y.toMFSet.faceIso i ((s, ⊤) : _ × PLCell.circle.Idx))
+          ((x.1.1, x.2) : (Y.circleCell (Y.base.faceIdx i s)).total)).val.2) :
+        ((Y.prodMFSet M).circleCell (i, j)).total) := by
+  -- The points of the faces of `Y` and of `M` that the two inverses give.
+  set z := inv (Y.toMFSet.faceIso i ((s, ⊤) : _ × PLCell.circle.Idx))
+    ((x.1.1, x.2) : (Y.circleCell (Y.base.faceIdx i s)).total)
+  set w := inv (M.faceIso j t) x.1.2
+  have hz : Y.toMFSet.faceIso i ((s, ⊤) : _ × PLCell.circle.Idx) z = (x.1.1, x.2) :=
+    IsIso.inv_hom_id_apply _ _
+  have hw : M.faceIso j t w = x.1.2 := IsIso.inv_hom_id_apply _ _
+  rw [toMFSet_faceIso_apply] at hz
+  obtain ⟨hz1, hz2⟩ := Prod.ext_iff.1 hz
+  -- The candidate point of the face of the total cell of `(i, j)` at `((s, t), ⊤)`.
+  let y : ((Y.prodMFSet M).circleCell (i, j)).total.face
+      ((((s, t) : ((Y.base.cell i).prod (M.cell j)).Idx), ⊤) : _ × PLCell.circle.Idx) :=
+    ⟨(((z.val.1, w.val), z.val.2) : ((Y.prodMFSet M).circleCell (i, j)).total),
+      PLCell.prod_stratum_le_iff.2 ⟨PLCell.prod_stratum_le_iff.2
+        ⟨(PLCell.prod_stratum_le_iff.1 z.property).1, w.property⟩,
+        (PLCell.prod_stratum_le_iff.1 z.property).2⟩⟩
+  let yb : ((Y.base.cell i).prod (M.cell j)).face
+      ((s, t) : ((Y.base.cell i).prod (M.cell j)).Idx) :=
+    ⟨y.val.1, (PLCell.prod_stratum_le_iff.1 y.property).1⟩
+  have hy : (Y.prodMFSet M).toMFSet.faceIso (i, j) _ y = x := by
+    rw [toMFSet_faceIso_apply]
+    refine Prod.ext (Prod.ext ?_ ?_) ?_
+    · refine (congrArg Prod.fst
+        (MFSet.prod_faceIso_apply (Y := Y.base) (Z := M) (i, j) (s, t) yb)).trans ?_
+      exact hz1
+    · exact (congrArg Prod.snd
+        (MFSet.prod_faceIso_apply (Y := Y.base) (Z := M) (i, j) (s, t) yb)).trans hw
+    · refine (congrArg
+        (fun a => HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) a y.val.2)
+        (prodMFSet_faceShift_apply Y M (i, j) (s, t) yb)).trans ?_
+      rw [PLCell.faceProdIso_apply]
+      exact hz2
+  rw [← hy, IsIso.hom_inv_id_apply]
 
 /-! ### The product of morphisms -/
 
