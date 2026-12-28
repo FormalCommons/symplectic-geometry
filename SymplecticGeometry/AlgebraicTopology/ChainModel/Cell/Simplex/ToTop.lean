@@ -189,10 +189,11 @@ simplex, and the inclusion of the face. Under the homeomorphisms `simplexHomeomo
 Mathlib's face map `SimplexCategory.toTop.map (SimplexCategory.δ i)`
 (`SymplecticGeometry.PLCell.simplexHomeomorphToTop_simplexFacetIncl_apply`). -/
 def simplexFacetIncl (i : Fin (n + 2)) : C(simplex.{u} n, simplex.{u} (n + 1)) :=
-  (ContinuousMap.subtypeVal _).comp ((ContinuousMap.ofClass (ConcreteCategory.hom
-    (inv (simplexFaceIso (n + 1) (simplexFacet i))))).comp
-      (ContinuousMap.ofClass (ConcreteCategory.hom
-        (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i).symm)))))
+  ((simplex.{u} (n + 1)).faceVal (simplexFacet i)).comp
+    ((ContinuousMap.ofClass (ConcreteCategory.hom
+      (inv (simplexFaceIso (n + 1) (simplexFacet i))))).comp
+        (ContinuousMap.ofClass (ConcreteCategory.hom
+          (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i).symm)))))
 
 /-- The inclusion of the face opposite to `i` maps `x` to the point of the face that
 `simplexFaceIso (n + 1) (simplexFacet i)` sends to `x`, cast along
