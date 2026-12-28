@@ -28,14 +28,15 @@ Along the line of the plumbing `TreeCurve.plumb C hC 0 (Pi.single f τ)` of
 `Smooth/Plumbing/CrossRatio.lean` on which only the gluing parameter `τ` of a node `f` moves, the
 coordinate of `f` has a nonzero derivative at `τ = 0`
 (`TreeCurve.exists_hasDerivAt_crossRatioChart_plumb_node`). The plumbing computes the cross ratio
-of the quadruple of `f` on its first end (`TreeCurve.ChartLabels.plumbComponent_coordQuad_node`),
-since that is the only component onto which the marks of the labels `c`, `b`, `a` project at
-pairwise distinct points (`TreeCurve.eq_of_injective_pointToward`). The vectors of the marks of
-`a` and `b` on the first end, and those of `c` and `d` on the second end, do not depend on `τ`,
-since the paths to these marks do not cross `f` (`TreeCurve.markVector_congr_of_crosses`). On the
-first end the vectors of `c` and `d` are their vectors on the second end moved by the plumbing
-matrix of the branch `(f, false)`, of determinant `-τ`. So the numerator of the cross ratio is `τ`
-times a nonzero constant, while its denominator does not vanish at `τ = 0`.
+of the quadruple of `f` on its first end
+(`TreeCurve.ChartLabels.crossRatioComponent_coordQuad_node`), since that is the only component onto
+which the marks of the labels `c`, `b`, `a` project at pairwise distinct points
+(`TreeCurve.eq_of_injective_pointToward`). The vectors of the marks of `a` and `b` on the first end,
+and those of `c` and `d` on the second end, do not depend on `τ`, since the paths to these marks do
+not cross `f` (`TreeCurve.markVector_congr_of_crosses`). On the first end the vectors of `c` and `d`
+are their vectors on the second end moved by the plumbing matrix of the branch `(f, false)`, of
+determinant `-τ`. So the numerator of the cross ratio is `τ` times a nonzero constant, while its
+denominator does not vanish at `τ = 0`.
 
 These facts make the derivative `D` of the chart of the plumbing at `0` injective
 (`TreeCurve.injective_fderiv_plumbChart`). A node row of `D` is a nonzero multiple of its own
@@ -104,11 +105,11 @@ variable (l : C.ChartLabels)
 
 omit [Fintype L] in
 /-- **The cross ratio of a node is computed on its first end**: the component
-`TreeCurve.plumbComponent` that the plumbing chooses for the quadruple of the node `f` is the first
-end of `f`. -/
-theorem plumbComponent_coordQuad_node (f : C.Flag) :
-    C.plumbComponent (l.coordQuad (.node l f)) = C.data.fst f := by
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent (l.coordQuad (.node l f))
+`TreeCurve.crossRatioComponent` that the plumbing chooses for the quadruple of the node `f` is the
+first end of `f`. -/
+theorem crossRatioComponent_coordQuad_node (f : C.Flag) :
+    C.crossRatioComponent (l.coordQuad (.node l f)) = C.data.fst f := by
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_crossRatioComponent (l.coordQuad (.node l f))
   simp only [coe_coordQuad_node, Matrix.cons_val] at h01 h02 h12
   -- The first end also sees the marks of `c`, `b`, `a` at pairwise distinct points, and no other
   -- component does.
@@ -170,7 +171,7 @@ private theorem exists_eval_plumbNum_coordQuad_node (l : C.ChartLabels) (f : C.F
     (i := l.quad f 2) (j := l.quad f 3) (by rw [hsnd]; exact l.pointToward_snd_quad_two_ne_three f)
   refine ⟨_, neg_ne_zero.2 (mul_ne_zero hA hB), fun τ ↦ ?_⟩
   rw [plumbNum_def, map_mul, eval_det_plumbVector, eval_det_plumbVector,
-    l.plumbComponent_coordQuad_node, ← hsrc]
+    l.crossRatioComponent_coordQuad_node, ← hsrc]
   simp only [ChartLabels.coe_coordQuad_node, Matrix.cons_val, Pi.zero_apply, add_zero]
   have hne {k : Fin 4} (h : C.pointToward (C.data.fst f) (l.quad f k) ≠ (fstPoint C.data f).2) :
       C.pointToward ((serreGraph C.data).src e₀) (l.quad f k) ≠ (flagPoint C.data e₀).2 := by
