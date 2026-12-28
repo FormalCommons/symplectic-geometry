@@ -2173,7 +2173,7 @@ move only inside the face spanned by `𝔰.vertices`.
   `𝔰` that its smallest face misses (Pardon's $\bar H^i\to H^i$). These
   are the face half of `[0,∞)^G`.
 
-The glued domain `Floer.TrajectoryDomain.glue` (`Gluing/Domain.lean`)
+The glued domain `Floer.TrajectoryDomain.glue` (`Trajectory/Glue/Basic.lean`)
 joins consecutive cylinders as `TrajectoryDomain.concat` (`Trajectory/Concat.lean`)
 puts them side by side, but with the neck; points off the necks descend to
 it (`glueIncl`), marks and attachment points included. The glued flow lines
@@ -2420,8 +2420,9 @@ three statements of `Gluing/Map.lean` and
 The building issues of issue 7, in order; each waits for building issue
 6 (`Gluing/Linear/`), and each may be split again when it is opened:
 
-1. `Gluing/Domain.lean`: `GluingParam`, `TrajectoryDomain.glue`,
-   `glueIncl`. Waits for nothing more.
+1. `Gluing/Domain.lean`: `GluingParam`, `glueIncl`, with
+   `TrajectoryDomain.glue` in `Trajectory/Glue/Basic.lean`. Waits for
+   nothing more.
 2. `Gluing/FlowLine.lean`: the glued flow lines and the vertex data on
    the necks. Waits for nothing more.
 3. `Gluing/ChartPoint.lean`: the chart points, isomorphisms and
