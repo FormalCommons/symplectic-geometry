@@ -839,7 +839,10 @@ def prodBaseAssoc : (Y.prod Y').prodBase Y'' ≅ Y.prodBase (Y'.prod Y'') :=
         (Y''.circleCell p.2)
       map_faceIdx := by exact prodBaseAssoc_map_faceIdx Y Y' Y''
       faceIso_comp_iso := by exact prodBaseAssoc_faceIso_comp_iso Y Y' Y'' }
-    (Equiv.prodAssoc _ _ _) fun p => (Equiv.prodAssoc_apply _ _ _ p).symm
+    -- `Equiv.prodAssoc`, written out: its inverse then reduces when implicit arguments are
+    -- unified, so that `simp` sees the index of the composite of the inverse and the morphism.
+    { toFun p := (p.1.1, (p.1.2, p.2))
+      invFun q := ((q.1, q.2.1), q.2.2) } fun _ => rfl
 
 /-- The isomorphism of MF-sets of bases of the associator acts on indices by `Equiv.prodAssoc`. -/
 @[simp]
@@ -919,10 +922,10 @@ theorem prodBaseMap_prodMap_comp_prodBaseAssoc_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z'
   refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
   -- The isomorphisms of cells of the composites, and their points, are rewritten as terms: their
   -- target cells are those of the composites only up to definitional equality, so `rw` fails.
-  refine (ConcreteCategory.congr_hom (MFSet.comp_iso (prodBaseMap (prodMap f f') f'')
-    (prodBaseAssoc Z Z' Z'').hom p) x).trans ((CategoryTheory.comp_apply _ _ x).trans ?_)
-  refine Eq.trans ?_ ((ConcreteCategory.congr_hom (MFSet.comp_iso (prodBaseAssoc Y Y' Y'').hom
-    (prodBaseMap f (prodMap f' f'')) p) x).trans (CategoryTheory.comp_apply _ _ x)).symm
+  refine (MFSet.comp_iso_apply (prodBaseMap (prodMap f f') f'') (prodBaseAssoc Z Z' Z'').hom p
+    x).trans ?_
+  refine Eq.trans ?_ (MFSet.comp_iso_apply (prodBaseAssoc Y Y' Y'').hom
+    (prodBaseMap f (prodMap f' f'')) p x).symm
   refine ((congrArg _ (prodBaseMap_iso_apply _ _ p x)).trans
     (prodBaseAssoc_hom_iso_apply Z Z' Z'' _ _)).trans ?_
   refine Eq.trans ?_ ((congrArg _ (prodBaseAssoc_hom_iso_apply Y Y' Y'' p x)).trans

@@ -328,6 +328,14 @@ theorem comp_iso (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) :
     (f ≫ g).iso i = (f.iso i ≫ g.iso (f.map i) : Y.cell i ⟶ W.cell (g.map (f.map i))) :=
   (rfl)
 
+/-- The isomorphism of cells of a composite of morphisms of MF-sets, at a point `x` of the cell
+at `i`: it sends `x` to the image under `g` of the image of `x` under `f`. It is not a `simp`
+lemma, since `simp` rewrites the isomorphism `(f ≫ g).iso i` by `comp_iso` before it reaches the
+point. -/
+theorem comp_iso_apply (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) (x : Y.cell i) :
+    (f ≫ g).iso i x = (g.iso (f.map i) (f.iso i x) : W.cell (g.map (f.map i))) :=
+  (ConcreteCategory.congr_hom (comp_iso f g i) x).trans (ConcreteCategory.comp_apply _ _ x)
+
 namespace Hom
 
 /-- Equal morphisms of MF-sets have equal maps of indices. -/
@@ -415,7 +423,11 @@ end Hom
 indices**, for an equivalence `e` of indices that agrees with `f.map`. Its inverse acts on
 indices by `e.symm`, and on the cell of `j` by the inverse of the isomorphism of cells of `f` at
 `e.symm j`, after the cast along `f.map (e.symm j) = j`. -/
-@[expose]
+-- Exposed and `implicit_reducible`, so that the morphism of the isomorphism unfolds to `f` when
+-- implicit arguments are unified: `simp` then sees the cell of `(isoOfEquiv f e he).hom.map p` as
+-- that of `f.map p`. Evaluating the inverse on points also needs an equivalence `e` that reduces
+-- at implicit transparency, as the one written out in `CircleMFSet.prodBaseAssoc`.
+@[expose, implicit_reducible]
 def isoOfEquiv (f : Y ⟶ Z) (e : Y.ι ≃ Z.ι) (he : ∀ i, f.map i = e i) : Y ≅ Z where
   hom := f
   inv :=

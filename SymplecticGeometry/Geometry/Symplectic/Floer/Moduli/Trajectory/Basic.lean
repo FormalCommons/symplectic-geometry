@@ -42,6 +42,9 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   component leaves that cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.single`: the domain with one component, `x⁻` at `0`
   and `x⁺` at `∞`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.breakBranch` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.breakNode`: for consecutive cylinders, a chosen branch
+  over the node that joins them, from the first to the second, and that node.
 
 ## Main results
 
@@ -293,6 +296,75 @@ theorem exists_node_cylinders (i : Fin D.length) :
     have hrs : (serreGraph D.data).src ((serreGraph D.data).rev e) = D.cylinders i.succ := by
       rw [SerreGraph.src_rev, ht]
     exact (TreeCurve.pointToward_eq_flagPoint hrs (hrs ▸ hr.crosses_src)).symm
+
+/-! ### The breaks -/
+
+/-- **The branch of a break.** A branch over the node between the cylinders `j` and `j + 1`, from
+the cylinder `j` to the cylinder `j + 1`, whose flag points are `∞` on the first and `0` on the
+second (`TrajectoryDomain.exists_node_cylinders`). -/
+def breakBranch (j : Fin D.length) : (serreGraph D.data).E :=
+  (D.exists_node_cylinders j).choose
+
+/-- The properties of `TrajectoryDomain.exists_node_cylinders`, for the branch of the break `j`. -/
+theorem breakBranch_spec (j : Fin D.length) :
+    (serreGraph D.data).Crosses (D.marking.point 0).1 (D.marking.point 1).1 (D.breakBranch j) ∧
+      (serreGraph D.data).src (D.breakBranch j) = D.cylinders j.castSucc ∧
+      (serreGraph D.data).tgt (D.breakBranch j) = D.cylinders j.succ ∧
+      (flagPoint D.data (D.breakBranch j)).2 = ∞ ∧
+      (flagPoint D.data ((serreGraph D.data).rev (D.breakBranch j))).2 =
+        ((0 : ℂ) : OnePoint ℂ) :=
+  (D.exists_node_cylinders j).choose_spec
+
+/-- **The node of a break.** The node between the cylinders `j` and `j + 1`. -/
+def breakNode (j : Fin D.length) : D.Flag :=
+  (D.breakBranch j).1
+
+theorem breakNode_def (j : Fin D.length) : D.breakNode j = (D.breakBranch j).1 :=
+  (rfl)
+
+/-- The branch of the break `j` starts at the cylinder `j`. -/
+@[simp]
+theorem src_breakBranch (j : Fin D.length) :
+    (serreGraph D.data).src (D.breakBranch j) = D.cylinders j.castSucc :=
+  (D.breakBranch_spec j).2.1
+
+/-- The branch of the break `j` ends at the cylinder `j + 1`. -/
+@[simp]
+theorem tgt_breakBranch (j : Fin D.length) :
+    (serreGraph D.data).tgt (D.breakBranch j) = D.cylinders j.succ :=
+  (D.breakBranch_spec j).2.2.1
+
+/-- The flag point of the branch of the break `j` is the point `∞` of the cylinder `j`. -/
+theorem flagPoint_breakBranch (j : Fin D.length) :
+    flagPoint D.data (D.breakBranch j) = ⟨D.cylinders j.castSucc, ∞⟩ := by
+  rw [flagPoint_eq_mk_of_serreGraph_src_eq (D.src_breakBranch j), (D.breakBranch_spec j).2.2.2.1]
+
+/-- The flag point of the reverse of the branch of the break `j` is the point `0` of the cylinder
+`j + 1`. -/
+theorem flagPoint_rev_breakBranch (j : Fin D.length) :
+    flagPoint D.data ((serreGraph D.data).rev (D.breakBranch j)) =
+      ⟨D.cylinders j.succ, ((0 : ℂ) : OnePoint ℂ)⟩ := by
+  have hs : (serreGraph D.data).src ((serreGraph D.data).rev (D.breakBranch j)) =
+      D.cylinders j.succ := by
+    rw [SerreGraph.src_rev, tgt_breakBranch]
+  rw [flagPoint_eq_mk_of_serreGraph_src_eq hs, (D.breakBranch_spec j).2.2.2.2]
+
+/-- Different breaks have different nodes. -/
+theorem breakNode_injective : Function.Injective D.breakNode := by
+  intro j k hjk
+  rw [breakNode_def, breakNode_def] at hjk
+  rcases serreGraph_eq_or_eq_rev_of_fst_eq hjk with h | h
+  · have := congrArg (serreGraph D.data).src h
+    rw [src_breakBranch, src_breakBranch] at this
+    exact Fin.castSucc_injective _ (D.cylinders_injective this)
+  · have h₁ := congrArg (serreGraph D.data).src h
+    have h₂ := congrArg (serreGraph D.data).tgt h
+    rw [SerreGraph.src_rev, src_breakBranch, tgt_breakBranch] at h₁
+    rw [SerreGraph.tgt_rev, src_breakBranch, tgt_breakBranch] at h₂
+    have h₁ := congrArg Fin.val (D.cylinders_injective h₁)
+    have h₂ := congrArg Fin.val (D.cylinders_injective h₂)
+    simp only [Fin.val_castSucc, Fin.val_succ] at h₁ h₂
+    omega
 
 /-! ### Special points of the cylinders -/
 
