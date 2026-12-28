@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Incl
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.IsoOfComponentEquiv
 
 /-!
 # The smoothed tree of spheres at zero gluing parameters
@@ -39,7 +40,7 @@ special points of `C` that they name, the result is isomorphic to `C` itself, in
 equal to `0`, rather than `0` itself, for parameters such as those of a trajectory domain that
 vanish only up to a lemma.
 
-Both isomorphisms are `TreeCurve.Iso.ofComponentEquiv` of `Smooth/Plumbing/Stratum.lean` for
+Both isomorphisms are `TreeCurve.Iso.ofComponentEquiv` for
 the bijections `TreeCurve.smoothingZeroComponentEquiv` and `TreeCurve.smoothingZeroNodeEquiv`,
 since the first carries the component of each special point of the smoothed tree to the
 component of the special point of `C` that it names

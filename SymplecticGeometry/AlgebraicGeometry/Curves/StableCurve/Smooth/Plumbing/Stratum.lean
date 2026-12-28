@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
@@ -34,10 +33,7 @@ components, nodes, and incidences of marks and nodes. It is stable exactly when 
 (`TreeCurve.isStable_moveSpecialPoints_iff`), since each component carries as many special points
 as before. Its dual tree is that of `C`: sources of branches, distances, betweenness and
 crossings are unchanged (`TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff` and its
-neighbours). Bijections of the components and of the nodes of two trees of spheres under which
-each special point keeps its position give an isomorphism that is the identity on each sphere
-(`TreeCurve.Iso.ofComponentEquiv`); it compares trees whose special points were moved to the
-same positions.
+neighbours).
 
 For each component `v`, `TreeCurve.stratumChart C v` is a Möbius transformation that sends no
 special point of `v` to `∞`, and `TreeCurve.stratumCoord C p` is the position of the special
@@ -63,9 +59,6 @@ component and use the positions of the others as coordinates along the stratum.
 
 * `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPoints`: the tree of spheres with the
   special points moved to given distinct positions.
-* `SymplecticGeometry.StableCurve.TreeCurve.Iso.ofComponentEquiv`: the isomorphism of trees of
-  spheres that is the identity on each sphere, from bijections of the components and of the
-  nodes that respect every special point.
 * `SymplecticGeometry.StableCurve.TreeCurve.stratumParams`: the parameters along the stratum.
 * `SymplecticGeometry.StableCurve.TreeCurve.stratumDeform`: the deformation of a tree of spheres
   along its stratum.
@@ -328,59 +321,6 @@ theorem isStable_moveSpecialPoints_iff [Fintype L] :
   · exact fun p hp q hq h ↦ hx p q (hp.trans hq.symm) h
 
 end Move
-
-/-! ### Isomorphisms that keep every point of each sphere -/
-
-section IsoOfComponentEquiv
-
-variable {C} {C' : TreeCurve L} (σ : C.V ≃ C'.V) (φ : C.Flag ≃ C'.Flag)
-  (h : ∀ p, (⟨σ (C.marking.specialPoint p).1, (C.marking.specialPoint p).2⟩ :
-    Σ _ : C'.V, OnePoint ℂ) =
-      C'.marking.specialPoint (Sum.map (φ.prodCongr (Equiv.refl Bool)) id p))
-
-/-- **An isomorphism of trees of spheres that is the identity on each sphere.** Let `σ` be a
-bijection of the components and `φ` one of the nodes such that, for each branch `(f, b)` of a
-node of `C` and each label `l`, the special point `(φ f, b)` or `l` of `C'` lies on the
-component `σ v` at the position that the special point `(f, b)` or `l` of `C` has on its
-component `v`. Then the map that sends the point `z` of each component `v` of `C` to the
-point `z` of `σ v` is an isomorphism `C ≅ C'`. Either tree may have moved special points
-(`TreeCurve.moveSpecialPoints`). -/
-def Iso.ofComponentEquiv : C.Iso C' :=
-  Iso.mk' (NodalGluing.Iso.ofBranchEquiv σ (fun _ ↦ Diffeomorph.refl _ _ _)
-      (φ.prodCongr (Equiv.refl Bool)) (fun _ ↦ rfl)
-      fun e ↦ by
-        simpa only [Diffeomorph.sigmaCongr_apply, Diffeomorph.coe_refl, id_eq,
-          Marking.specialPoint_inl, Sum.map_inl] using h (.inl e))
-    fun l ↦ (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans <| by
-      simpa only [Diffeomorph.coe_refl, id_eq, Marking.specialPoint_inr, Sum.map_inr] using
-        h (.inr l)
-
-/-- The isomorphism `TreeCurve.Iso.ofComponentEquiv σ φ h` sends the point `z` of a component `v`
-to the point `z` of `σ v`. -/
-@[simp]
-theorem Iso.ofComponentEquiv_apply (p : Σ _ : C.V, OnePoint ℂ) :
-    Iso.ofComponentEquiv σ φ h p = ⟨σ p.1, p.2⟩ := by
-  rw [Iso.ofComponentEquiv, Iso.coe_mk']
-  exact NodalGluing.Iso.ofBranchEquiv_apply _ _ _
-
-/-- The isomorphism `TreeCurve.Iso.ofComponentEquiv σ φ h` sends each branch `(f, b)` of a node of
-`C` to the branch `(φ f, b)`. -/
-@[simp]
-theorem Iso.branchEquiv_ofComponentEquiv :
-    (Iso.ofComponentEquiv σ φ h).toIso.branchEquiv = φ.prodCongr (Equiv.refl Bool) := by
-  rw [Iso.ofComponentEquiv, Iso.toIso_mk']
-  -- `rw` cannot use the lemma: the proof that `φ.prodCongr (Equiv.refl Bool)` commutes with
-  -- exchanging the branches has its type only up to unfolding.
-  exact NodalGluing.Iso.branchEquiv_ofBranchEquiv ..
-
-/-- The isomorphism `TreeCurve.Iso.ofComponentEquiv σ φ h` acts on the components by `σ`. -/
-@[simp]
-theorem Iso.vertexEquiv_ofComponentEquiv :
-    (Iso.ofComponentEquiv σ φ h).toIso.vertexEquiv = σ := by
-  rw [Iso.ofComponentEquiv, Iso.toIso_mk']
-  exact NodalGluing.Iso.vertexEquiv_ofBranchEquiv ..
-
-end IsoOfComponentEquiv
 
 /-! ### The deformation along the stratum -/
 
