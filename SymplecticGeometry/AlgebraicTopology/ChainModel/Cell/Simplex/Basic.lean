@@ -65,7 +65,8 @@ dimension `n`. The increasing enumeration of its vertices is
 `Fin.succAbove i`, up to a cast (`SymplecticGeometry.PLCell.simplexEnum_simplexFacet`).
 These faces are distinct for distinct `i` (`SymplecticGeometry.PLCell.simplexFacet_injective`),
 and every stratum of codimension one is one of them
-(`SymplecticGeometry.PLCell.exists_simplexFacet_eq`).
+(`SymplecticGeometry.PLCell.exists_simplexFacet_eq`), so that a sum over these strata is a sum
+over the vertices (`SymplecticGeometry.PLCell.finsum_codimOne_simplex`).
 
 ## Main definitions
 
@@ -845,6 +846,21 @@ opposite to a vertex. -/
 theorem simplex_dim_top_eq_add_one_iff {s : (simplex.{u} (n + 1)).Idx} :
     (simplex.{u} (n + 1)).dim ⊤ = (simplex.{u} (n + 1)).dim s + 1 ↔ ∃ i, simplexFacet i = s :=
   ⟨exists_simplexFacet_eq, fun ⟨i, hi⟩ => hi ▸ simplex_dim_top_eq_dim_simplexFacet_add_one i⟩
+
+/-- **A sum over the strata of codimension one of the standard `(n + 1)`-simplex is a sum over its
+vertices**: the vertex `i` contributes the term of the face `simplexFacet i` opposite to it. -/
+theorem finsum_codimOne_simplex {M : Type*} [AddCommMonoid M]
+    (f : {s : (simplex.{u} (n + 1)).Idx //
+      (simplex.{u} (n + 1)).dim ⊤ = (simplex.{u} (n + 1)).dim s + 1} → M) :
+    ∑ᶠ s, f s =
+      ∑ i : Fin (n + 2), f ⟨simplexFacet i, simplex_dim_top_eq_dim_simplexFacet_add_one i⟩ := by
+  refine (finsum_comp_equiv
+    (Equiv.ulift.symm.trans (stdSimplexFacetEquiv (ULift.{u} (Fin (n + 2)))))
+    (f := f)).symm.trans ?_
+  rw [finsum_eq_sum_of_fintype]
+  refine Finset.sum_congr rfl fun i _ => congrArg f (Subtype.ext ?_)
+  rw [Equiv.trans_apply, Equiv.ulift_symm_apply, coe_stdSimplexFacetEquiv_apply]
+  exact (simplexFacet_def i).symm
 
 /-- The increasing enumeration of the vertices of the face opposite to `i` is `Fin.succAbove i`,
 up to the cast along the number of its vertices. -/
