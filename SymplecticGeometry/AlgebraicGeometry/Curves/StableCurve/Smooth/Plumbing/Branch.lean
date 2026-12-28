@@ -300,6 +300,21 @@ theorem ne_zero_of_det_eq_zero_imp_eq [Fintype L] {C : TreeCurve L} (hC : C.IsSt
   obtain ⟨q, hq, rfl⟩ := (C.marking.mem_specialPoints_iff_exists_specialPoint).1 hz
   exact Matrix.left_ne_zero_of_det_ne_zero fun h ↦ hne (by rw [hy p q hq.symm h])
 
+/-- **The special points with vectors dependent on a vector of the point of a mark.** With `y` as
+in `TreeCurve.eq_of_ofHomogeneous_eq` on a stable tree, let `w ≠ 0` give the same point
+`OnePoint.ofHomogeneous` as the vector of the mark `l`. Then the mark `l` is the only special point
+of its component whose vector is dependent on `w`. -/
+theorem eq_inr_of_det_eq_zero_of_ofHomogeneous_eq [Fintype L] {C : TreeCurve L}
+    (hC : C.IsStable) (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    {l : L} {w : Fin 2 → K} (hw : w ≠ 0) (hwl : ofHomogeneous w = ofHomogeneous (y (.inr l)))
+    {p : C.Flag × Bool ⊕ L} (hp : (C.marking.specialPoint p).1 = (C.marking.point l).1)
+    (h : (Matrix.of ![y p, w]).det = 0) : p = .inr l := by
+  refine C.eq_of_ofHomogeneous_eq y hy (by rw [hp, Marking.specialPoint_inr]) ?_
+  rw [(ofHomogeneous_eq_ofHomogeneous_iff (C.ne_zero_of_det_eq_zero_imp_eq hC y hy p) hw).2 h,
+    hwl]
+
 /-- **Special points at distinct projections have distinct points.** With `y` as in
 `TreeCurve.eq_of_ofHomogeneous_eq`, let `p` and `p'` be the special points of a component `w` at
 the projections of the marks `i` and `j` onto `w`. If these projections differ, then the vectors

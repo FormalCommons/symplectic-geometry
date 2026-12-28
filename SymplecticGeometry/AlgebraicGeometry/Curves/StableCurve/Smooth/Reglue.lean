@@ -86,6 +86,18 @@ on the tree with the new mark at `ofHomogeneous w₀`, so the statements of
 (`TreeCurve.eventually_coe_reglueMove`) and its continuity, through the nodes included
 (`TreeCurve.eventually_continuousAt_reglueMove`).
 
+The same holds for `w₀ ≠ 0` at the point `ofHomogeneous (y (inr l))` of a mark `l` of `v`. Then
+the coordinates of the mark `l` are the only coordinates in `y` of a special point of `v` that
+depend on `w₀` (`TreeCurve.eq_inr_of_det_eq_zero_of_ofHomogeneous_eq`, in
+`Smooth/Plumbing/Branch.lean`), so the extra point is again at no node that stays, and on the
+tree `C.markAt v z _`, for any point `z` of `v` that is not special, the coordinates with `w₀`
+added are as in the statements of `Smooth/Plumbing/Branch.lean` for one pair of marks with
+dependent coordinates, the pair `none`, `some l` (`TreeCurve.eq_or_of_det_markAt_eq_zero`).
+Near `(((0, 0), x₀), w₀)` the cross ratios then stay in `moduliSet`, also where `w` is
+proportional to the coordinates of `l` and the gluing parameters are not `0`, so they are the
+cross ratios of `reglueMove` (`TreeCurve.eventually_coe_reglueMove_of_mark`), and `reglueMove` is
+continuous there (`TreeCurve.eventually_continuousAt_reglueMove_of_mark`).
+
 At node positions `0` and gluing parameters `0`, with `y` and `x` as for `remarkBase` above, the
 regluing with an extra point at a point `ofHomogeneous w` of `v`, `w ≠ 0`, that is neither a
 special point of `C` nor one of the points `ofHomogeneous (x j)` on `v`, is `remarkMove` at the
@@ -129,6 +141,9 @@ points on `C.markAt v _ _`. These are the cross ratios of `C.moveMarks` with the
   extra point are `TreeCurve.reglueMoveCrossRatios`.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousAt_reglueMove`: the regluing with
   an extra point is continuous at every point near `(((0, 0), x₀), w₀)`.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_coe_reglueMove_of_mark`,
+  `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousAt_reglueMove_of_mark`: the same
+  for `w₀` at the point of a mark of `v`.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_zero_eq_remarkMove`: at
   `σ = 0`, `τ = 0` and `x` near `x₀` the regluing with an extra point off the special points is
   `remarkMove` at the position of the marks `x`.
@@ -783,13 +798,15 @@ theorem tendsto_reglueMoveParams (w₀ : Fin 2 → ℂ) :
     (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))), w₀)
 
 omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
-include hZ hw₀ in
+include hZ in
 /-- **Near `(0, 0, x₀, w₀)` the extra point is at no node that stays.** If `w₀` is independent of
-the coordinates in `y` of the special points of `v`, then for `(((σ, τ), x), w)` near
+the coordinates in `y` of the flag points of `v`, then for `(((σ, τ), x), w)` near
 `(((0, 0), x₀), w₀)` the coordinates `w` are proportional to the coordinates `Z e *ᵥ ![σ e, 1]`
 of no moved flag point of `v` whose node stays (`τ e.1 = 0`), so that the hypothesis `hn` of
 `TreeCurve.reglueMove_eq_mkD` holds. -/
-theorem eventually_not_isAtStayingNode :
+theorem eventually_not_isAtStayingNode
+    (hf : ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v →
+      (Matrix.of ![y (.inl e), w₀]).det ≠ 0) :
     ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
         w₀),
       ¬ C.IsAtStayingNode Z p.1.1.1 p.1.1.2 v p.2 := by
@@ -807,7 +824,7 @@ theorem eventually_not_isAtStayingNode :
         w₀) ≠ 0 := by
       simp only [F, Prod.fst_zero, Pi.zero_apply]
       rw [← hZ e]
-      exact hw₀ (.inl e) ((congrArg Sigma.fst (C.marking.specialPoint_inl e)).trans he)
+      exact hf e he
     exact (hc.continuousAt.eventually_ne h0).mono fun p hp _ _ ↦ hp
   · exact Eventually.of_forall fun p h ↦ absurd h he
 
@@ -844,7 +861,8 @@ theorem eventually_coe_reglueMove (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠
           (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) =
         C.reglueMoveCrossRatios hz₀ y Z p.1.1.1 p.1.1.2 p.1.2 p.2 := by
   filter_upwards [C.eventually_reglueMoveCrossRatios_mem_moduliSet y hy hZ hz₀ hw₀ hC hdet,
-    C.eventually_not_isAtStayingNode y hZ hw₀] with p hp hn
+    C.eventually_not_isAtStayingNode y hZ fun e he ↦
+      hw₀ (.inl e) ((congrArg Sigma.fst (C.marking.specialPoint_inl e)).trans he)] with p hp hn
   exact C.coe_reglueMove_of_mem hC hz₀ hn hp
 
 include hy hZ hz₀ hw₀ in
@@ -880,6 +898,139 @@ theorem eventually_continuousAt_reglueMove (hC : C.IsStable) (hdet : ∀ e, (Z e
   exact Subtype.ext ((Subtype.coe_mkD_of_pos h2 _).trans h1.symm)
 
 end Near
+
+/-! ### Near `(0, 0, x₀, w₀)` for `w₀` at a mark -/
+
+section NearMark
+
+variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+  (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
+  (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+    (Matrix.of ![y p, y q]).det = 0 → p = q)
+  (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
+  {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v) {l : K ⊕ M}
+  (hl : (C.marking.point l).1 = v) {w₀ : Fin 2 → ℂ} (hw₀ : w₀ ≠ 0)
+  (hwl : ofHomogeneous w₀ = ofHomogeneous (y (.inr l)))
+
+omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
+include hy in
+/-- If the coordinates `w₀` are independent of the coordinates in `y` of every special point of
+`v` other than the mark `l`, the coordinates `y` with `w₀` added at the new mark satisfy, on the
+tree with the new mark at a point `z` of `v` that is not special, the hypothesis of
+`TreeCurve.eventually_continuousAt_branchCrossRatios_of_pair` for the pair of marks `none` and
+`some l`. -/
+theorem eq_or_of_det_markAt_eq_zero
+    (hw : ∀ p, (C.marking.specialPoint p).1 = v → (Matrix.of ![y p, w₀]).det = 0 → p = .inr l)
+    (p q : C.Flag × Bool ⊕ Option (K ⊕ M))
+    (hpq : ((C.markAt v z hz).marking.specialPoint p).1 =
+      ((C.markAt v z hz).marking.specialPoint q).1)
+    (h : (Matrix.of ![Sum.elim (fun e ↦ y (.inl e)) (fun o ↦ o.elim w₀ fun i ↦ y (.inr i)) p,
+      Sum.elim (fun e ↦ y (.inl e)) (fun o ↦ o.elim w₀ fun i ↦ y (.inr i)) q]).det = 0) :
+    p = q ∨ p = .inr none ∧ q = .inr (Option.some l) ∨
+      p = .inr (Option.some l) ∧ q = .inr none := by
+  have hw' (r) (hr : (C.marking.specialPoint r).1 = v) (hd : (Matrix.of ![w₀, y r]).det = 0) :
+      r = .inr l :=
+    hw r hr (by rw [Matrix.det_of_swap, hd, neg_zero])
+  rw [Marking.specialPoint_def] at hy hw hw'
+  rcases p with e | _ | i <;> rcases q with e' | _ | i' <;>
+    simp only [Marking.specialPoint_inl, Marking.specialPoint_inr,
+      Marking.point_optionElim_some, Marking.point_optionElim_none, Sum.elim_inl, Sum.elim_inr,
+      Option.elim_none, Option.elim_some] at hpq h
+  · exact Or.inl (congrArg Sum.inl (Sum.inl_injective (hy (.inl e) (.inl e') hpq h)))
+  · exact absurd (hw (.inl e) hpq h) Sum.inl_ne_inr
+  · exact absurd (hy (.inl e) (.inr i') hpq h) Sum.inl_ne_inr
+  · exact absurd (hw' (.inl e') hpq.symm h) Sum.inl_ne_inr
+  · exact Or.inl rfl
+  · obtain rfl := Sum.inr_injective (hw' (.inr i') hpq.symm h)
+    exact Or.inr (Or.inl ⟨rfl, rfl⟩)
+  · exact absurd (hy (.inr i) (.inl e') hpq h) Sum.inr_ne_inl
+  · obtain rfl := Sum.inr_injective (hw (.inr i) hpq h)
+    exact Or.inr (Or.inr ⟨rfl, rfl⟩)
+  · obtain rfl := Sum.inr_injective (hy (.inr i) (.inr i') hpq h)
+    exact Or.inl rfl
+
+omit [DecidableEq K] [DecidableEq M] in
+include hy hZ hl hw₀ hwl in
+/-- **Near `(0, 0, x₀, w₀)` the cross ratios for regluing with an extra point lie in `moduliSet`,
+for `w₀` at a mark.** Let `C` be stable, let the matrices `Z e` be invertible, let `y` be
+homogeneous coordinates of the special points as in
+`TreeCurve.markVector_branchMatrix_zero_ne_zero`, let `l` be a mark of the component `v`, and let
+`w₀ ≠ 0` be homogeneous coordinates of the point `ofHomogeneous (y (inr l))`. For
+`(((σ, τ), x), w)` near `(((0, 0), x₀), w₀)`, where `x₀ j = y (inr (inr j))`, the cross ratios
+`TreeCurve.reglueMoveCrossRatios`, computed on the tree with the new mark at a point `z` of `v`
+that is not special, lie in `moduliSet (Option (K ⊕ M))`. -/
+theorem eventually_reglueMoveCrossRatios_mem_moduliSet_of_mark (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2 ∈
+        moduliSet (Option (K ⊕ M)) := by
+  filter_upwards [(C.tendsto_reglueMoveParams y w₀).eventually
+    ((C.markAt v z hz).eventually_branchCrossRatios_mem_moduliSet_of_pair _
+      (C.eq_or_of_det_markAt_eq_zero y hy hz
+        fun _ hp ↦
+          eq_inr_of_det_eq_zero_of_ofHomogeneous_eq hC y hy hw₀ hwl (hp.trans hl.symm)) hZ
+      (hC.markAt v z hz) hdet (Option.some_ne_none l).symm
+      (by rw [marking_point_markAt_none, marking_point_markAt_some, hl]))] with p hp
+  rwa [reglueMoveCrossRatios_def]
+
+include hy hZ hl hw₀ hwl in
+/-- **Near `(0, 0, x₀, w₀)` the cross ratios of the regluing with an extra point, for `w₀` at a
+mark.** Under the hypotheses of `TreeCurve.eventually_reglueMoveCrossRatios_mem_moduliSet_of_mark`,
+for `(((σ, τ), x), w)` near `(((0, 0), x₀), w₀)` the cross ratios of
+`C.reglueMove hC y Z σ τ x v w` are `TreeCurve.reglueMoveCrossRatios`, computed on the tree with
+the new mark at a point `z` of `v` that is not special. -/
+theorem eventually_coe_reglueMove_of_mark (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠ 0) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      (C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2 :
+          (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) =
+        C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2 := by
+  filter_upwards [C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_mark y hy hZ hz hl hw₀ hwl
+      hC hdet,
+    C.eventually_not_isAtStayingNode y hZ fun e he h ↦ Sum.inl_ne_inr
+      (eq_inr_of_det_eq_zero_of_ofHomogeneous_eq hC y hy hw₀ hwl
+        (((congrArg Sigma.fst (C.marking.specialPoint_inl e)).trans he).trans hl.symm) h)]
+    with p hp hn
+  exact C.coe_reglueMove_of_mem hC hz hn hp
+
+include hy hZ hl hw₀ hwl in
+/-- **The regluing with an extra point is continuous near `(0, 0, x₀, w₀)` for `w₀` at a mark.**
+Let `C` be stable, let the matrices `Z e` be invertible, let `y` be homogeneous coordinates of the
+special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero`, let `l` be a mark of the
+component `v`, and let `w₀ ≠ 0` be homogeneous coordinates of the point `ofHomogeneous (y (inr l))`.
+Then `C.reglueMove hC y Z σ τ x v w` is continuous in `(((σ, τ), x), w)` at every point near
+`(((0, 0), x₀), w₀)`, where `x₀ j = y (inr (inr j))`, the points where some gluing parameter `τ f`
+is `0` or where `w` is proportional to the coordinates of a mark included. -/
+theorem eventually_continuousAt_reglueMove_of_mark (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      ContinuousAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+          (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
+        C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2) p := by
+  -- A point of `v` that is not special, on which the tree with the new mark is built.
+  obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
+  have hmem := C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_mark y hy hZ hz hl hw₀ hwl hC
+    hdet
+  filter_upwards [(C.tendsto_reglueMoveParams y w₀).eventually
+      ((C.markAt v z hz).eventually_continuousAt_branchCrossRatios_of_pair _
+        (C.eq_or_of_det_markAt_eq_zero y hy hz
+          fun _ hp ↦
+            eq_inr_of_det_eq_zero_of_ofHomogeneous_eq hC y hy hw₀ hwl (hp.trans hl.symm)) hZ),
+    (C.eventually_coe_reglueMove_of_mark y hy hZ hz hl hw₀ hwl hC hdet).eventually_nhds,
+    hmem.eventually_nhds] with p hc hcoe hmem
+  have hc' : ContinuousAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
+        C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2) p :=
+    (hc.comp_of_eq (C.continuous_reglueMoveParams y).continuousAt rfl).congr
+      (Eventually.of_forall fun p' ↦
+        (C.reglueMoveCrossRatios_def hz y Z p'.1.1.1 p'.1.1.2 p'.1.2 p'.2).symm)
+  refine (hc'.subtype_mkD hmem ((C.markAt v z hz).toModuli (hC.markAt v z hz))).congr ?_
+  filter_upwards [hcoe, hmem] with p' h1 h2
+  exact Subtype.ext ((Subtype.coe_mkD_of_pos h2 _).trans h1.symm)
+
+end NearMark
 
 /-! ### The value at `σ = 0`, `τ = 0` with an extra point -/
 
