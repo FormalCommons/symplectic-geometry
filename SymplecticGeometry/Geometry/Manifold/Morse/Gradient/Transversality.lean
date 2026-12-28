@@ -358,9 +358,8 @@ theorem manifoldMorseIndex_lt
   have hdim :=
     h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_add_manifoldMorseIndex hf ha hb hz
   have hmem := neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz
-  have h0 : -mgradient 𝓘(ℝ, E) f z ≠ 0 := by
-    rw [neg_ne_zero, ne_eq, mgradient_eq_zero_iff, mvfderiv_eq_zero_iff]
-    exact mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
+  have h0 : -mgradient 𝓘(ℝ, E) f z ≠ 0 :=
+    neg_ne_zero.2 (mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz)
   have hpos : 0 < finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
       ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z)) :=
     Submodule.one_le_finrank_iff.2 ((Submodule.ne_bot_iff _).2 ⟨_, hmem, h0⟩)
