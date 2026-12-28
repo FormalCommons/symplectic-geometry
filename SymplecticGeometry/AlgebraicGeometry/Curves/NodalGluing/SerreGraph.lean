@@ -28,8 +28,10 @@ nodes (`TauCeti.NodalGluing.fst_ne_fst_of_isBetween`); the two ends of a half-ed
 as the components `d.fst f` and `d.snd f` of its node
 (`TauCeti.NodalGluing.serreGraph_src_false` and its three siblings), stated as Tau Ceti's
 `TauCeti.SerreGraph.ofParent_src_true` states the ends of a half-edge of
-`TauCeti.SerreGraph.ofParent`; when all components have the same type, the flag point of a
-half-edge as a point of its source
+`TauCeti.SerreGraph.ofParent`, and in those terms the fact that no path crosses a half-edge
+towards its source or away from its target
+(`TauCeti.NodalGluing.serreGraph_not_crosses_src_true` and its three siblings); when all components
+have the same type, the flag point of a half-edge as a point of its source
 (`TauCeti.NodalGluing.flagPoint_eq_mk_of_serreGraph_src_eq`); the decidability of equality of
 half-edges when it is decidable for nodes, and their finiteness when there are finitely many
 nodes. Carrying flag-pair data along bijections of the components does not change its Serre
@@ -102,6 +104,40 @@ theorem serreGraph_tgt_false (f : Flag) : (serreGraph d).tgt (f, false) = d.snd 
 /-- The half-edge `(f, true)` of the Serre graph ends at the first component of the node `f`. -/
 theorem serreGraph_tgt_true (f : Flag) : (serreGraph d).tgt (f, true) = d.fst f := by
   rw [serreGraph_tgt, Bool.not_true, fst_flagPoint_false]
+
+/-- No path to the second component of the node `f` crosses the half-edge `(f, true)`, which starts
+there. This is `TauCeti.SerreGraph.not_crosses_src` after `serreGraph_src_true`; it is stated
+apart so that `simp` finds it once the ends of the half-edge are written as `d.fst f` and
+`d.snd f`. -/
+@[simp]
+theorem serreGraph_not_crosses_src_true (a : ι) (f : Flag) :
+    ¬(serreGraph d).Crosses a (d.snd f) (f, true) := by
+  rw [← serreGraph_src_true]
+  exact SerreGraph.not_crosses_src _ _
+
+/-- No path from the first component of the node `f` crosses the half-edge `(f, true)`, which ends
+there. -/
+@[simp]
+theorem serreGraph_not_crosses_tgt_true (f : Flag) (b : ι) :
+    ¬(serreGraph d).Crosses (d.fst f) b (f, true) := by
+  rw [← serreGraph_tgt_true]
+  exact SerreGraph.not_crosses_tgt _ _
+
+/-- No path to the first component of the node `f` crosses the half-edge `(f, false)`, which starts
+there. -/
+@[simp]
+theorem serreGraph_not_crosses_src_false (a : ι) (f : Flag) :
+    ¬(serreGraph d).Crosses a (d.fst f) (f, false) := by
+  rw [← serreGraph_src_false]
+  exact SerreGraph.not_crosses_src _ _
+
+/-- No path from the second component of the node `f` crosses the half-edge `(f, false)`, which
+ends there. -/
+@[simp]
+theorem serreGraph_not_crosses_tgt_false (f : Flag) (b : ι) :
+    ¬(serreGraph d).Crosses (d.snd f) b (f, false) := by
+  rw [← serreGraph_tgt_false]
+  exact SerreGraph.not_crosses_tgt _ _
 
 section ConstantFamily
 
