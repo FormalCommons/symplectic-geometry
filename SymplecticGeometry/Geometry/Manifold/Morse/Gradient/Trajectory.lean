@@ -58,7 +58,12 @@ For `f` of class `C^(n+1)`, `1 ≤ n`, the flow also moves the slices smoothly:
   critical points;
 * the derivative at a point of `Wᵘ(a) ∩ Wˢ(b)` of that map has kernel the line through the
   velocity `-∇f` (`SymplecticGeometry.ker_mfderiv_negGradientFlow_levelCrossingTime`, by
-  `TauCeti.ker_mfderiv_flow_levelCrossingTime`);
+  `TauCeti.ker_mfderiv_flow_levelCrossingTime`); that derivative is `u ↦ dτ u • (-∇f) + Dφ_T u`,
+  with `τ` the crossing time and `T` its value
+  (`SymplecticGeometry.mfderiv_negGradientFlow_levelCrossingTime_apply`, by
+  `TauCeti.mfderiv_flow_levelCrossingTime_apply`), and `dτ (-∇f) = -1`
+  (`SymplecticGeometry.mvfderiv_levelCrossingTime_negGradientFlow_apply_neg_mgradient`, by
+  `TauCeti.mvfderiv_levelCrossingTime_apply_self`);
 * so, for any `C^n` structures on two level slices for which the inclusions into `M` are smooth
   embeddings, Tau Ceti's `Flow.levelSliceHomeomorph` between them is a `C^n` diffeomorphism
   (`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph`), an instance of the library's
@@ -279,6 +284,67 @@ theorem ker_mfderiv_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
     (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) hz
   rw [← Pi.neg_apply]
   exact ker_mfderiv_flow_levelCrossingTime (contMDiff_neg_mgradient_one hf) hcomplete
+    (flowOf_neg_mgradient_eq_negGradientFlow g hf)
+    (eventually_subsingleton_negGradientFlow_eq g hf hzc c')
+    (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
+    ((hf.of_le one_le_two) _)
+    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
+      (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hw))).ne
+
+/-- **The derivative of the map to a level.** Let `z` be a point whose orbit under the negative
+gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and `f b < c' < f a`; write
+`τ = Flow.levelCrossingTime φ f c'` and `T = τ z`. Then the derivative at `z` of
+`y ↦ φ (τ y) y` sends `u` to `dτ u • (-∇f) + Dφ_T u`, with `-∇f` taken at the crossing point
+`φ T z`. -/
+theorem mfderiv_negGradientFlow_levelCrossingTime_apply (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
+    (hc' : f b < c' ∧ c' < f a) (u : TangentSpace 𝓘(ℝ, E) z) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E)
+      (fun y ↦ negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y)
+      z u =
+      mvfderiv 𝓘(ℝ, E) (Flow.levelCrossingTime (negGradientFlow g hf) f c') z u •
+          -mgradient 𝓘(ℝ, E) f
+            (negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) z) +
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E)
+          (negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z)) z u := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
+  have hzc : z ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦
+    mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
+      (mvfderiv_eq_zero_iff.1 (mem_criticalPoints.1 h))
+  have hw := (negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b
+    (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) hz
+  rw [← Pi.neg_apply (f := mgradient 𝓘(ℝ, E) f)]
+  exact mfderiv_flow_levelCrossingTime_apply (contMDiff_neg_mgradient_one hf) hcomplete
+    (flowOf_neg_mgradient_eq_negGradientFlow g hf)
+    (eventually_subsingleton_negGradientFlow_eq g hf hzc c')
+    (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
+    ((hf.of_le one_le_two) _)
+    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
+      (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hw))).ne u
+
+/-- **The time to a level decreases at unit rate along the flow.** Let `z` be a point whose orbit
+under the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and `f b < c' < f a`.
+Then the derivative at `z` of the crossing time `Flow.levelCrossingTime φ f c'` in the direction
+of the velocity `-∇f z` is `-1`. -/
+theorem mvfderiv_levelCrossingTime_negGradientFlow_apply_neg_mgradient
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
+    (hc' : f b < c' ∧ c' < f a) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    mvfderiv 𝓘(ℝ, E) (Flow.levelCrossingTime (negGradientFlow g hf) f c') z
+      (-mgradient 𝓘(ℝ, E) f z) = -1 := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
+  have hzc : z ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦
+    mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
+      (mvfderiv_eq_zero_iff.1 (mem_criticalPoints.1 h))
+  have hw := (negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b
+    (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) hz
+  rw [← Pi.neg_apply (f := mgradient 𝓘(ℝ, E) f)]
+  exact mvfderiv_levelCrossingTime_apply_self (contMDiff_neg_mgradient_one hf) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     (eventually_subsingleton_negGradientFlow_eq g hf hzc c')
     (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
