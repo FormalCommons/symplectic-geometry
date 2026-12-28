@@ -1019,7 +1019,8 @@ theorem fiberHomeomorph_mark (hC : C.IsStable) (i : L) :
       have hab : a ≠ b := fun h ↦ by simp [h, hb] at ha
       rw [markSection_apply_of_eq_none_of_eq_some i _ ha hb]
       obtain rfl : a = k := q.injective (ha.trans hk.symm)
-      exact OnePoint.crossRatioExtend_eq_crossRatioOfPair hab (by simp [ha, hb]) hv
+      exact OnePoint.crossRatioExtend_eq_crossRatioOfPair hab (by simp [ha, hb])
+        hv.noThreeCoincide
   · -- A quadruple of old labels.
     push Not at hq
     obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none hq
