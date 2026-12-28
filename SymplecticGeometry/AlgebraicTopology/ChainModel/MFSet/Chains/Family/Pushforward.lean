@@ -332,10 +332,8 @@ theorem chainsPushforward_f_chainsLof (φ : F.HomOver f G) {n : ℕ} (g : F.Gene
       chainsLof R (g.pushforward φ) ∘ₗ
         (PLCell.Iso.orientationEquiv (f.iso g.idx)
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R := by
-  refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.baseChange_tmul, chainsLof_tmul,
-    chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul,
-    LinearEquiv.coe_toLinearMap, intChainsPushforward_intChainsLof]
+  rw [chainsPushforward_f, ModuleCat.hom_ofHom]
+  exact baseChange_comp_chainsLof _ (LinearMap.ext (intChainsPushforward_intChainsLof φ g))
 
 variable (R) in
 /-- The base change of the map of chains over `ℤ` induced by a morphism `φ` over `f`, which is
@@ -348,9 +346,8 @@ theorem baseChange_intChainsPushforward_chainsLof (φ : F.HomOver f G) {n : ℕ}
     (intChainsPushforward φ n).baseChange R (chainsLof R g x) =
       chainsLof R (g.pushforward φ)
         ((PLCell.Iso.orientationEquiv (f.iso g.idx)
-          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) := by
-  rw [← chainsPushforward_f_apply, ← LinearMap.comp_apply, chainsPushforward_f_chainsLof,
-    LinearMap.comp_apply]
+          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) :=
+  baseChange_chainsLof _ (LinearMap.ext (intChainsPushforward_intChainsLof φ g)) x
 
 /-- The base change of the map of chains over `ℤ` induced by a morphism `φ` over `f` sends
 `r ⊗ z` in the summand of a generator `g` to `r ⊗` the transport of `z` along `f.iso g.idx`, in
