@@ -604,7 +604,7 @@ theorem fst_replaceEnds_mem_unstableSet (hcrit : D.c 1 ∈ criticalPoints 𝓘(�
     (D.replaceEnds bs be c).1 ∈ (negGradientFlow g hf).unstableSet (cond bs (D.c 1) xs) := by
   cases bs with
   | false => simpa using hxs rfl
-  | true => simpa using Flow.self_mem_unstableSet_iff.2 (negGradientFlow_eq_self g hf hcrit)
+  | true => simpa using self_mem_unstableSet_negGradientFlow g hf hcrit
 
 /-- A chain with replaced ends ends in the stable set of `D.c (n + 1)` if `be`, and in that of
 `ye` otherwise if the last exit point of `c` lies there. -/
@@ -722,7 +722,7 @@ theorem fst_mem_stableSet_and_snd_mem_unstableSet_replaceEnds
   · rw [exit_replaceEnds]
     split_ifs with h
     · obtain ⟨-, rfl⟩ := h
-      simpa using Flow.self_mem_unstableSet_iff.2 (negGradientFlow_eq_self g hf hcritₙ)
+      simpa using self_mem_unstableSet_negGradientFlow g hf hcritₙ
     · exact hu
 
 section ReadsFlow

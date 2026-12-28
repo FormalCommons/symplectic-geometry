@@ -177,13 +177,12 @@ theorem glueIncl_def (p : Σ _ : D.V, OnePoint ℂ) :
 change of coordinate of the class. -/
 theorem glueIncl_mk (u : D.V) (z : OnePoint ℂ) :
     glueIncl h ha ⟨u, z⟩ = Quotient.mk _
-      (⟨(D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ u),
+      (⟨glueComponentEquiv h ha (D.data.contractClass _ u),
         (D.glueCoord a t (D.data.contractClass _ u) *
           D.smoothingMoebius D.centeredCoord (D.glueParam a t) u) • z⟩ :
         Σ _ : (D.glue a t h ha).V, OnePoint ℂ) := by
   rw [glueIncl_def, TreeCurve.smoothingIncl_def, gluedCurveHomeomorph_glueSmoothingIso_mk,
-    Equiv.apply_symm_apply, mul_smul]
+    Equiv.apply_symm_apply, mul_smul, glueComponentEquiv_def]
 
 /-- **The map into the glued domain is continuous.** -/
 theorem continuous_glueIncl : Continuous (glueIncl h ha) :=
@@ -307,11 +306,9 @@ theorem glueIncl_attachmentPoint {v : D.V} (hv : v ∉ range D.cylinders)
     (hτ : D.glueParam a t (D.dartToward (D.ne_attachedCylinder hv).symm).1 = 0) :
     glueIncl h ha ⟨D.attachedCylinder v, D.attachmentPoint v⟩ = Quotient.mk _
       ⟨(D.glue a t h ha).attachedCylinder
-          ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-            D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v)),
+          (glueComponentEquiv h ha (D.data.contractClass _ v)),
         (D.glue a t h ha).attachmentPoint
-          ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-            D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v))⟩ := by
+          (glueComponentEquiv h ha (D.data.contractClass _ v))⟩ := by
   set hne := (D.ne_attachedCylinder hv).symm
   set e := D.dartToward hne
   set g := (D.toTreeCurve.smoothingNodeEquiv (D.glueParam a t) h
@@ -324,18 +321,16 @@ theorem glueIncl_attachmentPoint {v : D.V} (hv : v ∉ range D.cylinders)
   -- `refine` sees through the exposed body of `TrajectoryDomain.glue`.
   have hs : (serreGraph (D.glue a t h ha).data).src (g, e.2) =
       (D.glue a t h ha).attachedCylinder
-        ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v)) := by
+        (glueComponentEquiv h ha (D.data.contractClass _ v)) := by
     refine (TreeCurve.src_serreGraph_moveSpecialPoints (eq_of_gluePoint_eq h) (g, e.2)).trans ?_
-    rw [TreeCurve.src_serreGraph_smoothing, attachedCylinder_glue, hg]
+    rw [TreeCurve.src_serreGraph_smoothing, attachedCylinder_glue, glueComponentEquiv_def, hg]
     exact congrArg _ (congrArg _ (TreeCurve.src_dartToward hne))
   have hc : (serreGraph (D.glue a t h ha).data).Crosses
       ((D.glue a t h ha).attachedCylinder
-        ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v)))
-      ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v)) (g, e.2) := by
+        (glueComponentEquiv h ha (D.data.contractClass _ v)))
+      (glueComponentEquiv h ha (D.data.contractClass _ v)) (g, e.2) := by
     rw [attachedCylinder_glue]
+    simp only [glueComponentEquiv_def]
     refine (TreeCurve.crosses_serreGraph_moveSpecialPoints_iff (eq_of_gluePoint_eq h)).2 ?_
     refine TreeCurve.crosses_serreGraph_smoothing_iff.2 ?_
     rw [hg]
