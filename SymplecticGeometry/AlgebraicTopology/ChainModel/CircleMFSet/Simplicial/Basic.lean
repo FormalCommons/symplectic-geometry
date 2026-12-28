@@ -126,15 +126,13 @@ private theorem exists_isPLMap_smul_simplicialLift_of_lt (n : ℕ)
   have hu : (simplexFaceIso n V).idxIso t ≠ ⊤ := fun h => hWV' (congrArg Subtype.val
     ((simplexFaceIso n V).idxIso.injective (h.trans (simplexFaceIso n V).idxIso.map_top.symm)))
   obtain ⟨k, hk, hkL⟩ := ih _ hu
-  let ψ := inv ((simplex.{0} n).faceFaceIso V t) ≫ Iso.face (simplexFaceIso n V) t
+  let ψ := simplexFaceFaceIso V t
   refine ⟨fun x => k (ψ x), hk.comp (Iso.isPLMap ψ), fun x => ?_⟩
+  have hz := (inv_faceFaceIso_apply_coe_coe _ V t x).symm
   set z := inv ((simplex.{0} n).faceFaceIso V t) x
-  have hz : x.val = z.val.val := by
-    rw [← faceFaceIso_apply_coe, IsIso.inv_hom_id_apply]
   have hy : (ψ x).val = simplexFaceIso n V z.val := by
-    rw [CategoryTheory.comp_apply, Iso.face_apply_coe]
-  have hzx : (⟨x.val, x.property.trans hWV⟩ : (simplex.{0} n).face V) = z.val :=
-    Subtype.ext hz
+    rw [simplexFaceFaceIso_apply_coe]
+    exact congrArg _ (Subtype.ext hz)
   -- The face of the face of `f` at `u` is the face of `f` at `W`, with the same points. The
   -- indices and face identifications of `MFSet.singular` are by definition those written here
   -- (`MFSet.singular_faceIdx`, `MFSet.singular_faceIso`); they are not rewritten, since the type
@@ -147,7 +145,7 @@ private theorem exists_isPLMap_smul_simplicialLift_of_lt (n : ℕ)
       z rfl rfl (Y.faceIdx_faceIdx i V t) (ψ x) hy x hz).symm).trans
       (Y.apply_eqToHom_cell (fun j => ⇑(simplicialLift hE j.1.down j.2))
         (Y.faceIdx_faceIdx i V t) _)
-  rw [hL, hzx, ← hy]
+  rw [hL, ← simplexFaceFaceIso_apply_coe V t x]
   exact hkL (ψ x)
 
 /-- The lifts `CircleMFSet.simplicialLift` lift the singular simplices, and on each proper face
@@ -165,20 +163,15 @@ private theorem simplicialLift_spec (n : ℕ) (f : C(simplex.{0} n, orbitRel.Quo
   rw [simplicialLift]
   refine Classical.epsilon_spec (p := fun G : C(simplex.{0} n, E) =>
     (∀ x, (Quotient.mk _ (G x) : orbitRel.Quotient Circle E) = f x) ∧ _) ?_
-  -- The lifts already chosen at the proper faces; the value at `⊤` plays no part.
-  let g (V : (simplex.{0} n).Idx) : (simplex.{0} n).face V → E :=
-    if V = ⊤ then fun x => (f x.val).out else
-      fun x => simplicialLift hE (V.val.card - 1) (MFSet.singularFace f V) (simplexFaceIso n V x)
-  have hg (V) (hV : V ≠ ⊤) (x) : g V x =
-      simplicialLift hE (V.val.card - 1) (MFSet.singularFace f V) (simplexFaceIso n V x) := by
-    simp only [g, hV, ↓reduceIte]
+  -- The lifts already chosen at the proper faces.
+  let g (V : (simplex.{0} n).Idx) (_ : V ≠ ⊤) : (simplex.{0} n).face V → E :=
+    fun x => simplicialLift hE (V.val.card - 1) (MFSet.singularFace f V) (simplexFaceIso n V x)
   obtain ⟨G, hGf, hG⟩ := exists_lift_simplex_smul_of_faces.{0} hE f g
-    (fun V hV => by
-      simp only [g, hV, ↓reduceIte]
-      exact (ContinuousMap.continuous _).comp
-        (ContinuousMap.ofClass (ConcreteCategory.hom (simplexFaceIso n V))).continuous)
+    (fun V _ => (ContinuousMap.continuous _).comp
+      (ContinuousMap.ofClass (ConcreteCategory.hom (simplexFaceIso n V))).continuous)
     (fun V hV x => by
-      rw [hg V hV, (ih _ (simplex_card_sub_one_lt hV) _).1, MFSet.singularFace_apply]
+      dsimp only [g]
+      rw [(ih _ (simplex_card_sub_one_lt hV) _).1, MFSet.singularFace_apply]
       exact congrArg f (congrArg Subtype.val (IsIso.hom_inv_id_apply _ x)))
     (fun V W hWV hV => by
       by_cases hWV' : W = V
@@ -186,11 +179,9 @@ private theorem simplicialLift_spec (n : ℕ) (f : C(simplex.{0} n, orbitRel.Quo
         -- The point `⟨x.val, _⟩` of the face at `W` is `x`, by eta for subtypes.
         exact ⟨0, isPLMap_const _ _ 0, fun x => by
           rw [Pi.zero_apply, AddCircle.toCircle_zero, one_smul]; rfl⟩
-      · obtain ⟨k, hk, hkL⟩ := exists_isPLMap_smul_simplicialLift_of_lt hE n f hWV hWV'
-          (ih _ (simplex_card_sub_one_lt hV) (MFSet.singularFace f V)).2
-        exact ⟨k, hk, fun x => by
-          rw [hg W (ne_top_of_le_ne_top hV hWV), hkL]; exact (hg V hV _).symm⟩)
-  exact ⟨G, hGf, fun V hV => by simpa only [hg V hV] using hG V hV⟩
+      · exact exists_isPLMap_smul_simplicialLift_of_lt hE n f hWV hWV'
+          (ih _ (simplex_card_sub_one_lt hV) (MFSet.singularFace f V)).2)
+  exact ⟨G, hGf, hG⟩
 
 /-- The lift of a singular simplex `f` lies over `f`. -/
 @[simp]

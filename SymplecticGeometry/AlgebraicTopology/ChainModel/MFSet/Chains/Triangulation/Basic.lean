@@ -107,6 +107,9 @@ MF-set of `τ` is built in
   `SymplecticGeometry.MFSet.fundamentalSimplicialChain_simplex_top`: on the standard simplex, the
   generator of its one cell of top dimension along `ρ` is the generator of map `ρ`, and the
   fundamental simplicial chain of the top stratum is the summand of that generator.
+* `SymplecticGeometry.MFSet.fundamentalSimplicialChain_of_subcomplex_eq_simplex`: at a stratum
+  that is a single vertex, the fundamental simplicial chain is the coefficient of that vertex
+  times the summand of the generator of the vertex.
 * `SymplecticGeometry.MFSet.Triangulation.intChainsToSimplicial_simplicialTriangulation`,
   `SymplecticGeometry.MFSet.Triangulation.intChainComplexToSimplicial_simplicialTriangulation`,
   `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_simplicialTriangulation`: for the
@@ -379,6 +382,28 @@ theorem fundamentalSimplicialChain_simplex_top {n : ℕ} (ρ : C(PLCell.simplex.
     PLCell.cast_fundamentalChain_simplex_top, OrderedSimplicialChain.toFinsetFinsupp_single,
     Finsupp.single_eq_same, one_smul]
   exact Family.intChainsLof_congr (cellGenerator_simplex ρ _) HEq.rfl
+
+open AbstractSimplicialComplex PreAbstractSimplicialComplex in
+/-- **The fundamental simplicial chain of a stratum of dimension zero.** If the subcomplex of a
+stratum `t` of dimension `0` is the single vertex `v`, the fundamental simplicial chain of `z`
+along `ρ` is the coefficient of `{v}` in `z` times the standard generator of the summand of the
+generator of the `0`-cell `{v}` along `ρ`. -/
+theorem fundamentalSimplicialChain_of_subcomplex_eq_simplex (P : PLCell.{u}) (ρ : C(P, X))
+    {t : P.Idx} (h : P.dim t = 0) {v : P.triangulation.ι} (hv : P.subcomplex t = simplex {v})
+    (z : P.orientation t) :
+    fundamentalSimplicialChain P ρ t h z =
+      OrderedSimplicialChain.toFinsetFinsupp ℤ (P.dim t) z.val {v} •
+        Family.intChainsLof (cellGenerator P ρ (RealizationCell.vertex _ v))
+          (PLCell.stdSimplexOrientation ⊤) := by
+  -- Every other cell of dimension `0` lies outside the subcomplex of `t`.
+  rw [fundamentalSimplicialChain_eq_finsum,
+    finsum_eq_single _ (RealizationCell.vertex _ v) fun c hc => ?_,
+    PLCell.toFinsetFinsupp_fundamentalChain, RealizationCell.vertex_val]
+  rw [PLCell.toFinsetFinsupp_fundamentalChain_apply_eq_zero, zero_smul]
+  rintro ⟨hc', -⟩
+  rw [hv, mem_simplex] at hc'
+  exact hc (RealizationCell.ext (((Finset.subset_singleton_iff.mp hc'.2).resolve_left
+    hc'.1.ne_empty).trans (RealizationCell.vertex_val _ v).symm))
 
 end FundamentalChain
 
