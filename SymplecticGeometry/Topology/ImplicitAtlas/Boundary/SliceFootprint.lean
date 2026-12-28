@@ -45,7 +45,7 @@ Read for the half-space models of the functionals at `J` and `I`, the normal coo
   along `∂C ≃ₜ C'` and of the inverse of the identification of the orientation sheaf of `C'`,
   charted as a slice of `𝒜'`, with the pullback along `ψ'` of that of `X'_I^reg`. It follows from
   the square
-  `orientationSheafPushforwardIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`.
+  `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOfIsLocalHomeomorph`.
 
 The proof of `regLocusFootprintBoundarySliceOrientationSheafMap_eq` combines the naturality of the
 boundary map of orientation sheaves under local homeomorphisms
@@ -463,7 +463,7 @@ theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
     h).chartedSpace
   -- the square of `∂ψ`, `ψ'`, `θ` and `regLocusBoundaryHomeomorph I`
   have hsq :=
-    orientationSheafPushforwardIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph
+    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOfIsLocalHomeomorph
       k 𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
         ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))
       (modelWithCornersHalfSpaceOrSelf

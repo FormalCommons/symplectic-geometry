@@ -78,7 +78,7 @@ along the common composite.
 The same square holds with the pushforward isomorphisms
 `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along `φ` and `χ`, joined
 by the base change morphism `ψ^* χ_* ⟶ φ_* ψ'^*` of the square
-(`orientationSheafPushforwardIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`).
+(`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOfIsLocalHomeomorph`).
 Under the adjunction `φ^* ⊣ φ_*`, the morphism of `orientationSheafPullbackIsoOfFinrankEq` along
 `φ` corresponds to the inverse of the pushforward isomorphism along `φ`
 (`SymplecticGeometry.homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom`). The pullback along
@@ -105,7 +105,7 @@ of the square of pullback isomorphisms.
   homeomorphism between spaces charted on models of the same dimension.
 * `orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`:
   these isomorphisms and those along local homeomorphisms commute around a commutative square.
-* `orientationSheafPushforwardIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`:
+* `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOfIsLocalHomeomorph`:
   the same square with the pushforward isomorphisms along `φ` and `χ` and the base change morphism.
 * The transport along `φ` across models of the same dimension is the pullback isomorphism along
   `φ⁻¹`:
@@ -537,8 +537,7 @@ source of the transport along `χ`, and the map `M' → M` is written `TopCat.of
 Since `φ` is a homeomorphism, the base change morphism is an isomorphism
 (`TopCat.Sheaf.pullbackPushforwardBaseChangeIso`). -/
 @[reassoc]
-theorem
-    orientationSheafPushforwardIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph
+theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOfIsLocalHomeomorph
     [ChartedSpace H₁ M'] [ChartedSpace H₁' N'] [ChartedSpace H₂ M] [ChartedSpace H₂' N]
     (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M' ≃ₜ M) (χ : N' ≃ₜ N) (ψ : C(M, N))
     (ψ' : C(M', N')) (hψ : IsLocalHomeomorph ψ) (hψ' : IsLocalHomeomorph ψ')
