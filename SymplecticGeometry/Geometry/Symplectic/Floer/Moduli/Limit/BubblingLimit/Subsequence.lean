@@ -121,15 +121,8 @@ private theorem exists_strictMono_isCylinderLevelLimit (hω : ω.IsClosed)
   -- No energy is lost away from the levels, in the flat numbering.
   have hlostF : ∀ ε > 0, ∃ R ν₀, ∀ ν ≥ ν₀, (x ν).energyOn (fun q ↦ {s | ∀ l,
       Fin.cast (congrArg (· + 1) (hL ν).symm) (lev l).1 = q →
-        R < |s - c (lev l).1 (lev l).2 ν|}) < ε := by
-    intro ε hε
-    obtain ⟨R, ν₀, h⟩ := hlost ε hε
-    refine ⟨R, ν₀, fun ν hν ↦ ?_⟩
-    convert h ν hν using 3 with q
-    ext s
-    refine ⟨fun h r i ↦ ?_, fun h l ↦ h _ _⟩
-    have := h (lev.symm ⟨r, i⟩)
-    rwa [Equiv.apply_symm_apply] at this
+        R < |s - c (lev l).1 (lev l).2 ν|}) < ε :=
+    (forall_exists_energyOn_lt_iff_equiv (γy := fun _ ↦ γy) (β := fun _ ↦ β) hL lev).1 hlost
   -- The limits of the levels along one subsequence.
   obtain ⟨δ, hδ, HLL⟩ := exists_pos_forall_tendsto_cylinderMap_chain_subseq_off_finset
     (σ := σ) (γx := γx) hω he he_inj
