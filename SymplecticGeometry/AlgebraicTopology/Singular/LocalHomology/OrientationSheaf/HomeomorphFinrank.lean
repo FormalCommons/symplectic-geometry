@@ -54,7 +54,7 @@ form for a homeomorphism `a : M ≃ₜ N`
 (`pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`).
 
 From this and the composition rule for one vector space,
-`orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp`, the transport across models respects
+`orientationSheafPushforwardIsoOfHomeomorph_hom_trans`, the transport across models respects
 composition: for `f : M ≃ₜ N` and `g : N ≃ₜ P`, with `P` charted on a third vector space `E₃` of
 the same dimension, the transport along `f.trans g` is the pushforward along `g` of the transport
 along `f` followed by the transport along `g`
@@ -416,14 +416,11 @@ theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans
     Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, Category.assoc]
   rw [← reassoc_of% key, ← Functor.map_comp_assoc]
   simp only [eqToHom_map, eqToHom_trans]
-  rw [orientationSheafPushforwardIsoOfHomeomorph_def,
-    orientationSheafPushforwardIsoOfHomeomorph_def, orientationSheafPushforwardIsoOfHomeomorph_def]
-  -- `exact`: `(f.trans g).toContinuousMap` is `g.toContinuousMap.comp f.toContinuousMap`, and
-  -- the pushforward along `(TopCat.isoOfHomeo g).hom` is that along `TopCat.ofHom g`, only by
-  -- unfolding
+  -- `exact`: the pushforward along `(TopCat.isoOfHomeo (f.trans g)).hom` is the pushforward along
+  -- `(TopCat.isoOfHomeo f).hom` followed by the one along `(TopCat.isoOfHomeo g).hom` only by
+  -- unfolding, so the two `eqToHom`s agree only up to that
   exact congrArg (eqToHom _ ≫ ·)
-    (orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I₃ I₃ I₃ f.toContinuousMap
-      f.isHomeomorph g.toContinuousMap g.isHomeomorph)
+    (orientationSheafPushforwardIsoOfHomeomorph_hom_trans k I₃ I₃ I₃ f g)
 
 /-- **The transport across models respects composition**, for homeomorphisms `f : M ≃ₜ N`,
 `g : N ≃ₜ P` and `φ : M ≃ₜ P` with `f ≫ g = φ` in `TopCat`: the transport
