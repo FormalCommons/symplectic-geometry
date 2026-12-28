@@ -46,6 +46,8 @@ continuous maps from the cells, whose image of generators,
 * `SymplecticGeometry.MFSet.Family.HomOver`: a morphism of families over a morphism of MF-sets,
   with `SymplecticGeometry.MFSet.Family.HomOver.id` and
   `SymplecticGeometry.MFSet.Family.HomOver.comp`.
+* `SymplecticGeometry.MFSet.Family.Hom.compHomOver`: a morphism of families over `Y` followed by a
+  morphism over `f`, as a morphism over `f`.
 * `SymplecticGeometry.MFSet.Family.HomOver.toHom`,
   `SymplecticGeometry.MFSet.Family.Hom.toHomOver`,
   `SymplecticGeometry.MFSet.Family.homOverIdEquiv`: morphisms of families over `𝟙 Y` are
@@ -174,6 +176,28 @@ theorem comp_app (φ : F.HomOver f G) (ψ : G.HomOver f' H) (i : Y.ι) (x : F.ob
   (rfl)
 
 end HomOver
+
+namespace Hom
+
+variable {f : Y ⟶ Z} {F : Family.{u, v} Y} {F' : Family.{u, v''} Y} {G : Family.{u, v'} Z}
+
+/-- The **composite of a morphism of families over `Y` with a morphism over `f : Y ⟶ Z`**, as a
+morphism over `f`: at an index `i`, the map of `φ` at `i` followed by the map of `ψ` at `i`. It has
+the maps of `φ.toHomOver.comp ψ`, but lies over `f` rather than over `𝟙 Y ≫ f`. -/
+def compHomOver (φ : F.Hom F') (ψ : F'.HomOver f G) : F.HomOver f G where
+  app i x := ψ.app i (φ.app i x)
+  app_res i t x := by
+    rw [φ.app_res]
+    exact ψ.app_res i t (φ.app i x)
+
+/-- The composite of a morphism of families over `Y` with a morphism over `f` is, at an index `i`,
+the map of the first at `i` followed by the map of the second at `i`. -/
+@[simp]
+theorem compHomOver_app (φ : F.Hom F') (ψ : F'.HomOver f G) (i : Y.ι) (x : F.obj i) :
+    (φ.compHomOver ψ).app i x = ψ.app i (φ.app i x) :=
+  (rfl)
+
+end Hom
 
 /-! ### Morphisms over the identity -/
 

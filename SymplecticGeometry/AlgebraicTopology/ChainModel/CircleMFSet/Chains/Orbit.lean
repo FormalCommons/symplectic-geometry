@@ -144,6 +144,71 @@ theorem orbitMap_postcomp (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c �
     rw [orbitMap_apply, ContinuousMap.comp_apply, orbitMap_apply, postcomp_map_apply,
       orbitProdMap_mk]
 
+/-- The orbit map of an equivariant map `σ` over `i` lies over the orbit map of `Y.map i`: the map
+of orbit spaces `(X × Y.space)/S¹ → Y.space/S¹` induced by the second projection sends
+`σ.orbitMap n` to the orbit of `Y.map i n`. -/
+@[simp]
+theorem orbitRelQuotientMap_snd_orbitMap {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
+    (n : Y.base.cell i) :
+    (MulActionHom.snd Circle X Y.space).orbitRelQuotientMap (σ.orbitMap n) =
+      Quotient.mk _ (Y.map i n) := by
+  rw [orbitMap_apply, MulActionHom.orbitRelQuotientMap_mk, MulActionHom.snd_apply, σ.snd_map,
+    CircleCell.totalMap_apply, AddCircle.toCircle_zero, one_smul]
+  rfl
+
+/-- **Equivariant maps are determined by their orbit maps**: two equivariant maps over an index
+with the same orbit map are equal. Their values at `(n, 0)` lie in one orbit and have the same
+second component `Y.map i n`, on which the circle acts freely. -/
+theorem orbitMap_injective {i : Y.base.ι} :
+    Function.Injective (orbitMap : Y.EquivariantCellMap X i → _) := by
+  intro σ τ h
+  have := Y.hasPrincipalOrbitBundle.isCancelSMul
+  have h0 (n : Y.base.cell i) :
+      σ.map ((n, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total) =
+        τ.map ((n, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total) := by
+    have hn := congrArg (fun φ => φ n) h
+    simp only [orbitMap_apply] at hn
+    obtain ⟨c, hc⟩ := orbitRel_apply.mp (Quotient.exact hn)
+    have hc2 := congrArg Prod.snd hc
+    rw [Prod.smul_snd, σ.snd_map, τ.snd_map] at hc2
+    obtain rfl : c = 1 := IsCancelSMul.right_cancel c 1 _ (hc2.trans (one_smul Circle _).symm)
+    simp only [one_smul] at hc
+    exact hc.symm
+  refine EquivariantCellMap.ext fun ⟨n, a⟩ => ?_
+  have hσ := σ.map_add n 0 a
+  have hτ := τ.map_add n 0 a
+  rw [zero_add] at hσ hτ
+  rw [hσ, hτ, h0]
+
+variable [ContinuousSMul Circle X]
+
+/-- The **equivariant map over an index `i` with first component `x`** at the circle coordinate
+`0`: for a continuous map `x` from the base cell of `i` to `X`, the equivariant map that sends
+`(n, a)` to `(a • x n, a • Y.map i n)`. -/
+def ofMap {i : Y.base.ι} (x : C(Y.base.cell i, X)) : Y.EquivariantCellMap X i where
+  map := ⟨fun p => ((AddCircle.toCircle p.2) • x p.1, (Y.circleCell i).totalMap p),
+    ((AddCircle.continuous_toCircle.comp continuous_snd).smul
+      (x.continuous.comp continuous_fst)).prodMk (Y.circleCell i).totalMap.continuous⟩
+  map_add p a b := by
+    refine Prod.ext ?_ ((Y.circleCell i).totalMap_add p a b)
+    simp only [ContinuousMap.coe_mk, Prod.smul_fst]
+    rw [AddCircle.toCircle_add, mul_comm, mul_smul]
+  snd_map _ := rfl
+
+/-- The equivariant map with first component `x` sends `(n, a)` to `(a • x n, a • Y.map i n)`. -/
+@[simp]
+theorem ofMap_map_apply {i : Y.base.ι} (x : C(Y.base.cell i, X)) (p : (Y.circleCell i).total) :
+    (ofMap x).map p = ((AddCircle.toCircle p.2) • x p.1, (Y.circleCell i).totalMap p) :=
+  (rfl)
+
+/-- The orbit map of the equivariant map with first component `x` sends `n` to the orbit of
+`(x n, Y.map i n)`. -/
+theorem orbitMap_ofMap_apply {i : Y.base.ι} (x : C(Y.base.cell i, X)) (n : Y.base.cell i) :
+    (ofMap x).orbitMap n = Quotient.mk _ (x n, Y.map i n) := by
+  rw [orbitMap_apply, ofMap_map_apply, CircleCell.totalMap_apply, AddCircle.toCircle_zero,
+    one_smul, one_smul]
+  rfl
+
 end EquivariantCellMap
 
 variable (Y X) in
