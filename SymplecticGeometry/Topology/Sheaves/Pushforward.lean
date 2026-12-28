@@ -28,8 +28,10 @@ identifications of pushforwards along equal maps, along the identity, and along 
   (`TopCat.Sheaf.pushforwardObjObjIso_hom_def`, `TopCat.Sheaf.pushforwardObjObjIso_inv_def`), its
   equation form (`TopCat.Sheaf.pushforward_obj_obj_obj`), which can serve as the proof of an
   `eqToHom` and so merges with other `eqToHom`s under `eqToHom_trans_assoc`, the
-  identification as that `eqToHom` (`TopCat.Sheaf.pushforwardObjObjIso_hom_eq_eqToHom`), and
-  its naturality in `U` (`TopCat.Sheaf.pushforwardObjObjIso_hom_naturality`) and in the sheaf
+  identification and its inverse as `eqToHom`s
+  (`TopCat.Sheaf.pushforwardObjObjIso_hom_eq_eqToHom`,
+  `TopCat.Sheaf.pushforwardObjObjIso_inv_eq_eqToHom`), and its naturality
+  in `U` (`TopCat.Sheaf.pushforwardObjObjIso_hom_naturality`) and in the sheaf
   (`TopCat.Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom`), with its form for a
   morphism of sheaves made by `ObjectProperty.homMk` from a morphism of presheaves into the
   presheaf pushforward (`TopCat.Sheaf.homMk_hom_app_comp_pushforwardObjObjIso_hom`), and for one
@@ -139,6 +141,12 @@ theorem pushforward_obj_obj_obj (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
 `eqToHom_trans`, without unfolding `TopCat.Sheaf.pushforward` to cancel identities. -/
 theorem pushforwardObjObjIso_hom_eq_eqToHom (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
     (pushforwardObjObjIso f F U).hom = eqToHom (pushforward_obj_obj_obj f F U) :=
+  (eqToHom_refl _ _).symm
+
+/-- The inverse of the identification `pushforwardObjObjIso` is the `eqToHom` of the reverse of
+its equation form `pushforward_obj_obj_obj`. -/
+theorem pushforwardObjObjIso_inv_eq_eqToHom (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
+    (pushforwardObjObjIso f F U).inv = eqToHom (pushforward_obj_obj_obj f F U).symm :=
   (eqToHom_refl _ _).symm
 
 /-- The `eqToHom` of `pushforward_obj_obj_obj` is an identity: followed by a morphism `g` out of
