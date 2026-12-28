@@ -25,11 +25,12 @@ shift, commutes with these maps. The index `i` stands for the circle cell
 circle bundle over the cell of `i` with the equivariant map `(n, u) ↦ u • Y.map i n`; its face at
 `s` is identified with the circle cell of the face index by the morphism of circle cells
 `SymplecticGeometry.CircleMFSet.faceHom`, `(n, u) ↦ (φ n, faceShift i s n + u)` on total cells.
-The principal bundle is stated in Tau Ceti's terms, as
-`SymplecticGeometry.principalBundle_milnorOrbitAtlas` states it, and makes the action free
-(`SymplecticGeometry.OrbitFiber.isCancelSMul`). By freeness the shifts are determined by the maps,
-vanish at the greatest stratum (`SymplecticGeometry.CircleMFSet.faceShift_top`), and add up along
-faces of faces (`SymplecticGeometry.CircleMFSet.faceShift_add_faceShift_of_eq`).
+The principal bundle is the condition `SymplecticGeometry.HasPrincipalOrbitBundle`, stated in Tau
+Ceti's terms as `SymplecticGeometry.principalBundle_milnorOrbitAtlas` is, and makes the action
+free (`SymplecticGeometry.HasPrincipalOrbitBundle.isCancelSMul`). By freeness the shifts are
+determined by the maps, vanish at the greatest stratum
+(`SymplecticGeometry.CircleMFSet.faceShift_top`), and add up along faces of faces
+(`SymplecticGeometry.CircleMFSet.faceShift_add_faceShift_of_eq`).
 
 A **morphism** of circle MF-sets is a continuous equivariant map of the spaces, a morphism of
 the MF-sets of bases, and at each index a piecewise-linear shift from the cell to the circle,
@@ -105,13 +106,13 @@ circle, such that `toCircle (faceShift i s x) • map (faceIdx i s) (faceIso i s
 index `i` stands for the circle cell `circleCell i` over the cell of `i`, with total cell
 `(base.cell i) × S¹` and equivariant map `(n, u) ↦ u • map i n`; its face at `s` is identified
 with the circle cell of the face index by `(n, u) ↦ (faceIso i s n, faceShift i s n + u)`
-(`CircleMFSet.faceHom`). The action on `space` is free (`OrbitFiber.isCancelSMul`), so the face
-shifts are determined by the maps (`CircleMFSet.faceShift_eq_of_smul_map`).
+(`CircleMFSet.faceHom`). The action on `space` is free (`HasPrincipalOrbitBundle.isCancelSMul`),
+so the face shifts are determined by the maps (`CircleMFSet.faceShift_eq_of_smul_map`).
 
-The principal bundle is stated in Tau Ceti's terms, as for
-`SymplecticGeometry.principalBundle_milnorOrbitAtlas`: an atlas of local trivializations of the
-orbit projection, for which the fibres `SymplecticGeometry.OrbitFiber`, with `Circle` acting on
-the right as it acts on the left, form a `TauCeti.PrincipalBundle`. -/
+The principal bundle is `HasPrincipalOrbitBundle Circle space`, stated in Tau Ceti's terms as
+for `SymplecticGeometry.principalBundle_milnorOrbitAtlas`: an atlas of local trivializations of
+the orbit projection, for which the fibres `SymplecticGeometry.OrbitFiber`, with `Circle` acting
+on the right as it acts on the left, form a `TauCeti.PrincipalBundle`. -/
 structure CircleMFSet where
   /-- The MF-set of bases. -/
   base : MFSet.{0}
@@ -121,9 +122,7 @@ structure CircleMFSet where
   [mulAction : MulAction Circle space]
   [continuousSMul : ContinuousSMul Circle space]
   /-- The orbit projection of `space` is a principal `Circle`-bundle. -/
-  exists_principalBundle : ∃ A : MapFiber.Atlas Circle (Quotient.mk (orbitRel Circle space)),
-    letI := A.fiberBundle
-    PrincipalBundle Circle (OrbitFiber Circle space)
+  exists_principalBundle : HasPrincipalOrbitBundle Circle space
   /-- The map from the cell of each index to `space`. -/
   map : (i : base.ι) → C(base.cell i, space)
   /-- The shift of the circle coordinate in the identification of each face. -/
@@ -142,9 +141,8 @@ attribute [instance] topologicalSpace mulAction continuousSMul
 variable (Y : CircleMFSet.{v})
 
 /-- The action of the circle on the space of a circle MF-set is free. -/
-instance : IsCancelSMul Circle Y.space := by
-  obtain ⟨A, hA⟩ := Y.exists_principalBundle
-  exact OrbitFiber.isCancelSMul A hA
+instance : IsCancelSMul Circle Y.space :=
+  Y.exists_principalBundle.isCancelSMul
 
 /-- The map of a circle MF-set on the cell of `j`, read through the cast along an equality of
 indices `j' = j`, is its map on the cell of `j'`. -/
@@ -711,7 +709,8 @@ face shifts `0`. -/
 example : CircleMFSet.{0} where
   base := MFSet.point
   space := MilnorTotalSpace Circle
-  exists_principalBundle := ⟨_, principalBundle_milnorOrbitAtlas id continuous_id fun _ _ => rfl⟩
+  exists_principalBundle :=
+    .intro _ (principalBundle_milnorOrbitAtlas id continuous_id fun _ _ => rfl)
   map _ := ContinuousMap.const _ default
   faceShift _ _ _ := 0
   isPLMap_faceShift _ _ := isPLMap_const _ _ 0
