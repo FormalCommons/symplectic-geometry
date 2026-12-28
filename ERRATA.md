@@ -4046,11 +4046,17 @@ Palais1960.
   $I$, the library's boundary map is $(-1)^{\dim E_I}$ times Pardon's, with
   his line $\mathfrak o_{\mathbb R}$ dropped; for $I=\varnothing$, as for a
   manifold with boundary, the two agree. The identification of the long
-  exact sequences in `NHFBJ@1` holds up to the sign, depending only on
-  $d$, $\dim E_B$ and the convention of the cone, that
-  `absoluteVirtualCohomologyIso_naturality_boundary` states.
+  exact sequences in `NHFBJ@1` holds up to a sign. On the degree-zero
+  cohomology of the partial complexes the design fixes it: with Tau
+  Ceti's cone and the Thom class of $E_B$ written first, the boundary map
+  of the virtual complexes is $(-1)^{\dim E_B}$ times
+  `virtualOrientationSheafBoundaryMap`, for every interval
+  (`absolutePartialVirtualComplexHomologyZeroIso_boundary`); the sign in
+  Čech cohomology is the one that
+  `absoluteVirtualCohomologyIso_naturality_boundary` derives from it.
 - **Compared with:** [Pardon2016], arXiv:1309.2370v6, the TeX source of the
-  e-print: Definition A.6.2, Remark 4.4.1, Lemma 4.3.2 and the sign
+  e-print: Definition A.6.2, Remark 4.4.1, Lemmas 4.3.1 and 4.3.2,
+  Proposition 4.4.2 and the sign
   convention of Appendix A.1; and the comment on #21026 for
   the sign of the unsigned chart maps.
 - **Issue:** #26865.

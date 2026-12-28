@@ -749,6 +749,8 @@ sign, and the maps glue.
   `absoluteVirtualCohomologyIso_naturality_boundary` (#17427), hold with
   `virtualOrientationSheafBoundaryMap` up to a sign that depends only on
   $d$, $\dim E_B$ and the conventions of the cone; each states that sign.
+  For the first it is $(-1)^{\dim E_B}$ (see
+  `absolutePartialVirtualComplexHomologyZeroIso_boundary`).
   It does not depend on the interval, since those isomorphisms commute with
   the weighted arrows (the local cross-product formula, with the factor
   $|\Gamma_{J\setminus J'}|^{-1}$, which stays as it is) and the glued map
@@ -816,27 +818,208 @@ maps of the virtual orientation sheaf on the charts*).
 
 ### `Topology/ImplicitAtlas/PartialComplex/Purity.lean`
 
-Step 2 of the plan's proof of `NHFBJ`, Pardon's Lemma 4.3.1. For a locally
-orientable `𝒜`, a finite subatlas `B` and $I\subset J\subset B$:
+Step 2 of the plan's proof of `NHFBJ`, Pardon's Lemma 4.3.1, with the
+boundary square that his proof of Proposition 4.4.2 checks on stalks
+through his Lemma 4.3.2. Throughout, `𝒜` is an atlas with
+boundary on a Hausdorff `X`, `k` a commutative ring, `B` a finite subatlas
+and $I\subseteq J\subseteq B$ (`hIJ : I ⊆ J`, `hJB : J ⊆ B`); $m_B=\dim
+E_B$; $Z_J$ = `𝒜.regZeroSet J`, the zero set of $s_J$ in $X_J^{\rm reg}$,
+a topological manifold of dimension `d` with boundary $Z_J\cap\partial
+X_J$ (the product charts of the atlas at `S = ∅`), on which $\Gamma_J$ acts
+with quotient map $\psi_J\colon Z_J\to V_J$ (`regZeroSetFootprint`). For
+$I\subseteq J$, $V_J\subseteq V_I$ (Tau Ceti's
+`footprint_inter_footprint_subset_footprint` at $\varnothing\subseteq
+I\subseteq J$, every footprint lying in $V_\varnothing$), so $V_I\cap
+V_J=V_J$. Write
+$\mathcal H^0(F)$ for the K-presheaf `F ⋙ homologyFunctor _ _ 0` and $j_J$
+for the open inclusion of `𝒜.footprint J`.
 
-- `isPure_partialVirtualComplex` and `isPure_absolutePartialVirtualComplex`:
-  the partial complexes are pure homotopy K-sheaves;
-- `partialVirtualComplexHomologyZeroIso` and
-  `absolutePartialVirtualComplexHomologyZeroIso`: their $H^0$ is
-  $j_!j^*\mathfrak o_{X\,\mathrm{rel}\,\partial}$ and $j_!j^*\mathfrak o_X$
-  for the inclusion $j$ of $V_I\cap V_J$;
-- `partialVirtualComplexHomologyZeroIso_arrow`: these isomorphisms carry
-  the weighted arrows of the interval diagram to the restrictions of
-  $j_!j^*$, which is where the weights $|\Gamma_{J\setminus J'}|^{-1}$ are
-  needed.
+**Route.** Pardon computes the cohomology of $R_{IJ}(K)$ for every compact
+`K` at once: Poincaré–Lefschetz duality on the manifold with corners
+$D_{(I,J,B)}$, then the Künneth formula to remove the factor
+$\mathbb R_{>0}^I$ with its line $\mathfrak o_{\mathbb R}^{\otimes I}$,
+then the quotient by $\Gamma_J$. The library takes a route with the same
+result that needs neither duality on a manifold with corners nor
+compactly supported Čech cohomology of $\mathbb R_{>0}^I$, and that brings
+in no sign depending on `I`:
 
-The proof uses *Homotopy K-sheaves*' duality
-(`AlgebraicTopology/Singular/LocalHomology/Duality.lean`) on the deformation
-space, which Tau Ceti's `exists_homeomorph_deformationSpace` shows is
-locally a $d+\dim E_B+|I|$-dimensional manifold with corners, hence
-topologically one with boundary (Tau Ceti's `DeformationSpace/Chart.lean` and
-`DeformationSpace/LocalHomology.lean`), and averaging over $\Gamma_B$ for
-the invariants (`supportPairInvariantChainsRetract`). About 700 lines.
+1. The face $t=0$ of $D_{(I,J,B)}$ is $D_{(\varnothing,J,B)}=E_B\times
+   Z_J$, and the interval arrow $R_{\varnothing J}\to R_{IJ}$ (weight
+   $|\Gamma_{J\setminus J}|^{-1}=1$) is induced by its inclusion. On a
+   neighbourhood of the support $Z_p$ of a point `p`, the scaling
+   $t\mapsto\lambda t$, $\lambda\in[0,1]$, of Tau Ceti's corner charts
+   deforms the pair $(D_{(I,J,B)},D_{(I,J,B)}\setminus Z_p)$ onto that face,
+   so the arrow is a quasi-isomorphism on stalks.
+2. On $E_B\times Z_J$, the cross product with the Thom class of $E_B$
+   computes the stalks: local homology of a manifold at the finitely many
+   points of $\psi_J^{-1}(p)$, concentrated in one degree. So $R_{\varnothing
+   J}$ is pure, hence every $R_{IJ}$ is, and Tau Ceti's
+   `TopCat.KPresheaf.quasiIso_app_of_isPure` makes the arrows of step 1
+   quasi-isomorphisms on every compact set.
+3. The $H^0$ isomorphism is built at $(\varnothing,J)$, from the local
+   homology K-sheaf of $Z_J$, and carried to $(I,J)$ by the arrow of step 1.
+   Compatibility with all arrows then reduces, by functoriality of the
+   interval diagram, to the arrows $(\varnothing,J)\to(\varnothing,J')$,
+   which is where the weight $|\Gamma_{J\setminus J'}|^{-1}$ is used.
+
+This is a different proof of the same statements, chosen because it is
+shorter in Lean; it gives up no step of Pardon's. Its local description
+of the partial complexes is at the face $(\varnothing,J)$, where Pardon's
+Lemma 4.3.2 gives one at the diagonal $(I,I)$ through $E_{B\setminus I}
+\times X_I^{\rm reg}$; both serve the same stalk computations.
+
+**Steps**, in the order to build them, each a file under
+`Topology/ImplicitAtlas/`:
+
+1. `DeformationSpace/Face.lean` (about 250 lines).
+   - `deformationSpaceEmptyHomeomorph 𝒜 hJB :
+     𝒜.deformationSpace ∅ hJB ≃ₜ ((α : B) → E α) × 𝒜.regZeroSet J`,
+     $(e,0,x)\mapsto(e,x)$, with `deformationSpaceEmptyHomeomorph_smul`
+     ($\Gamma_B$ acts by $\rho$ on $E_B$ and through $\Gamma_B\to\Gamma_J$ on
+     $Z_J$); it carries the support $Z_K$ to $\{0\}\times\psi_J^{-1}(K)$
+     (`deformationSpaceEmptyHomeomorph_image_deformationSupport`) and the
+     physical boundary (Tau Ceti's `deformationBoundary`) to
+     $E_B\times(Z_J\cap\partial X_J)$.
+   - `deformationSupport_singleton_eq_empty`: for $x\notin V_J$ the support
+     of $\{x\}$ is empty, so every partial complex vanishes at $\{x\}$
+     (Tau Ceti's `isZero_partialVirtualComplex_obj_of_coe_eq_empty` treats
+     $K=\varnothing$; this is the case of an empty support).
+2. `PartialComplex/Local.lean` (about 300 lines): the local description of
+   the partial complexes at a point.
+   - `isIso_localHomology_deformationFace`: for `p : X`, the map of pairs
+     induced by Tau Ceti's `deformationMap` for $\varnothing\subseteq
+     I\subseteq J=J$,
+     $(D_{(\varnothing,J,B)},D_{(\varnothing,J,B)}\setminus Z_p)\to
+     (D_{(I,J,B)},D_{(I,J,B)}\setminus Z_p)$, is an isomorphism on singular
+     homology with any coefficients, and so is the map of the pairs of
+     physical boundaries. Proof: $Z_p=\psi_J^{-1}(p)\times[0,\infty)^I$ is
+     closed; around each of the finitely many points of $\psi_J^{-1}(p)$,
+     the corner chart of `Core.exists_homeomorph_deformationSpace_of_openPartialHomeomorph`
+     at $S=\varnothing$ is defined by a condition on $x$ only, so it
+     contains the whole slice of $Z_p$ over that point; inside it, the open
+     set where $|t_\alpha e_\alpha|<\varepsilon$ is stable under
+     $t\mapsto\lambda t$, which fixes $Z_p$ and its complement, and retracts
+     the pair onto the face $t=0$. Excision (Tau Ceti's local homology
+     excision for a closed set and an open neighbourhood) and homotopy
+     invariance give the claim.
+   - `quasiIso_partialVirtualComplexArrow_app_singleton` and
+     `quasiIso_absolutePartialVirtualComplexArrow_app_singleton`: the arrows
+     $R_{\varnothing J}\to R_{IJ}$ and their absolute forms are
+     quasi-isomorphisms at every `{p}`, by the first point and the
+     invariant-chain retraction `supportPairInvariantChainsRetract` (the
+     orders of the groups are units in `k`, `hΓ`).
+3. `PartialComplex/Purity.lean` (about 250 lines).
+   - `exactAt_partialVirtualComplex_obj_singleton` and its absolute form,
+     at $(\varnothing,J)$: through step 1 the stalk is the invariant part of
+     the chains of $(E_B\times Z_J,E_B\times Z_J\setminus\{0\}\times
+     \psi_J^{-1}(p))$; the relative cross product with a generator of
+     $H_{m_B}(E_B,E_B\setminus0)$ (Tau Ceti's
+     `bijective_singularHomologyCrossRel_tmul_complSingleton`) reduces it to
+     local homology of $Z_J$ at finitely many points, which vanishes outside
+     degree `d` (Tau Ceti's local homology of manifolds and of the
+     half-space; at boundary points the relative complex has none, and the
+     cone with the boundary chains has it in degree `d` only). In cochain
+     degrees this is degree $0$. For the absolute form the cone with the
+     boundary chains is the chains of the pair $(Z_J,\partial Z_J\cup(Z_J
+     \setminus\psi_J^{-1}(p)))$, up to quasi-isomorphism, whose homology at
+     a boundary point is again in degree `d` only.
+   - `isPure_partialVirtualComplex 𝒜 k d hΓ hIJ hJB` and
+     `isPure_absolutePartialVirtualComplex`, for `[T2Space X]` and
+     `[LocallyCompactSpace X]`: Tau Ceti's
+     `isHomotopyKSheaf_partialVirtualComplex`,
+     `isHomotopyKSheaf_absolutePartialVirtualComplex`,
+     `locallyBoundedBelow_partialVirtualComplex` and
+     `locallyBoundedBelow_absolutePartialVirtualComplex`, and the stalk
+     condition: at $(\varnothing,J)$ by the first point, at $(I,J)$ by
+     `quasiIso_partialVirtualComplexArrow_app_singleton`. Local
+     orientability is not used for purity, only for the identification of
+     $H^0$ below.
+   - `quasiIso_partialVirtualComplexArrow_app`: the arrow
+     $R_{\varnothing J}\to R_{IJ}$ is a quasi-isomorphism on every compact
+     set, and the same for the absolute arrow (Tau Ceti's
+     `TopCat.KPresheaf.quasiIso_app_of_forall_quasiIso_app_singleton`).
+4. `PartialComplex/HomologyZero.lean` (about 450 lines; its issue may
+   split the boundary square off). For a locally orientable `𝒜` with
+   `hΓ`:
+   - `partialVirtualComplexHomologyZeroIso 𝒜 k hΓ h𝒜 hIJ hJB :
+     𝓗⁰(𝒜.partialVirtualComplex k d I hJB) ≅
+     ((𝒜.footprint J).extendByZero _ |>.obj
+       ((𝒜.footprint J).sheafRestrict.obj (virtualOrientationRelBoundary 𝒜 k))).val.toKPresheaf`
+     and `absolutePartialVirtualComplexHomologyZeroIso`, the same with
+     `absolutePartialVirtualComplex` and `virtualOrientationSheaf 𝒜 k`:
+     isomorphisms of K-presheaves on `X` from $\mathcal H^0$ to the
+     K-presheaf of germs of $j_!j^*\mathfrak o_{X\,\mathrm{rel}\,\partial}$
+     and of $j_!j^*\mathfrak o_X$, for $j=j_J$, the inclusion of
+     $V_I\cap V_J=V_J$. At $(\varnothing,J)$ it is the composite of: the
+     cross product with the Thom class of $E_B$, whose line
+     $\mathfrak o_{E_B}$ cancels the coefficients $\mathfrak o_{E_B}^\vee$,
+     written first; the identification of the $\Gamma_J$-invariant local
+     homology of $Z_J$ along $\psi_J^{-1}(K)$ with the sections over `K` of
+     the invariant pushforward to $V_J$ of $\mathfrak o_{Z_J\,\mathrm{rel}\,
+     \partial}$ (relative) or $\mathfrak o_{Z_J}$ (absolute), extended by
+     zero (Tau Ceti's `localHomologyKPresheaf` and
+     `toKPresheafPushforwardIso`); the slice isomorphism $\mathfrak
+     o_{X_J^{\rm reg}}|_{Z_J}\cong\mathfrak o_{E_J}\otimes\mathfrak
+     o_{Z_J}$, normal factor first (`IsNormalCoordinate.sliceOrientationSheafIso`),
+     with $\mathfrak o_{E_J}$ cancelled against $\mathfrak o_{E_J}^\vee$,
+     which gives `chartOrientationSheaf 𝒜 k J`; and
+     `virtualOrientationSheafChartIso` on $V_J$. Both sides are K-sheaves
+     (`IsPure.isKSheaf_homology_zero`) with zero stalks off $V_J$, so the map
+     is built on $V_J$ and extended through `extendByZeroAdjunction`, and it
+     is checked to be an isomorphism on stalks. At $(I,J)$ it is the inverse
+     of $\mathcal H^0$ of the arrow from $(\varnothing,J)$ followed by the
+     isomorphism there; `partialVirtualComplexHomologyZeroIso_empty` records
+     that this is the definition.
+   - `partialVirtualComplexHomologyZeroIso_arrow` and
+     `absolutePartialVirtualComplexHomologyZeroIso_arrow`: for
+     $I\subseteq I'\subseteq J'\subseteq J\subseteq B$, the isomorphisms
+     carry $\mathcal H^0$ of `partialVirtualComplexArrow` (resp.
+     `absolutePartialVirtualComplexArrow`) to the restriction
+     $j_!j^*\mathfrak o\to j'_!j'^*\mathfrak o$ along $V_J\subseteq V_{J'}$,
+     the counit of `extendByZeroAdjunction` for that inclusion, with no
+     sign. By functoriality (`partialVirtualComplexArrow_comp_partialVirtualComplexArrow`)
+     and the definition at $(I,J)$, it suffices to treat
+     $(\varnothing,J)\to(\varnothing,J')$: there the arrow is the
+     pushforward along $\psi_{J'J}\colon Z_J\cap U_{J'J}\to Z_{J'}$, a
+     quotient by $\Gamma_{J\setminus J'}$ onto an open set, which multiplies
+     the invariant classes by $|\Gamma_{J\setminus J'}|$, and the weight
+     $|\Gamma_{J\setminus J'}|^{-1}$ cancels it; the orientation lines are
+     compared by `chartOrientationSheafRestrictIso`. No sign depending on
+     `I` arises, since the directions of $t\in\mathbb R^I$ never enter the
+     isomorphisms.
+   - `absolutePartialVirtualComplexHomologyZeroIso_boundary`, the boundary
+     square (the square of sheaves in Pardon's proof of Proposition 4.4.2): let
+     $\pi_{IJ}$ be $\mathcal H^0$ of the projection of Tau Ceti's cone
+     `absolutePartialVirtualComplex` onto the shifted boundary chains,
+     followed by the inverse of `boundaryPartialVirtualComplexIso` on
+     $H^0$, a map to $\mathcal H^0$ of the partial complex of
+     `𝒜.boundaryAtlas` at $(I,J)$. Under the isomorphisms of `𝒜` and of
+     `𝒜.boundaryAtlas` (the latter pushed forward along $i\colon\partial
+     X\to X$),
+
+     $$\pi_{IJ}=(-1)^{m_B}\,j_!j^*(\texttt{virtualOrientationSheafBoundaryMap}).$$
+
+     The sign: in degree $0$ a cocycle $(a,b)$ of Tau Ceti's cone, with
+     differential $(a,b)\mapsto(-\partial a,i_*a+\partial b)$, has
+     $a=-\partial b$, so the projection is $-1$ times the connecting map of
+     the pair $(D,\partial_xD)$; `boundaryPartialVirtualComplexIso` has the
+     sign $(-1)^{q+1}=-1$ at $q=0$; so $\pi_{IJ}$ is the connecting map
+     itself. By the definition at $(I,J)$ and the compatibility of the cone
+     projection and of `boundaryPartialVirtualComplexIso` with the arrows
+     (`boundaryPartialVirtualComplexIso_hom_app_comp_boundaryPartialComplexArrow_app`),
+     it suffices to compute at $(\varnothing,J)$, on $E_B\times Z_J$ with
+     the Thom class written first: there the connecting map takes
+     $[E_B]\times u$ to $(-1)^{m_B}[E_B]\times\partial u$, and on $Z_J$,
+     through the slice isomorphism with the normal factor $E_J$ first, the
+     connecting map of $(Z_J,\partial Z_J)$ is $(-1)^{e_J}\delta_J=\delta'_J$
+     (the formula $\delta(a\times u)=(-1)^r\,a\times\delta u$ of *The
+     boundary map of the virtual orientation sheaf*), which glues to
+     `virtualOrientationSheafBoundaryMap`
+     (`virtualOrientationSheafBoundaryMap_π`). The sign depends on neither
+     `d`, `I` nor `J`.
+
+Milestone line: none; these are steps of `C5TRZ`, whose line is on the
+declarations of `VirtualCohomology.lean`.
 
 ### `Topology/ImplicitAtlas/VirtualCohomology.lean`
 
@@ -1178,8 +1361,10 @@ In an order in which they can be done, each with what it waits for:
    on. Waits for 2 and 3a.
 - **4. Singular and Čech cohomology.** `Cech/Singular/`. Waits for
    nothing.
-- **5. Purity of the partial complexes.** `PartialComplex/Purity.lean`. Waits
-   for 3 and for *Homotopy K-sheaves*' duality.
+- **5. Purity of the partial complexes.** The four steps of the section
+   `PartialComplex/Purity.lean`, in their order; its issue may give each
+   step an issue of its own. Steps 1 to 3 wait for nothing; step 4 waits
+   for step 3 and for issue 3.
 - **6. Calculation of virtual cohomology.** `VirtualCohomology.lean`. Waits for
    5 and for *Homotopy K-sheaves*' gluing.
 - **7. Enlargement maps.** `VirtualComplex/Chains.lean`, then

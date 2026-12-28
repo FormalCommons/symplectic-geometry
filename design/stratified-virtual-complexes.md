@@ -174,7 +174,7 @@ part adds these.
   at a point and the cycle built stratum by stratum, is a file of its own
   about manifolds, with no atlas. The quasi-isomorphism then reduces to it
   through the local description of the virtual complexes that *Virtual
-  fundamental class* proves for `VirtualCohomology.lean`, the input that
+  fundamental class* proves in `PartialComplex/Local.lean`, the input that
   Pardon's proof of Proposition 6.2.3 takes from §4.
 - **Products live with the virtual complexes.** The product of virtual
   complexes is about Tau Ceti's atlases, with no stratification, so it is in
@@ -354,9 +354,10 @@ virtual dimension `d`, a finite `B` and units `hΓ`:
   orientation sheaves of manifolds with boundary; from
   `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean`, the virtual orientation
   sheaf, with local orientability for atlases with boundary over `k`; from
-  `VirtualCohomology.lean`, the purity of the virtual complexes, the
-  isomorphism of their degree-zero cohomology with $\mathfrak o_X$ and their
-  local description at a point; `IndexedChains`, its virtual complexes and
+  `VirtualCohomology.lean`, the purity of the virtual complexes and the
+  isomorphism of their degree-zero cohomology with $\mathfrak o_X$; from
+  `PartialComplex/Local.lean`, the local description of the partial
+  complexes at a point; `IndexedChains`, its virtual complexes and
   `virtualComplexWithSingularIso` (`VirtualComplex/Chains.lean`), for
   `VirtualComplex/Prod.lean` and `VirtualComplex/ProdAssoc.lean`; and the
   enlargement maps `virtualComplexEnlargeAt` and `virtualComplexEnlarge`
