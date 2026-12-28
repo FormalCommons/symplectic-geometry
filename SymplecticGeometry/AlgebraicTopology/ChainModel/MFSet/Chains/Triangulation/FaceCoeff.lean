@@ -67,17 +67,19 @@ variable {Y S : MFSet.{u}} {τ : Y.Triangulation}
 namespace Triangulation.SimplexAssignment
 
 /-- **The face coefficients along an assignment of simplices.** Let `σ` be a simplex of the
-triangulation of `τ.cell i`, `v` a vertex of `σ`, and `ρ` the face of `σ` with the vertices of `σ`
-other than `v`, given by the stratum `t` of the face of the cylinder of `τ.cell i` at `σ × {1}`
-with `t.val = ρ × {1}`. The coefficient of the face of `S.cell (a.idx i σ)` at the image of `t`,
-read in `S.cell (a.idx i ρ)` along `a.faceIdx_idx`, sends the transport along `a.iso i σ` of the
-standard generator of the standard simplex on the vertices of `σ` to `(-1) ^ #{w ∈ σ | w < v}`
-times the transport along `a.iso i ρ` of the standard generator for `ρ`. -/
+triangulation of `τ.cell i`, `v` a vertex of the triangulation, and `ρ` the face of `σ` with the
+vertices of `σ` other than `v`, given by the stratum `t` of the face of the cylinder of `τ.cell i`
+at `σ × {1}` with `t.val = ρ × {1}`, whose image in `S.cell (a.idx i σ)` has codimension one (so
+`v` is a vertex of `σ`, since otherwise `ρ = σ`). The coefficient of the face of
+`S.cell (a.idx i σ)` at the image of `t`, read in `S.cell (a.idx i ρ)` along `a.faceIdx_idx`, sends
+the transport along `a.iso i σ` of the standard generator of the standard simplex on the vertices
+of `σ` to `(-1) ^ #{w ∈ σ | w < v}` times the transport along `a.iso i ρ` of the standard generator
+for `ρ`. -/
 theorem orientationEquiv_faceCoeff_stdSimplexOrientation (a : τ.SimplexAssignment S) (i : Y.ι)
     (σ : Face (τ.cell i).triangulation.K)
     (t : ((τ.cell i).cylinder.face (atOne σ : (τ.cell i).CylinderIdx)).Idx)
     {ρ : Face (τ.cell i).triangulation.K} (ht : t.val = atOne ρ) {v : (τ.cell i).triangulation.ι}
-    (hv : v ∈ σ.val) (hρ : ρ.val = σ.val.erase v)
+    (hρ : ρ.val = σ.val.erase v)
     (hs : (S.cell (a.idx i σ)).dim ⊤ =
       (S.cell (a.idx i σ)).dim ((cylinderFaceAtOneIso σ ≫ a.iso i σ).idxIso t) + 1) :
     PLCell.Iso.orientationEquiv (eqToHom (congrArg S.cell (a.faceIdx_idx i σ t ht)))
@@ -86,6 +88,15 @@ theorem orientationEquiv_faceCoeff_stdSimplexOrientation (a : τ.SimplexAssignme
           ((a.iso i σ).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤))) =
       (-1 : ℤ) ^ #{w ∈ σ.val | w < v} •
         (a.iso i ρ).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤) := by
+  -- If `v` were not a vertex of `σ`, then `ρ = σ` and `t` would be the greatest stratum, which is
+  -- not of codimension one.
+  have hv : v ∈ σ.val := by
+    by_contra hv
+    obtain rfl : ρ = σ := Subtype.ext (hρ.trans (erase_eq_of_notMem hv))
+    have htop : t = ⊤ :=
+      Subtype.ext (ht.trans (PLCell.coe_top_face (X := (τ.cell i).cylinder)).symm)
+    rw [htop, OrderIso.map_top] at hs
+    omega
   set V := (cylinderFaceAtOneIso σ).idxIso t
   have hvV : (⟨v, hv⟩ : σ.val) ∉ V.val := by
     rw [mem_coe_cylinderFaceAtOneIso_idxIso_apply_iff ht, hρ]
