@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.FilteredColimit
+public import TauCeti.CategoryTheory.Functor.OfSequence
 
 /-!
 # Filtered colimits of circle MF-sets over a fixed space
@@ -17,12 +18,21 @@ its terms to a space `E`, compatible with the maps of spaces of the diagram
 (`SymplecticGeometry.CircleMFSet.SpaceCocone F E`), the circle MF-set
 `SymplecticGeometry.CircleMFSet.filteredColimit F c hE` has space `E` and, as bases, the filtered
 colimit `SymplecticGeometry.MFSet.filteredColimit` of the bases of the diagram. Its map at a class
-of indices is the map of the chosen representative, followed by the map to `E`. The morphisms of
-the diagram at an index, and so the comparison isomorphisms of cells of the filtered colimit of
-the bases, carry shifts that make them morphisms of circle cells into `E`
-(`SymplecticGeometry.CircleMFSet.toColimitHom`); the face shift of a class is the face shift of
-its representative plus the shift of that morphism at the face index. Only the maps to `E` and the
-shifts are new here: the indices, cells and face identifications are those of
+of indices is the map of the chosen representative, followed by the map to `E`.
+
+The circle cell of an index of a term, composed with the map to `E`
+(`SymplecticGeometry.CircleCell.postcomp`), is a circle cell into `E`. A morphism `f : j ⟶ k` of
+the index category gives a morphism of these circle cells, with the shift of `F.map f`
+(`SymplecticGeometry.CircleMFSet.SpaceCocone.cellHom`, built from
+`SymplecticGeometry.CircleMFSet.Hom.cellHom` and `SymplecticGeometry.CircleCell.Hom.postcomp`).
+Along a cospan that identifies two indices, one of these followed by the inverse of the other
+(`SymplecticGeometry.CircleMFSet.SpaceCocone.cospanHom`) has as isomorphism of bases the
+comparison isomorphism `SymplecticGeometry.MFSet.cellComparison` of the cells, and so the
+comparison isomorphisms of cells of the filtered colimit of the bases are the isomorphisms of bases
+of morphisms of circle cells into `E` (`SymplecticGeometry.CircleMFSet.toColimitHom`). The face
+shift of a class is the face shift of its representative plus the shift of that morphism at the
+face index (`SymplecticGeometry.CircleMFSet.filteredColimit_faceShift`). Only the maps to `E` and
+the shifts are new here: the indices, cells and face identifications are those of
 `SymplecticGeometry.MFSet.filteredColimit`. That the orbit projection of `E` is a principal bundle
 is a hypothesis `hE`, in the form of the field `exists_principalBundle` of a circle MF-set.
 
@@ -41,18 +51,21 @@ For a sequence `f n : Y n ⟶ Y (n + 1)`, the diagram is `CategoryTheory.Functor
 morphisms from the terms, with `SymplecticGeometry.CircleMFSet.comp_ofSequenceι_succ`,
 `SymplecticGeometry.CircleMFSet.ofSequenceι_map_injective` and
 `SymplecticGeometry.CircleMFSet.exists_comp_ofSequenceι_eq`, the analogues of the statements of the
-same names for MF-sets. The proofs of `SymplecticGeometry.CircleMFSet.ofSequence_map_base_injective`
-and `SymplecticGeometry.CircleMFSet.SpaceCocone.ofSequence` follow that of
-`SymplecticGeometry.MFSet.ofSequence_map_injective`.
+same names for MF-sets. The proof of `SymplecticGeometry.CircleMFSet.SpaceCocone.ofSequence`
+follows that of `SymplecticGeometry.MFSet.ofSequence_map_injective`, with Tau Ceti's
+`CategoryTheory.Functor.ofSequence_map_homOfLE_le_succ` for the inductive step.
 
 Pardon builds saturated circle MF-sets as such colimits [Pardon2016, §8.7].
 
 ## Main definitions
 
-* `SymplecticGeometry.CircleMFSet.baseFunctor`: the functor that sends a circle MF-set to its
-  MF-set of bases.
 * `SymplecticGeometry.CircleMFSet.SpaceCocone`: compatible equivariant maps from the spaces of a
   diagram of circle MF-sets to a space.
+* `SymplecticGeometry.CircleMFSet.SpaceCocone.cellHom`,
+  `SymplecticGeometry.CircleMFSet.SpaceCocone.cospanHom`,
+  `SymplecticGeometry.CircleMFSet.SpaceCocone.cellComparisonHom`,
+  `SymplecticGeometry.CircleMFSet.toColimitHom`: the morphisms of circle cells into `E` whose
+  isomorphisms of bases are those of the diagram of bases and of its filtered colimit.
 * `SymplecticGeometry.CircleMFSet.filteredColimit`,
   `SymplecticGeometry.CircleMFSet.filteredColimitι`: the colimit over `E` of a filtered diagram,
   and the morphisms into it.
@@ -79,24 +92,6 @@ namespace CircleMFSet
 
 universe u v
 
-/-- The functor that sends a circle MF-set to its MF-set of bases, and a morphism to its morphism
-of bases. -/
-@[expose, implicit_reducible]
-def baseFunctor : CircleMFSet.{v} ⥤ MFSet.{0} where
-  obj Y := Y.base
-  map f := Hom.base f
-  map_id _ := rfl
-  map_comp _ _ := rfl
-
-@[simp]
-theorem baseFunctor_obj (Y : CircleMFSet.{v}) : baseFunctor.obj Y = Y.base :=
-  (rfl)
-
-@[simp]
-theorem baseFunctor_map {Y Y' : CircleMFSet.{v}} (f : Y ⟶ Y') :
-    baseFunctor.map f = Hom.base f :=
-  (rfl)
-
 variable {J : Type} [Category.{u} J] (F : J ⥤ CircleMFSet.{v})
   (E : Type v) [TopologicalSpace E] [MulAction Circle E]
 
@@ -116,52 +111,115 @@ variable {F E} (c : SpaceCocone F E)
 
 namespace SpaceCocone
 
-/-- The circle cell of an index `i` of the term `F.obj j` of a diagram, into the point `E` of a
-cocone of spaces: the cell of `i`, with the map of `F.obj j` at `i` followed by the map to
-`E`. -/
-@[expose, implicit_reducible]
-def circleCell (j : J) (i : (F.obj j).base.ι) : CircleCell E where
-  base := (F.obj j).base.cell i
-  map := (c.app j).comp ((F.obj j).map i)
+/-- The map to `E` from a term of the diagram is the map from a later term, after the map of
+spaces of the morphism of the diagram. -/
+theorem app_comp_spaceMap {j k : J} (f : j ⟶ k) :
+    (c.app k).comp (Hom.spaceMap (F.map f)) = c.app j :=
+  ContinuousMap.ext (c.app_spaceMap f)
+
+/-- Along a morphism `f : j ⟶ k` of the index category, the morphism of circle cells into `E`
+from the circle cell of `i` to that of its image under `F.map f`, both composed with the maps to
+`E`: the morphism of circle cells `Hom.cellHom (F.map f) i`, composed with `c.app k`. Its
+isomorphism of bases is that of `F.map f` at `i` (`SpaceCocone.cellHom_baseIso`) and its shift is
+that of `F.map f` at `i` (`SpaceCocone.cellHom_shift_apply`). -/
+def cellHom {j k : J} (f : j ⟶ k) (i : (F.obj j).base.ι) :
+    ((F.obj j).circleCell i).postcomp (c.app j) ⟶
+      ((F.obj k).circleCell ((Hom.base (F.map f)).map i)).postcomp (c.app k) :=
+  eqToHom (by rw [← c.app_comp_spaceMap f, CircleCell.postcomp_postcomp]) ≫
+    CircleCell.Hom.postcomp (Hom.cellHom (F.map f) i) (c.app_smul k)
 
 @[simp]
-theorem circleCell_base (j : J) (i : (F.obj j).base.ι) :
-    (c.circleCell j i).base = (F.obj j).base.cell i :=
-  (rfl)
+theorem cellHom_baseIso {j k : J} (f : j ⟶ k) (i : (F.obj j).base.ι) :
+    CircleCell.Hom.baseIso (c.cellHom f i) = (Hom.base (F.map f)).iso i := by
+  rw [cellHom, CircleCell.comp_baseIso, CircleCell.eqToHom_baseIso,
+    CircleCell.Hom.postcomp_baseIso, Hom.cellHom_baseIso]
+  -- The two circle cells have the same base by definition, which `rw` does not see through.
+  erw [eqToHom_refl, Category.id_comp]
 
 @[simp]
-theorem circleCell_map_apply (j : J) (i : (F.obj j).base.ι) (n : (F.obj j).base.cell i) :
-    (c.circleCell j i).map n = c.app j ((F.obj j).map i n) :=
-  (rfl)
+theorem cellHom_shift_apply {j k : J} (f : j ⟶ k) (i : (F.obj j).base.ι)
+    (n : (F.obj j).base.cell i) :
+    CircleCell.Hom.shift (c.cellHom f i) n = Hom.shift (F.map f) i n := by
+  rw [cellHom, CircleCell.comp_shift_apply, CircleCell.eqToHom_shift_apply, zero_add,
+    CircleCell.Hom.postcomp_shift, Hom.cellHom_shift, CircleCell.eqToHom_baseIso]
+  -- The two circle cells have the same base by definition, which `rw` does not see through.
+  erw [eqToHom_refl, CategoryTheory.id_apply]
 
-/-- Along a morphism `f : j ⟶ k` of the index category, the isomorphism of cells
-`SymplecticGeometry.MFSet.cellMap` of the diagram of bases is the isomorphism of bases of a
-morphism of circle cells into `E`: the shift is that of `F.map f`. -/
-theorem exists_baseIso_eq_cellMap {j k : J} (f : j ⟶ k) {i : (F.obj j).base.ι}
-    {i' : (F.obj k).base.ι} (h : ((F ⋙ baseFunctor).map f).map i = i') :
-    ∃ φ : c.circleCell j i ⟶ c.circleCell k i',
-      CircleCell.Hom.baseIso φ = MFSet.cellMap (F ⋙ baseFunctor) f h := by
-  subst h
-  refine ⟨⟨(Hom.base (F.map f)).iso i, Hom.shift (F.map f) i, Hom.isPLMap_shift (F.map f) i,
-    fun n => ?_⟩, by rw [MFSet.cellMap_rfl]; rfl⟩
-  rw [circleCell_map_apply, circleCell_map_apply, ← c.app_smul]
-  exact (congrArg (c.app k) (Hom.smul_map (F.map f) i n)).trans (c.app_spaceMap f _)
+/-- Along a cospan `f : j ⟶ k`, `g : j' ⟶ k` of the index category that sends indices `i` and
+`i'` to the same index, the morphism of circle cells into `E` from the circle cell of `i` to that
+of `i'`: `SpaceCocone.cellHom` along `f`, followed by the inverse of `SpaceCocone.cellHom` along
+`g`. -/
+def cospanHom {j j' k : J} (f : j ⟶ k) (g : j' ⟶ k) {i : (F.obj j).base.ι}
+    {i' : (F.obj j').base.ι}
+    (h : ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i') :
+    ((F.obj j).circleCell i).postcomp (c.app j) ⟶ ((F.obj j').circleCell i').postcomp (c.app j') :=
+  c.cellHom f i ≫ eqToHom (congrArg (fun x => ((F.obj k).circleCell x).postcomp (c.app k)) h) ≫
+    inv (c.cellHom g i')
+
+/-- The isomorphism of bases of `SpaceCocone.cospanHom` is the isomorphism of cells along `f`
+followed by the inverse of the one along `g`. -/
+theorem cospanHom_baseIso {j j' k : J} (f : j ⟶ k) (g : j' ⟶ k) {i : (F.obj j).base.ι}
+    {i' : (F.obj j').base.ι}
+    (h : ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i') :
+    CircleCell.Hom.baseIso (c.cospanHom f g h) =
+      MFSet.cellMap (F ⋙ baseFunctor) f rfl ≫ inv (MFSet.cellMap (F ⋙ baseFunctor) g h.symm) := by
+  rw [cospanHom, CircleCell.comp_baseIso, CircleCell.comp_baseIso, CircleCell.inv_baseIso,
+    cellHom_baseIso, cellHom_baseIso, CircleCell.eqToHom_baseIso, MFSet.cellMap_rfl,
+    MFSet.cellMap_def, IsIso.inv_comp, inv_eqToHom]
+  -- The morphisms of bases of `F ⋙ baseFunctor` are those of `F` (`baseFunctor_map`), and the two
+  -- `eqToHom` are between the same cells, both by definition.
+  rfl
+
+/-- The shift of `SpaceCocone.cospanHom` at a point is the shift of `F.map f` there, minus the
+shift of `F.map g` at its image. -/
+theorem cospanHom_shift_apply {j j' k : J} (f : j ⟶ k) (g : j' ⟶ k) {i : (F.obj j).base.ι}
+    {i' : (F.obj j').base.ι}
+    (h : ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i')
+    (n : (F.obj j).base.cell i) :
+    CircleCell.Hom.shift (c.cospanHom f g h) n = Hom.shift (F.map f) i n -
+      Hom.shift (F.map g) i' (CircleCell.Hom.baseIso (c.cospanHom f g h) n) := by
+  rw [cospanHom, CircleCell.comp_shift_apply, CircleCell.comp_shift_apply,
+    CircleCell.eqToHom_shift_apply, CircleCell.inv_shift_apply, cellHom_shift_apply,
+    cellHom_shift_apply, zero_add, sub_eq_add_neg, CircleCell.comp_baseIso,
+    CircleCell.comp_baseIso, CircleCell.inv_baseIso, CategoryTheory.comp_apply,
+    CategoryTheory.comp_apply]
+
+/-- The comparison morphism of circle cells into `E` of two indices of terms of the diagram with
+the same class: `SpaceCocone.cospanHom` along the cospan that
+`SymplecticGeometry.MFSet.cellComparison` chooses. In a filtered diagram, its isomorphism of bases
+is that comparison isomorphism of cells (`SpaceCocone.cellComparisonHom_baseIso`). -/
+def cellComparisonHom {j j' : J} {i : (F.obj j).base.ι} {i' : (F.obj j').base.ι}
+    (h : ∃ (k : J) (f : j ⟶ k) (g : j' ⟶ k),
+      ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i') :
+    ((F.obj j).circleCell i).postcomp (c.app j) ⟶ ((F.obj j').circleCell i').postcomp (c.app j') :=
+  c.cospanHom h.choose_spec.choose h.choose_spec.choose_spec.choose
+    h.choose_spec.choose_spec.choose_spec
+
+/-- The definition of `SpaceCocone.cellComparisonHom`. -/
+theorem cellComparisonHom_def {j j' : J} {i : (F.obj j).base.ι} {i' : (F.obj j').base.ι}
+    (h : ∃ (k : J) (f : j ⟶ k) (g : j' ⟶ k),
+      ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i') :
+    c.cellComparisonHom h = c.cospanHom h.choose_spec.choose h.choose_spec.choose_spec.choose
+      h.choose_spec.choose_spec.choose_spec :=
+  (rfl)
 
 variable [IsFiltered J]
 
-/-- The comparison isomorphism of cells `SymplecticGeometry.MFSet.cellComparison` of the diagram
-of bases is the isomorphism of bases of a morphism of circle cells into `E`. -/
-theorem exists_baseIso_eq_cellComparison {j j' : J} {i : (F.obj j).base.ι}
-    {i' : (F.obj j').base.ι} (h : ∃ (k : J) (f : j ⟶ k) (g : j' ⟶ k),
+/-- In a filtered diagram, the isomorphism of bases of `SpaceCocone.cospanHom` is the comparison
+isomorphism of cells `SymplecticGeometry.MFSet.cellComparison`. -/
+theorem cospanHom_baseIso_eq_cellComparison {j j' k : J} (f : j ⟶ k) (g : j' ⟶ k)
+    {i : (F.obj j).base.ι} {i' : (F.obj j').base.ι}
+    (h : ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i') :
+    CircleCell.Hom.baseIso (c.cospanHom f g h) =
+      MFSet.cellComparison (F ⋙ baseFunctor) ⟨k, f, g, h⟩ := by
+  rw [cospanHom_baseIso, MFSet.cellComparison_eq _ _ f g rfl h.symm]
+
+@[simp]
+theorem cellComparisonHom_baseIso {j j' : J} {i : (F.obj j).base.ι} {i' : (F.obj j').base.ι}
+    (h : ∃ (k : J) (f : j ⟶ k) (g : j' ⟶ k),
       ((F ⋙ baseFunctor).map f).map i = ((F ⋙ baseFunctor).map g).map i') :
-    ∃ φ : c.circleCell j i ⟶ c.circleCell j' i',
-      CircleCell.Hom.baseIso φ = MFSet.cellComparison (F ⋙ baseFunctor) h := by
-  obtain ⟨k, f, g, hfg⟩ := id h
-  obtain ⟨φ, hφ⟩ := c.exists_baseIso_eq_cellMap f (rfl : _ = ((F ⋙ baseFunctor).map f).map i)
-  obtain ⟨ψ, hψ⟩ := c.exists_baseIso_eq_cellMap g hfg.symm
-  exact ⟨φ ≫ inv ψ, by
-    rw [CircleCell.comp_baseIso, CircleCell.inv_baseIso, hφ, hψ,
-      MFSet.cellComparison_eq _ h f g rfl hfg.symm]⟩
+    CircleCell.Hom.baseIso (c.cellComparisonHom h) = MFSet.cellComparison (F ⋙ baseFunctor) h :=
+  c.cospanHom_baseIso_eq_cellComparison _ _ _
 
 end SpaceCocone
 
@@ -169,24 +227,33 @@ variable [IsFiltered J]
 
 /-- The morphism of circle cells into `E` from the circle cell of an index `i` of `F.obj j` to
 the circle cell of the chosen representative of its class `x` in the colimit of the indices of
-the bases. Its isomorphism of bases is `SymplecticGeometry.MFSet.toColimitCell`
-(`SymplecticGeometry.CircleMFSet.toColimitHom_baseIso`); it is a chosen morphism with this
-isomorphism of bases, which exists by `SpaceCocone.exists_baseIso_eq_cellComparison`. -/
+the bases: `SpaceCocone.cellComparisonHom` of `i` and the representative. Its isomorphism of
+bases is `SymplecticGeometry.MFSet.toColimitCell`
+(`SymplecticGeometry.CircleMFSet.toColimitHom_baseIso`). -/
 def toColimitHom {j : J} (i : (F.obj j).base.ι)
     {x : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ColimitType}
     (h : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ιColimitType j i = x) :
-    c.circleCell j i ⟶
-      c.circleCell (MFSet.colimitRep (F ⋙ baseFunctor) x).1
-        (MFSet.colimitRep (F ⋙ baseFunctor) x).2 :=
-  (c.exists_baseIso_eq_cellComparison ((Functor.ιColimitType_eq_iff_of_isFiltered _ _ _).1
-    (h.trans (MFSet.ιColimitType_colimitRep _ x).symm))).choose
+    ((F.obj j).circleCell i).postcomp (c.app j) ⟶
+      ((F.obj (MFSet.colimitRep (F ⋙ baseFunctor) x).1).circleCell
+        (MFSet.colimitRep (F ⋙ baseFunctor) x).2).postcomp
+        (c.app (MFSet.colimitRep (F ⋙ baseFunctor) x).1) :=
+  c.cellComparisonHom ((Functor.ιColimitType_eq_iff_of_isFiltered _ _ _).1
+    (h.trans (MFSet.ιColimitType_colimitRep _ x).symm))
+
+/-- The definition of `SymplecticGeometry.CircleMFSet.toColimitHom`. -/
+theorem toColimitHom_def {j : J} (i : (F.obj j).base.ι)
+    {x : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ColimitType}
+    (h : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ιColimitType j i = x) :
+    toColimitHom c i h = c.cellComparisonHom ((Functor.ιColimitType_eq_iff_of_isFiltered _ _ _).1
+      (h.trans (MFSet.ιColimitType_colimitRep _ x).symm)) :=
+  (rfl)
 
 @[simp]
 theorem toColimitHom_baseIso {j : J} (i : (F.obj j).base.ι)
     {x : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ColimitType}
     (h : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ιColimitType j i = x) :
     CircleCell.Hom.baseIso (toColimitHom c i h) = MFSet.toColimitCell (F ⋙ baseFunctor) i h := by
-  rw [toColimitHom, (c.exists_baseIso_eq_cellComparison _).choose_spec, MFSet.toColimitCell_def]
+  rw [toColimitHom_def, SpaceCocone.cellComparisonHom_baseIso, MFSet.toColimitCell_def]
 
 variable [ContinuousSMul Circle E]
   (hE : ∃ A : MapFiber.Atlas Circle (Quotient.mk (orbitRel Circle E)),
@@ -205,7 +272,7 @@ def filteredColimit : CircleMFSet.{v} where
   base := MFSet.filteredColimit (F ⋙ baseFunctor)
   space := E
   exists_principalBundle := hE
-  map x := (c.circleCell _ (MFSet.colimitRep (F ⋙ baseFunctor) x).2).map
+  map x := (c.app _).comp ((F.obj _).map (MFSet.colimitRep (F ⋙ baseFunctor) x).2)
   faceShift x s y := (F.obj _).faceShift (MFSet.colimitRep (F ⋙ baseFunctor) x).2 s y +
     CircleCell.Hom.shift (toColimitHom c _ rfl) ((F.obj _).base.faceIso _ s y)
   isPLMap_faceShift x s := isPLMap_addCircle_add.comp (((F.obj _).isPLMap_faceShift _ s).prodMk
@@ -214,7 +281,7 @@ def filteredColimit : CircleMFSet.{v} where
     rw [AddCircle.toCircle_add, mul_smul]
     have h := CircleCell.Hom.smul_map_baseIso (toColimitHom c _ rfl)
       ((F.obj _).base.faceIso (MFSet.colimitRep (F ⋙ baseFunctor) x).2 s y)
-    rw [toColimitHom_baseIso, SpaceCocone.circleCell_map_apply] at h
+    rw [toColimitHom_baseIso, CircleCell.postcomp_map_apply, circleCell_map] at h
     -- The face identification of the filtered colimit of the bases is that of the representative
     -- followed by `toColimitCell`, by `MFSet.filteredColimit_faceIso`.
     rw [MFSet.filteredColimit_faceIso, CategoryTheory.comp_apply]
@@ -222,9 +289,10 @@ def filteredColimit : CircleMFSet.{v} where
     -- the representative of `x`, which is the face index of `x` in the filtered colimit of the
     -- bases by definition (`MFSet.filteredColimit_faceIdx`).
     erw [h]
-    rw [SpaceCocone.circleCell_map_apply, ← c.app_smul, (F.obj _).smul_map_faceIso]
-    -- The map of `x` is that of `SpaceCocone.circleCell` at its representative, by definition.
+    rw [CircleCell.postcomp_map_apply, circleCell_map, ← c.app_smul, (F.obj _).smul_map_faceIso]
+    -- The map of `x` is that of its representative followed by `c.app`, by definition.
     rfl
+
 
 @[simp]
 theorem filteredColimit_base :
@@ -241,6 +309,19 @@ theorem filteredColimit_map_apply (x : (filteredColimit F c hE).base.ι)
     (n : (filteredColimit F c hE).base.cell x) :
     (filteredColimit F c hE).map x n =
       c.app _ ((F.obj _).map (MFSet.colimitRep (F ⋙ baseFunctor) x).2 n) :=
+  (rfl)
+
+/-- The face shift of the filtered colimit at a class of indices is the face shift of its chosen
+representative plus the shift of `SymplecticGeometry.CircleMFSet.toColimitHom` at the face index
+of the representative. -/
+theorem filteredColimit_faceShift (x : (filteredColimit F c hE).base.ι)
+    (s : ((F.obj (MFSet.colimitRep (F ⋙ baseFunctor) x).1).base.cell
+      (MFSet.colimitRep (F ⋙ baseFunctor) x).2).Idx)
+    (y : ((F.obj (MFSet.colimitRep (F ⋙ baseFunctor) x).1).base.cell
+      (MFSet.colimitRep (F ⋙ baseFunctor) x).2).face s) :
+    (filteredColimit F c hE).faceShift x s y =
+      (F.obj _).faceShift (MFSet.colimitRep (F ⋙ baseFunctor) x).2 s y +
+        CircleCell.Hom.shift (toColimitHom c _ rfl) ((F.obj _).base.faceIso _ s y) :=
   (rfl)
 
 /-- Collared bases pass to the filtered colimit over `E`. -/
@@ -273,6 +354,12 @@ theorem filteredColimitι_spaceMap (j : J) :
 @[simp]
 theorem filteredColimitι_base (j : J) :
     Hom.base (filteredColimitι F c hE j) = MFSet.filteredColimitι (F ⋙ baseFunctor) j :=
+  (rfl)
+
+/-- The shift of the morphism from `F.obj j` to the filtered colimit over `E` at an index is the
+shift of `SymplecticGeometry.CircleMFSet.toColimitHom`. -/
+theorem filteredColimitι_shift_apply (j : J) (i : (F.obj j).base.ι) (n : (F.obj j).base.cell i) :
+    Hom.shift (filteredColimitι F c hE j) i n = CircleCell.Hom.shift (toColimitHom c i rfl) n :=
   (rfl)
 
 /-- The morphisms to the filtered colimit over `E` commute with the morphisms of the diagram. -/
@@ -341,15 +428,8 @@ variable {Y : ℕ → CircleMFSet.{v}} (f : ∀ n, Y n ⟶ Y (n + 1))
 every morphism is injective on indices. -/
 theorem ofSequence_map_base_injective (hf : ∀ n, Function.Injective (Hom.base (f n)).map)
     ⦃m n : ℕ⦄ (g : m ⟶ n) : Function.Injective (Hom.base ((Functor.ofSequence f).map g)).map := by
-  rw [Subsingleton.elim g (homOfLE (leOfHom g))]
-  induction n, leOfHom g using Nat.le_induction with
-  | base =>
-    rw [Subsingleton.elim (homOfLE _) (𝟙 m), CategoryTheory.Functor.map_id, id_base]
-    exact fun a b h => h
-  | succ n hmn ih =>
-    rw [← homOfLE_comp hmn (Nat.le_add_right n 1), CategoryTheory.Functor.map_comp,
-      Functor.ofSequence_map_homOfLE_succ, comp_base]
-    exact (hf n).comp (ih (homOfLE hmn))
+  rw [← baseFunctor_map, Functor.map_ofSequence_map]
+  exact MFSet.ofSequence_map_injective _ hf g
 
 /-- The cocone of spaces under the diagram of a sequence of morphisms `f n : Y n ⟶ Y (n + 1)` of
 circle MF-sets given by continuous equivariant maps `p n` from the spaces of the terms to `E`
@@ -368,8 +448,8 @@ def SpaceCocone.ofSequence (p : ∀ n, C((Y n).space, E))
       rw [Subsingleton.elim (homOfLE _) (𝟙 m), CategoryTheory.Functor.map_id, id_spaceMap,
         ContinuousMap.id_apply]
     | succ n hmn ih =>
-      rw [← homOfLE_comp hmn (Nat.le_add_right n 1), CategoryTheory.Functor.map_comp,
-        Functor.ofSequence_map_homOfLE_succ, comp_spaceMap, ContinuousMap.comp_apply, hpf]
+      rw [Functor.ofSequence_map_homOfLE_le_succ f hmn, comp_spaceMap, ContinuousMap.comp_apply,
+        hpf]
       exact ih (homOfLE hmn)
 
 omit [ContinuousSMul Circle E] in
