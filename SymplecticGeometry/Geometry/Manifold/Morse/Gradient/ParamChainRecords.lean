@@ -616,7 +616,7 @@ theorem chainEnd_replaceEnds_mem_stableSet (hcrit : D.c (n + 1) ∈ criticalPoin
   rw [chainEnd_succ]
   cases be with
   | false => simpa using hye rfl
-  | true => simpa using Flow.self_mem_stableSet_iff.2 (negGradientFlow_eq_self g hf hcrit)
+  | true => simpa using self_mem_stableSet_negGradientFlow g hf hcrit
 
 /-- **The orbits of a chain with replaced ends are among those of the chain**, if `D.c 1` and
 `D.c (n + 1)` are critical points of `f`. -/
@@ -717,7 +717,7 @@ theorem fst_mem_stableSet_and_snd_mem_unstableSet_replaceEnds
   · rw [entrance_replaceEnds]
     split_ifs with h
     · obtain ⟨-, rfl⟩ := h
-      simpa using Flow.self_mem_stableSet_iff.2 (negGradientFlow_eq_self g hf hcrit₁)
+      simpa using self_mem_stableSet_negGradientFlow g hf hcrit₁
     · exact hs
   · rw [exit_replaceEnds]
     split_ifs with h
