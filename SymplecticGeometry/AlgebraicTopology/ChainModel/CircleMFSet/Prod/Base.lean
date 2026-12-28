@@ -652,10 +652,22 @@ theorem forgetProdIso_hom_map (p : Y.base.ι × Y'.base.ι) :
 
 /-- The isomorphism of cells at `p` of the comparison of the forgetful functor with the product of
 two circle MF-sets is `CircleCell.prodTotalIso`. -/
-@[simp]
 theorem forgetProdIso_hom_iso (p : Y.base.ι × Y'.base.ι) :
     (forgetProdIso Y Y').hom.iso p = (Y.circleCell p.1).prodTotalIso (Y'.circleCell p.2) :=
   (rfl)
+
+-- The sum is written as in `CircleCell.prodTotalIso_apply`.
+/-- The isomorphism of cells at `p` of the comparison of the forgetful functor with the product of
+two circle MF-sets maps `(n, n', u, w)` to `((n, u + w), (n', w))`. -/
+@[simp]
+theorem forgetProdIso_hom_iso_apply (p : Y.base.ι × Y'.base.ι)
+    (x : (forget.obj (Y.prod Y')).cell p) :
+    (forgetProdIso Y Y').hom.iso p x =
+      ((((x.1.1.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) x.1.2 x.2) :
+        (forget.obj Y).cell p.1), ((x.1.1.2, x.2) : (forget.obj Y').cell p.2)) :
+        (forget.obj Y ⊗ forget.obj Y').cell p) := by
+  rw [forgetProdIso_hom_iso]
+  exact CircleCell.prodTotalIso_apply (Y.circleCell p.1) (Y'.circleCell p.2) x
 
 /-- The inverse of the comparison of the forgetful functor with the product of two circle MF-sets
 is the identity on indices. -/
@@ -666,12 +678,25 @@ theorem forgetProdIso_inv_map (p : Y.base.ι × Y'.base.ι) :
 
 /-- The isomorphism of cells at `p` of the inverse of the comparison of the forgetful functor with
 the product of two circle MF-sets is the inverse of `CircleCell.prodTotalIso`. -/
-@[simp]
 theorem forgetProdIso_inv_iso (p : Y.base.ι × Y'.base.ι) :
     (forgetProdIso Y Y').inv.iso p =
       inv ((Y.circleCell p.1).prodTotalIso (Y'.circleCell p.2)) :=
   -- `MFSet.isoOfEquiv_inv_iso`, whose `eqToHom` is along an equality of cells of the same index.
   Category.id_comp _
+
+-- The difference is written as in `CircleCell.inv_prodTotalIso_apply`.
+/-- The isomorphism of cells at `p` of the inverse of the comparison of the forgetful functor with
+the product of two circle MF-sets maps `((n, v), (n', w))` to `(n, n', v - w, w)`. -/
+@[simp]
+theorem forgetProdIso_inv_iso_apply (p : Y.base.ι × Y'.base.ι)
+    (x : (forget.obj Y ⊗ forget.obj Y').cell p) :
+    (forgetProdIso Y Y').inv.iso p x =
+      ((((((x.1.1, x.2.1) : (Y.base.prod Y'.base).cell p),
+        HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) x.1.2 x.2.2) :
+          (Y.prodBase Y').cell p), x.2.2) :
+        (forget.obj (Y.prod Y')).cell p) := by
+  rw [forgetProdIso_inv_iso]
+  exact CircleCell.inv_prodTotalIso_apply (Y.circleCell p.1) (Y'.circleCell p.2) x
 
 variable {Y Y'}
 
