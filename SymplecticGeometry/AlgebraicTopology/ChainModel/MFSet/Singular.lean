@@ -37,6 +37,9 @@ maps makes `singular` a functor from topological spaces to MF-sets,
 
 ## Main results
 
+* `SymplecticGeometry.MFSet.singularFace_top`,
+  `SymplecticGeometry.MFSet.singularFace_singularFace`: the face at the greatest set of vertices
+  and the faces of faces of a singular simplex.
 * `SymplecticGeometry.MFSet.singular_ι`, `SymplecticGeometry.MFSet.singular_cell`,
   `SymplecticGeometry.MFSet.singular_faceIdx`, `SymplecticGeometry.MFSet.singular_faceIso`:
   its indices, cells, face indices and face identifications.
@@ -87,6 +90,28 @@ theorem singularFace_comp {n : ℕ} (g : C(B, B')) (f : C(PLCell.simplex.{u} n, 
     (V : (PLCell.simplex.{u} n).Idx) : singularFace (g.comp f) V = g.comp (singularFace f V) :=
   (rfl)
 
+/-- The face of a singular simplex `f` at the greatest set of vertices is `f`, read through the
+cast `eqToHom` of standard simplices along `SymplecticGeometry.MFSet.faceIdx_top`. -/
+theorem singularFace_top {n : ULift.{u} ℕ} (f : C(PLCell.simplex.{u} n.down, B))
+    (x : PLCell.simplex.{u} ((⊤ : (PLCell.simplex.{u} n.down).Idx).val.card - 1)) :
+    singularFace f ⊤ x = f (eqToHom (congrArg simplicial.cell (simplicial.faceIdx_top n)) x) := by
+  rw [singularFace_apply, ← simplicial_faceIso, simplicial.inv_faceIso_top_apply_coe]
+
+/-- The face of a face of a singular simplex `f`: the face of `singularFace f s` at the image of a
+set `t` of vertices of the face at `s` is the face of `f` at `t.val`, read through the cast
+`eqToHom` of standard simplices along `SymplecticGeometry.MFSet.faceIdx_faceIdx`. -/
+theorem singularFace_singularFace {n : ULift.{u} ℕ} (f : C(PLCell.simplex.{u} n.down, B))
+    (s : (PLCell.simplex.{u} n.down).Idx) (t : ((PLCell.simplex.{u} n.down).face s).Idx)
+    (x : PLCell.simplex.{u} (((PLCell.simplexFaceIso n.down s).idxIso t).val.card - 1)) :
+    singularFace (singularFace f s) ((PLCell.simplexFaceIso n.down s).idxIso t) x =
+      singularFace f t.val
+        (eqToHom (congrArg simplicial.cell (simplicial.faceIdx_faceIdx n s t)) x) := by
+  rw [singularFace_apply, singularFace_apply, singularFace_apply]
+  -- `simplicial_faceIso` cannot be rewritten here, since `x`'s type depends on the face
+  -- identification; the face identifications of `simplicial` are `PLCell.simplexFaceIso` by
+  -- definition, as `simplicial_faceIso` states.
+  exact congrArg f (simplicial.inv_faceIso_faceIso_apply_coe n s t x)
+
 /-- Two singular simplices `(m, f)` and `(n, g)` are equal when `m = n` and `f` agrees with `g`
 through the cast `eqToHom` of standard simplices along that equality. -/
 theorem singular_sigma_ext {m n : ULift.{u} ℕ} (h : m = n) {f : C(PLCell.simplex.{u} m.down, B)}
@@ -108,31 +133,10 @@ def singular : MFSet.{u} where
   cell i := simplicial.cell i.1
   faceIdx i V := ⟨simplicial.faceIdx i.1 V, singularFace i.2 V⟩
   faceIso i V := simplicial.faceIso i.1 V
-  faceIdx_top i := singular_sigma_ext (simplicial.faceIdx_top i.1) fun x => by
-    have h := simplicial.faceIso_top_apply i.1 (inv (simplicial.faceIso i.1 ⊤) x)
-    rw [IsIso.inv_hom_id_apply] at h
-    conv_rhs => rw [h, ← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl,
-      CategoryTheory.id_apply]
-    rw [singularFace_apply, simplicial_faceIso]
+  faceIdx_top i := singular_sigma_ext (simplicial.faceIdx_top i.1) (singularFace_top i.2)
   faceIso_top i := simplicial.faceIso_top i.1
-  faceIdx_faceIdx i s t := singular_sigma_ext (simplicial.faceIdx_faceIdx i.1 s t) fun x => by
-    obtain ⟨y, hy⟩ : ∃ y, inv (simplicial.faceIso (simplicial.faceIdx i.1 s)
-        ((simplicial.faceIso i.1 s).idxIso t)) x = y := ⟨_, rfl⟩
-    obtain ⟨w, hw⟩ : ∃ w, inv ((simplicial.faceIso i.1 s).face t) y = w := ⟨_, rfl⟩
-    have hwy : simplicial.faceIso i.1 s w.val = y.val := by
-      rw [← PLCell.Iso.face_apply_coe, ← hw, IsIso.inv_hom_id_apply]
-    have hz := simplicial.faceIso_faceIso_apply_of_eq w rfl rfl
-      (simplicial.faceIdx_faceIdx i.1 s t) y hwy.symm ((simplicial.cell i.1).faceFaceIso s t w)
-      ((simplicial.cell i.1).faceFaceIso_apply_coe s t w)
-    rw [← hy, IsIso.inv_hom_id_apply] at hz
-    have h1 : (inv (simplicial.faceIso i.1 s) y.val).val = w.val.val := by
-      rw [← hwy, IsIso.hom_inv_id_apply]
-    have h2 : (inv (simplicial.faceIso i.1 t.val) (eqToHom
-        (congrArg simplicial.cell (simplicial.faceIdx_faceIdx i.1 s t)) x)).val = w.val.val := by
-      rw [hz, IsIso.hom_inv_id_apply, PLCell.faceFaceIso_apply_coe]
-    rw [← hy] at h1
-    simp only [simplicial_faceIso] at h1 h2
-    rw [singularFace_apply, singularFace_apply, singularFace_apply, h1, h2]
+  faceIdx_faceIdx i s t :=
+    singular_sigma_ext (simplicial.faceIdx_faceIdx i.1 s t) (singularFace_singularFace i.2 s t)
   faceIso_faceIso i s t := simplicial.faceIso_faceIso i.1 s t
 
 /-- The indices of the MF-set of singular simplices of `B` are the singular simplices of `B`: the
