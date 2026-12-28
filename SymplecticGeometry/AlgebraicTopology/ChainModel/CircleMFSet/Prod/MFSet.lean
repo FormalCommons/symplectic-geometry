@@ -279,8 +279,8 @@ private theorem forgetProdMFSet_faceIso_comp_iso (p : Y.base.ι × M.ι)
   rw [dcongr_arg ((Y.toMFSet.prod M).faceIso p)
     (CircleCell.prodCellTotalIso_idxIso_apply_mk (Y.circleCell p.1) (M.cell p.2) s₁ s₂ ⊤)]
   simp only [Category.assoc, eqToHom_trans, toMFSet_faceIso,
-    MFSet.circleShearFaceIso_def, MFSet.prod_faceIso, eqToHom_refl, Category.id_comp,
-    Category.comp_id, PLCell.faceProdCircleIso_def]
+    MFSet.circleShearFaceIso_def, PLCell.circleShearProd_def, MFSet.prod_faceIso, eqToHom_refl,
+    Category.id_comp, Category.comp_id, PLCell.faceProdCircleIso_def]
   rw [← Category.id_comp (M.faceIso p.2 s₂), PLCell.Iso.prod_comp]
   -- `erw`: the cell `Y.toMFSet.cell p.1` is the total cell of `Y.circleCell p.1` by definition.
   erw [CircleCell.prodCellTotalIso_face_comp_faceProdIso_assoc]
@@ -369,7 +369,8 @@ private theorem prodMFSetMap_toMFSet_iso_comp_prodCellTotalIso (f : Y ⟶ Y') (g
   rw [← CircleCell.prod_prod_comp_prodCellTotalIso (X' := Y'.circleCell ((Hom.base f).map p.1)),
     ← PLCell.Iso.prod_comp, Category.id_comp] at h
   rw [Hom.toMFSet_iso]
-  simp only [CircleCell.Hom.totalIso_def, Hom.cellHom_baseIso, Hom.cellHom_shift]
+  simp only [CircleCell.Hom.totalIso_def, PLCell.circleShearProd_def, Hom.cellHom_baseIso,
+    Hom.cellHom_shift]
   -- `h` is the goal with the shift `(n, m) ↦ f.shift p.1 n` (`prodMFSetMap_shift_apply`) and the
   -- isomorphism of bases `MFSet.prodMap_iso` of `prodMFSetMap f g` unfolded; they sit in the
   -- types of the composites, where `rw` cannot reach them.

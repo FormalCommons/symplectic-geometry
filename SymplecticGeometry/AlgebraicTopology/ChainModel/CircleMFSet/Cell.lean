@@ -31,8 +31,10 @@ their morphisms form a groupoid, and taking total cells is a functor to the grou
 (`SymplecticGeometry.CircleCell.totalFunctor`). The isomorphism of total cells is the shear
 `(n, u) ↦ (n, h n + u)` (`SymplecticGeometry.PLCell.circleShear`), piecewise linear since
 addition on the circle is (`SymplecticGeometry.OrderedTriangulation.isPLMap_addCircle_add`),
-followed by the product of `φ` with the identity of the circle; its homeomorphism is Tau Ceti's
-shear `TauCeti.prodVAddHomeomorph`. The face of `N × S¹` at `(s, ⊤)` is the product of the face of
+followed by the product of `φ` with the identity of the circle
+(`SymplecticGeometry.PLCell.circleShearProd`, defined for any isomorphism of cells and any
+piecewise-linear map to the circle); the shear's homeomorphism is Tau Ceti's shear
+`TauCeti.prodVAddHomeomorph`. The face of `N × S¹` at `(s, ⊤)` is the product of the face of
 `N` at `s` with the circle (`SymplecticGeometry.PLCell.faceProdCircleIso`, by
 `SymplecticGeometry.PLCell.faceProdIso`).
 
@@ -59,6 +61,8 @@ products with it are defined.
 
 * `SymplecticGeometry.PLCell.circleShear`: the shear `(n, u) ↦ (n, h n + u)` of `N × S¹` by a
   piecewise-linear map `h : N → S¹`, as an isomorphism of cells.
+* `SymplecticGeometry.PLCell.circleShearProd`: the isomorphism `(n, u) ↦ (e n, h n + u)` from
+  `N × S¹` to `N' × S¹`, the shear followed by the product of `e : N ⟶ N'` with the circle.
 * `SymplecticGeometry.PLCell.faceProdCircleIso`: the face of `N × S¹` at `(s, ⊤)` is the product
   of the face of `N` at `s` with the circle.
 * `SymplecticGeometry.CircleCell`: circle cells into a space.
@@ -159,6 +163,43 @@ theorem circleShear_comp_prod (e : N' ⟶ N) :
     circleShear N' (hh.comp (Iso.isPLMap e)) ≫ Iso.prod e (𝟙 circle) =
       Iso.prod e (𝟙 circle) ≫ circleShear N hh :=
   ConcreteCategory.hom_ext _ _ fun p => by simp
+
+section CircleShearProd
+
+variable {N' : PLCell.{0}} (e : N ⟶ N')
+
+/-- The isomorphism `(n, u) ↦ (e n, h n + u)` from `N × S¹` to `N' × S¹`, for an isomorphism of
+cells `e : N ⟶ N'` and a piecewise-linear map `h : N → S¹`: the shear by `h` followed by the
+product of `e` with the identity of the circle. -/
+def circleShearProd : N.prod circle ⟶ N'.prod circle :=
+  circleShear N hh ≫ Iso.prod e (𝟙 circle)
+
+theorem circleShearProd_def : circleShearProd hh e = circleShear N hh ≫ Iso.prod e (𝟙 circle) :=
+  (rfl)
+
+-- The sum is written as in `PLCell.circleShear_apply`.
+/-- The isomorphism `PLCell.circleShearProd hh e` maps `(n, u)` to `(e n, h n + u)`. -/
+theorem circleShearProd_apply (p : N.prod circle) :
+    circleShearProd hh e p =
+      ((e p.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) (h p.1) p.2) :
+        N'.prod circle) := by
+  rw [circleShearProd_def, CategoryTheory.comp_apply, circleShear_apply, Iso.hom_prod_apply,
+    CategoryTheory.id_apply]
+
+/-- The isomorphism `PLCell.circleShearProd hh e` maps a stratum `(s, t)` to `(e s, t)`. -/
+theorem circleShearProd_idxIso :
+    (circleShearProd hh e).idxIso = e.idxIso.prodCongr (OrderIso.refl _) := by
+  rw [circleShearProd_def, comp_idxIso, circleShear_idxIso, Iso.prod_idxIso, id_idxIso]
+  exact OrderIso.refl_trans _
+
+/-- The first coordinate of the image of a stratum under `PLCell.circleShearProd hh e` is the
+image of its first coordinate under `e`. -/
+theorem circleShearProd_idxIso_apply_fst (s : (N.prod circle).Idx) :
+    ((circleShearProd hh e).idxIso s : N'.Idx × circle.Idx).1 =
+      e.idxIso (s : N.Idx × circle.Idx).1 := by
+  rw [circleShearProd_idxIso, OrderIso.prodCongr_apply, Prod.map_fst]
+
+end CircleShearProd
 
 /-! ### Faces of the product with the circle -/
 
@@ -382,13 +423,13 @@ variable [MulAction Circle Y] {X X' X'' : CircleCell Y}
 
 /-- The isomorphism of total cells induced by a morphism `(φ, h)` of circle cells,
 `(n, u) ↦ (φ n, h n + u)`: the shear by `h` followed by the product of `φ` with the identity of
-the circle. -/
+the circle (`PLCell.circleShearProd`). -/
+@[expose]
 def Hom.totalIso (f : X ⟶ X') : X.total ⟶ X'.total :=
-  PLCell.circleShear X.base (Hom.isPLMap_shift f) ≫ PLCell.Iso.prod (Hom.baseIso f) (𝟙 _)
+  PLCell.circleShearProd (Hom.isPLMap_shift f) (Hom.baseIso f)
 
 theorem Hom.totalIso_def (f : X ⟶ X') :
-    Hom.totalIso f =
-      PLCell.circleShear X.base (Hom.isPLMap_shift f) ≫ PLCell.Iso.prod (Hom.baseIso f) (𝟙 _) :=
+    Hom.totalIso f = PLCell.circleShearProd (Hom.isPLMap_shift f) (Hom.baseIso f) :=
   (rfl)
 
 -- The sum is written as in `PLCell.circleShear_apply`.
@@ -397,14 +438,11 @@ theorem Hom.totalIso_apply (f : X ⟶ X') (p : X.total) :
       ((Hom.baseIso f p.1, HAdd.hAdd (α := AddCircle (1 : ℝ))
         (β := AddCircle (1 : ℝ)) (Hom.shift f p.1) p.2) :
         X'.total) := by
-  rw [Hom.totalIso, CategoryTheory.comp_apply, PLCell.circleShear_apply,
-    PLCell.Iso.hom_prod_apply, CategoryTheory.id_apply]
+  rw [Hom.totalIso_def, PLCell.circleShearProd_apply]
 
 theorem Hom.totalIso_idxIso (f : X ⟶ X') :
     (Hom.totalIso f).idxIso = (Hom.baseIso f).idxIso.prodCongr (OrderIso.refl _) := by
-  rw [Hom.totalIso, PLCell.comp_idxIso, PLCell.circleShear_idxIso, PLCell.Iso.prod_idxIso,
-    PLCell.id_idxIso]
-  exact OrderIso.refl_trans _
+  rw [Hom.totalIso_def, PLCell.circleShearProd_idxIso]
 
 /-- The isomorphism of total cells induced by a morphism of circle cells commutes with their
 equivariant maps. -/
@@ -665,7 +703,7 @@ morphism `(φ, h)` of circle cells is the image of the first coordinate of `s` u
 theorem Hom.totalIso_idxIso_apply_fst (f : X ⟶ X') (s : X.total.Idx) :
     ((Hom.totalIso f).idxIso s : X'.base.Idx × PLCell.circle.Idx).1 =
       (Hom.baseIso f).idxIso (s : X.base.Idx × PLCell.circle.Idx).1 := by
-  rw [Hom.totalIso_idxIso, OrderIso.prodCongr_apply, Prod.map_fst]
+  rw [Hom.totalIso_def, PLCell.circleShearProd_idxIso_apply_fst]
 
 /-- The index of the face at `(s, ⊤)` under the isomorphism of total cells of a morphism of
 circle cells is `(φ s, ⊤)`. -/
