@@ -180,15 +180,17 @@ structure NeckDiscs (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
 
 /-- A vector whose coordinates `![a, b]` under a matrix `A` satisfy `‖a‖ < ρ * ‖b‖` is nonzero:
 a point of an open disc. -/
-theorem _root_.Matrix.ne_zero_of_norm_mulVec_lt {A : Matrix (Fin 2) (Fin 2) ℂ} {ρ : ℝ}
-    {v : Fin 2 → ℂ} (h : ‖(A *ᵥ v) 0‖ < ρ * ‖(A *ᵥ v) 1‖) : v ≠ 0 := by
+theorem _root_.Matrix.ne_zero_of_norm_mulVec_lt {K : Type*} [NormedRing K]
+    {A : Matrix (Fin 2) (Fin 2) K} {ρ : ℝ}
+    {v : Fin 2 → K} (h : ‖(A *ᵥ v) 0‖ < ρ * ‖(A *ᵥ v) 1‖) : v ≠ 0 := by
   rintro rfl
   simp at h
 
 /-- **A point outside a closed disc and a point inside the open disc are distinct.** For
 `ρ * ‖b‖ < ‖a‖` and `‖c‖ < ρ * ‖d‖`, the homogeneous vectors `![a, b]` and `![c, d]` are
 independent. -/
-theorem _root_.Complex.mul_sub_mul_ne_zero_of_lt_of_lt {ρ : ℝ} {a b c d : ℂ}
+theorem _root_.mul_sub_mul_ne_zero_of_norm_lt_of_norm_lt {K : Type*} [NormedField K] {ρ : ℝ}
+    {a b c d : K}
     (h₁ : ρ * ‖b‖ < ‖a‖) (h₂ : ‖c‖ < ρ * ‖d‖) : a * d - b * c ≠ 0 := by
   intro h
   have hn : ‖a‖ * ‖d‖ = ‖b‖ * ‖c‖ := by rw [← norm_mul, ← norm_mul, sub_eq_zero.1 h]
@@ -201,11 +203,12 @@ theorem _root_.Complex.mul_sub_mul_ne_zero_of_lt_of_lt {ρ : ℝ} {a b c d : ℂ
 
 /-- A vector whose coordinates under a matrix `A` lie outside a closed disc and one whose
 coordinates lie in the open disc of the same radius are independent. -/
-theorem _root_.Matrix.det_ne_zero_of_norm_mulVec_lt {A : Matrix (Fin 2) (Fin 2) ℂ} {ρ : ℝ}
-    {v w : Fin 2 → ℂ} (hv : ρ * ‖(A *ᵥ v) 1‖ < ‖(A *ᵥ v) 0‖)
+theorem _root_.Matrix.det_ne_zero_of_norm_mulVec_lt {K : Type*} [NormedField K]
+    {A : Matrix (Fin 2) (Fin 2) K} {ρ : ℝ}
+    {v w : Fin 2 → K} (hv : ρ * ‖(A *ᵥ v) 1‖ < ‖(A *ᵥ v) 0‖)
     (hw : ‖(A *ᵥ w) 0‖ < ρ * ‖(A *ᵥ w) 1‖) :
     (Matrix.of ![v, w]).det ≠ 0 ∧ (Matrix.of ![w, v]).det ≠ 0 := by
-  have h := Complex.mul_sub_mul_ne_zero_of_lt_of_lt hv hw
+  have h := mul_sub_mul_ne_zero_of_norm_lt_of_norm_lt hv hw
   have hvw : (Matrix.of ![A *ᵥ v, A *ᵥ w]).det ≠ 0 := by
     simpa [Matrix.det_fin_two] using h
   have hwv : (Matrix.of ![A *ᵥ w, A *ᵥ v]).det ≠ 0 := by
@@ -219,6 +222,12 @@ namespace NeckDiscs
 
 variable {C} {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ} {τ : C.Flag → ℂ} {r : C.Flag → ℝ}
+
+/-- The gluing parameter of a node divided by its radius, the radius of the core, is smaller
+than the radius. -/
+theorem norm_div_lt (h : C.NeckDiscs Z y τ r) (f : C.Flag) : ‖τ f‖ / r f < r f := by
+  rw [div_lt_iff₀ (h.pos f), ← sq]
+  exact h.norm_lt_sq f
 
 /-- A point outside the closed disc of radius `r f` lies outside the core of radius `‖τ f‖ / r f`:
 `r f * ‖b‖ < ‖a‖` gives `‖τ f‖ * ‖b‖ < r f * ‖a‖`. -/

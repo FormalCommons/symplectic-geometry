@@ -185,13 +185,6 @@ theorem lt_norm_sub_of_norm_sub_le
   simp only [Matrix.adjugate_affine_mulVec_vecCons_one] at this
   simpa using this
 
-/-- The gluing parameter of a node divided by its radius is smaller than the radius. -/
-theorem norm_div_lt
-    (h : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r) (f : C.Flag) :
-    ‖t f‖ / r f < r f := by
-  rw [div_lt_iff₀ (h.pos f), ← sq]
-  exact h.norm_lt_sq f
-
 /-- **A point seen from another component, in affine coordinates.** The case of affine
 coordinates `!![1, x (.inl e); 0, 1]` of
 `TreeCurve.NeckDiscs.eq_or_norm_lt_transitionMatrix_mulVec`, for the plumbing matrices: let `z`
