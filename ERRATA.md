@@ -4114,7 +4114,8 @@ Palais1960.
 
 - **Kind:** `error`.
 - **Where:** `C5TRZ` *Calculation of virtual cohomology*, statement
-  `NHFBJ@1`, a step of its proof; [Pardon2016], Lemma 4.3.2.
+  `NHFBJ@1`, where `ZXS7V` *Calculation of virtual cohomology — sources
+  and correspondence* cites the lemma; [Pardon2016], Lemma 4.3.2.
 - **Error:** the lemma compares the diagonal complex at $(I,I)$ with
   invariant chains of the product of $E_{A\setminus I}$ and $X_I^{\rm reg}$,
   placed in cochain degrees $d+\dim E_A-\bullet$, relative to the product
@@ -4124,7 +4125,8 @@ Palais1960.
   $X_I^{\rm reg}$, which is in degree $d+\dim E_I$, so it lies in cochain
   degree $\dim E_{A\setminus I}$. But by Lemma 4.3.1 the diagonal complex
   has its cohomology in degree $0$. So the two cannot be quasi-isomorphic
-  when $\dim E_{A\setminus I}>0$. The slice map
+  at a point $p\in V_I$ when $\dim E_{A\setminus I}>0$ and $k\ne0$. The
+  slice map
   $(e',x)\mapsto(e'+s_I(x),1_I,x)$ takes the support of $K$ back to
   $\{0\}\times\psi_{\varnothing I}^{-1}(K)$, not to its product with
   $E_{A\setminus I}$.

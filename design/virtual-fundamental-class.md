@@ -307,7 +307,9 @@ has the connecting maps (`cechCohomologyδ`), disjoint unions
 (`Cech/DisjointUnion.lean`) and closed embeddings
 (`cechCohomologyPushforwardIso`, `Cech/ClosedEmbedding.lean`) that `R7AS3`
 and `K62P0` use. Purity computes the cohomology of a virtual complex as
-compact-cover Čech cohomology (`IsPure.homologyIsoCompactCoverCechCohomology`),
+compact-cover Čech cohomology (the one-column case of the library's
+`homologyTotalComplexIsoCompactCoverCechHypercohomology'`, which is natural,
+unlike Tau Ceti's `IsPure.homologyIsoCompactCoverCechCohomology`),
 and Tau Ceti's `compactCoverCechCohomologyIso` carries that to the Čech
 cohomology of the sheaf. The comparison is Tau Ceti's, not *Homotopy
 K-sheaves*'.
@@ -914,9 +916,17 @@ them fails.
      $\Gamma_B$-invariant chains of $(E_{B\setminus I}\times Y_{IJ},
      E_{B\setminus I}\times Y_{IJ}\setminus\{0\}\times L_K)$, with Tau
      Ceti's coefficients $k\otimes\mathfrak o_{E_B}^\vee$ and in the degrees
-     of `partialVirtualComplex`. The absolute form is the mapping cone of
-     the chains of the boundary slice, in Tau Ceti's convention for
-     `absolutePartialVirtualComplex`.
+     of `partialVirtualComplex`. The absolute form is the mapping cone
+     (`NatTrans.mappingConeFunctor`, the convention of Tau Ceti's
+     `absolutePartialVirtualComplex`) of the invariant chains of the
+     boundary slice $N=E_{B\setminus I}\times\partial Y_{IJ}$ into those of
+     $M=E_{B\setminus I}\times Y_{IJ}$. Before invariants it is the
+     library's `relativeConeKPresheafOf` for `N`, `M`, the support map
+     $K\mapsto\{0\}\times L_K$ and the top degree, with coefficients
+     $k\otimes\mathfrak o_{E_B}^\vee$, and Tau Ceti's
+     `supportPairInvariantChainsRetract` (with `hΓ`) makes each value of
+     the invariant cone a retract of it. Steps 4 and 5 use the library's
+     results on that cone; no second theory of the cone is built.
    - `partialVirtualSliceComplexHom` and its absolute form: the maps to
      `partialVirtualComplex` and `absolutePartialVirtualComplex` induced by
      `deformationSlice`.
@@ -951,8 +961,9 @@ them fails.
      `quasiIso_partialVirtualSliceComplexHom_app`. At points off $W_{IJ}$
      the support is empty (Tau Ceti's `nonempty_deformationSupport_iff`).
      Local orientability is not used.
-5. `PartialComplex/HomologyZero.lean` (about 450 lines; its issue may
-   split the boundary square off). For a locally orientable `𝒜` with `hΓ`:
+5. `PartialComplex/HomologyZero.lean` (about 600 lines; its issue may
+   split the boundary forms of the cross product and the boundary square
+   off). For a locally orientable `𝒜` with `hΓ`:
    - `partialVirtualComplexHomologyZeroIso 𝒜 k hΓ h𝒜 hIJ hJB :
      𝓗⁰(𝒜.partialVirtualComplex k d I hJB) ≅
      ((W.extendByZero _).obj (W.sheafRestrict.obj
@@ -964,7 +975,33 @@ them fails.
      o_{X\,\mathrm{rel}\,\partial}$ and $j_!j^*\mathfrak o_X$, for $j$ the
      inclusion of $V_I\cap V_J$. They are built on the slice complexes, as
      the composite of:
-     - `orientationLineCrossKSheafIso` for $F=E_{B\setminus I}$;
+     - the cross product with the orientation line of $F=E_{B\setminus I}$,
+       written first, over the base $Y_{IJ}$, which has boundary. The
+       library's `orientationLineCrossKSheafIso` assumes a base without
+       boundary, so this file adds its boundary forms, with
+       `orientationLineCrossKPresheafHom` as the map in both. In the
+       relative case the source is `orientationRelBoundaryKSheaf` of
+       $Y_{IJ}$ and the target the pullback along the zero section of that
+       of $F\times Y_{IJ}$, charted on the half-space of $f\circ{\rm snd}$
+       for the functional `f` of the half-space of $Y_{IJ}$ (these product
+       charts are new, a few dozen lines). Both are K-sheaves by Tau Ceti's
+       `isKSheaf_localHomologyKPresheaf_halfSpace`, and the map is an
+       isomorphism at points (`isIso_orientationLineCrossKPresheafHom_app_singleton`),
+       so it is an isomorphism (`IsKSheaf.isIso_of_forall_isIso_app_singleton`).
+       In the absolute case both sides are $\mathcal H^0$ of
+       `relativeConeKPresheafOf`, K-sheaves by purity (step 4 and Tau
+       Ceti's `IsPure.isKSheaf_homology_zero`). The map is new: the
+       chain-level cross product of pairs (`shufflePair`, which underlies
+       `singularHomologyCrossRelPair`) with a cycle of $(F,F\setminus0)$
+       that represents the generator commutes with the inclusion of
+       $\partial Y_{IJ}$, so it induces a map of cones
+       (`CochainComplex.mappingCone.map`), and the map is its
+       $\mathcal H^0$. At a point it is an isomorphism by the five lemma on
+       the exact sequence of the cone, whose other terms are the relative
+       case and the cross product over $\partial Y_{IJ}$, which has no
+       boundary; the squares with the connecting maps commute by
+       `singularHomologyCrossRelPair_comp_singularHomologyδOfSubset`.
+       These boundary forms count for about 150 of the step's lines;
      - the splitting $k\otimes\mathfrak o(E_B)\cong(k\otimes\mathfrak
        o(E_{B\setminus I}))\otimes(k\otimes\mathfrak o(E_I))$ of
        `Representation.orientationSplittingKoszul`. It is the orientation
@@ -972,9 +1009,16 @@ them fails.
        exchanging the factors gives the Koszul sign
        (`baseChangeOrientationModuleCrossEquiv_symm_comm`), and it cancels
        $\mathfrak o_{E_{B\setminus I}}$ and leaves $\mathfrak o_{E_I}^\vee$;
-     - the local homology of $Y_{IJ}$ along $L_K$ in degree $d+e_I$, which
-       gives the sections of $\mathfrak o_{Y_{IJ}\,\mathrm{rel}\,\partial}$,
-       resp. $\mathfrak o_{Y_{IJ}}$ (Tau Ceti's `localChainKPresheafHomologyIso`);
+     - the local homology of $Y_{IJ}$ along $L_K$ in degree $d+e_I$. In
+       the relative case it is `orientationRelBoundaryKSheaf` of $Y_{IJ}$,
+       whose sheaf `orientationRelBoundarySheafIso` identifies with
+       $j_!j^*\mathfrak o_{Y_{IJ}}$ for the interior of $Y_{IJ}$; Tau
+       Ceti's `localChainKPresheafHomologyIso` gives only this relative
+       form. In the absolute case it is $\mathcal H^0$ of the cone
+       `relativeConeKPresheafOf` along $\partial Y_{IJ}$, whose sheaf
+       `orientationSheafRelativeConeIso` identifies with $\mathfrak
+       o_{Y_{IJ}}$ (`relativeConeHomologyZeroSheafIso` for its form as an
+       extension by zero);
      - $\mathfrak o_{Y_{IJ}}\cong\psi_{IJ}^*\mathfrak o_{X_I^{\rm reg}}$
        (`orientationSheafPullbackIsoOfIsLocalHomeomorph`), and pullback of
        sections along the quotient $\psi_{IJ}\colon L_K\to Z_I$ by
@@ -1058,9 +1102,9 @@ For compact Hausdorff `X`, a locally orientable `𝒜` and a finite subatlas
   and of $\mathfrak o_X$;
 - `virtualCohomologyIso 𝒜 k B n`, `absoluteVirtualCohomologyIso 𝒜 k B n`:
   $H^n$ of the complex at `⊤` is $\check H^n(X;\mathfrak o_{X\,\mathrm{rel}
-  \,\partial})$, resp. $\check H^n(X;\mathfrak o_X)$, as Tau Ceti's
-  `IsPure.homologyIsoCompactCoverCechCohomology ≪≫
-  compactCoverCechCohomologyIso`, after the $H^0$ isomorphisms above;
+  \,\partial})$, resp. $\check H^n(X;\mathfrak o_X)$, as the one-column case of
+  `homologyTotalComplexIsoCompactCoverCechHypercohomology'` (below) followed by
+  `compactCoverCechCohomologyIso`, after the $H^0$ isomorphisms above;
 - `virtualCohomologyIso_naturality_toAbsolute`: the isomorphisms carry the
   map of Tau Ceti's `virtualComplexToAbsolute` to the map induced by
   $\mathfrak o_{X\,\mathrm{rel}\,\partial}\to\mathfrak o_X$;
@@ -1071,10 +1115,39 @@ For compact Hausdorff `X`, a locally orientable `𝒜` and a finite subatlas
   X;\mathfrak o_{\partial X})$ induced by
   `virtualOrientationSheafBoundaryMap`, in every degree `n`. The sign is
   that of `absolutePartialVirtualComplexHomologyZeroIso_boundary`, carried
-  through `hocolimHomologyZeroIso` and Tau Ceti's
-  `IsPure.homologyIsoCompactCoverCechCohomology`, which is natural in maps
-  of complexes. No sign depending on `n` arises: the sign $(-1)^{q+1}$ of
-  `boundaryPartialVirtualComplexIso` is part of that map of complexes, and
+  through `hocolimHomologyZeroIso`. Tau Ceti's
+  `IsPure.homologyIsoCompactCoverCechCohomology` has no naturality lemma,
+  and its body is not exposed, so none can be proved for it. The square is
+  taken in two steps.
+  - *Over `X`.* The boundary term is Tau Ceti's
+    `boundaryPartialVirtualComplex`, the pushforward
+    (`TopCat.KPresheaf.pushforward`) along the closed inclusion
+    $i\colon\partial X\to X$ of the boundary atlas's complex, so the
+    projection is a map of pure K-presheaves of complexes on `X`. The
+    isomorphisms with compact-cover Čech cohomology are the library's
+    `homologyTotalComplexIsoCompactCoverCechHypercohomology'` for a double
+    complex with one column, whose total complex is the complex itself
+    (`shiftFlipXIsoTotalOfIsZero`) and whose hypercohomology is the Čech
+    cohomology of $\mathcal H^0$ (Tau Ceti's
+    `cechHypercohomologyIsoOfIsZero`). Its `_naturality`, for maps over
+    one space, gives the square on `X`. This issue states that special
+    case, with its naturality, next to it in
+    `Topology/Sheaves/KSheaf/Pure/Complex.lean`, and builds
+    `virtualCohomologyIso` and `absoluteVirtualCohomologyIso` from it in
+    place of Tau Ceti's isomorphism.
+  - *From `X` to $\partial X$.* $\mathcal H^0$ commutes with
+    `TopCat.KPresheaf.pushforward`, which only changes the compact set,
+    and the K-presheaf of germs of $i_*\mathfrak o_{\partial X}$ is the
+    pushforward of that of $\mathfrak o_{\partial X}$ (Tau Ceti's
+    `TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso`). Then
+    `compactCoverCechCohomologyIso` on `X` and Tau Ceti's
+    `cechCohomologyPushforwardIsoOfSheaf` for $i$, with its
+    `_naturality`, carry the Čech cohomology of $i_*\mathfrak o_{\partial
+    X}$ on `X` to that of $\mathfrak o_{\partial X}$ on $\partial X$,
+    naturally in the sheaf (`compactCoverCechCohomologyNatIso`).
+
+  No sign depending on `n` arises: the sign $(-1)^{q+1}$ of
+  `boundaryPartialVirtualComplexIso` is part of the map of complexes, and
   the projection onto the shifted boundary term is one too;
   `virtualCohomologyIso_comp_δ`: the connecting maps of the two long
   exact sequences correspond (Pardon, Proposition 4.4.2).
