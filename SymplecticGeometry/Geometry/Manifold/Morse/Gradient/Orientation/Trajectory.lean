@@ -38,10 +38,43 @@ induces (`SymplecticGeometry.stableCoorientation`) then orient `T_z(W^u(p) ∩ W
 first (`Orientation.shortExactLeft`). In dimensions, `ind p = k + ind q` with `k` the dimension
 of the intersection.
 
+## Level slices
+
+Now let `p ≠ q`, with `ind p = k + 1 + ind q`, and let `z` lie on the level slice
+`Σ = W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, the space of unparametrized trajectories from `p` to `q`. Its
+tangent space at `z` is that of `W^u(p) ∩ W^s(q)` cut by `ker df_z`
+(`SymplecticGeometry.IsMorseSmaleGradient.span_mtangentConeAt_unstableSet_inter_stableSet_level`).
+The comparison map `C : T_z W^u(p) → ℝ × T_z M ⧸ T_z W^s(q)`, `v ↦ (-df_z v, [v])`
+(`SymplecticGeometry.trajectoryComparison`), is onto: its second component is onto by
+transversality, and the velocity `-∇f z`, tangent to `W^u(p) ∩ W^s(q)`, is sent to
+`(‖∇f z‖², 0)`. Its kernel is `T_z Σ`, so the sequence
+
+`0 → T_z Σ → T_z W^u(p) → ℝ × T_z M ⧸ T_z W^s(q) → 0`
+
+is short exact, and the orientation of `T_z W^u(p)`, with the standard orientation of `ℝ`
+followed by the coorientation of `W^s(q)`, orients `T_z Σ`, subspace first. This is the convention
+`T W^u(p) = T Σ ⊕ ℝ (-∇f) ⊕ ν W^s(q)`: a basis of `T_z Σ` is positive when it is followed to a
+positive basis of `T_z W^u(p)` by a positive multiple of `-∇f z` and lifts of a positive basis of
+the normal space. Splitting off the flow direction in the same order recovers the orientation of
+`W^u(p) ∩ W^s(q)`: a positive basis of `T_z Σ` followed by `-∇f z` is a positive basis of
+`T_z(W^u(p) ∩ W^s(q))` (Tau Ceti's `Orientation.shortExact_shortExact`, for the tower
+`T_z Σ ⊆ T_z(W^u(p) ∩ W^s(q)) ⊆ T_z W^u(p)`), with no sign.
+
+The line `ℝ` is read through `-df_z`, that is, along the flow, as `weberSign` of
+`design/morse-cochains.md` reads it. Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.trajectorySpaceOrientation` reads it through `df`. The two
+comparison maps differ by the reflection `(t, w) ↦ (-t, w)` of the target, which reverses its
+product orientation; so, for the same orientations of the unstable tangent space and of the
+normal space, the two readings give opposite orientations of `T_z Σ`, in every dimension `k`: they
+differ by the sign `-1`.
+
 ## Main definitions
 
 * `SymplecticGeometry.IsMorseSmaleGradient.unstableSetInterStableSetOrientation`: the orientation
   of the tangent space of `W^u(p) ∩ W^s(q)` at `z`.
+* `SymplecticGeometry.trajectoryComparison`: the comparison map `v ↦ (-df_z v, [v])`.
+* `SymplecticGeometry.IsMorseSmaleGradient.unstableSetInterStableSetLevelOrientation`: the
+  orientation of the tangent space of the level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}` at `z`.
 
 ## Main results
 
@@ -56,20 +89,31 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 * `unstableSetInterStableSetOrientation_neg_left`,
   `unstableSetInterStableSetOrientation_neg_right`: it reverses with `op` and with `oq`;
 * `orientationMap_unstableSetInterStableSetOrientation`: the derivative of the negative gradient
-  flow at time `t` carries the orientation at `z` to the orientation at the image of `z`.
+  flow at time `t` carries the orientation at `z` to the orientation at the image of `z`;
+* `exact_inclusion_trajectoryComparison`, `surjective_trajectoryComparison`: the sequence of a
+  level slice is short exact;
+* `shortExact_unstableSetInterStableSetLevelOrientation`,
+  `unstableSetInterStableSetLevelOrientation_eq_iff`,
+  `unstableSetInterStableSetLevelOrientation_eq_orientation_iff`: the orientation of a level slice,
+  and its positive bases;
+* `shortExact_unstableSetInterStableSetLevelOrientation_eq`,
+  `unstableSetInterStableSetOrientation_eq_orientation_iff_level`: the orientation of
+  `W^u(p) ∩ W^s(q)` is that of the level slice followed by the flow direction;
+* `unstableSetInterStableSetLevelOrientation_neg_left`,
+  `unstableSetInterStableSetLevelOrientation_neg_right`: it reverses with `op` and with `oq`.
 
 ## Implementation notes
 
 The construction, and the order of the factors, follow Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.trajectorySpaceOrientation`
 (`TauCeti.Geometry.Manifold.Morse.Boundary.TrajectoryOrientation`), which orients the kernel of a
-comparison map read in Morse charts, for an adapted pseudo-gradient. The characterization by
-positive bases adapts the proof of
+comparison map read in Morse charts, for an adapted pseudo-gradient. The characterizations by
+positive bases adapt the proof of
 `TauCeti.IsAdaptedPseudoGradient.trajectorySpaceOrientation_eq_orientation_iff`, and the
 reversal lemmas those of `TauCeti.IsAdaptedPseudoGradient.trajectorySpaceOrientation_neg_left`
-and `TauCeti.IsAdaptedPseudoGradient.trajectorySpaceOrientation_neg_right`. Here the sequence is
-that of the tangent spaces themselves, and the flow direction is not split off: the intersection
-`W^u(p) ∩ W^s(q)` is oriented, not its level slices.
+and `TauCeti.IsAdaptedPseudoGradient.trajectorySpaceOrientation_neg_right`. Here the sequences
+are those of the tangent spaces themselves, and the line of the flow is read through `-df_z`, as
+said above.
 
 ## References
 
