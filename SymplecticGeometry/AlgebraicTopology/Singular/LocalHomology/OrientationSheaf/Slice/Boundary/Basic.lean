@@ -43,7 +43,7 @@ The restriction of `ν` to `∂T` is a normal coordinate of the slice `S = {x : 
   where `g : S → ∂T` is the inclusion and `i' : S → C` is the homeomorphism
   `φ = SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph : S ≃ₜ ∂C` followed by `j_C`,
   then the identification of `Hom(Λ, i'_* -)` with `i'_* Hom(Λ, -)`
-  (`CategoryTheory.Functor.sheafPushforwardContinuousCompSheafComposeIso`);
+  (`TopCat.Sheaf.pushforwardSheafComposeIso`);
 * `i'_*` applied to the slice isomorphism
   `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` of `S ⊆ ∂T`, with values in
   `i'_* (orientationSheaf k S 𝓘(ℝ, ker f'))`;
@@ -143,14 +143,14 @@ def boundarySliceOrientationSheafMap (hn : Module.finrank ℝ E = n + 1)
         h.subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp).app
           (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
             𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))) ≫
-    (Functor.sheafPushforwardContinuousCompSheafComposeIso
-        (Opens.map (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
-          TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C))))
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) _ _).hom.app
-      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
-          {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}))).obj
-        (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
-          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))) ≫
+    (TopCat.Sheaf.pushforwardSheafComposeIso
+        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
+          TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
+            {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}))).obj
+          (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
+            𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))))).hom ≫
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
         (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
           TopCat.ofHom (ContinuousMap.subtypeVal
@@ -186,15 +186,15 @@ theorem boundarySliceOrientationSheafMap_def (hn : Module.finrank ℝ E = n + 1)
             h.subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp).app
               (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
                 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))) ≫
-        (Functor.sheafPushforwardContinuousCompSheafComposeIso
-            (Opens.map (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
+        (TopCat.Sheaf.pushforwardSheafComposeIso
+            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+            (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
               TopCat.ofHom (ContinuousMap.subtypeVal
-                ((f'.halfSpaceModelWithCorners hf').boundary C))))
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) _ _).hom.app
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
-              {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}))).obj
-            (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
-              𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))) ≫
+                ((f'.halfSpaceModelWithCorners hf').boundary C)))
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
+                {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}))).obj
+              (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
+                𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))))).hom ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
             (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
               TopCat.ofHom (ContinuousMap.subtypeVal
