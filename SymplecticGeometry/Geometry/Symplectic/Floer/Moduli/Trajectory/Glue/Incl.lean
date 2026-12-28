@@ -312,13 +312,7 @@ theorem glueIncl_attachmentPoint {v : D.V} (hv : v ∉ range D.cylinders)
       ((D.glue a t h ha).attachedCylinder
         (glueComponentEquiv h ha (D.data.contractClass _ v)))
       (glueComponentEquiv h ha (D.data.contractClass _ v)) (g, e.2) := by
-    rw [attachedCylinder_glue]
-    simp only [glueComponentEquiv_def]
-    -- The dual tree of the glued domain is that of the smoothed tree, which `refine` sees
-    -- through the exposed body of `TrajectoryDomain.glue`.
-    refine (TreeCurve.crosses_serreGraph_moveSpecialPoints_iff (eq_of_gluePoint_eq h)).2 ?_
-    refine TreeCurve.crosses_serreGraph_smoothing_iff.2 ?_
-    rw [← glueNodeEquiv_def h ha, hg]
+    rw [attachedCylinder_glue, crosses_serreGraph_glue_iff, hg]
     exact TreeCurve.crosses_dartToward hne
   rw [(D.glue a t h ha).attachmentPoint_eq_flagPoint hs hc,
     ← flagPoint_eq_mk_of_serreGraph_src_eq (d := (D.glue a t h ha).data) (p := (g, e.2)) hs,

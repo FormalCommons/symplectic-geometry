@@ -384,6 +384,12 @@ theorem Hom.ofBaseIso_shift_apply {X X' : CircleCell Y} (φ : X.base ⟶ X'.base
     (h : ∀ n, X'.map (φ n) = X.map n) (n : X.base) : (Hom.ofBaseIso φ h).shift n = 0 :=
   (rfl)
 
+/-- A morphism of circle cells whose shift vanishes at `n` commutes with the maps to `Y` at `n`:
+`X'.map (baseIso n) = X.map n`. -/
+theorem Hom.map_baseIso_of_shift_eq_zero {X X' : CircleCell Y} (f : Hom X X') {n : X.base}
+    (h : f.shift n = 0) : X'.map (f.baseIso n) = X.map n := by
+  rw [← f.smul_map_baseIso, h, AddCircle.toCircle_zero, one_smul]
+
 /-- Circle cells form a groupoid. The identity is the identity of the base with shift `0`; the
 composite of `(φ, h)` and `(φ', h')` is `(φ ≫ φ', n ↦ h n + h' (φ n))`, and the inverse of
 `(φ, h)` is `(φ⁻¹, m ↦ -h (φ⁻¹ m))`. -/
