@@ -89,7 +89,7 @@ local homeomorphism `φ⁻¹`
 (`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`).
 Both are compared on the stalks at points of `N°`: there the first is the map of local homology
 of `φ`
-(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`),
+(`orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`),
 and the second is the inverse of the local homology isomorphism of `φ⁻¹`, which is the map of
 local homology of `φ⁻¹` (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap`).
 
@@ -594,10 +594,9 @@ theorem pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIso
   refine (eq_whisker
     (stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorph
       k I I' φ y.val) _).trans ((Category.assoc _ _ _).trans ?_)
-  rw [orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph]
   refine
-    (orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom_assoc
-      k I I' _ _
+    (orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom_assoc
+      k I I' φ
       (IsLocalHomeomorph.restrictModelWithCornersInterior (f := φ.symm.toContinuousMap) I' I
         φ.symm.isLocalHomeomorph rfl y) y.val (φ.apply_symm_apply y.val) y.prop _).trans
       ((whisker_eq _ ?_).trans (Category.comp_id _))
