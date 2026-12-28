@@ -66,6 +66,8 @@ identity.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_subtype`,
   `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_fiber`: several families of spheres,
   regrouped along a predicate or along the fibres of a map.
+* `SymplecticGeometry.Floer.hasSameSpheres_sumElim_assoc`: reassociating a disjoint union of
+  three families of spheres.
 
 ## References
 
@@ -328,16 +330,12 @@ theorem hasSameSpheres_sumElim_sigma_subtype {s : Type*} {α : s → Type*}
     (V : (b : s) → α b → OnePoint ℂ → M) (p : s → Prop) :
     HasSameSpheres (Sum.elim (Sigma.uncurry fun b : {b // p b} ↦ V b)
       (Sigma.uncurry fun b : {b // ¬p b} ↦ V b)) (Sigma.uncurry V) := by
-  refine (Sum.comp_elim (Sigma.uncurry V) _ _).subst
-    (motive := (HasSameSpheres · (Sigma.uncurry V)))
-    (hasSameSpheres_comp_of_injective (Sigma.uncurry V)
-    (g := Sum.elim (fun x : Σ b : {b // p b}, α b ↦ ⟨x.1.val, x.2⟩)
-      fun x : Σ b : {b // ¬p b}, α b ↦ ⟨x.1.val, x.2⟩) ?_ fun ⟨b, j⟩ _ ↦ ?_)
-  · rintro (⟨⟨b, hb⟩, j⟩ | ⟨⟨b, hb⟩, j⟩) (⟨⟨b', hb'⟩, j'⟩ | ⟨⟨b', hb'⟩, j'⟩) h <;>
-      simp only [Sum.elim_inl, Sum.elim_inr, Sigma.mk.inj_iff] at h <;> obtain ⟨rfl, h⟩ := h
-    exacts [by rw [eq_of_heq h], (hb' hb).elim, (hb hb').elim, by rw [eq_of_heq h]]
-  · by_cases hb : p b
-    exacts [⟨.inl ⟨⟨b, hb⟩, j⟩, rfl⟩, ⟨.inr ⟨⟨b, hb⟩, j⟩, rfl⟩]
+  classical
+  convert hasSameSpheres_comp_equiv (Sigma.uncurry V)
+    (ι := (Σ b : {b // p b}, α b) ⊕ (Σ b : {b // ¬p b}, α b))
+    ((Equiv.sumSigmaDistrib _).symm.trans (Equiv.sigmaCongrLeft (Equiv.sumCompl p))) using 1
+  funext x
+  rcases x with x | x <;> rfl
 
 /-- The spheres of finitely many families `V b` are those of the families whose index `b` is
 alone in its fibre under a map `q`, together with, for each point `x` whose fibre has at least two
@@ -348,23 +346,24 @@ theorem hasSameSpheres_sumElim_sigma_fiber {s X : Type*} [Finite s] {α : s → 
     HasSameSpheres (Sum.elim (Sigma.uncurry fun b : {b // ∀ b', q b' = q b → b' = b} ↦ V b)
       (Sigma.uncurry fun x : {x // 1 < Nat.card {b // q b = x}} ↦
         Sigma.uncurry fun b : {b // q b = x.val} ↦ V b)) (Sigma.uncurry V) := by
-  refine (Sum.comp_elim (Sigma.uncurry V) _ _).subst
-    (motive := (HasSameSpheres · (Sigma.uncurry V)))
-    (hasSameSpheres_comp_of_injective (Sigma.uncurry V)
-    (g := Sum.elim (fun x : Σ b : {b // ∀ b', q b' = q b → b' = b}, α b ↦ ⟨x.1.val, x.2⟩)
-      fun x : Σ x : {x // 1 < Nat.card {b // q b = x}}, Σ b : {b // q b = x.val}, α b ↦
-        ⟨x.2.1.val, x.2.2⟩) ?_ fun ⟨b, j⟩ _ ↦ ?_)
-  · rintro (⟨⟨b, hb⟩, j⟩ | ⟨⟨x, hx⟩, ⟨b, hb⟩, j⟩) (⟨⟨b', hb'⟩, j'⟩ | ⟨⟨x', hx'⟩, ⟨b', hb'⟩, j'⟩)
-      h <;> simp only [Sum.elim_inl, Sum.elim_inr, Sigma.mk.inj_iff] at h <;>
-      obtain ⟨rfl, h⟩ := h
-    · rw [eq_of_heq h]
-    · exact ((Nat.one_lt_card_fiber_iff q b).1 (by rwa [hb']) hb).elim
-    · exact ((Nat.one_lt_card_fiber_iff q b).1 (by rwa [hb]) hb').elim
-    · obtain rfl : x = x' := hb.symm.trans hb'
-      rw [eq_of_heq h]
-  · by_cases hb : ∀ b', q b' = q b → b' = b
-    · exact ⟨.inl ⟨⟨b, hb⟩, j⟩, rfl⟩
-    · exact ⟨.inr ⟨⟨q b, (Nat.one_lt_card_fiber_iff q b).2 hb⟩, ⟨b, rfl⟩, j⟩, rfl⟩
+  refine (HasSameSpheres.rfl.sumElim ?_).trans
+    (hasSameSpheres_sumElim_sigma_subtype V fun b ↦ ∀ b', q b' = q b → b' = b)
+  convert hasSameSpheres_comp_equiv _
+    ((Equiv.sigmaAssoc fun (x : {x // 1 < Nat.card {b // q b = x}})
+        (b : {b // q b = x.val}) ↦ α b).symm.trans
+      (Equiv.sigmaCongrLeft (β := fun b : {b // ¬∀ b', q b' = q b → b' = b} ↦ α b)
+        (Equiv.sigmaSubtypeFiberEquivSubtype q fun a ↦ (Nat.one_lt_card_fiber_iff q a).symm)))
+    using 1
+  funext ⟨x, b, j⟩
+  rfl
+
+/-- Reassociating a disjoint union of three families of spheres keeps its non-constant spheres. -/
+theorem hasSameSpheres_sumElim_assoc {ι' : Type*} (U : ι → OnePoint ℂ → M)
+    (V : κ → OnePoint ℂ → M) (W : ι' → OnePoint ℂ → M) :
+    HasSameSpheres (Sum.elim (Sum.elim U V) W) (Sum.elim U (Sum.elim V W)) := by
+  convert hasSameSpheres_comp_equiv (Sum.elim U (Sum.elim V W)) (Equiv.sumAssoc _ _ _) using 1
+  funext x
+  rcases x with (x | x) | x <;> rfl
 
 end SymplecticGeometry.Floer
 

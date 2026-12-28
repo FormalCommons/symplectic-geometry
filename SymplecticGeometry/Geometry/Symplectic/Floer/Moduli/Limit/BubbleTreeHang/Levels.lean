@@ -152,12 +152,8 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
   -- The spheres of `R` are those of `R₁` and of the trees off `a₀`; and those of `R₁` are those of
   -- `T` and of the trees on `a₀`.
   have hsame : HasSameSpheres U (Sum.elim u (Sigma.uncurry V)) := by
-    refine (g12'.trans (h12'.sumElim .rfl)).trans
-      ((hasSameSpheres_comp_equiv _ (Equiv.sumAssoc _ _ _).symm).symm.trans ?_)
-    convert (HasSameSpheres.rfl (U := u)).sumElim
-      (hasSameSpheres_sumElim_sigma_subtype V fun b ↦ l b = a₀) using 1
-    funext x
-    rcases x with x | x | x <;> rfl
+    exact (g12'.trans (h12'.sumElim .rfl)).trans ((hasSameSpheres_sumElim_assoc ..).trans
+      (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_subtype V fun b ↦ l b = a₀)))
   refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT₁.trans ιT₂, ιS,
     H.trans (fun b ↦ l b = a₀) G (singleton_subset_iff.2 ⟨b₀, ha₀⟩)
       (range_subset_iff.2 fun b ↦ ⟨l b, mem_range_self _, rfl⟩) hS₁ hS₂, fun b hb ↦ ?_,

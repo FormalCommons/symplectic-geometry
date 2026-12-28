@@ -648,10 +648,8 @@ theorem hasSameSpheres_hangSphere (u : T.ι → OnePoint ℂ → M)
     rintro (x | x) h
     exacts [(h _ rfl).elim, ⟨x, rfl⟩]
   · -- The trees alone at their limit, and those at the points of collision, are all the `S b`.
-    refine (hasSameSpheres_comp_equiv _ (Equiv.sumAssoc _ _ _).symm).symm.trans ?_
-    convert (HasSameSpheres.rfl (U := u)).sumElim (hasSameSpheres_sumElim_sigma_fiber V q) using 1
-    funext x
-    rcases x with x | x | x <;> rfl
+    exact (hasSameSpheres_sumElim_assoc ..).trans
+      (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_fiber V q))
 
 /-- **A sum over the spheres of `hang`** of a function that vanishes on constant maps is the sum
 over the spheres of `T` plus the sums over those of the trees `S b`. It holds for any `Fintype`
