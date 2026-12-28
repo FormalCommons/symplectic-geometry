@@ -839,7 +839,10 @@ def prodBaseAssoc : (Y.prod Y').prodBase Y'' ≅ Y.prodBase (Y'.prod Y'') :=
         (Y''.circleCell p.2)
       map_faceIdx := by exact prodBaseAssoc_map_faceIdx Y Y' Y''
       faceIso_comp_iso := by exact prodBaseAssoc_faceIso_comp_iso Y Y' Y'' }
-    (Equiv.prodAssoc _ _ _) fun p => (Equiv.prodAssoc_apply _ _ _ p).symm
+    -- `Equiv.prodAssoc`, written out: its inverse then reduces when implicit arguments are
+    -- unified, so that `simp` sees the index of the composite of the inverse and the morphism.
+    { toFun p := (p.1.1, (p.1.2, p.2))
+      invFun q := ((q.1, q.2.1), q.2.2) } fun _ => rfl
 
 /-- The isomorphism of MF-sets of bases of the associator acts on indices by `Equiv.prodAssoc`. -/
 @[simp]
