@@ -160,7 +160,7 @@ theorem isBetween_serreGraph_smoothing_iff {a v b : C.V} :
       ∃ v', C.data.contractClass {f | τ f ≠ 0} v' = C.data.contractClass _ v ∧
         (serreGraph C.data).IsBetween a v' b :=
   (serreGraphSmoothingIso τ h hy).isBetween_equivV_iff.trans
-    (isBetween_serreGraph_contractNodes_iff C.isTree)
+    (isBetween_serreGraph_contractNodes_iff C.isTree.isAcyclic)
 
 /-- **The branches crossed between two classes of the smoothed tree.** A branch of a node of the
 smoothed tree is crossed from the class of `a` to the class of `b` exactly when the same branch of
@@ -191,18 +191,11 @@ theorem pointToward_smoothing {v : C.V} {l : L} {q : C.Flag × Bool ⊕ L}
   have hm : ((C.smoothing τ h hy).marking.point l).1 =
       (C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ (C.marking.point l).1) :=
     (Equiv.eq_symm_apply _).2 (C.smoothingComponentEquiv_fst_marking_point_smoothing τ h hy l)
-  by_cases hl : (C.marking.point l).1 = v
+  rcases eq_inr_or_exists_crosses_of_specialPoint_eq_pointToward hq with
+    ⟨hl, rfl⟩ | ⟨e, hs, he, rfl⟩
   · -- The projection is the mark itself.
-    obtain rfl : q = .inr l := C.marking.eq_of_specialPoint_snd_eq
-      (by rw [hq, Marking.specialPoint_inr, hl])
-      (by rw [hq, Marking.specialPoint_inr, pointToward_of_fst_eq hl])
     rw [pointToward_of_fst_eq (hm.trans (by rw [hl])), snd_marking_point_smoothing]
   -- The projection is the flag point of the branch `e` out of `v` toward the mark.
-  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (Ne.symm hl)
-  obtain rfl : q = .inl e := C.marking.eq_of_specialPoint_snd_eq
-    ((congrArg Sigma.fst hq).trans (hs.symm.trans (C.marking.fst_specialPoint_inl e).symm))
-    (((congrArg Sigma.snd hq).trans (pointToward_eq_flagPoint hs he)).trans
-      (congrArg Sigma.snd (C.marking.specialPoint_inl e).symm))
   -- It is a branch of the smoothed tree out of the class of `v` toward the class of the mark.
   set g : (C.smoothing τ h hy).Flag × Bool :=
     ((C.smoothingNodeEquiv τ h hy).symm ⟨e.1, hτ e rfl⟩, e.2) with hg

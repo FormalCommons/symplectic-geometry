@@ -31,7 +31,7 @@ which of the other darts are crossed between two vertices
 (`TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`). In a tree, two vertices have the same
 image in the collapse exactly when every dart crossed between them is collapsed
 (`TauCeti.SerreGraph.IsTree.collapseVertex_eq_iff_forall_crosses`). A class lies between the
-classes of two joined vertices exactly when one of its vertices lies between them
+classes of two vertices exactly when one of its vertices lies between them
 (`TauCeti.SerreGraph.IsAcyclic.isBetween_collapse_iff`): the path between the classes leaves each
 class before the last by a dart crossed between the two vertices, and the preimage of the convex
 set of classes between them is convex (Tau Ceti's
@@ -49,7 +49,7 @@ set of classes between them is convex (Tau Ceti's
 * `TauCeti.SerreGraph.IsTree.collapseVertex_eq_iff_forall_crosses`: in a tree, the vertices with
   the same image in the collapse.
 * `TauCeti.SerreGraph.IsAcyclic.isBetween_collapse_iff`: in a forest, the image of a vertex lies
-  between the images of two joined vertices exactly when a vertex over it lies between them.
+  between the images of two vertices exactly when a vertex over it lies between them.
 
 ## References
 
@@ -140,18 +140,19 @@ theorem IsAcyclic.crosses_collapse_iff (h : Γ.IsAcyclic) {a b : Γ.V}
     · rwa [← Subtype.ext hfe]
 
 variable {hS} in
-/-- **Betweenness in the collapse of a forest.** In an acyclic graph, for vertices `a` and `b`
-joined by a path, the image of `x` in the collapse lies between the images of `a` and `b` exactly
-when some vertex with the same image as `x` lies between `a` and `b`. -/
-theorem IsAcyclic.isBetween_collapse_iff (h : Γ.IsAcyclic) {a x b : Γ.V}
-    (hab : Nonempty (Γ.Path a b)) :
+/-- **Betweenness in the collapse of a forest.** In an acyclic graph, the image of `x` in the
+collapse lies between the images of `a` and `b` exactly when some vertex with the same image as
+`x` lies between `a` and `b`. -/
+theorem IsAcyclic.isBetween_collapse_iff (h : Γ.IsAcyclic) {a x b : Γ.V} :
     (Γ.collapse S hS).IsBetween (Γ.collapseVertex S hS a) (Γ.collapseVertex S hS x)
         (Γ.collapseVertex S hS b) ↔
       ∃ x', Γ.collapseVertex S hS x' = Γ.collapseVertex S hS x ∧ Γ.IsBetween a x' b := by
   constructor
   · intro hx
     rcases eq_or_ne (Γ.collapseVertex S hS x) (Γ.collapseVertex S hS b) with hxb | hxb
-    · exact ⟨b, hxb.symm, isBetween_right hab⟩
+    · -- A path between the images lifts to a path between `a` and `b`.
+      obtain ⟨p, -⟩ := exists_path_forall_mem_darts_of_collapse hS hx.nonempty_path.some
+      exact ⟨b, hxb.symm, isBetween_right ⟨p⟩⟩
     -- The dart of the collapse out of the class of `x` toward `b` is crossed from `a` to `b`.
     obtain ⟨e, he, hs⟩ := exists_crosses_of_isBetween hx hxb
     exact ⟨Γ.src e.val, (collapse_src _ S hS e).symm.trans hs,
@@ -159,7 +160,7 @@ theorem IsAcyclic.isBetween_collapse_iff (h : Γ.IsAcyclic) {a x b : Γ.V}
   · rintro ⟨x', hx', hx⟩
     -- The preimage of the convex set of vertices between the images of `a` and `b` is convex.
     rw [← hx']
-    obtain ⟨p⟩ := hab
+    obtain ⟨p⟩ := hx.nonempty_path
     exact (h.collapse S hS).isBetween_of_isConvex_preimage
       (fun _ hC ↦ h.isConvex_collapseVertex_preimage hS hC) (nonempty_collapse_path S hS p) hx
 
