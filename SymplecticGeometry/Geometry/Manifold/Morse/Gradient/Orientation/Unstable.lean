@@ -52,8 +52,8 @@ identity.
   `SymplecticGeometry.unstableTangent_def`, it is the identity of `unstableTangent g hf p`;
 * `SymplecticGeometry.orientationMap_unstableSetBoxChartEquiv_self`: so at `z = p` it sends each
   orientation of `unstableTangent g hf p` to itself;
-* `SymplecticGeometry.map_chart_negGradientFlow_eq_zero`: while the orbit of such a `z` stays in
-  the closed ball of the chart, `P` vanishes on its reading in `q`;
+* `SymplecticGeometry.map_chart_negGradientFlow_eq_zero`: if the image of such a `z` by the flow
+  is again in the source of `q` and read in the closed ball, `P` vanishes on that reading;
 * `SymplecticGeometry.orientationMap_unstableSetTangentEquiv_trans_unstableSetChartKerEquiv`,
   `SymplecticGeometry.orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv`: if
   the orbit of `z` stays in the open ball of the chart between the times `0` and `s`, the
@@ -300,8 +300,8 @@ orientations.** Let `z` be a point of the source of `q` with `‖q z‖ < ρ` an
 flow at time `u` lies in the source of `q` and is sent by `q` into the open ball of radius `ρ`.
 Then `SymplecticGeometry.unstableSetTangentEquiv` from `z` to its image at time `s`, followed by
 `SymplecticGeometry.unstableSetChartKerEquiv` at that image, sends each orientation of the
-tangent space of the unstable set at `z` to the same orientation of `ker P` as
-`SymplecticGeometry.unstableSetChartKerEquiv` at `z`. -/
+tangent space of the unstable set at `z`, indexed by a type whose cardinality is its dimension, to
+the same orientation of `ker P` as `SymplecticGeometry.unstableSetChartKerEquiv` at `z`. -/
 theorem orientationMap_unstableSetTangentEquiv_trans_unstableSetChartKerEquiv {z : M}
     (hz : z ∈ q.source) (hzρ : ‖q z‖ < ρ) (hPz : P (q z) = 0) {s : ℝ}
     (hsrc : ∀ u ∈ Set.uIcc 0 s,
@@ -386,9 +386,9 @@ orientations.** Let `p` lie in the source of `q` with `q p = 0`, `z` be a point 
 `s`, the image of `z` by the negative gradient flow at time `u` lies in the source of `q` and is
 sent by `q` into the open ball of radius `ρ`. Then `SymplecticGeometry.unstableSetTangentEquiv`
 from `z` to its image at time `s`, followed by `SymplecticGeometry.unstableSetBoxChartEquiv` at
-that image, sends each orientation of the tangent space of the unstable set at `z` to the same
-orientation of `unstableTangent g hf p` as `SymplecticGeometry.unstableSetBoxChartEquiv` at
-`z`. -/
+that image, sends each orientation of the tangent space of the unstable set at `z`, indexed by a
+type whose cardinality is its dimension, to the same orientation of `unstableTangent g hf p` as
+`SymplecticGeometry.unstableSetBoxChartEquiv` at `z`. -/
 theorem orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv (hp : p ∈ q.source)
     (hp0 : q p = 0) {z : M} (hz : z ∈ q.source) (hzρ : ‖q z‖ < ρ) (hPz : P (q z) = 0) {s : ℝ}
     (hsrc : ∀ u ∈ Set.uIcc 0 s,
