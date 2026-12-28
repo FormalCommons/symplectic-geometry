@@ -100,8 +100,9 @@ hypotheses on the chain are these, which a breaking analysis gives:
   `s ≤ c 0 k - R`, and to `γ (K + 1)`, for `s ≥ c K k + R`.
 
 Let `l` be an equiconnecting map of `M` on `W`. There is `η₁ > 0` with the following property. Let
-`η < η₁`, `χ` a subsequence, and for each level `j` and each `z ∈ Z j` let `T j z` be a tree of
-spheres at `z` along `χ`, as for one level, balanced for `η`, whose spheres are attached to each
+`η j < η₁` be a gap for each level `j`, `χ` a subsequence, and for each level `j` and each
+`z ∈ Z j` let `T j z` be a tree of spheres at `z` along `χ`, as for one level, balanced for
+`η j`, whose spheres are attached to each
 other, and such that `v j y` tends to the value at `∞` of the root sphere of `T j z` as `y → z`,
 `y ≠ z`.
 
@@ -145,14 +146,14 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sph
     (hend₁ : ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s ≥ c (Fin.last K) k + R, ∀ t : ℝ,
       dist (e ((x k).cylinderMap (i k) (s, t))) (e (γ (Fin.last (K + 1)) t)) < ε)
     {W : Set (M × M)} {l : M × M → unitInterval → M} (h : TauCeti.IsEquiconnecting W l) :
-    ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, η < η₁ → ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ →
+    ∃ η₁ > 0, ∀ ⦃η : Fin (K + 1) → ℝ⦄, (∀ j, η j < η₁) → ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ →
       ∀ T : ∀ j, ∀ z : Z j, SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
           (fun k w ↦
             σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c j (χ k) + w.1, w.2))
           (σ.J ((ℓ j).curve z.val.1)) e
           (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c j (χ k) + w.1, w.2))
           (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (m j z.val),
-      (∀ j z, (T j z).IsBalanced η) → (∀ j z, (T j z).IsAttached (T j z).sphere) →
+      (∀ j z, (T j z).IsBalanced (η j)) → (∀ j z, (T j z).IsAttached (T j z).sphere) →
       (∀ j z, Tendsto (v j) (𝓝[≠] z.val) (𝓝 ((T j z).sphere (T j z).root ∞))) →
       ∀ᶠ k in atTop,
         ∃ (h₀ : ∀ θ, ((x (χ k)).loop (i (χ k)).castSucc θ, γ 0 θ) ∈ W)
@@ -241,7 +242,7 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sph
       (hUeq j) (hU₀ j) (hU₁ j) h
   refine ⟨Finset.univ.inf' Finset.univ_nonempty η₁,
     (Finset.lt_inf'_iff _).2 fun j _ ↦ hη₁ j, fun η hη χ hχ T hTb hTa hTv ↦ ?_⟩
-  have hηj : ∀ j, η < η₁ j := fun j ↦ hη.trans_le (Finset.inf'_le _ (Finset.mem_univ j))
+  have hηj : ∀ j, η j < η₁ j := fun j ↦ (hη j).trans_le (Finset.inf'_le _ (Finset.mem_univ j))
   filter_upwards [eventually_all.2 fun j ↦
     HH j (hηj j) hχ (T j) (fun z ↦ hTb j z) (fun z ↦ hTa j z) (fun z ↦ hTv j z)] with k hk
   choose h₀ h₁ hcls using hk
