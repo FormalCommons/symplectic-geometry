@@ -412,7 +412,7 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Generato
   -- The two indices are `one (c.card - 1)` and `one n`, equal since `c` has `n + 1` vertices. The
   -- point `x` is read in the face of `cyl g.idx` at `c × {1}`. The goal is not type-correct at the
   -- transparency of `rw`, since the cell of the face is the standard simplex only by unfolding;
-  -- so the steps are terms, and `h` computes the right side on the standard `n`-simplex.
+  -- so the steps are terms, and `h` reads the right side as the map of `cellGenerator`.
   CellMapFamily.generator_ext
       (congrArg one (by
         have := c.prop
@@ -421,18 +421,14 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Generato
     fun (x : (triangulationCylinder (τ.simplicialAssignment hτ)).cell
         ((triangulationCylinder (τ.simplicialAssignment hτ)).faceIdx (cyl g.idx)
           (atOne c.val))) => by
-      have hc : Fintype.card c.val.val = n + 1 := (Fintype.card_coe _).trans c.prop
       have h (y : PLCell.simplex.{u} n) :
           (CellMapFamily.pushforward (triangulationCylinderι₁ (τ.simplicialAssignment hτ))
-            (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c)).val y = τ.generatorMap g
-              (inv (PLCell.cylinderFaceAtOneIso c.val)
-                (inv (PLCell.stdSimplexIsoSimplex hc) y)).val.1 := by
-        refine (CellMapFamily.pushforward_val_apply
-            (triangulationCylinderι₁ (τ.simplicialAssignment hτ))
-          (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c) y).trans ?_
-        refine (congrArg (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c).val
-          (inv_triangulationCylinderι₁_iso_apply (τ.simplicialAssignment hτ) _ y)).trans ?_
-        rw [cellGenerator_val_apply_eq_fst, IsIso.inv_comp, CategoryTheory.comp_apply]
+            (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c)).val y =
+              (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c).val y :=
+        (CellMapFamily.pushforward_val_apply (triangulationCylinderι₁ (τ.simplicialAssignment hτ))
+          (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c) y).trans
+          (congrArg (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c).val
+            (inv_triangulationCylinderι₁_iso_apply (τ.simplicialAssignment hτ) _ y))
       -- The map of the face is the restriction at `c × {1}` of the cylinder lift of the map of
       -- `g` (`Family.Generator.face_val`), which is the map of `cellMapFamilyHomAlong` at `c`.
       refine ((ContinuousMap.congr_fun ((Family.Generator.face_val (τ.cylinderGenerator hτ g)
@@ -441,9 +437,8 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Generato
           (τ.simplicialAssignment hτ) g.idx c.val g.val x).trans
             (τ.generatorMap_apply g _).symm)).trans ?_
       refine Eq.trans ?_ (h _).symm
-      exact congrArg (fun y => τ.generatorMap g (inv (PLCell.cylinderFaceAtOneIso c.val) y).val.1)
-        (PLCell.inv_stdSimplexIsoSimplex_apply_eqToHom _
-          (by have := c.prop; simp only [Triangulation.simplicialAssignment_idx]; omega) hc x)
+      exact (cellGenerator_val_apply_eqToHom _ _ c _
+        (by have := c.prop; simp only [Triangulation.simplicialAssignment_idx]; omega) x).symm
 
 /-- The coefficient of the face of the cylinder generator of `g` at the stratum `σ × {1}`, on the
 orientation `w × [0, 1]` given by `PLCell.orientationCylinderInterval ⊤`, is `(-1) ^ d` times the

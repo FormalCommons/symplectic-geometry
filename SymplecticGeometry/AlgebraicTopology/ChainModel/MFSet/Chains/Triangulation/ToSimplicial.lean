@@ -90,7 +90,6 @@ theorem simplicialToIntChains_cellMapFamilyHomAlong_single (hτ : τ.IsOrdered) 
         (Finsupp.single c r) =
       r • Family.intChainsLof (cellGenerator (τ.cell i) (τ.cellMap i x) c)
         (PLCell.stdSimplexOrientation ⊤) := by
-  have hc : Fintype.card c.val.val = n + 1 := (Fintype.card_coe _).trans c.prop
   have hk : c.val.val.card - 1 = n := by have := c.prop; omega
   rw [Family.HomAlong.simplicialToIntChains_single]
   refine congrArg (r • ·) (Family.intChainsLof_congr ?_ ?_)
@@ -99,10 +98,9 @@ theorem simplicialToIntChains_cellMapFamilyHomAlong_single (hτ : τ.IsOrdered) 
     -- of these dimensions.
     refine CellMapFamily.generator_ext (congrArg ULift.up hk) fun y => ?_
     refine (cellMapFamilyHomAlong_app_apply X (τ.simplicialAssignment hτ) i c.val x y).trans ?_
-    rw [cellGenerator_val_apply_eq_fst, IsIso.inv_comp, CategoryTheory.comp_apply,
-      τ.cellMap_apply]
-    exact congrArg (fun y => x (inv (PLCell.cylinderFaceAtOneIso c.val) y).val.1)
-      (PLCell.inv_stdSimplexIsoSimplex_apply_eqToHom _ hk hc y)
+    rw [cellGenerator_val_apply_eqToHom _ _ c
+      (AbstractSimplicialComplex.fintypeCard_face_eq_card_sub_one_add_one c.val) hk,
+      τ.cellMap_apply, Triangulation.simplicialAssignment_iso]
   · -- The increasing identification carries the standard orientation to the standard
     -- orientation, and those of the standard simplices of dimensions `c.card - 1` and `n` agree.
     have := AbstractSimplicialComplex.instNonemptyCoeSortFace _ c.val
