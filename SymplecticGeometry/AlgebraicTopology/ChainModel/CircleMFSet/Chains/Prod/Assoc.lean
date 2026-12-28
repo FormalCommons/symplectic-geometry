@@ -26,8 +26,8 @@ The two agree once the first is pushed forward along the associator
 `Homeomorph.prodAssoc` of the spaces
 (`SymplecticGeometry.CircleMFSet.EquivariantFamily.map_pushforward_prodAssoc_prod`). At the index
 of the generators, the isomorphism of total cells of the associator sends a point
-`(n, n', u, n'', v, w)` to `(n, (n', n'', v), v + u, w)`, since its isomorphism of bases is
-`SymplecticGeometry.CircleCell.prodAssocBaseIso` and its shift is `0`. Evaluating the products on
+`(n, n', u, n'', v, w)` to `(n, (n', n'', v), v + u, w)`
+(`SymplecticGeometry.CircleMFSet.totalIso_cellHom_prodAssoc_hom_apply`). Evaluating the products on
 explicit points (`SymplecticGeometry.CircleMFSet.EquivariantFamily.prod_val_map_apply_mk`), both
 evaluate `g`, `g'` and `g''` at `(n, u + v + w)`, `(n', v + w)` and `(n'', w)`, as
 `SymplecticGeometry.CircleCell.prodAssoc_totalIso_comp_prodTotalIso_apply` states for the
@@ -86,25 +86,10 @@ theorem map_pushforward_prodAssoc_prod {p q r m k n : ℕ} (hm : p + q + 1 = m)
   rw [MFSet.Family.Generator.map_val, equivariantFamilyMap_app,
     EquivariantCellMap.postcomp_map_apply]
   -- The point `((a, ((b, c), v)), s, w)` is the image of `((((a, b), s - v), c), v, w)` under the
-  -- isomorphism of total cells of the associator, whose base isomorphism is
-  -- `CircleCell.prodAssocBaseIso` and whose shift is `0`.
-  have hx : CircleCell.Hom.totalIso (Hom.cellHom (prodAssoc Y Y' Y'').hom
-        ((g.idx, g'.idx), g''.idx))
-        ((((((a, b), HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) s v), c), v), w) :
-          (((Y.prod Y').prod Y'').circleCell ((g.idx, g'.idx), g''.idx)).total) =
-      ((((a, ((b, c), v)), s), w) : ((Y.prod (Y'.prod Y'')).circleCell
-        (g.idx, (g'.idx, g''.idx))).total) := by
-    -- The morphism of bases of the associator is `prodBaseAssoc` by definition
-    -- (`prodAssoc_hom_base`); the isomorphism of cells depends on it, so `rw` cannot replace it.
-    have hα : (Hom.base (prodAssoc Y Y' Y'').hom).iso ((g.idx, g'.idx), g''.idx) _ = _ :=
-      prodBaseAssoc_hom_iso_apply Y Y' Y'' ((g.idx, g'.idx), g''.idx)
-        (((((a, b), HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) s v), c), v))
-    rw [Hom.totalIso_cellHom_apply, prodAssoc_hom_shift_apply, hα]
-    simp only [add_sub_cancel, zero_add]
-    -- The two sides differ only in the index of the cell that types them,
-    -- `(Hom.base (prodAssoc Y Y' Y'').hom).map _` against `(g.idx, (g'.idx, g''.idx))`, which
-    -- agree by definition.
-    rfl
+  -- isomorphism of total cells of the associator (`totalIso_cellHom_prodAssoc_hom_apply`).
+  have hx := totalIso_cellHom_prodAssoc_hom_apply Y Y' Y'' g.idx g'.idx g''.idx a b
+    (HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) s v) c v w
+  rw [add_sub_cancel] at hx
   refine (congrArg (fun z => ((Homeomorph.prodAssoc X X' X'') z.1, z.2))
     ((congrArg (EquivariantCellMap.map (X := (X × X') × X'') (pushforward
       (prodAssoc Y Y' Y'').hom ((prod ((prod g g').cast hm) g'').cast hn)).val) hx.symm).trans
