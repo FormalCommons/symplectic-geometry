@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.RemovableSingularity.FromTauCeti
+import TauCeti.Analysis.Calculus.FDeriv.Integrable.Basic
 import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.Geometry.Manifold.ContMDiff.Defs
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
@@ -49,9 +50,10 @@ Hamiltonian term. Off the puncture `u` is `C^ℓ` by elliptic regularity
 coordinates of `TauCeti.SmoothTwoForm.IsNondegenerate.exists_coordinates_parametric`, with a
 parameter on which the data do not depend, turn `u` into a solution of a coordinate Floer
 equation whose energy is bounded by that of `u`, and Tau Ceti's removal of punctures in
-coordinates (`TauCeti.Floer.exists_contDiffOn_update_of_finite_energy`) fills it. Two steps of
-Tau Ceti's proof, `TauCeti.SmoothTwoForm.integrableOn_sq_norm_fderiv_one_ball` and
-`TauCeti.SmoothTwoForm.contMDiffAt_update_of_eq_chart`, are used as they stand, from their copy in
+coordinates (`TauCeti.Floer.exists_contDiffOn_update_of_finite_energy`) fills it.
+The finite energy of the filled map comes from Tau Ceti's
+`TauCeti.integrableOn_sq_norm_fderiv_apply_ball_of_le_mul_add`, and a step of Tau Ceti's proof,
+`TauCeti.SmoothTwoForm.contMDiffAt_update_of_eq_chart`, is used as it stands, from its copy in
 `SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/RemovableSingularity/FromTauCeti.lean`.
 The filled map is then `C¹` on the disc, so it solves the equation at `z₀` by the first theorem,
 and elliptic regularity on the whole disc gives `C^ℓ`.
@@ -178,12 +180,12 @@ theorem IsNondegenerate.contMDiffOn_update_and_isComplexLinearMap_of_tendsto [I.
     (fun x hx ↦ hJsq' 0 hp₀ x.1 (hball hx.1) x.2 hx.2)
     (fun w hw ↦ (hsolw hw).1.contDiffWithinAt) (fun w hw ↦ (hsolw hw).2.1)
     (fun w hw ↦ hvK hw) (fun w hw ↦ htame' 0 hp₀ w (hball hw.1) _ (hvK hw))
-    (integrableOn_sq_norm_fderiv_one_ball
+    (integrableOn_sq_norm_fderiv_apply_ball_of_le_mul_add (A := 1) (B := 0) 1
       (fun w hw ↦ ((hsolw hw).1.of_le (by norm_num)).contDiffWithinAt)
       ((((integrableOn_comp_equivRealProdCLM_ball hint).mono_set
         (ball_subset_ball ((min_le_right _ _).trans (min_le_left _ _)))).const_mul A₁).add
           (integrableOn_const measure_ball_lt_top.ne))
-      fun w hw ↦ (hsolw hw).2.2.2.1)
+      fun w hw ↦ by rw [one_mul, add_zero]; exact (hsolw hw).2.2.2.1)
   have hq' : q' = T y₀ := tendsto_nhds_unique hlim
     ((T.continuous.continuousAt.comp (continuousAt_extChartAt q)).tendsto.comp hqw)
   subst hq'

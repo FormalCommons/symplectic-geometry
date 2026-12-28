@@ -301,7 +301,7 @@ section Icc
 
 open Set
 
-variable [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
+variable [T2Space M] [IsManifold I 1 M]
   {X : ℝ → (x : M) → TangentSpace I x} {s t : ℝ}
 
 /-- **The curves of a complete time-dependent flow, lifted through their clocks.** If the
@@ -348,7 +348,7 @@ section Open
 
 open Set
 
-variable [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
+variable [T2Space M] [IsManifold I 1 M]
   {X : ℝ → (x : M) → TangentSpace I x} {s t : ℝ}
 
 /-- **A trajectory segment in an open set lies in a longer one.** If the trajectory of `x` from
@@ -382,7 +382,7 @@ section Conservation
 
 open Set Topology
 
-variable [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
+variable [T2Space M] [IsManifold I 1 M]
   {X : ℝ → (x : M) → TangentSpace I x}
   (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
     (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
@@ -462,6 +462,7 @@ variable {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
   [CompleteSpace E] [T2Space M] [T2Space N] [IsManifold I 1 M] [IsManifold J 1 N]
   [BoundarylessManifold I M] [BoundarylessManifold J N]
 
+omit [BoundarylessManifold J N] in
 /-- **A flow tangent to a level of a product keeps it.** Let `X` be a `C¹` time-dependent vector
 field on `M × N` that vanishes, at every time, outside a fixed compact set. If at every time `X`
 has no component along `N` at the points of the level `M × {y}`, then the time-dependent flow of
@@ -584,7 +585,7 @@ theorem mem_timeDependentFlowDomain_apply_iff (ψ : M ≃ₘ^n⟮I, I'⟯ M') (h
   rw [coe_prodCongrOfModels, coe_refl, Prod.map_apply, id_eq] at h
   rw [mem_timeDependentFlowDomain, mem_timeDependentFlowDomain, h]
 
-variable [T2Space M'] [IsManifold I' 1 M'] [BoundarylessManifold I' M']
+variable [T2Space M'] [IsManifold I' 1 M']
 
 /-- **Naturality of time-dependent flows.** A diffeomorphism `ψ` that carries the time-dependent
 vector field `X` to a `C¹` time-dependent field `Y` at every time conjugates their flows:

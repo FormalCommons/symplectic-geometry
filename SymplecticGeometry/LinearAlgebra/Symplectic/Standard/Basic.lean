@@ -225,8 +225,6 @@ theorem map_swap_ker_y :
     (LinearMap.ker y).map (swap ι : StdSpace ι →ₗ[ℝ] StdSpace ι) = LinearMap.ker (x (ι := ι)) := by
   rw [← symm_swap, Submodule.map_symm_eq_iff, map_swap_ker_x]
 
-variable [Fintype ι]
-
 /-- The `x`-coordinates of `complexToRealEuclidean ι u` are the real parts of `u`. -/
 @[simp]
 theorem x_complexToRealEuclidean (u : ι → ℂ) :
@@ -240,6 +238,8 @@ theorem y_complexToRealEuclidean (u : ι → ℂ) :
     y (complexToRealEuclidean ι u) = fun i ↦ (u i).im := by
   ext i
   simp [complexToRealEuclidean_apply]
+
+variable [Fintype ι]
 
 /-- The `x`-coordinates of `complexToRealEuclideanIsometry ι v` are the real parts of `v`. -/
 theorem x_complexToRealEuclideanIsometry (v : EuclideanSpace ℂ ι) :
@@ -372,24 +372,28 @@ noncomputable def stdComplexStructure : AlmostComplexStructure (StdSpace ι) :=
   (AlmostComplexStructure.ofComplexModule (ι → ℂ)).transport
     (complexToRealEuclidean ι).toLinearEquiv
 
+omit [Fintype ι] in
 theorem stdComplexStructure_def :
     stdComplexStructure ι =
       (AlmostComplexStructure.ofComplexModule (ι → ℂ)).transport
         (complexToRealEuclidean ι).toLinearEquiv :=
   (rfl)
 
+omit [Fintype ι] in
 /-- `x (J₀ z) = -y z`. -/
 @[simp]
 theorem stdComplexStructure_x (z : StdSpace ι) : (stdComplexStructure ι z).x = -z.y := by
   ext i
   simp [stdComplexStructure_def, AlmostComplexStructure.ofComplexModule_apply]
 
+omit [Fintype ι] in
 /-- `y (J₀ z) = x z`. -/
 @[simp]
 theorem stdComplexStructure_y (z : StdSpace ι) : (stdComplexStructure ι z).y = z.x := by
   ext i
   simp [stdComplexStructure_def, AlmostComplexStructure.ofComplexModule_apply]
 
+omit [Fintype ι] in
 /-- The `xᵢ`-coordinate of `J₀ z` is `-yᵢ(z)`. -/
 @[simp]
 theorem stdComplexStructure_apply_inl (z : StdSpace ι) (i : ι) :
@@ -397,6 +401,7 @@ theorem stdComplexStructure_apply_inl (z : StdSpace ι) (i : ι) :
   rw [← x_apply, stdComplexStructure_x]
   rfl
 
+omit [Fintype ι] in
 /-- The `yᵢ`-coordinate of `J₀ z` is `xᵢ(z)`. -/
 @[simp]
 theorem stdComplexStructure_apply_inr (z : StdSpace ι) (i : ι) :
@@ -445,6 +450,7 @@ theorem stdComplexStructure_complexToRealEuclideanIsometry (v : EuclideanSpace �
       complexToRealEuclideanIsometry ι (Complex.I • v) :=
   StdSpace.ext (by simp [Pi.neg_def]) (by simp)
 
+omit [Fintype ι] in
 /-- `complexToRealEuclidean ι` carries multiplication by `I` on `ι → ℂ` to `J₀`. -/
 @[simp]
 theorem stdComplexStructure_complexToRealEuclidean (v : ι → ℂ) :
@@ -453,6 +459,7 @@ theorem stdComplexStructure_complexToRealEuclidean (v : ι → ℂ) :
   rw [stdComplexStructure_def, AlmostComplexStructure.transport_apply]
   simp [AlmostComplexStructure.ofComplexModule_apply]
 
+omit [Fintype ι] in
 /-- `(complexToRealEuclidean ι).symm` carries `J₀` to multiplication by `I` on `ι → ℂ`. -/
 @[simp]
 theorem complexToRealEuclidean_symm_stdComplexStructure (v : StdSpace ι) :
@@ -461,6 +468,7 @@ theorem complexToRealEuclidean_symm_stdComplexStructure (v : StdSpace ι) :
   rw [(complexToRealEuclidean ι).symm_apply_eq, ← stdComplexStructure_complexToRealEuclidean,
     ContinuousLinearEquiv.apply_symm_apply]
 
+omit [Fintype ι] in
 /-- The `j`-th complex coordinate `z_j` of `StdSpace ι` is complex linear, from `J₀` to
 multiplication by `I` on `ℂ`. -/
 theorem isComplexLinear_complexToRealEuclideanCoord (j : ι) :
