@@ -173,13 +173,7 @@ theorem singularHomologyMap_fst_singularHomologyCrossRelPairBilinear_singularHom
           (fun _ h ↦ Or.inl h) : TopPair.ofSubset A ⟶
             TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' ∅)) :=
       TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _)
-    have h₂ : (TopPair.ofSubsetMap (lift (𝟙 X) (ofHom (ContinuousMap.const X y)))
-          (fun _ h ↦ Or.inl h) : TopPair.ofSubset A ⟶
-            TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' ∅)) ≫
-        TopPair.ofSubsetMap (fst X Y) (mapsTo_fst_preimage_union_snd_preimage_empty X Y A) =
-        𝟙 _ :=
-      ofSubsetMap_lift_const_comp_ofSubsetMap_fst X Y A y
-    rw [h₁, h₂]
+    rw [h₁, ofSubsetMap_lift_const_comp_ofSubsetMap_fst]
   have key : (ρ_ M).inv ≫ M ◁ s ≫ (M ◁ π₀ ≫
       singularHomologyCrossRelPair X Y A ∅ I I m 0 m (add_zero m)) ≫
       (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' (∅ : Set Y))).singularHomologyCoefficientMap
@@ -199,7 +193,6 @@ theorem singularHomologyMap_fst_singularHomologyCrossRelPairBilinear_singularHom
   rw [singularHomologyCrossRelPairBilinear_apply]
   exact ConcreteCategory.congr_hom key c
 
-
 section DegreeZero
 
 variable {C : Type*} [Category C] [HasCoproducts.{u} C] [Preadditive C] [CategoryWithHomology C]
@@ -216,15 +209,14 @@ theorem isIso_singularHomologyMap_fst_zero [PathConnectedSpace Y] :
   -- On absolute `H₀`, the map `(x, v) ↦ (x, y)` is the identity: `(x, y)` and `(x, v)` are
   -- joined by a path in `{x} × Y`.
   have habs : SSet.homologyMap
-      (toSSet.map (fst X Y ≫ lift (𝟙 X) (ofHom (ContinuousMap.const X y)))) M 0 = 𝟙 _ :=
-    -- `TauCeti.singularHomology₀_hom_ext` is stated on `singularHomologyFunctor`, whose maps are
-    -- these homology maps by definition (`TauCeti.singularHomologyFunctor_obj_map`).
-    TauCeti.singularHomology₀_hom_ext M fun z ↦ by
-      refine ((TauCeti.singularHomology₀Section_naturality M _ z).trans
+      (toSSet.map (fst X Y ≫ lift (𝟙 X) (ofHom (ContinuousMap.const X y)))) M 0 = 𝟙 _ := by
+    rw [← TauCeti.singularHomologyFunctor_obj_map]
+    refine TauCeti.singularHomology₀_hom_ext M fun z ↦ ?_
+    refine ((TauCeti.singularHomology₀Section_naturality M _ z).trans
         (TauCeti.singularHomology₀Section_eq_of_joined M ?_)).trans (Category.comp_id _).symm
-      -- The points of `X ⊗ Y` are the pairs of `X × Y`.
-      obtain ⟨x, v⟩ := z
-      exact (PathConnectedSpace.joined y v).map (f := fun w : Y ↦ ((x, w) : X × Y)) (by fun_prop)
+    -- The points of `X ⊗ Y` are the pairs of `X × Y`.
+    obtain ⟨x, v⟩ := z
+    exact (PathConnectedSpace.joined y v).map (f := fun w : Y ↦ ((x, w) : X × Y)) (by fun_prop)
   refine ⟨TopPair.singularHomologyMap (TopPair.ofSubsetMap _
     (mapsTo_lift_const_preimage_union_snd_preimage_empty X Y A y)) M 0, ?_, ?_⟩
   · rw [← TopPair.singularHomologyMap_comp, ← cancel_epi (TopPair.singularHomologyπ _ M 0),

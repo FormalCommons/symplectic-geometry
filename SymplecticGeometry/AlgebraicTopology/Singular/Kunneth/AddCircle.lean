@@ -27,10 +27,6 @@ and `p = 1` these are the coefficients of the orientation modules and the model 
   `g = AddCircle.singularHomologyGenerator p k` of `H₁(S; k)`.
 * `TopCat.exists_eq_singularHomologyCrossRelPairBilinear_singularHomologyGenerator_iff`: such a
   class is `c₁ × g` exactly when the projection to `X` sends it to `0`.
-* `TopCat.exists_eq_singularHomologyCrossRelPairBilinear_addCircle_zero`: in degree `0`, every
-  class is `c₀ × [x₀]`. In that degree the projection to `X` is even an isomorphism, for any
-  path-connected space in place of the circle (`TopCat.isIso_singularHomologyMap_fst_zero`, in
-  `SymplecticGeometry/AlgebraicTopology/Singular/Kunneth/Projection.lean`).
 
 The decomposition comes from the Künneth theorem for a pair times a space with projective
 homology (`TopCat.isIso_singularHomologyKunnethRelPair_empty_of_projective`) and the homology of
@@ -101,7 +97,6 @@ private theorem exists_eq_singularHomologyCrossRelPairBilinear_add_mem (x₀ : A
   let S := of (AddCircle p)
   let R := ModuleCat.of k k
   let E := TopPair.ofSubset (∅ : Set S)
-  have : IsEmpty E.snd := TopPair.isEmpty_ofSubset_empty_snd S
   -- The classes of the form `c₀ × [x₀] + z`.
   let L := LinearMap.range ((singularHomologyCrossRelPairBilinear k X S A ∅ n 0 n rfl).flip
       (E.singularHomologyπ R 0 (TauCeti.singularHomology₀Section R x₀ 1))) ⊔ L₁
@@ -190,23 +185,6 @@ theorem exists_eq_singularHomologyCrossRelPairBilinear_singularHomologyGenerator
       add_zero] at hy
     subst hy
     exact ⟨c₁, by rw [map_zero, LinearMap.zero_apply, zero_add]⟩
-
-
-/-- **The homology of `(X, A) × (ℝ / pℤ)` in degree `0`.** With coefficients in a commutative
-ring `k`, every class `y ∈ H₀(X × S, A × S ∪ X × ∅; k)`, for the circle `S = ℝ / pℤ`, is
-`c₀ × [x₀]` for some `c₀ ∈ H₀(X, A; k)`, where `[x₀]` is the class of a point `x₀` of `S` and `×`
-is the bilinear cross product of pairs. -/
-theorem exists_eq_singularHomologyCrossRelPairBilinear_addCircle_zero (x₀ : AddCircle p)
-    (y : ((TopPair.ofSubset (fst X (of (AddCircle p)) ⁻¹' A ∪
-      snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p))))).singularHomology
-        (ModuleCat.of k k) 0 : ModuleCat.{0} k)) :
-    ∃ c₀ : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) 0 : ModuleCat.{0} k),
-      y = singularHomologyCrossRelPairBilinear k X (of (AddCircle p)) A ∅ 0 0 0 rfl c₀
-        ((TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
-          (ModuleCat.of k k) 0 (TauCeti.singularHomology₀Section (ModuleCat.of k k) x₀ 1)) := by
-  obtain ⟨c₀, z, hz, rfl⟩ := exists_eq_singularHomologyCrossRelPairBilinear_add_mem X A p x₀ 0 ⊥
-    (fun i h ↦ absurd h (by omega)) y
-  exact ⟨c₀, by rw [(Submodule.mem_bot k).1 hz, add_zero]⟩
 
 end AddCircle
 

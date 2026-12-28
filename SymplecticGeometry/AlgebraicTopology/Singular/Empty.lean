@@ -19,9 +19,9 @@ across that isomorphism.
 
 * `TopPair.isZero_singularHomology_ofSubset_empty`: if `Hₙ(X)` vanishes, so does `Hₙ(X, ∅)`.
 
-The subspace of `TopPair.ofSubset ∅` is the subtype of `∅`, and instance search finds that it is
-empty only for a variable ambient space, not for one written as `TopCat.of α`; the lemma states
-the emptiness once, so that its uses need not.
+The instances `TopPair.isEmpty_ofSubset_empty_snd` and `TopPair.isEmpty_ofSubset_empty_snd_of`
+say that the subspace of `TopPair.ofSubset ∅` is empty; the second is for a space written as
+`TopCat.of α`, which instance search does not match with the first.
 
 ## References
 
@@ -38,10 +38,15 @@ universe w v u
 
 namespace TopPair
 
-/-- The subspace of the pair `(X, ∅)` given by the empty subset of `X` is empty. Instance search
-finds this only for a variable space `X`, not for one written as `TopCat.of α`. -/
+/-- The subspace of the pair `(X, ∅)` given by the empty subset of `X` is empty. -/
 instance isEmpty_ofSubset_empty_snd (X : TopCat.{w}) : IsEmpty (ofSubset (∅ : Set X)).snd :=
   inferInstanceAs (IsEmpty (∅ : Set X))
+
+/-- The subspace of the pair `(X, ∅)` given by the empty subset of `X` is empty, for the bundled
+space `TopCat.of X` of a topological space `X`. -/
+instance isEmpty_ofSubset_empty_snd_of (X : Type w) [TopologicalSpace X] :
+    IsEmpty (ofSubset (∅ : Set (TopCat.of X))).snd :=
+  isEmpty_ofSubset_empty_snd _
 
 variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Preadditive C]
   [CategoryWithHomology C] (R : C)
