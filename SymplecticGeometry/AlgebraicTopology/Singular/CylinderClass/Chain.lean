@@ -325,24 +325,19 @@ theorem cast_chain_eq_chain_cast_chain {L N : ℕ} {K : Fin (L + 1) → ℕ} (h 
   have hsm : Monotone s := Fin.monotone_partialSum fun _ ↦ Nat.zero_le _
   have hle (r : Fin (L + 1)) : s r.castSucc + (K r + 1) ≤ N :=
     hsL ▸ Fin.partialSum_castSucc_add_le (fun _ ↦ Nat.zero_le _) r
-  -- the level of the flat chain numbered `s r.castSucc + j` is the level `j` of block `r`
-  have hlev' (r : Fin (L + 1)) (j : Fin (K r + 1)) (hi : s r.castSucc + j < N) :
-      lev ⟨s r.castSucc + j, hi⟩ = ⟨r, j⟩ := by
-    refine lev.symm.injective (Fin.ext ?_)
-    have := congrArg Fin.val (hlev (lev.symm ⟨r, j⟩))
-    simp only [Equiv.apply_symm_apply, Fin.val_finSigmaFinEquiv_eq_partialSum, Fin.val_cast] at this
-    rw [Equiv.symm_apply_apply, ← this]
   have hfγ (r : Fin (L + 1)) (j : Fin (K r + 2)) (hj : s r.castSucc + j < N + 1) :
       f ⟨s r.castSucc + j, hj⟩ = γ r j := by
     have := hle r
     induction j using Fin.lastCases with
     | last =>
       have h1 := hf₁ ⟨s r.castSucc + Fin.last (K r), by simp; omega⟩
-      rw [hlev', Fin.succ_last] at h1
+      rw [Fin.eq_mk_of_finSigmaFinEquiv_eq_cast (K := fun r ↦ K r + 1) h hlev
+        (r := r) (j := Fin.last (K r)) rfl, Fin.succ_last] at h1
       exact (congrArg f (Fin.ext (by simp; omega))).trans h1
     | cast j =>
       have h0 := hf₀ ⟨s r.castSucc + j, by simp at hj ⊢; omega⟩
-      rw [hlev'] at h0
+      rw [Fin.eq_mk_of_finSigmaFinEquiv_eq_cast (K := fun r ↦ K r + 1) h hlev (r := r) (j := j)
+        rfl] at h0
       exact (congrArg f (Fin.ext (by simp))).trans h0
   have hd' : ∀ i x (e : lev i = x), d i = (c x.1 x.2).cast
       (by rw [hf₀ i, e]) (by rw [hf₁ i, e]) := by
@@ -367,7 +362,8 @@ theorem cast_chain_eq_chain_cast_chain {L N : ℕ} {K : Fin (L + 1) → ℕ} (h 
     (c' := fun i ↦ d ⟨p r.castSucc + i, by have := hle r; simp [p] at *; omega⟩)
     (fun j ↦ ?_) (fun i ↦ ?_) _ _ _ _
   · exact (congrArg f (Fin.ext (by simp [p]))).trans (hfγ r _ (by have := hle r; simp; omega))
-  · exact hd' _ _ (hlev' r (Fin.cast hK i) _)
+  · exact hd' _ _ (Fin.eq_mk_of_finSigmaFinEquiv_eq_cast (K := fun r ↦ K r + 1) h hlev
+      (j := Fin.cast hK i) rfl)
 
 end SymplecticGeometry.CylinderClass
 

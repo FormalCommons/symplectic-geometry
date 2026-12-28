@@ -400,10 +400,8 @@ theorem chainsPushforward_f_chainsLof (f : Y ⟶ Z) {n : ℕ} (g : (Y.cellMapFam
       Family.chainsLof R (CellMapFamily.pushforward f g) ∘ₗ
         (PLCell.Iso.orientationEquiv (f.iso g.idx)
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R := by
-  refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.baseChange_tmul, Family.chainsLof_tmul,
-    Family.chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul,
-    LinearEquiv.coe_toLinearMap, intChainsPushforward_intChainsLof]
+  rw [chainsPushforward_f, ModuleCat.hom_ofHom]
+  exact Family.baseChange_comp_chainsLof _ (LinearMap.ext (intChainsPushforward_intChainsLof f g))
 
 variable (R) in
 /-- The base change of the map of chains over `ℤ` induced by a morphism of MF-sets `f`, which is
@@ -417,9 +415,8 @@ theorem baseChange_intChainsPushforward_chainsLof (f : Y ⟶ Z) {n : ℕ}
     (intChainsPushforward f n).baseChange R (Family.chainsLof R g x) =
       Family.chainsLof R (CellMapFamily.pushforward f g)
         ((PLCell.Iso.orientationEquiv (f.iso g.idx)
-          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) := by
-  rw [← chainsPushforward_f_apply, ← LinearMap.comp_apply, chainsPushforward_f_chainsLof,
-    LinearMap.comp_apply]
+          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) :=
+  Family.baseChange_chainsLof _ (LinearMap.ext (intChainsPushforward_intChainsLof f g)) x
 
 variable (Y X R) in
 /-- The map of chains over `R` induced by the identity of an MF-set is the identity. -/
