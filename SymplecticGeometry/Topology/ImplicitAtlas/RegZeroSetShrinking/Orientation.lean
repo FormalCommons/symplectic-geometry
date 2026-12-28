@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
-public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Basic
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 
 /-!
@@ -15,11 +15,11 @@ import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 Let `S : 𝒜'.Shrinking 𝒜` be a shrinking of implicit atlases with boundary
 (`TauCeti.ImplicitAtlasWithBoundary.Shrinking`), with the open embeddings `X'_I^reg → X_I^reg` of
 the regular loci and `j_I : Z'_I → Z_I` of the regular zero sets of
-`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking`. The two regular loci are charted
-on the same model `modelWithCornersHalfSpaceOrSelf (regLocusDim I)`
+`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Basic`. The two regular loci are
+charted on models `modelWithCornersHalfSpaceOrSelf (regLocusDim I)` of equal dimensions
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_eq_regLocusDim`), and an open embedding is a
 local homeomorphism, so the orientation sheaves compare by
-`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`. This file makes that
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`. This file makes that
 comparison, its restriction to the regular zero sets and its twisted form, each with its
 equivariance, as `SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabelOrientation` does for
 a relabelled atlas:
@@ -63,57 +63,6 @@ open CategoryTheory TopCat SymplecticGeometry Set
 open scoped TensorProduct
 
 universe w
-
-namespace SymplecticGeometry
-
-/-! ### Local homeomorphisms between spaces charted on `HalfSpaceOrSelf` of equal dimensions
-
-The dimensions `regLocusDim I` of the two atlases are equal, but not by unfolding outside the
-file that defines them, so the comparison is stated for two dimensions `m = n`. -/
-
-section HalfSpaceOrSelf
-
-variable (k : Type w) [Ring k] {M N : Type w} [TopologicalSpace M] [TopologicalSpace N]
-  [T2Space M] [T2Space N] {m n : ℕ} [ChartedSpace (HalfSpaceOrSelf.{w} m) M]
-
-/-- For `m = n`, spaces `M` and `N` charted on `HalfSpaceOrSelf m` and `HalfSpaceOrSelf n`, and a
-local homeomorphism `f : M → N`, the pullback along `f` of the orientation sheaf of `N` is
-isomorphic to the orientation sheaf of `M`: `orientationSheafPullbackIsoOfIsLocalHomeomorph` once
-`n` is replaced by `m` (`orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl`). -/
-def orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq [ChartedSpace (HalfSpaceOrSelf.{w} n) N]
-    (h : m = n) (f : C(M, N)) (hf : IsLocalHomeomorph f) :
-    (Sheaf.pullback (ModuleCat.{w} k) (ofHom f)).obj
-        (orientationSheaf k N (modelWithCornersHalfSpaceOrSelf n)) ≅
-      orientationSheaf k M (modelWithCornersHalfSpaceOrSelf m) := by
-  subst h
-  exact orientationSheafPullbackIsoOfIsLocalHomeomorph k _ _ f hf
-
-/-- For `m = m`, `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` is
-`orientationSheafPullbackIsoOfIsLocalHomeomorph`. -/
-theorem orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl
-    [ChartedSpace (HalfSpaceOrSelf.{w} m) N] (f : C(M, N)) (hf : IsLocalHomeomorph f) :
-    orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq (n := m) k rfl f hf =
-      orientationSheafPullbackIsoOfIsLocalHomeomorph k _ _ f hf :=
-  (rfl)
-
-/-- `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` is equivariant, as
-`isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom` says of
-`orientationSheafPullbackIsoOfIsLocalHomeomorph`. -/
-theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_hom
-    [ChartedSpace (HalfSpaceOrSelf.{w} n) N] {G G' : Type*} [Group G] [Group G'] (h : m = n)
-    (σ : G →* (M ≃ₜ M)) (ρ : G' →* (N ≃ₜ N)) (π : G →* G') (f : C(M, N))
-    (hf : IsLocalHomeomorph f) (hfσ : ∀ g x, f (σ g x) = ρ (π g) (f x)) :
-    EquivariantStructure.IsHom
-      (((orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf n) ρ).comap
-        π).pullback (ofHom f) hfσ)
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf m) σ)
-      (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k h f hf).hom := by
-  subst h
-  exact isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k _ _ σ ρ π f hf hfσ
-
-end HalfSpaceOrSelf
-
-end SymplecticGeometry
 
 namespace TauCeti.ImplicitAtlasWithBoundary.Shrinking
 
