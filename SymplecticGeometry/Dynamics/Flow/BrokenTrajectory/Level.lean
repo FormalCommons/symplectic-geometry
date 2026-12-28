@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Basic
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
@@ -418,8 +419,7 @@ theorem brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet
     (ha : a ∈ Ioo (f (x j.succ)) (f (x j.castSucc))) :
     φ.brokenTrajectoryLevelPoint f p r c w a ∈
       φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ) ∩ f ⁻¹' {a} := by
-  obtain ⟨t, rfl⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt
+  obtain ⟨t, rfl⟩ := hf.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
     (hz j) ⟨ha.1, ha.2⟩
   rw [brokenTrajectoryLevelPoint_eq hf hstrict hdense hx0 hxk hxc hxne hz hw
     (Or.inr ⟨j, t, rfl⟩)]
@@ -714,8 +714,7 @@ theorem brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem
   have hmove : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w a) ≠
       φ.brokenTrajectoryLevelPoint f p r c w a :=
     exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne hm hq
-  obtain ⟨t, rfl⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt hm
+  obtain ⟨t, rfl⟩ := hf.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet hm
     ⟨hb.1, hb.2⟩
   rw [brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw hmove]
   exact ⟨isInvariant_unstableSet_inter_stableSet φ _ _ t hm, rfl⟩
@@ -810,8 +809,7 @@ theorem brokenTrajectoryLevelPoint_eq_of_eq {w' : ι → M}
   have hmove : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w a) ≠
       φ.brokenTrajectoryLevelPoint f p r c w a :=
     exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne hm hq
-  obtain ⟨t, rfl⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt hm
+  obtain ⟨t, rfl⟩ := hf.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet hm
     ⟨hb.1, hb.2⟩
   rw [brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw hmove, heq,
     brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw' (heq ▸ hmove)]

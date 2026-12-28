@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainReco
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Level
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLimits
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Dynamics.Flow.Stable
 import TauCeti.Dynamics.Flow.LevelCrossing
@@ -505,9 +506,8 @@ theorem RunsAlongBroken.param_eq_zero_of_brokenTrajectoryLevelPoint_chainLevelPo
   -- that the flow moves and through which the record passes.
   obtain ⟨a, b, hb, ha, hab⟩ :=
     D.exists_entrance_mem_unstableSet_inter_stableSet_of_ne_zero hΦ hT hrun hanti hxs hye hj
-  obtain ⟨t, ht⟩ := Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    (hf.continuous.comp (φ.continuous_eval_const _)) hf.continuous.continuousAt
-    hf.continuous.continuousAt hab ⟨hb, ha⟩
+  obtain ⟨t, ht⟩ := hf.continuous.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
+    hab ⟨hb, ha⟩
   have hmove : ∃ s, φ s (φ t (c.2.2 j).1) ≠ φ t (c.2.2 j).1 :=
     Flow.exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne
       ⟨(Flow.apply_mem_unstableSet_iff φ t).2 hab.1, (Flow.apply_mem_stableSet_iff φ t).2 hab.2⟩

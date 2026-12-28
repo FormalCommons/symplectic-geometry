@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Morse.Stable.Transversality
 import SymplecticGeometry.Algebra.BigOperators.Module
 import Mathlib.Order.CountableDenseLinearOrder
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.InvariantSets
@@ -247,8 +248,7 @@ private theorem AeBelow.step (hX₀ : IsAdaptedPseudoGradient f X₀) (hf : IsMo
     hfc.continuousAt hXs.antitone_flow (fun z hz t ↦ hXs.flow_eq_self_of_apply_flow_eq (hz t)) hy
   have hqc : f q < c := hv q hq (hpv ▸ hqp)
   -- The trajectory through `y` crosses the level `c₃`, inside `C`.
-  obtain ⟨t₀, ht₀⟩ := Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet (f := f)
-    (hfc.comp (φ.continuous_eval_const _)) hfc.continuousAt hfc.continuousAt hy
+  obtain ⟨t₀, ht₀⟩ := hfc.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet hy
     ⟨hqc.trans hc3, hpv ▸ h3v⟩
   have hxu : φ t₀ y ∈ φ.unstableSet p := Flow.isInvariant_unstableSet φ p t₀ hy.1
   have hxu₀ : φ t₀ y ∈ hX₀.flow.unstableSet p :=
