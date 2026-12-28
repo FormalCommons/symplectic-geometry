@@ -57,9 +57,11 @@ section ActionHom
 
 variable {M : Type*} [Monoid M] {Y : TopCat.{u}} (ρ : M →* (Y ≃ₜ Y))
 
-/-- The homeomorphism `ρ g` of `Y`, as a morphism of topological spaces. -/
+/-- The homeomorphism `ρ g` of `Y`, as a morphism of topological spaces: the forward map of
+`TopCat.isoOfHomeo (ρ g)`, so that it agrees reducibly with what is built from that
+isomorphism. -/
 abbrev actionHom (g : M) : Y ⟶ Y :=
-  TopCat.ofHom (ρ g).toContinuousMap
+  (TopCat.isoOfHomeo (ρ g)).hom
 
 theorem actionHom_one : actionHom ρ 1 = 𝟙 Y := by
   ext y

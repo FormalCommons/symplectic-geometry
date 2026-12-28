@@ -11,8 +11,9 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Basic
 # Unions of faces of the standard simplex are preconnected
 
 Each closed face of the standard simplex on a finite linearly ordered type `ι` is
-path-connected, being homeomorphic to the standard simplex on its vertices
-(`PLCell.stdSimplexFaceIso`), which is contractible. Two faces whose sets of vertices meet share
+path-connected, since it is contractible: it is homeomorphic to the standard simplex on its
+vertices (`PLCell.stdSimplexFaceIso`), and the instance `ContractibleSpace` on
+`(stdSimplex ι).face V` says so. Two faces whose sets of vertices meet share
 a vertex, so a union of faces whose sets of vertices meet pairwise is preconnected
 (`IsPreconnected.biUnion_of_reflTransGen`). In particular, in the standard `(n + 1)`-simplex
 with `n ≥ 1`, any two faces of codimension one meet, since they miss at most two of its at least
@@ -47,11 +48,11 @@ variable {ι : Type u} [LinearOrder ι] [Fintype ι] [Nonempty ι]
 
 /-- A closed face of the standard simplex is path-connected. -/
 theorem isPathConnected_stdSimplex_preimage_Iic (V : (stdSimplex ι).Idx) :
-    IsPathConnected ((stdSimplex ι).stratum ⁻¹' Iic V) := by
-  -- The face is homeomorphic to the standard simplex on `V`, which is contractible.
-  have := (stdSimplexFaceIso V).toPLHomeomorph.toHomeomorph.symm.surjective.pathConnectedSpace
-    (stdSimplexFaceIso V).toPLHomeomorph.toHomeomorph.symm.continuous
-  exact isPathConnected_iff_pathConnectedSpace.2 this
+    IsPathConnected ((stdSimplex ι).stratum ⁻¹' Iic V) :=
+  -- The goal is stated on the subtype of the preimage; instance search finds the contractibility
+  -- of the face only under its name `(stdSimplex ι).face V`.
+  isPathConnected_iff_pathConnectedSpace.2
+    (inferInstanceAs (PathConnectedSpace ((stdSimplex ι).face V)))
 
 /-- The vertex `i` of the standard simplex lies in the closed face at `V` when `i ∈ V`. -/
 theorem single_mem_stdSimplex_preimage_Iic {V : (stdSimplex ι).Idx} {i : ι} (hi : i ∈ V.val) :
