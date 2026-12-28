@@ -16,78 +16,87 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 # The necks of a partly smoothed tree of spheres
 
 The plumbing of a tree of spheres `C : TreeCurve L` at its nodes, in the coordinates of
-`Smooth/Plumbing/Matrix.lean`, depends on positions `x p ∈ ℂ` of the special points, each in the
-coordinate of its component, and on one gluing parameter `t f ∈ ℂ` for each node `f`. The nodes
-that it smooths are those with `t f ≠ 0`. Near a node `f`, with flag points at `a` and `b`, the
-plumbing glues the annuli around `a` and `b` along `(z - a) (w - b) = t f`, as in McDuff–Salamon's
-Appendix D and Pardon's §C.1. This file states when these necks stay away from one another and
-from the other special points, and what this gives before any analysis.
+`Smooth/Plumbing/Matrix.lean`, depends on matrices `Z e` of Möbius coordinates at the branches,
+on homogeneous coordinates `y p` of the special points, each in the coordinate of its component,
+and on one gluing parameter `τ f` for each node `f`; it is made of the branch matrices
+`TreeCurve.branchMatrix C Z τ`. The nodes that it smooths are those with `τ f ≠ 0`. The flag
+point of a branch `e` sits at `Z e • 0`, and the coordinate of a point `z` at `e` is
+`u = (Z e)⁻¹ • z`. In homogeneous coordinates, a vector `v` has the coordinates
+`adjugate (Z e) *ᵥ v = ![a, b]` at `e`, and `u = a / b`. Near a node `f` with branches `e` and
+`e'`, the plumbing glues the annuli around the two flag points along `u * u' = τ f`, as in
+McDuff–Salamon's Appendix D and Pardon's §C.1: in these coordinates the branch matrix of `e` is
+`u' ↦ τ f / u'` (`TreeCurve.adjugate_mulVec_branchMatrix_mulVec`). The special points, and the
+discs around the flag points, may contain the point `∞` of their component. This file states when
+these necks stay away from one another and from the other special points, and what this gives
+before any analysis.
 
-`TreeCurve.NeckDiscs C x t r` says that radii `r f`, one for each node, fit the positions and
-gluing parameters: `0 < r f` and `‖t f‖ < r f ^ 2`; the closed disc of radius `r f` around each
-flag point of `f` misses every other special point of its component; and on one component the
-closed discs of two different nodes are disjoint. The condition `‖t f‖ < r f ^ 2` makes the
-Möbius map `z ↦ a + t f / (z - b)` of the plumbing matrix send the complement of the closed disc
-of radius `‖t f‖ / r f` around `b`, the core of the neck there, into the open disc of radius `r f`
-around `a`, and the complement of the open disc of radius `r f` around `b` into the core around
-`a` (`TreeCurve.NeckDiscs.exists_plumbingMatrix_mulVec_eq_smul`).
+All the discs are written in homogeneous coordinates, so that no case distinction at `∞` is
+needed: `![a, b]` lies in the closed disc of radius `ρ` when `‖a‖ ≤ ρ * ‖b‖`, and in the open
+one when `‖a‖ < ρ * ‖b‖`, which forces `b ≠ 0`.
+
+`TreeCurve.NeckDiscs C Z y τ r` says that radii `r f`, one for each node, fit the coordinates and
+the gluing parameters: each `Z e` is invertible; `0 < r f` and `‖τ f‖ < r f ^ 2`; the closed disc
+of radius `r f` at each branch `e` over `f` misses every other special point of the component of
+its source; and on one component the closed discs of two different nodes are disjoint. The
+condition `‖τ f‖ < r f ^ 2` makes the branch matrix of `e` send the vectors outside the core at the
+reverse of `e`, the closed disc of radius `‖τ f‖ / r f`, into the open disc of radius `r f` at
+`e`, and those outside that open disc into the core at `e`
+(`TreeCurve.NeckDiscs.norm_lt_branchMatrix_mulVec`).
 
 Along the path in the tree from the source of a branch `e` to a component `u`, with `e` its first
-branch, the transition matrix of the plumbing matrices then sends each point of `u` outside the
-core at the last neck of the path, `∞` included, into the open disc around the flag point of `e`,
-and into the core there if the path has more than one branch
-(`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul_of_crosses`). The
+branch, the transition matrix of the branch matrices then sends each vector of `u` outside the core
+at the last neck of the path into the open disc at `e`, and into the core there if the path has
+more than one branch (`TreeCurve.NeckDiscs.norm_lt_transitionMatrix_mulVec_of_crosses`). The
 proof goes by induction along the path, splitting off its first branch
 (`TreeCurve.transitionMatrix_eq_mul_of_crosses`): on each intermediate component the open disc at
 the node by which the path arrives misses the closed disc at the node by which it leaves, since
 the first branches of the paths from one component towards two sides lie over different nodes
-(`TauCeti.NodalGluing.fst_ne_fst_of_isBetween`). This needs no gluing parameter to be nonzero,
-since a vanishing one sends everything to `a`. Seen from any component `m`, a point of `u` either
-stays where it is, when `u = m`, or lands in the disc at the first neck from `m` towards `u`
-(`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul`). The special points
-of `u` other than the flag point at the last neck lie outside the open disc there, so they land
-in the core of the first neck
-(`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_eq_smul_of_forall_crosses`).
+(`TauCeti.NodalGluing.fst_ne_fst_of_isBetween`). This needs no gluing parameter to be nonzero.
+Seen from any component `m`, a vector of `u` either stays on `m`, when `u = m`, or lands in the
+disc at the first neck from `m` towards `u`
+(`TreeCurve.NeckDiscs.eq_or_norm_lt_transitionMatrix_mulVec`). The special points of `u` other
+than the flag point at the last neck lie outside the closed disc there, so they land in the core
+of the first neck (`TreeCurve.NeckDiscs.eq_or_norm_le_transitionMatrix_mulVec_of_forall_crosses`).
 
-For positions that are pairwise distinct on each component, one radius smaller than a third of
-the distances between the special points of each component fits all gluing parameters near `0`
+For invertible coordinate matrices and vectors of the special points such that two special points
+of one component with dependent vectors are equal, and such that the flag point of each branch `e`
+has the vector `Z e *ᵥ ![0, 1]`, one small radius fits all gluing parameters near `0`
 (`TreeCurve.exists_eventually_neckDiscs`).
 
-Two components in one class of the curve smoothed at the nodes where `t f ≠ 0` are joined by a
-path in the tree that crosses only such nodes (`FlagPairData.contractClass_eq_iff`), whose plumbing
-matrices have determinant `-t f ≠ 0` (`TreeCurve.det_plumbingMatrix`). So the transition matrix
-between them is invertible
-(`TreeCurve.det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq`), even where other
+Two components in one class of the curve smoothed at the nodes where `τ f ≠ 0` are joined by a
+path in the tree that crosses only such nodes (`FlagPairData.contractClass_eq_iff`), whose branch
+matrices have determinant `-τ f * (det (Z e) * det (Z e')) ≠ 0` (`TreeCurve.det_branchMatrix`).
+So the transition matrix between them is invertible
+(`TreeCurve.det_transitionMatrix_branchMatrix_ne_zero_of_contractClass_eq`), even where other
 gluing parameters vanish: this is the general step
 `TreeCurve.det_transitionMatrix_ne_zero_of_crosses` of `Smooth/Plumbing/Matrix.lean`.
 
 Together these keep the special points of one class apart. Let `v`, `u` and `w` lie in one class,
 and let `p` on `u` and `q` on `w` be different special points, marks or flag points of nodes that
-are not smoothed, with positions distinct on each component. Then the transition matrices carry
-them to different points of the projective line of `v`
-(`TreeCurve.NeckDiscs.ofHomogeneous_transitionMatrix_mulVec_ne`). Both matrices split at the
-median `m` of `v`, `u` and `w` in the tree (`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`),
-and the common factor from `v` to `m` is invertible
-(`TreeCurve.det_transitionMatrix_mulVec_eq_zero_of_isBetween`). Seen from `m`, each point either
-stays where it is, when it lies on `m`, or lands in the open disc at the first neck towards its
-component. Since `m` lies between `u` and `w`, these first necks lie over different nodes, so
-the two points lie in disjoint discs, or one of them is a special point of `m` outside the disc
-of the other, or both are special points of `m`.
+are not smoothed. Then the transition matrices carry them to different points of the projective
+line of `v` (`TreeCurve.NeckDiscs.ofHomogeneous_transitionMatrix_mulVec_ne`). Both matrices split
+at the median `m` of `v`, `u` and `w` in the tree
+(`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`), and the common factor from `v` to `m` is
+invertible (`TreeCurve.det_transitionMatrix_mulVec_eq_zero_of_isBetween`). Seen from `m`, each
+point either stays where it is, when it lies on `m`, or lands in the open disc at the first neck
+towards its component. Since `m` lies between `u` and `w`, these first necks lie over different
+nodes. In each case one of the two points lies in an open disc and the other outside the closed
+disc of the same radius, so they differ (`Matrix.det_ne_zero_of_norm_mulVec_lt`).
 
 ## Main definitions
 
-* `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs`: radii that fit positions and gluing
-  parameters.
+* `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs`: radii that fit the coordinates and the
+  gluing parameters.
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.exists_eventually_neckDiscs`: for positions distinct
-  on each component, some radii fit all gluing parameters near `0`.
-* `TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul_of_crosses`,
-  `TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul`:
-  along a path in the tree, the transition matrix sends the points outside the core at the last
-  neck into the disc at the first neck.
-* `TreeCurve.det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq`:
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_eventually_neckDiscs`: for special points
+  distinct on each component, some radii fit all gluing parameters near `0`.
+* `TreeCurve.NeckDiscs.norm_lt_transitionMatrix_mulVec_of_crosses`,
+  `TreeCurve.NeckDiscs.eq_or_norm_lt_transitionMatrix_mulVec`: along a path in the tree, the
+  transition matrix sends the points outside the core at the last neck into the disc at the first
+  neck.
+* `TreeCurve.det_transitionMatrix_branchMatrix_ne_zero_of_contractClass_eq`:
   the transition matrix between two components of one class is invertible.
 * `TreeCurve.NeckDiscs.ofHomogeneous_transitionMatrix_mulVec_ne`: the special points of the
   components of one class that survive the smoothing go to different points of the projective
@@ -103,7 +112,7 @@ of the other, or both are special points of `m`.
 
 public section
 
-open Set Filter Topology Metric TauCeti NodalGluing
+open Set Filter Topology TauCeti NodalGluing
 
 namespace SymplecticGeometry.StableCurve
 
@@ -192,7 +201,8 @@ theorem _root_.Complex.mul_sub_mul_ne_zero_of_lt_of_lt {ρ : ℝ} {a b c d : ℂ
 
 /-- A vector whose coordinates under a matrix `A` lie outside a closed disc and one whose
 coordinates lie in the open disc of the same radius are independent. -/
-theorem _root_.Matrix.det_of_ne_zero_of_norm_mulVec_lt {A : Matrix (Fin 2) (Fin 2) ℂ} {ρ : ℝ} {v w : Fin 2 → ℂ} (hv : ρ * ‖(A *ᵥ v) 1‖ < ‖(A *ᵥ v) 0‖)
+theorem _root_.Matrix.det_ne_zero_of_norm_mulVec_lt {A : Matrix (Fin 2) (Fin 2) ℂ} {ρ : ℝ}
+    {v w : Fin 2 → ℂ} (hv : ρ * ‖(A *ᵥ v) 1‖ < ‖(A *ᵥ v) 0‖)
     (hw : ‖(A *ᵥ w) 0‖ < ρ * ‖(A *ᵥ w) 1‖) :
     (Matrix.of ![v, w]).det ≠ 0 ∧ (Matrix.of ![w, v]).det ≠ 0 := by
   have h := Complex.mul_sub_mul_ne_zero_of_lt_of_lt hv hw
@@ -302,7 +312,8 @@ theorem eq_or_norm_lt_transitionMatrix_mulVec (h : C.NeckDiscs Z y τ r) {m u : 
         r e.1 * ‖((Z e).adjugate *ᵥ (C.transitionMatrix (C.branchMatrix Z τ) m u *ᵥ P)) 1‖ ∧
       (u ≠ (serreGraph C.data).tgt e →
         r e.1 * ‖((Z e).adjugate *ᵥ (C.transitionMatrix (C.branchMatrix Z τ) m u *ᵥ P)) 0‖ ≤
-          ‖τ e.1‖ * ‖((Z e).adjugate *ᵥ (C.transitionMatrix (C.branchMatrix Z τ) m u *ᵥ P)) 1‖) := by
+          ‖τ e.1‖ *
+            ‖((Z e).adjugate *ᵥ (C.transitionMatrix (C.branchMatrix Z τ) m u *ᵥ P)) 1‖) := by
   by_cases hum : u = m
   · exact .inl hum
   obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (Ne.symm hum)
@@ -349,7 +360,8 @@ end NeckDiscs
 `y p` of the special points such that two special points of one component with dependent vectors
 are equal, and such that the vector of each flag point `e` is `Z e *ᵥ ![0, 1]`, there are radii
 that fit all gluing parameters near `0`. -/
-theorem exists_eventually_neckDiscs [Finite L] {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+theorem exists_eventually_neckDiscs [Finite L]
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
     (hZ : ∀ e, (Z e).det ≠ 0) (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)
     (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
       (Matrix.of ![y p, y q]).det = 0 → p = q)
@@ -532,15 +544,15 @@ private theorem det_transitionMatrix_mulVec_ne_zero_of_isBetween (h : C.NeckDisc
     exact fun hd ↦ hpq (hy p q (by rw [hp, hq]) hd)
   · subst hum
     rw [C.transitionMatrix_self, Matrix.one_mulVec]
-    exact (Matrix.det_of_ne_zero_of_norm_mulVec_lt
+    exact (Matrix.det_ne_zero_of_norm_mulVec_lt
       (hout hp hse₂ (hSw e₂ he₂) hpS) hze).1
   · subst hwm
     rw [C.transitionMatrix_self, Matrix.one_mulVec]
-    exact (Matrix.det_of_ne_zero_of_norm_mulVec_lt
+    exact (Matrix.det_ne_zero_of_norm_mulVec_lt
       (hout hq hse (hSu e he) hqS) hye).2
   -- The first branches towards `u` and towards `w` lie over different nodes, since `m` lies
   -- between `u` and `w`; so their closed discs are disjoint.
-  exact (Matrix.det_of_ne_zero_of_norm_mulVec_lt
+  exact (Matrix.det_ne_zero_of_norm_mulVec_lt
     (h.lt_norm_of_norm_le e e₂ (fst_ne_fst_of_isBetween C.isTree.isAcyclic hm hse he hse₂ he₂)
       (by rw [Marking.fst_specialPoint_inl, Marking.fst_specialPoint_inl, hse, hse₂]) _
       (Matrix.ne_zero_of_norm_mulVec_lt hye) hye.le) hze).1
