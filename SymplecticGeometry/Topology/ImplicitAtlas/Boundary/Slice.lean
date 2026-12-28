@@ -26,8 +26,10 @@ zero sets of `𝒜'` into those of `𝒜` (`regLocusBoundaryAtlasInclusion`,
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusSlice_boundaryAtlas`: the slice of `𝒜'` is the
   preimage of `C` under `j_J`; read through `regLocusBoundaryHomeomorph`, it is the boundary
   slice `{x : ∂X_J^reg | ↑x ∈ C}`
-  (`TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryHomeomorph_preimage_regLocusSlice`). Where
-  `regLocusDim I = 0` it is empty
+  (`TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryHomeomorph_preimage_regLocusSlice`); the
+  restriction of `regLocusBoundaryHomeomorph J` is a homeomorphism from that boundary slice onto
+  the slice of `𝒜'` (`TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryHomeomorphSlice`). Where
+  `regLocusDim I = 0` the slice of `𝒜'` is empty
   (`TauCeti.ImplicitAtlasWithBoundary.isEmpty_regLocusSlice_boundaryAtlas_of_eq_zero`).
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceBoundaryAtlasInclusion`: the inclusion of the
   slice of `𝒜'` into `C`, a topological embedding, which commutes with the footprint maps
@@ -130,6 +132,40 @@ theorem regLocusBoundaryHomeomorph_preimage_regLocusSlice {I J : Finset A} (h : 
     regLocusBoundaryAtlasInclusion_regLocusBoundaryHomeomorph_apply]
   -- what is left is membership in a set-builder set, true by definition
   exact Iff.rfl
+
+/-- **The boundary slice is homeomorphic to the slice of the boundary atlas.** For `I ⊆ J`, where
+`halfSpaceFunctionalOrZero (regLocusDim J)` is nonzero, the restriction of
+`regLocusBoundaryHomeomorph J` to the boundary slice `{x : ∂X_J^reg | ↑x ∈ regLocusSlice h}`, as
+a homeomorphism onto the slice of the boundary atlas
+(`regLocusBoundaryHomeomorph_preimage_regLocusSlice`). -/
+noncomputable def regLocusBoundaryHomeomorphSlice {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim J) ≠ 0) :
+    letI := 𝒜.regLocusChartedSpace J
+    {x : ((halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners hf).boundary
+        (𝒜.regLocus J) | (x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h} ≃ₜ
+      𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h :=
+  letI := 𝒜.regLocusChartedSpace J
+  (𝒜.regLocusBoundaryHomeomorph J hf).subtype fun x ↦
+    (Set.ext_iff.1 (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hf) x).symm
+
+theorem regLocusBoundaryHomeomorphSlice_def {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim J) ≠ 0) :
+    𝒜.regLocusBoundaryHomeomorphSlice h hf =
+      letI := 𝒜.regLocusChartedSpace J
+      (𝒜.regLocusBoundaryHomeomorph J hf).subtype fun x ↦
+        (Set.ext_iff.1 (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hf) x).symm :=
+  (rfl)
+
+@[simp]
+theorem coe_regLocusBoundaryHomeomorphSlice_apply {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim J) ≠ 0)
+    (x : letI := 𝒜.regLocusChartedSpace J
+      {x : ((halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners hf).boundary
+        (𝒜.regLocus J) | (x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h}) :
+    (𝒜.regLocusBoundaryHomeomorphSlice h hf x :
+        𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus J) =
+      𝒜.regLocusBoundaryHomeomorph J hf x :=
+  (rfl)
 
 /-- Where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`, the slice of the boundary atlas over its
 regular locus at `I` is empty, as that regular locus is
