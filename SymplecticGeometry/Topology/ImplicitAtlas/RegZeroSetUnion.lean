@@ -87,20 +87,21 @@ theorem regLocusDim_union_eq_right (I : Finset A) :
 
 /-- The inclusion `X₁_I^reg → X_I^reg` of the regular locus of `𝒜₁` in that of the union,
 through `Sum.inl`. -/
-def regLocusInl (I : Finset A) : C(𝒜₁.regLocus I, (𝒜₁.union 𝒜₂).regLocus I) where
-  toFun x := ⟨.inl x, (inl_mem_regLocus_union 𝒜₁ 𝒜₂).2 x.property⟩
-  continuous_toFun := (continuous_inl.comp continuous_subtypeVal).subtype_mk _
+noncomputable def regLocusInl (I : Finset A) : C(𝒜₁.regLocus I, (𝒜₁.union 𝒜₂).regLocus I) :=
+  (⟨Sum.inl, continuous_inl⟩ : C(T₁ I, T₁ I ⊕ T₂ I)).restrictMapsTo fun _ hx ↦
+    (inl_mem_regLocus_union 𝒜₁ 𝒜₂).2 hx
 
 @[simp]
 theorem coe_regLocusInl_apply (I : Finset A) (x : 𝒜₁.regLocus I) :
     (𝒜₁.regLocusInl 𝒜₂ I x : T₁ I ⊕ T₂ I) = .inl (x : T₁ I) :=
-  (rfl)
+  ContinuousMap.coe_restrictMapsTo_apply _ _ _
 
 /-- The inclusion `X₁_I^reg → X_I^reg` is an open embedding. -/
 theorem isOpenEmbedding_regLocusInl (I : Finset A) : IsOpenEmbedding (𝒜₁.regLocusInl 𝒜₂ I) :=
   IsOpenEmbedding.inl.restrict_of_mem_iff fun _ ↦ inl_mem_regLocus_union 𝒜₁ 𝒜₂
 
 /-- The inclusion `X₁_I^reg → X_I^reg` intertwines the actions of `Γ_I`. -/
+@[simp]
 theorem regLocusInl_regLocusAct (I : Finset A) (g : (α : I) → Γ α) (x : 𝒜₁.regLocus I) :
     𝒜₁.regLocusInl 𝒜₂ I (𝒜₁.regLocusAct I g x) =
       (𝒜₁.union 𝒜₂).regLocusAct I g (𝒜₁.regLocusInl 𝒜₂ I x) := by
@@ -117,14 +118,14 @@ theorem regLocusInl_mem_regZeroSet_iff (I : Finset A) (x : 𝒜₁.regLocus I) :
 
 /-- The inclusion `Z₁_I → Z_I` of the regular zero set of `𝒜₁` in that of the union, through
 `Sum.inl`. -/
-def regZeroSetInl (I : Finset A) : C(𝒜₁.regZeroSet I, (𝒜₁.union 𝒜₂).regZeroSet I) where
-  toFun x := ⟨𝒜₁.regLocusInl 𝒜₂ I x, (𝒜₁.regLocusInl_mem_regZeroSet_iff 𝒜₂ I x).2 x.property⟩
-  continuous_toFun := ((𝒜₁.regLocusInl 𝒜₂ I).continuous.comp continuous_subtypeVal).subtype_mk _
+noncomputable def regZeroSetInl (I : Finset A) : C(𝒜₁.regZeroSet I, (𝒜₁.union 𝒜₂).regZeroSet I) :=
+  (𝒜₁.regLocusInl 𝒜₂ I).restrictMapsTo fun x hx ↦
+    (𝒜₁.regLocusInl_mem_regZeroSet_iff 𝒜₂ I x).2 hx
 
 @[simp]
 theorem coe_regZeroSetInl_apply (I : Finset A) (x : 𝒜₁.regZeroSet I) :
     (𝒜₁.regZeroSetInl 𝒜₂ I x : (𝒜₁.union 𝒜₂).regLocus I) = 𝒜₁.regLocusInl 𝒜₂ I x :=
-  (rfl)
+  ContinuousMap.coe_restrictMapsTo_apply _ _ _
 
 /-- The inclusion `Z₁_I → Z_I` is an open embedding. -/
 theorem isOpenEmbedding_regZeroSetInl (I : Finset A) :
@@ -151,10 +152,8 @@ theorem regZeroSetInl_restrictAction (I : Finset A) (g : (α : I) → Γ α)
 theorem ofHom_subtypeVal_comp_regLocusInl (I : Finset A) :
     ofHom (ContinuousMap.subtypeVal (𝒜₁.regZeroSet I)) ≫ ofHom (𝒜₁.regLocusInl 𝒜₂ I) =
       ofHom (𝒜₁.regZeroSetInl 𝒜₂ I) ≫
-        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSet I)) := by
-  ext x
-  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, ContinuousMap.subtypeVal_apply,
-    coe_regZeroSetInl_apply]
+        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSet I)) :=
+  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _).symm
 
 /-- The footprint map `Z_I → V_I` of the union sends the image of a point `x` of `Z₁_I` to the
 image under `Sum.inl` of the footprint of `x` for `𝒜₁`. -/
@@ -198,15 +197,15 @@ theorem preimage_regLocusInl_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
 
 /-- For `I ⊆ J`, the inclusion of the slice of `X₁_J^reg` over `X₁_I^reg` in the slice of the
 union over `X_I^reg`: the restriction of `X₁_J^reg → X_J^reg`. -/
-def regLocusSliceInl {I J : Finset A} (h : I ⊆ J) :
-    C(𝒜₁.regLocusSlice h, (𝒜₁.union 𝒜₂).regLocusSlice h) where
-  toFun y := ⟨𝒜₁.regLocusInl 𝒜₂ J y, (𝒜₁.regLocusInl_mem_regLocusSlice_iff 𝒜₂ h y).2 y.property⟩
-  continuous_toFun := ((𝒜₁.regLocusInl 𝒜₂ J).continuous.comp continuous_subtypeVal).subtype_mk _
+noncomputable def regLocusSliceInl {I J : Finset A} (h : I ⊆ J) :
+    C(𝒜₁.regLocusSlice h, (𝒜₁.union 𝒜₂).regLocusSlice h) :=
+  (𝒜₁.regLocusInl 𝒜₂ J).restrictMapsTo fun y hy ↦
+    (𝒜₁.regLocusInl_mem_regLocusSlice_iff 𝒜₂ h y).2 hy
 
 @[simp]
 theorem coe_regLocusSliceInl_apply {I J : Finset A} (h : I ⊆ J) (y : 𝒜₁.regLocusSlice h) :
     (𝒜₁.regLocusSliceInl 𝒜₂ h y : (𝒜₁.union 𝒜₂).regLocus J) = 𝒜₁.regLocusInl 𝒜₂ J y :=
-  (rfl)
+  ContinuousMap.coe_restrictMapsTo_apply _ _ _
 
 /-- The inclusion of the slices of the regular loci is an open embedding. -/
 theorem isOpenEmbedding_regLocusSliceInl {I J : Finset A} (h : I ⊆ J) :
@@ -216,6 +215,7 @@ theorem isOpenEmbedding_regLocusSliceInl {I J : Finset A} (h : I ⊆ J) :
 
 /-- For `I ⊆ J`, the inclusions of the slices and of the regular loci at `I` commute with the
 footprint maps of the slices. -/
+@[simp]
 theorem regLocusSliceFootprint_regLocusSliceInl {I J : Finset A} (h : I ⊆ J)
     (y : 𝒜₁.regLocusSlice h) :
     (𝒜₁.union 𝒜₂).regLocusSliceFootprint h (𝒜₁.regLocusSliceInl 𝒜₂ h y) =
@@ -248,17 +248,15 @@ theorem preimage_regZeroSetInl_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) :
 
 /-- For `I ⊆ J`, the inclusion of the part of `Z₁_J` over `X₁_I^reg` in the part `W_IJ` of `Z_J`
 over `X_I^reg`: the restriction of `Z₁_J → Z_J`. -/
-def regZeroSetSliceInl {I J : Finset A} (h : I ⊆ J) :
-    C(𝒜₁.regZeroSetSlice h, (𝒜₁.union 𝒜₂).regZeroSetSlice h) where
-  toFun x :=
-    ⟨𝒜₁.regZeroSetInl 𝒜₂ J x, (𝒜₁.regZeroSetInl_mem_regZeroSetSlice_iff 𝒜₂ h x).2 x.property⟩
-  continuous_toFun :=
-    ((𝒜₁.regZeroSetInl 𝒜₂ J).continuous.comp continuous_subtypeVal).subtype_mk _
+noncomputable def regZeroSetSliceInl {I J : Finset A} (h : I ⊆ J) :
+    C(𝒜₁.regZeroSetSlice h, (𝒜₁.union 𝒜₂).regZeroSetSlice h) :=
+  (𝒜₁.regZeroSetInl 𝒜₂ J).restrictMapsTo fun x hx ↦
+    (𝒜₁.regZeroSetInl_mem_regZeroSetSlice_iff 𝒜₂ h x).2 hx
 
 @[simp]
 theorem coe_regZeroSetSliceInl_apply {I J : Finset A} (h : I ⊆ J) (x : 𝒜₁.regZeroSetSlice h) :
     (𝒜₁.regZeroSetSliceInl 𝒜₂ h x : (𝒜₁.union 𝒜₂).regZeroSet J) = 𝒜₁.regZeroSetInl 𝒜₂ J x :=
-  (rfl)
+  ContinuousMap.coe_restrictMapsTo_apply _ _ _
 
 /-- The inclusion of the parts of the regular zero sets over the regular loci is an open
 embedding. -/
@@ -269,6 +267,7 @@ theorem isOpenEmbedding_regZeroSetSliceInl {I J : Finset A} (h : I ⊆ J) :
 
 /-- For `I ⊆ J`, the inclusions of the parts `W_IJ` and of the regular zero sets at `I` commute
 with the footprint maps `W_IJ → Z_I`. -/
+@[simp]
 theorem regZeroSetSliceFootprint_regZeroSetSliceInl {I J : Finset A} (h : I ⊆ J)
     (x : 𝒜₁.regZeroSetSlice h) :
     (𝒜₁.union 𝒜₂).regZeroSetSliceFootprint h (𝒜₁.regZeroSetSliceInl 𝒜₂ h x) =
@@ -286,10 +285,8 @@ inclusion of the parts and the inclusion `Z₁_J → Z_J` commutes, as a square 
 theorem ofHom_subtypeVal_comp_regZeroSetInl {I J : Finset A} (h : I ⊆ J) :
     ofHom (ContinuousMap.subtypeVal (𝒜₁.regZeroSetSlice h)) ≫ ofHom (𝒜₁.regZeroSetInl 𝒜₂ J) =
       ofHom (𝒜₁.regZeroSetSliceInl 𝒜₂ h) ≫
-        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSetSlice h)) := by
-  ext x
-  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, ContinuousMap.subtypeVal_apply,
-    coe_regZeroSetSliceInl_apply]
+        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSetSlice h)) :=
+  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _).symm
 
 /-- `regZeroSetSliceFootprint_regZeroSetSliceInl` as a square of morphisms of `TopCat`. -/
 theorem ofHom_regZeroSetSliceInl_comp_regZeroSetSliceFootprint {I J : Finset A} (h : I ⊆ J) :
@@ -314,20 +311,21 @@ theorem ofHom_regZeroSetSliceInclusion_comp_regLocusSliceInl {I J : Finset A} (h
 
 /-- The inclusion `X₂_I^reg → X_I^reg` of the regular locus of `𝒜₂` in that of the union,
 through `Sum.inr`. -/
-def regLocusInr (I : Finset A) : C(𝒜₂.regLocus I, (𝒜₁.union 𝒜₂).regLocus I) where
-  toFun x := ⟨.inr x, (inr_mem_regLocus_union 𝒜₁ 𝒜₂).2 x.property⟩
-  continuous_toFun := (continuous_inr.comp continuous_subtypeVal).subtype_mk _
+noncomputable def regLocusInr (I : Finset A) : C(𝒜₂.regLocus I, (𝒜₁.union 𝒜₂).regLocus I) :=
+  (⟨Sum.inr, continuous_inr⟩ : C(T₂ I, T₁ I ⊕ T₂ I)).restrictMapsTo fun _ hx ↦
+    (inr_mem_regLocus_union 𝒜₁ 𝒜₂).2 hx
 
 @[simp]
 theorem coe_regLocusInr_apply (I : Finset A) (x : 𝒜₂.regLocus I) :
     (𝒜₁.regLocusInr 𝒜₂ I x : T₁ I ⊕ T₂ I) = .inr (x : T₂ I) :=
-  (rfl)
+  ContinuousMap.coe_restrictMapsTo_apply _ _ _
 
 /-- The inclusion `X₂_I^reg → X_I^reg` is an open embedding. -/
 theorem isOpenEmbedding_regLocusInr (I : Finset A) : IsOpenEmbedding (𝒜₁.regLocusInr 𝒜₂ I) :=
   IsOpenEmbedding.inr.restrict_of_mem_iff fun _ ↦ inr_mem_regLocus_union 𝒜₁ 𝒜₂
 
 /-- The inclusion `X₂_I^reg → X_I^reg` intertwines the actions of `Γ_I`. -/
+@[simp]
 theorem regLocusInr_regLocusAct (I : Finset A) (g : (α : I) → Γ α) (x : 𝒜₂.regLocus I) :
     𝒜₁.regLocusInr 𝒜₂ I (𝒜₂.regLocusAct I g x) =
       (𝒜₁.union 𝒜₂).regLocusAct I g (𝒜₁.regLocusInr 𝒜₂ I x) := by
@@ -344,14 +342,14 @@ theorem regLocusInr_mem_regZeroSet_iff (I : Finset A) (x : 𝒜₂.regLocus I) :
 
 /-- The inclusion `Z₂_I → Z_I` of the regular zero set of `𝒜₂` in that of the union, through
 `Sum.inr`. -/
-def regZeroSetInr (I : Finset A) : C(𝒜₂.regZeroSet I, (𝒜₁.union 𝒜₂).regZeroSet I) where
-  toFun x := ⟨𝒜₁.regLocusInr 𝒜₂ I x, (𝒜₁.regLocusInr_mem_regZeroSet_iff 𝒜₂ I x).2 x.property⟩
-  continuous_toFun := ((𝒜₁.regLocusInr 𝒜₂ I).continuous.comp continuous_subtypeVal).subtype_mk _
+noncomputable def regZeroSetInr (I : Finset A) : C(𝒜₂.regZeroSet I, (𝒜₁.union 𝒜₂).regZeroSet I) :=
+  (𝒜₁.regLocusInr 𝒜₂ I).restrictMapsTo fun x hx ↦
+    (𝒜₁.regLocusInr_mem_regZeroSet_iff 𝒜₂ I x).2 hx
 
 @[simp]
 theorem coe_regZeroSetInr_apply (I : Finset A) (x : 𝒜₂.regZeroSet I) :
     (𝒜₁.regZeroSetInr 𝒜₂ I x : (𝒜₁.union 𝒜₂).regLocus I) = 𝒜₁.regLocusInr 𝒜₂ I x :=
-  (rfl)
+  ContinuousMap.coe_restrictMapsTo_apply _ _ _
 
 /-- The inclusion `Z₂_I → Z_I` is an open embedding. -/
 theorem isOpenEmbedding_regZeroSetInr (I : Finset A) :
@@ -378,10 +376,8 @@ theorem regZeroSetInr_restrictAction (I : Finset A) (g : (α : I) → Γ α)
 theorem ofHom_subtypeVal_comp_regLocusInr (I : Finset A) :
     ofHom (ContinuousMap.subtypeVal (𝒜₂.regZeroSet I)) ≫ ofHom (𝒜₁.regLocusInr 𝒜₂ I) =
       ofHom (𝒜₁.regZeroSetInr 𝒜₂ I) ≫
-        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSet I)) := by
-  ext x
-  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, ContinuousMap.subtypeVal_apply,
-    coe_regZeroSetInr_apply]
+        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSet I)) :=
+  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _).symm
 
 /-- The footprint map `Z_I → V_I` of the union sends the image of a point `x` of `Z₂_I` to the
 image under `Sum.inr` of the footprint of `x` for `𝒜₂`. -/
@@ -425,15 +421,15 @@ theorem preimage_regLocusInr_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
 
 /-- For `I ⊆ J`, the inclusion of the slice of `X₂_J^reg` over `X₂_I^reg` in the slice of the
 union over `X_I^reg`: the restriction of `X₂_J^reg → X_J^reg`. -/
-def regLocusSliceInr {I J : Finset A} (h : I ⊆ J) :
-    C(𝒜₂.regLocusSlice h, (𝒜₁.union 𝒜₂).regLocusSlice h) where
-  toFun y := ⟨𝒜₁.regLocusInr 𝒜₂ J y, (𝒜₁.regLocusInr_mem_regLocusSlice_iff 𝒜₂ h y).2 y.property⟩
-  continuous_toFun := ((𝒜₁.regLocusInr 𝒜₂ J).continuous.comp continuous_subtypeVal).subtype_mk _
+noncomputable def regLocusSliceInr {I J : Finset A} (h : I ⊆ J) :
+    C(𝒜₂.regLocusSlice h, (𝒜₁.union 𝒜₂).regLocusSlice h) :=
+  (𝒜₁.regLocusInr 𝒜₂ J).restrictMapsTo fun y hy ↦
+    (𝒜₁.regLocusInr_mem_regLocusSlice_iff 𝒜₂ h y).2 hy
 
 @[simp]
 theorem coe_regLocusSliceInr_apply {I J : Finset A} (h : I ⊆ J) (y : 𝒜₂.regLocusSlice h) :
     (𝒜₁.regLocusSliceInr 𝒜₂ h y : (𝒜₁.union 𝒜₂).regLocus J) = 𝒜₁.regLocusInr 𝒜₂ J y :=
-  (rfl)
+  ContinuousMap.coe_restrictMapsTo_apply _ _ _
 
 /-- The inclusion of the slices of the regular loci is an open embedding. -/
 theorem isOpenEmbedding_regLocusSliceInr {I J : Finset A} (h : I ⊆ J) :
@@ -443,6 +439,7 @@ theorem isOpenEmbedding_regLocusSliceInr {I J : Finset A} (h : I ⊆ J) :
 
 /-- For `I ⊆ J`, the inclusions of the slices and of the regular loci at `I` commute with the
 footprint maps of the slices. -/
+@[simp]
 theorem regLocusSliceFootprint_regLocusSliceInr {I J : Finset A} (h : I ⊆ J)
     (y : 𝒜₂.regLocusSlice h) :
     (𝒜₁.union 𝒜₂).regLocusSliceFootprint h (𝒜₁.regLocusSliceInr 𝒜₂ h y) =
@@ -475,17 +472,15 @@ theorem preimage_regZeroSetInr_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) :
 
 /-- For `I ⊆ J`, the inclusion of the part of `Z₂_J` over `X₂_I^reg` in the part `W_IJ` of `Z_J`
 over `X_I^reg`: the restriction of `Z₂_J → Z_J`. -/
-def regZeroSetSliceInr {I J : Finset A} (h : I ⊆ J) :
-    C(𝒜₂.regZeroSetSlice h, (𝒜₁.union 𝒜₂).regZeroSetSlice h) where
-  toFun x :=
-    ⟨𝒜₁.regZeroSetInr 𝒜₂ J x, (𝒜₁.regZeroSetInr_mem_regZeroSetSlice_iff 𝒜₂ h x).2 x.property⟩
-  continuous_toFun :=
-    ((𝒜₁.regZeroSetInr 𝒜₂ J).continuous.comp continuous_subtypeVal).subtype_mk _
+noncomputable def regZeroSetSliceInr {I J : Finset A} (h : I ⊆ J) :
+    C(𝒜₂.regZeroSetSlice h, (𝒜₁.union 𝒜₂).regZeroSetSlice h) :=
+  (𝒜₁.regZeroSetInr 𝒜₂ J).restrictMapsTo fun x hx ↦
+    (𝒜₁.regZeroSetInr_mem_regZeroSetSlice_iff 𝒜₂ h x).2 hx
 
 @[simp]
 theorem coe_regZeroSetSliceInr_apply {I J : Finset A} (h : I ⊆ J) (x : 𝒜₂.regZeroSetSlice h) :
     (𝒜₁.regZeroSetSliceInr 𝒜₂ h x : (𝒜₁.union 𝒜₂).regZeroSet J) = 𝒜₁.regZeroSetInr 𝒜₂ J x :=
-  (rfl)
+  ContinuousMap.coe_restrictMapsTo_apply _ _ _
 
 /-- The inclusion of the parts of the regular zero sets over the regular loci is an open
 embedding. -/
@@ -496,6 +491,7 @@ theorem isOpenEmbedding_regZeroSetSliceInr {I J : Finset A} (h : I ⊆ J) :
 
 /-- For `I ⊆ J`, the inclusions of the parts `W_IJ` and of the regular zero sets at `I` commute
 with the footprint maps `W_IJ → Z_I`. -/
+@[simp]
 theorem regZeroSetSliceFootprint_regZeroSetSliceInr {I J : Finset A} (h : I ⊆ J)
     (x : 𝒜₂.regZeroSetSlice h) :
     (𝒜₁.union 𝒜₂).regZeroSetSliceFootprint h (𝒜₁.regZeroSetSliceInr 𝒜₂ h x) =
@@ -513,10 +509,8 @@ inclusion of the parts and the inclusion `Z₂_J → Z_J` commutes, as a square 
 theorem ofHom_subtypeVal_comp_regZeroSetInr {I J : Finset A} (h : I ⊆ J) :
     ofHom (ContinuousMap.subtypeVal (𝒜₂.regZeroSetSlice h)) ≫ ofHom (𝒜₁.regZeroSetInr 𝒜₂ J) =
       ofHom (𝒜₁.regZeroSetSliceInr 𝒜₂ h) ≫
-        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSetSlice h)) := by
-  ext x
-  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, ContinuousMap.subtypeVal_apply,
-    coe_regZeroSetSliceInr_apply]
+        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSetSlice h)) :=
+  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _).symm
 
 /-- `regZeroSetSliceFootprint_regZeroSetSliceInr` as a square of morphisms of `TopCat`. -/
 theorem ofHom_regZeroSetSliceInr_comp_regZeroSetSliceFootprint {I J : Finset A} (h : I ⊆ J) :
