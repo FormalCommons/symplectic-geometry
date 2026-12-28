@@ -117,40 +117,21 @@ theorem pushforward_prodMFSetMap_prodMFSet {Z : CircleMFSet.{v}} {M' : MFSet.{0}
     ⟨_, IsIso.inv_hom_id_apply
       (CircleCell.Hom.totalIso (Hom.cellHom (prodMFSetMap f g) (a.idx, b.idx))) x⟩
   obtain ⟨⟨p, q⟩, u⟩ := y
-  have hf : ∀ y, (pushforward f a).val.map
-      (CircleCell.Hom.totalIso (Hom.cellHom f a.idx) y) =
-        Prod.map id (Hom.spaceMap f) (a.val.map y) := fun y =>
-    (pushforward_val_map_apply f a _).trans
-      (congrArg (fun z => Prod.map id (Hom.spaceMap f) (a.val.map z))
-        (IsIso.hom_inv_id_apply _ y))
-  have hg : (MFSet.CellMapFamily.pushforward g b).val (g.iso b.idx q) = b.val q :=
-    (MFSet.CellMapFamily.pushforward_val_apply g b _).trans
-      (congrArg b.val (IsIso.hom_inv_id_apply _ q))
-  refine (pushforward_val_map_apply _ _ _).trans ?_
-  refine (congrArg (fun z => Prod.map id (Hom.spaceMap f) ((prodMFSet hX' a b).val.map z))
-    (IsIso.hom_inv_id_apply
-      (CircleCell.Hom.totalIso (Hom.cellHom (prodMFSetMap f g) (a.idx, b.idx)))
-      ((p, q), u))).trans ?_
+  -- Both sides at the image of `((p, q), u)`: the left by the value of `pushforward` there, the
+  -- right by the value of the isomorphism of total cells of `prodMFSetMap f g` there.
+  refine (pushforward_val_map_totalIso_apply _ _ _).trans ?_
   refine (congrArg (Prod.map id (Hom.spaceMap f))
     (prodMFSet_val_map_apply_mk hX' a b p q u)).trans ?_
-  have hT : CircleCell.Hom.totalIso (Hom.cellHom (prodMFSetMap f g) (a.idx, b.idx)) ((p, q), u) =
-      ((((Hom.base f).iso a.idx p, g.iso b.idx q),
-        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) (Hom.shift f a.idx p) u) :
-        ((Z.prodMFSet M').circleCell ((Hom.base f).map a.idx, g.map b.idx)).total) := by
-    rw [CircleCell.Hom.totalIso_apply]
-    refine Prod.ext (PLCell.Iso.hom_prod_apply ((Hom.base f).iso a.idx) (g.iso b.idx) (p, q)) ?_
-    rw [Hom.cellHom_shift, prodMFSetMap_shift_apply]
   refine Eq.trans ?_ (congrArg
-    (prodMFSet hX' (pushforward f a) (MFSet.CellMapFamily.pushforward g b)).val.map hT).symm
+    (prodMFSet hX' (pushforward f a) (MFSet.CellMapFamily.pushforward g b)).val.map
+    (totalIso_cellHom_prodMFSetMap_apply f g (a.idx, b.idx) p q u)).symm
   refine Eq.trans ?_ (prodMFSet_val_map_apply_mk hX' (pushforward f a)
-    (MFSet.CellMapFamily.pushforward g b) ((Hom.base f).iso a.idx p) (g.iso b.idx q)
-    (HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) (Hom.shift f a.idx p) u)).symm
-  have hp : (pushforward f a).val.map ((((Hom.base f).iso a.idx p,
-      HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) (Hom.shift f a.idx p) u)) :
-        (Z.circleCell ((Hom.base f).map a.idx)).total) =
-      Prod.map id (Hom.spaceMap f) (a.val.map (p, u)) :=
-    (congrArg (pushforward f a).val.map (CircleCell.Hom.totalIso_apply _ _)).symm.trans (hf (p, u))
-  rw [hp, hg]
+    (MFSet.CellMapFamily.pushforward g b) _ _ _).symm
+  have hp := (congrArg (pushforward f a).val.map
+    (CircleCell.Hom.totalIso_apply (Hom.cellHom f a.idx) (p, u))).symm.trans
+      (pushforward_val_map_totalIso_apply f a (p, u))
+  rw [Hom.cellHom_baseIso, Hom.cellHom_shift] at hp
+  rw [hp, MFSet.CellMapFamily.pushforward_val_iso_apply]
   simp only [Prod.map_apply, Prod.map_fst, Prod.map_snd, id_eq]
 
 
@@ -163,7 +144,7 @@ theorem map_equivariantFamilyMap_prodMFSet {X₁ : Type w} [TopologicalSpace X�
     (φ : C(X, X₁)) (hφ : ∀ (c : Circle) (x : X), φ (c • x) = c • φ x) (ψ : C(X', X₁'))
     {m n : ℕ} (a : (Y.equivariantFamily X).Generator m) (b : (M.cellMapFamily X').Generator n) :
     (prodMFSet hX' a b).map ((Y.prodMFSet M).equivariantFamilyMap (φ.prodMap ψ)
-        fun c x => Prod.ext (hφ c x.1) ((congrArg ψ (hX' c x.2)).trans (hX₁' c (ψ x.2)).symm)) =
+        (φ.prodMap_smul_of_smul_eq_self hφ ψ hX' hX₁')) =
       prodMFSet hX₁' (a.map (Y.equivariantFamilyMap φ hφ)) (MFSet.CellMapFamily.postcomp ψ b) := by
   refine MFSet.Family.Generator.ext rfl ((EquivariantCellMap.cast_eq_iff rfl _ _).mpr fun x => ?_)
   rw [eqToHom_refl, CategoryTheory.id_apply]
@@ -298,8 +279,8 @@ theorem intChainsMap_comp_intChainsCrossMFSet {X₁ : Type w} [TopologicalSpace 
     (φ : C(X, X₁)) (hφ : ∀ (c : Circle) (x : X), φ (c • x) = c • φ x) (ψ : C(X', X₁'))
     {p q n : ℕ} (h : p + q = n) :
     MFSet.Family.intChainsMap ((Y.prodMFSet M).equivariantFamilyMap (φ.prodMap ψ)
-        fun c x => Prod.ext (hφ c x.1) ((congrArg ψ (hX' c x.2)).trans (hX₁' c (ψ x.2)).symm))
-          n ∘ₗ intChainsCrossMFSet Y M X X' hX' p q n h =
+        (φ.prodMap_smul_of_smul_eq_self hφ ψ hX' hX₁')) n ∘ₗ
+        intChainsCrossMFSet Y M X X' hX' p q n h =
       intChainsCrossMFSet Y M X₁ X₁' hX₁' p q n h ∘ₗ
         TensorProduct.map (MFSet.Family.intChainsMap (Y.equivariantFamilyMap φ hφ) p)
           (M.intChainsMap ψ q) := by
@@ -381,8 +362,7 @@ theorem chainsMap_f_comp_chainsCrossMFSet {X₁ : Type w} [TopologicalSpace X₁
     (φ : C(X, X₁)) (hφ : ∀ (c : Circle) (x : X), φ (c • x) = c • φ x) (ψ : C(X', X₁'))
     {p q n : ℕ} (h : p + q = n) :
     ((MFSet.Family.chainsMap R ((Y.prodMFSet M).equivariantFamilyMap (φ.prodMap ψ)
-        fun c x => Prod.ext (hφ c x.1)
-          ((congrArg ψ (hX' c x.2)).trans (hX₁' c (ψ x.2)).symm))).f n).hom ∘ₗ
+        (φ.prodMap_smul_of_smul_eq_self hφ ψ hX' hX₁'))).f n).hom ∘ₗ
         chainsCrossMFSet Y M X X' R hX' p q n h =
       chainsCrossMFSet Y M X₁ X₁' R hX₁' p q n h ∘ₗ
         TensorProduct.map ((MFSet.Family.chainsMap R (Y.equivariantFamilyMap φ hφ)).f p).hom
@@ -479,8 +459,7 @@ theorem chainsProdMFSet_comp_chainsMap {X₁ : Type} [TopologicalSpace X₁] [Mu
     (φ : C(X, X₁)) (hφ : ∀ (c : Circle) (x : X), φ (c • x) = c • φ x) (ψ : C(X', X₁')) :
     chainsProdMFSet Y M X X' R hX' ≫
         MFSet.Family.chainsMap R ((Y.prodMFSet M).equivariantFamilyMap (φ.prodMap ψ)
-          fun c x => Prod.ext (hφ c x.1)
-            ((congrArg ψ (hX' c x.2)).trans (hX₁' c (ψ x.2)).symm)) =
+          (φ.prodMap_smul_of_smul_eq_self hφ ψ hX' hX₁')) =
       (MFSet.Family.chainsMap R (Y.equivariantFamilyMap φ hφ) ⊗ₘ MFSet.chainsMap R ψ) ≫
         chainsProdMFSet Y M X₁ X₁' R hX₁' := by
   ext n : 1

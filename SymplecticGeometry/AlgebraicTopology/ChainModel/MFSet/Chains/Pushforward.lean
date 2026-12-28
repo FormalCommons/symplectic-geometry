@@ -228,6 +228,13 @@ example {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator n) (x : Z.cel
     (pushforward f g).val x = g.val (inv (f.iso g.idx) x) := by
   simp only [↓pushforward_val_apply]
 
+/-- The map of the image of a generator `g` under `f`, at the image of a point `x` under the
+isomorphism of cells of `f` at the index of `g`, is the map of `g` at `x`. -/
+theorem pushforward_val_iso_apply {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator n)
+    (x : Y.cell g.idx) :
+    (pushforward f g).val (f.iso g.idx x) = g.val x :=
+  (pushforward_val_apply f g _).trans (congrArg g.val (IsIso.hom_inv_id_apply _ x))
+
 /-- The image of a generator under the identity of an MF-set is the generator. -/
 @[simp]
 theorem pushforward_id {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
