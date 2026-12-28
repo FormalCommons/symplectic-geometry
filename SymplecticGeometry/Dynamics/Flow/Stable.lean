@@ -35,6 +35,9 @@ or unstable set of `p` (`Flow.exists_apply_ne_of_mem_stableSet_of_ne`,
 `Flow.exists_apply_ne_of_mem_unstableSet_of_ne`), and every point of `Wᵘ(a) ∩ Wˢ(b)` with
 `a ≠ b` (`Flow.exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne`).
 
+In a Hausdorff space, every point of a chain `x 0, …, x (k + 1)` joined by trajectories
+`z j ∈ Wᵘ(x j) ∩ Wˢ(x (j + 1))` is a rest point (`Flow.fixed_of_chain`).
+
 Each point of the stable set of `p` is the image, under the flow at minus some natural number
 `n`, of a point of the stable set in a given neighbourhood of `p`
 (`Flow.stableSet_subset_iUnion_image_inter`), since its orbit at the times `n` tends to `p`.
@@ -78,6 +81,16 @@ fixed by every time map of a flow `φ` of `ℝ` lies in `Wᵘ(a) ∩ Wˢ(b)`, th
 theorem eq_of_mem_unstableSet_inter_stableSet_of_forall_eq [T1Space α] {φ : Flow ℝ α}
     {a b x : α} (hx : ∀ t, φ t x = x) (h : x ∈ unstableSet φ a ∩ stableSet φ b) : a = b :=
   (eq_of_mem_unstableSet hx h.1).symm.trans (eq_of_mem_stableSet hx h.2)
+
+/-- **Every point of a chain of trajectories is a rest point.** In a Hausdorff space, let
+`x 0, …, x (k + 1)` be points and `z j ∈ Wᵘ(x j) ∩ Wˢ(x (j + 1))` for a flow `φ` of `ℝ`. Then
+every time map of `φ` fixes each `x i`, as the source or the target of some `z j`. The chain has
+at least one trajectory: a single point need not be a rest point. -/
+theorem fixed_of_chain [T2Space α] {φ : Flow ℝ α} {k : ℕ} {x : Fin (k + 2) → α}
+    {z : Fin (k + 1) → α}
+    (hz : ∀ j : Fin (k + 1), z j ∈ unstableSet φ (x j.castSucc) ∩ stableSet φ (x j.succ))
+    (i : Fin (k + 2)) (t : ℝ) : φ t (x i) = x i :=
+  Fin.cases (fixed_of_mem_unstableSet (hz 0).1 t) (fun j ↦ fixed_of_mem_stableSet (hz j).2 t) i
 
 /-- **The flow moves a point on an orbit between two different points.** In a T1 space, if `x`
 lies in `Wᵘ(a) ∩ Wˢ(b)` for a flow `φ` of `ℝ` and `a ≠ b`, then `φ t x ≠ x` for some time `t`. -/

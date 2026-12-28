@@ -45,6 +45,10 @@ spaces.
 * `SymplecticGeometry.OrbitFiber.isCancelSMul`: if the orbit fibres form a principal `G`-bundle
   (`TauCeti.PrincipalBundle`), the action of `G` on `X` is free, by Tau Ceti's
   `TauCeti.PrincipalBundle.smul_eq_smul_iff`.
+* `SymplecticGeometry.OrbitFiber.principalBundle_iff`: the orbit fibres form a principal
+  `G`-bundle for an atlas exactly when its charts turn the action of `G` into multiplication on
+  the fibre coordinate; `SymplecticGeometry.OrbitFiber.trivialization_apply_smul` is the forward
+  direction.
 
 ## References
 
@@ -130,6 +134,40 @@ theorem isCancelSMul [TopologicalSpace G] [TopologicalSpace X]
     exact (PrincipalBundle.smul_eq_smul_iff (P := OrbitFiber G X)
       (p := (⟨x, rfl⟩ : OrbitFiber G X (Quotient.mk _ x)))).1
       (Subtype.ext (by simpa only [coe_op_smul] using h))
+
+section Principal
+
+variable [TopologicalSpace G] [TopologicalSpace X]
+
+/-- The charts of an atlas of the orbit projection `X → X ⧸ G` for which the orbit fibres form a
+principal `G`-bundle turn the action of `G` on `X` into multiplication on the fibre
+coordinate. -/
+theorem trivialization_apply_smul (A : MapFiber.Atlas G (Quotient.mk (orbitRel G X)))
+    (hA : letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G X))
+    {t : Trivialization G (Quotient.mk (orbitRel G X))} (ht : t ∈ A.charts) {x : X}
+    (hx : Quotient.mk _ x ∈ t.baseSet) (g : G) : (t (g • x)).2 = (t x).2 * g := by
+  let := A.fiberBundle
+  have : MemTrivializationAtlas t.toMapFiber := ⟨(A.mem_trivializationAtlas_iff _).2 ⟨t, ht, rfl⟩⟩
+  have h := t.toMapFiber.snd_apply_smul (by rwa [t.toMapFiber_baseSet])
+    (⟨x, rfl⟩ : OrbitFiber G X (Quotient.mk _ x)) g
+  simpa only [Trivialization.toMapFiber_apply, MapFiber.totalSpaceHomeomorph_apply,
+    coe_op_smul] using h
+
+/-- The orbit fibres of `X` form a principal `G`-bundle for an atlas `A` of the orbit projection
+`X → X ⧸ G` if and only if every chart of `A` turns the action of `G` on `X` into multiplication
+on the fibre coordinate. The converse direction is Tau Ceti's
+`TauCeti.MapFiber.Atlas.principalBundle`, for the right action `MulAction.toMulOpposite`. -/
+theorem principalBundle_iff (A : MapFiber.Atlas G (Quotient.mk (orbitRel G X))) :
+    (letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G X)) ↔
+      ∀ t ∈ A.charts, ∀ x, Quotient.mk _ x ∈ t.baseSet → ∀ g : G,
+        (t (g • x)).2 = (t x).2 * g := by
+  refine ⟨fun hA t ht x hx g ↦ trivialization_apply_smul A hA ht hx g, fun h ↦ ?_⟩
+  let := toMulOpposite G X
+  exact A.principalBundle quotientMk_toMulOpposite_smul fun t ht x hx g ↦ by
+    rw [toMulOpposite_op_smul]
+    exact h t ht x hx g
+
+end Principal
 
 end OrbitFiber
 
