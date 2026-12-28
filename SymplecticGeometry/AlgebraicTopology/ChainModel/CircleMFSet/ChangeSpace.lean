@@ -93,30 +93,24 @@ theorem circleCell_changeSpace (i : Y.base.ι) :
 /-- The morphism from `Y` to the circle MF-set with space changed along `e`: the map of spaces
 `e`, the identity of the bases, and the shifts `0`. -/
 @[expose]
-def toChangeSpace : Y ⟶ Y.changeSpace e he hE where
-  spaceMap := e
-  spaceMap_smul := he
-  base := 𝟙 Y.base
-  shift _ _ := 0
-  isPLMap_shift _ := isPLMap_const _ _ 0
-  smul_map i n := by
-    rw [AddCircle.toCircle_zero, one_smul]
-    -- The index `(𝟙 Y.base).map i` is `i` by `MFSet.id_map`, which `rw` cannot use here since the
-    -- isomorphism of cells depends on it; the map of `changeSpace` is `e ∘ Y.map` by definition.
-    exact congrArg (fun x => e (Y.map i x)) (CategoryTheory.id_apply n)
+def toChangeSpace : Y ⟶ Y.changeSpace e he hE :=
+  -- The index `(𝟙 Y.base).map i` is `i` by `MFSet.id_map`, which `rw` cannot use here since the
+  -- isomorphism of cells depends on it; the map of `changeSpace` is `e ∘ Y.map` by definition.
+  Hom.ofBase e he (𝟙 Y.base) fun i n =>
+    congrArg (fun x => e (Y.map i x)) (CategoryTheory.id_apply n)
 
 @[simp]
 theorem toChangeSpace_spaceMap : Hom.spaceMap (Y.toChangeSpace e he hE) = e :=
-  (rfl)
+  Hom.ofBase_spaceMap _ _ _ _
 
 @[simp]
 theorem toChangeSpace_base : Hom.base (Y.toChangeSpace e he hE) = 𝟙 Y.base :=
-  (rfl)
+  Hom.ofBase_base _ _ _ _
 
 @[simp]
 theorem toChangeSpace_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
     Hom.shift (Y.toChangeSpace e he hE) i n = 0 :=
-  (rfl)
+  Hom.ofBase_shift_apply _ _ _ _ i n
 
 /-- The morphism from `Y` to the circle MF-set with changed space is injective on indices. -/
 theorem toChangeSpace_injective : Function.Injective (Hom.base (Y.toChangeSpace e he hE)).map :=

@@ -214,28 +214,22 @@ theorem boundary_circleCell (s : (boundary hE X).base.ι) :
 
 /-- The inclusion of the circle MF-set of the boundary of a circle cell into that of its faces:
 the inclusion `MFSet.boundaryι` of the bases, the identity of `E`, and shifts `0`. -/
-def boundaryι : boundary hE X ⟶ faces hE X where
-  spaceMap := ContinuousMap.id E
-  spaceMap_smul _ _ := rfl
-  base := MFSet.boundaryι X.base
-  shift _ _ := 0
-  isPLMap_shift _ := isPLMap_const _ _ 0
-  smul_map s n := by
-    rw [AddCircle.toCircle_zero, one_smul]
-    exact congrArg X.map (congrArg Subtype.val (CategoryTheory.id_apply n))
+def boundaryι : boundary hE X ⟶ faces hE X :=
+  Hom.ofBase (ContinuousMap.id E) (fun _ _ => rfl) (MFSet.boundaryι X.base) fun _ n =>
+    congrArg X.map (congrArg Subtype.val (CategoryTheory.id_apply n))
 
 @[simp]
 theorem boundaryι_spaceMap : Hom.spaceMap (boundaryι hE X) = ContinuousMap.id E :=
-  (rfl)
+  Hom.ofBase_spaceMap _ _ _ _
 
 @[simp]
 theorem boundaryι_base : Hom.base (boundaryι hE X) = MFSet.boundaryι X.base :=
-  (rfl)
+  Hom.ofBase_base _ _ _ _
 
 @[simp]
 theorem boundaryι_shift_apply (s : (boundary hE X).base.ι) (n : (boundary hE X).base.cell s) :
     Hom.shift (boundaryι hE X) s n = 0 :=
-  (rfl)
+  Hom.ofBase_shift_apply _ _ _ _ s n
 
 /-- The inclusion of the boundary of a circle cell into its faces is injective on indices. -/
 theorem boundaryι_injective : Function.Injective (Hom.base (boundaryι hE X)).map :=
@@ -620,33 +614,28 @@ theorem attachCells_faceShift_attachCellsIdx (a : α)
 
 /-- The morphism from `Y` to the attachment of circle cells: the identity of the space, the
 morphism `MFSet.toAttachCells` of the bases, and shifts `0`. -/
-def toAttachCells : Y ⟶ attachCells b hb where
-  spaceMap := ContinuousMap.id Y.space
-  spaceMap_smul _ _ := rfl
-  base := MFSet.toAttachCells fun a => Hom.base (b a)
-  shift _ _ := 0
-  isPLMap_shift _ := isPLMap_const _ _ 0
-  smul_map i n := by
-    rw [AddCircle.toCircle_zero, one_smul, MFSet.toAttachCells_iso, attachCells_map,
-      ContinuousMap.id_apply]
-    -- At an index of `Y`, `attachCellsMap b` is the map of `Y` by its definition.
-    exact MFSet.apply_eqToHom_cell _ (fun p => ⇑(attachCellsMap b p))
-      (j := (MFSet.toAttachCells fun a => Hom.base (b a)).map i) rfl n
+def toAttachCells : Y ⟶ attachCells b hb :=
+  Hom.ofBase (ContinuousMap.id Y.space) (fun _ _ => rfl)
+    (MFSet.toAttachCells fun a => Hom.base (b a)) fun i n => by
+      rw [MFSet.toAttachCells_iso, attachCells_map, ContinuousMap.id_apply]
+      -- At an index of `Y`, `attachCellsMap b` is the map of `Y` by its definition.
+      exact MFSet.apply_eqToHom_cell _ (fun p => ⇑(attachCellsMap b p))
+        (j := (MFSet.toAttachCells fun a => Hom.base (b a)).map i) rfl n
 
 @[simp]
 theorem toAttachCells_spaceMap :
     Hom.spaceMap (toAttachCells b hb) = ContinuousMap.id Y.space :=
-  (rfl)
+  Hom.ofBase_spaceMap _ _ _ _
 
 @[simp]
 theorem toAttachCells_base :
     Hom.base (toAttachCells b hb) = MFSet.toAttachCells fun a => Hom.base (b a) :=
-  (rfl)
+  Hom.ofBase_base _ _ _ _
 
 @[simp]
 theorem toAttachCells_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
     Hom.shift (toAttachCells b hb) i n = 0 :=
-  (rfl)
+  Hom.ofBase_shift_apply _ _ _ _ i n
 
 /-- The morphism from `Y` to the attachment of circle cells is injective on indices. -/
 theorem toAttachCells_injective : Function.Injective (Hom.base (toAttachCells b hb)).map :=
