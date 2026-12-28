@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.NotBubbling
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 import TauCeti.Order.Filter.AtTopBot
+import TauCeti.Topology.Compactification.OnePoint.Nhds
 import TauCeti.Topology.Sequences.Basic
 
 /-!

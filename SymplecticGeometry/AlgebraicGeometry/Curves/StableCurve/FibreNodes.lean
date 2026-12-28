@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Basic
 import SymplecticGeometry.Topology.Perfect
 
 /-!

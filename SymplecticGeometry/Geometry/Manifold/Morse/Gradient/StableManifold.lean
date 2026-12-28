@@ -116,6 +116,8 @@ submanifold given by a slice chart.
 * `SymplecticGeometry.finrank_span_mtangentConeAt_stableSet_negGradientFlow` and
   `SymplecticGeometry.finrank_span_mtangentConeAt_unstableSet_negGradientFlow`: these tangent
   spaces have dimension the Morse coindex and the Morse index.
+* `SymplecticGeometry.finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow`: the
+  normal spaces of the stable set have dimension the Morse index.
 * `SymplecticGeometry.isOpen_stableSet_negGradientFlow_of_manifoldMorseIndex_eq_zero` and
   `SymplecticGeometry.isOpen_unstableSet_negGradientFlow_of_manifoldMorseIndex_eq_finrank`: the
   stable set of a critical point of index `0` and the unstable set of one of index `finrank ℝ E`
@@ -628,6 +630,27 @@ theorem finrank_span_mtangentConeAt_stableSet_negGradientFlow
   obtain ⟨q, hyq, hq, hslice⟩ := hS 1 hf y hy
   rw [hslice.finrank_span_mtangentConeAt one_ne_zero hq L.isClosed_of_finiteDimensional hyq hy,
     hL]
+
+/-- **The dimension of the normal spaces of the stable set.** Let `g` be a smooth Riemannian
+metric on a compact boundaryless manifold, `f` a `C^2` function and `a` a nondegenerate critical
+point of `f`. At every point `y` of the stable set of `a` under the flow of `-∇f`, the quotient
+of the tangent space by the span of the tangent cone of that set has dimension the Morse index of
+`a`. -/
+theorem finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a : M}
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) {y : M}
+    (hy : y ∈ Flow.stableSet (negGradientFlow g hf) a) :
+    finrank ℝ (TangentSpace 𝓘(ℝ, E) y ⧸
+        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) a) y)) =
+      manifoldMorseIndex 𝓘(ℝ, E) f a := by
+  have h₁ := Submodule.finrank_quotient_add_finrank
+    (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) a) y))
+  have h₂ : manifoldMorseIndex 𝓘(ℝ, E) f a ≤ finrank ℝ E := manifoldMorseIndex_le_finrank
+  rw [finrank_span_mtangentConeAt_stableSet_negGradientFlow g hf ha hy] at h₁
+  -- `Submodule.finrank_quotient_add_finrank` reads the tangent space at `y` as `E`.
+  exact (by omega : finrank ℝ (E ⧸ Submodule.span ℝ
+    (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) a) y)) =
+      manifoldMorseIndex 𝓘(ℝ, E) f a)
 
 /-- **The tangent spaces of the unstable set of a nondegenerate critical point.** Let `g` be a
 smooth Riemannian metric on a compact boundaryless manifold, `f` a `C^2` function and `a` a
