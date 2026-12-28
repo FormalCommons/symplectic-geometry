@@ -211,18 +211,18 @@ variable {X} {X' : Type} [TopologicalSpace X'] [MulAction Circle X'] [Continuous
 /-- **The isomorphism of the equivariant chains of the standard simplicial circle MF-set with the
 singular chains of the orbit space is natural** in continuous equivariant maps `f : X → X'`: the
 map of equivariant chains induced by `f` corresponds to the map of singular chains induced by the
-map of orbit spaces `(X × E)/S¹ → (X' × E)/S¹` (`CircleMFSet.orbitProdMap`). -/
+map of orbit spaces `(X × E)/S¹ → (X' × E)/S¹` (`orbitProdMap`). -/
 @[reassoc]
 theorem chainsMap_comp_simplicialChainsIso_hom (f : C(X, X'))
     (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) :
     MFSet.Family.chainsMap R ((simplicial hE).equivariantFamilyMap f hf) ≫
         (simplicialChainsIso hE X' R).hom =
       (simplicialChainsIso hE X R).hom ≫
-        (singularChains R).map (TopCat.ofHom ((simplicial hE).orbitProdMap f hf)) := by
+        (singularChains R).map (TopCat.ofHom (orbitProdMap E f hf)) := by
   rw [simplicialChainsIso_hom, simplicialChainsIso_hom,
     MFSet.Family.chainsMap_comp_chainsPushforward_assoc R (simplicialOrbitFamilyHom hE X)
       (simplicialOrbitFamilyHom hE X') _
-      (MFSet.simplicial.cellMapFamilyMap ((simplicial hE).orbitProdMap f hf))
+      (MFSet.simplicial.cellMapFamilyMap (orbitProdMap E f hf))
       fun i σ => by
         rw [simplicialOrbitFamilyHom_app, MFSet.cellMapFamilyMap_app,
           simplicialOrbitFamilyHom_app, equivariantFamilyMap_app,
@@ -232,7 +232,7 @@ theorem chainsMap_comp_simplicialChainsIso_hom (f : C(X, X'))
         rfl,
     MFSet.Family.chainsMap_cellMapFamilyMap]
   exact congrArg (_ ≫ ·) (MFSet.chainsMap_comp_simplicialChainsIso_hom R
-    (TopCat.ofHom ((simplicial hE).orbitProdMap f hf)))
+    (TopCat.ofHom (orbitProdMap E f hf)))
 
 end SymplecticGeometry.CircleMFSet
 
