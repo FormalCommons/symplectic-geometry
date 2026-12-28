@@ -71,9 +71,8 @@ vertices: the singular simplex of dimension `V.card - 1` that maps a point `x` t
 under `f` of the point of the face at `V` that `PLCell.simplexFaceIso n V` sends to `x`. -/
 def singularFace {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) (V : (PLCell.simplex.{u} n).Idx) :
     C(PLCell.simplex.{u} (V.val.card - 1), B) :=
-  f.comp ⟨fun x => (inv (PLCell.simplexFaceIso n V) x).val,
-    continuous_subtypeVal.comp
-      (map_continuous (ConcreteCategory.hom (inv (PLCell.simplexFaceIso n V))))⟩
+  f.comp ((ContinuousMap.subtypeVal _).comp
+    (ContinuousMap.ofClass (ConcreteCategory.hom (inv (PLCell.simplexFaceIso n V)))))
 
 /-- The face of a singular simplex `f` at `V` maps `x` to the image under `f` of the inverse of
 `PLCell.simplexFaceIso n V` at `x`. -/

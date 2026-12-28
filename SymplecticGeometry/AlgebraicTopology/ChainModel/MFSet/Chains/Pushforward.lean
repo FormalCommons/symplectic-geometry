@@ -96,7 +96,7 @@ restrictions to the faces since `f` is compatible with the face identifications
 (`MFSet.Hom.faceIso_comp_iso`). -/
 @[expose]
 def cellMapFamilyHomOver (f : Y ⟶ Z) : (Y.cellMapFamily X).HomOver f (Z.cellMapFamily X) where
-  app i σ := σ.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (f.iso i)))⟩
+  app i σ := σ.comp (ContinuousMap.ofClass (ConcreteCategory.hom (inv (f.iso i))))
   app_res i t σ := by
     refine (cast_continuousMap_eq_iff (f.map_faceIdx i t) _ _).mpr fun x => ?_
     have h : inv (f.iso (Y.faceIdx i t)) ≫ inv (Y.faceIso i t) =

@@ -123,8 +123,8 @@ def faceAt {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (t : (Y.base.cell i).
   map := ⟨fun x => σ.map (inv (Y.toMFSet.faceIso i
       ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx)) x).val,
     σ.map.continuous.comp (continuous_subtypeVal.comp
-      (map_continuous (ConcreteCategory.hom (inv (Y.toMFSet.faceIso i
-        ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx))))))⟩
+      (ContinuousMap.ofClass (ConcreteCategory.hom (inv (Y.toMFSet.faceIso i
+        ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx))))).continuous)⟩
   map_add p a b := by
     simp only [ContinuousMap.coe_mk]
     rw [toMFSet_faceIso, MFSet.inv_circleShearFaceIso_apply_add, σ.map_add]

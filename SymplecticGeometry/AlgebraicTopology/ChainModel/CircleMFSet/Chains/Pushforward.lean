@@ -106,16 +106,16 @@ component. -/
 def pushforward (f : Y ⟶ Z) {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) :
     Z.EquivariantCellMap X ((Hom.base f).map i) where
   map := ((ContinuousMap.id X).prodMap (Hom.spaceMap f)).comp (σ.map.comp
-    ⟨_, map_continuous (ConcreteCategory.hom
-      (inv (CircleCell.Hom.totalIso (Hom.cellHom f i))))⟩)
+    (ContinuousMap.ofClass (ConcreteCategory.hom
+      (inv (CircleCell.Hom.totalIso (Hom.cellHom f i))))))
   map_add p a b := by
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, CircleCell.Hom.inv_totalIso,
-      CircleCell.Hom.totalIso_apply]
+    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_ofClass,
+      CircleCell.Hom.inv_totalIso, CircleCell.Hom.totalIso_apply]
     rw [← add_assoc, σ.map_add]
     exact Prod.ext rfl (Hom.spaceMap_smul f _ _)
   snd_map p := by
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, ContinuousMap.prodMap_apply,
-      Prod.map_snd]
+    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_ofClass,
+      ContinuousMap.prodMap_apply, Prod.map_snd]
     rw [σ.snd_map, ← CircleCell.totalMap_postcomp_apply _ (Hom.spaceMap_smul f),
       ← CircleCell.Hom.totalMap_totalIso_apply (Hom.cellHom f i), IsIso.inv_hom_id_apply]
 
