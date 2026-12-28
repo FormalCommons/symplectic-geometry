@@ -9,8 +9,8 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reg
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.GluedNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Mark
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Thick
-import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
 # Regluing with an extra point off the node locus
@@ -185,9 +185,7 @@ theorem eventually_reglueMove_notMem_nodeLocus_of_flagPoint (hC : C.IsStable)
       C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2 ∉ nodeLocus (K ⊕ M) := by
   -- Near the base point, on the thick domain, the regluing is given by the cross ratios of the
   -- plumbings of `C.bubbleNode f`, whose parameters tend to `((0, 0), m₀)`.
-  have hdet' : ∀ e, (C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e).det ≠ 0 :=
-    C.extendBubbleNode_mem f (s := {A : Matrix (Fin 2) (Fin 2) ℂ | A.det ≠ 0}) hdet (by simp)
-      (by simp [Matrix.det_fin_two_of])
+  have hdet' := C.det_extendBubbleNode_ne_zero f hdet
   have hm := (C.bubbleNode f).eventually_branchCrossRatios_mem_moduliSet _
     (eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ)
     (bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)) (IsStable.bubbleNode C f hC) hdet'
@@ -204,9 +202,8 @@ theorem eventually_reglueMove_notMem_nodeLocus_of_flagPoint (hC : C.IsStable)
   have hu : (Matrix.adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 /
       (Matrix.adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1 ≠ 0 := by
     refine div_ne_zero (fun h₀ ↦ hns ?_) h₁
-    exact (C.isAtStayingNode_def Z _ _ v p.2).2 ⟨(f, s), hv,
-      C.eq_zero_of_mem_reglueThickDomain hpT hv h₀ h₁,
-      (Matrix.adjugate_mul_affine_mulVec_zero_eq_zero_iff _ _ _).1 h₀⟩
+    exact C.isAtStayingNode_of_adjugate_mulVec_eq_zero hv
+      (C.eq_zero_of_mem_reglueThickDomain hpT hv h₀ h₁) h₀
   have hside := bubbleNodeGluing_side (C := C) (f := f) s p.1.1.2
     ((Matrix.adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 /
       (Matrix.adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1)
