@@ -206,12 +206,11 @@ theorem readUnstable_snd_snd_fst_eq_zero_of_isBrokenEndChainsChart
     (q : ((univ.pi fun _ : Fin l ↦ Icc 0 a') ×ˢ (S ×ˢ K) : Set _)) {j : Fin (k + 1)}
     (hj : (e q : Chains M (k + 1)).2.1 j = 0) :
     (D.B j).readUnstable ((e q : Chains M (k + 1)).2.2 j).1 = 0 := by
-  obtain ⟨hP, hpar, -⟩ := isPadEndsChart_def.1 he.isPadEndsChart q
-  rw [hP]
+  rw [he.isPadEndsChart.coe_apply q]
   refine ht.readUnstable_snd_snd_fst_eq_zero hΓ hS₀
     (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size
       he.subset_closedBall he.isPadEndsChart q) ?_
-  rw [← hpar]
+  rw [← he.isPadEndsChart.snd_fst_apply q]
   exact hj
 
 end IsGluingTower

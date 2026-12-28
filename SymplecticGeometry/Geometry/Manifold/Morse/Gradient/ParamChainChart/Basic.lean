@@ -702,6 +702,61 @@ theorem isPadEndsChart_def {Y : Type*} {n : ℕ}
   Iff.rfl
 
 variable {D} in
+/-- A map that is a chart `P` with zeros put at the ends of its box parameters takes each point
+`(τ, y, v)` of its domain to the chain `P (τ', y, v)`, where `τ'` is `τ` with a `0` put first if
+`bs` and last if `be` (`Fin.padEnds`). -/
+theorem IsPadEndsChart.coe_apply {Y : Type*} {n : ℕ}
+    {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {Q : Set ((Fin k → ℝ) × Y × (D.B n).unstable)}
+    {C : Set (Chains M (n + 1))} {e : Q → C} (he : D.IsPadEndsChart Γ P hk e) (q : Q) :
+    (e q : Chains M (n + 1)) = P (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) :=
+  (isPadEndsChart_def.1 he q).1
+
+variable {D} in
+/-- For a map `e` that is a chart with zeros put at the ends of its box parameters, the box
+parameters of the chain `e (τ, y, v)` are `τ` with a `0` put first if `bs` and last if `be`
+(`Fin.padEnds`). -/
+theorem IsPadEndsChart.snd_fst_apply {Y : Type*} {n : ℕ}
+    {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {Q : Set ((Fin k → ℝ) × Y × (D.B n).unstable)}
+    {C : Set (Chains M (n + 1))} {e : Q → C} (he : D.IsPadEndsChart Γ P hk e) (q : Q) :
+    (e q : Chains M (n + 1)).2.1 = Fin.padEnds (Nat.le.intro hk.symm) q.val.1 :=
+  (isPadEndsChart_def.1 he q).2.1
+
+variable {D} in
+/-- The pieces of a map `e` that is a chart with zeros put at the ends of its box parameters, at
+a positive box parameter: if `τ'` is `τ` padded by `Fin.padEnds` and `0 < τ' i`, then the piece
+`i` of `e (τ, y, v)` is a piece of box `i` of box time `-Real.log (τ' i)`
+(`BoxChainData.segmentPieces`), along the entrance disc that `Γ i` gives on the chain through the
+first `i` boxes, with free exit. -/
+theorem IsPadEndsChart.mem_segmentPieces_of_pos {Y : Type*} {n : ℕ}
+    {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {Q : Set ((Fin k → ℝ) × Y × (D.B n).unstable)}
+    {C : Set (Chains M (n + 1))} {e : Q → C} (he : D.IsPadEndsChart Γ P hk e) (q : Q)
+    {i : Fin (n + 1)} (hi : 0 < Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i) :
+    (e q : Chains M (n + 1)).2.2 i ∈ D.segmentPieces i
+      (Γ i (e q : Chains M (n + 1)).1
+        (Fin.take i i.isLt.le (Fin.padEnds (Nat.le.intro hk.symm) q.val.1))
+        (Fin.take i i.isLt.le (e q : Chains M (n + 1)).2.2)
+        (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i))
+      univ (-Real.log (Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i)) :=
+  (isPadEndsChart_def.1 he q).2.2.1 i hi
+
+variable {D} in
+/-- For a map `e` that is a chart with zeros put at the ends of its box parameters, with `τ'` the
+padding of `τ` by `Fin.padEnds`, `τ' i = 0` exactly when the piece `i` of `e (τ, y, v)` enters on
+the stable set and leaves on the unstable set of the critical point `c (i + 1)`. -/
+theorem IsPadEndsChart.eq_zero_iff {Y : Type*} {n : ℕ}
+    {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {Q : Set ((Fin k → ℝ) × Y × (D.B n).unstable)}
+    {C : Set (Chains M (n + 1))} {e : Q → C} (he : D.IsPadEndsChart Γ P hk e) (q : Q)
+    (i : Fin (n + 1)) :
+    Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i = 0 ↔
+      ((e q : Chains M (n + 1)).2.2 i).1 ∈ (negGradientFlow g hf).stableSet (D.c (i + 1)) ∧
+        ((e q : Chains M (n + 1)).2.2 i).2 ∈ (negGradientFlow g hf).unstableSet (D.c (i + 1)) :=
+  (isPadEndsChart_def.1 he q).2.2.2 i
+
+variable {D} in
 /-- Whether a map is a chart `P` with zeros put at the ends of its box parameters depends only on
 the chains that it gives, not on the set of chains that it lands in. -/
 theorem IsPadEndsChart.congr {Y : Type*} {n : ℕ}
@@ -721,7 +776,7 @@ theorem IsPadEndsChart.coe_apply_of_fst_eq_zero {Y : Type*} {n : ℕ}
     {hk : n + 1 = bs.toNat + k + be.toNat} {Q : Set ((Fin k → ℝ) × Y × (D.B n).unstable)}
     {C : Set (Chains M (n + 1))} {e : Q → C} (he : D.IsPadEndsChart Γ P hk e) {q : Q}
     (hq : q.val.1 = 0) : (e q : Chains M (n + 1)) = P (0, q.val.2) := by
-  rw [(isPadEndsChart_def.1 he q).1, hq, Fin.padEnds_zero]
+  rw [he.coe_apply q, hq, Fin.padEnds_zero]
 
 variable {D} in
 /-- **A parametrization restricted to the face of the ends of a trajectory.** Let `P` be a
