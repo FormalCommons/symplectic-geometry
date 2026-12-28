@@ -320,6 +320,18 @@ theorem pushforward_val_map_apply {n : ℕ} (f : Y ⟶ Z) (g : (Y.equivariantFam
         (inv (CircleCell.Hom.totalIso (Hom.cellHom f g.idx)) p)) :=
   EquivariantCellMap.pushforward_map_apply f g.val p
 
+/-- The map of the image of a generator `g` under `f`, at the image of a point `y` under the
+isomorphism of total cells of `f` at the index of `g`, is the map of `g` at `y` followed by the map
+of spaces of `f` on the second component. -/
+theorem pushforward_val_map_totalIso_apply {n : ℕ} (f : Y ⟶ Z)
+    (g : (Y.equivariantFamily X).Generator n) (y : (Y.circleCell g.idx).total) :
+    EquivariantCellMap.map (X := X) (pushforward f g).val
+        (CircleCell.Hom.totalIso (Hom.cellHom f g.idx) y) =
+      Prod.map id (Hom.spaceMap f) (EquivariantCellMap.map (X := X) g.val y) :=
+  (pushforward_val_map_apply f g _).trans
+    (congrArg (fun z => Prod.map id (Hom.spaceMap f) (EquivariantCellMap.map (X := X) g.val z))
+      (IsIso.hom_inv_id_apply _ y))
+
 /-- The image of a generator under the identity of a circle MF-set is the generator. -/
 @[simp]
 theorem pushforward_id {n : ℕ} (g : (Y.equivariantFamily X).Generator n) :

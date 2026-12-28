@@ -7,10 +7,13 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.GluedNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Mark
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Thick
 
 /-!
-# Regluing with an extra point off the node locus, near a point off the flag points
+# Regluing with an extra point off the node locus
 
 Let `C` be a stable tree of spheres, `y` homogeneous coordinates of its actual special points as
 in `TreeCurve.markVector_branchMatrix_zero_ne_zero`, and `Z e` invertible matrices of Möbius
@@ -31,6 +34,19 @@ when `ofHomogeneous w₀` is not a special point of `v`
 (`TreeCurve.eventually_continuousAt_reglueMove`) and when it is the point of a mark of `v`
 (`TreeCurve.eventually_continuousAt_reglueMove_of_mark`).
 
+Near a flag point of `v` this argument fails: there the value at the base point is the node itself
+(`TreeCurve.eventually_reglueMove_zero_eq_remarkMove_of_flagPoint`). For `w₀` at the flag point of
+a branch `(f, s)` on `v`, the file shows instead that `reglueMove` is off the node locus at the
+points `w` of the thick domain `TreeCurve.reglueThickDomain` that are at no node that stays
+(`TreeCurve.eventually_reglueMove_notMem_nodeLocus_of_flagPoint`). On the thick domain,
+`reglueMove` is given by the cross ratios of a plumbing of `C.bubbleNode f`
+(`TreeCurve.eventually_reglueMove_eq_mkD_bubbleNode`), whose parameters tend to the base
+parameters (`TreeCurve.tendsto_reglueBubbleNodeParams`). Off a node that stays, the gluing
+parameter `u` of the node of the new sphere on the side of `(f, s)` is nonzero, since for `u = 0`
+the node `f` stays on the thick domain (`TreeCurve.eq_zero_of_mem_reglueThickDomain`). Gluing a
+node of the new sphere moves the new mark off the node locus
+(`TreeCurve.eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus`).
+
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_notMem_nodeLocus_of_continuousAt`:
@@ -40,9 +56,14 @@ when `ofHomogeneous w₀` is not a special point of `v`
   `w₀` off the special points of `v`, the regluing with an extra point is off the node locus.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_notMem_nodeLocus_of_mark`: the
   same near a point `w₀ ≠ 0` at a mark of `v`.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_notMem_nodeLocus_of_flagPoint`:
+  near a point `w₀ ≠ 0` at the flag point of a branch on `v`, the regluing with an extra point is
+  off the node locus on the thick domain, at the points at no node that stays.
 
 ## References
 
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Appendix D.
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Appendix C, §C.1.
 -/
@@ -145,6 +166,50 @@ theorem eventually_reglueMove_notMem_nodeLocus_of_mark (hC : C.IsStable)
   refine C.eventually_reglueMove_notMem_nodeLocus_of_continuousAt y hy hZ hC hyC hw₀
     (hpt ▸ C.marking.point_notMem_flagPointSet l)
     (C.eventually_continuousAt_reglueMove_of_mark y hy hZ hl hw₀ hwl hC hdet).self_of_nhds
+
+include hy hZ in
+/-- **The regluing with an extra point is off the node locus near a flag point, on the thick
+domain.** Let `C` be stable, let the matrices `Z e` be invertible, let `y` be homogeneous
+coordinates of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero`, let
+`(f, s)` be a branch on `v`, and let `w₀ ≠ 0` be proportional to the coordinates `y (inl (f, s))`
+of its flag point. Then, for `(((σ, τ), x), w)` near `(((0, 0), x₀), w₀)`, where
+`x₀ j = y (inr (inr j))`, with `w` in the thick domain of `(σ, τ)` on `v` and not at a node that
+stays, `C.reglueMove hC y Z σ τ x v w` lies off the node locus of the universal curve. -/
+theorem eventually_reglueMove_notMem_nodeLocus_of_flagPoint (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0) {f : C.Flag} {s : Bool} (hv : (flagPoint C.data (f, s)).1 = v)
+    (hw₀ : w₀ ≠ 0) (hd₀ : (Matrix.of ![y (.inl (f, s)), w₀]).det = 0) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v →
+      ¬ C.IsAtStayingNode Z p.1.1.1 p.1.1.2 v p.2 →
+      C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2 ∉ nodeLocus (K ⊕ M) := by
+  -- Near the base point, on the thick domain, the regluing is given by the cross ratios of the
+  -- plumbings of `C.bubbleNode f`, whose parameters tend to `((0, 0), m₀)`.
+  have hdet' := C.det_extendBubbleNode_ne_zero f hdet
+  have hm := (C.bubbleNode f).eventually_branchCrossRatios_mem_moduliSet _
+    (eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ)
+    (bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)) (IsStable.bubbleNode C f hC) hdet'
+  have hn := C.eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus hC hdet y hy hZ f
+  filter_upwards [eventually_nhdsWithin_iff.1
+      ((C.tendsto_reglueBubbleNodeParams y hZ hv (hdet (f, s)) hw₀ hd₀).eventually (hm.and hn)),
+    C.eventually_reglueMove_eq_mkD_bubbleNode y hy hZ hC hv (hdet (f, s)) hw₀ hd₀,
+    C.eventually_adjugate_mulVec_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀] with p hp he h₁ hpT hns
+  obtain ⟨hm, hn⟩ := hp hpT
+  rw [he hpT, Subtype.mkD_of_pos hm]
+  refine hn ?_ hm
+  -- Off a node that stays, the gluing parameter `u` of the node of the new sphere on the side
+  -- of `(f, s)` is nonzero: for `u = 0` the node `f` stays on the thick domain.
+  have hu : (Matrix.adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 /
+      (Matrix.adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1 ≠ 0 := by
+    refine div_ne_zero (fun h₀ ↦ hns ?_) h₁
+    exact C.isAtStayingNode_of_adjugate_mulVec_eq_zero hv
+      (C.eq_zero_of_mem_reglueThickDomain hpT hv h₀ h₁) h₀
+  have hside := bubbleNodeGluing_side (C := C) (f := f) s p.1.1.2
+    ((Matrix.adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 /
+      (Matrix.adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1)
+  cases s <;> simp only [Bool.cond_false, Bool.cond_true] at hside
+  · exact Or.inr (by rw [hside]; exact hu)
+  · exact Or.inl (by rw [hside]; exact hu)
 
 end TreeCurve
 

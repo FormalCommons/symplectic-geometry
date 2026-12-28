@@ -64,6 +64,9 @@ image of its maps in `E ⧸ Circle`.
 
 ## Main results
 
+* `SymplecticGeometry.CircleMFSet.sigma_mk_plShiftSetoid_eq_of_smul`: maps from standard simplices
+  of equal dimensions that differ by a piecewise-linear shift give the same index.
+
 * `SymplecticGeometry.CircleMFSet.plShiftFace_top`,
   `SymplecticGeometry.CircleMFSet.plShiftFace_plShiftFace`: the face of a class at the greatest
   set of vertices, and the faces of faces.
@@ -144,6 +147,19 @@ theorem plShiftSetoid_mk_eq_mk_iff {n : ℕ} {g g' : C(simplex.{0} n, E)} :
       ∃ p : simplex.{0} n → AddCircle (1 : ℝ),
         (simplex.{0} n).triangulation.IsPLMap addCircle p ∧ ∀ x, (p x).toCircle • g x = g' x :=
   Quotient.eq.trans plShiftSetoid_r
+
+/-- Two continuous maps from standard simplices of equal dimensions `n = m` to `E` give the same
+pair of a dimension and a class up to piecewise-linear shifts when the second, read on the first
+simplex through `eqToHom`, is a piecewise-linear shift of the first. -/
+theorem sigma_mk_plShiftSetoid_eq_of_smul {n m : ℕ} (h : n = m) {g : C(simplex.{0} n, E)}
+    {g' : C(simplex.{0} m, E)} {p : simplex.{0} n → AddCircle (1 : ℝ)}
+    (hp : (simplex.{0} n).triangulation.IsPLMap addCircle p)
+    (hg : ∀ x, (p x).toCircle • g x = g' (eqToHom (congrArg simplex h) x)) :
+    (⟨⟨n⟩, Quotient.mk _ g⟩ : Σ n : ULift.{0} ℕ, Quotient (plShiftSetoid E n.down)) =
+      ⟨⟨m⟩, Quotient.mk _ g'⟩ := by
+  subst h
+  refine congrArg (Sigma.mk _) (plShiftSetoid_mk_eq_mk_iff.2 ⟨p, hp, fun x => ?_⟩)
+  rw [hg x, eqToHom_refl, id_apply]
 
 /-- The chosen representative of the class of `g` for `CircleMFSet.plShiftSetoid` is a
 piecewise-linear shift of `g`. -/
