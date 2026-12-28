@@ -65,6 +65,7 @@ any PL circle bundle (`ERRATA.md`, *Circle cells of $S^1$-MF-sets are trivial ci
   circle cell of an index, and the identifications of its faces.
 * `SymplecticGeometry.CircleMFSet.Hom`, `SymplecticGeometry.CircleMFSet.instCategory`: morphisms
   of circle MF-sets, and their category.
+* `SymplecticGeometry.CircleMFSet.baseFunctor`: the functor to the MF-sets of bases.
 * `SymplecticGeometry.CircleMFSet.Hom.cellHom`: a morphism of circle MF-sets at an index, as a
   morphism of circle cells.
 * `SymplecticGeometry.CircleMFSet.toMFSet`, `SymplecticGeometry.CircleMFSet.forget`: the MF-set
@@ -362,6 +363,23 @@ theorem comp_base (f : Y ⟶ Y') (g : Y' ⟶ Y'') : Hom.base (f ≫ g) = Hom.bas
 theorem comp_shift_apply (f : Y ⟶ Y') (g : Y' ⟶ Y'') (i : Y.base.ι) (n : Y.base.cell i) :
     Hom.shift (f ≫ g) i n =
       Hom.shift f i n + Hom.shift g ((Hom.base f).map i) ((Hom.base f).iso i n) :=
+  (rfl)
+
+/-- The functor that sends a circle MF-set to its MF-set of bases, and a morphism to its morphism
+of bases. -/
+@[expose, implicit_reducible]
+def baseFunctor : CircleMFSet.{v} ⥤ MFSet.{0} where
+  obj Y := Y.base
+  map f := Hom.base f
+  map_id _ := rfl
+  map_comp _ _ := rfl
+
+@[simp]
+theorem baseFunctor_obj (Y : CircleMFSet.{v}) : baseFunctor.obj Y = Y.base :=
+  (rfl)
+
+@[simp]
+theorem baseFunctor_map (f : Y ⟶ Y') : baseFunctor.map f = Hom.base f :=
   (rfl)
 
 /-! ### The MF-set of total cells -/
