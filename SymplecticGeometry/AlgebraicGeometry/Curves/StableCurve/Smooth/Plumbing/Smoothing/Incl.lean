@@ -640,9 +640,7 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs Z y τ r)
     rw [← hs, ← htg]
     exact C.transitionMatrix_src_tgt _ e
   have hB : C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z' ≠ 0 := fun h0 ↦ by
-    have hd : (C.branchMatrix Z τ e).det ≠ 0 := by
-      rw [det_branchMatrix]
-      exact mul_ne_zero (neg_ne_zero.2 ht) (mul_ne_zero (hr.det_ne_zero _) (hr.det_ne_zero _))
+    have hd := C.det_branchMatrix_ne_zero ht (hr.det_ne_zero e) (hr.det_ne_zero _)
     exact hd (Matrix.exists_mulVec_eq_zero_iff.1 ⟨_, OnePoint.toHomogeneous_ne_zero z', h0⟩)
   have hz : OnePoint.ofHomogeneous (C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z') = z := by
     conv_rhs => rw [← OnePoint.ofHomogeneous_toHomogeneous z]

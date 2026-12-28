@@ -400,10 +400,8 @@ theorem det_transitionMatrix_branchMatrix_ne_zero_of_contractClass_eq
     (hZ : ∀ e, (Z e).det ≠ 0) (hτ : ∀ f ∈ S, τ f ≠ 0) {u w : C.V}
     (h : C.data.contractClass S u = C.data.contractClass S w) :
     (C.transitionMatrix (C.branchMatrix Z τ) u w).det ≠ 0 :=
-  C.det_transitionMatrix_ne_zero_of_crosses fun e he ↦ by
-    rw [det_branchMatrix]
-    exact mul_ne_zero (neg_ne_zero.2 (hτ _ ((FlagPairData.contractClass_eq_iff C.isTree).1 h e he)))
-      (mul_ne_zero (hZ _) (hZ _))
+  C.det_transitionMatrix_ne_zero_of_crosses fun e he ↦ C.det_branchMatrix_ne_zero
+    (hτ _ ((FlagPairData.contractClass_eq_iff C.isTree).1 h e he)) (hZ _) (hZ _)
 
 /-- **Splitting at a component of the class.** Let the coordinate matrices be invertible and the
 gluing parameters of the nodes of `S` not vanish, let `v` and `u` lie in one class of the curve
