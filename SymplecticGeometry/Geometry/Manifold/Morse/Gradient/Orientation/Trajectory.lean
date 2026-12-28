@@ -192,6 +192,25 @@ theorem surjective_fst_trajectoryComparison_comp_inclusion (hpq : p ≠ q)
   field_simp
 
 
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M] in
+/-- Points whose Morse indices differ are distinct: if `ind p = k + 1 + ind q`, then `p ≠ q`. -/
+theorem ne_of_manifoldMorseIndex_eq_add_one_add {k : ℕ}
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = k + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q) : p ≠ q := by
+  rintro rfl
+  omega
+
+variable (g) in
+/-- The target `ℝ × T_z M ⧸ T_z W^s(q)` of the comparison map at a point `z` of `W^s(q)`, for a
+nondegenerate critical point `q`, has dimension `1 + ind q`. -/
+theorem finrank_prod_quotient_span_mtangentConeAt_stableSet
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+    (hz : z ∈ (negGradientFlow g hf).stableSet q) :
+    Module.finrank ℝ (ℝ × (TangentSpace 𝓘(ℝ, E) z ⧸
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z))) =
+      1 + manifoldMorseIndex 𝓘(ℝ, E) f q := by
+  rw [Module.finrank_prod, Module.finrank_self,
+    finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz]
+
 namespace IsMorseSmaleGradient
 
 variable (h : IsMorseSmaleGradient g f)
@@ -503,6 +522,157 @@ theorem finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level {k : ℕ}
   have := h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex
     hf hp hq hpq hz
   omega
+
+variable {k : ℕ} (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = k + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q)
+  {c : ℝ}
+
+/-- **The orientation of a level slice of `W^u(p) ∩ W^s(q)`.** Let the negative gradient of `f`
+be Morse–Smale, `p` and `q` nondegenerate critical points with `ind p = k + 1 + ind q`, and `op`,
+`oq` orientations of their unstable tangent spaces. At a point `z` of the level slice
+`W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, this is the orientation of the tangent space of the level slice
+induced, subspace first, through the short exact sequence
+`0 → T_z(W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}) → T_z W^u(p) → ℝ × T_z M ⧸ T_z W^s(q) → 0` of the inclusion
+and the comparison map `v ↦ (-df_z v, [v])`, by the orientation
+`unstableSetOrientation g hf hp op` of `T_z W^u(p)` and the product of the standard orientation
+of `ℝ` with the coorientation `stableCoorientation g hf hq oq` of `W^s(q)`. -/
+noncomputable def unstableSetInterStableSetLevelOrientation
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    Orientation ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+        f ⁻¹' {c}) z)) (Fin k) :=
+  Orientation.shortExactLeft (Submodule.inclusion_injective _)
+    (h.exact_inclusion_trajectoryComparison hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
+    (h.surjective_trajectoryComparison hf
+      (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
+      (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
+      (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz.1)
+    (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hk₁ hz)
+    (finrank_prod_quotient_span_mtangentConeAt_stableSet g hf hq hz.1.2)
+    (Orientation.reindex ℝ _ (finCongr (hk₁.trans (add_assoc _ _ _)))
+      (unstableSetOrientation g hf hp op hz.1.1))
+    ((Module.Basis.singleton (Fin 1) ℝ).orientation.prod (stableCoorientation g hf hq oq hz.1.2)
+      (Module.finrank_self ℝ)
+      (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz.1.2))
+
+/-- The defining formula of
+`SymplecticGeometry.IsMorseSmaleGradient.unstableSetInterStableSetLevelOrientation`. -/
+theorem unstableSetInterStableSetLevelOrientation_def
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz =
+      Orientation.shortExactLeft (Submodule.inclusion_injective _)
+        (h.exact_inclusion_trajectoryComparison hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
+        (h.surjective_trajectoryComparison hf
+          (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
+          (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
+          (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz.1)
+        (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hk₁ hz)
+        (finrank_prod_quotient_span_mtangentConeAt_stableSet g hf hq hz.1.2)
+        (Orientation.reindex ℝ _ (finCongr (hk₁.trans (add_assoc _ _ _)))
+          (unstableSetOrientation g hf hp op hz.1.1))
+        ((Module.Basis.singleton (Fin 1) ℝ).orientation.prod
+          (stableCoorientation g hf hq oq hz.1.2) (Module.finrank_self ℝ)
+          (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz.1.2)) :=
+  (rfl)
+
+/-- The orientation of the level slice, followed by the standard orientation of `ℝ` and the
+coorientation of `W^s(q)`, induces the orientation of `W^u(p)` through the short exact sequence
+of the comparison map. -/
+@[simp]
+theorem shortExact_unstableSetInterStableSetLevelOrientation
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    Orientation.shortExact (Submodule.inclusion_injective _)
+        (h.exact_inclusion_trajectoryComparison hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
+        (h.surjective_trajectoryComparison hf
+          (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
+          (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
+          (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz.1)
+        (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz)
+        ((Module.Basis.singleton (Fin 1) ℝ).orientation.prod
+          (stableCoorientation g hf hq oq hz.1.2) (Module.finrank_self ℝ)
+          (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz.1.2))
+        (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hk₁ hz)
+        (finrank_prod_quotient_span_mtangentConeAt_stableSet g hf hq hz.1.2) =
+      Orientation.reindex ℝ _ (finCongr (hk₁.trans (add_assoc _ _ _)))
+        (unstableSetOrientation g hf hp op hz.1.1) :=
+  Orientation.shortExact_shortExactLeft _ _ _ _ _ _ _
+
+/-- **The characterization of the orientation of a level slice**: it is the unique orientation
+of the tangent space of the level slice which, followed by the standard orientation of `ℝ` and
+the coorientation of `W^s(q)`, induces the orientation of `W^u(p)`. -/
+theorem unstableSetInterStableSetLevelOrientation_eq_iff
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c})
+    (o : Orientation ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+        f ⁻¹' {c}) z)) (Fin k)) :
+    h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz = o ↔
+      Orientation.shortExact (Submodule.inclusion_injective _)
+          (h.exact_inclusion_trajectoryComparison hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
+          (h.surjective_trajectoryComparison hf
+            (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
+            (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
+            (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz.1) o
+          ((Module.Basis.singleton (Fin 1) ℝ).orientation.prod
+            (stableCoorientation g hf hq oq hz.1.2) (Module.finrank_self ℝ)
+            (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz.1.2))
+          (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hk₁ hz)
+          (finrank_prod_quotient_span_mtangentConeAt_stableSet g hf hq hz.1.2) =
+        Orientation.reindex ℝ _ (finCongr (hk₁.trans (add_assoc _ _ _)))
+          (unstableSetOrientation g hf hp op hz.1.1) :=
+  Orientation.shortExactLeft_eq_iff _ _ _ _ _ _ _ _
+
+/-- **The positive bases of a level slice.** Let `b` be a basis of the tangent space of the
+level slice at `z`, `e` a basis of `ℝ × T_z M ⧸ T_z W^s(q)` whose orientation is the standard
+orientation of `ℝ` followed by the coorientation of `W^s(q)` (for instance `(1, 0)` followed by
+the vectors `(0, eⱼ)` of a positive basis `(eⱼ)` of the normal space), and `B` a basis of the
+tangent space of `W^u(p)` at `z` made of `b` followed by lifts of `e` along the comparison map
+(a lift of `(1, 0)` may be taken a positive multiple of `-∇f z`). Then `b` is positive for the
+orientation of the level slice exactly when `B` is positive for the orientation of `W^u(p)`. -/
+theorem unstableSetInterStableSetLevelOrientation_eq_orientation_iff
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c})
+    (b : Module.Basis (Fin k) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+        f ⁻¹' {c}) z)))
+    (e : Module.Basis (Fin (1 + manifoldMorseIndex 𝓘(ℝ, E) f q)) ℝ
+      (ℝ × (TangentSpace 𝓘(ℝ, E) z ⧸
+        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z))))
+    (he : e.orientation = (Module.Basis.singleton (Fin 1) ℝ).orientation.prod
+      (stableCoorientation g hf hq oq hz.1.2) (Module.finrank_self ℝ)
+      (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz.1.2))
+    (B : Module.Basis (Fin (k + (1 + manifoldMorseIndex 𝓘(ℝ, E) f q))) ℝ
+      (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)))
+    (hB₁ : ∀ i, B (Fin.castAdd _ i) = Submodule.inclusion
+      (span_mtangentConeAt_unstableSet_inter_stableSet_level_le_unstableSet hf) (b i))
+    (hB₂ : ∀ j, trajectoryComparison g hf p q z (B (Fin.natAdd k j)) = e j) :
+    h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz = b.orientation ↔
+      B.orientation = Orientation.reindex ℝ _ (finCongr (hk₁.trans (add_assoc _ _ _)))
+        (unstableSetOrientation g hf hp op hz.1.1) := by
+  rw [unstableSetInterStableSetLevelOrientation_eq_iff, ← he,
+    Orientation.shortExact_basis_orientation _ _ _ _ _ b e B hB₁ hB₂]
+
+/-- **Reversing the orientation at `p` reverses the orientation of a level slice.** -/
+@[simp]
+theorem unstableSetInterStableSetLevelOrientation_neg_left
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    h.unstableSetInterStableSetLevelOrientation hf hp hq (-op) oq hk₁ hz =
+      -h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz := by
+  rw [unstableSetInterStableSetLevelOrientation_def, unstableSetInterStableSetLevelOrientation_def,
+    unstableSetOrientation_neg, Orientation.reindex_neg, Orientation.shortExactLeft_neg_left]
+
+/-- **Reversing the orientation at `q` reverses the orientation of a level slice.** -/
+@[simp]
+theorem unstableSetInterStableSetLevelOrientation_neg_right
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    h.unstableSetInterStableSetLevelOrientation hf hp hq op (-oq) hk₁ hz =
+      -h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz := by
+  rw [unstableSetInterStableSetLevelOrientation_def, unstableSetInterStableSetLevelOrientation_def,
+    stableCoorientation_neg, Orientation.prod_neg_right, Orientation.shortExactLeft_neg_right]
 
 end IsMorseSmaleGradient
 
