@@ -25,8 +25,8 @@ on the chain are those that a breaking analysis gives:
 * over the two ends, the loops of `x_k` converge in the same way to `γ 0` below `c_0 k - R` and to
   `γ (K + 1)` above `c_K k + R`.
 
-They imply that the limit `v j` runs from the loop `γ j` to the loop `γ (j + 1)`
-(`Limit/LevelEnds.lean`), which defines its class.
+They are the conditions of `SymplecticGeometry.IsLevelChain`, and imply that the limit `v j` runs
+from the loop `γ j` to the loop `γ (j + 1)` (`Limit/LevelEnds.lean`), which defines its class.
 
 With trees of spheres `T j z` at the bubbling points, as for one level, this file shows that for
 all large `k` the class of cylinders of the cylinder `i_{χ k}` of `x_{χ k}`, minus the
@@ -91,20 +91,14 @@ cylinder of each, and `c j k`, for `j = 0, …, K`, the shifts of a chain of `K 
 For each level `j`, suppose the hypotheses of
 `exists_pos_forall_eventually_coe_cylinderClass_vsub_eq_neg_sum_sphericalClass` other than those
 on the ends of the pieces and of the limit, for the shifts `c j` and a limit `v j` along the flow
-line `ℓ j` with bubbling points `Z j` and energies `m j`. The hypotheses on the chain are these,
-which a breaking analysis gives:
+line `ℓ j` with bubbling points `Z j` and energies `m j`. Suppose that the shifts form a chain of
+levels on the cylinders `x_k.cylinderMap i_k`, with the loops `γ`, measured through `e`
+(`hchain`, see `IsLevelChain`): consecutive shifts drift apart, and over the necks between the
+levels and over the two ends the loops of `x_k` converge uniformly in `k` to the loops `γ`.
 
-* `hc`: consecutive shifts drift apart, `c (j + 1) k - c j k → +∞`;
-* `hneck`: over the neck between the levels `j` and `j + 1`, the loops of `x_k` converge to the
-  loop `γ (j + 1)` uniformly in `k`: for every `ε > 0` there is `R` such that, for all large `k`,
-  `x_k.cylinderMap i_k (s, t)` is `ε`-close to `γ (j + 1) t` for `c j k + R ≤ s ≤ c (j + 1) k - R`,
-  measured through `e`;
-* `hend₀` and `hend₁`: over the two ends the loops of `x_k` converge in the same way to `γ 0`, for
-  `s ≤ c 0 k - R`, and to `γ (K + 1)`, for `s ≥ c K k + R`.
-
-By `tendsto_atBot_prod_nhds_toLoop_of_chain` and `tendsto_atTop_prod_nhds_toLoop_of_chain`, these
-imply that `v j` tends to `γ j.castSucc` at `-∞` and to `γ j.succ` at `+∞`, so that it has a class
-`CylinderClass.ofAsymptotic` between these two loops.
+By `IsLevelChain.tendsto_atBot_prod_nhds_toLoop` and `IsLevelChain.tendsto_atTop_prod_nhds_toLoop`,
+this implies that `v j` tends to `γ j.castSucc` at `-∞` and to `γ j.succ` at `+∞`, so that it has a
+class `CylinderClass.ofAsymptotic` between these two loops.
 
 Let `l` be an equiconnecting map of `M` on `W`. There is `η₁ > 0` with the following property. Let
 `η j < η₁` be a gap for each level `j`, `χ` a subsequence, and for each level `j` and each
@@ -141,14 +135,7 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sph
     (hconv : ∀ j, TendstoLocallyUniformlyOn
       (fun k y ↦ e ((x k).cylinderMap (i k) (c j k + y.1, y.2))) (fun y ↦ e (v j y)) atTop
       {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z j})
-    (hc : ∀ j : Fin K, Tendsto (fun k ↦ c j.succ k - c j.castSucc k) atTop atTop)
-    (hneck : ∀ j : Fin K, ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s, c j.castSucc k + R ≤ s →
-      s ≤ c j.succ k - R → ∀ t : ℝ,
-        dist (e ((x k).cylinderMap (i k) (s, t))) (e (γ j.succ.castSucc t)) < ε)
-    (hend₀ : ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s ≤ c 0 k - R, ∀ t : ℝ,
-      dist (e ((x k).cylinderMap (i k) (s, t))) (e (γ 0 t)) < ε)
-    (hend₁ : ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s ≥ c (Fin.last K) k + R, ∀ t : ℝ,
-      dist (e ((x k).cylinderMap (i k) (s, t))) (e (γ (Fin.last (K + 1)) t)) < ε)
+    (hchain : IsLevelChain e (fun k ↦ (x k).cylinderMap (i k)) c γ)
     {W : Set (M × M)} {l : M × M → unitInterval → M} (h : TauCeti.IsEquiconnecting W l) :
     ∃ η₁ > 0, ∀ ⦃η : Fin (K + 1) → ℝ⦄, (∀ j, η j < η₁) → ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ →
       ∀ T : ∀ j, ∀ z : Z j, SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
@@ -166,10 +153,8 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sph
               (CylinderClass.ofEquiconnecting h _ _ h₀).trans
                 ((CylinderClass.chain γ fun j ↦ CylinderClass.ofAsymptotic (hv j)
                     (fun s ↦ by simpa using (hvper j s 0).symm)
-                    (tendsto_atBot_prod_nhds_toLoop_of_chain he.continuous he_inj hconv hc hneck
-                      hend₀ j)
-                    (tendsto_atTop_prod_nhds_toLoop_of_chain he.continuous he_inj hconv hc hneck
-                      hend₁ j)).trans
+                    (hchain.tendsto_atBot_prod_nhds_toLoop he.continuous he_inj hconv j)
+                    (hchain.tendsto_atTop_prod_nhds_toLoop he.continuous he_inj hconv j)).trans
                   (CylinderClass.ofEquiconnecting h _ _ h₁).symm) :
               torusClasses
                 (ZerothHomotopy.mk ((x (χ k)).loop (i (χ k)).castSucc))) =
@@ -180,11 +165,12 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sph
                 (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)) := by
   classical
   -- Each limit runs from the loop below its level to the loop above it.
-  have hv₀ := tendsto_atBot_prod_nhds_toLoop_of_chain he.continuous he_inj hconv hc hneck hend₀
-  have hv₁ := tendsto_atTop_prod_nhds_toLoop_of_chain he.continuous he_inj hconv hc hneck hend₁
+  have hv₀ := hchain.tendsto_atBot_prod_nhds_toLoop he.continuous he_inj hconv
+  have hv₁ := hchain.tendsto_atTop_prod_nhds_toLoop he.continuous he_inj hconv
   -- Cut heights in the middle of the necks, increasing for every `k`, and far from the levels
   -- next to them for large `k`.
-  obtain ⟨b, hbmono, hfar⟩ := exists_monotone_forall_eventually_mem_Icc_of_tendsto_sub hc
+  obtain ⟨b, hbmono, hfar⟩ :=
+    exists_monotone_forall_eventually_mem_Icc_of_tendsto_sub hchain.tendsto_sub
   have hw : ∀ k, Continuous ((x k).cylinderMap (i k)) := fun k ↦ (x k).continuous_cylinderMap _
   have hloop : ∀ k s, (x k).cylinderMap (i k) (s, 0) = (x k).cylinderMap (i k) (s, 1) :=
     fun k s ↦ ((x k).cylinderMap_one _ s).symm
@@ -199,7 +185,7 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sph
       dist (e ((x k).cylinderMap (i k) (cutHeight (b k) j (c j k + s), t)))
         (e (γ j.castSucc t)) < ε := by
     intro j ε hε
-    obtain ⟨R, hR⟩ := exists_eventually_forall_dist_lt_of_le_sub_of_chain hneck hend₀ j hε
+    obtain ⟨R, hR⟩ := hchain.exists_eventually_forall_dist_lt_of_le_sub j hε
     refine ⟨R, ?_⟩
     filter_upwards [hR, hfar R] with k hk hb s hs t
     obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
@@ -212,7 +198,7 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sph
       dist (e ((x k).cylinderMap (i k) (cutHeight (b k) j (c j k + s), t)))
         (e (γ j.succ t)) < ε := by
     intro j ε hε
-    obtain ⟨R, hR⟩ := exists_eventually_forall_dist_lt_of_add_le_of_chain hneck hend₁ j hε
+    obtain ⟨R, hR⟩ := hchain.exists_eventually_forall_dist_lt_of_add_le j hε
     refine ⟨R, ?_⟩
     filter_upwards [hR, hfar R] with k hk hb s hs t
     obtain ⟨j, rfl⟩ | rfl := j.eq_castSucc_or_eq_last
