@@ -12,7 +12,6 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Analysis.Matrix.DenseDet
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
-import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Topology.Constructions.Pi
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
@@ -68,8 +67,8 @@ This file goes on from there:
   multiply to a nonzero scalar (`TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node` of
   `Smooth/Plumbing/Matrix.lean`);
 * the same holds when the coordinates `y` of the marks of two labels `i₀` and `j₀` of one
-  component may be dependent: at gluing parameters `0` two marks then have dependent vectors
-  only if they have the same projection or are those two marks
+  component may be dependent: over any field, at gluing parameters `0` two marks then have
+  dependent vectors only if they have the same projection or are those two marks
   (`TreeCurve.pointToward_eq_or_of_det_markVector_branchMatrix_zero_eq_zero`), so the vector of a
   mark of a quadruple is dependent on that of at most one other mark of it
   (`TreeCurve.det_markVector_branchMatrix_zero_ne_zero_of_det_eq_zero`) and the numerator and the
@@ -77,8 +76,9 @@ This file goes on from there:
   (`TreeCurve.crossRatioNum_ne_zero_or_crossRatioDen_ne_zero_branchMatrix_zero`); at gluing
   parameters `0` the cross ratios are the extended cross ratios `OnePoint.crossRatioExtend` of the
   points of the coordinates of the special points, of which no three coincide
-  (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend`); and the cross
-  ratios are continuous near `((0, 0), m₀)`
+  (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend`, which with `i₀ = j₀`
+  gives `TreeCurve.projDiv_crossRatioNum_branchMatrix_zero`); and over `ℂ` the cross ratios are
+  continuous near `((0, 0), m₀)`
   (`TreeCurve.eventually_continuousAt_branchCrossRatios_of_pair`, which with `i₀ = j₀` is the
   continuity under the hypothesis of the previous item) and lie in `moduliSet L`
   (`TreeCurve.eventually_branchCrossRatios_mem_moduliSet_of_pair`), the parameters with every
@@ -379,6 +379,164 @@ theorem exists_equivProjectivization_ofHomogeneous_eq_mk_markVector [DecidableEq
   refine ⟨h0, ?_⟩
   rw [← equivProjectivization_ofHomogeneous h0, hm, ofHomogeneous_smul_of_ne_zero hc]
 
+/-! ### One pair of marks with dependent coordinates -/
+
+section Pair
+
+open Matrix
+
+variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K}
+  (y : C.Flag × Bool ⊕ L → Fin 2 → K) {i₀ j₀ : L}
+  (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+    (Matrix.of ![y p, y q]).det = 0 →
+      p = q ∨ p = .inr i₀ ∧ q = .inr j₀ ∨ p = .inr j₀ ∧ q = .inr i₀)
+  (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
+
+include hy in
+/-- Under `hy`, the coordinates of a flag point are independent of those of every other special
+point of its component. -/
+private theorem eq_inl_of_det_eq_zero_of_pair (p : C.Flag × Bool ⊕ L)
+    (e : (serreGraph C.data).E)
+    (h : (C.marking.specialPoint p).1 = (C.marking.specialPoint (.inl e)).1)
+    (hd : (Matrix.of ![y p, y (.inl e)]).det = 0) : p = .inl e := by
+  rcases hy p _ h hd with h | ⟨-, h⟩ | ⟨-, h⟩
+  · exact h
+  all_goals cases h
+
+include hy hZ in
+/-- **At gluing parameters `0`, dependent vectors of marks have the same projection or are those
+of `i₀` and `j₀`.** Let `y` be homogeneous coordinates of the special points with
+`y (.inl e) = Z e *ᵥ ![0, 1]`, such that two distinct special points of one component have
+independent coordinates unless they are the marks of `i₀` and `j₀`. If the vectors of the marks of
+`i` and `j` on `v`, for the branch matrices with all gluing parameters `0`, are dependent, then
+the two marks have the same projection onto `v`, or they are the marks of `i₀` and `j₀` and both
+lie on `v`. -/
+theorem pointToward_eq_or_of_det_markVector_branchMatrix_zero_eq_zero {v : C.V} {i j : L}
+    (hd : (of ![C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i,
+      C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v j]).det = 0) :
+    C.pointToward v i = C.pointToward v j ∨ (i = i₀ ∧ j = j₀ ∨ i = j₀ ∧ j = i₀) ∧
+      (C.marking.point i).1 = v ∧ (C.marking.point j).1 = v := by
+  obtain ⟨a, ha, c, hc, hi⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y
+    (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ v i
+  obtain ⟨b, hb, d, hd', hj⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y
+    (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ v j
+  rw [hi, hj, det_of_smul_smul] at hd
+  have hab := (mul_eq_zero.1 hd).resolve_left (mul_ne_zero hc hd')
+  have hfst (r : L) (h : C.marking.specialPoint (.inr r) = ⟨v, C.pointToward v i⟩ ∨
+      C.marking.specialPoint (.inr r) = ⟨v, C.pointToward v j⟩) : (C.marking.point r).1 = v := by
+    rw [← Marking.specialPoint_inr]
+    rcases h with h | h <;> exact congrArg Sigma.fst h
+  rcases hy a b ((congrArg Sigma.fst ha).trans (congrArg Sigma.fst hb).symm) hab with
+    rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact Or.inl (congrArg Sigma.snd (ha.symm.trans hb))
+  all_goals
+    obtain rfl := C.eq_of_point_eq_pointToward ((C.marking.specialPoint_inr _).symm.trans ha)
+    obtain rfl := C.eq_of_point_eq_pointToward ((C.marking.specialPoint_inr _).symm.trans hb)
+    simp [hfst _ (Or.inl ha), hfst _ (Or.inr hb)]
+
+include hy hZ in
+/-- **At gluing parameters `0`, the vector of a mark of a quadruple is dependent on that of at most
+one other.** Let `y` be homogeneous coordinates of the special points with
+`y (.inl e) = Z e *ᵥ ![0, 1]`, such that two distinct special points of one component have
+independent coordinates unless they are the marks of `i₀` and `j₀`. For the branch matrices with
+all gluing parameters `0`, let `a`, `b`, `d` be pairwise distinct. If the vectors of the marks of
+`q a` and `q b` on `plumbComponent C q` are dependent, then those of `q b` and `q d` are
+independent. -/
+theorem det_markVector_branchMatrix_zero_ne_zero_of_det_eq_zero (q : Fin 4 ↪ L) {a b d : Fin 4}
+    (hab : a ≠ b) (had : a ≠ d) (hbd : b ≠ d)
+    (h : (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q a),
+      C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q b)]).det =
+        0) :
+    (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q b),
+      C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q d)]).det ≠
+        0 := by
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  set w := C.plumbComponent q
+  -- Dependent vectors of marks have equal projections or are those of the marks `i₀` and `j₀`
+  -- on `w`, and a mark of `q` on `w` is the only one of `q` that projects to its point.
+  have hO (k l : Fin 4) (hk : (C.marking.point (q k)).1 = w)
+      (h : C.pointToward w (q k) = C.pointToward w (q l)) : k = l :=
+    q.injective (eq_of_pointToward_eq_of_fst_eq hk h)
+  have hq (k l : Fin 4) : q k = q l ↔ k = l := q.injective.eq_iff
+  intro h'
+  rcases C.pointToward_eq_or_of_det_markVector_branchMatrix_zero_eq_zero y hy hZ h with
+    h | ⟨h, -, hl⟩ <;>
+    rcases C.pointToward_eq_or_of_det_markVector_branchMatrix_zero_eq_zero y hy hZ h' with
+      h' | ⟨h', hk', -⟩
+  all_goals grind
+
+include hy hZ in
+/-- **At gluing parameters `0`, the numerator and the denominator of a cross ratio do not vanish
+together.** Let `y` be homogeneous coordinates of the special points with
+`y (.inl e) = Z e *ᵥ ![0, 1]`, such that two distinct special points of one component have
+independent coordinates unless they are the marks of `i₀` and `j₀`. Then for the branch matrices
+with all gluing parameters `0`, the numerator or the denominator of the cross ratio of the vectors
+of the marks of a quadruple `q` on `plumbComponent C q` is nonzero. -/
+theorem crossRatioNum_ne_zero_or_crossRatioDen_ne_zero_branchMatrix_zero (q : Fin 4 ↪ L) :
+    C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 ∨
+      C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 := by
+  have H (a b d : Fin 4) :=
+    C.det_markVector_branchMatrix_zero_ne_zero_of_det_eq_zero y hy hZ q (a := a) (b := b) (d := d)
+  have hs {u u' : Fin 2 → K} (h : (of ![u, u']).det = 0) : (of ![u', u]).det = 0 := by
+    rw [det_of_swap, h, neg_zero]
+  rw [crossRatioNum_def, crossRatioDen_def]
+  by_contra! h
+  obtain ⟨hN, hN'⟩ := h
+  rcases mul_eq_zero.1 hN with hN | hN <;> rcases mul_eq_zero.1 hN' with hN' | hN'
+  · exact H 2 1 0 (by decide) (by decide) (by decide) hN (hs hN')
+  · exact H 1 2 3 (by decide) (by decide) (by decide) (hs hN) hN'
+  · exact H 3 0 1 (by decide) (by decide) (by decide) (hs hN) hN'
+  · exact H 0 3 2 (by decide) (by decide) (by decide) hN (hs hN')
+
+include hy hZ in
+/-- **At gluing parameters `0` the cross ratios for the branch matrices are the extended cross
+ratios of the special points, when two marks of one component may share their coordinates.** Let
+`y` be homogeneous coordinates of the special points with `y (.inl e) = Z e *ᵥ ![0, 1]`, such that
+two distinct special points of one component have independent coordinates unless they are the
+marks of `i₀` and `j₀`, and let `p k` be the special point of `plumbComponent C q` at the
+projection of the mark of `q k` onto it. Then the quotient `projDiv` of the numerator by the
+denominator of the cross ratio of the vectors of the marks of `q` on `plumbComponent C q`, for the
+branch matrices with all gluing parameters `0`, is the extended cross ratio
+`OnePoint.crossRatioExtend` of the points `OnePoint.ofHomogeneous (y (p k))`, of which no three
+coincide. With `i₀ = j₀`, where the first three of these points are pairwise distinct, this gives
+`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero`. -/
+theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend [DecidableEq K]
+    (q : Fin 4 ↪ L) {p : Fin 4 → C.Flag × Bool ⊕ L}
+    (hp : ∀ k, C.marking.specialPoint (p k) =
+      ⟨C.plumbComponent q, C.pointToward (C.plumbComponent q) (q k)⟩) :
+    projDiv ↑(C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q)
+        ↑(C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q) =
+      crossRatioExtend fun k ↦ ofHomogeneous (y (p k)) := by
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  set w := C.plumbComponent q
+  set v : Fin 4 → Fin 2 → K := fun k ↦
+    C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) w (q k)
+  -- Equal special points have equal projections.
+  have hpp {k l : Fin 4} (h : p k = p l) : C.pointToward w (q k) = C.pointToward w (q l) := by
+    have hl := hp l
+    rw [← h, hp k] at hl
+    exact eq_of_heq (Sigma.mk.inj hl).2
+  -- The coordinates of the projections are nonzero: a zero vector would be dependent on those of
+  -- the three distinct special points `p 0`, `p 1`, `p 2`.
+  have hy0 (k : Fin 4) : y (p k) ≠ 0 := by
+    intro hz
+    have hd (l : Fin 4) := hy (p k) (p l) (by rw [hp k, hp l]) (by simp [hz, det_fin_two])
+    have := hd 0
+    have := hd 1
+    have := hd 2
+    grind
+  choose hv0 hmk using fun k ↦ C.exists_equivProjectivization_ofHomogeneous_eq_mk_markVector y
+    (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ (hp k) (hy0 k)
+  -- No three of the points coincide: the vector of a mark of `q` is dependent on that of at most
+  -- one other.
+  rw [crossRatioExtend_eq_det (v := v) hv0 hmk fun a b d hab had hbd hpab hpbd ↦
+    C.det_markVector_branchMatrix_zero_ne_zero_of_det_eq_zero y hy hZ q hab had hbd
+      ((eq_iff_det_eq_zero (hmk a) (hmk b)).1 hpab)
+      ((eq_iff_det_eq_zero (hmk b) (hmk d)).1 hpbd), crossRatioNum_def,
+    crossRatioDen_def]
+
+end Pair
+
 /-- **The cross ratios for the branch matrices at gluing parameters `0` are those of the special
 points.** Let `y` be homogeneous coordinates of the special points as in
 `TreeCurve.markVector_branchMatrix_zero_ne_zero`, and let `p k` be the special point of
@@ -399,23 +557,15 @@ theorem projDiv_crossRatioNum_branchMatrix_zero [DecidableEq K]
       crossRatio (ofHomogeneous (y (p 0))) (ofHomogeneous (y (p 1))) (ofHomogeneous (y (p 2)))
         (ofHomogeneous (y (p 3))) := by
   obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-  set w := C.plumbComponent q
-  set v : Fin 4 → Fin 2 → K := fun k ↦
-    C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) w (q k)
-  have hpt {k l : Fin 4} (h : C.pointToward w (q k) ≠ C.pointToward w (q l)) :
+  have hpt {k l : Fin 4}
+      (h : C.pointToward (C.plumbComponent q) (q k) ≠ C.pointToward (C.plumbComponent q) (q l)) :
       ofHomogeneous (y (p k)) ≠ ofHomogeneous (y (p l)) :=
     C.ofHomogeneous_ne_of_pointToward_ne y hy (hp k) (hp l) h
-  -- The coordinates of the projections are nonzero, since `p 0` and `p 1` are distinct special
-  -- points of `w`.
-  have hy0 (k : Fin 4) : y (p k) ≠ 0 := by
-    obtain ⟨l, hl⟩ : ∃ l, p k ≠ p l := by
-      by_contra! h
-      exact hpt h01 (by rw [← h 0, ← h 1])
-    exact Matrix.left_ne_zero_of_det_ne_zero (mt (hy _ _ (by rw [hp k, hp l])) hl)
-  choose hv0 hmk using fun k ↦ C.exists_equivProjectivization_ofHomogeneous_eq_mk_markVector y
-    (fun p e ↦ hy p (.inl e)) hZ (hp k) (hy0 k)
-  rw [crossRatio_eq_det (p := fun k ↦ ofHomogeneous (y (p k))) (v := v) hv0 hmk (hpt h01) (hpt h02)
-    (hpt h12), crossRatioNum_def, crossRatioDen_def]
+  -- This is the case `i₀ = j₀` of the statement for one pair of dependent marks.
+  rw [C.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend y (i₀ := q 0) (j₀ := q 0)
+    (fun a b hab hd ↦ .inl (hy a b hab hd)) hZ q hp]
+  exact crossRatioExtend_of_pairwise_ne (x := fun k ↦ ofHomogeneous (y (p k))) (hpt h01) (hpt h02)
+    (hpt h12)
 
 /-- **At gluing parameters `0` the cross ratios for the branch matrices are those of the tree
 with the special points at the points of their coordinates.** Let `y` be homogeneous coordinates
@@ -653,9 +803,9 @@ theorem eventually_branchCrossRatios_mem_moduliSet [Fintype L] (hC : C.IsStable)
 
 end Moved
 
-/-! ### One pair of marks with dependent coordinates -/
+/-! ### Continuity and moduli-set membership for one pair of dependent marks -/
 
-section Pair
+section PairMoved
 
 open Matrix
 
@@ -665,150 +815,6 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
     (Matrix.of ![y p, y q]).det = 0 →
       p = q ∨ p = .inr i₀ ∧ q = .inr j₀ ∨ p = .inr j₀ ∧ q = .inr i₀)
   (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
-
-include hy in
-/-- Under `hy`, the coordinates of a flag point are independent of those of every other special
-point of its component. -/
-private theorem eq_inl_of_det_eq_zero_of_pair (p : C.Flag × Bool ⊕ L)
-    (e : (serreGraph C.data).E)
-    (h : (C.marking.specialPoint p).1 = (C.marking.specialPoint (.inl e)).1)
-    (hd : (Matrix.of ![y p, y (.inl e)]).det = 0) : p = .inl e := by
-  rcases hy p _ h hd with h | ⟨-, h⟩ | ⟨-, h⟩
-  · exact h
-  all_goals cases h
-
-include hy hZ in
-/-- **At gluing parameters `0`, dependent vectors of marks have the same projection or are those
-of `i₀` and `j₀`.** Let `y` be homogeneous coordinates of the special points with
-`y (.inl e) = Z e *ᵥ ![0, 1]`, such that two distinct special points of one component have
-independent coordinates unless they are the marks of `i₀` and `j₀`. If the vectors of the marks of
-`i` and `j` on `v`, for the branch matrices with all gluing parameters `0`, are dependent, then
-the two marks have the same projection onto `v`, or they are the marks of `i₀` and `j₀` and both
-lie on `v`. -/
-theorem pointToward_eq_or_of_det_markVector_branchMatrix_zero_eq_zero {v : C.V} {i j : L}
-    (hd : (of ![C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i,
-      C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v j]).det = 0) :
-    C.pointToward v i = C.pointToward v j ∨ (i = i₀ ∧ j = j₀ ∨ i = j₀ ∧ j = i₀) ∧
-      (C.marking.point i).1 = v ∧ (C.marking.point j).1 = v := by
-  obtain ⟨a, ha, c, hc, hi⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y
-    (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ v i
-  obtain ⟨b, hb, d, hd', hj⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y
-    (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ v j
-  rw [hi, hj, det_of_smul_smul] at hd
-  have hab := (mul_eq_zero.1 hd).resolve_left (mul_ne_zero hc hd')
-  have hfst (r : L) (h : C.marking.specialPoint (.inr r) = ⟨v, C.pointToward v i⟩ ∨
-      C.marking.specialPoint (.inr r) = ⟨v, C.pointToward v j⟩) : (C.marking.point r).1 = v := by
-    rw [← Marking.specialPoint_inr]
-    rcases h with h | h <;> exact congrArg Sigma.fst h
-  rcases hy a b ((congrArg Sigma.fst ha).trans (congrArg Sigma.fst hb).symm) hab with
-    rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact Or.inl (congrArg Sigma.snd (ha.symm.trans hb))
-  all_goals
-    obtain rfl := C.eq_of_point_eq_pointToward ((C.marking.specialPoint_inr _).symm.trans ha)
-    obtain rfl := C.eq_of_point_eq_pointToward ((C.marking.specialPoint_inr _).symm.trans hb)
-    simp [hfst _ (Or.inl ha), hfst _ (Or.inr hb)]
-
-include hy hZ in
-/-- **At gluing parameters `0`, the vector of a mark of a quadruple is dependent on that of at most
-one other.** Let `y` be homogeneous coordinates of the special points with
-`y (.inl e) = Z e *ᵥ ![0, 1]`, such that two distinct special points of one component have
-independent coordinates unless they are the marks of `i₀` and `j₀`. For the branch matrices with
-all gluing parameters `0`, let `a`, `b`, `d` be pairwise distinct. If the vectors of the marks of
-`q a` and `q b` on `plumbComponent C q` are dependent, then those of `q b` and `q d` are
-independent. -/
-theorem det_markVector_branchMatrix_zero_ne_zero_of_det_eq_zero (q : Fin 4 ↪ L) {a b d : Fin 4}
-    (hab : a ≠ b) (had : a ≠ d) (hbd : b ≠ d)
-    (h : (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q a),
-      C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q b)]).det =
-        0) :
-    (of ![C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q b),
-      C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) (q d)]).det ≠
-        0 := by
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-  set w := C.plumbComponent q
-  -- Dependent vectors of marks have equal projections or are those of the marks `i₀` and `j₀`
-  -- on `w`, and a mark of `q` on `w` is the only one of `q` that projects to its point.
-  have hO (k l : Fin 4) (hk : (C.marking.point (q k)).1 = w)
-      (h : C.pointToward w (q k) = C.pointToward w (q l)) : k = l :=
-    q.injective (eq_of_pointToward_eq_of_fst_eq hk h)
-  have hq (k l : Fin 4) : q k = q l ↔ k = l := q.injective.eq_iff
-  intro h'
-  rcases C.pointToward_eq_or_of_det_markVector_branchMatrix_zero_eq_zero y hy hZ h with
-    h | ⟨h, -, hl⟩ <;>
-    rcases C.pointToward_eq_or_of_det_markVector_branchMatrix_zero_eq_zero y hy hZ h' with
-      h' | ⟨h', hk', -⟩
-  all_goals grind
-
-include hy hZ in
-/-- **At gluing parameters `0`, the numerator and the denominator of a cross ratio do not vanish
-together.** Let `y` be homogeneous coordinates of the special points with
-`y (.inl e) = Z e *ᵥ ![0, 1]`, such that two distinct special points of one component have
-independent coordinates unless they are the marks of `i₀` and `j₀`. Then for the branch matrices
-with all gluing parameters `0`, the numerator or the denominator of the cross ratio of the vectors
-of the marks of a quadruple `q` on `plumbComponent C q` is nonzero. -/
-theorem crossRatioNum_ne_zero_or_crossRatioDen_ne_zero_branchMatrix_zero (q : Fin 4 ↪ L) :
-    C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 ∨
-      C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 := by
-  have H (a b d : Fin 4) :=
-    C.det_markVector_branchMatrix_zero_ne_zero_of_det_eq_zero y hy hZ q (a := a) (b := b) (d := d)
-  have hs {u u' : Fin 2 → ℂ} (h : (of ![u, u']).det = 0) : (of ![u', u]).det = 0 := by
-    rw [det_of_swap, h, neg_zero]
-  rw [crossRatioNum_def, crossRatioDen_def]
-  by_contra! h
-  obtain ⟨hN, hN'⟩ := h
-  rcases mul_eq_zero.1 hN with hN | hN <;> rcases mul_eq_zero.1 hN' with hN' | hN'
-  · exact H 2 1 0 (by decide) (by decide) (by decide) hN (hs hN')
-  · exact H 1 2 3 (by decide) (by decide) (by decide) (hs hN) hN'
-  · exact H 3 0 1 (by decide) (by decide) (by decide) (hs hN) hN'
-  · exact H 0 3 2 (by decide) (by decide) (by decide) hN (hs hN')
-
-include hy hZ in
-open OnePoint in
-/-- **At gluing parameters `0` the cross ratios for the branch matrices are the extended cross
-ratios of the special points, when two marks of one component may share their coordinates.** Let
-`y` be homogeneous coordinates of the special points with `y (.inl e) = Z e *ᵥ ![0, 1]`, such that
-two distinct special points of one component have independent coordinates unless they are the
-marks of `i₀` and `j₀`, and let `p k` be the special point of `plumbComponent C q` at the
-projection of the mark of `q k` onto it. Then the quotient `projDiv` of the numerator by the
-denominator of the cross ratio of the vectors of the marks of `q` on `plumbComponent C q`, for the
-branch matrices with all gluing parameters `0`, is the extended cross ratio
-`OnePoint.crossRatioExtend` of the points `OnePoint.ofHomogeneous (y (p k))`, of which no three
-coincide. This is the analogue of `TreeCurve.projDiv_crossRatioNum_branchMatrix_zero`, where the
-first three of these points are pairwise distinct. -/
-theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend (q : Fin 4 ↪ L)
-    {p : Fin 4 → C.Flag × Bool ⊕ L}
-    (hp : ∀ k, C.marking.specialPoint (p k) =
-      ⟨C.plumbComponent q, C.pointToward (C.plumbComponent q) (q k)⟩) :
-    projDiv ↑(C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q)
-        ↑(C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q) =
-      crossRatioExtend fun k ↦ ofHomogeneous (y (p k)) := by
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-  set w := C.plumbComponent q
-  set v : Fin 4 → Fin 2 → ℂ := fun k ↦
-    C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) w (q k)
-  -- Equal special points have equal projections.
-  have hpp {k l : Fin 4} (h : p k = p l) : C.pointToward w (q k) = C.pointToward w (q l) := by
-    have hl := hp l
-    rw [← h, hp k] at hl
-    exact eq_of_heq (Sigma.mk.inj hl).2
-  -- The coordinates of the projections are nonzero: a zero vector would be dependent on those of
-  -- the three distinct special points `p 0`, `p 1`, `p 2`.
-  have hy0 (k : Fin 4) : y (p k) ≠ 0 := by
-    intro hz
-    have hd (l : Fin 4) := hy (p k) (p l) (by rw [hp k, hp l]) (by simp [hz, det_fin_two])
-    have := hd 0
-    have := hd 1
-    have := hd 2
-    grind
-  choose hv0 hmk using fun k ↦ C.exists_equivProjectivization_ofHomogeneous_eq_mk_markVector y
-    (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ (hp k) (hy0 k)
-  -- No three of the points coincide: the vector of a mark of `q` is dependent on that of at most
-  -- one other.
-  rw [crossRatioExtend_eq_det (v := v) hv0 hmk fun a b d hab had hbd hpab hpbd ↦
-    C.det_markVector_branchMatrix_zero_ne_zero_of_det_eq_zero y hy hZ q hab had hbd
-      ((eq_iff_det_eq_zero (hmk a) (hmk b)).1 hpab)
-      ((eq_iff_det_eq_zero (hmk b) (hmk d)).1 hpbd), crossRatioNum_def,
-    crossRatioDen_def]
 
 include hy hZ in
 /-- **The cross ratios for the moved branch matrices are continuous near `(0, 0, m₀)` when two
@@ -924,7 +930,7 @@ theorem eventually_branchCrossRatios_mem_moduliSet_of_pair [Fintype L] (hC : C.I
   refine ⟨x, hxt.1, ⟨c, hc, hMc⟩, hv x hx, fun q ↦ ⟨?_, ?_, ?_⟩, fun i j hij ↦ hx _ i j hij⟩
   all_goals exact hx _ _ _ (q.injective.ne (by decide))
 
-end Pair
+end PairMoved
 
 /-! ### The branch matrices of the tree with a new sphere at a node -/
 
@@ -1070,10 +1076,8 @@ theorem transitionMatrix_bubbleNode_some_none_of_crosses_false {u : C.V}
   simp only [serreGraph_src_false, serreGraph_tgt_false, bubbleNodeData_fst_some,
     bubbleNodeData_snd_some_self] at hb hst
   -- The path from `u` to `C.data.fst f` does not cross `(f, true)`, the reverse of `(f, false)`.
-  have hn : ¬(serreGraph C.data).Crosses u (C.data.fst f) (f, true) := fun hc ↦ by
-    have hb' := h.isBetween_src
-    rw [serreGraph_src_false] at hb'
-    simpa using h.not_crosses_rev (hb'.crosses_of_crosses_left hc)
+  have hn : ¬(serreGraph C.data).Crosses u (C.data.fst f) (f, true) := by
+    simpa using h.not_crosses_rev (c := C.data.fst f)
   rw [(C.bubbleNode f).transitionMatrix_eq_mul_of_isBetween M' hb, hst,
     C.transitionMatrix_bubbleNode_some_some_of_not_crosses hM hfalse htrue hn]
 
@@ -1121,10 +1125,8 @@ theorem transitionMatrix_bubbleNode_none_some_of_crosses_false {u : C.V}
     (C.bubbleNode f).transitionMatrix M' none (some u) =
       M' (none, false) * C.transitionMatrix M (C.data.snd f) u := by
   -- The path from `C.data.snd f` to `u` does not cross `(f, true)`, the reverse of `(f, false)`.
-  have hn : ¬(serreGraph C.data).Crosses (C.data.snd f) u (f, true) := fun hc ↦ by
-    have hb := h.isBetween_tgt
-    rw [serreGraph_tgt_false] at hb
-    simpa using h.not_crosses_rev (hb.crosses_of_crosses_right hc)
+  have hn : ¬(serreGraph C.data).Crosses (C.data.snd f) u (f, true) := by
+    simpa using h.not_crosses_rev_left (c := C.data.snd f)
   rw [C.transitionMatrix_bubbleNode_none_some_eq_mul_of_crosses_false h,
     C.transitionMatrix_bubbleNode_some_some_of_not_crosses hM hfalse htrue hn]
 

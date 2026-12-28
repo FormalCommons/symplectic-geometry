@@ -178,6 +178,16 @@ def glueShift (c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}) (i : Fin 
     -∑ l : Fin D.length with i ≤ l.castSucc ∧ l.castSucc < D.glueRunEnd a t c, Real.log (a l)
   d i - (∑ m ∈ D.glueRun a t c, d m) / (D.glueRun a t c).card
 
+/-- The definition of the shifts of the cylinders of a class. -/
+theorem glueShift_def (c : D.data.ContractClass {f | D.glueParam a t f ≠ 0})
+    (i : Fin (D.length + 1)) :
+    D.glueShift a t c i =
+      -∑ l : Fin D.length with i ≤ l.castSucc ∧ l.castSucc < D.glueRunEnd a t c, Real.log (a l) -
+        (∑ m ∈ D.glueRun a t c,
+          -∑ l : Fin D.length with m ≤ l.castSucc ∧ l.castSucc < D.glueRunEnd a t c,
+            Real.log (a l)) / (D.glueRun a t c).card :=
+  (rfl)
+
 /-- Two shifts differ by the sum of `-log (a l)` over the breaks between them: for `i ≤ i'` up to
 the last index of the run, `c_i - c_{i'} = -∑_{i ≤ l < i'} log (a l)`. -/
 theorem glueShift_sub_glueShift {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}

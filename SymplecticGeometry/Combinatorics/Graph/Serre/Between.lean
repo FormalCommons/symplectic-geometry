@@ -153,6 +153,13 @@ theorem Crosses.dist_src_eq {e : Γ.E} (h : Γ.Crosses a b e) :
   have := h.dist_tgt
   lia
 
+/-- If `e` is crossed from `a` to `b`, its reverse is not crossed from any vertex to `b`. This is
+the companion of Tau Ceti's `TauCeti.SerreGraph.Crosses.not_crosses_rev`, which keeps the start
+`a` instead of the end `b`. -/
+theorem Crosses.not_crosses_rev_left {c : Γ.V} {e : Γ.E} (h : Γ.Crosses a b e) :
+    ¬Γ.Crosses c b (Γ.rev e) :=
+  fun hc ↦ h.not_crosses_right (crosses_rev.1 hc)
+
 /-- **Induction along the darts crossed between two vertices.** Let `a` and `b` be joined by a
 path. A property of vertices that holds at `b`, and passes from the target to the source of every
 dart crossed from `a` to `b`, holds at `a`. -/
