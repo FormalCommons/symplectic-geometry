@@ -99,6 +99,8 @@ trivial circle cells of `CircleMFSet/Basic.lean`, written with the extra circle 
 
 * `SymplecticGeometry.CircleMFSet.prodBase_faceIso_apply`: the face identifications of
   `prodBase`.
+* `SymplecticGeometry.CircleMFSet.prodBase_faceIso_mk_top`: the face identifications of
+  `prodBase`, through the decompositions of the faces as products of faces.
 * `SymplecticGeometry.CircleMFSet.prodMap_id`, `SymplecticGeometry.CircleMFSet.prodMap_comp`: the
   product of morphisms preserves identities and composition.
 * `SymplecticGeometry.CircleMFSet.forget_map_prodMap_comp_forgetProdIso_hom`: the comparison with
@@ -291,6 +293,39 @@ theorem prodBase_faceIso_apply (p : Y.base.ι × Y'.base.ι)
       ((Y.prodBaseShift_def Y' p _ _).trans
         (congrArg₂ (· - ·) (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_fst_coe _)))
           (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_snd_coe _)))))
+
+/-- The face identification of `prodBase Y Y'` at a stratum `((s₁, s₂), ⊤)` of the cell of `p`,
+written through the decomposition of the face as a product of faces: `PLCell.faceProdCircleIso`
+and `PLCell.faceProdIso` take the face to `(N.face s₁ × N'.face s₂) × S¹`, the shear by
+`(n, n') ↦ a n - a' n'` follows, and then the face identifications `φ`, `φ'` of `Y.base` and
+`Y'.base` on the two factors, where `a` and `a'` are the face shifts of `Y` and `Y'`. -/
+theorem prodBase_faceIso_mk_top (p : Y.base.ι × Y'.base.ι) (s₁ : (Y.base.cell p.1).Idx)
+    (s₂ : (Y'.base.cell p.2).Idx) :
+    (Y.prodBase Y').faceIso p ((s₁, s₂), ⊤) =
+      PLCell.faceProdCircleIso ((Y.base.cell p.1).prod (Y'.base.cell p.2)) (s₁, s₂) ≫
+        PLCell.Iso.prod (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s₁ s₂)
+          (𝟙 PLCell.circle) ≫
+        PLCell.circleShear _ (((Y.isPLMap_faceShift p.1 s₁).comp
+          PLCell.isPLMap_prod_fst).addCircle_sub
+            ((Y'.isPLMap_faceShift p.2 s₂).comp PLCell.isPLMap_prod_snd)) ≫
+        PLCell.Iso.prod (PLCell.Iso.prod (Y.base.faceIso p.1 s₁) (Y'.base.faceIso p.2 s₂))
+          (𝟙 PLCell.circle) := by
+  refine ConcreteCategory.hom_ext _ _ fun x => ?_
+  rw [prodBase_faceIso_apply]
+  simp only [CategoryTheory.comp_apply, PLCell.Iso.hom_prod_apply, PLCell.circleShear_apply,
+    CategoryTheory.id_apply, Function.comp_apply]
+  rw [PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply, CategoryTheory.id_apply]
+  have h₁ : ((PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s₁ s₂)
+      ((PLCell.faceProdCircleIso ((Y.base.cell p.1).prod (Y'.base.cell p.2)) (s₁, s₂)) x).1).1 =
+      ⟨x.val.1.1, (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1 x.property).1).1⟩ :=
+    Subtype.ext ((PLCell.faceProdIso_apply_fst_coe _).trans
+      (congrArg Prod.fst (PLCell.faceProdCircleIso_apply_fst_coe x)))
+  have h₂ : ((PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s₁ s₂)
+      ((PLCell.faceProdCircleIso ((Y.base.cell p.1).prod (Y'.base.cell p.2)) (s₁, s₂)) x).1).2 =
+      ⟨x.val.1.2, (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1 x.property).1).2⟩ :=
+    Subtype.ext ((PLCell.faceProdIso_apply_snd_coe _).trans
+      (congrArg Prod.snd (PLCell.faceProdCircleIso_apply_fst_coe x)))
+  rw [h₁, h₂, PLCell.faceProdCircleIso_apply_snd]
 
 /-! ### The product of two circle MF-sets -/
 
