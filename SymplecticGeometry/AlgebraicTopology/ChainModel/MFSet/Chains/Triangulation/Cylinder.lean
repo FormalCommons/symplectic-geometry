@@ -765,7 +765,7 @@ def chainsCylinderHomotopy :
     -- the composite is matched with `Functor.map_comp`.
     Eq.trans (by
         rw [HomologicalComplex.comp_f, Functor.map_comp, HomologicalComplex.comp_f,
-          chainsToSimplicial_def, chainsPushforward_def])
+          chainsToSimplicial_def, chainsPushforward_eq_map])
       (((ModuleCat.baseChange ℤ R).mapHomotopy (τ.intChainComplexCylinderHomotopy X hτ)).comm i)
 
 variable (X) in
