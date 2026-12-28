@@ -8,7 +8,9 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Matrix
 public import TauCeti.Topology.Compactification.OnePoint.Division
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
+import SymplecticGeometry.Topology.Constructions.Pi
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
@@ -218,10 +220,9 @@ theorem markVector_ne_zero_of_det_ne_zero (h3 : C.markVector M m w (q 3) ≠ 0)
     (h01 : (of ![C.markVector M m w (q 0), C.markVector M m w (q 1)]).det ≠ 0)
     (h02 : (of ![C.markVector M m w (q 0), C.markVector M m w (q 2)]).det ≠ 0) (k : Fin 4) :
     C.markVector M m w (q k) ≠ 0 := by
-  have hrow {u u' : Fin 2 → K} (h : (of ![u, u']).det ≠ 0) (r : Fin 2) : ![u, u'] r ≠ 0 :=
-    fun hr ↦ h (det_eq_zero_of_row_eq_zero r fun j ↦ by rw [of_apply, hr, Pi.zero_apply])
   fin_cases k
-  exacts [hrow h01 0, hrow h01 1, hrow h02 1, h3]
+  exacts [left_ne_zero_of_det_ne_zero h01, right_ne_zero_of_det_ne_zero h01,
+    right_ne_zero_of_det_ne_zero h02, h3]
 
 /-- **The cross ratio of four marks in homogeneous coordinates.** If the vectors of the marks of
 `q 0`, `q 1`, `q 2` on `w` are pairwise independent and that of `q 3` is nonzero, the quotient
@@ -704,11 +705,7 @@ theorem eventually_plumbCrossRatios_mem_moduliSet (hC : C.IsStable) :
       C.plumbCrossRatios st.1 st.2 ∈ moduliSet L := by
   -- Parameters with no gluing parameter zero are dense.
   have hD : Dense {st' : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) | ∀ f, st'.2 f ≠ 0} := by
-    have h := (dense_univ (X := C.Flag × Bool ⊕ L → ℂ)).prod
-      (dense_pi (ι := C.Flag) univ fun _ _ ↦ dense_compl_singleton (0 : ℂ))
-    convert h using 1
-    ext st'
-    simp
+    simpa using (dense_setOf_forall_ne (0 : C.Flag → ℂ)).preimage isOpenMap_snd
   -- There the plumbing matrices of a branch and of its reverse multiply to a nonzero scalar.
   have hM (st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ)) : st ∈ closure {st' |
       ∃ c : C.Flag → ℂ, (∀ f, c f ≠ 0) ∧ ∀ e,
@@ -725,9 +722,7 @@ theorem eventually_plumbCrossRatios_mem_moduliSet (hC : C.IsStable) :
     (fun q ↦ by exact (C.eventually_det_markVector_plumbComponent_ne_zero q).self_of_nhds)
     (fun i j hij ↦ by
       simpa only [Prod.fst_zero, Prod.snd_zero, Pi.zero_apply, add_zero] using
-        C.det_markVector_stratumCoord_zero_ne_zero (pointToward_ne_of_isBetween hij
-          (SerreGraph.isBetween_left
-            (C.isTree.nonempty_path (C.marking.point i).1 (C.marking.point j).1))))
+        C.det_markVector_stratumCoord_zero_ne_zero (pointToward_fst_ne hij))
     (Eventually.of_forall hM)
   filter_upwards [h] with st hst
   convert hst using 1
