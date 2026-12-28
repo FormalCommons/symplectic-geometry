@@ -281,9 +281,7 @@ private theorem forgetProdMFSet_faceIso_comp_iso (p : Y.base.ι × M.ι)
   -- `erw`: the two identities name the faces of `Y.base.cell p.1` and of the base of
   -- `Y.circleCell p.1`, which are the same cell by definition.
   erw [PLCell.Iso.prod_id]
-  -- `erw`: the base of the face `(Y.circleCell p.1).face s₁` is the face of the base by
-  -- definition (`CircleCell.face_base`).
-  erw [← PLCell.circleShear_comp_prodRightComm_assoc]
+  rw [← PLCell.circleShear_comp_prodRightComm_assoc]
   rw [← PLCell.prod_prod_comp_prodRightComm]
   -- `erw`, with the arguments given: the base of `Y.circleCell j` is `Y.base.cell j` by
   -- definition, and `rw` cannot find the circle cell from it.
@@ -632,7 +630,10 @@ private theorem prodCellTotalIso_comp_prodPoint_hom_iso (p : Y.base.ι × MFSet.
   refine (congrArg (_ ≫ ·) (MFSet.prodPoint_hom_iso (forget.obj Y) p)).trans ?_
   refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
   -- As in the step above, the lemma on points of the right side is applied through `Eq.trans`.
-  refine Eq.trans ?_ (CircleCell.Hom.totalIso_apply _ x).symm
+  -- The morphism is given explicitly: the cells of `Y.toMFSet` are those of `MFSet.circleShear`,
+  -- and unification no longer recovers it from the goal through that definition.
+  refine Eq.trans ?_
+    (CircleCell.Hom.totalIso_apply (Hom.cellHom (prodMFSetPoint Y).hom p) x).symm
   refine (CategoryTheory.comp_apply _ _ x).trans ?_
   simp only [Hom.cellHom_baseIso, Hom.cellHom_shift, prodMFSetPoint_hom_shift_apply, zero_add]
   exact (congrFun (PLCell.coe_prodSimplexZero (Y.circleCell p.1).total) _).trans
