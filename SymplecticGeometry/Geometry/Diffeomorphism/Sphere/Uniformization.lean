@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiem
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.RatioMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
+import SymplecticGeometry.Topology.Constructions.Subtype
 import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 import TauCeti.Geometry.Manifold.VectorBundle.Section.ScalarTopology
@@ -633,19 +634,15 @@ theorem continuous_uniformizingDiffeomorph (hcover : ∀ x, ∃ i, x ∈ U i) :
   let Q (J : 𝒥) : {p : Cₛ^((⊤ : ℕ∞) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ, (twistCore (𝕜 := ℂ) 1).Fiber⟯ ×
       Cₛ^((⊤ : ℕ∞) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ, (twistCore (𝕜 := ℂ) 1).Fiber⟯ //
         ∀ x, (![p.1 x, p.2 x] : Fin 2 → ℂ) ≠ 0} :=
-    if h : ∀ x, (![(P J).1 x, (P J).2 x] : Fin 2 → ℂ) ≠ 0 then ⟨P J, h⟩
-    else ⟨P J₀, hgood.self_of_nhds⟩
-  have hQ : ContinuousAt Q J₀ := by
-    refine tendsto_subtype_rng.2 (hP.congr ?_)
-    filter_upwards [hgood] with J hJ
-    simp [Q, hJ]
+    Subtype.mkD (P J) ⟨P J₀, hgood.self_of_nhds⟩
+  have hQ : ContinuousAt Q J₀ := hP.subtype_mkD hgood _
   -- Near `J₀`, `σ(J)` is the map `[t 1 · s : s 1 · t]` of the pair, by `uniformizingMap_eq`.
   refine ((OnePoint.continuous_ratioMap e' U' hU' hcover').continuousAt.comp hQ).congr ?_
   filter_upwards [hs, ht, hgood] with J hsJ htJ hJ
   ext x
   rw [Function.comp_apply, Function.comp_apply, Diffeomorph.coe_toContMDiffMap,
     coe_uniformizingDiffeomorph, uniformizingMap_eq J hsJ.1 htJ.1 hsJ.2.1 htJ.2.1 hsJ.2.2 htJ.2.2,
-    show Q J = ⟨P J, hJ⟩ by simp [Q, hJ], OnePoint.ratioMap_apply]
+    show Q J = ⟨P J, hJ⟩ from Subtype.mkD_of_pos hJ _, OnePoint.ratioMap_apply]
   congr 2
   exact hPx J x
 
