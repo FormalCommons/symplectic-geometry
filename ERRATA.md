@@ -3155,7 +3155,7 @@ Palais1960.
   the library's sense. Lemma 8.7.7 as the library states it,
   `MFSet.IsSaturated.homologyIsoSingular`, thus covers none of the
   MF-sets that Pardon's lemma covers. The same holds for the saturated
-  $S^1$-MF-sets of the design (`CircleMFSet.IsSaturated`, planned), whose
+  $S^1$-MF-sets of the library (`SymplecticGeometry.CircleMFSet.IsSaturated`), whose
   bases are of the wider class of collared cells, and Lemma 8.7.10. The milestones are not
   affected. They are stated with $\mathbb H(\mathcal X)$ of the library's
   resolution, whose models (`FlowChainModel`, planned) are saturated in
@@ -3193,8 +3193,8 @@ Palais1960.
   `SymplecticGeometry.CircleCell` (in `ChainModel/CircleMFSet/Cell.lean`), are a `PLCell` $N$
   with a continuous map $g:N\to(ES^1)_\mathcal Y$, whose total cell is the
   product $N\times S^1$ with the map $(n,u)\mapsto u\cdot g(n)$: always a
-  trivial bundle, with the section $g$. `CircleMFSet.IsSaturated`
-  (planned) asks only for these. So no $S^1$-MF-set that is saturated in
+  trivial bundle, with the section $g$. `SymplecticGeometry.CircleMFSet.IsSaturated`
+  asks only for these. So no $S^1$-MF-set that is saturated in
   Pardon's sense is an $S^1$-MF-set of the library, since it has
   nontrivial cells such as the one above. This difference is besides the wider
   class of bases that the entry *Cells of MF-sets are wider than Pardon's
