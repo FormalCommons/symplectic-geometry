@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.DistinctTriples
 public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
+public import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Data.Finset.Card
 import SymplecticGeometry.Data.Set.Function
@@ -45,6 +46,13 @@ ratios of a tree of spheres independent of the component on which they are compu
 cross ratio, `crossRatioExtend` does not change when the four points are moved by a Möbius
 transformation (`OnePoint.crossRatioExtend_smul`).
 
+In homogeneous coordinates `v k` of the four points, `crossRatioExtend` is the quotient
+`[v₂, v₁] [v₀, v₃] / ([v₀, v₁] [v₂, v₃])` of determinants taken by `OnePoint.projDiv` whenever no
+three of the points coincide (`OnePoint.crossRatioExtend_eq_det`), which extends
+`OnePoint.crossRatio_eq_det`: a coincidence of two of the first three points makes two of the
+vectors proportional, so that the numerator vanishes, the denominator vanishes, or the two agree
+by the Plücker relation, giving `0`, `∞` or `1`, the values of `crossRatioOfPair`.
+
 ## Main definitions
 
 * `OnePoint.crossRatioOfPair i j`: the limit of the cross ratio at a coincidence of the points at
@@ -65,6 +73,8 @@ transformation (`OnePoint.crossRatioExtend_smul`).
 * `OnePoint.crossRatioExtend_eq_of_forall_or`: `crossRatioExtend` agrees on two quadruples
   whose coincidences are at complementary pairs.
 * `OnePoint.crossRatioExtend_smul`: Möbius invariance of `crossRatioExtend`.
+* `OnePoint.crossRatioExtend_eq_det`: `crossRatioExtend` as a quotient of determinants of
+  homogeneous coordinates, where no three of the points coincide.
 
 ## References
 
@@ -256,6 +266,62 @@ theorem crossRatioExtend_smul (g : PGL(2, K)) (x : Fin 4 → OnePoint K) :
     crossRatioExtend (fun k ↦ g • x k) = crossRatioExtend x := by
   simp only [crossRatioExtend_def, crossRatio_smul]
   split_ifs <;> simp_all [smul_left_cancel_iff]
+
+/-- **`crossRatioExtend` in homogeneous coordinates.** If `v k` are homogeneous coordinates of
+the points `p k`, and no three of the four points coincide, then `crossRatioExtend p` is the
+quotient `projDiv` of `[v₂, v₁] [v₀, v₃]` by `[v₀, v₁] [v₂, v₃]`, which is `∞` where the
+denominator vanishes, writing `[u, w]` for the determinant of the matrix with rows `u` and `w`.
+Where `p 0`, `p 1`, `p 2` are pairwise distinct this is `OnePoint.crossRatio_eq_det`. -/
+theorem crossRatioExtend_eq_det {p : Fin 4 → OnePoint K} {v : Fin 4 → Fin 2 → K}
+    (hv : ∀ k, v k ≠ 0)
+    (hp : ∀ k, equivProjectivization K (p k) = Projectivization.mk K (v k) (hv k))
+    (h3 : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c → p a = p b → p b ≠ p c) :
+    crossRatioExtend p =
+      projDiv ↑((Matrix.of ![v 2, v 1]).det * (Matrix.of ![v 0, v 3]).det)
+        ↑((Matrix.of ![v 0, v 1]).det * (Matrix.of ![v 2, v 3]).det) := by
+  open Matrix in
+  have hd {i j : Fin 4} : p i = p j ↔ (of ![v i, v j]).det = 0 :=
+    eq_iff_det_eq_zero (hp i) (hp j)
+  rw [crossRatioExtend_def]
+  split_ifs with h01 h02 h12
+  · rw [hd.1 h01, zero_mul, coe_projDiv_coe_zero, crossRatioOfPair_zero_one]
+  · have h23 : (of ![v 2, v 3]).det ≠ 0 :=
+      fun h ↦ h3 0 2 3 (by decide) (by decide) (by decide) h02 (hd.2 h)
+    have h01' : (of ![v 0, v 1]).det ≠ 0 := fun h ↦ h01 (hd.2 h)
+    -- Where `[v₀, v₂] = 0`, the Plücker relation makes the numerator equal to the denominator.
+    have hnum : (of ![v 2, v 1]).det * (of ![v 0, v 3]).det =
+        (of ![v 0, v 1]).det * (of ![v 2, v 3]).det := by
+      have h := hd.1 h02
+      simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one] at h ⊢
+      linear_combination (v 3 0 * v 1 1 - v 3 1 * v 1 0) * h
+    rw [hnum, coe_projDiv_coe _ (mul_ne_zero h01' h23), div_self (mul_ne_zero h01' h23),
+      crossRatioOfPair_zero_two]
+  · have h23 : (of ![v 2, v 3]).det ≠ 0 :=
+      fun h ↦ h3 1 2 3 (by decide) (by decide) (by decide) h12 (hd.2 h)
+    have h01' : (of ![v 0, v 1]).det ≠ 0 := fun h ↦ h01 (hd.2 h)
+    rw [hd.1 h12.symm, zero_mul, coe_projDiv_coe _ (mul_ne_zero h01' h23), zero_div,
+      crossRatioOfPair_one_two]
+  · exact crossRatio_eq_det hv hp h01 h02 h12
+
+/-- **`crossRatioExtend` in homogeneous coordinates, for a quadruple injective away from one
+position.** If `v k` are homogeneous coordinates of the points `p k`, and `p` is injective away
+from one position, then `crossRatioExtend p` is the quotient `projDiv` of `[v₂, v₁] [v₀, v₃]` by
+`[v₀, v₁] [v₂, v₃]`. -/
+theorem crossRatioExtend_eq_det_of_injOn {p : Fin 4 → OnePoint K} {v : Fin 4 → Fin 2 → K}
+    (hv : ∀ k, v k ≠ 0)
+    (hp : ∀ k, equivProjectivization K (p k) = Projectivization.mk K (v k) (hv k)) {k : Fin 4}
+    (hinj : InjOn p {k}ᶜ) :
+    crossRatioExtend p =
+      projDiv ↑((Matrix.of ![v 2, v 1]).det * (Matrix.of ![v 0, v 3]).det)
+        ↑((Matrix.of ![v 0, v 1]).det * (Matrix.of ![v 2, v 3]).det) := by
+  refine crossRatioExtend_eq_det hv hp fun a b c hab hac hbc hpab hpbc ↦ ?_
+  -- Two of the three positions differ from `k`, and `p` takes the same value at them.
+  by_cases ha : a = k
+  · subst ha
+    exact hbc (hinj (Ne.symm hab) (Ne.symm hac) hpbc)
+  · by_cases hb : b = k
+    · exact hac (hinj ha (fun hc ↦ hbc (hb.trans hc.symm)) (hpab.trans hpbc))
+    · exact hab (hinj ha hb hpab)
 
 end Extend
 
