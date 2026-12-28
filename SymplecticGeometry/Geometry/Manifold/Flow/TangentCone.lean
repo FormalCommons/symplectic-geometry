@@ -7,9 +7,11 @@ module
 
 public import Mathlib.Dynamics.Flow
 public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.LinearAlgebra.Orientation
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import Mathlib.LinearAlgebra.Quotient.Defs
 public import SymplecticGeometry.Dynamics.Flow.Diffeomorph
+public import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
 public import TauCeti.Geometry.Manifold.Distribution.Diffeomorph
 public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
@@ -60,10 +62,16 @@ In the namespace `Flow`:
 * `le_comap_mfderiv_comp_inverse_of_isSliceChart`: on a manifold modelled on `E`, if a chart `e`
   of the maximal `C¹` atlas flattens `S` onto a closed subspace `L`, the differential of `Φ u` at
   `y`, read in `e` at `y` and at `Φ u y`, maps `L` into itself;
+* `mfderiv_comp_mfderiv_zero_comp_inverse`: for any chart `e` of the maximal `C¹` atlas, that
+  reading of the differential of `Φ 0` is the identity;
 * `det_mapQ_mfderiv_comp_inverse_pos`: if moreover `Φ` is jointly `C¹`, `E` is
   finite-dimensional and the orbit of `y` stays in the source of `e` between the times `0` and
   `s`, the endomorphism of `E ⧸ L` induced by that reading of the differential of `Φ s` has
-  positive determinant, so that it preserves every orientation of `E ⧸ L`.
+  positive determinant, so that it preserves every orientation of `E ⧸ L`;
+* `orientation_map_mfderivQuotientEquiv_isSliceChart`: the same, stated with orientations, for the
+  map that `Φ s` induces on the normal spaces of `S`, read in `e` at both ends through
+  `TauCeti.IsSliceChart.mfderivQuotientEquiv`
+  (`SymplecticGeometry.Geometry.Manifold.TangentCone.Basic`).
 
 ## Implementation notes
 
@@ -376,6 +384,18 @@ theorem le_comap_mfderiv_comp_inverse_of_isSliceChart
     exact Submodule.mem_map_of_mem hw
   exact hslice.mfderiv_mem_of_mem_span one_ne_zero he hL hue (hS u hy) h2
 
+omit [IsManifold 𝓘(ℝ, E) 1 M] in
+/-- **At time `0`, the differential of the time map read in a chart is the identity.** For a
+chart `e` of the maximal `C¹` atlas and `y` in its source, the differential of `Φ 0` at `y`, read
+in `e` at `y` and at `Φ 0 y`, is the identity of `E`, since `Φ 0` is the identity of `M`. -/
+theorem mfderiv_comp_mfderiv_zero_comp_inverse (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hy : y ∈ e.source) :
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (Φ 0 y) ∘L mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ 0) y ∘L
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y).inverse : E →L[ℝ] E) = ContinuousLinearMap.id ℝ E := by
+  rw [Φ.map_zero, mfderiv_id]
+  ext v
+  exact (isInvertible_mfderiv_chart he hy).self_apply_inverse v
+
 /-- **The flow preserves the coorientation of an invariant set read in a slice chart.** Let `Φ` be
 a jointly `C¹` flow on a manifold modelled on a finite-dimensional real space `E`, `S` a set
 invariant under `Φ`, and `e` a chart of the maximal `C¹` atlas that flattens `S` onto a subspace
@@ -395,22 +415,50 @@ theorem det_mapQ_mfderiv_comp_inverse_pos [FiniteDimensional ℝ E]
   have hΦd (t : ℝ) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (Φ t) :=
     hΦ.comp (contMDiff_const.prodMk contMDiff_id)
   have hye : y ∈ e.source := by simpa using hsrc 0 Set.left_mem_uIcc
-  have hinv := isInvertible_mfderiv_chart he hye
-  -- the readings in `e` of the differentials of `Φ u` depend continuously on `u`
-  have hc : ContinuousOn (fun u ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (Φ u y) ∘L
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ u) y ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y).inverse :
-        E →L[ℝ] E)) (Set.uIcc 0 s) := fun u hu ↦ by
-    convert (((hΦ (u, y)).continuousAt_mfderiv_comp_mfderiv_of_mem_maximalAtlas (G := ⇑Φ) he
-      (hsrc u hu)).clm_comp continuousAt_const).continuousWithinAt using 1
-    exact funext fun u' ↦ (ContinuousLinearMap.comp_assoc _ _ _).symm
-  refine isPreconnected_uIcc.det_mapQ_pos hc
+  refine isPreconnected_uIcc.det_mapQ_pos
+    (continuousOn_mfderiv_comp_mfderiv_comp_inverse_of_mem_maximalAtlas (G := ⇑Φ)
+      (fun u _ ↦ hΦ (u, y)) he hsrc)
     (fun u hu ↦ (isInvertible_mfderiv_chart he (hsrc u hu)).comp
-      (((Φ.isLocalDiffeomorphAt hΦd u y).isInvertible_mfderiv one_ne_zero).comp hinv.inverse))
+      (((Φ.isLocalDiffeomorphAt hΦd u y).isInvertible_mfderiv one_ne_zero).comp
+        (isInvertible_mfderiv_chart he hye).inverse))
     (fun u hu ↦ le_comap_mfderiv_comp_inverse_of_isSliceChart hΦd hS he hslice
-      L.isClosed_of_finiteDimensional hy hye (hsrc u hu)) Set.left_mem_uIcc ?_ Set.right_mem_uIcc
-  rw [Φ.map_zero, mfderiv_id]
+      L.isClosed_of_finiteDimensional hy hye (hsrc u hu)) Set.left_mem_uIcc
+    (mfderiv_comp_mfderiv_zero_comp_inverse he hye) Set.right_mem_uIcc
+
+/-- **The flow preserves the coorientation of an invariant set read in a slice chart**, stated
+with orientations. Under the hypotheses of `det_mapQ_mfderiv_comp_inverse_pos`, the map that `Φ s`
+induces from the normal space of `S` at `y` to the one at `Φ s y`, read in `e` at both ends through
+`IsSliceChart.mfderivQuotientEquiv`, carries to itself every orientation of `E ⧸ L` indexed by a
+type whose cardinality is the dimension of `E ⧸ L`. The image point is any `z` equal to `Φ s y`, as
+in `mfderivQuotientEquiv`. -/
+theorem orientation_map_mfderivQuotientEquiv_isSliceChart [FiniteDimensional ℝ E]
+    {ι : Type*} [Fintype ι]
+    (hΦ : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) 1 (fun p : ℝ × M ↦ Φ p.1 p.2))
+    (hΦd : ∀ t, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (Φ t)) (hS : IsInvariant Φ S)
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) (hslice : IsSliceChart e (L : Set E) S)
+    (hy : y ∈ S) {s : ℝ} (hsrc : ∀ u ∈ Set.uIcc 0 s, Φ u y ∈ e.source) {z : M} (hz : Φ s y = z)
+    (hι : Fintype.card ι = Module.finrank ℝ (E ⧸ L)) (ω : Orientation ℝ (E ⧸ L) ι) :
+    ω.map ι ((hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional
+        (by simpa using hsrc 0 Set.left_mem_uIcc) hy).symm.trans
+      ((mfderivQuotientEquiv S hΦd one_ne_zero hS s hz).trans
+        (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional
+          (hz ▸ hsrc s Set.right_mem_uIcc) (hz ▸ hS s hy)))) = ω := by
+  subst hz
+  have hye : y ∈ e.source := by simpa using hsrc 0 Set.left_mem_uIcc
+  have hL := le_comap_mfderiv_comp_inverse_of_isSliceChart hΦd hS he hslice
+    L.isClosed_of_finiteDimensional hy hye (hsrc s Set.right_mem_uIcc)
+  have hpos := det_mapQ_mfderiv_comp_inverse_pos hΦ hS he hslice hy hsrc hL
+  rw [Orientation.map_eq_iff_det_pos _ _ hι]
+  refine lt_of_lt_of_eq hpos (congrArg LinearMap.det ?_)
   ext v
-  exact hinv.self_apply_inverse v
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
+    Submodule.mkQ_apply, Submodule.mapQ_apply, LinearEquiv.trans_apply,
+    TauCeti.IsSliceChart.mfderivQuotientEquiv_symm_mk]
+  exact ((congrArg (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional
+      (hsrc s Set.right_mem_uIcc) (hS s hy))
+    (mfderivQuotientEquiv_mk hΦd one_ne_zero hS s rfl _)).trans
+      (hslice.mfderivQuotientEquiv_mk one_ne_zero he L.isClosed_of_finiteDimensional
+        (hsrc s Set.right_mem_uIcc) (hS s hy) _)).symm
 
 end SliceChart
 
