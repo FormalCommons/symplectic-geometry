@@ -66,23 +66,25 @@ variable {E : Type v} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul 
 
 /-- **Lifting over a simplex with PL shifts on its faces.** Let the orbit projection of `E` be a
 principal `Circle`-bundle and `f` a continuous map from the standard `n`-simplex to `E ⧸ Circle`.
-Let `g V` be maps from the faces at the strata `V` to `E`, continuous and lifting `f` for each
-proper `V`, such that for `W ≤ V` with `V` proper, `g V` on the face at `W` is `k • g W` for some
-piecewise-linear `k` to the triangulated circle, acting through `AddCircle.toCircle`. Then some
-continuous lift `G` of `f` on the simplex is, on the face at each proper stratum `V`, `k • g V` for
-some piecewise-linear `k`. The values of `g ⊤` play no part. -/
+For each proper stratum `V`, let `g V` be a continuous lift of `f` on the face at `V`, such that
+for `W ≤ V`, `g V` on the face at `W` is `k • g W` for some piecewise-linear `k` to the
+triangulated circle, acting through `AddCircle.toCircle`. Then some continuous lift `G` of `f` on
+the simplex is, on the face at each proper stratum `V`, `k • g V` for some piecewise-linear
+`k`. -/
 theorem exists_lift_simplex_smul_of_faces (hE : HasPrincipalOrbitBundle Circle E) {n : ℕ}
     (f : C(simplex.{u} n, orbitRel.Quotient Circle E))
-    (g : ∀ V : (simplex.{u} n).Idx, (simplex.{u} n).face V → E)
-    (hg : ∀ V, V ≠ ⊤ → Continuous (g V))
-    (hgf : ∀ V, V ≠ ⊤ → ∀ x, (Quotient.mk _ (g V x) : orbitRel.Quotient Circle E) = f x.val)
-    (hshift : ∀ V W (hWV : W ≤ V), V ≠ ⊤ → ∃ k : (simplex.{u} n).face W → AddCircle (1 : ℝ),
-      ((simplex.{u} n).face W).triangulation.IsPLMap OrderedTriangulation.addCircle k ∧
-        ∀ x, (k x).toCircle • g W x = g V ⟨x.val, x.property.trans hWV⟩) :
+    (g : ∀ V : (simplex.{u} n).Idx, V ≠ ⊤ → (simplex.{u} n).face V → E)
+    (hg : ∀ V hV, Continuous (g V hV))
+    (hgf : ∀ V hV x, (Quotient.mk _ (g V hV x) : orbitRel.Quotient Circle E) = f x.val)
+    (hshift : ∀ V W (hWV : W ≤ V) (hV : V ≠ ⊤),
+      ∃ k : (simplex.{u} n).face W → AddCircle (1 : ℝ),
+        ((simplex.{u} n).face W).triangulation.IsPLMap OrderedTriangulation.addCircle k ∧
+          ∀ x, (k x).toCircle • g W (ne_top_of_le_ne_top hV hWV) x =
+            g V hV ⟨x.val, x.property.trans hWV⟩) :
     ∃ G : C(simplex.{u} n, E), (∀ x, (Quotient.mk _ (G x) : orbitRel.Quotient Circle E) = f x) ∧
-      ∀ V, V ≠ ⊤ → ∃ k : (simplex.{u} n).face V → AddCircle (1 : ℝ),
+      ∀ V (hV : V ≠ ⊤), ∃ k : (simplex.{u} n).face V → AddCircle (1 : ℝ),
         ((simplex.{u} n).face V).triangulation.IsPLMap OrderedTriangulation.addCircle k ∧
-          ∀ x, (k x).toCircle • g V x = G x.val := by
+          ∀ x, (k x).toCircle • g V hV x = G x.val := by
   classical
   obtain ⟨A, hA⟩ := hasPrincipalOrbitBundle_def.1 hE
   have := hE.isCancelSMul
@@ -90,9 +92,10 @@ theorem exists_lift_simplex_smul_of_faces (hE : HasPrincipalOrbitBundle Circle E
   obtain ⟨s, hs⟩ := A.exists_lift_stdSimplex Quotient.mk_surjective f
   -- Each `g V` is `θ V • s`.
   have hθ (V : (simplex.{u} n).Idx) (hV : V ≠ ⊤) :
-      ∃ θ : C((simplex.{u} n).face V, AddCircle (1 : ℝ)), ∀ x, (θ x).toCircle • s x.val = g V x :=
+      ∃ θ : C((simplex.{u} n).face V, AddCircle (1 : ℝ)),
+        ∀ x, (θ x).toCircle • s x.val = g V hV x :=
     have hgs : ∀ x : (simplex.{u} n).face V,
-        (Quotient.mk _ (s x.val) : orbitRel.Quotient Circle E) = Quotient.mk _ (g V x) :=
+        (Quotient.mk _ (s x.val) : orbitRel.Quotient Circle E) = Quotient.mk _ (g V hV x) :=
       fun x ↦ (congrFun hs x.val).trans (hgf V hV x).symm
     let ⟨θ, hθ, _⟩ := OrbitFiber.existsUnique_continuousMap_smul_eq A hA
       (s.continuous.comp continuous_subtypeVal) (hg V hV) hgs
@@ -104,7 +107,7 @@ theorem exists_lift_simplex_smul_of_faces (hE : HasPrincipalOrbitBundle Circle E
   choose θ hθ using hθ
   let θ' (V : (simplex.{u} n).Idx) : (simplex.{u} n).face V → AddCircle (1 : ℝ) :=
     if hV : V = ⊤ then 0 else θ V hV
-  have hθ' (V : (simplex.{u} n).Idx) (hV : V ≠ ⊤) (x) : (θ' V x).toCircle • s x.val = g V x := by
+  have hθ' (V : (simplex.{u} n).Idx) (hV : V ≠ ⊤) (x) : (θ' V x).toCircle • s x.val = g V hV x := by
     simp only [θ', hV, ↓reduceDIte, hθ]
   -- The differences of the `θ' V` are the shifts, hence piecewise linear.
   have hPL : ∀ V W (hWV : W ≤ V), V ≠ ⊤ →

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Topology.Separation.Hausdorff
 
@@ -82,7 +83,8 @@ theorem tendsto_crossRatios_of_tendsto_smul_pointToward {C : TreeCurve L} {C' : 
     Tendsto (fun n ↦ (C' n).crossRatios) l (𝓝 C.crossRatios) := by
   refine tendsto_pi_nhds.2 fun q ↦ ?_
   obtain ⟨v, hv⟩ : ∃ v, InjOn (fun m ↦ C.pointToward v (q m)) {3}ᶜ :=
-    ⟨_, C.injOn_compl_pointToward_median_init q⟩
+    ⟨_, Fin.injOn_compl_singleton_three_iff.2
+      (C.pairwise_ne_pointToward_crossRatioComponent q)⟩
   -- The projections onto `f n v`, moved by `g n v`, as a quadruple.
   have hq : Tendsto (fun n m ↦ g n v • (C' n).pointToward (f n v) (q m)) l
       (𝓝 fun m ↦ C.pointToward v (q m)) :=

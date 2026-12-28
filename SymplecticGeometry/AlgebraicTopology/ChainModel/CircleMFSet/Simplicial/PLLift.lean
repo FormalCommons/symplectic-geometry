@@ -94,30 +94,22 @@ theorem exists_plShiftFace_stdSimplexFacet_eq (hE : HasPrincipalOrbitBundle Circ
   -- Each proper face `W` lies in the face opposite to a vertex `ι W hW`.
   choose ι hι using fun (W : (simplex.{0} (n + 1)).Idx) (hW : W ≠ ⊤) =>
     exists_le_stdSimplexFacet hW
-  -- On a proper face `W`, the representative of `c (ι W hW)`, restricted to `W`; the value at
-  -- `⊤` plays no part.
-  let g (W : (simplex.{0} (n + 1)).Idx) : (simplex.{0} (n + 1)).face W → E :=
-    if hW : W = ⊤ then fun x => (f x.val).out else fun x =>
-      (c (ι W hW)).out (simplexFaceIso (n + 1) _ ⟨x.val, x.property.trans (hι W hW)⟩)
-  have hg (W) (hW : W ≠ ⊤) (x) : g W x =
-      (c (ι W hW)).out (simplexFaceIso (n + 1) _ ⟨x.val, x.property.trans (hι W hW)⟩) := by
-    simp only [g, hW, ↓reduceDIte]
+  -- On a proper face `W`, the representative of `c (ι W hW)`, restricted to `W`.
+  let g (W : (simplex.{0} (n + 1)).Idx) (hW : W ≠ ⊤) : (simplex.{0} (n + 1)).face W → E :=
+    fun x => (c (ι W hW)).out (simplexFaceIso (n + 1) _ ⟨x.val, x.property.trans (hι W hW)⟩)
   obtain ⟨G, hGf, hG⟩ := exists_lift_simplex_smul_of_faces.{0} hE f g
-    (fun W hW => by
-      simp only [g, hW, ↓reduceDIte]
-      exact (ContinuousMap.continuous _).comp
-        ((ContinuousMap.ofClass (ConcreteCategory.hom (simplexFaceIso (n + 1) _))).continuous.comp
-          (continuous_subtypeVal.subtype_mk _)))
+    (fun W hW => (ContinuousMap.continuous _).comp
+      ((ContinuousMap.ofClass (ConcreteCategory.hom (simplexFaceIso (n + 1) _))).continuous.comp
+        (continuous_subtypeVal.subtype_mk _)))
     (fun W hW x => by
-      rw [hg W hW, hcf, MFSet.singularFace_apply]
+      dsimp only [g]
+      rw [hcf, MFSet.singularFace_apply]
       exact congrArg f (congrArg Subtype.val
         (IsIso.hom_inv_id_apply (simplexFaceIso (n + 1) (stdSimplexFacet (ι W hW))) _)))
     (fun V W hWV hV => by
       have hW := ne_top_of_le_ne_top hV hWV
-      obtain ⟨k, hk, hkg⟩ := exists_isPLMap_smul_out_of_plShiftFace_eq (hι W hW)
-        (hWV.trans (hι V hV)) _ _ (hcW _ _ W _ _)
-      exact ⟨k, hk, fun x => by
-        rw [hg W hW]; exact (hkg x).trans (hg V hV ⟨x.val, x.property.trans hWV⟩).symm⟩)
+      exact exists_isPLMap_smul_out_of_plShiftFace_eq (hι W hW) (hWV.trans (hι V hV)) _ _
+        (hcW _ _ W _ _))
   refine ⟨G, hGf, fun i => ?_⟩
   have hi := stdSimplexFacet_ne_top i
   obtain ⟨k, hk, hkG⟩ := hG _ hi
@@ -126,7 +118,9 @@ theorem exists_plShiftFace_stdSimplexFacet_eq (hE : HasPrincipalOrbitBundle Circ
   rw [plShiftFace_mk, ← Quotient.out_eq (c i), plShiftSetoid_mk_eq_mk_iff]
   refine ⟨fun y => -(k (inv (simplexFaceIso (n + 1) _) y) + k' (inv (simplexFaceIso (n + 1) _) y)),
     (hk.addCircle_add hk').addCircle_neg.comp (Iso.isPLMap _), fun y => ?_⟩
-  rw [MFSet.singularFace_apply, ← hkG, hg _ hi, ← hkc, smul_smul, smul_smul,
+  rw [MFSet.singularFace_apply, ← hkG]
+  dsimp only [g]
+  rw [← hkc, smul_smul, smul_smul,
     ← AddCircle.toCircle_add, ← AddCircle.toCircle_add]
   beta_reduce
   rw [add_assoc, neg_add_cancel, AddCircle.toCircle_zero, one_smul]
