@@ -349,16 +349,12 @@ theorem area_chain (σ : closedForms I M 2) {k : ℕ} (f : Fin (k + 1) → C(Add
     (hf : ∀ j, ContMDiff 𝓘(ℝ) I ∞ fun t : ℝ ↦ f j t)
     (c : ∀ i : Fin k, CylinderClass (f i.castSucc) (f i.succ)) :
     area σ (chain f c) = ∑ i, area σ (c i) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    -- `chain_succ` ends the chain at `f (Fin.last k).succ`, which is `f (Fin.last (k + 1))` by
-    -- definition, so the area of the glued class is matched up to that unfolding.
-    have h := area_trans σ (hf _) (hf _) (hf (Fin.last k).succ)
-      (chain (fun i : Fin (k + 1) ↦ f i.castSucc) fun i ↦ c i.castSucc) (c (Fin.last k))
-    rw [chain_succ]
-    refine h.trans ?_
-    rw [ih _ (fun j ↦ hf _), Fin.sum_univ_castSucc]
+  revert hf
+  refine chain_induction (fun f c _ ↦ ?_) (fun k f c b ih hf ↦ ?_) f c
+  · simp
+  · have h := ih fun j ↦ hf _
+    dsimp only [Fin.castSucc_zero] at h
+    rw [area_trans σ (hf _) (hf _) (hf _), h, Fin.sum_univ_castSucc]
 
 end Area
 

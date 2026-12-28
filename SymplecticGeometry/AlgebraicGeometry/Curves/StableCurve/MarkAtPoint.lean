@@ -37,6 +37,8 @@ mark onto `v` is `z`, and onto another component `w` it is the flag point on `w`
   `SymplecticGeometry.StableCurve.TreeCurve.pointToward_markAt_none_self`,
   `SymplecticGeometry.StableCurve.TreeCurve.pointToward_markAt_none_of_ne`: the projections of the
   marks of the tree with the new mark onto its components.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_markAt_eq_iff_congr`: moving the new mark
+  within `v`, off the special points, changes no comparison between the projections of the marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_markAt_some`: the new mark keeps the cross
   ratios of the old marks.
 
@@ -126,6 +128,26 @@ theorem pointToward_markAt_none_of_ne {w : C.V} (hw : w ≠ v) :
     (C.markAt v z hz).pointToward w none = C.flagPointToward w v := by
   have h := C.marking_point_markAt_none v z hz
   rw [pointToward_of_fst_ne (by rw [h]; exact hw.symm), h, flagPointToward_withMarking]
+
+/-- Two projections of marks of the tree with a new mark on `v` onto a component agree for one
+position of the new mark exactly when they agree for another: the new mark projects onto `v`
+to its position, which no old mark projects to, and onto every other component to the flag
+point toward `v`. -/
+theorem pointToward_markAt_eq_iff_congr {z' : OnePoint ℂ} (hz' : z' ∉ C.marking.specialPoints v)
+    (w : C.V) (a b : Option L) :
+    (C.markAt v z hz).pointToward w a = (C.markAt v z hz).pointToward w b ↔
+      (C.markAt v z' hz').pointToward w a = (C.markAt v z' hz').pointToward w b := by
+  by_cases hw : w = v
+  · subst hw
+    rcases a with _ | a <;> rcases b with _ | b <;>
+      simp only [pointToward_markAt_some, pointToward_markAt_none_self]
+    · exact iff_of_false (fun h ↦ hz (h ▸ C.pointToward_mem_specialPoints w b))
+        (fun h ↦ hz' (h ▸ C.pointToward_mem_specialPoints w b))
+    · exact iff_of_false (fun h ↦ hz (h ▸ C.pointToward_mem_specialPoints w a))
+        (fun h ↦ hz' (h ▸ C.pointToward_mem_specialPoints w a))
+  · rcases a with _ | a <;> rcases b with _ | b <;>
+      simp only [pointToward_markAt_some, C.pointToward_markAt_none_of_ne v _ hz hw,
+        C.pointToward_markAt_none_of_ne v _ hz' hw]
 
 /-- **The new mark keeps the cross ratios of the old marks.** The cross ratio of a quadruple of
 old marks `some ∘ q` in the tree with the new mark is the cross ratio of `q` in `C`. -/
