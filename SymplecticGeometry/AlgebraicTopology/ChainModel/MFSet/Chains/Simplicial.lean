@@ -525,14 +525,12 @@ theorem singularToSimplicialChains_comp_d (n : ℕ) :
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
     singularToSimplicialChains_simplexChain, Family.chains_d_chainsLof_tmul,
     singularChains_d_simplexChain, map_sum, finsum_eq_sum_of_fintype]
-  have he : Function.Bijective (fun i =>
-      (⟨PLCell.simplexFacet i, hs i⟩ : {s : (PLCell.simplex.{u} (n + 1)).Idx //
-        (PLCell.simplex.{u} (n + 1)).dim ⊤ = (PLCell.simplex.{u} (n + 1)).dim s + 1})) := by
-    refine ⟨fun i j h => PLCell.simplexFacet_injective (congrArg Subtype.val h), fun s => ?_⟩
-    obtain ⟨i, hi⟩ := PLCell.exists_simplexFacet_eq s.property
-    exact ⟨i, Subtype.ext hi⟩
-  refine (he.sum_comp _).symm.trans (Finset.sum_congr rfl fun i _ => ?_)
-  dsimp only
+  refine ((Equiv.ulift.symm.trans (PLCell.stdSimplexFacetEquiv (ULift.{u} (Fin (n + 2))))).sum_comp
+    _).symm.trans (Finset.sum_congr rfl fun i _ => ?_)
+  have he : PLCell.stdSimplexFacetEquiv (ULift.{u} (Fin (n + 2))) ⟨i⟩ =
+      ⟨PLCell.simplexFacet i, hs i⟩ :=
+    Subtype.ext ((PLCell.coe_stdSimplexFacetEquiv_apply _).trans (PLCell.simplexFacet_def i).symm)
+  rw [Equiv.trans_apply, Equiv.ulift_symm_apply, he]
   have h : (singularToSimplicialChains X R n).hom
       ((-1 : ℤ) ^ (i : ℕ) • simplexChain ((TopCat.toSSet.obj X).δ i σ) (1 : R)) =
       (-1 : ℤ) ^ (i : ℕ) • Family.chainsLof R (simplicialGenerator ((TopCat.toSSet.obj X).δ i σ))
