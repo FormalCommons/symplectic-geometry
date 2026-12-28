@@ -582,6 +582,18 @@ theorem simplicialToSimplicialPLBase_iso (i : (simplicial hE).base.ι) :
     (simplicialToSimplicialPLBase hE).iso i = 𝟙 (simplex.{0} i.1.down) :=
   (rfl)
 
+/-- The isomorphisms of cells of `CircleMFSet.simplicialToSimplicialPLBase` fix every point. -/
+theorem simplicialToSimplicialPLBase_iso_apply (i : (simplicial hE).base.ι)
+    (n : (simplicial hE).base.cell i) : (simplicialToSimplicialPLBase hE).iso i n = n :=
+  CategoryTheory.id_apply n
+
+/-- The inverses of the isomorphisms of cells of `CircleMFSet.simplicialToSimplicialPLBase` fix
+every point. -/
+theorem inv_simplicialToSimplicialPLBase_iso_apply (i : (simplicial hE).base.ι)
+    (n : (simplicial hE).base.cell i) : inv ((simplicialToSimplicialPLBase hE).iso i) n = n := by
+  have h := IsIso.hom_inv_id_apply ((simplicialToSimplicialPLBase hE).iso i) n
+  rwa [simplicialToSimplicialPLBase_iso_apply] at h
+
 /-- The **morphism from the standard simplicial circle MF-set to the circle MF-set of lifted
 simplices up to piecewise-linear shifts**: it sends a singular simplex `(n, f)` of `E ⧸ Circle`
 to the pair of `n` and the class of its lift `CircleMFSet.simplicialLift hE n f`, with the
@@ -597,9 +609,7 @@ def simplicialToSimplicialPL : simplicial hE ⟶ simplicialPL hE where
   shift i := (exists_isPLMap_smul_out_eq (simplicialLift hE i.1.down i.2)).choose
   isPLMap_shift i := (exists_isPLMap_smul_out_eq (simplicialLift hE i.1.down i.2)).choose_spec.1
   smul_map i n := by
-    -- The isomorphisms of cells are identities.
-    have hn : (simplicialToSimplicialPLBase hE).iso i n = n := CategoryTheory.id_apply n
-    rw [hn]
+    rw [simplicialToSimplicialPLBase_iso_apply]
     exact (exists_isPLMap_smul_out_eq (simplicialLift hE i.1.down i.2)).choose_spec.2 n
 
 /-- The map of spaces of `CircleMFSet.simplicialToSimplicialPL` is the identity of `E`. -/
