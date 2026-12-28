@@ -69,8 +69,9 @@ variable {G X : Type*} [CommGroup G] [MulAction G X] {f : X → MilnorTotalSpace
 
 variable (f) in
 /-- The set of orbits of `X` whose points have positive `i`-th Milnor weight under `f`: the set
-`orbitBaseSetComapOn univ f` of the orbits of the points that `f` sends over the orbits of
-`coordSet G i`, for the action of `G` on Milnor's total space by the labels. -/
+`orbitBaseSetComapOn univ f (Quotient.mk _ '' coordSet G i)` of the orbits of the points that `f`
+sends over the orbits of `coordSet G i`, for the action of `G` on Milnor's total space by the
+labels. -/
 def milnorOrbitBaseSet (i : ℕ) : Set (Quotient (orbitRel G X)) :=
   orbitBaseSetComapOn univ f (Quotient.mk _ '' MilnorTotalSpace.coordSet G i)
 
@@ -103,14 +104,11 @@ variable [TopologicalSpace G] [TopologicalSpace X]
 /-- For a continuous equivariant `f`, the set `milnorOrbitBaseSet f i` of orbits is open. -/
 theorem isOpen_milnorOrbitBaseSet (hf : Continuous f)
     (hf_smul : ∀ (g : G) (x : X), f (g • x) = g • f x) (i : ℕ) :
-    IsOpen (milnorOrbitBaseSet f i) := by
-  have h : IsOpen (Quotient.mk (orbitRel G (MilnorTotalSpace G)) ⁻¹'
-      (Quotient.mk _ '' MilnorTotalSpace.coordSet G i)) := by
-    rw [isInvariantBlock_iff_preimage_image_quotientMk.1
-      (MilnorTotalSpace.isInvariantBlock_coordSet i)]
-    exact MilnorTotalSpace.isOpen_coordSet i
-  exact isOpen_orbitBaseSetComapOn isOpen_univ (fun _ ↦ subset_univ _) hf.continuousOn
-    (fun g x _ ↦ hf_smul g x) (isQuotientMap_quotient_mk'.isOpen_preimage.1 h)
+    IsOpen (milnorOrbitBaseSet f i) :=
+  isOpen_orbitBaseSetComapOn isOpen_univ (fun _ ↦ subset_univ _) hf.continuousOn
+    (fun g x _ ↦ hf_smul g x)
+    ((MilnorTotalSpace.isOpen_coordSet i).image_quotientMk_of_isInvariantBlock
+      (MilnorTotalSpace.isInvariantBlock_coordSet i))
 
 variable [ContinuousInv G] [ContinuousSMul G X]
 
