@@ -30,9 +30,9 @@ the identity of the sphere, and each node to itself (`TreeCurve.branchEquiv_smoo
 Followed by the homeomorphism of glued curves that it gives, the map
 `TreeCurve.smoothingIncl C 0 h hy` of `Smoothing/Incl.lean` is the quotient map onto
 the glued curve of `C.moveSpecialPoints` (`TreeCurve.gluedCurveHomeomorph_smoothingIncl_zero`).
-By the plumbing relation (`TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`), if no
-vector `y p` vanishes, the map is injective off the flag points at the points of their vectors
-(`TreeCurve.injOn_smoothingIncl_zero`).
+Since the flag points of `C.moveSpecialPoints` are the flag points of `C` at the points of their
+vectors, the map is injective off these points (`TreeCurve.injOn_smoothingIncl_zero`), as the
+quotient map is off the flag points (`TauCeti.NodalGluing.isOpenEmbedding_domRestrict_quotient_mk`).
 
 ## Main definitions
 
@@ -221,17 +221,27 @@ theorem gluedCurveHomeomorph_smoothingIncl_zero (p : Σ _ : C.V, OnePoint ℂ) :
 /-- **At zero gluing parameters the map into the smoothed tree is injective off the flag
 points**: distinct points of the normalization of `C`, neither of them a flag point
 `⟨u, OnePoint.ofHomogeneous (y (.inl e))⟩` (`TreeCurve.zeroFlagPoints_zero`), go to distinct
-points of the glued curve if no vector `y p` vanishes, since no node is smoothed
-(`TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`). -/
-theorem injOn_smoothingIncl_zero (hy0 : ∀ p, y p ≠ 0) :
+points of the glued curve. These flag points are those of `C.moveSpecialPoints`, off which its
+quotient map is injective (`TreeCurve.gluedCurveHomeomorph_smoothingIncl_zero`). -/
+theorem injOn_smoothingIncl_zero :
     InjOn (C.smoothingIncl 0 h hy) (C.zeroFlagPoints y 0)ᶜ := by
-  obtain ⟨r, hr⟩ := h
-  intro p hp q _ hpq
-  rcases (hr.smoothingIncl_eq_smoothingIncl_iff hy0 (offNecks_zero Z r ▸ mem_univ p)
-    (offNecks_zero Z r ▸ mem_univ q)).1 hpq with hpq | ⟨f, s, -, rfl, -⟩ | ⟨e, he, -⟩
-  · exact hpq
-  · exact (hp (mem_zeroFlagPoints_iff.2 ⟨(f, s), rfl, rfl⟩)).elim
-  · exact (he rfl).elim
+  -- Off the flag points of `C` at the points of their vectors, a point is no flag point of
+  -- `C.moveSpecialPoints`.
+  have hfl : ∀ s ∈ (C.zeroFlagPoints y 0)ᶜ, s ∈ (flagPointSet (C.moveSpecialPoints
+      (fun p ↦ OnePoint.ofHomogeneous (y p))
+      fun p q hpq h' ↦ hy p q hpq (OnePoint.det_eq_zero_of_ofHomogeneous_eq h')).data)ᶜ := by
+    intro s hs hmem
+    rw [flagPointSet_eq_range] at hmem
+    obtain ⟨e, rfl⟩ := hmem
+    refine hs ?_
+    rw [zeroFlagPoints_zero]
+    exact ⟨e, (Marking.specialPoint_inl _ e).symm.trans
+      (specialPoint_moveSpecialPoints (C := C) _ (.inl e))⟩
+  intro p hp q hq hpq
+  have hmk := congrArg (C.smoothingZeroIso h hy).toIso.gluedCurveHomeomorph hpq
+  rw [gluedCurveHomeomorph_smoothingIncl_zero, gluedCurveHomeomorph_smoothingIncl_zero] at hmk
+  exact congrArg Subtype.val ((isOpenEmbedding_domRestrict_quotient_mk _).injective
+    (a₁ := ⟨p, hfl p hp⟩) (a₂ := ⟨q, hfl q hq⟩) hmk)
 
 end TreeCurve
 

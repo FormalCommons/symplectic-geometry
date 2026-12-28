@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Field.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.Tactic.LinearCombination
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 /-!
@@ -40,38 +40,6 @@ theorem Matrix.ne_zero_of_norm_mulVec_lt {K : Type*} [NormedRing K]
   rintro rfl
   simp at h
 
-/-- **A point outside a closed disc and a point inside the open disc are distinct.** For
-`ρ * ‖b‖ < ‖a‖` and `‖c‖ < ρ * ‖d‖`, the homogeneous vectors `![a, b]` and `![c, d]` are
-independent. -/
-theorem mul_sub_mul_ne_zero_of_norm_lt_of_norm_lt {K : Type*} [NormedField K] {ρ : ℝ}
-    {a b c d : K}
-    (h₁ : ρ * ‖b‖ < ‖a‖) (h₂ : ‖c‖ < ρ * ‖d‖) : a * d - b * c ≠ 0 := by
-  intro h
-  have hn : ‖a‖ * ‖d‖ = ‖b‖ * ‖c‖ := by rw [← norm_mul, ← norm_mul, sub_eq_zero.1 h]
-  have hd : 0 < ‖d‖ := by
-    by_contra hd
-    have hd0 : ‖d‖ = 0 := le_antisymm (not_lt.1 hd) (norm_nonneg _)
-    rw [hd0, mul_zero] at h₂
-    exact (norm_nonneg c).not_gt h₂
-  nlinarith [mul_lt_mul_of_pos_right h₁ hd, mul_le_mul_of_nonneg_left h₂.le (norm_nonneg b)]
-
-/-- A vector whose coordinates under a matrix `A` lie outside a closed disc and one whose
-coordinates lie in the open disc of the same radius are independent. -/
-theorem Matrix.det_ne_zero_of_norm_mulVec_lt {K : Type*} [NormedField K]
-    {A : Matrix (Fin 2) (Fin 2) K} {ρ : ℝ}
-    {v w : Fin 2 → K} (hv : ρ * ‖(A *ᵥ v) 1‖ < ‖(A *ᵥ v) 0‖)
-    (hw : ‖(A *ᵥ w) 0‖ < ρ * ‖(A *ᵥ w) 1‖) :
-    (Matrix.of ![v, w]).det ≠ 0 ∧ (Matrix.of ![w, v]).det ≠ 0 := by
-  have h := mul_sub_mul_ne_zero_of_norm_lt_of_norm_lt hv hw
-  have hvw : (Matrix.of ![A *ᵥ v, A *ᵥ w]).det ≠ 0 := by
-    simpa [Matrix.det_fin_two] using h
-  have hwv : (Matrix.of ![A *ᵥ w, A *ᵥ v]).det ≠ 0 := by
-    simp only [Matrix.det_fin_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-    intro h'
-    exact h (by linear_combination -h')
-  rw [Matrix.det_of_mulVec_mulVec] at hvw hwv
-  exact ⟨right_ne_zero_of_mul hvw, right_ne_zero_of_mul hwv⟩
-
 /-- **A point outside a core and a point in it are distinct.** For `c * ‖b‖ < d * ‖a‖`,
 `d * ‖x‖ ≤ c * ‖w‖` and `w ≠ 0`, the homogeneous vectors `![a, b]` and `![x, w]` are
 independent: the first point lies outside the closed disc of radius `c / d` around `0`, the
@@ -96,6 +64,30 @@ theorem Matrix.det_ne_zero_of_norm_mulVec_lt_of_le {K : Type*} [NormedField K]
     simpa [Matrix.det_fin_two] using mul_sub_mul_ne_zero_of_norm_lt_of_norm_le hv hw hw₁
   rw [Matrix.det_of_mulVec_mulVec] at hvw
   exact right_ne_zero_of_mul hvw
+
+/-- **A point outside a closed disc and a point inside the open disc are distinct.** For
+`ρ * ‖b‖ < ‖a‖` and `‖c‖ < ρ * ‖d‖`, the homogeneous vectors `![a, b]` and `![c, d]` are
+independent. -/
+theorem mul_sub_mul_ne_zero_of_norm_lt_of_norm_lt {K : Type*} [NormedField K] {ρ : ℝ}
+    {a b c d : K}
+    (h₁ : ρ * ‖b‖ < ‖a‖) (h₂ : ‖c‖ < ρ * ‖d‖) : a * d - b * c ≠ 0 := by
+  refine mul_sub_mul_ne_zero_of_norm_lt_of_norm_le (c := ρ) (d := 1) (by rwa [one_mul])
+    (by rw [one_mul]; exact h₂.le) ?_
+  rintro rfl
+  simp only [norm_zero, mul_zero] at h₂
+  exact (norm_nonneg c).not_gt h₂
+
+/-- A vector whose coordinates under a matrix `A` lie outside a closed disc and one whose
+coordinates lie in the open disc of the same radius are independent. -/
+theorem Matrix.det_ne_zero_of_norm_mulVec_lt {K : Type*} [NormedField K]
+    {A : Matrix (Fin 2) (Fin 2) K} {ρ : ℝ}
+    {v w : Fin 2 → K} (hv : ρ * ‖(A *ᵥ v) 1‖ < ‖(A *ᵥ v) 0‖)
+    (hw : ‖(A *ᵥ w) 0‖ < ρ * ‖(A *ᵥ w) 1‖) :
+    (Matrix.of ![v, w]).det ≠ 0 ∧ (Matrix.of ![w, v]).det ≠ 0 := by
+  have h := Matrix.det_ne_zero_of_norm_mulVec_lt_of_le (c := ρ) (d := 1) (by rwa [one_mul])
+    (by rw [one_mul]; exact hw.le) (fun h ↦ by
+      rw [h, norm_zero, mul_zero] at hw; exact (norm_nonneg _).not_gt hw)
+  exact ⟨h, by rwa [Matrix.det_of_swap, neg_ne_zero]⟩
 
 /-- **A matrix with a large corner entry moves a small disc off itself.** If the entries of a
 `2 × 2` matrix `N` satisfy `ρ * (‖N 1 0‖ * ρ + (‖N 1 1‖ + ‖N 0 0‖)) < ‖N 0 1‖`, then `N` sends

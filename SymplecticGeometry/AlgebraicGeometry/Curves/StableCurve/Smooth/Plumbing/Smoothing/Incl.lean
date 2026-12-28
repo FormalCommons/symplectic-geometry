@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.Topology.Maps.Open
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
@@ -344,11 +345,6 @@ theorem eq_or_exists_mul_eq_of_ofHomogeneous_eq (h : C.NeckDiscs Z y τ r) {v : 
     fun e he ↦ hu e (hvu.crosses_of_crosses_right he)
   have hSw : ∀ e, (serreGraph C.data).Crosses m q.1 e → τ e.1 ≠ 0 :=
     fun e he ↦ hw e (hvw.crosses_of_crosses_right he)
-  have hswap : ∀ V W : Fin 2 → ℂ, (Matrix.of ![V, W]).det = 0 → (Matrix.of ![W, V]).det = 0 := by
-    intro V W h'
-    simp only [Matrix.det_fin_two, Matrix.of_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h' ⊢
-    linear_combination -h'
   rcases h.eq_or_norm_lt_transitionMatrix_mulVec (hP hp hSu) with hum | ⟨e, hse, he, hlt, hle⟩ <;>
     rcases h.eq_or_norm_lt_transitionMatrix_mulVec (hP hq hSw) with
       hwm | ⟨e₂, hse₂, he₂, hlt₂, hle₂⟩
@@ -368,7 +364,8 @@ theorem eq_or_exists_mul_eq_of_ofHomogeneous_eq (h : C.NeckDiscs Z y τ r) {v : 
     subst hwm
     rw [C.transitionMatrix_self, Matrix.one_mulVec] at hdet
     exact .inr (exists_mul_eq_symm
-      (h.exists_mul_eq_of_src_eq hq (hSu e he) hse hlt hle (hswap _ _ hdet)))
+      (h.exists_mul_eq_of_src_eq hq (hSu e he) hse hlt hle
+        (by rw [Matrix.det_of_swap, hdet, neg_zero])))
   -- The first necks towards `p.1` and towards `q.1` lie over different nodes, since `m` lies
   -- between them; so their closed discs are disjoint.
   exact absurd hdet (Matrix.det_ne_zero_of_norm_mulVec_lt
@@ -406,14 +403,13 @@ private theorem not_mul_eq_of_specialPoint (h : C.NeckDiscs Z y τ r)
   set b := ((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 1
   set a' := ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ y σ) 0
   set b' := ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ y σ) 1
-  have hn : ‖a‖ * ‖a'‖ = ‖τ e.1‖ * ‖b‖ * ‖b'‖ := by
-    have := congrArg norm (mul_left_cancel₀ hc (by linear_combination hrel :
-      c * (a * a') = c * (τ e.1 * b * b')))
-    simpa only [norm_mul] using this
-  have hr := h.pos e.1
-  have ha' : 0 < ‖a'‖ := lt_of_le_of_lt (by positivity) h2
-  nlinarith [mul_lt_mul_of_pos_right hoff ha', mul_le_mul_of_nonneg_left h2.le
-    (mul_nonneg (norm_nonneg (τ e.1)) (norm_nonneg b))]
+  have ha : a ≠ 0 := fun h0 ↦ by
+    rw [h0, norm_zero, mul_zero] at hoff
+    exact (by positivity : (0 : ℝ) ≤ ‖τ e.1‖ * ‖b‖).not_gt hoff
+  -- The point `y σ` lies outside the closed disc at the reverse of `e` that `p` meets.
+  refine mul_sub_mul_ne_zero_of_norm_lt_of_norm_le (c := r e.1) (d := 1) (x := τ e.1 * b)
+    (by rwa [one_mul]) (by rw [one_mul, norm_mul]; exact hoff.le) ha (sub_eq_zero.2 ?_)
+  exact mul_left_cancel₀ hc (by linear_combination hrel)
 
 /-- A point off the necks whose image in the normalization of the smoothed tree is the flag point
 of a branch `g` of the smoothed tree is the flag point of the corresponding branch of `C`, at the
