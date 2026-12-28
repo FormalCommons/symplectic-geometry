@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 public import SymplecticGeometry.Topology.PL.Triangulation.Circle
 public import Mathlib.Topology.ContinuousMap.Defs
-import SymplecticGeometry.Topology.PL.Triangulation.StdSimplex
 
 /-!
 # Piecewise-linear maps of the standard `1`-simplex to the circle of a given winding number
@@ -68,14 +67,7 @@ private theorem windingForm_apply (d : ℤ) (z : ULift.{u} (Fin 2) → ℝ) :
 map `t ↦ d * t`, where `t` is the weight of a point on the second vertex. -/
 def windingLift (d : ℤ) : C(simplex.{u} 1, ℝ) where
   toFun x := d * Convexity.StdSimplex.weights x (ULift.up 1)
-  continuous_toFun := by
-    have h : (fun x : simplex.{u} 1 => (d : ℝ) * Convexity.StdSimplex.weights x (ULift.up 1)) =
-        windingForm d ∘ (simplex.{u} 1).triangulation.coord := by
-      ext x
-      dsimp only [simplex_triangulation]
-      rw [Function.comp_apply, windingForm_apply, OrderedTriangulation.stdSimplex_coord_apply]
-    rw [h]
-    exact (windingForm d).continuous.comp (simplex.{u} 1).triangulation.continuous_coord
+  continuous_toFun := continuous_const.mul (Convexity.StdSimplex.continuous_weights_apply ℝ _)
 
 /-- `windingLift d` multiplies the weight of the second vertex by `d`. -/
 @[simp]
