@@ -355,8 +355,57 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
     𝒜.germ_chartOrientationSheafBoundaryMap k I _ _ _ _
       (ofHom (𝒜.regZeroSetSliceFootprint h) (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z'))
       (𝒜.ofHom_regZeroSetSliceFootprint_comp_regZeroSetBoundaryAtlasInclusion_apply h z')]
-  trace_state
-  sorry
+  -- the side through `J`: the boundary map at `J` on germs at `w' z'`
+  erw [𝒜.pushforwardCompSheafRestrictIsoRestrictPreimage_sheafRestrict_map_apply k J U D]
+  erw [germ_invariantPushforwardObjEquiv_map_eqToHom]
+  erw [𝒜.germ_chartOrientationSheafBoundaryMap k J _ _ _ _
+      (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h))
+        (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z'))
+      (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion_apply h z')]
+  -- the comparison of `𝒜` at `x = ι_W z'`, and the square of the raw boundary maps on stalks
+  have hx : ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h))
+      (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z') ∈
+      (Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
+        ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)) := by
+    rw [← 𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion_apply h z',
+      Opens.mem_map, ← 𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion_apply J]
+    obtain ⟨a, ha, hav⟩ := hy
+    refine ⟨U.ofHomRestrictPreimage (ofHom (ContinuousMap.subtypeVal bd)) a, ha, ?_⟩
+    exact (congrArg Subtype.val hav).trans
+      (𝒜.coe_footprintBoundaryInclusion_apply J _).symm
+  have hR := 𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso
+    k h U hUI hUJ D s (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z') hx
+  have hS := ConcreteCategory.congr_hom
+    (𝒜.regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap_stalk k h z')
+    ((Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))
+      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+        (𝒜.regZeroSetOrientationSheaf k J))
+      (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z')).hom
+      (Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k J))) _ _ hx
+        ((𝒜.regZeroSetOrientationEquivariantStructure k J).invariantPushforwardObjEquiv
+          (ofHom (𝒜.regZeroSetFootprint J)) (𝒜.regZeroSetFootprint_restrictAction J) _
+          ((eqToHom (𝒜.chartOrientationSheaf_def k J)).hom.app _
+            (eqToHom (Sheaf.pushforward_obj_obj_obj
+              (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))
+              (𝒜.chartOrientationSheaf k J) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))
+            (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _
+              (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
+                (𝒜.chartOrientationSheaf k J)) D)
+              ((𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom.hom.app (op D) s))))).val))
+  simp only [ConcreteCategory.comp_apply] at hS
+  have hsm : ∀ {M N : ModuleCat.{w} k} (n : ℤ) (f : M ⟶ N) (a : M), (n • f) a = n • f a :=
+    fun _ _ _ ↦ rfl
+  rw [hsm] at hS
+  simp only [ConcreteCategory.comp_apply] at hS
+  erw [hR, Iso.hom_inv_id_apply, Iso.hom_inv_id_apply] at hS
+  -- the signs: `(-1)^(e_I) (-1)^r = (-1)^(e_J)`
+  erw [hS]
+  rw [map_zsmul, map_zsmul, map_zsmul, smul_smul, ← pow_add,
+    ← Module.finrank_pi_finset_eq_add_sdiff (R := ℝ) (M := E) h]
+  congr 1
 
 end TauCeti.ImplicitAtlasWithBoundary
 
