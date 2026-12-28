@@ -6,10 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
-public import Mathlib.Analysis.Convex.Hull
 public import TauCeti.Topology.PL.Map
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import TauCeti.Analysis.Convex.StdSimplex.Faces
+import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 import SymplecticGeometry.Topology.PL.StdSimplex
 
 /-!
@@ -38,8 +36,6 @@ through two identifications:
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.range_weights_stdSimplex_face`: the weights of the points of the
-  face of the standard simplex at `V` form the convex hull of the coordinate vertices of `V`.
 * `SymplecticGeometry.PLCell.exists_isPLOn_coord_stdSimplex_eq_of_faces`,
   `SymplecticGeometry.PLCell.exists_isPLOn_coord_simplex_eq_of_faces`: extension of real-valued
   piecewise-linear functions from finitely many faces of the standard simplex.
@@ -64,24 +60,6 @@ namespace PLCell
 universe u
 
 variable {ι : Type u} [LinearOrder ι] [Fintype ι] [Nonempty ι]
-
-/-- The weights of the points of the face of the standard simplex at a nonempty set of vertices
-`V` are the points of the convex hull of the coordinate vertices `Pi.single i 1`, `i ∈ V`. -/
-theorem range_weights_stdSimplex_face (V : (stdSimplex ι).Idx) :
-    (range fun x : (stdSimplex ι).face V => ⇑(Convexity.StdSimplex.weights x.val)) =
-      convexHull ℝ ((fun i : ι => Pi.single i (1 : ℝ)) '' (V.val : Set ι)) := by
-  classical
-  ext y
-  rw [mem_convexHull_pi_single_iff]
-  constructor
-  · rintro ⟨x, rfl⟩
-    refine ⟨mem_range_self _, fun i hi => ?_⟩
-    by_contra h
-    exact hi (stdSimplex_stratum_le_iff.mp x.property (Finsupp.mem_support_iff.mpr h))
-  · rintro ⟨⟨p, rfl⟩, hp⟩
-    refine ⟨⟨p, stdSimplex_stratum_le_iff.mpr fun i hi => ?_⟩, rfl⟩
-    by_contra h
-    exact Finsupp.mem_support_iff.mp hi (hp i h)
 
 /-- **Extension from faces of the standard simplex.** Let `S` be a set of strata of the standard
 simplex on `ι`, and for each `V ∈ S` let `h V` be a real-valued function on the face at `V` that
@@ -109,14 +87,14 @@ theorem exists_isPLOn_coord_stdSimplex_eq_of_faces (S : Set (stdSimplex ι).Idx)
     funext OrderedTriangulation.stdSimplex_coord_apply
   -- Restriction of coordinates to the vertices of the face at `V`.
   let r : ∀ V : (stdSimplex ι).Idx, (ι → ℝ) →L[ℝ] (((stdSimplex ι).face V).triangulation.ι → ℝ) :=
-    fun V => (LinearMap.funLeft ℝ ℝ ((stdSimplex ι).faceVertexEmb V)).toContinuousLinearMap
+    fun V => Pi.compRightL ℝ (fun _ => ℝ) ((stdSimplex ι).faceVertexEmb V)
   have hr : ∀ V (x : (stdSimplex ι).face V),
       r V ⇑(Convexity.StdSimplex.weights x.val) =
         ((stdSimplex ι).face V).triangulation.coord x := by
     intro V x
     rw [face_coord, hcoord]
     ext v
-    simp [r, LinearMap.funLeft_apply]
+    simp [r]
   let G : Finset ι → (ι → ℝ) → ℝ := fun U =>
     if hU : U.Nonempty then F ⟨U, hU⟩ ∘ r ⟨U, hU⟩ else 0
   have hG : ∀ V : (stdSimplex ι).Idx, G V.val = F V ∘ r V := fun V => dite_eq_left V.property
