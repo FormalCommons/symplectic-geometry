@@ -52,7 +52,8 @@ factor, so that its summands are the cross products of pairs `TopCat.singularHom
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.B, the topological
   Künneth formula.
-* C. Weibel, *An Introduction to Homological Algebra*, Section 3.6, the Künneth formula.
+* [C. Weibel, *An Introduction to Homological Algebra*][Weibel1994], Section 3.6, the Künneth
+  formula.
 -/
 
 public section
