@@ -69,6 +69,7 @@ Products of cells, their symmetry and associator, and the faces of products are 
 
 * `SymplecticGeometry.PLCell`: cells.
 * `SymplecticGeometry.PLCell.face`: the face of a cell at a stratum.
+* `SymplecticGeometry.PLCell.faceVal`: the inclusion of a face into the cell, as a continuous map.
 * `SymplecticGeometry.PLCell.faceVertexEmb`: the inclusion of the vertices of a face into those
   of the cell.
 * `SymplecticGeometry.PLCell.Iso`: isomorphisms of cells.
@@ -348,6 +349,12 @@ def face (s : X.Idx) : PLCell.{u} where
 def faceVertexEmb (s : X.Idx) : (X.face s).triangulation.ι ↪ X.triangulation.ι :=
   Function.Embedding.subtype _
 
+/-- The inclusion of the face of `X` at `s` into `X`, as a continuous map. It is typed on
+`X.face s`, unlike `ContinuousMap.subtypeVal _`, which is typed on the closed stratum of `s`, the
+carrier of `X.face s` only by unfolding `PLCell.face`. -/
+def faceVal (s : X.Idx) : C(X.face s, X) :=
+  ⟨Subtype.val, continuous_subtypeVal⟩
+
 section Face
 
 variable {X} {s : X.Idx}
@@ -368,6 +375,16 @@ theorem faceVertexEmb_def :
 /-- The inclusion of the vertices of the face of `X` at `s` into the vertices of `X` is strictly
 monotone. -/
 theorem strictMono_faceVertexEmb : StrictMono (X.faceVertexEmb s) := Subtype.val_strictMono _
+
+/-- The inclusion of the face of `X` at `s` is `Subtype.val` on the closed stratum of `s`. -/
+@[simp]
+theorem coe_faceVal : ⇑(X.faceVal s) = Subtype.val :=
+  (rfl)
+
+/-- The inclusion of the face of `X` at `s` sends a point to itself as a point of `X`. -/
+@[simp]
+theorem faceVal_apply (x : X.face s) : X.faceVal s x = x.val :=
+  (rfl)
 
 /-- The triangulation of the face of `X` at `s` is the restriction of the triangulation of `X` to
 the subcomplex of `s`. -/

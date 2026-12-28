@@ -6,6 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 
 /-!
 # The mixed associators of products of circle cells with cells
@@ -46,6 +49,11 @@ At each index, the associators that mix the product of two $S^1$-MF-sets with th
 $S^1$-MF-set and an MF-set, in the products of Pardon [Pardon2016, §8.7], are these morphisms,
 for the trivial circle cells of `CircleMFSet/Basic.lean`.
 
+The transports of product orientations (`PLCell.orientationProd`) along the two isomorphisms of
+bases are composites of the transports along `PLCell.prodAssoc`, `PLCell.prodRightComm` and
+products of isomorphisms (`IsoOrientation/Prod.lean`), with the Koszul signs of the factors that
+change places.
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleCell.prodCellAssocBaseIso`,
@@ -64,6 +72,12 @@ for the trivial circle cells of `CircleMFSet/Basic.lean`.
 * `SymplecticGeometry.CircleCell.prodCellAssoc_totalIso_comp_prodTotalIso`,
   `SymplecticGeometry.CircleCell.prodCellRightComm_totalIso_comp_prodCellTotalIso`: the two
   morphisms are compatible with the isomorphisms of total cells.
+* `SymplecticGeometry.CircleCell.orientationEquiv_prodCellAssocBaseIso_orientationProd_tmul`:
+  the transport of `((z ⊗ z') ⊗ w) ⊗ v` along `prodCellAssocBaseIso X X' P` is
+  `(-1) ^ P.dim t • (z ⊗ (z' ⊗ v)) ⊗ w`.
+* `SymplecticGeometry.CircleCell.orientationEquiv_prodCellRightCommBaseIso_orientationProd_tmul`:
+  the transport of `((z ⊗ v) ⊗ z') ⊗ w` along `prodCellRightCommBaseIso X X' P` is
+  `(-1) ^ (P.dim t * (X'.base.dim s' + 1)) • ((z ⊗ z') ⊗ w) ⊗ v`.
 
 ## References
 
@@ -236,6 +250,104 @@ theorem prodCellRightCommBaseIso_face_comp_faceProdIso (s : X.base.Idx) (t : P.I
       (prodCellRightCommBaseIso_idxIso_apply_mk X X' P s t s' ⊤)]
 
 end BaseIso
+
+/-! ### Transport of product orientations along the isomorphisms of bases -/
+
+section Orientation
+
+variable (X : CircleCell Y) (X' : CircleCell Y') (P : PLCell.{0})
+
+/-- **Product orientations along `prodCellAssocBaseIso`.** For orientations `z`, `z'`, `w`, `v`
+of strata `s` of `X.base`, `s'` of `X'.base`, `r` of the model circle and `t` of `P`, the
+transport along `prodCellAssocBaseIso X X' P` of the product orientation `((z ⊗ z') ⊗ w) ⊗ v` of
+`(((s, s'), r), t)` (`PLCell.orientationProd`, three times) is the product orientation
+`(z ⊗ (z' ⊗ v)) ⊗ w` of `((s, (s', t)), r)`, with the sign `(-1) ^ P.dim t`: only `v` passes the
+circle coordinate, which has dimension `1`. -/
+theorem orientationEquiv_prodCellAssocBaseIso_orientationProd_tmul (s : X.base.Idx)
+    (s' : X'.base.Idx) (r : PLCell.circle.Idx) (t : P.Idx) (z : X.base.orientation s)
+    (z' : X'.base.orientation s') (w : PLCell.circle.orientation r) (v : P.orientation t) :
+    (prodCellAssocBaseIso X X' P).orientationEquiv
+        (prodCellAssocBaseIso_idxIso_apply_mk X X' P s s' r t)
+        (((X.base.prod X'.base).prod PLCell.circle).orientationProd P ((s, s'), r) t
+          ((X.base.prod X'.base).orientationProd PLCell.circle (s, s') r
+            (X.base.orientationProd X'.base s s' (z ⊗ₜ z') ⊗ₜ w) ⊗ₜ v)) =
+      (-1 : ℤ) ^ P.dim t •
+        (X.base.prod (X'.base.prod P)).orientationProd PLCell.circle (s, (s', t)) r
+          (X.base.orientationProd (X'.base.prod P) s (s', t)
+            (z ⊗ₜ X'.base.orientationProd P s' t (z' ⊗ₜ v)) ⊗ₜ w) := by
+  have hc : PLCell.Iso.idxIso (𝟙 PLCell.circle) r = r := by
+    rw [PLCell.id_idxIso, OrderIso.refl_apply]
+  have h₂ : (PLCell.Iso.prod (PLCell.prodAssoc X.base X'.base P) (𝟙 PLCell.circle)).idxIso
+      ((((s, s'), t) : ((X.base.prod X'.base).prod P).Idx), r) = ((s, (s', t)), r) :=
+    (PLCell.Iso.prod_idxIso_apply_mk (PLCell.prodAssoc X.base X'.base P) (𝟙 PLCell.circle)
+      (((s, s'), t) : ((X.base.prod X'.base).prod P).Idx)
+      r).trans (Prod.ext (PLCell.prodAssoc_idxIso_apply_mk s s' t) hc)
+  have he : prodCellAssocBaseIso X X' P =
+      PLCell.prodRightComm (X.base.prod X'.base) PLCell.circle P ≫
+        PLCell.Iso.prod (PLCell.prodAssoc X.base X'.base P) (𝟙 PLCell.circle) :=
+    -- the definition of the isomorphism of bases
+    rfl
+  rw [PLCell.Iso.orientationEquiv_congr he _
+      (by rw [← he, prodCellAssocBaseIso_idxIso_apply_mk]),
+    PLCell.Iso.orientationEquiv_comp (PLCell.prodRightComm (X.base.prod X'.base) PLCell.circle P)
+      (PLCell.Iso.prod (PLCell.prodAssoc X.base X'.base P) (𝟙 PLCell.circle))
+      (PLCell.prodRightComm_idxIso_apply_mk ((s, s') : (X.base.prod X'.base).Idx) r t) h₂,
+    LinearEquiv.trans_apply, PLCell.orientationEquiv_prodRightComm_orientationProd_tmul,
+    map_zsmul,
+    PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _
+      (PLCell.prodAssoc_idxIso_apply_mk s s' t) hc,
+    PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply,
+    PLCell.orientationEquiv_prodAssoc_orientationProd_tmul,
+    show PLCell.circle.dim r * P.dim t = P.dim t by rw [PLCell.circle_dim, one_mul]]
+
+/-- **Product orientations along `prodCellRightCommBaseIso`.** For orientations `z`, `v`, `z'`, `w`
+of strata `s` of `X.base`, `t` of `P`, `s'` of `X'.base` and `r` of the model circle, the
+transport along `prodCellRightCommBaseIso X X' P` of the product orientation `((z ⊗ v) ⊗ z') ⊗ w`
+of `(((s, t), s'), r)` (`PLCell.orientationProd`, three times) is the product orientation
+`((z ⊗ z') ⊗ w) ⊗ v` of `(((s, s'), r), t)`, with the sign
+`(-1) ^ (P.dim t * (X'.base.dim s' + 1))`: `v` passes `z'` and then the circle coordinate, which
+has dimension `1`. -/
+theorem orientationEquiv_prodCellRightCommBaseIso_orientationProd_tmul (s : X.base.Idx)
+    (t : P.Idx) (s' : X'.base.Idx) (r : PLCell.circle.Idx) (z : X.base.orientation s)
+    (v : P.orientation t) (z' : X'.base.orientation s') (w : PLCell.circle.orientation r) :
+    (prodCellRightCommBaseIso X X' P).orientationEquiv
+        (prodCellRightCommBaseIso_idxIso_apply_mk X X' P s t s' r)
+        (((X.base.prod P).prod X'.base).orientationProd PLCell.circle ((s, t), s') r
+          ((X.base.prod P).orientationProd X'.base (s, t) s'
+            (X.base.orientationProd P s t (z ⊗ₜ v) ⊗ₜ z') ⊗ₜ w)) =
+      (-1 : ℤ) ^ (P.dim t * (X'.base.dim s' + 1)) •
+        ((X.base.prod X'.base).prod PLCell.circle).orientationProd P ((s, s'), r) t
+          ((X.base.prod X'.base).orientationProd PLCell.circle (s, s') r
+            (X.base.orientationProd X'.base s s' (z ⊗ₜ z') ⊗ₜ w) ⊗ₜ v) := by
+  have hc : PLCell.Iso.idxIso (𝟙 PLCell.circle) r = r := by
+    rw [PLCell.id_idxIso, OrderIso.refl_apply]
+  have h₁ : (PLCell.Iso.prod (PLCell.prodRightComm X.base P X'.base) (𝟙 PLCell.circle)).idxIso
+      ((((s, t), s') : ((X.base.prod P).prod X'.base).Idx), r) =
+        (((((s, s') : (X.base.prod X'.base).Idx), t) : ((X.base.prod X'.base).prod P).Idx), r) :=
+    (PLCell.Iso.prod_idxIso_apply_mk (PLCell.prodRightComm X.base P X'.base) (𝟙 PLCell.circle)
+      (((s, t), s') : ((X.base.prod P).prod X'.base).Idx) r).trans
+      (Prod.ext (PLCell.prodRightComm_idxIso_apply_mk s t s') hc)
+  have he : prodCellRightCommBaseIso X X' P =
+      PLCell.Iso.prod (PLCell.prodRightComm X.base P X'.base) (𝟙 PLCell.circle) ≫
+        PLCell.prodRightComm (X.base.prod X'.base) P PLCell.circle :=
+    -- the definition of the isomorphism of bases
+    rfl
+  rw [PLCell.Iso.orientationEquiv_congr he _
+      (by rw [← he, prodCellRightCommBaseIso_idxIso_apply_mk]),
+    PLCell.Iso.orientationEquiv_comp
+      (PLCell.Iso.prod (PLCell.prodRightComm X.base P X'.base) (𝟙 PLCell.circle))
+      (PLCell.prodRightComm (X.base.prod X'.base) P PLCell.circle) h₁
+      (PLCell.prodRightComm_idxIso_apply_mk (X := X.base.prod X'.base) (s, s') t r),
+    LinearEquiv.trans_apply,
+    PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _
+      (PLCell.prodRightComm_idxIso_apply_mk s t s') hc,
+    PLCell.orientationEquiv_prodRightComm_orientationProd_tmul, PLCell.Iso.orientationEquiv_id,
+    LinearEquiv.refl_apply, ← TensorProduct.smul_tmul', map_zsmul, map_zsmul,
+    PLCell.orientationEquiv_prodRightComm_orientationProd_tmul, smul_smul, ← pow_add,
+    show P.dim t * X'.base.dim s' + P.dim t * PLCell.circle.dim r =
+      P.dim t * (X'.base.dim s' + 1) by rw [PLCell.circle_dim, mul_add, mul_one]]
+
+end Orientation
 
 /-! ### The morphisms of circle cells -/
 

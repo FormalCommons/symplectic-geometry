@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.OverlapOrientation
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegZeroSetSliceSign
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
+import SymplecticGeometry.Topology.Sheaves.Stalks
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
 
 /-!
@@ -43,7 +44,9 @@ cancel since `e_J = e_I + r`.
 
 * `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafBoundaryMapPushforward`: the map
   `ι_I_* 𝓛_I ⟶ i_* ι'_I_* 𝓛'_I`, with its action on sections
-  (`chartOrientationSheafBoundaryMapPushforward_hom_app_apply`).
+  (`chartOrientationSheafBoundaryMapPushforward_hom_app_apply`), and an isomorphism on stalks at
+  the points of `∂X ∩ V_I`
+  (`isIso_stalkFunctor_map_chartOrientationSheafBoundaryMapPushforward`).
 * `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafBoundaryMap_restrictIso`: its
   compatibility with the comparisons of the charts.
 
@@ -147,6 +150,28 @@ theorem chartOrientationSheafBoundaryMapPushforward_hom_app_apply (I : Finset A)
     eqToHom_map] at h hδ ⊢
   rw [chartOrientationSheafBoundaryMapPushforward_def, ObjectProperty.FullSubcategory.comp_hom,
     NatTrans.comp_app, ConcreteCategory.comp_apply, h, hδ]
+
+/-- **The boundary map pushed forward to `X` is an isomorphism on stalks at the boundary.** At
+a point `x` of `∂X` that lies in the footprint `V_I`, the map
+`chartOrientationSheafBoundaryMapPushforward 𝒜 k I : ι_I_* 𝓛_I ⟶ i_* ι'_I_* 𝓛'_I` induces an
+isomorphism on stalks at `x`. -/
+theorem isIso_stalkFunctor_map_chartOrientationSheafBoundaryMapPushforward (I : Finset A)
+    {x : X} (hx : x ∈ bd) (hI : x ∈ 𝒜.footprint I) :
+    IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+      (𝒜.chartOrientationSheafBoundaryMapPushforward k I).hom) := by
+  rw [chartOrientationSheafBoundaryMapPushforward_def, ObjectProperty.FullSubcategory.comp_hom,
+    Functor.map_comp]
+  -- the point `x` of the boundary footprint `∂V_I`
+  have hy : (⟨x, hx⟩ : bd) ∈ 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I := by
+    rw [ImplicitAtlas.footprint_toImplicitAtlasWithBoundary, footprint_boundaryAtlas]
+    exact hI
+  have h := 𝒜.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap k I ⟨⟨x, hx⟩, hy⟩
+  rw [show ofHom (𝒜.footprintBoundaryInclusion I) ⟨⟨x, hx⟩, hy⟩ = ⟨x, hI⟩ from
+    Subtype.ext (𝒜.coe_footprintBoundaryInclusion_apply I _)] at h
+  have := (Presheaf.isIso_stalkFunctor_map_pushforward_map_iff
+    (f := ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) Topology.IsInducing.subtypeVal _
+      (x := ⟨x, hI⟩)).2 h
+  exact IsIso.comp_isIso' this inferInstance
 
 /-- The germ of a section of `𝓛_I`, read as a section of the twisted sheaf on `Z_I`, does not
 change under the restriction along an equality of opens of `V_I`. -/
