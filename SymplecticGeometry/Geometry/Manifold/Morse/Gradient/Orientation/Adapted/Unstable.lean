@@ -30,6 +30,8 @@ matches with it.
 
 * `SymplecticGeometry.unstableSetFrameEquiv`: the unstable frame at a point `z` of `W^u(p)`, as a
   linear isomorphism from `V⁻` onto the span of the tangent cone of `W^u(p)` at `z`;
+* `SymplecticGeometry.unstableSetFrameEquiv_self_trans_ofEq`: at `p`, the frame is the inverse of
+  `SymplecticGeometry.unstableTangentChartEquiv`;
 * `SymplecticGeometry.orientationMap_unstableSetTangentEquiv_unstableSetFrameEquiv`: the transport
   by the flow carries the frame orientations to each other;
 * `SymplecticGeometry.orientationMap_unstableSetBoxChartEquiv_unstableSetFrameEquiv`: read in a box
@@ -64,8 +66,6 @@ itself (`TauCeti.IsAdaptedPseudoGradient.unstableFrame_flow`), and carries the o
 
 * [J. Weber, *The Morse–Witten complex via dynamical systems*, Expo. Math. 24 (2006),
   127–159][Weber2006], §3 (orientations of the unstable manifolds).
-* M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
-  Chapter 4 (the orientations of the unstable manifolds of an adapted pseudo-gradient).
 -/
 
 public section
@@ -90,7 +90,7 @@ include hXg hfM hφ in
 /-- At a point `y` of the unstable set of `p` for the negative gradient flow, the range of Tau
 Ceti's unstable frame of an adapted pseudo-gradient whose flow is the negative gradient flow is
 the span of the tangent cone of the unstable set at `y`. -/
-theorem range_unstableFrame_eq_span_mtangentConeAt {y : M}
+private theorem range_unstableFrame_eq_span_mtangentConeAt {y : M}
     (hy : y ∈ (negGradientFlow g hf).unstableSet p) :
     LinearMap.range (hX.unstableFrame φ y).toLinearMap =
       Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y) := by
