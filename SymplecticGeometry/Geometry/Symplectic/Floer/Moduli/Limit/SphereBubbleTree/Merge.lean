@@ -199,7 +199,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   by_cases hne : (∃ X, X ≠ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root) ∨
       ¬ ∀ z z', L.w₀ z = L.w₀ z'
   · -- Erase the root if it is constant with fewer than two children.
-    obtain ⟨T', f, hf, hrange, -, hpar, hroot', hw', hatt', hinfty, hstab', hsum''⟩ :=
+    obtain ⟨T', f, hf, hrange, -, hpar, hroot', hw', hatt', hinfty, hstab', -, hsum''⟩ :=
       exists_root_contraction _ hatt hstab (by rwa [hW0])
     choose ι' _ hι' using fun k : {k // k ∈ s ∨ k ∈ t} ↦
       exists_embedding_comp_eq hf hrange hpar hw' (hι k) (hιr k)
