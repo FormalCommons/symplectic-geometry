@@ -87,15 +87,19 @@ open Set Topology
 
 namespace TauCeti
 
-variable {X S : Type*} [TopologicalSpace X] [PartialOrder S] {σ : X → S} {dim : S → ℤ}
+variable {X S : Type*} [TopologicalSpace X] {σ : X → S}
 
-/-- For a stratification by a finite poset, the preimage of every upper set is open: its
+section Preorder
+
+variable [Preorder S]
+
+/-- For a stratification by a finite preorder, the preimage of every upper set is open: its
 complement is the preimage of a lower set. -/
 theorem IsStratification.isOpen_preimage [Finite S] (hσ : IsStratification σ) {L : Set S}
     (hL : IsUpperSet L) : IsOpen (σ ⁻¹' L) := by
   simpa using (hσ.isClosed_preimage hL.compl).isOpen_compl
 
-/-- A map to any poset whose upper preimages `X^≥s = σ⁻¹(Ici s)` are all open is a
+/-- A map to any preorder whose upper preimages `X^≥s = σ⁻¹(Ici s)` are all open is a
 stratification: the complement of the closed stratum `X^≤s` is the union of the open sets
 `X^≥t` over the `t` not below `s`. -/
 theorem IsStratification.of_isOpen_preimage_Ici (h : ∀ s, IsOpen (σ ⁻¹' Ici s)) :
@@ -108,13 +112,18 @@ theorem IsStratification.of_isOpen_preimage_Ici (h : ∀ s, IsOpen (σ ⁻¹' Ic
   rw [← isOpen_compl_iff, this]
   exact isOpen_biUnion fun t _ ↦ h t
 
-/-- A map to a finite poset is a stratification, every closed stratum `X^≤s` being closed, if and
-only if every upper preimage `X^≥s = σ⁻¹(Ici s)` is open, which is how Pardon, Definition 6.1.1,
-states it. Finiteness is used only to show that a stratification has open upper preimages; the
-converse holds for every poset (`TauCeti.IsStratification.of_isOpen_preimage_Ici`). -/
+/-- A map to a finite preorder is a stratification, every closed stratum `X^≤s` being closed,
+if and only if every upper preimage `X^≥s = σ⁻¹(Ici s)` is open, which is how Pardon,
+Definition 6.1.1, states it. Finiteness is used only to show that a stratification has open upper
+preimages; the converse holds for every preorder
+(`TauCeti.IsStratification.of_isOpen_preimage_Ici`). -/
 theorem isStratification_iff_isOpen_preimage_Ici [Finite S] :
     IsStratification σ ↔ ∀ s, IsOpen (σ ⁻¹' Ici s) :=
   ⟨fun hσ s ↦ hσ.isOpen_preimage (IsUpperSet.Ici s), IsStratification.of_isOpen_preimage_Ici⟩
+
+end Preorder
+
+variable [PartialOrder S] {dim : S → ℤ}
 
 namespace IsCellLikeOn
 
