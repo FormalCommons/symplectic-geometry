@@ -307,6 +307,41 @@ theorem snd_smoothingMoveSpecialPointsIsoOfEqZero {τ : C.Flag → ℂ} (hτ : �
   refine (eq_of_heq (Sigma.ext_iff.1 (NodalGluing.Iso.ofBranchEquiv_apply _ _ p)).2).trans ?_
   rw [Diffeomorph.coe_refl, id]
 
+/-- The isomorphism `C.smoothingMoveSpecialPointsIsoOfEqZero` sends the point `z` of the class of
+a component `u` of `C` to the point `z` of `u`. -/
+@[simp]
+theorem smoothingMoveSpecialPointsIsoOfEqZero_mk {τ : C.Flag → ℂ} (hτ : τ = 0)
+    (h' : ∃ r, C.NeckDiscs Z y τ r) {x : (C.smoothing τ h' hy).Flag × Bool ⊕ L → OnePoint ℂ}
+    (hx : ∀ p q, ((C.smoothing τ h' hy).marking.specialPoint p).1 =
+      ((C.smoothing τ h' hy).marking.specialPoint q).1 → x p = x q → p = q)
+    (hxC : ∀ p, x p = (C.marking.specialPoint (C.smoothingSpecialPointIndex τ h' hy p)).2)
+    (u : C.V) (z : OnePoint ℂ) :
+    C.smoothingMoveSpecialPointsIsoOfEqZero hy hτ h' hx hxC
+        ⟨(C.smoothingComponentEquiv τ h' hy).symm (C.data.contractClass _ u), z⟩ =
+      (⟨u, z⟩ : Σ _ : C.V, OnePoint ℂ) := by
+  subst hτ
+  rw [smoothingMoveSpecialPointsIsoOfEqZero, Iso.coe_mk']
+  exact (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans <|
+    Sigma.ext (smoothingZeroComponentEquiv_smoothingComponentEquiv_symm_contractClass h' hy u)
+      HEq.rfl
+
+/-- The isomorphism `C.smoothingMoveSpecialPointsIsoOfEqZero` sends each branch of a node of the
+smoothed tree to the same branch of the node of `C` that it names. -/
+@[simp]
+theorem branchEquiv_smoothingMoveSpecialPointsIsoOfEqZero {τ : C.Flag → ℂ} (hτ : τ = 0)
+    (h' : ∃ r, C.NeckDiscs Z y τ r) {x : (C.smoothing τ h' hy).Flag × Bool ⊕ L → OnePoint ℂ}
+    (hx : ∀ p q, ((C.smoothing τ h' hy).marking.specialPoint p).1 =
+      ((C.smoothing τ h' hy).marking.specialPoint q).1 → x p = x q → p = q)
+    (hxC : ∀ p, x p = (C.marking.specialPoint (C.smoothingSpecialPointIndex τ h' hy p)).2)
+    (fb : (C.smoothing τ h' hy).Flag × Bool) :
+    (C.smoothingMoveSpecialPointsIsoOfEqZero hy hτ h' hx hxC).toIso.branchEquiv fb =
+      ((C.smoothingNodeEquiv τ h' hy fb.1 : C.Flag), fb.2) := by
+  subst hτ
+  rw [smoothingMoveSpecialPointsIsoOfEqZero, Iso.toIso_mk']
+  -- `rw` cannot use the lemma: the components of the moved tree are those of the smoothed tree
+  -- only up to unfolding, so its pattern is not type-correct here.
+  exact congrFun (congrArg DFunLike.coe (NodalGluing.Iso.branchEquiv_ofBranchEquiv ..)) fb
+
 end TreeCurve
 
 end SymplecticGeometry.StableCurve

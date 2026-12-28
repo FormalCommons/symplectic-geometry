@@ -42,6 +42,9 @@ has as many cylinders as `D` (`TrajectoryDomain.length_glue_zero`).
 
 * `SymplecticGeometry.Floer.TrajectoryDomain.snd_glueZeroIso`: the isomorphism is the identity on
   each sphere.
+* `SymplecticGeometry.Floer.TrajectoryDomain.glueZeroIso_mk` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.branchEquiv_glueZeroIso`: it sends the class of each
+  component to that component, and each node to itself.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueCoord_zero`: at zero parameters, the change of
   coordinate of every class is the identity.
 * `SymplecticGeometry.Floer.TrajectoryDomain.gluePoint_zero`: at zero parameters, the special
@@ -83,11 +86,7 @@ theorem glueShift_zero (c : D.data.ContractClass {f | D.glueParam 0 0 f ≠ 0})
 theorem glueCoord_zero (c : D.data.ContractClass {f | D.glueParam 0 0 f ≠ 0}) :
     D.glueCoord 0 0 c = 1 := by
   by_cases hc : (D.glueRun 0 0 c).Nonempty
-  · rw [glueCoord_of_nonempty hc, smoothingMoebius_glueParam_zero, inv_one, mul_one]
-    refine Units.ext ?_
-    rw [Diffeomorph.coe_dilation, Subtype.coe_mk, glueShift_zero, Complex.ofReal_zero, mul_zero,
-      neg_zero, Complex.exp_zero, Units.val_one]
-    exact Matrix.one_fin_two.symm
+  · simp [glueCoord_of_nonempty hc, Units.ext_iff, Diffeomorph.coe_dilation, Matrix.one_fin_two]
   · exact glueCoord_of_glueRun_eq_empty (Finset.not_nonempty_iff_eq_empty.1 hc)
 
 variable (h : ∃ r, D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam 0 0) r)
@@ -117,6 +116,24 @@ point `z` of every component. -/
 theorem snd_glueZeroIso (p : Σ _ : (D.glue 0 0 h le_rfl).V, OnePoint ℂ) :
     (glueZeroIso h p).2 = p.2 :=
   TreeCurve.snd_smoothingMoveSpecialPointsIsoOfEqZero _ _ _ _ _ p
+
+/-- The isomorphism `TrajectoryDomain.glueZeroIso` sends the point `z` of the class of a
+component `u` of `D` to the point `z` of `u`. -/
+@[simp]
+theorem glueZeroIso_mk (u : D.V) (z : OnePoint ℂ) :
+    glueZeroIso h ⟨(D.toTreeCurve.smoothingComponentEquiv (D.glueParam 0 0) h
+        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ u), z⟩ =
+      (⟨u, z⟩ : Σ _ : D.V, OnePoint ℂ) :=
+  TreeCurve.smoothingMoveSpecialPointsIsoOfEqZero_mk _ _ _ _ _ u z
+
+/-- The isomorphism `TrajectoryDomain.glueZeroIso` sends each branch of a node of the glued
+domain to the same branch of the node of `D` that it names. -/
+@[simp]
+theorem branchEquiv_glueZeroIso (fb : (D.glue 0 0 h le_rfl).Flag × Bool) :
+    (glueZeroIso h).toIso.branchEquiv fb =
+      ((D.toTreeCurve.smoothingNodeEquiv (D.glueParam 0 0) h D.eq_of_det_specialVector_eq_zero
+        fb.1 : D.Flag), fb.2) :=
+  TreeCurve.branchEquiv_smoothingMoveSpecialPointsIsoOfEqZero _ _ _ _ _ fb
 
 /-- The glued trajectory domain at zero parameters has as many cylinders as `D`. -/
 theorem length_glue_zero : (D.glue 0 0 h le_rfl).length = D.length :=
