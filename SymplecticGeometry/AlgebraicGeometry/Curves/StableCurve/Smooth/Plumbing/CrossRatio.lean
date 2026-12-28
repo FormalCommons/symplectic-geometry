@@ -784,9 +784,10 @@ theorem eventually_eval_plumbDen_ne_zero {q : Fin 4 ↪ L} (hq : C.crossRatios q
   have hc : Continuous fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦
       eval (Sum.elim st.1 st.2) (C.plumbDen q) :=
     (MvPolynomial.continuous_eval _).comp Homeomorph.sumArrowHomeomorphProdArrow.symm.continuous
-  refine hc.continuousAt.eventually_ne fun h0 ↦ hq ?_
-  rw [Prod.fst_zero, Prod.snd_zero] at h0
-  rw [← congrFun C.plumbCrossRatios_zero q, plumbCrossRatios_def, h0, coe_projDiv_coe_zero]
+  refine hc.continuousAt.eventually_ne ?_
+  rw [Prod.fst_zero, Prod.snd_zero]
+  rw [← congrFun C.plumbCrossRatios_zero q, plumbCrossRatios_def] at hq
+  exact ne_zero_of_coe_projDiv_coe_ne_infty hq
 
 /-- Evaluated at `(s, t)`, the numerator of the plumbing cross ratio is the numerator
 `TreeCurve.crossRatioNum` for the plumbing matrices at the positions `stratumCoord C p + s p`. -/

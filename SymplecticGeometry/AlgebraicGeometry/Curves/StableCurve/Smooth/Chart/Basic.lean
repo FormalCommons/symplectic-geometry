@@ -1243,8 +1243,8 @@ theorem eventually_analyticAt_plumbChart :
   -- not vanish there.
   have hq : C.plumbCrossRatios ((C.chartLabels hC).plumbParams y).1
       ((C.chartLabels hC).plumbParams y).2 ((C.chartLabels hC).coordQuad x) ≠ ∞ := by
-    rw [plumbCrossRatios_def, coe_projDiv_coe _ (hy.self_of_nhds.2 x).1]
-    exact coe_ne_infty _
+    rw [plumbCrossRatios_def, Ne, coe_projDiv_coe_eq_infty_iff]
+    exact (hy.self_of_nhds.2 x).1
   refine (C.analyticAt_affineChart_plumbCrossRatios_plumbParams hC _ hq).congr ?_
   filter_upwards [hy] with y' hy'
   rw [plumbChart_def, crossRatioChart_coordIndexEquiv, hy'.1]

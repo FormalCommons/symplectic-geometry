@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.SplitNode
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
@@ -45,9 +45,10 @@ parameters of `C.bubbleNode f` in that formula are continuous within the thick d
 `a 1 ≠ 0` (`TreeCurve.continuousWithinAt_reglueBubbleNodeParams`). Of these, only the gluing
 parameters need the thick domain (`TreeCurve.continuousWithinAt_bubbleNodeGluing`): where
 `u = 0` the node `f` stays, and the gluing parameter `τ f / u` tends to `0`, since
-`‖τ f / u‖ ^ 2 ≤ ‖τ f‖` on the thick domain. At the base point these parameters are
-`((0, 0), m₀)`, `m₀` the coordinates `TreeCurve.bubbleNodeVec` of the marks of `C.bubbleNode f`,
-which is stable and on which these coordinates separate the special points
+`‖τ f / u‖ ^ 2 ≤ ‖τ f‖` on the thick domain. Within the thick domain, these parameters tend to
+`((0, 0), m₀)` (`TreeCurve.tendsto_reglueBubbleNodeParams`), `m₀` the coordinates
+`TreeCurve.bubbleNodeVec` of the marks of `C.bubbleNode f`, which is stable and on which these
+coordinates separate the special points
 (`TreeCurve.eq_of_det_bubbleNodeVec_eq_zero`). So the statements of
 `Smooth/Plumbing/Branch.lean` on that tree give the continuity of its cross ratios and their
 membership in `moduliSet` near the parameters, from which the continuity follows
@@ -315,6 +316,40 @@ theorem continuousWithinAt_reglueBubbleNodeParams {f : C.Flag} {s : Bool}
     ((C.continuous_reglueMoveParams y).comp
       (continuous_fst.prodMk continuous_const)).snd.continuousWithinAt
 
+omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
+include hZ in
+/-- **The parameters of `C.bubbleNode f` tend to the base parameters on the thick domain.** Let
+`(f, s)` be a branch on `v` with `Z (f, s)` invertible, let `y` satisfy
+`y (inl e) = Z e *ᵥ ![0, 1]` at every branch `e`, and let `w₀ ≠ 0` be proportional to
+`y (inl (f, s))`. As `(((σ, τ), x), w)` tends to `(((0, 0), x₀), w₀)`, where
+`x₀ j = y (inr (inr j))`, with `w` in the thick domain of `(σ, τ)` on `v`, the parameters of
+`C.bubbleNode f` in `TreeCurve.reglueMove_eq_mkD_bubbleNode` tend to `((0, 0), m₀)`, where
+`m₀ j = C.bubbleNodeVec f Z (fun l ↦ y (inr l)) (inr j)`. -/
+theorem tendsto_reglueBubbleNodeParams {f : C.Flag} {s : Bool}
+    (hv : (flagPoint C.data (f, s)).1 = v) (hdet : (Z (f, s)).det ≠ 0) {w₀ : Fin 2 → ℂ}
+    (hw₀ : w₀ ≠ 0) (hd₀ : (Matrix.of ![y (.inl (f, s)), w₀]).det = 0) :
+    Tendsto (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+        (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
+      ((C.extendBubbleNode f p.1.1.1 0 0, C.bubbleNodeGluing f s p.1.1.2
+        ((adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 /
+          (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1)),
+        fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y p.1.2)))
+      (𝓝[{p | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v}]
+        (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))), w₀))
+      (𝓝 ((0, 0), fun j ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j))) := by
+  convert (C.continuousWithinAt_reglueBubbleNodeParams y hv (by simp)
+    (C.eventually_adjugate_mulVec_one_ne_zero y hZ hdet hw₀ hd₀).self_of_nhds).tendsto using 2
+  -- At the base point, the parameters of `C.bubbleNode f` are `((0, 0), m₀)`.
+  have h0 := (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ 0 w₀).2 (hZ (f, s) ▸ hd₀)
+  simp only [Prod.fst_zero, Prod.snd_zero, extendBubbleNode_zero]
+  rw [show (0 : (serreGraph C.data).E → ℂ) (f, s) = 0 from Pi.zero_apply _, h0, zero_div,
+    C.bubbleNodeGluing_zero_of_eq_zero s (Pi.zero_apply f), reglueMarks_self]
+  refine Prod.ext (Prod.ext rfl (funext fun o ↦ ?_)) (funext fun o ↦ ?_) <;> rcases o with _ | g
+  · rfl
+  · rfl
+  · exact bubbleNodeVec_inr_none f Z _
+  · exact bubbleNodeVec_inr_some f Z (fun l ↦ y (.inr l)) g
+
 include hy hZ in
 /-- **The regluing with an extra point is continuous on the thick domain near the flag point of a
 branch.** Let `C` be stable, let the matrices `Z e` be invertible, let `y` be homogeneous
@@ -333,7 +368,7 @@ theorem eventually_continuousWithinAt_reglueMove_of_flagPoint (hC : C.IsStable) 
         C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2)
         {p | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v} p := by
   set T := {p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ)) ×
-    (Fin 2 → ℂ) | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v} with hT
+    (Fin 2 → ℂ) | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v}
   -- The parameters of `C.bubbleNode f`, and their continuity on the thick domain.
   let Φ : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) →
       (((serreGraph (C.bubbleNode f).data).E → ℂ) × ((C.bubbleNode f).Flag → ℂ)) ×
@@ -345,22 +380,7 @@ theorem eventually_continuousWithinAt_reglueMove_of_flagPoint (hC : C.IsStable) 
   have hΦ : ∀ p ∈ T, (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1 ≠ 0 →
       ContinuousWithinAt Φ T p := fun _ hp h₁ ↦
     C.continuousWithinAt_reglueBubbleNodeParams y hv hp h₁
-  -- At the base point, the parameters of `C.bubbleNode f` are `((0, 0), m₀)`.
-  have hT₀ : (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-      w₀) ∈ T := by
-    simp [hT]
   have h₁ := C.eventually_adjugate_mulVec_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀
-  have hΦ₀ : Φ (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-      w₀) = ((0, 0), fun j ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j)) := by
-    have h0 := (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ 0 w₀).2 (hZ (f, s) ▸ hd₀)
-    simp only [Φ, Prod.fst_zero, Prod.snd_zero, extendBubbleNode_zero]
-    rw [show (0 : (serreGraph C.data).E → ℂ) (f, s) = 0 from Pi.zero_apply _, h0, zero_div,
-      C.bubbleNodeGluing_zero_of_eq_zero s (Pi.zero_apply f), reglueMarks_self]
-    refine Prod.ext (Prod.ext rfl (funext fun o ↦ ?_)) (funext fun o ↦ ?_) <;> rcases o with _ | g
-    · rfl
-    · rfl
-    · exact (bubbleNodeVec_inr_none f Z _).symm
-    · exact (bubbleNodeVec_inr_some f Z (fun l ↦ y (.inr l)) g).symm
   -- The statements of `Smooth/Plumbing/Branch.lean` on `C.bubbleNode f`.
   have hy' := eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ
   have hZ' := bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)
@@ -372,7 +392,7 @@ theorem eventually_continuousWithinAt_reglueMove_of_flagPoint (hC : C.IsStable) 
   have ht : Tendsto Φ (𝓝[T] (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
       fun j ↦ y (.inr (.inr j))), w₀)) (𝓝 ((0, 0), fun j ↦
         C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j))) :=
-    hΦ₀ ▸ hΦ _ hT₀ h₁.self_of_nhds
+    C.tendsto_reglueBubbleNodeParams y hZ hv (hdet (f, s)) hw₀ hd₀
   -- Near the base point, on the thick domain, everything needed holds.
   have hev : ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
       fun j ↦ y (.inr (.inr j))), w₀), p ∈ T →
