@@ -12,8 +12,9 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
 
 Let `Y` be a circle MF-set (`SymplecticGeometry.CircleMFSet`) and `e : C(Y.space, E)` a
 continuous map, equivariant for the actions of `Circle`, to a space `E` whose orbit projection is
-a principal `Circle`-bundle. The circle MF-set `SymplecticGeometry.CircleMFSet.changeSpace Y e he
-hE` has the same MF-set of bases and the same face shifts as `Y`, space `E`, and maps `e ∘ Y.map i`:
+a principal `Circle`-bundle. The circle MF-set
+`SymplecticGeometry.CircleMFSet.changeSpace Y e he hE` has the same MF-set of bases and the same
+face shifts as `Y`, space `E`, and maps `e ∘ Y.map i`:
 its circle cells are those of `Y` composed with `e` (`SymplecticGeometry.CircleCell.postcomp`,
 `SymplecticGeometry.CircleMFSet.circleCell_changeSpace`). The morphism
 `SymplecticGeometry.CircleMFSet.toChangeSpace` from `Y` to it has map of spaces `e`, the identity
