@@ -47,10 +47,10 @@ identity.
 * `SymplecticGeometry.mfderiv_unstableSetBoxChartEquiv_apply`: its formula, through the
   differentials of `q` at `p` and at `z`;
 * `SymplecticGeometry.unstableSetBoxChartEquiv_self_apply`,
-  `SymplecticGeometry.unstableSetBoxChartEquiv_self`,
-  `SymplecticGeometry.orientationMap_unstableSetBoxChartEquiv_self`: at `z = p` it is the
-  identity, read through `SymplecticGeometry.unstableTangent_def`, so it sends each orientation
-  to the same one, and two box charts at `p` give the same map on orientations there.
+  `SymplecticGeometry.unstableSetBoxChartEquiv_self`: at `z = p`, read through
+  `SymplecticGeometry.unstableTangent_def`, it is the identity of `unstableTangent g hf p`;
+* `SymplecticGeometry.orientationMap_unstableSetBoxChartEquiv_self`: so at `z = p` it sends each
+  orientation of `unstableTangent g hf p` to itself.
 
 ## Implementation notes
 
@@ -152,24 +152,6 @@ variable {p : M} {P : E →L[ℝ] E} {n : ℕ} (hn : 1 ≤ n) {q : OpenPartialHo
   (hU : ∀ w ∈ Metric.closedBall (0 : E) ρ,
     (q.symm w ∈ (negGradientFlow g hf).unstableSet p ↔ P w = 0))
 
-include hn hq hρq hU in
-/-- In a box chart, at a point `z` of the source of `q` with `‖q z‖ < ρ` and `P (q z) = 0`, the
-differential of `q` at `z` carries the span of the tangent cone of the unstable set of `p` at `z`
-onto `ker P`. -/
-theorem map_span_mtangentConeAt_unstableSet_eq_ker_of_mem_source {z : M}
-    (hz : z ∈ q.source)
-    (hzρ : ‖q z‖ < ρ) (hPz : P (q z) = 0) :
-    (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).map
-        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q z).toLinearMap : E →ₗ[ℝ] E) =
-      LinearMap.ker (P : E →ₗ[ℝ] E) := by
-  have key : ∀ y, q.symm (q z) = y →
-      (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y)).map
-        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q y).toLinearMap : E →ₗ[ℝ] E) =
-      LinearMap.ker (P : E →ₗ[ℝ] E) := by
-    rintro y rfl
-    exact map_span_mtangentConeAt_unstableSet_negGradientFlow_eq_ker g hf hn hq hρq hU hzρ hPz
-  exact key z (q.left_inv hz)
-
 /-- **The tangent space of an unstable set read in a box chart.** At a point `z` of the source of
 `q` with `‖q z‖ < ρ` and `P (q z) = 0`, the differential of `q` at `z`, as a linear isomorphism
 from the span of the tangent cone of the unstable set of `p` at `z` onto `ker P`. -/
@@ -180,8 +162,8 @@ noncomputable def unstableSetChartKerEquiv {z : M} (hz : z ∈ q.source) (hzρ :
   (Submodule.equivMapOfInjective ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q z).toLinearMap : E →ₗ[ℝ] E)
       (isInvertible_mfderiv_chart
         (IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast hn) hq) hz).injective _).trans
-    (LinearEquiv.ofEq _ _
-      (map_span_mtangentConeAt_unstableSet_eq_ker_of_mem_source g hf hn hq hρq hU hz hzρ hPz))
+    (LinearEquiv.ofEq _ _ (q.left_inv hz ▸
+      map_span_mtangentConeAt_unstableSet_negGradientFlow_eq_ker g hf hn hq hρq hU hzρ hPz))
 
 /-- The value of `SymplecticGeometry.unstableSetChartKerEquiv` is the differential of the chart. -/
 @[simp]
@@ -193,86 +175,90 @@ theorem coe_unstableSetChartKerEquiv_apply {z : M} (hz : z ∈ q.source) (hzρ :
   (rfl)
 
 /-- **The box-chart isomorphism onto the unstable tangent space.** Let `q` be a chart of the
-maximal `C^n` atlas, `n ≥ 1`, with `p` in its source and `q p = 0`, and `ρ > 0` a radius such that
+maximal `C^n` atlas, `n ≥ 1`, with `p` in its source and `q p = 0`, and `ρ` a radius such that
 the closed ball of radius `ρ` lies in the target of `q` and, for `w` in it, `q.symm w` lies in the
 unstable set of `p` exactly when `P w = 0`. For a point `z` of the source of `q` with
 `‖q z‖ < ρ` and `P (q z) = 0`, this is the linear isomorphism from the span of the tangent cone of
 the unstable set at `z` onto `unstableTangent g hf p` given by the differential of `q` at `z`,
 onto `ker P`, followed by the inverse of the differential of `q` at `p`, from `ker P` back onto
 `unstableTangent g hf p`. -/
-noncomputable def unstableSetBoxChartEquiv (hρ : 0 < ρ) (hp : p ∈ q.source) (hp0 : q p = 0)
+noncomputable def unstableSetBoxChartEquiv (hp : p ∈ q.source) (hp0 : q p = 0)
     {z : M} (hz : z ∈ q.source) (hzρ : ‖q z‖ < ρ) (hPz : P (q z) = 0) :
     Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z) ≃ₗ[ℝ]
       unstableTangent g hf p :=
   (unstableSetChartKerEquiv g hf hn hq hρq hU hz hzρ hPz).trans
-    ((unstableSetChartKerEquiv g hf hn hq hρq hU hp (by simpa [hp0]) (by simp [hp0])).symm.trans
+    ((unstableSetChartKerEquiv g hf hn hq hρq hU hp
+        (by simpa [hp0] using (norm_nonneg _).trans_lt hzρ) (by simp [hp0])).symm.trans
       (LinearEquiv.ofEq (M := TangentSpace 𝓘(ℝ, E) p) _ _ (unstableTangent_def g hf p).symm))
 
 /-- The value of `SymplecticGeometry.unstableSetBoxChartEquiv`, as a vector: the image under the
 inverse of `SymplecticGeometry.unstableSetChartKerEquiv` at `p` of the image of `v` under
 `SymplecticGeometry.unstableSetChartKerEquiv` at `z`. -/
-theorem coe_unstableSetBoxChartEquiv_apply (hρ : 0 < ρ) (hp : p ∈ q.source) (hp0 : q p = 0)
+theorem coe_unstableSetBoxChartEquiv_apply (hp : p ∈ q.source) (hp0 : q p = 0)
     {z : M} (hz : z ∈ q.source) (hzρ : ‖q z‖ < ρ) (hPz : P (q z) = 0)
     (v : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)) :
-    (unstableSetBoxChartEquiv g hf hn hq hρq hU hρ hp hp0 hz hzρ hPz v :
+    (unstableSetBoxChartEquiv g hf hn hq hρq hU hp hp0 hz hzρ hPz v :
         TangentSpace 𝓘(ℝ, E) p) =
-      ((unstableSetChartKerEquiv g hf hn hq hρq hU hp (by simpa [hp0]) (by simp [hp0])).symm
+      ((unstableSetChartKerEquiv g hf hn hq hρq hU hp
+          (by simpa [hp0] using (norm_nonneg _).trans_lt hzρ) (by simp [hp0])).symm
         (unstableSetChartKerEquiv g hf hn hq hρq hU hz hzρ hPz v) : E) :=
   (rfl)
 
 /-- **The formula of the box-chart isomorphism.** The differential of `q` at `p` sends the image
 of `v` by `SymplecticGeometry.unstableSetBoxChartEquiv` to the image of `v` by the differential
 of `q` at `z`. Since the differential at `p` is injective, this determines the image. -/
-theorem mfderiv_unstableSetBoxChartEquiv_apply (hρ : 0 < ρ) (hp : p ∈ q.source) (hp0 : q p = 0)
+theorem mfderiv_unstableSetBoxChartEquiv_apply (hp : p ∈ q.source) (hp0 : q p = 0)
     {z : M} (hz : z ∈ q.source) (hzρ : ‖q z‖ < ρ) (hPz : P (q z) = 0)
     (v : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)) :
-    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q p (unstableSetBoxChartEquiv g hf hn hq hρq hU hρ hp hp0 hz hzρ hPz v :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q p (unstableSetBoxChartEquiv g hf hn hq hρq hU hp hp0 hz hzρ hPz v :
         TangentSpace 𝓘(ℝ, E) p) =
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q z (v : E) := by
   rw [coe_unstableSetBoxChartEquiv_apply,
-    ← coe_unstableSetChartKerEquiv_apply g hf hn hq hρq hU hp (by simpa [hp0]) (by simp [hp0]),
+    ← coe_unstableSetChartKerEquiv_apply g hf hn hq hρq hU hp
+      (by simpa [hp0] using (norm_nonneg _).trans_lt hzρ) (by simp [hp0]),
     LinearEquiv.apply_symm_apply, coe_unstableSetChartKerEquiv_apply]
 
 /-- **The box-chart isomorphism at the critical point is the identity**, on the underlying
 vectors: at `z = p`, `SymplecticGeometry.unstableSetBoxChartEquiv` sends each vector to itself. -/
 theorem unstableSetBoxChartEquiv_self_apply (hρ : 0 < ρ) (hp : p ∈ q.source) (hp0 : q p = 0)
-    (hpρ : ‖q p‖ < ρ) (hPp : P (q p) = 0)
     (v : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) p)) :
-    (unstableSetBoxChartEquiv g hf hn hq hρq hU hρ hp hp0 hp hpρ hPp v :
+    (unstableSetBoxChartEquiv g hf hn hq hρq hU hp hp0 hp (by simpa [hp0]) (by simp [hp0]) v :
       TangentSpace 𝓘(ℝ, E) p) = (v : E) :=
   (isInvertible_mfderiv_chart (IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast hn) hq)
-    hp).injective (mfderiv_unstableSetBoxChartEquiv_apply g hf hn hq hρq hU hρ hp hp0 hp hpρ hPp v)
+    hp).injective (mfderiv_unstableSetBoxChartEquiv_apply g hf hn hq hρq hU hp hp0 hp _ _ v)
 
 /-- **The box-chart isomorphism at the critical point is the identity**: at `z = p`,
-`SymplecticGeometry.unstableSetBoxChartEquiv` is the identification of the span of the tangent
-cone of the unstable set at `p` with `unstableTangent g hf p`
-(`SymplecticGeometry.unstableTangent_def`). -/
-theorem unstableSetBoxChartEquiv_self (hρ : 0 < ρ) (hp : p ∈ q.source) (hp0 : q p = 0)
-    (hpρ : ‖q p‖ < ρ) (hPp : P (q p) = 0) :
-    unstableSetBoxChartEquiv g hf hn hq hρq hU hρ hp hp0 hp hpρ hPp =
-      LinearEquiv.ofEq (M := TangentSpace 𝓘(ℝ, E) p) _ _ (unstableTangent_def g hf p).symm := by
+`SymplecticGeometry.unstableSetBoxChartEquiv`, preceded by the identification of
+`unstableTangent g hf p` with the span of the tangent cone of the unstable set at `p`
+(`SymplecticGeometry.unstableTangent_def`), is the identity of `unstableTangent g hf p`. -/
+theorem unstableSetBoxChartEquiv_self (hρ : 0 < ρ) (hp : p ∈ q.source) (hp0 : q p = 0) :
+    (LinearEquiv.ofEq (unstableTangent g hf p)
+        (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) p : Set E))
+        (unstableTangent_def g hf p)).trans
+        (unstableSetBoxChartEquiv g hf hn hq hρq hU hp hp0 hp (by simpa [hp0]) (by simp [hp0])) =
+      LinearEquiv.refl ℝ (unstableTangent g hf p) := by
   ext v
-  exact (unstableSetBoxChartEquiv_self_apply g hf hn hq hρq hU hρ hp hp0 hpρ hPp v).trans
-    (LinearEquiv.coe_ofEq_apply _ v).symm
+  -- `rw [LinearEquiv.trans_apply]` does not match: the two sides carry the module structures of `E`
+  -- and of `TangentSpace 𝓘(ℝ, E) p`, which agree only up to unfolding.
+  exact (congrArg Subtype.val (LinearEquiv.trans_apply v)).trans
+    ((unstableSetBoxChartEquiv_self_apply g hf hn hq hρq hU hρ hp hp0 _).trans
+      ((LinearEquiv.coe_ofEq_apply _ v).trans
+        (congrArg Subtype.val (LinearEquiv.refl_apply v)).symm))
 
-/-- **At the critical point, the box-chart isomorphism maps orientations independently of the
-chart.** Two box charts at `p`, with their projections and radii, give at `z = p` the same map
-on orientations: by `SymplecticGeometry.unstableSetBoxChartEquiv_self` both are the
-identification of the span of the tangent cone of the unstable set at `p` with
-`unstableTangent g hf p`, so each orientation goes to the same orientation. -/
+/-- **At the critical point, the box-chart isomorphism fixes every orientation**: at `z = p`,
+`SymplecticGeometry.unstableSetBoxChartEquiv`, preceded by the identification of
+`unstableTangent g hf p` with the span of the tangent cone of the unstable set at `p`, sends each
+orientation of `unstableTangent g hf p` to itself under `Orientation.map`. -/
 theorem orientationMap_unstableSetBoxChartEquiv_self (hρ : 0 < ρ) (hp : p ∈ q.source)
-    (hp0 : q p = 0) (hpρ : ‖q p‖ < ρ) (hPp : P (q p) = 0)
-    {P' : E →L[ℝ] E} {n' : ℕ} (hn' : 1 ≤ n') {q' : OpenPartialHomeomorph M E}
-    (hq' : q' ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n' M) {ρ' : ℝ}
-    (hρq' : Metric.closedBall (0 : E) ρ' ⊆ q'.target)
-    (hU' : ∀ w ∈ Metric.closedBall (0 : E) ρ',
-      (q'.symm w ∈ (negGradientFlow g hf).unstableSet p ↔ P' w = 0))
-    (hρ' : 0 < ρ') (hp' : p ∈ q'.source) (hp0' : q' p = 0) (hpρ' : ‖q' p‖ < ρ')
-    (hPp' : P' (q' p) = 0) (ι : Type*) :
-    Orientation.map ι (unstableSetBoxChartEquiv g hf hn hq hρq hU hρ hp hp0 hp hpρ hPp) =
-      Orientation.map ι
-        (unstableSetBoxChartEquiv g hf hn' hq' hρq' hU' hρ' hp' hp0' hp' hpρ' hPp') := by
-  rw [unstableSetBoxChartEquiv_self, unstableSetBoxChartEquiv_self]
+    (hp0 : q p = 0) {ι : Type*} (o : Orientation ℝ (unstableTangent g hf p) ι) :
+    Orientation.map ι
+      ((LinearEquiv.ofEq (unstableTangent g hf p)
+        (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) p : Set E))
+        (unstableTangent_def g hf p)).trans
+        (unstableSetBoxChartEquiv g hf hn hq hρq hU hp hp0 hp (by simpa [hp0]) (by simp [hp0])))
+      o = o := by
+  rw [unstableSetBoxChartEquiv_self g hf hn hq hρq hU hρ hp hp0, Orientation.map_refl,
+    Equiv.refl_apply]
 
 end BoxChart
 
