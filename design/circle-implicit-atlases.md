@@ -497,7 +497,23 @@ choices.
   (`MilnorTotalSpace.instContractibleSpace`), the action on it is free
   because the action on the labels is, and its quotient map is a principal
   bundle, trivialized where a weight is positive and its label lies in a
-  trivializing open set of $(ES^1)_\mathcal Y$. The homology computed with
+  trivializing open set of $(ES^1)_\mathcal Y$. This embedding is stated
+  only for `Y : CircleMFSet.{0}`, whose space is in `Type 0` like its
+  MF-set of bases, and its target `Z` is a `CircleMFSet.{0}` too: the
+  Milnor total space of $(ES^1)_\mathcal Y$, or of
+  $(ES^1)_\mathcal Y\sqcup S^1$ so that it is nonempty, stays in `Type 0`,
+  and the map of spaces of `Y ⟶ Z` is `vertex 0`, composed with the
+  inclusion `Sum.inl` in the second case. A space in a larger universe
+  would not do. If `Z` is saturated and $y\in(ES^1)_\mathcal Z$, the
+  circle cell over the point with constant map $y$ has empty boundary, so
+  saturation gives an index of `Z` whose map meets the orbit of $y$.
+  Hence $(ES^1)_\mathcal Z$ is the union of the orbits of the images of
+  the maps of `Z`, indexed by a type in `Type 0` with cells in `Type 0`,
+  and its cardinality is that of a type in `Type 0`; no larger
+  $(ES^1)_\mathcal Y$ maps injectively into it. The cells attached at the
+  later stages are also indexed by continuous maps into
+  $(ES^1)_\mathcal Z$, and these indices must lie in `Type 0`. The
+  homology computed with
   a saturated $S^1$-MF-set is compared with that of Decision 1 through the
   Borel construction of $Y\times(ES^1)_\mathcal Y\times ES^1$, which maps
   to both Borel constructions by bundles with contractible fibres, hence by
@@ -1018,7 +1034,10 @@ the choice of `f` in `MFSet.IsSaturated.homologyIsoSingular`.
   bases, and every `CircleCell` over a collared base into
   $(ES^1)_\mathcal Y$ whose faces are in $\mathcal Y$ occurs; total cells
   are then collared, as products with the model circle), `exists_saturated_embedding` (through
-  `TauCeti.MilnorTotalSpace`, as in Decision 3), the standard simplicial
+  `TauCeti.MilnorTotalSpace`, as in Decision 3, for `Y` and its target `Z`
+  in `CircleMFSet.{0}`, with `vertex 0` as the map of spaces: a saturated
+  circle MF-set has a space of the size of a type in `Type 0`, being
+  covered by the orbits of the maps of its indices), the standard simplicial
   $S^1$-MF-set of Decision 3, and `CircleMFSet.homologyIso` (Pardon, Lemma
   8.7.10): the isomorphism with $H^{S^1}_\bullet$ of `Circle/Chains/Basic.lean`,
   with the transfer inducing $\pi^!$ on homology.
