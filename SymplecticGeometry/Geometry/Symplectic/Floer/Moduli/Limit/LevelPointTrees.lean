@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSu
 /-!
 # The points and the trees of the levels of a bubbling limit
 
-`Trajectory.exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`
+`Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`
 (`Limit/SphereComponentTrees.lean`) describes, point by point, what the limit of a sequence of
 Floer trajectories holds on each of its levels `j`: at a bubbling point `z ∈ Z j` of the limit
 cylinder, a tree `T` of spheres of the shifted cylinders and a merged tree `R` of spheres `U`; at
@@ -126,10 +126,11 @@ open Classical in
 of a sequence of trajectories `x (ψ ν)`, with limit cylinders `v j` over flow lines `ℓ j`,
 bubbling points `Z j ⊆ ℝ × [0, 1)` with masses `m j`, gaps `η' j`, and a forest `p` of sphere
 components on the levels `i a` at the points `(s₀ a, t₀ a)`, with numbers `D d` and spheres
-`u d`. Suppose that the clauses of
-`exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree` at the points of
-the levels hold (with `D d` in place of `(L d).totalEnergy`): `hB` at the points of `Z j`, `hN`
-off them. Write `A j z` for the roots `a` with `i a = j`, `s₀ a = z.1` and `t₀ a` the class of
+`u d`. Suppose that the fields `SphereComponentTrees.exists_of_mem` and
+`SphereComponentTrees.of_notMem` hold (with `D d` in place of `(L d).totalEnergy`), as `hB`
+at the points of `Z j` and `hN` off them; a `SphereComponentTrees` is what
+`exists_pos_forall_nonempty_sphereComponentTrees` gives.
+Write `A j z` for the roots `a` with `i a = j`, `s₀ a = z.1` and `t₀ a` the class of
 `z.2`.
 
 Then there are trees `T j z` of spheres of the shifted cylinders at the points `z` of `Z j`,

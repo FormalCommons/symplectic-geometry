@@ -37,6 +37,9 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
   `exists_pos_forall_tendsto_cylinderMap_chain_subseq_off_finset` gives them, read at
   `j = lev.symm ⟨r, i⟩`, are the limits of the level `i` of the chain on the cylinder `r`, as
   the class theorem takes them.
+* `forall_exists_energyOn_lt_iff_equiv`: no energy is lost away from the levels numbered by pairs
+  `⟨r, i⟩` if and only if none is lost away from the levels `j`, the hypothesis `hlost` of
+  `tendsto_energy_of_chain_of_bubbleLevelTree`.
 
 In the other direction, the limits of the levels `⟨r, i⟩` are those of the levels `j` with
 `r = (lev j).1` and `i = (lev j).2` with no translation, since the latter are stated through these
@@ -111,6 +114,29 @@ theorem isCylinderLevelLimit_symm_apply {δ E₀ : ℝ} (hL : ∀ k, (x k).domai
       (m (lev.symm ⟨r, i⟩)) := by
   have := h (lev.symm ⟨r, i⟩)
   rwa [Equiv.apply_symm_apply] at this
+
+/-- **No energy lost away from the levels, in either numbering.** Let the trajectories `x k` have
+`L + 1` cylinders, each cylinder `r` carrying shifts `c r i`, and number the levels by `j : Fin N`
+through `lev`. Then the energy of `x k` away from the levels on its cylinders, more than `R` from
+every shift, eventually drops below every `ε > 0` for a suitable `R` when the levels are taken as
+pairs `⟨r, i⟩` if and only if it does when they are taken as `j`, since the two sets of points
+away from the levels agree. This gives the hypothesis `hlost` of
+`tendsto_energy_of_chain_of_bubbleLevelTree` in the numbering by `j`. -/
+theorem forall_exists_energyOn_lt_iff_equiv (hL : ∀ k, (x k).domain.length = L)
+    (lev : Fin N ≃ Σ r, Fin (K r + 1)) :
+    (∀ ε > 0, ∃ R k₀, ∀ k ≥ k₀, (x k).energyOn (fun q ↦ {s | ∀ r i,
+      Fin.cast (congrArg (· + 1) (hL k).symm) r = q → R < |s - c r i k|}) < ε) ↔
+    ∀ ε > 0, ∃ R k₀, ∀ k ≥ k₀, (x k).energyOn (fun q ↦ {s | ∀ j,
+      Fin.cast (congrArg (· + 1) (hL k).symm) (lev j).1 = q →
+        R < |s - c (lev j).1 (lev j).2 k|}) < ε := by
+  have hS : ∀ (R : ℝ) k, (fun q ↦ {s | ∀ r i,
+      Fin.cast (congrArg (· + 1) (hL k).symm) r = q → R < |s - c r i k|}) =
+      fun q ↦ {s | ∀ j, Fin.cast (congrArg (· + 1) (hL k).symm) (lev j).1 = q →
+        R < |s - c (lev j).1 (lev j).2 k|} :=
+    fun R k ↦ funext fun q ↦ Set.ext fun s ↦
+      (Sigma.forall (p := fun a ↦ Fin.cast (congrArg (· + 1) (hL k).symm) a.1 = q →
+        R < |s - c a.1 a.2 k|)).symm.trans lev.forall_congr_right.symm
+  simp only [hS]
 
 end SymplecticGeometry.Floer.Trajectory
 

@@ -83,6 +83,11 @@ This file goes on from there:
   continuity under the hypothesis of the previous item) and lie in `moduliSet L`
   (`TreeCurve.eventually_branchCrossRatios_mem_moduliSet_of_pair`), the parameters with every
   `τ f ≠ 0` and with `m i₀`, `m j₀` independent being dense (`Matrix.dense_setOf_det_ne_zero`).
+  A map to `Moduli L` whose values have, near a point, the cross ratios at a parameter map
+  continuous there is then continuous there, as the cross ratios are, within a set
+  (`TreeCurve.continuousWithinAt_of_eventually_coe_eq_branchCrossRatios`) or not
+  (`TreeCurve.continuousAt_of_eventually_coe_eq_branchCrossRatios`), since `Moduli L` has the
+  topology of a subspace.
 * on the tree `C.bubbleNode f` with a new sphere at the node `f` (`BubbleNode.lean`), extend `Z`
   by `1` and `!![0, 1; 1, 0]` and the node positions by `0` at the two branches on the new
   sphere, keep the gluing parameters of the other nodes, and give the two nodes of the new sphere
@@ -940,6 +945,48 @@ theorem eventually_branchCrossRatios_mem_moduliSet_of_pair [Fintype L] (hC : C.I
   all_goals exact hx _ _ _ (q.injective.ne (by decide))
 
 end PairMoved
+
+/-! ### Maps to the moduli space given by the cross ratios -/
+
+section ToModuli
+
+variable [Fintype L] {X : Type*} [TopologicalSpace X]
+  {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+
+/-- **A map to the moduli space given near a point by the cross ratios of `C` is continuous
+there, within a set.** Let `Φ : X → ((σ, τ), m)` be a map to the parameters of `C`, continuous at
+`x` within `s`, with `x ∈ s`, such that the cross ratios `TreeCurve.branchCrossRatios C Z σ τ m`
+are continuous in `((σ, τ), m)` at `Φ x`. Then a map `g : X → Moduli L` whose cross ratios are
+those at `Φ y` for `y` near `x` in `s` is continuous at `x` within `s`. -/
+theorem continuousWithinAt_of_eventually_coe_eq_branchCrossRatios
+    {Φ : X → (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ)}
+    {g : X → Moduli L} {s : Set X} {x : X}
+    (hc : ContinuousAt (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+      (L → Fin 2 → ℂ) ↦ C.branchCrossRatios Z p.1.1 p.1.2 p.2) (Φ x))
+    (hΦ : ContinuousWithinAt Φ s x)
+    (hg : ∀ᶠ y in 𝓝[s] x, (g y : (Fin 4 ↪ L) → OnePoint ℂ) =
+      C.branchCrossRatios Z (Φ y).1.1 (Φ y).1.2 (Φ y).2)
+    (hx : x ∈ s) : ContinuousWithinAt g s x :=
+  IsInducing.subtypeVal.continuousWithinAt_iff.2
+    ((hc.comp_continuousWithinAt hΦ).congr_of_eventuallyEq_of_mem hg hx)
+
+/-- **A map to the moduli space given near a point by the cross ratios of `C` is continuous
+there.** Let `Φ : X → ((σ, τ), m)` be a map to the parameters of `C`, continuous at `x`, such
+that the cross ratios `TreeCurve.branchCrossRatios C Z σ τ m` are continuous in `((σ, τ), m)` at
+`Φ x`. Then a map `g : X → Moduli L` whose cross ratios are those at `Φ y` for `y` near `x` is
+continuous at `x`. -/
+theorem continuousAt_of_eventually_coe_eq_branchCrossRatios
+    {Φ : X → (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ)}
+    {g : X → Moduli L} {x : X}
+    (hc : ContinuousAt (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+      (L → Fin 2 → ℂ) ↦ C.branchCrossRatios Z p.1.1 p.1.2 p.2) (Φ x))
+    (hΦ : ContinuousAt Φ x)
+    (hg : ∀ᶠ y in 𝓝 x, (g y : (Fin 4 ↪ L) → OnePoint ℂ) =
+      C.branchCrossRatios Z (Φ y).1.1 (Φ y).1.2 (Φ y).2) : ContinuousAt g x :=
+  (continuousWithinAt_univ g x).1 <| C.continuousWithinAt_of_eventually_coe_eq_branchCrossRatios
+    hc hΦ.continuousWithinAt (by rwa [nhdsWithin_univ]) (mem_univ x)
+
+end ToModuli
 
 /-! ### The branch matrices of the tree with a new sphere at a node -/
 

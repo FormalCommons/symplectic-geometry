@@ -42,6 +42,8 @@ circle cell composed with the map of spaces (`SymplecticGeometry.CircleCell.post
 (`SymplecticGeometry.CircleMFSet.Hom.ext`) and are compatible with the face shifts
 (`SymplecticGeometry.CircleMFSet.Hom.shift_faceIso_of_eq`). A morphism with shift `0` is given
 by its map of spaces and its morphism of bases (`SymplecticGeometry.CircleMFSet.Hom.ofBase`).
+So is a morphism whose shifts exist index by index, and are then chosen
+(`SymplecticGeometry.CircleMFSet.Hom.ofExistsShift`).
 A morphism whose map of spaces is a homeomorphism and whose morphism of bases has an inverse is
 an isomorphism (`SymplecticGeometry.CircleMFSet.isoOfHom`), whose inverse has as shifts those of
 the morphism, negated and pulled back along the inverse of bases. An isomorphism with shift `0`
@@ -159,15 +161,10 @@ theorem circleShearFaceIso_apply (i : B.ι) (s : ((B.cell i).prod PLCell.circle)
         HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
           (c i _ ⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩) x.val.2) :
         (B.cell (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1)).prod PLCell.circle) := by
-  have hx := PLCell.eqToHom_face_apply_coe (PLCell.prod_circle_idx_eq_mk s) x
-  have hp : PLCell.faceProdCircleIso (B.cell i) _
-      (eqToHom (congrArg ((B.cell i).prod PLCell.circle).face
-        (PLCell.prod_circle_idx_eq_mk s)) x) =
-      (⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩, x.val.2) :=
-    Prod.ext (Subtype.ext (by rw [PLCell.faceProdCircleIso_apply_fst_coe, hx]))
-      (by rw [PLCell.faceProdCircleIso_apply_snd, hx])
   rw [circleShearFaceIso_def, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-    hp, PLCell.circleShearProd_apply]
+    PLCell.faceProdCircleIso_apply]
+  simp only [PLCell.eqToHom_face_apply_coe (PLCell.prod_circle_idx_eq_mk s) x,
+    PLCell.circleShearProd_apply]
 
 /-- The first coordinate of the image of a stratum `t` under `MFSet.circleShearFaceIso` at `s` is
 the image of `t.val.1` under the face identification of `B`. -/
@@ -698,6 +695,42 @@ theorem Hom.ofBase_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
   (rfl)
 
 end OfBase
+
+section OfExistsShift
+
+/-- The morphism of circle MF-sets with map of spaces `φ` and morphism of bases `b`, when at
+each index `i` some morphism of circle cells from the circle cell of `i` composed with `φ` to the
+circle cell of `b.map i` has `b.iso i` as isomorphism of bases. Its shifts are chosen; by
+freeness of the action on `Y'.space` they are unique, so the morphism is determined by `φ` and
+`b` (`hom_ext`). -/
+def Hom.ofExistsShift (φ : C(Y.space, Y'.space)) (hφ : ∀ (g : Circle) x, φ (g • x) = g • φ x)
+    (b : Y.base ⟶ Y'.base)
+    (h : ∀ i, ∃ u : (Y.circleCell i).postcomp φ ⟶ Y'.circleCell (b.map i),
+      CircleCell.Hom.baseIso u = b.iso i) :
+    Hom Y Y' where
+  spaceMap := φ
+  spaceMap_smul := hφ
+  base := b
+  shift i := CircleCell.Hom.shift (h i).choose
+  isPLMap_shift i := CircleCell.Hom.isPLMap_shift (h i).choose
+  smul_map i n := by
+    have hn := CircleCell.Hom.smul_map_baseIso (h i).choose n
+    rwa [(h i).choose_spec, circleCell_map, CircleCell.postcomp_map_apply, circleCell_map] at hn
+
+variable (φ : C(Y.space, Y'.space)) (hφ : ∀ (g : Circle) x, φ (g • x) = g • φ x)
+  (b : Y.base ⟶ Y'.base)
+  (h : ∀ i, ∃ u : (Y.circleCell i).postcomp φ ⟶ Y'.circleCell (b.map i),
+    CircleCell.Hom.baseIso u = b.iso i)
+
+@[simp]
+theorem Hom.ofExistsShift_spaceMap : (Hom.ofExistsShift φ hφ b h).spaceMap = φ :=
+  (rfl)
+
+@[simp]
+theorem Hom.ofExistsShift_base : (Hom.ofExistsShift φ hφ b h).base = b :=
+  (rfl)
+
+end OfExistsShift
 
 /-- The identity morphism of a circle MF-set: the identities of the space and of the base, with
 shift `0`. -/
