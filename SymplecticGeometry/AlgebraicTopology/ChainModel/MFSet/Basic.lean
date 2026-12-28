@@ -486,6 +486,17 @@ theorem isoOfEquiv_inv_iso (f : Y ⟶ Z) (e : Y.ι ≃ Z.ι) (he : ∀ i, f.map 
         inv (f.iso (e.symm j)) :=
   (rfl)
 
+/-- The round trip through a retraction of MF-sets, `f : Y ⟶ Z` and `g : Z ⟶ Y` with
+`f ≫ g = 𝟙 Y`, on a point `x` of the cell of `p`: the isomorphism of cells of `g` at `f.map p`
+sends the image of `x` under that of `f` at `p` to `x`, read in the cell of `g.map (f.map p)`
+through the cast along the equality of indices. For an isomorphism `α`, take `α.hom_inv_id` or
+`α.inv_hom_id`. -/
+theorem iso_iso_apply_of_comp_eq_id {f : Y ⟶ Z} {g : Z ⟶ Y} (h : f ≫ g = 𝟙 Y) (p : Y.ι)
+    (x : Y.cell p) :
+    g.iso (f.map p) (f.iso p x) = eqToHom (congrArg Y.cell (Hom.congr_map h p).symm) x := by
+  rw [← comp_iso_apply]
+  exact ConcreteCategory.congr_hom ((Hom.congr_iso h p).trans (Category.id_comp _)) x
+
 end MFSet
 
 end SymplecticGeometry
