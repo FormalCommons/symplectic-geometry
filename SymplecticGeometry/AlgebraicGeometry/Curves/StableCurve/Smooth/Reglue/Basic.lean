@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark.Basic
 public import SymplecticGeometry.Topology.Constructions.Subtype
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.SplitNode
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
@@ -133,6 +134,13 @@ only where the node of `e` stays (`TreeCurve.eq_zero_of_mem_reglueThickDomain`),
 parameter `τ e.1 / u`, `u` the coordinate of `w` in that chart, has norm at most
 `‖τ e.1‖ ^ (1 / 2)` (`TreeCurve.norm_div_sq_le_of_mem_reglueThickDomain`).
 
+The regluing with an extra point depends on `w` only through its point: rescaling `w` by a
+nonzero number changes neither whether it is at a node that stays
+(`TreeCurve.isAtStayingNode_smul_iff`), nor the cross ratios
+(`TreeCurve.reglueMoveCrossRatios_smul`), nor the default point
+(`TreeCurve.reglueMoveDefault_smul`), so it does not change `reglueMove`
+(`TreeCurve.reglueMove_smul`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.reglueCrossRatios`: the cross ratios of the marks for
@@ -172,6 +180,8 @@ parameter `τ e.1 / u`, `u` the coordinate of `w` in that chart, has norm at mos
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_zero_eq_remarkMove_of_flagPoint`:
   at `σ = 0`, `τ = 0` and `x` near `x₀` the regluing with an extra point at a node is
   `remarkMove` at the position of the marks `x`.
+* `SymplecticGeometry.StableCurve.TreeCurve.reglueMove_smul`: the regluing with an extra point
+  does not change when its coordinates are rescaled by a nonzero number.
 
 ## References
 
@@ -856,6 +866,57 @@ theorem reglueMove_of_notMem (hC : C.IsStable) {z : OnePoint ℂ}
     (h : C.reglueMoveCrossRatios hz y Z σ τ x w ∉ moduliSet (Option (K ⊕ M))) :
     C.reglueMove hC y Z σ τ x v w = C.reglueMoveDefault hC x v w := by
   rw [C.reglueMove_eq_mkD hC hz hn, Subtype.mkD_of_neg h]
+
+/-! ### Rescaling the coordinates of the extra point -/
+
+omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
+/-- Rescaling the coordinates `w` of the extra point by a nonzero number does not change whether
+it is at a node that stays. -/
+theorem isAtStayingNode_smul_iff {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+    {σ : (serreGraph C.data).E → ℂ} {τ : C.Flag → ℂ} {w : Fin 2 → ℂ} {c : ℂ} (hc : c ≠ 0) :
+    C.IsAtStayingNode Z σ τ v (c • w) ↔ C.IsAtStayingNode Z σ τ v w := by
+  simp only [isAtStayingNode_def, Matrix.det_of_smul_right, mul_eq_zero, hc, false_or]
+
+omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
+/-- The cross ratios for regluing with an extra point do not change when the coordinates `w` of
+the extra point are rescaled by a nonzero number. -/
+theorem reglueMoveCrossRatios_smul {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
+    (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
+    (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (w : Fin 2 → ℂ) {c : ℂ} (hc : c ≠ 0) :
+    C.reglueMoveCrossRatios hz y Z σ τ x (c • w) = C.reglueMoveCrossRatios hz y Z σ τ x w := by
+  funext q
+  simp only [reglueMoveCrossRatios_def, branchCrossRatios_def]
+  refine (projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq 1 (by simp)
+    (fun k ↦ (q k).elim c fun _ ↦ 1) (fun k ↦ ?_) fun k ↦ ?_).symm
+  · rcases q k with _ | _
+    exacts [hc, one_ne_zero]
+  · simp only [markVector_def, Matrix.one_mulVec]
+    rcases q k with _ | l
+    · simp only [Option.elim_none, Matrix.mulVec_smul]
+    · simp only [Option.elim_some, one_smul]
+
+/-- The default point for regluing with an extra point does not change when the coordinates `w`
+of the extra point are rescaled by a nonzero number. -/
+theorem reglueMoveDefault_smul (hC : C.IsStable) (x : M → Fin 2 → ℂ) (v : C.V) (w : Fin 2 → ℂ)
+    {c : ℂ} (hc : c ≠ 0) : C.reglueMoveDefault hC x v (c • w) = C.reglueMoveDefault hC x v w := by
+  simp only [reglueMoveDefault, ofHomogeneous_smul_of_ne_zero hc]
+
+/-- **The regluing with an extra point depends only on the point of the coordinates `w`**: it
+does not change when `w` is rescaled by a nonzero number. -/
+theorem reglueMove_smul (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
+    (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (v : C.V) (w : Fin 2 → ℂ) {c : ℂ} (hc : c ≠ 0) :
+    C.reglueMove hC y Z σ τ x v (c • w) = C.reglueMove hC y Z σ τ x v w := by
+  have hz := (C.marking.finite_specialPoints v).infinite_compl.nonempty.some_mem
+  by_cases h : C.IsAtStayingNode Z σ τ v w
+  · rw [C.reglueMove_eq_mkD_of_isAtStayingNode hC ((C.isAtStayingNode_smul_iff hc).2 h),
+      C.reglueMove_eq_mkD_of_isAtStayingNode hC h, reglueMoveDefault_smul _ _ _ _ _ hc]
+    -- The node at which the extra point is chosen is the same for `c • w` and for `w`.
+    simp only [Matrix.det_of_smul_right, mul_eq_zero, hc, false_or]
+  · rw [C.reglueMove_eq_mkD hC hz (mt (C.isAtStayingNode_smul_iff hc).1 h),
+      C.reglueMove_eq_mkD hC hz h, reglueMoveCrossRatios_smul _ _ _ _ _ _ _ _ hc,
+      reglueMoveDefault_smul _ _ _ _ _ hc]
 
 /-! ### Near `(0, 0, x₀, w₀)` -/
 
