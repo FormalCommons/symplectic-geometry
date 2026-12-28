@@ -139,7 +139,7 @@ second factor. Its face shift properties give those of the second term of `prodB
 private def prodMFSetSnd : CircleMFSet.{v'} where
   base := Y.base.prod Y'.base
   space := Y'.space
-  exists_principalBundle := Y'.exists_principalBundle
+  hasPrincipalOrbitBundle := Y'.hasPrincipalOrbitBundle
   map p := (Y'.map p.2).comp ContinuousMap.snd
   faceShift p s x :=
     Y'.faceShift p.2 s.2 (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1 s.2 x).2
@@ -292,7 +292,7 @@ second coordinate of `s.1`, on the second coordinate of the point. -/
 def prod : CircleMFSet.{max v v'} where
   base := Y.prodBase Y'
   space := Y.space × Y'.space
-  exists_principalBundle := Y.exists_principalBundle.prod Y'.space
+  hasPrincipalOrbitBundle := Y.hasPrincipalOrbitBundle.prod Y'.space
   map p := ((Y.circleCell p.1).prod (Y'.circleCell p.2)).map
   faceShift p s x :=
     Y'.faceShift p.2 s.1.2 (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1.1 s.1.2
