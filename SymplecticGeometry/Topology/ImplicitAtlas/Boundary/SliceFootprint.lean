@@ -213,6 +213,7 @@ abbrev regLocusSliceFootprintBoundary {I J : Finset A} (h : I ⊆ J)
 /-- The square of the boundaries, in `TopCat`: `∂ψ` followed by `regLocusBoundaryHomeomorph I` is
 `regLocusSliceBoundaryHomeomorph` followed by the footprint map of the slice of the boundary atlas.
 -/
+@[elementwise nosimp]
 theorem ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph
     {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     TopCat.ofHom (𝒜.regLocusSliceFootprintBoundary h hf) ≫
@@ -479,8 +480,8 @@ theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
       (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint h)
       ((𝒜.isLocalHomeomorph_regLocusSliceFootprint
         h).isLocalHomeomorph_restrictModelWithCornersBoundary _ _ rfl)
-      (fun x ↦ (ConcreteCategory.congr_hom
-        (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf) x).symm)
+      (fun x ↦
+        (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph_apply h hf x).symm)
   -- solve the square for `ψ'^*` of `regLocusBoundaryOrientationSheafIso`
   have hD := (Iso.eq_comp_inv _).2 hsq.symm
   rw [regLocusSliceBoundaryOrientationSheafMap_def, regLocusBoundaryOrientationSheafIso_def, hD]

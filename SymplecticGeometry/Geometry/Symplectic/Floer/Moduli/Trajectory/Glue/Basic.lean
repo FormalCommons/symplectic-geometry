@@ -138,13 +138,8 @@ private theorem exists_cylinders_specialPoint_eq_pointToward
       ∀ e, q = .inl e → D.glueParam a t e.1 = 0 := by
   obtain ⟨v, rfl, hv, q, hq, hqτ⟩ :=
     TreeCurve.exists_forall_isBetween_and_specialPoint_eq_pointToward _ c l
-  have hm (l : Fin 2) : ((D.toTreeCurve.smoothing (D.glueParam a t) h
-      D.eq_of_det_specialVector_eq_zero).marking.point l).1 =
-      (D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ (D.marking.point l).1) :=
-    (Equiv.eq_symm_apply _).2
-      (D.toTreeCurve.smoothingComponentEquiv_fst_marking_point_smoothing _ h _ l)
-  rw [hm, hm, TreeCurve.isBetween_serreGraph_smoothing_iff] at hc
+  rw [TreeCurve.fst_marking_point_smoothing, TreeCurve.fst_marking_point_smoothing,
+    TreeCurve.isBetween_serreGraph_smoothing_iff] at hc
   obtain ⟨v', hv', hb⟩ := hc
   have hb' : (serreGraph D.data).IsBetween (D.marking.point 0).1 v (D.marking.point 1).1 := by
     fin_cases l

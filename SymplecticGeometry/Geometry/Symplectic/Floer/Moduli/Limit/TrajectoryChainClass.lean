@@ -78,10 +78,10 @@ breaking analysis gives this after passing to a subsequence). Read the cylinder 
 of `x_k` through `Fin.cast`. On each cylinder `r`, let `c r j`, for `j = 0, …, K r`, be the shifts
 of a chain of `K r + 1` levels, with limits `v r j` and loops `γ r j`, satisfying the hypotheses
 of `exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sphericalClass` for that
-cylinder (in particular `hc`, `hneck`, `hend₀` and `hend₁` there are hypotheses here, for each
-cylinder). By `tendsto_atBot_prod_nhds_toLoop_of_chain` and
-`tendsto_atTop_prod_nhds_toLoop_of_chain`, these imply that `v r j` tends to `γ r j.castSucc` at
-`-∞` and to `γ r j.succ` at `+∞`, so that it has a class `CylinderClass.ofAsymptotic` between
+cylinder (in particular, `hchain r` says that the shifts `c r` form a chain of levels on that
+cylinder, `IsLevelChain`). By `IsLevelChain.tendsto_atBot_prod_nhds_toLoop` and
+`IsLevelChain.tendsto_atTop_prod_nhds_toLoop`, this implies that `v r j` tends to `γ r j.castSucc`
+at `-∞` and to `γ r j.succ` at `+∞`, so that it has a class `CylinderClass.ofAsymptotic` between
 these two loops. Every cylinder carries at least one level. The chains fit together: the first loop
 of the chain of the cylinder `r` is `g r` and its last loop is `g (r + 1)` (`hγ₀`, `hγ₁`), with
 `g 0` the loop of `γy` and `g (L + 1)` the loop of `γx` (`hg₀`, `hg₁`).
@@ -120,17 +120,8 @@ theorem exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_s
       (fun k y ↦ e ((x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r)
         (c r j k + y.1, y.2))) (fun y ↦ e (v r j y)) atTop
       {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z r j})
-    (hc : ∀ r, ∀ j : Fin (K r), Tendsto (fun k ↦ c r j.succ k - c r j.castSucc k) atTop atTop)
-    (hneck : ∀ r, ∀ j : Fin (K r), ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s, c r j.castSucc k + R ≤ s →
-      s ≤ c r j.succ k - R → ∀ t : ℝ,
-        dist (e ((x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r) (s, t)))
-          (e (γ r j.succ.castSucc t)) < ε)
-    (hend₀ : ∀ r, ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s ≤ c r 0 k - R, ∀ t : ℝ,
-      dist (e ((x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r) (s, t)))
-        (e (γ r 0 t)) < ε)
-    (hend₁ : ∀ r, ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s ≥ c r (Fin.last (K r)) k + R, ∀ t : ℝ,
-      dist (e ((x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r) (s, t)))
-        (e (γ r (Fin.last (K r + 1)) t)) < ε)
+    (hchain : ∀ r, IsLevelChain e
+      (fun k ↦ (x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r)) (c r) (γ r))
     {g : Fin (L + 2) → C(AddCircle (1 : ℝ), M)} (hγ₀ : ∀ r, γ r 0 = g r.castSucc)
     (hγ₁ : ∀ r, γ r (Fin.last (K r + 1)) = g r.succ) (hg₀ : g 0 = periodicSolutionLoop γy)
     (hg₁ : g (Fin.last (L + 1)) = periodicSolutionLoop γx) :
@@ -150,10 +141,8 @@ theorem exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_s
             (CylinderClass.chain g fun r ↦
                 (CylinderClass.chain (γ r) fun j ↦ CylinderClass.ofAsymptotic (hv r j)
                   (fun s ↦ by simpa using (hvper r j s 0).symm)
-                  (tendsto_atBot_prod_nhds_toLoop_of_chain he.continuous he_inj (hconv r) (hc r)
-                    (hneck r) (hend₀ r) j)
-                  (tendsto_atTop_prod_nhds_toLoop_of_chain he.continuous he_inj (hconv r) (hc r)
-                    (hneck r) (hend₁ r) j)).cast
+                  ((hchain r).tendsto_atBot_prod_nhds_toLoop he.continuous he_inj (hconv r) j)
+                  ((hchain r).tendsto_atTop_prod_nhds_toLoop he.continuous he_inj (hconv r) j)).cast
                   (hγ₀ r) (hγ₁ r)).cast
               (hg₀.trans (x (χ k)).loop_zero.symm) (hg₁.trans (x (χ k)).loop_last.symm) :
             torusClasses (ZerothHomotopy.mk ((x (χ k)).loop 0))) =
@@ -172,8 +161,7 @@ theorem exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_s
     exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sphericalClass he he_inj
       (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := x)
       (i := fun k ↦ Fin.cast (congrArg (· + 1) (hL k).symm) r)
-      (hZ r) (hvper r) (hvint r) (hm r) (hv r) (hconv r) (hc r) (hneck r)
-      (hend₀ r) (hend₁ r) h
+      (hZ r) (hvper r) (hvint r) (hm r) (hv r) (hconv r) (hchain r) h
   refine ⟨Finset.univ.inf' Finset.univ_nonempty η₁,
     (Finset.lt_inf'_iff _).2 fun r _ ↦ hη₁ r, fun η hη χ hχ T hTb hTa hTv ↦ ?_⟩
   have hηr : ∀ r j, η r j < η₁ r := fun r j ↦
