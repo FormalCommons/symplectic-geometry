@@ -180,7 +180,8 @@ def realizationSubcomplexRelCWComplexCellEquiv {L M : PreAbstractSimplicialCompl
     (Equiv.subtypeSubtypeEquivSubtypeInter
       (· ∈ (realizationSubcomplex K M).I n) (· ∉ (realizationSubcomplex K L).I n)).trans <|
     (realizationCellEquiv K n).subtypeEquiv
-      (q := fun c : RealizationCell K n ↦ c.val.val ∈ M ∧ c.val.val ∉ L) fun _ ↦ Iff.rfl
+      (q := fun c : RealizationCell K n ↦ c.val.val ∈ M ∧ c.val.val ∉ L) fun c ↦ by
+        simp only [mem_realizationSubcomplex_I]
 /-- `realizationSubcomplexRelCWComplexCellEquiv` sends a relative `n`-cell to the cell of `|K|`
 that it is as a cell of Tau Ceti's relative structure
 `(realizationSubcomplexOfLE K h).relCWComplex`,
@@ -190,8 +191,8 @@ theorem realizationSubcomplexRelCWComplexCellEquiv_apply {L M : PreAbstractSimpl
     letI := realizationCWComplex K
     (realizationSubcomplexRelCWComplexCellEquiv K h n i).val =
       realizationCellEquiv K n (@Subtype.val _ (· ∈ (realizationSubcomplex K M).I n)
-        ((realizationSubcomplexOfLE K h).relCWComplexCellEquiv n i).val) :=
-  (rfl)
+        ((realizationSubcomplexOfLE K h).relCWComplexCellEquiv n i).val) := by
+  rfl
 
 /-- The relative `n`-cell that `realizationSubcomplexRelCWComplexCellEquiv` sends to a cell `c`
 of `|K|` is, as a cell of Tau Ceti's relative structure
@@ -219,7 +220,7 @@ theorem map_realizationSubcomplexRelCWComplex {L M : PreAbstractSimplicialComple
   let := realizationCWComplex K
   refine (RelCWComplex.Subcomplex.map_relCWComplex (realizationSubcomplexOfLE K h) n i).trans ?_
   rw [CWComplex.Subcomplex.map_def, ← map_realizationCellEquiv_symm]
-  exact congrArg _ ((realizationCellEquiv K n).symm_apply_apply _).symm
+  exact congrArg _ (by rw [realizationSubcomplexRelCWComplexCellEquiv_apply, Equiv.symm_apply_apply])
 
 /-- The open cell of a relative `n`-cell of the polyhedron of `M` over the polyhedron of `L` is the
 set of points of `|K|` whose barycentric support is the face of that cell. -/
