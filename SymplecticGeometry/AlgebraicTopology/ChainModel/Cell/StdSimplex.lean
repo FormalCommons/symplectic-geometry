@@ -383,6 +383,13 @@ def simplex (n : ℕ) : PLCell.{u} :=
 theorem simplex_eq_stdSimplex (n : ℕ) : simplex.{u} n = stdSimplex (ULift.{u} (Fin (n + 1))) :=
   (rfl)
 
+/-- The standard `n`-simplex is contractible, being convex. -/
+instance {n : ℕ} : ContractibleSpace (simplex.{u} n) :=
+  inferInstanceAs (ContractibleSpace (stdSimplex (ULift.{u} (Fin (n + 1)))))
+
+instance {n : ℕ} : LocallyPathConnectedSpace (simplex.{u} n) :=
+  inferInstanceAs (LocallyPathConnectedSpace (stdSimplex (ULift.{u} (Fin (n + 1)))))
+
 /-- The standard `0`-simplex has exactly one point. -/
 instance : Unique (simplex.{u} 0) :=
   inferInstanceAs (Unique (Convexity.StdSimplex ℝ (ULift.{u} (Fin 1))))

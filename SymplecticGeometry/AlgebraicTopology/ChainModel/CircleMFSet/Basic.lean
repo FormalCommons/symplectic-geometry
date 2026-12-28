@@ -452,16 +452,14 @@ theorem circleShearMap_comp (g' : B' ⟶ B'') (k' : (i : B'.ι) → B'.cell i �
   refine MFSet.hom_hext (fun _ => rfl) fun i => heq_of_eq <|
     ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
   refine (circleShearMap_iso_apply (B := B) (B' := B'') _ _ _ i x).trans ?_
-  refine Eq.trans ?_ (ConcreteCategory.congr_hom (MFSet.comp_iso
+  refine Eq.trans ?_ (MFSet.comp_iso_apply
     (circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
       (hc' := hc') (hc'_top := hc'_top) (hc'_add := hc'_add) g k hk hk_face)
     (circleShearMap (hc := hc') (hc_top := hc'_top) (hc_add := hc'_add)
-      (hc' := hc'') (hc'_top := hc''_top) (hc'_add := hc''_add) g' k' hk' hk'_face) i) x).symm
-  refine Eq.trans ?_ (CategoryTheory.comp_apply _ _ x).symm
+      (hc' := hc'') (hc'_top := hc''_top) (hc'_add := hc''_add) g' k' hk' hk'_face) i x).symm
   refine Eq.trans ?_ (congrArg _ (circleShearMap_iso_apply g k hk i x)).symm
   refine Eq.trans ?_ (circleShearMap_iso_apply g' k' hk' (g.map i) _).symm
-  exact Prod.ext ((ConcreteCategory.congr_hom (MFSet.comp_iso g g' i) _).trans
-    (CategoryTheory.comp_apply _ _ _))
+  exact Prod.ext (MFSet.comp_iso_apply g g' i _)
     ((add_assoc (G := AddCircle (1 : ℝ)) _ _ _).trans (add_left_comm _ _ _))
 
 end CircleShearMap
