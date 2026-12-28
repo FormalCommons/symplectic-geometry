@@ -124,15 +124,15 @@ private theorem stalkCompIso_hom_stalkPushforward_boundaryMap_comp_stalkPullback
                 h.subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp).app
                   (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
                     𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))) ≫
-            (Functor.sheafPushforwardContinuousCompSheafComposeIso
-                (Opens.map (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
+            (TopCat.Sheaf.pushforwardSheafComposeIso
+                (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+                (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
                   TopCat.ofHom (ContinuousMap.subtypeVal
-                    ((f'.halfSpaceModelWithCorners hf').boundary C))))
-                (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) _ _).hom.app
-              ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
-                {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}))).obj
-                (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
-                  𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))))).hom s)) ≫
+                    ((f'.halfSpaceModelWithCorners hf').boundary C)))
+                ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
+                  {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}))).obj
+                  (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
+                    𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))))).hom).hom s)) ≫
       (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
           {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}))
         (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
@@ -173,7 +173,6 @@ private theorem stalkCompIso_hom_stalkPushforward_boundaryMap_comp_stalkPullback
   have hΛ := TopCat.Sheaf.stalkCompIso_ihom_stalkPushforward_pushforwardSheafComposeIso_hom_apply
     Λ i' ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
       h.subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp).app O) x
-  rw [TopCat.Sheaf.pushforwardSheafComposeIso_hom] at hΛ
   refine (congrArg (· ≫ (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) g O x).inv)
     (hΛ _)).trans ?_
   refine (Category.assoc _ _ _).trans ?_
@@ -264,8 +263,7 @@ theorem stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMa
         h.subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp).app
           (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
             𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))) ≫
-    (Functor.sheafPushforwardContinuousCompSheafComposeIso
-        (Opens.map (TopCat.ofHom φ.toContinuousMap ≫ jC)) (ihom Λ) _ _).hom.app G
+    (TopCat.Sheaf.pushforwardSheafComposeIso (ihom Λ) (TopCat.ofHom φ.toContinuousMap ≫ jC) G).hom
   have hΦ : boundarySliceOrientationSheafMap k hf hn h = Φ₁ ≫
       (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom φ.toContinuousMap ≫ jC)).map
         (h.boundary.sliceOrientationSheafIso k).hom ≫
