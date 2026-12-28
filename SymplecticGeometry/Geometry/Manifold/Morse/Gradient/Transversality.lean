@@ -60,8 +60,10 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 * `exists_isSliceChart_unstableSet_inter_stableSet_level` and
   `finrank_inf_ker_add_manifoldMorseIndex_add_one`: the slice chart of a level slice, and the
   dimension of its slice;
-* `finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex`: the
-  tangent space of the level slice at `z` has dimension `ind a - ind b - 1`;
+* `span_mtangentConeAt_unstableSet_inter_stableSet_level` and
+  `finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex`: the
+  tangent space of the level slice at `z` is that of `W^u(a) ∩ W^s(b)` cut by `ker df_z`, and it
+  has dimension `ind a - ind b - 1`;
 * `exists_continuousLinearMap_ker_inf_span_mtangentConeAt_level_eq_bot`: a continuous linear map
   `E → ℝ^d`, `d = ind a - ind b - 1`, injective on that tangent space;
 * `exists_openPartialHomeomorph_comp_extChartAt_level`: a map to `ℝ^d`, read in the extended
@@ -430,6 +432,33 @@ theorem finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifo
   rw [hsl.finrank_span_mtangentConeAt (by simp) hq (Submodule.isClosed_of_finiteDimensional _) hzq
     hz]
   exact h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hz.1
+
+/-- **The tangent space of a level slice.** Let the negative gradient of `f` for `g` be
+Morse–Smale, and `a ≠ b` nondegenerate critical points of `f`. At a point `z` of the level slice
+`Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c}`, its tangent space is the tangent space of `Wᵘ(a) ∩ Wˢ(b)` at `z` cut
+by the kernel of `df_z`. -/
+theorem span_mtangentConeAt_unstableSet_inter_stableSet_level
+    (h : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : ℝ}
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
+    (hb : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f b) (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      f ⁻¹' {c}) :
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+          f ⁻¹' {c}) z) =
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+          ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z) ⊓
+        (mvfderiv 𝓘(ℝ, E) f z).ker := by
+  obtain ⟨q, hzq, hq, hs⟩ := h.exists_isSliceChart_unstableSet_inter_stableSet hf ha hb hz.1
+  rw [← h.span_mtangentConeAt_unstableSet_inter_stableSet hf ha hb hz.1] at hs
+  -- Stated for submodules of `E`, as in `exists_isSliceChart_unstableSet_inter_stableSet_level`.
+  have hcc (V : Submodule ℝ E) : V.ClosedComplemented := .of_finiteDimensional V
+  exact span_mtangentConeAt_inter_preimage_of_span_mtangentConeAt_sup_ker_eq_top (by simp) hq hs
+    hzq isOpen_univ (mem_univ z) h.contMDiff.contMDiffOn hz.2
+    (range_mvfderiv_eq_top_of_mfderiv_ne_zero
+      (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz.1))
+    (span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradientFlow g hf hab hz.1)
+    (hcc _) (hcc _) (hcc _)
 
 /-- **Linear coordinates on a level slice.** Let the negative gradient of `f` for `g` be
 Morse–Smale, let `a ≠ b` be nondegenerate critical points of `f`, let `z` lie in the level
