@@ -56,6 +56,8 @@ image of its maps in `E ⧸ Circle`.
 * `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPL`: the morphism from the standard
   simplicial circle MF-set, with its morphism of bases
   `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPLBase`.
+* `SymplecticGeometry.CircleMFSet.simplicialPLBaseToSimplicial`: the morphism from its MF-set of
+  bases to the standard simplicial MF-set that forgets the class.
 
 ## Main results
 
@@ -79,6 +81,9 @@ image of its maps in `E ⧸ Circle`.
   the lift of `f`, and its isomorphisms of cells are identities.
 * `SymplecticGeometry.CircleMFSet.injective_simplicialToSimplicialPL_base_map`: it is injective
   on indices.
+* `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPLBase_comp_simplicialPLBaseToSimplicial`:
+  followed by the morphism that forgets the class, its morphism of bases is
+  `SymplecticGeometry.MFSet.singularToSimplicial`.
 
 ## References
 
@@ -324,6 +329,31 @@ theorem hasCollaredCells_simplicialPL_base : (simplicialPL hE).base.HasCollaredC
   rw [simplicialPL_cell, ← MFSet.simplicial_cell]
   exact MFSet.hasCollaredCells_iff.1 MFSet.hasCollaredCells_simplicial i.1
 
+/-! ### The morphism of bases to the standard simplicial MF-set -/
+
+/-- The **morphism from the MF-set of bases of `CircleMFSet.simplicialPL hE` to the standard
+simplicial MF-set** that forgets the class: it sends `(n, q)` to `n`, with the identity
+isomorphism of the cell `PLCell.simplex n`, as `MFSet.singularToSimplicial` does for singular
+simplices. -/
+@[expose]
+def simplicialPLBaseToSimplicial : (simplicialPL hE).base ⟶ MFSet.simplicial.{0} where
+  map i := i.1
+  iso i := 𝟙 ((simplicialPL hE).base.cell i)
+  map_faceIdx i s := by simp
+  faceIso_comp_iso i s := by simp [PLCell.Iso.face_id]
+
+/-- `CircleMFSet.simplicialPLBaseToSimplicial` sends `(n, q)` to `n`. -/
+@[simp]
+theorem simplicialPLBaseToSimplicial_map (i : (simplicialPL hE).base.ι) :
+    (simplicialPLBaseToSimplicial hE).map i = i.1 :=
+  (rfl)
+
+/-- The isomorphisms of cells of `CircleMFSet.simplicialPLBaseToSimplicial` are identities. -/
+@[simp]
+theorem simplicialPLBaseToSimplicial_iso (i : (simplicialPL hE).base.ι) :
+    (simplicialPLBaseToSimplicial hE).iso i = 𝟙 (simplex.{0} i.1.down) :=
+  (rfl)
+
 /-! ### The morphism from the standard simplicial circle MF-set -/
 
 /-- At each set `V` of vertices, including the greatest one, the class of the lift of the face
@@ -379,6 +409,7 @@ identity isomorphism of the cell `PLCell.simplex n` and the identity of `E` as m
 shift at `(n, f)` is the piecewise-linear map that moves the chosen representative of that class
 to the lift (`CircleMFSet.exists_isPLMap_smul_out_eq`), unique since the action is
 free. -/
+@[expose]
 def simplicialToSimplicialPL : simplicial hE ⟶ simplicialPL hE where
   spaceMap := ContinuousMap.id E
   spaceMap_smul _ _ := rfl
@@ -416,6 +447,14 @@ theorem injective_simplicialToSimplicialPL_base_map :
   refine congrArg (Sigma.mk n) (ContinuousMap.ext fun x => ?_)
   rw [← mk_simplicialLift_apply hE n.down f x, ← mk_simplicialLift_apply hE n.down f' x]
   exact mk_apply_eq_of_plShiftSetoid_mk_eq_mk (eq_of_heq h) x
+
+/-- The morphism of bases of `CircleMFSet.simplicialToSimplicialPL` followed by
+`CircleMFSet.simplicialPLBaseToSimplicial` is the morphism `MFSet.singularToSimplicial` that
+forgets the singular simplex. -/
+theorem simplicialToSimplicialPLBase_comp_simplicialPLBaseToSimplicial :
+    simplicialToSimplicialPLBase hE ≫ simplicialPLBaseToSimplicial hE =
+      MFSet.singularToSimplicial (MulAction.orbitRel.Quotient Circle E) :=
+  MFSet.hom_hext (fun _ => rfl) fun _ => heq_of_eq (Category.id_comp _)
 
 end SymplecticGeometry.CircleMFSet
 

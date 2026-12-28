@@ -1,0 +1,193 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbling
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
+
+/-!
+# A bubbling limit of a sequence of trajectories with a chain of levels
+
+Let `y ν` be Floer trajectories of type `(σ, γx, γy, β)`, all with `L + 1` cylinders, and let
+each cylinder `r` carry shifts `c r i ν` for levels `i : Fin (K r + 1)`. This file defines
+`SymplecticGeometry.Floer.BubblingLimit.ChainLimit`, the data and properties that exhibit a
+`SymplecticGeometry.Floer.BubblingLimit` `B` as the limit of the `y ν` along these levels: a
+numbering of the levels of `B` by the levels of the chains, the convergence of the shifted
+cylinders to the levels of `B` off finitely many bubbling points (`IsCylinderLevelLimit`), the
+limits of the sphere components with their trees of spheres
+(`Trajectory.SphereComponentLimits`, as `Trajectory.SphereComponentTrees` holds them), the trees
+of spheres of the shifted cylinders at the bubbling points (`BubbleTreeSpheres`), how the spheres
+of the trees of `B` are made of these (`HasSphereSum`), and the convergence of the energies.
+
+It bundles the conclusion of
+`SymplecticGeometry.Floer.Trajectory.exists_strictMono_bubblingLimit_tendsto_energy`, which gives
+such data along a subsequence of any sequence of stable trajectories of bounded energy with a
+chain of levels, in the way that `IsCylinderLevelLimit` bundles the conclusion for one level. The
+trees at the bubbling points are data (`ChainLimit.T`), so that their centres and scales, which
+`BubbleTreeSpheres` has through `SmoothTwoForm.BubbleTreeLevels`, can be used. The structure
+also records that no energy is lost away from the levels, in the numbering `lev`
+(`ChainLimit.energyOn_lt`), and, through `Trajectory.SphereComponentLimits.tendsto_sum` of its
+field `spheres`, that the energies of the sphere components attached at a point of a level,
+with their descendants, tend to the total energies of their limits.
+
+## Main definitions
+
+* `SymplecticGeometry.Floer.BubblingLimit.ChainLimit`: the data above.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Chapter 5, the convergence of a sequence of curves to a stable map.
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10, for Floer trajectories and their limits.
+-/
+
+public section
+
+open Filter Function Set Topology TauCeti NodalGluing
+open scoped Manifold OnePoint TauCeti.ComplexManifold
+
+namespace SymplecticGeometry.Floer.BubblingLimit
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
+  [T2Space M] {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)} {F : Type*}
+  [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+open Classical in
+/-- `B.ChainLimit e E₀ y hL c`: data exhibiting the bubbling limit `B` as the limit of the
+trajectories `y ν`, all with `L + 1` cylinders (`hL`), along the levels given by the shifts
+`c r i ν` of the cylinders `r` (the levels `i : Fin (K r + 1)` of each cylinder). Write `r_ν` for
+the cylinder `r` of `y ν`, read through `hL ν`. The data are:
+
+* a numbering `lev` of the levels of `B` by the levels `(r, i)` of the chains, a threshold
+  `δ > 0`, finite sets `Z i` (the bubbling points) and `P i` of the strip `ℝ × [0, 1)`, and
+  masses `m i`, such that the cylinders of the level `lev i`, shifted by `c (lev i)`, converge to
+  the level `i` of `B` with the bubbling points `Z i` and masses `m i` (`IsCylinderLevelLimit`),
+  no energy is lost away from the levels, and the points of attachment of the level `i` of `B`
+  are the images in `ℝ × ℝ/ℤ` of `Z i ∪ P i`;
+* the limits of the sphere components, `spheres` (`Trajectory.SphereComponentLimits`, with
+  threshold `δS > 0`): a forest `p` on `Fin k` and numberings `f ν` of the sphere components of
+  `y ν` by `Fin k` that carry `p` to their parent maps; the component `a` is attached to the
+  cylinder of the level `lev (i a)`, at points that tend, after the shift, to `(s₀ a, t₀ a)`;
+  read through Möbius maps `g ν a` that send `∞` to its node toward its parent, it converges to
+  `L a` (`SphereBubbleTreeLimit` with gap `η a`), which does not bubble at `∞`, whose value at
+  `∞` is the limit of those of the components, and whose tree of spheres is `(S a, u a)`; the
+  energies of the components attached at a point, with their descendants, tend to the total
+  energies of their limits;
+* for each bubbling point `z ∈ Z i`, a tree `T i z` of spheres of the shifted cylinders at `z`,
+  with mass `m i z`, which is `η' i`-balanced (for the gaps `spheres.η'`), stable and
+  attached, at whose root sphere's value at `∞` the map of the level `i` of `B` tends at `z`;
+* at a point of attachment of `B` over `z ∈ Z i`, the sums over the spheres of the tree of `B`
+  are those over the spheres of `T i z` and over the spheres `u d` of the descendants `d` of the
+  roots attached at `z` on that level (`HasSphereSum`); at a point over `z ∈ P i`, they are
+  those over the spheres `u d` alone; a root attached at no point of attachment of `B` carries
+  no energy and no spheres;
+* the energies of the `y ν` tend to the energy of the trajectory of `B`.
+
+`Trajectory.exists_strictMono_bubblingLimit_tendsto_energy` gives such data along a subsequence of
+a sequence of stable trajectories with a chain of levels. -/
+structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx γy β) {L : ℕ}
+    (hL : ∀ ν, (y ν).domain.length = L) {K : Fin (L + 1) → ℕ}
+    (c : ∀ r, Fin (K r + 1) → ℕ → ℝ) (B : BubblingLimit σ γx γy β) where
+  /-- The numbering of the levels of `B` by the levels of the chains. -/
+  lev : Fin (B.k + 1) ≃ Σ r, Fin (K r + 1)
+  /-- The threshold of the convergence of the levels. -/
+  δ : ℝ
+  /-- The bubbling points of the levels, in the strip `ℝ × [0, 1)`. -/
+  Z : Fin (B.k + 1) → Finset (ℝ × ℝ)
+  /-- The points of attachment of the levels that are not bubbling points, in the strip. -/
+  P : Fin (B.k + 1) → Finset (ℝ × ℝ)
+  /-- The masses of the bubbling points. -/
+  m : Fin (B.k + 1) → ℝ × ℝ → ℝ
+  /-- The threshold of the convergence of the levels is positive. -/
+  δ_pos : 0 < δ
+  /-- The shifted cylinders of the level `lev i` converge to the level `i` of `B`, off the
+  bubbling points `Z i`, with the masses `m i`. -/
+  isCylinderLevelLimit (i : Fin (B.k + 1)) : Trajectory.IsCylinderLevelLimit e δ E₀ y
+    (fun ν ↦ Fin.cast (congrArg (· + 1) (hL ν).symm) (lev i).1)
+    (fun ν ↦ c (lev i).1 (lev i).2 ν) (B.flowLine i) (Z i) (B.cylinderMap i) (m i)
+  /-- No energy is lost away from the levels: for every `ε > 0`, eventually the energy of `y ν`
+  at distance more than some `R` from all the shifts of the levels of each cylinder is less
+  than `ε`. -/
+  energyOn_lt : ∀ ε > 0, ∃ R ν₀, ∀ ν ≥ ν₀, (y ν).energyOn (fun q ↦ {s | ∀ l,
+    Fin.cast (congrArg (· + 1) (hL ν).symm) (lev l).1 = q →
+      R < |s - c (lev l).1 (lev l).2 ν|}) < ε
+  /-- The bubbling points and the other points of attachment lie in the strip `ℝ × [0, 1)`. -/
+  subset_univ_prod_Ico (i : Fin (B.k + 1)) :
+    ((Z i ∪ P i : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1
+  /-- The points of attachment of the level `i` of `B` are the images of `Z i ∪ P i`. -/
+  Z_eq (i : Fin (B.k + 1)) : B.Z i = (Z i ∪ P i).image fun z ↦ (z.1, (z.2 : AddCircle (1 : ℝ)))
+  /-- The threshold of the convergence of the sphere components. -/
+  δS : ℝ
+  /-- The threshold of the convergence of the sphere components is positive. -/
+  δS_pos : 0 < δS
+  /-- The sphere components of the `y ν`: their forest, their numberings, their levels (a level
+  `i` of `B` stands for the level `lev i` of the chains), their attachment limits, their limits
+  with threshold `δS` and their trees of spheres, the gaps `η' i` of the trees `T` below, and the
+  convergence of the energies of the components attached at a point. -/
+  spheres : Trajectory.SphereComponentLimits e δS y
+    (fun ν i ↦ Fin.cast (congrArg (· + 1) (hL ν).symm) (lev i).1)
+    (fun ν i ↦ c (lev i).1 (lev i).2 ν)
+  /-- The tree of spheres of the shifted cylinders of the level `i` at a bubbling point `z`,
+  with mass `m i z`. -/
+  T (i : Fin (B.k + 1)) (z : Z i) : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
+    (fun ν w ↦ σ.flowLineHamiltonian ((y ν).flowLine
+      (Fin.cast (congrArg (· + 1) (hL ν).symm) (lev i).1)) (c (lev i).1 (lev i).2 ν + w.1, w.2))
+    (σ.J ((B.flowLine i).curve z.val.1)) e
+    (fun ν w ↦ (y ν).cylinderMap (Fin.cast (congrArg (· + 1) (hL ν).symm) (lev i).1)
+      (c (lev i).1 (lev i).2 ν + w.1, w.2))
+    (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (m i z.val)
+  /-- The trees at the bubbling points of the level `i` are `spheres.η' i`-balanced. -/
+  isBalanced_T (i : Fin (B.k + 1)) (z : Z i) : (T i z).IsBalanced (spheres.η' i)
+  /-- The trees at the bubbling points are stable. -/
+  isStable_T (i : Fin (B.k + 1)) (z : Z i) : (T i z).IsStable
+  /-- The trees at the bubbling points are attached. -/
+  isAttached_T (i : Fin (B.k + 1)) (z : Z i) : (T i z).IsAttached (T i z).sphere
+  /-- At a bubbling point `z`, the map of the level of `B` tends to the value at `∞` of the root
+  sphere of the tree at `z`. -/
+  tendsto_cylinderMap_T (i : Fin (B.k + 1)) (z : Z i) :
+    Tendsto (B.cylinderMap i) (𝓝[≠] z.val) (𝓝 ((T i z).sphere (T i z).root ∞))
+  /-- At a point `q` of attachment of `B` over a bubbling point `z`, the sums over the spheres of
+  the tree of `B` at `q` are those over the spheres of the tree `T` at `z` and over the spheres of
+  the trees of the components attached at `z`, with their descendants. -/
+  hasSphereSum_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
+    (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
+    HasSphereSum.{0} (B.sphere q) fun φ ↦ ∑ X, φ ((T q.1 ⟨z, hz⟩).sphere X) +
+      ∑ a with spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
+        spheres.t₀ a = z.2, ∑ d with IsAncestor spheres.p a d, ∑ j, φ (spheres.u d j)
+  /-- At a point `q` of attachment of `B` over a point `z ∈ P i`, the sums over the spheres of the
+  tree of `B` at `q` are those over the spheres of the trees of the components attached at `z`,
+  with their descendants. -/
+  hasSphereSum_of_mem_P (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ P q.1)
+    (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
+    HasSphereSum.{0} (B.sphere q) fun φ ↦
+      ∑ a with spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
+        spheres.t₀ a = z.2, ∑ d with IsAncestor spheres.p a d, ∑ j, φ (spheres.u d j)
+  /-- A root component attached at no point of attachment of `B` carries no energy: the total
+  energies of the limits of its descendants add up to `0`. -/
+  sum_totalEnergy_eq_zero (a : Fin spheres.k) (ha : spheres.p a = none)
+    (hZ : (spheres.s₀ a, spheres.t₀ a) ∉ B.Z (spheres.i a)) :
+    ∑ d with IsAncestor spheres.p a d, (spheres.L d).totalEnergy = 0
+  /-- A root component attached at no point of attachment of `B` leaves no spheres: the sums over
+  the spheres of the trees of its descendants vanish. -/
+  hasSphereSum_empty (a : Fin spheres.k) (ha : spheres.p a = none)
+    (hZ : (spheres.s₀ a, spheres.t₀ a) ∉ B.Z (spheres.i a)) :
+    HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
+      fun φ ↦ ∑ d with IsAncestor spheres.p a d, ∑ j, φ (spheres.u d j)
+  /-- The energies of the `y ν` tend to the energy of the trajectory of `B`. -/
+  tendsto_energy : Tendsto (fun ν ↦ (y ν).energy) atTop (𝓝 B.toTrajectory.energy)
+
+end SymplecticGeometry.Floer.BubblingLimit
+
+end

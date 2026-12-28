@@ -152,11 +152,8 @@ radii: on each component, finitely many closed discs are left out, each the imag
 disc of `ℂ` under a Möbius transformation. -/
 theorem isOpen_offNecks (hZ : ∀ e, (Z e).det ≠ 0) (hr : ∀ f, 0 < r f) :
     IsOpen (C.offNecks Z τ r) := by
-  have hA : ∀ e, (Z e).adjugate.det ≠ 0 := fun e ↦ by
-    rw [Matrix.det_adjugate, Fintype.card_fin]
-    simpa using hZ e
   set g : (serreGraph C.data).E → GL (Fin 2) ℂ := fun e ↦
-    Matrix.GeneralLinearGroup.mkOfDetNeZero _ (hA e)
+    Matrix.GeneralLinearGroup.mkOfDetNeZero _ (Matrix.det_adjugate_ne_zero (hZ e))
   have key : ∀ e z, ‖τ e.1‖ * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous z) 1‖ <
       r e.1 * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous z) 0‖ ↔
         g e • z ∉ ((↑) : ℂ → OnePoint ℂ) '' closedBall 0 (‖τ e.1‖ / r e.1) := fun e z ↦ by
@@ -639,19 +636,16 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs Z y τ r)
   have hT : C.transitionMatrix (C.branchMatrix Z τ) u w = C.branchMatrix Z τ e := by
     rw [← hs, ← htg]
     exact C.transitionMatrix_src_tgt _ e
-  have hB : C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z' ≠ 0 := fun h0 ↦ by
-    have hd : (C.branchMatrix Z τ e).det ≠ 0 := by
-      rw [det_branchMatrix]
-      exact mul_ne_zero (neg_ne_zero.2 ht) (mul_ne_zero (hr.det_ne_zero _) (hr.det_ne_zero _))
-    exact hd (Matrix.exists_mulVec_eq_zero_iff.1 ⟨_, OnePoint.toHomogeneous_ne_zero z', h0⟩)
+  have hd : (C.branchMatrix Z τ e).det ≠ 0 := by
+    rw [det_branchMatrix]
+    exact mul_ne_zero (neg_ne_zero.2 ht) (mul_ne_zero (hr.det_ne_zero _) (hr.det_ne_zero _))
+  have hB : C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z' ≠ 0 :=
+    mt (Matrix.eq_zero_of_mulVec_eq_zero hd) (OnePoint.toHomogeneous_ne_zero z')
   have hz : OnePoint.ofHomogeneous (C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z') = z := by
     conv_rhs => rw [← OnePoint.ofHomogeneous_toHomogeneous z]
     refine (OnePoint.ofHomogeneous_eq_ofHomogeneous_iff hB
       (OnePoint.toHomogeneous_ne_zero z)).2 ?_
-    have hA : (Z e).adjugate.det ≠ 0 := by
-      rw [Matrix.det_adjugate, Fintype.card_fin]
-      simpa using hr.det_ne_zero e
-    refine (mul_eq_zero.1 ?_).resolve_left hA
+    refine (mul_eq_zero.1 ?_).resolve_left (Matrix.det_adjugate_ne_zero (hr.det_ne_zero e))
     rw [← Matrix.det_of_mulVec_mulVec, adjugate_mulVec_branchMatrix_mulVec,
       Matrix.det_fin_two]
     simp only [Matrix.of_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero,

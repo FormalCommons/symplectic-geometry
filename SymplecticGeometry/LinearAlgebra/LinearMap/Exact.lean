@@ -17,6 +17,9 @@ inclusion `C → A` followed by `g ∘ A.subtype` is exact
 `LinearMap.exact_inclusion_inf_ker_domRestrict`, stated for any submodule `C` equal to
 `A ⊓ ker g` rather than for `A ⊓ ker g` itself, which saves rewriting along the inclusion at each
 use.
+
+If the first map of an exact pair has a trivial source, the second map is injective
+(`LinearMap.injective_of_exact_of_subsingleton`), since its kernel is the range of the first map.
 -/
 
 public section
@@ -33,6 +36,13 @@ theorem exact_inclusion_comp_subtype {A C : Submodule R M} (g : M →ₛₗ[τ] 
     Function.Exact (Submodule.inclusion hCA) (g ∘ₛₗ A.subtype) := by
   subst hC
   exact exact_inclusion_inf_ker_domRestrict A g
+
+/-- If `f : M → N` and `g : N → P` form an exact pair and `M` is trivial, then `g` is
+injective. -/
+theorem injective_of_exact_of_subsingleton {R M N P : Type*} [Ring R] [AddCommGroup M]
+    [AddCommGroup N] [AddCommGroup P] [Module R M] [Module R N] [Module R P] [Subsingleton M]
+    {f : M →ₗ[R] N} {g : N →ₗ[R] P} (h : Function.Exact f g) : Function.Injective g :=
+  (injective_iff_eq_zero_of_exact h).2 (Subsingleton.elim _ _)
 
 end LinearMap
 
