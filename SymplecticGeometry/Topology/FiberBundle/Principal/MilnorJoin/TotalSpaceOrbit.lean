@@ -34,10 +34,13 @@ representative and the chart of the given atlas at the orbit of its label. These
 equivariant, so the orbit fibres form a principal bundle by
 `SymplecticGeometry.OrbitFiber.principalBundle_iff`.
 
-The charts read the fibre coordinate off a vertex label, as the charts
-`TauCeti.milnorTrivialization` of Milnor's universal bundle and
-`SymplecticGeometry.milnorOrbitTrivialization` do, composed here with a chart of `X`; the atlas
-is built as `SymplecticGeometry.milnorOrbitAtlas` and `SymplecticGeometry.orbitAtlasSum` are.
+The chart and the atlas, with their lemmas, follow `SymplecticGeometry.orbitTrivializationComap`
+and `SymplecticGeometry.orbitAtlasComap` step for step: the chart is their construction along
+`label i`, which is equivariant only on the open invariant set `coordSet X i`. The charts read the
+fibre coordinate off a vertex label, as the charts `TauCeti.milnorTrivialization` of Milnor's
+universal bundle and `SymplecticGeometry.milnorOrbitTrivialization` do, composed here with a
+chart of `X`; the atlas is built as `SymplecticGeometry.milnorOrbitAtlas` and
+`SymplecticGeometry.orbitAtlasSum` are.
 
 ## Main definitions
 
@@ -84,6 +87,7 @@ theorem milnorLabelBaseSet_def (U : Set (Quotient (orbitRel G X))) (i : ℕ) :
 
 /-- The orbit of `p` lies in `milnorLabelBaseSet U i` if and only if `p` has positive `i`-th
 weight and its `i`-th label lies over `U`. -/
+@[simp]
 theorem mk_mem_milnorLabelBaseSet_iff {U : Set (Quotient (orbitRel G X))} {i : ℕ}
     {p : MilnorTotalSpace X} :
     Quotient.mk (orbitRel G (MilnorTotalSpace X)) p ∈ milnorLabelBaseSet U i ↔
@@ -98,6 +102,7 @@ theorem mk_mem_milnorLabelBaseSet_iff {U : Set (Quotient (orbitRel G X))} {i : �
 
 /-- The preimage of `milnorLabelBaseSet U i` in `MilnorTotalSpace X` is the set of points with
 positive `i`-th weight whose `i`-th label lies over `U`. -/
+@[simp]
 theorem preimage_milnorLabelBaseSet (U : Set (Quotient (orbitRel G X))) (i : ℕ) :
     Quotient.mk (orbitRel G (MilnorTotalSpace X)) ⁻¹' milnorLabelBaseSet U i =
       MilnorTotalSpace.coordSet X i ∩ MilnorTotalSpace.label i ⁻¹' (Quotient.mk _ ⁻¹' U) :=
