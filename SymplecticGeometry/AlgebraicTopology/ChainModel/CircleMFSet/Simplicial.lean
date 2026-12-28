@@ -52,9 +52,10 @@ by piecewise-linear ones; here the maps to `E` are only continuous, as
   `SymplecticGeometry.CircleMFSet.simplicial_cell`,
   `SymplecticGeometry.CircleMFSet.simplicial_faceIdx`,
   `SymplecticGeometry.CircleMFSet.simplicial_faceIso`,
-  `SymplecticGeometry.CircleMFSet.simplicial_map`: the indices and face indices are the singular
-  simplices of `E ⧸ Circle` and their faces, the cells and face identifications are those of the
-  standard simplices, and the maps are the lifts.
+  `SymplecticGeometry.CircleMFSet.simplicial_map`,
+  `SymplecticGeometry.CircleMFSet.simplicial_map_apply`: the indices and face indices are the
+  singular simplices of `E ⧸ Circle` and their faces, the cells and face identifications are those
+  of the standard simplices, and the maps are the lifts.
 
 ## References
 
@@ -285,9 +286,15 @@ theorem simplicial_faceIso (i : (simplicial hE).base.ι) (V : ((simplicial hE).b
 
 /-- The map of the standard simplicial circle MF-set at a singular simplex `(n, f)` is the lift
 `CircleMFSet.simplicialLift hE n f`. -/
-@[simp]
 theorem simplicial_map (i : (simplicial hE).base.ι) :
     (simplicial hE).map i = simplicialLift hE i.1.down i.2 :=
+  (rfl)
+
+/-- The map of the standard simplicial circle MF-set at a singular simplex `(n, f)` sends a point
+`x` of its cell to `CircleMFSet.simplicialLift hE n f x`. -/
+@[simp]
+theorem simplicial_map_apply (i : (simplicial hE).base.ι) (x : (simplicial hE).base.cell i) :
+    (simplicial hE).map i x = simplicialLift hE i.1.down i.2 x :=
   (rfl)
 
 /-- The map of the standard simplicial circle MF-set at a singular simplex `(n, f)` lies over
