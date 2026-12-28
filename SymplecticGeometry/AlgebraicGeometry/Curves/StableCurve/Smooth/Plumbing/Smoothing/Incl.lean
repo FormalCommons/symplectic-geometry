@@ -13,8 +13,8 @@ import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.Topology.Maps.Open
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
-import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Adjugate
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Adjugate
 
 /-!
 # The points off the necks and their map into the smoothed tree of spheres
