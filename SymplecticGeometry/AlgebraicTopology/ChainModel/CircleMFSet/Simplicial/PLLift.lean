@@ -16,12 +16,16 @@ principal `Circle`-bundle, and let `f` be a continuous map from the standard `(n
 `E ⧸ Circle`. Suppose that at the face opposite to each vertex `i` a class `c i` of
 `SymplecticGeometry.CircleMFSet.plShiftSetoid E` is given, whose maps lie over the face
 `SymplecticGeometry.MFSet.singularFace f` of `f` there, and that the faces of `c i` and `c j`
-(`SymplecticGeometry.CircleMFSet.plShiftFace`) at every common face of the two faces are the
-same, as indices of `SymplecticGeometry.CircleMFSet.simplicialPL`. Then some continuous lift `G`
-of `f` has the face `c i` opposite to each vertex `i`
+(`SymplecticGeometry.CircleMFSet.plShiftFace`) at the common face of codimension two of the two
+faces are the same, as indices of `SymplecticGeometry.CircleMFSet.simplicialPL`. Then some
+continuous lift `G` of `f` has the face `c i` opposite to each vertex `i`
 (`SymplecticGeometry.CircleMFSet.exists_plShiftFace_stdSimplexFacet_eq`). This is the form, on
 classes, of `SymplecticGeometry.CircleMFSet.exists_lift_simplex_smul_of_faces`, the inductive
 step in the proof of [Pardon2016, Lemma 8.7.10].
+
+The faces of `c i` and `c j` then agree at every common face of the faces opposite to `i` and
+`j`, since such a face lies in their common face of codimension two
+(`SymplecticGeometry.CircleMFSet.sigma_mk_plShiftFace_eq_of_le`).
 
 The lift is given by `SymplecticGeometry.CircleMFSet.exists_lift_simplex_smul_of_faces`, applied
 to the representative of the class at a face of codimension one that contains each proper face;
@@ -52,27 +56,41 @@ variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Ci
 `E` be a principal `Circle`-bundle, `f` a continuous map from the standard `(n + 1)`-simplex to
 `E ⧸ Circle`, and `c i`, for each vertex `i`, a class of maps from the standard simplex of the
 face opposite to `i` to `E` up to piecewise-linear shifts, whose chosen representative lies over
-the face `MFSet.singularFace f` of `f` there. Suppose that for any two vertices `i` and `j`, the
-faces of `c i` and `c j` at every common face `W` of the faces opposite to `i` and `j` are the
-same, as pairs of a dimension and a class. Then some continuous lift `G` of `f` has, opposite to
-each vertex `i`, the face `c i` (`CircleMFSet.plShiftFace`). Since a class lies over a map
-exactly when its chosen representative does (`CircleMFSet.mk_apply_eq_of_plShiftSetoid_mk_eq_mk`),
-the class of `G` is a class over `f` whose faces of codimension one are the classes `c i`. -/
+the face `MFSet.singularFace f` of `f` there. Suppose that for any two distinct vertices `i` and
+`j`, the faces of `c i` and `c j` at the face `V` whose vertices are all but `i` and `j` are
+the same, as pairs of a dimension and a class; this face is given as a face of both faces
+opposite to `i` and `j` with `n` vertices, and for `n = 0` there is none, so that nothing is
+asked. Then some continuous lift `G` of `f` has, opposite to each vertex `i`, the face `c i`
+(`CircleMFSet.plShiftFace`). Since a class lies over a map exactly when its chosen representative
+does (`CircleMFSet.mk_apply_eq_of_plShiftSetoid_mk_eq_mk`), the class of `G` is a class over `f`
+whose faces of codimension one are the classes `c i`. -/
 theorem exists_plShiftFace_stdSimplexFacet_eq (hE : HasPrincipalOrbitBundle Circle E) {n : ℕ}
     (f : C(simplex.{0} (n + 1), orbitRel.Quotient Circle E))
     (c : ∀ i : ULift.{0} (Fin (n + 2)),
       Quotient (plShiftSetoid E ((stdSimplexFacet i).val.card - 1)))
     (hcf : ∀ i y, (Quotient.mk _ ((c i).out y) : orbitRel.Quotient Circle E) =
       MFSet.singularFace f (stdSimplexFacet i) y)
-    (hc : ∀ i j (W : (simplex.{0} (n + 1)).Idx) (hi : W ≤ stdSimplexFacet i)
-      (hj : W ≤ stdSimplexFacet j),
-      (⟨⟨_⟩, plShiftFace (c i) ((simplexFaceIso (n + 1) (stdSimplexFacet i)).idxIso ⟨W, hi⟩)⟩ :
+    (hc : ∀ i j, i ≠ j → ∀ (V : (simplex.{0} (n + 1)).Idx) (hi : V ≤ stdSimplexFacet i)
+      (hj : V ≤ stdSimplexFacet j), V.val.card = n →
+      (⟨⟨_⟩, plShiftFace (c i) ((simplexFaceIso (n + 1) (stdSimplexFacet i)).idxIso ⟨V, hi⟩)⟩ :
           Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid E m.down)) =
-        ⟨⟨_⟩, plShiftFace (c j) ((simplexFaceIso (n + 1) (stdSimplexFacet j)).idxIso ⟨W, hj⟩)⟩) :
+        ⟨⟨_⟩, plShiftFace (c j) ((simplexFaceIso (n + 1) (stdSimplexFacet j)).idxIso ⟨V, hj⟩)⟩) :
     ∃ G : C(simplex.{0} (n + 1), E),
       (∀ x, (Quotient.mk _ (G x) : orbitRel.Quotient Circle E) = f x) ∧
         ∀ i, plShiftFace (Quotient.mk _ G) (stdSimplexFacet i) = c i := by
   classical
+  -- The faces of `c i` and `c j` agree at every common face `W` of the faces opposite to `i`
+  -- and `j`: for `i ≠ j`, `W` lies in the face `V` of the vertices other than `i` and `j`.
+  have hcW (i j) (W : (simplex.{0} (n + 1)).Idx) (hi : W ≤ stdSimplexFacet i)
+      (hj : W ≤ stdSimplexFacet j) :
+      (⟨⟨_⟩, plShiftFace (c i) ((simplexFaceIso (n + 1) (stdSimplexFacet i)).idxIso ⟨W, hi⟩)⟩ :
+          Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid E m.down)) =
+        ⟨⟨_⟩, plShiftFace (c j) ((simplexFaceIso (n + 1) (stdSimplexFacet j)).idxIso ⟨W, hj⟩)⟩ := by
+    obtain rfl | hij := eq_or_ne i j
+    · rfl
+    obtain ⟨V, hWV, hVi, hVj, hV⟩ := exists_le_stdSimplexFacet_inf hij hi hj
+    exact sigma_mk_plShiftFace_eq_of_le hVi hVj hWV (c i) (c j)
+      (hc i j hij V hVi hVj (by simpa using hV))
   -- Each proper face `W` lies in the face opposite to a vertex `ι W hW`.
   choose ι hι using fun (W : (simplex.{0} (n + 1)).Idx) (hW : W ≠ ⊤) =>
     exists_le_stdSimplexFacet hW
@@ -91,12 +109,12 @@ theorem exists_plShiftFace_stdSimplexFacet_eq (hE : HasPrincipalOrbitBundle Circ
     (fun V W hWV hV => by
       have hW := ne_top_of_le_ne_top hV hWV
       exact exists_isPLMap_smul_out_of_plShiftFace_eq (hι W hW) (hWV.trans (hι V hV)) _ _
-        (hc _ _ W _ _))
+        (hcW _ _ W _ _))
   refine ⟨G, hGf, fun i => ?_⟩
   have hi := stdSimplexFacet_ne_top i
   obtain ⟨k, hk, hkG⟩ := hG _ hi
   obtain ⟨k', hk', hkc⟩ := exists_isPLMap_smul_out_of_plShiftFace_eq le_rfl (hι _ hi) (c i) _
-    (hc _ _ _ _ _)
+    (hcW _ _ _ _ _)
   rw [plShiftFace_mk, ← Quotient.out_eq (c i), plShiftSetoid_mk_eq_mk_iff]
   refine ⟨fun y => -(k (inv (simplexFaceIso (n + 1) _) y) + k' (inv (simplexFaceIso (n + 1) _) y)),
     (hk.addCircle_add hk').addCircle_neg.comp (Iso.isPLMap _), fun y => ?_⟩
