@@ -230,6 +230,23 @@ theorem prodAssocBaseIso_apply
         HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) p.2 p.1.1.2) := by
   simp [prodAssocBaseIso]
 
+/-- The order isomorphism of the indices of `prodAssocBaseIso` maps the stratum
+`((((s, s'), r), s''), r')` to `((s, ((s', s''), r')), r)`: the strata of the two circle factors
+trade places, as the coordinates `u` and `v` do. -/
+@[simp]
+theorem prodAssocBaseIso_idxIso_apply_mk (s : X.base.Idx) (s' : X'.base.Idx)
+    (s'' : X''.base.Idx) (r r' : PLCell.circle.Idx) :
+    (prodAssocBaseIso X X' X'').idxIso
+        ((((((((s, s') : (X.base.prod X'.base).Idx), r) :
+          ((X.base.prod X'.base).prod PLCell.circle).Idx), s'') :
+          (((X.base.prod X'.base).prod PLCell.circle).prod X''.base).Idx), r') :
+          ((((X.base.prod X'.base).prod PLCell.circle).prod X''.base).prod PLCell.circle).Idx) =
+      (((s, ((((s', s'') : (X'.base.prod X''.base).Idx), r') :
+          ((X'.base.prod X''.base).prod PLCell.circle).Idx)) :
+          (X.base.prod ((X'.base.prod X''.base).prod PLCell.circle)).Idx), r) := by
+  simp [prodAssocBaseIso, PLCell.comp_idxIso, PLCell.Iso.prod_idxIso_apply_mk,
+    PLCell.circleShear_idxIso]
+
 end ProdAssocBase
 
 /-! ### The product of two circle cells -/
