@@ -19,6 +19,8 @@ generator of its chains on a space `X` at the face of the standard `(n + 1)`-sim
 the vertex `i`, on the standard generator through the face coefficient, is `(-1) ^ i` times the
 generator whose singular simplex and map are those of the generator composed with the inclusion
 `PLCell.simplexFacetIncl i` of that face [Pardon2016, §8.7].
+The proof adapts that of
+`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_simplicialGenerator`.
 
 ## Main results
 
