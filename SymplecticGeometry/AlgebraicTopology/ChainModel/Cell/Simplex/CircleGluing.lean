@@ -197,12 +197,8 @@ theorem exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_edge
   have hK (z : ι → ℝ) : K z = (G vb - G va) * z b + G va := by simp [K]
   set H : stdSimplex ι → AddCircle (1 : ℝ) := fun y =>
     (K (Convexity.StdSimplex.weights y) : AddCircle (1 : ℝ))
-  have hH : (stdSimplex ι).triangulation.IsPLMap OrderedTriangulation.addCircle H := by
-    convert OrderedTriangulation.isPLMap_addCircle_of_isPLOn (s := (stdSimplex ι).triangulation)
-      (TauCeti.isPLOn_continuousAffineMap K _) using 3
-      with y
-    dsimp only [stdSimplex_triangulation]
-    rw [OrderedTriangulation.stdSimplex_coord_apply]
+  have hH : (stdSimplex ι).triangulation.IsPLMap OrderedTriangulation.addCircle H :=
+    isPLMap_addCircle_stdSimplex_continuousAffineMap K
   -- The lift `K - G` of the correction `H - (Θ - θ)` on the edge vanishes at both vertices, which
   -- are the only points of the edge in the faces `|V|`, `V ∈ S`.
   obtain ⟨g, hg⟩ : ∃ g : C((stdSimplex ι).face T, ℝ),

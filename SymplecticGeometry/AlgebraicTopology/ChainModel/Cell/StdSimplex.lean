@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Convex.ConvexSpace.Topology
 public import Mathlib.Analysis.Convex.Hull
 public import TauCeti.Geometry.Convex.ConvexSpace.ContractibleSpaceStdSimplex
 public import TauCeti.Geometry.Convex.ConvexSpace.LocallyPathConnectedSpaceStdSimplex
+public import SymplecticGeometry.Topology.PL.Triangulation.Circle
 import SymplecticGeometry.Data.Finset.Image
 import SymplecticGeometry.Topology.PL.Triangulation.StdSimplex
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Defs
@@ -64,6 +65,8 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
   that lies in a closed face not containing the edge is a vertex of the edge.
 * `SymplecticGeometry.PLCell.range_weights_stdSimplex_face`: the weights of the points of the
   face of the standard simplex at `V` form the convex hull of the coordinate vertices of `V`.
+* `SymplecticGeometry.PLCell.isPLMap_addCircle_stdSimplex_continuousAffineMap`: the image in
+  the circle of a continuous affine function of the weights is piecewise linear.
 * `SymplecticGeometry.PLCell.stdSimplex_dim_top`: the top stratum has dimension
   `Fintype.card ι - 1`.
 * `SymplecticGeometry.PLCell.simplex_dim_top`: the top stratum of the standard `n`-simplex has
@@ -245,6 +248,17 @@ theorem range_weights_stdSimplex_face (V : (stdSimplex ι).Idx) :
     refine ⟨⟨p, stdSimplex_stratum_le_iff.mpr fun i hi => ?_⟩, rfl⟩
     by_contra h
     exact Finsupp.mem_support_iff.mp hi (hp i h)
+
+/-- The image in the circle `AddCircle 1` of a continuous affine function `K` of the weights is
+a piecewise-linear map from the standard simplex on `ι`, with its triangulation, to the
+triangulated circle `OrderedTriangulation.addCircle`. -/
+theorem isPLMap_addCircle_stdSimplex_continuousAffineMap (K : (ι → ℝ) →ᴬ[ℝ] ℝ) :
+    (stdSimplex ι).triangulation.IsPLMap OrderedTriangulation.addCircle
+      fun y => (K (Convexity.StdSimplex.weights y) : AddCircle (1 : ℝ)) := by
+  convert OrderedTriangulation.isPLMap_addCircle_of_isPLOn (s := (stdSimplex ι).triangulation)
+    (TauCeti.isPLOn_continuousAffineMap K _) using 3 with y
+  dsimp only [stdSimplex_triangulation]
+  rw [OrderedTriangulation.stdSimplex_coord_apply]
 
 /-! ### The faces of the triangulation -/
 

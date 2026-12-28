@@ -113,15 +113,12 @@ theorem winding_single_one (d : ℤ) :
 triangulation, to the triangulated circle `OrderedTriangulation.addCircle`. -/
 theorem isPLMap_winding (d : ℤ) :
     (simplex.{u} 1).triangulation.IsPLMap OrderedTriangulation.addCircle (winding d) := by
-  have h : winding.{u} d = fun x => (windingForm d ((simplex.{u} 1).triangulation.coord x) :
+  have h : winding.{u} d = fun x => (windingForm d (Convexity.StdSimplex.weights x) :
       AddCircle (1 : ℝ)) := by
     ext x
-    dsimp only [simplex_triangulation]
-    rw [winding_apply, windingLift_apply, windingForm_apply,
-      OrderedTriangulation.stdSimplex_coord_apply]
+    rw [winding_apply, windingLift_apply, windingForm_apply]
   rw [h]
-  exact OrderedTriangulation.isPLMap_addCircle_of_isPLOn
-    (TauCeti.isPLOn_continuousAffineMap (windingForm d) _)
+  exact isPLMap_addCircle_stdSimplex_continuousAffineMap (windingForm d)
 
 /-- The winding map of degree `d` is continuous. -/
 theorem continuous_winding (d : ℤ) : Continuous (winding.{u} d) :=
