@@ -1,0 +1,172 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.Base
+
+/-!
+# The associator of the product of circle MF-sets
+
+For circle MF-sets `Y`, `Y'` and `Y''`, `SymplecticGeometry.CircleMFSet.prodAssoc Y Y' Y''` is
+the isomorphism `(Y.prod Y').prod Y'' ≅ Y.prod (Y'.prod Y'')` of circle MF-sets. Its map of spaces
+is the associator `Homeomorph.prodAssoc` of the spaces, which commutes with the diagonal actions;
+its morphism of MF-sets of bases is `SymplecticGeometry.CircleMFSet.prodBaseAssoc`, and its shift
+is `0`. At each index it is the associator `SymplecticGeometry.CircleCell.prodAssoc` of the circle
+cells of the three coordinates (`SymplecticGeometry.CircleMFSet.prodAssoc_hom_cellHom`), so it
+reassociates the cells of the bases and changes the circle coordinates by the shear
+`(u, v) ↦ (u + v, v)`.
+
+The associator is natural in the three factors
+(`SymplecticGeometry.CircleMFSet.prodMap_prodMap_comp_prodAssoc_hom`): on spaces this is the
+naturality of `Homeomorph.prodAssoc`, and on the MF-sets of bases it is the naturality of
+`SymplecticGeometry.CircleMFSet.prodBaseAssoc`
+(`SymplecticGeometry.CircleMFSet.prodBaseMap_prodMap_comp_prodBaseAssoc_hom`).
+
+This is the associativity of the product of $S^1$-MF-sets of Pardon [Pardon2016, §8.7], for the
+circle MF-sets of `CircleMFSet/Basic.lean`.
+
+## Main definitions
+
+* `SymplecticGeometry.CircleMFSet.prodAssoc`: the associator of three circle MF-sets.
+
+## Main results
+
+* `SymplecticGeometry.CircleMFSet.prodAssoc_hom_cellHom`: at each index, the associator is the
+  associator of circle cells.
+* `SymplecticGeometry.CircleMFSet.prodMap_prodMap_comp_prodAssoc_hom`: naturality of the
+  associator.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory
+
+namespace SymplecticGeometry
+
+namespace CircleMFSet
+
+universe v v' v''
+
+section Assoc
+
+variable (Y : CircleMFSet.{v}) (Y' : CircleMFSet.{v'}) (Y'' : CircleMFSet.{v''})
+
+/-- The **associator of the product of circle MF-sets**,
+`(Y.prod Y').prod Y'' ≅ Y.prod (Y'.prod Y'')`. The morphism has the map of spaces
+`Homeomorph.prodAssoc`, the morphism of MF-sets of bases `(prodBaseAssoc Y Y' Y'').hom` and shift
+`0`; the inverse has the inverse homeomorphism, `(prodBaseAssoc Y Y' Y'').inv` and shift `0`. -/
+-- Exposed so that, at an index, its map of spaces and its morphism of bases unfold to those of
+-- `CircleCell.prodAssoc`, as `prodAssoc_hom_cellHom` states.
+@[expose]
+def prodAssoc : (Y.prod Y').prod Y'' ≅ Y.prod (Y'.prod Y'') where
+  hom :=
+    { spaceMap := (Homeomorph.prodAssoc Y.space Y'.space Y''.space).toContinuousMap
+      spaceMap_smul _ _ := rfl
+      base := (prodBaseAssoc Y Y' Y'').hom
+      shift _ _ := 0
+      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
+      -- At `p`, this is the compatibility of the associator of the circle cells of the three
+      -- coordinates of `p` with the maps to the spaces.
+      smul_map p n := by
+        have h := (CircleCell.prodAssoc (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+          (Y''.circleCell p.2)).smul_map_baseIso n
+        rw [CircleCell.prodAssoc_shift_apply, CircleCell.prodAssoc_baseIso] at h
+        -- The circle cells of the products are the products of circle cells by definition
+        -- (`prod_circleCell`).
+        exact h }
+  inv :=
+    { spaceMap := (Homeomorph.prodAssoc Y.space Y'.space Y''.space).symm.toContinuousMap
+      spaceMap_smul _ _ := rfl
+      base := (prodBaseAssoc Y Y' Y'').inv
+      shift _ _ := 0
+      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
+      smul_map q n := by
+        -- At `q`, this is the compatibility of the inverse of the associator of circle cells.
+        have h := (inv (CircleCell.prodAssoc (Y.circleCell q.1) (Y'.circleCell q.2.1)
+          (Y''.circleCell q.2.2))).smul_map_baseIso n
+        rw [CircleCell.inv_shift_apply, CircleCell.prodAssoc_shift_apply, neg_zero,
+          AddCircle.toCircle_zero, one_smul, CircleCell.inv_baseIso, CircleCell.prodAssoc_baseIso,
+          CircleCell.postcomp_map_apply] at h
+        rw [AddCircle.toCircle_zero, one_smul, prodBaseAssoc_inv_iso]
+        exact (Homeomorph.prodAssoc Y.space Y'.space Y''.space).eq_symm_apply.2 h }
+  hom_inv_id := hom_ext (by ext x; simp) (prodBaseAssoc Y Y' Y'').hom_inv_id
+  inv_hom_id := hom_ext (by ext x; simp) (prodBaseAssoc Y Y' Y'').inv_hom_id
+
+@[simp]
+theorem prodAssoc_hom_spaceMap :
+    Hom.spaceMap (prodAssoc Y Y' Y'').hom =
+      (Homeomorph.prodAssoc Y.space Y'.space Y''.space).toContinuousMap :=
+  (rfl)
+
+@[simp]
+theorem prodAssoc_hom_base : Hom.base (prodAssoc Y Y' Y'').hom = (prodBaseAssoc Y Y' Y'').hom :=
+  (rfl)
+
+@[simp]
+theorem prodAssoc_hom_shift_apply (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι)
+    (n : ((Y.prod Y').prodBase Y'').cell p) :
+    Hom.shift (prodAssoc Y Y' Y'').hom p n = 0 :=
+  (rfl)
+
+@[simp]
+theorem prodAssoc_inv_spaceMap :
+    Hom.spaceMap (prodAssoc Y Y' Y'').inv =
+      (Homeomorph.prodAssoc Y.space Y'.space Y''.space).symm.toContinuousMap :=
+  (rfl)
+
+@[simp]
+theorem prodAssoc_inv_base : Hom.base (prodAssoc Y Y' Y'').inv = (prodBaseAssoc Y Y' Y'').inv :=
+  (rfl)
+
+@[simp]
+theorem prodAssoc_inv_shift_apply (q : Y.base.ι × (Y'.base.ι × Y''.base.ι))
+    (n : (Y.prodBase (Y'.prod Y'')).cell q) :
+    Hom.shift (prodAssoc Y Y' Y'').inv q n = 0 :=
+  (rfl)
+
+/-- At the index `p`, the associator of circle MF-sets is the associator
+`CircleCell.prodAssoc` of the circle cells of the three coordinates of `p`. -/
+theorem prodAssoc_hom_cellHom (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι) :
+    Hom.cellHom (prodAssoc Y Y' Y'').hom p =
+      CircleCell.prodAssoc (Y.circleCell p.1.1) (Y'.circleCell p.1.2) (Y''.circleCell p.2) :=
+  CircleCell.hom_ext
+    (by
+      -- `(prodAssoc Y Y' Y'').hom` has the morphism of bases `prodBaseAssoc` by definition
+      -- (`prodAssoc_hom_base`); the isomorphism of cells depends on it, so `rw` cannot replace it.
+      rw [Hom.cellHom_baseIso, CircleCell.prodAssoc_baseIso]
+      exact prodBaseAssoc_hom_iso Y Y' Y'' p)
+    (funext fun n => by
+      rw [Hom.cellHom_shift, CircleCell.prodAssoc_shift_apply, prodAssoc_hom_shift_apply])
+
+variable {Y Y' Y''} {Z : CircleMFSet.{v}} {Z' : CircleMFSet.{v'}} {Z'' : CircleMFSet.{v''}}
+
+/-- **Naturality of the associator** of circle MF-sets: for `f : Y ⟶ Z`, `f' : Y' ⟶ Z'` and
+`f'' : Y'' ⟶ Z''`, `((f × f') × f'') ≫ α = α ≫ (f × (f' × f''))`. -/
+@[reassoc]
+theorem prodMap_prodMap_comp_prodAssoc_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z') (f'' : Y'' ⟶ Z'') :
+    prodMap (prodMap f f') f'' ≫ (prodAssoc Z Z' Z'').hom =
+      (prodAssoc Y Y' Y'').hom ≫ prodMap f (prodMap f' f'') :=
+  hom_ext
+    -- On spaces, both ways send `((y, y'), y'')` to `(f y, (f' y', f'' y''))` by definition.
+    (rfl)
+    (by
+      simp only [comp_base, prodMap_base, prodAssoc_hom_base]
+      exact prodBaseMap_prodMap_comp_prodBaseAssoc_hom f f' f'')
+
+end Assoc
+
+end CircleMFSet
+
+end SymplecticGeometry
+
+end
