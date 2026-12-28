@@ -324,7 +324,7 @@ structure CircleMFSet where
   [mulAction : MulAction Circle space]
   [continuousSMul : ContinuousSMul Circle space]
   /-- The orbit projection of `space` is a principal `Circle`-bundle. -/
-  exists_principalBundle : HasPrincipalOrbitBundle Circle space
+  hasPrincipalOrbitBundle : HasPrincipalOrbitBundle Circle space
   /-- The map from the cell of each index to `space`. -/
   map : (i : base.ι) → C(base.cell i, space)
   /-- The shift of the circle coordinate in the identification of each face. -/
@@ -344,7 +344,7 @@ variable (Y : CircleMFSet.{v})
 
 /-- The action of the circle on the space of a circle MF-set is free. -/
 instance : IsCancelSMul Circle Y.space :=
-  Y.exists_principalBundle.isCancelSMul
+  Y.hasPrincipalOrbitBundle.isCancelSMul
 
 /-- The map of a circle MF-set on the cell of `j`, read through the cast along an equality of
 indices `j' = j`, is its map on the cell of `j'`. -/
@@ -801,7 +801,7 @@ face shifts `0`. -/
 example : CircleMFSet.{0} where
   base := MFSet.point
   space := MilnorTotalSpace Circle
-  exists_principalBundle :=
+  hasPrincipalOrbitBundle :=
     .intro _ (principalBundle_milnorOrbitAtlas id continuous_id fun _ _ => rfl)
   map _ := ContinuousMap.const _ default
   faceShift _ _ _ := 0
