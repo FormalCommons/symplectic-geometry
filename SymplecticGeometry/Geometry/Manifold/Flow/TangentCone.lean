@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Dynamics.Flow
+public import SymplecticGeometry.Dynamics.Flow.Diffeomorph
 public import TauCeti.Geometry.Manifold.Distribution.Diffeomorph
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Dynamics.Flow.Invariant
@@ -36,8 +37,6 @@ In the namespace `Flow`:
   tangent space of `S` at `y` by the kernel of `df_y` drops one dimension;
 * `span_mtangentConeAt_apply`: if the time maps of `Φ` are `C^n`, `n ≠ 0`, the differential of
   `Φ t` at `y` carries the tangent space of `S` at `y` onto its tangent space at `Φ t y`;
-* `isLocalDiffeomorph_apply`: if the time maps of `Φ` are `C^n`, each is a `C^n` local
-  diffeomorphism;
 * `spanMTangentConeAtEquiv`: under the same hypothesis, that differential as a linear isomorphism
   between the two tangent spaces, with its value (`spanMTangentConeAtEquiv_apply`), its value at
   time `0` (`spanMTangentConeAtEquiv_zero_apply`) and the chain rule
@@ -67,8 +66,9 @@ diffeomorphism `Flow.toDiffeomorph`, an invariant set being its own preimage und
 (`IsInvariant.preimage_flow_eq`). The isomorphism `spanMTangentConeAtEquiv` is Tau Ceti's
 `IsLocalDiffeomorphAt.mfderivRestrictEquiv` (`TauCeti.Geometry.Manifold.Distribution.Diffeomorph`),
 the differential of a local diffeomorphism restricted to fields of subspaces, applied to the time
-map `Φ t`, a local diffeomorphism by `isLocalDiffeomorph_apply`, and to the spans of the tangent
-cones of `S`, with `span_mtangentConeAt_apply` as its hypothesis.
+map `Φ t`, a local diffeomorphism by `Flow.isLocalDiffeomorphAt`
+(`SymplecticGeometry.Dynamics.Flow.Diffeomorph`), and to the spans of the tangent cones of `S`,
+with `span_mtangentConeAt_apply` as its hypothesis.
 -/
 
 public section
@@ -130,13 +130,6 @@ theorem span_mtangentConeAt_apply {n : WithTop ℕ∞} (hΦd : ∀ t, ContMDiff 
   exact h.symm
 
 omit [IsManifold I 1 M] in
-/-- If the time maps of `Φ` are `C^n`, each of them is a `C^n` local diffeomorphism. -/
-theorem isLocalDiffeomorph_apply {n : WithTop ℕ∞} (hΦd : ∀ t, ContMDiff I I n (Φ t)) (t : ℝ) :
-    IsLocalDiffeomorph I I n (Φ t) := by
-  rw [← Flow.coe_toDiffeomorph hΦd t]
-  exact (Φ.toDiffeomorph hΦd t).isLocalDiffeomorph
-
-omit [IsManifold I 1 M] in
 /-- **The differential of a time map between tangent spaces of an invariant set.** If the time
 maps of `Φ` are `C^n` with `n ≠ 0` and `S` is invariant under `Φ`, the differential of `Φ t` at
 `y` restricts to a linear isomorphism from the span of the tangent cone of `S` at `y` onto the span
@@ -148,8 +141,8 @@ noncomputable def spanMTangentConeAtEquiv {n : WithTop ℕ∞} (hΦd : ∀ t, Co
   IsLocalDiffeomorphAt.mfderivRestrictEquiv
     (D := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
     (D' := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
-    (isLocalDiffeomorph_apply hΦd t y) hn
-    ((isLocalDiffeomorph_apply hΦd t y).eq_comap_mfderiv_of_map_mfderiv_eq
+    (Φ.isLocalDiffeomorphAt hΦd t y) hn
+    ((Φ.isLocalDiffeomorphAt hΦd t y).eq_comap_mfderiv_of_map_mfderiv_eq
       (D := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
       (D' := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E)) hn
       (span_mtangentConeAt_apply hΦd hn hS t y).symm)
@@ -163,8 +156,8 @@ theorem spanMTangentConeAtEquiv_def {n : WithTop ℕ∞} (hΦd : ∀ t, ContMDif
       IsLocalDiffeomorphAt.mfderivRestrictEquiv
         (D := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
         (D' := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
-        (isLocalDiffeomorph_apply hΦd t y) hn
-        ((isLocalDiffeomorph_apply hΦd t y).eq_comap_mfderiv_of_map_mfderiv_eq
+        (Φ.isLocalDiffeomorphAt hΦd t y) hn
+        ((Φ.isLocalDiffeomorphAt hΦd t y).eq_comap_mfderiv_of_map_mfderiv_eq
           (D := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
           (D' := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E)) hn
           (span_mtangentConeAt_apply hΦd hn hS t y).symm) :=
@@ -182,7 +175,7 @@ theorem spanMTangentConeAtEquiv_apply {n : WithTop ℕ∞} (hΦd : ∀ t, ContMD
   exact IsLocalDiffeomorphAt.coe_mfderivRestrictEquiv_apply
     (D := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
     (D' := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
-    (isLocalDiffeomorph_apply hΦd t y) hn _ v
+    (Φ.isLocalDiffeomorphAt hΦd t y) hn _ v
 
 omit [IsManifold I 1 M] in
 /-- At time `0`, the isomorphism `spanMTangentConeAtEquiv` is the identity, `Φ 0 y` being `y`. -/
