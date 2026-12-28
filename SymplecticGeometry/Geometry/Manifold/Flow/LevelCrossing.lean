@@ -295,7 +295,7 @@ theorem isCompleteVectorField_verticalField {F G N : Type*} [NormedAddCommGroup 
     rw [maximalIntegralCurveInterval_verticalField]
     exact (h z.1).maximalIntegralCurveInterval_eq_univ z.2
 
-omit [CompleteSpace E] in
+omit [CompleteSpace E] [BoundarylessManifold I M] in
 /-- **The flow of a constant vertical field.** If `v` is a `C¹` field with flow `Φ`, the flow of
 the vertical field `(a, y) ↦ (0, v y)` on `N × M` is the product of the identity flow of `N` and
 `Φ`. -/

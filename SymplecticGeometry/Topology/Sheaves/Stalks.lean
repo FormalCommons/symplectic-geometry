@@ -420,6 +420,15 @@ theorem pullbackPushforwardUnit_def (f : X ⟶ Y) (F : Y.Sheaf A) :
     pullbackPushforwardUnit f F = ((pullbackPushforwardAdjunction A f).unit.app F).hom :=
   (rfl)
 
+/-- Tau Ceti's `TopCat.Sheaf.pullback_hom_ext` with the unit written as `pullbackPushforwardUnit`:
+morphisms out of `f^* F` are determined by their composites with it. -/
+theorem pullback_hom_ext' {f : X ⟶ Y} {F : Y.Sheaf A} {G : X.Sheaf A}
+    {φ₁ φ₂ : (pullback A f).obj F ⟶ G}
+    (h : pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map φ₁.hom =
+      pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map φ₂.hom) :
+    φ₁ = φ₂ :=
+  pullback_hom_ext f F h
+
 /-- The component over `U` of the unit `F ⟶ f_* f^* F` of the adjunction
 `TopCat.Sheaf.pullbackPushforwardAdjunction`, followed by the identification
 `TopCat.Sheaf.pushforwardObjObjIso` of the sections of `f_* f^* F` over `U` with those of `f^* F`
