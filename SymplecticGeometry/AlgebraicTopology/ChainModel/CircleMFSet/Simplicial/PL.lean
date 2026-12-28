@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Singular
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Collar
 import SymplecticGeometry.Topology.PL.Triangulation.Prod
 
 /-!
@@ -100,13 +99,21 @@ def plShiftSetoid (n : ℕ) : Setoid C(simplex.{0} n, E) where
       trans := fun ⟨p, hp, h⟩ ⟨q, hq, h'⟩ => ⟨fun x => q x + p x, hq.addCircle_add hp,
         fun x => by rw [AddCircle.toCircle_add, mul_smul, h, h']⟩ }
 
+/-- Two continuous maps from the standard simplex to `E` are related by
+`CircleMFSet.plShiftSetoid` exactly when the second is a piecewise-linear shift of the first. -/
+theorem plShiftSetoid_r {n : ℕ} {g g' : C(simplex.{0} n, E)} :
+    plShiftSetoid E n g g' ↔
+      ∃ p : simplex.{0} n → AddCircle (1 : ℝ),
+        (simplex.{0} n).triangulation.IsPLMap addCircle p ∧ ∀ x, (p x).toCircle • g x = g' x :=
+  Iff.rfl
+
 /-- Two continuous maps from the standard simplex to `E` have the same class for
 `CircleMFSet.plShiftSetoid` exactly when the second is a piecewise-linear shift of the first. -/
 theorem plShiftSetoid_mk_eq_mk_iff {n : ℕ} {g g' : C(simplex.{0} n, E)} :
     Quotient.mk (plShiftSetoid E n) g = Quotient.mk _ g' ↔
       ∃ p : simplex.{0} n → AddCircle (1 : ℝ),
         (simplex.{0} n).triangulation.IsPLMap addCircle p ∧ ∀ x, (p x).toCircle • g x = g' x :=
-  Quotient.eq
+  Quotient.eq.trans plShiftSetoid_r
 
 /-- The chosen representative of the class of `g` for `CircleMFSet.plShiftSetoid` is a
 piecewise-linear shift of `g`. -/
@@ -189,10 +196,9 @@ theorem exists_isPLMap_smul_out_plShiftFace {n : ℕ} (q : Quotient (plShiftSeto
       ((simplex.{0} n).face V).triangulation.IsPLMap addCircle c ∧
         ∀ x, (c x).toCircle • (plShiftFace q V).out (simplexFaceIso n V x) = q.out x.val := by
   obtain ⟨p, hp, h⟩ := plShiftSetoid_mk_eq_mk_iff.1
-    ((plShiftFace_eq_mk_out q V).symm.trans (Quotient.out_eq (plShiftFace q V)).symm)
-  refine ⟨fun x => -p (simplexFaceIso n V x), hp.addCircle_neg.comp (Iso.isPLMap _), fun x => ?_⟩
-  rw [← h, MFSet.singularFace_apply, IsIso.hom_inv_id_apply, smul_smul,
-    ← AddCircle.toCircle_add, neg_add_cancel, AddCircle.toCircle_zero, one_smul]
+    ((Quotient.out_eq (plShiftFace q V)).trans (plShiftFace_eq_mk_out q V))
+  exact ⟨fun x => p (simplexFaceIso n V x), hp.comp (Iso.isPLMap _), fun x => by
+    rw [h, MFSet.singularFace_apply, IsIso.hom_inv_id_apply]⟩
 
 /-- The **circle MF-set of lifted simplices up to piecewise-linear shifts** of a space `E` with a
 jointly continuous action of `Circle` whose orbit projection is a principal `Circle`-bundle: its
@@ -275,11 +281,12 @@ theorem exists_isPLMap_smul_eq_simplicialPL_map {n : ℕ} (g : C(simplex.{0} n, 
   exists_isPLMap_smul_eq_out g
 
 /-- The cells of the circle MF-set of lifted simplices up to piecewise-linear shifts are
-collared, since they are standard simplices. -/
+collared, since they are those of the standard simplicial MF-set
+(`MFSet.hasCollaredCells_simplicial`). -/
 theorem hasCollaredCells_simplicialPL_base : (simplicialPL hE).base.HasCollaredCells :=
   MFSet.hasCollaredCells_iff.2 fun i => by
-  rw [simplicialPL_cell]
-  exact isCollared_simplex i.1.down
+  rw [simplicialPL_cell, ← MFSet.simplicial_cell]
+  exact MFSet.hasCollaredCells_iff.1 MFSet.hasCollaredCells_simplicial i.1
 
 end SymplecticGeometry.CircleMFSet
 
