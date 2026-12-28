@@ -14,23 +14,20 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Fundamenta
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.FundamentalChain
 
 /-!
-# The chain map from the chains of a triangulated MF-set to simplicial chains
+# Fundamental simplicial chains of the cells of a triangulated MF-set
 
-Let `τ` be a triangulation of an MF-set `Y` (`SymplecticGeometry.MFSet.Triangulation`) that is
-ordered (`SymplecticGeometry.MFSet.Triangulation.IsOrdered`). This file builds the chain map
-`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial` from the chains of `Y` on a space `X`
-to the chains of the standard simplicial MF-set `SymplecticGeometry.MFSet.simplicial` on `X`, the
-map `T` of Pardon's proof of [Pardon2016, Lemma 8.7.7]. A generator `(i, σ)` of `Y` goes to the
-pushforward along `σ` of the fundamental singular chain of the top stratum of the triangulated
-cell `τ.cell i`, with the orientation carried along the isomorphism `τ.cellIso i`, and each
-singular simplex of that chain is read as the generator of `simplicial` that it defines
-(`SymplecticGeometry.MFSet.simplicialGenerator`). Unlike Pardon's map, it asks the triangulation to
-be ordered, so that the face identifications keep the order of the vertices in which the
-simplices of fundamental chains are read; a subdivision makes any triangulation ordered
-(`SymplecticGeometry.MFSet.Triangulation.isOrdered_subdivision`).
+This file gathers what the chain map
+`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial` from the chains of a triangulated
+MF-set `Y` on a space `X` to the chains of the standard simplicial MF-set
+`SymplecticGeometry.MFSet.simplicial` on `X` (the map `T` of Pardon's proof of
+[Pardon2016, Lemma 8.7.7]) is read through: fundamental chains of cells, pushed forward to `X`, as
+chains of `simplicial`, and the orientation lemmas for the triangulation `τ` of `Y`
+(`SymplecticGeometry.MFSet.Triangulation`) that its chain property uses. The chain map itself is
+a chain map along a map of families, for the families of continuous maps from the cells, and is
+built in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.ToSimplicial`.
 
 The fundamental singular chain of a cell has coefficients in `ULift ℤ`, and the chains of an
-MF-set are built over `ℤ` and then base changed. So the map is first built over `ℤ`. A singular
+MF-set are built over `ℤ` and then base changed. A singular
 chain of a space `K` with coefficients in `ULift ℤ` is read as a chain over `ℤ` of `simplicial`
 on `K` by `SymplecticGeometry.MFSet.singularToSimplicialIntChains`, which commutes with
 the differentials and is natural in the space. For a cell `P`, a continuous map `ρ : P → X` and a
@@ -46,29 +43,17 @@ by a map of vertices that is increasing on simplices
 fundamental chain of `z` times the generator `SymplecticGeometry.MFSet.cellGenerator P ρ c`,
 whose map is the affine map of `c` followed by the triangulation homeomorphism and `ρ`. That map
 is also `ρ` of the first coordinate on the face of the cylinder of `P` at `c × {1}`, read on the
-standard simplex through `PLCell.cylinderFaceAtOneIso` and `PLCell.stdSimplexIsoSimplex`.
+standard simplex through `PLCell.cylinderFaceAtOneIso` and `PLCell.stdSimplexIsoSimplex`. On the
+standard simplex, the fundamental simplicial chain of the top stratum is the summand of the
+generator with the map `ρ`, since the triangulation of the standard simplex has one cell of top
+dimension, with coefficient `1` in the standard generator.
 
-The map `SymplecticGeometry.MFSet.Triangulation.intChainsToSimplicial` sends the summand of a
-generator to such a chain, of the top stratum of `τ.cell i`. It commutes with the differentials
-when `τ` is ordered
-(`SymplecticGeometry.MFSet.Triangulation.intDifferential_comp_intChainsToSimplicial`): the
-boundary of the fundamental chain of `τ.cell i` is a sum over its strata `s` of codimension one,
-and the face of the generator at `s` is sent to the fundamental chain of the top stratum of
-`τ.cell (Y.faceIdx i s)`. The face identification `τ.faceIso i s` carries the fundamental chain
-of the face of `τ.cell i` at `s` to the latter, since it is realized by the equivalence of
-vertices `τ.vertexEquiv i s`, which is increasing on simplices as `τ` is ordered; the inclusion
-of the face carries it to the fundamental chain of `s`; and the orientations agree, the face
-coefficient of `Y` being the incidence map read through the face identification. The chain map
-over a commutative ring `R` is the base change of the map over `ℤ`, as for
-`SymplecticGeometry.MFSet.chainsPushforward`. For the standard triangulation of the standard
-simplicial MF-set, the chain map is the identity
-(`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_simplicialTriangulation`): the
-triangulation of the standard simplex has one cell of top dimension, with coefficient `1` in the
-standard generator, and its generator along the map of a generator `g` is `g` itself.
-
-The homotopy that compares this chain map with the inclusions of the two ends of the cylinder
-MF-set of `τ` is built in
-`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder`.
+For the triangulation `τ`, the face identification `τ.faceIso i s` and the isomorphisms
+`τ.cellIso` carry the incidence orientation of a stratum `s` of codimension one of `τ.cell i` to
+the face coefficient of `Y` at `s`
+(`SymplecticGeometry.MFSet.Triangulation.orientationEquiv_faceIso_incidence`), and the map of a
+generator of the chains of `Y` on `X` is read on the triangulated cell of its index
+(`SymplecticGeometry.MFSet.Triangulation.generatorMap`).
 
 ## Main definitions
 
@@ -76,13 +61,8 @@ MF-set of `τ` is built in
   cell, pushed forward along a map to `X`, as a chain of the standard simplicial MF-set.
 * `SymplecticGeometry.MFSet.cellGenerator`: the generator of the standard simplicial MF-set of a
   cell of the triangulating complex of a cell, along a map to `X`.
-* `SymplecticGeometry.MFSet.Triangulation.intChainsToSimplicial`,
-  `SymplecticGeometry.MFSet.Triangulation.intChainComplexToSimplicial`: the map over `ℤ`, in each
-  degree and as a map of complexes.
-* `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial`: the chain map with coefficients in
-  a commutative ring.
-* `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicialNatTrans`: the chain map as a natural
-  transformation between the chains as functors of the space.
+* `SymplecticGeometry.MFSet.Triangulation.generatorMap`: the map of a generator, read on the
+  triangulated cell of its index.
 
 ## Main results
 
@@ -96,21 +76,18 @@ MF-set of `τ` is built in
   `SymplecticGeometry.MFSet.cellGenerator_val_apply_eq_fst`: the fundamental simplicial chain as a
   sum over the cells of the triangulating complex, and the map of the generator of a cell on
   points, also read on the face of the cylinder at the cell.
-* `SymplecticGeometry.MFSet.Triangulation.intDifferential_comp_intChainsToSimplicial`: the map
-  over `ℤ` commutes with the differentials for an ordered triangulation.
-* `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_f_chainsLof_tmul`: the chain map on
-  the summand of a generator.
-* `SymplecticGeometry.MFSet.intChainsMap_fundamentalSimplicialChain`,
-  `SymplecticGeometry.MFSet.Triangulation.chainsMap_comp_chainsToSimplicial`: fundamental
-  simplicial chains and the chain map are natural in the space.
+* `SymplecticGeometry.MFSet.intChainsMap_fundamentalSimplicialChain`: fundamental simplicial
+  chains are natural in the space.
 * `SymplecticGeometry.MFSet.cellGenerator_simplex`,
   `SymplecticGeometry.MFSet.fundamentalSimplicialChain_simplex_top`: on the standard simplex, the
   generator of its one cell of top dimension along `ρ` is the generator of map `ρ`, and the
   fundamental simplicial chain of the top stratum is the summand of that generator.
-* `SymplecticGeometry.MFSet.Triangulation.intChainsToSimplicial_simplicialTriangulation`,
-  `SymplecticGeometry.MFSet.Triangulation.intChainComplexToSimplicial_simplicialTriangulation`,
-  `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_simplicialTriangulation`: for the
-  standard triangulation of the standard simplicial MF-set, the chain map is the identity.
+* `SymplecticGeometry.MFSet.fundamentalSimplicialChain_of_subcomplex_eq_simplex`: at a stratum
+  that is a single vertex, the fundamental simplicial chain is the coefficient of that vertex
+  times the summand of the generator of the vertex.
+* `SymplecticGeometry.MFSet.Triangulation.orientationEquiv_faceIso_incidence`: the incidence
+  orientation of a stratum of codimension one of a triangulated cell, carried by the face
+  identification of `τ`, is the face coefficient of `Y`.
 
 ## References
 
@@ -380,6 +357,28 @@ theorem fundamentalSimplicialChain_simplex_top {n : ℕ} (ρ : C(PLCell.simplex.
     Finsupp.single_eq_same, one_smul]
   exact Family.intChainsLof_congr (cellGenerator_simplex ρ _) HEq.rfl
 
+open AbstractSimplicialComplex PreAbstractSimplicialComplex in
+/-- **The fundamental simplicial chain of a stratum of dimension zero.** If the subcomplex of a
+stratum `t` of dimension `0` is the single vertex `v`, the fundamental simplicial chain of `z`
+along `ρ` is the coefficient of `{v}` in `z` times the standard generator of the summand of the
+generator of the `0`-cell `{v}` along `ρ`. -/
+theorem fundamentalSimplicialChain_of_subcomplex_eq_simplex (P : PLCell.{u}) (ρ : C(P, X))
+    {t : P.Idx} (h : P.dim t = 0) {v : P.triangulation.ι} (hv : P.subcomplex t = simplex {v})
+    (z : P.orientation t) :
+    fundamentalSimplicialChain P ρ t h z =
+      OrderedSimplicialChain.toFinsetFinsupp ℤ (P.dim t) z.val {v} •
+        Family.intChainsLof (cellGenerator P ρ (RealizationCell.vertex _ v))
+          (PLCell.stdSimplexOrientation ⊤) := by
+  -- Every other cell of dimension `0` lies outside the subcomplex of `t`.
+  rw [fundamentalSimplicialChain_eq_finsum,
+    finsum_eq_single _ (RealizationCell.vertex _ v) fun c hc => ?_,
+    PLCell.toFinsetFinsupp_fundamentalChain, RealizationCell.vertex_val]
+  rw [PLCell.toFinsetFinsupp_fundamentalChain_apply_eq_zero, zero_smul]
+  rintro ⟨hc', -⟩
+  rw [hv, mem_simplex] at hc'
+  exact hc (RealizationCell.ext (((Finset.subset_singleton_iff.mp hc'.2).resolve_left
+    hc'.1.ne_empty).trans (RealizationCell.vertex_val _ v).symm))
+
 end FundamentalChain
 
 /-- The transport of orientations along the isomorphism `simplicialTriangulation.cellIso n` from
@@ -412,36 +411,17 @@ variable {Y : MFSet.{u}} (τ : Y.Triangulation) {X : Type v} [TopologicalSpace X
 def generatorMap {n : ℕ} (g : (Y.cellMapFamily X).Generator n) : C(τ.cell g.idx, X) :=
   τ.cellMap g.idx g.val
 
+/-- `SymplecticGeometry.MFSet.Triangulation.generatorMap` unfolded. -/
+theorem generatorMap_def {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
+    τ.generatorMap g = τ.cellMap g.idx g.val :=
+  (rfl)
+
 /-- The map of a generator, read on the triangulated cell, takes the values of the map of the
 generator. -/
 @[simp↓]
 theorem generatorMap_apply {n : ℕ} (g : (Y.cellMapFamily X).Generator n) (x : τ.cell g.idx) :
     τ.generatorMap g x = g.val x :=
   τ.cellMap_apply g.idx g.val x
-
-open scoped Classical in
-/-- The map from the chains over `ℤ` of degree `n` of a triangulated MF-set to those of the
-standard simplicial MF-set: the summand of a generator `g` goes to the fundamental simplicial chain
-of the top stratum of the triangulated cell `τ.cell g.idx` along the map of `g`, with the
-orientation transported along `τ.cellIso g.idx`. -/
-def intChainsToSimplicial (n : ℕ) : (Y.cellMapFamily X).intChains n →ₗ[ℤ]
-    (simplicial.{u}.cellMapFamily X).intChains n :=
-  DirectSum.toModule ℤ ((Y.cellMapFamily X).Generator n) _ fun g =>
-    fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
-        ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top) ∘ₗ
-      (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top).toLinearMap
-
-/-- The map `intChainsToSimplicial` on the summand of a generator. -/
-@[simp]
-theorem intChainsToSimplicial_intChainsLof {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
-    (z : (Y.cell g.idx).orientation ⊤) :
-    τ.intChainsToSimplicial n (Family.intChainsLof g z) =
-      fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
-        ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top)
-        (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
-  classical
-  rw [intChainsToSimplicial, Family.intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
-    LinearEquiv.coe_toLinearMap]
 
 /-- Let `w` be an orientation of the stratum `s` of the triangulated cell `τ.cell i`, read as an
 orientation of the face at `s`. Its transport along the face identification `τ.faceIso i s`
@@ -513,110 +493,6 @@ theorem generatorMap_face_comp_faceIso {n : ℕ} (g : (Y.cellMapFamily X).Genera
     ?_
   exact congrArg Subtype.val (IsIso.hom_inv_id_apply (Y.faceIso g.idx s) _)
 
-/-- The image of the face of a generator `g` at a stratum `s` of codimension one, with its face
-coefficient, is the fundamental simplicial chain of `s` along the map of `g`, with the incidence of
-the orientation of the top stratum. -/
-private theorem intChainsToSimplicial_face (hτ : τ.IsOrdered) {n : ℕ}
-    (g : (Y.cellMapFamily X).Generator (n + 1))
-    (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1)
-    (hsl : s < ⊤) (hs' : (τ.cell g.idx).dim ⊤ = (τ.cell g.idx).dim s + 1)
-    (hn : (τ.cell g.idx).dim s = n) (z : (Y.cell g.idx).orientation ⊤) :
-    τ.intChainsToSimplicial n (Family.intChainsLof (g.face s hs) (Y.faceCoeff g.idx s hs z)) =
-      fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) s hn
-        ((τ.cell g.idx).incidence hsl hs'
-          ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z)) := by
-  refine (τ.intChainsToSimplicial_intChainsLof (g.face s hs) _).trans ?_
-  refine (congrArg (fundamentalSimplicialChain _ _ _ _)
-    (τ.orientationEquiv_faceIso_incidence g.idx s hs hsl hs' z).symm).trans ?_
-  refine (fundamentalSimplicialChain_comp_iso (τ.faceIso g.idx s)
-    (φ := (τ.vertexEquiv g.idx s).toEmbedding) (τ.realizes_faceIso g.idx s)
-    (fun σ hσ => τ.isOrdered_def.mp hτ g.idx s (PLCell.subcomplex_le _ ⊤ hσ))
-    (PLCell.Iso.idxIso _).map_top
-    (τ.generatorMap (g.face s hs)) hn _ _).symm.trans ?_
-  rw [τ.generatorMap_face_comp_faceIso g s hs,
-    fundamentalSimplicialChain_comp_val (P := τ.cell g.idx) s ⊤ (τ.generatorMap g) hn hn]
-  exact congrArg _ (LinearEquiv.apply_symm_apply _ _)
-
-/-- **`intChainsToSimplicial` commutes with the differentials**, for an ordered triangulation. -/
-theorem intDifferential_comp_intChainsToSimplicial (hτ : τ.IsOrdered) (n : ℕ) :
-    (simplicial.cellMapFamily X).intDifferential n ∘ₗ τ.intChainsToSimplicial (n + 1) =
-      τ.intChainsToSimplicial n ∘ₗ (Y.cellMapFamily X).intDifferential n := by
-  refine Family.intChains_hom_ext fun g => LinearMap.ext fun z => ?_
-  have hdim : (Y.cell g.idx).dim ⊤ = n + 1 := g.dim_top
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    intChainsToSimplicial_intChainsLof, intDifferential_fundamentalSimplicialChain,
-    Family.intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
-  let e : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} ≃
-      {t : (τ.cell g.idx).Idx // t < ⊤ ∧ (τ.cell g.idx).dim t = n} :=
-    { toFun := fun s => ⟨s.val,
-        lt_top_iff_ne_top.mpr (by rintro h; have := s.prop; rw [h] at this; omega),
-        by rw [PLCell.PLTriangulation.toPLCell_dim]; have := s.prop; omega⟩
-      invFun := fun t => ⟨t.val, by
-        have := t.prop.2; rw [PLCell.PLTriangulation.toPLCell_dim] at this; omega⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  refine (finsum_comp_equiv e).symm.trans (finsum_congr fun s => ?_)
-  exact (τ.intChainsToSimplicial_face hτ g s.val s.prop _ _ _ z).symm
-
-variable (X) in
-/-- The map of complexes of chains over `ℤ` from a triangulated MF-set, with an ordered
-triangulation, to the standard simplicial MF-set: in degree `n`, `intChainsToSimplicial`. -/
-def intChainComplexToSimplicial (hτ : τ.IsOrdered) :
-    (Y.cellMapFamily X).intChainComplex ⟶ (simplicial.{u}.cellMapFamily X).intChainComplex :=
-  Family.intChainComplexHom τ.intChainsToSimplicial
-      (τ.intDifferential_comp_intChainsToSimplicial hτ)
-
-/-- The map of complexes `intChainComplexToSimplicial` is, in degree `n`,
-`intChainsToSimplicial`. -/
-@[simp]
-theorem intChainComplexToSimplicial_f (hτ : τ.IsOrdered) (n : ℕ) :
-    (τ.intChainComplexToSimplicial X hτ).f n = ModuleCat.ofHom (τ.intChainsToSimplicial n) :=
-  Family.intChainComplexHom_f _ _ n
-
-variable (R : Type w) [CommRing R]
-
-variable (X) in
-/-- **The chain map from the chains of a triangulated MF-set to the chains of the standard
-simplicial MF-set**, for an ordered triangulation `τ` of `Y`, with coefficients in `R`: the
-summand of a generator `(i, σ)` goes to the pushforward along `σ` of the fundamental singular
-chain of the top stratum of the triangulated cell `τ.cell i`, with the orientation transported
-along `τ.cellIso i`, each of whose singular simplices is read as a generator of the standard
-simplicial MF-set (`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_f_chainsLof_tmul`).
-It is the base change to `R` of `intChainComplexToSimplicial`. -/
-def chainsToSimplicial (hτ : τ.IsOrdered) : Y.chains X R ⟶ simplicial.{u}.chains X R :=
-  ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (τ.intChainComplexToSimplicial X hτ)
-
-variable (X) in
-/-- `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial` unfolded. -/
-theorem chainsToSimplicial_def (hτ : τ.IsOrdered) :
-    τ.chainsToSimplicial X R hτ =
-      ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map
-        (τ.intChainComplexToSimplicial X hτ) :=
-  (rfl)
-
-variable (X) in
-/-- The chain map `chainsToSimplicial`, in degree `n`, is the base change of
-`intChainsToSimplicial`. -/
-@[simp]
-theorem chainsToSimplicial_f (hτ : τ.IsOrdered) (n : ℕ) :
-    (τ.chainsToSimplicial X R hτ).f n =
-      ModuleCat.ofHom ((τ.intChainsToSimplicial (X := X) n).baseChange R) := by
-  rw [chainsToSimplicial_def, Functor.mapHomologicalComplex_map_f,
-    intChainComplexToSimplicial_f, ModuleCat.baseChange_map_ofHom]
-
-/-- **`chainsToSimplicial` on the summand of a generator**: it sends `r ⊗ z` in the summand of a
-generator `g` to `r` tensor the fundamental simplicial chain of the top stratum of
-`τ.cell g.idx` along the map of `g`, of the transport of `z` along `τ.cellIso g.idx`. -/
-theorem chainsToSimplicial_f_chainsLof_tmul (hτ : τ.IsOrdered) {n : ℕ}
-    (g : (Y.cellMapFamily X).Generator n)
-    (r : R) (z : (Y.cell g.idx).orientation ⊤) :
-    ((τ.chainsToSimplicial X R hτ).f n).hom (Family.chainsLof R g (r ⊗ₜ z)) =
-      r ⊗ₜ fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
-        ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top)
-        (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
-  rw [chainsToSimplicial_f, ModuleCat.hom_ofHom, Family.chainsLof_tmul, LinearMap.baseChange_tmul,
-    intChainsToSimplicial_intChainsLof]
-
 section Naturality
 
 variable {X' : Type*} [TopologicalSpace X']
@@ -629,94 +505,7 @@ theorem generatorMap_postcomp (f : C(X, X')) {n : ℕ} (g : (Y.cellMapFamily X).
     rw [generatorMap_apply, CellMapFamily.postcomp_val, ContinuousMap.comp_apply,
       ContinuousMap.comp_apply, generatorMap_apply]
 
-/-- **`intChainsToSimplicial` is natural in the space**: it commutes with the maps of chains over
-`ℤ` induced by a continuous map `f : X → X'`. -/
-theorem intChainsMap_comp_intChainsToSimplicial (f : C(X, X')) (n : ℕ) :
-    simplicial.intChainsMap f n ∘ₗ τ.intChainsToSimplicial n =
-      τ.intChainsToSimplicial n ∘ₗ Y.intChainsMap f n := by
-  refine Family.intChains_hom_ext fun g => LinearMap.ext fun z => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    intChainsToSimplicial_intChainsLof, intChainsMap_fundamentalSimplicialChain,
-    intChainsMap_intChainsLof, intChainsToSimplicial_intChainsLof, generatorMap_postcomp]
-  -- The two sides differ only in the index `(CellMapFamily.postcomp f g).idx`, which is `g.idx`;
-  -- the type of `z` depends on it, so only `dsimp` can use `postcomp_idx`.
-  dsimp only [CellMapFamily.postcomp_idx]
-
--- `MFSet.chainsMap` takes `X'` in the universe of `X`.
-variable {X' : Type v} [TopologicalSpace X'] in
-/-- **`chainsToSimplicial` is natural in the space**: for a continuous map `f : X → X'`, the map
-of chains of `Y` induced by `f` followed by `chainsToSimplicial` on `X'` is `chainsToSimplicial`
-on `X` followed by the map of chains of the standard simplicial MF-set induced by `f`. -/
-@[reassoc]
-theorem chainsMap_comp_chainsToSimplicial (hτ : τ.IsOrdered) (f : C(X, X')) :
-    chainsMap R f ≫ τ.chainsToSimplicial X' R hτ =
-      τ.chainsToSimplicial X R hτ ≫ chainsMap R f := by
-  ext n : 1
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, chainsMap_f, chainsMap_f,
-    chainsToSimplicial_f, chainsToSimplicial_f, ← ModuleCat.ofHom_comp, ← ModuleCat.ofHom_comp,
-    ← LinearMap.baseChange_comp, ← LinearMap.baseChange_comp,
-    intChainsMap_comp_intChainsToSimplicial]
-
-/-- The chain map `chainsToSimplicial` of an ordered triangulation `τ`, as a natural
-transformation between the chains of `Y` and of the standard simplicial MF-set as functors of the
-space (`SymplecticGeometry.MFSet.chainsFunctor`): its component at `X` is
-`τ.chainsToSimplicial X R hτ`. -/
-@[expose, simps]
-def chainsToSimplicialNatTrans (hτ : τ.IsOrdered) :
-    chainsFunctor.{u, v, w} Y R ⟶ chainsFunctor.{u, v, w} simplicial.{u} R where
-  app X := τ.chainsToSimplicial X R hτ
-  naturality _ _ f := τ.chainsMap_comp_chainsToSimplicial R hτ f.hom
-
 end Naturality
-
-/-- **The chain map of the standard triangulation on the summand of a generator.** For the
-standard triangulation of the standard simplicial MF-set, `intChainsToSimplicial` sends the summand
-of a generator `g` on `z` to itself. -/
-theorem intChainsToSimplicial_simplicialTriangulation_intChainsLof {n : ℕ}
-    (g : (simplicial.{u}.cellMapFamily X).Generator n)
-        (z : (simplicial.{u}.cell g.idx).orientation ⊤) :
-    simplicialTriangulation.intChainsToSimplicial n (Family.intChainsLof g z) =
-      Family.intChainsLof g z := by
-  obtain ⟨⟨k⟩, hk, σ⟩ := g
-  obtain rfl : k = n := PLCell.simplex_dim_top.symm.trans hk
-  rw [intChainsToSimplicial_intChainsLof, orientationEquiv_simplicialTriangulation_cellIso_apply]
-  refine (LinearMap.congr_fun (fundamentalSimplicialChain_simplex_top _ _) z).trans ?_
-  -- The map of the generator, read on the triangulated cell, is `σ`.
-  have hσ : simplicialTriangulation.generatorMap ⟨⟨k⟩, hk, σ⟩ = σ :=
-    ContinuousMap.ext fun x => simplicialTriangulation.generatorMap_apply _ x
-  rw [hσ]
-
-variable (X) in
-/-- **The chain map of the standard triangulation is the identity**, in each degree over `ℤ`. -/
-@[simp]
-theorem intChainsToSimplicial_simplicialTriangulation (n : ℕ) :
-    simplicialTriangulation.{u}.intChainsToSimplicial (X := X) n = LinearMap.id :=
-  Family.intChains_hom_ext fun g => LinearMap.ext fun z =>
-    intChainsToSimplicial_simplicialTriangulation_intChainsLof g z
-
-variable (X) in
-/-- **The map of complexes of the standard triangulation is the identity** over `ℤ`. -/
-@[simp]
-theorem intChainComplexToSimplicial_simplicialTriangulation :
-    simplicialTriangulation.{u}.intChainComplexToSimplicial X isOrdered_simplicialTriangulation =
-      𝟙 _ := by
-  ext n : 1
-  rw [intChainComplexToSimplicial_f, intChainsToSimplicial_simplicialTriangulation,
-    HomologicalComplex.id_f]
-  exact ModuleCat.ofHom_id
-
-variable (X) in
-/-- **The chain map of the standard triangulation is the identity**: for the standard
-triangulation of the standard simplicial MF-set, `chainsToSimplicial` is the identity of its
-chains with coefficients in `R`. -/
-@[simp]
-theorem chainsToSimplicial_simplicialTriangulation :
-    simplicialTriangulation.{u}.chainsToSimplicial X R isOrdered_simplicialTriangulation =
-      𝟙 _ := by
-  ext n : 1
-  rw [chainsToSimplicial_f, intChainsToSimplicial_simplicialTriangulation, LinearMap.baseChange_id,
-    HomologicalComplex.id_f]
-  exact ModuleCat.ofHom_id
 
 end Triangulation
 

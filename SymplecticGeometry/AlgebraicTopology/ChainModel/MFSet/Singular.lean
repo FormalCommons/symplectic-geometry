@@ -71,7 +71,7 @@ vertices: the singular simplex of dimension `V.card - 1` that maps a point `x` t
 under `f` of the point of the face at `V` that `PLCell.simplexFaceIso n V` sends to `x`. -/
 def singularFace {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) (V : (PLCell.simplex.{u} n).Idx) :
     C(PLCell.simplex.{u} (V.val.card - 1), B) :=
-  f.comp ((ContinuousMap.subtypeVal _).comp
+  f.comp (((PLCell.simplex.{u} n).faceVal V).comp
     (ContinuousMap.ofClass (ConcreteCategory.hom (inv (PLCell.simplexFaceIso n V)))))
 
 /-- The face of a singular simplex `f` at `V` maps `x` to the image under `f` of the inverse of
@@ -202,6 +202,24 @@ standard simplicial MF-set are identities. -/
 theorem singularToSimplicial_iso (i : (singular B).ι) :
     (singularToSimplicial B).iso i = 𝟙 (PLCell.simplex.{u} i.1.down) :=
   (rfl)
+
+/-- The isomorphisms of cells of the morphism from the MF-set of singular simplices to the
+standard simplicial MF-set fix every point. -/
+-- A pre-lemma, so that `simp` uses it before `singularToSimplicial_iso` rewrites the isomorphism
+-- of cells to an identity, after which `CategoryTheory.id_apply` no longer applies.
+@[simp↓]
+theorem singularToSimplicial_iso_apply (i : (singular B).ι) (n : (singular B).cell i) :
+    (singularToSimplicial B).iso i n = n :=
+  CategoryTheory.id_apply n
+
+/-- The inverses of the isomorphisms of cells of the morphism from the MF-set of singular
+simplices to the standard simplicial MF-set fix every point. -/
+-- A pre-lemma, for the same reason as `singularToSimplicial_iso_apply`.
+@[simp↓]
+theorem inv_singularToSimplicial_iso_apply (i : (singular B).ι) (n : (singular B).cell i) :
+    inv ((singularToSimplicial B).iso i) n = n := by
+  have h := IsIso.hom_inv_id_apply ((singularToSimplicial B).iso i) n
+  rwa [singularToSimplicial_iso_apply] at h
 
 /-! ### Functoriality in the space -/
 

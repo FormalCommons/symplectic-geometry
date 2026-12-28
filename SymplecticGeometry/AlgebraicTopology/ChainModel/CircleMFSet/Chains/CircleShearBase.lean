@@ -6,8 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Pushforward
 import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Orientation
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.CircleShear
 
 /-!
 # Families over a sheared product with the circle, and their chains over the base
@@ -30,10 +31,27 @@ codimension one in `B.cell i` (`SymplecticGeometry.PLCell.finsum_codimOne_prod_o
 circle has none), the face of the shifted generator at `(s, ⊤)` is the shift of its face at `s`,
 and the face coefficient of the sheared product at `(s, ⊤)` on `z ⊗ w` is that of `B` at `s` on
 `z`, tensored with `w` (`SymplecticGeometry.MFSet.faceCoeff_circleShear_orientationProd_tmul`).
+Over a commutative ring `R`, the map of degree one is its base change
+`SymplecticGeometry.MFSet.Family.chainsCircleShear R w n`, which commutes with the differentials
+of the chains over `R` in the same way
+(`SymplecticGeometry.MFSet.Family.chains_d_comp_chainsCircleShear`). It sends the summand over
+`R` of a generator to that of its shift
+(`SymplecticGeometry.MFSet.Family.chainsCircleShear_comp_chainsLof`), and it is natural as the
+map over `ℤ` is, through the maps of chains over `R`.
 
 A morphism of families `φ` over the sheared product gives a morphism `φ.circleShearBase` of the
 families over `B`, with the same maps, and the map of degree one is natural in `φ`
-(`SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsCircleShear`).
+(`SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsCircleShear`). Likewise, a morphism
+of MF-sets `f : B ⟶ B'` with maps `k i` to the circle compatible with the face shears gives the
+morphism of sheared products `SymplecticGeometry.MFSet.circleShearMap f k`, and a morphism `φ` of
+families over it (`SymplecticGeometry.MFSet.Family.HomOver`) gives a morphism
+`φ.circleShearBase` of the families over `B` and `B'`, over `f`, with the same maps. The map of
+degree one is natural in `φ`, through the maps of chains
+`SymplecticGeometry.MFSet.Family.intChainsPushforward`
+(`SymplecticGeometry.MFSet.Family.intChainsPushforward_comp_intChainsCircleShear`), since the
+isomorphisms of cells `(n, u) ↦ (f.iso i n, k i n + u)` transport `z ⊗ w` to the product of the
+transport of `z` along `f.iso i` and of `w`
+(`SymplecticGeometry.PLCell.orientationEquiv_circleShearProd_orientationProd_tmul`).
 
 The transfer from the equivariant chains of a circle MF-set to the chains of its MF-set of total
 cells (`SymplecticGeometry.CircleMFSet.intTransfer`) is this map for the family of continuous maps
@@ -45,10 +63,13 @@ from the total cells, after a morphism of families.
   sheared product.
 * `SymplecticGeometry.MFSet.Family.Hom.circleShearBase`: the morphism of families over `B` of a
   morphism of families over the sheared product.
+* `SymplecticGeometry.MFSet.Family.HomOver.circleShearBase`: the morphism of families over a
+  morphism of MF-sets `f` of a morphism of families over the morphism of sheared products of `f`.
 * `SymplecticGeometry.MFSet.Family.Generator.circleShearShift`: the generator of degree `n + 1` of
   `G` of a generator of degree `n` of `G.circleShearBase`.
 * `SymplecticGeometry.MFSet.Family.intChainsCircleShear`: the linear map of degree one from the
   chains of `G.circleShearBase` to those of `G`, for an orientation `w` of the circle.
+* `SymplecticGeometry.MFSet.Family.chainsCircleShear`: its base change to a commutative ring `R`.
 
 ## Main results
 
@@ -58,8 +79,17 @@ from the total cells, after a morphism of families.
   with the differentials, and
   `SymplecticGeometry.MFSet.Family.intDifferential_comp_intChainsCircleShear_zero`: the
   differential vanishes on the image of the chains of degree zero.
+* `SymplecticGeometry.MFSet.Family.chains_d_comp_chainsCircleShear`: the map over `R` commutes
+  with the differentials, and
+  `SymplecticGeometry.MFSet.Family.chains_d_comp_chainsCircleShear_zero`: the differential
+  vanishes on the image of the chains of degree zero.
 * `SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsCircleShear`: the map is natural in
-  morphisms of families.
+  morphisms of families, and
+  `SymplecticGeometry.MFSet.Family.intChainsPushforward_comp_intChainsCircleShear`: in morphisms
+  of families over morphisms of sheared products.
+* `SymplecticGeometry.MFSet.Family.chainsMap_f_comp_chainsCircleShear`,
+  `SymplecticGeometry.MFSet.Family.chainsPushforward_f_comp_chainsCircleShear`: the same two
+  naturalities over `R`.
 
 ## References
 
@@ -241,6 +271,76 @@ theorem intDifferential_comp_intChainsCircleShear_zero (w : PLCell.circle.orient
   exact (PLCell.finsum_codimOne_prod_of_isEmpty (B.cell g.idx) PLCell.circle _).trans
     (g.finsum_codimOne_eq_zero _)
 
+/-! ### The map of degree one over a commutative ring -/
+
+section Ring
+
+universe t
+
+variable {R : Type t} [CommRing R]
+
+variable (G R) in
+/-- The linear map of degree one over a commutative ring `R`, from the chains over `R` of degree
+`n` of `G.circleShearBase` to those of degree `n + 1` of `G`: the base change of
+`SymplecticGeometry.MFSet.Family.intChainsCircleShear w n`. -/
+def chainsCircleShear (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    (G.circleShearBase.chains R).X n →ₗ[R] (G.chains R).X (n + 1) :=
+  (G.intChainsCircleShear w n).baseChange R
+
+variable (G R) in
+/-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` is the base change of
+`SymplecticGeometry.MFSet.Family.intChainsCircleShear`. -/
+theorem chainsCircleShear_def (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    G.chainsCircleShear R w n = (G.intChainsCircleShear w n).baseChange R :=
+  (rfl)
+
+/-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` sends `r ⊗ x` to
+`r ⊗ SymplecticGeometry.MFSet.Family.intChainsCircleShear w n x`. -/
+@[simp]
+theorem chainsCircleShear_tmul (w : PLCell.circle.orientation ⊤) {n : ℕ} (r : R)
+    (x : G.circleShearBase.intChains n) :
+    G.chainsCircleShear R w n (r ⊗ₜ x) = r ⊗ₜ G.intChainsCircleShear w n x := by
+  rw [chainsCircleShear_def, LinearMap.baseChange_tmul]
+
+/-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` commutes with the differentials of the
+chains over `R`, with no sign: the base change of
+`SymplecticGeometry.MFSet.Family.intDifferential_comp_intChainsCircleShear`. -/
+theorem chains_d_comp_chainsCircleShear (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    ((G.chains R).d (n + 1 + 1) (n + 1)).hom ∘ₗ G.chainsCircleShear R w (n + 1) =
+      G.chainsCircleShear R w n ∘ₗ ((G.circleShearBase.chains R).d (n + 1) n).hom := by
+  rw [chains_d, chains_d, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, chainsCircleShear_def,
+    chainsCircleShear_def, ← LinearMap.baseChange_comp, ← LinearMap.baseChange_comp,
+    intDifferential_comp_intChainsCircleShear]
+
+/-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` sends the summand over `R` of a generator
+`g` to the summand over `R` of its shift, by the base change of `z ↦ z ⊗ w`. -/
+theorem chainsCircleShear_comp_chainsLof (w : PLCell.circle.orientation ⊤) {n : ℕ}
+    (g : G.circleShearBase.Generator n) :
+    G.chainsCircleShear R w n ∘ₗ chainsLof R g =
+      chainsLof R g.circleShearShift ∘ₗ ((B.cell g.idx).orientationProdCircle w).baseChange R :=
+  baseChange_comp_chainsLof _ (LinearMap.ext (intChainsCircleShear_intChainsLof w g))
+
+/-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` sends an element `x` of the summand over
+`R` of a generator `g` to the base change of `z ↦ z ⊗ w` at `x`, in the summand over `R` of the
+shift of `g`. -/
+@[simp]
+theorem chainsCircleShear_chainsLof (w : PLCell.circle.orientation ⊤) {n : ℕ}
+    (g : G.circleShearBase.Generator n) (x : R ⊗[ℤ] (B.cell g.idx).orientation ⊤) :
+    G.chainsCircleShear R w n (chainsLof R g x) =
+      chainsLof R g.circleShearShift (((B.cell g.idx).orientationProdCircle w).baseChange R x) :=
+  LinearMap.congr_fun (chainsCircleShear_comp_chainsLof w g) x
+
+/-- The differential of the chains over `R` of `G` vanishes on the image of the chains over `R`
+of degree zero of `G.circleShearBase` under `SymplecticGeometry.MFSet.Family.chainsCircleShear`:
+the base change of `SymplecticGeometry.MFSet.Family.intDifferential_comp_intChainsCircleShear_zero`.
+-/
+theorem chains_d_comp_chainsCircleShear_zero (w : PLCell.circle.orientation ⊤) :
+    ((G.chains R).d 1 0).hom ∘ₗ G.chainsCircleShear R w 0 = 0 := by
+  rw [chains_d G R 0, ModuleCat.hom_ofHom, chainsCircleShear_def, ← LinearMap.baseChange_comp,
+    intDifferential_comp_intChainsCircleShear_zero, LinearMap.baseChange_zero]
+
+end Ring
+
 /-! ### Naturality in morphisms of families -/
 
 universe v' v''
@@ -296,6 +396,120 @@ theorem intChainsMap_comp_intChainsCircleShear (φ : G.Hom G') (w : PLCell.circl
     intChainsCircleShear_intChainsLof, intChainsMap_intChainsLof, intChainsMap_intChainsLof,
     intChainsCircleShear_intChainsLof]
   exact intChainsLof_congr (Generator.circleShearShift_map φ g).symm HEq.rfl
+
+/-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` is natural in morphisms of families
+`φ : G.Hom G'` over the sheared product: the map of chains over `R` of `φ` after the map of
+degree one of `G` is the map of degree one of `G'` after the map of chains over `R` of
+`φ.circleShearBase`. The base change of
+`SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsCircleShear`. -/
+theorem chainsMap_f_comp_chainsCircleShear (R : Type*) [CommRing R]
+    {G' : Family.{0, v} (B.circleShear c hc hc_top hc_add)} (φ : G.Hom G')
+    (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    ((chainsMap R φ).f (n + 1)).hom ∘ₗ G.chainsCircleShear R w n =
+      G'.chainsCircleShear R w n ∘ₗ ((chainsMap R φ.circleShearBase).f n).hom := by
+  rw [chainsMap_f, chainsMap_f, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, chainsCircleShear_def,
+    chainsCircleShear_def, ← LinearMap.baseChange_comp, ← LinearMap.baseChange_comp,
+    intChainsMap_comp_intChainsCircleShear]
+
+/-! ### Naturality in morphisms over morphisms of sheared products -/
+
+section HomOver
+
+variable {B' : MFSet.{0}}
+  {c' : (i : B'.ι) → (s : (B'.cell i).Idx) → (B'.cell i).face s → AddCircle (1 : ℝ)}
+  {hc' : ∀ i s, ((B'.cell i).face s).triangulation.IsPLMap OrderedTriangulation.addCircle
+    (c' i s)}
+  {hc'_top : ∀ i x, c' i ⊤ x = 0}
+  {hc'_add : ∀ {i : B'.ι} {s : (B'.cell i).Idx} {t : ((B'.cell i).face s).Idx}
+      (x : ((B'.cell i).face s).face t) {u : (B'.cell (B'.faceIdx i s)).Idx}
+      (_ : (B'.faceIso i s).idxIso t = u) {w : (B'.cell i).Idx} (_ : t.val = w)
+      (y : (B'.cell (B'.faceIdx i s)).face u) (_ : y.val = B'.faceIso i s x.val)
+      (z : (B'.cell i).face w) (_ : z.val = x.val.val),
+      c' i s x.val + c' (B'.faceIdx i s) u y = c' i w z}
+  {f : B ⟶ B'} {k : (i : B.ι) → B.cell i → AddCircle (1 : ℝ)}
+  {hk : ∀ i, (B.cell i).triangulation.IsPLMap OrderedTriangulation.addCircle (k i)}
+  {hk_face : ∀ {i : B.ι} {s : (B.cell i).Idx} (x : (B.cell i).face s)
+      {u : (B'.cell (f.map i)).Idx} (_ : (f.iso i).idxIso s = u)
+      (y : (B'.cell (f.map i)).face u) (_ : y.val = f.iso i x.val),
+      c i s x + k (B.faceIdx i s) (B.faceIso i s x) = k i x.val + c' (f.map i) u y}
+  {H : Family.{0, v'} (B'.circleShear c' hc' hc'_top hc'_add)}
+
+/-- The **morphism of families over `f : B ⟶ B'`** of a morphism `φ` of families over the
+morphism of sheared products `MFSet.circleShearMap f k`: the maps of `φ`. They commute with the
+restrictions of `G.circleShearBase` and `H.circleShearBase`, since the isomorphism of cells of
+`MFSet.circleShearMap f k` at `i` sends a stratum `(s, ⊤)` to `((f.iso i).idxIso s, ⊤)`. -/
+def HomOver.circleShearBase
+    (φ : G.HomOver (circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+      (hc' := hc') (hc'_top := hc'_top) (hc'_add := hc'_add) f k hk hk_face) H) :
+    G.circleShearBase.HomOver f H.circleShearBase where
+  app := φ.app
+  app_res i s x := by
+    have hs : (PLCell.circleShearProd (hk i) (f.iso i)).idxIso
+        ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx) =
+        (((f.iso i).idxIso s, ⊤) : (B'.cell (f.map i)).Idx × PLCell.circle.Idx) :=
+      Prod.ext (PLCell.circleShearProd_idxIso_apply_fst (hk i) (f.iso i) _)
+        (Subsingleton.elim _ _)
+    exact eq_of_heq ((cast_heq _ _).trans
+      ((φ.app_res_heq i ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx) x).trans
+        (H.res_hcongr rfl (heq_of_eq hs) HEq.rfl)))
+
+/-- The morphism of families over `f` of `φ` has the maps of `φ`. -/
+@[simp]
+theorem HomOver.circleShearBase_app
+    (φ : G.HomOver (circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+      (hc' := hc') (hc'_top := hc'_top) (hc'_add := hc'_add) f k hk hk_face) H)
+    (i : B.ι) (x : G.circleShearBase.obj i) :
+    φ.circleShearBase.app i x = φ.app i x :=
+  (rfl)
+
+/-- The shift of the image of a generator under `φ.circleShearBase` is the image of its shift
+under `φ`. -/
+theorem Generator.circleShearShift_pushforward
+    (φ : G.HomOver (circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+      (hc' := hc') (hc'_top := hc'_top) (hc'_add := hc'_add) f k hk hk_face) H) {n : ℕ}
+    (g : G.circleShearBase.Generator n) :
+    (g.pushforward φ.circleShearBase).circleShearShift = g.circleShearShift.pushforward φ :=
+  Generator.ext rfl rfl
+
+/-- `SymplecticGeometry.MFSet.Family.intChainsCircleShear` is natural in morphisms `φ` of families
+over a morphism of sheared products `MFSet.circleShearMap f k`: the map of chains of `φ` after the
+map of degree one of `G` is the map of degree one of `H` after the map of chains of
+`φ.circleShearBase`, a morphism over `f`. The isomorphism of cells `(n, u) ↦ (f.iso i n, k i n + u)`
+of `MFSet.circleShearMap f k` sends the product orientation `z ⊗ w` to the product of the
+transport of `z` along `f.iso i` and of `w`
+(`SymplecticGeometry.PLCell.orientationEquiv_circleShearProd_orientationProd_tmul`). -/
+theorem intChainsPushforward_comp_intChainsCircleShear
+    (φ : G.HomOver (circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+      (hc' := hc') (hc'_top := hc'_top) (hc'_add := hc'_add) f k hk hk_face) H)
+    (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    intChainsPushforward φ (n + 1) ∘ₗ G.intChainsCircleShear w n =
+      H.intChainsCircleShear w n ∘ₗ intChainsPushforward φ.circleShearBase n := by
+  refine intChains_hom_ext (M := H.intChains (n + 1)) fun g => LinearMap.ext fun z => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    intChainsCircleShear_intChainsLof, intChainsPushforward_intChainsLof,
+    intChainsPushforward_intChainsLof, intChainsCircleShear_intChainsLof]
+  refine intChainsLof_congr (Generator.circleShearShift_pushforward φ g).symm (heq_of_eq ?_)
+  rw [PLCell.orientationProdCircle_apply, PLCell.orientationProdCircle_apply]
+  exact PLCell.orientationEquiv_circleShearProd_orientationProd_tmul _ _ _
+    (PLCell.Iso.idxIso _).map_top _ z w
+
+/-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` is natural in morphisms `φ` of families
+over a morphism of sheared products `MFSet.circleShearMap f k`: the map of chains over `R` of `φ`
+after the map of degree one of `G` is the map of degree one of `H` after the map of chains over
+`R` of `φ.circleShearBase`, a morphism over `f`. The base change of
+`SymplecticGeometry.MFSet.Family.intChainsPushforward_comp_intChainsCircleShear`. -/
+theorem chainsPushforward_f_comp_chainsCircleShear (R : Type*) [CommRing R]
+    {H : Family.{0, v} (B'.circleShear c' hc' hc'_top hc'_add)}
+    (φ : G.HomOver (circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+      (hc' := hc') (hc'_top := hc'_top) (hc'_add := hc'_add) f k hk hk_face) H)
+    (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    ((chainsPushforward R φ).f (n + 1)).hom ∘ₗ G.chainsCircleShear R w n =
+      H.chainsCircleShear R w n ∘ₗ ((chainsPushforward R φ.circleShearBase).f n).hom := by
+  rw [chainsPushforward_f, chainsPushforward_f, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+    chainsCircleShear_def, chainsCircleShear_def, ← LinearMap.baseChange_comp,
+    ← LinearMap.baseChange_comp, intChainsPushforward_comp_intChainsCircleShear]
+
+end HomOver
 
 end Family
 
