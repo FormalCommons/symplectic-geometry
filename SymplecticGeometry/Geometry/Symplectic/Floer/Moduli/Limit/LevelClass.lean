@@ -319,7 +319,90 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_eq_neg_sum_spherical
             add_lt_add (hk₁ q.re (by linarith) q.im)
               (by rw [dist_comm]; exact hR₃ q.re (by linarith) q.im)
           _ = ε' / 2 := by ring
-  sorry
+  -- The cylinder `u` and its ends.
+  have hu : Continuous u := (x (χ k)).continuous_cylinderMap _ |>.comp
+    ((continuous_const.add continuous_fst).prodMk continuous_snd)
+  have hloop : ∀ s, u (s, 0) = u (s, 1) := fun s ↦ ((x (χ k)).cylinderMap_one _ _).symm
+  have h₀ : ∀ t : unitInterval, Tendsto u (atBot ×ˢ 𝓝 (t : ℝ))
+      (𝓝 (((x (χ k)).loop (i (χ k)).castSucc).toLoop t)) := fun t ↦
+    ((x (χ k)).tendsto_cylinderMap_atBot _ t).comp
+      ((tendsto_atBot_add_const_left _ _ tendsto_id).prodMap tendsto_id)
+  have h₁ : ∀ t : unitInterval, Tendsto u (atTop ×ˢ 𝓝 (t : ℝ))
+      (𝓝 (((x (χ k)).loop (i (χ k)).succ).toLoop t)) := fun t ↦
+    ((x (χ k)).tendsto_cylinderMap_atTop _ t).comp
+      ((tendsto_atTop_add_const_left _ _ tendsto_id).prodMap tendsto_id)
+  have hax : ∀ θ, dist (e ((x (χ k)).loop (i (χ k)).castSucc θ)) (e (γ₀ θ)) < δ := by
+    intro θ
+    obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective θ
+    have hlim : Tendsto (fun s ↦ e (u (s, t))) atBot
+        (𝓝 (e ((x (χ k)).loop (i (χ k)).castSucc t))) := by
+      rw [PreTrajectory.loop_coe]
+      exact (he.continuous.tendsto _).comp (((x (χ k)).tendsto_cylinderMap_atBot_nhds _ t).comp
+        ((tendsto_atBot_add_const_left _ _ tendsto_id).prodMk tendsto_const_nhds))
+    have hle : dist (e ((x (χ k)).loop (i (χ k)).castSucc t)) (e (γ₀ t)) ≤ ε' / 4 :=
+      le_of_tendsto (hlim.dist tendsto_const_nhds)
+        (eventually_atBot.2 ⟨-R, fun s hs ↦ (hk₀ s (by linarith) t).le⟩)
+    linarith
+  have hby : ∀ θ, dist (e ((x (χ k)).loop (i (χ k)).succ θ)) (e (γ₁ θ)) < δ := by
+    intro θ
+    obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective θ
+    have hlim : Tendsto (fun s ↦ e (u (s, t))) atTop
+        (𝓝 (e ((x (χ k)).loop (i (χ k)).succ t))) := by
+      rw [PreTrajectory.loop_coe]
+      exact (he.continuous.tendsto _).comp (((x (χ k)).tendsto_cylinderMap_atTop_nhds _ t).comp
+        ((tendsto_atTop_add_const_left _ _ tendsto_id).prodMk tendsto_const_nhds))
+    have hle : dist (e ((x (χ k)).loop (i (χ k)).succ t)) (e (γ₁ t)) ≤ ε' / 4 :=
+      le_of_tendsto (hlim.dist tendsto_const_nhds)
+        (eventually_atTop.2 ⟨R, fun s hs ↦ (hk₁ s (by linarith) t).le⟩)
+    linarith
+  -- The hypotheses of the comparison off the discs.
+  have huv : ∀ q : ℂ, q.im ∈ Icc c₀ (c₀ + 1) → (∀ z : Z, q ∉ closedBall (zc z) ρ) →
+      dist (e (u (q.re, q.im))) (e (v (q.re, q.im))) < ε' := fun q hq hqz ↦
+    (hclose q hq fun z ↦ by
+      have := hqz z
+      rw [mem_closedBall_iff_norm, not_le] at this
+      linarith).trans (half_lt_self hε')
+  have hvp' : ∀ z : Z, ∀ q ∈ closedBall (zc z) ρ,
+      dist (e (v (q.re, q.im))) (e (p z)) < ε' / 2 := fun z q hq ↦
+    hrv z q ((mem_closedBall.1 hq).trans_lt (hρr z))
+  have hup : ∀ (z : Z) (q : ℂ), ρ / 2 ≤ ‖q - zc z‖ → ‖q - zc z‖ ≤ ρ →
+      dist (e (u (q.re, q.im))) (e (p z)) < ε' := by
+    intro z q hq₁ hq₂
+    have hqD : q ∈ closedBall (zc z) ρ := mem_closedBall_iff_norm.2 hq₂
+    have hqs := hDs z hqD
+    have hqz : ∀ z' : Z, ρ / 2 ≤ ‖q - zc z'‖ := by
+      intro z'
+      by_cases hzz : z = z'
+      · exact hzz ▸ hq₁
+      · by_contra hlt'
+        rw [not_le] at hlt'
+        exact (hdisj hzz).ne_of_mem hqD (mem_closedBall_iff_norm.2 (by linarith)) rfl
+    calc _ ≤ dist (e (u (q.re, q.im))) (e (v (q.re, q.im))) +
+          dist (e (v (q.re, q.im))) (e (p z)) := dist_triangle _ _ _
+      _ < ε' / 2 + ε' / 2 :=
+        add_lt_add (hclose q ⟨hqs.1.le, hqs.2.le⟩ hqz) (hvp' z q hqD)
+      _ = ε' := add_halves ε'
+  -- The sphere maps that agree with `u` on the discs.
+  have hcu : ∀ z : Z, ContinuousOn (fun q : ℂ ↦ u (q.re, q.im)) (closedBall (zc z) ρ) :=
+    fun _ ↦ (hu.comp (Complex.continuous_re.prodMk Complex.continuous_im)).continuousOn
+  set w : Z → C(OnePoint ℂ, M) := fun z ↦
+    doubledDisc (zc z) hρ _ _ (hcu z) (hcu z) (eqOn_refl _ _) with hw_def
+  have hwu : ∀ z : Z, ∀ q ∈ closedBall (zc z) ρ, w z q = u (q.re, q.im) := fun z q hq ↦
+    doubledDisc_coe_of_mem_closedBall _ _ _ _ _ hq
+  have hkey := hpinch hu hloop h₀ h₁ hv (fun s ↦ by simpa using (hvper s 0).symm) hv₀ hv₁ hax hby
+    (fun s t ↦ (x (χ k)).cylinderMap_add_one _ _ _) hvper hρ hDs hdisj huv (fun z q hq ↦ (hvp' z q hq).trans (half_lt_self hε')) hup w hwu _
+    fun _ ↦ rfl
+  refine ⟨fun θ ↦ hεW _ _ (hax θ), fun θ ↦ hεW _ _ (hby θ), ?_⟩
+  -- Translating the cylinder of `x_{χ k}` does not change its class.
+  have hcls : (x (χ k)).cylinderClass (i (χ k)) = CylinderClass.ofAsymptotic hu hloop h₀ h₁ := by
+    rw [PreTrajectory.cylinderClass_def,
+      ← CylinderClass.ofAsymptotic_comp_add _ _ _ _ (c (χ k))]
+    exact CylinderClass.ofAsymptotic_congr _ _ _ _ fun q ↦ by simp only [u, add_comm]
+  rw [hcls, hkey, ← Finset.sum_neg_distrib (G := sphericalClasses M 1)]
+  congr 1
+  refine Finset.sum_congr rfl fun z _ ↦ ?_
+  obtain ⟨_, hcl⟩ := hkD z (w z) (hwu z)
+  exact hcl _ _ _
 
 end Floer.Trajectory
 
