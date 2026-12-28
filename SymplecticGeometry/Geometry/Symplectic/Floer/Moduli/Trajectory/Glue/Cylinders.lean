@@ -71,15 +71,10 @@ variable {D : TrajectoryDomain} {a : Fin D.length → ℝ} {t : D.Flag → ℂ}
 `i ≤ i'` of `D` is the number of breaks `l` with `i ≤ l < i'` and `a l = 0`. -/
 theorem dist_serreGraph_glue_cylinders {i i' : Fin (D.length + 1)} (hii' : i ≤ i') :
     (serreGraph (D.glue a t h ha).data).dist
-        ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ (D.cylinders i)))
-        ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ (D.cylinders i'))) =
+        (glueComponentEquiv h ha (D.data.contractClass _ (D.cylinders i)))
+        (glueComponentEquiv h ha (D.data.contractClass _ (D.cylinders i'))) =
       #{l : Fin D.length | i ≤ l.castSucc ∧ l.castSucc < i' ∧ a l = 0} := by
-  -- The dual tree of the glued domain is that of the smoothed tree; `refine` sees this through
-  -- the exposed body of `TrajectoryDomain.glue`.
-  refine (TreeCurve.dist_serreGraph_moveSpecialPoints (eq_of_gluePoint_eq h) _ _).trans ?_
-  rw [TreeCurve.dist_serreGraph_smoothing]
+  rw [dist_serreGraph_glue]
   have hs : {e : D.Flag × Bool | (serreGraph D.data).Crosses (D.cylinders i) (D.cylinders i') e ∧
       D.glueParam a t e.1 = 0} = D.breakBranch ''
         ↑({l : Fin D.length | i ≤ l.castSucc ∧ l.castSucc < i' ∧ a l = 0} : Finset _) := by
@@ -175,15 +170,10 @@ theorem glueCylinderIndex_succ_eq_iff (l : Fin D.length) :
 `glueCylinderIndex h ha i` is the class of the cylinder `i` of `D`. -/
 theorem cylinders_glue (i : Fin (D.length + 1)) :
     (D.glue a t h ha).cylinders (glueCylinderIndex h ha i) =
-      (D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ (D.cylinders i)) := by
+      glueComponentEquiv h ha (D.data.contractClass _ (D.cylinders i)) := by
   refine (D.glue a t h ha).cylinders_eq_of_isBetween ?_ ?_
   · rw [fst_marking_point_glue, fst_marking_point_glue]
-    -- The dual tree of the glued domain is that of the smoothed tree; `refine` sees this through
-    -- the exposed body of `TrajectoryDomain.glue`.
-    refine (TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff (eq_of_gluePoint_eq h)).2 ?_
-    exact TreeCurve.isBetween_serreGraph_smoothing_iff.2
-      ⟨D.cylinders i, rfl, D.isBetween_cylinders i⟩
+    exact (isBetween_serreGraph_glue_iff h ha).2 ⟨D.cylinders i, rfl, D.isBetween_cylinders i⟩
   · rw [fst_marking_point_glue, ← cylinders_zero,
       dist_serreGraph_glue_cylinders h ha (Fin.zero_le _), val_glueCylinderIndex]
     simp
@@ -193,16 +183,12 @@ cylinder of `D`. -/
 theorem glueCylinderIndex_surjective : Function.Surjective (glueCylinderIndex h ha) := by
   intro k
   have hk := (D.glue a t h ha).isBetween_cylinders k
-  obtain ⟨v, hv⟩ := D.data.contractClass_surjective _ (D.toTreeCurve.smoothingComponentEquiv
-    (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero ((D.glue a t h ha).cylinders k))
-  have hck : (D.glue a t h ha).cylinders k = (D.toTreeCurve.smoothingComponentEquiv
-      (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v) :=
-    (Equiv.eq_symm_apply _).2 hv.symm
-  rw [fst_marking_point_glue, fst_marking_point_glue, hck] at hk
-  obtain ⟨v', hv', hb⟩ := TreeCurve.isBetween_serreGraph_smoothing_iff.1
-    ((TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff (eq_of_gluePoint_eq h)).1 hk)
+  obtain ⟨c, hc⟩ := (glueComponentEquiv h ha).surjective ((D.glue a t h ha).cylinders k)
+  obtain ⟨v, rfl⟩ := D.data.contractClass_surjective _ c
+  rw [fst_marking_point_glue, fst_marking_point_glue, ← hc] at hk
+  obtain ⟨v', hv', hb⟩ := (isBetween_serreGraph_glue_iff h ha).1 hk
   obtain ⟨i, rfl⟩ := D.mem_range_cylinders_iff.2 hb
-  exact ⟨i, (D.glue a t h ha).cylinders_injective (by rw [cylinders_glue, hv', hck])⟩
+  exact ⟨i, (D.glue a t h ha).cylinders_injective (by rw [cylinders_glue, hv', hc])⟩
 
 end TrajectoryDomain
 
