@@ -113,9 +113,7 @@ theorem prodCellAssocBaseIso_apply (p : ((X.base.prod X'.base).prod PLCell.circl
 theorem inv_prodCellAssocBaseIso_apply
     (q : (X.base.prod (X'.base.prod P)).prod PLCell.circle) :
     inv (prodCellAssocBaseIso X X' P) q = (((q.1.1, q.1.2.1), q.2), q.1.2.2) := by
-  conv_lhs => rw [← show prodCellAssocBaseIso X X' P (((q.1.1, q.1.2.1), q.2), q.1.2.2) = q
-    from prodCellAssocBaseIso_apply X X' P _]
-  exact IsIso.hom_inv_id_apply _ _
+  simp [prodCellAssocBaseIso]
 
 /-- The order isomorphism of the indices of `prodCellAssocBaseIso` maps the stratum
 `(((s, s'), r), t)` to `((s, (s', t)), r)`. -/
@@ -189,9 +187,7 @@ theorem prodCellRightCommBaseIso_apply (p : ((X.base.prod P).prod X'.base).prod 
 theorem inv_prodCellRightCommBaseIso_apply
     (q : ((X.base.prod X'.base).prod PLCell.circle).prod P) :
     inv (prodCellRightCommBaseIso X X' P) q = (((q.1.1.1, q.2), q.1.1.2), q.1.2) := by
-  conv_lhs => rw [← show prodCellRightCommBaseIso X X' P (((q.1.1.1, q.2), q.1.1.2), q.1.2) = q
-    from prodCellRightCommBaseIso_apply X X' P _]
-  exact IsIso.hom_inv_id_apply _ _
+  simp [prodCellRightCommBaseIso]
 
 /-- The order isomorphism of the indices of `prodCellRightCommBaseIso` maps the stratum
 `(((s, t), s'), r)` to `(((s, s'), r), t)`. -/
@@ -251,23 +247,41 @@ variable [MulAction Circle Y] [ContinuousSMul Circle Y] [MulAction Circle Y']
 /-- The **mixed associator** of products of circle cells with a cell: the morphism of circle
 cells `(X × X') × P ⟶ X × (X' × P)` with the isomorphism of bases
 `((n, n', u), p) ↦ ((n, (n', p)), u)` and shift `0`. -/
-def prodCellAssoc : (X.prod X').prodCell P ⟶ X.prod (X'.prodCell P) where
-  baseIso := prodCellAssocBaseIso X X' P
-  shift _ := 0
-  isPLMap_shift := isPLMap_const _ _ 0
-  smul_map_baseIso p := by
-    rw [AddCircle.toCircle_zero, one_smul, prodCellAssocBaseIso_apply X X' P p, prod_map_apply,
-      prodCell_map_apply, prodCell_map_apply, prod_map_apply]
+def prodCellAssoc : (X.prod X').prodCell P ⟶ X.prod (X'.prodCell P) :=
+  Hom.ofBaseIso (prodCellAssocBaseIso X X' P) fun p => by
+    rw [prodCellAssocBaseIso_apply X X' P p, prod_map_apply, prodCell_map_apply,
+      prodCell_map_apply, prod_map_apply]
 
 @[simp]
 theorem prodCellAssoc_baseIso :
     Hom.baseIso (prodCellAssoc X X' P) = prodCellAssocBaseIso X X' P :=
-  (rfl)
+  Hom.ofBaseIso_baseIso _ _
 
 @[simp]
 theorem prodCellAssoc_shift_apply (p : ((X.prod X').prodCell P).base) :
     Hom.shift (prodCellAssoc X X' P) p = 0 :=
-  (rfl)
+  Hom.ofBaseIso_shift_apply _ _ p
+
+omit [MulAction Circle Y'] in
+/-- `prodCellAssocBaseIso_apply` at the bases of the circle cells, which is how `simp` leaves
+`Hom.baseIso (prodCellAssoc X X' P) p` after `prodCellAssoc_baseIso`. The index of `simp` keeps the
+type of the point, so `prodCellAssocBaseIso_apply` does not apply there. -/
+@[simp]
+theorem prodCellAssocBaseIso_apply' (p : ((X.prod X').prodCell P).base) :
+    ConcreteCategory.hom (X := ((X.prod X').prodCell P).base) (Y := (X.prod (X'.prodCell P)).base)
+        (prodCellAssocBaseIso X X' P) p =
+      (((p.1.1.1, (p.1.1.2, p.2)), p.1.2) : (X.prod (X'.prodCell P)).base) :=
+  prodCellAssocBaseIso_apply X X' P p
+
+omit [MulAction Circle Y'] in
+/-- `inv_prodCellAssocBaseIso_apply` at the bases of the circle cells, which is how `simp` leaves
+`Hom.baseIso (inv (prodCellAssoc X X' P)) q`, as for `prodCellAssocBaseIso_apply'`. -/
+@[simp]
+theorem inv_prodCellAssocBaseIso_apply' (q : (X.prod (X'.prodCell P)).base) :
+    ConcreteCategory.hom (X := (X.prod (X'.prodCell P)).base) (Y := ((X.prod X').prodCell P).base)
+        (inv (prodCellAssocBaseIso X X' P)) q =
+      ((((q.1.1, q.1.2.1), q.2), q.1.2.2) : ((X.prod X').prodCell P).base) :=
+  inv_prodCellAssocBaseIso_apply X X' P q
 
 /-- The mixed associator of circle cells is compatible with the isomorphisms of total cells and
 the associator of products of cells: on total cells, both ways from the total cell of
@@ -280,28 +294,46 @@ theorem prodCellAssoc_totalIso_comp_prodTotalIso :
       (X.prod X').prodCellTotalIso P ≫ PLCell.Iso.prod (X.prodTotalIso X') (𝟙 P) ≫
         PLCell.prodAssoc X.total X'.total P :=
   ConcreteCategory.hom_ext _ _ fun (q : ((X.prod X').prodCell P).total) => by
-    simp [Hom.totalIso_apply, prodCellAssocBaseIso_apply X X' P q.1]
+    simp [Hom.totalIso_apply]
 
 /-- The **mixed interchange** of products of circle cells with a cell: the morphism of circle
 cells `(X × P) × X' ⟶ (X × X') × P` with the isomorphism of bases
 `(((n, p), n'), u) ↦ (((n, n'), u), p)` and shift `0`. -/
-def prodCellRightComm : (X.prodCell P).prod X' ⟶ (X.prod X').prodCell P where
-  baseIso := prodCellRightCommBaseIso X X' P
-  shift _ := 0
-  isPLMap_shift := isPLMap_const _ _ 0
-  smul_map_baseIso p := by
-    rw [AddCircle.toCircle_zero, one_smul, prodCellRightCommBaseIso_apply X X' P p,
-      prodCell_map_apply, prod_map_apply, prod_map_apply, prodCell_map_apply]
+def prodCellRightComm : (X.prodCell P).prod X' ⟶ (X.prod X').prodCell P :=
+  Hom.ofBaseIso (prodCellRightCommBaseIso X X' P) fun p => by
+    rw [prodCellRightCommBaseIso_apply X X' P p, prodCell_map_apply, prod_map_apply,
+      prod_map_apply, prodCell_map_apply]
 
 @[simp]
 theorem prodCellRightComm_baseIso :
     Hom.baseIso (prodCellRightComm X X' P) = prodCellRightCommBaseIso X X' P :=
-  (rfl)
+  Hom.ofBaseIso_baseIso _ _
 
 @[simp]
 theorem prodCellRightComm_shift_apply (p : ((X.prodCell P).prod X').base) :
     Hom.shift (prodCellRightComm X X' P) p = 0 :=
-  (rfl)
+  Hom.ofBaseIso_shift_apply _ _ p
+
+omit [MulAction Circle Y'] in
+/-- `prodCellRightCommBaseIso_apply` at the bases of the circle cells, which is how `simp` leaves
+`Hom.baseIso (prodCellRightComm X X' P) p` after `prodCellRightComm_baseIso`, as for
+`prodCellAssocBaseIso_apply'`. -/
+@[simp]
+theorem prodCellRightCommBaseIso_apply' (p : ((X.prodCell P).prod X').base) :
+    ConcreteCategory.hom (X := ((X.prodCell P).prod X').base) (Y := ((X.prod X').prodCell P).base)
+        (prodCellRightCommBaseIso X X' P) p =
+      ((((p.1.1.1, p.1.2), p.2), p.1.1.2) : ((X.prod X').prodCell P).base) :=
+  prodCellRightCommBaseIso_apply X X' P p
+
+omit [MulAction Circle Y'] in
+/-- `inv_prodCellRightCommBaseIso_apply` at the bases of the circle cells, which is how `simp`
+leaves `Hom.baseIso (inv (prodCellRightComm X X' P)) q`, as for `prodCellAssocBaseIso_apply'`. -/
+@[simp]
+theorem inv_prodCellRightCommBaseIso_apply' (q : ((X.prod X').prodCell P).base) :
+    ConcreteCategory.hom (X := ((X.prod X').prodCell P).base) (Y := ((X.prodCell P).prod X').base)
+        (inv (prodCellRightCommBaseIso X X' P)) q =
+      ((((q.1.1.1, q.2), q.1.1.2), q.1.2) : ((X.prodCell P).prod X').base) :=
+  inv_prodCellRightCommBaseIso_apply X X' P q
 
 /-- The mixed interchange of circle cells is compatible with the isomorphisms of total cells and
 the interchange of products of cells: on total cells, both ways from the total cell of
@@ -314,7 +346,7 @@ theorem prodCellRightComm_totalIso_comp_prodCellTotalIso :
       (X.prodCell P).prodTotalIso X' ≫ PLCell.Iso.prod (X.prodCellTotalIso P) (𝟙 X'.total) ≫
         PLCell.prodRightComm X.total P X'.total :=
   ConcreteCategory.hom_ext _ _ fun (q : ((X.prodCell P).prod X').total) => by
-    simp [Hom.totalIso_apply, prodCellRightCommBaseIso_apply X X' P q.1]
+    simp [Hom.totalIso_apply]
 
 end Hom
 
