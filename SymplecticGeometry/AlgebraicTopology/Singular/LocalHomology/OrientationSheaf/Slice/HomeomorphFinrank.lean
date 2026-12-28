@@ -52,7 +52,7 @@ the transport `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHom
 `φ_C`, through the slice isomorphism of `ν`, the inverse of the base change isomorphism
 `TopCat.Sheaf.pullbackPushforwardBaseChangeIso` of the square of `φ`, `φ_C` and the inclusions,
 and the transport along `φ`. This is the shape of
-`pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfIsHomeomorph`
+`pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfHomeomorph`
 (`Slice/Transport.lean`) for two spaces and two models. It follows from the pullback form for
 `φ⁻¹`, `φ_C⁻¹` and `L⁻¹`, composed with the isomorphism `φ_C⁻¹^* ≅ (φ_C)_*` of
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom`: that isomorphism turns the transport along `φ_C`

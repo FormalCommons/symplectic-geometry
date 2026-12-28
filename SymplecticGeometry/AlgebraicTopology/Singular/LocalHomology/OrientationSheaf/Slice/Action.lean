@@ -31,7 +31,7 @@ that the slice isomorphism is equivariant for these structures
 (`SymplecticGeometry.IsNormalCoordinate.isHom_sliceOrientationSheafIso_hom`).
 
 The proof reads, for each `g`, the isomorphisms of `g` of both structures through
-`pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfIsHomeomorph`,
+`pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfHomeomorph`,
 the case of the single homeomorphism `ρ g` with `L = τ g`. On the source, the isomorphism of `g` of
 the restriction is the inverse of the base change isomorphism followed by the pullback of the
 transport along `ρ g` (`SymplecticGeometry.EquivariantStructure.restrict_iso_hom`), and `g⁻¹` acts
@@ -96,7 +96,7 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
     ⟨fun hy ↦ by simpa using hC g⁻¹ hy, fun hy ↦ hC g hy⟩
   refine ⟨fun g ↦ ?_⟩
   have key := congrArg (fun φ ↦ φ.hom)
-    (h.pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfIsHomeomorph
+    (h.pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfHomeomorph
       k (ρ g) (hC' g) (τ.toContinuousLinearEquiv g)
       fun y ↦ (hν g y).trans (τ.toContinuousLinearEquiv_apply g _).symm)
   rw [EquivariantStructure.twist_iso, orientationSheafEquivariantStructure_iso]
@@ -156,6 +156,9 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
   intro sq hφ
   obtain rfl : φC = (ρ g).subtype (fun y ↦ (hC' g y).symm) :=
     Homeomorph.ext fun x ↦ Subtype.ext (hφ x)
+  -- this file states the transports along `ρ g` and its restriction as continuous maps, through
+  -- `TopCat.actionHom`, so `key` is read back in that form
+  simp only [orientationSheafPushforwardIsoOfHomeomorph_def] at key
   -- the two sides are those of `key`, up to the components of composites of morphisms of sheaves
   exact key
 
