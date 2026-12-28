@@ -47,6 +47,8 @@ is the same for `X` at `s` and for `Y` at `e.idxIso s`.
   `SymplecticGeometry.PLCell.isZero_singularHomology_closedStratumPair` and
   `SymplecticGeometry.PLCell.nontrivial_singularHomology_closedStratumPair`, are in
   `ChainModel/Orientation/Homology.lean`.
+* `SymplecticGeometry.PLCell.Iso.codimOneEquiv`: hence an isomorphism of cells matches the strata
+  of codimension one of its source with those of its target.
 
 ## References
 
@@ -174,6 +176,27 @@ theorem dim_idxIso (e : X ⟶ Y) (s : X.Idx) : Y.dim (e.idxIso s) = X.dim s :=
   (e.dim_idxIso_le s).antisymm <| by
     simpa only [inv_idxIso, OrderIso.symm_apply_apply] using
       dim_idxIso_le (inv e : Y ⟶ X) (e.idxIso s)
+
+/-- **The strata of codimension one along an isomorphism of cells.** An isomorphism of cells
+`e : X ⟶ Y` maps the strata of codimension one of `X` bijectively onto those of `Y`, through its
+map of indices, since that map keeps dimensions and the top stratum. -/
+def codimOneEquiv (e : X ⟶ Y) :
+    {s : X.Idx // X.dim ⊤ = X.dim s + 1} ≃ {s : Y.Idx // Y.dim ⊤ = Y.dim s + 1} :=
+  e.idxIso.toEquiv.subtypeEquiv fun s => by
+    rw [OrderIso.coe_toEquiv, ← e.idxIso.map_top, dim_idxIso, dim_idxIso]
+
+/-- The stratum given by `codimOneEquiv e` is the image under the map of indices of `e`. -/
+@[simp]
+theorem coe_codimOneEquiv_apply (e : X ⟶ Y) (s : {s : X.Idx // X.dim ⊤ = X.dim s + 1}) :
+    (e.codimOneEquiv s).val = e.idxIso s.val :=
+  (rfl)
+
+/-- The stratum given by the inverse of `codimOneEquiv e` is the image under the inverse of the
+map of indices of `e`. -/
+@[simp]
+theorem coe_codimOneEquiv_symm_apply (e : X ⟶ Y) (s : {s : Y.Idx // Y.dim ⊤ = Y.dim s + 1}) :
+    (e.codimOneEquiv.symm s).val = e.idxIso.symm s.val :=
+  (rfl)
 
 end Iso
 

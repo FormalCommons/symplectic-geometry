@@ -61,6 +61,9 @@ stratified by the simplices of the triangulation of `X` in [Pardon2016, §8.7].
 * `SymplecticGeometry.PLCell.coe_cylinderFaceAtOneIso_idxIso_apply`,
   `SymplecticGeometry.PLCell.coe_cylinderFaceAtOneIso_idxIso_symm_apply`,
   `SymplecticGeometry.PLCell.mem_coe_cylinderFaceAtOneIso_idxIso_apply_iff`: the maps of indices.
+* `SymplecticGeometry.PLCell.cylinderFaceAtOneIso_idxIso_eq_stdSimplexFacet_iff`,
+  `SymplecticGeometry.PLCell.exists_coe_cylinderFaceAtOneIso_idxIso_symm_stdSimplexFacet`: the
+  strata that go to the faces of the standard simplex opposite to the vertices of `σ`.
 * `SymplecticGeometry.PLCell.cylinderFaceAtOneIso_face_comp_stdSimplexFaceIso`: the compatibility
   with faces of faces.
 
@@ -361,6 +364,32 @@ theorem card_coe_cylinderFaceAtOneIso_idxIso_apply
   have hτ : τ.val ⊆ σ.val := face_le_iff.mp (atOne_le_atOne_iff.mp (ht ▸ t.property))
   rw [coe_cylinderFaceAtOneIso_idxIso_apply ht, Finset.card_preimage,
     Finset.filter_true_of_mem fun a ha => ⟨⟨a, hτ ha⟩, rfl⟩]
+
+/-- The map of indices of `cylinderFaceAtOneIso σ` sends a stratum `τ × {1}` of the face at
+`σ × {1}` to the face of the standard simplex opposite to a vertex `v` of `σ` exactly when `τ` has
+the vertices of `σ` other than `v`. -/
+theorem cylinderFaceAtOneIso_idxIso_eq_stdSimplexFacet_iff [Nontrivial σ.val]
+    {t : (X.cylinder.face (atOne σ : X.CylinderIdx)).Idx} {τ : Face X.triangulation.K}
+    (ht : t.val = atOne τ) {v : σ.val} :
+    (cylinderFaceAtOneIso σ).idxIso t = stdSimplexFacet v ↔ τ.val = σ.val.erase v.val := by
+  have hτ : τ.val ⊆ σ.val := face_le_iff.mp (atOne_le_atOne_iff.mp (ht ▸ t.property))
+  rw [← Subtype.coe_inj, coe_stdSimplexFacet, coe_cylinderFaceAtOneIso_idxIso_apply ht,
+    Finset.ext_iff, Finset.ext_iff]
+  simp only [Finset.mem_preimage, Finset.mem_erase, Finset.mem_univ, and_true, ne_eq,
+    Subtype.forall, ← Subtype.coe_inj]
+  grind
+
+/-- The stratum of the face of the cylinder at `σ × {1}` that `cylinderFaceAtOneIso σ` sends to
+the face of the standard simplex opposite to a vertex `v` of `σ` is `τ × {1}`, for a face `τ` with
+the vertices of `σ` other than `v`. -/
+theorem exists_coe_cylinderFaceAtOneIso_idxIso_symm_stdSimplexFacet [Nontrivial σ.val]
+    (v : σ.val) :
+    ∃ τ : Face X.triangulation.K,
+      ((cylinderFaceAtOneIso σ).idxIso.symm (stdSimplexFacet v)).val = atOne τ ∧
+        τ.val = σ.val.erase v.val :=
+  ⟨_, coe_cylinderFaceAtOneIso_idxIso_symm_apply σ _,
+    (cylinderFaceAtOneIso_idxIso_eq_stdSimplexFacet_iff
+      (coe_cylinderFaceAtOneIso_idxIso_symm_apply σ _)).mp (OrderIso.apply_symm_apply _ _)⟩
 
 /-- The identifications of the faces of the cylinder at the end `X × {1}` with standard simplices
 are compatible with faces of faces: for a stratum `t = τ × {1}` of the face at `σ × {1}`, the face

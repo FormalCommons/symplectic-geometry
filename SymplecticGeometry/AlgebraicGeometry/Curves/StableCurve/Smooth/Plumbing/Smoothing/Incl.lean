@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.Topology.Maps.Open
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
@@ -159,8 +160,8 @@ theorem isOpen_offNecks (hZ : ∀ e, (Z e).det ≠ 0) (hr : ∀ f, 0 < r f) :
   have key : ∀ e z, ‖τ e.1‖ * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous z) 1‖ <
       r e.1 * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous z) 0‖ ↔
         g e • z ∉ ((↑) : ℂ → OnePoint ℂ) '' closedBall 0 (‖τ e.1‖ / r e.1) := fun e z ↦ by
-    have hne : (Z e).adjugate *ᵥ OnePoint.toHomogeneous z ≠ 0 := fun h0 ↦
-      hA e (Matrix.exists_mulVec_eq_zero_iff.1 ⟨_, OnePoint.toHomogeneous_ne_zero z, h0⟩)
+    have hne : (Z e).adjugate *ᵥ OnePoint.toHomogeneous z ≠ 0 :=
+      Matrix.adjugate_mulVec_ne_zero (hZ e) (OnePoint.toHomogeneous_ne_zero z)
     rw [← OnePoint.ofHomogeneous_mulVec_toHomogeneous, Matrix.GeneralLinearGroup.val_mkOfDetNeZero,
       OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff hne (hr _), not_le]
   rw [isOpen_sigma_iff]

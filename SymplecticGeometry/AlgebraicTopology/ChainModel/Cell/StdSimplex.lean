@@ -72,6 +72,8 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
   `SymplecticGeometry.PLCell.exists_stdSimplexFacet_eq`,
   `SymplecticGeometry.PLCell.stdSimplex_dim_top_eq_add_one_iff`: the face opposite to a vertex
   has codimension one, and every stratum of codimension one is such a face.
+* `SymplecticGeometry.PLCell.stdSimplexFacetEquiv`: hence the strata of codimension one correspond
+  to the vertices.
 * `SymplecticGeometry.PLCell.range_weights_stdSimplex_face`: the weights of the points of the
   face of the standard simplex at `V` form the convex hull of the coordinate vertices of `V`.
 * `SymplecticGeometry.PLCell.stdSimplex_dim_top`: the top stratum has dimension
@@ -345,6 +347,30 @@ theorem stdSimplex_dim_top_eq_add_one_iff {s : (stdSimplex ι).Idx} :
     (stdSimplex ι).dim ⊤ = (stdSimplex ι).dim s + 1 ↔ ∃ i, stdSimplexFacet i = s :=
   ⟨exists_stdSimplexFacet_eq,
     fun ⟨i, hi⟩ => hi ▸ stdSimplex_dim_top_eq_dim_stdSimplexFacet_add_one i⟩
+
+variable (ι) in
+/-- **The strata of codimension one of the standard simplex are indexed by its vertices**: the
+vertex `i` goes to the face opposite to it. -/
+def stdSimplexFacetEquiv :
+    ι ≃ {s : (stdSimplex ι).Idx // (stdSimplex ι).dim ⊤ = (stdSimplex ι).dim s + 1} :=
+  Equiv.ofBijective
+    (fun i => ⟨stdSimplexFacet i, stdSimplex_dim_top_eq_dim_stdSimplexFacet_add_one i⟩)
+    ⟨fun _ _ h => stdSimplexFacet_injective (congrArg Subtype.val h),
+      fun s => (exists_stdSimplexFacet_eq s.property).imp fun _ h => Subtype.ext h⟩
+
+/-- The stratum that `stdSimplexFacetEquiv` gives a vertex is the face opposite to it. -/
+@[simp]
+theorem coe_stdSimplexFacetEquiv_apply (i : ι) :
+    (stdSimplexFacetEquiv ι i).val = stdSimplexFacet i :=
+  (rfl)
+
+/-- A stratum of codimension one of the standard simplex is the face opposite to the vertex that
+the inverse of `stdSimplexFacetEquiv` gives it. -/
+@[simp]
+theorem stdSimplexFacet_stdSimplexFacetEquiv_symm_apply
+    (s : {s : (stdSimplex ι).Idx // (stdSimplex ι).dim ⊤ = (stdSimplex ι).dim s + 1}) :
+    stdSimplexFacet ((stdSimplexFacetEquiv ι).symm s) = s.val :=
+  congrArg Subtype.val ((stdSimplexFacetEquiv ι).apply_symm_apply s)
 
 end Facet
 

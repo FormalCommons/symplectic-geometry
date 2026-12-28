@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLi
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 /-!
@@ -369,8 +370,7 @@ theorem exists_eventually_neckDiscs [Finite L]
   -- Write `X = adjugate (Z e) *ᵥ v`, so that `det (Z e) • adjugate (Z e') *ᵥ v = N *ᵥ X`.
   set N := (Z e').adjugate * Z e
   set X := (Z e).adjugate *ᵥ v
-  have hX : X ≠ 0 := fun h0 ↦ hv (Matrix.eq_zero_of_mulVec_eq_zero
-    (by rw [Matrix.det_adjugate]; exact pow_ne_zero _ (hZ e)) h0)
+  have hX : X ≠ 0 := Matrix.adjugate_mulVec_ne_zero (hZ e) hv
   have hX1 : X 1 ≠ 0 := fun h1 ↦ hX <| by
     have h0 : X 0 = 0 := by
       rw [h1, norm_zero, mul_zero] at hle

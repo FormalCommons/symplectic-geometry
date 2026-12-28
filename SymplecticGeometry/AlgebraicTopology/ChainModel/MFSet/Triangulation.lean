@@ -26,7 +26,8 @@ A **triangulation** of an MF-set `Y`, `SymplecticGeometry.MFSet.Triangulation Y`
 index `i` a PL triangulation of the cell `Y.cell i`
 (`SymplecticGeometry.PLCell.PLTriangulation`), so that every face identification of `Y` becomes
 simplicial. The cell triangulated by the choice at `i` is `τ.cell i`, and `τ.cellIso i` is the
-isomorphism from `Y.cell i` to it whose map is the identity. The face identification
+isomorphism from `Y.cell i` to it whose map is the identity; a continuous map on `Y.cell i`
+is read on `τ.cell i` through its inverse as `τ.cellMap i`. The face identification
 `Y.faceIso i s`, read through these isomorphisms, is `τ.faceIso i s`, and the triangulation records
 an equivalence `τ.vertexEquiv i s` of the vertices of the triangulations that realizes it: it
 pushes the barycentric coordinates of a point forward to those of its image. This is the form in
@@ -208,6 +209,24 @@ abbrev cell (i : Y.ι) : PLCell.{u} :=
 the identity. -/
 abbrev cellIso (i : Y.ι) : Y.cell i ⟶ τ.cell i :=
   (τ.plTriangulation i).isoToPLCell
+
+section CellMap
+
+variable {X : Type*} [TopologicalSpace X]
+
+/-- A continuous map on the cell `Y.cell i`, read on the triangulated cell `τ.cell i` through
+the inverse of `τ.cellIso i`. -/
+def cellMap (i : Y.ι) (x : C(Y.cell i, X)) : C(τ.cell i, X) :=
+  x.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (τ.cellIso i)))⟩
+
+/-- A continuous map on `Y.cell i`, read on the triangulated cell `τ.cell i`, takes the values of
+the map. -/
+@[simp↓]
+theorem cellMap_apply (i : Y.ι) (x : C(Y.cell i, X)) (p : τ.cell i) : τ.cellMap i x p = x p := by
+  rw [cellMap, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
+  exact congrArg x (PLCell.PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation i) p)
+
+end CellMap
 
 /-- The face identification `Y.faceIso i s`, read between the triangulated cells of `τ`. The
 field `realizes_faceIso` of `τ` says that `τ.vertexEquiv i s` realizes it
