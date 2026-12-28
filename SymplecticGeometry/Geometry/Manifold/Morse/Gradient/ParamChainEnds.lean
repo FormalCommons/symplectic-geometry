@@ -173,7 +173,7 @@ theorem IsPadEndsChart.mem_cube {n : ℕ} {Y : Type*} {S : Set Y} {G : Set (Chai
     {e : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _) → D.brokenEndChains G bs be a K}
     (he : D.IsPadEndsChart Γ P hk e) (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) :
     (Fin.padEnds (Nat.le.intro hk.symm) q.val.1, q.val.2) ∈ paramCube (Icc 0 a₀) S R := by
-  obtain ⟨-, hpar, -, -⟩ := isPadEndsChart_def.1 he q
+  have hpar := he.snd_fst_apply q
   have hτ' : ∀ i, Fin.padEnds (Nat.le.intro hk.symm) q.val.1 i ∈ Icc 0 a := fun i ↦
     hpar ▸ ((mem_brokenEndChains_iff _).1 (e q).property).2.1 i (mem_univ i)
   exact mem_paramCube.2
@@ -654,9 +654,7 @@ theorem exists_homeomorph_brokenEndChains (hMS : IsMorseSmaleGradient g f) (bs b
       (fun y hy w hw ↦ (hS₀U hbs y hy w hw).1) (hΓ'.trans hΓ₁)
       _ (mk_mem_paramCube.2 ⟨hτa, hy, hKr hv⟩)
   · -- Pass to the points of the cube of `P` at which `e'` takes these values.
-    have hv (p : ((univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ (S' ×ˢ K) : Set _)) :=
-      (isPadEndsChart_def.1 he' p).1
-    rw [hv q', hv q] at hPq
+    rw [he'.coe_apply q', he'.coe_apply q] at hPq
     obtain ⟨hq, hqδ, hqK⟩ := hcube q
     obtain ⟨hq', hq'δ, hq'K⟩ := hcube q'
     -- At a maximum, the entrance points into box `0` lie in `W₀`, on one orbit and on the slice,
