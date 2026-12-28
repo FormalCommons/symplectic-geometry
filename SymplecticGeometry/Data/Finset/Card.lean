@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Basic
-import SymplecticGeometry.Data.Set.Function
+public import SymplecticGeometry.Data.Set.Function
 
 /-!
 # Erasing and inserting members of a finset, and fibres of a function with small fibres
@@ -21,10 +21,8 @@ Supplements to `Mathlib/Data/Finset/Card.lean`.
   as a successor, so that no truncated subtraction remains.
 * `Finset.ssubset_and_ssubset_insert_insert_iff`: for `a ≠ b` outside `s`, the finsets strictly
   between `s` and `insert a (insert b s)` are `insert a s` and `insert b s`.
-* `Finset.card_filter_eq_le_two_of_forall_ne`: a function that takes no value at three distinct
-  points takes each value at most twice on a finset.
-* `Set.InjOn.card_filter_eq_le_two`: a function that is injective off one point takes each value
-  at most twice on a finset.
+* `Function.NoThreeCoincide.card_filter_eq_le_two`: a function that takes no value at three
+  distinct points takes each value at most twice on a finset.
 -/
 
 public section
@@ -58,26 +56,20 @@ theorem ssubset_and_ssubset_insert_insert_iff {α : Type*} [DecidableEq α] {s t
       exact ssubset_insert (by simp [hab.symm, hb])
     · exact ⟨ssubset_insert hb, ssubset_insert (by simp [hab, ha])⟩
 
-/-- A function that takes no value at three distinct points takes each value at most twice on a
-finset. -/
-theorem card_filter_eq_le_two_of_forall_ne {ι α : Type*} {f : ι → α}
-    (hf : ∀ x y z, x ≠ y → x ≠ z → y ≠ z → f x = f y → f y ≠ f z) (s : Finset ι) (c : α)
-    [DecidablePred (f · = c)] : #(s.filter (f · = c)) ≤ 2 := by
-  by_contra hlt
-  obtain ⟨x, hx, y, hy, z, hz, hxy, hxz, hyz⟩ := two_lt_card.1 (not_le.1 hlt)
-  simp only [mem_filter] at hx hy hz
-  exact hf x y z hxy hxz hyz (hx.2.trans hy.2.symm) (hy.2.trans hz.2.symm)
-
 end Finset
 
-namespace Set
+namespace Function
 
-/-- A function that is injective off one point takes each value at most twice. -/
-theorem InjOn.card_filter_eq_le_two {ι α : Type*} {f : ι → α} {i : ι} (hf : InjOn f {i}ᶜ)
-    (s : Finset ι) (c : α) [DecidablePred (f · = c)] : (s.filter (f · = c)).card ≤ 2 :=
-  Finset.card_filter_eq_le_two_of_forall_ne
-    (fun _ _ _ ↦ hf.apply_ne_of_apply_eq_of_compl_singleton) s c
+/-- A function that takes no value at three distinct points takes each value at most twice on a
+finset. -/
+theorem NoThreeCoincide.card_filter_eq_le_two {ι α : Type*} {f : ι → α}
+    (hf : NoThreeCoincide f) (s : Finset ι) (c : α) [DecidablePred (f · = c)] :
+    (s.filter (f · = c)).card ≤ 2 := by
+  by_contra hlt
+  obtain ⟨x, hx, y, hy, z, hz, hxy, hxz, hyz⟩ := Finset.two_lt_card.1 (not_le.1 hlt)
+  simp only [Finset.mem_filter] at hx hy hz
+  exact hf.apply_ne hxy hxz hyz (hx.2.trans hy.2.symm) (hy.2.trans hz.2.symm)
 
-end Set
+end Function
 
 end

@@ -10,7 +10,7 @@ public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
 public import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Data.Finset.Card
-import SymplecticGeometry.Data.Set.Function
+public import SymplecticGeometry.Data.Set.Function
 
 /-!
 # The cross ratio at a quadruple with one coincidence
@@ -39,14 +39,14 @@ Ceti's `OnePoint.crossRatio`.
 the cross ratio where `x 0`, `x 1`, `x 2` are pairwise distinct, and `crossRatioOfPair` of the
 positions of a coincidence among them otherwise. At a quadruple that is injective away from one
 position and has the coincidence `x i = x j`, it is `crossRatioOfPair i j`, whichever the pair
-is. Two quadruples that are injective away from one position, such that at each position the first
-takes a value `a` or the second a value `b`, have their coincidences at complementary pairs, so
-their values agree (`OnePoint.crossRatioExtend_eq_of_forall_or`). A quadruple may also have two
-coincidences, at complementary pairs `{i, j}` and `{k, l}`: as long as no three of its points
-coincide, `crossRatioExtend` is `crossRatioOfPair i j`, which is also `crossRatioOfPair k l`
-(`OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_forall_ne`), and the comparison of two
-quadruples above holds where no three points of either coincide
-(`OnePoint.crossRatioExtend_eq_of_forall_or_of_forall_ne`). This last comparison is what makes
+is. A quadruple may also have two coincidences, at complementary pairs `{i, j}` and `{k, l}`:
+as long as no three of its points coincide (`Function.NoThreeCoincide`, which holds for a
+quadruple injective away from one position by `Set.InjOn.noThreeCoincide`), `crossRatioExtend`
+is `crossRatioOfPair i j`, which is also `crossRatioOfPair k l`
+(`OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide`). Two quadruples in neither
+of which three points coincide, such that at each position the first takes a value `a` or the
+second a value `b`, have their coincidences at complementary pairs, so their values agree
+(`OnePoint.crossRatioExtend_eq_of_forall_or`). This last comparison is what makes
 the cross ratios of a tree of spheres independent of the component on which they are computed.
 Like the cross ratio, `crossRatioExtend` does not change when the four points are moved by a Möbius
 transformation (`OnePoint.crossRatioExtend_smul`).
@@ -75,14 +75,12 @@ by the Plücker relation, giving `0`, `∞` or `1`, the values of `crossRatioOfP
   finite on an open set.
 * `OnePoint.crossRatioExtend_eq_crossRatioOfPair`: the value of `crossRatioExtend` at a
   quadruple with one coincidence.
-* `OnePoint.crossRatioExtend_eq_of_forall_or`: `crossRatioExtend` agrees on two quadruples
-  whose coincidences are at complementary pairs.
 * `OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_eq_of_eq`,
-  `OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_forall_ne`: the value of `crossRatioExtend`
-  at a quadruple with two coincidences at complementary pairs, and at any quadruple with a
-  coincidence of which no three points coincide.
-* `OnePoint.crossRatioExtend_eq_of_forall_or_of_forall_ne`: the same for two quadruples in
-  neither of which three points coincide.
+  `OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide`: the value of
+  `crossRatioExtend` at a quadruple with two coincidences at complementary pairs, and at any
+  quadruple with a coincidence of which no three points coincide.
+* `OnePoint.crossRatioExtend_eq_of_forall_or`: `crossRatioExtend` agrees on two quadruples,
+  in neither of which three points coincide, whose coincidences are at complementary pairs.
 * `OnePoint.crossRatioExtend_smul`: Möbius invariance of `crossRatioExtend`.
 * `OnePoint.crossRatioExtend_eq_det`: `crossRatioExtend` as a quotient of determinants of
   homogeneous coordinates, where no three of the points coincide.
@@ -244,20 +242,19 @@ theorem crossRatioExtend_eq_crossRatioOfPair_of_eq_of_eq {x : Fin 4 → OnePoint
 /-- **`crossRatioExtend` at a coincidence of two points, no three coinciding.** If `x i = x j`
 for positions `i ≠ j`, and no three of the four points coincide, then `crossRatioExtend x` is
 `crossRatioOfPair K i j`, whether or not the two other points coincide too. -/
-theorem crossRatioExtend_eq_crossRatioOfPair_of_forall_ne {x : Fin 4 → OnePoint K} {i j : Fin 4}
-    (hij : i ≠ j) (hp : x i = x j)
-    (h3 : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c → x a = x b → x b ≠ x c) :
+theorem crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide {x : Fin 4 → OnePoint K}
+    {i j : Fin 4} (hij : i ≠ j) (hp : x i = x j) (h3 : NoThreeCoincide x) :
     crossRatioExtend x = crossRatioOfPair K i j := by
   -- The two other positions.
   obtain ⟨k, l, hik, hil, hjk, hjl, hkl⟩ :
       ∃ k l : Fin 4, i ≠ k ∧ i ≠ l ∧ j ≠ k ∧ j ≠ l ∧ k ≠ l := by
     revert hij
     fin_cases i <;> fin_cases j <;> decide
-  have hxik : x i ≠ x k := hp ▸ h3 i j k hij hik hjk hp
+  have hxik : x i ≠ x k := hp ▸ h3.apply_ne hij hik hjk hp
   by_cases hxkl : x k = x l
   · exact crossRatioExtend_eq_crossRatioOfPair_of_eq_of_eq hij hik hil hjk hjl hkl hp hxkl hxik
   -- Otherwise `x` is injective away from `i`.
-  have hxil : x i ≠ x l := hp ▸ h3 i j l hij hil hjl hp
+  have hxil : x i ≠ x l := hp ▸ h3.apply_ne hij hil hjl hp
   have hall : ∀ m : Fin 4, m = i ∨ m = j ∨ m = k ∨ m = l := by omega
   refine crossRatioExtend_eq_crossRatioOfPair hij hp (k := i) fun m hm n hn hmn ↦ ?_
   rcases hall m with rfl | rfl | rfl | rfl <;> rcases hall n with rfl | rfl | rfl | rfl <;>
@@ -268,10 +265,8 @@ theorem crossRatioExtend_eq_crossRatioOfPair_of_forall_ne {x : Fin 4 → OnePoin
 takes the value `a` or `y` takes the value `b`. Then `x` takes the value `a` at exactly two
 positions, and `y` the value `b` at the two others, and `crossRatioExtend x = crossRatioExtend y`.
 Either quadruple may have a second coincidence, at the pair of positions of the other's. -/
-theorem crossRatioExtend_eq_of_forall_or_of_forall_ne {x y : Fin 4 → OnePoint K}
-    {a b : OnePoint K} (h : ∀ k, x k = a ∨ y k = b)
-    (hx : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c → x a = x b → x b ≠ x c)
-    (hy : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c → y a = y b → y b ≠ y c) :
+theorem crossRatioExtend_eq_of_forall_or {x y : Fin 4 → OnePoint K} {a b : OnePoint K}
+    (h : ∀ k, x k = a ∨ y k = b) (hx : NoThreeCoincide x) (hy : NoThreeCoincide y) :
     crossRatioExtend x = crossRatioExtend y := by
   classical
   set A := Finset.univ.filter (x · = a)
@@ -279,8 +274,8 @@ theorem crossRatioExtend_eq_of_forall_or_of_forall_ne {x y : Fin 4 → OnePoint 
   have hAB : A ∪ B = Finset.univ := Finset.eq_univ_of_forall fun m ↦ by simpa [A, B] using h m
   have hsum := Finset.card_union_add_card_inter A B
   rw [hAB, Finset.card_univ, Fintype.card_fin] at hsum
-  have hA : A.card ≤ 2 := Finset.card_filter_eq_le_two_of_forall_ne hx _ _
-  have hB : B.card ≤ 2 := Finset.card_filter_eq_le_two_of_forall_ne hy _ _
+  have hA : A.card ≤ 2 := hx.card_filter_eq_le_two _ _
+  have hB : B.card ≤ 2 := hy.card_filter_eq_le_two _ _
   obtain ⟨a₁, a₂, ha, hA'⟩ := Finset.card_eq_two.1 (show A.card = 2 by omega)
   obtain ⟨b₁, b₂, hb, hB'⟩ := Finset.card_eq_two.1 (show B.card = 2 by omega)
   have hint : (A ∩ B).card = 0 := by omega
@@ -301,21 +296,10 @@ theorem crossRatioExtend_eq_of_forall_or_of_forall_ne {x y : Fin 4 → OnePoint 
       simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton]
       exact ⟨hm, hn⟩
     simp [hint] at this
-  rw [crossRatioExtend_eq_crossRatioOfPair_of_forall_ne ha hxa hx,
-    crossRatioExtend_eq_crossRatioOfPair_of_forall_ne hb hyb hy]
+  rw [crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide ha hxa hx,
+    crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide hb hyb hy]
   exact crossRatioOfPair_eq_of_pairwise_ne ha (hne (.inl rfl) (.inl rfl))
     (hne (.inl rfl) (.inr rfl)) (hne (.inr rfl) (.inl rfl)) (hne (.inr rfl) (.inr rfl)) hb
-
-/-- **`crossRatioExtend` on two quadruples that split along complementary pairs.** Let `x` and
-`y` be quadruples, each injective away from one position, such that at every position `x` takes
-the value `a` or `y` takes the value `b`. Then `x` and `y` each have exactly one coincidence, at
-complementary pairs of positions, and `crossRatioExtend x = crossRatioExtend y`. -/
-theorem crossRatioExtend_eq_of_forall_or {x y : Fin 4 → OnePoint K} {a b : OnePoint K}
-    (h : ∀ k, x k = a ∨ y k = b) {k l : Fin 4} (hx : InjOn x {k}ᶜ) (hy : InjOn y {l}ᶜ) :
-    crossRatioExtend x = crossRatioExtend y :=
-  crossRatioExtend_eq_of_forall_or_of_forall_ne h
-    (fun _ _ _ ↦ hx.apply_ne_of_apply_eq_of_compl_singleton)
-    (fun _ _ _ ↦ hy.apply_ne_of_apply_eq_of_compl_singleton)
 
 /-- **Möbius invariance of `crossRatioExtend`.** Moving the four points by a Möbius
 transformation does not change `crossRatioExtend`. -/
@@ -333,7 +317,7 @@ Where `p 0`, `p 1`, `p 2` are pairwise distinct this is `OnePoint.crossRatio_eq_
 theorem crossRatioExtend_eq_det {p : Fin 4 → OnePoint K} {v : Fin 4 → Fin 2 → K}
     (hv : ∀ k, v k ≠ 0)
     (hp : ∀ k, equivProjectivization K (p k) = Projectivization.mk K (v k) (hv k))
-    (h3 : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c → p a = p b → p b ≠ p c) :
+    (h3 : NoThreeCoincide p) :
     crossRatioExtend p =
       projDiv ↑((Matrix.of ![v 2, v 1]).det * (Matrix.of ![v 0, v 3]).det)
         ↑((Matrix.of ![v 0, v 1]).det * (Matrix.of ![v 2, v 3]).det) := by
@@ -344,7 +328,7 @@ theorem crossRatioExtend_eq_det {p : Fin 4 → OnePoint K} {v : Fin 4 → Fin 2 
   split_ifs with h01 h02 h12
   · rw [hd.1 h01, zero_mul, coe_projDiv_coe_zero, crossRatioOfPair_zero_one]
   · have h23 : (of ![v 2, v 3]).det ≠ 0 :=
-      fun h ↦ h3 0 2 3 (by decide) (by decide) (by decide) h02 (hd.2 h)
+      fun h ↦ h3.apply_ne (by decide) (by decide) (by decide) h02 (hd.2 h)
     have h01' : (of ![v 0, v 1]).det ≠ 0 := fun h ↦ h01 (hd.2 h)
     -- Where `[v₀, v₂] = 0`, the Plücker relation makes the numerator equal to the denominator.
     have hnum : (of ![v 2, v 1]).det * (of ![v 0, v 3]).det =
@@ -355,24 +339,11 @@ theorem crossRatioExtend_eq_det {p : Fin 4 → OnePoint K} {v : Fin 4 → Fin 2 
     rw [hnum, coe_projDiv_coe _ (mul_ne_zero h01' h23), div_self (mul_ne_zero h01' h23),
       crossRatioOfPair_zero_two]
   · have h23 : (of ![v 2, v 3]).det ≠ 0 :=
-      fun h ↦ h3 1 2 3 (by decide) (by decide) (by decide) h12 (hd.2 h)
+      fun h ↦ h3.apply_ne (by decide) (by decide) (by decide) h12 (hd.2 h)
     have h01' : (of ![v 0, v 1]).det ≠ 0 := fun h ↦ h01 (hd.2 h)
     rw [hd.1 h12.symm, zero_mul, coe_projDiv_coe _ (mul_ne_zero h01' h23), zero_div,
       crossRatioOfPair_one_two]
   · exact crossRatio_eq_det hv hp h01 h02 h12
-
-/-- **`crossRatioExtend` in homogeneous coordinates, for a quadruple injective away from one
-position.** If `v k` are homogeneous coordinates of the points `p k`, and `p` is injective away
-from one position, then `crossRatioExtend p` is the quotient `projDiv` of `[v₂, v₁] [v₀, v₃]` by
-`[v₀, v₁] [v₂, v₃]`. -/
-theorem crossRatioExtend_eq_det_of_injOn {p : Fin 4 → OnePoint K} {v : Fin 4 → Fin 2 → K}
-    (hv : ∀ k, v k ≠ 0)
-    (hp : ∀ k, equivProjectivization K (p k) = Projectivization.mk K (v k) (hv k)) {k : Fin 4}
-    (hinj : InjOn p {k}ᶜ) :
-    crossRatioExtend p =
-      projDiv ↑((Matrix.of ![v 2, v 1]).det * (Matrix.of ![v 0, v 3]).det)
-        ↑((Matrix.of ![v 0, v 1]).det * (Matrix.of ![v 2, v 3]).det) :=
-  crossRatioExtend_eq_det hv hp fun _ _ _ ↦ hinj.apply_ne_of_apply_eq_of_compl_singleton
 
 end Extend
 
