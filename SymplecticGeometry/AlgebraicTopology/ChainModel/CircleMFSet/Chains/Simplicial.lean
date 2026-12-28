@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Orbit
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.OrbitToSingular
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.PL
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
@@ -55,10 +55,11 @@ the chains of `MFSet.simplicial` with the singular chains,
 unchanged, since the isomorphisms of cells of `MFSet.singularToSimplicial` are identities.
 
 For any circle MF-set `Y` and morphism `g` from its base to `MFSet.simplicial`, the map of chains
-of the orbit maps, then that of `g`, then `MFSet.simplicialChainsIso` is a chain map
+of the orbit maps, then that of `g`, then `MFSet.simplicialChainsIso` is the chain map
 `SymplecticGeometry.CircleMFSet.chainsToSingularOfBaseHom Y g` to the singular chains of
 `(X × Y.space)/S¹`, natural in continuous equivariant maps of `X`
-(`SymplecticGeometry.CircleMFSet.chainsMap_comp_chainsToSingularOfBaseHom`). The map of
+(`SymplecticGeometry.CircleMFSet.chainsMap_comp_chainsToSingularOfBaseHom`), defined in
+`SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.OrbitToSingular`. The map of
 `simplicialChainsIso` is its case at `MFSet.singularToSimplicial (E/S¹)`
 (`SymplecticGeometry.CircleMFSet.simplicialChainsIso_hom_eq_chainsToSingularOfBaseHom`), so it is
 natural too (`SymplecticGeometry.CircleMFSet.chainsMap_comp_simplicialChainsIso_hom`).
@@ -81,9 +82,6 @@ in one universe.
 
 ## Main definitions
 
-* `SymplecticGeometry.CircleMFSet.chainsToSingularOfBaseHom`: the chain map from the equivariant
-  chains of a circle MF-set to the singular chains of its orbit space, along a morphism of its base
-  to `MFSet.simplicial`.
 * `SymplecticGeometry.CircleMFSet.simplicialOrbitFamilyHom`: the orbit maps of `simplicial hE`, as
   a morphism of families over `MFSet.singularToSimplicial (E/S¹)`.
 * `SymplecticGeometry.CircleMFSet.simplicialChainsIso`: the equivariant chains of `simplicial hE` on
@@ -93,8 +91,6 @@ in one universe.
 
 ## Main results
 
-* `SymplecticGeometry.CircleMFSet.chainsMap_comp_chainsToSingularOfBaseHom`: that chain map is
-  natural in continuous equivariant maps of `X`.
 * `SymplecticGeometry.CircleMFSet.bijective_pushforward_simplicialOrbitFamilyHom`: the morphism is
   bijective on generators.
 * `SymplecticGeometry.CircleMFSet.chainsMap_comp_simplicialChainsIso_hom`: the isomorphism is
@@ -119,55 +115,6 @@ noncomputable section
 open CategoryTheory MulAction TauCeti
 
 namespace SymplecticGeometry.CircleMFSet
-
-/-! ### Orbit maps followed by a morphism to the standard simplicial MF-set -/
-
-section OfBaseHom
-
-variable (Y : CircleMFSet.{0}) (g : Y.base ⟶ MFSet.simplicial.{0})
-  (X : Type) [TopologicalSpace X] [MulAction Circle X] (R : Type) [CommRing R]
-
-/-- The **chain map to singular chains along a morphism to the standard simplicial MF-set**: for a
-circle MF-set `Y` and a morphism of MF-sets `g` from its base to `MFSet.simplicial`, the chain map
-of complexes of `R`-modules from the equivariant chains of `Y` on `X` to the singular chains of
-`(X × Y.space)/S¹` given by the map of chains of the orbit maps (`CircleMFSet.orbitFamilyHom`),
-then the map of chains of `g` (`MFSet.chainsPushforward`), then the isomorphism
-`MFSet.simplicialChainsIso` of the chains of `MFSet.simplicial` with the singular chains. -/
-def chainsToSingularOfBaseHom :
-    Y.chains X R ⟶ (singularChains R).obj (TopCat.of (orbitRel.Quotient Circle (X × Y.space))) :=
-  MFSet.Family.chainsMap R (Y.orbitFamilyHom X) ≫
-    MFSet.chainsPushforward (orbitRel.Quotient Circle (X × Y.space)) R g ≫
-      (MFSet.simplicialChainsIso (TopCat.of (orbitRel.Quotient Circle (X × Y.space))) R).hom
-
-/-- `CircleMFSet.chainsToSingularOfBaseHom` unfolded. -/
-theorem chainsToSingularOfBaseHom_def :
-    chainsToSingularOfBaseHom Y g X R =
-      MFSet.Family.chainsMap R (Y.orbitFamilyHom X) ≫
-        MFSet.chainsPushforward (orbitRel.Quotient Circle (X × Y.space)) R g ≫
-          (MFSet.simplicialChainsIso (TopCat.of (orbitRel.Quotient Circle (X × Y.space))) R).hom :=
-  (rfl)
-
-variable {X} {X' : Type} [TopologicalSpace X'] [MulAction Circle X']
-
-/-- **`CircleMFSet.chainsToSingularOfBaseHom` is natural in the space**: for a continuous
-equivariant map `f : X → X'`, the map of equivariant chains induced by `f` followed by the chain
-map on `X'` is the chain map on `X` followed by the map of singular chains induced by the map of
-orbit spaces `(X × Y.space)/S¹ → (X' × Y.space)/S¹` of `f × id` (`orbitProdMap`). -/
-@[reassoc]
-theorem chainsMap_comp_chainsToSingularOfBaseHom (f : C(X, X'))
-    (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) :
-    MFSet.Family.chainsMap R (Y.equivariantFamilyMap f hf) ≫ chainsToSingularOfBaseHom Y g X' R =
-      chainsToSingularOfBaseHom Y g X R ≫
-        (singularChains R).map (TopCat.ofHom (orbitProdMap Y.space f hf)) := by
-  rw [chainsToSingularOfBaseHom_def, chainsToSingularOfBaseHom_def,
-    ← MFSet.Family.chainsMap_comp_assoc, equivariantFamilyMap_comp_orbitFamilyHom,
-    MFSet.Family.chainsMap_comp, Category.assoc, MFSet.Family.chainsMap_cellMapFamilyMap,
-    ← Category.assoc (MFSet.chainsMap R _), MFSet.chainsMap_comp_chainsPushforward]
-  simp only [Category.assoc]
-  exact congrArg (fun φ => _ ≫ _ ≫ φ) (MFSet.chainsMap_comp_simplicialChainsIso_hom R
-    (TopCat.ofHom (orbitProdMap Y.space f hf)))
-
-end OfBaseHom
 
 variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Circle E]
   (hE : HasPrincipalOrbitBundle Circle E)

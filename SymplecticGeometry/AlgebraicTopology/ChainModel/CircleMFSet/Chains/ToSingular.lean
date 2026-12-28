@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Orbit
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.OrbitToSingular
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Basic
 
 /-!
@@ -28,16 +28,16 @@ of `Y` on `X` to the singular chains of the orbit space `(X × Y.space)/S¹`, us
 
 On the summand of a generator it is the singular chain read from the fundamental simplicial chain
 of its triangulated cell along its orbit map
-(`SymplecticGeometry.CircleMFSet.chainsToSingular_f_chainsLof_tmul`). It is natural in continuous
-equivariant maps `f : X → X'` (`SymplecticGeometry.CircleMFSet.chainsMap_comp_chainsToSingular`),
-since each of the three maps is: the orbit maps by
-`SymplecticGeometry.CircleMFSet.equivariantFamilyMap_comp_orbitFamilyHom`, `chainsToSimplicial`
-by `SymplecticGeometry.MFSet.Triangulation.chainsMap_comp_chainsToSimplicial` and the isomorphism
-with singular chains by `SymplecticGeometry.MFSet.chainsMap_comp_simplicialChainsIso_hom`. The
-composite and its naturality follow those of `SymplecticGeometry.CircleMFSet.simplicialChainsIso`
-and `SymplecticGeometry.CircleMFSet.chainsMap_comp_simplicialChainsIso_hom`, with
-`chainsToSimplicial` in place of the map of chains of a morphism of families over
-`MFSet.singularToSimplicial`.
+(`SymplecticGeometry.CircleMFSet.chainsToSingular_f_chainsLof_tmul`). It is the case of
+`SymplecticGeometry.CircleMFSet.chainsToSingularOfNatTrans` for the natural transformation
+`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicialNatTrans` of `τ`, as are, for the maps
+of chains of morphisms to the standard simplicial MF-set, the chain maps of
+`SymplecticGeometry.CircleMFSet.simplicialChainsIso` and
+`SymplecticGeometry.CircleMFSet.simplicialPLToSingular`. So it is natural in continuous
+equivariant maps `f : X → X'` (`SymplecticGeometry.CircleMFSet.chainsMap_comp_chainsToSingular`)
+by `SymplecticGeometry.CircleMFSet.chainsMap_comp_chainsToSingularOfNatTrans`, the naturality of
+`chainsToSimplicial` being
+`SymplecticGeometry.MFSet.Triangulation.chainsMap_comp_chainsToSimplicial`.
 
 Everything is in `Type`, since `MFSet.simplicialChainsIso` takes the MF-set, the space and the ring
 in one universe, and the base MF-set of a circle MF-set is in `Type`.
@@ -79,20 +79,28 @@ orbit space**, for an ordered triangulation `τ` of the base MF-set `Y.base`: th
 the orbit maps (`CircleMFSet.orbitFamilyHom`), which reads the equivariant chains of `Y` on `X` as
 chains of `Y.base` on `(X × Y.space)/S¹`, followed by the chain map
 `MFSet.Triangulation.chainsToSimplicial` of `τ` and the isomorphism `MFSet.simplicialChainsIso` of
-the chains of the standard simplicial MF-set with the singular chains. -/
+the chains of the standard simplicial MF-set with the singular chains. It is
+`CircleMFSet.chainsToSingularOfNatTrans` for `MFSet.Triangulation.chainsToSimplicialNatTrans`. -/
 def chainsToSingular :
     Y.chains X R ⟶ (singularChains R).obj (TopCat.of (orbitRel.Quotient Circle (X × Y.space))) :=
-  MFSet.Family.chainsMap R (Y.orbitFamilyHom X) ≫
-    τ.chainsToSimplicial (orbitRel.Quotient Circle (X × Y.space)) R hτ ≫
-      (MFSet.simplicialChainsIso (TopCat.of (orbitRel.Quotient Circle (X × Y.space))) R).hom
+  chainsToSingularOfNatTrans Y (τ.chainsToSimplicialNatTrans R hτ) X
+
+/-- `SymplecticGeometry.CircleMFSet.chainsToSingular` is
+`SymplecticGeometry.CircleMFSet.chainsToSingularOfNatTrans` for the chain map of `τ`. -/
+theorem chainsToSingular_eq_chainsToSingularOfNatTrans :
+    chainsToSingular τ hτ X R =
+      chainsToSingularOfNatTrans Y (τ.chainsToSimplicialNatTrans R hτ) X :=
+  (rfl)
 
 /-- `SymplecticGeometry.CircleMFSet.chainsToSingular` unfolded. -/
 theorem chainsToSingular_def :
     chainsToSingular τ hτ X R =
       MFSet.Family.chainsMap R (Y.orbitFamilyHom X) ≫
         τ.chainsToSimplicial (orbitRel.Quotient Circle (X × Y.space)) R hτ ≫
-          (MFSet.simplicialChainsIso (TopCat.of (orbitRel.Quotient Circle (X × Y.space))) R).hom :=
-  (rfl)
+          (MFSet.simplicialChainsIso (TopCat.of (orbitRel.Quotient Circle (X × Y.space)))
+            R).hom := by
+  rw [chainsToSingular_eq_chainsToSingularOfNatTrans, chainsToSingularOfNatTrans_def,
+    MFSet.Triangulation.chainsToSimplicialNatTrans_app]
 
 variable {X R} in
 /-- **`chainsToSingular` on the summand of a generator**: it sends `r ⊗ z` in the summand of a
@@ -127,12 +135,9 @@ theorem chainsMap_comp_chainsToSingular (f : C(X, X'))
     MFSet.Family.chainsMap R (Y.equivariantFamilyMap f hf) ≫ chainsToSingular τ hτ X' R =
       chainsToSingular τ hτ X R ≫
         (singularChains R).map (TopCat.ofHom (orbitProdMap Y.space f hf)) := by
-  rw [chainsToSingular_def, chainsToSingular_def, ← MFSet.Family.chainsMap_comp_assoc,
-    equivariantFamilyMap_comp_orbitFamilyHom, MFSet.Family.chainsMap_comp, Category.assoc,
-    MFSet.Family.chainsMap_cellMapFamilyMap,
-    MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc]
-  exact congrArg (fun φ => _ ≫ _ ≫ φ) (MFSet.chainsMap_comp_simplicialChainsIso_hom R
-    (TopCat.ofHom (orbitProdMap Y.space f hf)))
+  rw [chainsToSingular_eq_chainsToSingularOfNatTrans,
+    chainsToSingular_eq_chainsToSingularOfNatTrans]
+  exact chainsMap_comp_chainsToSingularOfNatTrans _ _ f hf
 
 end SymplecticGeometry.CircleMFSet
 
