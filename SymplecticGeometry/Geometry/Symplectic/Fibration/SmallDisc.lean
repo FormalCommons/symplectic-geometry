@@ -271,8 +271,10 @@ theorem exists_pos_continuousOn_chartDiscCurvatureIntegrand
       (chartDiscCoord IB b w₁ w₂ r (s₀, t)) w =
         bumpChartField b ρ w (chartDisc IB b w₁ w₂ r (s₀, t)) := by
     obtain ⟨hz, hzU⟩ := hdisc r hrε (s₀, t)
-    rw [chartDisc_def, bumpChartField_extChartAt_symm_of_mem_ball w hρ
-      (by rw [← extChartAt_chartDisc hz]; exact hzU.2), IB.range_eq_univ, mfderivWithin_univ]
+    have hb : chartDiscCoord IB b w₁ w₂ r (s₀, t) ∈ Metric.closedBall (extChartAt IB b b) ρ.rIn :=
+      Metric.ball_subset_closedBall (by rw [← extChartAt_chartDisc hz]; exact hzU.2)
+    rw [chartDisc_def, bumpChartField_extChartAt_symm_of_mem_closedBall w hz hb, IB.range_eq_univ,
+      mfderivWithin_univ]
   have hproj : proj (G (r, s₀, t, θ)) = chartDisc IB b w₁ w₂ r (s₀, t) :=
     hD.proj_transportedCylinder (by simp) (hf.of_le (by simp)) hfp
       ((contMDiff_chartDisc fun z ↦ (hdisc r hrε z).1).of_le (by simp)) (hseam r s₀) _ _

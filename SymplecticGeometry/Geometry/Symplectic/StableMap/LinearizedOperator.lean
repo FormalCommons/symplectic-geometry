@@ -136,14 +136,13 @@ theorem sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization [I.B
       Complex.I • ContinuousLinearMap.id ℝ ℂ := by
     ext v
     simp
-  rw [sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization J (hu.contMDiffAt i (0, x)) h0,
-    normalizedManifoldCauchyRiemannLinearization_def,
-    (deriv_extChartAt_eventuallyEq_sectionCoord_comp_extChartAt_symm hu x hf hξ
-      ).normalizedCauchyRiemannLinearization_eq, hj]
   have hw : writtenInExtChartAt 𝓘(ℝ, ℂ) I x f =
       writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u 0 ⟨i, y⟩ := by
     rw [funext hf]
-  rw [hf x, hw]
+  rw [sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization J (hu.contMDiffAt i (0, x)) h0,
+    normalizedManifoldCauchyRiemannLinearization_def,
+    (deriv_extChartAt_eventuallyEq_sectionCoord_comp_extChartAt_symm hu x hf hξ
+      ).normalizedCauchyRiemannLinearization_eq (Filter.EventuallyEq.of_eq hw.symm), hj, hf x]
 
 /-- **The vertical linearization at a zero is Tau Ceti's linearized operator.** Let `u` be a
 smooth family, `f` a smooth map that agrees with `u 0` on the component `C i`, and `ξ` the

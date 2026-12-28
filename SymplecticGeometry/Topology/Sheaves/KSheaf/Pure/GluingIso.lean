@@ -424,7 +424,6 @@ private noncomputable def hocolimHomologyZeroHom :
     (fun _ _ hLK hK ↦ ⟨hK.choose, (SetLike.coe_subset_coe.2 hLK).trans hK.choose_spec⟩)
     (fun K hK ↦ hocolimHomologyZeroApp F hU e hK.choose K hK.choose_spec)
     (fun _ L hLK hK ↦ by
-      beta_reduce
       rw [hocolimHomologyZeroApp_congr F hU e _ hK.choose L _
         ((SetLike.coe_subset_coe.2 hLK).trans hK.choose_spec)]
       exact map_comp_hocolimHomologyZeroApp F hU e hK.choose hK.choose_spec hLK)

@@ -1002,7 +1002,7 @@ theorem pullbackSheafComposeComparison_app_of_comp_eq (F : Z.Sheaf A) :
       (pullbackSheafComposeComparison G h).app F ≫
         (sheafCompose _ G).map ((pullbackCompIsoOfEq A e).inv.app F) := by
   subst e
-  refine pullback_hom_ext (f ≫ g) _ (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+  refine pullback_hom_ext' (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
   simp only [NatTrans.comp_app, Presheaf.pushforward_map_app',
     ObjectProperty.FullSubcategory.comp_hom]
   rw [pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
@@ -1143,7 +1143,7 @@ theorem pullbackSheafComposeComparison_app_id (F : X.Sheaf A) :
     (pullbackSheafComposeComparison G (𝟙 X)).app F ≫
         (sheafCompose _ G).map ((pullbackIdIso A X).hom.app F) =
       (pullbackIdIso B X).hom.app ((sheafCompose _ G).obj F) := by
-  refine pullback_hom_ext (𝟙 X) _ (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+  refine pullback_hom_ext' (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
   simp only [NatTrans.comp_app, Presheaf.pushforward_map_app',
     ObjectProperty.FullSubcategory.comp_hom, sheafCompose_map_hom, Functor.whiskerRight_app]
   rw [pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc,

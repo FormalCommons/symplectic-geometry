@@ -656,7 +656,7 @@ theorem abs_iteratedDeriv_shapeChain_sub_lt_of_mem_band {A : ℕ → ℝ → ℝ
     rw [ht _ hi, ht _ hi.le]
     push_cast
     ring
-  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hN ⟨hℓ.1, by linarith [hℓ.2]⟩
+  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul (h := h) hN ⟨hℓ.1, by linarith [hℓ.2]⟩
   have hAe (i : ℕ) : A i =ᶠ[𝓝 r] χ (t i) := (hAb i).filter_mono (nhds_le_nhdsSet hr)
   -- Near `r`, the stand-ins climb by more than `δ` up to the `j`-th one.
   have hup : ∀ᶠ r' in 𝓝 r, ∀ i < j, A i r' + δ ≤ A (i + 1) r' := by

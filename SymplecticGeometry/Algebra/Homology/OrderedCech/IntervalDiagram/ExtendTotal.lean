@@ -605,7 +605,7 @@ private lemma πStupidTrunc_extendMap_vertexι_flagFlipBicomplexTotalIso_hom_f (
     HomologicalComplex.πStupidTruncf_eq' _ _ hq, HomologicalComplex.extendMap_f _ _ hq]
   simp only [Category.assoc, Functor.comp_obj, Embedding.restrictionFunctor_obj,
     Iso.inv_hom_id_assoc]
-  rw [vertexι_f, HomologicalComplex.comp_f, Category.assoc, Category.assoc,
+  rw [vertexι_f, vertexFlagι_def, HomologicalComplex.comp_f, Category.assoc, Category.assoc,
     flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom A N (hkn := by simp) (hq := hq) (hn := hq)]
   subst hq
   simp [HomologicalComplex.restrictionXIso]
