@@ -250,12 +250,10 @@ theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom {G G' : Type*} 
     orientationSheafEquivariantStructure_iso]
   -- `TopCat.Sheaf.forget` is the inclusion `ObjectProperty.ι` of sheaves into presheaves
   simp only [Functor.mapIso_inv, TopCat.Sheaf.forget, ObjectProperty.ι_map]
-  rw [orientationSheafPushforwardIsoOfHomeomorph_def,
-    orientationSheafPushforwardIsoOfHomeomorph_def,
-    ← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k
-      I I (σ g).toContinuousMap (σ g).isHomeomorph,
+  rw [← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k
+      I I (σ g),
     ← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_assoc
-      k I' I' (ρ (π g)).toContinuousMap (ρ (π g)).isHomeomorph,
+      k I' I' (ρ (π g)),
     orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app,
     orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app_assoc]
   -- the two composites agree by `hfσ`

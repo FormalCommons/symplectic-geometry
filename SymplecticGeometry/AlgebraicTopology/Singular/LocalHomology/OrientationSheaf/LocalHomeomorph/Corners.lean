@@ -650,24 +650,28 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOf
   rfl
 
 /-- `homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom` on sections: for a
-homeomorphism `f : M → N` and an open set `U` of `N`, the unit of the pullback adjunction along
-`f` over `U`, followed by the component over `f⁻¹ U` of the isomorphism `f^* 𝔬_N ≅ 𝔬_M` of
+homeomorphism `φ : M ≃ₜ N` and an open set `U` of `N`, the unit of the pullback adjunction along
+`φ` over `U`, followed by the component over `φ⁻¹ U` of the isomorphism `φ^* 𝔬_N ≅ 𝔬_M` of
 `orientationSheafPullbackIsoOfIsLocalHomeomorph`, is the component over `U` of the inverse
-`𝔬_N ⟶ f_* 𝔬_M` of `orientationSheafPushforwardIsoOfIsHomeomorph`. -/
+`𝔬_N ⟶ φ_* 𝔬_M` of `orientationSheafPushforwardIsoOfHomeomorph`. -/
 @[reassoc]
 theorem pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app
-    (f : C(M, N)) (hf : IsHomeomorph f) (U : Opens (TopCat.of N)) :
-    (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom f) (orientationSheaf k N I')).app
-        (Opposite.op U) ≫
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f
-          hf.isOpenEmbedding.isLocalHomeomorph).hom.hom.app
-        (Opposite.op ((Opens.map (TopCat.ofHom f)).obj U)) =
-      (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).inv.hom.app (Opposite.op U) := by
-  have h := TopCat.Sheaf.pullbackPushforwardUnit_app_comp_homEquiv_symm_app (TopCat.ofHom f)
-    ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k) (TopCat.ofHom f)).homEquiv _ _
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f
-        hf.isOpenEmbedding.isLocalHomeomorph).hom) U
-  rwa [Equiv.symm_apply_apply, homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom] at h
+    (φ : M ≃ₜ N) (U : Opens (TopCat.of N)) :
+    (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom φ.toContinuousMap)
+          (orientationSheaf k N I')).app (Opposite.op U) ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' φ.toContinuousMap
+          (φ.isHomeomorph.isOpenEmbedding (f := φ.toContinuousMap)).isLocalHomeomorph).hom.hom.app
+        (Opposite.op ((Opens.map (TopCat.ofHom φ.toContinuousMap)).obj U)) =
+      (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).inv.hom.app (Opposite.op U) := by
+  have h := TopCat.Sheaf.pullbackPushforwardUnit_app_comp_homEquiv_symm_app
+    (TopCat.ofHom φ.toContinuousMap)
+    ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
+      (TopCat.ofHom φ.toContinuousMap)).homEquiv _ _
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' φ.toContinuousMap
+        φ.isOpenEmbedding.isLocalHomeomorph).hom) U
+  rwa [Equiv.symm_apply_apply,
+    homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k I I' _ φ.isHomeomorph,
+    ← orientationSheafPushforwardIsoOfHomeomorph_def] at h
 
 /-- The unit of the pullback adjunction followed by the isomorphism of
 `orientationSheafPullbackIsoOfIsLocalHomeomorph`, over an open set `U` of `N`, depends on the
