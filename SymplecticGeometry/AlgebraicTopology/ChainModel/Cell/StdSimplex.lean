@@ -7,10 +7,12 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
 public import TauCeti.Geometry.Convex.ConvexSpace.Topology
+public import Mathlib.Analysis.Convex.Hull
 import SymplecticGeometry.Data.Finset.Image
 import SymplecticGeometry.Topology.PL.Triangulation.StdSimplex
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Defs
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
+import TauCeti.Analysis.Convex.StdSimplex.Faces
 
 /-!
 # The standard simplex on a finite linearly ordered type, as a cell
@@ -56,6 +58,8 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
 
 * `SymplecticGeometry.PLCell.stdSimplex_stratum_le_iff`,
   `SymplecticGeometry.PLCell.stdSimplex_stratum_eq_iff`: the closed and open strata.
+* `SymplecticGeometry.PLCell.range_weights_stdSimplex_face`: the weights of the points of the
+  face of the standard simplex at `V` form the convex hull of the coordinate vertices of `V`.
 * `SymplecticGeometry.PLCell.stdSimplex_dim_top`: the top stratum has dimension
   `Fintype.card ι - 1`.
 * `SymplecticGeometry.PLCell.simplex_dim_top`: the top stratum of the standard `n`-simplex has
@@ -190,6 +194,24 @@ its weights is `V`. -/
 theorem stdSimplex_stratum_eq_iff {x : stdSimplex ι} {V : (stdSimplex ι).Idx} :
     (stdSimplex ι).stratum x = V ↔ (Convexity.StdSimplex.weights x).support = V.val :=
   (stdSimplex_stratum x).symm ▸ Subtype.ext_iff
+
+/-- The weights of the points of the face of the standard simplex at a nonempty set of vertices
+`V` are the points of the convex hull of the coordinate vertices `Pi.single i 1`, `i ∈ V`. -/
+theorem range_weights_stdSimplex_face (V : (stdSimplex ι).Idx) :
+    (range fun x : (stdSimplex ι).face V => ⇑(Convexity.StdSimplex.weights x.val)) =
+      convexHull ℝ ((fun i : ι => Pi.single i (1 : ℝ)) '' (V.val : Set ι)) := by
+  classical
+  ext y
+  rw [TauCeti.mem_convexHull_pi_single_iff]
+  constructor
+  · rintro ⟨x, rfl⟩
+    refine ⟨mem_range_self _, fun i hi => ?_⟩
+    by_contra h
+    exact hi (stdSimplex_stratum_le_iff.mp x.property (Finsupp.mem_support_iff.mpr h))
+  · rintro ⟨⟨p, rfl⟩, hp⟩
+    refine ⟨⟨p, stdSimplex_stratum_le_iff.mpr fun i hi => ?_⟩, rfl⟩
+    by_contra h
+    exact Finsupp.mem_support_iff.mp hi (hp i h)
 
 /-! ### The faces of the triangulation -/
 

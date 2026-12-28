@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BrokenChartBreaks
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelCoords
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainRecords
 
 /-!
@@ -131,15 +130,11 @@ theorem exists_sectionAtStart (hc₀ : c 0 = x) (hcl : c (Fin.last (k + 1)) = y)
   obtain ⟨ℓ₀, hℓH, hℓ0, hℓ, hℓv⟩ :=
     (C.D.B 0).exists_continuousLinearMap_readStable_sub_section ht hd hH₀
   -- The entrance point runs from `x` to `D.c 1`, and the level `b 0` lies between their values.
-  have hb0 := (BoxChainData.forall_segment_of_forall_castSucc_succ hk
-    (hc₀.trans C.cond_start.symm) (hcl.trans C.cond_end.symm) (fun j ↦ (C.c_eq j).symm)
-    (Q := fun s p q ↦ b s ∈ Ioo (f q) (f p)) hb).2.1 rfl
+  have hb0 := (C.forall_segment_mem_Ioo hc₀ hcl hb).2.1 rfl
   have hu : (C.D.B 0).read (C.y₀, 0) ∈ (negGradientFlow g hf).unstableSet x := by
     refine C.isBrokenChainRecord.p_eq_or.resolve_left fun h ↦ ?_
     exact (C.apply_c_one_lt rfl).ne (congrArg f h).symm
-  have hcross := Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
-    (hf.continuous.comp ((negGradientFlow g hf).continuous_eval_const _))
-    hf.continuous.continuousAt hf.continuous.continuousAt
+  have hcross := hf.continuous.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
     ⟨hu, C.isBrokenChainRecord.read_mem_stableSet⟩ hb0
   refine ⟨C.y₀, fun p ↦ ℓ₀ ((C.D.B 0).readStable p - C.y₀),
     -(negGradientFlow g hf).levelCrossingTime f (b 0) ((C.D.B 0).read (C.y₀, 0)), C.R 0,
@@ -195,15 +190,11 @@ theorem exists_sectionAtEnd (hc₀ : c 0 = x) (hcl : c (Fin.last (k + 1)) = y)
     (C.D.B n).exists_continuousLinearMap_readUnstable_sub_section hU ht hv₀ρ hv₀0
       C.isBrokenChainRecord.read_mem_unstableSet hH
   -- The exit point runs from `D.c (n + 1)` to `y`, and the last level lies between their values.
-  have hbl := (BoxChainData.forall_segment_of_forall_castSucc_succ hk
-    (hc₀.trans C.cond_start.symm) (hcl.trans C.cond_end.symm) (fun j ↦ (C.c_eq j).symm)
-    (Q := fun s p q ↦ b s ∈ Ioo (f q) (f p)) hb).2.2 rfl
+  have hbl := (C.forall_segment_mem_Ioo hc₀ hcl hb).2.2 rfl
   have hs : (C.D.B n).read (0, C.v₀) ∈ (negGradientFlow g hf).stableSet y := by
     refine C.isBrokenChainRecord.q_eq_or.resolve_left fun h ↦ ?_
     exact (C.lt_apply_c_last rfl).ne (congrArg f h)
-  have hcross := Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
-    (hf.continuous.comp ((negGradientFlow g hf).continuous_eval_const _))
-    hf.continuous.continuousAt hf.continuous.continuousAt
+  have hcross := hf.continuous.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
     ⟨C.isBrokenChainRecord.read_mem_unstableSet, hs⟩ hbl
   refine ⟨C.v₀, fun p ↦ ℓ ((C.D.B n).unstableEquivKer ((C.D.B n).readUnstable p - C.v₀)),
     (negGradientFlow g hf).levelCrossingTime f (b (Fin.last k)) ((C.D.B n).read (0, C.v₀)),

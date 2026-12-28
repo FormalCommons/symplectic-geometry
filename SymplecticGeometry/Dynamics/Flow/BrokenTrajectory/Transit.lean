@@ -129,11 +129,8 @@ theorem brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime
     (ha : a ∈ Ioo (f r) (f p)) (hb : b ∈ Ioo (f r) (f p)) (hba : b < a) :
     φ.brokenTrajectoryTransitTime f p r c w a b =
       ENNReal.ofReal (levelCrossingTime φ f b z - levelCrossingTime φ f a z) := by
-  have hcont : Continuous fun t ↦ f (φ t z) := hf.comp (φ.continuous_eval_const _)
-  have hτa := apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet hcont
-    hf.continuousAt hf.continuousAt hz ⟨ha.1, ha.2⟩
-  have hτb := apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet hcont
-    hf.continuousAt hf.continuousAt hz ⟨hb.1, hb.2⟩
+  have hτa := hf.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet hz ⟨ha.1, ha.2⟩
+  have hτb := hf.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet hz ⟨hb.1, hb.2⟩
   -- the orbit of `z` meets two distinct levels, so `φ` moves `z`
   have hzs : StrictAnti fun t ↦ f (φ t z) := hstrict z (by
     by_contra! h
