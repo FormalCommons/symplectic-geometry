@@ -276,17 +276,27 @@ theorem smoothingMoebius_def (u : C.V) :
       else 1 :=
   (rfl)
 
+/-- When the transition matrix of the branch matrices from `u` to the base component of its
+class is invertible, it is the matrix of `C.smoothingMoebius Z τ u`. -/
+theorem coe_smoothingMoebius_of_det_ne_zero {u : C.V}
+    (hd : (C.transitionMatrix (C.branchMatrix Z τ)
+      (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u).det ≠ 0) :
+    (C.smoothingMoebius Z τ u : Matrix (Fin 2) (Fin 2) ℂ) =
+      C.transitionMatrix (C.branchMatrix Z τ)
+        (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u := by
+  rw [smoothingMoebius_def, dite_eq_left hd,
+    Matrix.GeneralLinearGroup.val_mkOfDetNeZero]
+
 variable {Z} in
 /-- For invertible coordinate matrices, the matrix of `C.smoothingMoebius Z τ u` is the
 transition matrix of the branch matrices from `u` to the base component of its class. -/
 theorem coe_smoothingMoebius (hZ : ∀ e, (Z e).det ≠ 0) (u : C.V) :
     (C.smoothingMoebius Z τ u : Matrix (Fin 2) (Fin 2) ℂ) =
       C.transitionMatrix (C.branchMatrix Z τ)
-        (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u := by
-  rw [smoothingMoebius_def, dite_eq_left
+        (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u :=
+  C.coe_smoothingMoebius_of_det_ne_zero Z τ
     (det_transitionMatrix_branchMatrix_ne_zero_of_contractClass_eq hZ (fun _ hf ↦ hf)
-      (C.data.contractClass_contractBase _ _))]
-  exact Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
+      (C.data.contractClass_contractBase _ _))
 
 variable {Z} in
 /-- The Möbius transformation of a component in homogeneous coordinates: for invertible

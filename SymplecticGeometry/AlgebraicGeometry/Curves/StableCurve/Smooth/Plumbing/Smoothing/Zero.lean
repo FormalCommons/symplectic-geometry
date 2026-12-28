@@ -88,8 +88,8 @@ theorem smoothingMoebius_zero (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin
     rw [Set.setOf_zero_apply_ne_zero, FlagPairData.contractBase_contractClass_empty,
       transitionMatrix_self]
   refine Units.ext ?_
-  rw [smoothingMoebius_def, dite_eq_left (by rw [h1, Matrix.det_one]; exact one_ne_zero),
-    Matrix.GeneralLinearGroup.val_mkOfDetNeZero, h1, Units.val_one]
+  rw [C.coe_smoothingMoebius_of_det_ne_zero Z 0 (by rw [h1, Matrix.det_one]; exact one_ne_zero),
+    h1, Units.val_one]
 
 /-- With every gluing parameter zero, each special point stays at the point of its vector. -/
 @[simp]
