@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Morse.GradientFlow
 public import TauCeti.Geometry.Manifold.Morse.Stable.Transversality
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
+import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
@@ -304,8 +305,7 @@ theorem mem_criticalPoints_of_chain (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) 
     (hz : ∀ j : Fin (k + 1), z j ∈ (negGradientFlow g hf).unstableSet (c j.castSucc) ∩
       (negGradientFlow g hf).stableSet (c j.succ)) (i : Fin (k + 2)) :
     c i ∈ criticalPoints 𝓘(ℝ, E) f :=
-  Fin.cases (mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf (hz 0).1)
-    (fun j ↦ mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf (hz j).2) i
+  (forall_negGradientFlow_eq_self_iff g hf).1 (Flow.fixed_of_chain hz i)
 
 /-- **A point along whose orbit `f` is constant is critical**: it is a rest point of the negative
 gradient flow, and those are the critical points of `f`. -/
