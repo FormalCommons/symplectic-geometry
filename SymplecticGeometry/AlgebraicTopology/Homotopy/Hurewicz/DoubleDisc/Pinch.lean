@@ -38,6 +38,8 @@ The proof has three steps.
 * `SymplecticGeometry.sphericalClass_doubledDisc_self`: the doubled disc of a map with itself has
   spherical class `0`.
 * `SymplecticGeometry.sphericalClass_doubledDisc_spherePinch`: the identity above.
+* `SymplecticGeometry.sphereCutOuter_spherePinch_apply_coe_of_mem_sphere`: the pinched map, made
+  constant inside the middle circle, is still `w` on the outer circle.
 
 ## References
 
@@ -62,6 +64,19 @@ theorem sphericalClass_doubledDisc_self (z : ℂ) {r : ℝ} (hr : 0 < r) {g : �
     sphericalClass (doubledDisc z hr g g hg hg (eqOn_refl _ _)) = 0 :=
   (sphericalClass_eq_of_homotopic (doubledDisc_self_homotopic_const z hr hg)).trans
     (sphericalClass_const _)
+
+/-- Pinching `w` to `c` on the closed annulus `ρ₁ ≤ ‖y - z‖ ≤ ρ₂`, `ρ₁ < ρ₂`, and then making it
+`c` inside the middle circle of radius `(ρ₁ + ρ₂) / 2` leaves `w` unchanged on the outer circle
+`sphere z ρ₂`. -/
+theorem sphereCutOuter_spherePinch_apply_coe_of_mem_sphere {W : Set (X × X)}
+    {l : X × X → I → X} (h : TauCeti.IsEquiconnecting W l) (w : C(OnePoint ℂ, X)) {z : ℂ}
+    {ρ₁ ρ₂ : ℝ} {c : X} (hw : ∀ y : ℂ, ρ₁ ≤ ‖y - z‖ → ‖y - z‖ ≤ ρ₂ → (w y, c) ∈ W)
+    (hρ : ρ₁ < ρ₂) {y : ℂ} (hy : y ∈ sphere z ρ₂) :
+    sphereCutOuter (spherePinch h w z ρ₁ ρ₂ c hw) z ((ρ₁ + ρ₂) / 2) c
+      (fun _ hq ↦ spherePinch_apply_coe_of_mem_sphere h w hw hρ hq) y = w y := by
+  rw [mem_sphere, dist_eq_norm] at hy
+  rw [sphereCutOuter_apply_coe_of_notMem_ball _ _ (by rw [mem_ball, dist_eq_norm]; linarith),
+    spherePinch_apply_coe_of_le_or_le h w hw (Or.inr hy.ge)]
 
 /-- **The doubled disc of a sphere pinched on an annulus.** Let `w` stay `W`-close to `c` on the
 closed annulus `ρ₁ ≤ ‖y - z‖ ≤ ρ₂`, with `ρ₁ < ρ₂` and `r = (ρ₁ + ρ₂) / 2 ≥ 0`, let `P` be `w`
