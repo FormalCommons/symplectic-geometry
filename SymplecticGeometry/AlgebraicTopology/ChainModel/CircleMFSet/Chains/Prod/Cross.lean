@@ -23,7 +23,7 @@ This file proves the Leibniz rule for the differential of such a product of gene
 degree `n + 1` for `p + q = n` through `SymplecticGeometry.MFSet.Family.Generator.cast`
 (`SymplecticGeometry.CircleMFSet.intDifferential_intChainsLof_cast_prod`) [Pardon2016, §8.7]. The
 model circle has no stratum of codimension one, so the strata of codimension one of the base
-cell are the `((s, ⊤), ⊤)` and the `((⊤, t), ⊤)` (`PLCell.finsum_codimOne_prod_circle`, then
+cell are the `((s, ⊤), ⊤)` and the `((⊤, t), ⊤)` (`PLCell.finsum_codimOne_prod_of_isEmpty`, then
 `PLCell.finsum_codimOne_prod`). The faces there are products of a face of one generator with
 the other (`SymplecticGeometry.CircleMFSet.EquivariantFamily.faceAt_prod_left`,
 `SymplecticGeometry.CircleMFSet.EquivariantFamily.faceAt_prod_right`), and the face coefficients
@@ -244,8 +244,8 @@ theorem intDifferential_intChainsLof_cast_prod (w : PLCell.circle.orientation �
                 ((Y.base.cell g.idx).orientationProd (Y'.base.cell (Y'.base.faceIdx g'.idx t.val))
                   ⊤ ⊤ (z ⊗ₜ Y'.base.faceCoeff g'.idx t.val t.property z') ⊗ₜ w)) := by
   refine (intDifferential_intChainsLof _ _).trans ?_
-  refine (PLCell.finsum_codimOne_prod_circle
-    ((Y.base.cell g.idx).prod (Y'.base.cell g'.idx)) _).trans ?_
+  refine (PLCell.finsum_codimOne_prod_of_isEmpty
+    ((Y.base.cell g.idx).prod (Y'.base.cell g'.idx)) PLCell.circle _).trans ?_
   refine (PLCell.finsum_codimOne_prod (X := Y.base.cell g.idx) (Y := Y'.base.cell g'.idx) _).trans
     ?_
   rw [smul_finsum' _ (Set.toFinite _)]

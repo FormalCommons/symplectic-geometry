@@ -200,8 +200,8 @@ theorem intDifferential_comp_intTransfer (w : PLCell.circle.orientation ⊤) (n 
     map_finsum _ (Set.toFinite _)]
   -- The strata of codimension one of the total cell are the `(s, ⊤)` with `s` of codimension one
   -- in the base cell, since the model circle has a single stratum
-  -- (`PLCell.finsum_codimOne_prod_circle`).
-  refine (PLCell.finsum_codimOne_prod_circle (Y.base.cell g.idx) _).trans
+  -- (`PLCell.finsum_codimOne_prod_of_isEmpty`).
+  refine (PLCell.finsum_codimOne_prod_of_isEmpty (Y.base.cell g.idx) PLCell.circle _).trans
     (finsum_congr fun s => ?_)
   rw [intTransfer_intChainsLof]
   -- The face coefficient of the total cell at `(s, ⊤)` is that of the base tensored with `w`.
