@@ -253,6 +253,16 @@ theorem x_mem_unstableSet_inter_stableSet {j : ℕ} (hj : j < n) :
       (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) :=
   ⟨hb.x_mem_unstableSet j hj, Flow.mem_stableSet.2 (hb.tendsto_x j hj)⟩
 
+/-- The exit point `w j` of the tower from box `j < n` comes from `D.c (j + 1)` in backward time
+and tends to `D.c (j + 2)` in forward time: it lies on the orbit of `x j`. -/
+theorem w_mem_unstableSet_inter_stableSet {j : ℕ} (hj : j < n) :
+    w j ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
+      (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) := by
+  obtain ⟨t, hw⟩ := ht.exists_eq_negGradientFlow hj
+  rw [hw]
+  exact Flow.isInvariant_unstableSet_inter_stableSet _ _ _ t
+    (hb.x_mem_unstableSet_inter_stableSet hj)
+
 /-- The first point of the broken chain lies on the orbit of `(D.B 0).read (y₀, 0)`. -/
 theorem fst_mem_orbit :
     (P (0, s, v₀)).1 ∈ (negGradientFlow g hf).orbit ((D.B 0).read (y₀, 0)) :=
@@ -623,9 +633,7 @@ theorem IsGluingTower.chainLevelPoints_eq_brokenRecordThrough
   have hL := fun i ↦ IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb (horb i)
     (Flow.value_mem_Icc_of_chain hf.continuous (antitone_negGradientFlow g hf) hz
       (Or.inr ⟨i, 0, Flow.map_zero_apply _ _⟩))
-  have hcrit : ∀ j, c j ∈ criticalPoints 𝓘(ℝ, E) f := Fin.cases
-    (mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf (hz 0).1)
-    fun i ↦ mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf (hz i).2
+  have hcrit := mem_criticalPoints_of_chain g hf hz
   have hrec := Flow.eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem (x := c)
     hf.continuous (fun _ ↦ strictAnti_negGradientFlow g hf) hcc hb.dense
     (fun i j ↦ (hb.lv_ne i _ (hcrit j)).symm) hb.mem_brokenTrajectorySpace

@@ -234,6 +234,20 @@ theorem BrokenTrajectoryChart.isCompact_K {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ)
     rw [hK]
     exact (C.D.B n).isCompact_setOf_unstableEquivKer_sub_mem_inter_closedBall H C.v₀ ε
 
+/-- The exit vector `C.v₀` of a `BrokenTrajectoryChart` lies in its set `C.K` of exit vectors:
+`K = {0}` and `v₀ = 0` if `be`, and `K` is a slice through `v₀` cut to a closed ball otherwise. -/
+theorem BrokenTrajectoryChart.v₀_mem_K {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {bs be : Bool}
+    {n k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {I : Type*} {lv : I → ℝ} {x y : M}
+    {c : Fin (k + 2) → M} {z : Fin (k + 1) → M}
+    (C : BrokenTrajectoryChart g hf bs be hk lv x y c z) :
+    C.v₀ ∈ C.K := by
+  cases be with
+  | true => rw [C.K_eq rfl, C.v₀_eq rfl]; exact mem_singleton 0
+  | false =>
+    obtain ⟨-, H, -, -, -, -, -, ε, hε, hK⟩ := C.exists_K_eq rfl
+    rw [hK]
+    exact ⟨by simp, Metric.mem_closedBall_self hε.le⟩
+
 /-- The base set `S₀` of a `BrokenTrajectoryChart` contains `y₀`. -/
 theorem BrokenTrajectoryChart.y₀_mem {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {bs be : Bool}
     {n k : ℕ} {hk : n + 1 = bs.toNat + k + be.toNat} {I : Type*} {lv : I → ℝ} {x y : M}
