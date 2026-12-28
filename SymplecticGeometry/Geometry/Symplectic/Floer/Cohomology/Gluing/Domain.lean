@@ -25,9 +25,10 @@ parameters, after Pardon's Appendix C [Pardon2016], form the structure
 * a complex parameter `τ f` at each node `f` that is not a break, the plumbing parameter of a
   bubble node;
 * positions `y` of the special points of the domain, in the slice
-  `Floer.TrajectoryDomain.stratumSlice` of the parameters along the stratum, which keeps on each
-  component as many special points in place as its reparametrizations can move
-  (`Trajectory/MoveSpecialPoints.lean`);
+  `Floer.TrajectoryDomain.stratumSlice` of the parameters along the stratum, which keeps in place
+  the special points at `0` and `∞` of each cylinder and `min 3 k` of the `k` special points of
+  each sphere component (`Trajectory/MoveSpecialPoints.lean`); the translations of the cylinders
+  and the reparametrizations of the spheres with fewer than three special points remain;
 * for each flow line `x.flowLine i`, nonnegative weights `c i v` at the vertices `v` of `𝔰`
   strictly between its end vertex and its start vertex at which its barycentric coordinates
   vanish (`Floer.ThickenedTrajectory.faceVertices`): the coordinates of the faces of the simplex
@@ -42,7 +43,8 @@ parameters `g.breakParam`, which are `0` at the cut pairs, and the node paramete
 special points of `x.domain` to the positions `y` (`Floer.TrajectoryDomain.stratumDeform`), then
 glues it at these parameters, for radii `hr` that fit the necks. At the parameter `0` it is
 isomorphic to `x.domain` (`Floer.ThickenedTrajectory.GluingParam.glueDomainZeroIso`), by the
-isomorphism `Floer.TrajectoryDomain.glueZeroIso`.
+isomorphism `Floer.TrajectoryDomain.glueZeroIso` carried along `deformDomain_zero`
+(`Floer.TrajectoryDomain.glueIsoOfEqZero`).
 
 ## Main definitions
 
@@ -92,6 +94,12 @@ of `𝔰`, read through `orbitGeneratorsSigmaEquiv`. Such a break is never glued
 def IsCutBreak (j : Fin x.domain.length) : Prop :=
   x.isBrokenAtLeast.capping.orbit j.castSucc.succ ∈ orbitGeneratorsSigmaEquiv hω σ p q h '' 𝔰.cuts
 
+variable {x} in
+theorem isCutBreak_iff {j : Fin x.domain.length} :
+    x.IsCutBreak j ↔ x.isBrokenAtLeast.capping.orbit j.castSucc.succ ∈
+      orbitGeneratorsSigmaEquiv hω σ p q h '' 𝔰.cuts :=
+  Iff.rfl
+
 /-- **The vertices of the face coordinates of a flow line**: the vertices `v` of `𝔰` strictly
 between the end vertex and the start vertex of the flow line `x.flowLine i` at which its
 barycentric coordinates vanish. The flow line does not depend on the time at which they are
@@ -99,6 +107,12 @@ read; they are read at time `0`. -/
 def faceVertices (i : Fin (x.domain.length + 1)) : Set (Fin (n + 1)) :=
   {v | v ∈ 𝔰.vertices ∧ (x.flowLine i).endVertex < v ∧ v < (x.flowLine i).startVertex ∧
     simplexCoordsToBary n (x.flowLine i 0) v = 0}
+
+variable {x} in
+theorem mem_faceVertices_iff {i : Fin (x.domain.length + 1)} {v : Fin (n + 1)} :
+    v ∈ x.faceVertices i ↔ v ∈ 𝔰.vertices ∧ (x.flowLine i).endVertex < v ∧
+      v < (x.flowLine i).startVertex ∧ simplexCoordsToBary n (x.flowLine i 0) v = 0 :=
+  Iff.rfl
 
 /-- **The gluing parameters of a thickened trajectory** `x` ([Pardon2016], §C.1 and §C.3):
 
@@ -141,19 +155,19 @@ instance : Zero x.GluingParam where
       c_nonneg := fun _ _ ↦ le_rfl }
 
 @[simp]
-theorem zero_a : (0 : x.GluingParam).a = 0 :=
+theorem a_zero : (0 : x.GluingParam).a = 0 :=
   rfl
 
 @[simp]
-theorem zero_τ : (0 : x.GluingParam).τ = 0 :=
+theorem τ_zero : (0 : x.GluingParam).τ = 0 :=
   rfl
 
 @[simp]
-theorem zero_y : (0 : x.GluingParam).y = 0 :=
+theorem y_zero : (0 : x.GluingParam).y = 0 :=
   rfl
 
 @[simp]
-theorem zero_c (i : Fin (x.domain.length + 1)) : (0 : x.GluingParam).c i = 0 :=
+theorem c_zero (i : Fin (x.domain.length + 1)) : (0 : x.GluingParam).c i = 0 :=
   rfl
 
 variable (g : x.GluingParam)
@@ -195,7 +209,7 @@ theorem breakParam_zero : (0 : x.GluingParam).breakParam = 0 := by
   ext j
   by_cases hj : x.IsCutBreak j
   · rw [breakParam_of_isCutBreak _ hj, Pi.zero_apply]
-  · rw [breakParam_of_not_isCutBreak _ hj, zero_a, Pi.zero_apply, Pi.zero_apply]
+  · rw [breakParam_of_not_isCutBreak _ hj, a_zero, Pi.zero_apply, Pi.zero_apply]
 
 open scoped Classical in
 /-- **The parameters of all nodes**: `τ f` at a node that is not a break, and `0` at a break,
@@ -219,7 +233,7 @@ theorem nodeParam_zero : (0 : x.GluingParam).nodeParam = 0 := by
   by_cases hf : f ∈ range x.domain.breakNode
   · obtain ⟨j, rfl⟩ := hf
     rw [nodeParam_breakNode, Pi.zero_apply]
-  · rw [nodeParam_of_notMem_range _ hf, zero_τ, Pi.zero_apply, Pi.zero_apply]
+  · rw [nodeParam_of_notMem_range _ hf, τ_zero, Pi.zero_apply, Pi.zero_apply]
 
 open scoped Classical in
 /-- **The face coordinates of a flow line at all vertices**: `c i v` at a vertex of
@@ -249,13 +263,13 @@ theorem faceCoord_nonneg (i : Fin (x.domain.length + 1)) : 0 ≤ g.faceCoord i :
 flow lines stay in the face of the simplex spanned by `𝔰.vertices`. -/
 theorem faceCoord_of_notMem_vertices {i : Fin (x.domain.length + 1)} {v : Fin (n + 1)}
     (hv : v ∉ 𝔰.vertices) : g.faceCoord i v = 0 :=
-  g.faceCoord_of_notMem fun h ↦ hv h.1
+  g.faceCoord_of_notMem fun h ↦ hv (mem_faceVertices_iff.1 h).1
 
 @[simp]
 theorem faceCoord_zero (i : Fin (x.domain.length + 1)) : (0 : x.GluingParam).faceCoord i = 0 := by
   ext v
   by_cases hv : v ∈ x.faceVertices i
-  · rw [faceCoord_of_mem _ hv, zero_c, Pi.zero_apply, Pi.zero_apply]
+  · rw [faceCoord_of_mem _ hv, c_zero, Pi.zero_apply, Pi.zero_apply]
   · rw [faceCoord_of_notMem _ hv, Pi.zero_apply]
 
 /-! ### The glued domain -/
@@ -290,26 +304,23 @@ theorem glueBreakParam_def (j : Fin g.deformDomain.length) :
 
 theorem glueBreakParam_nonneg : 0 ≤ g.glueBreakParam := fun _ ↦ g.breakParam_nonneg _
 
-/-- **The node parameters of the moved domain**, which has the nodes of `x.domain`. -/
-def glueNodeParam : g.deformDomain.Flag → ℂ :=
-  g.nodeParam
-
-theorem glueNodeParam_def : g.glueNodeParam = g.nodeParam :=
-  (rfl)
-
 /-- **The glued domain of a gluing parameter**: the domain of `x` with its special points moved
 to the positions `y` (`deformDomain`), glued by `TrajectoryDomain.glue` at the break parameters
 `breakParam`, which keep the breaks at the cut pairs, and the node parameters `nodeParam`, for
-radii `hr` that fit the necks. -/
+radii `hr` that fit the necks.
+
+Its body is exposed, so that other files see its components and nodes as those of the glued
+domain `TrajectoryDomain.glue`. -/
+@[expose]
 def glueDomain (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
-    g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.glueNodeParam) r) :
+    g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r) :
     TrajectoryDomain :=
-  g.deformDomain.glue g.glueBreakParam g.glueNodeParam hr g.glueBreakParam_nonneg
+  g.deformDomain.glue g.glueBreakParam g.nodeParam hr g.glueBreakParam_nonneg
 
 theorem glueDomain_def (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
-    g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.glueNodeParam) r) :
+    g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r) :
     g.glueDomain hr =
-      g.deformDomain.glue g.glueBreakParam g.glueNodeParam hr g.glueBreakParam_nonneg :=
+      g.deformDomain.glue g.glueBreakParam g.nodeParam hr g.glueBreakParam_nonneg :=
   (rfl)
 
 /-- At the parameter `0` no special point moves. -/
@@ -322,39 +333,47 @@ theorem glueBreakParam_zero : (0 : x.GluingParam).glueBreakParam = 0 := by
   ext j
   rw [glueBreakParam_def, breakParam_zero, Pi.zero_apply, Pi.zero_apply]
 
-@[simp]
-theorem glueNodeParam_zero : (0 : x.GluingParam).glueNodeParam = 0 :=
-  nodeParam_zero
-
-/-- An isomorphism from a domain glued at zero parameters to the domain, through an equality of
-domains and of parameters. -/
-private def glueIsoOfEq {D D' : TrajectoryDomain} (hD : D' = D) {a : Fin D'.length → ℝ}
-    {t : D'.Flag → ℂ} (ha : a = 0) (ht : t = 0)
-    (hr : ∃ r, D'.NeckDiscs D'.centeredCoord D'.specialVector (D'.glueParam a t) r)
-    (ha₀ : 0 ≤ a) : (D'.glue a t hr ha₀).toTreeCurve.Iso D.toTreeCurve := by
-  subst hD ha ht
-  exact TrajectoryDomain.glueZeroIso hr
+variable (hr : ∃ r, (0 : x.GluingParam).deformDomain.NeckDiscs
+  (0 : x.GluingParam).deformDomain.centeredCoord (0 : x.GluingParam).deformDomain.specialVector
+  ((0 : x.GluingParam).deformDomain.glueParam (0 : x.GluingParam).glueBreakParam
+    (0 : x.GluingParam).nodeParam) r)
 
 /-- **At the parameter `0` the glued domain is the domain of `x`**: the isomorphism of trees of
-spheres `TrajectoryDomain.glueZeroIso`, which sends the class of each component to that
+spheres `TrajectoryDomain.glueIsoOfEqZero`, which sends the class of each component to that
 component, by the identity of the sphere. -/
-def glueDomainZeroIso
-    (hr : ∃ r, (0 : x.GluingParam).deformDomain.NeckDiscs
-      (0 : x.GluingParam).deformDomain.centeredCoord
-      (0 : x.GluingParam).deformDomain.specialVector
-      ((0 : x.GluingParam).deformDomain.glueParam (0 : x.GluingParam).glueBreakParam
-        (0 : x.GluingParam).glueNodeParam) r) :
-    ((0 : x.GluingParam).glueDomain hr).toTreeCurve.Iso x.domain.toTreeCurve :=
-  glueIsoOfEq deformDomain_zero glueBreakParam_zero glueNodeParam_zero hr _
+def glueDomainZeroIso : ((0 : x.GluingParam).glueDomain hr).toTreeCurve.Iso x.domain.toTreeCurve :=
+  TrajectoryDomain.glueIsoOfEqZero deformDomain_zero glueBreakParam_zero nodeParam_zero hr _
+
+/-- The isomorphism `glueDomainZeroIso` is the identity on each sphere. -/
+@[simp]
+theorem snd_glueDomainZeroIso (p : Σ _ : ((0 : x.GluingParam).glueDomain hr).V, OnePoint ℂ) :
+    (glueDomainZeroIso hr p).2 = p.2 :=
+  TrajectoryDomain.snd_glueIsoOfEqZero _ _ _ _ _ p
+
+/-- The isomorphism `glueDomainZeroIso` sends the point `z` of the class of a component `u` of the
+moved domain to the point `z` of the component of `x.domain` that `u` is. -/
+theorem glueDomainZeroIso_mk (u : (0 : x.GluingParam).deformDomain.V) (z : OnePoint ℂ) :
+    glueDomainZeroIso hr ⟨TrajectoryDomain.glueComponentEquiv hr
+      (0 : x.GluingParam).glueBreakParam_nonneg
+      ((0 : x.GluingParam).deformDomain.data.contractClass _ u), z⟩ =
+      (⟨cast (congrArg (fun D : TrajectoryDomain ↦ D.V) deformDomain_zero) u, z⟩ :
+        Σ _ : x.domain.V, OnePoint ℂ) :=
+  TrajectoryDomain.glueIsoOfEqZero_mk _ _ _ _ _ u z
+
+/-- The isomorphism `glueDomainZeroIso` sends each branch of a node of the glued domain to the
+same branch of the node of `x.domain` that it names. -/
+theorem branchEquiv_glueDomainZeroIso (fb : ((0 : x.GluingParam).glueDomain hr).Flag × Bool) :
+    (glueDomainZeroIso hr).toIso.branchEquiv fb =
+      cast (congrArg (fun D : TrajectoryDomain ↦ D.Flag × Bool) deformDomain_zero)
+        (((0 : x.GluingParam).deformDomain.toTreeCurve.smoothingNodeEquiv
+          ((0 : x.GluingParam).deformDomain.glueParam (0 : x.GluingParam).glueBreakParam
+            (0 : x.GluingParam).nodeParam) hr
+          (0 : x.GluingParam).deformDomain.eq_of_det_specialVector_eq_zero fb.1 :
+            (0 : x.GluingParam).deformDomain.Flag), fb.2) :=
+  TrajectoryDomain.branchEquiv_glueIsoOfEqZero _ _ _ _ _ fb
 
 /-- The glued domain at the parameter `0` has as many cylinders as `x.domain`. -/
-theorem length_glueDomain_zero
-    (hr : ∃ r, (0 : x.GluingParam).deformDomain.NeckDiscs
-      (0 : x.GluingParam).deformDomain.centeredCoord
-      (0 : x.GluingParam).deformDomain.specialVector
-      ((0 : x.GluingParam).deformDomain.glueParam (0 : x.GluingParam).glueBreakParam
-        (0 : x.GluingParam).glueNodeParam) r) :
-    ((0 : x.GluingParam).glueDomain hr).length = x.domain.length :=
+theorem length_glueDomain_zero : ((0 : x.GluingParam).glueDomain hr).length = x.domain.length :=
   TrajectoryDomain.length_eq_of_iso (glueDomainZeroIso hr)
 
 end GluingParam

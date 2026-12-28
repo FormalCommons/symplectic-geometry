@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Stratum
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Basic
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 
 /-!
 # A trajectory domain with its special points moved
@@ -32,12 +32,15 @@ domain `SymplecticGeometry.Floer.TrajectoryDomain.stratumDeform D s hs hs₀`. T
 the nodes and of the points of attachment are among the parameters of the glued domains of
 Pardon's Appendix C.
 
-Moving the special points of a component by a Möbius transformation of it gives an isomorphic
-domain. The slice `SymplecticGeometry.Floer.TrajectoryDomain.stratumSlice D` of the parameters
-along the stratum keeps, on each component with `k` special points, a choice of `min 3 k` of them
-in place (`SymplecticGeometry.Floer.TrajectoryDomain.sliceIndices`), among them the points at `0`
-and `∞` of a cylinder; its parameters can be given to `stratumDeform`
-(`SymplecticGeometry.Floer.TrajectoryDomain.eq_zero_of_mem_stratumSlice`).
+The slice `SymplecticGeometry.Floer.TrajectoryDomain.stratumSlice D` of the parameters along the
+stratum keeps some special points in place
+(`SymplecticGeometry.Floer.TrajectoryDomain.sliceIndices`): on a cylinder, only those at `0` and
+`∞`, so that the other special points of a cylinder move freely on it; on a sphere component
+with `k` special points, a choice of `min 3 k` of them. A Möbius transformation of a sphere that
+keeps three distinct points is the identity, so on a sphere component with at least three special
+points the slice leaves no reparametrization; on one with fewer, and on the cylinders, whose
+translations stay, it does not remove every symmetry. Its parameters can be given to
+`stratumDeform` (`SymplecticGeometry.Floer.TrajectoryDomain.eq_zero_of_mem_stratumSlice`).
 
 ## Main definitions
 
@@ -333,62 +336,45 @@ theorem mem_cylinderEndIndices_iff {p : D.Flag × Bool ⊕ Fin 2} :
   simp [cylinderEndIndices]
 
 open scoped Classical in
-/-- The special points of `D` on the component `v`. -/
-def componentIndices (v : D.V) : Finset (D.Flag × Bool ⊕ Fin 2) :=
-  {p | (D.marking.specialPoint p).1 = v}
+/-- **The special points that the slice fixes on a component.** On a cylinder `v`, its special
+points at `0` and `∞`; the other special points of a cylinder stay free, since a trajectory has
+no rotation of a cylinder among its isomorphisms. On a sphere component `v` with `k` special
+points, a choice of `min 3 k` of them. Only the identity of `PSL(2, ℂ)` keeps three distinct
+points of the sphere, so on a sphere with at least three special points this removes its
+reparametrizations; on one with fewer, some reparametrizations remain. -/
+def sliceIndices (v : D.V) : Finset (D.Flag × Bool ⊕ Fin 2) :=
+  if v ∈ range D.cylinders then
+    (D.marking.componentIndices v).filter (· ∈ D.cylinderEndIndices)
+  else (Finset.exists_subset_card_eq (min_le_right 3 (D.marking.componentIndices v).card)).choose
 
 variable {D} in
-@[simp]
-theorem mem_componentIndices_iff {v : D.V} {p : D.Flag × Bool ⊕ Fin 2} :
-    p ∈ D.componentIndices v ↔ (D.marking.specialPoint p).1 = v := by
+theorem sliceIndices_of_mem_range {v : D.V} (hv : v ∈ range D.cylinders) :
+    D.sliceIndices v = (D.marking.componentIndices v).filter (· ∈ D.cylinderEndIndices) := by
   classical
-  simp [componentIndices]
+  simp only [sliceIndices, hv, ↓reduceIte]
 
-/-- At most two special points of a component sit at `0` and `∞` of a cylinder. -/
-theorem card_filter_cylinderEndIndices_le (v : D.V) :
-    ((D.componentIndices v).filter (· ∈ D.cylinderEndIndices)).card ≤ 2 := by
+variable {D} in
+theorem card_sliceIndices_of_notMem_range {v : D.V} (hv : v ∉ range D.cylinders) :
+    (D.sliceIndices v).card = min 3 (D.marking.componentIndices v).card := by
   classical
-  calc _ ≤ ({((0 : ℂ) : OnePoint ℂ), ∞} : Finset (OnePoint ℂ)).card := by
-        refine Finset.card_le_card_of_injOn (fun p ↦ (D.marking.specialPoint p).2) ?_ ?_
-        · intro p hp
-          simp only [Finset.coe_filter, mem_componentIndices_iff, mem_ofPred_eq] at hp
-          simpa using (mem_cylinderEndIndices_iff.1 hp.2).2
-        · intro p hp q hq hpq
-          simp only [Finset.coe_filter, mem_componentIndices_iff, mem_ofPred_eq] at hp hq
-          exact D.marking.eq_of_specialPoint_snd_eq (hp.1.trans hq.1.symm) hpq
-    _ ≤ 2 := Finset.card_le_two
+  simp only [sliceIndices, hv, ↓reduceIte]
+  exact (Finset.exists_subset_card_eq (min_le_right 3 _)).choose_spec.2
 
-/-- On each component, some `min 3 k` of its `k` special points contain those at `0` and `∞`
-of a cylinder. -/
-theorem exists_sliceIndices (v : D.V) :
-    ∃ S ⊆ D.componentIndices v,
-      (D.componentIndices v).filter (· ∈ D.cylinderEndIndices) ⊆ S ∧
-        S.card = min 3 (D.componentIndices v).card := by
+theorem sliceIndices_subset (v : D.V) : D.sliceIndices v ⊆ D.marking.componentIndices v := by
   classical
-  obtain ⟨S, h₁, h₂, h₃⟩ := Finset.exists_subsuperset_card_eq
-    (Finset.filter_subset (· ∈ D.cylinderEndIndices) (D.componentIndices v))
-    (le_min ((D.card_filter_cylinderEndIndices_le v).trans (by norm_num : 2 ≤ 3))
-      (Finset.card_filter_le _ _)) (min_le_right _ _)
-  exact ⟨S, h₂, h₁, h₃⟩
-
-/-- **The special points that the slice fixes on a component.** On the component `v`, a choice
-of `min 3 k` of its `k` special points that contains those at `0` and `∞` if `v` is a
-cylinder. Only the identity of `PSL(2, ℂ)` keeps three distinct points of the sphere, and the
-elements keeping `0` and `∞` are the dilations `z ↦ λ z`, so keeping these points in place
-removes the reparametrizations of the components from the positions of the special points. -/
-def sliceIndices (v : D.V) : Finset (D.Flag × Bool ⊕ Fin 2) :=
-  (D.exists_sliceIndices v).choose
-
-theorem sliceIndices_subset (v : D.V) : D.sliceIndices v ⊆ D.componentIndices v :=
-  (D.exists_sliceIndices v).choose_spec.1
+  by_cases hv : v ∈ range D.cylinders
+  · rw [sliceIndices_of_mem_range hv]
+    exact Finset.filter_subset _ _
+  · simp only [sliceIndices, hv, ↓reduceIte]
+    exact (Finset.exists_subset_card_eq (min_le_right 3 _)).choose_spec.1
 
 theorem filter_cylinderEndIndices_subset_sliceIndices (v : D.V) :
-    (D.componentIndices v).filter (· ∈ D.cylinderEndIndices) ⊆ D.sliceIndices v :=
-  (D.exists_sliceIndices v).choose_spec.2.1
-
-theorem card_sliceIndices (v : D.V) :
-    (D.sliceIndices v).card = min 3 (D.componentIndices v).card :=
-  (D.exists_sliceIndices v).choose_spec.2.2
+    (D.marking.componentIndices v).filter (· ∈ D.cylinderEndIndices) ⊆ D.sliceIndices v := by
+  by_cases hv : v ∈ range D.cylinders
+  · rw [sliceIndices_of_mem_range hv]
+  · intro p hp
+    rw [Finset.mem_filter, Marking.mem_componentIndices_iff, mem_cylinderEndIndices_iff] at hp
+    exact absurd (hp.1 ▸ hp.2.1) hv
 
 /-- **The slice of the parameters along the stratum**: the parameters `s` along the stratum that
 vanish at the special points of `sliceIndices`, so that on each component these points stay in
@@ -414,7 +400,7 @@ theorem eq_zero_of_mem_stratumSlice {s : D.Flag × Bool ⊕ Fin 2 → ℂ} (hs :
       (D.marking.specialPoint p).2 = ∞) : s p = 0 := by
   classical
   refine hs.2 _ p (D.filter_cylinderEndIndices_subset_sliceIndices (D.marking.specialPoint p).1 ?_)
-  rw [Finset.mem_filter, mem_componentIndices_iff]
+  rw [Finset.mem_filter, Marking.mem_componentIndices_iff]
   exact ⟨rfl, mem_cylinderEndIndices_iff.2 ⟨hp, h⟩⟩
 
 variable (D) in
