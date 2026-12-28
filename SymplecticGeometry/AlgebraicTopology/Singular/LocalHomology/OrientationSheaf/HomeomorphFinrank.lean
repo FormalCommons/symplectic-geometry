@@ -51,7 +51,7 @@ For a homeomorphism `φ : M ≃ₜ N` the stalk isomorphisms of
 `SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph`, with their germ lemma, their
 comparison `orientationSheafStalkIsoOfFinrankEqOfHomeomorph_eq` with the first form, and the same
 naturality for homeomorphisms `a : M ≃ₜ M` and `b : N ≃ₜ N`, the theorem
-`orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom`
+`orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom`.
 
 When `M` carries charts on models `I₁` and `I₂` on `E₁` and `E₂` with the same manifold interior,
 its two orientation sheaves are equal
@@ -243,15 +243,11 @@ theorem orientationSheafStalkIsoOfFinrankEqOfHomeomorph_eq (hE : finrank ℝ E�
     (φ : M ≃ₜ N) (x : M) :
     orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ x =
       orientationSheafStalkIsoOfFinrankEq k I₁ I₂ hE φ.toContinuousMap φ.isHomeomorph x := by
-  rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def]
-  -- `exact`: the pushforward along `(TopCat.isoOfHomeo φ).hom` is that along
-  -- `TopCat.ofHom φ.toContinuousMap` only by unfolding, so the statement is not type-correct for
-  -- `rw` at reducible transparency
-  exact congrArg (fun e : (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-        (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj
-        (orientationSheaf k M I₁) ≅ orientationSheaf k N I₂ ↦
-      TopCat.Presheaf.stalkIsoOfPushforwardIso φ.isInducing ((TopCat.Sheaf.forget _ _).mapIso e) x)
-    (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq k I₁ I₂ hE φ)
+  rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
+    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq]
+  -- `rfl`: `stalkIsoOfPushforwardIso` along `(TopCat.isoOfHomeo φ).hom` is the one along
+  -- `TopCat.ofHom φ.toContinuousMap` by unfolding `TopCat.isoOfHomeo`
+  rfl
 
 /-- `orientationSheafStalkIsoOfFinrankEqOfHomeomorph` sends the germ at `x` of a section over the
 preimage `φ⁻¹ V` of an open set `V` of `N` to the germ at `φ x` of its image over `V` under
@@ -372,7 +368,6 @@ theorem orientationSheafStalkIsoOfFinrankEq_hom_comp_orientationSheafStalkIsoOfI
   rw [← cancel_mono (orientationSheafStalkIsoOfMemInterior k N I₂ ⟨b (φ x), hq⟩).hom]
   simp only [Category.assoc]
   rw [e4, reassoc_of% e3, reassoc_of% e5, e6, e1, reassoc_of% e2]
-
 
 /-- **Naturality of the stalk isomorphism**, for homeomorphisms: for `φ : M ≃ₜ N`, `a : M ≃ₜ M`
 and `b : N ≃ₜ N` with `φ ∘ a = b ∘ φ`, and a point `x` of the interior of `M` for `I₁`, the stalk

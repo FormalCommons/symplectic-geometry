@@ -379,9 +379,7 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_left (I : Finset 
       (orientationSheafStalkIsoOfHomeomorph k _ _
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I g)
         (𝒜.regLocusBoundaryHomeomorph I hf x)).hom).trans ?_))
-  · -- the germ lemma of the equivariant structure has the transports in the `IsHomeomorph` form
-    rw [orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph]
-    exact (whisker_eq _
+  · exact (whisker_eq _
       (orientationSheafEquivariantStructure_iso_hom_app_germ k _ _ g _ _ hx)).trans
         (TopCat.Presheaf.germ_res'_assoc _ _ _ _ _)
   · exact (Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
@@ -461,7 +459,8 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_right (I : Finset
   simp only [Category.assoc]
   rw [regLocusOrientationSheafEquivariantStructure_def, orientationSheafEquivariantStructure_iso,
     Functor.mapIso_hom]
-  simp only [TopCat.Sheaf.forget, ObjectProperty.ι_map]
+  simp only [TopCat.Sheaf.forget, ObjectProperty.ι_map,
+    orientationSheafPushforwardIsoOfHomeomorph_def]
   -- `erw`: the opens of the lemmas are those of `𝒜.regLocus I` and those of the goal are those of
   -- `TopCat.of (𝒜.regLocus I)`, which agree only after unfolding `TopCat.of`
   erw [orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_comp_eqToHom_hom_app_assoc k
@@ -472,8 +471,8 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_right (I : Finset
   refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
   have hG := orientationSheafBoundaryMap_germ_homeomorph k hf
     (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusAct I g) V x hV
-  -- the transport of `𝒜.regLocusAct I g` in the goal comes from the equivariant structure, in
-  -- the `IsHomeomorph` form
+  -- the goal has the transport of `𝒜.regLocusAct I g` in the `IsHomeomorph` form, from
+  -- `orientationSheafPushforwardIsoOfHomeomorph_def` above
   rw [orientationSheafPushforwardIsoOfHomeomorph_def] at hG
   exact ((whisker_eq _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm).trans
     ((eq_whisker hG.symm _).trans ((Category.assoc _ _ _).trans

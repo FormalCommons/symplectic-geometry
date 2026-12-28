@@ -16,7 +16,7 @@ public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 
 Let a monoid `G` act on a Hausdorff space `M`, charted with corners on a finite-dimensional real
 normed space, by homeomorphisms `ρ : G →* (M ≃ₜ M)`. Each `ρ g` transports the orientation sheaf
-of `M` to itself (`SymplecticGeometry.orientationSheafPushforwardIsoOfIsHomeomorph`), and the
+of `M` to itself (`SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph`), and the
 transport respects the identity and composition. So these isomorphisms are a `G`-equivariant
 structure on `orientationSheaf k M I`, in the sense of `SymplecticGeometry.EquivariantStructure`:
 `SymplecticGeometry.orientationSheafEquivariantStructure`. At a point `x` fixed by `ρ g`, the
@@ -96,7 +96,7 @@ of the square of pullback isomorphisms.
   isomorphism of `ρ g`
   (`SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom_app_germ`).
 * `SymplecticGeometry.stalkAction_orientationSheafEquivariantStructure`: its action on the stalk
-  at a fixed point is `SymplecticGeometry.orientationSheafStalkEndOfIsHomeomorph`.
+  at a fixed point is `SymplecticGeometry.orientationSheafStalkEndOfHomeomorph`.
 * `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`: the isomorphism
   of orientation sheaves along an equivariant local homeomorphism is equivariant.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` and
@@ -138,11 +138,10 @@ namespace SymplecticGeometry
 
 /-- **The equivariant structure of the orientation sheaf.** For an action `ρ` of a monoid `G` on
 `M` by homeomorphisms, the isomorphism of `g` is the transport
-`orientationSheafPushforwardIsoOfIsHomeomorph` of the orientation sheaf along `ρ g`. -/
+`orientationSheafPushforwardIsoOfHomeomorph` of the orientation sheaf along `ρ g`. -/
 def orientationSheafEquivariantStructure {G : Type*} [Monoid G] (ρ : G →* (M ≃ₜ M)) :
     EquivariantStructure (Y := TopCat.of M) ρ (orientationSheaf k M I) where
-  iso g := (TopCat.Sheaf.forget _ _).mapIso
-    (orientationSheafPushforwardIsoOfIsHomeomorph k I I (ρ g).toContinuousMap (ρ g).isHomeomorph)
+  iso g := (TopCat.Sheaf.forget _ _).mapIso (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g))
   iso_one := by
     have key : ∀ (f : C(M, M)) (hf : IsHomeomorph f) (h : TopCat.ofHom f = 𝟙 (TopCat.of M)),
         (TopCat.Sheaf.forget _ _).map
@@ -160,6 +159,7 @@ def orientationSheafEquivariantStructure {G : Type*} [Monoid G] (ρ : G →* (M 
       -- the identities of objects of the pushforward along `𝟙` and of the orientation sheaf
       -- agree only by unfolding the pushforward
       rfl
+    rw [orientationSheafPushforwardIsoOfHomeomorph_def]
     exact key _ _ _
   iso_mul g h := by
     have key : ∀ (f₁ f₂ f₁₂ : C(M, M)) (hf₁ : IsHomeomorph f₁) (hf₂ : IsHomeomorph f₂)
@@ -184,34 +184,21 @@ def orientationSheafEquivariantStructure {G : Type*} [Monoid G] (ρ : G →* (M 
       -- the underlying morphism of presheaves of the pushforward of a morphism of sheaves is the
       -- pushforward of its underlying morphism (`TopCat.Sheaf.pushforward_map`), by definition
       rfl
+    simp only [orientationSheafPushforwardIsoOfHomeomorph_def]
     exact key _ _ _ _ _ _ _
-
-/-- The isomorphism of `g` of the equivariant structure of the orientation sheaf is the transport
-of the orientation sheaf along `ρ g`. -/
-theorem orientationSheafEquivariantStructure_iso {G : Type*} [Monoid G] (ρ : G →* (M ≃ₜ M))
-    (g : G) :
-    (orientationSheafEquivariantStructure k I ρ).iso g =
-      (TopCat.Sheaf.forget _ _).mapIso (orientationSheafPushforwardIsoOfIsHomeomorph k I I
-        (ρ g).toContinuousMap (ρ g).isHomeomorph) :=
-  (rfl)
 
 /-- The isomorphism of `g` of the equivariant structure of the orientation sheaf is the transport
 `orientationSheafPushforwardIsoOfHomeomorph` of the orientation sheaf along the homeomorphism
 `ρ g`, whose source is the pushforward along `(TopCat.isoOfHomeo (ρ g)).hom`. -/
-theorem orientationSheafEquivariantStructure_iso_eq_orientationSheafPushforwardIsoOfHomeomorph
-    {G : Type*} [Monoid G] (ρ : G →* (M ≃ₜ M)) (g : G) :
+theorem orientationSheafEquivariantStructure_iso {G : Type*} [Monoid G] (ρ : G →* (M ≃ₜ M))
+    (g : G) :
     (orientationSheafEquivariantStructure k I ρ).iso g =
-      (TopCat.Sheaf.forget _ _).mapIso
-        (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)) := by
-  rw [orientationSheafPushforwardIsoOfHomeomorph_def]
-  -- `exact`: the two sides differ only in the implicit sources of the isomorphisms, the
-  -- pushforwards along `TopCat.actionHom ρ g` and along `(TopCat.isoOfHomeo (ρ g)).hom`, which are
-  -- both `TopCat.ofHom` of the continuous map of `ρ g` by unfolding
-  exact orientationSheafEquivariantStructure_iso k I ρ g
+      (TopCat.Sheaf.forget _ _).mapIso (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)) :=
+  (rfl)
 
 /-- On germs, the isomorphism of `g` of the equivariant structure of the orientation sheaf is the
 stalk isomorphism of `ρ g`: the isomorphism of `g` over `V` followed by the germ at `ρ g y` is
-the germ at `y` over `(ρ g)⁻¹ V` followed by `orientationSheafStalkIsoOfIsHomeomorph` of `ρ g` at
+the germ at `y` over `(ρ g)⁻¹ V` followed by `orientationSheafStalkIsoOfHomeomorph` of `ρ g` at
 `y`. -/
 @[reassoc]
 theorem orientationSheafEquivariantStructure_iso_hom_app_germ {G : Type*} [Monoid G]
@@ -220,28 +207,24 @@ theorem orientationSheafEquivariantStructure_iso_hom_app_germ {G : Type*} [Monoi
         (orientationSheaf k M I).presheaf.germ V (ρ g y) hy =
       (orientationSheaf k M I).presheaf.germ
           ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V) y hy ≫
-        (orientationSheafStalkIsoOfIsHomeomorph k I I (ρ g).toContinuousMap (ρ g).isHomeomorph
-          y).hom := by
+        (orientationSheafStalkIsoOfHomeomorph k I I (ρ g) y).hom := by
   rw [orientationSheafEquivariantStructure_iso, Functor.mapIso_hom]
   -- `exact`: the component of `(TopCat.Sheaf.forget _ _).map` is that of the sheaf morphism only by
-  -- unfolding, and `actionHom ρ g` is `TopCat.ofHom (ρ g).toContinuousMap` by definition
-  exact (germ_orientationSheafStalkIsoOfIsHomeomorph_hom k I I (ρ g).toContinuousMap
-    (ρ g).isHomeomorph V y hy).symm
+  -- unfolding, and `actionHom ρ g` is `(TopCat.isoOfHomeo (ρ g)).hom` only by unfolding
+  exact (germ_orientationSheafStalkIsoOfHomeomorph_hom k I I (ρ g) V y hy).symm
 
 /-- For `g` fixing `x`, the action of `g` on the stalk at `x` of the orientation sheaf, through
-its equivariant structure, is the stalk endomorphism `orientationSheafStalkEndOfIsHomeomorph` of
+its equivariant structure, is the stalk endomorphism `orientationSheafStalkEndOfHomeomorph` of
 the homeomorphism `ρ g` at `x`. -/
 theorem stalkAction_orientationSheafEquivariantStructure {G : Type*} [Monoid G]
     (ρ : G →* (M ≃ₜ M)) {g : G} {x : M} (hg : ρ g x = x) :
     (orientationSheafEquivariantStructure k I ρ).stalkAction hg =
-      orientationSheafStalkEndOfIsHomeomorph k I (ρ g).toContinuousMap (ρ g).isHomeomorph x
-        hg := by
-  rw [EquivariantStructure.stalkAction_def, orientationSheafEquivariantStructure_iso]
-  refine Eq.symm ((orientationSheafStalkEndOfIsHomeomorph_def k I _ _ x hg).trans ?_)
-  -- `exact`: `actionHom ρ g` is `TopCat.ofHom (ρ g).toContinuousMap`, and the proofs that `ρ g` is
-  -- a homeomorphism or an inducing map are stated for `⇑(ρ g)`, only up to unfolding
-  exact congrArg (fun e : _ ≅ _ ↦ CategoryStruct.comp e.hom _)
-    (orientationSheafStalkIsoOfIsHomeomorph_def k I I _ _ x)
+      orientationSheafStalkEndOfHomeomorph k I (ρ g) x hg := by
+  rw [EquivariantStructure.stalkAction_def, orientationSheafEquivariantStructure_iso,
+    orientationSheafStalkEndOfHomeomorph_def, orientationSheafStalkIsoOfHomeomorph_def]
+  -- `rfl`: the two sides differ only in the point of the stalk in the source of `eqToHom`,
+  -- `(TopCat.isoOfHomeo (ρ g)).hom x` on one side and `ρ g x` on the other, equal by unfolding
+  rfl
 
 section LocalHomeomorph
 
@@ -267,7 +250,9 @@ theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom {G G' : Type*} 
     orientationSheafEquivariantStructure_iso]
   -- `TopCat.Sheaf.forget` is the inclusion `ObjectProperty.ι` of sheaves into presheaves
   simp only [Functor.mapIso_inv, TopCat.Sheaf.forget, ObjectProperty.ι_map]
-  rw [← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k
+  rw [orientationSheafPushforwardIsoOfHomeomorph_def,
+    orientationSheafPushforwardIsoOfHomeomorph_def,
+    ← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k
       I I (σ g).toContinuousMap (σ g).isHomeomorph,
     ← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_assoc
       k I' I' (ρ (π g)).toContinuousMap (ρ (π g)).isHomeomorph,
@@ -308,8 +293,8 @@ theorem isHom_eqToHom_orientationSheafEquivariantStructure {G : Type*} [Monoid G
     rw [orientationSheafEquivariantStructure_iso, orientationSheafEquivariantStructure_iso]
     -- the square is the image under `TopCat.Sheaf.forget` of the square of sheaves
     exact congrArg (fun φ ↦ φ.hom)
-      (pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom k I₁ I₂ I₁ I₂
-        hE hM hM (ρ g).toContinuousMap (ρ g).isHomeomorph)
+      (pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfHomeomorph_hom k I₁ I₂ I₁ I₂
+        hE hM hM (ρ g))
 
 end Equivariant
 
