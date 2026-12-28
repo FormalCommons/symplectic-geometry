@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.OrbitToSingular
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToSingular
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.PL
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
@@ -59,7 +59,7 @@ of the orbit maps, then that of `g`, then `MFSet.simplicialChainsIso` is the cha
 `SymplecticGeometry.CircleMFSet.chainsToSingularOfBaseHom Y g` to the singular chains of
 `(X × Y.space)/S¹`, natural in continuous equivariant maps of `X`
 (`SymplecticGeometry.CircleMFSet.chainsMap_comp_chainsToSingularOfBaseHom`), defined in
-`SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.OrbitToSingular`. The map of
+`SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToSingular`. The map of
 `simplicialChainsIso` is its case at `MFSet.singularToSimplicial (E/S¹)`
 (`SymplecticGeometry.CircleMFSet.simplicialChainsIso_hom_eq_chainsToSingularOfBaseHom`), so it is
 natural too (`SymplecticGeometry.CircleMFSet.chainsMap_comp_simplicialChainsIso_hom`).
