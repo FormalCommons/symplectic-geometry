@@ -415,9 +415,8 @@ theorem circleShearMap_id (g : B ⟶ B) (hg : g = 𝟙 B) (k : (i : B.ι) → B.
       g k hk hk_face = 𝟙 _ := by
   subst hg
   obtain rfl : k = fun _ _ => 0 := funext₂ hk0
-  -- The maps of indices agree by definition, so the `eqToHom` of `MFSet.hom_ext` is closed as an
-  -- identity by `Category.comp_id`.
-  refine MFSet.hom_ext (fun _ => rfl) fun i => (Category.comp_id _).trans <|
+  -- The maps of indices agree by definition.
+  refine MFSet.hom_hext (fun _ => rfl) fun i => heq_of_eq <|
     ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
   refine (circleShearMap_iso_apply (B := B) (B' := B) _ _ _ i x).trans ?_
   refine Eq.trans ?_ (ConcreteCategory.congr_hom (MFSet.id_iso _ i) x).symm
@@ -450,7 +449,7 @@ theorem circleShearMap_comp (g' : B' ⟶ B'') (k' : (i : B'.ι) → B'.cell i �
   subst hg
   obtain rfl : k'' = fun i n => k i n + k' (g.map i) (g.iso i n) := funext₂ hk_add
   -- As in `circleShearMap_id`, the maps of indices agree by definition.
-  refine MFSet.hom_ext (fun _ => rfl) fun i => (Category.comp_id _).trans <|
+  refine MFSet.hom_hext (fun _ => rfl) fun i => heq_of_eq <|
     ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
   refine (circleShearMap_iso_apply (B := B) (B' := B'') _ _ _ i x).trans ?_
   refine Eq.trans ?_ (ConcreteCategory.congr_hom (MFSet.comp_iso
