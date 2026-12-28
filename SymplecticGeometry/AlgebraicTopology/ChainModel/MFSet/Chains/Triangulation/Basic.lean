@@ -383,6 +383,11 @@ variable {Y : MFSet.{u}} (τ : Y.Triangulation) {X : Type v} [TopologicalSpace X
 def generatorMap {n : ℕ} (g : (Y.cellMapFamily X).Generator n) : C(τ.cell g.idx, X) :=
   τ.cellMap g.idx g.val
 
+/-- `SymplecticGeometry.MFSet.Triangulation.generatorMap` unfolded. -/
+theorem generatorMap_def {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
+    τ.generatorMap g = τ.cellMap g.idx g.val :=
+  (rfl)
+
 /-- The map of a generator, read on the triangulated cell, takes the values of the map of the
 generator. -/
 @[simp↓]

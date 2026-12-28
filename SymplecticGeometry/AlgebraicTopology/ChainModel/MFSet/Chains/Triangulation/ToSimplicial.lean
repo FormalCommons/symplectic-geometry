@@ -126,9 +126,7 @@ theorem intChainsAlong_cellMapFamilyHomAlong_intChainsLof (hτ : τ.IsOrdered) {
         ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top)
         (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
   have hn : (τ.cell g.idx).dim ⊤ = n := (PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top
-  have hρ : τ.generatorMap g = τ.cellMap g.idx g.val := ContinuousMap.ext fun p =>
-    (τ.generatorMap_apply g p).trans (τ.cellMap_apply g.idx g.val p).symm
-  rw [Family.intChainsAlong_intChainsLof, fundamentalSimplicialChain_eq_finsum, hρ]
+  rw [Family.intChainsAlong_intChainsLof, fundamentalSimplicialChain_eq_finsum, generatorMap_def]
   simp_rw [← OrderedSimplicialChain.toFinsetFinsupp_cast hn,
     OrderedSimplicialChain.toFinsetFinsupp_apply_val]
   generalize LinearEquiv.cast (R := ℤ)
