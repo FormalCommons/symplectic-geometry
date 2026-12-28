@@ -6,11 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Dynamics.Flow.Stable
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Data.Fin.Basic
-import TauCeti.Dynamics.Flow.LevelCrossing
 import TauCeti.Dynamics.Flow.Lyapunov
+import SymplecticGeometry.Order.Fin.Basic
 
 /-!
 # Records of broken trajectories of a flow with a strict Lyapunov function
@@ -286,10 +287,10 @@ theorem value_apply_flow_mem_Ioo_ends_of_chain [T1Space M] (hf : Continuous f)
     (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) {p r : M}
     (hx0 : x 0 = p) (hxk : x (Fin.last k) = r) (j : Fin k) (t : ℝ) :
     f (φ t (z j)) ∈ Ioo (f r) (f p) := by
-  have hanti := antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hz
-  have h := value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t
   rw [← hx0, ← hxk]
-  exact ⟨(hanti (Fin.le_last _)).trans_lt h.1, h.2.trans_le (hanti (Fin.zero_le _))⟩
+  exact (antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y))
+    hz).Ioo_succ_castSucc_subset j
+      (value_apply_flow_mem_Ioo_of_chain hf hstrict hxne hz j t)
 
 /-- **The trajectory of a step lies between the levels of its ends.** If `f` is continuous and
 antitone along the orbits, and each `x j` is joined to `x (j + 1)` by the orbit of `z j`, then `f`
@@ -444,8 +445,7 @@ theorem exists_value_eq_of_chain (hf : Continuous f) {k : ℕ} {x : Fin (k + 1) 
   push Not at hrest
   obtain ⟨j, hj₁, hj₂⟩ := Fin.exists_succ_lt_lt_castSucc (g := fun l ↦ f (x l)) hrest
     (lt_of_le_of_ne ha.2 (hrest 0).symm) (lt_of_le_of_ne ha.1 (hrest _))
-  obtain ⟨t, ht⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt
+  obtain ⟨t, ht⟩ := hf.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
     (hz j) ⟨hj₁, hj₂⟩
   exact ⟨_, Or.inr ⟨j, t, rfl⟩, ht⟩
 

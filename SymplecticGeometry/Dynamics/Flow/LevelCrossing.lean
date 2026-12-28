@@ -38,7 +38,9 @@ every negative time, and the convention gives `0` when it never meets the level.
 
 An orbit from `p` to `q` lies on each level strictly between `f q` and `f p` at its crossing time
 (`Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet`), since by Tau Ceti's
-`Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet` it meets that level.
+`Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet` it meets that level. For a
+continuous `f`, the continuity hypotheses of that lemma all follow from that of `f`
+(`Continuous.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet`).
 
 More generally than for levels, if every orbit of an invariant set `W` meets a set `S'` at exactly
 one time and a set `S` at most once, then following the flow from `S'` to `S` is a bijection of
@@ -71,6 +73,8 @@ strict decrease along the orbit of `y` as a hypothesis.
 * `Flow.levelCrossingTime_congr`: orbits that lie on their levels at the same times have the
   same crossing time.
 * `Flow.levelCrossingTime_nonneg_of_monotone`: a level above a point is crossed in the future.
+* `Continuous.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet`: for a continuous `f`, an
+  orbit from `p` to `q` meets every level strictly between `f q` and `f p`.
 * `Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet`: an orbit from `p` to `q`
   lies at its crossing time on any level strictly between `f q` and `f p`;
   `Continuous.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet` is its form for
@@ -97,6 +101,18 @@ theorem levelCrossingTime_eq_of_subsingleton {X : Type*} [TopologicalSpace X] {�
     (ht : f (φ t x) = c) : levelCrossingTime φ f c x = t :=
   hsub (apply_flow_levelCrossingTime ⟨t, ht⟩) ht
 
+/-- **A connecting orbit meets every level between its ends, for a continuous function.** If `f`
+is continuous, `x` lies in the unstable set of `p` and in the stable set of `q` under the flow `φ`,
+and `f q < c < f p`, then the orbit of `x` meets the level `{f = c}`. This is Tau Ceti's
+`Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet` with its three continuity
+hypotheses derived from the continuity of `f`. -/
+theorem _root_.Continuous.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
+    {X : Type*} [TopologicalSpace X] {φ : Flow ℝ X} {f : X → ℝ} {p q x : X} {c : ℝ}
+    (hf : Continuous f) (hx : x ∈ unstableSet φ p ∩ stableSet φ q) (hc : f q < c ∧ c < f p) :
+    ∃ t, f (φ t x) = c :=
+  Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
+    (hf.comp (φ.continuous_eval_const x)) hf.continuousAt hf.continuousAt hx hc
+
 /-- **A connecting orbit is on a level between its ends at the crossing time.** If `x` lies in
 the unstable set of `p` and in the stable set of `q`, `f` is continuous along the orbit of `x`
 and at `p` and `q`, and `f q < c < f p`, then the orbit of `x` lies on the level `{f = c}` at the
@@ -117,8 +133,8 @@ theorem _root_.Continuous.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_
     {X : Type*} [TopologicalSpace X] {φ : Flow ℝ X} {f : X → ℝ} {p q x : X} {c : ℝ}
     (hf : Continuous f) (hx : x ∈ unstableSet φ p ∩ stableSet φ q) (hc : f q < c ∧ c < f p) :
     f (φ (levelCrossingTime φ f c x) x) = c :=
-  Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
-    (hf.comp (φ.continuous_eval_const x)) hf.continuousAt hf.continuousAt hx hc
+  Flow.apply_flow_levelCrossingTime
+    (hf.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet hx hc)
 
 /-- **A point on a level met once has crossing time zero.** If `f x = c` and the orbit of `x`
 under `φ` lies on the level `{f = c}` at no other time, then `Flow.levelCrossingTime φ f c x = 0`.

@@ -11,6 +11,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BrokenChartEnds
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelCoords
+import SymplecticGeometry.Order.Fin.Basic
 
 /-!
 # The chart of the ends at a broken trajectory: the joint reading on the chart levels
@@ -86,8 +87,7 @@ theorem mem_Ioo_cond (hc₀ : c 0 = x) (hcl : c (Fin.last (k + 1)) = y) {b : Fin
   have hanti : StrictAnti (f ∘ c) :=
     Fin.strictAnti_iff_succ_lt.2 fun i ↦ (hb i).1.trans (hb i).2
   rw [C.cond_start, C.cond_end, ← hc₀, ← hcl]
-  exact ⟨(hanti.antitone (Fin.le_last _)).trans_lt (hb s).1,
-    (hb s).2.trans_le (hanti.antitone (Fin.zero_le _))⟩
+  exact hanti.antitone.Ioo_succ_castSucc_subset s (hb s)
 
 /-- **The joint reading on the chart levels of a broken trajectory chart.** Let `C` be a
 `BrokenTrajectoryChart` for a Morse–Smale negative gradient with isolated critical points, with
