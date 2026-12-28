@@ -36,9 +36,8 @@ on the standard orientation carried by `a.iso i σ` extend linearly to a map fro
 simplicial `n`-chains of the triangulating complex of `τ.cell i` to the chains of `G`
 (`SymplecticGeometry.MFSet.Family.HomAlong.simplicialToIntChains`). In each degree `n`, a map
 `φ` along `a` gives a linear map of chains over `ℤ`
-(`SymplecticGeometry.MFSet.Family.intChainsAlong`), built out of the direct sum like
-`SymplecticGeometry.MFSet.Triangulation.intChainsToSimplicial`: the summand of a generator
-`(i, x)` goes to the image under that map of the fundamental chain of the transported
+(`SymplecticGeometry.MFSet.Family.intChainsAlong`), built out of the direct sum: the summand of a
+generator `(i, x)` goes to the image under that map of the fundamental chain of the transported
 orientation.
 
 The families of continuous maps from the cells to a space `X` have such a map along every
@@ -49,8 +48,8 @@ family of continuous maps from the cells of the cylinder MF-set
 `SymplecticGeometry.MFSet.triangulationCylinder a`, of the map after the first projection of the
 cylinder on `τ.cell i`, so its two compatibilities are those of that family's restrictions to
 faces of faces. For an ordered triangulation, its case of the assignment by dimension,
-`cellMapFamilyHomAlong X (τ.simplicialAssignment hτ)`, is the data of the family form of the chain
-map `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial` of [Pardon2016, Lemma 8.7.7].
+`cellMapFamilyHomAlong X (τ.simplicialAssignment hτ)`, is the map along which the chain map
+`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial` of [Pardon2016, Lemma 8.7.7] is taken.
 
 ## Main definitions
 

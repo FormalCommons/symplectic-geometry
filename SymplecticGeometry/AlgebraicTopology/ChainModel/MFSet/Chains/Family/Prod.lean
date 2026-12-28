@@ -100,6 +100,9 @@ products in each pair of degrees give the square of the morphisms of complexes b
 * `SymplecticGeometry.MFSet.Family.intChains_tensor_hom_ext`,
   `SymplecticGeometry.MFSet.Family.chains_tensor_hom_ext`: linear maps out of a tensor product of
   chains are determined on generators.
+* `SymplecticGeometry.MFSet.Family.intChains_tensor_tensor_hom_ext`,
+  `SymplecticGeometry.MFSet.Family.chains_tensor_tensor_hom_ext`: the same for an iterated tensor
+  product of the chains of three families.
 * `SymplecticGeometry.MFSet.Family.Pairing.intChainsCross_tmul`: the cross product of two
   generators.
 * `SymplecticGeometry.MFSet.Family.Pairing.intDifferential_comp_intChainsCross`: the Leibniz rule
@@ -130,11 +133,11 @@ open CategoryTheory MonoidalCategory TensorProduct
 
 namespace SymplecticGeometry
 
-universe u v v' w t u₁ v₁ v₁' w₁
+universe u v v' v'' w t u₁ v₁ v₁' w₁
 
 namespace MFSet
 
-variable {Y Y' : MFSet.{u}}
+variable {Y Y' Y'' : MFSet.{u}}
 
 namespace Family
 
@@ -347,6 +350,23 @@ theorem intChains_tensor_hom_ext {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'} 
     | add y y' hy hy' => rw [tmul_add, map_add, map_add, hy, hy']
     | of g' w => simpa [intChainsLof_def, DirectSum.lof_eq_of] using h g z g' w
 
+/-- Two linear maps out of the iterated tensor product of the chains of degree `p` of a family `F`,
+of degree `q` of a family `F'` and of degree `r` of a family `F''` agree when they agree on the
+iterated tensor products of elements of the summands of generators. -/
+theorem intChains_tensor_tensor_hom_ext {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'}
+    {F'' : Family.{u, v''} Y''} {M : Type*} [AddCommMonoid M] [Module ℤ M] {p q r : ℕ}
+    {f f' : (F.intChains p ⊗[ℤ] F'.intChains q) ⊗[ℤ] F''.intChains r →ₗ[ℤ] M}
+    (h : ∀ (g : F.Generator p) (z : (Y.cell g.idx).orientation ⊤) (g' : F'.Generator q)
+      (w : (Y'.cell g'.idx).orientation ⊤) (g'' : F''.Generator r)
+      (v : (Y''.cell g''.idx).orientation ⊤),
+      f ((intChainsLof g z ⊗ₜ intChainsLof g' w) ⊗ₜ intChainsLof g'' v) =
+        f' ((intChainsLof g z ⊗ₜ intChainsLof g' w) ⊗ₜ intChainsLof g'' v)) :
+    f = f' := by
+  classical
+  refine TensorProduct.ext (intChains_tensor_hom_ext fun g z g' w => ?_)
+  refine DirectSum.linearMap_ext ℤ fun g'' => LinearMap.ext fun v => ?_
+  simpa [intChainsLof_def] using h g z g' w g'' v
+
 section Ring
 
 variable {R : Type t} [CommRing R]
@@ -363,6 +383,23 @@ theorem chains_tensor_hom_ext {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'} {M 
   TensorProduct.ext (LinearMap.ext_one_tmul₂ (σ := RingHom.id R)
     (g₁ := (TensorProduct.mk R _ _).compr₂ f) (g₂ := (TensorProduct.mk R _ _).compr₂ f')
     (by simpa using h))
+
+/-- Two `R`-linear maps out of the iterated tensor product over `R` of the chains of degree `p` of a
+family `F`, of degree `q` of a family `F'` and of degree `r` of a family `F''` agree when they agree
+on the iterated tensor products of the elements `1 ⊗ a`, `1 ⊗ b` and `1 ⊗ c`, for chains `a`, `b`
+and `c` over `ℤ`. -/
+theorem chains_tensor_tensor_hom_ext {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'}
+    {F'' : Family.{u, v''} Y''} {M : Type*} [AddCommMonoid M] [Module R M] {p q r : ℕ}
+    {f f' : ((F.chains R).X p ⊗[R] (F'.chains R).X q) ⊗[R] (F''.chains R).X r →ₗ[R] M}
+    (h : ∀ (a : F.intChains p) (b : F'.intChains q) (c : F''.intChains r),
+      f (((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c)) = f' (((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c))) :
+    f = f' := by
+  refine TensorProduct.ext (chains_tensor_hom_ext fun a b => LinearMap.ext fun y => ?_)
+  induction y using TensorProduct.inductionOn with
+  | tmul s c =>
+    rw [← mul_one s, ← smul_eq_mul, ← TensorProduct.smul_tmul', map_smul]
+    simpa using congrArg (s • ·) (h a b c)
+  | add y y' hy hy' => rw [map_add, map_add, hy, hy']
 
 end Ring
 

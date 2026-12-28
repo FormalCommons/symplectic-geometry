@@ -267,9 +267,9 @@ theorem surjective_fst_negGradientTrajectoryComparison_comp_inclusion (hpq : p �
         (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf (q := q))) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hv := neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz
-  have h0 : ‖mgradient 𝓘(ℝ, E) f z‖ ≠ 0 := by
-    rw [norm_ne_zero_iff, ne_eq, mgradient_eq_zero_iff, mvfderiv_eq_zero_iff]
-    exact mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hpq hz
+  have h0 : ‖mgradient 𝓘(ℝ, E) f z‖ ≠ 0 :=
+    norm_ne_zero_iff.2
+      (mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hpq hz)
   intro t
   refine ⟨(t / ‖mgradient 𝓘(ℝ, E) f z‖ ^ 2) • ⟨_, hv⟩, ?_⟩
   simp only [LinearMap.coe_comp, Function.comp_apply, map_smul, LinearMap.fst_apply,

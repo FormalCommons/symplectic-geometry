@@ -99,7 +99,7 @@ used as `simp only [↓foo]`; `simp only [foo]` would add it as a post-lemma, wh
 @[expose, reducible]
 def cellMapFamily : Y.Family where
   obj i := C(Y.cell i, X)
-  res i t σ := σ.comp ((ContinuousMap.subtypeVal _).comp
+  res i t σ := σ.comp (((Y.cell i).faceVal t).comp
     (ContinuousMap.ofClass (ConcreteCategory.hom (inv (Y.faceIso i t)))))
   cast_res_top i σ := (cast_continuousMap_eq_iff (Y.faceIdx_top i) _ σ).mpr fun x =>
     congrArg σ (Y.inv_faceIso_top_apply_coe i x)
