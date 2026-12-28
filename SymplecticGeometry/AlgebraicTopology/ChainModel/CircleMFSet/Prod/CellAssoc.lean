@@ -34,6 +34,14 @@ of products of cells (`SymplecticGeometry.CircleCell.prodCellAssoc_totalIso_comp
 `SymplecticGeometry.CircleCell.prodCellRightComm_totalIso_comp_prodCellTotalIso`), in the same
 way as `SymplecticGeometry.CircleCell.prodAssoc_totalIso_comp_prodTotalIso`.
 
+The faces of the two isomorphisms of bases, at a stratum whose circle coordinate is the whole
+circle, are the same isomorphisms of the faces of `X.base`, `X'.base` and `P`, once the faces of
+the products are written as products of faces with `PLCell.faceProdIso` and
+`PLCell.faceProdCircleIso`
+(`SymplecticGeometry.CircleCell.prodCellAssocBaseIso_face_comp_faceProdIso`,
+`SymplecticGeometry.CircleCell.prodCellRightCommBaseIso_face_comp_faceProdIso`), as for
+`SymplecticGeometry.CircleCell.prodAssocBaseIso_face_comp_faceProdIso`.
+
 At each index, the associators that mix the product of two $S^1$-MF-sets with the product of an
 $S^1$-MF-set and an MF-set, in the products of Pardon [Pardon2016, §8.7], are these morphisms,
 for the trivial circle cells of `CircleMFSet/Basic.lean`.
@@ -49,6 +57,10 @@ for the trivial circle cells of `CircleMFSet/Basic.lean`.
 
 ## Main results
 
+* `SymplecticGeometry.CircleCell.prodCellAssocBaseIso_face_comp_faceProdIso`,
+  `SymplecticGeometry.CircleCell.prodCellRightCommBaseIso_face_comp_faceProdIso`: the faces of the
+  two isomorphisms of bases, read through `PLCell.faceProdIso` and `PLCell.faceProdCircleIso`,
+  are the isomorphisms of the faces.
 * `SymplecticGeometry.CircleCell.prodCellAssoc_totalIso_comp_prodTotalIso`,
   `SymplecticGeometry.CircleCell.prodCellRightComm_totalIso_comp_prodCellTotalIso`: the two
   morphisms are compatible with the isomorphisms of total cells.
@@ -117,6 +129,46 @@ theorem prodCellAssocBaseIso_idxIso_apply_mk (s : X.base.Idx) (s' : X'.base.Idx)
       (((s, ((s', t) : (X'.base.prod P).Idx)) : (X.base.prod (X'.base.prod P)).Idx), r) := by
   simp [prodCellAssocBaseIso, PLCell.comp_idxIso, PLCell.Iso.prod_idxIso_apply_mk]
 
+/-- The face of `prodCellAssocBaseIso` at `(((s, s'), ⊤), t)`, read through
+`PLCell.faceProdIso` and `PLCell.faceProdCircleIso` on both sides (and the isomorphism `eqToHom`
+between the faces of the target at the image of this stratum and at `((s, (s', t)), ⊤)`), is the
+isomorphism `prodCellAssocBaseIso` of the faces `X.face s`, `X'.face s'` and `P.face t`. -/
+@[reassoc]
+theorem prodCellAssocBaseIso_face_comp_faceProdIso (s : X.base.Idx) (s' : X'.base.Idx)
+    (t : P.Idx) :
+    (prodCellAssocBaseIso X X' P).face
+        ((((((s, s') : (X.base.prod X'.base).Idx), ⊤) :
+          ((X.base.prod X'.base).prod PLCell.circle).Idx), t) :
+          (((X.base.prod X'.base).prod PLCell.circle).prod P).Idx) ≫
+        eqToHom (congrArg ((X.base.prod (X'.base.prod P)).prod PLCell.circle).face
+          (prodCellAssocBaseIso_idxIso_apply_mk X X' P s s' ⊤ t)) ≫
+        PLCell.faceProdCircleIso (X.base.prod (X'.base.prod P))
+          ((s, ((s', t) : (X'.base.prod P).Idx)) : (X.base.prod (X'.base.prod P)).Idx) ≫
+        PLCell.Iso.prod
+          (PLCell.faceProdIso X.base (X'.base.prod P) s ((s', t) : (X'.base.prod P).Idx) ≫
+            PLCell.Iso.prod (𝟙 (X.base.face s)) (PLCell.faceProdIso X'.base P s' t))
+          (𝟙 PLCell.circle) =
+      PLCell.faceProdIso ((X.base.prod X'.base).prod PLCell.circle) P
+          ((((s, s') : (X.base.prod X'.base).Idx), ⊤) :
+            ((X.base.prod X'.base).prod PLCell.circle).Idx) t ≫
+        PLCell.Iso.prod
+          (PLCell.faceProdCircleIso (X.base.prod X'.base) (s, s') ≫
+            PLCell.Iso.prod (PLCell.faceProdIso X.base X'.base s s') (𝟙 PLCell.circle))
+          (𝟙 (P.face t)) ≫
+        prodCellAssocBaseIso (X.face s) (X'.face s') (P.face t) := by
+  -- As in `prodAssocBaseIso_face_comp_faceProdIso`, `simp` needs the cell and the stratum of
+  -- `faceProdCircleIso` to be given.
+  have hfst := PLCell.faceProdCircleIso_apply_fst_coe (N := X.base.prod (X'.base.prod P))
+    (s := (s, ((s', t) : (X'.base.prod P).Idx)))
+  have hsnd := PLCell.faceProdCircleIso_apply_snd (N := X.base.prod (X'.base.prod P))
+    (s := (s, ((s', t) : (X'.base.prod P).Idx)))
+  refine ConcreteCategory.hom_ext _ _ fun p => ?_
+  simp only [CategoryTheory.comp_apply]
+  rw [prodCellAssocBaseIso_apply (X.face s) (X'.face s') (P.face t)]
+  refine Prod.ext (Prod.ext (Subtype.ext ?_) (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_))) ?_ <;>
+    simp [hfst, hsnd,
+      PLCell.eqToHom_face_apply_coe (prodCellAssocBaseIso_idxIso_apply_mk X X' P s s' ⊤ t)]
+
 /-- The isomorphism of bases of the mixed interchange `prodCellRightComm`,
 `(((n, p), n'), u) ↦ (((n, n'), u), p)`: the interchange of `P` with `N'`, followed by that of `P`
 with the circle factor. Its source and target are written as the products of cells that are the
@@ -153,6 +205,39 @@ theorem prodCellRightCommBaseIso_idxIso_apply_mk (s : X.base.Idx) (t : P.Idx)
           ((X.base.prod X'.base).prod PLCell.circle).Idx), t) :
           (((X.base.prod X'.base).prod PLCell.circle).prod P).Idx) := by
   simp [prodCellRightCommBaseIso, PLCell.comp_idxIso, PLCell.Iso.prod_idxIso_apply_mk]
+
+/-- The face of `prodCellRightCommBaseIso` at `(((s, t), s'), ⊤)`, read through
+`PLCell.faceProdCircleIso` and `PLCell.faceProdIso` on both sides (and the isomorphism `eqToHom`
+between the faces of the target at the image of this stratum and at `(((s, s'), ⊤), t)`), is the
+isomorphism `prodCellRightCommBaseIso` of the faces `X.face s`, `X'.face s'` and `P.face t`. -/
+@[reassoc]
+theorem prodCellRightCommBaseIso_face_comp_faceProdIso (s : X.base.Idx) (t : P.Idx)
+    (s' : X'.base.Idx) :
+    (prodCellRightCommBaseIso X X' P).face
+        ((((((s, t) : (X.base.prod P).Idx), s') : ((X.base.prod P).prod X'.base).Idx), ⊤) :
+          (((X.base.prod P).prod X'.base).prod PLCell.circle).Idx) ≫
+        eqToHom (congrArg (((X.base.prod X'.base).prod PLCell.circle).prod P).face
+          (prodCellRightCommBaseIso_idxIso_apply_mk X X' P s t s' ⊤)) ≫
+        PLCell.faceProdIso ((X.base.prod X'.base).prod PLCell.circle) P
+          ((((s, s') : (X.base.prod X'.base).Idx), ⊤) :
+            ((X.base.prod X'.base).prod PLCell.circle).Idx) t ≫
+        PLCell.Iso.prod
+          (PLCell.faceProdCircleIso (X.base.prod X'.base) (s, s') ≫
+            PLCell.Iso.prod (PLCell.faceProdIso X.base X'.base s s') (𝟙 PLCell.circle))
+          (𝟙 (P.face t)) =
+      PLCell.faceProdCircleIso ((X.base.prod P).prod X'.base)
+          ((((s, t) : (X.base.prod P).Idx), s') : ((X.base.prod P).prod X'.base).Idx) ≫
+        PLCell.Iso.prod
+          (PLCell.faceProdIso (X.base.prod P) X'.base ((s, t) : (X.base.prod P).Idx) s' ≫
+            PLCell.Iso.prod (PLCell.faceProdIso X.base P s t) (𝟙 (X'.base.face s')))
+          (𝟙 PLCell.circle) ≫
+        prodCellRightCommBaseIso (X.face s) (X'.face s') (P.face t) := by
+  refine ConcreteCategory.hom_ext _ _ fun p => ?_
+  simp only [CategoryTheory.comp_apply]
+  rw [prodCellRightCommBaseIso_apply (X.face s) (X'.face s') (P.face t)]
+  refine Prod.ext (Prod.ext (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)) ?_) (Subtype.ext ?_) <;>
+    simp [PLCell.eqToHom_face_apply_coe
+      (prodCellRightCommBaseIso_idxIso_apply_mk X X' P s t s' ⊤)]
 
 end BaseIso
 
