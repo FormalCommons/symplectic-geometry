@@ -147,6 +147,13 @@ theorem faceIso_top_apply (i : Y.ι) (x : (Y.cell i).face ⊤) :
     Y.faceIso i ⊤ x = eqToHom (congrArg Y.cell (Y.faceIdx_top i).symm) x.val := by
   rw [Y.faceIso_top, ConcreteCategory.comp_apply, PLCell.coe_faceTopIso]
 
+/-- A family of functions on the cells of an MF-set, at the cell of `j` and read through the cast
+along an equality of indices `j' = j`, is the function at the cell of `j'`. -/
+theorem apply_eqToHom_cell {X : Sort*} (F : (i : Y.ι) → Y.cell i → X) {j j' : Y.ι} (h : j' = j)
+    (x : Y.cell j') : F j (eqToHom (congrArg Y.cell h) x) = F j' x := by
+  subst h
+  rw [eqToHom_refl, CategoryTheory.id_apply]
+
 /-- The strict transitivity of the face identifications of an MF-set, on points, with the indices
 of the faces given only up to equality: let `x` be a point of the face at `t` of the face at `s`
 of `Y.cell i`, `y` the point `Y.faceIso i s x` of the face at `u`, the image of `t`, and `z` the
@@ -319,6 +326,15 @@ theorem id_map (Y : MFSet.{u}) (i : Y.ι) : Hom.map (𝟙 Y) i = i :=
 theorem id_iso (Y : MFSet.{u}) (i : Y.ι) : Hom.iso (𝟙 Y) i = 𝟙 (Y.cell i) :=
   (rfl)
 
+/-- The isomorphism of cells of the identity morphism `𝟙 Y` at `i` sends each stratum of the cell
+of `i` to itself. -/
+theorem id_iso_idxIso_apply (Y : MFSet.{u}) (i : Y.ι) (t : (Y.cell i).Idx) :
+    ((𝟙 Y : Y ⟶ Y).iso i).idxIso t = t := by
+  -- The isomorphism of cells of `𝟙 Y` at `i` is `𝟙 (Y.cell i)` by `MFSet.id_iso`, up to the
+  -- type of its target, which `MFSet.id_map` reduces.
+  change PLCell.Iso.idxIso (𝟙 (Y.cell i)) t = t
+  rw [PLCell.id_idxIso, OrderIso.refl_apply]
+
 /-- The isomorphism of cells of the identity of an MF-set fixes each point of each cell. It is not
 a `simp` lemma, since `simp` rewrites the isomorphism `(𝟙 Y).iso i` by `id_iso` before it reaches
 the point. -/
@@ -333,6 +349,15 @@ theorem comp_map (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) : (f ≫ g).map i = g.ma
 theorem comp_iso (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) :
     (f ≫ g).iso i = (f.iso i ≫ g.iso (f.map i) : Y.cell i ⟶ W.cell (g.map (f.map i))) :=
   (rfl)
+
+/-- The isomorphism of cells of a composite `f ≫ g` at `i` sends a stratum to its image under
+the isomorphism of cells of `f` at `i` and then under that of `g` at `f.map i`. -/
+theorem comp_iso_idxIso_apply (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) (t : (Y.cell i).Idx) :
+    ((f ≫ g).iso i).idxIso t = (g.iso (f.map i)).idxIso ((f.iso i).idxIso t) := by
+  -- The isomorphism of cells of `f ≫ g` at `i` is the composite by `MFSet.comp_iso`, up to the
+  -- type of its target, which `MFSet.comp_map` reduces.
+  change PLCell.Iso.idxIso (f.iso i ≫ g.iso (f.map i)) t = _
+  rw [PLCell.comp_idxIso, OrderIso.trans_apply]
 
 /-- The isomorphism of cells of a composite of morphisms of MF-sets, at a point `x` of the cell
 at `i`: it sends `x` to the image under `g` of the image of `x` under `f`. It is not a `simp`

@@ -37,8 +37,11 @@ This file goes on from there:
   (`TreeCurve.branchMatrix_eq_map_eval`, `TreeCurve.transitionMatrix_branchMatrix_eq_map_eval`,
   `TreeCurve.markVector_branchMatrix_eq_eval_comp`,
   `TreeCurve.crossRatioDen_branchMatrix_eq_eval`);
-* for nonzero gluing parameters and invertible `Z` the vectors of a mark on two components
-  correspond up to a nonzero scalar (`TreeCurve.exists_markVector_branchMatrix_eq_smul_mulVec`);
+* for nonzero gluing parameters and invertible `Z` the branch matrices of a branch and of its
+  reverse multiply to a nonzero scalar
+  (`TreeCurve.exists_branchMatrix_mul_branchMatrix_rev_eq_smul`), so the vectors of a mark on two
+  components correspond up to a nonzero scalar
+  (`TreeCurve.exists_markVector_branchMatrix_eq_smul_mulVec`);
 * at gluing parameters `0`, by `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul` of
   `Smooth/Plumbing/Matrix.lean`, the cross ratios of the vectors of the marks are those of the
   points of the coordinates of the special points
@@ -241,6 +244,20 @@ open OnePoint
 
 variable {K : Type*} [Field K]
 
+/-- **The branch matrices of a branch and of its reverse multiply to a nonzero scalar.** If the
+matrices `Z e` are invertible and no gluing parameter `τ f` vanishes, the product of the branch
+matrices of a branch `e` and of its reverse is `c e.1` times the identity, for some `c` with every
+`c f ≠ 0`; by `TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node`, one can take
+`c f = τ f * ((Z (f, false)).det * (Z (f, true)).det)`. -/
+theorem exists_branchMatrix_mul_branchMatrix_rev_eq_smul
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} {τ : C.Flag → K}
+    (hτ : ∀ f, τ f ≠ 0) (hZ : ∀ e, (Z e).det ≠ 0) :
+    ∃ c : C.Flag → K, (∀ f, c f ≠ 0) ∧ ∀ e,
+      C.branchMatrix Z τ e * C.branchMatrix Z τ ((serreGraph C.data).rev e) = c e.1 • 1 :=
+  ⟨fun f ↦ τ f * ((Z (f, false)).det * (Z (f, true)).det),
+    fun f ↦ mul_ne_zero (hτ f) (mul_ne_zero (hZ _) (hZ _)),
+    C.branchMatrix_mul_branchMatrix_rev_eq_smul_node Z τ⟩
+
 /-- **For nonzero gluing parameters and invertible coordinate matrices, the vectors of a mark on
 two components correspond**: the vector of the mark of `i` on `v` for the branch matrices is a
 nonzero multiple of the transition matrix from `v` to `w` applied to its vector on `w`. -/
@@ -250,10 +267,8 @@ theorem exists_markVector_branchMatrix_eq_smul_mulVec
     ∃ a : K, a ≠ 0 ∧ C.markVector (C.branchMatrix Z τ) m v i =
       a • (C.transitionMatrix (C.branchMatrix Z τ) v w *ᵥ
         C.markVector (C.branchMatrix Z τ) m w i) :=
-  C.exists_markVector_eq_smul_mulVec
-    (c := fun f ↦ τ f * ((Z (f, false)).det * (Z (f, true)).det))
-    (fun f ↦ mul_ne_zero (hτ f) (mul_ne_zero (hZ _) (hZ _)))
-    (C.branchMatrix_mul_branchMatrix_rev_eq_smul_node Z τ) m v w i
+  have ⟨_, hc, hM⟩ := C.exists_branchMatrix_mul_branchMatrix_rev_eq_smul hτ hZ
+  C.exists_markVector_eq_smul_mulVec hc hM m v w i
 
 /-- **The denominator of a finite cross ratio does not vanish at gluing parameters `0`.** Let `y`
 be homogeneous coordinates of the special points as in
@@ -501,13 +516,9 @@ theorem exists_branchMatrix_moved_mul_branchMatrix_rev_eq_smul
     ∃ c : C.Flag → ℂ, (∀ f, c f ≠ 0) ∧ ∀ e,
       C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e *
         C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ ((serreGraph C.data).rev e) =
-          c e.1 • 1 := by
-  have hdet' (e : (serreGraph C.data).E) : (Z e * !![1, σ e; 0, 1]).det ≠ 0 := by
+          c e.1 • 1 :=
+  C.exists_branchMatrix_mul_branchMatrix_rev_eq_smul hτ fun e ↦ by
     simpa [Matrix.det_mul, Matrix.det_fin_two_of] using hdet e
-  exact ⟨fun f ↦ τ f * ((Z (f, false) * !![1, σ (f, false); 0, 1]).det *
-      (Z (f, true) * !![1, σ (f, true); 0, 1]).det),
-    fun f ↦ mul_ne_zero (hτ f) (mul_ne_zero (hdet' _) (hdet' _)),
-    C.branchMatrix_mul_branchMatrix_rev_eq_smul_node (fun e ↦ Z e * !![1, σ e; 0, 1]) τ⟩
 
 variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)

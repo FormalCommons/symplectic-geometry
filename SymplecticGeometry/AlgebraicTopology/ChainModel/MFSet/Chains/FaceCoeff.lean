@@ -23,8 +23,10 @@ greatest stratum to `s`, read on the face at `s` through `PLCell.faceOrientation
 transported along the face identification `Y.faceIso i s` by `PLCell.Iso.orientationEquiv`.
 
 This file defines these coefficients, and computes the composite of the coefficients of a face of
-a face, which is what the proof that the differential squares to zero needs. They are used by the
-chains of every family over `Y`, `SymplecticGeometry.MFSet.Family.chains`.
+a face, which is what the proof that the differential squares to zero needs, and shows that the
+coefficients are compatible with morphisms of MF-sets, which is what the maps of chains induced by
+those morphisms need. They are used by the chains of every family over `Y`,
+`SymplecticGeometry.MFSet.Family.chains`.
 
 ## Main definitions
 
@@ -40,6 +42,9 @@ chains of every family over `Y`, `SymplecticGeometry.MFSet.Family.chains`.
 * `SymplecticGeometry.MFSet.orientationEquiv_faceCoeff_faceCoeff`: the composite of the
   coefficients of a face of a face is the composite of the incidence maps, followed by the
   transport of orientations.
+* `SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`: the coefficients of the faces are
+  compatible with a morphism of MF-sets, through the transport of orientations along its
+  isomorphisms of cells.
 
 ## References
 
@@ -219,6 +224,47 @@ theorem orientationEquiv_faceCoeff_faceCoeff (i : Y.ι) (s : (Y.cell i).Idx)
   exact (PLCell.Iso.orientationEquiv_comp_apply _ _
     (Subtype.ext (PLCell.faceFaceIso_idxIso_apply_coe _ s u ⊤)) (OrderIso.map_top _) x).symm.trans
     (congrArg _ h₂.symm)
+
+variable {Z : MFSet.{u}}
+
+namespace Hom
+
+/-- The coefficients of the faces are compatible with a morphism of MF-sets `f`: the coefficient
+of the face of `Y.cell i` at `s`, transported along the isomorphism of cells of `f` at the face
+index and then along the isomorphism `eqToHom` of cells along `MFSet.Hom.map_faceIdx`, is the
+transport along `f.iso i` followed by the coefficient of the face of `Z.cell (f.map i)` at the
+image of `s`. -/
+theorem orientationEquiv_faceCoeff (f : Y ⟶ Z) (i : Y.ι) (s : (Y.cell i).Idx)
+    (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1)
+    (hs' : (Z.cell (f.map i)).dim ⊤ = (Z.cell (f.map i)).dim ((f.iso i).idxIso s) + 1)
+    (z : (Y.cell i).orientation ⊤) :
+    PLCell.Iso.orientationEquiv (eqToHom (congrArg Z.cell (f.map_faceIdx i s)))
+        (PLCell.Iso.idxIso _).map_top
+      (PLCell.Iso.orientationEquiv (f.iso (Y.faceIdx i s)) (PLCell.Iso.idxIso _).map_top
+        (Y.faceCoeff i s hs z)) =
+      Z.faceCoeff (f.map i) ((f.iso i).idxIso s) hs'
+        (PLCell.Iso.orientationEquiv (f.iso i) (PLCell.Iso.idxIso _).map_top z) := by
+  have hsl : s < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; omega)
+  have hsl' : (f.iso i).idxIso s < ⊤ := lt_top_iff_ne_top.mpr (by rintro h; rw [h] at hs'; omega)
+  rw [faceCoeff_apply _ _ _ hsl, faceCoeff_apply _ _ _ hsl',
+    PLCell.Iso.orientationEquiv_comp_apply,
+    PLCell.Iso.orientationEquiv_comp_apply,
+    ← PLCell.Iso.orientationEquiv_incidence (f.iso i) rfl (PLCell.Iso.idxIso _).map_top hsl hs
+      hsl' hs']
+  -- The isomorphisms of cells along which both sides transport agree.
+  have he : Y.faceIso i s ≫ f.iso (Y.faceIdx i s) ≫
+      eqToHom (congrArg Z.cell (f.map_faceIdx i s)) =
+      (f.iso i).face s ≫ Z.faceIso (f.map i) ((f.iso i).idxIso s) := by
+    rw [reassoc_of% f.faceIso_comp_iso]
+    simp
+  rw [PLCell.Iso.orientationEquiv_congr he _
+    (by rw [PLCell.comp_idxIso, OrderIso.trans_apply, OrderIso.map_top, OrderIso.map_top]),
+    ← PLCell.Iso.orientationEquiv_comp_apply _ _ (OrderIso.map_top _) (OrderIso.map_top _)]
+  refine congrArg _ ((LinearEquiv.eq_symm_apply _).mpr ?_)
+  exact (PLCell.Iso.faceOrientationEquiv_orientationEquiv_face (f.iso i) s (OrderIso.map_top _)
+    rfl _).trans (congrArg _ (LinearEquiv.apply_symm_apply _ _))
+
+end Hom
 
 end MFSet
 

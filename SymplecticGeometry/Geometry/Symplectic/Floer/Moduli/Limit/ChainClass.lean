@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelClass
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelEnds
 
 /-!
 # The class of cylinders over a chain of levels of a limit of Floer trajectories
@@ -187,41 +188,28 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sph
   have hU₀ : ∀ j : Fin (K + 1), ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s ≤ -R, ∀ t : ℝ,
       dist (e ((x k).cylinderMap (i k) (cutHeight (b k) j (c j k + s), t)))
         (e (γ j.castSucc t)) < ε := by
-    intro j
-    induction j using Fin.cases with
-    | zero =>
-      intro ε hε
-      obtain ⟨R, hR⟩ := hend₀ ε hε
-      refine ⟨R, hR.mono fun k hk s hs t ↦ ?_⟩
-      rw [Fin.castSucc_zero]
-      exact hk _ ((cutHeight_zero_le _ _).trans (by linarith)) t
-    | succ j =>
-      intro ε hε
-      obtain ⟨R, hR⟩ := hneck j ε hε
-      refine ⟨R, ?_⟩
-      filter_upwards [hR, hfar R] with k hk hb s hs t
-      have := cutHeight_succ_mem_Icc (b k) j (hb j) (by linarith : c j.succ k + s ≤ _)
-      exact hk _ this.1 this.2 t
+    intro j ε hε
+    obtain ⟨R, hR⟩ := exists_eventually_forall_dist_lt_of_le_sub_of_chain hneck hend₀ j hε
+    refine ⟨R, ?_⟩
+    filter_upwards [hR, hfar R] with k hk hb s hs t
+    obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
+    · exact hk _ ((cutHeight_zero_le _ _).trans (by linarith))
+        (fun l hl ↦ absurd hl (Fin.succ_ne_zero l)) t
+    · have := cutHeight_succ_mem_Icc (b k) j (hb j) (by linarith : c j.succ k + s ≤ _)
+      exact hk _ this.2 (fun l hl ↦ by obtain rfl := Fin.succ_injective _ hl; exact this.1) t
   -- Above its level, each piece stays in the neck above it, or in the upper end.
   have hU₁ : ∀ j : Fin (K + 1), ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s ≥ R, ∀ t : ℝ,
       dist (e ((x k).cylinderMap (i k) (cutHeight (b k) j (c j k + s), t)))
         (e (γ j.succ t)) < ε := by
-    intro j
-    induction j using Fin.lastCases with
-    | last =>
-      intro ε hε
-      obtain ⟨R, hR⟩ := hend₁ ε hε
-      refine ⟨R, hR.mono fun k hk s hs t ↦ ?_⟩
-      rw [Fin.succ_last]
-      exact hk _ ((by linarith : c (Fin.last K) k + R ≤ _).trans (le_cutHeight_last _ _)) t
-    | cast j =>
-      intro ε hε
-      obtain ⟨R, hR⟩ := hneck j ε hε
-      refine ⟨R, ?_⟩
-      filter_upwards [hR, hfar R] with k hk hb s hs t
-      rw [Fin.succ_castSucc]
-      have := cutHeight_castSucc_mem_Icc (hbmono k) j (hb j) (by linarith : _ ≤ c j.castSucc k + s)
-      exact hk _ this.1 this.2 t
+    intro j ε hε
+    obtain ⟨R, hR⟩ := exists_eventually_forall_dist_lt_of_add_le_of_chain hneck hend₁ j hε
+    refine ⟨R, ?_⟩
+    filter_upwards [hR, hfar R] with k hk hb s hs t
+    obtain ⟨j, rfl⟩ | rfl := j.eq_castSucc_or_eq_last
+    · have := cutHeight_castSucc_mem_Icc (hbmono k) j (hb j) (by linarith : _ ≤ c j.castSucc k + s)
+      exact hk _ this.1 (fun l hl ↦ by obtain rfl := Fin.castSucc_injective _ hl; exact this.2) t
+    · exact hk _ ((by linarith : c (Fin.last K) k + R ≤ _).trans (le_cutHeight_last _ _))
+        (fun l hl ↦ absurd hl (Fin.castSucc_ne_last l)) t
   -- The comparison for one level, on each piece.
   choose η₁ hη₁ HH using fun j : Fin (K + 1) ↦
     exists_pos_forall_eventually_coe_ofAsymptotic_vsub_eq_neg_sum_sphericalClass he he_inj (hZ j)
