@@ -23,8 +23,8 @@ the bases, carry shifts that make them morphisms of circle cells into `E`
 (`SymplecticGeometry.CircleMFSet.toColimitHom`); the face shift of a class is the face shift of
 its representative plus the shift of that morphism at the face index. Only the maps to `E` and the
 shifts are new here: the indices, cells and face identifications are those of
-`SymplecticGeometry.MFSet.filteredColimit`. The principal-bundle condition on `E` is a hypothesis
-`hE`.
+`SymplecticGeometry.MFSet.filteredColimit`. That the orbit projection of `E` is a principal bundle
+is a hypothesis `hE`, in the form of the field `exists_principalBundle` of a circle MF-set.
 
 The morphisms `SymplecticGeometry.CircleMFSet.filteredColimitι` from the terms have the given
 maps to `E` as maps of spaces and `SymplecticGeometry.MFSet.filteredColimitι` as morphisms of
@@ -41,7 +41,9 @@ For a sequence `f n : Y n ⟶ Y (n + 1)`, the diagram is `CategoryTheory.Functor
 morphisms from the terms, with `SymplecticGeometry.CircleMFSet.comp_ofSequenceι_succ`,
 `SymplecticGeometry.CircleMFSet.ofSequenceι_map_injective` and
 `SymplecticGeometry.CircleMFSet.exists_comp_ofSequenceι_eq`, the analogues of the statements of the
-same names for MF-sets.
+same names for MF-sets. The proofs of `SymplecticGeometry.CircleMFSet.ofSequence_map_base_injective`
+and `SymplecticGeometry.CircleMFSet.SpaceCocone.ofSequence` follow that of
+`SymplecticGeometry.MFSet.ofSequence_map_injective`.
 
 Pardon builds saturated circle MF-sets as such colimits [Pardon2016, §8.7].
 
@@ -168,8 +170,8 @@ variable [IsFiltered J]
 /-- The morphism of circle cells into `E` from the circle cell of an index `i` of `F.obj j` to
 the circle cell of the chosen representative of its class `x` in the colimit of the indices of
 the bases. Its isomorphism of bases is `SymplecticGeometry.MFSet.toColimitCell`
-(`SymplecticGeometry.CircleMFSet.toColimitHom_baseIso`); its shift is determined by this, since
-the action on `E` is free when `E` is the space of a circle MF-set. -/
+(`SymplecticGeometry.CircleMFSet.toColimitHom_baseIso`); it is a chosen morphism with this
+isomorphism of bases, which exists by `SpaceCocone.exists_baseIso_eq_cellComparison`. -/
 def toColimitHom {j : J} (i : (F.obj j).base.ι)
     {x : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ColimitType}
     (h : ((F ⋙ baseFunctor) ⋙ MFSet.indexFunctor).ιColimitType j i = x) :
@@ -186,15 +188,10 @@ theorem toColimitHom_baseIso {j : J} (i : (F.obj j).base.ι)
     CircleCell.Hom.baseIso (toColimitHom c i h) = MFSet.toColimitCell (F ⋙ baseFunctor) i h := by
   rw [toColimitHom, (c.exists_baseIso_eq_cellComparison _).choose_spec, MFSet.toColimitCell_def]
 
-variable (E) in
-/-- The hypothesis on `E` in the structure of a circle MF-set: its orbit projection is a
-principal `Circle`-bundle, in Tau Ceti's terms. -/
-abbrev IsPrincipalOrbitBundle : Prop :=
-  ∃ A : MapFiber.Atlas Circle (Quotient.mk (orbitRel Circle E)),
-    letI := A.fiberBundle
-    PrincipalBundle Circle (OrbitFiber Circle E)
-
 variable [ContinuousSMul Circle E]
+  (hE : ∃ A : MapFiber.Atlas Circle (Quotient.mk (orbitRel Circle E)),
+    letI := A.fiberBundle
+    PrincipalBundle Circle (OrbitFiber Circle E))
 
 variable (F) in
 /-- The **filtered colimit over `E`** of a filtered diagram `F` of circle MF-sets, along a cocone
@@ -204,7 +201,7 @@ indices is the map of its chosen representative followed by the map to `E`, and 
 at a class is the face shift of its representative plus the shift of
 `SymplecticGeometry.CircleMFSet.toColimitHom` at the face index. -/
 @[expose, implicit_reducible]
-def filteredColimit (hE : IsPrincipalOrbitBundle E) : CircleMFSet.{v} where
+def filteredColimit : CircleMFSet.{v} where
   base := MFSet.filteredColimit (F ⋙ baseFunctor)
   space := E
   exists_principalBundle := hE
@@ -221,11 +218,13 @@ def filteredColimit (hE : IsPrincipalOrbitBundle E) : CircleMFSet.{v} where
     -- The face identification of the filtered colimit of the bases is that of the representative
     -- followed by `toColimitCell`, by `MFSet.filteredColimit_faceIso`.
     rw [MFSet.filteredColimit_faceIso, CategoryTheory.comp_apply]
+    -- `h` is stated for the circle cell of the representative of the class of the face index of
+    -- the representative of `x`, which is the face index of `x` in the filtered colimit of the
+    -- bases by definition (`MFSet.filteredColimit_faceIdx`).
     erw [h]
     rw [SpaceCocone.circleCell_map_apply, ← c.app_smul, (F.obj _).smul_map_faceIso]
+    -- The map of `x` is that of `SpaceCocone.circleCell` at its representative, by definition.
     rfl
-
-variable (hE : IsPrincipalOrbitBundle E)
 
 @[simp]
 theorem filteredColimit_base :
@@ -298,11 +297,11 @@ theorem filteredColimitι_map_injective
     Function.Injective (Hom.base (filteredColimitι F c hE j)).map :=
   MFSet.filteredColimitι_map_injective hF j
 
-/-- In a filtered diagram of circle MF-sets whose morphisms are injective on indices, a morphism
-`φ` from a circle MF-set with finitely many indices to the filtered colimit over `E` factors
-through the morphism from some term `F.obj j`, given, for each `j`, a lift `q j` of the map of
-spaces of `φ` through the map `c.app j`, when that map is injective. The factorization has the
-lift as map of spaces. -/
+/-- In a filtered diagram of circle MF-sets whose morphisms are injective on indices, let `φ` be a
+morphism from a circle MF-set with finitely many indices to the filtered colimit over `E`. If the
+maps `c.app j` are injective, and the map of spaces of `φ` lifts through each `c.app j` as
+`q j`, then `φ` factors through the morphism from some term `F.obj j`, by a morphism whose map of
+spaces is `q j`. -/
 theorem exists_comp_filteredColimitι_eq
     (hF : ∀ ⦃j k : J⦄ (f : j ⟶ k), Function.Injective (Hom.base (F.map f)).map)
     (hc : ∀ j, Function.Injective (c.app j)) {X : CircleMFSet.{v}} [Finite X.base.ι]
@@ -326,9 +325,12 @@ theorem exists_comp_filteredColimitι_eq
     -- of `filteredColimitι F c hE j`, by `MFSet.comp_map` and `MFSet.comp_iso`.
     have hφ := hφm i y
     rw [MFSet.comp_iso] at hφ
+    -- The composite in `MFSet.comp_iso` is stated with its target cell up to definitional
+    -- equality, which `rw` does not see through.
     erw [CategoryTheory.comp_apply] at hφ
     rw [filteredColimitι_spaceMap] at hι
     rw [c.app_smul, hq, ← hφ, ← hι, smul_smul, ← AddCircle.toCircle_add, sub_add_cancel]
+    -- The image index of `i` under `b ≫ _` is that under `b` followed by `_`, by `MFSet.comp_map`.
     rfl
 
 section Sequence
@@ -378,7 +380,10 @@ theorem SpaceCocone.ofSequence_app (p : ∀ n, C((Y n).space, E))
     (SpaceCocone.ofSequence f p hp hpf).app n = p n :=
   (rfl)
 
-variable (c : SpaceCocone (Functor.ofSequence f) E) (hE : IsPrincipalOrbitBundle E)
+variable (c : SpaceCocone (Functor.ofSequence f) E)
+  (hE : ∃ A : MapFiber.Atlas Circle (Quotient.mk (orbitRel Circle E)),
+    letI := A.fiberBundle
+    PrincipalBundle Circle (OrbitFiber Circle E))
 
 /-- The morphism from the term `Y n` of a sequence of morphisms of circle MF-sets to the colimit
 of the sequence over `E`: the morphism `SymplecticGeometry.CircleMFSet.filteredColimitι` at `n`,
@@ -404,11 +409,11 @@ theorem ofSequenceι_map_injective (hf : ∀ n, Function.Injective (Hom.base (f 
     Function.Injective (Hom.base (ofSequenceι f c hE n)).map :=
   filteredColimitι_map_injective c hE (ofSequence_map_base_injective f hf) n
 
-/-- For a sequence of morphisms of circle MF-sets that are injective on indices, a morphism `φ`
-from a circle MF-set with finitely many indices to the colimit of the sequence over `E` factors
-through the morphism from some term `Y n`, given, for each `n`, a lift `q n` of the map of spaces
-of `φ` through the map `c.app n`, when that map is injective. The factorization has the lift as
-map of spaces. -/
+/-- For a sequence of morphisms of circle MF-sets that are injective on indices, let `φ` be a
+morphism from a circle MF-set with finitely many indices to the colimit of the sequence over `E`.
+If the maps `c.app n` are injective, and the map of spaces of `φ` lifts through each `c.app n` as
+`q n`, then `φ` factors through the morphism from some term `Y n`, by a morphism whose map of
+spaces is `q n`. -/
 theorem exists_comp_ofSequenceι_eq (hf : ∀ n, Function.Injective (Hom.base (f n)).map)
     (hc : ∀ n, Function.Injective (c.app n)) {X : CircleMFSet.{v}} [Finite X.base.ι]
     (φ : X ⟶ filteredColimit (Functor.ofSequence f) c hE) (q : ∀ n, C(X.space, (Y n).space))
