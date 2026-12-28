@@ -269,9 +269,8 @@ theorem prodBaseAssoc_pentagon :
   refine Prod.ext (Prod.ext ((ConcreteCategory.congr_hom (MFSet.id_iso Y₁.base _) _).trans
     (CategoryTheory.id_apply _))
     (prodBaseAssoc_hom_iso_apply Y₂ Y₃ Y₄ _ _)) ?_
-  have key : ∀ a b c : AddCircle (1 : ℝ), 0 + (a + (b + c)) = a + b + c :=
-    fun _ _ _ => by abel
-  exact (congrArg (· + _) (id_shift_apply _ _ _)).trans (key _ _ _)
+  -- The circle coordinates: `w + (v + u)` against `w + v + u`.
+  exact (add_assoc (G := AddCircle (1 : ℝ)) _ _ _).symm
 
 /-- **The pentagon identity** for the associator of circle MF-sets: the two ways of reassociating
 `((Y₁ × Y₂) × Y₃) × Y₄` to `Y₁ × (Y₂ × (Y₃ × Y₄))` agree. On spaces this is the pentagon of
