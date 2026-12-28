@@ -281,8 +281,7 @@ theorem prodBaseMap_prodMFSetMap_comp_prodBaseRightComm_hom (f : Y ⟶ Z) (g : M
     prodBaseMap (prodMFSetMap f g) f' ≫ (prodBaseRightComm Z N Z').hom =
       (prodBaseRightComm Y M Y').hom ≫ MFSet.prodMap (prodBaseMap f f') g := by
   -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
-  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun p x => heq_of_eq ?_
   -- The isomorphisms of cells of the composites, and their points, are rewritten as terms, as in
   -- `prodBaseMap_prodMap_comp_prodBaseAssoc_hom`.
   refine (MFSet.comp_iso_apply (prodBaseMap (prodMFSetMap f g) f') (prodBaseRightComm Z N Z').hom
@@ -465,8 +464,7 @@ theorem prodBaseRightComm_prodAssoc_pentagon :
       prodBaseMap (prodMFSetAssoc Y M M').hom (𝟙 Y') ≫
         (prodBaseRightComm Y (M.prod M') Y').hom := by
   -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
-  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun p x => heq_of_eq ?_
   -- The isomorphisms of cells of the composites, and their points, are rewritten as terms, as in
   -- `prodBaseAssoc_pentagon`: their target cells are those of the composites only up to
   -- definitional equality, so `rw` fails.
@@ -532,8 +530,7 @@ theorem prodBaseRightComm_prodBaseAssoc_pentagon :
         MFSet.prodMap (prodBaseAssoc Y Y' Y'').hom (𝟙 M) =
       (prodBaseAssoc (Y.prodMFSet M) Y' Y'').hom ≫ (prodBaseRightComm Y M (Y'.prod Y'')).hom := by
   -- As in `prodBaseRightComm_prodAssoc_pentagon`.
-  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun p x => heq_of_eq ?_
   refine (MFSet.comp_iso_apply (prodBaseMap (prodMFSetRightComm Y M Y').hom (𝟙 Y''))
     ((prodBaseRightComm (Y.prod Y') M Y'').hom ≫
       MFSet.prodMap (prodBaseAssoc Y Y' Y'').hom (𝟙 M)) p x).trans ?_
@@ -594,8 +591,7 @@ theorem prodBaseRightComm_prodBaseProdAssoc_hexagon :
         (prodBaseAssoc Y (Y'.prodMFSet M) Y'').hom ≫
         prodBaseMap (𝟙 Y) (prodMFSetRightComm Y' M Y'').hom := by
   -- As in `prodBaseRightComm_prodAssoc_pentagon`.
-  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun p x => heq_of_eq ?_
   refine (MFSet.comp_iso_apply (prodBaseRightComm (Y.prod Y') M Y'').hom
     (MFSet.prodMap (prodBaseAssoc Y Y' Y'').hom (𝟙 M) ≫
       (prodBaseProdAssoc Y (Y'.prod Y'') M).hom) p x).trans ?_
@@ -676,8 +672,7 @@ theorem prodBaseRightComm_prodBaseProdAssoc_prodComm :
         (MFSet.prodAssoc (Y.prod Y').base M M').hom ≫
         MFSet.prodMap (𝟙 (Y.prod Y').base) (MFSet.prodComm M M').hom := by
   -- As in `prodBaseRightComm_prodAssoc_pentagon`.
-  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun p x => heq_of_eq ?_
   refine (MFSet.comp_iso_apply (prodBaseProdAssoc (Y.prodMFSet M) Y' M').hom
     ((prodBaseRightComm Y M (Y'.prodMFSet M')).hom ≫
       MFSet.prodMap (prodBaseProdAssoc Y Y' M').inv (𝟙 M) ≫
