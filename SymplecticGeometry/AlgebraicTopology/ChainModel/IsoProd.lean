@@ -476,6 +476,12 @@ symmetry. -/
 noncomputable def prodRightComm : (X.prod Y).prod Z ⟶ (X.prod Z).prod Y :=
   prodAssoc X Y Z ≫ Iso.prod (𝟙 X) (prodComm Y Z) ≫ inv (prodAssoc X Z Y)
 
+/-- The interchange `prodRightComm X Y Z` is the associator, followed by the symmetry on the last
+two factors, followed by the inverse of the associator. -/
+theorem prodRightComm_def :
+    prodRightComm X Y Z = prodAssoc X Y Z ≫ Iso.prod (𝟙 X) (prodComm Y Z) ≫ inv (prodAssoc X Z Y) :=
+  (rfl)
+
 @[simp]
 theorem prodRightComm_apply (p : (X.prod Y).prod Z) :
     prodRightComm X Y Z p = ((p.1.1, p.2), p.1.2) := by

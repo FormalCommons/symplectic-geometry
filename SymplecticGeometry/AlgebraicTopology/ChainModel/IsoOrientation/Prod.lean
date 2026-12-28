@@ -177,6 +177,7 @@ theorem orientationEquiv_prodAssoc_comp_orientationProd (s : X.Idx) (t : Y.Idx) 
     s t r x y w
 
 
+
 /-! ### Products of isomorphisms of cells -/
 
 section IsoProd
@@ -329,6 +330,35 @@ theorem Iso.orientationEquiv_prod_comp_orientationProd (f : X ⟶ X') (g : Y ⟶
   TensorProduct.ext' fun x y ↦ Iso.orientationEquiv_prod_orientationProd_tmul f g hs ht x y
 
 end IsoProd
+
+open CategoryTheory in
+/-- **Product orientations and the interchange of the last two factors**, on pure tensors. For
+orientations `x`, `y`, `w` of strata `s` of `X`, `t` of `Y` and `r` of `Z`, the transport along
+`PLCell.prodRightComm X Y Z` of the product orientation `(x ⊗ y) ⊗ w` of `((s, t), r)` is the
+product orientation `(x ⊗ w) ⊗ y` of `((s, r), t)`, with the Koszul sign
+`(-1) ^ (Y.dim t * Z.dim r)`. -/
+theorem orientationEquiv_prodRightComm_orientationProd_tmul (s : X.Idx) (t : Y.Idx) (r : Z.Idx)
+    (x : X.orientation s) (y : Y.orientation t) (w : Z.orientation r) :
+    (prodRightComm X Y Z).orientationEquiv (prodRightComm_idxIso_apply_mk s t r)
+        ((X.prod Y).orientationProd Z (s, t) r (X.orientationProd Y s t (x ⊗ₜ y) ⊗ₜ w)) =
+      (-1 : ℤ) ^ (Y.dim t * Z.dim r) •
+        (X.prod Z).orientationProd Y (s, r) t (X.orientationProd Z s r (x ⊗ₜ w) ⊗ₜ y) := by
+  have h₁ : (Iso.prod (𝟙 X) (prodComm Y Z)).idxIso (s, (t, r)) = (s, (r, t)) := by
+    simp [Iso.prod_idxIso_apply_mk]
+  have h₂ : (inv (prodAssoc X Z Y)).idxIso (s, (r, t)) = ((s, r), t) := by
+    rw [inv_idxIso, OrderIso.symm_apply_eq, prodAssoc_idxIso_apply_mk]
+  rw [Iso.orientationEquiv_congr (prodRightComm_def X Y Z) _
+      (by rw [comp_idxIso, comp_idxIso, OrderIso.trans_apply, OrderIso.trans_apply,
+        prodAssoc_idxIso_apply_mk, h₁, h₂]),
+    Iso.orientationEquiv_comp _ _ (prodAssoc_idxIso_apply_mk s t r)
+      (by rw [comp_idxIso, OrderIso.trans_apply, h₁, h₂]),
+    Iso.orientationEquiv_comp _ _ h₁ h₂, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+    orientationEquiv_prodAssoc_orientationProd_tmul,
+    Iso.orientationEquiv_prod_orientationProd_tmul (𝟙 X) (prodComm Y Z)
+      (by simp : Iso.idxIso (𝟙 X) s = s) (prodComm_idxIso_apply_mk t r),
+    Iso.orientationEquiv_id, LinearEquiv.refl_apply, orientationEquiv_prodComm_orientationProd_tmul,
+    tmul_smul, map_zsmul, map_zsmul, Iso.orientationEquiv_inv _ (prodAssoc_idxIso_apply_mk s r t),
+    ← orientationEquiv_prodAssoc_orientationProd_tmul s r t x w y, LinearEquiv.symm_apply_apply]
 
 end PLCell
 
