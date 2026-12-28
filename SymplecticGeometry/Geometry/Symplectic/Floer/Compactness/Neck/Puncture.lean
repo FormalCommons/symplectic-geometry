@@ -41,11 +41,23 @@ images are close through `e`: the images through `e` of the punctured neighbourh
 form a Cauchy filter. Since `M` is compact, `u` has a cluster point `q` at `z₀`, so this filter
 converges to `e q` (`le_nhds_of_cauchy_adhp`), and as `e` is a closed embedding, `u` tends to `q`.
 
-This replaces, for Floer data, the decay estimate and the induction on annuli of the proof of Tau
-Ceti's private `TauCeti.SmoothTwoForm.IsNondegenerate.exists_tendsto_nhdsNE_of_finite_energy`
-(`TauCeti/Geometry/Symplectic/Floer/Compactness/RemovableSingularity.lean`), which treats a fixed
-structure without Hamiltonian term: the neck estimate already holds on whole annuli, without
-knowing that they are mapped into one chart.
+The proof adapts that of Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.exists_tendsto_nhdsNE_of_finite_energy` as it stands on
+Tau Ceti's main branch (`TauCeti/Geometry/Symplectic/Floer/Compactness/RemovableSingularity.lean`,
+commit `dc60463d8c`, TauCetiProject/TauCeti#20885), where it is `private`. The pinned Tau Ceti has a
+`private` theorem of that name only for a fixed structure without Hamiltonian term, proved in
+another way. This proof follows the same steps: the complex coordinate `w`, the
+annulus `a / 4 ≤ |w - w₀| ≤ 2b` with `a` the smaller of the two distances to `w₀`, the uniform neck
+estimate, and the Cauchy filter. What changed:
+
+* the data are a parametric family satisfying `IsUniformFloerData` at the parameter `p`, with a
+  given injective differentiable map `e`, where Tau Ceti takes `C²` data on the disc, chooses a
+  Whitney embedding for `e` and obtains the uniform constants inside the proof;
+* the neck estimate is the library's parametric one, and the small energy of the annulus comes from
+  the small energy of small discs, where Tau Ceti uses its bound on integrals over small annuli;
+* the limit comes from a cluster point of `u`, which exists as `M` is compact, through
+  `le_nhds_of_cauchy_adhp`, where Tau Ceti uses the completeness of the target and the closed range
+  of the embedding.
 
 ## References
 

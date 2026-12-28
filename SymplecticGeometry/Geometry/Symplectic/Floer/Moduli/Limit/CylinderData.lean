@@ -92,6 +92,11 @@ one family of parameters then carries the data of every cylinder of every trajec
   of domain points, with one pair of constants for all windows.
 * `Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt_closedBall`: for a set `C ⊆ U`,
   the same data over the window `C × closedBall 0 S`, for a given radius `S`.
+* `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_flowLine`,
+  `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_flowLineHamiltonian`,
+  `Floer.JHSimplex.exists_isUniformFloerData_flowLine`: the same for the data along one flow line
+  `ℓ`, the structures `σ.J (ℓ.curve s)` and the Hamiltonian `σ.flowLineHamiltonian ℓ`, taken as
+  constant in a parameter (`TauCeti.SmoothTwoForm.IsNondegenerate.isUniformFloerData_const`).
 * `Floer.Trajectory.continuous_floerEnergyDensity_cylinderKt_cylinderMap`: the energy densities of
   the shifted cylinders are continuous.
 * `Floer.Trajectory.exists_mem_cylinderKt_eq`: if `φ` sends a set `C` onto the simplex, every
@@ -358,6 +363,58 @@ theorem exists_isUniformFloerData_cylinderJ_cylinderKt_closedBall [CompactSpace 
       (σ.cylinderKt φ) (U ×ˢ univ) C (closedBall 0 S) c B := by
   obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt hU hφ he
   exact ⟨c, B, hF.mono hCU (subset_univ _)⟩
+
+/-! ### The data along a flow line -/
+
+/-- **Regularity of the structures along a flow line.** For a flow line `ℓ` of the simplex, the
+structures `σ.J (ℓ.curve s)` at the domain points `z = (s, t)`, read in the chart at any `α`, are
+`Cᵏ` on `ℝ² × (extChartAt I α).target`, for every `k`. -/
+theorem contDiffOn_almostComplexInChartAt_flowLine (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n)
+    (k : ℕ∞) (α : M) :
+    ContDiffOn ℝ k (Floer.almostComplexInChartAt I α
+      fun z : ℝ × ℝ ↦ (σ.J (ℓ.curve z.1)).almostComplexStructureAt)
+      (univ ×ˢ (extChartAt I α).target) := by
+  have hg : ContDiffOn ℝ k (fun z : ℝ × ℝ ↦ (ℓ.curve z.1 : Fin n → ℝ)) univ := by
+    simp only [SimplexFlowLine.coe_curve_apply]
+    exact ((ℓ.contDiff.of_le (WithTop.coe_le_coe.2 le_top)).comp contDiff_fst).contDiffOn
+  exact σ.contDiffOn_almostComplexInChartAt_J_comp hg α
+
+/-- **Regularity of the Hamiltonian vector fields along a flow line.** For a flow line `ℓ` of the
+simplex, the Hamiltonian vector fields of the Hamiltonians `σ.flowLineHamiltonian ℓ z`, read in
+the chart at any `α`, are `Cᵏ` on `ℝ² × (extChartAt I α).target`, for every `k`. -/
+theorem contDiffOn_hamiltonianVectorFieldInChartAt_flowLineHamiltonian (σ : JHSimplex ω n)
+    (ℓ : SimplexFlowLine n) (k : ℕ∞) (α : M) :
+    ContDiffOn ℝ k (ω.hamiltonianVectorFieldInChartAt α (σ.flowLineHamiltonian ℓ))
+      (univ ×ˢ (extChartAt I α).target) := by
+  have hg : ContDiffOn ℝ k (fun z : ℝ × ℝ ↦ (ℓ.curve z.1 : Fin n → ℝ)) univ := by
+    simp only [SimplexFlowLine.coe_curve_apply]
+    exact ((ℓ.contDiff.of_le (WithTop.coe_le_coe.2 le_top)).comp contDiff_fst).contDiffOn
+  rw [flowLineHamiltonian_def]
+  exact σ.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp hg contDiff_snd.contDiffOn α
+
+/-- **The data along a flow line are uniformly tame and bounded.** On a compact manifold `M`, for a
+`C¹` map `e : M → F` into a normed space and a flow line `ℓ` of the simplex, there are constants
+`c` and `B` such that the data `σ.J (ℓ.curve s)`, `0`, `σ.flowLineHamiltonian ℓ`, taken as
+constant in a parameter of a normed space `P`, satisfy `IsUniformFloerData` on `P × ℝ²` over
+every window `C` of parameters and the window `ℝ²` of domain points. -/
+theorem exists_isUniformFloerData_flowLine [CompactSpace M] [NormedAddCommGroup P]
+    [NormedSpace ℝ P] (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) :
+    ∃ c B, ∀ C : Set P, σ.isNondegenerate.IsUniformFloerData e
+      (fun _ z ↦ (σ.J (ℓ.curve z.1)).almostComplexStructureAt) (fun _ _ _ ↦ 0)
+      (fun _ ↦ σ.flowLineHamiltonian ℓ) (univ ×ˢ univ) C univ c B := by
+  obtain ⟨c, hc, hJc⟩ := σ.exists_pos_forall_mul_norm_mvfderiv_sq_le he
+  obtain ⟨B, hB₀, hB⟩ := σ.exists_forall_norm_mvfderiv_hamiltonianVectorField_neg_H_le he
+  refine ⟨c, B, SmoothTwoForm.IsNondegenerate.isUniformFloerData_const isOpen_univ subset_rfl
+    (fun α ↦ σ.contDiffOn_almostComplexInChartAt_flowLine ℓ 2 α)
+    (fun α ↦ ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α)
+    (fun α ↦ σ.contDiffOn_hamiltonianVectorFieldInChartAt_flowLineHamiltonian ℓ 2 α)
+    (fun _ _ ↦ σ.tames_symplecticFormAt_J _) hc (fun _ _ ↦ hJc _)
+    (fun _ _ x ↦ (ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x).trans hB₀)
+    (fun z _ x ↦ ?_)⟩
+  rw [show σ.flowLineHamiltonian ℓ z = -σ.H (ℓ.curve z.1) z.2 from
+    funext (σ.flowLineHamiltonian_apply ℓ z)]
+  exact hB _ _ x
 
 end JHSimplex
 
