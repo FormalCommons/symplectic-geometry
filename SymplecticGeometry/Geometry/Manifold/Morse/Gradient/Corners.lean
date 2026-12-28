@@ -13,12 +13,12 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BrokenChartBreaks
 public import TauCeti.Geometry.Manifold.Corners.CornerBall
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
-import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BrokenChartLevelCoords
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.CornerCoords
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelInverse
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import TauCeti.Topology.Closure
 
 /-!
 # Level charts of the spaces of broken trajectories of a Morse–Smale negative gradient
@@ -722,8 +722,7 @@ for `g` be Morse–Smale, with the Riemannian structure of `g`, and let `γ` be 
 from `c 0` to `c (Fin.last (k + 1))` given by critical points `c`, consecutive ones distinct, and
 points `z s ∈ Wᵘ(c s) ∩ Wˢ(c (s + 1))`, that is the record `Flow.brokenRecordThrough` through the
 `z s` on levels `lv` dense between the values of `f` at the ends, none of those between them a
-critical value. Let `bs` say whether `c 0` is not a maximum and `be` whether
-`c (Fin.last (k + 1))` is not a minimum. Let `b s ∈ (f (c (s + 1)), f (c s))` be levels that are
+critical value. Let `b s ∈ (f (c (s + 1)), f (c s))` be levels that are
 not critical values, `z' s = γ(b s)` the points of `γ` on them, and `φ s : E → ℝ^(d s)` maps that
 are `C¹` at `extChartAt (z' s) (z' s)`, with derivative there whose kernel meets the span of
 `TauCeti.mtangentConeAt` of the stratum `Wᵘ(c s) ∩ Wˢ(c (s + 1)) ∩ f ⁻¹' {b s}` at `z' s` only in
@@ -737,7 +736,8 @@ a homeomorphism `χ` from `O` onto the corner ball `TauCeti.cornerBall (Fin k) V
 the `τ j γ'` and the differences
 `φ s (extChartAt (z' s) (γ'(b s))) - φ s (extChartAt (z' s) (z' s))`.
 Any choice of the levels `b` and of the maps `φ` gives such a chart, and the `τ j` appear
-existentially. With a box, `0 < bs.toNat + k + be.toNat`, this is
+existentially. With a box, that is when `0 < k`, `c 0` is not a maximum or
+`c (Fin.last (k + 1))` is not a minimum, this is
 `IsMorseSmaleGradient.exists_levelChart_of_pos`; without one, `γ` is an unbroken trajectory from a
 maximum to a minimum, and this is
 `IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_of_eq_zero`. -/
@@ -750,8 +750,6 @@ theorem IsMorseSmaleGradient.exists_levelChart
     (hcc : ∀ j : Fin (k + 1), c j.castSucc ≠ c j.succ)
     (hz : ∀ j : Fin (k + 1), z j ∈ (negGradientFlow g hf).unstableSet (c j.castSucc) ∩
       (negGradientFlow g hf).stableSet (c j.succ))
-    {bs be : Bool} (hbs : bs = true ↔ manifoldMorseIndex 𝓘(ℝ, E) f (c 0) < Module.finrank ℝ E)
-    (hbe : be = true ↔ 0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last (k + 1))))
     {I : Type*} {lv : I → ℝ}
     (hdense : Ioo (f (c (Fin.last (k + 1)))) (f (c 0)) ⊆ closure (range lv))
     (hlv : ∀ i : lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0)),
@@ -787,31 +785,29 @@ theorem IsMorseSmaleGradient.exists_levelChart
           ((negGradientFlow g hf).brokenTrajectoryLevelPoint f (c 0) (c (Fin.last (k + 1)))
             ((lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0))).domRestrict lv) (γ' : _) (b s))) -
           φ s (extChartAt 𝓘(ℝ, E) (z' s) (z' s))) := by
-  by_cases hpos : 0 < bs.toNat + k + be.toNat
-  · exact hMS.exists_levelChart_of_pos hmorse hg hf hcc hz hbs hbe hpos hdense hlv γ hγ hb hbc hz'
-      hφ hker hd
+  by_cases hpos : 0 < (decide (manifoldMorseIndex 𝓘(ℝ, E) f (c 0) < Module.finrank ℝ E)).toNat +
+      k + (decide (0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last (k + 1))))).toNat
+  · exact hMS.exists_levelChart_of_pos hmorse hg hf hcc hz decide_eq_true_iff decide_eq_true_iff
+      hpos hdense hlv γ hγ hb hbc hz' hφ hker hd
   -- Without a box, `k = 0`, `c 0` is a maximum and `c 1` a minimum.
-  obtain ⟨⟨hbs0, rfl⟩, hbe0⟩ : (bs = false ∧ k = 0) ∧ be = false := by
-    simpa only [Nat.add_eq_zero_iff, Bool.toNat_eq_zero] using Nat.eq_zero_of_not_pos hpos
+  obtain ⟨⟨hbs0, rfl⟩, hbe0⟩ := by
+    simpa only [Nat.add_eq_zero_iff, Bool.toNat_eq_zero, decide_eq_false_iff_not] using
+      Nat.eq_zero_of_not_pos hpos
   have hcrit := mem_criticalPoints_of_chain g hf hz
   have hxind : manifoldMorseIndex 𝓘(ℝ, E) f (c 0) = Module.finrank ℝ E :=
-    manifoldMorseIndex_le_finrank.antisymm (not_lt.1 (hbs.not.1 (by simp [hbs0])))
-  have hyind : manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last 1)) = 0 :=
-    Nat.eq_zero_of_not_pos (hbe.not.1 (by simp [hbe0]))
+    manifoldMorseIndex_le_finrank.antisymm (not_lt.1 hbs0)
+  have hyind : manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last 1)) = 0 := Nat.eq_zero_of_not_pos hbe0
   -- The point `z' 0` lies on the trajectory through `z 0`.
   have hz'm : z' 0 ∈ (negGradientFlow g hf).unstableSet (c 0) ∩
       (negGradientFlow g hf).stableSet (c (Fin.last 1)) := by
-    set t := Flow.levelCrossingTime (negGradientFlow g hf) f (b 0) (z 0)
-    have hft : f (negGradientFlow g hf t (z 0)) = b 0 :=
-      (hf.continuous (n := 2)).apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
-        (hz 0) (hb 0)
-    have h := Flow.brokenTrajectoryLevelPoint_brokenRecordThrough (c := lv)
-      (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf) hcc hdense
-      (fun j t ↦ (forall_negGradientFlow_eq_self_iff g hf).2 (hcrit j) t) hz
-      (fun i j ↦ (hlv i _ (hcrit j)).symm) (Or.inr ⟨0, t, rfl⟩)
-    rw [hft, ← hγ, hz' 0] at h
-    rw [h]
-    exact Flow.isInvariant_unstableSet_inter_stableSet _ _ _ t (hz 0)
+    rw [← hz' 0, hγ]
+    exact (Flow.brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet (hf.continuous (n := 2))
+      (fun _ ↦ strictAnti_negGradientFlow g hf)
+      (TauCeti.subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) rfl rfl
+      (fun j t ↦ (forall_negGradientFlow_eq_self_iff g hf).2 (hcrit j) t) hcc hz
+      (Flow.apply_brokenRecordThrough_and_exists (hf.continuous (n := 2))
+        (fun _ ↦ strictAnti_negGradientFlow g hf) hz fun i j ↦ (hlv i _ (hcrit j)).symm)
+      (j := 0) (hb 0)).1
   obtain ⟨O, δ, χ, hO, hγO, hδ, hχ⟩ :=
     hMS.exists_levelChart_of_manifoldMorseIndex_eq_finrank_of_eq_zero hf
       (fun q _ ↦ hmorse.eventually_eq_of_mem_criticalPoints q)
