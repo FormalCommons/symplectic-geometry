@@ -185,22 +185,16 @@ theorem simplicial_faceCoeff_stdSimplexOrientation {n : ℕ} (i : Fin (n + 2))
     simplicial.faceCoeff ⟨n + 1⟩ (PLCell.simplexFacet i) hdim (PLCell.stdSimplexOrientation ⊤) =
       (-1 : ℤ) ^ (i : ℕ) • PLCell.stdSimplexOrientation
         (⊤ : (PLCell.simplex.{u} ((PLCell.simplexFacet.{u} i).val.card - 1)).Idx) := by
-  have hv : (⟨i⟩ : ULift.{u} (Fin (n + 2))) ∉ (PLCell.simplexFacet.{u} i).val := by
-    rw [PLCell.coe_simplexFacet]; exact Finset.notMem_erase _ _
   have hW : (⊤ : (PLCell.simplex.{u} (n + 1)).Idx).val =
       insert ⟨i⟩ (PLCell.simplexFacet.{u} i).val := by
     rw [PLCell.coe_top_simplex, PLCell.coe_simplexFacet, Finset.insert_erase (Finset.mem_univ _)]
   -- The number of vertices below `i` is `i`.
   have hcard : #{j ∈ (⊤ : (PLCell.simplex.{u} (n + 1)).Idx).val | j < ⟨i⟩} = i := by
-    rw [PLCell.coe_top_simplex, ← Fin.card_Iio i,
-      ← Finset.card_map (s := Iio i) ⟨ULift.up, ULift.up_injective⟩]
-    refine congrArg Finset.card (Finset.ext fun j ↦ ?_)
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, Finset.mem_Iio,
-      Function.Embedding.coeFn_mk]
-    exact ⟨fun h ↦ ⟨j.down, h, rfl⟩, fun ⟨_, hk, hkj⟩ ↦ hkj ▸ hk⟩
+    rw [PLCell.coe_top_simplex, ← Fin.card_Iio i]
+    exact Finset.card_equiv Equiv.ulift (by simp [← ULift.down_lt])
   rw [faceCoeff_def, LinearEquiv.trans_apply]
   refine (congrArg (simplicial.faceOrientationEquiv ⟨n + 1⟩ (PLCell.simplexFacet i))
-    (PLCell.stdSimplex_incidence _ hdim hv hW)).trans ?_
+    (PLCell.stdSimplex_incidence _ hdim (PLCell.notMem_simplexFacet i) hW)).trans ?_
   rw [map_zsmul, simplicial_faceOrientationEquiv_stdSimplexOrientation, hcard]
 
 /-- **The face coefficients of the standard simplicial MF-set in consecutive degrees.** For
@@ -527,9 +521,7 @@ theorem singularToSimplicialChains_comp_d (n : ℕ) :
     singularToSimplicialChains X R (n + 1) ≫ (simplicial.{u}.chains X R).d (n + 1) n =
       ((singularChains R).obj X).d (n + 1) n ≫ singularToSimplicialChains X R n := by
   refine ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => ?_)
-  have hs (i : Fin (n + 2)) : (PLCell.simplex.{u} (n + 1)).dim ⊤ =
-      (PLCell.simplex.{u} (n + 1)).dim (PLCell.simplexFacet i) + 1 := by
-    rw [PLCell.simplex_dim_top, PLCell.simplex_dim_simplexFacet]
+  have hs := PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one.{u} (n := n)
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
     singularToSimplicialChains_simplexChain, Family.chains_d_chainsLof_tmul,
     singularChains_d_simplexChain, map_sum, finsum_eq_sum_of_fintype]
