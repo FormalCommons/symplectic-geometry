@@ -281,9 +281,9 @@ theorem disjoint_bandTrajectorySet (hP : P ⊆ criticalPoints 𝓘(ℝ, E) f)
   -- A point of both `P` and `Q` would be a trajectory from `P` to `Q`: it is a rest point.
   have hne : p ≠ q := by
     rintro rfl
-    have hfix := hX.flow_apply_of_mfderiv_eq_zero (mem_criticalPoints_iff_mfderiv_eq_zero.1 (hP hp))
-    exact disjoint_left.1 (hPQ p hp p hq) (Flow.self_mem_unstableSet_iff.2 hfix)
-      (Flow.self_mem_stableSet_iff.2 hfix)
+    have h := hX.mem_unstableSet_inter_stableSet_self
+      (mem_criticalPoints_iff_mfderiv_eq_zero.1 (hP hp))
+    exact disjoint_left.1 (hPQ p hp p hq) h.1 h.2
   rcases hxp with hxp | hxp <;> rcases hxq with hxq | hxq
   · exact disjoint_left.1 (Flow.disjoint_unstableSet hne) hxp hxq
   · exact disjoint_left.1 (hPQ p hp q hq) hxp hxq

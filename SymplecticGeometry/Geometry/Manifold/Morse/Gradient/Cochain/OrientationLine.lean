@@ -144,7 +144,7 @@ theorem finrank_unstableTangent {p : M} (hp : IsManifoldNondegenerateCriticalPoi
     finrank ℝ (unstableTangent g hf p) = manifoldMorseIndex 𝓘(ℝ, E) f p := by
   rw [unstableTangent_def]
   exact finrank_span_mtangentConeAt_unstableSet_negGradientFlow g hf hp
-    (Flow.self_mem_unstableSet_iff.2 (negGradientFlow_eq_self g hf hp.mem_criticalPoints))
+    (self_mem_unstableSet_negGradientFlow g hf hp.mem_criticalPoints)
 
 variable {g hf} in
 /-- At a nondegenerate critical point `p`, the orientations of the unstable tangent space indexed by
