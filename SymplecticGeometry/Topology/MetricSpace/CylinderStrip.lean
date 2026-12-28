@@ -14,7 +14,7 @@ import SymplecticGeometry.Topology.MetricSpace.Ball
 # Uniform closeness of cylinders on a strip
 
 Cylinders here are maps of `ℝ × ℝ` that are `1`-periodic in the second coordinate `t`, and points
-of `ℝ × ℝ` are read in `ℂ` through `Complex.equivRealProdCLM`. This file gives four facts used to
+of `ℝ × ℝ` are read in `ℂ` through `Complex.equivRealProdCLM`. This file gives five facts used to
 compare such cylinders on one period:
 
 * if the loops of a cylinder tend to a loop at an end, and stay within `ε` of a loop `γ` near
@@ -27,6 +27,8 @@ compare such cylinders on one period:
 * maps that converge locally uniformly off the translates of `Z`, and uniformly near the two
   ends, converge uniformly on the closed strip `c ≤ t ≤ c + 1` off small discs about the points
   of `Z`, if that strip meets no other translate of `Z`.
+* maps that converge locally uniformly off the translates of `Z`, and stay close to a loop `γ`
+  near an end of the cylinder, have a limit that tends to `γ` at that end.
 
 ## Main results
 
@@ -34,6 +36,7 @@ compare such cylinders on one period:
 * `SymplecticGeometry.eventually_closedBall_subset_and_pairwise_disjoint_and_dist_lt`
 * `SymplecticGeometry.dist_lt_of_half_le_norm_sub_of_norm_sub_le`
 * `SymplecticGeometry.eventually_forall_dist_lt_of_tendstoLocallyUniformlyOn`
+* `SymplecticGeometry.tendsto_prod_nhds_of_tendstoLocallyUniformlyOn_of_eventually_dist_lt`
 
 The disjointness of the discs is `Set.InjOn.eventually_pairwiseDisjoint_closedBall`.
 -/
@@ -178,6 +181,38 @@ theorem eventually_forall_dist_lt_of_tendstoLocallyUniformlyOn {ι F : Type*}
             dist_triangle _ _ _
         _ < ε / 2 + ε / 2 := add_lt_add (hk₁ y.1 (by linarith) y.2) (hR₃ y.1 (by linarith) y.2)
         _ = ε := add_halves ε
+
+/-- **A limit of cylinders that stay close to a loop near an end tends to that loop there.** Let
+`e : X → F` be a continuous injective map of a compact space into a metric space, and let
+`e ∘ u k` converge to `e ∘ v` locally uniformly at the points `y` with
+`(y.1, Int.fract y.2) ∉ Z`, for a finite set `Z`. Let `l` be a filter on `ℝ` finer than the
+cofinite filter, such as `atBot` or `atTop`, and `γ : ℝ → X` continuous. Suppose that for every
+`ε > 0`, for all `s` near `l` and all `t`, the point `u k (s, t)` is eventually `ε`-close to
+`γ t` through `e`. Then `v (s, t')` tends to `γ t` as `s` tends along `l` and `t'` to `t`
+together. -/
+theorem tendsto_prod_nhds_of_tendstoLocallyUniformlyOn_of_eventually_dist_lt {ι X F : Type*}
+    [TopologicalSpace X] [CompactSpace X] [MetricSpace F] {e : X → F} (he : Continuous e)
+    (he_inj : Injective e) {p : Filter ι} [p.NeBot] {u : ι → ℝ × ℝ → X} {v : ℝ × ℝ → X}
+    {Z : Finset (ℝ × ℝ)}
+    (hconv : TendstoLocallyUniformlyOn (fun k y ↦ e (u k y)) (fun y ↦ e (v y)) p
+      {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z})
+    {l : Filter ℝ} (hl : l ≤ cofinite) {γ : ℝ → X} (hγ : Continuous γ)
+    (hclose : ∀ ε > 0, ∀ᶠ s in l, ∀ t, ∀ᶠ k in p, dist (e (u k (s, t))) (e (γ t)) < ε)
+    (t : ℝ) : Tendsto v (l ×ˢ 𝓝 t) (𝓝 (γ t)) := by
+  -- Near `l`, the heights miss the first coordinates of the points of `Z`.
+  have hoff : ∀ᶠ s in l, ∀ t' : ℝ, (s, Int.fract t') ∉ Z := by
+    filter_upwards [hl (Z.image Prod.fst).finite_toSet.compl_mem_cofinite] with s hs t' hmem
+    exact hs (Finset.mem_coe.2 (Finset.mem_image_of_mem Prod.fst hmem))
+  -- There `e ∘ v` is the pointwise limit of `e ∘ u k`, so it is `ε`-close to `e ∘ γ`.
+  have hle : ∀ ε > 0, ∀ᶠ y in l ×ˢ 𝓝 t, dist (e (v y)) (e (γ y.2)) ≤ ε := fun ε hε ↦ by
+    filter_upwards [(hoff.and (hclose ε hε)).prod_inl (𝓝 t)] with y ⟨hs, hc⟩
+    exact le_of_tendsto ((hconv.tendsto_at (hs y.2)).dist tendsto_const_nhds)
+      ((hc y.2).mono fun _ hk ↦ hk.le)
+  have hd : Tendsto (fun y : ℝ × ℝ ↦ dist (e (γ y.2)) (e (v y))) (l ×ˢ 𝓝 t) (𝓝 0) :=
+    tendsto_order.2 ⟨fun a ha ↦ Eventually.of_forall fun _ ↦ ha.trans_le dist_nonneg,
+      fun a ha ↦ (hle (a / 2) (half_pos ha)).mono fun y hy ↦ by rw [dist_comm]; linarith⟩
+  exact (he.isClosedEmbedding he_inj).isInducing.tendsto_nhds_iff.2
+    ((((he.comp hγ).tendsto t).comp tendsto_snd).congr_dist hd)
 
 end SymplecticGeometry
 
