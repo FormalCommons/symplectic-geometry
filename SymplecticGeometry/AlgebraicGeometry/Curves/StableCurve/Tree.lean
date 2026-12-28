@@ -22,11 +22,9 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Leaf
 import SymplecticGeometry.Data.Fin.Tuple.Injective
-import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Logic.Embedding.Option
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 
 /-!
 # Trees of spheres
@@ -83,32 +81,20 @@ of `m` and the flag points of `C`. Extra marks, through any finite set of points
 normalization that are neither flag points nor marks, make a tree of spheres stable
 (`TreeCurve.exists_marking_isStable_subset_range`): three new marks on every component are enough.
 
-The cross ratio `TreeCurve.crossRatios C q` of a quadruple `q` of distinct labels is the extended
-cross ratio `OnePoint.crossRatioExtend` of the four projections onto a component on which at least
-three of them are distinct: the cross ratio where the first three are distinct, and the limit
-`OnePoint.crossRatioOfPair` at a coincidence among them. It does not depend on the component.
-For two components `v ≠ w`, let `e` be the branch out of `v` towards `w` and `f` the branch out of
-`w` towards `v`. Every mark projects onto `v` at the flag point of `e` or onto `w` at the flag
-point of `f` (`SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`). Where no
-three projections coincide on `v` nor on `w`, this gives the equality by
-`OnePoint.crossRatioExtend_eq_of_forall_or_of_forall_ne`. On the curve of a configuration, the
-cross ratios are those of the configuration.
-
-A quadruple of labels of one tree of spheres has the same cross ratio as a quadruple of labels of
-another as soon as there is a map of components along which the projections of their marks agree
-up to an element of `PGL(2, ℂ)` on each component: compute both cross ratios on corresponding
-components. The two quadruples need not come from an embedding of labels: forgetting marks,
-contracting a tail, isomorphisms and clutching all follow from this one comparison.
+Three labels see at most one component, in the sense that their marks project onto it to pairwise
+distinct points (`TreeCurve.eq_of_injective_pointToward`): on two components `v ≠ w`, every mark
+projects onto `v` at the flag point of the branch towards `w` or onto `w` at the flag point of the
+branch towards `v` (`TreeCurve.pointToward_eq_flagPoint_or`), so two of three marks would project
+to the same point on one of them. The median of the components of the three marks is such a
+component, so it is the one, `TreeCurve.median`, which the cross ratios of
+`StableCurve/Tree/CrossRatios.lean` use.
 
 An isomorphism `e : C.Iso C'` carries each component `v` onto the component
 `e.toIso.vertexEquiv v` by a biholomorphism of the sphere
 (`TauCeti.NodalGluing.Iso.componentDiffeomorph`), and the paths in the two trees correspond
 (`TauCeti.NodalGluing.Iso.crosses_branchEquiv_iff`). So it carries the projections of the points
 of the glued curve onto `v`, and in particular those of the marks, to the projections of their
-images onto the image of `v`. Every biholomorphism of the sphere is a Möbius
-transformation (`Diffeomorph.exists_coe_eq_smul`), which does not change `crossRatioExtend`
-(`OnePoint.crossRatioExtend_smul`), so isomorphic trees of spheres have the same cross ratios by
-the previous paragraph.
+images onto the image of `v`.
 
 ## Main definitions
 
@@ -128,7 +114,7 @@ the previous paragraph.
   glued curve onto a component.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward`: the projection of a mark onto a
   component.
-* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios`: the cross ratios of a tree of spheres.
+* `SymplecticGeometry.StableCurve.TreeCurve.median`: the component seen by three labels.
 
 ## Main results
 
@@ -182,15 +168,10 @@ the previous paragraph.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`: for two components
   `v ≠ w`, every mark projects onto `v` at the flag point of the branch towards `w`, or onto `w` at
   the flag point of the branch towards `v`.
-* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_crossRatioExtend`: the cross ratios
-  can be computed on any component on which three of the four projections are distinct.
-* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_ofConfig`: the cross ratios of the curve
-  of a configuration are those of the configuration.
-* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_of_pointToward_eq_smul`: a quadruple
-  of labels of one tree of spheres and a quadruple of labels of another have the same cross ratio
-  when their projections agree up to Möbius transformations along a map of components.
-* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_of_pointToward_eq`: the same when the
-  projections agree; each step of forgetting marks keeps the cross ratios by this lemma.
+* `SymplecticGeometry.StableCurve.TreeCurve.eq_of_injective_pointToward`: three labels see at most
+  one component.
+* `SymplecticGeometry.StableCurve.TreeCurve.eq_median_iff`, `isBetween_median`: the component
+  seen by three labels is the only one, and it is the median of the components of their marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.flagPointToward_vertexEquiv`: an isomorphism carries
   the flag point on a component toward another to the flag point on its image toward the image.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.pointTowardPoint_vertexEquiv`: an isomorphism
@@ -198,8 +179,6 @@ the previous paragraph.
   their images onto its image.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.pointToward_vertexEquiv`: an isomorphism carries
   the projections of the marks onto a component to their projections onto its image.
-* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_of_iso`: isomorphic trees of spheres
-  have the same cross ratios.
 
 ## References
 
@@ -1192,15 +1171,6 @@ theorem exists_injOn_compl_pointTowardPoint {q : Fin 4 ↪ Option L} {k : Fin 4}
   simp only [hq', Option.elim_some] at hmn
   rw [hv hmn]
 
-/-- **A component on which three of four projections are distinct.** For four distinct labels,
-there is a component onto which the projections of the marks are injective away from the last
-position, that is, the projections of the first three marks are pairwise distinct; the median of
-the components of these three marks in the tree is one. This is the form that
-`crossRatios_eq_crossRatioExtend` takes. -/
-theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
-    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {3}ᶜ := by
-  obtain ⟨v, hv⟩ := exists_injective_pointToward (C := C) (Fin.Embedding.init q)
-  exact ⟨v, Fin.injOn_compl_singleton_three_iff.2 (by simpa using Fin.injective_three_iff.1 hv)⟩
 
 /-- **Projections onto two components.** Let `e` be a branch out of `v` on the path from `v` to
 `w`, and `f` a branch out of `w` on the path from `w` to `v`. Then every mark projects onto `v`
@@ -1297,136 +1267,116 @@ theorem exists_flagPointToward_eq_and_forall_flagPointToward_eq {u v : C.V} (hu 
   rw [← flagPoint_dartToward hw.symm, ← flagPoint_dartToward hu'v, hg _ (src_dartToward hw.symm),
     hg _ (src_dartToward hu'v)]
 
-end PointToward
-
-/-! ### Cross ratios -/
-
-section CrossRatios
-
-variable (C)
-
-/-- **The cross ratios of a tree of spheres.** For a quadruple `q` of distinct labels, the
-extended cross ratio `OnePoint.crossRatioExtend` of the projections of the marks of `q 0`, …,
-`q 3` onto a component on which the first three projections are pairwise distinct; such a
-component exists by `exists_injOn_compl_pointToward`. The value is the same on every component
-on which the projections are injective away from one position
-(`crossRatios_eq_crossRatioExtend`). -/
-def crossRatios (q : Fin 4 ↪ L) : OnePoint ℂ :=
-  OnePoint.crossRatioExtend fun k ↦
-    C.pointToward (C.exists_injOn_compl_pointToward q).choose (q k)
-
-/-- The definition of the cross ratios of a tree of spheres. -/
-theorem crossRatios_def (q : Fin 4 ↪ L) : C.crossRatios q =
-    OnePoint.crossRatioExtend fun k ↦
-      C.pointToward (C.exists_injOn_compl_pointToward q).choose (q k) :=
-  (rfl)
-
-variable {C}
-
-/-- **The cross ratio does not depend on the component.** If no three of the projections of the
-marks of a quadruple `q` onto `v` coincide, and no three of those onto `w`, the extended cross
-ratios of the two quadruples of projections agree. -/
-theorem crossRatioExtend_pointToward_eq {q : Fin 4 → L} {v w : C.V}
-    (hv : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c → C.pointToward v (q a) = C.pointToward v (q b) →
-      C.pointToward v (q b) ≠ C.pointToward v (q c))
-    (hw : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c → C.pointToward w (q a) = C.pointToward w (q b) →
-      C.pointToward w (q b) ≠ C.pointToward w (q c)) :
-    OnePoint.crossRatioExtend (fun m ↦ C.pointToward v (q m)) =
-      OnePoint.crossRatioExtend (fun m ↦ C.pointToward w (q m)) := by
-  obtain rfl | hvw := eq_or_ne v w
-  · rfl
-  -- The branches out of `v` towards `w` and out of `w` towards `v`.
-  obtain ⟨e, hes, he⟩ := exists_crosses_of_ne hvw
-  obtain ⟨f, hfs, hf⟩ := exists_crosses_of_ne hvw.symm
-  exact OnePoint.crossRatioExtend_eq_of_forall_or_of_forall_ne
-    (fun m ↦ pointToward_eq_flagPoint_or he hes hf hfs (q m)) hv hw
-
-/-- **The cross ratios of a tree of spheres on any component.** On a component `v` onto which the
-projections of the marks of `q` are injective away from one position, `C.crossRatios q` is the
-extended cross ratio of these projections. -/
-theorem crossRatios_eq_crossRatioExtend {q : Fin 4 ↪ L} {v : C.V} {k : Fin 4}
-    (hv : InjOn (fun m ↦ C.pointToward v (q m)) {k}ᶜ) :
-    C.crossRatios q = OnePoint.crossRatioExtend fun m ↦ C.pointToward v (q m) := by
-  rw [crossRatios_def]
-  exact crossRatioExtend_pointToward_eq (fun _ _ _ ↦
-    (C.exists_injOn_compl_pointToward q).choose_spec.apply_ne_of_apply_eq_of_compl_singleton)
-    (fun _ _ _ ↦ hv.apply_ne_of_apply_eq_of_compl_singleton)
-
-/-- On a component `v` onto which the projections of the marks of `q 0`, `q 1`, `q 2` are
-pairwise distinct, `C.crossRatios q` is the cross ratio of the four projections. -/
-theorem crossRatios_eq_crossRatio {q : Fin 4 ↪ L} {v : C.V}
-    (h01 : C.pointToward v (q 0) ≠ C.pointToward v (q 1))
-    (h02 : C.pointToward v (q 0) ≠ C.pointToward v (q 2))
-    (h12 : C.pointToward v (q 1) ≠ C.pointToward v (q 2)) :
-    C.crossRatios q = OnePoint.crossRatio (C.pointToward v (q 0)) (C.pointToward v (q 1))
-      (C.pointToward v (q 2)) (C.pointToward v (q 3)) := by
-  have hv : InjOn (fun m ↦ C.pointToward v (q m)) {3}ᶜ :=
-    Fin.injOn_compl_singleton_three_iff.2 ⟨h01, h02, h12⟩
-  rw [crossRatios_eq_crossRatioExtend hv, OnePoint.crossRatioExtend_of_pairwise_ne h01 h02 h12]
-
 /-- The projection of a mark onto the component of the curve of a configuration is its point. -/
 @[simp]
 theorem pointToward_ofConfig (p : L ↪ OnePoint ℂ) (v : (ofConfig p).V) (i : L) :
     (ofConfig p).pointToward v i = p i :=
   pointToward_of_fst_eq (Subsingleton.elim _ _)
 
-/-- **The cross ratios of the curve of a configuration** are the cross ratios of the
-configuration. -/
-@[simp]
-theorem crossRatios_ofConfig (p : L ↪ OnePoint ℂ) :
-    (ofConfig p).crossRatios = StableCurve.crossRatios p := by
-  ext q
-  rw [crossRatios_eq_crossRatio (v := default) (by simp) (by simp) (by simp),
-    StableCurve.crossRatios_apply]
-  simp
+end PointToward
 
-end CrossRatios
+/-! ### The component seen by three labels -/
 
-/-! ### Comparing cross ratios through the projections -/
+section Median
 
-section CompareCrossRatios
+variable (C) in
+/-- **The component seen by three labels.** For three distinct labels `q`, the component of the
+tree onto which the marks of `q` project to pairwise distinct points. It is unique
+(`eq_median_iff`), and it is the median of the components of the three marks
+(`isBetween_median`). -/
+def median (q : Fin 3 ↪ L) : C.V :=
+  (C.exists_injective_pointToward q).choose
 
-universe v
+/-- The marks of three labels project onto the component they see to pairwise distinct points. -/
+theorem injective_pointToward_median (q : Fin 3 ↪ L) :
+    Function.Injective fun k ↦ C.pointToward (C.median q) (q k) :=
+  (C.exists_injective_pointToward q).choose_spec
 
-variable {L' : Type v} (C)
+/-- **Three labels see at most one component.** If the marks of three labels project to pairwise
+distinct points on the components `v` and `w`, then `v = w`: for `v ≠ w`, each mark
+projects onto `v` at the flag point of the branch towards `w` or onto `w` at the flag point of the
+branch towards `v`, and two of the three marks would do the same. -/
+theorem eq_of_injective_pointToward {q : Fin 3 → L} {v w : C.V}
+    (hv : Function.Injective fun k ↦ C.pointToward v (q k))
+    (hw : Function.Injective fun k ↦ C.pointToward w (q k)) : v = w := by
+  by_contra hvw
+  obtain ⟨e, hes, he⟩ := exists_crosses_of_ne hvw
+  obtain ⟨f, hfs, hf⟩ := exists_crosses_of_ne (Ne.symm hvw)
+  have h := fun k ↦ pointToward_eq_flagPoint_or he hes hf hfs (q k)
+  rcases h 0 with h0 | h0 <;> rcases h 1 with h1 | h1 <;> rcases h 2 with h2 | h2
+  all_goals first
+    | exact absurd (hv (h0.trans h1.symm)) (by decide)
+    | exact absurd (hv (h0.trans h2.symm)) (by decide)
+    | exact absurd (hv (h1.trans h2.symm)) (by decide)
+    | exact absurd (hw (h0.trans h1.symm)) (by decide)
+    | exact absurd (hw (h0.trans h2.symm)) (by decide)
+    | exact absurd (hw (h1.trans h2.symm)) (by decide)
 
-open scoped MatrixGroups
+/-- **The component seen by three labels is the only one.** A component is the one seen by `q`
+exactly when the marks of `q` project onto it to pairwise distinct points. -/
+theorem eq_median_iff {q : Fin 3 ↪ L} {v : C.V} :
+    v = C.median q ↔ Function.Injective fun k ↦ C.pointToward v (q k) :=
+  ⟨fun h ↦ h ▸ injective_pointToward_median q,
+    fun h ↦ eq_of_injective_pointToward h (injective_pointToward_median q)⟩
 
-/-- **Cross ratios are unchanged where the projections agree up to Möbius transformations.** Let
-`C'` be a tree of spheres with labels `L'`, `q` a quadruple of labels of `C'` and `q'` one of
-labels of `C`, `f` a map from the components of `C` to those of `C'`, and `g` an element of
-`PGL(2, ℂ)` for each component of `C`, such that for each component `v` of `C` and each position
-`k`, the projection of the mark of `q k` onto `f v` in `C'` is the image under `g v` of the
-projection of the mark of `q' k` onto `v` in `C`. Then the cross ratio of `q` in `C'` is the cross
-ratio of `q'` in `C`.
+/-- **The component seen by three labels is their median.** A component that lies between the
+components of the marks of any two of the labels of `q` is the component seen by `q`. -/
+theorem median_eq_of_isBetween {q : Fin 3 ↪ L} {m : C.V}
+    (h01 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
+      (C.marking.point (q 1)).1)
+    (h12 : (serreGraph C.data).IsBetween (C.marking.point (q 1)).1 m
+      (C.marking.point (q 2)).1)
+    (h02 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
+      (C.marking.point (q 2)).1) :
+    C.median q = m :=
+  (eq_median_iff.2 (injective_pointToward_of_isBetween h01 h12 h02)).symm
 
-Typically `q'` is the image of `q` under a map of labels `L' → L`, which then need only be
-injective on the labels of `q`. -/
-theorem crossRatios_eq_of_pointToward_eq_smul {C' : TreeCurve L'} (f : C.V → C'.V)
-    (g : C.V → PGL(2, ℂ)) {q : Fin 4 ↪ L'} {q' : Fin 4 ↪ L}
-    (h : ∀ v k, C'.pointToward (f v) (q k) = g v • C.pointToward v (q' k)) :
-    C'.crossRatios q = C.crossRatios q' := by
-  obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointToward q'
-  have hv' : InjOn (fun m ↦ C'.pointToward (f v) (q m)) {3}ᶜ := by
-    simpa only [h, Function.comp_def] using (MulAction.injective (g v)).comp_injOn hv
-  rw [crossRatios_eq_crossRatioExtend hv', crossRatios_eq_crossRatioExtend hv]
-  simp only [h]
-  exact OnePoint.crossRatioExtend_smul (g v) _
+/-- **The component seen by three labels lies between their marks.** It lies between the
+components of the marks of any two of the labels of `q`. -/
+theorem isBetween_median (q : Fin 3 ↪ L) :
+    (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 (C.median q)
+        (C.marking.point (q 1)).1 ∧
+      (serreGraph C.data).IsBetween (C.marking.point (q 1)).1 (C.median q)
+        (C.marking.point (q 2)).1 ∧
+      (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 (C.median q)
+        (C.marking.point (q 2)).1 := by
+  obtain ⟨m, ⟨h01, h12, h02⟩, -⟩ := C.isTree.existsUnique_isBetween
+    (C.marking.point (q 0)).1 (C.marking.point (q 1)).1 (C.marking.point (q 2)).1
+  rw [median_eq_of_isBetween h01 h12 h02]
+  exact ⟨h01, h12, h02⟩
 
-/-- **Cross ratios are unchanged where the projections are.** Let `C'` be a tree of spheres with
-labels `L'`, `q` a quadruple of labels of `C'` and `q'` one of labels of `C`, and `f` a map from
-the components of `C` to those of `C'` such that for each component `v` of `C` and each position
-`k`, the projection of the mark of `q k` onto `f v` in `C'` is the projection of the mark of
-`q' k` onto `v` in `C`. Then the cross ratio of `q` in `C'` is the cross ratio of `q'` in `C`. -/
-theorem crossRatios_eq_of_pointToward_eq {C' : TreeCurve L'} (f : C.V → C'.V)
-    {q : Fin 4 ↪ L'} {q' : Fin 4 ↪ L}
-    (h : ∀ v k, C'.pointToward (f v) (q k) = C.pointToward v (q' k)) :
-    C'.crossRatios q = C.crossRatios q' :=
-  C.crossRatios_eq_of_pointToward_eq_smul f 1 fun v k ↦ by rw [h, Pi.one_apply, one_smul]
+variable (C) in
+/-- **The median depends only on the coincidences of projections.** Two markings of the same
+components and nodes under which the same pairs of marks project to the same point of each
+component give the same component seen by three labels. -/
+theorem median_withMarking_congr {L' : Type*} {mk mk' : Marking C.data L'}
+    (h : ∀ w a b, (C.withMarking mk).pointToward w a = (C.withMarking mk).pointToward w b ↔
+      (C.withMarking mk').pointToward w a = (C.withMarking mk').pointToward w b)
+    (q : Fin 3 ↪ L') :
+    (C.withMarking mk).median q = (C.withMarking mk').median q := by
+  refine (C.withMarking mk').eq_median_iff.2 fun k l hkl ↦ ?_
+  exact injective_pointToward_median (C := C.withMarking mk) q ((h _ _ _).2 hkl)
 
-end CompareCrossRatios
+/-- **Three of four projections onto the median are distinct.** For four distinct labels `q`, the
+projections of their marks onto the component seen by the first three, `Fin.Embedding.init q`,
+are injective away from the last position. -/
+theorem injOn_compl_pointToward_median_init (q : Fin 4 ↪ L) :
+    Set.InjOn (fun k ↦ C.pointToward (C.median (Fin.Embedding.init q)) (q k)) {3}ᶜ :=
+  Fin.injOn_compl_singleton_three_iff.2
+    (by simpa using Fin.injective_three_iff.1 (injective_pointToward_median (Fin.Embedding.init q)))
 
-/-! ### Isomorphisms preserve the cross ratios -/
+/-- **A component on which three of four projections are distinct.** For four distinct labels,
+there is a component onto which the projections of the marks are injective away from the last
+position, that is, the projections of the first three marks are pairwise distinct; the median of
+the components of these three marks in the tree is one
+(`injOn_compl_pointToward_median_init`). -/
+theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
+    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {3}ᶜ :=
+  ⟨_, injOn_compl_pointToward_median_init q⟩
+
+end Median
+
+/-! ### Isomorphisms and projections -/
 
 section Iso
 
@@ -1470,16 +1420,6 @@ theorem Iso.pointToward_vertexEquiv (e : C.Iso C') (v : C.V) (i : L) :
       e.toIso.componentDiffeomorph v (C.pointToward v i) := by
   rw [← pointTowardPoint_mk_marking_point, ← pointTowardPoint_mk_marking_point,
     ← e.gluedCurveHomeomorph_mk_marking_point, e.pointTowardPoint_vertexEquiv]
-
-/-- **Isomorphic trees of spheres have the same cross ratios.** -/
-theorem crossRatios_eq_of_iso (e : C.Iso C') : C.crossRatios = C'.crossRatios := by
-  -- The isomorphism acts on each component by a Möbius transformation.
-  choose g hg using fun v ↦ (e.toIso.componentDiffeomorph v).exists_coe_eq_smul (by simp)
-  ext q
-  refine (C.crossRatios_eq_of_pointToward_eq_smul e.toIso.vertexEquiv
-    (fun v ↦ Matrix.ProjGenLinGroup.mk (g v)) fun v k ↦ ?_).symm
-  rw [Iso.pointToward_vertexEquiv, hg]
-  simp
 
 end Iso
 

@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
 import SymplecticGeometry.Data.Set.Function
 
 /-!
@@ -56,7 +56,7 @@ theorem crossRatios_eq_crossRatioExtend_of_forall_ne {q : Fin 4 ↪ L} {v : C.V}
     C.crossRatios q = OnePoint.crossRatioExtend fun m ↦ C.pointToward v (q m) := by
   rw [crossRatios_def]
   exact crossRatioExtend_pointToward_eq (fun _ _ _ ↦
-    (C.exists_injOn_compl_pointToward q).choose_spec.apply_ne_of_apply_eq_of_compl_singleton) hv
+    (injOn_compl_pointToward_median_init q).apply_ne_of_apply_eq_of_compl_singleton) hv
 
 end TreeCurve
 

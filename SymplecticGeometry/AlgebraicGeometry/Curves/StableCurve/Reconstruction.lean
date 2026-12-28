@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
 public import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
@@ -26,7 +26,8 @@ points on each component from the others.
 
 Let `q : Fin 4 ↪ L` be a quadruple of distinct labels, and `v` a component onto which the marks
 of `q 0`, `q 1`, `q 2` project to pairwise distinct points; the median of the components of these
-three marks in the tree is one (`TreeCurve.exists_injOn_compl_pointToward`). There
+three marks in the tree, `C.median (Fin.Embedding.init q)`, is one
+(`TreeCurve.injOn_compl_pointToward_median_init`). There
 `C.crossRatios q` is the cross ratio `OnePoint.crossRatio x₀ x₁ x₂ x₃` of the four projections
 (`TreeCurve.crossRatios_eq_crossRatio`). In Tau Ceti's normalization this sends `x₀`, `x₁`, `x₂`
 to `0`, `1`, `∞` and is injective in `x₃`, so:
@@ -92,7 +93,6 @@ points.
 
 ## Main definitions
 
-* `SymplecticGeometry.StableCurve.TreeCurve.median`: the component seen by three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.componentEquiv`: the bijection of components of
   stable trees with the same cross ratios.
 * `SymplecticGeometry.StableCurve.TreeCurve.serreGraphIso`: the isomorphism of the Serre graphs of
@@ -112,15 +112,13 @@ points.
   quantified existentially.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_iff_forall_exists_injective_pointToward`: a
   tree is stable exactly when every component is seen by three labels.
-* `SymplecticGeometry.StableCurve.TreeCurve.eq_of_injective_pointToward`: three labels see at most
-  one component.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_pointToward_iff_normalizedCoords_eq`:
   on the component seen by three labels, two marks project to the same point exactly when their
   normalized coordinates with respect to the three labels agree.
 * `SymplecticGeometry.StableCurve.TreeCurve.fst_marking_point_eq_iff`: in a stable tree, a mark
   lies on a component exactly when no other mark projects onto it at the same point.
-* `SymplecticGeometry.StableCurve.TreeCurve.eq_median_iff`, `isBetween_median`: the component
-  seen by three labels is the only one, and it is the median of the components of their marks.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_median_eq`: in a stable tree, every component
+  is the component seen by some three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.median_eq_median_iff_of_crossRatios_eq`: trees with
   the same cross ratios have the same coincidences of medians.
 * `SymplecticGeometry.StableCurve.TreeCurve.componentEquiv_median`,
@@ -220,9 +218,9 @@ theorem crossRatios_eq_zero_iff :
       C.pointToward v (q 3) = C.pointToward v (q 0) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, ⟨h01, h02, h12⟩, h⟩ ↦
     (crossRatios_eq_zero_iff_of_pairwise_ne h01 h02 h12).2 h⟩
-  obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointToward q
-  obtain ⟨h01, h02, h12⟩ := Fin.injOn_compl_singleton_three_iff.1 hv
-  exact ⟨v, ⟨h01, h02, h12⟩, (crossRatios_eq_zero_iff_of_pairwise_ne h01 h02 h12).1 h⟩
+  obtain ⟨h01, h02, h12⟩ :=
+    Fin.injOn_compl_singleton_three_iff.1 (injOn_compl_pointToward_median_init (C := C) q)
+  exact ⟨_, ⟨h01, h02, h12⟩, (crossRatios_eq_zero_iff_of_pairwise_ne h01 h02 h12).1 h⟩
 
 /-- **When the cross ratio is `1`.** `C.crossRatios q = 1` exactly when on some component the
 marks of `q 0`, `q 1`, `q 2` project to pairwise distinct points and the mark of `q 3` projects
@@ -234,9 +232,9 @@ theorem crossRatios_eq_one_iff :
       C.pointToward v (q 3) = C.pointToward v (q 1) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, ⟨h01, h02, h12⟩, h⟩ ↦
     (crossRatios_eq_one_iff_of_pairwise_ne h01 h02 h12).2 h⟩
-  obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointToward q
-  obtain ⟨h01, h02, h12⟩ := Fin.injOn_compl_singleton_three_iff.1 hv
-  exact ⟨v, ⟨h01, h02, h12⟩, (crossRatios_eq_one_iff_of_pairwise_ne h01 h02 h12).1 h⟩
+  obtain ⟨h01, h02, h12⟩ :=
+    Fin.injOn_compl_singleton_three_iff.1 (injOn_compl_pointToward_median_init (C := C) q)
+  exact ⟨_, ⟨h01, h02, h12⟩, (crossRatios_eq_one_iff_of_pairwise_ne h01 h02 h12).1 h⟩
 
 /-- **When the cross ratio is `∞`.** `C.crossRatios q = ∞` exactly when on some component the
 marks of `q 0`, `q 1`, `q 2` project to pairwise distinct points and the mark of `q 3` projects
@@ -248,9 +246,9 @@ theorem crossRatios_eq_infty_iff :
       C.pointToward v (q 3) = C.pointToward v (q 2) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, ⟨h01, h02, h12⟩, h⟩ ↦
     (crossRatios_eq_infty_iff_of_pairwise_ne h01 h02 h12).2 h⟩
-  obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointToward q
-  obtain ⟨h01, h02, h12⟩ := Fin.injOn_compl_singleton_three_iff.1 hv
-  exact ⟨v, ⟨h01, h02, h12⟩, (crossRatios_eq_infty_iff_of_pairwise_ne h01 h02 h12).1 h⟩
+  obtain ⟨h01, h02, h12⟩ :=
+    Fin.injOn_compl_singleton_three_iff.1 (injOn_compl_pointToward_median_init (C := C) q)
+  exact ⟨_, ⟨h01, h02, h12⟩, (crossRatios_eq_infty_iff_of_pairwise_ne h01 h02 h12).1 h⟩
 
 /-- **When the cross ratio takes none of the values `0`, `1`, `∞`.** This happens exactly when
 on some component the marks of the four labels of `q` project to pairwise distinct points. -/
@@ -258,9 +256,9 @@ theorem crossRatios_ne_zero_one_infty_iff :
     (C.crossRatios q ≠ (0 : ℂ) ∧ C.crossRatios q ≠ (1 : ℂ) ∧ C.crossRatios q ≠ OnePoint.infty) ↔
       ∃ v, Injective fun k ↦ C.pointToward v (q k) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, hv⟩ ↦ ?_⟩
-  · obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointToward q
-    obtain ⟨h01, h02, h12⟩ := Fin.injOn_compl_singleton_three_iff.1 hv
-    exact ⟨v, (crossRatios_ne_zero_one_infty_iff_of_pairwise_ne h01 h02 h12).1 h⟩
+  · obtain ⟨h01, h02, h12⟩ :=
+      Fin.injOn_compl_singleton_three_iff.1 (injOn_compl_pointToward_median_init (C := C) q)
+    exact ⟨_, (crossRatios_ne_zero_one_infty_iff_of_pairwise_ne h01 h02 h12).1 h⟩
   · obtain ⟨h01, h02, h12⟩ := Fin.injOn_compl_singleton_three_iff.1 hv.injOn
     exact (crossRatios_ne_zero_one_infty_iff_of_pairwise_ne h01 h02 h12).2 hv
 
@@ -351,28 +349,6 @@ theorem isStable_iff_forall_exists_injective_pointToward [Fintype L] :
   obtain ⟨q, hq⟩ := h v
   exact (by decide : (2 : ℕ∞) < 3).trans_le
     (three_le_encard_specialPoints_of_injective_pointToward hq)
-
-/-- **Three labels see at most one component.** If the marks of three labels project to pairwise
-distinct points on the components `v` and `w`, then `v = w`: for `v ≠ w`, each mark
-projects onto `v` at the flag point of the branch towards `w` or onto `w` at the flag point of the
-branch towards `v`, and two of the three marks would do the same. Together with
-`exists_injective_pointToward`, the component is the median of the components of the three
-marks. -/
-theorem eq_of_injective_pointToward {q : Fin 3 → L} {v w : C.V}
-    (hv : Injective fun k ↦ C.pointToward v (q k))
-    (hw : Injective fun k ↦ C.pointToward w (q k)) : v = w := by
-  by_contra hvw
-  obtain ⟨e, hes, he⟩ := exists_crosses_of_ne hvw
-  obtain ⟨f, hfs, hf⟩ := exists_crosses_of_ne (Ne.symm hvw)
-  have h := fun k ↦ pointToward_eq_flagPoint_or he hes hf hfs (q k)
-  rcases h 0 with h0 | h0 <;> rcases h 1 with h1 | h1 <;> rcases h 2 with h2 | h2
-  all_goals first
-    | exact absurd (hv (h0.trans h1.symm)) (by decide)
-    | exact absurd (hv (h0.trans h2.symm)) (by decide)
-    | exact absurd (hv (h1.trans h2.symm)) (by decide)
-    | exact absurd (hw (h0.trans h1.symm)) (by decide)
-    | exact absurd (hw (h0.trans h2.symm)) (by decide)
-    | exact absurd (hw (h1.trans h2.symm)) (by decide)
 
 /-- **Two marks of a triple coincide away from the component it sees.** If three labels `q` see
 `a`, then on every other component `x` the marks of two of them project to the same point. -/
@@ -479,56 +455,6 @@ end NormalizedCoords
 /-! ### The component seen by three labels -/
 
 section Median
-
-open TauCeti NodalGluing
-
-variable (C)
-
-/-- **The component seen by three labels.** For three distinct labels `q`, the component of the
-tree onto which the marks of `q` project to pairwise distinct points. It is unique
-(`eq_median_iff`), and it is the median of the components of the three marks. -/
-def median (q : Fin 3 ↪ L) : C.V :=
-  (C.exists_injective_pointToward q).choose
-
-variable {C}
-
-/-- The marks of three labels project onto the component they see to pairwise distinct points. -/
-theorem injective_pointToward_median (q : Fin 3 ↪ L) :
-    Injective fun k ↦ C.pointToward (C.median q) (q k) :=
-  (C.exists_injective_pointToward q).choose_spec
-
-/-- **The component seen by three labels is the only one.** A component is the one seen by `q`
-exactly when the marks of `q` project onto it to pairwise distinct points. -/
-theorem eq_median_iff {q : Fin 3 ↪ L} {v : C.V} :
-    v = C.median q ↔ Injective fun k ↦ C.pointToward v (q k) :=
-  ⟨fun h ↦ h ▸ injective_pointToward_median q,
-    fun h ↦ eq_of_injective_pointToward h (injective_pointToward_median q)⟩
-
-/-- **The component seen by three labels is their median.** A component that lies between the
-components of the marks of any two of the labels of `q` is the component seen by `q`. -/
-theorem median_eq_of_isBetween {q : Fin 3 ↪ L} {m : C.V}
-    (h01 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
-      (C.marking.point (q 1)).1)
-    (h12 : (serreGraph C.data).IsBetween (C.marking.point (q 1)).1 m
-      (C.marking.point (q 2)).1)
-    (h02 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
-      (C.marking.point (q 2)).1) :
-    C.median q = m :=
-  (eq_median_iff.2 (injective_pointToward_of_isBetween h01 h12 h02)).symm
-
-/-- **The component seen by three labels lies between their marks.** It lies between the
-components of the marks of any two of the labels of `q`. -/
-theorem isBetween_median (q : Fin 3 ↪ L) :
-    (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 (C.median q)
-        (C.marking.point (q 1)).1 ∧
-      (serreGraph C.data).IsBetween (C.marking.point (q 1)).1 (C.median q)
-        (C.marking.point (q 2)).1 ∧
-      (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 (C.median q)
-        (C.marking.point (q 2)).1 := by
-  obtain ⟨m, ⟨h01, h12, h02⟩, -⟩ := C.isTree.existsUnique_isBetween
-    (C.marking.point (q 0)).1 (C.marking.point (q 1)).1 (C.marking.point (q 2)).1
-  rw [median_eq_of_isBetween h01 h12 h02]
-  exact ⟨h01, h12, h02⟩
 
 /-- Every component of a stable tree is the component seen by some three labels. -/
 theorem exists_median_eq [Fintype L] (hC : C.IsStable) (v : C.V) : ∃ q, C.median q = v :=

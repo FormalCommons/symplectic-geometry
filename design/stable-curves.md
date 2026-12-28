@@ -278,10 +278,11 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
 - `TreeCurve.ofConfig (p : L ↪ OnePoint ℂ)`, the curve with one component,
   stable when `3 ≤ Fintype.card L`.
 - `TreeCurve.pointToward v i` with its characterization by the path in the tree,
-  the existence of a component where three of four projections are
-  distinct, and `TreeCurve.crossRatios` with the lemma that its value does
-  not depend on that component.
-- `crossRatios_ofConfig` and `crossRatios_eq_of_iso`.
+  and the existence of a component where three of four projections are
+  distinct.
+- In `Tree/CrossRatios.lean`: `TreeCurve.crossRatios` with the lemma that
+  its value does not depend on that component, `crossRatios_ofConfig` and
+  `crossRatios_eq_of_iso`.
 
 ### `Reconstruction.lean`
 
