@@ -195,6 +195,20 @@ theorem orientationSheafEquivariantStructure_iso {G : Type*} [Monoid G] (ρ : G 
         (ρ g).toContinuousMap (ρ g).isHomeomorph) :=
   (rfl)
 
+/-- The isomorphism of `g` of the equivariant structure of the orientation sheaf is the transport
+`orientationSheafPushforwardIsoOfHomeomorph` of the orientation sheaf along the homeomorphism
+`ρ g`, whose source is the pushforward along `(TopCat.isoOfHomeo (ρ g)).hom`. -/
+theorem orientationSheafEquivariantStructure_iso_eq_orientationSheafPushforwardIsoOfHomeomorph
+    {G : Type*} [Monoid G] (ρ : G →* (M ≃ₜ M)) (g : G) :
+    (orientationSheafEquivariantStructure k I ρ).iso g =
+      (TopCat.Sheaf.forget _ _).mapIso
+        (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)) := by
+  rw [orientationSheafPushforwardIsoOfHomeomorph_def]
+  -- `exact`: the two sides differ only in the implicit sources of the isomorphisms, the
+  -- pushforwards along `TopCat.actionHom ρ g` and along `(TopCat.isoOfHomeo (ρ g)).hom`, which are
+  -- both `TopCat.ofHom` of the continuous map of `ρ g` by unfolding
+  exact orientationSheafEquivariantStructure_iso k I ρ g
+
 /-- On germs, the isomorphism of `g` of the equivariant structure of the orientation sheaf is the
 stalk isomorphism of `ρ g`: the isomorphism of `g` over `V` followed by the germ at `ρ g y` is
 the germ at `y` over `(ρ g)⁻¹ V` followed by `orientationSheafStalkIsoOfIsHomeomorph` of `ρ g` at
