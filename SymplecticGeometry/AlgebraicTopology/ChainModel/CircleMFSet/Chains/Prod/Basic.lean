@@ -245,8 +245,8 @@ theorem prod_val_map_apply_mk {m n : ℕ} (g : (Y.equivariantFamily X).Generator
           (EquivariantCellMap.map (X := X') g'.val ((p', w) : (Y'.circleCell g'.idx).total)).1),
         ((EquivariantCellMap.map (X := X) g.val ((p, HAdd.hAdd (α := AddCircle (1 : ℝ))
           (β := AddCircle (1 : ℝ)) u w) : (Y.circleCell g.idx).total)).2,
-          (EquivariantCellMap.map (X := X') g'.val ((p', w) : (Y'.circleCell g'.idx).total)).2)) := by
-  rw [prod_val, EquivariantCellMap.prod_map_apply, CircleCell.prodTotalIso_apply]
+          (EquivariantCellMap.map (X := X') g'.val ((p', w) : (Y'.circleCell g'.idx).total)).2)) :=
+  by rw [prod_val, EquivariantCellMap.prod_map_apply, CircleCell.prodTotalIso_apply]
 
 /-- The face of a product of generators at a stratum `((s, s'), ⊤)` of the base cell
 `(N × N') × S¹` of its index is the product of the faces of the generators at `s` and at `s'`.
